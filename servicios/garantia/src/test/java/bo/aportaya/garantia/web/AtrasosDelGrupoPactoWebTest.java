@@ -56,6 +56,9 @@ class AtrasosDelGrupoPactoWebTest {
     private ApelacionDelDescargo apelacion;
 
     @MockitoBean
+    private bo.aportaya.garantia.aplicacion.AdministradorDelGrupo administradorDelGrupo;
+
+    @MockitoBean
     private CU25DeclararIncumplimiento cu25;
 
     @MockitoBean

@@ -95,7 +95,7 @@ class CU21Test extends BaseDeAportes {
     void criterio3() {
         UUID usuario = fixtura.usuario();
         var obligacion = fixtura.obligacion(usuario, "500.00", -10);
-        fixtura.politicaDeMora(obligacion.grupoId(), 0, "PORCENTUAL", "0.05", "100.00");
+        fixtura.politicaDeMora(obligacion.grupoId(), 0, "PORCENTUAL", "5.00", "100.00");
         ContextoSesion ctx = contextoDe(usuario);
 
         var salida = transaccion.execute(t -> cobroCU.generarRecargos(ctx));
@@ -266,7 +266,7 @@ class CU21Test extends BaseDeAportes {
     @DisplayName("rechaza un recargo sin tope: una deuda que crece sola no la cobra nadie")
     void rechazaRecargoSinTope() {
         var politica = new RecargoDeMora.Politica(
-                3, RecargoDeMora.Tipo.PORCENTUAL_DIARIO, new BigDecimal("0.01"), bob("50.00"), 15, 30);
+                3, RecargoDeMora.Tipo.PORCENTUAL_DIARIO, new BigDecimal("1.00"), bob("50.00"), 15, 30);
 
         // Dentro de la gracia, cero: castigar a quien paga un dia tarde igual que a
         // quien no paga no distingue nada.

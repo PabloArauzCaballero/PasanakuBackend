@@ -18,6 +18,9 @@ spring:
     bootstrap-servers: ${KAFKA_URL}
 
 aportaya:
+  # F1.L5.M09: Idempotency-Key persistida en respuesta_idempotente (filtro de plataforma). Sin esto la clave se descarta.
+  idempotencia:
+    persistida: true
   # Tableros (CU-98): relleno de indicadores al arrancar. 0 = no rellena (produccion); dev y TEST lo piden en el compose
   # para que el tablero tenga serie con la base sembrada. El diario corre siempre (aportaya.indicadores.cron).
   indicadores:
@@ -39,12 +42,17 @@ aportaya:
     jwks-uri: ${JWKS_URI}           # ADR-024: cada servicio valida la firma el mismo
   zona-horaria: America/La_Paz      # plazos habiles
   servicios:
+    # F1.L2.M14: true = el servicio NO ARRANCA sin su cuenta de servicio completa (se enciende en TEST y produccion).
+    # Supuesto a confirmar con Pablo: apagado por omision para no romper el arranque local sin identidad.
+    credencial-obligatoria: ${EXIGIR_CUENTA_DE_SERVICIO:false}
     # A quien se le pregunta. Un servicio no lee la base de otro (invariante 11):
     # pregunta por su contrato, y fuera de la transaccion (invariante 6).
     identidad: ${URL_IDENTIDAD:http://identidad:8080}
     # H4.S3.M4 (AMB-F3): la titularidad del documento vive en kyc (misma ruta y mismo contrato que tenia identidad).
     kyc: ${URL_KYC:http://kyc:8080}
     aportes: ${URL_APORTES:http://aportes:8080}        # afirma cuanto del pozo es caja confirmada
+    # F3.S8.M2: el registro central de parametros financieros (GET /tarifas/parametros/{codigo}/vigente).
+    tarifas: ${URL_TARIFAS:http://tarifas:8080}
     # Sin uso desde el retiro de la cesion de turnos (D-L2-1); se quitan con la contraccion, junto al compose generado.
     grupos: ${URL_GRUPOS:http://grupos:8080}
     nucleo-financiero: ${URL_NUCLEO_FINANCIERO:http://nucleo-financiero:8080}
@@ -72,9 +80,9 @@ aportaya:
   cuentas:
     # Diez destinos distintos para la misma persona son un patron, no una comodidad.
     maximo-por-usuario: 3
-    # Una cuenta recien verificada espera antes de poder recibir: es la ventana en la
-    # que el titular real alcanza a darse cuenta si alguien registro una que no es suya.
-    enfriamiento: PT24H
+    # El enfriamiento tras verificar una cuenta (la ventana en la que el titular real alcanza a darse cuenta si
+    # alguien registro una que no es suya) NO vive aca: es el parametro ENFRIAMIENTO_DE_CUENTA_DESTINO del registro
+    # central de tarifas (F3.S8.M2). Sin cargar, verificar y desembolsar fallan nombrandolo.
   incidencia-cuenta-destino:
     # SINTETICO (R10-18, a confirmar con operaciones): plazo para resolver una orden de desembolso RETENIDA porque su
     # cuenta destino dejo de estar apta con la orden en vuelo. Mismo valor que usa la correccion R10-14 generada.

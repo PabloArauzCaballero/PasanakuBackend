@@ -61,18 +61,24 @@ class ConsumidorDeAsientosKafkaTest {
 
     @Test
     @DisplayName(
-            "F2.L1.M01 · el consumidor no escucha respaldo ni cobertura empresarial: solo el desembolso confirmado, la comision devengada y la devolucion del fondo (D24)")
+            "F2.L1.M01 · el consumidor no escucha respaldo ni cobertura empresarial: solo el desembolso confirmado, la comision devengada y los movimientos del fondo del grupo (D24)")
     void sinTopicosDeRespaldo() throws Exception {
         var escucha = ConsumidorDeAsientosKafka.class
                 .getMethod("alRecibir", ConsumerRecord.class)
                 .getAnnotation(org.springframework.kafka.annotation.KafkaListener.class);
-        // H1.S2.M1: la comision devengada se suma a la lista; D24: tambien la devolucion del FONDO (plata de los
-        // participantes). Lo que esta prohibido sigue sin estar.
+        // H1.S2.M1: la comision devengada se suma a la lista; D24: tambien los movimientos del FONDO del
+        // grupo (plata de los participantes: devolucion, cobertura, abono, recargo y cierre). Lo prohibido sigue sin
+        // estar.
         assertThat(escucha.topics())
                 .containsExactlyInAnyOrder(
                         "aportaya.entregas.desembolso_acreditado",
                         "aportaya.tarifas.comision_devengada",
-                        "aportaya.garantia.fondo_devuelto");
+                        "aportaya.garantia.fondo_devuelto",
+                        "aportaya.garantia.cobertura_aplicada",
+                        "aportaya.garantia.deuda_abonada",
+                        "aportaya.garantia.recargo_aplicado",
+                        "aportaya.garantia.recargo_anulado",
+                        "aportaya.garantia.fondo_cerrado");
         assertThat(String.join(",", escucha.topics())).doesNotContain("respaldo_", "cobertura_empresarial");
     }
 }

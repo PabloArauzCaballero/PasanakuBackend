@@ -177,7 +177,6 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/07_organizador_automatizacion/tarea_automatizada.sql
 \ir 10_tablas/07_organizador_automatizacion/ejecucion_tarea.sql
 --    módulo 08 — Garantía, Incumplimiento, Cobranza y Sanciones
-\ir 10_tablas/08_garantia_incumplimiento/politica_cobertura.sql
 \ir 10_tablas/08_garantia_incumplimiento/fondo_garantia.sql
 \ir 10_tablas/08_garantia_incumplimiento/movimiento_fondo.sql
 \ir 10_tablas/08_garantia_incumplimiento/devolucion_fondo.sql
@@ -457,6 +456,9 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 
 -- 2d5) H5.S1.M3: contract — quita las tablas del organizador profesional (DESTRUCTIVO: solo con respaldo y conteo, 97.3.6).
 \ir 15_infra/contract_h5s1m3_organizador_profesional.sql
+
+-- 2d6) F2.M3/F2.M5: contract — quita el respaldo empresarial y el aval (DESTRUCTIVO: solo con respaldo y conteo, 97.3.6).
+\ir 15_infra/contract_f2m3_respaldo_y_aval.sql
 
 -- 3) Claves foráneas (después de todas las tablas)
 \ir 20_claves/01_identidad_usuarios.sql

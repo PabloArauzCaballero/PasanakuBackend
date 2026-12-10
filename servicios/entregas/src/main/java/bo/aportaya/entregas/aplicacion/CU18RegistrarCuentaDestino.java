@@ -2,6 +2,7 @@ package bo.aportaya.entregas.aplicacion;
 
 import bo.aportaya.entregas.dominio.NumeroDeCuentaProtegido;
 import bo.aportaya.entregas.dominio.TitularidadDeCuenta;
+import bo.aportaya.entregas.dominio.puertos.EnfriamientoDeCuentas;
 import bo.aportaya.entregas.infraestructura.CuentaDestinoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -43,8 +44,9 @@ public class CU18RegistrarCuentaDestino {
     private final String llaveDeCifrado;
     private final int versionLlave;
     private final int maximoDeCuentas;
-    private final Duration ventanaDeEnfriamiento;
+    private final EnfriamientoDeCuentas ventanaDeEnfriamiento;
 
+    @org.springframework.beans.factory.annotation.Autowired
     public CU18RegistrarCuentaDestino(
             Datos datos,
             CuentaDestinoRepositorio cuentas,
@@ -54,7 +56,7 @@ public class CU18RegistrarCuentaDestino {
             @Value("${aportaya.seguridad.llave-cifrado-cuentas}") String llaveDeCifrado,
             @Value("${aportaya.seguridad.version-llave}") int versionLlave,
             @Value("${aportaya.cuentas.maximo-por-usuario}") int maximoDeCuentas,
-            @Value("${aportaya.cuentas.enfriamiento}") Duration ventanaDeEnfriamiento) {
+            EnfriamientoDeCuentas ventanaDeEnfriamiento) {
         this.datos = datos;
         this.cuentas = cuentas;
         this.outbox = outbox;
@@ -70,6 +72,29 @@ public class CU18RegistrarCuentaDestino {
         this.versionLlave = versionLlave;
         this.maximoDeCuentas = maximoDeCuentas;
         this.ventanaDeEnfriamiento = ventanaDeEnfriamiento;
+    }
+
+    /** Con una ventana fija: la usan las pruebas, con un valor SINTETICO. */
+    public CU18RegistrarCuentaDestino(
+            Datos datos,
+            CuentaDestinoRepositorio cuentas,
+            Outbox outbox,
+            Reloj reloj,
+            String pimienta,
+            String llaveDeCifrado,
+            int versionLlave,
+            int maximoDeCuentas,
+            Duration ventanaDeEnfriamiento) {
+        this(
+                datos,
+                cuentas,
+                outbox,
+                reloj,
+                pimienta,
+                llaveDeCifrado,
+                versionLlave,
+                maximoDeCuentas,
+                EnfriamientoDeCuentas.fijo(ventanaDeEnfriamiento));
     }
 
     @Transactional

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.garantia.CUSolvenciaPeriodicaTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-10T17:26:32.781Z" hostname="vm" time="1.085">
+  <properties/>
+  <testcase name="limite · saldo igual al umbral no alerta; cero alerta; la segunda vuelta del mismo dia no repite el aviso; un fondo cerrado no se vigila" classname="bo.aportaya.garantia.CUSolvenciaPeriodicaTest" time="0.428"/>
+  <testcase name="correcto · el fondo bajo el umbral (499.99) publica un aviso con el faltante 0.01; el solvente (800.00) no publica nada" classname="bo.aportaya.garantia.CUSolvenciaPeriodicaTest" time="0.302"/>
+  <testcase name="invalido · mayor que no responde = no verificable (nunca solvente ni alerta); mayor que explota en un fondo no frena a los demas" classname="bo.aportaya.garantia.CUSolvenciaPeriodicaTest" time="0.353"/>
+  <system-out><![CDATA[17:26:33.086 [Test worker] WARN bo.aportaya.garantia.aplicacion.EvaluarSolvenciaDelFondo -- F3.S3.M7 · ALERTA de solvencia del fondo: grupo=50a3ce35-de32-48aa-bd39-4904738bff1a bajo el umbral
+17:26:33.103 [Test worker] WARN bo.aportaya.garantia.aplicacion.EvaluarSolvenciaDelFondo -- F3.S3.M7 · solvencia del fondo no verificable: grupo=042de3e8-48d5-41bf-aa5c-0f821419dbbb
+17:26:33.103 [Test worker] WARN bo.aportaya.garantia.aplicacion.EvaluarSolvenciaDelFondo -- F3.S3.M7 · solvencia del fondo no verificable: grupo=db690316-3f9d-4076-a258-e1bb32f1747f
+17:26:33.103 [Test worker] WARN bo.aportaya.garantia.aplicacion.EvaluarSolvenciaDelFondo -- F3.S3.M7 · solvencia del fondo no verificable: grupo=87b170ea-b007-4087-8de9-65026a5318e0
+17:26:33.103 [Test worker] WARN bo.aportaya.garantia.aplicacion.EvaluarSolvenciaDelFondo -- F3.S3.M7 · solvencia del fondo no verificable: grupo=425a9901-d67d-4c08-8936-8cc2a7e35de9
+17:26:33.115 [Test worker] WARN bo.aportaya.garantia.aplicacion.EvaluarSolvenciaDelFondo -- F3.S3.M7 · ALERTA de solvencia del fondo: grupo=50a3ce35-de32-48aa-bd39-4904738bff1a bajo el umbral
+17:26:33.127 [Test worker] WARN bo.aportaya.garantia.aplicacion.EvaluarSolvenciaDelFondo -- F3.S3.M7 · solvencia del fondo no verificable: grupo=042de3e8-48d5-41bf-aa5c-0f821419dbbb
+17:26:33.127 [Test worker] WARN bo.aportaya.garantia.aplicacion.EvaluarSolvenciaDelFondo -- F3.S3.M7 · solvencia del fondo no verificable: grupo=db690316-3f9d-4076-a258-e1bb32f1747f
+17:26:33.127 [Test worker] WARN bo.aportaya.garantia.aplicacion.EvaluarSolvenciaDelFondo -- F3.S3.M7 · solvencia del fondo no verificable: grupo=87b170ea-b007-4087-8de9-65026a5318e0
+17:26:33.127 [Test worker] WARN bo.aportaya.garantia.aplicacion.EvaluarSolvenciaDelFondo -- F3.S3.M7 · solvencia del fondo no verificable: grupo=425a9901-d67d-4c08-8936-8cc2a7e35de9
+17:26:33.419 [Test worker] WARN bo.aportaya.garantia.aplicacion.EvaluarSolvenciaDelFondo -- F3.S3.M7 · solvencia del fondo no verificable: grupo=450d36ea-578b-48a6-9e53-3eb679367b00
+17:26:33.420 [Test worker] WARN bo.aportaya.garantia.aplicacion.EvaluarSolvenciaDelFondo -- F3.S3.M7 · ALERTA de solvencia del fondo: grupo=d38d0189-c9a4-4898-84ad-3473433ddcf4 bajo el umbral
+17:26:33.434 [Test worker] WARN bo.aportaya.garantia.aplicacion.EvaluarSolvenciaDelFondo -- F3.S3.M7 · solvencia del fondo no verificable: grupo=50a3ce35-de32-48aa-bd39-4904738bff1a
+17:26:33.434 [Test worker] WARN bo.aportaya.garantia.aplicacion.EvaluarSolvenciaDelFondo -- F3.S3.M7 · solvencia del fondo no verificable: grupo=042de3e8-48d5-41bf-aa5c-0f821419dbbb
+17:26:33.436 [Test worker] WARN bo.aportaya.garantia.aplicacion.EvaluarSolvenciaDelFondo -- F3.S3.M7 · solvencia del fondo no verificable: grupo=db690316-3f9d-4076-a258-e1bb32f1747f
+17:26:33.436 [Test worker] WARN bo.aportaya.garantia.aplicacion.EvaluarSolvenciaDelFondo -- F3.S3.M7 · solvencia del fondo no verificable: grupo=87b170ea-b007-4087-8de9-65026a5318e0
+17:26:33.436 [Test worker] WARN bo.aportaya.garantia.aplicacion.EvaluarSolvenciaDelFondo -- F3.S3.M7 · solvencia del fondo no verificable: grupo=425a9901-d67d-4c08-8936-8cc2a7e35de9
+17:26:33.768 [Test worker] WARN bo.aportaya.garantia.aplicacion.EvaluarSolvenciaDelFondo -- F3.S3.M7 · solvencia del fondo no verificable: grupo=450d36ea-578b-48a6-9e53-3eb679367b00
+17:26:33.768 [Test worker] WARN bo.aportaya.garantia.aplicacion.EvaluarSolvenciaDelFondo -- F3.S3.M7 · solvencia del fondo no verificable: grupo=d38d0189-c9a4-4898-84ad-3473433ddcf4
+17:26:33.768 [Test worker] WARN bo.aportaya.garantia.aplicacion.EvaluarSolvenciaDelFondo -- F3.S3.M7 · solvencia del fondo no verificable: grupo=50a3ce35-de32-48aa-bd39-4904738bff1a
+17:26:33.769 [Test worker] WARN bo.aportaya.garantia.aplicacion.EvaluarSolvenciaDelFondo -- F3.S3.M7 · solvencia del fondo no verificable: grupo=0c88cb5a-7048-4aef-bbea-51e9edc8a8b3
+17:26:33.769 [Test worker] WARN bo.aportaya.garantia.aplicacion.EvaluarSolvenciaDelFondo -- F3.S3.M7 · solvencia del fondo no verificable: grupo=042de3e8-48d5-41bf-aa5c-0f821419dbbb
+17:26:33.769 [Test worker] WARN bo.aportaya.garantia.aplicacion.EvaluarSolvenciaDelFondo -- F3.S3.M7 · solvencia del fondo no verificable: grupo=db690316-3f9d-4076-a258-e1bb32f1747f
+17:26:33.769 [Test worker] WARN bo.aportaya.garantia.aplicacion.EvaluarSolvenciaDelFondo -- F3.S3.M7 · solvencia del fondo no verificable: grupo=87b170ea-b007-4087-8de9-65026a5318e0
+17:26:33.769 [Test worker] WARN bo.aportaya.garantia.aplicacion.EvaluarSolvenciaDelFondo -- F3.S3.M7 · solvencia del fondo no verificable: grupo=425a9901-d67d-4c08-8936-8cc2a7e35de9
+17:26:33.769 [Test worker] WARN bo.aportaya.garantia.aplicacion.EvaluarSolvenciaDelFondo -- F3.S3.M7 · solvencia del fondo no verificable: grupo=5f2fe14e-1277-4c3c-bbcf-52b5f47628fc
+17:26:33.770 [Test worker] WARN bo.aportaya.garantia.aplicacion.SolvenciaPeriodicaDeLosFondos -- F3.S3.M7 · no se pudo evaluar el fondo db969a54-5a10-42a1-84fb-1d30f5edd6dc: IllegalStateException
+17:26:33.770 [Test worker] WARN bo.aportaya.garantia.aplicacion.EvaluarSolvenciaDelFondo -- F3.S3.M7 · ALERTA de solvencia del fondo: grupo=8f38c840-6bc8-42f6-bb55-a28bdc2167f3 bajo el umbral
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

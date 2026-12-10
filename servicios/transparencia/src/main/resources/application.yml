@@ -18,6 +18,9 @@ spring:
     bootstrap-servers: ${KAFKA_URL}
 
 aportaya:
+  # F1.L5.M09: Idempotency-Key persistida en respuesta_idempotente (filtro de plataforma). Sin esto la clave se descarta.
+  idempotencia:
+    persistida: true
   esquema: transparencia
   sello-por-periodo:
     # aportes.periodo_recaudado, entregas.desembolso_acreditado y garantia.disolucion_cerrada: transparencia sella sola

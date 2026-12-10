@@ -18,6 +18,9 @@ spring:
     bootstrap-servers: ${KAFKA_URL}
 
 aportaya:
+  # F1.L5.M09: Idempotency-Key persistida en respuesta_idempotente (filtro de plataforma). Sin esto la clave se descarta.
+  idempotencia:
+    persistida: true
   # Tableros (CU-98): relleno de indicadores al arrancar. 0 = no rellena (produccion); dev y TEST lo piden en el compose
   # para que el tablero tenga serie con la base sembrada. El diario corre siempre (aportaya.indicadores.cron).
   indicadores:
@@ -39,11 +42,16 @@ aportaya:
     jwks-uri: ${JWKS_URI}           # ADR-024: cada servicio valida la firma el mismo
   zona-horaria: America/La_Paz      # plazos habiles
   servicios:
+    # F1.L2.M14: true = el servicio NO ARRANCA sin su cuenta de servicio completa (se enciende en TEST y produccion).
+    # Supuesto a confirmar con Pablo: apagado por omision para no romper el arranque local sin identidad.
+    credencial-obligatoria: ${EXIGIR_CUENTA_DE_SERVICIO:false}
     # A quien se le pregunta (invariante 11): el recaudo del pozo lo afirma aportes, no el cliente.
     aportes: ${URL_APORTES:http://aportes:8080}
     # CU-67 (dec8, decision de Pablo 2026-12-10): lo recibido (entrega neta) lo afirma entregas y la masa el mayor.
     entregas: ${URL_ENTREGAS:http://entregas:8080}
     nucleo-financiero: ${URL_NUCLEO_FINANCIERO:http://nucleo-financiero:8080}
+    # F3.S8.M2: los parametros financieros los sirve el registro central de tarifas (GET /tarifas/parametros/{codigo}/vigente).
+    tarifas: ${URL_TARIFAS:http://tarifas:8080}
     # EJEC-19d: de que usuario es un participante (lo afirma grupos, no se lee su base: regla 98.1).
     grupos: ${URL_GRUPOS:http://grupos:8080}
     # H13.S1.M6: un reclamo en curso no es una deuda ejecutable ni una sancion firme (efecto de los reclamos).
@@ -77,9 +85,9 @@ aportaya:
     plazo-de-apelacion: P5D
 
   modelo-a:
-    # Interruptor del modelo A (ADR-056): apagado hasta la opinion de Cumplimiento (F3.S3.M7). Encendido, garantia
-    # NO ARRANCA sin sus parametros financieros (ParametrosDelModeloA): no tienen valor por defecto ni viven aca;
-    # los sirve el registro central cuando exista (F3.S8.M2).
+    # Interruptor del modelo A (ADR-056): apagado hasta la opinion de Cumplimiento (F3.S3.M7). Sus parametros
+    # financieros NO viven aca: los lee del registro central de tarifas en cada uso (F3.S8.M2) y, si falta uno, la
+    # operacion falla nombrandolo (ParametrosDelModeloA, sin valor por defecto).
     habilitado: ${MODELO_A_HABILITADO:false}
 
 

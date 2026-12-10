@@ -93,23 +93,6 @@ package "Fondo de Garantia" {
     + liquidarYDevolver(): List<DevolucionFondo>
   }
 
-  class PoliticaCobertura <<Pol>> {
-    - id: UUID
-    - grupoId: UUID <<null = politica global>>
-    - porcentajeConstitucion: Decimal <<% de cada aporte que alimenta el fondo>>
-    - diasMoraParaActivar: Integer
-    - porcentajeMaximoCoberturaPorAporte: Decimal
-    - topeCoberturaPorParticipante: Decimal
-    - topeCoberturaPorPeriodo: Decimal
-    - maxCoberturasPorParticipante: Integer
-    - requiereAprobacionManualDesde: Decimal
-    - plazoRecuperacionDias: Integer
-    - tasaRecargoRecuperacion: Decimal
-    - vigenteDesde: DateTime
-    --
-    + esCubrible(registro): ResultadoEvaluacion
-    + montoCubrible(obligacion): Decimal
-  }
 
   class MovimientoFondo {
     - id: UUID
@@ -749,7 +732,6 @@ package "Continuidad del Grupo" {
 FondoGarantia "1" *-- "0..*" MovimientoFondo
 FondoGarantia "1" *-- "0..*" CoberturaIncumplimiento
 FondoGarantia "1" *-- "0..*" DevolucionFondo
-FondoGarantia "*" --> "1" PoliticaCobertura : se rige por >
 
 RegistroIncumplimiento "1" *-- "0..*" EvidenciaIncumplimiento
 RegistroIncumplimiento "1" *-- "1..*" HistorialEstadoIncumplimiento
@@ -867,28 +849,11 @@ legend top right
   e historial_estado_incumplimiento son APPEND-ONLY.
 endlegend
 
-entity "politica_cobertura" as polcob {
-  * id : UUID <<PK>>
-  --
-  # grupo_id : UUID <<FK, NULL>>
-  porcentaje_constitucion : DECIMAL(5,2)
-  dias_mora_para_activar : SMALLINT
-  porcentaje_maximo_cobertura_por_aporte : DECIMAL(5,2)
-  tope_cobertura_por_participante : DECIMAL(14,2)
-  tope_cobertura_por_periodo : DECIMAL(14,2)
-  max_coberturas_por_participante : SMALLINT
-  requiere_aprobacion_manual_desde : DECIMAL(14,2)
-  plazo_recuperacion_dias : SMALLINT
-  tasa_recargo_recuperacion : DECIMAL(5,2)
-  vigente_desde : TIMESTAMPTZ
-}
-
 entity "fondo_garantia" as fondo {
   * id : UUID <<PK>>
   --
   ambito : VARCHAR(20) <<CK>>
   # grupo_id : UUID <<FK, NULL, UQ parcial>>
-  # politica_cobertura_id : UUID <<FK>>
   # cuenta_contable_id : UUID <<FK, M3>>
   moneda : CHAR(3)
   saldo_disponible : DECIMAL(16,2) <<CK: >= 0>>
@@ -1339,7 +1304,6 @@ entity "liquidacion_participante" as liqpart {
 }
 
 
-polcob ||--o{ fondo : "rige"
 fondo ||--o{ movfondo : "registra"
 fondo ||--o{ devfondo : "devuelve"
 fondo ||--o{ cobertura : "cubre con"

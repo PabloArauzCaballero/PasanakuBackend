@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.entregas.infraestructura.EnfriamientoDeCuentasPorRegistroTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-10T17:24:21.733Z" hostname="vm" time="3.402">
+  <properties/>
+  <testcase name="LIMITE · 0.5 dias son 12 h exactas; la fraccion minima representable no se redondea a cero" classname="bo.aportaya.entregas.infraestructura.EnfriamientoDeCuentasPorRegistroTest" time="0.696"/>
+  <testcase name="CORRECTO · 1 dia son 24 h, y viaja la identidad de SERVICIO, no un token de sesion" classname="bo.aportaya.entregas.infraestructura.EnfriamientoDeCuentasPorRegistroTest" time="0.031"/>
+  <testcase name="CORRECTO · el ejemplo del pacto con tarifas se entiende: 1 dia son 24 h" classname="bo.aportaya.entregas.infraestructura.EnfriamientoDeCuentasPorRegistroTest" time="0.033"/>
+  <testcase name="INVALIDO · 422 sin cargar, 500, lista vacia, ilegible, cero o negativo, lentitud y sin credencial: fallan cerrado" classname="bo.aportaya.entregas.infraestructura.EnfriamientoDeCuentasPorRegistroTest" time="2.156"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

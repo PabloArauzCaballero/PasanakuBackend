@@ -7,7 +7,6 @@ import bo.aportaya.garantia.aplicacion.CU25DeclararIncumplimiento.EntradaDeclara
 import bo.aportaya.garantia.aplicacion.CU27RestringirDeudor.EntradaRestriccion;
 import bo.aportaya.garantia.aplicacion.ReclamosEnCurso;
 import bo.aportaya.garantia.aplicacion.UsuarioDelExpediente;
-import bo.aportaya.garantia.infraestructura.ConfiguracionDeCircuito;
 import bo.aportaya.garantia.infraestructura.EfectoDeReclamosPorHttp;
 import bo.aportaya.garantia.infraestructura.ExpedienteRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -17,6 +16,7 @@ import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.pruebas.EfectoDeReclamosDeEnsayo;
 import bo.aportaya.plataforma.pruebas.EfectoDeReclamosDeEnsayo.Caso;
+import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
 import java.time.Duration;
 import java.util.Optional;
 import java.util.UUID;
@@ -54,8 +54,7 @@ class CU27ReclamoEnCursoTest extends BaseDeGarantia {
         UUID usuario = fixtura.usuario();
         var escenario = fixtura.escenario(usuario);
         ContextoSesion gestor = contextoDe(fixtura.usuario());
-        UUID politica = fixtura.politica(escenario.grupoId(), "100.00", "50000.00", "50000.00", 3, "100000.00", 15);
-        UUID fondo = fixtura.fondo(escenario.grupoId(), politica, "50000.00");
+        UUID fondo = fixtura.fondo(escenario.grupoId(), "50000.00");
         fixtura.aportarAlFondo(fondo, escenario.participanteId(), "50000.00", "50000.00");
         var expediente = transaccion.execute(t -> expedienteCU.declarar(
                 new EntradaDeclaracion(

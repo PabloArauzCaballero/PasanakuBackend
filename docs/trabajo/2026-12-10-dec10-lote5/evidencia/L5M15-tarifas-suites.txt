@@ -1,0 +1,15 @@
+> Task :plataforma:comun-web:compileTestFixturesJava UP-TO-DATE
+> Task :plataforma:comun-web:testFixturesClasses UP-TO-DATE
+> Task :plataforma:comun-web:testFixturesJar UP-TO-DATE
+> Task :servicios:tarifas:compileJava UP-TO-DATE
+> Task :servicios:tarifas:classes UP-TO-DATE
+> Task :servicios:tarifas:compileTestJava UP-TO-DATE
+> Task :servicios:tarifas:testClasses UP-TO-DATE
+
+> Task :servicios:tarifas:test
+
+> Task :servicios:tarifas:webTest
+
+BUILD SUCCESSFUL in 21s
+34 actionable tasks: 2 executed, 32 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.1/userguide/configuration_cache_enabling.html

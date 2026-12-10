@@ -228,7 +228,6 @@ public class FondoRepositorio {
         return List.of(
                 DSL.field("id", UUID.class),
                 DSL.field("grupo_id", UUID.class),
-                DSL.field("politica_cobertura_id", UUID.class),
                 DSL.field("moneda", String.class),
                 DSL.field("saldo_disponible", BigDecimal.class),
                 DSL.field("total_aportado", BigDecimal.class),
@@ -242,7 +241,6 @@ public class FondoRepositorio {
         return new Fondo(
                 f.get("id", UUID.class),
                 f.get("grupo_id", UUID.class),
-                f.get("politica_cobertura_id", UUID.class),
                 moneda,
                 Dinero.de(f.get("saldo_disponible", BigDecimal.class), moneda),
                 Dinero.de(f.get("total_aportado", BigDecimal.class), moneda),
@@ -254,7 +252,6 @@ public class FondoRepositorio {
     public record Fondo(
             UUID id,
             UUID grupoId,
-            UUID politicaId,
             Moneda moneda,
             Dinero saldoDisponible,
             Dinero totalAportado,

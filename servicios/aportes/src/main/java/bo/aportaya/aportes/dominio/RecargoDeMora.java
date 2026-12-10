@@ -24,14 +24,23 @@ public final class RecargoDeMora {
         PORCENTUAL_DIARIO
     }
 
-    /** La politica del grupo, tal como la guarda {@code politica_mora}. */
+    /**
+     * La politica del grupo, tal como la guarda {@code politica_mora}: en los tipos porcentuales {@code valor} es un
+     * PORCENTAJE ({@code 2.00} es 2 %), no una fraccion. Leerlo como fraccion cobraba 200 % de la cuota.
+     */
     public record Politica(
             int diasGracia,
             Tipo tipo,
             BigDecimal valor,
             Dinero tope,
             int diasParaMoraGrave,
-            int diasParaIncumplimiento) {}
+            int diasParaIncumplimiento) {
+
+        /** El porcentaje como factor: {@code 2.00} es {@code 0.0200}. */
+        BigDecimal fraccion() {
+            return valor.movePointLeft(2);
+        }
+    }
 
     public record Calculo(Dinero recargo, int diasDeMora, String severidad) {}
 
@@ -47,9 +56,9 @@ public final class RecargoDeMora {
         Dinero bruto =
                 switch (politica.tipo()) {
                     case FIJO -> Dinero.de(politica.valor(), montoOriginal.moneda());
-                    case PORCENTUAL -> montoOriginal.por(politica.valor(), RoundingMode.HALF_UP);
+                    case PORCENTUAL -> montoOriginal.por(politica.fraccion(), RoundingMode.HALF_UP);
                     case PORCENTUAL_DIARIO ->
-                        montoOriginal.por(politica.valor().multiply(BigDecimal.valueOf(mora)), RoundingMode.HALF_UP);
+                        montoOriginal.por(politica.fraccion().multiply(BigDecimal.valueOf(mora)), RoundingMode.HALF_UP);
                 };
 
         // El tope manda siempre: una deuda que crece sola hasta ser impagable no la

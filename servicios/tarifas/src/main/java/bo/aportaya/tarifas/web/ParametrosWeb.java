@@ -43,6 +43,13 @@ class ParametrosWeb {
                 .toList();
     }
 
+    List<VersionDeParametro> vigentes(String codigo) {
+        Traza.marcarCasoDeUso("CU-132", codigo + "/vigente");
+        return cu132.vigentesDe(codigo, sesion.actual()).stream()
+                .map(MapeoDeParametros::version)
+                .toList();
+    }
+
     List<VersionDeParametro> historial(String codigo) {
         Traza.marcarCasoDeUso("CU-132", codigo + "/historial");
         return cu132.historial(codigo, sesion.actual()).stream()

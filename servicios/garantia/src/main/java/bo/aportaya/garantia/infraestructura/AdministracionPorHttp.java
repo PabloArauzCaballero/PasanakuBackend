@@ -1,6 +1,8 @@
 package bo.aportaya.garantia.infraestructura;
 
 import bo.aportaya.garantia.dominio.puertos.AdministracionDelGrupo;
+import bo.aportaya.plataforma.web.clientes.ClienteConCircuito;
+import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import java.util.Arrays;
 import java.util.Objects;

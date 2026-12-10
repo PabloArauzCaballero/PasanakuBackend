@@ -48,8 +48,7 @@ class CURecargoPorMoraTest extends BaseDeGarantia {
     private Caso casoConDeuda(boolean cubierto) {
         UUID usuario = fixtura.usuario();
         var e = fixtura.escenario(usuario);
-        UUID politica = fixtura.politica(e.grupoId(), "100.00", "50000.00", "50000.00", 3, "100000.00", 15);
-        UUID fondo = fixtura.fondo(e.grupoId(), politica, "1000.00");
+        UUID fondo = fixtura.fondo(e.grupoId(), "1000.00");
         fixtura.aportarAlFondo(fondo, e.participanteId(), "1000.00", "1000.00");
         var registro = transaccion.execute(t -> expedienteCU.declarar(
                 new EntradaDeclaracion(
@@ -156,6 +155,9 @@ class CURecargoPorMoraTest extends BaseDeGarantia {
         assertThat(payload)
                 .contains("CUENTA_POR_COBRAR_AL_MOROSO", "POZO_DEL_GRUPO")
                 .doesNotContain("FONDO_DEL_GRUPO");
+        // F1.L5 (D24): el asiento viaja con su origen (AJUSTE, identificado por la deuda) para que el mayor lo
+        // registre.
+        assertThat(payload).contains("\"origenTipo\": \"AJUSTE\"", "\"origenId\"");
         // El fondo no recibe nada del recargo (modelo A: el perjudicado es el pozo).
         assertThat(contar(
                         "SELECT count(*) FROM garantia.movimiento_fondo WHERE fondo_id = ? AND tipo = 'RECARGO_MORA'",

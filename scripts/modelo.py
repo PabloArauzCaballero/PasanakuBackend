@@ -294,11 +294,25 @@ def esquemas_de_servicio():
     return sorted(set(ESQUEMA.values()))
 
 
+# F1.L5.M09 · `Idempotency-Key` persistida en los servicios de apoyo. Misma tabla que `nucleo_financiero.respuesta_idempotente`
+# (esa es una entidad del modelo y por eso NO se repite alli), inyectada como plantilla en cada esquema cuyo servicio
+# reserva la clave, guarda la respuesta y la repite (`bo.aportaya.plataforma.web.idempotencia`). El svc_* propio la
+# lee, inserta y actualiza: guardar la respuesta es un UPDATE de la fila reservada. RLS: la aplica `fn_seg_aplicar_rls`
+# por tener `usuario_id` (esta en la lista de visibles por titular).
+ESQUEMAS_CON_IDEMPOTENCIA = {
+    "transparencia", "notificaciones", "auditoria", "tarifas", "erp", "publicidad", "garantia", "entregas",
+}
+INFRA_IDEMPOTENCIA = {"respuesta_idempotente": ["codigo_http", "cuerpo_respuesta", "hash_solicitud",
+                                                 "registrada_en", "expira_en"]}
+
+
 def tablas_infra_de(esquema):
     """Tablas de infraestructura de mensajeria que recibe un esquema de servicio."""
     infra = dict(INFRA_MENSAJERIA)
     if esquema in ESQUEMAS_ORQUESTADORES:
         infra.update(INFRA_ORQUESTADOR)
+    if esquema in ESQUEMAS_CON_IDEMPOTENCIA:
+        infra.update(INFRA_IDEMPOTENCIA)
     return infra
 
 
@@ -622,9 +636,9 @@ OVERRIDES = {
     "obligacion_id": "obligacion_aporte", "obligacion_origen_id": "obligacion_aporte",
     "registro_id": "registro_incumplimiento", "registro_origen_id": "registro_incumplimiento",
     "fondo_id": "fondo_garantia", "deuda_id": "deuda_participante",
-    "cobertura_id": "cobertura_incumplimiento", "aval_id": "aval_participante",
+    "cobertura_id": "cobertura_incumplimiento",
     "gestion_id": "gestion_cobranza", "estrategia_id": "estrategia_cobranza",
-    "matriz_id": "matriz_sancion", "politica_cobertura_id": "politica_cobertura",
+    "matriz_id": "matriz_sancion",
     "politica_mora_id": "politica_mora", "politica_sancion_id": "politica_sancion",
     "acuerdo_grupo_id": "acuerdo", "entrega_id": "entrega_fondo",
     "entrega_afectada_id": "entrega_fondo", "asiento_id": "asiento_contable",
@@ -869,3 +883,45 @@ def clase_de(tabla, mods, modulo=None):
 def a_camel(snake):
     partes = snake.split("_")
     return partes[0] + "".join(p.capitalize() for p in partes[1:])
+
+# --- F2.M3 / F2.M5 / F2.M9 · retiro del respaldo empresarial, del aval y de la politica de cobertura vieja (D5/F2, D13; Pablo, 2026-12-08) ---
+# Las diez tablas y las seis columnas ya no estan en el modelo ni en el DDL base (docs/trabajo/2026-11-21-plan-correcciones,
+# H2.S1.M3 y H2.S1.M5): una base nueva no las crea. Sobre una base que las TIENE (TEST/produccion) el CONTRACT hace
+# DROP COLUMN y DROP TABLE sin CASCADE, hijas antes que padres, en UNA transaccion: si algo todavia depende de una tabla,
+# falla y no se borra nada. DESTRUCTIVO: antes deja en el log cuantas filas tenia cada tabla (RAISE NOTICE). NO se aplica
+# sin el respaldo restaurado y el conteo previo (regla 97.3.6): lo hace el orquestador, no este cambio. Los asientos
+# contables que esas operaciones generaron NO se tocan (el mayor es append-only, regla 91.1.3). REVERSA: restaurar las
+# tablas y columnas desde el pg_dump previo y apagar la bandera.
+RETIRO_F2M3_TABLAS = (
+    ("garantia", "recuperacion_respaldo"),
+    ("garantia", "movimiento_reserva"),
+    ("garantia", "cobertura_respaldo_linea"),
+    ("garantia", "cobertura_respaldo"),
+    ("garantia", "reserva_respaldo"),
+    ("garantia", "capacidad_respaldo"),
+    ("garantia", "plan_contingencia"),
+    ("garantia", "ejecucion_aval"),
+    ("garantia", "aval_participante"),
+    ("garantia", "politica_cobertura"),
+)
+RETIRO_F2M3_COLUMNAS = (
+    ("entregas", "fondeo_entrega", "monto_cubierto_empresa"),
+    ("entregas", "fondeo_entrega", "cobertura_respaldo_id"),
+    ("grupos", "configuracion_grupo", "requiere_avalista"),
+    ("garantia", "politica_cobertura", "exige_aval_previo"),
+    ("identidad", "referencia_personal", "acepta_ser_avalista"),
+    ("garantia", "fondo_garantia", "politica_cobertura_id"),
+)
+CONTRAER_F2M3 = True
+
+# --- F1.L5.M14 · D21: la comision es un porcentaje unico, sin descuentos (Pablo, 2026-12-10; supuesto a confirmar) ---
+# EXPANDIR (hecho): `devengo_comision.monto_descuento` ya no se escribe (queda en su DEFAULT 0; el codigo de `tarifas` 5.0.0 no la
+# nombra). CONTRAER (declarado, NO aplicado): `devengo_comision` es append-only, asi que la columna se quita recreando el rastro
+# con respaldo (97.3.6), no con UPDATE. La bandera queda apagada: encenderla exige quitar la columna del modelo
+# (docs/Modelos/Entidades/11 - Tarifas y Comisiones/devengo_comision.md) y escribir el contract en generar_ddl.py.
+# TEST: psql -h <TEST> -c "SELECT count(*) FROM tarifas.devengo_comision WHERE monto_descuento <> 0"   -- debe dar 0 antes de contraer
+# REVERSA: restaurar la columna desde el pg_dump previo (valor siempre 0 desde tarifas 5.0.0).
+RETIRO_L5M14_COLUMNAS = (
+    ("tarifas", "devengo_comision", "monto_descuento"),
+)
+CONTRAER_L5M14 = False

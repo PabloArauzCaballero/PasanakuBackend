@@ -41,8 +41,7 @@ class CU27Test extends BaseDeGarantia {
         var escenario = fixtura.escenario(usuario);
         ContextoSesion gestor = contextoDe(fixtura.usuario());
 
-        UUID politica = fixtura.politica(escenario.grupoId(), "100.00", "50000.00", "50000.00", 3, "100000.00", 15);
-        UUID fondo = fixtura.fondo(escenario.grupoId(), politica, "50000.00");
+        UUID fondo = fixtura.fondo(escenario.grupoId(), "50000.00");
         fixtura.aportarAlFondo(fondo, escenario.participanteId(), "50000.00", "50000.00");
 
         var expediente = transaccion.execute(t -> expedienteCU.declarar(

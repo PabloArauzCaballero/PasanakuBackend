@@ -59,8 +59,9 @@ class CU04TotpConRolRealTest extends BaseDeCU04 {
                 .isInstanceOfSatisfying(
                         ErrorDeNegocio.class,
                         e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU04-04"));
-        String codigoNuevo =
-                CodigoTotp.de(segundo.semillaBase32(), Instant.now().minusSeconds(30));
+        // El paso actual, no el anterior: si la ventana de 30 s cambia entre calcularlo y confirmarlo queda a un paso,
+        // dentro de la tolerancia. Con el anterior quedaba a dos y la prueba fallaba en el borde (CI, 18:39:30.27Z).
+        String codigoNuevo = CodigoTotp.de(segundo.semillaBase32(), Instant.now());
         comoServicio(() -> enrolar.confirmar(segundo.factorId(), codigoNuevo, ctx(usuario)));
         assertThat(confirmadosDe(usuario)).isEqualTo(1);
     }

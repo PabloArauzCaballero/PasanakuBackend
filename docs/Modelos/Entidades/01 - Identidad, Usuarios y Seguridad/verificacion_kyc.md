@@ -50,11 +50,10 @@ append_only: false
 | Entidad | Columna | Módulo | Relación |
 | --- | --- | :-: | --- |
 | [[debida_diligencia]] | `verificacion_kyc_id` | ↗ 12 | [[debida_diligencia.verificacion_kyc_id → verificacion_kyc]] |
-| [[solicitud_organizador]] | `kyc_reforzado_id` | ↗ 07 | [[solicitud_organizador.kyc_reforzado_id → verificacion_kyc]] |
 
 ## Entidades vecinas
 
-[[debida_diligencia]] · [[documento_identidad]] · [[solicitud_organizador]] · [[usuario]]
+[[debida_diligencia]] · [[documento_identidad]] · [[usuario]]
 
 ## Ver también
 

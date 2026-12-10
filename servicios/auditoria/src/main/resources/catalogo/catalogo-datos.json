@@ -35,9 +35,9 @@
   {
    "nombre": "auditoria",
    "descripcion": "Auditoría, Reportes y Cumplimiento. Poder demostrar todo lo anterior ante un reclamo o un regulador.",
-   "tablas": 17,
+   "tablas": 18,
    "tablasDeNegocio": 14,
-   "columnas": 173,
+   "columnas": 182,
    "relaciones": 13,
    "appendOnly": 1,
    "conDatosPersonales": 0,
@@ -88,9 +88,9 @@
   {
    "nombre": "entregas",
    "descripcion": "Entregas de Fondo. Que la bolsa llegue completa, a la persona correcta, una sola vez.",
-   "tablas": 19,
+   "tablas": 20,
    "tablasDeNegocio": 15,
-   "columnas": 202,
+   "columnas": 211,
    "relaciones": 34,
    "appendOnly": 4,
    "conDatosPersonales": 1,
@@ -99,9 +99,9 @@
   {
    "nombre": "erp",
    "descripcion": "Contabilidad Financiera y ERP. Que cerrar un mes no dependa de un Excel armado a mano.",
-   "tablas": 21,
+   "tablas": 22,
    "tablasDeNegocio": 18,
-   "columnas": 171,
+   "columnas": 180,
    "relaciones": 39,
    "appendOnly": 7,
    "conDatosPersonales": 1,
@@ -111,9 +111,9 @@
    "nombre": "garantia",
    "descripcion": "Garantía, Incumplimiento, Cobranza y Sanciones. El grupo no se detiene, pero la deuda no se perdona sola.",
    "tablas": 34,
-   "tablasDeNegocio": 30,
-   "columnas": 383,
-   "relaciones": 89,
+   "tablasDeNegocio": 29,
+   "columnas": 379,
+   "relaciones": 87,
    "appendOnly": 4,
    "conDatosPersonales": 1,
    "servicio": "garantia"
@@ -165,9 +165,9 @@
   {
    "nombre": "notificaciones",
    "descripcion": "Notificaciones y Comunicaciones. WhatsApp como canal real de cobro, sin spam ni doble aviso.",
-   "tablas": 19,
+   "tablas": 20,
    "tablasDeNegocio": 16,
-   "columnas": 186,
+   "columnas": 195,
    "relaciones": 22,
    "appendOnly": 0,
    "conDatosPersonales": 0,
@@ -198,9 +198,9 @@
   {
    "nombre": "publicidad",
    "descripcion": "Publicidad y Campañas. Que un partner se anuncie dentro de la app sin inventar un segundo cobro.",
-   "tablas": 30,
+   "tablas": 31,
    "tablasDeNegocio": 27,
-   "columnas": 270,
+   "columnas": 279,
    "relaciones": 54,
    "appendOnly": 4,
    "conDatosPersonales": 1,
@@ -209,9 +209,9 @@
   {
    "nombre": "tarifas",
    "descripcion": "Tarifas, Comisiones, Impuestos y Facturación. La política de cobro es dato, no código: se cambia con un seeder.",
-   "tablas": 31,
+   "tablas": 32,
    "tablasDeNegocio": 27,
-   "columnas": 342,
+   "columnas": 351,
    "relaciones": 61,
    "appendOnly": 2,
    "conDatosPersonales": 4,
@@ -220,9 +220,9 @@
   {
    "nombre": "transparencia",
    "descripcion": "Transparencia y Reputación. Que nadie tenga que \"creerle\" al organizador.",
-   "tablas": 22,
+   "tablas": 23,
    "tablasDeNegocio": 19,
-   "columnas": 195,
+   "columnas": 204,
    "relaciones": 25,
    "appendOnly": 5,
    "conDatosPersonales": 1,
@@ -3121,20 +3121,7 @@
     {
      "casoDeUso": "CU-31",
      "titulo": "Devengar y cobrar la comisión",
-     "endpoints": [
-      {
-       "servicio": "tarifas",
-       "metodo": "POST",
-       "ruta": "/comisiones/devengos",
-       "operationId": "devengarComision"
-      },
-      {
-       "servicio": "tarifas",
-       "metodo": "POST",
-       "ruta": "/comisiones/devengos/{devengoId}/cobros",
-       "operationId": "anotarCobroDeComision"
-      }
-     ]
+     "endpoints": []
     },
     {
      "casoDeUso": "CU-60",
@@ -7955,6 +7942,110 @@
    ]
   },
   {
+   "tabla": "respuesta_idempotente",
+   "esquema": "auditoria",
+   "tipo": "INFRAESTRUCTURA",
+   "modulo": "00",
+   "nombreModulo": "Infraestructura de mensajería",
+   "servicio": "auditoria",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "Respuesta guardada de una mutacion con Idempotency-Key, por usuario, operacion y clave (regla 91.1.4).",
+    "negocio": "Si la app reintenta una operación porque se cortó la conexión, la persona recibe la misma respuesta y el efecto no ocurre dos veces (regla 91.1.4)."
+   },
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "usuario_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "operacion",
+     "tipo": "VARCHAR(40)",
+     "nulable": false,
+     "pk": false,
+     "sistema": "VARCHAR(40), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "clave_idempotencia",
+     "tipo": "VARCHAR(100)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(100), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "hash_solicitud",
+     "tipo": "VARCHAR(64)",
+     "nulable": false,
+     "pk": false,
+     "sistema": "VARCHAR(64), obligatoria.",
+     "sensibilidad": "DERIVADO"
+    },
+    {
+     "nombre": "codigo_http",
+     "tipo": "SMALLINT",
+     "nulable": false,
+     "pk": false,
+     "sistema": "SMALLINT, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "cuerpo_respuesta",
+     "tipo": "JSONB",
+     "nulable": false,
+     "pk": false,
+     "sistema": "JSONB, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "registrada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "expira_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [],
+    "entrantes": []
+   },
+   "sistema": "Infraestructura del servicio auditoria, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 1
+   },
+   "operaciones": []
+  },
+  {
    "tabla": "revision_columna",
    "esquema": "auditoria",
    "tipo": "NEGOCIO",
@@ -11136,30 +11227,6 @@
        "metodo": "POST",
        "ruta": "/reputacion/resenas/{resenaId}/moderacion",
        "operationId": "moderarResena"
-      }
-     ]
-    },
-    {
-     "casoDeUso": "CU-91",
-     "titulo": "Firmar y rescindir el contrato de organizador",
-     "endpoints": [
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/contratos/{contratoId}/firma",
-       "operationId": "firmarContrato"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/contratos/{contratoId}/rescision",
-       "operationId": "rescindirContrato"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/{organizadorId}/contratos",
-       "operationId": "emitirContrato"
       }
      ]
     },
@@ -18116,96 +18183,6 @@
        "metodo": "GET",
        "ruta": "/reputacion/etapas/de-personas",
        "operationId": "consultarEtapasDePersonas"
-      }
-     ]
-    },
-    {
-     "casoDeUso": "CU-90",
-     "titulo": "Postular a organizador y habilitarse",
-     "endpoints": [
-      {
-       "servicio": "kyc",
-       "metodo": "POST",
-       "ruta": "/kyc/diligencias-reforzadas/comprobacion",
-       "operationId": "comprobarDiligenciaReforzada"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/postulaciones",
-       "operationId": "postularOrganizador"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/postulaciones/bandeja",
-       "operationId": "listarBandejaDeHabilitaciones"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/postulaciones/mia",
-       "operationId": "consultarMiExpedienteDeHabilitacion"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/postulaciones/{solicitudId}/aprobacion",
-       "operationId": "aprobarPostulacion"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/postulaciones/{solicitudId}/expediente",
-       "operationId": "consultarExpedienteDeHabilitacion"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/postulaciones/{solicitudId}/resolucion",
-       "operationId": "resolverHabilitacion"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/postulaciones/{solicitudId}/revision",
-       "operationId": "revisarHabilitacion"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/usuarios/{usuarioId}/habilitacion",
-       "operationId": "consultarHabilitacionPersonal"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/yo/habilitacion-basica",
-       "operationId": "consultarHabilitacionBasica"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/yo/habilitacion-basica",
-       "operationId": "aceptarHabilitacionBasica"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/yo/habilitacion-basica/firma",
-       "operationId": "firmarHabilitacionBasica"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/{organizadorId}/habilitacion",
-       "operationId": "consultarHabilitacion"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/{organizadorId}/habilitacion",
-       "operationId": "habilitarOrganizador"
       }
      ]
     }
@@ -27360,20 +27337,7 @@
     {
      "casoDeUso": "CU-31",
      "titulo": "Devengar y cobrar la comisión",
-     "endpoints": [
-      {
-       "servicio": "tarifas",
-       "metodo": "POST",
-       "ruta": "/comisiones/devengos",
-       "operationId": "devengarComision"
-      },
-      {
-       "servicio": "tarifas",
-       "metodo": "POST",
-       "ruta": "/comisiones/devengos/{devengoId}/cobros",
-       "operationId": "anotarCobroDeComision"
-      }
-     ]
+     "endpoints": []
     }
    ]
   },
@@ -29803,6 +29767,110 @@
      ]
     }
    ]
+  },
+  {
+   "tabla": "respuesta_idempotente",
+   "esquema": "entregas",
+   "tipo": "INFRAESTRUCTURA",
+   "modulo": "00",
+   "nombreModulo": "Infraestructura de mensajería",
+   "servicio": "entregas",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "Respuesta guardada de una mutacion con Idempotency-Key, por usuario, operacion y clave (regla 91.1.4).",
+    "negocio": "Si la app reintenta una operación porque se cortó la conexión, la persona recibe la misma respuesta y el efecto no ocurre dos veces (regla 91.1.4)."
+   },
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "usuario_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "operacion",
+     "tipo": "VARCHAR(40)",
+     "nulable": false,
+     "pk": false,
+     "sistema": "VARCHAR(40), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "clave_idempotencia",
+     "tipo": "VARCHAR(100)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(100), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "hash_solicitud",
+     "tipo": "VARCHAR(64)",
+     "nulable": false,
+     "pk": false,
+     "sistema": "VARCHAR(64), obligatoria.",
+     "sensibilidad": "DERIVADO"
+    },
+    {
+     "nombre": "codigo_http",
+     "tipo": "SMALLINT",
+     "nulable": false,
+     "pk": false,
+     "sistema": "SMALLINT, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "cuerpo_respuesta",
+     "tipo": "JSONB",
+     "nulable": false,
+     "pk": false,
+     "sistema": "JSONB, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "registrada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "expira_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [],
+    "entrantes": []
+   },
+   "sistema": "Infraestructura del servicio entregas, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 1
+   },
+   "operaciones": []
   },
   {
    "tabla": "shedlock",
@@ -34077,6 +34145,110 @@
    ]
   },
   {
+   "tabla": "respuesta_idempotente",
+   "esquema": "erp",
+   "tipo": "INFRAESTRUCTURA",
+   "modulo": "00",
+   "nombreModulo": "Infraestructura de mensajería",
+   "servicio": "erp",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "Respuesta guardada de una mutacion con Idempotency-Key, por usuario, operacion y clave (regla 91.1.4).",
+    "negocio": "Si la app reintenta una operación porque se cortó la conexión, la persona recibe la misma respuesta y el efecto no ocurre dos veces (regla 91.1.4)."
+   },
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "usuario_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "operacion",
+     "tipo": "VARCHAR(40)",
+     "nulable": false,
+     "pk": false,
+     "sistema": "VARCHAR(40), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "clave_idempotencia",
+     "tipo": "VARCHAR(100)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(100), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "hash_solicitud",
+     "tipo": "VARCHAR(64)",
+     "nulable": false,
+     "pk": false,
+     "sistema": "VARCHAR(64), obligatoria.",
+     "sensibilidad": "DERIVADO"
+    },
+    {
+     "nombre": "codigo_http",
+     "tipo": "SMALLINT",
+     "nulable": false,
+     "pk": false,
+     "sistema": "SMALLINT, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "cuerpo_respuesta",
+     "tipo": "JSONB",
+     "nulable": false,
+     "pk": false,
+     "sistema": "JSONB, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "registrada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "expira_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [],
+    "entrantes": []
+   },
+   "sistema": "Infraestructura del servicio erp, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 1
+   },
+   "operaciones": []
+  },
+  {
    "tabla": "shedlock",
    "esquema": "erp",
    "tipo": "INFRAESTRUCTURA",
@@ -37838,18 +38010,6 @@
      "esquemaReferencia": "grupos"
     },
     {
-     "nombre": "politica_cobertura_id",
-     "tipo": "UUID",
-     "nulable": false,
-     "pk": false,
-     "referencia": "politica_cobertura",
-     "negocio": "Referencia por clave foránea a la entidad politica_cobertura.",
-     "origenNegocio": "convencion",
-     "sistema": "UUID, obligatoria, referencia a politica_cobertura.",
-     "sensibilidad": "NINGUNA",
-     "esquemaReferencia": "garantia"
-    },
-    {
      "nombre": "cuenta_contable_id",
      "tipo": "UUID",
      "nulable": false,
@@ -37965,16 +38125,6 @@
       "obligatoria": false
      },
      {
-      "columna": "politica_cobertura_id",
-      "tabla": "politica_cobertura",
-      "esquema": "garantia",
-      "columnaDestino": "id",
-      "restriccion": "fk_fondo_garantia_politica_cobertura_id",
-      "alBorrar": "RESTRICT",
-      "cardinalidad": "N:1",
-      "obligatoria": true
-     },
-     {
       "columna": "cuenta_contable_id",
       "tabla": "cuenta_contable",
       "esquema": "nucleo_financiero",
@@ -38018,7 +38168,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema garantia; la escribe y la lee solo el servicio garantia (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de grupos.grupo, nucleo_financiero.cuenta_contable, politica_cobertura. La referencian cobertura_incumplimiento, devolucion_fondo, movimiento_fondo.",
+   "sistema": "Vive en el esquema garantia; la escribe y la lee solo el servicio garantia (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de grupos.grupo, nucleo_financiero.cuenta_contable. La referencian cobertura_incumplimiento, devolucion_fondo, movimiento_fondo.",
    "clasificacion": {
     "personales": 0,
     "financieros": 2,
@@ -38092,18 +38242,6 @@
        "metodo": "GET",
        "ruta": "/contabilidad/grupos/{grupoId}/masa",
        "operationId": "consultarMasaDelGrupo"
-      }
-     ]
-    },
-    {
-     "casoDeUso": "CU-92",
-     "titulo": "Evaluar el desempeño del organizador",
-     "endpoints": [
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/{organizadorId}/evaluaciones",
-       "operationId": "evaluarDesempeno"
       }
      ]
     }
@@ -39579,185 +39717,6 @@
    ]
   },
   {
-   "tabla": "politica_cobertura",
-   "esquema": "garantia",
-   "tipo": "NEGOCIO",
-   "modulo": "08",
-   "nombreModulo": "Garantía, Incumplimiento, Cobranza y Sanciones",
-   "servicio": "garantia",
-   "appendOnly": false,
-   "negocio": {
-    "queEs": "Las reglas del fondo: cuánto se aporta, cuándo se activa la cobertura, cuánto cubre y con qué límites.",
-    "negocio": "Cada parámetro protege contra un abuso concreto:\n\n- porcentajeConstitucion: cuánto de cada aporte alimenta el fondo. Sube el costo del pasanaku, así que es un equilibrio entre seguridad y precio.\n- diasMoraParaActivar: no se cubre al primer día de atraso. Si se cubriera de inmediato, el fondo pagaría por gente que simplemente se olvidó y va a pagar mañana, y se agotaría en meses.\n- topeCoberturaPorParticipante y maxCoberturasPorParticipante: evitan el parásito. Sin límite, alguien podría no pagar nunca y dejar que el fondo cubra siempre — convirtiendo el seguro colectivo en su financiamiento personal.\n- topeCoberturaPorPeriodo: protege contra el colapso masivo. Si en un período fallan seis de doce, el fondo no puede vaciarse cubriéndolos a todos; ahí corresponde un plan de contingencia, no cobertura.\n- exigeAvalPrevio: solo se cubre a quien tiene quién responda.\n- requiereAprobacionManualDesde: montos grandes pasan por revisión humana.\n- plazoRecuperacionDias y tasaRecargoRecuperacion: el fondo no es un regalo. Es un préstamo forzoso con plazo y con costo.",
-    "porQue": "Un fondo sin política es un fondo que se agota. Y configurarla por grupo permite que un pasanaku familiar sea generoso y uno con desconocidos sea estricto."
-   },
-   "reglas": [],
-   "columnas": [
-    {
-     "nombre": "id",
-     "tipo": "UUID",
-     "nulable": false,
-     "pk": true,
-     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
-     "origenNegocio": "convencion",
-     "sistema": "UUID, obligatoria, clave primaria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "grupo_id",
-     "tipo": "UUID",
-     "nulable": true,
-     "pk": false,
-     "referencia": "grupo",
-     "negocio": "Referencia al grupo de pasanaku en el que se enmarca esta operación.",
-     "origenNegocio": "convencion",
-     "sistema": "UUID, opcional, referencia a grupo.",
-     "sensibilidad": "NINGUNA",
-     "esquemaReferencia": "grupos"
-    },
-    {
-     "nombre": "porcentaje_constitucion",
-     "tipo": "DECIMAL(5,2)",
-     "nulable": false,
-     "pk": false,
-     "negocio": "cuánto de cada aporte alimenta el fondo. Sube el costo del pasanaku, así que es un equilibrio entre seguridad y precio.",
-     "origenNegocio": "ficha",
-     "sistema": "DECIMAL(5,2), obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "dias_mora_para_activar",
-     "tipo": "SMALLINT",
-     "nulable": false,
-     "pk": false,
-     "negocio": "no se cubre al primer día de atraso. Si se cubriera de inmediato, el fondo pagaría por gente que simplemente se olvidó y va a pagar mañana, y se agotaría en meses.",
-     "origenNegocio": "ficha",
-     "sistema": "SMALLINT, obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "porcentaje_maximo_cobertura_por_aporte",
-     "tipo": "DECIMAL(5,2)",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Tasa porcentual o alícuota aplicable a maximo cobertura por aporte.",
-     "origenNegocio": "convencion",
-     "sistema": "DECIMAL(5,2), obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "tope_cobertura_por_participante",
-     "tipo": "DECIMAL(14,2)",
-     "nulable": false,
-     "pk": false,
-     "negocio": "evitan el parásito. Sin límite, alguien podría no pagar nunca y dejar que el fondo cubra siempre — convirtiendo el seguro colectivo en su financiamiento personal.",
-     "origenNegocio": "ficha",
-     "sistema": "DECIMAL(14,2), obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "tope_cobertura_por_periodo",
-     "tipo": "DECIMAL(14,2)",
-     "nulable": false,
-     "pk": false,
-     "negocio": "protege contra el colapso masivo. Si en un período fallan seis de doce, el fondo no puede vaciarse cubriéndolos a todos; ahí corresponde un plan de contingencia, no cobertura.",
-     "origenNegocio": "ficha",
-     "sistema": "DECIMAL(14,2), obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "max_coberturas_por_participante",
-     "tipo": "SMALLINT",
-     "nulable": false,
-     "pk": false,
-     "negocio": "evitan el parásito. Sin límite, alguien podría no pagar nunca y dejar que el fondo cubra siempre — convirtiendo el seguro colectivo en su financiamiento personal.",
-     "origenNegocio": "ficha",
-     "sistema": "SMALLINT, obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "requiere_aprobacion_manual_desde",
-     "tipo": "DECIMAL(14,2)",
-     "nulable": false,
-     "pk": false,
-     "negocio": "montos grandes pasan por revisión humana.",
-     "origenNegocio": "ficha",
-     "sistema": "DECIMAL(14,2), obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "plazo_recuperacion_dias",
-     "tipo": "SMALLINT",
-     "nulable": false,
-     "pk": false,
-     "negocio": "el fondo no es un regalo. Es un préstamo forzoso con plazo y con costo.",
-     "origenNegocio": "ficha",
-     "sistema": "SMALLINT, obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "tasa_recargo_recuperacion",
-     "tipo": "DECIMAL(5,2)",
-     "nulable": false,
-     "pk": false,
-     "negocio": "el fondo no es un regalo. Es un préstamo forzoso con plazo y con costo.",
-     "origenNegocio": "ficha",
-     "sistema": "DECIMAL(5,2), obligatoria.",
-     "sensibilidad": "NINGUNA"
-    },
-    {
-     "nombre": "vigente_desde",
-     "tipo": "TIMESTAMPTZ",
-     "nulable": false,
-     "pk": false,
-     "negocio": "Desde cuándo rige esta versión de la fila: las condiciones se versionan, no se pisan.",
-     "origenNegocio": "convencion",
-     "sistema": "TIMESTAMPTZ, obligatoria.",
-     "sensibilidad": "NINGUNA"
-    }
-   ],
-   "relaciones": {
-    "salientes": [
-     {
-      "columna": "grupo_id",
-      "tabla": "grupo",
-      "esquema": "grupos",
-      "columnaDestino": "id",
-      "restriccion": "fk_politica_cobertura_grupo_id",
-      "alBorrar": "SET NULL",
-      "cardinalidad": "N:1",
-      "obligatoria": false
-     }
-    ],
-    "entrantes": [
-     {
-      "columna": "politica_cobertura_id",
-      "tabla": "fondo_garantia",
-      "esquema": "garantia",
-      "columnaDestino": "id",
-      "restriccion": "fk_fondo_garantia_politica_cobertura_id",
-      "alBorrar": "RESTRICT",
-      "cardinalidad": "N:1",
-      "obligatoria": true
-     }
-    ]
-   },
-   "sistema": "Vive en el esquema garantia; la escribe y la lee solo el servicio garantia (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de grupos.grupo. La referencian fondo_garantia.",
-   "clasificacion": {
-    "personales": 0,
-    "financieros": 0,
-    "secretos": 0,
-    "derivados": 0
-   },
-   "operaciones": [
-    {
-     "casoDeUso": "CU-23",
-     "titulo": "Cubrir un incumplimiento con el fondo",
-     "endpoints": []
-    }
-   ]
-  },
-  {
    "tabla": "politica_sancion",
    "esquema": "garantia",
    "tipo": "NEGOCIO",
@@ -41128,6 +41087,110 @@
      ]
     }
    ]
+  },
+  {
+   "tabla": "respuesta_idempotente",
+   "esquema": "garantia",
+   "tipo": "INFRAESTRUCTURA",
+   "modulo": "00",
+   "nombreModulo": "Infraestructura de mensajería",
+   "servicio": "garantia",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "Respuesta guardada de una mutacion con Idempotency-Key, por usuario, operacion y clave (regla 91.1.4).",
+    "negocio": "Si la app reintenta una operación porque se cortó la conexión, la persona recibe la misma respuesta y el efecto no ocurre dos veces (regla 91.1.4)."
+   },
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "usuario_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "operacion",
+     "tipo": "VARCHAR(40)",
+     "nulable": false,
+     "pk": false,
+     "sistema": "VARCHAR(40), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "clave_idempotencia",
+     "tipo": "VARCHAR(100)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(100), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "hash_solicitud",
+     "tipo": "VARCHAR(64)",
+     "nulable": false,
+     "pk": false,
+     "sistema": "VARCHAR(64), obligatoria.",
+     "sensibilidad": "DERIVADO"
+    },
+    {
+     "nombre": "codigo_http",
+     "tipo": "SMALLINT",
+     "nulable": false,
+     "pk": false,
+     "sistema": "SMALLINT, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "cuerpo_respuesta",
+     "tipo": "JSONB",
+     "nulable": false,
+     "pk": false,
+     "sistema": "JSONB, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "registrada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "expira_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [],
+    "entrantes": []
+   },
+   "sistema": "Infraestructura del servicio garantia, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 1
+   },
+   "operaciones": []
   },
   {
    "tabla": "sancion",
@@ -44913,16 +44976,6 @@
      },
      {
       "columna": "grupo_id",
-      "tabla": "politica_cobertura",
-      "esquema": "garantia",
-      "columnaDestino": "id",
-      "restriccion": "fk_politica_cobertura_grupo_id",
-      "alBorrar": "SET NULL",
-      "cardinalidad": "N:1",
-      "obligatoria": false
-     },
-     {
-      "columna": "grupo_id",
       "tabla": "fondo_garantia",
       "esquema": "garantia",
       "columnaDestino": "id",
@@ -45093,7 +45146,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema grupos; la escribe y la lee solo el servicio grupos (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de organizador.organizador. La referencian acuerdo, aportes.obligacion_aporte, aportes.politica_mora, auditoria.ejecucion_reporte, calificacion_turno, catalogo.dia_no_habil, comun.bitacora_evento, configuracion_grupo, cumplimiento.alerta_cumplimiento, cupo, enlace_grupo, entregas.entrega_fondo, garantia.alerta_temprana, garantia.deuda_participante, garantia.disolucion_anticipada, garantia.fondo_garantia, garantia.politica_cobertura, garantia.politica_sancion, garantia.reemplazo_participante, garantia.registro_incumplimiento, garantia.score_riesgo_incumplimiento, historial_estado_grupo, invitacion, notificaciones.programacion_recordatorio, nucleo_financiero.asiento_contable, nucleo_financiero.cuenta_billetera, nucleo_financiero.cuenta_contable, nucleo_financiero.transaccion_billetera, nucleo_financiero.transferencia_p2p, organizador.tarea_automatizada, participante, periodo, propuesta_grupo, reglamento_grupo, solicitud_ingreso, sorteo_turnos, tarifas.asignacion_tarifario, tarifas.devengo_comision, tarifas.tarifa_congelada_grupo, transparencia.bloque_transparencia, transparencia.evento_reputacion, transparencia.logro_de_grupo, transparencia.metrica_grupo, transparencia.resena_participante, turno.",
+   "sistema": "Vive en el esquema grupos; la escribe y la lee solo el servicio grupos (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de organizador.organizador. La referencian acuerdo, aportes.obligacion_aporte, aportes.politica_mora, auditoria.ejecucion_reporte, calificacion_turno, catalogo.dia_no_habil, comun.bitacora_evento, configuracion_grupo, cumplimiento.alerta_cumplimiento, cupo, enlace_grupo, entregas.entrega_fondo, garantia.alerta_temprana, garantia.deuda_participante, garantia.disolucion_anticipada, garantia.fondo_garantia, garantia.politica_sancion, garantia.reemplazo_participante, garantia.registro_incumplimiento, garantia.score_riesgo_incumplimiento, historial_estado_grupo, invitacion, notificaciones.programacion_recordatorio, nucleo_financiero.asiento_contable, nucleo_financiero.cuenta_billetera, nucleo_financiero.cuenta_contable, nucleo_financiero.transaccion_billetera, nucleo_financiero.transferencia_p2p, organizador.tarea_automatizada, participante, periodo, propuesta_grupo, reglamento_grupo, solicitud_ingreso, sorteo_turnos, tarifas.asignacion_tarifario, tarifas.devengo_comision, tarifas.tarifa_congelada_grupo, transparencia.bloque_transparencia, transparencia.evento_reputacion, transparencia.logro_de_grupo, transparencia.metrica_grupo, transparencia.resena_participante, turno.",
    "clasificacion": {
     "personales": 0,
     "financieros": 1,
@@ -49926,120 +49979,6 @@
      "casoDeUso": "CU-49",
      "titulo": "Designar al oficial de cumplimiento y capacitar",
      "endpoints": []
-    },
-    {
-     "casoDeUso": "CU-90",
-     "titulo": "Postular a organizador y habilitarse",
-     "endpoints": [
-      {
-       "servicio": "kyc",
-       "metodo": "POST",
-       "ruta": "/kyc/diligencias-reforzadas/comprobacion",
-       "operationId": "comprobarDiligenciaReforzada"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/postulaciones",
-       "operationId": "postularOrganizador"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/postulaciones/bandeja",
-       "operationId": "listarBandejaDeHabilitaciones"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/postulaciones/mia",
-       "operationId": "consultarMiExpedienteDeHabilitacion"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/postulaciones/{solicitudId}/aprobacion",
-       "operationId": "aprobarPostulacion"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/postulaciones/{solicitudId}/expediente",
-       "operationId": "consultarExpedienteDeHabilitacion"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/postulaciones/{solicitudId}/resolucion",
-       "operationId": "resolverHabilitacion"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/postulaciones/{solicitudId}/revision",
-       "operationId": "revisarHabilitacion"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/usuarios/{usuarioId}/habilitacion",
-       "operationId": "consultarHabilitacionPersonal"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/yo/habilitacion-basica",
-       "operationId": "consultarHabilitacionBasica"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/yo/habilitacion-basica",
-       "operationId": "aceptarHabilitacionBasica"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/yo/habilitacion-basica/firma",
-       "operationId": "firmarHabilitacionBasica"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/{organizadorId}/habilitacion",
-       "operationId": "consultarHabilitacion"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/{organizadorId}/habilitacion",
-       "operationId": "habilitarOrganizador"
-      }
-     ]
-    },
-    {
-     "casoDeUso": "CU-91",
-     "titulo": "Firmar y rescindir el contrato de organizador",
-     "endpoints": [
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/contratos/{contratoId}/firma",
-       "operationId": "firmarContrato"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/contratos/{contratoId}/rescision",
-       "operationId": "rescindirContrato"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/{organizadorId}/contratos",
-       "operationId": "emitirContrato"
-      }
-     ]
     },
     {
      "casoDeUso": "CU-136",
@@ -55551,96 +55490,6 @@
      ]
     },
     {
-     "casoDeUso": "CU-90",
-     "titulo": "Postular a organizador y habilitarse",
-     "endpoints": [
-      {
-       "servicio": "kyc",
-       "metodo": "POST",
-       "ruta": "/kyc/diligencias-reforzadas/comprobacion",
-       "operationId": "comprobarDiligenciaReforzada"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/postulaciones",
-       "operationId": "postularOrganizador"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/postulaciones/bandeja",
-       "operationId": "listarBandejaDeHabilitaciones"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/postulaciones/mia",
-       "operationId": "consultarMiExpedienteDeHabilitacion"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/postulaciones/{solicitudId}/aprobacion",
-       "operationId": "aprobarPostulacion"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/postulaciones/{solicitudId}/expediente",
-       "operationId": "consultarExpedienteDeHabilitacion"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/postulaciones/{solicitudId}/resolucion",
-       "operationId": "resolverHabilitacion"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/postulaciones/{solicitudId}/revision",
-       "operationId": "revisarHabilitacion"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/usuarios/{usuarioId}/habilitacion",
-       "operationId": "consultarHabilitacionPersonal"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/yo/habilitacion-basica",
-       "operationId": "consultarHabilitacionBasica"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/yo/habilitacion-basica",
-       "operationId": "aceptarHabilitacionBasica"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/yo/habilitacion-basica/firma",
-       "operationId": "firmarHabilitacionBasica"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/{organizadorId}/habilitacion",
-       "operationId": "consultarHabilitacion"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/{organizadorId}/habilitacion",
-       "operationId": "habilitarOrganizador"
-      }
-     ]
-    },
-    {
      "casoDeUso": "CU-134",
      "titulo": "Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso",
      "endpoints": [
@@ -57936,30 +57785,6 @@
        "metodo": "POST",
        "ruta": "/notificaciones/supresion/consultas",
        "operationId": "verificarSupresion"
-      }
-     ]
-    },
-    {
-     "casoDeUso": "CU-91",
-     "titulo": "Firmar y rescindir el contrato de organizador",
-     "endpoints": [
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/contratos/{contratoId}/firma",
-       "operationId": "firmarContrato"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/contratos/{contratoId}/rescision",
-       "operationId": "rescindirContrato"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/{organizadorId}/contratos",
-       "operationId": "emitirContrato"
       }
      ]
     },
@@ -68832,6 +68657,110 @@
    ]
   },
   {
+   "tabla": "respuesta_idempotente",
+   "esquema": "notificaciones",
+   "tipo": "INFRAESTRUCTURA",
+   "modulo": "00",
+   "nombreModulo": "Infraestructura de mensajería",
+   "servicio": "notificaciones",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "Respuesta guardada de una mutacion con Idempotency-Key, por usuario, operacion y clave (regla 91.1.4).",
+    "negocio": "Si la app reintenta una operación porque se cortó la conexión, la persona recibe la misma respuesta y el efecto no ocurre dos veces (regla 91.1.4)."
+   },
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "usuario_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "operacion",
+     "tipo": "VARCHAR(40)",
+     "nulable": false,
+     "pk": false,
+     "sistema": "VARCHAR(40), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "clave_idempotencia",
+     "tipo": "VARCHAR(100)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(100), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "hash_solicitud",
+     "tipo": "VARCHAR(64)",
+     "nulable": false,
+     "pk": false,
+     "sistema": "VARCHAR(64), obligatoria.",
+     "sensibilidad": "DERIVADO"
+    },
+    {
+     "nombre": "codigo_http",
+     "tipo": "SMALLINT",
+     "nulable": false,
+     "pk": false,
+     "sistema": "SMALLINT, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "cuerpo_respuesta",
+     "tipo": "JSONB",
+     "nulable": false,
+     "pk": false,
+     "sistema": "JSONB, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "registrada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "expira_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [],
+    "entrantes": []
+   },
+   "sistema": "Infraestructura del servicio notificaciones, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 1
+   },
+   "operaciones": []
+  },
+  {
    "tabla": "shedlock",
    "esquema": "notificaciones",
    "tipo": "INFRAESTRUCTURA",
@@ -69632,20 +69561,7 @@
     {
      "casoDeUso": "CU-31",
      "titulo": "Devengar y cobrar la comisión",
-     "endpoints": [
-      {
-       "servicio": "tarifas",
-       "metodo": "POST",
-       "ruta": "/comisiones/devengos",
-       "operationId": "devengarComision"
-      },
-      {
-       "servicio": "tarifas",
-       "metodo": "POST",
-       "ruta": "/comisiones/devengos/{devengoId}/cobros",
-       "operationId": "anotarCobroDeComision"
-      }
-     ]
+     "endpoints": []
     },
     {
      "casoDeUso": "CU-33",
@@ -78258,20 +78174,7 @@
     {
      "casoDeUso": "CU-31",
      "titulo": "Devengar y cobrar la comisión",
-     "endpoints": [
-      {
-       "servicio": "tarifas",
-       "metodo": "POST",
-       "ruta": "/comisiones/devengos",
-       "operationId": "devengarComision"
-      },
-      {
-       "servicio": "tarifas",
-       "metodo": "POST",
-       "ruta": "/comisiones/devengos/{devengoId}/cobros",
-       "operationId": "anotarCobroDeComision"
-      }
-     ]
+     "endpoints": []
     },
     {
      "casoDeUso": "CU-33",
@@ -79171,18 +79074,6 @@
    },
    "operaciones": [
     {
-     "casoDeUso": "CU-92",
-     "titulo": "Evaluar el desempeño del organizador",
-     "endpoints": [
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/{organizadorId}/evaluaciones",
-       "operationId": "evaluarDesempeno"
-      }
-     ]
-    },
-    {
      "casoDeUso": "CU-93",
      "titulo": "Sancionar al organizador y resolver su apelación",
      "endpoints": [
@@ -79541,18 +79432,6 @@
    },
    "operaciones": [
     {
-     "casoDeUso": "CU-92",
-     "titulo": "Evaluar el desempeño del organizador",
-     "endpoints": [
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/{organizadorId}/evaluaciones",
-       "operationId": "evaluarDesempeno"
-      }
-     ]
-    },
-    {
      "casoDeUso": "CU-98",
      "titulo": "Publicar el tablero de indicadores",
      "endpoints": [
@@ -79808,132 +79687,6 @@
     "derivados": 0
    },
    "operaciones": [
-    {
-     "casoDeUso": "CU-90",
-     "titulo": "Postular a organizador y habilitarse",
-     "endpoints": [
-      {
-       "servicio": "kyc",
-       "metodo": "POST",
-       "ruta": "/kyc/diligencias-reforzadas/comprobacion",
-       "operationId": "comprobarDiligenciaReforzada"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/postulaciones",
-       "operationId": "postularOrganizador"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/postulaciones/bandeja",
-       "operationId": "listarBandejaDeHabilitaciones"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/postulaciones/mia",
-       "operationId": "consultarMiExpedienteDeHabilitacion"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/postulaciones/{solicitudId}/aprobacion",
-       "operationId": "aprobarPostulacion"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/postulaciones/{solicitudId}/expediente",
-       "operationId": "consultarExpedienteDeHabilitacion"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/postulaciones/{solicitudId}/resolucion",
-       "operationId": "resolverHabilitacion"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/postulaciones/{solicitudId}/revision",
-       "operationId": "revisarHabilitacion"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/usuarios/{usuarioId}/habilitacion",
-       "operationId": "consultarHabilitacionPersonal"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/yo/habilitacion-basica",
-       "operationId": "consultarHabilitacionBasica"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/yo/habilitacion-basica",
-       "operationId": "aceptarHabilitacionBasica"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/yo/habilitacion-basica/firma",
-       "operationId": "firmarHabilitacionBasica"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "GET",
-       "ruta": "/organizadores/{organizadorId}/habilitacion",
-       "operationId": "consultarHabilitacion"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/{organizadorId}/habilitacion",
-       "operationId": "habilitarOrganizador"
-      }
-     ]
-    },
-    {
-     "casoDeUso": "CU-91",
-     "titulo": "Firmar y rescindir el contrato de organizador",
-     "endpoints": [
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/contratos/{contratoId}/firma",
-       "operationId": "firmarContrato"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/contratos/{contratoId}/rescision",
-       "operationId": "rescindirContrato"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/{organizadorId}/contratos",
-       "operationId": "emitirContrato"
-      }
-     ]
-    },
-    {
-     "casoDeUso": "CU-92",
-     "titulo": "Evaluar el desempeño del organizador",
-     "endpoints": [
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/{organizadorId}/evaluaciones",
-       "operationId": "evaluarDesempeno"
-      }
-     ]
-    },
     {
      "casoDeUso": "CU-110",
      "titulo": "Dar de alta un anunciante y su cuenta publicitaria",
@@ -85352,6 +85105,110 @@
    ]
   },
   {
+   "tabla": "respuesta_idempotente",
+   "esquema": "publicidad",
+   "tipo": "INFRAESTRUCTURA",
+   "modulo": "00",
+   "nombreModulo": "Infraestructura de mensajería",
+   "servicio": "publicidad",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "Respuesta guardada de una mutacion con Idempotency-Key, por usuario, operacion y clave (regla 91.1.4).",
+    "negocio": "Si la app reintenta una operación porque se cortó la conexión, la persona recibe la misma respuesta y el efecto no ocurre dos veces (regla 91.1.4)."
+   },
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "usuario_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "operacion",
+     "tipo": "VARCHAR(40)",
+     "nulable": false,
+     "pk": false,
+     "sistema": "VARCHAR(40), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "clave_idempotencia",
+     "tipo": "VARCHAR(100)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(100), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "hash_solicitud",
+     "tipo": "VARCHAR(64)",
+     "nulable": false,
+     "pk": false,
+     "sistema": "VARCHAR(64), obligatoria.",
+     "sensibilidad": "DERIVADO"
+    },
+    {
+     "nombre": "codigo_http",
+     "tipo": "SMALLINT",
+     "nulable": false,
+     "pk": false,
+     "sistema": "SMALLINT, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "cuerpo_respuesta",
+     "tipo": "JSONB",
+     "nulable": false,
+     "pk": false,
+     "sistema": "JSONB, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "registrada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "expira_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [],
+    "entrantes": []
+   },
+   "sistema": "Infraestructura del servicio publicidad, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 1
+   },
+   "operaciones": []
+  },
+  {
    "tabla": "revision_creativa",
    "esquema": "publicidad",
    "tipo": "NEGOCIO",
@@ -86892,20 +86749,7 @@
     {
      "casoDeUso": "CU-31",
      "titulo": "Devengar y cobrar la comisión",
-     "endpoints": [
-      {
-       "servicio": "tarifas",
-       "metodo": "POST",
-       "ruta": "/comisiones/devengos",
-       "operationId": "devengarComision"
-      },
-      {
-       "servicio": "tarifas",
-       "metodo": "POST",
-       "ruta": "/comisiones/devengos/{devengoId}/cobros",
-       "operationId": "anotarCobroDeComision"
-      }
-     ]
+     "endpoints": []
     },
     {
      "casoDeUso": "CU-35",
@@ -87560,20 +87404,7 @@
     {
      "casoDeUso": "CU-31",
      "titulo": "Devengar y cobrar la comisión",
-     "endpoints": [
-      {
-       "servicio": "tarifas",
-       "metodo": "POST",
-       "ruta": "/comisiones/devengos",
-       "operationId": "devengarComision"
-      },
-      {
-       "servicio": "tarifas",
-       "metodo": "POST",
-       "ruta": "/comisiones/devengos/{devengoId}/cobros",
-       "operationId": "anotarCobroDeComision"
-      }
-     ]
+     "endpoints": []
     }
    ]
   },
@@ -87700,20 +87531,7 @@
     {
      "casoDeUso": "CU-31",
      "titulo": "Devengar y cobrar la comisión",
-     "endpoints": [
-      {
-       "servicio": "tarifas",
-       "metodo": "POST",
-       "ruta": "/comisiones/devengos",
-       "operationId": "devengarComision"
-      },
-      {
-       "servicio": "tarifas",
-       "metodo": "POST",
-       "ruta": "/comisiones/devengos/{devengoId}/cobros",
-       "operationId": "anotarCobroDeComision"
-      }
-     ]
+     "endpoints": []
     }
    ]
   },
@@ -88571,20 +88389,7 @@
     {
      "casoDeUso": "CU-31",
      "titulo": "Devengar y cobrar la comisión",
-     "endpoints": [
-      {
-       "servicio": "tarifas",
-       "metodo": "POST",
-       "ruta": "/comisiones/devengos",
-       "operationId": "devengarComision"
-      },
-      {
-       "servicio": "tarifas",
-       "metodo": "POST",
-       "ruta": "/comisiones/devengos/{devengoId}/cobros",
-       "operationId": "anotarCobroDeComision"
-      }
-     ]
+     "endpoints": []
     },
     {
      "casoDeUso": "CU-36",
@@ -88797,20 +88602,7 @@
     {
      "casoDeUso": "CU-31",
      "titulo": "Devengar y cobrar la comisión",
-     "endpoints": [
-      {
-       "servicio": "tarifas",
-       "metodo": "POST",
-       "ruta": "/comisiones/devengos",
-       "operationId": "devengarComision"
-      },
-      {
-       "servicio": "tarifas",
-       "metodo": "POST",
-       "ruta": "/comisiones/devengos/{devengoId}/cobros",
-       "operationId": "anotarCobroDeComision"
-      }
-     ]
+     "endpoints": []
     }
    ]
   },
@@ -89352,20 +89144,7 @@
     {
      "casoDeUso": "CU-31",
      "titulo": "Devengar y cobrar la comisión",
-     "endpoints": [
-      {
-       "servicio": "tarifas",
-       "metodo": "POST",
-       "ruta": "/comisiones/devengos",
-       "operationId": "devengarComision"
-      },
-      {
-       "servicio": "tarifas",
-       "metodo": "POST",
-       "ruta": "/comisiones/devengos/{devengoId}/cobros",
-       "operationId": "anotarCobroDeComision"
-      }
-     ]
+     "endpoints": []
     },
     {
      "casoDeUso": "CU-32",
@@ -89406,30 +89185,6 @@
        "metodo": "POST",
        "ruta": "/tarifas/liquidaciones/{periodo}/cierre",
        "operationId": "cerrarLiquidacion"
-      }
-     ]
-    },
-    {
-     "casoDeUso": "CU-91",
-     "titulo": "Firmar y rescindir el contrato de organizador",
-     "endpoints": [
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/contratos/{contratoId}/firma",
-       "operationId": "firmarContrato"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/contratos/{contratoId}/rescision",
-       "operationId": "rescindirContrato"
-      },
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/{organizadorId}/contratos",
-       "operationId": "emitirContrato"
       }
      ]
     }
@@ -91886,6 +91641,110 @@
      ]
     }
    ]
+  },
+  {
+   "tabla": "respuesta_idempotente",
+   "esquema": "tarifas",
+   "tipo": "INFRAESTRUCTURA",
+   "modulo": "00",
+   "nombreModulo": "Infraestructura de mensajería",
+   "servicio": "tarifas",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "Respuesta guardada de una mutacion con Idempotency-Key, por usuario, operacion y clave (regla 91.1.4).",
+    "negocio": "Si la app reintenta una operación porque se cortó la conexión, la persona recibe la misma respuesta y el efecto no ocurre dos veces (regla 91.1.4)."
+   },
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "usuario_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "operacion",
+     "tipo": "VARCHAR(40)",
+     "nulable": false,
+     "pk": false,
+     "sistema": "VARCHAR(40), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "clave_idempotencia",
+     "tipo": "VARCHAR(100)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(100), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "hash_solicitud",
+     "tipo": "VARCHAR(64)",
+     "nulable": false,
+     "pk": false,
+     "sistema": "VARCHAR(64), obligatoria.",
+     "sensibilidad": "DERIVADO"
+    },
+    {
+     "nombre": "codigo_http",
+     "tipo": "SMALLINT",
+     "nulable": false,
+     "pk": false,
+     "sistema": "SMALLINT, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "cuerpo_respuesta",
+     "tipo": "JSONB",
+     "nulable": false,
+     "pk": false,
+     "sistema": "JSONB, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "registrada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "expira_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [],
+    "entrantes": []
+   },
+   "sistema": "Infraestructura del servicio tarifas, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 1
+   },
+   "operaciones": []
   },
   {
    "tabla": "segmento_comercial",
@@ -94874,18 +94733,6 @@
    },
    "operaciones": [
     {
-     "casoDeUso": "CU-92",
-     "titulo": "Evaluar el desempeño del organizador",
-     "endpoints": [
-      {
-       "servicio": "organizador",
-       "metodo": "POST",
-       "ruta": "/organizadores/{organizadorId}/evaluaciones",
-       "operationId": "evaluarDesempeno"
-      }
-     ]
-    },
-    {
      "casoDeUso": "CU-97",
      "titulo": "Anticipar el riesgo con alertas tempranas",
      "endpoints": [
@@ -96082,6 +95929,110 @@
      ]
     }
    ]
+  },
+  {
+   "tabla": "respuesta_idempotente",
+   "esquema": "transparencia",
+   "tipo": "INFRAESTRUCTURA",
+   "modulo": "00",
+   "nombreModulo": "Infraestructura de mensajería",
+   "servicio": "transparencia",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "Respuesta guardada de una mutacion con Idempotency-Key, por usuario, operacion y clave (regla 91.1.4).",
+    "negocio": "Si la app reintenta una operación porque se cortó la conexión, la persona recibe la misma respuesta y el efecto no ocurre dos veces (regla 91.1.4)."
+   },
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "usuario_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "operacion",
+     "tipo": "VARCHAR(40)",
+     "nulable": false,
+     "pk": false,
+     "sistema": "VARCHAR(40), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "clave_idempotencia",
+     "tipo": "VARCHAR(100)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(100), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "hash_solicitud",
+     "tipo": "VARCHAR(64)",
+     "nulable": false,
+     "pk": false,
+     "sistema": "VARCHAR(64), obligatoria.",
+     "sensibilidad": "DERIVADO"
+    },
+    {
+     "nombre": "codigo_http",
+     "tipo": "SMALLINT",
+     "nulable": false,
+     "pk": false,
+     "sistema": "SMALLINT, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "cuerpo_respuesta",
+     "tipo": "JSONB",
+     "nulable": false,
+     "pk": false,
+     "sistema": "JSONB, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "registrada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "expira_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [],
+    "entrantes": []
+   },
+   "sistema": "Infraestructura del servicio transparencia, generada por plantilla en cada esquema (ADR-027): la escribe y la lee solo ese servicio.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 1
+   },
+   "operaciones": []
   },
   {
    "tabla": "shedlock",
