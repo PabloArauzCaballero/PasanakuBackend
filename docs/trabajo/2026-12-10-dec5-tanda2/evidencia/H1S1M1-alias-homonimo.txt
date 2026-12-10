@@ -1,0 +1,3 @@
+$ ./gradlew :servicios:nucleo-financiero:test --tests *ResolverDestinoTest -> BUILD SUCCESSFUL, tests=3 skipped=0 failures=0
+$ ./gradlew :servicios:grupos:integrationTest --tests *AliasDeTransferenciaRepositorioTest -> BUILD SUCCESSFUL
+tests="11" skipped="0" failures="0" errors="0"

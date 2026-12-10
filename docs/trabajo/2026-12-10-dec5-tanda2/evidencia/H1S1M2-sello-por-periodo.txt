@@ -1,0 +1,10 @@
+$ ./gradlew :servicios:transparencia:integrationTest --tests '*SelloAlRecaudarseElPeriodoResilienciaTest'
+BUILD SUCCESSFUL · tests=3 skipped=0 failures=0 errors=0
+  correcto · el periodo recaudado se sella solo y el siguiente empieza donde terminó el anterior
+  límite   · el mismo periodo con otro event_id (GRACIA_VENCIDA tras COMPLETO) sella una vez; fuera de orden no abre ventana; sin hechos no sella ni marca
+  inválido · el dueño de los hechos apagado: 503, ni bloque ni marca; al volver, el mismo evento sella; un sobre ilegible se rechaza
+$ ./gradlew :servicios:transparencia:test --tests '*PactoPeriodoRecaudadoTest' -> BUILD SUCCESSFUL · tests=2 failures=0
+$ ./gradlew :servicios:transparencia:test :servicios:transparencia:webTest :servicios:transparencia:integrationTest :servicios:transparencia:testBarrido :servicios:transparencia:spotlessCheck
+BUILD SUCCESSFUL · test 34/0 · webTest 70/0 · integrationTest 187/0 · skipped 0
+Dueños: servidores HTTP reales con la forma de los pactos del mayor y de aportes (no los procesos reales). Kafka real: NO ejercitado.
+Hallazgo (fuera de alcance, anotado): aportes PeriodoRecaudadoPactoContratoTest no lo recoge ninguna tarea (test/webTest/integrationTest por patrón de nombre): no corre en ninguna.
