@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.kyc.CUVerificacionAutomaticaTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-10T05:04:05.133Z" hostname="vm" time="10.228">
+  <properties/>
+  <testcase name="Correcto · un KYC claro y sin PEP se aprueba sin persona, con el aviso a identidad, una sola vez" classname="bo.aportaya.kyc.CUVerificacionAutomaticaTest" time="1.639"/>
+  <testcase name="Limite · sin verificacion abierta no hace nada" classname="bo.aportaya.kyc.CUVerificacionAutomaticaTest" time="0.037"/>
+  <testcase name="Invalido · si el proveedor falla o devuelve nulo, queda en la bandeja: ni se aprueba ni se rechaza" classname="bo.aportaya.kyc.CUVerificacionAutomaticaTest" time="0.226"/>
+  <testcase name="Limite · un documento vencido no se aprueba solo aunque el proveedor diga claro" classname="bo.aportaya.kyc.CUVerificacionAutomaticaTest" time="0.125"/>
+  <testcase name="Limite · un PEP aunque sea claro va a la bandeja y avisa a Cumplimiento por el outbox, sin aprobar" classname="bo.aportaya.kyc.CUVerificacionAutomaticaTest" time="0.178"/>
+  <testcase name="Limite · un veredicto dudoso va a la bandeja: sigue esperando a una persona y no se rechaza" classname="bo.aportaya.kyc.CUVerificacionAutomaticaTest" time="0.145"/>
+  <testcase name="Limite · un expediente incompleto no se aprueba aunque el proveedor diga claro, ni se consulta" classname="bo.aportaya.kyc.CUVerificacionAutomaticaTest" time="0.06"/>
+  <system-out><![CDATA[05:04:05.213 [Test worker] INFO org.testcontainers.images.PullPolicy -- Image pull policy will be performed by: DefaultPullPolicy()
+05:04:05.218 [Test worker] INFO org.testcontainers.utility.ImageNameSubstitutor -- Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+05:04:05.260 [Test worker] INFO org.testcontainers.DockerClientFactory -- Testcontainers version: 1.21.4
+05:04:05.498 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Loaded org.testcontainers.dockerclient.UnixSocketClientProviderStrategy from ~/.testcontainers.properties, will try it first
+05:04:05.958 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Found Docker environment with local Unix socket (unix:///var/run/docker.sock)
+05:04:05.960 [Test worker] INFO org.testcontainers.DockerClientFactory -- Docker host IP address is localhost
+05:04:05.992 [Test worker] INFO org.testcontainers.DockerClientFactory -- Connected to docker: 
+  Server Version: 29.9.3
+  API Version: 1.56
+  Operating System: Ubuntu 24.04.5 LTS
+  Total Memory: 16087 MB
+05:04:06.172 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Creating container for image: testcontainers/ryuk:0.12.0
+05:04:06.195 [Test worker] INFO org.testcontainers.utility.RegistryAuthLocator -- Failure when attempting to lookup auth config. Please ignore if you don't have images in an authenticated registry. Details: (dockerImageName: testcontainers/ryuk:0.12.0, configFile: /root/.docker/config.json, configEnv: DOCKER_AUTH_CONFIG). Falling back to docker-java default behaviour. Exception message: Status 404: No config supplied. Checked in order: /root/.docker/config.json (file not found), DOCKER_AUTH_CONFIG (not set)
+05:04:06.365 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 is starting: ae5e06eb9a78dc488dcaae41c8c252ac9199082ac63c4f5a849e5e8d04768edb
+05:04:06.773 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 started in PT0.60105648S
+05:04:06.780 [Test worker] INFO org.testcontainers.utility.RyukResourceReaper -- Ryuk started - will monitor and terminate Testcontainers containers on JVM exit
+05:04:06.780 [Test worker] INFO org.testcontainers.DockerClientFactory -- Checking the system...
+05:04:06.781 [Test worker] INFO org.testcontainers.DockerClientFactory -- ✔︎ Docker server version should be at least 1.6.0
+05:04:06.783 [Test worker] INFO tc.postgres:16 -- Creating container for image: postgres:16
+05:04:07.166 [Test worker] INFO tc.postgres:16 -- Container postgres:16 is starting: a4f4fe13416e4d0a136ef4e4a8c1e5ce72febbe2fca5a5946661bad3cbcc3d25
+05:04:08.078 [Test worker] INFO tc.postgres:16 -- Container postgres:16 started in PT1.294475308S
+05:04:08.079 [Test worker] INFO tc.postgres:16 -- Container is started (JDBC URL: jdbc:postgresql://localhost:32787/pasanaku?loggerLevel=OFF)
+05:04:12.982 [Test worker] INFO org.jooq.Constants -- 
+                                      
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@  @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@  @@  @@    @@@@@@@@@@
+@@@@@@@@@@  @@@@  @@  @@    @@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@    @@  @@  @@@@  @@@@@@@@@@
+@@@@@@@@@@    @@  @@  @@@@  @@@@@@@@@@
+@@@@@@@@@@        @@  @  @  @@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@  @@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@  Thank you for using jOOQ 3.20.5 (Build date: 2025-06-11T08:25:54Z)
+                                      
+05:04:12.992 [Test worker] INFO org.jooq.Constants -- 
+
+jOOQ tip of the day: Most formats that can be exported can be imported again: https://www.jooq.org/doc/latest/manual/sql-execution/importing/
+
+05:04:13.563 [Test worker] WARN org.jooq.impl.DefaultExecuteContext.logVersionSupport -- Version mismatch         : Database version is older than what dialect POSTGRES supports: 16.16 (Debian 16.16-1.pgdg13+1). Consider https://www.jooq.org/download/support-matrix to see what jOOQ version and edition supports which RDBMS versions.
+05:04:14.805 [Test worker] WARN bo.aportaya.kyc.aplicacion.VerificacionAutomatica -- H3.S5.M1 · el verificador fallo (IllegalStateException) en la verificacion 572e3556-cb81-4d5f-8930-2bb6ed7b0468: queda en la bandeja
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

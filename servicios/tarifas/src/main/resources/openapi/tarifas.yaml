@@ -21,12 +21,15 @@
 #   AP-CU30-05  TIPO_DE_CAMBIO_NO_DISPONIBLE · el importe viene en otra moneda que la del tarifario y no hay
 #                                        tipo de cambio OFICIAL (BCB) valido: sin cotizacion, de otra fuente, futura
 #                                        o vencida. No se cobra con un valor inventado (D14, 2026-12-08)
+#   AP-CU30-06  SIN_DESCUENTOS_NI_EXENCIONES · la comision es un porcentaje unico sobre la cuota: no admite
+#                                        descuento, promocion ni exencion (H3.S8.M3)
 #
 # CU-31 · Devengar y cobrar la comision
 #   AP-CU31-01  DEVENGO_DUPLICADO      · ese hecho ya devengo esa comision (R-TAR-04)
 #   AP-CU31-02  COTIZACION_VENCIDA     · hay que recalcular antes de devengar
 #   AP-CU31-03  COBRO_FALLIDO          · tras los reintentos pasa a cuenta por cobrar
 #   AP-CU31-04  SIN_CUENTA_DE_INGRESO  · el concepto no tiene cuenta contable mapeada
+#   AP-CU31-05  SIN_DESCUENTOS_NI_EXENCIONES · no se devenga con descuento ni exencion total (H3.S8.M3)
 #
 # CU-32 · Emitir factura electronica
 #   AP-CU32-01  SIN_CUFD_VIGENTE       · no hay codigo diario para el punto de venta

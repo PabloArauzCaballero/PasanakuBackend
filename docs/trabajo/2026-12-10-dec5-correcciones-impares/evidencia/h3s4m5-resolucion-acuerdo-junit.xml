@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.grupos.aplicacion.ResolucionDeAcuerdoTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-10T04:59:42.803Z" hostname="vm" time="0.888">
+  <properties/>
+  <testcase name="Inválido · un acuerdo ya EJECUTADO no se recomputa, no se reescribe ni se reemite" classname="bo.aportaya.grupos.aplicacion.ResolucionDeAcuerdoTest" time="0.816"/>
+  <testcase name="Correcto · el voto que resuelve escribe APROBADO y emite un acuerdo_resuelto" classname="bo.aportaya.grupos.aplicacion.ResolucionDeAcuerdoTest" time="0.029"/>
+  <testcase name="Límite · otro voto lo resolvió entre la lectura y la escritura: no se emite un segundo evento" classname="bo.aportaya.grupos.aplicacion.ResolucionDeAcuerdoTest" time="0.008"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

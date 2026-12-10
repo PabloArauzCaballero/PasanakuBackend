@@ -213,6 +213,11 @@ CREATE TRIGGER tg_indicador_kpi_append_only
   BEFORE UPDATE OR DELETE ON auditoria.indicador_kpi
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_logro_de_grupo_append_only ON transparencia.logro_de_grupo;
+CREATE TRIGGER tg_logro_de_grupo_append_only
+  BEFORE UPDATE OR DELETE ON transparencia.logro_de_grupo
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_movimiento_billetera_append_only ON nucleo_financiero.movimiento_billetera;
 CREATE TRIGGER tg_movimiento_billetera_append_only
   BEFORE UPDATE OR DELETE ON nucleo_financiero.movimiento_billetera

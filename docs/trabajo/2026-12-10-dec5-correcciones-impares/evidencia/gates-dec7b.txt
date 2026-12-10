@@ -1,0 +1,17 @@
+== testBarrido (global)
+BUILD SUCCESSFUL (./gradlew testBarrido)
+== verificar_criterios
+casos de uso implementados y verificados: 127
+pendientes de implementar (10): CU-05 (identidad), CU-23 (garantia), CU-26 (garantia), CU-51 (aportes), CU-57 (nucleo-financiero), CU-60 (grupos), CU-62 (grupos), CU-90 (organizador) …
+Sin divergencias entre la boveda y el codigo.
+exit=0
+== verificar_matriz_negativa
+publicidad           con= 29 huecos= 21
+tarifas              con=  8 huecos=  1
+transparencia        con= 12 huecos=  0
+TOTAL con=218 huecos=67
+exit=0
+== catalogo_de_datos --escribir
+437 tablas → docs/catalogo-de-datos.md y servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json
+== aplicar.sql x2 en base nueva (Postgres 16)
+corrida 1 exit=0, corrida 2 exit=0 (ver sesion)

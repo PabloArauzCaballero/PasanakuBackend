@@ -65,7 +65,8 @@ class CU11AprobacionStepUpTest extends BaseDeBilletera {
                 proveedorDeRetiro,
                 new io.micrometer.core.instrument.simple.SimpleMeterRegistry(),
                 // Fin de la convivencia ya pasado: la evidencia es obligatoria.
-                new StepUpDeAprobacion(new EvidenciaDeOperadorJwt(decodificador), consumos, "2020-01-01T00:00:00Z"));
+                new StepUpDeAprobacion(new EvidenciaDeOperadorJwt(decodificador), consumos, "2020-01-01T00:00:00Z"),
+                new bo.aportaya.nucleofinanciero.infraestructura.MonitoreoDeRetirosPorMonto());
     }
 
     @AfterAll
