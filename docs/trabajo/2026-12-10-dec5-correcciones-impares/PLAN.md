@@ -34,7 +34,7 @@
 | H1.S1.M15 | H3.S3.M6: (F3.S3.M5) Cierre del ciclo: devolución a cada uno de su aporte menos su parte del incobrable, calculada desde | Según la fila de origen | Prueba dirigida con salida pegada | TODO |
 | H1.S1.M16 | H3.S3.M7: (F3.S3.M6) Métrica de solvencia del fondo por grupo, con alerta | Según la fila de origen | Prueba dirigida con salida pegada | TODO |
 | H1.S1.M17 | H3.S4.M1: (F3.S4.M1) Ingreso solo por enlace de invitación de un miembro, con token de propósito único y vencimiento; re | Según la fila de origen | Prueba dirigida con salida pegada | TODO |
-| H1.S1.M18 | H3.S4.M2: (F3.S4.M2) Trabajo programado (ShedLock, timeout y reintento) que inicia el grupo al completarse los cupos | Según la fila de origen | Prueba dirigida con salida pegada | TODO |
+| H1.S1.M18 | H3.S4.M2: (F3.S4.M2) Trabajo programado (ShedLock, timeout y reintento) que inicia el grupo al completarse los cupos | Según la fila de origen | Prueba dirigida con salida pegada | HECHO · ver fila de origen |
 | H1.S1.M19 | H3.S4.M3: (F3.S4.M3) Sorteo con compromiso y revelación; orden por nivel de puntualidad (el nivel más alto elige primero | Según la fila de origen | Prueba dirigida con salida pegada | TODO |
 | H1.S1.M20 | H3.S4.M4: (F3.S4.M4) Retiro voluntario: quien no cobró recupera lo aportado (cuotas y fondo) al cierre del ciclo; quien  | Según la fila de origen | Prueba dirigida con salida pegada | TODO |
 | H1.S1.M21 | H3.S4.M5: (F3.S4.M5) Votaciones del grupo, solo para el reemplazo por invitación (el entrante toma el cupo con su turno  | Según la fila de origen | Prueba dirigida con salida pegada | TODO |
