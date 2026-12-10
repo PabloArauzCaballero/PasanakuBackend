@@ -214,4 +214,59 @@ class AliasDeTransferenciaRepositorioTest extends BaseDeCU60 {
         assertThat(tocadas).isZero();
         assertThat(resolver(yo, alias)).contains(companero);
     }
+
+    private Optional<UUID> resolverV2(UUID usuario, String alias) {
+        return transaccion.execute(s -> {
+            dsl.execute("SET LOCAL ROLE svc_grupos");
+            return consultas.usuarioDelAliasOError(alias, sesionDe(usuario));
+        });
+    }
+
+    @Test
+    @DisplayName("v2 correcto · un companero resuelve; un alias inexistente es vacio (no es un error)")
+    void v2CorrectoEInexistente() {
+        String alias = "alias-" + UUID.randomUUID();
+        UUID grupo = fixtura.grupoConformado(4);
+        UUID yo = fixtura.usuario();
+        UUID companero = fixtura.usuario();
+        participante(grupo, yo, "yo-" + UUID.randomUUID());
+        participante(grupo, companero, alias);
+
+        assertThat(resolverV2(yo, alias)).contains(companero);
+        assertThat(resolverV2(yo, "alias-" + UUID.randomUUID())).isEmpty();
+    }
+
+    @Test
+    @DisplayName("v2 limite · la misma persona en dos grupos con el alias NO es ambigua")
+    void v2MismaPersonaNoEsAmbigua() {
+        String alias = "alias-" + UUID.randomUUID();
+        UUID yo = fixtura.usuario();
+        UUID companero = fixtura.usuario();
+        UUID g1 = fixtura.grupoConformado(4);
+        UUID g2 = fixtura.grupoConformado(4);
+        participante(g1, yo, "yo-" + UUID.randomUUID());
+        participante(g2, yo, "yo2-" + UUID.randomUUID());
+        participante(g1, companero, alias);
+        participante(g2, companero, alias);
+
+        assertThat(resolverV2(yo, alias)).contains(companero);
+    }
+
+    @Test
+    @DisplayName("v2 invalido · homonimos (dos personas con el mismo alias) -> AP-CU12-20, no un destino al azar")
+    void v2HomonimosSon422() {
+        String alias = "alias-" + UUID.randomUUID();
+        UUID grupo = fixtura.grupoConformado(4);
+        UUID yo = fixtura.usuario();
+        participante(grupo, yo, "yo-" + UUID.randomUUID());
+        participante(grupo, fixtura.usuario(), alias);
+        participante(grupo, fixtura.usuario(), alias);
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> resolverV2(yo, alias))
+                .isInstanceOf(bo.aportaya.plataforma.dominio.ErrorDeNegocio.class)
+                .satisfies(e -> assertThat(((bo.aportaya.plataforma.dominio.ErrorDeNegocio) e)
+                                .codigo()
+                                .toString())
+                        .isEqualTo("AP-CU12-20"));
+    }
 }

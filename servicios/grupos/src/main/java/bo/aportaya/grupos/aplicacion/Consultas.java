@@ -52,6 +52,21 @@ public class Consultas {
         return datos.conContexto(ctx, dsl -> consultas.usuarioDelAlias(dsl, alias));
     }
 
+    /**
+     * v2 (H1.S1.M5): distingue "no existe" de "hay mas de una persona con ese alias" (AP-CU12-20, 422). El alias
+     * ambiguo no se resuelve por azar ni se confunde con uno inexistente: quien transfiere tiene que saberlo.
+     */
+    @Transactional(readOnly = true)
+    public Optional<UUID> usuarioDelAliasOError(String alias, ContextoSesion ctx) {
+        var usuarios = datos.conContexto(ctx, dsl -> consultas.usuariosDelAlias(dsl, alias));
+        if (usuarios.size() > 1) {
+            throw new bo.aportaya.plataforma.dominio.ErrorDeNegocio(
+                    bo.aportaya.plataforma.dominio.CodigoError.de(12, 20),
+                    "Hay mas de una persona con ese alias: no se puede elegir el destino.");
+        }
+        return usuarios.stream().findFirst();
+    }
+
     @Transactional(readOnly = true)
     public int gruposActivosDe(UUID usuarioId, ContextoSesion ctx) {
         return datos.conContexto(ctx, dsl -> consultas.gruposActivosDe(dsl, usuarioId));

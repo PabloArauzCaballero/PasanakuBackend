@@ -33,27 +33,29 @@ public class ConsultasRepositorio {
      * transfiere ya sabe a quien le manda; esta consulta no es un directorio.
      */
     public Optional<UUID> usuarioDelAlias(DSLContext dsl, String alias) {
-        // D1 (Pablo, 2026-12-08): ya NO se lee con rol de sistema. La politica de fila `pol_participante_companero`
-        // deja ver el participante ACTIVO de un grupo al que la sesion tambien pertenece (ACTIVA), y a nadie mas:
-        // quien no comparte grupo con el dueno del alias no lo resuelve. La consulta devuelve unicamente un id de
-        // usuario, no la fila. Cierra campania-cu-principales H6.S4.M1 y H3.S6.M1.
-        // El alias es visible y no es unico (`participante.alias` no tiene indice unico): si dos
-        // personas distintas lo comparten, no hay destino. Se piden hasta dos usuarios distintos y
-        // solo se resuelve cuando hay exactamente uno; con `LIMIT 1` ganaba cualquiera de los dos
-        // y la transferencia podia llegar a una persona ajena (F1.S4.M2, L3 DINERO-002).
-        var filas = dsl.fetch(
-                """
+        var usuarios = usuariosDelAlias(dsl, alias);
+        return usuarios.size() == 1 ? Optional.of(usuarios.get(0)) : Optional.empty();
+    }
+
+    /**
+     * Hasta DOS usuarios distintos que la sesion ve con ese alias (0, 1 o "mas de uno").
+     *
+     * <p>D1 (Pablo, 2026-12-08): ya NO se lee con rol de sistema. La politica de fila `pol_participante_companero`
+     * deja ver el participante ACTIVO de un grupo al que la sesion tambien pertenece (ACTIVA), y a nadie mas.
+     * La consulta devuelve unicamente ids de usuario, no la fila. El alias es visible y no es unico: con mas de
+     * uno no hay destino y quien llama debe distinguirlo de "no existe" (tanda2-l3l5 H1.S1.M5, DINERO-002).
+     */
+    public java.util.List<UUID> usuariosDelAlias(DSLContext dsl, String alias) {
+        return dsl.fetch(
+                        """
                 SELECT DISTINCT p.usuario_id AS usuario
                   FROM grupos.participante p
                  WHERE p.alias = ? AND p.estado = 'ACTIVO'
+                 ORDER BY p.usuario_id
                  LIMIT 2
                 """,
-                alias);
-        if (filas.size() != 1) {
-            return Optional.empty();
-        }
-        var fila = filas.get(0);
-        return fila == null ? Optional.empty() : Optional.ofNullable(fila.get("usuario", UUID.class));
+                        alias)
+                .map(fila -> fila.get("usuario", UUID.class));
     }
 
     /**

@@ -48,6 +48,16 @@ class RespuestasAOtrosServicios {
         return ResponseEntity.ok(respuesta);
     }
 
+    /** v2 (H1.S1.M5): el alias llega en el cuerpo; mas de una persona con ese alias es 422 AP-CU12-20. */
+    ResponseEntity<AliasResuelto> resolverAliasPorCuerpo(String alias, ContextoSesion ctx) {
+        var usuario = consultas.usuarioDelAliasOError(alias, ctx);
+
+        var respuesta = new AliasResuelto();
+        respuesta.setExiste(usuario.isPresent());
+        usuario.ifPresent(respuesta::setUsuarioId);
+        return ResponseEntity.ok(respuesta);
+    }
+
     /** De que usuario es un participante, y nada mas (EJEC-19d). Inexistente: 404 sin cuerpo. */
     ResponseEntity<TitularDelParticipante> consultarTitularDelParticipante(UUID participanteId, ContextoSesion ctx) {
         return consultas

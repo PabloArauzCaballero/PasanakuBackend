@@ -26385,6 +26385,104 @@
     }
   },
   {
+    "id": "src-resolverAliasPorCuerpo",
+    "servicio": "src",
+    "metodo": "POST",
+    "ruta": "/grupos/participantes/resolver-alias",
+    "operationId": "resolverAliasPorCuerpo",
+    "modulo": "src",
+    "cu": "CU-12",
+    "proposito": "A que persona apunta un alias (el alias viaja en el cuerpo, no en la URL)",
+    "explicacionNegocio": "Version 2 de `resolverAlias` (tanda2-l3l5 H1.S1.M5, F1.L3.M03, DINERO-002 y OBSERV-001). Misma pregunta de `nucleo-financiero` para transferir a un alias (CU-12), pero el nombre visible de una persona ya no entra en el path ni en los logs de cada salto.\nTres respuestas, no dos: una persona (`existe: true` e `usuarioId`), ninguna (`existe: false`) o MAS DE UNA con ese alias entre las que la sesion puede ver (422 `AP-CU12-20`, `ALIAS_AMBIGUO`). Un destino ambiguo no se resuelve por azar: la transferencia se rechaza y la persona usa otro dato del destinatario. Devuelve el identificador y nada mas, como la v1.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaResolverAlias",
+      "campos": [
+        {
+          "nombre": "alias",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 40",
+          "descripcion": "Campo alias de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "AliasResuelto",
+      "campos": [
+        {
+          "nombre": "existe",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo existe de la operación"
+        },
+        {
+          "nombre": "usuarioId",
+          "tipo": "['string', 'null'] (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo usuarioId de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "alias": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "existe": true,
+      "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "flujo": {
+      "id": "creacion-y-sorteo-grupo",
+      "nombre": "Creación del grupo pasanaku, asignación de cupos y sorteo verificable",
+      "paso": "Paso operativo `resolverAliasPorCuerpo`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 201,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-CU-12-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
     "id": "src-resolverAlias",
     "servicio": "src",
     "metodo": "GET",
@@ -26392,8 +26490,8 @@
     "operationId": "resolverAlias",
     "modulo": "src",
     "cu": "CU-12",
-    "proposito": "A que persona apunta un alias",
-    "explicacionNegocio": "La pregunta `nucleo-financiero` para transferir a un alias (CU-12). El alias vive en `grupos.participante` y ese esquema no se lee desde afuera (invariante 11).\nDevuelve el identificador de la persona y nada mas — ni el nombre, ni el telefono, ni la cuenta. La cuenta la resuelve quien la posee: `grupos` no conoce `nucleo_financiero.cuenta_billetera`, y esta ruta no es un directorio.",
+    "proposito": "A que persona apunta un alias (v1 deprecada, usar resolverAliasPorCuerpo)",
+    "explicacionNegocio": "DEPRECADA el 2026-12-10 (retiro previsto: una vez migrado `nucleo-financiero`, que ya usa la v2; fecha de retiro a confirmar con Pablo). El alias en el path queda en los logs de cada salto. Con un alias de varias personas contesta `existe: false` (compatibilidad); la v2 distingue ese caso con 422.\nLa pregunta `nucleo-financiero` para transferir a un alias (CU-12). El alias vive en `grupos.participante` y ese esquema no se lee desde afuera (invariante 11).\nDevuelve el identificador de la persona y nada mas — ni el nombre, ni el telefono, ni la cuenta. La cuenta la resuelve quien la posee: `grupos` no conoce `nucleo_financiero.cuenta_billetera`, y esta ruta no es un directorio.",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
