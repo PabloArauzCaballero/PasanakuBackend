@@ -12,9 +12,9 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
 /**
- * Le pregunta a los otros seis servicios, por sus contratos.
+ * Le pregunta a los otros servicios, por sus contratos.
  *
- * <p>Cada respuesta que no llega se traduce a **la que no deja pasar**: el organizador no esta habilitado, no hay
+ * <p>Cada respuesta que no llega se traduce a **la que no deja pasar**: no hay
  * tarifario, la licencia no cubre, el participante no esta al dia, hay restriccion vigente, el contacto esta
  * suprimido. Es denegar por omision (invariante 9), y es deliberado: seguir adelante porque el servicio que valida
  * estaba caido es exactamente el hueco por donde entra lo que las reglas existen para frenar.
@@ -26,7 +26,6 @@ import org.springframework.web.client.RestClient;
 @Component
 public class HechosPorHttp implements HechosDeOtrosServicios {
 
-    private final ClienteConCircuito organizadores;
     private final ClienteConCircuito tarifas;
     private final ClienteConCircuito cumplimiento;
     private final ClienteConCircuito aportes;
@@ -43,7 +42,6 @@ public class HechosPorHttp implements HechosDeOtrosServicios {
     @SuppressWarnings("checkstyle:ParameterNumber")
     public HechosPorHttp(
             RestClient.Builder constructor,
-            @Value("${aportaya.servicios.organizador}") String urlOrganizador,
             @Value("${aportaya.servicios.tarifas}") String urlTarifas,
             @Value("${aportaya.servicios.cumplimiento}") String urlCumplimiento,
             @Value("${aportaya.servicios.aportes}") String urlAportes,
@@ -54,7 +52,6 @@ public class HechosPorHttp implements HechosDeOtrosServicios {
             ConfiguracionDeCircuito circuito,
             CredencialDeServicio servicio,
             @Value("${aportaya.grupos.transparencia.maximo-por-consulta:60}") int maximoPorConsulta) {
-        this.organizadores = new ClienteConCircuito(constructor, urlOrganizador, "organizador", circuito);
         this.tarifas = new ClienteConCircuito(constructor, urlTarifas, "tarifas", circuito);
         this.cumplimiento = new ClienteConCircuito(constructor, urlCumplimiento, "cumplimiento", circuito);
         this.aportes = new ClienteConCircuito(constructor, urlAportes, "aportes", circuito);
@@ -72,7 +69,6 @@ public class HechosPorHttp implements HechosDeOtrosServicios {
     @SuppressWarnings("checkstyle:ParameterNumber")
     HechosPorHttp(
             RestClient.Builder constructor,
-            String urlOrganizador,
             String urlTarifas,
             String urlCumplimiento,
             String urlAportes,
@@ -82,7 +78,6 @@ public class HechosPorHttp implements HechosDeOtrosServicios {
             String urlIdentidad) {
         this(
                 constructor,
-                urlOrganizador,
                 urlTarifas,
                 urlCumplimiento,
                 urlAportes,
@@ -97,7 +92,6 @@ public class HechosPorHttp implements HechosDeOtrosServicios {
     @SuppressWarnings("checkstyle:ParameterNumber")
     HechosPorHttp(
             RestClient.Builder constructor,
-            String urlOrganizador,
             String urlTarifas,
             String urlCumplimiento,
             String urlAportes,
@@ -108,7 +102,6 @@ public class HechosPorHttp implements HechosDeOtrosServicios {
             CredencialDeServicio servicio) {
         this(
                 constructor,
-                urlOrganizador,
                 urlTarifas,
                 urlCumplimiento,
                 urlAportes,
@@ -121,33 +114,6 @@ public class HechosPorHttp implements HechosDeOtrosServicios {
                 // El de application.yml (aportaya.grupos.transparencia.maximo-por-consulta), como porOmision().
                 60);
     }
-
-    @Override
-    public boolean organizadorHabilitado(UUID organizadorId) {
-        return organizadores
-                .consultar("/organizadores/" + organizadorId + "/habilitacion", Habilitacion.class)
-                .map(Habilitacion::habilitado)
-                .orElse(false);
-    }
-
-    @Override
-    public java.util.OptionalInt limiteDeGruposDelOrganizador(UUID organizadorId) {
-        return organizadores
-                .consultar("/organizadores/" + organizadorId + "/habilitacion", Habilitacion.class)
-                .filter(h -> h.habilitado() && h.limiteDeGrupos() != null)
-                .map(h -> java.util.OptionalInt.of(h.limiteDeGrupos()))
-                .orElse(java.util.OptionalInt.empty());
-    }
-
-    @Override
-    public Optional<UUID> organizadorHabilitadoDelUsuario(UUID usuarioId) {
-        return organizadores
-                .consultar("/organizadores/usuarios/" + usuarioId + "/habilitacion", HabilitacionPersonal.class)
-                .filter(h -> h.habilitado() && usuarioId.equals(h.usuarioId()))
-                .map(HabilitacionPersonal::organizadorId);
-    }
-
-    private record HabilitacionPersonal(UUID usuarioId, UUID organizadorId, boolean habilitado) {}
 
     @Override
     public Optional<UUID> tarifarioVigente(String codigo) {
@@ -277,8 +243,6 @@ public class HechosPorHttp implements HechosDeOtrosServicios {
     }
 
     @com.fasterxml.jackson.annotation.JsonIgnoreProperties(ignoreUnknown = true)
-    private record Habilitacion(boolean habilitado, Integer limiteDeGrupos) {}
-
     private record Tarifario(boolean vigente, UUID tarifarioId) {}
 
     private record Alcance(boolean habilitado) {}

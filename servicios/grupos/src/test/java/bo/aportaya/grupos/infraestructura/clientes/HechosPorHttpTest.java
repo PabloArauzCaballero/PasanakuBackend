@@ -26,7 +26,6 @@ import org.springframework.web.client.RestClient;
  */
 class HechosPorHttpTest {
     private static final UUID USUARIO = UUID.randomUUID();
-    private static final UUID ORGANIZADOR = UUID.randomUUID();
     private static final UUID GRUPO = UUID.randomUUID();
 
     private HttpServer servidor;
@@ -77,23 +76,10 @@ class HechosPorHttpTest {
         var fabrica = new SimpleClientHttpRequestFactory();
         fabrica.setConnectTimeout(Duration.ofMillis(300));
         fabrica.setReadTimeout(lectura);
-        return new HechosPorHttp(RestClient.builder().requestFactory(fabrica), url, url, url, url, url, url, url, url);
-    }
-
-    private String rutaHabilitacion() {
-        return "/organizadores/usuarios/" + USUARIO + "/habilitacion";
+        return new HechosPorHttp(RestClient.builder().requestFactory(fabrica), url, url, url, url, url, url, url);
     }
 
     // --- correcto ---
-
-    @Test
-    void organizadorHabilitadoSeResuelveDesdeLaRespuestaDelServicioDeOrganizadores() {
-        respuestas.put(
-                rutaHabilitacion(),
-                Respuesta.ok("{\"usuarioId\":\"%s\",\"organizadorId\":\"%s\",\"habilitado\":true}"
-                        .formatted(USUARIO, ORGANIZADOR)));
-        assertThat(hechos.organizadorHabilitadoDelUsuario(USUARIO)).contains(ORGANIZADOR);
-    }
 
     @Test
     void nivelDeKycYMorososSeLeenDeSusServicios() {
@@ -126,52 +112,14 @@ class HechosPorHttpTest {
                 url,
                 url,
                 url,
-                url,
                 bo.aportaya.plataforma.web.clientes.CredencialDeServicio.fija("token-de-servicio-grupos"));
-    }
-
-    @Test
-    void elLimiteDeGruposSaleDeLaHabilitacionDelOrganizador() {
-        respuestas.put(
-                "/organizadores/" + ORGANIZADOR + "/habilitacion",
-                Respuesta.ok("{\"habilitado\":true,\"nivel\":\"APRENDIZ\",\"limiteDeGrupos\":2,"
-                        + "\"limiteDeMonto\":\"5000.00\",\"gruposActivos\":1}"));
-        assertThat(hechos.limiteDeGruposDelOrganizador(ORGANIZADOR)).hasValue(2);
     }
 
     // --- limite ---
 
     @Test
-    void sinHabilitacionOSinLimiteNoHayLimiteConocido() {
-        respuestas.put(
-                "/organizadores/" + ORGANIZADOR + "/habilitacion",
-                Respuesta.ok("{\"habilitado\":false,\"nivel\":\"APRENDIZ\",\"limiteDeGrupos\":2,"
-                        + "\"limiteDeMonto\":\"5000.00\",\"gruposActivos\":0}"));
-        assertThat(hechos.limiteDeGruposDelOrganizador(ORGANIZADOR)).isEmpty();
-        // 404: el servicio no conoce a ese organizador.
-        assertThat(hechos.limiteDeGruposDelOrganizador(UUID.randomUUID())).isEmpty();
-    }
-
-    @Test
-    void habilitadoFalsoYRespuestaDeOtraPersonaNoHabilitan() {
-        respuestas.put(
-                rutaHabilitacion(),
-                Respuesta.ok("{\"usuarioId\":\"%s\",\"organizadorId\":\"%s\",\"habilitado\":false}"
-                        .formatted(USUARIO, ORGANIZADOR)));
-        assertThat(hechos.organizadorHabilitadoDelUsuario(USUARIO)).isEmpty();
-
-        // Una respuesta que habla de OTRO usuario no vale para este, aunque diga habilitado=true.
-        respuestas.put(
-                rutaHabilitacion(),
-                Respuesta.ok("{\"usuarioId\":\"%s\",\"organizadorId\":\"%s\",\"habilitado\":true}"
-                        .formatted(UUID.randomUUID(), ORGANIZADOR)));
-        assertThat(hechos.organizadorHabilitadoDelUsuario(USUARIO)).isEmpty();
-    }
-
-    @Test
     void sinRecursoEnElOtroServicioSeDeniegaOSeDeclaraSinDato() {
         // 404: nadie sabe nada de esta persona o grupo.
-        assertThat(hechos.organizadorHabilitadoDelUsuario(USUARIO)).isEmpty();
         assertThat(hechos.nivelDeKyc(USUARIO)).isEqualTo("NINGUNO");
         assertThat(hechos.morososDelGrupo(GRUPO)).isEqualTo(HechosDeOtrosServicios.SIN_DATO_DE_MOROSOS);
         var reputacion = hechos.reputacion(USUARIO);
@@ -183,40 +131,25 @@ class HechosPorHttpTest {
 
     @Test
     void servicioCaidoOLentoNuncaSeInterpretaComoRespuestaBuena() {
-        respuestas.put(
-                rutaHabilitacion(),
-                new Respuesta(
-                        200,
-                        "{\"usuarioId\":\"%s\",\"organizadorId\":\"%s\",\"habilitado\":true}"
-                                .formatted(USUARIO, ORGANIZADOR),
-                        1500));
         respuestas.put("/usuarios/" + USUARIO + "/kyc", new Respuesta(200, "{\"nivel\":\"COMPLETO\"}", 1500));
         // Timeout de lectura: la respuesta tardia no cuenta, aunque fuera afirmativa.
-        assertThat(hechos.organizadorHabilitadoDelUsuario(USUARIO)).isEmpty();
         assertThat(hechos.nivelDeKyc(USUARIO)).isEqualTo("NINGUNO");
 
         // Conexion rechazada: el servicio no esta.
         servidor.stop(0);
         assertThat(hechos.nivelDeKyc(USUARIO)).isEqualTo("NINGUNO");
         assertThat(hechos.morososDelGrupo(GRUPO)).isEqualTo(HechosDeOtrosServicios.SIN_DATO_DE_MOROSOS);
-        assertThat(hechos.organizadorHabilitadoDelUsuario(USUARIO)).isEmpty();
     }
 
     @Test
     void errorDelOtroServicioSePropagaYNoSeTomaPorPermiso() {
-        respuestas.put(rutaHabilitacion(), Respuesta.estado(500));
         respuestas.put("/usuarios/" + USUARIO + "/kyc", Respuesta.estado(503));
-        assertThatThrownBy(() -> hechos.organizadorHabilitadoDelUsuario(USUARIO))
-                .isInstanceOf(ErrorDeDominio.class);
         assertThatThrownBy(() -> hechos.nivelDeKyc(USUARIO)).isInstanceOf(ErrorDeDominio.class);
     }
 
     @Test
     void cuerpoIlegibleNoSeInterpretaComoPermiso() {
-        respuestas.put(rutaHabilitacion(), Respuesta.ok("esto no es json"));
         respuestas.put("/usuarios/" + USUARIO + "/kyc", Respuesta.ok("<html>proxy</html>"));
-        assertThatThrownBy(() -> hechos.organizadorHabilitadoDelUsuario(USUARIO))
-                .isInstanceOf(RuntimeException.class);
         assertThatThrownBy(() -> hechos.nivelDeKyc(USUARIO)).isInstanceOf(RuntimeException.class);
     }
 }

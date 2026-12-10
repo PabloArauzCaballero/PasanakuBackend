@@ -57,9 +57,6 @@ class UsuariosVerificacionCorreoWebTest {
     private ConfirmarVerificacionCorreo confirmarCorreo;
 
     @MockitoBean
-    private bo.aportaya.identidad.aplicacion.ActivarRolOrganizador activarRolOrganizador;
-
-    @MockitoBean
     private bo.aportaya.identidad.aplicacion.ConsultarMiPerfil consultarMiPerfil;
 
     // H4.S3.M4: el alta firma el token de las fotos (AMB-F4) y kyc le pide a identidad titulares y la comprobacion del

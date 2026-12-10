@@ -57,7 +57,6 @@ public final class HechosDeEnsayo {
                 url,
                 url,
                 url,
-                url,
                 CredencialDeServicio.fija(TOKEN));
     }
 
