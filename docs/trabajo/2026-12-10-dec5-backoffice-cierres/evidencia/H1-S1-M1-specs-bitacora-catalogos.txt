@@ -1,0 +1,5 @@
+$ ./gradlew :servicios:auditoria:generarClienteAngular   -> Successfully generated code to clientes/angular/auditoria
+$ cd apps/backoffice && yarn ng test --watch=false --include='src/app/rutas/sistemas/bitacora/**/*.spec.ts' --include='src/app/rutas/sistemas/catalogos-operativos/**/*.spec.ts'
+ Test Files  9 passed (9)
+      Tests  27 passed (27)
+ (Vitest 4.1.11; HTTP simulado en los specs: peldaño TESTED, no VERIFIED)
