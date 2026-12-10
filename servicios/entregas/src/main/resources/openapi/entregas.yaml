@@ -662,9 +662,14 @@ paths:
   /entregas/{entregaId}/autorizacion:
     post:
       operationId: autorizarEntrega             # CU-22
-      summary: Autorizar la entrega
+      deprecated: true
+      summary: Autorizar la entrega (RETIRADA, responde 410)
       description: >-
-        Una validacion bloqueante sin resolver la frena. Saltearlas para «no demorar la
+        RETIRADA (H3.S2.M1): la entrega ya no se autoriza a mano. Responde 410 AP-CU22-23 sin efecto. Con el pozo fondeado y
+        completo la autoriza el proceso automatico del servicio (sin firma humana: `autorizada_por` queda nulo y el historial lo
+        dice); ningun endpoint mueve la entrega de estado. Se borra del contrato cuando el backoffice deje de llamarla.
+
+        Texto previo, para quien migra: una validacion bloqueante sin resolver la frena. Saltearlas para «no demorar la
         entrega» es como se entrega mal. Exige ENTREGA_AUTORIZAR y, desde 2.3.0, la evidencia
         step-up de quien autoriza (`evidenciaMfa`, ver la convivencia en la descripcion del contrato).
       parameters:
@@ -679,10 +684,13 @@ paths:
             schema: { $ref: '#/components/schemas/EntradaAutorizacionEntrega' }
       responses:
         '200':
-          description: Entrega autorizada
+          description: Entrega autorizada (ya no ocurre por esta ruta)
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaAutorizacion' }
+        '410':
+          $ref: '#/components/responses/Retirada'
+          # AP-CU22-23: retirada por H3.S2.M1 (2026-12-10), sin efecto
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU22-02 validacion bloqueante · AP-CU22-03 no existe o ya no admite autorizacion
@@ -775,9 +783,15 @@ paths:
               schema: { $ref: '#/components/schemas/Error' }
     post:
       operationId: emitirOrdenDesembolso        # CU-28
-      summary: Emitir la orden de desembolso
+      deprecated: true
+      summary: Emitir la orden de desembolso (RETIRADA, responde 410)
       description: >-
-        Una orden VIVA por entrega (R-DES-01) y ninguna a cuenta sin verificar
+        RETIRADA (H3.S2.M1): la orden ya no se emite a mano. Responde 410 AP-CU28-25 sin efecto. Tras autorizar la entrega la emite
+        el proceso automatico a la cuenta principal VERIFICADA del beneficiario, con todas las precondiciones de siempre, y el
+        proveedor la acredita con su aviso firmado (`recibirAvisoDeDesembolso`). Se borra del contrato cuando el backoffice deje
+        de llamarla.
+
+        Texto previo, para quien migra: una orden VIVA por entrega (R-DES-01) y ninguna a cuenta sin verificar
         (R-DES-02). Dos ordenes de la misma entrega es pagar dos veces, y no se
         descubre hasta que alguien concilia el extracto. Quien autorizo la entrega no
         emite su orden (R-SEG-04, AP-CU22-04). El saldo retenido lo decide el servidor
@@ -791,6 +805,9 @@ paths:
           application/json:
             schema: { $ref: '#/components/schemas/EntradaOrdenDesembolso' }
       responses:
+        '410':
+          $ref: '#/components/responses/Retirada'
+          # AP-CU28-25: retirada por H3.S2.M1 (2026-12-10), sin efecto
         '201':
           description: Orden emitida
           content:
@@ -924,6 +941,52 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
+
+  /desembolsos/avisos/{proveedorCodigo}:
+    post:
+      operationId: recibirAvisoDeDesembolso      # CU-28 · F3.S2.M2
+      summary: Recibir el aviso firmado del proveedor de desembolso (unica via a ACREDITADA)
+      description: >-
+        Ruta PUBLICA (sin sesion de usuario): el proveedor no tiene un JWT nuestro. La autenticacion es HMAC-SHA256 sobre
+        `X-Timestamp + "." + cuerpo CRUDO` con `X-Firma`, y ese `X-Timestamp` firmado tiene que caer dentro de una ventana de
+        +-5 minutos; se verifica ANTES de leer una sola linea del cuerpo (regla 91.3.2). Firma invalida, ventana vencida,
+        timestamp que no es un entero, o el servicio sin proveedor de desembolso habilitado: `401` generico, sin escribir nada
+        y con un solo motivo por fuera.
+
+        Con firma valida el aviso siempre se responde `200`: `PROCESADO` (la orden pasa a ACREDITADA o queda RETENIDA con
+        incidencia si el monto o la moneda no coinciden; el mismo aviso repetido no acredita dos veces) o `DESCARTADO` (cuerpo
+        ilegible u orden inexistente; sin efecto). Un 4xx haria que el proveedor reintente para siempre un aviso que no se
+        puede aplicar. Nadie mas acredita: el endpoint de anotar la respuesta a mano responde 410.
+
+        El cuerpo se declara `text/plain` a proposito: la firma exige el byte exacto que mando el proveedor.
+      parameters:
+        - name: proveedorCodigo
+          in: path
+          required: true
+          schema: { type: string, maxLength: 30 }
+        - name: X-Firma
+          in: header
+          required: true
+          description: HMAC-SHA256 de `X-Timestamp + "." + cuerpo crudo`, en hexadecimal minuscula
+          schema: { type: string, minLength: 64, maxLength: 64 }
+        - name: X-Timestamp
+          in: header
+          required: true
+          description: segundos UNIX del momento en que el proveedor firmo, como cadena; forma parte del material firmado
+          schema: { type: string, pattern: '^\d{1,15}$' }
+      requestBody:
+        required: true
+        content:
+          text/plain:
+            schema: { type: string, maxLength: 16384 }
+      responses:
+        '200':
+          description: Aviso recibido con firma valida (PROCESADO o DESCARTADO)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaAvisoDeDesembolso' }
+        '401':
+          description: Firma invalida, fuera de ventana, o sin proveedor de desembolso habilitado (un solo motivo por fuera)
 
   /desembolsos/{ordenId}/respuesta:
     post:
@@ -1490,6 +1553,20 @@ components:
         entregaId: { type: string, format: uuid }
         estado: { type: string, enum: [CANCELADA, ANULACION_PENDIENTE] }
         esNueva: { type: boolean }
+    SalidaAvisoDeDesembolso:
+      type: object
+      additionalProperties: false
+      required: [estado]
+      properties:
+        estado:
+          type: string
+          enum: [PROCESADO, DESCARTADO]
+        estadoDeLaOrden:
+          type: [string, 'null']
+          description: el estado en que quedo la orden; solo con PROCESADO
+        motivo:
+          type: [string, 'null']
+          description: por que se descarto; null cuando el estado es PROCESADO
     SalidaIntentoDesembolso:
       type: object
       additionalProperties: false

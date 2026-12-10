@@ -114,6 +114,14 @@ DE_DESARROLLO = {
     "ENTREGAS_SERVICIO_TELEFONO": "",
     "ENTREGAS_SERVICIO_CLAVE": "",
     "ENTREGAS_SERVICIO_TOTP_SEMILLA": "",
+    # H3.S2.M1: el proveedor de pago al que la entrega automatica emite la orden de desembolso (fila de aportes.proveedor_pago).
+    # Vacio en el repo: lo pone quien opera el entorno; vacio = la orden no se emite y la entrega espera.
+    "ENTREGA_AUTOMATICA_PROVEEDOR_ID": "",
+    # H3.S1.M5: cuenta de servicio de aportes en identidad (rol SERVICIO_APORTES): con ella aportes lee el saldo del pozo del mayor.
+    # Vacias en el repo: las pone quien opera el entorno; sin ella el recaudo del periodo responde 503 (falla cerrado).
+    "APORTES_SERVICIO_TELEFONO": "",
+    "APORTES_SERVICIO_CLAVE": "",
+    "APORTES_SERVICIO_TOTP_SEMILLA": "",
     # Cuenta de servicio de grupos en identidad (rol SERVICIO_GRUPOS): con ella grupos lee la etapa de reputacion de
     # quien entra a un grupo (GET /reputacion/etapas/de-personas). Vacias en el repo: las pone quien opera el entorno;
     # sin ellas toda alta de grupo y todo ingreso fallan cerrados.
@@ -391,6 +399,10 @@ DE_ENTORNO = {
     "ENTREGAS_SERVICIO_TELEFONO": "${ENTREGAS_SERVICIO_TELEFONO:-}",
     "ENTREGAS_SERVICIO_CLAVE": "${ENTREGAS_SERVICIO_CLAVE:-}",
     "ENTREGAS_SERVICIO_TOTP_SEMILLA": "${ENTREGAS_SERVICIO_TOTP_SEMILLA:-}",
+    "ENTREGA_AUTOMATICA_PROVEEDOR_ID": "${ENTREGA_AUTOMATICA_PROVEEDOR_ID:-}",
+    "APORTES_SERVICIO_TELEFONO": "${APORTES_SERVICIO_TELEFONO:-}",
+    "APORTES_SERVICIO_CLAVE": "${APORTES_SERVICIO_CLAVE:-}",
+    "APORTES_SERVICIO_TOTP_SEMILLA": "${APORTES_SERVICIO_TOTP_SEMILLA:-}",
     # Cuenta de servicio de grupos en identidad (rol SERVICIO_GRUPOS): con ella grupos lee la etapa de reputacion de
     # quien entra a un grupo (GET /reputacion/etapas/de-personas). Vacias en el repo: las pone quien opera el entorno;
     # sin ellas toda alta de grupo y todo ingreso fallan cerrados.

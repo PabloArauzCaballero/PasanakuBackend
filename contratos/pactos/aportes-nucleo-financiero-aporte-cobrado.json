@@ -19,7 +19,7 @@
   "monto": "cadena decimal con dos decimales",
   "moneda": "ISO-4217",
   "canal": "canal del cobro",
-  "tipo": "tipo de la obligación (APORTE_PERIODICO, RECARGO_MORA, …); opcional para el consumidor: sin él, va al pozo del grupo",
+  "tipo": "tipo de la obligación (APORTE_PERIODICO, RECARGO_MORA, …) o, desde H3.S1.M6, el destino de un pago tardío que entra por QR: RECUPERACION_FONDO (salda la deuda con el fondo) o A_FAVOR_DEL_PARTICIPANTE (queda en la billetera de la persona). Opcional para el consumidor: sin él, va al pozo del grupo. Un consumidor anterior que no conozca los dos valores nuevos los llevaría al pozo: desplegar nucleo-financiero ANTES que aportes. Con canal distinto de QR_INTEROPERABLE, esos dos valores se rechazan (AP-CU24-08)",
   "grupoNombre": "nombre del grupo (v2, opcional para todo consumidor: falta si grupos no lo informó)",
   "periodoNumero": "entero >= 1, número del periodo de la obligación (v2, opcional como grupoNombre)"
  },

@@ -88,7 +88,11 @@ abstract class BaseDeAportes {
         cobroCU = new CU21CobrarAporte(
                 datos, obligaciones, pagos, outbox, BaseDeCalendario.mora(Reloj.delSistema()), Reloj.delSistema());
         acreditacionDeOrden = new bo.aportaya.aportes.aplicacion.AcreditacionDeOrdenDeCobro(
-                new bo.aportaya.aportes.infraestructura.OrdenCobroRepositorio(), obligaciones, cobroCU);
+                new bo.aportaya.aportes.infraestructura.OrdenCobroRepositorio(),
+                obligaciones,
+                cobroCU,
+                outbox,
+                (participante, grupo, moneda) -> Optional.empty());
         reembolsoCU = new CU19ReembolsarPago(
                 datos,
                 pagos,

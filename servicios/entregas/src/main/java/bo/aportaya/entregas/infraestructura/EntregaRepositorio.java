@@ -121,6 +121,28 @@ public class EntregaRepositorio {
 
     public boolean autorizar(
             DSLContext dsl, UUID id, String estadoLeido, UUID autorizadaPor, OffsetDateTime ahora, int versionLeida) {
+        return autorizar(
+                dsl,
+                id,
+                estadoLeido,
+                autorizadaPor,
+                ahora,
+                versionLeida,
+                "Autorizada con ENTREGA_AUTORIZAR: la firma de que corresponde pagarle al beneficiario");
+    }
+
+    /**
+     * H3.S2.M1 · con {@code autorizadaPor} nulo la autoriza el proceso automatico (sin persona): la columna admite NULL y
+     * {@code ck_entrega_segregacion} lo acepta; el {@code motivo} deja dicho en el historial que no firmo nadie.
+     */
+    public boolean autorizar(
+            DSLContext dsl,
+            UUID id,
+            String estadoLeido,
+            UUID autorizadaPor,
+            OffsetDateTime ahora,
+            int versionLeida,
+            String motivo) {
         boolean autorizada = dsl.update(DSL.table(DSL.name("entregas", "entrega_fondo")))
                         .set(DSL.field("estado", String.class), "AUTORIZADA")
                         .set(DSL.field("autorizada_por", UUID.class), autorizadaPor)
@@ -134,14 +156,7 @@ public class EntregaRepositorio {
                         .execute()
                 == 1;
         if (autorizada) {
-            registrarTransicion(
-                    dsl,
-                    id,
-                    estadoLeido,
-                    "AUTORIZADA",
-                    "Autorizada con ENTREGA_AUTORIZAR: la firma de que corresponde pagarle al beneficiario",
-                    autorizadaPor,
-                    ahora);
+            registrarTransicion(dsl, id, estadoLeido, "AUTORIZADA", motivo, autorizadaPor, ahora);
         }
         return autorizada;
     }

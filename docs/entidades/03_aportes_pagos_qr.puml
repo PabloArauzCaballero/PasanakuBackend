@@ -183,6 +183,18 @@ package "Cobro: QR y ordenes" {
     + estaVigente(): Boolean
   }
 
+  class PagoAutomatico {
+    - id: UUID
+    - participanteId: UUID <<el participante de grupos; sin FK entre servicios (regla 98.1); lo valida el servidor contra la sesion (H3.S1.M4)>>
+    - usuarioId: UUID <<quien activo el pago; con su identidad se cobra, nunca la de otro>>
+    - activo: Boolean <<opt-in: nadie paga solo sin haberlo pedido>>
+    - activadoEn: DateTime
+    - actualizadoEn: DateTime
+    --
+    + activar()
+    + desactivar()
+  }
+
   class QRCobro {
     - id: UUID
     - ordenCobroId: UUID
@@ -758,6 +770,16 @@ entity "orden_cobro" as orden {
   expira_en : TIMESTAMPTZ <<IDX>>
   clave_idempotencia : VARCHAR(80)
   usuario_pagador_id : UUID <<NULL>>
+}
+
+entity "pago_automatico" as pagoauto {
+  * id : UUID <<PK>>
+  --
+  participante_id : UUID <<UQ>>
+  usuario_id : UUID <<IDX>>
+  activo : BOOLEAN
+  activado_en : TIMESTAMPTZ <<NULL>>
+  actualizado_en : TIMESTAMPTZ
 }
 
 entity "qr_cobro" as qr {

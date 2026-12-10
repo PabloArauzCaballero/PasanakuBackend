@@ -19,7 +19,6 @@ import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Consumidos;
-import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -58,10 +57,11 @@ import org.springframework.transaction.annotation.Transactional;
  *       {@code nucleo_financiero.aporte_no_aplicado} para que {@code aportes} compense el pago.
  * </ul>
  *
- * <p><b>Alcance declarado:</b> solo el canal {@code BILLETERA_MOVIL} sale de una billetera. Los demas canales (QR,
- * tarjeta, transferencia bancaria, efectivo al organizador, compensacion interna, fondo de garantia) entran por la
- * conciliacion y por su propio asiento; aca no se inventa su contrapartida ({@link Resultado#CANAL_SIN_BILLETERA}, se
- * marca consumido y se avisa en el registro). Tampoco se aplican los limites por concepto de CU-40 (DECISION PENDIENTE de
+ * <p><b>Alcance declarado:</b> el canal {@code BILLETERA_MOVIL} sale de una billetera; el canal
+ * {@code QR_INTEROPERABLE} entra por el banco recaudador y se asienta Debe custodia / Haber destino
+ * ({@link AsientoDelCobroPorQr}, H3.S1.M3). Los demas canales (tarjeta, transferencia bancaria, efectivo al organizador,
+ * compensacion interna, fondo de garantia) entran por la conciliacion y por su propio asiento; aca no se inventa su
+ * contrapartida ({@link Resultado#CANAL_SIN_BILLETERA}, se marca consumido y se avisa en el registro). Tampoco se aplican los limites por concepto de CU-40 (DECISION PENDIENTE de
  * producto/riesgos; ver el informe del carril Q).
  */
 @Service
@@ -106,6 +106,7 @@ public class ConsumoDeAportes {
     private final CuentasDeSistemaRepositorio sistema;
     private final Outbox outbox;
     private final Reloj reloj;
+    private final AsientoDelCobroPorQr cobroPorQr;
     private final Consumidos consumidos = new Consumidos("nucleo_financiero");
 
     public ConsumoDeAportes(
@@ -117,7 +118,8 @@ public class ConsumoDeAportes {
             CuentasLogicas logicas,
             CuentasDeSistemaRepositorio sistema,
             Outbox outbox,
-            Reloj reloj) {
+            Reloj reloj,
+            AsientoDelCobroPorQr cobroPorQr) {
         this.datos = datos;
         this.destinos = destinos;
         this.cuentas = cuentas;
@@ -127,6 +129,7 @@ public class ConsumoDeAportes {
         this.sistema = sistema;
         this.outbox = outbox;
         this.reloj = reloj;
+        this.cobroPorQr = cobroPorQr;
     }
 
     @Transactional
@@ -137,7 +140,8 @@ public class ConsumoDeAportes {
             if (!consumidos.registrar(dsl, aporte.eventoId(), CONSUMIDOR)) {
                 return Salida.sinEfecto(Resultado.DUPLICADO);
             }
-            if (!CANAL_BILLETERA.equals(aporte.canal())) {
+            boolean porQr = AsientoDelCobroPorQr.CANAL.equals(aporte.canal());
+            if (!CANAL_BILLETERA.equals(aporte.canal()) && !porQr) {
                 return Salida.sinEfecto(Resultado.CANAL_SIN_BILLETERA);
             }
             if (aporte.monto().esCero() || aporte.monto().esNegativo()) {
@@ -150,8 +154,37 @@ public class ConsumoDeAportes {
             if (previa.isPresent()) {
                 return new Salida(Resultado.YA_APLICADO, previa, Optional.empty());
             }
-            return aplicar(dsl, aporte, clave, ctx);
+            // H3.S1.M6: un destino de pago tardio no sale de una billetera. Con otro canal es un evento mal armado: se
+            // rechaza.
+            if (!porQr && DestinoDelCobro.de(aporte.tipo()).soloPorQr()) {
+                throw new ErrorDeNegocio(
+                        CodigoError.de(24, 8),
+                        "Ese destino del cobro solo existe para un pago que entra por el banco.");
+            }
+            return porQr ? aplicarPorQr(dsl, aporte, clave, ctx) : aplicar(dsl, aporte, clave, ctx);
         });
+    }
+
+    /**
+     * H3.S1.M3: el cobro por QR no sale de una billetera. Debe la custodia del banco / Haber el destino; el hecho
+     * {@code aporte_aplicado} se publica igual, en la misma transaccion.
+     */
+    private Salida aplicarPorQr(DSLContext dsl, AporteCobrado aporte, String clave, ContextoSesion ctx) {
+        var hacia = DestinoDelCobro.de(aporte.tipo());
+        UUID cuentaDestino = hacia.cuenta(
+                        dsl,
+                        destinos,
+                        sistema,
+                        aporte.grupoId(),
+                        aporte.usuarioId(),
+                        aporte.monto().moneda())
+                .orElseThrow(() -> sinCuenta(
+                        hacia.quien + " no tiene billetera en "
+                                + aporte.monto().moneda().name() + ".",
+                        aporte));
+        var hecho = cobroPorQr.asentar(dsl, aporte, hacia, cuentaDestino, clave, ctx);
+        outbox.emitir(dsl, AvisosDeAportes.aplicado(aporte, hacia, hecho.transaccionId(), hecho.asientoId()));
+        return new Salida(Resultado.APLICADO, Optional.of(hecho.transaccionId()), Optional.of(hecho.asientoId()));
     }
 
     private Salida aplicar(DSLContext dsl, AporteCobrado aporte, String clave, ContextoSesion ctx) {
@@ -169,7 +202,7 @@ public class ConsumoDeAportes {
         // mientras tanto el recargo no cae en ninguna otra cuenta.
         UUID cuentaUsuario = destinos.cuentaDeUsuarioEn(dsl, aporte.usuarioId(), moneda)
                 .orElseThrow(() -> sinCuenta("El participante no tiene billetera en " + moneda + ".", aporte));
-        UUID cuentaGrupo = hacia.cuenta(dsl, destinos, sistema, aporte.grupoId(), monto.moneda())
+        UUID cuentaGrupo = hacia.cuenta(dsl, destinos, sistema, aporte.grupoId(), aporte.usuarioId(), monto.moneda())
                 .orElseThrow(() -> sinCuenta(hacia.quien + " no tiene billetera en " + moneda + ".", aporte));
         List<UUID> enOrden =
                 List.of(cuentaUsuario, cuentaGrupo).stream().sorted().toList();
@@ -224,48 +257,13 @@ public class ConsumoDeAportes {
                 new Vinculos(Optional.of(aporte.grupoId()), Optional.of(asiento.asientoId())),
                 ahora);
 
-        outbox.emitir(
-                dsl,
-                new EventoDominio(
-                        "nucleo_financiero.aporte_aplicado",
-                        "obligacion_aporte",
-                        aporte.obligacionId(),
-                        Map.of(
-                                "pagoId", aporte.pagoId().toString(),
-                                "obligacionId", aporte.obligacionId().toString(),
-                                "grupoId", aporte.grupoId().toString(),
-                                "transaccionId", transaccionId.toString(),
-                                "asientoId", asiento.asientoId().toString(),
-                                "monto", monto.toString(),
-                                "moneda", moneda,
-                                // garantia lo lee para anotar el ingreso en su fondo (H1.S2.M1c). Campo sumado.
-                                "destino", hacia.name()),
-                        aporte.correlationId()));
+        outbox.emitir(dsl, AvisosDeAportes.aplicado(aporte, hacia, transaccionId, asiento.asientoId()));
         return new Salida(Resultado.APLICADO, Optional.of(transaccionId), Optional.of(asiento.asientoId()));
     }
 
-    /**
-     * AP-CU12-01 como hecho, no como excepcion: una excepcion dejaba el aporte {@code PAGADO} en {@code aportes} sin que el
-     * dinero se hubiera movido, y el contenedor de Kafka terminaba descartando el evento tras agotar los reintentos. El
-     * evento queda marcado como consumido (el reproceso no repite el aviso) y {@code aportes} lo compensa de forma
-     * idempotente por {@code pagoId}.
-     */
+    /** AP-CU12-01 como hecho, no como excepcion: ver {@link AvisosDeAportes#noAplicado}. */
     private Salida rechazarPorSaldo(DSLContext dsl, AporteCobrado aporte) {
-        outbox.emitir(
-                dsl,
-                new EventoDominio(
-                        "nucleo_financiero.aporte_no_aplicado",
-                        "obligacion_aporte",
-                        aporte.obligacionId(),
-                        Map.of(
-                                "pagoId", aporte.pagoId().toString(),
-                                "obligacionId", aporte.obligacionId().toString(),
-                                "grupoId", aporte.grupoId().toString(),
-                                "monto", aporte.monto().toString(),
-                                "moneda", aporte.monto().moneda().name(),
-                                "motivo", "SALDO_INSUFICIENTE",
-                                "codigo", CodigoError.de(12, 1).valor()),
-                        aporte.correlationId()));
+        outbox.emitir(dsl, AvisosDeAportes.noAplicado(aporte));
         return Salida.sinEfecto(Resultado.RECHAZADO_POR_SALDO);
     }
 
