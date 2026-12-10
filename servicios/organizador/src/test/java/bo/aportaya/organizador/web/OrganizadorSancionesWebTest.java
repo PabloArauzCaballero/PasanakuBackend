@@ -8,13 +8,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import bo.aportaya.organizador.aplicacion.CU90ConsultarBandeja;
-import bo.aportaya.organizador.aplicacion.CU90PostularOrganizador;
-import bo.aportaya.organizador.aplicacion.CU90ResolverHabilitacion;
-import bo.aportaya.organizador.aplicacion.CU91FirmarContrato;
-import bo.aportaya.organizador.aplicacion.CU92EvaluarDesempeno;
 import bo.aportaya.organizador.aplicacion.CU93SancionarOrganizador;
-import bo.aportaya.organizador.aplicacion.ConsultarHabilitacion;
 import bo.aportaya.organizador.aplicacion.ReclamosEnCurso;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
@@ -55,31 +49,10 @@ class OrganizadorSancionesWebTest {
     private MockMvc mvc;
 
     @MockitoBean
-    private ConsultarHabilitacion habilitaciones;
-
-    @MockitoBean
-    private CU90PostularOrganizador cu90;
-
-    @MockitoBean
-    private CU91FirmarContrato cu91;
-
-    @MockitoBean
-    private CU92EvaluarDesempeno cu92;
-
-    @MockitoBean
     private CU93SancionarOrganizador cu93;
 
     @MockitoBean
     private ReclamosEnCurso reclamosEnCurso;
-
-    @MockitoBean
-    private CU90ResolverHabilitacion resolverHabilitacion;
-
-    @MockitoBean
-    private CU90ConsultarBandeja consultarBandeja;
-
-    @MockitoBean
-    private bo.aportaya.organizador.aplicacion.CU90HabilitacionBasica habilitacionBasica;
 
     @Nested
     @DisplayName("CU-93 · sancionar, apelar y resolver")
