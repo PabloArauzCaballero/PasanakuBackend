@@ -1,0 +1,17 @@
+{
+  "servicio": "organizador",
+  "operacion": "evaluarDesempeno",
+  "metodo": "post",
+  "ruta": "/organizadores/{organizadorId}/evaluaciones",
+  "escenarios": {
+    "rechazo": {
+      "estado": 410,
+      "cuerpo": {
+        "codigo": "AP-CU92-06",
+        "mensaje": "Operacion retirada",
+        "detalle": {},
+        "trazaId": "traza-evaluarDesempeno-retirada"
+      }
+    }
+  }
+}

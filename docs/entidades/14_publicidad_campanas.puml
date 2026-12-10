@@ -585,6 +585,7 @@ entity "anunciante" as anunc {
   tipo : VARCHAR(15) <<CK, IDX>>
   organizador_id : UUID <<NULL, IDX, M7>>
   # socio_comercial_id : UUID <<FK, NULL, IDX>>
+  usuario_dueno_id : UUID <<NULL, IDX, M1>>
   razon_social_facturacion : VARCHAR(150)
   estado : VARCHAR(15) <<CK, IDX>>
   creado_en : TIMESTAMPTZ
@@ -1039,6 +1040,15 @@ note top of anunc
   jamas quien cobra (RN-18). REFERENCIA LOGICA, sin
   clave foranea (H4.S5.M3, regla 98.1.1): organizador es
   otro servicio y su estado se pregunta por contrato.
+  usuario_dueno_id -> usuario.id (M1), D8-B (Pablo, 2026-12-10): el
+  usuario con rol ANUNCIANTE que opera SOLO las campanas y
+  piezas de este anunciante. REFERENCIA LOGICA, sin clave
+  foranea (identidad es otro servicio). NULL = sin duenio
+  asignado: nadie lo opera salvo backoffice (cierra el 403).
+  Expandir antes de contraer: la columna es opcional. NO se
+  llama usuario_id a proposito: fn_seg_aplicar_rls() pone
+  «denegar por omision» a toda tabla con esa columna y
+  ocultaria los anunciantes a backoffice y a publicidad.
 end note
 
 note bottom of conjanun

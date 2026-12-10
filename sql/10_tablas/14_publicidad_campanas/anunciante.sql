@@ -7,6 +7,7 @@ CREATE TABLE IF NOT EXISTS publicidad.anunciante (
   tipo                               VARCHAR(15) NOT NULL,
   organizador_id                     UUID,
   socio_comercial_id                 UUID,
+  usuario_dueno_id                   UUID,
   razon_social_facturacion           VARCHAR(150) NOT NULL,
   estado                             VARCHAR(15) NOT NULL,
   creado_en                          TIMESTAMPTZ DEFAULT now() NOT NULL,

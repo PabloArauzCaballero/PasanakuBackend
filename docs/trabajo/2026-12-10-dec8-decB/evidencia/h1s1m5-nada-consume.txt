@@ -1,0 +1,5 @@
+$ grep -rn "consultarEstadoDeOrganizador|Organizadores|OrganizadoresPorHttp|URL_ORGANIZADOR|servicios.organizador" servicios/publicidad/src (codigo y pruebas; el yaml de contrato solo lo cita en la nota de version)
+(sin resultados en codigo, pruebas ni configuracion)
+
+$ consumidores de las 17 operaciones retiradas fuera de organizador
+(sin resultados)

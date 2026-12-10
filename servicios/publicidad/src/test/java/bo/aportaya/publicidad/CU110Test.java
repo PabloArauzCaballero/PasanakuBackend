@@ -30,6 +30,7 @@ class CU110Test extends BaseDePublicidad {
                 "ORGANIZADOR",
                 organizadorId,
                 null,
+                null,
                 "Pasanaku del barrio",
                 limite == null ? null : new BigDecimal(limite),
                 "BOB");
@@ -73,7 +74,8 @@ class CU110Test extends BaseDePublicidad {
 
         // Postulado todavia no anuncia: verificar es lo que lo habilita.
         assertThatThrownBy(() -> transaccion.execute(t -> anuncianteCU.darDeAlta(
-                        new EntradaAnunciante("SOCIO_COMERCIAL", null, socioId, "Ferreteria Central", null, "BOB"),
+                        new EntradaAnunciante(
+                                "SOCIO_COMERCIAL", null, socioId, null, "Ferreteria Central", null, "BOB"),
                         operaciones)))
                 .satisfies(e -> assertThat(raizDe(e)).contains("todavia no puede anunciar"));
 
@@ -81,7 +83,7 @@ class CU110Test extends BaseDePublicidad {
         assertThat(verificado).isTrue();
 
         var salida = transaccion.execute(t -> anuncianteCU.darDeAlta(
-                new EntradaAnunciante("SOCIO_COMERCIAL", null, socioId, "Ferreteria Central", null, "BOB"),
+                new EntradaAnunciante("SOCIO_COMERCIAL", null, socioId, null, "Ferreteria Central", null, "BOB"),
                 operaciones));
 
         assertThat(contar(
@@ -108,7 +110,7 @@ class CU110Test extends BaseDePublicidad {
         UUID socioId = fixtura.socio("ACTIVO");
 
         assertThatThrownBy(() -> transaccion.execute(t -> anuncianteCU.darDeAlta(
-                        new EntradaAnunciante("ORGANIZADOR", organizadorId, socioId, "Dos duenos", null, "BOB"),
+                        new EntradaAnunciante("ORGANIZADOR", organizadorId, socioId, null, "Dos duenos", null, "BOB"),
                         operaciones)))
                 .satisfies(e -> assertThat(raizDe(e)).contains("DOS_REFERENCIAS"));
 
@@ -214,15 +216,17 @@ class CU110Test extends BaseDePublicidad {
     @Test
     @DisplayName("compensacion: se fuerza el fallo de cada paso y el sistema queda cuadrado")
     void compensacion() {
-        // Paso fallido: el organizador no esta habilitado. No queda ni anunciante ni
-        // cuenta a medias — la transaccion es una sola.
-        UUID suspendido = fixtura.organizador("SUSPENDIDO");
+        // Paso fallido: el socio comercial no esta ACTIVO. No queda ni anunciante ni cuenta a medias — la
+        // transaccion es una sola.
+        UUID socioId = fixtura.socio("POSTULADO");
 
-        assertThatThrownBy(() -> transaccion.execute(
-                        t -> anuncianteCU.darDeAlta(deOrganizador(suspendido, "900.00"), operaciones)))
-                .satisfies(e -> assertThat(raizDe(e)).contains("no puede anunciar"));
+        assertThatThrownBy(() -> transaccion.execute(t -> anuncianteCU.darDeAlta(
+                        new EntradaAnunciante(
+                                "SOCIO_COMERCIAL", null, socioId, null, "Ferreteria Central", null, "BOB"),
+                        operaciones)))
+                .satisfies(e -> assertThat(raizDe(e)).contains("todavia no puede anunciar"));
 
-        assertThat(contar("SELECT count(*)::int FROM publicidad.anunciante WHERE organizador_id = ?", suspendido))
+        assertThat(contar("SELECT count(*)::int FROM publicidad.anunciante WHERE socio_comercial_id = ?", socioId))
                 .isZero();
     }
 

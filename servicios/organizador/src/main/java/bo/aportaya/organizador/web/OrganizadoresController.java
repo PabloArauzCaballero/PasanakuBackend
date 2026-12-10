@@ -26,7 +26,7 @@ import org.springframework.web.bind.annotation.RestController;
  * rutas es lo que permite exigirlo.
  */
 @RestController
-public class OrganizadoresController extends RutasDeEstadoParaServicios {
+public class OrganizadoresController extends RutasRetiradasDeOrganizador {
 
     private final CU93SancionarOrganizador cu93;
     private final ReclamosEnCurso reclamos;

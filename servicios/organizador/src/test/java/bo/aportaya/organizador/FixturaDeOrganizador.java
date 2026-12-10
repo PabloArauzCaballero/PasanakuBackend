@@ -1,6 +1,5 @@
 package bo.aportaya.organizador;
 
-import java.math.BigDecimal;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.jooq.DSLContext;
@@ -87,24 +86,6 @@ class FixturaDeOrganizador {
         return id;
     }
 
-    /** Un requisito del catalogo. Es catalogo, no una constante en el codigo. */
-    UUID requisito(String codigo, String tipo, String valorMinimo, boolean obligatorio, String nivel) {
-        UUID id = UUID.randomUUID();
-        dsl.execute(
-                """
-                INSERT INTO organizador.requisito_habilitacion
-                    (id, codigo, descripcion, tipo, valor_minimo, es_obligatorio, nivel_requerido, activo)
-                VALUES (?, ?, 'Requisito de prueba', ?, ?, ?, ?, true)
-                """,
-                id,
-                codigo,
-                tipo,
-                new BigDecimal(valorMinimo),
-                obligatorio,
-                nivel);
-        return id;
-    }
-
     /** Un organizador ya habilitado: el punto de partida de casi todo lo demas. */
     UUID organizadorHabilitado(UUID usuarioId) {
         UUID id = UUID.randomUUID();
@@ -133,41 +114,6 @@ class FixturaDeOrganizador {
         dsl.execute("UPDATE organizador.organizador SET moneda = ? WHERE id = ?", moneda, organizadorId);
     }
 
-    /** Una capacitacion aprobada y vigente: sin ella no se habilita. */
-    UUID capacitacion(UUID organizadorId, boolean aprobada, boolean vigente) {
-        UUID id = UUID.randomUUID();
-        dsl.execute(
-                """
-                INSERT INTO organizador.capacitacion_organizador
-                    (id, organizador_id, modulo, completada_en, puntaje_evaluacion, aprobada, vigente_hasta)
-                VALUES (?, ?, 'Administracion de un pasanaku', now() - interval '10 days', 90.00, ?, ?)
-                """,
-                id,
-                organizadorId,
-                aprobada,
-                vigente
-                        ? java.time.LocalDate.now().plusYears(1)
-                        : java.time.LocalDate.now().minusDays(1));
-        return id;
-    }
-
-    /** Un contrato ya firmado y vigente. */
-    UUID contratoFirmado(UUID organizadorId) {
-        UUID id = UUID.randomUUID();
-        dsl.execute(
-                """
-                INSERT INTO organizador.contrato_organizador
-                    (id, organizador_id, version, contenido_hash, obligaciones, causales_rescision,
-                     firmado_en, vigente_desde)
-                VALUES (?, ?, ?, repeat('a', 64), 'Administrar con diligencia', 'Fraude, abandono',
-                        now() - interval '30 days', current_date - 30)
-                """,
-                id,
-                organizadorId,
-                "v" + SECUENCIA.incrementAndGet());
-        return id;
-    }
-
     UUID grupo() {
         UUID id = UUID.randomUUID();
         dsl.execute(
@@ -188,11 +134,6 @@ class FixturaDeOrganizador {
     }
 
     void limpiar() {
-        // El historial de decisiones es append-only y apunta a la solicitud: ni se borra ni deja borrar a
-        // la solicitud. Limpiar la base DE PRUEBA exige saltearse esas dos barreras, solo aca y como
-        // superusuario (replica desactiva triggers y claves foraneas dentro de esta unica sentencia).
-        dsl.execute("DO $$ BEGIN SET LOCAL session_replication_role = replica; "
-                + "DELETE FROM organizador.decision_habilitacion; END $$");
         // El nombre de la tabla va como IDENTIFICADOR de jOOQ, no concatenado.
         for (String[] tabla : new String[][] {
             {"organizador", "ejecucion_tarea"},
@@ -202,12 +143,7 @@ class FixturaDeOrganizador {
             {"organizador", "sancion_organizador"},
             {"organizador", "metrica_organizador"},
             {"organizador", "evaluacion_desempeno"},
-            {"organizador", "contrato_organizador"},
-            {"organizador", "capacitacion_organizador"},
             {"organizador", "organizador"},
-            {"organizador", "solicitud_organizador"},
-            {"organizador", "diligencia_reforzada_comprobada"},
-            {"organizador", "requisito_habilitacion"},
             {"organizador", "evento_dominio"},
             {"organizador", "evento_consumido"},
             {"grupos", "grupo"},

@@ -39,7 +39,7 @@ const ESPERADO: Record<string, string[]> = {
   PARTICIPANTE: [],
   ORGANIZADOR: [],
   ANUNCIANTE: [],
-  // D6 (2026-12-10, supuesto a confirmar con Pablo/Seguridad): los roles de Atlas con equivalente declarado heredan los permisos
+  // D6 (2026-12-10, confirmado por Pablo 2026-12-10): los roles de Atlas con equivalente declarado heredan los permisos
   // de ese equivalente (`10-roles-y-permisos.sql`): SUPER_ADMIN=ADMIN_PLATAFORMA, RISK_MANAGER=RESPONSABLE_RIESGOS,
   // COMPLIANCE_MANAGER=OFICIAL_CUMPLIMIENTO, COMPLIANCE_ANALYST=ANALISTA_CUMPLIMIENTO, FINANCE_MANAGER=TESORERIA,
   // AUDITOR_READONLY=AUDITOR_INTERNO, SUPPORT_AGENT=SOPORTE. MERCHANT_OPERATIONS sigue sin permisos (comercios fuera de alcance):

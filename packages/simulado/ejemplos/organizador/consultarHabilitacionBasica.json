@@ -1,0 +1,17 @@
+{
+  "servicio": "organizador",
+  "operacion": "consultarHabilitacionBasica",
+  "metodo": "get",
+  "ruta": "/organizadores/yo/habilitacion-basica",
+  "escenarios": {
+    "rechazo": {
+      "estado": 410,
+      "cuerpo": {
+        "codigo": "AP-CU90-08",
+        "mensaje": "Operacion retirada",
+        "detalle": {},
+        "trazaId": "traza-consultarHabilitacionBasica-retirada"
+      }
+    }
+  }
+}

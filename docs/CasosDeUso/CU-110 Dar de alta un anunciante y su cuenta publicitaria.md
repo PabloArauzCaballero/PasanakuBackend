@@ -22,8 +22,13 @@ normas: [Política comercial interna, ASFI Consumidor Financiero]
 
 ## Precondiciones
 
-1. Si el anunciante es un `organizador`, ese `organizador` existe y está
-   `HABILITADO` (módulo 07).
+1. ~~Si el anunciante es un `organizador`, ese `organizador` existe y está `HABILITADO` (módulo 07).~~ **Retirada
+   (D25, 2026-12-10):** la habilitación profesional dejó de existir y `publicidad` ya no consulta a `organizador`
+   (`consultarEstadoDeOrganizador` perdió su consumidor).
+1. bis. **Decisión B (Pablo, 2026-12-10):** cada anunciante se vincula a un usuario con rol `ANUNCIANTE`
+   (`anunciante.usuario_dueno_id`, opcional al expandir). Ese usuario opera SOLO las campañas, piezas y cuentas de su
+   anunciante: sobre lo de otro anunciante, `403`. Sin `usuario_dueno_id` el anunciante solo lo opera backoffice. La regla de que quien sube una pieza no
+   la modera (CU-112) se comprueba contra ese mismo usuario.
 2. Si el anunciante es un negocio externo, se cuenta con su `numero_documento`.
 
 ## Flujo principal

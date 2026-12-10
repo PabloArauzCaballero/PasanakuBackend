@@ -1,0 +1,44 @@
+# H5.S1.M3 · CONTRAER_H5S1M3 — aplicacion y deriva (PostgreSQL 16 LOCAL desechable, puerto 5433; NO es TEST)
+
+## A. Base EXISTENTE (construida con el sql/ de pablo/tren3-20261210, con 1 fila SINTETICA en requisito_habilitacion) + aplicar.sql nuevo
+$ psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql   (1a aplicacion, exit=0). Salida del CONTRACT:
+NOTICE:  H5.S1.M3 contract decision_habilitacion: 0 filas (se borran)
+NOTICE:  H5.S1.M3 contract solicitud_organizador: 0 filas (se borran)
+NOTICE:  H5.S1.M3 contract diligencia_reforzada_comprobada: 0 filas (se borran)
+NOTICE:  H5.S1.M3 contract requisito_habilitacion: 1 filas (se borran)
+NOTICE:  H5.S1.M3 contract capacitacion_organizador: 0 filas (se borran)
+NOTICE:  H5.S1.M3 contract contrato_organizador: 0 filas (se borran)
+NOTICE:  H5.S1.M3 contract decision_habilitacion: organizador.decision_habilitacion eliminada
+NOTICE:  H5.S1.M3 contract solicitud_organizador: organizador.solicitud_organizador eliminada
+NOTICE:  H5.S1.M3 contract diligencia_reforzada_comprobada: organizador.diligencia_reforzada_comprobada eliminada
+NOTICE:  H5.S1.M3 contract requisito_habilitacion: organizador.requisito_habilitacion eliminada
+NOTICE:  H5.S1.M3 contract capacitacion_organizador: organizador.capacitacion_organizador eliminada
+NOTICE:  H5.S1.M3 contract contrato_organizador: organizador.contrato_organizador eliminada
+
+$ psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql   (2a aplicacion, exit=0). Lineas del CONTRACT en la salida: 0 (no hay nada que volver a quitar)
+
+## B. Base NUEVA (fresca): aplicar.sql dos veces, exit=0 las dos; tablas en el esquema organizador: 11
+
+## C. Verificacion de deriva modelo <-> base (scratchpad/deriva.py: tabla ausente, columna ausente, nulabilidad divergente, tabla de mas)
+base=fresca tablas del modelo=374 tablas en la base (esquemas de servicio)=430
+tabla ausente   : 0 
+columna ausente : 0 
+nulabilidad dif.: 0 
+tabla de mas    : 56 
+base=existente tablas del modelo=374 tablas en la base (esquemas de servicio)=430
+tabla ausente   : 0 
+columna ausente : 0 
+nulabilidad dif.: 0 
+tabla de mas    : 56 
+
+(las 56 «tablas de mas» son la infraestructura de mensajeria por esquema: evento_dominio, evento_consumido, shedlock, estado_saga, y borrador_onboarding; todas las emite generar_ddl.py fuera del modelo)
+
+## D. Consultas de verificacion (base existente tras aplicar)
+$ tablas que quedan en organizador:
+apelacion_sancion_org, ejecucion_tarea, evaluacion_desempeno, evento_consumido, evento_dominio, metrica_organizador, organizador, regla_automatizacion, sancion_organizador, shedlock, tarea_automatizada
+$ huerfanos: filas de sancion_organizador sin organizador:
+0
+$ trigger tg_grupo_contrato_organizador / funciones fn_org_*:
+0|0
+$ FK entrantes a tablas retiradas:
+0

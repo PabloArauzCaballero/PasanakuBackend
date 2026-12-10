@@ -19,6 +19,10 @@ export interface EntradaAnunciante {
      * Obligatorio si tipo es SOCIO_COMERCIAL, y prohibido si no.
      */
     socioComercialId?: string | null;
+    /**
+     * D8-B. El usuario con rol ANUNCIANTE que opera SOLO las campanas y piezas de este anunciante. Opcional: sin el, el anunciante no tiene duenio y solo lo opera backoffice (falla cerrado para el usuario anunciante).
+     */
+    usuarioId?: string | null;
     razonSocialFacturacion: string;
     /**
      * Importe como CADENA decimal. Un number JSON es un doble.

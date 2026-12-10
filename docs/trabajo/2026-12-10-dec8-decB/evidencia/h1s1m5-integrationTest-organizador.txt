@@ -1,0 +1,2 @@
+BUILD SUCCESSFUL in 29s
+organizador integrationTest  tests=53 omitidos=0 fallos=0 errores=0

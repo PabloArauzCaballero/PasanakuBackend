@@ -1,0 +1,5 @@
+BUILD SUCCESSFUL in 45s
+organizador test             tests=15 omitidos=0 fallos=0 errores=0
+organizador webTest          tests=63 omitidos=0 fallos=0 errores=0
+publicidad  test             tests=103 omitidos=0 fallos=0 errores=0
+publicidad  webTest          tests=141 omitidos=0 fallos=0 errores=0

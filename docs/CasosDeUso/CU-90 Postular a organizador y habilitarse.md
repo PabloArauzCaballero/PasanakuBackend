@@ -106,6 +106,8 @@ export const ErroresCU90 = {
   CONTRATO_SIN_FIRMAR:    'AP-CU90-06',
   // R-UIF-09 (H4.S3.M4): la diligencia la contesta kyc; si no responde, 422 controlado y no un 500
   DEPENDIENTE_NO_DISPONIBLE: 'AP-CU90-07',
+  // D25 (2026-12-10): CU-90 salio del producto; sus operaciones responden 410.
+  OPERACION_RETIRADA:     'AP-CU90-08',
 } as const
 ```
 
@@ -118,6 +120,7 @@ export const ErroresCU90 = {
 | `CAPACITACION_PENDIENTE` | Aprobado por requisitos pero sin capacitación aprobada |
 | `CONTRATO_SIN_FIRMAR` | Intenta crear un grupo sin contrato firmado (`R-ORG-02`) |
 | `DEPENDIENTE_NO_DISPONIBLE` | kyc no respondió a tiempo o su circuito está abierto: la diligencia reforzada no se pudo comprobar, la postulación no se registra y se reintenta |
+| `OPERACION_RETIRADA` | `AP-CU90-08` · HTTP 410 · D25 (Pablo, 2026-12-09, confirmada 2026-12-10): la postulacion, la habilitacion (basica y profesional) y su bandeja salieron del producto; las operaciones siguen declaradas en `organizador` 2.1.0 solo para responder 410 sin efecto ni lectura |
 
 ## Descomposición atómica
 

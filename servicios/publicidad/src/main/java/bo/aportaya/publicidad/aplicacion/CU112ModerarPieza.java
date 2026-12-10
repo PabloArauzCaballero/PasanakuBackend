@@ -8,7 +8,6 @@ import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import bo.aportaya.publicidad.dominio.DecisionDeModeracion;
-import bo.aportaya.publicidad.dominio.Organizadores;
 import bo.aportaya.publicidad.infraestructura.CreativaRepositorio;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -38,7 +37,6 @@ public class CU112ModerarPieza {
 
     private final Datos datos;
     private final CreativaRepositorio creativas;
-    private final Organizadores organizadores;
     private final Outbox outbox;
     private final Reloj reloj;
     private final TransactionTemplate transaccion;
@@ -46,13 +44,11 @@ public class CU112ModerarPieza {
     public CU112ModerarPieza(
             Datos datos,
             CreativaRepositorio creativas,
-            Organizadores organizadores,
             Outbox outbox,
             Reloj reloj,
             PlatformTransactionManager transacciones) {
         this.datos = datos;
         this.creativas = creativas;
-        this.organizadores = organizadores;
         this.outbox = outbox;
         this.reloj = reloj;
         this.transaccion = new TransactionTemplate(transacciones);
@@ -83,9 +79,9 @@ public class CU112ModerarPieza {
     }
 
     /**
-     * <p>R-PUB-05 para una pieza de un organizador: quien es el usuario de ese organizador lo dice {@code organizador}
-     * por contrato, preguntado ANTES y FUERA de la transaccion (H4.S5.M3, regla 98.1.1, invariante 6). Si no responde,
-     * NO se modera (AP-CU112-05): sin saber quien es el dueno, no se puede asegurar que no se autoaprueba.
+     * <p>R-PUB-05: quien sube no se autoaprueba. El duenio de la pieza es el usuario del anunciante
+     * ({@code anunciante.usuario_dueno_id}, D8-B), dato de este esquema: ya no se le pregunta a {@code organizador}
+     * (D25, 2026-12-10). Un anunciante sin duenio asignado no tiene quien pueda autoaprobarse.
      */
     public Salida moderar(EntradaRevision entrada, ContextoSesion ctx) {
         var decision = new DecisionDeModeracion(entrada.decision(), entrada.motivo());
@@ -112,9 +108,7 @@ public class CU112ModerarPieza {
                         "Esa pieza ya esta " + pieza.estadoModeracion()
                                 + ": se sube una corregida, no se revisa dos veces.");
             }
-            // AP-CU112-03 · R-PUB-05: quien sube no se autoaprueba. El trigger
-            // fn_pub_moderador_distinto lo sostiene cuando el anunciante es un
-            // organizador; para un socio comercial no puede, y queda declarado.
+            // AP-CU112-03 · R-PUB-05: quien sube no se autoaprueba. Se compara con el usuario duenio del anunciante.
             dueno.ifPresent(usuario -> {
                 if (usuario.equals(ctx.usuarioId())) {
                     throw new ErrorDeNegocio(CodigoError.de(112, 3), "Quien subio la pieza no la modera (R-PUB-05).");
@@ -142,28 +136,9 @@ public class CU112ModerarPieza {
         }));
     }
 
-    /**
-     * El usuario titular del organizador anunciante de la pieza, o vacio si el anunciante es un socio comercial (o la
-     * pieza no existe: lo rechaza la transaccion con su codigo). El {@code organizador_id} de un anunciante no cambia,
-     * asi que leerlo antes de bloquear la pieza no abre una carrera.
-     */
+    /** El usuario duenio del anunciante de la pieza, o vacio si no tiene duenio (o la pieza no existe). */
     private Optional<UUID> duenoDeLaPieza(UUID piezaId, ContextoSesion ctx) {
-        Optional<UUID> organizadorId = transaccion.execute(
-                estado -> datos.conContexto(ctx, dsl -> creativas.organizadorDeLaPieza(dsl, piezaId)));
-        if (organizadorId.isEmpty()) {
-            return Optional.empty();
-        }
-        var respuesta = organizadores.consultar(organizadorId.get());
-        return switch (respuesta.estado()) {
-            case LEIDO -> Optional.of(respuesta.organizador().usuarioId());
-            // Un organizador que ya no existe no tiene usuario que pueda autoaprobarse.
-            case INEXISTENTE -> Optional.empty();
-            case NO_DISPONIBLE ->
-                throw new ErrorDeNegocio(
-                        CodigoError.de(112, 5),
-                        "No se pudo confirmar con organizador quien es el dueno de la pieza: no se modera hasta poder"
-                                + " asegurar que no se autoaprueba (R-PUB-05).");
-        };
+        return transaccion.execute(estado -> datos.conContexto(ctx, dsl -> creativas.duenoDeLaPieza(dsl, piezaId)));
     }
 
     public record EntradaPieza(UUID anuncianteId, String titulo, String texto, String urlRecurso, String tipoRecurso) {}

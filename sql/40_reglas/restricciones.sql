@@ -3659,106 +3659,12 @@ END $$;
 -- R-ORG — Organizador y automatización
 -- ---------------------------------------------------------------------
 
--- R-ORG-01 · una postulación pendiente por usuario
-CREATE UNIQUE INDEX IF NOT EXISTS uq_solicitud_organizador_pendiente
-  ON solicitud_organizador (usuario_id)
-  WHERE (estado = 'PENDIENTE');
-
-ALTER TABLE solicitud_organizador DROP CONSTRAINT IF EXISTS ck_solicitud_org_resuelta;
-ALTER TABLE solicitud_organizador DROP CONSTRAINT IF EXISTS ck_solicitud_org_rechazo_motivado;
-ALTER TABLE solicitud_organizador
-  ADD CONSTRAINT ck_solicitud_org_resuelta CHECK (
-        estado = 'PENDIENTE' OR fecha_resolucion IS NOT NULL),
-  ADD CONSTRAINT ck_solicitud_org_rechazo_motivado CHECK (
-        estado <> 'RECHAZADA' OR motivo_rechazo IS NOT NULL);
-
--- R-ORG-08 · resoluciones de habilitación íntegras: una por revisión, con motivo, idempotentes
-ALTER TABLE organizador.decision_habilitacion DROP CONSTRAINT IF EXISTS ck_decision_habilitacion_fase;
-ALTER TABLE organizador.decision_habilitacion DROP CONSTRAINT IF EXISTS ck_decision_habilitacion_resultado;
-ALTER TABLE organizador.decision_habilitacion DROP CONSTRAINT IF EXISTS ck_decision_habilitacion_revision;
-ALTER TABLE organizador.decision_habilitacion DROP CONSTRAINT IF EXISTS ck_decision_habilitacion_motivo;
-ALTER TABLE organizador.decision_habilitacion DROP CONSTRAINT IF EXISTS ck_decision_habilitacion_coherencia;
-ALTER TABLE organizador.decision_habilitacion DROP CONSTRAINT IF EXISTS fk_decision_habilitacion_solicitud;
-ALTER TABLE organizador.decision_habilitacion
-  ADD CONSTRAINT ck_decision_habilitacion_fase CHECK (fase IN ('RESOLUCION','REVISION')),
-  ADD CONSTRAINT ck_decision_habilitacion_resultado CHECK (decision IN ('APROBAR','RECHAZAR','CONFIRMAR','REVOCAR')),
-  ADD CONSTRAINT ck_decision_habilitacion_revision CHECK (revision > 0),
-  ADD CONSTRAINT ck_decision_habilitacion_motivo CHECK (length(btrim(motivo)) > 0),
-  ADD CONSTRAINT ck_decision_habilitacion_coherencia CHECK (
-        (fase = 'RESOLUCION' AND decision IN ('APROBAR','RECHAZAR'))
-     OR (fase = 'REVISION' AND decision IN ('CONFIRMAR','REVOCAR'))),
-  ADD CONSTRAINT fk_decision_habilitacion_solicitud FOREIGN KEY (solicitud_id)
-        REFERENCES organizador.solicitud_organizador(id);
--- la primera resolución de una solicitud es única: dos revisores no la resuelven los dos
-CREATE UNIQUE INDEX IF NOT EXISTS uq_decision_habilitacion_resolucion ON organizador.decision_habilitacion(solicitud_id)
-  WHERE fase = 'RESOLUCION';
-
--- R-ORG-02 · un contrato vigente por organizador, sin solaparse
-ALTER TABLE contrato_organizador DROP CONSTRAINT IF EXISTS ck_contrato_org_vigencia;
-ALTER TABLE contrato_organizador DROP CONSTRAINT IF EXISTS ck_contrato_org_rescision;
-ALTER TABLE contrato_organizador DROP CONSTRAINT IF EXISTS ck_contrato_org_firma;
-ALTER TABLE contrato_organizador
-  ADD CONSTRAINT ck_contrato_org_vigencia CHECK (
-        vigente_hasta IS NULL OR vigente_hasta > vigente_desde),
-  ADD CONSTRAINT ck_contrato_org_rescision CHECK (
-        rescindido_en IS NULL OR motivo_rescision IS NOT NULL),
-  ADD CONSTRAINT ck_contrato_org_firma CHECK (
-        firmado_en IS NULL OR token_firma_id IS NOT NULL);
-
-ALTER TABLE contrato_organizador DROP CONSTRAINT IF EXISTS ex_contrato_org_vigente;
-ALTER TABLE contrato_organizador
-  ADD CONSTRAINT ex_contrato_org_vigente
-  EXCLUDE USING gist (
-    organizador_id WITH =,
-    daterange(vigente_desde, vigente_hasta, '[)') WITH &&
-  ) WHERE (firmado_en IS NOT NULL AND rescindido_en IS NULL);
-
--- sin contrato firmado y vigente no se crea un grupo con organizador
--- Restricción interna entre esquemas del mismo clúster. El servicio conserva
--- cero permisos de lectura sobre organizador; el trigger solo comprueba NEW.
--- Ruta fija y nombres calificados: ningún objeto temporal sustituye el contrato.
-CREATE OR REPLACE FUNCTION grupos.fn_org_validar_contrato_grupo() RETURNS trigger AS $$
-BEGIN
-  IF NEW.organizador_id IS NULL THEN
-    RETURN NEW;   -- grupo autogestionado: no hay organizador que deba contrato
-  END IF;
-  IF NOT EXISTS (
-      SELECT 1 FROM organizador.contrato_organizador c
-       WHERE c.organizador_id = NEW.organizador_id
-         AND c.firmado_en IS NOT NULL
-         AND c.rescindido_en IS NULL
-         AND c.vigente_desde <= CURRENT_DATE
-         AND (c.vigente_hasta IS NULL OR c.vigente_hasta > CURRENT_DATE)) THEN
-    RAISE EXCEPTION 'R-ORG-02: el organizador % no tiene contrato firmado y vigente',
-                    NEW.organizador_id;
-  END IF;
-  RETURN NEW;
-END $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
-REVOKE ALL ON FUNCTION grupos.fn_org_validar_contrato_grupo() FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION grupos.fn_org_validar_contrato_grupo() TO svc_grupos, rol_migracion;
-
-DROP TRIGGER IF EXISTS tg_grupo_contrato_organizador ON grupo;
-CREATE TRIGGER tg_grupo_contrato_organizador
-  BEFORE INSERT ON grupo
-  FOR EACH ROW EXECUTE FUNCTION grupos.fn_org_validar_contrato_grupo();
-
--- R-ORG-03 · lo firmado no se reescribe
-CREATE OR REPLACE FUNCTION fn_org_contrato_inmutable() RETURNS trigger AS $$
-BEGIN
-  IF OLD.firmado_en IS NOT NULL AND (
-       NEW.contenido_hash IS DISTINCT FROM OLD.contenido_hash
-    OR NEW.obligaciones   IS DISTINCT FROM OLD.obligaciones
-    OR NEW.causales_rescision IS DISTINCT FROM OLD.causales_rescision
-    OR NEW.version        IS DISTINCT FROM OLD.version) THEN
-    RAISE EXCEPTION 'R-ORG-03: un contrato firmado no se modifica; emita una versión nueva';
-  END IF;
-  RETURN NEW;
-END $$ LANGUAGE plpgsql;
-
-DROP TRIGGER IF EXISTS tg_contrato_org_inmutable ON contrato_organizador;
-CREATE TRIGGER tg_contrato_org_inmutable
-  BEFORE UPDATE ON contrato_organizador
-  FOR EACH ROW EXECUTE FUNCTION fn_org_contrato_inmutable();
+-- R-ORG-01, R-ORG-02, R-ORG-03 y R-ORG-08 · RETIRADAS (D25, H5.S1.M3, Pablo 2026-12-09/2026-12-10): la postulacion,
+-- la habilitacion, el contrato y la capacitacion del organizador profesional ya no existen. Sus tablas
+-- (solicitud_organizador, diligencia_reforzada_comprobada, decision_habilitacion, requisito_habilitacion,
+-- capacitacion_organizador y contrato_organizador), el trigger grupos.tg_grupo_contrato_organizador y su funcion
+-- grupos.fn_org_validar_contrato_grupo() los quita el CONTRACT 15_infra/contract_h5s1m3_organizador_profesional.sql
+-- (CONTRAER_H5S1M3, scripts/modelo.py) sobre una base que los tenia.
 
 -- R-ORG-04 · una evaluación por organizador y período
 ALTER TABLE evaluacion_desempeno DROP CONSTRAINT IF EXISTS uq_evaluacion_org_periodo;
@@ -4181,19 +4087,19 @@ ALTER TABLE revision_creativa
 CREATE OR REPLACE FUNCTION fn_pub_moderador_distinto() RETURNS trigger AS $$
 DECLARE
   v_anunciante UUID;
-  v_organizador_usuario UUID;
+  v_dueno UUID;
 BEGIN
   SELECT p.anunciante_id INTO v_anunciante
     FROM pieza_creativa p WHERE p.id = NEW.pieza_creativa_id;
 
-  -- Si el anunciante es un organizador, su usuario no puede moderar su pieza.
-  SELECT o.usuario_id INTO v_organizador_usuario
+  -- D8-B (2026-12-10): el usuario duenio del anunciante (anunciante.usuario_dueno_id, dato de este esquema) no puede
+  -- moderar su propia pieza. Ya no se llega al esquema `organizador`: se retira con D25 (CONTRAER_H5S1M3).
+  SELECT a.usuario_dueno_id INTO v_dueno
     FROM anunciante a
-    JOIN organizador o ON o.id = a.organizador_id
    WHERE a.id = v_anunciante;
 
-  IF v_organizador_usuario IS NOT NULL
-     AND v_organizador_usuario = NEW.revisada_por THEN
+  IF v_dueno IS NOT NULL
+     AND v_dueno = NEW.revisada_por THEN
     RAISE EXCEPTION
       'R-PUB-05: % es el anunciante de la pieza %; no puede moderarla',
       NEW.revisada_por, NEW.pieza_creativa_id;

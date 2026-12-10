@@ -42,7 +42,6 @@ abstract class BaseDePublicidad {
     static CU112ModerarPieza moderacionCU;
     static CU113EntregarAnuncio entregaCU;
     static CU114LiquidarPublicidad liquidacionCU;
-    static bo.aportaya.publicidad.dominio.Organizadores organizadores;
 
     @BeforeAll
     static void armar() {
@@ -63,16 +62,12 @@ abstract class BaseDePublicidad {
         var entregas = new EntregaRepositorio();
         var facturacion = new FacturacionRepositorio();
 
-        // H4.S5.M3: el estado del organizador lo da `organizador` por contrato. Aca, un DOBLE declarado
-        // (OrganizadoresDeEnsayo) que responde lo que la base de PRUEBA tiene, para que CU110/CU112 afirmen lo mismo
-        // que
-        // antes. El adaptador real: OrganizadoresPorHttpTest; el productor: EstadoDeOrganizadorRepositorioTest.
-        organizadores = new OrganizadoresDeEnsayo(dslFixtura);
+        // D25 (2026-12-10): publicidad ya no consulta a `organizador`; el duenio del anunciante es su `usuario_id`.
         anuncianteCU = new CU110AltaDeAnunciante(
-                datos, anunciantes, organizadores, outbox, Reloj.delSistema(), transaccion.getTransactionManager());
+                datos, anunciantes, outbox, Reloj.delSistema(), transaccion.getTransactionManager());
         campanaCU = new CU111CrearCampana(datos, campanas, anunciantes, outbox);
         moderacionCU = new CU112ModerarPieza(
-                datos, creativas, organizadores, outbox, Reloj.delSistema(), transaccion.getTransactionManager());
+                datos, creativas, outbox, Reloj.delSistema(), transaccion.getTransactionManager());
         entregaCU = new CU113EntregarAnuncio(datos, entregas, campanas, outbox, Reloj.delSistema());
         liquidacionCU = new CU114LiquidarPublicidad(datos, facturacion, anunciantes, outbox, Reloj.delSistema());
     }

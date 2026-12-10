@@ -1846,7 +1846,7 @@
         "description": "## CU-110 · Da de alta el anunciante y abre su cuenta publicitaria\n\nExige PUBLICIDAD_ANUNCIANTES. El anunciante es un organizador o un socio comercial, nunca los dos (R-PUB-01).\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `darDeAltaAnunciante` |\n| **Ruta** | `POST /api/v1/publicidad/anunciantes` |\n| **Permiso** | `PUBLICIDAD_ANUNCIANTES` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"tipo\": \"ORGANIZADOR\",\n  \"organizadorId\": \"{{organizadorId}}\",\n  \"socioComercialId\": \"{{socioComercialId}}\",\n  \"razonSocialFacturacion\": \"razonSocialFacturacion-de-prueba\",\n  \"limiteGastoMensual\": \"limiteGastoMensual-de-prueba\",\n  \"moneda\": \"BOB\"\n}",
+          "raw": "{\n  \"tipo\": \"ORGANIZADOR\",\n  \"organizadorId\": \"{{organizadorId}}\",\n  \"socioComercialId\": \"{{socioComercialId}}\",\n  \"usuarioId\": \"{{usuarioId}}\",\n  \"razonSocialFacturacion\": \"razonSocialFacturacion-de-prueba\",\n  \"limiteGastoMensual\": \"limiteGastoMensual-de-prueba\",\n  \"moneda\": \"BOB\"\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -2019,7 +2019,7 @@
           ],
           "variable": []
         },
-        "description": "## CU-111 · Crea la campana con sus conjuntos y la manda a revision\n\nExige PUBLICIDAD_CAMPANA_GESTIONAR para el anunciante autenticado (el mismo permiso que declara el codigo).\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `crearCampana` |\n| **Ruta** | `POST /api/v1/publicidad/campanas` |\n| **Permiso** | `PUBLICIDAD_CAMPANA_GESTIONAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## CU-111 · Crea la campana con sus conjuntos y la manda a revision\n\nExige PUBLICIDAD_CAMPANA_GESTIONAR para el anunciante autenticado (el mismo permiso que declara el codigo).\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `crearCampana` |\n| **Ruta** | `POST /api/v1/publicidad/campanas` |\n| **Permiso** | `PUBLICIDAD_CAMPANA_GESTIONAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"cuentaPublicitariaId\": \"{{cuentaPublicitariaId}}\",\n  \"nombre\": \"nombre-de-prueba\",\n  \"objetivo\": \"VISIBILIDAD_MARCA\",\n  \"presupuestoTotal\": \"100.00\",\n  \"moneda\": \"BOB\",\n  \"fechaInicio\": \"{{momento_ahora}}\",\n  \"fechaFin\": \"{{momento_ahora}}\",\n  \"conjuntos\": [\n    {\n      \"segmentoAudienciaId\": \"{{segmentoAudienciaId}}\",\n      \"espacioPublicitarioId\": \"{{espacioPublicitarioId}}\",\n      \"nombre\": \"nombre-de-prueba\",\n      \"presupuestoDiario\": \"100.00\",\n      \"pujaMaxima\": \"100.00\",\n      \"modeloPuja\": \"CPM\"\n    }\n  ]\n}",
@@ -2038,7 +2038,7 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [201, 422];",
+              "const esperadas = [201, 403, 422];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",
@@ -2366,7 +2366,7 @@
           ],
           "variable": []
         },
-        "description": "## CU-112 · El anunciante sube una pieza, que nace PENDIENTE\n\nExige PUBLICIDAD_ANUNCIANTES para el anunciante autenticado.\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `subirPiezaCreativa` |\n| **Ruta** | `POST /api/v1/publicidad/piezas-creativas` |\n| **Permiso** | `PUBLICIDAD_ANUNCIANTES` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## CU-112 · El anunciante sube una pieza, que nace PENDIENTE\n\nExige PUBLICIDAD_ANUNCIANTES para el anunciante autenticado.\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `subirPiezaCreativa` |\n| **Ruta** | `POST /api/v1/publicidad/piezas-creativas` |\n| **Permiso** | `PUBLICIDAD_ANUNCIANTES` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"anuncianteId\": \"{{anuncianteId}}\",\n  \"titulo\": \"titulo-de-prueba\",\n  \"texto\": \"texto-de-prueba\",\n  \"urlRecurso\": \"urlRecurso-de-prueba\",\n  \"tipoRecurso\": \"IMAGEN\"\n}",
@@ -2385,7 +2385,7 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [201, 422];",
+              "const esperadas = [201, 403, 422];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",
@@ -2542,7 +2542,7 @@
           ],
           "variable": []
         },
-        "description": "## CU-113 · Programa un anuncio con una pieza aprobada\n\nExige PUBLICIDAD_ANUNCIANTES. Una pieza que no esta APROBADA no entra (R-PUB-04).\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `programarAnuncio` |\n| **Ruta** | `POST /api/v1/publicidad/anuncios` |\n| **Permiso** | `PUBLICIDAD_CAMPANA_GESTIONAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## CU-113 · Programa un anuncio con una pieza aprobada\n\nExige PUBLICIDAD_ANUNCIANTES. Una pieza que no esta APROBADA no entra (R-PUB-04).\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `programarAnuncio` |\n| **Ruta** | `POST /api/v1/publicidad/anuncios` |\n| **Permiso** | `PUBLICIDAD_CAMPANA_GESTIONAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"conjuntoAnunciosId\": \"{{conjuntoAnunciosId}}\",\n  \"piezaCreativaId\": \"{{piezaCreativaId}}\"\n}",
@@ -2561,7 +2561,7 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [201, 422];",
+              "const esperadas = [201, 403, 422];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",
@@ -2634,7 +2634,7 @@
             }
           ]
         },
-        "description": "## CU-113 · Elige que anuncio mostrar y registra su impresion\n\nInterno del motor de entrega. Si ningun anuncio tiene presupuesto para hoy, responde 200 con `anuncioId` nulo y el motivo: que el espacio no muestre nada es el comportamiento correcto, no un error.\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `entregarAnuncio` |\n| **Ruta** | `POST /api/v1/publicidad/espacios/{espacioId}/entrega` |\n| **Permiso** | `PUBLICIDAD_CAMPANA_GESTIONAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## CU-113 · Elige que anuncio mostrar y registra su impresion\n\nInterno del motor de entrega. Si ningun anuncio tiene presupuesto para hoy, responde 200 con `anuncioId` nulo y el motivo: que el espacio no muestre nada es el comportamiento correcto, no un error.\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `entregarAnuncio` |\n| **Ruta** | `POST /api/v1/publicidad/espacios/{espacioId}/entrega` |\n| **Permiso** | `PUBLICIDAD_CAMPANA_GESTIONAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"usuarioId\": \"{{usuarioId}}\"\n}",
@@ -2653,7 +2653,7 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [200, 422];",
+              "const esperadas = [200, 403, 422];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",
@@ -2722,7 +2722,7 @@
             }
           ]
         },
-        "description": "## CU-113 · Registra el clic sobre una impresion\n\nInterno del motor de entrega. En CPC, es el clic el que cuesta.\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `registrarClic` |\n| **Ruta** | `POST /api/v1/publicidad/impresiones/{impresionId}/clic` |\n| **Permiso** | `PUBLICIDAD_CAMPANA_GESTIONAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## CU-113 · Registra el clic sobre una impresion\n\nInterno del motor de entrega. En CPC, es el clic el que cuesta.\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `registrarClic` |\n| **Ruta** | `POST /api/v1/publicidad/impresiones/{impresionId}/clic` |\n| **Permiso** | `PUBLICIDAD_CAMPANA_GESTIONAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -2732,7 +2732,7 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [201, 422];",
+              "const esperadas = [201, 403, 422];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",
@@ -2797,7 +2797,7 @@
           ],
           "variable": []
         },
-        "description": "## CU-113 · Registra el hecho de negocio al que llevo el anuncio\n\nInterno. Una postulacion a un grupo, un registro o una descarga.\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `registrarConversion` |\n| **Ruta** | `POST /api/v1/publicidad/conversiones` |\n| **Permiso** | `PUBLICIDAD_CAMPANA_GESTIONAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## CU-113 · Registra el hecho de negocio al que llevo el anuncio\n\nInterno. Una postulacion a un grupo, un registro o una descarga.\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `registrarConversion` |\n| **Ruta** | `POST /api/v1/publicidad/conversiones` |\n| **Permiso** | `PUBLICIDAD_CAMPANA_GESTIONAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"clicId\": \"{{clicId}}\",\n  \"impresionId\": \"{{impresionId}}\",\n  \"tipo\": \"POSTULACION_GRUPO\",\n  \"referenciaId\": \"{{referenciaId}}\"\n}",
@@ -2816,7 +2816,7 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [201, 422];",
+              "const esperadas = [201, 403, 422];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",
@@ -2880,7 +2880,7 @@
             }
           ]
         },
-        "description": "## CU-114 · Lo consumido en un mes, sin emitir nada\n\nExige PUBLICIDAD_ANUNCIANTES. Sin efecto, asi que no exige clave: es lo que mira Contabilidad antes de correr la liquidacion.\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `consumoDelPeriodo` |\n| **Ruta** | `GET /api/v1/publicidad/cuentas/{cuentaId}/consumo` |\n| **Permiso** | `PUBLICIDAD_ANUNCIANTES` |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## CU-114 · Lo consumido en un mes, sin emitir nada\n\nExige PUBLICIDAD_ANUNCIANTES. Sin efecto, asi que no exige clave: es lo que mira Contabilidad antes de correr la liquidacion.\n\n| | |\n| --- | --- |\n| **Servicio** | `publicidad` |\n| **Operacion** | `consumoDelPeriodo` |\n| **Ruta** | `GET /api/v1/publicidad/cuentas/{cuentaId}/consumo` |\n| **Permiso** | `PUBLICIDAD_ANUNCIANTES` |\n| **Respuestas** | `200`, `403`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -2890,7 +2890,7 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [200, 422];",
+              "const esperadas = [200, 403, 422];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",
