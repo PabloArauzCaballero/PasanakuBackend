@@ -382,6 +382,30 @@ Entonces el tiempo medio difiere menos que el margen declarado
 Dadas 12 peticiones paralelas con clave errónea y tope 5
 Cuando terminan
 Entonces hay exactamente un bloqueo, 5 fallidos que cuentan y el resto ve la cuenta bloqueada
+
+Dado un refresh emitido antes del HMAC (SHA-256 sin pepper)
+Cuando se canjea
+Entonces se emite el siguiente con HMAC
+
+Dado un valor que se parece al hash de un refresh
+Cuando se presenta como refresh
+Entonces se rechaza
+
+Dado un operador del departamento COMERCIAL con el rol ANUNCIANTE
+Cuando abre sesion
+Entonces su rol de sesion es OPERADOR y no ve datos de otro participante
+
+Dado un operador del departamento CUMPLIMIENTO
+Cuando abre sesion
+Entonces su rol de sesion es BACKOFFICE y ve al participante
+
+Dado un participante ajeno
+Cuando lo consultan sesiones con rol BACKOFFICE, CUMPLIMIENTO, AUDITOR, OPERADOR y PARTICIPANTE
+Entonces solo las tres primeras lo ven
+
+Dado un operador con un rol GLOBAL vencido
+Cuando se calcula su perfil de acceso
+Entonces ya no es operador
 ```
 
 ## Ver también

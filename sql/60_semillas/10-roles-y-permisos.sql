@@ -435,3 +435,18 @@ DELETE FROM rol_permiso
 DELETE FROM rol_permiso
  WHERE rol_id = (SELECT id FROM rol WHERE codigo = 'COLLECTIONS_MANAGER')
    AND permiso_id = (SELECT id FROM permiso WHERE codigo = 'INCUMPLIMIENTO_RESOLVER');
+
+-- F1.L4.M11 (D-supuesto, a confirmar con Pablo): los pares de segregacion de funciones (R-SEG-04) son dato de catalogo con FK a `permiso`; esta es la lista cerrada de P-3 que antes estaba escrita en SegregacionDeFunciones. El orden canonico (a < b por id) lo exige ck_par_incompatible_orden. Los pares de entrega-y-aprobacion-de-retiro desaparecen con F2. Los actos de cuatro ojos de P-13 (reembolsos, reversos, cierre de billetera, PEP, LFT, UIF) son DOS ACTOS de DOS personas validados al actuar, no pares de permisos: no se inventan pares sin una definicion de negocio (97.5.2). Re-ejecutable: ON CONFLICT DO NOTHING.
+INSERT INTO par_incompatible (permiso_a_id, permiso_b_id, motivo)
+SELECT LEAST(pa.id, pb.id), GREATEST(pa.id, pb.id), v.motivo
+  FROM (VALUES
+  ('ENTREGA_AUTORIZAR','ENTREGA_EJECUTAR','Quien autoriza una entrega no la ejecuta (P-3).'),
+  ('CONTABILIDAD_ERP_CUENTAS_POR_PAGAR','CONTABILIDAD_ERP_PAGAR','Quien aprueba una factura de proveedor no la paga (P-3).'),
+  ('BLOQUEO_AUTORIDAD_REGISTRAR','BLOQUEO_AUTORIDAD_LEVANTAR','Quien registra un bloqueo por autoridad no lo levanta (P-3).'),
+  ('PUBLICIDAD_ANUNCIANTES','PUBLICIDAD_APROBAR_CAMPANA','Alta de anunciantes y aprobacion de campanas son de personas distintas (P-3).'),
+  ('PUBLICIDAD_ANUNCIANTES','PUBLICIDAD_MODERAR','Alta de anunciantes y moderacion de piezas son de personas distintas (P-3).'),
+  ('PUBLICIDAD_APROBAR_CAMPANA','PUBLICIDAD_MODERAR','Aprobacion de campanas y moderacion de piezas son de personas distintas (P-3).')
+  ) AS v(a, b, motivo)
+  JOIN permiso pa ON pa.codigo = v.a
+  JOIN permiso pb ON pb.codigo = v.b
+ON CONFLICT (permiso_a_id, permiso_b_id) DO NOTHING;

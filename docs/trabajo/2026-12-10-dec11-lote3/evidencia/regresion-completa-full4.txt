@@ -1,0 +1,11 @@
+1577:400 tests completed, 3 failed
+1923:2 tests completed, 1 failed
+2078:BUILD FAILED in 25m 49s
+BuscarPorTelefonoRepositorioTest > limite: un telefono que no existe no deja rastro (no hay persona a quien atribuirlo) FAILED
+CU01VerificacionCorreoTest > Dado un correo al que ya se le emitió un código de verificación · Cuando se confirma con un código incorrecto y después con el correcto · Entonces el incorrecto no 
+CU01VerificacionCorreoTest > Dado un correo que ya tiene cuenta · Cuando se pide el código para ese correo · Entonces se rechaza con AP-CU01-03 y campo correo · Y no se envía ningún correo · Y 
+> Task :servicios:identidad:integrationTest FAILED
+> Task :servicios:cumplimiento:testBarrido FAILED
+BarridoTest > tamano-archivo: ningun archivo llega a 300 lineas FAILED
+BUILD FAILED in 25m 49s
+123:BUILD SUCCESSFUL in 1m 35s

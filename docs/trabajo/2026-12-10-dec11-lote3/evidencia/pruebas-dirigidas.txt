@@ -1,0 +1,17 @@
+# Pruebas dirigidas: salida literal de los XML del runner (tests / fallos / errores / omitidos), ultima corrida de cada clase
+servicios/identidad                      bo.aportaya.identidad.CU08ParesIncompatiblesTest                            tests=3 fallos=0 errores=0 omitidos=0 2026-12-10T22:47:48.750Z
+servicios/identidad                      bo.aportaya.identidad.SegregacionDeFuncionesTest                            tests=25 fallos=0 errores=0 omitidos=0 2026-12-10T22:15:19.986Z
+servicios/identidad                      bo.aportaya.identidad.CU08RlsPorOperacionTest                               tests=11 fallos=0 errores=0 omitidos=0 2026-12-10T22:47:49.418Z
+servicios/cumplimiento                   bo.aportaya.cumplimiento.CUCumplimientoAceptacionRolRealTest                tests=1 fallos=0 errores=0 omitidos=0 2026-12-10T22:46:49.845Z
+servicios/identidad                      bo.aportaya.identidad.CU04RolDeSesionPorAmbitoTest                          tests=4 fallos=0 errores=0 omitidos=0 2026-12-10T22:47:38.048Z
+servicios/identidad                      bo.aportaya.identidad.CU09PrimerAccesoSinClaveProvisionalTest               tests=3 fallos=0 errores=0 omitidos=0 2026-12-10T22:47:53.686Z
+servicios/identidad                      bo.aportaya.identidad.CU04RenovacionTest                                    tests=11 fallos=0 errores=0 omitidos=0 2026-12-10T22:47:36.898Z
+servicios/identidad                      bo.aportaya.identidad.EmisorDeAccesoAudienciaTest                           tests=4 fallos=0 errores=0 omitidos=0 2026-12-10T22:15:16.767Z
+plataforma/comun-web                     bo.aportaya.plataforma.web.seguridad.ValidadorDeEmisorYAudienciaTest        tests=5 fallos=0 errores=0 omitidos=0 2026-12-10T22:06:29.537Z
+servicios/nucleo-financiero              bo.aportaya.nucleofinanciero.CU11RetiroConSesionCerradaTest                 tests=2 fallos=0 errores=0 omitidos=0 2026-12-10T22:37:51.881Z
+servicios/identidad                      bo.aportaya.identidad.CU08RechazosTest                                      tests=9 fallos=0 errores=0 omitidos=0 2026-12-10T22:47:48.930Z
+servicios/identidad                      bo.aportaya.identidad.CU08Test                                              tests=9 fallos=0 errores=0 omitidos=0 2026-12-10T22:47:50.265Z
+servicios/identidad                      bo.aportaya.identidad.CU04TotpConRolRealTest                                tests=1 fallos=0 errores=0 omitidos=0 2026-12-10T22:47:43.145Z
+servicios/identidad                      bo.aportaya.identidad.CU69TokenInvitacionTest                               tests=9 fallos=0 errores=0 omitidos=0 2026-12-10T22:48:07.711Z
+servicios/cumplimiento                   bo.aportaya.cumplimiento.CUCumplimientoRolRealTest                          tests=8 fallos=0 errores=0 omitidos=0 2026-12-10T22:46:57.326Z
+servicios/identidad                      bo.aportaya.identidad.UsuariosInternosRepositorioTest                       tests=3 fallos=0 errores=0 omitidos=0 2026-12-10T22:48:12.319Z

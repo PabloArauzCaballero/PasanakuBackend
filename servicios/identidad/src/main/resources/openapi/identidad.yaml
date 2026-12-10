@@ -923,7 +923,7 @@ paths:
           # AP-CU08-12 FILTRO_DE_LISTADO_INVALIDO
     post:
       operationId: crearUsuarioInterno
-      summary: Alta de usuario interno con contrasena provisional
+      summary: Alta de usuario interno con invitacion de un solo uso (sin clave provisional)
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
       requestBody:

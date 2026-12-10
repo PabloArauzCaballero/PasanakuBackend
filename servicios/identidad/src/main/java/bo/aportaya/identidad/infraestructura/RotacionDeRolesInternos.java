@@ -53,12 +53,13 @@ final class RotacionDeRolesInternos {
             pedidos.add(rId);
             resultantes.addAll(accesos.permisosDelRol(dsl, rId));
         }
-        SegregacionDeFunciones.conflicto(resultantes).ifPresent(par -> {
-            throw new ErrorDeNegocio(
-                    CodigoError.de(8, 3),
-                    "Nadie autoriza y ejecuta la misma operacion.",
-                    Map.of("parIncompatible", par));
-        });
+        SegregacionDeFunciones.conflicto(resultantes, accesos.paresIncompatibles(dsl))
+                .ifPresent(par -> {
+                    throw new ErrorDeNegocio(
+                            CodigoError.de(8, 3),
+                            "Nadie autoriza y ejecuta la misma operacion.",
+                            Map.of("parIncompatible", par));
+                });
 
         // Se conserva la asignacion vigente de cada rol pedido; sale toda la que no se pidio o ya vencio.
         Set<UUID> conservados = new LinkedHashSet<>();

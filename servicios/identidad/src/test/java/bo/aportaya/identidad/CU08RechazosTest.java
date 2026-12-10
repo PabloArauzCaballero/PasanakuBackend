@@ -47,7 +47,8 @@ class CU08RechazosTest extends BaseDeCU08 {
     void rechazaRSEG04() {
         // Quien autoriza no ejecuta. El atomo lo detecta antes de llegar a la base,
         // y la base lo vuelve a cortar en la entrega. Codigos del catalogo sembrado.
-        assertThat(SegregacionDeFunciones.viola(Set.of("ENTREGA_AUTORIZAR", "ENTREGA_EJECUTAR")))
+        assertThat(SegregacionDeFunciones.viola(
+                        Set.of("ENTREGA_AUTORIZAR", "ENTREGA_EJECUTAR"), accesos.paresIncompatibles(dsl)))
                 .isTrue();
         assertThat(constraintExiste("ck_entrega_segregacion")).isTrue();
     }
@@ -64,7 +65,7 @@ class CU08RechazosTest extends BaseDeCU08 {
         assertThatThrownBy(() -> asignarComo(administrador, oficial, levanta))
                 .isInstanceOfSatisfying(ErrorDeNegocio.class, e -> assertThat(e.detalle())
                         .containsEntry(
-                                "parIncompatible", "BLOQUEO_AUTORIDAD_REGISTRAR con BLOQUEO_AUTORIDAD_LEVANTAR"));
+                                "parIncompatible", "BLOQUEO_AUTORIDAD_LEVANTAR con BLOQUEO_AUTORIDAD_REGISTRAR"));
         assertThat(asignacionesDe(oficial)).isEqualTo(1);
     }
 

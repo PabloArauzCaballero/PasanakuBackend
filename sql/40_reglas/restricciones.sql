@@ -2238,8 +2238,15 @@ DECLARE
   -- descargo dentro del plazo. Sin esto caía en «denegar por omisión» y con svc_garantia `presentarDescargo`
   -- respondía «Ese expediente no existe» al propio afectado. Escribir sigue siendo de privilegiados o del sistema;
   -- quién RESUELVE el descargo no cambia (P-12, decisión de negocio).
+  --
+  -- F1.L4.M08 (IDCU-SEG-038): el titular LEE y no escribe sus roles, su KYC, su reputacion, su perfil financiero, su
+  -- factor, sus tokens y sus aceptaciones. Con `cond_escritura := cond` (regimen anterior) un participante podia
+  -- `UPDATE verificacion_kyc SET estado='APROBADA'` sobre la suya y ponerse un rol: la escritura es del sistema y de los
+  -- privilegiados, como la de `organizador`.
   lectura_por_titular TEXT[] := ARRAY['organizador','participante','movimiento_billetera','solicitud_ingreso',
-                                      'snapshot_reputacion','registro_incumplimiento'];
+                                      'snapshot_reputacion','registro_incumplimiento',
+                                      'asignacion_rol','verificacion_kyc','reputacion_usuario','perfil_financiero',
+                                      'factor_mfa','token_verificacion','aceptacion_contrato'];
   cond TEXT;
   cond_escritura TEXT;
 BEGIN
@@ -2298,10 +2305,25 @@ BEGIN
 
     EXECUTE format('ALTER TABLE %I.%I ENABLE ROW LEVEL SECURITY', r.esq, r.t);
     EXECUTE format('ALTER TABLE %I.%I FORCE ROW LEVEL SECURITY', r.esq, r.t);
+    -- F1.L4.M08: una politica por operacion. `FOR ALL USING (lectura) WITH CHECK (escritura)` dejaba el DELETE (que solo
+    -- evalua USING) con la condicion de LECTURA: el titular borraba sus filas de solo lectura.
     EXECUTE format('DROP POLICY IF EXISTS pol_%s_titular ON %I.%I', r.t, r.esq, r.t);
+    EXECUTE format('DROP POLICY IF EXISTS pol_%s_titular_sel ON %I.%I', r.t, r.esq, r.t);
+    EXECUTE format('DROP POLICY IF EXISTS pol_%s_titular_ins ON %I.%I', r.t, r.esq, r.t);
+    EXECUTE format('DROP POLICY IF EXISTS pol_%s_titular_upd ON %I.%I', r.t, r.esq, r.t);
+    EXECUTE format('DROP POLICY IF EXISTS pol_%s_titular_del ON %I.%I', r.t, r.esq, r.t);
     EXECUTE format(
-      'CREATE POLICY pol_%s_titular ON %I.%I FOR ALL TO rol_aplicacion '
-      'USING (%s) WITH CHECK (%s)', r.t, r.esq, r.t, cond, cond_escritura);
+      'CREATE POLICY pol_%s_titular_sel ON %I.%I FOR SELECT TO rol_aplicacion USING (%s)',
+      r.t, r.esq, r.t, cond);
+    EXECUTE format(
+      'CREATE POLICY pol_%s_titular_ins ON %I.%I FOR INSERT TO rol_aplicacion WITH CHECK (%s)',
+      r.t, r.esq, r.t, cond_escritura);
+    EXECUTE format(
+      'CREATE POLICY pol_%s_titular_upd ON %I.%I FOR UPDATE TO rol_aplicacion USING (%s) WITH CHECK (%s)',
+      r.t, r.esq, r.t, cond_escritura, cond_escritura);
+    EXECUTE format(
+      'CREATE POLICY pol_%s_titular_del ON %I.%I FOR DELETE TO rol_aplicacion USING (%s)',
+      r.t, r.esq, r.t, cond_escritura);
   END LOOP;
 END $$ LANGUAGE plpgsql;
 
@@ -2311,10 +2333,52 @@ SELECT fn_seg_aplicar_rls();
 ALTER TABLE usuario ENABLE ROW LEVEL SECURITY;
 ALTER TABLE usuario FORCE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS pol_usuario_titular ON usuario;
-CREATE POLICY pol_usuario_titular ON usuario
-  FOR ALL TO rol_aplicacion
+DROP POLICY IF EXISTS pol_usuario_titular_sel ON usuario;
+DROP POLICY IF EXISTS pol_usuario_titular_ins ON usuario;
+DROP POLICY IF EXISTS pol_usuario_titular_upd ON usuario;
+DROP POLICY IF EXISTS pol_usuario_titular_del ON usuario;
+-- F1.L4.M08: una politica por operacion. El titular lee y actualiza SU fila (solo las columnas de abajo); el alta de su
+-- propia fila sigue permitida (el registro corre con el id de la cuenta que nace) y la baja fisica es del sistema y de
+-- los privilegiados.
+DROP POLICY IF EXISTS pol_usuario_titular_sel ON usuario;
+CREATE POLICY pol_usuario_titular_sel ON usuario FOR SELECT TO rol_aplicacion
+  USING (id = fn_seg_usuario_actual() OR fn_seg_rol_privilegiado() OR fn_seg_es_sistema());
+DROP POLICY IF EXISTS pol_usuario_titular_ins ON usuario;
+CREATE POLICY pol_usuario_titular_ins ON usuario FOR INSERT TO rol_aplicacion
+  WITH CHECK (id = fn_seg_usuario_actual() OR fn_seg_rol_privilegiado() OR fn_seg_es_sistema());
+DROP POLICY IF EXISTS pol_usuario_titular_upd ON usuario;
+CREATE POLICY pol_usuario_titular_upd ON usuario FOR UPDATE TO rol_aplicacion
   USING (id = fn_seg_usuario_actual() OR fn_seg_rol_privilegiado() OR fn_seg_es_sistema())
   WITH CHECK (id = fn_seg_usuario_actual() OR fn_seg_rol_privilegiado() OR fn_seg_es_sistema());
+DROP POLICY IF EXISTS pol_usuario_titular_del ON usuario;
+CREATE POLICY pol_usuario_titular_del ON usuario FOR DELETE TO rol_aplicacion
+  USING (fn_seg_rol_privilegiado() OR fn_seg_es_sistema());
+
+-- R-SEG-20 · el titular solo edita idioma, zona horaria y avatar de su propia fila de `usuario` (F1.L4.M08)
+--
+-- La correccion pedida era `GRANT UPDATE (col)`, pero un GRANT es por ROL de base y no por sesion: el mismo `svc_identidad`
+-- que ejecuta el `UPDATE` del titular actualiza `estado`, `nivel_kyc` y la verificacion del telefono cuando actua como
+-- sistema (ingreso, KYC, baja). Un GRANT de columnas le quitaria eso al servicio. Lo que hay que distinguir es QUIEN
+-- actua: una sesion de participante real (`app.usuario_id` fijado, ni privilegiada ni de sistema) solo toca preferencias.
+-- El trigger lo hace en la base, donde la invariante todavia vale. Las sesiones sin `app.usuario_id` (el dueno de la
+-- base, migraciones, fixtures) no se tocan.
+CREATE OR REPLACE FUNCTION fn_seg_usuario_columnas_del_titular() RETURNS trigger AS $$
+BEGIN
+  IF fn_seg_usuario_actual() IS NOT NULL AND NOT fn_seg_rol_privilegiado() AND NOT fn_seg_es_sistema()
+     AND (to_jsonb(NEW) - ARRAY['idioma','zona_horaria','url_avatar','ultimo_acceso_en','version'])
+         IS DISTINCT FROM
+         (to_jsonb(OLD) - ARRAY['idioma','zona_horaria','url_avatar','ultimo_acceso_en','version']) THEN
+    RAISE EXCEPTION 'R-SEG-20: el titular solo edita idioma, zona horaria y avatar de su usuario (usuario %)', OLD.id
+      USING ERRCODE = '42501';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_usuario_columnas_del_titular ON usuario;
+DROP TRIGGER IF EXISTS tg_usuario_columnas_del_titular ON usuario;
+CREATE TRIGGER tg_usuario_columnas_del_titular
+  BEFORE UPDATE ON usuario
+  FOR EACH ROW EXECUTE FUNCTION fn_seg_usuario_columnas_del_titular();
 
 -- D1 (Pablo, 2026-12-08) · el alias de un compañero lo lee QUIEN COMPARTE GRUPO con él, y nadie más.
 -- Reemplaza el rol de sistema con que `grupos` resolvía el alias para transferir (campania H6.S4.M1 / H3.S6.M1): una
@@ -2792,6 +2856,16 @@ CREATE CONSTRAINT TRIGGER tg_fecha_nacimiento_obligatoria
   DEFERRABLE INITIALLY DEFERRED
   FOR EACH ROW WHEN (NEW.fecha_nacimiento IS NULL)
   EXECUTE FUNCTION fn_seg_fecha_nacimiento_obligatoria();
+
+-- R-SEG-19 · un par de permisos incompatibles se declara una sola vez y nunca contra sí mismo
+--
+-- F1.L4.M11: los pares que la segregación de funciones (R-SEG-04) hace cumplir viven en el catálogo
+-- `par_incompatible`, con FK a `permiso` (un código inexistente no entra). El orden canónico
+-- (a < b) impide declarar (a,b) y (b,a) como dos filas y un permiso contra sí mismo.
+ALTER TABLE par_incompatible DROP CONSTRAINT IF EXISTS ck_par_incompatible_orden;
+ALTER TABLE par_incompatible DROP CONSTRAINT IF EXISTS ck_par_incompatible_orden;
+ALTER TABLE par_incompatible
+  ADD CONSTRAINT ck_par_incompatible_orden CHECK (permiso_a_id < permiso_b_id);
 
 
 -- ---------------------------------------------------------------------

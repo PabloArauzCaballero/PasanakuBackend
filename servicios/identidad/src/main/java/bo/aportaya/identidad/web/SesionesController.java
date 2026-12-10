@@ -136,7 +136,9 @@ public class SesionesController implements SesionesApi {
         // (RETIRO, CAMBIO_CUENTA), asi que la funcion se valida aca, en el servidor: un participante no obtiene una
         // evidencia firmada de operador, ni con atadura ni sin ella (regla 90.1.4). 403 sin detalle, como siempre.
         if (AtaduraDeEvidencia.PROPOSITO.equals(proposito)
-                && !ROL_DE_OPERADOR.equals(sesion.actual().rol())) {
+                && !ROL_DE_OPERADOR.equals(sesion.actual().rol())
+                && !bo.aportaya.identidad.dominio.PerfilDeAcceso.ROL_DE_OPERADOR_SIN_DATOS.equals(
+                        sesion.actual().rol())) {
             throw new org.springframework.security.access.AccessDeniedException("step-up ADMIN sin rol de operador");
         }
         // Step-up v2 (R10-03): los cinco campos de atadura, o ninguno (v1). Se validan en el dominio, todo-o-nada.
