@@ -4,7 +4,7 @@ Generada por `scripts/verificar_matriz_negativa.py --escribir`. Estática: dice 
 que pide el endpoint y afirma 401/403/404; no ejecuta nada. El borde sin token y con rol insuficiente lo
 cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso ajeno (BOLA).
 
-**266 con prueba negativa · 19 huecos** sobre 285 endpoints con identificador de recurso.
+**269 con prueba negativa · 16 huecos** sobre 285 endpoints con identificador de recurso.
 
 | Servicio | Con prueba negativa | Huecos |
 |---|---|---|
@@ -15,7 +15,7 @@ cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso aje
 | entregas | 11 | 0 |
 | erp | 11 | 0 |
 | garantia | 15 | 0 |
-| grupos | 21 | 4 |
+| grupos | 24 | 1 |
 | identidad | 35 | 0 |
 | inversiones | 9 | 0 |
 | kyc | 10 | 0 |
@@ -32,9 +32,6 @@ cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso aje
 |---|---|---|---|
 | auditoria | POST | `/reportes/exportaciones/{exportacionId}/descargas` | descargarExportacion |
 | grupos | POST | `/grupos/{grupoId}/invitaciones/{invitacionId}/canje` | canjearInvitacion |
-| grupos | POST | `/grupos/solicitudes/{solicitudId}/resoluciones` | resolverAdmision |
-| grupos | POST | `/grupos/{grupoId}/administrador/sustitucion` | sustituirAdministrador |
-| grupos | POST | `/grupos/{grupoId}/invitaciones` | invitarAlGrupo |
 | organizador | POST | `/automatizacion/tareas/{tareaId}/aprobacion` | aprobarTarea |
 | organizador | POST | `/automatizacion/tareas/{tareaId}/ejecuciones` | anotarEjecucion |
 | publicidad | GET | `/publicidad/catalogo/{publicacionId}/resenas` | listarResenasDePublicacion |
@@ -76,6 +73,7 @@ actor ajeno y espera `NoEncontrado`/denegado. Es un vínculo por nombre de méto
 | conversaciones | borrarCarpeta | CU155CarpetasAjenasTest.java#carpetasDeUnSocioAjeno (cu155.borrar) |
 | grupos | proponerAdmision | CU68AceptarIngresoTest.java#ajenoNoDecide (declarado) |
 | grupos | votarAcuerdo | AcuerdosControllerWebTest.java#quienNoParticipaNoVota (declarado) |
+| grupos | invitarAlGrupo | CU69InvitarAjenoTest.java#emisorAjenoNoInvita (declarado) |
 | grupos | listarSolicitudesDeIngreso | CU68AceptarIngresoTest.java#cola (declarado) |
 | inversiones | listarComprobantesDeInversion | CU123Test.java#posicionAjena (declarado) |
 | nucleo-financiero | consultarCuentaBancariaDeSocio | CU149CuentaDelNegocioTest.java#cuentaDeSocioAjeno (declarado) |
@@ -116,6 +114,8 @@ La ruta lleva identificador pero no identifica un recurso de una persona ni de u
 | erp | depreciarActivo | activo fijo de la empresa; sin titular: lo acota CONTABILIDAD_ERP_ACTIVOS_FIJOS |
 | erp | validarPlantillaDeAsiento | plantilla contable de la empresa; lectura acotada por CONTABILIDAD_ERP_REPORTES |
 | garantia | devolverFondo | retirada (410 incondicional, AP-CU29-06): el controlador lanza antes de leer nada; la dispara el sistema |
+| grupos | resolverAdmision | decision de BACKOFFICE (ADMIN_PLATAFORMA) sobre la bandeja de todos los grupos; la regla propia (no decide la suya) la prueba CU68AceptarIngresoTest#backofficeNoDecideLaSuya |
+| grupos | sustituirAdministrador | decision de BACKOFFICE (ADMIN_PLATAFORMA) sobre cualquier grupo: es la salida cuando el administrador no responde |
 | grupos | consultarPaqueteDelSorteo | @Publico CU-61: el paquete del sorteo es publico por diseno |
 | identidad | actualizarUsuarioInterno | usuario INTERNO de la empresa; sin titular externo: lo acota USUARIOS_INTERNOS_GESTIONAR |
 | identidad | desbloquearUsuarioInterno | usuario INTERNO de la empresa; sin titular externo: lo acota USUARIOS_INTERNOS_GESTIONAR |

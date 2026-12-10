@@ -89,6 +89,7 @@ VINCULOS_DECLARADOS: dict[tuple[str, str], tuple[str, str]] = {
     ("grupos", "listarSolicitudesDeIngreso"): ("CU68AceptarIngresoTest.java", "cola"),
     ("grupos", "proponerAdmision"): ("CU68AceptarIngresoTest.java", "ajenoNoDecide"),
     ("grupos", "votarAcuerdo"): ("AcuerdosControllerWebTest.java", "quienNoParticipaNoVota"),
+    ("grupos", "invitarAlGrupo"): ("CU69InvitarAjenoTest.java", "emisorAjenoNoInvita"),
     ("publicidad", "cargarImportacionDeCatalogo"): ("ImportacionDeCatalogoWebTest.java", "cargarRechazos"),
     ("publicidad", "descargarDocumentoDeSocio"): ("DocumentoDeSocioWebTest.java", "descargar"),
 }
@@ -128,6 +129,8 @@ EXCEPCIONES: dict[tuple[str, str], str] = {
     ("auditoria", "ejecutarReporte"): "definicion de reporte de la empresa; lo acota AUDITORIA_LEER",
     ("auditoria", "guardarFichaDeGobierno"): "ficha del catalogo de datos (metadatos del esquema); lo acota CATALOGO_DATOS_EDITAR",
     ("auditoria", "revisarColumna"): "ficha del catalogo de datos (metadatos del esquema); lo acota CATALOGO_DATOS_EDITAR",
+    ("grupos", "resolverAdmision"): "decision de BACKOFFICE (ADMIN_PLATAFORMA) sobre la bandeja de todos los grupos; la regla propia (no decide la suya) la prueba CU68AceptarIngresoTest#backofficeNoDecideLaSuya",
+    ("grupos", "sustituirAdministrador"): "decision de BACKOFFICE (ADMIN_PLATAFORMA) sobre cualquier grupo: es la salida cuando el administrador no responde",
     ("tarifas", "proponerVersionDeParametro"): "parametro financiero de la empresa; lo acota TARIFARIO_ADMINISTRAR (y cuatro ojos en CU-132)",
     ("grupos", "consultarPaqueteDelSorteo"): "@Publico CU-61: el paquete del sorteo es publico por diseno",
 }
