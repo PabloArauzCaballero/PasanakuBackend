@@ -72,9 +72,6 @@ class UsuariosAutorizacionNegativaWebTest {
     private ConfirmarVerificacionCorreo confirmarCorreo;
 
     @MockitoBean
-    private bo.aportaya.identidad.aplicacion.ActivarRolOrganizador activarRolOrganizador;
-
-    @MockitoBean
     private bo.aportaya.identidad.aplicacion.ConsultarMiPerfil consultarMiPerfil;
 
     // H4.S3.M4: el alta firma el token de las fotos (AMB-F4) y kyc le pide a identidad titulares y la comprobacion del
@@ -180,8 +177,8 @@ class UsuariosAutorizacionNegativaWebTest {
 
     @Test
     @org.junit.jupiter.api.DisplayName(
-            "CU-90 vía básica · sin sesión 401 y un rol sin PARTICIPANTE 403: nadie firma ni se lleva el rol ORGANIZADOR")
-    void rolOrganizadorNoSeRegala() throws Exception {
+            "D25 · activarRolOrganizador salio del contrato (identidad 2.0.0): 404 con sesion, 401 sin ella")
+    void rolOrganizadorYaNoExiste() throws Exception {
         String ruta = "/usuarios/b8000000-0000-4000-8000-000000000099/roles/organizador";
         String cuerpo = "{\"contratoId\":\"b8000000-0000-4000-8000-000000000003\",\"contenidoHash\":\"" + "a".repeat(64)
                 + "\"}";
@@ -191,10 +188,9 @@ class UsuariosAutorizacionNegativaWebTest {
                         .content(cuerpo))
                 .andExpect(status().isUnauthorized());
         mvc.perform(post(ruta)
-                        .with(Sesiones.como("SOPORTE"))
+                        .with(Sesiones.como("PARTICIPANTE", "PARTICIPANTE"))
                         .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
                         .content(cuerpo))
-                .andExpect(status().isForbidden());
-        verifyNoInteractions(activarRolOrganizador);
+                .andExpect(status().isNotFound());
     }
 }

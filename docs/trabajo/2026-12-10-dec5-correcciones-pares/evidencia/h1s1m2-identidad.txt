@@ -1,0 +1,6 @@
+# H1.S1.M2 · identidad 2.0.0 sin activarRolOrganizador (2026-12-10)
+$ ./gradlew spotlessApply :servicios:identidad:test :servicios:identidad:webTest   -> BUILD SUCCESSFUL
+$ TESTCONTAINERS_RYUK_DISABLED=true ./gradlew :servicios:identidad:integrationTest -> BUILD SUCCESSFUL
+test 217 · webTest 204 · integrationTest 352 · fallos 0 · errores 0
+Prueba de ausencia: UsuariosAutorizacionNegativaWebTest.rolOrganizadorYaNoExiste (401 sin sesion, 404 con PARTICIPANTE)
+grep de control en servicios/identidad/src: ActivarRolOrganizador|OrganizadorPorHttp|FirmaDeOrganizador -> sin resultados
