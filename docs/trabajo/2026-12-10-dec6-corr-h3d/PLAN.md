@@ -15,29 +15,33 @@
 ## H1 — Debido proceso (S6)
 **CA:** Dado un incumplimiento, cuando no está FIRME, entonces no hay sanción; la apelación la resuelve otra persona.
 **DoD:** pruebas dirigidas de `garantia` en verde (salida pegada).
-**Estado:** TODO
+**Estado:** EN CURSO
+
+### H1.S1 — Debido proceso
+**CA:** según cada fila · **DoD:** la salida pegada de cada fila
+**Estado:** EN CURSO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.M1 | H3.S6.M1 · «FIRME» como concepto de dominio y compuerta en CU-27, prueba con reloj controlado | Sin sanción antes de FIRME; con el plazo vencido sí | `integrationTest --tests '*CU27Firme*'` | TODO |
-| H1.M2 | H3.S6.M2 · Apelación del descargo resuelta por otra persona; reclamo abierto suspende efectos | Quien resolvió no puede resolver la apelación (negativa) | `integrationTest --tests '*Apelacion*'` + webTest | TODO |
+| H1.S1.M1 | H3.S6.M1 · «FIRME» como concepto de dominio y compuerta en CU-27, prueba con reloj controlado | Sin sanción antes de FIRME; con el plazo vencido sí | `integrationTest --tests '*CU27Firme*'` | HECHO · `FirmezaTest` 7/7, `CU27FirmezaTest` 6/6 (`evidencia/regresion-garantia-transparencia-tarifas.txt`) |
+| H1.S1.M2 | H3.S6.M2 · Apelación del descargo resuelta por otra persona; reclamo abierto suspende efectos | Quien resolvió no puede resolver la apelación (negativa) | `integrationTest --tests '*Apelacion*'` + webTest | HECHO · `CU25ApelacionTest` 9/9 (incluye el trigger R-GAR-17 en la base), `ApelacionDelDescargoWebTest` 8/8. El reclamo abierto ya suspendía efectos (`ReclamosEnCurso`, H13.S1.M6). |
 
 ## H2 — Calificación y gamificación (S7)
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H2.M1 | H3.S7.M1 · reclamo de error de calificación | El reclamo existe y queda auditado | prueba dirigida | TODO |
-| H2.M2 | H3.S7.M2 · nivel → porcentaje del fondo | Subir de nivel cambia el porcentaje del ciclo siguiente | prueba dirigida | TODO |
-| H2.M3 | H3.S7.M3 · rachas y «Grupo perfecto» idempotente | Una vez por ciclo | prueba dirigida | TODO |
-| H2.M4 | H3.S7.M4 · pantallas Flutter con cuatro estados | Capturas 3 viewports, 2 temas | `flutter test` goldens | TODO |
+| H2.S1.M1 | H3.S7.M1 · reclamo de error de calificación | El reclamo existe y queda auditado | prueba dirigida | A MEDIAS · anda: determinismo (dec5, 3/3) y reseñas entre personas retiradas con 410 `AP-CU76-07` (`ResenaRetiradaWebTest`). No anda: el participante no tiene HTTP para ingresar el reclamo (`CU52AtenderReclamo.ingresar` no tiene ruta). Falta: `POST /reclamos/propios` en `cumplimiento` (usuario del token, categoría SERVICIO, idempotente) + su matriz negativa. Quedó en la rama, compila. |
+| H2.S1.M2 | H3.S7.M2 · nivel → porcentaje del fondo | Subir de nivel cambia el porcentaje del ciclo siguiente | prueba dirigida | HECHO contra doble de `transparencia` (regla 65) · `PorcentajeDelFondoDelCicloTest` 7/7. Pendiente contra el servicio real y su conexión al aporte (H3.S3.M1); «prioridad de turno» es H3.S4.M3. |
+| H2.S1.M3 | H3.S7.M3 · rachas y «Grupo perfecto» idempotente | Una vez por ciclo | prueba dirigida | A MEDIAS · anda: `RachaDePuntualidad` (recuperable por debido proceso) y `GrupoPerfecto` con clave determinista, `RachaYGrupoPerfectoTest` 9/9. No anda: no se persiste el logro ni se devuelve el fondo antes. Falta: tabla del logro de grupo con `UNIQUE(clave_idempotencia)` (modelo → `generar_ddl.py`), consumidor del cierre de ciclo y el evento hacia `garantia` (CU-29). |
+| H2.S1.M4 | H3.S7.M4 · pantallas Flutter con cuatro estados | Capturas 3 viewports, 2 temas | `flutter test` goldens | TODO · sin empezar: el entorno no tiene SDK de Flutter (`which flutter` vacío) y las pantallas dependen de la API de racha/nivel/avance (H2.M2–M3 sin exponer). |
 
 ## H3 — Textos y parámetros (S8)
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H3.M1 | H3.S8.M1 · textos sin frases prohibidas | `grep` sin resultados | grep | TODO |
-| H3.M2 | H3.S8.M2 · garantía/entregas leen del registro | Parámetro sin cargar falla con error explícito | prueba dirigida | TODO |
-| H3.M3 | H3.S8.M3 · comisión como línea aparte del QR | Línea y asiento aparte | asientos pegados | TODO |
-| H3.M4 | H3.S8.M4 · congelado de punta a punta | Grupo en curso no cambia | prueba de integración | TODO |
-| H3.M5 | H3.S8.M5 · vista «qué grupos afecta» | Capturas + E2E | visual | TODO |
+| H3.S1.M1 | H3.S8.M1 · textos sin frases prohibidas | `grep` sin resultados | grep | HECHO · supuesto A3 (a confirmar con Pablo): 6 textos aplicados, `evidencia/h3-s8-m1-grep-frases-prohibidas.txt` sin resultados; `apps/web` 18/18. El resto del inventario (389 filas) depende de las microtareas que retiran cada función. |
+| H3.S1.M2 | H3.S8.M2 · garantía/entregas leen del registro | Parámetro sin cargar falla con error explícito | prueba dirigida | TODO · sin empezar en esta sesión (el registro existe; falta endpoint de lectura entre servicios con credencial de servicio y el cliente con circuito en `garantia`). |
+| H3.S1.M3 | H3.S8.M3 · comisión como línea aparte del QR | Línea y asiento aparte | asientos pegados | TODO · hallazgo: `CU36ResolverPrecio` y `CalculoDeComision` todavía admiten descuento, promoción y exención, lo contrario de «sin descuentos ni exenciones». Sin cambios. |
+| H3.S1.M4 | H3.S8.M4 · congelado de punta a punta | Grupo en curso no cambia | prueba de integración | HECHO (registro) · `CU132CongelamientoTest` 5/5, `CU132Test` 10/10 (cuatro ojos) y `ParametrosWebTest` 9/9, contra Postgres real. Los consumidores todavía no leen lo congelado: es H3.S8.M2. |
+| H3.S1.M5 | H3.S8.M5 · vista «qué grupos afecta» | Capturas + E2E | visual | TODO · sin empezar: exige un dato de `grupos` (grupos no iniciados) detrás de un contrato y la pantalla con capturas (navegador). |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
