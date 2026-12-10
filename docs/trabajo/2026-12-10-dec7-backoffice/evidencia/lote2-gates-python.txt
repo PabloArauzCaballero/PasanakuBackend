@@ -1,15 +1,28 @@
-generar_catalogo_operaciones rc=0
-generar_postman rc=0
-generar_gateway --verificar rc=0
-438 tablas → docs/catalogo-de-datos.md y servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json
+$ verificar_criterios
+casos de uso implementados y verificados: 127
+pendientes de implementar (10): CU-05 (identidad), CU-23 (garantia), CU-26 (garantia), CU-51 (aportes), CU-57 (nucleo-financiero), CU-60 (grupos), CU-62 (grupos), CU-90 (organizador) …
 Sin divergencias entre la boveda y el codigo.
+rc=0
+$ verificar_matriz_negativa
+tarifas              con= 10 huecos=  0
+transparencia        con= 12 huecos=  0
 TOTAL con=277 huecos=12
+rc=0
+$ verificar_boveda
+          cifras vigentes: 137 casos de uso · 382 tablas · 356 entidades · 223 restricciones · 66 ADR
 
 TODO OK
+rc=0
+$ verificar_rutas_frontend
+rutas distintas que usa el frontend: 163 · con contrato: 162 · sin contrato: 1
+  [conocida] POST /extraccion/exportaciones  (exportaciones: sin servicio `extraccion` en este repositorio)
+TODO OK
+rc=0
+438 tablas → docs/catalogo-de-datos.md y servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json
+catalogo_operaciones rc=0
+postman rc=0
+gateway --verificar rc=0
 sql/40_reglas/restricciones.sql: 21 bloques SQL, 223 restricciones · sql/50_verificacion/verificaciones.sql: 1 bloque(s) de control
- M docs/Restricciones.md
- D docs/trabajo/2026-12-10-dec7-backoffice/evidencia/lote2-fin-grupos-garantia.txt
-?? docs/trabajo/2026-12-10-dec7-backoffice/evidencia/lote2-final-por-servicio.txt
-?? docs/trabajo/2026-12-10-dec7-backoffice/evidencia/lote2-gates-python.txt
-?? docs/trabajo/2026-12-10-dec7-backoffice/evidencia/lote2-identidad-final.txt
-?? docs/trabajo/2026-12-10-dec7-backoffice/evidencia/lote2-testBarrido.txt
+spotlessApply rc=0
+$ git status (sin diff de generados)
+ M docs/trabajo/2026-12-10-dec7-backoffice/evidencia/lote2-gates-python.txt

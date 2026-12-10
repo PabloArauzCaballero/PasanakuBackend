@@ -41,7 +41,7 @@
 ## H4 — Cierre
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H4.S1.M1 | Gates, merge de `origin/dev`, regenerados sin diff, REPORTE, UN PR a `dev` | gates en verde | salidas en `evidencia/` | TODO |
+| H4.S1.M1 | Gates, merge de `origin/dev`, regenerados sin diff, REPORTE, UN PR a `dev` | gates en verde | salidas en `evidencia/` | HECHO (dec8 lote2) — testBarrido rc=0, verificar_criterios/matriz/boveda rc=0, catalogo/postman/gateway/extraer_sql sin diff, spotlessApply rc=0, `origin/dev` ya contenido; REPORTE en `docs/trabajo/2026-12-10-dec8-lote2/REPORTE.md`; PR «dec8 lote2» a `dev` (`evidencia/lote2-gates-python.txt`, `lote2-testBarrido.txt`) |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
