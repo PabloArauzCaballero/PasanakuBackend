@@ -172,6 +172,10 @@ final class PoliticaDeAcceso {
      */
     static final Map<String, Ambito> AMBITO = Map.ofEntries(
             Map.entry(
+                    "consultarHabilitacionPersonal",
+                    Ambito.filaDeLaBase(
+                            "RETIRADA (D25, organizador 2.1.0): responde 410 sin leer nada; no hay dato de la persona que otro pueda cruzar")),
+            Map.entry(
                     "declararPep",
                     Ambito.control(
                             "servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/web/AdhesionController.java",
