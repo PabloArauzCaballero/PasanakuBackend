@@ -128,7 +128,7 @@ resultado JSON de la simulación. Pagina por `(vigenteDesde, id)` de la más rec
 
 ## Restricciones aplicables
 
-`R-TAR-01` · `R-TAR-02` · `R-TAR-07` · `R-TAR-08` · `R-CON-07` · `R-LIC-03`
+`R-TAR-01` · `R-TAR-02` · `R-TAR-07` · `R-TAR-08` · `R-TAR-21` · `R-CON-07` · `R-LIC-03`
 
 ## Evidencia que deja
 

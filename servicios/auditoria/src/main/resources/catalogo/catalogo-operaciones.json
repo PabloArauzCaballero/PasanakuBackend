@@ -42856,7 +42856,7 @@
     "riesgo": "MEDIO",
     "sensible": false,
     "pideSesion": true,
-    "idempotencia": false,
+    "idempotencia": true,
     "tablasImpactadas": [
       {
         "esquema": "src",
@@ -61800,15 +61800,15 @@
     }
   },
   {
-    "id": "src-devolverComision",
+    "id": "src-solicitarDevolucionDeComision",
     "servicio": "src",
     "metodo": "POST",
     "ruta": "/comisiones/{devengoId}/devoluciones",
-    "operationId": "devolverComision",
+    "operationId": "solicitarDevolucionDeComision",
     "modulo": "src",
     "cu": null,
-    "proposito": "Devolver una comision y emitir la nota de credito",
-    "explicacionNegocio": "La plata y el papel van atados. La factura NUNCA se edita (R-TAR-10): se emite una nota de credito con su propio CUF. El limite se mide contra lo ya devuelto. B-02 · R-TAR-18: la Idempotency-Key se persiste con la devolucion. Reintentar con la misma clave sobre el mismo devengo devuelve la MISMA devolucion (mismo devolucionId y nota, disponibleRestante de hoy) sin devolver ni emitir nada otra vez; la misma clave con otro monto u otra persona es 422 AP-CU33-01.",
+    "proposito": "Solicitar la devolucion de una comision",
+    "explicacionNegocio": "Primer acto de dos (P-13): crea la devolucion en estado SOLICITADA con quien la pide (el actor del token). No devuelve plata ni emite documento: eso ocurre cuando OTRA persona la autoriza (`autorizarDevolucionDeComision`). El limite se mide contra lo ya devuelto y la factura debe poder llevar su nota de credito, igual que antes. B-02 · R-TAR-18: la Idempotency-Key se persiste con la solicitud. Reintentar con la misma clave sobre el mismo devengo devuelve la MISMA solicitud (mismo devolucionId); la misma clave con otro monto u otra persona es 422 AP-CU33-01.",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -61862,13 +61862,111 @@
           "requerido": false,
           "validacion": "Validación estándar de tipo",
           "descripcion": "obligatorio cuando nace de un reclamo favorable con monto (R-CON-04)"
-        },
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaSolicitudDevolucion",
+      "campos": [
         {
-          "nombre": "autorizadaPor",
+          "nombre": "devolucionId",
           "tipo": "string (uuid)",
           "requerido": true,
           "validacion": "@NotNull / Requerido",
-          "descripcion": "quien autoriza no es quien ejecuta (R-SEG-04)"
+          "descripcion": "Campo devolucionId de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: SOLICITADA, EJECUTADA",
+          "descripcion": "Campo estado de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "motivo": "ENTREGA_ANULADA",
+      "detalle": "Ejemplo de texto",
+      "monto": {
+        "monto": {},
+        "moneda": {}
+      },
+      "forma": "ABONO_BILLETERA",
+      "reclamoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "payloadRespuesta": {
+      "devolucionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "estado": "SOLICITADA"
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `solicitarDevolucionDeComision`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 201,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-autorizarDevolucionDeComision",
+    "servicio": "src",
+    "metodo": "POST",
+    "ruta": "/comisiones/devoluciones/{devolucionId}/autorizacion",
+    "operationId": "autorizarDevolucionDeComision",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Autorizar la devolucion de una comision y emitir la nota de credito",
+    "explicacionNegocio": "Segundo acto: lo hace OTRA persona, con su propio token (REVERSO_AUTORIZAR). Recien aca se devuelve y se emite la nota de credito (la factura NUNCA se edita, R-TAR-10). Quien solicito la misma devolucion es 422 AP-CU33-04. Es idempotente por estado: autorizar otra vez una ya ejecutada devuelve la misma respuesta (mismo devolucionId y nota) sin devolver ni emitir nada otra vez, por eso no lleva Idempotency-Key. Se vuelve a comprobar el tope contra lo ya devuelto: 422 AP-CU33-01.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_autorizarDevolucionDeComision",
+      "campos": [
+        {
+          "nombre": "devolucionId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro devolucionId"
         }
       ]
     },
@@ -61916,15 +62014,7 @@
       ]
     },
     "payloadEjemplo": {
-      "motivo": "ENTREGA_ANULADA",
-      "detalle": "Ejemplo de texto",
-      "monto": {
-        "monto": {},
-        "moneda": {}
-      },
-      "forma": "ABONO_BILLETERA",
-      "reclamoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "autorizadaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+      "devolucionId": "ejemplo-uuid"
     },
     "payloadRespuesta": {
       "devolucionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
@@ -61939,7 +62029,7 @@
     "flujo": {
       "id": "administracion-usuarios-y-permisos",
       "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
-      "paso": "Paso operativo `devolverComision`",
+      "paso": "Paso operativo `autorizarDevolucionDeComision`",
       "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
       "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
       "decisiones": [
@@ -62116,7 +62206,7 @@
     "riesgo": "MEDIO",
     "sensible": false,
     "pideSesion": true,
-    "idempotencia": false,
+    "idempotencia": true,
     "tablasImpactadas": [
       {
         "esquema": "src",

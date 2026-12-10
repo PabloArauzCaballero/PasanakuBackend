@@ -108,7 +108,7 @@ class AvisosInternosWebTest {
                 .tipo(AvisoInterno.TipoEnum.INFO)
                 .creadoEn(AHORA);
 
-        when(gestionarAvisosInternos.emitir(any(EntradaAvisoInterno.class), any()))
+        when(gestionarAvisosInternos.emitir(any(EntradaAvisoInterno.class), any(), any()))
                 .thenReturn(aviso);
 
         String cuerpo =
@@ -127,6 +127,29 @@ class AvisosInternosWebTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").value(AVISO_ID.toString()))
                 .andExpect(jsonPath("$.titulo").value("Nuevo aviso"));
+    }
+
+    @Test
+    @DisplayName("POST /notificaciones/avisos-internos: la cabecera Idempotency-Key llega al caso de uso (dec7 M4)")
+    void emitirAvisoLlevaLaClave() throws Exception {
+        UUID clave = UUID.fromString("a2000000-0000-4000-8000-0000000000aa");
+        when(gestionarAvisosInternos.emitir(any(EntradaAvisoInterno.class), any(), any()))
+                .thenReturn(new AvisoInterno()
+                        .id(AVISO_ID)
+                        .titulo("Nuevo aviso")
+                        .mensaje("Mensaje operativo")
+                        .tipo(AvisoInterno.TipoEnum.INFO)
+                        .creadoEn(AHORA));
+
+        mvc.perform(post("/notificaciones/avisos-internos")
+                        .header("Idempotency-Key", clave.toString())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"titulo\":\"Nuevo aviso\",\"mensaje\":\"Mensaje operativo\",\"tipo\":\"INFO\"}")
+                        .with(Sesiones.como("ADMIN_PLATAFORMA", "ADMIN_PLATAFORMA")))
+                .andExpect(status().isCreated());
+
+        org.mockito.Mockito.verify(gestionarAvisosInternos)
+                .emitir(any(EntradaAvisoInterno.class), org.mockito.ArgumentMatchers.eq(clave), any());
     }
 
     @Test

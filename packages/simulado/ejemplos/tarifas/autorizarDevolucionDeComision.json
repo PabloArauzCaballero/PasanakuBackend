@@ -1,14 +1,14 @@
 {
   "servicio": "tarifas",
-  "operacion": "devolverComision",
+  "operacion": "autorizarDevolucionDeComision",
   "metodo": "post",
-  "ruta": "/comisiones/{devengoId}/devoluciones",
+  "ruta": "/comisiones/devoluciones/{devolucionId}/autorizacion",
   "escenarios": {
     "ok": {
       "estado": 200,
       "cuerpo": {
-        "devolucionId": "e45a501e-59aa-49a6-8420-fd6483e04c9c",
-        "notaCreditoId": "4164bea0-0eef-4f88-8f8b-51285054ae28",
+        "devolucionId": "5ad74b69-2a73-46f9-80a4-0d90854a9262",
+        "notaCreditoId": "6a7a81d5-5f12-4f39-8568-beecc98cc10e",
         "cuf": "cuf",
         "devolucionTotal": true,
         "disponibleRestante": {
@@ -20,8 +20,8 @@
     "vacio": {
       "estado": 200,
       "cuerpo": {
-        "devolucionId": "e45a501e-59aa-49a6-8420-fd6483e04c9c",
-        "notaCreditoId": "4164bea0-0eef-4f88-8f8b-51285054ae28",
+        "devolucionId": "5ad74b69-2a73-46f9-80a4-0d90854a9262",
+        "notaCreditoId": "6a7a81d5-5f12-4f39-8568-beecc98cc10e",
         "cuf": "cuf",
         "devolucionTotal": false,
         "disponibleRestante": {
@@ -33,8 +33,8 @@
     "adverso": {
       "estado": 200,
       "cuerpo": {
-        "devolucionId": "e45a501e-59aa-49a6-8420-fd6483e04c9c",
-        "notaCreditoId": "4164bea0-0eef-4f88-8f8b-51285054ae28",
+        "devolucionId": "5ad74b69-2a73-46f9-80a4-0d90854a9262",
+        "notaCreditoId": "6a7a81d5-5f12-4f39-8568-beecc98cc10e",
         "cuf": "cuf",
         "devolucionTotal": true,
         "disponibleRestante": {
@@ -46,8 +46,8 @@
     "aceptado": {
       "estado": 202,
       "cuerpo": {
-        "devolucionId": "e45a501e-59aa-49a6-8420-fd6483e04c9c",
-        "notaCreditoId": "4164bea0-0eef-4f88-8f8b-51285054ae28",
+        "devolucionId": "5ad74b69-2a73-46f9-80a4-0d90854a9262",
+        "notaCreditoId": "6a7a81d5-5f12-4f39-8568-beecc98cc10e",
         "cuf": "cuf",
         "devolucionTotal": true,
         "disponibleRestante": {
@@ -68,10 +68,10 @@
     "rechazo": {
       "estado": 422,
       "cuerpo": {
-        "codigo": "AP-CU33-01",
-        "mensaje": "Excede lo cobrado",
+        "codigo": "AP-CU33-04",
+        "mensaje": "Misma persona",
         "detalle": {},
-        "trazaId": "traza-devolverComision-rechazo"
+        "trazaId": "traza-autorizarDevolucionDeComision-rechazo"
       }
     }
   }

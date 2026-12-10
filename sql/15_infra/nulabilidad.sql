@@ -98,6 +98,7 @@ ALTER TABLE catalogo.limite_operativo_billetera ALTER COLUMN monto_maximo DROP N
 ALTER TABLE catalogo.limite_operativo_billetera ALTER COLUMN vigente_hasta DROP NOT NULL;
 ALTER TABLE catalogo.tarifario ALTER COLUMN acta_aprobacion DROP NOT NULL;
 ALTER TABLE catalogo.tarifario ALTER COLUMN aprobado_por DROP NOT NULL;
+ALTER TABLE catalogo.tarifario ALTER COLUMN clave_idempotencia DROP NOT NULL;
 ALTER TABLE catalogo.tarifario ALTER COLUMN hash_documento DROP NOT NULL;
 ALTER TABLE catalogo.tarifario ALTER COLUMN publicado_en DROP NOT NULL;
 ALTER TABLE catalogo.tarifario ALTER COLUMN tarifario_anterior_id DROP NOT NULL;
@@ -664,6 +665,7 @@ ALTER TABLE kyc.verificacion_kyc ALTER COLUMN url_perfil_derecho DROP NOT NULL;
 ALTER TABLE kyc.verificacion_kyc ALTER COLUMN url_perfil_izquierdo DROP NOT NULL;
 ALTER TABLE kyc.verificacion_kyc ALTER COLUMN url_selfie DROP NOT NULL;
 ALTER TABLE kyc.verificacion_kyc ALTER COLUMN vigente_hasta DROP NOT NULL;
+ALTER TABLE notificaciones.aviso_interno ALTER COLUMN clave_idempotencia DROP NOT NULL;
 ALTER TABLE notificaciones.aviso_interno ALTER COLUMN enlace DROP NOT NULL;
 ALTER TABLE notificaciones.aviso_interno ALTER COLUMN leido_en DROP NOT NULL;
 ALTER TABLE notificaciones.aviso_interno ALTER COLUMN rol_destinatario DROP NOT NULL;
@@ -896,9 +898,11 @@ ALTER TABLE tarifas.devengo_comision ALTER COLUMN asiento_contable_id DROP NOT N
 ALTER TABLE tarifas.devengo_comision ALTER COLUMN cotizacion_id DROP NOT NULL;
 ALTER TABLE tarifas.devengo_comision ALTER COLUMN grupo_id DROP NOT NULL;
 ALTER TABLE tarifas.devengo_comision ALTER COLUMN participante_id DROP NOT NULL;
+ALTER TABLE tarifas.devolucion_comision ALTER COLUMN autorizada_por DROP NOT NULL;
 ALTER TABLE tarifas.devolucion_comision ALTER COLUMN clave_idempotencia DROP NOT NULL;
 ALTER TABLE tarifas.devolucion_comision ALTER COLUMN ejecutada_en DROP NOT NULL;
 ALTER TABLE tarifas.devolucion_comision ALTER COLUMN reclamo_id DROP NOT NULL;
+ALTER TABLE tarifas.devolucion_comision ALTER COLUMN solicitada_por DROP NOT NULL;
 ALTER TABLE tarifas.devolucion_comision ALTER COLUMN transaccion_id DROP NOT NULL;
 ALTER TABLE tarifas.evento_significativo_sin ALTER COLUMN codigo_recepcion_evento DROP NOT NULL;
 ALTER TABLE tarifas.evento_significativo_sin ALTER COLUMN fecha_fin DROP NOT NULL;

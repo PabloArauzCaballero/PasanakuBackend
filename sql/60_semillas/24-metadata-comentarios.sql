@@ -1687,6 +1687,7 @@ COMMENT ON COLUMN notificaciones.aviso_interno.tipo IS '[NEGOCIO] Subtipo o moda
 COMMENT ON COLUMN notificaciones.aviso_interno.enlace IS '[NEGOCIO] Atributo que representa enlace en el modelo de `aviso_interno`. [SISTEMA] varchar(300), opcional.';
 COMMENT ON COLUMN notificaciones.aviso_interno.leido_en IS '[NEGOCIO] Marca temporal o fecha de leido en `aviso_interno`. [SISTEMA] timestamptz, opcional, con índice B-tree.';
 COMMENT ON COLUMN notificaciones.aviso_interno.creado_en IS '[NEGOCIO] Marca temporal UTC en que el registro fue creado en la base de datos. [SISTEMA] timestamptz, obligatoria (NOT NULL), con índice B-tree.';
+COMMENT ON COLUMN notificaciones.aviso_interno.clave_idempotencia IS '[NEGOCIO] Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). [SISTEMA] varchar(100), opcional.';
 
 -- ===========================================================================
 -- MÓDULO 06 — TRANSPARENCIA Y REPUTACIÓN
@@ -3398,6 +3399,7 @@ COMMENT ON COLUMN catalogo.tarifario.hash_documento IS '[NEGOCIO] Resumen cripto
 COMMENT ON COLUMN catalogo.tarifario.tarifario_anterior_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `tarifario`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `tarifario`.';
 COMMENT ON COLUMN catalogo.tarifario.aprobado_por IS '[NEGOCIO] Identificador del usuario con facultades que autorizó la operación. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
 COMMENT ON COLUMN catalogo.tarifario.acta_aprobacion IS '[NEGOCIO] Atributo que representa acta aprobacion en el modelo de `tarifario`. [SISTEMA] varchar(80), opcional.';
+COMMENT ON COLUMN catalogo.tarifario.clave_idempotencia IS '[NEGOCIO] Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). [SISTEMA] varchar(100), opcional.';
 COMMENT ON TABLE tarifas.politica_redondeo IS '[NEGOCIO] Cómo se redondea el resultado del cálculo.. En Bolivia el circulante mínimo práctico es Bs 0,10. Un cálculo de 0,3 % sobre Bs 5.437 da Bs 16,311, y hay que decidir —una vez, de forma explícita y auditable— si eso es 16,30 o 16,40. Sin política, cada desarrollador redondea distinto y aparecen diferencias de centavos que rompen conciliaciones. [SISTEMA] Esquema `tarifas`, servicio dueño `tarifas`.';
 COMMENT ON COLUMN tarifas.politica_redondeo.id IS '[NEGOCIO] Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. [SISTEMA] uuid, obligatoria (NOT NULL), clave primaria (PK).';
 COMMENT ON COLUMN tarifas.politica_redondeo.codigo IS '[NEGOCIO] Código mnemotécnico o identificador legible para operadores y personas usuarias. [SISTEMA] varchar(30), obligatoria (NOT NULL), restricción UNIQUE.';
@@ -3636,7 +3638,8 @@ COMMENT ON COLUMN tarifas.devolucion_comision.id IS '[NEGOCIO] Identificador est
 COMMENT ON COLUMN tarifas.devolucion_comision.devengo_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `devengo_comision`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `devengo_comision`, con índice B-tree.';
 COMMENT ON COLUMN tarifas.devolucion_comision.transaccion_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `transaccion_billetera`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `transaccion_billetera`.';
 COMMENT ON COLUMN tarifas.devolucion_comision.reclamo_id IS '[NEGOCIO] Referencia por clave foránea a la entidad `reclamo_cliente`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `reclamo_cliente`.';
-COMMENT ON COLUMN tarifas.devolucion_comision.autorizada_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, obligatoria (NOT NULL), clave foránea (FK) hacia `usuario`.';
+COMMENT ON COLUMN tarifas.devolucion_comision.solicitada_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
+COMMENT ON COLUMN tarifas.devolucion_comision.autorizada_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
 COMMENT ON COLUMN tarifas.devolucion_comision.motivo IS '[NEGOCIO] Justificación declarada o causal que originó la creación, rechazo o transición del registro. [SISTEMA] varchar(30), obligatoria (NOT NULL).';
 COMMENT ON COLUMN tarifas.devolucion_comision.detalle IS '[NEGOCIO] Atributo que representa detalle en el modelo de `devolucion_comision`. [SISTEMA] varchar(300), obligatoria (NOT NULL).';
 COMMENT ON COLUMN tarifas.devolucion_comision.monto_devuelto IS '[NEGOCIO] Importe monetario correspondiente a devuelto en `devolucion_comision`. [SISTEMA] decimal(12,2), obligatoria (NOT NULL), sensibilidad FINANCIERO.';

@@ -81,5 +81,7 @@ code { font-family: var(--mono); font-size: .92em; color: var(--text); overflow-
   .tabla-historial td { display: table-cell; padding: var(--s2) var(--s3); vertical-align: middle; border-bottom: var(--borde-fino) solid var(--border); }
   .tabla-historial td::before { content: none; }
   .tabla-historial .num { text-align: right; font-variant-numeric: tabular-nums; }
+  /* El valor y el nivel no se parten: «6.0000/00» y «Únic/o» no se leen. Lo que sí envuelve son los nombres y la fecha. */
+  .tabla-historial .num, .tabla-historial .nivel { white-space: nowrap; overflow-wrap: normal; }
   .tabla-historial tbody tr:last-child td { border-bottom: 0; }
 }

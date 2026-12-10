@@ -1127,6 +1127,28 @@ ALTER TABLE tarifario
     tstzrange(vigente_desde, vigente_hasta, '[)') WITH &&
   ) WHERE (estado = 'VIGENTE');
 
+-- R-TAR-22 · cuatro ojos en la devolucion de una comision (dec7 H1.S1.M3, P-13): quien la solicita no la autoriza, y
+-- una devolucion AUTORIZADA o EJECUTADA siempre dice quien la autorizo. Las filas de antes tienen `solicitada_por`
+-- NULL y no se tocan.
+ALTER TABLE devolucion_comision DROP CONSTRAINT IF EXISTS ck_devolucion_comision_cuatro_ojos;
+ALTER TABLE devolucion_comision DROP CONSTRAINT IF EXISTS ck_devolucion_comision_cuatro_ojos;
+ALTER TABLE devolucion_comision
+  ADD CONSTRAINT ck_devolucion_comision_cuatro_ojos CHECK (
+      solicitada_por IS NULL OR autorizada_por IS NULL OR autorizada_por <> solicitada_por
+  );
+ALTER TABLE devolucion_comision DROP CONSTRAINT IF EXISTS ck_devolucion_comision_autorizante;
+ALTER TABLE devolucion_comision DROP CONSTRAINT IF EXISTS ck_devolucion_comision_autorizante;
+ALTER TABLE devolucion_comision
+  ADD CONSTRAINT ck_devolucion_comision_autorizante CHECK (
+      estado NOT IN ('AUTORIZADA','EJECUTADA') OR autorizada_por IS NOT NULL
+  );
+
+-- R-TAR-21 · una version de tarifario por clave (dec7 H1.S1.M4, regla 91.1.4). Parcial porque las versiones de antes y
+-- quien no manda la cabecera no tienen clave.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_tarifario_clave
+  ON tarifario (clave_idempotencia)
+  WHERE clave_idempotencia IS NOT NULL;
+
 -- R-TAR-02 · inmutabilidad del tarifario vigente y sus conceptos
 CREATE OR REPLACE FUNCTION fn_tar_tarifario_inmutable() RETURNS trigger AS $$
 DECLARE v_estado TEXT;
@@ -3109,6 +3131,12 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_envio_idempotencia
   ON envio_notificacion (notificacion_id, clave_idempotencia);
 CREATE UNIQUE INDEX IF NOT EXISTS uq_evento_entrega_idempotencia
   ON evento_entrega_mensaje (envio_id, clave_idempotencia);
+
+-- R-NOT-04 · un aviso interno por clave (dec7 H1.S1.M4, regla 91.1.4). Parcial porque las filas de antes y quien no
+-- manda la cabecera no tienen clave. Un SELECT previo no alcanza: entre el SELECT y el INSERT entra el duplicado.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_aviso_interno_clave
+  ON aviso_interno (clave_idempotencia)
+  WHERE clave_idempotencia IS NOT NULL;
 
 -- R-NOT-02 · tope diario configurable, denegando por omisión
 CREATE OR REPLACE FUNCTION fn_not_puede_enviar(

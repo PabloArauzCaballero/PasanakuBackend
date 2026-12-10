@@ -40,6 +40,7 @@ export 'package:aportaya_cliente_tarifas/src/model/salida_liquidacion.dart';
 export 'package:aportaya_cliente_tarifas/src/model/salida_publicacion.dart';
 export 'package:aportaya_cliente_tarifas/src/model/salida_segmento.dart';
 export 'package:aportaya_cliente_tarifas/src/model/salida_segmento_aplicado.dart';
+export 'package:aportaya_cliente_tarifas/src/model/salida_solicitud_devolucion.dart';
 export 'package:aportaya_cliente_tarifas/src/model/simulacion_de_tarifario.dart';
 export 'package:aportaya_cliente_tarifas/src/model/tarifario_en_lista.dart';
 export 'package:aportaya_cliente_tarifas/src/model/tarifario_vigente.dart';

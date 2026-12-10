@@ -101,7 +101,7 @@
                       <tr role="row">
                         <td role="cell" [attr.data-etiqueta]="t.parametros.columnas.estado"><ap-chip-estado [tono]="tono(v.estado)">{{ estado(v.estado) }}</ap-chip-estado></td>
                         <td role="cell" class="num" [attr.data-etiqueta]="t.parametros.columnas.valor"><strong>{{ v.valor }}{{ v.moneda ? ' ' + v.moneda : '' }}</strong></td>
-                        <td role="cell" [attr.data-etiqueta]="t.parametros.columnas.nivel">{{ v.nivel ?? t.parametros.sinNivel }}</td>
+                        <td role="cell" class="nivel" [attr.data-etiqueta]="t.parametros.columnas.nivel">{{ v.nivel ?? t.parametros.sinNivel }}</td>
                         <td role="cell" [attr.data-etiqueta]="t.parametros.columnas.vigenteDesde"><ap-fecha [iso]="v.vigenteDesde" /></td>
                         <td role="cell" class="actor" [attr.data-etiqueta]="t.parametros.columnas.propuso">@if (v.propuestoPor) { <ng-container [ngTemplateOutlet]="operador" [ngTemplateOutletContext]="{ $implicit: v.propuestoPor }" /> } @else { {{ t.parametros.sinDato }} }</td>
                         <td role="cell" class="actor" [attr.data-etiqueta]="t.parametros.columnas.aprobo">
