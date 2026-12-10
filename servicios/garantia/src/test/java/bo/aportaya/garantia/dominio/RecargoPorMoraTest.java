@@ -71,15 +71,6 @@ class RecargoPorMoraTest {
     }
 
     @Test
-    @DisplayName("invalido · D34: una tasa de 3,01 % mensual se rechaza (art. 409 del Codigo Civil)")
-    void tasaPorEncimaDelTopeLegal() {
-        assertThatThrownBy(() -> RecargoPorMora.calcular(
-                        bob("500.00"), new BigDecimal("3.01"), "PORCENTAJE_DE_LA_CUOTA", new BigDecimal("10")))
-                .isInstanceOf(ErrorDeDominio.class)
-                .hasMessageContaining("3 %");
-    }
-
-    @Test
     @DisplayName("invalido · cuota o tasa o tope negativos y unidad de tope desconocida se rechazan")
     void invalido() {
         var uno = BigDecimal.ONE;

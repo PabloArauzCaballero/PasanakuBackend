@@ -64,7 +64,10 @@ class CU28AchInterbancariaSimuladaTest extends EscenarioDeDesembolso {
                 proveedor,
                 reloj::get,
                 proveedorId,
-                DEMORA);
+                DEMORA,
+                new java.math.BigDecimal("666.66"),
+                new java.math.BigDecimal("111.11"),
+                new java.math.BigDecimal("222.22"));
     }
 
     private UUID ordenPorImporte(String importe) {
@@ -99,8 +102,12 @@ class CU28AchInterbancariaSimuladaTest extends EscenarioDeDesembolso {
     void elMetodoExiste() {
         assertThat(MetodoDeDesembolso.METODOS).contains("ACH_INTERBANCARIA");
         Caso c = caso(true, true);
-        assertThat(contar("SELECT count(*)::int FROM pg_constraint WHERE conname = 'ck_entrega_fondo_metodo_desembolso'"
-                        + " AND pg_get_constraintdef(oid) LIKE '%ACH_INTERBANCARIA%'"))
+        assertThat(
+                        contar(
+                                """
+                        SELECT count(*)::int FROM pg_constraint WHERE conname = 'ck_entrega_fondo_metodo_desembolso'
+                           AND pg_get_constraintdef(oid) LIKE '%ACH_INTERBANCARIA%'
+                        """))
                 .isEqualTo(1);
         assertThat(c.entregaId()).isNotNull();
     }

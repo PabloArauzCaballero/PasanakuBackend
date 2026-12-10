@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.entregas.CU28AchInterbancariaSimuladaTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-10T22:06:58.186Z" hostname="vm" time="2.272">
+  <properties/>
+  <testcase name="cuadre: D35 limite · 111.11: el banco demora cuatro veces lo normal; antes sigue viva y sin efecto, despues se acredita" classname="bo.aportaya.entregas.CU28AchInterbancariaSimuladaTest" time="0.423"/>
+  <testcase name="cuadre: D35 correcto · un importe comun lo acredita el banco simulado por el aviso firmado, y una segunda corrida no repite" classname="bo.aportaya.entregas.CU28AchInterbancariaSimuladaTest" time="0.368"/>
+  <testcase name="cuadre: D35 · ACH_INTERBANCARIA es un metodo de desembolso valido y la base lo admite" classname="bo.aportaya.entregas.CU28AchInterbancariaSimuladaTest" time="0.34"/>
+  <testcase name="rechaza: D35 invalido · 666.66: el banco rechaza con un codigo definitivo; la orden queda RECHAZADA y no se acredita" classname="bo.aportaya.entregas.CU28AchInterbancariaSimuladaTest" time="0.428"/>
+  <testcase name="cuadre: D35 limite · 222.22: el banco manda el MISMO aviso dos veces y el efecto ocurre una sola vez" classname="bo.aportaya.entregas.CU28AchInterbancariaSimuladaTest" time="0.397"/>
+  <testcase name="rechaza: D35 invalido · una orden de otro proveedor no la toca el simulador" classname="bo.aportaya.entregas.CU28AchInterbancariaSimuladaTest" time="0.314"/>
+  <system-out><![CDATA[2026-12-10 22:06:58.187 [Test worker] INFO  b.a.e.aplicacion.ExigenciaDeStepUp [app=entregas traza=sin-traza cu= usr=] - Step-up de operadores obligatorio desde 2026-12-15T00:00Z (aportaya.step-up.operadores.exigido-desde)
+2026-12-10 22:06:58.319 [Test worker] INFO  b.a.e.aplicacion.CU22LiquidarEntrega [app=entregas traza=sin-traza cu= usr=] - CU-22 · Entrega autorizada: entrega=e5176ac9-d977-4221-b7d6-44dbb12113d2, operador=e96c8769-dc58-4f8a-be32-15f6e65540c5
+2026-12-10 22:06:58.352 [Test worker] INFO  b.a.e.a.CU28EmitirDesembolso [app=entregas traza=sin-traza cu= usr=] - CU-28 · Orden de desembolso emitida: orden=c6dd7398-2270-4c6c-a2e5-e8203ae25b07, entrega=e5176ac9-d977-4221-b7d6-44dbb12113d2
+2026-12-10 22:06:58.430 [Test worker] INFO  b.a.e.a.CU28RecibirAvisoDelProveedor [app=entregas traza=sin-traza cu= usr=] - aviso de desembolso aplicado: orden=c6dd7398-2270-4c6c-a2e5-e8203ae25b07 estado=ACREDITADA
+2026-12-10 22:06:58.430 [Test worker] INFO  b.a.e.i.AchInterbancariaSimulada [app=entregas traza=sin-traza cu= usr=] - ACH simulado: orden=c6dd7398-2270-4c6c-a2e5-e8203ae25b07 resultado=PROCESADO
+2026-12-10 22:06:58.650 [lector-de-revocaciones] WARN  o.apache.kafka.clients.NetworkClient [app=entregas traza=sin-traza cu= usr=] - [Consumer clientId=entregas-revocaciones-ac15dc91-f3a6-4fea-93c6-7570382703e9, groupId=null] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-10 22:06:58.650 [lector-de-revocaciones] WARN  o.apache.kafka.clients.NetworkClient [app=entregas traza=sin-traza cu= usr=] - [Consumer clientId=entregas-revocaciones-ac15dc91-f3a6-4fea-93c6-7570382703e9, groupId=null] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-10 22:06:58.722 [Test worker] INFO  b.a.e.aplicacion.CU22LiquidarEntrega [app=entregas traza=sin-traza cu= usr=] - CU-22 · Entrega autorizada: entrega=4f91f5f9-2b37-4061-9375-40b5c475b47c, operador=10b669da-5f07-4bea-8752-bf2fa61da9b0
+2026-12-10 22:06:58.752 [Test worker] INFO  b.a.e.a.CU28EmitirDesembolso [app=entregas traza=sin-traza cu= usr=] - CU-28 · Orden de desembolso emitida: orden=a778560c-d1e0-474a-af7e-1a2079663b6b, entrega=4f91f5f9-2b37-4061-9375-40b5c475b47c
+2026-12-10 22:06:58.790 [Test worker] INFO  b.a.e.a.CU28RecibirAvisoDelProveedor [app=entregas traza=sin-traza cu= usr=] - aviso de desembolso aplicado: orden=a778560c-d1e0-474a-af7e-1a2079663b6b estado=ACREDITADA
+2026-12-10 22:06:58.791 [Test worker] INFO  b.a.e.i.AchInterbancariaSimulada [app=entregas traza=sin-traza cu= usr=] - ACH simulado: orden=a778560c-d1e0-474a-af7e-1a2079663b6b resultado=PROCESADO
+2026-12-10 22:06:59.092 [Test worker] INFO  b.a.e.aplicacion.CU22LiquidarEntrega [app=entregas traza=sin-traza cu= usr=] - CU-22 · Entrega autorizada: entrega=455c05e8-1feb-4ca1-a15e-d702f93342fe, operador=8bfd69dc-7c39-4704-a1ac-72a0441cf74c
+2026-12-10 22:06:59.450 [Test worker] INFO  b.a.e.aplicacion.CU22LiquidarEntrega [app=entregas traza=sin-traza cu= usr=] - CU-22 · Entrega autorizada: entrega=bbd92792-d341-4e84-8b8a-d8ebf242b9a7, operador=7b7f050e-bf29-423a-b18d-d1efac57f706
+2026-12-10 22:06:59.485 [Test worker] INFO  b.a.e.a.CU28EmitirDesembolso [app=entregas traza=sin-traza cu= usr=] - CU-28 · Orden de desembolso emitida: orden=c5907e75-c101-4e50-a69a-ad1b7855872e, entrega=bbd92792-d341-4e84-8b8a-d8ebf242b9a7
+2026-12-10 22:06:59.533 [Test worker] INFO  b.a.e.a.CU28RecibirAvisoDelProveedor [app=entregas traza=sin-traza cu= usr=] - aviso de desembolso aplicado: orden=c5907e75-c101-4e50-a69a-ad1b7855872e estado=RECHAZADA
+2026-12-10 22:06:59.534 [Test worker] INFO  b.a.e.i.AchInterbancariaSimulada [app=entregas traza=sin-traza cu= usr=] - ACH simulado: orden=c5907e75-c101-4e50-a69a-ad1b7855872e resultado=PROCESADO
+2026-12-10 22:06:59.651 [lector-de-revocaciones] WARN  o.apache.kafka.clients.NetworkClient [app=entregas traza=sin-traza cu= usr=] - [Consumer clientId=entregas-revocaciones-ac15dc91-f3a6-4fea-93c6-7570382703e9, groupId=null] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-10 22:06:59.652 [lector-de-revocaciones] WARN  o.apache.kafka.clients.NetworkClient [app=entregas traza=sin-traza cu= usr=] - [Consumer clientId=entregas-revocaciones-ac15dc91-f3a6-4fea-93c6-7570382703e9, groupId=null] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-10 22:06:59.872 [Test worker] INFO  b.a.e.aplicacion.CU22LiquidarEntrega [app=entregas traza=sin-traza cu= usr=] - CU-22 · Entrega autorizada: entrega=7022f5e0-4107-4101-bc4f-3c1a78ebe1ef, operador=f66c716c-d8b0-493a-b195-91b0d00271bd
+2026-12-10 22:06:59.900 [Test worker] INFO  b.a.e.a.CU28EmitirDesembolso [app=entregas traza=sin-traza cu= usr=] - CU-28 · Orden de desembolso emitida: orden=419efb94-259e-436a-ab85-32c7f6b49a01, entrega=7022f5e0-4107-4101-bc4f-3c1a78ebe1ef
+2026-12-10 22:06:59.942 [Test worker] INFO  b.a.e.a.CU28RecibirAvisoDelProveedor [app=entregas traza=sin-traza cu= usr=] - aviso de desembolso aplicado: orden=419efb94-259e-436a-ab85-32c7f6b49a01 estado=ACREDITADA
+2026-12-10 22:06:59.953 [Test worker] INFO  b.a.e.a.CU28RecibirAvisoDelProveedor [app=entregas traza=sin-traza cu= usr=] - aviso de desembolso aplicado: orden=419efb94-259e-436a-ab85-32c7f6b49a01 estado=ACREDITADA
+2026-12-10 22:06:59.954 [Test worker] INFO  b.a.e.i.AchInterbancariaSimulada [app=entregas traza=sin-traza cu= usr=] - ACH simulado: orden=419efb94-259e-436a-ab85-32c7f6b49a01 resultado=PROCESADO
+2026-12-10 22:07:00.256 [Test worker] INFO  b.a.e.aplicacion.CU22LiquidarEntrega [app=entregas traza=sin-traza cu= usr=] - CU-22 · Entrega autorizada: entrega=1d071bd7-24d3-4c5f-9f44-99def95d094f, operador=f8f1dc1c-e651-4567-8bc0-17f01bf52659
+2026-12-10 22:07:00.282 [Test worker] INFO  b.a.e.a.CU28EmitirDesembolso [app=entregas traza=sin-traza cu= usr=] - CU-28 · Orden de desembolso emitida: orden=4046f5da-143f-4bd3-ba76-c1e69bbf2a58, entrega=1d071bd7-24d3-4c5f-9f44-99def95d094f
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

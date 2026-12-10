@@ -24,12 +24,6 @@ public final class RecargoDeMora {
     }
 
     /**
-     * D34 · el recargo porcentual es a lo sumo 3 % MENSUAL (Codigo Civil art. 409), no se capitaliza (art. 412: no hay
-     * tipo diario ni compuesto) y nunca pasa de la cuota (art. 534). La misma cota la sostiene la base (R-GRP-22).
-     */
-    public static final BigDecimal TASA_MAXIMA_MENSUAL = new BigDecimal("3.00");
-
-    /**
      * La politica del grupo, tal como la guarda {@code politica_mora}: en los tipos porcentuales {@code valor} es un
      * PORCENTAJE ({@code 2.00} es 2 %), no una fraccion. Leerlo como fraccion cobraba 200 % de la cuota.
      */
@@ -53,10 +47,6 @@ public final class RecargoDeMora {
      * @param diasDeAtraso desde el vencimiento, ya calculados por quien llama
      */
     public static Calculo calcular(Dinero montoOriginal, int diasDeAtraso, Politica politica) {
-        if (politica.tipo() == Tipo.PORCENTUAL && politica.valor().compareTo(TASA_MAXIMA_MENSUAL) > 0) {
-            throw new bo.aportaya.plataforma.dominio.ErrorDeDominio(
-                    "La tasa de recargo no puede pasar de 3 % mensual (D34, art. 409 del Codigo Civil).");
-        }
         int mora = Math.max(0, diasDeAtraso - politica.diasGracia());
         if (mora == 0) {
             return new Calculo(Dinero.cero(montoOriginal.moneda()), 0, "AL_DIA");
@@ -71,7 +61,7 @@ public final class RecargoDeMora {
         // El tope manda siempre: una deuda que crece sola hasta ser impagable no la
         // cobra nadie.
         Dinero recargo = bruto.esMayorQue(politica.tope()) ? politica.tope() : bruto;
-        // D34 · y nunca mas que la cuota (art. 534: la pena no supera la obligacion).
+        // D34 · nunca mas que la cuota (art. 534). La tasa de 3 % mensual la sostiene la base (R-GRP-22), no el codigo.
         if (recargo.esMayorQue(montoOriginal)) {
             recargo = montoOriginal;
         }
