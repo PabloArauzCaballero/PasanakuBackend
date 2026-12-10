@@ -57,6 +57,9 @@ public class ConsumoDeAsientos {
 
     private static final String SUFIJO_REVERSA = "_reversada";
 
+    /** F1.L5 · garantia anula un recargo con {@code garantia.recargo_anulado}: es el contra-asiento del aplicado. */
+    private static final String SUFIJO_ANULACION = "_anulado";
+
     private final Datos datos;
     private final CU24RegistrarAsiento cu24;
     private final AsientoRepositorio asientos;
@@ -109,7 +112,7 @@ public class ConsumoDeAsientos {
             if (!consumidos.registrar(dsl, evento.eventoId(), CONSUMIDOR)) {
                 return new Salida(Resultado.DUPLICADO, Optional.empty());
             }
-            if (evento.tipo().endsWith(SUFIJO_REVERSA)) {
+            if (evento.tipo().endsWith(SUFIJO_REVERSA) || evento.tipo().endsWith(SUFIJO_ANULACION)) {
                 UUID original = asientos.originalSinReversar(dsl, origen.name(), origenId)
                         .orElseThrow(() -> new ErrorDeNegocio(
                                 CodigoError.de(24, 6),

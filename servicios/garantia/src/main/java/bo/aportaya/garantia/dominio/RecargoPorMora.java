@@ -52,6 +52,20 @@ public record RecargoPorMora(Dinero cuota, Dinero monto, boolean topado) {
         return Partidas.dos(CUENTA_POR_COBRAR_AL_MOROSO, POZO_DEL_GRUPO, monto);
     }
 
+    /**
+     * Lo que viaja en el evento: origen AJUSTE, identificado por la deuda (el recargo se aplica UNA vez por deuda). Con
+     * {@code anulacion} las partidas son el contra-asiento.
+     */
+    public Map<String, Object> comoCarga(java.util.UUID deudaId, boolean anulacion) {
+        return Map.of(
+                "origenTipo",
+                "AJUSTE",
+                "origenId",
+                deudaId.toString(),
+                "partidas",
+                anulacion ? contraAsiento() : asiento());
+    }
+
     /** El contra-asiento: las mismas cuentas al reves, por el mismo importe. */
     public List<Map<String, Object>> contraAsiento() {
         return Partidas.dos(POZO_DEL_GRUPO, CUENTA_POR_COBRAR_AL_MOROSO, monto);

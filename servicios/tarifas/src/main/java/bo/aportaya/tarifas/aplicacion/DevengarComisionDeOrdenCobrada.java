@@ -98,8 +98,6 @@ public class DevengarComisionDeOrdenCobrada {
                             orden.pagoId(),
                             orden.usuarioId(),
                             Optional.ofNullable(orden.grupoId()),
-                            Dinero.cero(orden.monto().moneda()),
-                            false,
                             Optional.of(orden.cobradoEn())),
                     ctx);
             if (!devengado.esNuevo()) {
