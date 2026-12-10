@@ -247,17 +247,6 @@ determinista por grupo, ciclo y tipo y tiene índice `UNIQUE`, así que un reint
 evento de cierre no lo duplica. No lleva clave foránea a `grupos` (regla 98.1): el
 grupo es de otro servicio.
 
-### `LogroDeGrupo` / `logro_de_grupo`
-
-**Qué es.** Un logro que gana el grupo entero, no una persona: hoy `GRUPO_PERFECTO`
-(el ciclo cerró con todos puntuales en todos sus periodos).
-
-**Para qué sirve (negocio).** Premia la conducta colectiva y habilita que el fondo se
-devuelva antes. Se otorga una sola vez por ciclo: la `claveIdempotencia` es
-determinista por grupo, ciclo y tipo y tiene índice `UNIQUE`, así que un reintento del
-evento de cierre no lo duplica. No lleva clave foránea a `grupos` (regla 98.1): el
-grupo es de otro servicio.
-
 ### `InsigniaLogro` / `insignia_logro` e `InsigniaOtorgada` / `insignia_otorgada`
 
 **Qué es.** Reconocimientos concretos: `PUNTUAL_12_MESES`, `PRIMER_GRUPO`,
