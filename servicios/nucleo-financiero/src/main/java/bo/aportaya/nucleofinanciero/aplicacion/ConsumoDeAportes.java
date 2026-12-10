@@ -155,6 +155,11 @@ public class ConsumoDeAportes {
             if (previa.isPresent()) {
                 return new Salida(Resultado.YA_APLICADO, previa, Optional.empty());
             }
+            // H3.S1.M6: un destino de pago tardio no sale de una billetera. Con otro canal es un evento mal armado: se rechaza.
+            if (!porQr && DestinoDelCobro.de(aporte.tipo()).soloPorQr()) {
+                throw new ErrorDeNegocio(
+                        CodigoError.de(24, 8), "Ese destino del cobro solo existe para un pago que entra por el banco.");
+            }
             return porQr ? aplicarPorQr(dsl, aporte, clave, ctx) : aplicar(dsl, aporte, clave, ctx);
         });
     }
@@ -165,7 +170,7 @@ public class ConsumoDeAportes {
      */
     private Salida aplicarPorQr(DSLContext dsl, AporteCobrado aporte, String clave, ContextoSesion ctx) {
         var hacia = DestinoDelCobro.de(aporte.tipo());
-        UUID cuentaDestino = hacia.cuenta(dsl, destinos, sistema, aporte.grupoId(), aporte.monto().moneda())
+        UUID cuentaDestino = hacia.cuenta(dsl, destinos, sistema, aporte.grupoId(), aporte.usuarioId(), aporte.monto().moneda())
                 .orElseThrow(() -> sinCuenta(
                         hacia.quien + " no tiene billetera en " + aporte.monto().moneda().name() + ".", aporte));
         var hecho = cobroPorQr.asentar(dsl, aporte, hacia, cuentaDestino, clave, ctx);
@@ -188,7 +193,7 @@ public class ConsumoDeAportes {
         // mientras tanto el recargo no cae en ninguna otra cuenta.
         UUID cuentaUsuario = destinos.cuentaDeUsuarioEn(dsl, aporte.usuarioId(), moneda)
                 .orElseThrow(() -> sinCuenta("El participante no tiene billetera en " + moneda + ".", aporte));
-        UUID cuentaGrupo = hacia.cuenta(dsl, destinos, sistema, aporte.grupoId(), monto.moneda())
+        UUID cuentaGrupo = hacia.cuenta(dsl, destinos, sistema, aporte.grupoId(), aporte.usuarioId(), monto.moneda())
                 .orElseThrow(() -> sinCuenta(hacia.quien + " no tiene billetera en " + moneda + ".", aporte));
         List<UUID> enOrden =
                 List.of(cuentaUsuario, cuentaGrupo).stream().sorted().toList();
