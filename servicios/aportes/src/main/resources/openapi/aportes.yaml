@@ -389,6 +389,54 @@ paths:
         '404':
           description: El participante no es de quien pregunta; sin cuerpo, para no confirmar que existe
 
+  /aportes/participantes/{participanteId}/pago-automatico:
+    get:
+      operationId: consultarMiPagoAutomatico       # CU-21 · H3.S1.M4
+      summary: Si tengo el pago automatico de la cuota activado en esa participacion
+      description: >-
+        Solo de la persona de la sesion (BOLA): la participacion de otra persona, o inexistente, es 404 sin cuerpo para no
+        confirmar que existe. Sin preferencia guardada responde `activo=false`.
+      parameters:
+        - name: participanteId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: El estado del pago automatico
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PagoAutomatico' }
+        '404':
+          description: La participacion no es de quien pregunta; sin cuerpo
+    put:
+      operationId: configurarMiPagoAutomatico      # CU-21 · H3.S1.M4
+      summary: Activar o desactivar el pago automatico de la cuota
+      description: >-
+        Opt-in de la persona: nadie paga solo sin haberlo pedido. Con el pago automatico activo, el dia en que vence la cuota
+        (y solo mientras siga dentro de la gracia) el sistema la paga con el saldo de la billetera, por el mismo camino del pago
+        con saldo. Si el saldo no alcanza NO se cobra: el pago se rechaza por saldo y la cuota queda pendiente. Solo para una
+        participacion propia (404 sin cuerpo si no lo es). Es idempotente: repetir el mismo valor deja el mismo estado.
+        El servidor fija quien es la persona; el cuerpo solo lleva `activo`.
+      parameters:
+        - name: participanteId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaPagoAutomatico' }
+      responses:
+        '200':
+          description: El estado en que quedo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PagoAutomatico' }
+        '404':
+          description: La participacion no es de quien pide; sin cuerpo
+
   /aportes/obligaciones/{obligacionId}:
     get:
       operationId: consultarMiObligacion           # CU-21 · B-39, la vista de quien paga
@@ -995,6 +1043,19 @@ components:
           items: { $ref: '#/components/schemas/ObligacionDelParticipante' }
         proximoDespuesDe:   { type: string, format: date }
         proximoDespuesDeId: { type: string, format: uuid }
+    EntradaPagoAutomatico:
+      type: object
+      additionalProperties: false
+      required: [activo]
+      properties:
+        activo: { type: boolean }
+    PagoAutomatico:
+      type: object
+      additionalProperties: false
+      required: [participanteId, activo]
+      properties:
+        participanteId: { type: string, format: uuid }
+        activo: { type: boolean }
     EstadoDelParticipante:
       type: object
       additionalProperties: false

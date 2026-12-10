@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="R-SEG-04 — quien autoriza no ejecuta" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-10T02:13:24.090Z" hostname="vm" time="0.707">
+  <properties/>
+  <testcase name="B-20 · un campo no declarado en el cuerpo de autorizar es 400 (lista blanca, regla 96.2.2)" classname="bo.aportaya.entregas.web.EntregasControllerWebTest$SegregacionDeFunciones" time="0.018"/>
+  <testcase name="autorizar exige ENTREGA_AUTORIZAR, y ENTREGA_EJECUTAR no alcanza" classname="bo.aportaya.entregas.web.EntregasControllerWebTest$SegregacionDeFunciones" time="0.027"/>
+  <testcase name="ejecutar exige ENTREGA_EJECUTAR, y ENTREGA_AUTORIZAR no alcanza" classname="bo.aportaya.entregas.web.EntregasControllerWebTest$SegregacionDeFunciones" time="0.006"/>
+  <testcase name="F1.L2.M08 · con el permiso, ejecutar responde 410 AP-CU22-11: la entrega no se cierra con un monto libre" classname="bo.aportaya.entregas.web.EntregasControllerWebTest$SegregacionDeFunciones" time="0.026"/>
+  <testcase name="H3.S2.M1 · con el permiso, autorizar responde 410 AP-CU22-23: la autoriza el sistema, ningun endpoint mueve la entrega" classname="bo.aportaya.entregas.web.EntregasControllerWebTest$SegregacionDeFunciones" time="0.011"/>
+  <testcase name="B-20 · sin token, autorizar es 401 y no llega al caso de uso" classname="bo.aportaya.entregas.web.EntregasControllerWebTest$SegregacionDeFunciones" time="0.005"/>
+  <system-out><![CDATA[2026-12-10 02:13:24.092 [Test worker] INFO  o.s.t.c.s.AnnotationConfigContextLoaderUtils [app=entregas traza=sin-traza cu= usr=] - Could not detect default configuration classes for test class [bo.aportaya.entregas.web.EntregasControllerWebTest$SegregacionDeFunciones]: SegregacionDeFunciones does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-10 02:13:24.098 [Test worker] INFO  o.s.b.t.c.SpringBootTestContextBootstrapper [app=entregas traza=sin-traza cu= usr=] - Found @SpringBootConfiguration bo.aportaya.entregas.Aplicacion for test class bo.aportaya.entregas.web.EntregasControllerWebTest$SegregacionDeFunciones
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.5.16)
+
+2026-12-10 02:13:24.131 [Test worker] INFO  b.a.e.web.EntregasControllerWebTest [app=entregas traza=sin-traza cu= usr=] - Starting EntregasControllerWebTest using Java 21.0.13.1 with PID 2160 (started by root in /home/user/PasanakuBackend/servicios/entregas)
+2026-12-10 02:13:24.132 [Test worker] DEBUG b.a.e.web.EntregasControllerWebTest [app=entregas traza=sin-traza cu= usr=] - Running with Spring Boot v3.5.16, Spring v6.2.19
+2026-12-10 02:13:24.132 [Test worker] INFO  b.a.e.web.EntregasControllerWebTest [app=entregas traza=sin-traza cu= usr=] - No active profile set, falling back to 1 default profile: "default"
+2026-12-10 02:13:24.684 [Test worker] DEBUG b.a.p.web.traza.FiltroDeTraza [app=entregas traza=sin-traza cu= usr=] - Filter 'bo.aportaya.plataforma.web.traza.FiltroDeTraza' configured for use
+2026-12-10 02:13:24.685 [Test worker] INFO  o.s.b.t.m.w.SpringBootMockServletContext [app=entregas traza=sin-traza cu= usr=] - Initializing Spring TestDispatcherServlet ''
+2026-12-10 02:13:24.685 [Test worker] INFO  o.s.t.w.s.TestDispatcherServlet [app=entregas traza=sin-traza cu= usr=] - Initializing Servlet ''
+2026-12-10 02:13:24.686 [Test worker] INFO  o.s.t.w.s.TestDispatcherServlet [app=entregas traza=sin-traza cu= usr=] - Completed initialization in 1 ms
+2026-12-10 02:13:24.694 [Test worker] INFO  b.a.e.web.EntregasControllerWebTest [app=entregas traza=sin-traza cu= usr=] - Started EntregasControllerWebTest in 0.592 seconds (process running for 7.433)
+2026-12-10 02:13:24.704 [Test worker] INFO  b.a.p.web.seguridad.LoQueEstaAbierto [app=entregas traza=42b372e6-ea13-4614-897c-7123e45ecc06 cu= usr=] - Rutas sin sesion (0): ninguna
+2026-12-10 02:13:24.711 [Test worker] INFO  b.a.p.w.e.ManejadorGlobalDeErrores [app=entregas traza=42b372e6-ea13-4614-897c-7123e45ecc06 cu= usr=] - entrada mal formada: HttpMessageNotReadableException
+2026-12-10 02:13:24.722 [Test worker] INFO  b.a.p.web.seguridad.GuardiaDePermiso [app=entregas traza=bc70f01a-822b-4ffd-89cc-f07c163be4b1 cu= usr=] - acceso denegado: el rol ORGANIZADOR no tiene ENTREGA_AUTORIZAR
+2026-12-10 02:13:24.749 [Test worker] INFO  b.a.p.web.seguridad.GuardiaDePermiso [app=entregas traza=d820ef67-073a-4def-8353-22514019b214 cu= usr=] - acceso denegado: el rol ORGANIZADOR no tiene ENTREGA_EJECUTAR
+2026-12-10 02:13:24.777 [Test worker] INFO  b.a.p.w.e.ManejadorGlobalDeErrores [app=entregas traza=3a083fb8-33fb-4001-8369-db6f5ca32859 cu= usr=] - operacion retirada AP-CU22-11
+2026-12-10 02:13:24.785 [Test worker] INFO  b.a.p.w.e.ManejadorGlobalDeErrores [app=entregas traza=1de6560f-cf01-49a9-bdd9-bc89f1e5e6f5 cu= usr=] - operacion retirada AP-CU22-23
+2026-12-10 02:13:24.789 [Test worker] INFO  b.a.p.w.e.ManejadorGlobalDeErrores [app=entregas traza=a8374b4f-c3d5-4601-92b3-6fd4bee308e5 cu= usr=] - operacion retirada AP-CU22-23
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

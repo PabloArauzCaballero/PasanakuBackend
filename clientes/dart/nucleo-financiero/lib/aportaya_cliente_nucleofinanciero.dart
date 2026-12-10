@@ -70,6 +70,7 @@ export 'package:aportaya_cliente_nucleofinanciero/src/model/retiro_en_revision.d
 export 'package:aportaya_cliente_nucleofinanciero/src/model/reverso_en_lista.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/saldo_billetera.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/saldo_de_cuenta_contable.dart';
+export 'package:aportaya_cliente_nucleofinanciero/src/model/saldo_del_pozo.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/saldos_del_periodo.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/salida_acreditacion.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/salida_acreditacion_rescate.dart';

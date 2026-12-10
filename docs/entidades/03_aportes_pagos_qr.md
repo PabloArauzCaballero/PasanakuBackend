@@ -165,6 +165,30 @@ regeneración automática.
 
 ---
 
+### `PagoAutomatico` / `pago_automatico`
+
+**Qué es.** La preferencia de una persona, por participación, de que su cuota se
+pague sola con el saldo de su billetera el día en que vence.
+
+**Para qué sirve (negocio).** Quien lo pide no vuelve a olvidarse de una cuota: el
+día del vencimiento, y solo mientras la cuota siga dentro de la gracia, el sistema
+la paga por el mismo camino del pago con saldo. Si el saldo no alcanza, no se cobra
+nada: el pago se rechaza por saldo, se compensa y la cuota queda pendiente. Es
+opt-in: nadie paga solo sin haberlo pedido.
+
+**Por qué debe existir.** Sin un lugar donde guardar la decisión de la persona, el
+trabajo diario no sabe a quién cobrarle sin que lo pida. Guardarla en el cliente
+no sirve: tiene que existir cuando la app está cerrada.
+
+**A nivel de sistema.** `participante_id` es `UNIQUE`: una fila por participación,
+así activar y desactivar actualizan la misma. `usuario_id` es el de la sesión que lo
+pidió, nunca uno enviado por el cliente. No lleva clave foránea hacia `grupos`
+(regla 98.1): la pertenencia la verifica el servidor contra `grupos` antes de
+escribir. La tabla niega al titular por omisión; se escribe con el contexto de
+sistema.
+
+---
+
 ### `QRCobro` / `qr_cobro`
 
 **Qué es.** El código QR interoperable propiamente dicho: el payload EMVCo, la

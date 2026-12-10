@@ -72,8 +72,14 @@ public class CobranzaController implements CobranzaApi {
         return ResponseEntity.ok(respuesta);
     }
 
+    /**
+     * CU-27: la restriccion es de una persona, no de un grupo. La levanta cobranza o cumplimiento, no cualquier
+     * organizador: con {@code GRUPO_ADMINISTRAR} el organizador de OTRO grupo podia soltar la restriccion de
+     * cualquier deudor (la fila no se cruza con ningun grupo). {@code COBRANZA_GESTIONAR} es el permiso que el
+     * catalogo declara para CU-26 y CU-27.
+     */
     @Override
-    @Permiso("GRUPO_ADMINISTRAR")
+    @Permiso("COBRANZA_GESTIONAR")
     public ResponseEntity<LevantarRestriccion200Response> levantarRestriccion(
             UUID restriccionId, LevantarRestriccionRequest cuerpo) {
         Traza.marcarCasoDeUso("CU-27", restriccionId.toString());

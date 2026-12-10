@@ -18,6 +18,10 @@ public final class ActoDeOperador {
     private ActoDeOperador() {}
 
     static void exigir(ContextoSesion ctx, CodigoError codigo) {
+        // H3.S2.M1: la entrega automatica autoriza y emite como PROCESO del sistema, sin una persona que firme.
+        if (ctx != null && ctx.esSistema()) {
+            return;
+        }
         if (ctx == null || !ROL_DE_OPERADOR.equals(ctx.rol())) {
             throw new SoloOperador(codigo);
         }

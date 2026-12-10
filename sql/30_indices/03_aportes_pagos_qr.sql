@@ -37,6 +37,12 @@ CREATE INDEX IF NOT EXISTS ix_orden_cobro_estado
 CREATE INDEX IF NOT EXISTS ix_orden_cobro_expira_en
   ON aportes.orden_cobro (expira_en);
 
+CREATE UNIQUE INDEX IF NOT EXISTS uq_pago_automatico_participante_id
+  ON aportes.pago_automatico (participante_id);
+
+CREATE INDEX IF NOT EXISTS ix_pago_automatico_usuario_id
+  ON aportes.pago_automatico (usuario_id);
+
 CREATE UNIQUE INDEX IF NOT EXISTS uq_qr_cobro_orden_cobro_id
   ON aportes.qr_cobro (orden_cobro_id);
 

@@ -2,6 +2,7 @@ package bo.aportaya.entregas.web;
 
 import bo.aportaya.entregas.aplicacion.CU28AnularOrden;
 import bo.aportaya.entregas.aplicacion.CU28EmitirDesembolso;
+import bo.aportaya.entregas.aplicacion.CU28RecibirAvisoDelProveedor;
 import bo.aportaya.entregas.aplicacion.ConsultarDesembolsos;
 import bo.aportaya.entregas.dominio.puertos.MedidaDeCuenta;
 import bo.aportaya.entregas.web.generado.DesembolsosApi;
@@ -11,18 +12,21 @@ import bo.aportaya.entregas.web.generado.modelo.EntradaOrdenDesembolso;
 import bo.aportaya.entregas.web.generado.modelo.EntradaRespuestaDesembolso;
 import bo.aportaya.entregas.web.generado.modelo.PaginaDeDesembolsos;
 import bo.aportaya.entregas.web.generado.modelo.SalidaAnulacionDesembolso;
+import bo.aportaya.entregas.web.generado.modelo.SalidaAvisoDeDesembolso;
 import bo.aportaya.entregas.web.generado.modelo.SalidaIntentoDesembolso;
 import bo.aportaya.entregas.web.generado.modelo.SalidaOrdenDesembolso;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.OperacionRetirada;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
+import bo.aportaya.plataforma.web.seguridad.Publico;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
@@ -42,6 +46,7 @@ public class DesembolsosController implements DesembolsosApi {
     private final MedidaDeCuenta medidaDeCuenta;
     private final bo.aportaya.entregas.aplicacion.ConsultarEstadoDeLasFirmas firmas;
     private final CU28AnularOrden anulacion;
+    private final ObjectProvider<CU28RecibirAvisoDelProveedor> avisos;
 
     public DesembolsosController(
             CU28EmitirDesembolso cu28,
@@ -49,7 +54,9 @@ public class DesembolsosController implements DesembolsosApi {
             ConsultarDesembolsos consultas,
             SesionDeLaPeticion sesion,
             MedidaDeCuenta medidaDeCuenta,
-            bo.aportaya.entregas.aplicacion.ConsultarEstadoDeLasFirmas firmas) {
+            bo.aportaya.entregas.aplicacion.ConsultarEstadoDeLasFirmas firmas,
+            ObjectProvider<CU28RecibirAvisoDelProveedor> avisos) {
+        this.avisos = avisos;
         this.cu28 = cu28;
         this.anulacion = anulacion;
         this.consultas = consultas;
@@ -110,40 +117,55 @@ public class DesembolsosController implements DesembolsosApi {
         return ResponseEntity.ok(salida);
     }
 
+    /**
+     * H3.S2.M1: la orden de desembolso ya no se emite a mano. La emite el proceso automatico tras autorizar la entrega
+     * ({@code DesembolsoAutomatico}) y el proveedor la acredita con su aviso firmado. 410 sin leer nada ni tocar la entrega.
+     */
+    @Deprecated
     @Override
     @Permiso("ENTREGA_EJECUTAR")
     public ResponseEntity<SalidaOrdenDesembolso> emitirOrdenDesembolso(
             UUID idempotencyKey, EntradaOrdenDesembolso cuerpo) {
-        Traza.marcarCasoDeUso("CU-28", cuerpo.getEntregaId().toString());
+        throw new OperacionRetirada(
+                CodigoError.de(28, 25),
+                "La orden de desembolso ya no se emite a mano: la emite el sistema cuando la entrega esta autorizada.");
+    }
 
-        var ctx = sesion.actual();
-        // CU-134 (D-11): se pregunta a identidad FUERA de la transaccion de emitir (invariante 6).
-        boolean retenida = cu28.titularDeLaCuenta(cuerpo.getCuentaDestinoId(), ctx)
-                .map(medidaDeCuenta::retieneEntrega)
-                .orElse(false);
-        var salida = cu28.emitir(
-                new CU28EmitirDesembolso.EntradaOrden(
-                        cuerpo.getEntregaId(),
-                        cuerpo.getProveedorId(),
-                        cuerpo.getCuentaDestinoId(),
-                        cuerpo.getGlosa(),
-                        idempotencyKey.toString(),
-                        // R2 (EJEC10): la retencion del saldo la decide el caso de uso desde el fondeo del pozo
-                        // (regla 90.1.7); el cuerpo ya no la trae (contrato 4.0.0). Este valor es la medida de la
-                        // cuenta destino (CU-134), no el saldo.
-                        retenida,
-                        cuerpo.getEvidenciaMfa()),
-                ctx);
-
-        var respuesta = new SalidaOrdenDesembolso();
-        respuesta.setOrdenId(salida.ordenId());
-        respuesta.setEstado(SalidaOrdenDesembolso.EstadoEnum.fromValue(salida.estado()));
-        respuesta.setClaveIdempotencia(salida.claveIdempotencia());
-        respuesta.setIntentos(salida.intentos());
-        respuesta.setEsNueva(salida.esNueva());
-
-        var estado = salida.esNueva() ? HttpStatus.CREATED : HttpStatus.OK;
-        return ResponseEntity.status(estado).body(respuesta);
+    /**
+     * F3.S2.M2 · el aviso firmado del proveedor de desembolso, la unica via a ACREDITADA.
+     *
+     * <p>Publica a proposito: el proveedor no tiene una sesion nuestra. La firma HMAC-SHA256 y la ventana temporal son la
+     * autenticacion, y el caso de uso las verifica ANTES de leer una linea del cuerpo. Firma invalida, ventana vencida o
+     * proveedor de desembolso no habilitado: {@code 401} generico, sin escribir nada.
+     */
+    @Override
+    @Publico("CU-28: el proveedor no tiene JWT nuestro; se autentica con HMAC-SHA256 + ventana (regla 91.3.2)")
+    public ResponseEntity<SalidaAvisoDeDesembolso> recibirAvisoDeDesembolso(
+            String proveedorCodigo, String xFirma, String xTimestamp, String body) {
+        var recibidor = avisos.getIfAvailable();
+        if (recibidor == null) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+        var resultado = recibidor.recibir(new CU28RecibirAvisoDelProveedor.Entrada(xTimestamp, body, xFirma));
+        if (resultado.resultado() == CU28RecibirAvisoDelProveedor.Resultado.FIRMA_INVALIDA) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+        var respuesta = new SalidaAvisoDeDesembolso();
+        switch (resultado.resultado()) {
+            case PROCESADO -> {
+                respuesta.setEstado(SalidaAvisoDeDesembolso.EstadoEnum.PROCESADO);
+                respuesta.setEstadoDeLaOrden(resultado.estadoDeLaOrden());
+            }
+            case ILEGIBLE -> {
+                respuesta.setEstado(SalidaAvisoDeDesembolso.EstadoEnum.DESCARTADO);
+                respuesta.setMotivo("el cuerpo no es un aviso legible");
+            }
+            default -> {
+                respuesta.setEstado(SalidaAvisoDeDesembolso.EstadoEnum.DESCARTADO);
+                respuesta.setMotivo("no existe la orden de desembolso");
+            }
+        }
+        return ResponseEntity.ok(respuesta);
     }
 
     /** R10-18 / R10-23 · anular una RETENIDA: operador, ENTREGA_EJECUTAR, step-up, cuatro ojos y, si llego al proveedor, su confirmacion. */

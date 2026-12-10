@@ -181,6 +181,16 @@ public class CuentaDestinoRepositorio {
                 .fetch();
     }
 
+    /** H3.S2.M1 · la cuenta PRINCIPAL y VERIFICADA del beneficiario, a la que va el desembolso automatico; vacio si no hay. */
+    public Optional<Cuenta> principalVerificadaDe(DSLContext dsl, UUID usuarioId) {
+        return dsl.select(campos())
+                .from(DSL.table(DSL.name("entregas", "cuenta_bancaria_beneficiario")))
+                .where(DSL.field("usuario_id", UUID.class).eq(usuarioId))
+                .and(DSL.field("es_principal", Boolean.class).isTrue())
+                .and(DSL.field("estado_verificacion", String.class).eq("VERIFICADA"))
+                .fetchOptional(this::aCuenta);
+    }
+
     /** Baja la principal anterior. Una sola por usuario (uq_cuenta_benef_principal). */
     public void quitarPrincipal(DSLContext dsl, UUID usuarioId) {
         dsl.update(DSL.table(DSL.name("entregas", "cuenta_bancaria_beneficiario")))

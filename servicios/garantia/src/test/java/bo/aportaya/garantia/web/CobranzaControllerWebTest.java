@@ -147,12 +147,34 @@ class CobranzaControllerWebTest {
     }
 
     @Test
+    @DisplayName("CU-27 · restricción ajena: un organizador (GRUPO_ADMINISTRAR) o un participante no levantan la"
+            + " restricción de otra persona: 403 y no se llega al caso de uso; sin sesión, 401")
+    void levantarRestriccionAjenaRechazado() throws Exception {
+        var cuerpo = "{\"motivo\":\"La deuda se regularizo\"}";
+        mvc.perform(post("/cobranza/restricciones/{id}/levantamiento", RESTRICCION)
+                        .with(Sesiones.como("ORGANIZADOR", "GRUPO_ADMINISTRAR"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(cuerpo))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/cobranza/restricciones/{id}/levantamiento", RESTRICCION)
+                        .with(Sesiones.como("PARTICIPANTE", "PARTICIPANTE"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(cuerpo))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/cobranza/restricciones/{id}/levantamiento", RESTRICCION)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(cuerpo))
+                .andExpect(status().isUnauthorized());
+        verifyNoInteractions(cu27);
+    }
+
+    @Test
     @DisplayName("CU-27 · levantar una restricción exige un motivo escrito")
     void levantarConMotivo() throws Exception {
         when(cu27.levantar(eq(RESTRICCION), any(), any())).thenReturn(true);
 
         mvc.perform(post("/cobranza/restricciones/{id}/levantamiento", RESTRICCION)
-                        .with(Sesiones.como("ORGANIZADOR", "GRUPO_ADMINISTRAR"))
+                        .with(Sesiones.como("BACKOFFICE", "COBRANZA_GESTIONAR"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"motivo\":\"La deuda se regularizo el 2026-03-10\"}"))
                 .andExpect(status().isOk())
@@ -166,7 +188,7 @@ class CobranzaControllerWebTest {
     @DisplayName("CU-27 · 400: levantar sin motivo — una sanción no se levanta sin constancia")
     void levantarSinMotivo() throws Exception {
         mvc.perform(post("/cobranza/restricciones/{id}/levantamiento", RESTRICCION)
-                        .with(Sesiones.como("ORGANIZADOR", "GRUPO_ADMINISTRAR"))
+                        .with(Sesiones.como("BACKOFFICE", "COBRANZA_GESTIONAR"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{}"))
                 .andExpect(status().isBadRequest());

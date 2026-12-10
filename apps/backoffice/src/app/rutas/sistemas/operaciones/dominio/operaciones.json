@@ -1279,6 +1279,193 @@
     }
   },
   {
+    "id": "src-consultarMiPagoAutomatico",
+    "servicio": "src",
+    "metodo": "GET",
+    "ruta": "/aportes/participantes/{participanteId}/pago-automatico",
+    "operationId": "consultarMiPagoAutomatico",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Si tengo el pago automatico de la cuota activado en esa participacion",
+    "explicacionNegocio": "Solo de la persona de la sesion (BOLA): la participacion de otra persona, o inexistente, es 404 sin cuerpo para no confirmar que existe. Sin preferencia guardada responde `activo=false`.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "ALTO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarMiPagoAutomatico",
+      "campos": [
+        {
+          "nombre": "participanteId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro participanteId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PagoAutomatico",
+      "campos": [
+        {
+          "nombre": "participanteId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo participanteId de la operación"
+        },
+        {
+          "nombre": "activo",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo activo de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "participanteId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "participanteId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "activo": true
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `consultarMiPagoAutomatico`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-configurarMiPagoAutomatico",
+    "servicio": "src",
+    "metodo": "PUT",
+    "ruta": "/aportes/participantes/{participanteId}/pago-automatico",
+    "operationId": "configurarMiPagoAutomatico",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Activar o desactivar el pago automatico de la cuota",
+    "explicacionNegocio": "Opt-in de la persona: nadie paga solo sin haberlo pedido. Con el pago automatico activo, el dia en que vence la cuota (y solo mientras siga dentro de la gracia) el sistema la paga con el saldo de la billetera, por el mismo camino del pago con saldo. Si el saldo no alcanza NO se cobra: el pago se rechaza por saldo y la cuota queda pendiente. Solo para una participacion propia (404 sin cuerpo si no lo es). Es idempotente: repetir el mismo valor deja el mismo estado. El servidor fija quien es la persona; el cuerpo solo lleva `activo`.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaPagoAutomatico",
+      "campos": [
+        {
+          "nombre": "activo",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo activo de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PagoAutomatico",
+      "campos": [
+        {
+          "nombre": "participanteId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo participanteId de la operación"
+        },
+        {
+          "nombre": "activo",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo activo de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "activo": true
+    },
+    "payloadRespuesta": {
+      "participanteId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "activo": true
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `configurarMiPagoAutomatico`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
     "id": "src-consultarMiObligacion",
     "servicio": "src",
     "metodo": "GET",
@@ -15725,8 +15912,8 @@
     "operationId": "autorizarEntrega",
     "modulo": "src",
     "cu": null,
-    "proposito": "Autorizar la entrega",
-    "explicacionNegocio": "Una validacion bloqueante sin resolver la frena. Saltearlas para «no demorar la entrega» es como se entrega mal. Exige ENTREGA_AUTORIZAR y, desde 2.3.0, la evidencia step-up de quien autoriza (`evidenciaMfa`, ver la convivencia en la descripcion del contrato).",
+    "proposito": "Autorizar la entrega (RETIRADA, responde 410)",
+    "explicacionNegocio": "RETIRADA (H3.S2.M1): la entrega ya no se autoriza a mano. Responde 410 AP-CU22-23 sin efecto. Con el pozo fondeado y completo la autoriza el proceso automatico del servicio (sin firma humana: `autorizada_por` queda nulo y el historial lo dice); ningun endpoint mueve la entrega de estado. Se borra del contrato cuando el backoffice deje de llamarla.\nTexto previo, para quien migra: una validacion bloqueante sin resolver la frena. Saltearlas para «no demorar la entrega» es como se entrega mal. Exige ENTREGA_AUTORIZAR y, desde 2.3.0, la evidencia step-up de quien autoriza (`evidenciaMfa`, ver la convivencia en la descripcion del contrato).",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -16066,8 +16253,8 @@
     "operationId": "emitirOrdenDesembolso",
     "modulo": "src",
     "cu": null,
-    "proposito": "Emitir la orden de desembolso",
-    "explicacionNegocio": "Una orden VIVA por entrega (R-DES-01) y ninguna a cuenta sin verificar (R-DES-02). Dos ordenes de la misma entrega es pagar dos veces, y no se descubre hasta que alguien concilia el extracto. Quien autorizo la entrega no emite su orden (R-SEG-04, AP-CU22-04). El saldo retenido lo decide el servidor desde el fondeo del pozo (2.3.0). Exige ENTREGA_EJECUTAR y, desde 2.3.0, la evidencia step-up de quien emite (`evidenciaMfa`).",
+    "proposito": "Emitir la orden de desembolso (RETIRADA, responde 410)",
+    "explicacionNegocio": "RETIRADA (H3.S2.M1): la orden ya no se emite a mano. Responde 410 AP-CU28-25 sin efecto. Tras autorizar la entrega la emite el proceso automatico a la cuenta principal VERIFICADA del beneficiario, con todas las precondiciones de siempre, y el proveedor la acredita con su aviso firmado (`recibirAvisoDeDesembolso`). Se borra del contrato cuando el backoffice deje de llamarla.\nTexto previo, para quien migra: una orden VIVA por entrega (R-DES-01) y ninguna a cuenta sin verificar (R-DES-02). Dos ordenes de la misma entrega es pagar dos veces, y no se descubre hasta que alguien concilia el extracto. Quien autorizo la entrega no emite su orden (R-SEG-04, AP-CU22-04). El saldo retenido lo decide el servidor desde el fondeo del pozo (2.3.0). Exige ENTREGA_EJECUTAR y, desde 2.3.0, la evidencia step-up de quien emite (`evidenciaMfa`).",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -16404,6 +16591,108 @@
       "id": "administracion-usuarios-y-permisos",
       "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
       "paso": "Paso operativo `anularOrdenDesembolso`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 201,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-recibirAvisoDeDesembolso",
+    "servicio": "src",
+    "metodo": "POST",
+    "ruta": "/desembolsos/avisos/{proveedorCodigo}",
+    "operationId": "recibirAvisoDeDesembolso",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Recibir el aviso firmado del proveedor de desembolso (unica via a ACREDITADA)",
+    "explicacionNegocio": "Ruta PUBLICA (sin sesion de usuario): el proveedor no tiene un JWT nuestro. La autenticacion es HMAC-SHA256 sobre `X-Timestamp + \".\" + cuerpo CRUDO` con `X-Firma`, y ese `X-Timestamp` firmado tiene que caer dentro de una ventana de +-5 minutos; se verifica ANTES de leer una sola linea del cuerpo (regla 91.3.2). Firma invalida, ventana vencida, timestamp que no es un entero, o el servicio sin proveedor de desembolso habilitado: `401` generico, sin escribir nada y con un solo motivo por fuera.\nCon firma valida el aviso siempre se responde `200`: `PROCESADO` (la orden pasa a ACREDITADA o queda RETENIDA con incidencia si el monto o la moneda no coinciden; el mismo aviso repetido no acredita dos veces) o `DESCARTADO` (cuerpo ilegible u orden inexistente; sin efecto). Un 4xx haria que el proveedor reintente para siempre un aviso que no se puede aplicar. Nadie mas acredita: el endpoint de anotar la respuesta a mano responde 410.\nEl cuerpo se declara `text/plain` a proposito: la firma exige el byte exacto que mando el proveedor.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "RequestPayload",
+      "campos": []
+    },
+    "dtoSalida": {
+      "nombre": "SalidaAvisoDeDesembolso",
+      "campos": [
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: PROCESADO, DESCARTADO",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "estadoDeLaOrden",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "el estado en que quedo la orden; solo con PROCESADO"
+        },
+        {
+          "nombre": "motivo",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "por que se descarto; null cuando el estado es PROCESADO"
+        }
+      ]
+    },
+    "payloadEjemplo": "Ejemplo de texto",
+    "payloadRespuesta": {
+      "estado": "PROCESADO",
+      "estadoDeLaOrden": "valor",
+      "motivo": "valor"
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `recibirAvisoDeDesembolso`",
       "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
       "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
       "decisiones": [
@@ -47886,6 +48175,106 @@
         },
         {
           "codigo": "AP-CU-72-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-consultarSaldoDelPozo",
+    "servicio": "src",
+    "metodo": "GET",
+    "ruta": "/contabilidad/grupos/{grupoId}/saldo-del-pozo",
+    "operationId": "consultarSaldoDelPozo",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "El saldo del pozo de un grupo segun el mayor, en una moneda",
+    "explicacionNegocio": "Lectura de SOLO servicio para `aportes` (SERVICIO_APORTES, ADR-024): el «confirmado» del pozo que se le informa a `entregas` sale del MAYOR y no de `monto_pagado` (regla 91.1.5: una sola fuente de verdad para el mismo numero). El saldo es haber menos debe de la cuenta logica SALDO_GRUPOS en los asientos NO borrador del grupo (el contra-asiento de una reversa cuenta), en la moneda pedida (nunca se suman monedas distintas, regla 91.1.2). Un grupo sin asientos devuelve 0.00. Una cuenta logica sin codigo en el plan para esa moneda responde AP-CU24-02: no se inventa una cuenta.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "ALTO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarSaldoDelPozo",
+      "campos": [
+        {
+          "nombre": "grupoId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro grupoId"
+        },
+        {
+          "nombre": "moneda",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro moneda"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SaldoDelPozo",
+      "campos": [
+        {
+          "nombre": "grupoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo grupoId de la operación"
+        },
+        {
+          "nombre": "saldo",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo saldo de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "grupoId": "ejemplo-uuid",
+      "moneda": "1"
+    },
+    "payloadRespuesta": {
+      "grupoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "saldo": {
+        "monto": {},
+        "moneda": {}
+      }
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `consultarSaldoDelPozo`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
           "http": 422,
           "condicion": "Violación de regla de negocio o estado no válido.",
           "siguiente": "Rechazo controlado con mensaje explicativo."
