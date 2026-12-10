@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "AportaYa · grupos",
-    "description": "# AportaYa · grupos\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**40 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
+    "description": "# AportaYa · grupos\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**41 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -2990,7 +2990,87 @@
       ]
     },
     {
-      "name": "resolverAlias · A que persona apunta un alias",
+      "name": "resolverAliasPorCuerpo · A que persona apunta un alias (el alias viaja en el cuerpo, no en la URL)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/grupos/participantes/resolver-alias",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "grupos",
+            "participantes",
+            "resolver-alias"
+          ],
+          "variable": []
+        },
+        "description": "## A que persona apunta un alias (el alias viaja en el cuerpo, no en la URL)\n\nVersion 2 de `resolverAlias` (tanda2-l3l5 H1.S1.M5, F1.L3.M03, DINERO-002 y OBSERV-001). Misma pregunta de `nucleo-financiero` para transferir a un alias (CU-12), pero el nombre visible de una persona ya no entra en el path ni en los logs de cada salto.\nTres respuestas, no dos: una persona (`existe: true` e `usuarioId`), ninguna (`existe: false`) o MAS DE UNA con ese alias entre las que la sesion puede ver (422 `AP-CU12-20`, `ALIAS_AMBIGUO`). Un destino ambiguo no se resuelve por azar: la transferencia se rechaza y la persona usa otro dato del destinatario. Devuelve el identificador y nada mas, como la v1.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `resolverAliasPorCuerpo` |\n| **Ruta** | `POST /api/v1/grupos/participantes/resolver-alias` |\n| **Permiso** | `BILLETERA_OPERAR` |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU12-20` | Alias ambiguo |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"alias\": \"alias-de-prueba\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 422];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "resolverAlias · A que persona apunta un alias (v1 deprecada, usar resolverAliasPorCuerpo)",
       "request": {
         "method": "GET",
         "header": [
@@ -3018,7 +3098,7 @@
             }
           ]
         },
-        "description": "## A que persona apunta un alias\n\nLa pregunta `nucleo-financiero` para transferir a un alias (CU-12). El alias vive en `grupos.participante` y ese esquema no se lee desde afuera (invariante 11).\nDevuelve el identificador de la persona y nada mas — ni el nombre, ni el telefono, ni la cuenta. La cuenta la resuelve quien la posee: `grupos` no conoce `nucleo_financiero.cuenta_billetera`, y esta ruta no es un directorio.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `resolverAlias` |\n| **Ruta** | `GET /api/v1/grupos/participantes/alias/{alias}` |\n| **Permiso** | `BILLETERA_OPERAR` |\n| **Respuestas** | `200` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## A que persona apunta un alias (v1 deprecada, usar resolverAliasPorCuerpo)\n\nDEPRECADA el 2026-12-10 (retiro previsto: una vez migrado `nucleo-financiero`, que ya usa la v2; fecha de retiro a confirmar con Pablo). El alias en el path queda en los logs de cada salto. Con un alias de varias personas contesta `existe: false` (compatibilidad); la v2 distingue ese caso con 422.\nLa pregunta `nucleo-financiero` para transferir a un alias (CU-12). El alias vive en `grupos.participante` y ese esquema no se lee desde afuera (invariante 11).\nDevuelve el identificador de la persona y nada mas — ni el nombre, ni el telefono, ni la cuenta. La cuenta la resuelve quien la posee: `grupos` no conoce `nucleo_financiero.cuenta_billetera`, y esta ruta no es un directorio.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `resolverAlias` |\n| **Ruta** | `GET /api/v1/grupos/participantes/alias/{alias}` |\n| **Permiso** | `BILLETERA_OPERAR` |\n| **Respuestas** | `200` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU12-20` | Alias ambiguo |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
