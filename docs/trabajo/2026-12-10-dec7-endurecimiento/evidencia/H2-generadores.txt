@@ -1,0 +1,12 @@
+generar_boveda rc=1
+generar_ddl rc=0
+generar_errores rc=2
+generar_gateway rc=1
+generar_compose rc=0
+generar_semillas rc=0
+generar_postman rc=0
+generar_catalogo_operaciones rc=0
+generar_boveda rc=0
+generar_gateway rc=0
+generar_errores(a /tmp) rc=0
+generar_boveda: origin/dev limpio ya difiere en 182 archivos (preexistente, no del cambio); se revirtió
