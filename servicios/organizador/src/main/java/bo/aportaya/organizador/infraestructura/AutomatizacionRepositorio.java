@@ -88,6 +88,14 @@ public class AutomatizacionRepositorio {
                 .fetchOptional(this::aTarea);
     }
 
+    /** La tarea por id, sin candado: lectura corta para saber de que grupo es (BOLA). */
+    public Optional<Tarea> porId(DSLContext dsl, UUID id) {
+        return dsl.select(campos())
+                .from(DSL.table(DSL.name("organizador", "tarea_automatizada")))
+                .where(DSL.field("id", UUID.class).eq(id))
+                .fetchOptional(this::aTarea);
+    }
+
     /** Con candado: dos corridas del planificador no ejecutan la misma tarea. */
     public Optional<Tarea> bloquear(DSLContext dsl, UUID id) {
         return dsl.select(campos())

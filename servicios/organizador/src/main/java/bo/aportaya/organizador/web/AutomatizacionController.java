@@ -1,5 +1,6 @@
 package bo.aportaya.organizador.web;
 
+import bo.aportaya.organizador.aplicacion.AdministradorDelGrupo;
 import bo.aportaya.organizador.aplicacion.CU95DefinirAutomatizacion;
 import bo.aportaya.organizador.aplicacion.CU96EjecutarTarea;
 import bo.aportaya.organizador.web.generado.AutomatizacionApi;
@@ -28,11 +29,17 @@ public class AutomatizacionController implements AutomatizacionApi {
 
     private final CU95DefinirAutomatizacion cu95;
     private final CU96EjecutarTarea cu96;
+    private final AdministradorDelGrupo administrador;
     private final SesionDeLaPeticion sesion;
 
-    public AutomatizacionController(CU95DefinirAutomatizacion cu95, CU96EjecutarTarea cu96, SesionDeLaPeticion sesion) {
+    public AutomatizacionController(
+            CU95DefinirAutomatizacion cu95,
+            CU96EjecutarTarea cu96,
+            AdministradorDelGrupo administrador,
+            SesionDeLaPeticion sesion) {
         this.cu95 = cu95;
         this.cu96 = cu96;
+        this.administrador = administrador;
         this.sesion = sesion;
     }
 
@@ -75,6 +82,7 @@ public class AutomatizacionController implements AutomatizacionApi {
     @Permiso("ORGANIZADOR")
     public ResponseEntity<SalidaProgramacion> programarTarea(EntradaProgramacion cuerpo) {
         Traza.marcarCasoDeUso("CU-96", cuerpo.getReglaId().toString());
+        administrador.exigirDelGrupo(cuerpo.getGrupoId(), sesion.actual());
 
         var salida = cu96.programar(
                 new CU96EjecutarTarea.EntradaProgramacion(
@@ -89,6 +97,7 @@ public class AutomatizacionController implements AutomatizacionApi {
     @Permiso("ORGANIZADOR")
     public ResponseEntity<SalidaProgramacion> aprobarTarea(UUID tareaId) {
         Traza.marcarCasoDeUso("CU-96", tareaId.toString());
+        administrador.exigirDeLaTarea(tareaId, sesion.actual());
         return ResponseEntity.ok(programacion(cu96.aprobar(tareaId, sesion.actual())));
     }
 
@@ -105,6 +114,7 @@ public class AutomatizacionController implements AutomatizacionApi {
     @Permiso("ORGANIZADOR")
     public ResponseEntity<SalidaEjecucion> anotarEjecucion(UUID tareaId, EntradaEjecucion cuerpo) {
         Traza.marcarCasoDeUso("CU-96", tareaId.toString());
+        administrador.exigirDeLaTarea(tareaId, sesion.actual());
 
         var salida = cu96.anotarEjecucion(
                 new CU96EjecutarTarea.EntradaEjecucion(
