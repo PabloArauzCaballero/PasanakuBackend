@@ -26,7 +26,23 @@ public class CodigosDeDesafioEnBase implements CodigosDeDesafio {
 
     private static final String PROPOSITO = "SEGUNDO_FACTOR";
     private static final String CANAL = "CORREO";
-    private static final String VIVO = "estado IN ('EMITIDO','ENVIADO') AND expira_en > ?::timestamptz";
+    private static final String VIVO_CON_LOCK =
+            """
+            SELECT id, hash_token FROM identidad.token_verificacion
+            WHERE usuario_id = ? AND proposito = ? AND estado IN ('EMITIDO','ENVIADO') AND expira_en > ?::timestamptz
+            ORDER BY emitido_en DESC LIMIT 1 FOR UPDATE
+            """;
+    private static final String CONSUMIR =
+            """
+            UPDATE identidad.token_verificacion SET estado = 'CONSUMIDO', consumido_en = ?::timestamptz
+            WHERE id = ? AND estado IN ('EMITIDO','ENVIADO')
+            """;
+    private static final String BLOQUEAR =
+            """
+            UPDATE identidad.token_verificacion SET estado = 'BLOQUEADO_POR_INTENTOS', intentos_fallidos = 1,
+            invalidado_en = ?::timestamptz
+            WHERE id = ? AND estado IN ('EMITIDO','ENVIADO')
+            """;
 
     private final DSLContext dsl;
     private final SecretoDeInvitacion secretos;
@@ -139,12 +155,7 @@ public class CodigosDeDesafioEnBase implements CodigosDeDesafio {
     @Override
     public boolean consumir(UUID usuarioId, String presentado, Instant ahora) {
         return Datos.comoSistema(dsl, () -> {
-            var fila = dsl.fetchOne(
-                    "SELECT id, hash_token FROM identidad.token_verificacion WHERE usuario_id = ? AND proposito = ? AND "
-                            + VIVO + " ORDER BY emitido_en DESC LIMIT 1 FOR UPDATE",
-                    usuarioId,
-                    PROPOSITO,
-                    utc(ahora));
+            var fila = dsl.fetchOne(VIVO_CON_LOCK, usuarioId, PROPOSITO, utc(ahora));
             if (fila == null) {
                 return false;
             }
@@ -152,15 +163,7 @@ public class CodigosDeDesafioEnBase implements CodigosDeDesafio {
                     fila.get("hash_token", String.class).getBytes(StandardCharsets.UTF_8),
                     huella(usuarioId, presentado == null ? "" : presentado).getBytes(StandardCharsets.UTF_8));
             // Un solo uso, acierte o no: el intento fallido tambien mata el codigo (BLOQUEADO_POR_INTENTOS).
-            dsl.execute(
-                    coincide
-                            ? "UPDATE identidad.token_verificacion SET estado = 'CONSUMIDO', consumido_en = ?::timestamptz "
-                                    + "WHERE id = ? AND estado IN ('EMITIDO','ENVIADO')"
-                            : "UPDATE identidad.token_verificacion SET estado = 'BLOQUEADO_POR_INTENTOS', "
-                                    + "intentos_fallidos = 1, invalidado_en = ?::timestamptz "
-                                    + "WHERE id = ? AND estado IN ('EMITIDO','ENVIADO')",
-                    utc(ahora),
-                    fila.get("id", UUID.class));
+            dsl.execute(coincide ? CONSUMIR : BLOQUEAR, utc(ahora), fila.get("id", UUID.class));
             return coincide;
         });
     }
