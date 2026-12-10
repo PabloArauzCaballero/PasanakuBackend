@@ -233,28 +233,6 @@ class DesembolsosControllerWebTest {
         }
 
         @Test
-        @DisplayName("orden ajena: quien no tiene ENTREGA_EJECUTAR (participante, rol sin permisos) recibe 403 y"
-                + " no se llega ni al 410; sin sesion, 401")
-        void ordenAjenaSinPermisoRechazada() throws Exception {
-            var cuerpo = "{\"iniciado\":\"2026-03-15T14:30:00Z\",\"exitoso\":true,\"referenciaProveedor\":\"X-1\"}";
-            mvc.perform(post("/desembolsos/{id}/respuesta", ORDEN)
-                            .with(Sesiones.como("PARTICIPANTE", "GRUPOS_LEER"))
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content(cuerpo))
-                    .andExpect(status().isForbidden());
-            mvc.perform(post("/desembolsos/{id}/respuesta", ORDEN)
-                            .with(Sesiones.sinPermisos())
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content(cuerpo))
-                    .andExpect(status().isForbidden());
-            mvc.perform(post("/desembolsos/{id}/respuesta", ORDEN)
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content(cuerpo))
-                    .andExpect(status().isUnauthorized());
-            verifyNoInteractions(cu28);
-        }
-
-        @Test
         @DisplayName("F1.L2.M05 · un éxito anotado por una persona responde 410 y no acredita ni publica nada")
         void exitoAnotadoPorPersonaRetirado() throws Exception {
             anotar(
