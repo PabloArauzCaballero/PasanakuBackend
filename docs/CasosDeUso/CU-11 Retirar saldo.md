@@ -98,8 +98,11 @@ export const ErroresCU11 = {
   MFA_INVALIDO: 'AP-CU11-07',
   ORDEN_NO_INSTRUIBLE: 'AP-CU11-08',
   PAGO_NO_CONFIRMABLE: 'AP-CU11-09',
+  RETIRO_AUTOAPROBACION_PROHIBIDA: 'AP-CU11-10',
+  RETIRO_YA_RESUELTO: 'AP-CU11-11',
   COSTO_NO_MENOR_AL_IMPORTE: 'AP-CU11-12',
   CLAVE_DE_OTRA_PETICION: 'AP-CU11-13',
+  CURSOR_INCOMPLETO: 'AP-CU11-14',
   PROVEEDOR_DE_DESEMBOLSO_NO_CONFIGURADO: 'AP-CU11-15',
 } as const
 ```
@@ -115,12 +118,25 @@ export const ErroresCU11 = {
 | `MFA_INVALIDO` | Se envió evidencia de segundo factor, pero la firma, el vencimiento, el propósito o el `jti` no son válidos (R-BIL-09, H2) |
 | `ORDEN_NO_INSTRUIBLE` | Se intenta instruir al proveedor una orden que no está `AUTORIZADA`: otra instrucción ya la adelantó |
 | `PAGO_NO_CONFIRMABLE` | Se confirma el pago de una orden que no está `EN_PROCESO`, o el proveedor responde algo que no coincide con la orden (queda para revisión) |
+| `RETIRO_AUTOAPROBACION_PROHIBIDA` | Retirado en 2.0.0 (F2.L4.M01): ya no se emite |
+| `RETIRO_YA_RESUELTO` | Retirado en 2.0.0 (F2.L4.M01): ya no se emite |
 | `COSTO_NO_MENOR_AL_IMPORTE` | La cotización devuelve un costo que iguala o supera el importe del retiro |
 | `CLAVE_DE_OTRA_PETICION` | La `Idempotency-Key` ya identifica otra petición (otro retiro) |
+| `CURSOR_INCOMPLETO` | Retirado en 2.0.0 (F2.L4.M01): la bandeja ya no existe |
 | `PROVEEDOR_DE_DESEMBOLSO_NO_CONFIGURADO` | Fuera de `local`/`test` todavía no hay proveedor de desembolso contratado (P-15): nada sale, la orden queda `AUTORIZADA` con su saldo retenido |
 
 **Sin segunda aprobación (F2.L4.M01).** Se retiraron `GET /billetera/retiros` (bandeja), `POST /billetera/retiros/{ordenId}/aprobacion`, el estado `EN_REVISION` y el permiso de aprobación; contrato 2.0.0. Los códigos AP-CU11-10, AP-CU11-11, AP-CU11-14 y AP-CU11-17 quedan reservados, sin emitirse.
 
+## Descomposición atómica
+
+| Nivel | Pieza | Responsabilidad |
+| --- | --- | --- |
+| Átomo | `calcularNetoDeRetiro` | Monto menos costo, con redondeo declarado; puro |
+| Átomo | `puedeRetirar` | Reúne las condiciones duras y devuelve el motivo del rechazo |
+| Molécula | `OrdenRetiroRepositorio` | Alta y transiciones |
+| Molécula | `RetencionSaldoRepositorio` | Reserva y liberación del importe |
+| Molécula | `DesembolsoAdaptador` | Instrucción al proveedor con la misma clave de idempotencia |
+| Organismo | `CU11RetirarSaldo` | Transacción: retención primero, pago después; nunca al revés |
 | Página | `POST /billetera/retiros` | Traduce y delega, sin lógica |
 
 ## Eventos, trabajos y permisos
