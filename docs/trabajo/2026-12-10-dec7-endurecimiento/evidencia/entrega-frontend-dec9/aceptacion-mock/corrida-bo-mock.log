@@ -1,0 +1,24 @@
+
+Running 19 tests using 1 worker
+
+  ✓   1 e2e/aceptacion/f1-invitacion.aceptacion.e2e.ts:16:7 › F1 · invitación por enlace de un solo uso › el secreto sale de la URL y de toda petición; A pide ingreso; el enlace se consume una sola vez (4.6s)
+  ✓   2 e2e/aceptacion/f1-invitacion.aceptacion.e2e.ts:69:7 › F1 · invitación por enlace de un solo uso › el reintento con la MISMA clave devuelve la misma solicitud (la respuesta se perdió, no se duplica) (73ms)
+  ✓   3 e2e/aceptacion/f1-invitacion.aceptacion.e2e.ts:80:7 › F1 · invitación por enlace de un solo uso › rechazos del canje: sin sesión, secreto mal formado, secreto de otra invitación y clave ausente (67ms)
+  ✓   4 e2e/aceptacion/f1-invitacion.aceptacion.e2e.ts:94:7 › F1 · invitación por enlace de un solo uso › segundo uso en la web: el enlace consumido se sigue viendo «listo» pero la pantalla declara que no puede verificar la vigencia (892ms)
+  ✓   5 e2e/aceptacion/f2-aceptar.aceptacion.e2e.ts:20:7 › F2 · aceptar una solicitud (dos usuarios) › B aprueba con motivo, el estado persiste tras recargar y A ve su participación una sola vez (12.8s)
+  ✓   6 e2e/aceptacion/f3-rechazar.aceptacion.e2e.ts:18:7 › F3 · rechazar una solicitud (dos usuarios) › B rechaza con motivo; no queda membresía; no se puede reabrir sin una nueva revisión (9.6s)
+  ✓   7 e2e/aceptacion/f3-rechazar.aceptacion.e2e.ts:72:7 › F3 · rechazar una solicitud (dos usuarios) › el motivo de más de 1000 caracteres se rechaza en el campo y no se envía (2.5s)
+  ✓   8 e2e/aceptacion/f3-rechazar.aceptacion.e2e.ts:87:7 › F3 · rechazar una solicitud (dos usuarios) › A no puede leer el expediente de su propia solicitud ni decidir sobre ella (separación de funciones) (72ms)
+  ✘   9 e2e/aceptacion/f3-rechazar.aceptacion.e2e.ts:95:7 › F3 · rechazar una solicitud (dos usuarios) › DESEADO: A ve el rechazo con su motivo (hoy no existe cómo) (85ms)
+  ✓  10 e2e/aceptacion/f4-limites.aceptacion.e2e.ts:11:7 › F4 · límites de la admisión › un operador sin permiso sobre admisiones no ve la sección ni puede abrirla; el servidor también lo rechaza (403) (3.1s)
+  ✓  11 e2e/aceptacion/f4-limites.aceptacion.e2e.ts:31:7 › F4 · límites de la admisión › nadie resuelve su propia postulación ni se la propone: A (postulante) recibe 403 en ambas rutas (73ms)
+  ✓  12 e2e/aceptacion/f4-limites.aceptacion.e2e.ts:44:7 › F4 · límites de la admisión › doble resolución concurrente: dos pestañas de B con decisiones opuestas dejan UNA sola decisión (5.3s)
+  ✓  13 e2e/aceptacion/f4-limites.aceptacion.e2e.ts:79:7 › F4 · límites de la admisión › respuesta perdida: B no la reenvía a ciegas, verifica, y el reintento con la MISMA clave no duplica (4.3s)
+  ✓  14 e2e/aceptacion/f4-limites.aceptacion.e2e.ts:121:7 › F4 · límites de la admisión › el envío que nunca llegó: verificar no la encuentra y el reintento reutiliza la MISMA clave (3.7s)
+  ✓  15 e2e/aceptacion/f4-limites.aceptacion.e2e.ts:145:7 › F4 · límites de la admisión › estados de la pantalla: cargando, vacío (sin propuesta) y error del servidor (5.9s)
+  ✓  16 e2e/aceptacion/f5-pendientes.aceptacion.e2e.ts:37:9 › F5 · mercado de turnos pendiente documentado; retiro sin pantalla de aprobación › apps/web/src: no hay rutas de pantalla ni llamadas a los endpoints de permuta, cesión o mercado de turnos (4ms)
+  ✓  17 e2e/aceptacion/f5-pendientes.aceptacion.e2e.ts:37:9 › F5 · mercado de turnos pendiente documentado; retiro sin pantalla de aprobación › apps/backoffice/src: no hay rutas de pantalla ni llamadas a los endpoints de permuta, cesión o mercado de turnos (19ms)
+  ✓  18 e2e/aceptacion/f5-pendientes.aceptacion.e2e.ts:49:7 › F5 · mercado de turnos pendiente documentado; retiro sin pantalla de aprobación › no hay ruta de aprobación de retiros en backoffice ni llamada al retiro en el sitio web (3ms)
+  ✓  19 e2e/aceptacion/f5-pendientes.aceptacion.e2e.ts:58:7 › F5 · mercado de turnos pendiente documentado; retiro sin pantalla de aprobación › queda registrado qué falta para cubrir el mercado de turnos (0ms)
+
+  19 passed (53.9s)
