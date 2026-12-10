@@ -203,8 +203,10 @@ class CU150AnaliticaDelSocioTest extends BaseDeSocios {
                         s))
                 .hasMessageContaining("R-PUB-11");
     }
+
     @Test
-    @DisplayName("rechaza listar las reseñas de un socio ajeno: el administrador de otro socio recibe 404 y ninguna fila")
+    @DisplayName(
+            "rechaza listar las reseñas de un socio ajeno: el administrador de otro socio recibe 404 y ninguna fila")
     void resenasDeUnSocioAjeno() {
         UUID socio = socioActivoConProducto();
         resena(socio, productoSintetico(socio, "PUBLICADA", "APROBADA"), 5, "Muy bueno", "PUBLICADA");

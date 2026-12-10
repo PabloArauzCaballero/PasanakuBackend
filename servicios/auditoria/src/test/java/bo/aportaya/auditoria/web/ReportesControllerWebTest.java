@@ -166,7 +166,8 @@ class ReportesControllerWebTest {
     }
 
     @Test
-    @DisplayName("CU-58 · la exportacion ajena responde igual que una inexistente (AP-CU58-05) y no llega a contar la descarga")
+    @DisplayName(
+            "CU-58 · la exportacion ajena responde igual que una inexistente (AP-CU58-05) y no llega a contar la descarga")
     void descargaDeExportacionAjena() throws Exception {
         org.mockito.Mockito.doThrow(new bo.aportaya.plataforma.dominio.ErrorDeNegocio(
                         bo.aportaya.plataforma.dominio.CodigoError.de(58, 5), "Esa exportacion no existe."))
