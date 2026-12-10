@@ -14,3 +14,4 @@ python3 scripts/generar_gateway.py --verificar rc=0
 spotless rc=0
 ?? docs/trabajo/2026-12-10-dec10-lote1/evidencia/gates.txt
 BUILD SUCCESSFUL in 1m 32s
+integrationTest organizador: BUILD SUCCESSFUL (arreglo del fallo de CI en CUAdministradorDelGrupoTest)

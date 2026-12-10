@@ -83,6 +83,8 @@ class CUAdministradorDelGrupoTest extends BaseDeOrganizador {
                 ctx));
         transaccion.execute(t -> reglaCU.activar(regla.reglaId(), ctx));
         UUID grupo = fixtura.grupo();
+        administradores.administra(
+                grupo, ctx.usuarioId()); // el guardian del caso de uso (doble de grupos) deja programar
         var salida = transaccion.execute(t -> tareaCU.programar(
                 new EntradaProgramacion(
                         regla.reglaId(),
