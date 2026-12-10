@@ -225,4 +225,21 @@ class ComisionesControllerWebTest {
                 .andExpect(status().isUnauthorized());
         verifyNoInteractions(cu31);
     }
+
+    @Test
+    @DisplayName(
+            "H2.S1.M8 · con el permiso, anotar el cobro responde 410 AP-CU31-06, con o sin cuerpo, y no llega al caso de uso")
+    void anotarCobroRetirado() throws Exception {
+        mvc.perform(post("/comisiones/devengos/{id}/cobros", DEVENGO)
+                        .with(Sesiones.como("OPERADOR", "BILLETERA_OPERAR"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"formaCobro\":\"DEBITO_DE_BILLETERA\",\"exitoso\":true}"))
+                .andExpect(status().isGone())
+                .andExpect(jsonPath("$.codigo").value("AP-CU31-06"));
+        mvc.perform(post("/comisiones/devengos/{id}/cobros", DEVENGO)
+                        .with(Sesiones.como("OPERADOR", "BILLETERA_OPERAR")))
+                .andExpect(status().isGone())
+                .andExpect(jsonPath("$.codigo").value("AP-CU31-06"));
+        verifyNoInteractions(cu31);
+    }
 }

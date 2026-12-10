@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.organizador.CU95Test" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-10T17:04:06.852Z" hostname="vm" time="1.159">
+  <properties/>
+  <testcase name="Dada una regla cuya acción es EJECUTAR_ENTREGA o LIQUIDAR_PERIODO · Cuando se guarda sin confirmación humana · Entonces se guarda automática, porque la entrega y el cobro los hace el sistema" classname="bo.aportaya.organizador.CU95Test" time="0.114"/>
+  <testcase name="concurrencia: dos transacciones sobre el mismo agregado, una gana y nunca hay doble efecto" classname="bo.aportaya.organizador.CU95Test" time="0.123"/>
+  <testcase name="cuadre: la suma de debitos iguala la de creditos, al centavo" classname="bo.aportaya.organizador.CU95Test" time="0.085"/>
+  <testcase name="compensacion: se fuerza el fallo de cada paso y el sistema queda cuadrado" classname="bo.aportaya.organizador.CU95Test" time="0.108"/>
+  <testcase name="Dado un organizador habilitado · Cuando define una regla que recuerda tres días antes del vencimiento · Entonces la regla queda activa sin requerir confirmación humana" classname="bo.aportaya.organizador.CU95Test" time="0.111"/>
+  <testcase name="Dada una regla cuya acción castiga (APLICAR_MORA) · Cuando se guarda sin confirmación · Entonces se rechaza; con ella, queda en true" classname="bo.aportaya.organizador.CU95Test" time="0.116"/>
+  <testcase name="Dada una regla cuyo ámbito apunta a un grupo ajeno · Cuando se intenta crear · Entonces se rechaza con AMBITO_AJENO" classname="bo.aportaya.organizador.CU95Test" time="0.112"/>
+  <testcase name="Dadas dos reglas activas con la misma prioridad y disparador · Cuando se intenta crear la segunda · Entonces se rechaza con PRIORIDAD_DUPLICADA" classname="bo.aportaya.organizador.CU95Test" time="0.149"/>
+  <testcase name="evento duplicado y fuera de orden: un solo efecto" classname="bo.aportaya.organizador.CU95Test" time="0.102"/>
+  <testcase name="reintento: la misma clave de idempotencia dos veces devuelve la misma respuesta y un solo efecto" classname="bo.aportaya.organizador.CU95Test" time="0.13"/>
+  <system-out><![CDATA[2026-12-10 17:04:06.969 [lector-de-revocaciones] WARN  o.apache.kafka.clients.NetworkClient [app=organizador traza=sin-traza cu= usr=] - [Consumer clientId=organizador-revocaciones-51504a59-c2e2-45ed-9562-92745120e3ac, groupId=null] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-10 17:04:06.970 [lector-de-revocaciones] WARN  o.apache.kafka.clients.NetworkClient [app=organizador traza=sin-traza cu= usr=] - [Consumer clientId=organizador-revocaciones-51504a59-c2e2-45ed-9562-92745120e3ac, groupId=null] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-10 17:04:07.015 [lector-de-revocaciones] WARN  b.a.p.w.s.LectorDeRevocaciones [app=organizador traza=sin-traza cu= usr=] - lector de revocaciones: TimeoutException — se reintenta
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

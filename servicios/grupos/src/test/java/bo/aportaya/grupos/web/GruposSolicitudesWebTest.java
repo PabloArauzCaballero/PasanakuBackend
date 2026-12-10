@@ -36,7 +36,6 @@ import org.springframework.test.web.servlet.MockMvc;
             "aportaya.grupo.tope-de-reenvios-de-invitacion=3",
             // Comportamiento de TEST (la decision directa del organizador); el modo humano lo prueba
             // GruposAdmisionHumanaWebTest.
-            "aportaya.grupos.admision.humana-obligatoria=false",
         })
 @MockitoBean(types = bo.aportaya.grupos.aplicacion.CU69EnlaceDeGrupo.class)
 class GruposSolicitudesWebTest {
@@ -107,21 +106,9 @@ class GruposSolicitudesWebTest {
         private final java.util.UUID participante = java.util.UUID.fromString("c6800000-0000-4000-8000-000000000002");
 
         @Test
-        @DisplayName("CU-68 · 200: el organizador acepta y el participante queda pendiente de firma")
-        void acepta() throws Exception {
-            when(cu68Decision.solicitante(org.mockito.ArgumentMatchers.eq(solicitud), any()))
-                    .thenReturn(java.util.UUID.randomUUID());
-            when(afuera.reputacion(any()))
-                    .thenReturn(new HechosDeOtrosServicios.Reputacion(true, new java.math.BigDecimal("700")));
-            when(cu68Decision.decidir(
-                            org.mockito.ArgumentMatchers.eq(solicitud),
-                            org.mockito.ArgumentMatchers.eq(true),
-                            any(),
-                            any(),
-                            any()))
-                    .thenReturn(new bo.aportaya.grupos.aplicacion.CU68AceptarIngreso.Resultado(
-                            solicitud, "APROBADA", participante, null));
-
+        @DisplayName(
+                "CU-68 · 410 AP-CU68-17: el organizador ya no acepta (H2.S1.M8): lo admite el sistema al canjear la invitacion")
+        void organizadorYaNoDecide() throws Exception {
             mvc.perform(post("/grupos/solicitudes/{id}/decision", solicitud)
                             .with(Sesiones.como("ORGANIZADOR", "GRUPO_ADMINISTRAR"))
                             .header(
@@ -129,27 +116,14 @@ class GruposSolicitudesWebTest {
                                     java.util.UUID.randomUUID().toString())
                             .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
                             .content("{\"decision\":\"ACEPTAR\"}"))
-                    .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.estado").value("APROBADA"))
-                    .andExpect(jsonPath("$.participanteId").value(participante.toString()));
+                    .andExpect(status().isGone())
+                    .andExpect(jsonPath("$.codigo").value("AP-CU68-17"));
+            verifyNoInteractions(cu68Decision);
         }
 
         @Test
-        @DisplayName("CU-68 · 200: backoffice (ADMIN_PLATAFORMA) rechaza con motivo sin propuesta del organizador")
-        void backofficeDecide() throws Exception {
-            when(cu68Decision.solicitante(org.mockito.ArgumentMatchers.eq(solicitud), any()))
-                    .thenReturn(java.util.UUID.randomUUID());
-            when(afuera.reputacion(any()))
-                    .thenReturn(new HechosDeOtrosServicios.Reputacion(true, new java.math.BigDecimal("700")));
-            when(cu68Decision.decidir(
-                            org.mockito.ArgumentMatchers.eq(solicitud),
-                            org.mockito.ArgumentMatchers.eq(false),
-                            org.mockito.ArgumentMatchers.eq("perfil incompleto"),
-                            any(),
-                            any()))
-                    .thenReturn(new bo.aportaya.grupos.aplicacion.CU68AceptarIngreso.Resultado(
-                            solicitud, "RECHAZADA", null, null));
-
+        @DisplayName("CU-68 · 410 AP-CU68-17: backoffice (ADMIN_PLATAFORMA) tampoco rechaza a mano")
+        void backofficeYaNoDecide() throws Exception {
             mvc.perform(post("/grupos/solicitudes/{id}/decision", solicitud)
                             .with(Sesiones.como("ADMIN_PLATAFORMA", "ADMIN_PLATAFORMA"))
                             .header(
@@ -157,8 +131,9 @@ class GruposSolicitudesWebTest {
                                     java.util.UUID.randomUUID().toString())
                             .contentType(org.springframework.http.MediaType.APPLICATION_JSON)
                             .content("{\"decision\":\"RECHAZAR\",\"motivo\":\"perfil incompleto\"}"))
-                    .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.estado").value("RECHAZADA"));
+                    .andExpect(status().isGone())
+                    .andExpect(jsonPath("$.codigo").value("AP-CU68-17"));
+            verifyNoInteractions(cu68Decision);
         }
 
         @Test

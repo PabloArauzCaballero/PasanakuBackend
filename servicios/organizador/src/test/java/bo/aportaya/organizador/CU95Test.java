@@ -57,30 +57,47 @@ class CU95Test extends BaseDeOrganizador {
 
     @Test
     @DisplayName(
-            "Dada una regla cuya acción es PROPONER_ENTREGA · Cuando se guarda · Entonces requiere_confirmacion_humana queda en true forzado")
+            "Dada una regla cuya acción castiga (APLICAR_MORA) · Cuando se guarda sin confirmación · Entonces se rechaza; con ella, queda en true")
     void criterio2() {
         ContextoSesion ctx = contextoDe(fixtura.usuario());
 
-        // HUECO DECLARADO: `ck_regla_automatizacion_accion` no admite PROPONER_ENTREGA.
-        // La accion equivalente en la DDL es EJECUTAR_ENTREGA. Manda la DDL. Ver H-5 en
+        // HUECO DECLARADO: `ck_regla_automatizacion_accion` no admite PROPONER_ENTREGA. Manda la DDL. Ver H-5 en
         // docs/planes/informes/carril-2E.md.
         //
-        // El efecto que el criterio pide se cumple igual, y de forma mas fuerte: en vez
-        // de forzar la bandera en silencio, la regla se RECHAZA si viene sin
-        // confirmacion. Forzarla callado deja a quien la escribio creyendo que definio
-        // otra cosa.
+        // H2.S1.M8: R-ORG-06 queda solo en las acciones que castigan (91.4). En vez de forzar la bandera en silencio,
+        // la regla se RECHAZA si viene sin confirmacion: forzarla callado deja a quien la escribio creyendo que
+        // definio otra cosa.
         assertThatThrownBy(() ->
-                        transaccion.execute(t -> reglaCU.definir(regla("EJECUTAR_ENTREGA", false, 11, "EVENTO"), ctx)))
+                        transaccion.execute(t -> reglaCU.definir(regla("APLICAR_MORA", false, 11, "EVENTO"), ctx)))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("exige confirmacion humana");
 
         SalidaRegla conConfirmacion =
-                transaccion.execute(t -> reglaCU.definir(regla("EJECUTAR_ENTREGA", true, 11, "EVENTO"), ctx));
+                transaccion.execute(t -> reglaCU.definir(regla("APLICAR_MORA", true, 11, "EVENTO"), ctx));
         assertThat(conConfirmacion.requiereConfirmacionHumana()).isTrue();
         assertThat(contar(
                         "SELECT count(*)::int FROM organizador.regla_automatizacion WHERE id = ? AND requiere_confirmacion_humana",
                         conConfirmacion.reglaId()))
                 .isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName(
+            "Dada una regla cuya acción es EJECUTAR_ENTREGA o LIQUIDAR_PERIODO · Cuando se guarda sin confirmación humana · Entonces se guarda automática, porque la entrega y el cobro los hace el sistema")
+    void entregaYCobroSinConfirmacion() {
+        ContextoSesion ctx = contextoDe(fixtura.usuario());
+
+        for (String accion : new String[] {"EJECUTAR_ENTREGA", "LIQUIDAR_PERIODO"}) {
+            SalidaRegla definida = transaccion.execute(t -> reglaCU.definir(regla(accion, false, 13, "EVENTO"), ctx));
+            assertThat(definida.requiereConfirmacionHumana()).as(accion).isFalse();
+        }
+        assertThat(bo.aportaya.organizador.dominio.AccionSensible.exigeConfirmacion("EJECUTAR_ENTREGA"))
+                .isFalse();
+        assertThat(bo.aportaya.organizador.dominio.AccionSensible.exigeConfirmacion("LIQUIDAR_PERIODO"))
+                .isFalse();
+        // Lo que castiga a una persona sigue esperando a otra (91.4).
+        assertThat(bo.aportaya.organizador.dominio.AccionSensible.EXIGEN_CONFIRMACION)
+                .containsExactlyInAnyOrder("APLICAR_MORA", "ESCALAR_COBRANZA");
     }
 
     @Test

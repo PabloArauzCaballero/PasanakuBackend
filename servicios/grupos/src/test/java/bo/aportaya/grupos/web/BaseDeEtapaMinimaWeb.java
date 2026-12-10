@@ -108,14 +108,6 @@ abstract class BaseDeEtapaMinimaWeb {
                 .content("{\"token\":\"" + "a".repeat(64) + "\",\"cuposSolicitados\":1}"));
     }
 
-    protected ResultActions decidir(String decision) throws Exception {
-        return mvc.perform(post("/grupos/solicitudes/{s}/decision", SOLICITUD)
-                .with(Sesiones.como("ORGANIZADOR", "GRUPO_ADMINISTRAR"))
-                .header("Idempotency-Key", CLAVE)
-                .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"decision\":\"" + decision + "\"}"));
-    }
-
     protected ResultActions traspasar() throws Exception {
         return mvc.perform(post("/grupos/{g}/cupos/{c}/traspasos", GRUPO, CUPO)
                 .with(Sesiones.como("PARTICIPANTE"))

@@ -91,14 +91,21 @@ abstract class RutasDeEnlaceDeGrupo extends RutasDeInvitacion {
         Traza.marcarCasoDeUso("CU-69", grupoId.toString());
         var postulacion = new EntradaPostulacion(1).mensaje(cuerpo.getMensaje());
         var entrada = MapeoDePostulacion.entrada(grupoId, postulacion, consultas, afuera, afinidad, ctx);
-        // Pedir de nuevo devuelve la solicitud PENDIENTE que ya habia: ese reintento no vuelve a mirar la etapa.
-        if (enlacesDeGrupo.pendienteDe(grupoId, ctx).isEmpty()) {
-            MapeoDePostulacion.exigirEtapa(grupoId, consultas, afuera, ctx);
-        }
+        // La etapa es la reputacion con la que el sistema admite (H2.S1.M8): se mide siempre, afuera de la transaccion.
+        var reputacion = MapeoDePostulacion.reputacionAlIngresar(grupoId, consultas, afuera, ctx);
         var contacto = afuera.contactoDeLaSesion().orElse(null);
         var s = enlacesDeGrupo.solicitar(cuerpo.getCodigo(), entrada, contacto, ctx);
+        var r = admisiones().admitirPorSistema(s.solicitudId(), reputacion, ctx);
+        boolean admitido = "APROBADA".equals(r.estado());
         return ResponseEntity.status(201)
                 .body(new SalidaSolicitudPorEnlace(
-                        s.solicitudId(), s.grupoId(), SalidaSolicitudPorEnlace.EstadoEnum.PENDIENTE));
+                                s.solicitudId(),
+                                s.grupoId(),
+                                admitido
+                                        ? SalidaSolicitudPorEnlace.EstadoEnum.ADMITIDO
+                                        : SalidaSolicitudPorEnlace.EstadoEnum.RECHAZADO)
+                        .participanteId(r.participanteId())
+                        .cupoId(r.cupoId())
+                        .motivo(admitido ? null : MapeoDePostulacion.MOTIVO_DEL_RECHAZO));
     }
 }

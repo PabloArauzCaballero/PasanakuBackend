@@ -173,6 +173,8 @@ export const ErroresCU68 = {
 
 ## Criterios de aceptación
 
+> **H2.S1.M8 (2026-12-10, supuesto a confirmar con Pablo): se eliminó la admisión humana.** Quien canjea una invitación válida o usa el enlace del grupo entra por sistema (`admitirPorSistema`: la solicitud se resuelve sin `revisada_por`); `decidirSolicitudDeIngreso`, `proponerAdmision`, `resolverAdmision` y `aceptarInvitacionPorEnlace` responden 410. Los criterios de abajo sobre la decisión del organizador o de backoffice describen el dominio que ya no tiene ruta (se conserva para el historial y se retira al contraer).
+
 ```gherkin
 Dado un usuario sin restricciones y con KYC suficiente
 Cuando postula a un grupo con cupos libres
@@ -235,6 +237,27 @@ Y una solicitud resuelta sale de la lista
 Dado un plazo de escalamiento menor a una hora
 Cuando se arma el caso de uso
 Entonces se rechaza el armado
+
+Dada una solicitud PENDIENTE de quien canjeó una invitación válida, con un cupo libre
+Cuando el sistema la admite
+Entonces la aprueba sin revisor humano, reserva el cupo, crea al participante pendiente de firma y deja el evento
+
+Dada una solicitud ya admitida por el sistema
+Cuando se repite la admisión
+Entonces devuelve el mismo participante y no mueve nada
+
+Dado un grupo con un solo cupo libre y dos solicitudes PENDIENTES
+Cuando el sistema admite a las dos
+Entonces entra una y la otra se rechaza con motivo, y ninguna queda pendiente
+
+Dado un grupo que inició entre la comprobación y la escritura
+Cuando el sistema admite a quien canjeó
+Entonces la rechaza por sistema con AP-CU69-17 y no queda cupo ocupado ni solicitud pendiente
+
+Dada la solicitud de otra persona o una inexistente
+Cuando el sistema la admite en nombre de quien llama
+Entonces responde AP-CU68-08 y no mueve nada
+
 ```
 
 ## Ver también

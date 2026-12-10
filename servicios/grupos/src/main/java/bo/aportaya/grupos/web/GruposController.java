@@ -4,7 +4,6 @@ import bo.aportaya.grupos.aplicacion.CU20CrearGrupo;
 import bo.aportaya.grupos.aplicacion.CU59CalcularPlazo;
 import bo.aportaya.grupos.aplicacion.CU64TraspasarCupo;
 import bo.aportaya.grupos.aplicacion.CU65Retirarse;
-import bo.aportaya.grupos.aplicacion.CU68Postular;
 import bo.aportaya.grupos.aplicacion.CU69Invitar;
 import bo.aportaya.grupos.aplicacion.Consultas;
 import bo.aportaya.grupos.dominio.puertos.HechosDeOtrosServicios;
@@ -53,14 +52,12 @@ public class GruposController extends RutasAOtrosServicios {
     private final CU59CalcularPlazo cu59;
     private final CU64TraspasarCupo cu64;
     private final CU65Retirarse cu65;
-    private final CU68Postular cu68;
     private final Consultas consultas;
     private final HechosDeOtrosServicios afuera;
     private final SesionDeLaPeticion sesion;
     private final String codigoTarifario;
     private final String servicioDeLicencia;
     private final java.math.BigDecimal afinidadNeutra;
-    private final boolean soloPorInvitacion;
 
     @SuppressWarnings("checkstyle:ParameterNumber")
     public GruposController(
@@ -68,7 +65,6 @@ public class GruposController extends RutasAOtrosServicios {
             CU59CalcularPlazo cu59,
             CU64TraspasarCupo cu64,
             CU65Retirarse cu65,
-            CU68Postular cu68,
             bo.aportaya.grupos.aplicacion.CU68AceptarIngreso cu68Decision,
             CU69Invitar cu69,
             InvitacionesWeb invitaciones,
@@ -81,8 +77,7 @@ public class GruposController extends RutasAOtrosServicios {
             RespuestasAOtrosServicios respuestas,
             AdmisionDelGrupo admision,
             bo.aportaya.grupos.aplicacion.CanjearInvitacion canjes,
-            bo.aportaya.grupos.aplicacion.CU69EnlaceDeGrupo enlace,
-            @Value("${aportaya.grupos.ingreso.solo-por-invitacion:true}") boolean soloPorInvitacion) {
+            bo.aportaya.grupos.aplicacion.CU69EnlaceDeGrupo enlace) {
         super(
                 admision,
                 sesion,
@@ -99,8 +94,6 @@ public class GruposController extends RutasAOtrosServicios {
         this.cu59 = cu59;
         this.cu64 = cu64;
         this.cu65 = cu65;
-        this.cu68 = cu68;
-        this.soloPorInvitacion = soloPorInvitacion;
         this.consultas = consultas;
         this.afuera = afuera;
         this.sesion = sesion;
@@ -270,23 +263,11 @@ public class GruposController extends RutasAOtrosServicios {
             UUID grupoId, UUID idempotencyKey, EntradaPostulacion cuerpo) {
         var ctx = sesion.actual();
         Traza.marcarCasoDeUso("CU-68", grupoId.toString());
-        if (soloPorInvitacion) {
-            // H3.S4.M1: sin invitacion valida no se entra. El motivo dice como entrar, no solo que no se puede.
-            throw new ErrorDeNegocio(
-                    CodigoError.de(68, 16),
-                    "Al grupo se entra con el enlace de invitacion de un miembro. Pedile uno a alguien del grupo.");
-        }
-
-        var entrada = MapeoDePostulacion.entrada(grupoId, cuerpo, consultas, afuera, afinidadNeutra, ctx);
-        // Postular no tiene reintento que devuelva lo anterior (una segunda postulacion es AP-CU68-06): la etapa se
-        // exige siempre.
-        MapeoDePostulacion.exigirEtapa(grupoId, consultas, afuera, ctx);
-        var salida = cu68.postular(entrada, ctx);
-
-        var respuesta = new SalidaPostulacion();
-        respuesta.setSolicitudId(salida.solicitudId());
-        respuesta.setPuntaje(salida.puntaje().toPlainString());
-        respuesta.setMotivos(salida.motivos());
-        return ResponseEntity.status(HttpStatus.CREATED).body(respuesta);
+        // H3.S4.M1 y H2.S1.M8: sin invitacion valida no se entra, y una solicitud directa no tendria quien la resuelva
+        // (ya no
+        // hay admision humana). El motivo dice como entrar, no solo que no se puede.
+        throw new ErrorDeNegocio(
+                CodigoError.de(68, 16),
+                "Al grupo se entra con el enlace de invitacion de un miembro. Pedile uno a alguien del grupo.");
     }
 }

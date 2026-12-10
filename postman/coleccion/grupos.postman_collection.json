@@ -6,7 +6,7 @@
   },
   "item": [
     {
-      "name": "canjearInvitacion · Canjear invitación y solicitar ingreso sin activar membresía",
+      "name": "canjearInvitacion · Canjear la invitación; el sistema admite si cumplís los requisitos del grupo",
       "request": {
         "method": "POST",
         "header": [
@@ -49,7 +49,7 @@
             }
           ]
         },
-        "description": "## Canjear invitación y solicitar ingreso sin activar membresía\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `canjearInvitacion` |\n| **Ruta** | `POST /api/v1/grupos/{grupoId}/invitaciones/{invitacionId}/canje` |\n| **Permiso** | `PARTICIPANTE` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU69-17` | Grupo ya iniciado |\n| `AP-CU68-03` | Reputacion insuficiente |\n| `AP-CU69-18` | Desbloqueo de etapa excedido |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Canjear la invitación; el sistema admite si cumplís los requisitos del grupo\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `canjearInvitacion` |\n| **Ruta** | `POST /api/v1/grupos/{grupoId}/invitaciones/{invitacionId}/canje` |\n| **Permiso** | `PARTICIPANTE` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU69-17` | Grupo ya iniciado |\n| `AP-CU68-03` | Reputacion insuficiente |\n| `AP-CU69-18` | Desbloqueo de etapa excedido |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"token\": \"0000000000000000000000000000000000000000000000000000000000000000\",\n  \"cuposSolicitados\": 1,\n  \"mensaje\": \"mensaje-de-prueba\"\n}",
@@ -528,7 +528,7 @@
             }
           ]
         },
-        "description": "## El administrador propone aceptar o rechazar; no activa la membresía\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `proponerAdmision` |\n| **Ruta** | `POST /api/v1/grupos/solicitudes/{solicitudId}/propuestas` |\n| **Permiso** | `GRUPO_ADMINISTRAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU69-17` | Grupo ya iniciado |\n| `AP-CU68-03` | Reputacion insuficiente |\n| `AP-CU69-18` | Desbloqueo de etapa excedido |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## El administrador propone aceptar o rechazar; no activa la membresía\n\nRETIRADA en 3.1.0 (H2.S1.M8: la admision la hace el sistema): responde 410 AP-CU68-18 sin efecto.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `proponerAdmision` |\n| **Ruta** | `POST /api/v1/grupos/solicitudes/{solicitudId}/propuestas` |\n| **Permiso** | `GRUPO_ADMINISTRAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `410`, `200`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU69-17` | Grupo ya iniciado |\n| `AP-CU68-03` | Reputacion insuficiente |\n| `AP-CU69-18` | Desbloqueo de etapa excedido |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"decision\": \"ACEPTAR\",\n  \"motivo\": \"motivo-de-prueba\",\n  \"revisionEsperada\": 0,\n  \"propuestaId\": \"{{propuestaId}}\"\n}",
@@ -547,7 +547,7 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [200, 422];",
+              "const esperadas = [200, 410, 422];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",
@@ -620,7 +620,7 @@
             }
           ]
         },
-        "description": "## Backoffice resuelve la propuesta vigente con motivo y separación de responsables\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `resolverAdmision` |\n| **Ruta** | `POST /api/v1/grupos/solicitudes/{solicitudId}/resoluciones` |\n| **Permiso** | `ADMIN_PLATAFORMA` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU69-17` | Grupo ya iniciado |\n| `AP-CU68-03` | Reputacion insuficiente |\n| `AP-CU69-18` | Desbloqueo de etapa excedido |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Backoffice resuelve la propuesta vigente con motivo y separación de responsables\n\nRETIRADA en 3.1.0 (H2.S1.M8: la admision la hace el sistema): responde 410 AP-CU68-19 sin efecto.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `resolverAdmision` |\n| **Ruta** | `POST /api/v1/grupos/solicitudes/{solicitudId}/resoluciones` |\n| **Permiso** | `ADMIN_PLATAFORMA` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `410`, `200`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU69-17` | Grupo ya iniciado |\n| `AP-CU68-03` | Reputacion insuficiente |\n| `AP-CU69-18` | Desbloqueo de etapa excedido |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"decision\": \"ACEPTAR\",\n  \"motivo\": \"motivo-de-prueba\",\n  \"revisionEsperada\": 0,\n  \"propuestaId\": \"{{propuestaId}}\"\n}",
@@ -639,7 +639,7 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [200, 422];",
+              "const esperadas = [200, 410, 422];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",
@@ -1877,7 +1877,7 @@
       ]
     },
     {
-      "name": "solicitarIngresoPorEnlace · Pedir unirse al grupo con su enlace; queda PENDIENTE de que el organizador apruebe",
+      "name": "solicitarIngresoPorEnlace · Pedir unirse al grupo con su enlace; el sistema admite si cumplis los requisitos",
       "request": {
         "method": "POST",
         "header": [
@@ -1902,7 +1902,7 @@
           ],
           "variable": []
         },
-        "description": "## Pedir unirse al grupo con su enlace; queda PENDIENTE de que el organizador apruebe\n\nMismas precondiciones que postular (CU-68): KYC, restricciones, reputacion, cupos. Repetir devuelve la misma solicitud pendiente.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `solicitarIngresoPorEnlace` |\n| **Ruta** | `POST /api/v1/grupos/enlace-del-grupo/solicitudes` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU69-11` | Enlace invalido |\n| `AP-CU69-03` | Ya es participante |\n| `AP-CU68-02` | Kyc insuficiente |\n| `AP-CU68-04` | Sin cupos libres |\n| `AP-CU68-01` | Restriccion vigente |\n| `AP-CU69-17` | Grupo ya iniciado |\n| `AP-CU68-03` | Reputacion insuficiente |\n| `AP-CU69-18` | Desbloqueo de etapa excedido |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Pedir unirse al grupo con su enlace; el sistema admite si cumplis los requisitos\n\nMismas precondiciones que postular (CU-68): KYC, restricciones, reputacion, cupos. Desde 3.1.0 (H2.S1.M8) no hay aprobacion humana: cumplidas, la respuesta es `ADMITIDO` (participante pendiente de firmar el reglamento) y, si en la carrera el grupo se lleno o inicio, `RECHAZADO` con su motivo.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `solicitarIngresoPorEnlace` |\n| **Ruta** | `POST /api/v1/grupos/enlace-del-grupo/solicitudes` |\n| **Permiso** | `PARTICIPANTE` |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU69-11` | Enlace invalido |\n| `AP-CU69-03` | Ya es participante |\n| `AP-CU68-02` | Kyc insuficiente |\n| `AP-CU68-04` | Sin cupos libres |\n| `AP-CU68-01` | Restriccion vigente |\n| `AP-CU69-17` | Grupo ya iniciado |\n| `AP-CU68-03` | Reputacion insuficiente |\n| `AP-CU69-18` | Desbloqueo de etapa excedido |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"codigo\": \"111111111111111111111111111111111111.1111111111111111111111111111111111111111111111111111111111111111\",\n  \"mensaje\": \"mensaje-de-prueba\"\n}",
@@ -2069,7 +2069,7 @@
           ],
           "variable": []
         },
-        "description": "## Firmar el reglamento y ocupar un cupo usando el enlace una sola vez\n\nINTERRUPTOR `aportaya.grupos.admision.humana-obligatoria` (decision pendiente de negocio y cumplimiento): encendido (valor de produccion) esta puerta, que crea al participante ACTIVO sin expediente humano, se cierra con 422 `AP-CU69-10`; el camino es el canje de la invitacion (`canjearInvitacion`), que deja una solicitud pendiente de backoffice. Apagado conserva el comportamiento de TEST.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `aceptarInvitacionPorEnlace` |\n| **Ruta** | `POST /api/v1/grupos/invitaciones/enlace/aceptar` |\n| **Permiso** | `PARTICIPANTE` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU69-10` | Admision humana obligatoria |\n| `AP-CU69-17` | Grupo ya iniciado |\n| `AP-CU68-03` | Reputacion insuficiente |\n| `AP-CU69-18` | Desbloqueo de etapa excedido |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Firmar el reglamento y ocupar un cupo usando el enlace una sola vez\n\nRETIRADA en 3.1.0 (H2.S1.M8): esta puerta heredada de TEST creaba al participante ACTIVO sin pasar por las comprobaciones del canje. Responde 410 AP-CU69-20 sin efecto; el camino es `canjearInvitacion`, que admite por sistema.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `aceptarInvitacionPorEnlace` |\n| **Ruta** | `POST /api/v1/grupos/invitaciones/enlace/aceptar` |\n| **Permiso** | `PARTICIPANTE` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `410`, `201`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU69-10` | Admision humana obligatoria |\n| `AP-CU69-17` | Grupo ya iniciado |\n| `AP-CU68-03` | Reputacion insuficiente |\n| `AP-CU69-18` | Desbloqueo de etapa excedido |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"tokenId\": \"{{tokenId}}\",\n  \"token\": \"0000000000000000000000000000000000000000000000000000000000000000\",\n  \"hashReglamento\": \"0000000000000000000000000000000000000000000000000000000000000000\",\n  \"aceptaReglamento\": true\n}",
@@ -2088,7 +2088,7 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [201, 422];",
+              "const esperadas = [201, 410, 422];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",
@@ -2761,7 +2761,7 @@
             }
           ]
         },
-        "description": "## Aceptar o rechazar una solicitud de ingreso\n\nQuien decide es el organizador del grupo o backoffice (ADMIN_PLATAFORMA): sin propuesta del organizador no hay expediente que backoffice pueda resolver, y la solicitud quedaba sin nadie que la decidiera. Nadie decide su propia solicitud. Aceptada, EN LA MISMA TRANSACCION: se reserva un cupo libre, nace el participante pendiente de firmar el reglamento y se emite el evento. Rechazada, queda el motivo en el evento.\nINTERRUPTOR `aportaya.grupos.admision.humana-obligatoria` (decision pendiente de negocio y cumplimiento): encendido (valor de produccion) esta puerta se cierra con 422 `AP-CU68-15` y la decision del organizador pasa por `proponerAdmision`, que resuelve backoffice; apagado conserva el comportamiento de TEST.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `decidirSolicitudDeIngreso` |\n| **Ruta** | `POST /api/v1/grupos/solicitudes/{solicitudId}/decision` |\n| **Permiso** | `GRUPO_ADMINISTRAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU68-04` | Sin cupos libres |\n| `AP-CU68-08` | Solicitud no encontrada |\n| `AP-CU68-09` | Solicitud ya resuelta |\n| `AP-CU68-10` | Motivo requerido |\n| `AP-CU69-17` | Grupo ya iniciado |\n| `AP-CU68-03` | Reputacion insuficiente |\n| `AP-CU69-18` | Desbloqueo de etapa excedido |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Aceptar o rechazar una solicitud de ingreso\n\nRETIRADA en 3.1.0 (H2.S1.M8: la admision la hace el sistema al canjear una invitacion valida o usar el enlace del grupo): responde 410 AP-CU68-17 sin efecto.\n\n| | |\n| --- | --- |\n| **Servicio** | `grupos` |\n| **Operacion** | `decidirSolicitudDeIngreso` |\n| **Ruta** | `POST /api/v1/grupos/solicitudes/{solicitudId}/decision` |\n| **Permiso** | `GRUPO_ADMINISTRAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `410`, `200`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU68-04` | Sin cupos libres |\n| `AP-CU68-08` | Solicitud no encontrada |\n| `AP-CU68-09` | Solicitud ya resuelta |\n| `AP-CU68-10` | Motivo requerido |\n| `AP-CU69-17` | Grupo ya iniciado |\n| `AP-CU68-03` | Reputacion insuficiente |\n| `AP-CU69-18` | Desbloqueo de etapa excedido |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"decision\": \"ACEPTAR\",\n  \"motivo\": \"motivo-de-prueba\"\n}",
@@ -2780,7 +2780,7 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [200, 422];",
+              "const esperadas = [200, 410, 422];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",

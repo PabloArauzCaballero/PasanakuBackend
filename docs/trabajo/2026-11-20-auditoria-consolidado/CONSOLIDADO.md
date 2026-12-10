@@ -109,6 +109,35 @@ Agrupadas por punto de control real:
 | Retiro voluntario de un participante del grupo (`PENDIENTE`, nadie lo aprueba) | L3 APR-06 | ELIMINABLE o DECISIÓN REQUERIDA (A-4) |
 | Gobierno interno (tarifario por comité, ERP, publicidad, reseñas, roles internos) | L5 AP-05..10 · L4 APR-04, APR-14 | CONSERVAR (fuera del circuito); el tarifario es DECISIÓN REQUERIDA |
 
+### 5.1 Resolución del inventario (H2.S1.M8 · 2026-12-10, supuestos a confirmar con Pablo)
+
+Cada fila del §5 con su estado real, comprobado en el código (no por lo que dijo un informe). «Retirada» = la operación responde `410 Gone` sin
+efecto y el contrato se versionó (regla 98.1.3); «automática» = la hace el sistema con las mismas barreras de dinero; «conservada» = sigue
+siendo de una persona y se dice por qué.
+
+| Punto de control | Estado | Cómo se resolvió (evidencia) |
+|---|---|---|
+| Declarar el pago, subir comprobante, marcar cobrado a mano | Retirada (otra fila) | `cobroDeCuotaRetirado` 410 (D28); el pago es el QR con webhook firmado y `pagarCuotaConSaldo` (H3.S1). No hay operación de «marcar cobrado». Y el **cobro de la comisión marcado a mano** (`anotarCobroDeComision`) se retira en esta fila: tarifas 3.2.0, 410 `AP-CU31-06`; la comisión es una línea del mismo QR y se anota sola. |
+| Generar las cuotas del periodo a mano | Fuera de esta fila | `generarObligacionesDelPeriodo` sigue existiendo (`ADMIN_PLATAFORMA`); la primera cuota la crea `aportes` al consumir `grupos.grupo_iniciado` (`CU21AbrirPrimeraCuota`, R-GRP-20); no se verificó qué crea las siguientes. No está en la lista de H2.S1.M8: queda anotada, no se tocó. |
+| Admisión humana a un grupo | **Eliminada** | grupos 3.1.0: `decidirSolicitudDeIngreso` (`AP-CU68-17`), `proponerAdmision` (`AP-CU68-18`), `resolverAdmision` (`AP-CU68-19`) y `aceptarInvitacionPorEnlace` (`AP-CU69-20`) responden 410. El canje de la invitación y el enlace del grupo admiten por sistema (`CU68AceptarIngreso.admitirPorSistema`): KYC, restricción, etapa, cupos y tope se comprueban antes de consumir el enlace; si en la carrera el grupo se llena o inicia, la solicitud se rechaza por sistema con motivo. Desaparecen `admision.humana-obligatoria` y `solo-por-invitacion`; `ck_solicitud_ingreso_resuelta` ya no exige `revisada_por`. Siguen de lectura: bandeja, escaladas, cola del organizador e `historialAdmision`. |
+| Inicio del grupo y sorteo disparados a mano | Fuera de esta fila | Inicio automático: H3.S4.M2 (`InicioAutomaticoDeGrupos`). `iniciarGrupo` del organizador sigue como acto de quien administra (D25), no es una aprobación. |
+| Habilitación del organizador profesional / postulaciones | Retirada (otra fila) | D25: el organizador profesional se eliminó (H2.S1.M6, organizador 2.0.0). |
+| Autorizar la entrega (R-SEG-04) y ejecutarla a mano | **Eliminada** | entregas 4.2.0 (H3.S2.M1): `autorizarEntrega` y `emitirOrdenDesembolso` 410 (`AP-CU22-23`, `AP-CU28-25`); `ejecutarEntrega` 410 desde 2.2.0 (`AP-CU22-11`). Los cuatro ojos y el segundo factor de la entrega quedaron sin ruta que los invoque; sus ramas de dominio (`CU22LiquidarEntrega.autorizar`, `CU28EmitirDesembolso.emitir`) siguen en el código para las precondiciones de dinero que comparte el camino por sistema y se retiran junto con su prueba. **Se conserva** `anularOrdenDesembolso` (reverso de una orden viva: segundo factor y cuatro ojos). |
+| Fondeo manual de la entrega | **Eliminada** | entregas 4.3.0: `fondearPozo` (`AP-CU22-24`) y `refondearPozo` (`AP-CU22-25`) responden 410; fondea la saga `EntregaAutomatica` cuando `aportes` avisa el recaudo y un aviso nuevo completa un fondeo con faltante. |
+| Confirmación manual del desembolso | **Eliminada** | `anotarRespuestaDesembolso` 410 (`AP-CU28-08`, F1.L2.M05); la única vía a `ACREDITADA` es el aviso firmado del proveedor. |
+| Verificar la cuenta destino | Conservada | Decisión A-1 sin `D` que la resuelva: se conserva `verificarCuentaPorOperador` (segundo factor y cuatro ojos) porque 91.3.3 exige cuenta verificada antes de desembolsar y no hay verificador automático de titularidad. Supuesto a confirmar con Pablo. |
+| KYC con revisión humana | Conservada | Decisión A-1 sin `D` que la resuelva; `resolverVerificacion` sigue siendo de una persona (el proveedor automático es `KYC_VERIFICADOR_PROVEEDOR`, H3.S5.M1). Supuesto a confirmar con Pablo. |
+| Doble aprobación de retiros (ADR-049) | **Eliminada** | nucleo-financiero 2.0.0 (F2.L4.M01, D5): sin `aprobarRetiro`; todo retiro lleva step-up del socio sin umbral. Sin consumidor de `RETIRO_APROBAR`. |
+| Quién instruye el pago de un retiro autorizado | Abierta (decisión de negocio) | DECISION_REQUIRED: no hay `D` que diga quién instruye el pago; no es una aprobación humana que se pueda eliminar sin definirlo. |
+| Reembolsos, reversos y cierre de billetera | Conservadas | Con segunda persona real (H1.S2.M1): `aprobarReembolso`, `autorizarReverso`, cierre de billetera; D22 (el reembolso vuelve a la billetera). |
+| Bloqueo judicial y requerimientos | Conservados | Por norma / H1.S2.M1. |
+| Diligencia PEP, caso LFT y reporte UIF | Conservadas | Por norma (`docs/Cumplimiento.md` §2): analista distinto del revisor. |
+| Confirmación humana de acciones sensibles (R-ORG-06) | **Eliminada para entrega y cobro** | organizador 2.2.0: `EJECUTAR_ENTREGA` y `LIQUIDAR_PERIODO` ya no exigen confirmación (la tarea solo registra; la entrega la hace `entregas` por sistema y el cobro es el QR). **Se conserva** para `APLICAR_MORA` y `ESCALAR_COBRANZA` (castigan a una persona, 91.4) con `aprobarTarea`. Cobertura: no hay acción de cobertura que confirmar (la empresa no cubre nada, R-NUEVA-2). |
+| Descargo, declaración de incumplimiento, aval y restricción | Conservados / retirada | Debido proceso (91.4). El aval se retiró (D13, 410). |
+| Reemplazo de participante, disolución y devolución del fondo | Otra fila | H3.S4.M5 (votación del grupo, quórum, nunca por silencio). |
+| Retiro voluntario (`PENDIENTE`, nadie lo aprueba) | **Eliminada** (otra fila) | H3.S4.M4: se resuelve solo; quien debe no se retira (422 `AP-CU65-02`) y quien no cobró recupera lo aportado al cierre del ciclo (`CU65Retirarse`). |
+| Gobierno interno (tarifario, ERP, publicidad, reseñas, roles internos) | Conservado | Fuera del circuito del dinero; el tarifario sigue como decisión de Pablo. |
+
 ## 6. Inventario unificado de respaldo y cobertura
 
 | Qué | Origen | Clasificación |

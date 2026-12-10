@@ -15,7 +15,7 @@ secretos se cargan en el gestor de secretos del despliegue, nunca en este archiv
 | 5 | `APORTES_WEBHOOK_SECRETO` cargado desde el gestor (≥ 32 caracteres) | El servicio no arranca sin él. |
 | 6 | Límites del piloto vigentes: 10 grupos vivos, 100 personas (`PILOTO_MAX_GRUPOS`, `PILOTO_MAX_PERSONAS`) | Rechazo `AP-CU20-09` y `AP-CU01-14` (ver `docs/trabajo/2026-12-09-dec2-produccion-beta/evidencia/`). |
 | 7 | Backup verificado de la base antes de cualquier migración | `docs/operacion/backup-recovery.md`. |
-| 8 | Usuarios solo por invitación | Admisión humana obligatoria (`ADMISION_HUMANA_OBLIGATORIA=true`). |
+| 8 | Usuarios solo por invitación | Se entra solo con el enlace de invitación de un miembro y el sistema admite si se cumplen los requisitos (H2.S1.M8: ya no hay admisión humana). |
 
 ## B. Después de desplegar
 

@@ -1,0 +1,1 @@
+ck_solicitud_ingreso_resuelta => CHECK ((((estado)::text = 'PENDIENTE'::text) OR (fecha_resolucion IS NOT NULL)))

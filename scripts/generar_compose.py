@@ -234,14 +234,11 @@ DE_DESARROLLO = {
     "GMAIL_FROM_EMAIL": "",
     # identidad · codigo de correo fijo (P2, solo local/test): en desarrollo, vacio = aleatorio.
     "CODIGO_CORREO_FIJO": "",
-    # grupos · interruptores de decision pendiente: en desarrollo conservan el comportamiento de TEST.
-    "ADMISION_HUMANA_OBLIGATORIA": "false",
+    # grupos · interruptores de decision pendiente: en desarrollo conservan el comportamiento de TEST. (H2.S1.M8: sin interruptor de admision humana, ya no hay admision humana.)
     "SUSTITUCION_AUTOMATICA_ADMIN": "false",
     "SUSTITUCION_CONSUMO_HABILITADO": "false",
     # grupos · tope de participaciones vivas por persona (application.yml: ${MAXIMO_DE_PARTICIPACIONES:4}).
     "MAXIMO_DE_PARTICIPACIONES": "4",
-    # grupos · H3.S4.M1: al grupo se entra solo con la invitacion de un miembro (application.yml: ${INGRESO_SOLO_POR_INVITACION:true}).
-    "INGRESO_SOLO_POR_INVITACION": "true",
     # kyc · H3.S5.M1: proveedor automatico de identidad; `ninguno` = todo a la bandeja humana (application.yml).
     "KYC_VERIFICADOR_PROVEEDOR": "ninguno",
     # garantia · modelo A (ADR-056): APAGADO hasta la opinion de Cumplimiento (F3.S3.M7). Encendido, garantia no arranca
@@ -515,14 +512,11 @@ DE_ENTORNO = {
     "CUENTA_LOGICA_DEDUCCION_RETENCION_IMPUESTO_BOB": "${CUENTA_LOGICA_DEDUCCION_RETENCION_IMPUESTO_BOB:-}",
     "CUENTA_LOGICA_DEDUCCION_RETENCION_IMPUESTO_USD": "${CUENTA_LOGICA_DEDUCCION_RETENCION_IMPUESTO_USD:-}",
     # grupos · interruptores de decision pendiente (negocio y cumplimiento). Opcionales (`:-`): un entorno que no los
-    # carga NO deja de arrancar. TEST conserva su comportamiento (false); PRODUCCION debe fijar
-    # ADMISION_HUMANA_OBLIGATORIA=true en Coolify (el valor por omision de la aplicacion, sin variable, es true).
-    "ADMISION_HUMANA_OBLIGATORIA": "${ADMISION_HUMANA_OBLIGATORIA:-false}",
+    # carga NO deja de arrancar. (H2.S1.M8: la admision humana y su interruptor ya no existen.)
     "SUSTITUCION_AUTOMATICA_ADMIN": "${SUSTITUCION_AUTOMATICA_ADMIN:-false}",
     "SUSTITUCION_CONSUMO_HABILITADO": "${SUSTITUCION_CONSUMO_HABILITADO:-false}",
     # grupos · tope de participaciones vivas por persona; opcional, el mismo 4 que trae la aplicacion.
     "MAXIMO_DE_PARTICIPACIONES": "${MAXIMO_DE_PARTICIPACIONES:-4}",
-    "INGRESO_SOLO_POR_INVITACION": "${INGRESO_SOLO_POR_INVITACION:-true}",
     "KYC_VERIFICADOR_PROVEEDOR": "${KYC_VERIFICADOR_PROVEEDOR:-ninguno}",
     # Carril I · consumidores del circuito del dinero, ENCENDIDOS por omision (ver DE_DESARROLLO). Opcionales (`:-`).
     "CONSUMO_DE_APORTES_HABILITADO": "${CONSUMO_DE_APORTES_HABILITADO:-true}",

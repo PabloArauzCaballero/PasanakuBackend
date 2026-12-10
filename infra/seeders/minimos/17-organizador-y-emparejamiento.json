@@ -2,7 +2,7 @@
   "descripcion": "Cómo se arman los grupos nuevos y qué hace sola la plataforma. Dos catálogos que deciden efectos, y por eso son dato configurable y no constantes en el código. (H5.S1.M3, D25: el catálogo `requisito_habilitacion` salió con la habilitación del organizador profesional.)",
   "entorno": "minimo",
   "estado": "revisar con riesgos — los mínimos de reputación y las garantías económicas son decisión de política, no técnica",
-  "nota": "Ninguna acción con efecto sobre el dinero de un tercero se ejecuta sola: `requiere_confirmacion_humana` marca dónde la máquina propone y una persona decide (skill `automatizacion-tareas`).",
+  "nota": "H2.S1.M8: `requiere_confirmacion_humana` queda solo donde se castiga a una persona (mora y escalamiento a cobranza, regla 91.4). La entrega y el cobro no esperan a nadie: la entrega la hace `entregas` por sistema (H3.S2.M1) y el cobro es el QR con su webhook firmado (H3.S1). Esta tarea solo registra que paso (skill `automatizacion-tareas`).",
   "bloques": [
     {
       "tabla": "criterio_emparejamiento",
@@ -34,7 +34,7 @@
         { "codigo": "RECORDATORIO_VENCIDO_D1", "descripcion": "Avisar el día después del vencimiento, con el monto exacto y el recargo", "disparador": "CRON", "expresion_disparo": "0 14 * * *", "condicion": "obligacion.estado = 'VENCIDA' AND obligacion.dias_mora = 1", "accion": "ENVIAR_RECORDATORIO", "requiere_confirmacion_humana": false, "prioridad": 32, "activa": true },
         { "codigo": "APLICAR_MORA_DIARIA", "descripcion": "Aplicar el recargo por mora que el reglamento del grupo ya pactó", "disparador": "CRON", "expresion_disparo": "0 2 * * *", "condicion": "obligacion.estado = 'VENCIDA' AND obligacion.dias_mora > politica_mora.dias_gracia", "accion": "APLICAR_MORA", "requiere_confirmacion_humana": false, "prioridad": 20, "activa": true },
         { "codigo": "LIQUIDAR_PERIODO_CERRADO", "descripcion": "Liquidar el período: totalizar lo recaudado, la mora y las coberturas", "disparador": "EVENTO", "expresion_disparo": "periodo.cerrado", "condicion": "periodo.estado = 'CERRADO'", "accion": "LIQUIDAR_PERIODO", "requiere_confirmacion_humana": false, "prioridad": 15, "activa": true },
-        { "codigo": "PROPONER_ENTREGA_DE_TURNO", "descripcion": "Con el período liquidado y las validaciones previas en verde, dejar la entrega lista para autorizar", "disparador": "EVENTO", "expresion_disparo": "periodo.liquidado", "condicion": "validaciones_previas.todas_ok AND entrega.estado = 'PENDIENTE'", "accion": "EJECUTAR_ENTREGA", "requiere_confirmacion_humana": true, "prioridad": 5, "activa": true },
+        { "codigo": "PROPONER_ENTREGA_DE_TURNO", "descripcion": "Con el período liquidado y las validaciones previas en verde, dejar correr la entrega automática (la ejecuta entregas por sistema)", "disparador": "EVENTO", "expresion_disparo": "periodo.liquidado", "condicion": "validaciones_previas.todas_ok AND entrega.estado = 'PENDIENTE'", "accion": "EJECUTAR_ENTREGA", "requiere_confirmacion_humana": false, "prioridad": 5, "activa": true },
         { "codigo": "ESCALAR_COBRANZA_D15", "descripcion": "A los 15 días de mora, pasar la gestión a la etapa siguiente con gestor humano", "disparador": "CRON", "expresion_disparo": "0 8 * * 1-5", "condicion": "obligacion.dias_mora >= 15 AND gestion_cobranza.etapa = 'TEMPRANA'", "accion": "ESCALAR_COBRANZA", "requiere_confirmacion_humana": true, "prioridad": 40, "activa": true }
       ]
     }

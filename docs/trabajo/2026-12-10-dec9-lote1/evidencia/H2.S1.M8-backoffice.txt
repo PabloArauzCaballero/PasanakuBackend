@@ -1,0 +1,10 @@
+$ (apps/backoffice) yarn typecheck
+typecheck rc=0 lineas_de_error_TS=0
+
+$ (apps/backoffice) yarn test:front
+
+ Test Files  222 passed (222)
+      Tests  1618 passed (1618)
+   Start at  16:51:51
+   Duration  45.72s (transform 4.38s, setup 865ms, import 2.33s, tests 41.46s, environment 460ms)
+

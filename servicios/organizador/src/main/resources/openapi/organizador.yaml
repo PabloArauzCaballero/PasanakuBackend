@@ -45,7 +45,7 @@
 # CU-95 · Definir una regla de automatizacion
 #   AP-CU95-01  ACCION_NO_AUTOMATIZABLE · codigo de regla duplicado
 #   AP-CU95-02  AMBITO_AJENO           · la regla no existe. La DDL no tiene ambito: hueco H-6
-#   AP-CU95-03  CONDICION_INVALIDA     · accion sensible sin confirmacion humana (R-ORG-06)
+#   AP-CU95-03  CONDICION_INVALIDA     · accion que castiga (APLICAR_MORA, ESCALAR_COBRANZA) sin confirmacion humana (R-ORG-06, H2.S1.M8)
 #   AP-CU95-04  PRIORIDAD_DUPLICADA    · aca: disparador no admitido
 #   AP-CU95-05  SIMULACION_REQUERIDA   · aca: regla sin condicion escrita
 #   AP-CU95-06  ORGANIZADOR_SUSPENDIDO · aca: prioridad ya ocupada entre las activas
@@ -65,11 +65,17 @@
 openapi: 3.1.0
 info:
   title: organizador
-  version: 2.1.0
+  version: 2.2.0
   description: >-
     Servicio organizador. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
+
+    2.2.0 (2026-12-10) · H2.S1.M8 (supuesto a confirmar con Pablo), COMPATIBLE: R-ORG-06 (confirmacion humana de la accion
+    sensible) queda solo en las acciones que castigan a una persona (regla 91.4): `APLICAR_MORA` y `ESCALAR_COBRANZA`. `EJECUTAR_ENTREGA` y
+    `LIQUIDAR_PERIODO` ya no exigen `requiereConfirmacionHumana` (se pueden definir en false) y sus tareas nacen `PROGRAMADA`, no
+    `REQUIERE_APROBACION`: esta tarea solo REGISTRA que paso, y la entrega la hace `entregas` por sistema (H3.S2.M1) y el cobro es el QR
+    con su webhook firmado. Una regla ya guardada con `true` sigue valida. `aprobarTarea` sigue para las dos acciones que castigan.
 
     1.1.0 (2026-12-02) · EJEC-7b (B-10, regla 91.1.2): `moneda` al lado de los limites de monto que
     viajaban sin ella (ADITIVO: no se quita ni renombra nada). `Habilitacion.moneda` (requerida y
@@ -253,7 +259,7 @@ paths:
   /automatizacion/tareas/{tareaId}/aprobacion:
     post:
       operationId: aprobarTarea                 # CU-96
-      summary: La confirmacion humana que exige una accion sensible
+      summary: La confirmacion humana que exige una accion que castiga (mora, cobranza)
       parameters:
         - name: tareaId
           in: path
@@ -596,8 +602,8 @@ components:
           type: boolean
           default: false
           description: >-
-            obligatorio en true para APLICAR_MORA, EJECUTAR_ENTREGA, ESCALAR_COBRANZA y
-            LIQUIDAR_PERIODO. La regla se rechaza si viene sin el, en vez de forzarlo
+            obligatorio en true para APLICAR_MORA y ESCALAR_COBRANZA (castigan a una persona, regla 91.4);
+            EJECUTAR_ENTREGA y LIQUIDAR_PERIODO ya no lo exigen (H2.S1.M8). La regla se rechaza si viene sin el, en vez de forzarlo
             callado: forzarlo deja a quien la escribio creyendo que definio otra cosa
         prioridad:
           type: integer

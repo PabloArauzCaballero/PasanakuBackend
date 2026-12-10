@@ -86,11 +86,18 @@
 openapi: 3.1.0
 info:
   title: entregas
-  version: 4.2.0
+  version: 4.3.0
   description: >-
     Servicio entregas. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
+
+    4.3.0 (2026-12-10) · H2.S1.M8 (supuesto a confirmar con Pablo), RETIRO por convivencia agotada (regla 98.1.3): `fondearPozo`
+    y `refondearPozo` quedan `deprecated` y responden 410 sin efecto (AP-CU22-24, AP-CU22-25). El fondeo ya no es un acto de
+    operador: lo hace la saga `EntregaAutomatica` cuando `aportes` avisa el recaudo (`aportes.periodo_recaudado`), y un aviso
+    nuevo completa el fondeo que tenia faltante. El caso de uso `CU22EntregarPozoCompleto` sigue siendo el mismo, invocado por el sistema, con
+    las mismas barreras de dinero. El cuerpo de `fondearPozo` pasa a opcional para que un cliente viejo reciba el 410 y no un 400.
+    Los esquemas no cambian; se retiraran con los cuerpos cuando el backoffice deje de llamar las operaciones.
 
     4.2.0 (2026-12-10) · H3.S2.M1 (supuesto a confirmar con Pablo), RETIRO por convivencia agotada (regla 98.1.3, mismo
     criterio que 2.1.0 y 2.2.0): `autorizarEntrega` y `emitirOrdenDesembolso` quedan `deprecated` y responden 410 sin
@@ -1069,8 +1076,12 @@ paths:
   /entregas/pozo-completo:
     post:
       operationId: fondearPozo                  # CU-22 pozo completo
+      deprecated: true
       summary: Fondear el pozo completo del turno
       description: >-
+        RETIRADA en 4.3.0 (H2.S1.M8: el fondeo lo hace la saga automatica al avisar `aportes` el recaudo): responde 410
+        AP-CU22-24 sin efecto.
+
         Recibir mesa es recibir el pozo completo. El pedido trae SOLO identificadores:
         el pozo y lo confirmado los afirma `aportes`. Si falta plata, la entrega queda
         BLOQUEADA conservando el pozo como principal y el faltante como deuda pendiente,
@@ -1081,11 +1092,14 @@ paths:
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
       requestBody:
-        required: true
+        required: false
         content:
           application/json:
             schema: { $ref: '#/components/schemas/EntradaFondeoDelPozo' }
       responses:
+        '410':
+          $ref: '#/components/responses/Retirada'
+          # AP-CU22-24
         '201':
           description: Fondeo registrado (FONDEADO o CON_PENDIENTE)
           content:
@@ -1101,8 +1115,12 @@ paths:
   /entregas/{entregaId}/refondeo:
     post:
       operationId: refondearPozo                # CU-22 pozo completo (2.4.0, R4-17)
+      deprecated: true
       summary: Volver a medir el pozo de una entrega con faltante
       description: >-
+        RETIRADA en 4.3.0 (H2.S1.M8: un aviso nuevo de `aportes` completa el fondeo con faltante, sin operador): responde
+        410 AP-CU22-25 sin efecto.
+
         Escritura EXPLICITA, separada de la lectura (`consultarEntrega` lee el fondeo sin efectos).
         Vuelve a preguntarle a `aportes` y, si el fondeo tenia faltante, lo completa (la entrega se
         destraba con su fila de historial) o actualiza las cifras si sigue faltando. Sobre un fondeo
@@ -1117,6 +1135,9 @@ paths:
           schema: { type: string, format: uuid }
         - $ref: '#/components/parameters/ClaveIdempotencia'
       responses:
+        '410':
+          $ref: '#/components/responses/Retirada'
+          # AP-CU22-25
         '200':
           description: El fondeo despues del refondeo (FONDEADO o CON_PENDIENTE)
           content:

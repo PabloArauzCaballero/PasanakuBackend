@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.entregas.web.FondeoDelPozoWebTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-10T16:32:23.778Z" hostname="vm" time="3.968">
+  <properties/>
+  <testcase name="403 sin el permiso y 401 sin sesion: la guardia sigue antes del 410; el caso de uso no se invoca" classname="bo.aportaya.entregas.web.FondeoDelPozoWebTest" time="0.228"/>
+  <testcase name="H2.S1.M8 · con el permiso, fondear responde 410 AP-CU22-24 y no llega al caso de uso: fondea el sistema" classname="bo.aportaya.entregas.web.FondeoDelPozoWebTest" time="0.357"/>
+  <system-out><![CDATA[16:32:23.908 [Test worker] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [bo.aportaya.entregas.web.FondeoDelPozoWebTest]: FondeoDelPozoWebTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+16:32:24.126 [Test worker] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration bo.aportaya.entregas.Aplicacion for test class bo.aportaya.entregas.web.FondeoDelPozoWebTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.5.16)
+
+2026-12-10 16:32:24.865 [background-preinit] INFO  o.h.validator.internal.util.Version [app=entregas traza=sin-traza cu= usr=] - HV000001: Hibernate Validator 8.0.3.Final
+2026-12-10 16:32:24.940 [Test worker] INFO  b.a.e.web.FondeoDelPozoWebTest [app=entregas traza=sin-traza cu= usr=] - Starting FondeoDelPozoWebTest using Java 21.0.13.1 with PID 25546 (started by root in /home/user/wt/servicios/entregas)
+2026-12-10 16:32:24.943 [Test worker] DEBUG b.a.e.web.FondeoDelPozoWebTest [app=entregas traza=sin-traza cu= usr=] - Running with Spring Boot v3.5.16, Spring v6.2.19
+2026-12-10 16:32:24.944 [Test worker] INFO  b.a.e.web.FondeoDelPozoWebTest [app=entregas traza=sin-traza cu= usr=] - No active profile set, falling back to 1 default profile: "default"
+2026-12-10 16:32:27.105 [Test worker] DEBUG b.a.p.web.traza.FiltroDeTraza [app=entregas traza=sin-traza cu= usr=] - Filter 'bo.aportaya.plataforma.web.traza.FiltroDeTraza' configured for use
+2026-12-10 16:32:27.111 [Test worker] INFO  o.s.b.t.m.w.SpringBootMockServletContext [app=entregas traza=sin-traza cu= usr=] - Initializing Spring TestDispatcherServlet ''
+2026-12-10 16:32:27.112 [Test worker] INFO  o.s.t.w.s.TestDispatcherServlet [app=entregas traza=sin-traza cu= usr=] - Initializing Servlet ''
+2026-12-10 16:32:27.114 [Test worker] INFO  o.s.t.w.s.TestDispatcherServlet [app=entregas traza=sin-traza cu= usr=] - Completed initialization in 1 ms
+2026-12-10 16:32:27.147 [Test worker] INFO  b.a.e.web.FondeoDelPozoWebTest [app=entregas traza=sin-traza cu= usr=] - Started FondeoDelPozoWebTest in 2.901 seconds (process running for 5.5)
+2026-12-10 16:32:27.234 [Test worker] INFO  b.a.p.web.seguridad.LoQueEstaAbierto [app=entregas traza=3c00cd75-2379-4ceb-96e1-f0e664c8bf27 cu= usr=] - Rutas sin sesion (0): ninguna
+2026-12-10 16:32:27.242 [Test worker] INFO  b.a.p.web.seguridad.GuardiaDePermiso [app=entregas traza=3c00cd75-2379-4ceb-96e1-f0e664c8bf27 cu= usr=] - acceso denegado: el rol ORGANIZADOR no tiene ENTREGA_EJECUTAR
+2026-12-10 16:32:27.670 [Test worker] INFO  b.a.p.w.e.ManejadorGlobalDeErrores [app=entregas traza=d700b7a2-0310-4e0f-98b6-be579e58d5ec cu= usr=] - operacion retirada AP-CU22-24
+2026-12-10 16:32:27.742 [Test worker] INFO  b.a.p.w.e.ManejadorGlobalDeErrores [app=entregas traza=dcda7934-686d-4f6c-ab73-27bd45855c4c cu= usr=] - operacion retirada AP-CU22-24
+]]></system-out>
+  <system-err><![CDATA[16:32:24,705 |-WARN in ch.qos.logback.core.joran.action.ConversionRuleAction - [converterClass] attribute is deprecated and replaced by [class]. See element [conversionRule] near line 4
+16:32:24,706 |-WARN in ch.qos.logback.core.joran.action.ConversionRuleAction - [converterClass] attribute is deprecated and replaced by [class]. See element [conversionRule] near line 6
+16:32:24,759 |-WARN in ch.qos.logback.classic.model.processor.ConfigurationModelHandlerFull - Missing watchable .xml or .properties files.
+16:32:24,759 |-WARN in ch.qos.logback.classic.model.processor.ConfigurationModelHandlerFull - Watching .xml files requires that the main configuration file is reachable as a URL
+16:32:24,800 |-WARN in ch.qos.logback.core.model.processor.AppenderModelHandler - Appender named [ESTRUCTURADO] not referenced. Skipping further processing.
+]]></system-err>
+</testsuite>

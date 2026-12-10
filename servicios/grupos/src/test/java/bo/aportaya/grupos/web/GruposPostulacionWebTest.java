@@ -19,8 +19,6 @@ import bo.aportaya.grupos.aplicacion.Consultas;
 import bo.aportaya.grupos.dominio.puertos.HechosDeOtrosServicios;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
-import java.math.BigDecimal;
-import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -47,7 +45,6 @@ import org.springframework.test.web.servlet.MockMvc;
         properties = {
             "aportaya.tarifas.codigo-tarifario=TAR-2026",
             "aportaya.grupo.afinidad-neutra=0.50",
-            "aportaya.grupos.ingreso.solo-por-invitacion=false",
             "aportaya.grupo.servicio-de-licencia=http://cumplimiento:8080",
             "aportaya.grupo.tope-de-reenvios-de-invitacion=3",
         })
@@ -111,35 +108,17 @@ class GruposPostulacionWebTest {
     class Postular {
 
         @Test
-        @DisplayName("CU-68 · 201 con el puntaje y LOS MOTIVOS: un rechazo sin motivos no se discute")
-        void postulacionConMotivos() throws Exception {
-            // Los tres hechos que la pagina resuelve ANTES de llamar al caso de uso: la
-            // politica del grupo, la restriccion del postulante y su reputacion. Ninguno
-            // sale del cuerpo.
-            when(consultas.politicaDelGrupo(any(), any()))
-                    .thenReturn(java.util.Optional.of(new bo.aportaya.grupos.dominio.PoliticaDelGrupo(
-                            "ESTANDAR", 60, new BigDecimal("0.66"), 2)));
-            when(afuera.restriccion(any())).thenReturn(new HechosDeOtrosServicios.Restriccion(false, BigDecimal.ZERO));
-            when(afuera.reputacion(any()))
-                    .thenReturn(new HechosDeOtrosServicios.Reputacion(true, new BigDecimal("87")));
-            when(afuera.morososDelGrupo(any())).thenReturn(0);
-
-            when(cu68.postular(any(), any()))
-                    .thenReturn(new CU68Postular.SalidaPostulacion(
-                            SOLICITUD,
-                            new BigDecimal("72.50"),
-                            List.of("reputacion suficiente", "sin restriccion vigente")));
-
+        @DisplayName(
+                "CU-68 · 422 AP-CU68-16: postular directo no existe (H2.S1.M8): sin admision humana nadie resolveria la solicitud")
+        void postulacionDirectaCerrada() throws Exception {
             mvc.perform(post("/grupos/{id}/postulaciones", GRUPO)
                             .with(Sesiones.como("PARTICIPANTE"))
                             .header("Idempotency-Key", CLAVE)
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("{\"cuposSolicitados\":1,\"mensaje\":\"Me lo recomendo una vecina\"}"))
-                    .andExpect(status().isCreated())
-                    .andExpect(jsonPath("$.solicitudId").value(SOLICITUD.toString()))
-                    // Cadena decimal: es un puntaje con el que se decide sobre personas.
-                    .andExpect(jsonPath("$.puntaje").value("72.50"))
-                    .andExpect(jsonPath("$.motivos[0]").value("reputacion suficiente"));
+                    .andExpect(status().isUnprocessableEntity())
+                    .andExpect(jsonPath("$.codigo").value("AP-CU68-16"));
+            org.mockito.Mockito.verifyNoInteractions(cu68);
         }
 
         @Test

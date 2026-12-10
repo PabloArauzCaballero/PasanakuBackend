@@ -89,7 +89,7 @@ class CU96Test extends BaseDeOrganizador {
     @DisplayName(
             "Dada una tarea que exige confirmación humana · Cuando nadie confirma dentro del plazo · Entonces queda CADUCADA y no se ejecuta")
     void criterio2() {
-        Caso c = caso("EJECUTAR_ENTREGA", true, 62);
+        Caso c = caso("ESCALAR_COBRANZA", true, 62);
         SalidaProgramacion tarea = transaccion.execute(
                 t -> tareaCU.programar(new EntradaProgramacion(c.reglaId(), c.grupoId(), cuando()), c.ctx()));
 
@@ -107,6 +107,29 @@ class CU96Test extends BaseDeOrganizador {
                 .hasMessageContaining("espera confirmacion humana");
         assertThat(contar("SELECT count(*)::int FROM organizador.ejecucion_tarea WHERE tarea_id = ?", tarea.tareaId()))
                 .isZero();
+    }
+
+    @Test
+    @DisplayName(
+            "Dada una tarea de EJECUTAR_ENTREGA o LIQUIDAR_PERIODO · Cuando se programa · Entonces nace PROGRAMADA y se registra su ejecución sin aprobación de nadie")
+    void entregaYCobroSinAprobacion() {
+        int prioridad = 64;
+        for (String accion : new String[] {"EJECUTAR_ENTREGA", "LIQUIDAR_PERIODO"}) {
+            Caso c = caso(accion, false, prioridad++);
+            SalidaProgramacion tarea = transaccion.execute(
+                    t -> tareaCU.programar(new EntradaProgramacion(c.reglaId(), c.grupoId(), cuando()), c.ctx()));
+
+            assertThat(tarea.estado()).as(accion).isEqualTo("PROGRAMADA");
+            var ejecucion = transaccion.execute(t -> tareaCU.anotarEjecucion(
+                    new EntradaEjecucion(tarea.tareaId(), arranco(), "EXITO", 1, "{}", null), c.ctx()));
+            assertThat(ejecucion.estadoDeLaTarea()).as(accion).isEqualTo("COMPLETADA");
+            // Sin aprobacion de nadie: no hay evento de tarea aprobada.
+            assertThat(contar(
+                            "SELECT count(*)::int FROM organizador.evento_dominio WHERE tipo = ? AND agregado_id = ?",
+                            "organizador.tarea_aprobada",
+                            tarea.tareaId()))
+                    .isZero();
+        }
     }
 
     @Test

@@ -1,0 +1,48 @@
+{
+  "servicio": "garantia",
+  "operacion": "consultarAtrasosDelGrupo",
+  "metodo": "get",
+  "ruta": "/incumplimientos/grupos/{grupoId}/atrasos",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "grupoId": "adbf9f4f-e922-4d17-849d-125896e22c66",
+        "atrasos": [
+          {
+            "obligacionId": "be516906-8db4-49da-83e5-50dc4c05a2e0",
+            "resolucion": "EN_PROCESO"
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "grupoId": "adbf9f4f-e922-4d17-849d-125896e22c66",
+        "atrasos": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "grupoId": "adbf9f4f-e922-4d17-849d-125896e22c66",
+        "atrasos": [
+          {
+            "obligacionId": "be516906-8db4-49da-83e5-50dc4c05a2e0",
+            "resolucion": "EN_PROCESO"
+          }
+        ]
+      }
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU74-22",
+        "mensaje": "La operación fue rechazada por la regla AP-CU74-22.",
+        "detalle": {},
+        "trazaId": "traza-consultarAtrasosDelGrupo-rechazo"
+      }
+    }
+  }
+}

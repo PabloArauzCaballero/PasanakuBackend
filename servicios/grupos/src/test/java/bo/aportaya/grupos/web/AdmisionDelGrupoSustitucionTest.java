@@ -40,11 +40,7 @@ class AdmisionDelGrupoSustitucionTest {
     void armar() {
         sustitucion = mock(SustituirAdministrador.class);
         afuera = mock(HechosDeOtrosServicios.class);
-        adaptador = new AdmisionDelGrupo(
-                mock(CU68AceptarIngreso.class),
-                sustitucion,
-                afuera,
-                mock(bo.aportaya.grupos.aplicacion.Consultas.class));
+        adaptador = new AdmisionDelGrupo(mock(CU68AceptarIngreso.class), sustitucion, afuera);
         backoffice = ContextoSesion.de(
                 UUID.randomUUID(), "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
         cuerpo = new EntradaSustitucionAdministrador();

@@ -1,0 +1,23 @@
+$ python3 -I scripts/verificar_boveda.py (cola)
+  OK    · ninguna cifra desfasada en los planes 
+          cifras vigentes: 137 casos de uso · 376 tablas · 355 entidades · 224 restricciones · 66 ADR
+
+TODO OK
+
+$ python3 -I scripts/verificar_criterios.py
+casos de uso implementados y verificados: 127
+pendientes de implementar (10): CU-05 (identidad), CU-23 (garantia), CU-26 (garantia), CU-51 (aportes), CU-57 (nucleo-financiero), CU-60 (grupos), CU-62 (grupos), CU-90 (organizador) …
+Sin divergencias entre la boveda y el codigo.
+
+$ python3 -I scripts/verificar_matriz_negativa.py (rc)
+rc=0
+entregas             con= 13 huecos=  0
+grupos               con= 25 huecos=  0
+organizador          con= 18 huecos=  0
+tarifas              con= 10 huecos=  0
+TOTAL con=306 huecos=1
+
+$ ./gradlew spotlessApply testBarrido --continue
+BUILD SUCCESSFUL in 15s
+251 actionable tasks: 14 executed, 237 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.1/userguide/configuration_cache_enabling.html

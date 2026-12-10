@@ -17450,7 +17450,7 @@
     "modulo": "src",
     "cu": null,
     "proposito": "Fondear el pozo completo del turno",
-    "explicacionNegocio": "Recibir mesa es recibir el pozo completo. El pedido trae SOLO identificadores: el pozo y lo confirmado los afirma `aportes`. Si falta plata, la entrega queda BLOQUEADA conservando el pozo como principal y el faltante como deuda pendiente, y se abre una incidencia critica; la cubre el fondo del grupo (F3.L2.M05). La empresa no cubre nada (F2.L2.M01): la respuesta ya no lleva `cubiertoEmpresa`. Desde 2.4.0 (R4-17) repetir este pedido sobre un turno ya fondeado DEVUELVE el fondeo guardado (200, esNuevo=false) y NO reescribe nada; completar un fondeo con faltante es `refondearPozo`.",
+    "explicacionNegocio": "RETIRADA en 4.3.0 (H2.S1.M8: el fondeo lo hace la saga automatica al avisar `aportes` el recaudo): responde 410 AP-CU22-24 sin efecto.\nRecibir mesa es recibir el pozo completo. El pedido trae SOLO identificadores: el pozo y lo confirmado los afirma `aportes`. Si falta plata, la entrega queda BLOQUEADA conservando el pozo como principal y el faltante como deuda pendiente, y se abre una incidencia critica; la cubre el fondo del grupo (F3.L2.M05). La empresa no cubre nada (F2.L2.M01): la respuesta ya no lleva `cubiertoEmpresa`. Desde 2.4.0 (R4-17) repetir este pedido sobre un turno ya fondeado DEVUELVE el fondeo guardado (200, esNuevo=false) y NO reescribe nada; completar un fondeo con faltante es `refondearPozo`.",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -17656,7 +17656,7 @@
     "modulo": "src",
     "cu": null,
     "proposito": "Volver a medir el pozo de una entrega con faltante",
-    "explicacionNegocio": "Escritura EXPLICITA, separada de la lectura (`consultarEntrega` lee el fondeo sin efectos). Vuelve a preguntarle a `aportes` y, si el fondeo tenia faltante, lo completa (la entrega se destraba con su fila de historial) o actualiza las cifras si sigue faltando. Sobre un fondeo ya completo devuelve el guardado sin cambiarlo. Sobre una entrega AUTORIZADA o mas alla responde AP-CU22-17: el monto ya firmado no se rehace. Deja el evento `entregas.pozo_refondeado` con las cifras de antes y despues y quien lo pidio. Idempotente por estado: repetirlo con o sin la misma clave no escribe dos veces. Exige ENTREGA_EJECUTAR.",
+    "explicacionNegocio": "RETIRADA en 4.3.0 (H2.S1.M8: un aviso nuevo de `aportes` completa el fondeo con faltante, sin operador): responde 410 AP-CU22-25 sin efecto.\nEscritura EXPLICITA, separada de la lectura (`consultarEntrega` lee el fondeo sin efectos). Vuelve a preguntarle a `aportes` y, si el fondeo tenia faltante, lo completa (la entrega se destraba con su fila de historial) o actualiza las cifras si sigue faltando. Sobre un fondeo ya completo devuelve el guardado sin cambiarlo. Sobre una entrega AUTORIZADA o mas alla responde AP-CU22-17: el monto ya firmado no se rehace. Deja el evento `entregas.pozo_refondeado` con las cifras de antes y despues y quien lo pidio. Idempotente por estado: repetirlo con o sin la misma clave no escribe dos veces. Exige ENTREGA_EJECUTAR.",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -23175,8 +23175,8 @@
     "operationId": "canjearInvitacion",
     "modulo": "src",
     "cu": null,
-    "proposito": "Canjear invitación y solicitar ingreso sin activar membresía",
-    "explicacionNegocio": "Canjear invitación y solicitar ingreso sin activar membresía",
+    "proposito": "Canjear la invitación; el sistema admite si cumplís los requisitos del grupo",
+    "explicacionNegocio": "Canjear la invitación; el sistema admite si cumplís los requisitos del grupo",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -23233,8 +23233,32 @@
           "nombre": "estado",
           "tipo": "string",
           "requerido": true,
-          "validacion": "@NotNull / Requerido; Valores: PENDIENTE_BACKOFFICE",
-          "descripcion": "Campo estado de la operación"
+          "validacion": "@NotNull / Requerido; Valores: ADMITIDO, RECHAZADO, PENDIENTE_BACKOFFICE",
+          "descripcion": "PENDIENTE_BACKOFFICE ya no se emite (3.1.0)"
+        },
+        {
+          "nombre": "participanteId",
+          "tipo": "['string', 'null'] (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Solo con ADMITIDO"
+        },
+        {
+          "nombre": "cupoId",
+          "tipo": "['string', 'null'] (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Solo con ADMITIDO"
+        },
+        {
+          "nombre": "motivo",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Máx: 200",
+          "descripcion": "Solo con RECHAZADO"
         }
       ]
     },
@@ -23245,7 +23269,10 @@
     },
     "payloadRespuesta": {
       "solicitudId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "estado": "PENDIENTE_BACKOFFICE"
+      "estado": "ADMITIDO",
+      "participanteId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "cupoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "motivo": "valor"
     },
     "flujo": {
       "id": "administracion-usuarios-y-permisos",
@@ -23749,7 +23776,7 @@
     "modulo": "src",
     "cu": null,
     "proposito": "El administrador propone aceptar o rechazar; no activa la membresía",
-    "explicacionNegocio": "El administrador propone aceptar o rechazar; no activa la membresía",
+    "explicacionNegocio": "RETIRADA en 3.1.0 (H2.S1.M8: la admision la hace el sistema): responde 410 AP-CU68-18 sin efecto.",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -23975,7 +24002,7 @@
     "modulo": "src",
     "cu": null,
     "proposito": "Backoffice resuelve la propuesta vigente con motivo y separación de responsables",
-    "explicacionNegocio": "Backoffice resuelve la propuesta vigente con motivo y separación de responsables",
+    "explicacionNegocio": "RETIRADA en 3.1.0 (H2.S1.M8: la admision la hace el sistema): responde 410 AP-CU68-19 sin efecto.",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -25853,8 +25880,8 @@
     "operationId": "solicitarIngresoPorEnlace",
     "modulo": "src",
     "cu": "CU-68",
-    "proposito": "Pedir unirse al grupo con su enlace; queda PENDIENTE de que el organizador apruebe",
-    "explicacionNegocio": "Mismas precondiciones que postular (CU-68): KYC, restricciones, reputacion, cupos. Repetir devuelve la misma solicitud pendiente.",
+    "proposito": "Pedir unirse al grupo con su enlace; el sistema admite si cumplis los requisitos",
+    "explicacionNegocio": "Mismas precondiciones que postular (CU-68): KYC, restricciones, reputacion, cupos. Desde 3.1.0 (H2.S1.M8) no hay aprobacion humana: cumplidas, la respuesta es `ADMITIDO` (participante pendiente de firmar el reglamento) y, si en la carrera el grupo se lleno o inicio, `RECHAZADO` con su motivo.",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -25914,8 +25941,32 @@
           "nombre": "estado",
           "tipo": "string",
           "requerido": true,
-          "validacion": "@NotNull / Requerido; Valores: PENDIENTE",
-          "descripcion": "Campo estado de la operación"
+          "validacion": "@NotNull / Requerido; Valores: ADMITIDO, RECHAZADO, PENDIENTE",
+          "descripcion": "PENDIENTE ya no se emite (3.1.0)"
+        },
+        {
+          "nombre": "participanteId",
+          "tipo": "['string', 'null'] (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Solo con ADMITIDO"
+        },
+        {
+          "nombre": "cupoId",
+          "tipo": "['string', 'null'] (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Solo con ADMITIDO"
+        },
+        {
+          "nombre": "motivo",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Máx: 200",
+          "descripcion": "Solo con RECHAZADO"
         }
       ]
     },
@@ -25926,7 +25977,10 @@
     "payloadRespuesta": {
       "solicitudId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "grupoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "estado": "PENDIENTE"
+      "estado": "ADMITIDO",
+      "participanteId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "cupoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "motivo": "valor"
     },
     "flujo": {
       "id": "administracion-usuarios-y-permisos",
@@ -26117,7 +26171,7 @@
     "modulo": "src",
     "cu": null,
     "proposito": "Firmar el reglamento y ocupar un cupo usando el enlace una sola vez",
-    "explicacionNegocio": "INTERRUPTOR `aportaya.grupos.admision.humana-obligatoria` (decision pendiente de negocio y cumplimiento): encendido (valor de produccion) esta puerta, que crea al participante ACTIVO sin expediente humano, se cierra con 422 `AP-CU69-10`; el camino es el canje de la invitacion (`canjearInvitacion`), que deja una solicitud pendiente de backoffice. Apagado conserva el comportamiento de TEST.",
+    "explicacionNegocio": "RETIRADA en 3.1.0 (H2.S1.M8): esta puerta heredada de TEST creaba al participante ACTIVO sin pasar por las comprobaciones del canje. Responde 410 AP-CU69-20 sin efecto; el camino es `canjearInvitacion`, que admite por sistema.",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -27165,7 +27219,7 @@
     "modulo": "src",
     "cu": null,
     "proposito": "Aceptar o rechazar una solicitud de ingreso",
-    "explicacionNegocio": "Quien decide es el organizador del grupo o backoffice (ADMIN_PLATAFORMA): sin propuesta del organizador no hay expediente que backoffice pueda resolver, y la solicitud quedaba sin nadie que la decidiera. Nadie decide su propia solicitud. Aceptada, EN LA MISMA TRANSACCION: se reserva un cupo libre, nace el participante pendiente de firmar el reglamento y se emite el evento. Rechazada, queda el motivo en el evento.\nINTERRUPTOR `aportaya.grupos.admision.humana-obligatoria` (decision pendiente de negocio y cumplimiento): encendido (valor de produccion) esta puerta se cierra con 422 `AP-CU68-15` y la decision del organizador pasa por `proponerAdmision`, que resuelve backoffice; apagado conserva el comportamiento de TEST.",
+    "explicacionNegocio": "RETIRADA en 3.1.0 (H2.S1.M8: la admision la hace el sistema al canjear una invitacion valida o usar el enlace del grupo): responde 410 AP-CU68-17 sin efecto.",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -50934,7 +50988,7 @@
           "tipo": "boolean",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "obligatorio en true para APLICAR_MORA, EJECUTAR_ENTREGA, ESCALAR_COBRANZA y LIQUIDAR_PERIODO. La regla se rechaza si viene sin el, en vez de forzarlo callado: forzarlo deja a quien la escribio creyendo que definio otra cosa"
+          "descripcion": "obligatorio en true para APLICAR_MORA y ESCALAR_COBRANZA (castigan a una persona, regla 91.4); EJECUTAR_ENTREGA y LIQUIDAR_PERIODO ya no lo exigen (H2.S1.M8). La regla se rechaza si viene sin el, en vez de forzarlo callado: forzarlo deja a quien la escribio creyendo que definio otra cosa"
         },
         {
           "nombre": "prioridad",
@@ -51280,8 +51334,8 @@
     "operationId": "aprobarTarea",
     "modulo": "src",
     "cu": null,
-    "proposito": "La confirmacion humana que exige una accion sensible",
-    "explicacionNegocio": "La confirmacion humana que exige una accion sensible",
+    "proposito": "La confirmacion humana que exige una accion que castiga (mora, cobranza)",
+    "explicacionNegocio": "La confirmacion humana que exige una accion que castiga (mora, cobranza)",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "CRITICO",
@@ -63366,7 +63420,7 @@
     "modulo": "src",
     "cu": null,
     "proposito": "Registrar el resultado de un intento de cobro",
-    "explicacionNegocio": "El cobro lo ejecuta quien mueve el dinero (invariante 12). Aca se anota que paso: tres fallos y el devengo va a cuenta por cobrar, sin borrarse. La deuda no desaparece porque el debito falle.",
+    "explicacionNegocio": "RETIRADA en 3.2.0 (H2.S1.M8: la comision es una linea del QR del aporte y se anota sola al cobrarse): responde 410 AP-CU31-06 sin efecto.\nEl cobro lo ejecuta quien mueve el dinero (invariante 12). Aca se anota que paso: tres fallos y el devengo va a cuenta por cobrar, sin borrarse. La deuda no desaparece porque el debito falle.",
     "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "CRITICO",

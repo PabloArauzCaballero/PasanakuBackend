@@ -13,21 +13,19 @@ import bo.aportaya.grupos.aplicacion.CU69Enlace;
 import bo.aportaya.grupos.aplicacion.CU69Invitar;
 import bo.aportaya.grupos.aplicacion.Consultas;
 import bo.aportaya.grupos.dominio.puertos.HechosDeOtrosServicios;
-import bo.aportaya.grupos.web.generado.modelo.EntradaAceptacionInvitacion;
 import bo.aportaya.grupos.web.generado.modelo.EntradaEnlaceInvitacion;
 import bo.aportaya.grupos.web.generado.modelo.EntradaInvitacion;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
-import jakarta.servlet.http.HttpServletRequest;
 import java.math.BigDecimal;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
-/** Las decisiones entre servicios ocurren antes de aceptar la invitación. */
+/** Las decisiones entre servicios ocurren antes de emitir y de mostrar la invitación (aceptar por enlace se retiró en 3.1.0). */
 class InvitacionesWebTest {
     private static final String TELEFONO = "+59176543210";
     private static final String SECRETO = "a".repeat(64);
@@ -44,8 +42,7 @@ class InvitacionesWebTest {
     private final Consultas consultas = mock(Consultas.class);
     private final HechosDeOtrosServicios afuera = mock(HechosDeOtrosServicios.class);
     private final SesionDeLaPeticion sesion = mock(SesionDeLaPeticion.class);
-    private final HttpServletRequest peticion = mock(HttpServletRequest.class);
-    private final InvitacionesWeb web = new InvitacionesWeb(invitar, enlaces, consultas, afuera, sesion, peticion, 3);
+    private final InvitacionesWeb web = new InvitacionesWeb(invitar, enlaces, consultas, afuera, sesion, 3);
 
     @BeforeEach
     void sesionAutenticada() {
@@ -99,50 +96,6 @@ class InvitacionesWebTest {
         var salida = web.consultar(cuerpo);
         assertThat(salida.getGrupoId()).isEqualTo(grupoId);
         assertThat(salida.getReglamento()).isEqualTo("Reglamento visible");
-    }
-
-    @Test
-    void aceptarExigeTokenRestriccionReputacionYReglamento() {
-        when(enlaces.datosDe(tokenId, ctx)).thenReturn(detalle());
-        var cuerpo = new EntradaAceptacionInvitacion(tokenId, SECRETO, "hash", true);
-
-        assertThatThrownBy(() -> web.aceptar(CLAVE, cuerpo))
-                .isInstanceOf(ErrorDeNegocio.class)
-                .hasMessageContaining("ya no es valida");
-
-        when(afuera.enlaceDeInvitacionValido(tokenId, SECRETO, TELEFONO, "BASICO"))
-                .thenReturn(true);
-        when(afuera.restriccion(usuarioId)).thenReturn(new HechosDeOtrosServicios.Restriccion(true, BigDecimal.TEN));
-        assertThatThrownBy(() -> web.aceptar(CLAVE, cuerpo))
-                .isInstanceOf(ErrorDeNegocio.class)
-                .hasMessageContaining("restricción");
-
-        when(afuera.restriccion(usuarioId)).thenReturn(new HechosDeOtrosServicios.Restriccion(false, BigDecimal.ZERO));
-        // Etapa minima del grupo (2026-10-30): MEDIA. Con 499.99 se esta en BAJA y no se entra.
-        when(consultas.condicionesDeIngreso(grupoId, ctx))
-                .thenReturn(EtapasDePrueba.grupo(grupoId, EtapasDePrueba.MEDIA, 3, "10.00"));
-        when(afuera.etapaDe(usuarioId)).thenReturn(EtapasDePrueba.con("499.99"));
-        assertThatThrownBy(() -> web.aceptar(CLAVE, cuerpo))
-                .isInstanceOf(ErrorDeNegocio.class)
-                .hasMessageContaining("etapa")
-                .satisfies(e -> {
-                    assertThat(((ErrorDeNegocio) e).codigo().valor()).isEqualTo("AP-CU68-03");
-                    assertThat(((ErrorDeNegocio) e).detalle()).containsEntry("etapaMinima", "MEDIA");
-                });
-
-        when(afuera.etapaDe(usuarioId)).thenReturn(EtapasDePrueba.con("500.00"));
-        when(afuera.reputacion(usuarioId)).thenReturn(new HechosDeOtrosServicios.Reputacion(true, BigDecimal.TEN));
-        cuerpo.setAceptaReglamento(false);
-        assertThatThrownBy(() -> web.aceptar(CLAVE, cuerpo))
-                .isInstanceOf(ErrorDeNegocio.class)
-                .hasMessageContaining("reglamento");
-
-        cuerpo.setAceptaReglamento(true);
-        UUID participanteId = UUID.randomUUID();
-        when(peticion.getRemoteAddr()).thenReturn("127.0.0.1");
-        when(enlaces.aceptar(tokenId, CLAVE, "hash", "127.0.0.1", BigDecimal.TEN, ctx))
-                .thenReturn(new CU69Enlace.Aceptada(grupoId, participanteId));
-        assertThat(web.aceptar(CLAVE, cuerpo).getParticipanteId()).isEqualTo(participanteId);
     }
 
     private CU69Enlace.Detalle detalle() {

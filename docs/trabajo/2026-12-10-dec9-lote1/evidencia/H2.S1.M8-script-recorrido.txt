@@ -1,0 +1,2 @@
+$ python3 -m py_compile scripts/ciclo_central_recorrido.py
+rc=0

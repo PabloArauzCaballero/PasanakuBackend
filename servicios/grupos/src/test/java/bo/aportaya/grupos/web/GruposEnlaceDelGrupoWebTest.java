@@ -42,7 +42,6 @@ import org.springframework.test.web.servlet.MockMvc;
             "aportaya.grupo.afinidad-neutra=0.50",
             "aportaya.grupo.servicio-de-licencia=http://cumplimiento:8080",
             "aportaya.grupo.tope-de-reenvios-de-invitacion=3",
-            "aportaya.grupos.admision.humana-obligatoria=false",
         })
 @MockitoBean(
         types = {
@@ -68,6 +67,9 @@ class GruposEnlaceDelGrupoWebTest {
 
     @Autowired
     private MockMvc mvc;
+
+    @Autowired
+    private CU68AceptarIngreso cu68Decision;
 
     @MockitoBean
     private CU69EnlaceDeGrupo enlaces;
@@ -150,7 +152,8 @@ class GruposEnlaceDelGrupoWebTest {
     }
 
     @Test
-    @DisplayName("CU-69 · 201: pedir unirse deja la solicitud PENDIENTE con el nombre visible de identidad")
+    @DisplayName(
+            "CU-69 · 201: pedir unirse (con el nombre visible de identidad) y el sistema admite: ya no hay aprobacion humana")
     void pideUnirse() throws Exception {
         UUID solicitud = UUID.randomUUID();
         when(enlaces.grupoDe(eq(CODIGO), any())).thenReturn(GRUPO);
@@ -163,12 +166,16 @@ class GruposEnlaceDelGrupoWebTest {
         when(afuera.contactoDeLaSesion()).thenReturn(Optional.of(rosa));
         when(enlaces.solicitar(eq(CODIGO), any(), eq(rosa), any()))
                 .thenReturn(new CU69EnlaceDeGrupo.Solicitada(solicitud, GRUPO));
+        UUID participante = UUID.randomUUID();
+        when(cu68Decision.admitirPorSistema(eq(solicitud), any(), any()))
+                .thenReturn(new CU68AceptarIngreso.Resultado(solicitud, "APROBADA", participante, UUID.randomUUID()));
         mvc.perform(post("/grupos/enlace-del-grupo/solicitudes")
                         .with(Sesiones.como("PARTICIPANTE"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"codigo\":\"" + CODIGO + "\"}"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.solicitudId").value(solicitud.toString()))
-                .andExpect(jsonPath("$.estado").value("PENDIENTE"));
+                .andExpect(jsonPath("$.estado").value("ADMITIDO"))
+                .andExpect(jsonPath("$.participanteId").value(participante.toString()));
     }
 }

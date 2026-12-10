@@ -316,8 +316,8 @@ Los tres de código viajan en el despliegue; falta una acción en el VPS **que n
 - El grupo se abre **automáticamente** al confirmarse el congelamiento del precio, sin interruptor apagado: es lo que la app
   ya promete («en un momento se abre para inscripciones»). No espera la cuenta del grupo (`nucleo-financiero` todavía no la abre):
   **supuesto A1, a confirmar con producto y con el dueño de `nucleo-financiero`**.
-- **Admisión humana:** producción debe fijar `ADMISION_HUMANA_OBLIGATORIA=true` (es además el valor por omisión de la aplicación;
-  el compose de TEST la deja en `false` para conservar «aceptar por enlace»).
+- **Admisión:** desde H2.S1.M8 (2026-12-10) no hay admisión humana ni interruptor `ADMISION_HUMANA_OBLIGATORIA`: quien canjea una
+  invitación válida o usa el enlace del grupo entra por sistema (supuesto a confirmar con Pablo).
 - **Sustitución automática del administrador:** `SUSTITUCION_AUTOMATICA_ADMIN=false` (manual) por omisión.
 
 ## Tipo de cambio sintético para que «Simular pago» acredite (CORR-A, 2026-12-04)

@@ -1,12 +1,10 @@
 package bo.aportaya.grupos.web;
 
 import bo.aportaya.grupos.aplicacion.CU68AceptarIngreso;
-import bo.aportaya.grupos.aplicacion.Consultas;
 import bo.aportaya.grupos.aplicacion.SustituirAdministrador;
 import bo.aportaya.grupos.dominio.DecisionDeIngreso;
 import bo.aportaya.grupos.dominio.puertos.HechosDeOtrosServicios;
 import bo.aportaya.grupos.web.generado.modelo.DecisionIngreso;
-import bo.aportaya.grupos.web.generado.modelo.EntradaDecisionIngreso;
 import bo.aportaya.grupos.web.generado.modelo.EntradaSustitucionAdministrador;
 import bo.aportaya.grupos.web.generado.modelo.SustitucionAdministrador;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -14,23 +12,18 @@ import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
 
-/** Mapea los contratos públicos del expediente humano. */
+/** Mapea los contratos públicos del historial de admisión y la sustitución del administrador. */
 @Component
 public class AdmisionDelGrupo {
     private final CU68AceptarIngreso admision;
     private final SustituirAdministrador sustitucion;
     private final HechosDeOtrosServicios afuera;
-    private final Consultas consultas;
 
     public AdmisionDelGrupo(
-            CU68AceptarIngreso admision,
-            SustituirAdministrador sustitucion,
-            HechosDeOtrosServicios afuera,
-            Consultas consultas) {
+            CU68AceptarIngreso admision, SustituirAdministrador sustitucion, HechosDeOtrosServicios afuera) {
         this.admision = admision;
         this.sustitucion = sustitucion;
         this.afuera = afuera;
-        this.consultas = consultas;
     }
 
     /**
@@ -58,28 +51,6 @@ public class AdmisionDelGrupo {
         salida.setObligacionesConservadas(s.obligacionesConservadas());
         salida.setOcurridaEn(s.ocurridaEn());
         return salida;
-    }
-
-    public DecisionIngreso decidir(
-            UUID solicitud, UUID clave, EntradaDecisionIngreso cuerpo, ContextoSesion ctx, boolean resolver) {
-        if (cuerpo.getDecision() == EntradaDecisionIngreso.DecisionEnum.ACEPTAR
-                && admision.exigeEtapaAlAceptar(solicitud, clave, ctx, resolver)) {
-            // Proponer y resolver ACEPTAR llevan a reservar un cupo: la etapa del solicitante se mira antes, afuera de
-            // la transaccion (invariante 6), y SOLO despues de autorizar a quien decide (sin eso, la respuesta era un
-            // oraculo de la reputacion ajena) y de descartar un reintento con la misma clave. Rechazar no pide nada.
-            consultas
-                    .solicitanteConCondiciones(solicitud, ctx)
-                    .ifPresent(
-                            s -> EtapaDelIngreso.exigir(afuera, java.util.Optional.of(s.condiciones()), s.usuarioId()));
-        }
-        var entrada = new CU68AceptarIngreso.Entrada(
-                solicitud,
-                clave,
-                cuerpo.getDecision().getValue(),
-                cuerpo.getMotivo(),
-                cuerpo.getRevisionEsperada(),
-                cuerpo.getPropuestaId());
-        return salida(resolver ? admision.resolver(entrada, ctx) : admision.proponer(entrada, ctx));
     }
 
     public List<DecisionIngreso> historial(UUID solicitud, ContextoSesion ctx, String ipOrigen) {

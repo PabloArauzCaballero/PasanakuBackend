@@ -5,25 +5,25 @@ import java.util.Set;
 /**
  * Que acciones automatizadas **no** se ejecutan solas.
  *
- * <p>R-ORG-06: las acciones sensibles exigen confirmacion humana. La linea no es
- * caprichosa — separa lo que solo molesta si sale mal (mandar un recordatorio de mas)
- * de lo que **mueve plata ajena** (ejecutar una entrega, aplicar mora, escalar a
- * cobranza). Una regla que entrega el fondo sin que nadie mire es una regla que un
- * dia entrega el fondo al participante equivocado y nadie se entera hasta el reclamo.
+ * <p>R-ORG-06 queda solo donde hay debido proceso (regla 91.4): aplicar la mora y escalar a cobranza castigan a una
+ * persona, asi que esperan a que alguien confirme. H2.S1.M8 (supuesto a confirmar con Pablo) retira la confirmacion
+ * humana de la entrega y del cobro: esta tarea solo REGISTRA que paso (la accion la ejecuta el servicio dueno del
+ * efecto) y ese efecto ya no depende de una persona: la entrega la hace {@code entregas} por sistema, con el recaudo
+ * vuelto a preguntar, la cuenta verificada y una sola orden viva (H3.S2.M1), y el cobro es el QR con su webhook firmado
+ * (H3.S1). No hay cobertura que confirmar: la empresa no cubre nada (R-NUEVA-2).
  */
 public final class AccionSensible {
 
     /**
-     * Las que exigen que una persona confirme.
+     * Las que exigen que una persona confirme: las que castigan a alguien.
      *
-     * <p>Salen de {@code ck_regla_automatizacion_accion}: de las seis admitidas, estas
-     * cuatro tocan dinero o la reputacion de alguien.
+     * <p>Salen de {@code ck_regla_automatizacion_accion}: de las seis admitidas, estas dos son sancion.
      */
-    public static final Set<String> EXIGEN_CONFIRMACION =
-            Set.of("EJECUTAR_ENTREGA", "APLICAR_MORA", "ESCALAR_COBRANZA", "LIQUIDAR_PERIODO");
+    public static final Set<String> EXIGEN_CONFIRMACION = Set.of("APLICAR_MORA", "ESCALAR_COBRANZA");
 
-    /** Las que pueden correr solas: avisan, no cobran. */
-    public static final Set<String> AUTOMATICAS = Set.of("ENVIAR_RECORDATORIO", "GENERAR_COBROS");
+    /** Las que pueden correr solas: avisan, cobran por el QR o dejan correr la entrega automatica. */
+    public static final Set<String> AUTOMATICAS =
+            Set.of("ENVIAR_RECORDATORIO", "GENERAR_COBROS", "LIQUIDAR_PERIODO", "EJECUTAR_ENTREGA");
 
     private AccionSensible() {}
 

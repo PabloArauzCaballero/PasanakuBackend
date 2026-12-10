@@ -168,6 +168,10 @@ Dada una tarea que exige confirmación humana
 Cuando nadie confirma dentro del plazo
 Entonces queda CADUCADA y no se ejecuta
 
+Dada una tarea de EJECUTAR_ENTREGA o LIQUIDAR_PERIODO
+Cuando se programa
+Entonces nace PROGRAMADA y se registra su ejecución sin aprobación de nadie
+
 Dadas tres réplicas del motor
 Cuando toman tareas vencidas a la vez
 Entonces ninguna tarea se ejecuta dos veces

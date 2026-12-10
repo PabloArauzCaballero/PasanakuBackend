@@ -10,6 +10,7 @@ import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
 import org.jooq.Record;
@@ -66,119 +67,185 @@ final class OrganizadorDecideIngreso {
             if (s == null) {
                 throw new ErrorDeNegocio(CodigoError.de(68, 8), "Esa solicitud no existe.");
             }
-            UUID grupoId = s.get("grupo_id", UUID.class);
-            exigirQuienDecide(dsl, grupoId, s.get("usuario_id", UUID.class), ctx);
+            exigirQuienDecide(dsl, s.get("grupo_id", UUID.class), s.get("usuario_id", UUID.class), ctx);
+            return resolver(dsl, s, aceptar, motivo, reputacion, ctx.usuarioId(), false, ctx);
+        });
+    }
 
-            // Todas las decisiones del mismo grupo toman primero esta fila: dos aceptaciones no pueden
-            // ocupar el ultimo cupo a la vez.
-            dsl.fetchOne("SELECT id FROM grupos.grupo WHERE id = ? FOR UPDATE", grupoId);
-            Record vigente =
-                    dsl.fetchOne("SELECT estado FROM grupos.solicitud_ingreso WHERE id = ? FOR UPDATE", solicitudId);
-            String actual = vigente.get("estado", String.class);
-            if (!"PENDIENTE".equals(actual)) {
-                // Repetir la MISMA decision es un reintento: se devuelve lo ya resuelto sin mover nada.
-                if (("APROBADA".equals(actual) && aceptar) || ("RECHAZADA".equals(actual) && !aceptar)) {
-                    Record previo = dsl.fetchOne(
-                            """
-                            SELECT p.id AS participante_id, c.id AS cupo_id
-                              FROM grupos.participante p
-                              LEFT JOIN grupos.cupo c ON c.participante_id = p.id
-                             WHERE p.grupo_id = ? AND p.usuario_id = ?
-                             ORDER BY p.fecha_ingreso DESC LIMIT 1
-                            """,
-                            grupoId,
-                            s.get("usuario_id", UUID.class));
-                    return new CU68AceptarIngreso.Resultado(
-                            solicitudId,
-                            actual,
-                            aceptar && previo != null ? previo.get("participante_id", UUID.class) : null,
-                            aceptar && previo != null ? previo.get("cupo_id", UUID.class) : null);
-                }
-                throw new ErrorDeNegocio(CodigoError.de(68, 9), "Esa solicitud ya esta resuelta.");
+    /**
+     * H2.S1.M8 (supuesto a confirmar con Pablo): la admision no la decide una persona. Quien llega con una invitacion
+     * valida (token de un solo uso, vencimiento, KYC, restriccion, etapa y cupos ya comprobados ANTES de consumirla) entra
+     * solo: la solicitud se resuelve por el SISTEMA ({@code revisada_por} nula; el evento sale igual). Si en la carrera
+     * entre la comprobacion y la escritura el grupo se llena, inicia o la persona llega al tope de grupos, la solicitud se
+     * RECHAZA por sistema con su motivo: no queda pendiente de nadie. Repetir devuelve lo ya resuelto.
+     */
+    CU68AceptarIngreso.Resultado admitirPorSistema(
+            UUID solicitudId, java.math.BigDecimal reputacion, ContextoSesion ctx) {
+        return datos.conContexto(sistema(ctx), dsl -> {
+            Record s = dsl.fetchOne(
+                    "SELECT id, grupo_id, usuario_id, estado FROM grupos.solicitud_ingreso WHERE id = ?", solicitudId);
+            if (s == null || !ctx.usuarioId().equals(s.get("usuario_id", UUID.class))) {
+                throw new ErrorDeNegocio(CodigoError.de(68, 8), "Esa solicitud no existe.");
             }
-            if (!aceptar && (motivo == null || motivo.isBlank())) {
-                throw new ErrorDeNegocio(CodigoError.de(68, 10), "Para rechazar hay que decir por que.");
-            }
+            return resolver(
+                    dsl, s, true, "Admision automatica: cumple los requisitos del grupo.", reputacion, null, true, ctx);
+        });
+    }
 
-            UUID participanteId = null;
-            UUID cupoId = null;
-            if (aceptar) {
-                GrupoAbierto.exigir(dsl, grupoId);
-                Record cupo = dsl.fetchOne(
-                        """
-                        SELECT id FROM grupos.cupo
-                         WHERE grupo_id = ? AND estado = 'LIBRE'
-                         ORDER BY numero LIMIT 1 FOR UPDATE
+    /** Si la solicitud sigue PENDIENTE (lectura con rol de sistema; solo la de quien llama). */
+    boolean pendiente(UUID solicitudId, ContextoSesion ctx) {
+        return datos.conContexto(
+                sistema(ctx),
+                dsl -> Boolean.TRUE.equals(dsl.fetchOne(
+                                """
+                        SELECT EXISTS (SELECT 1 FROM grupos.solicitud_ingreso
+                                        WHERE id = ? AND usuario_id = ? AND estado = 'PENDIENTE') AS ok
                         """,
-                        grupoId);
-                if (cupo == null) {
-                    throw new ErrorDeNegocio(CodigoError.de(68, 4), "Ya no hay cupos libres.");
-                }
-                // Entre que pidio y que la aceptan pudo entrar a otros grupos: el tope se mira al aceptar.
-                emparejamientos.exigirLugarParaParticipar(
-                        dsl,
-                        s.get("usuario_id", UUID.class),
-                        "Esa persona ya participa en el maximo de grupos permitido.");
-                cupoId = cupo.get("id", UUID.class);
-                participanteId = UUID.randomUUID();
-                dsl.execute(
+                                solicitudId,
+                                ctx.usuarioId())
+                        .get("ok", Boolean.class)));
+    }
+
+    private CU68AceptarIngreso.Resultado resolver(
+            DSLContext dsl,
+            Record s,
+            boolean aceptar,
+            String motivo,
+            java.math.BigDecimal reputacion,
+            UUID actor,
+            boolean porSistema,
+            ContextoSesion ctx) {
+        UUID solicitudId = s.get("id", UUID.class);
+        UUID grupoId = s.get("grupo_id", UUID.class);
+
+        // Todas las decisiones del mismo grupo toman primero esta fila: dos aceptaciones no pueden
+        // ocupar el ultimo cupo a la vez.
+        dsl.fetchOne("SELECT id FROM grupos.grupo WHERE id = ? FOR UPDATE", grupoId);
+        Record vigente =
+                dsl.fetchOne("SELECT estado FROM grupos.solicitud_ingreso WHERE id = ? FOR UPDATE", solicitudId);
+        String actual = vigente.get("estado", String.class);
+        if (!"PENDIENTE".equals(actual)) {
+            // Repetir la MISMA decision es un reintento: se devuelve lo ya resuelto sin mover nada.
+            if (porSistema || ("APROBADA".equals(actual) && aceptar) || ("RECHAZADA".equals(actual) && !aceptar)) {
+                Record previo = dsl.fetchOne(
                         """
-                        INSERT INTO grupos.participante
-                          (id, grupo_id, usuario_id, alias, estado, es_organizador, invitado_por_id,
-                           fecha_ingreso, reputacion_al_ingresar, aportes_realizados, aportes_en_mora)
-                        VALUES (?, ?, ?, (SELECT nombre_visible FROM grupos.solicitud_ingreso WHERE id = ?),
-                          'ACEPTADO_PENDIENTE_FIRMA', false,
-                          (SELECT id FROM grupos.participante WHERE grupo_id = ? AND usuario_id = ?
-                              AND es_organizador LIMIT 1), now(), ?, 0, 0)
+                        SELECT p.id AS participante_id, c.id AS cupo_id
+                          FROM grupos.participante p
+                          LEFT JOIN grupos.cupo c ON c.participante_id = p.id
+                         WHERE p.grupo_id = ? AND p.usuario_id = ?
+                         ORDER BY p.fecha_ingreso DESC LIMIT 1
                         """,
-                        participanteId,
                         grupoId,
-                        s.get("usuario_id", UUID.class),
+                        s.get("usuario_id", UUID.class));
+                return new CU68AceptarIngreso.Resultado(
                         solicitudId,
-                        grupoId,
-                        ctx.usuarioId(),
-                        reputacion);
-                dsl.execute(
-                        """
-                        UPDATE grupos.cupo SET participante_id = ?, estado = 'RESERVADO', asignado_en = now()
-                         WHERE id = ? AND estado = 'LIBRE'
-                        """,
-                        participanteId,
-                        cupoId);
-                dsl.execute("UPDATE grupos.grupo SET cupos_ocupados = cupos_ocupados + 1 WHERE id = ?", grupoId);
+                        actual,
+                        "APROBADA".equals(actual) && previo != null ? previo.get("participante_id", UUID.class) : null,
+                        "APROBADA".equals(actual) && previo != null ? previo.get("cupo_id", UUID.class) : null);
             }
+            throw new ErrorDeNegocio(CodigoError.de(68, 9), "Esa solicitud ya esta resuelta.");
+        }
+        if (!aceptar && (motivo == null || motivo.isBlank())) {
+            throw new ErrorDeNegocio(CodigoError.de(68, 10), "Para rechazar hay que decir por que.");
+        }
 
-            String estado = aceptar ? "APROBADA" : "RECHAZADA";
+        UUID participanteId = null;
+        UUID cupoId = null;
+        if (aceptar) {
+            // Solo el sistema convierte un impedimento de la carrera (cupo agotado, grupo iniciado, tope de grupos) en
+            // un
+            // rechazo con motivo; una persona que decide recibe el error y vuelve a decidir.
+            Optional<ErrorDeNegocio> impedimento =
+                    impedimentoParaAdmitir(dsl, grupoId, s.get("usuario_id", UUID.class));
+            if (impedimento.isPresent() && !porSistema) throw impedimento.get();
+            if (impedimento.isPresent()) {
+                aceptar = false;
+                motivo = impedimento.get().getMessage();
+            }
+        }
+        if (aceptar) {
+            Record cupo = dsl.fetchOne(
+                    """
+                    SELECT id FROM grupos.cupo
+                     WHERE grupo_id = ? AND estado = 'LIBRE'
+                     ORDER BY numero LIMIT 1 FOR UPDATE
+                    """,
+                    grupoId);
+            cupoId = cupo.get("id", UUID.class);
+            participanteId = UUID.randomUUID();
             dsl.execute(
                     """
-                    UPDATE grupos.solicitud_ingreso
-                       SET estado = ?, revisada_por = ?, fecha_resolucion = now()
-                     WHERE id = ? AND estado = 'PENDIENTE'
+                    INSERT INTO grupos.participante
+                      (id, grupo_id, usuario_id, alias, estado, es_organizador, invitado_por_id,
+                       fecha_ingreso, reputacion_al_ingresar, aportes_realizados, aportes_en_mora)
+                    VALUES (?, ?, ?, (SELECT nombre_visible FROM grupos.solicitud_ingreso WHERE id = ?),
+                      'ACEPTADO_PENDIENTE_FIRMA', false,
+                      (SELECT id FROM grupos.participante WHERE grupo_id = ? AND es_organizador
+                          AND estado NOT IN ('RETIRADO','EXPULSADO','REEMPLAZADO') LIMIT 1), now(), ?, 0, 0)
                     """,
-                    estado,
-                    ctx.usuarioId(),
-                    solicitudId);
+                    participanteId,
+                    grupoId,
+                    s.get("usuario_id", UUID.class),
+                    solicitudId,
+                    grupoId,
+                    reputacion);
+            dsl.execute(
+                    """
+                    UPDATE grupos.cupo SET participante_id = ?, estado = 'RESERVADO', asignado_en = now()
+                     WHERE id = ? AND estado = 'LIBRE'
+                    """,
+                    participanteId,
+                    cupoId);
+            dsl.execute("UPDATE grupos.grupo SET cupos_ocupados = cupos_ocupados + 1 WHERE id = ?", grupoId);
+        }
 
-            Map<String, Object> carga = new java.util.HashMap<>();
-            carga.put("solicitudId", solicitudId.toString());
-            carga.put("grupoId", grupoId.toString());
-            carga.put("decision", estado);
-            if (participanteId != null) {
-                carga.put("participanteId", participanteId.toString());
+        String estado = aceptar ? "APROBADA" : "RECHAZADA";
+        dsl.execute(
+                """
+                UPDATE grupos.solicitud_ingreso
+                   SET estado = ?, revisada_por = ?, fecha_resolucion = now()
+                 WHERE id = ? AND estado = 'PENDIENTE'
+                """,
+                estado,
+                actor,
+                solicitudId);
+
+        Map<String, Object> carga = new java.util.HashMap<>();
+        carga.put("solicitudId", solicitudId.toString());
+        carga.put("grupoId", grupoId.toString());
+        carga.put("decision", estado);
+        if (participanteId != null) {
+            carga.put("participanteId", participanteId.toString());
+        }
+        if (motivo != null && !motivo.isBlank()) {
+            carga.put("motivo", motivo);
+        }
+        outbox.emitir(
+                dsl,
+                new EventoDominio(
+                        aceptar ? "grupos.ingreso_aceptado" : "grupos.ingreso_rechazado",
+                        "solicitud_ingreso",
+                        solicitudId,
+                        carga,
+                        UUID.fromString(ctx.traza().id())));
+        return new CU68AceptarIngreso.Resultado(solicitudId, estado, participanteId, cupoId);
+    }
+
+    /** Lo que impide ocupar un cupo ahora mismo (con la fila del grupo ya tomada), si algo lo impide. */
+    private Optional<ErrorDeNegocio> impedimentoParaAdmitir(DSLContext dsl, UUID grupoId, UUID usuarioId) {
+        try {
+            GrupoAbierto.exigir(dsl, grupoId);
+            if (dsl.fetchOne("SELECT 1 FROM grupos.cupo WHERE grupo_id = ? AND estado = 'LIBRE' LIMIT 1", grupoId)
+                    == null) {
+                return Optional.of(new ErrorDeNegocio(CodigoError.de(68, 4), "Ya no hay cupos libres."));
             }
-            if (motivo != null && !motivo.isBlank()) {
-                carga.put("motivo", motivo);
-            }
-            outbox.emitir(
-                    dsl,
-                    new EventoDominio(
-                            aceptar ? "grupos.ingreso_aceptado" : "grupos.ingreso_rechazado",
-                            "solicitud_ingreso",
-                            solicitudId,
-                            carga,
-                            UUID.fromString(ctx.traza().id())));
-            return new CU68AceptarIngreso.Resultado(solicitudId, estado, participanteId, cupoId);
-        });
+            // Entre que pidio y que la aceptan pudo entrar a otros grupos: el tope se mira al aceptar.
+            emparejamientos.exigirLugarParaParticipar(
+                    dsl, usuarioId, "Esa persona ya participa en el maximo de grupos permitido.");
+            return Optional.empty();
+        } catch (ErrorDeNegocio impedimento) {
+            return Optional.of(impedimento);
+        }
     }
 
     /** Quien pidio entrar, para consultar su reputacion FUERA de la transaccion de decidir (invariante 6). */

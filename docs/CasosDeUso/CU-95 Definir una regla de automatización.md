@@ -165,9 +165,13 @@ Dado un organizador habilitado
 Cuando define una regla que recuerda tres días antes del vencimiento
 Entonces la regla queda activa sin requerir confirmación humana
 
-Dada una regla cuya acción es PROPONER_ENTREGA
-Cuando se guarda
-Entonces requiere_confirmacion_humana queda en true forzado
+Dada una regla cuya acción castiga (APLICAR_MORA)
+Cuando se guarda sin confirmación
+Entonces se rechaza; con ella, queda en true
+
+Dada una regla cuya acción es EJECUTAR_ENTREGA o LIQUIDAR_PERIODO
+Cuando se guarda sin confirmación humana
+Entonces se guarda automática, porque la entrega y el cobro los hace el sistema
 
 Dada una regla cuyo ámbito apunta a un grupo ajeno
 Cuando se intenta crear

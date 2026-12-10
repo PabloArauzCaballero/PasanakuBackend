@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.organizador.CU96Test" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-10T17:04:08.959Z" hostname="vm" time="1.767">
+  <properties/>
+  <testcase name="concurrencia: dos transacciones sobre el mismo agregado, una gana y nunca hay doble efecto" classname="bo.aportaya.organizador.CU96Test" time="0.158"/>
+  <testcase name="cuadre: la suma de debitos iguala la de creditos, al centavo" classname="bo.aportaya.organizador.CU96Test" time="0.186"/>
+  <testcase name="compensacion: se fuerza el fallo de cada paso y el sistema queda cuadrado" classname="bo.aportaya.organizador.CU96Test" time="0.207"/>
+  <testcase name="Dada una regla que dispara sobre un hecho · Cuando el hecho se procesa dos veces · Entonces existe una sola tarea_automatizada" classname="bo.aportaya.organizador.CU96Test" time="0.176"/>
+  <testcase name="Dada una tarea que exige confirmación humana · Cuando nadie confirma dentro del plazo · Entonces queda CADUCADA y no se ejecuta" classname="bo.aportaya.organizador.CU96Test" time="0.168"/>
+  <testcase name="Dadas tres réplicas del motor · Cuando toman tareas vencidas a la vez · Entonces ninguna tarea se ejecuta dos veces" classname="bo.aportaya.organizador.CU96Test" time="0.2"/>
+  <testcase name="Dada una tarea cuya condición dejó de cumplirse al ejecutar · Cuando el motor la toma · Entonces se cancela con motivo y no se fuerza la acción" classname="bo.aportaya.organizador.CU96Test" time="0.194"/>
+  <testcase name="evento duplicado y fuera de orden: un solo efecto" classname="bo.aportaya.organizador.CU96Test" time="0.095"/>
+  <testcase name="Dada una tarea de EJECUTAR_ENTREGA o LIQUIDAR_PERIODO · Cuando se programa · Entonces nace PROGRAMADA y se registra su ejecución sin aprobación de nadie" classname="bo.aportaya.organizador.CU96Test" time="0.235"/>
+  <testcase name="reintento: la misma clave de idempotencia dos veces devuelve la misma respuesta y un solo efecto" classname="bo.aportaya.organizador.CU96Test" time="0.143"/>
+  <system-out><![CDATA[2026-12-10 17:04:09.023 [lector-de-revocaciones] WARN  o.apache.kafka.clients.NetworkClient [app=organizador traza=sin-traza cu= usr=] - [Consumer clientId=organizador-revocaciones-51504a59-c2e2-45ed-9562-92745120e3ac, groupId=null] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-10 17:04:09.023 [lector-de-revocaciones] WARN  o.apache.kafka.clients.NetworkClient [app=organizador traza=sin-traza cu= usr=] - [Consumer clientId=organizador-revocaciones-51504a59-c2e2-45ed-9562-92745120e3ac, groupId=null] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-10 17:04:09.126 [lector-de-revocaciones] WARN  o.apache.kafka.clients.NetworkClient [app=organizador traza=sin-traza cu= usr=] - [Consumer clientId=organizador-revocaciones-51504a59-c2e2-45ed-9562-92745120e3ac, groupId=null] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-10 17:04:09.127 [lector-de-revocaciones] WARN  o.apache.kafka.clients.NetworkClient [app=organizador traza=sin-traza cu= usr=] - [Consumer clientId=organizador-revocaciones-51504a59-c2e2-45ed-9562-92745120e3ac, groupId=null] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-10 17:04:09.323 [lector-de-revocaciones] WARN  o.apache.kafka.clients.NetworkClient [app=organizador traza=sin-traza cu= usr=] - [Consumer clientId=organizador-revocaciones-51504a59-c2e2-45ed-9562-92745120e3ac, groupId=null] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-10 17:04:09.323 [lector-de-revocaciones] WARN  o.apache.kafka.clients.NetworkClient [app=organizador traza=sin-traza cu= usr=] - [Consumer clientId=organizador-revocaciones-51504a59-c2e2-45ed-9562-92745120e3ac, groupId=null] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-10 17:04:09.731 [lector-de-revocaciones] WARN  o.apache.kafka.clients.NetworkClient [app=organizador traza=sin-traza cu= usr=] - [Consumer clientId=organizador-revocaciones-51504a59-c2e2-45ed-9562-92745120e3ac, groupId=null] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-10 17:04:09.731 [lector-de-revocaciones] WARN  o.apache.kafka.clients.NetworkClient [app=organizador traza=sin-traza cu= usr=] - [Consumer clientId=organizador-revocaciones-51504a59-c2e2-45ed-9562-92745120e3ac, groupId=null] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-10 17:04:10.534 [lector-de-revocaciones] WARN  o.apache.kafka.clients.NetworkClient [app=organizador traza=sin-traza cu= usr=] - [Consumer clientId=organizador-revocaciones-51504a59-c2e2-45ed-9562-92745120e3ac, groupId=null] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-10 17:04:10.535 [lector-de-revocaciones] WARN  o.apache.kafka.clients.NetworkClient [app=organizador traza=sin-traza cu= usr=] - [Consumer clientId=organizador-revocaciones-51504a59-c2e2-45ed-9562-92745120e3ac, groupId=null] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

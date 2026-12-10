@@ -89,13 +89,12 @@ feriado; `catalogo.dia_no_habil` es de solo lectura (ADR-029), asi que nada lo e
   parametros SINTETICOS en `aportaya.resiliencia.circuito.*`. Con el circuito abierto cada pregunta responde lo que no deja pasar.
   `usuarioDelTelefono` usa `POST /usuarios/busquedas/por-telefono` (el telefono ya no va en la URL).
 - **Interruptores** (decision pendiente de negocio y cumplimiento, ver `evidencia/carril-B3/DECISIONES-Y-ABIERTOS.md`):
-  `aportaya.grupos.admision.humana-obligatoria` (`ADMISION_HUMANA_OBLIGATORIA`, true por omision) cierra las dos puertas que
-  saltean la admision humana (`AP-CU69-10`, `AP-CU68-15`); `aportaya.grupos.sustitucion.automatica`
+  (H2.S1.M8: el interruptor `admision.humana-obligatoria` ya no existe; la admision la hace el sistema al canjear una invitacion
+  valida, `AP-CU68-17/18/19` y `AP-CU69-20` responden 410); `aportaya.grupos.sustitucion.automatica`
   (`SUSTITUCION_AUTOMATICA_ADMIN`, false = manual) y `...consumo-habilitado` gobiernan la sustitucion del administrador al revocarse la
   habilitacion del organizador (`SustitucionAutomatica`, consumidor Kafka apagado por omision).
 - **Decisiones adoptadas por delegacion del dueno del proyecto (2026-10-11, «lo mas recomendado»):** (1) el grupo se abre
   a inscripciones AUTOMATICAMENTE al confirmarse el congelamiento del precio (`AbrirInscripcionDelGrupo`), sin interruptor
-  apagado; (2) produccion debe fijar `ADMISION_HUMANA_OBLIGATORIA=true` (ya es el valor por omision de la aplicacion; el
-  compose de TEST la deja en `false`); (3) `SUSTITUCION_AUTOMATICA_ADMIN=false` (manual) por omision. El canje de una invitacion
+  apagado; (2) la admision humana se elimino (H2.S1.M8); (3) `SUSTITUCION_AUTOMATICA_ADMIN=false` (manual) por omision. El canje de una invitacion
   comprueba la postulacion ANTES de consumir el enlace en `identidad` (`CanjearInvitacion.comprobarAntesDeConsumir`).
 - Diccionario de variables de riesgo del motor: `docs/operacion/diccionario-variables-de-riesgo.md`.

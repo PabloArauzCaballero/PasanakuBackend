@@ -1,6 +1,7 @@
 package bo.aportaya.grupos.web;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.never;
@@ -198,13 +199,18 @@ class CU69CanjeOrdenWebTest {
                 TOKEN, GRUPO, UUID.randomUUID(), CLAVE, OffsetDateTime.now());
         when(afuera.consumirInvitacion(any(), any(), any(), any())).thenReturn(recibo);
         when(canjes.ejecutar(any(), any(), any(), any())).thenReturn(solicitud);
+        when(cu68Decision.admitirPorSistema(eq(solicitud), any(), any()))
+                .thenReturn(
+                        new CU68AceptarIngreso.Resultado(solicitud, "APROBADA", UUID.randomUUID(), UUID.randomUUID()));
 
         canjear().andExpect(status().isOk()).andExpect(jsonPath("$.solicitudId").value(solicitud.toString()));
 
-        var orden = inOrder(canjes, afuera);
+        // H2.S1.M8: lo ultimo es que el sistema admite, DESPUES de consumir el enlace y de canjear localmente.
+        var orden = inOrder(canjes, afuera, cu68Decision);
         orden.verify(canjes).comprobarAntesDeConsumir(any(), any(), any());
         orden.verify(afuera).consumirInvitacion(any(), any(), any(), any());
         orden.verify(canjes).ejecutar(any(), any(), any(), any());
+        orden.verify(cu68Decision).admitirPorSistema(eq(solicitud), any(), any());
         Mockito.verifyNoMoreInteractions(canjes);
     }
 
@@ -219,6 +225,9 @@ class CU69CanjeOrdenWebTest {
         when(canjes.ejecutar(any(), any(), any(), any()))
                 .thenThrow(new IllegalStateException("la base no respondio"))
                 .thenReturn(solicitud);
+        when(cu68Decision.admitirPorSistema(eq(solicitud), any(), any()))
+                .thenReturn(
+                        new CU68AceptarIngreso.Resultado(solicitud, "APROBADA", UUID.randomUUID(), UUID.randomUUID()));
 
         canjear().andExpect(status().is5xxServerError());
         canjear().andExpect(status().isOk()).andExpect(jsonPath("$.solicitudId").value(solicitud.toString()));

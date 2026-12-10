@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.entregas.web.RefondeoWebTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-10T16:32:32.511Z" hostname="vm" time="0.026">
+  <properties/>
+  <testcase name="H2.S1.M8 · sin token 401; con ENTREGA_AUTORIZAR (no ejecuta) 403; nada llega al caso de uso" classname="bo.aportaya.entregas.web.RefondeoWebTest" time="0.007"/>
+  <testcase name="H2.S1.M8 · con ENTREGA_EJECUTAR el refondeo responde 410 AP-CU22-25: un aviso de aportes completa el fondeo" classname="bo.aportaya.entregas.web.RefondeoWebTest" time="0.008"/>
+  <system-out><![CDATA[2026-12-10 16:32:32.513 [Test worker] INFO  o.s.t.c.s.AnnotationConfigContextLoaderUtils [app=entregas traza=sin-traza cu= usr=] - Could not detect default configuration classes for test class [bo.aportaya.entregas.web.RefondeoWebTest]: RefondeoWebTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-10 16:32:32.518 [Test worker] INFO  o.s.b.t.c.SpringBootTestContextBootstrapper [app=entregas traza=sin-traza cu= usr=] - Found @SpringBootConfiguration bo.aportaya.entregas.Aplicacion for test class bo.aportaya.entregas.web.RefondeoWebTest
+2026-12-10 16:32:32.525 [Test worker] INFO  b.a.p.web.seguridad.GuardiaDePermiso [app=entregas traza=df86fdc1-d652-43b8-b296-49c7d9735f6b cu= usr=] - acceso denegado: el rol BACKOFFICE no tiene ENTREGA_EJECUTAR
+2026-12-10 16:32:32.534 [Test worker] INFO  b.a.p.w.e.ManejadorGlobalDeErrores [app=entregas traza=fb23aa14-df03-4cc5-ac39-9c16c89867fd cu= usr=] - operacion retirada AP-CU22-25
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -8,10 +8,25 @@
 openapi: 3.1.0
 info:
   title: grupos
-  version: 3.0.0
+  version: 3.1.0
   description: >-
     Servicio grupos. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+    3.1.0 (2026-12-10, H2.S1.M8, supuesto a confirmar con Pablo; ADITIVO en las respuestas y RETIRO por convivencia agotada, regla
+    98.1.3): se ELIMINA LA ADMISION HUMANA. Quien llega con una invitacion valida (`canjearInvitacion`) o con el enlace del grupo
+    (`solicitarIngresoPorEnlace`) entra solo: el sistema comprueba KYC, restriccion, deuda, etapa, cupos y tope de grupos ANTES de
+    consumir el enlace y admite en la misma transaccion (participante `ACEPTADO_PENDIENTE_FIRMA`, cupo reservado, evento
+    `grupos.ingreso_aceptado`); si en la carrera el grupo se llena o inicia, o la persona llega al tope, la solicitud se RECHAZA
+    por sistema con su motivo y no queda pendiente de nadie. `SalidaCanjeInvitacion.estado` suma `ADMITIDO` y `RECHAZADO` (y los
+    opcionales `participanteId`, `cupoId`, `motivo`); `PENDIENTE_BACKOFFICE` ya no se emite. `SalidaSolicitudPorEnlace.estado` suma
+    `ADMITIDO` y `RECHAZADO` con los mismos opcionales; `PENDIENTE` ya no se emite. Responden 410 sin efecto: `decidirSolicitudDeIngreso`
+    (AP-CU68-17), `proponerAdmision` (AP-CU68-18), `resolverAdmision` (AP-CU68-19) y `aceptarInvitacionPorEnlace` (AP-CU69-20), esta
+    ultima la puerta heredada de TEST que creaba al participante ACTIVO sin pasar por el canje. Desaparece el interruptor
+    `aportaya.grupos.admision.humana-obligatoria` y el de `solo-por-invitacion` (`postularAlGrupo` responde siempre 422 AP-CU68-16:
+    una solicitud directa no tendria quien la resuelva). Siguen de LECTURA, para el historial de lo ya decidido y la auditoria:
+    `listarBandejaDeAdmisiones`, `listarSolicitudesEscaladas`, `listarSolicitudesDeIngreso` y `historialAdmision`. Los esquemas de
+    los cuerpos retirados no cambian; salen con las operaciones cuando se contraiga.
 
     2.0.0 (2026-12-02, ADR-059) es INCOMPATIBLE (reglas 96.4.1 y 98.1.3): el orden de cobro lo fija la calificacion
     al iniciar el grupo (CU-137) y es inamovible. Por decision de Pablo (2026-12-02: estamos en DEV y no hay grupos
@@ -48,7 +63,7 @@ paths:
   /grupos/{grupoId}/invitaciones/{invitacionId}/canje:
     post:
       operationId: canjearInvitacion
-      summary: Canjear invitación y solicitar ingreso sin activar membresía
+      summary: Canjear la invitación; el sistema admite si cumplís los requisitos del grupo
       parameters:
         - { name: grupoId, in: path, required: true, schema: { type: string, format: uuid } }
         - { name: invitacionId, in: path, required: true, schema: { type: string, format: uuid } }
@@ -60,7 +75,7 @@ paths:
             schema: { $ref: '#/components/schemas/CanjeInvitacion' }
       responses:
         '200':
-          description: Solicitud pendiente de resolución humana
+          description: Solicitud resuelta por el sistema (ADMITIDO o RECHAZADO); no hay aprobación humana desde 3.1.0
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaCanjeInvitacion' }
@@ -195,16 +210,22 @@ paths:
   /grupos/solicitudes/{solicitudId}/propuestas:
     post:
       operationId: proponerAdmision
+      deprecated: true
       summary: El administrador propone aceptar o rechazar; no activa la membresía
+      description: >-
+        RETIRADA en 3.1.0 (H2.S1.M8: la admision la hace el sistema): responde 410 AP-CU68-18 sin efecto.
       parameters:
         - { name: solicitudId, in: path, required: true, schema: { type: string, format: uuid } }
         - $ref: '#/components/parameters/ClaveIdempotencia'
       requestBody:
-        required: true
+        required: false
         content:
           application/json:
             schema: { $ref: '#/components/schemas/EntradaDecisionIngreso' }
       responses:
+        '410':
+          $ref: '#/components/responses/Retirada'
+          # AP-CU68-18
         '200':
           description: Propuesta registrada o respuesta original del reintento
           content:
@@ -217,16 +238,22 @@ paths:
   /grupos/solicitudes/{solicitudId}/resoluciones:
     post:
       operationId: resolverAdmision
+      deprecated: true
       summary: Backoffice resuelve la propuesta vigente con motivo y separación de responsables
+      description: >-
+        RETIRADA en 3.1.0 (H2.S1.M8: la admision la hace el sistema): responde 410 AP-CU68-19 sin efecto.
       parameters:
         - { name: solicitudId, in: path, required: true, schema: { type: string, format: uuid } }
         - $ref: '#/components/parameters/ClaveIdempotencia'
       requestBody:
-        required: true
+        required: false
         content:
           application/json:
             schema: { $ref: '#/components/schemas/EntradaDecisionIngreso' }
       responses:
+        '410':
+          $ref: '#/components/responses/Retirada'
+          # AP-CU68-19
         '200':
           description: Resolución humana persistida; aprobar reserva cupos y requiere firma
           content:
@@ -718,10 +745,11 @@ paths:
   /grupos/enlace-del-grupo/solicitudes:
     post:
       operationId: solicitarIngresoPorEnlace
-      summary: Pedir unirse al grupo con su enlace; queda PENDIENTE de que el organizador apruebe
+      summary: Pedir unirse al grupo con su enlace; el sistema admite si cumplis los requisitos
       description: >-
-        Mismas precondiciones que postular (CU-68): KYC, restricciones, reputacion, cupos.
-        Repetir devuelve la misma solicitud pendiente.
+        Mismas precondiciones que postular (CU-68): KYC, restricciones, reputacion, cupos. Desde 3.1.0 (H2.S1.M8) no hay
+        aprobacion humana: cumplidas, la respuesta es `ADMITIDO` (participante pendiente de firmar el reglamento) y, si en la
+        carrera el grupo se lleno o inicio, `RECHAZADO` con su motivo.
       requestBody:
         required: true
         content:
@@ -729,7 +757,7 @@ paths:
             schema: { $ref: '#/components/schemas/EntradaSolicitudPorEnlace' }
       responses:
         '201':
-          description: Solicitud pendiente
+          description: Solicitud resuelta por el sistema (ADMITIDO o RECHAZADO)
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaSolicitudPorEnlace' }
@@ -761,20 +789,22 @@ paths:
   /grupos/invitaciones/enlace/aceptar:
     post:
       operationId: aceptarInvitacionPorEnlace
+      deprecated: true
       summary: Firmar el reglamento y ocupar un cupo usando el enlace una sola vez
       description: >-
-        INTERRUPTOR `aportaya.grupos.admision.humana-obligatoria` (decision pendiente de negocio y cumplimiento): encendido
-        (valor de produccion) esta puerta, que crea al participante ACTIVO sin expediente humano, se cierra con 422
-        `AP-CU69-10`; el camino es el canje de la invitacion (`canjearInvitacion`), que deja una solicitud pendiente de
-        backoffice. Apagado conserva el comportamiento de TEST.
+        RETIRADA en 3.1.0 (H2.S1.M8): esta puerta heredada de TEST creaba al participante ACTIVO sin pasar por las
+        comprobaciones del canje. Responde 410 AP-CU69-20 sin efecto; el camino es `canjearInvitacion`, que admite por sistema.
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
       requestBody:
-        required: true
+        required: false
         content:
           application/json:
             schema: { $ref: '#/components/schemas/EntradaAceptacionInvitacion' }
       responses:
+        '410':
+          $ref: '#/components/responses/Retirada'
+          # AP-CU69-20
         '201':
           description: Participación y cupo creados
           content:
@@ -997,17 +1027,11 @@ paths:
   /grupos/solicitudes/{solicitudId}/decision:
     post:
       operationId: decidirSolicitudDeIngreso    # CU-68
+      deprecated: true
       summary: Aceptar o rechazar una solicitud de ingreso
       description: >-
-        Quien decide es el organizador del grupo o backoffice (ADMIN_PLATAFORMA): sin propuesta del organizador
-        no hay expediente que backoffice pueda resolver, y la solicitud quedaba sin nadie que la decidiera.
-        Nadie decide su propia solicitud. Aceptada, EN LA MISMA TRANSACCION:
-        se reserva un cupo libre, nace el participante pendiente de firmar el
-        reglamento y se emite el evento. Rechazada, queda el motivo en el evento.
-
-        INTERRUPTOR `aportaya.grupos.admision.humana-obligatoria` (decision pendiente de negocio y cumplimiento): encendido
-        (valor de produccion) esta puerta se cierra con 422 `AP-CU68-15` y la decision del organizador pasa por
-        `proponerAdmision`, que resuelve backoffice; apagado conserva el comportamiento de TEST.
+        RETIRADA en 3.1.0 (H2.S1.M8: la admision la hace el sistema al canjear una invitacion valida o usar el enlace del grupo):
+        responde 410 AP-CU68-17 sin efecto.
       parameters:
         - name: solicitudId
           in: path
@@ -1015,11 +1039,14 @@ paths:
           schema: { type: string, format: uuid }
         - $ref: '#/components/parameters/ClaveIdempotencia'
       requestBody:
-        required: true
+        required: false
         content:
           application/json:
             schema: { $ref: '#/components/schemas/EntradaDecisionDeIngreso' }
       responses:
+        '410':
+          $ref: '#/components/responses/Retirada'
+          # AP-CU68-17
         '200':
           description: La solicitud resuelta
           content:
@@ -1474,7 +1501,10 @@ components:
       properties:
         solicitudId: { type: string, format: uuid }
         grupoId: { type: string, format: uuid }
-        estado: { type: string, enum: [PENDIENTE] }
+        estado: { type: string, enum: [ADMITIDO, RECHAZADO, PENDIENTE], description: 'PENDIENTE ya no se emite (3.1.0)' }
+        participanteId: { type: [string, 'null'], format: uuid, description: 'Solo con ADMITIDO' }
+        cupoId: { type: [string, 'null'], format: uuid, description: 'Solo con ADMITIDO' }
+        motivo: { type: [string, 'null'], maxLength: 200, description: 'Solo con RECHAZADO' }
     EntradaEnlaceInvitacion:
       type: object
       additionalProperties: false
@@ -1523,7 +1553,10 @@ components:
       required: [solicitudId, estado]
       properties:
         solicitudId: { type: string, format: uuid }
-        estado: { type: string, enum: [PENDIENTE_BACKOFFICE] }
+        estado: { type: string, enum: [ADMITIDO, RECHAZADO, PENDIENTE_BACKOFFICE], description: 'PENDIENTE_BACKOFFICE ya no se emite (3.1.0)' }
+        participanteId: { type: [string, 'null'], format: uuid, description: 'Solo con ADMITIDO' }
+        cupoId: { type: [string, 'null'], format: uuid, description: 'Solo con ADMITIDO' }
+        motivo: { type: [string, 'null'], maxLength: 200, description: 'Solo con RECHAZADO' }
     EntradaPostulacion:
       type: object
       additionalProperties: false
@@ -1960,6 +1993,13 @@ components:
         detalle:  { type: object }
         trazaId:  { type: string }
   responses:
+    Retirada:
+      description: >-
+        La operacion fue retirada del producto y ya no tiene efecto (410, no 404: existio y no hay que
+        reintentar). El codigo dice cual.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
     ServicioNoDisponible:
       description: >-
         Un servicio del que depende la decision no contesto (503, no 422: la persona no hizo nada mal). La operacion

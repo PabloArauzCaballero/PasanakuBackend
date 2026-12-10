@@ -22,16 +22,11 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * CU-68 · Admisión al grupo.
  *
- * <p>Expediente humano: el administrador propone, backoffice resuelve y ambas decisiones se conservan
- * inmutables ({@link #proponer}, {@link #resolver}, {@link #historial}).
- *
- * <p>Camino directo del organizador (flujo principal 4 del caso de uso): acepta o rechaza una solicitud
- * pendiente en una sola transaccion ({@link #pendientes}, {@link #decidir}). Aceptada, en la MISMA
- * transaccion se reserva el cupo libre, nace el participante en {@code ACEPTADO_PENDIENTE_FIRMA} y se
- * emite el evento. Se trabaja con rol de sistema porque la politica de fila reserva a otros las filas de
- * {@code participante} y {@code solicitud_ingreso}; por eso la autorizacion del organizador se comprueba
- * aca, contra el grupo, y no se delega en la base. Una solicitud ya resuelta por cualquiera de los dos
- * caminos no se vuelve a resolver.
+ * <p>H2.S1.M8: la admision la hace el sistema ({@link #admitirPorSistema}); el expediente humano (proponer, resolver) queda
+ * solo para el historial de lo ya decidido ({@link #historial}) y para las pruebas del dominio: ninguna ruta lo invoca.
+ * Aceptada, en la MISMA transaccion se reserva el cupo libre, nace el participante en {@code ACEPTADO_PENDIENTE_FIRMA} y se
+ * emite el evento. Se trabaja con rol de sistema porque la politica de fila reserva a otros las filas de {@code participante}
+ * y {@code solicitud_ingreso}.
  */
 @Service
 public class CU68AceptarIngreso {
@@ -79,12 +74,8 @@ public class CU68AceptarIngreso {
     }
 
     /**
-     * Si aceptar esta solicitud exige mirar la etapa del solicitante. Autoriza PRIMERO, con las mismas reglas que
-     * {@link #proponer}/{@link #resolver}: sin esto, quien organiza otro grupo usaba la respuesta de la etapa como
-     * oraculo de la reputacion ajena (regla 90.2.8, BOLA). Falso cuando la clave ya registro su decision: el
-     * reintento devuelve la original sin volver a preguntarle a {@code transparencia} (regla 96.3.3). Sin escribir y
-     * fuera de la transaccion de decidir (invariante 6); {@link #decidir} vuelve a comprobar todo con las filas
-     * tomadas.
+     * Si aceptar esta solicitud exige mirar la etapa del solicitante. Autoriza PRIMERO (regla 90.2.8, BOLA) y es falso si
+     * la clave ya registro su decision (regla 96.3.3). Sin escribir y fuera de la transaccion de decidir (invariante 6).
      */
     @Transactional(readOnly = true)
     public boolean exigeEtapaAlAceptar(UUID solicitudId, UUID clave, ContextoSesion ctx, boolean definitiva) {
@@ -247,6 +238,21 @@ public class CU68AceptarIngreso {
     public Resultado decidir(
             UUID solicitudId, boolean aceptar, String motivo, java.math.BigDecimal reputacion, ContextoSesion ctx) {
         return directo.decidir(solicitudId, aceptar, motivo, reputacion, ctx);
+    }
+
+    /**
+     * H2.S1.M8 (supuesto a confirmar con Pablo): admite a quien canjeo una invitacion valida o uso el enlace del grupo, sin
+     * persona de por medio. {@code reputacion} es el piso de su etapa, leido afuera de la transaccion (invariante 6).
+     */
+    @Transactional
+    public Resultado admitirPorSistema(UUID solicitudId, java.math.BigDecimal reputacion, ContextoSesion ctx) {
+        return directo.admitirPorSistema(solicitudId, reputacion, ctx);
+    }
+
+    /** Si la solicitud de quien llama sigue PENDIENTE: sirve para no preguntar la etapa de una ya resuelta. */
+    @Transactional(readOnly = true)
+    public boolean pendiente(UUID solicitudId, ContextoSesion ctx) {
+        return directo.pendiente(solicitudId, ctx);
     }
 
     /** Quien pidio entrar, para consultar su reputacion FUERA de la transaccion de decidir (invariante 6). */

@@ -1,0 +1,18 @@
+$ psql -h 127.0.0.1 -p 5433 -U pasanaku -d pasanaku -v ON_ERROR_STOP=1 -f sql/aplicar.sql   (corrida 1 de 2, rc=0)
+lineas de salida: 10541 · lineas con 'ERROR:' = 0 · NOTICE = 1698
+--- primeras 8 ---
+BEGIN
+SET
+psql:00_base/00_extensiones.sql:4: NOTICE:  extension "pgcrypto" already exists, skipping
+CREATE EXTENSION
+psql:00_base/00_extensiones.sql:5: NOTICE:  extension "btree_gist" already exists, skipping
+CREATE EXTENSION
+DO
+psql:00_base/02_esquemas.sql:8: NOTICE:  schema "aportes" already exists, skipping
+--- ultimas 6 ---
+REVOKE
+REVOKE
+REVOKE
+REVOKE
+DO
+COMMIT

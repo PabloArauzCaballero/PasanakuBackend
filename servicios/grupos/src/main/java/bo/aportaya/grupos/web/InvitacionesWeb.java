@@ -5,15 +5,12 @@ import bo.aportaya.grupos.aplicacion.CU69Invitar;
 import bo.aportaya.grupos.aplicacion.Consultas;
 import bo.aportaya.grupos.dominio.puertos.HechosDeOtrosServicios;
 import bo.aportaya.grupos.web.generado.modelo.DetalleEnlaceInvitacion;
-import bo.aportaya.grupos.web.generado.modelo.EntradaAceptacionInvitacion;
 import bo.aportaya.grupos.web.generado.modelo.EntradaEnlaceInvitacion;
 import bo.aportaya.grupos.web.generado.modelo.EntradaInvitacion;
-import bo.aportaya.grupos.web.generado.modelo.SalidaAceptacionInvitacion;
 import bo.aportaya.grupos.web.generado.modelo.SalidaInvitacion;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
-import jakarta.servlet.http.HttpServletRequest;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -27,21 +24,7 @@ public class InvitacionesWeb {
     private final Consultas consultas;
     private final HechosDeOtrosServicios afuera;
     private final SesionDeLaPeticion sesion;
-    private final HttpServletRequest peticion;
     private final int topeDeReenvios;
-    private final boolean admisionHumanaObligatoria;
-
-    /** Comportamiento de TEST: aceptar por enlace sigue creando el participante (interruptor apagado). */
-    public InvitacionesWeb(
-            CU69Invitar cu69,
-            CU69Enlace enlaces,
-            Consultas consultas,
-            HechosDeOtrosServicios afuera,
-            SesionDeLaPeticion sesion,
-            HttpServletRequest peticion,
-            int topeDeReenvios) {
-        this(cu69, enlaces, consultas, afuera, sesion, peticion, topeDeReenvios, false);
-    }
 
     @Autowired
     public InvitacionesWeb(
@@ -50,16 +33,12 @@ public class InvitacionesWeb {
             Consultas consultas,
             HechosDeOtrosServicios afuera,
             SesionDeLaPeticion sesion,
-            HttpServletRequest peticion,
-            @Value("${aportaya.grupo.tope-de-reenvios-de-invitacion}") int topeDeReenvios,
-            @Value("${aportaya.grupos.admision.humana-obligatoria}") boolean admisionHumanaObligatoria) {
-        this.admisionHumanaObligatoria = admisionHumanaObligatoria;
+            @Value("${aportaya.grupo.tope-de-reenvios-de-invitacion}") int topeDeReenvios) {
         this.cu69 = cu69;
         this.enlaces = enlaces;
         this.consultas = consultas;
         this.afuera = afuera;
         this.sesion = sesion;
-        this.peticion = peticion;
         this.topeDeReenvios = topeDeReenvios;
     }
 
@@ -122,46 +101,6 @@ public class InvitacionesWeb {
                 .periodicidad(datos.periodicidad())
                 .reglamento(datos.reglamento())
                 .hashReglamento(datos.hashReglamento());
-    }
-
-    public SalidaAceptacionInvitacion aceptar(UUID clave, EntradaAceptacionInvitacion cuerpo) {
-        if (admisionHumanaObligatoria) {
-            // Interruptor aportaya.grupos.admision.humana-obligatoria: esta puerta crea al participante ACTIVO sin
-            // expediente humano. No se toca nada (ni se valida ni se consume el enlace): el canje es el camino.
-            throw new ErrorDeNegocio(
-                    CodigoError.de(69, 10),
-                    "Este grupo exige admision humana: usa el canje de la invitacion; tu solicitud queda pendiente de backoffice.");
-        }
-        var ctx = sesion.actual();
-        // Un reintento con la misma Idempotency-Key devuelve la participación original (regla 96.3.3); el enlace
-        // ya está consumido y revalidarlo daría un 422 por algo que sí salió bien.
-        var repetida = enlaces.repeticion(cuerpo.getTokenId(), clave, ctx);
-        if (repetida.isPresent()) {
-            return new SalidaAceptacionInvitacion()
-                    .grupoId(repetida.get().grupoId())
-                    .participanteId(repetida.get().participanteId());
-        }
-        var datos = enlaces.datosDe(cuerpo.getTokenId(), ctx);
-        exigirEnlaceValido(cuerpo.getTokenId(), cuerpo.getToken(), datos.telefono(), datos.kycMinimo());
-        if (afuera.restriccion(ctx.usuarioId()).vigente()) {
-            throw new ErrorDeNegocio(CodigoError.de(68, 1), "Tenés una restricción vigente.");
-        }
-        // La etapa minima del grupo y el desbloqueo de la etapa propia (2026-10-30): sin historial cuenta la etapa del
-        // puntaje base, no un cero. Reemplaza la comparacion directa con el puntaje, que tomaba «sin historial» por
-        // cero.
-        EtapaDelIngreso.exigir(afuera, consultas.condicionesDeIngreso(datos.grupoId(), ctx), ctx.usuarioId());
-        var reputacion = afuera.reputacion(ctx.usuarioId());
-        if (!Boolean.TRUE.equals(cuerpo.getAceptaReglamento())) {
-            throw new ErrorDeNegocio(CodigoError.de(69, 5), "Tenés que aceptar el reglamento del grupo.");
-        }
-        var salida = enlaces.aceptar(
-                cuerpo.getTokenId(),
-                clave,
-                cuerpo.getHashReglamento(),
-                peticion.getRemoteAddr(),
-                reputacion.puntaje(),
-                ctx);
-        return new SalidaAceptacionInvitacion().grupoId(salida.grupoId()).participanteId(salida.participanteId());
     }
 
     private void exigirEnlaceValido(UUID tokenId, String token, String telefono, String kycMinimo) {

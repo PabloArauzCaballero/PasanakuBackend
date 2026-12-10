@@ -280,7 +280,7 @@
             }
           ]
         },
-        "description": "## Registrar el resultado de un intento de cobro\n\nEl cobro lo ejecuta quien mueve el dinero (invariante 12). Aca se anota que paso: tres fallos y el devengo va a cuenta por cobrar, sin borrarse. La deuda no desaparece porque el debito falle.\n\n| | |\n| --- | --- |\n| **Servicio** | `tarifas` |\n| **Operacion** | `anotarCobroDeComision` |\n| **Ruta** | `POST /api/v1/comisiones/devengos/{devengoId}/cobros` |\n| **Permiso** | `BILLETERA_OPERAR` |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Registrar el resultado de un intento de cobro\n\nRETIRADA en 3.2.0 (H2.S1.M8: la comision es una linea del QR del aporte y se anota sola al cobrarse): responde 410 AP-CU31-06 sin efecto.\nEl cobro lo ejecuta quien mueve el dinero (invariante 12). Aca se anota que paso: tres fallos y el devengo va a cuenta por cobrar, sin borrarse. La deuda no desaparece porque el debito falle.\n\n| | |\n| --- | --- |\n| **Servicio** | `tarifas` |\n| **Operacion** | `anotarCobroDeComision` |\n| **Ruta** | `POST /api/v1/comisiones/devengos/{devengoId}/cobros` |\n| **Permiso** | `BILLETERA_OPERAR` |\n| **Respuestas** | `410`, `200`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"formaCobro\": \"COBRO_EXTERNO\",\n  \"exitoso\": true,\n  \"error\": \"error-de-prueba\"\n}",
@@ -299,7 +299,7 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [200, 422];",
+              "const esperadas = [200, 410, 422];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",

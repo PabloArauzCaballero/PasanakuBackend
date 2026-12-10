@@ -1,6 +1,7 @@
 package bo.aportaya.tarifas.web;
 
 import bo.aportaya.plataforma.dominio.CodigoError;
+import bo.aportaya.plataforma.dominio.OperacionRetirada;
 import bo.aportaya.plataforma.web.seguridad.ActorAutenticado;
 import bo.aportaya.plataforma.web.seguridad.CuatroOjos;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
@@ -147,25 +148,21 @@ public class ComisionesController implements ComisionesApi {
         return ResponseEntity.status(estado).body(respuesta);
     }
 
+    /**
+     * H2.S1.M8 (supuesto a confirmar con Pablo): el cobro de la comision ya no lo marca una persona. Es una linea del
+     * mismo QR del aporte y {@code tarifas} la anota sola al consumir {@code aportes.comision_de_orden_cobrada}
+     * ({@code DevengarComisionDeOrdenCobrada}). Responde 410 sin efecto (contrato 3.2.0).
+     */
+    @Deprecated
     @Override
     @Permiso("BILLETERA_OPERAR")
-    public ResponseEntity<SalidaCobro> anotarCobroDeComision(UUID devengoId, EntradaCobro cuerpo) {
-        Traza.marcarCasoDeUso("CU-31", devengoId.toString());
-
-        var salida = cu31.anotarCobro(
-                new CU31DevengarComision.EntradaCobro(
-                        devengoId,
-                        cuerpo.getFormaCobro().getValue(),
-                        Boolean.TRUE.equals(cuerpo.getExitoso()),
-                        cuerpo.getError()),
-                sesion.actual());
-
-        var respuesta = new SalidaCobro();
-        respuesta.setCargoId(salida.cargoId());
-        respuesta.setEstadoDelCargo(SalidaCobro.EstadoDelCargoEnum.fromValue(salida.estadoDelCargo()));
-        respuesta.setEstadoDelDevengo(salida.estadoDelDevengo());
-        respuesta.setCuentaPorCobrarId(salida.cuentaPorCobrarId());
-        return ResponseEntity.ok(respuesta);
+    public ResponseEntity<SalidaCobro> anotarCobroDeComision(
+            UUID devengoId,
+            // Repetido a proposito: sin esto un POST sin cuerpo recibiria 415 en vez del 410 del retiro.
+            @org.springframework.web.bind.annotation.RequestBody(required = false) EntradaCobro cuerpo) {
+        throw new OperacionRetirada(
+                CodigoError.de(31, 6),
+                "El cobro de la comision ya no se anota a mano: se anota solo cuando se cobra el QR del aporte.");
     }
 
     @Override

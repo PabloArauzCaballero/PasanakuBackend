@@ -1,6 +1,5 @@
 package bo.aportaya.entregas.web;
 
-import bo.aportaya.entregas.aplicacion.CU22EntregarPozoCompleto;
 import bo.aportaya.entregas.aplicacion.ConsultarEntregas;
 import bo.aportaya.entregas.aplicacion.ConsultarMiCobro;
 import bo.aportaya.entregas.web.generado.EntregasApi;
@@ -15,7 +14,6 @@ import bo.aportaya.entregas.web.generado.modelo.SalidaEjecucionEntrega;
 import bo.aportaya.entregas.web.generado.modelo.SalidaFondeoDelPozo;
 import bo.aportaya.entregas.web.generado.modelo.SalidaLiquidacion;
 import bo.aportaya.entregas.web.generado.modelo.VistaDeEntrega;
-import bo.aportaya.plataforma.dominio.ClaveIdempotencia;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.OperacionRetirada;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
@@ -26,21 +24,16 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Las paginas de {@code /entregas}: liquidar, autorizar y ejecutar.
- *
- * <p>Los tres pasos son tres operaciones y no una a proposito: **quien autoriza no
- * ejecuta** (R-SEG-04), y eso solo se puede sostener si son actos separados, cada uno
- * con su sesion y su permiso.
+ * Las paginas de {@code /entregas}: lecturas, y las operaciones manuales retiradas (liquidar, autorizar, ejecutar,
+ * fondear y refondear), que responden 410 desde que el sistema hace el recorrido completo ({@code EntregaAutomatica}).
  */
 @RestController
 public class EntregasController implements EntregasApi {
 
-    private final CU22EntregarPozoCompleto pozo;
     private final ConsultarEntregas consultas;
     private final ConsultarMiCobro miCobro;
     private final SesionDeLaPeticion sesion;
@@ -49,13 +42,8 @@ public class EntregasController implements EntregasApi {
     private org.springframework.beans.factory.ObjectProvider<bo.aportaya.entregas.aplicacion.ConsultarRecibidoDelGrupo>
             recibidoDelGrupo;
 
-    public EntregasController(
-            CU22EntregarPozoCompleto pozo,
-            ConsultarEntregas consultas,
-            ConsultarMiCobro miCobro,
-            SesionDeLaPeticion sesion) {
+    public EntregasController(ConsultarEntregas consultas, ConsultarMiCobro miCobro, SesionDeLaPeticion sesion) {
         this.miCobro = miCobro;
-        this.pozo = pozo;
         this.consultas = consultas;
         this.sesion = sesion;
     }
@@ -183,44 +171,33 @@ public class EntregasController implements EntregasApi {
                 "La entrega ya no se cierra a mano: queda entregada al acreditarse el desembolso.");
     }
 
-    /** Recibir mesa es recibir el pozo completo: el importe lo afirma aportes, no el cliente. */
+    /**
+     * H2.S1.M8 (supuesto a confirmar con Pablo): fondear ya no es un acto de operador. Lo hace la saga
+     * ({@code EntregaAutomatica}) cuando {@code aportes} avisa el recaudo; el importe lo afirma {@code aportes}, no el
+     * cliente. Responde 410 sin efecto (contrato 4.3.0).
+     */
+    @Deprecated
     @Override
     @Permiso("ENTREGA_EJECUTAR")
-    public ResponseEntity<SalidaFondeoDelPozo> fondearPozo(UUID idempotencyKey, EntradaFondeoDelPozo cuerpo) {
-        Traza.marcarCasoDeUso("CU-22", cuerpo.getTurnoId().toString());
-
-        var salida = pozo.fondear(
-                new CU22EntregarPozoCompleto.Entrada(
-                        cuerpo.getGrupoId(),
-                        cuerpo.getPeriodoId(),
-                        cuerpo.getTurnoId(),
-                        cuerpo.getCupoId(),
-                        cuerpo.getBeneficiarioId(),
-                        cuerpo.getMetodoDesembolso().getValue(),
-                        cuerpo.getFechaProgramada(),
-                        ClaveIdempotencia.deHecho("fondeo", idempotencyKey).valor()),
-                sesion.actual());
-
-        var c = salida.cifras();
-        var respuesta = new SalidaFondeoDelPozo();
-        respuesta.setEntregaId(salida.entregaId());
-        respuesta.setFondeoId(salida.fondeoId());
-        respuesta.setEstado(SalidaFondeoDelPozo.EstadoEnum.fromValue(salida.estadoDelFondeo()));
-        respuesta.setPozo(MapeoDeEntregas.dinero(c.pozo()));
-        respuesta.setConfirmado(MapeoDeEntregas.dinero(c.confirmado()));
-        respuesta.setCubiertoMutual(MapeoDeEntregas.dinero(c.cubiertoMutual()));
-        respuesta.setPendiente(MapeoDeEntregas.dinero(c.pendiente()));
-        respuesta.setEsNuevo(salida.esNuevo());
-        return ResponseEntity.status(salida.esNuevo() ? HttpStatus.CREATED : HttpStatus.OK)
-                .body(respuesta);
+    public ResponseEntity<SalidaFondeoDelPozo> fondearPozo(
+            UUID idempotencyKey,
+            // Repetido a proposito (ver autorizarEntrega): sin esto un POST sin cuerpo recibiria 415 en vez del 410.
+            @org.springframework.web.bind.annotation.RequestBody(required = false) EntradaFondeoDelPozo cuerpo) {
+        throw new OperacionRetirada(
+                CodigoError.de(22, 24),
+                "El pozo ya no se fondea a mano: lo fondea el sistema cuando aportes avisa que el periodo esta recaudado.");
     }
 
-    /** R4-17 · el refondeo es una escritura explicita, con su permiso; la lectura del fondeo es consultarEntrega. */
+    /**
+     * H2.S1.M8: un aviso nuevo de {@code aportes} completa el fondeo con faltante ({@code fondearOCompletar}); ya no
+     * hay un refondeo pedido por una persona. Responde 410 sin efecto (contrato 4.3.0).
+     */
+    @Deprecated
     @Override
     @Permiso("ENTREGA_EJECUTAR")
     public ResponseEntity<SalidaFondeoDelPozo> refondearPozo(UUID entregaId, UUID idempotencyKey) {
-        Traza.marcarCasoDeUso("CU-22", entregaId.toString());
-        var salida = pozo.refondear(entregaId, idempotencyKey.toString(), sesion.actual());
-        return ResponseEntity.ok(MapeoDeEntregas.refondeo(salida));
+        throw new OperacionRetirada(
+                CodigoError.de(22, 25),
+                "El pozo ya no se vuelve a medir a mano: un aviso nuevo de aportes completa el fondeo que tenia faltante.");
     }
 }

@@ -5,6 +5,8 @@ import bo.aportaya.grupos.web.generado.modelo.DecisionIngreso;
 import bo.aportaya.grupos.web.generado.modelo.EntradaDecisionIngreso;
 import bo.aportaya.grupos.web.generado.modelo.EntradaSustitucionAdministrador;
 import bo.aportaya.grupos.web.generado.modelo.SustitucionAdministrador;
+import bo.aportaya.plataforma.dominio.CodigoError;
+import bo.aportaya.plataforma.dominio.OperacionRetirada;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
@@ -22,18 +24,35 @@ abstract class RutasDeAdmision implements GruposApi {
         this.sesion = sesion;
     }
 
+    /**
+     * H2.S1.M8 (supuesto a confirmar con Pablo): ya no hay expediente humano de admision. Quien entra con una invitacion
+     * valida lo admite el sistema; proponer y resolver responden 410 sin efecto (contrato 3.1.0). El historial de lo ya
+     * decidido sigue siendo de lectura ({@code historialAdmision}).
+     */
+    @Deprecated
     @Override
     @Permiso("GRUPO_ADMINISTRAR")
     public ResponseEntity<DecisionIngreso> proponerAdmision(
-            UUID solicitudId, UUID idempotencyKey, EntradaDecisionIngreso cuerpo) {
-        return ResponseEntity.ok(admision.decidir(solicitudId, idempotencyKey, cuerpo, sesion.actual(), false));
+            UUID solicitudId,
+            UUID idempotencyKey,
+            // Repetido a proposito: sin esto un POST sin cuerpo recibiria 415 en vez del 410 del retiro.
+            @org.springframework.web.bind.annotation.RequestBody(required = false) EntradaDecisionIngreso cuerpo) {
+        throw new OperacionRetirada(
+                CodigoError.de(68, 18),
+                "La admision ya no se propone: el sistema admite a quien llega con una invitacion valida.");
     }
 
+    /** H2.S1.M8: ver {@link #proponerAdmision}. Backoffice tampoco resuelve admisiones. */
+    @Deprecated
     @Override
     @Permiso("ADMIN_PLATAFORMA")
     public ResponseEntity<DecisionIngreso> resolverAdmision(
-            UUID solicitudId, UUID idempotencyKey, EntradaDecisionIngreso cuerpo) {
-        return ResponseEntity.ok(admision.decidir(solicitudId, idempotencyKey, cuerpo, sesion.actual(), true));
+            UUID solicitudId,
+            UUID idempotencyKey,
+            @org.springframework.web.bind.annotation.RequestBody(required = false) EntradaDecisionIngreso cuerpo) {
+        throw new OperacionRetirada(
+                CodigoError.de(68, 19),
+                "La admision ya no se resuelve a mano: el sistema admite a quien llega con una invitacion valida.");
     }
 
     @Override

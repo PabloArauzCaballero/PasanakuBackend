@@ -498,7 +498,7 @@
       ]
     },
     {
-      "name": "aprobarTarea · La confirmacion humana que exige una accion sensible",
+      "name": "aprobarTarea · La confirmacion humana que exige una accion que castiga (mora, cobranza)",
       "request": {
         "method": "POST",
         "header": [
@@ -526,7 +526,7 @@
             }
           ]
         },
-        "description": "## La confirmacion humana que exige una accion sensible\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `organizador` |\n| **Operacion** | `aprobarTarea` |\n| **Ruta** | `POST /api/v1/automatizacion/tareas/{tareaId}/aprobacion` |\n| **Permiso** | `ORGANIZADOR` |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## La confirmacion humana que exige una accion que castiga (mora, cobranza)\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `organizador` |\n| **Operacion** | `aprobarTarea` |\n| **Ruta** | `POST /api/v1/automatizacion/tareas/{tareaId}/aprobacion` |\n| **Permiso** | `ORGANIZADOR` |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [

@@ -1,0 +1,9 @@
+-- consultas de verificacion (97.7.4) sobre la base de desarrollo tras aplicar sql/aplicar.sql dos veces
+$ select 'resueltas sin fecha_resolucion' k, count(*) from grupos.solicitud_ingreso where estado<>'PENDIENTE' and fecha_resolucion is null
+resueltas sin fecha_resolucion|0
+$ select 'PENDIENTE duplicadas por (grupo,usuario)' k, count(*) from (select grupo_id,usuario_id from grupos.solicitud_ingreso where estado='PENDIENTE' group by 1,2 having count(*)>1) x
+PENDIENTE duplicadas por (grupo,usuario)|0
+$ select 'resueltas por sistema (revisada_por nula)' k, count(*) from grupos.solicitud_ingreso where estado<>'PENDIENTE' and revisada_por is null
+resueltas por sistema (revisada_por nula)|0
+$ select 'participantes sin grupo (huerfanos)' k, count(*) from grupos.participante p left join grupos.grupo g on g.id=p.grupo_id where g.id is null
+participantes sin grupo (huerfanos)|0

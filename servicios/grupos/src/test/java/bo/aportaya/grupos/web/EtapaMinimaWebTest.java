@@ -12,7 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import bo.aportaya.grupos.aplicacion.CU59CalcularPlazo;
 import bo.aportaya.grupos.aplicacion.CU65Retirarse;
-import bo.aportaya.grupos.aplicacion.CU68Postular;
+import bo.aportaya.grupos.aplicacion.CU68AceptarIngreso;
 import bo.aportaya.grupos.aplicacion.CU69EnlaceDeGrupo;
 import bo.aportaya.grupos.dominio.InvitacionRegistrada;
 import bo.aportaya.grupos.dominio.puertos.HechosDeOtrosServicios;
@@ -28,21 +28,20 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 /**
- * Etapa minima y desbloqueos en el borde, por TODOS los caminos que pasan por esta pagina (2026-10-30): postular,
- * canjear una invitacion, pedir por el enlace del grupo, que el organizador acepte, traspasar un cupo y crear un grupo.
- * Aceptar por el enlace de invitacion lo cubre {@code InvitacionesWebTest}; proponer y resolver la admision,
- * {@code EtapaMinimaAdmisionTest}. La etapa la dice {@code transparencia}: aca es un doble con un catalogo SINTETICO
- * ({@link EtapasDePrueba}). En cada rechazo se comprueba que el caso de uso no llego a correr.
+ * Etapa minima y desbloqueos en el borde, por TODOS los caminos que pasan por esta pagina (2026-10-30): canjear una invitacion,
+ * pedir por el enlace del grupo, traspasar un cupo y crear un grupo. H2.S1.M8: el canje y el enlace del grupo ADMITEN por
+ * sistema, y la etapa es el piso con el que se admite; postular, aceptar por el enlace de invitacion y proponer o resolver la
+ * admision estan retirados (410/422, ver {@code GruposAdmisionRetiradaWebTest} e {@code IngresoSoloPorInvitacionWebTest}). La etapa
+ * la dice {@code transparencia}: aca es un doble con un catalogo SINTETICO ({@link EtapasDePrueba}). En cada rechazo se comprueba
+ * que el caso de uso no llego a correr.
  */
 @PruebaWeb(
         value = GruposController.class,
         properties = {
             "aportaya.tarifas.codigo-tarifario=TAR-2026",
             "aportaya.grupo.afinidad-neutra=0.50",
-            "aportaya.grupos.ingreso.solo-por-invitacion=false",
             "aportaya.grupo.servicio-de-licencia=http://cumplimiento:8080",
             "aportaya.grupo.tope-de-reenvios-de-invitacion=3",
-            "aportaya.grupos.admision.humana-obligatoria=false",
         })
 @MockitoBean(
         types = {
@@ -56,22 +55,43 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
         })
 class EtapaMinimaWebTest extends BaseDeEtapaMinimaWeb {
 
-    @Test
-    @DisplayName("postular: 499.99 (BAJA) en un grupo que pide MEDIA → 422 AP-CU68-03 y no se postula")
-    void postularBajoLaMinima() throws Exception {
-        when(afuera.etapaDe(any())).thenReturn(EtapasDePrueba.con("499.99"));
-        rechazoPorEtapa(postular(), "AP-CU68-03");
-        verifyNoInteractions(cu68);
+    private static final UUID PARTICIPANTE = UUID.fromString("a7e00000-0000-4000-8000-000000000009");
+
+    private org.springframework.test.web.servlet.ResultActions pedirPorEnlace() throws Exception {
+        when(enlacesDeGrupo.grupoDe(eq(CODIGO), any())).thenReturn(GRUPO);
+        return mvc.perform(post("/grupos/enlace-del-grupo/solicitudes")
+                .with(Sesiones.como("PARTICIPANTE"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"codigo\":\"" + CODIGO + "\"}"));
+    }
+
+    private void elSistemaAdmite() {
+        when(enlacesDeGrupo.solicitar(eq(CODIGO), any(), any(), any()))
+                .thenReturn(new CU69EnlaceDeGrupo.Solicitada(SOLICITUD, GRUPO));
+        when(cu68Decision.admitirPorSistema(eq(SOLICITUD), any(), any()))
+                .thenReturn(new CU68AceptarIngreso.Resultado(SOLICITUD, "APROBADA", PARTICIPANTE, CUPO));
     }
 
     @Test
-    @DisplayName("postular: 500.00, el piso exacto de MEDIA, entra")
-    void postularEnElPiso() throws Exception {
+    @DisplayName("enlace del grupo: 500.00, el piso exacto de MEDIA, entra y el sistema admite")
+    void enlaceEnElPiso() throws Exception {
         when(afuera.etapaDe(any())).thenReturn(EtapasDePrueba.con("500.00"));
-        when(cu68.postular(any(), any()))
-                .thenReturn(
-                        new CU68Postular.SalidaPostulacion(SOLICITUD, new BigDecimal("70.00"), java.util.List.of()));
-        postular().andExpect(status().isCreated());
+        elSistemaAdmite();
+        pedirPorEnlace()
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.estado").value("ADMITIDO"))
+                .andExpect(jsonPath("$.participanteId").value(PARTICIPANTE.toString()));
+        verify(cu68Decision).admitirPorSistema(eq(SOLICITUD), any(BigDecimal.class), any());
+    }
+
+    @Test
+    @DisplayName(
+            "enlace del grupo: 499.99 (BAJA) en un grupo que pide MEDIA → 422 AP-CU68-03 y no se solicita ni se admite")
+    void enlaceBajoLaMinimaNoAdmite() throws Exception {
+        when(afuera.etapaDe(any())).thenReturn(EtapasDePrueba.con("499.99"));
+        rechazoPorEtapa(pedirPorEnlace(), "AP-CU68-03");
+        verify(enlacesDeGrupo, never()).solicitar(any(), any(), any(), any());
+        verify(cu68Decision, never()).admitirPorSistema(any(), any(), any());
     }
 
     @Test
@@ -105,27 +125,75 @@ class EtapaMinimaWebTest extends BaseDeEtapaMinimaWeb {
                 UUID.randomUUID(), GRUPO, UUID.randomUUID(), UUID.fromString(CLAVE), OffsetDateTime.now());
         when(afuera.consumirInvitacion(any(), any(), any(), any())).thenReturn(recibo);
         when(canjes.ejecutar(any(), any(), any(), any())).thenReturn(SOLICITUD);
+        when(cu68Decision.pendiente(eq(SOLICITUD), any())).thenReturn(false);
+        when(cu68Decision.admitirPorSistema(eq(SOLICITUD), any(), any()))
+                .thenReturn(new CU68AceptarIngreso.Resultado(SOLICITUD, "APROBADA", PARTICIPANTE, CUPO));
 
-        canjear().andExpect(status().isOk()).andExpect(jsonPath("$.solicitudId").value(SOLICITUD.toString()));
+        canjear()
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.solicitudId").value(SOLICITUD.toString()))
+                .andExpect(jsonPath("$.estado").value("ADMITIDO"));
         verify(afuera, never()).etapaDe(any());
     }
 
     @Test
-    @DisplayName("pedir de nuevo por el enlace del grupo con la solicitud PENDIENTE: no se pregunta la etapa y vuelve"
-            + " la misma")
-    void reintentoDelEnlaceNoPreguntaLaEtapa() throws Exception {
-        when(enlacesDeGrupo.grupoDe(eq(CODIGO), any())).thenReturn(GRUPO);
+    @DisplayName(
+            "canjear de nuevo con la misma clave cuando la solicitud quedo PENDIENTE (fallo entre canje y admision):"
+                    + " la etapa se mide ahora, porque nadie mas la va a resolver")
+    void reintentoConSolicitudPendienteMideLaEtapa() throws Exception {
+        when(cu69.consultar(eq(INVITACION), any()))
+                .thenReturn(new InvitacionRegistrada(
+                        "ACEPTADA", (short) 1, GRUPO, OffsetDateTime.now().plusDays(1), UUID.randomUUID(), null));
+        when(canjes.comprobarAntesDeConsumir(eq(INVITACION), any(), any())).thenReturn(true);
+        when(afuera.etapaDe(any())).thenReturn(EtapasDePrueba.con("650.00"));
+        var recibo = new HechosDeOtrosServicios.ConsumoInvitacion(
+                UUID.randomUUID(), GRUPO, UUID.randomUUID(), UUID.fromString(CLAVE), OffsetDateTime.now());
+        when(afuera.consumirInvitacion(any(), any(), any(), any())).thenReturn(recibo);
+        when(canjes.ejecutar(any(), any(), any(), any())).thenReturn(SOLICITUD);
+        when(cu68Decision.pendiente(eq(SOLICITUD), any())).thenReturn(true);
+        when(cu68Decision.admitirPorSistema(eq(SOLICITUD), any(), any()))
+                .thenReturn(new CU68AceptarIngreso.Resultado(SOLICITUD, "APROBADA", PARTICIPANTE, CUPO));
+
+        canjear().andExpect(status().isOk()).andExpect(jsonPath("$.estado").value("ADMITIDO"));
+        verify(afuera).etapaDe(any());
+        verify(cu68Decision).admitirPorSistema(eq(SOLICITUD), any(BigDecimal.class), any());
+    }
+
+    @Test
+    @DisplayName(
+            "canjear: si en la carrera el grupo se lleno, el sistema RECHAZA con motivo y el canje responde 200 RECHAZADO")
+    void canjeRechazadoPorSistema() throws Exception {
+        when(cu69.consultar(eq(INVITACION), any()))
+                .thenReturn(new InvitacionRegistrada(
+                        "ENVIADA", (short) 1, GRUPO, OffsetDateTime.now().plusDays(1), UUID.randomUUID(), null));
+        when(afuera.etapaDe(any())).thenReturn(EtapasDePrueba.con("650.00"));
+        var recibo = new HechosDeOtrosServicios.ConsumoInvitacion(
+                UUID.randomUUID(), GRUPO, UUID.randomUUID(), UUID.fromString(CLAVE), OffsetDateTime.now());
+        when(afuera.consumirInvitacion(any(), any(), any(), any())).thenReturn(recibo);
+        when(canjes.ejecutar(any(), any(), any(), any())).thenReturn(SOLICITUD);
+        when(cu68Decision.admitirPorSistema(eq(SOLICITUD), any(), any()))
+                .thenReturn(new CU68AceptarIngreso.Resultado(SOLICITUD, "RECHAZADA", null, null));
+
+        canjear()
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.estado").value("RECHAZADO"))
+                .andExpect(jsonPath("$.participanteId").doesNotExist())
+                .andExpect(jsonPath("$.motivo").isNotEmpty());
+    }
+
+    @Test
+    @DisplayName(
+            "pedir de nuevo por el enlace del grupo con la solicitud PENDIENTE: la etapa se mide siempre y el sistema"
+                    + " la resuelve, porque nadie mas lo hara")
+    void reintentoDelEnlaceMideLaEtapa() throws Exception {
         when(enlacesDeGrupo.pendienteDe(eq(GRUPO), any())).thenReturn(Optional.of(SOLICITUD));
-        when(afuera.etapaDe(any())).thenReturn(Optional.empty());
-        when(enlacesDeGrupo.solicitar(eq(CODIGO), any(), any(), any()))
-                .thenReturn(new CU69EnlaceDeGrupo.Solicitada(SOLICITUD, GRUPO));
-        mvc.perform(post("/grupos/enlace-del-grupo/solicitudes")
-                        .with(Sesiones.como("PARTICIPANTE"))
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"codigo\":\"" + CODIGO + "\"}"))
+        when(afuera.etapaDe(any())).thenReturn(EtapasDePrueba.con("650.00"));
+        elSistemaAdmite();
+        pedirPorEnlace()
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.solicitudId").value(SOLICITUD.toString()));
-        verify(afuera, never()).etapaDe(any());
+                .andExpect(jsonPath("$.solicitudId").value(SOLICITUD.toString()))
+                .andExpect(jsonPath("$.estado").value("ADMITIDO"));
+        verify(afuera).etapaDe(any());
     }
 
     @Test
@@ -148,33 +216,34 @@ class EtapaMinimaWebTest extends BaseDeEtapaMinimaWeb {
         when(consultas.condicionesDeIngreso(eq(GRUPO), any()))
                 .thenReturn(EtapasDePrueba.grupo(GRUPO, EtapasDePrueba.MEDIA, 12, "500.00"));
         when(afuera.etapaDe(any())).thenReturn(EtapasDePrueba.con("650.00"));
-        postular()
+        pedirPorEnlace()
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.codigo").value("AP-CU69-18"))
                 .andExpect(jsonPath("$.detalle.cuposMax").value(10))
                 .andExpect(jsonPath("$.detalle.aporteMax").value("500.00"))
                 .andExpect(jsonPath("$.detalle.moneda").value("BOB"));
-        verifyNoInteractions(cu68);
+        verifyNoInteractions(cu68Decision);
     }
 
     @Test
     @DisplayName("desbloqueo PROPUESTO no limita: ALTA (propuesto, 3 cupos) entra a un grupo de 10")
     void desbloqueoPropuestoNoLimita() throws Exception {
         when(afuera.etapaDe(any())).thenReturn(EtapasDePrueba.con("900.00"));
-        when(cu68.postular(any(), any()))
-                .thenReturn(
-                        new CU68Postular.SalidaPostulacion(SOLICITUD, new BigDecimal("70.00"), java.util.List.of()));
-        postular().andExpect(status().isCreated());
+        elSistemaAdmite();
+        pedirPorEnlace()
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.estado").value("ADMITIDO"));
     }
 
     @Test
     @DisplayName("transparencia no contesta: no se entra (falla cerrado) y el caso de uso no corre")
     void sinTransparenciaNoSeEntra() throws Exception {
         when(afuera.etapaDe(any())).thenReturn(Optional.empty());
-        postular()
+        pedirPorEnlace()
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.codigo").value("AP-DOM-01"));
-        verifyNoInteractions(cu68);
+        verifyNoInteractions(cu68Decision);
+        verify(enlacesDeGrupo, never()).solicitar(any(), any(), any(), any());
     }
 
     @Test
@@ -183,10 +252,10 @@ class EtapaMinimaWebTest extends BaseDeEtapaMinimaWeb {
         when(consultas.condicionesDeIngreso(eq(GRUPO), any()))
                 .thenReturn(Optional.of(new bo.aportaya.grupos.dominio.CondicionesDeIngreso(
                         GRUPO, "CONFORMADO", new BigDecimal("500.00"), 8, new BigDecimal("500.00"), "BOB")));
-        when(cu68.postular(any(), any()))
+        when(enlacesDeGrupo.solicitar(eq(CODIGO), any(), any(), any()))
                 .thenThrow(new bo.aportaya.plataforma.dominio.ErrorDeNegocio(
                         bo.aportaya.plataforma.dominio.CodigoError.de(69, 17), "Este grupo ya inicio."));
-        postular()
+        pedirPorEnlace()
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.codigo").value("AP-CU69-17"));
         verify(afuera, never()).etapaDe(any());

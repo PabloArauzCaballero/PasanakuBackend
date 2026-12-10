@@ -2818,10 +2818,12 @@ CREATE UNIQUE INDEX uq_solicitud_ingreso_pendiente
   ON solicitud_ingreso (grupo_id, usuario_id)
   WHERE (estado = 'PENDIENTE');
 
+-- H2.S1.M8: la admisión la resuelve el sistema (sin admisión humana), así que `revisada_por` queda nulo en esa resolución.
+-- Lo que no se negocia es que una solicitud resuelta tenga su fecha de resolución.
 ALTER TABLE solicitud_ingreso
   ADD CONSTRAINT ck_solicitud_ingreso_resuelta CHECK (
         estado = 'PENDIENTE'
-     OR (fecha_resolucion IS NOT NULL AND revisada_por IS NOT NULL));
+     OR fecha_resolucion IS NOT NULL);
 
 -- R-GRP-15 · invitación con vencimiento y token de un solo uso
 ALTER TABLE invitacion

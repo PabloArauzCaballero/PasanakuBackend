@@ -16,6 +16,7 @@ import bo.aportaya.grupos.web.generado.modelo.SalidaCanjeInvitacion;
 import bo.aportaya.grupos.web.generado.modelo.SalidaInvitacion;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.dominio.OperacionRetirada;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import java.math.BigDecimal;
@@ -43,7 +44,7 @@ abstract class RutasDeInvitacion extends RutasDeSolicitudes {
             Consultas consultas,
             HechosDeOtrosServicios afuera,
             BigDecimal afinidad) {
-        super(admision, sesion, cu68Decision, consultas, afuera);
+        super(admision, sesion, cu68Decision, consultas);
         this.enlaces = enlaces;
         this.invitaciones = invitaciones;
         this.canjes = canjes;
@@ -69,11 +70,19 @@ abstract class RutasDeInvitacion extends RutasDeSolicitudes {
         return ResponseEntity.ok(enlaces.consultar(cuerpo));
     }
 
+    /**
+     * H2.S1.M8 (supuesto a confirmar con Pablo): aceptar por enlace creaba al participante ACTIVO sin pasar por las
+     * comprobaciones del canje. El canje ya admite por sistema; esta puerta heredada responde 410 sin efecto (contrato 3.1.0).
+     */
+    @Deprecated
     @Override
     @Permiso("PARTICIPANTE")
     public ResponseEntity<SalidaAceptacionInvitacion> aceptarInvitacionPorEnlace(
-            UUID idempotencyKey, EntradaAceptacionInvitacion cuerpo) {
-        return ResponseEntity.status(201).body(enlaces.aceptar(idempotencyKey, cuerpo));
+            UUID idempotencyKey,
+            @org.springframework.web.bind.annotation.RequestBody(required = false) EntradaAceptacionInvitacion cuerpo) {
+        throw new OperacionRetirada(
+                CodigoError.de(69, 20),
+                "Esta puerta ya no existe: canjea la invitacion y el sistema te admite si cumplis los requisitos del grupo.");
     }
 
     @Override
@@ -102,16 +111,22 @@ abstract class RutasDeInvitacion extends RutasDeSolicitudes {
         var postulacion = new EntradaPostulacion(cuerpo.getCuposSolicitados()).mensaje(cuerpo.getMensaje());
         var entrada = MapeoDePostulacion.entrada(grupoId, postulacion, consultas, afuera, afinidad, ctx);
         // Consumir el enlace es irreversible: todo lo que se puede saber de antemano se comprueba ANTES. La etapa
-        // tambien, salvo en el reintento de un canje completo, que devuelve la misma solicitud (regla 96.3.3).
-        if (!canjes.comprobarAntesDeConsumir(invitacionId, entrada, ctx)) {
-            MapeoDePostulacion.exigirEtapa(grupoId, consultas, afuera, ctx);
-        }
+        // tambien, salvo en el reintento de un canje completo, que devuelve la misma solicitud (regla 96.3.3). La etapa
+        // es la reputacion con la que el sistema admite (H2.S1.M8).
+        boolean reintento = canjes.comprobarAntesDeConsumir(invitacionId, entrada, ctx);
+        BigDecimal reputacion =
+                reintento ? BigDecimal.ZERO : MapeoDePostulacion.reputacionAlIngresar(grupoId, consultas, afuera, ctx);
         var recibo = afuera.consumirInvitacion(invitacion.tokenId(), grupoId, idempotencyKey, cuerpo.getToken());
         if (!idempotencyKey.equals(recibo.clave()))
             throw new ErrorDeNegocio(CodigoError.de(69, 5), "No se confirmó el canje.");
         UUID solicitud = canjeLocal(invitacionId, recibo, entrada, ctx);
+        // Un reintento cuya solicitud ya se resolvio devuelve lo resuelto sin volver a preguntar la etapa; si quedo
+        // PENDIENTE (fallo entre el canje y la admision) se mide ahora: nadie mas la va a resolver.
+        if (reintento && admisiones().pendiente(solicitud, ctx)) {
+            reputacion = MapeoDePostulacion.reputacionAlIngresar(grupoId, consultas, afuera, ctx);
+        }
         return ResponseEntity.ok(
-                new SalidaCanjeInvitacion(solicitud, SalidaCanjeInvitacion.EstadoEnum.PENDIENTE_BACKOFFICE));
+                MapeoDePostulacion.resultadoDelCanje(admisiones().admitirPorSistema(solicitud, reputacion, ctx)));
     }
 
     /**

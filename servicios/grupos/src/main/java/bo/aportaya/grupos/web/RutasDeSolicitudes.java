@@ -2,7 +2,6 @@ package bo.aportaya.grupos.web;
 
 import bo.aportaya.grupos.aplicacion.CU68AceptarIngreso;
 import bo.aportaya.grupos.aplicacion.Consultas;
-import bo.aportaya.grupos.dominio.puertos.HechosDeOtrosServicios;
 import bo.aportaya.grupos.web.generado.modelo.CalendarioDeAportes;
 import bo.aportaya.grupos.web.generado.modelo.EntradaDecisionDeIngreso;
 import bo.aportaya.grupos.web.generado.modelo.Participacion;
@@ -11,35 +10,28 @@ import bo.aportaya.grupos.web.generado.modelo.SolicitudDeAdmision;
 import bo.aportaya.grupos.web.generado.modelo.SolicitudDeIngreso;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.dominio.OperacionRetirada;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import java.util.UUID;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 
 /** CU-68, camino directo del organizador: la cola de solicitudes pendientes y su decision, y mis participaciones. */
 abstract class RutasDeSolicitudes extends RutasDeAdmision {
     private final CU68AceptarIngreso cu68Decision;
     private final Consultas consultas;
-    private final HechosDeOtrosServicios afuera;
     private final SesionDeLaPeticion sesion;
-
-    /** Interruptor de produccion; por campo para no ensanchar la cadena de constructores de los controladores. */
-    @Value("${aportaya.grupos.admision.humana-obligatoria}")
-    private boolean admisionHumanaObligatoria;
 
     protected RutasDeSolicitudes(
             AdmisionDelGrupo admision,
             SesionDeLaPeticion sesion,
             CU68AceptarIngreso cu68Decision,
-            Consultas consultas,
-            HechosDeOtrosServicios afuera) {
+            Consultas consultas) {
         super(admision, sesion);
         this.cu68Decision = cu68Decision;
         this.consultas = consultas;
-        this.afuera = afuera;
         this.sesion = sesion;
     }
 
@@ -145,53 +137,26 @@ abstract class RutasDeSolicitudes extends RutasDeAdmision {
     }
 
     /**
-     * Dos poblaciones: el organizador del grupo ({@code GRUPO_ADMINISTRAR}) y backoffice ({@code ADMIN_PLATAFORMA}),
-     * que sin propuesta del organizador no tiene expediente que resolver. El caso de uso vuelve a decidir sobre el
-     * RECURSO: un organizador de otro grupo o el propio solicitante siguen recibiendo la negativa.
+     * H2.S1.M8 (supuesto a confirmar con Pablo): nadie decide la admision. Quien llega con una invitacion valida o por el
+     * enlace del grupo entra solo (el sistema comprueba KYC, restriccion, etapa, cupos y tope ANTES de consumir el enlace).
+     * Responde 410 sin efecto (contrato 3.1.0); la cola y el historial siguen siendo de lectura.
      */
+    @Deprecated
     @Override
     @Permiso("GRUPO_ADMINISTRAR")
     @PermisoAlternativo({"ADMIN_PLATAFORMA"})
     public ResponseEntity<SalidaDecisionDeIngreso> decidirSolicitudDeIngreso(
-            UUID solicitudId, UUID idempotencyKey, EntradaDecisionDeIngreso cuerpo) {
-        Traza.marcarCasoDeUso("CU-68", solicitudId.toString());
-        if (admisionHumanaObligatoria) {
-            // Interruptor aportaya.grupos.admision.humana-obligatoria: el organizador decidiendo solo saltea a
-            // backoffice. Su decision es una PROPUESTA (proponerAdmision) que resuelve backoffice (resolverAdmision).
-            throw new ErrorDeNegocio(
-                    CodigoError.de(68, 15),
-                    "Este grupo exige admision humana: tu decision es una propuesta (proponerAdmision) y la resuelve backoffice.");
-        }
-        var ctx = sesion.actual();
-        // Primero se comprueba que quien decide es el organizador (o backoffice) de esa solicitud: sin eso la etapa
-        // del solicitante no se pregunta (seria un oraculo de la reputacion ajena). Se pregunta afuera, ANTES de abrir
-        // la transaccion de decidir (invariante 6).
-        cu68Decision.solicitante(solicitudId, ctx);
-        // Entre que pidio y que lo aceptan el puntaje pudo bajar: la etapa se mira al aceptar (2026-10-30). Una
-        // solicitud ya resuelta no: repetir la decision devuelve la de antes (regla 96.3.3). La etapa es de OTRA
-        // persona:
-        // se lee con la identidad de servicio de grupos, nunca su puntaje exacto (regla 90.2.8). Lo que queda como
-        // reputacion al ingresar es el piso de esa etapa; rechazar, o repetir, no pregunta nada.
-        var reputacion = cuerpo.getDecision() == EntradaDecisionDeIngreso.DecisionEnum.ACEPTAR
-                ? consultas
-                        .solicitanteConCondiciones(solicitudId, ctx)
-                        .filter(Consultas.Solicitante::pendiente)
-                        .flatMap(s ->
-                                EtapaDelIngreso.exigir(afuera, java.util.Optional.of(s.condiciones()), s.usuarioId()))
-                        .map(bo.aportaya.grupos.dominio.Etapas.DeLaPersona::puntaje)
-                        .orElse(java.math.BigDecimal.ZERO)
-                : java.math.BigDecimal.ZERO;
-        var r = cu68Decision.decidir(
-                solicitudId,
-                cuerpo.getDecision() == EntradaDecisionDeIngreso.DecisionEnum.ACEPTAR,
-                cuerpo.getMotivo(),
-                reputacion,
-                ctx);
-        var salida = new SalidaDecisionDeIngreso();
-        salida.setSolicitudId(r.solicitudId());
-        salida.setEstado(SalidaDecisionDeIngreso.EstadoEnum.fromValue(r.estado()));
-        salida.setParticipanteId(r.participanteId());
-        salida.setCupoId(r.cupoId());
-        return ResponseEntity.ok(salida);
+            UUID solicitudId,
+            UUID idempotencyKey,
+            // Repetido a proposito: sin esto un POST sin cuerpo recibiria 415 en vez del 410 del retiro.
+            @org.springframework.web.bind.annotation.RequestBody(required = false) EntradaDecisionDeIngreso cuerpo) {
+        throw new OperacionRetirada(
+                CodigoError.de(68, 17),
+                "La admision ya no la decide una persona: se entra con el enlace de invitacion y el sistema admite si cumplis los requisitos.");
+    }
+
+    /** El caso de uso de la admision, para los caminos que admiten por sistema (canje y enlace del grupo). */
+    protected final CU68AceptarIngreso admisiones() {
+        return cu68Decision;
     }
 }

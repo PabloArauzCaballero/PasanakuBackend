@@ -24,8 +24,6 @@ describe('rutasOperacion · permisos del contrato (lote L1)', () => {
     ['reversos', 'AUDITORIA_LEER'],
     ['desembolsos', 'AUDITORIA_LEER'],
     ['desembolsos', 'ENTREGA_EJECUTAR'],
-    ['entregas', 'ENTREGA_EJECUTAR'],
-    ['entregas', 'ENTREGA_AUTORIZAR'],
   ])('%s monta con %s', (path, permiso) => {
     expect(pasa(path, [permiso])).toBe(true)
   })
@@ -48,7 +46,7 @@ describe('rutasOperacion · permisos del contrato (lote L1)', () => {
     expect(TestBed.runInInjectionContext(() => guarda({}, [], {} as never))).toBeInstanceOf(UrlTree)
   })
 
-  it('la mesa de entrega no monta solo con lectura de auditoría (no es una bandeja: escribe)', () => {
-    expect(pasa('entregas', ['AUDITORIA_LEER'])).toBe(false)
+  it('H2.S1.M8: no hay mesa de entrega: fondear, autorizar y emitir los hace el sistema (entregas 4.3.0)', () => {
+    expect(rutasOperacion.filter((r) => /^entregas/.test(r.path ?? ''))).toEqual([])
   })
 })

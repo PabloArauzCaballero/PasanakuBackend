@@ -70,6 +70,35 @@ final class MapeoDePostulacion {
      * original aunque {@code transparencia} no conteste o el puntaje haya cambiado (regla 96.3.3).
      */
     static void exigirEtapa(UUID grupoId, Consultas consultas, HechosDeOtrosServicios afuera, ContextoSesion ctx) {
-        EtapaDelIngreso.exigir(afuera, consultas.condicionesDeIngreso(grupoId, ctx), ctx.usuarioId());
+        reputacionAlIngresar(grupoId, consultas, afuera, ctx);
     }
+
+    /**
+     * Lo mismo que {@link #exigirEtapa} pero devuelve el piso de la etapa con la que se comparo: es la reputacion con la que
+     * el sistema admite (H2.S1.M8). Cero si no se comparo nada (el grupo no existe o no recibe integrantes).
+     */
+    static BigDecimal reputacionAlIngresar(
+            UUID grupoId, Consultas consultas, HechosDeOtrosServicios afuera, ContextoSesion ctx) {
+        return EtapaDelIngreso.exigir(afuera, consultas.condicionesDeIngreso(grupoId, ctx), ctx.usuarioId())
+                .map(bo.aportaya.grupos.dominio.Etapas.DeLaPersona::puntaje)
+                .orElse(BigDecimal.ZERO);
+    }
+
+    /** El resultado del canje: la solicitud ya no queda pendiente de nadie, la resolvio el sistema (H2.S1.M8). */
+    static bo.aportaya.grupos.web.generado.modelo.SalidaCanjeInvitacion resultadoDelCanje(
+            bo.aportaya.grupos.aplicacion.CU68AceptarIngreso.Resultado r) {
+        boolean admitido = "APROBADA".equals(r.estado());
+        return new bo.aportaya.grupos.web.generado.modelo.SalidaCanjeInvitacion(
+                        r.solicitudId(),
+                        admitido
+                                ? bo.aportaya.grupos.web.generado.modelo.SalidaCanjeInvitacion.EstadoEnum.ADMITIDO
+                                : bo.aportaya.grupos.web.generado.modelo.SalidaCanjeInvitacion.EstadoEnum.RECHAZADO)
+                .participanteId(r.participanteId())
+                .cupoId(r.cupoId())
+                .motivo(admitido ? null : MOTIVO_DEL_RECHAZO);
+    }
+
+    /** El sistema solo rechaza por una carrera: el grupo se lleno, inicio, o la persona llego al tope de grupos. */
+    static final String MOTIVO_DEL_RECHAZO =
+            "El grupo ya no tiene lugar para vos: se lleno, ya inicio o llegaste al maximo de grupos permitido.";
 }

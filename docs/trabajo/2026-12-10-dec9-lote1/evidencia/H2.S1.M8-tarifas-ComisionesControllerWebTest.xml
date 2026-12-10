@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.tarifas.web.ComisionesControllerWebTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-10T16:33:33.821Z" hostname="vm" time="4.271">
+  <properties/>
+  <testcase name="CU-30 · aceptar una cotización exige BILLETERA_OPERAR: quien no la tiene recibe 403 y nada se acepta" classname="bo.aportaya.tarifas.web.ComisionesControllerWebTest" time="0.218"/>
+  <testcase name="H2.S1.M8 · con el permiso, anotar el cobro responde 410 AP-CU31-06, con o sin cuerpo, y no llega al caso de uso" classname="bo.aportaya.tarifas.web.ComisionesControllerWebTest" time="0.287"/>
+  <testcase name="CU-31 · anotar el cobro de una comisión exige BILLETERA_OPERAR: otro permiso recibe 403 y no se cobra" classname="bo.aportaya.tarifas.web.ComisionesControllerWebTest" time="0.01"/>
+  <testcase name="CU-33 · devolver una comisión exige REVERSO_AUTORIZAR: cobrarla no alcanza" classname="bo.aportaya.tarifas.web.ComisionesControllerWebTest" time="0.006"/>
+  <system-out><![CDATA[16:33:33.994 [Test worker] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [bo.aportaya.tarifas.web.ComisionesControllerWebTest]: ComisionesControllerWebTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+16:33:34.258 [Test worker] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration bo.aportaya.tarifas.Aplicacion for test class bo.aportaya.tarifas.web.ComisionesControllerWebTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.5.16)
+
+2026-12-10 16:33:35.113 [background-preinit] INFO  o.h.validator.internal.util.Version [app=tarifas traza=sin-traza cu= usr=] - HV000001: Hibernate Validator 8.0.3.Final
+2026-12-10 16:33:35.216 [Test worker] INFO  b.a.t.w.ComisionesControllerWebTest [app=tarifas traza=sin-traza cu= usr=] - Starting ComisionesControllerWebTest using Java 21.0.13.1 with PID 25992 (started by root in /home/user/wt/servicios/tarifas)
+2026-12-10 16:33:35.219 [Test worker] DEBUG b.a.t.w.ComisionesControllerWebTest [app=tarifas traza=sin-traza cu= usr=] - Running with Spring Boot v3.5.16, Spring v6.2.19
+2026-12-10 16:33:35.221 [Test worker] INFO  b.a.t.w.ComisionesControllerWebTest [app=tarifas traza=sin-traza cu= usr=] - No active profile set, falling back to 1 default profile: "default"
+2026-12-10 16:33:37.503 [Test worker] DEBUG b.a.p.web.traza.FiltroDeTraza [app=tarifas traza=sin-traza cu= usr=] - Filter 'bo.aportaya.plataforma.web.traza.FiltroDeTraza' configured for use
+2026-12-10 16:33:37.511 [Test worker] INFO  o.s.b.t.m.w.SpringBootMockServletContext [app=tarifas traza=sin-traza cu= usr=] - Initializing Spring TestDispatcherServlet ''
+2026-12-10 16:33:37.511 [Test worker] INFO  o.s.t.w.s.TestDispatcherServlet [app=tarifas traza=sin-traza cu= usr=] - Initializing Servlet ''
+2026-12-10 16:33:37.513 [Test worker] INFO  o.s.t.w.s.TestDispatcherServlet [app=tarifas traza=sin-traza cu= usr=] - Completed initialization in 2 ms
+2026-12-10 16:33:37.551 [Test worker] INFO  b.a.t.w.ComisionesControllerWebTest [app=tarifas traza=sin-traza cu= usr=] - Started ComisionesControllerWebTest in 3.161 seconds (process running for 5.832)
+2026-12-10 16:33:37.647 [Test worker] INFO  b.a.p.web.seguridad.LoQueEstaAbierto [app=tarifas traza=30d158ce-4c4a-4a30-9a4c-ebfea822e765 cu= usr=] - Rutas sin sesion (0): ninguna
+2026-12-10 16:33:37.656 [Test worker] INFO  b.a.p.web.seguridad.GuardiaDePermiso [app=tarifas traza=30d158ce-4c4a-4a30-9a4c-ebfea822e765 cu= usr=] - acceso denegado: el rol PARTICIPANTE no tiene BILLETERA_OPERAR
+2026-12-10 16:33:38.009 [Test worker] INFO  b.a.p.w.e.ManejadorGlobalDeErrores [app=tarifas traza=28fd0d36-91f4-491e-b562-e2f25096c90d cu= usr=] - operacion retirada AP-CU31-06
+2026-12-10 16:33:38.070 [Test worker] INFO  b.a.p.w.e.ManejadorGlobalDeErrores [app=tarifas traza=474cbf70-bd93-4822-a779-600e7dc280cd cu= usr=] - operacion retirada AP-CU31-06
+2026-12-10 16:33:38.080 [Test worker] INFO  b.a.p.web.seguridad.GuardiaDePermiso [app=tarifas traza=0754c9c7-c1f0-4340-9562-1eee40a0c78d cu= usr=] - acceso denegado: el rol PARTICIPANTE no tiene BILLETERA_OPERAR
+2026-12-10 16:33:38.089 [Test worker] INFO  b.a.p.web.seguridad.GuardiaDePermiso [app=tarifas traza=23fb6b8d-ed41-4294-a41f-8ff8660dc7e2 cu= usr=] - acceso denegado: el rol PARTICIPANTE no tiene REVERSO_AUTORIZAR
+2026-12-10 16:33:38.096 [Test worker] INFO  o.s.t.c.s.AnnotationConfigContextLoaderUtils [app=tarifas traza=sin-traza cu= usr=] - Could not detect default configuration classes for test class [bo.aportaya.tarifas.web.ComisionesControllerWebTest$Cotizar]: Cotizar does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-10 16:33:38.107 [Test worker] INFO  o.s.b.t.c.SpringBootTestContextBootstrapper [app=tarifas traza=sin-traza cu= usr=] - Found @SpringBootConfiguration bo.aportaya.tarifas.Aplicacion for test class bo.aportaya.tarifas.web.ComisionesControllerWebTest$Cotizar
+]]></system-out>
+  <system-err><![CDATA[16:33:34,899 |-WARN in ch.qos.logback.core.joran.action.ConversionRuleAction - [converterClass] attribute is deprecated and replaced by [class]. See element [conversionRule] near line 4
+16:33:34,900 |-WARN in ch.qos.logback.core.joran.action.ConversionRuleAction - [converterClass] attribute is deprecated and replaced by [class]. See element [conversionRule] near line 6
+16:33:34,983 |-WARN in ch.qos.logback.classic.model.processor.ConfigurationModelHandlerFull - Missing watchable .xml or .properties files.
+16:33:34,984 |-WARN in ch.qos.logback.classic.model.processor.ConfigurationModelHandlerFull - Watching .xml files requires that the main configuration file is reachable as a URL
+16:33:35,033 |-WARN in ch.qos.logback.core.model.processor.AppenderModelHandler - Appender named [ESTRUCTURADO] not referenced. Skipping further processing.
+]]></system-err>
+</testsuite>
