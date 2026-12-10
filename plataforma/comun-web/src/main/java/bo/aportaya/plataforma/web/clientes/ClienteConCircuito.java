@@ -80,7 +80,43 @@ public final class ClienteConCircuito {
     public <T> Optional<T> consultarComoServicio(String ruta, Class<T> tipo, String tokenDeServicio) {
         return protegida(() -> rest.get()
                 .uri(ruta)
+                .headers(ClienteDeServicio::propagarTraza)
                 .header(org.springframework.http.HttpHeaders.AUTHORIZATION, "Bearer " + tokenDeServicio)
+                .retrieve()
+                .body(tipo));
+    }
+
+    /**
+     * F1.L2.M14 (regla 98.6): la consulta con la identidad de SERVICIO del que pregunta ({@link CredencialDeServicio}),
+     * nunca con el token de una sesion. Sin credencial vigente NO sale la peticion: vacio, y quien pregunta no avanza.
+     */
+    public <T> Optional<T> consultarComoServicio(String ruta, Class<T> tipo, CredencialDeServicio credencial) {
+        var token = credencial.vigente();
+        if (token.isEmpty()) {
+            return Optional.empty();
+        }
+        return consultarComoServicio(ruta, tipo, token.get());
+    }
+
+    /**
+     * F1.L2.M14: el pedido con clave de idempotencia y credencial de servicio. Sin credencial no sale (vacio);
+     * mismas reglas de fallo que {@link #pedir}. La clave es obligatoria: un reintento no puede duplicar el efecto.
+     */
+    public <T> Optional<T> pedirComoServicio(
+            String ruta, Object cuerpo, String claveDeIdempotencia, Class<T> tipo, CredencialDeServicio credencial) {
+        if (claveDeIdempotencia == null || claveDeIdempotencia.isBlank()) {
+            throw new IllegalArgumentException("Un pedido que escribe lleva clave de idempotencia (regla 91.1.4)");
+        }
+        var token = credencial.vigente();
+        if (token.isEmpty()) {
+            return Optional.empty();
+        }
+        return protegida(() -> rest.post()
+                .uri(ruta)
+                .headers(ClienteDeServicio::propagarTraza)
+                .header(org.springframework.http.HttpHeaders.AUTHORIZATION, "Bearer " + token.get())
+                .header("Idempotency-Key", claveDeIdempotencia)
+                .body(cuerpo)
                 .retrieve()
                 .body(tipo));
     }

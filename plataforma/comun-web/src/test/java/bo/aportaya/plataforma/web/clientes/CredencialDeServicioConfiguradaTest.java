@@ -43,4 +43,24 @@ class CredencialDeServicioConfiguradaTest {
                 .hasMessageContaining("ENTREGAS_SERVICIO_TOTP_SEMILLA");
         assertThat(con("", "", "", "").vigente()).isEmpty();
     }
+
+    @Test
+    @DisplayName("obligatoria: sin cuenta de servicio completa el servicio no arranca, ni con token suelto; con cuenta arranca")
+    void obligatoria() {
+        assertThatThrownBy(() -> CredencialDeServicioConfigurada.de(
+                        "entregas", "ENTREGAS", IDENTIDAD, Duration.ofSeconds(1), "tok", "", "", "", true))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("ENTREGAS_SERVICIO_TELEFONO");
+        assertThat(CredencialDeServicioConfigurada.de(
+                        "entregas",
+                        "ENTREGAS",
+                        IDENTIDAD,
+                        Duration.ofSeconds(1),
+                        "",
+                        "+59170000000",
+                        "clave",
+                        "JBSWY3DPEHPK3PXP",
+                        true))
+                .isInstanceOf(CredencialPorLogin.class);
+    }
 }
