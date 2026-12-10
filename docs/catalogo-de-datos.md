@@ -11407,6 +11407,10 @@ Separar el catálogo (`InsigniaLogro`) del otorgamiento (`InsigniaOtorgada`) per
 
 ### `logro_de_grupo`
 
+**Qué es.** Un logro que gana el grupo entero, no una persona: hoy `GRUPO_PERFECTO` (el ciclo cerró con todos puntuales en todos sus periodos).
+
+**Para qué sirve.** Premia la conducta colectiva y habilita que el fondo se devuelva antes. Se otorga una sola vez por ciclo: la `claveIdempotencia` es determinista por grupo, ciclo y tipo y tiene índice `UNIQUE`, así que un reintento del evento de cierre no lo duplica. No lleva clave foránea a `grupos` (regla 98.1): el grupo es de otro servicio.
+
 **Sistema.** Vive en el esquema `transparencia`; la escribe y la lee solo el servicio `transparencia` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |

@@ -14,7 +14,7 @@ CREATE TABLE IF NOT EXISTS transparencia.logro_de_grupo (
   CONSTRAINT ck_logro_de_grupo_tipo CHECK (tipo IN ('GRUPO_PERFECTO'))
 );
 
-COMMENT ON TABLE transparencia.logro_de_grupo IS 'Módulo 06 — Transparencia y Reputación. Que nadie tenga que "creerle" al organizador';
+COMMENT ON TABLE transparencia.logro_de_grupo IS 'Módulo 06 — Transparencia y Reputación. Un logro que gana el grupo entero, no una persona: hoy GRUPO_PERFECTO (el ciclo cerró con todos puntuales en todos sus periodos).';
 COMMENT ON COLUMN transparencia.logro_de_grupo.id IS 'Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.';
 COMMENT ON COLUMN transparencia.logro_de_grupo.grupo_id IS 'IDX';
 COMMENT ON COLUMN transparencia.logro_de_grupo.ciclo IS 'CK: > 0';
