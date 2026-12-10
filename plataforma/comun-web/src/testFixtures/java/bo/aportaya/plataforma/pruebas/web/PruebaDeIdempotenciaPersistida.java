@@ -82,8 +82,8 @@ public abstract class PruebaDeIdempotenciaPersistida {
     void limpiar() {
         ControladorDobladoDeIdempotencia.EFECTOS.set(0);
         ControladorDobladoDeIdempotencia.POR_RUTA.clear();
-        jdbc.execute("DELETE FROM " + esquema() + ".respuesta_idempotente");
-        jdbc.execute("DELETE FROM " + esquema() + ".evento_dominio WHERE tipo = 'prueba.idempotencia'");
+        jdbc.execute("DELETE FROM %s.respuesta_idempotente".formatted(esquema()));
+        jdbc.execute("DELETE FROM %s.evento_dominio WHERE tipo = 'prueba.idempotencia'".formatted(esquema()));
     }
 
     /** Las rutas mutantes REALES del servicio, con sus variables resueltas. */
@@ -142,7 +142,7 @@ public abstract class PruebaDeIdempotenciaPersistida {
 
     private int eventosDePrueba() {
         return jdbc.queryForObject(
-                "SELECT count(*) FROM " + esquema() + ".evento_dominio WHERE tipo = 'prueba.idempotencia'",
+                "SELECT count(*) FROM %s.evento_dominio WHERE tipo = 'prueba.idempotencia'".formatted(esquema()),
                 Integer.class);
     }
 
@@ -211,9 +211,12 @@ public abstract class PruebaDeIdempotenciaPersistida {
         String clave = "fila-" + UUID.randomUUID();
         llamar(ruta, clave, "{\"n\":1}", Sesiones.USUARIO);
         Map<String, Object> fila = jdbc.queryForMap(
-                "SELECT codigo_http, length(hash_solicitud) AS largo, expira_en > registrada_en AS vigente, "
-                        + "cuerpo_respuesta::text AS cuerpo FROM " + esquema()
-                        + ".respuesta_idempotente WHERE clave_idempotencia = ?",
+                """
+                SELECT codigo_http, length(hash_solicitud) AS largo, expira_en > registrada_en AS vigente,
+                       cuerpo_respuesta::text AS cuerpo
+                  FROM %s.respuesta_idempotente WHERE clave_idempotencia = ?
+                """
+                        .formatted(esquema()),
                 clave);
         assertThat(((Number) fila.get("codigo_http")).intValue()).isEqualTo(201);
         assertThat(((Number) fila.get("largo")).intValue()).isEqualTo(64);
@@ -266,7 +269,8 @@ public abstract class PruebaDeIdempotenciaPersistida {
                         .content("{\"n\":1}"))
                 .andReturn();
         assertThat(respuesta.getResponse().getStatus()).isEqualTo(201);
-        assertThat(jdbc.queryForObject("SELECT count(*) FROM " + esquema() + ".respuesta_idempotente", Integer.class))
+        assertThat(jdbc.queryForObject(
+                        "SELECT count(*) FROM %s.respuesta_idempotente".formatted(esquema()), Integer.class))
                 .isZero();
     }
 }

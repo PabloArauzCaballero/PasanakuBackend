@@ -51,9 +51,12 @@ public final class ControladorDobladoDeIdempotencia implements Filter {
         }
         int efecto = EFECTOS.incrementAndGet();
         // El efecto deja su rastro REAL en el outbox del esquema del servicio: es lo que se cuenta despues.
-        jdbc.update("INSERT INTO " + esquema + ".evento_dominio (tipo, agregado, agregado_id, payload, correlation_id)"
-                + " VALUES ('prueba.idempotencia', 'prueba', gen_random_uuid(), '{}'::jsonb,"
-                + " gen_random_uuid())");
+        jdbc.update(
+                """
+                INSERT INTO %s.evento_dominio (tipo, agregado, agregado_id, payload, correlation_id)
+                VALUES ('prueba.idempotencia', 'prueba', gen_random_uuid(), '{}'::jsonb, gen_random_uuid())
+                """
+                        .formatted(esquema));
         salida.setStatus(201);
         salida.setContentType("application/json");
         salida.getWriter().write("{\"efecto\":" + efecto + "}");
