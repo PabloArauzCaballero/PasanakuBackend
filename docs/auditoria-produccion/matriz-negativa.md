@@ -4,7 +4,7 @@ Generada por `scripts/verificar_matriz_negativa.py --escribir`. Estática: dice 
 que pide el endpoint y afirma 401/403/404; no ejecuta nada. El borde sin token y con rol insuficiente lo
 cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso ajeno (BOLA).
 
-**207 con prueba negativa · 76 huecos** sobre 283 endpoints con identificador de recurso.
+**218 con prueba negativa · 67 huecos** sobre 285 endpoints con identificador de recurso.
 
 | Servicio | Con prueba negativa | Huecos |
 |---|---|---|
@@ -14,8 +14,8 @@ cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso aje
 | cumplimiento | 8 | 5 |
 | entregas | 11 | 0 |
 | erp | 6 | 5 |
-| garantia | 13 | 0 |
-| grupos | 17 | 8 |
+| garantia | 15 | 0 |
+| grupos | 18 | 7 |
 | identidad | 22 | 13 |
 | inversiones | 9 | 0 |
 | kyc | 10 | 0 |
@@ -23,8 +23,8 @@ cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso aje
 | nucleo-financiero | 27 | 0 |
 | organizador | 5 | 2 |
 | publicidad | 29 | 21 |
-| tarifas | 4 | 5 |
-| transparencia | 8 | 4 |
+| tarifas | 8 | 1 |
+| transparencia | 12 | 0 |
 
 ## Huecos
 
@@ -60,7 +60,6 @@ cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso aje
 | grupos | POST | `/acuerdos/{acuerdoId}/votos` | votarAcuerdo |
 | grupos | POST | `/grupos/{grupoId}/invitaciones` | invitarAlGrupo |
 | grupos | GET | `/grupos/{grupoId}/solicitudes` | listarSolicitudesDeIngreso |
-| grupos | GET | `/grupos/participantes/{usuarioId}/actividad` | consultarActividad |
 | identidad | PATCH | `/usuarios-internos/{id}` | actualizarUsuarioInterno |
 | identidad | POST | `/usuarios-internos/{id}/desbloquear` | desbloquearUsuarioInterno |
 | identidad | PATCH | `/roles/{rolId}` | editarRol |
@@ -97,15 +96,7 @@ cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso aje
 | publicidad | POST | `/socios/{socioId}/productos/{publicacionId}/imagen` | subirImagenDeProducto |
 | publicidad | POST | `/socios/{socioId}/productos/{publicacionId}/estado` | cambiarEstadoDeProducto |
 | publicidad | GET | `/socios/{socioId}/resenas` | listarResenasDelPortal |
-| tarifas | POST | `/comisiones/cotizaciones/{cotizacionId}/aceptacion` | aceptarCotizacion |
-| tarifas | POST | `/comisiones/devengos/{devengoId}/cobros` | anotarCobroDeComision |
-| tarifas | POST | `/tarifas/tarifarios/{tarifarioId}/vigencia` | ponerTarifarioVigente |
-| tarifas | POST | `/tarifas/liquidaciones/{periodo}/cierre` | cerrarLiquidacion |
 | tarifas | POST | `/tarifas/parametros/{codigo}/versiones` | proponerVersionDeParametro |
-| transparencia | POST | `/reputacion/eventos/{eventoId}/compensacion` | compensarEventoReputacion |
-| transparencia | POST | `/reputacion/insignias/{otorgadaId}/revocacion` | revocarInsignia |
-| transparencia | POST | `/reputacion/certificados/{codigo}/revocacion` | revocarCertificado |
-| transparencia | POST | `/reputacion/riesgo/alertas/{alertaId}/cierre` | cerrarAlertaRiesgo |
 
 ## Cubiertos por prueba de caso de uso encadenada
 
