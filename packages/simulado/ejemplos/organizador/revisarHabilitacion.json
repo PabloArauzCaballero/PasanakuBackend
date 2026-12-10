@@ -1,0 +1,17 @@
+{
+  "servicio": "organizador",
+  "operacion": "revisarHabilitacion",
+  "metodo": "post",
+  "ruta": "/organizadores/postulaciones/{solicitudId}/revision",
+  "escenarios": {
+    "rechazo": {
+      "estado": 410,
+      "cuerpo": {
+        "codigo": "AP-CU90-08",
+        "mensaje": "Operacion retirada",
+        "detalle": {},
+        "trazaId": "traza-revisarHabilitacion-retirada"
+      }
+    }
+  }
+}

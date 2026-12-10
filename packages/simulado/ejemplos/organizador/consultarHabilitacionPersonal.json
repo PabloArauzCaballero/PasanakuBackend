@@ -1,0 +1,17 @@
+{
+  "servicio": "organizador",
+  "operacion": "consultarHabilitacionPersonal",
+  "metodo": "get",
+  "ruta": "/organizadores/usuarios/{usuarioId}/habilitacion",
+  "escenarios": {
+    "rechazo": {
+      "estado": 410,
+      "cuerpo": {
+        "codigo": "AP-CU90-08",
+        "mensaje": "Operacion retirada",
+        "detalle": {},
+        "trazaId": "traza-consultarHabilitacionPersonal-retirada"
+      }
+    }
+  }
+}
