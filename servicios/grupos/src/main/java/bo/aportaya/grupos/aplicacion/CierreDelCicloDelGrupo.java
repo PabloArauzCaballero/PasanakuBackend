@@ -71,7 +71,7 @@ public class CierreDelCicloDelGrupo {
                                 grupo,
                                 Map.of(
                                         "grupoId", grupo.toString(),
-                                        "ciclo", Integer.toString(NUMERO_DEL_CICLO),
+                                        "ciclo", String.valueOf(NUMERO_DEL_CICLO),
                                         "cerradoEn", ahora.toString()),
                                 correlacion));
             }

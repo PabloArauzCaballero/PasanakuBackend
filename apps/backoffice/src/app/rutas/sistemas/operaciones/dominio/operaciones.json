@@ -2200,6 +2200,105 @@
     }
   },
   {
+    "id": "src-consultarPuntualidadDelGrupo",
+    "servicio": "src",
+    "metodo": "GET",
+    "ruta": "/aportes/grupos/{grupoId}/puntualidad-por-participante",
+    "operationId": "consultarPuntualidadDelGrupo",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Si cada participante pago en fecha cada cuota periodica de un grupo",
+    "explicacionNegocio": "Lo que `transparencia` necesita para decidir el logro «Grupo perfecto» al cerrarse el ciclo sin leer este esquema (regla 98.1.1). Una fila por cuota APORTE_PERIODICO no anulada del grupo, agrupada por participante y ordenada por vencimiento. `puntual` = la obligacion esta PAGADA y su pago efectivo cae, en hora de Bolivia, en o antes de su fecha de vencimiento; condonada, exonerada, cubierta por el fondo, en mora o pagada tarde NO es puntual (supuesto a confirmar con Pablo). `resueltas` = ninguna cuota del grupo sigue pendiente (todas estan pagadas, condonadas, exoneradas o cubiertas). Solo identificadores y banderas: ningun importe ni dato de personas. Un grupo sin cuotas es 200 con la lista vacia. Exige la identidad de servicio SERVICIO_TRANSPARENCIA (ADR-024).",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarPuntualidadDelGrupo",
+      "campos": [
+        {
+          "nombre": "grupoId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro grupoId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PuntualidadDelGrupo",
+      "campos": [
+        {
+          "nombre": "grupoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo grupoId de la operación"
+        },
+        {
+          "nombre": "resueltas",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo resueltas de la operación"
+        },
+        {
+          "nombre": "participantes",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo participantes de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "grupoId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "grupoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "resueltas": true,
+      "participantes": [
+        {}
+      ]
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `consultarPuntualidadDelGrupo`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
     "id": "src-consultarAportadoPorParticipante",
     "servicio": "src",
     "metodo": "GET",
@@ -20852,6 +20951,97 @@
       "id": "administracion-usuarios-y-permisos",
       "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
       "paso": "Paso operativo `listarDescargosPendientes`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-consultarAtrasosDelGrupo",
+    "servicio": "src",
+    "metodo": "GET",
+    "ruta": "/incumplimientos/grupos/{grupoId}/atrasos",
+    "operationId": "consultarAtrasosDelGrupo",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "En que quedo cada atraso de aporte de un grupo, segun el debido proceso",
+    "explicacionNegocio": "Lo que `transparencia` necesita para decidir el logro «Grupo perfecto» sin leer este esquema (regla 98.1.1): por cada obligacion del grupo con expediente de atraso de aporte (APORTE_ATRASADO, APORTE_IMPAGO o APORTE_PARCIAL), su resolucion DEDUCIDA de los hechos del expediente con la misma regla de firmeza que el resto del servicio (regla 91.4, nunca un campo que alguien escribe): EN_PROCESO (plazo de descargo, descargo sin resolver, plazo de apelacion o apelacion abierta), FIRME (ya se puede sancionar), A_FAVOR_DE_LA_PERSONA (anulado por error, descargo aceptado o apelacion aceptada) o CERRADO_CON_ATRASO (cerrado por subsanacion, castigo o prescripcion: el atraso existio). Solo identificadores y una etiqueta: ningun importe ni dato de personas. Un grupo sin expedientes es 200 con la lista vacia. Exige la identidad de servicio SERVICIO_TRANSPARENCIA (ADR-024).",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarAtrasosDelGrupo",
+      "campos": [
+        {
+          "nombre": "grupoId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro grupoId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "AtrasosDelGrupo",
+      "campos": [
+        {
+          "nombre": "grupoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo grupoId de la operación"
+        },
+        {
+          "nombre": "atrasos",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo atrasos de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "grupoId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "grupoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "atrasos": [
+        {}
+      ]
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `consultarAtrasosDelGrupo`",
       "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
       "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
       "decisiones": [

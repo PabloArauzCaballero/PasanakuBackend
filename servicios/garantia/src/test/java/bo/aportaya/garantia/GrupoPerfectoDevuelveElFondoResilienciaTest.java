@@ -28,7 +28,7 @@ import org.junit.jupiter.api.Test;
  * ciclo, fondo ya en cero), cuadre contra el saldo, redondeo del residuo y los rechazos. No cubre el broker ni que el
  * mayor acredite las billeteras (eso es de nucleo-financiero).
  */
-class CU29GrupoPerfectoDevuelveElFondoTest extends BaseDeGarantia {
+class GrupoPerfectoDevuelveElFondoResilienciaTest extends BaseDeGarantia {
 
     private static final ObjectMapper JSON = new ObjectMapper();
 

@@ -29,7 +29,7 @@ import org.springframework.beans.factory.support.StaticListableBeanFactory;
  * ({@code evento_consumido}) y el logro van en la misma transaccion, con un DOBLE declarado de {@link PeriodosDelCiclo}
  * (los duenos reales son aportes y garantia). Correcto, limite e invalido; el mismo mensaje dos veces no otorga dos veces.
  */
-class CU74GrupoPerfectoAlCerrarseElCicloTest extends BaseDeTransparencia {
+class GrupoPerfectoAlCerrarseElCicloResilienciaTest extends BaseDeTransparencia {
 
     private OtorgarGrupoPerfectoAlCerrarseElCiclo con(PeriodosDelCiclo doble) {
         var fabrica = new StaticListableBeanFactory();

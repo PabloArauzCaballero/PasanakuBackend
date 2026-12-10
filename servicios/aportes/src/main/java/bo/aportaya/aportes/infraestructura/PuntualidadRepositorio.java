@@ -1,5 +1,6 @@
 package bo.aportaya.aportes.infraestructura;
 
+import bo.aportaya.aportes.aplicacion.ConsultarPuntualidadDelGrupo.Cuota;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
@@ -19,9 +20,6 @@ public class PuntualidadRepositorio {
 
     /** Las cuotas que ya no esperan nada: pagadas, condonadas, exoneradas o cubiertas por el fondo. */
     static final String RESUELTAS = "'PAGADO', 'CONDONADO', 'EXONERADO', 'CUBIERTO_POR_GARANTIA'";
-
-    public record Cuota(
-            UUID participanteId, UUID obligacionId, LocalDate vencimiento, boolean puntual, boolean resuelta) {}
 
     /** Ordenado por participante y vencimiento (y id): la salida es determinista. */
     public List<Cuota> cuotasDelGrupo(DSLContext dsl, UUID grupoId) {

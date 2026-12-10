@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="bo.aportaya.transparencia.PactoCicloCerradoTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-10T14:59:38.825Z" hostname="vm" time="0.522">
-  <properties/>
-  <testcase name="limite · el ciclo 1 es el minimo valido; un campo de mas (cerradoEn ausente) no impide leerlo" classname="bo.aportaya.transparencia.PactoCicloCerradoTest" time="0.49"/>
-  <testcase name="invalido · sin cabecera, sin un campo exigido, con ciclo cero, negativo o no numerico, o con uuid ilegible se rechaza" classname="bo.aportaya.transparencia.PactoCicloCerradoTest" time="0.01"/>
-  <testcase name="correcto · lee el ejemplo del pacto entero: el grupo y el numero de ciclo" classname="bo.aportaya.transparencia.PactoCicloCerradoTest" time="0.003"/>
-  <system-out><![CDATA[]]></system-out>
-  <system-err><![CDATA[]]></system-err>
-</testsuite>

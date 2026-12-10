@@ -1,11 +1,11 @@
 package bo.aportaya.aportes.aplicacion;
 
 import bo.aportaya.aportes.infraestructura.PuntualidadRepositorio;
-import bo.aportaya.aportes.infraestructura.PuntualidadRepositorio.Cuota;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -32,6 +32,10 @@ public class ConsultarPuntualidadDelGrupo {
         this.datos = datos;
         this.cuotas = cuotas;
     }
+
+    /** Una cuota periodica de un participante: sin importes, solo si fue puntual y si ya no espera nada. */
+    public record Cuota(
+            UUID participanteId, UUID obligacionId, LocalDate vencimiento, boolean puntual, boolean resuelta) {}
 
     public record DelParticipante(UUID participanteId, List<Cuota> cuotas) {}
 

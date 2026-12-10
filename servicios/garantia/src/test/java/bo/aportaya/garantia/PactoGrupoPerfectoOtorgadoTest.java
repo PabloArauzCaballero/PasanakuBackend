@@ -19,7 +19,7 @@ import org.junit.jupiter.api.Test;
 /**
  * H3.S7.M3 · la mitad consumidora de garantia del pacto
  * {@code contratos/pactos/transparencia-garantia-grupo-perfecto-otorgado.json}: el MISMO archivo que verifica el
- * productor ({@code CU74GrupoPerfectoAlCerrarseElCicloTest} de transparencia). No cubre el broker real.
+ * productor ({@code GrupoPerfectoAlCerrarseElCicloResilienciaTest} de transparencia). No cubre el broker real.
  */
 class PactoGrupoPerfectoOtorgadoTest {
 
