@@ -271,6 +271,13 @@ class CU04RenovacionTest extends BaseDeCU04 {
         });
     }
 
+    /** El cupo del piloto (AP-CU01-14) es de toda la corrida: las dos cuentas de F1.L4.M15 se dan de baja al terminar. */
+    @org.junit.jupiter.api.AfterAll
+    static void liberarElCupoDeM15() {
+        dsl.execute(
+                "UPDATE identidad.usuario SET estado = 'ELIMINADO' WHERE telefono_e164 IN ('+59171000191', '+59171000192')");
+    }
+
     private static final bo.aportaya.identidad.infraestructura.SecretoDeInvitacion PEPPER =
             new bo.aportaya.identidad.infraestructura.SecretoDeInvitacion("p".repeat(40));
 

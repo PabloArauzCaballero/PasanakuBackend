@@ -65,6 +65,7 @@ class CU04RolDeSesionPorAmbitoTest {
         for (String t : TELEFONOS) {
             dsl.execute("UPDATE identidad.usuario SET estado = 'ELIMINADO' WHERE telefono_e164 = ?", t);
         }
+        dsl.execute("UPDATE identidad.usuario SET estado = 'ELIMINADO' WHERE id = ?", fixtura.otorgante());
     }
 
     private static UUID operadorConRol(String departamento, String vigenteHasta) {
