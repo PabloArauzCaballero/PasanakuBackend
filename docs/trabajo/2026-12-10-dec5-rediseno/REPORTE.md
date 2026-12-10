@@ -35,7 +35,7 @@ H5.S3.M1 (perfil en dispositivo; doble declarado ya cerrado), H6.S1.M3, H6.S2.M6
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H5.S2.M1 y otra fila TODO del plan de fondo | TODO | verificación en teléfono real / decisión de Pablo; no tocadas hoy |
+| ninguna microtarea en TODO | — | Los dos `TODO` que cuenta el plan son encabezados de hito/subtarea que siguen abiertos por las filas A MEDIAS |
 
 ## Evidencia
 Índice en `evidencia/`: `h6-tests-dirigidos.txt`, `h8-s3-m1-recorrido-web.txt`, `gates-formato-analisis.txt`, `gates-python.txt`, `suite-diseno.txt`, `backoffice/` y `capturas/` (PNG locales, gitignored salvo goldens).
@@ -47,6 +47,7 @@ $ flutter test test/a11y test/goldens test/unidad test/widget (packages/diseno_f
 ```
 
 ## No cubierto
+`./gradlew testBarrido`: BLOQUEADO por ENTORNO (jOOQ necesita Postgres en 127.0.0.1:5433 y no hay base en el contenedor: `Connection refused`). La rama no tiene diff de backend contra `dev` (`git diff origin/dev -- servicios sql buildSrc seeders` vacío), así que no hay superficie nueva que ese gate observe; queda sin correr, no en verde. `spotlessApply`: exit 0 sin diferencias.
 Dispositivo real (cámara, biometría, hápticos, rendimiento, splash); `flutter run --profile`; las 6 variantes de cada pantalla no se miraron una por una (solo 360 oscuro peor caso, goldens y muestras); contra backend real nada (todo simulado); matriz de autorización negativa y backend: sin cambios, el gate `verificar_matriz_negativa.py` informa 104 huecos previos y ajenos.
 
 ## Desvíos del plan
