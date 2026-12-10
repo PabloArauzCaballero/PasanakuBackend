@@ -1,0 +1,3 @@
+$ integrationTest nucleo-financiero CU149CuentaDelNegocioTest: 10 tests, 0 fallos (cuentaDeSocioAjeno: 404 AP-CU148-03 / 403 AP-CU149-02 / 200 con vinculo)
+$ webTest nucleo-financiero CuentaPropiaWebTest: 5 tests, 0 fallos (liberarRetencionAjenaRechazado)
+TOTAL con=210 huecos=85

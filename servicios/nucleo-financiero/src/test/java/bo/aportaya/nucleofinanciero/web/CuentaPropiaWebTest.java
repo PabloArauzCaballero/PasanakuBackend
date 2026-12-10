@@ -5,12 +5,14 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import bo.aportaya.nucleofinanciero.aplicacion.BandejaDeRetiros;
 import bo.aportaya.nucleofinanciero.aplicacion.CU10RecargarSaldo;
 import bo.aportaya.nucleofinanciero.aplicacion.CU11RetirarSaldo;
+import bo.aportaya.nucleofinanciero.aplicacion.CU13LiberarRetencionDelMercado;
 import bo.aportaya.nucleofinanciero.aplicacion.CU13RetenerSaldo;
 import bo.aportaya.nucleofinanciero.aplicacion.CU14ReversarTransaccion;
 import bo.aportaya.nucleofinanciero.aplicacion.CU15EmitirExtracto;
@@ -54,6 +56,9 @@ class CuentaPropiaWebTest {
 
     @Autowired
     private MockMvc mvc;
+
+    @Autowired
+    private CU13LiberarRetencionDelMercado liberacionDelMercado;
 
     // EJEC10: la lectura de un retiro por id tiene su propia prueba (RetiroPorIdWebTest).
 
@@ -166,5 +171,24 @@ class CuentaPropiaWebTest {
                         .with(Sesiones.como("BACKOFFICE", "SERVICIO_ENTREGAS")))
                 .andExpect(status().isForbidden());
         verifyNoInteractions(cuentaPropia);
+    }
+
+    @Test
+    @DisplayName("retención ajena: solo la identidad de servicio de entregas libera una retención del mercado; un"
+            + " participante o un backoffice reciben 403 y sin sesión 401, sin llegar al caso de uso")
+    void liberarRetencionAjenaRechazado() throws Exception {
+        String ruta = "/billetera/retenciones/{id}/liberacion-de-mercado";
+        var retencion = UUID.fromString("eeeeeeee-0000-4000-8000-0000000000a1");
+        var clave = "eeeeeeee-0000-4000-8000-0000000000ff";
+        mvc.perform(post(ruta, retencion)
+                        .header("Idempotency-Key", clave)
+                        .with(Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR")))
+                .andExpect(status().isForbidden());
+        mvc.perform(post(ruta, retencion)
+                        .header("Idempotency-Key", clave)
+                        .with(Sesiones.como("BACKOFFICE", "BILLETERA_VER")))
+                .andExpect(status().isForbidden());
+        mvc.perform(post(ruta, retencion).header("Idempotency-Key", clave)).andExpect(status().isUnauthorized());
+        verifyNoInteractions(liberacionDelMercado);
     }
 }
