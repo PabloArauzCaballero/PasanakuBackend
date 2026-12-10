@@ -64,7 +64,9 @@ class CUCierreDelCicloDelGrupoTest extends BaseDeInicio {
         for (JsonNode exigido : pacto().get("consumidorExige")) {
             assertThat(carga.get(exigido.asText())).as(exigido.asText()).isNotNull();
         }
-        assertThat(contar("SELECT count(*)::int FROM grupos.evento_dominio WHERE agregado_id = ? AND tipo = ?", grupo,
+        assertThat(contar(
+                        "SELECT count(*)::int FROM grupos.evento_dominio WHERE agregado_id = ? AND tipo = ?",
+                        grupo,
                         "grupos.ciclo_cerrado"))
                 .isEqualTo(1);
     }
@@ -89,7 +91,8 @@ class CUCierreDelCicloDelGrupoTest extends BaseDeInicio {
     }
 
     @Test
-    @DisplayName("invalido · el ultimo periodo sin cerrar, un grupo SUSPENDIDO o uno que no esta en curso no cierran ciclo")
+    @DisplayName(
+            "invalido · el ultimo periodo sin cerrar, un grupo SUSPENDIDO o uno que no esta en curso no cierran ciclo")
     void loQueNoEstaEnCursoONoTerminoNoCierra() {
         UUID sinCerrarElUltimo = enCursoConPeriodos("LIQUIDADO", "LIQUIDADO", "ABIERTO");
         UUID suspendido = enCursoConPeriodos("LIQUIDADO", "LIQUIDADO", "LIQUIDADO");
@@ -111,7 +114,10 @@ class CUCierreDelCicloDelGrupoTest extends BaseDeInicio {
     /** Un grupo iniciado con 3 periodos (CU-69), puesto EN_CURSO y con los estados de periodo dados. */
     private UUID enCursoConPeriodos(String uno, String dos, String tres) {
         UUID grupo = grupoAbierto(4, del1Al(3), Set.of());
-        dsl.execute("UPDATE grupos.grupo SET fecha_inicio = ? WHERE id = ?", LocalDate.now().plusDays(7), grupo);
+        dsl.execute(
+                "UPDATE grupos.grupo SET fecha_inicio = ? WHERE id = ?",
+                LocalDate.now().plusDays(7),
+                grupo);
         transaccion.execute(t -> {
             dsl.execute("SET LOCAL ROLE svc_grupos");
             return inicio.iniciar(grupo, UUID.randomUUID(), de(organizador));
@@ -136,7 +142,8 @@ class CUCierreDelCicloDelGrupoTest extends BaseDeInicio {
     }
 
     private String estado(UUID grupo) {
-        return dsl.fetchOne("SELECT estado FROM grupos.grupo WHERE id = ?", grupo).get(0, String.class);
+        return dsl.fetchOne("SELECT estado FROM grupos.grupo WHERE id = ?", grupo)
+                .get(0, String.class);
     }
 
     private int eventos(UUID grupo) {

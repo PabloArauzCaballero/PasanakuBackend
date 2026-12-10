@@ -15,7 +15,6 @@ import bo.aportaya.plataforma.dominio.ServicioNoDisponible;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.math.BigDecimal;
-import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -89,8 +88,9 @@ class CU29GrupoPerfectoDevuelveElFondoTest extends BaseDeGarantia {
     }
 
     @Test
-    @DisplayName("correcto + redondeo: devuelve el fondo entre 3 aportantes (100.00 no se divide exacto: 33.33 + 33.33 + "
-            + "33.34), el asiento propuesto cuadra (debe = haber), el saldo queda en cero y no sobra un centavo")
+    @DisplayName(
+            "correcto + redondeo: devuelve el fondo entre 3 aportantes (100.00 no se divide exacto: 33.33 + 33.33 + "
+                    + "33.34), el asiento propuesto cuadra (debe = haber), el saldo queda en cero y no sobra un centavo")
     void devuelveYCuadra() throws Exception {
         Fondo f = fondo("100.00", 3);
 
@@ -143,7 +143,8 @@ class CU29GrupoPerfectoDevuelveElFondoTest extends BaseDeGarantia {
     }
 
     @Test
-    @DisplayName("limite: un grupo SIN fondo de garantia no tiene nada que devolver (SIN_FONDO) y el mensaje queda consumido")
+    @DisplayName(
+            "limite: un grupo SIN fondo de garantia no tiene nada que devolver (SIN_FONDO) y el mensaje queda consumido")
     void sinFondo() {
         var e = aviso(UUID.randomUUID());
 
@@ -152,7 +153,8 @@ class CU29GrupoPerfectoDevuelveElFondoTest extends BaseDeGarantia {
     }
 
     @Test
-    @DisplayName("invalido: con una deuda VIVA con el fondo no se reparte (AP-CU29-02), no queda marca y no se escribe nada")
+    @DisplayName(
+            "invalido: con una deuda VIVA con el fondo no se reparte (AP-CU29-02), no queda marca y no se escribe nada")
     void conDeudaViva() {
         UUID usuario = fixtura.usuario();
         var e = fixtura.escenario(usuario);
@@ -163,17 +165,21 @@ class CU29GrupoPerfectoDevuelveElFondoTest extends BaseDeGarantia {
         fixturaDeDeudor.deuda(expediente, "50.00", Moneda.BOB, "VIGENTE");
         var mensaje = aviso(e.grupoId());
 
-        assertThatThrownBy(() -> ejecutar(mensaje)).isInstanceOf(ErrorDeNegocio.class).hasMessageContaining("deuda");
+        assertThatThrownBy(() -> ejecutar(mensaje))
+                .isInstanceOf(ErrorDeNegocio.class)
+                .hasMessageContaining("deuda");
 
         assertThat(saldo(fondo)).isEqualByComparingTo("100.00");
         assertThat(movimientos(fondo)).isZero();
-        assertThat(contar("SELECT count(*)::int FROM garantia.evento_consumido WHERE id_evento = ?", mensaje.eventoId()))
+        assertThat(contar(
+                        "SELECT count(*)::int FROM garantia.evento_consumido WHERE id_evento = ?", mensaje.eventoId()))
                 .isZero();
     }
 
     @Test
-    @DisplayName("invalido: si `grupos` no confirma el titular de una parte (o esta caido) no se devuelve NADA, no queda "
-            + "marca, y el MISMO mensaje reintentado se completa cuando vuelve")
+    @DisplayName(
+            "invalido: si `grupos` no confirma el titular de una parte (o esta caido) no se devuelve NADA, no queda "
+                    + "marca, y el MISMO mensaje reintentado se completa cuando vuelve")
     void titularNoConfirmado() {
         Fondo f = fondo("100.00", 3);
         var mensaje = aviso(f.grupoId());
@@ -183,7 +189,8 @@ class CU29GrupoPerfectoDevuelveElFondoTest extends BaseDeGarantia {
 
         assertThat(saldo(f.fondoId())).isEqualByComparingTo("100.00");
         assertThat(movimientos(f.fondoId())).isZero();
-        assertThat(contar("SELECT count(*)::int FROM garantia.evento_consumido WHERE id_evento = ?", mensaje.eventoId()))
+        assertThat(contar(
+                        "SELECT count(*)::int FROM garantia.evento_consumido WHERE id_evento = ?", mensaje.eventoId()))
                 .isZero();
         titulares.restablecer();
         assertThat(ejecutar(mensaje)).isEqualTo(Resultado.DEVUELTO);
@@ -214,5 +221,4 @@ class CU29GrupoPerfectoDevuelveElFondoTest extends BaseDeGarantia {
                         contextoDe(fixtura.usuario())))
                 .expedienteId();
     }
-
 }

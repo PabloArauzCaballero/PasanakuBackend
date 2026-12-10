@@ -35,7 +35,8 @@ class PactoGrupoPerfectoOtorgadoTest {
     }
 
     private static ConsumerRecord<String, String> registro(JsonNode cuerpo, boolean conCabeceras) {
-        var r = new ConsumerRecord<>("aportaya.transparencia.grupo_perfecto_otorgado", 0, 0L, "clave", cuerpo.toString());
+        var r = new ConsumerRecord<>(
+                "aportaya.transparencia.grupo_perfecto_otorgado", 0, 0L, "clave", cuerpo.toString());
         if (conCabeceras) {
             r.headers().add("event_id", UUID.randomUUID().toString().getBytes(StandardCharsets.UTF_8));
             r.headers().add("correlation_id", UUID.randomUUID().toString().getBytes(StandardCharsets.UTF_8));
@@ -50,7 +51,8 @@ class PactoGrupoPerfectoOtorgadoTest {
 
         var aviso = ConsumidorDeGrupoPerfectoKafka.leer(registro(ejemplo, true));
 
-        assertThat(aviso.grupoId()).isEqualTo(UUID.fromString(ejemplo.get("grupoId").asText()));
+        assertThat(aviso.grupoId())
+                .isEqualTo(UUID.fromString(ejemplo.get("grupoId").asText()));
         assertThat(aviso.ciclo()).isEqualTo(1);
     }
 
@@ -65,7 +67,8 @@ class PactoGrupoPerfectoOtorgadoTest {
     }
 
     @Test
-    @DisplayName("invalido · sin cabecera, sin un campo exigido, ciclo cero/negativo/no numerico o uuid ilegible se rechaza")
+    @DisplayName(
+            "invalido · sin cabecera, sin un campo exigido, ciclo cero/negativo/no numerico o uuid ilegible se rechaza")
     void rechazaLoIncompleto() throws IOException {
         JsonNode ejemplo = pacto().get("ejemplo");
         assertThatThrownBy(() -> ConsumidorDeGrupoPerfectoKafka.leer(registro(ejemplo, false)))

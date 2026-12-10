@@ -42,7 +42,8 @@ public class ConsultarPuntualidadDelGrupo {
     public Puntualidad de(UUID grupoId, ContextoSesion ctx) {
         if (!ctx.esSistema() && !SERVICIO_TRANSPARENCIA.equals(ctx.rol())) {
             throw new ErrorDeNegocio(
-                    CodigoError.de(74, 21), "Esta operacion solo la ejecuta el servicio " + SERVICIO_TRANSPARENCIA + ".");
+                    CodigoError.de(74, 21),
+                    "Esta operacion solo la ejecuta el servicio " + SERVICIO_TRANSPARENCIA + ".");
         }
         List<Cuota> filas = datos.conContexto(ctx, dsl -> cuotas.cuotasDelGrupo(dsl, grupoId));
         var porParticipante = new LinkedHashMap<UUID, List<Cuota>>();

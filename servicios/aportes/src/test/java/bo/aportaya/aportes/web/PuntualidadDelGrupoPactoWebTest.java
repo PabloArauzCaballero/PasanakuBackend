@@ -9,8 +9,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import bo.aportaya.aportes.aplicacion.CU21CobrarAporte;
-import bo.aportaya.aportes.aplicacion.ConsultarPuntualidadDelGrupo;
 import bo.aportaya.aportes.aplicacion.ConsultarEstadoDelParticipante;
+import bo.aportaya.aportes.aplicacion.ConsultarPuntualidadDelGrupo;
 import bo.aportaya.aportes.aplicacion.ConsultarRecaudoDelPeriodo;
 import bo.aportaya.aportes.aplicacion.ConsultarRecaudoDiario;
 import bo.aportaya.aportes.infraestructura.PuntualidadRepositorio.Cuota;
@@ -114,7 +114,8 @@ class PuntualidadDelGrupoPactoWebTest {
             }
             gente.add(new ConsultarPuntualidadDelGrupo.DelParticipante(participante, cuotas));
         }
-        return new ConsultarPuntualidadDelGrupo.Puntualidad(ejemplo.path("resueltas").asBoolean(), gente);
+        return new ConsultarPuntualidadDelGrupo.Puntualidad(
+                ejemplo.path("resueltas").asBoolean(), gente);
     }
 
     private void responde(String id) throws Exception {

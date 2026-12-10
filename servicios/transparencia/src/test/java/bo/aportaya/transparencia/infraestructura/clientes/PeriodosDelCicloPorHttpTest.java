@@ -136,8 +136,9 @@ class PeriodosDelCicloPorHttpTest {
     }
 
     @Test
-    @DisplayName("CORRECTO · los ejemplos de los dos pactos: la cuota tardia a favor de la persona es ATRASO_RECUPERADO, "
-            + "el otro participante es todo PUNTUAL, el ciclo esta resuelto y va la identidad de servicio")
+    @DisplayName(
+            "CORRECTO · los ejemplos de los dos pactos: la cuota tardia a favor de la persona es ATRASO_RECUPERADO, "
+                    + "el otro participante es todo PUNTUAL, el ciclo esta resuelto y va la identidad de servicio")
     void correcto() throws Exception {
         var a = adaptador(SERVICIO, ConfiguracionDeCircuito.porOmision());
         conLosEjemplosDelPacto();
@@ -156,8 +157,9 @@ class PeriodosDelCicloPorHttpTest {
     }
 
     @Test
-    @DisplayName("LIMITE · cada resolucion del expediente se traduce (EN_PROCESO, FIRME, CERRADO_CON_ATRASO) y una cuota "
-            + "tardia SIN expediente es ATRASO_FIRME (supuesto T1)")
+    @DisplayName(
+            "LIMITE · cada resolucion del expediente se traduce (EN_PROCESO, FIRME, CERRADO_CON_ATRASO) y una cuota "
+                    + "tardia SIN expediente es ATRASO_FIRME (supuesto T1)")
     void traduccionDeLasResoluciones() throws Exception {
         var a = adaptador(SERVICIO, ConfiguracionDeCircuito.porOmision());
         String b2 = "f7400000-0000-4000-8000-0000000000b2";
@@ -201,7 +203,8 @@ class PeriodosDelCicloPorHttpTest {
     }
 
     @Test
-    @DisplayName("INVALIDO · 403, 404, 500, JSON roto, otro grupo, valores fuera del contrato o participante repetido → vacio")
+    @DisplayName(
+            "INVALIDO · 403, 404, 500, JSON roto, otro grupo, valores fuera del contrato o participante repetido → vacio")
     void invalidos() throws Exception {
         var a = adaptador(SERVICIO, ConfiguracionDeCircuito.porOmision());
         String puntualidad = ejemplo(PUNTUALIDAD, "con-datos");
@@ -221,8 +224,11 @@ class PeriodosDelCicloPorHttpTest {
                 puntualidad.replace("\"resueltas\":true", "\"resueltas\":\"si\""),
                 puntualidad.replace("\"puntual\":true", "\"puntual\":\"true\""),
                 puntualidad.replace("2026-01-31", "ayer"),
-                puntualidad.replace("\"participanteId\":\"f7400000-0000-4000-8000-0000000000a2\"", "\"participanteId\":\"f7400000-0000-4000-8000-0000000000a1\""),
-                puntualidad.replace("\"obligacionId\":\"f7400000-0000-4000-8000-0000000000b1\"", "\"obligacionId\":\"x\""))) {
+                puntualidad.replace(
+                        "\"participanteId\":\"f7400000-0000-4000-8000-0000000000a2\"",
+                        "\"participanteId\":\"f7400000-0000-4000-8000-0000000000a1\""),
+                puntualidad.replace(
+                        "\"obligacionId\":\"f7400000-0000-4000-8000-0000000000b1\"", "\"obligacionId\":\"x\""))) {
             aportes.cuerpo = malo;
             assertThat(a.de(CON_DATOS, 1)).as(malo).isEmpty();
         }
@@ -240,7 +246,8 @@ class PeriodosDelCicloPorHttpTest {
                 atrasos.replace("f7400000-0000-4000-8000-000000000001", "f7400000-0000-4000-8000-0000000000ff"),
                 atrasos.replace("\"FIRME\"", "\"LO_QUE_SEA\""),
                 atrasos.replace("\"EN_PROCESO\"", "5"),
-                atrasos.replace("\"obligacionId\":\"f7400000-0000-4000-8000-0000000000b5\"", "\"obligacionId\":\"x\""))) {
+                atrasos.replace(
+                        "\"obligacionId\":\"f7400000-0000-4000-8000-0000000000b5\"", "\"obligacionId\":\"x\""))) {
             garantia.cuerpo = malo;
             assertThat(a.de(CON_DATOS, 1)).as(malo).isEmpty();
         }
@@ -271,13 +278,17 @@ class PeriodosDelCicloPorHttpTest {
 
         garantia.apagar();
         for (int i = 0; i < 4; i++) {
-            assertThat(a.de(CON_DATOS, 1)).as("llamada %s con garantia apagado", i).isEmpty();
+            assertThat(a.de(CON_DATOS, 1))
+                    .as("llamada %s con garantia apagado", i)
+                    .isEmpty();
         }
         assertThat(a.estadoDelCircuitoDeGarantia()).isEqualTo(OPEN);
 
         aportes.apagar();
         for (int i = 0; i < 4; i++) {
-            assertThat(a.de(CON_DATOS, 1)).as("llamada %s con aportes apagado", i).isEmpty();
+            assertThat(a.de(CON_DATOS, 1))
+                    .as("llamada %s con aportes apagado", i)
+                    .isEmpty();
         }
         assertThat(a.estadoDelCircuitoDeAportes()).isEqualTo(OPEN);
     }

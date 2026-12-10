@@ -41,7 +41,8 @@ public class OtorgarGrupoPerfectoAlCerrarseElCiclo {
 
     @Transactional
     public Salida procesar(CicloCerrado e) {
-        ContextoSesion ctx = ContextoSesion.deSistema(PROCESO, new Traza(e.correlationId().toString()));
+        ContextoSesion ctx =
+                ContextoSesion.deSistema(PROCESO, new Traza(e.correlationId().toString()));
         boolean nuevo = datos.conContexto(ctx, dsl -> consumidos.registrar(dsl, e.eventoId(), CONSUMIDOR));
         if (!nuevo) {
             return Salida.DUPLICADO;

@@ -56,8 +56,9 @@ class ResolucionDelAtrasoTest {
     }
 
     @Test
-    @DisplayName("limite: subsanado, castigado o prescrito se cierran CON el atraso (no a favor); el instante exacto del "
-            + "plazo de descargo todavia es EN_PROCESO")
+    @DisplayName(
+            "limite: subsanado, castigado o prescrito se cierran CON el atraso (no a favor); el instante exacto del "
+                    + "plazo de descargo todavia es EN_PROCESO")
     void limites() {
         for (String estado : new String[] {"SUBSANADO", "CASTIGADO_INCOBRABLE", "PRESCRITO"}) {
             assertThat(de(estado, AHORA.minusDays(1), null, null, null))
@@ -68,9 +69,11 @@ class ResolucionDelAtrasoTest {
     }
 
     @Test
-    @DisplayName("invalido: un estado de apelacion desconocido o DESISTIDA no es a favor de la persona; cuenta como si no hubiera apelado")
+    @DisplayName(
+            "invalido: un estado de apelacion desconocido o DESISTIDA no es a favor de la persona; cuenta como si no hubiera apelado")
     void apelacionDesconocida() {
-        assertThat(de("NOTIFICADO", AHORA.minusDays(1), null, null, "DESISTIDA")).isEqualTo(ResolucionDelAtraso.FIRME);
+        assertThat(de("NOTIFICADO", AHORA.minusDays(1), null, null, "DESISTIDA"))
+                .isEqualTo(ResolucionDelAtraso.FIRME);
         assertThat(de("NOTIFICADO", AHORA.minusDays(1), null, null, "RARA")).isEqualTo(ResolucionDelAtraso.FIRME);
     }
 }

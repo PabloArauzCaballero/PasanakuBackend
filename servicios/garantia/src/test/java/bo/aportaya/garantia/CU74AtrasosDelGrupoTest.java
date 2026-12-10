@@ -38,12 +38,14 @@ class CU74AtrasosDelGrupoTest extends BaseDeGarantia {
     }
 
     private static ConsultarAtrasosDelGrupo consulta(Reloj reloj) {
-        var firmeza = new FirmezaDelExpediente(new ExpedienteRepositorio(), new ApelacionRepositorio(), PLAZO_DE_APELACION);
+        var firmeza =
+                new FirmezaDelExpediente(new ExpedienteRepositorio(), new ApelacionRepositorio(), PLAZO_DE_APELACION);
         return new ConsultarAtrasosDelGrupo(new Datos(dsl), new ExpedienteRepositorio(), firmeza, reloj);
     }
 
     private static ContextoSesion como(String rol) {
-        return ContextoSesion.de(UUID.randomUUID(), rol, new Traza(UUID.randomUUID().toString()));
+        return ContextoSesion.de(
+                UUID.randomUUID(), rol, new Traza(UUID.randomUUID().toString()));
     }
 
     private record Caso(UUID grupoId, UUID obligacionId) {}
@@ -88,7 +90,8 @@ class CU74AtrasosDelGrupoTest extends BaseDeGarantia {
     }
 
     @Test
-    @DisplayName("correcto: un atraso recien declarado esta EN_PROCESO (plazo de descargo); vencido el plazo queda FIRME")
+    @DisplayName(
+            "correcto: un atraso recien declarado esta EN_PROCESO (plazo de descargo); vencido el plazo queda FIRME")
     void enProcesoYFirme() {
         Caso c = atraso();
 
@@ -112,7 +115,8 @@ class CU74AtrasosDelGrupoTest extends BaseDeGarantia {
     }
 
     @Test
-    @DisplayName("limite: un grupo sin expedientes (o inexistente) es lista vacia; el expediente de otro grupo no se mezcla")
+    @DisplayName(
+            "limite: un grupo sin expedientes (o inexistente) es lista vacia; el expediente de otro grupo no se mezcla")
     void vacioYOtroGrupo() {
         Caso propio = atraso();
         Caso ajeno = atraso();

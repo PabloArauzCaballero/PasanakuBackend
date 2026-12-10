@@ -49,17 +49,20 @@ public class ConsultarAtrasosDelGrupo {
     public List<Atraso> de(UUID grupoId, ContextoSesion ctx) {
         if (!ctx.esSistema() && !SERVICIO_TRANSPARENCIA.equals(ctx.rol())) {
             throw new ErrorDeNegocio(
-                    CodigoError.de(74, 22), "Esta operacion solo la ejecuta el servicio " + SERVICIO_TRANSPARENCIA + ".");
+                    CodigoError.de(74, 22),
+                    "Esta operacion solo la ejecuta el servicio " + SERVICIO_TRANSPARENCIA + ".");
         }
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
-        return datos.conContexto(ctx, dsl -> Datos.comoSistema(dsl, () -> {
-            var salida = new ArrayList<Atraso>();
-            for (var e : expedientes.deAtrasoDelGrupo(dsl, grupoId)) {
-                salida.add(new Atraso(
-                        e.obligacionId(),
-                        ResolucionDelAtraso.de(firmeza.hechosDe(dsl, e), firmeza.plazoDeApelacion(), ahora)));
-            }
-            return List.copyOf(salida);
-        }));
+        return datos.conContexto(
+                ctx,
+                dsl -> Datos.comoSistema(dsl, () -> {
+                    var salida = new ArrayList<Atraso>();
+                    for (var e : expedientes.deAtrasoDelGrupo(dsl, grupoId)) {
+                        salida.add(new Atraso(
+                                e.obligacionId(),
+                                ResolucionDelAtraso.de(firmeza.hechosDe(dsl, e), firmeza.plazoDeApelacion(), ahora)));
+                    }
+                    return List.copyOf(salida);
+                }));
     }
 }

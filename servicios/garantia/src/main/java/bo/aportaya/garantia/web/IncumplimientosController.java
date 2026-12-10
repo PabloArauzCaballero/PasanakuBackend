@@ -93,7 +93,8 @@ public class IncumplimientosController implements IncumplimientosApi {
                 .map(a -> {
                     var x = new AtrasoDeUnaObligacion();
                     x.setObligacionId(a.obligacionId());
-                    x.setResolucion(AtrasoDeUnaObligacion.ResolucionEnum.fromValue(a.resolucion().name()));
+                    x.setResolucion(AtrasoDeUnaObligacion.ResolucionEnum.fromValue(
+                            a.resolucion().name()));
                     return x;
                 })
                 .toList());

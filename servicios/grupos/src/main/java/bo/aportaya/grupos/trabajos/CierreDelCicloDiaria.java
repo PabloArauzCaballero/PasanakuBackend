@@ -63,7 +63,9 @@ public class CierreDelCicloDiaria {
             LOG.info("H3.S7.M3 · vuelta de cierre de ciclo OK: {} cerrado(s)", hoy.size());
         } catch (RuntimeException fallo) {
             vueltasError.increment();
-            LOG.warn("H3.S7.M3 · la vuelta de cierre de ciclo fallo: {}", fallo.getClass().getSimpleName());
+            LOG.warn(
+                    "H3.S7.M3 · la vuelta de cierre de ciclo fallo: {}",
+                    fallo.getClass().getSimpleName());
         } finally {
             MDC.remove(CLAVE_TRAZA);
         }

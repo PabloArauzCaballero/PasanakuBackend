@@ -50,8 +50,10 @@ class PactoCicloCerradoTest {
 
         var aviso = ConsumidorDeCicloCerradoKafka.leer(registro(ejemplo, true));
 
-        assertThat(aviso.grupoId()).isEqualTo(UUID.fromString(ejemplo.get("grupoId").asText()));
-        assertThat(aviso.ciclo()).isEqualTo(Integer.parseInt(ejemplo.get("ciclo").asText()));
+        assertThat(aviso.grupoId())
+                .isEqualTo(UUID.fromString(ejemplo.get("grupoId").asText()));
+        assertThat(aviso.ciclo())
+                .isEqualTo(Integer.parseInt(ejemplo.get("ciclo").asText()));
     }
 
     @Test
@@ -60,12 +62,14 @@ class PactoCicloCerradoTest {
         ObjectNode sinMomento = pacto().get("ejemplo").deepCopy();
         sinMomento.remove("cerradoEn");
 
-        assertThat(ConsumidorDeCicloCerradoKafka.leer(registro(sinMomento, true)).ciclo())
+        assertThat(ConsumidorDeCicloCerradoKafka.leer(registro(sinMomento, true))
+                        .ciclo())
                 .isEqualTo(1);
     }
 
     @Test
-    @DisplayName("invalido · sin cabecera, sin un campo exigido, con ciclo cero, negativo o no numerico, o con uuid ilegible se rechaza")
+    @DisplayName(
+            "invalido · sin cabecera, sin un campo exigido, con ciclo cero, negativo o no numerico, o con uuid ilegible se rechaza")
     void rechazaLoIncompleto() throws IOException {
         JsonNode ejemplo = pacto().get("ejemplo");
         assertThatThrownBy(() -> ConsumidorDeCicloCerradoKafka.leer(registro(ejemplo, false)))

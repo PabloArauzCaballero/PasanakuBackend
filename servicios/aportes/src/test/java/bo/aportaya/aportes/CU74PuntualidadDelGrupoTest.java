@@ -91,22 +91,27 @@ class CU74PuntualidadDelGrupoTest extends BaseDeAportes {
     }
 
     @Test
-    @DisplayName("limite: pendiente, en mora o pagada a medias dejan el grupo SIN resolver y no son puntuales; "
-            + "condonada, exonerada y cubierta por el fondo estan resueltas pero NO son puntuales; la anulada no existe")
+    @DisplayName(
+            "limite: pendiente, en mora o pagada a medias dejan el grupo SIN resolver y no son puntuales; "
+                    + "condonada, exonerada y cubierta por el fondo estan resueltas pero NO son puntuales; la anulada no existe")
     void estadosQueNoSonPuntuales() {
         for (String estado : new String[] {"PENDIENTE", "EN_MORA", "PAGADO_PARCIAL", "VENCIDO"}) {
             var o = fixtura.obligacion(fixtura.usuario(), "500.00", 5);
             estado(o.id(), estado, null);
             var s = de(o.grupoId());
             assertThat(s.resueltas()).as(estado).isFalse();
-            assertThat(s.participantes().get(0).cuotas().get(0).puntual()).as(estado).isFalse();
+            assertThat(s.participantes().get(0).cuotas().get(0).puntual())
+                    .as(estado)
+                    .isFalse();
         }
         for (String estado : new String[] {"CONDONADO", "EXONERADO", "CUBIERTO_POR_GARANTIA"}) {
             var o = fixtura.obligacion(fixtura.usuario(), "500.00", 5);
             estado(o.id(), estado, null);
             var s = de(o.grupoId());
             assertThat(s.resueltas()).as(estado).isTrue();
-            assertThat(s.participantes().get(0).cuotas().get(0).puntual()).as(estado).isFalse();
+            assertThat(s.participantes().get(0).cuotas().get(0).puntual())
+                    .as(estado)
+                    .isFalse();
         }
         var anulada = fixtura.obligacion(fixtura.usuario(), "500.00", 5);
         estado(anulada.id(), "ANULADO", null);

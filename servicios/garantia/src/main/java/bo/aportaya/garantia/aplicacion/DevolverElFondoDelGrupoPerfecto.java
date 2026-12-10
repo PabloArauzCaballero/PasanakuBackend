@@ -65,7 +65,8 @@ public class DevolverElFondoDelGrupoPerfecto {
 
     @Transactional
     public Resultado ejecutar(GrupoPerfectoOtorgado e) {
-        ContextoSesion ctx = ContextoSesion.deSistema(PROCESO, new Traza(e.correlationId().toString()));
+        ContextoSesion ctx =
+                ContextoSesion.deSistema(PROCESO, new Traza(e.correlationId().toString()));
         var estado = datos.conContexto(ctx, dsl -> {
             if (!consumidos.registrar(dsl, e.eventoId(), CONSUMIDOR)) {
                 return Estado.DUPLICADO;

@@ -24,7 +24,10 @@ import org.springframework.stereotype.Component;
  * (excepcion): ignorarlo dejaria un ciclo cerrado sin evaluar. Los datos de personas no viajan en el evento.
  */
 @Component
-@ConditionalOnProperty(name = "aportaya.logros.grupo-perfecto.consumo-habilitado", havingValue = "true", matchIfMissing = true)
+@ConditionalOnProperty(
+        name = "aportaya.logros.grupo-perfecto.consumo-habilitado",
+        havingValue = "true",
+        matchIfMissing = true)
 public class ConsumidorDeCicloCerradoKafka {
 
     private static final Logger BITACORA = LoggerFactory.getLogger(ConsumidorDeCicloCerradoKafka.class);
@@ -40,7 +43,12 @@ public class ConsumidorDeCicloCerradoKafka {
     public void alRecibir(ConsumerRecord<String, String> registro) {
         CicloCerrado aviso = leer(registro);
         var salida = otorgar.procesar(aviso);
-        BITACORA.info("ciclo cerrado {} (grupo {}, ciclo {}) -> {}", aviso.eventoId(), aviso.grupoId(), aviso.ciclo(), salida);
+        BITACORA.info(
+                "ciclo cerrado {} (grupo {}, ciclo {}) -> {}",
+                aviso.eventoId(),
+                aviso.grupoId(),
+                aviso.ciclo(),
+                salida);
     }
 
     public static CicloCerrado leer(ConsumerRecord<String, String> registro) {

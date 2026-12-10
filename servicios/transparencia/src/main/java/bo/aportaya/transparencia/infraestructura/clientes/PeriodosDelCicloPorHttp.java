@@ -85,9 +85,8 @@ public class PeriodosDelCicloPorHttp implements PeriodosDelCiclo {
         if (puntualidad.isEmpty()) {
             return Optional.empty();
         }
-        var atrasos = pedir(garantia, rest -> rest.get()
-                        .uri(u -> u.path("/incumplimientos/grupos/{grupoId}/atrasos")
-                                .build(grupoId)))
+        var atrasos = pedir(garantia, rest -> rest.get().uri(u -> u.path("/incumplimientos/grupos/{grupoId}/atrasos")
+                        .build(grupoId)))
                 .flatMap(cuerpo -> leerAtrasos(cuerpo, grupoId));
         return atrasos.map(a -> unir(puntualidad.get(), a));
     }
@@ -178,11 +177,15 @@ public class PeriodosDelCicloPorHttp implements PeriodosDelCiclo {
 
     private static Ciclo unir(Puntualidad puntualidad, Map<UUID, Periodo> atrasos) {
         Map<UUID, List<Periodo>> periodos = new LinkedHashMap<>();
-        puntualidad.porPersona().forEach((persona, cuotas) -> periodos.put(
-                persona,
-                cuotas.stream()
-                        .map(c -> c.puntual() ? Periodo.PUNTUAL : atrasos.getOrDefault(c.obligacionId(), Periodo.ATRASO_FIRME))
-                        .toList()));
+        puntualidad
+                .porPersona()
+                .forEach((persona, cuotas) -> periodos.put(
+                        persona,
+                        cuotas.stream()
+                                .map(c -> c.puntual()
+                                        ? Periodo.PUNTUAL
+                                        : atrasos.getOrDefault(c.obligacionId(), Periodo.ATRASO_FIRME))
+                                .toList()));
         return new Ciclo(puntualidad.resueltas(), periodos);
     }
 
