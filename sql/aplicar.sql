@@ -90,6 +90,7 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 --    módulo 03 — Aportes, Pagos QR y Conciliación
 \ir 10_tablas/03_aportes_pagos_qr/politica_mora.sql
 \ir 10_tablas/03_aportes_pagos_qr/obligacion_aporte.sql
+\ir 10_tablas/03_aportes_pagos_qr/preferencia_pago_automatico.sql
 \ir 10_tablas/03_aportes_pagos_qr/plan_regularizacion.sql
 \ir 10_tablas/03_aportes_pagos_qr/proveedor_pago.sql
 \ir 10_tablas/03_aportes_pagos_qr/orden_cobro.sql
