@@ -105,7 +105,8 @@ class CU09RecuperacionConRolRealTest extends BaseDeCuentaDeOperador {
     }
 
     @Test
-    @DisplayName("D9 fila 11: con el rol real, listar la bandeja deja 1 fila de rastro por titular y sin origen no lista")
+    @DisplayName(
+            "rechaza · D9 fila 11: con el rol real, listar la bandeja deja 1 fila de rastro por titular y sin origen no lista")
     void listarDejaRastro() {
         UUID titular = operadorConClaveInutilizable("+59176199911");
         abrirSolicitud(titular);

@@ -35,11 +35,13 @@ class CU08ListadoDelPersonalTest extends BaseDeGobiernoCU08 {
         var sinBase = new ListarUsuariosInternos(null, null, Reloj.delSistema());
         var administrador = como(UUID.randomUUID());
 
-        assertThatThrownBy(() -> sinBase.listar(null, null, null, 10, OffsetDateTime.now(), null, administrador, "10.0.0.8"))
+        assertThatThrownBy(() ->
+                        sinBase.listar(null, null, null, 10, OffsetDateTime.now(), null, administrador, "10.0.0.8"))
                 .isInstanceOfSatisfying(
                         ErrorDeNegocio.class,
                         e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU08-12"));
-        assertThatThrownBy(() -> sinBase.listar(null, null, null, 10, null, UUID.randomUUID(), administrador, "10.0.0.8"))
+        assertThatThrownBy(
+                        () -> sinBase.listar(null, null, null, 10, null, UUID.randomUUID(), administrador, "10.0.0.8"))
                 .isInstanceOfSatisfying(
                         ErrorDeNegocio.class,
                         e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU08-12"));
@@ -66,8 +68,8 @@ class CU08ListadoDelPersonalTest extends BaseDeGobiernoCU08 {
         List<UsuarioInternoResumen> primera =
                 comoServicio(() -> listar.listar(null, codigo, null, 2, null, null, administrador, "10.0.0.8"));
         UsuarioInternoResumen ultima = primera.get(primera.size() - 1);
-        List<UsuarioInternoResumen> segunda = comoServicio(
-                () -> listar.listar(null, codigo, null, 2, ultima.getCreadoEn(), ultima.getId(), administrador, "10.0.0.8"));
+        List<UsuarioInternoResumen> segunda = comoServicio(() ->
+                listar.listar(null, codigo, null, 2, ultima.getCreadoEn(), ultima.getId(), administrador, "10.0.0.8"));
 
         assertThat(primera).hasSize(2);
         assertThat(segunda).hasSize(1);
@@ -91,7 +93,7 @@ class CU08ListadoDelPersonalTest extends BaseDeGobiernoCU08 {
     }
 
     @Test
-    @DisplayName("D9 fila 10 invalido: sin origen de la peticion el listado falla cerrado y no deja rastro")
+    @DisplayName("rechaza · D9 fila 10 invalido: sin origen de la peticion el listado falla cerrado y no deja rastro")
     void sinOrigenNoSeLista() {
         var listar = new ListarUsuariosInternos(
                 new Datos(dsl),
@@ -104,7 +106,8 @@ class CU08ListadoDelPersonalTest extends BaseDeGobiernoCU08 {
         fixtura.asignarRol(operador(), fixtura.rolGlobal(codigo));
         var administrador = como(operador());
 
-        assertThatThrownBy(() -> comoServicio(() -> listar.listar(null, codigo, null, 5, null, null, administrador, null)))
+        assertThatThrownBy(
+                        () -> comoServicio(() -> listar.listar(null, codigo, null, 5, null, null, administrador, null)))
                 .isInstanceOf(IllegalArgumentException.class);
         assertThat(((Number) dsl.fetchValue(
                                 "SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?",

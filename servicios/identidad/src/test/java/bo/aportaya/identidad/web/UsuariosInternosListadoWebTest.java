@@ -57,7 +57,8 @@ class UsuariosInternosListadoWebTest {
         UsuarioInternoResumen u = new UsuarioInternoResumen();
         u.setId(PERFIL_ID);
         u.setCreadoEn(CREADO);
-        when(listado.listar(any(), any(), any(), any(), any(), any(), any(), any())).thenReturn(List.of(u));
+        when(listado.listar(any(), any(), any(), any(), any(), any(), any(), any()))
+                .thenReturn(List.of(u));
 
         mvc.perform(get("/usuarios-internos")
                         .param("rol", "TESORERIA")

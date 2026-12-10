@@ -43,7 +43,8 @@ class CU134LecturaDeMedidaRastroTest extends EscenarioDeCU134 {
     }
 
     @Test
-    @DisplayName("correcto: un operador con PARTICIPANTES_LEER que abre el expediente de otra persona deja 1 fila de rastro")
+    @DisplayName(
+            "rechaza · correcto: un operador con PARTICIPANTES_LEER que abre el expediente de otra persona deja 1 fila de rastro")
     void operadorDejaRastro() {
         UUID analista = persona();
         UUID titular = persona();
@@ -63,7 +64,7 @@ class CU134LecturaDeMedidaRastroTest extends EscenarioDeCU134 {
     }
 
     @Test
-    @DisplayName("limite: el titular que lee SU expediente no escribe rastro de lectura ajena")
+    @DisplayName("rechaza · limite: el titular que lee SU expediente no escribe rastro de lectura ajena")
     void titularNoDejaRastro() {
         UUID analista = persona();
         UUID titular = persona();
@@ -77,7 +78,7 @@ class CU134LecturaDeMedidaRastroTest extends EscenarioDeCU134 {
     }
 
     @Test
-    @DisplayName("invalido: sin origen de la peticion el operador no lee y no queda rastro a medias")
+    @DisplayName("rechaza · invalido: sin origen de la peticion el operador no lee y no queda rastro a medias")
     void sinOrigenNoSeLee() {
         UUID analista = persona();
         UUID titular = persona();

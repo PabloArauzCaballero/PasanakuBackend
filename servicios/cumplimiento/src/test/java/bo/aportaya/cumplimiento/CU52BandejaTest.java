@@ -75,7 +75,8 @@ class CU52BandejaTest extends BaseDeCumplimiento {
     }
 
     private Pagina pagina(List<String> estados, Optional<OffsetDateTime> limite, Optional<UUID> id, int tamano) {
-        return transaccion.execute(t -> bandeja.bandeja(estados, limite, id, tamano, operador(fixtura.usuario()), "10.0.0.8"));
+        return transaccion.execute(
+                t -> bandeja.bandeja(estados, limite, id, tamano, operador(fixtura.usuario()), "10.0.0.8"));
     }
 
     @Test
@@ -197,7 +198,8 @@ class CU52BandejaTest extends BaseDeCumplimiento {
     }
 
     @Test
-    @DisplayName("D9 fila 22 invalido: sin origen de la peticion ni la bandeja ni la ficha leen, y no queda rastro")
+    @DisplayName(
+            "rechaza · D9 fila 22 invalido: sin origen de la peticion ni la bandeja ni la ficha leen, y no queda rastro")
     void sinOrigenNoSeLee() {
         UUID reclamo = ingresar("19.00");
         UUID lector = fixtura.usuario();
@@ -216,8 +218,8 @@ class CU52BandejaTest extends BaseDeCumplimiento {
     @Test
     @DisplayName("rechaza la ficha de un reclamo inexistente: AP-CU52-05, no un 500")
     void fichaInexistente() {
-        assertThatThrownBy(
-                        () -> transaccion.execute(t -> bandeja.ficha(UUID.randomUUID(), operador(fixtura.usuario()), "10.0.0.8")))
+        assertThatThrownBy(() -> transaccion.execute(
+                        t -> bandeja.ficha(UUID.randomUUID(), operador(fixtura.usuario()), "10.0.0.8")))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .satisfies(
                         e -> assertThat(((ErrorDeNegocio) e).codigo().valor()).isEqualTo("AP-CU52-05"));

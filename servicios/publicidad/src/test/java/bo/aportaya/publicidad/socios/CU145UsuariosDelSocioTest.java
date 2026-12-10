@@ -240,7 +240,8 @@ class CU145UsuariosDelSocioTest extends BaseDeSocios {
     }
 
     @Test
-    @DisplayName("D9 fila 25: el operador que lista los usuarios del socio deja 1 fila de rastro por persona; el administrador del socio no; sin origen el operador no lee")
+    @DisplayName(
+            "rechaza · D9 fila 25: el operador que lista los usuarios del socio deja 1 fila de rastro por persona; el administrador del socio no; sin origen el operador no lee")
     void listarDejaRastroSoloDelOperador() {
         UUID socio = socioActivoConProducto();
         UUID admin = vinculado(socio, "ADMIN");

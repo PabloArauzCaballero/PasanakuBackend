@@ -11,7 +11,6 @@ import bo.aportaya.identidad.dominio.puertos.EvidenciaDeStepUp;
 import bo.aportaya.identidad.infraestructura.AccesosRepositorio;
 import bo.aportaya.identidad.infraestructura.MedidasDeCuentaRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
-import bo.aportaya.plataforma.datos.RastroDeLectura;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
@@ -273,17 +272,7 @@ public class CU134GestionarMedida {
                                     .contains("PARTICIPANTES_LEER")) {
                         throw new AccessDeniedException("expediente ajeno");
                     }
-                    if (!e.usuarioId().equals(ctx.usuarioId())) {
-                        // D9 (H7.S5.M2 fila 13): leer la medida de OTRA persona deja rastro, misma transaccion.
-                        RastroDeLectura.registrar(
-                                dsl,
-                                ctx.usuarioId(),
-                                e.usuarioId(),
-                                "FICHA_PARTICIPANTE",
-                                "CU-134: consulta del expediente de medida (PARTICIPANTES_LEER)",
-                                ipOrigen,
-                                ahora);
-                    }
+                    RastroDeMedida.siEsAjena(dsl, ctx, e.usuarioId(), ipOrigen, ahora);
                     return efectos.vista(dsl, expedienteId);
                 }));
     }

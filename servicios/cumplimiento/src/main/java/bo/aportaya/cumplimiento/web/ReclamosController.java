@@ -107,7 +107,8 @@ public class ReclamosController implements ReclamosApi {
     @Permiso("RECLAMO_ATENDER")
     public ResponseEntity<FichaDeReclamo> consultarReclamo(UUID reclamoId) {
         Traza.marcarCasoDeUso("CU-52", reclamoId.toString());
-        return ResponseEntity.ok(MapeoDeReclamos.ficha(bandeja.ficha(reclamoId, sesion.actual(), OrigenDeLaPeticion.ip())));
+        return ResponseEntity.ok(
+                MapeoDeReclamos.ficha(bandeja.ficha(reclamoId, sesion.actual(), OrigenDeLaPeticion.ip())));
     }
 
     @Override

@@ -173,7 +173,8 @@ class CU27ConsultarRestriccionTest extends BaseDeGarantia {
     }
 
     @Test
-    @DisplayName("D9 fila 16: con el rol real, consultar a un TERCERO deja 1 fila de rastro sobre el; sin origen no se lee")
+    @DisplayName(
+            "rechaza · D9 fila 16: con el rol real, consultar a un TERCERO deja 1 fila de rastro sobre el; sin origen no se lee")
     void consultarUnTerceroDejaRastro() {
         UUID usuario = fixtura.usuario();
         UUID organizador = fixtura.usuario();
@@ -198,7 +199,8 @@ class CU27ConsultarRestriccionTest extends BaseDeGarantia {
                 }))
                 .isInstanceOf(IllegalArgumentException.class);
         assertThat(((Number) dsl.fetchValue(
-                                "SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?", otro))
+                                "SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?",
+                                otro))
                         .longValue())
                 .isZero();
     }

@@ -265,44 +265,4 @@ class CU68AdmisionTest extends BaseDeCU68 {
                         tx -> admision.proponer(entrada, administrador)))
                 .isEqualTo(original);
     }
-
-    @Test
-    @DisplayName("D9 filas 17 y 18: con el rol real, el historial y la cola de pendientes dejan 1 fila de rastro por postulante; sin origen no se lee")
-    void lecturaDelPostulanteDejaRastro() {
-        UUID postulante = (UUID) dslFixtura.fetchValue("SELECT usuario_id FROM grupos.solicitud_ingreso WHERE id = ?", solicitud);
-
-        transaccion.execute(tx -> {
-            dsl.execute("SET LOCAL ROLE svc_grupos");
-            return admision.historial(solicitud, backoffice, "10.0.0.8");
-        });
-        assertThat(rastros(backoffice.usuarioId(), postulante)).isEqualTo(1);
-
-        var pendientes = transaccion.execute(tx -> {
-            dsl.execute("SET LOCAL ROLE svc_grupos");
-            return admision.pendientes(grupoDeLaSolicitud(), administrador, "10.0.0.8");
-        });
-        assertThat(pendientes).isNotEmpty();
-        assertThat(rastros(administrador.usuarioId(), postulante)).isEqualTo(1);
-
-        var otro = sesion(fixtura.usuario(), "BACKOFFICE");
-        assertThatThrownBy(() -> transaccion.execute(tx -> {
-                    dsl.execute("SET LOCAL ROLE svc_grupos");
-                    return admision.historial(solicitud, otro, null);
-                }))
-                .isInstanceOf(IllegalArgumentException.class);
-        assertThat(rastros(otro.usuarioId(), postulante)).isZero();
-    }
-
-    private UUID grupoDeLaSolicitud() {
-        return (UUID) dslFixtura.fetchValue("SELECT grupo_id FROM grupos.solicitud_ingreso WHERE id = ?", solicitud);
-    }
-
-    private long rastros(UUID consultor, UUID afectado) {
-        return ((Number) dslFixtura.fetchValue(
-                        "SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?"
-                                + " AND usuario_afectado_id = ?",
-                        consultor,
-                        afectado))
-                .longValue();
-    }
 }

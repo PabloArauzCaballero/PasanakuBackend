@@ -101,7 +101,8 @@ class CUBitacoraDeAccesosTest extends BaseDeAuditoria {
     }
 
     @Test
-    @DisplayName("D9 fila 27: listar la bitacora deja 1 fila de rastro por actor listado; sin origen no se lee")
+    @DisplayName(
+            "rechaza · D9 fila 27: listar la bitacora deja 1 fila de rastro por actor listado; sin origen no se lee")
     void listarDejaRastroPorActor() {
         UUID usuario = UUID.randomUUID();
         UUID actor = fixtura.usuarioConId(UUID.randomUUID());

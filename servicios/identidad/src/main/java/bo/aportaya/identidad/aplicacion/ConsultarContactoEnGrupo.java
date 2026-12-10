@@ -27,6 +27,8 @@ public class ConsultarContactoEnGrupo {
         if (!grupos.compartenGrupo(grupoId, usuarioId)) {
             throw new AccessDeniedException("no comparte el grupo");
         }
-        return contactos.telefono(usuarioId, ctx, ipOrigen).orElseThrow(() -> new AccessDeniedException("no comparte el grupo"));
+        return contactos
+                .telefono(usuarioId, ctx, ipOrigen)
+                .orElseThrow(() -> new AccessDeniedException("no comparte el grupo"));
     }
 }

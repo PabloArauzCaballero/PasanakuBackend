@@ -62,7 +62,8 @@ class ContactoEnGrupoWebTest {
     @Test
     @DisplayName("contacto · 403: quien no comparte el grupo (o no se pudo comprobar) no ve nada")
     void noCompartenEs403() throws Exception {
-        when(contactos.ejecutar(eq(GRUPO), eq(USUARIO), any(), any())).thenThrow(new AccessDeniedException("no comparte"));
+        when(contactos.ejecutar(eq(GRUPO), eq(USUARIO), any(), any()))
+                .thenThrow(new AccessDeniedException("no comparte"));
         mvc.perform(get(RUTA, GRUPO, USUARIO).with(Sesiones.como("PARTICIPANTE")))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.telefonoE164").doesNotExist());

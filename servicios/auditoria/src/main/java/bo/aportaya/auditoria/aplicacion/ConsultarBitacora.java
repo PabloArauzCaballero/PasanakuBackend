@@ -77,8 +77,7 @@ public class ConsultarBitacora {
         exigirOrigen(ipOrigen);
         return datos.conContexto(ctx, dsl -> {
                     Optional<RegistroEvento> leido = bitacoraRepositorio.buscarPorId(dsl, id);
-                    leido.map(RegistroEvento::actorUsuarioId)
-                            .ifPresent(actor -> rastro(dsl, ctx, actor, ipOrigen));
+                    leido.map(RegistroEvento::actorUsuarioId).ifPresent(actor -> rastro(dsl, ctx, actor, ipOrigen));
                     return leido;
                 })
                 .map(this::aEventoBitacora);

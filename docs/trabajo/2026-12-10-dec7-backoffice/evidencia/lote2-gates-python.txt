@@ -1,0 +1,15 @@
+generar_catalogo_operaciones rc=0
+generar_postman rc=0
+generar_gateway --verificar rc=0
+438 tablas → docs/catalogo-de-datos.md y servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json
+Sin divergencias entre la boveda y el codigo.
+TOTAL con=277 huecos=12
+
+TODO OK
+sql/40_reglas/restricciones.sql: 21 bloques SQL, 223 restricciones · sql/50_verificacion/verificaciones.sql: 1 bloque(s) de control
+ M docs/Restricciones.md
+ D docs/trabajo/2026-12-10-dec7-backoffice/evidencia/lote2-fin-grupos-garantia.txt
+?? docs/trabajo/2026-12-10-dec7-backoffice/evidencia/lote2-final-por-servicio.txt
+?? docs/trabajo/2026-12-10-dec7-backoffice/evidencia/lote2-gates-python.txt
+?? docs/trabajo/2026-12-10-dec7-backoffice/evidencia/lote2-identidad-final.txt
+?? docs/trabajo/2026-12-10-dec7-backoffice/evidencia/lote2-testBarrido.txt

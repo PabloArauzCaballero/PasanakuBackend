@@ -146,9 +146,16 @@ class CU44BandejaTest extends BaseDeCumplimiento {
         // D9 (H7.S5.M2 fila 20): leer la ficha deja UNA fila de rastro sobre el titular, sin contenido del caso.
         assertThat(dsl.fetchCount(
                         org.jooq.impl.DSL.table("comun.registro_acceso_datos"),
-                        org.jooq.impl.DSL.field("usuario_consultor_id")
+                        org.jooq
+                                .impl
+                                .DSL
+                                .field("usuario_consultor_id")
                                 .eq(lector)
-                                .and(org.jooq.impl.DSL.field("usuario_afectado_id").eq(titular))))
+                                .and(org.jooq
+                                        .impl
+                                        .DSL
+                                        .field("usuario_afectado_id")
+                                        .eq(titular))))
                 .isEqualTo(1);
 
         assertThat(ficha.casoId()).isEqualTo(caso.casoId());
@@ -166,7 +173,7 @@ class CU44BandejaTest extends BaseDeCumplimiento {
     }
 
     @Test
-    @DisplayName("D9 fila 20 invalido: sin origen de la peticion la ficha no se lee y no queda rastro")
+    @DisplayName("rechaza · D9 fila 20 invalido: sin origen de la peticion la ficha no se lee y no queda rastro")
     void fichaSinOrigen() {
         OffsetDateTime ahora = OffsetDateTime.now(ZoneOffset.UTC);
         UUID alerta = gobiernoFixtura.alerta(regla, titular, "ALTA", "5000.00", ahora.minusHours(1));

@@ -103,7 +103,8 @@ class ContactoEnGrupoRepositorioTest {
     }
 
     @Test
-    @DisplayName("D9 fila 1: con el rol real del servicio, leer el contacto de otra persona deja 1 fila de rastro; sin origen no se lee")
+    @DisplayName(
+            "rechaza · D9 fila 1: con el rol real del servicio, leer el contacto de otra persona deja 1 fila de rastro; sin origen no se lee")
     void contactoDejaRastroConElRolReal() {
         UUID beto = fixtura.usuario(telefono());
         UUID ana = fixtura.usuario(telefono());
@@ -129,7 +130,8 @@ class ContactoEnGrupoRepositorioTest {
                 }))
                 .isInstanceOf(IllegalArgumentException.class);
         assertThat(((Number) dsl.fetchValue(
-                                "SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?", carla))
+                                "SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?",
+                                carla))
                         .longValue())
                 .isZero();
     }

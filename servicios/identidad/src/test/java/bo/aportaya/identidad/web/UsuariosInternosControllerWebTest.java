@@ -67,7 +67,8 @@ class UsuariosInternosControllerWebTest {
         u.setCargo("Analista de Riesgo");
         u.setEstado("ACTIVO");
 
-        when(listado.listar(any(), any(), any(), any(), any(), any(), any(), any())).thenReturn(List.of(u));
+        when(listado.listar(any(), any(), any(), any(), any(), any(), any(), any()))
+                .thenReturn(List.of(u));
 
         mvc.perform(get("/usuarios-internos").with(Sesiones.como("SISTEMAS_ADMIN", "USUARIOS_INTERNOS_LEER")))
                 .andExpect(status().isOk())

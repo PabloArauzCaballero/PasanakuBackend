@@ -26,7 +26,7 @@ import org.springframework.transaction.support.TransactionTemplate;
  * organizador deja una fila de rastro sobre la persona encontrada, y nada si no existe (no se fabrica rastro de quien
  * no esta). Sin origen de la peticion no se lee. Datos SINTETICOS.
  */
-class BuscarPorTelefonoRastroTest {
+class BuscarPorTelefonoRepositorioTest {
 
     private static DSLContext dsl;
     private static TransactionTemplate transaccion;
@@ -45,7 +45,8 @@ class BuscarPorTelefonoRastroTest {
     }
 
     private static ContextoSesion de(UUID usuario) {
-        return ContextoSesion.de(usuario, "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
+        return ContextoSesion.de(
+                usuario, "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
     }
 
     private static String telefono() {

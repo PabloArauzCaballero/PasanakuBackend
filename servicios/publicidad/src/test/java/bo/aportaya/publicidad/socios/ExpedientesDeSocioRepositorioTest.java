@@ -85,7 +85,8 @@ class ExpedientesDeSocioRepositorioTest extends BaseDeSocios {
     }
 
     @Test
-    @DisplayName("D9 fila 24: abrir la ficha deja 1 fila de rastro sobre el representante; sin representante o sin origen no hay lectura a medias")
+    @DisplayName(
+            "rechaza · D9 fila 24: abrir la ficha deja 1 fila de rastro sobre el representante; sin representante o sin origen no hay lectura a medias")
     void fichaDejaRastroDelRepresentante() {
         UUID operador = usuario();
         var abierto = cu143.abrir(entradaSintetica(), UUID.randomUUID().toString(), sesionDe(operador));
@@ -98,7 +99,8 @@ class ExpedientesDeSocioRepositorioTest extends BaseDeSocios {
         assertThat(contar("SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?", lector))
                 .isZero();
 
-        dsl.execute("UPDATE publicidad.socio_comercial SET representante_legal_id = ? WHERE id = ?", representante, socio);
+        dsl.execute(
+                "UPDATE publicidad.socio_comercial SET representante_legal_id = ? WHERE id = ?", representante, socio);
         expedientes.consultar(socio, sesionDe(lector), "10.0.0.8");
         assertThat(contar(
                         "SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?"
