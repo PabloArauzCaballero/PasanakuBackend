@@ -21,7 +21,7 @@
 
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H3.S3.M1 | Aporte al fondo con la cuota: porcentaje por nivel (registro), asiento D caja custodia / H fondo del grupo, saldo leído del mayor | Ningún asiento toca cuentas de la empresa; nivel sin porcentaje se rechaza | `./gradlew :servicios:garantia:test --tests '*AporteAlFondoDelModeloATest'` | TODO |
+| H3.S3.M1 | Aporte al fondo con la cuota: porcentaje por nivel (registro), asiento D caja custodia / H fondo del grupo, saldo leído del mayor | Ningún asiento toca cuentas de la empresa; nivel sin porcentaje se rechaza | `./gradlew :servicios:garantia:test --tests '*AporteAlFondoDelModeloATest'` | HECHO (3/3, `evidencia/h3s3m1-aporte-junit.xml`) |
 | H3.S3.M2 | Cobertura automática idempotente por obligación, con saldo verificado bajo bloqueo | Dos simultáneas = un efecto; sin saldo = RECHAZADA con motivo | `./gradlew :servicios:garantia:integrationTest --tests '*CoberturaAutomaticaTest'` | TODO |
 | H3.S3.M3 | Subrogación: deuda con el fondo; el pago se imputa primero a ella | La deuda existe y se ve; el pago la reduce antes que la cuota | `... --tests '*SubrogacionTest'` | TODO |
 | H3.S3.M4 | Recargo por mora automático, anulable con contra-asiento, a favor del perjudicado | Nunca llega a cuentas de la empresa; reversa genera contra-asiento | `... --tests '*RecargoPorMoraTest'` | TODO |
