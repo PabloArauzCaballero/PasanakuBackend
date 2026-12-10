@@ -2200,6 +2200,97 @@
     }
   },
   {
+    "id": "src-consultarAportadoPorParticipante",
+    "servicio": "src",
+    "metodo": "GET",
+    "ruta": "/aportes/grupos/{grupoId}/aportado-por-participante",
+    "operationId": "consultarAportadoPorParticipante",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Lo aportado por cada participante de un grupo, sin recargos ni cobertura del fondo",
+    "explicacionNegocio": "Lo que `garantia` necesita para disolver un grupo con las cifras de su dueno (regla 98.1.1). «Aportado» = aportes COBRADOS y CONFIRMADOS: pagos ACREDITADOS (estado vigente segun el historial) de obligaciones de tipo APORTE_PERIODICO, SIN recargos de mora, SIN lo cubierto por el fondo de garantia (canal FONDO_GARANTIA) y SIN aportes al fondo ni comisiones (decision de Pablo, 2026-12-10, D24). Un bloque por moneda (regla 91.1.2): nunca se suman monedas distintas. Los importes son cadenas decimales exactas. Exige la identidad de servicio SERVICIO_GARANTIA (ADR-024). Version 1.1.0 del contrato (aditiva).",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarAportadoPorParticipante",
+      "campos": [
+        {
+          "nombre": "grupoId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro grupoId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "AportadoDelGrupo",
+      "campos": [
+        {
+          "nombre": "grupoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo grupoId de la operación"
+        },
+        {
+          "nombre": "porMoneda",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo porMoneda de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "grupoId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "grupoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "porMoneda": [
+        {}
+      ]
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `consultarAportadoPorParticipante`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
     "id": "src-generarObligacionesDelPeriodo",
     "servicio": "src",
     "metodo": "POST",
@@ -15699,6 +15790,97 @@
       "id": "administracion-usuarios-y-permisos",
       "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
       "paso": "Paso operativo `consultarMiCobro`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-consultarRecibidoPorParticipante",
+    "servicio": "src",
+    "metodo": "GET",
+    "ruta": "/entregas/grupos/{grupoId}/recibido-por-participante",
+    "operationId": "consultarRecibidoPorParticipante",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Lo recibido por cada participante de un grupo, como entrega NETA",
+    "explicacionNegocio": "Lo que `garantia` necesita para disolver un grupo con las cifras de su dueno (regla 98.1.1). «Recibido» = la entrega NETA (monto neto a entregar, ya descontadas las deducciones) de las entregas efectivamente ENTREGADAS o CONFIRMADAS por el beneficiario; nunca la bolsa bruta (decision de Pablo, 2026-12-10, D23). Una entrega anulada, reversada, rechazada o todavia no entregada no suma. Un bloque por moneda (regla 91.1.2). Los importes son cadenas decimales exactas. Exige la identidad de servicio SERVICIO_GARANTIA (ADR-024). Contrato 1.0.0.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarRecibidoPorParticipante",
+      "campos": [
+        {
+          "nombre": "grupoId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro grupoId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "RecibidoDelGrupo",
+      "campos": [
+        {
+          "nombre": "grupoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo grupoId de la operación"
+        },
+        {
+          "nombre": "porMoneda",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo porMoneda de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "grupoId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "grupoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "porMoneda": [
+        {}
+      ]
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `consultarRecibidoPorParticipante`",
       "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
       "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
       "decisiones": [
@@ -48684,6 +48866,97 @@
         },
         {
           "codigo": "AP-CU-72-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-consultarMasaDelGrupo",
+    "servicio": "src",
+    "metodo": "GET",
+    "ruta": "/contabilidad/grupos/{grupoId}/masa",
+    "operationId": "consultarMasaDelGrupo",
+    "modulo": "src",
+    "cu": "CU-67",
+    "proposito": "La masa disponible de un grupo, sumada desde el mayor",
+    "explicacionNegocio": "Lectura de SOLO servicio para `garantia` (disolver un grupo con las cifras de su dueno, CU-67). La «masa» es una SUMA DEL MAYOR (regla 91.1.5), nunca el saldo de la billetera del grupo (decision de Pablo, 2026-12-10): el haber menos el debe, de los asientos NO borrador del grupo, en las cuentas logicas SALDO_GRUPOS y POZO_GRUPO de cada moneda (los contra-asientos de reversa ya estan restando). Un bloque por moneda (regla 91.1.2). Una moneda cuya cuenta logica no tiene mapeo definitivo de Contabilidad (ambiguedad A5) NO aparece: no se inventa una masa (regla 97.5.4). Un grupo sin asientos en una moneda mapeada es masa 0.00. Exige la identidad de servicio SERVICIO_GARANTIA (ADR-024). Contrato 1.0.0.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarMasaDelGrupo",
+      "campos": [
+        {
+          "nombre": "grupoId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro grupoId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "MasaDelGrupo",
+      "campos": [
+        {
+          "nombre": "grupoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo grupoId de la operación"
+        },
+        {
+          "nombre": "porMoneda",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo porMoneda de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "grupoId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "grupoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "porMoneda": [
+        {}
+      ]
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `consultarMasaDelGrupo`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-CU-67-01",
           "http": 422,
           "condicion": "Violación de regla de negocio o estado no válido.",
           "siguiente": "Rechazo controlado con mensaje explicativo."

@@ -33,7 +33,8 @@ class CU67AportadoDelGrupoTest extends BaseDeAportes {
     }
 
     private static ContextoSesion como(String rol) {
-        return ContextoSesion.de(UUID.randomUUID(), rol, new Traza(UUID.randomUUID().toString()));
+        return ContextoSesion.de(
+                UUID.randomUUID(), rol, new Traza(UUID.randomUUID().toString()));
     }
 
     private void pago(UUID obligacion, String monto, String canal, String estado) {
@@ -144,7 +145,8 @@ class CU67AportadoDelGrupoTest extends BaseDeAportes {
     @DisplayName("invalido: cualquier identidad que no sea SERVICIO_GARANTIA se rechaza sin leer")
     void otraIdentidad() {
         var o = fixtura.obligacion(fixtura.usuario(), "100.00", 5);
-        for (String rol : new String[] {"SERVICIO_ENTREGAS", "SERVICIO_TRANSPARENCIA", "PARTICIPANTE", "CONTABILIDAD"}) {
+        for (String rol :
+                new String[] {"SERVICIO_ENTREGAS", "SERVICIO_TRANSPARENCIA", "PARTICIPANTE", "CONTABILIDAD"}) {
             assertThatThrownBy(() -> transaccion.execute(t -> consulta().de(o.grupoId(), como(rol))))
                     .isInstanceOf(ErrorDeNegocio.class)
                     .hasMessageContaining("SERVICIO_GARANTIA");

@@ -70,7 +70,8 @@ class CifrasDeLosDuenosPorHttpTest {
         return contra(a, e, m, SERVICIO, 10);
     }
 
-    private CifrasDeLosDuenosPorHttp contra(String a, String e, String m, CredencialDeServicio credencial, int ventana) {
+    private CifrasDeLosDuenosPorHttp contra(
+            String a, String e, String m, CredencialDeServicio credencial, int ventana) {
         aportes = new DependidoDeEnsayo().responder(200, a);
         entregas = new DependidoDeEnsayo().responder(200, e);
         mayor = new DependidoDeEnsayo().responder(200, m);
@@ -113,8 +114,14 @@ class CifrasDeLosDuenosPorHttpTest {
         assertThat(cifras.totalEntregado()).isEqualTo(Dinero.de("3900.00", Moneda.BOB));
         assertThat(cifras.masaDisponible()).isEqualTo(Dinero.de("6000.00", Moneda.BOB));
         assertThat(cifras.posiciones()).hasSize(2);
-        var p1 = cifras.posiciones().stream().filter(p -> p.participanteId().equals(P1)).findFirst().orElseThrow();
-        var p2 = cifras.posiciones().stream().filter(p -> p.participanteId().equals(P2)).findFirst().orElseThrow();
+        var p1 = cifras.posiciones().stream()
+                .filter(p -> p.participanteId().equals(P1))
+                .findFirst()
+                .orElseThrow();
+        var p2 = cifras.posiciones().stream()
+                .filter(p -> p.participanteId().equals(P2))
+                .findFirst()
+                .orElseThrow();
         assertThat(p1.neta()).isEqualTo(Dinero.de("-1900.00", Moneda.BOB)); // cobro 3900 y aporto 2000: debe 1900
         assertThat(p2.neta()).isEqualTo(Dinero.de("2000.00", Moneda.BOB)); // nunca cobro: le deben 2000
         assertThat(aportes.peticionesRecibidas()).isEqualTo(1);
@@ -140,7 +147,8 @@ class CifrasDeLosDuenosPorHttpTest {
     @DisplayName("LIMITE · un participante que solo aporto o solo cobro entra con cero del otro lado")
     void limiteUnSoloLado() {
         var soloEntrega = "{\"grupoId\":\"" + GRUPO + "\",\"porMoneda\":[{\"moneda\":\"BOB\",\"total\":\"500.00\","
-                + "\"porParticipante\":[{\"participanteId\":\"" + UUID.fromString("f6700000-0000-4000-8000-0000000000a3")
+                + "\"porParticipante\":[{\"participanteId\":\""
+                + UUID.fromString("f6700000-0000-4000-8000-0000000000a3")
                 + "\",\"recibido\":\"500.00\"}]}]}";
         var cifras = contra(APORTADO_OK, soloEntrega, MASA_OK).de(GRUPO).orElseThrow();
 
@@ -149,16 +157,22 @@ class CifrasDeLosDuenosPorHttpTest {
     }
 
     @Test
-    @DisplayName("INVALIDO · otro grupo, total que no suma, participante repetido, negativo, moneda mixta o sin masa: vacio")
+    @DisplayName(
+            "INVALIDO · otro grupo, total que no suma, participante repetido, negativo, moneda mixta o sin masa: vacio")
     void respuestasIncoherentes() {
         var otroGrupo = APORTADO_OK.replace(GRUPO.toString(), UUID.randomUUID().toString());
         var noSuma = APORTADO_OK.replace("\"total\":\"4000.00\"", "\"total\":\"4001.00\"");
         var repetido = APORTADO_OK.replace(P2.toString(), P1.toString());
-        var negativo = APORTADO_OK.replace("2000.00\"}]}", "-2000.00\"}]}").replace("\"total\":\"4000.00\"", "\"total\":\"0.00\"");
+        var negativo = APORTADO_OK
+                .replace("2000.00\"}]}", "-2000.00\"}]}")
+                .replace("\"total\":\"4000.00\"", "\"total\":\"0.00\"");
         var sinDecimales = APORTADO_OK.replace("\"2000.00\"", "\"2000\"");
-        var dosMonedas = APORTADO_OK.replace("]}]}", "]},{\"moneda\":\"USD\",\"total\":\"10.00\",\"porParticipante\":["
-                + "{\"participanteId\":\"" + P1 + "\",\"aportado\":\"10.00\"}]}]}");
-        for (var malo : new String[] {otroGrupo, noSuma, repetido, negativo, sinDecimales, dosMonedas, "no es json", "{}"}) {
+        var dosMonedas = APORTADO_OK.replace(
+                "]}]}",
+                "]},{\"moneda\":\"USD\",\"total\":\"10.00\",\"porParticipante\":[" + "{\"participanteId\":\"" + P1
+                        + "\",\"aportado\":\"10.00\"}]}]}");
+        for (var malo :
+                new String[] {otroGrupo, noSuma, repetido, negativo, sinDecimales, dosMonedas, "no es json", "{}"}) {
             apagar();
             assertThat(contra(malo, RECIBIDO_OK, MASA_OK).de(GRUPO)).as(malo).isEmpty();
         }
@@ -212,6 +226,8 @@ class CifrasDeLosDuenosPorHttpTest {
         assertThat(adaptador.estadoDelCircuitoDeEntregas()).isEqualTo(CLOSED);
 
         mayor.levantar();
-        assertThat(adaptador.de(GRUPO)).as("abierto: no llama aunque el mayor ya volvio").isEmpty();
+        assertThat(adaptador.de(GRUPO))
+                .as("abierto: no llama aunque el mayor ya volvio")
+                .isEmpty();
     }
 }

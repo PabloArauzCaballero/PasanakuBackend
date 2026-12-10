@@ -9,9 +9,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import bo.aportaya.nucleofinanciero.aplicacion.ConsultarHechosDelGrupo;
+import bo.aportaya.nucleofinanciero.aplicacion.ConsultarLibroDelPeriodo;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsultarMasaDelGrupo;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsultarMasaDelGrupo.PorMoneda;
-import bo.aportaya.nucleofinanciero.aplicacion.ConsultarLibroDelPeriodo;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
 import com.fasterxml.jackson.databind.JsonNode;
@@ -90,7 +90,8 @@ class MasaDelGrupoPactoWebTest {
         UUID grupo = UUID.fromString(i.at("/respuesta/ejemplo/grupoId").asText());
         List<PorMoneda> lectura = new ArrayList<>();
         for (JsonNode b : i.at("/respuesta/ejemplo/porMoneda")) {
-            lectura.add(new PorMoneda(b.path("moneda").asText(), new BigDecimal(b.path("masa").asText())));
+            lectura.add(new PorMoneda(
+                    b.path("moneda").asText(), new BigDecimal(b.path("masa").asText())));
         }
         when(masa.de(eq(grupo), any())).thenReturn(lectura);
         String cuerpo = mvc.perform(get(i.at("/peticion/ruta").asText()).with(Sesiones.como("SERVICIO_GARANTIA")))
@@ -117,7 +118,8 @@ class MasaDelGrupoPactoWebTest {
     @DisplayName("pacto · invalido: otra identidad de servicio o una persona recibe 403 sin leer; sin token 401")
     void otrasIdentidades() throws Exception {
         JsonNode i = interaccion("otra-identidad");
-        mvc.perform(get(i.at("/peticion/ruta").asText()).with(Sesiones.como(i.at("/peticion/identidad").asText())))
+        mvc.perform(get(i.at("/peticion/ruta").asText())
+                        .with(Sesiones.como(i.at("/peticion/identidad").asText())))
                 .andExpect(status().isForbidden());
         for (String rol : new String[] {
             "SERVICIO_ENTREGAS", "SERVICIO_APORTES", "SERVICIO_ERP", "CONTABILIDAD", "BACKOFFICE", "PARTICIPANTE"
@@ -134,6 +136,20 @@ class MasaDelGrupoPactoWebTest {
     void malFormado() throws Exception {
         mvc.perform(get("/contabilidad/grupos/{id}/masa", "no-es-uuid").with(Sesiones.como("SERVICIO_GARANTIA")))
                 .andExpect(status().isBadRequest());
+        verifyNoInteractions(masa);
+    }
+
+    @Test
+    @DisplayName("matriz negativa · cualquier otra identidad pide el grupo por su ruta y recibe 403; sin token 401")
+    void matrizNegativaDeLaRuta() throws Exception {
+        UUID grupo = UUID.randomUUID();
+        for (String rol : new String[] {
+            "SERVICIO_TRANSPARENCIA", "SERVICIO_ERP", "SERVICIO_ENTREGAS", "CONTABILIDAD", "PARTICIPANTE"
+        }) {
+            mvc.perform(get("/contabilidad/grupos/{grupoId}/masa", grupo).with(Sesiones.como(rol)))
+                    .andExpect(status().isForbidden());
+        }
+        mvc.perform(get("/contabilidad/grupos/{grupoId}/masa", grupo)).andExpect(status().isUnauthorized());
         verifyNoInteractions(masa);
     }
 }

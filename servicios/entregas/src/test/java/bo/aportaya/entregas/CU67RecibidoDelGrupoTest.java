@@ -34,7 +34,8 @@ class CU67RecibidoDelGrupoTest extends BaseDeEntregas {
     }
 
     private static ContextoSesion como(String rol) {
-        return ContextoSesion.de(UUID.randomUUID(), rol, new Traza(UUID.randomUUID().toString()));
+        return ContextoSesion.de(
+                UUID.randomUUID(), rol, new Traza(UUID.randomUUID().toString()));
     }
 
     /** Una entrega por turno (uq_entrega_turno): cada una nace con su propio turno del mismo cupo. */
@@ -92,7 +93,8 @@ class CU67RecibidoDelGrupoTest extends BaseDeEntregas {
     }
 
     @Test
-    @DisplayName("correcto: el recibido es la entrega NETA (6000 de bolsa menos 100 de deducciones = 5900), no la bruta")
+    @DisplayName(
+            "correcto: el recibido es la entrega NETA (6000 de bolsa menos 100 de deducciones = 5900), no la bruta")
     void esElNeto() {
         var e = fixtura.escenario(fixtura.usuario());
         entrega(e, "6000.00", "100.00", "5900.00", "ENTREGADA");

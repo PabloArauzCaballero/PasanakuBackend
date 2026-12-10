@@ -41,14 +41,14 @@ public class ConsultarAportadoDelGrupo {
         var filas = datos.conContexto(ctx, dsl -> recaudos.aportadoPorParticipante(dsl, grupoId));
         var porMoneda = new java.util.TreeMap<String, List<DeUnParticipante>>();
         for (var f : filas) {
-            porMoneda.computeIfAbsent(f.moneda(), m -> new java.util.ArrayList<>()).add(f);
+            porMoneda
+                    .computeIfAbsent(f.moneda(), m -> new java.util.ArrayList<>())
+                    .add(f);
         }
         return porMoneda.entrySet().stream()
                 .map(e -> new EnUnaMoneda(
                         e.getKey(),
-                        e.getValue().stream()
-                                .map(DeUnParticipante::aportado)
-                                .reduce(BigDecimal.ZERO, BigDecimal::add),
+                        e.getValue().stream().map(DeUnParticipante::aportado).reduce(BigDecimal.ZERO, BigDecimal::add),
                         List.copyOf(e.getValue())))
                 .toList();
     }

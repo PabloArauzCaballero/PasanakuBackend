@@ -38,7 +38,9 @@ public class ConsultarRecibidoDelGrupo {
         var filas = datos.conContexto(ctx, dsl -> lecturas.recibidoPorParticipante(dsl, grupoId));
         var porMoneda = new java.util.TreeMap<String, List<DeUnParticipante>>();
         for (var f : filas) {
-            porMoneda.computeIfAbsent(f.moneda(), m -> new java.util.ArrayList<>()).add(f);
+            porMoneda
+                    .computeIfAbsent(f.moneda(), m -> new java.util.ArrayList<>())
+                    .add(f);
         }
         return porMoneda.entrySet().stream()
                 .map(e -> new EnUnaMoneda(

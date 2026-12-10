@@ -217,6 +217,9 @@ public class CifrasDeLosDuenosPorHttp implements CifrasDeLosDuenos {
                     Dinero.de(r.porParticipante().getOrDefault(id, BigDecimal.ZERO.setScale(2)), moneda)));
         }
         return Optional.of(new CifrasDelGrupo(
-                Dinero.de(a.total(), moneda), Dinero.de(r.total(), moneda), Dinero.de(masas.get(moneda), moneda), posiciones));
+                Dinero.de(a.total(), moneda),
+                Dinero.de(r.total(), moneda),
+                Dinero.de(masas.get(moneda), moneda),
+                posiciones));
     }
 }

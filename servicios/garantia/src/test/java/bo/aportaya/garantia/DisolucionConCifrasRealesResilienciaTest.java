@@ -91,8 +91,8 @@ class DisolucionConCifrasRealesResilienciaTest extends BaseDeGarantia {
                 CredencialDeServicio.fija("token-de-servicio-garantia"));
         var beans = new StaticListableBeanFactory();
         beans.addBean("duenos", adaptador);
-        var cu = new CU67DisolverConCifrasDeSusDuenos(disolucionCU, beans.getBeanProvider(
-                bo.aportaya.garantia.dominio.puertos.CifrasDeLosDuenos.class));
+        var cu = new CU67DisolverConCifrasDeSusDuenos(
+                disolucionCU, beans.getBeanProvider(bo.aportaya.garantia.dominio.puertos.CifrasDeLosDuenos.class));
         return new Armado(cu, escenario.grupoId(), ps);
     }
 
@@ -109,12 +109,13 @@ class DisolucionConCifrasRealesResilienciaTest extends BaseDeGarantia {
     }
 
     @Test
-    @DisplayName("correcto · con las cifras de sus tres duenos se reparte: devuelve 4.000, cobra 3.900 y cuadra con la masa")
+    @DisplayName(
+            "correcto · con las cifras de sus tres duenos se reparte: devuelve 4.000, cobra 3.900 y cuadra con la masa")
     void correcto() {
         var a = armar("100.00");
 
         var salida = transaccion.execute(t -> a.cu().iniciar(
-                a.grupo(), "MORA_GENERALIZADA", "Tres cupos en mora sostenida", contextoDe(fixtura.usuario())));
+                        a.grupo(), "MORA_GENERALIZADA", "Tres cupos en mora sostenida", contextoDe(fixtura.usuario())));
 
         assertThat(salida.esNueva()).isTrue();
         assertThat(salida.masaARepartir()).isEqualByComparingTo(bob("100.00"));
@@ -135,7 +136,8 @@ class DisolucionConCifrasRealesResilienciaTest extends BaseDeGarantia {
     }
 
     @Test
-    @DisplayName("idempotencia · la misma disolucion dos veces: el segundo intento es 200 YA_INICIADA con el MISMO id y no duplica")
+    @DisplayName(
+            "idempotencia · la misma disolucion dos veces: el segundo intento es 200 YA_INICIADA con el MISMO id y no duplica")
     void idempotente() {
         var a = armar("100.00");
         var ctx = contextoDe(fixtura.usuario());
@@ -147,7 +149,9 @@ class DisolucionConCifrasRealesResilienciaTest extends BaseDeGarantia {
         assertThat(segunda.esNueva()).isFalse();
         assertThat(segunda.estado()).isEqualTo("YA_INICIADA");
         assertThat(segunda.disolucionId()).isEqualTo(primera.disolucionId());
-        assertThat(disolucionesDe(a.grupo())).as("una sola disolucion por grupo").isEqualTo(1);
+        assertThat(disolucionesDe(a.grupo()))
+                .as("una sola disolucion por grupo")
+                .isEqualTo(1);
         assertThat(contar(
                         "SELECT count(*)::int FROM garantia.evento_dominio WHERE tipo = 'garantia.disolucion_calculada'"
                                 + " AND agregado_id = ?",
@@ -157,26 +161,31 @@ class DisolucionConCifrasRealesResilienciaTest extends BaseDeGarantia {
     }
 
     @Test
-    @DisplayName("limite · una masa que no alcanza para lo que se debe devolver NO disuelve (AP-CU67-03) y no guarda nada")
+    @DisplayName(
+            "limite · una masa que no alcanza para lo que se debe devolver NO disuelve (AP-CU67-03) y no guarda nada")
     void masaInsuficiente() {
         var a = armar("50.00"); // 4.000 a devolver > 50 + 3.900 por cobrar
 
         assertThatThrownBy(() -> transaccion.execute(t -> a.cu().iniciar(
-                        a.grupo(), "MORA_GENERALIZADA", "Mora sostenida", contextoDe(fixtura.usuario()))))
+                                a.grupo(), "MORA_GENERALIZADA", "Mora sostenida", contextoDe(fixtura.usuario()))))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("no cuadra");
         assertThat(disolucionesDe(a.grupo())).isZero();
     }
 
     @Test
-    @DisplayName("invalido · con CADA dueno caido (aportes, entregas o el mayor) responde 503 reintentable y no guarda nada")
+    @DisplayName(
+            "invalido · con CADA dueno caido (aportes, entregas o el mayor) responde 503 reintentable y no guarda nada")
     void cadaDuenoCaido() {
         for (int caido = 0; caido < 3; caido++) {
             var a = armar("100.00");
             new DependidoDeEnsayo[] {aportes, entregas, mayor}[caido].caer();
 
             assertThatThrownBy(() -> transaccion.execute(t -> a.cu().iniciar(
-                            a.grupo(), "MORA_GENERALIZADA", "Con un dueno caido", contextoDe(fixtura.usuario()))))
+                                    a.grupo(),
+                                    "MORA_GENERALIZADA",
+                                    "Con un dueno caido",
+                                    contextoDe(fixtura.usuario()))))
                     .as("dueno %s caido", caido)
                     .isInstanceOf(ServicioNoDisponible.class);
             assertThat(disolucionesDe(a.grupo())).as("dueno %s caido", caido).isZero();
@@ -184,7 +193,7 @@ class DisolucionConCifrasRealesResilienciaTest extends BaseDeGarantia {
             // al volver el dueno, el MISMO pedido se reintenta y disuelve (la lectura es reintentable)
             new DependidoDeEnsayo[] {aportes, entregas, mayor}[caido].levantar();
             var reintento = transaccion.execute(t -> a.cu().iniciar(
-                    a.grupo(), "MORA_GENERALIZADA", "Con un dueno caido", contextoDe(fixtura.usuario())));
+                            a.grupo(), "MORA_GENERALIZADA", "Con un dueno caido", contextoDe(fixtura.usuario())));
             assertThat(reintento.esNueva()).isTrue();
             limpiar();
         }

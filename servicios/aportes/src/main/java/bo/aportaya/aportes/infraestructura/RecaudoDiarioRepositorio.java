@@ -102,8 +102,7 @@ public class RecaudoDiarioRepositorio {
      */
     public java.util.List<bo.aportaya.aportes.aplicacion.ConsultarAportadoDelGrupo.DeUnParticipante>
             aportadoPorParticipante(DSLContext dsl, java.util.UUID grupoId) {
-        return dsl
-                .fetch(
+        return dsl.fetch(
                         """
                 SELECT o.participante_id, p.moneda, sum(p.monto) AS aportado
                   FROM aportes.pago p

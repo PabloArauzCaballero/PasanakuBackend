@@ -36,7 +36,8 @@ class MasaDelGrupoRepositorioTest extends BaseDeBilletera {
     private static final OffsetDateTime HASTA = DESDE.plusDays(30);
 
     private static ContextoSesion como(String rol) {
-        return ContextoSesion.de(UUID.randomUUID(), rol, new Traza(UUID.randomUUID().toString()));
+        return ContextoSesion.de(
+                UUID.randomUUID(), rol, new Traza(UUID.randomUUID().toString()));
     }
 
     private ConsultarMasaDelGrupo consulta(CuentasLogicas cuentas) {
@@ -144,11 +145,12 @@ class MasaDelGrupoRepositorioTest extends BaseDeBilletera {
         UUID caja = contable.cuentaDeMovimiento(codigo() + "C", "ACTIVO", "DEUDORA");
         CuentasLogicas mapa = (logica, moneda) -> moneda != Moneda.BOB
                 ? Optional.empty()
-                : Optional.ofNullable(switch (logica) {
-                    case "SALDO_GRUPOS" -> saldo;
-                    case "POZO_GRUPO" -> pozo;
-                    default -> null;
-                });
+                : Optional.ofNullable(
+                        switch (logica) {
+                            case "SALDO_GRUPOS" -> saldo;
+                            case "POZO_GRUPO" -> pozo;
+                            default -> null;
+                        });
         return new Cuentas(idSaldo, idPozo, caja, mapa);
     }
 
@@ -161,7 +163,8 @@ class MasaDelGrupoRepositorioTest extends BaseDeBilletera {
     }
 
     @Test
-    @DisplayName("correcto: el aporte cobrado suma (haber de SALDO_GRUPOS) y lo desembolsado resta (debe de POZO_GRUPO)")
+    @DisplayName(
+            "correcto: el aporte cobrado suma (haber de SALDO_GRUPOS) y lo desembolsado resta (debe de POZO_GRUPO)")
     void sumaDelMayor() {
         var c = cuentas();
         UUID grupo = grupo();
@@ -176,7 +179,8 @@ class MasaDelGrupoRepositorioTest extends BaseDeBilletera {
     }
 
     @Test
-    @DisplayName("limite: un borrador no cuenta, la reversa (contra-asiento) deja la masa en cero y otro grupo no se mezcla")
+    @DisplayName(
+            "limite: un borrador no cuenta, la reversa (contra-asiento) deja la masa en cero y otro grupo no se mezcla")
     void borradorReversaYOtroGrupo() {
         var c = cuentas();
         UUID grupo = grupo();
@@ -194,7 +198,8 @@ class MasaDelGrupoRepositorioTest extends BaseDeBilletera {
     }
 
     @Test
-    @DisplayName("limite: un grupo sin asientos es masa 0.00 (cero, no vacio); sin mapeo completo la moneda no se informa")
+    @DisplayName(
+            "limite: un grupo sin asientos es masa 0.00 (cero, no vacio); sin mapeo completo la moneda no se informa")
     void sinAsientosYSinMapeo() {
         var c = cuentas();
         UUID grupo = grupo();
@@ -208,8 +213,7 @@ class MasaDelGrupoRepositorioTest extends BaseDeBilletera {
                 .as("con una sola cuenta mapeada la masa quedaria sobreestimada: no se informa")
                 .isEmpty();
         CuentasLogicas ninguna = (logica, moneda) -> Optional.empty();
-        assertThat(conMapa(ninguna, grupo))
-                .isEmpty();
+        assertThat(conMapa(ninguna, grupo)).isEmpty();
     }
 
     @Test

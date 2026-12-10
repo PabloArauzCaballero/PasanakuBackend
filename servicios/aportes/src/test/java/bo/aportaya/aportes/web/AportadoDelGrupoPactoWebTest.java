@@ -9,18 +9,18 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import bo.aportaya.aportes.aplicacion.CU21CobrarAporte;
-import bo.aportaya.aportes.aplicacion.ConsultarEstadoDelParticipante;
 import bo.aportaya.aportes.aplicacion.ConsultarAportadoDelGrupo;
+import bo.aportaya.aportes.aplicacion.ConsultarEstadoDelParticipante;
 import bo.aportaya.aportes.aplicacion.ConsultarRecaudoDelPeriodo;
 import bo.aportaya.aportes.aplicacion.ConsultarRecaudoDiario;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -30,7 +30,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.ResultActions;
 
 /**
  * CU-67 (dec8, decision de Pablo 2026-12-10) · la mitad PRODUCTORA del pacto
@@ -110,7 +109,8 @@ class AportadoDelGrupoPactoWebTest {
                         UUID.fromString(f.path("participanteId").asText()),
                         new BigDecimal(f.path("aportado").asText())));
             }
-            salida.add(new ConsultarAportadoDelGrupo.EnUnaMoneda(moneda, new BigDecimal(b.path("total").asText()), filas));
+            salida.add(new ConsultarAportadoDelGrupo.EnUnaMoneda(
+                    moneda, new BigDecimal(b.path("total").asText()), filas));
         }
         return salida;
     }
@@ -143,10 +143,16 @@ class AportadoDelGrupoPactoWebTest {
     @DisplayName("pacto · invalido: otra identidad de servicio o una persona recibe 403 sin leer; sin token 401")
     void otrasIdentidades() throws Exception {
         JsonNode i = interaccion("otra-identidad");
-        mvc.perform(get(i.at("/peticion/ruta").asText()).with(Sesiones.como(i.at("/peticion/identidad").asText())))
+        mvc.perform(get(i.at("/peticion/ruta").asText())
+                        .with(Sesiones.como(i.at("/peticion/identidad").asText())))
                 .andExpect(status().isForbidden());
         for (String rol : new String[] {
-            "SERVICIO_ENTREGAS", "SERVICIO_NUCLEO_FINANCIERO", "SERVICIO_TRANSPARENCIA", "CONTABILIDAD", "BACKOFFICE", "PARTICIPANTE"
+            "SERVICIO_ENTREGAS",
+            "SERVICIO_NUCLEO_FINANCIERO",
+            "SERVICIO_TRANSPARENCIA",
+            "CONTABILIDAD",
+            "BACKOFFICE",
+            "PARTICIPANTE"
         }) {
             mvc.perform(get(i.at("/peticion/ruta").asText()).with(Sesiones.como(rol)))
                     .andExpect(status().isForbidden());
@@ -161,6 +167,22 @@ class AportadoDelGrupoPactoWebTest {
         mvc.perform(get("/aportes/grupos/{id}/aportado-por-participante", "no-es-uuid")
                         .with(Sesiones.como("SERVICIO_GARANTIA")))
                 .andExpect(status().isBadRequest());
+        verifyNoInteractions(aportado);
+    }
+
+    @Test
+    @DisplayName("matriz negativa · cualquier otra identidad pide el grupo por su ruta y recibe 403; sin token 401")
+    void matrizNegativaDeLaRuta() throws Exception {
+        UUID grupo = UUID.randomUUID();
+        for (String rol : new String[] {
+            "SERVICIO_ENTREGAS", "SERVICIO_TRANSPARENCIA", "SERVICIO_NUCLEO_FINANCIERO", "CONTABILIDAD", "PARTICIPANTE"
+        }) {
+            mvc.perform(get("/aportes/grupos/{grupoId}/aportado-por-participante", grupo)
+                            .with(Sesiones.como(rol)))
+                    .andExpect(status().isForbidden());
+        }
+        mvc.perform(get("/aportes/grupos/{grupoId}/aportado-por-participante", grupo))
+                .andExpect(status().isUnauthorized());
         verifyNoInteractions(aportado);
     }
 }

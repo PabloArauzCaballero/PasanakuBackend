@@ -63,7 +63,8 @@ abstract class RutasDelLibroParaErp implements ContabilidadApi {
     public ResponseEntity<bo.aportaya.nucleofinanciero.web.generado.modelo.MasaDelGrupo> consultarMasaDelGrupo(
             UUID grupoId) {
         Traza.marcarCasoDeUso("CU-67", grupoId.toString());
-        var salida = masaDelGrupo.getObject().de(grupoId, IdentidadDeServicio.como(sesionDelLibro, "SERVICIO_GARANTIA"));
+        var salida =
+                masaDelGrupo.getObject().de(grupoId, IdentidadDeServicio.como(sesionDelLibro, "SERVICIO_GARANTIA"));
         var respuesta = new bo.aportaya.nucleofinanciero.web.generado.modelo.MasaDelGrupo();
         respuesta.setGrupoId(grupoId);
         respuesta.setPorMoneda(salida.stream()

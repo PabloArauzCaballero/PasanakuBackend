@@ -200,8 +200,7 @@ public class LecturaDeEntregasRepositorio {
      */
     public List<bo.aportaya.entregas.aplicacion.ConsultarRecibidoDelGrupo.DeUnParticipante> recibidoPorParticipante(
             DSLContext dsl, UUID grupoId) {
-        return dsl
-                .fetch(
+        return dsl.fetch(
                         """
                         SELECT e.beneficiario_participante_id, e.moneda, sum(e.monto_neto_a_entregar) AS recibido
                           FROM entregas.entrega_fondo e

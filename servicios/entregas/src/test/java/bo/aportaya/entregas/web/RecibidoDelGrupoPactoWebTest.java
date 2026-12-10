@@ -97,7 +97,8 @@ class RecibidoDelGrupoPactoWebTest {
                         UUID.fromString(f.path("participanteId").asText()),
                         new BigDecimal(f.path("recibido").asText())));
             }
-            salida.add(new ConsultarRecibidoDelGrupo.EnUnaMoneda(moneda, new BigDecimal(b.path("total").asText()), filas));
+            salida.add(new ConsultarRecibidoDelGrupo.EnUnaMoneda(
+                    moneda, new BigDecimal(b.path("total").asText()), filas));
         }
         return salida;
     }
@@ -130,10 +131,16 @@ class RecibidoDelGrupoPactoWebTest {
     @DisplayName("pacto · invalido: otra identidad de servicio o una persona recibe 403 sin leer; sin token 401")
     void otrasIdentidades() throws Exception {
         JsonNode i = interaccion("otra-identidad");
-        mvc.perform(get(i.at("/peticion/ruta").asText()).with(Sesiones.como(i.at("/peticion/identidad").asText())))
+        mvc.perform(get(i.at("/peticion/ruta").asText())
+                        .with(Sesiones.como(i.at("/peticion/identidad").asText())))
                 .andExpect(status().isForbidden());
         for (String rol : new String[] {
-            "SERVICIO_APORTES", "SERVICIO_NUCLEO_FINANCIERO", "SERVICIO_TRANSPARENCIA", "CONTABILIDAD", "BACKOFFICE", "PARTICIPANTE"
+            "SERVICIO_APORTES",
+            "SERVICIO_NUCLEO_FINANCIERO",
+            "SERVICIO_TRANSPARENCIA",
+            "CONTABILIDAD",
+            "BACKOFFICE",
+            "PARTICIPANTE"
         }) {
             mvc.perform(get(i.at("/peticion/ruta").asText()).with(Sesiones.como(rol)))
                     .andExpect(status().isForbidden());
@@ -148,6 +155,22 @@ class RecibidoDelGrupoPactoWebTest {
         mvc.perform(get("/entregas/grupos/{id}/recibido-por-participante", "no-es-uuid")
                         .with(Sesiones.como("SERVICIO_GARANTIA")))
                 .andExpect(status().isBadRequest());
+        verifyNoInteractions(recibido);
+    }
+
+    @Test
+    @DisplayName("matriz negativa · cualquier otra identidad pide el grupo por su ruta y recibe 403; sin token 401")
+    void matrizNegativaDeLaRuta() throws Exception {
+        UUID grupo = UUID.randomUUID();
+        for (String rol : new String[] {
+            "SERVICIO_APORTES", "SERVICIO_TRANSPARENCIA", "SERVICIO_NUCLEO_FINANCIERO", "BACKOFFICE", "PARTICIPANTE"
+        }) {
+            mvc.perform(get("/entregas/grupos/{grupoId}/recibido-por-participante", grupo)
+                            .with(Sesiones.como(rol)))
+                    .andExpect(status().isForbidden());
+        }
+        mvc.perform(get("/entregas/grupos/{grupoId}/recibido-por-participante", grupo))
+                .andExpect(status().isUnauthorized());
         verifyNoInteractions(recibido);
     }
 }
