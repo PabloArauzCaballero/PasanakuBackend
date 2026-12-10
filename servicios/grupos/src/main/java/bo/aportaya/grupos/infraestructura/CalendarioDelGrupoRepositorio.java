@@ -176,6 +176,45 @@ public class CalendarioDelGrupoRepositorio {
                 == 1;
     }
 
+    /**
+     * H3.S7.M3 · cierra el ciclo de los grupos cuyo ULTIMO periodo (el de {@code numero = num_periodos}) ya esta
+     * {@code CERRADO} o {@code LIQUIDADO} y que no tienen ningun periodo vivo: el grupo pasa a {@code FINALIZADO}. La
+     * precondicion va en la escritura (regla 96.3.2): un grupo que ya no esta en curso no se ve, asi que dos vueltas a la
+     * vez cierran el ciclo una sola vez. Un grupo {@code SUSPENDIDO}, cancelado o disuelto no cierra ciclo.
+     *
+     * @return los grupos cuyo ciclo cerro esta vuelta
+     */
+    public List<UUID> cerrarLosCiclosTerminados(DSLContext dsl) {
+        return dsl.fetch(
+                        """
+                        UPDATE grupos.grupo g SET estado = 'FINALIZADO'
+                         WHERE g.estado IN ('ACTIVO', 'EN_CURSO')
+                           AND EXISTS (SELECT 1 FROM grupos.periodo u
+                                        WHERE u.grupo_id = g.id AND u.numero = g.num_periodos
+                                          AND u.estado IN ('CERRADO', 'LIQUIDADO'))
+                           AND NOT EXISTS (SELECT 1 FROM grupos.periodo v
+                                            WHERE v.grupo_id = g.id
+                                              AND v.estado NOT IN ('CERRADO', 'LIQUIDADO', 'CANCELADO'))
+                        RETURNING g.id
+                        """)
+                .map(f -> f.get(0, UUID.class));
+    }
+
+    /** El historial del cierre del ciclo; atribuye al creador (la FK exige un usuario real) y el motivo dice que fue el sistema. */
+    public void registrarCierreDelCiclo(DSLContext dsl, UUID grupoId, String motivo, OffsetDateTime ahora) {
+        dsl.execute(
+                """
+                INSERT INTO grupos.historial_estado_grupo
+                    (grupo_id, estado_anterior, estado_nuevo, motivo, ejecutado_por, fecha_hora)
+                SELECT ?::uuid, 'EN_CURSO', 'FINALIZADO', ?::text, a.creador_id, ?::timestamptz
+                  FROM grupos.alta_grupo a WHERE a.grupo_id = ?
+                """,
+                grupoId,
+                motivo,
+                ahora,
+                grupoId);
+    }
+
     /** Si el periodo sigue {@code ABIERTO}: se lee con la fila tomada, para que el re-aviso no salga de uno que se cerro. */
     public boolean sigueAbierto(DSLContext dsl, UUID periodoId) {
         return dsl.fetchOptional(

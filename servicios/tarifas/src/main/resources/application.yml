@@ -48,6 +48,9 @@ aportaya:
     # Lo que se cotiza es lo que se cobra (R-TAR-02), y una cotizacion vieja deja de
     # serlo: pasado este plazo se vuelve a cotizar contra el tarifario de hoy.
     vigencia-de-cotizacion: PT15M
+    # aportes.comision_de_orden_cobrada: la comision de Pasanaku que viajo en el QR de un aporte se devenga y se asienta aparte
+    # (H3.S8.M3). ENCENDIDO por omision: apagado, una comision cobrada queda sin devengar ni asentar.
+    devengo-consumo-habilitado: ${COMISION_DEVENGO_CONSUMO_HABILITADO:true}
   tarifas:
     tipo-cambio:
       # D14 (Pablo, 2026-12-08): el tipo de cambio del tarifario es el OFICIAL del BCB, leido de catalogo.tipo_cambio con su

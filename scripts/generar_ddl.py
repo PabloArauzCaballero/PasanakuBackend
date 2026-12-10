@@ -48,6 +48,7 @@ from modelo import (MODULOS, FOCO, APPEND_ONLY, PARTICIONADAS, CK_AMPLIADOS, CK_
                     MUDANZA_H4S3M3, MUDANZA_H4S3M3_ORIGEN, FK_CORTADAS_H4S3M3, CONTRAER_H4S3M3,
                     RETIRO_L2S1M2, RETIRO_L2S1M2_ESQUEMA, CONTRAER_L2S1M2,
                     RETIRO_F2L4M01, CONTRAER_F2L4M01,
+                    RETIRO_H3S8M3, RETIRO_H3S8M3_ESQUEMA, CONTRAER_H3S8M3,
                     RETIRO_H5S1M3, RETIRO_H5S1M3_ESQUEMA, RETIRO_H5S1M3_TRIGGER, RETIRO_H5S1M3_FUNCIONES, CONTRAER_H5S1M3,
                     cargar, resolver_fk, clase_de, a_camel)
 from catalogo_de_datos import CONVENCIONES, fichas  # noqa: E402
@@ -82,6 +83,9 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
     ("retencion_saldo", "ejecucion_pendiente"),
     # 2026-12-04 · CORR-C H5: lo reservado por compras (0 en las ofertas de antes: sin compras).
     ("publicacion_comercial", "stock_reservado"),
+    # 2026-12-10 · H3.S8.M3 (D21): la linea de comision de Pasanaku dentro del mismo QR. 0 en las ordenes de antes: ninguna
+    # llevaba comision, y su cuota al pozo es todo `monto_exacto`.
+    ("orden_cobro", "monto_comision"),
 }
 
 COLUMNAS_AGREGADAS = {
@@ -111,6 +115,9 @@ COLUMNAS_AGREGADAS = {
     # 2026-12-09 · H3.S1.M3: a nombre de quien se acredita lo que cobra el webhook (la orden no lo cambia despues).
     # NULL en las de antes: ninguna orden se emitia todavia.
     ("orden_cobro", "usuario_pagador_id"),
+    # 2026-12-10 · H3.S8.M3 (D21): la cotizacion de `tarifas` que fijo la comision de la orden (referencia logica, sin FK:
+    # es de otro servicio, regla 98.1.1). NULL en las de antes y en toda orden sin comision.
+    ("orden_cobro", "cotizacion_comision_id"),
     # 2026-12-09 · D29 (Pablo): la URL de la que se descargo la cotizacion oficial del BCB (con `fecha` y
     # `cargado_en` forman su procedencia, regla 97.4.2). NULL en las cargadas a mano y en las de antes.
     ("tipo_cambio", "fuente_url"),
@@ -683,7 +690,7 @@ def generar():
 
                 ficha = narrativas.get(tabla, {}).get("columnas", {})
                 nota = ficha.get(a_camel(n)) or ficha.get(n) or CONVENCIONES.get(n)
-                if (nota or col["anot"]) and (tabla, n) in COLUMNAS_AGREGADAS:
+                if (nota or col["anot"]) and ((tabla, n) in COLUMNAS_AGREGADAS or (tabla, n) in COLUMNAS_AGREGADAS_CON_DEFECTO):
                     # Sobre una base ya hecha la columna todavia no existe cuando corre
                     # el archivo de la tabla: el comentario va despues del ADD COLUMN.
                     COMENTARIO_AGREGADA[(tabla, n)] = comentario(nota) if nota else col["anot"]
@@ -903,6 +910,7 @@ def generar():
     escribir_migracion_h4s3m3()
     escribir_contract_l2s1m2()
     escribir_contract_f2l4m01()
+    escribir_contract_h3s8m3()
     escribir_contract_h5s1m3()
     escribir_orquestador(mods)
 
@@ -2029,6 +2037,51 @@ def escribir_contract_f2l4m01():
     contract.write_text("\n".join(C), encoding="utf-8")
 
 
+def escribir_contract_h3s8m3():
+    """CONTRACT del retiro de la exencion de comision (D21): aborta si la tabla tiene filas, si no DROP sin CASCADE."""
+    contract = OUT / "15_infra" / "contract_h3s8m3_exencion_comision.sql"
+    if not CONTRAER_H3S8M3:
+        if contract.exists():
+            contract.unlink()
+        return
+    esq = RETIRO_H3S8M3_ESQUEMA
+    lista = ", ".join(f"'{t}'" for t in RETIRO_H3S8M3)
+    C = ["-- H3.S8.M3 · CONTRACT: quita la tabla de exenciones de comision de `tarifas` (D21: sin descuentos ni exenciones).",
+         "-- Generado por scripts/generar_ddl.py — no editar a mano. Lo enciende CONTRAER_H3S8M3 (scripts/modelo.py).",
+         "-- Toma LOCK EXCLUSIVE, cuenta las filas y, si hay UNA sola, aborta todo aplicar.sql sin borrar nada: una",
+         "-- exencion cargada a mano la resuelve Pablo con respaldo restaurado (97.3.6). Sin filas: DROP TABLE sin CASCADE.",
+         f"-- Si no obtiene el lock en {LOCK_TIMEOUT_H4S5M6} aborta sin borrar nada. En una base nueva no hay nada que quitar.",
+         "-- REVERSA: restaurar la tabla desde el respaldo previo (pg_dump -t tarifas.exencion_comision) y apagar la bandera.",
+         "",
+         "DO $h3s8m3c$",
+         "DECLARE",
+         "  t TEXT;",
+         "  n BIGINT;",
+         "  rls_previo TEXT := current_setting('row_security');",
+         "BEGIN",
+         "  PERFORM set_config('row_security', 'off', true);",
+         f"  PERFORM set_config('lock_timeout', '{LOCK_TIMEOUT_H4S5M6}', true);",
+         f"  FOREACH t IN ARRAY ARRAY[{lista}] LOOP",
+         f"    CONTINUE WHEN to_regclass(format('{esq}.%I', t)) IS NULL;",
+         "    BEGIN",
+         f"      EXECUTE format('LOCK TABLE {esq}.%I IN EXCLUSIVE MODE', t);",
+         "    EXCEPTION WHEN lock_not_available THEN",
+         f"      RAISE EXCEPTION 'H3.S8.M3 contract %: sin lock sobre {esq}.% en %; no se borra nada', t, t, current_setting('lock_timeout');",
+         "    END;",
+         f"    EXECUTE format('SELECT count(*) FROM {esq}.%I', t) INTO n;",
+         "    RAISE NOTICE 'H3.S8.M3 contract %: % filas', t, n;",
+         "    IF n > 0 THEN",
+         f"      RAISE EXCEPTION 'H3.S8.M3 contract %: {esq}.% tiene % filas; no se borra nada (la decision de borrarlas es de Pablo, con respaldo)', t, t, n;",
+         "    END IF;",
+         f"    EXECUTE format('DROP TABLE {esq}.%I', t);",
+         f"    RAISE NOTICE 'H3.S8.M3 contract %: {esq}.% eliminada (0 filas)', t, t;",
+         "  END LOOP;",
+         "  PERFORM set_config('row_security', rls_previo, true);",
+         "END $h3s8m3c$;",
+         ""]
+    contract.write_text("\n".join(C), encoding="utf-8")
+
+
 def escribir_convergencia(opcionales):
     """Pone al dia la nulabilidad de una base que YA existe.
 
@@ -2208,6 +2261,9 @@ def escribir_orquestador(mods):
     if CONTRAER_F2L4M01:
         L += ["", "-- 2d4) F2.L4.M01: contract — quita la doble aprobacion de retiros (aborta si queda una orden EN_REVISION).",
               "\\ir 15_infra/contract_f2l4m01_doble_aprobacion.sql"]
+    if CONTRAER_H3S8M3:
+        L += ["", "-- 2d4') H3.S8.M3: contract — quita la tabla de exenciones de comision (aborta si tiene filas).",
+              "\\ir 15_infra/contract_h3s8m3_exencion_comision.sql"]
     if CONTRAER_H5S1M3:
         L += ["", "-- 2d5) H5.S1.M3: contract — quita las tablas del organizador profesional (DESTRUCTIVO: solo con respaldo y conteo, 97.3.6).",
               "\\ir 15_infra/contract_h5s1m3_organizador_profesional.sql"]

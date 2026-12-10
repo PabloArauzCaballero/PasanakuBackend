@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.garantia.CU74AtrasosDelGrupoTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-10T15:16:59.174Z" hostname="vm" time="0.582">
+  <properties/>
+  <testcase name="rol real: con SET LOCAL ROLE svc_garantia (RLS) el servicio igual lee los expedientes del grupo" classname="bo.aportaya.garantia.CU74AtrasosDelGrupoTest" time="0.127"/>
+  <testcase name="limite: un grupo sin expedientes (o inexistente) es lista vacia; el expediente de otro grupo no se mezcla" classname="bo.aportaya.garantia.CU74AtrasosDelGrupoTest" time="0.202"/>
+  <testcase name="correcto: un atraso recien declarado esta EN_PROCESO (plazo de descargo); vencido el plazo queda FIRME" classname="bo.aportaya.garantia.CU74AtrasosDelGrupoTest" time="0.126"/>
+  <testcase name="invalido: cualquier identidad que no sea SERVICIO_TRANSPARENCIA se rechaza sin leer" classname="bo.aportaya.garantia.CU74AtrasosDelGrupoTest" time="0.123"/>
+  <system-out><![CDATA[2026-12-10 15:16:59.176 [kafka-admin-client-thread | adminclient-1] WARN  o.apache.kafka.clients.NetworkClient [app=garantia traza=sin-traza cu= usr=] - [AdminClient clientId=adminclient-1] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-10 15:16:59.317 [kafka-2] WARN  o.apache.kafka.clients.NetworkClient [app=garantia traza=sin-traza cu= usr=] - [Consumer clientId=consumer-garantia-grupo-perfecto-2, groupId=garantia-grupo-perfecto] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-10 15:16:59.318 [kafka-2] WARN  o.apache.kafka.clients.NetworkClient [app=garantia traza=sin-traza cu= usr=] - [Consumer clientId=consumer-garantia-grupo-perfecto-2, groupId=garantia-grupo-perfecto] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-10 15:16:59.368 [kafka-3] WARN  o.apache.kafka.clients.NetworkClient [app=garantia traza=sin-traza cu= usr=] - [Consumer clientId=consumer-garantia-reversos-3, groupId=garantia-reversos] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-10 15:16:59.368 [kafka-3] WARN  o.apache.kafka.clients.NetworkClient [app=garantia traza=sin-traza cu= usr=] - [Consumer clientId=consumer-garantia-reversos-3, groupId=garantia-reversos] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-10 15:16:59.407 [kafka-5] WARN  o.apache.kafka.clients.NetworkClient [app=garantia traza=sin-traza cu= usr=] - [Consumer clientId=consumer-garantia-aportes-aplicados-5, groupId=garantia-aportes-aplicados] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-10 15:16:59.407 [kafka-5] WARN  o.apache.kafka.clients.NetworkClient [app=garantia traza=sin-traza cu= usr=] - [Consumer clientId=consumer-garantia-aportes-aplicados-5, groupId=garantia-aportes-aplicados] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

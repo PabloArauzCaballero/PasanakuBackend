@@ -1,0 +1,121 @@
+package bo.aportaya.aportes.infraestructura.clientes;
+
+import bo.aportaya.aportes.aplicacion.ComisionDePasanaku;
+import bo.aportaya.plataforma.dominio.Dinero;
+import bo.aportaya.plataforma.dominio.Moneda;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import java.math.BigDecimal;
+import java.time.OffsetDateTime;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+import org.springframework.web.client.RestClient;
+
+/**
+ * Le pide a `tarifas` la cotizacion de la comision de Pasanaku sobre una cuota (H3.S8.M3):
+ * {@code POST /comisiones/cotizaciones} con {@code Idempotency-Key}. El productor real vive en `tarifas`
+ * ({@code cotizarComision}, CU-30); aca solo se consume. NO se manda {@code descuento} ni segmento: la comision no admite
+ * descuentos ni exenciones (D21), y `tarifas` rechaza con 422 AP-CU30-06 el que venga.
+ *
+ * <p>Con tiempo maximo y circuit breaker ({@link ClienteConCircuito}) y FALLO CERRADO: si `tarifas` no contesta, tiene el
+ * circuito abierto, responde 4xx/5xx (sin tarifario, sin concepto, sin permiso) o el cuerpo no es el del contrato (campo
+ * faltante, importe mal formado, moneda desconocida, total que no cuadra), el resultado es vacio y la orden no se emite:
+ * para dinero no se inventa una comision ni se la omite sin saberlo. El token de quien pide viaja en la llamada.
+ */
+@Component
+public class ComisionDePasanakuPorHttp implements ComisionDePasanaku {
+
+    /** El hecho generador del catalogo de `tarifas` sobre el que se cobra la comision del aporte. */
+    static final String HECHO_GENERADOR = "APORTE_ACREDITADO";
+
+    /** La cotizacion queda referida al periodo de la cuota (ENUM del contrato de `tarifas`). */
+    static final String REFERENCIA_TIPO = "PERIODO";
+
+    private final ClienteConCircuito tarifas;
+    private final String codigoTarifario;
+
+    @Autowired
+    public ComisionDePasanakuPorHttp(
+            RestClient.Builder constructor,
+            @Value("${aportaya.servicios.tarifas}") String url,
+            @Value("${aportaya.comisiones.codigo-tarifario}") String codigoTarifario,
+            ConfiguracionDeCircuito circuito) {
+        this.tarifas = new ClienteConCircuito(constructor, url, "tarifas-comision", circuito);
+        this.codigoTarifario = codigoTarifario;
+    }
+
+    /** Con los parametros del plan de resiliencia: la usan las pruebas del adaptador. */
+    ComisionDePasanakuPorHttp(RestClient.Builder constructor, String url, String codigoTarifario) {
+        this(constructor, url, codigoTarifario, ConfiguracionDeCircuito.porOmision());
+    }
+
+    /** Para pruebas y diagnostico: el estado del circuito hacia `tarifas`. */
+    io.github.resilience4j.circuitbreaker.CircuitBreaker.State estadoDelCircuito() {
+        return tarifas.estado();
+    }
+
+    @Override
+    public Optional<Cotizacion> cotizar(Pedido pedido) {
+        Map<String, Object> cuerpo = new LinkedHashMap<>();
+        cuerpo.put("codigoTarifario", codigoTarifario);
+        cuerpo.put("hechoGenerador", HECHO_GENERADOR);
+        cuerpo.put("referenciaTipo", REFERENCIA_TIPO);
+        cuerpo.put("referenciaId", pedido.periodoId());
+        cuerpo.put(
+                "montoBase",
+                Map.of(
+                        "monto", pedido.cuota().monto().toPlainString(),
+                        "moneda", pedido.cuota().moneda().name()));
+        cuerpo.put("grupoId", pedido.grupoId());
+        String idempotencia = pedido.clave();
+        try {
+            return tarifas.pedir("/comisiones/cotizaciones", cuerpo, idempotencia, Respuesta.class)
+                    .flatMap(r -> r.aCotizacion(pedido.cuota().moneda()));
+        } catch (RuntimeException noSePudo) {
+            // 5xx o cuerpo ilegible: no se sabe, y quien pregunta no emite (denegar por omision).
+            return Optional.empty();
+        }
+    }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    private record Importe(String monto, String moneda) {
+        Dinero aDinero() {
+            return Dinero.de(new BigDecimal(monto), Moneda.valueOf(moneda));
+        }
+    }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    private record Respuesta(
+            UUID cotizacionId, Importe montoComision, Importe montoImpuesto, Importe montoTotal, String validaHasta) {
+
+        /** Vacio ante cualquier campo que el contrato exige y no vino, o una moneda distinta de la de la cuota. */
+        Optional<Cotizacion> aCotizacion(Moneda monedaDeLaCuota) {
+            if (cotizacionId == null
+                    || montoComision == null
+                    || montoImpuesto == null
+                    || montoTotal == null
+                    || validaHasta == null) {
+                return Optional.empty();
+            }
+            try {
+                var comision = montoComision.aDinero();
+                if (comision.moneda() != monedaDeLaCuota) {
+                    // La comision se cobra en la moneda del QR: no se mezcla ni se convierte aca.
+                    return Optional.empty();
+                }
+                return Optional.of(new Cotizacion(
+                        cotizacionId,
+                        comision,
+                        montoImpuesto.aDinero(),
+                        montoTotal.aDinero(),
+                        OffsetDateTime.parse(validaHasta)));
+            } catch (RuntimeException ilegible) {
+                return Optional.empty();
+            }
+        }
+    }
+}

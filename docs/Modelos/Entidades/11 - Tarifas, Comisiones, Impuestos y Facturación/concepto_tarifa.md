@@ -8,7 +8,7 @@ modulo: "11 — Tarifas, Comisiones, Impuestos y Facturación"
 clave_primaria: [id]
 columnas: 22
 fk_salientes: 4
-fk_entrantes: 4
+fk_entrantes: 3
 append_only: false
 ---
 
@@ -68,12 +68,11 @@ append_only: false
 | --- | --- | :-: | --- |
 | [[cotizacion_comision]] | `concepto_tarifa_id` | 11 | [[cotizacion_comision.concepto_tarifa_id → concepto_tarifa]] |
 | [[devengo_comision]] | `concepto_tarifa_id` | 11 | [[devengo_comision.concepto_tarifa_id → concepto_tarifa]] |
-| [[exencion_comision]] | `concepto_tarifa_id` | 11 | [[exencion_comision.concepto_tarifa_id → concepto_tarifa]] |
 | [[regla_tarifa]] | `concepto_tarifa_id` | 11 | [[regla_tarifa.concepto_tarifa_id → concepto_tarifa]] |
 
 ## Entidades vecinas
 
-[[catalogo_hecho_generador]] · [[cotizacion_comision]] · [[cuenta_contable]] · [[devengo_comision]] · [[exencion_comision]] · [[politica_redondeo]] · [[regla_tarifa]] · [[tarifario]]
+[[catalogo_hecho_generador]] · [[cotizacion_comision]] · [[cuenta_contable]] · [[devengo_comision]] · [[politica_redondeo]] · [[regla_tarifa]] · [[tarifario]]
 
 ## Notas del modelo
 

@@ -316,7 +316,6 @@ Las **327 tablas** del modelo, agrupadas por módulo. «Sal.» y «Ent.» son cl
 | [[cotizacion_comision]] | 15 | 2 | 1 | — |
 | [[devengo_comision]] | 20 | 7 | 6 | append-only, muy conectada |
 | [[cargo_comision]] | 12 | 4 | 0 | — |
-| [[exencion_comision]] | 14 | 5 | 0 | — |
 | [[campana_promocional]] | 11 | 1 | 1 | — |
 | [[aplicacion_promocion]] | 5 | 2 | 0 | — |
 | [[devolucion_comision]] | 12 | 4 | 2 | — |

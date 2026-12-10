@@ -53,7 +53,7 @@ normas: [ASFI Consumidor Financiero, Ley 393 (conservación)]
 | 2a | Hay grupo activo con turnos pendientes | Se rechaza con detalle: el cierre exige resolver la posición en el grupo primero |
 | 2b | Hay deuda | Se ofrece pagar o acordar; sin eso no hay cierre |
 | 2c | Hay bloqueo de autoridad | Se rechaza y se informa el número de oficio |
-| 3a | El saldo es menor al costo de retiro | Se ofrece transferencia interna o se exonera el costo por política ([[exencion_comision]]) |
+| 3a | El saldo es menor al costo de retiro | Se ofrece transferencia interna o se exonera el costo por política (la comisión no admite exenciones, D21: se resuelve sin cobrar el retiro, no con una exención) |
 | — | Cierre por decisión de la entidad | Se documenta la causal, se notifica y se devuelve el saldo igual |
 
 ## Postcondiciones

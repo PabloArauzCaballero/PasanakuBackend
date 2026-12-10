@@ -27,8 +27,13 @@ CREATE TABLE IF NOT EXISTS tarifas.devengo_comision (
   CONSTRAINT pk_devengo_comision PRIMARY KEY (id),
   CONSTRAINT ck_devengo_comision_referencia_tipo CHECK (referencia_tipo IN ('CICLO', 'ENTREGA_FONDO', 'ORDEN_RETIRO', 'PAGO')),
   CONSTRAINT ck_devengo_comision_monto_comision CHECK (monto_comision >= 0),
-  CONSTRAINT ck_devengo_comision_estado CHECK (estado IN ('COBRADO', 'COBRADO_PARCIAL', 'DEVENGADO', 'DEVUELTO', 'EXONERADO', 'INCOBRABLE', 'REVERSADO'))
+  CONSTRAINT ck_devengo_comision_estado CHECK (estado IN ('COBRADO', 'COBRADO_PARCIAL', 'DEVENGADO', 'DEVUELTO', 'INCOBRABLE', 'REVERSADO'))
 );
+
+-- Evolucion: CHECK ESTRECHADO (ver CK_ESTRECHADOS en modelo.py). El ADD revalida
+-- las filas existentes: falla si queda alguna con un valor retirado, sin tocar el CHECK viejo.
+ALTER TABLE tarifas.devengo_comision DROP CONSTRAINT IF EXISTS ck_devengo_comision_estado,
+  ADD CONSTRAINT ck_devengo_comision_estado CHECK (estado IN ('COBRADO', 'COBRADO_PARCIAL', 'DEVENGADO', 'DEVUELTO', 'INCOBRABLE', 'REVERSADO'));
 
 COMMENT ON TABLE tarifas.devengo_comision IS 'Módulo 11 — Tarifas, Comisiones, Impuestos y Facturación. [append-only] El hecho económico: la plataforma ganó esta comisión, por esta operación, en esta fecha.';
 COMMENT ON COLUMN tarifas.devengo_comision.id IS 'Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.';

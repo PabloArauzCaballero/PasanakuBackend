@@ -1051,6 +1051,15 @@ ALTER TABLE nucleo_financiero.instrumento_fondeo DROP CONSTRAINT IF EXISTS ck_in
 ALTER TABLE nucleo_financiero.instrumento_fondeo
   ADD CONSTRAINT ck_instrumento_fondeo_un_titular CHECK (num_nonnulls(usuario_id, socio_comercial_id) = 1);
 
+-- R-BIL-37 · la comision de Pasanaku viaja como linea aparte del mismo QR (H3.S8.M3, D21) y nunca sale del pozo: la
+-- cuota que llega al pozo es monto_exacto - monto_comision, y esa resta tiene que quedar positiva. Una orden sin
+-- comision (0, todas las de antes) no cambia. La comision mayor que cero trae su cotizacion de `tarifas` (referencia
+-- logica, sin FK: es de otro servicio): sin cotizacion no hay de donde salga el importe (97.5.4).
+ALTER TABLE aportes.orden_cobro DROP CONSTRAINT IF EXISTS ck_orden_cobro_comision_aparte;
+ALTER TABLE aportes.orden_cobro
+  ADD CONSTRAINT ck_orden_cobro_comision_aparte
+  CHECK (monto_comision = 0 OR (monto_comision < monto_exacto AND cotizacion_comision_id IS NOT NULL));
+
 
 -- ---------------------------------------------------------------------
 -- R-LIM — Límites operativos

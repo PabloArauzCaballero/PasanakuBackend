@@ -1,0 +1,25 @@
+{
+  "productor": "transparencia",
+  "consumidor": "garantia",
+  "version": 1,
+  "estado": "VIGENTE desde dec9-lote1 (2026-12-10, H3.S7.M3), a confirmar con Pablo. Evento nuevo en el pacto; el productor ya lo emitia desde dec7-corrimp-b.",
+  "descripcion": "Aviso de que el grupo gano «Grupo perfecto» en un ciclo (todas las personas puntuales en todos sus periodos, sin atraso firme ni en proceso). garantia devuelve el fondo antes (CU-29, CierreDelCicloDelFondo): el fondo del grupo se cierra con el mismo calculo desde el mayor de siempre; este evento solo ADELANTA el momento. Lo emite transparencia por el outbox en la misma transaccion que inserta el logro (UNIQUE sobre clave_idempotencia). El evento NO lleva cifras.",
+  "topico": "aportaya.transparencia.grupo_perfecto_otorgado",
+  "tipo": "transparencia.grupo_perfecto_otorgado",
+  "agregado": "logro_de_grupo",
+  "cabeceras": ["event_id", "correlation_id"],
+  "campos": {
+    "grupoId": "uuid del grupo",
+    "ciclo": "numero de ciclo, entero positivo como cadena decimal"
+  },
+  "consumidorExige": ["grupoId", "ciclo"],
+  "ejemplo": {
+    "grupoId": "e9000000-0000-4000-8000-000000000001",
+    "ciclo": "1"
+  },
+  "garantias": [
+    "transparencia publica el evento en la misma transaccion que otorga el logro (outbox)",
+    "un logro ya otorgado no se vuelve a emitir (YA_OTORGADO no emite)",
+    "puede llegar mas de una vez: garantia cierra el fondo una sola vez (YA_CERRADO) y no duplica devoluciones ni asientos"
+  ]
+}

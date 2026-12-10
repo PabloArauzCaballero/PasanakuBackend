@@ -35,7 +35,7 @@ import org.springframework.web.bind.annotation.RestController;
  * {@code INSERT} abierta para el segundo intento.
  */
 @RestController
-public class AportesController extends RutasDelAportadoParaGarantia {
+public class AportesController extends RutasDelPagoAutomatico {
 
     private final ConsultarEstadoDelParticipante estados;
     private final ConsultarRecaudoDelPeriodo recaudos;
@@ -66,8 +66,11 @@ public class AportesController extends RutasDelAportadoParaGarantia {
             // B-39: por proveedor, para que las pruebas web que no tocan estas rutas no tengan que mockearlo.
             org.springframework.beans.factory.ObjectProvider<
                             bo.aportaya.aportes.aplicacion.ConsultarObligacionesDelParticipante>
-                    obligacionesDelParticipante) {
-        super(cu21, sesion, grupos, conSaldo, obligacionesDelParticipante);
+                    obligacionesDelParticipante,
+            // H3.S1.M4: por proveedor, igual que la lectura de obligaciones.
+            org.springframework.beans.factory.ObjectProvider<bo.aportaya.aportes.aplicacion.PagoAutomaticoDeLaPersona>
+                    pagoAutomatico) {
+        super(cu21, sesion, grupos, conSaldo, obligacionesDelParticipante, pagoAutomatico);
         this.recaudosDiarios = recaudosDiarios;
         this.primeraCuota = primeraCuota;
         this.estados = estados;

@@ -176,6 +176,8 @@ package "Cobro: QR y ordenes" {
     - expiraEn: DateTime
     - claveIdempotencia: String
     - usuarioPagadorId: UUID <<quien paga la orden; lo fija el servidor desde el token, nunca el cliente (H3.S1.M3)>>
+    - montoComision: Decimal <<la linea de comision de Pasanaku dentro del mismo QR; la cuota que va al pozo es montoExacto - montoComision (H3.S8.M3)>>
+    - cotizacionComisionId: UUID <<referencia logica a la cotizacion de tarifas>>
     --
     + generar(): QRCobro
     + regenerarPorExpiracion(): OrdenCobro
@@ -766,6 +768,8 @@ entity "orden_cobro" as orden {
   expira_en : TIMESTAMPTZ <<IDX>>
   clave_idempotencia : VARCHAR(80)
   usuario_pagador_id : UUID <<NULL>>
+  monto_comision : DECIMAL(14,2) <<CK: >= 0>>
+  cotizacion_comision_id : UUID <<NULL>>
 }
 
 entity "qr_cobro" as qr {

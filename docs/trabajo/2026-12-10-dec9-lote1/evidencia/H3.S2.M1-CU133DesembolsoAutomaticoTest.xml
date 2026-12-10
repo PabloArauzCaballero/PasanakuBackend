@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.entregas.CU133DesembolsoAutomaticoTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-10T16:26:29.428Z" hostname="vm" time="2.409">
+  <properties/>
+  <testcase name="limite (91.3.3): con la cuenta en enfriamiento NO se autoriza ni se desembolsa; cuando termina, el barrido ordena el pago" classname="bo.aportaya.entregas.CU133DesembolsoAutomaticoTest" time="0.463"/>
+  <testcase name="correcto: pozo completo → fondeo → autoriza el sistema → orden enviada → el aviso firmado la acredita, con su asiento que cuadra" classname="bo.aportaya.entregas.CU133DesembolsoAutomaticoTest" time="0.661"/>
+  <testcase name="limite: doble disparo (el aviso repetido, el barrido y el paso directo) deja UNA autorizacion y UNA orden" classname="bo.aportaya.entregas.CU133DesembolsoAutomaticoTest" time="0.671"/>
+  <testcase name="limite: dos replicas que dan el paso a la vez (sin ShedLock) dejan UNA sola orden viva" classname="bo.aportaya.entregas.CU133DesembolsoAutomaticoTest" time="0.612"/>
+  <system-out><![CDATA[2026-12-10 16:26:29.429 [Test worker] INFO  b.a.e.aplicacion.ExigenciaDeStepUp [app=entregas traza=sin-traza cu= usr=] - Step-up de operadores obligatorio desde 2026-12-15T00:00Z (aportaya.step-up.operadores.exigido-desde)
+2026-12-10 16:26:29.544 [Test worker] INFO  b.a.e.aplicacion.EntregaAutomatica [app=entregas traza=sin-traza cu= usr=] - entrega automatica del periodo 2d4e0f2c-b850-4a8b-b807-04b19b618896: entrega e55fb65d-f092-4027-b727-585f31391d29 FONDEADO
+2026-12-10 16:26:29.555 [Test worker] INFO  b.a.e.a.DesembolsoAutomatico [app=entregas traza=sin-traza cu= usr=] - desembolso automatico del periodo 2d4e0f2c-b850-4a8b-b807-04b19b618896: espera (ESPERA_DESTINO)
+2026-12-10 16:26:29.648 [Test worker] INFO  b.a.e.aplicacion.EntregaAutomatica [app=entregas traza=sin-traza cu= usr=] - entrega automatica del periodo 2d4e0f2c-b850-4a8b-b807-04b19b618896: entrega e55fb65d-f092-4027-b727-585f31391d29 FONDEADO
+2026-12-10 16:26:29.673 [Test worker] INFO  b.a.e.aplicacion.CU22LiquidarEntrega [app=entregas traza=sin-traza cu= usr=] - CU-22 · Entrega autorizada por el sistema: entrega=e55fb65d-f092-4027-b727-585f31391d29
+2026-12-10 16:26:29.707 [Test worker] INFO  b.a.e.a.CU28EmitirDesembolso [app=entregas traza=sin-traza cu= usr=] - CU-28 · Orden de desembolso emitida: orden=0a807cf1-ec02-47c2-b407-eeaa27a44726, entrega=e55fb65d-f092-4027-b727-585f31391d29
+EVIDENCIA enfriamiento · antes: ordenes=0 entrega=PROGRAMADA · despues del barrido: ordenes=1
+2026-12-10 16:26:30.024 [Test worker] INFO  b.a.e.aplicacion.EntregaAutomatica [app=entregas traza=sin-traza cu= usr=] - entrega automatica del periodo 50858619-45d4-46cf-ab82-ffaf56e6135c: entrega 1a4d9996-db3c-415c-b279-e31148c76843 FONDEADO
+2026-12-10 16:26:30.050 [Test worker] INFO  b.a.e.aplicacion.CU22LiquidarEntrega [app=entregas traza=sin-traza cu= usr=] - CU-22 · Entrega autorizada por el sistema: entrega=1a4d9996-db3c-415c-b279-e31148c76843
+2026-12-10 16:26:30.081 [Test worker] INFO  b.a.e.a.CU28EmitirDesembolso [app=entregas traza=sin-traza cu= usr=] - CU-28 · Orden de desembolso emitida: orden=9328024f-5827-4ed1-9762-2523384f3c47, entrega=1a4d9996-db3c-415c-b279-e31148c76843
+2026-12-10 16:26:30.317 [Test worker] INFO  b.a.e.a.CU28RecibirAvisoDelProveedor [app=entregas traza=sin-traza cu= usr=] - aviso de desembolso aplicado: orden=9328024f-5827-4ed1-9762-2523384f3c47 estado=ACREDITADA
+2026-12-10 16:26:30.336 [lector-de-revocaciones] WARN  o.apache.kafka.clients.NetworkClient [app=entregas traza=sin-traza cu= usr=] - [Consumer clientId=entregas-revocaciones-ab6c68be-ef52-44d2-b331-07c75908a68a, groupId=null] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-10 16:26:30.336 [lector-de-revocaciones] WARN  o.apache.kafka.clients.NetworkClient [app=entregas traza=sin-traza cu= usr=] - [Consumer clientId=entregas-revocaciones-ab6c68be-ef52-44d2-b331-07c75908a68a, groupId=null] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+EVIDENCIA asiento · cuenta=POZO_GRUPO debe=6000.00 haber=0.00
+EVIDENCIA asiento · cuenta=DESEMBOLSO_CONFIRMADO debe=0.00 haber=6000.00
+EVIDENCIA asiento · SUMA debe=6000.00 haber=6000.00 neto de la entrega=6000.00
+EVIDENCIA saga · entrega=1a4d9996-db3c-415c-b279-e31148c76843 orden=9328024f-5827-4ed1-9762-2523384f3c47 estado_saga=COMPLETADA paso=4
+2026-12-10 16:26:30.510 [lector-de-revocaciones] WARN  b.a.p.w.s.LectorDeRevocaciones [app=entregas traza=sin-traza cu= usr=] - lector de revocaciones: TimeoutException — se reintenta
+2026-12-10 16:26:30.702 [Test worker] INFO  b.a.e.aplicacion.EntregaAutomatica [app=entregas traza=sin-traza cu= usr=] - entrega automatica del periodo d821e042-1d8d-4141-b248-fc763e94d2e4: entrega eb455276-425b-4ce9-8d04-53c638954b26 FONDEADO
+2026-12-10 16:26:30.735 [Test worker] INFO  b.a.e.aplicacion.CU22LiquidarEntrega [app=entregas traza=sin-traza cu= usr=] - CU-22 · Entrega autorizada por el sistema: entrega=eb455276-425b-4ce9-8d04-53c638954b26
+2026-12-10 16:26:30.775 [Test worker] INFO  b.a.e.a.CU28EmitirDesembolso [app=entregas traza=sin-traza cu= usr=] - CU-28 · Orden de desembolso emitida: orden=ed5a1255-3b72-4752-96dd-0919dc0643d8, entrega=eb455276-425b-4ce9-8d04-53c638954b26
+2026-12-10 16:26:30.854 [Test worker] INFO  b.a.e.a.CU28EmitirDesembolso [app=entregas traza=sin-traza cu= usr=] - CU-28 · Orden de desembolso reintento idempotente: orden=ed5a1255-3b72-4752-96dd-0919dc0643d8
+2026-12-10 16:26:30.895 [Test worker] INFO  b.a.e.a.CU28EmitirDesembolso [app=entregas traza=sin-traza cu= usr=] - CU-28 · Orden de desembolso reintento idempotente: orden=ed5a1255-3b72-4752-96dd-0919dc0643d8
+EVIDENCIA doble disparo · ordenes=1 autorizaciones=1 ordenados=1
+2026-12-10 16:26:31.404 [Test worker] INFO  b.a.e.aplicacion.EntregaAutomatica [app=entregas traza=sin-traza cu= usr=] - entrega automatica del periodo b6dd23dc-0819-4e2b-896b-b33798197441: entrega 111ec86e-3f0c-4c64-8efa-3f2928b39c4c FONDEADO
+2026-12-10 16:26:31.420 [Test worker] INFO  b.a.e.a.DesembolsoAutomatico [app=entregas traza=sin-traza cu= usr=] - desembolso automatico del periodo b6dd23dc-0819-4e2b-896b-b33798197441: espera (ESPERA_DESTINO)
+2026-12-10 16:26:31.494 [pool-4-thread-2] INFO  b.a.e.aplicacion.CU22LiquidarEntrega [app=entregas traza=sin-traza cu= usr=] - CU-22 · Entrega autorizada por el sistema: entrega=111ec86e-3f0c-4c64-8efa-3f2928b39c4c
+2026-12-10 16:26:31.548 [pool-4-thread-2] INFO  b.a.e.a.CU28EmitirDesembolso [app=entregas traza=sin-traza cu= usr=] - CU-28 · Orden de desembolso emitida: orden=c91efe8b-f61a-4893-89d3-10ac9a771633, entrega=111ec86e-3f0c-4c64-8efa-3f2928b39c4c
+EVIDENCIA dos replicas · resultados=[ORDENADA, YA_ORDENADA] ordenes=1
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

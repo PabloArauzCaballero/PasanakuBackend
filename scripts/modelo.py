@@ -249,6 +249,18 @@ RETIRO_H5S1M3_FUNCIONES = ("fn_org_contrato_inmutable",)
 # desde el pg_dump previo (docs/trabajo/2026-12-10-dec8-decB/REPORTE.md) y apagar la bandera.
 CONTRAER_H5S1M3 = True
 
+# --- H3.S8.M3 · retiro de la exencion de comision (D21, Pablo: «sin descuentos ni exenciones»; expand -> contract, 97.3.5) ---
+# La comision de Pasanaku es un porcentaje unico sobre la cuota (RN-18, D21): CU-30 y CU-31 ya rechazan descuento y
+# exencion total antes de escribir, el codigo ya no lee ni escribe `tarifas.exencion_comision` y el .puml ya no la declara,
+# asi que una base nueva no la crea. El estado de devengo EXONERADO sale del CHECK (CK_ESTRECHADOS, `devengo_comision`).
+# Sobre una base que la tiene, el CONTRACT toma LOCK EXCLUSIVE, cuenta sus filas y ABORTA todo aplicar.sql si hay UNA
+# sola; si no, DROP TABLE sin CASCADE. Con filas (una exencion que alguien cargo a mano) la decision de borrarlas es de
+# Pablo, con respaldo restaurado (97.3.6): este cambio nunca las borra. REVERSA: restaurar desde el pg_dump previo y
+# apagar la bandera.
+RETIRO_H3S8M3_ESQUEMA = "tarifas"
+RETIRO_H3S8M3 = ("exencion_comision",)
+CONTRAER_H3S8M3 = True
+
 # --- ADR-027 · infraestructura de mensajeria POR ESQUEMA -------------------
 # Cuatro tablas de infraestructura que el generador inyecta en cada esquema de
 # servicio (mismo mecanismo de plantilla que APPEND_ONLY): no viven en ningun
@@ -599,6 +611,9 @@ CK_ESTRECHADOS = {
     # 2026-12-10: F2.L4.M01 — el retiro no tiene doble aprobacion humana: sale EN_REVISION. Consulta previa:
     #   SELECT count(*) FROM nucleo_financiero.orden_retiro WHERE estado = 'EN_REVISION';
     "orden_retiro": ["estado"],
+    # 2026-12-10: H3.S8.M3 (D21) — la comision no admite exenciones: sale el estado EXONERADO del devengo. Consulta previa:
+    #   SELECT count(*) FROM tarifas.devengo_comision WHERE estado = 'EXONERADO';
+    "devengo_comision": ["estado"],
 }
 
 # --- FK -> tabla destino: overrides donde el nombre de columna no coincide ---

@@ -4,9 +4,11 @@ import bo.aportaya.garantia.aplicacion.ApelacionDelDescargo;
 import bo.aportaya.garantia.aplicacion.CU25DeclararIncumplimiento;
 import bo.aportaya.garantia.aplicacion.CU27RestringirDeudor;
 import bo.aportaya.garantia.aplicacion.CU66ReemplazarParticipante;
+import bo.aportaya.garantia.aplicacion.ConsultarAtrasosDelGrupo;
 import bo.aportaya.garantia.aplicacion.ConsultarExpediente;
 import bo.aportaya.garantia.aplicacion.ReclamosEnCurso;
 import bo.aportaya.garantia.web.generado.IncumplimientosApi;
+import bo.aportaya.garantia.web.generado.modelo.AtrasosDelGrupo;
 import bo.aportaya.garantia.web.generado.modelo.EntradaApelacion;
 import bo.aportaya.garantia.web.generado.modelo.EntradaDeclaracion;
 import bo.aportaya.garantia.web.generado.modelo.EntradaDescargo;
@@ -35,17 +37,12 @@ import bo.aportaya.plataforma.web.traza.Traza;
 import java.time.Duration;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * Las paginas de {@code /incumplimientos}: el debido proceso completo.
- *
- * <p>Declarar, descargar, resolver y recien despues cubrir o ejecutar el aval son pasos
- * separados **porque el orden es el debido proceso**: cubrir antes de vencer el plazo de
- * descargo seria sancionar a alguien que todavia no fue oido.
- */
+/** Las paginas de {@code /incumplimientos}: el debido proceso (declarar, descargar, resolver y recien despues cubrir). */
 @RestController
 public class IncumplimientosController implements IncumplimientosApi {
 
@@ -56,6 +53,7 @@ public class IncumplimientosController implements IncumplimientosApi {
     private final CU66ReemplazarParticipante cu66;
     private final ReclamosEnCurso reclamos;
     private final SesionDeLaPeticion sesion;
+    private final ObjectProvider<ConsultarAtrasosDelGrupo> atrasos;
 
     public IncumplimientosController(
             CU25DeclararIncumplimiento cu25,
@@ -64,7 +62,8 @@ public class IncumplimientosController implements IncumplimientosApi {
             CU27RestringirDeudor cu27,
             CU66ReemplazarParticipante cu66,
             ReclamosEnCurso reclamos,
-            SesionDeLaPeticion sesion) {
+            SesionDeLaPeticion sesion,
+            ObjectProvider<ConsultarAtrasosDelGrupo> atrasos) {
         this.cu25 = cu25;
         this.lectura = lectura;
         this.apelacion = apelacion;
@@ -72,6 +71,13 @@ public class IncumplimientosController implements IncumplimientosApi {
         this.cu66 = cu66;
         this.reclamos = reclamos;
         this.sesion = sesion;
+        this.atrasos = atrasos;
+    }
+
+    @Override
+    @Permiso("SERVICIO_TRANSPARENCIA")
+    public ResponseEntity<AtrasosDelGrupo> consultarAtrasosDelGrupo(UUID grupoId) {
+        return ResponseEntity.ok(VistaDeAtrasos.de(atrasos, grupoId, sesion.actual()));
     }
 
     @Override

@@ -73,11 +73,21 @@
 openapi: 3.1.0
 info:
   title: tarifas
-  version: 3.0.0
+  version: 3.1.0
   description: >-
     Servicio tarifas. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
+
+    3.1.0 (2026-12-10) · H3.S8.M3 (D21, Pablo, a confirmar): se RETIRA del modelo la exencion de comision. `SalidaDevengo.estado` ya
+    no enumera `EXONERADO` (un devengo nunca nacio en ese estado desde 2.1.0, que rechaza `exentoTotal` y el descuento): ESTRECHAMIENTO
+    de una respuesta que ya no podia tomar ese valor, sin consumidores en el repo; la tabla `tarifas.exencion_comision` y el
+    estado de devengo `EXONERADO` salen del esquema (expandir, migrar, contraer). `exentoTotal` y `descuento` siguen en la
+    ENTRADA como RETIRADOS (se rechazan con 422 `AP-CU31-05`; se quitan en la proxima version mayor, retiro 2027-03-01).
+    `cotizarComision` ahora tambien la consume `aportes` para la linea de comision del QR (pacto
+    `contratos/pactos/aportes-tarifas-cotizar-comision.json`, hecho `APORTE_ACREDITADO`, referencia `PERIODO`): la operacion no cambia.
+    Tarifas consume `aportes.comision_de_orden_cobrada` (pacto `aportes-tarifas-comision-cobrada.json`) y devenga esa comision
+    con CU-31 (referencia `PAGO`, via de cobro `OBLIGACION_DE_APORTE`): ni ruta ni esquema HTTP nuevos.
 
     2.1.0 (2026-12-10) · D21, H3.S8.M3 (Pablo, a confirmar): «sin descuentos ni exenciones». `cotizarComision` rechaza con 422
     `AP-CU30-06` un `descuento` mayor que cero (salvo el de un segmento resuelto por CU-36), y `devengarComision` con 422 `AP-CU31-05` un `descuento` mayor que cero o
@@ -756,7 +766,7 @@ components:
         cargoId:   { type: [string, 'null'], format: uuid }
         estado:
           type: string
-          enum: [DEVENGADO, COBRADO, COBRADO_PARCIAL, EXONERADO, DEVUELTO, INCOBRABLE]
+          enum: [DEVENGADO, COBRADO, COBRADO_PARCIAL, DEVUELTO, INCOBRABLE]
         montoTotal: { $ref: '#/components/schemas/Dinero' }
         esNuevo:    { type: boolean }
     EntradaCobro:

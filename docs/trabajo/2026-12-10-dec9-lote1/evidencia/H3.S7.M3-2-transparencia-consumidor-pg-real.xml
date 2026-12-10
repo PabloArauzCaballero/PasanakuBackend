@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.transparencia.GrupoPerfectoAlCerrarseElCicloResilienciaTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-10T15:12:46.605Z" hostname="vm" time="0.224">
+  <properties/>
+  <testcase name="limite: un ciclo que no corresponde (atraso firme) se marca consumido y no otorga; con expedientes en proceso lanza, NO deja marca y el mismo mensaje se reintenta" classname="bo.aportaya.transparencia.GrupoPerfectoAlCerrarseElCicloResilienciaTest" time="0.079"/>
+  <testcase name="correcto: el ciclo cerrado otorga el logro; el MISMO mensaje otra vez es DUPLICADO y otro mensaje del mismo ciclo no lo otorga dos veces (UNIQUE)" classname="bo.aportaya.transparencia.GrupoPerfectoAlCerrarseElCicloResilienciaTest" time="0.089"/>
+  <testcase name="invalido: si el dueno de los periodos no responde no queda marca ni logro y el mensaje se reintenta" classname="bo.aportaya.transparencia.GrupoPerfectoAlCerrarseElCicloResilienciaTest" time="0.047"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
