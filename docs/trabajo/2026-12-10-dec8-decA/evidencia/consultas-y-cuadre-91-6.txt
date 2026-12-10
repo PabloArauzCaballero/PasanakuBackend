@@ -1,0 +1,41 @@
+Evidencia de la regla 91.6 para CU-67 (cifras de disolucion de sus tres duenos). Datos SINTETICOS; ningun dato de personas.
+
+1) Asientos generados por la operacion
+   CU-67 iniciar la disolucion NO escribe en el mayor: calcula la liquidacion, guarda garantia.disolucion_anticipada y
+   emite el evento garantia.disolucion_calculada por el outbox (prueba: DisolucionConCifrasRealesResilienciaTest#idempotente
+   cuenta UN evento y UNA fila). Las tres lecturas nuevas son de SOLO lectura: no generan asientos.
+
+2) Idempotencia (misma operacion dos veces)
+   DisolucionConCifrasRealesResilienciaTest#idempotente PASS:
+     primera.esNueva = true ; segunda.esNueva = false ; segunda.estado = YA_INICIADA ;
+     segunda.disolucionId == primera.disolucionId ; count(garantia.disolucion_anticipada WHERE grupo_id) = 1 ;
+     count(garantia.evento_dominio tipo garantia.disolucion_calculada) = 1.
+   Las lecturas son GET puros: reintentarlas no cambia nada (prueba: cada dueno caido y vuelto a levantar, el MISMO pedido
+   disuelve al reintentar: DisolucionConCifrasRealesResilienciaTest#cadaDuenoCaido).
+
+3) Cuadre (total desde el mayor vs total esperado)
+   Escenario sintetico: 3 participantes, 2.000,00 aportados cada uno (aportes: total 6.000,00); el primero cobro 5.900,00 NETOS
+   (entregas: bolsa 6.000,00 - deducciones 100,00); masa del mayor 100,00 = 6.000,00 - 5.900,00.
+     posicion(p1) = 2.000,00 - 5.900,00 = -3.900,00  -> debe 3.900,00
+     posicion(p2) = +2.000,00 ; posicion(p3) = +2.000,00 -> a devolver 4.000,00
+     masa 100,00 + por cobrar 3.900,00 = 4.000,00 = total a devolver  (cuadra al centavo)
+   Consulta de la masa (MasaDelGrupoRepositorio, nucleo-financiero):
+     SELECT COALESCE(sum(m.haber) - sum(m.debe), 0) AS masa
+       FROM nucleo_financiero.asiento_contable a
+       JOIN nucleo_financiero.movimiento_contable m ON m.asiento_id = a.id
+       JOIN nucleo_financiero.cuenta_contable c ON c.id = m.cuenta_id
+      WHERE a.grupo_id = ? AND a.estado <> 'BORRADOR' AND m.moneda = ? AND c.codigo = ANY (?::text[])
+   Prueba contra PostgreSQL real: MasaDelGrupoRepositorioTest#sumaDelMayor PASS (6.000,00 aportado - 1.000,00 desembolsado = 5.000,00).
+   Caso que NO cuadra: masa 50,00 -> 4.000,00 > 50,00 + 3.900,00 -> AP-CU67-03 y NADA guardado (#masaInsuficiente PASS).
+
+4) Caso de reversa
+   MasaDelGrupoRepositorioTest#borradorReversaYOtroGrupo PASS: un asiento de 300,00 y su contra-asiento (estado REVERSADO,
+   enlazado por asiento_reversa_id, signo contrario) dejan la masa en 0,00; el borrador (999,00) y el asiento de otro grupo (777,00)
+   no suman. El mayor no se edita: se contra-asienta (regla 91.1.3). Aportes: un pago acreditado y luego REVERSADO por su historial
+   no suma a lo aportado (CU67AportadoDelGrupoTest#exclusiones PASS).
+
+5) Redondeo declarado
+   No hay division en este calculo: cada participante recibe/paga EXACTAMENTE su posicion (aportado - recibido) y todos los
+   importes son NUMERIC(14,2)/(16,2) leidos con escala 2 (setScale(2, UNNECESSARY): un importe con mas decimales revienta en vez de
+   redondear en silencio) y viajan como cadenas decimales. Por eso no existe residuo que asignar ni perder. Si Contabilidad
+   pide una prelacion con prorrata, el redondeo y la asignacion del residuo se definen ahi (no antes: regla 97.5.4).
