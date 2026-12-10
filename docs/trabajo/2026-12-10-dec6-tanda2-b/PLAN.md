@@ -44,7 +44,7 @@
 ## H4 — Cierre
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H4.S1.M1 | Planes de origen actualizados, merge `origin/dev`, gates, REPORTE.md, UN PR a dev | PR abierto | gates | TODO |
+| H4.S1.M1 | Planes de origen actualizados, merge `origin/dev`, gates, REPORTE.md, UN PR a dev | PR abierto | gates | HECHO (merge origin/dev limpio; gates en evidencia/H4-gates.txt; PR a dev) |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
