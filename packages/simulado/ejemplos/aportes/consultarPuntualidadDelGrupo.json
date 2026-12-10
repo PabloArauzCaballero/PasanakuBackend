@@ -1,0 +1,63 @@
+{
+  "servicio": "aportes",
+  "operacion": "consultarPuntualidadDelGrupo",
+  "metodo": "get",
+  "ruta": "/aportes/grupos/{grupoId}/puntualidad-por-participante",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "grupoId": "ba005f39-a730-4e79-8d30-b14061314db2",
+        "resueltas": true,
+        "participantes": [
+          {
+            "participanteId": "298050b5-3bc0-4759-8240-47ec6540680e",
+            "cuotas": [
+              {
+                "obligacionId": "0c0fd95d-d5c7-4b25-89c8-d278e1d6e482",
+                "vencimiento": "2026-01-15",
+                "puntual": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "grupoId": "ba005f39-a730-4e79-8d30-b14061314db2",
+        "resueltas": false,
+        "participantes": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "grupoId": "ba005f39-a730-4e79-8d30-b14061314db2",
+        "resueltas": true,
+        "participantes": [
+          {
+            "participanteId": "298050b5-3bc0-4759-8240-47ec6540680e",
+            "cuotas": [
+              {
+                "obligacionId": "0c0fd95d-d5c7-4b25-89c8-d278e1d6e482",
+                "vencimiento": "2026-01-15",
+                "puntual": true
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU74-22",
+        "mensaje": "La operación fue rechazada por la regla AP-CU74-22.",
+        "detalle": {},
+        "trazaId": "traza-consultarPuntualidadDelGrupo-rechazo"
+      }
+    }
+  }
+}

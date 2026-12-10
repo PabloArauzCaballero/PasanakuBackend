@@ -12,6 +12,8 @@ export 'package:aportaya_cliente_garantia/src/auth/oauth.dart';
 export 'package:aportaya_cliente_garantia/src/api/default_api.dart';
 
 export 'package:aportaya_cliente_garantia/src/model/aprobar_reemplazo200_response.dart';
+export 'package:aportaya_cliente_garantia/src/model/atraso_de_una_obligacion.dart';
+export 'package:aportaya_cliente_garantia/src/model/atrasos_del_grupo.dart';
 export 'package:aportaya_cliente_garantia/src/model/devolucion_de_participante.dart';
 export 'package:aportaya_cliente_garantia/src/model/dinero.dart';
 export 'package:aportaya_cliente_garantia/src/model/dinero_entrada.dart';
