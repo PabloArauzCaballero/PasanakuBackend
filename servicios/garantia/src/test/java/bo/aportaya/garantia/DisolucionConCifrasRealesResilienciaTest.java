@@ -153,8 +153,7 @@ class DisolucionConCifrasRealesResilienciaTest extends BaseDeGarantia {
                 .as("una sola disolucion por grupo")
                 .isEqualTo(1);
         assertThat(contar(
-                        "SELECT count(*)::int FROM garantia.evento_dominio WHERE tipo = 'garantia.disolucion_calculada'"
-                                + " AND agregado_id = ?",
+                        "SELECT count(*)::int FROM garantia.evento_dominio WHERE tipo = 'garantia.disolucion_calculada' AND agregado_id = ?",
                         primera.disolucionId()))
                 .as("un solo evento en el outbox")
                 .isEqualTo(1);
