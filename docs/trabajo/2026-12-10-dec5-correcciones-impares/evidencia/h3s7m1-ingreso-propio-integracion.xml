@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.cumplimiento.CU52IngresoPropioTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-10T04:51:23.413Z" hostname="vm" time="10.963">
+  <properties/>
+  <testcase name="correcto: el primer envio abre el expediente con su plazo guardado" classname="bo.aportaya.cumplimiento.CU52IngresoPropioTest" time="0.969"/>
+  <testcase name="invalido por aislamiento: otra persona con el mismo texto abre el suyo, no recibe el ajeno" classname="bo.aportaya.cumplimiento.CU52IngresoPropioTest" time="0.14"/>
+  <testcase name="limite: el mismo envio dos veces devuelve el mismo reclamo y no duplica la fila" classname="bo.aportaya.cumplimiento.CU52IngresoPropioTest" time="0.089"/>
+  <system-out><![CDATA[04:51:23.503 [Test worker] INFO org.testcontainers.images.PullPolicy -- Image pull policy will be performed by: DefaultPullPolicy()
+04:51:23.508 [Test worker] INFO org.testcontainers.utility.ImageNameSubstitutor -- Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+04:51:23.543 [Test worker] INFO org.testcontainers.DockerClientFactory -- Testcontainers version: 1.21.4
+04:51:24.059 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Found Docker environment with local Unix socket (unix:///var/run/docker.sock)
+04:51:24.067 [Test worker] INFO org.testcontainers.DockerClientFactory -- Docker host IP address is localhost
+04:51:24.083 [Test worker] INFO org.testcontainers.DockerClientFactory -- Connected to docker: 
+  Server Version: 29.9.3
+  API Version: 1.56
+  Operating System: Ubuntu 24.04.5 LTS
+  Total Memory: 16087 MB
+04:51:24.183 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Pulling docker image: testcontainers/ryuk:0.12.0. Please be patient; this may take some time but only needs to be done once.
+04:51:24.191 [Test worker] INFO org.testcontainers.utility.RegistryAuthLocator -- Failure when attempting to lookup auth config. Please ignore if you don't have images in an authenticated registry. Details: (dockerImageName: testcontainers/ryuk:latest, configFile: /root/.docker/config.json, configEnv: DOCKER_AUTH_CONFIG). Falling back to docker-java default behaviour. Exception message: Status 404: No config supplied. Checked in order: /root/.docker/config.json (file not found), DOCKER_AUTH_CONFIG (not set)
+04:51:24.674 [docker-java-stream--211554879] INFO tc.testcontainers/ryuk:0.12.0 -- Starting to pull image
+04:51:24.699 [docker-java-stream--211554879] INFO tc.testcontainers/ryuk:0.12.0 -- Pulling image layers:  0 pending,  0 downloaded,  0 extracted, (0 bytes/0 bytes)
+04:51:26.114 [docker-java-stream--211554879] INFO tc.testcontainers/ryuk:0.12.0 -- Pulling image layers:  2 pending,  1 downloaded,  0 extracted, (0 bytes/? MB)
+04:51:26.215 [docker-java-stream--211554879] INFO tc.testcontainers/ryuk:0.12.0 -- Pulling image layers:  1 pending,  2 downloaded,  0 extracted, (0 bytes/? MB)
+04:51:26.216 [docker-java-stream--211554879] INFO tc.testcontainers/ryuk:0.12.0 -- Pulling image layers:  0 pending,  3 downloaded,  0 extracted, (0 bytes/0 bytes)
+04:51:26.278 [docker-java-stream--211554879] INFO tc.testcontainers/ryuk:0.12.0 -- Pulling image layers:  0 pending,  3 downloaded,  1 extracted, (1 bytes/0 bytes)
+04:51:26.281 [docker-java-stream--211554879] INFO tc.testcontainers/ryuk:0.12.0 -- Pulling image layers:  0 pending,  3 downloaded,  2 extracted, (1 bytes/0 bytes)
+04:51:26.281 [docker-java-stream--211554879] INFO tc.testcontainers/ryuk:0.12.0 -- Pulling image layers:  0 pending,  3 downloaded,  3 extracted, (1 bytes/0 bytes)
+04:51:26.283 [docker-java-stream--211554879] INFO tc.testcontainers/ryuk:0.12.0 -- Pull complete. 3 layers, pulled in 1s (downloaded 1 bytes at 1 bytes/s)
+04:51:26.284 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Image testcontainers/ryuk:0.12.0 pull took PT2.099862716S
+04:51:26.359 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Creating container for image: testcontainers/ryuk:0.12.0
+04:51:26.510 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 is starting: fa6dbdee7bc5ba0c7807980195c436668953cfe5efcdcc7b4507f214c6298e73
+04:51:26.757 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 started in PT0.398526101S
+04:51:26.763 [Test worker] INFO org.testcontainers.utility.RyukResourceReaper -- Ryuk started - will monitor and terminate Testcontainers containers on JVM exit
+04:51:26.763 [Test worker] INFO org.testcontainers.DockerClientFactory -- Checking the system...
+04:51:26.764 [Test worker] INFO org.testcontainers.DockerClientFactory -- ✔︎ Docker server version should be at least 1.6.0
+04:51:26.764 [Test worker] INFO tc.postgres:16 -- Creating container for image: postgres:16
+04:51:26.769 [Test worker] INFO tc.alpine:3.17 -- Pulling docker image: alpine:3.17. Please be patient; this may take some time but only needs to be done once.
+04:51:27.248 [docker-java-stream-1246212748] INFO tc.alpine:3.17 -- Starting to pull image
+04:51:27.251 [docker-java-stream-1246212748] INFO tc.alpine:3.17 -- Pulling image layers:  0 pending,  0 downloaded,  0 extracted, (0 bytes/0 bytes)
+04:51:27.674 [docker-java-stream-1246212748] INFO tc.alpine:3.17 -- Pulling image layers:  0 pending,  1 downloaded,  0 extracted, (0 bytes/0 bytes)
+04:51:27.676 [docker-java-stream-1246212748] INFO tc.alpine:3.17 -- Pulling image layers:  0 pending,  1 downloaded,  1 extracted, (0 bytes/0 bytes)
+04:51:27.745 [docker-java-stream-1246212748] INFO tc.alpine:3.17 -- Pulling image layers:  0 pending,  2 downloaded,  1 extracted, (0 bytes/0 bytes)
+04:51:27.746 [docker-java-stream-1246212748] INFO tc.alpine:3.17 -- Pulling image layers:  0 pending,  3 downloaded,  1 extracted, (0 bytes/0 bytes)
+04:51:27.747 [Test worker] INFO tc.alpine:3.17 -- Image alpine:3.17 pull took PT0.977399365S
+04:51:28.084 [Test worker] INFO tc.postgres:16 -- Container postgres:16 is starting: 5af088689b96acbe91b1734dad89c7b77e0cadd6771c8e9b2e18170b8fd0615a
+04:51:28.916 [Test worker] INFO tc.postgres:16 -- Container postgres:16 started in PT2.151508305S
+04:51:28.917 [Test worker] INFO tc.postgres:16 -- Container is started (JDBC URL: jdbc:postgresql://localhost:32769/pasanaku?loggerLevel=OFF)
+04:51:33.211 [Test worker] INFO org.jooq.Constants -- 
+                                      
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@  @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@  @@  @@    @@@@@@@@@@
+@@@@@@@@@@  @@@@  @@  @@    @@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@    @@  @@  @@@@  @@@@@@@@@@
+@@@@@@@@@@    @@  @@  @@@@  @@@@@@@@@@
+@@@@@@@@@@        @@  @  @  @@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@  @@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@  Thank you for using jOOQ 3.20.5 (Build date: 2025-06-11T08:25:54Z)
+                                      
+04:51:33.212 [Test worker] INFO org.jooq.Constants -- 
+
+jOOQ tip of the day: The logical order of SELECT operations doesn't match the lexical (syntactic) order of operations. Learn more about this here: https://blog.jooq.org/a-beginners-guide-to-the-true-order-of-sql-operations/
+
+04:51:33.489 [Test worker] WARN org.jooq.impl.DefaultExecuteContext.logVersionSupport -- Version mismatch         : Database version is older than what dialect POSTGRES supports: 16.16 (Debian 16.16-1.pgdg13+1). Consider https://www.jooq.org/download/support-matrix to see what jOOQ version and edition supports which RDBMS versions.
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
