@@ -54,3 +54,5 @@ Ninguna fila nueva. Se agregó la ficha `webhook_clave` y se regeneraron derivad
 - D-M16.2: se QUITA la FK `historial_estado_webhook → webhook_pasarela` y se reemplaza por trigger (la clave compuesta rompería la unicidad de una sola salida). Confirmar con Pablo.
 - D-M16.3: retención de 24 meses (P-15) tomada de la política existente, sin inferir otros valores; DROP tras DETACH **apagado** por defecto (`aportaya.aportes.webhook.eliminar-particiones-sueltas=false`, ajuste del orquestador: se separan y no se borran hasta que Cumplimiento confirme cuánto hay que conservarlos). Confirmar con Pablo/Cumplimiento.
 - Procesos en background al cerrar: PostgreSQL de prueba en docker (`pg`, puerto 5433) y dockerd, a bajar al terminar.
+
+> Nota (orquestador, 2026-12-10): `WebhookParticionadoTest` y `WebhookPurgaTest` se llaman ahora `WebhookParticionadoRepositorioTest` y `WebhookPurgaRepositorioTest`, para correr en `integrationTest`. La evidencia conserva los nombres con los que se ejecutó.

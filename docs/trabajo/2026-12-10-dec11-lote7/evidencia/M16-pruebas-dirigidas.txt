@@ -1,5 +1,5 @@
 ./gradlew :servicios:aportes:test --tests '*Webhook*Test' + testBarrido + :servicios:aportes:webTest  (PostgreSQL 16 real) -> exit=0
-bo.aportaya.aportes.WebhookParticionadoRepositorioTest 9 0 0 0
+bo.aportaya.aportes.WebhookParticionadoTest 9 0 0 0
    - limite · el aviso al borde del mes cae en el mes que le toca (UTC), al microsegundo
    - correcto · la misma clave de OTRO proveedor es otro aviso
    - correcto · el mismo aviso reenviado en OTRO mes es DUPLICADO (idempotencia global)
@@ -9,7 +9,7 @@ bo.aportaya.aportes.WebhookParticionadoRepositorioTest 9 0 0 0
    - limite · un INSERT directo con una clave ya usada lo frena la base (unique_violation), sin pasar por el codigo
    - correcto · el aviso cae en la particion de su mes y su clave queda reservada
    - correcto · el cierre de un aviso existente (en cualquier particion) se registra una sola vez
-bo.aportaya.aportes.WebhookPurgaRepositorioTest 5 0 0 0
+bo.aportaya.aportes.WebhookPurgaTest 5 0 0 0
    - correcto · con eliminar, la vencida se descarta (DETACH + DROP) y el mantenimiento es idempotente
    - limite · el mantenimiento crea los meses que vienen y nunca toca el desborde
    - invalido · parametros fuera de rango se rechazan

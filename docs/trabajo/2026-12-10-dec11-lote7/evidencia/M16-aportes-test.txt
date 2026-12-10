@@ -1,6 +1,6 @@
 ./gradlew :servicios:aportes:test --no-parallel  (APORTAYA_TEST_DB_URL = PostgreSQL 16 real, aplicar.sql nuevo) -> exit=0
 bo.aportaya.aportes.ArquitecturaTest 9 0 0 0
-bo.aportaya.aportes.WebhookParticionadoRepositorioTest 13 0 0 0
+bo.aportaya.aportes.WebhookParticionadoTest 13 0 0 0
 bo.aportaya.aportes.consumo.ConsumidorDeAportesNoAplicadosKafkaTest 3 0 0 0
 bo.aportaya.aportes.consumo.ConsumidorDeGrupoIniciadoKafkaTest 3 0 0 0
 bo.aportaya.aportes.consumo.ConsumidorDeTransaccionesReversadasKafkaTest 3 0 0 0
