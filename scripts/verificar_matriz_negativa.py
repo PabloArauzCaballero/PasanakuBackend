@@ -79,6 +79,7 @@ VINCULOS_DECLARADOS: dict[tuple[str, str], tuple[str, str]] = {
     ("inversiones", "listarComprobantesDeInversion"): ("CU123Test.java", "posicionAjena"),
     ("aportes", "pagarCuotaConSaldo"): ("PagoConSaldoWebTest.java", "obligacionAjena"),
     ("aportes", "recibirWebhookPasarela"): ("PagosEnrutamientoYWebhookWebTest.java", "webhookFirmaInvalida"),
+    ("entregas", "recibirAvisoDelProveedorDeDesembolso"): ("AvisoDelProveedorWebTest.java", "firmaInvalida"),
     ("nucleo-financiero", "consultarCuentaBancariaDeSocio"): ("CU149CuentaDelNegocioTest.java", "cuentaDeSocioAjeno"),
 }
 

@@ -446,6 +446,14 @@ services:
         uri_param_names: []
         cookie_names: []
         run_on_preflight: false
+  - name: entregas--publico--recibiravisodelproveedordedesembolso
+    methods:
+    - POST
+    paths:
+    - ~/api/v1(?<camino>/desembolsos/avisos/[^/]+)$
+    strip_path: false
+    preserve_host: false
+    regex_priority: 300
 - name: erp
   protocol: http
   host: erp.upstream

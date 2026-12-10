@@ -41,6 +41,7 @@ const ESPERADO: Record<string, string[]> = {
   ANUNCIANTE: [],
   // D6 (decisiones de Pablo, 2026-12-08): los 8 roles de Atlas sembrados sin permisos. Denegar por omisión: no abren NINGUNA sección
   // hasta que se defina su reparto (ver docs/trabajo/2026-12-08-impl3-decisiones-backoffice/evidencia/d6-permisos-pendientes.md).
+  // D6 (e0b12b317): los ocho roles de Atlas heredan los permisos de su equivalente en Pasanaku y por eso ya ven secciones.
   SUPER_ADMIN: ['operacion', 'cumplimiento', 'sistemas', 'configuracion'],
   RISK_MANAGER: ['operacion', 'cumplimiento'],
   COMPLIANCE_MANAGER: ['operacion', 'cumplimiento'],
@@ -165,19 +166,7 @@ describe('contrato de permisos · lo que el backoffice pide existe en el catálo
   it('los tres permisos que antes faltaban (RECLAMO_VER y SOLICITUD_INGRESO_*) están sembrados y los concede el rol que corresponde', () => {
     const quienes = (permiso: string) => [...CATALOGO.roles].filter((r) => tokenDe(r).includes(permiso)).sort()
     expect(CATALOGO.permisos.has('RECLAMO_VER')).toBe(true)
-    expect(quienes('RECLAMO_VER')).toEqual([
-      'ADMIN_PLATAFORMA',
-      'COLLECTIONS_AGENT',
-      'COLLECTIONS_MANAGER',
-      'COMPLIANCE_MANAGER',
-      'OFICIAL_CUMPLIMIENTO',
-      'OPERATIONS_ANALYST',
-      'OPERATIONS_MANAGER',
-      'PUNTO_RECLAMO',
-      'SOPORTE',
-      'SUPER_ADMIN',
-      'SUPPORT_AGENT',
-    ])
+    expect(quienes('RECLAMO_VER')).toEqual(['ADMIN_PLATAFORMA', 'COLLECTIONS_AGENT', 'COLLECTIONS_MANAGER', 'COMPLIANCE_MANAGER', 'OFICIAL_CUMPLIMIENTO', 'OPERATIONS_ANALYST', 'OPERATIONS_MANAGER', 'PUNTO_RECLAMO', 'SOPORTE', 'SUPER_ADMIN', 'SUPPORT_AGENT'])
     expect(quienes('SOLICITUD_INGRESO_VER')).toEqual(['ADMIN_PLATAFORMA', 'OPERATIONS_ANALYST', 'OPERATIONS_MANAGER', 'SOPORTE', 'SUPER_ADMIN', 'SUPPORT_AGENT'])
     expect(quienes('SOLICITUD_INGRESO_RESOLVER')).toEqual(['ADMIN_PLATAFORMA', 'OPERATIONS_MANAGER', 'SUPER_ADMIN'])
   })

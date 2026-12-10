@@ -26,7 +26,7 @@ import org.springframework.beans.factory.support.StaticListableBeanFactory;
  * (aportes, entregas y nucleo-financiero todavia no exponen las cifras): correcto, limite e invalido (regla 65). Que el
  * evento real de {@code grupos} traiga el tipo se prueba en {@code ResolucionDeAcuerdoTest}.
  */
-class DisolucionPorAcuerdoResilienciaTest extends BaseDeGarantia {
+class CU67DisolucionPorAcuerdoTest extends BaseDeGarantia {
 
     @AfterEach
     void limpiar() {
@@ -71,7 +71,7 @@ class DisolucionPorAcuerdoResilienciaTest extends BaseDeGarantia {
 
     @Test
     @DisplayName(
-            "correcto: un acuerdo DISOLUCION aprobado calcula la disolucion con causal ACUERDO, y el duplicado no repite")
+            "Dado un acuerdo de disolución APROBADO por el grupo y los dueños de las cifras respondiendo · Cuando garantia recibe el acuerdo resuelto · Entonces nace la disolución con causal ACUERDO y la masa que dicen los dueños")
     void correcto() {
         var escenario = fixtura.escenario(fixtura.usuario());
         UUID otro = fixtura.otroParticipante(escenario.grupoId());
@@ -90,7 +90,7 @@ class DisolucionPorAcuerdoResilienciaTest extends BaseDeGarantia {
 
     @Test
     @DisplayName(
-            "limite: otro tipo, un acuerdo no aprobado o un evento sin tipo (anterior al contrato) no disuelven nada")
+            "Dado un acuerdo de disolución ya ejecutado, o uno EXPIRADO, RECHAZADO o de otro tipo · Cuando garantia recibe el acuerdo resuelto · Entonces no se ejecuta nada nuevo: sin quórum nunca se disuelve")
     void limite() {
         var escenario = fixtura.escenario(fixtura.usuario());
         var cu = con(cifras(escenario.participanteId(), escenario.participanteId()));
@@ -107,7 +107,7 @@ class DisolucionPorAcuerdoResilienciaTest extends BaseDeGarantia {
 
     @Test
     @DisplayName(
-            "invalido: si un dueno de las cifras no responde, falla (el mensaje se reintenta) y no queda disolucion a medias")
+            "Dado un acuerdo de disolución APROBADO y los dueños de las cifras sin responder · Cuando garantia recibe el acuerdo resuelto · Entonces responde 503 reintentable y no se guarda nada")
     void invalido() {
         var escenario = fixtura.escenario(fixtura.usuario());
         CifrasDeLosDuenos seCayo = g -> {

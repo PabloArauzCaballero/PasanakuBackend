@@ -12,7 +12,8 @@
   },
   "required": [
     "estado",
-    "grupoId"
+    "grupoId",
+    "tipo"
   ],
   "additionalProperties": false
 }
