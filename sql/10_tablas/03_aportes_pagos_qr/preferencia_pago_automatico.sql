@@ -9,6 +9,6 @@ CREATE TABLE IF NOT EXISTS aportes.preferencia_pago_automatico (
   CONSTRAINT pk_preferencia_pago_automatico PRIMARY KEY (id)
 );
 
-COMMENT ON TABLE aportes.preferencia_pago_automatico IS 'Módulo 03 — Aportes, Pagos QR y Conciliación. Que "pagué" signifique "el banco lo confirmó"';
+COMMENT ON TABLE aportes.preferencia_pago_automatico IS 'Módulo 03 — Aportes, Pagos QR y Conciliación. La elección de una persona, en un grupo, de que su cuota se pague sola con el saldo de su billetera. Una fila por participante (UNIQUE), con el interruptor activo.';
 COMMENT ON COLUMN aportes.preferencia_pago_automatico.id IS 'Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.';
 COMMENT ON COLUMN aportes.preferencia_pago_automatico.participante_id IS 'FK, UQ';
