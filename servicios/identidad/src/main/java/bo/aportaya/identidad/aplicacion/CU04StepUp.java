@@ -1,13 +1,18 @@
 package bo.aportaya.identidad.aplicacion;
 
 import bo.aportaya.identidad.dominio.AtaduraDeEvidencia;
+import bo.aportaya.identidad.dominio.LigaduraDeRetiro;
 import bo.aportaya.identidad.dominio.puertos.DesafioDeFactor;
 import bo.aportaya.identidad.infraestructura.AccesoRepositorio;
+import bo.aportaya.identidad.infraestructura.CorreoDeAccesoRepositorio;
+import bo.aportaya.identidad.infraestructura.DesafiosDeStepUpRepositorio;
+import bo.aportaya.identidad.infraestructura.DesafiosDeStepUpRepositorio.Abierto;
 import bo.aportaya.identidad.infraestructura.EmisorDeAcceso;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.Duration;
@@ -19,7 +24,6 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -37,8 +41,12 @@ import org.springframework.transaction.annotation.Transactional;
  * al abrir, viaja con el desafio y se firma tal cual al verificar: no se puede cambiar entre los dos pasos. Sin atadura
  * se emite la evidencia v1 de siempre (convivencia, regla 96.4.1).
  *
- * <p>Los desafios abiertos viven en memoria con vencimiento, igual que {@code DesafioLocal}: con mas
- * de una replica de identidad hay que moverlos a {@code token_verificacion} (riesgo residual del PLAN).
+ * <p>F1.L4.M16: los desafios abiertos viven en la base ({@code desafio_step_up}, y el codigo de correo como hash en
+ * {@code token_verificacion}), no en un mapa del proceso: el desafio que abre una replica lo verifica otra, y un reinicio
+ * no lo pierde. El reloj se inyecta.
+ *
+ * <p>F1.L4.M17: en un retiro el desafio puede abrirse LIGADO a ese retiro (cuenta, destino, monto, moneda y clave); la
+ * evidencia lleva la huella en el claim {@code ligadura} y {@code nucleo-financiero} la compara con lo que ejecuta.
  */
 @Service
 public class CU04StepUp {
@@ -55,7 +63,9 @@ public class CU04StepUp {
     private final String audiencia;
     private final Duration enfriamientoDelFactor;
     private final Outbox outbox;
-    private final Map<UUID, Abierto> abiertos = new ConcurrentHashMap<>();
+    private final DesafiosDeStepUpRepositorio desafios;
+    private final Reloj reloj;
+    private final CorreoDeAccesoRepositorio correos;
 
     public CU04StepUp(
             Datos datos,
@@ -65,7 +75,13 @@ public class CU04StepUp {
             Outbox outbox,
             @Value("${aportaya.mfa.vigencia-evidencia:PT5M}") Duration vigenciaDeLaEvidencia,
             @Value("${aportaya.mfa.audiencia-evidencia:aportaya-nucleo-financiero}") String audiencia,
-            @Value("${aportaya.acceso.recuperacion.enfriamiento-factor:PT24H}") Duration enfriamientoDelFactor) {
+            @Value("${aportaya.acceso.recuperacion.enfriamiento-factor:PT24H}") Duration enfriamientoDelFactor,
+            DesafiosDeStepUpRepositorio desafios,
+            Reloj reloj,
+            CorreoDeAccesoRepositorio correos) {
+        this.correos = correos;
+        this.desafios = desafios;
+        this.reloj = reloj;
         this.enfriamientoDelFactor = enfriamientoDelFactor;
         this.outbox = outbox;
         this.datos = datos;
@@ -84,14 +100,24 @@ public class CU04StepUp {
     }
 
     /** v1: el desafio sin atadura (convivencia). */
-    @Transactional(readOnly = true)
+    @Transactional
     public Desafio abrir(String proposito, ContextoSesion ctx) {
-        return abrir(proposito, Optional.empty(), ctx);
+        return abrir(proposito, Optional.empty(), Optional.empty(), ctx);
     }
 
     /** v2: con atadura, la evidencia que salga confirma ese acto, ese recurso y ese monto, y nada mas. */
-    @Transactional(readOnly = true)
+    @Transactional
     public Desafio abrir(String proposito, Optional<AtaduraDeEvidencia> atadura, ContextoSesion ctx) {
+        return abrir(proposito, atadura, Optional.empty(), ctx);
+    }
+
+    /** F1.L4.M17: con ligadura, la evidencia de un retiro confirma ESE retiro (cuenta, destino, monto, moneda y clave). */
+    @Transactional
+    public Desafio abrir(
+            String proposito,
+            Optional<AtaduraDeEvidencia> atadura,
+            Optional<LigaduraDeRetiro> ligadura,
+            ContextoSesion ctx) {
         if (!PROPOSITOS.contains(proposito)) {
             throw new ErrorDeNegocio(CodigoError.de(4, 8), "Ese proposito no admite segundo factor.");
         }
@@ -100,34 +126,60 @@ public class CU04StepUp {
                     AtaduraDeEvidencia.ATADURA_INVALIDA,
                     "Solo una firma de operador (ADMIN) se ata a un acto, un recurso y un monto.");
         }
+        if (ligadura.isPresent() && !"RETIRO".equals(proposito)) {
+            throw new ErrorDeNegocio(
+                    AtaduraDeEvidencia.ATADURA_INVALIDA,
+                    "Solo el segundo factor de un retiro se liga a una cuenta, un destino y un monto.");
+        }
         String tipo = datos.conContexto(ctx, dsl -> accesos.factorActivo(dsl, ctx.usuarioId()))
                 .orElseThrow(() -> new ErrorDeNegocio(
                         CodigoError.de(4, 6), "Tenes que enrolar tu segundo factor antes de continuar."));
+        Instant ahora = reloj.ahora();
         // ADR-038 §5: el factor recien reinscrito entra, pero no habilita acciones con step-up.
-        OffsetDateTime desde = OffsetDateTime.now(ZoneOffset.UTC).minus(enfriamientoDelFactor);
+        OffsetDateTime desde = ahora.atOffset(ZoneOffset.UTC).minus(enfriamientoDelFactor);
         if (datos.conContexto(ctx, dsl -> accesos.factorReinscritoDesde(dsl, ctx.usuarioId(), desde))) {
             throw new ErrorDeNegocio(
                     CodigoError.de(4, 11),
                     "Tu factor se acaba de reinscribir. Esta accion se habilita pasado el plazo de seguridad.");
         }
-        limpiarVencidos();
-        UUID id = desafio.emitir(ctx.usuarioId(), tipo);
-        Instant vence = Instant.now().plus(VIDA_DEL_DESAFIO);
-        abiertos.put(id, new Abierto(ctx.usuarioId(), proposito, tipo, vence, atadura.orElse(null)));
+        // F1.L4.M16: una sola resolucion de factor y de entrega para el login y el step-up. Antes el step-up llamaba la
+        // sobrecarga SIN destino y el titular nunca recibia el codigo por correo.
+        String destino = "CORREO".equals(tipo)
+                ? datos.conContexto(ctx, dsl -> correos.correoVerificadoDe(dsl, ctx.usuarioId()))
+                        .orElse(null)
+                : null;
+        UUID id = "CORREO".equals(tipo)
+                ? desafio.emitir(ctx.usuarioId(), tipo, destino)
+                : desafio.emitir(ctx.usuarioId(), tipo);
+        Instant vence = ahora.plus(VIDA_DEL_DESAFIO);
+        datos.conContexto(ctx, dsl -> {
+            desafios.abrir(
+                    dsl,
+                    id,
+                    ctx.usuarioId(),
+                    proposito,
+                    tipo,
+                    ahora,
+                    vence,
+                    atadura.orElse(null),
+                    ligadura.map(LigaduraDeRetiro::huella).orElse(null));
+            return null;
+        });
         return new Desafio(id, vence);
     }
 
-    @Transactional
+    /**
+     * {@code noRollbackFor}: el desafio se consume en el PRIMER intento aunque el codigo sea malo. Si el rechazo deshiciera
+     * esa escritura, un codigo equivocado dejaria el desafio vivo y la fuerza bruta podria reintentar sobre el mismo.
+     */
+    @Transactional(noRollbackFor = ErrorDeNegocio.class)
     public Evidencia verificar(UUID desafioId, String valor, ContextoSesion ctx) {
         // Un solo uso, acierte o no: reintentar sobre el mismo desafio es lo que la fuerza bruta necesita. REV-13 B3:
-        // solo lo consume SU DUENO; otro usuario que conozca el id no lo quema (remove(id, a) es atomico).
-        Abierto a = abiertos.get(desafioId);
-        if (a == null
-                || !a.usuarioId().equals(ctx.usuarioId())
-                || !abiertos.remove(desafioId, a)
-                || Instant.now().isAfter(a.expiraEn())) {
-            throw new ErrorDeNegocio(CodigoError.de(4, 8), "Ese desafio ya se uso, vencio o no es tuyo.");
-        }
+        // solo lo consume SU DUENO; otro usuario que conozca el id no lo quema. El UPDATE condicional de la base decide
+        // (de dos presentaciones simultaneas, entre replicas tambien, gana una).
+        Abierto a = datos.conContexto(ctx, dsl -> desafios.consumir(dsl, desafioId, ctx.usuarioId(), reloj.ahora()))
+                .orElseThrow(
+                        () -> new ErrorDeNegocio(CodigoError.de(4, 8), "Ese desafio ya se uso, vencio o no es tuyo."));
         if (!desafio.validar(ctx.usuarioId(), a.tipoDeFactor(), valor)) {
             throw new ErrorDeNegocio(CodigoError.de(4, 4), "Ese codigo ya no sirve. Pedi uno nuevo.");
         }
@@ -138,7 +190,8 @@ public class CU04StepUp {
                 amr(a.tipoDeFactor()),
                 vigenciaDeLaEvidencia,
                 audiencia,
-                a.atadura());
+                a.atadura(),
+                a.huellaDeLigadura());
         UUID jti = jtiDe(emitida.token());
         if (AtaduraDeEvidencia.PROPOSITO.equals(a.proposito())) {
             // REV-13 B4: la emision de una evidencia de OPERADOR deja rastro, en la MISMA transaccion (outbox, regla
@@ -154,8 +207,7 @@ public class CU04StepUp {
     /** El hecho que audita la emision: solo identificadores. Nunca el JWT, el monto ni la moneda (regla 90.2.1). */
     static final String EVENTO_EMITIDO = "identidad.usuario_interno_step_up_emitido";
 
-    private static EventoDominio rastroDeEmision(
-            ContextoSesion ctx, UUID desafioId, UUID jti, Abierto a, Instant expiraEn) {
+    private EventoDominio rastroDeEmision(ContextoSesion ctx, UUID desafioId, UUID jti, Abierto a, Instant expiraEn) {
         Map<String, Object> carga = new LinkedHashMap<>();
         carga.put("version", "1");
         carga.put("accion", "STEP_UP_EMITIDO");
@@ -164,7 +216,7 @@ public class CU04StepUp {
         carga.put("origen", "PANEL_ADMIN");
         carga.put("afectadoId", ctx.usuarioId().toString());
         carga.put("motivo", "");
-        carga.put("ocurridoEn", OffsetDateTime.now(ZoneOffset.UTC).toString());
+        carga.put("ocurridoEn", reloj.ahora().atOffset(ZoneOffset.UTC).toString());
         carga.put("desafioId", desafioId.toString());
         carga.put("jti", jti.toString());
         carga.put("contrato", a.atadura() == null ? "v1" : "v2");
@@ -184,11 +236,6 @@ public class CU04StepUp {
                 UUID.fromString(ctx.traza().id()));
     }
 
-    private void limpiarVencidos() {
-        Instant ahora = Instant.now();
-        abiertos.values().removeIf(a -> ahora.isAfter(a.expiraEn()));
-    }
-
     private static String amr(String tipoDeFactor) {
         return switch (tipoDeFactor) {
             case "TOTP" -> "totp";
@@ -205,10 +252,6 @@ public class CU04StepUp {
             throw new IllegalStateException("La evidencia recien firmada no se puede leer", imposible);
         }
     }
-
-    /** {@code atadura} nula = desafio v1. */
-    private record Abierto(
-            UUID usuarioId, String proposito, String tipoDeFactor, Instant expiraEn, AtaduraDeEvidencia atadura) {}
 
     public record Desafio(UUID id, Instant expiraEn) {}
 

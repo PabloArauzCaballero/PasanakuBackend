@@ -33,7 +33,10 @@ class CU05Test extends BaseDeCumplimiento {
         // Las aceptaciones primero: son hijas del contrato. Y el contrato tambien se
         // borra — si sobrevive, la prueba de «no existe contrato vigente» encuentra
         // el de la prueba anterior y pasa por la razon equivocada.
-        dslFixtura.execute("DELETE FROM cumplimiento.aceptacion_contrato");
+        // F1.L4.M24 (R-AUD-01): la aceptacion es append-only. Limpiar la base DE PRUEBA exige saltearse esa barrera,
+        // solo aca y como superusuario (replica desactiva los triggers dentro de esta unica sentencia).
+        dslFixtura.execute(
+                "DO $$ BEGIN SET LOCAL session_replication_role = replica; DELETE FROM cumplimiento.aceptacion_contrato; END $$");
         dslFixtura.execute("DELETE FROM cumplimiento.contrato_adhesion");
         fixtura.borrarTarifarios();
     }
@@ -266,5 +269,35 @@ class CU05Test extends BaseDeCumplimiento {
                         "SELECT count(*)::int FROM cumplimiento.evento_dominio WHERE tipo = ?",
                         "cumplimiento.consentimiento_registrado"))
                 .isEqualTo(2);
+    }
+
+    @Test
+    @DisplayName("rechaza: la aceptacion de un contrato no se edita ni se borra con el rol del servicio (R-AUD-16)")
+    void aceptacionEsAppendOnly() {
+        UUID contrato = fixtura.contrato(BILLETERA, 1, "VIGENTE");
+        ContextoSesion ctx = contexto();
+        transaccion.execute(e -> contratoCU.ejecutar(
+                new EntradaAceptacion(
+                        ctx.usuarioId(),
+                        contrato,
+                        1,
+                        Optional.empty(),
+                        Optional.of("10.0.0.7"),
+                        Optional.empty(),
+                        List.of()),
+                ctx));
+
+        assertThatThrownBy(() -> transaccion.execute(e -> {
+                    dsl.execute("SET LOCAL ROLE svc_cumplimiento");
+                    return dsl.execute("UPDATE cumplimiento.aceptacion_contrato SET version_aceptada = 9");
+                }))
+                .hasMessageContaining("permission denied");
+        assertThatThrownBy(() -> transaccion.execute(e -> {
+                    dsl.execute("SET LOCAL ROLE svc_cumplimiento");
+                    return dsl.execute("DELETE FROM cumplimiento.aceptacion_contrato");
+                }))
+                .hasMessageContaining("permission denied");
+        assertThat(contar("SELECT count(*)::int FROM cumplimiento.aceptacion_contrato WHERE version_aceptada = 9"))
+                .isZero();
     }
 }

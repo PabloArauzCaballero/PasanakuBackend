@@ -304,6 +304,51 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_asiento_contable_reversa_unica
   ON asiento_contable (asiento_reversa_id)
   WHERE asiento_reversa_id IS NOT NULL;
 
+-- R-AUD-16 · estados terminales sellados (F1.L4.M24, IDCU-DATOS-047)
+--
+-- Tres tablas se actualizan por diseno mientras su hecho esta vivo, y dejan de poder cambiar cuando llega a su estado
+-- terminal; ningun rol del servicio las borra nunca. El UPDATE/DELETE sobre las que son solo hechos (intento de
+-- validacion de token, aceptacion de contrato, envio regulatorio) lo rechaza el REVOKE + trigger de R-AUD-01.
+--   * consentimiento: lo unico que cambia es `revocado_en`, una sola vez (NULL -> instante); revocado, queda sellado.
+--   * reporte_regulatorio: desde ENVIADO no se toca (el envio aceptado es lo que se le probo al organismo).
+--   * caso_investigacion_lft: desde CERRADO no se toca (la decision del revisor es la prueba del debido proceso).
+CREATE OR REPLACE FUNCTION fn_aud_sellar_terminal() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP = 'DELETE' THEN
+    RAISE EXCEPTION 'R-AUD-16: % no se borra', TG_TABLE_NAME;
+  END IF;
+  IF TG_TABLE_NAME = 'consentimiento' THEN
+    IF OLD.revocado_en IS NOT NULL THEN
+      RAISE EXCEPTION 'R-AUD-16: un consentimiento revocado esta sellado';
+    END IF;
+    IF NEW.revocado_en IS NULL
+       OR to_jsonb(NEW) - 'revocado_en' IS DISTINCT FROM to_jsonb(OLD) - 'revocado_en' THEN
+      RAISE EXCEPTION 'R-AUD-16: de un consentimiento solo se escribe su revocacion (revocado_en)';
+    END IF;
+  ELSIF TG_TABLE_NAME = 'reporte_regulatorio' AND OLD.estado = 'ENVIADO' THEN
+    RAISE EXCEPTION 'R-AUD-16: un reporte regulatorio ENVIADO esta sellado';
+  ELSIF TG_TABLE_NAME = 'caso_investigacion_lft' AND OLD.estado = 'CERRADO' THEN
+    RAISE EXCEPTION 'R-AUD-16: un caso LFT CERRADO esta sellado';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_consentimiento_sellado ON identidad.consentimiento;
+DROP TRIGGER IF EXISTS tg_consentimiento_sellado ON identidad.consentimiento;
+CREATE TRIGGER tg_consentimiento_sellado
+  BEFORE UPDATE OR DELETE ON identidad.consentimiento
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_sellar_terminal();
+DROP TRIGGER IF EXISTS tg_reporte_regulatorio_sellado ON cumplimiento.reporte_regulatorio;
+DROP TRIGGER IF EXISTS tg_reporte_regulatorio_sellado ON cumplimiento.reporte_regulatorio;
+CREATE TRIGGER tg_reporte_regulatorio_sellado
+  BEFORE UPDATE OR DELETE ON cumplimiento.reporte_regulatorio
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_sellar_terminal();
+DROP TRIGGER IF EXISTS tg_caso_investigacion_lft_sellado ON cumplimiento.caso_investigacion_lft;
+DROP TRIGGER IF EXISTS tg_caso_investigacion_lft_sellado ON cumplimiento.caso_investigacion_lft;
+CREATE TRIGGER tg_caso_investigacion_lft_sellado
+  BEFORE UPDATE OR DELETE ON cumplimiento.caso_investigacion_lft
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_sellar_terminal();
+
 -- R-AUD-07 · un cierre de saldo por cuenta y día
 ALTER TABLE saldo_diario_billetera DROP CONSTRAINT IF EXISTS uq_saldo_diario_cuenta_fecha;
 ALTER TABLE saldo_diario_billetera
@@ -629,10 +674,12 @@ ALTER TABLE retencion_saldo
   );
 
 -- R-BIL-08 · toda retención expira salvo orden de autoridad
+-- F1.L4.M21 · la retención de un retiro (referencia_tipo = 'ORDEN_RETIRO') no vence por política: la cierra su orden
+-- (R-BIL-38). Es la única excepción además de la orden de autoridad.
 ALTER TABLE retencion_saldo DROP CONSTRAINT IF EXISTS ck_retencion_expira;
 ALTER TABLE retencion_saldo
   ADD CONSTRAINT ck_retencion_expira CHECK (
-      motivo = 'ORDEN_AUTORIDAD' OR expira_en IS NOT NULL
+      motivo = 'ORDEN_AUTORIDAD' OR expira_en IS NOT NULL OR COALESCE(referencia_tipo = 'ORDEN_RETIRO', FALSE)
   );
 
 -- R-BIL-09 · condiciones duras del retiro
@@ -1059,6 +1106,35 @@ ALTER TABLE aportes.orden_cobro DROP CONSTRAINT IF EXISTS ck_orden_cobro_comisio
 ALTER TABLE aportes.orden_cobro
   ADD CONSTRAINT ck_orden_cobro_comision_aparte
   CHECK (monto_comision = 0 OR (monto_comision < monto_exacto AND cotizacion_comision_id IS NOT NULL));
+
+-- R-BIL-38 · la retención de un retiro la cierra solo su orden (F1.L4.M21, IDCU-DINERO-037)
+--
+-- Sin esto, el titular que pide un retiro podía cerrar su retención por el endpoint genérico y gastar la plata que ya
+-- salía hacia su cuenta (doble gasto), o la retención vencía por política con la orden todavía viva. Ahora la base
+-- decide: una retención referida por una orden de retiro solo pasa a LIBERADA/VENCIDA si la orden está RECHAZADA y a
+-- EJECUTADA si está PAGADA, sea quien sea el que escribe (API, trabajo programado o un UPDATE directo).
+CREATE OR REPLACE FUNCTION fn_bil_retencion_de_retiro() RETURNS trigger AS $$
+DECLARE v_orden TEXT;
+BEGIN
+  IF OLD.estado = 'VIGENTE' AND NEW.estado <> 'VIGENTE' THEN
+    SELECT estado INTO v_orden FROM orden_retiro WHERE retencion_id = NEW.id;
+    IF FOUND THEN
+      IF NEW.estado IN ('LIBERADA', 'VENCIDA') AND v_orden <> 'RECHAZADA' THEN
+        RAISE EXCEPTION 'R-BIL-38: la retencion de un retiro solo se libera si la orden esta RECHAZADA (esta %)', v_orden;
+      END IF;
+      IF NEW.estado = 'EJECUTADA' AND v_orden <> 'PAGADA' THEN
+        RAISE EXCEPTION 'R-BIL-38: la retencion de un retiro solo se ejecuta si la orden esta PAGADA (esta %)', v_orden;
+      END IF;
+    END IF;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_retencion_de_retiro ON retencion_saldo;
+DROP TRIGGER IF EXISTS tg_retencion_de_retiro ON retencion_saldo;
+CREATE TRIGGER tg_retencion_de_retiro
+  BEFORE UPDATE OF estado ON retencion_saldo
+  FOR EACH ROW EXECUTE FUNCTION fn_bil_retencion_de_retiro();
 
 
 -- ---------------------------------------------------------------------

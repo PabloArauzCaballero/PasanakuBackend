@@ -1329,6 +1329,32 @@ entity "evidencia_step_up_consumida" as evidsu {
   vence_en : TIMESTAMPTZ <<IDX>>
 }
 
+entity "desafio_step_up" as desstep {
+  * id : UUID <<PK>>
+  --
+  # usuario_id : UUID <<FK, IDX>>
+  proposito : VARCHAR(20) <<CK: RETIRO|CAMBIO_CUENTA|ADMIN>>
+  tipo_factor : VARCHAR(20)
+  emitido_en : TIMESTAMPTZ
+  expira_en : TIMESTAMPTZ <<IDX>>
+  consumido_en : TIMESTAMPTZ <<NULL>>
+  audiencia : VARCHAR(40) <<NULL>>
+  acto : VARCHAR(40) <<NULL>>
+  recurso_id : UUID <<NULL>>
+  monto : NUMERIC(14,2) <<NULL, CK: >= 0>>
+  moneda : CHAR(3) <<NULL>>
+  ligadura : VARCHAR(64) <<NULL>>
+}
+
+entity "tope_de_consulta" as topecons {
+  * id : UUID <<PK>>
+  --
+  # usuario_id : UUID <<FK, UQ+operacion+ventana_desde>>
+  operacion : VARCHAR(30)
+  ventana_desde : TIMESTAMPTZ
+  cantidad : INTEGER <<CK: >= 0>>
+}
+
 entity "solicitud_recuperacion_acceso" as solrec {
   * id : UUID <<PK>>
   --

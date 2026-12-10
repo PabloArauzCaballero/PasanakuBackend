@@ -177,6 +177,15 @@ CREATE INDEX IF NOT EXISTS ix_evidencia_step_up_consumida_usuario_id
 CREATE INDEX IF NOT EXISTS ix_evidencia_step_up_consumida_vence_en
   ON identidad.evidencia_step_up_consumida (vence_en);
 
+CREATE INDEX IF NOT EXISTS ix_desafio_step_up_usuario_id
+  ON identidad.desafio_step_up (usuario_id);
+
+CREATE INDEX IF NOT EXISTS ix_desafio_step_up_expira_en
+  ON identidad.desafio_step_up (expira_en);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_tope_de_consulta_operacion_ventana_desde_usuario_id
+  ON identidad.tope_de_consulta (operacion, ventana_desde, usuario_id);
+
 CREATE INDEX IF NOT EXISTS ix_solicitud_recuperacion_acceso_usuario_id
   ON identidad.solicitud_recuperacion_acceso (usuario_id);
 

@@ -131,8 +131,8 @@ final class ResolucionDeRetiro {
             UUID ingresos = sistema.ingresosDePlataforma(dsl, orden.costo().moneda())
                     .orElseThrow(() -> new ErrorDeNegocio(
                             CodigoError.de(13, 7),
-                            "No hay la cuenta de ingresos activa en " + orden.costo().moneda()
-                                    + ": el retiro no se puede asentar."));
+                            "No hay la cuenta de ingresos activa en "
+                                    + orden.costo().moneda() + ": el retiro no se puede asentar."));
             patas.add(Pata.credito(ingresos, orden.costo(), "Costo del retiro"));
         }
         return patas;

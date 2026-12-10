@@ -25,4 +25,14 @@ public interface SegundoFactor {
      * @param factor lo que el titular presento. Nulo o vacio nunca es valido.
      */
     boolean verificado(UUID usuarioId, String factor);
+
+    /**
+     * F1.L4.M17 · lo mismo, pero para ESTE retiro: la evidencia tiene que estar ligada a la cuenta, el destino, el monto, la
+     * moneda y la clave de idempotencia que se van a ejecutar. Por omision delega en {@link #verificado} (los dobles de
+     * desarrollo no firman nada); el adaptador real compara el claim {@code ligadura}.
+     */
+    default boolean verificadoPara(
+            UUID usuarioId, String factor, bo.aportaya.nucleofinanciero.dominio.LigaduraDeRetiro ligadura) {
+        return verificado(usuarioId, factor);
+    }
 }

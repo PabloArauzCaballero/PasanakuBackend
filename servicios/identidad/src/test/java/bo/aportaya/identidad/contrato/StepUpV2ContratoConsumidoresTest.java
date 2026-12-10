@@ -90,7 +90,10 @@ class StepUpV2ContratoConsumidoresTest {
                 org.mockito.Mockito.mock(bo.aportaya.plataforma.mensajeria.Outbox.class),
                 Duration.ofMinutes(5),
                 "aportaya-nucleo-financiero",
-                Duration.ofHours(24));
+                Duration.ofHours(24),
+                new bo.aportaya.identidad.DesafiosEnMemoria(),
+                bo.aportaya.plataforma.dominio.Reloj.delSistema(),
+                org.mockito.Mockito.mock(bo.aportaya.identidad.infraestructura.CorreoDeAccesoRepositorio.class));
         entregas = new VerificadoresDeReferencia.Entregas(decodificadorDelConsumidor);
         nucleo = new VerificadoresDeReferencia.Nucleo(decodificadorDelConsumidor);
     }
@@ -232,7 +235,10 @@ class StepUpV2ContratoConsumidoresTest {
                 org.mockito.Mockito.mock(bo.aportaya.plataforma.mensajeria.Outbox.class),
                 Duration.ofSeconds(1),
                 "aportaya-nucleo-financiero",
-                Duration.ofHours(24));
+                Duration.ofHours(24),
+                new bo.aportaya.identidad.DesafiosEnMemoria(),
+                bo.aportaya.plataforma.dominio.Reloj.delSistema(),
+                org.mockito.Mockito.mock(bo.aportaya.identidad.infraestructura.CorreoDeAccesoRepositorio.class));
         var atadura = AtaduraDeEvidencia.de(
                 "ADMIN", "aportaya-entregas", "AUTORIZAR_ENTREGA", entrega.toString(), "1500.00", "BOB");
         var d = corta.abrir("ADMIN", atadura, como(operador));

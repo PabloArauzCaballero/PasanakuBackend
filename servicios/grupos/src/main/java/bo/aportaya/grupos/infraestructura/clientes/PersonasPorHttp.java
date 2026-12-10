@@ -3,6 +3,7 @@ package bo.aportaya.grupos.infraestructura.clientes;
 import bo.aportaya.grupos.dominio.puertos.HechosDeOtrosServicios.Contacto;
 import bo.aportaya.plataforma.web.clientes.ClienteConCircuito;
 import bo.aportaya.plataforma.web.clientes.ClienteDeServicio;
+import bo.aportaya.plataforma.web.clientes.CredencialDeServicio;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -18,9 +19,11 @@ import org.springframework.web.client.RestClientResponseException;
 final class PersonasPorHttp {
 
     private final ClienteConCircuito identidad;
+    private final CredencialDeServicio servicio;
 
-    PersonasPorHttp(ClienteConCircuito identidad) {
+    PersonasPorHttp(ClienteConCircuito identidad, CredencialDeServicio servicio) {
         this.identidad = identidad;
+        this.servicio = servicio;
     }
 
     String nivelDeKyc(UUID usuarioId) {
@@ -59,12 +62,20 @@ final class PersonasPorHttp {
     /**
      * El telefono viaja en el CUERPO de {@code POST /usuarios/busquedas/por-telefono}, no en la URL (regla 90.2.2).
      * Reemplaza al {@code GET /usuarios/por-telefono}, deprecado por {@code identidad}.
+     *
+     * <p>F1.L4.M19 (98.6): con la identidad de SERVICIO de grupos ({@code SERVICIO_GRUPOS}), no con la sesion de quien
+     * organiza: identidad solo atiende esta ruta de servicio a servicio y le pone un tope persistente por actor. Sin
+     * credencial la busqueda FALLA CERRADO (la invitacion no sale), igual que cualquier otra falla de esta consulta.
      */
     Optional<UUID> usuarioDelTelefono(String telefonoE164) {
+        String credencial = servicio.vigente()
+                .orElseThrow(
+                        () -> new IllegalStateException(
+                                "No se pudo verificar al destinatario de la invitacion: grupos no tiene credencial de servicio"));
         try {
             var encontrado = identidad.ejecutar(rest -> rest.post()
                     .uri("/usuarios/busquedas/por-telefono")
-                    .headers(ClienteDeServicio::propagarElToken)
+                    .headers(h -> h.setBearerAuth(credencial))
                     .body(Map.of("telefono", telefonoE164))
                     .retrieve()
                     .body(Encontrado.class));

@@ -210,9 +210,29 @@ public class EmisorDeAcceso {
             Duration vigencia,
             String audiencia,
             bo.aportaya.identidad.dominio.AtaduraDeEvidencia atadura) {
+        return emitirEvidencia(usuarioId, proposito, desafioId, amr, vigencia, audiencia, atadura, null);
+    }
+
+    /**
+     * F1.L4.M17: con {@code huellaDeLigadura} la evidencia de un RETIRO lleva el claim {@code ligadura}: la huella de la
+     * cuenta, el destino, el monto, la moneda y la clave que el titular vio al abrir el desafio. Sin ella, la evidencia v1
+     * de siempre (convivencia).
+     */
+    public Emitido emitirEvidencia(
+            UUID usuarioId,
+            String proposito,
+            UUID desafioId,
+            String amr,
+            Duration vigencia,
+            String audiencia,
+            bo.aportaya.identidad.dominio.AtaduraDeEvidencia atadura,
+            String huellaDeLigadura) {
         Instant ahora = Instant.now();
         Instant vence = ahora.plus(vigencia);
         var constructor = new JWTClaimsSet.Builder();
+        if (huellaDeLigadura != null) {
+            constructor.claim("ligadura", huellaDeLigadura);
+        }
         if (atadura != null) {
             constructor.claim("acto", atadura.acto());
             // R10-15: un acto de gobierno de alta no tiene recurso, y ninguno de gobierno lleva monto.

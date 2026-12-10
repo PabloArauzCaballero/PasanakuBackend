@@ -15,7 +15,7 @@ import org.springframework.web.client.RestClientException;
  * llamada y grupos decide con el. Ante la duda (sin respuesta, 4xx, timeout) la respuesta es «no».
  */
 @Component
-public class GruposPorHttp {
+public class GruposPorHttp implements bo.aportaya.identidad.dominio.puertos.MembresiaEnGrupos {
 
     private final ClienteDeServicio grupos;
 
@@ -34,6 +34,17 @@ public class GruposPorHttp {
             // 5xx o cuerpo ilegible: no se sabe, y no saber es «no» (falla cerrado). El perfil responde 403.
             return false;
         }
+    }
+
+    /**
+     * F1.L4.M19: la pertenencia de quien emite una invitacion. Es la MISMA operacion del pacto
+     * ({@code consultarSiCompartenGrupo}) preguntada por uno mismo: grupos toma de su token a quien pregunta, y
+     * {@code comparten(grupo, yo)} es cierto solo si yo soy integrante vigente. El identificador de la persona que viaja es
+     * el de la sesion, nunca uno que traiga la peticion.
+     */
+    @Override
+    public boolean esMiembroVigente(UUID grupoId, UUID usuarioId) {
+        return compartenGrupo(grupoId, usuarioId);
     }
 
     @JsonIgnoreProperties(ignoreUnknown = true)

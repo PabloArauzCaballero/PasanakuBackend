@@ -61,12 +61,13 @@ class CU11CostoDelRetiroTest extends BaseDeBilletera {
     }
 
     private BigDecimal saldoDelLibro(UUID cuenta) {
-        return dslFixtura.fetchOne(
-                """
+        return dslFixtura
+                .fetchOne(
+                        """
                 SELECT COALESCE(SUM(CASE WHEN sentido = 'CREDITO' THEN monto ELSE -monto END), 0)
                   FROM nucleo_financiero.movimiento_billetera WHERE cuenta_billetera_id = ?
                 """,
-                cuenta)
+                        cuenta)
                 .get(0, BigDecimal.class);
     }
 
@@ -100,7 +101,7 @@ class CU11CostoDelRetiroTest extends BaseDeBilletera {
 
     @Test
     @DisplayName(
-            "Dado un retiro de 400.00 con costo 5.00 · Cuando se paga · Entonces el asiento tiene tres patas, debe = haber = 400.00 y una linea de ingreso por 5.00, con la moneda en cada una")
+            "cuadre: un retiro de 400.00 con costo 5.00 se paga con tres patas, debe = haber = 400.00 y una linea de ingreso por 5.00, con la moneda en cada una")
     void asientoDeTresPatasQueCuadra() {
         Escenario e = escenario();
         BigDecimal ingresosAntes = saldoDelLibro(ingresos());
@@ -131,7 +132,7 @@ class CU11CostoDelRetiroTest extends BaseDeBilletera {
 
     @Test
     @DisplayName(
-            "Dado un retiro ya pagado · Cuando se repite la confirmacion · Entonces se rechaza y no se duplica ningun asiento ni el ingreso")
+            "reintento: repetir la confirmacion de un retiro ya pagado se rechaza y no duplica ningun asiento ni el ingreso")
     void repetirElPagoNoDuplica() {
         Escenario e = escenario();
         SalidaRetiro s = pedir(e, "m23-idem", "400.00", "5.00");
@@ -161,8 +162,7 @@ class CU11CostoDelRetiroTest extends BaseDeBilletera {
     }
 
     @Test
-    @DisplayName(
-            "Dado un retiro con costo cero · Cuando se paga · Entonces el asiento tiene dos patas y no hay linea de ingreso en cero")
+    @DisplayName("cuadre: un retiro con costo cero se paga con dos patas y sin linea de ingreso en cero")
     void sinCostoNoHayTerceraPata() {
         Escenario e = escenario();
         SalidaRetiro s = pedir(e, "m23-cero", "100.00", "0.00");
@@ -179,7 +179,7 @@ class CU11CostoDelRetiroTest extends BaseDeBilletera {
 
     @Test
     @DisplayName(
-            "Dado un retiro pagado con costo · Cuando se reversa (CU-14) · Entonces el contra-asiento espeja las tres patas, el ingreso vuelve a su valor anterior y la persona recupera el bruto")
+            "compensa: la reversa (CU-14) de un retiro pagado con costo espeja las tres patas, el ingreso vuelve a su valor anterior y la persona recupera el bruto")
     void reversaDelPagoConCosto() {
         Escenario e = escenario();
         BigDecimal ingresosAntes = saldoDelLibro(ingresos());

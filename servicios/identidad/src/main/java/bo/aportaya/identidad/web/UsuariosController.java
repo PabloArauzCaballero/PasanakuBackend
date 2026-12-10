@@ -89,7 +89,7 @@ public class UsuariosController extends PerfilController {
     /** @deprecated el telefono viaja en la query; usar {@link #buscarUsuarioPorTelefono} hasta que grupos migre. */
     @Deprecated
     @Override
-    @Permiso("GRUPO_ADMINISTRAR")
+    @Permiso("SERVICIO_GRUPOS")
     public ResponseEntity<UsuarioEncontrado> buscarPorTelefono(String telefono) {
         bo.aportaya.plataforma.web.traza.Traza.marcarCasoDeUso("CU-69", "busqueda");
         var encontrado = busqueda.ejecutar(telefono, sesion.actual(), OrigenDeLaPeticion.ip());
@@ -101,7 +101,7 @@ public class UsuariosController extends PerfilController {
 
     /** La misma pregunta, con el telefono en el cuerpo: una URL queda en logs y proxies (90.2.2). */
     @Override
-    @Permiso("GRUPO_ADMINISTRAR")
+    @Permiso("SERVICIO_GRUPOS")
     public ResponseEntity<UsuarioEncontrado> buscarUsuarioPorTelefono(EntradaBusquedaPorTelefono cuerpo) {
         return buscarPorTelefono(cuerpo.getTelefono());
     }
@@ -112,6 +112,8 @@ public class UsuariosController extends PerfilController {
             UUID idempotencyKey, EntradaTokenDeInvitacion cuerpo) {
         bo.aportaya.plataforma.web.traza.Traza.marcarCasoDeUso(
                 "CU-69", cuerpo.getCanal().getValue());
+        // F1.L4.M19: pertenecer al grupo, no solo tener el permiso. Antes de abrir la transaccion de emision.
+        tokens.exigirMiembro(cuerpo.getGrupoId(), sesion.actual());
         String agente = agente();
         var emitido = tokens.ejecutar(
                 new EmitirTokenDeInvitacion.Entrada(
