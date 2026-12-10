@@ -21,7 +21,7 @@
         "codigo": "codigo",
         "estado": "INGRESADO",
         "plazoRespuesta": "2026-01-15T10:30:00Z",
-        "diasHabilesPlazo": 0
+        "diasHabilesPlazo": 1
       }
     },
     "adverso": {
@@ -56,8 +56,8 @@
     "rechazo": {
       "estado": 422,
       "cuerpo": {
-        "codigo": "AP-CU52-01",
-        "mensaje": "Canal no habilitado",
+        "codigo": "AP-CU52-08",
+        "mensaje": "Clave ya usada",
         "detalle": {},
         "trazaId": "traza-ingresarReclamoPropio-rechazo"
       }

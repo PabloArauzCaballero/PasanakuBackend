@@ -116,10 +116,14 @@
 openapi: 3.1.0
 info:
   title: cumplimiento
-  version: 1.2.0
+  version: 1.3.0
   description: >-
     Servicio cumplimiento. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    1.3.0 (2026-12-10) · H3.S7.M1, aditivo: `POST /reclamos/propios` (`ingresarReclamoPropio`), el ingreso HTTP del
+    reclamo de quien lo hace (usuario del token; idempotente por `Idempotency-Key`; la salida trae `diasHabilesPlazo`). Ninguna operacion existente cambia.
 
 
     1.2.0 (2026-12-05) · MARKETPLACE OLA 2 (CU-143; ADR-065), aditivo: prefijo propio `/cribados` con `cribarContraparte`
@@ -535,13 +539,16 @@ paths:
 
   /reclamos/propios:
     post:
-      operationId: ingresarReclamoPropio       # CU-52 (H3.S7.M1: reclamar un error de calificacion o de servicio)
-      summary: La persona reclama algo propio (un error de su calificacion, un cobro, un servicio)
+      operationId: ingresarReclamoPropio       # CU-52 (H3.S7.M1: reclamar un error, p.ej. de calificacion)
+      summary: Ingresar un reclamo propio
       description: >-
-        El ingreso de CU-52 desde la app o la web: la persona que reclama es la del token, nunca una
-        que venga en el cuerpo. El canal es APP y el punto de reclamo es el de la app. El plazo de
-        respuesta se calcula y se guarda al ingresar (R-CON-01). Reintento seguro: el mismo
-        reclamo abierto de la misma persona no se ingresa dos veces (200 y el mismo id). Exige PARTICIPANTE.
+        El participante reclama por SU cuenta: la persona sale del token, nunca del cuerpo (BOLA: nadie reclama a
+        nombre de otro). Nace INGRESADO con el plazo de respuesta que fija la norma (CU-52, paso 1) y queda auditado
+        por su evento `cumplimiento.reclamo_ingresado`.
+
+        Idempotente por `Idempotency-Key` (regla 91.1.4): el mismo pedido dos veces devuelve el mismo reclamo con 200
+        y no emite otro evento. La misma clave con otro contenido es AP-CU52-08. Un importe exige su moneda
+        (AP-CU52-09): no se supone BOB.
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
       requestBody:
@@ -551,22 +558,20 @@ paths:
             schema: { $ref: '#/components/schemas/EntradaReclamoPropio' }
       responses:
         '201':
-          description: Reclamo ingresado, con su codigo y su plazo de respuesta
+          description: Reclamo ingresado
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaReclamoPropio' }
         '200':
-          description: >-
-            El reintento del mismo envio: la persona ya tenia abierto ese reclamo (misma categoria,
-            producto y texto), se devuelve el mismo y no se abre otro.
+          description: El mismo reclamo, porque es el reintento de un pedido ya ingresado
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaReclamoPropio' }
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
-          # AP-CU52-01 CANAL_NO_HABILITADO
+          # AP-CU52-01 PUNTO_NO_HABILITADO · AP-CU52-08 CLAVE_YA_USADA · AP-CU52-09 MONTO_SIN_MONEDA
         '403':
-          description: Sin PARTICIPANTE
+          description: Sin sesion de participante
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -1766,6 +1771,33 @@ components:
         respuesta:     { type: [string, 'null'] }
         fechaRespuesta: { type: [string, 'null'], format: date-time }
         devolucionId:  { type: [string, 'null'], format: uuid }
+    EntradaReclamoPropio:
+      type: object
+      additionalProperties: false
+      required: [categoria, producto, descripcion, canalIngreso]
+      properties:
+        categoria:
+          type: string
+          enum: [COMISION, DATOS_PERSONALES, GRUPO, OPERACION_NO_RECONOCIDA, SALDO, SERVICIO]
+          description: Las seis de la norma. No hay «otros» a proposito.
+        producto:     { type: string, minLength: 1, maxLength: 30 }
+        descripcion:  { type: string, minLength: 1, maxLength: 2000 }
+        canalIngreso: { type: string, enum: [APP, WEB], description: "Por donde reclama; elige el punto de reclamo PR-APP o PR-WEB." }
+        montoReclamado:
+          type: string
+          pattern: '^[0-9]{1,12}(\.[0-9]{1,2})?$'
+          description: Importe como cadena decimal, nunca number. Exige `moneda`.
+        moneda:       { type: string, enum: [BOB, USD] }
+    SalidaReclamoPropio:
+      type: object
+      additionalProperties: false
+      required: [reclamoId, codigo, estado, plazoRespuesta, diasHabilesPlazo]
+      properties:
+        reclamoId:        { type: string, format: uuid }
+        codigo:           { type: string }
+        estado:           { type: string, enum: [INGRESADO] }
+        plazoRespuesta:   { type: string, format: date-time }
+        diasHabilesPlazo: { type: integer, description: Dias habiles del plazo que fija la norma. }
     EntradaRespuestaReclamo:
       type: object
       additionalProperties: false
@@ -1777,29 +1809,6 @@ components:
           type: string
           format: uuid
           description: La devolucion que ejecuto tarifas (CU-33). Obligatoria si FAVORABLE con monto.
-    EntradaReclamoPropio:
-      type: object
-      additionalProperties: false
-      required: [categoria, producto, descripcion]
-      properties:
-        categoria:   { type: string, enum: [COMISION, DATOS_PERSONALES, GRUPO, OPERACION_NO_RECONOCIDA, SALDO, SERVICIO] }
-        producto:    { type: string, minLength: 1, maxLength: 30 }
-        descripcion: { type: string, minLength: 1, maxLength: 4000 }
-        montoReclamado:
-          type: string
-          pattern: '^[0-9]{1,12}(\.[0-9]{1,2})?$'
-          description: Importe decimal exacto, como cadena. Si viaja, viaja con `moneda`.
-        moneda:      { type: string, pattern: '^[A-Z]{3}$', description: ISO-4217 }
-    SalidaReclamoPropio:
-      type: object
-      additionalProperties: false
-      required: [reclamoId, codigo, estado, plazoRespuesta, diasHabilesPlazo]
-      properties:
-        reclamoId:        { type: string, format: uuid }
-        codigo:           { type: string }
-        estado:           { type: string, enum: [INGRESADO] }
-        plazoRespuesta:   { type: string, format: date-time }
-        diasHabilesPlazo: { type: integer }
     SalidaRespuestaReclamo:
       type: object
       additionalProperties: false

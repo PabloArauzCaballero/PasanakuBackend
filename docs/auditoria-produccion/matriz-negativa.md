@@ -4,25 +4,25 @@ Generada por `scripts/verificar_matriz_negativa.py --escribir`. Estática: dice 
 que pide el endpoint y afirma 401/403/404; no ejecuta nada. El borde sin token y con rol insuficiente lo
 cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso ajeno (BOLA).
 
-**234 con prueba negativa · 54 huecos** sobre 288 endpoints con identificador de recurso.
+**271 con prueba negativa · 16 huecos** sobre 287 endpoints con identificador de recurso.
 
 | Servicio | Con prueba negativa | Huecos |
 |---|---|---|
 | aportes | 19 | 0 |
-| auditoria | 7 | 2 |
-| conversaciones | 13 | 8 |
-| cumplimiento | 12 | 1 |
-| entregas | 12 | 0 |
+| auditoria | 8 | 1 |
+| conversaciones | 21 | 0 |
+| cumplimiento | 13 | 0 |
+| entregas | 11 | 0 |
 | erp | 11 | 0 |
 | garantia | 15 | 0 |
-| grupos | 18 | 7 |
-| identidad | 24 | 13 |
+| grupos | 24 | 1 |
+| identidad | 37 | 0 |
 | inversiones | 9 | 0 |
 | kyc | 10 | 0 |
 | notificaciones | 2 | 0 |
 | nucleo-financiero | 27 | 0 |
 | organizador | 5 | 2 |
-| publicidad | 29 | 21 |
+| publicidad | 38 | 12 |
 | tarifas | 9 | 0 |
 | transparencia | 12 | 0 |
 
@@ -30,37 +30,8 @@ cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso aje
 
 | Servicio | Verbo | Ruta | operationId |
 |---|---|---|---|
-| auditoria | POST | `/reportes/{definicionId}/ejecuciones` | ejecutarReporte |
 | auditoria | POST | `/reportes/exportaciones/{exportacionId}/descargas` | descargarExportacion |
-| conversaciones | DELETE | `/conversaciones/{conversacionId}/mensajes/{mensajeId}/reaccion` | quitarReaccion |
-| conversaciones | POST | `/conversaciones/{conversacionId}/lectura` | marcarLectura |
-| conversaciones | GET | `/conversaciones/{conversacionId}/eventos` | listarEventosDeConversacion |
-| conversaciones | PUT | `/conversaciones/{conversacionId}/carpeta` | moverConversacionACarpeta |
-| conversaciones | DELETE | `/conversaciones/{conversacionId}/bloqueo` | desbloquearConversacion |
-| conversaciones | POST | `/conversaciones/socios/{socioId}/carpetas` | crearCarpeta |
-| conversaciones | PATCH | `/conversaciones/socios/{socioId}/carpetas/{carpetaId}` | editarCarpeta |
-| conversaciones | DELETE | `/conversaciones/socios/{socioId}/carpetas/{carpetaId}` | borrarCarpeta |
-| cumplimiento | GET | `/cribados/{cribadoId}` | consultarCribado |
 | grupos | POST | `/grupos/{grupoId}/invitaciones/{invitacionId}/canje` | canjearInvitacion |
-| grupos | POST | `/grupos/solicitudes/{solicitudId}/propuestas` | proponerAdmision |
-| grupos | POST | `/grupos/solicitudes/{solicitudId}/resoluciones` | resolverAdmision |
-| grupos | POST | `/grupos/{grupoId}/administrador/sustitucion` | sustituirAdministrador |
-| grupos | POST | `/acuerdos/{acuerdoId}/votos` | votarAcuerdo |
-| grupos | POST | `/grupos/{grupoId}/invitaciones` | invitarAlGrupo |
-| grupos | GET | `/grupos/{grupoId}/solicitudes` | listarSolicitudesDeIngreso |
-| identidad | PATCH | `/usuarios-internos/{id}` | actualizarUsuarioInterno |
-| identidad | POST | `/usuarios-internos/{id}/desbloquear` | desbloquearUsuarioInterno |
-| identidad | PATCH | `/roles/{rolId}` | editarRol |
-| identidad | POST | `/roles/{rolId}/retiro` | retirarRol |
-| identidad | POST | `/identidad/participantes/{usuarioId}/revelaciones` | revelarDatoDeParticipante |
-| identidad | GET | `/identidad/medidas-cuenta/{expedienteId}` | consultarExpedienteDeMedida |
-| identidad | POST | `/identidad/medidas-cuenta/{expedienteId}/notificacion` | registrarNotificacionDeMedida |
-| identidad | POST | `/identidad/medidas-cuenta/{expedienteId}/descargo` | presentarDescargoDeMedida |
-| identidad | POST | `/identidad/medidas-cuenta/{expedienteId}/decision` | decidirMedidaDeCuenta |
-| identidad | POST | `/identidad/medidas-cuenta/{expedienteId}/apelacion` | apelarMedidaDeCuenta |
-| identidad | POST | `/identidad/medidas-cuenta/{expedienteId}/apelacion/resolucion` | resolverApelacionDeMedida |
-| identidad | GET | `/identidad/participantes/{usuarioId}/medida-vigente` | consultarMedidaVigente |
-| identidad | POST | `/usuarios-de-socio/{usuarioId}/revocacion` | revocarAccesoDeSocio |
 | organizador | POST | `/automatizacion/tareas/{tareaId}/aprobacion` | aprobarTarea |
 | organizador | POST | `/automatizacion/tareas/{tareaId}/ejecuciones` | anotarEjecucion |
 | publicidad | GET | `/publicidad/catalogo/{publicacionId}/resenas` | listarResenasDePublicacion |
@@ -74,15 +45,6 @@ cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso aje
 | publicidad | POST | `/publicidad/impresiones/{impresionId}/clic` | registrarClic |
 | publicidad | GET | `/publicidad/cuentas/{cuentaId}/consumo` | consumoDelPeriodo |
 | publicidad | POST | `/socios/expedientes/{socioId}/documentos` | subirDocumentoDeSocio |
-| publicidad | GET | `/socios/expedientes/{socioId}/documentos/{documentoId}/contenido` | descargarDocumentoDeSocio |
-| publicidad | POST | `/socios/{socioId}/importaciones` | cargarImportacionDeCatalogo |
-| publicidad | GET | `/socios/{socioId}/importaciones/{importacionId}` | verImportacionDeCatalogo |
-| publicidad | POST | `/socios/{socioId}/importaciones/{importacionId}/confirmacion` | confirmarImportacionDeCatalogo |
-| publicidad | POST | `/socios/{socioId}/importaciones/{importacionId}/descarte` | descartarImportacionDeCatalogo |
-| publicidad | GET | `/socios/{socioId}/productos` | listarProductosDelSocio |
-| publicidad | POST | `/socios/{socioId}/productos` | crearProductoDelSocio |
-| publicidad | POST | `/socios/{socioId}/productos/{publicacionId}/imagen` | subirImagenDeProducto |
-| publicidad | POST | `/socios/{socioId}/productos/{publicacionId}/estado` | cambiarEstadoDeProducto |
 | publicidad | GET | `/socios/{socioId}/resenas` | listarResenasDelPortal |
 
 ## Cubiertos por prueba de caso de uso encadenada
@@ -96,16 +58,36 @@ actor ajeno y espera `NoEncontrado`/denegado. Es un vínculo por nombre de méto
 | aportes | recibirWebhookPasarela | PagosEnrutamientoYWebhookWebTest.java#webhookFirmaInvalida (declarado) |
 | conversaciones | enviarMensaje | CU152EnviarMensajeTest.java#ajena (cu152.enviarComo) |
 | conversaciones | reaccionarAMensaje | CU154ReaccionarTest.java#unicidadEnLaBase (cu154.reaccionar) |
+| conversaciones | quitarReaccion | CU155CarpetasAjenasTest.java#reaccionYBloqueoDeConversacionAjena (cu154.quitar) |
 | conversaciones | borrarMensaje | CU157BorrarMensajeTest.java#ajenosNoBorran (cu157.borrar) |
+| conversaciones | marcarLectura | TiempoRealWebTest.java#lecturaDeAjena (declarado) |
+| conversaciones | listarEventosDeConversacion | TiempoRealWebTest.java#eventosDeAjena (declarado) |
+| conversaciones | moverConversacionACarpeta | CU155CarpetasAjenasTest.java#carpetasDeUnSocioAjeno (cu155.mover) |
 | conversaciones | bloquearConversacion | CU156BloqueoYPreferenciasTest.java#ajena (cu156.bloquear) |
+| conversaciones | desbloquearConversacion | CU155CarpetasAjenasTest.java#reaccionYBloqueoDeConversacionAjena (cu156.desbloquear) |
 | conversaciones | cambiarPreferenciasDeConversacion | CU156BloqueoYPreferenciasTest.java#ajena (cu156.preferencias) |
 | conversaciones | listarBandejaDelSocio | AccesoDelLadoSocioRepositorioTest.java#bandejaYCarpetasPorObjeto (cu155.bandeja) |
 | conversaciones | listarCarpetasDelSocio | AccesoDelLadoSocioRepositorioTest.java#bandejaYCarpetasPorObjeto (cu155.carpetas) |
-| entregas | recibirAvisoDelProveedorDeDesembolso | AvisoDelProveedorWebTest.java#firmaInvalida (declarado) |
+| conversaciones | crearCarpeta | CU155CarpetasAjenasTest.java#carpetasDeUnSocioAjeno (cu155.crear) |
+| conversaciones | editarCarpeta | CU155CarpetasAjenasTest.java#carpetasDeUnSocioAjeno (cu155.editar) |
+| conversaciones | borrarCarpeta | CU155CarpetasAjenasTest.java#carpetasDeUnSocioAjeno (cu155.borrar) |
+| grupos | proponerAdmision | CU68AceptarIngresoTest.java#ajenoNoDecide (declarado) |
+| grupos | votarAcuerdo | AcuerdosControllerWebTest.java#quienNoParticipaNoVota (declarado) |
+| grupos | invitarAlGrupo | CU69InvitarAjenoTest.java#emisorAjenoNoInvita (declarado) |
+| grupos | listarSolicitudesDeIngreso | CU68AceptarIngresoTest.java#cola (declarado) |
 | inversiones | listarComprobantesDeInversion | CU123Test.java#posicionAjena (declarado) |
 | nucleo-financiero | consultarCuentaBancariaDeSocio | CU149CuentaDelNegocioTest.java#cuentaDeSocioAjeno (declarado) |
 | publicidad | listarSugerenciasDelSocio | CU142RechazosTest.java#noRepresentante (cu142.delSocio) |
 | publicidad | marcarSugerenciasLeidas | CU142RechazosTest.java#noRepresentante (cu142.marcarLeidas) |
+| publicidad | descargarDocumentoDeSocio | DocumentoDeSocioWebTest.java#descargar (declarado) |
+| publicidad | cargarImportacionDeCatalogo | ImportacionDeCatalogoWebTest.java#cargarRechazos (declarado) |
+| publicidad | verImportacionDeCatalogo | CU144ImportacionAjenaTest.java#importacionesDeOtroSocio (cu144.ver) |
+| publicidad | confirmarImportacionDeCatalogo | CU144ImportacionAjenaTest.java#importacionesDeOtroSocio (cu144.confirmar) |
+| publicidad | descartarImportacionDeCatalogo | CU144ImportacionAjenaTest.java#importacionesDeOtroSocio (cu144.descartar) |
+| publicidad | listarProductosDelSocio | CU147ProductosAjenosTest.java#productosDeOtroSocio (cu147.listar) |
+| publicidad | crearProductoDelSocio | CU147ProductosAjenosTest.java#productosDeOtroSocio (cu147.crear) |
+| publicidad | subirImagenDeProducto | CU147ProductosAjenosTest.java#productosDeOtroSocio (cu147.imagen) |
+| publicidad | cambiarEstadoDeProducto | CU147ProductosAjenosTest.java#productosDeOtroSocio (cu147.cambiarEstado) |
 
 ## Excepciones declaradas
 
@@ -117,12 +99,14 @@ La ruta lleva identificador pero no identifica un recurso de una persona ni de u
 | auditoria | consultarCatalogoOperativo | catalogo operativo por codigo: sin datos de personas; lo acota el permiso |
 | auditoria | listarElementosCatalogo | elementos de un catalogo operativo: sin datos de personas; lo acota el permiso |
 | auditoria | actualizarEstadoElementoCatalogo | catalogo operativo: lo acota CATALOGO_EDITAR (o AUDITORIA_GESTIONAR/SISTEMAS_ADMIN); sin datos de personas |
+| auditoria | ejecutarReporte | definicion de reporte de la empresa; lo acota AUDITORIA_LEER |
 | auditoria | obtenerTablaDelCatalogo | ficha del catalogo de datos (metadatos del esquema): sin datos de personas |
 | auditoria | guardarFichaDeGobierno | ficha del catalogo de datos (metadatos del esquema): lo acota CATALOGO_DATOS_EDITAR; sin datos de personas |
 | auditoria | revisarColumna | revision de una columna del catalogo de datos: lo acota CATALOGO_DATOS_EDITAR; sin datos de personas |
 | cumplimiento | reportarIncidente | incidente de seguridad de la empresa: lo acota RESPONSABLE_SEGURIDAD; el incidente no es de una persona |
 | cumplimiento | notificarTitulares | incidente de seguridad de la empresa: lo acota RESPONSABLE_SEGURIDAD (el incidente no es de una persona) |
 | cumplimiento | responderRequerimientoDeAutoridad | requerimiento de la autoridad a la empresa: lo acota OFICIAL_CUMPLIMIENTO |
+| cumplimiento | consultarCribado | cribado de una contraparte comercial (sin nombres ni NIT); lo acota SERVICIO_PUBLICIDAD u OFICIAL_CUMPLIMIENTO |
 | cumplimiento | resolverCribado | cola de cribados del oficial: lo acota OFICIAL_CUMPLIMIENTO; el oficial resuelve toda la cola por diseno (91.4) |
 | erp | aprobarPresupuesto | ERP de la empresa: lo acota CONTABILIDAD_ERP_PRESUPUESTO; el presupuesto no es de una persona |
 | erp | aprobarOrdenDeCompra | ERP de la empresa: lo acota CONTABILIDAD_ERP_COMPRAS; la orden no es de una persona |
@@ -130,7 +114,14 @@ La ruta lleva identificador pero no identifica un recurso de una persona ni de u
 | erp | depreciarActivo | ERP de la empresa: lo acota CONTABILIDAD_ERP_ACTIVOS_FIJOS; el activo es de la empresa |
 | erp | validarPlantillaDeAsiento | ERP de la empresa: lo acota CONTABILIDAD_ERP_REPORTES; la plantilla no tiene titular |
 | garantia | devolverFondo | retirada (410 incondicional, AP-CU29-06): el controlador lanza antes de leer nada; la dispara el sistema |
+| grupos | resolverAdmision | decision de BACKOFFICE (ADMIN_PLATAFORMA) sobre la bandeja de todos los grupos; la regla propia (no decide la suya) la prueba CU68AceptarIngresoTest#backofficeNoDecideLaSuya |
+| grupos | sustituirAdministrador | decision de BACKOFFICE (ADMIN_PLATAFORMA) sobre cualquier grupo: es la salida cuando el administrador no responde |
 | grupos | consultarPaqueteDelSorteo | @Publico CU-61: el paquete del sorteo es publico por diseno |
+| identidad | actualizarUsuarioInterno | usuario INTERNO de la empresa; sin titular externo: lo acota USUARIOS_INTERNOS_GESTIONAR |
+| identidad | desbloquearUsuarioInterno | usuario INTERNO de la empresa; sin titular externo: lo acota USUARIOS_INTERNOS_GESTIONAR |
+| identidad | editarRol | rol del catalogo interno de la empresa; lo acota ROLES_INTERNOS_GESTIONAR |
+| identidad | retirarRol | rol del catalogo interno de la empresa; lo acota ROLES_INTERNOS_GESTIONAR |
+| identidad | revocarAccesoDeSocio | llamada de SERVICIO (SERVICIO_PUBLICIDAD): ningun participante la invoca |
 | inversiones | verProductoDeInversion | catalogo de productos: el mismo para toda persona con BILLETERA_VER (CU-120) |
 | tarifas | proponerVersionDeParametro | parametro del tarifario de la empresa: lo acota TARIFARIO_ADMINISTRAR; sin titular |
 | tarifas | consultarTarifarioVigente | tarifa vigente por codigo: dato comun de la empresa, sin titular (BILLETERA_VER) |

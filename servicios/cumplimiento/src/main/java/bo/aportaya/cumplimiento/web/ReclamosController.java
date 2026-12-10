@@ -3,7 +3,6 @@ package bo.aportaya.cumplimiento.web;
 import bo.aportaya.cumplimiento.aplicacion.CU52AtenderReclamo;
 import bo.aportaya.cumplimiento.aplicacion.ConsultarBandejaDeReclamos;
 import bo.aportaya.cumplimiento.aplicacion.ConsultarEfectoDelReclamo;
-import bo.aportaya.cumplimiento.aplicacion.IngresoPropioDeReclamo;
 import bo.aportaya.cumplimiento.web.generado.ReclamosApi;
 import bo.aportaya.cumplimiento.web.generado.modelo.CasoDeReclamo;
 import bo.aportaya.cumplimiento.web.generado.modelo.EfectoDeReclamos;
@@ -39,26 +38,53 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 public class ReclamosController implements ReclamosApi {
 
-    /** El punto de reclamo del canal APP (semilla `08-gobierno-y-licencia`). */
-    private static final String PUNTO_DE_LA_APP = "PR-APP";
-
     private final ConsultarEfectoDelReclamo efecto;
     private final ConsultarBandejaDeReclamos bandeja;
     private final CU52AtenderReclamo cu52;
-    private final IngresoPropioDeReclamo ingresoPropio;
     private final SesionDeLaPeticion sesion;
 
     public ReclamosController(
             ConsultarEfectoDelReclamo efecto,
             ConsultarBandejaDeReclamos bandeja,
             CU52AtenderReclamo cu52,
-            IngresoPropioDeReclamo ingresoPropio,
             SesionDeLaPeticion sesion) {
         this.efecto = efecto;
         this.bandeja = bandeja;
         this.cu52 = cu52;
-        this.ingresoPropio = ingresoPropio;
         this.sesion = sesion;
+    }
+
+    /**
+     * El reclamo de quien lo hace (H3.S7.M1). La persona es la del token: el cuerpo no trae {@code usuarioId}, asi que
+     * nadie reclama a nombre de otro. Un importe exige su moneda (no se supone BOB, regla 91.1.2).
+     */
+    @Override
+    @Permiso("PARTICIPANTE")
+    public ResponseEntity<SalidaReclamoPropio> ingresarReclamoPropio(UUID idempotencyKey, EntradaReclamoPropio cuerpo) {
+        var ctx = sesion.actual();
+        Traza.marcarCasoDeUso("CU-52", "propio");
+        if (cuerpo.getMontoReclamado() != null && cuerpo.getMoneda() == null) {
+            throw new ErrorDeNegocio(CodigoError.de(52, 9), "Un importe se reclama con su moneda.");
+        }
+        var entrada = new CU52AtenderReclamo.EntradaReclamo(
+                ctx.usuarioId(),
+                "PR-" + cuerpo.getCanalIngreso().getValue(),
+                cuerpo.getCategoria().getValue(),
+                cuerpo.getProducto(),
+                cuerpo.getMontoReclamado() == null ? null : new BigDecimal(cuerpo.getMontoReclamado()),
+                cuerpo.getDescripcion(),
+                cuerpo.getCanalIngreso().getValue(),
+                cuerpo.getMoneda() == null ? null : cuerpo.getMoneda().getValue());
+        // La clave es de ESTA persona: dos personas pueden mandar la misma sin pisarse (identidad = usuario + clave).
+        var ingreso = cu52.ingresar(entrada, ctx.usuarioId() + ":" + idempotencyKey, ctx);
+
+        var salida = new SalidaReclamoPropio();
+        salida.setReclamoId(ingreso.salida().reclamoId());
+        salida.setCodigo(ingreso.salida().codigo());
+        salida.setEstado(SalidaReclamoPropio.EstadoEnum.INGRESADO);
+        salida.setPlazoRespuesta(ingreso.salida().plazoRespuesta());
+        salida.setDiasHabilesPlazo(ingreso.salida().diasHabilesPlazo());
+        return ResponseEntity.status(ingreso.repetido() ? 200 : 201).body(salida);
     }
 
     // La cola del Punto de Reclamo: sin texto ni persona, por eso alcanza RECLAMO_VER.
@@ -81,39 +107,6 @@ public class ReclamosController implements ReclamosApi {
     public ResponseEntity<FichaDeReclamo> consultarReclamo(UUID reclamoId) {
         Traza.marcarCasoDeUso("CU-52", reclamoId.toString());
         return ResponseEntity.ok(MapeoDeReclamos.ficha(bandeja.ficha(reclamoId, sesion.actual())));
-    }
-
-    // H3.S7.M1: la persona reclama algo propio. La persona es la del token, no la del cuerpo.
-    @Override
-    @Permiso("PARTICIPANTE")
-    public ResponseEntity<SalidaReclamoPropio> ingresarReclamoPropio(UUID idempotencyKey, EntradaReclamoPropio cuerpo) {
-        Traza.marcarCasoDeUso("CU-52", "ingreso-propio");
-        var ctx = sesion.actual();
-        // AP-CU52-08: un monto sin moneda es ambiguo (A-7); desde la app no se admite.
-        if (cuerpo.getMontoReclamado() != null && cuerpo.getMoneda() == null) {
-            throw new ErrorDeNegocio(CodigoError.de(52, 8), "Un monto reclamado necesita su moneda.");
-        }
-        var ingreso = ingresoPropio.ingresar(
-                new CU52AtenderReclamo.EntradaReclamo(
-                        ctx.usuarioId(),
-                        PUNTO_DE_LA_APP,
-                        cuerpo.getCategoria().getValue(),
-                        cuerpo.getProducto(),
-                        cuerpo.getMontoReclamado() == null ? null : new BigDecimal(cuerpo.getMontoReclamado()),
-                        cuerpo.getDescripcion(),
-                        "APP",
-                        cuerpo.getMoneda()),
-                ctx);
-        var salida = ingreso.reclamo();
-
-        var respuesta = new SalidaReclamoPropio();
-        respuesta.setReclamoId(salida.reclamoId());
-        respuesta.setCodigo(salida.codigo());
-        respuesta.setEstado(SalidaReclamoPropio.EstadoEnum.fromValue(salida.estado()));
-        respuesta.setPlazoRespuesta(salida.plazoRespuesta());
-        respuesta.setDiasHabilesPlazo(salida.diasHabilesPlazo());
-        // 201 al crear; el reintento del mismo envio devuelve 200 con el mismo id.
-        return ResponseEntity.status(ingreso.repetido() ? 200 : 201).body(respuesta);
     }
 
     @Override

@@ -225,6 +225,17 @@ CREATE INDEX IF NOT EXISTS ix_reclamo_cliente_plazo_respuesta
 CREATE INDEX IF NOT EXISTS ix_reclamo_cliente_incluido_en_reporte_mensual
   ON cumplimiento.reclamo_cliente (incluido_en_reporte_mensual);
 
+DO $nnd$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
+              JOIN pg_namespace n ON n.oid = c.relnamespace
+             WHERE n.nspname = 'cumplimiento' AND c.relname = 'uq_reclamo_cliente_clave_idempotencia'
+               AND i.indnullsnotdistinct) THEN
+    DROP INDEX cumplimiento.uq_reclamo_cliente_clave_idempotencia;
+  END IF;
+END $nnd$;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_reclamo_cliente_clave_idempotencia
+  ON cumplimiento.reclamo_cliente (clave_idempotencia);
+
 CREATE INDEX IF NOT EXISTS ix_reclamo_cliente_conservar_hasta
   ON cumplimiento.reclamo_cliente (conservar_hasta);
 

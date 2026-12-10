@@ -26,7 +26,7 @@ abstract class BaseDeEventosDeAsientos extends BaseDeCU24 {
     static void armarConsumo() {
         for (String moneda : List.of("BOB", "USD")) {
             String sufijo = UUID.randomUUID().toString().substring(0, 6);
-            for (String logica : List.of("CAJA_EMPRESA", "RESERVA_RESPALDO", "POZO_GRUPO")) {
+            for (String logica : List.of("CAJA_EMPRESA", "FONDO_DE_GARANTIA", "POZO_GRUPO")) {
                 String codigo = "L." + logica.substring(0, 3) + "." + moneda + "." + sufijo;
                 fixtura.cuentaDeMovimiento(codigo, "ACTIVO", "DEUDORA", moneda);
                 MAPEO.put(logica + "." + moneda, codigo);

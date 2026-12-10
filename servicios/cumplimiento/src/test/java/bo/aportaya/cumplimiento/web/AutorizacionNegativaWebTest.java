@@ -87,10 +87,6 @@ class AutorizacionNegativaWebTest {
     @MockitoBean
     private CU52AtenderReclamo cu52;
 
-    // H3.S7.M1: el controlador de reclamos tambien recibe el ingreso propio.
-    @MockitoBean
-    private bo.aportaya.cumplimiento.aplicacion.IngresoPropioDeReclamo ingresoPropio;
-
     /** Ruta, y los roles que NO deben poder usarla (ninguno tiene el permiso de la ruta). */
     static Stream<Arguments> rutasDeFuncion() {
         return Stream.of(

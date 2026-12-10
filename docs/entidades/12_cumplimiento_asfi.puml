@@ -1485,6 +1485,7 @@ entity "reclamo_cliente" as reclamo {
   resultado : VARCHAR(15) <<CK, NULL>>
   respuesta : TEXT <<NULL>>
   incluido_en_reporte_mensual : CHAR(7) <<NULL, IDX>>
+  clave_idempotencia : VARCHAR(100) <<UQ, NULL>>
   conservar_hasta : DATE <<IDX>>
 }
 

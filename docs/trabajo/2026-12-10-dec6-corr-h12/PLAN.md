@@ -36,7 +36,7 @@
 | H2.S1.M1 | `transparencia`: BOLA real en `revocarCertificado` + 4 huecos | ajeno no revoca; huecos 4→0 | `CU75RechazosTest` 7/7 (falla sin el arreglo), `ReputacionControllerWebTest` verde → `evidencia/h2s1m1-transparencia-bola-certificado.txt` | HECHO |
 | H2.S1.M2 | `tarifas`: 403/401 por permiso en 5 operaciones sin titular | huecos 5→1 | `./gradlew :servicios:tarifas:webTest` BUILD SUCCESSFUL | HECHO |
 | H2.S1.M3 | `grupos`: BOLA real en `consultarActividad` (CU-16) | otra persona sin `BILLETERA_VER_TERCEROS` → 403 | `ActividadEnGruposWebTest` 5 tests → `evidencia/h2s1m1-grupos-actividad-bola.txt` | HECHO |
-| H2.S1.M4 | Resto de huecos (67): `publicidad` 21, `identidad` 13, `conversaciones` 8, `erp`/`cumplimiento`/`auditoria` 5 c/u, `grupos` 7, `organizador` 2, `tarifas` 1, `transparencia` 0 | tope en 0 | `verificar_matriz_negativa.py` | A MEDIAS — Qué anda: 76→67 y dos BOLA reales corregidos. Qué no anda: 67 huecos; varios ya tienen la prueba tras un helper que el escáner estático no reconoce (`descargarExportacion` valida solicitante en `CU58DescargarExportacion`; `conversaciones` usa `ConversacionNoVisible`). Qué falta: escribir/etiquetar esas pruebas, empezando por `publicidad`, `identidad` y `conversaciones`. Dónde quedó: rama de este plan, compila. |
+| H2.S1.M4 | Resto de huecos (67): `publicidad` 21, `identidad` 13, `conversaciones` 8, `erp`/`cumplimiento`/`auditoria` 5 c/u, `grupos` 7, `organizador` 2, `tarifas` 1, `transparencia` 0 | tope en 0 | `verificar_matriz_negativa.py` | A MEDIAS · 2026-12-10 (dec7). Huecos 67→16, ver `../2026-12-10-dec7-corr-h12/PLAN.md` H1.S1.M2. Siguen: `publicidad` 12, `organizador` 2, `grupos` 1, `auditoria` 1. |
 
 ## H3 — Lecturas de dueño (H1.S2.M2 del plan de correcciones)
 | ID | Microtarea | CA | DoD | Estado |
@@ -46,7 +46,7 @@
 ## H4 — Cuenta 9.x y aprobaciones (H2.S1.M3/M8/M9 del plan de correcciones)
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H4.S1.M1 | Renombrar `RESERVA_RESPALDO` y retirar 9.x | cuenta propia del fondo | grep + suites | A MEDIAS — Qué anda: decisión S3 registrada. Qué no anda: la cuenta sigue. Qué falta: que H3.S3.M1/M4 definan la cuenta del fondo en el plan de cuentas (97.5.4: no se inventa); luego renombrar en `DestinoDelCobro`, `AsientoDeEntrega`, `AsientoDeDevolucionDelFondo`, `application.yml`, semillas y `generar_compose.py`. Dónde quedó: sin cambios de código. |
+| H4.S1.M1 | Renombrar `RESERVA_RESPALDO` y retirar 9.x | cuenta propia del fondo | grep + suites | A MEDIAS · 2026-12-10 (dec7). La cuenta lógica `RESERVA_RESPALDO` ya se renombró a `FONDO_DE_GARANTIA` (supuesto S3 a confirmar con Pablo; 62 pruebas, 0 fallos). Falta retirar el flujo viejo del recargo (`DestinoDelCobro.FONDO_GARANTIA`) cuando exista el consumidor del modelo A. |
 
 ## H5 — Organizador (H2.S1.M6 del plan de correcciones; H2.S1.M2/H4.S1.M2 de dec2-organizador)
 | ID | Microtarea | CA | DoD | Estado |

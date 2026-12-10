@@ -171,7 +171,7 @@ class CU24SemillasTest extends BaseDeCU24 {
                         .put("haber", "0.00")
                         .put("moneda", moneda);
                 partidas.addObject()
-                        .put("cuenta", "RESERVA_RESPALDO")
+                        .put("cuenta", "FONDO_DE_GARANTIA")
                         .put("debe", "0.00")
                         .put("haber", "250.00")
                         .put("moneda", moneda);

@@ -80,7 +80,8 @@ public class CU30CotizarComision {
     public SalidaCotizacion cotizar(EntradaCotizacion entrada, ContextoSesion ctx) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
 
-        // AP-CU30-06 (H3.S8.M3): la comision es un porcentaje unico sobre la cuota. Un descuento que no
+        // AP-CU30-06 · D21 (H3.S8.M3): la comision es un porcentaje unico sobre la cuota, sin que mande quien llama. Un
+        // descuento que no
         // viene de un segmento resuelto por CU-36 (precio diferenciado, criterio vigente de la boveda) es
         // una promocion o exencion ad hoc, y se rechaza antes de tocar la base. Ambiguedad registrada: si
         // los segmentos tambien deben irse, es decision de Pablo (reporte, dec7-corrimp-b).
