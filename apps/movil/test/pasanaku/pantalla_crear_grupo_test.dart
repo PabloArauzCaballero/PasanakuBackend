@@ -10,6 +10,7 @@ import 'package:http_mock_adapter/http_mock_adapter.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/dominio/cu20_crear_grupo.dart';
 
 import '../comun.dart';
+import 'ayudas_crear_grupo.dart';
 
 /// Hallazgo del carril H (prueba en emulador): «Crear grupo» no se habilitaba nunca,
 /// porque `completo` exigía una fecha de inicio que el formulario no pregunta y que solo
@@ -39,8 +40,10 @@ void main() {
     },
   );
 
-  Boton boton(WidgetTester tester) =>
-      tester.widget<Boton>(find.widgetWithText(Boton, 'Crear grupo'));
+  // El asistente (H6.S2.M3): el botón que avanza desde el primer paso es «Continuar»; el
+  // que crea el grupo está en el tercero. Las dos reglas (nombre y monto) se prueban en el primero.
+  Boton boton(WidgetTester tester, {String texto = 'Continuar'}) =>
+      tester.widget<Boton>(find.widgetWithText(Boton, texto));
 
   testWidgets('sin monto el botón sigue apagado', (tester) async {
     final (:dio, :adaptador) = dioSimulado();
@@ -87,6 +90,8 @@ void main() {
       await tester.pump();
 
       expect(boton(tester).onPressed, isNotNull);
+      await siguientePaso(tester, veces: 2);
+      expect(boton(tester, texto: 'Crear grupo').onPressed, isNotNull);
       await tester.tap(find.widgetWithText(Boton, 'Crear grupo'));
       await asentar(tester);
 
@@ -128,6 +133,7 @@ void main() {
       await tester.enterText(campos.at(0), 'Grupo de prueba');
       await tester.enterText(campos.at(1), '100,00');
       await tester.pump();
+      await siguientePaso(tester, veces: 2);
       await tester.tap(find.widgetWithText(Boton, 'Crear grupo'));
       await asentar(tester);
       expect(find.widgetWithText(Boton, 'Crear grupo'), findsNothing);
@@ -138,7 +144,8 @@ void main() {
       await asentar(tester);
       await tester.pump();
 
-      expect(find.widgetWithText(Boton, 'Crear grupo'), findsOneWidget);
+      // Vuelve al primer paso, con el formulario vacío.
+      expect(find.widgetWithText(Boton, 'Continuar'), findsOneWidget);
       expect(find.text('Grupo de prueba'), findsNothing);
     },
   );
@@ -180,18 +187,93 @@ void main() {
       await tester.enterText(campos.at(0), 'Grupo de prueba');
       await tester.enterText(campos.at(1), '100,00');
       await tester.pump();
+      await siguientePaso(tester, veces: 2);
       await tester.tap(find.widgetWithText(Boton, 'Crear grupo'));
       await asentar(tester);
 
       expect(find.textContaining('todavía no está disponible'), findsOneWidget);
       expect(find.textContaining('traza-h3'), findsOneWidget);
+      expect(boton(tester, texto: 'Crear grupo').onPressed, isNotNull);
+      // Lo escrito en el primer paso sigue ahí cuando se vuelve a él.
+      await pasoAnterior(tester);
+      await pasoAnterior(tester);
       expect(
         find.byWidgetPredicate(
           (w) => w is EditableText && w.controller.text == 'Grupo de prueba',
         ),
         findsOneWidget,
       );
-      expect(boton(tester).onPressed, isNotNull);
+      expect(find.text('100,00'), findsOneWidget);
+    },
+  );
+
+  // H6.S2.M3 · el asistente de tres pasos.
+  testWidgets(
+    'correcto: cada paso se nombra en la barra y el aporte es protagonista al final',
+    (tester) async {
+      final (:dio, :adaptador) = dioSimulado();
+      await tester.pumpWidget(conApp(const PantallaCrearGrupo(), dio: dio));
+      await asentar(tester);
+      expect(find.text('Paso 1 de 3 · Nombre y aporte'), findsOneWidget);
+      final campos = find.byType(EditableText);
+      await tester.enterText(campos.at(0), 'Grupo de prueba');
+      await tester.enterText(campos.at(1), '100,00');
+      await tester.pump();
+      await siguientePaso(tester);
+      expect(
+        find.text('Paso 2 de 3 · Cuándo y cuántas personas'),
+        findsOneWidget,
+      );
+      await siguientePaso(tester);
+      expect(find.text('Paso 3 de 3 · Revisá y creá'), findsOneWidget);
+      expect(find.text('Aporte de cada persona'), findsOneWidget);
+      expect(find.text('Bs 100,00'), findsWidgets);
+    },
+  );
+
+  testWidgets(
+    'límite: «Atrás» y el atrás del sistema vuelven un paso sin perder lo escrito',
+    (tester) async {
+      final (:dio, :adaptador) = dioSimulado();
+      await tester.pumpWidget(conApp(const PantallaCrearGrupo(), dio: dio));
+      await asentar(tester);
+      final campos = find.byType(EditableText);
+      await tester.enterText(campos.at(0), 'Grupo de prueba');
+      await tester.enterText(campos.at(1), '250,50');
+      await tester.pump();
+      await siguientePaso(tester, veces: 2);
+      expect(find.text('Paso 3 de 3 · Revisá y creá'), findsOneWidget);
+
+      await pasoAnterior(tester);
+      expect(
+        find.text('Paso 2 de 3 · Cuándo y cuántas personas'),
+        findsOneWidget,
+      );
+
+      // El gesto de atrás del sistema hace lo mismo que el botón, en vez de salir de la pantalla.
+      await tester.binding.handlePopRoute();
+      await asentar(tester);
+      expect(find.text('Paso 1 de 3 · Nombre y aporte'), findsOneWidget);
+      expect(find.text('Grupo de prueba'), findsWidgets);
+      expect(find.text('250,50'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'inválido: sin nombre ni monto no se avanza y el botón dice por qué',
+    (tester) async {
+      final (:dio, :adaptador) = dioSimulado();
+      await tester.pumpWidget(conApp(const PantallaCrearGrupo(), dio: dio));
+      await asentar(tester);
+      final continuar = boton(tester);
+      expect(continuar.onPressed, isNull);
+      expect(continuar.motivoDeBloqueo, contains('nombre de 3 letras'));
+      await tester.tap(
+        find.widgetWithText(Boton, 'Continuar'),
+        warnIfMissed: false,
+      );
+      await asentar(tester);
+      expect(find.text('Paso 1 de 3 · Nombre y aporte'), findsOneWidget);
     },
   );
 }

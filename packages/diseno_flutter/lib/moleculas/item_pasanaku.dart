@@ -13,6 +13,9 @@ import '../tokens/tokens.dart';
 ///
 /// Con `turnos` + `cobrados` la persona reconoce su rueda antes de leer el nombre; con
 /// `miembros` ve quiénes están. Ambos son opcionales: sin ellos, es la fila de siempre.
+/// Ancho útil de la tarjeta por debajo del cual el estado baja debajo del rol.
+const double _anchoParaEstadoAlLado = 320;
+
 class ItemPasanaku extends StatelessWidget {
   const ItemPasanaku({
     super.key,
@@ -53,38 +56,54 @@ class ItemPasanaku extends StatelessWidget {
     return Tarjeta(
       onTap: onTap,
       etiqueta: 'Grupo $nombre, $estado',
-      child: Row(
-        children: [
-          if (turnos != null)
-            Rueda(
-              turnos: turnos!,
-              cobrados: cobrados,
-              miTurno: miTurno,
-              diametro: Espacio.s7,
-            )
-          else
-            Avatar(nombre: nombre),
-          const SizedBox(width: Espacio.s3),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(nombre, style: texto.titleMedium?.copyWith(color: t.text)),
-                Text(rol, style: texto.bodySmall?.copyWith(color: t.text3)),
-                const SizedBox(height: Espacio.s2),
-                Progreso(valor: avance, etiqueta: 'Avance del ciclo'),
-                if (miembros.isNotEmpty) ...[
-                  const SizedBox(height: Espacio.s2),
-                  AvataresApilados(nombres: miembros, tamano: Espacio.s5),
-                ],
+      // Con poco ancho el estado baja debajo del rol: al lado le quitaba la mitad del ancho al
+      // texto y «Participás en este grupo» se partía por la mitad de la palabra (visto en 360 dp,
+      // recorrido web dec5). Con ancho de sobra sigue al lado, como siempre.
+      child: LayoutBuilder(
+        builder: (context, caja) {
+          final estadoAbajo = caja.maxWidth < _anchoParaEstadoAlLado;
+          final chip = ChipEstado(texto: estado, tono: tono);
+          return Row(
+            children: [
+              if (turnos != null)
+                Rueda(
+                  turnos: turnos!,
+                  cobrados: cobrados,
+                  miTurno: miTurno,
+                  diametro: Espacio.s7,
+                )
+              else
+                Avatar(nombre: nombre),
+              const SizedBox(width: Espacio.s3),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      nombre,
+                      style: texto.titleMedium?.copyWith(color: t.text),
+                    ),
+                    Text(rol, style: texto.bodySmall?.copyWith(color: t.text3)),
+                    if (estadoAbajo) ...[
+                      const SizedBox(height: Espacio.s2),
+                      chip,
+                    ],
+                    const SizedBox(height: Espacio.s2),
+                    Progreso(valor: avance, etiqueta: 'Avance del ciclo'),
+                    if (miembros.isNotEmpty) ...[
+                      const SizedBox(height: Espacio.s2),
+                      AvataresApilados(nombres: miembros, tamano: Espacio.s5),
+                    ],
+                  ],
+                ),
+              ),
+              if (!estadoAbajo) ...[
+                const SizedBox(width: Espacio.s3),
+                Flexible(child: chip),
               ],
-            ),
-          ),
-          const SizedBox(width: Espacio.s3),
-          Flexible(
-            child: ChipEstado(texto: estado, tono: tono),
-          ),
-        ],
+            ],
+          );
+        },
       ),
     );
   }

@@ -81,4 +81,67 @@ void main() {
     await tester.tap(find.byType(ItemPasanaku));
     expect(toques, 1);
   });
+
+  // Recorrido web dec5: en 360 dp el estado al lado partía «Participás» por la mitad de la palabra.
+  void ancho(WidgetTester tester, double w) {
+    tester.view.physicalSize = Size(w, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+  }
+
+  testWidgets(
+    'correcto: con ancho de sobra (412 dp) el estado va al lado del nombre',
+    (tester) async {
+      ancho(tester, 412);
+      await tester.pumpWidget(conTema(tarjeta(turnos: 10)));
+      final nombre = tester.getTopLeft(find.text('La Ramada'));
+      final chip = tester.getTopLeft(find.text('Al día'));
+      expect(chip.dx, greaterThan(nombre.dx));
+      expect(
+        chip.dy,
+        lessThan(tester.getBottomLeft(find.text('Organiza Rosa A.')).dy),
+      );
+    },
+  );
+
+  testWidgets('límite: con poco ancho (360 dp) el estado baja debajo del rol', (
+    tester,
+  ) async {
+    ancho(tester, 360);
+    await tester.pumpWidget(conTema(tarjeta(turnos: 10)));
+    final rol = tester.getBottomLeft(find.text('Organiza Rosa A.'));
+    final chip = tester.getTopLeft(find.text('Al día'));
+    expect(chip.dy, greaterThanOrEqualTo(rol.dy));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('inválido: un estado largo a 360 dp no parte el texto del rol', (
+    tester,
+  ) async {
+    ancho(tester, 360);
+    await tester.pumpWidget(
+      conTema(
+        ItemPasanaku(
+          nombre: 'Grupo',
+          rol: 'Participás en este grupo',
+          avance: 0,
+          estado: 'Estado no disponible',
+          turnos: 10,
+          onTap: () {},
+        ),
+      ),
+    );
+    // La columna del texto conserva casi todo el ancho (la tarjeta mide ~296 dp de ancho útil, la
+    // rueda ~48): al lado, el chip le dejaba la mitad (≈ 118 dp) y el rol se partía por la mitad
+    // de la palabra. La fuente de pruebas mide más ancho que la real, por eso se mide la columna
+    // y no el alto del texto.
+    final columna = find
+        .ancestor(
+          of: find.text('Participás en este grupo'),
+          matching: find.byType(Column),
+        )
+        .first;
+    expect(tester.getSize(columna).width, greaterThan(200));
+    expect(tester.takeException(), isNull);
+  });
 }
