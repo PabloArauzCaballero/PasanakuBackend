@@ -1,0 +1,4 @@
+('bo.aportaya.organizador.CUAdministradorDelGrupoTest', '5', '0', '0', '0')
+('bo.aportaya.organizador.web.AdministracionDelGrupoWebTest', '4', '0', '0', '0')
+('bo.aportaya.organizador.infraestructura.AdministracionPorHttpTest', '5', '0', '0', '0')
+('bo.aportaya.publicidad.web.VerificacionDeSocioWebTest', '4', '0', '0', '0')

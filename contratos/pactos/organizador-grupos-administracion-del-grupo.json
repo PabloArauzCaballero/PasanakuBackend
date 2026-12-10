@@ -1,0 +1,28 @@
+{
+  "consumidor": "organizador",
+  "productor": "grupos",
+  "version": 1,
+  "descripcion": "Pacto dirigido por el consumidor (H1.S1.M2, BOLA, 2026-12-10): antes de programar una tarea automatizada de un grupo, aprobarla o anotar su ejecucion, organizador le pregunta a grupos si QUIEN LLAMA administra ESE grupo, con el token de esa persona. Reutiliza la operacion listarMisParticipaciones de grupos.yaml (GET /grupos/participaciones, solo lo propio) y lee unicamente grupoId y esOrganizador; no se agrego ningun endpoint a grupos. El consumidor es el cliente REAL AdministracionPorHttp; su prueba (AdministracionPorHttpTest) sirve estos ejemplos desde un servidor HTTP del JDK y compara los campos con el OpenAPI real de grupos. Toda respuesta que no sea un 200 legible se trata como 'no respondio': organizador responde 503 reintentable (AP-CU96-06) y no hace nada (falla cerrado); una lista sin ese grupo, o con el grupo sin esOrganizador, es 404 (AP-CU96-05, el mismo que un recurso inexistente). NO existe todavia una prueba contra el proceso real de grupos.",
+  "identidades": {
+    "PARTICIPANTE": "Authorization: Bearer <token de quien llama>; el consumidor lo propaga tal cual y grupos toma de el a quien pregunta"
+  },
+  "interacciones": [
+    {
+      "id": "administra",
+      "peticion": { "metodo": "GET", "ruta": "/grupos/participaciones", "identidad": "PARTICIPANTE" },
+      "respuesta": {
+        "estado": 200,
+        "campos": ["grupoId", "participanteId", "estado", "esOrganizador"],
+        "ejemplo": [
+          { "grupoId": "a2000000-0000-4000-8000-000000000001", "participanteId": "a2000000-0000-4000-8000-0000000000aa", "estado": "ACTIVO", "nombreDelGrupo": "Grupo sintetico", "montoAporte": "100.00", "moneda": "BOB", "esOrganizador": true },
+          { "grupoId": "a2000000-0000-4000-8000-000000000002", "participanteId": "a2000000-0000-4000-8000-0000000000bb", "estado": "ACTIVO", "nombreDelGrupo": null, "montoAporte": null, "moneda": null, "esOrganizador": false }
+        ]
+      }
+    },
+    {
+      "id": "no-administra",
+      "peticion": { "metodo": "GET", "ruta": "/grupos/participaciones", "identidad": "PARTICIPANTE" },
+      "respuesta": { "estado": 200, "campos": [], "ejemplo": [], "consecuencia": "organizador responde 404 y no ejecuta nada" }
+    }
+  ]
+}

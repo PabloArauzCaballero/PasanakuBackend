@@ -105,6 +105,11 @@ VINCULOS_DECLARADOS: dict[tuple[str, str], tuple[str, str]] = {
     ("publicidad", "listarResenasDelPortal"): ("CU141RechazosTest.java", "listarInvisible"),
     ("publicidad", "sugerirAlSocio"): ("CU142RechazosTest.java", "socioNoActivo"),
     ("publicidad", "subirDocumentoDeSocio"): ("CU143DocumentosDelExpedienteTest.java", "expedienteAjeno"),
+    # H1.S1.M2: el guardia de propiedad del grupo de la tarea (PostgreSQL real, tres niveles) y su 404/503 por la web.
+    ("organizador", "aprobarTarea"): ("CUAdministradorDelGrupoTest.java", "tareaDeOtroGrupo"),
+    ("organizador", "anotarEjecucion"): ("CUAdministradorDelGrupoTest.java", "tareaDeOtroGrupo"),
+    # H1.S1.M2: verificar un socio es de Operaciones; su representante (ANUNCIANTE) y otros roles reciben 403 y el caso de uso no se toca.
+    ("publicidad", "verificarSocioComercial"): ("VerificacionDeSocioWebTest.java", "socioAjeno"),
 }
 
 EXCEPCIONES: dict[tuple[str, str], str] = {

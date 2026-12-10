@@ -443,7 +443,7 @@
           ],
           "variable": []
         },
-        "description": "## Programar una tarea automatizada\n\nUna tarea por clave de idempotencia (R-ORG-07). La clave es determinista —regla, grupo y minuto—: si dependiera del reloj de la corrida, cada reintento del planificador generaria una tarea nueva.\n\n| | |\n| --- | --- |\n| **Servicio** | `organizador` |\n| **Operacion** | `programarTarea` |\n| **Ruta** | `POST /api/v1/automatizacion/tareas` |\n| **Permiso** | `ORGANIZADOR` |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Programar una tarea automatizada\n\nUna tarea por clave de idempotencia (R-ORG-07). La clave es determinista —regla, grupo y minuto—: si dependiera del reloj de la corrida, cada reintento del planificador generaria una tarea nueva.\n\n| | |\n| --- | --- |\n| **Servicio** | `organizador` |\n| **Operacion** | `programarTarea` |\n| **Ruta** | `POST /api/v1/automatizacion/tareas` |\n| **Permiso** | `ORGANIZADOR` |\n| **Respuestas** | `201`, `422`, `404`, `503` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"reglaId\": \"{{reglaId}}\",\n  \"grupoId\": \"{{grupoId}}\",\n  \"programadaPara\": \"{{momento_ahora}}\"\n}",
@@ -462,7 +462,7 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [201, 422];",
+              "const esperadas = [201, 404, 422, 503];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",
@@ -526,7 +526,7 @@
             }
           ]
         },
-        "description": "## La confirmacion humana que exige una accion sensible\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `organizador` |\n| **Operacion** | `aprobarTarea` |\n| **Ruta** | `POST /api/v1/automatizacion/tareas/{tareaId}/aprobacion` |\n| **Permiso** | `ORGANIZADOR` |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## La confirmacion humana que exige una accion sensible\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `organizador` |\n| **Operacion** | `aprobarTarea` |\n| **Ruta** | `POST /api/v1/automatizacion/tareas/{tareaId}/aprobacion` |\n| **Permiso** | `ORGANIZADOR` |\n| **Respuestas** | `200`, `422`, `404`, `503` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -536,7 +536,7 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [200, 422];",
+              "const esperadas = [200, 404, 422, 503];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",
@@ -604,7 +604,7 @@
             }
           ]
         },
-        "description": "## Registrar el resultado de una ejecucion\n\nLa accion real la ejecuta el servicio dueno del efecto; aca se registra que paso. Ejecutarla desde este servicio seria escribir esquemas ajenos (invariante 11).\n\n| | |\n| --- | --- |\n| **Servicio** | `organizador` |\n| **Operacion** | `anotarEjecucion` |\n| **Ruta** | `POST /api/v1/automatizacion/tareas/{tareaId}/ejecuciones` |\n| **Permiso** | `ORGANIZADOR` |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Registrar el resultado de una ejecucion\n\nLa accion real la ejecuta el servicio dueno del efecto; aca se registra que paso. Ejecutarla desde este servicio seria escribir esquemas ajenos (invariante 11).\n\n| | |\n| --- | --- |\n| **Servicio** | `organizador` |\n| **Operacion** | `anotarEjecucion` |\n| **Ruta** | `POST /api/v1/automatizacion/tareas/{tareaId}/ejecuciones` |\n| **Permiso** | `ORGANIZADOR` |\n| **Respuestas** | `200`, `422`, `404`, `503` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"iniciada\": \"{{momento_ahora}}\",\n  \"resultado\": \"EXITO\",\n  \"registrosAfectados\": 0,\n  \"detalleJson\": \"detalleJson-de-prueba\",\n  \"mensajeError\": \"mensajeError-de-prueba\"\n}",
@@ -623,7 +623,7 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [200, 422];",
+              "const esperadas = [200, 404, 422, 503];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",

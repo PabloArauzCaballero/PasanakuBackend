@@ -1,5 +1,6 @@
 package bo.aportaya.organizador.web;
 
+import bo.aportaya.organizador.aplicacion.AdministradorDelGrupo;
 import bo.aportaya.organizador.aplicacion.CU93SancionarOrganizador;
 import bo.aportaya.organizador.aplicacion.CU95DefinirAutomatizacion;
 import bo.aportaya.organizador.aplicacion.CU96EjecutarTarea;
@@ -34,4 +35,7 @@ class SeguridadWebTest extends SabanaDeSeguridadWeb {
 
     @MockitoBean
     private CU96EjecutarTarea cu96EjecutarTarea;
+
+    @MockitoBean
+    private AdministradorDelGrupo administradorDelGrupo;
 }
