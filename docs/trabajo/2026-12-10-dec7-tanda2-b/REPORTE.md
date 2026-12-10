@@ -82,3 +82,6 @@ verificar_boveda: TODO OK · verificar_criterios: sin divergencias · verificar_
 ```
 ### No cubierto
 Otros servicios (solo se regeneraron sus catálogos/postman), E2E del backoffice, CI remoto.
+
+### Corrección tras el CI (semillas)
+El job «Esquema, semillas y prueba de humo» falló: la semilla de roles de dev traía la asignación FINANCE_MANAGER→RETIRO_APROBAR, permiso que esta rama retira (`permiso_id` nulo en `rol_permiso`). Se quitó de la fuente `infra/seeders/minimos/10-roles-y-permisos.json` y se regeneró el SQL. `sembrar.sql` aplicado dos veces sobre la base 5433: rc=0 y rc=0.

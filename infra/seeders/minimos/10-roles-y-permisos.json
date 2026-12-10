@@ -3639,16 +3639,6 @@
           },
           "permiso_id": {
             "$ref": "permiso",
-            "codigo": "RETIRO_APROBAR"
-          }
-        },
-        {
-          "rol_id": {
-            "$ref": "rol",
-            "codigo": "FINANCE_MANAGER"
-          },
-          "permiso_id": {
-            "$ref": "permiso",
             "codigo": "ENTREGA_EJECUTAR"
           }
         },

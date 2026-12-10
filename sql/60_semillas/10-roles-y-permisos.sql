@@ -389,7 +389,6 @@ INSERT INTO rol_permiso (rol_id, permiso_id) VALUES
   ((SELECT id FROM rol WHERE codigo = 'COMPLIANCE_ANALYST'), (SELECT id FROM permiso WHERE codigo = 'CUMPLIMIENTO_EVALUAR')),
   ((SELECT id FROM rol WHERE codigo = 'COMPLIANCE_ANALYST'), (SELECT id FROM permiso WHERE codigo = 'INCUMPLIMIENTO_RESOLVER')),
   ((SELECT id FROM rol WHERE codigo = 'COMPLIANCE_ANALYST'), (SELECT id FROM permiso WHERE codigo = 'CUMPLIMIENTO_CASOS')),
-  ((SELECT id FROM rol WHERE codigo = 'FINANCE_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'RETIRO_APROBAR')),
   ((SELECT id FROM rol WHERE codigo = 'FINANCE_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'ENTREGA_EJECUTAR')),
   ((SELECT id FROM rol WHERE codigo = 'FINANCE_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'BILLETERA_VER_TERCEROS')),
   ((SELECT id FROM rol WHERE codigo = 'FINANCE_MANAGER'), (SELECT id FROM permiso WHERE codigo = 'AUDITORIA_LEER')),
