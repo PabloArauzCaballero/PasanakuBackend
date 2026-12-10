@@ -120,7 +120,9 @@ public class CU21CobrarAporte {
                     entrada.canal(),
                     entrada.referenciaProveedor(),
                     entrada.claveIdempotencia(),
-                    Optional.of(ctx.usuarioId()),
+                    // El actor de sistema (pago automatico, H3.S1.M4) no es una fila de identidad.usuario: la FK exige
+                    // NULL.
+                    ctx.esSistema() ? Optional.empty() : Optional.of(ctx.usuarioId()),
                     ahora);
 
             var saldoDespues = new SaldoDeLaObligacion.Estado(

@@ -88,11 +88,6 @@ CREATE TRIGGER tg_cuenta_por_cobrar_append_only
   BEFORE UPDATE OR DELETE ON erp.cuenta_por_cobrar
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
-DROP TRIGGER IF EXISTS tg_decision_habilitacion_append_only ON organizador.decision_habilitacion;
-CREATE TRIGGER tg_decision_habilitacion_append_only
-  BEFORE UPDATE OR DELETE ON organizador.decision_habilitacion
-  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
-
 DROP TRIGGER IF EXISTS tg_decision_ingreso_append_only ON grupos.decision_ingreso;
 CREATE TRIGGER tg_decision_ingreso_append_only
   BEFORE UPDATE OR DELETE ON grupos.decision_ingreso

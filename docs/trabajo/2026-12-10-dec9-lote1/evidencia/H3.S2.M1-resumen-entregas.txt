@@ -1,0 +1,14 @@
+test: tests=76 skipped=0 failures=0 errors=0
+webTest: tests=116 skipped=0 failures=0 errors=0
+integrationTest: tests=254 skipped=0 failures=0 errors=0
+
+Comandos (foreground, uno a la vez, base PostgreSQL 16 real por Testcontainers):
+  ./gradlew :servicios:entregas:test          -> BUILD SUCCESSFUL
+  ./gradlew :servicios:entregas:webTest       -> BUILD SUCCESSFUL
+  ./gradlew :servicios:entregas:integrationTest -> BUILD SUCCESSFUL
+  ./gradlew spotlessApply testBarrido --continue -> BUILD SUCCESSFUL (ningun archivo >= 300 lineas)
+  python3 -I scripts/verificar_matriz_negativa.py -> entregas con=13 huecos=0 (TOTAL huecos=1 es de `publicidad`, previo y ajeno)
+  python3 -I scripts/verificar_criterios.py       -> Sin divergencias entre la boveda y el codigo.
+  python3 -I scripts/verificar_boveda.py          -> TODO OK
+  python3 -I scripts/catalogo_de_datos.py --escribir ; generar_catalogo_operaciones.py ; generar_postman.py
+  python3 scripts/generar_gateway.py --verificar (exit 0) ; generar_compose.py ; generar_compose.py --coolify (sin diff)

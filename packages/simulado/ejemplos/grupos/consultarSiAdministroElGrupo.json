@@ -1,0 +1,38 @@
+{
+  "servicio": "grupos",
+  "operacion": "consultarSiAdministroElGrupo",
+  "metodo": "get",
+  "ruta": "/grupos/{grupoId}/administrador/propio",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "grupoId": "e6f365b6-9fc6-44fa-8935-914c86ba5ab0",
+        "administra": true
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "grupoId": "e6f365b6-9fc6-44fa-8935-914c86ba5ab0",
+        "administra": false
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "grupoId": "e6f365b6-9fc6-44fa-8935-914c86ba5ab0",
+        "administra": true
+      }
+    },
+    "rechazo": {
+      "estado": 403,
+      "cuerpo": {
+        "codigo": "AP-CU137-01",
+        "mensaje": "Calificaciones sin respuesta",
+        "detalle": {},
+        "trazaId": "traza-consultarSiAdministroElGrupo-rechazo"
+      }
+    }
+  }
+}

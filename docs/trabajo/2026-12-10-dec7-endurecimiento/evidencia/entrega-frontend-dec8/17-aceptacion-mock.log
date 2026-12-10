@@ -1,0 +1,354 @@
+AVISO: sin guardián de RAM (C:/Users/Usuario/.claude/ram-guard/heavy.sh); corriendo directo
+/home/user/wt/apps/backoffice/e2e/aceptacion/scripts/aceptacion.sh: line 15: powershell.exe: command not found
+/home/user/wt/apps/backoffice/e2e/aceptacion/scripts/aceptacion.sh: line 15: powershell.exe: command not found
+== backoffice (ng serve) en http://127.0.0.1:5449, proxy -> http://127.0.0.1:5448
+== web (ng serve) en http://127.0.0.1:5450
+== suite de dos usuarios (backoffice + doble/real), modo mock
+
+Running 19 tests using 1 worker
+
+  ✓   1 e2e/aceptacion/f1-invitacion.aceptacion.e2e.ts:16:7 › F1 · invitación por enlace de un solo uso › el secreto sale de la URL y de toda petición; A pide ingreso; el enlace se consume una sola vez (3.9s)
+  ✓   2 e2e/aceptacion/f1-invitacion.aceptacion.e2e.ts:69:7 › F1 · invitación por enlace de un solo uso › el reintento con la MISMA clave devuelve la misma solicitud (la respuesta se perdió, no se duplica) (49ms)
+  ✓   3 e2e/aceptacion/f1-invitacion.aceptacion.e2e.ts:80:7 › F1 · invitación por enlace de un solo uso › rechazos del canje: sin sesión, secreto mal formado, secreto de otra invitación y clave ausente (55ms)
+  ✓   4 e2e/aceptacion/f1-invitacion.aceptacion.e2e.ts:94:7 › F1 · invitación por enlace de un solo uso › segundo uso en la web: el enlace consumido se sigue viendo «listo» pero la pantalla declara que no puede verificar la vigencia (723ms)
+  ✘   5 e2e/aceptacion/f2-aceptar.aceptacion.e2e.ts:20:7 › F2 · aceptar una solicitud (dos usuarios) › B aprueba con motivo, el estado persiste tras recargar y A ve su participación una sola vez (19.9s)
+  ✘   6 e2e/aceptacion/f3-rechazar.aceptacion.e2e.ts:18:7 › F3 · rechazar una solicitud (dos usuarios) › B rechaza con motivo; no queda membresía; no se puede reabrir sin una nueva revisión (16.9s)
+  ✘   7 e2e/aceptacion/f3-rechazar.aceptacion.e2e.ts:72:7 › F3 · rechazar una solicitud (dos usuarios) › el motivo de más de 1000 caracteres se rechaza en el campo y no se envía (1.5m)
+  ✓   8 e2e/aceptacion/f3-rechazar.aceptacion.e2e.ts:87:7 › F3 · rechazar una solicitud (dos usuarios) › A no puede leer el expediente de su propia solicitud ni decidir sobre ella (separación de funciones) (123ms)
+  ✘   9 e2e/aceptacion/f3-rechazar.aceptacion.e2e.ts:95:7 › F3 · rechazar una solicitud (dos usuarios) › DESEADO: A ve el rechazo con su motivo (hoy no existe cómo) (76ms)
+  ✘  10 e2e/aceptacion/f4-limites.aceptacion.e2e.ts:11:7 › F4 · límites de la admisión › un operador sin permiso sobre admisiones no ve la sección ni puede abrirla; el servidor también lo rechaza (403) (3.5s)
+  ✓  11 e2e/aceptacion/f4-limites.aceptacion.e2e.ts:31:7 › F4 · límites de la admisión › nadie resuelve su propia postulación ni se la propone: A (postulante) recibe 403 en ambas rutas (137ms)
+  ✘  12 e2e/aceptacion/f4-limites.aceptacion.e2e.ts:44:7 › F4 · límites de la admisión › doble resolución concurrente: dos pestañas de B con decisiones opuestas dejan UNA sola decisión (18.5s)
+  ✘  13 e2e/aceptacion/f4-limites.aceptacion.e2e.ts:79:7 › F4 · límites de la admisión › respuesta perdida: B no la reenvía a ciegas, verifica, y el reintento con la MISMA clave no duplica (1.5m)
+  ✘  14 e2e/aceptacion/f4-limites.aceptacion.e2e.ts:121:7 › F4 · límites de la admisión › el envío que nunca llegó: verificar no la encuentra y el reintento reutiliza la MISMA clave (16.8s)
+  ✘  15 e2e/aceptacion/f4-limites.aceptacion.e2e.ts:145:7 › F4 · límites de la admisión › estados de la pantalla: cargando, vacío (sin propuesta) y error del servidor (17.7s)
+  ✓  16 e2e/aceptacion/f5-pendientes.aceptacion.e2e.ts:37:9 › F5 · mercado de turnos pendiente documentado; retiro sin pantalla de aprobación › apps/web/src: no hay rutas de pantalla ni llamadas a los endpoints de permuta, cesión o mercado de turnos (8ms)
+  ✓  17 e2e/aceptacion/f5-pendientes.aceptacion.e2e.ts:37:9 › F5 · mercado de turnos pendiente documentado; retiro sin pantalla de aprobación › apps/backoffice/src: no hay rutas de pantalla ni llamadas a los endpoints de permuta, cesión o mercado de turnos (17ms)
+  ✓  18 e2e/aceptacion/f5-pendientes.aceptacion.e2e.ts:49:7 › F5 · mercado de turnos pendiente documentado; retiro sin pantalla de aprobación › no hay ruta de aprobación de retiros en backoffice ni llamada al retiro en el sitio web (3ms)
+  ✓  19 e2e/aceptacion/f5-pendientes.aceptacion.e2e.ts:58:7 › F5 · mercado de turnos pendiente documentado; retiro sin pantalla de aprobación › queda registrado qué falta para cubrir el mercado de turnos (0ms)
+
+
+  1) e2e/aceptacion/f2-aceptar.aceptacion.e2e.ts:20:7 › F2 · aceptar una solicitud (dos usuarios) › B aprueba con motivo, el estado persiste tras recargar y A ve su participación una sola vez 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('Escribí el motivo')
+    Expected: visible
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('Escribí el motivo') with timeout 15000ms
+      - waiting for getByText('Escribí el motivo')
+
+
+      36 |     const marca = b.obs.marca()
+      37 |     await resolver(b.page).click()
+    > 38 |     await expect(b.page.getByText('Escribí el motivo')).toBeVisible()
+         |                                                         ^
+      39 |     await expect(b.page.getByText('Elegí si aceptás o rechazás')).toBeVisible()
+      40 |     expect(b.obs.peticiones.slice(marca).filter((p) => p.metodo === 'POST'), 'el formulario vacío no llega al servidor').toEqual([])
+      41 |     await capturarEstado(b.page, 'F2', 'b-resolver-errores-por-campo', { viewports: ['movil', 'escritorio'] })
+        at /home/user/wt/apps/backoffice/e2e/aceptacion/f2-aceptar.aceptacion.e2e.ts:38:57
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../../../tmp/ent2/aceptacion-mock/trazas/mock/f2-aceptar.aceptacion.e2e.-21b3b--participación-una-sola-vez/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../../../../tmp/ent2/aceptacion-mock/trazas/mock/f2-aceptar.aceptacion.e2e.-21b3b--participación-una-sola-vez/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../../tmp/ent2/aceptacion-mock/trazas/mock/f2-aceptar.aceptacion.e2e.-21b3b--participación-una-sola-vez/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../../tmp/ent2/aceptacion-mock/trazas/mock/f2-aceptar.aceptacion.e2e.-21b3b--participación-una-sola-vez/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) e2e/aceptacion/f3-rechazar.aceptacion.e2e.ts:18:7 › F3 · rechazar una solicitud (dos usuarios) › B rechaza con motivo; no queda membresía; no se puede reabrir sin una nueva revisión 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('Escribí el motivo')
+    Expected: visible
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('Escribí el motivo') with timeout 15000ms
+      - waiting for getByText('Escribí el motivo')
+
+
+      28 |     const marca = b.obs.marca()
+      29 |     await resolver(b.page).click()
+    > 30 |     await expect(b.page.getByText('Escribí el motivo')).toBeVisible()
+         |                                                         ^
+      31 |     expect(b.obs.peticiones.slice(marca).filter((p) => p.metodo === 'POST')).toEqual([])
+      32 |     await capturarEstado(b.page, 'F3', 'b-rechazar-sin-motivo')
+      33 |
+        at /home/user/wt/apps/backoffice/e2e/aceptacion/f3-rechazar.aceptacion.e2e.ts:30:57
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../../../tmp/ent2/aceptacion-mock/trazas/mock/f3-rechazar.aceptacion.e2e-cc5e0-brir-sin-una-nueva-revisión/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../../../../tmp/ent2/aceptacion-mock/trazas/mock/f3-rechazar.aceptacion.e2e-cc5e0-brir-sin-una-nueva-revisión/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../../tmp/ent2/aceptacion-mock/trazas/mock/f3-rechazar.aceptacion.e2e-cc5e0-brir-sin-una-nueva-revisión/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../../tmp/ent2/aceptacion-mock/trazas/mock/f3-rechazar.aceptacion.e2e-cc5e0-brir-sin-una-nueva-revisión/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  3) e2e/aceptacion/f3-rechazar.aceptacion.e2e.ts:72:7 › F3 · rechazar una solicitud (dos usuarios) › el motivo de más de 1000 caracteres se rechaza en el campo y no se envía 
+
+    Test timeout of 90000ms exceeded.
+
+    Error: locator.check: Target page, context or browser has been closed
+    Call log:
+      - waiting for getByLabel('Rechazar', { exact: true })
+
+
+       at apoyo/flujo.ts:40
+
+      38 | /** Completa el formulario de resolución (sin enviarlo). */
+      39 | export async function llenarResolucion(page: Page, decision: 'Aceptar' | 'Rechazar', motivo: string): Promise<void> {
+    > 40 |   await page.getByLabel(decision, { exact: true }).check({ force: true })
+         |                                                    ^
+      41 |   await page.getByLabel(/Motivo de la resolución/).fill(motivo)
+      42 | }
+      43 |
+        at llenarResolucion (/home/user/wt/apps/backoffice/e2e/aceptacion/apoyo/flujo.ts:40:52)
+        at /home/user/wt/apps/backoffice/e2e/aceptacion/f3-rechazar.aceptacion.e2e.ts:76:27
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../../../tmp/ent2/aceptacion-mock/trazas/mock/f3-rechazar.aceptacion.e2e-64170-a-en-el-campo-y-no-se-envía/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../../../../tmp/ent2/aceptacion-mock/trazas/mock/f3-rechazar.aceptacion.e2e-64170-a-en-el-campo-y-no-se-envía/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../../tmp/ent2/aceptacion-mock/trazas/mock/f3-rechazar.aceptacion.e2e-64170-a-en-el-campo-y-no-se-envía/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../../tmp/ent2/aceptacion-mock/trazas/mock/f3-rechazar.aceptacion.e2e-64170-a-en-el-campo-y-no-se-envía/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  4) e2e/aceptacion/f4-limites.aceptacion.e2e.ts:11:7 › F4 · límites de la admisión › un operador sin permiso sobre admisiones no ve la sección ni puede abrirla; el servidor también lo rechaza (403) 
+
+    Error: consola de B: console.error: Failed to load resource: the server responded with a status of 401 (Unauthorized) | console.error: Failed to load resource: the server responded with a status of 422 (Unprocessable Entity) | console.error: Failed to load resource: the server responded with a status of 404 (Not Found) | console.error: Failed to load resource: the server responded with a status of 404 (Not Found) | console.error: Failed to load resource: the server responded with a status of 404 (Not Found)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 5
+
+    - Array []
+    + Array [
+    +   "console.error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    +   "console.error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    +   "console.error: Failed to load resource: the server responded with a status of 404 (Not Found)",
+    + ]
+
+      26 |     await anonimo.cerrar()
+      27 |     expect((await api.b.historial(s.solicitudId)).cuerpo.filter((d) => d.fase === 'RESOLUCION'), 'nada se resolvió').toEqual([])
+    > 28 |     expect(b.obs.consolaInesperada(PERMITIDAS_DEL_INGRESO), `consola de B: ${b.obs.consola.join(' | ')}`).toEqual([])
+         |                                                                                                           ^
+      29 |   })
+      30 |
+      31 |   test('nadie resuelve su propia postulación ni se la propone: A (postulante) recibe 403 en ambas rutas', async ({ mundo, api }) => {
+        at /home/user/wt/apps/backoffice/e2e/aceptacion/f4-limites.aceptacion.e2e.ts:28:107
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../../../tmp/ent2/aceptacion-mock/trazas/mock/f4-limites.aceptacion.e2e.-cad4c-dor-también-lo-rechaza-403-/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../../../../tmp/ent2/aceptacion-mock/trazas/mock/f4-limites.aceptacion.e2e.-cad4c-dor-también-lo-rechaza-403-/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../../tmp/ent2/aceptacion-mock/trazas/mock/f4-limites.aceptacion.e2e.-cad4c-dor-también-lo-rechaza-403-/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../../tmp/ent2/aceptacion-mock/trazas/mock/f4-limites.aceptacion.e2e.-cad4c-dor-también-lo-rechaza-403-/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  5) e2e/aceptacion/f4-limites.aceptacion.e2e.ts:44:7 › F4 · límites de la admisión › doble resolución concurrente: dos pestañas de B con decisiones opuestas dejan UNA sola decisión 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByRole('heading', { name: 'Tu resolución' })
+    Expected: visible
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByRole('heading', { name: 'Tu resolución' }) with timeout 15000ms
+      - waiting for getByRole('heading', { name: 'Tu resolución' })
+
+
+      55 |     await otra.route('**/sesion/refrescar', (r) => r.fulfill({ status: 401, json: {} }))
+      56 |     await ingresarBackoffice(otra, mundo.operador, `/admisiones/${s.solicitudId}`)
+    > 57 |     await expect(otra.getByRole('heading', { name: 'Tu resolución' })).toBeVisible()
+         |                                                                        ^
+      58 |     await llenarResolucion(b.page, 'Aceptar', 'Pestaña 1: aceptar.')
+      59 |     await llenarResolucion(otra, 'Rechazar', 'Pestaña 2: rechazar.')
+      60 |     await capturarEstado(b.page, 'F4', 'b-pestana-1-antes-de-la-carrera', { viewports: ['escritorio'], temas: ['light'] })
+        at /home/user/wt/apps/backoffice/e2e/aceptacion/f4-limites.aceptacion.e2e.ts:57:72
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../../../tmp/ent2/aceptacion-mock/trazas/mock/f4-limites.aceptacion.e2e.-ffbee-tas-dejan-UNA-sola-decisión/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../../../tmp/ent2/aceptacion-mock/trazas/mock/f4-limites.aceptacion.e2e.-ffbee-tas-dejan-UNA-sola-decisión/test-failed-2.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../../../../tmp/ent2/aceptacion-mock/trazas/mock/f4-limites.aceptacion.e2e.-ffbee-tas-dejan-UNA-sola-decisión/error-context.md
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../../tmp/ent2/aceptacion-mock/trazas/mock/f4-limites.aceptacion.e2e.-ffbee-tas-dejan-UNA-sola-decisión/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../../tmp/ent2/aceptacion-mock/trazas/mock/f4-limites.aceptacion.e2e.-ffbee-tas-dejan-UNA-sola-decisión/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  6) e2e/aceptacion/f4-limites.aceptacion.e2e.ts:79:7 › F4 · límites de la admisión › respuesta perdida: B no la reenvía a ciegas, verifica, y el reintento con la MISMA clave no duplica 
+
+    Test timeout of 90000ms exceeded.
+
+    Error: locator.check: Target page, context or browser has been closed
+    Call log:
+      - waiting for getByLabel('Rechazar', { exact: true })
+
+
+       at apoyo/flujo.ts:40
+
+      38 | /** Completa el formulario de resolución (sin enviarlo). */
+      39 | export async function llenarResolucion(page: Page, decision: 'Aceptar' | 'Rechazar', motivo: string): Promise<void> {
+    > 40 |   await page.getByLabel(decision, { exact: true }).check({ force: true })
+         |                                                    ^
+      41 |   await page.getByLabel(/Motivo de la resolución/).fill(motivo)
+      42 | }
+      43 |
+        at llenarResolucion (/home/user/wt/apps/backoffice/e2e/aceptacion/apoyo/flujo.ts:40:52)
+        at /home/user/wt/apps/backoffice/e2e/aceptacion/f4-limites.aceptacion.e2e.ts:83:27
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../../../tmp/ent2/aceptacion-mock/trazas/mock/f4-limites.aceptacion.e2e.-5333c-n-la-MISMA-clave-no-duplica/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../../../../tmp/ent2/aceptacion-mock/trazas/mock/f4-limites.aceptacion.e2e.-5333c-n-la-MISMA-clave-no-duplica/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../../tmp/ent2/aceptacion-mock/trazas/mock/f4-limites.aceptacion.e2e.-5333c-n-la-MISMA-clave-no-duplica/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../../tmp/ent2/aceptacion-mock/trazas/mock/f4-limites.aceptacion.e2e.-5333c-n-la-MISMA-clave-no-duplica/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  7) e2e/aceptacion/f4-limites.aceptacion.e2e.ts:121:7 › F4 · límites de la admisión › el envío que nunca llegó: verificar no la encuentra y el reintento reutiliza la MISMA clave 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('No pudimos confirmar si tu resolución quedó registrada')
+    Expected: visible
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('No pudimos confirmar si tu resolución quedó registrada') with timeout 15000ms
+      - waiting for getByText('No pudimos confirmar si tu resolución quedó registrada')
+
+
+      127 |     await b.page.route(RESOLUCIONES, (ruta) => (corta ? ruta.abort('connectionreset') : ruta.continue()))
+      128 |     await resolver(b.page).click()
+    > 129 |     await expect(b.page.getByText('No pudimos confirmar si tu resolución quedó registrada')).toBeVisible()
+          |                                                                                              ^
+      130 |     await b.page.getByRole('button', { name: 'Verificar si se registró' }).click()
+      131 |     await expect(b.page.getByText('La resolución no se registró')).toBeVisible()
+      132 |     expect((await api.b.historial(s.solicitudId)).cuerpo.filter((d) => d.fase === 'RESOLUCION'), 'nada llegó al servidor').toEqual([])
+        at /home/user/wt/apps/backoffice/e2e/aceptacion/f4-limites.aceptacion.e2e.ts:129:94
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../../../tmp/ent2/aceptacion-mock/trazas/mock/f4-limites.aceptacion.e2e.-791a9-to-reutiliza-la-MISMA-clave/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../../../../tmp/ent2/aceptacion-mock/trazas/mock/f4-limites.aceptacion.e2e.-791a9-to-reutiliza-la-MISMA-clave/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../../tmp/ent2/aceptacion-mock/trazas/mock/f4-limites.aceptacion.e2e.-791a9-to-reutiliza-la-MISMA-clave/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../../tmp/ent2/aceptacion-mock/trazas/mock/f4-limites.aceptacion.e2e.-791a9-to-reutiliza-la-MISMA-clave/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  8) e2e/aceptacion/f4-limites.aceptacion.e2e.ts:145:7 › F4 · límites de la admisión › estados de la pantalla: cargando, vacío (sin propuesta) y error del servidor 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: getByText('todavía no propuso una decisión').first()
+    Expected: visible
+    Timeout: 15000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" getByText('todavía no propuso una decisión').first() with timeout 15000ms
+      - waiting for getByText('todavía no propuso una decisión').first()
+
+
+      157 |     await capturarEstado(b.page, 'F4', 'b-expediente-cargando')
+      158 |     soltar()
+    > 159 |     await expect(b.page.getByText('todavía no propuso una decisión').first()).toBeVisible()
+          |                                                                               ^
+      160 |     await capturarEstado(b.page, 'F4', 'b-expediente-vacio-sin-propuesta')
+      161 |     // Error: una solicitud que no existe → el servidor contesta 422 y la pantalla lo dice sin volcar el error crudo.
+      162 |     await b.page.unroute(/\/grupos\/solicitudes\/[^/]+\/decisiones$/)
+        at /home/user/wt/apps/backoffice/e2e/aceptacion/f4-limites.aceptacion.e2e.ts:159:79
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ../../../../../tmp/ent2/aceptacion-mock/trazas/mock/f4-limites.aceptacion.e2e.-a8936-puesta-y-error-del-servidor/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ../../../../../tmp/ent2/aceptacion-mock/trazas/mock/f4-limites.aceptacion.e2e.-a8936-puesta-y-error-del-servidor/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ../../../../../tmp/ent2/aceptacion-mock/trazas/mock/f4-limites.aceptacion.e2e.-a8936-puesta-y-error-del-servidor/trace.zip
+    Usage:
+
+        npx playwright show-trace ../../../../../tmp/ent2/aceptacion-mock/trazas/mock/f4-limites.aceptacion.e2e.-a8936-puesta-y-error-del-servidor/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  8 failed
+    e2e/aceptacion/f2-aceptar.aceptacion.e2e.ts:20:7 › F2 · aceptar una solicitud (dos usuarios) › B aprueba con motivo, el estado persiste tras recargar y A ve su participación una sola vez 
+    e2e/aceptacion/f3-rechazar.aceptacion.e2e.ts:18:7 › F3 · rechazar una solicitud (dos usuarios) › B rechaza con motivo; no queda membresía; no se puede reabrir sin una nueva revisión 
+    e2e/aceptacion/f3-rechazar.aceptacion.e2e.ts:72:7 › F3 · rechazar una solicitud (dos usuarios) › el motivo de más de 1000 caracteres se rechaza en el campo y no se envía 
+    e2e/aceptacion/f4-limites.aceptacion.e2e.ts:11:7 › F4 · límites de la admisión › un operador sin permiso sobre admisiones no ve la sección ni puede abrirla; el servidor también lo rechaza (403) 
+    e2e/aceptacion/f4-limites.aceptacion.e2e.ts:44:7 › F4 · límites de la admisión › doble resolución concurrente: dos pestañas de B con decisiones opuestas dejan UNA sola decisión 
+    e2e/aceptacion/f4-limites.aceptacion.e2e.ts:79:7 › F4 · límites de la admisión › respuesta perdida: B no la reenvía a ciegas, verifica, y el reintento con la MISMA clave no duplica 
+    e2e/aceptacion/f4-limites.aceptacion.e2e.ts:121:7 › F4 · límites de la admisión › el envío que nunca llegó: verificar no la encuentra y el reintento reutiliza la MISMA clave 
+    e2e/aceptacion/f4-limites.aceptacion.e2e.ts:145:7 › F4 · límites de la admisión › estados de la pantalla: cargando, vacío (sin propuesta) y error del servidor 
+  11 passed (4.8m)
+== lado A en el sitio web
+
+Running 1 test using 1 worker
+
+  ✓  1 pruebas/e2e/aceptacion/a-invitacion.aceptacion.e2e.ts:14:7 › A · página de invitación (apps/web) › estados: lista, código inválido, sin código y secreto en la consulta; el secreto no queda en ningún lado (7.0s)
+
+  1 passed (7.5s)
+/home/user/wt/apps/backoffice/e2e/aceptacion/scripts/aceptacion.sh: line 15: powershell.exe: command not found
+/home/user/wt/apps/backoffice/e2e/aceptacion/scripts/aceptacion.sh: line 15: powershell.exe: command not found
+/home/user/wt/apps/backoffice/e2e/aceptacion/scripts/aceptacion.sh: line 15: powershell.exe: command not found
+/home/user/wt/apps/backoffice/e2e/aceptacion/scripts/aceptacion.sh: line 15: powershell.exe: command not found
+/home/user/wt/apps/backoffice/e2e/aceptacion/scripts/aceptacion.sh: line 15: powershell.exe: command not found
+/home/user/wt/apps/backoffice/e2e/aceptacion/scripts/aceptacion.sh: line 15: powershell.exe: command not found
+/home/user/wt/apps/backoffice/e2e/aceptacion/scripts/aceptacion.sh: line 15: powershell.exe: command not found
+/home/user/wt/apps/backoffice/e2e/aceptacion/scripts/aceptacion.sh: line 15: powershell.exe: command not found
+/home/user/wt/apps/backoffice/e2e/aceptacion/scripts/aceptacion.sh: line 15: powershell.exe: command not found

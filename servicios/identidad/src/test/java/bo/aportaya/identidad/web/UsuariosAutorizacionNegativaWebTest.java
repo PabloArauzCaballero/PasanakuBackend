@@ -105,7 +105,7 @@ class UsuariosAutorizacionNegativaWebTest {
     @Test
     @DisplayName("la busqueda por telefono lleva el numero en el CUERPO y no en la URL, y responde existe + id")
     void busquedaPorCuerpo() throws Exception {
-        when(busqueda.ejecutar(any(), any())).thenReturn(Optional.of(USUARIO));
+        when(busqueda.ejecutar(any(), any(), any())).thenReturn(Optional.of(USUARIO));
 
         var resultado = buscar(Sesiones.como("ORGANIZADOR", "GRUPO_ADMINISTRAR"), "{\"telefono\":\"" + TELEFONO + "\"}")
                 .andExpect(status().isOk())
@@ -119,7 +119,7 @@ class UsuariosAutorizacionNegativaWebTest {
         assertThat(resultado.getResponse().getContentAsString())
                 .doesNotContain(TELEFONO)
                 .doesNotContain("nombre");
-        verify(busqueda).ejecutar(org.mockito.ArgumentMatchers.eq(TELEFONO), any());
+        verify(busqueda).ejecutar(org.mockito.ArgumentMatchers.eq(TELEFONO), any(), any());
     }
 
     @Test

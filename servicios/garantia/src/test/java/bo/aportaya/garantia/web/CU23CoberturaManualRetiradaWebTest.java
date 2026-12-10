@@ -33,6 +33,9 @@ class CU23CoberturaManualRetiradaWebTest {
     private CU25DeclararIncumplimiento cu25;
 
     @MockitoBean
+    private bo.aportaya.garantia.aplicacion.DeclararConLaObligacionDeSuDueno declarador;
+
+    @MockitoBean
     private ApelacionDelDescargo apelacionDelDescargo;
 
     @MockitoBean

@@ -29,7 +29,7 @@
 | H2.S1.M1 | H10.S1.M6 goldens de la app en Linux | 0 diffs | `flutter test test/goldens` | HECHO — 364/364 |
 | H2.S1.M2 | H10.S1.M7 goldens de `diseno_flutter` en Linux | 0 diffs | `flutter test` en el paquete | HECHO — 466 + 58 generadores |
 | H2.S2.M1 | Filas H3.S3.M3, H8.S4.M4, H10.S3.M1 (cerradas) | HECHO con evidencia | tests | HECHO |
-| H2.S2.M2 | Filas H2.S1.M1, H6.S3.M8, H10.S2.M1-M5 (teléfono/AVD/cuenta de ensayo) | clasificar con evidencia | reporte | A MEDIAS — no hay AVD ni teléfono en el contenedor; ver REPORTE |
+| H2.S2.M2 | Filas H2.S1.M1, H6.S3.M8, H10.S2.M1-M5 (teléfono/AVD/cuenta de ensayo) | clasificar con evidencia | reporte | A MEDIAS — no hay AVD ni teléfono en el contenedor; ver REPORTE · **2026-12-10 (dec8 lote4):** exige AVD/teléfono/cuenta de ensayo (hardware): sin cambios. Sigue A MEDIAS · dec9-lote8 2026-12-10: sin cambio; AVD/teléfono/cuenta de ensayo son hardware. |
 
 ## H3 — campaña CU (stack)
 **CA:** Dado el stack local, cuando se reejecutan las filas, entonces cada una cierra o queda clasificada.
@@ -40,12 +40,12 @@
 |---|---|---|---|---|
 | H3.S1.M1 | H3.S1.M1/M2 CU-90 organizador (D25 lo elimina) | DESCARTADO por D25 | decisión | HECHO |
 | H3.S2.M1 | H3.S6.M1 y H3.S14.M1 en runtime | salida pegada | scripts `ensayo/` | HECHO |
-| H3.S3.M1 | H7.S1.M3, H7.S2.M1, H5.S4.M5, H5.S5.M1, H5.S6.M1, H6.S8.M1 | cerrar o clasificar | idem | A MEDIAS — H7.S1.M3 exige `kyc`+almacén; resto sin captura/imágenes |
+| H3.S3.M1 | H7.S1.M3, H7.S2.M1, H5.S4.M5, H5.S5.M1, H5.S6.M1, H6.S8.M1 | cerrar o clasificar | idem | A MEDIAS — H7.S1.M3 exige `kyc`+almacén; resto sin captura/imágenes · **2026-12-10 (dec8 lote4):** el stack con `kyc` ya levanta (H1.S1.M7), pero las capturas/imágenes que faltan exigen navegador sobre cuentas con permisos (ver P2 de H14.S1.M1). Sigue A MEDIAS · dec9-lote8 2026-12-10: sin cambio; las capturas faltantes exigen navegador sobre cuentas con permisos del stack real (P2). |
 
 ## H4 — portar-atlas H1.S1.M4 y recorrido-real-local H2.S2.M2
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H4.S1.M1 | portar-atlas H1.S1.M4 y recorrido-real-local H2.S2.M2 | clasificar con evidencia | reporte | A MEDIAS — necesitan simulador/pila completa y navegador sobre cuentas; no cambiaron |
+| H4.S1.M1 | portar-atlas H1.S1.M4 y recorrido-real-local H2.S2.M2 | clasificar con evidencia | reporte | A MEDIAS — necesitan simulador/pila completa y navegador sobre cuentas; no cambiaron · **2026-12-10 (dec8 lote4):** pila completa disponible (H1.S1.M7); el recorrido real local bloquea en P2 (403 AP-SEG-01). Sigue A MEDIAS · dec9-lote8 2026-12-10: sin cambio; el recorrido real local necesita el stack completo y cuentas con permisos (bloquea en P2, 403 AP-SEG-01) y el simulador. |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

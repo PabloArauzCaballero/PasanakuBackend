@@ -50,6 +50,7 @@ public class CU10RecargarSaldo {
     private final LibroDeBilletera libro;
     private final AsientoEspejoDeRecarga espejo;
     private final CU40EvaluarLimites limites;
+    private final SaldoMaximoDeBilletera saldoMaximo;
     private final Outbox outbox;
     private final Reloj reloj;
     private final Duration vigenciaDeLaOrden;
@@ -62,6 +63,7 @@ public class CU10RecargarSaldo {
             LibroDeBilletera libro,
             AsientoEspejoDeRecarga espejo,
             CU40EvaluarLimites limites,
+            SaldoMaximoDeBilletera saldoMaximo,
             Outbox outbox,
             Reloj reloj,
             @Value("${aportaya.recarga.vigencia-de-la-orden}") Duration vigenciaDeLaOrden,
@@ -72,6 +74,7 @@ public class CU10RecargarSaldo {
         this.libro = libro;
         this.espejo = espejo;
         this.limites = limites;
+        this.saldoMaximo = saldoMaximo;
         this.outbox = outbox;
         this.reloj = reloj;
         this.vigenciaDeLaOrden = vigenciaDeLaOrden;
@@ -117,6 +120,8 @@ public class CU10RecargarSaldo {
             limites.exigirDentroDe(dsl, new EntradaLimites(cuenta.id(), CONCEPTO, entrada.monto()), ctx);
 
             Dinero acreditado = CostoDeOperacion.acreditacion(entrada.monto(), entrada.costoProveedor());
+            // AP-CU10-02 · decision C (Pablo, 2026-12-10): antes de cobrar, el saldo no puede pasar el maximo.
+            saldoMaximo.exigirQueCabe(cuenta, ordenes.pendienteDeAcreditar(dsl, cuenta.id(), ahora), acreditado);
             OffsetDateTime expira = ahora.plus(vigenciaDeLaOrden);
 
             UUID ordenId = ordenes.crear(

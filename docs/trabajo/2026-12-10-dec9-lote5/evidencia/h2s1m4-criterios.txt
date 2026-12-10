@@ -1,0 +1,3 @@
+  - CU-96 · organizador: prueba sin criterio en la boveda — «INVALIDO · quien no administra el grupo no programa tareas en el»
+  - CU-96 · organizador: prueba sin criterio en la boveda — «LIMITE · si grupos no contesta, falla cerrado (503) y no escribe nada»
+rc=1

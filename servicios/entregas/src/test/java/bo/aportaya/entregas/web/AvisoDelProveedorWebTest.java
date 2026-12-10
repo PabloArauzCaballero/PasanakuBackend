@@ -119,11 +119,9 @@ class AvisoDelProveedorWebTest {
     @DisplayName("proveedor deshabilitado (D30) · el controlador sin el caso de uso responde 404")
     void deshabilitado() {
         var c = new DesembolsosController(
-                mock(CU28EmitirDesembolso.class),
                 mock(bo.aportaya.entregas.aplicacion.CU28AnularOrden.class),
                 mock(bo.aportaya.entregas.aplicacion.ConsultarDesembolsos.class),
                 mock(bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion.class),
-                mock(bo.aportaya.entregas.dominio.puertos.MedidaDeCuenta.class),
                 mock(bo.aportaya.entregas.aplicacion.ConsultarEstadoDeLasFirmas.class));
 
         var r = c.recibirAvisoDelProveedorDeDesembolso("proveedor-a", FIRMA, "1796904000", CUERPO);

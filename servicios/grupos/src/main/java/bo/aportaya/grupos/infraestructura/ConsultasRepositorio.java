@@ -86,6 +86,11 @@ public class ConsultasRepositorio {
         return estados.stream().map(Enum::name).sorted().toList();
     }
 
+    /** Si la persona creo algun grupo (queda en `alta_grupo`, que es append-only). */
+    public boolean creoUnGrupo(DSLContext dsl, UUID usuarioId) {
+        return dsl.fetchExists(dsl.selectOne().from("grupos.alta_grupo").where("creador_id = ?", usuarioId));
+    }
+
     /** Administrador activo del grupo (el que tiene {@code es_organizador}). */
     public boolean esAdministradorDelGrupo(DSLContext dsl, UUID grupoId, UUID usuarioId) {
         return dsl.fetchExists(dsl.selectOne()

@@ -31,7 +31,8 @@ public class CotizacionRepositorio {
                         DSL.field("monto_impuesto", BigDecimal.class),
                         DSL.field("monto_total", BigDecimal.class),
                         DSL.field("moneda", String.class),
-                        DSL.field("valida_hasta", OffsetDateTime.class))
+                        DSL.field("valida_hasta", OffsetDateTime.class),
+                        DSL.field("tarifario_id", UUID.class))
                 .from(DSL.table(DSL.name("tarifas", "cotizacion_comision")))
                 .where(DSL.field("referencia_id", UUID.class)
                         .eq(referenciaId)
@@ -48,7 +49,8 @@ public class CotizacionRepositorio {
                         DSL.field("monto_impuesto", BigDecimal.class),
                         DSL.field("monto_total", BigDecimal.class),
                         DSL.field("moneda", String.class),
-                        DSL.field("valida_hasta", OffsetDateTime.class))
+                        DSL.field("valida_hasta", OffsetDateTime.class),
+                        DSL.field("tarifario_id", UUID.class))
                 .from(DSL.table(DSL.name("tarifas", "cotizacion_comision")))
                 .where(DSL.field("id", UUID.class).eq(id))
                 .fetchOptional(this::aCotizacion);
@@ -117,7 +119,8 @@ public class CotizacionRepositorio {
                 Dinero.de(f.get("monto_comision", BigDecimal.class), moneda),
                 Dinero.de(f.get("monto_impuesto", BigDecimal.class), moneda),
                 Dinero.de(f.get("monto_total", BigDecimal.class), moneda),
-                f.get("valida_hasta", OffsetDateTime.class));
+                f.get("valida_hasta", OffsetDateTime.class),
+                f.get("tarifario_id", UUID.class));
     }
 
     public record Cotizacion(
@@ -127,5 +130,6 @@ public class CotizacionRepositorio {
             Dinero montoComision,
             Dinero montoImpuesto,
             Dinero montoTotal,
-            OffsetDateTime validaHasta) {}
+            OffsetDateTime validaHasta,
+            UUID tarifarioId) {}
 }

@@ -111,6 +111,23 @@ retroactivamente los recargos ya aplicados.
 
 ---
 
+### `PreferenciaPagoAutomatico` / `preferencia_pago_automatico`
+
+**Qué es.** La elección de una persona, en un grupo, de que su cuota se pague sola con el saldo de su
+billetera. Una fila por participante (`UNIQUE`), con el interruptor `activo`.
+
+**Para qué sirve (negocio).** Evita que alguien caiga en mora por un olvido cuando ya tiene el saldo. El
+cobro ocurre **al vencer** la fecha límite de pago, solo si el saldo cubre la cuota **completa**; si no
+alcanza no se cobra nada parcial y la cuota sigue por el camino normal (pago manual y mora). Es opcional y
+nunca se enciende por defecto (supuesto recomendado, a confirmar con Pablo).
+
+**Por qué debe existir.** La preferencia es un dato de la persona que el trabajo diario necesita leer; sin
+tabla propia habría que preguntarle al cliente, y el cliente no es fuente de verdad. El cobro en sí lo hace
+el mismo caso de uso del pago con saldo, con clave de idempotencia por cuota, de modo que un segundo disparo
+no cobra dos veces.
+
+---
+
 ### `PlanRegularizacion` / `plan_regularizacion`
 
 **Qué es.** El acuerdo de pago en cuotas para alguien que se atrasó.
@@ -153,6 +170,12 @@ prácticos:
   quiere eliminar.
 - `permiteMontoAbierto` cubre el pago parcial: hay grupos que aceptan que alguien
   ponga la mitad ahora y la mitad después.
+- `monto_comision` es la **línea de comisión de Pasanaku dentro del mismo QR** (H3.S8.M3, D21):
+  un porcentaje único sobre la cuota, cotizado por `tarifas` (`cotizacion_comision_id` la
+  identifica) y sin descuentos ni exenciones. `monto_exacto` es lo que se paga en total; la
+  cuota que llega al pozo es `monto_exacto - monto_comision`, de modo que la comisión nunca
+  sale del pozo. Cero mientras el tarifario cobra cero. Se asienta aparte, como devengo de
+  `tarifas`, no como parte del aporte.
 
 **Por qué debe existir.** Sin orden de cobro no hay forma de saber a qué
 obligación corresponde una transferencia que llegó al banco. Ese cruce es

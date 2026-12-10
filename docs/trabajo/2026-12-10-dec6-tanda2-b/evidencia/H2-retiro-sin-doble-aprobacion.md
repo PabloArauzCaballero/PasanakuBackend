@@ -1,6 +1,6 @@
 # F2.L4.M01 — Retiro sin doble aprobacion humana (evidencia)
 
-Supuesto a confirmar con Pablo: ADR-055/P-09 + D5 («step-up en TODOS los retiros»). Un retiro que pasa los controles
+Confirmado por Pablo 2026-12-10 (retiros sin doble aprobación humana y con step-up en todos): ADR-055/P-09 + D5 («step-up en TODOS los retiros»). Un retiro que pasa los controles
 automaticos que ya existen (cuenta destino verificada, enfriamiento, limites CU-40, step-up de quien retira, bloqueos)
 nace AUTORIZADA. Peldaño: TESTED (backend, backoffice, esquema aplicado en base local 5433); sin prueba visual ni E2E
 Playwright (la pantalla se retiro; los e2e tocados no se ejecutaron).

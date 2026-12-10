@@ -88,12 +88,68 @@ class CU69CanjeTest extends BaseDeCU68 {
     }
 
     @Test
+    void reciboAjenoDeOtroUsuarioNoCanjea() {
+        // Recurso ajeno: el recibo es de otro usuario, no del que canjea.
+        var deOtro =
+                new ConsumoInvitacion(recibo.tokenId(), grupo, UUID.randomUUID(), recibo.clave(), OffsetDateTime.now());
+        assertThatThrownBy(
+                        () -> transaccion.execute(s -> canjes.ejecutar(invitacion, deOtro, entrada(true), contexto())))
+                .isInstanceOf(ErrorDeNegocio.class)
+                .extracting(e -> ((ErrorDeNegocio) e).codigo().toString())
+                .isEqualTo("AP-CU69-05");
+        assertThat(dslFixtura
+                        .fetchOne("SELECT estado FROM grupos.invitacion WHERE id=?", invitacion)
+                        .get(0))
+                .isEqualTo("ENVIADA");
+        assertThat(contar("SELECT count(*)::int FROM grupos.solicitud_ingreso WHERE grupo_id=?", grupo))
+                .isZero();
+    }
+
+    @Test
+    void invitacionAjenaDeOtroGrupoNoCanjea() {
+        // Recurso ajeno: la invitacion es de otro grupo, no del que se pide.
+        UUID otroGrupo = UUID.randomUUID();
+        var reciboDeOtroGrupo = new ConsumoInvitacion(
+                recibo.tokenId(), otroGrupo, contexto().usuarioId(), recibo.clave(), OffsetDateTime.now());
+        assertThatThrownBy(() -> transaccion.execute(
+                        s -> canjes.ejecutar(invitacion, reciboDeOtroGrupo, entrada(true), contexto())))
+                .isInstanceOf(ErrorDeNegocio.class)
+                .extracting(e -> ((ErrorDeNegocio) e).codigo().toString())
+                .isEqualTo("AP-CU69-05");
+        assertThat(contar("SELECT count(*)::int FROM grupos.solicitud_ingreso WHERE grupo_id=?", grupo))
+                .isZero();
+    }
+
+    @Test
     void reciboDeOtroTokenNoSirve() {
         var falso = new ConsumoInvitacion(
                 UUID.randomUUID(), grupo, contexto().usuarioId(), recibo.clave(), OffsetDateTime.now());
         assertThatThrownBy(
                         () -> transaccion.execute(s -> canjes.ejecutar(invitacion, falso, entrada(true), contexto())))
                 .isInstanceOf(ErrorDeNegocio.class);
+    }
+
+    @Test
+    void canjeAjenoNoSeApropiaLaInvitacion() {
+        // BOLA: el recibo de consumo pertenece a OTRA persona (intruso) o a OTRO grupo: se rechaza con 422 AP-CU69-05
+        // sin abrir solicitud ni marcar la invitacion como consumida. El canje legitimo sigue funcionando despues.
+        var deOtraPersona =
+                new ConsumoInvitacion(recibo.tokenId(), grupo, UUID.randomUUID(), recibo.clave(), OffsetDateTime.now());
+        var deOtroGrupo = new ConsumoInvitacion(
+                recibo.tokenId(), grupoConCupoLibre(), contexto().usuarioId(), recibo.clave(), OffsetDateTime.now());
+        for (var ajeno : java.util.List.of(deOtraPersona, deOtroGrupo)) {
+            assertThat(codigoDelRechazo(() ->
+                            transaccion.execute(s -> canjes.ejecutar(invitacion, ajeno, entrada(true), contexto()))))
+                    .isEqualTo("AP-CU69-05");
+        }
+        assertThat(contar("SELECT count(*)::int FROM grupos.solicitud_ingreso WHERE grupo_id=?", grupo))
+                .isZero();
+        assertThat(dslFixtura
+                        .fetchOne("SELECT estado FROM grupos.invitacion WHERE id=?", invitacion)
+                        .get(0))
+                .isEqualTo("ENVIADA");
+        assertThat(transaccion.<UUID>execute(s -> canjes.ejecutar(invitacion, recibo, entrada(true), contexto())))
+                .isNotNull();
     }
 
     @Test

@@ -57,13 +57,36 @@
 #   AP-CU21-11  OPERACION_RETIRADA        · (410) el cobro por cuerpo ya no existe: actualiza la app y paga con
 #                                           `pagarCuotaConSaldo` (D28; la ruta responde solo este 410)
 #   (el periodo que no esta ABIERTO responde AP-CU21-04)
+#
+# CU-21 (orden de cobro) · La comision de Pasanaku como linea aparte del mismo QR (H3.S8.M3, D21)
+#   AP-CU21-12  COMISION_NO_DISPONIBLE · tarifas no contesto, no tiene concepto, la cotizo en otra moneda, con un total que
+#                                        no cuadra o ya vencida: la orden NO se emite (ni se inventa ni se omite la comision)
 openapi: 3.1.0
 info:
   title: aportes
-  version: 2.1.0
+  version: 2.3.0
   description: >-
     Servicio aportes. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+    2.3.0 (2026-12-10) · H3.S1.M4 (pago automatico opcional de la cuota, supuesto a confirmar con Pablo). ADITIVO y COMPATIBLE:
+    dos operaciones nuevas, ninguna ruta ni esquema existente cambia. `consultarMiPagoAutomatico` y `fijarMiPagoAutomatico`
+    (`/aportes/participantes/{participanteId}/pago-automatico`) encienden o apagan la preferencia de la persona: solo la
+    persona titular de la participacion (404 sin cuerpo para la ajena, como `listarMisObligacionesAbiertas`). Con la
+    preferencia encendida, un trabajo diario (00:30 La Paz, ShedLock) cobra la cuota COMPLETA con el saldo de la billetera AL
+    VENCER la fecha limite, solo si el saldo la cubre, con la clave `auto:<obligacionId sin guiones>`; si no alcanza no cobra
+    parcial y la cuota sigue por el camino normal (pago manual y mora).
+
+    2.2.0 (2026-12-10) · H3.S8.M3 (D21, Pablo, a confirmar): la comision de Pasanaku es un porcentaje UNICO sobre la cuota, sin
+    descuentos ni exenciones, y viaja en el MISMO QR como linea aparte; nunca sale del pozo. ADITIVO y COMPATIBLE: ninguna
+    ruta ni esquema cambia de forma. (1) La orden de cobro (`aportes.orden_cobro`) suma a la cuota `monto_comision` y
+    `cotizacion_comision_id`; su `monto_exacto` es el TOTAL del QR (cuota + comision) y es lo que la pasarela confirma por
+    `recibirWebhookPasarela`: con comision cero (tarifario gratuito, todas las ordenes de antes) es la cuota, como siempre.
+    (2) A la obligacion se le acredita SOLO la cuota (`aportes.aporte_cobrado` lleva la cuota, sin comision). (3) La comision
+    sale APARTE como `aportes.comision_de_orden_cobrada` (pacto `contratos/pactos/aportes-tarifas-comision-cobrada.json`)
+    para que `tarifas` la devengue y la asiente. (4) Emitir la orden consulta a `tarifas` (`cotizarComision`, pacto
+    `contratos/pactos/aportes-tarifas-cotizar-comision.json`); si no contesta, 422 `AP-CU21-12` y no hay orden. El
+    porcentaje NO es de este servicio: lo publica `tarifas` (parametro financiero, regla 97.5.4).
 
     2.0.0 (2026-12-09, D28) es INCOMPATIBLE (reglas 96.4.1 y 98.1.3): se RETIRA el cobro de cuota
     por cuerpo (`POST /aportes/obligaciones/{obligacionId}/pagos`, CU-21; queda como `cobroDeCuotaRetirado`, 410) y su
@@ -319,6 +342,10 @@ paths:
         Evento repetido por `(proveedor_id, clave)` (`uq_webhook_idem`, invariante 7):
         mismo resultado, sin reprocesar ni duplicar el efecto financiero.
 
+        El monto confirmado de una ORDEN de cobro es el TOTAL del QR: la cuota mas la linea de comision de Pasanaku
+        (H3.S8.M3). Tiene que coincidir EXACTO; a la obligacion se le acredita solo la cuota y la comision sale aparte
+        (`aportes.comision_de_orden_cobrada`), una sola vez por orden.
+
         El cuerpo se declara `text/plain` a proposito, no `application/json`: la firma
         exige el byte exacto que mando la pasarela, y con `application/json` el
         conversor de Jackson reformatea el cuerpo antes de que se pueda verificar la
@@ -443,6 +470,59 @@ paths:
           description: limite fuera de 1..60, o cursor incompleto (despuesDe sin despuesDeId o al reves)
         '404':
           description: La participacion no es demostradamente de quien pregunta (ajena, inexistente o sin obligaciones de las que grupos pueda dar fe, REV1-R3-02); sin cuerpo, para no confirmar que existe
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        # AP-CU21-07 NO_VERIFICABLE
+
+  /aportes/participantes/{participanteId}/pago-automatico:
+    get:
+      operationId: consultarMiPagoAutomatico       # CU-21 · H3.S1.M4
+      summary: Si el pago automatico de la cuota esta encendido en una participacion propia
+      description: >-
+        Devuelve la preferencia de la persona de la sesion para ese participante; sin fila, apagada (`activo: false`).
+        La pertenencia participante -> usuario la afirma `grupos` (como en `listarMisObligacionesAbiertas`): la
+        participacion ajena, inexistente o sin cuotas de las que `grupos` pueda dar fe es 404 sin cuerpo.
+      parameters:
+        - name: participanteId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: La preferencia
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PagoAutomaticoDelParticipante' }
+        '404':
+          description: La participacion no es demostradamente de quien pregunta; sin cuerpo, para no confirmar que existe
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        # AP-CU21-07 NO_VERIFICABLE
+    put:
+      operationId: fijarMiPagoAutomatico           # CU-21 · H3.S1.M4
+      summary: Encender o apagar el pago automatico de la cuota con el saldo de la billetera
+      description: >-
+        Idempotente: repetir el mismo valor deja la misma preferencia. Encendido, al VENCER la fecha limite de pago un trabajo
+        cobra la cuota COMPLETA con el saldo de la billetera, solo si el saldo la cubre (nunca parcial); si no alcanza, la
+        cuota sigue por el camino normal (pago manual y mora). Solo la persona titular de la participacion: la ajena es 404
+        sin cuerpo y no se escribe nada. Cuerpo cerrado: un campo no declarado es 400.
+      parameters:
+        - name: participanteId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaPagoAutomatico' }
+      responses:
+        '200':
+          description: La preferencia que quedo guardada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PagoAutomaticoDelParticipante' }
+        '400': { description: Cuerpo invalido o con campos no declarados }
+        '404':
+          description: La participacion no es demostradamente de quien pregunta; sin cuerpo, para no confirmar que existe
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
         # AP-CU21-07 NO_VERIFICABLE
 
@@ -604,6 +684,111 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /aportes/grupos/{grupoId}/puntualidad-por-participante:
+    get:
+      operationId: consultarPuntualidadDelGrupo   # CU-74 de transparencia · lectura de servicio (H3.S7.M3, «Grupo perfecto»)
+      summary: Si cada participante pago en fecha cada cuota periodica de un grupo
+      description: >-
+        Lo que `transparencia` necesita para decidir el logro «Grupo perfecto» al cerrarse el ciclo sin leer este esquema
+        (regla 98.1.1). Una fila por cuota APORTE_PERIODICO no anulada del grupo, agrupada por participante y ordenada por
+        vencimiento. `puntual` = la obligacion esta PAGADA y su pago efectivo cae, en hora de Bolivia, en o antes de su
+        fecha de vencimiento; condonada, exonerada, cubierta por el fondo, en mora o pagada tarde NO es puntual (supuesto a
+        confirmar con Pablo). `resueltas` = ninguna cuota del grupo sigue pendiente (todas estan pagadas, condonadas,
+        exoneradas o cubiertas). Solo identificadores y banderas: ningun importe ni dato de personas. Un grupo sin cuotas
+        es 200 con la lista vacia. Exige la identidad de servicio SERVICIO_TRANSPARENCIA (ADR-024).
+      parameters:
+        - name: grupoId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: La puntualidad de cada participante
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PuntualidadDelGrupo' }
+        '403':
+          description: Sin la identidad de servicio SERVICIO_TRANSPARENCIA
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          description: Sin token valido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /aportes/grupos/{grupoId}/aportado-por-participante:
+    get:
+      operationId: consultarAportadoPorParticipante   # CU-67 de garantia · lectura de servicio (dec8, decision de Pablo 2026-12-10)
+      summary: Lo aportado por cada participante de un grupo, sin recargos ni cobertura del fondo
+      description: >-
+        Lo que `garantia` necesita para disolver un grupo con las cifras de su dueno (regla 98.1.1). «Aportado» =
+        aportes COBRADOS y CONFIRMADOS: pagos ACREDITADOS (estado vigente segun el historial) de obligaciones de tipo
+        APORTE_PERIODICO, SIN recargos de mora, SIN lo cubierto por el fondo de garantia (canal FONDO_GARANTIA) y SIN
+        aportes al fondo ni comisiones (decision de Pablo, 2026-12-10, D24). Un bloque por moneda (regla 91.1.2): nunca
+        se suman monedas distintas. Los importes son cadenas decimales exactas. Exige la identidad de servicio
+        SERVICIO_GARANTIA (ADR-024). Version 1.1.0 del contrato (aditiva).
+      parameters:
+        - name: grupoId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Lo aportado por cada participante; un grupo sin aportes cobrados es 200 con la lista vacia
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AportadoDelGrupo' }
+        '403':
+          description: Sin la identidad de servicio SERVICIO_GARANTIA
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          description: Sin token valido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /aportes/obligaciones/{obligacionId}/para-declaracion:
+    get:
+      operationId: consultarObligacionParaDeclaracion   # CU-25 de garantia · lectura de servicio (dec9 lote5, H3.S1.M1)
+      summary: Lo que aportes afirma de una obligacion para declarar un incumplimiento (saldo y dias de mora)
+      description: >-
+        Lo que `garantia` necesita para declarar un incumplimiento sin que el cliente afirme el monto ni los dias de mora
+        (regla 98.1.1 y 91.1.5: el dueno del dato es aportes). `saldoPendiente` es el generado de la obligacion (esperado +
+        recargo - pagado - condonado - cubierto), cadena decimal exacta; `diasMora` es el que aportes guarda. La moneda
+        viaja al lado del importe (regla 91.1.2). Exige la identidad de servicio SERVICIO_GARANTIA (ADR-024). Una
+        obligacion inexistente es 404. Version 2.2.0 del contrato (aditiva).
+      parameters:
+        - name: obligacionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: La obligacion con su saldo y sus dias de mora
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ObligacionParaDeclaracion' }
+        '403':
+          description: Sin la identidad de servicio SERVICIO_GARANTIA
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          description: Sin token valido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '404':
+          description: La obligacion no existe
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
 
   /aportes/periodos/{periodoId}/obligaciones:
     post:
@@ -922,6 +1107,81 @@ components:
         desde: { type: string, format: date-time }
         hasta: { type: string, format: date-time }
         abiertas: { type: integer, minimum: 0, maximum: 1000000 }
+    PuntualidadDelGrupo:
+      type: object
+      additionalProperties: false
+      required: [grupoId, resueltas, participantes]
+      properties:
+        grupoId: { type: string, format: uuid }
+        resueltas: { type: boolean }
+        participantes:
+          type: array
+          maxItems: 1000
+          items: { $ref: '#/components/schemas/PuntualidadDeUnParticipante' }
+    PuntualidadDeUnParticipante:
+      type: object
+      additionalProperties: false
+      required: [participanteId, cuotas]
+      properties:
+        participanteId: { type: string, format: uuid }
+        cuotas:
+          type: array
+          maxItems: 1000
+          items: { $ref: '#/components/schemas/CuotaPuntual' }
+    CuotaPuntual:
+      type: object
+      additionalProperties: false
+      required: [obligacionId, vencimiento, puntual]
+      properties:
+        obligacionId: { type: string, format: uuid }
+        vencimiento: { type: string, format: date }
+        puntual: { type: boolean }
+    ObligacionParaDeclaracion:
+      type: object
+      additionalProperties: false
+      required: [obligacionId, grupoId, periodoId, cupoId, participanteId, saldoPendiente, moneda, diasMora, estado]
+      properties:
+        obligacionId:   { type: string, format: uuid }
+        grupoId:        { type: string, format: uuid }
+        periodoId:      { type: string, format: uuid }
+        cupoId:         { type: string, format: uuid }
+        participanteId: { type: string, format: uuid }
+        saldoPendiente: { type: string, description: Cadena decimal exacta, nunca negativa por el CHECK del saldo }
+        moneda:         { type: string, enum: [BOB, USD] }
+        diasMora:       { type: integer, minimum: 0 }
+        estado:         { type: string }
+    AportadoDelGrupo:
+      type: object
+      additionalProperties: false
+      required: [grupoId, porMoneda]
+      properties:
+        grupoId: { type: string, format: uuid }
+        porMoneda:
+          type: array
+          maxItems: 4
+          items: { $ref: '#/components/schemas/AportadoEnUnaMoneda' }
+    AportadoEnUnaMoneda:
+      type: object
+      additionalProperties: false
+      required: [moneda, total, porParticipante]
+      properties:
+        moneda: { type: string, enum: [BOB, USD] }
+        total:
+          type: string
+          pattern: '^\d+\.\d{2}$'
+        porParticipante:
+          type: array
+          maxItems: 1000
+          items: { $ref: '#/components/schemas/AportadoDeUnParticipante' }
+    AportadoDeUnParticipante:
+      type: object
+      additionalProperties: false
+      required: [participanteId, aportado]
+      properties:
+        participanteId: { type: string, format: uuid }
+        aportado:
+          type: string
+          pattern: '^\d+\.\d{2}$'
     RecaudoDiario:
       type: object
       additionalProperties: false
@@ -984,6 +1244,21 @@ components:
           type: string
           enum: [ANULADO, CONDONADO, CUBIERTO_POR_GARANTIA, EN_MORA, EXONERADO, PAGADO, PAGADO_PARCIAL, PENDIENTE, PROGRAMADO, REPROGRAMADO, VENCIDO]
         vence: { type: string, format: date }
+    PagoAutomaticoDelParticipante:
+      description: >-
+        H3.S1.M4 · la preferencia de pago automatico de la cuota de UNA participacion propia. Respuesta minima.
+      type: object
+      additionalProperties: false
+      required: [participanteId, activo]
+      properties:
+        participanteId: { type: string, format: uuid }
+        activo:         { type: boolean }
+    EntradaPagoAutomatico:
+      type: object
+      additionalProperties: false
+      required: [activo]
+      properties:
+        activo: { type: boolean }
     PaginaDeObligaciones:
       type: object
       additionalProperties: false

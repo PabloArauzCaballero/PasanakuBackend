@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.cumplimiento.DeteccionDeFraccionamientoResilienciaTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-10T07:52:51.498Z" hostname="vm" time="0.581">
+  <properties/>
+  <testcase name="limite · el mismo evento dos veces no duplica; justo en el umbral no cuenta como «debajo»; dos operaciones no alcanzan el minimo" classname="bo.aportaya.cumplimiento.DeteccionDeFraccionamientoResilienciaTest" time="0.137"/>
+  <testcase name="correcto · tres operaciones justo debajo del umbral que lo suman: alerta ABIERTA, y de ahi caso y reporte" classname="bo.aportaya.cumplimiento.DeteccionDeFraccionamientoResilienciaTest" time="0.3"/>
+  <testcase name="invalido · sin patron no hay alerta; sin historial (caido o sin adaptador) no se decide ni se consume el evento" classname="bo.aportaya.cumplimiento.DeteccionDeFraccionamientoResilienciaTest" time="0.137"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,60 @@
+{
+  "servicio": "entregas",
+  "operacion": "consultarRecibidoPorParticipante",
+  "metodo": "get",
+  "ruta": "/entregas/grupos/{grupoId}/recibido-por-participante",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "grupoId": "67352ecc-8eaf-4f9c-899a-0150f5e45e68",
+        "porMoneda": [
+          {
+            "moneda": "BOB",
+            "total": "4.44",
+            "porParticipante": [
+              {
+                "participanteId": "7d1f42ed-30ab-46b3-8db4-f45eadcaf9a0",
+                "recibido": "4.44"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "grupoId": "67352ecc-8eaf-4f9c-899a-0150f5e45e68",
+        "porMoneda": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "grupoId": "67352ecc-8eaf-4f9c-899a-0150f5e45e68",
+        "porMoneda": [
+          {
+            "moneda": "BOB",
+            "total": "4.44",
+            "porParticipante": [
+              {
+                "participanteId": "7d1f42ed-30ab-46b3-8db4-f45eadcaf9a0",
+                "recibido": "4.44"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU67-01",
+        "mensaje": "Sin acuerdo ni causal",
+        "detalle": {},
+        "trazaId": "traza-consultarRecibidoPorParticipante-rechazo"
+      }
+    }
+  }
+}

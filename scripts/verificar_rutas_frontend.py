@@ -27,11 +27,9 @@ METODOS = ("get", "post", "put", "patch", "delete")
 # ruta usada -> por qué no tiene contrato todavía (a quién se le pide). Clave: "MÉTODO /ruta/{x}".
 CONOCIDAS_SIN_CONTRATO: dict[str, str] = {
     "POST /extraccion/exportaciones": "exportaciones: sin servicio `extraccion` en este repositorio",
-    "GET /identidad/tutoriales/progreso": "progreso de tutoriales en servidor: sin operación en identidad.yaml (ADR-045)",
-    "PUT /identidad/tutoriales/progreso/{x}": "progreso de tutoriales en servidor: sin operación en identidad.yaml (ADR-045)",
-    "DELETE /identidad/tutoriales/progreso/{x}": "progreso de tutoriales en servidor: sin operación en identidad.yaml (ADR-045)",
 }
 
+BASE_LOCAL = re.compile(r"const base = `\$\{[^}]+\}(/[^`]*)`")
 PLANTILLA = re.compile(r"`\$\{(?:this\.)?(gateway|base|GW|api)\}(/[^`?\s]*)")
 LLAMADA = re.compile(r"\.(get|post|put|patch|delete)\b(?:<[^>]*>)?\(")
 
@@ -103,16 +101,18 @@ def usos_del_frontend() -> dict[tuple[str, str], list[str]]:
     usos: dict[tuple[str, str], list[str]] = {}
     for app in apps_pedidas():
         for p in (R / "apps" / app / "src").rglob("*.ts"):
-            if p.name.endswith(".spec.ts") or "node_modules" in p.parts or p.name.endswith(".apoyo.ts"):
+            if p.name.endswith((".spec.ts", ".pruebas.ts", ".apoyo.ts")) or "node_modules" in p.parts:
                 continue
             lineas = p.read_text(encoding="utf8").splitlines()
+            # `const base = `${gateway}/socios`` y despues `${base}/${id}/cribado`: la ruta real lleva la base local.
+            base_local = next((m.group(1) for m in map(BASE_LOCAL.search, lineas) if m), "")
             if app == "portal-socios":
                 usos_del_portal(p, lineas, usos)
             for n, linea in enumerate(lineas, 1):
                 if app == "portal-socios" and p.name == "url-del-socio.ts":
                     continue  # el constructor genérico: sus rutas reales las resuelve `usos_del_portal`
                 for m in PLANTILLA.finditer(linea):
-                    ruta = re.sub(r"\$\{[^}]+\}", "{x}", m.group(2))
+                    ruta = re.sub(r"\$\{[^}]+\}", "{x}", (base_local if m.group(1) == "base" else "") + m.group(2))
                     antes = " ".join(lineas[max(0, n - 4) : n])
                     despues = " ".join(lineas[n - 1 : min(len(lineas), n + 4)])
                     metodo = "GET"
@@ -134,6 +134,11 @@ def principal() -> int:
     for (metodo, ruta), donde in usos.items():
         if ruta == "/{x}" and any("almacen-remoto" in d for d in donde):
             ruta = "/identidad/tutoriales/progreso/{x}"
+        if ruta == "/cuenta/recuperaciones/{x}/{x}":
+            # `crearDecidirRecuperacion`: el ultimo segmento es la variable `decision` ('aprobacion' | 'rechazo').
+            for decision in ("aprobacion", "rechazo"):
+                reescritas.setdefault((metodo, f"/cuenta/recuperaciones/{{x}}/{decision}"), []).extend(donde)
+            continue
         reescritas.setdefault((metodo, ruta), []).extend(donde)
     sin = {}
     for (metodo, ruta), donde in sorted(reescritas.items(), key=lambda kv: kv[0][1]):

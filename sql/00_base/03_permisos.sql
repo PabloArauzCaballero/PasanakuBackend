@@ -148,7 +148,6 @@ REVOKE UPDATE, DELETE ON inversiones.conciliacion_interes FROM svc_inversiones;
 REVOKE UPDATE, DELETE ON inversiones.consentimiento_inversion FROM svc_inversiones;
 REVOKE UPDATE, DELETE ON publicidad.conversion_anuncio FROM svc_publicidad;
 REVOKE UPDATE, DELETE ON erp.cuenta_por_cobrar FROM svc_erp;
-REVOKE UPDATE, DELETE ON organizador.decision_habilitacion FROM svc_organizador;
 REVOKE UPDATE, DELETE ON grupos.decision_ingreso FROM svc_grupos;
 REVOKE UPDATE, DELETE ON erp.depreciacion_activo FROM svc_erp;
 REVOKE UPDATE, DELETE ON tarifas.devengo_comision FROM svc_tarifas;

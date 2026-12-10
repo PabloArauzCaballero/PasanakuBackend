@@ -297,7 +297,9 @@ paths:
               schema: { $ref: '#/components/schemas/SalidaRecarga' }
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
-          # AP-CU10-01 LIMITE_EXCEDIDO           · AP-CU10-02 SALDO_MAXIMO_ALCANZADO
+          # AP-CU10-01 LIMITE_EXCEDIDO           · AP-CU10-02 SALDO_MAXIMO_ALCANZADO (decision C de Pablo, 2026-12-10: la
+          #   recarga que dejaria el saldo por encima del maximo se rechaza ANTES de cobrar; sin orden, sin QR, sin
+          #   acreditacion parcial; cuentan lo retenido y lo que prometen otras ordenes pendientes y vigentes)
           # AP-CU10-03 INSTRUMENTO_NO_VERIFICADO · AP-CU10-04 CUENTA_NO_OPERATIVA
           # AP-CU10-05 ORDEN_EXPIRADA
           # AP-CU10-06 COTIZACION_REQUERIDA · AP-CU10-07 COTIZACION_VENCIDA
@@ -1371,6 +1373,37 @@ paths:
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
+  /contabilidad/grupos/{grupoId}/masa:
+    get:
+      operationId: consultarMasaDelGrupo   # CU-67 de garantia · lectura de servicio (dec8, decision de Pablo 2026-12-10)
+      summary: La masa disponible de un grupo, sumada desde el mayor
+      description: >-
+        Lectura de SOLO servicio para `garantia` (disolver un grupo con las cifras de su dueno, CU-67). La «masa» es una
+        SUMA DEL MAYOR (regla 91.1.5), nunca el saldo de la billetera del grupo (decision de Pablo, 2026-12-10): el haber
+        menos el debe, de los asientos NO borrador del grupo, en las cuentas logicas SALDO_GRUPOS y POZO_GRUPO de cada
+        moneda (los contra-asientos de reversa ya estan restando). Un bloque por moneda (regla 91.1.2). Una moneda cuya
+        cuenta logica no tiene mapeo definitivo de Contabilidad (ambiguedad A5) NO aparece: no se inventa una masa
+        (regla 97.5.4). Un grupo sin asientos en una moneda mapeada es masa 0.00. Exige la identidad de servicio
+        SERVICIO_GARANTIA (ADR-024). Contrato 1.0.0.
+      parameters:
+        - name: grupoId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: La masa por moneda mapeada (lista vacia si ninguna moneda tiene mapeo)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MasaDelGrupo' }
+        '403':
+          description: Sin la identidad de servicio SERVICIO_GARANTIA
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU67-23 SOLO_SERVICIO · defensa en profundidad: el caso de uso repite el chequeo de la ruta
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
   /contabilidad/cuentas-contables:
     get:
       operationId: consultarCuentasContables   # CU-106 de erp · lectura de servicio (H4.S5.M1, lote I)
@@ -2436,6 +2469,25 @@ components:
         codigo: { type: string, maxLength: 20 }
         tipo: { type: string, maxLength: 15 }
         saldo: { $ref: '#/components/schemas/Dinero' }
+    MasaDelGrupo:
+      type: object
+      additionalProperties: false
+      required: [grupoId, porMoneda]
+      properties:
+        grupoId: { type: string, format: uuid }
+        porMoneda:
+          type: array
+          maxItems: 4
+          items: { $ref: '#/components/schemas/MasaEnUnaMoneda' }
+    MasaEnUnaMoneda:
+      type: object
+      additionalProperties: false
+      required: [moneda, masa]
+      properties:
+        moneda: { type: string, enum: [BOB, USD] }
+        masa:
+          type: string
+          pattern: '^-?\d+\.\d{2}$'
     HechosDelGrupo:
       type: object
       additionalProperties: false

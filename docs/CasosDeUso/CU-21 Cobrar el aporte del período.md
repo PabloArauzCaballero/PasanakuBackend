@@ -184,7 +184,7 @@ export const ErroresCU21 = {
 
 ## Restricciones aplicables
 
-`R-GRP-03` · `R-BIL-01` · `R-BIL-06` · `R-AUD-01` · `R-AUD-05` · `R-UIF-02`
+`R-GRP-03` · `R-BIL-01` · `R-BIL-06` · `R-BIL-37` · `R-AUD-01` · `R-AUD-05` · `R-UIF-02`
 
 ## Evidencia que deja
 

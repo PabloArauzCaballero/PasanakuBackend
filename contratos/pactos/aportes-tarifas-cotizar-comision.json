@@ -1,0 +1,105 @@
+{
+  "consumidor": "aportes",
+  "productor": "tarifas",
+  "version": 1,
+  "estado": "VIGENTE en dev (H3.S8.M3, D21, Pablo, a confirmar). Version 1 (aditiva: aportes pasa a consumir una operacion que ya existia, cotizarComision, sin cambiar el contrato de tarifas). Consumidor: ComisionDePasanakuPorHttp (aportes). Productor: cotizarComision en tarifas.yaml (CU-30). Pruebas: ComisionDePasanakuPorHttpTest (aportes, el consumidor manda y lee exactamente esto) y CotizarComisionPactoWebTest (tarifas, el controlador REAL responde exactamente esto); la cotizacion contra PostgreSQL real esta en CU31ComisionDeOrdenCobradaTest.",
+  "descripcion": "Para armar la orden de cobro de una cuota, aportes le pide a tarifas la comision de Pasanaku sobre esa cuota: UN porcentaje, sin descuento ni segmento (D21: sin descuentos ni exenciones), con la cuota como base y el periodo como referencia. tarifas decide el porcentaje (parametro financiero, regla 97.5.4); aportes no lo conoce. Si tarifas no contesta, no tiene concepto, responde con una moneda distinta o con un total que no es comision mas impuesto, aportes NO emite la orden (AP-CU21-12).",
+  "identidades": {
+    "PARTICIPANTE_PAGADOR": "Authorization: Bearer <token de quien paga, propagado por aportes>; exige BILLETERA_OPERAR en tarifas; sin el 403"
+  },
+  "interacciones": [
+    {
+      "id": "con-comision",
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/comisiones/cotizaciones",
+        "identidad": "PARTICIPANTE_PAGADOR",
+        "cabeceras": ["Authorization", "Idempotency-Key"],
+        "cuerpo": {
+          "codigoTarifario": "GENERAL",
+          "hechoGenerador": "APORTE_ACREDITADO",
+          "referenciaTipo": "PERIODO",
+          "referenciaId": "c8300000-0000-4000-8000-0000000000a1",
+          "montoBase": { "monto": "500.00", "moneda": "BOB" },
+          "grupoId": "c8300000-0000-4000-8000-0000000000a2"
+        }
+      },
+      "respuesta": {
+        "estado": 201,
+        "ejemplo": {
+          "cotizacionId": "c8300000-0000-4000-8000-0000000000a3",
+          "montoComision": { "monto": "12.50", "moneda": "BOB" },
+          "montoImpuesto": { "monto": "1.63", "moneda": "BOB" },
+          "montoTotal": { "monto": "14.13", "moneda": "BOB" },
+          "desglose": [
+            { "concepto": "COMISION", "detalle": "2,5 % de la cuota (ejemplo sintetico)", "monto": { "monto": "12.50", "moneda": "BOB" } },
+            { "concepto": "IVA", "detalle": "13 % sobre la comision (ejemplo sintetico)", "monto": { "monto": "1.63", "moneda": "BOB" } }
+          ],
+          "validaHasta": "2026-12-10T12:15:00Z",
+          "esNueva": true
+        }
+      }
+    },
+    {
+      "id": "gratuito",
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/comisiones/cotizaciones",
+        "identidad": "PARTICIPANTE_PAGADOR",
+        "cabeceras": ["Authorization", "Idempotency-Key"],
+        "cuerpo": {
+          "codigoTarifario": "GENERAL",
+          "hechoGenerador": "APORTE_ACREDITADO",
+          "referenciaTipo": "PERIODO",
+          "referenciaId": "c8300000-0000-4000-8000-0000000000b1",
+          "montoBase": { "monto": "500.00", "moneda": "BOB" },
+          "grupoId": "c8300000-0000-4000-8000-0000000000b2"
+        }
+      },
+      "respuesta": {
+        "estado": 201,
+        "ejemplo": {
+          "cotizacionId": "c8300000-0000-4000-8000-0000000000b3",
+          "montoComision": { "monto": "0.00", "moneda": "BOB" },
+          "montoImpuesto": { "monto": "0.00", "moneda": "BOB" },
+          "montoTotal": { "monto": "0.00", "moneda": "BOB" },
+          "desglose": [],
+          "validaHasta": "2026-12-10T12:15:00Z",
+          "esNueva": true
+        }
+      }
+    },
+    {
+      "id": "sin-concepto",
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/comisiones/cotizaciones",
+        "identidad": "PARTICIPANTE_PAGADOR",
+        "cabeceras": ["Authorization", "Idempotency-Key"]
+      },
+      "respuesta": {
+        "estado": 422,
+        "codigo": "AP-CU30-01",
+        "efectoEnElConsumidor": "aportes no emite la orden: AP-CU21-12"
+      }
+    },
+    {
+      "id": "sin-permiso",
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/comisiones/cotizaciones",
+        "identidad": "PARTICIPANTE_PAGADOR",
+        "cabeceras": ["Authorization", "Idempotency-Key"]
+      },
+      "respuesta": {
+        "estado": 403,
+        "efectoEnElConsumidor": "aportes no emite la orden: AP-CU21-12"
+      }
+    }
+  ],
+  "garantias": [
+    "la misma Idempotency-Key devuelve la misma cotizacion (200, esNueva=false): un reintento de aportes no recotiza con otro precio",
+    "aportes no manda descuento ni segmento: tarifas rechazaria con 422 AP-CU30-06 un descuento mayor que cero (D21)",
+    "montoTotal = montoComision + montoImpuesto, en la moneda de la cuota: aportes rechaza una cotizacion que no cuadra"
+  ]
+}

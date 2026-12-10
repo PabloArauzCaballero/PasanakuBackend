@@ -1,0 +1,12 @@
+2026-12-10 13:15:15.914 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource [app=identidad traza=sin-traza cu= usr=] - HikariPool-5 - Shutdown completed.
+2026-12-10 13:15:15.921 [vigia-de-revocaciones] WARN  b.a.i.i.VigiaDeRevocaciones [app=identidad traza=sin-traza cu= usr=] - vigia de revocaciones: InterruptException — se reintenta
+2026-12-10 13:15:15.923 [kafka-2] INFO  o.s.k.l.KafkaMessageListenerContainer [app=identidad traza=sin-traza cu= usr=] - identidad-verificaciones-resueltas: Consumer stopped
+2026-12-10 13:15:15.926 [kafka-1] INFO  o.s.k.l.KafkaMessageListenerContainer [app=identidad traza=sin-traza cu= usr=] - identidad-verificaciones-iniciadas: Consumer stopped
+2026-12-10 13:15:15.921 [lector-de-revocaciones] WARN  o.apache.kafka.clients.NetworkClient [app=identidad traza=sin-traza cu= usr=] - [Consumer clientId=identidad-revocaciones-2e285c52-d0de-42bd-9dfa-b0c9d1ec44a6, groupId=null] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-10 13:15:15.927 [lector-de-revocaciones] WARN  o.apache.kafka.clients.NetworkClient [app=identidad traza=sin-traza cu= usr=] - [Consumer clientId=identidad-revocaciones-2e285c52-d0de-42bd-9dfa-b0c9d1ec44a6, groupId=null] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-10 13:15:15.935 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource [app=identidad traza=sin-traza cu= usr=] - HikariPool-6 - Shutdown initiated...
+2026-12-10 13:15:15.940 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource [app=identidad traza=sin-traza cu= usr=] - HikariPool-6 - Shutdown completed.
+
+BUILD SUCCESSFUL in 1m 31s
+36 actionable tasks: 1 executed, 35 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.1/userguide/configuration_cache_enabling.html

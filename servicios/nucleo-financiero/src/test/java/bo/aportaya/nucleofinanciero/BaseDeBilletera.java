@@ -19,7 +19,6 @@ import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.ExtractoRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera;
 import bo.aportaya.nucleofinanciero.infraestructura.LimiteRepositorio;
-import bo.aportaya.nucleofinanciero.infraestructura.OrdenRecargaRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.OrdenRetiroRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.ProveedorDeRetiroLocal;
 import bo.aportaya.nucleofinanciero.infraestructura.RegistroDeIdempotencia;
@@ -66,6 +65,7 @@ abstract class BaseDeBilletera {
     protected static CU40EvaluarLimites limitesCU;
     protected static CU13RetenerSaldo retencionCU;
     protected static CU10RecargarSaldo recargaCU;
+
     protected static CU11RetirarSaldo retiroCU;
     protected static CU12TransferirSaldo transferenciaCU;
     protected static CU14ReversarTransaccion reversoCU;
@@ -109,17 +109,7 @@ abstract class BaseDeBilletera {
                 new RegistroDeIdempotencia());
         puente = fixtura.puenteDeCustodia();
         FixturaDeEspejo.armar(dslFixtura, contable, puente);
-        recargaCU = new CU10RecargarSaldo(
-                new Datos(dsl),
-                new CuentaBilleteraRepositorio(),
-                new OrdenRecargaRepositorio(),
-                new LibroDeBilletera(),
-                FixturaDeEspejo.actual().asiento(),
-                limitesCU,
-                new Outbox("nucleo_financiero"),
-                Reloj.delSistema(),
-                java.time.Duration.ofMinutes(30),
-                puente);
+        recargaCU = SaldoMaximoDePrueba.recargaCon(SaldoMaximoDePrueba.GENEROSO);
         proveedorDeRetiro = new ProveedorDeRetiroLocal(new BigDecimal("666.66"), new BigDecimal("111.11"));
         var ordenRetiroRepo = new OrdenRetiroRepositorio();
         metricas = new io.micrometer.core.instrument.simple.SimpleMeterRegistry();

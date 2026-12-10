@@ -62,6 +62,9 @@ class GarantiaControllerWebTest {
     @MockitoBean
     private CU67DisolverGrupo cu67;
 
+    @MockitoBean
+    private bo.aportaya.garantia.aplicacion.CU67DisolverConCifrasDeSusDuenos cu67ConCifras;
+
     private static Dinero bob(String monto) {
         return Dinero.de(monto, Moneda.BOB);
     }
@@ -99,19 +102,13 @@ class GarantiaControllerWebTest {
 
         private static final String CUERPO =
                 """
-                {"causal":"MORA_GENERALIZADA","motivo":"seis de diez cupos en mora por tres periodos",
-                 "totalAportado":{"monto":"12000.00","moneda":"BOB"},
-                 "totalEntregado":{"monto":"9000.00","moneda":"BOB"},
-                 "masaDisponible":{"monto":"3000.00","moneda":"BOB"},
-                 "posiciones":[{"participanteId":"b3000000-0000-4000-8000-000000000005",
-                                "aportado":{"monto":"1200.00","moneda":"BOB"},
-                                "recibido":{"monto":"0.00","moneda":"BOB"}}]}
+                {"causal":"MORA_GENERALIZADA","motivo":"seis de diez cupos en mora por tres periodos"}
                 """;
 
         @Test
         @DisplayName("CU-67 · 201 con la masa repartida y la liquidación de cada participante")
         void disolucionCuadrada() throws Exception {
-            when(cu67.iniciar(any(), any()))
+            when(cu67ConCifras.iniciar(eq(GRUPO), any(), any(), any()))
                     .thenReturn(new CU67DisolverGrupo.SalidaDisolucion(
                             DISOLUCION,
                             "INICIADA",
@@ -139,7 +136,7 @@ class GarantiaControllerWebTest {
         @Test
         @DisplayName("CU-67 · iniciar dos veces la misma disolución responde 200, no abre otra")
         void disolucionRepetida() throws Exception {
-            when(cu67.iniciar(any(), any()))
+            when(cu67ConCifras.iniciar(eq(GRUPO), any(), any(), any()))
                     .thenReturn(new CU67DisolverGrupo.SalidaDisolucion(
                             DISOLUCION, "INICIADA", bob("0.00"), bob("0.00"), bob("0.00"), List.of(), false));
 
@@ -152,14 +149,17 @@ class GarantiaControllerWebTest {
         }
 
         @Test
-        @DisplayName("F1.L2.M04 · 400: un importe negativo en la disolucion no llega al caso de uso")
+        @DisplayName(
+                "F1.L2.M04 / 4.0.0 · 400: un importe en el cuerpo de la disolucion no se acepta (las cifras las leen sus duenos)")
         void importeNegativo() throws Exception {
             mvc.perform(post("/garantia/grupos/{id}/disolucion", GRUPO)
                             .with(Sesiones.como("ORGANIZADOR", "GRUPO_ADMINISTRAR"))
                             .contentType(MediaType.APPLICATION_JSON)
-                            .content(CUERPO.replace("\"monto\":\"3000.00\"", "\"monto\":\"-3000.00\"")))
+                            .content(CUERPO.replace(
+                                    "}", ",\"masaDisponible\":{\"monto\":\"-3000.00\",\"moneda\":\"BOB\"}}")))
                     .andExpect(status().isBadRequest());
             verifyNoInteractions(cu67);
+            verifyNoInteractions(cu67ConCifras);
         }
 
         @Test
@@ -171,6 +171,7 @@ class GarantiaControllerWebTest {
                             .content(CUERPO.replace("MORA_GENERALIZADA", "SE_PELEARON")))
                     .andExpect(status().isBadRequest());
             verifyNoInteractions(cu67);
+            verifyNoInteractions(cu67ConCifras);
         }
 
         @Test

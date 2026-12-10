@@ -1,0 +1,9 @@
+id
+tipo
+usuario_creador_id
+socio_comercial_id
+usuario_dueno_id
+razon_social_facturacion
+estado
+creado_en
+aplicar.sql x2 rc=0/0 (base nueva)

@@ -4,25 +4,25 @@ Generada por `scripts/verificar_matriz_negativa.py --escribir`. Estática: dice 
 que pide el endpoint y afirma 401/403/404; no ejecuta nada. El borde sin token y con rol insuficiente lo
 cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso ajeno (BOLA).
 
-**277 con prueba negativa · 12 huecos** sobre 289 endpoints con identificador de recurso.
+**310 con prueba negativa · 0 huecos** sobre 310 endpoints con identificador de recurso.
 
 | Servicio | Con prueba negativa | Huecos |
 |---|---|---|
-| aportes | 19 | 0 |
-| auditoria | 8 | 1 |
+| aportes | 24 | 0 |
+| auditoria | 9 | 0 |
 | conversaciones | 21 | 0 |
 | cumplimiento | 14 | 0 |
-| entregas | 12 | 0 |
+| entregas | 13 | 0 |
 | erp | 11 | 0 |
-| garantia | 15 | 0 |
-| grupos | 24 | 1 |
+| garantia | 16 | 0 |
+| grupos | 27 | 0 |
 | identidad | 37 | 0 |
 | inversiones | 9 | 0 |
 | kyc | 10 | 0 |
 | notificaciones | 2 | 0 |
-| nucleo-financiero | 26 | 0 |
-| organizador | 5 | 2 |
-| publicidad | 42 | 8 |
+| nucleo-financiero | 27 | 0 |
+| organizador | 18 | 0 |
+| publicidad | 50 | 0 |
 | tarifas | 10 | 0 |
 | transparencia | 12 | 0 |
 
@@ -30,18 +30,6 @@ cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso aje
 
 | Servicio | Verbo | Ruta | operationId |
 |---|---|---|---|
-| auditoria | POST | `/reportes/exportaciones/{exportacionId}/descargas` | descargarExportacion |
-| grupos | POST | `/grupos/{grupoId}/invitaciones/{invitacionId}/canje` | canjearInvitacion |
-| organizador | POST | `/automatizacion/tareas/{tareaId}/aprobacion` | aprobarTarea |
-| organizador | POST | `/automatizacion/tareas/{tareaId}/ejecuciones` | anotarEjecucion |
-| publicidad | GET | `/publicidad/catalogo/{publicacionId}/resenas` | listarResenasDePublicacion |
-| publicidad | GET | `/publicidad/socios/{socioId}/resenas` | listarResenasDeSocio |
-| publicidad | POST | `/publicidad/socios/{socioId}/sugerencias` | sugerirAlSocio |
-| publicidad | POST | `/publicidad/compras/{compraId}/resena` | calificarCompra |
-| publicidad | POST | `/publicidad/resenas/{resenaId}/respuesta` | responderResena |
-| publicidad | POST | `/publicidad/resenas/{resenaId}/denuncia` | denunciarResena |
-| publicidad | POST | `/socios/expedientes/{socioId}/documentos` | subirDocumentoDeSocio |
-| publicidad | GET | `/socios/{socioId}/resenas` | listarResenasDelPortal |
 
 ## Cubiertos por prueba de caso de uso encadenada
 
@@ -52,6 +40,7 @@ actor ajeno y espera `NoEncontrado`/denegado. Es un vínculo por nombre de méto
 |---|---|---|
 | aportes | pagarCuotaConSaldo | PagoConSaldoWebTest.java#obligacionAjena (declarado) |
 | aportes | recibirWebhookPasarela | PagosEnrutamientoYWebhookWebTest.java#webhookFirmaInvalida (declarado) |
+| auditoria | descargarExportacion | AutorizacionNegativaTest.java#rechazaDescargaDeOtroAuditor (declarado) |
 | conversaciones | enviarMensaje | CU152EnviarMensajeTest.java#ajena (cu152.enviarComo) |
 | conversaciones | reaccionarAMensaje | CU154ReaccionarTest.java#unicidadEnLaBase (cu154.reaccionar) |
 | conversaciones | quitarReaccion | CU155CarpetasAjenasTest.java#reaccionYBloqueoDeConversacionAjena (cu154.quitar) |
@@ -68,14 +57,24 @@ actor ajeno y espera `NoEncontrado`/denegado. Es un vínculo por nombre de méto
 | conversaciones | editarCarpeta | CU155CarpetasAjenasTest.java#carpetasDeUnSocioAjeno (cu155.editar) |
 | conversaciones | borrarCarpeta | CU155CarpetasAjenasTest.java#carpetasDeUnSocioAjeno (cu155.borrar) |
 | entregas | recibirAvisoDelProveedorDeDesembolso | AvisoDelProveedorWebTest.java#firmaInvalida (declarado) |
+| grupos | canjearInvitacion | CU69CanjeTest.java#canjeAjenoNoSeApropiaLaInvitacion (declarado) |
 | grupos | proponerAdmision | CU68AceptarIngresoTest.java#ajenoNoDecide (declarado) |
 | grupos | votarAcuerdo | AcuerdosControllerWebTest.java#quienNoParticipaNoVota (declarado) |
 | grupos | invitarAlGrupo | CU69InvitarAjenoTest.java#emisorAjenoNoInvita (declarado) |
 | grupos | listarSolicitudesDeIngreso | CU68AceptarIngresoTest.java#cola (declarado) |
 | inversiones | listarComprobantesDeInversion | CU123Test.java#posicionAjena (declarado) |
 | nucleo-financiero | consultarCuentaBancariaDeSocio | CU149CuentaDelNegocioTest.java#cuentaDeSocioAjeno (declarado) |
+| organizador | aprobarTarea | AdministracionDelGrupoWebTest.java#aprobarAjena (declarado) |
+| organizador | anotarEjecucion | AdministracionDelGrupoWebTest.java#anotarAjena (declarado) |
+| publicidad | listarResenasDePublicacion | CU141RechazosTest.java#listarInvisible (declarado) |
+| publicidad | listarResenasDeSocio | CU141RechazosTest.java#listarInvisible (declarado) |
+| publicidad | sugerirAlSocio | CU142RechazosTest.java#socioNoActivo (declarado) |
 | publicidad | listarSugerenciasDelSocio | CU142RechazosTest.java#noRepresentante (cu142.delSocio) |
 | publicidad | marcarSugerenciasLeidas | CU142RechazosTest.java#noRepresentante (cu142.marcarLeidas) |
+| publicidad | calificarCompra | CU141RechazosTest.java#compraAjena (declarado) |
+| publicidad | responderResena | CU141RechazosTest.java#responderSinRepresentar (declarado) |
+| publicidad | denunciarResena | CU141RechazosTest.java#denunciarInvisible (declarado) |
+| publicidad | subirDocumentoDeSocio | CU143DocumentosDelExpedienteTest.java#expedienteAjeno (declarado) |
 | publicidad | descargarDocumentoDeSocio | DocumentoDeSocioWebTest.java#descargar (declarado) |
 | publicidad | cargarImportacionDeCatalogo | ImportacionDeCatalogoWebTest.java#cargarRechazos (declarado) |
 | publicidad | verImportacionDeCatalogo | CU144ImportacionAjenaTest.java#importacionesDeOtroSocio (cu144.ver) |
@@ -85,6 +84,7 @@ actor ajeno y espera `NoEncontrado`/denegado. Es un vínculo por nombre de méto
 | publicidad | crearProductoDelSocio | CU147ProductosAjenosTest.java#productosDeOtroSocio (cu147.crear) |
 | publicidad | subirImagenDeProducto | CU147ProductosAjenosTest.java#productosDeOtroSocio (cu147.imagen) |
 | publicidad | cambiarEstadoDeProducto | CU147ProductosAjenosTest.java#productosDeOtroSocio (cu147.cambiarEstado) |
+| publicidad | listarResenasDelPortal | CU141RechazosTest.java#listarInvisible (declarado) |
 
 ## Excepciones declaradas
 

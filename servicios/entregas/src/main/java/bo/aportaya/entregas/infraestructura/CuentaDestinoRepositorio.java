@@ -36,6 +36,28 @@ public class CuentaDestinoRepositorio {
                 .fetchOptional(this::aCuenta);
     }
 
+    /**
+     * H3.S2.M1 · la cuenta VERIFICADA del beneficiario a la que el sistema le ordena el pago, en la moneda de la
+     * entrega y FUERA de su enfriamiento (regla 91.3.3): la principal primero, despues la mas recientemente verificada.
+     * Vacio si no tiene ninguna apta: la orden espera y no se autoriza nada. (Quien emite la vuelve a comprobar.)
+     */
+    public Optional<Cuenta> aptaDe(DSLContext dsl, UUID usuarioId, String moneda, OffsetDateTime ahora) {
+        var bloqueada = DSL.field("bloqueada_hasta", OffsetDateTime.class);
+        return dsl.select(campos())
+                .from(DSL.table(DSL.name("entregas", "cuenta_bancaria_beneficiario")))
+                .where(DSL.field("usuario_id", UUID.class)
+                        .eq(usuarioId)
+                        .and(DSL.field("estado_verificacion", String.class).eq("VERIFICADA"))
+                        .and(DSL.field("moneda", String.class).eq(moneda))
+                        .and(bloqueada.isNull().or(bloqueada.le(ahora))))
+                .orderBy(
+                        DSL.field("es_principal", Boolean.class).desc(),
+                        DSL.field("verificada_en", OffsetDateTime.class).desc().nullsLast(),
+                        DSL.field("id", UUID.class))
+                .limit(1)
+                .fetchOptional(this::aCuenta);
+    }
+
     public int cuantasTiene(DSLContext dsl, UUID usuarioId) {
         return dsl.fetchCount(
                 DSL.table(DSL.name("entregas", "cuenta_bancaria_beneficiario")),

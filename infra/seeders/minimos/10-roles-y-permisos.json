@@ -1170,7 +1170,7 @@
         "rol_id",
         "permiso_id"
       ],
-      "comentario": "Sin esta matriz los roles no otorgan nada y el guard de denegar por omisión rechaza todo. Dos separaciones de funciones están cableadas acá y no se negocian: quien AUTORIZA una entrega o un reverso no puede EJECUTARLO, y quien edita catálogos no toca dinero ni datos sensibles (control CI-04). D6 (2026-12-10, supuesto a confirmar con Pablo/Seguridad): los 7 roles nuevos de Atlas con equivalente declarado en `10-roles-y-permisos` heredan los permisos efectivos de ese equivalente (SUPER_ADMIN=ADMIN_PLATAFORMA, RISK_MANAGER=RESPONSABLE_RIESGOS, COMPLIANCE_MANAGER=OFICIAL_CUMPLIMIENTO, COMPLIANCE_ANALYST=ANALISTA_CUMPLIMIENTO, FINANCE_MANAGER=TESORERIA, AUDITOR_READONLY=AUDITOR_INTERNO, SUPPORT_AGENT=SOPORTE); MERCHANT_OPERATIONS queda sin permisos porque comercios está fuera del alcance de Pasanaku.",
+      "comentario": "Sin esta matriz los roles no otorgan nada y el guard de denegar por omisión rechaza todo. Dos separaciones de funciones están cableadas acá y no se negocian: quien AUTORIZA una entrega o un reverso no puede EJECUTARLO, y quien edita catálogos no toca dinero ni datos sensibles (control CI-04). D6 (2026-12-10, confirmado por Pablo 2026-12-10): los 7 roles nuevos de Atlas con equivalente declarado en `10-roles-y-permisos` heredan los permisos efectivos de ese equivalente (SUPER_ADMIN=ADMIN_PLATAFORMA, RISK_MANAGER=RESPONSABLE_RIESGOS, COMPLIANCE_MANAGER=OFICIAL_CUMPLIMIENTO, COMPLIANCE_ANALYST=ANALISTA_CUMPLIMIENTO, FINANCE_MANAGER=TESORERIA, AUDITOR_READONLY=AUDITOR_INTERNO, SUPPORT_AGENT=SOPORTE); MERCHANT_OPERATIONS queda sin permisos porque comercios está fuera del alcance de Pasanaku.",
       "filas": [
         {
           "rol_id": {

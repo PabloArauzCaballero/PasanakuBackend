@@ -15,9 +15,8 @@ import org.junit.jupiter.api.BeforeEach;
  * El escenario que comparten las pruebas de campana y entrega: un anunciante con su
  * cuenta, un espacio con cupo y un segmento.
  *
- * <p>El anunciante es siempre un organizador porque es el unico caso en que la base
- * puede comprobar R-PUB-05 sola: el trigger {@code fn_pub_moderador_distinto} llega al
- * usuario por la clave del organizador, y sobre un socio comercial no tiene por donde.
+ * <p>El anunciante lleva su usuario duenio ({@code anunciante.usuario_dueno_id}, D8-B): R-PUB-05 la comprueba la base sola
+ * con el trigger {@code fn_pub_moderador_distinto}, sin llegar al esquema de otro servicio.
  */
 abstract class EscenarioDeCampana extends BaseDePublicidad {
 
@@ -25,6 +24,9 @@ abstract class EscenarioDeCampana extends BaseDePublicidad {
 
     protected ContextoSesion operaciones;
     protected UUID organizadorId;
+    /** D8-B: el usuario ANUNCIANTE duenio del anunciante; R-PUB-05 le impide moderar su propia pieza. */
+    protected UUID duenoDelAnuncianteId;
+
     protected UUID anuncianteId;
     protected UUID cuentaId;
     protected UUID espacioId;
@@ -34,9 +36,16 @@ abstract class EscenarioDeCampana extends BaseDePublicidad {
     void escenarioDeCampana() {
         operaciones = contextoDe(fixtura.usuario());
         organizadorId = fixtura.organizador("HABILITADO");
+        duenoDelAnuncianteId = fixtura.usuario();
         var alta = transaccion.execute(t -> anuncianteCU.darDeAlta(
                 new EntradaAnunciante(
-                        "ORGANIZADOR", organizadorId, null, "Pasanaku del barrio", new BigDecimal("9000.00"), "BOB"),
+                        "ORGANIZADOR",
+                        organizadorId,
+                        null,
+                        duenoDelAnuncianteId,
+                        "Pasanaku del barrio",
+                        new BigDecimal("9000.00"),
+                        "BOB"),
                 operaciones));
         anuncianteId = alta.anuncianteId();
         cuentaId = alta.cuentaPublicitariaId();

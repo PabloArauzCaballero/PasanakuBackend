@@ -1,0 +1,28 @@
+AVISO: sin guardián de RAM (C:/Users/Usuario/.claude/ram-guard/heavy.sh); corriendo directo
+Using Vitest configuration file: /home/user/wt/scripts/vitest-serial.config.mjs
+❯ Building...
+✔ Building...
+Application bundle generation complete. [32.137 seconds] - 2026-12-10T13:59:42.340Z
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mNG8113: Campo is not used within the template of AbrirCaso[0m [1m[35m[plugin angular-compiler][0m
+
+    /home/user/wt/apps/backoffice/src/app/rutas/cumplimiento/alertas/abrir-caso.ts:22:21:
+[37m      22 │   imports: [Dialogo, [32mCampo[37m, AreaDeTexto, ErrorDeEnvio],
+         ╵                      [32m~~~~~[0m
+
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/home/user/wt/apps/backoffice[39m
+
+Not implemented: Window's confirm() method
+Not implemented: Window's confirm() method
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+
+[2m Test Files [22m [1m[32m226 passed[39m[22m[90m (226)[39m
+[2m      Tests [22m [1m[32m1658 passed[39m[22m[90m (1658)[39m
+[2m   Start at [22m 13:59:42
+[2m   Duration [22m 43.10s[2m (transform 4.45s, setup 932ms, import 5.02s, tests 36.14s, environment 468ms)[22m
+

@@ -90,6 +90,7 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 --    módulo 03 — Aportes, Pagos QR y Conciliación
 \ir 10_tablas/03_aportes_pagos_qr/politica_mora.sql
 \ir 10_tablas/03_aportes_pagos_qr/obligacion_aporte.sql
+\ir 10_tablas/03_aportes_pagos_qr/preferencia_pago_automatico.sql
 \ir 10_tablas/03_aportes_pagos_qr/plan_regularizacion.sql
 \ir 10_tablas/03_aportes_pagos_qr/proveedor_pago.sql
 \ir 10_tablas/03_aportes_pagos_qr/orden_cobro.sql
@@ -168,12 +169,6 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/06_transparencia_reputacion/alerta_riesgo.sql
 --    módulo 07 — Organizador y Automatización
 \ir 10_tablas/07_organizador_automatizacion/organizador.sql
-\ir 10_tablas/07_organizador_automatizacion/solicitud_organizador.sql
-\ir 10_tablas/07_organizador_automatizacion/diligencia_reforzada_comprobada.sql
-\ir 10_tablas/07_organizador_automatizacion/decision_habilitacion.sql
-\ir 10_tablas/07_organizador_automatizacion/requisito_habilitacion.sql
-\ir 10_tablas/07_organizador_automatizacion/capacitacion_organizador.sql
-\ir 10_tablas/07_organizador_automatizacion/contrato_organizador.sql
 \ir 10_tablas/07_organizador_automatizacion/evaluacion_desempeno.sql
 \ir 10_tablas/07_organizador_automatizacion/metrica_organizador.sql
 \ir 10_tablas/07_organizador_automatizacion/sancion_organizador.sql
@@ -276,7 +271,6 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/11_tarifas_comisiones/cotizacion_comision.sql
 \ir 10_tablas/11_tarifas_comisiones/devengo_comision.sql
 \ir 10_tablas/11_tarifas_comisiones/cargo_comision.sql
-\ir 10_tablas/11_tarifas_comisiones/exencion_comision.sql
 \ir 10_tablas/11_tarifas_comisiones/campana_promocional.sql
 \ir 10_tablas/11_tarifas_comisiones/aplicacion_promocion.sql
 \ir 10_tablas/11_tarifas_comisiones/devolucion_comision.sql
@@ -457,6 +451,12 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 
 -- 2d4) F2.L4.M01: contract — quita la doble aprobacion de retiros (aborta si queda una orden EN_REVISION).
 \ir 15_infra/contract_f2l4m01_doble_aprobacion.sql
+
+-- 2d4') H3.S8.M3: contract — quita la tabla de exenciones de comision (aborta si tiene filas).
+\ir 15_infra/contract_h3s8m3_exencion_comision.sql
+
+-- 2d5) H5.S1.M3: contract — quita las tablas del organizador profesional (DESTRUCTIVO: solo con respaldo y conteo, 97.3.6).
+\ir 15_infra/contract_h5s1m3_organizador_profesional.sql
 
 -- 3) Claves foráneas (después de todas las tablas)
 \ir 20_claves/01_identidad_usuarios.sql

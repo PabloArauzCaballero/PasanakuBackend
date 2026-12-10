@@ -121,6 +121,15 @@ class AnaliticaDelSocioWebTest {
     }
 
     @Test
+    @DisplayName("BOLA · las reseñas del portal de un socio que no es del usuario: 404 sin contar por qué")
+    void resenasDeUnSocioAjeno() throws Exception {
+        UUID ajeno = UUID.randomUUID();
+        when(cu150.resenas(eq(ajeno), eq(false), eq(20), isNull(), any())).thenThrow(ErrorDeSocio.noEncontrado());
+        mvc.perform(get("/socios/" + ajeno + "/resenas").with(Sesiones.como("ANUNCIANTE", "PORTAL_SOCIO")))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
     @DisplayName("sugerencias: marcar leída 204; de otro socio 404; estado desconocido 400")
     void sugerencias() throws Exception {
         UUID s = UUID.randomUUID();
@@ -137,5 +146,17 @@ class AnaliticaDelSocioWebTest {
         mvc.perform(get("/socios/" + SOCIO + "/sugerencias?estado=OCULTA")
                         .with(Sesiones.como("ANUNCIANTE", "PORTAL_SOCIO")))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    @DisplayName(
+            "reseñas del portal: el socio ajeno (otro socio del portal) recibe 404, igual que un socio inexistente")
+    void resenasDeSocioAjeno() throws Exception {
+        when(cu150.resenas(eq(SOCIO), eq(false), eq(20), isNull(), any())).thenThrow(ErrorDeSocio.noEncontrado());
+        mvc.perform(get("/socios/" + SOCIO + "/resenas").with(Sesiones.como("ANUNCIANTE", "PORTAL_SOCIO")))
+                .andExpect(status().isNotFound());
+        mvc.perform(get("/socios/" + SOCIO + "/resenas")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/socios/" + SOCIO + "/resenas").with(Sesiones.como("PARTICIPANTE", "PARTICIPANTE")))
+                .andExpect(status().isForbidden());
     }
 }

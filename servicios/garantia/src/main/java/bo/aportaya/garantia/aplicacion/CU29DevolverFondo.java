@@ -142,7 +142,9 @@ public class CU29DevolverFondo {
                             "DEVOLUCION",
                             fondo.id(),
                             "Devolucion del fondo al cerrar el grupo",
-                            ctx.usuarioId(),
+                            // H3.S7.M3: un proceso de sistema (consumidor) no es un usuario: la FK exige uno real y la
+                            // columna admite NULL; el motivo y la traza dicen que fue el sistema.
+                            ctx.esSistema() ? null : ctx.usuarioId(),
                             // Un fondo se devuelve una sola vez: el hecho es el fondo.
                             "DEVOLUCION_A_PARTICIPANTES|DEVOLUCION|" + fondo.id(),
                             ahora)

@@ -165,6 +165,22 @@ class ReportesControllerWebTest {
         verify(descargas).ejecutar(eq(EXPORTACION), any());
     }
 
+    @Test
+    @DisplayName(
+            "CU-58 · la exportacion ajena responde igual que una inexistente (422, AP-CU58-05): no revela que existe")
+    void exportacionAjenaNoSeDescarga() throws Exception {
+        org.mockito.Mockito.doThrow(new bo.aportaya.plataforma.dominio.ErrorDeNegocio(
+                        bo.aportaya.plataforma.dominio.CodigoError.de(58, 5), "Esa exportacion no existe."))
+                .when(descargas)
+                .ejecutar(eq(EXPORTACION), any());
+
+        mvc.perform(post("/reportes/exportaciones/{id}/descargas", EXPORTACION)
+                        .with(Sesiones.como("AUDITOR_INTERNO", "AUDITORIA_LEER"))
+                        .header("Idempotency-Key", CLAVE))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.codigo").value("AP-CU58-05"));
+    }
+
     // El controlador tambien lista el catalogo y el historial (CU-58, carril A · A6).
     @org.springframework.test.context.bean.override.mockito.MockitoBean
     private bo.aportaya.auditoria.aplicacion.ConsultarHistorialDeReportes historialDeReportes;

@@ -48,6 +48,8 @@ from modelo import (MODULOS, FOCO, APPEND_ONLY, PARTICIONADAS, CK_AMPLIADOS, CK_
                     MUDANZA_H4S3M3, MUDANZA_H4S3M3_ORIGEN, FK_CORTADAS_H4S3M3, CONTRAER_H4S3M3,
                     RETIRO_L2S1M2, RETIRO_L2S1M2_ESQUEMA, CONTRAER_L2S1M2,
                     RETIRO_F2L4M01, CONTRAER_F2L4M01,
+                    RETIRO_H3S8M3, RETIRO_H3S8M3_ESQUEMA, CONTRAER_H3S8M3,
+                    RETIRO_H5S1M3, RETIRO_H5S1M3_ESQUEMA, RETIRO_H5S1M3_TRIGGER, RETIRO_H5S1M3_FUNCIONES, CONTRAER_H5S1M3,
                     cargar, resolver_fk, clase_de, a_camel)
 from catalogo_de_datos import CONVENCIONES, fichas  # noqa: E402
 
@@ -81,9 +83,16 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
     ("retencion_saldo", "ejecucion_pendiente"),
     # 2026-12-04 · CORR-C H5: lo reservado por compras (0 en las ofertas de antes: sin compras).
     ("publicacion_comercial", "stock_reservado"),
+    # 2026-12-10 · H3.S8.M3 (D21): la linea de comision de Pasanaku dentro del mismo QR. 0 en las ordenes de antes: ninguna
+    # llevaba comision, y su cuota al pozo es todo `monto_exacto`.
+    ("orden_cobro", "monto_comision"),
 }
 
 COLUMNAS_AGREGADAS = {
+    # 2026-12-10 · dec8 decB H1.S2.M12 (D8-B, Pablo): el usuario con rol ANUNCIANTE duenio del anunciante; opera SOLO sus
+    # campanas y piezas. NULL en los anunciantes de antes (sin duenio: solo backoffice, falla cerrado). No se llama
+    # `usuario_id` a proposito: fn_seg_aplicar_rls() le pondria «denegar por omision» a toda tabla con esa columna.
+    ("anunciante", "usuario_dueno_id"),
     # 2026-12-10 · dec7 H1.S1.M3 (cuatro ojos, P-13): quien SOLICITA la devolucion de una comision. La autoriza OTRA
     # persona en otra peticion (`autorizada_por`, que pasa a NULL mientras la devolucion esta SOLICITADA). NULL en las
     # filas de antes, que se pedian y autorizaban en un solo acto.
@@ -106,6 +115,9 @@ COLUMNAS_AGREGADAS = {
     # 2026-12-09 · H3.S1.M3: a nombre de quien se acredita lo que cobra el webhook (la orden no lo cambia despues).
     # NULL en las de antes: ninguna orden se emitia todavia.
     ("orden_cobro", "usuario_pagador_id"),
+    # 2026-12-10 · H3.S8.M3 (D21): la cotizacion de `tarifas` que fijo la comision de la orden (referencia logica, sin FK:
+    # es de otro servicio, regla 98.1.1). NULL en las de antes y en toda orden sin comision.
+    ("orden_cobro", "cotizacion_comision_id"),
     # 2026-12-09 · D29 (Pablo): la URL de la que se descargo la cotizacion oficial del BCB (con `fecha` y
     # `cargado_en` forman su procedencia, regla 97.4.2). NULL en las cargadas a mano y en las de antes.
     ("tipo_cambio", "fuente_url"),
@@ -678,7 +690,7 @@ def generar():
 
                 ficha = narrativas.get(tabla, {}).get("columnas", {})
                 nota = ficha.get(a_camel(n)) or ficha.get(n) or CONVENCIONES.get(n)
-                if (nota or col["anot"]) and (tabla, n) in COLUMNAS_AGREGADAS:
+                if (nota or col["anot"]) and ((tabla, n) in COLUMNAS_AGREGADAS or (tabla, n) in COLUMNAS_AGREGADAS_CON_DEFECTO):
                     # Sobre una base ya hecha la columna todavia no existe cuando corre
                     # el archivo de la tabla: el comentario va despues del ADD COLUMN.
                     COMENTARIO_AGREGADA[(tabla, n)] = comentario(nota) if nota else col["anot"]
@@ -898,6 +910,8 @@ def generar():
     escribir_migracion_h4s3m3()
     escribir_contract_l2s1m2()
     escribir_contract_f2l4m01()
+    escribir_contract_h3s8m3()
+    escribir_contract_h5s1m3()
     escribir_orquestador(mods)
 
     # El catálogo de restricciones se extrae de docs/Restricciones.md: se
@@ -1914,6 +1928,70 @@ def escribir_contract_l2s1m2():
     contract.write_text("\n".join(C), encoding="utf-8")
 
 
+def escribir_contract_h5s1m3():
+    """CONTRACT del organizador profesional (D25): cuenta las filas de cada tabla (queda en el log) y la borra sin CASCADE."""
+    contract = OUT / "15_infra" / "contract_h5s1m3_organizador_profesional.sql"
+    if not CONTRAER_H5S1M3:
+        if contract.exists():
+            contract.unlink()
+        return
+    esq = RETIRO_H5S1M3_ESQUEMA
+    t_esq, t_tabla, t_trigger, t_funcion = RETIRO_H5S1M3_TRIGGER
+    lista = ", ".join(f"'{t}'" for t in RETIRO_H5S1M3)
+    funciones = ", ".join(f"'{f}'" for f in RETIRO_H5S1M3_FUNCIONES)
+    C = ["-- H5.S1.M3 · CONTRACT: quita las tablas del organizador profesional de `organizador` (D25, ADR-072; Pablo, 2026-12-10).",
+         "-- Generado por scripts/generar_ddl.py — no editar a mano. Lo enciende CONTRAER_H5S1M3 (scripts/modelo.py).",
+         "-- DESTRUCTIVO: borra las filas de las seis tablas. NO se aplica sin el respaldo restaurado y el conteo previo",
+         "-- (regla 97.3.6): eso lo hace el orquestador, no este archivo. Antes de borrar deja en el log cuantas filas tenia",
+         "-- cada tabla (RAISE NOTICE) para que el conteo previo quede en la salida de la aplicacion.",
+         f"-- Orden: se quita el trigger {t_trigger} de {t_esq}.{t_tabla} (R-ORG-02), luego DROP TABLE sin CASCADE y al final las funciones,",
+         "-- hijas antes que padres (si algo todavia depende de una tabla, falla y no se borra nada: es una sola transaccion).",
+         f"-- Toma LOCK EXCLUSIVE de las seis; si no lo obtiene en {LOCK_TIMEOUT_H4S5M6} aborta sin borrar nada. En una base nueva no hay nada",
+         "-- que quitar. Se queda A PROPOSITO lo que aun usa CU-93/CU-95/CU-96 o grupos (ver CONTRAER_H5S1M3 en modelo.py).",
+         "-- REVERSA: restaurar las seis tablas desde el pg_dump previo y apagar la bandera.",
+         "",
+         "DO $h5s1m3c$",
+         "DECLARE",
+         "  t TEXT;",
+         "  n BIGINT;",
+         "  f OID;",
+         "  rls_previo TEXT := current_setting('row_security');",
+         "BEGIN",
+         "  PERFORM set_config('row_security', 'off', true);",
+         f"  PERFORM set_config('lock_timeout', '{LOCK_TIMEOUT_H4S5M6}', true);",
+         f"  FOREACH t IN ARRAY ARRAY[{lista}] LOOP",
+         f"    CONTINUE WHEN to_regclass(format('{esq}.%I', t)) IS NULL;",
+         "    BEGIN",
+         f"      EXECUTE format('LOCK TABLE {esq}.%I IN EXCLUSIVE MODE', t);",
+         "    EXCEPTION WHEN lock_not_available THEN",
+         f"      RAISE EXCEPTION 'H5.S1.M3 contract %: sin lock sobre {esq}.% en %; no se borra nada', t, t, current_setting('lock_timeout');",
+         "    END;",
+         "  END LOOP;",
+         f"  IF to_regclass('{t_esq}.{t_tabla}') IS NOT NULL THEN",
+         f"    EXECUTE 'DROP TRIGGER IF EXISTS {t_trigger} ON {t_esq}.{t_tabla}';",
+         "  END IF;",
+         "  -- Una pasada para contar (queda en el log) y otra, hijas antes que padres, para borrar.",
+         f"  FOREACH t IN ARRAY ARRAY[{lista}] LOOP",
+         f"    CONTINUE WHEN to_regclass(format('{esq}.%I', t)) IS NULL;",
+         f"    EXECUTE format('SELECT count(*) FROM {esq}.%I', t) INTO n;",
+         "    RAISE NOTICE 'H5.S1.M3 contract %: % filas (se borran)', t, n;",
+         "  END LOOP;",
+         f"  FOREACH t IN ARRAY ARRAY[{lista}] LOOP",
+         f"    CONTINUE WHEN to_regclass(format('{esq}.%I', t)) IS NULL;",
+         f"    EXECUTE format('DROP TABLE {esq}.%I', t);",
+         f"    RAISE NOTICE 'H5.S1.M3 contract %: {esq}.% eliminada', t, t;",
+         "  END LOOP;",
+         "  -- Las funciones al final: el trigger de inmutabilidad del contrato cayo con su tabla.",
+         f"  EXECUTE 'DROP FUNCTION IF EXISTS {t_funcion}';",
+         f"  FOR f IN SELECT p.oid FROM pg_proc p WHERE p.proname = ANY (ARRAY[{funciones}]) LOOP",
+         "    EXECUTE format('DROP FUNCTION %s', f::regprocedure);",
+         "  END LOOP;",
+         "  PERFORM set_config('row_security', rls_previo, true);",
+         "END $h5s1m3c$;",
+         ""]
+    contract.write_text("\n".join(C), encoding="utf-8")
+
+
 def escribir_contract_f2l4m01():
     """CONTRACT de la doble aprobacion de retiros (F2.L4.M01): quita el CHECK y la columna; aborta si queda una orden EN_REVISION."""
     contract = OUT / "15_infra" / "contract_f2l4m01_doble_aprobacion.sql"
@@ -1955,6 +2033,51 @@ def escribir_contract_f2l4m01():
          f"  RAISE NOTICE 'F2.L4.M01 contract: {columna} y {ck} quitados de {esq}.{tabla}';",
          "  PERFORM set_config('row_security', rls_previo, true);",
          "END $f2l4m01c$;",
+         ""]
+    contract.write_text("\n".join(C), encoding="utf-8")
+
+
+def escribir_contract_h3s8m3():
+    """CONTRACT del retiro de la exencion de comision (D21): aborta si la tabla tiene filas, si no DROP sin CASCADE."""
+    contract = OUT / "15_infra" / "contract_h3s8m3_exencion_comision.sql"
+    if not CONTRAER_H3S8M3:
+        if contract.exists():
+            contract.unlink()
+        return
+    esq = RETIRO_H3S8M3_ESQUEMA
+    lista = ", ".join(f"'{t}'" for t in RETIRO_H3S8M3)
+    C = ["-- H3.S8.M3 · CONTRACT: quita la tabla de exenciones de comision de `tarifas` (D21: sin descuentos ni exenciones).",
+         "-- Generado por scripts/generar_ddl.py — no editar a mano. Lo enciende CONTRAER_H3S8M3 (scripts/modelo.py).",
+         "-- Toma LOCK EXCLUSIVE, cuenta las filas y, si hay UNA sola, aborta todo aplicar.sql sin borrar nada: una",
+         "-- exencion cargada a mano la resuelve Pablo con respaldo restaurado (97.3.6). Sin filas: DROP TABLE sin CASCADE.",
+         f"-- Si no obtiene el lock en {LOCK_TIMEOUT_H4S5M6} aborta sin borrar nada. En una base nueva no hay nada que quitar.",
+         "-- REVERSA: restaurar la tabla desde el respaldo previo (pg_dump -t tarifas.exencion_comision) y apagar la bandera.",
+         "",
+         "DO $h3s8m3c$",
+         "DECLARE",
+         "  t TEXT;",
+         "  n BIGINT;",
+         "  rls_previo TEXT := current_setting('row_security');",
+         "BEGIN",
+         "  PERFORM set_config('row_security', 'off', true);",
+         f"  PERFORM set_config('lock_timeout', '{LOCK_TIMEOUT_H4S5M6}', true);",
+         f"  FOREACH t IN ARRAY ARRAY[{lista}] LOOP",
+         f"    CONTINUE WHEN to_regclass(format('{esq}.%I', t)) IS NULL;",
+         "    BEGIN",
+         f"      EXECUTE format('LOCK TABLE {esq}.%I IN EXCLUSIVE MODE', t);",
+         "    EXCEPTION WHEN lock_not_available THEN",
+         f"      RAISE EXCEPTION 'H3.S8.M3 contract %: sin lock sobre {esq}.% en %; no se borra nada', t, t, current_setting('lock_timeout');",
+         "    END;",
+         f"    EXECUTE format('SELECT count(*) FROM {esq}.%I', t) INTO n;",
+         "    RAISE NOTICE 'H3.S8.M3 contract %: % filas', t, n;",
+         "    IF n > 0 THEN",
+         f"      RAISE EXCEPTION 'H3.S8.M3 contract %: {esq}.% tiene % filas; no se borra nada (la decision de borrarlas es de Pablo, con respaldo)', t, t, n;",
+         "    END IF;",
+         f"    EXECUTE format('DROP TABLE {esq}.%I', t);",
+         f"    RAISE NOTICE 'H3.S8.M3 contract %: {esq}.% eliminada (0 filas)', t, t;",
+         "  END LOOP;",
+         "  PERFORM set_config('row_security', rls_previo, true);",
+         "END $h3s8m3c$;",
          ""]
     contract.write_text("\n".join(C), encoding="utf-8")
 
@@ -2138,6 +2261,12 @@ def escribir_orquestador(mods):
     if CONTRAER_F2L4M01:
         L += ["", "-- 2d4) F2.L4.M01: contract — quita la doble aprobacion de retiros (aborta si queda una orden EN_REVISION).",
               "\\ir 15_infra/contract_f2l4m01_doble_aprobacion.sql"]
+    if CONTRAER_H3S8M3:
+        L += ["", "-- 2d4') H3.S8.M3: contract — quita la tabla de exenciones de comision (aborta si tiene filas).",
+              "\\ir 15_infra/contract_h3s8m3_exencion_comision.sql"]
+    if CONTRAER_H5S1M3:
+        L += ["", "-- 2d5) H5.S1.M3: contract — quita las tablas del organizador profesional (DESTRUCTIVO: solo con respaldo y conteo, 97.3.6).",
+              "\\ir 15_infra/contract_h5s1m3_organizador_profesional.sql"]
     L += ["", "-- 3) Claves foráneas (después de todas las tablas)"]
     for k in sorted(mods):
         L.append(f"\\ir 20_claves/{k}_{MODULOS[k][1].split('_', 1)[1]}.sql")

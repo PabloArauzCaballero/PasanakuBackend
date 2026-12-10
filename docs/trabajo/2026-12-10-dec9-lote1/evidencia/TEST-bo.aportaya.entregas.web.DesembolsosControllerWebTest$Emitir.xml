@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="POST /desembolsos — emitir la orden (RETIRADA en 4.2.0: la emite el sistema, H3.S2.M1)" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-10T16:26:04.600Z" hostname="vm" time="0.064">
+  <properties/>
+  <testcase name="CU-28 · 4.0.0 · INVALIDO: saldoRetenido (true o false) es un campo no declarado: 400 y no se emite" classname="bo.aportaya.entregas.web.DesembolsosControllerWebTest$Emitir" time="0.013"/>
+  <testcase name="H3.S2.M1 · sin ENTREGA_EJECUTAR el permiso corta antes del retiro: 403, no 410" classname="bo.aportaya.entregas.web.DesembolsosControllerWebTest$Emitir" time="0.004"/>
+  <testcase name="H3.S2.M1 · el reintento con la misma clave tampoco emite: sigue siendo 410, no una orden nueva" classname="bo.aportaya.entregas.web.DesembolsosControllerWebTest$Emitir" time="0.014"/>
+  <testcase name="CU-28 · 400: un identificador de entrega que no es un identificador" classname="bo.aportaya.entregas.web.DesembolsosControllerWebTest$Emitir" time="0.005"/>
+  <testcase name="H3.S2.M1 · una persona con ENTREGA_EJECUTAR ya no emite: 410 AP-CU28-25 y no llega al caso de uso" classname="bo.aportaya.entregas.web.DesembolsosControllerWebTest$Emitir" time="0.005"/>
+  <testcase name="CU-28 · 400: una glosa más larga que el máximo del contrato" classname="bo.aportaya.entregas.web.DesembolsosControllerWebTest$Emitir" time="0.006"/>
+  <system-out><![CDATA[2026-12-10 16:26:04.601 [Test worker] INFO  o.s.t.c.s.AnnotationConfigContextLoaderUtils [app=entregas traza=sin-traza cu= usr=] - Could not detect default configuration classes for test class [bo.aportaya.entregas.web.DesembolsosControllerWebTest$Emitir]: Emitir does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+2026-12-10 16:26:04.608 [Test worker] INFO  o.s.b.t.c.SpringBootTestContextBootstrapper [app=entregas traza=sin-traza cu= usr=] - Found @SpringBootConfiguration bo.aportaya.entregas.Aplicacion for test class bo.aportaya.entregas.web.DesembolsosControllerWebTest$Emitir
+2026-12-10 16:26:04.619 [Test worker] INFO  b.a.p.w.e.ManejadorGlobalDeErrores [app=entregas traza=9f2b28cd-ce1e-4d9d-b1e4-b88eff1b4332 cu= usr=] - entrada mal formada: HttpMessageNotReadableException
+2026-12-10 16:26:04.622 [Test worker] INFO  b.a.p.w.e.ManejadorGlobalDeErrores [app=entregas traza=97d2ca64-7a81-4580-adb8-2061887483a7 cu= usr=] - entrada mal formada: HttpMessageNotReadableException
+2026-12-10 16:26:04.628 [Test worker] INFO  b.a.p.web.seguridad.GuardiaDePermiso [app=entregas traza=84c260b0-5f8b-4ee5-98d4-cd0600ec829e cu= usr=] - acceso denegado: el rol PARTICIPANTE no tiene ENTREGA_EJECUTAR
+2026-12-10 16:26:04.640 [Test worker] INFO  b.a.p.w.e.ManejadorGlobalDeErrores [app=entregas traza=286dc6d1-a458-4fb1-a95c-25c4975f25ec cu= usr=] - operacion retirada AP-CU28-25
+2026-12-10 16:26:04.643 [Test worker] INFO  b.a.p.w.e.ManejadorGlobalDeErrores [app=entregas traza=655cdfb3-a50c-4217-b11e-557e57d65aaf cu= usr=] - operacion retirada AP-CU28-25
+2026-12-10 16:26:04.649 [Test worker] INFO  b.a.p.w.e.ManejadorGlobalDeErrores [app=entregas traza=6f43179f-fd94-49c5-b4ed-1792317bce91 cu= usr=] - entrada mal formada: HttpMessageNotReadableException
+2026-12-10 16:26:04.655 [Test worker] INFO  b.a.p.w.e.ManejadorGlobalDeErrores [app=entregas traza=264e240a-de92-4d90-8bfe-d942498a7451 cu= usr=] - operacion retirada AP-CU28-25
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

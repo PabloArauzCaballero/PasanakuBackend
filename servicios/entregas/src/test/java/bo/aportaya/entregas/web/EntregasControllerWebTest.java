@@ -1,11 +1,6 @@
 package bo.aportaya.entregas.web;
 
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -44,7 +39,8 @@ class EntregasControllerWebTest {
     /** Toda operacion con efecto la exige: reintentar tiene que ser seguro. */
     private static final String CLAVE = "aaaaaaaa-0000-4000-8000-0000000000ff";
 
-    private static final String CUERPO_VALIDO =
+    /** El cuerpo de antes de 5.0.0: el cliente afirmaba bruto, recaudado y deducciones. */
+    private static final String CUERPO_ANTIGUO =
             """
             {
               "grupoId": "aaaaaaaa-0000-4000-8000-000000000002",
@@ -83,60 +79,31 @@ class EntregasControllerWebTest {
     }
 
     @Nested
-    @DisplayName("POST /entregas — liquidar")
+    @DisplayName("POST /entregas — liquidar (retirada en 5.0.0)")
     class Liquidar {
 
         @Test
         @DisplayName(
-                "F1.L2.M09 · 410 AP-CU22-10: la liquidacion con importes del pedido ya no existe y no llama al caso de uso")
+                "rechaza (invalido) · H3.S1.M1: la liquidacion con importes del pedido ya no existe: 405 y no llama al caso de uso")
         void liquidacionRetirada() throws Exception {
             mvc.perform(post("/entregas")
                             .with(Sesiones.como("ORGANIZADOR", "ENTREGA_EJECUTAR"))
                             .header("Idempotency-Key", CLAVE)
                             .contentType(MediaType.APPLICATION_JSON)
-                            .content(CUERPO_VALIDO))
-                    .andExpect(status().isGone())
-                    .andExpect(jsonPath("$.codigo").value("AP-CU22-10"));
+                            .content(CUERPO_ANTIGUO))
+                    .andExpect(status().isMethodNotAllowed());
             verifyNoInteractions(cu22);
         }
 
         @Test
         @DisplayName(
-                "F1.L2.M09 · 400: EFECTIVO_ORGANIZADOR ya no es un metodo del contrato (el organizador no es caja)")
-        void efectivoAlOrganizadorNoExiste() throws Exception {
+                "rechaza (invalido) · sin sesion tampoco existe: la ruta no distingue entre quien puede y quien no")
+        void sinSesion() throws Exception {
             mvc.perform(post("/entregas")
-                            .with(Sesiones.como("ORGANIZADOR", "ENTREGA_EJECUTAR"))
                             .header("Idempotency-Key", CLAVE)
                             .contentType(MediaType.APPLICATION_JSON)
-                            .content(CUERPO_VALIDO.replace("TRANSFERENCIA_BANCARIA", "EFECTIVO_ORGANIZADOR")))
-                    .andExpect(status().isBadRequest());
-            verifyNoInteractions(cu22);
-        }
-
-        @Test
-        @DisplayName("400: un metodo de desembolso que el contrato no enumera")
-        void enumFueraDelContrato() throws Exception {
-            mvc.perform(post("/entregas")
-                            .with(Sesiones.como("ORGANIZADOR", "ENTREGA_EJECUTAR"))
-                            .header("Idempotency-Key", CLAVE)
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content(CUERPO_VALIDO.replace("TRANSFERENCIA_BANCARIA", "EN_SOBRE_DE_PAPEL")))
-                    .andExpect(status().isBadRequest());
-
-            // El caso de uso ni se entera: una entrada que el contrato rechaza no
-            // llega a la regla de negocio.
-            verifyNoInteractions(cu22);
-        }
-
-        @Test
-        @DisplayName("400: una fecha que no es una fecha")
-        void fechaInvalida() throws Exception {
-            mvc.perform(post("/entregas")
-                            .with(Sesiones.como("ORGANIZADOR", "ENTREGA_EJECUTAR"))
-                            .header("Idempotency-Key", CLAVE)
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content(CUERPO_VALIDO.replace("2026-04-01", "31/04/2026")))
-                    .andExpect(status().isBadRequest());
+                            .content(CUERPO_ANTIGUO))
+                    .andExpect(status().is4xxClientError());
             verifyNoInteractions(cu22);
         }
     }
@@ -151,7 +118,7 @@ class EntregasControllerWebTest {
             mvc.perform(post("/entregas/{id}/autorizacion", ENTREGA)
                             .with(Sesiones.como("ORGANIZADOR", "ENTREGA_EJECUTAR")))
                     .andExpect(status().isForbidden());
-            verify(cu22, never()).autorizar(any(), any(), any());
+            verifyNoInteractions(cu22);
         }
 
         @Test
@@ -166,45 +133,27 @@ class EntregasControllerWebTest {
         }
 
         @Test
-        @DisplayName("H9 · una sesion PARTICIPANTE con ENTREGA_AUTORIZAR recibe 403 AP-CU22-22 del servicio, no un 500")
-        void soloOperador() throws Exception {
-            when(cu22.autorizar(eq(ENTREGA), any(), any()))
-                    .thenThrow(new bo.aportaya.entregas.aplicacion.ActoDeOperador.SoloOperador(
-                            bo.aportaya.plataforma.dominio.CodigoError.de(22, 22)));
-
-            mvc.perform(post("/entregas/{id}/autorizacion", ENTREGA)
-                            .with(Sesiones.como("PARTICIPANTE", "ENTREGA_AUTORIZAR")))
-                    .andExpect(status().isForbidden())
-                    .andExpect(jsonPath("$.codigo").value("AP-CU22-22"));
-        }
-
-        @Test
-        @DisplayName("con el permiso correcto, autorizar responde 200 y dice quien autorizo")
-        void autorizarConSuPermiso() throws Exception {
-            when(cu22.autorizar(eq(ENTREGA), any(), any()))
-                    .thenReturn(new CU22LiquidarEntrega.SalidaAutorizacion(ENTREGA, "AUTORIZADA", Sesiones.USUARIO));
-
+        @DisplayName(
+                "H3.S2.M1 · con el permiso, autorizar responde 410 AP-CU22-23: la autoriza el sistema, y no llega al caso de uso")
+        void autorizarRetirado() throws Exception {
             mvc.perform(post("/entregas/{id}/autorizacion", ENTREGA)
                             .with(Sesiones.como("ORGANIZADOR", "ENTREGA_AUTORIZAR")))
-                    .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.estado").value("AUTORIZADA"))
-                    .andExpect(jsonPath("$.autorizadaPor").value(Sesiones.USUARIO.toString()));
-            // Sin cuerpo (clientes de 2.2.0): el caso de uso recibe evidencia nula y decide segun la convivencia.
-            verify(cu22).autorizar(eq(ENTREGA), org.mockito.ArgumentMatchers.isNull(), any());
+                    .andExpect(status().isGone())
+                    .andExpect(jsonPath("$.codigo").value("AP-CU22-23"));
+            // Sin llamada al caso de uso no hay AUTORIZADA, ni evento en el outbox, ni orden posible.
+            verifyNoInteractions(cu22);
         }
 
         @Test
-        @DisplayName("B-20 · con cuerpo {evidenciaMfa}, la evidencia viaja entera al caso de uso")
-        void autorizarConEvidencia() throws Exception {
-            when(cu22.autorizar(eq(ENTREGA), any(), any()))
-                    .thenReturn(new CU22LiquidarEntrega.SalidaAutorizacion(ENTREGA, "AUTORIZADA", Sesiones.USUARIO));
-
+        @DisplayName("H3.S2.M1 · con cuerpo {evidenciaMfa} tambien es 410: el segundo factor ya no autoriza nada")
+        void autorizarConEvidenciaRetirado() throws Exception {
             mvc.perform(post("/entregas/{id}/autorizacion", ENTREGA)
                             .with(Sesiones.como("ORGANIZADOR", "ENTREGA_AUTORIZAR"))
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("{\"evidenciaMfa\":\"aaa.bbb.ccc\"}"))
-                    .andExpect(status().isOk());
-            verify(cu22).autorizar(eq(ENTREGA), eq("aaa.bbb.ccc"), any());
+                    .andExpect(status().isGone())
+                    .andExpect(jsonPath("$.codigo").value("AP-CU22-23"));
+            verifyNoInteractions(cu22);
         }
 
         @Test

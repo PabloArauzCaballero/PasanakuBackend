@@ -1,0 +1,47 @@
+== aportes:integrationTest CU67AportadoDelGrupoTest  tests=4 skipped=0 failures=0 errors=0
+   PASS · correcto: suma los pagos acreditados de cada participante y el total del grupo, en BOB
+   PASS · limite: un grupo sin pagos es lista vacia (no error) y las cifras de otro grupo no se mezclan
+   PASS · invalido: cualquier identidad que no sea SERVICIO_GARANTIA se rechaza sin leer
+   PASS · limite: recargos, lo cubierto por el fondo, pagos no acreditados y reversados NO suman (D24)
+== aportes:webTest AportadoDelGrupoPactoWebTest  tests=5 skipped=0 failures=0 errors=0
+   PASS · pacto · invalido: otra identidad de servicio o una persona recibe 403 sin leer; sin token 401
+   PASS · pacto · correcto: dos participantes, aportes responde exactamente el ejemplo
+   PASS · pacto · limite: un grupo sin aportes cobrados es 200 con la lista vacia, no 404
+   PASS · invalido: un grupo que no es UUID es 400 y no llega a la lectura
+   PASS · matriz negativa · cualquier otra identidad pide el grupo por su ruta y recibe 403; sin token 401
+== entregas:integrationTest CU67RecibidoDelGrupoTest  tests=4 skipped=0 failures=0 errors=0
+   PASS · limite: ENTREGADA y CONFIRMADA suman; anulada, reversada, programada y bloqueada NO
+   PASS · limite: un grupo sin entregas es lista vacia (no error) y el de otro grupo no se mezcla
+   PASS · correcto: el recibido es la entrega NETA (6000 de bolsa menos 100 de deducciones = 5900), no la bruta
+   PASS · invalido: cualquier identidad que no sea SERVICIO_GARANTIA se rechaza sin leer
+== entregas:webTest RecibidoDelGrupoPactoWebTest  tests=5 skipped=0 failures=0 errors=0
+   PASS · pacto · invalido: otra identidad de servicio o una persona recibe 403 sin leer; sin token 401
+   PASS · pacto · correcto: dos participantes, entregas responde exactamente el ejemplo
+   PASS · pacto · limite: un grupo sin entregas es 200 con la lista vacia, no 404
+   PASS · invalido: un grupo que no es UUID es 400 y no llega a la lectura
+   PASS · matriz negativa · cualquier otra identidad pide el grupo por su ruta y recibe 403; sin token 401
+== nucleo-financiero:integrationTest MasaDelGrupoRepositorioTest  tests=4 skipped=0 failures=0 errors=0
+   PASS · limite: un grupo sin asientos es masa 0.00 (cero, no vacio); sin mapeo completo la moneda no se informa
+   PASS · correcto: el aporte cobrado suma (haber de SALDO_GRUPOS) y lo desembolsado resta (debe de POZO_GRUPO)
+   PASS · invalido: cualquier identidad que no sea SERVICIO_GARANTIA se rechaza sin leer el mayor
+   PASS · limite: un borrador no cuenta, la reversa (contra-asiento) deja la masa en cero y otro grupo no se mezcla
+== nucleo-financiero:webTest MasaDelGrupoPactoWebTest  tests=5 skipped=0 failures=0 errors=0
+   PASS · pacto · invalido: otra identidad de servicio o una persona recibe 403 sin leer; sin token 401
+   PASS · pacto · correcto: la masa en BOB; el mayor responde exactamente el ejemplo
+   PASS · pacto · limite: sin moneda con mapeo definitivo es 200 con la lista vacia, no 404
+   PASS · invalido: un grupo que no es UUID es 400 y no llega a la lectura
+   PASS · matriz negativa · cualquier otra identidad pide el grupo por su ruta y recibe 403; sin token 401
+== garantia:test CifrasDeLosDuenosPorHttpTest  tests=7 skipped=0 failures=0 errors=0
+   PASS · INVALIDO · sin credencial de servicio no sale ninguna peticion
+   PASS · INVALIDO · un dueno lento (timeout) y un dueno que cae abren su circuito, sin esperar mas la red
+   PASS · INVALIDO · otro grupo, total que no suma, participante repetido, negativo, moneda mixta o sin masa: vacio
+   PASS · CORRECTO · los ejemplos de los tres pactos: posicion = aportado - recibido por participante
+   PASS · INVALIDO · con CADA dueno caido el resultado es vacio; un 404 o un 5xx de uno no se lee como cero
+   PASS · LIMITE · un grupo sin actividad con la masa en cero es una respuesta valida (cero no es caido)
+   PASS · LIMITE · un participante que solo aporto o solo cobro entra con cero del otro lado
+== garantia:integrationTest DisolucionConCifrasRealesResilienciaTest  tests=4 skipped=0 failures=0 errors=0
+   PASS · correcto · con las cifras de sus tres duenos se reparte: devuelve 4.000, cobra 3.900 y cuadra con la masa
+   PASS · idempotencia · la misma disolucion dos veces: el segundo intento es 200 YA_INICIADA con el MISMO id y no duplica
+   PASS · invalido · con CADA dueno caido (aportes, entregas o el mayor) responde 503 reintentable y no guarda nada
+   PASS · limite · una masa que no alcanza para lo que se debe devolver NO disuelve (AP-CU67-03) y no guarda nada
+garantia:integrationTest:DisolucionConCifrasDeDuenosResilienciaTest SIN RESULTADO
