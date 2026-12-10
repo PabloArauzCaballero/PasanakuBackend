@@ -1,0 +1,3 @@
+$ ./gradlew :servicios:grupos:integrationTest --tests "*CU69*" "*CU20LimiteDelPilotoTest" "*CU137*" -> BUILD SUCCESSFUL
+$ ./gradlew :servicios:grupos:integrationTest --tests "*ArranqueTest" -> BUILD SUCCESSFUL
+$ ./gradlew :servicios:grupos:test --tests "*ArquitecturaTest" -> BUILD SUCCESSFUL
