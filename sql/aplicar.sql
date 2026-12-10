@@ -156,6 +156,7 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/06_transparencia_reputacion/certificado_reputacion.sql
 \ir 10_tablas/06_transparencia_reputacion/insignia_logro.sql
 \ir 10_tablas/06_transparencia_reputacion/insignia_otorgada.sql
+\ir 10_tablas/06_transparencia_reputacion/logro_de_grupo.sql
 \ir 10_tablas/06_transparencia_reputacion/etapa.sql
 \ir 10_tablas/06_transparencia_reputacion/desbloqueo_etapa.sql
 \ir 10_tablas/06_transparencia_reputacion/metrica_grupo.sql
