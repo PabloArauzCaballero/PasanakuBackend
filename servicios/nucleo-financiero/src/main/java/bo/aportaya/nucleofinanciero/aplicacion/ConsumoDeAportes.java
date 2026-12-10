@@ -58,7 +58,8 @@ import org.springframework.transaction.annotation.Transactional;
  *       {@code nucleo_financiero.aporte_no_aplicado} para que {@code aportes} compense el pago.
  * </ul>
  *
- * <p><b>Alcance declarado:</b> solo el canal {@code BILLETERA_MOVIL} sale de una billetera. Los demas canales (QR,
+ * <p><b>Alcance declarado:</b> {@code BILLETERA_MOVIL} sale de una billetera y {@code QR_INTEROPERABLE} entra por la
+ * custodia (H3.S1.M3). Los demas canales (
  * tarjeta, transferencia bancaria, efectivo al organizador, compensacion interna, fondo de garantia) entran por la
  * conciliacion y por su propio asiento; aca no se inventa su contrapartida ({@link Resultado#CANAL_SIN_BILLETERA}, se
  * marca consumido y se avisa en el registro). Tampoco se aplican los limites por concepto de CU-40 (DECISION PENDIENTE de
@@ -76,6 +77,14 @@ public class ConsumoDeAportes {
     public static final String SALDO_GRUPOS = "SALDO_GRUPOS";
 
     static final String CANAL_BILLETERA = "BILLETERA_MOVIL";
+
+    /**
+     * H3.S1.M3 · el cobro por QR: la plata entra desde afuera, no sale de una billetera. Contrapartida (decision
+     * recomendada, a confirmar con Pablo y el contador): DEBE la cuenta del plan de la billetera PUENTE de custodia (lo
+     * que el banco custodia) / HABER {@code SALDO_GRUPOS}; en el libro de billeteras, debito al puente y credito al grupo.
+     */
+    static final String CANAL_QR = "QR_INTEROPERABLE";
+
     public static final String CANAL_BILLETERA_MOVIL = CANAL_BILLETERA;
     private static final String ORIGEN_TRANSACCION = "OBLIGACION_APORTE";
 
@@ -106,6 +115,7 @@ public class ConsumoDeAportes {
     private final CuentasDeSistemaRepositorio sistema;
     private final Outbox outbox;
     private final Reloj reloj;
+    private final UUID cuentaPuenteDeCustodia;
     private final Consumidos consumidos = new Consumidos("nucleo_financiero");
 
     public ConsumoDeAportes(
@@ -117,7 +127,10 @@ public class ConsumoDeAportes {
             CuentasLogicas logicas,
             CuentasDeSistemaRepositorio sistema,
             Outbox outbox,
-            Reloj reloj) {
+            Reloj reloj,
+            @org.springframework.beans.factory.annotation.Value("${aportaya.custodia.cuenta-puente}")
+                    UUID cuentaPuenteDeCustodia) {
+        this.cuentaPuenteDeCustodia = cuentaPuenteDeCustodia;
         this.datos = datos;
         this.destinos = destinos;
         this.cuentas = cuentas;
@@ -137,7 +150,7 @@ public class ConsumoDeAportes {
             if (!consumidos.registrar(dsl, aporte.eventoId(), CONSUMIDOR)) {
                 return Salida.sinEfecto(Resultado.DUPLICADO);
             }
-            if (!CANAL_BILLETERA.equals(aporte.canal())) {
+            if (!CANAL_BILLETERA.equals(aporte.canal()) && !CANAL_QR.equals(aporte.canal())) {
                 return Salida.sinEfecto(Resultado.CANAL_SIN_BILLETERA);
             }
             if (aporte.monto().esCero() || aporte.monto().esNegativo()) {
@@ -161,14 +174,17 @@ public class ConsumoDeAportes {
         var hacia = DestinoDelCobro.de(aporte.tipo());
 
         // 1. El plan de cuentas EN ESA moneda (sin mapeo no se asienta ni se mueve nada: AP-CU24-02).
-        String deUsuarios = codigoDelPlan(SALDO_USUARIOS, aporte);
+        boolean porQr = CANAL_QR.equals(aporte.canal());
+        String deUsuarios = porQr ? codigoDeLaCustodia(dsl, aporte) : codigoDelPlan(SALDO_USUARIOS, aporte);
         String deGrupos = codigoDelPlan(hacia.cuentaLogica, aporte);
 
         // 2. Las dos billeteras EN ESA moneda, bloqueadas en orden de identificador (como CU-12: sin abrazo mortal).
         // Sin la del fondo se rechaza SIN marcar, igual que sin la del grupo: el reproceso lo aplica cuando exista, y
         // mientras tanto el recargo no cae en ninguna otra cuenta.
-        UUID cuentaUsuario = destinos.cuentaDeUsuarioEn(dsl, aporte.usuarioId(), moneda)
-                .orElseThrow(() -> sinCuenta("El participante no tiene billetera en " + moneda + ".", aporte));
+        UUID cuentaUsuario = porQr
+                ? cuentaPuenteDeCustodia
+                : destinos.cuentaDeUsuarioEn(dsl, aporte.usuarioId(), moneda)
+                        .orElseThrow(() -> sinCuenta("El participante no tiene billetera en " + moneda + ".", aporte));
         UUID cuentaGrupo = hacia.cuenta(dsl, destinos, sistema, aporte.grupoId(), monto.moneda())
                 .orElseThrow(() -> sinCuenta(hacia.quien + " no tiene billetera en " + moneda + ".", aporte));
         List<UUID> enOrden =
@@ -188,7 +204,7 @@ public class ConsumoDeAportes {
                     CodigoError.de(12, 3), hacia.billetera + " esta " + destino.estado() + ".", detalle(aporte));
         }
         // El saldo sale del LIBRO, no de la cache: lo que autoriza un debito es lo que el libro dice ahora.
-        if (monto.esMayorQue(origen.disponible()) && !origen.permiteNegativo()) {
+        if (!porQr && monto.esMayorQue(origen.disponible()) && !origen.permiteNegativo()) {
             // Rechazo DEFINITIVO (no se arregla reprocesando): se compensa. Nada se escribio todavia, asi que se
             // publica el
             // hecho en la misma transaccion que la marca de consumo y `aportes` revierte el pago (saga, regla 98.3).
@@ -267,6 +283,18 @@ public class ConsumoDeAportes {
                                 "codigo", CodigoError.de(12, 1).valor()),
                         aporte.correlationId()));
         return Salida.sinEfecto(Resultado.RECHAZADO_POR_SALDO);
+    }
+
+    /** La cuenta del plan a la que apunta la billetera puente de custodia; sin ella no se asienta (AP-CU24-02). */
+    private String codigoDeLaCustodia(DSLContext dsl, AporteCobrado aporte) {
+        return cuentas.cuentaContableDe(dsl, cuentaPuenteDeCustodia)
+                .flatMap(id -> bo.aportaya.plataforma.datos.Datos.comoSistema(
+                        dsl, () -> new bo.aportaya.nucleofinanciero.infraestructura.CuentaContableRepositorio()
+                                .codigoDe(dsl, id)))
+                .orElseThrow(() -> new ErrorDeNegocio(
+                        CodigoError.de(24, 2),
+                        "La billetera puente de custodia no apunta a una cuenta del plan: el cobro por QR no se asienta.",
+                        detalle(aporte)));
     }
 
     private String codigoDelPlan(String cuentaLogica, AporteCobrado aporte) {
