@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.identidad.aplicacion.ExportarUsuariosInternos;
 import bo.aportaya.identidad.infraestructura.AccesosRepositorio;
-import bo.aportaya.identidad.infraestructura.Argon2Hasheador;
 import bo.aportaya.identidad.infraestructura.RolesYPermisosRepositorio;
 import bo.aportaya.identidad.infraestructura.UsuariosInternosRepositorio;
 import bo.aportaya.plataforma.datos.Datos;

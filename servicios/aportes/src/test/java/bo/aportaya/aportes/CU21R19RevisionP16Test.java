@@ -46,7 +46,7 @@ class CU21R19RevisionP16Test extends BaseDeMoraAlAbrir {
         UUID id = UUID.randomUUID();
         dsl.execute(
                 """
-                INSERT INTO grupos.periodo (id, grupo_id, numero, fecha_inicio, fecha_limite_pago, fecha_fin_gracia, fecha_entrega_prevista, estado, monto_objetivo, monto_recaudado, cupos_morosos) VALUES (?, ?, ?, ?, ?, ?, ?, 'ABIERTO', ?, 0, 0)
+                INSERT INTO grupos.periodo (id, grupo_id, numero, fecha_inicio, fecha_limite_pago, fecha_fin_gracia, fecha_entrega_prevista, estado, monto_objetivo, cupos_morosos) VALUES (?, ?, ?, ?, ?, ?, ?, 'ABIERTO', ?, 0)
                 """,
                 id,
                 grupoId,

@@ -7,6 +7,7 @@ import bo.aportaya.plataforma.pruebas.BaseDePrueba;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.stream.Stream;
 import javax.sql.DataSource;
 import org.jooq.DSLContext;
 import org.jooq.SQLDialect;
@@ -64,14 +65,17 @@ class CU08RlsPorOperacionTest {
     /** Lo que el servicio ejecuta como sesion de PARTICIPANTE: devuelve filas leidas y filas tocadas por la escritura. */
     private record Resultado(int leidas, int escritas) {}
 
-    private Resultado comoParticipante(String rolDeBase, UUID titular, String lectura, String escritura) {
+    private Resultado comoParticipante(
+            String rolDeBase, UUID titular, String lectura, String escritura, Object... demas) {
         return transaccion.execute(estado -> {
             dsl.execute("SET LOCAL ROLE " + rolDeBase);
             dsl.fetch(
                     "SELECT set_config('app.usuario_id', ?, true), set_config('app.rol', 'PARTICIPANTE', true)",
                     titular.toString());
             int leidas = dsl.fetchValue(lectura, titular) instanceof Number n ? n.intValue() : -1;
-            int escritas = dsl.execute(escritura, titular);
+            Object[] valores =
+                    Stream.concat(Stream.of(titular), Stream.of(demas)).toArray();
+            int escritas = dsl.execute(escritura, valores);
             return new Resultado(leidas, escritas);
         });
     }
@@ -104,12 +108,15 @@ class CU08RlsPorOperacionTest {
         UUID titular = fixtura.usuario(telefono());
         sembrarFila("verificacion_kyc", titular);
 
-        assertThatThrownBy(() -> comoParticipante(
-                        "svc_kyc",
-                        titular,
-                        "SELECT 1",
-                        "INSERT INTO kyc.verificacion_kyc (usuario_id, nivel_solicitado, estado, iniciada_en)"
-                                + " VALUES (?, 'BASICO', 'APROBADA', now())"))
+        assertThatThrownBy(
+                        () -> comoParticipante(
+                                "svc_kyc",
+                                titular,
+                                "SELECT 1",
+                                """
+                        INSERT INTO kyc.verificacion_kyc (usuario_id, nivel_solicitado, estado, iniciada_en)
+                        VALUES (?, 'BASICO', 'APROBADA', now())
+                        """))
                 .hasMessageContaining("row-level security");
     }
 
@@ -124,8 +131,12 @@ class CU08RlsPorOperacionTest {
                         "svc_identidad",
                         titular,
                         "SELECT 1",
-                        "INSERT INTO identidad.asignacion_rol (usuario_id, rol_id, ambito, otorgada_por, otorgada_en)"
-                                + " VALUES (?, '" + rol + "', 'GLOBAL', '" + otorgante + "', now())"))
+                        """
+                        INSERT INTO identidad.asignacion_rol (usuario_id, rol_id, ambito, otorgada_por, otorgada_en)
+                        VALUES (?, ?, 'GLOBAL', ?, now())
+                        """,
+                        rol,
+                        otorgante))
                 .hasMessageContaining("row-level security");
     }
 
@@ -188,8 +199,10 @@ class CU08RlsPorOperacionTest {
                 "usuario");
         for (String tabla : tablas) {
             List<String> politicas = dsl.fetch(
-                            "SELECT polname || ':' || polcmd::text FROM pg_policy WHERE polrelid IN"
-                                    + " (SELECT oid FROM pg_class WHERE relname = ?) AND polname LIKE 'pol_%_titular%'",
+                            """
+                            SELECT polname || ':' || polcmd::text FROM pg_policy WHERE polrelid IN
+                            (SELECT oid FROM pg_class WHERE relname = ?) AND polname LIKE 'pol_%_titular%'
+                            """,
                             tabla)
                     .getValues(0, String.class);
             assertThat(politicas)
@@ -197,8 +210,10 @@ class CU08RlsPorOperacionTest {
                     .contains("pol_" + tabla + "_titular_sel:r", "pol_" + tabla + "_titular_upd:w")
                     .doesNotContain("pol_" + tabla + "_titular:*");
             String condicionDeEscritura = dsl.fetchValue(
-                            "SELECT pg_get_expr(polqual, polrelid) FROM pg_policy WHERE polname = ? AND polrelid IN"
-                                    + " (SELECT oid FROM pg_class WHERE relname = ?)",
+                            """
+                            SELECT pg_get_expr(polqual, polrelid) FROM pg_policy WHERE polname = ? AND polrelid IN
+                            (SELECT oid FROM pg_class WHERE relname = ?)
+                            """,
                             "pol_" + tabla + "_titular_upd",
                             tabla)
                     .toString();
@@ -217,23 +232,29 @@ class CU08RlsPorOperacionTest {
                         fixtura.otorgante());
             case "reputacion_usuario" ->
                 dsl.execute(
-                        "INSERT INTO identidad.reputacion_usuario (usuario_id, puntaje, indice_puntualidad, obligaciones_cumplidas,"
-                                + " obligaciones_en_mora, incumplimientos_graves, grupos_completados, version_modelo, calculado_en)"
-                                + " VALUES (?, 50, 50, 0, 0, 0, 0, 'v1', now())",
+                        """
+                        INSERT INTO identidad.reputacion_usuario (usuario_id, puntaje, indice_puntualidad, obligaciones_cumplidas,
+                        obligaciones_en_mora, incumplimientos_graves, grupos_completados, version_modelo, calculado_en)
+                        VALUES (?, 50, 50, 0, 0, 0, 0, 'v1', now())
+                        """,
                         titular);
             case "perfil_financiero" ->
                 dsl.execute(
-                        "INSERT INTO identidad.perfil_financiero (usuario_id, ocupacion, ingreso_mensual_declarado,"
-                                + " capacidad_aporte_declarada, fuente_ingresos, actualizado_en)"
-                                + " VALUES (?, 'comerciante', 1000, 100, 'negocio', now())",
+                        """
+                        INSERT INTO identidad.perfil_financiero (usuario_id, ocupacion, ingreso_mensual_declarado,
+                        capacidad_aporte_declarada, fuente_ingresos, actualizado_en)
+                        VALUES (?, 'comerciante', 1000, 100, 'negocio', now())
+                        """,
                         titular);
             case "factor_mfa" -> fixtura.factor(titular, "TOTP", true, true);
             case "token_verificacion" ->
                 fixtura.correoConfirmadoEnAlta(titular, "rls" + titular + "@example.com", "h".repeat(8));
             case "verificacion_kyc" ->
                 dsl.execute(
-                        "INSERT INTO kyc.verificacion_kyc (usuario_id, nivel_solicitado, estado, iniciada_en)"
-                                + " VALUES (?, 'BASICO', 'PENDIENTE', now())",
+                        """
+                        INSERT INTO kyc.verificacion_kyc (usuario_id, nivel_solicitado, estado, iniciada_en)
+                        VALUES (?, 'BASICO', 'PENDIENTE', now())
+                        """,
                         titular);
             default -> throw new IllegalArgumentException(tabla);
         }

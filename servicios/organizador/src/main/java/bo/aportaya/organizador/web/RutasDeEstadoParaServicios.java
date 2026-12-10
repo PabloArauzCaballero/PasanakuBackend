@@ -54,11 +54,6 @@ abstract class RutasDeEstadoParaServicios implements OrganizadoresApi {
      * nucleo-financiero).
      */
     private ContextoSesion comoServicio() {
-        ContextoSesion ctx = sesionDelServicio.actual();
-        String servicio = ConsultarEstadoDeOrganizador.SERVICIO_PUBLICIDAD;
-        if (servicio.equals(ctx.rol()) || !sesionDelServicio.permisos().contains(servicio)) {
-            return ctx;
-        }
-        return new ContextoSesion(ctx.usuarioId(), servicio, ctx.traza(), ctx.dispositivo());
+        return sesionDelServicio.comoServicio(ConsultarEstadoDeOrganizador.SERVICIO_PUBLICIDAD);
     }
 }

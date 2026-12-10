@@ -183,4 +183,16 @@ class ObligacionParaDeclaracionPactoWebTest {
                 .andExpect(status().isUnauthorized());
         verifyNoInteractions(paraDeclaracion);
     }
+
+    @Test
+    @DisplayName(
+            "el token de servicio tal como lo emite identidad (rol BACKOFFICE, servicio en permisos) llega como SERVICIO_GARANTIA")
+    void elTokenRealDelServicioLlegaConSuRol() throws Exception {
+        UUID id = UUID.randomUUID();
+        mvc.perform(get("/aportes/obligaciones/{obligacionId}/para-declaracion", id)
+                .with(Sesiones.comoServicio("SERVICIO_GARANTIA")));
+        var ctx = org.mockito.ArgumentCaptor.forClass(bo.aportaya.plataforma.dominio.ContextoSesion.class);
+        org.mockito.Mockito.verify(paraDeclaracion).de(eq(id), ctx.capture());
+        assertThat(ctx.getValue().rol()).isEqualTo("SERVICIO_GARANTIA");
+    }
 }

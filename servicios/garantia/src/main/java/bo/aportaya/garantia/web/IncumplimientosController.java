@@ -85,7 +85,7 @@ public class IncumplimientosController implements IncumplimientosApi {
     @Override
     @Permiso("SERVICIO_TRANSPARENCIA")
     public ResponseEntity<AtrasosDelGrupo> consultarAtrasosDelGrupo(UUID grupoId) {
-        return ResponseEntity.ok(VistaDeAtrasos.de(atrasos, grupoId, sesion.actual()));
+        return ResponseEntity.ok(VistaDeAtrasos.de(atrasos, grupoId, sesion.comoServicio("SERVICIO_TRANSPARENCIA")));
     }
 
     @Override

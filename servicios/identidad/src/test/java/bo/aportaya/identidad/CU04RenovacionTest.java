@@ -181,8 +181,10 @@ class CU04RenovacionTest extends BaseDeCU04 {
         UUID usuario = participanteConCredencial("+59171000191");
         String token = emitir(usuario, fixtura.sesionAbierta(usuario));
         dsl.execute(
-                "UPDATE identidad.token_verificacion SET hash_token = encode(digest(?, 'sha256'), 'hex'), algoritmo_hash = 'SHA-256'"
-                        + " WHERE hash_token = ?",
+                """
+                UPDATE identidad.token_verificacion SET hash_token = encode(digest(?, 'sha256'), 'hex'), algoritmo_hash = 'SHA-256'
+                WHERE hash_token = ?
+                """,
                 token,
                 huella(token));
 

@@ -1,0 +1,53 @@
+  CU-01 pedir OTP (cuenta a aprobar) POST /usuarios/verificaciones/correo X-Request-Id=a4dfcbbe-7083-4ba7-aa7b-7464e210d21c Idempotency-Key=00e47156-6e17-40cf-afe5-0934db2cd405
+    pedido: {"correo": "<enmascarado>"}
+    -> 202 {"verificacionId": "ad334388-4a09-4725-9396-b8b41c56e86e", "destinoEnmascarado": "<enmascarado>", "expiraEn": "2026-12-10T23:26:35.125996Z"}
+  (doble del buzon: OTP recuperado del HMAC local, no se imprime)
+  INVALIDO OTP equivocado (doble del buzon) POST /usuarios/verificaciones/correo/ad334388-4a09-4725-9396-b8b41c56e86e/confirmacion X-Request-Id=3dc7fad2-1261-4599-af6f-7a869b77ba6f
+    pedido: {"correo": "<enmascarado>", "codigo": "<enmascarado>"}
+    -> 422 {"codigo": "AP-CU01-09", "mensaje": "El codigo no es correcto.", "detalle": {}, "trazaId": "3dc7fad2-1261-4599-af6f-7a869b77ba6f"}
+  CU-01 confirmar OTP POST /usuarios/verificaciones/correo/ad334388-4a09-4725-9396-b8b41c56e86e/confirmacion X-Request-Id=d1ccc76e-4928-4bb6-b47b-45242a0fd254
+    pedido: {"correo": "<enmascarado>", "codigo": "<enmascarado>"}
+    -> 200 {"verificada": true, "onboardingIncompleto": false, "borrador": null}
+  LIMITE OTP ya consumido (doble del buzon) POST /usuarios/verificaciones/correo/ad334388-4a09-4725-9396-b8b41c56e86e/confirmacion X-Request-Id=8abaccee-194f-4a94-a8ce-6e851cc272f3
+    pedido: {"correo": "<enmascarado>", "codigo": "<enmascarado>"}
+    -> 200 {"verificada": true, "onboardingIncompleto": false, "borrador": null}
+  CU-01 alta (cuenta a aprobar) POST /usuarios X-Request-Id=df084fb5-dbcd-4227-9935-687bf4dccf58 Idempotency-Key=9dfdebea-5980-4ab2-ac47-77a5b2f2fc98
+    pedido: {"telefonoE164": "<enmascarado>", "nombres": "<enmascarado>", "apellidos": "<enmascarado>", "fechaNacimiento": "1994-05-20", "contrasena": "<enmascarado>", "correo": "<enmascarado>", "verificacionCorreoId": "<enmascarado>", "canalVerificacion": "CORREO", "documento": {"tipo": "CI", "numero": "<enmascarado>", "lugarExpedicion": "SC", "fechaExpiracion": "2029-12-09"}, "aceptaContratos": ["0d08011b-3de5-4313-a482-62243b68e7ab"]}
+    -> 202 {"usuarioId": "cf2f6c95-111c-427f-8530-a64399f822ea", "estado": "PENDIENTE_VERIFICACION", "cuentaBilleteraId": null, "nivelDiligencia": null, "limites": [], "tokenDeAlta": "<enmascarado>", "tokenDeAltaVenceEn": "<enmascarado>"}
+  estado KYC GET /usuarios/cf2f6c95-111c-427f-8530-a64399f822ea/verificacion X-Request-Id=6be6c356-e37c-450b-9016-f33bd7e38da8
+    -> 200 {"verificacionId": "63974b6f-bcde-4512-98b2-a7844b8941d5", "estado": "EN_REVISION", "motivoRechazo": null, "fechaExpiracionDocumento": "<enmascarado>", "fotos": []}
+  foto ANVERSO POST /usuarios/cf2f6c95-111c-427f-8530-a64399f822ea/documentos X-Request-Id=277a0322-e75b-4ec6-967d-f28efc1c49af Idempotency-Key=8f96ea7e-8a78-4ec6-b981-44a57b01e4ba
+    pedido: "<multipart>"
+    -> 201 {"cara": "ANVERSO", "claveObjeto": "s3://identidad/cf2f6c95-111c-427f-8530-a64399f822ea/anverso-7a3a892c-9086-42cf-ab24-60a3ad5cc012.png", "hashArchivo": "cf71c2e1b47a510c1687faf1311a6e3cac0f289867b10ca595753448bb2c72fb", "tipoMime": "image/png", "bytes": 8822}
+  foto REVERSO POST /usuarios/cf2f6c95-111c-427f-8530-a64399f822ea/documentos X-Request-Id=08181b76-ea37-4b01-84ab-77271dbe86ed Idempotency-Key=44686060-b6e9-4ffc-a937-2ac406ad47e9
+    pedido: "<multipart>"
+    -> 201 {"cara": "REVERSO", "claveObjeto": "s3://identidad/cf2f6c95-111c-427f-8530-a64399f822ea/reverso-c9f223a1-65f2-430d-abd5-7f68903ae300.png", "hashArchivo": "d45bdf47e81902df8259b0da125fd0a307f89f620167a6b06ad9fe37e9614655", "tipoMime": "image/png", "bytes": 8822}
+  foto SELFIE POST /usuarios/cf2f6c95-111c-427f-8530-a64399f822ea/documentos X-Request-Id=dcc4d2da-1999-459c-bf71-2d0205fb623b Idempotency-Key=9bf83509-94f9-40a6-a848-8aa343381134
+    pedido: "<multipart>"
+    -> 201 {"cara": "SELFIE", "claveObjeto": "s3://identidad/cf2f6c95-111c-427f-8530-a64399f822ea/selfie-d391cac7-3a1d-4ac3-85a9-567189d58c89.png", "hashArchivo": "0d5c9b4d4ad430ca38385a74b8d119da264e2b8da5f1a93333eaaec6b44dfdb3", "tipoMime": "image/png", "bytes": 8822}
+  foto PERFIL_IZQUIERDO POST /usuarios/cf2f6c95-111c-427f-8530-a64399f822ea/documentos X-Request-Id=296ed702-040a-4d1b-a96b-df0c17cc8406 Idempotency-Key=9f01b3df-43ad-443e-85a4-934f774aa5b5
+    pedido: "<multipart>"
+    -> 201 {"cara": "PERFIL_IZQUIERDO", "claveObjeto": "s3://identidad/cf2f6c95-111c-427f-8530-a64399f822ea/perfil-izquierdo-8bc321f7-0b2d-4952-a6dd-1faa1ba71c40.png", "hashArchivo": "e7fefe3bc6070a5303659ceb950fa7dbf5d8bcbc49864eabbc14751a2c089d63", "tipoMime": "image/png", "bytes": 7848}
+  foto PERFIL_DERECHO POST /usuarios/cf2f6c95-111c-427f-8530-a64399f822ea/documentos X-Request-Id=d53a2167-5c54-424d-a43c-c0d556adc1b3 Idempotency-Key=55901d1f-75d2-4854-842b-6c53f4ddd3e1
+    pedido: "<multipart>"
+    -> 201 {"cara": "PERFIL_DERECHO", "claveObjeto": "s3://identidad/cf2f6c95-111c-427f-8530-a64399f822ea/perfil-derecho-9716b9d3-d069-447b-8c99-1c89f1518a88.png", "hashArchivo": "100cec8fc716f6ee7981eb33a6772502b5d4496ec95cae06d6f44c58ade83b45", "tipoMime": "image/png", "bytes": 8822}
+ANTES de decidir: usuario=PENDIENTE_VERIFICACION/NINGUNO  verificacion=EN_REVISION
+  sesion OFICIAL_CUMPLIMIENTO (USR000007) POST /sesiones X-Request-Id=55417e1d-746c-4d96-a348-930f21fd6f7f
+    pedido: {"telefonoE164": "<enmascarado>", "credencial": "<enmascarado>", "huellaDispositivo": "<enmascarado>", "plataforma": "WEB", "factor": {"tipo": "TOTP", "valor": "<enmascarado>"}}
+    -> 200 {"sesionId": "756d55d3-2e4f-4e3e-a0a3-223ffd06effc", "expiraEn": "2026-12-11T07:16:37.981168Z", "requiereFactorAdicional": false, "dispositivoConfiable": true, "tokenAcceso": "<enmascarado>", "tokenRefresco": null}
+  CU-02 aprobar POST /identidad/verificaciones/63974b6f-bcde-4512-98b2-a7844b8941d5/decision X-Request-Id=e75bb165-445d-45d4-9a7e-836d8b48b6e5 Idempotency-Key=8fca58cf-5f59-43e6-956d-28f78a4732a8
+    pedido: {"decision": "APROBAR"}
+    -> 200 {"verificacionId": "63974b6f-bcde-4512-98b2-a7844b8941d5", "usuarioId": "cf2f6c95-111c-427f-8530-a64399f822ea", "nombreCompleto": "<enmascarado>", "telefono": "<enmascarado>", "correo": "<enmascarado>", "documento": "<enmascarado>", "estado": "APROBADA", "iniciadaEn": "2026-12-10T23:16:36.819259Z", "resueltaEn": "2026-12-10T23:16:38.154715Z", "motivoRechazo": null, "fechaExpiracionDocumento": "<enmascarado>", "documentoVigente": true, "fotos": ["ANVERSO", "REVERSO", "SELFIE", "PERFIL_IZQUIERDO", "PERFIL_DERECHO"]}
+consistencia eventual: identidad aplico la resolucion de kyc 0.1 s despues de la decision (evento kyc.verificacion_resuelta)
+DESPUES de aprobar: decision=200 usuario=ACTIVO/BASICO
+  LOGIN cuenta aprobada, dispositivo nuevo POST /sesiones X-Request-Id=3f77b8e9-03b4-459d-9aa6-37e409f13f3f
+    pedido: {"telefonoE164": "<enmascarado>", "credencial": "<enmascarado>", "huellaDispositivo": "<enmascarado>", "plataforma": "ANDROID"}
+    -> 200 {"sesionId": "f3f51285-37c6-4d17-97e8-9c5286f86bbe", "expiraEn": "2026-12-11T07:16:38.776597Z", "requiereFactorAdicional": false, "dispositivoConfiable": false, "tokenAcceso": "<enmascarado>", "tokenRefresco": "<enmascarado>"}
+  -> 200 requiereFactorAdicional=False token=si codigo=None
+  uso de la sesion: GET cuenta propia GET /billetera/cuentas/propia?moneda=BOB X-Request-Id=21f39339-f848-45ad-b798-720451abd1cd
+    -> 200 {"cuentaId": "fb1887eb-9c21-4fde-a1c1-3ddae5c4c7d0", "moneda": "BOB", "estado": "ACTIVA"}
+  -> sesion usable: 200
+  INVALIDO credencial equivocada POST /sesiones X-Request-Id=53220f61-1b71-43e4-b6bf-60828184ec26
+    pedido: {"telefonoE164": "<enmascarado>", "credencial": "<enmascarado>", "huellaDispositivo": "<enmascarado>", "plataforma": "ANDROID"}
+    -> 422 {"codigo": "AP-CU04-01", "mensaje": "El telefono, el correo o la contrasena no coinciden.", "detalle": {}, "trazaId": "53220f61-1b71-43e4-b6bf-60828184ec26"}
+  -> 422 AP-CU04-01 token=no

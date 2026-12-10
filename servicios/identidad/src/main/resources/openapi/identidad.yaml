@@ -11,10 +11,16 @@
 openapi: 3.1.0
 info:
   title: identidad
-  version: 2.2.0   # 2.2.0 = F1.L4.M13 (semantica, sin cambio de forma): el alta (`registrarUsuario`) y el codigo de correo (`solicitarVerificacionCorreo`) ya NO responden 422 AP-CU01-03; un dato registrado recibe la misma respuesta que uno libre y se avisa al dueno. 2.1.0 = F1.L4.M17 (aditivo): `ligadura` opcional en abrirDesafioDeStepUp para ligar la evidencia de un retiro a ese retiro. 1.3.0 = H4.S3.M4: las 10 operaciones del expediente se mudaron a kyc.yaml con la MISMA ruta publica (Kong); + 2 internas para kyc
+  version: 2.3.0   # 2.3.0 = F1.L4.M13 + F1.L4.M10 (semantica, sin cambio de forma): el alta (`registrarUsuario`) y el codigo de correo (`solicitarVerificacionCorreo`) ya NO responden 422 AP-CU01-03; un dato registrado recibe la misma respuesta que uno libre y se avisa al dueno. 2.2.0 = dec11 lote8 (aditivo): `tipoDeFactor` opcional en la salida de abrirDesafioDeStepUp. 2.1.0 = F1.L4.M17 (aditivo): `ligadura` opcional en abrirDesafioDeStepUp para ligar la evidencia de un retiro a ese retiro. 1.3.0 = H4.S3.M4: las 10 operaciones del expediente se mudaron a kyc.yaml con la MISMA ruta publica (Kong); + 2 internas para kyc
   description: >-
     Servicio identidad. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    2.2.0 (2026-12-10) · dec11 lote8, ADITIVO: `SalidaDesafioDeStepUp` suma `tipoDeFactor` opcional (TOTP, CORREO, SMS,
+    WHATSAPP, RESPALDO): el factor con que se va a verificar el desafio. La app lo usa para decir de donde sale el codigo
+    (la app de autenticacion o el mensaje que se envio) y para ofrecer el reenvio solo cuando hay un mensaje que reenviar.
+    Ninguna operacion existente cambia; un cliente que lo ignora sigue funcionando.
 
 
     2.0.0 (2026-12-10) · D25 (Pablo, 2026-12-09), INCOMPATIBLE: se retira `activarRolOrganizador`
@@ -41,7 +47,7 @@ paths:
         La respuesta nunca incluye el codigo. Ruta publica porque ocurre antes de que
         exista la cuenta.
 
-        **Sin enumeracion de cuentas (F1.L4.M13, 2.2.0).** Un correo que ya tiene cuenta recibe EXACTAMENTE la
+        **Sin enumeracion de cuentas (F1.L4.M13, 2.3.0).** Un correo que ya tiene cuenta recibe EXACTAMENTE la
         misma respuesta que uno libre: el mismo `202`, el mismo cuerpo y el mismo margen de tiempo (la respuesta
         espera un piso configurable). La diferencia es que el codigo NO se envia a quien escribe: a la persona
         duena del correo se le avisa por ese canal («alguien intento abrir una cuenta con tus datos; si fuiste vos,
@@ -99,7 +105,7 @@ paths:
         expediente y cuenta de billetera. Ruta publica: es el unico momento en que
         todavia no hay sesion.
 
-        **Sin enumeracion de cuentas (F1.L4.M13, 2.2.0).** Un telefono, un correo o un documento que ya tienen
+        **Sin enumeracion de cuentas (F1.L4.M13, 2.3.0).** Un telefono, un correo o un documento que ya tienen
         cuenta reciben EXACTAMENTE la misma respuesta que uno libre: el mismo `202`, la misma forma de cuerpo
         (un `usuarioId`, el `estado` que habria tenido y un `tokenDeAlta`) y el mismo margen de tiempo. No se crea ni se
         escribe nada de quien escribe; el `usuarioId` devuelto en ese caso no corresponde a ninguna cuenta. Al DUENO del
@@ -137,7 +143,7 @@ paths:
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU01-01 KYC_RECHAZADO · AP-CU01-02 COINCIDENCIA_EN_LISTA
-          # AP-CU01-03 CUENTA_YA_EXISTE: ya NO lo devuelve esta operacion (F1.L4.M13, 2.2.0); queda en el catalogo
+          # AP-CU01-03 CUENTA_YA_EXISTE: ya NO lo devuelve esta operacion (F1.L4.M13, 2.3.0); queda en el catalogo
           # solo para las demas rutas que lo usaban. · AP-CU01-04 CONTRATO_NO_ACEPTADO
           # AP-CU01-05 SERVICIO_NO_AUTORIZADO (R-LIC-01)
           # AP-CU01-14 LIMITE_DEL_PILOTO_DE_PERSONAS (D31: ya hay `detalle.maximo` personas con plaza; 422; con maximo 0 es
@@ -976,7 +982,7 @@ paths:
       operationId: actualizarUsuarioInterno
       summary: Actualizar departamento, cargo o suspender con motivo
       description: >-
-        F1.L4.M10 (2.2.0): solo personal interno. El id de cualquier otra persona (un participante) responde 404 sin tocar
+        F1.L4.M10 (2.3.0): solo personal interno. El id de cualquier otra persona (un participante) responde 404 sin tocar
         nada: la activacion de participantes es del KYC y no pasa por aca. `estado` solo alterna ACTIVO y SUSPENDIDO de
         quien ya es personal interno; una baja no se reactiva con este PATCH (422 AP-CU08-10).
       parameters:
@@ -2564,6 +2570,11 @@ components:
       properties:
         desafioId: { type: string, format: uuid }
         expiraEn:  { type: string, format: date-time }
+        tipoDeFactor:
+          type: string
+          enum: [TOTP, CORREO, SMS, WHATSAPP, RESPALDO]
+          description: >-
+            El factor con que se verifica este desafio (2.2.0, aditivo). TOTP se calcula en la app de autenticacion; el resto llega como mensaje.
     EntradaVerificacionDeStepUp:
       type: object
       additionalProperties: false

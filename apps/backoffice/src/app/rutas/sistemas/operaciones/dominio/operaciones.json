@@ -30147,6 +30147,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo expiraEn de la operación"
+        },
+        {
+          "nombre": "tipoDeFactor",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Valores: TOTP, CORREO, SMS, WHATSAPP",
+          "descripcion": "El factor con que se verifica este desafio (2.2.0, aditivo). TOTP se calcula en la app de autenticacion; el resto llega como mensaje."
         }
       ]
     },
@@ -30167,7 +30174,8 @@
     },
     "payloadRespuesta": {
       "desafioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "expiraEn": "2026-10-20T14:30:00Z"
+      "expiraEn": "2026-10-20T14:30:00Z",
+      "tipoDeFactor": "TOTP"
     },
     "flujo": {
       "id": "administracion-usuarios-y-permisos",

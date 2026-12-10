@@ -46,8 +46,8 @@ public class CalendarioDelGrupoRepositorio {
                     """
                     INSERT INTO grupos.periodo
                       (grupo_id, numero, fecha_inicio, fecha_limite_pago, fecha_fin_gracia, fecha_entrega_prevista,
-                       estado, monto_objetivo, monto_recaudado, cupos_morosos)
-                    VALUES (?, ?, ?, ?, ?, ?, 'PROGRAMADO', ?, 0, 0)
+                       estado, monto_objetivo, cupos_morosos)
+                    VALUES (?, ?, ?, ?, ?, ?, 'PROGRAMADO', ?, 0)
                     ON CONFLICT (grupo_id, numero) DO NOTHING
                     """,
                     grupoId,
