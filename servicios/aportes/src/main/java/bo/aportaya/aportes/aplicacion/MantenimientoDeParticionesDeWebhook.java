@@ -35,8 +35,10 @@ public class MantenimientoDeParticionesDeWebhook {
     public Resultado correr(ContextoSesion ctx, LocalDate hoy, boolean eliminar) {
         return datos.conContexto(ctx, dsl -> {
             var fila = dsl.fetchOne(
-                    "SELECT creadas, sueltas, eliminadas, claves_purgadas, pendientes"
-                            + " FROM aportes.fn_webhook_mantener_particiones(?::date, ?, ?, ?)",
+                    """
+                    SELECT creadas, sueltas, eliminadas, claves_purgadas, pendientes
+                      FROM aportes.fn_webhook_mantener_particiones(?::date, ?, ?, ?)
+                    """,
                     hoy.toString(),
                     MESES_DE_RETENCION,
                     MESES_ADELANTE,

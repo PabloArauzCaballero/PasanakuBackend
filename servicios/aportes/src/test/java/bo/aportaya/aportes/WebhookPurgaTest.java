@@ -71,8 +71,10 @@ class WebhookPurgaTest extends BaseDeAportes {
 
         // Dos anios y dos meses despues: vencen marzo y abril de 2020 (su limite superior es <= 2020-05-01).
         var r = dsl.fetchOne(
-                "SELECT creadas, sueltas, eliminadas, claves_purgadas FROM aportes.fn_webhook_mantener_particiones("
-                        + "date '2022-05-01', 24, 0, false)");
+                """
+                SELECT creadas, sueltas, eliminadas, claves_purgadas
+                  FROM aportes.fn_webhook_mantener_particiones(date '2022-05-01', 24, 0, false)
+                """);
         assertThat(r.get("sueltas", Integer.class)).isEqualTo(2);
         assertThat(r.get("eliminadas", Integer.class)).isZero();
         assertThat(r.get("claves_purgadas", Long.class)).isEqualTo(1L);
@@ -100,12 +102,16 @@ class WebhookPurgaTest extends BaseDeAportes {
         dsl.fetch("SELECT * FROM aportes.fn_webhook_mantener_particiones(date '2020-03-10', 24, 0, true)");
         assertThat(registrar(p, "evt-descartado", utc("2020-03-20T10:00:00Z"))).isPresent();
 
-        var primera =
-                dsl.fetchOne("SELECT sueltas, eliminadas, claves_purgadas FROM aportes.fn_webhook_mantener_particiones("
-                        + "date '2022-05-01', 24, 0, true)");
+        var primera = dsl.fetchOne(
+                """
+                SELECT sueltas, eliminadas, claves_purgadas
+                  FROM aportes.fn_webhook_mantener_particiones(date '2022-05-01', 24, 0, true)
+                """);
         var segunda = dsl.fetchOne(
-                "SELECT creadas, sueltas, eliminadas, claves_purgadas, pendientes FROM aportes.fn_webhook_mantener_particiones("
-                        + "date '2022-05-01', 24, 0, true)");
+                """
+                SELECT creadas, sueltas, eliminadas, claves_purgadas, pendientes
+                  FROM aportes.fn_webhook_mantener_particiones(date '2022-05-01', 24, 0, true)
+                """);
         // La del mes de 2022-05 se creo en la primera corrida; la segunda ya la encuentra.
 
         assertThat(primera.get("sueltas", Integer.class)).isEqualTo(1);
@@ -126,8 +132,12 @@ class WebhookPurgaTest extends BaseDeAportes {
         assertThat(registrar(p, "evt-en-desborde", utc("2010-01-01T00:00:00Z"))).isPresent();
 
         dsl.fetch("SELECT * FROM aportes.fn_webhook_mantener_particiones(date '2031-01-15', 24, 3, true)");
-        assertThat(contar("SELECT count(*)::int FROM pg_class WHERE relname IN ('webhook_pasarela_203101',"
-                        + " 'webhook_pasarela_203102', 'webhook_pasarela_203103', 'webhook_pasarela_203104')"))
+        assertThat(
+                        contar(
+                                """
+                        SELECT count(*)::int FROM pg_class WHERE relname IN ('webhook_pasarela_203101',
+                            'webhook_pasarela_203102', 'webhook_pasarela_203103', 'webhook_pasarela_203104')
+                        """))
                 .isEqualTo(4);
         // Lo que esta en el desborde (mas viejo que cualquier particion) no se purga solo.
         assertThat(avisos("evt-en-desborde")).isEqualTo(1);
