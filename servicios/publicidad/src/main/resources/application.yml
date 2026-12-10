@@ -24,6 +24,9 @@ spring:
       max-request-size: 60MB
 
 aportaya:
+  # F1.L5.M09: Idempotency-Key persistida en respuesta_idempotente (filtro de plataforma). Sin esto la clave se descarta.
+  idempotencia:
+    persistida: true
   esquema: publicidad
   servicios:
     # CORR-C H5: la compra a un aliado retiene y paga por el contrato de la billetera (regla 98.1.1).

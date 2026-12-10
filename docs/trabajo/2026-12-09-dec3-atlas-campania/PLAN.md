@@ -45,7 +45,7 @@
 ## H4 — portar-atlas H1.S1.M4 y recorrido-real-local H2.S2.M2
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H4.S1.M1 | portar-atlas H1.S1.M4 y recorrido-real-local H2.S2.M2 | clasificar con evidencia | reporte | A MEDIAS — necesitan simulador/pila completa y navegador sobre cuentas; no cambiaron · **2026-12-10 (dec8 lote4):** pila completa disponible (H1.S1.M7); el recorrido real local bloquea en P2 (403 AP-SEG-01). Sigue A MEDIAS · dec9-lote8 2026-12-10: sin cambio; el recorrido real local necesita el stack completo y cuentas con permisos (bloquea en P2, 403 AP-SEG-01) y el simulador. |
+| H4.S1.M1 | portar-atlas H1.S1.M4 y recorrido-real-local H2.S2.M2 | clasificar con evidencia | reporte | HECHO · 2026-12-10 (orquestador, en vivo contra TEST): espejo de recorrido-real-local H2.S2.M2 (y portar-atlas H1.S1.M4, ya cerrada); evidencia en ese plan. |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

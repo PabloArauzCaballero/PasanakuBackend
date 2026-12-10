@@ -21,7 +21,7 @@ import org.springframework.web.client.RestClient;
  * Le pide a `tarifas` la cotizacion de la comision de Pasanaku sobre una cuota (H3.S8.M3):
  * {@code POST /comisiones/cotizaciones} con {@code Idempotency-Key}. El productor real vive en `tarifas`
  * ({@code cotizarComision}, CU-30); aca solo se consume. NO se manda {@code descuento} ni segmento: la comision no admite
- * descuentos ni exenciones (D21), y `tarifas` rechaza con 422 AP-CU30-06 el que venga.
+ * descuentos ni exenciones (D21): el contrato de `tarifas` 5.0.0 ya no tiene esos campos (el que venga recibe 400).
  *
  * <p>Con tiempo maximo y circuit breaker ({@link ClienteConCircuito}) y FALLO CERRADO: si `tarifas` no contesta, tiene el
  * circuito abierto, responde 4xx/5xx (sin tarifario, sin concepto, sin permiso) o el cuerpo no es el del contrato (campo

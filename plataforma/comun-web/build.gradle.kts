@@ -48,6 +48,8 @@ dependencies {
     testFixturesApi(libs.assertj)
     testFixturesApi(libs.mockito)
     testFixturesApi(libs.mockito.junit)
+    testFixturesApi(libs.spring.boot.jdbc)
+    testFixturesApi(project(":plataforma:comun-pruebas"))   // la base real de la prueba de idempotencia por servicio
 
     testImplementation(project(":plataforma:comun-pruebas"))
     testImplementation(libs.bundles.pruebas)

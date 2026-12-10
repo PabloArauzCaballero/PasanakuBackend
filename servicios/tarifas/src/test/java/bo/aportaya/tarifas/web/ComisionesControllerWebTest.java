@@ -149,9 +149,18 @@ class ComisionesControllerWebTest {
             org.assertj.core.api.Assertions.assertThat(entrada.codigoTarifario())
                     .isEqualTo("TAR-2026");
             org.assertj.core.api.Assertions.assertThat(entrada.referenciaId()).isEqualTo(REFERENCIA);
-            // Sin descuento ni grupo declarados, llegan vacios y no nulos.
-            org.assertj.core.api.Assertions.assertThat(entrada.descuento()).isEmpty();
+            // Sin grupo declarado, llega vacio y no nulo.
             org.assertj.core.api.Assertions.assertThat(entrada.grupoId()).isEmpty();
+        }
+
+        @Test
+        @DisplayName("CU-30 · 400 (F1.L5.M14, D21): `descuento` y `segmentoCodigo` ya no existen en el contrato 5.0.0")
+        void sinDescuentoNiSegmentoEnElContrato() throws Exception {
+            String sinCierre = CUERPO.strip().substring(0, CUERPO.strip().length() - 1);
+            cotizar(sinCierre + ",\"descuento\":{\"monto\":\"1.00\",\"moneda\":\"BOB\"}}")
+                    .andExpect(status().isBadRequest());
+            cotizar(sinCierre + ",\"segmentoCodigo\":\"ORO\"}").andExpect(status().isBadRequest());
+            verifyNoInteractions(cu30);
         }
 
         @Test

@@ -98,8 +98,6 @@ abstract class BaseDeComisionDeOrdenCobrada extends BaseDeTarifas {
                         "PERIODO",
                         UUID.randomUUID(),
                         bob(cuota),
-                        Optional.empty(),
-                        Optional.empty(),
                         Optional.empty()),
                 c.ctx()));
     }

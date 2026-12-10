@@ -95,7 +95,7 @@ class CU21ZonaHorariaTest extends BaseDeAportes {
     void elRecargoEsperaALaMedianocheDeLaPaz() {
         UUID usuario = fixtura.usuario();
         var o = obligacionConGraciaHastaElSiete(usuario);
-        fixtura.politicaDeMora(o.grupoId(), 0, "PORCENTUAL", "0.05", "100.00");
+        fixtura.politicaDeMora(o.grupoId(), 0, "PORCENTUAL", "5.00", "100.00");
 
         var antes =
                 transaccion.execute(t -> conReloj(ULTIMO_DIA_A_LAS_21_EN_LA_PAZ).generarRecargos(contextoDe(usuario)));
@@ -116,7 +116,7 @@ class CU21ZonaHorariaTest extends BaseDeAportes {
     void elPagoParcialVencidoTambienGeneraRecargo() {
         UUID usuario = fixtura.usuario();
         var o = obligacionConGraciaHastaElSiete(usuario);
-        fixtura.politicaDeMora(o.grupoId(), 0, "PORCENTUAL", "0.05", "100.00");
+        fixtura.politicaDeMora(o.grupoId(), 0, "PORCENTUAL", "5.00", "100.00");
         // Pago parcial A TIEMPO: queda PAGADO_PARCIAL y despues se vence sin que nadie la toque.
         assertThat(pagarParcial(conReloj(ULTIMO_DIA_A_LAS_21_EN_LA_PAZ), o.id(), usuario, "parcial"))
                 .isEqualTo("PAGADO_PARCIAL");

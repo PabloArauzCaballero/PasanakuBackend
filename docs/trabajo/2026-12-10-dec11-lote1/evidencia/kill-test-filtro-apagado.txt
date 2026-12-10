@@ -1,0 +1,10 @@
+# Kill-test: IdempotenciaPersistidaTest de tarifas con aportaya.idempotencia.persistida=false (filtro apagado)
+# (corrida del 2026-12-10, antes de revertir el valor a true)
+tests 5 fallos 3 errores 0
+  la respuesta queda guardada en la tabla del esquema del servicio, con la huella y la vigencia -> EmptyResultDataAccessException: Incorrect result size: expected 1, actual 0
+  el servicio tiene mutaciones y TODAS pasan por la clave persistida -> rutas que no cumplen:
+    "POST /comisiones/{id}/devoluciones -> [mismo cuerpo] expected: {"efecto":1} but was: {"efecto":2}"
+    "POST /comisiones/cotizaciones -> [mismo cuerpo] expected: {"efecto":3} but was: {"efecto":4}"
+    ... (las 12 rutas repiten el efecto)
+  dos peticiones simultaneas con la misma clave -> (rojo: mas de un efecto)
+# Con el filtro prendido (valor "true"): tests 4 fallos 0 errores 0 (evidencia/idempotencia-persistida-8-servicios.txt)

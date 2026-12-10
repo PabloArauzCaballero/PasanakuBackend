@@ -156,8 +156,6 @@ class CotizarComisionPactoWebTest {
         assertThat(e.montoBase()).isEqualByComparingTo(Dinero.de("500.00", Moneda.BOB));
         assertThat(e.grupoId())
                 .contains(UUID.fromString(i.at("/peticion/cuerpo/grupoId").asText()));
-        assertThat(e.descuento()).isEmpty();
-        assertThat(e.segmentoAplicado()).isEmpty();
     }
 
     @Test

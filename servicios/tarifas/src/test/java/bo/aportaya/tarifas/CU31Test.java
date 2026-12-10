@@ -65,8 +65,6 @@ class CU31Test extends BaseDeTarifas {
                                 "ENTREGA_FONDO",
                                 UUID.randomUUID(),
                                 bob(base),
-                                Optional.empty(),
-                                Optional.empty(),
                                 Optional.empty()),
                         c.ctx()))
                 .cotizacionId();
@@ -81,9 +79,7 @@ class CU31Test extends BaseDeTarifas {
                         "ENTREGA_FONDO",
                         UUID.randomUUID(),
                         c.usuario(),
-                        Optional.empty(),
-                        bob("0.00"),
-                        false),
+                        Optional.empty()),
                 c.ctx()));
     }
 

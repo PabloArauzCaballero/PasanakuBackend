@@ -10,7 +10,7 @@ export type Operador = { correo: string; clave: string; semilla: string; ultimoP
 
 export function operador(prefijo: string): Operador {
   const v = (n: string) => process.env[`${prefijo}_${n}`] ?? ''
-  return { correo: v('CORREO'), clave: v('CLAVE'), semilla: readFileSync(v('SEMILLA_ARCHIVO') || '/nonexistent', 'utf8').trim(), ultimoPaso: Math.floor(Date.now() / 30_000) }
+  return { correo: v('CORREO'), clave: v('CLAVE'), semilla: (v('SEMILLA') || readFileSync(v('SEMILLA_ARCHIVO') || '/nonexistent', 'utf8')).trim(), ultimoPaso: Math.floor(Date.now() / 30_000) }
 }
 
 function base32(texto: string): Buffer {
@@ -40,7 +40,8 @@ export async function codigoNuevo(op: Operador): Promise<string> {
 }
 
 export async function ingresar(page: Page, op: Operador): Promise<void> {
-  await page.route('**/ingreso', async (route) => {
+  // Contra el backoffice DESPLEGADO (BACKOFFICE_URL) el gateway ya viene configurado: no se toca la pagina.
+  if (!process.env['BACKOFFICE_URL']) await page.route('**/ingreso', async (route) => {
     const respuesta = await route.fetch()
     const html = await respuesta.text()
     await route.fulfill({ response: respuesta, body: html.replace('</head>', '<meta name="aportaya-gateway" content="/api/v1"></head>') })

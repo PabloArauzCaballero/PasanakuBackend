@@ -33,7 +33,7 @@ class CU21RecargosDiariosTest extends BaseDeAportes {
             "rls: el trabajo diario corre con contexto de sistema y ve la vencida · Entonces se crea un RECARGO_MORA")
     void correcto() {
         var obligacion = fixtura.obligacion(fixtura.usuario(), "500.00", -10);
-        fixtura.politicaDeMora(obligacion.grupoId(), 0, "PORCENTUAL", "0.05", "100.00");
+        fixtura.politicaDeMora(obligacion.grupoId(), 0, "PORCENTUAL", "5.00", "100.00");
 
         transaccion.executeWithoutResult(t -> trabajo.correr());
 
@@ -45,7 +45,7 @@ class CU21RecargosDiariosTest extends BaseDeAportes {
             "reintento: el trabajo corre dos veces el mismo día · Entonces sigue habiendo un solo recargo por atraso")
     void dosCorridasElMismoDia() {
         var obligacion = fixtura.obligacion(fixtura.usuario(), "500.00", -10);
-        fixtura.politicaDeMora(obligacion.grupoId(), 0, "PORCENTUAL", "0.05", "100.00");
+        fixtura.politicaDeMora(obligacion.grupoId(), 0, "PORCENTUAL", "5.00", "100.00");
 
         transaccion.executeWithoutResult(t -> trabajo.correr());
         transaccion.executeWithoutResult(t -> trabajo.correr());
