@@ -140,6 +140,78 @@ public class DeudaRepositorio {
                 .fetchOptional(r -> r.value1());
     }
 
+    public record DeudaConRecargo(
+            UUID id, UUID registroId, UUID grupoId, Dinero capital, Dinero recargos, Dinero saldo, int version) {}
+
+    /** F3.S3.M4 · la deuda del expediente, con candado, con lo que lleva de recargo. */
+    public Optional<DeudaConRecargo> bloquearDelExpediente(DSLContext dsl, UUID registroId) {
+        return dsl.select(
+                        DSL.field("id", UUID.class),
+                        DSL.field("grupo_id", UUID.class),
+                        DSL.field("capital_original", BigDecimal.class),
+                        DSL.field("recargos_acumulados", BigDecimal.class),
+                        DSL.field("saldo_actual", BigDecimal.class),
+                        DSL.field("moneda", String.class),
+                        DSL.field("version", Integer.class))
+                .from(DSL.table(DSL.name("garantia", "deuda_participante")))
+                .where(DSL.field("registro_id", UUID.class).eq(registroId))
+                .forUpdate()
+                .fetchOptional(f -> {
+                    Moneda m = Moneda.valueOf(f.get("moneda", String.class));
+                    return new DeudaConRecargo(
+                            f.get("id", UUID.class),
+                            registroId,
+                            f.get("grupo_id", UUID.class),
+                            Dinero.de(f.get("capital_original", BigDecimal.class), m),
+                            Dinero.de(f.get("recargos_acumulados", BigDecimal.class), m),
+                            Dinero.de(f.get("saldo_actual", BigDecimal.class), m),
+                            f.get("version", Integer.class));
+                });
+    }
+
+    /**
+     * Suma el recargo A LA DEUDA, una sola vez: la precondicion ({@code recargos_acumulados = 0}) va en el UPDATE, no en
+     * un {@code if} previo (regla 96.3.2). {@code false} = ya tenia recargo.
+     */
+    public boolean sumarRecargo(DSLContext dsl, UUID deudaId, Dinero recargo, int versionLeida) {
+        var recargos = DSL.field("recargos_acumulados", BigDecimal.class);
+        var saldo = DSL.field("saldo_actual", BigDecimal.class);
+        return dsl.update(DSL.table(DSL.name("garantia", "deuda_participante")))
+                        .set(recargos, recargo.monto())
+                        .set(saldo, saldo.plus(recargo.monto()))
+                        .set(DSL.field("version", Integer.class), versionLeida + 1)
+                        .where(DSL.field("id", UUID.class).eq(deudaId))
+                        .and(recargos.eq(BigDecimal.ZERO))
+                        .and(DSL.field("version", Integer.class).eq(versionLeida))
+                        .execute()
+                == 1;
+    }
+
+    /** Quita el recargo (contra-asiento aparte); solo si el saldo aun lo contiene. {@code false} = ya no se puede. */
+    public boolean quitarRecargo(DSLContext dsl, UUID deudaId, Dinero recargo, int versionLeida) {
+        var recargos = DSL.field("recargos_acumulados", BigDecimal.class);
+        var saldo = DSL.field("saldo_actual", BigDecimal.class);
+        return dsl.update(DSL.table(DSL.name("garantia", "deuda_participante")))
+                        .set(recargos, BigDecimal.ZERO)
+                        .set(saldo, saldo.minus(recargo.monto()))
+                        .set(DSL.field("version", Integer.class), versionLeida + 1)
+                        .where(DSL.field("id", UUID.class).eq(deudaId))
+                        .and(recargos.eq(recargo.monto()))
+                        .and(saldo.ge(recargo.monto()))
+                        .and(DSL.field("version", Integer.class).eq(versionLeida))
+                        .execute()
+                == 1;
+    }
+
+    /** Un descargo ACEPTADO del expediente: lo que habilita anular el recargo. */
+    public boolean hayDescargoAceptado(DSLContext dsl, UUID registroId, UUID descargoId) {
+        return dsl.fetchExists(DSL.selectOne()
+                .from(DSL.table(DSL.name("garantia", "descargo_participante")))
+                .where(DSL.field("id", UUID.class).eq(descargoId))
+                .and(DSL.field("registro_id", UUID.class).eq(registroId))
+                .and(DSL.field("estado", String.class).eq("ACEPTADO")));
+    }
+
     public record DeudaConElFondo(UUID id, UUID grupoId, Dinero saldo, int version) {}
 
     public record Deuda(UUID id, UUID usuarioId, Dinero saldoActual, String estado, boolean esSubrogada, int version) {}

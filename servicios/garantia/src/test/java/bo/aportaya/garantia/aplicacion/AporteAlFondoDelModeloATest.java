@@ -11,13 +11,10 @@ import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeDominio;
 import bo.aportaya.plataforma.dominio.Moneda;
 import java.math.BigDecimal;
-import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.core.env.MapPropertySource;
-import org.springframework.core.env.StandardEnvironment;
 
 /**
  * F3.S3.M1 · el aporte al fondo, en los tres niveles del contrato (regla 65 para el mayor: DOBLE declarado) con
@@ -26,24 +23,7 @@ import org.springframework.core.env.StandardEnvironment;
 class AporteAlFondoDelModeloATest {
 
     private static ParametrosDelModeloA parametros() {
-        var env = new StandardEnvironment();
-        var p = "aportaya.modelo-a.parametros.";
-        env.getPropertySources()
-                .addFirst(new MapPropertySource(
-                        "sintetico",
-                        Map.ofEntries(
-                                Map.entry(p + "porcentaje-del-fondo-por-nivel.NIVEL-INICIAL", "2.00"),
-                                Map.entry(p + "porcentaje-del-fondo-por-nivel.NIVEL-ALTO", "1.50"),
-                                Map.entry(p + "dias-de-gracia", "3"),
-                                Map.entry(p + "tasa-de-recargo", "1.25"),
-                                Map.entry(p + "tope-del-recargo.valor", "10.00"),
-                                Map.entry(p + "tope-del-recargo.unidad", "PORCENTAJE_DE_LA_CUOTA"),
-                                Map.entry(p + "umbral-de-solvencia.valor", "500.00"),
-                                Map.entry(p + "umbral-de-solvencia.unidad", "MONTO"),
-                                Map.entry(p + "umbral-de-solvencia.moneda", "BOB"),
-                                Map.entry(p + "umbral-de-disolucion-automatica.valor", "3"),
-                                Map.entry(p + "umbral-de-disolucion-automatica.unidad", "CUOTAS_IMPAGAS"))));
-        return new ParametrosDelModeloA(env);
+        return bo.aportaya.garantia.ParametrosSinteticos.parametros();
     }
 
     /** DOBLE del mayor: responde lo que se le configura; vacio = no respondio. */
