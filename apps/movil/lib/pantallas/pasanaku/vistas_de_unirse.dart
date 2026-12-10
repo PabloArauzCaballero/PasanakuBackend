@@ -39,7 +39,10 @@ class VerificandoInvitacion extends StatelessWidget {
 
 /// Sin sesión: se ofrece ingresar o crear la cuenta y volver a este mismo enlace.
 class IngresoRequerido extends StatelessWidget {
-  const IngresoRequerido({super.key, required this.retorno});
+  const IngresoRequerido({super.key, required this.retorno, this.antesDeSalir});
+
+  /// Guarda el secreto fuera de la URL (SEG-005) antes de ir a ingresar o registrarse.
+  final Future<void> Function()? antesDeSalir;
 
   /// La ruta a la que se vuelve tras ingresar, ya codificada para la URL.
   final String retorno;
@@ -60,14 +63,20 @@ class IngresoRequerido extends StatelessWidget {
             texto: TextosInvitacion.ingresar,
             variante: BotonVariante.primario,
             expandido: true,
-            onPressed: () => context.go('/ingreso?volver=$retorno'),
+            onPressed: () async {
+              await antesDeSalir?.call();
+              if (context.mounted) context.go('/ingreso?volver=$retorno');
+            },
           ),
           const SizedBox(height: Espacio.s2),
           Boton(
             texto: TextosInvitacion.crearCuenta,
             variante: BotonVariante.fantasma,
             expandido: true,
-            onPressed: () => context.go('/registro?volver=$retorno'),
+            onPressed: () async {
+              await antesDeSalir?.call();
+              if (context.mounted) context.go('/registro?volver=$retorno');
+            },
           ),
         ],
       ),

@@ -21,7 +21,9 @@ import 'pantalla_retiro.dart';
 import 'pantalla_transparencia.dart';
 import 'pantalla_traspaso.dart';
 import 'pantalla_escanear.dart';
+import '../../navegacion/invitacion_pendiente.dart';
 import 'pantalla_unirse.dart';
+import 'pantalla_unirse_pendiente.dart';
 import 'pantalla_detalle_miembro.dart';
 import 'pantalla_verificar_sorteo.dart';
 
@@ -142,6 +144,12 @@ final List<RouteBase> rutasDeInvitacion = [
     path: '/pasanaku/escanear',
     name: 'pasanaku.escanear',
     builder: (context, state) => const PantallaEscanear(),
+  ),
+  // SEG-005: tras ingresar, el código sale del almacén seguro (no de la URL).
+  GoRoute(
+    path: rutaDeInvitacionPendiente,
+    name: 'pasanaku.unirsePendiente',
+    builder: (context, state) => const PantallaUnirsePendiente(),
   ),
   GoRoute(
     path: '/pasanaku/unirse/:codigo',

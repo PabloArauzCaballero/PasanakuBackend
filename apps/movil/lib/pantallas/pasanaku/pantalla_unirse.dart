@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../dominio/cliente.dart';
+import '../../navegacion/invitacion_pendiente.dart';
 import '../../proveedores/idempotencia.dart';
 import '../../proveedores/sesion.dart';
 import 'dominio/cu69_unirse_por_enlace.dart';
@@ -133,7 +134,8 @@ class _PantallaUnirseState extends ConsumerState<PantallaUnirse> {
 
   @override
   Widget build(BuildContext context) {
-    final retorno = Uri.encodeComponent('/pasanaku/unirse/${widget.codigo}');
+    // SEG-005: la URL de ingreso lleva el marcador; el código queda en el almacén seguro.
+    final retorno = Uri.encodeComponent(rutaDeInvitacionPendiente);
     final detalle = _detalle;
     return Scaffold(
       body: SafeArea(
@@ -151,7 +153,13 @@ class _PantallaUnirseState extends ConsumerState<PantallaUnirse> {
                 relleno: const EdgeInsets.all(Espacio.s4),
                 cuerpo: [
                   if (_cargando) const VerificandoInvitacion(),
-                  if (_necesitaIngreso) IngresoRequerido(retorno: retorno),
+                  if (_necesitaIngreso)
+                    IngresoRequerido(
+                      retorno: retorno,
+                      antesDeSalir: () => ref
+                          .read(invitacionPendienteProvider)
+                          .guardar(widget.codigo),
+                    ),
                   if (detalle != null) ...[
                     TarjetaDelGrupo(detalle: detalle),
                     const SizedBox(height: Espacio.s4),
