@@ -46,6 +46,13 @@ class CU02ExpedienteAutorizacionNegativaTest extends BaseDeAutorizacionNegativa 
             + " backoffice, 403 (o 401 donde exige sesion); nada se escribe ni se lee")
     void expedienteAjeno() throws Exception {
         mvc.perform(subirFoto(titular)).andExpect(status().isForbidden());
+        // La misma ruta, literal, para que la matriz negativa la vea: POST /usuarios/{usuarioId}/documentos.
+        mvc.perform(multipart("/usuarios/{id}/documentos", titular)
+                        .file(new MockMultipartFile("archivo", "anverso.jpg", "image/jpeg", new byte[] {(byte) 0xFF}))
+                        .param("cara", "ANVERSO")
+                        .header("Idempotency-Key", UUID.randomUUID())
+                        .header("Token-De-Alta", tokenDe(otro)))
+                .andExpect(status().isForbidden());
         mvc.perform(subirFoto(titular).header("Token-De-Alta", tokenDe(otro))).andExpect(status().isForbidden());
         mvc.perform(subirFoto(titular).with(participante(otro))).andExpect(status().isForbidden());
         mvc.perform(subirFoto(titular).with(operadorDe(operador))).andExpect(status().isForbidden());

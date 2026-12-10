@@ -605,7 +605,7 @@
             }
           ]
         },
-        "description": "## Levantar la restriccion, con motivo escrito\n\nEl levantamiento SE MOTIVA (R-GAR-05): sin motivo escrito se convierte en un favor que nadie puede auditar.\n\n| | |\n| --- | --- |\n| **Servicio** | `garantia` |\n| **Operacion** | `levantarRestriccion` |\n| **Ruta** | `POST /api/v1/cobranza/restricciones/{restriccionId}/levantamiento` |\n| **Permiso** | `GRUPO_ADMINISTRAR` |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Levantar la restriccion, con motivo escrito\n\nEl levantamiento SE MOTIVA (R-GAR-05): sin motivo escrito se convierte en un favor que nadie puede auditar.\n\n| | |\n| --- | --- |\n| **Servicio** | `garantia` |\n| **Operacion** | `levantarRestriccion` |\n| **Ruta** | `POST /api/v1/cobranza/restricciones/{restriccionId}/levantamiento` |\n| **Permiso** | `COBRANZA_GESTIONAR` |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"motivo\": \"motivo-de-prueba\"\n}",
