@@ -87,6 +87,13 @@ public class ClienteDeServicio {
             }
             throw new ErrorDeDominio("El servicio %s respondio %s: %s"
                     .formatted(destino, respondioMal.getStatusCode(), respondioMal.getResponseBodyAsString()));
+        } catch (org.springframework.web.client.RestClientException falla) {
+            // El cuerpo no llego (timeout a mitad de la respuesta): la misma caida que arriba. Ilegible se propaga.
+            if (!ClienteConCircuito.esDeRed(falla)) {
+                throw falla;
+            }
+            BITACORA.warn("La respuesta del servicio {} no llego completa", destino, falla);
+            return Optional.empty();
         }
     }
 

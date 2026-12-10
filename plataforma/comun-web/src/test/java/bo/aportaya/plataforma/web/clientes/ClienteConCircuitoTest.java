@@ -35,6 +35,7 @@ class ClienteConCircuitoTest {
     private final List<String> claves = new CopyOnWriteArrayList<>();
     private final List<String> trazas = new CopyOnWriteArrayList<>();
     private volatile long demoraMs = 0;
+    private volatile long demoraDelCuerpoMs = 0;
 
     private String levantar() throws IOException {
         servidor = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
@@ -44,19 +45,25 @@ class ClienteConCircuitoTest {
             claves.add(String.valueOf(intercambio.getRequestHeaders().getFirst("Idempotency-Key")));
             trazas.add(String.valueOf(
                     intercambio.getRequestHeaders().getFirst(bo.aportaya.plataforma.web.traza.Traza.CABECERA)));
-            try {
-                Thread.sleep(demoraMs);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-            }
+            dormir(demoraMs);
             byte[] cuerpo = "{\"ok\":true}".getBytes(StandardCharsets.UTF_8);
             intercambio.getResponseHeaders().add("Content-Type", "application/json");
             intercambio.sendResponseHeaders(estado.get(), cuerpo.length);
+            intercambio.getResponseBody().flush();
+            dormir(demoraDelCuerpoMs);
             intercambio.getResponseBody().write(cuerpo);
             intercambio.close();
         });
         servidor.start();
         return "http://127.0.0.1:" + servidor.getAddress().getPort();
+    }
+
+    private static void dormir(long ms) {
+        try {
+            Thread.sleep(ms);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
     }
 
     @AfterEach
@@ -150,5 +157,26 @@ class ClienteConCircuitoTest {
         servidor.stop(0);
         demoraMs = 600;
         return levantar();
+    }
+
+    @Test
+    @DisplayName(
+            "INVALIDO · las cabeceras llegan y el cuerpo no: es un timeout, sale vacio (no un 500) y cuenta como fallo")
+    void elCuerpoQueNoLlegaEsUnTimeout() throws IOException {
+        var cliente = cliente(levantar(), 150);
+        demoraDelCuerpoMs = 600;
+
+        // TEST, 2026-12-10: identidad contesto las cabeceras y tardo en el cuerpo; grupos respondio 500 al invitar.
+        assertThat(cliente.consultar("/x", Ok.class)).isEmpty();
+        assertThat(cliente.consultarPorCuerpo("/x", java.util.Map.of("a", 1), Ok.class))
+                .isEmpty();
+        assertThat(cliente.pedir("/x", java.util.Map.of("a", 1), "clave", Ok.class))
+                .isEmpty();
+        assertThatThrownBy(() ->
+                        cliente.ejecutar(rest -> rest.get().uri("/x").retrieve().body(Ok.class)))
+                .as("ejecutar propaga la caida con su tipo, para quien la trata como red caida")
+                .isInstanceOf(org.springframework.web.client.ResourceAccessException.class);
+
+        assertThat(cliente.estado()).as("cuatro de cuatro fallaron").isEqualTo(OPEN);
     }
 }

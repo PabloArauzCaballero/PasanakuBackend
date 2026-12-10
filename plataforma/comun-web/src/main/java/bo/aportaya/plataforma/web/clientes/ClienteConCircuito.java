@@ -155,6 +155,12 @@ public final class ClienteConCircuito {
             return circuito.executeSupplier(() -> llamada.apply(rest));
         } catch (CallNotPermittedException abierto) {
             throw new ResourceAccessException("circuito abierto hacia " + destino);
+        } catch (RestClientException falla) {
+            if (!esDeRed(falla) || falla instanceof ResourceAccessException) {
+                throw falla;
+            }
+            throw new ResourceAccessException(
+                    "la respuesta de " + destino + " no llego completa", new java.io.IOException(falla));
         }
     }
 
@@ -175,7 +181,29 @@ public final class ClienteConCircuito {
                 return Optional.empty();
             }
             throw new ErrorDeDominio("El servicio %s respondio %s".formatted(destino, respondio.getStatusCode()));
+        } catch (RestClientException falla) {
+            if (esDeRed(falla)) {
+                return Optional.empty();
+            }
+            throw falla;
         }
+    }
+
+    /**
+     * Spring solo usa {@link ResourceAccessException} si la red se cae ANTES de leer la respuesta. Si las cabeceras
+     * llegaron y el cuerpo no (timeout o corte a mitad), sale un {@link RestClientException} a secas con la causa
+     * adentro: es la misma caida y se trata igual. Un cuerpo ilegible no trae causa de red y se sigue propagando.
+     */
+    static boolean esDeRed(Throwable falla) {
+        for (Throwable causa = falla; causa != null; causa = causa.getCause()) {
+            if (causa instanceof ResourceAccessException
+                    || causa instanceof java.net.SocketTimeoutException
+                    || causa instanceof java.net.SocketException
+                    || causa instanceof java.net.http.HttpTimeoutException) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Red, timeout, 5xx y cuerpo ilegible son del dependido; un 4xx es una respuesta suya, valida. */
