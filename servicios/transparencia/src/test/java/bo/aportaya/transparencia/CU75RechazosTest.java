@@ -153,7 +153,7 @@ class CU75RechazosTest extends BaseDeTransparencia {
     }
 
     @Test
-    @DisplayName("BOLA · un participante ajeno que conoce el codigo publico NO revoca el certificado de otro")
+    @DisplayName("rechaza que un participante ajeno, con el codigo publico, revoque el certificado de otro (BOLA)")
     void ajenoNoRevocaElCertificadoDeOtro() {
         // El codigo de verificacion es publico (va en la URL que el titular comparte). Saberlo no autoriza a revocar:
         // sin el chequeo de propiedad, cualquier participante dejaba sin efecto el certificado de cualquiera.

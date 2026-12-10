@@ -11,12 +11,14 @@ import bo.aportaya.grupos.web.generado.modelo.AliasResuelto;
 import bo.aportaya.grupos.web.generado.modelo.PaqueteDelSorteo;
 import bo.aportaya.grupos.web.generado.modelo.TitularDelParticipante;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
+import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.seguridad.Publico;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import java.math.BigDecimal;
 import java.util.UUID;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 
 /**
  * Lo que este servicio le contesta a los demas para que ellos tampoco tengan que leer su esquema: no son casos de uso.
@@ -67,9 +69,17 @@ abstract class RutasAOtrosServicios extends RutasDelGrupo {
 
     @Override
     @Permiso("BILLETERA_VER")
+    @PermisoAlternativo({"BILLETERA_VER_TERCEROS"})
     public ResponseEntity<ActividadEnGrupos> consultarActividad(UUID usuarioId) {
         Traza.marcarCasoDeUso("CU-16", usuarioId.toString());
-        return respuestas.consultarActividad(usuarioId, sesion.actual());
+        var ctx = sesion.actual();
+        // BOLA (H1.S2.M3): «participa de un grupo activo» es un dato de la persona. El cierre de billetera (CU-16) siempre
+        // pregunta por su propio titular; preguntar por otra persona exige el permiso de terceros (D2), y sin el no se
+        // contesta (403): si no, cualquier participante sondeaba la actividad de cualquiera.
+        if (!usuarioId.equals(ctx.usuarioId()) && !sesion.permisos().contains("BILLETERA_VER_TERCEROS")) {
+            throw new AccessDeniedException("La actividad de otra persona exige BILLETERA_VER_TERCEROS");
+        }
+        return respuestas.consultarActividad(usuarioId, ctx);
     }
 
     /** EJEC-19d: de que usuario es un participante; solo la identidad de servicio de garantia (regla 98.6). */
