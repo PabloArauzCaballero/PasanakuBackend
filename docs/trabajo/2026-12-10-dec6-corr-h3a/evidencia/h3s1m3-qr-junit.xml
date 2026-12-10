@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.nucleofinanciero.CUConsumoDeAportesQrTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-10T01:37:49.990Z" hostname="vm" time="1.172">
+  <properties/>
+  <testcase name="correcto: un cobro por QR de Bs 500 deja DEBE custodia / HABER grupo, mueve la puente y el grupo, no toca la billetera del pagador y publica aporte_aplicado" classname="bo.aportaya.nucleofinanciero.CUConsumoDeAportesQrTest" time="0.343"/>
+  <testcase name="limite: el importe minimo (0.01) se asienta exacto y la reversa deja un CONTRA-ASIENTO, sin editar el original" classname="bo.aportaya.nucleofinanciero.CUConsumoDeAportesQrTest" time="0.321"/>
+  <testcase name="limite: el mismo evento dos veces y el mismo pago con otro id de evento mueven la plata UNA vez" classname="bo.aportaya.nucleofinanciero.CUConsumoDeAportesQrTest" time="0.196"/>
+  <testcase name="invalido: importe cero, moneda sin plan y grupo sin billetera no asientan nada" classname="bo.aportaya.nucleofinanciero.CUConsumoDeAportesQrTest" time="0.256"/>
+  <system-out><![CDATA[01:37:50.030 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.StepUpDeAprobacion -- Step-up de operadores obligatorio desde 2026-12-15T00:00Z (aportaya.step-up.operadores.exigido-desde)
+01:37:50.265 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=0d6d2f0a-cb2f-4354-920f-39eb4b21fea0, numero=4, origenTipo=PAGO, debe=500.00, haber=500.00
+ASIENTO | cobro QR pago=649f34aa-5aaa-4fae-a651-6058bf51a6bd | DEBE RC-1-00f4b3b9 500.00 | HABER SG.BOB.289cf8 500.00 | suma debe = suma haber = 500.00
+01:37:50.490 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=ac958d00-4f40-4aff-b869-dd1b7713cd09, numero=5, origenTipo=PAGO, debe=0.01, haber=0.01
+01:37:50.639 [Test worker] WARN bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable reversado: original=ac958d00-4f40-4aff-b869-dd1b7713cd09, reversa=a3d821c0-cdba-47ba-a47d-33354d9f4ec9, motivo=CU-14 ANULACION, solicitud f9044c75-bc8d-4a40-b3b5-564f036f4ec7
+REVERSA | cobro QR | contra-asiento del asiento ac958d00-4f40-4aff-b869-dd1b7713cd09 | reverso del libro 1e15caf0-76e8-4b7c-969a-42d2dadbed66
+01:37:50.839 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=34c0f103-56ae-4046-af19-900c6a6c8b5e, numero=7, origenTipo=PAGO, debe=300.00, haber=300.00
+IDEMPOTENCIA | cobro QR pago=f07a0ff8-1810-41cb-90a4-d7ffaa29fcf9 | APLICADO, DUPLICADO, YA_APLICADO | transacciones=1 asientos=1
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

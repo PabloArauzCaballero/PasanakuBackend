@@ -58,10 +58,11 @@ import org.springframework.transaction.annotation.Transactional;
  *       {@code nucleo_financiero.aporte_no_aplicado} para que {@code aportes} compense el pago.
  * </ul>
  *
- * <p><b>Alcance declarado:</b> solo el canal {@code BILLETERA_MOVIL} sale de una billetera. Los demas canales (QR,
- * tarjeta, transferencia bancaria, efectivo al organizador, compensacion interna, fondo de garantia) entran por la
- * conciliacion y por su propio asiento; aca no se inventa su contrapartida ({@link Resultado#CANAL_SIN_BILLETERA}, se
- * marca consumido y se avisa en el registro). Tampoco se aplican los limites por concepto de CU-40 (DECISION PENDIENTE de
+ * <p><b>Alcance declarado:</b> el canal {@code BILLETERA_MOVIL} sale de una billetera; el canal
+ * {@code QR_INTEROPERABLE} entra por el banco recaudador y se asienta Debe custodia / Haber destino
+ * ({@link AsientoDelCobroPorQr}, H3.S1.M3). Los demas canales (tarjeta, transferencia bancaria, efectivo al organizador,
+ * compensacion interna, fondo de garantia) entran por la conciliacion y por su propio asiento; aca no se inventa su
+ * contrapartida ({@link Resultado#CANAL_SIN_BILLETERA}, se marca consumido y se avisa en el registro). Tampoco se aplican los limites por concepto de CU-40 (DECISION PENDIENTE de
  * producto/riesgos; ver el informe del carril Q).
  */
 @Service
@@ -106,6 +107,7 @@ public class ConsumoDeAportes {
     private final CuentasDeSistemaRepositorio sistema;
     private final Outbox outbox;
     private final Reloj reloj;
+    private final AsientoDelCobroPorQr cobroPorQr;
     private final Consumidos consumidos = new Consumidos("nucleo_financiero");
 
     public ConsumoDeAportes(
@@ -117,7 +119,8 @@ public class ConsumoDeAportes {
             CuentasLogicas logicas,
             CuentasDeSistemaRepositorio sistema,
             Outbox outbox,
-            Reloj reloj) {
+            Reloj reloj,
+            AsientoDelCobroPorQr cobroPorQr) {
         this.datos = datos;
         this.destinos = destinos;
         this.cuentas = cuentas;
@@ -127,6 +130,7 @@ public class ConsumoDeAportes {
         this.sistema = sistema;
         this.outbox = outbox;
         this.reloj = reloj;
+        this.cobroPorQr = cobroPorQr;
     }
 
     @Transactional
@@ -137,7 +141,8 @@ public class ConsumoDeAportes {
             if (!consumidos.registrar(dsl, aporte.eventoId(), CONSUMIDOR)) {
                 return Salida.sinEfecto(Resultado.DUPLICADO);
             }
-            if (!CANAL_BILLETERA.equals(aporte.canal())) {
+            boolean porQr = AsientoDelCobroPorQr.CANAL.equals(aporte.canal());
+            if (!CANAL_BILLETERA.equals(aporte.canal()) && !porQr) {
                 return Salida.sinEfecto(Resultado.CANAL_SIN_BILLETERA);
             }
             if (aporte.monto().esCero() || aporte.monto().esNegativo()) {
@@ -150,8 +155,22 @@ public class ConsumoDeAportes {
             if (previa.isPresent()) {
                 return new Salida(Resultado.YA_APLICADO, previa, Optional.empty());
             }
-            return aplicar(dsl, aporte, clave, ctx);
+            return porQr ? aplicarPorQr(dsl, aporte, clave, ctx) : aplicar(dsl, aporte, clave, ctx);
         });
+    }
+
+    /**
+     * H3.S1.M3: el cobro por QR no sale de una billetera. Debe la custodia del banco / Haber el destino; el hecho
+     * {@code aporte_aplicado} se publica igual, en la misma transaccion.
+     */
+    private Salida aplicarPorQr(DSLContext dsl, AporteCobrado aporte, String clave, ContextoSesion ctx) {
+        var hacia = DestinoDelCobro.de(aporte.tipo());
+        UUID cuentaDestino = hacia.cuenta(dsl, destinos, sistema, aporte.grupoId(), aporte.monto().moneda())
+                .orElseThrow(() -> sinCuenta(
+                        hacia.quien + " no tiene billetera en " + aporte.monto().moneda().name() + ".", aporte));
+        var hecho = cobroPorQr.asentar(dsl, aporte, hacia, cuentaDestino, clave, ctx);
+        publicarAplicado(dsl, aporte, hacia, hecho.transaccionId(), hecho.asientoId());
+        return new Salida(Resultado.APLICADO, Optional.of(hecho.transaccionId()), Optional.of(hecho.asientoId()));
     }
 
     private Salida aplicar(DSLContext dsl, AporteCobrado aporte, String clave, ContextoSesion ctx) {
@@ -224,6 +243,14 @@ public class ConsumoDeAportes {
                 new Vinculos(Optional.of(aporte.grupoId()), Optional.of(asiento.asientoId())),
                 ahora);
 
+        publicarAplicado(dsl, aporte, hacia, transaccionId, asiento.asientoId());
+        return new Salida(Resultado.APLICADO, Optional.of(transaccionId), Optional.of(asiento.asientoId()));
+    }
+
+    private void publicarAplicado(
+            DSLContext dsl, AporteCobrado aporte, DestinoDelCobro hacia, UUID transaccionId, UUID asientoId) {
+        String moneda = aporte.monto().moneda().name();
+        Dinero monto = aporte.monto();
         outbox.emitir(
                 dsl,
                 new EventoDominio(
@@ -235,13 +262,12 @@ public class ConsumoDeAportes {
                                 "obligacionId", aporte.obligacionId().toString(),
                                 "grupoId", aporte.grupoId().toString(),
                                 "transaccionId", transaccionId.toString(),
-                                "asientoId", asiento.asientoId().toString(),
+                                "asientoId", asientoId.toString(),
                                 "monto", monto.toString(),
                                 "moneda", moneda,
                                 // garantia lo lee para anotar el ingreso en su fondo (H1.S2.M1c). Campo sumado.
                                 "destino", hacia.name()),
                         aporte.correlationId()));
-        return new Salida(Resultado.APLICADO, Optional.of(transaccionId), Optional.of(asiento.asientoId()));
     }
 
     /**
