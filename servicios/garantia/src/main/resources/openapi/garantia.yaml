@@ -428,6 +428,20 @@ paths:
                 properties:
                   aprobado: { type: boolean }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '404':
+          description: >-
+            El grupo del recurso no lo administra quien llama, o el recurso no existe (AP-CU66-05): la misma respuesta,
+            no se cuenta si existe (BOLA, regla 90.1.3). La pregunta se le hace a `grupos`.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503':
+          description: >-
+            `grupos` no respondio y no se pudo confirmar quien administra el grupo (AP-CU66-06). Falla cerrado, nada
+            cambio; es reintentable (cabecera Retry-After).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
 
   /garantia/reemplazos/{reemplazoId}/ejecucion:
     post:
@@ -445,6 +459,20 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaReemplazo' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '404':
+          description: >-
+            El grupo del recurso no lo administra quien llama, o el recurso no existe (AP-CU66-05): la misma respuesta,
+            no se cuenta si existe (BOLA, regla 90.1.3). La pregunta se le hace a `grupos`.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503':
+          description: >-
+            `grupos` no respondio y no se pudo confirmar quien administra el grupo (AP-CU66-06). Falla cerrado, nada
+            cambio; es reintentable (cabecera Retry-After).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
 
   /garantia/grupos/{grupoId}/disolucion:
     post:
@@ -471,6 +499,20 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaDisolucion' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '404':
+          description: >-
+            El grupo del recurso no lo administra quien llama, o el recurso no existe (AP-CU67-05): la misma respuesta,
+            no se cuenta si existe (BOLA, regla 90.1.3). La pregunta se le hace a `grupos`.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503':
+          description: >-
+            `grupos` no respondio y no se pudo confirmar quien administra el grupo (AP-CU67-06). Falla cerrado, nada
+            cambio; es reintentable (cabecera Retry-After).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
 
   /garantia/disoluciones/{disolucionId}/cierre:
     post:
@@ -491,6 +533,20 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaCierreDisolucion' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '404':
+          description: >-
+            El grupo del recurso no lo administra quien llama, o el recurso no existe (AP-CU67-05): la misma respuesta,
+            no se cuenta si existe (BOLA, regla 90.1.3). La pregunta se le hace a `grupos`.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503':
+          description: >-
+            `grupos` no respondio y no se pudo confirmar quien administra el grupo (AP-CU67-06). Falla cerrado, nada
+            cambio; es reintentable (cabecera Retry-After).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
 
   /cobranza/restricciones/vigentes/{usuarioId}:
     get:

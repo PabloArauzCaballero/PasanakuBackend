@@ -8,6 +8,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import bo.aportaya.garantia.aplicacion.AdministradorDelGrupo;
 import bo.aportaya.garantia.aplicacion.CU66ReemplazarParticipante;
 import bo.aportaya.garantia.aplicacion.CU67DisolverGrupo;
 import bo.aportaya.garantia.aplicacion.ReclamosEnCurso;
@@ -48,6 +49,9 @@ class GarantiaControllerWebTest {
 
     @Autowired
     private MockMvc mvc;
+
+    @MockitoBean
+    private AdministradorDelGrupo administradorDelGrupo;
 
     @MockitoBean
     private CU66ReemplazarParticipante cu66;
