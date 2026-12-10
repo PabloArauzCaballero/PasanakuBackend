@@ -3229,6 +3229,7 @@ CREATE TRIGGER tg_notificacion_supresion
 | R-GAR-15 | Un abono de recuperación por deuda y clave de idempotencia | Idempotencia de dinero (regla 91.1.4, 91.2.4) | [[CU-29 Devolver los aportes del fondo de garantía]] (sin escritor todavía: F2 garantía) |
 | R-GAR-16 | El descargo, su historial y su evidencia los lee solo el titular del expediente o quien lo gestiona; el imputado presenta su descargo pero no lo resuelve: el estado lo cambia un rol privilegiado o el sistema, y nunca queda el imputado como quien resolvió | Debido proceso (regla 91.4, 91.2.5) | [[CU-25 Declarar el incumplimiento con descargo y evidencia]] |
 | R-GAR-17 | La apelación de un descargo rechazado no la resuelve el imputado ni quien resolvió ese descargo (cuatro ojos reales) | Debido proceso (regla 91.4, 91.2.5; F1.S2.M1) | [[CU-25 Declarar el incumplimiento con descargo y evidencia]] |
+| R-GAR-18 | Todo importe de las tablas de garantía que sobreviven al modelo A (deuda, subrogación, abono de recuperación, movimiento del fondo, castigo y quita) es mayor o igual que cero: el signo lo da el tipo o la cuenta, no el número | Dinero (regla 91.2.2; F1.L2.M11) | [[CU-29 Devolver los aportes del fondo de garantía]] |
 
 ```sql
 -- R-GAR-01 · notificar es lo que hace correr el plazo, y el plazo se persiste
@@ -3429,6 +3430,42 @@ DROP TRIGGER IF EXISTS tg_apelacion_sancion_cuatro_ojos ON apelacion_sancion;
 CREATE TRIGGER tg_apelacion_sancion_cuatro_ojos
   BEFORE INSERT OR UPDATE ON apelacion_sancion
   FOR EACH ROW EXECUTE FUNCTION fn_gar_apelacion_cuatro_ojos();
+
+-- R-GAR-18 · importes de garantía >= 0 (F1.L2.M11, regla 91.2.2). El signo lo da el tipo de movimiento o la cuenta, nunca el
+-- número. Solo las tablas que sobreviven al modelo A (el aval y el respaldo se retiran: no se endurecen). Con chequeo previo
+-- (como R-BIL-29): sobre una base con filas negativas `aplicar` corta con el conteo y la consulta que las lista, en vez de
+-- un error genérico. Se agrega SOLO si no existe (no se reescribe en cada aplicación).
+DO $r_gar_18$
+DECLARE
+  v_par TEXT[];
+  v_negativas BIGINT;
+  v_pares TEXT[][] := ARRAY[
+    ['deuda_participante', 'capital_original'], ['deuda_participante', 'recargos_acumulados'],
+    ['deuda_participante', 'total_abonado'],
+    ['subrogacion', 'monto_subrogado'],
+    ['abono_recuperacion', 'monto'], ['abono_recuperacion', 'aplicado_a_capital'],
+    ['abono_recuperacion', 'aplicado_a_recargos'], ['abono_recuperacion', 'saldo_resultante'],
+    ['movimiento_fondo', 'monto'], ['movimiento_fondo', 'saldo_resultante'],
+    ['castigo_deuda', 'monto_castigado'],
+    ['acuerdo_quita', 'monto_original'], ['acuerdo_quita', 'monto_a_pagar'], ['acuerdo_quita', 'monto_condonado']];
+  v_i INT;
+  v_tabla TEXT;
+  v_col TEXT;
+  v_nombre TEXT;
+BEGIN
+  FOR v_i IN 1 .. array_length(v_pares, 1) LOOP
+    v_tabla := v_pares[v_i][1];
+    v_col := v_pares[v_i][2];
+    v_nombre := 'ck_' || v_tabla || '_' || v_col || '_no_negativo';
+    CONTINUE WHEN EXISTS (SELECT 1 FROM pg_constraint WHERE conname = v_nombre AND connamespace = 'garantia'::regnamespace);
+    EXECUTE format('SELECT count(*) FROM garantia.%I WHERE %I < 0', v_tabla, v_col) INTO v_negativas;
+    IF v_negativas > 0 THEN
+      RAISE EXCEPTION 'R-GAR-18: % fila(s) de garantia.% con % negativo; no se crea %. Listarlas: SELECT * FROM garantia.% WHERE % < 0',
+        v_negativas, v_tabla, v_col, v_nombre, v_tabla, v_col;
+    END IF;
+    EXECUTE format('ALTER TABLE garantia.%I ADD CONSTRAINT %I CHECK (%I >= 0)', v_tabla, v_nombre, v_col);
+  END LOOP;
+END $r_gar_18$;
 ```
 
 ---

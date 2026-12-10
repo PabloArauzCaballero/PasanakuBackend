@@ -564,7 +564,7 @@ cambian el gate de tres fases:
 | `R-BIL-19` | El reintento **devuelve la primera respuesta**, no un error | CU-10 | 6 |
 | `R-BIL-20` | La partida doble cuadra **también en moneda** | CU-10 | 6 |
 
-Total vigente: **224 restricciones definidas**, todas citadas por al menos un caso.
+Total vigente: **225 restricciones definidas**, todas citadas por al menos un caso.
 
 ---
 

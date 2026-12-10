@@ -12,6 +12,7 @@ import bo.aportaya.identidad.dominio.ResultadoConfirmacionCorreo;
 import bo.aportaya.identidad.infraestructura.BorradorOnboardingRepositorio.UsuarioIncompleto;
 import bo.aportaya.identidad.infraestructura.EmisorDeAcceso;
 import bo.aportaya.identidad.infraestructura.EmisorParaKyc;
+import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpExchange;

@@ -1,26 +1,20 @@
 package bo.aportaya.tarifas.web;
 
 import bo.aportaya.plataforma.dominio.CodigoError;
-import bo.aportaya.plataforma.dominio.OperacionRetirada;
 import bo.aportaya.plataforma.web.seguridad.ActorAutenticado;
 import bo.aportaya.plataforma.web.seguridad.CuatroOjos;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import bo.aportaya.tarifas.aplicacion.CU30CotizarComision;
-import bo.aportaya.tarifas.aplicacion.CU31DevengarComision;
 import bo.aportaya.tarifas.aplicacion.CU33DevolverComision;
 import bo.aportaya.tarifas.dominio.SegmentoAplicable;
 import bo.aportaya.tarifas.web.generado.ComisionesApi;
 import bo.aportaya.tarifas.web.generado.modelo.AceptarCotizacion200Response;
-import bo.aportaya.tarifas.web.generado.modelo.EntradaCobro;
 import bo.aportaya.tarifas.web.generado.modelo.EntradaCotizacion;
-import bo.aportaya.tarifas.web.generado.modelo.EntradaDevengo;
 import bo.aportaya.tarifas.web.generado.modelo.EntradaDevolucion;
 import bo.aportaya.tarifas.web.generado.modelo.LineaDesglose;
-import bo.aportaya.tarifas.web.generado.modelo.SalidaCobro;
 import bo.aportaya.tarifas.web.generado.modelo.SalidaCotizacion;
-import bo.aportaya.tarifas.web.generado.modelo.SalidaDevengo;
 import bo.aportaya.tarifas.web.generado.modelo.SalidaDevolucion;
 import bo.aportaya.tarifas.web.generado.modelo.SalidaSolicitudDevolucion;
 import java.util.Optional;
@@ -40,19 +34,13 @@ import org.springframework.web.bind.annotation.RestController;
 public class ComisionesController implements ComisionesApi {
 
     private final CU30CotizarComision cu30;
-    private final CU31DevengarComision cu31;
     private final CU33DevolverComision cu33;
     private final SesionDeLaPeticion sesion;
     private final CuatroOjos cuatroOjos;
 
     public ComisionesController(
-            CU30CotizarComision cu30,
-            CU31DevengarComision cu31,
-            CU33DevolverComision cu33,
-            SesionDeLaPeticion sesion,
-            CuatroOjos cuatroOjos) {
+            CU30CotizarComision cu30, CU33DevolverComision cu33, SesionDeLaPeticion sesion, CuatroOjos cuatroOjos) {
         this.cu30 = cu30;
-        this.cu31 = cu31;
         this.cu33 = cu33;
         this.sesion = sesion;
         this.cuatroOjos = cuatroOjos;
@@ -117,52 +105,6 @@ public class ComisionesController implements ComisionesApi {
         var respuesta = new AceptarCotizacion200Response();
         respuesta.setAceptada(cu30.aceptar(cotizacionId, sesion.actual()));
         return ResponseEntity.ok(respuesta);
-    }
-
-    @Override
-    @Permiso("BILLETERA_OPERAR")
-    public ResponseEntity<SalidaDevengo> devengarComision(UUID idempotencyKey, EntradaDevengo cuerpo) {
-        Traza.marcarCasoDeUso("CU-31", cuerpo.getCotizacionId().toString());
-
-        var salida = cu31.devengar(
-                new CU31DevengarComision.EntradaDevengo(
-                        idempotencyKey.toString(),
-                        cuerpo.getCotizacionId(),
-                        cuerpo.getTarifarioId(),
-                        cuerpo.getReferenciaTipo().getValue(),
-                        cuerpo.getReferenciaId(),
-                        cuerpo.getUsuarioObligadoId(),
-                        Optional.ofNullable(cuerpo.getGrupoId()),
-                        MapeoDeTarifas.ceroSiFalta(cuerpo.getDescuento(), cuerpo.getDescuento()),
-                        Boolean.TRUE.equals(cuerpo.getExentoTotal())),
-                sesion.actual());
-
-        var respuesta = new SalidaDevengo();
-        respuesta.setDevengoId(salida.devengoId());
-        respuesta.setCargoId(salida.cargoId());
-        respuesta.setEstado(SalidaDevengo.EstadoEnum.fromValue(salida.estado()));
-        respuesta.setMontoTotal(MapeoDeTarifas.dinero(salida.montoTotal()));
-        respuesta.setEsNuevo(salida.esNuevo());
-
-        var estado = salida.esNuevo() ? HttpStatus.CREATED : HttpStatus.OK;
-        return ResponseEntity.status(estado).body(respuesta);
-    }
-
-    /**
-     * F2.M8 (D5, supuesto a confirmar con Pablo): el cobro de la comision ya no lo marca una persona. Lo anota el
-     * sistema cuando la orden de cobro queda cobrada por el webhook firmado ({@code DevengarComisionDeOrdenCobrada}).
-     * Responde 410 sin efecto (contrato 3.2.0).
-     */
-    @Deprecated
-    @Override
-    @Permiso("BILLETERA_OPERAR")
-    public ResponseEntity<SalidaCobro> anotarCobroDeComision(
-            UUID devengoId,
-            // Repetido a proposito: Spring decide si el cuerpo es obligatorio mirando el metodo del CONTROLADOR.
-            @org.springframework.web.bind.annotation.RequestBody(required = false) EntradaCobro cuerpo) {
-        throw new OperacionRetirada(
-                CodigoError.de(31, 6),
-                "El cobro de la comision ya no se marca a mano: lo anota el sistema al cobrarse.");
     }
 
     @Override

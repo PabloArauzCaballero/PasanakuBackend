@@ -212,32 +212,32 @@ class ComisionesControllerWebTest {
 
     @Test
     @DisplayName(
-            "CU-31 · anotar el cobro de una comisión exige BILLETERA_OPERAR: otro permiso recibe 403 y no se cobra")
-    void anotarCobroSinPermiso() throws Exception {
-        mvc.perform(post("/comisiones/devengos/{id}/cobros", DEVENGO)
-                        .with(Sesiones.como("PARTICIPANTE", "REVERSO_AUTORIZAR"))
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"formaCobro\":\"DEBITO_BILLETERA\",\"exitoso\":true}"))
-                .andExpect(status().isForbidden());
+            "CU-31 · F1.L5.M14/M15: devengar a mano y marcar un cobro ya no existen como ruta de usuario: 404 y ningún efecto")
+    void devengarYAnotarCobroYaNoExisten() throws Exception {
+        String cuerpo = "{\"formaCobro\":\"DEBITO_DE_BILLETERA\",\"exitoso\":true}";
+        // Un participante con el permiso de billetera que antes bastaba, el rol de reverso y un participante a secas.
+        for (var sesion : new org.springframework.test.web.servlet.request.RequestPostProcessor[] {
+            Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR"),
+            Sesiones.como("PARTICIPANTE", "REVERSO_AUTORIZAR"),
+            Sesiones.como("PARTICIPANTE")
+        }) {
+            mvc.perform(post("/comisiones/devengos/{id}/cobros", DEVENGO)
+                            .with(sesion)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(cuerpo))
+                    .andExpect(status().isNotFound());
+            mvc.perform(post("/comisiones/devengos")
+                            .with(sesion)
+                            .header("Idempotency-Key", UUID.randomUUID().toString())
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"descuento\":{\"monto\":\"1.00\",\"moneda\":\"BOB\"},\"exentoTotal\":true}"))
+                    .andExpect(status().isNotFound());
+        }
+        // Sin token ni siquiera se llega a saber que la ruta no existe: 401.
         mvc.perform(post("/comisiones/devengos/{id}/cobros", DEVENGO)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{}"))
                 .andExpect(status().isUnauthorized());
-        verifyNoInteractions(cu31);
-    }
-
-    @Test
-    @DisplayName(
-            "CU-31 · marcar a mano el cobro de una comisión está retirado: 410 AP-CU31-06 y no se anota nada (F2.M8)")
-    void anotarCobroRetirado() throws Exception {
-        mvc.perform(post("/comisiones/devengos/{id}/cobros", DEVENGO)
-                        .with(Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR"))
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"formaCobro\":\"COBRO_EXTERNO\",\"exitoso\":true}"))
-                .andExpect(status().isGone());
-        mvc.perform(post("/comisiones/devengos/{id}/cobros", DEVENGO)
-                        .with(Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR")))
-                .andExpect(status().isGone());
         verifyNoInteractions(cu31);
     }
 }

@@ -1,4 +1,4 @@
-package bo.aportaya.erp.infraestructura;
+package bo.aportaya.plataforma.web.clientes;
 
 import java.time.Duration;
 import org.springframework.beans.factory.annotation.Value;

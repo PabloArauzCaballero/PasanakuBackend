@@ -1,12 +1,12 @@
 package bo.aportaya.transparencia;
 
 import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
 import bo.aportaya.plataforma.web.clientes.CredencialDeServicio;
 import bo.aportaya.transparencia.aplicacion.CU72SellarAlRecaudarseElPeriodo;
 import bo.aportaya.transparencia.aplicacion.CU72SellarDesdeElMayor;
 import bo.aportaya.transparencia.dominio.puertos.HechosDelMayor;
 import bo.aportaya.transparencia.infraestructura.CadenaRepositorio;
-import bo.aportaya.transparencia.infraestructura.clientes.ConfiguracionDeCircuito;
 import bo.aportaya.transparencia.infraestructura.clientes.HechosDelMayorPorHttp;
 import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;

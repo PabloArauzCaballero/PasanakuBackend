@@ -1,7 +1,6 @@
-package bo.aportaya.grupos.infraestructura.clientes;
+package bo.aportaya.plataforma.web.clientes;
 
 import bo.aportaya.plataforma.dominio.ErrorDeDominio;
-import bo.aportaya.plataforma.web.clientes.ClienteDeServicio;
 import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 import io.github.resilience4j.circuitbreaker.CircuitBreaker;
 import io.github.resilience4j.circuitbreaker.CircuitBreakerConfig;
@@ -75,21 +74,57 @@ public final class ClienteConCircuito {
     }
 
     /**
-     * Una CONSULTA cuyo dato personal no puede viajar en la URL (regla 90.2.2): un POST con el contacto en el cuerpo y
-     * sin {@code Idempotency-Key}, porque no escribe nada. Mismas reglas que {@link #consultar}.
-     */
-    /**
      * Como {@link #consultar}, pero con el token de la identidad de SERVICIO que se le da (regla 98.6.3), no el de la
      * sesion: para las rutas de otro servicio que solo contestan a este servicio (F1.L1.M07). Mismo fallo cerrado.
      */
     public <T> Optional<T> consultarComoServicio(String ruta, Class<T> tipo, String tokenDeServicio) {
         return protegida(() -> rest.get()
                 .uri(ruta)
+                .headers(ClienteDeServicio::propagarTraza)
                 .header(org.springframework.http.HttpHeaders.AUTHORIZATION, "Bearer " + tokenDeServicio)
                 .retrieve()
                 .body(tipo));
     }
 
+    /**
+     * F1.L2.M14 (regla 98.6): la consulta con la identidad de SERVICIO del que pregunta ({@link CredencialDeServicio}),
+     * nunca con el token de una sesion. Sin credencial vigente NO sale la peticion: vacio, y quien pregunta no avanza.
+     */
+    public <T> Optional<T> consultarComoServicio(String ruta, Class<T> tipo, CredencialDeServicio credencial) {
+        var token = credencial.vigente();
+        if (token.isEmpty()) {
+            return Optional.empty();
+        }
+        return consultarComoServicio(ruta, tipo, token.get());
+    }
+
+    /**
+     * F1.L2.M14: el pedido con clave de idempotencia y credencial de servicio. Sin credencial no sale (vacio);
+     * mismas reglas de fallo que {@link #pedir}. La clave es obligatoria: un reintento no puede duplicar el efecto.
+     */
+    public <T> Optional<T> pedirComoServicio(
+            String ruta, Object cuerpo, String claveDeIdempotencia, Class<T> tipo, CredencialDeServicio credencial) {
+        if (claveDeIdempotencia == null || claveDeIdempotencia.isBlank()) {
+            throw new IllegalArgumentException("Un pedido que escribe lleva clave de idempotencia (regla 91.1.4)");
+        }
+        var token = credencial.vigente();
+        if (token.isEmpty()) {
+            return Optional.empty();
+        }
+        return protegida(() -> rest.post()
+                .uri(ruta)
+                .headers(ClienteDeServicio::propagarTraza)
+                .header(org.springframework.http.HttpHeaders.AUTHORIZATION, "Bearer " + token.get())
+                .header("Idempotency-Key", claveDeIdempotencia)
+                .body(cuerpo)
+                .retrieve()
+                .body(tipo));
+    }
+
+    /**
+     * Una CONSULTA cuyo dato personal no puede viajar en la URL (regla 90.2.2): un POST con el contacto en el cuerpo y
+     * sin {@code Idempotency-Key}, porque no escribe nada. Mismas reglas que {@link #consultar}.
+     */
     public <T> Optional<T> consultarPorCuerpo(String ruta, Object cuerpo, Class<T> tipo) {
         return protegida(() -> rest.post()
                 .uri(ruta)

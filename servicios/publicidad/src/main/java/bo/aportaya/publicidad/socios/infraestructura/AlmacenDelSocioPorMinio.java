@@ -1,6 +1,6 @@
 package bo.aportaya.publicidad.socios.infraestructura;
 
-import bo.aportaya.publicidad.infraestructura.ConfiguracionDeCircuito;
+import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
 import bo.aportaya.publicidad.socios.dominio.AlmacenDelSocio;
 import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 import io.github.resilience4j.circuitbreaker.CircuitBreaker;

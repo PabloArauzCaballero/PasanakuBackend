@@ -1,0 +1,27 @@
+psql:15_infra/mensajeria.sql:46: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+psql:15_infra/mensajeria.sql:135: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+psql:15_infra/mensajeria.sql:205: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+psql:15_infra/mensajeria.sql:275: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+psql:15_infra/mensajeria.sql:345: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+aplicar rc=0  (sin lineas ERROR arriba = sin errores)
+garantia.abono_recuperacion ck_abono_recuperacion_aplicado_a_capital_no_negativo CHECK ((aplicado_a_capital >= (0)::numeric))
+garantia.abono_recuperacion ck_abono_recuperacion_aplicado_a_recargos_no_negativo CHECK ((aplicado_a_recargos >= (0)::numeric))
+garantia.abono_recuperacion ck_abono_recuperacion_monto_no_negativo CHECK ((monto >= (0)::numeric))
+garantia.abono_recuperacion ck_abono_recuperacion_saldo_resultante_no_negativo CHECK ((saldo_resultante >= (0)::numeric))
+garantia.acuerdo_quita ck_acuerdo_quita_monto_a_pagar_no_negativo CHECK ((monto_a_pagar >= (0)::numeric))
+garantia.acuerdo_quita ck_acuerdo_quita_monto_condonado_no_negativo CHECK ((monto_condonado >= (0)::numeric))
+garantia.acuerdo_quita ck_acuerdo_quita_monto_original_no_negativo CHECK ((monto_original >= (0)::numeric))
+garantia.castigo_deuda ck_castigo_deuda_monto_castigado_no_negativo CHECK ((monto_castigado >= (0)::numeric))
+garantia.deuda_participante ck_deuda_participante_capital_original_no_negativo CHECK ((capital_original >= (0)::numeric))
+garantia.deuda_participante ck_deuda_participante_recargos_acumulados_no_negativo CHECK ((recargos_acumulados >= (0)::numeric))
+garantia.deuda_participante ck_deuda_participante_total_abonado_no_negativo CHECK ((total_abonado >= (0)::numeric))
+garantia.movimiento_fondo ck_movimiento_fondo_monto_no_negativo CHECK ((monto >= (0)::numeric))
+garantia.movimiento_fondo ck_movimiento_fondo_saldo_resultante_no_negativo CHECK ((saldo_resultante >= (0)::numeric))
+garantia.subrogacion ck_subrogacion_monto_subrogado_no_negativo CHECK ((monto_subrogado >= (0)::numeric))
+--- violacion (rollback):
+BEGIN
+ERROR:  null value in column "deuda_id" of relation "abono_recuperacion" violates not-null constraint
+DETAIL:  Failing row contains (9c7a1fbb-7bd8-463f-94f5-dafa2465d14b, null, null, null, null, -1.00, null, null, null, 0.00, null, null, null, null).
+BUILD SUCCESSFUL in 12s
+tests="3" skipped="0" failures="0" errors="0"
+tests="3" skipped="0" failures="0" errors="0"
