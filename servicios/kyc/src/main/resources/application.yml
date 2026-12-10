@@ -29,11 +29,6 @@ spring:
 
 aportaya:
   esquema: kyc
-  kyc:
-    verificador:
-      # H3.S5.M1: el proveedor automatico de identidad. `ninguno` (por omision, todavia no hay proveedor contratado):
-      # todo expediente va a la bandeja humana. Un proveedor real se agrega como otro adaptador del puerto.
-      proveedor: ${KYC_VERIFICADOR_PROVEEDOR:ninguno}
   outbox:                           # Q-02 (encargo PR3 §5): decidido, no literal en codigo
     habilitado: true
     intervalo: PT1S                 # relevo: lee el outbox y publica DESPUES del commit
@@ -63,6 +58,10 @@ aportaya:
     # A quien se le pregunta por el titular (AMB-F10). Un servicio no lee la base de otro (invariante 11).
     identidad: ${URL_IDENTIDAD:http://identidad:8080}
   kyc:
+    verificador:
+      # H3.S5.M1: el proveedor automatico de identidad. `ninguno` (por omision, todavia no hay proveedor contratado):
+      # todo expediente va a la bandeja humana. Un proveedor real se agrega como otro adaptador del puerto.
+      proveedor: ${KYC_VERIFICADOR_PROVEEDOR:ninguno}
     identidad:
       timeout: PT3S                 # tiempo maximo explicito de cada llamada a identidad (regla 98.2.1)
       # Identidad de SERVICIO con la que kyc le pregunta a identidad (rol SERVICIO_KYC). Dos formas, secretas y
