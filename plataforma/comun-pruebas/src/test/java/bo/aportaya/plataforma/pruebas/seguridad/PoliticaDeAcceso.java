@@ -196,12 +196,6 @@ final class PoliticaDeAcceso {
                             "usuarioId\\(\\).equals\\(ctx.usuarioId\\(\\)\\)",
                             "el certificado es del titular")),
             Map.entry(
-                    "consultarHabilitacionPersonal",
-                    Ambito.control(
-                            "servicios/organizador/src/main/java/bo/aportaya/organizador/aplicacion/ConsultarHabilitacion.java",
-                            "usuarioId.equals\\(ctx.usuarioId\\(\\)\\)",
-                            "solo la propia habilitacion; el backoffice consulta la de otros")),
-            Map.entry(
                     "consultarPuntaje",
                     Ambito.filaDeLaBase(
                             "transparencia.puntaje_reputacion lleva usuario_id: la politica de fila lo acota al titular")),

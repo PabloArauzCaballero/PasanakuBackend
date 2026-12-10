@@ -1,0 +1,99 @@
+$ python3 scripts/generar_catalogo_operaciones.py
+Total operaciones relevadas: 492
+Generado: /home/user/wt-pares/apps/backoffice/src/app/rutas/sistemas/operaciones/dominio/operaciones.json
+Generado: /home/user/wt-pares/apps/backoffice/src/app/rutas/sistemas/flujos/dominio/flujos.json
+Generado: /home/user/wt-pares/servicios/auditoria/src/main/resources/catalogo/catalogo-operaciones.json
+rc=0
+$ python3 scripts/generar_postman.py
+postman/coleccion/  17 colecciones · 492 operaciones
+postman/humo/       17 colecciones · 1476–1968 pruebas
+postman/entornos/   4 entornos
+postman/recorrido   5 pasos encadenados, de punta a punta
+
+AVISO · operaciones sin @Permiso hallado en el codigo:
+  identidad: abrirDesafioDeStepUp, verificarDesafioDeStepUp
+  cumplimiento: listarEventosDeRiesgo, listarIncidentesDeSeguridad, listarPruebasDeContinuidad, registrarPruebaDeContinuidad, listarActasDeComite, sesionarComite
+  transparencia: sellarBloque
+rc=0
+$ python3 scripts/generar_gateway.py
+despliegue/kong/kong.yml — 17 servicios, 90 routes, 18 targets
+despliegue/kong/kong.test.yml — 17 servicios, 90 routes, 17 targets
+despliegue/kong/kong.desplegado.yml — 17 servicios, 88 routes, 17 targets
+postman/kong/humo-kong.postman_collection.json — humo de Kong
+rc=0
+$ python3 scripts/inyectar_metadata.py
+Generado: /home/user/wt-pares/sql/60_semillas/24-metadata-comentarios.sql (4580 líneas, 380 tablas, 4102 columnas)
+Guardado mapa de esquemas: /home/user/wt-pares/scripts/metadata_enriquecida.json
+rc=0
+$ python3 scripts/generar_ddl.py
+sql/40_reglas/restricciones.sql: 21 bloques SQL, 220 restricciones · sql/50_verificacion/verificaciones.sql: 1 bloque(s) de control
+minimos  → sql/60_semillas: 28 archivos, 1196 filas
+dev      → sql/61_dev: 23 archivos, 685 filas
+volumen  → sql/62_volumen: 12 archivos, 6036 filas
+         → despliegue/ensayos/sembrar_test.sh: bloque SQL-GENERADO al dia (80 lineas)
+         → despliegue/ensayos/sandbox_licencia_test.sh: bloque SQL-GENERADO al dia (12 lineas)
+         → despliegue/ensayos/politica_invitacion_test.sh: bloque SQL-GENERADO al dia (47 lineas)
+         → despliegue/ensayos/proveedor_qr_test.sh: bloque SQL-GENERADO al dia (5 lineas)
+         → despliegue/ensayos/tipo_cambio_test.sh: bloque SQL-GENERADO al dia (12 lineas)
+         → despliegue/ensayos/catalogo_aliados_test.sh: bloque SQL-GENERADO al dia (56 lineas)
+         → despliegue/ensayos/sembrar_socio_test.sh: bloque SQL-GENERADO al dia (42 lineas)
+total: 7917 filas de semilla · validadas contra el modelo
+Generado: /home/user/wt-pares/sql/60_semillas/24-metadata-comentarios.sql (4580 líneas, 380 tablas, 4102 columnas)
+Actualizado: sql/60_semillas/sembrar.sql con \ir 24-metadata-comentarios.sql
+Guardado mapa de esquemas: /home/user/wt-pares/scripts/metadata_enriquecida.json
+sql/ generado: 380 tablas · 744 claves foráneas · 881 índices · 602 CHECK
+Sin pendientes a nivel de datos.
+rc=0
+$ python3 scripts/catalogo_de_datos.py --escribir
+436 tablas → docs/catalogo-de-datos.md y servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json
+rc=0
+$ ./gradlew generateOpenApiClients --no-parallel --no-build-cache
+BUILD SUCCESSFUL in 8s
+rc=0
+$ python3 scripts/verificar_criterios.py
+casos de uso implementados y verificados: 127
+pendientes de implementar (10): CU-05 (identidad), CU-23 (garantia), CU-26 (garantia), CU-51 (aportes), CU-57 (nucleo-financiero), CU-60 (grupos), CU-62 (grupos), CU-90 (organizador) …
+Sin divergencias entre la boveda y el codigo.
+rc=0
+$ python3 scripts/verificar_matriz_negativa.py
+nucleo-financiero    con= 25 huecos=  2
+organizador          con=  5 huecos=  2
+publicidad           con= 29 huecos= 21
+tarifas              con=  3 huecos=  6
+transparencia        con=  4 huecos=  8
+TOTAL con=185 huecos=98
+rc=0
+$ python3 scripts/verificar_seguridad.py
+  AVISO · servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/infraestructura/DestinoRepositorio.java:62 — DSL.field(variable) — nombre de columna dinámico (fuera del alcance de este carril; dueño del servicio)
+  AVISO · servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/UsuarioRepositorio.java:56 — DSL.field(variable) — nombre de columna dinámico (fuera del alcance de este carril; dueño del servicio)
+  AVISO · servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/UsuarioRepositorio.java:57 — DSL.field(variable) — nombre de columna dinámico (fuera del alcance de este carril; dueño del servicio)
+  (1614 archivos revisados; 0 bloquean, 14 son aviso)
+
+TODO OK · 16 aviso(s)
+rc=0
+$ python3 scripts/verificar_contratos_limites.py
+  - transparencia · openapi/*.yaml#/components/schemas/Indicadores/antiguedadMeses: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - transparencia · openapi/*.yaml#/components/schemas/Medicion/valorCrudo: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - transparencia · openapi/*.yaml#/components/schemas/Medicion/valorNormalizado: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - transparencia · openapi/*.yaml#/components/schemas/MetricaDeRiesgo/valor: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - transparencia · openapi/*.yaml#/components/schemas/MetricaDeRiesgo/umbral: sin limite (`maxLength`/`maximum`/`maxItems`)
+Los contratos de request en el alcance de este gate declaran limites y additionalProperties: false.
+rc=0
+$ python3 scripts/verificar_pruebas_web.py
+controladores: 52 · con matriz propia: 52 · en deuda: 0
+operaciones con el estado HTTP fuera de su contrato: 21
+servicios con sabana de seguridad: 17
+La capa web esta cubierta segun ADR-043.
+rc=0
+$ ./gradlew spotlessApply testBarrido
+BUILD SUCCESSFUL in 1m 23s
+rc=0
+$ ./gradlew spotlessApply :plataforma:comun-pruebas:test
+BUILD SUCCESSFUL in 10s
+rc=0
+$ python3 scripts/matriz_de_pruebas.py
+492 endpoints (matriz.md)
+$ python3 scripts/inventario_endpoints.py --check
+endpoints relevados: 492 · hallazgos: 0
+$ python3 scripts/validar_flujos.py -> Sin fallas.
+$ python3 scripts/verificar_matriz_negativa.py --bajar-tope / --self-test / --escribir -> huecos 104 -> 98 (organizador 8 -> 2)
