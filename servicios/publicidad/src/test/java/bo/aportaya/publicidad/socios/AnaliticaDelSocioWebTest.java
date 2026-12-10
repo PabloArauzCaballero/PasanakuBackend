@@ -121,6 +121,15 @@ class AnaliticaDelSocioWebTest {
     }
 
     @Test
+    @DisplayName("BOLA · las reseñas del portal de un socio que no es del usuario: 404 sin contar por qué")
+    void resenasDeUnSocioAjeno() throws Exception {
+        UUID ajeno = UUID.randomUUID();
+        when(cu150.resenas(eq(ajeno), eq(false), eq(20), isNull(), any())).thenThrow(ErrorDeSocio.noEncontrado());
+        mvc.perform(get("/socios/" + ajeno + "/resenas").with(Sesiones.como("ANUNCIANTE", "PORTAL_SOCIO")))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
     @DisplayName("sugerencias: marcar leída 204; de otro socio 404; estado desconocido 400")
     void sugerencias() throws Exception {
         UUID s = UUID.randomUUID();

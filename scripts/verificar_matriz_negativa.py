@@ -93,6 +93,11 @@ VINCULOS_DECLARADOS: dict[tuple[str, str], tuple[str, str]] = {
     ("grupos", "invitarAlGrupo"): ("CU69InvitarAjenoTest.java", "emisorAjenoNoInvita"),
     ("publicidad", "cargarImportacionDeCatalogo"): ("ImportacionDeCatalogoWebTest.java", "cargarRechazos"),
     ("publicidad", "descargarDocumentoDeSocio"): ("DocumentoDeSocioWebTest.java", "descargar"),
+    # grupos: una invitacion revocada, vencida o de OTRO grupo no se canjea (AP-CU69-05, igual que una inexistente),
+    # contra la base real y antes de consumir el enlace.
+    ("grupos", "canjearInvitacion"): ("CU69CanjeTest.java", "rechazaAntesDeConsumirPorCadaCondicionLocal"),
+    # auditoria: otro auditor con el mismo permiso no baja la exportacion ajena (AP-CU58-05, sin contar la descarga).
+    ("auditoria", "descargarExportacion"): ("AutorizacionNegativaTest.java", "rechazaDescargaDeOtroAuditor"),
 }
 
 EXCEPCIONES: dict[tuple[str, str], str] = {

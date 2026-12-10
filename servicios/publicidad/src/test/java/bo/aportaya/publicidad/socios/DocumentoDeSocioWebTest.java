@@ -80,6 +80,19 @@ class DocumentoDeSocioWebTest {
     }
 
     @Test
+    @DisplayName("BOLA · subir al expediente de un socio que no existe o es ajeno: 404 sin contar por qué")
+    void subirAUnSocioAjeno() throws Exception {
+        UUID ajeno = UUID.randomUUID();
+        when(documentos.subir(eq(ajeno), eq("NIT"), any(), anyString(), any())).thenThrow(ErrorDeSocio.noEncontrado());
+        mvc.perform(multipart("/socios/expedientes/" + ajeno + "/documentos")
+                        .file(archivo())
+                        .param("tipo", "NIT")
+                        .header("Idempotency-Key", UUID.randomUUID())
+                        .with(Sesiones.como("OPERADOR_PUBLICIDAD", "PUBLICIDAD_ANUNCIANTES")))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
     @DisplayName("subir sin sesión 401 y desde el portal 403, sin llegar al caso de uso")
     void subirSinPermiso() throws Exception {
         mvc.perform(multipart(RUTA).file(archivo()).param("tipo", "NIT").header("Idempotency-Key", UUID.randomUUID()))
