@@ -44,7 +44,8 @@ class CU08ExportacionDelPersonalTest extends BaseDeGobiernoCU08 {
 
     @Test
     @DisplayName(
-            "correcto: exporta 3 personas con encabezado, sin correo ni telefono, y deja 3 filas de rastro de quien exporto")
+            "Dado un administrador con permiso de exportar el personal interno · Cuando exporta tres personas · Entonces recibe el"
+                    + " archivo con su encabezado, sin correo ni telefono · Y quedan tres filas de rastro de lectura a su nombre")
     void exportaYDejaRastro() {
         String codigo = codigoDeRol();
         UUID rol = fixtura.rolGlobal(codigo);
@@ -67,7 +68,9 @@ class CU08ExportacionDelPersonalTest extends BaseDeGobiernoCU08 {
     }
 
     @Test
-    @DisplayName("limite: un filtro sin coincidencias exporta solo el encabezado y no deja rastro")
+    @DisplayName(
+            "Dado un administrador con permiso de exportar el personal interno · Cuando el filtro no coincide con nadie · Entonces"
+                    + " el archivo trae solo el encabezado · Y no se escribe ningun rastro")
     void sinCoincidencias() {
         var administrador = como(operador());
 
@@ -83,7 +86,8 @@ class CU08ExportacionDelPersonalTest extends BaseDeGobiernoCU08 {
     }
 
     @Test
-    @DisplayName("limite: una celda que empieza como formula se neutraliza y una con coma se entrecomilla")
+    @DisplayName(
+            "rechaza · F1.L6.M09 limite: una celda que empieza como formula se neutraliza y una con coma se entrecomilla")
     void celdasPeligrosas() {
         assertThat(ExportarUsuariosInternos.celda("=SUMA(A1)")).isEqualTo("'=SUMA(A1)");
         assertThat(ExportarUsuariosInternos.celda("Perez, Juan")).isEqualTo("\"Perez, Juan\"");
@@ -91,7 +95,8 @@ class CU08ExportacionDelPersonalTest extends BaseDeGobiernoCU08 {
     }
 
     @Test
-    @DisplayName("invalido: sin origen de la peticion la exportacion falla cerrada y no deja rastro")
+    @DisplayName(
+            "rechaza · F1.L6.M09 invalido: sin origen de la peticion la exportacion falla cerrada y no deja rastro")
     void sinOrigen() {
         String codigo = codigoDeRol();
         fixtura.asignarRol(operador(), fixtura.rolGlobal(codigo));

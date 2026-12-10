@@ -838,6 +838,15 @@
           "requiere_mfa": false
         },
         {
+          "codigo": "USUARIOS_INTERNOS_EXPORTAR",
+          "descripcion": "Exportar el personal interno en un archivo armado por el servidor; deja rastro de lectura por persona (F1.L6.M09)",
+          "recurso": "usuario_interno",
+          "accion": "EXPORTAR",
+          "nivel_riesgo": "ALTO",
+          "exige_motivo": false,
+          "requiere_mfa": false
+        },
+        {
           "codigo": "USUARIOS_INTERNOS_GESTIONAR",
           "descripcion": "Dar de alta, suspender, desbloquear y gestionar usuarios internos con motivo justificado",
           "recurso": "usuario_interno",
@@ -1919,6 +1928,16 @@
           },
           "permiso_id": {
             "$ref": "permiso",
+            "codigo": "USUARIOS_INTERNOS_EXPORTAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "ADMIN_PLATAFORMA"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
             "codigo": "USUARIOS_INTERNOS_GESTIONAR"
           }
         },
@@ -1960,6 +1979,16 @@
           "permiso_id": {
             "$ref": "permiso",
             "codigo": "USUARIOS_INTERNOS_LEER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "INTERNAL_IDENTITY_ADMIN"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "USUARIOS_INTERNOS_EXPORTAR"
           }
         },
         {
@@ -3120,6 +3149,16 @@
           "permiso_id": {
             "$ref": "permiso",
             "codigo": "USUARIOS_INTERNOS_LEER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SUPER_ADMIN"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "USUARIOS_INTERNOS_EXPORTAR"
           }
         },
         {

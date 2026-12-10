@@ -31535,6 +31535,93 @@
     }
   },
   {
+    "id": "src-exportarUsuariosInternos",
+    "servicio": "src",
+    "metodo": "GET",
+    "ruta": "/usuarios-internos/exportacion",
+    "operationId": "exportarUsuariosInternos",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Exportacion CSV del personal interno, armada por el servidor (F1.L6.M09)",
+    "explicacionNegocio": "Las exportaciones de datos de personas las arma el servicio dueno del dato y no el navegador: exige el permiso `USUARIOS_INTERNOS_EXPORTAR` (distinto de leer) y deja UNA fila por persona exportada en `comun.registro_acceso_datos` (quien exporto, a quien, desde que origen), en la misma transaccion. Mismos filtros que el listado. Columnas: codigoPublico, nombres, apellidos, departamento, cargo, estado y roles; NO lleva correo ni telefono (respuesta minima, regla 90.1.8). Como mucho 5000 filas.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": {
+      "nombre": "Parametros_exportarUsuariosInternos",
+      "campos": [
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro estado"
+        },
+        {
+          "nombre": "rol",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro rol"
+        },
+        {
+          "nombre": "busqueda",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro busqueda"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ResponsePayload",
+      "campos": []
+    },
+    "payloadEjemplo": {
+      "estado": "1",
+      "rol": "1",
+      "busqueda": "1"
+    },
+    "payloadRespuesta": "Ejemplo de texto",
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `exportarUsuariosInternos`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
     "id": "src-listarUsuariosInternos",
     "servicio": "src",
     "metodo": "GET",
@@ -44223,6 +44310,13 @@
           "requerido": false,
           "validacion": "Validación estándar de tipo",
           "descripcion": "Campo comprometidoEnPozos de la operación"
+        },
+        {
+          "nombre": "gastable",
+          "tipo": "Dinero",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo gastable de la operación"
         }
       ]
     },
@@ -44242,6 +44336,10 @@
       "alCorteDe": "2026-10-20T14:30:00Z",
       "titularId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "comprometidoEnPozos": {
+        "monto": {},
+        "moneda": {}
+      },
+      "gastable": {
         "monto": {},
         "moneda": {}
       }
