@@ -1,0 +1,5 @@
+01:30 +518: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/tarjeta_de_invitacion_golden_test.dart: tarjeta de invitación · claro · 412 dp
+01:30 +519: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/tarjeta_de_invitacion_golden_test.dart: tarjeta de invitación · oscuro · 412 dp
+01:31 +520: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/tarjeta_de_invitacion_golden_test.dart: tarjeta de invitación · claro · 600 dp
+01:31 +521: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/tarjeta_de_invitacion_golden_test.dart: tarjeta de invitación · oscuro · 600 dp
+01:31 +522: All tests passed!
