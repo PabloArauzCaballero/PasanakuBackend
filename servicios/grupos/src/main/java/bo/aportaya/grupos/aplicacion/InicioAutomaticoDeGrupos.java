@@ -2,7 +2,6 @@ package bo.aportaya.grupos.aplicacion;
 
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
-import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Traza;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -87,7 +86,7 @@ public class InicioAutomaticoDeGrupos {
             try {
                 inicio.iniciar(c.grupoId(), clave, ContextoSesion.de(c.creadorId(), "PARTICIPANTE", traza));
                 iniciados.add(c.grupoId());
-            } catch (ErrorDeNegocio | org.springframework.dao.DataAccessException e) {
+            } catch (RuntimeException e) {
                 // Solo la clase y el codigo: el mensaje de la base puede traer valores de una fila (regla 90.2.1).
                 LOG.warn(
                         "F3.S4.M2 · el grupo {} no se inicio ({}); se reintenta en la vuelta siguiente",

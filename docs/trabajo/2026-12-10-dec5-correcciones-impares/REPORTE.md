@@ -81,3 +81,6 @@ Detalle en `evidencia/` (XML de JUnit y `gates.txt`).
 - H3.S4.M2: el inicio automático se hace en nombre del creador del grupo (D25) porque CU-69 exige administrador → confirmar con **Pablo** si se prefiere un actor de sistema en el historial.
 - H3.S2.M2: deduplicación por estado de la orden, sin tabla de eventos → confirmar con **Pablo**.
 - Procedencia/datos: todos los datos de prueba son sintéticos; sin datos personales en la evidencia.
+
+## Nota posterior (CI del PR #851)
+- «Los cinco corredores» falló en `CU69InicioAutomaticoTest`: con la base compartida de la suite quedaban grupos de otras pruebas con cupos OCUPADO sin participante, y el inicio de uno de ellos lanzaba `NullPointerException` (dato de fixtura, no de producción) que el trabajo no capturaba. Causa raíz: el bucle solo capturaba `ErrorDeNegocio`/`DataAccessException`, contra su propio contrato «un grupo que falla no frena a los demás». Corrección: se captura `RuntimeException` por grupo. Verificación: `./gradlew :servicios:grupos:integrationTest` completo, BUILD SUCCESSFUL (2m 9s).
