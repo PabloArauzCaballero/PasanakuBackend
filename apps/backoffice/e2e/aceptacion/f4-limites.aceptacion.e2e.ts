@@ -156,7 +156,9 @@ test.describe('F4 · límites de la admisión', () => {
     await expect(b.page.getByRole('status', { name: 'Cargando el expediente de la solicitud' })).toBeVisible()
     await capturarEstado(b.page, 'F4', 'b-expediente-cargando')
     soltar()
-    await expect(b.page.getByText('todavía no propuso una decisión').first()).toBeVisible()
+    // Vacío: dice por qué (el administrador no propuso nada) y qué hacer (decidir directamente, con motivo y a nombre de B).
+    await expect(b.page.getByText('El administrador del grupo no propuso nada. Podés aceptar o rechazar directamente')).toBeVisible()
+    await expect(b.page.getByRole('button', { name: 'Resolver solicitud' })).toBeVisible()
     await capturarEstado(b.page, 'F4', 'b-expediente-vacio-sin-propuesta')
     // Error: una solicitud que no existe → el servidor contesta 422 y la pantalla lo dice sin volcar el error crudo.
     await b.page.unroute(/\/grupos\/solicitudes\/[^/]+\/decisiones$/)

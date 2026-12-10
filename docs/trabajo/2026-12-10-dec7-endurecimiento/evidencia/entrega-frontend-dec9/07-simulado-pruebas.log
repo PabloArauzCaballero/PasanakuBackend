@@ -1,0 +1,10 @@
+AVISO: sin guardián de RAM (C:/Users/Usuario/.claude/ram-guard/heavy.sh); corriendo directo
+
+ RUN  v4.1.11 /home/user/wt/packages/simulado
+
+
+ Test Files  6 passed (6)
+      Tests  561 passed (561)
+   Start at  15:22:18
+   Duration  4.24s (transform 181ms, setup 0ms, import 458ms, tests 4.50s, environment 1ms)
+
