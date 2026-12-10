@@ -176,7 +176,7 @@ class CU149CuentaDelNegocioTest extends BaseDeCuentaDelNegocio {
 
     @Test
     @DisplayName(
-            "socio ajeno: quien no representa a ese socio no ve su cuenta bancaria desde el portal → 404 AP-CU148-03,"
+            "rechaza socio ajeno: quien no representa a ese socio no ve su cuenta bancaria desde el portal → 404 AP-CU148-03,"
                     + " igual que si el socio no existiera; con el vínculo y el rol sí")
     void cuentaDeSocioAjeno() {
         representacion.veredicto.set(new Representa(RolDelSocio.ADMIN, "ACTIVO"));
