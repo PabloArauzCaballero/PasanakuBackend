@@ -99,6 +99,8 @@ public class CU04Autenticar {
         Optional<UUID> usuarioId = entrada.esCorreo()
                 ? usuarios.porCorreo(dsl, entrada.identificador())
                 : usuarios.porTelefono(dsl, entrada.identificador());
+        // IDCU-FRAGIL-101: un ingreso a la vez por usuario; el conteo de fallidos tiene que ver los anteriores.
+        usuarioId.ifPresent(u -> accesos.serializarPorUsuario(dsl, u));
         UUID intentoId = accesos.registrarIntento(
                 dsl, usuarioId, entrada.identificador(), entrada.ip(), entrada.agente(), entrada.huella(), ahora);
 

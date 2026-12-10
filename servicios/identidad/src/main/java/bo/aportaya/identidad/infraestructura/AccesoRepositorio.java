@@ -67,6 +67,17 @@ public class AccesoRepositorio {
     }
 
     /**
+     * IDCU-FRAGIL-101 (F1.L4.M14): serializa los ingresos de UN usuario hasta el fin de la
+     * transaccion. El conteo de fallidos lee lo confirmado; sin este candado N peticiones
+     * paralelas ven cada una solo su propio intento y la cuenta nunca llega al tope.
+     * Advisory lock y no {@code FOR UPDATE}: no pide permiso de escritura sobre {@code usuario}
+     * al rol del servicio, y la clave es el id, asi que no frena a los demas usuarios.
+     */
+    public void serializarPorUsuario(DSLContext dsl, UUID usuarioId) {
+        dsl.execute("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))", "ingreso:" + usuarioId);
+    }
+
+    /**
      * Fallos consecutivos de verdad: los posteriores al ultimo ingreso exitoso (si cae en la
      * ventana), sin contar {@code FACTOR_REQUERIDO}. Ese no es un fallo: es el primer paso
      * de todo ingreso con segundo factor. Contarlo —y no cortar en el exito— bloqueaba 30
