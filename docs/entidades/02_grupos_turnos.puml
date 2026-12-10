@@ -220,7 +220,6 @@ package "Membresia: Participantes y Cupos" {
     + marcarEnMora(registroIncumplimientoId)
     + regularizar()
     + suspender(motivo)
-    + expulsar(acuerdoId)
     + solicitarRetiro(): SolicitudRetiro
     + saldoNetoEnGrupo(): Decimal
     + yaCobro(): Boolean
@@ -473,13 +472,8 @@ package "Conformacion Automatica (RF-19)" {
 package "Gobernanza del Grupo" {
 
   enum TipoAcuerdo {
-    EXPULSION_PARTICIPANTE
-    CAMBIO_FECHA_COBRO
-    CAMBIO_MONTO
     ADMISION_REEMPLAZO
     DISOLUCION_ANTICIPADA
-    CONDONACION_MORA
-    CAMBIO_REGLAMENTO
   }
 
   class Acuerdo {

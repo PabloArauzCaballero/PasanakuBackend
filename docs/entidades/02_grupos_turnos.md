@@ -546,30 +546,33 @@ hace.
 
 ### `Acuerdo` / `acuerdo`
 
-**Qué es.** Una decisión colectiva sometida a votación: expulsar a alguien,
-cambiar la fecha de cobro, condonar una mora, disolver el grupo.
+**Qué es.** Una decisión colectiva sometida a votación. El grupo vota solo dos
+cosas: el reemplazo de un participante por una persona invitada (el entrante toma
+el cupo con su turno y sus obligaciones) y la disolución anticipada del grupo.
 
 **Para qué sirve (negocio).** **Esta es la entidad que define quién manda en un
 pasanaku digital, y la respuesta es: el grupo, no el organizador.**
 
-Las ocho decisiones tipificadas en `TipoAcuerdo` tienen algo en común: todas
-afectan el dinero o los derechos de terceros. Expulsar a un moroso libera su cupo
-pero deja un hueco en la bolsa. Condonar una mora significa que los demás
-absorben esa pérdida. Cambiar el monto altera el compromiso que cada uno asumió.
-Ninguna de esas puede ser decisión unilateral de una persona, por más organizadora
-que sea.
+Las dos decisiones tipificadas en `TipoAcuerdo` tienen algo en común: afectan el
+dinero o los derechos de terceros. Reemplazar a un participante cambia quién
+debe las cuotas que faltan; disolver el grupo obliga a liquidar desde el mayor.
+Ninguna puede ser decisión unilateral de una persona, por más organizadora que
+sea. La condonación de una mora por voto, la expulsión y los cambios de fecha,
+monto o reglamento se retiraron (2026-12-10): la mora se resuelve por expediente
+con descargo y apelación, y las reglas aceptadas no cambian a mitad del ciclo.
 
 En el pasanaku presencial esto se resuelve en reunión. Digitalmente, `Acuerdo` es
 la reunión: se propone, se abre la votación, se cuenta con quórum, y **queda
-registrado como prueba ante disputas**. Cuando el expulsado reclame, la respuesta
-es: se votó, hubo quórum de 8 sobre 12, y estos son los votos.
+registrado como prueba ante disputas**. Cuando alguien reclame, la respuesta
+es: se votó, hubo quórum de 8 sobre 12, y estos son los votos. Nunca se aprueba
+por silencio: sin quórum alcanzado al vencer el plazo, el acuerdo expira.
 
 **Por qué debe existir.** Sin acuerdos, la plataforma le entrega al organizador un
 poder que en el pasanaku real nunca tuvo, y reproduce digitalmente el abuso que
 promete evitar.
 
 **A nivel de sistema.** `referencia_afectada_id` es polimórfica según `tipo`:
-`participante.id`, `turno.id` o `registro_incumplimiento.id` (M8). Muchas
+`participante.id` (el que sale en un reemplazo) o `grupo.id` (disolución). Muchas
 entidades de otros módulos exigen un
 `acuerdo_id` para poder ejecutarse.
 
@@ -592,7 +595,7 @@ no se puede verificar el resultado ni detectar votos inválidos (de participante
 suspendidos, por ejemplo).
 
 **A nivel de sistema.** `esValido()` chequea que el participante estuviera activo
-al momento de votar: un expulsado no vota su propia expulsión.
+al momento de votar.
 
 ---
 

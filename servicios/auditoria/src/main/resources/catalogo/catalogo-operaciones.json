@@ -23817,7 +23817,7 @@
           "nombre": "tipo",
           "tipo": "string",
           "requerido": true,
-          "validacion": "@NotNull / Requerido; Valores: CONDONACION, EXPULSION, TRASPASO_CUPO, CAMBIO_REGLAMENTO",
+          "validacion": "@NotNull / Requerido; Valores: TRASPASO_CUPO, DISOLUCION",
           "descripcion": "Campo tipo de la operación"
         },
         {
@@ -23871,7 +23871,7 @@
     },
     "payloadEjemplo": {
       "grupoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "tipo": "CONDONACION",
+      "tipo": "TRASPASO_CUPO",
       "descripcion": "Ejemplo de texto",
       "referenciaAfectadaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "usuarioEntranteId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",

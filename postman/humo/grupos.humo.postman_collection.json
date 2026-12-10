@@ -3454,7 +3454,7 @@
                 },
                 {
                   "key": "tipo",
-                  "value": "CONDONACION",
+                  "value": "TRASPASO_CUPO",
                   "description": "",
                   "disabled": false
                 },
@@ -3558,7 +3558,7 @@
                 },
                 {
                   "key": "tipo",
-                  "value": "CONDONACION",
+                  "value": "TRASPASO_CUPO",
                   "description": "",
                   "disabled": false
                 },
@@ -3627,7 +3627,7 @@
                 },
                 {
                   "key": "tipo",
-                  "value": "CONDONACION",
+                  "value": "TRASPASO_CUPO",
                   "description": "",
                   "disabled": false
                 },
@@ -3710,7 +3710,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"grupoId\": \"{{grupoId}}\",\n  \"tipo\": \"CONDONACION\",\n  \"descripcion\": \"descripcion-de-prueba\",\n  \"referenciaAfectadaId\": \"{{referenciaAfectadaId}}\",\n  \"usuarioEntranteId\": \"{{usuarioEntranteId}}\",\n  \"diasVotacion\": 1\n}",
+              "raw": "{\n  \"grupoId\": \"{{grupoId}}\",\n  \"tipo\": \"TRASPASO_CUPO\",\n  \"descripcion\": \"descripcion-de-prueba\",\n  \"referenciaAfectadaId\": \"{{referenciaAfectadaId}}\",\n  \"usuarioEntranteId\": \"{{usuarioEntranteId}}\",\n  \"diasVotacion\": 1\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3868,7 +3868,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"grupoId\": \"{{grupoId}}\",\n  \"tipo\": \"CONDONACION\",\n  \"descripcion\": \"descripcion-de-prueba\",\n  \"referenciaAfectadaId\": \"{{referenciaAfectadaId}}\",\n  \"usuarioEntranteId\": \"{{usuarioEntranteId}}\",\n  \"diasVotacion\": 1\n}",
+              "raw": "{\n  \"grupoId\": \"{{grupoId}}\",\n  \"tipo\": \"TRASPASO_CUPO\",\n  \"descripcion\": \"descripcion-de-prueba\",\n  \"referenciaAfectadaId\": \"{{referenciaAfectadaId}}\",\n  \"usuarioEntranteId\": \"{{usuarioEntranteId}}\",\n  \"diasVotacion\": 1\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -3934,7 +3934,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"tipo\": \"CONDONACION\",\n  \"descripcion\": \"descripcion-de-prueba\",\n  \"referenciaAfectadaId\": \"{{referenciaAfectadaId}}\",\n  \"usuarioEntranteId\": \"{{usuarioEntranteId}}\",\n  \"diasVotacion\": 1,\n  \"campoQueNoExiste\": \"additionalProperties: false tiene que rechazarlo\"\n}",
+              "raw": "{\n  \"tipo\": \"TRASPASO_CUPO\",\n  \"descripcion\": \"descripcion-de-prueba\",\n  \"referenciaAfectadaId\": \"{{referenciaAfectadaId}}\",\n  \"usuarioEntranteId\": \"{{usuarioEntranteId}}\",\n  \"diasVotacion\": 1,\n  \"campoQueNoExiste\": \"additionalProperties: false tiene que rechazarlo\"\n}",
               "options": {
                 "raw": {
                   "language": "json"

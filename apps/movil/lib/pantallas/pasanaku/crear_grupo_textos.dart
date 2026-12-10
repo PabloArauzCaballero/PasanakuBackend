@@ -16,6 +16,18 @@ abstract final class TextosCrearGrupo {
 
   static const resumenTitulo = 'Así queda tu grupo';
 
+  // H6.S2.M3 · el formulario como asistente de tres pasos (BarraDePasos).
+  static const pasos = [
+    'Nombre y aporte',
+    'Cuándo y cuántas personas',
+    'Revisá y creá',
+  ];
+  static const continuar = 'Continuar';
+  static const atras = 'Volver al paso anterior';
+  static const continuarBloqueado =
+      'Escribí un nombre de 3 letras o más y el monto de cada aporte para seguir.';
+  static const aportePorPeriodo = 'Aporte de cada persona';
+
   // AP-CU20-07, señalado en el campo que se pasó del tope de la etapa.
   static String cuposExcedidos(int maximo) =>
       'Tu etapa permite grupos de hasta $maximo personas. Elegí $maximo o menos.';
