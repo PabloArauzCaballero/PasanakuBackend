@@ -21,19 +21,24 @@ class DesvanecidoInferior extends StatelessWidget {
   final double alto;
 
   @override
-  Widget build(BuildContext context) => ShaderMask(
-    blendMode: BlendMode.dstIn,
-    shaderCallback: (caja) {
-      final fraccion = caja.height <= 0
-          ? 0.0
-          : (alto / caja.height).clamp(0.0, 1.0);
-      return LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: const [Colors.black, Colors.black, Colors.transparent],
-        stops: [0, 1 - fraccion, 1],
-      ).createShader(caja);
-    },
-    child: child,
-  );
+  Widget build(BuildContext context) {
+    // `dstIn` solo mira el alfa de la máscara: cualquier color opaco del tema sirve, y así no
+    // hay un literal de color en el sistema de diseño.
+    final opaco = Theme.of(context).colorScheme.surface;
+    return ShaderMask(
+      blendMode: BlendMode.dstIn,
+      shaderCallback: (caja) {
+        final fraccion = caja.height <= 0
+            ? 0.0
+            : (alto / caja.height).clamp(0.0, 1.0);
+        return LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [opaco, opaco, Colors.transparent],
+          stops: [0, 1 - fraccion, 1],
+        ).createShader(caja);
+      },
+      child: child,
+    );
+  }
 }
