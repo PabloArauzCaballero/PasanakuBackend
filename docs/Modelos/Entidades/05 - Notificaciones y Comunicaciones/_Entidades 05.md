@@ -18,7 +18,7 @@ Las **16 tablas** de este módulo. Justificación de negocio en [[05_notificacio
 | [[plantilla_mensaje]] | 9 | 1 | 1 |
 | [[version_plantilla]] | 11 | 1 | 1 |
 | [[proveedor_mensajeria]] | 11 | 0 | 1 |
-| [[canal_vinculado]] | 12 | 1 | 2 |
+| [[canal_vinculado]] | 13 | 1 | 2 |
 | [[lista_supresion]] | 8 | 0 | 0 |
 | [[notificacion]] | 11 | 2 | 5 |
 | [[envio_notificacion]] | 22 | 4 | 3 |

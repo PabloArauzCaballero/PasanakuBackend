@@ -6,7 +6,7 @@ tabla: beneficiario_final
 clase: BeneficiarioFinal
 modulo: "12 — Cumplimiento Regulatorio y Consumidor Financiero"
 clave_primaria: [id]
-columnas: 8
+columnas: 9
 fk_salientes: 1
 fk_entrantes: 0
 append_only: false
@@ -28,6 +28,16 @@ append_only: false
 | `tipo_control` | VARCHAR(30) | — | no | CK |
 | `verificado` | BOOLEAN | — | no | — |
 | `registrado_en` | TIMESTAMPTZ | — | no | — |
+| `sustituido_en` | TIMESTAMPTZ | — | sí | NULL |
+
+## Reglas del catálogo
+
+> Declaradas en [[Restricciones]], no en el modelo. El nombre es el que devuelve la base al rechazar.
+
+| Regla | Tipo | Columnas |
+| --- | :-: | --- |
+| `ck_beneficiario_final_sustitucion` | CHECK | `registrado_en`, `sustituido_en` |
+| `ix_beneficiario_final_vigentes` | INDEX parcial | `usuario_id` |
 
 ## Claves foráneas salientes
 

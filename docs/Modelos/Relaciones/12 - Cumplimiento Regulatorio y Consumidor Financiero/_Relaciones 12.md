@@ -3,12 +3,12 @@ tags:
   - moc
   - modulo/12-cumplimiento-regulatorio-y-consumidor-financiero
 modulo: "12 — Cumplimiento Regulatorio y Consumidor Financiero"
-relaciones_fk: 112
+relaciones_fk: 113
 ---
 
 # 12 — Cumplimiento Regulatorio y Consumidor Financiero · relaciones
 
-Las **112 claves foráneas** que salen de las tablas de este módulo.
+Las **113 claves foráneas** que salen de las tablas de este módulo.
 
 [[_Relaciones|← Todas las relaciones]] · [[Index]]
 
@@ -55,7 +55,6 @@ Las **112 claves foráneas** que salen de las tablas de este módulo.
 | [[debida_diligencia.calificacion_riesgo_id → calificacion_riesgo_cliente]] | [[calificacion_riesgo_cliente]] | — | sí |
 | [[debida_diligencia.segunda_revision_por → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[debida_diligencia.usuario_id → usuario]] | [[usuario]] | ↗ 01 | no |
-| [[debida_diligencia.verificacion_kyc_id → verificacion_kyc]] | [[verificacion_kyc]] | ↗ 01 | sí |
 | [[declaracion_origen_fondos.transaccion_id → transaccion_billetera]] | [[transaccion_billetera]] | ↗ 10 | sí |
 | [[declaracion_origen_fondos.usuario_id → usuario]] | [[usuario]] | ↗ 01 | no |
 | [[declaracion_origen_fondos.verificada_por → usuario]] | [[usuario]] | ↗ 01 | sí |

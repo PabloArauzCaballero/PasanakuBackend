@@ -1,10 +1,10 @@
 import type { Provider } from '@angular/core'
 import { ALMACEN_DE_PROGRESO } from '@aportaya/tutoriales/almacen'
-import { AlmacenLocal } from '@aportaya/tutoriales/almacen-local'
 import { BITACORA_DE_TUTORIALES, BitacoraEnMemoria } from '@aportaya/tutoriales/bitacora'
 import { IDENTIDAD_DE_TUTORIALES, type IdentidadDeQuienAprende } from '@aportaya/tutoriales/identidad'
 import { PRESENTACION_DEL_CENTRO } from '@aportaya/tutoriales/centro/textos'
 import { CARGADORES_DE_TUTORIALES, RUTAS_DEL_PRODUCTO } from '@aportaya/tutoriales/registro'
+import { AlmacenRemoto } from '../../../nucleo/tutoriales/almacen-remoto'
 import { Sesion } from '../../../nucleo/sesion'
 
 /**
@@ -26,9 +26,9 @@ export function proveerTutoriales(): Provider[] {
   return [
     { provide: CARGADORES_DE_TUTORIALES, useValue: () => import('./catalogo').then((m) => m.CATALOGO_DE_TUTORIALES), multi: true },
     { provide: RUTAS_DEL_PRODUCTO, useValue: RUTAS_CONOCIDAS },
-    // Cambiar a `AlmacenRemoto` cuando `identidad` exponga el progreso (ver la
-    // documentación del motor, §11). Ningún componente se entera.
-    { provide: ALMACEN_DE_PROGRESO, useClass: AlmacenLocal },
+    // ADR-045 (dec6): `identidad` ya expone el progreso (`/identidad/tutoriales/progreso`), así que el avance
+    // viaja con la cuenta y no con el navegador. `AlmacenLocal` sigue siendo el almacén de las pruebas.
+    { provide: ALMACEN_DE_PROGRESO, useClass: AlmacenRemoto },
     { provide: BITACORA_DE_TUTORIALES, useClass: BitacoraEnMemoria },
     identidadDelOperador(),
     {
