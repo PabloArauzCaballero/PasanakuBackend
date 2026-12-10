@@ -676,48 +676,48 @@ def mayor_desde(marca: str, titulo: str) -> list:
 
 
 def paso4b_sorteo(prep: dict) -> None:
-    """P4b · sorteo CU-60 (compromiso + revelacion + verificacion publica), ya con la primera cuota pagada."""
-    B.linea("\n## P4b · sorteo (compromiso y revelacion)")
+    """P4b · sorteo verificable del inicio (P-19, ADR-059): ya NO hay compromiso/revelacion manuales (rutas retiradas, 404): el inicio
+    deja el sorteo REVELADO y el detalle lo trae; se verifica con el paquete (grupos) y la verificacion publica (transparencia)."""
+    B.linea("\n## P4b · sorteo verificable que deja el inicio (P-19)")
     gid, tok = CTX["grupo"], CTX["tok_org"]
-    inv = http("POST", f"/grupos/{gid}/sorteo/revelacion", token=tok, idem=True, cuerpo={"sorteoId": str(uuid.uuid4())},
-               etiqueta="INVALIDO revelar un sorteo inexistente")
-    com = http("POST", f"/grupos/{gid}/sorteo", token=tok, idem=True, cuerpo={"entropias": ["ciclo-central-" + secrets.token_hex(4)]},
-               etiqueta="CU-60 compromiso")
-    rev = http("POST", f"/grupos/{gid}/sorteo/revelacion", token=tok, idem=True, cuerpo={"sorteoId": com.get("sorteoId")}, etiqueta="CU-60 revelacion")
-    rev2 = http("POST", f"/grupos/{gid}/sorteo/revelacion", token=tok, idem=True, cuerpo={"sorteoId": com.get("sorteoId")},
-                etiqueta="revelar OTRA vez (devuelve el original)")
+    retirada = http("POST", f"/grupos/{gid}/sorteo", token=tok, idem=True, cuerpo={"entropias": ["ciclo-central-" + secrets.token_hex(4)]},
+                    etiqueta="LIMITE ruta manual retirada (compromiso) -> 404")
+    det = http("GET", f"/grupos/{gid}/detalle", token=tok, etiqueta="detalle del grupo iniciado (sorteo y orden de cobro)")
+    sorteo_id = (det.get("sorteo") or {}).get("sorteoId")
+    orden = det.get("ordenDeCobro")
+    inv = http("GET", f"/grupos/sorteos/{uuid.uuid4()}/paquete", token=tok, etiqueta="INVALIDO paquete de un sorteo inexistente")
     if MUTAR == "transparencia":
         # Mutacion de prueba del propio guion (--mutar transparencia): el dependido cae justo antes; el veredicto TIENE que cambiar.
         subprocess.run(["docker", "stop", "aportaya-transparencia"], capture_output=True)
         B.linea("  MUTACION: transparencia apagada antes de la verificacion publica")
-    ver = http("GET", f"/publico/sorteos/{com.get('sorteoId')}/verificacion", etiqueta="verificacion publica (sin sesion)")
+    ver = http("GET", f"/publico/sorteos/{sorteo_id}/verificacion", etiqueta="verificacion publica (sin sesion)")
     if MUTAR == "transparencia":
         subprocess.run(["docker", "start", "aportaya-transparencia"], capture_output=True)
     turnos = sql(f"SELECT t.id, t.orden_asignado, t.cupo_id, t.periodo_id FROM grupos.turno t WHERE t.grupo_id = '{gid}' ORDER BY t.orden_asignado")
     est_g = uno(f"SELECT estado FROM grupos.grupo WHERE id = '{gid}'")
-    B.linea(f"  base: turnos={len(turnos)} · grupo.estado={est_g}")
+    B.linea(f"  base: turnos={len(turnos)} · grupo.estado={est_g} · sorteo del detalle={'si' if sorteo_id else 'no'}")
     CTX["turnos"] = turnos
-    mismo = rev.get("cuposEnOrden") == rev2.get("cuposEnOrden")
     previo = CTX.get("inv_sorteo")
-    paq = http("GET", f"/grupos/sorteos/{com.get('sorteoId')}/paquete", token=tok, etiqueta="paquete del sorteo (lo que transparencia pide a grupos)")
+    paq = http("GET", f"/grupos/sorteos/{sorteo_id}/paquete", token=tok, etiqueta="paquete del sorteo (lo que transparencia pide a grupos)")
     firma_pub = (f"GET /publico/sorteos/{{id}}/verificacion {ver.estado} verifica={ver.get('verifica')} "
                  f"metodo={((ver.get('paquete') or {}).get('metodo'))} ordenCoincide={ver.get('ordenCoincide')}; "
                  f"GET /grupos/sorteos/{{id}}/paquete {paq.estado} {paq.get('codigo')}")
     if ver.estado == 200 and ver.get("verifica") and ver.get("ordenCoincide"):
         B.veredicto("P4b·verificacion publica", "PASS", "verifica=true, ordenCoincide=true", firma_pub)
     else:
-        B.veredicto("P4b·verificacion publica", "FAIL", f"PRODUCT_BUG B2: GET /publico/sorteos/{{id}}/verificacion -> {ver.estado} verifica="
+        B.veredicto("P4b·verificacion publica", "FAIL", f"GET /publico/sorteos/{{id}}/verificacion -> {ver.estado} verifica="
                     f"{ver.get('verifica')} metodo={((ver.get('paquete') or {}).get('metodo'))}; GET /grupos/sorteos/{{id}}/paquete -> "
-                    f"{paq.estado} {paq.get('codigo')} «{str(paq.get('mensaje'))[:80]}» (trazaId={paq.get('trazaId')})", firma_pub)
-    if rev.estado == 200 and rev.get("verificado") and mismo and inv.estado == 422 and turnos:
-        B.veredicto("P4b", "PASS", f"compromiso {com.estado}, revelacion verificada, {len(turnos)} turnos, segunda revelacion identica; "
-                    f"invalidos: sorteo inexistente {inv.estado} {inv.get('codigo')}, antes de la 1a cuota {previo.estado if previo else '-'} "
-                    f"{previo.get('codigo') if previo else ''}")
+                    f"{paq.estado} {paq.get('codigo')} (trazaId={paq.get('trazaId')})", firma_pub)
+    if sorteo_id and orden and paq.estado == 200 and inv.estado == 422 and retirada.estado == 404 and turnos:
+        B.veredicto("P4b", "PASS", f"el inicio dejo el sorteo REVELADO en el detalle, paquete 200, {len(turnos)} turnos; "
+                    f"invalidos: sorteo inexistente {inv.estado} (AP-CU60-01), ruta manual retirada {retirada.estado}, antes de la 1a cuota "
+                    f"{previo.estado if previo else '-'} {previo.get('codigo') if previo else ''}")
     else:
-        B.veredicto("P4b", "FAIL", f"compromiso {com.estado} {com.get('codigo')} · revelacion {rev.estado} verificado={rev.get('verificado')} "
-                    f"· turnos={len(turnos)} · invalido {inv.estado} · publica {ver.estado}")
+        B.veredicto("P4b", "FAIL", f"sorteo del detalle={sorteo_id} orden={bool(orden)} paquete {paq.estado} · turnos={len(turnos)} · "
+                    f"inexistente {inv.estado} · retirada {retirada.estado} · publica {ver.estado}")
         if not turnos:
             raise Detener()
+
 
 def paso6_entrega_y_desembolso(prep: dict) -> None:
     """P6 · CU-18 cuenta verificada, CU-22 pozo completo -> autorizacion -> ejecucion, CU-28 orden de desembolso."""
