@@ -50,6 +50,19 @@ for (const viewport of VIEWPORTS) {
       await page.evaluate(() => window.scrollTo(0, 0))
       await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0)
       await page.screenshot({ path: `../../.playwright/backoffice/visual/parametros/${viewport.nombre}.${tema}.png`, fullPage: true })
+      // El valor y el nivel del historial se leen enteros: ninguna celda de la tabla los parte en dos líneas.
+      const partidas = await page.$$eval('.tabla-historial td.num, .tabla-historial td.nivel', (celdas) =>
+        celdas.filter((celda) => {
+          const lineas = new Set<number>()
+          const nodos = document.createTreeWalker(celda, NodeFilter.SHOW_TEXT)
+          for (let n = nodos.nextNode(); n; n = nodos.nextNode()) {
+            if (!n.textContent?.trim()) continue
+            const r = document.createRange(); r.selectNodeContents(n)
+            for (const c of Array.from(r.getClientRects())) lineas.add(Math.round(c.top))
+          }
+          return lineas.size > 1
+        }).length)
+      expect(partidas, `${viewport.nombre} ${tema}: valor y nivel sin partir`).toBe(0)
       const desborde = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
       expect(desborde, `${viewport.nombre} ${tema}: sin desborde horizontal`).toBeLessThanOrEqual(0)
       expect(errores, 'consola sin errores').toEqual([])
@@ -67,6 +80,24 @@ test('parámetros CU-132 — el formulario asocia errores locales a sus campos',
 })
 
 const CAPTURAS = '../../.playwright/backoffice/visual/parametros'
+
+test('parámetros CU-132 — cargando: esqueleto con nombre accesible y la pantalla ocupada (tablet oscuro)', async ({ page }) => {
+  await page.setViewportSize({ width: 834, height: 1194 })
+  await page.emulateMedia({ colorScheme: 'dark' })
+  let liberar!: () => void
+  const espera = new Promise<void>((resolver) => { liberar = resolver })
+  await page.route('**/usuarios-internos/nombres', (route) => route.fulfill({ status: 200, json: NOMBRES }))
+  await page.route(BASE, async (route) => { await espera; await route.fulfill({ status: 200, json: PARAMETROS }) })
+  await iniciarSesionDePrueba(page, ['TARIFARIO_ADMINISTRAR'])
+  await navegarSinRecargar(page, '/configuracion/parametros-financieros')
+  await expect(page.getByRole('heading', { level: 1, name: 'Parámetros financieros' })).toBeVisible()
+  await expect(page.getByRole('status', { name: 'Cargando el catálogo de parámetros…' })).toBeVisible()
+  await expect(page.locator('section.pantalla')).toHaveAttribute('aria-busy', 'true')
+  await page.screenshot({ path: `${CAPTURAS}/estado-cargando.tablet.dark.png`, fullPage: true })
+  liberar()
+  await expect(page.getByText('5.000000')).toBeVisible()
+  await expect(page.locator('section.pantalla')).toHaveAttribute('aria-busy', 'false')
+})
 
 test('parámetros CU-132 — vacío orienta (móvil claro)', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
