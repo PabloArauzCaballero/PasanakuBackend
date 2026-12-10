@@ -37,7 +37,7 @@
 | Asiento contable de CU-12 (P2P sin `asiento_contable_id`) | DECISION_REQUIRED | Decisión del contador/Pablo (regla 91.1.5): no se decidió ni se tocó |
 
 ## Evidencia
-`evidencia/` de este trabajo. Capturas del barrido (342 PNG) no se versionan por peso: quedan la matriz JSON y tres muestras más el antes/después de `/ayuda`.
+`evidencia/` de este trabajo. Las capturas no se versionan (regla 95.7.1, guard `sin_capturas.sh`, que pasa en local): del barrido solo queda la matriz JSON `h1-s4-m3-matriz-3x2.json`; las 342 PNG y el antes/después de `/ayuda` quedaron en el contenedor de la sesión y no se publicaron como artifact. Artifact de capturas: ninguno.
 
 ## No cubierto
 - Backend real de punta a punta (stack de 8 servicios), cámara, biometría, push y rendimiento reales.
