@@ -138,8 +138,7 @@ class SelloAlRecaudarseElPeriodoResilienciaTest extends BaseDeTransparencia {
 
     private OffsetDateTime desdeDelBloque(UUID grupo, int posicion) {
         return dsl.fetch(
-                        "SELECT periodo_cubierto_desde FROM transparencia.bloque_transparencia"
-                                + " WHERE grupo_id = ? ORDER BY numero_bloque",
+                        "SELECT periodo_cubierto_desde FROM transparencia.bloque_transparencia WHERE grupo_id = ? ORDER BY numero_bloque",
                         grupo)
                 .get(posicion)
                 .get(0, OffsetDateTime.class);
@@ -147,8 +146,7 @@ class SelloAlRecaudarseElPeriodoResilienciaTest extends BaseDeTransparencia {
 
     private OffsetDateTime hastaDelBloque(UUID grupo, int posicion) {
         return dsl.fetch(
-                        "SELECT periodo_cubierto_hasta FROM transparencia.bloque_transparencia"
-                                + " WHERE grupo_id = ? ORDER BY numero_bloque",
+                        "SELECT periodo_cubierto_hasta FROM transparencia.bloque_transparencia WHERE grupo_id = ? ORDER BY numero_bloque",
                         grupo)
                 .get(posicion)
                 .get(0, OffsetDateTime.class);
