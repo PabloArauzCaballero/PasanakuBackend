@@ -14,14 +14,22 @@
 ## H1 — Cerrar filas H6
 **CA:** Dado el plan de fondo, cuando se corre `plan_status.py`, las filas cerradas hoy tienen salida pegada y las demás motivo.
 **DoD:** analyze + pruebas dirigidas + capturas miradas + gates a mano.
-**Estado:** TODO
+**Estado:** EN CURSO
+
+### H1.S1 — Filas H6
+**CA:** cada fila abierta de H6 queda HECHO (contra doble declarado cuando falta el contrato real) o abierta con su motivo.
+**DoD:** `evidencia/h6-pruebas-dirigidas.txt` en verde y capturas miradas.
+**Estado:** EN CURSO
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.M1 | Baseline: analyze y pruebas de lo que dec5 dejó (S2.M3, S2.M7) | en verde | `flutter analyze`; `flutter test` dirigido | TODO |
-| H1.M2 | Cerrar H6.S2.M3 y S2.M7 con captura mirada | filas HECHO | capturas miradas | TODO |
-| H1.M3 | H6.S2.M8 comparación lado a lado en traspaso + capturas | prueba 3 niveles + capturas | test + capturas | TODO |
-| H1.M4 | H6.S3.M3 y S3.M4: decisión recomendada registrada | filas cerradas con supuesto | PLAN actualizado | TODO |
-| H1.M5 | H6.S4.M3 baja propia contra doble (3 niveles) | confirma → llama al puerto | test dirigido | TODO |
-| H1.M6 | H6.S2.M6 libro del grupo contra doble | héroe + libro, 3 niveles | test dirigido | TODO |
-| H1.M7 | Cierre: merge dev, gates, UN PR | gates verdes | salidas | TODO |
+| H1.S1.M1 | Baseline: analyze y pruebas de lo que dec5 dejó (S2.M3, S2.M7) | en verde | `flutter analyze` (0 issues) + pruebas dirigidas (66 verdes) | HECHO |
+| H1.S1.M2 | Cerrar H6.S2.M3 y S2.M7 con captura mirada | filas HECHO | capturas miradas (crear grupo, turno) | HECHO |
+| H1.S1.M3 | H6.S2.M8 comparación lado a lado en traspaso + capturas | prueba 3 niveles + capturas | `tarjeta_de_cesion_lado_a_lado_test` | HECHO |
+| H1.S1.M4 | H6.S3.M3 y S3.M4: decisión recomendada registrada | filas cerradas con supuesto | PLAN de fondo actualizado | HECHO |
+| H1.S1.M5 | H6.S4.M3 baja propia contra doble (3 niveles) | confirma → llama al puerto | `pantalla_baja_test` | HECHO |
+| H1.S1.M6 | H6.S2.M6 libro del grupo contra doble | héroe + libro, 3 niveles | `libro_del_grupo_test` | HECHO |
+| H1.S1.M7 | H6.S1.M3 y H6.S2.M9 cerradas contra el doble que ya existía | filas con motivo | PLAN de fondo actualizado | HECHO |
+| H1.S1.M8 | Cierre: merge dev, gates, UN PR | gates verdes | salidas en REPORTE | EN CURSO |
+
+Filas que siguen abiertas (fuera de alcance, no son decisiones): H6.S2.M10, H6.S3.M5 y H6.S4.M6 exigen cámara/dispositivo/Xcode.
