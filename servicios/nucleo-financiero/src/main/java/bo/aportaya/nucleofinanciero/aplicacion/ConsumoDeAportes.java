@@ -155,10 +155,12 @@ public class ConsumoDeAportes {
             if (previa.isPresent()) {
                 return new Salida(Resultado.YA_APLICADO, previa, Optional.empty());
             }
-            // H3.S1.M6: un destino de pago tardio no sale de una billetera. Con otro canal es un evento mal armado: se rechaza.
+            // H3.S1.M6: un destino de pago tardio no sale de una billetera. Con otro canal es un evento mal armado: se
+            // rechaza.
             if (!porQr && DestinoDelCobro.de(aporte.tipo()).soloPorQr()) {
                 throw new ErrorDeNegocio(
-                        CodigoError.de(24, 8), "Ese destino del cobro solo existe para un pago que entra por el banco.");
+                        CodigoError.de(24, 8),
+                        "Ese destino del cobro solo existe para un pago que entra por el banco.");
             }
             return porQr ? aplicarPorQr(dsl, aporte, clave, ctx) : aplicar(dsl, aporte, clave, ctx);
         });
@@ -170,9 +172,17 @@ public class ConsumoDeAportes {
      */
     private Salida aplicarPorQr(DSLContext dsl, AporteCobrado aporte, String clave, ContextoSesion ctx) {
         var hacia = DestinoDelCobro.de(aporte.tipo());
-        UUID cuentaDestino = hacia.cuenta(dsl, destinos, sistema, aporte.grupoId(), aporte.usuarioId(), aporte.monto().moneda())
+        UUID cuentaDestino = hacia.cuenta(
+                        dsl,
+                        destinos,
+                        sistema,
+                        aporte.grupoId(),
+                        aporte.usuarioId(),
+                        aporte.monto().moneda())
                 .orElseThrow(() -> sinCuenta(
-                        hacia.quien + " no tiene billetera en " + aporte.monto().moneda().name() + ".", aporte));
+                        hacia.quien + " no tiene billetera en "
+                                + aporte.monto().moneda().name() + ".",
+                        aporte));
         var hecho = cobroPorQr.asentar(dsl, aporte, hacia, cuentaDestino, clave, ctx);
         publicarAplicado(dsl, aporte, hacia, hecho.transaccionId(), hecho.asientoId());
         return new Salida(Resultado.APLICADO, Optional.of(hecho.transaccionId()), Optional.of(hecho.asientoId()));

@@ -52,7 +52,8 @@ class SaldoDelPozoPorHttpTest {
         servidor.createContext("/", intercambio -> {
             peticiones.incrementAndGet();
             autorizacion.set(intercambio.getRequestHeaders().getFirst("Authorization"));
-            consulta.set(intercambio.getRequestURI().getRawPath() + "?" + intercambio.getRequestURI().getRawQuery());
+            consulta.set(intercambio.getRequestURI().getRawPath() + "?"
+                    + intercambio.getRequestURI().getRawQuery());
             try {
                 Thread.sleep(demoraMs);
             } catch (InterruptedException e) {
@@ -133,7 +134,8 @@ class SaldoDelPozoPorHttpTest {
     }
 
     @Test
-    @DisplayName("INVALIDO · 403, 404, 500, JSON roto, otro grupo, otra moneda, saldo negativo o sin dos decimales → vacio")
+    @DisplayName(
+            "INVALIDO · 403, 404, 500, JSON roto, otro grupo, otra moneda, saldo negativo o sin dos decimales → vacio")
     void invalidos() throws Exception {
         arrancar();
         var a = adaptador(SERVICIO, ConfiguracionDeCircuito.porOmision());
@@ -185,7 +187,9 @@ class SaldoDelPozoPorHttpTest {
 
         servidor.stop(0);
         for (int i = 0; i < 4; i++) {
-            assertThat(a.de(CON_SALDO, Moneda.BOB)).as("llamada %s con el mayor apagado", i).isEmpty();
+            assertThat(a.de(CON_SALDO, Moneda.BOB))
+                    .as("llamada %s con el mayor apagado", i)
+                    .isEmpty();
         }
         assertThat(a.estadoDelCircuito()).isEqualTo(OPEN);
     }

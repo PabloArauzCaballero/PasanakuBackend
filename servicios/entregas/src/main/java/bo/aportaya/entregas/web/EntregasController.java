@@ -133,7 +133,8 @@ public class EntregasController implements EntregasApi {
     public ResponseEntity<SalidaAutorizacion> autorizarEntrega(
             UUID entregaId,
             // Repetido aca a proposito: Spring decide si el cuerpo es obligatorio mirando el metodo del CONTROLADOR,
-            // no la interfaz generada. Sin esto, un POST sin cuerpo ni Content-Type (clientes 2.2.0) recibe 415 y no 410.
+            // no la interfaz generada. Sin esto, un POST sin cuerpo ni Content-Type (clientes 2.2.0) recibe 415 y no
+            // 410.
             @org.springframework.web.bind.annotation.RequestBody(required = false) EntradaAutorizacionEntrega cuerpo) {
         throw new OperacionRetirada(
                 CodigoError.de(22, 23),

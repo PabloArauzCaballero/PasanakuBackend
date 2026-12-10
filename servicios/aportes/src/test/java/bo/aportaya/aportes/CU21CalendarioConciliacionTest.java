@@ -101,12 +101,11 @@ class CU21CalendarioConciliacionTest extends BaseDeCalendario {
         var reporte =
                 List.of(new LineaDelProveedor("ref-c1", bob("500.00")), new LineaDelProveedor("ref-c2", bob("490.00")));
 
-        var recaudo = transaccion.execute(
-                t -> new ConsultarRecaudoDelPeriodo(
-                new LecturaDelRecaudoDelPeriodo(new Datos(dsl), new RecaudoRepositorio()),
-                MayorSinTope.DOBLE,
-                Reloj.delSistema())
-                        .ejecutar(p.periodoId(), contextoDe(titular)));
+        var recaudo = transaccion.execute(t -> new ConsultarRecaudoDelPeriodo(
+                        new LecturaDelRecaudoDelPeriodo(new Datos(dsl), new RecaudoRepositorio()),
+                        MayorSinTope.DOBLE,
+                        Reloj.delSistema())
+                .ejecutar(p.periodoId(), contextoDe(titular)));
         int pagosAntes = contar("SELECT count(*)::int FROM aportes.pago");
         BigDecimal montoAntes = suma("SELECT COALESCE(sum(monto), 0) FROM aportes.pago");
 

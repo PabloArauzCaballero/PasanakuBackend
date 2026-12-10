@@ -64,11 +64,18 @@ class CU100PagoTardioTest extends BaseDeAportes {
             proveedor = fixtura.proveedor("QR_TEST", false, 1);
         }
         obligacion = ob.id();
-        var ctx = ContextoSesion.de(pagador, "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
+        var ctx = ContextoSesion.de(
+                pagador, "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
         transaccion.execute(t -> new CU21EmitirOrdenDeCobro(new Datos(dsl), ordenes, Reloj.fijo(T0))
                 .emitir(
                         new CU21EmitirOrdenDeCobro.Entrada(
-                                obligacion, proveedor, Dinero.de(monto, Moneda.BOB), ref, "k-" + ref, VIGENCIA, pagador),
+                                obligacion,
+                                proveedor,
+                                Dinero.de(monto, Moneda.BOB),
+                                ref,
+                                "k-" + ref,
+                                VIGENCIA,
+                                pagador),
                         ctx));
     }
 
@@ -109,8 +116,7 @@ class CU100PagoTardioTest extends BaseDeAportes {
 
     /** Los avisos de cobro de la obligacion: (tipo, monto) en orden de emision. */
     private List<String> avisos() {
-        return dsl
-                .fetch(
+        return dsl.fetch(
                         """
                         SELECT (payload->>'tipo') || '=' || (payload->>'monto') FROM aportes.evento_dominio
                          WHERE tipo = 'aportes.aporte_cobrado' AND agregado_id = ? ORDER BY payload->>'tipo'
@@ -120,7 +126,8 @@ class CU100PagoTardioTest extends BaseDeAportes {
     }
 
     private BigDecimal totalAplicado() {
-        return dsl.fetch(
+        return dsl
+                .fetch(
                         "SELECT payload->>'monto' FROM aportes.evento_dominio WHERE tipo = 'aportes.aporte_cobrado' AND agregado_id = ?",
                         obligacion)
                 .stream()
@@ -129,7 +136,8 @@ class CU100PagoTardioTest extends BaseDeAportes {
     }
 
     @Test
-    @DisplayName("correcto: el fondo ya cubrio la cuota y la persona le debe 250 → el pago tardio de 250 va ENTERO al fondo")
+    @DisplayName(
+            "correcto: el fondo ya cubrio la cuota y la persona le debe 250 → el pago tardio de 250 va ENTERO al fondo")
     void conDeudaVaAlFondo() {
         ordenEmitida("ref-t-1", "250.00");
         cuota("CUBIERTO_POR_GARANTIA", "0", "250.00");
@@ -139,12 +147,14 @@ class CU100PagoTardioTest extends BaseDeAportes {
         assertThat(r.estado()).isEqualTo(Resultado.Estado.PROCESADO);
         assertThat(avisos()).hasSize(1).allMatch(a -> a.startsWith("RECUPERACION_FONDO="));
         assertThat(totalAplicado()).isEqualByComparingTo("250.00");
-        assertThat(contar("SELECT count(*)::int FROM aportes.pago WHERE obligacion_id = ?", obligacion)).isZero();
+        assertThat(contar("SELECT count(*)::int FROM aportes.pago WHERE obligacion_id = ?", obligacion))
+                .isZero();
         System.out.println("PAGO TARDIO | pagado=250.00 | avisos=" + avisos() + " | suma aplicada=" + totalAplicado());
     }
 
     @Test
-    @DisplayName("correcto: sin dato de garantia y la cuota ya cubierta, el pago tardio NO se descarta: queda a favor de la persona")
+    @DisplayName(
+            "correcto: sin dato de garantia y la cuota ya cubierta, el pago tardio NO se descarta: queda a favor de la persona")
     void sinDeudaQuedaAFavor() {
         ordenEmitida("ref-t-2", "250.00");
         cuota("CUBIERTO_POR_GARANTIA", "0", "250.00");
@@ -158,7 +168,8 @@ class CU100PagoTardioTest extends BaseDeAportes {
     }
 
     @Test
-    @DisplayName("limite: deuda parcial (100) y sobrepago de una cuota viva (pendiente 100): 100 al fondo, 100 a la cuota, 50 a favor; la suma es el pago")
+    @DisplayName(
+            "limite: deuda parcial (100) y sobrepago de una cuota viva (pendiente 100): 100 al fondo, 100 a la cuota, 50 a favor; la suma es el pago")
     void repartoCompleto() {
         ordenEmitida("ref-t-3", "250.00");
         cuota("PAGADO_PARCIAL", "150.00", "0");
@@ -167,7 +178,9 @@ class CU100PagoTardioTest extends BaseDeAportes {
 
         assertThat(r.estado()).isEqualTo(Resultado.Estado.PROCESADO);
         assertThat(r.pagoId()).isNotNull();
-        assertThat(contar("SELECT count(*)::int FROM aportes.pago WHERE obligacion_id = ? AND monto = 100.00", obligacion))
+        assertThat(contar(
+                        "SELECT count(*)::int FROM aportes.pago WHERE obligacion_id = ? AND monto = 100.00",
+                        obligacion))
                 .isEqualTo(1);
         assertThat(avisos())
                 .anyMatch(a -> a.startsWith("A_FAVOR_DEL_PARTICIPANTE=") && a.endsWith("50.00"))
@@ -179,7 +192,8 @@ class CU100PagoTardioTest extends BaseDeAportes {
     }
 
     @Test
-    @DisplayName("limite: el mismo evento dos veces y un evento nuevo sobre la orden ya pagada aplican UNA vez el dinero")
+    @DisplayName(
+            "limite: el mismo evento dos veces y un evento nuevo sobre la orden ya pagada aplican UNA vez el dinero")
     void idempotente() {
         ordenEmitida("ref-t-4", "250.00");
         cuota("CUBIERTO_POR_GARANTIA", "0", "250.00");

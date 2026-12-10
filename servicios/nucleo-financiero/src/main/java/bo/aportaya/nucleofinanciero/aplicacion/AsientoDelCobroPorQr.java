@@ -85,7 +85,8 @@ public class AsientoDelCobroPorQr {
         String deCustodia = plan.codigoDe(
                         dsl,
                         cuentas.cuentaContableDe(dsl, cuentaPuenteDeCustodia)
-                                .orElseThrow(() -> sinMapeo("La billetera puente de custodia no apunta a una cuenta del plan.", monto)))
+                                .orElseThrow(() -> sinMapeo(
+                                        "La billetera puente de custodia no apunta a una cuenta del plan.", monto)))
                 .orElseThrow(() -> sinMapeo("La cuenta del plan de la custodia no existe.", monto));
         String delDestino = logicas.codigoDe(hacia.cuentaLogica, monto.moneda())
                 .orElseThrow(() -> sinMapeo(

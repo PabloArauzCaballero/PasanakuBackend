@@ -59,17 +59,22 @@ public class PagoAutomaticoAlVencer {
 
     public Resultado correr() {
         LocalDate hoy = reloj.hoy();
-        var sistema = ContextoSesion.deSistema(PROCESO, new Traza(UUID.randomUUID().toString()));
+        var sistema =
+                ContextoSesion.deSistema(PROCESO, new Traza(UUID.randomUUID().toString()));
         var cuotas = lectura.execute(t -> datos.conContexto(sistema, dsl -> preferencias.cuotasDeHoy(dsl, hoy)));
         int pagadas = 0;
         int fallidas = 0;
         for (CuotaPorPagar cuota : cuotas) {
             try {
-                var ctx = ContextoSesion.de(cuota.usuarioId(), "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
-                // La clave es por obligacion (la unicidad es obligacion + clave) y corta: la referencia del saldo arrastra obligacion y clave (<= 80).
+                var ctx = ContextoSesion.de(
+                        cuota.usuarioId(),
+                        "PARTICIPANTE",
+                        new Traza(UUID.randomUUID().toString()));
+                // La clave es por obligacion (la unicidad es obligacion + clave) y corta: la referencia del saldo
+                // arrastra obligacion y clave (<= 80).
                 var clave = "auto:" + hoy;
-                var salida = escritura.execute(t ->
-                        conSaldo.pagarConSaldo(clave, cuota.obligacionId(), Optional.empty(), true, ctx));
+                var salida = escritura.execute(
+                        t -> conSaldo.pagarConSaldo(clave, cuota.obligacionId(), Optional.empty(), true, ctx));
                 if (salida != null && salida.esNuevo()) {
                     pagadas++;
                 }

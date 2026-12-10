@@ -156,14 +156,7 @@ public class EntregaRepositorio {
                         .execute()
                 == 1;
         if (autorizada) {
-            registrarTransicion(
-                    dsl,
-                    id,
-                    estadoLeido,
-                    "AUTORIZADA",
-                    motivo,
-                    autorizadaPor,
-                    ahora);
+            registrarTransicion(dsl, id, estadoLeido, "AUTORIZADA", motivo, autorizadaPor, ahora);
         }
         return autorizada;
     }

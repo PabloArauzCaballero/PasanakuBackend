@@ -34,8 +34,9 @@ class CUConsumoDeAportesQrTest extends BaseDeAportes {
     }
 
     @Test
-    @DisplayName("correcto: un cobro por QR de Bs 500 deja DEBE custodia / HABER grupo, mueve la puente y el grupo, no toca la"
-            + " billetera del pagador y publica aporte_aplicado")
+    @DisplayName(
+            "correcto: un cobro por QR de Bs 500 deja DEBE custodia / HABER grupo, mueve la puente y el grupo, no toca la"
+                    + " billetera del pagador y publica aporte_aplicado")
     void elCobroPorQrSeAsienta() {
         var a = aporte("1000.00");
         var e = cobrado(a, "500.00", "BOB", QR);
@@ -63,7 +64,8 @@ class CUConsumoDeAportesQrTest extends BaseDeAportes {
         assertThat((BigDecimal) partidas.get(1).get(2)).isEqualByComparingTo("500.00");
         // Cuadre desde el MAYOR: la custodia (deudora) sube 500 y el pasivo del grupo (acreedor) sube 500.
         assertThat(saldoDelMayor(codigoDeLaCustodia()).subtract(custodiaAntes)).isEqualByComparingTo("-500.00");
-        assertThat(saldoDelMayor(MAPEO.get("SALDO_GRUPOS.BOB")).subtract(gruposAntes)).isEqualByComparingTo("500.00");
+        assertThat(saldoDelMayor(MAPEO.get("SALDO_GRUPOS.BOB")).subtract(gruposAntes))
+                .isEqualByComparingTo("500.00");
         assertThat(saldoDelLibro(a.billeteraDelGrupo())).isEqualByComparingTo("500.00");
         var sumas = dsl.fetchOne(
                 "SELECT SUM(debe), SUM(haber) FROM nucleo_financiero.movimiento_contable WHERE asiento_id = ?",
@@ -99,7 +101,8 @@ class CUConsumoDeAportesQrTest extends BaseDeAportes {
     }
 
     @Test
-    @DisplayName("limite: el importe minimo (0.01) se asienta exacto y la reversa deja un CONTRA-ASIENTO, sin editar el original")
+    @DisplayName(
+            "limite: el importe minimo (0.01) se asienta exacto y la reversa deja un CONTRA-ASIENTO, sin editar el original")
     void importeMinimoYReversa() {
         var a = aporte("0.00");
         var salida = procesar(cobrado(a, "0.01", "BOB", QR));
@@ -128,12 +131,13 @@ class CUConsumoDeAportesQrTest extends BaseDeAportes {
                         "SELECT count(*) FROM nucleo_financiero.movimiento_contable WHERE asiento_id = ?",
                         salida.asientoId().orElseThrow()))
                 .isEqualTo(2);
-        assertThat(saldoDelMayor(codigoDeLaCustodia()).subtract(custodiaConCobro)).isEqualByComparingTo("0.01");
+        assertThat(saldoDelMayor(codigoDeLaCustodia()).subtract(custodiaConCobro))
+                .isEqualByComparingTo("0.01");
         assertThat(saldoDelMayor(MAPEO.get("SALDO_GRUPOS.BOB")).subtract(gruposConCobro))
                 .isEqualByComparingTo("-0.01");
         assertThat(saldoDelLibro(a.billeteraDelGrupo())).isEqualByComparingTo("0.00");
-        System.out.println("REVERSA | cobro QR | contra-asiento del asiento " + salida.asientoId().orElseThrow()
-                + " | reverso del libro " + reverso.transaccionReversoId());
+        System.out.println("REVERSA | cobro QR | contra-asiento del asiento "
+                + salida.asientoId().orElseThrow() + " | reverso del libro " + reverso.transaccionReversoId());
     }
 
     @Test

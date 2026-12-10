@@ -75,14 +75,16 @@ public class DesembolsoAutomatico {
         this.entregas = entregas;
         this.cuentas = cuentas;
         this.transaccion = transaccion;
-        this.proveedorId =
-                proveedorId == null || proveedorId.isBlank() ? Optional.empty() : Optional.of(UUID.fromString(proveedorId));
+        this.proveedorId = proveedorId == null || proveedorId.isBlank()
+                ? Optional.empty()
+                : Optional.of(UUID.fromString(proveedorId));
     }
 
     /** Un paso: autoriza y emite. Repetirlo no duplica nada. La medida de la cuenta se pregunta FUERA de toda transaccion. */
     public Resultado disparar(UUID entregaId, String correlacion) {
         if (proveedorId.isEmpty()) {
-            BITACORA.info("desembolso automatico de la entrega {}: falta el proveedor de desembolso configurado", entregaId);
+            BITACORA.info(
+                    "desembolso automatico de la entrega {}: falta el proveedor de desembolso configurado", entregaId);
             return Resultado.ESPERA_PROVEEDOR;
         }
         var traza = new Traza(correlacion);
@@ -91,7 +93,9 @@ public class DesembolsoAutomatico {
         try {
             var cuenta = transaccion.execute(t -> cuentaDelBeneficiario(entregaId, ctxEmite));
             if (cuenta.isEmpty()) {
-                BITACORA.info("desembolso automatico de la entrega {}: el beneficiario no tiene cuenta verificada", entregaId);
+                BITACORA.info(
+                        "desembolso automatico de la entrega {}: el beneficiario no tiene cuenta verificada",
+                        entregaId);
                 return Resultado.ESPERA_CUENTA;
             }
             // Cada paso en SU transaccion: la emision pregunta el recaudo a aportes FUERA de toda transaccion.
@@ -107,19 +111,22 @@ public class DesembolsoAutomatico {
                             retenida,
                             null),
                     ctxEmite);
-            BITACORA.info("desembolso automatico de la entrega {}: orden {} {}", entregaId, salida.ordenId(), salida.estado());
+            BITACORA.info(
+                    "desembolso automatico de la entrega {}: orden {} {}",
+                    entregaId,
+                    salida.ordenId(),
+                    salida.estado());
             return Resultado.EMITIDA;
         } catch (ErrorDeNegocio e) {
-            // No esta listo todavia (enfriamiento, medida, recaudo sin confirmar, bloqueante): se espera y se reintenta.
+            // No esta listo todavia (enfriamiento, medida, recaudo sin confirmar, bloqueante): se espera y se
+            // reintenta.
             BITACORA.warn("desembolso automatico de la entrega {}: espera ({})", entregaId, e.codigo());
             return Resultado.ESPERA;
         }
     }
 
     Optional<CuentaDestinoRepositorio.Cuenta> cuentaDelBeneficiario(UUID entregaId, ContextoSesion ctx) {
-        return datos.conContexto(
-                ctx,
-                dsl -> entregas.usuarioBeneficiario(dsl, entregaId)
-                        .flatMap(usuario -> cuentas.principalVerificadaDe(dsl, usuario)));
+        return datos.conContexto(ctx, dsl -> entregas.usuarioBeneficiario(dsl, entregaId)
+                .flatMap(usuario -> cuentas.principalVerificadaDe(dsl, usuario)));
     }
 }

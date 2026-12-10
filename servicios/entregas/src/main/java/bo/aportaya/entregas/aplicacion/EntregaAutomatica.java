@@ -134,8 +134,10 @@ public class EntregaAutomatica {
                             "fondeo-auto-" + periodoId),
                     PasosDeEntregaAutomatica.contexto(correlacion));
             boolean completo = "FONDEADO".equals(salida.estadoDelFondeo());
-            // H3.S2.M1: con el pozo completo, el sistema autoriza y emite la orden SIN persona. Si todavia no esta listo (cuenta,
-            // enfriamiento, medida, proveedor), la saga sigue INICIADA y el barrido reintenta: nunca se cierra sin la orden.
+            // H3.S2.M1: con el pozo completo, el sistema autoriza y emite la orden SIN persona. Si todavia no esta
+            // listo (cuenta,
+            // enfriamiento, medida, proveedor), la saga sigue INICIADA y el barrido reintenta: nunca se cierra sin la
+            // orden.
             var siguiente = completo && desembolso != null ? desembolso.getIfAvailable() : null;
             if (siguiente != null
                     && siguiente.disparar(salida.entregaId(), correlacion) != DesembolsoAutomatico.Resultado.EMITIDA) {

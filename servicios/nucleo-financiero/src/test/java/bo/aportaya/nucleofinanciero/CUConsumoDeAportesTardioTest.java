@@ -39,8 +39,9 @@ class CUConsumoDeAportesTardioTest extends BaseDeRecargo {
     }
 
     @Test
-    @DisplayName("correcto: lo que queda a favor (Bs 50) sube la billetera de la persona y el pasivo con las personas; el grupo y el"
-            + " fondo no se mueven")
+    @DisplayName(
+            "correcto: lo que queda a favor (Bs 50) sube la billetera de la persona y el pasivo con las personas; el grupo y el"
+                    + " fondo no se mueven")
     void aFavorDeLaPersona() {
         var a = aporte("0.00");
         UUID fondo = fondo();
@@ -60,13 +61,15 @@ class CUConsumoDeAportesTardioTest extends BaseDeRecargo {
                 salida.transaccionId().orElseThrow());
         assertThat(tx.get(0)).isEqualTo("RECARGA");
         assertThat(tx.get(1)).isEqualTo("OBLIGACION_APORTE");
-        System.out.println("ASIENTO | pago tardio a favor | DEBE custodia 50.00 | HABER " + MAPEO.get("SALDO_USUARIOS.BOB")
-                + " 50.00 | billetera de la persona 0.00 -> " + saldoDelLibro(a.billetera()));
+        System.out.println(
+                "ASIENTO | pago tardio a favor | DEBE custodia 50.00 | HABER " + MAPEO.get("SALDO_USUARIOS.BOB")
+                        + " 50.00 | billetera de la persona 0.00 -> " + saldoDelLibro(a.billetera()));
     }
 
     @Test
-    @DisplayName("correcto: lo que salda la deuda con el fondo (Bs 100) sube la billetera y la reserva del fondo; la persona y el grupo"
-            + " no se mueven")
+    @DisplayName(
+            "correcto: lo que salda la deuda con el fondo (Bs 100) sube la billetera y la reserva del fondo; la persona y el grupo"
+                    + " no se mueven")
     void recuperaElFondo() {
         var a = aporte("0.00");
         UUID fondo = fondo();
@@ -102,14 +105,14 @@ class CUConsumoDeAportesTardioTest extends BaseDeRecargo {
     }
 
     @Test
-    @DisplayName("invalido: un destino de pago tardio por canal de billetera se rechaza (AP-CU24-08) y no mueve ni marca nada")
+    @DisplayName(
+            "invalido: un destino de pago tardio por canal de billetera se rechaza (AP-CU24-08) y no mueve ni marca nada")
     void soloPorElBanco() {
         var a = aporte("1000.00");
         var e = tardio(a, "50.00", "BILLETERA_MOVIL", "A_FAVOR_DEL_PARTICIPANTE");
 
-        assertThatThrownBy(() -> procesar(e))
-                .isInstanceOf(ErrorDeNegocio.class)
-                .satisfies(x -> assertThat(codigo(x)).isEqualTo("AP-CU24-08"));
+        assertThatThrownBy(() -> procesar(e)).isInstanceOf(ErrorDeNegocio.class).satisfies(x -> assertThat(codigo(x))
+                .isEqualTo("AP-CU24-08"));
 
         assertThat(saldoDelLibro(a.billetera())).isEqualByComparingTo("1000.00");
         assertThat(marcas(e.eventoId())).isZero();

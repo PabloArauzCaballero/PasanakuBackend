@@ -74,12 +74,17 @@ public class AcreditacionDeOrdenDeCobro {
         if (!ordenes.marcarPagadaSiVigente(dsl, orden.id(), ahora)) {
             return new Resultado(false, null, "la orden esta vencida o ya no esta abierta");
         }
-        // Desde aca el dinero YA entro (webhook firmado, monto exacto, orden vigente): nada de lo que sigue puede dejarlo sin
+        // Desde aca el dinero YA entro (webhook firmado, monto exacto, orden vigente): nada de lo que sigue puede
+        // dejarlo sin
         // aplicar. En el caso normal (la cuota admite el pago) va entero a la cuota, como siempre.
         var ob = obligacion.get();
-        Dinero pendiente = admiteCobro(ob.estado()) ? ob.saldo().pendiente() : Dinero.cero(pagado.get().moneda());
+        Dinero pendiente = admiteCobro(ob.estado())
+                ? ob.saldo().pendiente()
+                : Dinero.cero(pagado.get().moneda());
         var ctx = ContextoSesion.de(
-                orden.usuarioPagadorId(), "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
+                orden.usuarioPagadorId(),
+                "PARTICIPANTE",
+                new Traza(UUID.randomUUID().toString()));
         if (!pagado.get().esMayorQue(pendiente)) {
             return new Resultado(true, cobrar(orden, ob, pagado.get(), ctx), null);
         }
@@ -92,9 +97,15 @@ public class AcreditacionDeOrdenDeCobro {
      * {@code nucleo-financiero} asienta por QR) y un {@code pagoId} derivado de la orden, de modo que un reintento no duplica.
      */
     private Resultado aplicarTardio(
-            DSLContext dsl, Orden orden, ObligacionRepositorio.Obligacion ob, Dinero pagado, Dinero pendiente, ContextoSesion ctx) {
+            DSLContext dsl,
+            Orden orden,
+            ObligacionRepositorio.Obligacion ob,
+            Dinero pagado,
+            Dinero pendiente,
+            ContextoSesion ctx) {
         var moneda = pagado.moneda();
-        Dinero deuda = deudaConElFondo.de(ob.participanteId(), ob.grupoId(), moneda).orElse(Dinero.cero(moneda));
+        Dinero deuda =
+                deudaConElFondo.de(ob.participanteId(), ob.grupoId(), moneda).orElse(Dinero.cero(moneda));
         var reparto = RepartoDelPagoTardio.repartir(pagado, deuda, pendiente);
         UUID pagoId = reparto.aCuota().esCero() ? null : cobrar(orden, ob, reparto.aCuota(), ctx);
         if (!reparto.aFondo().esCero()) {

@@ -35,7 +35,8 @@ class AvisoDeDesembolsoWebTest {
 
     private static final String RUTA = "/desembolsos/avisos/PROVEEDOR_X";
     private static final String FIRMA = "a".repeat(64);
-    private static final String CUERPO = "{ \"eventoId\" : \"ev-1\",\n \"ordenId\":\"b1000000-0000-4000-8000-000000000001\" }";
+    private static final String CUERPO =
+            "{ \"eventoId\" : \"ev-1\",\n \"ordenId\":\"b1000000-0000-4000-8000-000000000001\" }";
 
     @Autowired
     private MockMvc mvc;
@@ -67,7 +68,8 @@ class AvisoDeDesembolsoWebTest {
     }
 
     @Test
-    @DisplayName("correcto: sin sesion (ruta publica), el cuerpo llega CRUDO con su firma y timestamp; la orden queda ACREDITADA")
+    @DisplayName(
+            "correcto: sin sesion (ruta publica), el cuerpo llega CRUDO con su firma y timestamp; la orden queda ACREDITADA")
     void procesado() throws Exception {
         when(aviso.recibir(any())).thenReturn(new Salida(Resultado.PROCESADO, "ACREDITADA"));
 
@@ -100,15 +102,24 @@ class AvisoDeDesembolsoWebTest {
     }
 
     @Test
-    @DisplayName("invalido: firma invalida o fuera de ventana → 401 sin cuerpo; faltan cabeceras o el timestamp no es un entero → 400, sin llegar al caso de uso")
+    @DisplayName(
+            "invalido: firma invalida o fuera de ventana → 401 sin cuerpo; faltan cabeceras o el timestamp no es un entero → 400, sin llegar al caso de uso")
     void invalidos() throws Exception {
         when(aviso.recibir(any())).thenReturn(new Salida(Resultado.FIRMA_INVALIDA, null));
-        enviar(CUERPO).andExpect(status().isUnauthorized()).andExpect(jsonPath("$").doesNotExist());
+        enviar(CUERPO)
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$").doesNotExist());
 
         org.mockito.Mockito.clearInvocations(aviso);
-        mvc.perform(post(RUTA).contentType(MediaType.TEXT_PLAIN).header("X-Timestamp", "1796904000").content(CUERPO))
+        mvc.perform(post(RUTA)
+                        .contentType(MediaType.TEXT_PLAIN)
+                        .header("X-Timestamp", "1796904000")
+                        .content(CUERPO))
                 .andExpect(status().isBadRequest());
-        mvc.perform(post(RUTA).contentType(MediaType.TEXT_PLAIN).header("X-Firma", FIRMA).content(CUERPO))
+        mvc.perform(post(RUTA)
+                        .contentType(MediaType.TEXT_PLAIN)
+                        .header("X-Firma", FIRMA)
+                        .content(CUERPO))
                 .andExpect(status().isBadRequest());
         mvc.perform(post(RUTA)
                         .contentType(MediaType.TEXT_PLAIN)

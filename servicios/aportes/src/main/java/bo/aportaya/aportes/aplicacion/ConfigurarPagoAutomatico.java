@@ -30,10 +30,7 @@ public class ConfigurarPagoAutomatico {
     private final Reloj reloj;
 
     public ConfigurarPagoAutomatico(
-            PertenenciaDelParticipante pertenencia,
-            Datos datos,
-            PagoAutomaticoRepositorio preferencias,
-            Reloj reloj) {
+            PertenenciaDelParticipante pertenencia, Datos datos, PagoAutomaticoRepositorio preferencias, Reloj reloj) {
         this.pertenencia = pertenencia;
         this.datos = datos;
         this.preferencias = preferencias;
@@ -58,7 +55,8 @@ public class ConfigurarPagoAutomatico {
 
     @Transactional
     boolean guardar(UUID participanteId, boolean activo, ContextoSesion ctx) {
-        var sistema = ContextoSesion.deSistema(PROCESO, new Traza(UUID.randomUUID().toString()));
+        var sistema =
+                ContextoSesion.deSistema(PROCESO, new Traza(UUID.randomUUID().toString()));
         return datos.conContexto(sistema, dsl -> {
             preferencias.guardar(
                     dsl, participanteId, ctx.usuarioId(), activo, reloj.ahora().atOffset(ZoneOffset.UTC));
@@ -68,12 +66,11 @@ public class ConfigurarPagoAutomatico {
 
     @Transactional(readOnly = true)
     boolean leer(UUID participanteId) {
-        var sistema = ContextoSesion.deSistema(PROCESO, new Traza(UUID.randomUUID().toString()));
-        return datos.conContexto(
-                sistema,
-                dsl -> preferencias
-                        .ver(dsl, participanteId)
-                        .map(PagoAutomaticoRepositorio.Preferencia::activo)
-                        .orElse(false));
+        var sistema =
+                ContextoSesion.deSistema(PROCESO, new Traza(UUID.randomUUID().toString()));
+        return datos.conContexto(sistema, dsl -> preferencias
+                .ver(dsl, participanteId)
+                .map(PagoAutomaticoRepositorio.Preferencia::activo)
+                .orElse(false));
     }
 }

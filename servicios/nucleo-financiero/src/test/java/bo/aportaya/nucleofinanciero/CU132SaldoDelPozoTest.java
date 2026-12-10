@@ -37,12 +37,15 @@ class CU132SaldoDelPozoTest extends BaseDeAportes {
     }
 
     @Test
-    @DisplayName("correcto: un cobro por billetera (500) y otro por QR (300) dejan un pozo de 800.00 en el mayor, igual a la"
-            + " cuenta del plan; un grupo sin asientos tiene 0.00 y otro grupo no se mezcla")
+    @DisplayName(
+            "correcto: un cobro por billetera (500) y otro por QR (300) dejan un pozo de 800.00 en el mayor, igual a la"
+                    + " cuenta del plan; un grupo sin asientos tiene 0.00 y otro grupo no se mezcla")
     void elPozoEsLoQueDiceElMayor() {
         var a = aporte("1000.00");
         var otro = aporte("1000.00");
-        assertThat(transaccion.execute(t -> consulta().de(a.grupo(), Moneda.BOB, servicio())).esCero())
+        assertThat(transaccion
+                        .execute(t -> consulta().de(a.grupo(), Moneda.BOB, servicio()))
+                        .esCero())
                 .isTrue();
 
         procesar(cobrado(a, "500.00"));
@@ -53,10 +56,12 @@ class CU132SaldoDelPozoTest extends BaseDeAportes {
         assertThat(saldo.monto()).isEqualByComparingTo("800.00");
         assertThat(saldo.moneda()).isEqualTo(Moneda.BOB);
         assertThat(saldoDelLibro(a.billeteraDelGrupo())).isEqualByComparingTo(saldo.monto());
-        assertThat(transaccion.execute(t -> consulta().de(otro.grupo(), Moneda.BOB, servicio())).monto())
+        assertThat(transaccion
+                        .execute(t -> consulta().de(otro.grupo(), Moneda.BOB, servicio()))
+                        .monto())
                 .isEqualByComparingTo("200.00");
-        System.out.println("CUADRE | saldo del pozo segun el mayor " + saldo.monto() + " | libro de la billetera del grupo "
-                + saldoDelLibro(a.billeteraDelGrupo()));
+        System.out.println("CUADRE | saldo del pozo segun el mayor " + saldo.monto()
+                + " | libro de la billetera del grupo " + saldoDelLibro(a.billeteraDelGrupo()));
     }
 
     @Test
@@ -64,7 +69,9 @@ class CU132SaldoDelPozoTest extends BaseDeAportes {
     void laReversaLoDevuelveACero() {
         var a = aporte("1000.00");
         var salida = procesar(cobrado(a, "500.00"));
-        assertThat(transaccion.execute(t -> consulta().de(a.grupo(), Moneda.BOB, servicio())).monto())
+        assertThat(transaccion
+                        .execute(t -> consulta().de(a.grupo(), Moneda.BOB, servicio()))
+                        .monto())
                 .isEqualByComparingTo("500.00");
 
         Reversos.pedirYAutorizar(
@@ -78,12 +85,15 @@ class CU132SaldoDelPozoTest extends BaseDeAportes {
                 contextoDe(fixtura.usuario()),
                 fixtura.usuario());
 
-        assertThat(transaccion.execute(t -> consulta().de(a.grupo(), Moneda.BOB, servicio())).esCero())
+        assertThat(transaccion
+                        .execute(t -> consulta().de(a.grupo(), Moneda.BOB, servicio()))
+                        .esCero())
                 .isTrue();
     }
 
     @Test
-    @DisplayName("invalido: un rol que no es SERVICIO_APORTES se rechaza (AP-CU132-01); USD sin cuenta del plan, AP-CU24-02")
+    @DisplayName(
+            "invalido: un rol que no es SERVICIO_APORTES se rechaza (AP-CU132-01); USD sin cuenta del plan, AP-CU24-02")
     void rechazos() {
         var a = aporte("0.00");
         for (String rol : new String[] {"PARTICIPANTE", "SERVICIO_ERP", "SERVICIO_TRANSPARENCIA"}) {
@@ -92,7 +102,9 @@ class CU132SaldoDelPozoTest extends BaseDeAportes {
                     .satisfies(x -> assertThat(codigo(x)).isEqualTo("AP-CU132-01"));
         }
         // La identidad de servicio correcta pasa (como lo deja IdentidadDeServicio.como en la ruta).
-        assertThat(transaccion.execute(t -> consulta().de(a.grupo(), Moneda.BOB, como("SERVICIO_APORTES"))).esCero())
+        assertThat(transaccion
+                        .execute(t -> consulta().de(a.grupo(), Moneda.BOB, como("SERVICIO_APORTES")))
+                        .esCero())
                 .isTrue();
         assertThatThrownBy(() -> transaccion.execute(t -> consulta().de(a.grupo(), Moneda.USD, servicio())))
                 .isInstanceOf(ErrorDeNegocio.class)

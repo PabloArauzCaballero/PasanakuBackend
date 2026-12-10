@@ -21,12 +21,15 @@ class RepartoDelPagoTardioTest {
 
     private static void sumaIgualAlPago(RepartoDelPagoTardio r, Dinero pagado) {
         assertThat(r.aFondo().mas(r.aCuota()).mas(r.aFavor())).isEqualTo(pagado);
-        assertThat(r.aFondo().esNegativo() || r.aCuota().esNegativo() || r.aFavor().esNegativo())
+        assertThat(r.aFondo().esNegativo()
+                        || r.aCuota().esNegativo()
+                        || r.aFavor().esNegativo())
                 .isFalse();
     }
 
     @Test
-    @DisplayName("correcto: pago de 250 con deuda de 100 y cuota pendiente de 100 → 100 al fondo, 100 a la cuota, 50 a favor")
+    @DisplayName(
+            "correcto: pago de 250 con deuda de 100 y cuota pendiente de 100 → 100 al fondo, 100 a la cuota, 50 a favor")
     void fondoCuotaYAFavor() {
         var r = RepartoDelPagoTardio.repartir(bob("250.00"), bob("100.00"), bob("100.00"));
         assertThat(r.aFondo()).isEqualTo(bob("100.00"));
@@ -36,7 +39,8 @@ class RepartoDelPagoTardioTest {
     }
 
     @Test
-    @DisplayName("limite: sin deuda va a la cuota y lo que sobra a favor; deuda igual al pago deja todo en el fondo; cuota cero va todo a favor")
+    @DisplayName(
+            "limite: sin deuda va a la cuota y lo que sobra a favor; deuda igual al pago deja todo en el fondo; cuota cero va todo a favor")
     void bordes() {
         var sinDeuda = RepartoDelPagoTardio.repartir(bob("250.00"), bob("0.00"), bob("250.00"));
         assertThat(sinDeuda.aCuota()).isEqualTo(bob("250.00"));

@@ -57,7 +57,8 @@ class CU133DesembolsoAutomaticoTest extends EscenarioDeDesembolso {
         if (cuentaVerificada) {
             fixtura.verificadaPorElVerificador(cuenta.cuentaId());
             dsl.execute(
-                    "UPDATE entregas.cuenta_bancaria_beneficiario SET es_principal = true WHERE id = ?", cuenta.cuentaId());
+                    "UPDATE entregas.cuenta_bancaria_beneficiario SET es_principal = true WHERE id = ?",
+                    cuenta.cuentaId());
             if (fueraDeEnfriamiento) {
                 dsl.execute(
                         "UPDATE entregas.cuenta_bancaria_beneficiario SET bloqueada_hasta = now() - interval '1 hour' WHERE id = ?",
@@ -82,7 +83,8 @@ class CU133DesembolsoAutomaticoTest extends EscenarioDeDesembolso {
     }
 
     @Test
-    @DisplayName("correcto: con el pozo fondeado y la cuenta verificada el sistema autoriza y emite la orden, sin ninguna persona")
+    @DisplayName(
+            "correcto: con el pozo fondeado y la cuenta verificada el sistema autoriza y emite la orden, sin ninguna persona")
     void autorizaYEmite() {
         var f = fondeada(true, true);
         assertThat(ordenes(f.entregaId())).isZero();
@@ -93,7 +95,8 @@ class CU133DesembolsoAutomaticoTest extends EscenarioDeDesembolso {
         var entrega = dsl.fetchOne(
                 "SELECT estado, autorizada_por, ejecutada_por FROM entregas.entrega_fondo WHERE id = ?", f.entregaId());
         assertThat(entrega.get(0)).isEqualTo("AUTORIZADA");
-        // Sin persona: ni autorizador ni emisor (las columnas admiten NULL y ck_entrega_segregacion lo acepta), y el historial lo dice.
+        // Sin persona: ni autorizador ni emisor (las columnas admiten NULL y ck_entrega_segregacion lo acepta), y el
+        // historial lo dice.
         assertThat(entrega.get(1, UUID.class)).isNull();
         assertThat(entrega.get(2, UUID.class)).isNull();
         assertThat(dsl.fetchValue(
@@ -107,8 +110,9 @@ class CU133DesembolsoAutomaticoTest extends EscenarioDeDesembolso {
                         f.cuentaId(),
                         f.proveedorId()))
                 .isEqualTo(1);
-        System.out.println("DESEMBOLSO AUTOMATICO | entrega=" + f.entregaId() + " | estado=AUTORIZADA | ordenes=1 | autorizada_por="
-                + entrega.get(1) + " | ejecutada_por=" + entrega.get(2) + " (NULL = el sistema)");
+        System.out.println("DESEMBOLSO AUTOMATICO | entrega=" + f.entregaId()
+                + " | estado=AUTORIZADA | ordenes=1 | autorizada_por=" + entrega.get(1) + " | ejecutada_por="
+                + entrega.get(2) + " (NULL = el sistema)");
     }
 
     @Test
@@ -127,7 +131,8 @@ class CU133DesembolsoAutomaticoTest extends EscenarioDeDesembolso {
     }
 
     @Test
-    @DisplayName("limite: cuenta en enfriamiento, sin cuenta verificada, medida vigente o proveedor sin configurar ESPERAN: no se fuerza nada")
+    @DisplayName(
+            "limite: cuenta en enfriamiento, sin cuenta verificada, medida vigente o proveedor sin configurar ESPERAN: no se fuerza nada")
     void esperaSinForzar() {
         var enfriamiento = fondeada(true, false);
         assertThat(disparar(enfriamiento, enfriamiento.proveedorId())).isEqualTo(Resultado.ESPERA);
@@ -152,18 +157,22 @@ class CU133DesembolsoAutomaticoTest extends EscenarioDeDesembolso {
     }
 
     @Test
-    @DisplayName("invalido: una persona (operador o participante) no puede usar la autorizacion automatica, y una entrega inexistente se rechaza")
+    @DisplayName(
+            "invalido: una persona (operador o participante) no puede usar la autorizacion automatica, y una entrega inexistente se rechaza")
     void soloElProceso() {
         var f = fondeada(true, true);
         ContextoSesion operador = deOperador();
         assertThatThrownBy(() -> transaccion.execute(t -> entregaCU.autorizarSola(f.entregaId(), operador)))
                 .isInstanceOf(ErrorDeNegocio.class)
-                .satisfies(x -> assertThat(((ErrorDeNegocio) x).codigo().valor()).isEqualTo("AP-CU22-22"));
+                .satisfies(
+                        x -> assertThat(((ErrorDeNegocio) x).codigo().valor()).isEqualTo("AP-CU22-22"));
         assertThat(estado(f.entregaId())).isNotEqualTo("AUTORIZADA");
 
-        var proceso = ContextoSesion.deSistema(UUID.randomUUID(), new Traza(UUID.randomUUID().toString()));
+        var proceso = ContextoSesion.deSistema(
+                UUID.randomUUID(), new Traza(UUID.randomUUID().toString()));
         assertThatThrownBy(() -> transaccion.execute(t -> entregaCU.autorizarSola(UUID.randomUUID(), proceso)))
                 .isInstanceOf(ErrorDeNegocio.class)
-                .satisfies(x -> assertThat(((ErrorDeNegocio) x).codigo().valor()).isEqualTo("AP-CU22-03"));
+                .satisfies(
+                        x -> assertThat(((ErrorDeNegocio) x).codigo().valor()).isEqualTo("AP-CU22-03"));
     }
 }

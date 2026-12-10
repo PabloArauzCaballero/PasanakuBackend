@@ -46,6 +46,7 @@ public class ConsultarSaldoDelPozo {
                         "La cuenta logica «%s» no tiene codigo en el plan de cuentas para %s."
                                 .formatted(ConsumoDeAportes.SALDO_GRUPOS, moneda),
                         Map.of("moneda", moneda.name())));
-        return datos.conContexto(ctx, dsl -> Dinero.de(saldos.saldoAcreedor(dsl, grupoId, codigo, moneda.name()), moneda));
+        return datos.conContexto(
+                ctx, dsl -> Dinero.de(saldos.saldoAcreedor(dsl, grupoId, codigo, moneda.name()), moneda));
     }
 }

@@ -118,10 +118,12 @@ class SaldoDelPozoPactoWebTest {
     }
 
     @Test
-    @DisplayName("pacto · invalido: otra identidad (PARTICIPANTE, SERVICIO_ERP, SERVICIO_TRANSPARENCIA) → 403 sin leer el mayor")
+    @DisplayName(
+            "pacto · invalido: otra identidad (PARTICIPANTE, SERVICIO_ERP, SERVICIO_TRANSPARENCIA) → 403 sin leer el mayor")
     void otraIdentidad() throws Exception {
         JsonNode i = interaccion("con-saldo");
-        for (String rol : new String[] {"PARTICIPANTE", "SERVICIO_ERP", "SERVICIO_TRANSPARENCIA", "SERVICIO_ENTREGAS"}) {
+        for (String rol :
+                new String[] {"PARTICIPANTE", "SERVICIO_ERP", "SERVICIO_TRANSPARENCIA", "SERVICIO_ENTREGAS"}) {
             pedir(i, rol).andExpect(status().isForbidden());
         }
         // Recurso ajeno (BOLA): ningun rol que no sea el del servicio lee el pozo de un grupo, ni con el id de otro.
@@ -141,9 +143,7 @@ class SaldoDelPozoPactoWebTest {
                         .param("moneda", "BOB")
                         .with(Sesiones.como("SERVICIO_APORTES")))
                 .andExpect(status().isBadRequest());
-        mvc.perform(get(i.at("/peticion/ruta").asText())
-                        .param("moneda", "EUR")
-                        .with(Sesiones.como("SERVICIO_APORTES")))
+        mvc.perform(get(i.at("/peticion/ruta").asText()).param("moneda", "EUR").with(Sesiones.como("SERVICIO_APORTES")))
                 .andExpect(status().isUnprocessableEntity());
         verifyNoInteractions(pozo);
     }

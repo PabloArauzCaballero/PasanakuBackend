@@ -100,7 +100,8 @@ public class CU22LiquidarEntrega {
     @Transactional
     public SalidaAutorizacion autorizarSola(UUID entregaId, ContextoSesion ctx) {
         if (!ctx.esSistema()) {
-            throw new ErrorDeNegocio(CodigoError.de(22, 22), "La autorizacion automatica la hace un proceso del sistema.");
+            throw new ErrorDeNegocio(
+                    CodigoError.de(22, 22), "La autorizacion automatica la hace un proceso del sistema.");
         }
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         return datos.conContexto(ctx, dsl -> {
@@ -132,7 +133,11 @@ public class CU22LiquidarEntrega {
                             "entregas.entrega_autorizada",
                             "entrega_fondo",
                             entregaId,
-                            Map.of("autorizadaPor", "SISTEMA", "neto", entrega.neto().toString()),
+                            Map.of(
+                                    "autorizadaPor",
+                                    "SISTEMA",
+                                    "neto",
+                                    entrega.neto().toString()),
                             UUID.fromString(ctx.traza().id())));
             BITACORA.info("CU-22 · Entrega autorizada por el proceso automatico: entrega={}", entregaId);
             return new SalidaAutorizacion(entregaId, "AUTORIZADA", null);

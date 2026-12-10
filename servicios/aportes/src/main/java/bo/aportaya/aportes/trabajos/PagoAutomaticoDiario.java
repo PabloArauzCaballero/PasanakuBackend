@@ -40,7 +40,9 @@ public class PagoAutomaticoDiario {
             }
         } catch (RuntimeException fallo) {
             // El dia siguiente retoma: la cuota sigue dentro de la gracia.
-            LOG.warn("pago automatico: la corrida diaria fallo: {}", fallo.getClass().getSimpleName());
+            LOG.warn(
+                    "pago automatico: la corrida diaria fallo: {}",
+                    fallo.getClass().getSimpleName());
         }
     }
 }

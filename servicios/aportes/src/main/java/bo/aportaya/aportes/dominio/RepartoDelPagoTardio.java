@@ -21,7 +21,8 @@ public record RepartoDelPagoTardio(Dinero aFondo, Dinero aCuota, Dinero aFavor) 
 
     public static RepartoDelPagoTardio repartir(Dinero pagado, Dinero deudaConElFondo, Dinero pendienteDeLaCuota) {
         if (pagado.esNegativo() || deudaConElFondo.esNegativo() || pendienteDeLaCuota.esNegativo()) {
-            throw new IllegalArgumentException("Ni el pago, ni la deuda con el fondo, ni lo pendiente pueden ser negativos.");
+            throw new IllegalArgumentException(
+                    "Ni el pago, ni la deuda con el fondo, ni lo pendiente pueden ser negativos.");
         }
         Dinero aFondo = menor(pagado, deudaConElFondo);
         Dinero resto = pagado.menos(aFondo);

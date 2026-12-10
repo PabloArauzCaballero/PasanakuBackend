@@ -39,13 +39,10 @@ abstract class RutasDelPozoParaAportes extends RutasDelLibroParaErp {
         } catch (IllegalArgumentException desconocida) {
             throw new ErrorDeNegocio(CodigoError.de(132, 4), "La moneda pedida no es BOB ni USD.");
         }
-        var saldo = pozo.getObject()
-                .de(
-                        grupoId,
-                        pedida,
-                        IdentidadDeServicio.como(sesionDelPozo, "SERVICIO_APORTES"));
+        var saldo = pozo.getObject().de(grupoId, pedida, IdentidadDeServicio.como(sesionDelPozo, "SERVICIO_APORTES"));
         var dinero = new Dinero();
-        dinero.setMonto(saldo.monto().setScale(2, java.math.RoundingMode.UNNECESSARY).toPlainString());
+        dinero.setMonto(
+                saldo.monto().setScale(2, java.math.RoundingMode.UNNECESSARY).toPlainString());
         dinero.setMoneda(Dinero.MonedaEnum.fromValue(saldo.moneda().name()));
         var respuesta = new SaldoDelPozo();
         respuesta.setGrupoId(grupoId);

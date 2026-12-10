@@ -233,8 +233,8 @@ class CU133EntregaAutomaticaTest extends BaseDePozoCompleto {
                 new bo.aportaya.entregas.infraestructura.CuentaDestinoRepositorio(),
                 transaccion,
                 proveedor == null ? "" : proveedor.toString());
-        org.springframework.beans.factory.ObjectProvider<bo.aportaya.entregas.aplicacion.DesembolsoAutomatico> proveedorDe =
-                new org.springframework.beans.factory.ObjectProvider<>() {
+        org.springframework.beans.factory.ObjectProvider<bo.aportaya.entregas.aplicacion.DesembolsoAutomatico>
+                proveedorDe = new org.springframework.beans.factory.ObjectProvider<>() {
                     @Override
                     public bo.aportaya.entregas.aplicacion.DesembolsoAutomatico getObject() {
                         return desembolso;
@@ -256,13 +256,24 @@ class CU133EntregaAutomaticaTest extends BaseDePozoCompleto {
                     }
                 };
         return new EntregaAutomatica(
-                pasosDeLaSaga, pozoCU, Reloj.delSistema(), participante -> Optional.of("TRANSFERENCIA_BANCARIA"), proveedorDe);
+                pasosDeLaSaga,
+                pozoCU,
+                Reloj.delSistema(),
+                participante -> Optional.of("TRANSFERENCIA_BANCARIA"),
+                proveedorDe);
     }
 
     private void cuentaVerificadaDe(Caso c) {
         var cuenta = transaccion.execute(t -> cuentaCU.registrar(
                 new bo.aportaya.entregas.aplicacion.CU18RegistrarCuentaDestino.EntradaRegistro(
-                        "AHORRO", "Banco de Prueba", "4012345678", "Maria Quispe", "8123456", "Maria Quispe", "8123456", "BOB"),
+                        "AHORRO",
+                        "Banco de Prueba",
+                        "4012345678",
+                        "Maria Quispe",
+                        "8123456",
+                        "Maria Quispe",
+                        "8123456",
+                        "BOB"),
                 c.ctx()));
         fixtura.verificadaPorElVerificador(cuenta.cuentaId());
         dsl.execute(
@@ -271,7 +282,8 @@ class CU133EntregaAutomaticaTest extends BaseDePozoCompleto {
     }
 
     @Test
-    @DisplayName("H3.S2.M1 correcto: el aviso de recaudo fondea, autoriza y emite la orden de desembolso, sin persona, y la saga termina COMPLETADA")
+    @DisplayName(
+            "H3.S2.M1 correcto: el aviso de recaudo fondea, autoriza y emite la orden de desembolso, sin persona, y la saga termina COMPLETADA")
     void sagaHastaLaOrden() {
         var c = casoSinReplica();
         turnosCU.procesar(turnos(c, 1));
@@ -292,7 +304,8 @@ class CU133EntregaAutomaticaTest extends BaseDePozoCompleto {
     }
 
     @Test
-    @DisplayName("H3.S2.M1 limite: sin cuenta verificada la entrega queda fondeada y la saga ESPERA (INICIADA); cuando hay cuenta, el barrido emite la orden UNA vez")
+    @DisplayName(
+            "H3.S2.M1 limite: sin cuenta verificada la entrega queda fondeada y la saga ESPERA (INICIADA); cuando hay cuenta, el barrido emite la orden UNA vez")
     void sagaEsperaYElBarridoLaTermina() {
         var c = casoSinReplica();
         turnosCU.procesar(turnos(c, 1));

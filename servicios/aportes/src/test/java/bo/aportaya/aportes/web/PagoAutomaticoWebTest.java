@@ -102,7 +102,8 @@ class PagoAutomaticoWebTest {
     }
 
     @Test
-    @DisplayName("invalido: participacion ajena 404 sin cuerpo (PUT y GET); campo no declarado o ausente 400; sin permiso 403; sin sesion 401")
+    @DisplayName(
+            "invalido: participacion ajena 404 sin cuerpo (PUT y GET); campo no declarado o ausente 400; sin permiso 403; sin sesion 401")
     void rechazos() throws Exception {
         when(pagoAutomatico.cambiar(any(), eq(true), any())).thenReturn(Optional.empty());
         when(pagoAutomatico.consultar(any(), any())).thenReturn(Optional.empty());

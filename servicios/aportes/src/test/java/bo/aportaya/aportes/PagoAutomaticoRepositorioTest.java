@@ -54,7 +54,11 @@ class PagoAutomaticoRepositorioTest extends BaseDeAportes {
 
     private PagoAutomaticoAlVencer trabajo(CU21PagarConSaldo conSaldo) {
         return new PagoAutomaticoAlVencer(
-                new Datos(dsl), transaccion.getTransactionManager(), new PagoAutomaticoRepositorio(), conSaldo, hoyDeLaBase());
+                new Datos(dsl),
+                transaccion.getTransactionManager(),
+                new PagoAutomaticoRepositorio(),
+                conSaldo,
+                hoyDeLaBase());
     }
 
     private ConfigurarPagoAutomatico configurador(Optional<Boolean> esDelUsuario) {
@@ -74,7 +78,8 @@ class PagoAutomaticoRepositorioTest extends BaseDeAportes {
 
     private void activar(UUID participante, UUID usuario, boolean activo) {
         var ctx = contextoDe(usuario);
-        Optional<Boolean> quedo = transaccion.execute(t -> configurador(Optional.of(true)).cambiar(participante, activo, ctx));
+        Optional<Boolean> quedo =
+                transaccion.execute(t -> configurador(Optional.of(true)).cambiar(participante, activo, ctx));
         assertThat(quedo).isEqualTo(Optional.of(activo));
     }
 
@@ -89,8 +94,9 @@ class PagoAutomaticoRepositorioTest extends BaseDeAportes {
     }
 
     @Test
-    @DisplayName("correcto: con el pago automatico activo, la cuota que vence hoy se paga sola con el saldo, una vez, y deja su"
-            + " aviso aporte_cobrado")
+    @DisplayName(
+            "correcto: con el pago automatico activo, la cuota que vence hoy se paga sola con el saldo, una vez, y deja su"
+                    + " aviso aporte_cobrado")
     void pagaAlVencer() {
         UUID usuario = fixtura.usuario();
         var o = fixtura.obligacion(usuario, "100.00", 0);
@@ -109,7 +115,8 @@ class PagoAutomaticoRepositorioTest extends BaseDeAportes {
                         o.id()))
                 .isEqualTo(1);
         assertThat(contar(
-                        "SELECT count(*)::int FROM aportes.obligacion_aporte WHERE id = ? AND estado = 'PAGADO'", o.id()))
+                        "SELECT count(*)::int FROM aportes.obligacion_aporte WHERE id = ? AND estado = 'PAGADO'",
+                        o.id()))
                 .isEqualTo(1);
         assertThat(avisosDeCobro(o.id())).isEqualTo(1);
         System.out.println("PAGO AUTOMATICO | obligacion=" + o.id() + " | pagos=1 | aporte_cobrado=1 | estado=PAGADO");
@@ -137,19 +144,22 @@ class PagoAutomaticoRepositorioTest extends BaseDeAportes {
         var activadoEn = dsl.fetchValue(
                 "SELECT activado_en FROM aportes.pago_automatico WHERE participante_id = ?", p.participanteId());
         activar(p.participanteId(), otro, false);
-        assertThat(contar("SELECT count(*)::int FROM aportes.pago_automatico WHERE participante_id = ? AND NOT activo",
+        assertThat(contar(
+                        "SELECT count(*)::int FROM aportes.pago_automatico WHERE participante_id = ? AND NOT activo",
                         p.participanteId()))
                 .isEqualTo(1);
         assertThat(dsl.fetchValue(
-                        "SELECT activado_en FROM aportes.pago_automatico WHERE participante_id = ?", p.participanteId()))
+                        "SELECT activado_en FROM aportes.pago_automatico WHERE participante_id = ?",
+                        p.participanteId()))
                 .isEqualTo(activadoEn);
         assertThat(trabajo(conSaldo()).correr().intentadas()).isZero();
         assertThat(pagosAutomaticos(p.id())).isZero();
     }
 
     @Test
-    @DisplayName("limite: no vencida (vence en 3 dias), fuera de la gracia (vencio hace 3) y sin preferencia no se pagan; vence"
-            + " hoy entra")
+    @DisplayName(
+            "limite: no vencida (vence en 3 dias), fuera de la gracia (vencio hace 3) y sin preferencia no se pagan; vence"
+                    + " hoy entra")
     void ventanaDeCobro() {
         UUID usuario = fixtura.usuario();
         var futura = fixtura.obligacion(usuario, "100.00", 3);
@@ -167,7 +177,8 @@ class PagoAutomaticoRepositorioTest extends BaseDeAportes {
     }
 
     @Test
-    @DisplayName("invalido: una cuota que falla no frena a las demas; participacion ajena o grupos sin responder no activan nada")
+    @DisplayName(
+            "invalido: una cuota que falla no frena a las demas; participacion ajena o grupos sin responder no activan nada")
     void fallosAislados() {
         UUID a = fixtura.usuario();
         UUID b = fixtura.usuario();
@@ -176,17 +187,26 @@ class PagoAutomaticoRepositorioTest extends BaseDeAportes {
         activar(mala.participanteId(), a, true);
         activar(buena.participanteId(), b, true);
         var real = conSaldo();
-        var cae = new CU21PagarConSaldo(
-                new Datos(dsl), new ObligacionRepositorio(), new PagoRepositorio(), cobroCU, new SinOrdenPorCobro()) {
-            @Override
-            public CU21CobrarAporte.SalidaCobro pagarConSaldo(
-                    String clave, UUID obligacionId, Optional<Dinero> monto, boolean abierto, ContextoSesion ctx) {
-                if (obligacionId.equals(mala.id())) {
-                    throw new IllegalStateException("falla simulada");
-                }
-                return real.pagarConSaldo(clave, obligacionId, monto, abierto, ctx);
-            }
-        };
+        var cae =
+                new CU21PagarConSaldo(
+                        new Datos(dsl),
+                        new ObligacionRepositorio(),
+                        new PagoRepositorio(),
+                        cobroCU,
+                        new SinOrdenPorCobro()) {
+                    @Override
+                    public CU21CobrarAporte.SalidaCobro pagarConSaldo(
+                            String clave,
+                            UUID obligacionId,
+                            Optional<Dinero> monto,
+                            boolean abierto,
+                            ContextoSesion ctx) {
+                        if (obligacionId.equals(mala.id())) {
+                            throw new IllegalStateException("falla simulada");
+                        }
+                        return real.pagarConSaldo(clave, obligacionId, monto, abierto, ctx);
+                    }
+                };
 
         var r = trabajo(cae).correr();
 
@@ -206,7 +226,9 @@ class PagoAutomaticoRepositorioTest extends BaseDeAportes {
         org.assertj.core.api.Assertions.assertThatThrownBy(() -> transaccion.execute(
                         t -> configurador(Optional.empty()).cambiar(ajena.participanteId(), true, ctx)))
                 .isInstanceOf(bo.aportaya.plataforma.dominio.ErrorDeNegocio.class);
-        assertThat(contar("SELECT count(*)::int FROM aportes.pago_automatico WHERE participante_id = ?", ajena.participanteId()))
+        assertThat(contar(
+                        "SELECT count(*)::int FROM aportes.pago_automatico WHERE participante_id = ?",
+                        ajena.participanteId()))
                 .isZero();
     }
 }

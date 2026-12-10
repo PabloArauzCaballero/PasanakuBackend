@@ -213,7 +213,8 @@ class CUConsumoDeAportesRechazosTest extends BaseDeAportes {
                 .satisfies(x -> assertThat(codigo(x)).isEqualTo("AP-CU24-07"));
         sinEfectos(a, cero);
 
-        // Una transferencia bancaria entra por la conciliacion: este consumidor no inventa su contrapartida. (El QR si se
+        // Una transferencia bancaria entra por la conciliacion: este consumidor no inventa su contrapartida. (El QR si
+        // se
         // asienta: H3.S1.M3, ver CUConsumoDeAportesQrTest.)
         var porQr = cobrado(a, "500.00", "BOB", "TRANSFERENCIA_BANCARIA");
         var salida = procesar(porQr);
