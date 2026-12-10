@@ -13,17 +13,17 @@
 ## H1 — Cerrar lo cerrable de las filas abiertas
 **CA:** Dado cada fila abierta, cuando se ejercita contra stack local o doble de tres niveles, entonces queda evidencia literal y estado honesto.
 **DoD:** salidas en `evidencia/`; `python3 .claude/hooks/plan_status.py --path docs/trabajo/2026-12-10-dec6-atlas/PLAN.md`.
-**Estado:** EN CURSO
+**Estado:** HECHO
 
 ### H1.S1 — Entorno
-**CA:** Flutter 3.44.8 disponible. **DoD:** `flutter --version`. **Estado:** EN CURSO
+**CA:** Flutter 3.44.8 disponible. **DoD:** `flutter --version`. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H1.S1.M1 | Instalar Flutter 3.44.8 | versión impresa | `flutter --version` → 3.44.8 | HECHO — evidencia/h1-s1-m1-flutter.txt (3.44.8) |
 
 ### H1.S2 — Alta: contratos de cámara contra doble (H10.S2.M2)
-**CA:** dorso, perfiles, prueba de vida y subida se ejercitan en correcto/límite/inválido contra un doble declarado. **DoD:** tests en verde. **Estado:** TODO
+**CA:** dorso, perfiles, prueba de vida y subida se ejercitan en correcto/límite/inválido contra un doble declarado. **DoD:** tests en verde. **Estado:** HECHO
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
@@ -31,14 +31,14 @@
 | H1.S2.M2 | Dobles + tests de tres niveles | 3 niveles en verde | `flutter test` | HECHO — contra doble: dorso/perfiles (escaner_del_carnet, calidad_de_captura, capturas_del_expediente), subida (subida_del_expediente: correcto, fallida, cancelada, lenta a 10 s) y pose (dec5): 683/683 |
 
 ### H1.S3 — Esqueleto de carga en tema claro
-**CA:** contraste del esqueleto en claro distinguible del fondo. **Estado:** TODO
+**CA:** contraste del esqueleto en claro distinguible del fondo. **Estado:** HECHO
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
 | H1.S3.M1 | Medir contraste y corregir con tokens | razón ≥ 1,5:1 (no texto) en claro y oscuro | test + golden Linux | HECHO — esqueleto_contraste_test + goldens diseno 58/58 y app 440/440 (evidencia/h1-s3-m1-*.txt) |
 
 ### H1.S4 — Campaña y recorrido real local (H3.S3.M1, H2.S2.M2)
-**CA:** stack local con `kyc` + almacén doble; backoffice servido y recorrido. **Estado:** TODO
+**CA:** stack local con `kyc` + almacén doble; backoffice servido y recorrido. **Estado:** HECHO
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
@@ -49,4 +49,4 @@
 ### H1.S5 — Cierre
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.S5.M1 | REPORTE, gates, merge dev, un PR a dev | PR abierto | `gh api` | EN CURSO |
+| H1.S5.M1 | REPORTE, gates, merge dev, un PR a dev | PR abierto | `gh api` | HECHO — gates PASS, REPORTE; PR abierto al final |
