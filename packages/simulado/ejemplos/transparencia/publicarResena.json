@@ -4,69 +4,13 @@
   "metodo": "post",
   "ruta": "/reputacion/resenas",
   "escenarios": {
-    "ok": {
-      "estado": 201,
-      "cuerpo": {
-        "resenaId": "73e6ae0f-b597-4507-8398-e54f8297db31",
-        "estadoModeracion": "PENDIENTE",
-        "pesoEnReputacion": "pesoEnReputacion",
-        "motivoModeracion": "motivoModeracion",
-        "marcas": [
-          "TELEFONO"
-        ]
-      }
-    },
-    "vacio": {
-      "estado": 201,
-      "cuerpo": {
-        "resenaId": "73e6ae0f-b597-4507-8398-e54f8297db31",
-        "estadoModeracion": "PENDIENTE",
-        "pesoEnReputacion": "pesoEnReputacion",
-        "motivoModeracion": "motivoModeracion",
-        "marcas": []
-      }
-    },
-    "adverso": {
-      "estado": 201,
-      "cuerpo": {
-        "resenaId": "73e6ae0f-b597-4507-8398-e54f8297db31",
-        "estadoModeracion": "PENDIENTE",
-        "pesoEnReputacion": "pesoEnReputacion",
-        "motivoModeracion": "motivoModeracion",
-        "marcas": [
-          "TELEFONO"
-        ]
-      }
-    },
-    "aceptado": {
-      "estado": 202,
-      "cuerpo": {
-        "resenaId": "73e6ae0f-b597-4507-8398-e54f8297db31",
-        "estadoModeracion": "PENDIENTE",
-        "pesoEnReputacion": "pesoEnReputacion",
-        "motivoModeracion": "motivoModeracion",
-        "marcas": [
-          "TELEFONO"
-        ]
-      }
-    },
-    "intermitente": {
-      "estado": 503,
-      "cuerpo": {
-        "codigo": "AP-GW-503",
-        "mensaje": "El servicio no respondió",
-        "trazaId": "traza-intermitente"
-      },
-      "luego": "ok"
-    },
     "rechazo": {
-      "estado": 422,
+      "estado": 410,
       "cuerpo": {
-        "tipo": "about:blank",
-        "titulo": "Sin convivencia",
-        "estado": 422,
-        "codigo": "AP-CU76-01",
-        "detalle": null
+        "codigo": "AP-CU76-07",
+        "mensaje": "La operación fue rechazada por la regla AP-CU76-07.",
+        "detalle": {},
+        "trazaId": "traza-publicarResena-retirada"
       }
     }
   }
