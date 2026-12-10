@@ -78,7 +78,7 @@ class HechosEmisionDeInvitacionTest {
         var fabrica = new SimpleClientHttpRequestFactory();
         fabrica.setConnectTimeout(300);
         fabrica.setReadTimeout(300);
-        return new HechosPorHttp(RestClient.builder().requestFactory(fabrica), url, url, url, url, url, url, url, url);
+        return new HechosPorHttp(RestClient.builder().requestFactory(fabrica), url, url, url, url, url, url, url);
     }
 
     @Test
