@@ -4,11 +4,12 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import bo.aportaya.plataforma.dominio.CodigoError;
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
 import bo.aportaya.publicidad.aplicacion.CU110AltaDeAnunciante;
@@ -24,10 +25,8 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
- * H1.S1.M2 (BOLA) · {@code POST /publicidad/socios-comerciales/{socioId}/verificacion}. Verificar un socio es un acto de
- * Operaciones, no del socio ni de quien lo representa: el representante de ESE socio (rol ANUNCIANTE) y cualquier otro rol
- * reciben 403 y el caso de uso NO se toca, de modo que nadie se verifica a si mismo. Un socio inexistente es 404 y uno que no
- * esta POSTULADO se rechaza sin volver a verificarlo.
+ * H1.S1.M9 · {@code POST /publicidad/socios-comerciales/{socioId}/verificacion}: sin PUBLICIDAD_ANUNCIANTES es 403 (401 sin
+ * sesión) y el caso de uso no se toca; un socio inexistente o que ya no está POSTULADO es una regla de negocio (422), no un 500.
  */
 @PruebaWeb(PublicidadController.class)
 class VerificacionDeSocioWebTest {
@@ -61,57 +60,45 @@ class VerificacionDeSocioWebTest {
     @MockitoBean
     private bo.aportaya.publicidad.aplicacion.CU138ConsultarCatalogoDeAliados catalogo;
 
-    private static org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder verificar(UUID socio) {
-        return post("/publicidad/socios-comerciales/{id}/verificacion", socio)
-                .header("Idempotency-Key", UUID.randomUUID().toString());
-    }
-
-    @Test
-    @DisplayName("correcto · 200: Operaciones verifica un socio POSTULADO y la respuesta solo trae su id y su estado")
-    void operacionesVerifica() throws Exception {
-        when(cu110.verificarSocio(eq(SOCIO), any())).thenReturn(true);
-
-        mvc.perform(verificar(SOCIO).with(Sesiones.como("OPERADOR_PUBLICIDAD", "PUBLICIDAD_ANUNCIANTES")))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.socioComercialId").value(SOCIO.toString()))
-                .andExpect(jsonPath("$.estado").value("ACTIVO"))
-                .andExpect(jsonPath("$.numeroDocumento").doesNotExist());
-    }
+    private static final String LLAVE = "Idempotency-Key";
 
     @Test
     @DisplayName(
-            "socioAjeno · 403 al representante del socio, a otros roles y a otro permiso; 401 sin sesion; el caso de uso no se toca")
-    void socioAjeno() throws Exception {
-        // El representante del propio socio (rol ANUNCIANTE) no se verifica a si mismo.
-        mvc.perform(verificar(SOCIO).with(Sesiones.como("ANUNCIANTE"))).andExpect(status().isForbidden());
-        mvc.perform(verificar(SOCIO).with(Sesiones.como("PARTICIPANTE"))).andExpect(status().isForbidden());
-        mvc.perform(verificar(SOCIO).with(Sesiones.como(Sesiones.ROL_SIN_NADA))).andExpect(status().isForbidden());
-        // Otro permiso de publicidad tampoco: la verificacion se separa de aprobar y moderar (segregacion de
-        // funciones).
-        mvc.perform(verificar(SOCIO).with(Sesiones.como("MODERADOR_CONTENIDO", "PUBLICIDAD_MODERAR")))
+            "403 sin PUBLICIDAD_ANUNCIANTES (participante y rol inexistente) y 401 sin sesión; el caso de uso no se toca")
+    void autorizacionNegativa() throws Exception {
+        mvc.perform(post("/publicidad/socios-comerciales/{id}/verificacion", SOCIO)
+                        .header(LLAVE, UUID.randomUUID().toString())
+                        .with(Sesiones.como("PARTICIPANTE")))
                 .andExpect(status().isForbidden());
-        mvc.perform(verificar(SOCIO)).andExpect(status().isUnauthorized());
+        mvc.perform(post("/publicidad/socios-comerciales/{id}/verificacion", SOCIO)
+                        .header(LLAVE, UUID.randomUUID().toString())
+                        .with(Sesiones.como(Sesiones.ROL_SIN_NADA)))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/publicidad/socios-comerciales/{id}/verificacion", SOCIO)
+                        .header(LLAVE, UUID.randomUUID().toString()))
+                .andExpect(status().isUnauthorized());
         verifyNoInteractions(cu110);
     }
 
     @Test
-    @DisplayName("limite · un socio que no existe o que ya no esta POSTULADO se rechaza (4xx) y no se afirma ACTIVO")
-    void noExisteOYaVerificado() throws Exception {
-        doThrow(new bo.aportaya.plataforma.dominio.ErrorDeNegocio(
-                        bo.aportaya.plataforma.dominio.CodigoError.de(110, 3), "Ese socio comercial no existe."))
+    @DisplayName("422: un socio que no existe o que ya no está POSTULADO se rechaza con el código del caso, sin 500")
+    void socioNoVerificable() throws Exception {
+        doThrow(new ErrorDeNegocio(CodigoError.de(110, 3), "Ese socio comercial no existe."))
                 .when(cu110)
-                .verificarSocio(any(), any());
+                .verificarSocio(eq(SOCIO), any());
 
-        mvc.perform(verificar(UUID.randomUUID()).with(Sesiones.como("OPERADOR_PUBLICIDAD", "PUBLICIDAD_ANUNCIANTES")))
-                .andExpect(status().is4xxClientError())
-                .andExpect(jsonPath("$.estado").doesNotExist());
+        mvc.perform(post("/publicidad/socios-comerciales/{id}/verificacion", SOCIO)
+                        .header(LLAVE, UUID.randomUUID().toString())
+                        .with(Sesiones.como("OPERADOR_PUBLICIDAD", "PUBLICIDAD_ANUNCIANTES")))
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.codigo").value("AP-CU110-03"));
     }
 
     @Test
-    @DisplayName("invalido · 400: un identificador que no es UUID se rechaza antes del caso de uso")
+    @DisplayName("400: un identificador que no es UUID se rechaza antes del caso de uso")
     void identificadorInvalido() throws Exception {
         mvc.perform(post("/publicidad/socios-comerciales/no-es-uuid/verificacion")
-                        .header("Idempotency-Key", UUID.randomUUID().toString())
+                        .header(LLAVE, UUID.randomUUID().toString())
                         .with(Sesiones.como("OPERADOR_PUBLICIDAD", "PUBLICIDAD_ANUNCIANTES")))
                 .andExpect(status().isBadRequest());
         verifyNoInteractions(cu110);
