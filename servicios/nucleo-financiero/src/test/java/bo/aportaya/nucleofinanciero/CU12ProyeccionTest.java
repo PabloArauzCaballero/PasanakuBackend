@@ -117,7 +117,11 @@ class CU12ProyeccionTest extends BaseDeBilletera {
     @DisplayName("cuadre: la consulta de saldo informa lo que dice el libro, no la cache atrasada")
     void consultaDelLibro() {
         cacheDice("9999.00");
-        var lectura = new LecturaDeSaldo(new Datos(dsl), new CuentaBilleteraRepositorio(), Reloj.delSistema());
+        var lectura = new LecturaDeSaldo(
+                new Datos(dsl),
+                new CuentaBilleteraRepositorio(),
+                new bo.aportaya.nucleofinanciero.infraestructura.ExtractoRepositorio(),
+                Reloj.delSistema());
         var salida = transaccion.execute(t -> lectura.ejecutar(origen, ctx));
         assertThat(salida.disponible().toString()).isEqualTo("100.00");
         assertThat(salida.titularId()).isEqualTo(usuario);

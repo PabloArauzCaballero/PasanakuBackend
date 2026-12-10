@@ -1,0 +1,35 @@
+rutas distintas que usa el frontend: 171 · con contrato: 153 · sin contrato: 18
+  [conocida] DELETE /identidad/tutoriales/progreso/{x}  (progreso de tutoriales en servidor: sin operación en identidad.yaml (ADR-045))
+  [NUEVA] GET /cuentas-bancarias/{x}/verificacion-operador  (apps/backoffice/src/app/rutas/cumplimiento/cuentas-destino/cuenta-destino.pruebas.ts:11)
+  [conocida] GET /identidad/tutoriales/progreso  (progreso de tutoriales en servidor: sin operación en identidad.yaml (ADR-045))
+  [NUEVA] GET /sesiones/desafios  (apps/backoffice/src/app/rutas/cumplimiento/cuentas-destino/cuenta-destino.pruebas.ts:17, apps/backof)
+  [NUEVA] GET /sesiones/desafios/d1/verificacion  (apps/backoffice/src/app/rutas/cumplimiento/cuentas-destino/cuenta-destino.pruebas.ts:20, apps/backof)
+  [NUEVA] GET /{x}/importaciones/{x}  (apps/backoffice/src/app/rutas/publicidad/socios/dominio/importaciones.ts:29)
+  [NUEVA] POST /cuenta/recuperaciones/{x}/{x}  (apps/backoffice/src/app/rutas/acceso/dominio/cuenta.ts:86)
+  [conocida] POST /extraccion/exportaciones  (exportaciones: sin servicio `extraccion` en este repositorio)
+  [NUEVA] POST /{x}/cribado  (apps/backoffice/src/app/rutas/publicidad/socios/dominio/expedientes.ts:127)
+  [NUEVA] POST /{x}/cuenta-bancaria/verificacion  (apps/backoffice/src/app/rutas/publicidad/socios/dominio/cuenta-del-negocio.ts:28)
+  [NUEVA] POST /{x}/decision  (apps/backoffice/src/app/rutas/publicidad/socios/dominio/expedientes.ts:131)
+  [NUEVA] POST /{x}/documentos  (apps/backoffice/src/app/rutas/publicidad/socios/dominio/expedientes.ts:113)
+  [NUEVA] POST /{x}/importaciones  (apps/backoffice/src/app/rutas/publicidad/socios/dominio/importaciones.ts:24)
+  [NUEVA] POST /{x}/importaciones/{x}/confirmacion  (apps/backoffice/src/app/rutas/publicidad/socios/dominio/importaciones.ts:33)
+  [NUEVA] POST /{x}/importaciones/{x}/descarte  (apps/backoffice/src/app/rutas/publicidad/socios/dominio/importaciones.ts:38)
+  [NUEVA] POST /{x}/usuarios  (apps/backoffice/src/app/rutas/publicidad/socios/dominio/credenciales.ts:19)
+  [conocida] PUT /identidad/tutoriales/progreso/{x}  (progreso de tutoriales en servidor: sin operación en identidad.yaml (ADR-045))
+  [NUEVA] PUT /{x}/cuenta-bancaria  (apps/backoffice/src/app/rutas/publicidad/socios/dominio/cuenta-del-negocio.ts:24)
+FALLA · rutas que el frontend llama y ningún contrato declara (y no están en CONOCIDAS_SIN_CONTRATO):
+   - GET /cuentas-bancarias/{x}/verificacion-operador   apps/backoffice/src/app/rutas/cumplimiento/cuentas-destino/cuenta-destino.pruebas.ts:11
+   - GET /sesiones/desafios   apps/backoffice/src/app/rutas/cumplimiento/cuentas-destino/cuenta-destino.pruebas.ts:17, apps/backoffice/src/app/rutas/s
+   - GET /sesiones/desafios/d1/verificacion   apps/backoffice/src/app/rutas/cumplimiento/cuentas-destino/cuenta-destino.pruebas.ts:20, apps/backoffice/src/app/rutas/s
+   - GET /{x}/importaciones/{x}   apps/backoffice/src/app/rutas/publicidad/socios/dominio/importaciones.ts:29
+   - POST /cuenta/recuperaciones/{x}/{x}   apps/backoffice/src/app/rutas/acceso/dominio/cuenta.ts:86
+   - POST /{x}/cribado   apps/backoffice/src/app/rutas/publicidad/socios/dominio/expedientes.ts:127
+   - POST /{x}/cuenta-bancaria/verificacion   apps/backoffice/src/app/rutas/publicidad/socios/dominio/cuenta-del-negocio.ts:28
+   - POST /{x}/decision   apps/backoffice/src/app/rutas/publicidad/socios/dominio/expedientes.ts:131
+   - POST /{x}/documentos   apps/backoffice/src/app/rutas/publicidad/socios/dominio/expedientes.ts:113
+   - POST /{x}/importaciones   apps/backoffice/src/app/rutas/publicidad/socios/dominio/importaciones.ts:24
+   - POST /{x}/importaciones/{x}/confirmacion   apps/backoffice/src/app/rutas/publicidad/socios/dominio/importaciones.ts:33
+   - POST /{x}/importaciones/{x}/descarte   apps/backoffice/src/app/rutas/publicidad/socios/dominio/importaciones.ts:38
+   - POST /{x}/usuarios   apps/backoffice/src/app/rutas/publicidad/socios/dominio/credenciales.ts:19
+   - PUT /{x}/cuenta-bancaria   apps/backoffice/src/app/rutas/publicidad/socios/dominio/cuenta-del-negocio.ts:24
+FALLAS

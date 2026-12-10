@@ -8,6 +8,7 @@ import bo.aportaya.nucleofinanciero.aplicacion.ConsultarSaldo;
 import bo.aportaya.nucleofinanciero.aplicacion.LecturaDeSaldo;
 import bo.aportaya.nucleofinanciero.dominio.puertos.HechosDeOtrosServicios;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
+import bo.aportaya.nucleofinanciero.infraestructura.ExtractoRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.MovimientoBilleteraRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
@@ -39,8 +40,15 @@ class CU13BilleteraAjenaTest extends BaseDeBilletera {
         var cuentas = new CuentaBilleteraRepositorio();
         var hechos = Mockito.mock(HechosDeOtrosServicios.class);
         Mockito.when(hechos.comprometidoEnPozos(Mockito.any(), Mockito.any())).thenReturn(Optional.empty());
-        saldos = new ConsultarSaldo(new LecturaDeSaldo(datos, cuentas, Reloj.delSistema()), hechos);
-        movimientos = new ConsultarMovimientosBilletera(datos, cuentas, new MovimientoBilleteraRepositorio(), 50);
+        saldos = new ConsultarSaldo(
+                new LecturaDeSaldo(datos, cuentas, new ExtractoRepositorio(), Reloj.delSistema()), hechos);
+        movimientos = new ConsultarMovimientosBilletera(
+                datos,
+                cuentas,
+                new MovimientoBilleteraRepositorio(),
+                new ExtractoRepositorio(),
+                Reloj.delSistema(),
+                50);
     }
 
     private static String codigo(Throwable e) {
@@ -67,8 +75,8 @@ class CU13BilleteraAjenaTest extends BaseDeBilletera {
         UUID cuenta = fixtura.billetera(ana, "ESTANDAR", new BigDecimal("10.00"));
         UUID operador = fixtura.usuario();
 
-        var saldo = transaccion.execute(t -> saldos.ejecutar(cuenta, operadorDe(operador), true));
-        var lista = transaccion.execute(t -> movimientos.ejecutar(cuenta, 5, operadorDe(operador), true));
+        var saldo = transaccion.execute(t -> saldos.ejecutar(cuenta, operadorDe(operador), true, "10.0.0.9"));
+        var lista = transaccion.execute(t -> movimientos.ejecutar(cuenta, 5, operadorDe(operador), true, "10.0.0.9"));
 
         assertThat(saldo.cuentaId()).isEqualTo(cuenta);
         assertThat(lista.cuentaId()).isEqualTo(cuenta);
@@ -100,5 +108,77 @@ class CU13BilleteraAjenaTest extends BaseDeBilletera {
                 .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU13-01"));
         assertThatThrownBy(() -> transaccion.execute(t -> movimientos.ejecutar(cuenta, 5, contextoDe(beto), false)))
                 .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU13-01"));
+    }
+
+    private int lecturasAjenas(UUID consultor, UUID afectado) {
+        return ((Number) dsl.fetchValue(
+                        """
+                        SELECT count(*) FROM comun.registro_acceso_datos
+                         WHERE usuario_consultor_id = ? AND usuario_afectado_id = ?
+                           AND tipo_dato = 'HISTORIAL_PAGOS' AND operacion = 'LECTURA'
+                        """,
+                        consultor,
+                        afectado))
+                .intValue();
+    }
+
+    @Test
+    @DisplayName(
+            "rls: D9 correcto: la lectura de saldo y de movimientos de OTRA persona deja un rastro por lectura, con el origen y sin importes; la propia no deja ninguno")
+    void laLecturaAjenaDejaRastro() {
+        UUID ana = fixtura.usuario();
+        UUID cuenta = fixtura.billetera(ana, "ESTANDAR", new BigDecimal("10.00"));
+        UUID operador = fixtura.usuario();
+
+        transaccion.execute(t -> saldos.ejecutar(cuenta, contextoDe(ana), false, "10.0.0.1"));
+        transaccion.execute(t -> movimientos.ejecutar(cuenta, 5, contextoDe(ana), false, "10.0.0.1"));
+        assertThat(lecturasAjenas(ana, ana)).isZero();
+
+        transaccion.execute(t -> saldos.ejecutar(cuenta, operadorDe(operador), true, "10.0.0.9"));
+        assertThat(lecturasAjenas(operador, ana)).isEqualTo(1);
+        transaccion.execute(t -> movimientos.ejecutar(cuenta, 5, operadorDe(operador), true, "10.0.0.9"));
+        assertThat(lecturasAjenas(operador, ana)).isEqualTo(2);
+
+        String filas = (String) dsl.fetchValue(
+                """
+                SELECT string_agg(row_to_json(r)::text, ' ') FROM comun.registro_acceso_datos r
+                 WHERE usuario_consultor_id = ? AND usuario_afectado_id = ?
+                """,
+                operador,
+                ana);
+        assertThat(filas).contains("10.0.0.9").contains("CU-13").doesNotContain("10.00");
+    }
+
+    @Test
+    @DisplayName(
+            "rls: D9 limite: una lectura ajena sin origen de la peticion no se sirve y no deja fila (sin rastro no se lee)")
+    void sinOrigenNoSeLee() {
+        UUID ana = fixtura.usuario();
+        UUID cuenta = fixtura.billetera(ana, "ESTANDAR", new BigDecimal("10.00"));
+        UUID operador = fixtura.usuario();
+
+        assertThatThrownBy(() -> transaccion.execute(t -> saldos.ejecutar(cuenta, operadorDe(operador), true, null)))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() ->
+                        transaccion.execute(t -> movimientos.ejecutar(cuenta, 5, operadorDe(operador), true, " ")))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThat(lecturasAjenas(operador, ana)).isZero();
+    }
+
+    @Test
+    @DisplayName(
+            "rls: D9 invalido: la lectura ajena rechazada (sin permiso, o cuenta inexistente) no deja rastro de una lectura que no ocurrio")
+    void laLecturaRechazadaNoDejaRastro() {
+        UUID ana = fixtura.usuario();
+        UUID cuenta = fixtura.billetera(ana, "ESTANDAR", new BigDecimal("10.00"));
+        UUID operador = fixtura.usuario();
+
+        assertThatThrownBy(() ->
+                        transaccion.execute(t -> saldos.ejecutar(cuenta, operadorDe(operador), false, "10.0.0.9")))
+                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU13-01"));
+        assertThatThrownBy(() -> transaccion.execute(
+                        t -> movimientos.ejecutar(UUID.randomUUID(), 5, operadorDe(operador), true, "10.0.0.9")))
+                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU13-01"));
+        assertThat(lecturasAjenas(operador, ana)).isZero();
     }
 }
