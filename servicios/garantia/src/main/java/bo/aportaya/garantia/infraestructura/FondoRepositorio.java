@@ -122,6 +122,23 @@ public class FondoRepositorio {
                 == 1;
     }
 
+    /** F3.S3.M3 · lo que el moroso devuelve al fondo: sube el saldo disponible y el total recuperado. */
+    public boolean acreditarRecuperacion(DSLContext dsl, UUID fondoId, Dinero monto, int versionLeida) {
+        return dsl.update(DSL.table(DSL.name("garantia", "fondo_garantia")))
+                        .set(
+                                DSL.field("saldo_disponible", BigDecimal.class),
+                                DSL.field("saldo_disponible", BigDecimal.class).plus(monto.monto()))
+                        .set(
+                                DSL.field("total_recuperado", BigDecimal.class),
+                                DSL.field("total_recuperado", BigDecimal.class).plus(monto.monto()))
+                        .set(DSL.field("version", Integer.class), versionLeida + 1)
+                        .where(DSL.field("id", UUID.class)
+                                .eq(fondoId)
+                                .and(DSL.field("version", Integer.class).eq(versionLeida)))
+                        .execute()
+                == 1;
+    }
+
     /** Lo que cada participante aporto al fondo: la base del reparto al cerrarlo. */
     public List<Aportante> aportantes(DSLContext dsl, UUID fondoId, Moneda moneda) {
         return dsl.fetch(

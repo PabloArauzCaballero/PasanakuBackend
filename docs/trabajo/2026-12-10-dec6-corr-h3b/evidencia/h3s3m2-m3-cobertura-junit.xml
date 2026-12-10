@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.garantia.CUCoberturaAutomaticaTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-10T01:40:23.394Z" hostname="vm" time="9.155">
+  <properties/>
+  <testcase name="concurrencia real · ocho coberturas simultaneas de la misma obligacion dejan un solo efecto y el saldo nunca queda negativo" classname="bo.aportaya.garantia.CUCoberturaAutomaticaTest" time="1.127"/>
+  <testcase name="limite · saldo igual a la cuota cubre y deja el fondo en cero; gracia que vence hoy aun no cubre; la misma obligacion dos veces deja un solo efecto" classname="bo.aportaya.garantia.CUCoberturaAutomaticaTest" time="0.31"/>
+  <testcase name="correcto · vencida la gracia, el fondo cubre la cuota: saldo 1000 → 500, cobertura APLICADA, deuda subrogada con el fondo y asientos en el evento" classname="bo.aportaya.garantia.CUCoberturaAutomaticaTest" time="0.335"/>
+  <testcase name="subrogacion · lo que paga el moroso se imputa primero a la deuda con el fondo; el excedente va a la cuota; el mismo pago dos veces no abona dos veces" classname="bo.aportaya.garantia.CUCoberturaAutomaticaTest" time="0.431"/>
+  <testcase name="sin saldo · no se cubre: cobertura RECHAZADA con motivo FONDO_SIN_SALDO, el fondo y las deudas intactos; con saldo nuevo el reintento la aplica" classname="bo.aportaya.garantia.CUCoberturaAutomaticaTest" time="0.313"/>
+  <testcase name="invalido · importe cero o negativo, moneda distinta a la del fondo y grupo sin fondo se rechazan sin escribir nada" classname="bo.aportaya.garantia.CUCoberturaAutomaticaTest" time="0.272"/>
+  <system-out><![CDATA[01:40:23.452 [Test worker] INFO org.testcontainers.images.PullPolicy -- Image pull policy will be performed by: DefaultPullPolicy()
+01:40:23.455 [Test worker] INFO org.testcontainers.utility.ImageNameSubstitutor -- Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+01:40:23.476 [Test worker] INFO org.testcontainers.DockerClientFactory -- Testcontainers version: 1.21.4
+01:40:23.667 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Loaded org.testcontainers.dockerclient.UnixSocketClientProviderStrategy from ~/.testcontainers.properties, will try it first
+01:40:24.006 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Found Docker environment with local Unix socket (unix:///var/run/docker.sock)
+01:40:24.009 [Test worker] INFO org.testcontainers.DockerClientFactory -- Docker host IP address is localhost
+01:40:24.027 [Test worker] INFO org.testcontainers.DockerClientFactory -- Connected to docker: 
+  Server Version: 29.9.3
+  API Version: 1.56
+  Operating System: Ubuntu 24.04.5 LTS
+  Total Memory: 16087 MB
+01:40:24.117 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Creating container for image: testcontainers/ryuk:0.12.0
+01:40:24.125 [Test worker] INFO org.testcontainers.utility.RegistryAuthLocator -- Failure when attempting to lookup auth config. Please ignore if you don't have images in an authenticated registry. Details: (dockerImageName: testcontainers/ryuk:0.12.0, configFile: /root/.docker/config.json, configEnv: DOCKER_AUTH_CONFIG). Falling back to docker-java default behaviour. Exception message: Status 404: No config supplied. Checked in order: /root/.docker/config.json (file not found), DOCKER_AUTH_CONFIG (not set)
+01:40:24.247 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 is starting: 3deaf35f8254d8d4731c29e4190f08bfc77c48ae4d9c38439911e6c1c8b7ec52
+01:40:24.471 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 started in PT0.354071872S
+01:40:24.476 [Test worker] INFO org.testcontainers.utility.RyukResourceReaper -- Ryuk started - will monitor and terminate Testcontainers containers on JVM exit
+01:40:24.476 [Test worker] INFO org.testcontainers.DockerClientFactory -- Checking the system...
+01:40:24.476 [Test worker] INFO org.testcontainers.DockerClientFactory -- ✔︎ Docker server version should be at least 1.6.0
+01:40:24.477 [Test worker] INFO tc.postgres:16 -- Creating container for image: postgres:16
+01:40:24.770 [Test worker] INFO tc.postgres:16 -- Container postgres:16 is starting: 357fac8b987900d195379179c24e4b13b499e5909d68cb0aff31fdd0f80c6b85
+01:40:25.742 [Test worker] INFO tc.postgres:16 -- Container postgres:16 started in PT1.265265631S
+01:40:25.743 [Test worker] INFO tc.postgres:16 -- Container is started (JDBC URL: jdbc:postgresql://localhost:32776/pasanaku?loggerLevel=OFF)
+01:40:29.785 [Test worker] INFO org.jooq.Constants -- 
+                                      
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@  @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@  @@  @@    @@@@@@@@@@
+@@@@@@@@@@  @@@@  @@  @@    @@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@    @@  @@  @@@@  @@@@@@@@@@
+@@@@@@@@@@    @@  @@  @@@@  @@@@@@@@@@
+@@@@@@@@@@        @@  @  @  @@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@  @@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@  Thank you for using jOOQ 3.20.5 (Build date: 2025-06-11T08:25:54Z)
+                                      
+01:40:29.786 [Test worker] INFO org.jooq.Constants -- 
+
+jOOQ tip of the day: Need to frequently calculate the same expressions based on other columns from the same table? Many dialects support computed columns: https://www.jooq.org/doc/latest/manual/sql-building/column-expressions/computed-columns/
+
+01:40:29.977 [Test worker] WARN org.jooq.impl.DefaultExecuteContext.logVersionSupport -- Version mismatch         : Database version is older than what dialect POSTGRES supports: 16.16 (Debian 16.16-1.pgdg13+1). Consider https://www.jooq.org/download/support-matrix to see what jOOQ version and edition supports which RDBMS versions.
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

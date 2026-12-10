@@ -22,8 +22,8 @@
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | H3.S3.M1 | Aporte al fondo con la cuota: porcentaje por nivel (registro), asiento D caja custodia / H fondo del grupo, saldo leído del mayor | Ningún asiento toca cuentas de la empresa; nivel sin porcentaje se rechaza | `./gradlew :servicios:garantia:test --tests '*AporteAlFondoDelModeloATest'` | HECHO (3/3, `evidencia/h3s3m1-aporte-junit.xml`) |
-| H3.S3.M2 | Cobertura automática idempotente por obligación, con saldo verificado bajo bloqueo | Dos simultáneas = un efecto; sin saldo = RECHAZADA con motivo | `./gradlew :servicios:garantia:integrationTest --tests '*CoberturaAutomaticaTest'` | TODO |
-| H3.S3.M3 | Subrogación: deuda con el fondo; el pago se imputa primero a ella | La deuda existe y se ve; el pago la reduce antes que la cuota | `... --tests '*SubrogacionTest'` | TODO |
+| H3.S3.M2 | Cobertura automática idempotente por obligación, con saldo verificado bajo bloqueo | Dos simultáneas = un efecto; sin saldo = RECHAZADA con motivo | `./gradlew :servicios:garantia:integrationTest --tests '*CUCoberturaAutomaticaTest'` | HECHO (6/6, `evidencia/h3s3m2-m3-cobertura-junit.xml`) |
+| H3.S3.M3 | Subrogación: deuda con el fondo; el pago se imputa primero a ella | La deuda existe y se ve; el pago la reduce antes que la cuota | `... --tests '*CUCoberturaAutomaticaTest'` | HECHO (misma corrida, test `subrogacion`) |
 | H3.S3.M4 | Recargo por mora automático, anulable con contra-asiento, a favor del perjudicado | Nunca llega a cuentas de la empresa; reversa genera contra-asiento | `... --tests '*RecargoPorMoraTest'` | TODO |
 | H3.S3.M6 | Cierre del ciclo: devolución = aporte − parte del incobrable, desde el mayor; el fondo queda en cero | Suma devuelta + incobrable = saldo; sobrante cero | `... --tests '*CierreDelCicloTest'` | TODO |
 | H3.S3.M7 | Métrica de solvencia periódica con alerta publicada | Saldo bajo el umbral publica `fondo_en_alerta` una vez por evaluación | `... --tests '*SolvenciaPeriodicaTest'` | TODO |
