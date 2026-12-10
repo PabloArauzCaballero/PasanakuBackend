@@ -19,7 +19,7 @@
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | H1.S1.M1 | l3l5 H1.S1.M5 (DINERO-002): un alias homónimo no resuelve destino y la transferencia responde 422, nunca paga a un cualquiera | homónimos → 422 AP-CU12-02 sin llamar al caso de uso | `:servicios:nucleo-financiero:test --tests '*ResolverDestinoTest'` → verde, tres niveles | HECHO (3/0 + grupos 11/0, evidencia/H1S1M1-alias-homonimo.txt) |
-| H1.S1.M2 | l3l5 H1.S2.M13: disparo del sello al cerrar periodo/entrega/disolución (productor, consumidor idempotente, dueño apagado) | periodo cerrado queda sellado sin llamada manual; el mismo evento dos veces sella una vez | `:servicios:transparencia:integrationTest` dirigido | TODO |
+| H1.S1.M2 | l3l5 H1.S2.M13: disparo del sello al cerrar periodo/entrega/disolución (productor, consumidor idempotente, dueño apagado) | periodo cerrado queda sellado sin llamada manual; el mismo evento dos veces sella una vez | `:servicios:transparencia:integrationTest` dirigido | HECHO (para el CA del periodo; ENTREGA/DISOLUCION → l3l5 H1.S2.M14; evidencia/H1S1M2-sello-por-periodo.txt) |
 | H1.S1.M3 | l1 H1.S1.M16: partición mensual de `webhook_pasarela` + `webhook_clave` | partición vencida se suelta sin DELETE; el mismo aviso en otro mes es DUPLICADO | psql + `generar_ddl.py` + deriva | TODO |
 | H1.S1.M4 | l1 H2.S1.M3 / l2 H1.S2.M7 / dec3 H1.S1.M4 / l3l5 H1.S2.M12: DECISION_REQUIRED de negocio | simulación de tres niveles ya corrida; se registra a quién confirmar | doc | TODO |
 | H1.S1.M5 | Organizador profesional (D25) y aprobaciones eliminables: l3l5 H2.S1.M1/M2, l4l6 H2.S1.M1/M2/M3/M13 | triage con lo que sí se puede cerrar hoy | — | TODO |
