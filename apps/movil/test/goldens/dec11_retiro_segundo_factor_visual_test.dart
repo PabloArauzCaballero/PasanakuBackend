@@ -12,8 +12,7 @@ import 'cargar_fuentes_de_aplicacion.dart';
 const _cuenta = '11111111-1111-4111-8111-111111111111';
 const _destino = '22222222-2222-4222-8222-222222222222';
 final _ahora = DateTime.utc(2026, 12, 10, 12);
-const _evidencia =
-    '../../../../docs/trabajo/2026-12-10-dec11-lote8/evidencia/visual/';
+const _evidencia = 'imagenes/dec11_retiro/';
 
 class _Puerto implements PuertoCuentaDeRetiro {
   @override

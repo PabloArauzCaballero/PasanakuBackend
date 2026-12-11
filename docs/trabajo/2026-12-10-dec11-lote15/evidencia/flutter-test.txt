@@ -1,0 +1,6 @@
+Failing tests:
+  /home/user/wt/apps/movil/test/goldens/dec11_retiro_segundo_factor_visual_test.dart: retiro · codigo · claro · 360 dp · texto 130 %
+  /home/user/wt/apps/movil/test/goldens/dec11_retiro_segundo_factor_visual_test.dart: retiro · codigo · claro · 412 dp · texto 130 %
+  /home/user/wt/apps/movil/test/goldens/dec11_retiro_segundo_factor_visual_test.dart: retiro · codigo · claro · 600 dp · texto 130 %
+  /home/user/wt/apps/movil/test/goldens/dec11_retiro_segundo_factor_visual_test.dart: retiro · codigo · oscuro · 360 dp · texto 130 %
+  ... and 40 more

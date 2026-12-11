@@ -190,11 +190,11 @@ class GruposInvitacionesWebTest {
     }
 
     @Test
-    @DisplayName("401 sin sesion y 403 sin GRUPO_ADMINISTRAR: no llega al caso de uso")
+    @DisplayName("401 sin sesion y 403 para un rol ajeno al grupo: no llega al caso de uso")
     void sinSesionOSinPermiso() throws Exception {
         mvc.perform(post("/grupos/{g}/invitaciones/{i}/revocacion", GRUPO, INVITACION))
                 .andExpect(status().isUnauthorized());
-        revocar(Sesiones.como("PARTICIPANTE", "PARTICIPANTE")).andExpect(status().isForbidden());
+        revocar(Sesiones.como("SOPORTE", "SOPORTE")).andExpect(status().isForbidden());
         verify(cu69, never()).consultar(any(), any());
     }
 

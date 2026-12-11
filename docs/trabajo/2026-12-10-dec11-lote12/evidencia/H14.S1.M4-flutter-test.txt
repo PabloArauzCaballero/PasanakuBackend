@@ -1,0 +1,6 @@
+# H14.S1.M4 — flutter test completo de apps/movil (Flutter 3.44.8, Linux). Comando: flutter test -j 1 --timeout 60s --dart-define=PAGOS_DE_PRUEBA=true
+# commit base: 6774a2fca + goldens del retiro (segundo factor) generados en este Linux
+10:03 +2417 ~1: 1 skipped test.                                                                                         
+10:03 +2417 ~1: All other tests passed!                                                                                 
+rc=0
+--- corrida previa (sin los PNG dorados del retiro): 24 fallos, todos en test/goldens/dec11_retiro_segundo_factor_visual_test.dart (maestros nunca commiteados); clasificado DATA: se generaron con --update-goldens y se miraron (retiro-formulario-oscuro-360, retiro-codigoIncorrecto-claro-600)

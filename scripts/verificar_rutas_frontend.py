@@ -26,7 +26,6 @@ METODOS = ("get", "post", "put", "patch", "delete")
 
 # ruta usada -> por qué no tiene contrato todavía (a quién se le pide). Clave: "MÉTODO /ruta/{x}".
 CONOCIDAS_SIN_CONTRATO: dict[str, str] = {
-    "POST /extraccion/exportaciones": "exportaciones: sin servicio `extraccion` en este repositorio",
 }
 
 BASE_LOCAL = re.compile(r"const base = `\$\{[^}]+\}(/[^`]*)`")

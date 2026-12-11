@@ -67,6 +67,8 @@ frontend() {
   if [ "${ENTREGA_INSTALAR:-1}" = "1" ]; then paso instalar pesado yarn install --immutable; fi
   paso tokens pesado yarn workspace @aportaya/tokens build
   paso contenido-sitio pesado yarn workspace @aportaya/web contenido
+  # Los clientes Angular/Dart son generados y no se versionan: en un clon limpio hay que generarlos antes de los tipos.
+  paso clientes-openapi pesado "$RAIZ/gradlew" -p "$RAIZ" generateOpenApiClients --no-parallel -q
   paso simulado-build pesado yarn workspace @aportaya/simulado build
   paso simulado-tipos pesado bash -c "cd '$RAIZ/packages/simulado' && npx tsc -p tsconfig.json"
   paso simulado-lint pesado bash -c "cd '$RAIZ/packages/simulado' && npx eslint src scripts"
@@ -86,6 +88,14 @@ frontend() {
 }
 
 backend() {
+  # ENTREGA_BACKEND=ciclo (defecto en Linux): stack real por jars + guion del ciclo central por el gateway, contra dobles declarados
+  # de buzon, S3 y pasarelas. ENTREGA_BACKEND=tandas: el arranque por tandas de Docker Desktop (Windows, imagenes aportaya/*:test).
+  if [ "${ENTREGA_BACKEND:-$([ "$(uname -s)" = Linux ] && echo ciclo || echo tandas)}" = "ciclo" ]; then
+    paso backend-stack-ciclo-central bash "$RAIZ/despliegue/ensayos/ciclo_central_stack.sh"
+    paso backend-recorrido-ciclo-central "$PY" "$RAIZ/scripts/ciclo_central_recorrido.py"
+    paso backend-bajar bash "$RAIZ/despliegue/ensayos/ciclo_central_stack.sh" --bajar
+    return 0
+  fi
   # El stack completo NO entra en 4 GB de Docker Desktop: arranque_completo.sh lo levanta por tandas y se re-lanza solo bajo el guardián.
   paso backend-arranque-por-tandas env D3_MODO=tandas D3_ETIQUETA="entrega-$SELLO" bash "$RAIZ/despliegue/ensayos/arranque_completo.sh"
   paso backend-bajar bash "$RAIZ/despliegue/ensayos/bajar_entorno.sh"
