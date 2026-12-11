@@ -201,10 +201,12 @@ final class FixturaDeGrupos {
                      max_reenvios_por_hora, cooldown_reenvio_segundos, max_emisiones_por_dia,
                      canales_permitidos, exige_dispositivo_conocido, invalida_anteriores, vigente_desde)
                 VALUES (?, ?, 604800, 8, 3, 3, 60, 10,
-                        ARRAY['IN_APP','CORREO'], false, true, now())
+                        ARRAY['IN_APP','CORREO'], false, true, now() - (? * interval '1 microsecond'))
                 """,
                 politica,
-                proposito);
+                proposito,
+                // uq_politica_token_vigente_desde_proposito: dos pruebas concurrentes con el mismo now() chocaban.
+                java.util.concurrent.ThreadLocalRandom.current().nextLong(1_000_000_000L));
 
         UUID token = UUID.randomUUID();
         dsl.execute(
