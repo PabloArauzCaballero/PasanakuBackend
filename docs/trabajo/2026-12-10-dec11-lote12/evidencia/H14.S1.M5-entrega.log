@@ -1,29 +1,29 @@
 == [01] preflight
    -> PASS (1 s)
 == [02] instalar
-   -> PASS (11 s)
-== [03] tokens
-   -> PASS (1 s)
-== [04] contenido-sitio
-   -> PASS (0 s)
-== [05] clientes-openapi
    -> PASS (8 s)
+== [03] tokens
+   -> PASS (0 s)
+== [04] contenido-sitio
+   -> PASS (1 s)
+== [05] clientes-openapi
+   -> PASS (6 s)
 == [06] simulado-build
-   -> PASS (2 s)
+   -> PASS (1 s)
 == [07] simulado-tipos
    -> PASS (1 s)
 == [08] simulado-lint
    -> PASS (1 s)
 == [09] simulado-pruebas
-   -> PASS (4 s)
+   -> PASS (3 s)
 == [10] rutas-vs-contratos
-   -> FAIL (rc=1) (0 s)
+   -> PASS (0 s)
 == [11] backoffice-tipos
-   -> PASS (27 s)
+   -> PASS (24 s)
 == [12] backoffice-lint
    -> PASS (6 s)
 == [13] backoffice-pruebas
-   -> PASS (75 s)
+   -> PASS (69 s)
 == [14] backoffice-a11y
    -> PASS (40 s)
 == [15] web-tipos
@@ -31,15 +31,15 @@
 == [16] web-lint
    -> PASS (2 s)
 == [17] web-pruebas
-   -> PASS (8 s)
+   -> PASS (7 s)
 == [18] web-a11y
    -> PASS (5 s)
 == [19] aceptacion-mock
-   -> PASS (97 s)
+   -> PASS (91 s)
 == [20] backend-stack-ciclo-central
-   -> PASS (304 s)
+   -> PASS (271 s)
 == [21] backend-recorrido-ciclo-central
-   -> PASS (470 s)
+   -> PASS (461 s)
 == [22] backend-bajar
    -> PASS (12 s)
 Resumen: /tmp/limpio/entrega/RESUMEN.md
