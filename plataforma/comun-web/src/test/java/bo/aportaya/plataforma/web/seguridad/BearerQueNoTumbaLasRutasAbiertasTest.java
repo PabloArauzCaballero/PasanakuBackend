@@ -29,10 +29,14 @@ class BearerQueNoTumbaLasRutasAbiertasTest {
     @BeforeEach
     void preparar() {
         LoQueEstaAbierto abierto = mock(LoQueEstaAbierto.class);
-        when(abierto.abierta(any())).thenAnswer(i -> RUTA_ABIERTA.equals(((MockHttpServletRequest) i.getArgument(0)).getRequestURI()));
+        when(abierto.abierta(any()))
+                .thenAnswer(i -> RUTA_ABIERTA.equals(((MockHttpServletRequest) i.getArgument(0)).getRequestURI()));
         JwtDecoder decodificador = token -> {
             if ("vigente".equals(token)) {
-                return Jwt.withTokenValue(token).header("alg", "none").subject("u").build();
+                return Jwt.withTokenValue(token)
+                        .header("alg", "none")
+                        .subject("u")
+                        .build();
             }
             throw new BadJwtException("vencido o revocado");
         };
