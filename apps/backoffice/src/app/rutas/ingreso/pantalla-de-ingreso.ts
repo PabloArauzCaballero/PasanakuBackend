@@ -12,7 +12,6 @@ import type { ErrorTraducido } from '../../nucleo/errores'
 import { Sesion } from '../../nucleo/sesion'
 import { crearAutenticar, huellaDeEstaPestana } from './dominio/cu04-autenticar'
 import { leerIdentificador } from './dominio/identificador'
-import { SimboloDeMarca } from '../../layout/simbolo-de-marca'
 import { PanelDeMarca } from './panel-de-marca'
 
 type Paso = 'credencial' | 'codigo'
@@ -34,7 +33,7 @@ const MENSAJE_CREDENCIAL = 'El correo, el teléfono o la contraseña no coincide
 @Component({
   selector: 'ap-pantalla-de-ingreso',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, Boton, Campo, CampoContrasena, CampoOTP, Icono, PanelDeMarca, RouterLink, SimboloDeMarca],
+  imports: [Alerta, Boton, Campo, CampoContrasena, CampoOTP, Icono, PanelDeMarca, RouterLink],
   template: `
     <main>
       <ap-panel-de-marca />
@@ -42,7 +41,7 @@ const MENSAJE_CREDENCIAL = 'El correo, el teléfono o la contraseña no coincide
       <section class="lado" aria-labelledby="titulo-ingreso">
         <div class="tarjeta">
           <div class="cabecera">
-            <ap-simbolo-de-marca class="simbolo" />
+            <img class="simbolo" src="marca/isotipo-aporteo.png" alt="" width="48" height="48" decoding="async" />
             <p class="ceja">{{ paso() === 'credencial' ? 'Acceso de operadores' : 'Segundo factor' }}</p>
             <h1 id="titulo-ingreso">{{ paso() === 'credencial' ? 'Bienvenido de vuelta' : 'Confirmá que sos vos' }}</h1>
             <p class="bajada">
@@ -105,7 +104,8 @@ const MENSAJE_CREDENCIAL = 'El correo, el teléfono o la contraseña no coincide
       border: var(--borde-fino) solid var(--border); border-radius: var(--r-xl); background: var(--surface);
       box-shadow: var(--sombra-2); animation: aparecer .45s cubic-bezier(.2, .8, .2, 1) both;
     }
-    .simbolo { --tamano-simbolo: 3rem; margin-bottom: var(--s3); }
+    /* El isotipo de Aporteo con su verde, como el ícono de la app: el blanco no se leería sobre la tarjeta clara. */
+    .simbolo { display: block; width: 3rem; height: 3rem; margin-bottom: var(--s3); border-radius: var(--r-md); }
     .ceja { margin: 0; font: var(--t-etiqueta); letter-spacing: .06em; text-transform: uppercase; color: var(--brand-texto); }
     h1 { margin: 0; font: var(--t-titulo-1); letter-spacing: -.01em; color: var(--text); }
     .bajada { margin: 0; font: var(--t-cuerpo); color: var(--text-2); }

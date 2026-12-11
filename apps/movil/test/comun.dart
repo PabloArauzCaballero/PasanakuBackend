@@ -196,6 +196,27 @@ Future<void> asentar(WidgetTester tester) async {
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 250));
   await tester.pumpAndSettle();
+  await precargarImagenesDeMarca(tester);
+}
+
+/// El logo y el isotipo de Aporteo son imágenes del paquete de diseño: leer el recurso
+/// es E/S real, que el reloj falso del test no avanza. Sin precargarlas, el golden las
+/// muestra o no según si otro test del mismo archivo ya las había dejado en la caché.
+Future<void> precargarImagenesDeMarca(WidgetTester tester) async {
+  final contexto = tester.binding.rootElement;
+  if (contexto == null) return;
+  await tester.runAsync(() async {
+    for (final ruta in const [
+      'assets/marca/logo_aporteo.png',
+      'assets/marca/isotipo_aporteo.png',
+    ]) {
+      await precacheImage(
+        AssetImage(ruta, package: 'aportaya_diseno'),
+        contexto,
+      );
+    }
+  });
+  await tester.pump();
 }
 
 /// H6.S1: los importes se escriben con el teclado propio (`TecladoNumerico`), no con
