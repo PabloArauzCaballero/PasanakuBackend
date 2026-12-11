@@ -5,6 +5,7 @@ import { Boton } from '@aportaya/ui/boton/boton'
 import { Campo } from '@aportaya/ui/campo/campo'
 import { CampoContrasena } from '@aportaya/ui/campo-contrasena/campo-contrasena'
 import { CampoOTP } from '@aportaya/ui/campo-otp/campo-otp'
+import { enfocarPrimerCampoAlCambiar } from '@aportaya/ui/foco/foco'
 import { Icono } from '@aportaya/ui/icono/icono'
 import { EntradaAutenticacionPlataformaEnum, FactorPresentadoTipoEnum } from 'clientes/angular/identidad'
 import type { ErrorTraducido } from '../../nucleo/errores'
@@ -121,11 +122,11 @@ const MENSAJE_CREDENCIAL = 'El correo, el teléfono o la contraseña no coincide
 })
 export class PantallaDeIngreso {
   private readonly autenticar = crearAutenticar()
-  private readonly sesion = inject(Sesion)
-  private readonly router = inject(Router); private readonly route = inject(ActivatedRoute)
+  private readonly sesion = inject(Sesion); private readonly router = inject(Router); private readonly route = inject(ActivatedRoute)
   private readonly huella = huellaDeEstaPestana()
 
   protected readonly paso = signal<Paso>('credencial')
+  protected readonly foco = enfocarPrimerCampoAlCambiar(this.paso) // WCAG 2.4.3: el foco no se pierde al cambiar de paso
   protected readonly identificador = signal(''); protected readonly credencial = signal(''); protected readonly codigo = signal('')
   protected readonly enviando = signal(false)
   protected readonly error = signal<string | null>(null)
@@ -188,8 +189,7 @@ export class PantallaDeIngreso {
   }
 
   private pedirCodigo(): void {
-    this.codigo.set('')
-    this.paso.set('codigo')
+    this.codigo.set(''); this.paso.set('codigo')
   }
 
   /** `volverA` solo si es una ruta interna real (regla `frontend-security`: nunca una URL externa). */
