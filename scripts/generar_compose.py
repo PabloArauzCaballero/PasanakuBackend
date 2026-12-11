@@ -299,6 +299,9 @@ DE_DESARROLLO = {
     # D31 · tope del piloto: en desarrollo sin tope practico (los recorridos y el volumen crean muchos grupos y personas).
     "PILOTO_MAX_GRUPOS": "100000",
     "PILOTO_MAX_PERSONAS": "100000",
+    # F1.L4.M13 · alta sin enumeracion: en desarrollo sin espera artificial; el tope de avisos al dueño es el de siempre.
+    "IDENTIDAD_PISO_RESPUESTA_MS": "0",
+    "IDENTIDAD_TOPE_AVISOS_ALTA_AJENA": "3",
     "APORTES_PASARELA_PROVEEDOR": "QR_INTEROP",
     # aportes (R-GRP-20) · abre la cuota 1 de cada cupo cuando grupos emite grupo_iniciado: ENCENDIDO.
     # Sin el, ningun grupo puede sortear (AP-CU60-11: la cuota 1 nunca llega a PAGADO).
@@ -579,6 +582,10 @@ DE_ENTORNO = {
     # la variable de entorno; 0 = pausa de altas.
     "PILOTO_MAX_GRUPOS": "${PILOTO_MAX_GRUPOS:-10}",
     "PILOTO_MAX_PERSONAS": "${PILOTO_MAX_PERSONAS:-100}",
+    # F1.L4.M13 · el alta y el codigo de correo tardan lo mismo exista o no la cuenta (piso de respuesta, en ms) y el dueño
+    # recibe como mucho este numero de avisos por dia.
+    "IDENTIDAD_PISO_RESPUESTA_MS": "${IDENTIDAD_PISO_RESPUESTA_MS:-800}",
+    "IDENTIDAD_TOPE_AVISOS_ALTA_AJENA": "${IDENTIDAD_TOPE_AVISOS_ALTA_AJENA:-3}",
     "APORTES_PASARELA_PROVEEDOR": "${APORTES_PASARELA_PROVEEDOR:-QR_INTEROP}",
     "GRUPO_INICIADO_CONSUMO_HABILITADO": "${GRUPO_INICIADO_CONSUMO_HABILITADO:-true}",
     "SELLO_POR_PERIODO_CONSUMO_HABILITADO": "${SELLO_POR_PERIODO_CONSUMO_HABILITADO:-true}",
