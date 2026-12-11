@@ -130,6 +130,24 @@ Cómo activarlo: en Coolify, recurso del stack de TEST → variables → `CODIGO
 → redesplegar **solo** identidad. Cómo apagarlo: borrar la variable (o dejarla vacía) y redesplegar.
 El valor elegido se comparte por el canal del equipo, nunca en el repositorio ni en un PR.
 
+## Operador de TEST con código por correo (D39, 2026-12-11)
+
+Pablo entra al backoffice de TEST con **correo y clave** y recibe el segundo factor **por correo**, porque en TEST no hay SMS
+(decisión D39, supuesto a confirmar con Pablo). Producción sigue con TOTP (R-SEG-10).
+
+**Antes de promover a TEST (PR «dec11 lote22»):**
+
+1. En Coolify, cargar `IDENTIDAD_FACTOR_CORREO_OPERADOR=true` (variable de identidad; opcional, `:-false` por omisión).
+2. Aplicar el esquema: cambió la función `fn_seg_sesion_operador_exige_mfa` (`docs/Restricciones.md`, `sql/40_reglas/restricciones.sql`;
+   `CREATE OR REPLACE`, reversible volviendo a la versión anterior). Sin ese cambio la base rechaza la sesión del operador sin TOTP.
+3. Crear `/opt/aportaya/operador-pablo.txt` (fuera del repo, `chmod 600`) con `OPERADOR_CORREO`, `OPERADOR_NOMBRES`, `OPERADOR_APELLIDOS`,
+   `OPERADOR_CLAVE` (16+ caracteres) y correr, tras `sembrar_test.sh`:
+   `bash -s < despliegue/ensayos/sembrar_operador_test.sh` (idempotente; `--estado`, `--retirar`).
+
+El interruptor solo se enciende con perfil `local`/`test`: con cualquier perfil productivo se ignora aunque la variable esté en `true`.
+El código llega por el mismo correo de verificación que usa el participante (AP-CU04-10), y el step-up de operador (altas y actos de
+gobierno) también lo admite.
+
 ## Cuentas sintéticas de prueba en TEST (2026-10-11)
 
 El alta normal no sirve para probar en TEST: exige el código de seis dígitos que llega por
