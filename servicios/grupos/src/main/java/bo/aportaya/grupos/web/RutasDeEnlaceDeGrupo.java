@@ -13,6 +13,7 @@ import bo.aportaya.grupos.web.generado.modelo.EntradaSolicitudPorEnlace;
 import bo.aportaya.grupos.web.generado.modelo.SalidaEnlaceDelGrupo;
 import bo.aportaya.grupos.web.generado.modelo.SalidaSolicitudPorEnlace;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
+import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import java.math.BigDecimal;
@@ -52,6 +53,7 @@ abstract class RutasDeEnlaceDeGrupo extends RutasDeInvitacion {
 
     @Override
     @Permiso("GRUPO_ADMINISTRAR")
+    @PermisoAlternativo({"PARTICIPANTE"})
     public ResponseEntity<SalidaEnlaceDelGrupo> generarEnlaceDelGrupo(UUID grupoId) {
         Traza.marcarCasoDeUso("CU-69", grupoId.toString());
         var g = enlacesDeGrupo.generar(grupoId, sesion.actual());
@@ -63,6 +65,7 @@ abstract class RutasDeEnlaceDeGrupo extends RutasDeInvitacion {
 
     @Override
     @Permiso("GRUPO_ADMINISTRAR")
+    @PermisoAlternativo({"PARTICIPANTE"})
     public ResponseEntity<Void> anularEnlaceDelGrupo(UUID grupoId) {
         Traza.marcarCasoDeUso("CU-69", grupoId.toString());
         enlacesDeGrupo.anular(grupoId, sesion.actual());

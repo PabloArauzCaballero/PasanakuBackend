@@ -92,6 +92,7 @@ abstract class RutasDelGrupo extends RutasDeEnlaceDeGrupo {
      */
     @Override
     @Permiso("GRUPO_ADMINISTRAR")
+    @PermisoAlternativo({"PARTICIPANTE"})
     public ResponseEntity<bo.aportaya.grupos.web.generado.modelo.GrupoIniciado> iniciarGrupo(
             UUID grupoId, UUID idempotencyKey) {
         Traza.marcarCasoDeUso("CU-69", grupoId.toString());

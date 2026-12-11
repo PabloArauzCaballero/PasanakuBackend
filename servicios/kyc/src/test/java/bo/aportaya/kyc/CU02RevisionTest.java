@@ -280,6 +280,16 @@ class CU02RevisionTest {
         assertThat(delRechazo.get("nivelKyc").asText()).isEqualTo("NINGUNO");
         assertThat(avisos(AvisoDeVerificacionResuelta.TIPO, vAprobada)).isEqualTo(1);
         assertThat(avisos(AvisoDeVerificacionResuelta.TIPO, vRechazada)).isEqualTo(1);
+        // El documento se resuelve con el expediente (el cotejo de titularidad solo cuenta uno APROBADO): aprobar lo aprueba,
+        // rechazar nunca lo aprueba (este expediente rechazado no declaro documento); y el hash del documento aprobado ya es el que el cotejo lee.
+        assertThat(estadoDelDocumento(aprobado)).isEqualTo("APROBADA");
+        assertThat(new bo.aportaya.kyc.infraestructura.RegistroRepositorio().hashDelDocumento(dsl, aprobado)).isPresent();
+        assertThat(new bo.aportaya.kyc.infraestructura.RegistroRepositorio().hashDelDocumento(dsl, rechazado)).isEmpty();
+    }
+
+    private static String estadoDelDocumento(UUID usuario) {
+        return dsl.fetchValue("SELECT estado FROM kyc.documento_identidad WHERE usuario_id = ?", usuario)
+                .toString();
     }
 
     private static String aviso(UUID verificacion) {

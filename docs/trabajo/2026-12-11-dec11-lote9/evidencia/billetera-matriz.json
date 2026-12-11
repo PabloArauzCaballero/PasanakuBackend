@@ -1,0 +1,226 @@
+[
+ {
+  "ruta": "/operacion/billetera/c232edf0-c1b5-4603-b0d7-a3cbdbacf475",
+  "urlFinal": "/operacion/billetera/c232edf0-c1b5-4603-b0d7-a3cbdbacf475",
+  "cargaHttp": [],
+  "cargaConsola": [],
+  "celdas": [
+   {
+    "vista": "390",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Billetera del titular",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "390",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Billetera del titular",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Billetera del titular",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Billetera del titular",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Billetera del titular",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Billetera del titular",
+    "http": [],
+    "consola": []
+   }
+  ]
+ },
+ {
+  "ruta": "/operacion/billetera/cdcb5ecf-76cb-44ec-8d68-1eb0612b156e",
+  "urlFinal": "/operacion/billetera/cdcb5ecf-76cb-44ec-8d68-1eb0612b156e",
+  "cargaHttp": [],
+  "cargaConsola": [],
+  "celdas": [
+   {
+    "vista": "390",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Billetera del titular",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "390",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Billetera del titular",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Billetera del titular",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Billetera del titular",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Billetera del titular",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Billetera del titular",
+    "http": [],
+    "consola": []
+   }
+  ]
+ },
+ {
+  "ruta": "/operacion/billetera/b69b7f16-d6aa-44fe-940d-d4ee9acbcccf",
+  "urlFinal": "/operacion/billetera/b69b7f16-d6aa-44fe-940d-d4ee9acbcccf",
+  "cargaHttp": [],
+  "cargaConsola": [],
+  "celdas": [
+   {
+    "vista": "390",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Billetera del titular",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "390",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Billetera del titular",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Billetera del titular",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Billetera del titular",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Billetera del titular",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Billetera del titular",
+    "http": [],
+    "consola": []
+   }
+  ]
+ },
+ {
+  "ruta": "/operacion/billetera/30837a70-f5e4-4705-afea-ce24244f91d4",
+  "urlFinal": "/operacion/billetera/30837a70-f5e4-4705-afea-ce24244f91d4",
+  "cargaHttp": [],
+  "cargaConsola": [],
+  "celdas": [
+   {
+    "vista": "390",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Billetera del titular",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "390",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Billetera del titular",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Billetera del titular",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Billetera del titular",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Billetera del titular",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Billetera del titular",
+    "http": [],
+    "consola": []
+   }
+  ]
+ }
+]

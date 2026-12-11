@@ -249,6 +249,7 @@ public class Consultas {
                 || datos.conContexto(ctx, dsl -> consultas.esAdministradorDelGrupo(dsl, grupoId, ctx.usuarioId()));
     }
 
+    @Transactional(readOnly = true)
     public Optional<PaqueteDeSorteo> paqueteDelSorteo(UUID sorteoId, ContextoSesion ctx) {
         return datos.conContexto(ctx, dsl -> consultas.paqueteDelSorteo(dsl, sorteoId));
     }

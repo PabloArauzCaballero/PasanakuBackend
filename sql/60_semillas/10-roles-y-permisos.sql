@@ -187,6 +187,7 @@ INSERT INTO rol_permiso (rol_id, permiso_id) VALUES
   ((SELECT id FROM rol WHERE codigo = 'ORGANIZADOR'), (SELECT id FROM permiso WHERE codigo = 'GRUPO_ADMINISTRAR')),
   ((SELECT id FROM rol WHERE codigo = 'ORGANIZADOR'), (SELECT id FROM permiso WHERE codigo = 'BILLETERA_VER')),
   ((SELECT id FROM rol WHERE codigo = 'ORGANIZADOR'), (SELECT id FROM permiso WHERE codigo = 'BILLETERA_OPERAR')),
+  ((SELECT id FROM rol WHERE codigo = 'PARTICIPANTE'), (SELECT id FROM permiso WHERE codigo = 'GRUPO_CREAR')),
   ((SELECT id FROM rol WHERE codigo = 'PARTICIPANTE'), (SELECT id FROM permiso WHERE codigo = 'BILLETERA_VER')),
   ((SELECT id FROM rol WHERE codigo = 'PARTICIPANTE'), (SELECT id FROM permiso WHERE codigo = 'BILLETERA_OPERAR')),
   ((SELECT id FROM rol WHERE codigo = 'CONTABILIDAD'), (SELECT id FROM permiso WHERE codigo = 'CONTABILIDAD_ERP_CERRAR')),
