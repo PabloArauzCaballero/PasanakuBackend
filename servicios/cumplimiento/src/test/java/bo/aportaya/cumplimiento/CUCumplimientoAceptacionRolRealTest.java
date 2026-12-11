@@ -26,7 +26,10 @@ class CUCumplimientoAceptacionRolRealTest extends BaseDeCumplimiento {
 
     @AfterEach
     void limpiar() {
-        dslFixtura.execute("DELETE FROM cumplimiento.aceptacion_contrato");
+        // La aceptacion es append-only (R-AUD-16): la limpieza de la prueba la saltea igual que
+        // CU05AceptacionAppendOnlyTest.
+        dslFixtura.execute(
+                "DO $$ BEGIN SET LOCAL session_replication_role = replica; DELETE FROM cumplimiento.aceptacion_contrato; END $$");
         dslFixtura.execute("DELETE FROM cumplimiento.contrato_adhesion");
         fixtura.borrarTarifarios();
     }
@@ -40,25 +43,32 @@ class CUCumplimientoAceptacionRolRealTest extends BaseDeCumplimiento {
         ContextoSesion ctx = contexto();
         comoServicio(() -> contratoCU.ejecutar(EntradaAceptacion.simple(ctx.usuarioId(), contrato, 3), ctx));
 
-        int[] leidasYTocadas = transaccion.execute(e -> {
+        int leidas = transaccion.execute(e -> {
             dsl.execute("SET LOCAL ROLE svc_cumplimiento");
             dsl.fetch(
                     "SELECT set_config('app.usuario_id', ?, true), set_config('app.rol', 'PARTICIPANTE', true)",
                     ctx.usuarioId().toString());
-            int leidas = dsl.fetchValue(
+            return dsl.fetchValue(
                                     "SELECT count(*)::int FROM cumplimiento.aceptacion_contrato WHERE usuario_id = ?",
                                     ctx.usuarioId())
                             instanceof Number n
                     ? n.intValue()
                     : -1;
-            int tocadas = dsl.execute(
-                    "UPDATE cumplimiento.aceptacion_contrato SET version_aceptada = 9 WHERE usuario_id = ?",
-                    ctx.usuarioId());
-            return new int[] {leidas, tocadas};
         });
+        assertThat(leidas).as("lee su aceptacion").isEqualTo(1);
 
-        assertThat(leidasYTocadas[0]).as("lee su aceptacion").isEqualTo(1);
-        assertThat(leidasYTocadas[1]).as("filas que su UPDATE toca").isZero();
+        // F1.L4.M24 (R-AUD-16): la aceptacion es append-only; el rol del servicio ni siquiera tiene UPDATE, asi que el
+        // titular no la reescribe por ningun camino (es mas fuerte que la politica de fila de F1.L4.M08).
+        assertThatThrownBy(() -> transaccion.execute(e -> {
+                    dsl.execute("SET LOCAL ROLE svc_cumplimiento");
+                    dsl.fetch(
+                            "SELECT set_config('app.usuario_id', ?, true), set_config('app.rol', 'PARTICIPANTE', true)",
+                            ctx.usuarioId().toString());
+                    return dsl.execute(
+                            "UPDATE cumplimiento.aceptacion_contrato SET version_aceptada = 9 WHERE usuario_id = ?",
+                            ctx.usuarioId());
+                }))
+                .hasMessageContaining("permission denied");
         assertThatThrownBy(() -> transaccion.execute(e -> {
                     dsl.execute("SET LOCAL ROLE svc_cumplimiento");
                     dsl.fetch(
