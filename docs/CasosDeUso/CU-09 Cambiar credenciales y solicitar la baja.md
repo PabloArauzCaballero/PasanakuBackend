@@ -364,6 +364,19 @@ Dado un operador con la marca de cambio de clave pendiente
 Cuando cambia su clave con la actual correcta
 Entonces la marca queda en falso y la clave nueva rige
 Y todas sus sesiones, incluida la actual, quedan cerradas
+
+Dado un operador recien dado de alta sin credencial
+Cuando abre su invitacion, elige su clave y confirma el TOTP
+Entonces nace su credencial
+Y el enlace queda usado
+
+Dado un operador sin credencial
+Cuando abre su invitacion con una clave debil
+Entonces no se consume el enlace ni se crea credencial
+
+Dado un enlace vencido, falso o de otro proposito
+Cuando se intenta completar el primer acceso
+Entonces no se crea credencial y se responde lo mismo
 ```
 
 ## Ver también

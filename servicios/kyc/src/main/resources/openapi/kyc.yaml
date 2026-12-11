@@ -13,7 +13,7 @@
 openapi: 3.1.0
 info:
   title: kyc
-  version: 1.0.0
+  version: 1.1.0   # 1.1.0 = F1.L4.M13 (aditivo, interno): `titularId` opcional en DisponibilidadDeDocumento · F1.L4.M20: 409 AP-CU01-08 en subirDocumento (antes 422) y recaptura que abre una verificacion nueva
   description: >-
     Servicio kyc: el expediente de identidad (documento, fotos, verificacion y revision humana) y el
     borrador del alta. Un caso de uso = una operacion, con el codigo CU en el operationId.
@@ -211,6 +211,14 @@ paths:
               schema: { $ref: '#/components/schemas/ArchivoDelExpediente' }
         '403':
           description: No es la persona ni presenta el token de su alta (idéntico exista o no el usuario)
+        '409':
+          description: >-
+            F1.L4.M20 (1.1.0): el expediente ya tiene decision (APROBADA, RECHAZADA o VENCIDA) y la evidencia no se
+            reemplaza: AP-CU01-08, antes 422. La foto anterior queda intacta. Para rehacerla, la persona abre una
+            verificacion NUEVA con `POST /usuarios/{usuarioId}/verificacion` (una recaptura).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
   /usuarios/{usuarioId}/documento/fecha-expiracion:
@@ -324,7 +332,8 @@ paths:
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
           # AP-CU01-03 CUENTA_YA_EXISTE (detalle.campo = documento)
           # AP-CU01-07 DOCUMENTO_VENCIDO · AP-CU01-10 sin fecha de vencimiento
-          # AP-CU01-12 VERIFICACION_YA_INICIADA: la cuenta ya tiene su verificacion
+          # AP-CU01-12 VERIFICACION_YA_INICIADA: la cuenta ya tiene su verificacion en curso o aprobada. Con la mas
+          # reciente RECHAZADA o VENCIDA y ninguna abierta, abre una verificacion NUEVA (recaptura, F1.L4.M20).
 
   /usuarios/{usuarioId}/titularidad/verificacion:
     post:
@@ -693,6 +702,14 @@ components:
       required: [disponible]
       properties:
         disponible: { type: boolean }
+        titularId:
+          type: string
+          format: uuid
+          nullable: true
+          description: >-
+            Solo si `disponible` es false: quien tiene el documento, para que identidad le AVISE por su canal
+            verificado del intento de alta (F1.L4.M13). Es de uso interno (identidad de servicio): nunca se
+            devuelve a la app ni se escribe en un log. Aditivo, no rompe a los consumidores previos.
     DocumentoDelAlta:
       type: object
       additionalProperties: false

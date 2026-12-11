@@ -24,16 +24,23 @@ import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
  *
  * <p><b>Firma, vencimiento y sesion viva</b> (GU-15, ADR-030): a los validadores de siempre
  * ({@code exp}/{@code nbf} con su tolerancia) se suma {@link ValidadorDeRevocacion}, que
- * rechaza el token de una sesion que identidad ya cerro aunque no haya vencido.
+ * rechaza el token de una sesion que identidad ya cerro aunque no haya vencido, y {@link ValidadorDeEmisorYAudiencia}, que
+ * rechaza el token que no emitio identidad o que va dirigido a otro servicio (F1.L4.M15).
  */
 @Configuration
 public class ConfiguracionDelDecodificador {
 
     @Bean
     public JwtDecoder decodificador(
-            @Value("${aportaya.jwt.jwks-uri}") String jwksUri, ValidadorDeRevocacion revocacion) {
+            @Value("${aportaya.jwt.jwks-uri}") String jwksUri,
+            @Value("${aportaya.jwt.emisor:aportaya-identidad}") String emisor,
+            @Value("${aportaya.jwt.audiencia:aportaya-${spring.application.name:}}") String audiencia,
+            ValidadorDeRevocacion revocacion) {
         NimbusJwtDecoder decodificador = NimbusJwtDecoder.withJwkSetUri(jwksUri).build();
-        decodificador.setJwtValidator(JwtValidators.createDefaultWithValidators(List.of(revocacion)));
+        // F1.L4.M15: ademas de firma, vencimiento y sesion viva, el token tiene que ser de identidad y PARA este
+        // servicio.
+        decodificador.setJwtValidator(JwtValidators.createDefaultWithValidators(
+                List.of(new ValidadorDeEmisorYAudiencia(emisor, audiencia), revocacion)));
         return decodificador;
     }
 }

@@ -41,8 +41,8 @@ BEGIN
     EXECUTE format(
       'CREATE TABLE IF NOT EXISTS comun.bitacora_evento_%s PARTITION OF comun.bitacora_evento FOR VALUES FROM (%L) TO (%L)',
       to_char(d + (i || ' month')::interval, 'YYYYMM'),
-      d + (i || ' month')::interval,
-      d + ((i + 1) || ' month')::interval);
+      (d + (i || ' month')::interval) AT TIME ZONE 'UTC',
+      (d + ((i + 1) || ' month')::interval) AT TIME ZONE 'UTC');
   END LOOP;
 END $$;
 

@@ -1,0 +1,33 @@
+# H5.S1.M3 · contracción de las tablas del organizador profesional en TEST (autorizada por Pablo, decisión 7, 2026-12-10)
+
+## 1. Respaldo previo, probado restaurándolo
+respaldo_previo_pase910_20261210T2050Z.dump (/opt/aportaya/respaldos, 600)
+tablas origen=500 restaurada=500 filas origen=24941 restaurada=24941 · diferencias: ninguna
+organizador.contrato_organizador 3 · organizador.requisito_habilitacion 14
+
+## 2. Aplicación (autodespliegue de test d6789a813, sql/aplicar.sql)
+NOTICE:  F2.L4.M01 contract: requiere_doble_aprobacion y ck_retiro_doble_aprobacion quitados de nucleo_financiero.orden_retiro
+NOTICE:  H3.S8.M3 contract exencion_comision: 0 filas
+NOTICE:  H3.S8.M3 contract exencion_comision: tarifas.exencion_comision eliminada (0 filas)
+NOTICE:  H5.S1.M3 contract decision_habilitacion: 0 filas (se borran)
+NOTICE:  H5.S1.M3 contract solicitud_organizador: 0 filas (se borran)
+NOTICE:  H5.S1.M3 contract diligencia_reforzada_comprobada: 0 filas (se borran)
+NOTICE:  H5.S1.M3 contract requisito_habilitacion: 14 filas (se borran)
+NOTICE:  H5.S1.M3 contract capacitacion_organizador: 0 filas (se borran)
+NOTICE:  H5.S1.M3 contract contrato_organizador: 3 filas (se borran)
+NOTICE:  H5.S1.M3 contract decision_habilitacion: organizador.decision_habilitacion eliminada
+NOTICE:  H5.S1.M3 contract solicitud_organizador: organizador.solicitud_organizador eliminada
+NOTICE:  H5.S1.M3 contract diligencia_reforzada_comprobada: organizador.diligencia_reforzada_comprobada eliminada
+NOTICE:  H5.S1.M3 contract requisito_habilitacion: organizador.requisito_habilitacion eliminada
+NOTICE:  H5.S1.M3 contract capacitacion_organizador: organizador.capacitacion_organizador eliminada
+NOTICE:  H5.S1.M3 contract contrato_organizador: organizador.contrato_organizador eliminada
+
+## 3. Después
+0 tablas retiradas que siguen existiendo
+0 triggers tg_grupo_contrato_organizador
+
+## 4. El camino que las usaba sigue andando (recorrido A/B por Kong, misma base ya contraída)
+crear grupo 202 · tarifa congelada · grupo abierto · invitar 201 · consultar 200 · aceptar 201 · participación en la base 1
+
+## Reversa
+pg_restore de las seis tablas desde el respaldo y CONTRAER_H5S1M3 = False.

@@ -1,5 +1,6 @@
 package bo.aportaya.identidad.aplicacion;
 
+import bo.aportaya.identidad.dominio.PerfilDeAcceso;
 import bo.aportaya.identidad.dominio.PermisosEfectivos;
 import bo.aportaya.identidad.dominio.PuedeAutenticarse;
 import bo.aportaya.identidad.infraestructura.AccesosRepositorio;
@@ -67,6 +68,16 @@ public class EmitirAcceso {
         // fila es lo que impide que emitir un token para otro sea posible por descuido.
         var ctx = ContextoSesion.de(usuarioId, rol, new Traza(UUID.randomUUID().toString()));
 
+        // F1.L4.M09: «operador» (BACKOFFICE) solo si algun rol vigente justifica ver datos de otras personas; un
+        // operador de
+        // publicidad abre sesion con rol OPERADOR, que las politicas de fila NO tratan como privilegiado.
+        String rolDeSesion = "BACKOFFICE".equals(rol)
+                ? datos.conContexto(
+                                ctx, dsl -> usuarios.perfilDe(dsl, usuarioId).tieneAccesoADatosAjenos())
+                        ? rol
+                        : PerfilDeAcceso.ROL_DE_OPERADOR_SIN_DATOS
+                : rol;
+
         List<String> permisos = datos.conContexto(ctx, dsl -> {
             // Los permisos del catalogo y, ademas, el codigo de cada rol vigente: hay endpoints
             // que exigen el rol por nombre.
@@ -81,7 +92,8 @@ public class EmitirAcceso {
                 dsl -> PuedeAutenticarse.conAlcanceRestringido(
                         usuarios.estadoDe(dsl, usuarioId),
                         usuarios.perfilDe(dsl, usuarioId).esOperador()));
-        var emitido = emisor.emitir(usuarioId, rol, permisos, nivelDiligencia, dispositivo, sesionId, restringida);
+        var emitido =
+                emisor.emitir(usuarioId, rolDeSesion, permisos, nivelDiligencia, dispositivo, sesionId, restringida);
         return new Acceso(emitido.token(), emitido.expiraEn(), permisos);
     }
 

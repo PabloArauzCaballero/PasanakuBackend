@@ -91,9 +91,4 @@ class VerificacionCorreoException implements Exception {
   final String? trazaId;
   final String? codigo;
   final String? campo;
-
-  /// AP-CU01-03 sobre el correo: ese correo ya tiene una cuenta que no es un alta a
-  /// medias (activa, en revisión, bloqueada…). Lo que corresponde es iniciar
-  /// sesión, no retomar (`SolicitarVerificacionCorreo` en el servidor).
-  bool get cuentaExistente => codigo == 'AP-CU01-03' && campo == 'correo';
 }

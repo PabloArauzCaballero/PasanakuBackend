@@ -18,10 +18,9 @@ import '../comun.dart';
 
 /// Retomar el alta con solo el correo (pedido de Pablo, 2026-12-03). El servidor
 /// está simulado con el adaptador de Dio (doble declarado, regla 65): el contrato es
-/// `POST /usuarios/verificaciones/correo` (`identidad.yaml`), que corta con
-/// AP-CU01-03 `detalle.campo=correo` si el correo ya tiene una cuenta que no es un
-/// alta a medias (`SolicitarVerificacionCorreo.java`). Falta verificarlo contra el
-/// servicio `identidad` real (sin Docker en el contenedor de esta sesión).
+/// `POST /usuarios/verificaciones/correo` (`identidad.yaml` 2.2.0), que ya NO distingue un correo con cuenta de uno
+/// libre (F1.L4.M13: misma respuesta, y al dueño se le avisa). Falta verificarlo contra el servicio `identidad` real
+/// (sin Docker en el contenedor de esta sesión).
 const _correo = 'persona.sintetica@example.invalid';
 const _ruta = '/usuarios/verificaciones/correo';
 
@@ -53,20 +52,21 @@ void main() {
   }
 
   group('VerificacionCorreoException conserva código y campo', () {
-    test('correcto: correo con cuenta → cuentaExistente', () async {
+    test('correcto: el rechazo conserva código, campo y traza', () async {
       final (:c, :adaptador) = preparar();
       final e = await rechazo(adaptador, c, {
-        'codigo': 'AP-CU01-03',
-        'mensaje': 'Ya hay una cuenta con ese correo.',
+        'codigo': 'AP-CU01-09',
+        'mensaje': 'Ese código no coincide.',
         'trazaId': 't-cuenta',
-        'detalle': {'campo': 'correo'},
+        'detalle': {'campo': 'codigo'},
       });
-      expect(e.cuentaExistente, isTrue);
+      expect(e.codigo, 'AP-CU01-09');
+      expect(e.campo, 'codigo');
       expect(e.trazaId, 't-cuenta');
     });
 
-    test('límite: el mismo código sobre otro campo no es «cuenta con ese '
-        'correo»', () async {
+    test('límite: un servidor anterior que aún responde AP-CU01-03 no cambia '
+        'el camino: es un rechazo más, con su código y su campo', () async {
       final (:c, :adaptador) = preparar();
       final e = await rechazo(adaptador, c, {
         'codigo': 'AP-CU01-03',
@@ -74,7 +74,8 @@ void main() {
         'trazaId': 't-tel',
         'detalle': {'campo': 'telefono'},
       });
-      expect(e.cuentaExistente, isFalse);
+      expect(e.codigo, 'AP-CU01-03');
+      expect(e.campo, 'telefono');
     });
 
     test('inválido: tope de códigos (AP-CU01-08) no se confunde', () async {
@@ -84,7 +85,6 @@ void main() {
         'mensaje': 'Alcanzaste el límite de códigos por hora.',
         'trazaId': 't-tope',
       });
-      expect(e.cuentaExistente, isFalse);
       expect(e.codigo, 'AP-CU01-08');
       expect(e.mensaje, isNotEmpty);
     });

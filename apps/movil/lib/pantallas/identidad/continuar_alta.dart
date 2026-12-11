@@ -20,11 +20,6 @@ abstract final class TextosContinuarAlta {
       'confirmarlo, seguís donde quedaste con lo que ya cargaste. La '
       'contraseña la elegís al final.';
   static const enviarCodigo = 'Enviarme el código';
-  static const cuentaExistenteTitulo = 'Ese correo ya tiene una cuenta';
-  static const cuentaExistenteDetalle =
-      'Tu registro con ese correo ya está terminado. Entrá con tu correo y tu '
-      'contraseña.';
-  static const iniciarSesion = 'Iniciar sesión';
   static const claveAlFinalTitulo = 'Antes del contrato, tu contraseña';
   static const claveAlFinalDetalle =
       'Mientras el registro estaba a medias no guardamos tu contraseña. Elegí '

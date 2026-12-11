@@ -117,6 +117,7 @@ GRANT SELECT ON ALL TABLES IN SCHEMA comun TO rol_auditor;
 -- Append-only: ni el rol dueño puede editar. La base rechaza; el
 -- analisis estatico solo adelanta el fallo (invariante 5).
 REVOKE UPDATE, DELETE ON garantia.abono_recuperacion FROM svc_garantia;
+REVOKE UPDATE, DELETE ON cumplimiento.aceptacion_contrato FROM svc_cumplimiento;
 REVOKE UPDATE, DELETE ON cumplimiento.acta_comite FROM svc_cumplimiento;
 REVOKE UPDATE, DELETE ON grupos.alta_grupo FROM svc_grupos;
 REVOKE UPDATE, DELETE ON nucleo_financiero.asiento_contable FROM svc_nucleo_financiero;
@@ -154,6 +155,7 @@ REVOKE UPDATE, DELETE ON tarifas.devengo_comision FROM svc_tarifas;
 REVOKE UPDATE, DELETE ON inversiones.devengo_dpf FROM svc_inversiones;
 REVOKE UPDATE, DELETE ON nucleo_financiero.discrepancia_proveedor FROM svc_nucleo_financiero;
 REVOKE UPDATE, DELETE ON inversiones.distribucion_interes FROM svc_inversiones;
+REVOKE UPDATE, DELETE ON cumplimiento.envio_regulatorio FROM svc_cumplimiento;
 REVOKE UPDATE, DELETE ON erp.estado_financiero_generado FROM svc_erp;
 REVOKE UPDATE, DELETE ON conversaciones.evento_conversacion FROM svc_conversaciones;
 REVOKE UPDATE, DELETE ON transparencia.evento_reputacion FROM svc_transparencia;
@@ -164,6 +166,7 @@ REVOKE UPDATE, DELETE ON identidad.evidencia_step_up_consumida FROM svc_identida
 REVOKE UPDATE, DELETE ON entregas.evidencia_step_up_entrega FROM svc_entregas;
 REVOKE UPDATE, DELETE ON erp.factura_proveedor FROM svc_erp;
 REVOKE UPDATE, DELETE ON publicidad.factura_publicidad FROM svc_publicidad;
+REVOKE UPDATE, DELETE ON kyc.foto_expediente FROM svc_kyc;
 REVOKE UPDATE, DELETE ON entregas.historial_estado_entrega FROM svc_entregas;
 REVOKE UPDATE, DELETE ON garantia.historial_estado_incumplimiento FROM svc_garantia;
 REVOKE UPDATE, DELETE ON identidad.historial_estado_medida_cuenta FROM svc_identidad;
@@ -172,6 +175,7 @@ REVOKE UPDATE, DELETE ON aportes.historial_estado_reembolso FROM svc_aportes;
 REVOKE UPDATE, DELETE ON aportes.historial_estado_webhook FROM svc_aportes;
 REVOKE UPDATE, DELETE ON publicidad.impresion_anuncio FROM svc_publicidad;
 REVOKE UPDATE, DELETE ON auditoria.indicador_kpi FROM svc_auditoria;
+REVOKE UPDATE, DELETE ON identidad.intento_validacion_token FROM svc_identidad;
 REVOKE UPDATE, DELETE ON transparencia.logro_de_grupo FROM svc_transparencia;
 REVOKE UPDATE, DELETE ON nucleo_financiero.movimiento_billetera FROM svc_nucleo_financiero;
 REVOKE UPDATE, DELETE ON nucleo_financiero.movimiento_contable FROM svc_nucleo_financiero;

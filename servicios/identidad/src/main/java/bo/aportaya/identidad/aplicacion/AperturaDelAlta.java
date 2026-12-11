@@ -54,6 +54,7 @@ public class AperturaDelAlta {
     private final VerificacionCorreoRepositorio verificacionesCorreo;
     private final PoliticaDeClave politica;
     private final int maximoDePersonasDelPiloto;
+    private final AvisoDeAltaAjena avisos;
 
     public AperturaDelAlta(
             Datos datos,
@@ -68,7 +69,9 @@ public class AperturaDelAlta {
             @Value("${identidad.clave.largo-minimo:8}") int largoMinimoDeClave,
             @Value("${identidad.clave.no-se-repiten:5}") int clavesQueNoSeRepiten,
             // D31: tope del piloto, de configuracion (aportaya.piloto.max-personas). 0 = pausa de altas.
-            @Value("${aportaya.piloto.max-personas}") int maximoDePersonasDelPiloto) {
+            @Value("${aportaya.piloto.max-personas}") int maximoDePersonasDelPiloto,
+            // F1.L4.M13: cuantos avisos de «alguien intento abrir una cuenta con tus datos» recibe una persona por dia.
+            @Value("${aportaya.identidad.aviso-alta-ajena.tope-por-dia:3}") int topeDeAvisosPorDia) {
         if (maximoDePersonasDelPiloto < 0) {
             throw new IllegalStateException("aportaya.piloto.max-personas no puede ser negativo");
         }
@@ -81,24 +84,40 @@ public class AperturaDelAlta {
         this.hasheador = hasheador;
         this.verificacionesCorreo = verificacionesCorreo;
         this.politica = new PoliticaDeClave(largoMinimoDeClave, clavesQueNoSeRepiten);
+        this.avisos = new AvisoDeAltaAjena(outbox, reloj, topeDeAvisosPorDia);
     }
 
     /**
-     * Lo que se pregunta ANTES de ir a kyc, en el mismo orden que antes del corte: el telefono rechaza primero. Devuelve
-     * la cuenta incompleta que se retoma, si la hay, para que su propio documento no cuente como repetido.
+     * Lo que se pregunta ANTES de ir a kyc. Devuelve la cuenta incompleta que se retoma, si la hay, para que su propio
+     * documento no cuente como repetido, y quien tiene ya ese telefono. F1.L4.M13: NO rechaza: que el telefono ya tenga
+     * cuenta no se le dice a quien escribe (la respuesta es la misma), se le avisa al dueno.
      */
     @Transactional(readOnly = true)
-    public UUID antesDelDocumento(EntradaRegistro entrada, ContextoSesion ctx) {
+    public Previo antesDelDocumento(EntradaRegistro entrada, ContextoSesion ctx) {
         return datos.conContexto(ctx, dsl -> {
             UUID incompletoExistente =
                     entrada.correo() != null ? registros.usuarioIncompletoPorCorreo(dsl, entrada.correo()) : null;
-            exigirTelefonoLibre(dsl, entrada, incompletoExistente);
-            return incompletoExistente;
+            return new Previo(
+                    incompletoExistente,
+                    registros.usuarioPorTelefono(dsl, entrada.telefonoE164(), incompletoExistente));
         });
     }
 
+    /** Lo de antes del documento: la cuenta incompleta que se retoma y el dueno del telefono, si ya hay uno. */
+    public record Previo(UUID incompletoExistente, java.util.Optional<UUID> duenioDelTelefono) {}
+
+    /** Lo que ya sabe el alta de otros duenos (telefono, documento) al llegar a la transaccion. */
+    public record Choques(java.util.Set<UUID> duenios, boolean documentoRepetido) {
+        public static Choques ninguno() {
+            return new Choques(java.util.Set.of(), false);
+        }
+    }
+
+    /** La apertura: lo que se le responde a la persona y si fue un alta de verdad o el SENUELO (F1.L4.M13). */
+    public record Apertura(SalidaRegistro salida, boolean senuelo) {}
+
     @Transactional
-    public SalidaRegistro abrir(EntradaRegistro entrada, ContextoSesion ctx) {
+    public Apertura abrir(EntradaRegistro entrada, ContextoSesion ctx, Choques previos) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         boolean conDocumento = entrada.documento() != null;
         return datos.conContexto(ctx, dsl -> {
@@ -107,16 +126,19 @@ public class AperturaDelAlta {
             // que es lo unico que le permite corregirlo o ir a recuperar el acceso.
             UUID incompletoExistente =
                     entrada.correo() != null ? registros.usuarioIncompletoPorCorreo(dsl, entrada.correo()) : null;
-            exigirTelefonoLibre(dsl, entrada, incompletoExistente);
-            // El documento repetido ya lo rechazo kyc antes de esta transaccion (CU01RegistrarUsuario).
-            if (entrada.correo() != null
+            // F1.L4.M13: telefono, correo y documento ya registrados NO se rechazan aca: se junta a sus duenos para
+            // avisarles y la persona recibe la respuesta de un alta libre (mas abajo, tras las MISMAS validaciones).
+            java.util.Set<UUID> duenios = new java.util.LinkedHashSet<>(previos.duenios());
+            registros
+                    .usuarioPorTelefono(dsl, entrada.telefonoE164(), incompletoExistente)
+                    .ifPresent(duenios::add);
+            boolean correoRepetido = entrada.correo() != null
                     && incompletoExistente == null
-                    && registros.correoYaRegistrado(dsl, entrada.correo())) {
-                throw new ErrorDeNegocio(
-                        CodigoError.de(1, 3),
-                        "Ya hay una cuenta con ese correo. Usa otro o recupera el acceso.",
-                        Map.of("campo", "correo"));
+                    && registros.correoYaRegistrado(dsl, entrada.correo());
+            if (correoRepetido) {
+                registros.usuarioPorCorreo(dsl, entrada.correo()).ifPresent(duenios::add);
             }
+            boolean hayChoque = previos.documentoRepetido() || correoRepetido || !duenios.isEmpty();
             if (entrada.aceptaContratos().isEmpty()) {
                 throw new ErrorDeNegocio(CodigoError.de(1, 4), "Hace falta aceptar el contrato para abrir la cuenta.");
             }
@@ -145,6 +167,19 @@ public class AperturaDelAlta {
             // Elegir el correo sin dar un correo dejaria a la persona esperando algo
             // que nunca se envio.
             entrada.canalVerificacion().exigirDestino(entrada.correo());
+
+            if (hayChoque) {
+                if (entrada.canalVerificacion() == CanalDeVerificacion.CORREO) {
+                    if (entrada.verificacionCorreoId() == null) {
+                        throw new ErrorDeNegocio(CodigoError.de(1, 11), "Confirma tu correo antes de crear la cuenta.");
+                    }
+                    // La MISMA comprobacion que la de un alta de verdad, sin vincular a nadie: con usuario nulo el
+                    // UPDATE es un no-op que solo cuenta la fila si el codigo fue confirmado para ESE correo.
+                    verificacionesCorreo.vincularAlAlta(
+                            dsl, entrada.verificacionCorreoId(), entrada.correo(), null, ahora);
+                }
+                return new Apertura(senuelo(dsl, entrada, ctx, duenios, conDocumento), true);
+            }
 
             AperturaDeCuenta apertura =
                     conDocumento ? AperturaDeCuenta.PENDIENTE_VERIFICACION : AperturaDeCuenta.INCOMPLETO_KYC;
@@ -212,8 +247,28 @@ public class AperturaDelAlta {
                             Map.of("usuarioId", usuario.toString(), "nivelSolicitado", nivelSolicitado),
                             UUID.fromString(ctx.traza().id())));
 
-            return new SalidaRegistro(usuario, apertura);
+            return new Apertura(new SalidaRegistro(usuario, apertura), false);
         });
+    }
+
+    /**
+     * F1.L4.M13 · el alta que no se hace. Misma validacion (arriba), mismo trabajo caro (el hash de la clave, que es lo
+     * que mas tarda) y la misma respuesta que un alta libre: un identificador que no existe y el estado que habria
+     * tenido. No se escribe NADA de la persona; a cada dueno se le avisa por su canal verificado, con tope. Nada de esto
+     * se loguea (ni el dato ni de quien es).
+     */
+    private SalidaRegistro senuelo(
+            org.jooq.DSLContext dsl,
+            EntradaRegistro entrada,
+            ContextoSesion ctx,
+            java.util.Set<UUID> duenios,
+            boolean conDocumento) {
+        hasheador.hashear(entrada.contrasena());
+        Arrays.fill(entrada.contrasena(), '\0');
+        UUID correlacion = UUID.fromString(ctx.traza().id());
+        duenios.forEach(duenio -> avisos.avisar(dsl, duenio, correlacion));
+        return new SalidaRegistro(
+                ids.nuevo(), conDocumento ? AperturaDeCuenta.PENDIENTE_VERIFICACION : AperturaDeCuenta.INCOMPLETO_KYC);
     }
 
     /**
@@ -223,15 +278,6 @@ public class AperturaDelAlta {
     @Transactional
     public boolean volverAIncompleto(UUID usuarioId, ContextoSesion ctx) {
         return datos.conContexto(ctx, dsl -> registros.volverAIncompletoSiPendiente(dsl, usuarioId));
-    }
-
-    private void exigirTelefonoLibre(org.jooq.DSLContext dsl, EntradaRegistro entrada, UUID incompletoExistente) {
-        if (registros.telefonoYaRegistradoPorOtro(dsl, entrada.telefonoE164(), incompletoExistente)) {
-            throw new ErrorDeNegocio(
-                    CodigoError.de(1, 3),
-                    "Ya hay una cuenta con ese telefono. Podes recuperar el acceso.",
-                    Map.of("campo", "telefono"));
-        }
     }
 
     private String mensajeDe(PoliticaDeClave.MotivoDeRechazo motivo) {

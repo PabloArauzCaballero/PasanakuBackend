@@ -20,8 +20,7 @@ public final class RecargoDeMora {
 
     public enum Tipo {
         FIJO,
-        PORCENTUAL,
-        PORCENTUAL_DIARIO
+        PORCENTUAL
     }
 
     /**
@@ -57,13 +56,15 @@ public final class RecargoDeMora {
                 switch (politica.tipo()) {
                     case FIJO -> Dinero.de(politica.valor(), montoOriginal.moneda());
                     case PORCENTUAL -> montoOriginal.por(politica.fraccion(), RoundingMode.HALF_UP);
-                    case PORCENTUAL_DIARIO ->
-                        montoOriginal.por(politica.fraccion().multiply(BigDecimal.valueOf(mora)), RoundingMode.HALF_UP);
                 };
 
         // El tope manda siempre: una deuda que crece sola hasta ser impagable no la
         // cobra nadie.
         Dinero recargo = bruto.esMayorQue(politica.tope()) ? politica.tope() : bruto;
+        // D34 · nunca mas que la cuota (art. 534). La tasa de 3 % mensual la sostiene la base (R-GRP-22), no el codigo.
+        if (recargo.esMayorQue(montoOriginal)) {
+            recargo = montoOriginal;
+        }
         return new Calculo(recargo, mora, severidad(mora, politica));
     }
 

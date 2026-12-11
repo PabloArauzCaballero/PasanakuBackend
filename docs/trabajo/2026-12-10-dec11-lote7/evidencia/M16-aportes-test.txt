@@ -1,0 +1,25 @@
+./gradlew :servicios:aportes:test --no-parallel  (APORTAYA_TEST_DB_URL = PostgreSQL 16 real, aplicar.sql nuevo) -> exit=0
+bo.aportaya.aportes.ArquitecturaTest 9 0 0 0
+bo.aportaya.aportes.WebhookParticionadoTest 13 0 0 0
+bo.aportaya.aportes.consumo.ConsumidorDeAportesNoAplicadosKafkaTest 3 0 0 0
+bo.aportaya.aportes.consumo.ConsumidorDeGrupoIniciadoKafkaTest 3 0 0 0
+bo.aportaya.aportes.consumo.ConsumidorDeTransaccionesReversadasKafkaTest 3 0 0 0
+bo.aportaya.aportes.consumo.PactoGrupoIniciadoTest 1 0 0 0
+bo.aportaya.aportes.consumo.PactoPeriodoAbiertoTest 2 0 0 0
+bo.aportaya.aportes.dominio.AplicacionDelPagoTardioTest 5 0 0 0
+bo.aportaya.aportes.dominio.ConciliacionTripartitaTest 6 0 0 0
+bo.aportaya.aportes.dominio.RecargoDeMoraTest 3 0 0 0
+bo.aportaya.aportes.dominio.RecaudoDelPeriodoTest 7 0 0 0
+bo.aportaya.aportes.dominio.TipoDeDisputaTest 1 0 0 0
+bo.aportaya.aportes.dominio.VencimientoDeObligacionTest 5 0 0 0
+bo.aportaya.aportes.dominio.VerificadorDeFirmaWebhookTest 12 0 0 0
+bo.aportaya.aportes.infraestructura.SecretoWebhookDeEntornoTest 2 0 0 0
+bo.aportaya.aportes.infraestructura.clientes.CalendarioDelPeriodoCaidaTest 6 0 0 0
+bo.aportaya.aportes.infraestructura.clientes.CalendarioDelPeriodoPorHttpTest 8 0 0 0
+bo.aportaya.aportes.infraestructura.clientes.ComisionDePasanakuPorHttpInvalidosTest 4 0 0 0
+bo.aportaya.aportes.infraestructura.clientes.ComisionDePasanakuPorHttpTest 5 0 0 0
+bo.aportaya.aportes.infraestructura.clientes.HechosDeGruposPorHttpTest 11 0 0 0
+bo.aportaya.aportes.infraestructura.pasarela.PasarelaConfiguracionTest 6 0 0 0
+bo.aportaya.aportes.infraestructura.pasarela.PasarelaSimuladaPerfilTest 5 0 0 0
+bo.aportaya.aportes.infraestructura.pasarela.simulada.InterpreteDeWebhookJsonTest 3 0 0 0
+bo.aportaya.aportes.infraestructura.pasarela.simulada.PasarelaSimuladaTest 8 0 0 0

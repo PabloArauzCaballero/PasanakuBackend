@@ -32,6 +32,7 @@ class BuscarPorTelefonoRepositorioTest {
     private static TransactionTemplate transaccion;
     private static FixturaDeIdentidad fixtura;
     private static BuscarPorTelefono busqueda;
+    private static BuscarPorTelefono conTope3;
 
     @BeforeAll
     static void armar() {
@@ -42,6 +43,8 @@ class BuscarPorTelefonoRepositorioTest {
         transaccion = new TransactionTemplate(TransaccionesDePrueba.gestor(fuente));
         fixtura = new FixturaDeIdentidad(dsl);
         busqueda = new BuscarPorTelefono(new Datos(dsl), new UsuarioRepositorio());
+        conTope3 = new BuscarPorTelefono(
+                new Datos(dsl), new UsuarioRepositorio(), bo.aportaya.plataforma.dominio.Reloj.delSistema(), 3);
     }
 
     private static ContextoSesion de(UUID usuario) {
@@ -53,9 +56,24 @@ class BuscarPorTelefonoRepositorioTest {
         return "+5917" + String.format("%07d", Math.abs(UUID.randomUUID().hashCode() % 10_000_000));
     }
 
+    /** Rastro sobre una PERSONA: la lectura de su fila. La fila de BUSQUEDA (afectado = el propio actor) cuenta intentos. */
     private static long rastro(UUID consultor) {
         return ((Number) dsl.fetchValue(
-                        "SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?", consultor))
+                        """
+                        SELECT count(*) FROM comun.registro_acceso_datos
+                        WHERE usuario_consultor_id = ? AND usuario_afectado_id <> usuario_consultor_id
+                        """,
+                        consultor))
+                .longValue();
+    }
+
+    private static long busquedas(UUID actor) {
+        return ((Number) dsl.fetchValue(
+                        """
+                        SELECT count(*) FROM comun.registro_acceso_datos
+                        WHERE usuario_consultor_id = ? AND operacion = 'BUSQUEDA'
+                        """,
+                        actor))
                 .longValue();
     }
 
@@ -107,5 +125,43 @@ class BuscarPorTelefonoRepositorioTest {
                 }))
                 .isInstanceOf(IllegalArgumentException.class);
         assertThat(rastro(organizador)).isZero();
+    }
+
+    @Test
+    @DisplayName(
+            "F1.L4.M19 · tope persistente por actor: la busqueda numero 4 de la hora se rechaza sin consultar nada, y otro actor no se ve afectado")
+    void topePorActor() {
+        UUID actor = fixtura.usuario(telefono());
+        UUID otro = fixtura.usuario(telefono());
+        String existente = telefono();
+        fixtura.usuario(existente);
+
+        for (int i = 0; i < 3; i++) {
+            transaccion.execute(s -> {
+                dsl.execute("SET LOCAL ROLE svc_identidad");
+                return conTope3.ejecutar("+59170000001", de(actor), "10.0.0.8"); // encuentre o no, cuenta
+            });
+        }
+        assertThat(busquedas(actor)).isEqualTo(3);
+
+        assertThatThrownBy(() -> transaccion.execute(s -> {
+                    dsl.execute("SET LOCAL ROLE svc_identidad");
+                    return conTope3.ejecutar(existente, de(actor), "10.0.0.8");
+                }))
+                .isInstanceOf(bo.aportaya.plataforma.dominio.ErrorDeNegocio.class)
+                .extracting(e -> ((bo.aportaya.plataforma.dominio.ErrorDeNegocio) e)
+                        .codigo()
+                        .valor())
+                .isEqualTo("AP-CU69-08");
+        // El rechazo no consulto ni dejo rastro sobre la persona que si existia.
+        assertThat(busquedas(actor)).isEqualTo(3);
+        assertThat(rastro(actor)).isZero();
+
+        var deOtro = transaccion.execute(s -> {
+            dsl.execute("SET LOCAL ROLE svc_identidad");
+            return conTope3.ejecutar(existente, de(otro), "10.0.0.9");
+        });
+        assertThat(deOtro).isPresent();
+        assertThat(busquedas(otro)).isEqualTo(1);
     }
 }

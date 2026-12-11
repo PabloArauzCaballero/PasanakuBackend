@@ -135,6 +135,13 @@ public class ControladorDeEnsayo {
         throw new ErrorDeNegocio(CodigoError.de(21, 3), "El aporte no cubre la obligacion.", Map.of("faltan", "35.00"));
     }
 
+    @GetMapping("/ensayo/conflicto-de-estado")
+    @Permiso("BILLETERA_VER")
+    public Salida conflictoDeEstado() {
+        throw new bo.aportaya.plataforma.dominio.ConflictoDeEstado(
+                CodigoError.de(21, 8), "El recurso ya esta resuelto.", Map.of("estado", "APROBADA"));
+    }
+
     @GetMapping("/ensayo/retirada")
     @Permiso("BILLETERA_VER")
     public Salida retirada() {

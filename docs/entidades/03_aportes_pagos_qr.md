@@ -522,7 +522,10 @@ antes de procesarla.
 **Para qué sirve (negocio).** Es el punto de entrada del dinero automático, y por
 eso es también el punto de mayor riesgo. Dos protecciones críticas:
 
-1. **`claveIdempotencia` es `UNIQUE`.** Las pasarelas reenvían el mismo evento —lo
+1. **`claveIdempotencia` es única, y la unicidad es GLOBAL** (proveedor + clave, entre meses): la
+   tabla está particionada por mes de `recibido_en` y retiene 24 meses (P-15), y un `UNIQUE` de una
+   tabla particionada tiene que incluir la columna de partición, así que la garantiza `webhook_clave`
+   (sin particionar). Las pasarelas reenvían el mismo evento —lo
    hacen sistemáticamente, por diseño, cuando no reciben confirmación a tiempo. Sin
    idempotencia, **un reintento del proveedor acredita el aporte dos veces**. Ese
    es el bug clásico que descuadra la bolsa y hace que alguien cobre de más.
@@ -537,6 +540,20 @@ proveedor, lo que vale es lo que él mandó, no lo que el sistema entendió.
 **Por qué debe existir.** Sin persistir los webhooks, un fallo de procesamiento
 pierde el evento para siempre y el pago nunca se acredita. Con la tabla, se
 reintenta (`intentosProcesamiento`) o se manda a cola muerta para revisión manual.
+
+---
+
+### `WebhookClave` / `webhook_clave`
+
+**Qué es.** El índice de deduplicación de los avisos de la pasarela: una fila por (proveedor, clave del
+evento), con el aviso al que pertenece y el mes en que llegó.
+
+**Para qué sirve (negocio).** Que el mismo evento reenviado un mes después siga siendo un duplicado y no
+acredite el aporte dos veces. Vive aparte de `webhook_pasarela` porque esa tabla se parte por mes para poder
+purgar lo vencido (24 meses) sin `DELETE`, y la unicidad global no cabe en una tabla particionada.
+
+**Por qué debe existir.** No es un hecho de dinero ni se sella: es un índice. La función de mantenimiento
+borra sus filas junto con la partición vencida de su aviso.
 
 ---
 

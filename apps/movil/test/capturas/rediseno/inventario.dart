@@ -268,6 +268,7 @@ const pantallasDeCaptura = <PantallaDeCaptura>[
   ),
   PantallaDeCaptura('perfil', 'contrasena', '/identidad/contrasena'),
   PantallaDeCaptura('perfil', 'baja', '/identidad/baja'),
+  PantallaDeCaptura('perfil', 'segundo-factor', '/identidad/segundo-factor'),
   // Notificaciones y ayuda
   PantallaDeCaptura('sistema', 'notificaciones', '/notificaciones/bandeja'),
   PantallaDeCaptura('sistema', 'ayuda', '/soporte/ayuda'),
@@ -331,4 +332,7 @@ const rutasExcluidas = <String, String>{
       'Capturada en ejec3_capturas_test (cobrar: datos, neto cero, sin cuenta, vacío, error, cargando)',
   '/pasanaku/grupos/:grupoId':
       'Capturada en ejec3_capturas_test (grupo: datos, cargando, error)',
+  // SEG-005 (dec10 lote6): sin esta entrada el inventario quedaba en rojo en la rama; dec11 lote8 la declara.
+  '/pasanaku/unirse/pendiente':
+      'Trampolín (SEG-005): lee el código del almacén seguro y muestra PantallaUnirse, que se captura en /pasanaku/unirse/:codigo; sin código redirige al inicio',
 };

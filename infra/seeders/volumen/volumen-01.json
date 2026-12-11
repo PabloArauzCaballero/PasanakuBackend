@@ -1856,7 +1856,6 @@
           },
           "estado": "LIQUIDADO",
           "monto_objetivo": 3000,
-          "monto_recaudado": 3000,
           "cupos_morosos": 0
         },
         {
@@ -1879,7 +1878,6 @@
           },
           "estado": "ABIERTO",
           "monto_objetivo": 3000,
-          "monto_recaudado": 3000,
           "cupos_morosos": 1
         },
         {
@@ -1902,7 +1900,6 @@
           },
           "estado": "PROGRAMADO",
           "monto_objetivo": 3000,
-          "monto_recaudado": 0,
           "cupos_morosos": 0
         },
         {
@@ -1925,7 +1922,6 @@
           },
           "estado": "PROGRAMADO",
           "monto_objetivo": 3000,
-          "monto_recaudado": 0,
           "cupos_morosos": 0
         },
         {
@@ -1948,7 +1944,6 @@
           },
           "estado": "PROGRAMADO",
           "monto_objetivo": 3000,
-          "monto_recaudado": 0,
           "cupos_morosos": 0
         },
         {
@@ -1971,7 +1966,6 @@
           },
           "estado": "PROGRAMADO",
           "monto_objetivo": 3000,
-          "monto_recaudado": 0,
           "cupos_morosos": 0
         }
       ]
@@ -6803,10 +6797,7 @@
     },
     {
       "tabla": "webhook_pasarela",
-      "conflicto": [
-        "proveedor_id",
-        "clave_idempotencia"
-      ],
+      "conflicto": "ninguno",
       "filas": [
         {
           "proveedor_id": {

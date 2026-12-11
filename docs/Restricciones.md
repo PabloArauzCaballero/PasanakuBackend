@@ -87,6 +87,7 @@ fn_<dominio>_<accion>  función
 | R-AUD-13 | Cada línea del mayor va al debe o al haber, nunca a los dos, y nunca es negativa | Contabilidad · 91.2.2 (el signo lo da la cuenta, no el número) | [[CU-24 Registrar el asiento contable de una operación]] |
 | R-AUD-14 | Un asiento en firme no recibe líneas nuevas: las líneas entran en la misma transacción que lo crea, y el cuadre se revalida desde cada línea | Contabilidad · 91.1.3 (se corrige con contra-asiento) | [[CU-24 Registrar el asiento contable de una operación]] |
 | R-AUD-15 | Un asiento se reversa una sola vez: a lo sumo un contra-asiento por original | Contabilidad · 91.1.3 · idempotencia de dinero (91.1.4, 91.2.4) | [[CU-14 Reversar una transacción]] |
+| R-AUD-16 | Los estados terminales de identidad y cumplimiento quedan sellados: un consentimiento revocado, un reporte regulatorio enviado y un caso LFT cerrado no se vuelven a escribir ni se borran; los intentos de validación, las aceptaciones de contrato y los envíos regulatorios son append-only | Ley 393 · ASFI (prueba ante el regulador) · regla 91.1.3 (F1.L4.M24) | [[CU-05 Aceptar contrato de adhesión y tarifario]] |
 
 ```sql
 -- R-AUD-01 · append-only por privilegios, no por convención
@@ -370,6 +371,48 @@ CREATE UNIQUE INDEX uq_asiento_contable_reversa_unica
   ON asiento_contable (asiento_reversa_id)
   WHERE asiento_reversa_id IS NOT NULL;
 
+-- R-AUD-16 · estados terminales sellados (F1.L4.M24, IDCU-DATOS-047)
+--
+-- Tres tablas se actualizan por diseno mientras su hecho esta vivo, y dejan de poder cambiar cuando llega a su estado
+-- terminal; ningun rol del servicio las borra nunca. El UPDATE/DELETE sobre las que son solo hechos (intento de
+-- validacion de token, aceptacion de contrato, envio regulatorio) lo rechaza el REVOKE + trigger de R-AUD-01.
+--   * consentimiento: lo unico que cambia es `revocado_en`, una sola vez (NULL -> instante); revocado, queda sellado.
+--   * reporte_regulatorio: desde ENVIADO no se toca (el envio aceptado es lo que se le probo al organismo).
+--   * caso_investigacion_lft: desde CERRADO no se toca (la decision del revisor es la prueba del debido proceso).
+CREATE OR REPLACE FUNCTION fn_aud_sellar_terminal() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP = 'DELETE' THEN
+    RAISE EXCEPTION 'R-AUD-16: % no se borra', TG_TABLE_NAME;
+  END IF;
+  IF TG_TABLE_NAME = 'consentimiento' THEN
+    IF OLD.revocado_en IS NOT NULL THEN
+      RAISE EXCEPTION 'R-AUD-16: un consentimiento revocado esta sellado';
+    END IF;
+    IF NEW.revocado_en IS NULL
+       OR to_jsonb(NEW) - 'revocado_en' IS DISTINCT FROM to_jsonb(OLD) - 'revocado_en' THEN
+      RAISE EXCEPTION 'R-AUD-16: de un consentimiento solo se escribe su revocacion (revocado_en)';
+    END IF;
+  ELSIF TG_TABLE_NAME = 'reporte_regulatorio' AND OLD.estado = 'ENVIADO' THEN
+    RAISE EXCEPTION 'R-AUD-16: un reporte regulatorio ENVIADO esta sellado';
+  ELSIF TG_TABLE_NAME = 'caso_investigacion_lft' AND OLD.estado = 'CERRADO' THEN
+    RAISE EXCEPTION 'R-AUD-16: un caso LFT CERRADO esta sellado';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_consentimiento_sellado ON identidad.consentimiento;
+CREATE TRIGGER tg_consentimiento_sellado
+  BEFORE UPDATE OR DELETE ON identidad.consentimiento
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_sellar_terminal();
+DROP TRIGGER IF EXISTS tg_reporte_regulatorio_sellado ON cumplimiento.reporte_regulatorio;
+CREATE TRIGGER tg_reporte_regulatorio_sellado
+  BEFORE UPDATE OR DELETE ON cumplimiento.reporte_regulatorio
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_sellar_terminal();
+DROP TRIGGER IF EXISTS tg_caso_investigacion_lft_sellado ON cumplimiento.caso_investigacion_lft;
+CREATE TRIGGER tg_caso_investigacion_lft_sellado
+  BEFORE UPDATE OR DELETE ON cumplimiento.caso_investigacion_lft
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_sellar_terminal();
+
 -- R-AUD-07 · un cierre de saldo por cuenta y día
 ALTER TABLE saldo_diario_billetera
   ADD CONSTRAINT uq_saldo_diario_cuenta_fecha UNIQUE (cuenta_billetera_id, fecha);
@@ -442,6 +485,7 @@ CREATE TRIGGER tg_beneficiario_sustituido_inmutable
 | R-BIL-34 | Una cuenta de billetera de tipo SOCIO_COMERCIAL lleva su socio y solo ella lo lleva; una viva por socio y moneda | Saldo por socio desde el mayor (regla 91.1.5) · ADR-065 | [[CU-148 Consultar las ventas y la billetera del socio]] |
 | R-BIL-35 | Un instrumento de fondeo es de una persona o de un socio, nunca de los dos ni de ninguno, y la cuenta del negocio es de un solo socio | Retiro a cuenta verificada (regla 91.3.3) · ADR-065 | [[CU-149 Retirar el saldo del socio]] |
 | R-BIL-37 | La comisión de Pasanaku en una orden de cobro es una línea aparte dentro del mismo QR: nunca negativa, nunca toda la orden (la cuota al pozo, `monto_exacto - monto_comision`, queda positiva: no sale del pozo) y, si es mayor que cero, trae la cotización de `tarifas` que la fijó | RN-18 · D21 (comisión única, sin descuentos ni exenciones, nunca del pozo) · regla 91.1 | [[CU-21 Cobrar el aporte del período]] |
+| R-BIL-38 | La retención de un retiro la cierra solo su orden: liberada únicamente si la orden está RECHAZADA, ejecutada únicamente si está PAGADA, y no vence mientras la orden esté viva | Nada del retiro se libera ni se gasta dos veces (F1.L4.M21, regla 91.1.5) | [[CU-13 Retener y liberar saldo]] |
 
 ```sql
 -- R-BIL-01 · partida doble interna (diferido: se valida al COMMIT)
@@ -483,13 +527,17 @@ CREATE UNIQUE INDEX uq_cuenta_usuario_moneda
 CREATE UNIQUE INDEX uq_cuenta_grupo_moneda
   ON cuenta_billetera (grupo_id, moneda)
   WHERE tipo = 'GRUPO' AND estado <> 'CERRADA';
+-- D34 · el fondo del grupo tiene su propia billetera, una por grupo y moneda (el recargo cobrado va ahi)
+CREATE UNIQUE INDEX uq_cuenta_fondo_grupo_moneda
+  ON cuenta_billetera (grupo_id, moneda)
+  WHERE tipo = 'FONDO_GRUPO' AND estado <> 'CERRADA';
 
 -- R-BIL-05 · titularidad coherente con el tipo
 ALTER TABLE cuenta_billetera
   ADD CONSTRAINT ck_cuenta_titularidad CHECK (
       (tipo = 'USUARIO' AND usuario_id IS NOT NULL AND grupo_id IS NULL)
-   OR (tipo = 'GRUPO'   AND grupo_id  IS NOT NULL AND usuario_id IS NULL)
-   OR (tipo NOT IN ('USUARIO','GRUPO') AND usuario_id IS NULL AND grupo_id IS NULL)
+   OR (tipo IN ('GRUPO','FONDO_GRUPO') AND grupo_id IS NOT NULL AND usuario_id IS NULL)
+   OR (tipo NOT IN ('USUARIO','GRUPO','FONDO_GRUPO') AND usuario_id IS NULL AND grupo_id IS NULL)
   );
 
 -- R-BIL-06 · idempotencia extremo a extremo
@@ -522,8 +570,134 @@ CREATE UNIQUE INDEX uq_intento_pago_idem
   ON intento_pago (orden_cobro_id, clave_idempotencia);
 CREATE UNIQUE INDEX uq_pago_idem
   ON pago (obligacion_id, clave_idempotencia);
-CREATE UNIQUE INDEX uq_webhook_idem
-  ON webhook_pasarela (proveedor_id, clave_idempotencia);
+-- F1.L1.M16 · la idempotencia del aviso de la pasarela es GLOBAL (proveedor + clave), no por mes. `webhook_pasarela`
+-- esta particionada por `recibido_en` y un UNIQUE de una tabla particionada tiene que incluir la columna de particion:
+-- el mismo aviso reenviado en otro mes entraria. La unicidad la ampara `webhook_clave` (PK proveedor + clave, sin
+-- particionar; Opcion A de M08-propuesta-particion-webhook.md). Este trigger la reserva en la MISMA sentencia del
+-- INSERT del aviso, cualquiera sea el camino que inserte: entre un SELECT previo y el INSERT entra el duplicado (91.2.4).
+-- Si el codigo ya la reservo con el mismo id (WebhookRepositorio.registrar), el conflicto es el propio aviso y pasa;
+-- si la tiene OTRO aviso, es duplicado: unique_violation sobre pk_webhook_clave.
+CREATE OR REPLACE FUNCTION aportes.fn_webhook_reservar_clave() RETURNS trigger AS $$
+DECLARE v_dueno UUID;
+BEGIN
+  INSERT INTO aportes.webhook_clave (proveedor_id, clave_idempotencia, webhook_id, recibido_en)
+  VALUES (NEW.proveedor_id, NEW.clave_idempotencia, NEW.id, NEW.recibido_en)
+  ON CONFLICT (proveedor_id, clave_idempotencia) DO NOTHING;
+  IF NOT FOUND THEN
+    SELECT c.webhook_id INTO v_dueno FROM aportes.webhook_clave c
+     WHERE c.proveedor_id = NEW.proveedor_id AND c.clave_idempotencia = NEW.clave_idempotencia;
+    IF v_dueno IS DISTINCT FROM NEW.id THEN
+      RAISE EXCEPTION 'aviso duplicado: la clave de idempotencia ya pertenece a otro aviso'
+        USING ERRCODE = 'unique_violation', CONSTRAINT = 'pk_webhook_clave';
+    END IF;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+
+DROP TRIGGER IF EXISTS tg_webhook_pasarela_reservar_clave ON aportes.webhook_pasarela;
+CREATE TRIGGER tg_webhook_pasarela_reservar_clave
+  BEFORE INSERT ON aportes.webhook_pasarela
+  FOR EACH ROW EXECUTE FUNCTION aportes.fn_webhook_reservar_clave();
+
+-- F1.L1.M16 · `historial_estado_webhook.webhook_id` ya no es FK: apuntaba a `webhook_pasarela(id)` y una PK compuesta
+-- (id, recibido_en) la rompe (supuesto D-M16 a confirmar con Pablo: se quita la FK, no se compone con recibido_en,
+-- porque el UNIQUE `uq_historial_estado_webhook_salida (webhook_id, estado_anterior)` tiene que seguir siendo de UNA
+-- sola salida por aviso y no puede incluir una columna de fecha). La integridad queda en la base, no en la app:
+-- no se registra el cierre de un aviso que no existe. Sin DELETE sobre el aviso no hay huerfanos nuevos; lo que la
+-- purga de 24 meses suelta es la particion del aviso y el historial (append-only, sin payload) queda como constancia.
+CREATE OR REPLACE FUNCTION aportes.fn_historial_webhook_aviso_existe() RETURNS trigger AS $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM aportes.webhook_pasarela w WHERE w.id = NEW.webhook_id) THEN
+    RAISE EXCEPTION 'historial_estado_webhook: el aviso no existe'
+      USING ERRCODE = 'foreign_key_violation', CONSTRAINT = 'fk_historial_estado_webhook_webhook_id';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+
+DROP TRIGGER IF EXISTS tg_historial_estado_webhook_aviso_existe ON aportes.historial_estado_webhook;
+CREATE TRIGGER tg_historial_estado_webhook_aviso_existe
+  BEFORE INSERT ON aportes.historial_estado_webhook
+  FOR EACH ROW EXECUTE FUNCTION aportes.fn_historial_webhook_aviso_existe();
+
+-- F1.L1.M16 · mantenimiento mensual de las particiones de `webhook_pasarela` (P-15: 24 meses). Lo llama el trabajo
+-- mensual de `aportes` (MantenimientoDeParticionesWebhook, con ShedLock). SECURITY DEFINER porque DETACH/DROP de una
+-- particion exige ser dueno de la tabla y `svc_aportes` no lo es (solo EXECUTE). La purga NUNCA hace DELETE sobre el
+-- aviso: suelta la particion vencida (DETACH) y, si p_eliminar, la descarta (DROP). `webhook_clave` (un indice, no un
+-- hecho de dinero) si pierde las claves del rango soltado, para que no crezca para siempre.
+--   · crea las particiones del mes de p_hoy y de los p_meses_adelante siguientes (UTC);
+--   · suelta las particiones mensuales cuyo limite superior es <= p_hoy - p_meses_retencion;
+--   · nunca toca la de desborde (DEFAULT): lo que cayo ahi (mas viejo que la primera particion) no se purga solo;
+--   · con lock_timeout de 5 s: si no obtiene el lock, la deja para la proxima corrida y avisa.
+CREATE OR REPLACE FUNCTION aportes.fn_webhook_mantener_particiones(
+  p_hoy DATE DEFAULT current_date,
+  p_meses_retencion INT DEFAULT 24,
+  p_meses_adelante INT DEFAULT 3,
+  p_eliminar BOOLEAN DEFAULT TRUE)
+RETURNS TABLE (creadas INT, sueltas INT, eliminadas INT, claves_purgadas BIGINT, pendientes INT)
+AS $$
+DECLARE
+  v_mes DATE;
+  v_desde TIMESTAMPTZ;
+  v_hasta TIMESTAMPTZ;
+  v_corte TIMESTAMPTZ := (p_hoy - make_interval(months => p_meses_retencion))::timestamp AT TIME ZONE 'UTC';
+  v_part RECORD;
+  v_n BIGINT;
+BEGIN
+  IF p_meses_retencion < 1 OR p_meses_adelante < 0 THEN
+    RAISE EXCEPTION 'parametros fuera de rango' USING ERRCODE = 'invalid_parameter_value';
+  END IF;
+  creadas := 0; sueltas := 0; eliminadas := 0; claves_purgadas := 0; pendientes := 0;
+  PERFORM set_config('lock_timeout', '5s', true);
+
+  FOR i IN 0..p_meses_adelante LOOP
+    v_mes := (date_trunc('month', p_hoy) + make_interval(months => i))::date;
+    v_desde := v_mes::timestamp AT TIME ZONE 'UTC';
+    v_hasta := (v_mes + interval '1 month')::timestamp AT TIME ZONE 'UTC';
+    IF to_regclass(format('aportes.%I', 'webhook_pasarela_' || to_char(v_mes, 'YYYYMM'))) IS NULL THEN
+      BEGIN
+        EXECUTE format('CREATE TABLE aportes.%I PARTITION OF aportes.webhook_pasarela FOR VALUES FROM (%L) TO (%L)',
+                       'webhook_pasarela_' || to_char(v_mes, 'YYYYMM'), v_desde, v_hasta);
+        creadas := creadas + 1;
+      EXCEPTION
+        WHEN invalid_object_definition OR check_violation OR lock_not_available THEN
+          -- Solapa con otra particion, o hay avisos del mes en el desborde, o no hubo lock: el aviso NO se pierde
+          -- (queda en el desborde) y la proxima corrida lo reintenta.
+          RAISE WARNING 'webhook_pasarela: no se pudo crear la particion %: %', to_char(v_mes, 'YYYYMM'), SQLSTATE;
+          pendientes := pendientes + 1;
+      END;
+    END IF;
+  END LOOP;
+
+  FOR v_part IN
+    SELECT c.relname AS nombre,
+           (regexp_match(pg_get_expr(c.relpartbound, c.oid), 'FROM \(''([^'']+)''\)'))[1]::timestamptz AS desde,
+           (regexp_match(pg_get_expr(c.relpartbound, c.oid), 'TO \(''([^'']+)''\)'))[1]::timestamptz AS hasta
+      FROM pg_inherits i
+      JOIN pg_class c ON c.oid = i.inhrelid
+     WHERE i.inhparent = 'aportes.webhook_pasarela'::regclass
+       AND pg_get_expr(c.relpartbound, c.oid) <> 'DEFAULT'
+     ORDER BY 2 LOOP
+    CONTINUE WHEN v_part.hasta > v_corte;
+    BEGIN
+      EXECUTE format('ALTER TABLE aportes.webhook_pasarela DETACH PARTITION aportes.%I', v_part.nombre);
+      sueltas := sueltas + 1;
+      DELETE FROM aportes.webhook_clave k WHERE k.recibido_en >= v_part.desde AND k.recibido_en < v_part.hasta;
+      GET DIAGNOSTICS v_n = ROW_COUNT;
+      claves_purgadas := claves_purgadas + v_n;
+      IF p_eliminar THEN
+        EXECUTE format('DROP TABLE aportes.%I', v_part.nombre);
+        eliminadas := eliminadas + 1;
+      END IF;
+    EXCEPTION WHEN lock_not_available THEN
+      RAISE WARNING 'webhook_pasarela: sin lock para soltar la particion %; queda para la proxima corrida', v_part.nombre;
+      pendientes := pendientes + 1;
+    END;
+  END LOOP;
+  RETURN NEXT;
+END $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
+
+REVOKE ALL ON FUNCTION aportes.fn_webhook_mantener_particiones(DATE, INT, INT, BOOLEAN) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION aportes.fn_webhook_mantener_particiones(DATE, INT, INT, BOOLEAN) TO svc_aportes;
 CREATE UNIQUE INDEX uq_cotizacion_idem
   ON cotizacion_comision (referencia_id, clave_idempotencia);
 CREATE UNIQUE INDEX uq_token_verificacion_idem ON token_verificacion (
@@ -713,9 +887,11 @@ ALTER TABLE retencion_saldo
   );
 
 -- R-BIL-08 · toda retención expira salvo orden de autoridad
+-- F1.L4.M21 · la retención de un retiro (referencia_tipo = 'ORDEN_RETIRO') no vence por política: la cierra su orden
+-- (R-BIL-38). Es la única excepción además de la orden de autoridad.
 ALTER TABLE retencion_saldo
   ADD CONSTRAINT ck_retencion_expira CHECK (
-      motivo = 'ORDEN_AUTORIDAD' OR expira_en IS NOT NULL
+      motivo = 'ORDEN_AUTORIDAD' OR expira_en IS NOT NULL OR COALESCE(referencia_tipo = 'ORDEN_RETIRO', FALSE)
   );
 
 -- R-BIL-09 · condiciones duras del retiro
@@ -1101,6 +1277,34 @@ ALTER TABLE nucleo_financiero.instrumento_fondeo
 ALTER TABLE aportes.orden_cobro
   ADD CONSTRAINT ck_orden_cobro_comision_aparte
   CHECK (monto_comision = 0 OR (monto_comision < monto_exacto AND cotizacion_comision_id IS NOT NULL));
+
+-- R-BIL-38 · la retención de un retiro la cierra solo su orden (F1.L4.M21, IDCU-DINERO-037)
+--
+-- Sin esto, el titular que pide un retiro podía cerrar su retención por el endpoint genérico y gastar la plata que ya
+-- salía hacia su cuenta (doble gasto), o la retención vencía por política con la orden todavía viva. Ahora la base
+-- decide: una retención referida por una orden de retiro solo pasa a LIBERADA/VENCIDA si la orden está RECHAZADA y a
+-- EJECUTADA si está PAGADA, sea quien sea el que escribe (API, trabajo programado o un UPDATE directo).
+CREATE OR REPLACE FUNCTION fn_bil_retencion_de_retiro() RETURNS trigger AS $$
+DECLARE v_orden TEXT;
+BEGIN
+  IF OLD.estado = 'VIGENTE' AND NEW.estado <> 'VIGENTE' THEN
+    SELECT estado INTO v_orden FROM orden_retiro WHERE retencion_id = NEW.id;
+    IF FOUND THEN
+      IF NEW.estado IN ('LIBERADA', 'VENCIDA') AND v_orden <> 'RECHAZADA' THEN
+        RAISE EXCEPTION 'R-BIL-38: la retencion de un retiro solo se libera si la orden esta RECHAZADA (esta %)', v_orden;
+      END IF;
+      IF NEW.estado = 'EJECUTADA' AND v_orden <> 'PAGADA' THEN
+        RAISE EXCEPTION 'R-BIL-38: la retencion de un retiro solo se ejecuta si la orden esta PAGADA (esta %)', v_orden;
+      END IF;
+    END IF;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_retencion_de_retiro ON retencion_saldo;
+CREATE TRIGGER tg_retencion_de_retiro
+  BEFORE UPDATE OF estado ON retencion_saldo
+  FOR EACH ROW EXECUTE FUNCTION fn_bil_retencion_de_retiro();
 ```
 
 ---
@@ -1372,7 +1576,14 @@ ALTER TABLE version_parametro
 CREATE OR REPLACE FUNCTION fn_tar_version_parametro_coherente() RETURNS trigger AS $$
 DECLARE v_param RECORD;
 BEGIN
-  SELECT unidad, por_nivel INTO v_param FROM parametro_financiero WHERE id = NEW.parametro_id;
+  SELECT codigo, unidad, por_nivel INTO v_param FROM parametro_financiero WHERE id = NEW.parametro_id;
+  -- D34 (R-GRP-22): la tasa del recargo es a lo sumo 3 % mensual y su tope a lo sumo la cuota (100 %).
+  IF v_param.codigo = 'TASA_DE_RECARGO' AND NEW.valor > 3 THEN
+    RAISE EXCEPTION 'R-GRP-22: la tasa de recargo por mora no puede pasar de 3 por ciento mensual (art. 409 del Codigo Civil)';
+  END IF;
+  IF v_param.codigo = 'TOPE_DEL_RECARGO' AND NEW.valor > 100 THEN
+    RAISE EXCEPTION 'R-GRP-22: el tope del recargo no puede pasar de la cuota (art. 534 del Codigo Civil)';
+  END IF;
   IF (v_param.unidad = 'MONTO') <> (NEW.moneda IS NOT NULL) THEN
     RAISE EXCEPTION 'R-TAR-15: la moneda va si y solo si la unidad es MONTO';
   END IF;
@@ -2080,8 +2291,15 @@ DECLARE
   -- descargo dentro del plazo. Sin esto caía en «denegar por omisión» y con svc_garantia `presentarDescargo`
   -- respondía «Ese expediente no existe» al propio afectado. Escribir sigue siendo de privilegiados o del sistema;
   -- quién RESUELVE el descargo no cambia (P-12, decisión de negocio).
+  --
+  -- F1.L4.M08 (IDCU-SEG-038): el titular LEE y no escribe sus roles, su KYC, su reputacion, su perfil financiero, su
+  -- factor, sus tokens y sus aceptaciones. Con `cond_escritura := cond` (regimen anterior) un participante podia
+  -- `UPDATE verificacion_kyc SET estado='APROBADA'` sobre la suya y ponerse un rol: la escritura es del sistema y de los
+  -- privilegiados, como la de `organizador`.
   lectura_por_titular TEXT[] := ARRAY['organizador','participante','movimiento_billetera','solicitud_ingreso',
-                                      'snapshot_reputacion','registro_incumplimiento'];
+                                      'snapshot_reputacion','registro_incumplimiento',
+                                      'asignacion_rol','verificacion_kyc','reputacion_usuario','perfil_financiero',
+                                      'factor_mfa','token_verificacion','aceptacion_contrato'];
   cond TEXT;
   cond_escritura TEXT;
 BEGIN
@@ -2140,10 +2358,25 @@ BEGIN
 
     EXECUTE format('ALTER TABLE %I.%I ENABLE ROW LEVEL SECURITY', r.esq, r.t);
     EXECUTE format('ALTER TABLE %I.%I FORCE ROW LEVEL SECURITY', r.esq, r.t);
+    -- F1.L4.M08: una politica por operacion. `FOR ALL USING (lectura) WITH CHECK (escritura)` dejaba el DELETE (que solo
+    -- evalua USING) con la condicion de LECTURA: el titular borraba sus filas de solo lectura.
     EXECUTE format('DROP POLICY IF EXISTS pol_%s_titular ON %I.%I', r.t, r.esq, r.t);
+    EXECUTE format('DROP POLICY IF EXISTS pol_%s_titular_sel ON %I.%I', r.t, r.esq, r.t);
+    EXECUTE format('DROP POLICY IF EXISTS pol_%s_titular_ins ON %I.%I', r.t, r.esq, r.t);
+    EXECUTE format('DROP POLICY IF EXISTS pol_%s_titular_upd ON %I.%I', r.t, r.esq, r.t);
+    EXECUTE format('DROP POLICY IF EXISTS pol_%s_titular_del ON %I.%I', r.t, r.esq, r.t);
     EXECUTE format(
-      'CREATE POLICY pol_%s_titular ON %I.%I FOR ALL TO rol_aplicacion '
-      'USING (%s) WITH CHECK (%s)', r.t, r.esq, r.t, cond, cond_escritura);
+      'CREATE POLICY pol_%s_titular_sel ON %I.%I FOR SELECT TO rol_aplicacion USING (%s)',
+      r.t, r.esq, r.t, cond);
+    EXECUTE format(
+      'CREATE POLICY pol_%s_titular_ins ON %I.%I FOR INSERT TO rol_aplicacion WITH CHECK (%s)',
+      r.t, r.esq, r.t, cond_escritura);
+    EXECUTE format(
+      'CREATE POLICY pol_%s_titular_upd ON %I.%I FOR UPDATE TO rol_aplicacion USING (%s) WITH CHECK (%s)',
+      r.t, r.esq, r.t, cond_escritura, cond_escritura);
+    EXECUTE format(
+      'CREATE POLICY pol_%s_titular_del ON %I.%I FOR DELETE TO rol_aplicacion USING (%s)',
+      r.t, r.esq, r.t, cond_escritura);
   END LOOP;
 END $$ LANGUAGE plpgsql;
 
@@ -2152,10 +2385,48 @@ SELECT fn_seg_aplicar_rls();
 -- La propia tabla de usuarios: acá el dueño es la clave primaria, no usuario_id.
 ALTER TABLE usuario ENABLE ROW LEVEL SECURITY;
 ALTER TABLE usuario FORCE ROW LEVEL SECURITY;
-CREATE POLICY pol_usuario_titular ON usuario
-  FOR ALL TO rol_aplicacion
+DROP POLICY IF EXISTS pol_usuario_titular ON usuario;
+DROP POLICY IF EXISTS pol_usuario_titular_sel ON usuario;
+DROP POLICY IF EXISTS pol_usuario_titular_ins ON usuario;
+DROP POLICY IF EXISTS pol_usuario_titular_upd ON usuario;
+DROP POLICY IF EXISTS pol_usuario_titular_del ON usuario;
+-- F1.L4.M08: una politica por operacion. El titular lee y actualiza SU fila (solo las columnas de abajo); el alta de su
+-- propia fila sigue permitida (el registro corre con el id de la cuenta que nace) y la baja fisica es del sistema y de
+-- los privilegiados.
+CREATE POLICY pol_usuario_titular_sel ON usuario FOR SELECT TO rol_aplicacion
+  USING (id = fn_seg_usuario_actual() OR fn_seg_rol_privilegiado() OR fn_seg_es_sistema());
+CREATE POLICY pol_usuario_titular_ins ON usuario FOR INSERT TO rol_aplicacion
+  WITH CHECK (id = fn_seg_usuario_actual() OR fn_seg_rol_privilegiado() OR fn_seg_es_sistema());
+CREATE POLICY pol_usuario_titular_upd ON usuario FOR UPDATE TO rol_aplicacion
   USING (id = fn_seg_usuario_actual() OR fn_seg_rol_privilegiado() OR fn_seg_es_sistema())
   WITH CHECK (id = fn_seg_usuario_actual() OR fn_seg_rol_privilegiado() OR fn_seg_es_sistema());
+CREATE POLICY pol_usuario_titular_del ON usuario FOR DELETE TO rol_aplicacion
+  USING (fn_seg_rol_privilegiado() OR fn_seg_es_sistema());
+
+-- R-SEG-20 · el titular solo edita idioma, zona horaria y avatar de su propia fila de `usuario` (F1.L4.M08)
+--
+-- La correccion pedida era `GRANT UPDATE (col)`, pero un GRANT es por ROL de base y no por sesion: el mismo `svc_identidad`
+-- que ejecuta el `UPDATE` del titular actualiza `estado`, `nivel_kyc` y la verificacion del telefono cuando actua como
+-- sistema (ingreso, KYC, baja). Un GRANT de columnas le quitaria eso al servicio. Lo que hay que distinguir es QUIEN
+-- actua: una sesion de participante real (`app.usuario_id` fijado, ni privilegiada ni de sistema) solo toca preferencias.
+-- El trigger lo hace en la base, donde la invariante todavia vale. Las sesiones sin `app.usuario_id` (el dueno de la
+-- base, migraciones, fixtures) no se tocan.
+CREATE OR REPLACE FUNCTION fn_seg_usuario_columnas_del_titular() RETURNS trigger AS $$
+BEGIN
+  IF fn_seg_usuario_actual() IS NOT NULL AND NOT fn_seg_rol_privilegiado() AND NOT fn_seg_es_sistema()
+     AND (to_jsonb(NEW) - ARRAY['idioma','zona_horaria','url_avatar','ultimo_acceso_en','version'])
+         IS DISTINCT FROM
+         (to_jsonb(OLD) - ARRAY['idioma','zona_horaria','url_avatar','ultimo_acceso_en','version']) THEN
+    RAISE EXCEPTION 'R-SEG-20: el titular solo edita idioma, zona horaria y avatar de su usuario (usuario %)', OLD.id
+      USING ERRCODE = '42501';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_usuario_columnas_del_titular ON usuario;
+CREATE TRIGGER tg_usuario_columnas_del_titular
+  BEFORE UPDATE ON usuario
+  FOR EACH ROW EXECUTE FUNCTION fn_seg_usuario_columnas_del_titular();
 
 -- D1 (Pablo, 2026-12-08) · el alias de un compañero lo lee QUIEN COMPARTE GRUPO con él, y nadie más.
 -- Reemplaza el rol de sistema con que `grupos` resolvía el alias para transferir (campania H6.S4.M1 / H3.S6.M1): una
@@ -2602,6 +2873,15 @@ CREATE CONSTRAINT TRIGGER tg_fecha_nacimiento_obligatoria
   DEFERRABLE INITIALLY DEFERRED
   FOR EACH ROW WHEN (NEW.fecha_nacimiento IS NULL)
   EXECUTE FUNCTION fn_seg_fecha_nacimiento_obligatoria();
+
+-- R-SEG-19 · un par de permisos incompatibles se declara una sola vez y nunca contra sí mismo
+--
+-- F1.L4.M11: los pares que la segregación de funciones (R-SEG-04) hace cumplir viven en el catálogo
+-- `par_incompatible`, con FK a `permiso` (un código inexistente no entra). El orden canónico
+-- (a < b) impide declarar (a,b) y (b,a) como dos filas y un permiso contra sí mismo.
+ALTER TABLE par_incompatible DROP CONSTRAINT IF EXISTS ck_par_incompatible_orden;
+ALTER TABLE par_incompatible
+  ADD CONSTRAINT ck_par_incompatible_orden CHECK (permiso_a_id < permiso_b_id);
 ```
 
 ---
@@ -2687,6 +2967,7 @@ ALTER TABLE evaluacion_riesgo_producto
 | R-GRP-18 | El plantel, el calendario y las reglas del sorteo se congelan al comprometerlo y no se reescriben | Transparencia · Evidencia oponible | [[CU-60 Sortear los turnos]] |
 | R-GRP-20 | El sorteo se compromete solo con el grupo `CONFORMADO` —todos los cupos ocupados, o iniciado por el organizador con al menos el 75 % (`ceil(0,75 × cupos_totales)`) y achicado a los ocupados— y con el primer aporte **acreditado** en cada cupo ocupado. Plata prometida no habilita el sorteo. *Histórica desde ADR-059 (2026-12-02): ya no hay sorteo; el orden se fija al iniciar por la calificación (R-GRP-21) y la cuota 1 nace al iniciar* | Confianza · Decisión del dueño 2026-10-30 | [[CU-60 Sortear los turnos]] · [[CU-21 Cobrar el aporte del período]] |
 | R-GRP-21 | El orden de cobro de un grupo iniciado desde 2026-12-02 sale de la calificación interna congelada al iniciar: una foto por cupo, con el puntaje usado (o sin historial) y sus factores, que no se reescribe | Transparencia · Decisión del usuario 2026-12-01/02 (ADR-059) | [[CU-137 Asignar el orden de cobro por calificación]] |
+| R-GRP-22 | El recargo por mora respeta el tope legal (D34, Código Civil arts. 409, 410, 412, 413 y 534): la política porcentual no pasa de 3 % mensual, el recargo no se capitaliza (no hay `DIARIO_COMPUESTO`) y todos los recargos de una cuota suman a lo sumo la cuota | Usura · Decisión de Pablo 2026-12-10 (D34), provisional hasta el asesor jurídico | [[CU-21 Cobrar el aporte del período]] · [[CU-132 Registrar, aprobar y congelar parámetros financieros]] |
 
 ```sql
 -- R-GRP-01 · una entrega por turno y por período
@@ -2723,6 +3004,36 @@ CREATE TRIGGER tg_deduccion_recalcula
 CREATE UNIQUE INDEX uq_obligacion_periodo_cupo
   ON obligacion_aporte (periodo_id, cupo_id)
   WHERE tipo = 'APORTE_PERIODICO' AND estado <> 'ANULADO';
+
+-- R-GRP-22 · tope legal del recargo por mora (D34): la política porcentual es a lo sumo 3 % mensual y todos los recargos
+-- de una cuota suman a lo sumo la cuota (art. 534). `DIARIO_COMPUESTO` ya no existe (art. 412): CK_ESTRECHADOS.
+ALTER TABLE politica_mora DROP CONSTRAINT IF EXISTS ck_politica_mora_tasa_legal;
+ALTER TABLE politica_mora
+  ADD CONSTRAINT ck_politica_mora_tasa_legal CHECK (
+      tipo_recargo <> 'PORCENTUAL' OR valor_recargo <= 3
+  );
+
+CREATE OR REPLACE FUNCTION fn_grp_recargo_no_supera_la_cuota() RETURNS trigger AS $$
+DECLARE v_cuota NUMERIC(14,2); v_recargos NUMERIC(14,2);
+BEGIN
+  IF NEW.tipo <> 'RECARGO_MORA' OR NEW.obligacion_origen_id IS NULL THEN
+    RETURN NEW;
+  END IF;
+  SELECT monto_esperado INTO v_cuota FROM obligacion_aporte WHERE id = NEW.obligacion_origen_id;
+  SELECT COALESCE(SUM(monto_esperado), 0) INTO v_recargos
+    FROM obligacion_aporte
+   WHERE obligacion_origen_id = NEW.obligacion_origen_id AND tipo = 'RECARGO_MORA'
+     AND estado <> 'ANULADO' AND id <> NEW.id;
+  IF v_cuota IS NOT NULL AND v_recargos + NEW.monto_esperado > v_cuota THEN
+    RAISE EXCEPTION 'R-GRP-22: los recargos de una cuota no pueden superar la cuota (art. 534 del Codigo Civil)';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_recargo_no_supera_la_cuota ON obligacion_aporte;
+CREATE TRIGGER tg_recargo_no_supera_la_cuota
+  BEFORE INSERT OR UPDATE OF monto_esperado, estado ON obligacion_aporte
+  FOR EACH ROW EXECUTE FUNCTION fn_grp_recargo_no_supera_la_cuota();
 
 -- R-GRP-05 · un solo sorteo por grupo; el compromiso es inmutable
 ALTER TABLE sorteo_turnos
@@ -2804,7 +3115,7 @@ CREATE OR REPLACE FUNCTION fn_grp_validar_retiro_grupo() RETURNS trigger AS $$
 DECLARE v_tipo TEXT;
 BEGIN
   SELECT tipo INTO v_tipo FROM cuenta_billetera WHERE id = NEW.cuenta_billetera_id;
-  IF v_tipo = 'GRUPO' THEN
+  IF v_tipo IN ('GRUPO','FONDO_GRUPO') THEN
     RAISE EXCEPTION 'R-GRP-04: la cuenta de un grupo no admite retiros directos; use entrega_fondo';
   END IF;
   RETURN NEW;

@@ -136,7 +136,9 @@ public class SesionesController implements SesionesApi {
         // (RETIRO, CAMBIO_CUENTA), asi que la funcion se valida aca, en el servidor: un participante no obtiene una
         // evidencia firmada de operador, ni con atadura ni sin ella (regla 90.1.4). 403 sin detalle, como siempre.
         if (AtaduraDeEvidencia.PROPOSITO.equals(proposito)
-                && !ROL_DE_OPERADOR.equals(sesion.actual().rol())) {
+                && !ROL_DE_OPERADOR.equals(sesion.actual().rol())
+                && !bo.aportaya.identidad.dominio.PerfilDeAcceso.ROL_DE_OPERADOR_SIN_DATOS.equals(
+                        sesion.actual().rol())) {
             throw new org.springframework.security.access.AccessDeniedException("step-up ADMIN sin rol de operador");
         }
         // Step-up v2 (R10-03): los cinco campos de atadura, o ninguno (v1). Se validan en el dominio, todo-o-nada.
@@ -147,12 +149,28 @@ public class SesionesController implements SesionesApi {
                 cuerpo.getRecurso() != null ? cuerpo.getRecurso().toString() : null,
                 cuerpo.getMonto(),
                 cuerpo.getMoneda() != null ? cuerpo.getMoneda().getValue() : null);
-        var d = atadura.isPresent()
-                ? stepUp.abrir(proposito, atadura, sesion.actual())
-                : stepUp.abrir(proposito, sesion.actual());
+        // F1.L4.M17: la ligadura de un retiro (cuenta, destino, monto, moneda, clave), los cinco o ninguno.
+        var li = cuerpo.getLigadura();
+        var ligadura = bo.aportaya.identidad.dominio.LigaduraDeRetiro.de(
+                proposito,
+                li == null ? null : li.getCuentaBilleteraId().toString(),
+                li == null ? null : li.getInstrumentoDestinoId().toString(),
+                li == null ? null : li.getMonto(),
+                li == null ? null : li.getMoneda().getValue(),
+                li == null ? null : li.getClaveIdempotencia());
+        var d = ligadura.isPresent()
+                ? stepUp.abrir(proposito, atadura, ligadura, sesion.actual())
+                : atadura.isPresent()
+                        ? stepUp.abrir(proposito, atadura, sesion.actual())
+                        : stepUp.abrir(proposito, sesion.actual());
         var salida = new bo.aportaya.identidad.web.generado.modelo.SalidaDesafioDeStepUp();
         salida.setDesafioId(d.id());
         salida.setExpiraEn(d.expiraEn().atOffset(java.time.ZoneOffset.UTC));
+        if (d.tipoDeFactor() != null) {
+            salida.setTipoDeFactor(
+                    bo.aportaya.identidad.web.generado.modelo.SalidaDesafioDeStepUp.TipoDeFactorEnum.fromValue(
+                            d.tipoDeFactor()));
+        }
         return ResponseEntity.status(org.springframework.http.HttpStatus.CREATED)
                 .body(salida);
     }

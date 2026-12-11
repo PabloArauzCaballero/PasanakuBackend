@@ -32,7 +32,7 @@ import org.springframework.transaction.annotation.Transactional;
  * dinero habia vuelto a los usuarios y ninguna billetera lo veia (dos fuentes de verdad que divergen, regla 91.1.5).
  *
  * <ul>
- *   <li><b>Espejo del recargo</b>: el recargo por mora entro a la billetera de sistema {@code FONDO_GARANTIA}; la
+ *   <li><b>Espejo del recargo</b>: el recargo por mora entro a la billetera {@code FONDO_GRUPO} de ese grupo (D34); la
  *       devolucion la DEBITA y acredita la billetera {@code USUARIO} de cada beneficiario (transaccion {@code DEVOLUCION}).
  *   <li><b>Todo o nada, una sola vez</b>: la marca {@code evento_consumido} y todas las transacciones van en la misma
  *       transaccion de base, y cada una lleva clave {@code fondo-devuelto:<fondo>:<participante>} (indice unico
@@ -108,10 +108,10 @@ public class ConsumoDeDevolucionDelFondo {
                 }
             }
 
-            UUID fondo = sistema.fondoDeGarantia(dsl, moneda)
+            UUID fondo = sistema.fondoDelGrupo(dsl, e.grupoId(), moneda)
                     .orElseThrow(() -> new ErrorDeNegocio(
                             CodigoError.de(12, 3),
-                            "No hay billetera activa del fondo de garantia en esa moneda: se reintenta.",
+                            "No hay billetera activa del fondo del grupo en esa moneda: se reintenta.",
                             Map.of("fondoId", e.fondoId().toString())));
             var destinos = new ArrayList<UUID>();
             for (var b : e.beneficiarios()) {

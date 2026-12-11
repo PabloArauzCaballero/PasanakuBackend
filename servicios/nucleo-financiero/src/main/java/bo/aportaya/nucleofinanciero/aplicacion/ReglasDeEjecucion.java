@@ -55,6 +55,17 @@ final class ReglasDeEjecucion {
                             + " billetera.",
                     Map.of("motivo", retencion.motivo()));
         }
+        if (porElTitular
+                && retencion
+                        .referenciaTipo()
+                        .filter(RetencionRepositorio.REFERENCIA_DE_RETIRO::equals)
+                        .isPresent()) {
+            // F1.L4.M21: la retencion de un retiro la cierra su orden, no la persona.
+            return new ErrorDeNegocio(
+                    CodigoError.de(13, 5),
+                    "Esa retencion es de un retiro en curso: la cierra la orden de retiro, no la billetera.",
+                    Map.of("referenciaTipo", RetencionRepositorio.REFERENCIA_DE_RETIRO));
+        }
         return new ErrorDeNegocio(CodigoError.de(13, 3), retenciones.motivoDeNoCierre(dsl, retencion.id()));
     }
 

@@ -68,12 +68,16 @@ aportaya:
   # grupos.turnos_asignados + barrido de la saga). APAGADA por omision: los productores no existen todavia y el metodo
   # de desembolso es DECISION_REQUIRED. Encendida sin metodo-desembolso ni proveedor-desembolso-id, el proceso NO levanta
   # (regla 90.3.4). Desde H3.S2.M1 tambien autoriza y emite la orden de desembolso por sistema.
+  # D35 (Pablo, 2026-12-10): el desembolso es una transferencia interbancaria (ACH) a la cuenta verificada del beneficiario,
+  # ordenada por la entidad que administra el fideicomiso (Ley 393, arts. 371 y 373). En TEST: ACH_INTERBANCARIA simulado
+  # (`AchInterbancariaSimulada`, solo perfiles local/test), encendida por entorno. En produccion sigue APAGADA y, si alguien la
+  # enciende, el proceso NO levanta: no existe todavia un proveedor real (`GuardiaDelDesembolsoSimulado`).
   entrega-automatica:
-    habilitada: false
-    metodo-desembolso: ""
+    habilitada: ${ENTREGAS_ENTREGA_AUTOMATICA_HABILITADA:false}
+    metodo-desembolso: ${ENTREGAS_METODO_DESEMBOLSO:}
     # H3.S2.M1: el proveedor de pago (fila de aportes.proveedor_pago) al que el sistema le encarga la orden de desembolso
     # tras el fondeo. DECISION_REQUIRED como el metodo: encendida sin un UUID valido, el proceso NO levanta (90.3.4).
-    proveedor-desembolso-id: ""
+    proveedor-desembolso-id: ${ENTREGAS_PROVEEDOR_DESEMBOLSO_ID:}
     intervalo-del-barrido: PT1M     # cada cuanto se retoman las sagas que esperan
     espera-entre-intentos: PT5M     # cuanto se deja pasar entre dos intentos de la misma saga
     tanda: 50                       # sagas por barrido
@@ -105,6 +109,18 @@ aportaya:
         telefono: ${ENTREGAS_SERVICIO_TELEFONO:}
         clave: ${ENTREGAS_SERVICIO_CLAVE:}
         factor-totp-semilla: ${ENTREGAS_SERVICIO_TOTP_SEMILLA:}
+  # D35: el aviso FIRMADO del proveedor (CU-28) y el banco ACH simulado que lo manda en dev/TEST. Apagados por omision.
+  proveedor-desembolso:
+    habilitado: ${ENTREGAS_PROVEEDOR_DESEMBOLSO_HABILITADO:false}
+    secreto: ${ENTREGAS_PROVEEDOR_DESEMBOLSO_SECRETO:}
+    ach-simulado:
+      habilitado: ${ENTREGAS_ACH_SIMULADO_HABILITADO:false}
+      demora: PT30S        # cuanto tarda el banco simulado en contestar; la demora larga (111.11) es cuatro veces esto
+      intervalo: PT10S
+      # Importes que eligen el escenario del banco simulado (mismo convenio que ProveedorDeRetiroLocal): SINTETICOS.
+      importe-rechazo: 666.66
+      importe-demora: 111.11
+      importe-duplicado: 222.22
   desembolso:
     intentos-maximos: 3
     espera-entre-intentos: PT15M

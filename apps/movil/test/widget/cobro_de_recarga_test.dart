@@ -5,6 +5,7 @@ import 'package:aportaya_movil/pantallas/billetera/cobro_de_recarga.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:aportaya_movil/proveedores/pagos_de_prueba.dart';
 
 import '../comun.dart';
 
@@ -208,6 +209,18 @@ void main() {
       );
       expect(find.text('Simular pago'), findsNothing);
       expect(find.text('QR de prueba'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'F1.L6.M05: la bandera es de COMPILACIÓN; un override en true no enciende «Simular pago» sin el define',
+    (tester) async {
+      await _montar(tester, pagosDePrueba: true);
+
+      expect(
+        find.text('Simular pago'),
+        pagosDePruebaCompilados ? findsOneWidget : findsNothing,
+      );
     },
   );
 

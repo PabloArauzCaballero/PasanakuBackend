@@ -1,0 +1,64 @@
+# M16 · permisos y retención sobre PostgreSQL 16 (base pasanaku_t, datos sintéticos)
+INSERT INTO aportes.proveedor_pago (id,codigo,nombre,tipo,url_base,referencia_credenciales,comision_fija,comision_porcentual,soporta_webhook,activo,prioridad)
+VALUES ('00000000-0000-4000-8000-0000000000a1','SINT-A','Proveedor sintetico','PASARELA','https://sintetico.invalid','ref-sintetica',0,0,true,true,1);
+INSERT 0 1
+SET ROLE svc_aportes;
+SET
+SELECT 'insert aviso' AS paso;
+     paso     
+--------------
+ insert aviso
+(1 row)
+
+INSERT INTO aportes.webhook_pasarela (id,proveedor_id,evento,payload_crudo,firma,firma_valida,recibido_en,estado,clave_idempotencia)
+VALUES ('00000000-0000-4000-8000-0000000000b1','00000000-0000-4000-8000-0000000000a1','pago','{}','f',true, now(),'RECIBIDO','evt-1');
+INSERT 0 1
+SELECT 'UPDATE aviso como svc_aportes (debe fallar)' AS paso;
+                    paso                     
+---------------------------------------------
+ UPDATE aviso como svc_aportes (debe fallar)
+(1 row)
+
+\set ON_ERROR_STOP off
+UPDATE aportes.webhook_pasarela SET estado='PROCESADO';
+ERROR:  permission denied for table webhook_pasarela
+DELETE FROM aportes.webhook_pasarela;
+ERROR:  permission denied for table webhook_pasarela
+SELECT 'DELETE de la clave como svc_aportes (debe fallar)' AS paso;
+                       paso                        
+---------------------------------------------------
+ DELETE de la clave como svc_aportes (debe fallar)
+(1 row)
+
+DELETE FROM aportes.webhook_clave;
+ERROR:  permission denied for table webhook_clave
+SELECT 'DETACH como svc_aportes (debe fallar: no es dueño)' AS paso;
+                        paso                        
+----------------------------------------------------
+ DETACH como svc_aportes (debe fallar: no es dueño)
+(1 row)
+
+ALTER TABLE aportes.webhook_pasarela DETACH PARTITION aportes.webhook_pasarela_desborde;
+ERROR:  must be owner of table webhook_pasarela
+SELECT 'segundo aviso, misma clave, otro mes (debe ser duplicado)' AS paso;
+                           paso                            
+-----------------------------------------------------------
+ segundo aviso, misma clave, otro mes (debe ser duplicado)
+(1 row)
+
+INSERT INTO aportes.webhook_pasarela (id,proveedor_id,evento,payload_crudo,firma,firma_valida,recibido_en,estado,clave_idempotencia)
+VALUES ('00000000-0000-4000-8000-0000000000b2','00000000-0000-4000-8000-0000000000a1','pago','{}','f',true, now() - interval '40 days','RECIBIDO','evt-1');
+ERROR:  aviso duplicado: la clave de idempotencia ya pertenece a otro aviso
+CONTEXT:  PL/pgSQL function fn_webhook_reservar_clave() line 11 at RAISE
+SELECT 'mantenimiento como svc_aportes (debe andar)' AS paso;
+                    paso                     
+---------------------------------------------
+ mantenimiento como svc_aportes (debe andar)
+(1 row)
+
+SELECT * FROM aportes.fn_webhook_mantener_particiones();
+ creadas | sueltas | eliminadas | claves_purgadas | pendientes 
+---------+---------+------------+-----------------+------------
+       0 |       0 |          0 |               0 |          0
+(1 row)
+

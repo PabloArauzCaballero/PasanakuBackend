@@ -84,7 +84,10 @@ class StepUpV2ReusoCruzadoTest {
                 org.mockito.Mockito.mock(bo.aportaya.plataforma.mensajeria.Outbox.class),
                 Duration.ofMinutes(5),
                 LEGADA,
-                Duration.ofHours(24));
+                Duration.ofHours(24),
+                new bo.aportaya.identidad.DesafiosEnMemoria(),
+                bo.aportaya.plataforma.dominio.Reloj.delSistema(),
+                org.mockito.Mockito.mock(bo.aportaya.identidad.infraestructura.CorreoDeAccesoRepositorio.class));
     }
 
     private ContextoSesion como(UUID u) {

@@ -128,9 +128,9 @@ abstract class BaseDeObligacionesDelParticipante extends BaseDeAportes {
                 """
                 INSERT INTO grupos.periodo
                     (id, grupo_id, numero, fecha_inicio, fecha_limite_pago, fecha_fin_gracia,
-                     fecha_entrega_prevista, estado, monto_objetivo, monto_recaudado, cupos_morosos)
+                     fecha_entrega_prevista, estado, monto_objetivo, cupos_morosos)
                 VALUES (?, ?, ?, current_date - 30, current_date + ?, current_date + ?,
-                        current_date + 60, 'ABIERTO', 1500.00, 0, 0)
+                        current_date + 60, 'ABIERTO', 1500.00, 0)
                 """,
                 periodo,
                 c.primera().grupoId(),

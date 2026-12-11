@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:aportaya_diseno/atomos/campo_o_t_p.dart';
 import 'package:aportaya_movil/dominio/cu11_cuenta_de_retiro.dart';
 import 'package:aportaya_movil/pantallas/billetera/pantalla_retirar.dart';
 import 'package:aportaya_movil/proveedores/sesion.dart';
@@ -60,13 +61,31 @@ void main() {
         },
       ),
     );
-    adaptador.onPost(
-      ruta,
-      (s) => s.reply(
-        201,
-        ejemplo('nucleo-financiero', 'solicitarRetiro', 'ok')['cuerpo'],
-      ),
-    );
+    // dec11 lote8: el segundo factor es un desafío ligado al retiro; el código se pide después de abrirlo.
+    adaptador
+      ..onPost(
+        '/sesiones/desafios',
+        (s) => s.reply(201, {
+          'desafioId': '33333333-3333-4333-8333-333333333333',
+          'expiraEn': _ahora.add(const Duration(minutes: 5)).toIso8601String(),
+          'tipoDeFactor': 'TOTP',
+        }),
+      )
+      ..onPost(
+        RegExp(r'/sesiones/desafios/[^/]+/verificacion'),
+        (s) => s.reply(200, {
+          'evidencia': 'eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJ1In0.firma-de-prueba',
+          'expiraEn': _ahora.add(const Duration(minutes: 5)).toIso8601String(),
+          'jti': '44444444-4444-4444-8444-444444444444',
+        }),
+      )
+      ..onPost(
+        ruta,
+        (s) => s.reply(
+          201,
+          ejemplo('nucleo-financiero', 'solicitarRetiro', 'ok')['cuerpo'],
+        ),
+      );
     await tester.pumpWidget(
       conApp(
         const PantallaRetirar(cuentaId: cuenta),
@@ -95,12 +114,25 @@ void main() {
         findsOneWidget,
       ); // solo la etiqueta de la tarjeta
       await teclearMonto(tester, '50');
-      await tester.enterText(find.byType(TextField).last, '123456');
       await tester.pump();
-      await tester.tap(find.widgetWithText(FilledButton, 'Retirar'));
+      await tester.tap(
+        find.widgetWithText(FilledButton, 'Confirmar con tu segundo factor'),
+      );
+      await asentar(tester);
+      await tester.enterText(
+        find
+            .descendant(
+              of: find.byType(CampoOTP),
+              matching: find.byType(TextField),
+            )
+            .first,
+        '123456',
+      );
       await asentar(tester);
       expect(cuerpos, hasLength(1));
       expect(cuerpos.single['instrumentoDestinoId'], instrumento);
+      expect(cuerpos.single.containsKey('factorMfa'), isFalse);
+      expect(cuerpos.single['evidenciaMfa'], isNotNull);
     },
   );
 
@@ -128,10 +160,9 @@ void main() {
     );
     expect(find.text('Pendiente de verificación'), findsOneWidget);
     await teclearMonto(tester, '50');
-    await tester.enterText(find.byType(TextField).last, '123456');
     await tester.pump();
     final boton = tester.widget<FilledButton>(
-      find.widgetWithText(FilledButton, 'Retirar'),
+      find.widgetWithText(FilledButton, 'Confirmar con tu segundo factor'),
     );
     expect(boton.onPressed, isNull);
   });
@@ -143,7 +174,8 @@ void main() {
         tester,
         () async => throw DioException(requestOptions: RequestOptions()),
       );
-      expect(find.byType(TextField), findsNWidgets(3));
+      // El monto (teclado propio) y el identificador del destino; el código se pide después, no acá.
+      expect(find.byType(TextField), findsNWidgets(2));
       expect(find.text('Banco de prueba · •••• 4321'), findsNothing);
     },
   );

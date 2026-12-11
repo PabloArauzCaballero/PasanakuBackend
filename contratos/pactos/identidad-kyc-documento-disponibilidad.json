@@ -1,0 +1,54 @@
+{
+  "consumidor": "identidad",
+  "productor": "kyc",
+  "version": 2,
+  "estado": "VIGENTE en la rama tren9 (F1.L4.M13, dec11-lote11, 2026-12-10). Aditivo sobre consultarDisponibilidadDeDocumento (kyc.yaml 1.1.0). Consumidor: KycPorHttp.consultarDocumento (identidad). Productor: KycController.consultarDisponibilidadDeDocumento. Pruebas: KycPorHttpTest (identidad, tres niveles contra un servidor HTTP del JDK) y KycControllerWebTest + CUDocumentosDelAltaTest (kyc, controlador y consulta reales contra PostgreSQL). Sin prueba contra el proceso real de kyc de punta a punta.",
+  "descripcion": "Alta sin enumeracion de cuentas: identidad pregunta si un documento esta libre. Si esta ocupado kyc devuelve ademas el titular, SOLO para que identidad le avise a esa persona por su canal verificado que alguien intento abrir una cuenta con su documento. El titular nunca vuelve a la app ni se escribe en un log.",
+  "identidades": {
+    "SERVICIO_IDENTIDAD": "Authorization: Bearer <token de servicio de vida corta firmado por identidad>; kyc rechaza cualquier otro rol con 403"
+  },
+  "interacciones": [
+    {
+      "id": "ocupado-con-titular",
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/kyc/documentos/disponibilidad",
+        "identidad": "SERVICIO_IDENTIDAD",
+        "ejemplo": {
+          "hashNumero": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "lugarExpedicion": "SC"
+        }
+      },
+      "respuesta": {
+        "estado": 200,
+        "ejemplo": {
+          "disponible": false,
+          "titularId": "f5000000-0000-4000-8000-000000000002"
+        }
+      }
+    },
+    {
+      "id": "libre",
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/kyc/documentos/disponibilidad",
+        "identidad": "SERVICIO_IDENTIDAD",
+        "ejemplo": {
+          "hashNumero": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        }
+      },
+      "respuesta": {
+        "estado": 200,
+        "ejemplo": {
+          "disponible": true, "titularId": null
+        }
+      }
+    }
+  ],
+  "garantias": [
+    "titularId trae el titular solo cuando disponible es false; libre lo manda en null",
+    "un kyc anterior (sin titularId) sigue siendo valido: identidad trata el titular como desconocido y no avisa a nadie",
+    "kyc caido, 5xx o cuerpo ilegible: AP-CU01-13 en el alta, igual con un documento libre que con uno ocupado (no se adivina el dato)",
+    "el hash viaja, nunca el numero del documento"
+  ]
+}

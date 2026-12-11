@@ -39,10 +39,17 @@ abstract class EscenarioDeColas extends BaseDeCumplimiento {
     @AfterEach
     void borrarLasPropias() {
         for (String[] fila : propiasParaBorrar) {
-            dslFixtura
-                    .deleteFrom(DSL.table(DSL.name("cumplimiento", fila[0])))
-                    .where(DSL.field("id", UUID.class).eq(UUID.fromString(fila[1])))
-                    .execute();
+            // F1.L4.M24 (R-AUD-16): reporte_regulatorio y caso_investigacion_lft estan sellados y no se borran. Limpiar
+            // la
+            // base DE PRUEBA exige saltearse esa barrera, solo aca y como superusuario (replica desactiva los triggers
+            // dentro de esta unica transaccion).
+            dslFixtura.transaction(cfg -> {
+                var tx = DSL.using(cfg);
+                tx.execute("SET LOCAL session_replication_role = replica");
+                tx.deleteFrom(DSL.table(DSL.name("cumplimiento", fila[0])))
+                        .where(DSL.field("id", UUID.class).eq(UUID.fromString(fila[1])))
+                        .execute();
+            });
         }
         propiasParaBorrar.clear();
     }

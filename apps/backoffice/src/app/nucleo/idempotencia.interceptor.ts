@@ -17,8 +17,16 @@ export const CLAVE_IDEMPOTENCIA = new HttpContextToken<string | null>(() => null
  */
 export const CLAVE_POR_CONTENIDO = new HttpContextToken<boolean>(() => false)
 
-/** Contexto para una operación con efecto cuya clave la gobierna su contenido. */
-export const contextoIdempotente = (): HttpContext => new HttpContext().set(CLAVE_POR_CONTENIDO, true)
+/**
+ * F1.L6.M11 · el identificador del INTENTO DE NEGOCIO (`entregaId`, la fecha de un cierre): cuando la operación lo
+ * tiene, la clave se ata a él y no a la huella método+URL+cuerpo. Dos pedidos del mismo intento comparten clave aunque el
+ * cuerpo cambie un detalle (p. ej. la glosa o el JWT de step-up, que es de un solo uso y distinto en cada envío).
+ */
+export const INTENTO_DE_NEGOCIO = new HttpContextToken<string | null>(() => null)
+
+/** Contexto para una operación con efecto cuya clave la gobierna su contenido, o su intento de negocio si se indica. */
+export const contextoIdempotente = (intentoDeNegocio?: string): HttpContext =>
+  new HttpContext().set(CLAVE_POR_CONTENIDO, true).set(INTENTO_DE_NEGOCIO, intentoDeNegocio ?? null)
 
 /** Se llama UNA vez por formulario, al abrirlo. El contrato la exige con forma UUID. */
 export function claveDeIdempotencia(): string {
@@ -64,7 +72,8 @@ export const idempotenciaInterceptor: HttpInterceptorFn = (req, next) => {
   // Por omisión TODA escritura de un operador autenticado lleva clave (salvo exclusión explícita o clave ya fijada por el formulario).
   const porOmision = ESCRITURAS.has(req.method) && req.headers.has('Authorization') && !req.context.get(SIN_CLAVE_DE_IDEMPOTENCIA) && !explicita
   if (req.context.get(CLAVE_POR_CONTENIDO) || porOmision) {
-    const huella = `${req.method} ${req.urlWithParams} ${canonico(req.body)}`
+    const intentoDeNegocio = req.context.get(INTENTO_DE_NEGOCIO)
+    const huella = intentoDeNegocio ? `${req.method} ${req.url} intento:${intentoDeNegocio}` : `${req.method} ${req.urlWithParams} ${canonico(req.body)}`
     let intento = intentos.get(huella)
     if (!intento) {
       intento = { clave: claveDeIdempotencia() }

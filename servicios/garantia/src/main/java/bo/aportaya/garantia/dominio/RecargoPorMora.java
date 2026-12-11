@@ -1,7 +1,7 @@
 package bo.aportaya.garantia.dominio;
 
 import static bo.aportaya.garantia.dominio.AporteAlFondo.CUENTA_POR_COBRAR_AL_MOROSO;
-import static bo.aportaya.garantia.dominio.AporteAlFondo.POZO_DEL_GRUPO;
+import static bo.aportaya.garantia.dominio.AporteAlFondo.FONDO_DEL_GRUPO;
 
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeDominio;
@@ -11,9 +11,10 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * F3.S3.M4 · el recargo por mora: {@code tasa % de la cuota vencida}, hacia abajo al centavo, con tope. Se acredita al
- * perjudicado (el pozo del grupo, supuesto S3): el asiento NUNCA toca una cuenta de la empresa ni del fondo
- * ({@code D CUENTA_POR_COBRAR_AL_MOROSO / H POZO_DEL_GRUPO}). Si el descargo prospera se anula con el contra-asiento
+ * F3.S3.M4 · el recargo por mora: {@code tasa % de la cuota vencida}, hacia abajo al centavo, con tope. D34 (Pablo,
+ * 2026-12-10): se acredita al FONDO DEL GRUPO (el fondo cubrio la cuota y el moroso se la debe): el asiento NUNCA toca una
+ * cuenta de la empresa ni de sistema ({@code D CUENTA_POR_COBRAR_AL_MOROSO / H FONDO_DEL_GRUPO}). Cuando el fondo NO
+ * alcanzo, el recargo de la cuota sin cubrir lo cobra {@code aportes} y va a quien espero (ver {@code DestinoDelCobro}). Si el descargo prospera se anula con el contra-asiento
  * exacto, no con una edicion del anterior (regla 91.1.3).
  *
  * <p>La tasa y el tope son parametros (D32, provisionales de Pablo); el tope admite {@code MONTO} o
@@ -34,6 +35,8 @@ public record RecargoPorMora(Dinero cuota, Dinero monto, boolean topado) {
         if (valorDelTope == null || valorDelTope.signum() < 0) {
             throw new ErrorDeDominio("El tope del recargo no puede ser negativo.");
         }
+        // D34: la tasa (hasta 3 % mensual) la sostiene tarifas y la base (R-GRP-22); aca solo se corta en la cuota
+        // (art. 534).
         Dinero tope =
                 switch (unidadDelTope) {
                     case "MONTO" -> Dinero.de(valorDelTope, cuotaVencida.moneda());
@@ -43,13 +46,14 @@ public record RecargoPorMora(Dinero cuota, Dinero monto, boolean topado) {
                                 "Unidad de tope no soportada: «" + unidadDelTope + "» (DECISION_REQUIRED, Pablo).");
                 };
         Dinero bruto = cuotaVencida.por(tasaPorcentual.divide(CIEN), RoundingMode.DOWN);
-        boolean topado = bruto.esMayorQue(tope);
-        return new RecargoPorMora(cuotaVencida, topado ? tope : bruto, topado);
+        Dinero techo = tope.esMayorQue(cuotaVencida) ? cuotaVencida : tope;
+        boolean topado = bruto.esMayorQue(techo);
+        return new RecargoPorMora(cuotaVencida, topado ? techo : bruto, topado);
     }
 
-    /** {@code D CUENTA_POR_COBRAR_AL_MOROSO / H POZO_DEL_GRUPO}; vacio si el recargo es cero. */
+    /** {@code D CUENTA_POR_COBRAR_AL_MOROSO / H FONDO_DEL_GRUPO} (D34); vacio si el recargo es cero. */
     public List<Map<String, Object>> asiento() {
-        return Partidas.dos(CUENTA_POR_COBRAR_AL_MOROSO, POZO_DEL_GRUPO, monto);
+        return Partidas.dos(CUENTA_POR_COBRAR_AL_MOROSO, FONDO_DEL_GRUPO, monto);
     }
 
     /**
@@ -68,6 +72,6 @@ public record RecargoPorMora(Dinero cuota, Dinero monto, boolean topado) {
 
     /** El contra-asiento: las mismas cuentas al reves, por el mismo importe. */
     public List<Map<String, Object>> contraAsiento() {
-        return Partidas.dos(POZO_DEL_GRUPO, CUENTA_POR_COBRAR_AL_MOROSO, monto);
+        return Partidas.dos(FONDO_DEL_GRUPO, CUENTA_POR_COBRAR_AL_MOROSO, monto);
     }
 }

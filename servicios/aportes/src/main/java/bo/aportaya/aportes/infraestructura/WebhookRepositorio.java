@@ -10,8 +10,10 @@ import org.jooq.impl.DSL;
 import org.springframework.stereotype.Component;
 
 /**
- * {@code aportes.webhook_pasarela}: append-only una vez firmado (invariante 7 +
- * {@code uq_webhook_idem (proveedor_id, clave_idempotencia)}).
+ * {@code aportes.webhook_pasarela}: append-only una vez firmado (invariante 7), particionada por mes de
+ * {@code recibido_en} (F1.L1.M16, retencion de 24 meses sin DELETE). La idempotencia (proveedor + clave) es GLOBAL entre
+ * meses y la ampara {@code aportes.webhook_clave}, sin particionar: un UNIQUE de una tabla particionada tendria que
+ * incluir {@code recibido_en} y el mismo aviso reenviado en otro mes entraria.
  *
  * <p>El INSERT solo ocurre con la firma YA verificada — nunca se persiste (ni
  * siquiera para auditar) un intento con firma invalida, siguiendo al pie la regla de
@@ -46,13 +48,14 @@ public class WebhookRepositorio {
             (w.intentos_procesamiento + (SELECT count(*) FROM aportes.historial_estado_webhook h \
             WHERE h.webhook_id = w.id))::int""";
 
-    /** La MISMA identidad que ampara {@code uq_webhook_idem}: nunca la clave sola. */
+    /** La MISMA identidad que ampara {@code webhook_clave} (PK proveedor + clave): nunca la clave sola. */
     public Optional<Registro> porClaveDeEvento(DSLContext dsl, UUID proveedorId, String clave) {
         Record fila = dsl.fetchOne(
                 """
                 SELECT w.id, %s AS estado, %s AS pago_id
-                  FROM aportes.webhook_pasarela w
-                 WHERE w.proveedor_id = ?::uuid AND w.clave_idempotencia = ?
+                  FROM aportes.webhook_clave c
+                  JOIN aportes.webhook_pasarela w ON w.id = c.webhook_id AND w.recibido_en = c.recibido_en
+                 WHERE c.proveedor_id = ?::uuid AND c.clave_idempotencia = ?
                 """
                         .formatted(ESTADO_VIGENTE, PAGO_VIGENTE),
                 proveedorId.toString(),
@@ -62,7 +65,13 @@ public class WebhookRepositorio {
                         f.get("id", UUID.class), f.get("estado", String.class), f.get("pago_id", UUID.class)));
     }
 
-    public UUID registrar(
+    /**
+     * Guarda el aviso. La clave de idempotencia se RESERVA primero en {@code webhook_clave} ({@code ON CONFLICT DO
+     * NOTHING}): si otra transaccion ya la tiene (o la tuvo en cualquier mes), devuelve vacio y NO inserta nada: es un
+     * duplicado. Reservar antes de insertar evita el choque que abortaria la transaccion, y entre un SELECT previo y el
+     * INSERT no entra nadie: la PK de la clave espera a la transaccion que la tomo primero.
+     */
+    public Optional<UUID> registrar(
             DSLContext dsl,
             UUID proveedorId,
             String evento,
@@ -71,6 +80,19 @@ public class WebhookRepositorio {
             String claveIdempotencia,
             OffsetDateTime recibidoEn) {
         UUID id = UUID.randomUUID();
+        int reservada = dsl.execute(
+                """
+                INSERT INTO aportes.webhook_clave (proveedor_id, clave_idempotencia, webhook_id, recibido_en)
+                VALUES (?::uuid, ?, ?::uuid, ?::timestamptz)
+                ON CONFLICT (proveedor_id, clave_idempotencia) DO NOTHING
+                """,
+                proveedorId.toString(),
+                claveIdempotencia,
+                id.toString(),
+                recibidoEn.toString());
+        if (reservada == 0) {
+            return Optional.empty();
+        }
         dsl.insertInto(DSL.table(DSL.name("aportes", "webhook_pasarela")))
                 .set(DSL.field("id", UUID.class), id)
                 .set(DSL.field("proveedor_id", UUID.class), proveedorId)
@@ -82,7 +104,7 @@ public class WebhookRepositorio {
                 .set(DSL.field("estado", String.class), "RECIBIDO")
                 .set(DSL.field("clave_idempotencia", String.class), claveIdempotencia)
                 .execute();
-        return id;
+        return Optional.of(id);
     }
 
     /**

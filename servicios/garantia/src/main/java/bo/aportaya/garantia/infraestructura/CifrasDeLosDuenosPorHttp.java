@@ -15,11 +15,14 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientResponseException;
 
 /**
  * Las cifras de disolucion de un grupo, preguntadas a sus TRES duenos por contrato (CU-67, dec8, decision de Pablo
@@ -44,6 +47,8 @@ import org.springframework.web.client.RestClient;
  */
 @Component
 public class CifrasDeLosDuenosPorHttp implements CifrasDeLosDuenos {
+
+    private static final Logger LOG = LoggerFactory.getLogger(CifrasDeLosDuenosPorHttp.class);
 
     private final ClienteConCircuito aportes;
     private final ClienteConCircuito entregas;
@@ -99,6 +104,7 @@ public class CifrasDeLosDuenosPorHttp implements CifrasDeLosDuenos {
     private Optional<JsonNode> pedir(ClienteConCircuito cliente, String ruta, UUID grupoId) {
         var token = servicio.vigente();
         if (token.isEmpty()) {
+            LOG.warn("cifras de disolucion: garantia no tiene credencial de servicio vigente para {}", ruta);
             return Optional.empty();
         }
         try {
@@ -108,6 +114,11 @@ public class CifrasDeLosDuenosPorHttp implements CifrasDeLosDuenos {
                     .retrieve()
                     .body(JsonNode.class)));
         } catch (RuntimeException noSePudo) {
+            // Falla cerrado, pero no en silencio: sin esto un 403 permanente se lee como «reintenta en unos segundos».
+            String estado = noSePudo instanceof RestClientResponseException r
+                    ? Integer.toString(r.getStatusCode().value())
+                    : noSePudo.getClass().getSimpleName();
+            LOG.warn("cifras de disolucion: el dueno de {} no respondio ({})", ruta, estado);
             return Optional.empty();
         }
     }

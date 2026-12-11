@@ -21,7 +21,9 @@ class PagoSimuladoDelServidor extends AsyncNotifier<PagoSimulado?> {
   @override
   Future<PagoSimulado?> build() async {
     ref.watch(generacionDeSesionProvider);
-    if (!ref.watch(pagosDePruebaProvider)) return null;
+    if (!pagosDePruebaCompilados || !ref.watch(pagosDePruebaProvider)) {
+      return null;
+    }
     try {
       final r = await DefaultApi(
         ref.read(dioProvider),

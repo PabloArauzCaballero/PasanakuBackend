@@ -86,7 +86,7 @@
 openapi: 3.1.0
 info:
   title: entregas
-  version: 5.0.0
+  version: 5.1.0
   description: >-
     Servicio entregas. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -1051,8 +1051,11 @@ paths:
   /entregas/pozo-completo:
     post:
       operationId: fondearPozo                  # CU-22 pozo completo
+      deprecated: true
       summary: Fondear el pozo completo del turno
       description: >-
+        RETIRADA en 5.1.0 (D35: el pozo lo mide la saga `entrega-automatica`): responde 410 AP-CU22-24 sin efecto.
+
         Recibir mesa es recibir el pozo completo. El pedido trae SOLO identificadores:
         el pozo y lo confirmado los afirma `aportes`. Si falta plata, la entrega queda
         BLOQUEADA conservando el pozo como principal y el faltante como deuda pendiente,
@@ -1068,6 +1071,9 @@ paths:
           application/json:
             schema: { $ref: '#/components/schemas/EntradaFondeoDelPozo' }
       responses:
+        '410':
+          $ref: '#/components/responses/Retirada'
+          # AP-CU22-24
         '201':
           description: Fondeo registrado (FONDEADO o CON_PENDIENTE)
           content:
@@ -1083,8 +1089,11 @@ paths:
   /entregas/{entregaId}/refondeo:
     post:
       operationId: refondearPozo                # CU-22 pozo completo (2.4.0, R4-17)
+      deprecated: true
       summary: Volver a medir el pozo de una entrega con faltante
       description: >-
+        RETIRADA en 5.1.0 (D35: el barrido de la saga lo vuelve a medir): responde 410 AP-CU22-25 sin efecto.
+
         Escritura EXPLICITA, separada de la lectura (`consultarEntrega` lee el fondeo sin efectos).
         Vuelve a preguntarle a `aportes` y, si el fondeo tenia faltante, lo completa (la entrega se
         destraba con su fila de historial) o actualiza las cifras si sigue faltando. Sobre un fondeo
@@ -1099,6 +1108,9 @@ paths:
           schema: { type: string, format: uuid }
         - $ref: '#/components/parameters/ClaveIdempotencia'
       responses:
+        '410':
+          $ref: '#/components/responses/Retirada'
+          # AP-CU22-25
         '200':
           description: El fondeo despues del refondeo (FONDEADO o CON_PENDIENTE)
           content:
@@ -1147,7 +1159,7 @@ components:
         beneficiarioId: { type: string, format: uuid }
         metodoDesembolso:
           type: string
-          enum: [BILLETERA_MOVIL, COMPENSACION_INTERNA, QR_ENVIO, TRANSFERENCIA_BANCARIA]
+          enum: [ACH_INTERBANCARIA, BILLETERA_MOVIL, COMPENSACION_INTERNA, QR_ENVIO, TRANSFERENCIA_BANCARIA]
           description: sin EFECTIVO_ORGANIZADOR a proposito, el organizador no es caja (RN-18)
         fechaProgramada: { type: string, format: date }
     SalidaFondeoDelPozo:

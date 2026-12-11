@@ -8,4 +8,4 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 mv dart_test.yaml dart_test.yaml.apartado
 trap 'mv dart_test.yaml.apartado dart_test.yaml' EXIT
-flutter test test/capturas --update-goldens --timeout 60s "$@"
+flutter test test/capturas --update-goldens --timeout 60s --dart-define=PAGOS_DE_PRUEBA=true "$@"

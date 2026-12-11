@@ -26,12 +26,18 @@ const permisosDe = (rol: string): string[] => [rol, ...(CONCEDIDOS.get(rol) ?? [
 const CUENTA = '11111111-1111-4111-8111-111111111111'
 const URL_SALDO = `**/api/v1/billetera/${CUENTA}/saldo`
 const bs = (monto: string, moneda = 'BOB') => ({ monto, moneda })
+// El doble del servidor: `gastable` llega calculado desde el libro y falta si el libro es incoherente (F1.L6.M06).
+const gastableDelServidor = (disponible: string, comprometido: string) => {
+  const d = Math.round(Number(disponible) * 100)
+  const c = Math.round(Number(comprometido) * 100)
+  return c > d ? {} : { gastable: bs((Math.round(d - c) / 100).toFixed(2)) }
+}
 const cuerpo = (disponible: string, retenido: string, comprometido?: string) => ({
   cuentaId: CUENTA,
   titularId: '22222222-2222-4222-8222-222222222222',
   disponible: bs(disponible),
   retenido: bs(retenido),
-  ...(comprometido ? { comprometidoEnPozos: bs(comprometido) } : {}),
+  ...(comprometido ? { comprometidoEnPozos: bs(comprometido), ...gastableDelServidor(disponible, comprometido) } : {}),
   alCorteDe: '2026-09-09T14:30:00Z',
 })
 

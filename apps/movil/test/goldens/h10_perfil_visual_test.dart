@@ -1,5 +1,6 @@
 import 'package:aportaya_movil/pantallas/identidad/pantalla_perfil.dart';
 import 'package:aportaya_movil/pantallas/identidad/textos.dart';
+import 'package:aportaya_movil/pantallas/identidad/textos_del_perfil.dart';
 import 'package:aportaya_diseno/atomos/movimiento.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -76,7 +77,7 @@ void main() {
         // pantalla como se abre, desplazando HASTA ellos.
         for (final texto in [
           TextosIdentidad.cerrarSesion,
-          TextosIdentidad.tituloBaja,
+          TextosPerfil.tituloBaja,
         ]) {
           await tester.dragUntilVisible(
             find.text(texto),
