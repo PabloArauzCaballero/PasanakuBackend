@@ -91,7 +91,8 @@ class GruposEnlaceDelGrupoWebTest {
     }
 
     @Test
-    @DisplayName("CU-69 · 403: un rol ajeno al grupo (ni PARTICIPANTE ni GRUPO_ADMINISTRAR) no genera ni anula el enlace")
+    @DisplayName(
+            "CU-69 · 403: un rol ajeno al grupo (ni PARTICIPANTE ni GRUPO_ADMINISTRAR) no genera ni anula el enlace")
     void participanteNoManejaElEnlace() throws Exception {
         mvc.perform(post("/grupos/{g}/enlace-del-grupo", GRUPO).with(Sesiones.como("SOPORTE")))
                 .andExpect(status().isForbidden());
@@ -101,11 +102,13 @@ class GruposEnlaceDelGrupoWebTest {
     }
 
     @Test
-    @DisplayName("D25 · 422 AP-CU69-07: un PARTICIPANTE que NO organiza ESTE grupo llega al caso de uso y este lo rechaza")
+    @DisplayName(
+            "D25 · 422 AP-CU69-07: un PARTICIPANTE que NO organiza ESTE grupo llega al caso de uso y este lo rechaza")
     void participanteQueNoOrganizaEsteGrupo() throws Exception {
         when(enlaces.generar(eq(GRUPO), any()))
                 .thenThrow(new bo.aportaya.plataforma.dominio.ErrorDeNegocio(
-                        bo.aportaya.plataforma.dominio.CodigoError.de(69, 7), "Solo quien administra el grupo maneja su enlace."));
+                        bo.aportaya.plataforma.dominio.CodigoError.de(69, 7),
+                        "Solo quien administra el grupo maneja su enlace."));
         mvc.perform(post("/grupos/{g}/enlace-del-grupo", GRUPO).with(Sesiones.como("PARTICIPANTE")))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.codigo").value("AP-CU69-07"));

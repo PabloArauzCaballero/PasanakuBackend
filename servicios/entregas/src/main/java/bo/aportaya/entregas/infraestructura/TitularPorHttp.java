@@ -93,12 +93,15 @@ public class TitularPorHttp implements TitularDeLaBilletera {
             boolean coincide = respuesta != null && respuesta.coincide();
             if (!coincide) {
                 // Solo el veredicto (si/no), nunca el nombre ni el documento declarados.
-                BITACORA.info("verificar titularidad: kyc contesto {}", respuesta == null ? "sin cuerpo" : "no coincide");
+                BITACORA.info(
+                        "verificar titularidad: kyc contesto {}", respuesta == null ? "sin cuerpo" : "no coincide");
             }
             return coincide;
         } catch (RuntimeException noSePudo) {
             // Falla cerrado, pero deja rastro del tipo de fallo (nunca del cuerpo, que lleva nombre y documento).
-            BITACORA.warn("verificar titularidad: kyc no contesto ({}): no coincide", noSePudo.getClass().getSimpleName());
+            BITACORA.warn(
+                    "verificar titularidad: kyc no contesto ({}): no coincide",
+                    noSePudo.getClass().getSimpleName());
             return false;
         }
     }

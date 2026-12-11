@@ -111,7 +111,8 @@ class GruposInicioYEtapaWebTest {
         }
 
         @Test
-        @DisplayName("401 sin sesion · 403 para un rol ajeno al grupo · 400 sin Idempotency-Key: el caso de uso no corre")
+        @DisplayName(
+                "401 sin sesion · 403 para un rol ajeno al grupo · 400 sin Idempotency-Key: el caso de uso no corre")
         void matrizNegativa() throws Exception {
             mvc.perform(post("/grupos/{g}/inicio", GRUPO).header("Idempotency-Key", CLAVE))
                     .andExpect(status().isUnauthorized());
@@ -122,7 +123,8 @@ class GruposInicioYEtapaWebTest {
         }
 
         @Test
-        @DisplayName("D25 · 422 AP-CU69-07: un PARTICIPANTE (el creador administra, sin permiso global) que NO organiza este grupo")
+        @DisplayName(
+                "D25 · 422 AP-CU69-07: un PARTICIPANTE (el creador administra, sin permiso global) que NO organiza este grupo")
         void participanteQueNoOrganizaEsteGrupo() throws Exception {
             when(integrantes.iniciar(eq(GRUPO), any(), any()))
                     .thenThrow(
