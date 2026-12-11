@@ -40,6 +40,10 @@ void main() {
         'arranque-en-frio',
         detalle: 'remontaje del árbol, no proceso nuevo',
       );
+      // Desmontar antes de montar: con los mismos tipos de widget, pumpWidget reutiliza los elementos y el
+      // estado sobrevive (no habría arranque en frío). Así la sesión se rehidrata del almacén seguro.
+      await t.pumpWidget(const SizedBox.shrink());
+      await t.pump();
       await montar(t);
       await _mirar(t, f, '1-frio-con-sesion', esperado: true);
       await exigirManos(

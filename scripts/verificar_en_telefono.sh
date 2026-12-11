@@ -50,7 +50,7 @@ for entrada in "${pruebas[@]}"; do
   # shellcheck disable=SC2086
   flutter test "integration_test/telefono/$archivo" -d "$dispositivo" $bandera --no-pub \
     --dart-define=API="$api" --dart-define=HOSTS_PERMITIDOS="$hosts" --dart-define=PAGOS_DE_PRUEBA=true \
-    --dart-define=PUENTE="$url_puente" --dart-define=ESPERA_HUMANA="$espera" 2>&1 | tee "$salida" | grep -E '^(FILA|MANOS|CAPTURA)\|' 
+    --dart-define=PUENTE="$url_puente" --dart-define=ESPERA_HUMANA="$espera" 2>&1 | tee "$salida" | grep --line-buffered -E '^(FILA|MANOS|CAPTURA)\|' 
   echo "flutter test salió con ${PIPESTATUS[0]} ($archivo, $modo)" >> "$tmp/salidas.txt"
   echo "$archivo|$modo|$salida" >> "$tmp/corridas.txt"
 done

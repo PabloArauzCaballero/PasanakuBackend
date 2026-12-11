@@ -1,0 +1,10 @@
+fila: dec3-alta-atlas/H1.S1.M6
+fecha: 2026-12-11
+plataforma: ios
+dispositivo: …F365
+nota: veredicto de la PRUEBA; el estado de la fila en su PLAN.md lo decide Pablo con esta evidencia.
+
+[t04_candado_test.dart debug] FILA|dec3-alta-atlas/H1.S1.M6|PASO|comparte-recorrido-con 483030 ms alta-atlas-sesion-premium/H10.S2.M4
+[t04_candado_test.dart debug] FILA|dec3-alta-atlas/H1.S1.M6|PASS|sin fallos
+
+VEREDICTO: PASS
