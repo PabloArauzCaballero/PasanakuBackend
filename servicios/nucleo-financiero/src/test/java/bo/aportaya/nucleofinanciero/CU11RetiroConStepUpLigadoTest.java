@@ -78,7 +78,8 @@ class CU11RetiroConStepUpLigadoTest extends BaseDeBilletera {
     }
 
     @Test
-    @DisplayName("correcto: la evidencia firmada para ESTE retiro (cuenta, destino, 100.00 BOB, clave) lo deja pasar")
+    @DisplayName(
+            "Dada una evidencia de segundo factor firmada para este retiro (cuenta, destino, importe y clave) · Cuando se solicita ese mismo retiro · Entonces se crea una sola orden")
     void conLaLigaduraCorrecta() {
         String clave = "dec11-" + UUID.randomUUID();
         String evidencia = emisor.ligada(
@@ -89,7 +90,8 @@ class CU11RetiroConStepUpLigadoTest extends BaseDeBilletera {
     }
 
     @Test
-    @DisplayName("invalido: la evidencia de 100.00 BOB usada para 900.00 BOB se rechaza y no se crea la orden")
+    @DisplayName(
+            "Dada una evidencia firmada para retirar 100.00 BOB · Cuando se usa para retirar 900.00 BOB · Entonces se rechaza y no se crea la orden")
     void conOtroMonto() {
         String clave = "dec11-" + UUID.randomUUID();
         String evidencia = emisor.ligada(
@@ -101,7 +103,7 @@ class CU11RetiroConStepUpLigadoTest extends BaseDeBilletera {
 
     @Test
     @DisplayName(
-            "invalido (el defecto): el codigo crudo de 6 digitos que mandaba la app en factorMfa se rechaza y no se crea la orden")
+            "Dado un codigo de 6 digitos sin la evidencia firmada por identidad · Cuando se solicita el retiro con ese codigo · Entonces se rechaza y no se crea la orden")
     void conElCodigoCrudo() {
         String clave = "dec11-" + UUID.randomUUID();
 
@@ -110,7 +112,8 @@ class CU11RetiroConStepUpLigadoTest extends BaseDeBilletera {
     }
 
     @Test
-    @DisplayName("limite: la misma evidencia reutilizada con otra clave no sirve (una evidencia, un retiro)")
+    @DisplayName(
+            "Dada una evidencia que ya autorizo un retiro · Cuando se reutiliza con otra clave de idempotencia · Entonces se rechaza y sigue habiendo una sola orden")
     void evidenciaReutilizada() {
         String clave = "dec11-" + UUID.randomUUID();
         String evidencia = emisor.ligada(
