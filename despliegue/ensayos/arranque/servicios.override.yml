@@ -45,6 +45,8 @@ services:
     <<: *limite
   auditoria:
     <<: *limite
+  conversaciones:
+    <<: *limite
   cumplimiento:
     <<: *limite
   entregas:
@@ -58,6 +60,8 @@ services:
   identidad:
     <<: *limite
   inversiones:
+    <<: *limite
+  kyc:
     <<: *limite
   notificaciones:
     <<: *limite
