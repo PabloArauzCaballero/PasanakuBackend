@@ -21,7 +21,8 @@ class CU08PersonalInternoAcotadoTest extends BaseDeGobiernoCU08 {
 
     private static UUID participante() {
         // Un participante: usuario sin perfil interno (estado PENDIENTE_VERIFICACION, como un alta sin KYC aprobado).
-        UUID usuario = fixtura.usuario("+5917" + (3_000_000 + (int) (Math.random() * 900_000)));
+        UUID usuario = fixtura.usuario("+5917"
+                + (3_000_000 + java.util.concurrent.ThreadLocalRandom.current().nextInt(900_000)));
         semilla.execute("UPDATE identidad.usuario SET estado = 'PENDIENTE_VERIFICACION' WHERE id = ?", usuario);
         return usuario;
     }

@@ -69,8 +69,7 @@ class CU01CorreoDeCuentaAjenaTest extends BaseDeCorreoDelAlta {
         for (int i = 0; i < tope + 4; i++) {
             envejecerEmisionesDe(cuenta.usuarioId());
             dsl.execute(
-                    "UPDATE identidad.token_verificacion SET emitido_en = emitido_en - interval '2 days'"
-                            + " WHERE usuario_id IS NULL AND destino_enmascarado = ?",
+                    "UPDATE identidad.token_verificacion SET emitido_en = emitido_en - interval '2 days' WHERE usuario_id IS NULL AND destino_enmascarado = ?",
                     emitida.destinoEnmascarado());
             var r = solicitar.ejecutar(destino, UUID.randomUUID(), "127.0.0.1", "prueba-integracion", contexto);
             assertThat(r.verificacionId()).isNotNull();
