@@ -1,0 +1,35 @@
+00:00 +0: loading /home/user/wt/apps/movil/test/a11y/tutoriales_a11y_test.dart
+00:00 +0: /home/user/wt/apps/movil/test/a11y/tutoriales_a11y_test.dart: el globo del tutorial, sobre la pantalla real, cumple las guías
+00:00 +1: /home/user/wt/apps/movil/test/a11y/pantalla_de_saldo_a11y_test.dart: la pantalla de saldo cumple las guías de accesibilidad de Flutter
+00:01 +2: /home/user/wt/apps/movil/test/a11y/pantalla_de_saldo_a11y_test.dart: la pantalla de saldo cumple las guías de accesibilidad de Flutter
+00:01 +3: /home/user/wt/apps/movil/test/a11y/pantalla_de_saldo_a11y_test.dart: el estado de error también: el botón de reintento se alcanza y se lee
+API rechazo GET /billetera/{cuentaId}/saldo HTTP 401 codigo=AP-CU04-01 traza=t
+00:02 +4: /home/user/wt/apps/movil/test/a11y/nada_se_mueve_solo_test.dart: correcto: Inicio dark queda quieta 10 s
+00:03 +5: /home/user/wt/apps/movil/test/a11y/reducir_movimiento_test.dart: el helper central convierte cualquier animación en cero
+00:03 +6: /home/user/wt/apps/movil/test/a11y/nada_se_mueve_solo_test.dart: correcto: Inicio light queda quieta 10 s
+00:03 +7: /home/user/wt/apps/movil/test/a11y/reducir_movimiento_test.dart: pantallas y controles animados se asientan con reducir movimiento
+00:03 +8: /home/user/wt/apps/movil/test/a11y/reducir_movimiento_test.dart: pantallas y controles animados se asientan con reducir movimiento
+00:03 +9: /home/user/wt/apps/movil/test/a11y/reducir_movimiento_test.dart: pantallas y controles animados se asientan con reducir movimiento
+00:03 +10: /home/user/wt/apps/movil/test/a11y/nada_se_mueve_solo_test.dart: correcto: Perfil dark queda quieta 10 s
+00:04 +11: /home/user/wt/apps/movil/test/a11y/nada_se_mueve_solo_test.dart: correcto: Perfil light queda quieta 10 s
+00:04 +12: /home/user/wt/apps/movil/test/a11y/nada_se_mueve_solo_test.dart: correcto: Ayuda dark queda quieta 10 s
+00:04 +13: /home/user/wt/apps/movil/test/a11y/nada_se_mueve_solo_test.dart: correcto: Ayuda light queda quieta 10 s
+00:04 +14: /home/user/wt/apps/movil/test/a11y/nada_se_mueve_solo_test.dart: inválido: una pantalla con un loop se delata a sí misma
+00:04 +15: /home/user/wt/apps/movil/test/a11y/flujos_criticos_a11y_test.dart: ingreso · tema claro: 48 dp, 44 pt, etiquetas y contraste
+00:05 +16: /home/user/wt/apps/movil/test/a11y/flujos_criticos_a11y_test.dart: alta · bienvenida · tema claro: 48 dp, 44 pt, etiquetas y contraste
+00:06 +17: /home/user/wt/apps/movil/test/a11y/flujos_criticos_a11y_test.dart: alta · registro · tema claro: 48 dp, 44 pt, etiquetas y contraste
+00:06 +18: /home/user/wt/apps/movil/test/a11y/flujos_criticos_a11y_test.dart: inicio · saldo · tema claro: 48 dp, 44 pt, etiquetas y contraste
+00:06 +19: /home/user/wt/apps/movil/test/a11y/flujos_criticos_a11y_test.dart: grupo · tema claro: 48 dp, 44 pt, etiquetas y contraste
+00:06 +20: /home/user/wt/apps/movil/test/a11y/flujos_criticos_a11y_test.dart: aporte · tema claro: 48 dp, 44 pt, etiquetas y contraste
+00:07 +21: /home/user/wt/apps/movil/test/a11y/flujos_criticos_a11y_test.dart: pago con QR · tema claro: 48 dp, 44 pt, etiquetas y contraste
+00:07 +22: /home/user/wt/apps/movil/test/a11y/flujos_criticos_a11y_test.dart: retiro · tema claro: 48 dp, 44 pt, etiquetas y contraste
+00:07 +23: /home/user/wt/apps/movil/test/a11y/flujos_criticos_a11y_test.dart: ingreso · tema oscuro: 48 dp, 44 pt, etiquetas y contraste
+00:07 +24: /home/user/wt/apps/movil/test/a11y/flujos_criticos_a11y_test.dart: alta · bienvenida · tema oscuro: 48 dp, 44 pt, etiquetas y contraste
+00:07 +25: /home/user/wt/apps/movil/test/a11y/flujos_criticos_a11y_test.dart: alta · registro · tema oscuro: 48 dp, 44 pt, etiquetas y contraste
+00:08 +26: /home/user/wt/apps/movil/test/a11y/flujos_criticos_a11y_test.dart: inicio · saldo · tema oscuro: 48 dp, 44 pt, etiquetas y contraste
+00:08 +27: /home/user/wt/apps/movil/test/a11y/flujos_criticos_a11y_test.dart: grupo · tema oscuro: 48 dp, 44 pt, etiquetas y contraste
+00:08 +28: /home/user/wt/apps/movil/test/a11y/flujos_criticos_a11y_test.dart: aporte · tema oscuro: 48 dp, 44 pt, etiquetas y contraste
+00:08 +29: /home/user/wt/apps/movil/test/a11y/flujos_criticos_a11y_test.dart: pago con QR · tema oscuro: 48 dp, 44 pt, etiquetas y contraste
+00:08 +30: /home/user/wt/apps/movil/test/a11y/flujos_criticos_a11y_test.dart: retiro · tema oscuro: 48 dp, 44 pt, etiquetas y contraste
+00:08 +31: /home/user/wt/apps/movil/test/a11y/flujos_criticos_a11y_test.dart: las guías SÍ fallan: un botón de 20 dp sin etiqueta y un texto casi invisible las rompen
+00:08 +32: All tests passed!

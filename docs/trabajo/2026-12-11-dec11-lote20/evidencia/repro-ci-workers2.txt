@@ -1,0 +1,12 @@
+Condiciones CI reproducidas localmente (4 vCPU, CI=1 => 2 workers, --retries=0 --trace on, base fria: build SSR nuevo + mock prism):
+- suite completa en frio: 1 corrida
+  36 passed (47.2s)
+- suite completa x8 con 3 bucles de CPU competidores:
+  36 passed (1.1m)
+  36 passed (1.0m)
+  36 passed (1.1m)
+  36 passed (1.1m)
+  36 passed (1.1m)
+  36 passed (1.0m)
+  36 passed (1.1m)
+  36 passed (1.1m)

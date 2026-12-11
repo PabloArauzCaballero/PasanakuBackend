@@ -50,7 +50,8 @@ for entrada in "${pruebas[@]}"; do
   # líneas llegan con el prefijo del log («I/flutter (123): » en Android, «flutter: » en iOS) y se le quita.
   if [ "$modo" = debug ]; then orden=(flutter test "integration_test/telefono/$archivo")
   else orden=(flutter drive "--$modo" --driver=test_driver/telefono.dart --target="integration_test/telefono/$archivo"); fi
-  "${orden[@]}" -d "$dispositivo" --no-pub \
+  # CAPTURAS_PERMITIDAS apaga FLAG_SECURE para que las capturas de Android no salgan negras; la app lo ignora en release.
+  "${orden[@]}" -d "$dispositivo" --no-pub --dart-define=CAPTURAS_PERMITIDAS=true \
     --dart-define=API="$api" --dart-define=HOSTS_PERMITIDOS="$hosts" --dart-define=PAGOS_DE_PRUEBA=true \
     --dart-define=PUENTE="$url_puente" --dart-define=ESPERA_HUMANA="$espera" 2>&1 \
     | perl -pe 'BEGIN { $| = 1 } s/^(?:I\/flutter\s*\(\s*\d+\):\s|flutter: )//' \

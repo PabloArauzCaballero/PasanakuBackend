@@ -151,6 +151,18 @@ Future<void> entrar(WidgetTester t) async {
       DateTime.now().isBefore(fin)) {
     await t.pump(const Duration(milliseconds: 200));
   }
+  if (inicio.evaluate().isEmpty && find.byType(CampoOTP).evaluate().isEmpty) {
+    // Diagnóstico (dec11 lote21, H1.S2.M2): en profile no hay otro rastro de en qué pantalla quedó el login.
+    // Solo textos de la interfaz (nunca el contenido de un campo editable).
+    final textos = t
+        .widgetList<Text>(find.byType(Text))
+        .map((w) => w.data ?? '')
+        .where((x) => x.isNotEmpty)
+        .take(12)
+        .join(' / ');
+    // ignore: avoid_print
+    print('PASO|login-sin-billetera|textos visibles: $textos');
+  }
   if (find.byType(CampoOTP).evaluate().isNotEmpty) {
     await t.enterText(
       find.descendant(

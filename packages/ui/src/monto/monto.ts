@@ -8,7 +8,9 @@ import { formatearMonto, montoParaLectura } from './formatear'
 @Component({
   selector: 'ap-monto',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: { '[attr.aria-label]': 'lectura()', class: 'ap-monto' },
+  /* `role="img"`: un `aria-label` sobre un elemento sin rol (genérico) no se expone al lector de pantalla y la cifra visible es
+     `aria-hidden`; sin rol, el importe quedaba mudo (WCAG 1.1.1 / 4.1.2, H12.S1.M4). */
+  host: { role: 'img', '[attr.aria-label]': 'lectura()', class: 'ap-monto' },
   template: `<span aria-hidden="true">{{ texto() }}</span>`,
   styles: `
     :host { font-family: var(--font-d); font-variant-numeric: tabular-nums; white-space: nowrap; }
