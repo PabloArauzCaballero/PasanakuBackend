@@ -1,0 +1,58 @@
+[
+ {
+  "ruta": "/operacion/billetera/7012a019-7ecd-43e2-a468-4c6f036ef861",
+  "urlFinal": "/operacion/billetera/7012a019-7ecd-43e2-a468-4c6f036ef861",
+  "cargaHttp": [],
+  "cargaConsola": [],
+  "celdas": [
+   {
+    "vista": "390",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Billetera del titular",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "390",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Billetera del titular",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Billetera del titular",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "768",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Billetera del titular",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "light",
+    "desborde": 0,
+    "encabezado": "Billetera del titular",
+    "http": [],
+    "consola": []
+   },
+   {
+    "vista": "1440",
+    "tema": "dark",
+    "desborde": 0,
+    "encabezado": "Billetera del titular",
+    "http": [],
+    "consola": []
+   }
+  ]
+ }
+]

@@ -17,7 +17,6 @@ const RECORRIDO: { prefijo: string; pantallas: { ruta: string; nombre: string; t
   {
     prefijo: 'OP_ADM',
     pantallas: [
-      { ruta: '/postulaciones-organizador', nombre: 'h2-2-postulaciones-organizador', titulo: /postulaci/i },
       { ruta: '/admisiones', nombre: 'h2-3-admisiones', titulo: /solicitudes de ingreso/i },
       { ruta: '/grupos', nombre: 'h2-4-grupos', titulo: /grupos/i },
     ],

@@ -29,7 +29,7 @@
 ## H2 — Matriz negativa (BOLA)
 **CA:** Cada hueco cerrado tiene un test que pide el recurso ajeno (o sin permiso) y afirma 401/403/404; el tope baja.
 **DoD:** `python3 scripts/verificar_matriz_negativa.py` y `--bajar-tope`.
-**Estado:** A MEDIAS
+**Estado:** HECHO — dec11 lote12: todas sus microtareas HECHO y `python3 scripts/verificar_matriz_negativa.py` → TOTAL con=310 huecos=0, rc=0
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
