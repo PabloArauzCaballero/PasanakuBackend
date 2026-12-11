@@ -45,13 +45,17 @@ for entrada in "${pruebas[@]}"; do
   archivo="${entrada%%|*}"; modo="${entrada##*|}"; id="${archivo%%_*}"
   if omitir "$archivo"; then echo "[$id] omitida en $plataforma"; printf 'OMITIDA|%s|%s\n' "$archivo" "$plataforma" >> "$tmp/omitidas.txt"; continue; fi
   echo "=== $archivo ($modo) — seguí las instrucciones en la pantalla del teléfono ==="
-  bandera=""; [ "$modo" != debug ] && bandera="--$modo"
   salida="$tmp/$id-$modo.log"
-  # shellcheck disable=SC2086
-  flutter test "integration_test/telefono/$archivo" -d "$dispositivo" $bandera --no-pub \
+  # `flutter test` solo corre en debug: profile y release van por `flutter drive` con un driver mínimo. Ahí las
+  # líneas llegan con el prefijo del log («I/flutter (123): » en Android, «flutter: » en iOS) y se le quita.
+  if [ "$modo" = debug ]; then orden=(flutter test "integration_test/telefono/$archivo")
+  else orden=(flutter drive "--$modo" --driver=test_driver/telefono.dart --target="integration_test/telefono/$archivo"); fi
+  "${orden[@]}" -d "$dispositivo" --no-pub \
     --dart-define=API="$api" --dart-define=HOSTS_PERMITIDOS="$hosts" --dart-define=PAGOS_DE_PRUEBA=true \
-    --dart-define=PUENTE="$url_puente" --dart-define=ESPERA_HUMANA="$espera" 2>&1 | tee "$salida" | grep -E '^(FILA|MANOS|CAPTURA)\|' 
-  echo "flutter test salió con ${PIPESTATUS[0]} ($archivo, $modo)" >> "$tmp/salidas.txt"
+    --dart-define=PUENTE="$url_puente" --dart-define=ESPERA_HUMANA="$espera" 2>&1 \
+    | perl -pe 'BEGIN { $| = 1 } s/^(?:I\/flutter\s*\(\s*\d+\):\s|flutter: )//' \
+    | tee "$salida" | grep --line-buffered -E '^(FILA|MANOS|CAPTURA)\|'
+  echo "flutter ${orden[1]} salió con ${PIPESTATUS[0]} ($archivo, $modo)" >> "$tmp/salidas.txt"
   echo "$archivo|$modo|$salida" >> "$tmp/corridas.txt"
 done
 

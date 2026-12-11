@@ -41,8 +41,20 @@ class Fila {
   final Stopwatch _t0;
   final List<String> _fallos = [];
 
-  void paso(String nombre, {String detalle = ''}) =>
-      _linea('PASO', '$nombre ${_t0.elapsedMilliseconds} ms $detalle'.trim());
+  /// Fila que declara compartir el recorrido de la primera: hereda sus fallos al cerrar (sin esto saldría PASS
+  /// aunque el recorrido común hubiera fallado).
+  bool _comparte = false;
+
+  void paso(String nombre, {String detalle = ''}) {
+    if (nombre == 'comparte-recorrido-con') _comparte = true;
+    _linea('PASO', '$nombre ${_t0.elapsedMilliseconds} ms $detalle'.trim());
+  }
+
+  void heredarDe(Fila origen) {
+    if (_comparte) {
+      _fallos.addAll(origen._fallos.where((m) => !_fallos.contains(m)));
+    }
+  }
 
   void falla(String motivo) {
     _fallos.add(motivo);
@@ -169,42 +181,59 @@ Future<bool> pedirManos(WidgetTester t, Fila fila, String instruccion) async {
   // ignore: avoid_print
   print('MANOS|${fila.id}|$instruccion');
   bool? respuesta;
+  BuildContext? ctxDialogo;
   final ctx = t.element(find.byType(Navigator).first);
   unawaited(
     showDialog<void>(
       context: ctx,
       barrierDismissible: false,
-      builder: (c) => AlertDialog(
-        title: const Text('Paso con las manos'),
-        content: Text(instruccion),
-        actions: [
-          TextButton(
-            key: const Key('manos-no'),
-            onPressed: () {
-              respuesta = false;
-              Navigator.of(c).pop();
-            },
-            child: const Text('No pude'),
-          ),
-          FilledButton(
-            key: const Key('manos-listo'),
-            onPressed: () {
-              respuesta = true;
-              Navigator.of(c).pop();
-            },
-            child: const Text('Listo, lo hice'),
-          ),
-        ],
-      ),
+      builder: (c) {
+        ctxDialogo = c;
+        return AlertDialog(
+          title: const Text('Paso con las manos'),
+          content: Text(instruccion),
+          actions: [
+            TextButton(
+              key: const Key('manos-no'),
+              onPressed: () {
+                respuesta = false;
+                Navigator.of(c).pop();
+              },
+              child: const Text('No pude'),
+            ),
+            FilledButton(
+              key: const Key('manos-listo'),
+              onPressed: () {
+                respuesta = true;
+                Navigator.of(c).pop();
+              },
+              child: const Text('Listo, lo hice'),
+            ),
+          ],
+        );
+      },
     ),
   );
   final fin = DateTime.now().add(const Duration(seconds: _esperaHumana));
+  var vuelta = 0;
   while (respuesta == null && DateTime.now().isBefore(fin)) {
     await t.pump(const Duration(milliseconds: 250));
+    // Sin manos sobre la pantalla (simulador o emulador, D38): quien opera responde por el puente.
+    if (++vuelta % 4 == 0) {
+      final r = (await _pedir('/manos')).trim();
+      if (r == 'listo' || r == 'no') {
+        // Se cierra el diálogo sin tocar la pantalla: el candado puede estar encima y es justo lo que se
+        // va a mirar después (tocar «Listo» exigiría desbloquear antes y arruinaría la comprobación).
+        respuesta = r == 'listo';
+        final c = ctxDialogo;
+        if (c != null && c.mounted) Navigator.of(c).pop();
+        await t.pump(const Duration(milliseconds: 300));
+      }
+    }
   }
   if (respuesta == null &&
       find.byKey(const Key('manos-no')).evaluate().isNotEmpty) {
-    await t.tap(find.byKey(const Key('manos-no')));
+    await t.tap(find.byKey(const Key('manos-no')).last);
     await t.pump(const Duration(milliseconds: 300));
   }
   final ok = respuesta ?? false;
@@ -279,6 +308,9 @@ void recorrido(
         r.falla('excepción: ${msg.length > 160 ? msg.substring(0, 160) : msg}');
       }
     } finally {
+      for (final r in registros.skip(1)) {
+        r.heredarDe(registros.first);
+      }
       for (final r in registros) {
         r.cerrar();
       }
