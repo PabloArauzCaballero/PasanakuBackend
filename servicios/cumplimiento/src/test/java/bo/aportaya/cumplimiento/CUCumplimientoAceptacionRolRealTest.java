@@ -26,7 +26,10 @@ class CUCumplimientoAceptacionRolRealTest extends BaseDeCumplimiento {
 
     @AfterEach
     void limpiar() {
-        dslFixtura.execute("DELETE FROM cumplimiento.aceptacion_contrato");
+        // La aceptacion es append-only (R-AUD-16): la limpieza de la prueba la saltea igual que
+        // CU05AceptacionAppendOnlyTest.
+        dslFixtura.execute(
+                "DO $$ BEGIN SET LOCAL session_replication_role = replica; DELETE FROM cumplimiento.aceptacion_contrato; END $$");
         dslFixtura.execute("DELETE FROM cumplimiento.contrato_adhesion");
         fixtura.borrarTarifarios();
     }
