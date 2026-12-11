@@ -72,7 +72,8 @@ abstract class BaseDeCU04 {
                         Reloj.delSistema()),
                 new bo.aportaya.identidad.infraestructura.CorreoDeAccesoRepositorio(proteccion),
                 new Outbox("identidad"),
-                Reloj.delSistema());
+                Reloj.delSistema(),
+                bo.aportaya.identidad.dominio.FactorPorCorreoDeOperador.APAGADO);
         fixtura = new FixturaDeIdentidad(dsl);
         PoliticaDeSegundoFactor.sembrar(dsl);
         consumidos = new Consumidos("identidad");

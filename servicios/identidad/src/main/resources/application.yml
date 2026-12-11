@@ -39,6 +39,10 @@ aportaya:
       piso-ms: ${IDENTIDAD_PISO_RESPUESTA_MS:800}
     aviso-alta-ajena:
       tope-por-dia: ${IDENTIDAD_TOPE_AVISOS_ALTA_AJENA:3}
+    operador:
+      # D39 (supuesto a confirmar con Pablo): codigo por correo para operadores, SOLO en TEST (no hay SMS). Apagado
+      # por omision; con perfil productivo se ignora aunque este en true. Produccion sigue con TOTP (R-SEG-10).
+      factor-por-correo: ${IDENTIDAD_FACTOR_CORREO_OPERADOR:false}
   # H4.S3.M4: el expediente es de kyc. El alta le pregunta y le reenvia el documento (AMB-F11) y la confirmacion de
   # correo le pide el borrador (AMB-F5), siempre fuera de una transaccion, con tiempo maximo y circuit breaker.
   servicios:
