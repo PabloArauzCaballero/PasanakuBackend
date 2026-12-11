@@ -60,6 +60,7 @@ OPERADORES = {
     "riesgos": ("OPCICLORIE", "+59100009103", "RESPONSABLE_RIESGOS"),
     "tesoreria": ("OPCICLOTES", "+59100009104", "TESORERIA"),
     "riesgos2": ("OPCICLORI2", "+59100009105", "RESPONSABLE_RIESGOS"),   # segunda persona para el reverso (cuatro ojos)
+    "admin2": ("OPCICLOAD2", "+59100009106", "ADMIN_PLATAFORMA"),        # segunda persona para aprobar un parametro (cuatro ojos, R-TAR-14)
 }
 CLAVES_SENSIBLES = ("telefono", "correo", "nombre", "apellido", "documento", "numerocuenta", "numero", "titular",
                     "token", "contrasena", "credencial", "huella", "valor", "codigo_otp", "otp", "cobroqr", "contenido", "destino")
@@ -632,8 +633,10 @@ def paso5_aportes(prep: dict) -> None:
     CTX["pago0"] = pagos[0][2].get("pagoId") if pagos else None
     CTX["traza_rechazo"] = (inv_canal.traza, inv_canal.get("trazaId"))   # id enviado y trazaId que devolvio aportes en el rechazo
     # Mayor: los asientos nuevos (numero > marca) con debe/haber, y el cuadre por asiento.
-    esperar(f"SELECT count(*) FROM nucleo_financiero.asiento_contable WHERE numero > {marca_asientos}",
-            lambda v: v is not None and int(v) >= len(pagos), 45)
+    esperar(f"""SELECT count(*) FROM nucleo_financiero.asiento_contable a WHERE a.numero > {marca_asientos} AND a.glosa IN
+                  (SELECT 'Aporte cobrado, pago ' || p.id FROM aportes.pago p JOIN aportes.obligacion_aporte o ON o.id = p.obligacion_id
+                    WHERE o.periodo_id = '{per}')""",
+            lambda v: v is not None and int(v) >= len(pagos), 60)
     CTX["marca_asientos_p5"] = marca_asientos
     asientos = mayor_desde(marca_asientos, "asientos generados por P5")
     if dup is None:
@@ -744,6 +747,23 @@ def paso6_entrega_y_desembolso(prep: dict) -> None:
         if cid else None
     http("POST", f"/cuentas-bancarias/{cid}/principal", token=tok_b, etiqueta="cuenta principal") if cid else None
     disp = http("GET", f"/cuentas-bancarias/{cid}/disponibilidad", token=tok_b, etiqueta="disponibilidad (enfriamiento)") if cid else None
+    # --- precondicion SINTETICA del ensayo (97.5.4): el enfriamiento de la cuenta destino es un parametro financiero SIN valor de
+    # negocio cargado (lo fijan Pablo y Cumplimiento). Para que el desembolso automatico pueda correr en este stack DESCARTABLE se
+    # carga, por la API real (propuesta + aprobacion de OTRA persona), un valor sintetico de ~1 s declarado como tal en su procedencia.
+    tok_ad1, _ = ingresar(prep["ops"]["admin"][0], prep["clave"], prep["huella"], prep["ops"]["admin"][1], etiqueta="sesion ADMIN_PLATAFORMA (propone)")
+    tok_ad2, _ = ingresar(prep["ops"]["admin2"][0], prep["clave"], prep["huella"], prep["ops"]["admin2"][1], etiqueta="sesion ADMIN_PLATAFORMA 2 (aprueba)")
+    desde = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(minutes=5)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    prop = http("POST", "/tarifas/parametros/ENFRIAMIENTO_DE_CUENTA_DESTINO/versiones", token=tok_ad1, idem=True,
+                cuerpo={"valor": "0.00001", "vigenteDesde": desde,
+                        "procedencia": {"fuente": "SINTETICO: ensayo local del ciclo central (NO es un valor de negocio)",
+                                        "referencia": "scripts/ciclo_central_recorrido.py", "fecha": dt.date.today().isoformat()}},
+                etiqueta="CU-132 proponer enfriamiento SINTETICO (~1 s) para el ensayo")
+    mismo = http("POST", f"/tarifas/parametros/versiones/{prop.get('versionId') or prop.get('id')}/aprobacion", token=tok_ad1, idem=True,
+                 etiqueta="INVALIDO aprobar la propia propuesta (cuatro ojos)")
+    apr = http("POST", f"/tarifas/parametros/versiones/{prop.get('versionId') or prop.get('id')}/aprobacion", token=tok_ad2, idem=True,
+               etiqueta="CU-132 aprobar (otra persona)")
+    CTX["param_enfriamiento"] = (prop.estado, mismo.estado, mismo.get("codigo"), apr.estado)
+    vp = http("POST", f"/cuentas-bancarias/{cid}/verificacion-de-prueba", token=tok_b, idem=True, etiqueta="CU-18 validacion SIMULADA de la cuenta (solo ambiente de prueba)") if cid else None
     # --- operadores ---------------------------------------------------------------------------------------
     tok_tes, _ = ingresar(prep["ops"]["tesoreria"][0], prep["clave"], prep["huella"], prep["ops"]["tesoreria"][1], etiqueta="sesion TESORERIA")
     tok_rie, _ = ingresar(prep["ops"]["riesgos"][0], prep["clave"], prep["huella"], prep["ops"]["riesgos"][1], etiqueta="sesion RESPONSABLE_RIESGOS")
@@ -761,10 +781,10 @@ def paso6_entrega_y_desembolso(prep: dict) -> None:
     r_eje = http("POST", f"/entregas/{ninguna}/ejecucion", token=tok_tes, cuerpo={"montoEntregado": {"monto": "1.00", "moneda": "BOB"}},
                  etiqueta="RETIRADA ejecutar a mano (410 AP-CU22-11)")
     r_des = http("POST", "/desembolsos", token=tok_tes, idem=True, cuerpo={"entregaId": ninguna, "proveedorId": ninguna, "cuentaDestinoId": cid,
-                 "glosa": "retirada", "saldoRetenido": True}, etiqueta="RETIRADA emitir orden a mano (410 AP-CU28-25)")
-    # El camino automatico: se espera a que la saga y el banco simulado cierren la entrega del turno (hasta 3 minutos).
+                 "glosa": "retirada"}, etiqueta="RETIRADA emitir orden a mano (410 AP-CU28-25)")
+    # El camino automatico: se espera a que la saga y el banco simulado cierren la entrega del turno (hasta 10 minutos: el barrido de sagas corre cada minuto y espera 5 entre intentos).
     estado_entrega = ""
-    for _ in range(36):
+    for _ in range(120):
         estado_entrega = uno(f"SELECT estado FROM entregas.entrega_fondo WHERE turno_id = '{turno_id}'")
         if estado_entrega == "ENTREGADA":
             break
@@ -1017,13 +1037,16 @@ def paso7_periodo2(prep: dict) -> None:
                    **({"cotizacionId": cot.get("cotizacionId")} if cot.get("cotizacionId") else {})}, etiqueta="CU-11 recarga")
         http("POST", f"/recargas-de-prueba/{rec.get('ordenRecargaId')}/pago", token=tk, idem=True, etiqueta="pagar QR de prueba (doble)")
         kp = str(uuid.uuid4())
-        cuerpo = {"monto": {"monto": pend, "moneda": "BOB"}, "canal": "BILLETERA_MOVIL", "referenciaProveedor": "ciclo2-" + kp[:8]}
-        pg = http("POST", f"/aportes/obligaciones/{oid}/pagos", token=tk, idem=kp, cuerpo=cuerpo, etiqueta=f"CU-21 aporte cuota 2 de {nombre}")
+        pg = http("POST", f"/aportes/obligaciones/{oid}/pago-con-saldo", token=tk, idem=kp, cuerpo={}, etiqueta=f"CU-21 aporte cuota 2 de {nombre}")
         pagos.append((nombre, oid, pg))
         if dup is None:
             dup = (pg, http("POST", f"/aportes/obligaciones/{oid}/pago-con-saldo", token=tk, idem=kp, cuerpo={}, etiqueta="DUPLICADO misma clave"), oid)
-    esperar(f"SELECT count(*) FROM nucleo_financiero.asiento_contable WHERE numero > {marca}",
-            lambda v: v is not None and int(v) >= len(pagos), 45)
+    # Se espera por la CONDICION real (un asiento «Aporte cobrado» por cada pago de la cuota 2), no por «hay N asientos nuevos»:
+    # las recargas del propio guion tambien generan asientos y cumplirian esa cuenta antes de que se asienten los aportes.
+    esperar(f"""SELECT count(*) FROM nucleo_financiero.asiento_contable a WHERE a.numero > {marca} AND a.glosa IN
+                  (SELECT 'Aporte cobrado, pago ' || p.id FROM aportes.pago p JOIN aportes.obligacion_aporte o ON o.id = p.obligacion_id
+                    WHERE o.periodo_id = '{per2}')""",
+            lambda v: v is not None and int(v) >= len(pagos), 60)
     asientos = mayor_desde(marca, "asientos generados por P7 (cuota 2)")
     cobrado = uno(f"""SELECT coalesce(sum(m.haber),0) FROM nucleo_financiero.asiento_contable a
                         JOIN nucleo_financiero.movimiento_contable m ON m.asiento_id = a.id
@@ -1081,11 +1104,7 @@ PASOS = [("P1", paso1_alta_y_kyc), ("P2", paso2_organizador_y_grupo), ("P3", pas
 
 # Los veredictos que HOY no son PASS, con el defecto que los explica. El guion sale 0 si todo coincide con esto y != 0 si algo
 # cambia (una regresion, o un defecto corregido: en ese caso se actualiza esta lista y el REPORTE).
-ESPERADOS = {  # paso: (estado, firma exacta, defecto que lo explica)
-    "P4b·verificacion publica": ("FAIL", "GET /publico/sorteos/{id}/verificacion 200 verifica=False metodo=NO_DISPONIBLE ordenCoincide=False; "
-                                         "GET /grupos/sorteos/{id}/paquete 422 AP-DOM-01", "B2 Consultas.paqueteDelSorteo sin transaccion"),
-    "Traza": ("FAIL", "aportes=si kafka=si nucleo=sin-traza", "B5 el consumidor Kafka de nucleo-financiero no toma el trace_id"),
-}
+ESPERADOS = {}  # sin fallos conocidos: B2 (paquete del sorteo sin transaccion) y B5 (traza en nucleo-financiero) ya estan corregidos
 
 
 def main() -> int:
