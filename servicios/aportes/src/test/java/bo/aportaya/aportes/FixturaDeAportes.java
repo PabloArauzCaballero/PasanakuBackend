@@ -63,6 +63,10 @@ final class FixturaDeAportes {
     }
 
     /** F1.L1.M12 · la misma obligacion en otra moneda (USD), para probar que nada fija BOB. */
+    /**
+     * Las fechas salen del dia de Bolivia, el mismo que usa {@code Reloj.hoy()}: con {@code current_date} (UTC), entre las
+     * 20:00 y las 24:00 de La Paz la cuota «de hoy» quedaba para mañana y el pago automatico no la veia vencida.
+     */
     Obligacion obligacion(UUID usuarioId, String monto, int diasHastaVencer, String moneda) {
         UUID grupo = grupo();
         UUID participante = UUID.randomUUID();
@@ -93,8 +97,8 @@ final class FixturaDeAportes {
                 INSERT INTO grupos.periodo
                     (id, grupo_id, numero, fecha_inicio, fecha_limite_pago, fecha_fin_gracia,
                      fecha_entrega_prevista, estado, monto_objetivo, cupos_morosos)
-                VALUES (?, ?, 1, current_date - 30, current_date + ?, current_date + ?,
-                        current_date + 40, 'ABIERTO', 1500.00, 0)
+                VALUES (?, ?, 1, (now() AT TIME ZONE 'America/La_Paz')::date - 30, (now() AT TIME ZONE 'America/La_Paz')::date + ?, (now() AT TIME ZONE 'America/La_Paz')::date + ?,
+                        (now() AT TIME ZONE 'America/La_Paz')::date + 40, 'ABIERTO', 1500.00, 0)
                 """,
                 periodo,
                 grupo,
@@ -109,7 +113,7 @@ final class FixturaDeAportes {
                      moneda, monto_pagado, monto_recargo, monto_condonado, monto_cubierto_garantia,
                      estado, fecha_vencimiento, fecha_fin_gracia, dias_mora, version)
                 VALUES (?, ?, ?, ?, ?, 'APORTE_PERIODICO', ?, ?, 0, 0, 0, 0,
-                        'PENDIENTE', current_date + ?, current_date + ?, 0, 0)
+                        'PENDIENTE', (now() AT TIME ZONE 'America/La_Paz')::date + ?, (now() AT TIME ZONE 'America/La_Paz')::date + ?, 0, 0)
                 """,
                 obligacion,
                 grupo,
