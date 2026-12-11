@@ -1,0 +1,7 @@
+# H1.S1.M4 · Face ID en el simulador del iPhone 17 (iOS 26.5, dispositivo propio «Pasanaku pruebas») contra TEST, D38. 2026-12-11 ~04:00Z.
+1. Sesión abierta con la cuenta sintética A (recarga_en_test_vivo.sh: «00:39 +1: All tests passed!»).
+2. App compilada para el simulador (flutter build ios --simulator --debug, API de TEST) e instalada encima; la sesión se conserva.
+3. Face ID inscripto en el simulador: notifyutil -s com.apple.BiometricKit.enrollmentChanged 1.
+4. App reabierta: xcrun simctl launch → candado «Entrar con Face ID o código» con el diálogo de Face ID del sistema (captura 1, mirada).
+5. Rostro aprobado: notifyutil -p com.apple.BiometricKit_Sim.pearl.match → entra a «Tu billetera» sin contraseña: Bs 125,00 disponible (captura 2, mirada).
+Capturas fuera del repo (pantallas de TEST). No ejercita: un iPhone físico con un rostro real (GUIA-PABLO.md, paso 2).
