@@ -1,0 +1,25 @@
+=== corrida 1
+[sembrar] antes:   usuario=0 activo=0 admin_plataforma=0 correo_verificado=0 factores_activos=0 credenciales=0 
+[sembrar] despues: usuario=1 activo=1 admin_plataforma=1 correo_verificado=1 factores_activos=0 credenciales=1 
+[sembrar] cambios: si (antes != despues)
+[listo] operador de prueba sembrado (correo verificado, sin TOTP). Entra con IDENTIDAD_FACTOR_CORREO_OPERADOR=true; el codigo llega a su correo.
+exit=0
+=== corrida 2
+[sembrar] antes:   usuario=1 activo=1 admin_plataforma=1 correo_verificado=1 factores_activos=0 credenciales=1 
+[sembrar] despues: usuario=1 activo=1 admin_plataforma=1 correo_verificado=1 factores_activos=0 credenciales=1 
+[sembrar] cambios: 0 (idempotente)
+[listo] operador de prueba sembrado (correo verificado, sin TOTP). Entra con IDENTIDAD_FACTOR_CORREO_OPERADOR=true; el codigo llega a su correo.
+exit=0
+=== --estado
+[estado] usuario=1 activo=1 admin_plataforma=1 correo_verificado=1 factores_activos=0 credenciales=1 
+=== perfil production
+ERROR: identidad corre con el perfil «production», no con «local»: aca no se siembra el operador de prueba
+exit=5
+=== --retirar
+[retirar] antes:   usuario=1 activo=1 admin_plataforma=1 correo_verificado=1 factores_activos=0 credenciales=1 
+[retirar] despues: usuario=1 activo=0 admin_plataforma=0 correo_verificado=1 factores_activos=0 credenciales=0 
+=== corrida 3 (reactiva)
+[sembrar] antes:   usuario=1 activo=0 admin_plataforma=0 correo_verificado=1 factores_activos=0 credenciales=0 
+[sembrar] despues: usuario=1 activo=1 admin_plataforma=1 correo_verificado=1 factores_activos=0 credenciales=1 
+[sembrar] cambios: si (antes != despues)
+[listo] operador de prueba sembrado (correo verificado, sin TOTP). Entra con IDENTIDAD_FACTOR_CORREO_OPERADOR=true; el codigo llega a su correo.

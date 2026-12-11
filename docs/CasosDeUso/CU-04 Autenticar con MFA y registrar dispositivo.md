@@ -287,6 +287,46 @@ Dado un operador sin factor y con correo confirmado
 Cuando entra
 Entonces sigue rechazado con AP-CU04-06 y no se envia correo (R-SEG-10)
 
+Dado el interruptor ENCENDIDO y un operador con correo verificado y sin TOTP
+Cuando ingresa
+Entonces recibe AP-CU04-10, le llega el codigo por correo y con ese codigo abre sesion
+
+Dado el interruptor ENCENDIDO y un operador con correo verificado y sin TOTP
+Cuando abre un step-up de operador (ADMIN)
+Entonces el desafio es CORREO, le llega el codigo y la evidencia se emite
+
+Dado el interruptor ENCENDIDO y un operador que YA tiene TOTP
+Cuando ingresa
+Entonces sigue el TOTP (AP-CU04-03) y no se manda ningun correo
+
+Dado el interruptor ENCENDIDO y un operador SIN correo verificado ni TOTP
+Cuando ingresa
+Entonces AP-CU04-06 y no se manda correo
+
+Dado un PARTICIPANTE con correo verificado y el interruptor encendido
+Cuando ingresa
+Entonces nada cambia para el: AP-CU04-10
+
+Dado el interruptor APAGADO (como en produccion) y un operador con correo verificado y sin TOTP
+Cuando ingresa
+Entonces AP-CU04-06 y no se manda correo, igual que hoy
+
+Dado el interruptor APAGADO
+Cuando un operador sin TOTP abre un step-up
+Entonces AP-CU04-06 (tenes que enrolar tu segundo factor)
+
+Dado el interruptor ENCENDIDO y el codigo del correo
+Cuando el operador escribe otro codigo
+Entonces AP-CU04-04 y no abre sesion
+
+Dado el interruptor por omision
+Cuando se pregunta si un operador admite el factor CORREO
+Entonces solo lo admite si esta ENCENDIDO y nunca admite SMS
+
+Dado un operador con correo verificado y sin TOTP
+Cuando se intenta abrir su sesion SIN la declaracion de TEST (produccion)
+Entonces la BASE la rechaza con R-SEG-10
+
 Dado un usuario que enroló y confirmó su TOTP y después recibió un rol de operador
 Cuando inicia sesión con 000000, con el código vigente y con ese mismo código otra vez
 Entonces solo entra con el código vigente la primera vez
