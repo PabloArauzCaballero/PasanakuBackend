@@ -64969,7 +64969,11 @@
    "nombreModulo": "KYC y expediente de identidad",
    "servicio": "kyc",
    "appendOnly": true,
-   "negocio": {},
+   "negocio": {
+    "queEs": "Una foto entregada para una verificación: qué cara del documento o del rostro es, dónde quedó guardada, su hash y cuándo se tomó. Es append-only.",
+    "negocio": "Es la evidencia sobre la que una persona decide. Si hace falta repetir una foto no se pisa la anterior: se abre una verificación nueva con sus propias fotos, y la decisión vieja conserva exactamente lo que se miró.",
+    "porQue": "Con las fotos como columnas editables del expediente, una imagen podía cambiar después de resuelta la verificación y nadie podía probar qué vio el revisor. Guarda la clave del objeto y el hash, nunca la imagen ni una URL."
+   },
    "reglas": [],
    "columnas": [
     {

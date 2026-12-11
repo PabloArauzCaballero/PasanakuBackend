@@ -7693,6 +7693,12 @@ El campo `codigoPublico` existe porque nadie debería mostrar un UUID en pantall
 
 ### `foto_expediente`
 
+**Qué es.** Una foto entregada para una verificación: qué cara del documento o del rostro es, dónde quedó guardada, su hash y cuándo se tomó. Es append-only.
+
+**Para qué sirve.** Es la evidencia sobre la que una persona decide. Si hace falta repetir una foto no se pisa la anterior: se abre una verificación nueva con sus propias fotos, y la decisión vieja conserva exactamente lo que se miró.
+
+**Por qué existe.** Con las fotos como columnas editables del expediente, una imagen podía cambiar después de resuelta la verificación y nadie podía probar qué vio el revisor. Guarda la clave del objeto y el hash, nunca la imagen ni una URL.
+
 **Sistema.** Vive en el esquema `kyc`; la escribe y la lee solo el servicio `kyc` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `verificacion_kyc`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
