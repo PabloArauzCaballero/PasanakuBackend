@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core'
+import { ChangeDetectionStrategy, Component, ElementRef, Injector, afterNextRender, computed, inject, signal } from '@angular/core'
 import { Router } from '@angular/router'
 import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { Boton } from '@aportaya/ui/boton/boton'
@@ -49,6 +49,8 @@ export class PantallaDeIngreso {
   protected readonly sesion = inject(Sesion)
   private readonly api = crearAcceso()
   private readonly router = inject(Router)
+  private readonly anfitrion = inject<ElementRef<HTMLElement>>(ElementRef)
+  private readonly injector = inject(Injector)
   protected readonly paso = signal<'credenciales' | 'codigo'>('credenciales')
   protected readonly correo = signal('')
   protected readonly clave = signal('')
@@ -66,6 +68,12 @@ export class PantallaDeIngreso {
     this.paso.set('credenciales')
     this.codigo.set('')
     this.error.set(null)
+    this.enfocarPrimerCampo()
+  }
+
+  /** WCAG 2.4.3: al cambiar de paso el campo que desaparece se lleva el foco; se lo damos al primero del paso nuevo. */
+  private enfocarPrimerCampo(): void {
+    afterNextRender(() => this.anfitrion.nativeElement.querySelector<HTMLElement>('form input')?.focus(), { injector: this.injector })
   }
 
   protected enviar(): void {
@@ -80,12 +88,12 @@ export class PantallaDeIngreso {
         if (r.tokenAcceso && !r.requiereFactorAdicional) {
           this.sesion.abrir(r.tokenAcceso)
           void this.router.navigateByUrl('/')
-        } else this.paso.set('codigo')
+        } else { this.paso.set('codigo'); this.enfocarPrimerCampo() }
       },
       error: (e: ErrorTraducido) => {
         this.enviando.set(false)
         // AP-CU04-03: el servidor pide el factor; no es un error de la persona, es el segundo paso.
-        if (e.codigo === 'AP-CU04-03' && this.paso() === 'credenciales') return this.paso.set('codigo')
+        if (e.codigo === 'AP-CU04-03' && this.paso() === 'credenciales') { this.paso.set('codigo'); return this.enfocarPrimerCampo() }
         this.error.set(errorDeFormulario(e, POR_CODIGO))
       },
     })

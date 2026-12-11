@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core'
+import { ChangeDetectionStrategy, Component, ElementRef, Injector, afterNextRender, inject, signal } from '@angular/core'
 import { ActivatedRoute, Router, RouterLink } from '@angular/router'
 import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { Boton } from '@aportaya/ui/boton/boton'
@@ -122,6 +122,8 @@ const MENSAJE_CREDENCIAL = 'El correo, el teléfono o la contraseña no coincide
 export class PantallaDeIngreso {
   private readonly autenticar = crearAutenticar()
   private readonly sesion = inject(Sesion)
+  private readonly anfitrion = inject<ElementRef<HTMLElement>>(ElementRef)
+  private readonly injector = inject(Injector)
   private readonly router = inject(Router); private readonly route = inject(ActivatedRoute)
   private readonly huella = huellaDeEstaPestana()
 
@@ -185,11 +187,18 @@ export class PantallaDeIngreso {
     this.codigo.set('')
     this.error.set(null)
     this.errorCodigo.set(undefined)
+    this.enfocarPrimerCampo()
   }
 
   private pedirCodigo(): void {
     this.codigo.set('')
     this.paso.set('codigo')
+    this.enfocarPrimerCampo()
+  }
+
+  /** WCAG 2.4.3: al cambiar de paso el campo que desaparece se lleva el foco; se lo damos al primero del paso nuevo. */
+  private enfocarPrimerCampo(): void {
+    afterNextRender(() => this.anfitrion.nativeElement.querySelector<HTMLElement>('form input')?.focus(), { injector: this.injector })
   }
 
   /** `volverA` solo si es una ruta interna real (regla `frontend-security`: nunca una URL externa). */
