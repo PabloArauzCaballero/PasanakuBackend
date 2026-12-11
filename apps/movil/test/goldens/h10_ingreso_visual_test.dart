@@ -123,6 +123,7 @@ void main() {
               // El indicador indeterminado anima de forma continua: asentarlo
               // intentaría detener un ticker que, correctamente, no termina.
               await tester.pump();
+              await precargarImagenesDeMarca(tester);
             } else {
               await asentar(tester);
             }
