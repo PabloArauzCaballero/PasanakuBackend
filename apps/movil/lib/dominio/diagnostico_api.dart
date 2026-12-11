@@ -1,4 +1,9 @@
-import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
+import 'package:flutter/foundation.dart'
+    show debugPrint, kDebugMode, kProfileMode;
+
+/// Debug y profile: el profile es el modo de las corridas de rendimiento en teléfono y, sin esto, un login que
+/// no llega a la billetera no deja ni una línea en el log (dec11 lote21, H1.S2.M2). Release nunca.
+bool get _diagnosticoActivo => kDebugMode || kProfileMode;
 
 /// Registra solo datos seguros para correlacionar rechazos API en builds debug.
 void registrarRechazoApi({
@@ -8,7 +13,7 @@ void registrarRechazoApi({
   required String codigo,
   required String traza,
 }) {
-  if (!kDebugMode) return;
+  if (!_diagnosticoActivo) return;
   // debugPrint llega a flutter attach/logcat; developer.log queda solo en DevTools.
   debugPrint(
     'API rechazo $metodo ${_rutaSegura(ruta)} HTTP $estado codigo=$codigo '
@@ -18,7 +23,7 @@ void registrarRechazoApi({
 
 /// El aviso no contiene credenciales ni identificadores y solo sale en debug.
 void registrarAvisoRefrescoAusente() {
-  if (!kDebugMode) return;
+  if (!_diagnosticoActivo) return;
   debugPrint('El servidor no entregó tokenRefresco para la sesión móvil.');
 }
 
@@ -38,6 +43,6 @@ String _rutaSegura(String path) {
 /// el host: el resto del enlace de invitación lleva un secreto. Sirve para saber, en el
 /// log del simulador, si el enlace llegó a Flutter y cuándo (intermitente de iOS, F12.1).
 void registrarEnlaceRecibido(Uri uri) {
-  if (!kDebugMode) return;
+  if (!_diagnosticoActivo) return;
   debugPrint('Enlace recibido por el enrutador: ${uri.scheme}://${uri.host}');
 }
