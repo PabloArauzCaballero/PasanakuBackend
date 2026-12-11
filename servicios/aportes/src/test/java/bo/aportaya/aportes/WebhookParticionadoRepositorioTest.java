@@ -77,7 +77,7 @@ class WebhookParticionadoRepositorioTest extends BaseDeAportes {
         assertThat(registrar(p, "evt-mes-1", ahora)).isPresent();
 
         String particion = (String) dsl.fetchOne(
-                        "SELECT tableoid::regclass::text FROM aportes.webhook_pasarela WHERE clave_idempotencia = 'evt-mes-1'")
+                        "SELECT (SELECT n.nspname || '.' || c.relname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE c.oid = tableoid) FROM aportes.webhook_pasarela WHERE clave_idempotencia = 'evt-mes-1'")
                 .get(0);
         assertThat(particion).isEqualTo(String.format("aportes.webhook_pasarela_%tY%<tm", ahora));
         assertThat(claves("evt-mes-1")).isEqualTo(1);
@@ -177,10 +177,10 @@ class WebhookParticionadoRepositorioTest extends BaseDeAportes {
         assertThat(registrar(p, "evt-borde-b", inicio)).isPresent(); // 00:00:00 del mes siguiente
 
         String antes = (String) dsl.fetchOne(
-                        "SELECT tableoid::regclass::text FROM aportes.webhook_pasarela WHERE clave_idempotencia = 'evt-borde-a'")
+                        "SELECT (SELECT n.nspname || '.' || c.relname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE c.oid = tableoid) FROM aportes.webhook_pasarela WHERE clave_idempotencia = 'evt-borde-a'")
                 .get(0);
         String despues = (String) dsl.fetchOne(
-                        "SELECT tableoid::regclass::text FROM aportes.webhook_pasarela WHERE clave_idempotencia = 'evt-borde-b'")
+                        "SELECT (SELECT n.nspname || '.' || c.relname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE c.oid = tableoid) FROM aportes.webhook_pasarela WHERE clave_idempotencia = 'evt-borde-b'")
                 .get(0);
         assertThat(antes).isEqualTo(String.format("aportes.webhook_pasarela_%tY%<tm", inicio.minusMonths(1)));
         assertThat(despues).isEqualTo(String.format("aportes.webhook_pasarela_%tY%<tm", inicio));
@@ -198,7 +198,7 @@ class WebhookParticionadoRepositorioTest extends BaseDeAportes {
 
         for (String clave : new String[] {"evt-viejo", "evt-futuro"}) {
             String particion = (String) dsl.fetchOne(
-                            "SELECT tableoid::regclass::text FROM aportes.webhook_pasarela WHERE clave_idempotencia = ?",
+                            "SELECT (SELECT n.nspname || '.' || c.relname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE c.oid = tableoid) FROM aportes.webhook_pasarela WHERE clave_idempotencia = ?",
                             clave)
                     .get(0);
             assertThat(particion).isEqualTo("aportes.webhook_pasarela_desborde");
