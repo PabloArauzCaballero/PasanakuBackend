@@ -5,11 +5,11 @@
   CASO Dado un participante que NO es personal interno · Cuando un administrador intenta activarlo por /usuarios-internos · Entonces no es personal interno (404 en la 
   CASO Dado un rol de servicio, de participante o de ambito grupo · Cuando un administrador lo asigna a personal interno · Entonces 403 (fuera de la lista blanca) y no
 <testsuite name="bo.aportaya.identidad.web.UsuariosInternosControllerWebTest" tests="14" skipped="0" failures="0" errors="0" timestamp="2026-12-10T23:22:21.643Z" hostname
+# webTest (controlador real, casos de uso mockeado)
+<testsuite name="bo.aportaya.identidad.web.UsuariosInternosControllerWebTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-11T00:03:49.652Z" hostname
   CASO listar: 200 con lista de usuarios internos
   CASO consultar: 200 con detalle completo de usuario interno
   CASO seguridad: 403 si el rol no tiene el permiso necesario
-  CASO F1.L4.M10 · actualizar: sin permiso 403 y sin token 401, sin tocar el caso de uso
-  CASO F1.L4.M10 · desbloquear: el id de un participante responde 404
   CASO seguridad: 401 si no hay sesion autenticada
   CASO consultar: 404 si el usuario interno no existe
   CASO asignarRoles (PUT deprecado): sin el permiso responde 403, no 410: no le cuenta a nadie que existio
@@ -17,5 +17,8 @@
   CASO asignarRoles (PUT deprecado, R2-01): 410 AP-CU08-16 sin efecto aun con el permiso: cambiaba roles sin step-up
   CASO desbloquear: 200 con motivo formal
   CASO crear: 201 con Idempotency-Key y datos válidos
-  CASO F1.L4.M10 · actualizar: el id de un participante (no es personal interno) responde 404 y no llega al caso de uso
   CASO actualizar: 200 al modificar departamento, cargo o estado con motivo
+<testsuite name="bo.aportaya.identidad.web.UsuariosInternosPersonalAcotadoWebTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-11T00:03:50.109Z" host
+  CASO F1.L4.M10 · actualizar: sin permiso 403 y sin token 401, sin tocar el caso de uso
+  CASO F1.L4.M10 · desbloquear: el id de un participante responde 404
+  CASO F1.L4.M10 · actualizar: el id de un participante (no es personal interno) responde 404 y no llega al caso de uso
