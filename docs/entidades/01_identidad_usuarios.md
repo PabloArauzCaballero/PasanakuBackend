@@ -610,6 +610,21 @@ proveedor, ni detectar a un revisor que aprueba todo sin mirar.
 
 ---
 
+### `FotoExpediente` / `foto_expediente`
+
+**Qué es.** Una foto entregada para una verificación: qué cara del documento o del
+rostro es, dónde quedó guardada, su hash y cuándo se tomó. Es append-only.
+
+**Para qué sirve (negocio).** Es la evidencia sobre la que una persona decide. Si
+hace falta repetir una foto no se pisa la anterior: se abre una verificación nueva
+con sus propias fotos, y la decisión vieja conserva exactamente lo que se miró.
+
+**Por qué debe existir.** Con las fotos como columnas editables del expediente, una
+imagen podía cambiar después de resuelta la verificación y nadie podía probar qué
+vio el revisor. Guarda la clave del objeto y el hash, nunca la imagen ni una URL.
+
+---
+
 ### `ReferenciaPersonal` / `referencia_personal`
 
 **Qué es.** Un contacto de confianza declarado por el usuario, con la relación y

@@ -8,6 +8,7 @@ import bo.aportaya.identidad.web.generado.modelo.EntradaActualizarUsuarioInterno
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.access.AccessDeniedException;
@@ -21,7 +22,7 @@ class CU08PersonalInternoAcotadoTest extends BaseDeGobiernoCU08 {
 
     private static UUID participante() {
         // Un participante: usuario sin perfil interno (estado PENDIENTE_VERIFICACION, como un alta sin KYC aprobado).
-        UUID usuario = fixtura.usuario("+5917" + (3_000_000 + (int) (Math.random() * 900_000)));
+        UUID usuario = fixtura.usuario("+5917" + (3_000_000 + ThreadLocalRandom.current().nextInt(900_000)));
         semilla.execute("UPDATE identidad.usuario SET estado = 'PENDIENTE_VERIFICACION' WHERE id = ?", usuario);
         return usuario;
     }
