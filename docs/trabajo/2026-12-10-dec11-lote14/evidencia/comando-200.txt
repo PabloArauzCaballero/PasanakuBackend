@@ -1,0 +1,1 @@
+Comando: taskset -c 0,1 (8 bucles de CPU competidores) playwright test invitacion.e2e.ts -g 'sin código' --workers=6 --repeat-each=200 --trace on --retries=0 (ver H6S1M10-200-bajo-carga.txt, cierra en '200 passed (4.0m)')
