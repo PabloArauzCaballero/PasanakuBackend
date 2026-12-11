@@ -1,0 +1,5 @@
+
+  ✓  1 [chromium] › e2e-real/tablero-sistemas.real.ts:23:5 › tablero de sistemas · pantalla = API = Prometheus real (17.9s)
+
+  1 passed (18.4s)
+{"status":"success","data":{"resultType":"vector","result":[{"metric":{"service_name":"nucleo-financiero","uri":"/contabilidad/grupos/{grupoId}/hechos"},"value":[1796960222.040,"0"]},{"metric":{"service_name":"aportes","uri":"/aportes/grupos/{grupoId}/morosos"},"value":[1796960222.040,"0"]},{"metric":{"service_name":"aportes","uri":"/aportes/periodos/{periodoId}/cuotas"},"value":[1796960222.040,"0
