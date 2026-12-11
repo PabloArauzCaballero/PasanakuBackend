@@ -18,8 +18,14 @@ public final class FactorAdmisible {
     private FactorAdmisible() {}
 
     public static boolean para(PerfilDeAcceso perfil, String tipoDeFactor) {
+        return para(perfil, tipoDeFactor, FactorPorCorreoDeOperador.APAGADO);
+    }
+
+    /** D39: con el interruptor encendido (solo TEST) el operador admite ademas {@code CORREO}. */
+    public static boolean para(PerfilDeAcceso perfil, String tipoDeFactor, FactorPorCorreoDeOperador correoDeOperador) {
         if (perfil.esOperador()) {
-            return PARA_OPERADOR.contains(tipoDeFactor);
+            return PARA_OPERADOR.contains(tipoDeFactor)
+                    || (correoDeOperador.encendido() && "CORREO".equals(tipoDeFactor));
         }
         return !tipoDeFactor.isBlank();
     }

@@ -72,7 +72,8 @@ class CU04TotpTest extends BaseDeCU04 {
                 desafio,
                 new CorreoDeAccesoRepositorio(proteccion),
                 new Outbox("identidad"),
-                Reloj.delSistema());
+                Reloj.delSistema(),
+                bo.aportaya.identidad.dominio.FactorPorCorreoDeOperador.APAGADO);
     }
 
     @Test

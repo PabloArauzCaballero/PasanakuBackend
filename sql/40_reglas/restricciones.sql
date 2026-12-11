@@ -2652,12 +2652,23 @@ BEGIN
            AND r.ambito = 'GLOBAL') THEN
     RETURN NEW;
   END IF;
+  -- D39 (supuesto a confirmar con Pablo): SOLO en TEST el operador puede abrir sesión con el código de su correo
+  -- verificado. La excepción exige las DOS cosas: que la transacción la declare (`set_config(..., true)`, que solo
+  -- hace CU04Autenticar con el interruptor IDENTIDAD_FACTOR_CORREO_OPERADOR encendido y perfil de prueba) y que el
+  -- correo tenga un token VERIFICACION_CORREO consumido. Sin la declaración —producción— rige el TOTP de siempre.
   IF NOT EXISTS (
         SELECT 1 FROM factor_mfa f
          WHERE f.usuario_id = NEW.usuario_id
            AND f.tipo = 'TOTP'
            AND f.activo
-           AND f.confirmado_en IS NOT NULL) THEN
+           AND f.confirmado_en IS NOT NULL)
+     AND NOT (
+        COALESCE(current_setting('aportaya.factor_correo_operador', true), '') = 'si'
+        AND EXISTS (
+              SELECT 1 FROM token_verificacion t
+               WHERE t.usuario_id = NEW.usuario_id
+                 AND t.proposito = 'VERIFICACION_CORREO'
+                 AND t.estado = 'CONSUMIDO')) THEN
     RAISE EXCEPTION
       'R-SEG-10: el usuario % tiene rol operativo y no tiene segundo factor TOTP confirmado; no se abre sesión',
       NEW.usuario_id;
