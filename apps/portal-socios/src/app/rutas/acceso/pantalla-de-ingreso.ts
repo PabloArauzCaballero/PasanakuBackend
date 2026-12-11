@@ -1,10 +1,11 @@
-import { ChangeDetectionStrategy, Component, ElementRef, Injector, afterNextRender, computed, inject, signal } from '@angular/core'
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core'
 import { Router } from '@angular/router'
 import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { Boton } from '@aportaya/ui/boton/boton'
 import { Campo } from '@aportaya/ui/campo/campo'
 import { CampoContrasena } from '@aportaya/ui/campo-contrasena/campo-contrasena'
 import { CampoOTP } from '@aportaya/ui/campo-otp/campo-otp'
+import { enfocarPrimerCampoAlCambiar } from '@aportaya/ui/foco/foco'
 import type { ErrorTraducido } from '../../nucleo/errores'
 import { errorDeFormulario, type ErrorDeFormulario } from '../../nucleo/errores-de-campo'
 import { Sesion } from '../../nucleo/sesion'
@@ -49,9 +50,8 @@ export class PantallaDeIngreso {
   protected readonly sesion = inject(Sesion)
   private readonly api = crearAcceso()
   private readonly router = inject(Router)
-  private readonly anfitrion = inject<ElementRef<HTMLElement>>(ElementRef)
-  private readonly injector = inject(Injector)
   protected readonly paso = signal<'credenciales' | 'codigo'>('credenciales')
+  protected readonly foco = enfocarPrimerCampoAlCambiar(this.paso) // WCAG 2.4.3: el foco no se pierde al cambiar de paso
   protected readonly correo = signal('')
   protected readonly clave = signal('')
   protected readonly codigo = signal('')
@@ -68,12 +68,6 @@ export class PantallaDeIngreso {
     this.paso.set('credenciales')
     this.codigo.set('')
     this.error.set(null)
-    this.enfocarPrimerCampo()
-  }
-
-  /** WCAG 2.4.3: al cambiar de paso el campo que desaparece se lleva el foco; se lo damos al primero del paso nuevo. */
-  private enfocarPrimerCampo(): void {
-    afterNextRender(() => this.anfitrion.nativeElement.querySelector<HTMLElement>('form input')?.focus(), { injector: this.injector })
   }
 
   protected enviar(): void {
@@ -88,12 +82,12 @@ export class PantallaDeIngreso {
         if (r.tokenAcceso && !r.requiereFactorAdicional) {
           this.sesion.abrir(r.tokenAcceso)
           void this.router.navigateByUrl('/')
-        } else { this.paso.set('codigo'); this.enfocarPrimerCampo() }
+        } else this.paso.set('codigo')
       },
       error: (e: ErrorTraducido) => {
         this.enviando.set(false)
         // AP-CU04-03: el servidor pide el factor; no es un error de la persona, es el segundo paso.
-        if (e.codigo === 'AP-CU04-03' && this.paso() === 'credenciales') { this.paso.set('codigo'); return this.enfocarPrimerCampo() }
+        if (e.codigo === 'AP-CU04-03' && this.paso() === 'credenciales') return this.paso.set('codigo')
         this.error.set(errorDeFormulario(e, POR_CODIGO))
       },
     })

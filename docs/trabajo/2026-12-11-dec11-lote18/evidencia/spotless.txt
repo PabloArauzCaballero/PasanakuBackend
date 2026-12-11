@@ -1,0 +1,5 @@
+> Task :spotlessApply
+
+BUILD SUCCESSFUL in 29s
+102 actionable tasks: 93 executed, 9 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.1/userguide/configuration_cache_enabling.html

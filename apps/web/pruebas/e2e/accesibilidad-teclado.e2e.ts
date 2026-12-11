@@ -12,7 +12,7 @@ const RUTAS = ['/', '/descargar', `/invitacion/${'a1'.repeat(16).replace(/(.{8})
 
 for (const tema of ['light', 'dark'] as const) {
   for (const ruta of RUTAS) {
-    test(`${ruta.split('#')[0].replace(/[0-9a-f-]{36}/g, ':id')} · tema ${tema === 'light' ? 'claro' : 'oscuro'} · axe 0 serias/críticas`, async ({ page }) => {
+    test(`${ruta.replace(/#.*$/, '').replace(/[0-9a-f-]{36}/g, ':id')} · tema ${tema === 'light' ? 'claro' : 'oscuro'} · axe 0 serias/críticas`, async ({ page }) => {
       await page.goto(ruta)
       await page.evaluate((t) => document.documentElement.setAttribute('data-theme', t), tema)
       await page.emulateMedia({ colorScheme: tema })

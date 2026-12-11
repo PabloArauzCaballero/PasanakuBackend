@@ -1,0 +1,12 @@
+  ✓    1 [chromium] › e2e/accesibilidad-flujos.e2e.ts:49:9 › accesibilidad · tema claro › ingreso: axe 0 serias/críticas (1.6s)
+  ✓    2 [chromium] › e2e/accesibilidad-flujos.e2e.ts:54:9 › accesibilidad · tema claro › verificación de identidad (KYC): axe 0 serias/críticas en la cola y en la ficha (2.7s)
+  ✓    3 [chromium] › e2e/accesibilidad-flujos.e2e.ts:65:9 › accesibilidad · tema claro › conciliación de custodia: axe 0 serias/críticas con el formulario y con el diálogo abiertos (2.6s)
+  ✓    4 [chromium] › e2e/accesibilidad-flujos.e2e.ts:49:9 › accesibilidad · tema oscuro › ingreso: axe 0 serias/críticas (1.5s)
+  ✓    5 [chromium] › e2e/accesibilidad-flujos.e2e.ts:54:9 › accesibilidad · tema oscuro › verificación de identidad (KYC): axe 0 serias/críticas en la cola y en la ficha (2.7s)
+  ✓    6 [chromium] › e2e/accesibilidad-flujos.e2e.ts:65:9 › accesibilidad · tema oscuro › conciliación de custodia: axe 0 serias/críticas con el formulario y con el diálogo abiertos (2.6s
+  ✓    7 [chromium] › e2e/accesibilidad-flujos.e2e.ts:77:5 › ingreso · SOLO teclado: orden Correo → Contraseña → Mostrar → Continuar → No puedo entrar, foco visible, Shift+Tab inverso 
+  ✓    8 [chromium] › e2e/accesibilidad-flujos.e2e.ts:94:5 › ingreso · árbol de accesibilidad (doble del lector): cada control con nombre y rol (424ms)
+  ✓    9 [chromium] › e2e/accesibilidad-flujos.e2e.ts:106:5 › KYC · SOLO teclado: llegar a «Revisar», abrir la ficha con Enter, recorrer pestañas con flechas (2.3s)
+  ✓   10 [chromium] › e2e/accesibilidad-flujos.e2e.ts:127:5 › KYC · árbol de accesibilidad: la cola es una tabla con nombre, encabezados de columna y enlaces con nombre propio (1.8s)
+  ✓   11 [chromium] › e2e/accesibilidad-flujos.e2e.ts:141:5 › conciliación · SOLO teclado: formulario con Tab/Enter, modal con foco atrapado, Escape cierra y devuelve el foco (3.2s)
+  ✓   12 [chromium] › e2e/accesibilidad.e2e.ts:15:7 › accesibilidad automática (axe-core) › tablero — sin violaciones "serias" ni "críticas" (483ms)
