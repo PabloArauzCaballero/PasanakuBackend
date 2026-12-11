@@ -20,6 +20,9 @@ import 'comprobante_de_retiro.dart';
 import 'panel_del_segundo_factor.dart';
 import 'tarjeta_de_cuenta_destino.dart';
 import 'textos.dart';
+import 'textos_del_segundo_factor_de_retiro.dart';
+
+part 'pantalla_retirar_flujo.dart';
 
 /// CU-11 — retirar saldo. **Hueco declarado:** CU-18 (registrar y verificar cuenta
 /// bancaria de destino) no está construido en este carril — el destino se pide como
@@ -40,81 +43,12 @@ class PantallaRetirar extends ConsumerStatefulWidget {
 }
 
 class _PantallaRetirarState extends ConsumerState<PantallaRetirar>
-    with ConProteccionDePantalla<PantallaRetirar> {
-  String? _monto;
-
-  /// Para llevar el panel del código a la vista cuando se abre: queda debajo del teclado de importe.
-  final _panel = GlobalKey();
-  String _instrumentoDestinoId = '';
-
-  /// H6.S1.M3: con una cuenta conocida, el destino sale de ella; sin contrato de cuenta
-  /// (`PuertoCuentaDeRetiro`) se sigue pidiendo el identificador.
-  CuentaDeRetiro? _cuenta;
-
-  String get _destino => _cuenta?.instrumentoId ?? _instrumentoDestinoId;
-
-  bool get _cuentaUsable =>
-      _cuenta == null || _cuenta!.estado == EstadoDeInstrumento.verificado;
-
-  bool get _puedeEnviar =>
-      _monto != null && _destino.isNotEmpty && _cuentaUsable;
-
-  /// Lleva el panel del código a la vista. Con movimiento reducido no hay desplazamiento animado.
-  void _mostrarElPanel() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final contexto = _panel.currentContext;
-      if (!mounted || contexto == null) return;
-      final reducido = MediaQuery.of(contexto).disableAnimations;
-      Scrollable.ensureVisible(
-        contexto,
-        duration: reducido ? Duration.zero : const Duration(milliseconds: 200),
-        curve: Curves.easeOut,
-      );
-    });
-  }
-
-  /// Abre el desafío ligado a lo que está en pantalla.
-  Future<void> _pedirCodigo() => ref
-      .read(segundoFactorDeRetiroProvider.notifier)
-      .abrir(
-        cuentaId: widget.cuentaId,
-        monto: _monto!,
-        instrumentoDestinoId: _destino,
-      );
-
-  /// Con la evidencia en mano se pide el retiro: la MISMA clave de idempotencia con que se ligó.
-  void _enviarConEvidencia(String evidencia) => ref
-      .read(retirarSaldoProvider.notifier)
-      .enviar(
-        cuentaId: widget.cuentaId,
-        monto: _monto!,
-        instrumentoDestinoId: _destino,
-        evidenciaMfa: evidencia,
-      );
-
-  void _cambioElRetiro() => ref
-      .read(segundoFactorDeRetiroProvider.notifier)
-      .siCambioElRetiro(monto: _monto, destino: _destino);
-
+    with ConProteccionDePantalla<PantallaRetirar>, _FlujoDelRetiro {
   @override
   Widget build(BuildContext context) {
     final estado = ref.watch(retirarSaldoProvider);
     final factor = ref.watch(segundoFactorDeRetiroProvider);
-    ref.listen<EstadoDelSegundoFactor>(segundoFactorDeRetiroProvider, (
-      anterior,
-      actual,
-    ) {
-      if (actual.fase != anterior?.fase || actual.falla != anterior?.falla) {
-        _mostrarElPanel();
-      }
-      // Verificado el código: se pide el retiro con la evidencia, una sola vez.
-      if (actual.fase == FaseDelSegundoFactor.verificado &&
-          anterior?.fase != FaseDelSegundoFactor.verificado &&
-          actual.evidencia != null &&
-          _monto != null) {
-        _enviarConEvidencia(actual.evidencia!);
-      }
-    });
+    _escucharElFactor();
     final ahora = ref.watch(relojDeSesionProvider);
     final verificado = factor.fase == FaseDelSegundoFactor.verificado;
     // El panel del código está en pantalla mientras se abre, se escribe o se verifica, y cuando algo falló.
@@ -238,13 +172,13 @@ class _PantallaRetirarState extends ConsumerState<PantallaRetirar>
                     bottom: Espacio.s4,
                   ),
                   child: Boton(
-                    texto: TextosBilletera.reintentarRetiro,
+                    texto: TextosSegundoFactorDeRetiro.reintentarRetiro,
                     variante: BotonVariante.primario,
                     expandido: true,
                     cargando: estado.isLoading,
                     motivoDeBloqueo: estado.isLoading
                         ? null
-                        : TextosBilletera.reintentarRetiroDetalle,
+                        : TextosSegundoFactorDeRetiro.reintentarRetiroDetalle,
                     onPressed: estado.hasError
                         ? () => _enviarConEvidencia(factor.evidencia!)
                         : null,

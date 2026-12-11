@@ -6,7 +6,10 @@ import '../dominio/cliente.dart';
 import '../dominio/errores.dart';
 import '../proveedores/idempotencia.dart';
 import '../proveedores/sesion.dart';
+import 'cu11_estado_del_segundo_factor.dart';
 import 'cu11_retirar_saldo.dart';
+
+export 'cu11_estado_del_segundo_factor.dart';
 
 /// CU-11 · el segundo factor de un retiro (dec11 lote8).
 ///
@@ -21,98 +24,6 @@ import 'cu11_retirar_saldo.dart';
 /// 4. Recién entonces `POST /billetera/retiros` con `evidenciaMfa`.
 ///
 /// El código y la evidencia viven solo en memoria: nunca van a un log, a una URL ni al disco (regla 90.2).
-enum FaseDelSegundoFactor {
-  reposo,
-  abriendo,
-  esperandoCodigo,
-  verificando,
-  verificado,
-}
-
-/// Por qué no se pudo seguir. Cada una tiene su texto accionable en `TextosBilletera`.
-enum FallaDelSegundoFactor {
-  /// El código no coincide (AP-CU04-04). El desafío se consume: hay que abrir otro.
-  codigoIncorrecto,
-
-  /// Pasaron los cinco minutos del desafío.
-  vencido,
-
-  /// El servidor dice que ese desafío ya se usó o no existe (AP-CU04-08).
-  agotado,
-
-  /// Demasiados intentos (AP-CU04-05 o 429).
-  demasiadosIntentos,
-
-  /// Sin red a mitad del paso; no se sabe si el servidor lo alcanzó a procesar.
-  sinConexion,
-
-  /// La persona no tiene segundo factor inscripto (AP-CU04-06): CTA para inscribirlo.
-  sinFactorInscripto,
-
-  /// El factor se acaba de reinscribir y todavía no habilita retiros (AP-CU04-11).
-  enEnfriamiento,
-
-  /// Cualquier otra: se muestra el error traducido.
-  otra,
-}
-
-class EstadoDelSegundoFactor {
-  const EstadoDelSegundoFactor({
-    this.fase = FaseDelSegundoFactor.reposo,
-    this.desafioId,
-    this.vence,
-    this.tipoDeFactor,
-    this.falla,
-    this.error,
-    this.evidencia,
-    this.ligadura,
-  });
-
-  final FaseDelSegundoFactor fase;
-  final String? desafioId;
-  final DateTime? vence;
-
-  /// `TOTP`, `CORREO`, `SMS`… tal como lo dice el desafío; `null` si el servidor no lo informó.
-  final String? tipoDeFactor;
-  final FallaDelSegundoFactor? falla;
-  final Object? error;
-
-  /// El JWT de evidencia. Solo en memoria.
-  final String? evidencia;
-
-  /// Con qué retiro se abrió el desafío (`monto|destino`): si cambia, este desafío ya no sirve.
-  final String? ligadura;
-
-  bool get esTotp => tipoDeFactor == 'TOTP';
-
-  /// Hay un mensaje que reenviar solo cuando el factor es un mensaje.
-  bool get sePuedeReenviar => tipoDeFactor != null && tipoDeFactor != 'TOTP';
-
-  bool vencidoA(DateTime ahora) => vence != null && !ahora.isBefore(vence!);
-
-  EstadoDelSegundoFactor conFalla(
-    FallaDelSegundoFactor falla, {
-    Object? error,
-    FaseDelSegundoFactor? fase,
-  }) => EstadoDelSegundoFactor(
-    fase: fase ?? FaseDelSegundoFactor.reposo,
-    desafioId: desafioId,
-    vence: vence,
-    tipoDeFactor: tipoDeFactor,
-    falla: falla,
-    error: error,
-    ligadura: ligadura,
-  );
-}
-
-/// `250` → `250.00`, `250.5` → `250.50`; `null` si no es un importe decimal exacto.
-/// La ligadura compara el texto: tiene que ser el mismo en el desafío y en el retiro.
-String? montoConDosDecimales(String monto) {
-  final m = RegExp(r'^(\d{1,12})(?:\.(\d{1,2}))?$').firstMatch(monto.trim());
-  if (m == null) return null;
-  return '${m.group(1)}.${(m.group(2) ?? '').padRight(2, '0')}';
-}
-
 class SegundoFactorDeRetiro extends Notifier<EstadoDelSegundoFactor> {
   static String formularioDelDesafio(String cuentaId) =>
       'cu11-desafio-$cuentaId';
@@ -181,7 +92,7 @@ class SegundoFactorDeRetiro extends Notifier<EstadoDelSegundoFactor> {
       final error = errorDeDominio(e);
       idempotencia.trasElFallo(formularioDelDesafio(cuentaId), e);
       state = EstadoDelSegundoFactor(
-        falla: _fallaDe(error),
+        falla: fallaDelSegundoFactor(error),
         error: error,
         ligadura: contenido,
       );
@@ -241,7 +152,7 @@ class SegundoFactorDeRetiro extends Notifier<EstadoDelSegundoFactor> {
       // Sin conexión: no se sabe si el servidor lo alcanzó a consumir; la persona puede
       // reintentar el mismo código o pedir uno nuevo.
       state = antes.conFalla(
-        _fallaDe(error),
+        fallaDelSegundoFactor(error),
         error: error,
         fase: error is ErrorDeRed
             ? FaseDelSegundoFactor.esperandoCodigo
@@ -269,22 +180,6 @@ class SegundoFactorDeRetiro extends Notifier<EstadoDelSegundoFactor> {
     if (exacto == null || _contenido(exacto, destino) != ligada) {
       state = const EstadoDelSegundoFactor();
     }
-  }
-
-  static FallaDelSegundoFactor _fallaDe(Object error) {
-    if (error is ErrorDeRed) return FallaDelSegundoFactor.sinConexion;
-    if (error is ErrorDeApi) {
-      return switch ((error.estado, error.codigo)) {
-        (_, 'AP-CU04-04') => FallaDelSegundoFactor.codigoIncorrecto,
-        (_, 'AP-CU04-08') => FallaDelSegundoFactor.agotado,
-        (_, 'AP-CU04-05') ||
-        (429, _) => FallaDelSegundoFactor.demasiadosIntentos,
-        (_, 'AP-CU04-06') => FallaDelSegundoFactor.sinFactorInscripto,
-        (_, 'AP-CU04-11') => FallaDelSegundoFactor.enEnfriamiento,
-        _ => FallaDelSegundoFactor.otra,
-      };
-    }
-    return FallaDelSegundoFactor.otra;
   }
 }
 

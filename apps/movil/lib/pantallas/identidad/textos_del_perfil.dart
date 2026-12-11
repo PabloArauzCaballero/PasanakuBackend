@@ -65,4 +65,11 @@ abstract final class TextosPerfil {
     final inicio = items.sublist(0, items.length - 1).join(', ');
     return 'Para revisar tu identidad falta: $inicio y ${items.last}.';
   }
+
+  // CU-09.
+  static const tituloBaja = 'Dar de baja tu cuenta';
+  static const avisoBaja =
+      'Al confirmar, tu cuenta queda inhabilitada. Si tenés saldo o cupos '
+      'activos, primero hay que resolverlos.';
+  static const confirmarBaja = 'Confirmar baja';
 }

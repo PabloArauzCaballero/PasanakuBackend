@@ -10,6 +10,9 @@ import 'package:flutter/material.dart';
 
 import '../../dominio/cu11_segundo_factor_de_retiro.dart';
 import 'textos.dart';
+import 'textos_del_segundo_factor_de_retiro.dart';
+
+part 'panel_del_segundo_factor_partes.dart';
 
 /// El paso del código del retiro (presentacional): dice de dónde sale el código, cuánto falta para que venza,
 /// permite reenviarlo cuando es un mensaje y explica cada rechazo con una salida. No llama a nada: la pantalla le
@@ -82,49 +85,6 @@ class _PanelDelSegundoFactorState extends State<PanelDelSegundoFactor> {
     return falta.isNegative ? 0 : (falta.inMilliseconds / 1000).ceil();
   }
 
-  String get _explicacion {
-    final e = widget.estado;
-    if (e.esTotp) return TextosBilletera.explicacionCodigoApp;
-    if (e.sePuedeReenviar) return TextosBilletera.explicacionCodigoMensaje;
-    return TextosBilletera.explicacionCodigoGenerica;
-  }
-
-  ({String titulo, String detalle})? _aviso(FallaDelSegundoFactor f) =>
-      switch (f) {
-        FallaDelSegundoFactor.codigoIncorrecto => (
-          titulo: TextosBilletera.tituloCodigoIncorrecto,
-          detalle: TextosBilletera.detalleCodigoIncorrecto,
-        ),
-        FallaDelSegundoFactor.vencido => (
-          titulo: TextosBilletera.tituloCodigoAgotado,
-          detalle: TextosBilletera.codigoVencido,
-        ),
-        FallaDelSegundoFactor.agotado => (
-          titulo: TextosBilletera.tituloCodigoAgotado,
-          detalle: TextosBilletera.detalleCodigoAgotado,
-        ),
-        FallaDelSegundoFactor.demasiadosIntentos => (
-          titulo: TextosBilletera.tituloDemasiadosIntentos,
-          detalle: TextosBilletera.detalleDemasiadosIntentos,
-        ),
-        FallaDelSegundoFactor.sinConexion => (
-          titulo: TextosBilletera.tituloSinConexionCodigo,
-          detalle: TextosBilletera.detalleSinConexionCodigo,
-        ),
-        FallaDelSegundoFactor.sinFactorInscripto => (
-          titulo: TextosBilletera.tituloSinFactor,
-          detalle: TextosBilletera.detalleSinFactor,
-        ),
-        FallaDelSegundoFactor.enEnfriamiento => (
-          titulo: TextosBilletera.tituloFactorEnEspera,
-          detalle: TextosBilletera.detalleFactorEnEspera,
-        ),
-        FallaDelSegundoFactor.otra => (
-          titulo: TextosBilletera.tituloNoSePudoConfirmar,
-          detalle: TextosBilletera.detalleNoSePudoConfirmar,
-        ),
-      };
-
   @override
   Widget build(BuildContext context) {
     final e = widget.estado;
@@ -135,7 +95,7 @@ class _PanelDelSegundoFactorState extends State<PanelDelSegundoFactor> {
         e.fase == FaseDelSegundoFactor.esperandoCodigo || verificando;
     final vencido = conCodigo && e.vencidoA(widget.ahora());
     final falla = e.falla ?? (vencido ? FallaDelSegundoFactor.vencido : null);
-    final aviso = falla == null ? null : _aviso(falla);
+    final aviso = falla == null ? null : avisoDelSegundoFactor(falla);
     final sinSalidaPorCodigo =
         falla == FallaDelSegundoFactor.sinFactorInscripto ||
         falla == FallaDelSegundoFactor.enEnfriamiento ||
@@ -149,30 +109,17 @@ class _PanelDelSegundoFactorState extends State<PanelDelSegundoFactor> {
         Semantics(
           header: true,
           child: Text(
-            TextosBilletera.tituloSegundoFactor,
+            TextosSegundoFactorDeRetiro.tituloSegundoFactor,
             style: Tipo.titulo3.copyWith(color: t.text),
           ),
         ),
         const SizedBox(height: Espacio.s2),
-        if (abriendo)
-          Row(
-            children: [
-              const SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              ),
-              const SizedBox(width: Espacio.s3),
-              Expanded(
-                child: Text(
-                  TextosBilletera.abriendoSegundoFactor,
-                  style: Tipo.cuerpo.copyWith(color: t.text2),
-                ),
-              ),
-            ],
-          ),
+        if (abriendo) const _Preparando(),
         if (conCodigo) ...[
-          Text(_explicacion, style: Tipo.cuerpo.copyWith(color: t.text2)),
+          Text(
+            explicacionDelSegundoFactor(e),
+            style: Tipo.cuerpo.copyWith(color: t.text2),
+          ),
           const SizedBox(height: Espacio.s4),
           CampoOTP(
             key: ValueKey('otp-${e.desafioId}'),
@@ -185,16 +132,7 @@ class _PanelDelSegundoFactorState extends State<PanelDelSegundoFactor> {
             },
           ),
           const SizedBox(height: Espacio.s2),
-          // Vencimiento visible, también para lectores de pantalla.
-          Semantics(
-            container: true,
-            child: Text(
-              vencido
-                  ? TextosBilletera.codigoVencido
-                  : TextosBilletera.venceEn(_segundosParaVencer()),
-              style: Tipo.cuerpoChico.copyWith(color: t.text2),
-            ),
-          ),
+          _Vencimiento(segundos: vencido ? null : _segundosParaVencer()),
         ],
         if (aviso != null) ...[
           const SizedBox(height: Espacio.s3),
@@ -205,7 +143,9 @@ class _PanelDelSegundoFactorState extends State<PanelDelSegundoFactor> {
             accion: falla == FallaDelSegundoFactor.sinFactorInscripto
                 ? TextButton(
                     onPressed: widget.alActivarElFactor,
-                    child: const Text(TextosBilletera.activarSegundoFactor),
+                    child: const Text(
+                      TextosSegundoFactorDeRetiro.activarSegundoFactor,
+                    ),
                   )
                 : null,
           ),
@@ -214,8 +154,8 @@ class _PanelDelSegundoFactorState extends State<PanelDelSegundoFactor> {
         if (conCodigo && !vencido)
           Boton(
             texto: verificando
-                ? TextosBilletera.verificandoElCodigo
-                : TextosBilletera.confirmarYRetirar,
+                ? TextosSegundoFactorDeRetiro.verificandoElCodigo
+                : TextosSegundoFactorDeRetiro.confirmarYRetirar,
             variante: BotonVariante.primario,
             expandido: true,
             cargando: verificando,
@@ -228,31 +168,25 @@ class _PanelDelSegundoFactorState extends State<PanelDelSegundoFactor> {
           )
         else if (!abriendo && !sinSalidaPorCodigo)
           Boton(
-            texto: TextosBilletera.pedirOtroCodigo,
+            texto: TextosSegundoFactorDeRetiro.pedirOtroCodigo,
             variante: BotonVariante.primario,
             expandido: true,
             onPressed: widget.alPedirOtroCodigo,
           ),
         if (conCodigo && !vencido && e.sePuedeReenviar) ...[
           const SizedBox(height: Espacio.s2),
-          Center(
-            child: TextButton(
-              onPressed: espera > 0 || verificando
-                  ? null
-                  : widget.alPedirOtroCodigo,
-              child: Text(
-                espera > 0
-                    ? TextosBilletera.reenviarEn(espera)
-                    : TextosBilletera.reenviarCodigo,
-              ),
-            ),
+          _Reenviar(
+            espera: espera,
+            alReenviar: verificando ? null : widget.alPedirOtroCodigo,
           ),
         ],
         if (!abriendo)
           Center(
             child: TextButton(
               onPressed: verificando ? null : widget.alCambiarElRetiro,
-              child: const Text(TextosBilletera.cambiarMontoOCuenta),
+              child: const Text(
+                TextosSegundoFactorDeRetiro.cambiarMontoOCuenta,
+              ),
             ),
           ),
       ],
