@@ -47,4 +47,19 @@ class ContextoSesionTest {
         assertThat(new ContextoSesion(usuario, "participante", traza, "android-9f").dispositivoUsado())
                 .contains("android-9f");
     }
+
+    @Test
+    @DisplayName(
+            "comoSistema conserva al actor, la traza y el dispositivo y solo cambia el rol por el de sistema (F1.L4.M08)")
+    void comoSistemaConservaAlActor() {
+        var usuario = java.util.UUID.randomUUID();
+        var ctx = new ContextoSesion(usuario, "PARTICIPANTE", traza, "telefono-1");
+
+        var sistema = ctx.comoSistema();
+
+        assertThat(sistema.usuarioId()).isEqualTo(usuario);
+        assertThat(sistema.esSistema()).isTrue();
+        assertThat(sistema.traza()).isEqualTo(traza);
+        assertThat(sistema.dispositivoUsado()).contains("telefono-1");
+    }
 }
