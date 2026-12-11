@@ -9,3 +9,25 @@ No ejercita: iPhone físico con TestFlight ni un enlace tocado desde WhatsApp (G
 ❌ Failed: 0
 
 Nota: con una sesión abierta y el candado activo, la app pide el código del iPhone al arrancar («Desbloqueá AportaYa»). Es el comportamiento esperado, no un defecto: la corrida previa en el mismo simulador falló por eso.
+
+## 5/5 (CA): cinco vueltas, cada una con la app desinstalada y el llavero borrado
+vuelta 1 · ✅ 01 URI de inicio abre la pantalla de unirse (integration_test/deep_link_test.dart) (2s)
+vuelta 1 · ✅ 02 deep link con la app abierta navega sin reiniciar (integration_test/deep_link_test.dart) (2s)
+vuelta 1 · ✅ Successful: 2
+vuelta 1 · ❌ Failed: 0
+vuelta 2 · ✅ 01 URI de inicio abre la pantalla de unirse (integration_test/deep_link_test.dart) (2s)
+vuelta 2 · ✅ 02 deep link con la app abierta navega sin reiniciar (integration_test/deep_link_test.dart) (2s)
+vuelta 2 · ✅ Successful: 2
+vuelta 2 · ❌ Failed: 0
+vuelta 3 · ✅ 01 URI de inicio abre la pantalla de unirse (integration_test/deep_link_test.dart) (2s)
+vuelta 3 · ✅ 02 deep link con la app abierta navega sin reiniciar (integration_test/deep_link_test.dart) (2s)
+vuelta 3 · ✅ Successful: 2
+vuelta 3 · ❌ Failed: 0
+vuelta 4 · ✅ 01 URI de inicio abre la pantalla de unirse (integration_test/deep_link_test.dart) (2s)
+vuelta 4 · ✅ 02 deep link con la app abierta navega sin reiniciar (integration_test/deep_link_test.dart) (2s)
+vuelta 4 · ✅ Successful: 2
+vuelta 4 · ❌ Failed: 0
+vuelta 5 · ✅ 01 URI de inicio abre la pantalla de unirse (integration_test/deep_link_test.dart) (2s)
+vuelta 5 · ✅ 02 deep link con la app abierta navega sin reiniciar (integration_test/deep_link_test.dart) (2s)
+vuelta 5 · ✅ Successful: 2
+vuelta 5 · ❌ Failed: 0
