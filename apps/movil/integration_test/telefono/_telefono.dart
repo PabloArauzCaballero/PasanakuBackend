@@ -199,8 +199,17 @@ Future<bool> pedirManos(WidgetTester t, Fila fila, String instruccion) async {
     ),
   );
   final fin = DateTime.now().add(const Duration(seconds: _esperaHumana));
+  var vuelta = 0;
   while (respuesta == null && DateTime.now().isBefore(fin)) {
     await t.pump(const Duration(milliseconds: 250));
+    // Sin manos sobre la pantalla (simulador o emulador, D38): quien opera responde por el puente.
+    if (++vuelta % 4 == 0) {
+      final r = (await _pedir('/manos')).trim();
+      if (r == 'listo' || r == 'no') {
+        await t.tap(find.byKey(Key(r == 'listo' ? 'manos-listo' : 'manos-no')));
+        await t.pump(const Duration(milliseconds: 300));
+      }
+    }
   }
   if (respuesta == null &&
       find.byKey(const Key('manos-no')).evaluate().isNotEmpty) {

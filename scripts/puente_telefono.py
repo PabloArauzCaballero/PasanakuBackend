@@ -27,7 +27,8 @@ def capturar(nombre: str) -> bool:
     if plataforma == "android":
         with open(destino, "wb") as f:
             return subprocess.run(["adb", "-s", dispositivo, "exec-out", "screencap", "-p"], stdout=f).returncode == 0
-    for orden in (["idevicescreenshot", "-u", dispositivo, destino],):
+    # Teléfono por USB, o simulador de la Mac (D38) si el id es de un simulador.
+    for orden in (["idevicescreenshot", "-u", dispositivo, destino], ["xcrun", "simctl", "io", dispositivo, "screenshot", destino]):
         try:
             if subprocess.run(orden, capture_output=True).returncode == 0:
                 return True
@@ -47,6 +48,14 @@ class P(http.server.BaseHTTPRequestHandler):
             cuerpo = json.dumps({"telefono": tel, "clave": cla}).encode()
         elif self.path == "/totp":
             cuerpo = totp().encode()
+        elif self.path == "/manos":
+            # Respuesta a un paso manual que deja quien opera (`echo listo > <capturas>/.manos`): se consume una vez.
+            archivo = os.path.join(capturas, ".manos")
+            cuerpo = b""
+            if os.path.exists(archivo):
+                with open(archivo, "rb") as f:
+                    cuerpo = f.read().strip()
+                os.remove(archivo)
         elif m:
             cuerpo = b"ok" if capturar(m[1]) else b"sin-captura"
         self.send_response(200)
