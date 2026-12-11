@@ -1,0 +1,11 @@
+# H3.S1.M2 · deep link en simulador iPhone 17 (iOS 26.5) contra TEST, D38. 2026-12-11.
+Simulador limpio (app desinstalada y llavero borrado). Comando: patrol test -t integration_test/arranque_y_registro_test.dart -t integration_test/deep_link_test.dart -d <udid> --dart-define=API=https://api.aportaya.161.97.85.216.sslip.io/api/v1
+No ejercita: iPhone físico con TestFlight ni un enlace tocado desde WhatsApp (GUIA-PABLO.md, pasos 1 y 3).
+
+✅ portada y formulario de registro (integration_test/arranque_y_registro_test.dart) (2s)
+✅ 01 URI de inicio abre la pantalla de unirse (integration_test/deep_link_test.dart) (2s)
+✅ 02 deep link con la app abierta navega sin reiniciar (integration_test/deep_link_test.dart) (2s)
+✅ Successful: 3
+❌ Failed: 0
+
+Nota: con una sesión abierta y el candado activo, la app pide el código del iPhone al arrancar («Desbloqueá AportaYa»). Es el comportamiento esperado, no un defecto: la corrida previa en el mismo simulador falló por eso.
