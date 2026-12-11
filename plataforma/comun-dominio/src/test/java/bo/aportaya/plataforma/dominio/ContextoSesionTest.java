@@ -47,4 +47,17 @@ class ContextoSesionTest {
         assertThat(new ContextoSesion(usuario, "participante", traza, "android-9f").dispositivoUsado())
                 .contains("android-9f");
     }
+
+    @Test
+    @DisplayName("Como sistema conserva al actor, la traza y el dispositivo; solo cambia el rol")
+    void comoSistemaCambiaSoloElRol() {
+        ContextoSesion titular = new ContextoSesion(usuario, "participante", traza, "android-9f");
+
+        ContextoSesion sistema = titular.comoSistema();
+
+        assertThat(sistema.usuarioId()).isEqualTo(usuario);
+        assertThat(sistema.rol()).isEqualTo(ContextoSesion.ROL_SISTEMA);
+        assertThat(sistema.traza()).isEqualTo(traza);
+        assertThat(sistema.dispositivo()).isEqualTo("android-9f");
+    }
 }
