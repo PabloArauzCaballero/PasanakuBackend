@@ -1,0 +1,22 @@
+# M11 · pares incompatibles como catalogo — salidas literales
+$ psql ... -f sql/aplicar.sql ; sembrar.sql (dos corridas)
+ pares_tras_2da_corrida 
+------------------------
+                      6
+(1 row)
+
+             a              |                 b                  
+----------------------------+------------------------------------
+ BLOQUEO_AUTORIDAD_LEVANTAR | BLOQUEO_AUTORIDAD_REGISTRAR
+ CONTABILIDAD_ERP_PAGAR     | CONTABILIDAD_ERP_CUENTAS_POR_PAGAR
+ ENTREGA_EJECUTAR           | ENTREGA_AUTORIZAR
+ PUBLICIDAD_ANUNCIANTES     | PUBLICIDAD_APROBAR_CAMPANA
+ PUBLICIDAD_ANUNCIANTES     | PUBLICIDAD_MODERAR
+ PUBLICIDAD_APROBAR_CAMPANA | PUBLICIDAD_MODERAR
+(6 rows)
+
+$ ./gradlew :servicios:identidad:integrationTest :servicios:identidad:webTest  (corrida completa antes del arreglo de la prueba FK: 380 integracion, 1 roja = mi prueba nueva; webTest 210/0)
+$ ./gradlew :servicios:identidad:integrationTest --tests *CU08ParesIncompatiblesTest
+BUILD SUCCESSFUL in 11s
+36 actionable tasks: 2 executed, 34 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.1/userguide/configuration_cache_enabling.html

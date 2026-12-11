@@ -1,13 +1,10 @@
 import 'package:aportaya_diseno/atomos/boton.dart';
 import 'package:aportaya_diseno/atomos/boton_variante.dart';
 import 'package:aportaya_diseno/atomos/campo.dart';
-import 'package:aportaya_diseno/atomos/tono.dart';
-import 'package:aportaya_diseno/moleculas/alerta.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../continuar_alta.dart';
 import '../dominio/canales_de_verificacion.dart';
@@ -22,8 +19,9 @@ import 'tarjeta_de_confianza.dart';
 /// Un toque manda el código y lleva a confirmarlo; al confirmarlo, el servidor
 /// devuelve el borrador y el alta salta al paso pendiente con lo cargado
 /// (`AltaNotifier.confirmarCodigoCorreo`). Sin código no se abre nada: el borrador
-/// tiene documento y datos de alguien (regla 90). Si el correo ya tiene una cuenta
-/// terminada, el camino es iniciar sesión, no retomar.
+/// tiene documento y datos de alguien (regla 90). El servidor no dice si el correo ya
+/// tiene una cuenta terminada (F1.L4.M13): en ese caso no hay borrador que retomar y el código no llega; el paso del
+/// código ofrece iniciar sesión.
 class PasoRetomarAlta extends ConsumerStatefulWidget {
   const PasoRetomarAlta({super.key});
 
@@ -37,8 +35,6 @@ class _PasoRetomarAltaState extends ConsumerState<PasoRetomarAlta> {
   );
   final _foco = FocusNode();
   var _intentado = false;
-  var _correoConCuenta = false;
-
   @override
   void dispose() {
     _correo.dispose();
@@ -47,10 +43,7 @@ class _PasoRetomarAltaState extends ConsumerState<PasoRetomarAlta> {
   }
 
   Future<void> _enviar() async {
-    setState(() {
-      _intentado = true;
-      _correoConCuenta = false;
-    });
+    setState(() => _intentado = true);
     if (errorCorreo(_correo.text) != null) {
       _foco.requestFocus();
       return;
@@ -69,14 +62,9 @@ class _PasoRetomarAltaState extends ConsumerState<PasoRetomarAlta> {
     // misma verificación y no manda otro correo ni gasta el tope por hora.
     final enviado = await alta.solicitarCodigoCorreo();
     if (!mounted) return;
-    if (enviado) {
-      alta.siguiente();
-    } else if (alta.correoConCuenta) {
-      // El aviso de abajo ya lo explica y ofrece la salida; el rojo genérico de
-      // arriba sobra (cualquier cambio de estado lo limpia).
-      alta.actualizarDatos(ref.read(altaProvider).datos);
-      setState(() => _correoConCuenta = true);
-    }
+    // F1.L4.M13: el servidor responde igual exista o no una cuenta con ese correo (a la persona dueña se le
+    // avisa por correo): el camino es siempre el código. El paso del código ofrece «Ya tengo una cuenta».
+    if (enviado) alta.siguiente();
   }
 
   @override
@@ -97,20 +85,7 @@ class _PasoRetomarAltaState extends ConsumerState<PasoRetomarAlta> {
             ayuda: TextosIdentidad.correoAyuda,
             error: _intentado ? errorCorreo(_correo.text) : null,
             tipoDeTeclado: TextInputType.emailAddress,
-            onChanged: (_) => setState(() => _correoConCuenta = false),
           ),
-          if (_correoConCuenta) ...[
-            const SizedBox(height: Espacio.s4),
-            Alerta(
-              tono: Tono.info,
-              titulo: TextosContinuarAlta.cuentaExistenteTitulo,
-              detalle: TextosContinuarAlta.cuentaExistenteDetalle,
-              accion: TextButton(
-                onPressed: () => context.go('/ingreso'),
-                child: const Text(TextosContinuarAlta.iniciarSesion),
-              ),
-            ),
-          ],
           const SizedBox(height: Espacio.s5),
           Boton(
             texto: TextosContinuarAlta.enviarCodigo,

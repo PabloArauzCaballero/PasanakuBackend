@@ -64,7 +64,7 @@ public class HechosPorHttp implements HechosDeOtrosServicios {
         this.tokens = new TokensDeInvitacionPorHttp(identidad);
         this.etapas = new EtapasPorHttp(this.transparencia, servicio, maximoPorConsulta);
         this.servicio = servicio;
-        this.personas = new PersonasPorHttp(this.identidad);
+        this.personas = new PersonasPorHttp(this.identidad, servicio);
     }
 
     /** Con los parametros del plan de resiliencia: la usan las pruebas del adaptador. */

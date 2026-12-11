@@ -16,3 +16,18 @@ Capturas miradas (6 de 342, muestra): `/ayuda` 390 claro, `/sistemas/proveedores
 | H6.S3.M8 rendimiento gama media | ENVIRONMENT | No existe doble válido de medición de cuadros (declarado en dec3) | `flutter run --profile` en Android gama media |
 | H6.S2.M3 umbrales de pose | De Pablo, teléfono real | — | Pablo, 10 altas |
 | Campaña H3.S3.M1 (H7.S1.M3 etc.) | ENVIRONMENT (`kyc`, almacén, imágenes) | No se simuló en esta sesión (sin ejecutar); declarado pendiente | Levantar `kyc` + almacén |
+
+
+---
+## Actualización 2026-12-11 (dec11-lote19) — regla 65, dobles ejecutados con Flutter 3.44.8
+
+Entorno: Flutter 3.44.8 (`git clone -b 3.44.8`), clientes Dart y tokens generados. Salidas literales en `docs/trabajo/2026-12-11-dec11-lote19/evidencia/`.
+
+| Fila | Clase | Doble (apps/movil) | Correcto / Límite / Inválido | Resultado | Pendiente contra lo real |
+|---|---|---|---|---|---|
+| H10.S2.M2 alta (pose, escáner, vida) | ENVIRONMENT (cámara/escáner nativos) | `test/unidad/juez_de_pose_test.dart`, `test/identidad/fotos_de_identidad_test.dart`, `prueba_de_vida_ciclo_de_vida_test.dart`, `test/widget/paso_capturas_test.dart`, `test/web/camara_web_test.dart` | correcto: de frente sostenido dispara · límite: bordes del giro 28 sí / 27 no / 71 de más, un cuadro menos no dispara · inválido: sin cara, dos caras, lejos, descentrado, ojos cerrados | `flutter-pose-escaner-vida.txt` 26/26; suite completa `flutter test test/identidad` 228/228 (`flutter-identidad.txt`) | rostro y escáner reales en teléfono |
+| H10.S2.M4 candado | DECISION_REQUIRED (supuesto: la web no bloquea al arrancar, a confirmar con Pablo) + ENVIRONMENT | `test/unidad/control_de_bloqueo_test.dart` | correcto / límite web (`bloquearAlArrancar` no-op con `kIsWeb`) / inválido | `flutter-candado-rendimiento.txt` | Face ID/huella reales |
+| H6.S3.M8 rendimiento gama media | ENVIRONMENT (dispositivo) | `test/rendimiento/costo_por_cuadro_test.dart` + `informe_de_cuadros_doble_test.dart`: el medidor de cuadros es doble | correcto (cuadro rápido) / límite (40 movimientos) / inválido (el medidor SÍ detecta un cuadro lento) | 15/15 en `flutter-candado-rendimiento.txt` | `flutter run --profile` en Android de gama media: fuera del alcance de la nube (fila de origen: 2026-10-11-alta-atlas-sesion-premium H6.S3.M8) |
+| Campaña H3.S3.M1 (kyc + almacén) | ya no es ENVIRONMENT | stack real, no doble: kyc + MinIO | alta con 5 fotos a MinIO 201 → aprobación 200 → `ACTIVO/BASICO` → login 200 → credencial mala 422 | `kyc-minio-h7s1m3-salida.txt` | Kong real |
+
+Hallazgos de la sección «Hallazgos del recorrido» de arriba, re-verificados el 2026-12-11 con `kyc`, `notificaciones` y `tarifas` arriba: los 502 de `/sistemas/proveedores`, `/sistemas/webhooks`, `/configuracion/tarifario`, `/configuracion/mensajeria` y el 404 de `/cumplimiento` desaparecieron (eran ENVIRONMENT); el desborde de `/ayuda` a 390 px es 0 px en las 6 combinaciones (ver `recorrido-matriz.json`).

@@ -1126,6 +1126,14 @@ entity "permiso" as perm {
   requiere_mfa : BOOLEAN
 }
 
+entity "par_incompatible" as parinc {
+  * id : UUID <<PK>>
+  --
+  # permiso_a_id : UUID <<FK>>
+  # permiso_b_id : UUID <<FK, UQ+permiso_a_id>>
+  motivo : VARCHAR(160)
+}
+
 entity "usuario_interno" as usuint {
   * id : UUID <<PK>>
   --
@@ -1329,6 +1337,32 @@ entity "evidencia_step_up_consumida" as evidsu {
   vence_en : TIMESTAMPTZ <<IDX>>
 }
 
+entity "desafio_step_up" as desstep {
+  * id : UUID <<PK>>
+  --
+  # usuario_id : UUID <<FK, IDX>>
+  proposito : VARCHAR(20) <<CK: RETIRO|CAMBIO_CUENTA|ADMIN>>
+  tipo_factor : VARCHAR(20)
+  emitido_en : TIMESTAMPTZ
+  expira_en : TIMESTAMPTZ <<IDX>>
+  consumido_en : TIMESTAMPTZ <<NULL>>
+  audiencia : VARCHAR(40) <<NULL>>
+  acto : VARCHAR(40) <<NULL>>
+  recurso_id : UUID <<NULL>>
+  monto : NUMERIC(14,2) <<NULL, CK: >= 0>>
+  moneda : CHAR(3) <<NULL>>
+  ligadura : VARCHAR(64) <<NULL>>
+}
+
+entity "tope_de_consulta" as topecons {
+  * id : UUID <<PK>>
+  --
+  # usuario_id : UUID <<FK, UQ+operacion+ventana_desde>>
+  operacion : VARCHAR(30)
+  ventana_desde : TIMESTAMPTZ
+  cantidad : INTEGER <<CK: >= 0>>
+}
+
 entity "solicitud_recuperacion_acceso" as solrec {
   * id : UUID <<PK>>
   --
@@ -1383,6 +1417,7 @@ token }o--o| disp : "atado a"
 disp ||--o{ sesion : "soporta"
 rol ||--o{ rolperm : ""
 perm ||--o{ rolperm : ""
+perm ||--o{ parinc : "es incompatible con"
 rol ||--o{ asigrol : "se asigna en"
 
 note top of token

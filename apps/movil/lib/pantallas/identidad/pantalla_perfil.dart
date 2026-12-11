@@ -142,7 +142,7 @@ class _PantallaDePerfilState extends ConsumerState<PantallaDePerfil> {
                     FilaDeAccionDePerfil(
                       claveSemantica: const ValueKey('perfil-fila-baja'),
                       icono: IconosDeMarca.darDeBaja,
-                      texto: TextosIdentidad.tituloBaja,
+                      texto: TextosPerfil.tituloBaja,
                       pista: TextosPerfil.pistaBaja,
                       destructiva: true,
                       onPressed: () => context.push('/identidad/baja'),

@@ -1,11 +1,13 @@
 <section class="pantalla">
   <ap-cabecera-de-pagina eyebrow="Sistemas · Identidad" [titulo]="t.titulo" [descripcion]="t.proposito">
     @if (carga().tipo !== 'sin-fuente') { <ap-boton acciones variante="fantasma" icono="recarga" [deshabilitado]="cargando() || cargandoMas()" (pulsado)="recargar()">Actualizar</ap-boton> }
+    @if (puedeExportar()) { <ap-boton acciones variante="fantasma" icono="descargar" [cargando]="exportando()" (pulsado)="exportar()">Exportar personal (CSV)</ap-boton> }
     @if (gestiona()) { <ap-boton acciones variante="primario" icono="personaMas" (pulsado)="mostrarAlta.set(true)">{{ t.nuevoUsuario }}</ap-boton> }
   </ap-cabecera-de-pagina>
+  @if (falloLaExportacion()) { <ap-alerta tono="error" titulo="No pudimos exportar el personal">El servidor no armó el archivo. Revisá que tengas el permiso de exportación y probá de nuevo; si sigue igual, avisá a Sistemas con la hora del intento.</ap-alerta> }
   @if (aviso(); as texto) { <ap-alerta tono="ok" titulo="Listo">{{ texto }}</ap-alerta> }
   <ap-cifras-de-sistemas etiqueta="Resumen de usuarios internos" [cifras]="cifras()" [carga]="carga()" />
-  <ap-listado [titulo]="t.titulo" [columnas]="columnas" [listado]="listado" [carga]="carga()" [identidad]="identidad" ayudaDeBusqueda="Busca por nombre, correo, código, departamento, cargo o rol entre los usuarios ya cargados." [exportables]="exportables" [exportable]="exportador.puedeExportar('usuarios-internos')" nombreDeRegistros="usuarios" [textoVacio]="t.vacio" explicacionVacio="Dá de alta al primer operador interno con su rol inicial." [accionVacio]="gestiona() ? 'Dar de alta' : undefined" (primeraAccion)="mostrarAlta.set(true)" (reintentar)="recargar()">
+  <ap-listado [titulo]="t.titulo" [columnas]="columnas" [listado]="listado" [carga]="carga()" [identidad]="identidad" ayudaDeBusqueda="Busca por nombre, correo, código, departamento, cargo o rol entre los usuarios ya cargados." nombreDeRegistros="usuarios" [textoVacio]="t.vacio" explicacionVacio="Dá de alta al primer operador interno con su rol inicial." [accionVacio]="gestiona() ? 'Dar de alta' : undefined" (primeraAccion)="mostrarAlta.set(true)" (reintentar)="recargar()">
     <ng-template #celda let-u let-c="columna">
       @switch (c.clave) {
         @case ('nombres') { <strong>{{ u.nombres }} {{ u.apellidos }}</strong><span class="sub">{{ u.correo }}</span> }

@@ -46,6 +46,22 @@ public class RegistroRepositorio {
         return dsl.fetchExists(query);
     }
 
+    /** Quien tiene ese documento (ignorando la cuenta que se retoma), para avisarle del intento de alta ajena (F1.L4.M13). */
+    public java.util.Optional<UUID> titularDelDocumento(
+            DSLContext dsl, String hashNumero, String lugarExpedicion, UUID exceptoUsuarioId) {
+        var query = dsl.select(DOCUMENTO_IDENTIDAD.USUARIO_ID)
+                .from(DOCUMENTO_IDENTIDAD)
+                .where(DOCUMENTO_IDENTIDAD.HASH_NUMERO.eq(hashNumero))
+                .and(
+                        lugarExpedicion == null
+                                ? DOCUMENTO_IDENTIDAD.LUGAR_EXPEDICION.isNull()
+                                : DOCUMENTO_IDENTIDAD.LUGAR_EXPEDICION.eq(lugarExpedicion));
+        if (exceptoUsuarioId != null) {
+            query = query.and(DOCUMENTO_IDENTIDAD.USUARIO_ID.ne(exceptoUsuarioId));
+        }
+        return query.limit(1).fetchOptional(DOCUMENTO_IDENTIDAD.USUARIO_ID);
+    }
+
     /**
      * El duplicado se mide por numero Y lugar de expedicion: el mismo numero de CI
      * existe en dos departamentos y pertenece a dos personas distintas. Preguntar
@@ -70,6 +86,52 @@ public class RegistroRepositorio {
                 || dsl.fetchExists(dsl.selectFrom(VERIFICACION_KYC)
                         .where(VERIFICACION_KYC.USUARIO_ID.eq(usuarioId))
                         .and(VERIFICACION_KYC.ESTADO.in("PENDIENTE", "EN_REVISION")));
+    }
+
+    /**
+     * F1.L4.M20: una RECAPTURA. La persona ya tuvo una verificacion y la mas reciente termino mal (RECHAZADA o VENCIDA),
+     * sin ninguna abierta: puede abrir una NUEVA con sus fotos nuevas. La APROBADA no se recaptura (no hay nada que
+     * rehacer) y la abierta se sigue su curso.
+     */
+    public boolean puedeRecapturar(DSLContext dsl, UUID usuarioId) {
+        var ultima = dsl.select(VERIFICACION_KYC.ESTADO)
+                .from(VERIFICACION_KYC)
+                .where(VERIFICACION_KYC.USUARIO_ID.eq(usuarioId))
+                .orderBy(VERIFICACION_KYC.INICIADA_EN.desc())
+                .limit(1)
+                .fetchOptional(VERIFICACION_KYC.ESTADO);
+        return ultima.map(e -> e.equals("RECHAZADA") || e.equals("VENCIDA")).orElse(false);
+    }
+
+    /** El documento de ESTA persona con ese numero (hash) y lugar, si ya lo tiene: la recaptura lo reutiliza. */
+    public Optional<UUID> documentoPropio(DSLContext dsl, UUID usuarioId, String hashNumero, String lugarExpedicion) {
+        return dsl.select(DOCUMENTO_IDENTIDAD.ID)
+                .from(DOCUMENTO_IDENTIDAD)
+                .where(DOCUMENTO_IDENTIDAD.USUARIO_ID.eq(usuarioId))
+                .and(DOCUMENTO_IDENTIDAD.HASH_NUMERO.eq(hashNumero))
+                .and(
+                        lugarExpedicion == null
+                                ? DOCUMENTO_IDENTIDAD.LUGAR_EXPEDICION.isNull()
+                                : DOCUMENTO_IDENTIDAD.LUGAR_EXPEDICION.eq(lugarExpedicion))
+                .limit(1)
+                .fetchOptional(DOCUMENTO_IDENTIDAD.ID);
+    }
+
+    /**
+     * La recaptura con el MISMO documento: vuelve a EN_REVISION y se limpian los punteros a las fotos vigentes (las
+     * anteriores siguen enteras en {@code foto_expediente}, ligadas a la verificacion que las uso).
+     */
+    public void reabrirDocumento(
+            DSLContext dsl, UUID documentoId, DocumentoDeIdentidad documento, String numeroCifrado) {
+        dsl.update(DOCUMENTO_IDENTIDAD)
+                .set(DOCUMENTO_IDENTIDAD.ESTADO, "EN_REVISION")
+                .set(DOCUMENTO_IDENTIDAD.NUMERO_CIFRADO, numeroCifrado)
+                .set(DOCUMENTO_IDENTIDAD.FECHA_EXPIRACION, documento.fechaExpiracion())
+                .setNull(DOCUMENTO_IDENTIDAD.URL_ANVERSO)
+                .setNull(DOCUMENTO_IDENTIDAD.URL_REVERSO)
+                .setNull(DOCUMENTO_IDENTIDAD.HASH_ARCHIVO)
+                .where(DOCUMENTO_IDENTIDAD.ID.eq(documentoId))
+                .execute();
     }
 
     /** La verificacion mas reciente de la persona, si su documento es ESE: el reintento del alta la reencuentra. */

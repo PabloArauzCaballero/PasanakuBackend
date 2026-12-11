@@ -32,6 +32,13 @@ aportaya:
     # D31 (Pablo, 2026-12-09, DECISIONES.md D31): tamaño del piloto. PROVISIONAL del piloto hasta confirmacion de
     # Cumplimiento. Se controla en el servidor (AP-CU01-14); 0 = pausa de altas sin tocar cuentas existentes.
     max-personas: ${PILOTO_MAX_PERSONAS:100}
+  identidad:
+    # F1.L4.M13: el alta y el codigo de correo tardan lo mismo exista o no la cuenta (el piso de la respuesta), y quien
+    # ya tiene una cuenta recibe como mucho este numero de avisos por dia («alguien intento abrir una cuenta con tus datos»).
+    sin-enumeracion:
+      piso-ms: ${IDENTIDAD_PISO_RESPUESTA_MS:800}
+    aviso-alta-ajena:
+      tope-por-dia: ${IDENTIDAD_TOPE_AVISOS_ALTA_AJENA:3}
   # H4.S3.M4: el expediente es de kyc. El alta le pregunta y le reenvia el documento (AMB-F11) y la confirmacion de
   # correo le pide el borrador (AMB-F5), siempre fuera de una transaccion, con tiempo maximo y circuit breaker.
   servicios:

@@ -47,7 +47,9 @@ abstract class RutasDeLaPuntualidadParaTransparencia extends RutasDelAportadoPar
     @Permiso("SERVICIO_TRANSPARENCIA")
     public ResponseEntity<PuntualidadDelGrupo> consultarPuntualidadDelGrupo(UUID grupoId) {
         Traza.marcarCasoDeUso("CU-74", grupoId.toString());
-        var salida = puntualidadDelGrupo.getObject().de(grupoId, sesionDeLaPuntualidad.actual());
+        var salida = puntualidadDelGrupo
+                .getObject()
+                .de(grupoId, sesionDeLaPuntualidad.comoServicio("SERVICIO_TRANSPARENCIA"));
         var respuesta = new PuntualidadDelGrupo();
         respuesta.setGrupoId(grupoId);
         respuesta.setResueltas(salida.resueltas());

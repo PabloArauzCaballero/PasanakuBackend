@@ -83,17 +83,37 @@ final class IdentidadesDelPacto implements AutoCloseable {
 
     /** Un token con la forma que emite identidad: rol = piso de la sesion, permisos = lo que puede. */
     String token(boolean firmaIdentidad, UUID sujeto, String rol, List<String> permisos, Instant vence) {
+        return token(firmaIdentidad, sujeto, rol, permisos, vence, null);
+    }
+
+    /** Con {@code sesionId} el token lleva el reclamo {@code sesion_id}, como el de una sesion abierta de identidad. */
+    String token(boolean firmaIdentidad, UUID sujeto, String rol, List<String> permisos, Instant vence, UUID sesionId) {
+        return token(firmaIdentidad, sujeto, rol, permisos, vence, sesionId, "aportaya-nucleo-financiero");
+    }
+
+    /** {@code audiencia} nula => el token sale sin {@code aud}. */
+    String token(
+            boolean firmaIdentidad,
+            UUID sujeto,
+            String rol,
+            List<String> permisos,
+            Instant vence,
+            UUID sesionId,
+            String audiencia) {
         RSAKey firmante = firmaIdentidad ? claveDeIdentidad : claveAjena;
         try {
-            var claims = new JWTClaimsSet.Builder()
+            var constructor = new JWTClaimsSet.Builder()
+                    .issuer("aportaya-identidad")
+                    .audience(audiencia == null ? java.util.List.<String>of() : java.util.List.of(audiencia))
                     .subject(sujeto.toString())
                     .jwtID(UUID.randomUUID().toString())
                     .issueTime(Date.from(Instant.now().minusSeconds(5)))
                     .expirationTime(Date.from(vence))
                     .claim("rol", rol)
                     .claim("permisos", permisos)
-                    .claim("dispositivo", "dispositivo-del-pacto")
-                    .build();
+                    .claim("dispositivo", "dispositivo-del-pacto");
+            if (sesionId != null) constructor.claim("sesion_id", sesionId.toString());
+            var claims = constructor.build();
             var jwt = new SignedJWT(
                     new JWSHeader.Builder(JWSAlgorithm.RS256)
                             .keyID(firmante.getKeyID())
@@ -113,6 +133,27 @@ final class IdentidadesDelPacto implements AutoCloseable {
                 "BACKOFFICE",
                 List.of(servicio),
                 Instant.now().plusSeconds(600));
+    }
+
+    String conAudiencia(UUID titular, String audiencia) {
+        return token(
+                true,
+                titular,
+                "PARTICIPANTE",
+                List.of("BILLETERA_OPERAR", "BILLETERA_VER"),
+                Instant.now().plusSeconds(600),
+                null,
+                audiencia);
+    }
+
+    String delTitularConSesion(UUID titular, UUID sesionId) {
+        return token(
+                true,
+                titular,
+                "PARTICIPANTE",
+                List.of("BILLETERA_OPERAR", "BILLETERA_VER"),
+                Instant.now().plusSeconds(600),
+                sesionId);
     }
 
     String delTitular(UUID titular) {

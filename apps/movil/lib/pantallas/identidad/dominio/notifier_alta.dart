@@ -30,12 +30,8 @@ class AltaNotifier extends Notifier<EstadoAlta> {
       state = state.copiarCon(contrasena: clave);
   void confirmarCelular() => state = state.copiarCon(codigoConfirmado: true);
 
-  bool get correoConCuenta => _correoConCuenta;
-  var _correoConCuenta = false;
-
   Future<bool> solicitarCodigoCorreo({bool nuevo = false}) async {
     if (state.enviandoCodigo) return false;
-    _correoConCuenta = false;
     if (!nuevo && state.verificacionCorreoId != null) return true;
     state = state.copiarCon(enviandoCodigo: true);
     try {
@@ -49,7 +45,6 @@ class AltaNotifier extends Notifier<EstadoAlta> {
       );
       return true;
     } on VerificacionCorreoException catch (e) {
-      _correoConCuenta = e.cuentaExistente;
       state = state.copiarCon(errorCodigo: e.mensaje, trazaId: e.trazaId);
       return false;
     } on Object {

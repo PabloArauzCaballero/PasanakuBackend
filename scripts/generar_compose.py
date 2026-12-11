@@ -102,6 +102,15 @@ DE_DESARROLLO = {
     # emitir desembolso). La fecha es decision de Pablo registrada por el orquestador; despues de ella, sin
     # evidencia step-up el acto se rechaza. Igual que el default de cada application.yml.
     "ENTREGAS_STEP_UP_EXIGIDO_DESDE": "2026-12-15T00:00:00Z",
+    # D35 (Pablo, 2026-12-10): el desembolso es una transferencia interbancaria (ACH). En desarrollo el banco es un DOBLE
+    # (AchInterbancariaSimulada) y la saga entrega-automatica queda ENCENDIDA; el UUID es el de la fila ACH_INTERBANCARIA
+    # del catalogo minimo de proveedores (identificador estable de la semilla). SINTETICO: el secreto de firma no es de nadie.
+    "ENTREGAS_ENTREGA_AUTOMATICA_HABILITADA": "true",
+    "ENTREGAS_METODO_DESEMBOLSO": "ACH_INTERBANCARIA",
+    "ENTREGAS_PROVEEDOR_DESEMBOLSO_ID": "a0c00000-0000-4000-8000-000000000001",
+    "ENTREGAS_PROVEEDOR_DESEMBOLSO_HABILITADO": "true",
+    "ENTREGAS_PROVEEDOR_DESEMBOLSO_SECRETO": "ach-simulado-local-no-es-el-de-produccion-0001",
+    "ENTREGAS_ACH_SIMULADO_HABILITADO": "true",
     "INVERSIONES_ALIADO_MODO": "deshabilitado",
     "INVERSIONES_ALIADO_URL": "http://127.0.0.1:4030",
     "INVERSIONES_ALIADO_API_KEY": "",
@@ -186,26 +195,27 @@ DE_DESARROLLO = {
     "SOCIOS_KYB_NIVEL_KYC_MINIMO": "INTERMEDIO",
     "SOCIOS_URL_IMAGENES": "",
     "CUENTAS_LOGICAS_APTO_PRODUCCION": "false",
-    "CUENTA_LOGICA_CAJA_EMPRESA_BOB": "9.1.01",
-    "CUENTA_LOGICA_FONDO_DE_GARANTIA_BOB": "9.1.02",
-    "CUENTA_LOGICA_POZO_GRUPO_BOB": "9.1.03",
-    "CUENTA_LOGICA_CAJA_EMPRESA_USD": "9.2.01",
-    "CUENTA_LOGICA_FONDO_DE_GARANTIA_USD": "9.2.02",
-    "CUENTA_LOGICA_POZO_GRUPO_USD": "9.2.03",
-    "CUENTA_LOGICA_DESEMBOLSO_BOB": "9.1.04",
-    "CUENTA_LOGICA_DESEMBOLSO_USD": "9.2.04",
+    # H4.S1.M1: el arbol 9 sintetico se retiro; las tres cuentas logicas del fondo, el pozo y el desembolso mapean al plan MINIMO
+    # real (mismos defaults que el application.yml de nucleo-financiero). El plan no tiene cuentas en USD: vacio = se rechaza.
+    "CUENTA_LOGICA_FONDO_DE_GARANTIA_BOB": "2.1.03",
+    "CUENTA_LOGICA_POZO_GRUPO_BOB": "2.1.02",
+    "CUENTA_LOGICA_DESEMBOLSO_BOB": "1.1.01",
+    "CUENTA_LOGICA_FONDO_DE_GARANTIA_USD": "",
+    "CUENTA_LOGICA_POZO_GRUPO_USD": "",
+    "CUENTA_LOGICA_DESEMBOLSO_USD": "",
     # aportes.aporte_cobrado (carril I): pasivo exigible del plan MINIMO (2.1.01 usuarios, 2.1.02 grupos), no del arbol 9
     # sintetico. El plan no tiene cuentas en USD: vacio = un aporte en dolares se rechaza en vez de inventar una cuenta.
     "CUENTA_LOGICA_SALDO_USUARIOS_BOB": "2.1.01",
     "CUENTA_LOGICA_SALDO_GRUPOS_BOB": "2.1.02",
-    # F1.L5 (D24): cuentas logicas del modelo A de garantia: SIN codigo hasta que contabilidad confirme el plan (no se inventa).
-    "CUENTA_LOGICA_FONDO_DEL_GRUPO_BOB": "",
+    # F1.L5 (D24, D36): cuentas logicas del fondo del grupo sobre cuentas que YA existen en el plan (01-plan-de-cuentas). Supuesto de
+    # Pablo por delegacion (2026-12-10); lo confirma Contabilidad antes del dinero real. USD vacio: la billetera movil es solo en BOB.
+    "CUENTA_LOGICA_FONDO_DEL_GRUPO_BOB": "2.1.03",
     "CUENTA_LOGICA_FONDO_DEL_GRUPO_USD": "",
-    "CUENTA_LOGICA_POZO_DEL_GRUPO_BOB": "",
+    "CUENTA_LOGICA_POZO_DEL_GRUPO_BOB": "2.1.02",
     "CUENTA_LOGICA_POZO_DEL_GRUPO_USD": "",
-    "CUENTA_LOGICA_CUENTA_POR_COBRAR_AL_MOROSO_BOB": "",
+    "CUENTA_LOGICA_CUENTA_POR_COBRAR_AL_MOROSO_BOB": "1.2.02",
     "CUENTA_LOGICA_CUENTA_POR_COBRAR_AL_MOROSO_USD": "",
-    "CUENTA_LOGICA_CAJA_CUSTODIA_POR_LIQUIDAR_BOB": "",
+    "CUENTA_LOGICA_CAJA_CUSTODIA_POR_LIQUIDAR_BOB": "1.1.02",
     "CUENTA_LOGICA_CAJA_CUSTODIA_POR_LIQUIDAR_USD": "",
     "CUENTA_LOGICA_SALDO_USUARIOS_USD": "",
     "CUENTA_LOGICA_SALDO_GRUPOS_USD": "",
@@ -213,7 +223,7 @@ DE_DESARROLLO = {
     # tienen valor por omision a proposito (decision contable pendiente).
     "CUENTA_LOGICA_COMISIONES_POR_COBRAR_BOB": "1.2.01",
     "CUENTA_LOGICA_COMISIONES_POR_COBRAR_USD": "",
-    "CUENTA_LOGICA_INGRESO_COMISIONES_BOB": "4.1",
+    "CUENTA_LOGICA_INGRESO_COMISIONES_BOB": "4.1.01",
     "CUENTA_LOGICA_INGRESO_COMISIONES_USD": "",
     "CUENTA_LOGICA_IMPUESTO_POR_PAGAR_BOB": "2.2.01",
     "CUENTA_LOGICA_IMPUESTO_POR_PAGAR_USD": "",
@@ -260,6 +270,9 @@ DE_DESARROLLO = {
     # cuando grupos expuso el titular del participante (consultarTitularDelParticipante, TitularDelParticipantePorHttp).
     "EXPEDIENTE_AUTOMATICO_HABILITADO": "true",
     "EXIGIR_CUENTA_DE_SERVICIO": "false",
+    # identidad · F1.L4.M13: piso de tiempo de las respuestas uniformes del alta y tope diario de avisos al dueño.
+    "IDENTIDAD_PISO_RESPUESTA_MS": "800",
+    "IDENTIDAD_TOPE_AVISOS_ALTA_AJENA": "3",
     # nucleo-financiero · consumo de aportes.aporte_cobrado (debita al participante, acredita al grupo, asienta en el mayor):
     # ENCENDIDO. Sin el, el aporte queda PAGADO en `aportes` y no mueve billetera ni mayor.
     "CONSUMO_DE_APORTES_HABILITADO": "true",
@@ -348,6 +361,16 @@ COMUNES_DESPLEGADO = {
     # R10-20: SIN omision (`${X}` a secas, Coolify la pide siempre): la fecha la decide Pablo (P-18) y un valor
     # inventado por el compose seria el mismo defecto que la omision del application.yml (regla 90.3.4).
     "ENTREGAS_STEP_UP_EXIGIDO_DESDE": "${ENTREGAS_STEP_UP_EXIGIDO_DESDE}",
+    # D35: TEST y produccion comparten este archivo, asi que el desembolso automatico nace APAGADO (`:-false`) y se enciende
+    # por entorno en TEST (`ENTREGAS_ENTREGA_AUTOMATICA_HABILITADA=true`, el ACH simulado, el secreto y el UUID de la fila
+    # ACH_INTERBANCARIA de ESE entorno: `SELECT id FROM aportes.proveedor_pago WHERE codigo = 'ACH_INTERBANCARIA'`).
+    # En produccion encenderlo hace que entregas NO arranque (GuardiaDelDesembolsoSimulado): no hay proveedor real.
+    "ENTREGAS_ENTREGA_AUTOMATICA_HABILITADA": "${ENTREGAS_ENTREGA_AUTOMATICA_HABILITADA:-false}",
+    "ENTREGAS_METODO_DESEMBOLSO": "${ENTREGAS_METODO_DESEMBOLSO:-}",
+    "ENTREGAS_PROVEEDOR_DESEMBOLSO_ID": "${ENTREGAS_PROVEEDOR_DESEMBOLSO_ID:-}",
+    "ENTREGAS_PROVEEDOR_DESEMBOLSO_HABILITADO": "${ENTREGAS_PROVEEDOR_DESEMBOLSO_HABILITADO:-false}",
+    "ENTREGAS_PROVEEDOR_DESEMBOLSO_SECRETO": "${ENTREGAS_PROVEEDOR_DESEMBOLSO_SECRETO:-}",
+    "ENTREGAS_ACH_SIMULADO_HABILITADO": "${ENTREGAS_ACH_SIMULADO_HABILITADO:-false}",
 }
 
 DE_ENTORNO = {
@@ -490,30 +513,31 @@ DE_ENTORNO = {
     # garantia · expediente automatico de CU-25 (P-16, EJEC-19b R19-02): ENCENDIDO desde EJEC-19d (grupos expone el titular).
     "EXPEDIENTE_AUTOMATICO_HABILITADO": "${EXPEDIENTE_AUTOMATICO_HABILITADO:-true}",
     "EXIGIR_CUENTA_DE_SERVICIO": "${EXIGIR_CUENTA_DE_SERVICIO:-false}",
+    "IDENTIDAD_PISO_RESPUESTA_MS": "${IDENTIDAD_PISO_RESPUESTA_MS:-800}",
+    "IDENTIDAD_TOPE_AVISOS_ALTA_AJENA": "${IDENTIDAD_TOPE_AVISOS_ALTA_AJENA:-3}",
     "CUENTAS_LOGICAS_APTO_PRODUCCION": "false",
-    "CUENTA_LOGICA_CAJA_EMPRESA_BOB": "${CUENTA_LOGICA_CAJA_EMPRESA_BOB:-9.1.01}",
-    "CUENTA_LOGICA_FONDO_DE_GARANTIA_BOB": "${CUENTA_LOGICA_FONDO_DE_GARANTIA_BOB:-9.1.02}",
-    "CUENTA_LOGICA_POZO_GRUPO_BOB": "${CUENTA_LOGICA_POZO_GRUPO_BOB:-9.1.03}",
-    "CUENTA_LOGICA_CAJA_EMPRESA_USD": "${CUENTA_LOGICA_CAJA_EMPRESA_USD:-9.2.01}",
-    "CUENTA_LOGICA_FONDO_DE_GARANTIA_USD": "${CUENTA_LOGICA_FONDO_DE_GARANTIA_USD:-9.2.02}",
-    "CUENTA_LOGICA_POZO_GRUPO_USD": "${CUENTA_LOGICA_POZO_GRUPO_USD:-9.2.03}",
-    "CUENTA_LOGICA_DESEMBOLSO_BOB": "${CUENTA_LOGICA_DESEMBOLSO_BOB:-9.1.04}",
-    "CUENTA_LOGICA_DESEMBOLSO_USD": "${CUENTA_LOGICA_DESEMBOLSO_USD:-9.2.04}",
+    # H4.S1.M1: sin arbol 9; las tres cuentas logicas mapean al plan MINIMO real (supuesto a confirmar con Contabilidad, A5).
+    "CUENTA_LOGICA_FONDO_DE_GARANTIA_BOB": "${CUENTA_LOGICA_FONDO_DE_GARANTIA_BOB:-2.1.03}",
+    "CUENTA_LOGICA_POZO_GRUPO_BOB": "${CUENTA_LOGICA_POZO_GRUPO_BOB:-2.1.02}",
+    "CUENTA_LOGICA_DESEMBOLSO_BOB": "${CUENTA_LOGICA_DESEMBOLSO_BOB:-1.1.01}",
+    "CUENTA_LOGICA_FONDO_DE_GARANTIA_USD": "${CUENTA_LOGICA_FONDO_DE_GARANTIA_USD:-}",
+    "CUENTA_LOGICA_POZO_GRUPO_USD": "${CUENTA_LOGICA_POZO_GRUPO_USD:-}",
+    "CUENTA_LOGICA_DESEMBOLSO_USD": "${CUENTA_LOGICA_DESEMBOLSO_USD:-}",
     "CUENTA_LOGICA_SALDO_USUARIOS_BOB": "${CUENTA_LOGICA_SALDO_USUARIOS_BOB:-2.1.01}",
     "CUENTA_LOGICA_SALDO_GRUPOS_BOB": "${CUENTA_LOGICA_SALDO_GRUPOS_BOB:-2.1.02}",
-    "CUENTA_LOGICA_FONDO_DEL_GRUPO_BOB": "${CUENTA_LOGICA_FONDO_DEL_GRUPO_BOB:-}",
+    "CUENTA_LOGICA_FONDO_DEL_GRUPO_BOB": "${CUENTA_LOGICA_FONDO_DEL_GRUPO_BOB:-2.1.03}",
     "CUENTA_LOGICA_FONDO_DEL_GRUPO_USD": "${CUENTA_LOGICA_FONDO_DEL_GRUPO_USD:-}",
-    "CUENTA_LOGICA_POZO_DEL_GRUPO_BOB": "${CUENTA_LOGICA_POZO_DEL_GRUPO_BOB:-}",
+    "CUENTA_LOGICA_POZO_DEL_GRUPO_BOB": "${CUENTA_LOGICA_POZO_DEL_GRUPO_BOB:-2.1.02}",
     "CUENTA_LOGICA_POZO_DEL_GRUPO_USD": "${CUENTA_LOGICA_POZO_DEL_GRUPO_USD:-}",
-    "CUENTA_LOGICA_CUENTA_POR_COBRAR_AL_MOROSO_BOB": "${CUENTA_LOGICA_CUENTA_POR_COBRAR_AL_MOROSO_BOB:-}",
+    "CUENTA_LOGICA_CUENTA_POR_COBRAR_AL_MOROSO_BOB": "${CUENTA_LOGICA_CUENTA_POR_COBRAR_AL_MOROSO_BOB:-1.2.02}",
     "CUENTA_LOGICA_CUENTA_POR_COBRAR_AL_MOROSO_USD": "${CUENTA_LOGICA_CUENTA_POR_COBRAR_AL_MOROSO_USD:-}",
-    "CUENTA_LOGICA_CAJA_CUSTODIA_POR_LIQUIDAR_BOB": "${CUENTA_LOGICA_CAJA_CUSTODIA_POR_LIQUIDAR_BOB:-}",
+    "CUENTA_LOGICA_CAJA_CUSTODIA_POR_LIQUIDAR_BOB": "${CUENTA_LOGICA_CAJA_CUSTODIA_POR_LIQUIDAR_BOB:-1.1.02}",
     "CUENTA_LOGICA_CAJA_CUSTODIA_POR_LIQUIDAR_USD": "${CUENTA_LOGICA_CAJA_CUSTODIA_POR_LIQUIDAR_USD:-}",
     "CUENTA_LOGICA_SALDO_USUARIOS_USD": "${CUENTA_LOGICA_SALDO_USUARIOS_USD:-}",
     "CUENTA_LOGICA_SALDO_GRUPOS_USD": "${CUENTA_LOGICA_SALDO_GRUPOS_USD:-}",
     "CUENTA_LOGICA_COMISIONES_POR_COBRAR_BOB": "${CUENTA_LOGICA_COMISIONES_POR_COBRAR_BOB:-1.2.01}",
     "CUENTA_LOGICA_COMISIONES_POR_COBRAR_USD": "${CUENTA_LOGICA_COMISIONES_POR_COBRAR_USD:-}",
-    "CUENTA_LOGICA_INGRESO_COMISIONES_BOB": "${CUENTA_LOGICA_INGRESO_COMISIONES_BOB:-4.1}",
+    "CUENTA_LOGICA_INGRESO_COMISIONES_BOB": "${CUENTA_LOGICA_INGRESO_COMISIONES_BOB:-4.1.01}",
     "CUENTA_LOGICA_INGRESO_COMISIONES_USD": "${CUENTA_LOGICA_INGRESO_COMISIONES_USD:-}",
     "CUENTA_LOGICA_IMPUESTO_POR_PAGAR_BOB": "${CUENTA_LOGICA_IMPUESTO_POR_PAGAR_BOB:-2.2.01}",
     "CUENTA_LOGICA_IMPUESTO_POR_PAGAR_USD": "${CUENTA_LOGICA_IMPUESTO_POR_PAGAR_USD:-}",

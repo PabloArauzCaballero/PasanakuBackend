@@ -66,7 +66,7 @@ final class ReglasDeGobiernoDeRoles {
             throw new ErrorDeNegocio(
                     PERMISO_INEXISTENTE, "Hay permisos que no existen en el catalogo.", Map.of("permisos", faltan));
         }
-        conflicto(permisos).ifPresent(par -> {
+        conflicto(permisos, accesos.paresIncompatibles(dsl)).ifPresent(par -> {
             throw new ErrorDeNegocio(
                     PAR_INCOMPATIBLE, "Nadie autoriza y ejecuta la misma operacion.", Map.of("parIncompatible", par));
         });
@@ -78,7 +78,7 @@ final class ReglasDeGobiernoDeRoles {
         for (UUID titular : roles.titularesVigentes(dsl, rolId, ahora)) {
             Set<String> resultantes = new TreeSet<>(PermisosEfectivos.de(accesos.asignacionesDe(dsl, titular), ahora));
             resultantes.addAll(nuevos);
-            conflicto(resultantes).ifPresent(par -> {
+            conflicto(resultantes, accesos.paresIncompatibles(dsl)).ifPresent(par -> {
                 throw new ErrorDeNegocio(
                         ASIGNADO_QUEDARIA_EN_CONFLICTO,
                         "Un titular de este rol quedaria con un par incompatible de permisos.",

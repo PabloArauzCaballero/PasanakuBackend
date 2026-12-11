@@ -44,6 +44,7 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/01_identidad_usuarios/solicitud_cambio_rol.sql
 \ir 10_tablas/01_identidad_usuarios/cuenta_servicio.sql
 \ir 10_tablas/01_identidad_usuarios/permiso.sql
+\ir 10_tablas/01_identidad_usuarios/par_incompatible.sql
 \ir 10_tablas/01_identidad_usuarios/usuario_interno.sql
 \ir 10_tablas/01_identidad_usuarios/rol_permiso.sql
 \ir 10_tablas/01_identidad_usuarios/asignacion_rol.sql
@@ -58,6 +59,8 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/01_identidad_usuarios/historial_estado_medida_cuenta.sql
 \ir 10_tablas/01_identidad_usuarios/apelacion_medida_cuenta.sql
 \ir 10_tablas/01_identidad_usuarios/evidencia_step_up_consumida.sql
+\ir 10_tablas/01_identidad_usuarios/desafio_step_up.sql
+\ir 10_tablas/01_identidad_usuarios/tope_de_consulta.sql
 \ir 10_tablas/01_identidad_usuarios/solicitud_recuperacion_acceso.sql
 --    módulo 02 — Grupos, Cupos, Turnos y Gobernanza
 \ir 10_tablas/02_grupos_turnos/grupo.sql
@@ -109,6 +112,7 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/03_aportes_pagos_qr/conciliacion.sql
 \ir 10_tablas/03_aportes_pagos_qr/excepcion_conciliacion.sql
 \ir 10_tablas/03_aportes_pagos_qr/webhook_pasarela.sql
+\ir 10_tablas/03_aportes_pagos_qr/webhook_clave.sql
 \ir 10_tablas/03_aportes_pagos_qr/tipo_cambio.sql
 \ir 10_tablas/03_aportes_pagos_qr/cuenta_contable.sql
 \ir 10_tablas/03_aportes_pagos_qr/asiento_contable.sql
@@ -402,6 +406,7 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 --    módulo 16 — KYC y expediente de identidad
 \ir 10_tablas/16_kyc/documento_identidad.sql
 \ir 10_tablas/16_kyc/verificacion_kyc.sql
+\ir 10_tablas/16_kyc/foto_expediente.sql
 --    módulo 17 — Conversaciones del marketplace
 \ir 10_tablas/17_conversaciones/conversacion.sql
 \ir 10_tablas/17_conversaciones/participante_conversacion.sql
@@ -456,6 +461,9 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 
 -- 2d5) H5.S1.M3: contract — quita las tablas del organizador profesional (DESTRUCTIVO: solo con respaldo y conteo, 97.3.6).
 \ir 15_infra/contract_h5s1m3_organizador_profesional.sql
+
+-- 2d7) F1.L3.M08: contract — quita grupos.periodo.monto_recaudado (DESTRUCTIVO: solo con respaldo restaurado, 97.3.6).
+\ir 15_infra/contract_l3m08_periodo_monto_recaudado.sql
 
 -- 2d6) F2.M3/F2.M5: contract — quita el respaldo empresarial y el aval (DESTRUCTIVO: solo con respaldo y conteo, 97.3.6).
 \ir 15_infra/contract_f2m3_respaldo_y_aval.sql

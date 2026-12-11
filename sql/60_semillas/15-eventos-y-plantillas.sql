@@ -9,7 +9,8 @@ INSERT INTO evento_notificable (tipo, descripcion, categoria, es_obligatorio, pr
   ('TELEFONO_CAMBIADO', 'El teléfono de la cuenta fue modificado — se avisa al número anterior', 'SEGURIDAD', TRUE, 'CRITICA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'CORREO>PUSH', TRUE),
   ('DISPOSITIVO_AUTORIZADO', 'Se autorizó un dispositivo nuevo para operar', 'SEGURIDAD', TRUE, 'ALTA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'CORREO>PUSH', TRUE),
   ('CUENTA_BLOQUEADA', 'La cuenta quedó bloqueada por intentos fallidos o por decisión de riesgo', 'SEGURIDAD', TRUE, 'CRITICA', TRUE, FALSE, 0, 'IN_APP,PUSH,CORREO', 'CORREO>PUSH', TRUE),
-  ('ACCESO_DE_OPERADOR_CAMBIADO', 'Cambió el acceso de un operador del backoffice (rol, estado, clave o factor): se avisa al afectado y a cumplimiento', 'SEGURIDAD', TRUE, 'ALTA', TRUE, FALSE, 0, 'CORREO', 'CORREO', TRUE)
+  ('ACCESO_DE_OPERADOR_CAMBIADO', 'Cambió el acceso de un operador del backoffice (rol, estado, clave o factor): se avisa al afectado y a cumplimiento', 'SEGURIDAD', TRUE, 'ALTA', TRUE, FALSE, 0, 'CORREO', 'CORREO', TRUE),
+  ('ALTA_CON_TUS_DATOS_INTENTADA', 'Alguien intentó abrir una cuenta con un dato tuyo (teléfono, correo o documento): se avisa al dueño por su canal verificado', 'SEGURIDAD', TRUE, 'ALTA', TRUE, FALSE, 0, 'CORREO', 'CORREO', TRUE)
 ON CONFLICT (tipo) DO NOTHING;
 
 -- Transaccionales: cada movimiento de dinero se avisa. El comprobante que el cliente guarda sale de acá.
@@ -183,7 +184,8 @@ INSERT INTO plantilla_mensaje (codigo, evento_id, canal, descripcion, categoria_
   ('TICKET_ACTUALIZADO_IN_APP', (SELECT id FROM evento_notificable WHERE tipo = 'TICKET_ACTUALIZADO'), 'IN_APP', 'Novedades en tu ticket', 'UTILITY', 'APROBADA', NULL, TRUE),
   ('TICKET_ACTUALIZADO_PUSH', (SELECT id FROM evento_notificable WHERE tipo = 'TICKET_ACTUALIZADO'), 'PUSH', 'Novedades en tu ticket', 'UTILITY', 'APROBADA', NULL, TRUE),
   ('TICKET_ACTUALIZADO_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'TICKET_ACTUALIZADO'), 'CORREO', 'Novedades en tu ticket', 'UTILITY', 'APROBADA', NULL, TRUE),
-  ('ACCESO_DE_OPERADOR_CAMBIADO_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'ACCESO_DE_OPERADOR_CAMBIADO'), 'CORREO', 'Aviso de un cambio de acceso de operador (CU-08, GU-05), al afectado y a cumplimiento', 'UTILITY', 'APROBADA', NULL, TRUE)
+  ('ACCESO_DE_OPERADOR_CAMBIADO_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'ACCESO_DE_OPERADOR_CAMBIADO'), 'CORREO', 'Aviso de un cambio de acceso de operador (CU-08, GU-05), al afectado y a cumplimiento', 'UTILITY', 'APROBADA', NULL, TRUE),
+  ('ALTA_CON_TUS_DATOS_INTENTADA_CORREO', (SELECT id FROM evento_notificable WHERE tipo = 'ALTA_CON_TUS_DATOS_INTENTADA'), 'CORREO', 'Aviso al dueño de un dato: alguien intentó abrir una cuenta con él (F1.L4.M13, sin enumeración de cuentas)', 'UTILITY', 'APROBADA', NULL, TRUE)
 ON CONFLICT (codigo) DO NOTHING;
 
 -- El texto es dato versionado: corregir una redacción es publicar la versión 2 y cerrar la 1, para que un envío viejo se pueda reproducir tal como salió.
@@ -408,5 +410,6 @@ AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{
   ((SELECT id FROM plantilla_mensaje WHERE codigo = 'TICKET_ACTUALIZADO_CORREO'), 1, 'es-BO', 'Novedades en tu ticket', 'Tu ticket {{codigo}} pasó a {{estado}}. {{detalle}}
 
 AportaYa · Este es un mensaje automático; no respondas a esta dirección.', '{"codigo": "string", "estado": "string", "detalle": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
-  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'ACCESO_DE_OPERADOR_CAMBIADO_CORREO'), 1, 'es-BO', 'Cambio de acceso en el backoffice de AportaYa', 'Registramos un cambio de acceso de operador en el backoffice de AportaYa: {{accion}}. El detalle está en la bitácora de accesos. Si no lo reconocés, avisá al oficial de cumplimiento. AportaYa nunca te va a pedir tu clave ni tu código.', '{"accion": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL)
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'ACCESO_DE_OPERADOR_CAMBIADO_CORREO'), 1, 'es-BO', 'Cambio de acceso en el backoffice de AportaYa', 'Registramos un cambio de acceso de operador en el backoffice de AportaYa: {{accion}}. El detalle está en la bitácora de accesos. Si no lo reconocés, avisá al oficial de cumplimiento. AportaYa nunca te va a pedir tu clave ni tu código.', '{"accion": "string"}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL),
+  ((SELECT id FROM plantilla_mensaje WHERE codigo = 'ALTA_CON_TUS_DATOS_INTENTADA_CORREO'), 1, 'es-BO', 'Alguien intentó abrir una cuenta con tus datos', 'Alguien intentó abrir una cuenta en AportaYa con un dato tuyo. No se creó nada ni se tocó tu cuenta. Si fuiste vos, ingresá o recuperá tu clave desde la app. Si no fuiste vos, no hagas nada. AportaYa nunca te pide tu clave ni tu código.', '{}'::jsonb, NULL, NULL, '2026-01-01T00:00:00-04:00', NULL)
 ON CONFLICT (plantilla_id, idioma, version) DO NOTHING;

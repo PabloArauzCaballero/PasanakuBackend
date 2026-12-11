@@ -36,6 +36,46 @@ public class CredencialRepositorio {
                 .execute();
     }
 
+    /**
+     * La PRIMERA credencial de un operador (F1.L4.M04): la fija la persona al abrir su invitacion. Antes el alta insertaba
+     * una clave provisional que se hasheaba y se tiraba; ahora no existe ninguna hasta que ella elige la suya.
+     */
+    public void crear(
+            DSLContext dsl,
+            UUID usuarioId,
+            String hash,
+            bo.aportaya.identidad.dominio.puertos.HasheadorDeCredencial.Parametros kdf,
+            OffsetDateTime ahora) {
+        dsl.insertInto(CREDENCIAL_ACCESO)
+                .set(CREDENCIAL_ACCESO.ID, UUID.randomUUID())
+                .set(CREDENCIAL_ACCESO.USUARIO_ID, usuarioId)
+                .set(CREDENCIAL_ACCESO.HASH_CONTRASENA, hash)
+                .set(CREDENCIAL_ACCESO.ALGORITMO, kdf.algoritmo())
+                .set(CREDENCIAL_ACCESO.PARAMETROS_KDF, org.jooq.JSONB.valueOf(kdf.comoJson()))
+                .set(CREDENCIAL_ACCESO.REQUIERE_CAMBIO, false)
+                .set(CREDENCIAL_ACCESO.CAMBIADA_EN, ahora)
+                .execute();
+    }
+
+    /** Fija la clave elegida: reemplaza la vigente (archivando la anterior) o, si no hay ninguna (primer acceso), la crea. */
+    public void fijarClave(
+            DSLContext dsl,
+            UUID usuarioId,
+            String hashNuevo,
+            bo.aportaya.identidad.dominio.puertos.HasheadorDeCredencial.Parametros kdf,
+            OffsetDateTime ahora) {
+        var anterior = dsl.select(CREDENCIAL_ACCESO.HASH_CONTRASENA)
+                .from(CREDENCIAL_ACCESO)
+                .where(CREDENCIAL_ACCESO.USUARIO_ID.eq(usuarioId))
+                .fetchOptional(CREDENCIAL_ACCESO.HASH_CONTRASENA);
+        if (anterior.isPresent()) {
+            archivar(dsl, usuarioId, anterior.get(), ahora);
+            reemplazar(dsl, usuarioId, hashNuevo, ahora);
+        } else {
+            crear(dsl, usuarioId, hashNuevo, kdf, ahora);
+        }
+    }
+
     public void reemplazar(DSLContext dsl, UUID usuarioId, String hashNuevo, OffsetDateTime ahora) {
         dsl.update(CREDENCIAL_ACCESO)
                 .set(CREDENCIAL_ACCESO.HASH_CONTRASENA, hashNuevo)

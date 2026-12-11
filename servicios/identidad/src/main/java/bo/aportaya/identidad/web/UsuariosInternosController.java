@@ -2,6 +2,7 @@ package bo.aportaya.identidad.web;
 
 import bo.aportaya.identidad.aplicacion.CU08DarDeBaja;
 import bo.aportaya.identidad.aplicacion.CU08InformeDeAccesos;
+import bo.aportaya.identidad.aplicacion.ExportarUsuariosInternos;
 import bo.aportaya.identidad.aplicacion.GestionarUsuariosInternos;
 import bo.aportaya.identidad.aplicacion.GobiernoDeAccesos;
 import bo.aportaya.identidad.aplicacion.ListarUsuariosInternos;
@@ -35,12 +36,14 @@ public class UsuariosInternosController extends RutasDeAccesos {
 
     private final GestionarUsuariosInternos casoDeUso;
     private final ListarUsuariosInternos listado;
+    private final ExportarUsuariosInternos exportacion;
     private final ResolverNombresDeUsuariosInternos nombres;
     private final SesionDeLaPeticion sesion;
 
     public UsuariosInternosController(
             GestionarUsuariosInternos casoDeUso,
             ListarUsuariosInternos listado,
+            ExportarUsuariosInternos exportacion,
             ResolverNombresDeUsuariosInternos nombres,
             SesionDeLaPeticion sesion,
             GobiernoDeAccesos gobierno,
@@ -49,6 +52,7 @@ public class UsuariosInternosController extends RutasDeAccesos {
         super(gobierno, baja, informe, sesion);
         this.casoDeUso = casoDeUso;
         this.listado = listado;
+        this.exportacion = exportacion;
         this.nombres = nombres;
         this.sesion = sesion;
     }
@@ -61,6 +65,18 @@ public class UsuariosInternosController extends RutasDeAccesos {
         ContextoSesion ctx = sesion.actual();
         return ResponseEntity.ok(
                 listado.listar(estado, rol, busqueda, limite, antesDe, antesDeId, ctx, OrigenDeLaPeticion.ip()));
+    }
+
+    /** F1.L6.M09: la exportacion es del servidor, con su propio permiso (no basta poder leer) y rastro por persona. */
+    @Override
+    @Permiso("USUARIOS_INTERNOS_EXPORTAR")
+    public ResponseEntity<String> exportarUsuariosInternos(String estado, String rol, String busqueda) {
+        ContextoSesion ctx = sesion.actual();
+        String csv = exportacion.exportar(estado, rol, busqueda, ctx, OrigenDeLaPeticion.ip());
+        return ResponseEntity.ok()
+                .contentType(org.springframework.http.MediaType.parseMediaType("text/csv;charset=UTF-8"))
+                .header("Content-Disposition", "attachment; filename=\"usuarios-internos.csv\"")
+                .body(csv);
     }
 
     @Override
@@ -88,6 +104,10 @@ public class UsuariosInternosController extends RutasDeAccesos {
     public ResponseEntity<UsuarioInternoDetalle> actualizarUsuarioInterno(
             UUID id, EntradaActualizarUsuarioInterno entrada) {
         ContextoSesion ctx = sesion.actual();
+        // F1.L4.M10: la ruta es del personal interno. El id de un participante responde 404, igual que uno inexistente.
+        if (!casoDeUso.esInterno(id, ctx)) {
+            return ResponseEntity.notFound().build();
+        }
         return ResponseEntity.ok(casoDeUso.actualizar(id, entrada, ctx));
     }
 
@@ -115,6 +135,9 @@ public class UsuariosInternosController extends RutasDeAccesos {
     public ResponseEntity<UsuarioInternoDetalle> desbloquearUsuarioInterno(
             UUID id, EntradaDesbloqueoUsuarioInterno entrada) {
         ContextoSesion ctx = sesion.actual();
+        if (!casoDeUso.esInterno(id, ctx)) {
+            return ResponseEntity.notFound().build();
+        }
         return ResponseEntity.ok(casoDeUso.desbloquear(id, entrada.getMotivo(), entrada.getEvidenciaMfa(), ctx));
     }
 

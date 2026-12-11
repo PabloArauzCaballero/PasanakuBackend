@@ -10,7 +10,6 @@ import bo.aportaya.identidad.infraestructura.RolesYPermisosRepositorio;
 import bo.aportaya.identidad.infraestructura.UsuariosInternosRepositorio;
 import bo.aportaya.identidad.web.generado.modelo.EntradaActualizarUsuarioInterno;
 import bo.aportaya.identidad.web.generado.modelo.EntradaAltaUsuarioInterno;
-import bo.aportaya.identidad.web.generado.modelo.EntradaAsignarRolesUsuarioInterno;
 import bo.aportaya.identidad.web.generado.modelo.PermisoCatalogo;
 import bo.aportaya.identidad.web.generado.modelo.RolCatalogo;
 import bo.aportaya.identidad.web.generado.modelo.UsuarioInternoDetalle;
@@ -101,6 +100,12 @@ public class GestionarUsuariosInternos {
         });
     }
 
+    /** F1.L4.M10: ¿ese id es de personal interno? Si no, la ruta responde 404 sin tocar nada. */
+    @Transactional(readOnly = true)
+    public boolean esInterno(UUID id, ContextoSesion ctx) {
+        return datos.conContexto(ctx, dsl -> repositorio.esInterno(dsl, id));
+    }
+
     @Transactional(readOnly = true)
     public Optional<UsuarioInternoDetalle> consultar(UUID id, ContextoSesion ctx) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
@@ -173,34 +178,6 @@ public class GestionarUsuariosInternos {
                             correlacion));
             if (acto.isPresent()) {
                 registrar(dsl, acto.get(), detalle.getUsuarioId(), motivo, detalleDelActo, ctx, ahora);
-            }
-            return detalle;
-        });
-    }
-
-    /**
-     * DEPRECADO (GU-05): el reemplazo completo de roles. Se mantiene compatible mientras el backoffice migra a
-     * {@link GobiernoDeAccesos}; desde GU-06 aplica la diferencia y deja en la bitacora cada rol que entra o sale.
-     */
-    @Transactional
-    public UsuarioInternoDetalle asignarRoles(UUID id, EntradaAsignarRolesUsuarioInterno entrada, ContextoSesion ctx) {
-        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
-        return datos.conContexto(ctx, dsl -> {
-            Map<UUID, Asignacion> antes = porId(gobierno.operador(dsl, id)
-                    .map(u -> gobierno.sinRevocarDe(dsl, u))
-                    .orElse(List.of()));
-            UsuarioInternoDetalle detalle = repositorio.asignarRoles(dsl, id, entrada, ctx.usuarioId(), ahora);
-            Map<UUID, Asignacion> despues = porId(gobierno.sinRevocarDe(dsl, detalle.getUsuarioId()));
-            String motivo = entrada.getMotivo();
-            for (Asignacion entra : despues.values()) {
-                if (!antes.containsKey(entra.id())) {
-                    registrarRol(dsl, HechoDeAcceso.Accion.ROL_ASIGNADO, entra, motivo, ctx, ahora);
-                }
-            }
-            for (Asignacion sale : antes.values()) {
-                if (!despues.containsKey(sale.id())) {
-                    registrarRol(dsl, HechoDeAcceso.Accion.ROL_REVOCADO, sale, motivo, ctx, ahora);
-                }
             }
             return detalle;
         });

@@ -1,0 +1,40 @@
+{
+  "productor": "identidad",
+  "consumidor": "todos los servicios (servidores de recurso)",
+  "version": 2,
+  "estado": "VIGENTE desde F1.L4.M15 (dec11 lote3, 2026-12-10). v1 = token sin iss/aud (cualquier servicio lo aceptaba). v2 agrega iss y aud; no quita ningun claim. Productor: EmisorDeAcceso.emitir (identidad). Consumidor: ConfiguracionDelDecodificador + ValidadorDeEmisorYAudiencia (comun-web) + ValidadorDeRevocacion. Pruebas: EmisorDeAccesoAudienciaTest (productor, identidad) y ValidadorDeEmisorYAudienciaTest (consumidor, comun-web).",
+  "descripcion": "El token de acceso de una sesion abierta. Lo firma identidad (RS256, JWKS publicado) y cada servicio lo valida localmente. Desde v2 el token declara QUIEN lo emitio (iss) y PARA QUE servicios sirve (aud, una entrada aportaya-<servicio> por cada servicio); cada servicio exige su propia audiencia. Un token con aud ajeno o sin aud sale 401 invalid_token.",
+  "transporte": "cabecera Authorization: Bearer; nunca en la URL ni en un log",
+  "claims": {
+    "iss": "aportaya-identidad (aportaya.jwt.emisor en cada servicio)",
+    "aud": "lista con aportaya-<servicio> de cada servicio (EmisorDeAcceso.AUDIENCIAS_DE_ACCESO); el servicio exige la suya (aportaya.jwt.audiencia, por omision aportaya-<spring.application.name>)",
+    "sub": "uuid de identidad.usuario",
+    "jti": "uuid",
+    "iat": "instante de emision",
+    "exp": "vigencia corta (EmisorDeAcceso.VIGENCIA, 14 minutos)",
+    "rol": "rol de sesion para las politicas de fila: PARTICIPANTE, BACKOFFICE u OPERADOR (F1.L4.M09)",
+    "permisos": "permisos efectivos vigentes",
+    "sesion_id": "uuid de la sesion; ValidadorDeRevocacion lo contrasta con la lista de sesiones cerradas en TODOS los servicios, incluidas las operaciones de dinero (retiro, transferencia)"
+  },
+  "consumidorExige": ["firma (JWKS)", "exp", "iss", "aud", "sesion_id no revocada"],
+  "consumidorRechaza": [
+    "firma que no verifica con el JWKS de identidad",
+    "iss distinto de aportaya-identidad o ausente",
+    "aud sin la audiencia del servicio, o ausente",
+    "sesion_id de una sesion cerrada (logout, suspension)",
+    "exp vencido"
+  ],
+  "convivencia": "No hay convivencia con v1: el consumidor v2 rechaza un token sin aud. Despliegue: primero identidad (emite v2, que cualquier consumidor v1 acepta porque solo agrega claims), despues los demas servicios. Un token v1 vivo al desplegar vence en 14 minutos como maximo.",
+  "ejemplo": {
+    "iss": "aportaya-identidad",
+    "aud": ["aportaya-nucleo-financiero", "aportaya-entregas"],
+    "sub": "f4000000-0000-4000-8000-000000000001",
+    "jti": "f4000000-0000-4000-8000-000000000002",
+    "rol": "PARTICIPANTE",
+    "sesion_id": "f4000000-0000-4000-8000-000000000003"
+  },
+  "garantias": [
+    "la evidencia de step-up y la credencial de alta de kyc llevan OTRA audiencia: un token de acceso no sirve como evidencia ni al reves",
+    "sin datos personales en los claims: solo identificadores (regla 90.2)"
+  ]
+}

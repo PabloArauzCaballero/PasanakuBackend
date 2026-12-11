@@ -24,6 +24,7 @@ abstract class RutasDeAdmision implements GruposApi {
 
     @Override
     @Permiso("GRUPO_ADMINISTRAR")
+    @PermisoAlternativo({"PARTICIPANTE"})
     public ResponseEntity<DecisionIngreso> proponerAdmision(
             UUID solicitudId, UUID idempotencyKey, EntradaDecisionIngreso cuerpo) {
         return ResponseEntity.ok(admision.decidir(solicitudId, idempotencyKey, cuerpo, sesion.actual(), false));

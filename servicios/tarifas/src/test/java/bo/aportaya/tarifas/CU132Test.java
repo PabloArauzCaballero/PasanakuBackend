@@ -243,4 +243,40 @@ class CU132Test extends BaseDeTarifas {
                         + " where id = '" + v.id() + "'"))
                 .contains("ck_version_parametro_valor");
     }
+
+    private void usarElParametroReal(String codigoReal) {
+        dslFixtura
+                .insertInto(PARAMETRO_FINANCIERO)
+                .set(PARAMETRO_FINANCIERO.CODIGO, codigoReal)
+                .set(PARAMETRO_FINANCIERO.DESCRIPCION, "Parámetro del catálogo (sintético en la prueba)")
+                .set(PARAMETRO_FINANCIERO.UNIDAD, "PORCENTAJE")
+                .set(PARAMETRO_FINANCIERO.POR_NIVEL, false)
+                .onConflictDoNothing()
+                .execute();
+        codigo = codigoReal;
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza: D34 · la tasa del recargo de 3 % mensual entra y 3,01 % no (R-GRP-22, art. 409): 422 con motivo, no 500")
+    void tasaDelRecargoHastaTresPorCiento() {
+        usarElParametroReal("TASA_DE_RECARGO");
+
+        assertThat(proponer("3", UUID.randomUUID()).estado()).isEqualTo("PROPUESTA");
+        assertThatThrownBy(() -> proponer("3.01", UUID.randomUUID()))
+                .isInstanceOf(ErrorDeNegocio.class)
+                .hasMessageContaining("cota legal");
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza: D34 · el tope del recargo es a lo sumo la cuota: 100 % entra y 100,01 % no (R-GRP-22, art. 534)")
+    void topeDelRecargoHastaLaCuota() {
+        usarElParametroReal("TOPE_DEL_RECARGO");
+
+        assertThat(proponer("100", UUID.randomUUID()).estado()).isEqualTo("PROPUESTA");
+        assertThatThrownBy(() -> proponer("100.01", UUID.randomUUID()))
+                .isInstanceOf(ErrorDeNegocio.class)
+                .hasMessageContaining("cota legal");
+    }
 }

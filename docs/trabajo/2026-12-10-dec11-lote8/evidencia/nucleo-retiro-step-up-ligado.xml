@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.nucleofinanciero.RetiroConStepUpLigadoDeExtremoAExtremoTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-10T22:23:51.865Z" hostname="vm" time="5.149">
+  <properties/>
+  <testcase name="correcto: la evidencia firmada para ESTE retiro (cuenta, destino, 100.00 BOB, clave) lo deja pasar" classname="bo.aportaya.nucleofinanciero.RetiroConStepUpLigadoDeExtremoAExtremoTest" time="1.993"/>
+  <testcase name="invalido: la evidencia de 100.00 BOB usada para 900.00 BOB se rechaza y no se crea la orden" classname="bo.aportaya.nucleofinanciero.RetiroConStepUpLigadoDeExtremoAExtremoTest" time="0.537"/>
+  <testcase name="invalido (el defecto): el codigo crudo de 6 digitos que mandaba la app en factorMfa se rechaza y no se crea la orden" classname="bo.aportaya.nucleofinanciero.RetiroConStepUpLigadoDeExtremoAExtremoTest" time="0.537"/>
+  <testcase name="limite: la misma evidencia reutilizada con otra clave no sirve (una evidencia, un retiro)" classname="bo.aportaya.nucleofinanciero.RetiroConStepUpLigadoDeExtremoAExtremoTest" time="0.641"/>
+  <system-out><![CDATA[22:23:52.703 [Test worker] INFO org.jooq.Constants -- 
+                                      
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@  @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@  @@  @@    @@@@@@@@@@
+@@@@@@@@@@  @@@@  @@  @@    @@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@    @@  @@  @@@@  @@@@@@@@@@
+@@@@@@@@@@    @@  @@  @@@@  @@@@@@@@@@
+@@@@@@@@@@        @@  @  @  @@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@  @@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@  Thank you for using jOOQ 3.20.5 (Build date: 2025-06-11T08:25:54Z)
+                                      
+22:23:52.707 [Test worker] INFO org.jooq.Constants -- 
+
+jOOQ tip of the day: The code generator produces Javadoc from table or column comments, but you can override those directly in the code generator: https://www.jooq.org/doc/latest/manual/code-generation/codegen-advanced/codegen-config-database/codegen-database-comments/
+
+22:23:53.008 [Test worker] WARN org.jooq.impl.DefaultExecuteContext.logVersionSupport -- Version mismatch         : Database version is older than what dialect POSTGRES supports: 16.16 (Debian 16.16-1.pgdg13+1). Consider https://www.jooq.org/download/support-matrix to see what jOOQ version and edition supports which RDBMS versions.
+22:23:55.619 [Test worker] WARN bo.aportaya.nucleofinanciero.infraestructura.SegundoFactorStepUp -- Evidencia MFA rechazada: esta ligada a otro retiro
+22:23:56.185 [Test worker] WARN bo.aportaya.nucleofinanciero.infraestructura.SegundoFactorStepUp -- Evidencia MFA rechazada: An error occurred while attempting to decode the Jwt: Malformed token
+22:23:56.818 [Test worker] WARN bo.aportaya.nucleofinanciero.infraestructura.SegundoFactorStepUp -- Evidencia MFA rechazada: esta ligada a otro retiro
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

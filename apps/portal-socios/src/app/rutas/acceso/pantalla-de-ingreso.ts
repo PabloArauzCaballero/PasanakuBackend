@@ -5,6 +5,7 @@ import { Boton } from '@aportaya/ui/boton/boton'
 import { Campo } from '@aportaya/ui/campo/campo'
 import { CampoContrasena } from '@aportaya/ui/campo-contrasena/campo-contrasena'
 import { CampoOTP } from '@aportaya/ui/campo-otp/campo-otp'
+import { enfocarPrimerCampoAlCambiar } from '@aportaya/ui/foco/foco'
 import type { ErrorTraducido } from '../../nucleo/errores'
 import { errorDeFormulario, type ErrorDeFormulario } from '../../nucleo/errores-de-campo'
 import { Sesion } from '../../nucleo/sesion'
@@ -50,6 +51,7 @@ export class PantallaDeIngreso {
   private readonly api = crearAcceso()
   private readonly router = inject(Router)
   protected readonly paso = signal<'credenciales' | 'codigo'>('credenciales')
+  protected readonly foco = enfocarPrimerCampoAlCambiar(this.paso) // WCAG 2.4.3: el foco no se pierde al cambiar de paso
   protected readonly correo = signal('')
   protected readonly clave = signal('')
   protected readonly codigo = signal('')

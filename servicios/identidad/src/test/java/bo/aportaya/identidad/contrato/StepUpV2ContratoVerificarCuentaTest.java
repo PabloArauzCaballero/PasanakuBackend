@@ -87,7 +87,10 @@ class StepUpV2ContratoVerificarCuentaTest {
                 org.mockito.Mockito.mock(bo.aportaya.plataforma.mensajeria.Outbox.class),
                 Duration.ofMinutes(5),
                 "aportaya-nucleo-financiero",
-                Duration.ofHours(24));
+                Duration.ofHours(24),
+                new bo.aportaya.identidad.DesafiosEnMemoria(),
+                bo.aportaya.plataforma.dominio.Reloj.delSistema(),
+                org.mockito.Mockito.mock(bo.aportaya.identidad.infraestructura.CorreoDeAccesoRepositorio.class));
         entregas = new VerificadoresDeReferencia.Entregas(decodificadorDelConsumidor);
         nucleo = new VerificadoresDeReferencia.Nucleo(decodificadorDelConsumidor);
     }

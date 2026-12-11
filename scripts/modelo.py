@@ -213,6 +213,14 @@ RETIRO_L2S1M2 = ("puja_subasta", "subasta_cupo", "cesion_derecho", "oferta_turno
 # el pg_dump previo (docs/trabajo/2026-11-21-tanda2-l2/REPORTE.md, procedimiento para TEST) y apagar la bandera.
 CONTRAER_L2S1M2 = True
 
+# --- F1.L1.M16 · `webhook_pasarela` pasa a particionada (expand -> migrate -> contract, regla 97.3.5) ---
+# EXPAND+MIGRATE: sql/10_tablas/03_aportes_pagos_qr/webhook_pasarela.sql renombra la tabla vieja a
+# `webhook_pasarela_previa` (en la transaccion unica de aplicar.sql, con lock_timeout), crea la particionada, copia y
+# verifica conteos. La vieja NO se borra: queda sellada (su trigger append-only y sus permisos viajan con ella).
+# CONTRACT: el DROP de `webhook_pasarela_previa` lo enciende esta bandera, SOLO tras el conteo y un respaldo restaurado
+# en TEST. REVERSA: apagar la bandera; mientras exista la previa, renombrar de vuelta (ver el REPORTE de dec11-lote7).
+CONTRAER_WEBHOOK_M16 = False
+
 # --- F2.L4.M01 · retiro de la doble aprobacion humana de retiros (ADR-055/P-09, D5; expand -> contract, regla 97.3.5) ---
 # El codigo ya no lee ni escribe `orden_retiro.requiere_doble_aprobacion` y el .puml ya no la declara: una base nueva
 # no la crea. Sobre una base que la tiene, el CONTRACT quita el CHECK y la columna SOLO si no queda ninguna orden
@@ -458,6 +466,9 @@ def rol_de(esquema):
 # svc_* dueño para que el relevo del outbox pueda marcar publicado. El payload
 # es inmutable de facto (solo se otorga UPDATE sobre publicado_en/estado/intentos).
 APPEND_ONLY = {
+    # F1.L4.M20 · la evidencia de un expediente (cada foto) se agrega, nunca se reemplaza: una recaptura es una fila nueva
+    # de una verificacion nueva, y la decision anterior conserva la foto sobre la que se tomo.
+    "foto_expediente",
     # H3.S7.M3 · el logro «Grupo perfecto» se otorga una vez por ciclo y no se reescribe; se corrige con otro hecho.
     "logro_de_grupo",
     # CU-134 · el expediente de una medida sobre la cuenta se prueba con filas que no se tocan.
@@ -526,6 +537,11 @@ APPEND_ONLY = {
     # F1.L1.M08 (parte webhook): el aviso de la pasarela es el respaldo de una conciliacion; su resultado se agrega al
     # historial, nunca con UPDATE sobre el aviso.
     "webhook_pasarela", "historial_estado_webhook",
+    # F1.L4.M24 (IDCU-DATOS-047): el codigo solo INSERTA estas tres (TextoDeVerificacion/ConsumirInvitacion,
+    # AceptacionRepositorio, ReporteRegulatorioRepositorio.registrarEnvio): un intento de validacion, la aceptacion de un
+    # contrato y un envio al organismo son hechos; se corrigen con otra fila. Las que cambian de estado por diseno
+    # (consentimiento, reporte_regulatorio, caso_investigacion_lft) se sellan en su estado terminal: R-AUD-16.
+    "intento_validacion_token", "aceptacion_contrato", "envio_regulatorio",
 }
 
 # --- tablas particionadas por rango de fecha -----------------------------
@@ -547,6 +563,12 @@ APPEND_ONLY = {
 PARTICIONADAS = {
     "bitacora_evento": "fecha_hora",
     "registro_acceso_datos": "fecha_hora",
+    # 2026-12-10: F1.L1.M16 (Opcion A de M08-propuesta-particion-webhook.md). Retencion de 24 meses (P-15) sin DELETE.
+    # La idempotencia GLOBAL del aviso (proveedor + clave) ya no la ampara un UNIQUE de la tabla (tendria que incluir
+    # recibido_en y el mismo aviso reenviado en otro mes entraria) sino `webhook_clave`, sin particionar. La unica FK
+    # que apuntaba a `webhook_pasarela(id)` (historial_estado_webhook.webhook_id) pasa a referencia logica con trigger
+    # (supuesto a confirmar con Pablo, D-M16).
+    "webhook_pasarela": "recibido_en",
 }
 
 # CHECK de enumerado que se AMPLIO despues de que existieran bases. El CREATE TABLE
@@ -582,7 +604,7 @@ CK_AMPLIADOS = {
     # 2026-12-08: F1.S1.M6 (ANF-DINERO-001, regla 91.2.2) — CHECK de importe no negativo en los importes de grupos
     # (rehecho desde el modelo tras el PR #770 rechazado). Sin esta entrada una base ya aplicada (TEST) no los recibe.
     "traspaso_cupo": ["deuda_transferida"],
-    "periodo": ["monto_objetivo", "monto_recaudado"],
+    "periodo": ["monto_objetivo"],
     "turno": ["monto_estimado_cobro"],
     "postulacion_emparejamiento": ["monto_deseado", "rango_monto_min", "rango_monto_max"],
     "propuesta_grupo": ["monto_aporte"],
@@ -628,10 +650,16 @@ CK_ESTRECHADOS = {
     # 2026-12-10: H3.S8.M3 (D21) — la comision no admite exenciones: sale el estado EXONERADO del devengo. Consulta previa:
     #   SELECT count(*) FROM tarifas.devengo_comision WHERE estado = 'EXONERADO';
     "devengo_comision": ["estado"],
+    # 2026-12-10: D34 (arts. 409, 410, 412 y 413 del Codigo Civil) — el recargo no se capitaliza: sale DIARIO_COMPUESTO de
+    # la politica de mora. Consulta previa (en TEST antes de promover; tiene que dar 0):
+    #   SELECT count(*) FROM aportes.politica_mora WHERE tipo_recargo = 'DIARIO_COMPUESTO';
+    "politica_mora": ["tipo_recargo"],
 }
 
 # --- FK -> tabla destino: overrides donde el nombre de columna no coincide ---
 OVERRIDES = {
+    "verificacion_id": "verificacion_kyc",
+    "permiso_a_id": "permiso", "permiso_b_id": "permiso",
     "webhook_id": "webhook_pasarela",
     "obligacion_id": "obligacion_aporte", "obligacion_origen_id": "obligacion_aporte",
     "registro_id": "registro_incumplimiento", "registro_origen_id": "registro_incumplimiento",
@@ -913,6 +941,16 @@ RETIRO_F2M3_COLUMNAS = (
     ("garantia", "fondo_garantia", "politica_cobertura_id"),
 )
 CONTRAER_F2M3 = True
+
+# --- tanda2-l3l5 H1.S1.M17 / cierre-tanda2 H1.S1.M4 · baja de `grupos.periodo.monto_recaudado` (F1.L3.M08; contraer, 97.3.5) ---
+# Era una segunda fuente del recaudado (regla 91.1.5): nadie la lee ni la expone (el recaudado sale del mayor) y solo un
+# INSERT de 0 y fixtures la escribian. El .puml ya no la declara: una base nueva no la tiene. Sobre una base que la tiene
+# (TEST/produccion) el CONTRACT cuenta y deja en el log cuantas filas tenian un valor distinto de cero, y despues quita el
+# CHECK y la columna (sin CASCADE). Pablo delego «lo mas recomendado» el 2026-12-10 (supuesto a confirmar con Pablo); el
+# respaldo restaurado previo (97.3.6) lo hace el orquestador. REVERSA: restaurar la columna desde el pg_dump previo y apagar la bandera.
+# Tupla: (esquema, tabla, columna, restriccion).
+RETIRO_L3M08 = ("grupos", "periodo", "monto_recaudado", "ck_periodo_monto_recaudado")
+CONTRAER_L3M08 = True
 
 # --- F1.L5.M14 · D21: la comision es un porcentaje unico, sin descuentos (Pablo, 2026-12-10; supuesto a confirmar) ---
 # EXPANDIR (hecho): `devengo_comision.monto_descuento` ya no se escribe (queda en su DEFAULT 0; el codigo de `tarifas` 5.0.0 no la

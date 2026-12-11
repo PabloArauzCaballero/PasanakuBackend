@@ -63,11 +63,18 @@ abstract class BaseDeCU04 {
                 new UsuarioRepositorio(),
                 new AccesoRepositorio(),
                 hasheador,
-                new DesafioLocal(correo),
+                new DesafioLocal(
+                        correo,
+                        new bo.aportaya.identidad.infraestructura.CodigosDeDesafioEnBase(
+                                dsl,
+                                new bo.aportaya.identidad.infraestructura.SecretoDeInvitacion(
+                                        "pepper-de-prueba-de-al-menos-32-caracteres")),
+                        Reloj.delSistema()),
                 new bo.aportaya.identidad.infraestructura.CorreoDeAccesoRepositorio(proteccion),
                 new Outbox("identidad"),
                 Reloj.delSistema());
         fixtura = new FixturaDeIdentidad(dsl);
+        PoliticaDeSegundoFactor.sembrar(dsl);
         consumidos = new Consumidos("identidad");
     }
 

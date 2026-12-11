@@ -13,6 +13,10 @@ import org.junit.jupiter.params.provider.ValueSource;
 /** Regla 65 / 80: los tres niveles del contrato de un rol personalizado: correcto, limite e invalido. */
 class ReglasDeRolPersonalizadoTest {
 
+    private static final java.util.List<bo.aportaya.identidad.dominio.SegregacionDeFunciones.Par> PARES =
+            java.util.List.of(new bo.aportaya.identidad.dominio.SegregacionDeFunciones.Par(
+                    "ENTREGA_AUTORIZAR", "ENTREGA_EJECUTAR"));
+
     private static final Map<String, String> RIESGO =
             Map.of("TABLERO_VER", "BAJO", "ENTREGA_AUTORIZAR", "ALTO", "SEGURIDAD_ACCESO_RESTABLECER", "CRITICO");
 
@@ -67,9 +71,9 @@ class ReglasDeRolPersonalizadoTest {
     @Test
     @DisplayName("invalido · el par incompatible de P-3 se detecta, y uno solo del par no")
     void segregacion() {
-        assertThat(ReglasDeRolPersonalizado.conflicto(Set.of("ENTREGA_AUTORIZAR", "ENTREGA_EJECUTAR")))
+        assertThat(ReglasDeRolPersonalizado.conflicto(Set.of("ENTREGA_AUTORIZAR", "ENTREGA_EJECUTAR"), PARES))
                 .isPresent();
-        assertThat(ReglasDeRolPersonalizado.conflicto(Set.of("ENTREGA_AUTORIZAR")))
+        assertThat(ReglasDeRolPersonalizado.conflicto(Set.of("ENTREGA_AUTORIZAR"), PARES))
                 .isEmpty();
     }
 

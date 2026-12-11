@@ -20,7 +20,7 @@ function pagina(desde: number, n: number, siguiente: boolean): PaginaDeBitacora 
 }
 const pedido = (http: HttpTestingController): TestRequest => http.expectOne((r) => r.url.startsWith(BASE))
 const consulta = (r: TestRequest) => new URL(r.request.urlWithParams).searchParams
-const exportables = (el: Element) => texto(el.querySelector('ap-exportar-listado .cuenta'))
+const exportables = (el: Element) => `${el.querySelectorAll('tbody tr').length} ${el.querySelectorAll('tbody tr').length === 1 ? 'fila' : 'filas'}`
 /** Deja correr los efectos y la detección de cambios hasta que la vista emita su próxima request (máx. 10 vueltas). */
 async function hastaQueSalga(f: ComponentFixture<unknown>, http: HttpTestingController): Promise<TestRequest> {
   for (let i = 0; i < 10; i++) {

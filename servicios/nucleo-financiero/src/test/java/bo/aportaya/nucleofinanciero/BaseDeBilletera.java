@@ -108,6 +108,8 @@ abstract class BaseDeBilletera {
                 Reloj.delSistema(),
                 new RegistroDeIdempotencia());
         puente = fixtura.puenteDeCustodia();
+        // F1.L4.M23: el pago de un retiro con costo asienta el ingreso de la plataforma; sin esa cuenta no se asienta.
+        new FixturaDeSistema(dslFixtura, fixtura).ingresosDePlataforma("BOB");
         FixturaDeEspejo.armar(dslFixtura, contable, puente);
         recargaCU = SaldoMaximoDePrueba.recargaCon(SaldoMaximoDePrueba.GENEROSO);
         proveedorDeRetiro = new ProveedorDeRetiroLocal(new BigDecimal("666.66"), new BigDecimal("111.11"));

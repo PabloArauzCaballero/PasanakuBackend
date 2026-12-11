@@ -55,7 +55,15 @@ class CU04TotpTest extends BaseDeCU04 {
         var verificador =
                 new VerificadorTotp(datos, factores, llaves, Reloj.delSistema(), transaccion.getTransactionManager());
         enrolar = new EnrolarTotp(datos, factores, llaves, verificador, new Outbox("identidad"), Reloj.delSistema());
-        desafio = new DesafioPorTipo(new DesafioLocal(correo), verificador);
+        desafio = new DesafioPorTipo(
+                new DesafioLocal(
+                        correo,
+                        new bo.aportaya.identidad.infraestructura.CodigosDeDesafioEnBase(
+                                dsl,
+                                new bo.aportaya.identidad.infraestructura.SecretoDeInvitacion(
+                                        "pepper-de-prueba-de-al-menos-32-caracteres")),
+                        Reloj.delSistema()),
+                verificador);
         cu04ConTotp = new CU04Autenticar(
                 datos,
                 new UsuarioRepositorio(),

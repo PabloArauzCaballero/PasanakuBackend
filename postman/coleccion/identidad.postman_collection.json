@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "AportaYa · identidad",
-    "description": "# AportaYa · identidad\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**71 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
+    "description": "# AportaYa · identidad\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**72 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -32,7 +32,7 @@
           ],
           "variable": []
         },
-        "description": "## Enviar el codigo que confirma el correo del alta\n\nGenera un OTP de seis digitos, guarda solamente su hash y lo envia al correo. La respuesta nunca incluye el codigo. Ruta publica porque ocurre antes de que exista la cuenta.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `solicitarVerificacionCorreo` |\n| **Ruta** | `POST /api/v1/usuarios/verificaciones/correo` |\n| **Permiso** | **ruta publica, sin sesion** |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `202`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU01-03` | Cuenta ya existe |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Enviar el codigo que confirma el correo del alta\n\nGenera un OTP de seis digitos, guarda solamente su hash y lo envia al correo. La respuesta nunca incluye el codigo. Ruta publica porque ocurre antes de que exista la cuenta.\n**Sin enumeracion de cuentas (F1.L4.M13, 2.3.0).** Un correo que ya tiene cuenta recibe EXACTAMENTE la misma respuesta que uno libre: el mismo `202`, el mismo cuerpo y el mismo margen de tiempo (la respuesta espera un piso configurable). La diferencia es que el codigo NO se envia a quien escribe: a la persona duena del correo se le avisa por ese canal («alguien intento abrir una cuenta con tus datos; si fuiste vos, ingresa o recupera tu clave»), con un tope de avisos por persona y por dia. El codigo preparado en ese caso no lo conoce nadie, asi que no se puede confirmar. Ya no existe el `422 AP-CU01-03` con `detalle.campo = correo` en esta ruta (2.1.0 lo devolvia; el cliente no debe depender de el).\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `solicitarVerificacionCorreo` |\n| **Ruta** | `POST /api/v1/usuarios/verificaciones/correo` |\n| **Permiso** | **ruta publica, sin sesion** |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `202`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"correo\": \"correo-de-prueba\"\n}",
@@ -195,7 +195,7 @@
           ],
           "variable": []
         },
-        "description": "## Registro y apertura de billetera\n\nUna transaccion: usuario, KYC, debida diligencia, calificacion de riesgo, expediente y cuenta de billetera. Ruta publica: es el unico momento en que todavia no hay sesion.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `registrarUsuario` |\n| **Ruta** | `POST /api/v1/usuarios` |\n| **Permiso** | **ruta publica, sin sesion** |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `202`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU01-01` | Kyc rechazado |\n| `AP-CU01-02` | Coincidencia en lista |\n| `AP-CU01-03` | Cuenta ya existe |\n| `AP-CU01-04` | Contrato no aceptado |\n| `AP-CU01-05` | Servicio no autorizado |\n| `AP-CU01-14` | Limite del piloto de personas |\n| `AP-CU01-06` | Clave rechazada |\n| `AP-CU01-07` | Documento vencido |\n| `AP-CU01-12` | Verificacion ya iniciada |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Registro y apertura de billetera\n\nUna transaccion: usuario, KYC, debida diligencia, calificacion de riesgo, expediente y cuenta de billetera. Ruta publica: es el unico momento en que todavia no hay sesion.\n**Sin enumeracion de cuentas (F1.L4.M13, 2.3.0).** Un telefono, un correo o un documento que ya tienen cuenta reciben EXACTAMENTE la misma respuesta que uno libre: el mismo `202`, la misma forma de cuerpo (un `usuarioId`, el `estado` que habria tenido y un `tokenDeAlta`) y el mismo margen de tiempo. No se crea ni se escribe nada de quien escribe; el `usuarioId` devuelto en ese caso no corresponde a ninguna cuenta. Al DUENO del dato se le avisa por su canal verificado («alguien intento abrir una cuenta con tus datos; si fuiste vos, ingresa o recupera tu clave»), con un tope de avisos por persona y por dia. Las validaciones (clave, contrato, licencia, tope del piloto, correo confirmado) corren igual, para que un error no delate la cuenta. El cliente NO debe esperar `AP-CU01-03` de esta ruta: el paso siguiente del alta (subir las fotos con el `tokenDeAlta`) es el que le dice, sin revelar nada, que si la cuenta ya era suya puede ingresar o recuperar su clave.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `registrarUsuario` |\n| **Ruta** | `POST /api/v1/usuarios` |\n| **Permiso** | **ruta publica, sin sesion** |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `202`, `422` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU01-01` | Kyc rechazado |\n| `AP-CU01-02` | Coincidencia en lista |\n| `AP-CU01-03` | Cuenta ya existe |\n| `AP-CU01-04` | Contrato no aceptado |\n| `AP-CU01-05` | Servicio no autorizado |\n| `AP-CU01-14` | Limite del piloto de personas |\n| `AP-CU01-06` | Clave rechazada |\n| `AP-CU01-07` | Documento vencido |\n| `AP-CU01-12` | Verificacion ya iniciada |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"telefonoE164\": \"+59178123456\",\n  \"nombres\": \"nombres-de-prueba\",\n  \"apellidos\": \"apellidos-de-prueba\",\n  \"fechaNacimiento\": \"{{fecha_hoy}}\",\n  \"contrasena\": \"contrasena-de-prueba\",\n  \"correo\": \"correo-de-prueba\",\n  \"verificacionCorreoId\": \"{{verificacionCorreoId}}\",\n  \"canalVerificacion\": \"CORREO\",\n  \"documento\": {\n    \"tipo\": \"CI\",\n    \"numero\": \"numero-de-prueba\",\n    \"lugarExpedicion\": \"LP\",\n    \"fechaExpiracion\": \"{{fecha_hoy}}\"\n  },\n  \"aceptaContratos\": [\n    \"{{aceptaContratos}}\"\n  ]\n}",
@@ -1965,7 +1965,7 @@
           ],
           "variable": []
         },
-        "description": "## Si ese telefono ya tiene cuenta (el telefono viaja en el cuerpo)\n\nLo mismo que `GET /usuarios/por-telefono`, sin el telefono en la URL: una URL queda en historiales, proxies y logs de acceso del gateway y de cada salto (regla 90.2.2). Es el que tienen que usar los consumidores; el GET queda deprecado hasta que `grupos` migre (`HechosPorHttp`) y se retira despues.\nMismo permiso y misma respuesta: el identificador y nada mas. Lee, no escribe: por eso no lleva `Idempotency-Key`.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `buscarUsuarioPorTelefono` |\n| **Ruta** | `POST /api/v1/usuarios/busquedas/por-telefono` |\n| **Permiso** | `GRUPO_ADMINISTRAR` |\n| **Respuestas** | `200` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Si ese telefono ya tiene cuenta (el telefono viaja en el cuerpo)\n\nLo mismo que `GET /usuarios/por-telefono`, sin el telefono en la URL: una URL queda en historiales, proxies y logs de acceso del gateway y de cada salto (regla 90.2.2). Es el que tienen que usar los consumidores; el GET queda deprecado hasta que `grupos` migre (`HechosPorHttp`) y se retira despues.\nMismo permiso y misma respuesta: el identificador y nada mas. Lee, no escribe: por eso no lleva `Idempotency-Key`.\nF1.L4.M19 (2.1.0): es de SERVICIO A SERVICIO (rol `SERVICIO_GRUPOS`, la cuenta de servicio de `grupos`); un organizador ya no la llama con su sesion. Tiene un tope persistente por actor y por hora (`aportaya.identidad.busqueda-por-telefono.tope-por-hora`, 600 por omision): cada busqueda deja una fila de rastro y quien llega al tope recibe 422 AP-CU69-08 sin que se consulte el telefono.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `buscarUsuarioPorTelefono` |\n| **Ruta** | `POST /api/v1/usuarios/busquedas/por-telefono` |\n| **Permiso** | `SERVICIO_GRUPOS` |\n| **Respuestas** | `200` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"telefono\": \"+59178123456\"\n}",
@@ -2048,7 +2048,7 @@
             }
           ]
         },
-        "description": "## Si ese telefono ya tiene cuenta (DEPRECADO - usar la busqueda por cuerpo)\n\nDEPRECADO: el telefono viaja en la query. Reemplazo: `POST /usuarios/busquedas/por-telefono`.\nLa pregunta `grupos` antes de invitar (CU-69): invitar a quien ya es participante es ruido, y para saberlo hay que poder ir del telefono al usuario.\nDevuelve el identificador y nada mas —ni nombre, ni estado, ni cuando entro—. Exige permiso: una ruta que dice si un telefono tiene cuenta es, sin permiso, una forma de enumerar clientes.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `buscarPorTelefono` |\n| **Ruta** | `GET /api/v1/usuarios/por-telefono` |\n| **Permiso** | `GRUPO_ADMINISTRAR` |\n| **Respuestas** | `200` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Si ese telefono ya tiene cuenta (DEPRECADO - usar la busqueda por cuerpo)\n\nDEPRECADO: el telefono viaja en la query. Reemplazo: `POST /usuarios/busquedas/por-telefono`.\nLa pregunta `grupos` antes de invitar (CU-69): invitar a quien ya es participante es ruido, y para saberlo hay que poder ir del telefono al usuario.\nDevuelve el identificador y nada mas —ni nombre, ni estado, ni cuando entro—. Exige permiso: una ruta que dice si un telefono tiene cuenta es, sin permiso, una forma de enumerar clientes. Desde 2.1.0 solo `SERVICIO_GRUPOS` y con el mismo tope por actor.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `buscarPorTelefono` |\n| **Ruta** | `GET /api/v1/usuarios/por-telefono` |\n| **Permiso** | `SERVICIO_GRUPOS` |\n| **Respuestas** | `200` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -2449,6 +2449,92 @@
       ]
     },
     {
+      "name": "exportarUsuariosInternos · Exportacion CSV del personal interno, armada por el servidor (F1.L6.M09)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/usuarios-internos/exportacion",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "usuarios-internos",
+            "exportacion"
+          ],
+          "variable": [],
+          "query": [
+            {
+              "key": "estado",
+              "value": "estado-de-prueba",
+              "description": "",
+              "disabled": true
+            },
+            {
+              "key": "rol",
+              "value": "rol-de-prueba",
+              "description": "",
+              "disabled": true
+            },
+            {
+              "key": "busqueda",
+              "value": "busqueda-de-prueba",
+              "description": "",
+              "disabled": true
+            }
+          ]
+        },
+        "description": "## Exportacion CSV del personal interno, armada por el servidor (F1.L6.M09)\n\nLas exportaciones de datos de personas las arma el servicio dueno del dato y no el navegador: exige el permiso `USUARIOS_INTERNOS_EXPORTAR` (distinto de leer) y deja UNA fila por persona exportada en `comun.registro_acceso_datos` (quien exporto, a quien, desde que origen), en la misma transaccion. Mismos filtros que el listado. Columnas: codigoPublico, nombres, apellidos, departamento, cargo, estado y roles; NO lleva correo ni telefono (respuesta minima, regla 90.1.8). Como mucho 5000 filas.\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `exportarUsuariosInternos` |\n| **Ruta** | `GET /api/v1/usuarios-internos/exportacion` |\n| **Permiso** | `USUARIOS_INTERNOS_EXPORTAR` |\n| **Respuestas** | `200`, `401`, `403` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 401, 403];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
       "name": "listarUsuariosInternos · Lista de usuarios internos con sus roles y estado",
       "request": {
         "method": "GET",
@@ -2552,7 +2638,7 @@
       ]
     },
     {
-      "name": "crearUsuarioInterno · Alta de usuario interno con contrasena provisional",
+      "name": "crearUsuarioInterno · Alta de usuario interno con invitacion de un solo uso (sin clave provisional)",
       "request": {
         "method": "POST",
         "header": [
@@ -2580,7 +2666,7 @@
           ],
           "variable": []
         },
-        "description": "## Alta de usuario interno con contrasena provisional\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `crearUsuarioInterno` |\n| **Ruta** | `POST /api/v1/usuarios-internos` |\n| **Permiso** | `USUARIOS_INTERNOS_GESTIONAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Alta de usuario interno con invitacion de un solo uso (sin clave provisional)\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `crearUsuarioInterno` |\n| **Ruta** | `POST /api/v1/usuarios-internos` |\n| **Permiso** | `USUARIOS_INTERNOS_GESTIONAR` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"nombres\": \"nombres-de-prueba\",\n  \"apellidos\": \"apellidos-de-prueba\",\n  \"correo\": \"correo-de-prueba\",\n  \"telefono\": \"telefono-de-prueba\",\n  \"fechaNacimiento\": \"{{fecha_hoy}}\",\n  \"departamento\": \"departamento-de-prueba\",\n  \"cargo\": \"cargo-de-prueba\",\n  \"rolCodigo\": \"rolCodigo-de-prueba\",\n  \"motivo\": \"motivo-de-prueba\",\n  \"evidenciaMfa\": \"evidenciaMfa-de-prueba\"\n}",
@@ -2737,7 +2823,7 @@
             }
           ]
         },
-        "description": "## Actualizar departamento, cargo o suspender con motivo\n\n\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `actualizarUsuarioInterno` |\n| **Ruta** | `PATCH /api/v1/usuarios-internos/{id}` |\n| **Permiso** | `USUARIOS_INTERNOS_GESTIONAR` |\n| **Respuestas** | `200`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Actualizar departamento, cargo o suspender con motivo\n\nF1.L4.M10 (2.3.0): solo personal interno. El id de cualquier otra persona (un participante) responde 404 sin tocar nada: la activacion de participantes es del KYC y no pasa por aca. `estado` solo alterna ACTIVO y SUSPENDIDO de quien ya es personal interno; una baja no se reactiva con este PATCH (422 AP-CU08-10).\n\n| | |\n| --- | --- |\n| **Servicio** | `identidad` |\n| **Operacion** | `actualizarUsuarioInterno` |\n| **Ruta** | `PATCH /api/v1/usuarios-internos/{id}` |\n| **Permiso** | `USUARIOS_INTERNOS_GESTIONAR` |\n| **Respuestas** | `200`, `404`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"departamento\": \"departamento-de-prueba\",\n  \"cargo\": \"cargo-de-prueba\",\n  \"estado\": \"ACTIVO\",\n  \"fechaNacimiento\": \"{{fecha_hoy}}\",\n  \"motivo\": \"motivo-de-prueba\",\n  \"evidenciaMfa\": \"evidenciaMfa-de-prueba\"\n}",
@@ -2756,7 +2842,7 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [200, 422];",
+              "const esperadas = [200, 404, 422];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",

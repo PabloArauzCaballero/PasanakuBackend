@@ -110,7 +110,10 @@ class TextosIdentidad {
   static const codigoPorSms = 'Te enviamos un código por SMS al';
   static const codigoPorCorreo = 'Te enviamos un código al correo';
   static const codigoNoLlega =
-      'El código dura 10 minutos. Si no llega, pedí una combinación nueva.';
+      'El código dura 10 minutos. Si no llega, pedí una combinación nueva. Si '
+      'ya tenés una cuenta con este correo, no te mandamos un código: te '
+      'avisamos por ese correo. Ingresá con tu cuenta o pedí ayuda a soporte.';
+  static const yaTengoCuenta = 'Ya tengo una cuenta';
   static const reenviarCodigo = 'Enviar una combinación nueva';
   static const enviandoCodigo = 'Enviando código...';
   static const verificandoCodigo = 'Comprobando código...';
@@ -189,12 +192,6 @@ class TextosIdentidad {
   static const contrasenaNueva = 'Contraseña nueva';
   static const cerrarSesion = 'Cerrar sesión';
   static const verGuiaOtraVez = 'Ver la guía otra vez';
-  static const tituloBaja = 'Dar de baja tu cuenta';
-  static const avisoBaja =
-      'Al confirmar, tu cuenta queda inhabilitada. Si tenés saldo o cupos '
-      'activos, primero hay que resolverlos.';
-  static const confirmarBaja = 'Confirmar baja';
-
   static const continuar = 'Continuar';
   static const atras = 'Atrás';
 }

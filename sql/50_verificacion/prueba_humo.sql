@@ -177,9 +177,11 @@ $q$);
 -- 61 → 63 al sellar webhook_pasarela e historial_estado_webhook, R-BIL-36 (F1.L1.M08, parte webhook).
 -- 63 → 64 al sellar transparencia.logro_de_grupo, el logro «Grupo perfecto» una vez por ciclo, H3.S7.M3.
 -- 64 → 63 al retirar organizador.decision_habilitacion (D25, H5.S1.M3: CONTRAER_H5S1M3).
-SELECT CASE WHEN count(*) = 63
-            THEN 'OK    · R-AUD-01 las 63 tablas append-only están selladas'
-            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 63 tablas selladas' END
+-- 63 → 66 al sellar aceptacion_contrato, intento_validacion_token y envio_regulatorio (F1.L4.M24, R-AUD-16).
+-- 66 → 67 al sellar kyc.foto_expediente (F1.L4.M20).
+SELECT CASE WHEN count(*) = 67
+            THEN 'OK    · R-AUD-01 las 67 tablas append-only están selladas'
+            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 67 tablas selladas' END
   FROM pg_trigger tg
   JOIN pg_class c ON c.oid = tg.tgrelid
  WHERE NOT tg.tgisinternal AND tg.tgname LIKE '%append\_only'

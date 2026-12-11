@@ -330,6 +330,30 @@ vale para siempre.
 
 *Fuente: CU-08, GU-11; `servicios/identidad/.../EvidenciaStepUpConsumidaRepositorio.java`.*
 
+### `DesafioStepUp` / `desafio_step_up`
+
+**Qué es.** El desafío de segundo factor abierto para UNA operación sensible (retiro, cambio de cuenta o acto de operador), con lo que la evidencia que salga de él va a confirmar: el acto, el recurso y el monto atados (step-up v2) y, en un retiro, la huella de la cuenta, el destino, el monto, la moneda y la clave de idempotencia (la ligadura).
+
+**Para qué sirve (negocio).** Que el titular pueda abrir el desafío en una réplica de identidad y presentar el código en otra, y que la evidencia confirme exactamente el retiro que se le mostró: ni otro monto, ni otro destino.
+
+**Por qué debe existir.** El estado vivía en un mapa en memoria: con varias réplicas, un desafío abierto en una no existía en la otra y el step-up fallaba al azar (F1.L4.M16). Ahora vive en la base, compartido por todas las instancias.
+
+**A nivel de sistema.** `id` es el `desafioId` que recibe el cliente. Un solo uso, acierte o no: `consumido_en` se escribe con `UPDATE ... WHERE consumido_en IS NULL AND expira_en > ahora`, así que de dos presentaciones simultáneas solo una gana. El código que viaja por correo no se guarda acá sino como hash con pepper en `token_verificacion` (propósito `SEGUNDO_FACTOR`); esta fila nunca contiene un código ni una evidencia. Sin `UPDATE` más que `consumido_en`; `svc_identidad` no lo borra (no tiene `DELETE`): vence y se depura por mantenimiento con el resto del estado transitorio.
+
+*Fuente: F1.L4.M16/M17, CU-04; `servicios/identidad/.../DesafiosDeStepUpRepositorio.java`.*
+
+### `TopeDeConsulta` / `tope_de_consulta`
+
+**Qué es.** El contador de cuántas veces un actor hizo una consulta sensible dentro de una ventana de una hora: hoy, la búsqueda de una persona por su teléfono.
+
+**Para qué sirve (negocio).** Que nadie pueda recorrer números de teléfono para averiguar quién tiene cuenta: pasado el tope por hora, la búsqueda se rechaza sin consultar nada.
+
+**Por qué debe existir.** Un tope en memoria vale por réplica y se reinicia con cada despliegue: con varias réplicas el tope real es el tope por el número de réplicas. En la base lo comparten todas y sobrevive al reinicio (F1.L4.M16, F1.L4.M19).
+
+**A nivel de sistema.** Una fila por `(usuario_id, operacion, ventana_desde)`; `cantidad` sube con un `INSERT ... ON CONFLICT DO UPDATE ... WHERE cantidad < tope` atómico, así que dos búsquedas simultáneas nunca superan el tope. `usuario_id` es el actor (la cuenta de servicio que llama). No guarda el teléfono buscado ni a quién se encontró: eso lo deja el rastro de acceso. Las filas de ventanas vencidas se depuran por mantenimiento.
+
+*Fuente: F1.L4.M19; `servicios/identidad/.../BuscarPorTelefono.java`.*
+
 ### `PoliticaToken` / `politica_token` — Política configurable
 
 **Qué es.** Los parámetros de seguridad de cada tipo de token: cuánto dura,
@@ -586,6 +610,21 @@ proveedor, ni detectar a un revisor que aprueba todo sin mirar.
 
 ---
 
+### `FotoExpediente` / `foto_expediente`
+
+**Qué es.** Una foto entregada para una verificación: qué cara del documento o del
+rostro es, dónde quedó guardada, su hash y cuándo se tomó. Es append-only.
+
+**Para qué sirve (negocio).** Es la evidencia sobre la que una persona decide. Si
+hace falta repetir una foto no se pisa la anterior: se abre una verificación nueva
+con sus propias fotos, y la decisión vieja conserva exactamente lo que se miró.
+
+**Por qué debe existir.** Con las fotos como columnas editables del expediente, una
+imagen podía cambiar después de resuelta la verificación y nadie podía probar qué
+vio el revisor. Guarda la clave del objeto y el hash, nunca la imagen ni una URL.
+
+---
+
 ### `ReferenciaPersonal` / `referencia_personal`
 
 **Qué es.** Un contacto de confianza declarado por el usuario, con la relación y
@@ -675,6 +714,20 @@ cuando `ambito = 'GRUPO'`. Se valida por trigger.
 reasignar usuarios uno por uno. Si mañana se decide que los organizadores ya no
 pueden condonar mora unilateralmente, se quita el permiso de la tabla y el cambio
 aplica a todos los organizadores del sistema.
+
+---
+
+### `par_incompatible` (catálogo)
+
+**Qué es.** El catálogo de pares de permisos que una misma persona no puede reunir:
+quien autoriza una entrega no la ejecuta, quien registra un bloqueo por autoridad no lo
+levanta, quien da de alta anunciantes no aprueba campañas.
+
+**Para qué sirve (negocio).** La segregación de funciones (R-SEG-04) deja de estar
+escrita en el código y pasa a ser un dato que Cumplimiento puede auditar: cada fila apunta
+a dos permisos reales (clave foránea a `permiso`), así que un código mal escrito no entra.
+Cada par se guarda una sola vez, en orden canónico (R-SEG-19). Al asignar un rol o editar
+los permisos de uno, el sistema lee esta tabla y rechaza la combinación que reúna un par.
 
 ---
 

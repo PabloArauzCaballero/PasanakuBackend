@@ -64,7 +64,7 @@ def movil():
            lambda p: p.name in ("formatear.dart", "monto.dart", "main_h6_s3_m8_profile.dart"))
     barrer("sin plataforma en vista", raiz, {".dart"}, r"Platform\.is[A-Z]",
            lambda p: "/infraestructura/" in p.as_posix())
-    # Única excepción: diagnóstico HTTP anonimizado y gated por kDebugMode; en
+    # Única excepción: diagnóstico HTTP anonimizado y gated por debug/profile (`_diagnosticoActivo`); en
     # release no registra. El resto de print/debugPrint sigue siendo un fallo.
     barrer(
         "sin print",
@@ -72,7 +72,7 @@ def movil():
         {".dart"},
         r"\b(print|debugPrint)\(",
         lambda p: p.name == "diagnostico_api.dart"
-        and "if (!kDebugMode) return;" in p.read_text(encoding="utf-8"),
+        and "if (!_diagnosticoActivo) return;" in p.read_text(encoding="utf-8"),
     )
     # Disciplina del buscador: un select se arma SOLO con `CampoDeSeleccion`, que con
     # más de 12 opciones abre la hoja con buscador. Un `DropdownButton` o un

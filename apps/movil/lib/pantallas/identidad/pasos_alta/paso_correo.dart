@@ -5,6 +5,7 @@ import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../dominio/estado_alta.dart';
 import '../textos.dart';
@@ -93,6 +94,14 @@ class PasoCorreo extends ConsumerWidget {
                         : () => ref
                               .read(altaProvider.notifier)
                               .solicitarCodigoCorreo(nuevo: true),
+                  ),
+                  const SizedBox(height: Espacio.s3),
+                  // F1.L4.M13: el servidor no dice si el correo ya tiene cuenta; esta salida es la misma para todos.
+                  Boton(
+                    texto: TextosIdentidad.yaTengoCuenta,
+                    variante: BotonVariante.secundario,
+                    expandido: true,
+                    onPressed: () => context.go('/ingreso'),
                   ),
                 ],
               ),

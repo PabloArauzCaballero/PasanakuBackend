@@ -1,0 +1,133 @@
+# Recorrido ciclo central · 20261210-230313 · http://127.0.0.1/api/v1 (NGINX -> gateway -> servicios)
+## preparacion
+  clave_dev.py rc=0: Dispositivo e5dc0a81… marcado como de confianza.
+  operadores sinteticos listos: OPCICLOCUM, OPCICLOADM, OPCICLORIE, OPCICLOTES, OPCICLORI2
+
+## P1 · alta + KYC aprobado por backoffice
+  sesion OFICIAL_CUMPLIMIENTO POST /sesiones X-Request-Id=fcaaeef6-27ca-4ed9-8290-c3c21080c5c4
+    pedido: {"telefonoE164": "<enmascarado>", "credencial": "<enmascarado>", "huellaDispositivo": "<enmascarado>", "plataforma": "WEB", "factor": {"tipo": "TOTP", "valor": "<enmascarado>"}}
+    -> 200 {"sesionId": "e5418ff4-2fa0-4831-9022-861423c221df", "expiraEn": "2026-12-11T07:03:16.856973Z", "requiereFactorAdicional": false, "dispositivoConfiable": false, "tokenAcceso": "<enmascarado>", "tokenRefresco": null}
+  CU-01 pedir OTP (futura organizadora) POST /usuarios/verificaciones/correo X-Request-Id=8eae905b-fdd2-4626-aa55-a134e1991f22 Idempotency-Key=d1a230c2-15a4-49c8-84f5-1184b90fd648
+    pedido: {"correo": "<enmascarado>"}
+    -> 202 {"verificacionId": "9afa6b30-3cc9-4694-a95a-fa7cc87acca5", "destinoEnmascarado": "<enmascarado>", "expiraEn": "2026-12-10T23:13:17.329879Z"}
+  (doble del buzon: OTP recuperado del HMAC local, no se imprime)
+  INVALIDO OTP equivocado (doble del buzon) POST /usuarios/verificaciones/correo/9afa6b30-3cc9-4694-a95a-fa7cc87acca5/confirmacion X-Request-Id=1713851b-3d3b-47e6-b040-a62b42695144
+    pedido: {"correo": "<enmascarado>", "codigo": "<enmascarado>"}
+    -> 422 {"codigo": "AP-CU01-09", "mensaje": "El codigo no es correcto.", "detalle": {}, "trazaId": "1713851b-3d3b-47e6-b040-a62b42695144"}
+  CU-01 confirmar OTP POST /usuarios/verificaciones/correo/9afa6b30-3cc9-4694-a95a-fa7cc87acca5/confirmacion X-Request-Id=fa5458d6-dd3c-48c5-bd02-bb8e0d10b897
+    pedido: {"correo": "<enmascarado>", "codigo": "<enmascarado>"}
+    -> 200 {"verificada": true, "onboardingIncompleto": false, "borrador": null}
+  LIMITE OTP ya consumido (doble del buzon) POST /usuarios/verificaciones/correo/9afa6b30-3cc9-4694-a95a-fa7cc87acca5/confirmacion X-Request-Id=ce635be3-faac-48bf-a05c-888a9f8ebfa7
+    pedido: {"correo": "<enmascarado>", "codigo": "<enmascarado>"}
+    -> 200 {"verificada": true, "onboardingIncompleto": false, "borrador": null}
+  CU-01 alta (futura organizadora) POST /usuarios X-Request-Id=6353166c-682f-4a54-915e-0d8008a6875c Idempotency-Key=6c4d3626-f4cb-4a91-a6c2-d89eb803edc2
+    pedido: {"telefonoE164": "<enmascarado>", "nombres": "<enmascarado>", "apellidos": "<enmascarado>", "fechaNacimiento": "1994-05-20", "contrasena": "<enmascarado>", "correo": "<enmascarado>", "verificacionCorreoId": "<enmascarado>", "canalVerificacion": "CORREO", "documento": {"tipo": "CI", "numero": "<enmascarado>", "lugarExpedicion": "SC", "fechaExpiracion": "2029-12-09"}, "aceptaContratos": ["e64d75d0-0fb9-4475-9aa1-0f2e4c28ac9c"]}
+    -> 202 {"usuarioId": "c2acfffc-44ed-420d-bcd4-857755371610", "estado": "PENDIENTE_VERIFICACION", "cuentaBilleteraId": null, "nivelDiligencia": null, "limites": [], "tokenDeAlta": "<enmascarado>", "tokenDeAltaVenceEn": "<enmascarado>"}
+  estado KYC GET /usuarios/c2acfffc-44ed-420d-bcd4-857755371610/verificacion X-Request-Id=1fc12287-6f3c-48e5-b3ff-007b69a8fbea
+    -> 200 {"verificacionId": "18f39dfc-39a4-427e-be90-dc2ba87a6192", "estado": "EN_REVISION", "motivoRechazo": null, "fechaExpiracionDocumento": "<enmascarado>", "fotos": []}
+  INVALIDO aprobar sin fotos POST /identidad/verificaciones/18f39dfc-39a4-427e-be90-dc2ba87a6192/decision X-Request-Id=714ead22-0e5d-4943-a079-ef19ec2cfbf9 Idempotency-Key=1997da96-b8db-4525-a91a-2621820fdee3
+    pedido: {"decision": "APROBAR"}
+    -> 422 {"codigo": "AP-CU01-09", "mensaje": "Faltan fotos: no se aprueba un expediente que no se puede mirar entero.", "detalle": {}, "trazaId": "714ead22-0e5d-4943-a079-ef19ec2cfbf9"}
+  INVALIDO almacen S3 fuera de la red (caida del dependido) POST /usuarios/c2acfffc-44ed-420d-bcd4-857755371610/documentos X-Request-Id=abb2ab05-8139-4ea2-8a65-e23f1d065b03 Idempotency-Key=138dfb62-462a-4b56-b585-589d48032449
+    pedido: "<multipart>"
+    -> 422 {"codigo": "AP-DOM-01", "mensaje": "No pudimos guardar el archivo. Probá de nuevo.", "trazaId": "abb2ab05-8139-4ea2-8a65-e23f1d065b03"}
+  almacen S3 de vuelta (bucket responde 200 en 172.18.0.6:9000)
+  recuperacion tras volver el almacen POST /usuarios/c2acfffc-44ed-420d-bcd4-857755371610/documentos X-Request-Id=43a12c2d-353d-46d8-8403-67f5c578cb79 Idempotency-Key=b9152916-a9f9-4ef7-bbd6-77d4aaafc614
+    pedido: "<multipart>"
+    -> 422 {"codigo": "AP-DOM-01", "mensaje": "No pudimos guardar el archivo. Probá de nuevo.", "trazaId": "43a12c2d-353d-46d8-8403-67f5c578cb79"}
+  recuperacion tras volver el almacen POST /usuarios/c2acfffc-44ed-420d-bcd4-857755371610/documentos X-Request-Id=1fd2dabd-fc62-4706-8517-24fdec40b0ca Idempotency-Key=88fb8abe-cd62-4ecf-9ae7-b05b9e854170
+    pedido: "<multipart>"
+    -> 422 {"codigo": "AP-DOM-01", "mensaje": "No pudimos guardar el archivo. Probá de nuevo.", "trazaId": "1fd2dabd-fc62-4706-8517-24fdec40b0ca"}
+  recuperacion tras volver el almacen POST /usuarios/c2acfffc-44ed-420d-bcd4-857755371610/documentos X-Request-Id=e2acdf6d-cbf5-4570-bac1-f7e08a6f1380 Idempotency-Key=ff61b989-a9f2-4693-b5da-c1c87b7e7639
+    pedido: "<multipart>"
+    -> 422 {"codigo": "AP-DOM-01", "mensaje": "No pudimos guardar el archivo. Probá de nuevo.", "trazaId": "e2acdf6d-cbf5-4570-bac1-f7e08a6f1380"}
+  recuperacion tras volver el almacen POST /usuarios/c2acfffc-44ed-420d-bcd4-857755371610/documentos X-Request-Id=7ad8353b-9795-430b-8098-e2fa9fc5feee Idempotency-Key=04688476-e64b-4b6e-930c-abe6cbee29e8
+    pedido: "<multipart>"
+    -> 422 {"codigo": "AP-DOM-01", "mensaje": "No pudimos guardar el archivo. Probá de nuevo.", "trazaId": "7ad8353b-9795-430b-8098-e2fa9fc5feee"}
+  recuperacion tras volver el almacen POST /usuarios/c2acfffc-44ed-420d-bcd4-857755371610/documentos X-Request-Id=e87863d5-91e1-4433-8d37-c12833bf99d5 Idempotency-Key=fa1a79a1-292e-43ba-ad98-13a6a082f7c4
+    pedido: "<multipart>"
+    -> 422 {"codigo": "AP-DOM-01", "mensaje": "No pudimos guardar el archivo. Probá de nuevo.", "trazaId": "e87863d5-91e1-4433-8d37-c12833bf99d5"}
+  recuperacion tras volver el almacen POST /usuarios/c2acfffc-44ed-420d-bcd4-857755371610/documentos X-Request-Id=20b6699f-1a1b-4817-a4a9-6c03286d6046 Idempotency-Key=4238122a-a49e-480e-bb9c-8bb1961fa899
+    pedido: "<multipart>"
+    -> 201 {"cara": "ANVERSO", "claveObjeto": "s3://identidad/c2acfffc-44ed-420d-bcd4-857755371610/anverso-0d65544a-fca9-464a-9650-8217a7ca61f7.png", "hashArchivo": "cf71c2e1b47a510c1687faf1311a6e3cac0f289867b10ca595753448bb2c72fb", "tipoMime": "image/png", "bytes": 8822}
+  identidad vuelve a guardar fotos 10.4 s despues de volver el almacen
+  foto ANVERSO POST /usuarios/c2acfffc-44ed-420d-bcd4-857755371610/documentos X-Request-Id=15b2ef55-60e5-4f40-bea8-8411e6de6e12 Idempotency-Key=c6702daa-6646-448e-883a-fa0be6c9edb0
+    pedido: "<multipart>"
+    -> 201 {"cara": "ANVERSO", "claveObjeto": "s3://identidad/c2acfffc-44ed-420d-bcd4-857755371610/anverso-71aab462-2074-411d-acaf-9c7e10ef2401.png", "hashArchivo": "cf71c2e1b47a510c1687faf1311a6e3cac0f289867b10ca595753448bb2c72fb", "tipoMime": "image/png", "bytes": 8822}
+  foto REVERSO POST /usuarios/c2acfffc-44ed-420d-bcd4-857755371610/documentos X-Request-Id=87d1ad15-20ff-4ee9-b1e5-4997c63af27c Idempotency-Key=c04da47f-1203-4706-8a7d-497493f7ead9
+    pedido: "<multipart>"
+    -> 201 {"cara": "REVERSO", "claveObjeto": "s3://identidad/c2acfffc-44ed-420d-bcd4-857755371610/reverso-279b359f-ec8d-41f3-bd4a-c2dc64dc7c70.png", "hashArchivo": "d45bdf47e81902df8259b0da125fd0a307f89f620167a6b06ad9fe37e9614655", "tipoMime": "image/png", "bytes": 8822}
+  foto SELFIE POST /usuarios/c2acfffc-44ed-420d-bcd4-857755371610/documentos X-Request-Id=4a9fed60-e3d2-4f47-866d-64c7a300c0b1 Idempotency-Key=423a9f70-50c3-4bf5-86cd-aee2bbde33a7
+    pedido: "<multipart>"
+    -> 201 {"cara": "SELFIE", "claveObjeto": "s3://identidad/c2acfffc-44ed-420d-bcd4-857755371610/selfie-a8e1a62a-05b4-4818-be91-99a68b9aaf03.png", "hashArchivo": "0d5c9b4d4ad430ca38385a74b8d119da264e2b8da5f1a93333eaaec6b44dfdb3", "tipoMime": "image/png", "bytes": 8822}
+  foto PERFIL_IZQUIERDO POST /usuarios/c2acfffc-44ed-420d-bcd4-857755371610/documentos X-Request-Id=a4e9cd41-b02f-44a6-b4c7-6ba30aaeb498 Idempotency-Key=a4214867-926a-4b85-af83-0950faf38c83
+    pedido: "<multipart>"
+    -> 201 {"cara": "PERFIL_IZQUIERDO", "claveObjeto": "s3://identidad/c2acfffc-44ed-420d-bcd4-857755371610/perfil-izquierdo-bc6d6d8b-1b63-4cea-a909-200432aa47e7.png", "hashArchivo": "e7fefe3bc6070a5303659ceb950fa7dbf5d8bcbc49864eabbc14751a2c089d63", "tipoMime": "image/png", "bytes": 7848}
+  foto PERFIL_DERECHO POST /usuarios/c2acfffc-44ed-420d-bcd4-857755371610/documentos X-Request-Id=97585609-97b9-4b04-81b2-7946972483cd Idempotency-Key=738fd5f9-5035-4cd2-81ca-85e43e163029
+    pedido: "<multipart>"
+    -> 201 {"cara": "PERFIL_DERECHO", "claveObjeto": "s3://identidad/c2acfffc-44ed-420d-bcd4-857755371610/perfil-derecho-fdbc8f5a-79eb-4e8e-95b1-68b313f1356f.png", "hashArchivo": "100cec8fc716f6ee7981eb33a6772502b5d4496ec95cae06d6f44c58ade83b45", "tipoMime": "image/png", "bytes": 8822}
+  sesion participante sembrada POST /sesiones X-Request-Id=2b406024-1226-48a9-9541-01da1588e0f7
+    pedido: {"telefonoE164": "<enmascarado>", "credencial": "<enmascarado>", "huellaDispositivo": "<enmascarado>", "plataforma": "IOS"}
+    -> 200 {"sesionId": "42ce97d1-2141-4af7-91a4-c30ddb9d35cc", "expiraEn": "2026-12-11T07:03:32.043632Z", "requiereFactorAdicional": false, "dispositivoConfiable": true, "tokenAcceso": "<enmascarado>", "tokenRefresco": "<enmascarado>"}
+  INVALIDO decide una participante POST /identidad/verificaciones/18f39dfc-39a4-427e-be90-dc2ba87a6192/decision X-Request-Id=4ac2aaa1-7eda-45b0-8cb6-7949dd611cdd Idempotency-Key=4880fcef-ed72-46a1-b08e-bf2bed3762c8
+    pedido: {"decision": "APROBAR"}
+    -> 403 {"codigo": "AP-SEG-01", "mensaje": "No tenes acceso a este recurso.", "trazaId": "4ac2aaa1-7eda-45b0-8cb6-7949dd611cdd"}
+  CU-02 aprobar POST /identidad/verificaciones/18f39dfc-39a4-427e-be90-dc2ba87a6192/decision X-Request-Id=b0b6dac3-6fcc-4a40-a88c-f820e94b9ade Idempotency-Key=0e9bec5e-b5a0-4fa5-a084-e8ed0d5856cc
+    pedido: {"decision": "APROBAR"}
+    -> 200 {"verificacionId": "18f39dfc-39a4-427e-be90-dc2ba87a6192", "usuarioId": "c2acfffc-44ed-420d-bcd4-857755371610", "nombreCompleto": "<enmascarado>", "telefono": "<enmascarado>", "correo": "<enmascarado>", "documento": "<enmascarado>", "estado": "APROBADA", "iniciadaEn": "2026-12-10T23:03:20.370152Z", "resueltaEn": "2026-12-10T23:03:32.248843Z", "motivoRechazo": null, "fechaExpiracionDocumento": "<enmascarado>", "documentoVigente": true, "fotos": ["ANVERSO", "REVERSO", "SELFIE", "PERFIL_IZQUIERDO", "PERFIL_DERECHO"]}
+  base: verificacion_kyc(estado, revisada_por)=[['APROBADA', 't']] usuario(nivel_kyc/estado)=NINGUNO/PENDIENTE_VERIFICACION
+==> P1: PASS — [real; buzon y S3 contra doble] alta c2acfffc… APROBADA (NINGUNO/PENDIENTE_VERIFICACION); invalidos: sin fotos 422 AP-CU01-09, participante 403; buzon: OTP equivocado 422 AP-CU01-09, OTP reusado 200 (idempotente); S3 fuera de la red -> no guarda, sin 500 (ver evidencia), recupera al volver
+
+## P2 · creador con KYC aprobado + POST /grupos (CU-20)
+  sesion de la persona nueva POST /sesiones X-Request-Id=05a4a7fd-c476-4981-8509-c1bd3865d431
+    pedido: {"telefonoE164": "<enmascarado>", "credencial": "<enmascarado>", "huellaDispositivo": "<enmascarado>", "plataforma": "IOS"}
+    -> 200 {"sesionId": "09d811db-293b-4f4a-8717-2b5872079a4b", "expiraEn": "2026-12-11T07:03:32.872957Z", "requiereFactorAdicional": false, "dispositivoConfiable": false, "tokenAcceso": "<enmascarado>", "tokenRefresco": "<enmascarado>"}
+  INVALIDO cupos=2 (minimo 3) POST /grupos X-Request-Id=56b7e5d3-94af-4257-a9b3-d79181e4e874 Idempotency-Key=892e2282-04ef-449f-80e1-289241454835
+    pedido: {"nombre": "<enmascarado>", "montoAporte": {"monto": "100.00", "moneda": "BOB"}, "periodicidad": "SEMANAL", "cupos": 2, "diaCobro": 5, "modalidadTurnos": "SORTEO_ALEATORIO", "fechaDeInicio": "2026-12-17"}
+    -> 403 {"codigo": "AP-SEG-01", "mensaje": "No tenes acceso a este recurso.", "trazaId": "56b7e5d3-94af-4257-a9b3-d79181e4e874"}
+  CU-20 crear grupo POST /grupos X-Request-Id=3297ef13-83d4-4ed2-a311-c63e1e31c32b Idempotency-Key=a9ad26e1-fb74-4516-a563-d93e0f39570e
+    pedido: {"nombre": "<enmascarado>", "montoAporte": {"monto": "100.00", "moneda": "BOB"}, "periodicidad": "SEMANAL", "cupos": 4, "diaCobro": 5, "modalidadTurnos": "SORTEO_ALEATORIO", "fechaDeInicio": "2026-12-17"}
+    -> 403 {"codigo": "AP-SEG-01", "mensaje": "No tenes acceso a este recurso.", "trazaId": "3297ef13-83d4-4ed2-a311-c63e1e31c32b"}
+==> P2: FAIL — crear grupo 403 AP-SEG-01 (X-Request-Id=3297ef13-83d4-4ed2-a311-c63e1e31c32b)
+==> P3: BLOCKED — depende de P2
+==> P4a: BLOCKED — depende de P2
+==> P5: BLOCKED — depende de P2
+==> P4b: BLOCKED — depende de P2
+==> P6: BLOCKED — depende de P2
+==> Cuadre: BLOCKED — depende de P2
+==> P7: BLOCKED — depende de P2
+==> Traza: BLOCKED — depende de P2
+==> Traza·id invalido: BLOCKED — depende de P2
+==> Reversa: BLOCKED — depende de P2
+==> B-58: BLOCKED — depende de P2
+
+## tabla paso -> veredicto
+| P1 | PASS | [real; buzon y S3 contra doble] alta c2acfffc… APROBADA (NINGUNO/PENDIENTE_VERIFICACION); invalidos: sin fotos 422 AP-CU01-09, participante 403; buzon: OTP equivocado 422 AP-CU01-09, OTP reusado 200 (idempotente); S3 fuera de la red -> no guarda, sin 500 (ver evidencia), recupera al volver |
+| P2 | FAIL | crear grupo 403 AP-SEG-01 (X-Request-Id=3297ef13-83d4-4ed2-a311-c63e1e31c32b) |
+| P3 | BLOCKED | depende de P2 |
+| P4a | BLOCKED | depende de P2 |
+| P5 | BLOCKED | depende de P2 |
+| P4b | BLOCKED | depende de P2 |
+| P6 | BLOCKED | depende de P2 |
+| Cuadre | BLOCKED | depende de P2 |
+| P7 | BLOCKED | depende de P2 |
+| Traza | BLOCKED | depende de P2 |
+| Traza·id invalido | BLOCKED | depende de P2 |
+| Reversa | BLOCKED | depende de P2 |
+| B-58 | BLOCKED | depende de P2 |
+
+evidencia: /home/user/wt/docs/trabajo/2026-12-01-ejec5-punta-a-punta/evidencia/recorrido-20261210-230313.txt
+DESVIO: P2 dio FAIL y se esperaba PASS
+DESVIO: P3 dio BLOCKED y se esperaba PASS
+DESVIO: P4a dio BLOCKED y se esperaba PASS
+DESVIO: P5 dio BLOCKED y se esperaba PASS
+DESVIO: P4b dio BLOCKED y se esperaba PASS
+DESVIO: P6 dio BLOCKED y se esperaba PASS
+DESVIO: Cuadre dio BLOCKED y se esperaba PASS
+DESVIO: P7 dio BLOCKED y se esperaba PASS
+DESVIO: Traza dio BLOCKED y se esperaba FAIL
+DESVIO: Traza·id invalido dio BLOCKED y se esperaba PASS
+DESVIO: Reversa dio BLOCKED y se esperaba PASS
+DESVIO: B-58 dio BLOCKED y se esperaba PASS
+DESVIO: P4b·verificacion publica no se ejecuto
+RESULTADO: DISTINTO de lo esperado

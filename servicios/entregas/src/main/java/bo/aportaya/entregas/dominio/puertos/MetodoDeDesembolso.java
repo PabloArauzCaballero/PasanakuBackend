@@ -20,7 +20,15 @@ import java.util.UUID;
 public interface MetodoDeDesembolso {
 
     /** Los del CHECK de {@code entrega_fondo.metodo_desembolso}, salvo la compensacion interna. */
-    Set<String> METODOS = Set.of("BILLETERA_MOVIL", "QR_ENVIO", "TRANSFERENCIA_BANCARIA");
+    Set<String> METODOS = Set.of("BILLETERA_MOVIL", "QR_ENVIO", "TRANSFERENCIA_BANCARIA", "ACH_INTERBANCARIA");
+
+    /**
+     * D35 (Pablo, 2026-12-10, «lo mas recomendado segun la ley»): la entrega se paga por transferencia electronica
+     * interbancaria (ACH, camara de compensacion) a la cuenta VERIFICADA del beneficiario, ordenada por la entidad
+     * financiera que administra el fideicomiso (Ley 393, arts. 371 y 373). Ni efectivo ni cuentas de la empresa o del
+     * organizador. Que banco: se define al firmar el contrato.
+     */
+    String ACH_INTERBANCARIA = "ACH_INTERBANCARIA";
 
     Optional<String> para(UUID beneficiarioParticipanteId);
 }

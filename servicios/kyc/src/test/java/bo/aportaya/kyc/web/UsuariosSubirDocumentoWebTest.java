@@ -113,6 +113,19 @@ class UsuariosSubirDocumentoWebTest {
     }
 
     @Test
+    @DisplayName("F1.L4.M20 · una foto sobre un expediente ya resuelto responde 409 AP-CU01-08, no 422")
+    void unExpedienteResueltoNoAceptaFotosEs409() throws Exception {
+        when(guardarFoto.ejecutar(any(), any(), any(), anyLong(), any(), any()))
+                .thenThrow(new bo.aportaya.plataforma.dominio.ConflictoDeEstado(
+                        bo.aportaya.plataforma.dominio.CodigoError.de(1, 8),
+                        "Ese expediente ya fue resuelto: la evidencia no se reemplaza."));
+
+        mvc.perform(subida(TITULAR, tokenDeAltaDe(TITULAR)))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.codigo").value("AP-CU01-08"));
+    }
+
+    @Test
     @DisplayName("rechaza: otra persona que conoce el UUID, con SU token, no escribe en el expediente ajeno")
     void tokenDeOtraPersonaNoSirveEnLaRutaAjena() throws Exception {
         mvc.perform(subida(TITULAR, tokenDeAltaDe(OTRA)))

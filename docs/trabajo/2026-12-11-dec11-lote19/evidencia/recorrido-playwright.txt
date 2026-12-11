@@ -1,0 +1,6 @@
+
+Running 1 test using 1 worker
+
+  ✓  1 [chromium] › e2e-real/recorrido-3x2.real.ts:14:5 › recorrido 3 viewports × 2 temas con sesión real (4.1m)
+
+  1 passed (4.1m)

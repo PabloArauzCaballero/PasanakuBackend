@@ -135,13 +135,13 @@ public class CU100RecibirWebhookPasarela {
                 return Resultado.descartado(null, "falta idEvento");
             }
 
-            // Paso 2 — deduplicacion por la MISMA identidad que uq_webhook_idem.
+            // Paso 2 — deduplicacion por la MISMA identidad que ampara webhook_clave (global entre meses).
             var existente = webhooks.porClaveDeEvento(dsl, proveedor.get().id(), claveEvento);
             if (existente.isPresent()) {
                 return Resultado.duplicado(existente.get().id(), existente.get().pagoId());
             }
 
-            UUID webhookId = webhooks.registrar(
+            var registrado = webhooks.registrar(
                     dsl,
                     proveedor.get().id(),
                     tipoEvento == null ? "desconocido" : tipoEvento,
@@ -149,6 +149,13 @@ public class CU100RecibirWebhookPasarela {
                     entrada.firma(),
                     claveEvento,
                     ahora);
+            if (registrado.isEmpty()) {
+                // Dos avisos simultaneos: el otro tomo la clave entre el SELECT y el INSERT. Quien perdio no inserta.
+                var ganador = webhooks.porClaveDeEvento(dsl, proveedor.get().id(), claveEvento);
+                return ganador.map(g -> Resultado.duplicado(g.id(), g.pagoId()))
+                        .orElseGet(() -> Resultado.duplicado(null, null));
+            }
+            UUID webhookId = registrado.get();
 
             // Paso 3 — la regla de negocio: nunca se acredita "lo que vino".
             String referencia = evento.referenciaProveedor();

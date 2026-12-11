@@ -252,13 +252,13 @@ END $siembra$;
 DO $siembra$
 BEGIN
   IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
-    INSERT INTO periodo (grupo_id, numero, fecha_inicio, fecha_limite_pago, fecha_fin_gracia, fecha_entrega_prevista, estado, monto_objetivo, monto_recaudado, cupos_morosos) VALUES
-      ((SELECT id FROM grupo WHERE codigo_publico = 'GRP-V10-01'), 1, (current_date + interval '-320 days'), (current_date + interval '-310 days'), (current_date + interval '-307 days'), (current_date + interval '-305 days'), 'LIQUIDADO', 3000, 3000, 0),
-      ((SELECT id FROM grupo WHERE codigo_publico = 'GRP-V10-01'), 2, (current_date + interval '-290 days'), (current_date + interval '-283 days'), (current_date + interval '-280 days'), (current_date + interval '-273 days'), 'ABIERTO', 3000, 3000, 1),
-      ((SELECT id FROM grupo WHERE codigo_publico = 'GRP-V10-01'), 3, (current_date + interval '-260 days'), (current_date + interval '-250 days'), (current_date + interval '-247 days'), (current_date + interval '-245 days'), 'PROGRAMADO', 3000, 0, 0),
-      ((SELECT id FROM grupo WHERE codigo_publico = 'GRP-V10-01'), 4, (current_date + interval '-230 days'), (current_date + interval '-220 days'), (current_date + interval '-217 days'), (current_date + interval '-215 days'), 'PROGRAMADO', 3000, 0, 0),
-      ((SELECT id FROM grupo WHERE codigo_publico = 'GRP-V10-01'), 5, (current_date + interval '-200 days'), (current_date + interval '-190 days'), (current_date + interval '-187 days'), (current_date + interval '-185 days'), 'PROGRAMADO', 3000, 0, 0),
-      ((SELECT id FROM grupo WHERE codigo_publico = 'GRP-V10-01'), 6, (current_date + interval '-170 days'), (current_date + interval '-160 days'), (current_date + interval '-157 days'), (current_date + interval '-155 days'), 'PROGRAMADO', 3000, 0, 0)
+    INSERT INTO periodo (grupo_id, numero, fecha_inicio, fecha_limite_pago, fecha_fin_gracia, fecha_entrega_prevista, estado, monto_objetivo, cupos_morosos) VALUES
+      ((SELECT id FROM grupo WHERE codigo_publico = 'GRP-V10-01'), 1, (current_date + interval '-320 days'), (current_date + interval '-310 days'), (current_date + interval '-307 days'), (current_date + interval '-305 days'), 'LIQUIDADO', 3000, 0),
+      ((SELECT id FROM grupo WHERE codigo_publico = 'GRP-V10-01'), 2, (current_date + interval '-290 days'), (current_date + interval '-283 days'), (current_date + interval '-280 days'), (current_date + interval '-273 days'), 'ABIERTO', 3000, 1),
+      ((SELECT id FROM grupo WHERE codigo_publico = 'GRP-V10-01'), 3, (current_date + interval '-260 days'), (current_date + interval '-250 days'), (current_date + interval '-247 days'), (current_date + interval '-245 days'), 'PROGRAMADO', 3000, 0),
+      ((SELECT id FROM grupo WHERE codigo_publico = 'GRP-V10-01'), 4, (current_date + interval '-230 days'), (current_date + interval '-220 days'), (current_date + interval '-217 days'), (current_date + interval '-215 days'), 'PROGRAMADO', 3000, 0),
+      ((SELECT id FROM grupo WHERE codigo_publico = 'GRP-V10-01'), 5, (current_date + interval '-200 days'), (current_date + interval '-190 days'), (current_date + interval '-187 days'), (current_date + interval '-185 days'), 'PROGRAMADO', 3000, 0),
+      ((SELECT id FROM grupo WHERE codigo_publico = 'GRP-V10-01'), 6, (current_date + interval '-170 days'), (current_date + interval '-160 days'), (current_date + interval '-157 days'), (current_date + interval '-155 days'), 'PROGRAMADO', 3000, 0)
     ON CONFLICT DO NOTHING;
   END IF;
 END $siembra$;
@@ -773,8 +773,7 @@ BEGIN
       ((SELECT id FROM proveedor_pago WHERE codigo = 'QR_INTEROP'), 'pago.acreditado', '{"referencia": "BCO-P2-02-V10", "monto": 500.0, "moneda": "BOB", "orden": "AP-P2-02-V10", "estado": "APROBADO"}'::jsonb, 'hmac-v10-02', TRUE, (now() - interval '275 days') - interval '12 days', (now() - interval '275 days') - interval '12 days', 1, 'PROCESADO', 'v10-webhook-p2-02', NULL, (SELECT id FROM pago WHERE clave_idempotencia = 'v10-pago-p2-02')),
       ((SELECT id FROM proveedor_pago WHERE codigo = 'QR_INTEROP'), 'pago.acreditado', '{"referencia": "BCO-P2-03-V10", "monto": 500.0, "moneda": "BOB", "orden": "AP-P2-03-V10", "estado": "APROBADO"}'::jsonb, 'hmac-v10-03', TRUE, (now() - interval '275 days') - interval '11 days', (now() - interval '275 days') - interval '11 days', 1, 'PROCESADO', 'v10-webhook-p2-03', NULL, (SELECT id FROM pago WHERE clave_idempotencia = 'v10-pago-p2-03')),
       ((SELECT id FROM proveedor_pago WHERE codigo = 'QR_INTEROP'), 'pago.acreditado', '{"referencia": "BCO-P2-05-V10", "monto": 500.0, "moneda": "BOB", "orden": "AP-P2-05-V10", "estado": "APROBADO"}'::jsonb, 'hmac-v10-05', TRUE, (now() - interval '275 days') - interval '13 days', (now() - interval '275 days') - interval '13 days', 1, 'PROCESADO', 'v10-webhook-p2-05', NULL, (SELECT id FROM pago WHERE clave_idempotencia = 'v10-pago-p2-05')),
-      ((SELECT id FROM proveedor_pago WHERE codigo = 'QR_INTEROP'), 'pago.acreditado', '{"referencia": "BCO-P2-06-V10", "monto": 500.0, "moneda": "BOB", "orden": "AP-P2-06-V10", "estado": "APROBADO"}'::jsonb, 'hmac-v10-06', TRUE, (now() - interval '275 days') - interval '10 days', (now() - interval '275 days') - interval '10 days', 1, 'PROCESADO', 'v10-webhook-p2-06', NULL, (SELECT id FROM pago WHERE clave_idempotencia = 'v10-pago-p2-06'))
-    ON CONFLICT (proveedor_id, clave_idempotencia) DO NOTHING;
+      ((SELECT id FROM proveedor_pago WHERE codigo = 'QR_INTEROP'), 'pago.acreditado', '{"referencia": "BCO-P2-06-V10", "monto": 500.0, "moneda": "BOB", "orden": "AP-P2-06-V10", "estado": "APROBADO"}'::jsonb, 'hmac-v10-06', TRUE, (now() - interval '275 days') - interval '10 days', (now() - interval '275 days') - interval '10 days', 1, 'PROCESADO', 'v10-webhook-p2-06', NULL, (SELECT id FROM pago WHERE clave_idempotencia = 'v10-pago-p2-06'));
   END IF;
 END $siembra$;
 

@@ -9,7 +9,7 @@ import org.junit.jupiter.api.BeforeAll;
 
 /**
  * Lo común de las pruebas del recargo por mora en el mayor (tableros, H1 y H8): el mapeo de {@code FONDO_DE_GARANTIA},
- * la billetera de sistema del fondo y el evento de un recargo cobrado.
+ * la billetera del fondo de cada grupo (D34) y el evento de un recargo cobrado.
  */
 abstract class BaseDeRecargo extends BaseDeAportes {
 
@@ -22,13 +22,14 @@ abstract class BaseDeRecargo extends BaseDeAportes {
         MAPEO.put("FONDO_DE_GARANTIA.BOB", reservaRespaldo);
     }
 
-    /** La billetera de sistema del fondo en BOB: la sembrada si existe, o una creada (los contenedores se comparten). */
-    protected UUID fondo() {
+    /** D34 · la billetera del fondo DE ESE GRUPO en BOB (la abre el consumo si falta; esta la crea la fixtura). */
+    protected UUID fondoDe(UUID grupo) {
         var existente = dsl.fetchOptional(
                 """
                 SELECT id FROM nucleo_financiero.cuenta_billetera
-                 WHERE tipo = 'FONDO_GARANTIA' AND moneda = 'BOB' AND estado = 'ACTIVA'
-                """);
+                 WHERE tipo = 'FONDO_GRUPO' AND grupo_id = ? AND moneda = 'BOB' AND estado <> 'CERRADA'
+                """,
+                grupo);
         if (existente.isPresent()) {
             return existente.get().get(0, UUID.class);
         }
@@ -36,12 +37,13 @@ abstract class BaseDeRecargo extends BaseDeAportes {
         dslFixtura.execute(
                 """
                 INSERT INTO nucleo_financiero.cuenta_billetera
-                    (id, numero_cuenta, tipo, moneda, estado, nivel_debida_diligencia,
+                    (id, numero_cuenta, tipo, grupo_id, moneda, estado, nivel_debida_diligencia,
                      saldo_disponible, saldo_retenido, permite_saldo_negativo, fecha_apertura, version)
-                VALUES (?, ?, 'FONDO_GARANTIA', 'BOB', 'ACTIVA', 'REFORZADA', 0, 0, false, now(), 0)
+                VALUES (?, ?, 'FONDO_GRUPO', ?, 'BOB', 'ACTIVA', 'ESTANDAR', 0, 0, false, now(), 0)
                 """,
                 id,
-                "FGA-" + id.toString().substring(0, 12));
+                "FGR-" + id.toString().substring(0, 12),
+                grupo);
         return id;
     }
 

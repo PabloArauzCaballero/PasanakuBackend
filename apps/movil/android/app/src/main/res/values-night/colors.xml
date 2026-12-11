@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Fondo del splash nativo en oscuro: el `bg` oscuro de los tokens. -->
+    <color name="fondo_de_arranque">#07130D</color>
+</resources>

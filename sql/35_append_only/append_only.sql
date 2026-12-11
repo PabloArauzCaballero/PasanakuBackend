@@ -13,6 +13,11 @@ CREATE TRIGGER tg_abono_recuperacion_append_only
   BEFORE UPDATE OR DELETE ON garantia.abono_recuperacion
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_aceptacion_contrato_append_only ON cumplimiento.aceptacion_contrato;
+CREATE TRIGGER tg_aceptacion_contrato_append_only
+  BEFORE UPDATE OR DELETE ON cumplimiento.aceptacion_contrato
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_acta_comite_append_only ON cumplimiento.acta_comite;
 CREATE TRIGGER tg_acta_comite_append_only
   BEFORE UPDATE OR DELETE ON cumplimiento.acta_comite
@@ -118,6 +123,11 @@ CREATE TRIGGER tg_distribucion_interes_append_only
   BEFORE UPDATE OR DELETE ON inversiones.distribucion_interes
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_envio_regulatorio_append_only ON cumplimiento.envio_regulatorio;
+CREATE TRIGGER tg_envio_regulatorio_append_only
+  BEFORE UPDATE OR DELETE ON cumplimiento.envio_regulatorio
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_estado_financiero_generado_append_only ON erp.estado_financiero_generado;
 CREATE TRIGGER tg_estado_financiero_generado_append_only
   BEFORE UPDATE OR DELETE ON erp.estado_financiero_generado
@@ -168,6 +178,11 @@ CREATE TRIGGER tg_factura_publicidad_append_only
   BEFORE UPDATE OR DELETE ON publicidad.factura_publicidad
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_foto_expediente_append_only ON kyc.foto_expediente;
+CREATE TRIGGER tg_foto_expediente_append_only
+  BEFORE UPDATE OR DELETE ON kyc.foto_expediente
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_historial_estado_entrega_append_only ON entregas.historial_estado_entrega;
 CREATE TRIGGER tg_historial_estado_entrega_append_only
   BEFORE UPDATE OR DELETE ON entregas.historial_estado_entrega
@@ -206,6 +221,11 @@ CREATE TRIGGER tg_impresion_anuncio_append_only
 DROP TRIGGER IF EXISTS tg_indicador_kpi_append_only ON auditoria.indicador_kpi;
 CREATE TRIGGER tg_indicador_kpi_append_only
   BEFORE UPDATE OR DELETE ON auditoria.indicador_kpi
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
+DROP TRIGGER IF EXISTS tg_intento_validacion_token_append_only ON identidad.intento_validacion_token;
+CREATE TRIGGER tg_intento_validacion_token_append_only
+  BEFORE UPDATE OR DELETE ON identidad.intento_validacion_token
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
 DROP TRIGGER IF EXISTS tg_logro_de_grupo_append_only ON transparencia.logro_de_grupo;

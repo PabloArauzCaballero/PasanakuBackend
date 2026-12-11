@@ -108,7 +108,7 @@ export const ErroresCU05 = {
 
 ## Restricciones aplicables
 
-`R-CON-06` · `R-CON-07` · `R-TAR-12` · `R-AUD-08`
+`R-CON-06` · `R-CON-07` · `R-TAR-12` · `R-AUD-08` · `R-AUD-16`
 
 ## Evidencia que deja
 

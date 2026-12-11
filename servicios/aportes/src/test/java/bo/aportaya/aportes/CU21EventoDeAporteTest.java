@@ -175,11 +175,11 @@ class CU21EventoDeAporteTest extends BaseDeAportes {
     void elEventoTrae_elTipo_deUnRecargo() {
         var usuario = fixtura.usuario();
         var vencida = fixtura.obligacion(usuario, "500.00", -10);
-        fixtura.politicaDeMora(vencida.grupoId(), 0, "PORCENTUAL", "5.00", "100.00");
+        fixtura.politicaDeMora(vencida.grupoId(), 0, "PORCENTUAL", "3.00", "100.00");
         var recargos = transaccion.execute(t -> cobroCU.generarRecargos(contextoDe(usuario)));
         UUID recargoId = recargos.obligacionesDeRecargo().get(0);
 
-        pagar(recargoId, "25.00", "cob-tipo-recargo", usuario);
+        pagar(recargoId, "15.00", "cob-tipo-recargo", usuario);
 
         assertThat(tipoEnElEvento(recargoId)).isEqualTo("RECARGO_MORA");
     }
@@ -197,14 +197,14 @@ class CU21EventoDeAporteTest extends BaseDeAportes {
         JsonNode pacto = new ObjectMapper().readTree(Files.readString(raiz.resolve(archivo), StandardCharsets.UTF_8));
         var usuario = fixtura.usuario();
         var vencida = fixtura.obligacion(usuario, "500.00", -10);
-        fixtura.politicaDeMora(vencida.grupoId(), 0, "PORCENTUAL", "5.00", "100.00");
+        fixtura.politicaDeMora(vencida.grupoId(), 0, "PORCENTUAL", "3.00", "100.00");
         UUID recargoId = transaccion
                 .execute(t -> cobroCU.generarRecargos(contextoDe(usuario)))
                 .obligacionesDeRecargo()
                 .get(0);
         pagar(
                 recargoId,
-                "25.00",
+                "15.00",
                 "cob-pacto-nucleo",
                 usuario,
                 Optional.of(new HechosDeGrupos.Rotulo(

@@ -1,9 +1,6 @@
 package bo.aportaya.entregas.web;
 
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -11,12 +8,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import bo.aportaya.entregas.aplicacion.CU22EntregarPozoCompleto;
 import bo.aportaya.entregas.aplicacion.CU22LiquidarEntrega;
 import bo.aportaya.entregas.aplicacion.ConsultarEntregas;
-import bo.aportaya.entregas.aplicacion.RegistroDelFondeo;
-import bo.aportaya.entregas.dominio.FondeoDelPozo;
-import bo.aportaya.plataforma.dominio.CodigoError;
-import bo.aportaya.plataforma.dominio.Dinero;
-import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
-import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
 import java.util.UUID;
@@ -48,10 +39,6 @@ class RefondeoWebTest {
     @MockitoBean
     private ConsultarEntregas consultas;
 
-    private static Dinero bob(String m) {
-        return Dinero.de(m, Moneda.BOB);
-    }
-
     @Test
     @DisplayName("R4-17 · sin token 401; con ENTREGA_AUTORIZAR (no ejecuta) 403; sin Idempotency-Key 400; nada llega")
     void negativos() throws Exception {
@@ -67,28 +54,13 @@ class RefondeoWebTest {
     }
 
     @Test
-    @DisplayName("R4-17 · con ENTREGA_EJECUTAR responde 200 con el fondeo resultante")
-    void refondea() throws Exception {
-        var cifras = new FondeoDelPozo.Resultado(bob("6000.00"), bob("6000.00"), bob("0.00"), bob("0.00"), bob("0.00"));
-        when(pozo.refondear(eq(ENTREGA), eq(CLAVE), any()))
-                .thenReturn(new RegistroDelFondeo.Salida(ENTREGA, UUID.randomUUID(), "FONDEADO", cifras, false));
+    @DisplayName("D35 · con ENTREGA_EJECUTAR responde 410 AP-CU22-25: el refondeo lo hace el barrido de la saga")
+    void retirado() throws Exception {
         mvc.perform(post("/entregas/{id}/refondeo", ENTREGA)
                         .with(Sesiones.como("BACKOFFICE", "ENTREGA_EJECUTAR"))
                         .header("Idempotency-Key", CLAVE))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.estado").value("FONDEADO"))
-                .andExpect(jsonPath("$.confirmado.monto").value("6000.00"));
-    }
-
-    @Test
-    @DisplayName("R4-17 · entrega ya autorizada: 422 AP-CU22-17 sin esconderlo")
-    void cerrado() throws Exception {
-        when(pozo.refondear(eq(ENTREGA), eq(CLAVE), any()))
-                .thenThrow(new ErrorDeNegocio(CodigoError.de(22, 17), "La entrega esta AUTORIZADA."));
-        mvc.perform(post("/entregas/{id}/refondeo", ENTREGA)
-                        .with(Sesiones.como("BACKOFFICE", "ENTREGA_EJECUTAR"))
-                        .header("Idempotency-Key", CLAVE))
-                .andExpect(status().isUnprocessableEntity())
-                .andExpect(jsonPath("$.codigo").value("AP-CU22-17"));
+                .andExpect(status().isGone())
+                .andExpect(jsonPath("$.codigo").value("AP-CU22-25"));
+        verifyNoInteractions(pozo);
     }
 }

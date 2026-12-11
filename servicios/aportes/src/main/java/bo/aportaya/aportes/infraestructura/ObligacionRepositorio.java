@@ -139,6 +139,19 @@ public class ObligacionRepositorio {
         return id;
     }
 
+    /** D34 · ¿el fondo NO cubrio entera la cuota que origino este recargo? Vacio si no es un recargo. */
+    public Optional<Boolean> fondoNoAlcanzo(DSLContext dsl, UUID recargoId) {
+        return Optional.ofNullable(dsl.fetchOne(
+                        """
+                        SELECT (o.monto_cubierto_garantia < o.monto_esperado) AS no_alcanzo
+                          FROM aportes.obligacion_aporte r
+                          JOIN aportes.obligacion_aporte o ON o.id = r.obligacion_origen_id
+                         WHERE r.id = ? AND r.tipo = 'RECARGO_MORA'
+                        """,
+                        recargoId))
+                .map(f -> f.get(0, Boolean.class));
+    }
+
     /** ¿Ya se le genero recargo a esa obligacion? Uno por origen, no uno por corrida. */
     public boolean yaTieneRecargo(DSLContext dsl, UUID origenId) {
         return dsl.fetchCount(

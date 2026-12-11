@@ -1,0 +1,37 @@
+./gradlew :servicios:aportes:test --tests '*Webhook*Test' + testBarrido + :servicios:aportes:webTest  (PostgreSQL 16 real) -> exit=0
+bo.aportaya.aportes.WebhookParticionadoTest 9 0 0 0
+   - limite · el aviso al borde del mes cae en el mes que le toca (UTC), al microsegundo
+   - correcto · la misma clave de OTRO proveedor es otro aviso
+   - correcto · el mismo aviso reenviado en OTRO mes es DUPLICADO (idempotencia global)
+   - invalido · el cierre de un aviso que no existe lo frena la base (sin FK, por trigger)
+   - limite · sin particion para la fecha, el aviso NO se pierde: cae al desborde y sigue siendo idempotente
+   - limite · dos avisos simultaneos con la misma clave dejan UNO (el otro es duplicado)
+   - limite · un INSERT directo con una clave ya usada lo frena la base (unique_violation), sin pasar por el codigo
+   - correcto · el aviso cae en la particion de su mes y su clave queda reservada
+   - correcto · el cierre de un aviso existente (en cualquier particion) se registra una sola vez
+bo.aportaya.aportes.WebhookPurgaTest 5 0 0 0
+   - correcto · con eliminar, la vencida se descarta (DETACH + DROP) y el mantenimiento es idempotente
+   - limite · el mantenimiento crea los meses que vienen y nunca toca el desborde
+   - invalido · parametros fuera de rango se rechazan
+   - correcto · el trabajo mensual suelta lo vencido, cuenta en la metrica y la segunda corrida no hace nada
+   - correcto · la particion vencida se SUELTA sin DELETE: la fila sobrevive intacta en la tabla suelta
+bo.aportaya.aportes.dominio.VerificadorDeFirmaWebhookTest 12 0 0 0
+   - la firma correcta, con el mismo secreto, valida
+   - F1.L1.M06 · sin timestamp no hay firma valida
+   - firma nula o en blanco nunca es valida
+   - la comparacion no distingue mayusculas del hexadecimal
+   - ventana: exactamente 5 minutos (borde inclusivo) todavia es valida
+   - el secreto equivocado invalida la firma, aunque el cuerpo sea el mismo
+   - ventana: 5 minutos y 1 segundo ya esta fuera
+   - ventana: un timestamp del FUTURO (reloj adelantado de la pasarela) tambien se acota
+   - F1.L1.M06 · el material firmado es timestamp, un punto y el cuerpo: vector fijo
+   - F1.L1.M06 · la firma vieja (solo el cuerpo) ya no verifica
+   - un solo caracter distinto en el cuerpo invalida la firma
+   - F1.L1.M06 · un webhook capturado y reenviado con otro X-Timestamp ya no verifica
+bo.aportaya.aportes.infraestructura.SecretoWebhookDeEntornoTest 2 0 0 0
+   - invalido: sin la variable, o en blanco, el arranque falla nombrando APORTES_WEBHOOK_SECRETO
+   - limite: 31 caracteres no alcanzan; 32 si
+bo.aportaya.aportes.infraestructura.pasarela.simulada.InterpreteDeWebhookJsonTest 3 0 0 0
+   - limite: campos ausentes o nulos quedan en null/vacio (el caso de uso decide), nunca excepcion
+   - correcto: lee evento, idEvento, referencia y monto con decimales exactos
+   - invalido: moneda desconocida o monto no numerico =&gt; sin monto; cuerpo que no es objeto JSON =&gt; PayloadIlegible

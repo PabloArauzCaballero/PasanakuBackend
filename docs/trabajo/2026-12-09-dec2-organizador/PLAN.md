@@ -38,7 +38,7 @@
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
 | H4.S1.M1 | ADR: qué sobrevive del servicio `organizador` | ADR escrito | `docs/Arquitectura/ADR-072 Retiro del organizador profesional.md` (estado: propuesta) | HECHO |
-| H4.S1.M2 | Contraer tablas con `CONTRAER_*` y regenerar | generadores sin diff | scripts 2026-12-10 (dec6-corr-h12): decisión sobre CU-93 tomada (se conserva) y `publicidad` decidida (S2, sin implementar); sigue TODO porque `CONTRAER_*` aplicado es una acción destructiva que exige respaldo restaurado (97.3.6) y la firma de Pablo. | TODO (exige backup restaurado y decisión sobre publicidad y CU-93; no se hizo) |
+| H4.S1.M2 | Contraer tablas con `CONTRAER_*` y regenerar | generadores sin diff | scripts 2026-12-10 (dec6-corr-h12): decisión sobre CU-93 tomada (se conserva) y `publicidad` decidida (S2, sin implementar); sigue TODO porque `CONTRAER_*` aplicado es una acción destructiva que exige respaldo restaurado (97.3.6) y la firma de Pablo. | HECHO · 2026-12-10: contracción aplicada en TEST; generadores sin diff en la puerta del tren 7. `docs/trabajo/2026-12-10-dec6-corr-h12/evidencia/H5S1M3-contraccion-en-test.txt` |
 
 ## Riesgos
 | Riesgo | Impacto | Mitigación |

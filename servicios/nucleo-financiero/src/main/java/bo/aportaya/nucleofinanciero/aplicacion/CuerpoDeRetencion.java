@@ -79,4 +79,38 @@ final class CuerpoDeRetencion {
                     "El socio solo acompaña a una retencion COMPRA_A_ALIADO, no a una por " + e.motivo() + ".");
         }
     }
+
+    /** F1.L4.M21: la retencion de un retiro (R-BIL-38) no vence: la cierra su orden. */
+    static boolean esDeRetiro(CU13RetenerSaldo.EntradaRetencion e) {
+        return e.referenciaTipo()
+                .filter(bo.aportaya.nucleofinanciero.infraestructura.RetencionRepositorio.REFERENCIA_DE_RETIRO::equals)
+                .isPresent();
+    }
+
+    /** F1.L4.M21: la retencion de un retiro la crea el retiro; pedirla por el endpoint la dejaria presa, sin orden. */
+    static void exigirNoSerDeRetiro(CU13RetenerSaldo.EntradaRetencion e) {
+        if (esDeRetiro(e)) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(13, 2), "La retencion de un retiro la crea el retiro, no se pide por separado.");
+        }
+    }
+
+    /**
+     * Cuando vence una retencion (AP-CU13-02 si la fecha pedida es del pasado). F1.L4.M21: la de un retiro no vence mientras
+     * su orden este viva (R-BIL-38).
+     */
+    static java.util.Optional<java.time.OffsetDateTime> expiraDe(
+            CU13RetenerSaldo.EntradaRetencion e,
+            bo.aportaya.nucleofinanciero.dominio.VigenciaDeRetencion.Motivo motivo,
+            int diasPorPolitica,
+            java.time.OffsetDateTime ahora) {
+        try {
+            return esDeRetiro(e)
+                    ? java.util.Optional.empty()
+                    : bo.aportaya.nucleofinanciero.dominio.VigenciaDeRetencion.resolver(
+                            motivo, e.expiraEn(), diasPorPolitica, ahora);
+        } catch (IllegalArgumentException fechaMala) {
+            throw new ErrorDeNegocio(CodigoError.de(13, 2), fechaMala.getMessage());
+        }
+    }
 }

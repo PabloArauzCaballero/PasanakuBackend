@@ -33,7 +33,7 @@ class CU21RecargosDiariosTest extends BaseDeAportes {
             "rls: el trabajo diario corre con contexto de sistema y ve la vencida · Entonces se crea un RECARGO_MORA")
     void correcto() {
         var obligacion = fixtura.obligacion(fixtura.usuario(), "500.00", -10);
-        fixtura.politicaDeMora(obligacion.grupoId(), 0, "PORCENTUAL", "5.00", "100.00");
+        fixtura.politicaDeMora(obligacion.grupoId(), 0, "PORCENTUAL", "3.00", "100.00");
 
         transaccion.executeWithoutResult(t -> trabajo.correr());
 
@@ -45,7 +45,7 @@ class CU21RecargosDiariosTest extends BaseDeAportes {
             "reintento: el trabajo corre dos veces el mismo día · Entonces sigue habiendo un solo recargo por atraso")
     void dosCorridasElMismoDia() {
         var obligacion = fixtura.obligacion(fixtura.usuario(), "500.00", -10);
-        fixtura.politicaDeMora(obligacion.grupoId(), 0, "PORCENTUAL", "5.00", "100.00");
+        fixtura.politicaDeMora(obligacion.grupoId(), 0, "PORCENTUAL", "3.00", "100.00");
 
         transaccion.executeWithoutResult(t -> trabajo.correr());
         transaccion.executeWithoutResult(t -> trabajo.correr());
@@ -61,5 +61,40 @@ class CU21RecargosDiariosTest extends BaseDeAportes {
         transaccion.executeWithoutResult(t -> trabajo.correr());
 
         assertThat(recargosDe(obligacion.id())).isZero();
+    }
+
+    @Test
+    @DisplayName(
+            "cuadre: D34 (c) · una cuota que el fondo YA cubrio no recibe el recargo de aportes: ese recargo lo carga garantia a la deuda con el fondo, asi que NUNCA son dos")
+    void unaCuotaCubiertaPorElFondoNoRecibeElRecargoDeAportes() {
+        var obligacion = fixtura.obligacion(fixtura.usuario(), "500.00", -10);
+        fixtura.politicaDeMora(obligacion.grupoId(), 0, "PORCENTUAL", "3.00", "100.00");
+        dsl.execute(
+                "UPDATE aportes.obligacion_aporte SET estado = 'CUBIERTO_POR_GARANTIA', monto_cubierto_garantia = monto_esperado WHERE id = ?",
+                obligacion.id());
+
+        transaccion.executeWithoutResult(t -> trabajo.correr());
+        transaccion.executeWithoutResult(t -> trabajo.correr());
+
+        assertThat(recargosDe(obligacion.id())).isZero();
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza: D34 · la base rechaza que los recargos de una cuota sumen mas que la cuota (R-GRP-22, art. 534)")
+    void laBaseNoDejaQueElRecargoSuperLaCuota() {
+        var obligacion = fixtura.obligacion(fixtura.usuario(), "500.00", -10);
+        fixtura.politicaDeMora(obligacion.grupoId(), 0, "PORCENTUAL", "3.00", "100.00");
+        transaccion.executeWithoutResult(t -> trabajo.correr());
+        assertThat(recargosDe(obligacion.id())).isEqualTo(1);
+
+        // Limite: exactamente la cuota entra; un centavo mas, no.
+        dsl.execute(
+                "UPDATE aportes.obligacion_aporte SET monto_esperado = 500.00 WHERE tipo = 'RECARGO_MORA' AND obligacion_origen_id = ?",
+                obligacion.id());
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> dsl.execute(
+                        "UPDATE aportes.obligacion_aporte SET monto_esperado = 500.01 WHERE tipo = 'RECARGO_MORA' AND obligacion_origen_id = ?",
+                        obligacion.id()))
+                .hasMessageContaining("R-GRP-22");
     }
 }
