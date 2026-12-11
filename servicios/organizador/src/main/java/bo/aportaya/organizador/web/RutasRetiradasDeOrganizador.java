@@ -64,7 +64,9 @@ abstract class RutasRetiradasDeOrganizador extends RutasDeEstadoParaServicios {
     }
 
     @Override
-    @Permiso("GRUPO_CREAR")
+    // Tenia GRUPO_CREAR; una operacion de participante que nombra a otra persona exige declarar su ambito
+    // (MatrizDeAutorizacionContratoTest) y esta ya no existe: se cierra con el permiso de plataforma.
+    @Permiso("ADMIN_PLATAFORMA")
     public ResponseEntity<Void> consultarHabilitacionPersonal(UUID usuarioId) {
         throw retirada(CU90_RETIRADA, "la postulacion y la habilitacion de organizador");
     }
