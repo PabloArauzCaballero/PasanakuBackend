@@ -43,7 +43,7 @@ Ninguna ficha queda a medias. Los límites están en «No cubierto» y «Riesgos
 
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| Criterios de la bóveda de CU-11 (4 pruebas de `SegundoFactorStepUpLigadura…` sin criterio) | fuera de esta lista | `verificar_criterios.py` falla 4 veces **también en `origin/pablo/tren9-20261210` sin mi cambio** (corrida en un worktree limpio, abajo): son del lote que escribió esas pruebas; lo cierra su dueño en el CU-11 |
+| Criterios de la bóveda de CU-11 | resuelto fuera de esta lista | Eran 4 fallos de `verificar_criterios.py` ya presentes en `origin/pablo/tren9-20261210` (comprobado en un worktree limpio); el lote dueño los cerró en `tren9` y, tras el último merge, el gate da «Sin divergencias entre la boveda y el codigo» |
 | Prueba en iPhone / firma de Pablo | no aplica a esta lista | — |
 
 ## Evidencia
@@ -55,7 +55,7 @@ $ python3 scripts/verificar_matriz_negativa.py   → TOTAL con=310 huecos=0
 $ python3 scripts/verificar_boveda.py            → TODO OK
 $ python3 scripts/generar_gateway.py --verificar → exit 0 (sin diff)
 $ ./gradlew testBarrido                          → exit 0
-$ python3 scripts/verificar_criterios.py         → 4 FALLAS, todas CU-11 · nucleo-financiero (idénticas en origin/pablo/tren9-20261210)
+$ python3 scripts/verificar_criterios.py         → Sin divergencias entre la boveda y el codigo (tras el merge de tren9; antes del merge fallaban 4 de CU-11, idénticas en tren9 sin mi cambio)
 ```
 
 Índice de `evidencia/`: `M13-alta-uniforme-identidad.txt`, `M13-M10-identidad-integracion-final.txt` (con las dos mediciones), `M13-pacto-kyc-y-notificaciones.txt`, `M10-personal-interno-acotado.txt`, `M20-evidencia-inmutable-kyc.txt`, `suites-finales.txt`, `flutter-suite.txt`. Capturas: los 6 goldens de `h10_alta_correo_visual_test` regenerados con `--update-goldens` en Linux (Flutter 3.44.8) en `docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/`, **mirados** en claro y oscuro a 360, 412 y 600 dp con texto al 130 %: el botón «Ya tengo una cuenta» entra sin recorte y sin cambiar el orden del foco.
@@ -84,7 +84,6 @@ Flutter: `flutter analyze` → *No issues found*; `dart format --set-exit-if-cha
 - La enumeración por tiempo depende del piso de 800 ms: si el alta real tarda más (kyc lento), el margen se rompe; el piso es configuración, no código.
 - `foto_expediente` crece una fila por foto subida; no hay retención declarada (la evidencia legal no se purga: decisión de cumplimiento pendiente).
 - Para una verificación decidida, la cola de revisión lee la foto de `foto_expediente`; los punteros `url_*` del documento siguen siendo del documento y reflejan la última captura.
-- `verificar_criterios.py` seguirá en rojo hasta que el dueño de CU-11 cierre sus 4 criterios.
 
 ## Decisiones y ambigüedades
 
