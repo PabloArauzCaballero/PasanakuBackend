@@ -1,0 +1,10 @@
+$ ls /dev/kvm
+ls: cannot access '/dev/kvm': No such file or directory
+$ curl https://dl.google.com/android/repository/repository2-3.xml   -> 000 (proxy: dl.google.com 403, "network settings don't allow this host")
+$ curl https://maven.google.com/com/android/tools/build/gradle/9.0.1/gradle-9.0.1.pom -> 301 (redirige a dl.google.com, bloqueado)
+$ curl https://github.com/flutter/flutter -> 403 ; storage.googleapis.com (Flutter 3.44.8 tar) -> OK, instalado
+Emulador: imagen docker budtmo/docker-android:emulator_14.0 (Android 14, API 34, google_apis x86_64) bajada de mirror.gcr.io.
+Intento 1: emulator -accel off -> "ERROR | Software CPU emulation (-accel off) is not supported. A hardware CPU accelerator is required".
+Intento 2: ANDROID_I_WANT_MY_TCG=yes -> qemu arranca, adb "device" pero sys.boot_completed vacío y bootanim "running" tras >25 min (4 vCPU, sin KVM).
+Build del APK (flutter build apk --debug): FALLA al resolver com.android.application 9.0.1 (Google Maven inalcanzable) y
+  ademas compileSdk=37 exige plataformas android-36/37 que solo se bajan de dl.google.com (la imagen solo trae android-34).
