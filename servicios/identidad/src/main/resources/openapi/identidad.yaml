@@ -1109,7 +1109,7 @@ paths:
           description: >-
             Sin ACCESOS_ADMINISTRAR ni USUARIOS_INTERNOS_GESTIONAR, o el rol esta fuera de la lista blanca de los que se
             otorgan a personal interno (PARTICIPANTE, ORGANIZADOR, ANUNCIANTE, SERVICIO_* o de ambito GRUPO): F1.L4.M10
-            (2.2.0), antes 422 AP-CU08-08.
+            (2.3.0), antes 422 AP-CU08-08.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }

@@ -35,6 +35,11 @@ public class ErrorDeNegocio extends ErrorDeDominio {
         return codigo;
     }
 
+    /** El estado HTTP con que sale: 422, la regla incumplida; un {@link ConflictoDeEstado} lo cambia a 409. */
+    public int estadoHttp() {
+        return 422;
+    }
+
     public Map<String, Object> detalle() {
         return detalle;
     }

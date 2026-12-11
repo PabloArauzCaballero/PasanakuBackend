@@ -10,7 +10,6 @@ import bo.aportaya.identidad.infraestructura.RolesYPermisosRepositorio;
 import bo.aportaya.identidad.infraestructura.UsuariosInternosRepositorio;
 import bo.aportaya.identidad.web.generado.modelo.EntradaActualizarUsuarioInterno;
 import bo.aportaya.identidad.web.generado.modelo.EntradaAltaUsuarioInterno;
-import bo.aportaya.identidad.web.generado.modelo.EntradaAsignarRolesUsuarioInterno;
 import bo.aportaya.identidad.web.generado.modelo.PermisoCatalogo;
 import bo.aportaya.identidad.web.generado.modelo.RolCatalogo;
 import bo.aportaya.identidad.web.generado.modelo.UsuarioInternoDetalle;

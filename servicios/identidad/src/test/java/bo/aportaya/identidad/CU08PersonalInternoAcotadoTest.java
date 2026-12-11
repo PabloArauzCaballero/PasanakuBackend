@@ -110,7 +110,8 @@ class CU08PersonalInternoAcotadoTest extends BaseDeGobiernoCU08 {
                     "GRUPO_" + sufijo);
 
             for (UUID rol : new UUID[] {deServicio, participante}) {
-                assertThatThrownBy(() -> asignar(administrador, destino, rol)).isInstanceOf(AccessDeniedException.class);
+                assertThatThrownBy(() -> asignar(administrador, destino, rol))
+                        .isInstanceOf(AccessDeniedException.class);
             }
             assertThatThrownBy(() -> gobierno.asignar(
                             new PedidoDeAsignacion(
@@ -130,7 +131,8 @@ class CU08PersonalInternoAcotadoTest extends BaseDeGobiernoCU08 {
     }
 
     @Test
-    @DisplayName("correcto · un rol de personal interno SI se asigna por el caso de uso vigente (no se rompió lo bueno)")
+    @DisplayName(
+            "Dado un rol de personal interno · Cuando un administrador lo asigna por el caso de uso vigente · Entonces se asigna y no se rompe lo bueno")
     void unRolDelPersonalSiSeAsigna() {
         enTransaccionQueSeDeshace(() -> {
             UUID administrador = operador();

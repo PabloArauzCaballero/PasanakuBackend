@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import bo.aportaya.identidad.aplicacion.CU08DarDeBaja.ResultadoDeBaja;
 import bo.aportaya.identidad.aplicacion.CU08InformeDeAccesos.Pagina;
-import bo.aportaya.identidad.aplicacion.GobiernoDeAccesos.ResultadoDeAsignacion;
 import bo.aportaya.identidad.dominio.InformeDeAccesos.Fila;
 import bo.aportaya.identidad.dominio.InformeDeAccesos.Seccion;
 import bo.aportaya.identidad.web.generado.modelo.EntradaActualizarUsuarioInterno;

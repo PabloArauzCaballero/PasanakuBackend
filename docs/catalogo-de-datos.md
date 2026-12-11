@@ -7691,6 +7691,22 @@ El campo `codigoPublico` existe porque nadie debería mostrar un UUID en pantall
 | `ultimo_error` | TEXT | — | TEXT, opcional. | NINGUNA |
 | `proximo_intento_en` | TIMESTAMPTZ | — | TIMESTAMPTZ, opcional. | NINGUNA |
 
+### `foto_expediente`
+
+**Sistema.** Vive en el esquema `kyc`; la escribe y la lee solo el servicio `kyc` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `verificacion_kyc`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `verificacion_id` | UUID | Referencia por clave foránea a la entidad `verificacion_kyc`. | UUID, obligatoria, referencia a `verificacion_kyc`. | NINGUNA |
+| `usuario_id` | UUID | Referencia al usuario titular de la cuenta o actor principal de la operación. | UUID, obligatoria, índice b-tree. | NINGUNA |
+| `cara` | VARCHAR(20) | Atributo que representa cara en el modelo de `foto_expediente`. | VARCHAR(20), obligatoria. | NINGUNA |
+| `clave_objeto` | VARCHAR(255) | Atributo que representa clave objeto en el modelo de `foto_expediente`. | VARCHAR(255), obligatoria, sensibilidad secreto. | SECRETO |
+| `hash_sha256` | CHAR(64) | Resumen criptográfico SHA-256 para verificación inmutable de sha256. | CHAR(64), obligatoria, sensibilidad derivado. | DERIVADO |
+| `tipo_contenido` | VARCHAR(40) | Atributo que representa tipo contenido en el modelo de `foto_expediente`. | VARCHAR(40), obligatoria. | NINGUNA |
+| `tamano_bytes` | INTEGER | Atributo que representa tamano bytes en el modelo de `foto_expediente`. | INTEGER, obligatoria. | NINGUNA |
+| `capturada_en` | TIMESTAMPTZ | Marca temporal o fecha de capturada en `foto_expediente`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+
 ### `shedlock`
 
 **Qué es.** Bloqueo de trabajos programados entre replicas (ADR-018).
@@ -7716,7 +7732,7 @@ El campo `codigoPublico` existe porque nadie debería mostrar un UUID en pantall
 
 **Casos de uso que la nombran.** CU-01 Registro y apertura de billetera (`listarContratosVigentes`, `registrarUsuario`, `solicitarVerificacionCorreo`, `comprobarVerificacionDeCorreo`, `confirmarVerificacionCorreo`, `registrarDocumentoDelAlta`, `consultarBorradorDelAlta`, `eliminarBorradorDelAlta`, `consultarDisponibilidadDeDocumento`, `guardarBorradorOnboarding`, `verificarTitularidad`) · CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso (`consultarExpedienteDeMedida`, `apelarMedidaDeCuenta`, `resolverApelacionDeMedida`, `decidirMedidaDeCuenta`, `presentarDescargoDeMedida`, `liberarEntregaRetenidaPorMedida`, `registrarNotificacionDeMedida`, `buscarParticipantes`, `abrirFichaDeParticipante`, `consultarMedidaVigente`, `proponerMedidaDeCuenta`, `revelarDatoDeParticipante`)
 
-**Sistema.** Vive en el esquema `kyc`; la escribe y la lee solo el servicio `kyc` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `documento_identidad`.
+**Sistema.** Vive en el esquema `kyc`; la escribe y la lee solo el servicio `kyc` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `documento_identidad`. La referencian `foto_expediente`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|

@@ -87,33 +87,33 @@ public class RevisionRepositorio {
                 .fetchOne(FOTO_EXPEDIENTE.CLAVE_OBJETO);
         if (clave == null)
             clave = switch (cara) {
-                    case "SELFIE" ->
-                        dsl.select(VERIFICACION_KYC.URL_SELFIE)
-                                .from(VERIFICACION_KYC)
-                                .where(VERIFICACION_KYC.ID.eq(verificacionId))
-                                .fetchOne(VERIFICACION_KYC.URL_SELFIE);
-                    case "ANVERSO" ->
-                        dsl.select(DOCUMENTO_IDENTIDAD.URL_ANVERSO)
-                                .from(DOCUMENTO_IDENTIDAD)
-                                .where(DOCUMENTO_IDENTIDAD.USUARIO_ID.eq(usuario))
-                                .fetchOne(DOCUMENTO_IDENTIDAD.URL_ANVERSO);
-                    case "REVERSO" ->
-                        dsl.select(DOCUMENTO_IDENTIDAD.URL_REVERSO)
-                                .from(DOCUMENTO_IDENTIDAD)
-                                .where(DOCUMENTO_IDENTIDAD.USUARIO_ID.eq(usuario))
-                                .fetchOne(DOCUMENTO_IDENTIDAD.URL_REVERSO);
-                    case "PERFIL_IZQUIERDO" ->
-                        dsl.select(VERIFICACION_KYC.URL_PERFIL_IZQUIERDO)
-                                .from(VERIFICACION_KYC)
-                                .where(VERIFICACION_KYC.ID.eq(verificacionId))
-                                .fetchOne(VERIFICACION_KYC.URL_PERFIL_IZQUIERDO);
-                    case "PERFIL_DERECHO" ->
-                        dsl.select(VERIFICACION_KYC.URL_PERFIL_DERECHO)
-                                .from(VERIFICACION_KYC)
-                                .where(VERIFICACION_KYC.ID.eq(verificacionId))
-                                .fetchOne(VERIFICACION_KYC.URL_PERFIL_DERECHO);
-                    default -> throw new ErrorDeDominio("Esa cara no existe: " + cara);
-                };
+                case "SELFIE" ->
+                    dsl.select(VERIFICACION_KYC.URL_SELFIE)
+                            .from(VERIFICACION_KYC)
+                            .where(VERIFICACION_KYC.ID.eq(verificacionId))
+                            .fetchOne(VERIFICACION_KYC.URL_SELFIE);
+                case "ANVERSO" ->
+                    dsl.select(DOCUMENTO_IDENTIDAD.URL_ANVERSO)
+                            .from(DOCUMENTO_IDENTIDAD)
+                            .where(DOCUMENTO_IDENTIDAD.USUARIO_ID.eq(usuario))
+                            .fetchOne(DOCUMENTO_IDENTIDAD.URL_ANVERSO);
+                case "REVERSO" ->
+                    dsl.select(DOCUMENTO_IDENTIDAD.URL_REVERSO)
+                            .from(DOCUMENTO_IDENTIDAD)
+                            .where(DOCUMENTO_IDENTIDAD.USUARIO_ID.eq(usuario))
+                            .fetchOne(DOCUMENTO_IDENTIDAD.URL_REVERSO);
+                case "PERFIL_IZQUIERDO" ->
+                    dsl.select(VERIFICACION_KYC.URL_PERFIL_IZQUIERDO)
+                            .from(VERIFICACION_KYC)
+                            .where(VERIFICACION_KYC.ID.eq(verificacionId))
+                            .fetchOne(VERIFICACION_KYC.URL_PERFIL_IZQUIERDO);
+                case "PERFIL_DERECHO" ->
+                    dsl.select(VERIFICACION_KYC.URL_PERFIL_DERECHO)
+                            .from(VERIFICACION_KYC)
+                            .where(VERIFICACION_KYC.ID.eq(verificacionId))
+                            .fetchOne(VERIFICACION_KYC.URL_PERFIL_DERECHO);
+                default -> throw new ErrorDeDominio("Esa cara no existe: " + cara);
+            };
         // La misma regla que la cola: una clave de relleno no es una foto. Sin esto se
         // le pedia al almacen un objeto que nunca existio y salia un error de almacen
         // donde correspondia decir «todavia no esta cargada».

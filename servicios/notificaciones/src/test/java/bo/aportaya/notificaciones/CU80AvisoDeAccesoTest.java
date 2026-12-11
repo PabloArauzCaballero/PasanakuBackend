@@ -71,9 +71,8 @@ class CU80AvisoDeAccesoTest extends BaseDeNotificaciones {
     }
 
     @Test
-    @DisplayName("F1.L4.M13 · Dado el aviso «alguien intentó abrir una cuenta con tus datos» para su dueño con correo"
-            + " verificado · Cuando notificaciones lo consume · Entonces el dueño recibe UNA notificación sin"
-            + " variables sin resolver, y la segunda entrega del mismo evento no crea otra")
+    @DisplayName(
+            "Dado el aviso «alguien intentó abrir una cuenta con tus datos» para su dueño con correo verificado · Cuando notificaciones lo consume · Entonces el dueño recibe UNA notificación sin variables sin resolver, y la segunda entrega del mismo evento no crea otra")
     void avisoDeAltaAjena() {
         enTransaccionQueSeDeshace(() -> {
             UUID duenio = fixtura.usuario();
@@ -113,11 +112,12 @@ class CU80AvisoDeAccesoTest extends BaseDeNotificaciones {
     }
 
     @Test
-    @DisplayName("F1.L4.M13 · inválido · un tipo notificable fuera de los dos conocidos se rechaza sin consumir")
+    @DisplayName(
+            "Dado un aviso con un tipo notificable fuera de los dos conocidos · Cuando se construye · Entonces se rechaza sin consumir")
     void tipoNotificableDesconocido() {
         UUID duenio = UUID.randomUUID();
-        assertThatThrownBy(() -> new Aviso(
-                        "ALTA", duenio, List.of(duenio), UUID.randomUUID(), "ALTA_CON_DATOS_DE_OTRO"))
+        assertThatThrownBy(
+                        () -> new Aviso("ALTA", duenio, List.of(duenio), UUID.randomUUID(), "ALTA_CON_DATOS_DE_OTRO"))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 

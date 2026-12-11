@@ -150,8 +150,9 @@ class KycPorHttpTest {
         estado = 500;
         respuesta = "{}";
         assertThatThrownBy(() -> adaptador.consultarDocumento(carnet().hashNumero(), "LP", null))
-                .isInstanceOfSatisfying(ErrorDeNegocio.class, e -> assertThat(e.codigo().valor())
-                        .isEqualTo("AP-CU01-13"));
+                .isInstanceOfSatisfying(
+                        ErrorDeNegocio.class,
+                        e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU01-13"));
     }
 
     @Test

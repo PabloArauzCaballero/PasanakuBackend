@@ -20,4 +20,9 @@ public class ConflictoDeEstado extends ErrorDeNegocio {
     public ConflictoDeEstado(CodigoError codigo, String mensaje, Map<String, Object> detalle) {
         super(codigo, mensaje, detalle);
     }
+
+    @Override
+    public int estadoHttp() {
+        return 409;
+    }
 }

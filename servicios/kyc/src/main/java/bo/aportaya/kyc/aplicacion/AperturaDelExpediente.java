@@ -51,7 +51,8 @@ public class AperturaDelExpediente {
             throw documentoDeOtro();
         }
         // F1.L4.M20 · una RECAPTURA con el mismo documento lo reutiliza (vuelve a EN_REVISION, sin fotos vigentes); con
-        // otro documento se guarda uno nuevo. En los dos casos se abre una verificacion NUEVA: la anterior queda intacta.
+        // otro documento se guarda uno nuevo. En los dos casos se abre una verificacion NUEVA: la anterior queda
+        // intacta.
         UUID documentoId = registros
                 .documentoPropio(dsl, usuarioId, documento.hashNumero(), documento.lugarExpedicion())
                 .map(existente -> {

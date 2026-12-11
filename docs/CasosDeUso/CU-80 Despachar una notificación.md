@@ -283,6 +283,14 @@ Entonces el canal pasa a la persona nueva y la anterior queda sin push
 Dado un canal push registrado
 Cuando el emisor consulta el canal verificado de la persona
 Entonces ve el token y, tras la baja, ninguno
+
+Dado el aviso «alguien intentó abrir una cuenta con tus datos» para su dueño con correo verificado
+Cuando notificaciones lo consume
+Entonces el dueño recibe UNA notificación sin variables sin resolver, y la segunda entrega del mismo evento no crea otra
+
+Dado un aviso con un tipo notificable fuera de los dos conocidos
+Cuando se construye
+Entonces se rechaza sin consumir
 ```
 
 ## Ver también

@@ -45,7 +45,7 @@ class CU01DocumentoEnKycTest extends BaseDeCU01 {
 
     @Test
     @DisplayName(
-            "F1.L4.M13 · un documento que ya tiene otra cuenta recibe la respuesta de un alta libre (sin AP-CU01-03): no se crea nada ni se reenvia nada a kyc")
+            "Dado un documento que ya tiene otra cuenta · Cuando otra persona se registra con ese documento · Entonces no se crea nada ni se reenvía nada a kyc")
     void documentoRepetidoNoSeDelata() {
         registrar("+59177130002", "1300002");
         long usuariosAntes = usuariosTotales();

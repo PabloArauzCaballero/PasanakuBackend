@@ -129,7 +129,9 @@ public class AperturaDelAlta {
             // F1.L4.M13: telefono, correo y documento ya registrados NO se rechazan aca: se junta a sus duenos para
             // avisarles y la persona recibe la respuesta de un alta libre (mas abajo, tras las MISMAS validaciones).
             java.util.Set<UUID> duenios = new java.util.LinkedHashSet<>(previos.duenios());
-            registros.usuarioPorTelefono(dsl, entrada.telefonoE164(), incompletoExistente).ifPresent(duenios::add);
+            registros
+                    .usuarioPorTelefono(dsl, entrada.telefonoE164(), incompletoExistente)
+                    .ifPresent(duenios::add);
             boolean correoRepetido = entrada.correo() != null
                     && incompletoExistente == null
                     && registros.correoYaRegistrado(dsl, entrada.correo());
@@ -171,8 +173,10 @@ public class AperturaDelAlta {
                     if (entrada.verificacionCorreoId() == null) {
                         throw new ErrorDeNegocio(CodigoError.de(1, 11), "Confirma tu correo antes de crear la cuenta.");
                     }
-                    verificacionesCorreo.exigirConfirmadaSinVincular(
-                            dsl, entrada.verificacionCorreoId(), entrada.correo(), ahora);
+                    // La MISMA comprobacion que la de un alta de verdad, sin vincular a nadie: con usuario nulo el
+                    // UPDATE es un no-op que solo cuenta la fila si el codigo fue confirmado para ESE correo.
+                    verificacionesCorreo.vincularAlAlta(
+                            dsl, entrada.verificacionCorreoId(), entrada.correo(), null, ahora);
                 }
                 return new Apertura(senuelo(dsl, entrada, ctx, duenios, conDocumento), true);
             }

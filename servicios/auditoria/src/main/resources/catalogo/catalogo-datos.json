@@ -154,11 +154,11 @@
   {
    "nombre": "kyc",
    "descripcion": "KYC y expediente de identidad. Que el expediente de identidad lo revise una persona y que el login no dependa de el.",
-   "tablas": 6,
-   "tablasDeNegocio": 2,
-   "columnas": 72,
-   "relaciones": 1,
-   "appendOnly": 0,
+   "tablas": 7,
+   "tablasDeNegocio": 3,
+   "columnas": 81,
+   "relaciones": 2,
+   "appendOnly": 1,
    "conDatosPersonales": 3,
    "servicio": "kyc"
   },
@@ -64962,6 +64962,134 @@
    "operaciones": []
   },
   {
+   "tabla": "foto_expediente",
+   "esquema": "kyc",
+   "tipo": "NEGOCIO",
+   "modulo": "16",
+   "nombreModulo": "KYC y expediente de identidad",
+   "servicio": "kyc",
+   "appendOnly": true,
+   "negocio": {},
+   "reglas": [],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "verificacion_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "verificacion_kyc",
+     "negocio": "Referencia por clave foránea a la entidad verificacion_kyc.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, referencia a verificacion_kyc.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "kyc"
+    },
+    {
+     "nombre": "usuario_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Referencia al usuario titular de la cuenta o actor principal de la operación.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "cara",
+     "tipo": "VARCHAR(20)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa cara en el modelo de foto_expediente.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(20), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "clave_objeto",
+     "tipo": "VARCHAR(255)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa clave objeto en el modelo de foto_expediente.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(255), obligatoria, sensibilidad secreto.",
+     "sensibilidad": "SECRETO"
+    },
+    {
+     "nombre": "hash_sha256",
+     "tipo": "CHAR(64)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Resumen criptográfico SHA-256 para verificación inmutable de sha256.",
+     "origenNegocio": "convencion",
+     "sistema": "CHAR(64), obligatoria, sensibilidad derivado.",
+     "sensibilidad": "DERIVADO"
+    },
+    {
+     "nombre": "tipo_contenido",
+     "tipo": "VARCHAR(40)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa tipo contenido en el modelo de foto_expediente.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(40), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "tamano_bytes",
+     "tipo": "INTEGER",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa tamano bytes en el modelo de foto_expediente.",
+     "origenNegocio": "convencion",
+     "sistema": "INTEGER, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "capturada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de capturada en foto_expediente.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "verificacion_id",
+      "tabla": "verificacion_kyc",
+      "esquema": "kyc",
+      "columnaDestino": "id",
+      "restriccion": "fk_foto_expediente_verificacion_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     }
+    ],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema kyc; la escribe y la lee solo el servicio kyc (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de verificacion_kyc.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 1,
+    "derivados": 1
+   },
+   "operaciones": []
+  },
+  {
    "tabla": "shedlock",
    "esquema": "kyc",
    "tipo": "INFRAESTRUCTURA",
@@ -65212,9 +65340,20 @@
       "obligatoria": false
      }
     ],
-    "entrantes": []
+    "entrantes": [
+     {
+      "columna": "verificacion_id",
+      "tabla": "foto_expediente",
+      "esquema": "kyc",
+      "columnaDestino": "id",
+      "restriccion": "fk_foto_expediente_verificacion_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     }
+    ]
    },
-   "sistema": "Vive en el esquema kyc; la escribe y la lee solo el servicio kyc (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de documento_identidad.",
+   "sistema": "Vive en el esquema kyc; la escribe y la lee solo el servicio kyc (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de documento_identidad. La referencian foto_expediente.",
    "clasificacion": {
     "personales": 2,
     "financieros": 0,

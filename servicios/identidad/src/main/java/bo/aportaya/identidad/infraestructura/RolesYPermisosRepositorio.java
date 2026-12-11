@@ -3,11 +3,9 @@ package bo.aportaya.identidad.infraestructura;
 import static bo.aportaya.identidad.generado.Tables.PERMISO;
 import static bo.aportaya.identidad.generado.Tables.ROL;
 
-import bo.aportaya.identidad.dominio.RolesParaPersonalInterno;
 import bo.aportaya.identidad.web.generado.modelo.PermisoCatalogo;
 import bo.aportaya.identidad.web.generado.modelo.RolCatalogo;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;

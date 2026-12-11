@@ -4,18 +4,18 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.kyc.aplicacion.AnotarFotoEnExpediente;
+import bo.aportaya.kyc.aplicacion.CU02GuardarFotoDelExpediente.Cara;
 import bo.aportaya.kyc.aplicacion.CU02IniciarVerificacion;
 import bo.aportaya.kyc.dominio.DocumentoDeIdentidad;
-import bo.aportaya.kyc.infraestructura.RegistroRepositorio;
-import bo.aportaya.plataforma.dominio.ConflictoDeEstado;
-import bo.aportaya.plataforma.dominio.Reloj;
-import bo.aportaya.kyc.aplicacion.CU02GuardarFotoDelExpediente.Cara;
 import bo.aportaya.kyc.infraestructura.ExpedienteRepositorio;
+import bo.aportaya.kyc.infraestructura.RegistroRepositorio;
 import bo.aportaya.plataforma.archivos.ArchivoGuardado;
 import bo.aportaya.plataforma.archivos.ClaveObjeto;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
+import bo.aportaya.plataforma.dominio.ConflictoDeEstado;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.pruebas.BaseDePrueba;
 import java.util.UUID;
 import javax.sql.DataSource;
@@ -185,11 +185,8 @@ class CUEvidenciaInmutableTest {
         // Sigue rechazando fotos sobre la rechazada (409) hasta que se abra la nueva.
         assertThatThrownBy(() -> subir(usuario, Cara.SELFIE)).isInstanceOf(ConflictoDeEstado.class);
 
-        var iniciar = new CU02IniciarVerificacion(
-                new Datos(dsl),
-                new RegistroRepositorio(),
-                apertura(),
-                Reloj.delSistema());
+        var iniciar =
+                new CU02IniciarVerificacion(new Datos(dsl), new RegistroRepositorio(), apertura(), Reloj.delSistema());
         UUID nueva = transaccion.execute(e -> iniciar.ejecutar(
                 usuario, carnetNuevo(), "cifrado", UUID.randomUUID().toString()));
 
@@ -216,15 +213,9 @@ class CUEvidenciaInmutableTest {
             UUID usuario = ExpedientesDePrueba.usuario();
             ExpedientesDePrueba.expediente(usuario, estado, true);
             var iniciar = new CU02IniciarVerificacion(
-                    new Datos(dsl),
-                    new RegistroRepositorio(),
-                    apertura(),
-                    Reloj.delSistema());
+                    new Datos(dsl), new RegistroRepositorio(), apertura(), Reloj.delSistema());
             assertThatThrownBy(() -> transaccion.execute(e -> iniciar.ejecutar(
-                            usuario,
-                            carnetNuevo(),
-                            "cifrado",
-                            UUID.randomUUID().toString())))
+                            usuario, carnetNuevo(), "cifrado", UUID.randomUUID().toString())))
                     .isInstanceOfSatisfying(
                             ErrorDeNegocio.class, e -> assertThat(e.codigo()).isEqualTo(CodigoError.de(1, 12)));
         }

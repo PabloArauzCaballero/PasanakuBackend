@@ -31,7 +31,7 @@ class CU01CuentaYaExisteTest extends BaseDeCU01 {
 
     @Test
     @DisplayName(
-            "correcto · Dado un telefono que ya tiene cuenta · Cuando otra persona se registra con ese telefono · Entonces recibe la respuesta de un alta libre, no se crea nada y el dueño recibe su aviso")
+            "Dado un telefono que ya tiene cuenta · Cuando otra persona se registra con ese telefono · Entonces recibe la respuesta de un alta libre, no se crea nada y el dueño recibe su aviso")
     void telefonoQueYaTieneCuenta() {
         var duenio = registrar("+59177000033", "3333331");
         var libre = registrar("+59177000034", "3333334");
@@ -43,7 +43,9 @@ class CU01CuentaYaExisteTest extends BaseDeCU01 {
 
         assertThat(repetida.estado()).isEqualTo(libre.estado());
         assertThat(repetida.usuarioId()).isNotNull().isNotEqualTo(duenio.usuarioId());
-        assertThat(existeUsuario(repetida.usuarioId())).as("el id devuelto no existe: no se abrio nada").isFalse();
+        assertThat(existeUsuario(repetida.usuarioId()))
+                .as("el id devuelto no existe: no se abrio nada")
+                .isFalse();
         assertThat(usuariosTotales()).isEqualTo(usuariosAntes);
         assertThat(eventosDeTipo("identidad.usuario_registrado")).isEqualTo(registradosAntes);
         assertThat(avisosDe(duenio.usuarioId())).isEqualTo(avisosAntes + 1);
@@ -54,11 +56,11 @@ class CU01CuentaYaExisteTest extends BaseDeCU01 {
 
     @Test
     @DisplayName(
-            "correcto · Dado un correo que ya tiene cuenta · Cuando otra persona se registra con ese correo · Entonces recibe la respuesta de un alta libre y el dueño recibe su aviso")
+            "Dado un correo que ya tiene cuenta · Cuando otra persona se registra con ese correo · Entonces recibe la respuesta de un alta libre y el dueño recibe su aviso")
     void correoQueYaTieneCuenta() {
         var primera = entrada("+59177000031", "3131313", true, true);
-        SalidaRegistro duenio =
-                transaccion.execute(e -> registrarUsuario.ejecutar(conCorreo(primera, "repetido@ejemplo.test"), contexto()));
+        SalidaRegistro duenio = transaccion.execute(
+                e -> registrarUsuario.ejecutar(conCorreo(primera, "repetido@ejemplo.test"), contexto()));
         long usuariosAntes = usuariosTotales();
         long avisosAntes = avisosDe(duenio.usuarioId());
 
@@ -73,7 +75,7 @@ class CU01CuentaYaExisteTest extends BaseDeCU01 {
 
     @Test
     @DisplayName(
-            "correcto · Dado un documento que ya tiene cuenta · Cuando otra persona se registra con ese documento · Entonces recibe la respuesta de un alta libre y el dueño del documento recibe su aviso")
+            "Dado un documento que ya tiene cuenta · Cuando otra persona se registra con ese documento · Entonces recibe la respuesta de un alta libre y el dueño del documento recibe su aviso")
     void documentoQueYaTieneCuenta() {
         var duenio = registrar("+59177000035", "3535351");
         long usuariosAntes = usuariosTotales();
@@ -84,13 +86,15 @@ class CU01CuentaYaExisteTest extends BaseDeCU01 {
         assertThat(repetida.estado()).isEqualTo(duenio.estado());
         assertThat(existeUsuario(repetida.usuarioId())).isFalse();
         assertThat(usuariosTotales()).isEqualTo(usuariosAntes);
-        assertThat(kyc.tieneDocumentoDe(repetida.usuarioId())).as("kyc no recibe nada del señuelo").isFalse();
+        assertThat(kyc.tieneDocumentoDe(repetida.usuarioId()))
+                .as("kyc no recibe nada del señuelo")
+                .isFalse();
         assertThat(avisosDe(duenio.usuarioId())).isEqualTo(avisosAntes + 1);
     }
 
     @Test
     @DisplayName(
-            "limite · Dado un dueño al que ya se le avisó el tope del día · Cuando se insiste con su teléfono · Entonces no recibe más avisos y la respuesta es la misma")
+            "Dado un dueño al que ya se le avisó el tope del día · Cuando se insiste con su teléfono · Entonces no recibe más avisos y la respuesta es la misma")
     void elAvisoTieneTopePorDia() {
         var duenio = registrar("+59177000037", "3737371");
         long antes = avisosDe(duenio.usuarioId());
@@ -104,35 +108,40 @@ class CU01CuentaYaExisteTest extends BaseDeCU01 {
 
     @Test
     @DisplayName(
-            "invalido · Las mismas validaciones corren con el dato ya registrado: una clave rechazada o un contrato sin aceptar fallan igual que con un dato libre, para que el error no delate la cuenta")
+            "Dado un telefono ya registrado · Cuando la clave es corta o falta el contrato o la licencia · Entonces fallan igual que con un dato libre, para que el error no delate la cuenta")
     void lasValidacionesCorrenIgualConUnDatoRegistrado() {
         registrar("+59177000038", "3838381");
 
         assertThatThrownBy(() -> registrarConClave("+59177000038", "3838382", "corta".toCharArray()))
-                .isInstanceOfSatisfying(ErrorDeNegocio.class, e -> assertThat(e.codigo().valor())
-                        .isEqualTo("AP-CU01-06"));
+                .isInstanceOfSatisfying(
+                        ErrorDeNegocio.class,
+                        e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU01-06"));
         assertThatThrownBy(() -> registrarSinContrato("+59177000038", "3838383"))
-                .isInstanceOfSatisfying(ErrorDeNegocio.class, e -> assertThat(e.codigo().valor())
-                        .isEqualTo("AP-CU01-04"));
+                .isInstanceOfSatisfying(
+                        ErrorDeNegocio.class,
+                        e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU01-04"));
         assertThatThrownBy(() -> registrarSinLicencia("+59177000038", "3838384"))
-                .isInstanceOfSatisfying(ErrorDeNegocio.class, e -> assertThat(e.codigo().valor())
-                        .isEqualTo("AP-CU01-05"));
+                .isInstanceOfSatisfying(
+                        ErrorDeNegocio.class,
+                        e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU01-05"));
         assertThatThrownBy(() -> registrarConClave("+59177000039", "3838381", "corta".toCharArray()))
-                .isInstanceOfSatisfying(ErrorDeNegocio.class, e -> assertThat(e.codigo().valor())
-                        .isEqualTo("AP-CU01-06"));
+                .isInstanceOfSatisfying(
+                        ErrorDeNegocio.class,
+                        e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU01-06"));
     }
 
     @Test
     @DisplayName(
-            "invalido · Dado que kyc no responde · Cuando el documento llega, entonces AP-CU01-13 igual que con un documento libre (no se adivina el dato)")
+            "Dado que kyc no responde · Cuando llega un documento libre o ya registrado · Entonces AP-CU01-13 en los dos casos y no se adivina el dato")
     void kycCaidoFallaIgualConDocumentoLibreYRegistrado() {
         registrar("+59177000040", "4040401");
         kyc.caerse();
         try {
             for (String documento : new String[] {"4040401", "4040402"}) {
                 assertThatThrownBy(() -> registrar("+59177000041", documento))
-                        .isInstanceOfSatisfying(ErrorDeNegocio.class, e -> assertThat(e.codigo().valor())
-                                .isEqualTo("AP-CU01-13"));
+                        .isInstanceOfSatisfying(
+                                ErrorDeNegocio.class,
+                                e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU01-13"));
             }
         } finally {
             kyc.reponer();
@@ -144,7 +153,8 @@ class CU01CuentaYaExisteTest extends BaseDeCU01 {
      * tardan lo mismo dentro de un margen declarado de 250 ms. Medicion pegada en la evidencia.
      */
     @Test
-    @DisplayName("tiempo · el alta con un dato registrado y la de un dato libre tardan lo mismo, dentro de 250 ms")
+    @DisplayName(
+            "Dado un dato ya registrado y uno libre · Cuando se mide el tiempo de la respuesta del alta · Entonces tardan lo mismo, dentro de 250 ms")
     void elTiempoDeLaRespuestaEsElMismo() {
         var conPiso = new CU01RegistrarUsuario(
                 new AperturaDelAlta(
@@ -168,10 +178,10 @@ class CU01CuentaYaExisteTest extends BaseDeCU01 {
         long[] repetidos = new long[5];
         for (int i = 0; i < 5; i++) {
             final int n = i;
-            libres[i] = medirMs(() -> transaccion.execute(e -> conPiso.ejecutar(
-                    entrada("+5917700" + (5000 + n), "50" + (5000 + n), true, true), contexto())));
-            repetidos[i] = medirMs(() -> transaccion.execute(e -> conPiso.ejecutar(
-                    entrada("+59177000042", "60" + (6000 + n), true, true), contexto())));
+            libres[i] = medirMs(() -> transaccion.execute(e ->
+                    conPiso.ejecutar(entrada("+5917700" + (5000 + n), "50" + (5000 + n), true, true), contexto())));
+            repetidos[i] = medirMs(() -> transaccion.execute(
+                    e -> conPiso.ejecutar(entrada("+59177000042", "60" + (6000 + n), true, true), contexto())));
         }
         double mediaLibre = media(libres);
         double mediaRepetido = media(repetidos);
@@ -193,7 +203,9 @@ class CU01CuentaYaExisteTest extends BaseDeCU01 {
     }
 
     private boolean existeUsuario(UUID id) {
-        return dsl.fetchExists(org.jooq.impl.DSL.table("identidad.usuario"), org.jooq.impl.DSL.field("id").eq(id));
+        return dsl.fetchExists(
+                org.jooq.impl.DSL.table("identidad.usuario"),
+                org.jooq.impl.DSL.field("id").eq(id));
     }
 
     private long avisosDe(UUID usuarioId) {

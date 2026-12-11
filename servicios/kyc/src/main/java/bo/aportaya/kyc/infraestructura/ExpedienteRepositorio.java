@@ -69,7 +69,7 @@ public class ExpedienteRepositorio {
     }
 
     private void anotar(DSLContext dsl, UUID usuarioId, String cara, ArchivoGuardado archivo, boolean guardarHash) {
-        boolean deDocumento = cara.equals("ANVERSO") || cara.equals("REVERSO");
+        boolean delPapel = cara.equals("ANVERSO") || cara.equals("REVERSO");
         UUID verificacion = dsl.select(VERIFICACION_KYC.ID)
                 .from(VERIFICACION_KYC)
                 .where(VERIFICACION_KYC.USUARIO_ID.eq(usuarioId))
@@ -78,7 +78,7 @@ public class ExpedienteRepositorio {
                 .fetchOne(VERIFICACION_KYC.ID);
         if (verificacion == null) {
             throw new ErrorDeDominio(
-                    deDocumento
+                    delPapel
                             ? "Todavia no hay un documento cargado para esa persona"
                             : "Todavia no hay un expediente abierto para esa persona");
         }
@@ -115,7 +115,7 @@ public class ExpedienteRepositorio {
                 .from(VERIFICACION_KYC)
                 .where(VERIFICACION_KYC.ID.eq(verificacion).and(VERIFICACION_KYC.ESTADO.in(ABIERTOS))));
         int puntero;
-        if (deDocumento) {
+        if (delPapel) {
             var paso = dsl.update(DOCUMENTO_IDENTIDAD)
                     .set(
                             cara.equals("ANVERSO") ? DOCUMENTO_IDENTIDAD.URL_ANVERSO : DOCUMENTO_IDENTIDAD.URL_REVERSO,
@@ -138,18 +138,19 @@ public class ExpedienteRepositorio {
                     .and(abierta)
                     .execute();
         } else {
-            var columna = switch (cara) {
-                case "SELFIE" -> VERIFICACION_KYC.URL_SELFIE;
-                case "PERFIL_IZQUIERDO" -> VERIFICACION_KYC.URL_PERFIL_IZQUIERDO;
-                default -> VERIFICACION_KYC.URL_PERFIL_DERECHO;
-            };
+            var columna =
+                    switch (cara) {
+                        case "SELFIE" -> VERIFICACION_KYC.URL_SELFIE;
+                        case "PERFIL_IZQUIERDO" -> VERIFICACION_KYC.URL_PERFIL_IZQUIERDO;
+                        default -> VERIFICACION_KYC.URL_PERFIL_DERECHO;
+                    };
             puntero = dsl.update(VERIFICACION_KYC)
                     .set(columna, archivo.clave().toString())
                     .where(VERIFICACION_KYC.ID.eq(verificacion).and(VERIFICACION_KYC.ESTADO.in(ABIERTOS)))
                     .execute();
         }
         if (puntero == 0) {
-            if (deDocumento) {
+            if (delPapel) {
                 throw new ErrorDeDominio("Todavia no hay un documento cargado para esa persona");
             }
             throw yaResuelto();

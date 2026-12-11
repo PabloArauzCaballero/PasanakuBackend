@@ -38,7 +38,10 @@ public class AvisarAlDuenioDelCorreo {
     @Transactional
     public void avisar(String correo, ContextoSesion ctx) {
         datos.conContexto(ctx, dsl -> {
-            registros.usuarioPorCorreo(dsl, correo).ifPresent(duenio -> avisos.avisar(dsl, duenio, UUID.fromString(ctx.traza().id())));
+            registros
+                    .usuarioPorCorreo(dsl, correo)
+                    .ifPresent(duenio -> avisos.avisar(
+                            dsl, duenio, UUID.fromString(ctx.traza().id())));
             return null;
         });
     }

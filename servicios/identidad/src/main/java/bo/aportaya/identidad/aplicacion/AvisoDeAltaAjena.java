@@ -26,6 +26,9 @@ import org.jooq.DSLContext;
 public final class AvisoDeAltaAjena {
 
     static final String VERSION = "1";
+    /** El NOMBRE del canal, no una direccion: la direccion la resuelve notificaciones (como en BitacoraDeCuenta). */
+    static final String CANAL_DEL_AVISO = "CORREO";
+
     public static final String EVENTO_NOTIFICABLE = "ALTA_CON_TUS_DATOS_INTENTADA";
     static final String OPERACION_DEL_TOPE = "AVISO_ALTA_AJENA";
 
@@ -70,13 +73,20 @@ public final class AvisoDeAltaAjena {
                         "usuario",
                         duenio,
                         Map.of(
-                                "version", VERSION,
-                                "eventoNotificable", EVENTO_NOTIFICABLE,
-                                "eventoOrigen", "identidad.alta_ajena_intentada",
-                                "accion", EVENTO_NOTIFICABLE,
-                                "afectadoId", duenio.toString(),
-                                "canal", "CORREO",
-                                "destinatarios", List.of(duenio.toString())),
+                                "version",
+                                VERSION,
+                                "eventoNotificable",
+                                EVENTO_NOTIFICABLE,
+                                "eventoOrigen",
+                                "identidad.alta_ajena_intentada",
+                                "accion",
+                                EVENTO_NOTIFICABLE,
+                                "afectadoId",
+                                duenio.toString(),
+                                "canal",
+                                CANAL_DEL_AVISO,
+                                "destinatarios",
+                                List.of(duenio.toString())),
                         correlacion));
         return true;
     }
