@@ -17,7 +17,7 @@ CREATE TABLE IF NOT EXISTS kyc.foto_expediente (
   CONSTRAINT ck_foto_expediente_tamano_bytes CHECK (tamano_bytes > 0)
 );
 
-COMMENT ON TABLE kyc.foto_expediente IS 'Módulo 16 — KYC y expediente de identidad. [append-only] Que el expediente de identidad lo revise una persona y que el login no dependa de el';
+COMMENT ON TABLE kyc.foto_expediente IS 'Módulo 16 — KYC y expediente de identidad. [append-only] Cada foto que una persona sube a su expediente de identidad (anverso, reverso, selfie o perfiles de la prueba de vida): la clave del objeto guardado, su hash y la verificación sobre la que se capturó. Es una fila que se agrega y no se toca.';
 COMMENT ON COLUMN kyc.foto_expediente.id IS 'Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.';
 COMMENT ON COLUMN kyc.foto_expediente.verificacion_id IS 'FK';
 COMMENT ON COLUMN kyc.foto_expediente.usuario_id IS 'IDX, ref. logica a identidad.usuario (98.1.1)';
