@@ -238,10 +238,28 @@ class CU04FactorPorCorreoDeOperadorTest extends BaseDeCU04 {
         ingresar(encendido, op, Optional.of(enviadosA(op.correo()).get(0).codigo()));
         assertThat(sesionesDe(op.id())).isEqualTo(1);
 
-        String rechazo = rechazaLaBase("INSERT INTO identidad.sesion (usuario_id, dispositivo_id, iniciada_en, "
-                + "ultima_actividad_en, expira_en, ip_origen) SELECT usuario_id, dispositivo_id, now(), now(), "
-                + "now() + interval '1 hour', '127.0.0.1'::inet FROM identidad.sesion WHERE usuario_id = '"
-                + op.id() + "'");
+        String rechazo;
+        try {
+            transaccion.execute(estado -> {
+                dsl.execute(
+                        """
+                        INSERT INTO identidad.sesion (usuario_id, dispositivo_id, iniciada_en, ultima_actividad_en,
+                                                      expira_en, ip_origen)
+                        SELECT usuario_id, dispositivo_id, now(), now(), now() + interval '1 hour', '127.0.0.1'::inet
+                          FROM identidad.sesion WHERE usuario_id = ?
+                        """,
+                        op.id());
+                estado.setRollbackOnly();
+                return null;
+            });
+            rechazo = "";
+        } catch (RuntimeException e) {
+            Throwable raiz = e;
+            while (raiz.getCause() != null && raiz.getCause() != raiz) {
+                raiz = raiz.getCause();
+            }
+            rechazo = String.valueOf(raiz.getMessage());
+        }
 
         assertThat(rechazo).contains("R-SEG-10");
     }
