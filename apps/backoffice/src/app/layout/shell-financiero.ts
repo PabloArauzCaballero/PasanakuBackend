@@ -64,7 +64,7 @@ const ANGOSTO = '(max-width: 64rem)'
           <!-- Una sola línea: «Operación › Desembolsos». El título grande vive en la cabecera de la pantalla; acá no se repite. -->
           @if (migas().length > 1) { <ap-migas class="migas" [migas]="migasVisibles()" (navegar)="ir($event)" /> }
           <p class="titulo-vista" [class.solo-angosto]="migas().length > 1">{{ tituloDeVista() }}</p>
-          @if (explicador.texto(); as texto) { <ap-nota-de-la-vista [texto]="texto" /> }
+          <ap-nota-de-la-vista [texto]="explicador.texto()" />
         </div>
         <ap-buscador-global class="buscador" />
         <!-- En el celular el lanzador vive en el cajón del menú: la cabecera no tiene lugar para su texto. -->
