@@ -80,6 +80,9 @@ for (const viewport of VIEWPORTS) {
       const alturas = await page.locator('ap-vista-general > ap-seccion-clave-valor').evaluateAll((els) =>
         els.map((e) => ({ top: Math.round(e.getBoundingClientRect().top), alto: Math.round(e.getBoundingClientRect().height) })))
       test.info().annotations.push({ type: 'alturas', description: JSON.stringify(alturas) })
+      // Cards sharing a row (same top) must be equally tall.
+      const porFila = Object.groupBy(alturas, (a) => String(a.top))
+      for (const fila of Object.values(porFila)) expect(new Set(fila!.map((a) => a.alto)).size).toBe(1)
       await captura(page, 'catalogo-vista-general', viewport, tema, true)
       expect(errores).toEqual([])
     })
