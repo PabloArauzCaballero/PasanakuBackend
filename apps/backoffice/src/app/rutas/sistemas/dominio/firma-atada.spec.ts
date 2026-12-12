@@ -2,7 +2,7 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http'
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing'
 import { provideZonelessChangeDetection } from '@angular/core'
 import { TestBed } from '@angular/core/testing'
-import { of, throwError } from 'rxjs'
+import { of, throwError, type Observable } from 'rxjs'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ErrorTraducido } from '../../../nucleo/errores'
 import { erroresInterceptor } from '../../../nucleo/errores.interceptor'
@@ -32,7 +32,7 @@ describe('FirmaAtada · step-up en dos pasos', () => {
   afterEach(() => http.verify())
 
   const abrirCon = (tipoDeFactor: string, id = 'd1') => http.expectOne(`${GW}/sesiones/desafios`).flush({ desafioId: id, expiraEn: VENCE, tipoDeFactor })
-  const firmar = (op = vi.fn((_e: string) => of<unknown>('ok'))) => {
+  const firmar = (op = vi.fn<(e: string) => Observable<unknown>>(() => of('ok'))) => {
     const salida = { valor: undefined as unknown, error: undefined as unknown }
     firma.firmar(ATADURA, op).subscribe({ next: (v) => (salida.valor = v), error: (e) => (salida.error = e) })
     return { op, salida }
@@ -75,7 +75,7 @@ describe('FirmaAtada · step-up en dos pasos', () => {
 
   it('límite: sin respuesta conserva la evidencia y el reintento no abre otro desafío', () => {
     firma.escribir('123456')
-    const op = vi.fn((_e: string) => of<unknown>('ok')).mockReturnValueOnce(throwError(() => ({ estado: 503 }))).mockReturnValue(of('ok'))
+    const op = vi.fn<(e: string) => Observable<unknown>>(() => of('ok')).mockReturnValueOnce(throwError(() => ({ estado: 503 }))).mockReturnValue(of('ok'))
     const { salida } = firmar(op)
     abrirCon('TOTP')
     http.expectOne(`${GW}/sesiones/desafios/d1/verificacion`).flush({ evidencia: EVIDENCIA, expiraEn: VENCE, jti: 'j' })
