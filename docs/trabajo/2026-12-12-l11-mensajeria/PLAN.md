@@ -36,54 +36,61 @@
 mientras está PENDIENTE o RECHAZADA, CU-80 no la usa.
 **DoD:** `./gradlew :servicios:notificaciones:test --tests '*Plantilla*'` en verde contra Postgres real · deriva del
 esquema en verde · matriz 401/403.
-**Estado:** TODO
+**Estado:** HECHO
 
 ### H1.S1 — Esquema
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Columnas `estado_revision`, `propuesta_por`, `revisada_por`, `revisada_en`, `motivo_rechazo`, `clave_idempotencia` en `version_plantilla` (modelo + COLUMNAS_AGREGADAS) | el SQL regenerado las trae con `ADD COLUMN IF NOT EXISTS` y CHECK | `python scripts/generar_ddl.py` + diff de `sql/` | TODO |
+| H1.S1.M1 | Columnas `estado_revision`, `propuesta_por`, `revisada_por`, `revisada_en`, `motivo_rechazo`, `clave_idempotencia` en `version_plantilla` (modelo + COLUMNAS_AGREGADAS) | el SQL regenerado las trae con `ADD COLUMN IF NOT EXISTS` y CHECK | `python scripts/generar_ddl.py` + diff de `sql/` | HECHO |
 
 ### H1.S2 — Contrato y casos de uso
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | Contrato: `proponerPlantilla`, `proponerVersionDePlantilla`, `verVersionDePlantilla`, `aprobarVersionDePlantilla`, `rechazarVersionDePlantilla`, `estadoDeLaMensajeria`, `darDeAltaProveedorDeMensajeria`; `PlantillaEnLista.estadoRevision` opcional | el generador produce la interfaz | `./gradlew generateOpenApiClients` exit 0 | TODO |
-| H1.S2.M2 | CU-80 solo renderiza versiones aprobadas (o de antes del flujo) | una PENDIENTE no sale | test `CU80PlantillasRevisionTest` | TODO |
-| H1.S2.M3 | Proponer plantilla / versión (idempotente) | 201 + PENDIENTE; misma clave → mismo id | test | TODO |
-| H1.S2.M4 | Aprobar / rechazar con cuatro ojos y precondición en la escritura | mismo operador → 409; dos aprobaciones → una gana | test | TODO |
-| H1.S2.M5 | Matriz de autorización negativa | sin token 401, sin permiso 403 | `PlantillasConAprobacionWebTest` | TODO |
+| H1.S2.M1 | Contrato: `proponerPlantilla`, `proponerVersionDePlantilla`, `verVersionDePlantilla`, `aprobarVersionDePlantilla`, `rechazarVersionDePlantilla`, `estadoDeLaMensajeria`, `darDeAltaProveedorDeMensajeria`; `PlantillaEnLista.estadoRevision` opcional | el generador produce la interfaz | `./gradlew generateOpenApiClients` exit 0 | HECHO |
+| H1.S2.M2 | CU-80 solo renderiza versiones aprobadas (o de antes del flujo) | una PENDIENTE no sale | test `CU80PlantillasRevisionTest` | HECHO |
+| H1.S2.M3 | Proponer plantilla / versión (idempotente) | 201 + PENDIENTE; misma clave → mismo id | test | HECHO |
+| H1.S2.M4 | Aprobar / rechazar con cuatro ojos y precondición en la escritura | mismo operador → 409; dos aprobaciones → una gana | test | HECHO |
+| H1.S2.M5 | Matriz de autorización negativa | sin token 401, sin permiso 403 | `PlantillasConAprobacionWebTest` | HECHO |
 
 ## H2 — Backend: estado de la mensajería y alta de proveedor
 **CA:** Dado el despachador apagado y el correo simulado, cuando Mensajería consulta el estado entonces recibe
 `despachoHabilitado=false` y CORREO=`SIMULADO`; un canal sin proveedor sale `SIN_CONFIGURAR`. Dar de alta un proveedor
 crea la fila inactiva; un código repetido → 409.
 **DoD:** tests en verde contra Postgres real.
-**Estado:** TODO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | `estadoDeLaMensajeria` por canal (SIN_CONFIGURAR / SIMULADO / INACTIVO / ACTIVO) + despacho | valores según config y filas | test `EstadoDeLaMensajeriaTest` | TODO |
-| H2.S1.M2 | `darDeAltaProveedorDeMensajeria` | fila inactiva; repetido 409; secreto con forma de valor 400 | test `AltaDeProveedorTest` | TODO |
+| H2.S1.M1 | `estadoDeLaMensajeria` por canal (SIN_CONFIGURAR / SIMULADO / INACTIVO / ACTIVO) + despacho | valores según config y filas | test `EstadoDeLaMensajeriaTest` | HECHO |
+| H2.S1.M2 | `darDeAltaProveedorDeMensajeria` | fila inactiva; repetido 409; secreto con forma de valor 400 | test `AltaDeProveedorTest` | HECHO |
 
 ## H3 — Backoffice
 **CA:** Mensajería muestra el estado por canal con texto accionable y sin «no disponible»; tiene «Nueva plantilla»,
 «Nueva versión» y «Revisar» (aprobar/rechazar) con los cuatro estados de red; Sistemas → Proveedores tiene «Dar de alta».
 **DoD:** typecheck + specs del carril en verde · `python scripts/verificar_frontend.py backoffice` · capturas claro/oscuro.
-**Estado:** TODO
+**Estado:** A MEDIAS (capturas tomadas contra dobles de la API, no contra el backend real; ver REPORTE)
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | Panel de estado de la mensajería | estados reales por canal | spec | TODO |
-| H3.S1.M2 | Reemplazar «no disponible» en tablas de plantillas y envíos | ninguna celda dice «no disponible» | spec + grep | TODO |
-| H3.S2.M1 | Formulario proponer plantilla / versión | 201 → aviso PENDIENTE; error de servidor al campo | spec | TODO |
-| H3.S2.M2 | Revisión: ver texto, aprobar, rechazar con motivo | 409 MISMO_PROPONENTE legible | spec | TODO |
-| H3.S3.M1 | Alta de proveedor en Sistemas → Proveedores | formulario + recarga del listado | spec | TODO |
-| H3.S4.M1 | Prueba visual claro/oscuro, 3 viewports | capturas mirabas | Playwright | TODO |
+| H3.S1.M1 | Panel de estado de la mensajería | estados reales por canal | spec | HECHO |
+| H3.S1.M2 | Reemplazar «no disponible» en tablas de plantillas y envíos | ninguna celda dice «no disponible» | spec + grep | HECHO |
+| H3.S2.M1 | Formulario proponer plantilla / versión | 201 → aviso PENDIENTE; error de servidor al campo | spec | HECHO |
+| H3.S2.M2 | Revisión: ver texto, aprobar, rechazar con motivo | 409 MISMO_PROPONENTE legible | spec | HECHO |
+| H3.S3.M1 | Alta de proveedor en Sistemas → Proveedores | formulario + recarga del listado | spec | HECHO |
+| H3.S4.M1 | Prueba visual claro/oscuro, 3 viewports | capturas mirabas | Playwright | A MEDIAS |
 
 ## H4 — Cierre
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H4.S1.M1 | Regresión de notificaciones | suite verde | `./gradlew :servicios:notificaciones:test` | TODO |
-| H4.S1.M2 | REPORTE.md + PR listo | reporte con 3 secciones | `report_gate` | TODO |
+| H4.S1.M1 | Regresión de notificaciones | suite verde | `./gradlew :servicios:notificaciones:test` | HECHO |
+| H4.S1.M2 | REPORTE.md + PR listo | reporte con 3 secciones | `report_gate` | HECHO |
+
+## Registro de avance
+- 2026-12-12: H1, H2 y H4.S1.M1 cerrados con evidencia en `evidencia/`. H3 escrito por un subagente (lote disjunto
+  `apps/backoffice`), re-verificado por la sesión principal (typecheck 0, 46 tests, verificador OK). H3.S4.M1 queda
+  A MEDIAS: la prueba visual corrió contra dobles de Playwright, no contra `notificaciones` real.
+- Desvío: se agregaron escenarios gherkin a `docs/CasosDeUso/CU-80*.md` y `CU-83*.md` (lo exige `verificar_criterios.py`)
+  y se regeneró el catálogo de datos (`docs/catalogo-de-datos.md`, `servicios/auditoria/.../catalogo-datos.json`).
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
