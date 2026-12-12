@@ -56,13 +56,13 @@ respuesta, queda no aceptado con un código estable y CU-83 lo reintenta.
 **CA:** Dado identidad fuera del perfil local, cuando `URL_BACKOFFICE` está vacía, no es http(s) o apunta a localhost,
 entonces no arranca y el mensaje nombra la variable; en local sin valor usa `http://localhost:4200`.
 **DoD:** `./gradlew :servicios:identidad:test` verde con la prueba nueva.
-**Estado:** TODO
+**Estado:** HECHO
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | `application.yml`: `url-backoffice: ${URL_BACKOFFICE:}` y valor de desarrollo solo en el perfil `local` | grep del yml | `grep -n url-backoffice` | TODO |
-| H2.S1.M2 | `EmisorDeInvitaciones` valida al construir (vacía / no http(s) / localhost fuera de local) | Prueba unitaria: 3 inválidos fallan, válida pasa, local admite localhost | `--tests '*UrlDelBackoffice*'` verde | TODO |
-| H2.S1.M3 | Compose: `URL_BACKOFFICE: "${URL_BACKOFFICE}"` (sin omisión) en identidad | El generador la declara en identidad | `grep URL_BACKOFFICE docker-compose.coolify.yml` | TODO |
+| H2.S1.M1 | `application.yml`: `url-backoffice: ${URL_BACKOFFICE:}` y valor de desarrollo solo en el perfil `local` | grep del yml | `grep -n url-backoffice` | HECHO (evidencia/H2-url-backoffice.txt) |
+| H2.S1.M2 | `EmisorDeInvitaciones` valida al construir (vacía / no http(s) / localhost fuera de local) | Prueba unitaria: 3 inválidos fallan, válida pasa, local admite localhost | `--tests '*UrlDelBackoffice*'` verde | HECHO (evidencia/H2-url-backoffice.txt) |
+| H2.S1.M3 | Compose: `URL_BACKOFFICE: "${URL_BACKOFFICE}"` (sin omisión) en identidad | El generador la declara en identidad | `grep URL_BACKOFFICE docker-compose.coolify.yml` | HECHO (evidencia/H3-compose.txt) |
 
 ## H3 — Prometheus + Collector OTel en el stack de Coolify
 **CA:** Dado el compose de Coolify, cuando se despliega, entonces existen `otel-collector` y `prometheus` en la red
@@ -71,24 +71,24 @@ interna, los servicios exportan métricas por OTLP (`METRICAS_OTLP_HABILITADAS=t
 nombres en ese Prometheus.
 **DoD:** `docker compose config` válido · ensayo real Collector 0.115.1 + Prometheus v3.1.0 con métricas empujadas por
 Micrometer OTLP real → consulta `/api/v1/query` de las cuatro series con salida pegada.
-**Estado:** TODO
+**Estado:** HECHO (ensayo local con las mismas imágenes y configs; el despliegue en Coolify no se ejecutó)
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | `otel-collector.coolify.yml` (solo métricas, con la misma redacción) | El Collector arranca con esa config | `docker run ... --config` + log "Everything is ready" | TODO |
-| H3.S1.M2 | Generador: servicios `otel-collector` y `prometheus` en el compose Coolify; `PROMETHEUS_URL` y `METRICAS_OTLP_HABILITADAS` por omisión `http://prometheus:9090` / `true` | `docker compose -f docker-compose.coolify.yml config -q` sale 0 | salida | TODO |
-| H3.S1.M3 | Verificar nombres `aportaya_outbox_*` de punta a punta | Las 4 series responden en Prometheus | salida de las consultas en `evidencia/` | TODO |
+| H3.S1.M1 | `otel-collector.coolify.yml` (solo métricas, con la misma redacción) | El Collector arranca con esa config | `docker run ... --config` + log "Everything is ready" | HECHO (evidencia/H3-metricas-outbox.txt) |
+| H3.S1.M2 | Generador: servicios `otel-collector` y `prometheus` en el compose Coolify; `PROMETHEUS_URL` y `METRICAS_OTLP_HABILITADAS` por omisión `http://prometheus:9090` / `true` | `docker compose -f docker-compose.coolify.yml config -q` sale 0 | salida | HECHO (evidencia/H3-compose.txt) |
+| H3.S1.M3 | Verificar nombres `aportaya_outbox_*` de punta a punta | Las 4 series responden en Prometheus | salida de las consultas en `evidencia/` | HECHO (evidencia/H3-metricas-outbox.txt) |
 
 ## H4 — Documentación de variables para Coolify
 **CA:** Quien despliega encuentra en `despliegue/TEST.md` y `despliegue/PRODUCCION-BETA.md` cada variable nueva con
 qué hace, si es secreta, valor de TEST y qué pasa si falta.
 **DoD:** grep de cada variable nueva en ambos archivos.
-**Estado:** TODO
+**Estado:** HECHO
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H4.S1.M1 | TEST.md: tabla de variables L4 | Las 8+ variables nuevas aparecen | `grep -c` | TODO |
-| H4.S1.M2 | PRODUCCION-BETA.md: misma tabla con valores de producción | ídem | `grep -c` | TODO |
+| H4.S1.M1 | TEST.md: tabla de variables L4 | Las 8+ variables nuevas aparecen | `grep -c` | HECHO (evidencia/H4-documentacion.txt) |
+| H4.S1.M2 | PRODUCCION-BETA.md: misma tabla con valores de producción | ídem | `grep -c` | HECHO (evidencia/H4-documentacion.txt) |
 
 ## H5 — Cierre
 | ID | Microtarea | CA | DoD | Estado |
