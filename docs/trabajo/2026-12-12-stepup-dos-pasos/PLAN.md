@@ -33,6 +33,6 @@ confirmar. Hoy siempre falla con «Ese código no sirve».
 ## Microtareas
 | # | Microtarea | DoD | Estado |
 |---|---|---|---|
-| M1 | `DesafioEnCurso`: abrir / evidencia / descartar | spec del diálogo en verde | EN CURSO |
-| M2 | Diálogo: abrir al entrar, etiqueta por factor, reenviar, reabrir tras un fallo con correo | spec del diálogo (TOTP y correo) en verde | EN CURSO |
-| M3 | typecheck + lint + `verificar_frontend.py backoffice` | salidas pegadas en el REPORTE | PENDIENTE |
+| M1 | `DesafioEnCurso`: abrir / evidencia / descartar | spec del diálogo en verde | HECHO |
+| M2 | Diálogo: abrir al entrar, etiqueta por factor, reenviar, reabrir tras un fallo con correo | spec del diálogo (TOTP y correo) en verde | HECHO |
+| M3 | typecheck + lint + `verificar_frontend.py backoffice` | salidas pegadas en el REPORTE | HECHO |
