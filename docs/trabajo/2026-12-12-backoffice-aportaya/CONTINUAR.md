@@ -21,7 +21,7 @@ El dueño mandó 5 capturas del backoffice desplegado con estos problemas:
 - Reglas que lleva el prompt de cada carril: [reglas-comunes-de-carril.md](reglas-comunes-de-carril.md).
 - Tablero de avance, privado de la cuenta: https://claude.ai/artifact/RWKyb5mfquuteUYNDMsyEn
 
-Al cierre: **20/30 tareas hechas (67 %)**, contando un PR abierto en revisión como hecho.
+Al cierre: **21/30 tareas hechas (70 %)**, contando un PR abierto en revisión como hecho.
 
 ## 2. Estado de cada carril (PR hacia `dev`)
 
@@ -29,7 +29,7 @@ Al cierre: **20/30 tareas hechas (67 %)**, contando un PR abierto en revisión c
 |---|---|---|---|---|
 | propio | Paso de seguridad en dos pasos (desafío al abrir, código por correo) | `wip/claude/stepup-dos-pasos-20261212` | **sin PR** | Hay que abrirlo a mano (ver §3) |
 | L1 | Paso de seguridad en dinero y recuperaciones | `claude/l1-stepup-dinero-recuperaciones-20261212` | #942 | Listo. **Apunta a la rama wip**, no a `dev` |
-| L2 | QR del autenticador obligatorio al ingresar | `claude/l2-totp-qr-al-ingresar-20261212` | #946 | Listo para revisión. Falta su informe a la sesión padre |
+| L2 | QR del autenticador obligatorio al ingresar | `claude/l2-totp-qr-al-ingresar-20261212` | #946 | Listo. Probado contra Prism y dobles, no contra identidad real |
 | L3 | Cuentas de servicio (candidatas, selector, seed) | `claude/l3-cuentas-de-servicio-20261212` | #944 | Listo |
 | L4 | Gmail, `URL_BACKOFFICE` que falla cerrado, Prometheus y OTel | `claude/l4-config-despliegue-20261212` | #947 | Listo. Decisiones A1 y A2 a confirmar por Pablo |
 | L5 | Visuales rotos, botón primario verde de marca | `claude/l5-visuales-rotos-20261212` | #941 | Listo |
@@ -91,6 +91,7 @@ Ningún secreto va en el repo ni en el chat. Se cargan en Coolify.
 - **L13:**
   - Seguridad: excepción a la regla 98.1.1 por los GRANT de lectura entre esquemas.
   - Negocio: significado de las columnas que reemplazaron a las inexistentes.
+- **L2:** la ruta de Kong `identidad--sesion` no tiene límite de intentos, y la rotación del TOTP no cuenta intentos fallidos. Kong es de otro carril: hace falta uno nuevo.
 - **L7:** paso de verificación del catálogo en `ci.yml`. El comando está en el PR #945.
 
 ## 6. Lo que no está probado
