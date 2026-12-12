@@ -205,7 +205,6 @@ final class FixturaDeGrupos {
                 """,
                 politica,
                 proposito,
-                // uq_politica_token_vigente_desde_proposito: dos pruebas concurrentes con el mismo now() chocaban.
                 java.util.concurrent.ThreadLocalRandom.current().nextLong(1_000_000_000L));
 
         UUID token = UUID.randomUUID();
