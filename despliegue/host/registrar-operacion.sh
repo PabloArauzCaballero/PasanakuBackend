@@ -13,6 +13,8 @@
 # Configuracion (en el host: /opt/aportaya/registro.env, 600, o en el entorno):
 #   APORTAYA_REGISTRO_URL                     p. ej. http://127.0.0.1:8000 (Kong del host)
 #   APORTAYA_OPERACION_SECRETO_DE_REGISTRO    el mismo valor que tiene el servicio auditoria
+#   APORTAYA_REGISTRO_PREFIJO                 opcional; "/api/v1" por omision (el de Kong). Vacio para pegarle directo
+#                                             al servicio auditoria, sin gateway (prueba local).
 #
 # Nunca hace fallar a quien lo llama: registrar es evidencia, no un paso del despliegue. Sale 0 siempre y deja en
 # stderr que paso. Sin configuracion, avisa y no envia nada.
@@ -54,7 +56,7 @@ cuerpo=$(printf '{"cargaUtil":"%s","firma":"%s"}' "$escapada" "$firma")
 # Timeout explicito (regla 98.2.1) y reintento: es seguro porque el receptor es idempotente por claveEvento.
 codigo=$(curl -sS -o /dev/null -w '%{http_code}' --max-time 10 --retry 3 --retry-delay 2 \
   -H 'Content-Type: application/json' --data-binary @- \
-  "${APORTAYA_REGISTRO_URL%/}/api/v1/plataforma/${recurso}/registros" <<<"$cuerpo" 2>/dev/null || echo 000)
+  "${APORTAYA_REGISTRO_URL%/}${APORTAYA_REGISTRO_PREFIJO-/api/v1}/plataforma/${recurso}/registros" <<<"$cuerpo" 2>/dev/null || echo 000)
 case "$codigo" in
   200|201) echo "registrar-operacion: $recurso registrado ($codigo)" >&2 ;;
   *) echo "registrar-operacion: $recurso NO registrado (HTTP $codigo)" >&2 ;;
