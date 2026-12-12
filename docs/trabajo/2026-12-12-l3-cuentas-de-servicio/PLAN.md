@@ -53,13 +53,13 @@ un error de la cuenta elegida aparece bajo el selector y no bajo otro campo.
 **CA:** `GET /cuentas-servicio/candidatas` devuelve `[{usuarioId, codigoPublico, rolCodigo}]` solo de usuarios activos
 con `SERVICIO_*` vigente y sin fila en `cuenta_servicio`; 401 sin token, 403 sin permiso.
 **DoD:** pruebas de integración contra PostgreSQL real + web test de autorización.
-**Estado:** TODO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Operación + esquema `CandidataACuentaDeServicio` en `identidad.yaml` (2.4.0, aditivo) | El cliente se genera con `CuentasServicioApi.listarCandidatasACuentaDeServicio` | `./gradlew generateOpenApiClients --no-parallel` exit 0 | TODO |
-| H1.S1.M2 | Consulta `candidatas` en el repositorio + `listarCandidatas` en CU-136 | Lista solo ACTIVO + `SERVICIO_*` vigente + sin registrar, sin el propio actor, orden estable, tope 200 | `CU136CandidatasTest` (PG real) verde | TODO |
-| H1.S1.M3 | Endpoint en `CuentasServicioController` con los permisos del listado | 200 con permiso; 401 sin token; 403 sin permiso | `CuentasServicioWebTest` verde | TODO |
+| H1.S1.M1 | Operación + esquema `CandidataACuentaDeServicio` en `identidad.yaml` (2.4.0, aditivo) | El cliente se genera con `CuentasServicioApi.listarCandidatasACuentaDeServicio` | `./gradlew generateOpenApiClients --no-parallel` exit 0 | HECHO (evidencia/backend-pruebas.txt) |
+| H1.S1.M2 | Consulta `candidatas` en el repositorio + `listarCandidatas` en CU-136 | Lista solo ACTIVO + `SERVICIO_*` vigente + sin registrar, sin el propio actor, orden estable, tope 200 | `CU136CandidatasTest` (PG real) verde | HECHO (CU136CandidatasTest 4/4) |
+| H1.S1.M3 | Endpoint en `CuentasServicioController` con los permisos del listado | 200 con permiso; 401 sin token; 403 sin permiso | `CuentasServicioWebTest` verde | HECHO (CuentasServicioWebTest 6/6) |
 
 ### H1.S2 — Frontend: selector en lugar del UUID
 **CA:** El diálogo de registro muestra «Cuenta a registrar» como lista con las candidatas (cargando / vacío que orienta /

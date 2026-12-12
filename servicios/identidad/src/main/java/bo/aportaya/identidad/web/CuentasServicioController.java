@@ -8,6 +8,7 @@ import bo.aportaya.identidad.aplicacion.CU136GobernarCuentasDeServicio.Revocacio
 import bo.aportaya.identidad.aplicacion.CU136GobernarCuentasDeServicio.Rotacion;
 import bo.aportaya.identidad.aplicacion.ResumenDeCuentaDeServicio;
 import bo.aportaya.identidad.web.generado.CuentasServicioApi;
+import bo.aportaya.identidad.web.generado.modelo.CandidataACuentaDeServicio;
 import bo.aportaya.identidad.web.generado.modelo.CuentaDeServicio;
 import bo.aportaya.identidad.web.generado.modelo.EntradaDeAltaDeCuentaDeServicio;
 import bo.aportaya.identidad.web.generado.modelo.EntradaDeRevocacionDeCuentaDeServicio;
@@ -49,6 +50,21 @@ public class CuentasServicioController implements CuentasServicioApi {
     public ResponseEntity<List<CuentaDeServicio>> listarCuentasDeServicio() {
         return ResponseEntity.ok(casoDeUso.listar(sesion.actual()).stream()
                 .map(CuentasServicioController::salida)
+                .toList());
+    }
+
+    @Override
+    @Permiso("ACCESOS_ADMINISTRAR")
+    @PermisoAlternativo("USUARIOS_INTERNOS_LEER")
+    public ResponseEntity<List<CandidataACuentaDeServicio>> listarCandidatasACuentaDeServicio() {
+        return ResponseEntity.ok(casoDeUso.listarCandidatas(sesion.actual()).stream()
+                .map(c -> {
+                    CandidataACuentaDeServicio salida = new CandidataACuentaDeServicio();
+                    salida.setUsuarioId(c.usuarioId());
+                    salida.setCodigoPublico(c.codigoPublico());
+                    salida.setRolCodigo(c.rolCodigo());
+                    return salida;
+                })
                 .toList());
     }
 

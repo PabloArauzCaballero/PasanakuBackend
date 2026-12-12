@@ -11,7 +11,7 @@
 openapi: 3.1.0
 info:
   title: identidad
-  version: 2.3.0   # 2.3.0 = F1.L4.M13 + F1.L4.M10 (semantica, sin cambio de forma): el alta (`registrarUsuario`) y el codigo de correo (`solicitarVerificacionCorreo`) ya NO responden 422 AP-CU01-03; un dato registrado recibe la misma respuesta que uno libre y se avisa al dueno. 2.2.0 = dec11 lote8 (aditivo): `tipoDeFactor` opcional en la salida de abrirDesafioDeStepUp. 2.1.0 = F1.L4.M17 (aditivo): `ligadura` opcional en abrirDesafioDeStepUp para ligar la evidencia de un retiro a ese retiro. 1.3.0 = H4.S3.M4: las 10 operaciones del expediente se mudaron a kyc.yaml con la MISMA ruta publica (Kong); + 2 internas para kyc
+  version: 2.4.0   # 2.4.0 = L3 2026-12-12 (aditivo): GET /cuentas-servicio/candidatas (listarCandidatasACuentaDeServicio). 2.3.0 = F1.L4.M13 + F1.L4.M10 (semantica, sin cambio de forma): el alta (`registrarUsuario`) y el codigo de correo (`solicitarVerificacionCorreo`) ya NO responden 422 AP-CU01-03; un dato registrado recibe la misma respuesta que uno libre y se avisa al dueno. 2.2.0 = dec11 lote8 (aditivo): `tipoDeFactor` opcional en la salida de abrirDesafioDeStepUp. 2.1.0 = F1.L4.M17 (aditivo): `ligadura` opcional en abrirDesafioDeStepUp para ligar la evidencia de un retiro a ese retiro. 1.3.0 = H4.S3.M4: las 10 operaciones del expediente se mudaron a kyc.yaml con la MISMA ruta publica (Kong); + 2 internas para kyc
   description: >-
     Servicio identidad. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -1582,6 +1582,31 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /cuentas-servicio/candidatas:
+    get:
+      operationId: listarCandidatasACuentaDeServicio
+      tags: [CuentasDeServicio]
+      summary: Usuarios que portan un rol SERVICIO_* vigente y todavia no tienen cuenta de servicio registrada
+      description: >-
+        GU-18 (L3, 2026-12-12). Alimenta el selector del registro para no pegar un UUID a mano. Solo usuarios ACTIVOS y
+        sin baja, con al menos una asignacion vigente de un rol SERVICIO_* no retirado, sin fila en cuenta_servicio y
+        distintos de quien consulta (nadie gobierna su propia cuenta). rolCodigo es el que tomaria el registro (el primero
+        en orden alfabetico). No devuelve datos de personas: el codigo publico de una cuenta de servicio es sintetico.
+      responses:
+        '200':
+          description: Candidatas ordenadas por rolCodigo y usuarioId (hasta 200)
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/CandidataACuentaDeServicio' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403':
+          description: Sin ACCESOS_ADMINISTRAR ni USUARIOS_INTERNOS_LEER
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
 
   /cuentas-servicio/{cuentaId}/rotacion:
     post:
@@ -3163,6 +3188,15 @@ components:
         creadaEn: { type: string, format: date-time }
         credencialRotadaEn: { type: string, format: date-time }
         revocadaEn: { type: string, format: date-time, nullable: true }
+
+    CandidataACuentaDeServicio:
+      type: object
+      additionalProperties: false
+      required: [usuarioId, codigoPublico, rolCodigo]
+      properties:
+        usuarioId: { type: string, format: uuid }
+        codigoPublico: { type: string, maxLength: 12 }
+        rolCodigo: { type: string }
 
     EntradaDeAltaDeCuentaDeServicio:
       type: object
