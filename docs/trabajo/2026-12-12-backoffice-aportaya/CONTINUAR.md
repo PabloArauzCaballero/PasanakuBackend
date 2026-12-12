@@ -21,7 +21,7 @@ El dueño mandó 5 capturas del backoffice desplegado con estos problemas:
 - Reglas que lleva el prompt de cada carril: [reglas-comunes-de-carril.md](reglas-comunes-de-carril.md).
 - Tablero de avance, privado de la cuenta: https://claude.ai/artifact/RWKyb5mfquuteUYNDMsyEn
 
-Al cierre: **23/30 tareas hechas (77 %)**, contando un PR abierto en revisión como hecho.
+Al cierre: **24/30 tareas hechas (80 %)**, contando un PR abierto en revisión como hecho.
 
 ## 2. Estado de cada carril (PR hacia `dev`)
 
@@ -39,7 +39,7 @@ Al cierre: **23/30 tareas hechas (77 %)**, contando un PR abierto en revisión c
 | L9 | Tarifario «Nueva versión» | `claude/l9-tarifario-nueva-version-20261212` | #950 | **Borrador, en curso** |
 | L10 | Parámetros: cuatro ojos con UX clara | `claude/l10-parametros-cuatro-ojos-20261212` | #949 | Listo. El backend real es `servicios/tarifas`. **Puede chocar con L9** en `tarifas.yaml` y `TarifasController` |
 | L11 | Mensajería: estados reales, plantillas con aprobación, alta de proveedor | `claude/l11-mensajeria-plantillas-20261212` | #954 | **Borrador, en curso** |
-| L12 | Catálogos operativos persistidos en base | `claude/l12-catalogos-persistentes-20261212` | #951 | **Borrador, en curso** |
+| L12 | Catálogos operativos persistidos en base | `claude/l12-catalogos-persistentes-20261212` | #951 | Listo. Probado en vivo con PostgreSQL. Antes de desplegar hay que aplicar el esquema y las semillas |
 | L13 | Reportes: GRANT por columna, consultas reparadas, error con ID | `claude/l13-reportes-permisos-20261212` | #953 | Listo |
 | L14 | Guía de procedimientos única con enlace «Ver procedimiento» | `claude/l14-guia-procedimientos-20261212` | #952 | Listo. Guía en `/ayuda/procedimientos` y «Ver procedimiento» desde `layout/nota-de-la-vista.ts` |
 
@@ -93,6 +93,7 @@ Ningún secreto va en el repo ni en el chat. Se cargan en Coolify.
   - Negocio: significado de las columnas que reemplazaron a las inexistentes.
 - **L2:** la ruta de Kong `identidad--sesion` no tiene límite de intentos, y la rotación del TOTP no cuenta intentos fallidos. Kong es de otro carril: hace falta uno nuevo.
 - **L10:** confirmar con Pablo quién rechaza, si «Aplicada» se deriva del estado y el largo del motivo (10 a 500).
+- **L12:** confirmar con Pablo y Cumplimiento qué significa la baja lógica, de dónde salen las bases normativas sembradas y los códigos de error bajo CU-130.
 - **L7:** paso de verificación del catálogo en `ci.yml`. El comando está en el PR #945.
 
 ## 6. Lo que no está probado
