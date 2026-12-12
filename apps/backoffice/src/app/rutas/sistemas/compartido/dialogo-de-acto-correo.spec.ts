@@ -1,9 +1,9 @@
-import { of, throwError } from 'rxjs'
+import { of } from 'rxjs'
 import { describe, expect, it, vi } from 'vitest'
-import { arnesDelDialogo, EVIDENCIA, GW, OPERADOR } from './dialogo-de-acto.pruebas'
+import { arnesDelDialogo, EVIDENCIA, GW } from './dialogo-de-acto.pruebas'
 
 describe('DialogoDeActo · código por correo (factor de mensaje)', () => {
-  const { backend: b, abrir, escribirMotivo, escribirCodigo, confirmar, responderStepUp, VENCE } = arnesDelDialogo()
+  const { backend: b, abrir, escribirMotivo, escribirCodigo, confirmar, VENCE } = arnesDelDialogo()
   const backend = { expectOne: (u: string) => b().expectOne(u), expectNone: (u: string) => b().expectNone(u) }
   it('correo: dice que el código llegó por correo, verifica con ese factor y ofrece reenviar', async () => {
     const accion = vi.fn(() => of('hecho'))

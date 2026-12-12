@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { arnesDelDialogo, EVIDENCIA, GW, OPERADOR } from './dialogo-de-acto.pruebas'
 
 describe('DialogoDeActo · motivo + segundo factor + error por campo', () => {
-  const { backend: b, abrir, escribirMotivo, escribirCodigo, confirmar, responderStepUp, VENCE } = arnesDelDialogo()
+  const { backend: b, abrir, escribirMotivo, escribirCodigo, confirmar, responderStepUp } = arnesDelDialogo()
   const backend = { expectOne: (u: string) => b().expectOne(u), expectNone: (u: string) => b().expectNone(u) }
   it('correcto: dice el efecto; no deja confirmar sin motivo ni código; con ambos hace el step-up y llama a la acción con la evidencia y el motivo', async () => {
     const accion = vi.fn(() => of('hecho'))
