@@ -1,168 +1,604 @@
 [
   {
     "id": "aporte-mora-cobertura",
-    "nombre": "Del aporte del período a la mora, el recargo, la cobertura y la recuperación",
-    "objetivo": "Asegurar que el pozo se entregue completo aun ante mora, aplicando recargos reglamentarios y cobertura del fondo de garantía.",
+    "nombre": "Del aporte del período a la mora, el recargo y la declaración de incumplimiento",
+    "objetivo": "Que cada aporte se cobre una sola vez y se aplique al pozo, que la mora tenga el recargo que fija la política del grupo sin inventarlo, y que quien no paga pase por debido proceso antes de cualquier sanción. La empresa no cubre ni adelanta nada (ADR-056).",
     "dinero": true,
     "cus": [
       "CU-21",
-      "CU-23",
       "CU-25"
-    ]
-  },
-  {
-    "id": "recarga-y-retiro",
-    "nombre": "Recarga de billetera, custodia y desembolso de retiro bancario",
-    "objetivo": "Movimiento de fondos entre el sistema financiero boliviano y la billetera digital bajo encaje y partida doble.",
-    "dinero": true,
-    "cus": [
-      "CU-17",
-      "CU-18",
-      "CU-19",
-      "CU-100"
+    ],
+    "huecos": [],
+    "hallazgos": [],
+    "casos": {
+      "validos": 2,
+      "limite": 1,
+      "invalidos": 2
+    },
+    "nodos": [
+      {
+        "id": "generar-obligaciones",
+        "actor": "ADMIN_PLATAFORMA",
+        "servicio": "aportes",
+        "operacion": "generarObligacionesDelPeriodo",
+        "operacionId": "aportes-generarObligacionesDelPeriodo",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "El período existe en grupos con sus cupos e importes, y hay calendario de feriados del año.",
+        "hallazgo": null
+      },
+      {
+        "id": "cobrar-aporte",
+        "actor": "PARTICIPANTE",
+        "servicio": "aportes",
+        "operacion": "pagarCuotaConSaldo",
+        "operacionId": "aportes-pagarCuotaConSaldo",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "Obligación PENDIENTE del propio participante, en un período abierto.",
+        "hallazgo": null
+      },
+      {
+        "id": "aplicar-al-pozo",
+        "actor": "SISTEMA",
+        "servicio": "nucleo-financiero",
+        "operacion": null,
+        "operacionId": null,
+        "disparador": "evento",
+        "componente": "ConsumidorDeAportesKafka",
+        "precondicion": "Llega aporte_cobrado; el evento no fue consumido antes.",
+        "hallazgo": null
+      },
+      {
+        "id": "compensar-aporte",
+        "actor": "SISTEMA",
+        "servicio": "aportes",
+        "operacion": null,
+        "operacionId": null,
+        "disparador": "evento",
+        "componente": "ConsumidorDeAportesNoAplicadosKafka",
+        "precondicion": "nucleo avisó que el pago no se pudo aplicar.",
+        "hallazgo": null
+      },
+      {
+        "id": "recargo-diario",
+        "actor": "SISTEMA",
+        "servicio": "aportes",
+        "operacion": null,
+        "operacionId": null,
+        "disparador": "programado",
+        "componente": "RecargosDeMoraDiarios",
+        "precondicion": "Obligación vencida, impaga, en un grupo con política de mora escrita y con tope.",
+        "hallazgo": null
+      },
+      {
+        "id": "cobrar-recargo",
+        "actor": "PARTICIPANTE",
+        "servicio": "aportes",
+        "operacion": "pagarCuotaConSaldo",
+        "operacionId": "aportes-pagarCuotaConSaldo",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "Obligación RECARGO_MORA pendiente del participante.",
+        "hallazgo": null
+      },
+      {
+        "id": "declarar-incumplimiento",
+        "actor": "ORGANIZADOR",
+        "servicio": "garantia",
+        "operacion": "declararIncumplimiento",
+        "operacionId": "garantia-declararIncumplimiento",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "Obligación vencida con recordatorios acusados (debido proceso, regla 91.4).",
+        "hallazgo": null
+      }
+    ],
+    "aristas": [
+      {
+        "de": "generar-obligaciones",
+        "a": "cobrar-aporte",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "generar-obligaciones",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU21-08 · grupos no confirmó el período",
+        "http": 422
+      },
+      {
+        "de": "generar-obligaciones",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU21-09 · Sin calendario no se calcula el vencimiento",
+        "http": 422
+      },
+      {
+        "de": "cobrar-aporte",
+        "a": "aplicar-al-pozo",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "cobrar-aporte",
+        "a": "recargo-diario",
+        "tipo": "condicion",
+        "etiqueta": "La obligación vence sin pagarse y el grupo tiene política de mora",
+        "http": null
+      },
+      {
+        "de": "cobrar-aporte",
+        "a": "declarar-incumplimiento",
+        "tipo": "condicion",
+        "etiqueta": "Al corte del pozo el aporte sigue impago",
+        "http": null
+      },
+      {
+        "de": "cobrar-aporte",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU21-01 · La obligación no admite pago en su estado",
+        "http": 422
+      },
+      {
+        "de": "cobrar-aporte",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU21-02 · El monto no cuadra con lo que se debe",
+        "http": 422
+      },
+      {
+        "de": "cobrar-aporte",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU21-04 · El período ya no admite cobros",
+        "http": 422
+      },
+      {
+        "de": "cobrar-aporte",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU21-06 · La obligación no es de quien paga",
+        "http": 422
+      },
+      {
+        "de": "aplicar-al-pozo",
+        "a": "FIN",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "aplicar-al-pozo",
+        "a": "compensar-aporte",
+        "tipo": "condicion",
+        "etiqueta": "La billetera no tiene saldo al debitar",
+        "http": null
+      },
+      {
+        "de": "compensar-aporte",
+        "a": "FIN",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "recargo-diario",
+        "a": "cobrar-recargo",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "recargo-diario",
+        "a": "FIN",
+        "tipo": "condicion",
+        "etiqueta": "El grupo no tiene política de mora",
+        "http": null
+      },
+      {
+        "de": "cobrar-recargo",
+        "a": "FIN",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "cobrar-recargo",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU21-01 · El recargo no admite pago en su estado",
+        "http": 422
+      },
+      {
+        "de": "declarar-incumplimiento",
+        "a": "FIN",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "declarar-incumplimiento",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU25-01 · Sin evidencia de la obligación vencida",
+        "http": 422
+      },
+      {
+        "de": "declarar-incumplimiento",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU25-02 · Sin aviso probado al deudor",
+        "http": 422
+      }
     ]
   },
   {
     "id": "entrega-del-turno",
-    "nombre": "Conformación del pozo, adjudicación del turno y entrega de fondos",
-    "objetivo": "Validar la identidad del beneficiario, liberar las retenciones y ejecutar la transferencia del fondo del turno.",
+    "nombre": "Entregar el pozo del turno",
+    "objetivo": "Que quien cobra el turno reciba el pozo completo una sola vez, en su cuenta verificada, con cada boliviano explicado por los aportes confirmados. La empresa no adelanta ningún faltante (ADR-056).",
     "dinero": true,
     "cus": [
-      "CU-26",
-      "CU-27",
+      "CU-22",
       "CU-28"
+    ],
+    "huecos": [],
+    "hallazgos": [
+      "H8-02 · Ningún código lleva un grupo a FINALIZADO: el estado existe en el modelo (02_grupos_turnos.puml) y lo leen los indicadores comerciales (GRUPOS_COMPLETOS no, pero RETENCION_60D sí: cuenta grupos FINALIZADOS), pero no hay caso de uso, endpoint ni consumidor que haga la transición. Con datos reales RETENCION_60D no tendría base. Decisión pendiente (A10)."
+    ],
+    "casos": {
+      "validos": 1,
+      "limite": 2,
+      "invalidos": 5
+    },
+    "nodos": [
+      {
+        "id": "fondear-pozo",
+        "actor": "SISTEMA",
+        "servicio": "entregas",
+        "operacion": "fondearPozo",
+        "operacionId": "entregas-fondearPozo",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "El turno no tiene entrega; aportes confirma el pozo y lo confirmado del período.",
+        "hallazgo": null
+      },
+      {
+        "id": "autorizar-entrega",
+        "actor": "TESORERIA",
+        "servicio": "entregas",
+        "operacion": "autorizarEntrega",
+        "operacionId": "entregas-autorizarEntrega",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "Entrega PROGRAMADA; quien autoriza tiene ENTREGA_AUTORIZAR y no es quien la liquidó.",
+        "hallazgo": null
+      },
+      {
+        "id": "ejecutar-entrega",
+        "actor": "TESORERIA",
+        "servicio": "entregas",
+        "operacion": "ejecutarEntrega",
+        "operacionId": "entregas-ejecutarEntrega",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "Entrega AUTORIZADA.",
+        "hallazgo": null
+      },
+      {
+        "id": "emitir-desembolso",
+        "actor": "SISTEMA",
+        "servicio": "entregas",
+        "operacion": "emitirOrdenDesembolso",
+        "operacionId": "entregas-emitirOrdenDesembolso",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "Entrega autorizada con cuenta de destino VERIFICADA y fuera de enfriamiento (R-DES-02).",
+        "hallazgo": null
+      },
+      {
+        "id": "respuesta-del-banco",
+        "actor": "PROVEEDOR_DE_PAGOS",
+        "servicio": "entregas",
+        "operacion": "anotarRespuestaDesembolso",
+        "operacionId": "entregas-anotarRespuestaDesembolso",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "Orden de desembolso emitida.",
+        "hallazgo": null
+      }
+    ],
+    "aristas": [
+      {
+        "de": "fondear-pozo",
+        "a": "autorizar-entrega",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "fondear-pozo",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU22-06 · aportes no responde; no se escribe nada",
+        "http": 422
+      },
+      {
+        "de": "fondear-pozo",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU22-07 · El período o el turno son de otro grupo",
+        "http": 422
+      },
+      {
+        "de": "fondear-pozo",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU22-09 · El turno ya se liquidó por el camino anterior",
+        "http": 422
+      },
+      {
+        "de": "autorizar-entrega",
+        "a": "ejecutar-entrega",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "autorizar-entrega",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU22-04 · Segregación de funciones incumplida",
+        "http": 422
+      },
+      {
+        "de": "ejecutar-entrega",
+        "a": "emitir-desembolso",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "ejecutar-entrega",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU22-03 · La entrega ya se ejecutó",
+        "http": 422
+      },
+      {
+        "de": "emitir-desembolso",
+        "a": "respuesta-del-banco",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "emitir-desembolso",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU28-01 · La entrega no está autorizada",
+        "http": 422
+      },
+      {
+        "de": "emitir-desembolso",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU28-02 · La cuenta de destino no está verificada",
+        "http": 422
+      },
+      {
+        "de": "emitir-desembolso",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU28-05 · La orden ya existe; se devuelve la misma",
+        "http": 422
+      },
+      {
+        "de": "respuesta-del-banco",
+        "a": "FIN",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "respuesta-del-banco",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU28-06 · Rechazo definitivo; no se reintenta solo",
+        "http": 422
+      }
     ]
   },
   {
-    "id": "onboarding-kyc-cuenta",
-    "nombre": "Registro de usuario, verificación de identidad KYC y seguridad MFA",
-    "objetivo": "Alta de participantes, validación de cédula de identidad, nivel de debida diligencia y configuración de factores seguros.",
-    "dinero": false,
-    "cus": [
-      "CU-01",
-      "CU-02",
-      "CU-04",
-      "CU-05",
-      "CU-06"
-    ]
-  },
-  {
-    "id": "creacion-y-sorteo-grupo",
-    "nombre": "Creación del grupo pasanaku, asignación de cupos y sorteo verificable",
-    "objetivo": "Configurar las reglas del círculo de ahorro, reclutar miembros y definir el orden de turnos mediante sorteo criptográfico.",
-    "dinero": false,
-    "cus": [
-      "CU-11",
-      "CU-12",
-      "CU-13",
-      "CU-15",
-      "CU-91"
-    ]
-  },
-  {
-    "id": "garantia-incumplimiento-cobranza",
-    "nombre": "Gestión del fondo de garantía, subrogación de deuda y cobranza",
-    "objetivo": "Proteger los fondos colectivos ante impago, subrogar derechos de cobro y activar la gestión extrajudicial y judicial.",
+    "id": "recarga-y-retiro",
+    "nombre": "Recargar saldo y retirarlo a una cuenta propia",
+    "objetivo": "Que la plata entre a la billetera solo cuando el proveedor la confirma con firma válida, y que salga retenida primero y pagada después, una sola vez, hacia una cuenta verificada del titular.",
     "dinero": true,
     "cus": [
-      "CU-31",
-      "CU-32",
-      "CU-33",
-      "CU-34"
-    ]
-  },
-  {
-    "id": "administracion-usuarios-y-permisos",
-    "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
-    "objetivo": "Garantizar la segregación de funciones, control de acceso basado en roles (RBAC) y auditoría de operadores.",
-    "dinero": false,
-    "cus": [
-      "CU-08",
-      "CU-14",
-      "CU-56"
-    ]
-  },
-  {
-    "id": "gobierno-catalogo-y-metadatos",
-    "nombre": "Gobernanza del catálogo de datos, retención y revisiones",
-    "objetivo": "Mantener al día las fichas de gobierno de cada tabla y columna del modelo con trazabilidad y versionado.",
-    "dinero": false,
-    "cus": [
-      "CU-130",
-      "CU-131"
-    ]
-  },
-  {
-    "id": "reportes-y-cumplimiento-uif",
-    "nombre": "Monitoreo transaccional, detección de alertas y reportes UIF/ASFI",
-    "objetivo": "Identificar operaciones inusuales o sospechosas, emitir reportes regulatorios (ROS/ROG) y atender requerimientos.",
-    "dinero": true,
-    "cus": [
-      "CU-44",
-      "CU-58",
-      "CU-98"
-    ]
-  },
-  {
-    "id": "contabilidad-y-cierre",
-    "nombre": "Cierres diarios, conciliación de custodia y estados financieros",
-    "objetivo": "Garantizar el cuadre diario de saldos bancarios vs libro de billeteras y asentar la contabilidad corporativa.",
-    "dinero": true,
-    "cus": [
-      "CU-51",
-      "CU-52"
-    ]
-  },
-  {
-    "id": "inversiones-reserva-custodia",
-    "nombre": "Rentabilización de fondos de reserva y rendimientos",
-    "objetivo": "Inversión autorizada de excedentes de liquidez en títulos de bajo riesgo y distribución de rendimientos.",
-    "dinero": true,
-    "cus": [
-      "CU-61",
-      "CU-62",
-      "CU-63"
-    ]
-  },
-  {
-    "id": "publicidad-y-campanas",
-    "nombre": "Campañas de fidelización, referidos e incentivos comunitarios",
-    "objetivo": "Gestionar promociones y beneficios por puntualidad y recomendación de la plataforma.",
-    "dinero": false,
-    "cus": [
-      "CU-71",
-      "CU-72"
-    ]
-  },
-  {
-    "id": "tarifas-y-comisiones",
-    "nombre": "Tarifario oficial, comisiones de pasarela y facturación",
-    "objetivo": "Calcular y liquidar comisiones de servicio e impuestos de ley con cotización inmutable.",
-    "dinero": true,
-    "cus": [
-      "CU-81",
-      "CU-82"
-    ]
-  },
-  {
-    "id": "transparencia-y-reputacion",
-    "nombre": "Scoring crediticio alternativo, insignias y cadena de hashes",
-    "objetivo": "Publicar compromisos criptográficos reproducibles y generar historial de cumplimiento del participante.",
-    "dinero": false,
-    "cus": [
-      "CU-91",
-      "CU-92",
-      "CU-93"
-    ]
-  },
-  {
-    "id": "notificaciones-y-mensajeria",
-    "nombre": "Notificaciones omnicanal, recordatorios de cuota y alertas",
-    "objetivo": "Comunicación oportuna a participantes sobre vencimientos, turnos, verificaciones y eventos de seguridad.",
-    "dinero": false,
-    "cus": [
-      "CU-95",
-      "CU-96"
+      "CU-10",
+      "CU-11"
+    ],
+    "huecos": [],
+    "hallazgos": [],
+    "casos": {
+      "validos": 3,
+      "limite": 5,
+      "invalidos": 5
+    },
+    "nodos": [
+      {
+        "id": "solicitar-recarga",
+        "actor": "PARTICIPANTE",
+        "servicio": "nucleo-financiero",
+        "operacion": "solicitarRecarga",
+        "operacionId": "nucleo-financiero-solicitarRecarga",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "Billetera operativa, instrumento de fondeo verificado y límite mensual de recarga cargado.",
+        "hallazgo": null
+      },
+      {
+        "id": "confirmar-recarga",
+        "actor": "PROVEEDOR_DE_PAGOS",
+        "servicio": "nucleo-financiero",
+        "operacion": "acreditarRecarga",
+        "operacionId": "nucleo-financiero-acreditarRecarga",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "La orden está PENDIENTE y no venció; la confirmación trae firma del proveedor.",
+        "hallazgo": null
+      },
+      {
+        "id": "solicitar-retiro",
+        "actor": "PARTICIPANTE",
+        "servicio": "nucleo-financiero",
+        "operacion": "solicitarRetiro",
+        "operacionId": "nucleo-financiero-solicitarRetiro",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "Saldo disponible, MFA verificado y cuenta de destino del titular fuera de enfriamiento.",
+        "hallazgo": null
+      },
+      {
+        "id": "instruir-pago",
+        "actor": "SISTEMA",
+        "servicio": "nucleo-financiero",
+        "operacion": null,
+        "operacionId": null,
+        "disparador": "sin-cablear",
+        "componente": "RetirosConProveedor",
+        "precondicion": "Orden AUTORIZADA con su retención VIGENTE.",
+        "hallazgo": "H8-01 · Ningún trabajo, endpoint ni consumidor llama a RetirosConProveedor.despachar ni a CU11RetirarSaldo.instruirPago en producción; el evento nucleo_financiero.retiro_autorizado se publica y nadie lo consume. Una orden AUTORIZADA queda retenida sin instruirse. Decisión tomada (P-09, ADR-055 E9): instrucción automática con controles; falta el código (F3.S5.M2)."
+      },
+      {
+        "id": "reconciliar-retiro",
+        "actor": "SISTEMA",
+        "servicio": "nucleo-financiero",
+        "operacion": null,
+        "operacionId": null,
+        "disparador": "programado",
+        "componente": "ReconciliacionDeRetiros",
+        "precondicion": "Orden EN_PROCESO sin respuesta firme del proveedor.",
+        "hallazgo": null
+      }
+    ],
+    "aristas": [
+      {
+        "de": "solicitar-recarga",
+        "a": "confirmar-recarga",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "solicitar-recarga",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU10-01 · Supera el límite de recarga del período",
+        "http": 422
+      },
+      {
+        "de": "solicitar-recarga",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU10-03 · El instrumento de fondeo no está verificado",
+        "http": 422
+      },
+      {
+        "de": "solicitar-recarga",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU10-07 · La cotización aceptada venció",
+        "http": 422
+      },
+      {
+        "de": "confirmar-recarga",
+        "a": "solicitar-retiro",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "confirmar-recarga",
+        "a": "FIN",
+        "tipo": "condicion",
+        "etiqueta": "La firma no verifica, o el monto o la referencia no coinciden con la orden",
+        "http": null
+      },
+      {
+        "de": "confirmar-recarga",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU10-05 · La orden ya venció; no se acredita",
+        "http": 422
+      },
+      {
+        "de": "solicitar-retiro",
+        "a": "instruir-pago",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "solicitar-retiro",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU11-01 · El disponible no cubre el retiro",
+        "http": 422
+      },
+      {
+        "de": "solicitar-retiro",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU11-02 · Falta el segundo factor",
+        "http": 422
+      },
+      {
+        "de": "solicitar-retiro",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU11-03 · La cuenta de destino está en enfriamiento",
+        "http": 422
+      },
+      {
+        "de": "solicitar-retiro",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU11-13 · La clave de idempotencia ya identifica otro retiro",
+        "http": 422
+      },
+      {
+        "de": "instruir-pago",
+        "a": "FIN",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "instruir-pago",
+        "a": "FIN",
+        "tipo": "condicion",
+        "etiqueta": "El proveedor rechaza en firme",
+        "http": null
+      },
+      {
+        "de": "instruir-pago",
+        "a": "reconciliar-retiro",
+        "tipo": "condicion",
+        "etiqueta": "El proveedor no contesta (TIMEOUT)",
+        "http": null
+      },
+      {
+        "de": "reconciliar-retiro",
+        "a": "FIN",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      }
     ]
   }
 ]
