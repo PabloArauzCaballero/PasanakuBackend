@@ -9,7 +9,7 @@
 - Kill-test: abrir el diálogo «Dar de alta un usuario interno» en tema oscuro y ver que «Crear usuario» no se lee.
 
 ## Alcance
-- IN: `packages/tokens/tokens.json` (rol `backofficeOscuro`), `rutas/sistemas/roles-internos/{panel-de-solicitudes-de-rol,formulario-de-rol}.ts`
+- IN: `apps/backoffice/e2e/visual-l5-visuales-rotos.e2e.ts` (archivo nuevo, solo de L5, agregado en ejecución: ver desvíos del REPORTE), `packages/tokens/tokens.json` (rol `backofficeOscuro`), `rutas/sistemas/roles-internos/{panel-de-solicitudes-de-rol,formulario-de-rol}.ts`
   (solo CSS), `rutas/tablero/catalogo/vista-general.ts` (solo CSS), `scripts/catalogo_de_datos.py` + su test,
   `servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json` y `docs/.../catalogo` `.md` (regenerados por el script),
   `scripts/verificar_frontend.py`.
@@ -28,36 +28,36 @@ catálogo, entonces el botón primario se lee con contraste AA, las tarjetas tie
 fila miden lo mismo y no hay frases sueltas que arranquen con nombre de columna.
 **DoD:** `yarn typecheck`, eslint, `ng test` de lo afectado, `python3 scripts/verificar_frontend.py backoffice`,
 capturas Playwright antes/después (claro/oscuro × escritorio/móvil) inspeccionadas.
-**Estado:** TODO
+**Estado:** A MEDIAS
 
 ### H1.S1 — Token del botón primario oscuro
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | `backofficeOscuro.accent` = verde de marca, `accentInk` oscuro | contraste accent/accentInk ≥ 4.5:1 | `node packages/tokens/scripts/a-css.mjs` + cálculo de contraste → ≥ 4.5 | TODO |
-| H1.S1.M2 | Pruebas del paquete de tokens siguen en verde | suite tokens verde | `yarn workspace @aportaya/tokens test` → PASS | TODO |
+| H1.S1.M1 | `backofficeOscuro.accent` = verde de marca, `accentInk` oscuro | contraste accent/accentInk ≥ 4.5:1 | `node packages/tokens/scripts/a-css.mjs` + cálculo de contraste → ≥ 4.5 | HECHO |
+| H1.S1.M2 | Pruebas del paquete de tokens siguen en verde | suite tokens verde | `yarn workspace @aportaya/tokens test` → PASS | HECHO |
 
 ### H1.S2 — Variables CSS inexistentes
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | Control en el verificador: `var(--x)` sin token ni declaración local falla | el control marca roles-internos antes del arreglo | `python3 scripts/verificar_frontend.py backoffice` → FALLA que lista los dos archivos | TODO |
-| H1.S2.M2 | roles-internos usa tokens reales | el control ya no marca roles-internos | `python3 scripts/verificar_frontend.py backoffice` → solo quedan flujos/operaciones (L8) | TODO |
+| H1.S2.M1 | Control en el verificador: `var(--x)` sin token ni declaración local falla | el control marca roles-internos antes del arreglo | `python3 scripts/verificar_frontend.py backoffice` → FALLA que lista los dos archivos | HECHO |
+| H1.S2.M2 | roles-internos usa tokens reales | el control ya no marca roles-internos | `python3 scripts/verificar_frontend.py backoffice` → solo quedan flujos/operaciones (L8) | HECHO |
 
 ### H1.S3 — Alturas iguales en la Vista general
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S3.M1 | Grilla con `align-items: stretch` | tarjetas de una fila con la misma altura | medición Playwright de alturas por fila → iguales | TODO |
+| H1.S3.M1 | Grilla con `align-items: stretch` | tarjetas de una fila con la misma altura | medición Playwright de alturas por fila → iguales | HECHO |
 
 ### H1.S4 — Frases sueltas del catálogo
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S4.M1 | `_sin_nulos` une el párrafo que empieza con columna al anterior | test nuevo verde | `python3 -m pytest scripts/test_catalogo_de_datos.py` → PASS | TODO |
-| H1.S4.M2 | Regenerar el JSON con el script | 0 párrafos sueltos con columna en prosa | `python3 scripts/catalogo_de_datos.py --escribir` + barrido → 0 | TODO |
+| H1.S4.M1 | `_sin_nulos` une el párrafo que empieza con columna al anterior | test nuevo verde | `python3 -m pytest scripts/test_catalogo_de_datos.py` → PASS | HECHO |
+| H1.S4.M2 | Regenerar el JSON con el script | 0 párrafos sueltos con columna en prosa | `python3 scripts/catalogo_de_datos.py --escribir` + barrido → 0 | HECHO |
 
 ### H1.S5 — Gates y prueba visual
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S5.M1 | typecheck + eslint + ng test afectado | verdes (salvo `entrada-estricta.spec.ts`, ajeno) | comandos con salida pegada | TODO |
-| H1.S5.M2 | Capturas antes/después inspeccionadas | 3 pantallas × claro/oscuro × escritorio/móvil | script Playwright → PNG en artifact/adjunto, no en el repo | TODO |
+| H1.S5.M1 | typecheck + eslint + ng test afectado | verdes (salvo `entrada-estricta.spec.ts`, ajeno) | comandos con salida pegada | A MEDIAS (root `yarn typecheck` sin `dart`: ENVIRONMENT; resto verde) |
+| H1.S5.M2 | Capturas antes/después inspeccionadas | 3 pantallas × claro/oscuro × escritorio/móvil | script Playwright → PNG en artifact/adjunto, no en el repo | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
