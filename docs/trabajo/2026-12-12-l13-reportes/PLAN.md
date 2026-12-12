@@ -44,40 +44,46 @@
 **CA:** Dado el esquema y las semillas aplicados en Postgres real, cuando se corre cada `consulta_base` como
 `svc_auditoria` con parámetros ligados con su tipo declarado, entonces las 10 devuelven un conteo sin error.
 **DoD:** `scripts/verificar_reportes_sql.sh` → `10/10 OK`; `python3 scripts/generar_ddl.py` sin deriva; tests de auditoria verdes.
-**Estado:** TODO
+**Estado:** HECHO
 
 ### H1.S1 — Backend auditoria
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | El marcador ignora `::tipo` | `a::date = :fecha` liga solo `fecha` | `./gradlew :servicios:auditoria:test --tests '*EjecutorDeConsulta*'` verde | TODO |
-| H1.S1.M2 | Ligado tipado según `parametros_esperados` | UUID→`UUID`, FECHA→`LocalDate`, ENTERO/DECIMAL/BOOLEANO tipados | mismo test, caso de tipos | TODO |
-| H1.S1.M3 | Solo el timeout (`57014`) es AP-CU58-04; otro error de base deja `ERROR_DE_CONSULTA <sqlstate>` y sale por el manejador común con su `trazaId` | test de CU58 con ambas ramas | `./gradlew :servicios:auditoria:test --tests '*CU58*'` verde | TODO |
+| H1.S1.M1 | El marcador ignora `::tipo` | `a::date = :fecha` liga solo `fecha` | `./gradlew :servicios:auditoria:test --tests '*EjecutorDeConsulta*'` verde | HECHO |
+| H1.S1.M2 | Ligado tipado según `parametros_esperados` | UUID→`UUID`, FECHA→`LocalDate`, ENTERO/DECIMAL/BOOLEANO tipados | mismo test, caso de tipos | HECHO |
+| H1.S1.M3 | Solo el timeout (`57014`) es AP-CU58-04; otro error de base deja `ERROR_DE_CONSULTA <sqlstate>` y sale por el manejador común con su `trazaId` | test de CU58 con ambas ramas | `./gradlew :servicios:auditoria:test` → `FalloDeLaConsultaDelReporteTest` 2/2 (el nombre `CU*Test` lo reserva el corredor con contenedor) | HECHO |
 
 ### H1.S2 — Base (fuente: `scripts/modelo.py`, seeders JSON)
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | `LECTURA_DE_REPORTES` en `modelo.py` → GRANT USAGE + SELECT por columna a `svc_auditoria` | `03_permisos.sql` regenerado los contiene | `python3 scripts/generar_ddl.py && git diff --stat sql/` solo `03_permisos.sql` | TODO |
-| H1.S2.M2 | Definiciones con esquema calificado y columnas reales; `consulta_base` en `actualizar` | semilla regenerada | `python3 scripts/generar_semillas.py` + segunda corrida idempotente | TODO |
-| H1.S2.M3 | Verificación en Postgres real como `svc_auditoria` | 10/10 OK, y un rol sin GRANT sigue en `42501` | `scripts/verificar_reportes_sql.sh` | TODO |
+| H1.S2.M1 | `LECTURA_DE_REPORTES` en `modelo.py` → GRANT USAGE + SELECT por columna a `svc_auditoria` | `03_permisos.sql` regenerado los contiene | `python3 scripts/generar_ddl.py && git diff --stat sql/` solo `03_permisos.sql` | HECHO |
+| H1.S2.M2 | Definiciones con esquema calificado y columnas reales; `consulta_base` en `actualizar` | semilla regenerada | `python3 scripts/generar_semillas.py` + segunda corrida idempotente | HECHO |
+| H1.S2.M3 | Verificación en Postgres real como `svc_auditoria` | 10/10 OK, y un rol sin GRANT sigue en `42501` | `scripts/verificar_reportes_sql.sh` | HECHO |
 
 ## H2 — El error real se ve en la pantalla
 **CA:** Dado que la ejecución falla, cuando el servidor responde con error, entonces el formulario muestra el
 mensaje traducido y el ID de petición, conserva lo cargado y permite reintentar.
 **DoD:** spec verde + typecheck + `verificar_frontend.py backoffice` + capturas claro/oscuro.
-**Estado:** TODO
+**Estado:** HECHO
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | Formulario muestra el ID de petición del error | texto «ID de petición» + id visible | `npx vitest run …/reportes` (o runner del proyecto) verde | TODO |
-| H2.S1.M2 | Prueba visual claro/oscuro, 3 viewports | capturas revisadas | Playwright en `.playwright/backoffice/visual/l13/` | TODO |
+| H2.S1.M1 | Formulario muestra el ID de petición del error | texto «ID de petición» + id visible | `npx vitest run …/reportes` (o runner del proyecto) verde | HECHO |
+| H2.S1.M2 | Prueba visual claro/oscuro, 3 viewports | capturas revisadas | `e2e/visual-reportes.e2e.ts` 12/12 → `.playwright/backoffice/visual/l13/` | HECHO |
 
 ## H3 — Entrega
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | PR a `dev` + REPORTE.md | PR listo para revisión | `gh api` muestra el PR | TODO |
+| H3.S1.M1 | PR a `dev` + REPORTE.md | PR listo para revisión | `gh api` muestra el PR | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
 | Sin Docker: no hay testcontainers | Los tests de integración Java contra base no corren acá | Postgres 16 local real (`pg_ctl`) con `sql/aplicar.sql` + semillas; se declara |
 | GRANT cruzado (98.1.1) | Acoplamiento de esquema | Por columna, enumerado, solo lectura, RLS intacto; deuda: endpoints del dueño |
+
+## Desvíos registrados durante la ejecución
+- H1.S2.M1: hizo falta además `grupos.alta_grupo(grupo_id, creador_id)`: la política de fila de `grupos.participante`
+  la lee y PostgreSQL exige el privilegio aunque otra rama del OR ya permita la fila.
+- H1.S1.M3: la prueba se llama `FalloDeLaConsultaDelReporteTest` (unitaria con dobles), no `CU58*Test`.
+- H2.S1.M2: nuevo `apps/backoffice/e2e/visual-reportes.e2e.ts` (archivo propio del carril, fuera de `rutas/…/reportes`).
