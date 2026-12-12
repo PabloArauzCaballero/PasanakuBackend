@@ -1,0 +1,12 @@
+BUILD SUCCESSFUL in 20s
+name="bo.aportaya.tarifas.CU132CongelamientoTest" tests="5" failures="0" errors="0" 
+name="bo.aportaya.tarifas.CU132RechazoTest" tests="7" failures="0" errors="0" 
+name="bo.aportaya.tarifas.CU132Test" tests="12" failures="0" errors="0" 
+name="bo.aportaya.tarifas.CU132VigenteTest" tests="5" failures="0" errors="0" 
+testcase name="La base lo exige sola: RECHAZADA sin motivo o rechazada por quien propuso no se escribe"
+testcase name="Una versión ya resuelta no se rechaza ni se aprueba después: AP-CU132-04"
+testcase name="Límite · motivo de 9 caracteres o solo espacios es AP-CU132-07; de 10 y de 500 pasa"
+testcase name="Dada una propuesta de A · Cuando B la rechaza con motivo · Entonces queda RECHAZADA con quién y por qué, no rige y sale de las pendientes"
+testcase name="Inválido · una versión inexistente es AP-CU132-01"
+testcase name="Reintento · el mismo rechazo de la misma persona devuelve la misma versión sin volver a escribir"
+testcase name="Dada una propuesta de A · Cuando A intenta rechazarla · Entonces AP-CU132-03 y sigue PROPUESTA"

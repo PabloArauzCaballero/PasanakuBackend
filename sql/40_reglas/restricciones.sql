@@ -1526,7 +1526,7 @@ ALTER TABLE version_parametro DROP CONSTRAINT IF EXISTS ck_version_parametro_rec
 ALTER TABLE version_parametro
   ADD CONSTRAINT ck_version_parametro_rechazada_completa CHECK (
       estado <> 'RECHAZADA'
-      OR (rechazado_por IS NOT NULL AND rechazado_en IS NOT NULL
+      OR (rechazado_por IS NOT NULL AND rechazado_en IS NOT NULL AND motivo_rechazo IS NOT NULL
           AND char_length(btrim(motivo_rechazo)) BETWEEN 10 AND 500)
   );
 
