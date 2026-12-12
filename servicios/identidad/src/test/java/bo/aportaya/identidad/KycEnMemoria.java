@@ -81,6 +81,16 @@ public final class KycEnMemoria implements ExpedienteEnKyc {
         return List.copyOf(borradoresEliminados);
     }
 
+    /** F1.L4.M13: el contrato nuevo (aditivo) de kyc: si no esta libre, quien lo tiene. */
+    @Override
+    public DisponibilidadDelDocumento consultarDocumento(
+            String hashNumero, String lugarExpedicion, UUID exceptoUsuarioId) {
+        exigirArriba();
+        UUID dueno = duenos.get(new Clave(hashNumero, lugarExpedicion));
+        boolean libre = dueno == null || dueno.equals(exceptoUsuarioId);
+        return new DisponibilidadDelDocumento(libre, libre ? Optional.empty() : Optional.of(dueno));
+    }
+
     @Override
     public boolean documentoDisponible(String hashNumero, String lugarExpedicion, UUID exceptoUsuarioId) {
         exigirArriba();

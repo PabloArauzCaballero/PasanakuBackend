@@ -56,8 +56,7 @@ class CU11Test extends BaseDeBilletera {
 
     private SalidaRetiro pedir(Escenario e, String monto, String clave) {
         return transaccion.execute(t -> retiroCU.solicitar(
-                new EntradaRetiro(clave, e.cuenta(), bob(monto), bob("5.00"), e.instrumento(), true, true, false),
-                e.ctx()));
+                new EntradaRetiro(clave, e.cuenta(), bob(monto), bob("5.00"), e.instrumento(), true, true), e.ctx()));
     }
 
     @Test
@@ -68,9 +67,8 @@ class CU11Test extends BaseDeBilletera {
 
         SalidaRetiro salida = pedir(e, "400.00", "ret-1");
 
-        // H3.S1/Q-02: por debajo del umbral de doble aprobación, la orden nace
-        // AUTORIZADA en la misma transacción — nunca PENDIENTE (ese estado ya no lo usa
-        // ninguna orden nueva; solo se agrega EN_REVISION cuando el monto lo exige).
+        // H3.S1/Q-02: la orden nace AUTORIZADA en la misma transacción — nunca PENDIENTE (ese estado ya no lo usa
+        // ninguna orden nueva). F2.L4.M01: tampoco hay EN_REVISION, sea cual sea el monto.
         assertThat(salida.estado()).isEqualTo("AUTORIZADA");
         assertThat(salida.montoNeto()).isEqualByComparingTo(bob("395.00"));
         assertThat(contar(
@@ -84,6 +82,25 @@ class CU11Test extends BaseDeBilletera {
         assertThat(contar(
                         "SELECT saldo_retenido::int FROM nucleo_financiero.cuenta_billetera WHERE id = ?", e.cuenta()))
                 .isEqualTo(400);
+    }
+
+    @Test
+    @DisplayName(
+            "Dado un retiro grande que pasa los controles automaticos · Cuando se solicita · Entonces nace AUTORIZADA, nunca EN_REVISION, y se instruye al proveedor sin intervencion humana")
+    void retiroGrandeNaceAutorizado() {
+        Escenario e = escenario("50000.00", null);
+
+        SalidaRetiro salida = pedir(e, "6000.00", "ret-grande");
+
+        assertThat(salida.estado()).isEqualTo("AUTORIZADA");
+        assertThat(contar(
+                        "SELECT count(*)::int FROM nucleo_financiero.orden_retiro WHERE id = ? AND estado = 'AUTORIZADA' AND aprobada_por IS NULL",
+                        salida.ordenRetiroId()))
+                .isEqualTo(1);
+        assertThat(contar("SELECT count(*)::int FROM nucleo_financiero.orden_retiro WHERE estado = 'EN_REVISION'"))
+                .isZero();
+        var instruccion = transaccion.execute(t -> retiroCU.instruirPago(salida.ordenRetiroId(), e.ctx()));
+        assertThat(instruccion.estado()).isEqualTo("EN_PROCESO");
     }
 
     @Test
@@ -169,14 +186,12 @@ class CU11Test extends BaseDeBilletera {
         Escenario e = escenario("1000.00", null);
 
         SalidaRetiro primera = transaccion.execute(t -> retiroCU.solicitar(
-                new EntradaRetiro(
-                        "ret-costo", e.cuenta(), bob("200.00"), bob("5.00"), e.instrumento(), true, true, false),
+                new EntradaRetiro("ret-costo", e.cuenta(), bob("200.00"), bob("5.00"), e.instrumento(), true, true),
                 e.ctx()));
         // Mismo clave, misma cuenta, pero con un costo DISTINTO en la entrada: si el
         // caso de uso recotizara en el replay, este segundo costo se filtraria.
         SalidaRetiro segunda = transaccion.execute(t -> retiroCU.solicitar(
-                new EntradaRetiro(
-                        "ret-costo", e.cuenta(), bob("200.00"), bob("99.00"), e.instrumento(), true, true, false),
+                new EntradaRetiro("ret-costo", e.cuenta(), bob("200.00"), bob("99.00"), e.instrumento(), true, true),
                 e.ctx()));
 
         assertThat(segunda.ordenRetiroId()).isEqualTo(primera.ordenRetiroId());

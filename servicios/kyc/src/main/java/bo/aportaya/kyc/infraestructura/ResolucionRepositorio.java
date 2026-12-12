@@ -39,7 +39,14 @@ public class ResolucionRepositorio {
         if (fila == null) {
             throw new ErrorDeNegocio(CodigoError.de(1, 8), "Ese expediente ya fue resuelto.");
         }
-        return new Resolucion(
-                verificacionId, fila.get("usuario_id", UUID.class), estado, fila.get("nivel_solicitado", String.class));
+        UUID usuarioId = fila.get("usuario_id", UUID.class);
+        // El documento declarado se resuelve con el expediente, en la MISMA transaccion: el cotejo de titularidad
+        // (RegistroRepositorio.hashDelDocumento) solo cuenta un documento APROBADO, y sin esto nadie con KYC aprobado
+        // podria registrar la cuenta donde cobra (AP-CU18-01 con la persona correcta).
+        dsl.execute(
+                "UPDATE kyc.documento_identidad SET estado = ? WHERE usuario_id = ? AND estado = 'EN_REVISION'",
+                "APROBADA".equals(estado) ? "APROBADA" : "RECHAZADA",
+                usuarioId);
+        return new Resolucion(verificacionId, usuarioId, estado, fila.get("nivel_solicitado", String.class));
     }
 }

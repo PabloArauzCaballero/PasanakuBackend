@@ -27,6 +27,14 @@ import org.junit.jupiter.api.Test;
  */
 class CUConsumoDeDevolucionDelFondoTest extends BaseDeRecargo {
 
+    /** D34 · el fondo es de UN grupo: la devolucion sale de su billetera {@code FONDO_GRUPO}. */
+    private UUID grupoDelFondo;
+
+    @org.junit.jupiter.api.BeforeEach
+    void grupoNuevo() {
+        grupoDelFondo = aporte("0.00").grupo();
+    }
+
     private static ConsumoDeDevolucionDelFondo devoluciones;
 
     @BeforeAll
@@ -52,8 +60,7 @@ class CUConsumoDeDevolucionDelFondoTest extends BaseDeRecargo {
     }
 
     private DevolucionDelFondoEvento evento(UUID fondoId, UUID eventoId, List<Beneficiario> b) {
-        return new DevolucionDelFondoEvento(
-                eventoId, UUID.randomUUID(), fondoId, aporte("0.00").grupo(), b);
+        return new DevolucionDelFondoEvento(eventoId, UUID.randomUUID(), fondoId, grupoDelFondo, b);
     }
 
     private Beneficiario de(UUID usuario, String monto) {
@@ -68,7 +75,7 @@ class CUConsumoDeDevolucionDelFondoTest extends BaseDeRecargo {
     @DisplayName(
             "Correcto + duplicado: el fondo devuelve 120 y 80 -> cada billetera sube lo suyo, la del fondo baja 200 y entregado dos veces (y con otro evento del mismo fondo) no duplica")
     void cadaBilleteraRecibeSuParte() {
-        UUID fondo = fondo();
+        UUID fondo = fondoDe(grupoDelFondo);
         fixtura.acreditar(fondo, new BigDecimal("500.00"));
         var p = dosPersonas();
         BigDecimal fondoAntes = saldoDelLibro(fondo);
@@ -105,7 +112,7 @@ class CUConsumoDeDevolucionDelFondoTest extends BaseDeRecargo {
     @DisplayName(
             "Limite: devolver exactamente todo el saldo del fondo lo deja en 0; un evento anterior al campo (sin beneficiarios) se marca y no mueve nada")
     void bordes() {
-        UUID fondo = fondo();
+        UUID fondo = fondoDe(grupoDelFondo);
         fixtura.acreditar(fondo, new BigDecimal("50.00"));
         BigDecimal todo = saldoDelLibro(fondo);
         var p = dosPersonas();
@@ -127,7 +134,7 @@ class CUConsumoDeDevolucionDelFondoTest extends BaseDeRecargo {
     @DisplayName(
             "Invalido: fondo sin saldo, beneficiario sin billetera, importe cero o monedas mezcladas se rechazan sin escribir ni marcar")
     void invalidos() {
-        UUID fondo = fondo();
+        UUID fondo = fondoDe(grupoDelFondo);
         fixtura.acreditar(fondo, new BigDecimal("100.00"));
         var p = dosPersonas();
         BigDecimal disponible = saldoDelLibro(fondo);

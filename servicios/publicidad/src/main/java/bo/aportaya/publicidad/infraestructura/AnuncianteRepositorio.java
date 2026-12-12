@@ -67,8 +67,9 @@ public class AnuncianteRepositorio {
     public UUID altaDeAnunciante(
             DSLContext dsl,
             String tipo,
-            UUID organizadorId,
+            UUID usuarioCreadorId,
             UUID socioComercialId,
+            UUID usuarioId,
             String razonSocialFacturacion,
             OffsetDateTime ahora) {
 
@@ -76,8 +77,9 @@ public class AnuncianteRepositorio {
         dsl.insertInto(DSL.table(DSL.name(ESQUEMA, "anunciante")))
                 .set(DSL.field("id", UUID.class), id)
                 .set(DSL.field("tipo", String.class), tipo)
-                .set(DSL.field("organizador_id", UUID.class), organizadorId)
+                .set(DSL.field("usuario_creador_id", UUID.class), usuarioCreadorId)
                 .set(DSL.field("socio_comercial_id", UUID.class), socioComercialId)
+                .set(DSL.field("usuario_dueno_id", UUID.class), usuarioId)
                 .set(DSL.field("razon_social_facturacion", String.class), razonSocialFacturacion)
                 .set(DSL.field("estado", String.class), "ACTIVO")
                 .set(DSL.field("creado_en", OffsetDateTime.class), ahora)

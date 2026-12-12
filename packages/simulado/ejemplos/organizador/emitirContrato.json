@@ -1,0 +1,17 @@
+{
+  "servicio": "organizador",
+  "operacion": "emitirContrato",
+  "metodo": "post",
+  "ruta": "/organizadores/{organizadorId}/contratos",
+  "escenarios": {
+    "rechazo": {
+      "estado": 410,
+      "cuerpo": {
+        "codigo": "AP-CU91-07",
+        "mensaje": "Operacion retirada",
+        "detalle": {},
+        "trazaId": "traza-emitirContrato-retirada"
+      }
+    }
+  }
+}

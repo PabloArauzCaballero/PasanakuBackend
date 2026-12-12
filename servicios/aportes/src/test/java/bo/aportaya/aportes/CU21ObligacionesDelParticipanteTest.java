@@ -47,7 +47,9 @@ class CU21ObligacionesDelParticipanteTest extends BaseDeObligacionesDelParticipa
         var o = vista.get();
         assertThat(o.pendiente()).isEqualTo(Dinero.de("425.00", Moneda.BOB));
         assertThat(o.estado()).isEqualTo("PAGADO_PARCIAL");
-        assertThat(o.vence()).isEqualTo(LocalDate.now().plusDays(10));
+        // El vencimiento es del dia de Bolivia (la fixtura usa el mismo dia que Reloj.hoy()).
+        assertThat(o.vence())
+                .isEqualTo(LocalDate.now(java.time.ZoneId.of("America/La_Paz")).plusDays(10));
         assertThat(o.periodoId()).isEqualTo(c.periodo());
         assertThat(o.grupoId()).isEqualTo(c.primera().grupoId());
         assertThat(o.tipo()).isEqualTo("APORTE_PERIODICO");

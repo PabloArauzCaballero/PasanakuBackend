@@ -126,7 +126,7 @@ aportaya:
   jwt:
     jwks-uri: ${{JWKS_URI}}           # ADR-024: cada servicio valida la firma el mismo
     emisor: aportaya-identidad      # Q-05: iss unico
-    audiencia: aportaya             # Q-05: aud del token de acceso (global)
+    audiencia: aportaya-{servicio}   # F1.L4.M15: aud POR servicio; identidad lo lista en ReclamosDeIdentidad.AUDIENCIAS_DE_ACCESO
     tolerancia: PT60S               # skew aceptado por JwtTimestampValidator
   zona-horaria: America/La_Paz      # plazos habiles
 

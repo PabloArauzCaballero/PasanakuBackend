@@ -1,0 +1,6 @@
+# H1.S1.M3 dec7 — publicidad sin consulta al servicio organizador (D25), 2026-12-10
+$ grep -rniE "consultarEstadoDeOrganizador|ClienteOrganizador|OrganizadorPorHttp" servicios/publicidad/src/main/java
+(salida vacia: ningun cliente al servicio organizador)
+$ ./gradlew :servicios:publicidad:integrationTest --tests *CU110* --tests *CU112* (Testcontainers, Postgres 16 real)
+BUILD SUCCESSFUL in 22s
+CU110ListadoTest 2/0/0 · CU110RechazosTest 2/0/0 · CU110Test 9/0/0 · CU112ListadoTest 2/0/0 · CU112RechazosTest 3/0/0 · CU112Test 8/0/0 = 26 pruebas, 0 fallos, 0 errores, 0 omitidas

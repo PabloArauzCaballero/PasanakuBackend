@@ -1,0 +1,3 @@
+$ grep -rn "registro-de-acceso\|extraccion/accesos" apps/backoffice/src | grep -v spec
+apps/backoffice/src/app/nucleo/interceptores.ts:19: * dato (D9, regla 90.2.7), no el navegador. `POST /extraccion/accesos` se descartó.
+(salida arriba: solo comentarios si los hay)

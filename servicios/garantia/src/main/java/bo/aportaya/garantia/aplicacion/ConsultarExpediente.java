@@ -3,11 +3,14 @@ package bo.aportaya.garantia.aplicacion;
 import bo.aportaya.garantia.infraestructura.ExpedienteRepositorio;
 import bo.aportaya.garantia.infraestructura.LecturaDeExpedientes;
 import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.datos.RastroDeLectura;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.dominio.Reloj;
 import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -27,17 +30,36 @@ public class ConsultarExpediente {
     private final Datos datos;
     private final ExpedienteRepositorio expedientes;
     private final LecturaDeExpedientes lecturas;
+    private final Reloj reloj;
 
-    public ConsultarExpediente(Datos datos, ExpedienteRepositorio expedientes, LecturaDeExpedientes lecturas) {
+    public ConsultarExpediente(
+            Datos datos, ExpedienteRepositorio expedientes, LecturaDeExpedientes lecturas, Reloj reloj) {
         this.datos = datos;
         this.expedientes = expedientes;
         this.lecturas = lecturas;
+        this.reloj = reloj;
     }
 
-    @Transactional(readOnly = true)
-    public Vista expediente(UUID expedienteId, ContextoSesion ctx) {
+    private static final String TIPO_DE_DATO = "HISTORIAL_PAGOS";
+
+    /**
+     * D9 (H7.S5.M2 fila 14): el expediente es mora de una persona; su lectura deja una fila de rastro a nombre de esa
+     * persona, en la misma transaccion (por eso ya no es de solo lectura). Sin origen no se lee. Lo que la RLS no deja
+     * ver sigue respondiendo «no existe» y no deja rastro: no se leyo el dato de nadie.
+     */
+    @Transactional
+    public Vista expediente(UUID expedienteId, ContextoSesion ctx, String ipOrigen) {
+        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         return datos.conContexto(ctx, dsl -> {
             var e = expedientes.ver(dsl, expedienteId).orElseThrow(ExpedienteNoEncontrado::new);
+            RastroDeLectura.registrar(
+                    dsl,
+                    ctx.usuarioId(),
+                    e.usuarioId(),
+                    TIPO_DE_DATO,
+                    "CU-25: expediente de incumplimiento (INCUMPLIMIENTO_RESOLVER)",
+                    ipOrigen,
+                    ahora);
             return new Vista(
                     e.id(),
                     e.codigoExpediente(),
@@ -65,22 +87,36 @@ public class ConsultarExpediente {
         });
     }
 
-    @Transactional(readOnly = true)
-    public Pagina pendientes(int pagina, int limite, ContextoSesion ctx) {
-        return datos.conContexto(
-                ctx,
-                dsl -> new Pagina(
-                        lecturas.descargosPendientes(dsl, limite, (pagina - 1) * limite).stream()
-                                .map(d -> new Pendiente(
-                                        d.expedienteId(),
-                                        d.codigoExpediente(),
-                                        d.tipo(),
-                                        d.severidad(),
-                                        d.montoInvolucrado(),
-                                        d.estadoDelDescargo(),
-                                        d.presentadoEn()))
-                                .toList(),
-                        lecturas.contarDescargosPendientes(dsl)));
+    /** D9 (fila 15): una fila de rastro por persona con descargo en la cola, en la misma transaccion. */
+    @Transactional
+    public Pagina pendientes(int pagina, int limite, ContextoSesion ctx, String ipOrigen) {
+        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
+        return datos.conContexto(ctx, dsl -> {
+            var leidos = lecturas.descargosPendientes(dsl, limite, (pagina - 1) * limite);
+            leidos.stream()
+                    .map(d -> d.usuarioId())
+                    .distinct()
+                    .forEach(persona -> RastroDeLectura.registrar(
+                            dsl,
+                            ctx.usuarioId(),
+                            persona,
+                            TIPO_DE_DATO,
+                            "CU-25: cola de descargos pendientes (INCUMPLIMIENTO_RESOLVER)",
+                            ipOrigen,
+                            ahora));
+            return new Pagina(
+                    leidos.stream()
+                            .map(d -> new Pendiente(
+                                    d.expedienteId(),
+                                    d.codigoExpediente(),
+                                    d.tipo(),
+                                    d.severidad(),
+                                    d.montoInvolucrado(),
+                                    d.estadoDelDescargo(),
+                                    d.presentadoEn()))
+                            .toList(),
+                    lecturas.contarDescargosPendientes(dsl));
+        });
     }
 
     /** El estado es el CORRIENTE (del historial). No trae al imputado ni al participante. */

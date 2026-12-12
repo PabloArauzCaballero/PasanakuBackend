@@ -157,6 +157,24 @@ class FixturaDeGobierno {
         return id;
     }
 
+    /** Un acta con el numero dado, con o sin quorum, para probar lo que CU-47 lee del servidor. */
+    void actaNumerada(String numero, boolean cumpleQuorum) {
+        UUID comiteId = comite("RIESGOS", 3, "[\"RIESGOS\", \"TECNOLOGIA\", \"CUMPLIMIENTO\"]", "TRIMESTRAL");
+        dsl.execute(
+                """
+                INSERT INTO cumplimiento.acta_comite
+                    (comite_gobierno_id, numero, fecha, asistentes, cumple_quorum,
+                     temas_tratados, decisiones, url_documento, hash_documento)
+                VALUES (?, ?, current_date, '[]'::jsonb, ?, '[]'::jsonb, '[]'::jsonb,
+                        'https://actas.bo/x', ?)
+                ON CONFLICT DO NOTHING
+                """,
+                comiteId,
+                numero,
+                cumpleQuorum,
+                "b".repeat(64));
+    }
+
     UUID planDeContinuidad(String proceso, int rto, int rpo, int periodicidadMeses, LocalDate proximaPrueba) {
         UUID id = UUID.randomUUID();
         dsl.execute(

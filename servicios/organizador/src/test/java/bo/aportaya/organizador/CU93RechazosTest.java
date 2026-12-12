@@ -102,6 +102,25 @@ class CU93RechazosTest extends BaseDeOrganizador {
     }
 
     @Test
+    @DisplayName("rechaza por R-ORG-04")
+    void rechazaRORG04() {
+        // Una evaluacion por organizador y periodo: la segunda del mismo periodo la rechaza la base (UNIQUE), no la
+        // app.
+        Caso c = caso();
+        String insertar =
+                """
+                INSERT INTO organizador.evaluacion_desempeno
+                    (organizador_id, periodo_evaluado, indice_morosidad_cartera, tasa_finalizacion_grupos,
+                     satisfaccion_participantes, tiempo_respuesta_promedio_horas, incidencias_abiertas,
+                     coberturas_consumidas, puntaje_global, nivel_sugerido, accion_recomendada, evaluado_en)
+                VALUES ('%s', '2026-11', 1.00, 90.00, 4.00, 2.00, 0, 0, 80.00, 'ESTANDAR', 'MANTENER', now())"""
+                        .formatted(c.organizadorId());
+        dsl.execute(insertar);
+
+        assertThat(rechazaLaBase(insertar)).contains("uq_evaluacion_org_periodo");
+    }
+
+    @Test
     @DisplayName("rechaza por R-ORG-05")
     void rechazaRORG05() {
         // Una apelacion por sancion, y la resuelve quien NO la aplico. Sin lo segundo,

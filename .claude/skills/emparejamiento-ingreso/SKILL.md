@@ -77,7 +77,7 @@ parte del servicio, no un filtro burocrático.
 responda. Sin esa confirmación no cuenta como respaldo, y sobre todo:
 
 > **Nadie queda de avalista por figurar en la agenda de otro.** Constituirse en
-> [[aval_participante]] es un acto propio, con tope firmado.
+> El aval entre participantes (retirado) es un acto propio, con tope firmado.
 
 Si la referencia pide no ser contactada: se elimina el vínculo y su teléfono va a
 [[lista_supresion]].

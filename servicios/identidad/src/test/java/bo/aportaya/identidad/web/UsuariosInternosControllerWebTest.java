@@ -35,7 +35,8 @@ import org.springframework.test.web.servlet.MockMvc;
         types = {
             bo.aportaya.identidad.aplicacion.GobiernoDeAccesos.class,
             bo.aportaya.identidad.aplicacion.CU08DarDeBaja.class,
-            bo.aportaya.identidad.aplicacion.CU08InformeDeAccesos.class
+            bo.aportaya.identidad.aplicacion.CU08InformeDeAccesos.class,
+            bo.aportaya.identidad.aplicacion.ExportarUsuariosInternos.class
         })
 class UsuariosInternosControllerWebTest {
 
@@ -67,7 +68,8 @@ class UsuariosInternosControllerWebTest {
         u.setCargo("Analista de Riesgo");
         u.setEstado("ACTIVO");
 
-        when(listado.listar(any(), any(), any(), any(), any(), any(), any())).thenReturn(List.of(u));
+        when(listado.listar(any(), any(), any(), any(), any(), any(), any(), any()))
+                .thenReturn(List.of(u));
 
         mvc.perform(get("/usuarios-internos").with(Sesiones.como("SISTEMAS_ADMIN", "USUARIOS_INTERNOS_LEER")))
                 .andExpect(status().isOk())
@@ -177,6 +179,7 @@ class UsuariosInternosControllerWebTest {
         modificado.setId(PERFIL_ID);
         modificado.setCargo("Líder de Riesgo");
 
+        when(casoDeUso.esInterno(any(), any())).thenReturn(true);
         when(casoDeUso.actualizar(any(), any(EntradaActualizarUsuarioInterno.class), any()))
                 .thenReturn(modificado);
 
@@ -241,6 +244,7 @@ class UsuariosInternosControllerWebTest {
         desbloqueado.setId(PERFIL_ID);
         desbloqueado.setBloqueadoHasta(null);
 
+        when(casoDeUso.esInterno(any(), any())).thenReturn(true);
         when(casoDeUso.desbloquear(any(), any(), any(), any())).thenReturn(desbloqueado);
 
         String json =

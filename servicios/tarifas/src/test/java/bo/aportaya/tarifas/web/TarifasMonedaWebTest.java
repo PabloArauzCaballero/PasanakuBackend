@@ -110,35 +110,35 @@ class TarifasMonedaWebTest {
     @ValueSource(strings = {"BOB", "USD"})
     @DisplayName("CU-34 · la moneda opcional del delta llega al caso de uso tal cual")
     void laMonedaDelDeltaLlega(String moneda) throws Exception {
-        when(cu34.publicar(any(), any()))
+        when(cu34.publicar(any(), any(), any()))
                 .thenReturn(
                         new CU34PublicarTarifario.SalidaPublicacion(TARIFARIO, CAMBIO, 2, "EN_PREAVISO", null, true));
 
         publicar(",\"moneda\":\"" + moneda + "\"").andExpect(status().isCreated());
 
         var capturada = ArgumentCaptor.forClass(CU34PublicarTarifario.EntradaPublicacion.class);
-        verify(cu34).publicar(capturada.capture(), any());
+        verify(cu34).publicar(capturada.capture(), any(), any());
         assertThat(capturada.getValue().moneda()).isEqualTo(moneda);
     }
 
     @Test
     @DisplayName("CU-34 · sin moneda el delta queda en la del tarifario base: al caso de uso llega null")
     void sinMonedaLlegaNull() throws Exception {
-        when(cu34.publicar(any(), any()))
+        when(cu34.publicar(any(), any(), any()))
                 .thenReturn(
                         new CU34PublicarTarifario.SalidaPublicacion(TARIFARIO, CAMBIO, 2, "EN_PREAVISO", null, true));
 
         publicar("").andExpect(status().isCreated());
 
         var capturada = ArgumentCaptor.forClass(CU34PublicarTarifario.EntradaPublicacion.class);
-        verify(cu34).publicar(capturada.capture(), any());
+        verify(cu34).publicar(capturada.capture(), any(), any());
         assertThat(capturada.getValue().moneda()).isNull();
     }
 
     @Test
     @DisplayName("CU-34 · 400 AP-VAL-01 en el campo moneda cuando contradice la del tarifario base")
     void monedaQueContradiceLaBase() throws Exception {
-        when(cu34.publicar(any(), any()))
+        when(cu34.publicar(any(), any(), any()))
                 .thenThrow(new MonedaQueNoCoincide(
                         "moneda", "La moneda del delta (BOB) no es la del tarifario base (USD)."));
 

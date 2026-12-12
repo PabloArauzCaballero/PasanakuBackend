@@ -1,0 +1,5 @@
+$ grep -rln "class ClienteConCircuito" servicios plataforma
+plataforma/comun-web/src/main/java/bo/aportaya/plataforma/web/clientes/ClienteConCircuito.java
+(exit 0)
+$ grep -rln "ConfiguracionDeCircuito(" servicios plataforma --include=*.java | grep -c record
+plataforma/comun-web/src/main/java/bo/aportaya/plataforma/web/clientes/ConfiguracionDeCircuito.java

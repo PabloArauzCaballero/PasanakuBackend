@@ -123,6 +123,9 @@ CREATE INDEX IF NOT EXISTS ix_cuenta_servicio_vence_en
 CREATE UNIQUE INDEX IF NOT EXISTS uq_permiso_codigo
   ON identidad.permiso (codigo);
 
+CREATE UNIQUE INDEX IF NOT EXISTS uq_par_incompatible_permiso_a_id_permiso_b_id
+  ON identidad.par_incompatible (permiso_a_id, permiso_b_id);
+
 CREATE UNIQUE INDEX IF NOT EXISTS uq_usuario_interno_usuario_id
   ON identidad.usuario_interno (usuario_id);
 
@@ -140,6 +143,12 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_reputacion_usuario_usuario_id
 
 CREATE INDEX IF NOT EXISTS ix_solicitud_baja_usuario_id
   ON identidad.solicitud_baja (usuario_id);
+
+CREATE INDEX IF NOT EXISTS ix_progreso_tutorial_usuario_id
+  ON identidad.progreso_tutorial (usuario_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_progreso_tutorial_usuario_id_tutorial_id
+  ON identidad.progreso_tutorial (usuario_id, tutorial_id);
 
 CREATE UNIQUE INDEX IF NOT EXISTS uq_politica_medida_cuenta_version
   ON identidad.politica_medida_cuenta (version);
@@ -170,6 +179,15 @@ CREATE INDEX IF NOT EXISTS ix_evidencia_step_up_consumida_usuario_id
 
 CREATE INDEX IF NOT EXISTS ix_evidencia_step_up_consumida_vence_en
   ON identidad.evidencia_step_up_consumida (vence_en);
+
+CREATE INDEX IF NOT EXISTS ix_desafio_step_up_usuario_id
+  ON identidad.desafio_step_up (usuario_id);
+
+CREATE INDEX IF NOT EXISTS ix_desafio_step_up_expira_en
+  ON identidad.desafio_step_up (expira_en);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_tope_de_consulta_operacion_ventana_desde_usuario_id
+  ON identidad.tope_de_consulta (operacion, ventana_desde, usuario_id);
 
 CREATE INDEX IF NOT EXISTS ix_solicitud_recuperacion_acceso_usuario_id
   ON identidad.solicitud_recuperacion_acceso (usuario_id);

@@ -9,6 +9,8 @@ import 'contexto_de_error.dart';
 
 export 'contexto_de_error.dart';
 
+export 'error_de_red.dart';
+
 export 'errores_catalogados.dart' show campoDelDetalle;
 
 const Map<String, String> _catalogo = {
@@ -117,6 +119,11 @@ String mensajeDe(
     };
     if (mensajeCorreo != null) return mensajeCorreo;
   }
+  if (contexto == ContextoErrorApi.subidaDeExpediente &&
+      codigo == 'AP-CU01-08') {
+    return 'Esta verificación ya se resolvió y tus fotos anteriores no se '
+        'reemplazan. Si hace falta rehacerla, iniciá una verificación nueva.';
+  }
   if (contexto == ContextoErrorApi.registro && codigo == 'AP-CU01-11') {
     return 'Confirmá el código de correo antes de crear la cuenta.';
   }
@@ -179,19 +186,4 @@ class ErrorDeApi implements Exception, ErrorPresentable {
 
   @override
   String toString() => 'ErrorDeApi($codigo, $estado, traza $trazaId)';
-}
-
-class ErrorDeRed implements Exception, ErrorPresentable {
-  @override
-  String get mensaje =>
-      'No hay conexión. Te mostramos lo último que vimos; para operar hace falta señal.';
-
-  @override
-  String? get trazaId => null;
-
-  @override
-  bool get sinConexion => true;
-
-  @override
-  String toString() => 'ErrorDeRed';
 }

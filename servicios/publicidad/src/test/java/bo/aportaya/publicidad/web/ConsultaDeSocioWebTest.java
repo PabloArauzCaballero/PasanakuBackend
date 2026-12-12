@@ -49,6 +49,9 @@ class ConsultaDeSocioWebTest {
     private CU114LiquidarPublicidad cu114;
 
     @MockitoBean
+    private bo.aportaya.publicidad.aplicacion.PropiedadDeAnunciante propiedad;
+
+    @MockitoBean
     private bo.aportaya.publicidad.aplicacion.ConsultarListadosDePublicidad listados;
 
     @MockitoBean

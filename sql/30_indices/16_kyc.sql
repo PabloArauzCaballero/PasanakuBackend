@@ -17,3 +17,6 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_documento_identidad_lugar_expedicion_hash_n
 
 CREATE INDEX IF NOT EXISTS ix_verificacion_kyc_usuario_id
   ON kyc.verificacion_kyc (usuario_id);
+
+CREATE INDEX IF NOT EXISTS ix_foto_expediente_usuario_id
+  ON kyc.foto_expediente (usuario_id);

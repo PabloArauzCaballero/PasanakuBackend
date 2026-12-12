@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.garantia.infraestructura.RegistroDeParametrosPorHttpTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-10T17:24:48.381Z" hostname="vm" time="3.139">
+  <properties/>
+  <testcase name="LIMITE · un valor en cero es un valor; una lista vacia NO es un valor y falla cerrado" classname="bo.aportaya.garantia.infraestructura.RegistroDeParametrosPorHttpTest" time="0.602"/>
+  <testcase name="CORRECTO · dos niveles vigentes: valores exactos, y viaja la identidad de SERVICIO, no un token de sesion" classname="bo.aportaya.garantia.infraestructura.RegistroDeParametrosPorHttpTest" time="0.023"/>
+  <testcase name="CORRECTO · el ejemplo del pacto con tarifas se entiende: dos niveles con su valor exacto" classname="bo.aportaya.garantia.infraestructura.RegistroDeParametrosPorHttpTest" time="0.053"/>
+  <testcase name="INVALIDO · 422 sin cargar, 500, cuerpo ilegible, valor no decimal, lentitud y sin credencial: fallan cerrado" classname="bo.aportaya.garantia.infraestructura.RegistroDeParametrosPorHttpTest" time="2.087"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

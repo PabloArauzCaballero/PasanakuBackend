@@ -60,7 +60,7 @@ const EXPORTABLES: ColumnaExportable<BloqueoEnLista>[] = [
   template: `
     <ap-marco-de-cumplimiento [titulo]="t.titulo" [proposito]="t.proposito" icono="candado">
       @if (recibo()) { <ap-alerta tono="ok">{{ recibo() }}</ap-alerta> }
-      <ap-listado-de-bandeja recursoDeExportacion="cumplimiento-bloqueos" [titulo]="t.tabla" [columnas]="COLUMNAS" [bandeja]="bandeja" [identidad]="identidad" [exportables]="EXPORTABLES" nombreDeRegistros="bloqueos" [textoVacio]="t.vacio" [explicacionVacio]="t.explicacionVacio" [ayudaDeBusqueda]="t.ayudaDeBusqueda">
+      <ap-listado-de-bandeja [titulo]="t.tabla" [columnas]="COLUMNAS" [bandeja]="bandeja" [identidad]="identidad" [exportables]="EXPORTABLES" nombreDeRegistros="bloqueos" [textoVacio]="t.vacio" [explicacionVacio]="t.explicacionVacio" [ayudaDeBusqueda]="t.ayudaDeBusqueda">
         <ng-template #celda let-b let-columna="columna">
           @switch (columna.clave) {
             @case ('autoridad') { {{ autoridad(b) }} }

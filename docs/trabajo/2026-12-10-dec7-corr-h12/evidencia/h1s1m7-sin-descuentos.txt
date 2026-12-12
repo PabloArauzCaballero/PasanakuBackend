@@ -1,0 +1,3 @@
+$ ./gradlew :servicios:tarifas:test :webTest :integrationTest -> BUILD SUCCESSFUL (CU30SinDescuentosTest 3/3; CU36Test ajustado a D21)
+Sin divergencias entre la boveda y el codigo.
+TODO OK

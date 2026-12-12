@@ -45,6 +45,18 @@ public class DocumentosDelAlta {
                 dsl -> registros.documentoYaRegistradoPorOtro(dsl, hashNumero, lugarExpedicion, exceptoUsuarioId));
     }
 
+    /** F1.L4.M13: si esta libre y, si no, quien lo tiene (solo para que identidad le avise; nunca vuelve a la app). */
+    public record Disponibilidad(boolean libre, UUID titularId) {}
+
+    @Transactional(readOnly = true)
+    public Disponibilidad disponibilidad(
+            String hashNumero, String lugarExpedicion, UUID exceptoUsuarioId, String trazaId) {
+        return datos.conContexto(contexto(trazaId), dsl -> {
+            var titular = registros.titularDelDocumento(dsl, hashNumero, lugarExpedicion, exceptoUsuarioId);
+            return new Disponibilidad(titular.isEmpty(), titular.orElse(null));
+        });
+    }
+
     /** Lo que dejo el pedido: la verificacion y si se creo ahora (201) o ya existia (200). */
     public record Registro(UUID verificacionId, boolean creado) {}
 

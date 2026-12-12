@@ -1,0 +1,4 @@
+$ ./gradlew :servicios:garantia:test --tests *CU29AsientoDelFondoTest ; :servicios:nucleo-financiero:integrationTest --tests *CU24* --tests *CUConsumoDeRecargoTest ; :servicios:entregas:integrationTest --tests *CU22DeduccionDeLaEntregaTest
+BUILD SUCCESSFUL (nucleo-financiero 13 clases CU24*/CUConsumoDeRecargo: 62 pruebas-xml agregadas con CU22: 0 fallos)
+compose perfil `todo`: 17 servicios -> despliegue/compose/servicios.yml
+0

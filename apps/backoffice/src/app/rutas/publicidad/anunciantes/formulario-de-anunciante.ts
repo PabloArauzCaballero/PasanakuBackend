@@ -26,7 +26,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
     <ap-dialogo [titulo]="t.nuevoAnunciante" [textoDeConfirmar]="t.guardar" [(abierto)]="abierto" [cargando]="guardando()" [hayCambiosSinGuardar]="sucio()" (confirmar)="guardar()" (cancelar)="abierto.set(false)">
       <div class="formulario">
         <ap-lista-de-opciones [etiqueta]="t.tipo" [opciones]="tipos" [(valor)]="tipo" [error]="falta() && !tipo() ? t.obligatorio : undefined" />
-        <ap-campo [etiqueta]="tipo() === 'ORGANIZADOR' ? t.organizadorId : t.socioId" [ayuda]="t.ayudaId" [(valor)]="referencia" [error]="errorDeReferencia()" />
+        <ap-campo [etiqueta]="tipo() === 'ORGANIZADOR' ? t.usuarioCreadorId : t.socioId" [ayuda]="t.ayudaId" [(valor)]="referencia" [error]="errorDeReferencia()" />
         <ap-campo [etiqueta]="t.razonSocial" [(valor)]="razonSocial" [error]="falta() && !razonSocial().trim() ? t.obligatorio : undefined" />
         <ap-lista-de-opciones [etiqueta]="t.moneda" [opciones]="monedas" [(valor)]="moneda" />
         <ap-campo-monto [etiqueta]="t.limiteGasto" [(valor)]="limite" />
@@ -88,7 +88,7 @@ export class FormularioDeAnunciante {
       tipo: this.tipo() as EntradaAnunciante['tipo'],
       razonSocialFacturacion: this.razonSocial().trim(),
       moneda: this.moneda() as EntradaAnunciante['moneda'],
-      ...(this.tipo() === Tipo.Organizador ? { organizadorId: id } : { socioComercialId: id }),
+      ...(this.tipo() === Tipo.Organizador ? { usuarioCreadorId: id } : { socioComercialId: id }),
       ...(limite ? { limiteGastoMensual: limite } : {}),
     }
     this.guardando.set(true)

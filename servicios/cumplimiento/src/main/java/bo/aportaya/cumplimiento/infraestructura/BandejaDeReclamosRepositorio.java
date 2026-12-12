@@ -80,6 +80,17 @@ public class BandejaDeReclamosRepositorio {
     }
 
     /** Una fila de la bandeja: sin texto del reclamo ni persona que reclama (respuesta minima). */
+    /** Los titulares de estos reclamos, solo para el rastro de lectura (D9): no salen del servicio. */
+    public List<UUID> titularesDe(DSLContext dsl, List<UUID> reclamoIds) {
+        if (reclamoIds.isEmpty()) {
+            return List.of();
+        }
+        return dsl.fetch(
+                        "SELECT DISTINCT usuario_id FROM cumplimiento.reclamo_cliente WHERE id = ANY(?::uuid[])",
+                        (Object) reclamoIds.toArray(UUID[]::new))
+                .map(f -> f.get("usuario_id", UUID.class));
+    }
+
     public record EnBandeja(
             UUID id,
             String codigo,

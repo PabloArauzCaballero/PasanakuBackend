@@ -8,7 +8,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import bo.aportaya.nucleofinanciero.aplicacion.BandejaDeRetiros;
 import bo.aportaya.nucleofinanciero.aplicacion.CU10RecargarSaldo;
 import bo.aportaya.nucleofinanciero.aplicacion.CU11RetirarSaldo;
 import bo.aportaya.nucleofinanciero.aplicacion.CU13LiberarRetencionDelMercado;
@@ -40,9 +39,7 @@ import org.springframework.test.web.servlet.MockMvc;
  * token 401; un participante con {@code BILLETERA_OPERAR}, tesoreria u otro servicio reciben 403 y el caso de uso nunca
  * se invoca; {@code SERVICIO_PUBLICIDAD} si. La respuesta no trae saldos de la persona (respuesta minima).
  */
-@PruebaWeb(
-        value = BilleteraController.class,
-        properties = {"aportaya.retiro.doble-aprobacion-desde=5000.00"})
+@PruebaWeb(value = BilleteraController.class)
 @org.springframework.context.annotation.Import(FondeoDeLaBilletera.class)
 @MockitoBean(
         types = {
@@ -108,9 +105,6 @@ class PagoAlAliadoWebTest {
 
     @MockitoBean
     private SegundoFactor segundoFactor;
-
-    @MockitoBean
-    private BandejaDeRetiros bandeja;
 
     @MockitoBean
     private bo.aportaya.nucleofinanciero.aplicacion.CotizarOperacion cotizaciones;

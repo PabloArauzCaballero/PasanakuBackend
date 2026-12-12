@@ -100,7 +100,6 @@ Estos son cambios reales que el negocio va a pedir, y lo que cuesta cada uno:
 | "Escalonado: 0,4 % hasta Bs 5.000 y 0,2 % arriba" | dos filas en `regla_tarifa` | nada |
 | "Grupos de más de 20 personas pagan menos" | `regla_tarifa.condicion = {"tamanio_grupo": {">=": 20}}` | nada |
 | "El primer ciclo es gratis" | `campana_promocional` + `aplicacion_promocion` | nada |
-| "Los grupos de la campaña de El Alto no pagan" | `exencion_comision` con alcance `SEGMENTO` | nada |
 | "Cobrar comisión sobre un evento que hoy no existe" | fila nueva en `catalogo_hecho_generador` | **sí**: emitir el evento desde el módulo de origen |
 
 Solo la última fila toca código, y es razonable: si el hecho no existe, hay que
@@ -329,7 +328,7 @@ operación, en esta fecha.
 importa: se puede haber devengado y no cobrado (el usuario no tenía saldo), o
 haber devengado y devuelto (la entrega se anuló). Contablemente son situaciones
 distintas y el estado las distingue: `DEVENGADO`, `COBRADO_PARCIAL`, `COBRADO`,
-`EXONERADO`, `DEVUELTO`, `INCOBRABLE`, `REVERSADO`.
+`DEVUELTO`, `INCOBRABLE`, `REVERSADO`.
 
 `periodo_contable` permite cerrar meses; `asiento_contable_id` conecta con la
 doble partida de M3, donde el ingreso impacta contra la cuenta configurada en el
@@ -368,14 +367,17 @@ cobranza de M8 en lugar de reintentar indefinidamente.
 
 ---
 
-### `ExencionComision` / `exencion_comision`, `CampanaPromocional` / `campana_promocional`, `AplicacionPromocion` / `aplicacion_promocion`
+### `CampanaPromocional` / `campana_promocional` y `AplicacionPromocion` / `aplicacion_promocion`
 
 **Qué son.** No cobrar, con nombre y apellido.
 
 **Para qué sirven (negocio).** Toda plataforma termina regalando comisiones: por
-campaña, por cortesía tras un error, por convenio institucional. La diferencia
-entre hacerlo bien y hacerlo mal es si queda registro de **quién lo autorizó, por
-qué motivo, con qué tope y hasta cuándo**.
+campaña o por cortesía tras un error. La diferencia entre hacerlo bien y hacerlo
+mal es si queda registro de **por qué motivo, con qué tope y hasta cuándo**.
+
+> **Retirada (D21, H3.S8.M3).** La comisión de Pasanaku es un porcentaje único sobre la
+> cuota, sin descuentos ni exenciones: la tabla `exencion_comision` y el estado de devengo
+> `EXONERADO` salieron del modelo (expandir, migrar, contraer; regla 97.3.5).
 
 `campana_promocional` agrega presupuesto: una promoción con `presupuesto_maximo`
 se apaga sola cuando lo consume, en vez de descubrirse a fin de mes.
@@ -506,8 +508,8 @@ ganar, y por eso no tiene motivo para inflar el grupo ni para apurar una entrega
 1. *"¿Por qué me descontaron Bs 18?"* → [[cotizacion_comision]] + [[devengo_comision]] + el concepto del tarifario vigente al momento.
 2. *"¿Cuánto cobraba la plataforma en marzo del año pasado?"* → el tarifario versión N, intacto.
 3. *"¿Avisaron antes de subir la comisión?"* → [[cambio_tarifario]] con fecha, canal y cantidad de notificados.
-4. *"¿Cuánto ganó realmente la plataforma este mes?"* → [[liquidacion_ingresos]], neta de devoluciones, exenciones y costos de proveedor.
-5. *"¿Quién autorizó no cobrarle a este grupo?"* → [[exencion_comision]], con autorizante, motivo y vigencia.
+4. *"¿Cuánto ganó realmente la plataforma este mes?"* → [[liquidacion_ingresos]], neta de devoluciones y costos de proveedor.
+5. *"¿Cuánto de lo que pagué por el QR fue la comisión de Pasanaku?"* → [[orden_cobro]] (`monto_comision`, línea aparte del mismo QR) + [[cotizacion_comision]] + el devengo que la asienta aparte del pozo.
 
 
 ---

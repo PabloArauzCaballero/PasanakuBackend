@@ -74,8 +74,6 @@ class CU36RechazosTest extends BaseDeTarifas {
                                 "ENTREGA_FONDO",
                                 UUID.randomUUID(),
                                 bob("100.00"),
-                                Optional.empty(),
-                                Optional.empty(),
                                 Optional.empty()),
                         ctx)))
                 .isInstanceOf(ErrorDeNegocio.class)

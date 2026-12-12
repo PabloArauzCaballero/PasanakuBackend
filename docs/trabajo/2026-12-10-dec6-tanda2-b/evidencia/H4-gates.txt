@@ -1,0 +1,16 @@
+== spotlessApply
+== verificar_criterios
+pendientes de implementar (10): CU-05 (identidad), CU-23 (garantia), CU-26 (garantia), CU-51 (aportes), CU-57 (nucleo-financiero), CU-60 (grupos), CU-62 (grupos), CU-90 (organizador) …
+Sin divergencias entre la boveda y el codigo.
+== matriz negativa
+transparencia        con=  8 huecos=  4
+TOTAL con=207 huecos=76
+== catalogo_de_datos
+436 tablas → docs/catalogo-de-datos.md y servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json
+== generadores
+sql/ generado: 380 tablas · 744 claves foráneas · 881 índices · 602 CHECK
+Sin pendientes a nivel de datos.
+sql/40_reglas/restricciones.sql: 21 bloques SQL, 220 restricciones · sql/50_verificacion/verificaciones.sql: 1 bloque(s) de control
+?? docs/trabajo/2026-12-10-dec6-tanda2-b/evidencia/H4-gates.txt
+BUILD SUCCESSFUL in 5s
+BUILD SUCCESSFUL in 33s

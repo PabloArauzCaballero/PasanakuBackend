@@ -1,0 +1,4 @@
+01:39 +438: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_datos_visual_test.dart: alta datos inicial · claro · 600 dp · texto 130 %
+01:39 +439: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_datos_visual_test.dart: alta datos inicial · oscuro · 600 dp · texto 130 %
+01:39 +440: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_datos_visual_test.dart: (tearDownAll)
+01:39 +440: All tests passed!

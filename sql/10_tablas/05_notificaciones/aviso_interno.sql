@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS notificaciones.aviso_interno (
   enlace                             VARCHAR(300),
   leido_en                           TIMESTAMPTZ,
   creado_en                          TIMESTAMPTZ DEFAULT now() NOT NULL,
+  clave_idempotencia                 VARCHAR(100),
   CONSTRAINT pk_aviso_interno PRIMARY KEY (id),
   CONSTRAINT ck_aviso_interno_tipo CHECK (tipo IN ('INFO', 'ALERTA', 'CASO', 'REVISION', 'DESPLIEGUE', 'SISTEMA'))
 );

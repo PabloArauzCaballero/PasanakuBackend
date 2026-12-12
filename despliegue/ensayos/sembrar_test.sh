@@ -6,7 +6,7 @@
 # QUE HACE (y solo eso)
 #   · Aplica infra/seeders/dev/17-usuarios-e2e-sinteticos.json (el SQL de abajo lo genera scripts/generar_semillas.py;
 #     no se edita): 4 usuarios sinteticos (otorgante, A, B, OP), sus roles, el segundo factor SMS de A y B, la habilitacion de A como organizador
-#     y su contrato de organizador SINTETICO (R-ORG-02 lo exige para crear un grupo).
+#     (D25: ya no hay contrato de organizador; quien crea el grupo lo administra).
 #     Ademas, la billetera BOB de A y B, en cero y con los valores de AperturaDeBilleteras: en TEST nadie emite
 #     identidad.usuario_registrado para estas cuentas sembradas, y sin billetera no pueden recargar (AP-CU13-01).
 #   · Les pone credencial (A y B siempre; OP SOLO si viene CUENTA_OP_CLAVE, sin ella OP queda sin credencial): Argon2id de `contrasena + pimienta`, igual que Argon2Hasheador. La pimienta se lee
@@ -96,7 +96,6 @@ UNION ALL SELECT 'activos=' || count(*) FROM identidad.usuario WHERE codigo_publ
 UNION ALL SELECT 'roles_vigentes=' || count(*) FROM identidad.asignacion_rol a JOIN identidad.usuario u ON u.id = a.usuario_id WHERE u.codigo_publico LIKE 'SINT-E2E-%' AND a.revocada_en IS NULL
 UNION ALL SELECT 'factores_activos=' || count(*) FROM identidad.factor_mfa f JOIN identidad.usuario u ON u.id = f.usuario_id WHERE u.codigo_publico LIKE 'SINT-E2E-%' AND f.activo
 UNION ALL SELECT 'organizador_habilitado=' || count(*) FROM organizador.organizador o JOIN identidad.usuario u ON u.id = o.usuario_id WHERE u.codigo_publico LIKE 'SINT-E2E-%' AND o.estado = 'HABILITADO'
-UNION ALL SELECT 'contratos_vigentes=' || count(*) FROM organizador.contrato_organizador k JOIN organizador.organizador o ON o.id = k.organizador_id JOIN identidad.usuario u ON u.id = o.usuario_id WHERE u.codigo_publico LIKE 'SINT-E2E-%' AND k.firmado_en IS NOT NULL AND k.rescindido_en IS NULL
 UNION ALL SELECT 'admin_plataforma=' || count(*) FROM identidad.asignacion_rol a JOIN identidad.usuario u ON u.id = a.usuario_id JOIN identidad.rol r ON r.id = a.rol_id WHERE u.codigo_publico = 'SINT-E2E-OP' AND r.codigo = 'ADMIN_PLATAFORMA' AND a.revocada_en IS NULL
 UNION ALL SELECT 'credenciales=' || count(*) FROM identidad.credencial_acceso c JOIN identidad.usuario u ON u.id = c.usuario_id WHERE u.codigo_publico LIKE 'SINT-E2E-%';
 SQL
@@ -122,8 +121,6 @@ DELETE FROM identidad.credencial_acceso
  WHERE usuario_id IN (SELECT id FROM identidad.usuario WHERE codigo_publico IN ($LISTA_SQL));
 UPDATE organizador.organizador SET estado = 'DESHABILITADO', fecha_suspension = now()
  WHERE usuario_id IN (SELECT id FROM identidad.usuario WHERE codigo_publico IN ($LISTA_SQL)) AND estado <> 'DESHABILITADO';
-UPDATE organizador.contrato_organizador SET rescindido_en = now(), motivo_rescision = '$MOTIVO_RETIRO'
- WHERE organizador_id IN (SELECT o.id FROM organizador.organizador o JOIN identidad.usuario u ON u.id = o.usuario_id WHERE u.codigo_publico IN ($LISTA_SQL)) AND rescindido_en IS NULL;
 UPDATE identidad.usuario SET estado = 'ELIMINADO', eliminado_en = now()
  WHERE codigo_publico IN ($LISTA_SQL) AND eliminado_en IS NULL;
 COMMIT;
@@ -206,33 +203,13 @@ BEGIN
   END IF;
 END $siembra$;
 
--- SINTETICO · A figura HABILITADO, nivel APRENDIZ, con los limites iniciales de aportaya.organizador (2 grupos, 30000.00): es lo unico que consulta grupos antes de crear un grupo. No hubo postulacion ni capacitacion; el contrato es una fila sintetica por R-ORG-02 (ver advertencia).
+-- SINTETICO · A figura HABILITADO, nivel APRENDIZ, con los limites iniciales de aportaya.organizador (2 grupos, 30000.00): es lo unico que consulta grupos antes de crear un grupo. No hubo postulacion ni capacitacion; ya no hay contrato (R-ORG-02 retirada, D25 H5.S1.M3).
 DO $siembra$
 BEGIN
   IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
     INSERT INTO organizador (id, usuario_id, estado, nivel, limite_grupos_simultaneos, limite_monto_administrado, grupos_activos, grupos_historicos, monto_administrado_actual, calificacion_promedio, indice_morosidad_cartera, fecha_postulacion, fecha_habilitacion) VALUES
       ('e2e00000-0000-4000-8000-0000000000c1', (SELECT id FROM usuario WHERE codigo_publico = 'SINT-E2E-A'), 'HABILITADO', 'APRENDIZ', 2, 30000.0, 0, 0, 0, 0, 0, now(), now())
     ON CONFLICT (usuario_id) DO NOTHING;
-  END IF;
-END $siembra$;
-
--- SINTETICO · token de firma ya CONSUMIDO que respalda el contrato de abajo (ck_contrato_org_firma exige que un contrato firmado apunte al token con el que se firmo). No lo emitio identidad ni lo recibio nadie: el hash es el de un texto fijo, no el de un secreto, y no sirve para firmar nada (estado CONSUMIDO, vencido). Destino enmascarado sobre un correo @example.invalid.
-DO $siembra$
-BEGIN
-  IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
-    INSERT INTO token_verificacion (id, usuario_id, politica_id, tipo_token, proposito, hash_token, algoritmo_hash, canal_entrega, destino_enmascarado, estado, emitido_en, expira_en, enviado_en, consumido_en, intentos_fallidos, max_intentos, reenvios, ip_origen, agente_usuario, correlation_id, clave_idempotencia, uso_unico, url_destino) VALUES
-      ('e2e00000-0000-4000-8000-0000000000f1', (SELECT id FROM usuario WHERE codigo_publico = 'SINT-E2E-A'), (SELECT id FROM politica_token WHERE proposito = 'FIRMA_REGLAMENTO' ORDER BY vigente_desde DESC LIMIT 1), 'ENLACE', 'FIRMA_REGLAMENTO', encode(digest('sint-e2e-firma-contrato-organizador-a', 'sha256'), 'hex'), 'SHA-256', 'CORREO', 's***@example.invalid', 'CONSUMIDO', now() - interval '2 hours', now() - interval '1 hour', now() - interval '2 hours', now() - interval '2 hours', 0, 5, 0, '192.0.2.1', 'SINTETICO sandbox de TEST (sin cliente real)', 'e2e00000-0000-4000-8000-0000000000f2', 'sint-e2e-token-firma-contrato-a', TRUE, 'https://example.invalid/firma/contrato-organizador')
-    ON CONFLICT (id) DO NOTHING;
-  END IF;
-END $siembra$;
-
--- SINTETICO · contrato de organizador de A, firmado y vigente. Sin esto el trigger R-ORG-02 (grupos.fn_org_validar_contrato_grupo) rechaza el INSERT del grupo y la API responde 500 AP-INT-01 (medido en TEST: evidencia/carril-L2). Emitirlo y firmarlo por la API exige ADMIN_PLATAFORMA y un token de firma real. No hubo emision ni firma: la fila apunta al token sintetico de arriba. No tiene valor juridico.
-DO $siembra$
-BEGIN
-  IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
-    INSERT INTO contrato_organizador (id, organizador_id, version, contenido_hash, obligaciones, causales_rescision, firmado_en, token_firma_id, vigente_desde, vigente_hasta, rescindido_en, motivo_rescision) VALUES
-      ('e2e00000-0000-4000-8000-0000000000e1', 'e2e00000-0000-4000-8000-0000000000c1', 'SINT-1', '29c7ac9cd1b84f6b377809ed16bca25fa6ac3d4263b396bea0e4a727eff6b38e', 'SINTETICO sandbox de TEST: contrato de organizador de prueba, sin valor juridico', 'SINTETICO sandbox de TEST: se retira con sembrar_test.sh --retirar', now() - interval '1 hour', 'e2e00000-0000-4000-8000-0000000000f1', current_date - 1, NULL, NULL, NULL)
-    ON CONFLICT (id) DO NOTHING;
   END IF;
 END $siembra$;
 
@@ -263,9 +240,6 @@ UPDATE identidad.factor_mfa SET activo = true
    AND NOT (tipo = 'TOTP' AND secreto_cifrado LIKE 'enc:v1:sintetico-%' AND usuario_id IN (SELECT usuario_id FROM identidad.factor_mfa WHERE tipo = 'TOTP' AND secreto_cifrado NOT LIKE 'enc:v1:sintetico-%'));
 UPDATE organizador.organizador SET estado = 'HABILITADO', fecha_suspension = NULL
  WHERE usuario_id IN (SELECT id FROM identidad.usuario WHERE codigo_publico IN ($LISTA_SQL)) AND estado = 'DESHABILITADO';
-UPDATE organizador.contrato_organizador SET rescindido_en = NULL, motivo_rescision = NULL
- WHERE motivo_rescision = '$MOTIVO_RETIRO'
-   AND organizador_id IN (SELECT o.id FROM organizador.organizador o JOIN identidad.usuario u ON u.id = o.usuario_id WHERE u.codigo_publico IN ($LISTA_SQL));
 COMMIT;
 SQL
 

@@ -100,6 +100,15 @@ public class CU28EmitirDesembolso {
         return transaccion.execute(t -> emitirConRecaudo(entrada, recaudo, ctx));
     }
 
+    /** H3.S2.M1 (supuesto a confirmar con Pablo): la emision del actor SISTEMA, con todas las precondiciones de dinero. */
+    public SalidaOrden emitirPorSistema(EntradaOrden entrada, ContextoSesion ctx) {
+        if (ctx == null || !ctx.esSistema()) {
+            throw new IllegalArgumentException("emitirPorSistema solo la invoca el actor de sistema");
+        }
+        var recaudo = recaudoAntes.leer(entrada, ctx);
+        return transaccion.execute(t -> emitirConRecaudo(entrada, recaudo, ctx));
+    }
+
     private SalidaOrden emitirConRecaudo(
             EntradaOrden entrada, java.util.Optional<RecaudoDelPozo.Recaudo> recaudo, ContextoSesion ctx) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
@@ -119,7 +128,8 @@ public class CU28EmitirDesembolso {
             var listas = condiciones.comprobar(dsl, entrada, recaudo, ctx, ahora);
             var entrega = listas.entrega();
             var cuenta = listas.cuenta();
-            if (!entregas.marcarEjecutor(dsl, entrega.id(), ctx.usuarioId(), entrega.version())) {
+            // El sistema no es un usuario (ejecutada_por es FK): queda nula.
+            if (!ctx.esSistema() && !entregas.marcarEjecutor(dsl, entrega.id(), ctx.usuarioId(), entrega.version())) {
                 throw new ErrorDeNegocio(
                         CodigoError.de(28, 1), "La entrega cambio mientras se emitia la orden: volve a intentarlo.");
             }

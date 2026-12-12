@@ -38,7 +38,12 @@ class CU04InactividadTest extends BaseDeCU04 {
                 ON CONFLICT (proposito, vigente_desde) DO NOTHING
                 """);
         refresco = new RenovarSesion(
-                new Datos(dsl), new UsuarioRepositorio(), Reloj.delSistema(), Ids.seguros(), Duration.ofMinutes(15));
+                new Datos(dsl),
+                new UsuarioRepositorio(),
+                Reloj.delSistema(),
+                Ids.seguros(),
+                new bo.aportaya.identidad.infraestructura.SecretoDeInvitacion("p".repeat(40)),
+                Duration.ofMinutes(15));
     }
 
     private static String telefono() {

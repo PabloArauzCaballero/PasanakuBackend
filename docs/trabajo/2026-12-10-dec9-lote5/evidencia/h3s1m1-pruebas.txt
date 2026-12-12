@@ -1,0 +1,7 @@
+<testsuite name="bo.aportaya.aportes.web.ObligacionParaDeclaracionPactoWebTest" tests="5" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.aportes.CU67ObligacionParaDeclaracionTest" tests="3" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.garantia.infraestructura.ObligacionesEnMoraPorHttpTest" tests="3" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.garantia.CU25DeclararConLaObligacionDeSuDuenoTest" tests="4" skipped="0" failures="0" errors="0"
+aportes test+webTest+integrationTest: BUILD SUCCESSFUL (salida en la sesión)
+garantia test+webTest+integrationTest: BUILD SUCCESSFUL (salida en la sesión)
+entregas test+webTest+integrationTest: BUILD SUCCESSFUL (salida en la sesión)

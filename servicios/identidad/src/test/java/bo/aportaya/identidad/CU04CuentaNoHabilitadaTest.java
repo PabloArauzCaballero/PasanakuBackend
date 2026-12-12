@@ -8,7 +8,6 @@ import bo.aportaya.identidad.aplicacion.RenovarSesion;
 import bo.aportaya.identidad.dominio.PoliticaDeIntentos;
 import bo.aportaya.identidad.dominio.ResultadoDeAutenticacion;
 import bo.aportaya.identidad.infraestructura.AccesosRepositorio;
-import bo.aportaya.identidad.infraestructura.Argon2Hasheador;
 import bo.aportaya.identidad.infraestructura.EmisorDeAcceso;
 import bo.aportaya.identidad.infraestructura.RolesYPermisosRepositorio;
 import bo.aportaya.identidad.infraestructura.UsuarioRepositorio;
@@ -55,7 +54,12 @@ class CU04CuentaNoHabilitadaTest extends BaseDeCU04 {
                         '2026-01-01T00:00:00-04:00')
                 ON CONFLICT (proposito, vigente_desde) DO NOTHING
                 """);
-        refresco = new RenovarSesion(new Datos(dsl), new UsuarioRepositorio(), Reloj.delSistema(), Ids.seguros());
+        refresco = new RenovarSesion(
+                new Datos(dsl),
+                new UsuarioRepositorio(),
+                Reloj.delSistema(),
+                Ids.seguros(),
+                new bo.aportaya.identidad.infraestructura.SecretoDeInvitacion("p".repeat(40)));
     }
 
     @ParameterizedTest
@@ -179,8 +183,7 @@ class CU04CuentaNoHabilitadaTest extends BaseDeCU04 {
         assertThat(bloqueoQueLeeElLogin(interno)).isTrue();
 
         var accesos = new AccesosRepositorio();
-        var repositorio = new UsuariosInternosRepositorio(
-                accesos, new Argon2Hasheador("pimienta-de-prueba"), new RolesYPermisosRepositorio(accesos));
+        var repositorio = new UsuariosInternosRepositorio(accesos, new RolesYPermisosRepositorio(accesos));
         transaccion.execute(e -> {
             dsl.execute(SEARCH_PATH_DEL_SERVICIO);
             return repositorio.desbloquear(dsl, interno, "verificado por soporte", operador, ahora);

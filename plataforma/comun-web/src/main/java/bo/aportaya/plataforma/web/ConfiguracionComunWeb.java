@@ -5,10 +5,12 @@ import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.Consumidos;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import bo.aportaya.plataforma.web.errores.TraduccionDeRestricciones;
+import bo.aportaya.plataforma.web.idempotencia.FiltroDeIdempotenciaPersistida;
 import bo.aportaya.plataforma.web.idempotencia.Idempotencia;
 import java.time.Duration;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
@@ -53,6 +55,27 @@ public class ConfiguracionComunWeb {
             Reloj reloj,
             @Value("${aportaya.idempotencia.vigencia:PT24H}") Duration vigencia) {
         return new Idempotencia(esquema, reloj, vigencia);
+    }
+
+    /**
+     * {@code Idempotency-Key} persistida (F1.L5.M09): solo en los servicios que la prenden con
+     * {@code aportaya.idempotencia.persistida=true} y que tienen {@code respuesta_idempotente} en su esquema.
+     */
+    @Bean
+    @ConditionalOnProperty(name = "aportaya.idempotencia.persistida", havingValue = "true")
+    public org.springframework.boot.web.servlet.FilterRegistrationBean<FiltroDeIdempotenciaPersistida>
+            filtroDeIdempotenciaPersistida(
+                    Idempotencia idempotencia,
+                    bo.aportaya.plataforma.datos.Datos datos,
+                    bo.aportaya.plataforma.datos.TransaccionAparte aparte,
+                    bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion sesion,
+                    @org.springframework.beans.factory.annotation.Qualifier("handlerExceptionResolver")
+                            org.springframework.web.servlet.HandlerExceptionResolver errores) {
+        var registro = new org.springframework.boot.web.servlet.FilterRegistrationBean<>(
+                new FiltroDeIdempotenciaPersistida(idempotencia, datos, aparte, sesion, errores));
+        // Despues de la cadena de seguridad (-100): necesita saber quien opera. Orden fijo y no «el que toque».
+        registro.setOrder(FiltroDeIdempotenciaPersistida.ORDEN);
+        return registro;
     }
 
     /**

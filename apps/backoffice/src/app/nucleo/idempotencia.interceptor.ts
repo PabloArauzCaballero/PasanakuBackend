@@ -17,8 +17,16 @@ export const CLAVE_IDEMPOTENCIA = new HttpContextToken<string | null>(() => null
  */
 export const CLAVE_POR_CONTENIDO = new HttpContextToken<boolean>(() => false)
 
-/** Contexto para una operación con efecto cuya clave la gobierna su contenido. */
-export const contextoIdempotente = (): HttpContext => new HttpContext().set(CLAVE_POR_CONTENIDO, true)
+/**
+ * F1.L6.M11 · el identificador del INTENTO DE NEGOCIO (`entregaId`, la fecha de un cierre): cuando la operación lo
+ * tiene, la clave se ata a él y no a la huella método+URL+cuerpo. Dos pedidos del mismo intento comparten clave aunque el
+ * cuerpo cambie un detalle (p. ej. la glosa o el JWT de step-up, que es de un solo uso y distinto en cada envío).
+ */
+export const INTENTO_DE_NEGOCIO = new HttpContextToken<string | null>(() => null)
+
+/** Contexto para una operación con efecto cuya clave la gobierna su contenido, o su intento de negocio si se indica. */
+export const contextoIdempotente = (intentoDeNegocio?: string): HttpContext =>
+  new HttpContext().set(CLAVE_POR_CONTENIDO, true).set(INTENTO_DE_NEGOCIO, intentoDeNegocio ?? null)
 
 /** Se llama UNA vez por formulario, al abrirlo. El contrato la exige con forma UUID. */
 export function claveDeIdempotencia(): string {
@@ -26,16 +34,20 @@ export function claveDeIdempotencia(): string {
 }
 
 /**
- * Cuánto se recuerda una clave sin respuesta definitiva. Pasado ese tiempo, repetir el mismo contenido se toma como una
- * operación nueva a propósito (dos cobros iguales, dos días distintos): la persona ya tuvo tiempo de verificar.
- * Es una decisión de este cliente, no un contrato del servidor: el servidor decide por su cuenta cuánto conserva la clave.
+ * F1.L6.M11 · la clave NO vence por reloj: un intento sin respuesta definitiva (5xx, timeout, corte) conserva su clave todo el
+ * tiempo que viva la sesión, porque el servidor decide cuánto la conserva y repetir con otra clave es duplicar. Solo se olvida
+ * ante una respuesta definitiva (2xx o 4xx) o al cerrar la sesión (otro operador no hereda claves ajenas).
  */
-export const VIGENCIA_DE_CLAVE_MS = 15 * 60_000
 
-type Intento = { clave: string; desde: number }
+/** Exclusión explícita: la escritura NO lleva clave (p. ej. un endpoint que el contrato no declara idempotente). */
+export const SIN_CLAVE_DE_IDEMPOTENCIA = new HttpContextToken<boolean>(() => false)
+
+const ESCRITURAS = new Set(['POST', 'PUT', 'PATCH', 'DELETE'])
+
+type Intento = { clave: string }
 const intentos = new Map<string, Intento>()
 
-/** Para pruebas: olvida todo lo recordado. */
+/** Olvida todo lo recordado: al cerrar la sesión y en las pruebas. */
 export function olvidarIntentos(): void {
   intentos.clear()
 }
@@ -56,12 +68,15 @@ function esDefinitiva(estado: number): boolean {
 }
 
 export const idempotenciaInterceptor: HttpInterceptorFn = (req, next) => {
-  if (req.context.get(CLAVE_POR_CONTENIDO)) {
-    const huella = `${req.method} ${req.urlWithParams} ${canonico(req.body)}`
-    const ahora = Date.now()
+  const explicita = req.context.get(CLAVE_IDEMPOTENCIA)
+  // Por omisión TODA escritura de un operador autenticado lleva clave (salvo exclusión explícita o clave ya fijada por el formulario).
+  const porOmision = ESCRITURAS.has(req.method) && req.headers.has('Authorization') && !req.context.get(SIN_CLAVE_DE_IDEMPOTENCIA) && !explicita
+  if (req.context.get(CLAVE_POR_CONTENIDO) || porOmision) {
+    const intentoDeNegocio = req.context.get(INTENTO_DE_NEGOCIO)
+    const huella = intentoDeNegocio ? `${req.method} ${req.url} intento:${intentoDeNegocio}` : `${req.method} ${req.urlWithParams} ${canonico(req.body)}`
     let intento = intentos.get(huella)
-    if (!intento || ahora - intento.desde > VIGENCIA_DE_CLAVE_MS) {
-      intento = { clave: claveDeIdempotencia(), desde: ahora }
+    if (!intento) {
+      intento = { clave: claveDeIdempotencia() }
       intentos.set(huella, intento)
     }
     return next(req.clone({ setHeaders: { 'Idempotency-Key': intento.clave } })).pipe(
@@ -77,6 +92,5 @@ export const idempotenciaInterceptor: HttpInterceptorFn = (req, next) => {
       }),
     )
   }
-  const clave = req.context.get(CLAVE_IDEMPOTENCIA)
-  return next(clave ? req.clone({ setHeaders: { 'Idempotency-Key': clave } }) : req)
+  return next(explicita ? req.clone({ setHeaders: { 'Idempotency-Key': explicita } }) : req)
 }

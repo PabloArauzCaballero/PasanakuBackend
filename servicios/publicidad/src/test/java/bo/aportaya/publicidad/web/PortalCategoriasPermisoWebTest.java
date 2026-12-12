@@ -54,6 +54,9 @@ class PortalCategoriasPermisoWebTest {
     private CU114LiquidarPublicidad cu114;
 
     @MockitoBean
+    private bo.aportaya.publicidad.aplicacion.PropiedadDeAnunciante propiedad;
+
+    @MockitoBean
     private ConsultarListadosDePublicidad listados;
 
     @MockitoBean

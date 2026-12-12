@@ -35,12 +35,17 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
             "aportaya.seguridad.pimienta=pimienta-de-prueba-no-es-la-de-produccion",
         })
 @Import(CookieDeRefresco.class)
-@MockitoBean(types = bo.aportaya.identidad.aplicacion.ConsultarContactoEnGrupo.class)
+@MockitoBean(
+        types = {
+            bo.aportaya.identidad.aplicacion.ConsultarContactoEnGrupo.class,
+            bo.aportaya.identidad.aplicacion.ProgresoDeTutoriales.class
+        })
 @MockitoBean(
         types = {
             bo.aportaya.identidad.aplicacion.GobiernoDeAccesos.class,
             bo.aportaya.identidad.aplicacion.CU08DarDeBaja.class,
             bo.aportaya.identidad.aplicacion.CU08InformeDeAccesos.class,
+            bo.aportaya.identidad.aplicacion.ExportarUsuariosInternos.class,
             bo.aportaya.identidad.aplicacion.CU135GobernarRoles.class,
             bo.aportaya.identidad.aplicacion.CU136GobernarCuentasDeServicio.class,
             bo.aportaya.identidad.aplicacion.CU134ConsultarParticipante.class,

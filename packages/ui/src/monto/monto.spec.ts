@@ -16,6 +16,8 @@ describe('ap-monto', () => {
     const el = fixture.nativeElement.querySelector('ap-monto') as HTMLElement
     expect(el.textContent).toBe('Bs 1.240,00')
     expect(el.getAttribute('aria-label')).toBe('Saldo disponible: Bs 1.240,00')
+    // Sin rol, el nombre de un elemento genérico no llega al lector de pantalla: la cifra quedaba muda.
+    expect(el.getAttribute('role')).toBe('img')
   })
 
   it('pasa los mismos vectores que el Monto de Flutter', async () => {

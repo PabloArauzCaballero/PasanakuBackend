@@ -43,6 +43,27 @@ public class RegistroRepositorio {
                 .and(USUARIO.ESTADO.notIn("INCOMPLETO_KYC", "PRE_REGISTRO")));
     }
 
+    /** F1.L4.M13: quien tiene ese telefono (para avisarle; nunca para decirselo a quien intenta el alta). */
+    public java.util.Optional<UUID> usuarioPorTelefono(DSLContext dsl, String telefono, UUID exceptoUsuarioId) {
+        var query = dsl.select(USUARIO.ID)
+                .from(USUARIO)
+                .where(USUARIO.TELEFONO_E164.eq(telefono))
+                .and(USUARIO.ELIMINADO_EN.isNull());
+        if (exceptoUsuarioId != null) {
+            query = query.and(USUARIO.ID.ne(exceptoUsuarioId));
+        }
+        return query.limit(1).fetchOptional(USUARIO.ID);
+    }
+
+    /** F1.L4.M13: quien tiene ese correo, con la misma salvedad que {@link #usuarioPorTelefono}. */
+    public java.util.Optional<UUID> usuarioPorCorreo(DSLContext dsl, String correo) {
+        return dsl.select(USUARIO.ID)
+                .from(USUARIO)
+                .where(USUARIO.CORREO.eq(correo))
+                .limit(1)
+                .fetchOptional(USUARIO.ID);
+    }
+
     public UUID usuarioIncompletoPorCorreo(DSLContext dsl, String correo) {
         return dsl.select(USUARIO.ID)
                 .from(USUARIO)

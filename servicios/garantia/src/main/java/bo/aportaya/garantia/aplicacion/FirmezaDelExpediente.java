@@ -36,21 +36,19 @@ public class FirmezaDelExpediente {
     }
 
     public Situacion de(DSLContext dsl, ExpedienteRepositorio.Expediente expediente, OffsetDateTime ahora) {
+        return Firmeza.de(hechosDe(dsl, expediente), plazoDeApelacion, ahora);
+    }
+
+    /** Los hechos guardados del expediente (H3.S7.M3: tambien los lee {@link ResolucionDelAtraso}). */
+    public Firmeza.Hechos hechosDe(DSLContext dsl, ExpedienteRepositorio.Expediente expediente) {
         var descargo = apelaciones.descargoDe(dsl, expediente.id());
         var apelacion = apelaciones.apelacionDe(dsl, expediente.id());
-        return Firmeza.de(
-                new Firmeza.Hechos(
-                        expedientes.estadoCorriente(dsl, expediente.id()),
-                        expediente.fechaLimiteSubsanacion(),
-                        descargo.map(ApelacionRepositorio.VistaDelDescargo::estado)
-                                .orElse(null),
-                        descargo.map(ApelacionRepositorio.VistaDelDescargo::resueltoEn)
-                                .orElse(null),
-                        apelacion
-                                .map(ApelacionRepositorio.VistaDeLaApelacion::estado)
-                                .orElse(null)),
-                plazoDeApelacion,
-                ahora);
+        return new Firmeza.Hechos(
+                expedientes.estadoCorriente(dsl, expediente.id()),
+                expediente.fechaLimiteSubsanacion(),
+                descargo.map(ApelacionRepositorio.VistaDelDescargo::estado).orElse(null),
+                descargo.map(ApelacionRepositorio.VistaDelDescargo::resueltoEn).orElse(null),
+                apelacion.map(ApelacionRepositorio.VistaDeLaApelacion::estado).orElse(null));
     }
 
     public Situacion de(DSLContext dsl, UUID expedienteId, OffsetDateTime ahora) {

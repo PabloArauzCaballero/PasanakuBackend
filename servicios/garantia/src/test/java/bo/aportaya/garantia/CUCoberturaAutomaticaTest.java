@@ -62,6 +62,13 @@ class CUCoberturaAutomaticaTest extends BaseDeCobertura {
                         c.obligacion())
                 .get(0);
         assertThat(payload).contains("FONDO_DEL_GRUPO", "POZO_DEL_GRUPO", "CUENTA_POR_COBRAR_AL_MOROSO");
+        // F1.L5 (D24): ademas viaja UN asiento que el mayor registra, de origen COBERTURA, con las cuatro partidas y
+        // cuadrado.
+        var asiento = (String) dsl.fetchOne(
+                        "SELECT payload->'asiento'->>'origenTipo' || '|' || (payload->'asiento'->>'origenId') || '|' || jsonb_array_length(payload->'asiento'->'partidas') || '|' || (SELECT SUM((p->>'debe')::numeric) - SUM((p->>'haber')::numeric) FROM jsonb_array_elements(payload->'asiento'->'partidas') p) FROM garantia.evento_dominio WHERE tipo = 'garantia.cobertura_aplicada' AND agregado_id = (SELECT id FROM garantia.cobertura_incumplimiento WHERE obligacion_id = ?)",
+                        c.obligacion())
+                .get(0);
+        assertThat(asiento).startsWith("COBERTURA|").endsWith("|4|0.00");
     }
 
     @Test

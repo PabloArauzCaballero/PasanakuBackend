@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.cumplimiento.aplicacion.CU40EvaluarLimites;
 import bo.aportaya.cumplimiento.aplicacion.CU40EvaluarLimites.EntradaLimite;
-import bo.aportaya.cumplimiento.infraestructura.ConfiguracionDeCircuito;
 import bo.aportaya.cumplimiento.infraestructura.ConsumoDeLimitesPorHttp;
 import bo.aportaya.cumplimiento.infraestructura.LimiteRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -15,6 +14,7 @@ import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import bo.aportaya.plataforma.pruebas.DependidoDeEnsayo;
+import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
 import bo.aportaya.plataforma.web.clientes.CredencialDeServicio;
 import java.math.BigDecimal;
 import java.time.Duration;

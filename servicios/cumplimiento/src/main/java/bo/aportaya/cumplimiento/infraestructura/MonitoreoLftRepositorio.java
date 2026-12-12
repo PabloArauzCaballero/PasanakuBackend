@@ -103,6 +103,52 @@ public class MonitoreoLftRepositorio {
         return id;
     }
 
+    /** Una regla activa tal como la evalua el detector: todo lo que mide sale de la fila, nada del codigo. */
+    public record ReglaActiva(
+            UUID id,
+            String codigo,
+            String expresionJson,
+            String ventana,
+            BigDecimal umbralMonto,
+            Integer umbralCantidad,
+            String severidad) {}
+
+    /** Las reglas activas cuya expresion es de ese tipo (`expresion->>'tipo'`). */
+    public List<ReglaActiva> reglasActivasDeTipo(DSLContext dsl, String tipo) {
+        return dsl.select(
+                        DSL.field("id", UUID.class),
+                        DSL.field("codigo", String.class),
+                        DSL.field("expresion", JSONB.class),
+                        DSL.field("ventana_evaluacion", String.class),
+                        DSL.field("umbral_monto", BigDecimal.class),
+                        DSL.field("umbral_cantidad", Integer.class),
+                        DSL.field("severidad", String.class))
+                .from(DSL.table(DSL.name("cumplimiento", "regla_monitoreo_lft")))
+                .where(DSL.field("activa", Boolean.class).isTrue())
+                .and(DSL.condition("expresion ->> 'tipo' = ?", tipo))
+                .orderBy(DSL.field("codigo"))
+                .fetch(f -> new ReglaActiva(
+                        f.get("id", UUID.class),
+                        f.get("codigo", String.class),
+                        f.get("expresion", JSONB.class).data(),
+                        f.get("ventana_evaluacion", String.class),
+                        f.get("umbral_monto", BigDecimal.class),
+                        f.get("umbral_cantidad", Integer.class),
+                        f.get("severidad", String.class)));
+    }
+
+    /**
+     * Ya hay una alerta de esa regla para esa operacion: un reintento no levanta otra. La operacion es de otro servicio, asi
+     * que su identificador viaja en el `detalle` y no en la columna `transaccion_id` (una FK a otro servicio, regla 98.1).
+     */
+    public boolean existeAlerta(DSLContext dsl, UUID reglaId, UUID operacionId) {
+        return dsl.fetchExists(
+                DSL.table(DSL.name("cumplimiento", "alerta_monitoreo_lft")),
+                DSL.field("regla_monitoreo_id", UUID.class)
+                        .eq(reglaId)
+                        .and(DSL.condition("detalle ->> 'operacionId' = ?", operacionId.toString())));
+    }
+
     public List<Alerta> alertas(DSLContext dsl, List<UUID> ids) {
         return dsl.select(
                         DSL.field("id", UUID.class),

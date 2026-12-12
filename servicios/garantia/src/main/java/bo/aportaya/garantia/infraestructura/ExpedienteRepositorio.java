@@ -238,7 +238,7 @@ public class ExpedienteRepositorio {
                 DSL.field("usuario_id", UUID.class).eq(usuarioId));
     }
 
-    private List<org.jooq.Field<?>> campos() {
+    List<org.jooq.Field<?>> campos() {
         return List.of(
                 DSL.field("id", UUID.class),
                 DSL.field("codigo_expediente", String.class),
@@ -257,7 +257,7 @@ public class ExpedienteRepositorio {
                 DSL.field("fecha_limite_subsanacion", OffsetDateTime.class));
     }
 
-    private Expediente aExpediente(org.jooq.Record f) {
+    Expediente aExpediente(org.jooq.Record f) {
         return new Expediente(
                 f.get("id", UUID.class),
                 f.get("codigo_expediente", String.class),

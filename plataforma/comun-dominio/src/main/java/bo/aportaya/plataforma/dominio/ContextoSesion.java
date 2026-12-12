@@ -32,6 +32,17 @@ public record ContextoSesion(UUID usuarioId, String rol, Traza traza, String dis
         return new ContextoSesion(procesoId, ROL_SISTEMA, traza, null);
     }
 
+    /**
+     * El mismo actor y la misma traza con el rol de sistema (F1.L4.M08).
+     *
+     * <p>Las politicas de fila dejan al titular LEER su KYC, sus factores, sus tokens y sus aceptaciones, pero no escribirlos:
+     * esa escritura la hace el servicio como sistema, DESPUES de validar quien es el actor. El actor sigue en
+     * {@link #usuarioId()}; solo cambia el rol con el que la base lo ve.
+     */
+    public ContextoSesion comoSistema() {
+        return new ContextoSesion(usuarioId, ROL_SISTEMA, traza, dispositivo);
+    }
+
     public boolean esSistema() {
         return ROL_SISTEMA.equals(rol);
     }

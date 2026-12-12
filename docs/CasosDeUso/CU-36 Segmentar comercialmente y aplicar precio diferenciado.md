@@ -44,8 +44,8 @@ normas: [ASFI Consumidor Financiero, transparencia de precios, no discriminació
    [[tarifa_congelada_grupo]] ([[CU-20 Crear grupo y congelar tarifario]]): perder el
    beneficio a mitad del pasanaku sería cambiar el precio pactado.
 5. Las promociones temporales van por [[campana_promocional]] y
-   [[aplicacion_promocion]], con vigencia y tope; las exenciones puntuales por
-   [[exencion_comision]] con autorización nominada.
+   [[aplicacion_promocion]], con vigencia y tope.
+   (Las exenciones puntuales se retiraron: D21, sin exenciones.)
 6. El usuario ve en el detalle del costo **qué beneficio se le aplicó y por qué**,
    no un precio más bajo sin explicación.
 
@@ -138,7 +138,7 @@ export const ErroresCU36 = {
 
 [[segmento_comercial]] · [[regla_tarifa]] · [[cotizacion_comision]] ·
 [[tarifa_congelada_grupo]] · [[campana_promocional]] · [[aplicacion_promocion]] ·
-[[exencion_comision]] · `evento_dominio`
+`evento_dominio`
 
 ## Criterios de aceptación
 
@@ -146,7 +146,7 @@ export const ErroresCU36 = {
 Dado un usuario con tres grupos completados y un segmento que exige tres
 Cuando cotiza una comisión
 Entonces la cotizacion_comision guarda el segmento aplicado
-Y el precio es el del segmento, no el base
+Y el precio es el base: sin descuentos (D21)
 
 Dado un usuario que califica para dos segmentos activos
 Cuando se resuelve su precio

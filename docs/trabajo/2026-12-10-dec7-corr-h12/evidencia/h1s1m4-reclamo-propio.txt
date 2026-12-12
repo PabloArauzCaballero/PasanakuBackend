@@ -1,0 +1,4 @@
+$ ./gradlew :servicios:cumplimiento:test :webTest :integrationTest  -> BUILD SUCCESSFUL, 588 pruebas, 0 fallos (incluye CU52ReclamoPropioTest 5/5 contra PostgreSQL 16 y ReclamoPropioWebTest 4/4)
+$ DDL aplicado dos veces sobre base nueva (aplicar.sql + sembrar.sql): apply=0 apply2=0 seed=0
+Sin divergencias entre la boveda y el codigo.
+TOTAL con=238 huecos=47

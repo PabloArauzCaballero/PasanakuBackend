@@ -1,22 +1,18 @@
 package bo.aportaya.entregas.web;
 
 import bo.aportaya.entregas.aplicacion.CU22EntregarPozoCompleto;
-import bo.aportaya.entregas.aplicacion.CU22LiquidarEntrega;
 import bo.aportaya.entregas.aplicacion.ConsultarEntregas;
 import bo.aportaya.entregas.aplicacion.ConsultarMiCobro;
 import bo.aportaya.entregas.web.generado.EntregasApi;
 import bo.aportaya.entregas.web.generado.modelo.EjecutarEntregaRequest;
 import bo.aportaya.entregas.web.generado.modelo.EntradaAutorizacionEntrega;
 import bo.aportaya.entregas.web.generado.modelo.EntradaFondeoDelPozo;
-import bo.aportaya.entregas.web.generado.modelo.EntradaLiquidacion;
 import bo.aportaya.entregas.web.generado.modelo.MiCobro;
 import bo.aportaya.entregas.web.generado.modelo.PaginaDeEntregas;
 import bo.aportaya.entregas.web.generado.modelo.SalidaAutorizacion;
 import bo.aportaya.entregas.web.generado.modelo.SalidaEjecucionEntrega;
 import bo.aportaya.entregas.web.generado.modelo.SalidaFondeoDelPozo;
-import bo.aportaya.entregas.web.generado.modelo.SalidaLiquidacion;
 import bo.aportaya.entregas.web.generado.modelo.VistaDeEntrega;
-import bo.aportaya.plataforma.dominio.ClaveIdempotencia;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.OperacionRetirada;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
@@ -27,7 +23,6 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -41,23 +36,53 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 public class EntregasController implements EntregasApi {
 
-    private final CU22LiquidarEntrega cu22;
     private final CU22EntregarPozoCompleto pozo;
     private final ConsultarEntregas consultas;
     private final ConsultarMiCobro miCobro;
     private final SesionDeLaPeticion sesion;
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private org.springframework.beans.factory.ObjectProvider<bo.aportaya.entregas.aplicacion.ConsultarRecibidoDelGrupo>
+            recibidoDelGrupo;
+
     public EntregasController(
-            CU22LiquidarEntrega cu22,
             CU22EntregarPozoCompleto pozo,
             ConsultarEntregas consultas,
             ConsultarMiCobro miCobro,
             SesionDeLaPeticion sesion) {
         this.miCobro = miCobro;
-        this.cu22 = cu22;
         this.pozo = pozo;
         this.consultas = consultas;
         this.sesion = sesion;
+    }
+
+    /** CU-67 (dec8): garantia pide lo recibido (entrega neta) por cada participante para disolver con las cifras de su dueno. */
+    @Override
+    @Permiso("SERVICIO_GARANTIA")
+    public ResponseEntity<bo.aportaya.entregas.web.generado.modelo.RecibidoDelGrupo> consultarRecibidoPorParticipante(
+            UUID grupoId) {
+        Traza.marcarCasoDeUso("CU-67", grupoId.toString());
+        var salida = recibidoDelGrupo.getObject().de(grupoId, sesion.comoServicio("SERVICIO_GARANTIA"));
+        var respuesta = new bo.aportaya.entregas.web.generado.modelo.RecibidoDelGrupo();
+        respuesta.setGrupoId(grupoId);
+        respuesta.setPorMoneda(salida.stream()
+                .map(m -> {
+                    var b = new bo.aportaya.entregas.web.generado.modelo.RecibidoEnUnaMoneda();
+                    b.setMoneda(bo.aportaya.entregas.web.generado.modelo.RecibidoEnUnaMoneda.MonedaEnum.fromValue(
+                            m.moneda()));
+                    b.setTotal(m.total().toPlainString());
+                    b.setPorParticipante(m.porParticipante().stream()
+                            .map(p -> {
+                                var x = new bo.aportaya.entregas.web.generado.modelo.RecibidoDeUnParticipante();
+                                x.setParticipanteId(p.participanteId());
+                                x.setRecibido(p.recibido().toPlainString());
+                                return x;
+                            })
+                            .toList());
+                    return b;
+                })
+                .toList());
+        return ResponseEntity.ok(respuesta);
     }
 
     // EJEC10 · lecturas para decidir. Quien autoriza, quien emite y Auditoria: nadie mas (respuesta minima, 90.1.8).
@@ -110,37 +135,21 @@ public class EntregasController implements EntregasApi {
     }
 
     /**
-     * F1.L2.M09 (DINERO-003): la liquidacion vieja confiaba en el bruto y el recaudado que mandaba el cliente,
-     * descartaba la clave de idempotencia y admitia pagar en efectivo al organizador (RN-18, regla 91.5). La unica
-     * fuente de una entrega es el fondeo del pozo, con importes afirmados por aportes. Responde 410 sin efecto.
+     * H3.S2.M1 (supuesto a confirmar con Pablo): la autorizacion ya no es un acto humano. Con el pozo fondeado la
+     * entrega la autoriza el sistema ({@code EntregaAutomatica}), con las mismas barreras de dinero. Responde 410 sin
+     * efecto (contrato 4.2.0).
      */
     @Deprecated
-    @Override
-    @Permiso("ENTREGA_EJECUTAR")
-    public ResponseEntity<SalidaLiquidacion> liquidarEntrega(UUID idempotencyKey, EntradaLiquidacion cuerpo) {
-        throw new OperacionRetirada(
-                CodigoError.de(22, 10),
-                "La entrega ya no se liquida con importes del pedido: sale del fondeo del pozo.");
-    }
-
     @Override
     @Permiso("ENTREGA_AUTORIZAR")
     public ResponseEntity<SalidaAutorizacion> autorizarEntrega(
             UUID entregaId,
-            // Repetido aca a proposito: Spring decide si el cuerpo es obligatorio mirando el metodo del CONTROLADOR,
-            // no la interfaz generada. Sin esto, un POST sin cuerpo ni Content-Type (clientes 2.2.0) recibe 415 y el
-            // cambio dejaria de ser compatible.
+            // Repetido a proposito: Spring decide si el cuerpo es obligatorio mirando el metodo del CONTROLADOR; sin
+            // esto un POST sin cuerpo (clientes 2.2.0) recibiria 415 en vez del 410 del retiro.
             @org.springframework.web.bind.annotation.RequestBody(required = false) EntradaAutorizacionEntrega cuerpo) {
-        Traza.marcarCasoDeUso("CU-22", entregaId.toString());
-
-        // B-20: la evidencia step-up la valida y la consume el caso de uso, en su transaccion (ExigenciaDeStepUp).
-        var salida = cu22.autorizar(entregaId, cuerpo == null ? null : cuerpo.getEvidenciaMfa(), sesion.actual());
-
-        var respuesta = new SalidaAutorizacion();
-        respuesta.setEntregaId(salida.entregaId());
-        respuesta.setEstado(SalidaAutorizacion.EstadoEnum.fromValue(salida.estado()));
-        respuesta.setAutorizadaPor(salida.autorizadaPor());
-        return ResponseEntity.ok(respuesta);
+        throw new OperacionRetirada(
+                CodigoError.de(22, 23),
+                "La entrega ya no se autoriza a mano: la autoriza el sistema cuando el pozo esta fondeado.");
     }
 
     /**
@@ -156,44 +165,25 @@ public class EntregasController implements EntregasApi {
                 "La entrega ya no se cierra a mano: queda entregada al acreditarse el desembolso.");
     }
 
-    /** Recibir mesa es recibir el pozo completo: el importe lo afirma aportes, no el cliente. */
+    /**
+     * D35 (supuesto a confirmar con Pablo): con la saga {@code entrega-automatica} encendida (ACH interbancario) el pozo lo
+     * mide el sistema al cobrarse el turno; nadie lo fondea a mano. Responde 410 sin efecto (contrato 5.1.0).
+     */
+    @Deprecated
     @Override
     @Permiso("ENTREGA_EJECUTAR")
     public ResponseEntity<SalidaFondeoDelPozo> fondearPozo(UUID idempotencyKey, EntradaFondeoDelPozo cuerpo) {
-        Traza.marcarCasoDeUso("CU-22", cuerpo.getTurnoId().toString());
-
-        var salida = pozo.fondear(
-                new CU22EntregarPozoCompleto.Entrada(
-                        cuerpo.getGrupoId(),
-                        cuerpo.getPeriodoId(),
-                        cuerpo.getTurnoId(),
-                        cuerpo.getCupoId(),
-                        cuerpo.getBeneficiarioId(),
-                        cuerpo.getMetodoDesembolso().getValue(),
-                        cuerpo.getFechaProgramada(),
-                        ClaveIdempotencia.deHecho("fondeo", idempotencyKey).valor()),
-                sesion.actual());
-
-        var c = salida.cifras();
-        var respuesta = new SalidaFondeoDelPozo();
-        respuesta.setEntregaId(salida.entregaId());
-        respuesta.setFondeoId(salida.fondeoId());
-        respuesta.setEstado(SalidaFondeoDelPozo.EstadoEnum.fromValue(salida.estadoDelFondeo()));
-        respuesta.setPozo(MapeoDeEntregas.dinero(c.pozo()));
-        respuesta.setConfirmado(MapeoDeEntregas.dinero(c.confirmado()));
-        respuesta.setCubiertoMutual(MapeoDeEntregas.dinero(c.cubiertoMutual()));
-        respuesta.setPendiente(MapeoDeEntregas.dinero(c.pendiente()));
-        respuesta.setEsNuevo(salida.esNuevo());
-        return ResponseEntity.status(salida.esNuevo() ? HttpStatus.CREATED : HttpStatus.OK)
-                .body(respuesta);
+        throw new OperacionRetirada(
+                CodigoError.de(22, 24), "El pozo ya no se fondea a mano: lo mide el sistema cuando se cobra el turno.");
     }
 
-    /** R4-17 · el refondeo es una escritura explicita, con su permiso; la lectura del fondeo es consultarEntrega. */
+    /** D35: el refondeo tambien lo hace el barrido de la saga cuando llega un aviso nuevo. 410 sin efecto (5.1.0). */
+    @Deprecated
     @Override
     @Permiso("ENTREGA_EJECUTAR")
     public ResponseEntity<SalidaFondeoDelPozo> refondearPozo(UUID entregaId, UUID idempotencyKey) {
-        Traza.marcarCasoDeUso("CU-22", entregaId.toString());
-        var salida = pozo.refondear(entregaId, idempotencyKey.toString(), sesion.actual());
-        return ResponseEntity.ok(MapeoDeEntregas.refondeo(salida));
+        throw new OperacionRetirada(
+                CodigoError.de(22, 25),
+                "El pozo ya no se vuelve a medir a mano: lo vuelve a medir el sistema cuando llega un aviso nuevo.");
     }
 }

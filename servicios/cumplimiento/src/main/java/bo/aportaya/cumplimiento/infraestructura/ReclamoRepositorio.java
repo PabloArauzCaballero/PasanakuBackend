@@ -1,7 +1,6 @@
 package bo.aportaya.cumplimiento.infraestructura;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -30,44 +29,6 @@ public class ReclamoRepositorio {
                 .where(DSL.field("codigo", String.class).eq(codigo))
                 .fetchOptional(f -> new Punto(
                         f.get("id", UUID.class), f.get("tipo", String.class), f.get("activo", Boolean.class)));
-    }
-
-    public UUID ingresar(
-            DSLContext dsl,
-            String codigo,
-            UUID usuarioId,
-            UUID puntoId,
-            String categoria,
-            String producto,
-            BigDecimal montoReclamado,
-            String moneda,
-            String descripcion,
-            String canal,
-            int diasHabiles,
-            OffsetDateTime ingreso,
-            OffsetDateTime plazoRespuesta,
-            LocalDate conservarHasta) {
-
-        UUID id = UUID.randomUUID();
-        dsl.insertInto(DSL.table(DSL.name("cumplimiento", "reclamo_cliente")))
-                .set(DSL.field("id", UUID.class), id)
-                .set(DSL.field("codigo", String.class), codigo)
-                .set(DSL.field("usuario_id", UUID.class), usuarioId)
-                .set(DSL.field("punto_reclamo_id", UUID.class), puntoId)
-                .set(DSL.field("categoria", String.class), categoria)
-                .set(DSL.field("producto", String.class), producto)
-                .set(DSL.field("monto_reclamado", BigDecimal.class), montoReclamado)
-                // EJEC-7b (B-10, A-7): NULL si el reclamo declaro un monto sin moneda; no se supone BOB.
-                .set(DSL.field("moneda", String.class), moneda)
-                .set(DSL.field("descripcion", String.class), descripcion)
-                .set(DSL.field("canal_ingreso", String.class), canal)
-                .set(DSL.field("estado", String.class), "INGRESADO")
-                .set(DSL.field("fecha_ingreso", OffsetDateTime.class), ingreso)
-                .set(DSL.field("dias_habiles_plazo", Short.class), (short) diasHabiles)
-                .set(DSL.field("plazo_respuesta", OffsetDateTime.class), plazoRespuesta)
-                .set(DSL.field("conservar_hasta", LocalDate.class), conservarHasta)
-                .execute();
-        return id;
     }
 
     public Optional<Reclamo> porId(DSLContext dsl, UUID id) {

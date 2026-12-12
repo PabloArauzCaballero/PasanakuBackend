@@ -1,0 +1,9 @@
+TOTAL con=303 huecos=0
+pendientes de implementar (10): CU-05 (identidad), CU-23 (garantia), CU-26 (garantia), CU-51 (aportes), CU-57 (nucleo-financiero), CU-60 (grupos), CU-62 (grupos), CU-90 (organizador) …
+Sin divergencias entre la boveda y el codigo.
+
+TODO OK
+433 tablas → docs/catalogo-de-datos.md y servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json
+Generado: /home/user/wt/servicios/auditoria/src/main/resources/catalogo/catalogo-operaciones.json
+  transparencia: sellarBloque
+gateway_rc=0

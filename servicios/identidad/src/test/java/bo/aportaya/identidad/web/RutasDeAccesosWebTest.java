@@ -45,6 +45,7 @@ import org.springframework.test.web.servlet.request.RequestPostProcessor;
         types = {
             bo.aportaya.identidad.aplicacion.GestionarUsuariosInternos.class,
             bo.aportaya.identidad.aplicacion.ListarUsuariosInternos.class,
+            bo.aportaya.identidad.aplicacion.ExportarUsuariosInternos.class,
             bo.aportaya.identidad.aplicacion.ResolverNombresDeUsuariosInternos.class
         })
 class RutasDeAccesosWebTest {

@@ -97,7 +97,7 @@ class TarifasControllerWebTest {
         @Test
         @DisplayName("CU-34 · 201 en preaviso: un incremento NO entra en vigencia el mismo día")
         void incrementoRequierePreaviso() throws Exception {
-            when(cu34.publicar(any(), any()))
+            when(cu34.publicar(any(), any(), any()))
                     .thenReturn(new CU34PublicarTarifario.SalidaPublicacion(
                             TARIFARIO,
                             CAMBIO,
@@ -119,7 +119,7 @@ class TarifasControllerWebTest {
         @Test
         @DisplayName("CU-34 · una reducción no necesita preaviso y puede quedar vigente")
         void reduccionSinPreaviso() throws Exception {
-            when(cu34.publicar(any(), any()))
+            when(cu34.publicar(any(), any(), any()))
                     .thenReturn(
                             new CU34PublicarTarifario.SalidaPublicacion(TARIFARIO, CAMBIO, 4, "VIGENTE", null, false));
 
@@ -132,14 +132,14 @@ class TarifasControllerWebTest {
         @Test
         @DisplayName("CU-34 · el acta, el aprobador y el hash del documento llegan al caso de uso")
         void laEvidenciaDelCambioLlegaEntera() throws Exception {
-            when(cu34.publicar(any(), any()))
+            when(cu34.publicar(any(), any(), any()))
                     .thenReturn(new CU34PublicarTarifario.SalidaPublicacion(
                             TARIFARIO, CAMBIO, 3, "EN_PREAVISO", null, true));
 
             publicar(PUBLICACION).andExpect(status().isCreated());
 
             var capturada = ArgumentCaptor.forClass(CU34PublicarTarifario.EntradaPublicacion.class);
-            verify(cu34).publicar(capturada.capture(), any());
+            verify(cu34).publicar(capturada.capture(), any(), any());
             var entrada = capturada.getValue();
 
             // Subir precios sin acta ni aprobador es lo que un regulador pide primero.

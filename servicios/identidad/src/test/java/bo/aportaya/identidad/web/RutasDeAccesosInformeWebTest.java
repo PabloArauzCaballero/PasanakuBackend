@@ -30,6 +30,7 @@ import org.springframework.test.web.servlet.MockMvc;
         types = {
             bo.aportaya.identidad.aplicacion.GestionarUsuariosInternos.class,
             bo.aportaya.identidad.aplicacion.ListarUsuariosInternos.class,
+            bo.aportaya.identidad.aplicacion.ExportarUsuariosInternos.class,
             bo.aportaya.identidad.aplicacion.ResolverNombresDeUsuariosInternos.class,
             bo.aportaya.identidad.aplicacion.GobiernoDeAccesos.class,
             bo.aportaya.identidad.aplicacion.CU08DarDeBaja.class
@@ -61,7 +62,7 @@ class RutasDeAccesosInformeWebTest {
                 OffsetDateTime.parse("2026-11-01T12:00:00Z"),
                 Optional.of(OffsetDateTime.parse("2026-11-28T12:00:00Z")),
                 false);
-        when(informe.ejecutar(eq(InformeDeAccesos.Seccion.POR_VENCER), eq(2), eq(10), any()))
+        when(informe.ejecutar(eq(InformeDeAccesos.Seccion.POR_VENCER), eq(2), eq(10), any(), any()))
                 .thenReturn(new CU08InformeDeAccesos.Pagina(
                         InformeDeAccesos.Seccion.POR_VENCER,
                         OffsetDateTime.parse("2026-11-24T12:00:00Z"),
@@ -111,6 +112,6 @@ class RutasDeAccesosInformeWebTest {
                         .param("seccion", "VIVOS")
                         .with(Sesiones.como("PARTICIPANTE", "BILLETERA_VER")))
                 .andExpect(status().isForbidden());
-        verify(informe, never()).ejecutar(any(), anyInt(), anyInt(), any());
+        verify(informe, never()).ejecutar(any(), anyInt(), anyInt(), any(), any());
     }
 }

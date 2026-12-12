@@ -1,9 +1,6 @@
 package bo.aportaya.entregas.web;
 
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -15,7 +12,6 @@ import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -60,9 +56,6 @@ class DesembolsosControllerWebTest {
     @MockitoBean
     private bo.aportaya.entregas.aplicacion.CU28AnularOrden anulacion;
 
-    @MockitoBean
-    private bo.aportaya.entregas.dominio.puertos.MedidaDeCuenta medidaDeCuenta;
-
     private org.springframework.test.web.servlet.ResultActions emitir(String cuerpo) throws Exception {
         return mvc.perform(post("/desembolsos")
                 .with(Sesiones.como("ORGANIZADOR", "ENTREGA_EJECUTAR"))
@@ -72,82 +65,45 @@ class DesembolsosControllerWebTest {
     }
 
     @Nested
-    @DisplayName("POST /desembolsos — emitir la orden")
+    @DisplayName("POST /desembolsos — emitir la orden (RETIRADA en 4.2.0: la emite el sistema, H3.S2.M1)")
     class Emitir {
 
         @Test
-        @DisplayName("CU-28 · 201 la primera vez, con la clave y el número de intentos")
-        void ordenNueva() throws Exception {
-            when(cu28.emitir(any(), any()))
-                    .thenReturn(new CU28EmitirDesembolso.SalidaOrden(ORDEN, "CREADA", CLAVE, 0, true));
-
-            emitir(ORDEN_PEDIDA)
-                    .andExpect(status().isCreated())
-                    .andExpect(jsonPath("$.ordenId").value(ORDEN.toString()))
-                    .andExpect(jsonPath("$.estado").value("CREADA"))
-                    .andExpect(jsonPath("$.claveIdempotencia").value(CLAVE))
-                    .andExpect(jsonPath("$.esNueva").value(true));
-        }
-
-        @Test
         @DisplayName(
-                "H9 · una sesion que no es de operador (aunque traiga el permiso) recibe 403 AP-CU28-14, no un 500")
-        void soloOperador() throws Exception {
-            when(cu28.emitir(any(), any()))
-                    .thenThrow(new bo.aportaya.entregas.aplicacion.ActoDeOperador.SoloOperador(
-                            bo.aportaya.plataforma.dominio.CodigoError.de(28, 14)));
-
+                "H3.S2.M1 · una persona con ENTREGA_EJECUTAR ya no emite: 410 AP-CU28-25 y no llega al caso de uso")
+        void retiradaSinEfecto() throws Exception {
             emitir(ORDEN_PEDIDA)
-                    .andExpect(status().isForbidden())
-                    .andExpect(jsonPath("$.codigo").value("AP-CU28-14"));
+                    .andExpect(status().isGone())
+                    .andExpect(jsonPath("$.codigo").value("AP-CU28-25"));
+
+            // Sin llamada al caso de uso no hay orden, ni dinero que salga, ni evento en el outbox.
+            verifyNoInteractions(cu28);
         }
 
         @Test
-        @DisplayName("CU-28 · 200 cuando el reintento devuelve la orden que ya existía")
-        void reintento() throws Exception {
-            when(cu28.emitir(any(), any()))
-                    .thenReturn(new CU28EmitirDesembolso.SalidaOrden(ORDEN, "CREADA", CLAVE, 1, false));
+        @DisplayName("H3.S2.M1 · el reintento con la misma clave tampoco emite: sigue siendo 410, no una orden nueva")
+        void elReintentoNoEmite() throws Exception {
+            emitir(ORDEN_PEDIDA).andExpect(status().isGone());
+            emitir(ORDEN_PEDIDA).andExpect(status().isGone());
 
-            emitir(ORDEN_PEDIDA)
-                    .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.esNueva").value(false))
-                    .andExpect(jsonPath("$.ordenId").value(ORDEN.toString()));
+            verifyNoInteractions(cu28);
         }
 
         @Test
-        @DisplayName("CU-28 · la clave de la CABECERA es la que llega a la orden")
-        void laClaveViajaEntera() throws Exception {
-            when(cu28.emitir(any(), any()))
-                    .thenReturn(new CU28EmitirDesembolso.SalidaOrden(ORDEN, "CREADA", CLAVE, 0, true));
+        @DisplayName("H3.S2.M1 · sin ENTREGA_EJECUTAR el permiso corta antes del retiro: 403, no 410")
+        void sinPermisoEs403() throws Exception {
+            mvc.perform(post("/desembolsos")
+                            .with(Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR"))
+                            .header("Idempotency-Key", CLAVE)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(ORDEN_PEDIDA))
+                    .andExpect(status().isForbidden());
 
-            emitir(ORDEN_PEDIDA).andExpect(status().isCreated());
-
-            var capturada = ArgumentCaptor.forClass(CU28EmitirDesembolso.EntradaOrden.class);
-            verify(cu28).emitir(capturada.capture(), any());
-            var entrada = capturada.getValue();
-
-            // Si la clave se perdiera aca, cada timeout de red seria un desembolso de
-            // mas — y el caso de uso no puede detectarlo solo.
-            org.assertj.core.api.Assertions.assertThat(entrada.claveIdempotencia())
-                    .isEqualTo(CLAVE);
-            org.assertj.core.api.Assertions.assertThat(entrada.entregaId()).isEqualTo(ENTREGA);
-            org.assertj.core.api.Assertions.assertThat(entrada.evidenciaMfa()).isNull();
+            verifyNoInteractions(cu28);
         }
 
-        // F1.L2.M10 (4.0.0): saldoRetenido salio del contrato. Antes (2.3.0 a 3.0.0) se aceptaba y se IGNORABA; ahora
-        // un
-        // cuerpo que lo mande es un campo no declarado (400). La retencion la decide el servidor desde el fondeo del
-        // pozo: lo prueba CU28SeparacionYRetencionTest con la base real.
-        @Test
-        @DisplayName(
-                "CU-28 · 4.0.0 · CORRECTO: sin saldoRetenido el pedido llega: ya no lo decide ni lo conoce el cliente")
-        void sinSaldoRetenidoLlega() throws Exception {
-            when(cu28.emitir(any(), any()))
-                    .thenReturn(new CU28EmitirDesembolso.SalidaOrden(ORDEN, "ENVIADA_A_PROVEEDOR", CLAVE, 1, true));
-
-            emitir(ORDEN_PEDIDA).andExpect(status().isCreated());
-        }
-
+        // F1.L2.M10 (4.0.0): saldoRetenido salio del contrato: un cuerpo que lo mande es un campo no declarado (400).
+        // La validacion del contrato sigue corriendo antes del retiro, igual que con cualquier otro cuerpo invalido.
         @Test
         @DisplayName(
                 "CU-28 · 4.0.0 · INVALIDO: saldoRetenido (true o false) es un campo no declarado: 400 y no se emite")
@@ -157,52 +113,6 @@ class DesembolsosControllerWebTest {
             emitir(ORDEN_PEDIDA.replace("\"glosa\"", "\"saldoRetenido\":false,\"glosa\""))
                     .andExpect(status().isBadRequest());
             verifyNoInteractions(cu28);
-        }
-
-        @Test
-        @DisplayName("CU-28 · B-20: la evidenciaMfa viaja entera al caso de uso, que la valida y la consume")
-        void laEvidenciaViajaEntera() throws Exception {
-            when(cu28.emitir(any(), any()))
-                    .thenReturn(new CU28EmitirDesembolso.SalidaOrden(ORDEN, "ENVIADA_A_PROVEEDOR", CLAVE, 1, true));
-
-            emitir(ORDEN_PEDIDA.replace("\"glosa\"", "\"evidenciaMfa\":\"aaa.bbb.ccc\",\"glosa\""))
-                    .andExpect(status().isCreated());
-
-            var capturada = ArgumentCaptor.forClass(CU28EmitirDesembolso.EntradaOrden.class);
-            verify(cu28).emitir(capturada.capture(), any());
-            org.assertj.core.api.Assertions.assertThat(capturada.getValue().evidenciaMfa())
-                    .isEqualTo("aaa.bbb.ccc");
-        }
-
-        @Test
-        @DisplayName("CU-28 · B2/B4: la segunda orden viva es 409 AP-CU28-09 con el esquema Error, en UTF-8 legible")
-        void segundaOrdenVivaEs409DelContrato() throws Exception {
-            when(cu28.emitir(any(), any())).thenThrow(new bo.aportaya.entregas.aplicacion.OrdenVivaExistente(ORDEN));
-
-            var respuesta = emitir(ORDEN_PEDIDA)
-                    .andExpect(status().isConflict())
-                    .andExpect(jsonPath("$.codigo").value("AP-CU28-09"))
-                    .andExpect(jsonPath("$.detalle.ordenId").value(ORDEN.toString()))
-                    .andExpect(jsonPath("$.trazaId").exists())
-                    .andReturn()
-                    .getResponse();
-            String cuerpo = respuesta.getContentAsString(java.nio.charset.StandardCharsets.UTF_8);
-            org.assertj.core.api.Assertions.assertThat(cuerpo)
-                    .contains("única")
-                    .doesNotContain("Ã")
-                    .doesNotContain("R-DES");
-        }
-
-        @Test
-        @DisplayName("CU-28 · R1: quien autorizo y quiere emitir recibe 422 AP-CU22-04")
-        void segregacionEs422() throws Exception {
-            when(cu28.emitir(any(), any()))
-                    .thenThrow(new bo.aportaya.plataforma.dominio.ErrorDeNegocio(
-                            bo.aportaya.plataforma.dominio.CodigoError.de(22, 4), "Quien autorizo no emite."));
-
-            emitir(ORDEN_PEDIDA)
-                    .andExpect(status().isUnprocessableEntity())
-                    .andExpect(jsonPath("$.codigo").value("AP-CU22-04"));
         }
 
         @Test

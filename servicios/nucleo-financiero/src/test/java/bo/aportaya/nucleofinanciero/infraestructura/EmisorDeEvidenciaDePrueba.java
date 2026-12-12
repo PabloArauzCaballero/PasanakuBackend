@@ -112,6 +112,11 @@ public final class EmisorDeEvidenciaDePrueba implements AutoCloseable {
                 clave);
     }
 
+    /** F1.L4.M17: evidencia de RETIRO ligada a un retiro concreto (claim {@code ligadura} = su huella). */
+    public String ligada(UUID usuarioId, UUID jti, String huella) {
+        return firmar(constructorBase(usuarioId, jti).claim("ligadura", huella), clave);
+    }
+
     /** El mismo {@code jti} para dos evidencias: la segunda tiene que rechazarse. */
     public String conJti(UUID usuarioId, UUID jti) {
         return firmar(constructorBase(usuarioId, jti), clave);

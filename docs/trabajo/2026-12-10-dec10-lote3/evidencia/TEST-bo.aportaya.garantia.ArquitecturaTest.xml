@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.garantia.ArquitecturaTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-10T17:20:35.109Z" hostname="vm" time="4.37">
+  <properties/>
+  <testcase name="elDominioEsPuro" classname="bo.aportaya.garantia.ArquitecturaTest" time="3.978"/>
+  <testcase name="laTransaccionVivEnElOrganismo" classname="bo.aportaya.garantia.ArquitecturaTest" time="0.009"/>
+  <testcase name="ningunImportCruzado" classname="bo.aportaya.garantia.ArquitecturaTest" time="0.342"/>
+  <testcase name="jpaProhibido" classname="bo.aportaya.garantia.ArquitecturaTest" time="0.023"/>
+  <testcase name="laWebNoTieneReglas" classname="bo.aportaya.garantia.ArquitecturaTest" time="0.013"/>
+  <system-out><![CDATA[17:20:35.123 [Test worker] INFO com.tngtech.archunit.core.PluginLoader -- Detected Java version 21.0.13.1
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

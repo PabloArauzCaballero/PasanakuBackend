@@ -8,6 +8,7 @@ import bo.aportaya.nucleofinanciero.aplicacion.CU10RecargarSaldo.SalidaSolicitud
 import bo.aportaya.nucleofinanciero.aplicacion.ConsultarRecarga;
 import bo.aportaya.nucleofinanciero.aplicacion.SolicitudDeRecarga;
 import bo.aportaya.nucleofinanciero.infraestructura.BandejaDeRecargasRepositorio;
+import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
@@ -35,7 +36,11 @@ class CU10BandejaDeRecargasTest extends BaseDeBilletera {
     }
 
     private BandejaDeRecargas bandeja() {
-        return new BandejaDeRecargas(new Datos(dsl), new BandejaDeRecargasRepositorio(), Reloj.delSistema());
+        return new BandejaDeRecargas(
+                new Datos(dsl),
+                new BandejaDeRecargasRepositorio(),
+                new CuentaBilleteraRepositorio(),
+                Reloj.delSistema());
     }
 
     private <T> T comoServicio(java.util.function.Supplier<T> acto) {
@@ -82,7 +87,7 @@ class CU10BandejaDeRecargasTest extends BaseDeBilletera {
         do {
             var f = fecha;
             var i = id;
-            var pagina = comoServicio(() -> bandeja().listar(Optional.of("PENDIENTE"), f, i, 2, operador));
+            var pagina = comoServicio(() -> bandeja().listar(Optional.of("PENDIENTE"), f, i, 2, operador, "10.0.0.12"));
             // Solo las de esta prueba: la base de la corrida puede traer otras ordenes PENDIENTE.
             pagina.items().stream().map(x -> x.id()).filter(creadas::contains).forEach(vistas::add);
             fecha = pagina.proximoFecha();
@@ -109,7 +114,8 @@ class CU10BandejaDeRecargasTest extends BaseDeBilletera {
                         Optional.empty(),
                         Optional.empty(),
                         100,
-                        operadorDe(fixtura.usuario())));
+                        operadorDe(fixtura.usuario()),
+                        "10.0.0.12"));
 
         assertThat(soloExpiradas.items()).extracting(x -> x.estado()).containsOnly("EXPIRADA");
         assertThat(soloExpiradas.items())
@@ -121,16 +127,72 @@ class CU10BandejaDeRecargasTest extends BaseDeBilletera {
     }
 
     @Test
+    @DisplayName(
+            "rls: D9 · Dada una recarga de una persona · Cuando operacion recorre la bandeja · Entonces queda UNA fila de"
+                    + " rastro por titular listado, con origen y sin importes; sin origen no se lee y no queda rastro")
+    void dejaRastroPorTitularListado() {
+        UUID cuenta = billetera();
+        UUID titular = fixtura.titular(cuenta);
+        ContextoSesion dueno = contextoDe(titular);
+        pedir(cuenta, dueno, "91.00");
+        pedir(cuenta, dueno, "92.00");
+        ContextoSesion operador = operadorDe(fixtura.usuario());
+
+        comoServicio(() -> bandeja()
+                .listar(Optional.of("PENDIENTE"), Optional.empty(), Optional.empty(), 200, operador, "10.0.0.12"));
+
+        assertThat(((Number) dslFixtura.fetchValue(
+                                """
+SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?
+AND usuario_afectado_id = ? AND tipo_dato = 'HISTORIAL_PAGOS'
+""",
+                                operador.usuarioId(),
+                                titular))
+                        .intValue())
+                .isEqualTo(1);
+        String fila = (String) dslFixtura.fetchValue(
+                """
+SELECT string_agg(row_to_json(r)::text, ' ') FROM comun.registro_acceso_datos r
+WHERE usuario_consultor_id = ? AND usuario_afectado_id = ?
+""",
+                operador.usuarioId(),
+                titular);
+        assertThat(fila).contains("10.0.0.12").contains("CU-10").doesNotContain("91.00");
+
+        ContextoSesion otro = operadorDe(fixtura.usuario());
+        assertThatThrownBy(() -> comoServicio(() -> bandeja()
+                        .listar(Optional.of("PENDIENTE"), Optional.empty(), Optional.empty(), 200, otro, null)))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThat(((Number) dslFixtura.fetchValue(
+                                "SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?",
+                                otro.usuarioId()))
+                        .intValue())
+                .isZero();
+    }
+
+    @Test
     @DisplayName("rechaza el cursor a medias y el estado inexistente con AP-CU10-10, sin tocar la base")
     void entradasInvalidas() {
         ContextoSesion operador = operadorDe(fixtura.usuario());
 
         assertThatThrownBy(() -> bandeja()
-                        .listar(Optional.empty(), Optional.of(OffsetDateTime.now()), Optional.empty(), 10, operador))
+                        .listar(
+                                Optional.empty(),
+                                Optional.of(OffsetDateTime.now()),
+                                Optional.empty(),
+                                10,
+                                operador,
+                                "10.0.0.12"))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("cursor");
         assertThatThrownBy(() -> bandeja()
-                        .listar(Optional.of("INVENTADO'; --"), Optional.empty(), Optional.empty(), 10, operador))
+                        .listar(
+                                Optional.of("INVENTADO'; --"),
+                                Optional.empty(),
+                                Optional.empty(),
+                                10,
+                                operador,
+                                "10.0.0.12"))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("estado");
     }

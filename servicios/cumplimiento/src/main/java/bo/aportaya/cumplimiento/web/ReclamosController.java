@@ -6,13 +6,18 @@ import bo.aportaya.cumplimiento.aplicacion.ConsultarEfectoDelReclamo;
 import bo.aportaya.cumplimiento.web.generado.ReclamosApi;
 import bo.aportaya.cumplimiento.web.generado.modelo.CasoDeReclamo;
 import bo.aportaya.cumplimiento.web.generado.modelo.EfectoDeReclamos;
+import bo.aportaya.cumplimiento.web.generado.modelo.EntradaReclamoPropio;
 import bo.aportaya.cumplimiento.web.generado.modelo.EntradaRespuestaReclamo;
 import bo.aportaya.cumplimiento.web.generado.modelo.FichaDeReclamo;
 import bo.aportaya.cumplimiento.web.generado.modelo.PaginaDeReclamos;
+import bo.aportaya.cumplimiento.web.generado.modelo.SalidaReclamoPropio;
 import bo.aportaya.cumplimiento.web.generado.modelo.SalidaRespuestaReclamo;
+import bo.aportaya.plataforma.dominio.CodigoError;
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
+import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -49,6 +54,39 @@ public class ReclamosController implements ReclamosApi {
         this.sesion = sesion;
     }
 
+    /**
+     * El reclamo de quien lo hace (H3.S7.M1). La persona es la del token: el cuerpo no trae {@code usuarioId}, asi que
+     * nadie reclama a nombre de otro. Un importe exige su moneda (no se supone BOB, regla 91.1.2).
+     */
+    @Override
+    @Permiso("PARTICIPANTE")
+    public ResponseEntity<SalidaReclamoPropio> ingresarReclamoPropio(UUID idempotencyKey, EntradaReclamoPropio cuerpo) {
+        var ctx = sesion.actual();
+        Traza.marcarCasoDeUso("CU-52", "propio");
+        if (cuerpo.getMontoReclamado() != null && cuerpo.getMoneda() == null) {
+            throw new ErrorDeNegocio(CodigoError.de(52, 9), "Un importe se reclama con su moneda.");
+        }
+        var entrada = new CU52AtenderReclamo.EntradaReclamo(
+                ctx.usuarioId(),
+                "PR-" + cuerpo.getCanalIngreso().getValue(),
+                cuerpo.getCategoria().getValue(),
+                cuerpo.getProducto(),
+                cuerpo.getMontoReclamado() == null ? null : new BigDecimal(cuerpo.getMontoReclamado()),
+                cuerpo.getDescripcion(),
+                cuerpo.getCanalIngreso().getValue(),
+                cuerpo.getMoneda() == null ? null : cuerpo.getMoneda().getValue());
+        // La clave es de ESTA persona: dos personas pueden mandar la misma sin pisarse (identidad = usuario + clave).
+        var ingreso = cu52.ingresar(entrada, ctx.usuarioId() + ":" + idempotencyKey, ctx);
+
+        var salida = new SalidaReclamoPropio();
+        salida.setReclamoId(ingreso.salida().reclamoId());
+        salida.setCodigo(ingreso.salida().codigo());
+        salida.setEstado(SalidaReclamoPropio.EstadoEnum.INGRESADO);
+        salida.setPlazoRespuesta(ingreso.salida().plazoRespuesta());
+        salida.setDiasHabilesPlazo(ingreso.salida().diasHabilesPlazo());
+        return ResponseEntity.status(ingreso.repetido() ? 200 : 201).body(salida);
+    }
+
     // La cola del Punto de Reclamo: sin texto ni persona, por eso alcanza RECLAMO_VER.
     @Override
     @Permiso("RECLAMO_VER")
@@ -60,7 +98,8 @@ public class ReclamosController implements ReclamosApi {
                 Optional.ofNullable(despuesDeLimite),
                 Optional.ofNullable(despuesDeId),
                 limite,
-                sesion.actual())));
+                sesion.actual(),
+                OrigenDeLaPeticion.ip())));
     }
 
     // El texto del reclamo lo escribio una persona: lo lee solo quien lo atiende.
@@ -68,7 +107,8 @@ public class ReclamosController implements ReclamosApi {
     @Permiso("RECLAMO_ATENDER")
     public ResponseEntity<FichaDeReclamo> consultarReclamo(UUID reclamoId) {
         Traza.marcarCasoDeUso("CU-52", reclamoId.toString());
-        return ResponseEntity.ok(MapeoDeReclamos.ficha(bandeja.ficha(reclamoId, sesion.actual())));
+        return ResponseEntity.ok(
+                MapeoDeReclamos.ficha(bandeja.ficha(reclamoId, sesion.actual(), OrigenDeLaPeticion.ip())));
     }
 
     @Override

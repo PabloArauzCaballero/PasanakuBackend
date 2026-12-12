@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.grupos.web.CU69CanjeOrdenWebTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-10T13:12:51.660Z" hostname="vm" time="11.222">
+  <properties/>
+  <testcase name="reintento: la misma clave tras un fallo transitorio del canje local reutiliza el recibo y completa" classname="bo.aportaya.grupos.web.CU69CanjeOrdenWebTest" time="0.996"/>
+  <testcase name="rechaza el canje por la comprobacion local ANTES de consumir el enlace: identidad no se toca ni se escribe nada" classname="bo.aportaya.grupos.web.CU69CanjeOrdenWebTest" time="0.04"/>
+  <testcase name="rechaza canjear la invitacion ajena: una invitacion de OTRO grupo no se canjea por la ruta de este (422 AP-CU69-05) y no se consume el enlace" classname="bo.aportaya.grupos.web.CU69CanjeOrdenWebTest" time="0.021"/>
+  <testcase name="compensa el orden irreversible: con todo en regla se comprueba, luego se consume el enlace y luego se canjea localmente" classname="bo.aportaya.grupos.web.CU69CanjeOrdenWebTest" time="0.018"/>
+  <system-out><![CDATA[13:12:51.931 [Test worker] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [bo.aportaya.grupos.web.CU69CanjeOrdenWebTest]: CU69CanjeOrdenWebTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+13:12:52.419 [Test worker] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration bo.aportaya.grupos.Aplicacion for test class bo.aportaya.grupos.web.CU69CanjeOrdenWebTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.5.16)
+
+2026-12-10 13:12:54.068 [background-preinit] INFO  o.h.validator.internal.util.Version [app=grupos traza=sin-traza cu= usr=] - HV000001: Hibernate Validator 8.0.3.Final
+2026-12-10 13:12:54.395 [Test worker] INFO  b.a.grupos.web.CU69CanjeOrdenWebTest [app=grupos traza=sin-traza cu= usr=] - Starting CU69CanjeOrdenWebTest using Java 21.0.13.1 with PID 2548 (started by root in /home/user/wt/servicios/grupos)
+2026-12-10 13:12:54.396 [Test worker] DEBUG b.a.grupos.web.CU69CanjeOrdenWebTest [app=grupos traza=sin-traza cu= usr=] - Running with Spring Boot v3.5.16, Spring v6.2.19
+2026-12-10 13:12:54.397 [Test worker] INFO  b.a.grupos.web.CU69CanjeOrdenWebTest [app=grupos traza=sin-traza cu= usr=] - No active profile set, falling back to 1 default profile: "default"
+2026-12-10 13:13:01.647 [Test worker] DEBUG b.a.p.web.traza.FiltroDeTraza [app=grupos traza=sin-traza cu= usr=] - Filter 'bo.aportaya.plataforma.web.traza.FiltroDeTraza' configured for use
+2026-12-10 13:13:01.671 [Test worker] INFO  o.s.b.t.m.w.SpringBootMockServletContext [app=grupos traza=sin-traza cu= usr=] - Initializing Spring TestDispatcherServlet ''
+2026-12-10 13:13:01.671 [Test worker] INFO  o.s.t.w.s.TestDispatcherServlet [app=grupos traza=sin-traza cu= usr=] - Initializing Servlet ''
+2026-12-10 13:13:01.673 [Test worker] INFO  o.s.t.w.s.TestDispatcherServlet [app=grupos traza=sin-traza cu= usr=] - Completed initialization in 1 ms
+2026-12-10 13:13:01.766 [Test worker] INFO  b.a.grupos.web.CU69CanjeOrdenWebTest [app=grupos traza=sin-traza cu= usr=] - Started CU69CanjeOrdenWebTest in 9.141 seconds (process running for 14.81)
+2026-12-10 13:13:02.066 [Test worker] INFO  b.a.p.web.seguridad.LoQueEstaAbierto [app=grupos traza=d2594e94-c873-4288-b659-1b5b7fff1e1d cu= usr=] - Rutas sin sesion (1): GET /grupos/sorteos/{sorteoId}/paquete
+2026-12-10 13:13:02.551 [Test worker] ERROR b.a.p.w.e.ManejadorGlobalDeErrores [app=grupos traza=d2594e94-c873-4288-b659-1b5b7fff1e1d cu= usr=] - fallo no previsto trazaId=d2594e94-c873-4288-b659-1b5b7fff1e1d causa=IllegalStateException en CanjearInvitacion.ejecutar:64, RutasDeInvitacion.canjeLocal:128, RutasDeInvitacion.canjearInvitacion:112, GruposController.canjearInvitacion:49
+2026-12-10 13:13:02.822 [Test worker] INFO  b.a.p.w.e.ManejadorGlobalDeErrores [app=grupos traza=d62ce9e6-085f-498e-b535-d7e279db173b cu= usr=] - regla de negocio AP-CU68-06: Ya tenes una postulacion pendiente en este grupo.
+2026-12-10 13:13:02.856 [Test worker] INFO  b.a.p.w.e.ManejadorGlobalDeErrores [app=grupos traza=fc52dbdf-f7a3-4868-b756-ae61a76e6d12 cu= usr=] - regla de negocio AP-CU69-05: Esa invitacion ya no es valida.
+]]></system-out>
+  <system-err><![CDATA[13:12:53,649 |-WARN in ch.qos.logback.core.joran.action.ConversionRuleAction - [converterClass] attribute is deprecated and replaced by [class]. See element [conversionRule] near line 4
+13:12:53,659 |-WARN in ch.qos.logback.core.joran.action.ConversionRuleAction - [converterClass] attribute is deprecated and replaced by [class]. See element [conversionRule] near line 6
+13:12:53,830 |-WARN in ch.qos.logback.classic.model.processor.ConfigurationModelHandlerFull - Missing watchable .xml or .properties files.
+13:12:53,835 |-WARN in ch.qos.logback.classic.model.processor.ConfigurationModelHandlerFull - Watching .xml files requires that the main configuration file is reachable as a URL
+13:12:53,929 |-WARN in ch.qos.logback.core.model.processor.AppenderModelHandler - Appender named [ESTRUCTURADO] not referenced. Skipping further processing.
+]]></system-err>
+</testsuite>

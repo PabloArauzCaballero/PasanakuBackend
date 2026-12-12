@@ -65,6 +65,10 @@ abstract class BaseDeObligacionesDelParticipante extends BaseDeAportes {
 
     protected GruposDoble grupos;
     protected ConsultarObligacionesDelParticipante consulta;
+    // H3.S1.M4: las mismas piezas con el rol real, para armar otros casos de uso sobre la misma pertenencia.
+    protected Datos datosDelServicio;
+    protected PertenenciaDelParticipante pertenenciaDelServicio;
+    protected DataSourceTransactionManager transaccionesDelServicio;
 
     @BeforeEach
     void armarConRolReal() {
@@ -88,6 +92,9 @@ abstract class BaseDeObligacionesDelParticipante extends BaseDeAportes {
                 new ObligacionRepositorio(),
                 new PagoRepositorio(),
                 grupos);
+        datosDelServicio = new Datos(dslDelServicio);
+        pertenenciaDelServicio = pertenencia;
+        transaccionesDelServicio = new DataSourceTransactionManager(fuente);
         consulta = new ConsultarObligacionesDelParticipante(
                 new Datos(dslDelServicio), new ObligacionRepositorio(), pertenencia);
     }
@@ -121,9 +128,9 @@ abstract class BaseDeObligacionesDelParticipante extends BaseDeAportes {
                 """
                 INSERT INTO grupos.periodo
                     (id, grupo_id, numero, fecha_inicio, fecha_limite_pago, fecha_fin_gracia,
-                     fecha_entrega_prevista, estado, monto_objetivo, monto_recaudado, cupos_morosos)
+                     fecha_entrega_prevista, estado, monto_objetivo, cupos_morosos)
                 VALUES (?, ?, ?, current_date - 30, current_date + ?, current_date + ?,
-                        current_date + 60, 'ABIERTO', 1500.00, 0, 0)
+                        current_date + 60, 'ABIERTO', 1500.00, 0)
                 """,
                 periodo,
                 c.primera().grupoId(),

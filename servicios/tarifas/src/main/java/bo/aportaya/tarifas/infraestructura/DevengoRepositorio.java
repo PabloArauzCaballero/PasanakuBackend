@@ -38,6 +38,10 @@ public class DevengoRepositorio {
                 .fetchOptional(this::aDevengo);
     }
 
+    /**
+     * F1.L5.M14 · D21: la comision es un porcentaje unico, sin descuento. La columna {@code monto_descuento} deja de
+     * escribirse (fase EXPANDIR: queda en su DEFAULT 0); su DROP esta declarado en {@code CONTRAER_L5M14}.
+     */
     public UUID registrar(
             DSLContext dsl,
             UUID conceptoId,
@@ -49,7 +53,6 @@ public class DevengoRepositorio {
             UUID referenciaId,
             Dinero base,
             Dinero comision,
-            Dinero descuento,
             Dinero impuesto,
             Dinero total,
             String estado,
@@ -69,7 +72,6 @@ public class DevengoRepositorio {
                 .set(DSL.field("referencia_id", UUID.class), referenciaId)
                 .set(DSL.field("monto_base", BigDecimal.class), base.monto())
                 .set(DSL.field("monto_comision", BigDecimal.class), comision.monto())
-                .set(DSL.field("monto_descuento", BigDecimal.class), descuento.monto())
                 .set(DSL.field("monto_impuesto", BigDecimal.class), impuesto.monto())
                 .set(DSL.field("monto_total", BigDecimal.class), total.monto())
                 .set(DSL.field("moneda", String.class), total.moneda().name())

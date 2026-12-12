@@ -1,0 +1,2 @@
+00:00 +2: inválido: sin cuadros, negativo o NaN se rechazan
+00:00 +3: All tests passed!

@@ -55,7 +55,7 @@ abstract class EscenarioDeConcurrenciaPep extends BaseDeCumplimiento {
     /** El analista de cumplimiento: su token lleva rol BACKOFFICE, como todo operador. */
     protected static ContextoSesion analista() {
         return ContextoSesion.de(
-                UUID.randomUUID(), "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
+                fixtura.usuario(), "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
     }
 
     protected static EntradaDeclaracion pepNacional(UUID usuario) {
@@ -68,14 +68,10 @@ abstract class EscenarioDeConcurrenciaPep extends BaseDeCumplimiento {
                 List.of());
     }
 
-    protected EntradaDiligencia elevacion(UUID usuario, String destino, List<String> papeles, boolean dosRevisores) {
+    /** dec6: el aprobador es el actor del token (el contexto que se pasa al caso de uso), no un campo del pedido. */
+    protected EntradaDiligencia elevacion(UUID usuario, String destino, List<String> papeles) {
         return new EntradaDiligencia(
-                ClaveIdempotencia.deHecho("diligencia", UUID.randomUUID()),
-                usuario,
-                destino,
-                papeles,
-                fixtura.usuario(),
-                dosRevisores ? Optional.of(fixtura.usuario()) : Optional.empty());
+                ClaveIdempotencia.deHecho("diligencia", UUID.randomUUID()), usuario, destino, papeles);
     }
 
     protected void calificacionDeAnalista(UUID persona, String nivel, String diligencia) {

@@ -352,7 +352,7 @@ con la base en la mano no se reconstruyen enlaces vivos. `estado` es `ACTIVO` o
 vencimiento y gracia, y cuánto se recaudó.
 
 **Para qué sirve (negocio).** Es la unidad de tiempo del pasanaku y el punto de
-control financiero. `montoObjetivo` vs `montoRecaudado` responde la pregunta que
+control financiero. `montoObjetivo` frente a lo recaudado (que sale del mayor) responde la pregunta que
 más importa cada mes: **¿está completa la bolsa para poder entregarla?**
 `brechaFinanciamiento()` es la cifra que dispara todo el módulo 8 — si faltan
 Bs 500, o alguien los pone, o el fondo de garantía los cubre, o el beneficiario

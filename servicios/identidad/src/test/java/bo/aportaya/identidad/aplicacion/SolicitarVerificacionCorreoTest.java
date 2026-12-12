@@ -50,7 +50,8 @@ class SolicitarVerificacionCorreoTest {
                 OffsetDateTime.ofInstant(AHORA, ZoneOffset.UTC).plusMinutes(10));
         when(repositorio.preparar(anyString(), any(), anyString(), anyString(), any(), any()))
                 .thenReturn(new VerificacionCorreoRepositorio.Preparada(salida, codigos.nuevo(), true));
-        return new SolicitarVerificacionCorreo(repositorio, correo, reloj, transaccion, codigos);
+        return new SolicitarVerificacionCorreo(
+                repositorio, correo, reloj, transaccion, codigos, mock(AvisarAlDuenioDelCorreo.class), 0L);
     }
 
     private static ContextoSesion contexto() {

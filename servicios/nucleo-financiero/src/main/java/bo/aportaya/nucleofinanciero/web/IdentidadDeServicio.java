@@ -14,10 +14,6 @@ final class IdentidadDeServicio {
     private IdentidadDeServicio() {}
 
     static ContextoSesion como(SesionDeLaPeticion sesion, String servicio) {
-        ContextoSesion ctx = sesion.actual();
-        if (servicio.equals(ctx.rol()) || !sesion.permisos().contains(servicio)) {
-            return ctx;
-        }
-        return new ContextoSesion(ctx.usuarioId(), servicio, ctx.traza(), ctx.dispositivo());
+        return sesion.comoServicio(servicio);
     }
 }

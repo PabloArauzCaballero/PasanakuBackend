@@ -1,0 +1,4 @@
+BUILD SUCCESSFUL in 49s
+organizador test             tests=15 omitidos=0 fallos=0 errores=0
+organizador webTest          tests=63 omitidos=0 fallos=0 errores=0
+organizador integrationTest  tests=53 omitidos=0 fallos=0 errores=0

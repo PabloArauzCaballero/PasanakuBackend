@@ -1,5 +1,6 @@
 package bo.aportaya.nucleofinanciero;
 
+import bo.aportaya.nucleofinanciero.aplicacion.CU10RecargarSaldo;
 import bo.aportaya.nucleofinanciero.aplicacion.CU10RechazarRecarga;
 import bo.aportaya.nucleofinanciero.aplicacion.CU11InstruirRetiro;
 import bo.aportaya.nucleofinanciero.aplicacion.CotizarOperacion;
@@ -60,10 +61,16 @@ final class FlujosDePrueba {
 
     /** El flujo con las cotizaciones que se le pasen (por ejemplo, con un reloj que se adelanta). */
     static RecargasConProveedor recargas(ProveedorDeRecargas proveedor, CotizarOperacion cotizaciones) {
+        return recargas(proveedor, cotizaciones, BaseDeBilletera.recargaCU);
+    }
+
+    /** El flujo con un caso de uso de recarga concreto (por ejemplo, uno con otro saldo maximo). */
+    static RecargasConProveedor recargas(
+            ProveedorDeRecargas proveedor, CotizarOperacion cotizaciones, CU10RecargarSaldo recargaCU) {
         var manager = BaseDeBilletera.transaccion.getTransactionManager();
         var dsl = BaseDeBilletera.dsl;
         return new RecargasConProveedor(
-                TransaccionalDePrueba.conTransaccion(BaseDeBilletera.recargaCU, manager),
+                TransaccionalDePrueba.conTransaccion(recargaCU, manager),
                 TransaccionalDePrueba.conTransaccion(
                         new CU10RechazarRecarga(
                                 new Datos(dsl),

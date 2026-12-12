@@ -60,8 +60,7 @@ class CUCierreDelCicloTest extends BaseDeGarantia {
     private Caso caso(String cubierto) {
         UUID usuario = fixtura.usuario();
         var e = fixtura.escenario(usuario);
-        UUID politica = fixtura.politica(e.grupoId(), "100.00", "50000.00", "50000.00", 3, "100000.00", 15);
-        UUID fondo = fixtura.fondo(e.grupoId(), politica, "300.00");
+        UUID fondo = fixtura.fondo(e.grupoId(), "300.00");
         UUID b = fixtura.otroParticipante(e.grupoId());
         UUID c = fixtura.otroParticipante(e.grupoId());
         for (UUID p : List.of(e.participanteId(), b, c)) {
@@ -199,6 +198,12 @@ class CUCierreDelCicloTest extends BaseDeGarantia {
                         c.fondo())
                 .get(0);
         assertThat(cierre).contains("FONDO_DEL_GRUPO", "CUENTA_POR_COBRAR_AL_MOROSO", "CAJA_CUSTODIA_POR_LIQUIDAR");
+        // F1.L5 (D24): `asiento` lleva SOLO el castigo (origen AJUSTE, id = el fondo); la devolucion la asienta CU-29.
+        assertThat((String) dsl.fetchOne(
+                                "SELECT payload->'asiento'->>'origenTipo' || '|' || (payload->'asiento'->>'origenId') || '|' || jsonb_array_length(payload->'asiento'->'partidas') FROM garantia.evento_dominio WHERE tipo = 'garantia.fondo_cerrado' AND agregado_id = ?",
+                                c.fondo())
+                        .get(0))
+                .isEqualTo("AJUSTE|" + c.fondo() + "|2");
         // Reversa del castigo: la deuda sigue viva en los libros del fondo, por lo que el contra-asiento seria D cuenta
         // por cobrar / H fondo.
         // Segundo cierre: idempotente, no escribe nada.

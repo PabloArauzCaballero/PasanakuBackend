@@ -33,7 +33,10 @@ class CU05Test extends BaseDeCumplimiento {
         // Las aceptaciones primero: son hijas del contrato. Y el contrato tambien se
         // borra — si sobrevive, la prueba de «no existe contrato vigente» encuentra
         // el de la prueba anterior y pasa por la razon equivocada.
-        dslFixtura.execute("DELETE FROM cumplimiento.aceptacion_contrato");
+        // F1.L4.M24 (R-AUD-01): la aceptacion es append-only. Limpiar la base DE PRUEBA exige saltearse esa barrera,
+        // solo aca y como superusuario (replica desactiva los triggers dentro de esta unica sentencia).
+        dslFixtura.execute(
+                "DO $$ BEGIN SET LOCAL session_replication_role = replica; DELETE FROM cumplimiento.aceptacion_contrato; END $$");
         dslFixtura.execute("DELETE FROM cumplimiento.contrato_adhesion");
         fixtura.borrarTarifarios();
     }

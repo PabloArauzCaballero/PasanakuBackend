@@ -1,0 +1,2 @@
+<testsuite name="bo.aportaya.nucleofinanciero.aplicacion.GastableDelMayorTest" tests="5" skipped="0" failures="0" errors="0" 
+<testsuite name="bo.aportaya.nucleofinanciero.infraestructura.GuardiaDeRecargaDePruebaTest" tests="4" skipped="0" failures="0" errors="0" 

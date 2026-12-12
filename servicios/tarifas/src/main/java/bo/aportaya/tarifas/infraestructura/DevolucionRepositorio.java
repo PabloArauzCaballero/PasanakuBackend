@@ -48,31 +48,65 @@ public class DevolucionRepositorio {
 
     /** La devolucion que ya uso esa clave sobre ese devengo, si la hay (R-TAR-18). */
     public Optional<Devolucion> porClave(DSLContext dsl, UUID devengoId, String clave, Moneda moneda) {
+        return seleccionar(dsl, moneda)
+                .where(DSL.field("devengo_id", UUID.class).eq(devengoId))
+                .and(DSL.field("clave_idempotencia", String.class).eq(clave))
+                .fetchOptional(f -> aDevolucion(f, moneda));
+    }
+
+    /** La devolucion con ese id, de cualquier devengo (el segundo paso la busca solo por su id). */
+    public Optional<Devolucion> porId(DSLContext dsl, UUID id) {
+        UUID devengo = dsl.select(DSL.field("devengo_id", UUID.class))
+                .from(DSL.table(DSL.name("tarifas", "devolucion_comision")))
+                .where(DSL.field("id", UUID.class).eq(id))
+                .fetchOne(0, UUID.class);
+        if (devengo == null) {
+            return Optional.empty();
+        }
+        String moneda = dsl.select(DSL.field("moneda", String.class))
+                .from(DSL.table(DSL.name("tarifas", "devengo_comision")))
+                .where(DSL.field("id", UUID.class).eq(devengo))
+                .fetchOne(0, String.class);
+        return seleccionar(dsl, Moneda.valueOf(moneda))
+                .where(DSL.field("id", UUID.class).eq(id))
+                .fetchOptional(f -> aDevolucion(f, Moneda.valueOf(moneda)));
+    }
+
+    private org.jooq.SelectJoinStep<? extends org.jooq.Record> seleccionar(DSLContext dsl, Moneda moneda) {
         return dsl.select(
                         DSL.field("id", UUID.class),
+                        DSL.field("devengo_id", UUID.class),
+                        DSL.field("solicitada_por", UUID.class),
                         DSL.field("autorizada_por", UUID.class),
                         DSL.field("monto_devuelto", BigDecimal.class),
                         DSL.field("solicitada_en", OffsetDateTime.class),
+                        DSL.field("ejecutada_en", OffsetDateTime.class),
+                        DSL.field("estado", String.class),
                         DSL.field("motivo", String.class),
                         DSL.field("detalle", String.class),
                         DSL.field("forma", String.class),
                         DSL.field("reclamo_id", UUID.class))
-                .from(DSL.table(DSL.name("tarifas", "devolucion_comision")))
-                .where(DSL.field("devengo_id", UUID.class).eq(devengoId))
-                .and(DSL.field("clave_idempotencia", String.class).eq(clave))
-                .fetchOptional(f -> new Devolucion(
-                        f.get("id", UUID.class),
-                        f.get("autorizada_por", UUID.class),
-                        Dinero.de(f.get("monto_devuelto", BigDecimal.class), moneda),
-                        f.get("solicitada_en", OffsetDateTime.class),
-                        f.get("motivo", String.class),
-                        f.get("detalle", String.class),
-                        f.get("forma", String.class),
-                        Optional.ofNullable(f.get("reclamo_id", UUID.class))));
+                .from(DSL.table(DSL.name("tarifas", "devolucion_comision")));
+    }
+
+    private static Devolucion aDevolucion(org.jooq.Record f, Moneda moneda) {
+        return new Devolucion(
+                f.get("id", UUID.class),
+                f.get("devengo_id", UUID.class),
+                f.get("solicitada_por", UUID.class),
+                f.get("autorizada_por", UUID.class),
+                Dinero.de(f.get("monto_devuelto", BigDecimal.class), moneda),
+                f.get("solicitada_en", OffsetDateTime.class),
+                f.get("ejecutada_en", OffsetDateTime.class),
+                f.get("estado", String.class),
+                f.get("motivo", String.class),
+                f.get("detalle", String.class),
+                f.get("forma", String.class),
+                Optional.ofNullable(f.get("reclamo_id", UUID.class)));
     }
 
     /**
-     * Lo devuelto del devengo ANTES de esa devolucion (por orden de solicitud, desempate por id): con eso el
+     * Lo devuelto del devengo ANTES de esa devolucion (por orden de ejecucion, desempate por id): con eso el
      * reintento recalcula si la devolucion original fue total, sin guardar una copia del flag.
      */
     public Dinero devueltoAntesDe(DSLContext dsl, UUID devengoId, Devolucion devolucion) {
@@ -81,8 +115,8 @@ public class DevolucionRepositorio {
                 .from(DSL.table(DSL.name("tarifas", "devolucion_comision")))
                 .where(DSL.field("devengo_id", UUID.class).eq(devengoId))
                 .and(DSL.field("estado", String.class).eq("EJECUTADA"))
-                .and(DSL.row(DSL.field("solicitada_en", OffsetDateTime.class), DSL.field("id", UUID.class))
-                        .lt(devolucion.solicitadaEn(), devolucion.id()))
+                .and(DSL.row(DSL.field("ejecutada_en", OffsetDateTime.class), DSL.field("id", UUID.class))
+                        .lt(devolucion.ejecutadaEn(), devolucion.id()))
                 .fetchOne(0, BigDecimal.class);
         return Dinero.de(suma, devolucion.monto().moneda());
     }
@@ -96,14 +130,15 @@ public class DevolucionRepositorio {
     }
 
     /**
-     * Escribe la devolucion con su clave. Si la clave ya esta usada sobre ese devengo, NO escribe y devuelve vacio:
-     * {@code ON CONFLICT DO NOTHING} captura la violacion de {@code uq_devolucion_comision_clave} sin abortar la
-     * transaccion, y quien llama responde con la devolucion original (mismo id).
+     * Escribe la SOLICITUD de devolucion con su clave: queda {@code SOLICITADA}, sin autorizante y sin ejecutar (cuatro
+     * ojos, P-13). Si la clave ya esta usada sobre ese devengo, NO escribe y devuelve vacio: {@code ON CONFLICT DO
+     * NOTHING} captura la violacion de {@code uq_devolucion_comision_clave} sin abortar la transaccion, y quien llama
+     * responde con la solicitud original (mismo id).
      */
-    public Optional<UUID> registrar(
+    public Optional<UUID> solicitar(
             DSLContext dsl,
             UUID devengoId,
-            UUID autorizadaPor,
+            UUID solicitadaPor,
             String motivo,
             String detalle,
             Dinero monto,
@@ -118,14 +153,13 @@ public class DevolucionRepositorio {
                 .set(DSL.field("id", UUID.class), id)
                 .set(DSL.field("devengo_id", UUID.class), devengoId)
                 .set(DSL.field("reclamo_id", UUID.class), reclamoId)
-                .set(DSL.field("autorizada_por", UUID.class), autorizadaPor)
+                .set(DSL.field("solicitada_por", UUID.class), solicitadaPor)
                 .set(DSL.field("motivo", String.class), motivo)
                 .set(DSL.field("detalle", String.class), detalle)
                 .set(DSL.field("monto_devuelto", BigDecimal.class), monto.monto())
                 .set(DSL.field("forma", String.class), forma)
-                .set(DSL.field("estado", String.class), "EJECUTADA")
+                .set(DSL.field("estado", String.class), "SOLICITADA")
                 .set(DSL.field("solicitada_en", OffsetDateTime.class), ahora)
-                .set(DSL.field("ejecutada_en", OffsetDateTime.class), ahora)
                 .set(clave, claveIdempotencia)
                 // El predicado repite el del indice parcial: sin el, PostgreSQL no lo elige como arbitro.
                 .onConflict(DSL.field("devengo_id", UUID.class), clave)
@@ -135,11 +169,30 @@ public class DevolucionRepositorio {
                 .fetchOptional(r -> r.value1());
     }
 
+    /**
+     * El segundo acto: la autoriza OTRA persona y se ejecuta. La precondicion de estado va en el UPDATE (regla 96.3.2):
+     * si dos peticiones la autorizan a la vez, una sola modifica la fila; devuelve {@code false} a la otra.
+     */
+    public boolean ejecutar(DSLContext dsl, UUID id, UUID autorizadaPor, OffsetDateTime ahora) {
+        return dsl.update(DSL.table(DSL.name("tarifas", "devolucion_comision")))
+                        .set(DSL.field("autorizada_por", UUID.class), autorizadaPor)
+                        .set(DSL.field("estado", String.class), "EJECUTADA")
+                        .set(DSL.field("ejecutada_en", OffsetDateTime.class), ahora)
+                        .where(DSL.field("id", UUID.class).eq(id))
+                        .and(DSL.field("estado", String.class).eq("SOLICITADA"))
+                        .execute()
+                == 1;
+    }
+
     public record Devolucion(
             UUID id,
+            UUID devengoId,
+            UUID solicitadaPor,
             UUID autorizadaPor,
             Dinero monto,
             OffsetDateTime solicitadaEn,
+            OffsetDateTime ejecutadaEn,
+            String estado,
             String motivo,
             String detalle,
             String forma,

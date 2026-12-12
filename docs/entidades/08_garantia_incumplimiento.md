@@ -76,35 +76,6 @@ comprometer la misma plata.
 
 ---
 
-### `PoliticaCobertura` / `politica_cobertura` — Política configurable
-
-**Qué es.** Las reglas del fondo: cuánto se aporta, cuándo se activa la cobertura,
-cuánto cubre y con qué límites.
-
-**Para qué sirve (negocio).** Cada parámetro protege contra un abuso concreto:
-
-- `porcentajeConstitucion`: cuánto de cada aporte alimenta el fondo. Sube el costo
-  del pasanaku, así que es un equilibrio entre seguridad y precio.
-- `diasMoraParaActivar`: **no se cubre al primer día de atraso.** Si se cubriera de
-  inmediato, el fondo pagaría por gente que simplemente se olvidó y va a pagar
-  mañana, y se agotaría en meses.
-- `topeCoberturaPorParticipante` y `maxCoberturasPorParticipante`: **evitan el
-  parásito**. Sin límite, alguien podría no pagar nunca y dejar que el fondo cubra
-  siempre — convirtiendo el seguro colectivo en su financiamiento personal.
-- `topeCoberturaPorPeriodo`: protege contra el colapso masivo. Si en un período
-  fallan seis de doce, el fondo no puede vaciarse cubriéndolos a todos; ahí
-  corresponde un plan de contingencia, no cobertura.
-- `exigeAvalPrevio`: solo se cubre a quien tiene quién responda.
-- `requiereAprobacionManualDesde`: montos grandes pasan por revisión humana.
-- `plazoRecuperacionDias` y `tasaRecargoRecuperacion`: **el fondo no es un regalo**.
-  Es un préstamo forzoso con plazo y con costo.
-
-**Por qué debe existir.** Un fondo sin política es un fondo que se agota. Y
-configurarla por grupo permite que un pasanaku familiar sea generoso y uno con
-desconocidos sea estricto.
-
----
-
 ### `MovimientoFondo` / `movimiento_fondo` — **append-only**
 
 **Qué es.** Cada entrada o salida del fondo, con el saldo resultante.
@@ -882,7 +853,6 @@ inevitablemente.
 | Bloque | Si no existe… |
 | --- | --- |
 | `FondoGarantia` | Si uno no paga, el beneficiario cobra menos: la injusticia que desarma los grupos. |
-| `PoliticaCobertura` | El fondo se agota cubriendo atrasos de un día y a parásitos sin límite. |
 | `MovimientoFondo` | Los dueños del fondo no pueden verificar en qué se usó su plata. |
 | `RegistroIncumplimiento` | La morosidad es un flag: no se puede gestionar, probar, apelar ni cerrar. |
 | `EvidenciaIncumplimiento` | El expediente es una acusación sin respaldo. |

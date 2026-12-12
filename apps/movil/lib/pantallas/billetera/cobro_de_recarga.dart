@@ -54,9 +54,12 @@ class _CobroDeRecargaState extends ConsumerState<CobroDeRecarga> {
 
   String get _ordenId => widget.orden.ordenRecargaId;
 
-  void _pagar() => ref
-      .read(pagarRecargaDePruebaProvider.notifier)
-      .pagar(cuentaId: widget.cuentaId, ordenId: _ordenId);
+  void _pagar() {
+    if (!pagosDePruebaCompilados) return;
+    ref
+        .read(pagarRecargaDePruebaProvider.notifier)
+        .pagar(cuentaId: widget.cuentaId, ordenId: _ordenId);
+  }
 
   void _alAcreditarse() {
     // El saldo y los movimientos se vuelven a LEER del servidor (regla 91.1.5).
@@ -98,6 +101,7 @@ class _CobroDeRecargaState extends ConsumerState<CobroDeRecarga> {
         estado == 'EXPIRADA' || (_vencidaLocal && estado == 'PENDIENTE');
     final cerrada = rechazada || vencida;
     final dePrueba =
+        pagosDePruebaCompilados &&
         ref.watch(pagosDePruebaProvider) &&
         vigente.cobroQr?.origen == CobroQrRecargaOrigenEnum.PRUEBA;
     final simulable =

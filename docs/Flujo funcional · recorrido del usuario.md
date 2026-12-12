@@ -94,9 +94,9 @@ dinero. Sin límite vigente a la fecha, la operación se **rechaza**.
   — verificación documental reforzada y declaración de persona expuesta y beneficiario final.
 - **Estado que deja:** usuario con nivel **profundo**; límites altos habilitados.
 
-### RF-05 · Habilitarse como organizador
+### RF-05 · Habilitarse como organizador — RETIRADO (D25: el creador con KYC administra, sin habilitación previa)
 - **Precondición:** RF-04 (nivel profundo).
-- **Implementa:** [[CU-90 Postular a organizador y habilitarse]] — requisitos medibles,
+- **Implementaba (retirado):** [[CU-90 Postular a organizador y habilitarse]] — requisitos medibles,
   capacitación con vigencia y contrato de organizador firmado con hash.
 - **Estado que deja:** organizador habilitado.
 

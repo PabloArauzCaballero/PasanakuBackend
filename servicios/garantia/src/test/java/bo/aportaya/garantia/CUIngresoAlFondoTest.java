@@ -29,8 +29,7 @@ class CUIngresoAlFondoTest extends BaseDeGarantia {
 
     private Fondo fondoCon(String saldo) {
         var escenario = fixtura.escenario(fixtura.usuario());
-        UUID politica = fixtura.politica(escenario.grupoId(), "100.00", "50000.00", "50000.00", 3, "100000.00", 15);
-        return new Fondo(escenario.grupoId(), fixtura.fondo(escenario.grupoId(), politica, saldo));
+        return new Fondo(escenario.grupoId(), fixtura.fondo(escenario.grupoId(), saldo));
     }
 
     private AporteAplicado alFondo(UUID grupo, String monto, Moneda moneda) {

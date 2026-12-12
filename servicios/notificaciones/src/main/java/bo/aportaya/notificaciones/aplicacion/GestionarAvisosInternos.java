@@ -60,8 +60,29 @@ public class GestionarAvisosInternos {
 
     @Transactional
     public AvisoInterno emitir(EntradaAvisoInterno entrada, ContextoSesion ctx) {
+        return emitir(entrada, null, ctx);
+    }
+
+    /**
+     * Con {@code clave} (la cabecera {@code Idempotency-Key}), un reintento devuelve el aviso ya creado y no crea otro;
+     * sin ella se comporta como siempre (contrato 1.1.0, cambio aditivo).
+     */
+    @Transactional
+    public AvisoInterno emitir(EntradaAvisoInterno entrada, UUID clave, ContextoSesion ctx) {
         OffsetDateTime ahora = reloj.ahora().atZone(Reloj.ZONA).toOffsetDateTime();
         return datos.conContexto(ctx, dsl -> {
+            if (clave != null) {
+                return mapear(repo.crearUnaVez(
+                        dsl,
+                        clave.toString(),
+                        entrada.getUsuarioId(),
+                        entrada.getRolDestinatario(),
+                        entrada.getTitulo(),
+                        entrada.getMensaje(),
+                        entrada.getTipo().getValue(),
+                        entrada.getEnlace(),
+                        ahora));
+            }
             AvisoInternoRecord rec = repo.crear(
                     dsl,
                     entrada.getUsuarioId(),

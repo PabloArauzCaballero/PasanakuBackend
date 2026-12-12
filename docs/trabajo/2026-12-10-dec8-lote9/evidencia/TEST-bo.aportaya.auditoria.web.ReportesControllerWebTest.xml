@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.auditoria.web.ReportesControllerWebTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-10T13:12:51.765Z" hostname="vm" time="9.721">
+  <properties/>
+  <testcase name="CU-58 · los permisos con los que corre el reporte salen del TOKEN, no del cuerpo" classname="bo.aportaya.auditoria.web.ReportesControllerWebTest" time="1.37"/>
+  <testcase name="CU-58 · sin parametros, el caso de uso los recibe VACIOS — no nulos, y no es 400" classname="bo.aportaya.auditoria.web.ReportesControllerWebTest" time="0.035"/>
+  <testcase name="CU-58 · la exportacion ajena responde igual que una inexistente (AP-CU58-05) y no llega a contar la descarga" classname="bo.aportaya.auditoria.web.ReportesControllerWebTest" time="0.169"/>
+  <testcase name="CU-58 · sin formato se ejecuta y NO se exporta: consultar no es sacar datos" classname="bo.aportaya.auditoria.web.ReportesControllerWebTest" time="0.033"/>
+  <testcase name="CU-58 · 201 con el hash del resultado y el identificador de la exportación" classname="bo.aportaya.auditoria.web.ReportesControllerWebTest" time="0.027"/>
+  <testcase name="CU-58 · 204 al descargar: el cuerpo de una descarga no lleva datos" classname="bo.aportaya.auditoria.web.ReportesControllerWebTest" time="0.013"/>
+  <testcase name="CU-58 · 400: un formato de exportación que el contrato no enumera" classname="bo.aportaya.auditoria.web.ReportesControllerWebTest" time="0.019"/>
+  <system-out><![CDATA[13:12:52.070 [Test worker] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [bo.aportaya.auditoria.web.ReportesControllerWebTest]: ReportesControllerWebTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+13:12:52.552 [Test worker] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration bo.aportaya.auditoria.Aplicacion for test class bo.aportaya.auditoria.web.ReportesControllerWebTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.5.16)
+
+2026-12-10 13:12:54.482 [background-preinit] INFO  o.h.validator.internal.util.Version [app=auditoria traza=sin-traza cu= usr=] - HV000001: Hibernate Validator 8.0.3.Final
+2026-12-10 13:12:54.793 [Test worker] INFO  b.a.a.web.ReportesControllerWebTest [app=auditoria traza=sin-traza cu= usr=] - Starting ReportesControllerWebTest using Java 21.0.13.1 with PID 2546 (started by root in /home/user/wt/servicios/auditoria)
+2026-12-10 13:12:54.798 [Test worker] DEBUG b.a.a.web.ReportesControllerWebTest [app=auditoria traza=sin-traza cu= usr=] - Running with Spring Boot v3.5.16, Spring v6.2.19
+2026-12-10 13:12:54.799 [Test worker] INFO  b.a.a.web.ReportesControllerWebTest [app=auditoria traza=sin-traza cu= usr=] - No active profile set, falling back to 1 default profile: "default"
+2026-12-10 13:12:59.659 [Test worker] DEBUG b.a.p.web.traza.FiltroDeTraza [app=auditoria traza=sin-traza cu= usr=] - Filter 'bo.aportaya.plataforma.web.traza.FiltroDeTraza' configured for use
+2026-12-10 13:12:59.675 [Test worker] INFO  o.s.b.t.m.w.SpringBootMockServletContext [app=auditoria traza=sin-traza cu= usr=] - Initializing Spring TestDispatcherServlet ''
+2026-12-10 13:12:59.675 [Test worker] INFO  o.s.t.w.s.TestDispatcherServlet [app=auditoria traza=sin-traza cu= usr=] - Initializing Servlet ''
+2026-12-10 13:12:59.677 [Test worker] INFO  o.s.t.w.s.TestDispatcherServlet [app=auditoria traza=sin-traza cu= usr=] - Completed initialization in 1 ms
+2026-12-10 13:12:59.751 [Test worker] INFO  b.a.a.web.ReportesControllerWebTest [app=auditoria traza=sin-traza cu= usr=] - Started ReportesControllerWebTest in 6.977 seconds (process running for 12.795)
+2026-12-10 13:12:59.884 [Test worker] INFO  b.a.p.web.seguridad.LoQueEstaAbierto [app=auditoria traza=7335a95f-2284-4520-a0ec-5cfd46371176 cu= usr=] - Rutas sin sesion (0): ninguna
+2026-12-10 13:13:01.239 [Test worker] INFO  b.a.p.w.e.ManejadorGlobalDeErrores [app=auditoria traza=5443b7df-e9fd-4967-b6f6-48cb27ea9ce0 cu=CU-58 usr=a1000000-0000-4000-8000-000000000003] - regla de negocio AP-CU58-05: Esa exportacion no existe.
+2026-12-10 13:13:01.477 [Test worker] INFO  b.a.p.w.e.ManejadorGlobalDeErrores [app=auditoria traza=ae02bebc-da6b-4925-a084-7b3f4015e4e5 cu= usr=] - entrada mal formada: HttpMessageNotReadableException
+]]></system-out>
+  <system-err><![CDATA[13:12:53,989 |-WARN in ch.qos.logback.core.joran.action.ConversionRuleAction - [converterClass] attribute is deprecated and replaced by [class]. See element [conversionRule] near line 4
+13:12:53,990 |-WARN in ch.qos.logback.core.joran.action.ConversionRuleAction - [converterClass] attribute is deprecated and replaced by [class]. See element [conversionRule] near line 6
+13:12:54,172 |-WARN in ch.qos.logback.classic.model.processor.ConfigurationModelHandlerFull - Missing watchable .xml or .properties files.
+13:12:54,173 |-WARN in ch.qos.logback.classic.model.processor.ConfigurationModelHandlerFull - Watching .xml files requires that the main configuration file is reachable as a URL
+13:12:54,279 |-WARN in ch.qos.logback.core.model.processor.AppenderModelHandler - Appender named [ESTRUCTURADO] not referenced. Skipping further processing.
+]]></system-err>
+</testsuite>

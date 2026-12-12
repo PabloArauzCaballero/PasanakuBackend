@@ -58,8 +58,12 @@ ContextoErrorApi _contextoError(RequestOptions request) {
   if (request.method.toUpperCase() == 'POST' && path.endsWith('/grupos')) {
     return ContextoErrorApi.crearGrupo;
   }
-  if (path.startsWith('/recargas-de-prueba/')) {
+  if (pagosDePruebaCompilados && path.startsWith('/recargas-de-prueba/')) {
     return ContextoErrorApi.pagoDeRecargaDePrueba;
+  }
+  if (request.method.toUpperCase() == 'POST' &&
+      RegExp(r'/usuarios/[^/]+/documentos$').hasMatch(path)) {
+    return ContextoErrorApi.subidaDeExpediente;
   }
   if (RegExp(r'/usuarios/[^/]+/verificacion$').hasMatch(path)) {
     return ContextoErrorApi.estadoDeVerificacion;

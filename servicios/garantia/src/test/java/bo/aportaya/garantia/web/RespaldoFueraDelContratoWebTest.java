@@ -45,6 +45,9 @@ class RespaldoFueraDelContratoWebTest {
     private CU67DisolverGrupo cu67;
 
     @MockitoBean
+    private bo.aportaya.garantia.aplicacion.CU67DisolverConCifrasDeSusDuenos cu67ConCifras;
+
+    @MockitoBean
     private ReclamosEnCurso reclamosEnCurso;
 
     private static MockHttpServletRequestBuilder con(String ruta, String cuerpo) {

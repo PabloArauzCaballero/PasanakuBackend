@@ -42,6 +42,11 @@ class CUSubrogacionTest extends BaseDeCobertura {
                         "SELECT count(*) FROM garantia.abono_recuperacion a JOIN garantia.deuda_participante d ON d.id = a.deuda_id WHERE d.registro_id = ?",
                         c.registro()))
                 .isEqualTo(1);
+        // F1.L5 (D24): el pago de la deuda viaja con su asiento (origen COBRO_CXC, id = el pago), UNA vez por pago.
+        assertThat(contar(
+                        "SELECT count(*) FROM garantia.evento_dominio WHERE tipo = 'garantia.deuda_abonada' AND payload->'asiento'->>'origenTipo' = 'COBRO_CXC' AND payload->'asiento'->>'origenId' = ? AND jsonb_array_length(payload->'asiento'->'partidas') = 2",
+                        pago.toString()))
+                .isEqualTo(1);
 
         // Limite: pago mayor que lo que queda (300): paga la deuda entera y el excedente 50 va a la cuota.
         var r2 = transaccion.execute(t ->

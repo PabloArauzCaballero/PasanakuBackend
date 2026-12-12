@@ -1,0 +1,3 @@
+CONTROL: flutter build apk --release CON --dart-define=PAGOS_DE_PRUEBA=true (host de prueba): ✓ Built build/app/outputs/flutter-apk/app-release.apk (124.8MB)
+grep -c 'Simular pago' => 3
+grep -c 'recargas-de-prueba' => 2

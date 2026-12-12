@@ -9,6 +9,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import bo.aportaya.organizador.aplicacion.AdministradorDelGrupo;
 import bo.aportaya.organizador.aplicacion.CU95DefinirAutomatizacion;
 import bo.aportaya.organizador.aplicacion.CU96EjecutarTarea;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
@@ -60,6 +61,9 @@ class AutomatizacionControllerWebTest {
 
     @MockitoBean
     private CU96EjecutarTarea cu96;
+
+    @MockitoBean
+    private AdministradorDelGrupo administrador;
 
     @Nested
     @DisplayName("CU-95 · definir y activar una regla es de la plataforma")

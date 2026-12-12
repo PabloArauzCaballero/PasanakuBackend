@@ -5,9 +5,9 @@ import path from 'node:path'
 /**
  * F5 · estado de las dos pantallas que el encargo pedía «SOLO si existen endpoints y pantallas reales en apps/web y apps/backoffice».
  *
- *  - RETIRO CON DOBLE APROBACIÓN: ya tiene pantalla en `apps/backoffice` (`operacion/retiros`, permiso RETIRO_APROBAR) y su escenario de dos
- *    personas vive en `f5-retiro.aceptacion.e2e.ts`. Acá se fija que NO aparezca en `apps/web` (el sitio no tiene sesión de participantes ni de
- *    operadores) y que la ruta de backoffice exista con su permiso: si alguien la quita, esto falla.
+ *  - RETIRO SIN DOBLE APROBACIÓN (F2.L4.M01, ADR-055/P-09): se retiró la pantalla de aprobación de `apps/backoffice`. Acá se fija que NO
+ *    exista ninguna ruta de retiros en backoffice ni llamada a `billetera/retiros` en `apps/web` (el sitio no tiene sesión de participantes ni de
+ *    operadores): si alguien la reintroduce, esto falla.
  *  - MERCADO DE TURNOS (permuta / cesión de cupo): SIGUE PENDIENTE y documentado, no omitido. Los endpoints existen
  *    (`POST /turnos/permutas`, `POST /grupos/{g}/cupos/{c}/traspasos`, `/entregas/mercado/ofertas*`), pero todos son de la persona participante:
  *    `listarOfertas` solo devuelve ofertas «de grupos donde quien mira es miembro activo» y `publicarOferta`/`comprarOferta` exigen ser el titular o un
@@ -32,7 +32,7 @@ function archivos(dir: string): string[] {
 }
 const lineas = (f: string) => readFileSync(f, 'utf8').split('\n').map((l, i) => ({ f, i: i + 1, l }))
 
-test.describe('F5 · mercado de turnos pendiente documentado; retiro con pantalla solo en backoffice', () => {
+test.describe('F5 · mercado de turnos pendiente documentado; retiro sin pantalla de aprobación', () => {
   for (const app of APPS) {
     test(`${app}: no hay rutas de pantalla ni llamadas a los endpoints de permuta, cesión o mercado de turnos`, () => {
       const todos = archivos(path.join(RAIZ, app))
@@ -46,9 +46,9 @@ test.describe('F5 · mercado de turnos pendiente documentado; retiro con pantall
     })
   }
 
-  test('el retiro con doble aprobación tiene su ruta en backoffice, con su permiso, y ninguna en el sitio web', () => {
+  test('no hay ruta de aprobación de retiros en backoffice ni llamada al retiro en el sitio web', () => {
     const rutasBo = readFileSync(path.join(RAIZ, 'apps/backoffice/src/app/rutas/operacion/operacion.routes.ts'), 'utf8')
-    expect(rutasBo).toMatch(/path:\s*'retiros'[\s\S]{0,400}requierePermiso\('RETIRO_APROBAR'\)/)
+    expect(rutasBo).not.toMatch(/path:\s*'retiros/)
     const llamadasWeb = archivos(path.join(RAIZ, 'apps/web/src'))
       .flatMap(lineas)
       .filter(({ l }) => /billetera\/retiros/.test(l) && /(http|gateway|\$\{)/i.test(l))

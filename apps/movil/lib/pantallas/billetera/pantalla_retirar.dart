@@ -9,14 +9,20 @@ import 'package:aportaya_diseno/organismos/estado_error.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../dominio/cu11_cuenta_de_retiro.dart';
 import '../../dominio/cu11_retirar_saldo.dart';
+import '../../dominio/cu11_segundo_factor_de_retiro.dart';
 import '../../proveedores/sesion.dart';
 import '../../dominio/proteccion_de_pantalla_dinero.dart';
 import 'comprobante_de_retiro.dart';
+import 'panel_del_segundo_factor.dart';
 import 'tarjeta_de_cuenta_destino.dart';
 import 'textos.dart';
+import 'textos_del_segundo_factor_de_retiro.dart';
+
+part 'pantalla_retirar_flujo.dart';
 
 /// CU-11 — retirar saldo. **Hueco declarado:** CU-18 (registrar y verificar cuenta
 /// bancaria de destino) no está construido en este carril — el destino se pide como
@@ -24,6 +30,10 @@ import 'textos.dart';
 ///
 /// El botón se bloquea con `cargando` mientras el retiro viaja, con la misma clave
 /// de idempotencia en cada intento (invariante 7, gate propio del carril).
+///
+/// **Segundo factor (dec11 lote8):** la persona NO escribe el código junto con el monto. Al confirmar se abre el
+/// desafío ligado a este retiro, recién entonces se pide el código, se verifica y con la evidencia que devuelve
+/// `identidad` se envía el retiro. Si cambia el monto o el destino, el desafío abierto se descarta.
 class PantallaRetirar extends ConsumerStatefulWidget {
   const PantallaRetirar({super.key, required this.cuentaId});
   final String cuentaId;
@@ -33,30 +43,18 @@ class PantallaRetirar extends ConsumerStatefulWidget {
 }
 
 class _PantallaRetirarState extends ConsumerState<PantallaRetirar>
-    with ConProteccionDePantalla<PantallaRetirar> {
-  String? _monto;
-  String _instrumentoDestinoId = '';
-  String _factorMfa = '';
-
-  /// H6.S1.M3: con una cuenta conocida, el destino sale de ella; sin contrato de cuenta
-  /// (`PuertoCuentaDeRetiro`) se sigue pidiendo el identificador.
-  CuentaDeRetiro? _cuenta;
-
-  String get _destino => _cuenta?.instrumentoId ?? _instrumentoDestinoId;
-
-  bool get _cuentaUsable =>
-      _cuenta == null || _cuenta!.estado == EstadoDeInstrumento.verificado;
-
-  bool get _puedeEnviar =>
-      _monto != null &&
-      _destino.isNotEmpty &&
-      _cuentaUsable &&
-      _factorMfa.length == 6;
-
+    with ConProteccionDePantalla<PantallaRetirar>, _FlujoDelRetiro {
   @override
   Widget build(BuildContext context) {
     final estado = ref.watch(retirarSaldoProvider);
-    final notifier = ref.read(retirarSaldoProvider.notifier);
+    final factor = ref.watch(segundoFactorDeRetiroProvider);
+    _escucharElFactor();
+    final ahora = ref.watch(relojDeSesionProvider);
+    final verificado = factor.fase == FaseDelSegundoFactor.verificado;
+    // El panel del código está en pantalla mientras se abre, se escribe o se verifica, y cuando algo falló.
+    final enCurso =
+        !verificado &&
+        (factor.fase != FaseDelSegundoFactor.reposo || factor.falla != null);
     final resultado = estado.value;
     _cuenta = ref.watch(cuentaDeRetiroProvider).value;
     return Scaffold(
@@ -78,7 +76,10 @@ class _PantallaRetirarState extends ConsumerState<PantallaRetirar>
                             CampoMontoGrande(
                               etiqueta: TextosBilletera.montoARetirar,
                               tecladoPropio: true,
-                              onChanged: (v) => setState(() => _monto = v),
+                              onChanged: (v) {
+                                setState(() => _monto = v);
+                                _cambioElRetiro();
+                              },
                             ),
                             const SizedBox(height: Espacio.s6),
                             if (_cuenta != null) ...[
@@ -88,31 +89,45 @@ class _PantallaRetirarState extends ConsumerState<PantallaRetirar>
                               ),
                               const SizedBox(height: Espacio.s3),
                             ],
-                            Tarjeta(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  if (_cuenta == null) ...[
-                                    Campo(
-                                      etiqueta: TextosBilletera.cuentaDestino,
-                                      ayuda: TextosBilletera.ayudaCuentaDestino,
-                                      onChanged: (v) => setState(
-                                        () => _instrumentoDestinoId = v,
-                                      ),
-                                    ),
-                                    const SizedBox(height: Espacio.s3),
-                                  ],
-                                  Campo(
-                                    etiqueta: TextosBilletera.factorMfa,
-                                    ayuda: TextosBilletera.ayudaFactorMfa,
-                                    tipoDeTeclado: TextInputType.number,
-                                    onChanged: (v) =>
-                                        setState(() => _factorMfa = v),
-                                  ),
-                                ],
+                            if (_cuenta == null)
+                              Tarjeta(
+                                child: Campo(
+                                  etiqueta: TextosBilletera.cuentaDestino,
+                                  ayuda: TextosBilletera.ayudaCuentaDestino,
+                                  onChanged: (v) {
+                                    setState(() => _instrumentoDestinoId = v);
+                                    _cambioElRetiro();
+                                  },
+                                ),
                               ),
-                            ),
                             const SizedBox(height: Espacio.s4),
+                            if (enCurso) ...[
+                              KeyedSubtree(
+                                key: _panel,
+                                child: PanelDelSegundoFactor(
+                                  estado: factor,
+                                  ahora: ahora,
+                                  alConfirmar: (codigo) => ref
+                                      .read(
+                                        segundoFactorDeRetiroProvider.notifier,
+                                      )
+                                      .verificar(
+                                        cuentaId: widget.cuentaId,
+                                        codigo: codigo,
+                                        ahora: ahora(),
+                                      ),
+                                  alPedirOtroCodigo: _pedirCodigo,
+                                  alCambiarElRetiro: ref
+                                      .read(
+                                        segundoFactorDeRetiroProvider.notifier,
+                                      )
+                                      .reiniciar,
+                                  alActivarElFactor: () =>
+                                      context.push('/identidad/segundo-factor'),
+                                ),
+                              ),
+                              const SizedBox(height: Espacio.s4),
+                            ],
                             const Alerta(
                               titulo: TextosBilletera.comoSigueElRetiro,
                               detalle: TextosBilletera.comoSigueElRetiroDetalle,
@@ -128,14 +143,14 @@ class _PantallaRetirarState extends ConsumerState<PantallaRetirar>
                         ),
                       ),
               ),
-              if (resultado == null)
+              if (resultado == null && !enCurso)
                 Padding(
                   padding: const EdgeInsets.only(
                     top: Espacio.s3,
                     bottom: Espacio.s4,
                   ),
                   child: Boton(
-                    texto: TextosBilletera.retirar,
+                    texto: TextosBilletera.enviarConMfa,
                     variante: BotonVariante.primario,
                     expandido: true,
                     cargando: estado.isLoading,
@@ -144,15 +159,28 @@ class _PantallaRetirarState extends ConsumerState<PantallaRetirar>
                         : TextosBilletera.motivoRetiro(
                             hayMonto: _monto != null,
                             hayCuenta: _destino.isNotEmpty,
-                            factorCompleto: _factorMfa.length == 6,
                           ),
-                    onPressed: _puedeEnviar
-                        ? () => notifier.enviar(
-                            cuentaId: widget.cuentaId,
-                            monto: _monto!,
-                            instrumentoDestinoId: _destino,
-                            factorMfa: _factorMfa,
-                          )
+                    onPressed: _puedeEnviar ? _pedirCodigo : null,
+                  ),
+                ),
+              // La evidencia ya se verificó pero el retiro no confirmó (timeout o 5xx): se reintenta con la
+              // MISMA evidencia y la MISMA clave, sin pedir otro código.
+              if (resultado == null && verificado)
+                Padding(
+                  padding: const EdgeInsets.only(
+                    top: Espacio.s3,
+                    bottom: Espacio.s4,
+                  ),
+                  child: Boton(
+                    texto: TextosSegundoFactorDeRetiro.reintentarRetiro,
+                    variante: BotonVariante.primario,
+                    expandido: true,
+                    cargando: estado.isLoading,
+                    motivoDeBloqueo: estado.isLoading
+                        ? null
+                        : TextosSegundoFactorDeRetiro.reintentarRetiroDetalle,
+                    onPressed: estado.hasError
+                        ? () => _enviarConEvidencia(factor.evidencia!)
                         : null,
                   ),
                 ),

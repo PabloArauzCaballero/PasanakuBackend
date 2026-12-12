@@ -6,11 +6,18 @@ import {
 } from '@angular/ssr/node';
 import express from 'express';
 import { join } from 'node:path';
+import { CABECERAS_DE_SEGURIDAD, PLAZO_DEL_GATEWAY_MS, cabecerasParaElGateway } from './seguridad-del-servidor';
 
 const browserDistFolder = join(import.meta.dirname, '../browser');
 
 const app = express();
 const angularApp = new AngularNodeAppEngine();
+
+// Cabeceras de seguridad en TODA respuesta (HTML, estáticos y el proxy /api): SEG-002.
+app.use((_req, res, next) => {
+  for (const [nombre, valor] of Object.entries(CABECERAS_DE_SEGURIDAD)) res.setHeader(nombre, valor);
+  next();
+});
 
 /**
  * Example Express Rest API endpoints can be defined here.
@@ -51,15 +58,9 @@ app.use(
 const gatewayInterno = process.env['APORTAYA_GATEWAY_INTERNO'];
 
 if (gatewayInterno) {
-  const SIN_REENVIO = new Set(['host', 'connection', 'content-length', 'transfer-encoding']);
-
   app.use('/api', async (req, res, next) => {
     try {
-      const cabeceras = new Headers();
-      for (const [clave, valor] of Object.entries(req.headers)) {
-        if (valor === undefined || SIN_REENVIO.has(clave)) continue;
-        cabeceras.set(clave, Array.isArray(valor) ? valor.join(', ') : valor);
-      }
+      const cabeceras = cabecerasParaElGateway(req.headers);
       const conCuerpo = req.method !== 'GET' && req.method !== 'HEAD';
       // `fetch` y no HttpClient: esto no es una vista sino el servidor Node reenviando la
       // petición al gateway. La regla existe para que ningún componente haga red.
@@ -71,6 +72,8 @@ if (gatewayInterno) {
         // Obligatorio en Node al mandar un cuerpo en flujo.
         ...(conCuerpo ? { duplex: 'half' } : {}),
         redirect: 'manual',
+        // Un gateway colgado corta acá (504) en vez de colgar la petición del visitante.
+        signal: AbortSignal.timeout(PLAZO_DEL_GATEWAY_MS),
       } as RequestInit);
       // Las cabeceras de una respuesta de `fetch` son INMUTABLES: borrarlas ahí lanza
       // `TypeError: immutable` y el reenvío entero se cae —el servidor quedaba sin poder
@@ -85,6 +88,10 @@ if (gatewayInterno) {
         res,
       );
     } catch (error) {
+      if (error instanceof Error && (error.name === 'TimeoutError' || error.name === 'AbortError') && !res.headersSent) {
+        res.status(504).json({ codigo: 'GATEWAY_TIMEOUT' });
+        return;
+      }
       next(error);
     }
   });

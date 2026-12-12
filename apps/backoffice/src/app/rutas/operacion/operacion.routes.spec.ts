@@ -17,8 +17,6 @@ describe('rutasOperacion · permisos del contrato (lote L1)', () => {
   beforeEach(() => TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection(), provideRouter([])] }))
 
   it.each([
-    ['retiros', 'RETIRO_APROBAR'],
-    ['retiros/:ordenId', 'RETIRO_APROBAR'],
     ['recargas', 'RECARGA_VER'],
     ['recargas/:ordenId', 'RECARGA_VER'],
     ['custodia', 'AUDITORIA_LEER'],
@@ -30,6 +28,10 @@ describe('rutasOperacion · permisos del contrato (lote L1)', () => {
     ['entregas', 'ENTREGA_AUTORIZAR'],
   ])('%s monta con %s', (path, permiso) => {
     expect(pasa(path, [permiso])).toBe(true)
+  })
+
+  it('F2.L4.M01: no hay ruta de bandeja ni de aprobación de retiros', () => {
+    expect(rutasOperacion.filter((r) => /^retiros/.test(r.path ?? ''))).toEqual([])
   })
 
   it('sin el permiso no monta: redirige al tablero', () => {

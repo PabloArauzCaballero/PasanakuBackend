@@ -6,7 +6,6 @@ import bo.aportaya.nucleofinanciero.aplicacion.ConsultarMovimientosBilletera;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsultarSaldo;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.CuentaDeLaSesion;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaAcreditacionRescate;
-import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaAprobacionRetiro;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaBloqueo;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaCierre;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaCierreRetencion;
@@ -20,11 +19,9 @@ import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaRetencion;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaRetiro;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaTransferencia;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.ListaMovimientosBilletera;
-import bo.aportaya.nucleofinanciero.web.generado.modelo.PaginaRetirosEnRevision;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SaldoBilletera;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaAcreditacion;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaAcreditacionRescate;
-import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaAprobacionRetiro;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaBloqueo;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaCierreBilletera;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaCierreRetencion;
@@ -44,7 +41,6 @@ import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import java.time.LocalDate;
-import java.time.OffsetDateTime;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -156,32 +152,13 @@ public class BilleteraController extends RutasDeRecargasDeLaBilletera {
         return fondeo.retirar(idempotencyKey, cuerpo, sesion.actual());
     }
 
-    // La cola la ve solo quien puede decidirla: el mismo permiso que aprobar (no se inventa otro, S-8).
+    // EJEC10 · la orden por id, solo para Auditoria (lectura auditada, 90.2.7). F2.L4.M01: no hay bandeja ni
+    // aprobacion de retiros; un retiro dentro de los controles nace AUTORIZADA.
     @Override
-    @Permiso("RETIRO_APROBAR")
-    public ResponseEntity<PaginaRetirosEnRevision> listarRetirosEnRevision(
-            Integer limite, OffsetDateTime despuesDeFecha, UUID despuesDeId) {
-        return fondeo.listarRetirosEnRevision(limite, despuesDeFecha, despuesDeId, sesion.actual());
-    }
-
-    // EJEC10 · la orden por id, para la segunda firma: quien aprueba y Auditoria (lectura auditada, 90.2.7).
-    @Override
-    @Permiso("RETIRO_APROBAR")
-    @PermisoAlternativo({"AUDITORIA_LEER"})
+    @Permiso("AUDITORIA_LEER")
     public ResponseEntity<bo.aportaya.nucleofinanciero.web.generado.modelo.VistaDeRetiro> consultarRetiro(
             UUID ordenId) {
-        // R10-11: Auditoria lee, no decide; puedeDecidir solo con RETIRO_APROBAR.
-        return fondeo.consultarRetiro(ordenId, sesion.permisos().contains("RETIRO_APROBAR"), sesion.actual());
-    }
-
-    // H3.S2 (ADR-049): RETIRO_APROBAR es la primera defensa (403); la segregacion
-    // solicitante != aprobador es la SEGUNDA y vive en CU11.aprobar/rechazarRevision,
-    // porque la base la exige igual y las dos tienen que decir lo mismo.
-    @Override
-    @Permiso("RETIRO_APROBAR")
-    public ResponseEntity<SalidaAprobacionRetiro> aprobarRetiro(
-            UUID ordenId, UUID idempotencyKey, EntradaAprobacionRetiro cuerpo) {
-        return fondeo.aprobarRetiro(ordenId, idempotencyKey, cuerpo, sesion.actual());
+        return fondeo.consultarRetiro(ordenId, sesion.actual());
     }
 
     @Override

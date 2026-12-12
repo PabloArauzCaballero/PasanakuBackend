@@ -1,0 +1,56 @@
+== typecheck ui
+exit=0
+== typecheck backoffice
+exit=0
+== typecheck portal-socios
+exit=0
+== typecheck web
+pruebas/e2e/accesibilidad-teclado.e2e.ts(15,13): error TS2532: Object is possibly 'undefined'.
+exit=2
+== typecheck web
+exit=0
+== lint ui
+  OK    · sin formato de dinero 
+  OK    · sin console 
+  OK    · ningún archivo de más de 200 líneas (catalogo/ es datos y queda fuera) 
+  FALLA · cada pieza tiene su archivo con el mismo nombre ['foco']
+
+1 FALLAS
+exit=1
+== lint backoffice
+  OK    · sin literal de diseño 
+  OK    · sin console 
+  OK    · ningún archivo de más de 200 líneas 
+  OK    · sin literal de diseño en @aportaya/ui 
+
+TODO OK
+exit=0
+== lint portal-socios
+  OK    · sin literal de diseño 
+  OK    · sin console 
+  OK    · ningún archivo de más de 200 líneas 
+  OK    · sin literal de diseño en @aportaya/ui 
+
+TODO OK
+exit=0
+== lint web
+  OK    · sin literal de diseño 
+  OK    · sin console 
+  OK    · ningún archivo de más de 200 líneas 
+  OK    · sin literal de diseño en @aportaya/ui 
+
+TODO OK
+exit=0
+== lint ui (tras renombrar)
+  OK    · sin console 
+  OK    · ningún archivo de más de 200 líneas (catalogo/ es datos y queda fuera) 
+  OK    · cada pieza tiene su archivo con el mismo nombre 
+
+TODO OK
+exit=0
+== typecheck ui
+exit=0
+== typecheck backoffice
+exit=0
+== typecheck portal-socios
+exit=0
