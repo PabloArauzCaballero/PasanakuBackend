@@ -23,10 +23,13 @@ const SEVERIDADES: OpcionDeRadio[] = [
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [AreaDeTexto, Campo, Dialogo, ErrorDeEnvio, GrupoRadio],
   template: `
-    <ap-dialogo titulo="Declarar un incidente" [textoDeConfirmar]="enviando() ? 'Declarando…' : 'Declarar incidente'" [cargando]="enviando()" [confirmarDeshabilitado]="!valido() || enviando()" [puedeDescartar]="puedeCerrar" [hayCambiosSinGuardar]="hayCambios()" [(abierto)]="abierto" (confirmar)="declarar()" (cancelar)="abierto.set(false)">
+    <ap-dialogo titulo="Declarar un incidente" [textoDeConfirmar]="enviando() ? 'Declarando…' : 'Declarar incidente'" [cargando]="enviando()" [confirmarDeshabilitado]="enviando()" [puedeDescartar]="puedeCerrar" [hayCambiosSinGuardar]="hayCambios()" [(abierto)]="abierto" (confirmar)="declarar()" (cancelar)="abierto.set(false)">
       <div class="campos">
         <ap-campo etiqueta="Título" [(valor)]="titulo" [deshabilitado]="enviando()" ayuda="Qué pasa, en una frase. Entre 5 y 160 caracteres." [error]="errorDe('titulo')" />
-        <ap-grupo-radio etiqueta="Severidad" [opciones]="severidades" [(elegido)]="severidad" />
+        <div class="grupo">
+          <ap-grupo-radio etiqueta="Severidad" [opciones]="severidades" [(elegido)]="severidad" />
+          @if (errorDe('severidad'); as e) { <p class="error" role="alert">{{ e }}</p> }
+        </div>
         <ap-campo etiqueta="Sistema afectado" [(valor)]="sistema" [deshabilitado]="enviando()" ayuda="Por ejemplo: aportes, entregas, kong." [error]="errorDe('sistema')" />
         <ap-campo etiqueta="Personas afectadas (estimado)" tipo="number" modoDeEntrada="numeric" [(valor)]="impacto" [deshabilitado]="enviando()" [error]="errorDe('impacto')" />
         <ap-area-de-texto etiqueta="Descripción" [(valor)]="descripcion" [maximo]="4000" [deshabilitado]="enviando()" ayuda="Qué se observa y desde cuándo. Sin datos de personas." [error]="errorDe('descripcion')" />
@@ -34,7 +37,7 @@ const SEVERIDADES: OpcionDeRadio[] = [
       <ap-error-de-envio [error]="rechazo()" />
     </ap-dialogo>
   `,
-  styles: `.campos { display: grid; gap: var(--s4); }`,
+  styles: `.campos { display: grid; gap: var(--s4); } .grupo { display: grid; gap: var(--s1); } .error { margin: 0; font: var(--t-ayuda); color: var(--err-texto); }`,
 })
 export class FormularioDeclararIncidente {
   readonly abierto = model(false)
@@ -59,9 +62,10 @@ export class FormularioDeclararIncidente {
     if (this.sistema().trim().length < 2 || this.sistema().trim().length > 60) p['sistema'] = 'Indicá el sistema (2 a 60 caracteres).'
     if (!/^\d{1,8}$/.test(this.impacto().trim())) p['impacto'] = 'Usá un número entero, 0 si no se sabe.'
     if (this.descripcion().trim().length < 10) p['descripcion'] = 'Describí el incidente en al menos 10 caracteres.'
+    if (this.severidad() === null) p['severidad'] = 'Elegí la severidad.'
     return p
   })
-  protected readonly valido = computed(() => Object.keys(this.problemas()).length === 0 && this.severidad() !== null)
+  protected readonly valido = computed(() => Object.keys(this.problemas()).length === 0)
   protected readonly hayCambios = computed(() => !!(this.titulo() || this.sistema() || this.descripcion()))
 
   /** A field error shows once the person tried to send, not while they are still typing for the first time. */
