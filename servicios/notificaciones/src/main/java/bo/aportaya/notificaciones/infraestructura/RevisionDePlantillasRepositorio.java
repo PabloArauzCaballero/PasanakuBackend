@@ -84,9 +84,10 @@ public class RevisionDePlantillasRepositorio {
                         INSERT INTO notificaciones.version_plantilla
                                (plantilla_id, version, idioma, asunto, cuerpo, variables, vigente_desde,
                                 estado_revision, propuesta_por, clave_idempotencia)
-                        SELECT ?, COALESCE(MAX(version), 0) + 1, ?, ?, ?, ?::jsonb, ?, 'PENDIENTE', ?, ?
+                        SELECT ?::uuid, COALESCE(MAX(version), 0) + 1, ?, ?, ?, ?::jsonb, ?::timestamptz, 'PENDIENTE',
+                               ?::uuid, ?::uuid
                           FROM notificaciones.version_plantilla
-                         WHERE plantilla_id = ? AND idioma = ?
+                         WHERE plantilla_id = ?::uuid AND idioma = ?
                         ON CONFLICT (clave_idempotencia) DO NOTHING
                         RETURNING plantilla_id, id, version, estado_revision
                         """,
@@ -128,8 +129,9 @@ public class RevisionDePlantillasRepositorio {
         return dsl.execute(
                 """
                 UPDATE notificaciones.version_plantilla
-                   SET estado_revision = 'APROBADA', revisada_por = ?, revisada_en = ?, vigente_desde = ?
-                 WHERE id = ? AND estado_revision = 'PENDIENTE' AND propuesta_por IS DISTINCT FROM ?
+                   SET estado_revision = 'APROBADA', revisada_por = ?::uuid, revisada_en = ?::timestamptz,
+                       vigente_desde = ?::timestamptz
+                 WHERE id = ?::uuid AND estado_revision = 'PENDIENTE' AND propuesta_por IS DISTINCT FROM ?::uuid
                 """,
                 revisor, ahora, ahora, versionId, revisor);
     }
@@ -138,8 +140,9 @@ public class RevisionDePlantillasRepositorio {
         return dsl.execute(
                 """
                 UPDATE notificaciones.version_plantilla
-                   SET estado_revision = 'RECHAZADA', revisada_por = ?, revisada_en = ?, motivo_rechazo = ?
-                 WHERE id = ? AND estado_revision = 'PENDIENTE' AND propuesta_por IS DISTINCT FROM ?
+                   SET estado_revision = 'RECHAZADA', revisada_por = ?::uuid, revisada_en = ?::timestamptz,
+                       motivo_rechazo = ?
+                 WHERE id = ?::uuid AND estado_revision = 'PENDIENTE' AND propuesta_por IS DISTINCT FROM ?::uuid
                 """,
                 revisor, ahora, motivo, versionId, revisor);
     }
@@ -147,8 +150,8 @@ public class RevisionDePlantillasRepositorio {
     /** The previous ruling version of the same language stops ruling when the approved one starts. */
     public void cerrarAnteriores(DSLContext dsl, UUID plantillaId, String idioma, UUID aprobada, OffsetDateTime ahora) {
         dsl.execute(
-                "UPDATE notificaciones.version_plantilla SET vigente_hasta = ?"
-                        + " WHERE plantilla_id = ? AND idioma = ? AND id <> ? AND vigente_hasta IS NULL AND " + RIGE,
+                "UPDATE notificaciones.version_plantilla SET vigente_hasta = ?::timestamptz"
+                        + " WHERE plantilla_id = ?::uuid AND idioma = ? AND id <> ?::uuid AND vigente_hasta IS NULL AND " + RIGE,
                 ahora, plantillaId, idioma, aprobada);
     }
 

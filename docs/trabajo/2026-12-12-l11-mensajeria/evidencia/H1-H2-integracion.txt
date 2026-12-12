@@ -1,0 +1,17 @@
+$ TESTCONTAINERS_RYUK_DISABLED=true ./gradlew :servicios:notificaciones:integrationTest --tests *CU83AltaYEstadoDeProveedoresTest --tests *CU80PlantillasConRevisionTest --no-parallel
+BUILD SUCCESSFUL in 15s (EXIT=0)
+CU80PlantillasConRevisionTest tests=7 skipped=0 failures=0 errors=0
+   PASS Una plantilla propuesta nace PENDIENTE e inactiva, y CU-80 no la usa hasta que otro la aprueba
+   PASS Dos revisores aprueban a la vez: uno gana, el otro recibe AP-CU80-11, y queda una sola aprobacion
+   PASS La misma clave no crea dos propuestas; un codigo repetido con otra clave es AP-CU80-08
+   PASS Editar deja una version nueva PENDIENTE; la vigente sigue hasta aprobarla y despues se cierra
+   PASS Rechazar exige otro operador, guarda el motivo y la vigente sigue rigiendo; re-revisar es AP-CU80-11
+   PASS Evento inexistente (AP-CU80-09), variables que no coinciden (AP-CU80-12) y plantilla inexistente (404)
+   PASS Quien propuso no puede aprobar ni rechazar (AP-CU80-10) y la version sigue PENDIENTE
+CU83AltaYEstadoDeProveedoresTest tests=4 skipped=0 failures=0 errors=0
+   PASS Un codigo repetido es AP-CU83-07 y no pisa la fila; un canal que no lleva proveedor es AP-CU83-08
+   PASS Estado con el correo real: la fila recien dada de alta (inactiva) deja el canal INACTIVO
+   PASS Estado: despacho apagado, canal sin filas SIN_CONFIGURAR, correo simulado SIMULADO
+   PASS El alta crea la fila INACTIVA, con salud 100, canales ordenados y sin pedir costo
+
+Primer intento (antes del fix): FAILED — PSQLException: column "vigente_desde" is of type timestamp with time zone but expression is of type character varying. Clase PRODUCT_BUG: parametros sin tipo en INSERT..SELECT y UPDATE con SQL plano; corregido con casts ::timestamptz/::uuid.
