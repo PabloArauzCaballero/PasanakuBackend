@@ -136,8 +136,8 @@
 "n": 20,
 "bloque": "4 · Backend nuevo",
 "tarea": "Plantillas de mensajería con aprobación",
-"estado": "EN CURSO",
-"carril": "L11"
+"estado": "HECHO",
+"carril": "L11 · PR #954 en revisión"
 },
 {
 "n": 21,
@@ -185,8 +185,8 @@
 "n": 27,
 "bloque": "5 · Front nuevo",
 "tarea": "Proveedores: botón de alta",
-"estado": "EN CURSO",
-"carril": "L11"
+"estado": "HECHO",
+"carril": "L11 · PR #954 en revisión"
 },
 {
 "n": 28,
