@@ -33,6 +33,9 @@ class SeguridadWebTest extends SabanaDeSeguridadWeb {
     private CU02ElevarDiligencia cu02ElevarDiligencia;
 
     @MockitoBean
+    private bo.aportaya.cumplimiento.aplicacion.CU02ConfirmarSegundaRevision cu02ConfirmarSegundaRevision;
+
+    @MockitoBean
     private CU03DeclararPep cu03DeclararPep;
 
     @MockitoBean

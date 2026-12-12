@@ -18,10 +18,8 @@ public record LecturaDeRetiro(
         BigDecimal neto,
         String moneda,
         boolean mfaVerificado,
-        boolean requiereDobleAprobacion,
         OffsetDateTime solicitadaEn,
         OffsetDateTime ventanaEnfriamientoHasta,
-        UUID aprobadaPor,
         UUID titularId,
         String destinoTipo,
         String destinoEntidad,
@@ -30,4 +28,5 @@ public record LecturaDeRetiro(
         boolean titularCoincide,
         String destinoMoneda,
         OffsetDateTime destinoVerificadoEn,
-        OffsetDateTime destinoBloqueadoHasta) {}
+        OffsetDateTime destinoBloqueadoHasta,
+        String motivoRetencion) {}

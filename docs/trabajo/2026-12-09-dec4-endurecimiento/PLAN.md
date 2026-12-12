@@ -16,4 +16,4 @@
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
 | H1.S1.M1 | Levantar Docker y el compose completo | servicios `healthy` | `docker ps` pegado | HECHO · 15 servicios + Kong healthy, `evidencia/H1.S1.M1-docker-ps.txt` |
-| H1.S1.M2 | Cerrar las filas que el stack destraba | cada fila HECHO o simulada 65 | salida en `evidencia/` | A MEDIAS · el arnés H14 está obsoleto (ADR-056); ninguna fila de origen cerró. Ver REPORTE |
+| H1.S1.M2 | Cerrar las filas que el stack destraba | cada fila HECHO o simulada 65 | salida en `evidencia/` | A MEDIAS — dec11 lote12: el arnés H14 se sustituyó por el recorrido vigente del ciclo central (18/18 PASS) y cerraron H3.S1.M4, H12.S1.M2, H14.S1.M4, H14.S1.M5, H16.S1.M2 y H6.S3.M4; sigue abierta H14.S1.M1 por F10–F13 y F20–F21 (decisiones de negocio, H15). Espejo: se cierra cuando cierre su origen. |

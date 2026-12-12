@@ -1,9 +1,6 @@
-import 'package:aportaya_diseno/atomos/boton.dart';
-import 'package:aportaya_diseno/atomos/boton_variante.dart';
 import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:aportaya_diseno/atomos/tono.dart';
 import 'package:aportaya_diseno/moleculas/barra_de_pasos.dart';
-import 'package:aportaya_diseno/moleculas/barra_de_accion.dart';
 import 'package:aportaya_diseno/moleculas/cuerpo_con_pie.dart';
 import 'package:aportaya_diseno/moleculas/intro_de_pantalla.dart';
 import 'package:aportaya_diseno/moleculas/item_pasanaku.dart';
@@ -11,15 +8,14 @@ import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'acciones_de_crear_grupo.dart';
 import 'crear_grupo_rechazo_por_campo.dart';
 import 'crear_grupo_resumen.dart';
 import 'crear_grupo_textos.dart';
 import 'grupo_creado.dart';
 import 'pantalla_crear_grupo.dart';
 import 'pasos_crear_grupo.dart';
-import 'rechazo_al_crear.dart';
 import 'textos_de_conversion.dart';
-import 'textos.dart';
 
 /// El formulario, como conversación: una pregunta por bloque, las opciones
 /// excluyentes como tarjetas elegibles, y la acción anclada abajo para que no haya
@@ -105,60 +101,13 @@ class FormularioCrearGrupo extends StatelessWidget {
             else
               ...pasoRevision(context, controles, resumen),
           ],
-          pie: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Carril H3: el rechazo se dice arriba de la acción, siempre visible.
-              if (rechazo != null)
-                RechazoAlCrear(
-                  error: rechazo,
-                  enElFormulario: senalaUnCampo(rechazo),
-                ),
-              BarraDeAccion(
-                hijo: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (!ultimo)
-                      Boton(
-                        texto: TextosCrearGrupo.continuar,
-                        variante: BotonVariante.primario,
-                        expandido: true,
-                        // Un botón apagado dice por qué (pasanaku-diseno §4).
-                        motivoDeBloqueo:
-                            paso == 0 && !controles.nombreYMontoListos
-                            ? TextosCrearGrupo.continuarBloqueado
-                            : null,
-                        onPressed: paso == 0 && !controles.nombreYMontoListos
-                            ? null
-                            : () => controles.paso = paso + 1,
-                      )
-                    else
-                      Boton(
-                        texto: TextosPasanaku.crearGrupoBoton,
-                        variante: BotonVariante.primario,
-                        expandido: true,
-                        cargando: estado.isLoading,
-                        motivoDeBloqueo: controles.completo
-                            ? null
-                            : TextosDeConversion.crearBloqueado,
-                        onPressed: controles.completo ? onEnviar : null,
-                      ),
-                    if (paso > 0) ...[
-                      const SizedBox(height: Espacio.s2),
-                      Boton(
-                        texto: TextosCrearGrupo.atras,
-                        variante: BotonVariante.fantasma,
-                        expandido: true,
-                        onPressed: estado.isLoading
-                            ? null
-                            : () => controles.paso = paso - 1,
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ],
+          pie: AccionesDeCrearGrupo(
+            paso: paso,
+            ultimo: ultimo,
+            controles: controles,
+            enviando: estado.isLoading,
+            rechazo: rechazo,
+            onEnviar: onEnviar,
           ),
         );
       },

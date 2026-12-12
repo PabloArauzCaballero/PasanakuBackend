@@ -1,0 +1,6 @@
+$ ls apps/backoffice/src/app/rutas/cumplimiento | grep -i organiz
+(vacio)
+$ grep -rln "ActivarRolOrganizador\|FirmaDeOrganizador\|OrganizadorPorHttp\|cu90-habilitacion\|FIRMA_CONTRATO" servicios/identidad apps/backoffice/src sql/60_semillas
+sql/60_semillas/13-politicas-de-token.sql
+(vacio)
+BUILD SUCCESSFUL in 24s

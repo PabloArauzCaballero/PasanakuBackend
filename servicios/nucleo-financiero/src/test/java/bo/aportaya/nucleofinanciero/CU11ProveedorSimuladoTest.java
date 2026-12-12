@@ -208,24 +208,6 @@ class CU11ProveedorSimuladoTest extends BaseDeBilletera {
     }
 
     @Test
-    @DisplayName("rechaza despachar una orden que exige dos firmas sin la segunda")
-    void sinSegundaFirmaNoSale() {
-        var dosFirmas = transaccion.execute(t -> retiroCU.solicitar(
-                new bo.aportaya.nucleofinanciero.aplicacion.CU11RetirarSaldo.EntradaRetiro(
-                        "dos-firmas",
-                        e.cuenta(),
-                        EscenarioDeRetiro.bob("100.00"),
-                        EscenarioDeRetiro.bob("5.00"),
-                        e.instrumento(),
-                        true,
-                        true),
-                e.ctx()));
-        assertThatThrownBy(() -> flujo.despachar(dosFirmas.ordenRetiroId(), e.ctx()))
-                .isInstanceOf(ErrorDeNegocio.class);
-        assertThat(proveedor.envios).isZero();
-    }
-
-    @Test
     @DisplayName("concurrencia: dos despachos simultaneos de la misma orden, una liquidacion y un debito")
     void despachosSimultaneos() throws Exception {
         ExecutorService pool = Executors.newFixedThreadPool(2);

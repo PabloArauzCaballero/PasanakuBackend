@@ -185,7 +185,7 @@ class CuentaControllerWebTest {
     void bandejaConPermiso() throws Exception {
         SalidaRecuperaciones salida = new SalidaRecuperaciones();
         salida.setItems(List.of(solicitud()));
-        when(recuperaciones.listar(any(), any(), any(), any(), any())).thenReturn(salida);
+        when(recuperaciones.listar(any(), any(), any(), any(), any(), any())).thenReturn(salida);
 
         mvc.perform(get("/cuenta/recuperaciones")
                         .param("estado", "PENDIENTE")
@@ -198,7 +198,8 @@ class CuentaControllerWebTest {
                         any(),
                         any(),
                         any(),
-                        argThat((ContextoSesion c) -> TITULAR.equals(c.usuarioId())));
+                        argThat((ContextoSesion c) -> TITULAR.equals(c.usuarioId())),
+                        any());
     }
 
     @Test

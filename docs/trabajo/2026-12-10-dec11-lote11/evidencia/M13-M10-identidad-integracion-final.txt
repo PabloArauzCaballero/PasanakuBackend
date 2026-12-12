@@ -1,0 +1,27 @@
+<testsuite name="bo.aportaya.identidad.CU01CorreoDeCuentaAjenaTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-11T00:10:31.571Z" hostname="vm" time=
+  CASO Dado un dueño al que ya se le avisó el tope del día · Cuando alguien pide más códigos para su correo · Entonces no recibe más avisos y la respuesta de quien esc
+  CASO rechaza: un alta con un teléfono ya registrado y un código de correo sin confirmar falla igual que con un dato libre (AP-CU01-11) y no delata la cuenta
+  CASO Dado un correo que ya tiene cuenta · Cuando se pide el código para ese correo · Entonces la respuesta es la de un correo libre (mismo estado y forma) · Y no se 
+  CASO Dado un código de verificación pedido por otra persona para otro correo · Cuando se intenta confirmar con mi correo y el código que me llegó a mí · Entonces se 
+<testsuite name="bo.aportaya.identidad.CU01CuentaYaExisteTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-11T00:11:02.058Z" hostname="vm" time="8.85
+  CASO Dado un correo que ya tiene cuenta · Cuando otra persona se registra con ese correo · Entonces recibe la respuesta de un alta libre y el dueño recibe su aviso
+  CASO Dado un dato ya registrado y uno libre · Cuando se mide el tiempo de la respuesta del alta · Entonces tardan lo mismo, dentro de 250 ms
+  CASO Dado que kyc no responde · Cuando llega un documento libre o ya registrado · Entonces AP-CU01-13 en los dos casos y no se adivina el dato
+  CASO Dado un telefono que ya tiene cuenta · Cuando otra persona se registra con ese telefono · Entonces recibe la respuesta de un alta libre, no se crea nada y el du
+  CASO Dado un telefono ya registrado · Cuando la clave es corta o falta el contrato o la licencia · Entonces fallan igual que con un dato libre, para que el error no 
+  CASO Dado un documento que ya tiene cuenta · Cuando otra persona se registra con ese documento · Entonces recibe la respuesta de un alta libre y el dueño del documen
+  CASO Dado un dueño al que ya se le avisó el tope del día · Cuando se insiste con su teléfono · Entonces no recibe más avisos y la respuesta es la misma
+  MEDICION F1.L4.M13 alta · libre ms=[610, 611, 609, 609, 610] media=609.8 · registrado ms=[610, 610, 610, 608, 609] media=609.4 · diferencia=0.39999999999997726
+<testsuite name="bo.aportaya.identidad.CU01VerificacionCorreoTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-11T00:11:10.913Z" hostname="vm" time="
+  CASO Dado un correo al que ya se le emitió un código de verificación · Cuando se confirma con un código incorrecto y después con el correcto · Entonces el incorrecto
+<testsuite name="bo.aportaya.identidad.CU04SinEnumeracionTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-11T00:11:14.177Z" hostname="vm" time="2.69
+  CASO Dado un teléfono registrado y otro libre · Cuando se ingresa con clave equivocada · Entonces la respuesta es idéntica (AP-CU04-01) y se pagó una verificación Ar
+  CASO Dada una sucesión de ingresos con clave mala · Cuando se compara existente contra inexistente · Entonces el tiempo medio difiere menos que el margen declarado
+  CASO Dado un usuario sin credencial guardada · Cuando se ingresa · Entonces también se paga la verificación y se rechaza igual
+  MEDICION_LOGIN existente=113.4ms inexistente=107.6ms
+<testsuite name="bo.aportaya.identidad.CU08PersonalInternoAcotadoTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-11T00:11:16.871Z" hostname="vm" ti
+  CASO Dado un rol de personal interno · Cuando un administrador lo asigna por el caso de uso vigente · Entonces se asigna y no se rompe lo bueno
+  CASO Dado un participante · Cuando se completa su fecha de nacimiento por la ruta del personal · Entonces tampoco se toca (el JOIN a usuario_interno es obligatorio)
+  CASO Dado personal interno dado de baja · Cuando se intenta reactivarlo por el PATCH · Entonces se rechaza: la baja no se deshace con un cambio de estado
+  CASO Dado un participante que NO es personal interno · Cuando un administrador intenta activarlo por /usuarios-internos · Entonces no es personal interno (404 en la 
+  CASO Dado un rol de servicio, de participante o de ambito grupo · Cuando un administrador lo asigna a personal interno · Entonces 403 (fuera de la lista blanca) y no

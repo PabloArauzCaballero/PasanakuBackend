@@ -58,7 +58,7 @@ class CU36Test extends BaseDeTarifas {
 
     @Test
     @DisplayName(
-            "Dado un usuario con tres grupos completados y un segmento que exige tres · Cuando cotiza una comisión · Entonces la cotizacion_comision guarda el segmento aplicado · Y el precio es el del segmento, no el base")
+            "Dado un usuario con tres grupos completados y un segmento que exige tres · Cuando cotiza una comisión · Entonces la cotizacion_comision guarda el segmento aplicado · Y el precio es el base: sin descuentos (D21)")
     void criterio1() {
         var e = escenario();
         String codigoSegmento = "FIEL-" + corto();
@@ -75,22 +75,20 @@ class CU36Test extends BaseDeTarifas {
                         "ENTREGA_FONDO",
                         UUID.randomUUID(),
                         bob("10000.00"),
-                        Optional.empty(),
-                        Optional.of(bob("10.00")),
-                        Optional.of(elegido)),
+                        Optional.empty()),
                 e.ctx()));
 
         assertThat(elegido.codigo()).isEqualTo(codigoSegmento);
-        // El segmento queda en el DESGLOSE: `cotizacion_comision` no tiene columna
-        // para el, y no se invento una. Seis meses despues hay que poder decir por
-        // que pago eso, y la respuesta esta en la fila.
-        assertThat(salida.desglose()).anyMatch(l -> "SEGMENTO".equals(l.concepto()));
+        // F1.L5.M14 · D21 (supuesto a confirmar con Pablo): el segmento NO altera el porcentaje ni deja linea en la
+        // cotizacion: la comision es un porcentaje unico. El segmento se resuelve (arriba) y la cotizacion es la del
+        // precio base.
+        assertThat(salida.desglose())
+                .noneMatch(l -> "SEGMENTO".equals(l.concepto()) || "DESCUENTO".equals(l.concepto()));
         assertThat(contar(
                         "SELECT count(*)::int FROM tarifas.cotizacion_comision WHERE id = ? AND desglose::text LIKE '%SEGMENTO%'",
                         salida.cotizacionId()))
-                .isEqualTo(1);
-        // 30,00 de base menos 10,00 del beneficio: el precio es el del segmento.
-        assertThat(salida.montoTotal()).isEqualByComparingTo(bob("20.00"));
+                .isZero();
+        assertThat(salida.montoTotal()).isEqualByComparingTo(bob("30.00"));
     }
 
     @Test
@@ -134,9 +132,7 @@ class CU36Test extends BaseDeTarifas {
                         "ENTREGA_FONDO",
                         UUID.randomUUID(),
                         bob("10000.00"),
-                        Optional.of(grupo),
-                        Optional.empty(),
-                        Optional.empty()),
+                        Optional.of(grupo)),
                 e.ctx()));
 
         assertThat(yaNoCalifica.codigo()).isNull();
@@ -203,9 +199,12 @@ class CU36Test extends BaseDeTarifas {
     @Test
     @DisplayName("cuadre: la suma de debitos iguala la de creditos, al centavo")
     void cuadre() {
-        // El descuento del segmento se resta al centavo, y nunca deja la comision en
-        // negativo: un beneficio mal configurado no genera un credito a favor.
+        // F1.L5.M14 · D21: ningun segmento ni descuento rebaja la comision; el total es comision mas impuesto, al
+        // centavo.
         var e = escenario();
+        transaccion.execute(t -> precioCU.crear(
+                new EntradaSegmento("CUADRE-" + corto(), "Cuadre", Map.of("gruposCompletados", 3), 1), e.ctx()));
+        var elegido = transaccion.execute(t -> precioCU.resolver(Map.of("gruposCompletados", 3), e.ctx()));
 
         var salida = transaccion.execute(t -> cotizacionCU.cotizar(
                 new EntradaCotizacion(
@@ -215,13 +214,12 @@ class CU36Test extends BaseDeTarifas {
                         "ENTREGA_FONDO",
                         UUID.randomUUID(),
                         bob("10000.00"),
-                        Optional.empty(),
-                        Optional.of(bob("999.00")),
                         Optional.empty()),
                 e.ctx()));
 
         assertThat(salida.montoComision()).isEqualByComparingTo(bob("30.00"));
-        assertThat(salida.montoTotal()).isEqualByComparingTo(bob("0.00"));
+        assertThat(salida.montoTotal())
+                .isEqualByComparingTo(salida.montoComision().mas(salida.montoImpuesto()));
         assertThat(salida.montoTotal().monto().signum()).isNotNegative();
     }
 

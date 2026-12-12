@@ -1,0 +1,6 @@
+$ ./gradlew :servicios:organizador:test :servicios:organizador:integrationTest :servicios:organizador:webTest   (Postgres 16 en 5433, sql/aplicar.sql exit 0)
+BUILD SUCCESSFUL
+test             tests/skip/fail/err [10, 0, 0, 0]   (incluye AdministradoresDeGrupoPorHttpTest 5/5)
+integrationTest  tests/skip/fail/err [58, 0, 0, 0]   (incluye CUAdministradorDelGrupoTest 5/5)
+webTest          tests/skip/fail/err [67, 0, 0, 0]   (incluye AdministracionDelGrupoWebTest 4/4, SeguridadWebTest)
+$ python3 scripts/verificar_matriz_negativa.py --self-test  -> PASS x3 ; vinculos agregados: (organizador,aprobarTarea) y (organizador,anotarEjecucion)

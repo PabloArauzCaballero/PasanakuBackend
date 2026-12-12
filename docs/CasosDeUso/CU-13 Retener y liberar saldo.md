@@ -124,7 +124,7 @@ export const ErroresCU13 = {
 
 ## Restricciones aplicables
 
-`R-BIL-02` · `R-BIL-03` · `R-BIL-07` · `R-BIL-08` · `R-BIL-16` · `R-BIL-24` · `R-BIL-25` · `R-BIL-26` · `R-AUD-04`
+`R-BIL-02` · `R-BIL-03` · `R-BIL-07` · `R-BIL-08` · `R-BIL-16` · `R-BIL-24` · `R-BIL-25` · `R-BIL-26` · `R-BIL-38` · `R-AUD-04`
 
 ## Evidencia que deja
 

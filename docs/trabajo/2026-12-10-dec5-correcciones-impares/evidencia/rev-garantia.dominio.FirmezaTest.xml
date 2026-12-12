@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.garantia.dominio.FirmezaTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-10T05:03:18.657Z" hostname="vm" time="0.012">
+  <properties/>
+  <testcase name="invalido · un expediente cerrado no se sanciona nunca; una apelacion desistida cuenta como no apelada" classname="bo.aportaya.garantia.dominio.FirmezaTest" time="0.006"/>
+  <testcase name="correcto · descargo aceptado cierra; rechazado deja plazo de apelacion y despues queda firme" classname="bo.aportaya.garantia.dominio.FirmezaTest" time="0.001"/>
+  <testcase name="limite · en el instante exacto del plazo todavia no esta firme; un microsegundo despues, si" classname="bo.aportaya.garantia.dominio.FirmezaTest" time="0.0"/>
+  <testcase name="correcto · antes de vencer el plazo de descargo no esta firme; vencido y sin descargo, si" classname="bo.aportaya.garantia.dominio.FirmezaTest" time="0.0"/>
+  <testcase name="correcto · la apelacion abierta frena, la aceptada cierra, la rechazada deja firme" classname="bo.aportaya.garantia.dominio.FirmezaTest" time="0.0"/>
+  <testcase name="correcto · descargo presentado sin resolver nunca queda firme, aunque pase el plazo" classname="bo.aportaya.garantia.dominio.FirmezaTest" time="0.0"/>
+  <testcase name="determinista · los mismos hechos y la misma hora dan siempre la misma situacion" classname="bo.aportaya.garantia.dominio.FirmezaTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

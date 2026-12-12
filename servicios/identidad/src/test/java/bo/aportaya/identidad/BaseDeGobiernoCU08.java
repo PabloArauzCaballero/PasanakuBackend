@@ -13,7 +13,6 @@ import bo.aportaya.identidad.aplicacion.ReglasDeGobierno;
 import bo.aportaya.identidad.dominio.puertos.EvidenciaDeStepUp;
 import bo.aportaya.identidad.infraestructura.AccesoRepositorio;
 import bo.aportaya.identidad.infraestructura.AccesosRepositorio;
-import bo.aportaya.identidad.infraestructura.Argon2Hasheador;
 import bo.aportaya.identidad.infraestructura.GobiernoDeAccesosRepositorio;
 import bo.aportaya.identidad.infraestructura.InformeDeAccesosRepositorio;
 import bo.aportaya.identidad.infraestructura.RolesYPermisosRepositorio;
@@ -101,7 +100,7 @@ abstract class BaseDeGobiernoCU08 {
         RolesYPermisosRepositorio roles = new RolesYPermisosRepositorio(accesos);
         gestion = new GestionarUsuariosInternos(
                 datos,
-                new UsuariosInternosRepositorio(accesos, new Argon2Hasheador("pimienta-de-prueba"), roles),
+                new UsuariosInternosRepositorio(accesos, roles),
                 roles,
                 accesos,
                 repositorio,

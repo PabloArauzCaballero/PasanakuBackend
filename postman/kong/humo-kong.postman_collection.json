@@ -947,6 +947,52 @@
           }
         },
         {
+          "name": "entregas · @Publico recibirAvisoDelProveedorDeDesembolso (POST /desembolsos/avisos/{proveedor})",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Kong no exige token en una ruta @Publico', () => pm.expect(pm.response.code).to.not.eql(401));",
+                  "pm.test('Kong la enruta (hay route)', () => pm.expect(pm.response.text()).to.not.include('no Route matched'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/api/v1/desembolsos/avisos/00000000-0000-4000-8000-000000000000",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "desembolsos",
+                "avisos",
+                "00000000-0000-4000-8000-000000000000"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
           "name": "grupos · @Publico consultarPaqueteDelSorteo (GET /grupos/sorteos/{sorteoId}/paquete)",
           "event": [
             {

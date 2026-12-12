@@ -251,11 +251,11 @@ class CU68AceptarIngresoTest extends BaseDeCU68 {
             "Dado un grupo con solicitudes en distintos estados y otras de otros grupos · Cuando su organizador pide la cola · Entonces solo ve las PENDIENTES de SU grupo")
     void cola() {
         UUID[] a = armar(true);
-        var lista = transaccion.execute(e -> decidirCU().pendientes(a[0], como(a[1])));
+        var lista = transaccion.execute(e -> decidirCU().pendientes(a[0], como(a[1]), "10.0.0.8"));
         assertThat(lista).hasSize(1);
         assertThat(lista.get(0).id()).isEqualTo(a[3]);
         UUID[] otro = armar(true);
-        assertThatThrownBy(() -> transaccion.execute(e -> decidirCU().pendientes(a[0], como(otro[1]))))
+        assertThatThrownBy(() -> transaccion.execute(e -> decidirCU().pendientes(a[0], como(otro[1]), "10.0.0.8")))
                 .isInstanceOf(ErrorDeNegocio.class);
     }
 }

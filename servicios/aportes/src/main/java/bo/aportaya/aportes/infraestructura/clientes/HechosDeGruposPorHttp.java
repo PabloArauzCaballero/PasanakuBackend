@@ -2,6 +2,8 @@ package bo.aportaya.aportes.infraestructura.clientes;
 
 import bo.aportaya.aportes.aplicacion.HechosDeGrupos;
 import bo.aportaya.aportes.aplicacion.HechosDeGrupos.Rotulo;
+import bo.aportaya.plataforma.web.clientes.ClienteConCircuito;
+import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Autowired;

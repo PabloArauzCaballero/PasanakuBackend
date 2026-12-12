@@ -69,6 +69,22 @@ class SesionesStepUpWebTest {
     }
 
     @Test
+    @DisplayName("2.2.0 · el desafio dice con que factor se verifica (la app decide si pide la app o el mensaje)")
+    void elDesafioDiceSuFactor() throws Exception {
+        var desafio = UUID.fromString("cccccccc-0000-4000-8000-000000000011");
+        when(cu04StepUp.abrir(any(), any()))
+                .thenReturn(new CU04StepUp.Desafio(desafio, Instant.parse("2026-04-01T12:05:00Z"), "TOTP"));
+
+        mvc.perform(post("/sesiones/desafios")
+                        .with(bo.aportaya.plataforma.pruebas.web.Sesiones.como("PARTICIPANTE"))
+                        .header("Idempotency-Key", UUID.randomUUID().toString())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"proposito\":\"RETIRO\"}"))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.tipoDeFactor").value("TOTP"));
+    }
+
+    @Test
     @DisplayName("B37 · 401: sin sesion no hay desafio ni evidencia")
     void sinSesionNoHayStepUp() throws Exception {
         mvc.perform(post("/sesiones/desafios")

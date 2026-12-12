@@ -1,6 +1,5 @@
 package bo.aportaya.nucleofinanciero.web;
 
-import bo.aportaya.nucleofinanciero.aplicacion.BandejaDeRetiros;
 import bo.aportaya.nucleofinanciero.aplicacion.CU10RecargarSaldo;
 import bo.aportaya.nucleofinanciero.aplicacion.CU11RetirarSaldo;
 import bo.aportaya.nucleofinanciero.aplicacion.CU13RetenerSaldo;
@@ -88,9 +87,6 @@ abstract class BaseDeOperacionesWeb {
 
     @MockitoBean
     protected SegundoFactor segundoFactor;
-
-    @MockitoBean
-    protected BandejaDeRetiros bandeja;
 
     @MockitoBean
     protected CotizarOperacion cotizaciones;

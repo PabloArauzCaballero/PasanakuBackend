@@ -52,6 +52,7 @@ void main() {
               dio: dioSimulado().dio,
               brillo: brillo,
               movimientoReducido: true,
+              sinCintaDeDepuracion: true,
             ),
           );
           await t.pump();

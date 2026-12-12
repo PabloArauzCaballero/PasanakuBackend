@@ -36,19 +36,19 @@ describe('Tablero · «Requiere tu acción» desde las bandejas reales', () => {
   afterEach(() => TestBed.inject(HttpTestingController).verify())
 
   it('correcto: solo las bandejas que el permiso habilita; «hay pendientes» / «al día» con hora, sin número', async () => {
-    const { fixture, http, raiz } = montar(['RETIRO_APROBAR', 'CUMPLIMIENTO_ALERTAS'])
-    expect(tarjeta(raiz, 'retiros')?.querySelector('[role="status"]')).toBeTruthy()
-    http.expectOne(`${GW}/billetera/retiros?limite=1`).flush({ items: [{ ordenRetiroId: 'o-1' }], proximoFecha: 'f', proximoId: 'i' })
+    const { fixture, http, raiz } = montar(['RECLAMO_VER', 'CUMPLIMIENTO_ALERTAS'])
+    expect(tarjeta(raiz, 'reclamos')?.querySelector('[role="status"]')).toBeTruthy()
+    http.expectOne(`${GW}/reclamos?limite=1`).flush({ items: [{ reclamoId: 'rec-1' }], proximoFecha: 'f', proximoId: 'i' })
     http.expectOne(`${GW}/cumplimiento/alertas?limite=1`).flush({ items: [], proximoFecha: null, proximoId: null })
     await estabilizar(fixture)
 
     expect(raiz.querySelectorAll('[data-bandeja]')).toHaveLength(2)
-    expect(tarjeta(raiz, 'reclamos')).toBeNull()
-    const retiros = tarjeta(raiz, 'retiros')!
-    expect(retiros.textContent).toContain('Hay pendientes')
-    expect(retiros.querySelector('time[datetime]')).toBeTruthy()
-    expect(retiros.querySelector('a')?.getAttribute('href')).toBe('/operacion/retiros')
-    expect(sinHora(retiros)).not.toMatch(/\d/)
+    expect(tarjeta(raiz, 'casos')).toBeNull()
+    const reclamos = tarjeta(raiz, 'reclamos')!
+    expect(reclamos.textContent).toContain('Hay pendientes')
+    expect(reclamos.querySelector('time[datetime]')).toBeTruthy()
+    expect(reclamos.querySelector('a')?.getAttribute('href')).toBe('/operacion/reclamos')
+    expect(sinHora(reclamos)).not.toMatch(/\d/)
     expect(tarjeta(raiz, 'alertas')!.textContent).toContain('Al día')
   })
 
@@ -90,14 +90,14 @@ describe('Tablero · «Requiere tu acción» desde las bandejas reales', () => {
   })
 
   it('«Actualizar» vuelve a consultar cada bandeja visible', async () => {
-    const { fixture, http, raiz } = montar(['RETIRO_APROBAR'])
-    http.expectOne(`${GW}/billetera/retiros?limite=1`).flush({ items: [] })
+    const { fixture, http, raiz } = montar(['RECLAMO_VER'])
+    http.expectOne(`${GW}/reclamos?limite=1`).flush({ items: [] })
     await estabilizar(fixture)
     raiz.querySelector<HTMLButtonElement>('ap-boton button')!.click()
     fixture.detectChanges()
-    http.expectOne(`${GW}/billetera/retiros?limite=1`).flush({ items: [{ ordenRetiroId: 'o' }] })
+    http.expectOne(`${GW}/reclamos?limite=1`).flush({ items: [{ reclamoId: 'rec-2' }] })
     await estabilizar(fixture)
-    expect(tarjeta(raiz, 'retiros')!.textContent).toContain('Hay pendientes')
+    expect(tarjeta(raiz, 'reclamos')!.textContent).toContain('Hay pendientes')
   })
 
   it('error: la tarjeta muestra «Último intento» y su botón «Reintentar» vuelve a consultar solo esa bandeja', async () => {
@@ -132,10 +132,11 @@ describe('Tablero · monitoreo y accesos', () => {
   })
 
   it('los accesos siguen filtrados por permiso y con el ancla de los tutoriales', () => {
-    const { http, raiz } = montar(['RETIRO_APROBAR'])
-    http.expectOne(`${GW}/billetera/retiros?limite=1`).flush({ items: [] })
+    const { raiz } = montar(['ver:operacion'])
     const accesos = raiz.querySelector('[data-tutorial-id="tablero-accesos"]')!
-    expect(accesos.querySelector('[data-tutorial-id="tablero-operacion/retiros"]')).toBeTruthy()
+    expect(accesos.querySelector('[data-tutorial-id="tablero-operacion"]')).toBeTruthy()
+    // F2.L4.M01: no hay acceso a una pantalla de aprobacion de retiros
+    expect(accesos.querySelector('[data-tutorial-id="tablero-operacion/retiros"]')).toBeNull()
     expect(accesos.querySelector('[data-tutorial-id="tablero-contabilidad"]')).toBeNull()
     expect(accesos.querySelector('[data-tutorial-id="tablero-configuracion"]')).toBeNull()
   })
@@ -156,9 +157,10 @@ describe('Tablero · monitoreo y accesos', () => {
   })
 
   it('cada tarjeta de bandeja dice a cuál lleva su «Abrir bandeja» y lleva ícono', () => {
-    const { raiz } = montar(['RETIRO_APROBAR'])
-    const enlace = tarjeta(raiz, 'retiros')!.querySelector('a.abrir')!
-    expect(enlace.getAttribute('aria-label')).toBe('Abrir bandeja: Retiros en revisión')
-    expect(tarjeta(raiz, 'retiros')!.querySelector('h3 ap-icono')).not.toBeNull()
+    const { http, raiz } = montar(['RECLAMO_VER'])
+    http.expectOne(`${GW}/reclamos?limite=1`).flush({ items: [] })
+    const enlace = tarjeta(raiz, 'reclamos')!.querySelector('a.abrir')!
+    expect(enlace.getAttribute('aria-label')).toBe('Abrir bandeja: Reclamos abiertos')
+    expect(tarjeta(raiz, 'reclamos')!.querySelector('h3 ap-icono')).not.toBeNull()
   })
 })

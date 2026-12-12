@@ -1,5 +1,4 @@
 import 'package:aportaya_cliente_grupos/aportaya_cliente_grupos.dart';
-import 'package:aportaya_diseno/atomos/avatar.dart';
 import 'package:aportaya_diseno/atomos/chip_estado.dart';
 import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:aportaya_diseno/atomos/tono.dart';
@@ -8,6 +7,7 @@ import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
 
 import 'aviso_en_linea.dart';
+import 'entrante_de_la_cesion.dart';
 import 'textos_del_traspaso.dart';
 
 /// La «orden» del traspaso: arriba lo que entregás (tu cupo y su turno), abajo quién lo
@@ -34,106 +34,99 @@ class TarjetaDeCesion extends StatelessWidget {
     final t = Tokens.of(context);
     final turno = mio.turno;
     final quien = entrante;
-    return Tarjeta(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+    final entrega = <Widget>[
+      _Rotulo(TextosDelTraspaso.entregas, t),
+      const SizedBox(height: Espacio.s2),
+      Row(
         children: [
-          _Rotulo(TextosDelTraspaso.entregas, t),
-          const SizedBox(height: Espacio.s2),
-          Row(
-            children: [
-              _Sello(icono: IconosDeMarca.grupos, t: t),
-              const SizedBox(width: Espacio.s3),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      TextosDelTraspaso.tuCupo(mio.numero),
-                      style: Tipo.titulo3.copyWith(color: t.text),
-                    ),
-                    Text(
-                      TextosDelTraspaso.delGrupo(nombreDelGrupo),
-                      style: Tipo.cuerpoChico.copyWith(color: t.text2),
-                    ),
-                  ],
-                ),
-              ),
-              ChipEstado(
-                texto: turno == null
-                    ? TextosDelTraspaso.sinTurno
-                    : TextosDelTraspaso.turno(turno),
-                tono: Tono.info,
-              ),
-            ],
-          ),
-          if (rechazo != null) AvisoEnLinea(rechazo!),
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: Espacio.s3),
-            child: Row(
+          _Sello(icono: IconosDeMarca.grupos, t: t),
+          const SizedBox(width: Espacio.s3),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(child: Divider(color: t.border)),
-                ExcludeSemantics(
-                  child: Icon(IconosDeMarca.bajar, color: t.text3),
+                Text(
+                  TextosDelTraspaso.tuCupo(mio.numero),
+                  style: Tipo.titulo3.copyWith(color: t.text),
                 ),
-                Expanded(child: Divider(color: t.border)),
+                Text(
+                  TextosDelTraspaso.delGrupo(nombreDelGrupo),
+                  style: Tipo.cuerpoChico.copyWith(color: t.text2),
+                ),
               ],
             ),
           ),
-          _Rotulo(TextosDelTraspaso.recibe, t),
-          const SizedBox(height: Espacio.s2),
-          if (quien != null) _Entrante(quien) else const SizedBox.shrink(),
+          ChipEstado(
+            texto: turno == null
+                ? TextosDelTraspaso.sinTurno
+                : TextosDelTraspaso.turno(turno),
+            tono: Tono.info,
+          ),
         ],
+      ),
+      if (rechazo != null) AvisoEnLinea(rechazo!),
+    ];
+    final recibe = <Widget>[
+      _Rotulo(TextosDelTraspaso.recibe, t),
+      const SizedBox(height: Espacio.s2),
+      if (quien != null) EntranteDeLaCesion(quien) else const SizedBox.shrink(),
+    ];
+    return Tarjeta(
+      // H6.S2.M8: en pantallas anchas la comparación va lado a lado (quien entrega | quien
+      // recibe); en teléfono angosto, una sobre la otra, con la flecha entre medio.
+      child: LayoutBuilder(
+        builder: (context, c) {
+          if (c.maxWidth >= anchoLadoALado) {
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: entrega,
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: Espacio.s3),
+                  child: ExcludeSemantics(
+                    child: Icon(IconosDeMarca.siguiente, color: t.text3),
+                  ),
+                ),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: recibe,
+                  ),
+                ),
+              ],
+            );
+          }
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ...entrega,
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: Espacio.s3),
+                child: Row(
+                  children: [
+                    Expanded(child: Divider(color: t.border)),
+                    ExcludeSemantics(
+                      child: Icon(IconosDeMarca.bajar, color: t.text3),
+                    ),
+                    Expanded(child: Divider(color: t.border)),
+                  ],
+                ),
+              ),
+              ...recibe,
+            ],
+          );
+        },
       ),
     );
   }
-}
 
-class _Entrante extends StatelessWidget {
-  const _Entrante(this.quien);
-  final IntegranteDelGrupo quien;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = Tokens.of(context);
-    final nombre = quien.nombre ?? TextosDelTraspaso.sinNombre;
-    final firmo = quien.estado == IntegranteDelGrupoEstadoEnum.FIRMADO;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Avatar(nombre: nombre),
-        const SizedBox(width: Espacio.s3),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(nombre, style: Tipo.titulo3.copyWith(color: t.text)),
-              const SizedBox(height: Espacio.s2),
-              Wrap(
-                spacing: Espacio.s2,
-                runSpacing: Espacio.s2,
-                children: [
-                  const ChipEstado(
-                    texto: TextosDelTraspaso.integranteDelGrupo,
-                    tono: Tono.ok,
-                    icono: IconosDeMarca.verificada,
-                  ),
-                  ChipEstado(
-                    texto: firmo
-                        ? TextosDelTraspaso.firmoReglamento
-                        : TextosDelTraspaso.faltaFirmar,
-                    tono: firmo ? Tono.ok : Tono.aviso,
-                  ),
-                  if (quien.esOrganizador)
-                    const ChipEstado(texto: TextosDelTraspaso.organiza),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
+  /// Ancho de la tarjeta desde el que la comparación pasa a dos columnas.
+  static const anchoLadoALado = 520.0;
 }
 
 class _Rotulo extends StatelessWidget {

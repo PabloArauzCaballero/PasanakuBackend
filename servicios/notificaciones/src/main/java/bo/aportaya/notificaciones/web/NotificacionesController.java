@@ -242,9 +242,9 @@ public class NotificacionesController implements NotificacionesApi {
 
     @Override
     @Permiso("ADMIN_PLATAFORMA")
-    public ResponseEntity<AvisoInterno> emitirAvisoInterno(EntradaAvisoInterno entrada) {
+    public ResponseEntity<AvisoInterno> emitirAvisoInterno(EntradaAvisoInterno entrada, UUID idempotencyKey) {
         Traza.marcarCasoDeUso("CU-80", "emitir-aviso-interno");
-        var creado = avisosInternos.emitir(entrada, sesion.actual());
+        var creado = avisosInternos.emitir(entrada, idempotencyKey, sesion.actual());
         return ResponseEntity.status(HttpStatus.CREATED).body(creado);
     }
 

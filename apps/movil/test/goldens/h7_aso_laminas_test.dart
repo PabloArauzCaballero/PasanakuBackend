@@ -238,6 +238,12 @@ void main() {
                 pendiente: '250.00',
               )).first,
             ),
+            // Sin esto «Tus grupos» mostraba «No pudimos leer tus aportes» en una lámina de
+            // tienda (hallazgo de H8.S1.M4): el servidor simulado no responde ese pedido.
+            misCuotasAbiertasProvider.overrideWith(
+              (ref) =>
+                  cuotasDeGolden(CuotasDeGolden.porVencer, pendiente: '250.00'),
+            ),
             misGruposProvider.overrideWith(
               (ref) async => const [
                 GrupoMio(

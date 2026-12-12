@@ -36,7 +36,10 @@ class CUCumplimientoRolRealTest extends BaseDeCumplimiento {
 
     @AfterEach
     void limpiar() {
-        dslFixtura.execute("DELETE FROM cumplimiento.aceptacion_contrato");
+        // F1.L4.M24 (R-AUD-01): la aceptacion es append-only. Limpiar la base DE PRUEBA exige saltearse esa barrera,
+        // solo aca y como superusuario (replica desactiva los triggers dentro de esta unica sentencia).
+        dslFixtura.execute(
+                "DO $$ BEGIN SET LOCAL session_replication_role = replica; DELETE FROM cumplimiento.aceptacion_contrato; END $$");
         dslFixtura.execute("DELETE FROM cumplimiento.contrato_adhesion");
         fixtura.borrarTarifarios();
     }
@@ -263,7 +266,6 @@ class CUCumplimientoRolRealTest extends BaseDeCumplimiento {
                 dslFixtura,
                 previa,
                 fixtura.usuario(),
-                Optional.empty(),
                 OffsetDateTime.now(ZoneOffset.UTC).minusDays(29));
 
         // Antes: 500 por R-UIF-10 (se cambiaba la etiqueta de la COMPLETA) y la declaracion PEP se perdia.

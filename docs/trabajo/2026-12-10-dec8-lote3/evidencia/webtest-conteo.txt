@@ -1,0 +1,4 @@
+:servicios:garantia:webTest -> tests=78 fallos=0
+:servicios:entregas:webTest -> tests=117 fallos=0
+:servicios:aportes:webTest -> tests=129 fallos=0
+BUILD SUCCESSFUL in 56s

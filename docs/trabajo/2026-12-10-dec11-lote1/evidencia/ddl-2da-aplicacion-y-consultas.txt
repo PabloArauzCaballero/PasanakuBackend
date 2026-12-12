@@ -1,0 +1,48 @@
+## 2a aplicacion de sql/aplicar.sql (idempotencia del DDL): codigo de salida
+exit=0
+
+## tablas respuesta_idempotente por esquema, RLS y fuerza
+auditoria|t|t
+entregas|t|t
+erp|t|t
+garantia|t|t
+notificaciones|t|t
+nucleo_financiero|t|t
+publicidad|t|t
+tarifas|t|t
+transparencia|t|t
+
+## indice unico (usuario_id, clave_idempotencia, operacion) por esquema
+auditoria.pk_auditoria_respidem CREATE UNIQUE INDEX pk_auditoria_respidem ON auditoria.respuesta_idempotente USING btree (id)
+auditoria.uq_auditoria_respidem_identidad CREATE UNIQUE INDEX uq_auditoria_respidem_identidad ON auditoria.respuesta_idempotente USING btree (usuario_id, clave_idempotencia, operacion)
+entregas.pk_entregas_respidem CREATE UNIQUE INDEX pk_entregas_respidem ON entregas.respuesta_idempotente USING btree (id)
+entregas.uq_entregas_respidem_identidad CREATE UNIQUE INDEX uq_entregas_respidem_identidad ON entregas.respuesta_idempotente USING btree (usuario_id, clave_idempotencia, operacion)
+erp.pk_erp_respidem CREATE UNIQUE INDEX pk_erp_respidem ON erp.respuesta_idempotente USING btree (id)
+erp.uq_erp_respidem_identidad CREATE UNIQUE INDEX uq_erp_respidem_identidad ON erp.respuesta_idempotente USING btree (usuario_id, clave_idempotencia, operacion)
+garantia.pk_garantia_respidem CREATE UNIQUE INDEX pk_garantia_respidem ON garantia.respuesta_idempotente USING btree (id)
+garantia.uq_garantia_respidem_identidad CREATE UNIQUE INDEX uq_garantia_respidem_identidad ON garantia.respuesta_idempotente USING btree (usuario_id, clave_idempotencia, operacion)
+notificaciones.pk_notificaciones_respidem CREATE UNIQUE INDEX pk_notificaciones_respidem ON notificaciones.respuesta_idempotente USING btree (id)
+notificaciones.uq_notificaciones_respidem_identidad CREATE UNIQUE INDEX uq_notificaciones_respidem_identidad ON notificaciones.respuesta_idempotente USING btree (usuario_id, clave_idempotencia, operacion)
+nucleo_financiero.pk_respuesta_idempotente CREATE UNIQUE INDEX pk_respuesta_idempotente ON nucleo_financiero.respuesta_idempotente USING btree (id)
+nucleo_financiero.uq_respuesta_idempotente_usuario_id_clave_idempotencia_4b4bc9 CREATE UNIQUE INDEX uq_respuesta_idempotente_usuario_id_clave_idempotencia_4b4bc9 ON nucleo_financiero.respuesta_idempotente USING btree (usuario_id, clave_idempotencia, operacion)
+publicidad.pk_publicidad_respidem CREATE UNIQUE INDEX pk_publicidad_respidem ON publicidad.respuesta_idempotente USING btree (id)
+publicidad.uq_publicidad_respidem_identidad CREATE UNIQUE INDEX uq_publicidad_respidem_identidad ON publicidad.respuesta_idempotente USING btree (usuario_id, clave_idempotencia, operacion)
+tarifas.pk_tarifas_respidem CREATE UNIQUE INDEX pk_tarifas_respidem ON tarifas.respuesta_idempotente USING btree (id)
+tarifas.uq_tarifas_respidem_identidad CREATE UNIQUE INDEX uq_tarifas_respidem_identidad ON tarifas.respuesta_idempotente USING btree (usuario_id, clave_idempotencia, operacion)
+transparencia.pk_transparencia_respidem CREATE UNIQUE INDEX pk_transparencia_respidem ON transparencia.respuesta_idempotente USING btree (id)
+transparencia.uq_transparencia_respidem_identidad CREATE UNIQUE INDEX uq_transparencia_respidem_identidad ON transparencia.respuesta_idempotente USING btree (usuario_id, clave_idempotencia, operacion)
+
+## privilegios del rol svc_tarifas sobre tarifas.respuesta_idempotente (sin DELETE)
+INSERT
+SELECT
+UPDATE
+
+## huerfanos / duplicados / nulos indebidos (esperado 0)
+transparencia dup=0
+notificaciones dup=0
+auditoria dup=0
+tarifas dup=0
+erp dup=0
+publicidad dup=0
+garantia dup=0
+entregas dup=0

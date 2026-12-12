@@ -36,6 +36,21 @@ public record AsientosDeLaCobertura(Dinero monto) {
         return Partidas.dos(CUENTA_POR_COBRAR_AL_MOROSO, FONDO_DEL_GRUPO, monto);
     }
 
+    /**
+     * El asiento que viaja en el evento de la cobertura: las dos partidas dobles en UN asiento, de origen COBERTURA,
+     * identificado por la cobertura (un hecho, un asiento). Sin partidas si el monto es cero.
+     */
+    public Map<String, Object> comoCarga(java.util.UUID coberturaId) {
+        var partidas = new java.util.ArrayList<>(cobertura());
+        partidas.addAll(nacimientoDeLaDeuda());
+        return Map.of("origenTipo", "COBERTURA", "origenId", coberturaId.toString(), "partidas", partidas);
+    }
+
+    /** El pago de la deuda con el fondo: origen COBRO_CXC, identificado por el pago que la salda. */
+    public Map<String, Object> pagoComoCarga(java.util.UUID pagoId) {
+        return Map.of("origenTipo", "COBRO_CXC", "origenId", pagoId.toString(), "partidas", pagoDeLaDeuda());
+    }
+
     public List<Map<String, Object>> pagoDeLaDeuda() {
         return Partidas.dos(CAJA_CUSTODIA, CUENTA_POR_COBRAR_AL_MOROSO, monto);
     }

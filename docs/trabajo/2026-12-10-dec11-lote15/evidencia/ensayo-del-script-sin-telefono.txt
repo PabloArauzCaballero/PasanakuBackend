@@ -1,0 +1,14 @@
+Ensayo del script con adb/ssh/flutter FALSOS (dobles, regla 65), 4 pruebas, plataforma android:
+correcto: t01 con FILA PASS -> evidencia testflight__H1.S3.M1.txt VEREDICTO PASS
+límite:   t01 en debug+release, la misma fila dos veces -> se acumulan ambas corridas en un archivo; un FAIL en cualquiera = FAIL
+inválido: t04 sin ninguna línea FILA -> "(sin-salida)/t04_candado_test.dart" FAIL (no se maquilla como PASS)
+          línea con "token=abc123 59170000001" -> en la evidencia queda "token=*** ***" (enmascarado)
+omitida:  t08 (Face ID) en android -> "omitida", listada en _RESUMEN.txt
+Resumen producido:
+PASS  testflight/H1.S3.M1
+FAIL  testflight/H1.S8.M4
+FAIL  (sin-salida)/t04_candado_test.dart
+PASS  x/t12_compartir_test.dart
+Sin proceso del puente huérfano al terminar (pgrep -> nada).
+Ensayo de la prueba real en flutter-tester (no es dispositivo): t01 arranca, emite FILA|…|PASO, y sin puente
+termina FILA|…|FAIL|excepción: SocketException … (no PASS por omisión).

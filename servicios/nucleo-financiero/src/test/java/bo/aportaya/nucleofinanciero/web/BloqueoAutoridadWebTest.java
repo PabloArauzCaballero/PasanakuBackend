@@ -25,9 +25,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
  * F1.L1.M10 (ANF-SEG-006) · CU-17 con permisos propios de la accion y segregacion: registrar exige
  * BLOQUEO_AUTORIDAD_REGISTRAR y levantar BLOQUEO_AUTORIDAD_LEVANTAR, cada uno desde el token de una persona.
  */
-@PruebaWeb(
-        value = BilleteraController.class,
-        properties = {"aportaya.retiro.doble-aprobacion-desde=5000.00"})
+@PruebaWeb(value = BilleteraController.class)
 @org.springframework.context.annotation.Import(FondeoDeLaBilletera.class)
 @MockitoBean(types = bo.aportaya.nucleofinanciero.aplicacion.CU13LiberarRetencionDelMercado.class)
 class BloqueoAutoridadWebTest extends BaseDeOperacionesWeb {

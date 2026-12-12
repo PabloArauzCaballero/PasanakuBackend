@@ -1,0 +1,7 @@
+Flutter 3.44.8 (SDK en el scratchpad; clientes Dart por `./gradlew generarClienteDart` + build_runner x17 rc=0; tokens por `yarn workspace @aportaya/tokens build` copiados a packages/diseno_flutter/lib/tokens/tokens.dart, ignorado por git)
+dart analyze (apps/movil) -> No issues found!
+flutter test test/unidad test/widget/pantalla_aportar_test.dart -> 451 pasan; destinos_de_enlaces_test falló al cargar en la corrida conjunta y pasa solo (+4 All tests passed)
+flutter test test/widget -> 00:01:33 +479: All tests passed!
+packages/simulado: yarn test:front -> 534 passed
+grep -i subasta apps/movil/lib apps/movil/test -> solo dos comentarios históricos
+No cubierto: goldens (solo Linux, no corridos), integrationTest, iPhone.

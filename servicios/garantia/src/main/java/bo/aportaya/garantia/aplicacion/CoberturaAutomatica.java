@@ -215,7 +215,10 @@ public class CoberturaAutomatica {
                                     "asientos",
                                             Map.of(
                                                     "cobertura", asientos.cobertura(),
-                                                    "nacimientoDeLaDeuda", asientos.nacimientoDeLaDeuda())),
+                                                    "nacimientoDeLaDeuda", asientos.nacimientoDeLaDeuda()),
+                                    // D24 · F1.L5: lo que el mayor registra, UN asiento por hecho (D FONDO/H POZO y
+                                    // D CXC/H FONDO juntos: cuadra solo). `asientos` queda por compatibilidad.
+                                    "asiento", asientos.comoCarga(coberturaId)),
                             c.correlationId()));
             return Resultado.CUBIERTA;
         });

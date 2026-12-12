@@ -50,14 +50,7 @@ class CU11CondicionesTest extends BaseDeBilletera {
 
         assertThatThrownBy(() -> transaccion.execute(t -> retiroCU.solicitar(
                         new EntradaRetiro(
-                                "ret-sinmfa",
-                                e.cuenta(),
-                                bob("100.00"),
-                                bob("5.00"),
-                                e.instrumento(),
-                                false,
-                                false,
-                                false),
+                                "ret-sinmfa", e.cuenta(), bob("100.00"), bob("5.00"), e.instrumento(), false, false),
                         e.ctx())))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("segundo factor");
@@ -77,8 +70,7 @@ class CU11CondicionesTest extends BaseDeBilletera {
                                 bob("5.00"),
                                 e.instrumento(),
                                 false,
-                                true,
-                                false),
+                                true),
                         e.ctx())))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("no es valida");

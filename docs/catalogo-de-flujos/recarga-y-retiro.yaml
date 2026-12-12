@@ -1,7 +1,6 @@
 # Catálogo de flujos · recarga y retiro de billetera (CU-10, CU-11). Lo valida scripts/validar_flujos.py.
-# Fuentes: nucleo-financiero.yaml (operaciones y códigos AP-CU10-*/AP-CU11-*), ADR-049 (doble aprobación,
-# reemplazada parcialmente por ADR-055: el paso aprobar-retiro sigue acá porque hoy el código lo exige desde el
-# umbral; ADR-055 E9 lo reemplaza por controles automáticos y revisión de Cumplimiento solo ante alerta, F3.S5.M2),
+# Fuentes: nucleo-financiero.yaml (operaciones y códigos AP-CU10-*/AP-CU11-*), ADR-055 E9 (F2.L4.M01: se retiró la
+# doble aprobación humana de ADR-049; un retiro que pasa los controles automáticos nace AUTORIZADA y avanza solo),
 # ReconciliacionDeRetiros (TIMEOUT del proveedor) y las pruebas citadas en cada caso.
 id: recarga-y-retiro
 nombre: Recargar saldo y retirarlo a una cuenta propia
@@ -46,22 +45,6 @@ pasos:
       - { codigo: AP-CU11-02, http: 422, significa: Falta el segundo factor, siguiente: FIN }
       - { codigo: AP-CU11-03, http: 422, significa: La cuenta de destino está en enfriamiento, siguiente: FIN }
       - { codigo: AP-CU11-13, http: 422, significa: La clave de idempotencia ya identifica otro retiro, siguiente: FIN }
-    condiciones:
-      - si: El monto alcanza el umbral de doble aprobación (aportaya.retiro.doble-aprobacion-desde)
-        siguiente: aprobar-retiro   # la orden nace EN_REVISION y retiene igual
-
-  - id: aprobar-retiro
-    actor: TESORERIA   # doble aprobación humana que ADR-055 E9 reemplaza (F3.S5.M2); hoy el código la exige
-    servicio: nucleo-financiero
-    operacion: aprobarRetiro
-    precondicion: Orden EN_REVISION; quien aprueba tiene RETIRO_APROBAR y NO es quien la solicitó (R-SEG-04).
-    exito: instruir-pago
-    errores:
-      - { codigo: AP-CU11-10, http: 422, significa: El solicitante no puede aprobar su propio retiro, siguiente: FIN }
-      - { codigo: AP-CU11-11, http: 422, significa: La orden ya fue resuelta por otro aprobador, siguiente: FIN }
-    condiciones:
-      - si: El aprobador la rechaza
-        siguiente: FIN   # la retención se libera y el saldo vuelve al disponible
 
   - id: instruir-pago
     actor: SISTEMA
@@ -99,10 +82,10 @@ casos:
       dado: Una orden de recarga PENDIENTE
       entonces: El disponible sube en lo acreditado, con dos movimientos que suman cero
       prueba: servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/CU10Test.java#criterio1
-    - nombre: Un retiro grande lo aprueba otra persona
-      dado: Un retiro EN_REVISION
-      entonces: Un aprobador distinto lo autoriza
-      prueba: servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/CU11AprobacionTest.java#aprueba
+    - nombre: Un retiro grande nace autorizado, sin aprobación humana
+      dado: Un retiro de 6000.00 que pasa los controles automáticos (cuenta verificada, enfriamiento, límites, step-up)
+      entonces: La orden nace AUTORIZADA (nunca EN_REVISION) y se instruye al proveedor sin intervención humana
+      prueba: servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/CU11Test.java#retiroGrandeNaceAutorizado
   limite:
     - nombre: Retirar exactamente todo el disponible
       dado: Una billetera con un único saldo recargado
@@ -135,11 +118,6 @@ casos:
       entonces: Se rechaza por enfriamiento
       codigo: AP-CU11-03
       prueba: servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/CU11Test.java#criterio3
-    - nombre: Autoaprobación
-      dado: El solicitante intenta aprobar su propio retiro
-      entonces: Se rechaza; la orden sigue EN_REVISION
-      codigo: AP-CU11-10
-      prueba: servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/CU11AprobacionTest.java#autoAprobacionProhibida
     - nombre: Firma del proveedor inválida
       dado: Una confirmación con firma que no verifica
       entonces: No acredita, la orden sigue PENDIENTE y se abre una discrepancia

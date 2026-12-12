@@ -45,6 +45,15 @@ public final class Sesiones {
         return de(USUARIO, rol, permisos);
     }
 
+    /**
+     * Una identidad de SERVICIO como la emite {@code identidad} de verdad: piso {@code BACKOFFICE} en {@code rol} y el rol
+     * de servicio en {@code permisos}. {@code como("SERVICIO_X")} NO es ese token, y probar solo con el dejo pasar rutas
+     * que en produccion respondian 403 a su unico consumidor (2026-12-10, AP-CU67-21).
+     */
+    public static RequestPostProcessor comoServicio(String servicio) {
+        return de(USUARIO, "BACKOFFICE", servicio);
+    }
+
     /** Sesion de otro usuario: para probar que el dueño del recurso importa (IDOR). */
     public static RequestPostProcessor comoOtro(String rol, String... permisos) {
         return de(OTRO_USUARIO, rol, permisos);

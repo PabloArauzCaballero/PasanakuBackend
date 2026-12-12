@@ -1,0 +1,8 @@
+== corrida 1 de sembrar.sql
+0
+permisos=83
+USUARIOS_INTERNOS_EXPORTAR roles=3
+== corrida 2 de sembrar.sql
+0
+permisos=83
+USUARIOS_INTERNOS_EXPORTAR roles=3

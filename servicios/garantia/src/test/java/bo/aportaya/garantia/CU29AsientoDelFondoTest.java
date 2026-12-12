@@ -25,7 +25,7 @@ class CU29AsientoDelFondoTest {
 
         assertThat(partidas).hasSize(2);
         assertThat(partidas.get(0))
-                .containsEntry("cuenta", "RESERVA_RESPALDO")
+                .containsEntry("cuenta", "FONDO_DE_GARANTIA")
                 .containsEntry("debe", "40.00")
                 .containsEntry("haber", "0.00")
                 .containsEntry("moneda", "BOB");

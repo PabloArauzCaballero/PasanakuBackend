@@ -1,0 +1,12 @@
+  pedir OTP POST /usuarios/verificaciones/correo X-Request-Id=6dd8b947-03a5-40aa-9400-e3e2a1bc403f Idempotency-Key=e4e83b70-0ec8-4805-849e-d78b7ea715fe
+    pedido: {"correo": "<enmascarado>"}
+    -> 202 {"verificacionId": "3576c0c4-6ac0-4a7a-8957-0cb267d40460", "destinoEnmascarado": "<enmascarado>", "expiraEn": "2026-12-11T14:25:32.122692Z"}
+  confirmar OTP POST /usuarios/verificaciones/correo/3576c0c4-6ac0-4a7a-8957-0cb267d40460/confirmacion X-Request-Id=30b210b1-32d8-4549-85d2-6b83ffb7ab1b
+    pedido: {"correo": "<enmascarado>", "codigo": "<enmascarado>"}
+    -> 200 {"verificada": true, "onboardingIncompleto": false, "borrador": null}
+PUT borrador via proxy por ruta (:8080) · sin Authorization: 200 www-authenticate=None cuerpo=b'{"correo":"borrador.24bc44@ejemplo.invalid","telefonoE164":n'
+PUT borrador via proxy por ruta (:8080) · Bearer inservible: 200 www-authenticate=None cuerpo=b'{"correo":"borrador.24bc44@ejemplo.invalid","telefonoE164":n'
+PUT borrador directo a kyc (:8094) · sin Authorization: 200 www-authenticate=None cuerpo=b'{"correo":"borrador.24bc44@ejemplo.invalid","telefonoE164":n'
+PUT borrador directo a kyc (:8094) · Bearer inservible: 200 www-authenticate=None cuerpo=b'{"correo":"borrador.24bc44@ejemplo.invalid","telefonoE164":n'
+PUT borrador directo a identidad (:8081) · sin Authorization: 401 www-authenticate=Bearer cuerpo=b''
+PUT borrador directo a identidad (:8081) · Bearer inservible: 401 www-authenticate=Bearer error="invalid_token", error_description="An error occurred while attempting to decode the Jwt: Malformed token", error_uri="https://tools.ietf.org/html/rfc6750#section-3.1" cuerpo=b''

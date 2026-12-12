@@ -44,7 +44,7 @@ class CU24EntregaConReposicionTest extends BaseDeEventosDeAsientos {
         for (var linea : List.of(
                 new String[] {"POZO_GRUPO", "1000.00", "0.00"},
                 new String[] {"DESEMBOLSO_CONFIRMADO", "0.00", "900.00"},
-                new String[] {"RESERVA_RESPALDO", "0.00", "100.00"})) {
+                new String[] {"FONDO_DE_GARANTIA", "0.00", "100.00"})) {
             ps.addObject()
                     .put("cuenta", linea[0])
                     .put("debe", linea[1])
@@ -55,7 +55,7 @@ class CU24EntregaConReposicionTest extends BaseDeEventosDeAsientos {
                 UUID.randomUUID(),
                 "entregas.desembolso_acreditado",
                 JSON.createObjectNode().set("asiento", asiento));
-        BigDecimal reservaAntes = saldoDe("RESERVA_RESPALDO");
+        BigDecimal reservaAntes = saldoDe("FONDO_DE_GARANTIA");
 
         var primera = procesar(e);
         var segunda = procesar(e);
@@ -68,9 +68,9 @@ class CU24EntregaConReposicionTest extends BaseDeEventosDeAsientos {
                 primera.asientoId().orElseThrow());
         assertThat(f.get(0).toString()).isEqualTo("1000.00").isEqualTo(f.get(1).toString());
         assertThat(((Number) f.get(2)).intValue()).isEqualTo(3);
-        assertThat(saldoDe("RESERVA_RESPALDO").subtract(reservaAntes)).isEqualByComparingTo("100.00");
+        assertThat(saldoDe("FONDO_DE_GARANTIA").subtract(reservaAntes)).isEqualByComparingTo("100.00");
         System.out.println("ASIENTO | entrega con deuda cubierta por el fondo | debe=" + f.get(0) + " haber=" + f.get(1)
                 + " lineas=" + f.get(2) + " | consumido 2 veces -> asientos=" + 1 + " | reserva del fondo +"
-                + saldoDe("RESERVA_RESPALDO").subtract(reservaAntes));
+                + saldoDe("FONDO_DE_GARANTIA").subtract(reservaAntes));
     }
 }

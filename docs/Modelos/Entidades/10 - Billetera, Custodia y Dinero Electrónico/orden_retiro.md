@@ -37,6 +37,7 @@ append_only: false
 | `mfa_verificado` | BOOLEAN | — | no | — |
 | `requiere_doble_aprobacion` | BOOLEAN | — | no | — |
 | `ventana_enfriamiento_hasta` | TIMESTAMPTZ | — | sí | NULL |
+| `motivo_retencion` | VARCHAR(40) | — | sí | NULL |
 | `cotizacion_id` | UUID | — | sí | NULL, polimorfica |
 | `referencia_proveedor` | VARCHAR(80) | UQ | sí | UQ, NULL |
 | `clave_idempotencia` | VARCHAR(100) | — | no | — |

@@ -48,7 +48,7 @@ class CU68AdmisionTest extends BaseDeCU68 {
     }
 
     private java.util.List<bo.aportaya.grupos.dominio.DecisionDeIngreso> historial() {
-        return transaccion.execute(tx -> admision.historial(solicitud, backoffice));
+        return transaccion.execute(tx -> admision.historial(solicitud, backoffice, "10.0.0.8"));
     }
 
     private Entrada propuesta(String decision, int revision) {
@@ -136,7 +136,7 @@ class CU68AdmisionTest extends BaseDeCU68 {
         var ajeno = sesion(fixtura.usuario(), "ORGANIZADOR");
         assertThatThrownBy(() -> transaccion.execute(tx -> admision.proponer(propuesta("ACEPTAR", 0), ajeno)))
                 .isInstanceOf(ErrorDeNegocio.class);
-        assertThatThrownBy(() -> transaccion.execute(tx -> admision.historial(solicitud, ajeno)))
+        assertThatThrownBy(() -> transaccion.execute(tx -> admision.historial(solicitud, ajeno, "10.0.0.8")))
                 .isInstanceOf(ErrorDeNegocio.class);
     }
 
@@ -150,9 +150,9 @@ class CU68AdmisionTest extends BaseDeCU68 {
         // Los que SI: backoffice (ADMIN_PLATAFORMA) y el administrador de ESTE grupo.
         var adminPlataforma = sesion(fixtura.usuario(), "ADMIN_PLATAFORMA");
         java.util.List<bo.aportaya.grupos.dominio.DecisionDeIngreso> delBackoffice =
-                transaccion.execute(tx -> admision.historial(solicitud, adminPlataforma));
+                transaccion.execute(tx -> admision.historial(solicitud, adminPlataforma, "10.0.0.8"));
         java.util.List<bo.aportaya.grupos.dominio.DecisionDeIngreso> delAdministrador =
-                transaccion.execute(tx -> admision.historial(solicitud, administrador));
+                transaccion.execute(tx -> admision.historial(solicitud, administrador, "10.0.0.8"));
         assertThat(delBackoffice).hasSize(1);
         assertThat(delAdministrador).hasSize(1);
 
@@ -171,7 +171,7 @@ class CU68AdmisionTest extends BaseDeCU68 {
         var tesoreria = sesion(fixtura.usuario(), "TESORERIA");
 
         for (var tercero : java.util.List.of(soporte, participanteAjeno, administradorAjeno, tesoreria)) {
-            assertThatThrownBy(() -> transaccion.execute(tx -> admision.historial(solicitud, tercero)))
+            assertThatThrownBy(() -> transaccion.execute(tx -> admision.historial(solicitud, tercero, "10.0.0.8")))
                     .as("rol %s", tercero.rol())
                     .isInstanceOf(ErrorDeNegocio.class);
         }

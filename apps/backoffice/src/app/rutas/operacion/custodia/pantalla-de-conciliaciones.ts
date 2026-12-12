@@ -61,7 +61,7 @@ const EXPORTABLES: ColumnaExportable<ConciliacionEnLista>[] = [
           <div class="cerrar"><ap-boton variante="fantasma" icono="cerrar" (pulsado)="formularioAbierto.set(false)">{{ t.formulario.cerrar }}</ap-boton></div>
         </section>
       }
-      <ap-listado-por-cursor [titulo]="t.historial" [columnas]="COLUMNAS" [fuente]="l" [exportables]="EXPORTABLES" [identidad]="identidad" [ayudaDeBusqueda]="t.ayudaBusqueda" [textoVacio]="t.vacio" [explicacionVacio]="t.explicacionVacio" [textoDenegado]="t.denegado" nombreDeRegistros="conciliaciones" nombreDeRegistro="conciliación">
+      <ap-listado-por-cursor [exportable]="true" [titulo]="t.historial" [columnas]="COLUMNAS" [fuente]="l" [exportables]="EXPORTABLES" [identidad]="identidad" [ayudaDeBusqueda]="t.ayudaBusqueda" [textoVacio]="t.vacio" [explicacionVacio]="t.explicacionVacio" [textoDenegado]="t.denegado" nombreDeRegistros="conciliaciones" nombreDeRegistro="conciliación">
         <ng-template #celda let-r let-columna="columna">
           @switch (columna.clave) {
             @case ('fecha') { <span class="dia">{{ dia(r.fecha) }}</span> }

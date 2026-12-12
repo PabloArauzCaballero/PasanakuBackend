@@ -9,6 +9,8 @@ import 'contexto_de_error.dart';
 
 export 'contexto_de_error.dart';
 
+export 'error_de_red.dart';
+
 export 'errores_catalogados.dart' show campoDelDetalle;
 
 const Map<String, String> _catalogo = {
@@ -49,8 +51,6 @@ const Map<String, String> _catalogo = {
   'AP-CU04-08': 'No pudimos mantener tu sesión. Volvé a entrar.',
   'AP-CU04-09':
       'No pudimos enviar el código al correo verificado. Esperá un minuto y volvé a pedirlo.',
-  // CU-13 · el saldo. Con TEST real, la cuenta que la app consulta no existe (422) y se leía como falla del servidor.
-  'AP-CU13-01': 'Tu billetera todavía no está activa.',
   // CU-20 · crear grupo: rechazos de negocio explicables, no «algo salió mal» (carril H3, TEST real).
   'AP-CU20-01':
       'Todavía no hay una tarifa vigente para crear grupos. Probá más adelante.',
@@ -65,7 +65,6 @@ const Map<String, String> _catalogo = {
   // CU-69 · invitar y unirse por enlace: los códigos y su significado están en grupos.yaml.
   'AP-CU69-01': 'Ya no hay cupos libres en este grupo.',
   'AP-CU69-03': 'Esa persona ya forma parte del grupo.',
-  'AP-CU69-04': 'Ya reenviaste esta invitación demasiadas veces.',
   'AP-CU69-05':
       'Esta invitación ya no es válida: pudo vencer, usarse o ser revocada por quien te invitó.',
   'AP-CU69-07':
@@ -119,6 +118,11 @@ String mensajeDe(
       _ => null,
     };
     if (mensajeCorreo != null) return mensajeCorreo;
+  }
+  if (contexto == ContextoErrorApi.subidaDeExpediente &&
+      codigo == 'AP-CU01-08') {
+    return 'Esta verificación ya se resolvió y tus fotos anteriores no se '
+        'reemplazan. Si hace falta rehacerla, iniciá una verificación nueva.';
   }
   if (contexto == ContextoErrorApi.registro && codigo == 'AP-CU01-11') {
     return 'Confirmá el código de correo antes de crear la cuenta.';
@@ -182,19 +186,4 @@ class ErrorDeApi implements Exception, ErrorPresentable {
 
   @override
   String toString() => 'ErrorDeApi($codigo, $estado, traza $trazaId)';
-}
-
-class ErrorDeRed implements Exception, ErrorPresentable {
-  @override
-  String get mensaje =>
-      'No hay conexión. Te mostramos lo último que vimos; para operar hace falta señal.';
-
-  @override
-  String? get trazaId => null;
-
-  @override
-  bool get sinConexion => true;
-
-  @override
-  String toString() => 'ErrorDeRed';
 }

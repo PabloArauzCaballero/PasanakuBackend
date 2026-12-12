@@ -1,0 +1,21 @@
+$ ./gradlew :servicios:nucleo-financiero:integrationTest --tests '*CU10*'  (BUILD SUCCESSFUL)
+CU10AcreditacionSistemaTest tests=4 fallos=0 errores=0
+CU10AsientoEspejoTest tests=6 fallos=0 errores=0
+CU10BandejaDeRecargasTest tests=5 fallos=0 errores=0
+CU10ConcurrenciaTest tests=1 fallos=0 errores=0
+CU10ConsultaConcurrenciaTest tests=6 fallos=0 errores=0
+CU10ConsultaDeRecargaTest tests=4 fallos=0 errores=0
+CU10CotizacionTest tests=11 fallos=0 errores=0
+CU10DiscrepanciaTest tests=8 fallos=0 errores=0
+CU10ExpiracionTest tests=5 fallos=0 errores=0
+CU10ForzarConsultaTest tests=4 fallos=0 errores=0
+CU10IdempotenciaTest tests=6 fallos=0 errores=0
+CU10ProveedorTest tests=6 fallos=0 errores=0
+CU10QrDinamicoTest tests=6 fallos=0 errores=0
+CU10RechazosTest tests=10 fallos=0 errores=0
+CU10ServidorRealTest tests=8 fallos=0 errores=0
+CU10SimulacionEscenariosTest tests=10 fallos=0 errores=0
+CU10SimulacionSaldoMaximoTest tests=1 fallos=0 errores=0
+   - Dada una recarga que dejaría el saldo por encima del máximo · Cuando se solicita · Entonces se rechaza AP-CU10-02 ANTES de cobrar: sin orden, sin pedirle nada al banco y sin acreditación parcial
+CU10Test tests=14 fallos=0 errores=0
+TOTAL CU10*: 115

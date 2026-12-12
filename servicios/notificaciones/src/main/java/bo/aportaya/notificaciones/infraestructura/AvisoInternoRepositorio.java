@@ -96,4 +96,43 @@ public class AvisoInternoRepositorio {
         record.store();
         return record;
     }
+
+    /**
+     * Crea el aviso UNA sola vez por {@code clave} (regla 91.1.4). Lo decide el indice unico parcial
+     * {@code uq_aviso_interno_clave}, no un SELECT previo: entre el SELECT y el INSERT entra el duplicado.
+     * Con la clave ya usada devuelve el aviso original y no escribe nada.
+     */
+    public AvisoInternoRecord crearUnaVez(
+            DSLContext dsl,
+            String clave,
+            UUID usuarioId,
+            String rolDestinatario,
+            String titulo,
+            String mensaje,
+            String tipo,
+            String enlace,
+            OffsetDateTime ahora) {
+        AvisoInternoRecord record = dsl.newRecord(AVISO_INTERNO);
+        record.setId(UUID.randomUUID());
+        record.setUsuarioId(usuarioId);
+        record.setRolDestinatario(rolDestinatario);
+        record.setTitulo(titulo);
+        record.setMensaje(mensaje);
+        record.setTipo(tipo);
+        record.setEnlace(enlace);
+        record.setCreadoEn(ahora != null ? ahora : OffsetDateTime.now());
+        record.setClaveIdempotencia(clave);
+        int filas = dsl.insertInto(AVISO_INTERNO)
+                .set(record)
+                .onConflict(AVISO_INTERNO.CLAVE_IDEMPOTENCIA)
+                .where(AVISO_INTERNO.CLAVE_IDEMPOTENCIA.isNotNull())
+                .doNothing()
+                .execute();
+        if (filas == 1) {
+            return record;
+        }
+        return dsl.selectFrom(AVISO_INTERNO)
+                .where(AVISO_INTERNO.CLAVE_IDEMPOTENCIA.eq(clave))
+                .fetchOne();
+    }
 }

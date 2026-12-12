@@ -25,4 +25,4 @@
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
 | H2.S1.M1 | H7.S5.M2: inventario exhaustivo de lecturas sin rastro | tabla de 30 filas con helper a reutilizar | `evidencia/H7.S5.M2-inventario-sin-rastro.md` | HECHO |
-| H2.S1.M2 | Resto de las filas del encargo (H3.S1.M4, H12, H14, H16.S1.M2, H17.S7.M3, planes de octubre) | cada una HECHO o con simulación 65 | corrida contra el stack local | A MEDIAS |
+| H2.S1.M2 | Resto de las filas del encargo (H3.S1.M4, H12, H14, H16.S1.M2, H17.S7.M3, planes de octubre) | cada una HECHO o con simulación 65 | corrida contra el stack local | A MEDIAS — dec11 lote12: de las filas de origen cerraron H3.S1.M4, H12.S1.M2, H14.S1.M4, H14.S1.M5 y H16.S1.M2 (HECHO con evidencia en `docs/trabajo/2026-12-10-dec11-lote12/evidencia/`); sigue abierta H14.S1.M1 (F10–F13 y F20–F21 dependen de decisiones de negocio) y las filas H12.S1.M4, H6.S1.M3, H6.S2.M3 y H17.S7.M3 pertenecen a otras sesiones. Se cierra cuando cierren sus orígenes. |

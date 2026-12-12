@@ -26,7 +26,7 @@ const ESTADO: Record<Webhook['ultimoEstado'], string> = { ok: 'Entregado', error
         @if (carga().tipo !== 'sin-fuente') { <ap-boton acciones variante="fantasma" icono="recarga" [deshabilitado]="webhooks.isLoading()" (pulsado)="webhooks.reload()">Actualizar</ap-boton> }
       </ap-cabecera-de-pagina>
       <ap-cifras-de-sistemas etiqueta="Resumen de webhooks" [cifras]="cifras()" [carga]="carga()" />
-      <ap-listado [titulo]="t.titulo" [columnas]="columnas" [listado]="listado" [carga]="carga()" ayudaDeBusqueda="Busca por origen, dirección o estado de la última entrega." [exportables]="exportables" nombreDeRegistros="webhooks" [textoVacio]="t.vacio" explicacionVacio="Cuando se configure un webhook, aparece acá con su última entrega." (reintentar)="webhooks.reload()">
+      <ap-listado [exportable]="true" [titulo]="t.titulo" [columnas]="columnas" [listado]="listado" [carga]="carga()" ayudaDeBusqueda="Busca por origen, dirección o estado de la última entrega." [exportables]="exportables" nombreDeRegistros="webhooks" [textoVacio]="t.vacio" explicacionVacio="Cuando se configure un webhook, aparece acá con su última entrega." (reintentar)="webhooks.reload()">
         <ng-template #celda let-f let-c="columna">
           @switch (c.clave) {
             @case ('ultimoEstado') { <ap-chip-estado [tono]="f.ultimoEstado === 'ok' ? 'ok' : 'error'">{{ estadoDe(f) }}</ap-chip-estado> }

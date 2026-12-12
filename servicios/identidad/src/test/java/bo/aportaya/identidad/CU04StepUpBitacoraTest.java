@@ -40,7 +40,7 @@ class CU04StepUpBitacoraTest extends EscenarioDeCU134 {
     @BeforeAll
     static void armarStepUp() {
         var factor = mock(DesafioDeFactor.class);
-        when(factor.emitir(any(), any())).thenReturn(UUID.randomUUID());
+        when(factor.emitir(any(), any())).thenAnswer(i -> UUID.randomUUID());
         when(factor.validar(any(), any(), eq(CODIGO))).thenReturn(true);
         var accesos = mock(AccesoRepositorio.class);
         when(accesos.factorActivo(any(), any())).thenReturn(Optional.of("TOTP"));
@@ -52,7 +52,10 @@ class CU04StepUpBitacoraTest extends EscenarioDeCU134 {
                 new Outbox("identidad"),
                 Duration.ofMinutes(5),
                 "aportaya-nucleo-financiero",
-                Duration.ofHours(24));
+                Duration.ofHours(24),
+                new bo.aportaya.identidad.infraestructura.DesafiosDeStepUpRepositorio(),
+                bo.aportaya.plataforma.dominio.Reloj.delSistema(),
+                org.mockito.Mockito.mock(bo.aportaya.identidad.infraestructura.CorreoDeAccesoRepositorio.class));
     }
 
     @Test

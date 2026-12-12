@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.aportes.CU74PuntualidadDelGrupoTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-10T15:19:58.884Z" hostname="vm" time="1.19">
+  <properties/>
+  <testcase name="limite: pagada el DIA del vencimiento es puntual; un dia despues NO; ambas quedan resueltas" classname="bo.aportaya.aportes.CU74PuntualidadDelGrupoTest" time="0.227"/>
+  <testcase name="limite: un grupo sin cuotas (o inexistente) es una respuesta valida: lista vacia, no error" classname="bo.aportaya.aportes.CU74PuntualidadDelGrupoTest" time="0.075"/>
+  <testcase name="correcto: una cuota PAGADA antes de vencer es puntual y, resuelta, el grupo queda resuelto" classname="bo.aportaya.aportes.CU74PuntualidadDelGrupoTest" time="0.156"/>
+  <testcase name="limite: pendiente, en mora o pagada a medias dejan el grupo SIN resolver y no son puntuales; condonada, exonerada y cubierta por el fondo estan resueltas pero NO son puntuales; la anulada no existe" classname="bo.aportaya.aportes.CU74PuntualidadDelGrupoTest" time="0.567"/>
+  <testcase name="invalido: cualquier identidad que no sea SERVICIO_TRANSPARENCIA se rechaza sin leer" classname="bo.aportaya.aportes.CU74PuntualidadDelGrupoTest" time="0.161"/>
+  <system-out><![CDATA[2026-12-10 15:19:59.228 [kafka-3] WARN  o.apache.kafka.clients.NetworkClient [app=aportes traza=sin-traza cu= usr=] - [Consumer clientId=consumer-aportes-compensacion-3, groupId=aportes-compensacion] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-10 15:19:59.231 [kafka-3] WARN  o.apache.kafka.clients.NetworkClient [app=aportes traza=sin-traza cu= usr=] - [Consumer clientId=consumer-aportes-compensacion-3, groupId=aportes-compensacion] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-10 15:19:59.235 [kafka-1] WARN  o.apache.kafka.clients.NetworkClient [app=aportes traza=sin-traza cu= usr=] - [Consumer clientId=consumer-aportes-periodo-abierto-1, groupId=aportes-periodo-abierto] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-10 15:19:59.235 [kafka-1] WARN  o.apache.kafka.clients.NetworkClient [app=aportes traza=sin-traza cu= usr=] - [Consumer clientId=consumer-aportes-periodo-abierto-1, groupId=aportes-periodo-abierto] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-10 15:19:59.390 [kafka-2] WARN  o.apache.kafka.clients.NetworkClient [app=aportes traza=sin-traza cu= usr=] - [Consumer clientId=consumer-aportes-reversas-2, groupId=aportes-reversas] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-10 15:19:59.390 [kafka-2] WARN  o.apache.kafka.clients.NetworkClient [app=aportes traza=sin-traza cu= usr=] - [Consumer clientId=consumer-aportes-reversas-2, groupId=aportes-reversas] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-10 15:19:59.639 [kafka-4] WARN  o.apache.kafka.clients.NetworkClient [app=aportes traza=sin-traza cu= usr=] - [Consumer clientId=consumer-aportes-grupo-iniciado-4, groupId=aportes-grupo-iniciado] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-10 15:19:59.640 [kafka-4] WARN  o.apache.kafka.clients.NetworkClient [app=aportes traza=sin-traza cu= usr=] - [Consumer clientId=consumer-aportes-grupo-iniciado-4, groupId=aportes-grupo-iniciado] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-10 15:19:59.778 [lector-de-revocaciones] WARN  o.apache.kafka.clients.NetworkClient [app=aportes traza=sin-traza cu= usr=] - [Consumer clientId=aportes-revocaciones-16280cfe-6971-44bc-8456-c58d9bba483f, groupId=null] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-10 15:19:59.778 [lector-de-revocaciones] WARN  o.apache.kafka.clients.NetworkClient [app=aportes traza=sin-traza cu= usr=] - [Consumer clientId=aportes-revocaciones-16280cfe-6971-44bc-8456-c58d9bba483f, groupId=null] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

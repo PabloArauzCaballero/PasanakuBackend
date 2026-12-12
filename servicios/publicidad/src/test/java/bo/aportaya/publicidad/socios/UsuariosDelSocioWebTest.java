@@ -110,12 +110,12 @@ class UsuariosDelSocioWebTest {
     @Test
     @DisplayName("listar 200; de otro socio 404; cambiar rol del último ADMIN 409 AP-CU145-04; revocar 200 REVOCADO")
     void listarCambiarRevocar() throws Exception {
-        when(cu145.listar(eq(SOCIO), any(), eq(false))).thenReturn(List.of(vinculo("ADMIN", "ACTIVO")));
+        when(cu145.listar(eq(SOCIO), any(), eq(false), any())).thenReturn(List.of(vinculo("ADMIN", "ACTIVO")));
         mvc.perform(get("/socios/" + SOCIO + "/usuarios").with(Sesiones.como("ANUNCIANTE", "PORTAL_SOCIO")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.items[0].rol").value("ADMIN"));
         UUID otro = UUID.randomUUID();
-        when(cu145.listar(eq(otro), any(), eq(false))).thenThrow(ErrorDeSocio.noEncontrado());
+        when(cu145.listar(eq(otro), any(), eq(false), any())).thenThrow(ErrorDeSocio.noEncontrado());
         mvc.perform(get("/socios/" + otro + "/usuarios").with(Sesiones.como("ANUNCIANTE", "PORTAL_SOCIO")))
                 .andExpect(status().isNotFound());
         when(cu145.cambiarRol(eq(SOCIO), eq(REP), eq("VENTAS"), any(), eq(false)))

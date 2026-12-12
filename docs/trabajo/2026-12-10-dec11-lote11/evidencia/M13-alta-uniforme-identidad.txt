@@ -1,0 +1,19 @@
+<testsuite name="bo.aportaya.identidad.CU01CuentaYaExisteTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-10T23:15:25.268Z" hostname="vm" time="20.391">
+  PASS/CASE correcto · Dado un correo que ya tiene cuenta · Cuando otra persona se registra con ese correo · Entonces recibe la respuesta de un alta libre y el du
+  PASS/CASE tiempo · el alta con un dato registrado y la de un dato libre tardan lo mismo, dentro de 250 ms
+  PASS/CASE invalido · Dado que kyc no responde · Cuando el documento llega, entonces AP-CU01-13 igual que con un documento libre (no se adivina el dato)
+  PASS/CASE correcto · Dado un telefono que ya tiene cuenta · Cuando otra persona se registra con ese telefono · Entonces recibe la respuesta de un alta libre, no
+  PASS/CASE invalido · Las mismas validaciones corren con el dato ya registrado: una clave rechazada o un contrato sin aceptar fallan igual que con un dato libre,
+  PASS/CASE correcto · Dado un documento que ya tiene cuenta · Cuando otra persona se registra con ese documento · Entonces recibe la respuesta de un alta libre y
+  PASS/CASE limite · Dado un dueño al que ya se le avisó el tope del día · Cuando se insiste con su teléfono · Entonces no recibe más avisos y la respuesta es la 
+MEDICION F1.L4.M13 alta · libre ms=[634, 610, 612, 609, 613] media=615.6 · registrado ms=[612, 611, 610, 610, 610] media=610.6 · diferencia=5.0
+<testsuite name="bo.aportaya.identidad.CU01DocumentoEnKycTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-10T23:15:45.664Z" hostname="vm" time="0.806">
+  PASS/CASE compensacion · otra alta gana el documento entre la pregunta y el registro: la cuenta queda INCOMPLETO_KYC
+  PASS/CASE rechaza: kyc no responde antes de escribir: AP-CU01-13 y no queda ni cuenta ni evento
+  PASS/CASE Dado un alta con documento · Cuando se registra · Entonces la cuenta queda PENDIENTE_VERIFICACION y el documento queda registrado en kyc
+  PASS/CASE compensacion · kyc cae DESPUES de crear la cuenta: se reintenta una vez y la cuenta vuelve a INCOMPLETO_KYC
+  PASS/CASE F1.L4.M13 · un documento que ya tiene otra cuenta recibe la respuesta de un alta libre (sin AP-CU01-03): no se crea nada ni se reenvia nada a kyc
+<testsuite name="bo.aportaya.identidad.CU01VerificacionCorreoTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-10T23:15:46.483Z" hostname="vm" time="20.985">
+  PASS/CASE F1.L4.M13 · límite · Dado un dueño al que ya se le avisó el tope del día · Cuando alguien insiste · Entonces no recibe más avisos y la respuesta de qu
+  PASS/CASE F1.L4.M13 · Dado un correo que ya tiene cuenta · Cuando se pide el código para ese correo · Entonces la respuesta es la de un correo libre (mismo esta
+  PASS/CASE Dado un correo al que ya se le emitió un código de verificación · Cuando se confirma con un código incorrecto y después con el correcto · Entonces el 

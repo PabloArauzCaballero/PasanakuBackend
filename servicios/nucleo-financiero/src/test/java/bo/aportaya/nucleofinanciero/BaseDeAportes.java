@@ -62,7 +62,8 @@ abstract class BaseDeAportes extends BaseDeBilletera {
                 (logica, moneda) -> Optional.ofNullable(mapeo.get(logica + "." + moneda.name())),
                 new CuentasDeSistemaRepositorio(),
                 new Outbox("nucleo_financiero"),
-                Reloj.delSistema());
+                Reloj.delSistema(),
+                puente);
     }
 
     /** Todo lo que un aporte necesita: el participante con su billetera, la obligacion real y la billetera de SU grupo. */

@@ -1,0 +1,1 @@
+aportes :test + :integrationTest (regresion completa, tras el cambio en CU21CobrarAporte): 402 pruebas, 0 fallos, BUILD SUCCESSFUL in 2m 8s

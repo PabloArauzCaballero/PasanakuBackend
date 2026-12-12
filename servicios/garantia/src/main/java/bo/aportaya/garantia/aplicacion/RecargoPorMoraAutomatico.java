@@ -92,7 +92,7 @@ public class RecargoPorMoraAutomatico {
                                     "monto", recargo.monto().toString(),
                                     "moneda", recargo.monto().moneda().name(),
                                     "topado", Boolean.toString(recargo.topado()),
-                                    "asiento", Map.of("partidas", recargo.asiento())),
+                                    "asiento", recargo.comoCarga(deuda.get().id(), false)),
                             correlationId));
             return Resultado.APLICADO;
         });
@@ -129,7 +129,7 @@ public class RecargoPorMoraAutomatico {
                                     "descargoId", descargoId.toString(),
                                     "monto", monto.toString(),
                                     "moneda", monto.moneda().name(),
-                                    "asiento", Map.of("partidas", anulacion.contraAsiento())),
+                                    "asiento", anulacion.comoCarga(deuda.id(), true)),
                             correlationId));
             return Resultado.ANULADO;
         });

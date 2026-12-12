@@ -1,0 +1,42 @@
+package bo.aportaya.garantia.dominio.puertos;
+
+import bo.aportaya.plataforma.dominio.Dinero;
+import java.util.Optional;
+import java.util.UUID;
+
+/**
+ * El saldo y los dias de mora de una obligacion, segun su dueno ({@code aportes}, regla 98.1.1): el cliente que declara un
+ * incumplimiento ya no los afirma (dec9 lote5, H3.S1.M1). Se pregunta FUERA de la transaccion (regla 96.3.4).
+ *
+ * <p>Regla del consumidor: lo que no sea un 200 entendible o un 404 es {@link Resultado#sinRespuesta()} y quien declara
+ * falla cerrado (503) sin abrir el expediente. "No pude saber el saldo" jamas se lee como "el saldo es cero".
+ */
+@FunctionalInterface
+public interface ObligacionesEnMora {
+
+    record Lectura(
+            UUID obligacionId,
+            UUID grupoId,
+            UUID periodoId,
+            UUID cupoId,
+            UUID participanteId,
+            Dinero saldoPendiente,
+            int diasMora) {}
+
+    /** Una lectura, la certeza de que la obligacion no existe, o la falta de respuesta del dueno. */
+    record Resultado(Optional<Lectura> lectura, boolean inexistente) {
+        public static Resultado de(Lectura lectura) {
+            return new Resultado(Optional.of(lectura), false);
+        }
+
+        public static Resultado noExiste() {
+            return new Resultado(Optional.empty(), true);
+        }
+
+        public static Resultado sinRespuesta() {
+            return new Resultado(Optional.empty(), false);
+        }
+    }
+
+    Resultado de(UUID obligacionId);
+}

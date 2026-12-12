@@ -15,8 +15,8 @@ const VIEWPORTS = [
 const TEMAS = ['light', 'dark'] as const
 
 const PANTALLAS = [
-  { nombre: 'tablero', ruta: '/tablero', permisos: ['RETIRO_APROBAR', 'RECLAMO_VER', 'CUMPLIMIENTO_ALERTAS'], titulo: /^Tablero$/ },
-  { nombre: 'operacion-retiros', ruta: '/operacion/retiros', permisos: ['RETIRO_APROBAR'], titulo: /Retiros en revisión/ },
+  { nombre: 'tablero', ruta: '/tablero', permisos: ['RECARGA_VER', 'RECLAMO_VER', 'CUMPLIMIENTO_ALERTAS'], titulo: /^Tablero$/ },
+  { nombre: 'operacion-recargas', ruta: '/operacion/recargas', permisos: ['RECARGA_VER'], titulo: /Recargas de saldo/ },
   { nombre: 'cumplimiento-alertas', ruta: '/cumplimiento/alertas', permisos: ['CUMPLIMIENTO_ALERTAS'], titulo: /Alertas de monitoreo/ },
   { nombre: 'contabilidad-periodo', ruta: '/contabilidad', permisos: ['CONTABILIDAD_ERP_REPORTES'], titulo: /Períodos contables|período/i },
   { nombre: 'configuracion-tarifario', ruta: '/configuracion/tarifario', permisos: ['TARIFARIO_PUBLICAR'], titulo: /Historial del tarifario/ },

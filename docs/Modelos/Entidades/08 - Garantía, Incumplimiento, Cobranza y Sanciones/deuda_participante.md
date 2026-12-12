@@ -56,12 +56,11 @@ append_only: false
 | --- | --- | :-: | --- |
 | [[abono_recuperacion]] | `deuda_id` | 08 | [[abono_recuperacion.deuda_id → deuda_participante]] |
 | [[castigo_deuda]] | `deuda_id` | 08 | [[castigo_deuda.deuda_id → deuda_participante]] |
-| [[ejecucion_aval]] | `deuda_id` | 08 | [[ejecucion_aval.deuda_id → deuda_participante]] |
 | [[subrogacion]] | `deuda_id` | 08 | [[subrogacion.deuda_id → deuda_participante]] |
 
 ## Entidades vecinas
 
-[[abono_recuperacion]] · [[castigo_deuda]] · [[cobertura_incumplimiento]] · [[ejecucion_aval]] · [[grupo]] · [[participante]] · [[registro_incumplimiento]] · [[subrogacion]] · [[usuario]]
+[[abono_recuperacion]] · [[castigo_deuda]] · [[cobertura_incumplimiento]] · [[grupo]] · [[participante]] · [[registro_incumplimiento]] · [[subrogacion]] · [[usuario]]
 
 ## Notas del modelo
 

@@ -1,5 +1,6 @@
 package bo.aportaya.cumplimiento.web;
 
+import bo.aportaya.cumplimiento.aplicacion.CU02ConfirmarSegundaRevision;
 import bo.aportaya.cumplimiento.aplicacion.CU02ElevarDiligencia;
 import bo.aportaya.cumplimiento.aplicacion.CU03DeclararPep;
 import bo.aportaya.cumplimiento.aplicacion.CU05AceptarContrato;
@@ -35,6 +36,7 @@ import org.springframework.http.ResponseEntity;
 final class AdhesionController {
 
     private final CU02ElevarDiligencia cu02;
+    private final CU02ConfirmarSegundaRevision cu02Segunda;
     private final CU03DeclararPep cu03;
     private final CU05AceptarContrato cu05;
     private final CU05ConsultarContratosVigentes vigentes;
@@ -51,12 +53,14 @@ final class AdhesionController {
 
     AdhesionController(
             CU02ElevarDiligencia cu02,
+            CU02ConfirmarSegundaRevision cu02Segunda,
             CU03DeclararPep cu03,
             CU05AceptarContrato cu05,
             CU05ConsultarContratosVigentes vigentes,
             SesionDeLaPeticion sesion,
             HttpServletRequest peticion) {
         this.cu02 = cu02;
+        this.cu02Segunda = cu02Segunda;
         this.cu03 = cu03;
         this.cu05 = cu05;
         this.vigentes = vigentes;
@@ -163,11 +167,19 @@ final class AdhesionController {
                         new ClaveIdempotencia(idempotencyKey.toString()),
                         usuarioId,
                         cuerpo.getNivelDestino().getValue(),
-                        cuerpo.getDocumentos().stream().map(d -> d.getTipo()).toList(),
-                        cuerpo.getAprobadaPor(),
-                        Optional.ofNullable(cuerpo.getSegundaRevisionPor())),
+                        cuerpo.getDocumentos().stream().map(d -> d.getTipo()).toList()),
                 sesion.actual());
+        return ResponseEntity.status(HttpStatus.CREATED).body(aSalida(salida));
+    }
 
+    // R-UIF-10: la segunda revision del PEP la da otra persona; las dos firmas salen del token.
+    ResponseEntity<SalidaDiligencia> confirmarSegundaRevision(UUID diligenciaId) {
+        Traza.marcarCasoDeUso("CU-02", diligenciaId.toString());
+        var salida = cu02Segunda.ejecutar(diligenciaId, sesion.actual());
+        return ResponseEntity.ok(aSalida(salida));
+    }
+
+    private static SalidaDiligencia aSalida(CU02ElevarDiligencia.SalidaDiligencia salida) {
         var respuesta = new SalidaDiligencia();
         respuesta.setDiligenciaId(salida.diligenciaId());
         respuesta.setEstado(SalidaDiligencia.EstadoEnum.fromValue(salida.estado()));
@@ -182,6 +194,6 @@ final class AdhesionController {
                     return limite;
                 })
                 .toList());
-        return ResponseEntity.status(HttpStatus.CREATED).body(respuesta);
+        return respuesta;
     }
 }

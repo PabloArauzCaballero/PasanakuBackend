@@ -16,6 +16,7 @@ export 'package:aportaya_cliente_identidad/src/api/default_api.dart';
 export 'package:aportaya_cliente_identidad/src/api/invitaciones_api.dart';
 export 'package:aportaya_cliente_identidad/src/api/participantes_api.dart';
 export 'package:aportaya_cliente_identidad/src/api/roles_api.dart';
+export 'package:aportaya_cliente_identidad/src/api/tutoriales_api.dart';
 
 export 'package:aportaya_cliente_identidad/src/model/archivo_del_expediente.dart';
 export 'package:aportaya_cliente_identidad/src/model/borrador_onboarding.dart';
@@ -78,6 +79,7 @@ export 'package:aportaya_cliente_identidad/src/model/fecha_expiracion_documento.
 export 'package:aportaya_cliente_identidad/src/model/ficha_de_participante.dart';
 export 'package:aportaya_cliente_identidad/src/model/fila_de_acceso.dart';
 export 'package:aportaya_cliente_identidad/src/model/hito_de_medida.dart';
+export 'package:aportaya_cliente_identidad/src/model/ligadura_de_retiro.dart';
 export 'package:aportaya_cliente_identidad/src/model/limite_aplicable.dart';
 export 'package:aportaya_cliente_identidad/src/model/medida_vigente.dart';
 export 'package:aportaya_cliente_identidad/src/model/mi_perfil.dart';
@@ -87,6 +89,7 @@ export 'package:aportaya_cliente_identidad/src/model/pagina_de_accesos.dart';
 export 'package:aportaya_cliente_identidad/src/model/pagina_de_participantes.dart';
 export 'package:aportaya_cliente_identidad/src/model/participante_resumen.dart';
 export 'package:aportaya_cliente_identidad/src/model/permiso_catalogo.dart';
+export 'package:aportaya_cliente_identidad/src/model/progreso_de_tutorial.dart';
 export 'package:aportaya_cliente_identidad/src/model/rol_catalogo.dart';
 export 'package:aportaya_cliente_identidad/src/model/salida_asignacion_de_rol.dart';
 export 'package:aportaya_cliente_identidad/src/model/salida_autenticacion.dart';

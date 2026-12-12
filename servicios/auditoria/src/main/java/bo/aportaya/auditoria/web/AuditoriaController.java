@@ -119,7 +119,16 @@ public class AuditoriaController implements AuditoriaApi {
             OffsetDateTime antesDe,
             UUID antesDeId) {
         PaginaDeBitacora pagina = bitacoraCasoDeUso.listar(
-                entidad, accion, actorUsuarioId, desde, hasta, limite, antesDe, antesDeId, sesion.actual());
+                entidad,
+                accion,
+                actorUsuarioId,
+                desde,
+                hasta,
+                limite,
+                antesDe,
+                antesDeId,
+                sesion.actual(),
+                OrigenDeLaPeticion.ip());
         return ResponseEntity.ok(pagina);
     }
 
@@ -127,7 +136,7 @@ public class AuditoriaController implements AuditoriaApi {
     @Permiso("AUDITORIA_LEER")
     public ResponseEntity<EventoBitacora> consultarEventoBitacora(UUID id) {
         return bitacoraCasoDeUso
-                .buscarPorId(id, sesion.actual())
+                .buscarPorId(id, sesion.actual(), OrigenDeLaPeticion.ip())
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }

@@ -1,0 +1,6 @@
+PUT borrador via proxy por ruta (:8080) · sin Authorization: 200 www-authenticate=None cuerpo=b'{"correo":"borrador.24bc44@ejemplo.invalid","telefonoE164":n'
+PUT borrador via proxy por ruta (:8080) · Bearer inservible: 200 www-authenticate=None cuerpo=b'{"correo":"borrador.24bc44@ejemplo.invalid","telefonoE164":n'
+PUT borrador directo a kyc (:8094) · sin Authorization: 200 www-authenticate=None cuerpo=b'{"correo":"borrador.24bc44@ejemplo.invalid","telefonoE164":n'
+PUT borrador directo a kyc (:8094) · Bearer inservible: 200 www-authenticate=None cuerpo=b'{"correo":"borrador.24bc44@ejemplo.invalid","telefonoE164":n'
+PUT borrador directo a identidad (:8081) · sin Authorization: 401 www-authenticate=Bearer cuerpo=b''
+PUT borrador directo a identidad (:8081) · Bearer inservible: 401 www-authenticate=Bearer error="invalid_token", error_description="An error occurred while att

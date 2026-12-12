@@ -30,7 +30,7 @@ import { textosSistemas } from '../textos'
       </ap-cabecera-de-pagina>
       <p class="nota">{{ t.nota }} <a class="enlace" routerLink="/tablero/catalogo-de-datos">Ver cada tabla en el Catálogo de datos</a>.</p>
       <ap-cifras-de-sistemas etiqueta="Resumen de la base" [cifras]="cifras()" [carga]="carga()" />
-      <ap-listado [titulo]="t.titulo" [columnas]="columnas" [listado]="listado" [carga]="carga()" ayudaDeBusqueda="Busca por esquema, servicio dueño o lo que guarda." [exportables]="exportables" nombreDeRegistros="esquemas" [textoVacio]="t.vacio" explicacionVacio="Ningún esquema coincide con la búsqueda o el filtro." (reintentar)="recargar()">
+      <ap-listado [exportable]="true" [titulo]="t.titulo" [columnas]="columnas" [listado]="listado" [carga]="carga()" ayudaDeBusqueda="Busca por esquema, servicio dueño o lo que guarda." [exportables]="exportables" nombreDeRegistros="esquemas" [textoVacio]="t.vacio" explicacionVacio="Ningún esquema coincide con la búsqueda o el filtro." (reintentar)="recargar()">
         <ng-template #celda let-f let-c="columna">
           @switch (c.clave) {
             @case ('esquema') { <a class="enlace-mono" [routerLink]="'/tablero/catalogo-de-datos'" [queryParams]="{ esquema: f.esquema }" [attr.aria-label]="'Ver las tablas del esquema ' + f.esquema + ' en el Catálogo de datos'">{{ f.esquema }}</a> }

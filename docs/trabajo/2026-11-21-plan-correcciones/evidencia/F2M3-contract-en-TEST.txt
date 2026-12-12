@@ -1,0 +1,30 @@
+# F2.M3 contract aplicado en TEST (autodespliegue de test 63f1ed6, 2026-12-10). Respaldo previo restaurado y comparado: respaldo_previo_pase919_20261210T2347Z.dump, 496 tablas y 25338 filas idénticas.
+## Antes (columnas a quitar, filas con dato): 0 en las seis; tablas: politica_cobertura 1 fila de configuración, las otras nueve vacías
+NOTICE:  F2.M3 contract entregas.fondeo_entrega.cobertura_respaldo_id: columna quitada
+NOTICE:  F2.M3 contract entregas.fondeo_entrega.monto_cubierto_empresa: columna quitada
+NOTICE:  F2.M3 contract garantia.aval_participante: 0 filas (se borran)
+NOTICE:  F2.M3 contract garantia.aval_participante: eliminada
+NOTICE:  F2.M3 contract garantia.capacidad_respaldo: 0 filas (se borran)
+NOTICE:  F2.M3 contract garantia.capacidad_respaldo: eliminada
+NOTICE:  F2.M3 contract garantia.cobertura_respaldo: 0 filas (se borran)
+NOTICE:  F2.M3 contract garantia.cobertura_respaldo: eliminada
+NOTICE:  F2.M3 contract garantia.cobertura_respaldo_linea: 0 filas (se borran)
+NOTICE:  F2.M3 contract garantia.cobertura_respaldo_linea: eliminada
+NOTICE:  F2.M3 contract garantia.ejecucion_aval: 0 filas (se borran)
+NOTICE:  F2.M3 contract garantia.ejecucion_aval: eliminada
+NOTICE:  F2.M3 contract garantia.fondo_garantia.politica_cobertura_id: columna quitada
+NOTICE:  F2.M3 contract garantia.movimiento_reserva: 0 filas (se borran)
+NOTICE:  F2.M3 contract garantia.movimiento_reserva: eliminada
+NOTICE:  F2.M3 contract garantia.plan_contingencia: 0 filas (se borran)
+NOTICE:  F2.M3 contract garantia.plan_contingencia: eliminada
+NOTICE:  F2.M3 contract garantia.politica_cobertura.exige_aval_previo: columna quitada
+NOTICE:  F2.M3 contract garantia.politica_cobertura: 1 filas (se borran)
+NOTICE:  F2.M3 contract garantia.politica_cobertura: eliminada
+NOTICE:  F2.M3 contract garantia.recuperacion_respaldo: 0 filas (se borran)
+NOTICE:  F2.M3 contract garantia.recuperacion_respaldo: eliminada
+NOTICE:  F2.M3 contract garantia.reserva_respaldo: 0 filas (se borran)
+NOTICE:  F2.M3 contract garantia.reserva_respaldo: eliminada
+NOTICE:  F2.M3 contract grupos.configuracion_grupo.requiere_avalista: columna quitada
+NOTICE:  F2.M3 contract identidad.referencia_personal.acepta_ser_avalista: columna quitada
+## Después
+tablas del respaldo que quedan: 0

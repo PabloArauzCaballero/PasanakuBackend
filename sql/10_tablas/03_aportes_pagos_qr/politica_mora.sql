@@ -14,8 +14,13 @@ CREATE TABLE IF NOT EXISTS aportes.politica_mora (
   aplica_automatico                  BOOLEAN DEFAULT FALSE NOT NULL,
   vigente_desde                      TIMESTAMPTZ NOT NULL,
   CONSTRAINT pk_politica_mora PRIMARY KEY (id),
-  CONSTRAINT ck_politica_mora_tipo_recargo CHECK (tipo_recargo IN ('DIARIO_COMPUESTO', 'FIJO', 'PORCENTUAL'))
+  CONSTRAINT ck_politica_mora_tipo_recargo CHECK (tipo_recargo IN ('FIJO', 'PORCENTUAL'))
 );
+
+-- Evolucion: CHECK ESTRECHADO (ver CK_ESTRECHADOS en modelo.py). El ADD revalida
+-- las filas existentes: falla si queda alguna con un valor retirado, sin tocar el CHECK viejo.
+ALTER TABLE aportes.politica_mora DROP CONSTRAINT IF EXISTS ck_politica_mora_tipo_recargo,
+  ADD CONSTRAINT ck_politica_mora_tipo_recargo CHECK (tipo_recargo IN ('FIJO', 'PORCENTUAL'));
 
 COMMENT ON TABLE aportes.politica_mora IS 'Módulo 03 — Aportes, Pagos QR y Conciliación. Las reglas de recargo por atraso: cuántos días de gracia, qué tipo de recargo, cuánto, con qué tope, y a partir de cuántos días se considera mora grave o incumplimiento.';
 COMMENT ON COLUMN aportes.politica_mora.id IS 'Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.';

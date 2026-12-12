@@ -78,7 +78,21 @@ entity "verificacion_kyc" as kyc {
   vigente_hasta : DATE <<NULL>>
 }
 
+entity "foto_expediente" as foto {
+  * id : UUID <<PK>>
+  --
+  # verificacion_id : UUID <<FK>>
+  usuario_id : UUID <<IDX, ref. logica a identidad.usuario (98.1.1)>>
+  cara : VARCHAR(20) <<CK: ANVERSO|REVERSO|SELFIE|PERFIL_IZQUIERDO|PERFIL_DERECHO>>
+  clave_objeto : VARCHAR(255) <<clave de objeto del archivo (ADR-034), nunca una URL>>
+  hash_sha256 : CHAR(64) <<hash del archivo guardado>>
+  tipo_contenido : VARCHAR(40)
+  tamano_bytes : INTEGER <<CK: > 0>>
+  capturada_en : TIMESTAMPTZ
+}
+
 docid ||--o{ kyc : "sustenta"
+kyc ||--o{ foto : "tiene como evidencia"
 
 note bottom of docid
   numero_cifrado usa cifrado a nivel de columna

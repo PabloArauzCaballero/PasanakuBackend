@@ -1,0 +1,15 @@
+--- parametros, evidencia D34 (b)
+      codigo      |   unidad   
+------------------+------------
+ TASA_DE_RECARGO  | PORCENTAJE
+ TOPE_DEL_RECARGO | PORCENTAJE
+(2 rows)
+
+--- TASA_DE_RECARGO = 3 (correcto-limite)
+--- TASA_DE_RECARGO = 3.000001 (invalido)
+ERROR:  R-GRP-22: la tasa de recargo por mora no puede pasar de 3 por ciento mensual (art. 409 del Codigo Civil)
+CONTEXT:  PL/pgSQL function fn_tar_version_parametro_coherente() line 7 at RAISE
+--- TOPE_DEL_RECARGO = 100 (correcto-limite)
+--- TOPE_DEL_RECARGO = 100.01 (invalido)
+ERROR:  R-GRP-22: el tope del recargo no puede pasar de la cuota (art. 534 del Codigo Civil)
+CONTEXT:  PL/pgSQL function fn_tar_version_parametro_coherente() line 10 at RAISE

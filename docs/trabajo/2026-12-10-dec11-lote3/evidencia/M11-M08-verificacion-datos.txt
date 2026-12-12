@@ -1,0 +1,46 @@
+# Consultas de verificacion (97.7.4) sobre la base con sql/aplicar.sql + sembrar.sql aplicados DOS veces
+$ sembrar.sql (2a corrida): ya hecha en el paso previo; conteo estable:
+ pares 
+-------
+     6
+(1 row)
+
+-- huerfanos (FK a permiso):
+ huerfanos 
+-----------
+         0
+(1 row)
+
+-- duplicados (a,b):
+ duplicados 
+------------
+          0
+(1 row)
+
+-- orden canonico violado:
+ fuera_de_orden 
+----------------
+              0
+(1 row)
+
+-- politicas por operacion (8 tablas):
+       relname       |                                                                         string_agg                                                                         
+---------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------
+ aceptacion_contrato | pol_aceptacion_contrato_titular_del:d, pol_aceptacion_contrato_titular_ins:a, pol_aceptacion_contrato_titular_sel:r, pol_aceptacion_contrato_titular_upd:w
+ asignacion_rol      | pol_asignacion_rol_titular_del:d, pol_asignacion_rol_titular_ins:a, pol_asignacion_rol_titular_sel:r, pol_asignacion_rol_titular_upd:w
+ factor_mfa          | pol_factor_mfa_titular_del:d, pol_factor_mfa_titular_ins:a, pol_factor_mfa_titular_sel:r, pol_factor_mfa_titular_upd:w
+ perfil_financiero   | pol_perfil_financiero_titular_del:d, pol_perfil_financiero_titular_ins:a, pol_perfil_financiero_titular_sel:r, pol_perfil_financiero_titular_upd:w
+ reputacion_usuario  | pol_reputacion_usuario_titular_del:d, pol_reputacion_usuario_titular_ins:a, pol_reputacion_usuario_titular_sel:r, pol_reputacion_usuario_titular_upd:w
+ token_verificacion  | pol_token_verificacion_titular_del:d, pol_token_verificacion_titular_ins:a, pol_token_verificacion_titular_sel:r, pol_token_verificacion_titular_upd:w
+ usuario             | pol_usuario_titular_del:d, pol_usuario_titular_ins:a, pol_usuario_titular_sel:r, pol_usuario_titular_upd:w
+ verificacion_kyc    | pol_verificacion_kyc_titular_del:d, pol_verificacion_kyc_titular_ins:a, pol_verificacion_kyc_titular_sel:r, pol_verificacion_kyc_titular_upd:w
+(8 rows)
+
+-- politica FOR ALL residual (solo la de calificacion_turno: politica propia de grupos, fuera del alcance de M08):
+ for_all_residual 
+------------------
+                1
+(1 row)
+
+-- EsquemaAlDiaRepositorioTest (verificacion de deriva jOOQ <-> base, 97.2):
+servicios/identidad/build/test-results/integrationTest/TEST-bo.aportaya.identidad.EsquemaAlDiaRepositorioTest.xml tests="2" skipped="0" failures="0" errors="0"

@@ -45,11 +45,9 @@ const CATALOGO: Readonly<Record<string, string>> = {
   'AP-CU90-07': 'Faltan datos de la decisión. Elegí el resultado y escribí el motivo.',
   'AP-CU90-08': 'La postulación cambió mientras la mirabas. Actualizá el expediente y revisá la última decisión antes de repetir.',
   'AP-CU69-05': 'Esa invitación ya no es válida.',
-  'AP-CU11-10': 'No podés resolver un retiro que pediste vos. Lo tiene que resolver otra persona con permiso.',
   'AP-CU14-02': 'Quien autoriza un reverso no puede ejecutarlo. Es otra persona.',
   'AP-CU52-03': 'Un reclamo favorable no se cierra sin registrar la reparación.',
   // Carril B · bandejas y acciones de los contratos de carril A (textos propuestos por cada lote; el código sale del YAML).
-  'AP-CU11-11': 'Esta orden ya no está en revisión: otra persona la resolvió primero. No se hizo nada de más.',
   'AP-CU11-14': 'No pudimos seguir la bandeja desde donde estaba. Volvé a la primera página.',
   'AP-CU52-05': 'Ese reclamo no existe. Actualizá la bandeja.',
   'AP-CU52-06': 'Este reclamo ya tiene otra respuesta registrada. Actualizá la bandeja.',
@@ -115,9 +113,13 @@ export function mensajeDe(codigo: string | undefined, estado: number): string {
   }
 }
 
-/** Vencido el plazo de espera: para una escritura NO se sabe si llegó, y el texto lo dice. */
-export function mensajeDeTiempoAgotado(escritura: boolean): string {
-  return escritura
+/**
+ * Vencido el plazo de espera: para una escritura NO se sabe si llegó, y el texto lo dice.
+ * «Si la repetís, no se duplica» solo se afirma si la petición llevó clave de idempotencia (F1.L6.M11).
+ */
+export function mensajeDeTiempoAgotado(escritura: boolean, conClave = false): string {
+  if (!escritura) return 'La respuesta tardó demasiado. Probá de nuevo en un momento.'
+  return conClave
     ? 'La respuesta tardó demasiado y no sabemos si la operación quedó registrada. Antes de repetirla, revisá su estado: si la repetís igual, no se duplica.'
-    : 'La respuesta tardó demasiado. Probá de nuevo en un momento.'
+    : 'La respuesta tardó demasiado y no sabemos si la operación quedó registrada. Antes de repetirla, revisá su estado: repetirla podría duplicarla.'
 }

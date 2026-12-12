@@ -21,6 +21,18 @@ public interface ExpedienteEnKyc {
     boolean documentoDisponible(String hashNumero, String lugarExpedicion, UUID exceptoUsuarioId);
 
     /**
+     * F1.L4.M13: lo mismo que {@link #documentoDisponible} y, si el documento es de otra persona, quien es (solo para
+     * avisarle por su canal verificado; nunca se le dice a quien intenta el alta). Por defecto no conoce al titular.
+     */
+    default DisponibilidadDelDocumento consultarDocumento(
+            String hashNumero, String lugarExpedicion, UUID exceptoUsuarioId) {
+        return new DisponibilidadDelDocumento(
+                documentoDisponible(hashNumero, lugarExpedicion, exceptoUsuarioId), Optional.empty());
+    }
+
+    record DisponibilidadDelDocumento(boolean libre, Optional<UUID> titularId) {}
+
+    /**
      * Reenvia el documento del alta (AMB-F11). Idempotente por persona: repetirlo con el mismo documento devuelve la
      * misma verificacion sin escribir nada nuevo.
      */

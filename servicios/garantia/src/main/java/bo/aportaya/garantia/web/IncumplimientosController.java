@@ -1,12 +1,16 @@
 package bo.aportaya.garantia.web;
 
+import bo.aportaya.garantia.aplicacion.AdministradorDelGrupo;
 import bo.aportaya.garantia.aplicacion.ApelacionDelDescargo;
 import bo.aportaya.garantia.aplicacion.CU25DeclararIncumplimiento;
 import bo.aportaya.garantia.aplicacion.CU27RestringirDeudor;
 import bo.aportaya.garantia.aplicacion.CU66ReemplazarParticipante;
+import bo.aportaya.garantia.aplicacion.ConsultarAtrasosDelGrupo;
 import bo.aportaya.garantia.aplicacion.ConsultarExpediente;
+import bo.aportaya.garantia.aplicacion.DeclararConLaObligacionDeSuDueno;
 import bo.aportaya.garantia.aplicacion.ReclamosEnCurso;
 import bo.aportaya.garantia.web.generado.IncumplimientosApi;
+import bo.aportaya.garantia.web.generado.modelo.AtrasosDelGrupo;
 import bo.aportaya.garantia.web.generado.modelo.EntradaApelacion;
 import bo.aportaya.garantia.web.generado.modelo.EntradaDeclaracion;
 import bo.aportaya.garantia.web.generado.modelo.EntradaDescargo;
@@ -35,17 +39,12 @@ import bo.aportaya.plataforma.web.traza.Traza;
 import java.time.Duration;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 
-/**
- * Las paginas de {@code /incumplimientos}: el debido proceso completo.
- *
- * <p>Declarar, descargar, resolver y recien despues cubrir o ejecutar el aval son pasos
- * separados **porque el orden es el debido proceso**: cubrir antes de vencer el plazo de
- * descargo seria sancionar a alguien que todavia no fue oido.
- */
+/** Las paginas de {@code /incumplimientos}: el debido proceso (declarar, descargar, resolver y recien despues cubrir). */
 @RestController
 public class IncumplimientosController implements IncumplimientosApi {
 
@@ -55,7 +54,10 @@ public class IncumplimientosController implements IncumplimientosApi {
     private final CU27RestringirDeudor cu27;
     private final CU66ReemplazarParticipante cu66;
     private final ReclamosEnCurso reclamos;
+    private final DeclararConLaObligacionDeSuDueno declarador;
     private final SesionDeLaPeticion sesion;
+    private final AdministradorDelGrupo administrador;
+    private final ObjectProvider<ConsultarAtrasosDelGrupo> atrasos;
 
     public IncumplimientosController(
             CU25DeclararIncumplimiento cu25,
@@ -64,7 +66,10 @@ public class IncumplimientosController implements IncumplimientosApi {
             CU27RestringirDeudor cu27,
             CU66ReemplazarParticipante cu66,
             ReclamosEnCurso reclamos,
-            SesionDeLaPeticion sesion) {
+            SesionDeLaPeticion sesion,
+            ObjectProvider<ConsultarAtrasosDelGrupo> atrasos,
+            DeclararConLaObligacionDeSuDueno declarador,
+            AdministradorDelGrupo administrador) {
         this.cu25 = cu25;
         this.lectura = lectura;
         this.apelacion = apelacion;
@@ -72,33 +77,25 @@ public class IncumplimientosController implements IncumplimientosApi {
         this.cu66 = cu66;
         this.reclamos = reclamos;
         this.sesion = sesion;
+        this.atrasos = atrasos;
+        this.declarador = declarador;
+        this.administrador = administrador;
     }
 
     @Override
-    @Permiso("GRUPO_ADMINISTRAR")
+    @Permiso("SERVICIO_TRANSPARENCIA")
+    public ResponseEntity<AtrasosDelGrupo> consultarAtrasosDelGrupo(UUID grupoId) {
+        return ResponseEntity.ok(VistaDeAtrasos.de(atrasos, grupoId, sesion.comoServicio("SERVICIO_TRANSPARENCIA")));
+    }
+
+    @Override
+    @Permiso("SERVICIO_GARANTIA")
     public ResponseEntity<SalidaDeclaracion> declararIncumplimiento(UUID idempotencyKey, EntradaDeclaracion cuerpo) {
         Traza.marcarCasoDeUso("CU-25", cuerpo.getCodigoExpediente());
 
-        var salida = cu25.declarar(
-                new CU25DeclararIncumplimiento.EntradaDeclaracion(
-                        cuerpo.getCodigoExpediente(),
-                        cuerpo.getUsuarioId(),
-                        cuerpo.getParticipanteId(),
-                        cuerpo.getGrupoId(),
-                        cuerpo.getPeriodoId(),
-                        cuerpo.getCupoId(),
-                        cuerpo.getObligacionId(),
-                        cuerpo.getTipo().getValue(),
-                        cuerpo.getSeveridad().getValue(),
-                        cuerpo.getOrigenDeteccion().getValue(),
-                        MapeoDeGarantia.dinero(cuerpo.getMontoInvolucrado()),
-                        cuerpo.getDiasMora(),
-                        Boolean.TRUE.equals(cuerpo.getAfectoALaEntrega()),
-                        cuerpo.getTipoDeEvidencia().getValue(),
-                        cuerpo.getDescripcionDeLaEvidencia(),
-                        cuerpo.getUrlDeLaEvidencia(),
-                        cuerpo.getHashDeLaEvidencia()),
-                sesion.actual());
+        // dec9 lote5 (H3.S1.M1, garantia 5.0.0): el monto involucrado y los dias de mora los afirma aportes, no el
+        // cliente.
+        var salida = declarador.declarar(MapeoDeDeclaracion.de(cuerpo), sesion.actual());
 
         var respuesta = new SalidaDeclaracion();
         respuesta.setExpedienteId(salida.expedienteId());
@@ -135,7 +132,7 @@ public class IncumplimientosController implements IncumplimientosApi {
     @Permiso("INCUMPLIMIENTO_RESOLVER")
     public ResponseEntity<PaginaDeDescargosPendientes> listarDescargosPendientes(Integer pagina, Integer limite) {
         Traza.marcarCasoDeUso("CU-25", "descargos-pendientes");
-        var resultado = lectura.pendientes(pagina, limite, sesion.actual());
+        var resultado = lectura.pendientes(pagina, limite, sesion.actual(), OrigenDeLaPeticion.ip());
         var salida = new PaginaDeDescargosPendientes();
         salida.setPagina(pagina);
         salida.setLimite(limite);
@@ -158,7 +155,7 @@ public class IncumplimientosController implements IncumplimientosApi {
     @Permiso("INCUMPLIMIENTO_RESOLVER")
     public ResponseEntity<VistaDeExpediente> consultarExpediente(UUID expedienteId) {
         Traza.marcarCasoDeUso("CU-25", expedienteId.toString());
-        var v = lectura.expediente(expedienteId, sesion.actual());
+        var v = lectura.expediente(expedienteId, sesion.actual(), OrigenDeLaPeticion.ip());
         var salida = new VistaDeExpediente(
                 v.expedienteId(),
                 v.codigoExpediente(),
@@ -248,7 +245,7 @@ public class IncumplimientosController implements IncumplimientosApi {
     }
 
     @Override
-    @Permiso("GRUPO_ADMINISTRAR")
+    @Permiso("SERVICIO_GARANTIA")
     public ResponseEntity<SalidaRestriccion> restringirDeudor(UUID expedienteId, EntradaRestriccion cuerpo) {
         Traza.marcarCasoDeUso("CU-27", expedienteId.toString());
 
@@ -276,6 +273,8 @@ public class IncumplimientosController implements IncumplimientosApi {
     @Permiso("GRUPO_ADMINISTRAR")
     public ResponseEntity<SalidaReemplazo> proponerReemplazo(UUID expedienteId, EntradaReemplazo cuerpo) {
         Traza.marcarCasoDeUso("CU-66", expedienteId.toString());
+        // F1.L2.M01 (BOLA): el permiso global dice que el rol administra ALGUN grupo; el expediente es de UN grupo.
+        administrador.exigirDelExpediente(expedienteId, sesion.actual());
 
         var salida = cu66.proponer(
                 new CU66ReemplazarParticipante.EntradaReemplazo(

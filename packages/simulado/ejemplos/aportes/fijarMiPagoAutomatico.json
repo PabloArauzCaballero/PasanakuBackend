@@ -1,0 +1,54 @@
+{
+  "servicio": "aportes",
+  "operacion": "fijarMiPagoAutomatico",
+  "metodo": "put",
+  "ruta": "/aportes/participantes/{participanteId}/pago-automatico",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "participanteId": "800720a9-4f2f-4a8d-8f28-5a24cf369b36",
+        "activo": true
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "participanteId": "800720a9-4f2f-4a8d-8f28-5a24cf369b36",
+        "activo": false
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "participanteId": "800720a9-4f2f-4a8d-8f28-5a24cf369b36",
+        "activo": true
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "participanteId": "800720a9-4f2f-4a8d-8f28-5a24cf369b36",
+        "activo": true
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU21-07",
+        "mensaje": "No verificable",
+        "detalle": {},
+        "trazaId": "traza-fijarMiPagoAutomatico-rechazo"
+      }
+    }
+  }
+}

@@ -354,7 +354,6 @@ package "Calendario y Turnos" {
     - fechaEntregaPrevista: Date
     - estado: EstadoPeriodo
     - montoObjetivo: Decimal
-    - montoRecaudado: Decimal
     - cuposMorosos: Integer
     --
     + abrir()
@@ -864,7 +863,6 @@ entity "periodo" as periodo {
   estado : VARCHAR(15) <<CK, IDX>>
   monto_objetivo : DECIMAL(14,2) <<CK: >= 0>>
   moneda : CHAR(3) <<NULL>>
-  monto_recaudado : DECIMAL(14,2) <<CK: >= 0>>
   cupos_morosos : SMALLINT
   cuotas_confirmadas : SMALLINT <<NULL>>
   cuotas_confirmadas_en : TIMESTAMPTZ <<NULL>>

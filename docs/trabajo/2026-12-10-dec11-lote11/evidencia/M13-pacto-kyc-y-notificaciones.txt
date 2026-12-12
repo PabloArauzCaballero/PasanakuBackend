@@ -1,0 +1,40 @@
+<testsuite name="bo.aportaya.kyc.CUDocumentosDelAltaTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-10T23:29:24.784Z" hostname="vm" time="0.422">
+  CASO invalido: el indice UNIQUE rechaza el duplicado aunque el lugar sea nulo (pasaporte)
+  CASO disponibilidad: libre, ocupado por otro, y la cuenta que se retoma no choca con su propio documento
+  CASO limite: el reintento con el mismo documento devuelve la misma verificacion y no escribe nada nuevo
+  CASO invalido: quien ya tiene expediente no abre otro con un documento distinto (AP-CU01-12)
+  CASO correcto: el documento del alta abre UNA verificacion BASICO EN_REVISION, con su aviso, tal como llego
+  CASO invalido: el documento de OTRA persona es AP-CU01-03 campo documento y no se escribe nada
+  CASO F1.L4.M13 · disponibilidad con titular: el ocupado dice quien lo tiene, el libre y el propio no
+<testsuite name="bo.aportaya.kyc.web.KycControllerWebTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-10T23:28:43.258Z" hostname="vm" time="5.48">
+  CASO rechaza: sin token es 401 (operacion 0)
+  CASO rechaza: sin token es 401 (operacion 1)
+  CASO rechaza: sin token es 401 (operacion 2)
+  CASO rechaza: sin token es 401 (operacion 3)
+  CASO disponibilidad: un hash que no es SHA-256 hex es 400 y no llega al caso de uso
+  CASO disponibilidad: identidad pregunta por el hash y recibe solo si/no
+  CASO rechaza: cualquier sesion que no sea SERVICIO_IDENTIDAD es 403 (operacion 0)
+  CASO rechaza: cualquier sesion que no sea SERVICIO_IDENTIDAD es 403 (operacion 1)
+  CASO rechaza: cualquier sesion que no sea SERVICIO_IDENTIDAD es 403 (operacion 2)
+  CASO rechaza: cualquier sesion que no sea SERVICIO_IDENTIDAD es 403 (operacion 3)
+  CASO borrador: devuelve el borrador vigente y el documento sin numero; el correo viaja en el cuerpo
+  CASO borrador: sin borrador ni documento la respuesta es un objeto vacio, no un 404
+  CASO disponibilidad: libre trae titularId nulo
+  CASO borrador: eliminar es 204, tambien cuando no habia nada
+  CASO alta: 201 cuando abre la verificacion, 200 con la misma en el reintento, 422 AP-CU01-03 si es de otro
+<testsuite name="bo.aportaya.identidad.infraestructura.clientes.KycPorHttpTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-10T23:21:53.169Z" hostname="vm" tim
+  CASO correcto · disponibilidad: lo que kyc contesta, con el hash y la cuenta que se retoma
+  CASO invalido · 500 o cuerpo ilegible de kyc: AP-CU01-13, nunca un 500 hacia quien llama
+  CASO F1.L4.M13 · invalido · kyc responde 500: AP-CU01-13, nunca un titular inventado
+  CASO correcto · registrar el documento: firma SERVICIO_IDENTIDAD, clave = la persona, y el numero no viaja
+  CASO invalido · kyc caido (nadie escucha): AP-CU01-13 en cada operacion
+  CASO F1.L4.M13 · limite · un kyc anterior (sin titularId) sigue funcionando: ocupado, titular desconocido
+  CASO limite · 422 AP-CU01-03 de kyc sale como el MISMO AP-CU01-03 campo documento del alta
+  CASO F1.L4.M13 · correcto · disponibilidad ocupada trae el titular para avisarle; libre no
+<testsuite name="bo.aportaya.notificaciones.CU80AvisoDeAccesoTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-10T23:18:21.066Z" hostname="vm" time="9.513">
+  CASO F1.L4.M13 · Dado el aviso «alguien intentó abrir una cuenta con tus datos» para su dueño con correo verificado · Cuando notificaciones lo consume · Entonces el dueño reci
+  CASO Dado un aviso de acceso de operador pedido por identidad para un destinatario con correo verificado · Cuando notificaciones lo consume · Entonces el destinatario tiene en
+  CASO Dado un aviso de acceso para un destinatario sin correo verificado · Cuando notificaciones lo consume · Entonces no se crea la notificación y queda el rastro de que no sa
+  CASO Dado el mismo aviso de acceso entregado dos veces · Cuando notificaciones lo consume otra vez · Entonces no se crea una segunda notificación
+  CASO rechaza un aviso de acceso de otra versión, de otro canal o sin destinatarios, sin darlo por consumido
+  CASO F1.L4.M13 · inválido · un tipo notificable fuera de los dos conocidos se rechaza sin consumir

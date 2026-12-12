@@ -1,0 +1,18 @@
+aportes              con= 19 huecos=  0
+auditoria            con=  9 huecos=  0
+conversaciones       con= 21 huecos=  0
+cumplimiento         con= 14 huecos=  0
+entregas             con= 12 huecos=  0
+erp                  con= 11 huecos=  0
+garantia             con= 15 huecos=  0
+grupos               con= 25 huecos=  0
+identidad            con= 37 huecos=  0
+inversiones          con=  9 huecos=  0
+kyc                  con= 10 huecos=  0
+notificaciones       con=  2 huecos=  0
+nucleo-financiero    con= 26 huecos=  0
+organizador          con=  5 huecos=  2
+publicidad           con= 50 huecos=  0
+tarifas              con= 10 huecos=  0
+transparencia        con= 12 huecos=  0
+TOTAL con=287 huecos=2

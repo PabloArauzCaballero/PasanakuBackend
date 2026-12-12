@@ -1,0 +1,2 @@
+<testsuite name="bo.aportaya.grupos.dominio.EntropiaDeParticipantesTest" tests="7" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.grupos.dominio.DesempateSorteadoTest" tests="5" skipped="0" failures="0" errors="0"

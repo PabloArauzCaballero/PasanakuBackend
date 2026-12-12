@@ -280,10 +280,10 @@ final class FixturaDeGrupos {
                 """
                 INSERT INTO grupos.periodo
                     (id, grupo_id, numero, fecha_inicio, fecha_limite_pago, fecha_fin_gracia,
-                     fecha_entrega_prevista, estado, monto_objetivo, monto_recaudado, cupos_morosos)
+                     fecha_entrega_prevista, estado, monto_objetivo, cupos_morosos)
                 VALUES (?, ?, ?, CURRENT_DATE + (? * 30), CURRENT_DATE + (? * 30) + 5,
                         CURRENT_DATE + (? * 30) + 8, CURRENT_DATE + (? * 30) + 10,
-                        'ABIERTO', ?, 0.00, 0)
+                        'ABIERTO', ?, 0)
                 """,
                 id,
                 grupoId,

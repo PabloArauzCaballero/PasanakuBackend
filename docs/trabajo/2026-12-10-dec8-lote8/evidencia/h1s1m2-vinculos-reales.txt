@@ -1,0 +1,2 @@
+testsuite name="bo.aportaya.grupos.CU69CanjeTest" tests="9" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.auditoria.AutorizacionNegativaTest" tests="3" skipped="0" failures="0" errors="0"

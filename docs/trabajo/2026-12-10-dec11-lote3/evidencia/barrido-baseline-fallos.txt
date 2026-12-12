@@ -1,0 +1,51 @@
+BorradorOnboardingRepositorioTest > invalido · kyc caido: el codigo queda confirmado y la cuenta incompleta vuelve sin documento (degradacion declarada) FAILED
+BorradorOnboardingRepositorioTest > limite · cuenta incompleta con documento en kyc: tipo, lugar y vencimiento, sin numero, y sigue la actividad FAILED
+BorradorOnboardingRepositorioTest > resolverResultado · usuario con estado INCOMPLETO_KYC devuelve onboardingIncompleto=true FAILED
+CU01AltaSinDocumentoTest > fuera de orden · un aviso sobre una cuenta que no esta INCOMPLETO_KYC no la toca (precondicion en el UPDATE) FAILED
+CU01Test > Dado un usuario que ya tiene cuenta ACTIVA en BOB · Cuando intenta abrir otra cuenta USUARIO en BOB · Entonces la operación falla por violación de unicidad (R-BIL-04) FAILED
+CU01Test > rechaza por R-AUD-04 FAILED
+CU01Test > rechaza por R-BIL-04 FAILED
+CU04CuentaNoHabilitadaTest > Dado un interno con un bloqueo_cuenta vigente · Cuando un operador lo desbloquea · Entonces el login ya no ve un bloqueo vigente · Y queda registrado quién lo liberó FAILED
+CU04RechazosTest > rechaza por R-BIL-09 FAILED
+CU04RechazosTest > rechaza por R-SEG-01 FAILED
+CU04RechazosTest > rechaza por R-SEG-02 FAILED
+CU04RechazosTest > rechaza por R-SEG-10 FAILED
+CU04Test > Dado un operador · Cuando se intenta enrolarle un factor de tipo SMS · Entonces la transacción falla por R-SEG-10 · Y para un participante el mismo factor SMS se acepta FAILED
+CU04Test > Dado un retiro que supera el umbral de MFA · Cuando el usuario no completa el desafío · Entonces la orden_retiro no se crea FAILED
+CU08CodigosDeRolVigentesTest > Dado un usuario con un rol vigente · Cuando se piden los codigos de rol · Entonces vienen · Y los de una asignacion revocada no FAILED
+CU08FechaDeNacimientoDeLaBaseTest > Dado un operador del personal interno · Cuando se lo guarda sin fecha de nacimiento · Entonces se acepta como sin dato FAILED
+CU08FechaDeNacimientoDeLaBaseTest > Dado un usuario que no es personal interno · Cuando se intenta guardarlo sin fecha de nacimiento · Entonces la base lo rechaza (R-SEG-18) FAILED
+CU08RechazosTest > rechaza por R-AUD-01 FAILED
+CU08RechazosTest > rechaza por R-AUD-04 FAILED
+CU08RechazosTest > rechaza por R-SEG-07 FAILED
+CU08RechazosTest > rechaza por R-SEG-08 FAILED
+CU08RechazosTest > rechaza por R-SEG-10 FAILED
+CU08Test > Dado un administrador de plataforma · Cuando intenta asignarse a sí mismo un rol · Entonces la restricción ck_asignacion_no_autoasignada lo rechaza (R-SEG-07) FAILED
+CU08Test > Dado un usuario sin factor TOTP · Cuando se le asigna un rol de ámbito GLOBAL · Entonces la asignacion_rol queda escrita y vigente · Y al intentar abrir su sesion la base la rechaza por R-SEG-10 FAILED
+CU09CuentaDeOperadorTest > Dado un operador con una invitación de reinscripción del factor · Cuando la completa con su clave actual y un código del TOTP nuevo · Entonces el factor anterior queda inactivo y el nuevo confirmado · Y todas sus sesiones quedan revocadas FAILED
+CU09CuentaDeOperadorTest > Dado un operador recién dado de alta con una invitación vigente · Cuando abre el enlace, elige una clave válida y confirma su TOTP · Entonces su credencial queda con la clave elegida y requiere_cambio en false · Y el token queda CONSUMIDO y no sirve una segunda vez FAILED
+CU09CuentaDeOperadorTest > Dado una invitación vencida, usada o de otro propósito · Cuando se intenta consultar o completar · Entonces se rechaza con TOKEN_INVALIDO, con el mismo mensaje en los tres casos FAILED
+CU09CuentaDeOperadorTest > rechaza un codigo TOTP incorrecto sin consumir el token y cuenta el intento FAILED
+CU09CuentaDeOperadorTest > rechaza una clave debil sin consumir el token FAILED
+CU09RechazosTest > rechaza por R-AUD-01 FAILED
+CU09RechazosTest > rechaza por R-AUD-04 FAILED
+CU09RechazosTest > rechaza por R-CON-05 FAILED
+CU09RechazosTest > rechaza por R-SEG-02 FAILED
+CU09RechazosTest > rechaza por R-SEG-07 FAILED
+CU09RechazosTest > rechaza por R-SEG-10 FAILED
+CU09RecuperacionDeAccesoTest > Dado un operador que pidió recuperar su clave · Cuando él mismo intenta aprobar la solicitud · Entonces se rechaza con APROBACION_REQUERIDA · Y la base lo rechaza aunque se evite la aplicación (R-SEG-16) FAILED
+CU09RecuperacionDeAccesoTest > rechaza por R-SEG-16 FAILED
+CU134ApelacionTest > rechaza editar la evidencia o el historial del expediente (R-AUD-01) FAILED
+CU134ApelacionTest > rechaza que decida o resuelva la apelacion quien ya actuo, y una segunda apelacion (R-SEG-13, R-SEG-15) FAILED
+CU134EntregaRetenidaTest > rechaza una liberacion sin quien ni fundamento, o antes de la firmeza (R-SEG-17) FAILED
+EsquemaAlDiaRepositorioTest > Las clases generadas de jOOQ dicen exactamente lo que la base tiene FAILED
+EsquemaAlDiaRepositorioTest > Y el gate no es vacuo: una columna que la base tiene de mas se detecta FAILED
+EvidenciaStepUpConsumidaRepositorioTest > doble uso: la misma evidencia en dos replicas se acepta una vez y la tabla tiene una sola fila FAILED
+EvidenciaStepUpConsumidaRepositorioTest > rechaza: la evidencia consumida no se borra ni se renueva (append-only) FAILED
+UsuariosInternosLecturaRepositorioTest > GU-10 · el bloqueo que se ve es el vigente de bloqueo_cuenta; liberado o vencido no se ve FAILED
+UsuariosInternosLecturaRepositorioTest > GU-13 · asignar a un operador un rol de servicio o de grupo se rechaza con AP-CU08-08 y no cambia nada FAILED
+UsuariosInternosLecturaRepositorioTest > GU-17 · el listado pagina por (creadoEn, id) descendente: dos paginas sin repetir ni saltear FAILED
+UsuariosInternosLecturaRepositorioTest > GU-17 · un factor sin confirmar o inactivo no cuenta como segundo factor; uno activo y confirmado si FAILED
+UsuariosInternosRepositorioTest > crear · el alta de un operador con un rol existente termina, empieza sin KYC y con KDF informado FAILED
+UsuariosInternosRepositorioTest > listar · el operador recien dado de alta aparece en la lista de personal interno FAILED
+UsuariosInternosRepositorioTest > nombres · solo un operador interno ACTIVO sale; un cliente, un suspendido y un id inventado no FAILED

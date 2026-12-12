@@ -104,6 +104,40 @@ class CU09RecuperacionConRolRealTest extends BaseDeCuentaDeOperador {
         assertThat(consumidas(jti)).isZero();
     }
 
+    @Test
+    @DisplayName(
+            "rechaza · D9 fila 11: con el rol real, listar la bandeja deja 1 fila de rastro por titular y sin origen no lista")
+    void listarDejaRastro() {
+        UUID titular = operadorConClaveInutilizable("+59176199911");
+        abrirSolicitud(titular);
+        UUID lector = operadorConClaveInutilizable("+59176199912");
+
+        var salida = transaccion.execute(estado -> {
+            dsl.execute("SET LOCAL ROLE svc_identidad");
+            return conConsumoReal.listar("PENDIENTE", 50, null, null, comoOperador(lector), "10.0.0.8");
+        });
+
+        assertThat(salida.getItems()).extracting(s -> s.getUsuarioId()).contains(titular);
+        assertThat(((Number) dsl.fetchValue(
+                                "SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ? AND usuario_afectado_id = ?",
+                                lector,
+                                titular))
+                        .longValue())
+                .isEqualTo(1);
+
+        UUID otro = operadorConClaveInutilizable("+59176199913");
+        assertThatThrownBy(() -> transaccion.execute(estado -> {
+                    dsl.execute("SET LOCAL ROLE svc_identidad");
+                    return conConsumoReal.listar("PENDIENTE", 50, null, null, comoOperador(otro), null);
+                }))
+                .isInstanceOf(IllegalArgumentException.class);
+        assertThat(((Number) dsl.fetchValue(
+                                "SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?",
+                                otro))
+                        .longValue())
+                .isZero();
+    }
+
     private void aprobarComoServicio(UUID solicitud, UUID jti, ContextoSesion ctx) {
         transaccion.execute(estado -> {
             dsl.execute("SET LOCAL ROLE svc_identidad");

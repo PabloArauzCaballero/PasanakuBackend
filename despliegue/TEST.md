@@ -130,6 +130,24 @@ Cómo activarlo: en Coolify, recurso del stack de TEST → variables → `CODIGO
 → redesplegar **solo** identidad. Cómo apagarlo: borrar la variable (o dejarla vacía) y redesplegar.
 El valor elegido se comparte por el canal del equipo, nunca en el repositorio ni en un PR.
 
+## Operador de TEST con código por correo (D39, 2026-12-11)
+
+Pablo entra al backoffice de TEST con **correo y clave** y recibe el segundo factor **por correo**, porque en TEST no hay SMS
+(decisión D39, supuesto a confirmar con Pablo). Producción sigue con TOTP (R-SEG-10).
+
+**Antes de promover a TEST (PR «dec11 lote22»):**
+
+1. En Coolify, cargar `IDENTIDAD_FACTOR_CORREO_OPERADOR=true` (variable de identidad; opcional, `:-false` por omisión).
+2. Aplicar el esquema: cambió la función `fn_seg_sesion_operador_exige_mfa` (`docs/Restricciones.md`, `sql/40_reglas/restricciones.sql`;
+   `CREATE OR REPLACE`, reversible volviendo a la versión anterior). Sin ese cambio la base rechaza la sesión del operador sin TOTP.
+3. Crear `/opt/aportaya/operador-pablo.txt` (fuera del repo, `chmod 600`) con `OPERADOR_CORREO`, `OPERADOR_NOMBRES`, `OPERADOR_APELLIDOS`,
+   `OPERADOR_CLAVE` (16+ caracteres) y correr, tras `sembrar_test.sh`:
+   `bash -s < despliegue/ensayos/sembrar_operador_test.sh` (idempotente; `--estado`, `--retirar`).
+
+El interruptor solo se enciende con perfil `local`/`test`: con cualquier perfil productivo se ignora aunque la variable esté en `true`.
+El código llega por el mismo correo de verificación que usa el participante (AP-CU04-10), y el step-up de operador (altas y actos de
+gobierno) también lo admite.
+
 ## Cuentas sintéticas de prueba en TEST (2026-10-11)
 
 El alta normal no sirve para probar en TEST: exige el código de seis dígitos que llega por
@@ -554,6 +572,24 @@ openssl rand -hex 32     # 64 caracteres hex; el servicio exige al menos 32
 | `ENTREGAS_LLAVE_CIFRADO_CUENTAS` — desde F1.L2.M07 (2026-11-21) | `entregas` | **no arranca** (`CU18RegistrarCuentaDestino`: «llave-cifrado-cuentas falta o es igual a la pimienta»; si falta la variable, Spring no resuelve el placeholder) | contenedor de entregas en `restarting`; `/api/v1/entregas`, `/desembolsos` y `/cuentas-bancarias` dan 503. Tiene que ser **distinta** de `SEGURIDAD_PIMIENTA`. Las cuentas registradas antes quedaron cifradas con la pimienta (datos sintéticos, P-14): hoy no las descifra nadie |
 | `INVITACIONES_CLAVE` | `identidad` | arranca (UP) pero **toda invitacion falla en runtime** con 500: `SecretoDeInvitacion.firmar` lanza `IllegalStateException` si la clave tiene menos de 32 caracteres | readiness verde: el problema solo aparece al emitir/validar/consumir una invitacion |
 
+**Cuenta de servicio de `grupos` (F1.L4.M19, dec11 lote8).** Desde M19 `grupos` busca a una persona por teléfono
+preguntándole a `identidad` con su propia cuenta de servicio (rol `SERVICIO_GRUPOS`); sin esa credencial **la búsqueda por
+teléfono falla cerrada** y la invitación a alguien que ya tiene cuenta no sale. Las tres variables se declaran en
+`docker-compose.coolify.yml` (servicio `grupos`) y las genera `scripts/generar_compose.py`, **sin valor por omisión**
+(`${VAR:-}` vacío para que Coolify pueda cargarlas; ninguna vive en el repositorio):
+
+| Variable | Qué es | De dónde sale el valor |
+| --- | --- | --- |
+| `GRUPOS_SERVICIO_TELEFONO` | el teléfono de la cuenta de servicio en `identidad` | se crea con `nuevo_servicio.py` (la cuenta con rol `SERVICIO_GRUPOS`) |
+| `GRUPOS_SERVICIO_CLAVE` | su credencial (mínimo 16 caracteres) | el mismo comando; **no se pega en un chat ni en un ticket** |
+| `GRUPOS_SERVICIO_TOTP_SEMILLA` | la semilla TOTP de esa cuenta | el mismo comando, una sola vez |
+
+Cómo se cargan: en Coolify → aplicación `aportaya-api` → *Environment Variables*, copiando cada valor desde la
+terminal propia (`ssh root@161.97.85.216 'cat /opt/aportaya/secretos/grupos-cuenta-servicio-test.env'`), nunca por el
+chat. Se redespliega y se comprueba que `grupos` está `UP` en `/actuator/health/readiness` y que invitar por teléfono a
+alguien con cuenta responde 201. A medias (teléfono sin clave o sin semilla), `grupos` no arranca; el procedimiento
+paso a paso está en `docs/trabajo/2026-11-21-plan-correcciones/SERVIDOR-TEST.md` (paso 4).
+
 Ninguna de las dos tiene valor por omision a proposito (regla 90.3.4). **`INVITACIONES_CLAVE`
 no puede rotarse a la ligera**: las invitaciones ya emitidas se firman con esa clave y dejarian
 de validar.
@@ -736,3 +772,17 @@ Dos cosas que un revert **no** deshace, a saber: (1) las columnas y tablas agreg
 
 No es producción ni se le parece: una réplica por servicio, sin respaldo
 automático de la base y con el segundo factor de desarrollo encendido.
+
+## Antes de promover a `test`: variables obligatorias
+
+`nucleo-financiero` no arranca sin `SALDO_MAXIMO_BILLETERA_BOB` y `SALDO_MAXIMO_BILLETERA_USD` (falla cerrado, a propósito). El 2026-12-10
+se promovió sin cargarlas y `nucleo-financiero` no arrancó en TEST de 19:16 a 19:32 (hora de Bolivia): sin saldo, recargas ni retiros. Valores cargados en TEST: BOB `50000.00`
+(D33, tope del nivel REFORZADA; los topes por nivel siguen aparte) y USD `0.01`, que en la práctica rechaza toda recarga en dólares (D36: la
+billetera es solo en moneda nacional).
+
+Antes de cada pase, listar las obligatorias (las que no tienen `:-`) que el pase agrega y comprobar en Coolify que tengan valor:
+
+```bash
+diff <(git show origin/test:docker-compose.coolify.yml | grep -oE '\$\{[A-Z_0-9]+\}' | sort -u) \
+     <(git show origin/<rama-del-pase>:docker-compose.coolify.yml | grep -oE '\$\{[A-Z_0-9]+\}' | sort -u)
+```

@@ -115,10 +115,10 @@ public class GobiernoDeAccesos {
             // personal interno, por ningun camino: ni el reemplazo deprecado ni esta asignacion.
             String codigoDelRol = gobierno.codigoDelRol(dsl, pedido.rolId()).orElse("");
             if (!RolesParaPersonalInterno.admite(codigoDelRol, ambitoDelRol)) {
-                throw new ErrorDeNegocio(
-                        RolesParaPersonalInterno.ROL_NO_ASIGNABLE,
-                        "Ese rol no se otorga a personal interno.",
-                        Map.of("rol", codigoDelRol));
+                // F1.L4.M10 (CA): un rol fuera de la lista blanca de lo que se otorga a personal interno es un acto que
+                // quien asigna NO puede hacer: 403, no una regla de negocio. Nada se escribe.
+                throw new org.springframework.security.access.AccessDeniedException(
+                        "El rol " + codigoDelRol + " no esta en la lista de roles que se otorgan a personal interno");
             }
 
             Optional<Asignacion> igual =

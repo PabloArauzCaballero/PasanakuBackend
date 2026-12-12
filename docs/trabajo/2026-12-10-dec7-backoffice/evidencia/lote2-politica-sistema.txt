@@ -1,0 +1,10 @@
+$ psql -c pg_policies (registro_acceso_datos)
+             policyname              |  cmd   |      roles       |                                                       with_check                                                       
+-------------------------------------+--------+------------------+------------------------------------------------------------------------------------------------------------------------
+ pol_registro_acceso_datos_propio    | INSERT | {rol_aplicacion} | ((usuario_consultor_id = aportes.fn_seg_usuario_actual()) AND (usuario_afectado_id = aportes.fn_seg_usuario_actual()))
+ pol_registro_acceso_datos_reservado | ALL    | {rol_aplicacion} | aportes.fn_seg_rol_privilegiado()
+ pol_registro_acceso_datos_sistema   | INSERT | {rol_aplicacion} | aportes.fn_seg_es_sistema()
+(3 rows)
+
+$ segunda aplicacion de sql/aplicar.sql (idempotencia)
+0

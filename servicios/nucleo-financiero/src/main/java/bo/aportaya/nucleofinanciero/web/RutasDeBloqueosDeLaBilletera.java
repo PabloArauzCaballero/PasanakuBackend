@@ -56,7 +56,8 @@ abstract class RutasDeBloqueosDeLaBilletera extends RutasDeReversosDeLaBilletera
                 Optional.ofNullable(antesDe),
                 Optional.ofNullable(antesDeId),
                 limite == null ? 25 : limite,
-                sesionDelBloqueo.actual());
+                sesionDelBloqueo.actual(),
+                OrigenDeLaPeticion.ip());
         var salida = new PaginaDeBloqueos();
         salida.setItems(pagina.items().stream()
                 .map(RutasDeBloqueosDeLaBilletera::enLista)

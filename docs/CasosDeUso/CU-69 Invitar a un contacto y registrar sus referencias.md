@@ -50,7 +50,7 @@ normas: [Protección de datos, ASFI Consumidor Financiero, antifraude]
    verifica por un mensaje que **la referencia misma responde**: sin esa
    confirmación queda `verificada = false` y no cuenta como respaldo.
 7. Una referencia que aceptó ser avalista puede constituirse en
-   [[aval_participante]] con su tope firmado ([[CU-26 Ejecutar el aval y subrogar la deuda]]).
+   `aval_participante` con su tope firmado ([[CU-26 Ejecutar el aval y subrogar la deuda]]).
    **Nadie queda de avalista por figurar en la agenda de otro.**
 
 ## Flujos alternativos
@@ -211,7 +211,7 @@ export const ErroresCU69 = {
 ## Evidencia que deja
 
 [[invitacion]] · [[referencia_personal]] · [[token_verificacion]] ·
-[[intento_validacion_token]] · [[envio_notificacion]] · [[aval_participante]] ·
+[[intento_validacion_token]] · [[envio_notificacion]] · `aval_participante` ·
 `evento_dominio` ·
 [[alcance_invitacion]] · [[enlace_grupo]] · [[solicitud_ingreso]]
 

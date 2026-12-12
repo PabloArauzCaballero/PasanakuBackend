@@ -1,0 +1,17 @@
+{
+  "servicio": "organizador",
+  "operacion": "firmarHabilitacionBasica",
+  "metodo": "post",
+  "ruta": "/organizadores/yo/habilitacion-basica/firma",
+  "escenarios": {
+    "rechazo": {
+      "estado": 410,
+      "cuerpo": {
+        "codigo": "AP-CU90-08",
+        "mensaje": "Operacion retirada",
+        "detalle": {},
+        "trazaId": "traza-firmarHabilitacionBasica-retirada"
+      }
+    }
+  }
+}

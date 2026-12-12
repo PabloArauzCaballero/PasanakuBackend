@@ -32,7 +32,8 @@ import org.springframework.test.web.servlet.MockMvc;
         types = {
             bo.aportaya.identidad.aplicacion.GobiernoDeAccesos.class,
             bo.aportaya.identidad.aplicacion.CU08DarDeBaja.class,
-            bo.aportaya.identidad.aplicacion.CU08InformeDeAccesos.class
+            bo.aportaya.identidad.aplicacion.CU08InformeDeAccesos.class,
+            bo.aportaya.identidad.aplicacion.ExportarUsuariosInternos.class
         })
 class UsuariosInternosListadoWebTest {
 
@@ -57,7 +58,8 @@ class UsuariosInternosListadoWebTest {
         UsuarioInternoResumen u = new UsuarioInternoResumen();
         u.setId(PERFIL_ID);
         u.setCreadoEn(CREADO);
-        when(listado.listar(any(), any(), any(), any(), any(), any(), any())).thenReturn(List.of(u));
+        when(listado.listar(any(), any(), any(), any(), any(), any(), any(), any()))
+                .thenReturn(List.of(u));
 
         mvc.perform(get("/usuarios-internos")
                         .param("rol", "TESORERIA")
@@ -77,6 +79,7 @@ class UsuariosInternosListadoWebTest {
                         eq(20),
                         eq(OffsetDateTime.parse("2026-11-21T00:00:00Z")),
                         eq(PERFIL_ID),
+                        any(),
                         any());
     }
 

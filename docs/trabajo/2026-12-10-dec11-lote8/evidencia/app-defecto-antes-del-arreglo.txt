@@ -1,0 +1,14 @@
+00:00 +0: loading /home/user/wt/apps/movil/test/widget/retiro_defecto_codigo_crudo_test.dart
+00:00 +0: el retiro nunca lleva el código que escribió la persona
+══╡ EXCEPTION CAUGHT BY FLUTTER TEST FRAMEWORK ╞════════════════════════════════════════════════════
+The following TestFailure was thrown running a test:
+Expected: null
+  Actual: '123456'
+el código crudo no es evidencia
+
+--
+00:01 +0 -1: el retiro nunca lleva el código que escribió la persona [E]
+  Test failed. See exception logs above.
+  The test description was: el retiro nunca lleva el código que escribió la persona
+  
+00:01 +0 -1: Some tests failed.

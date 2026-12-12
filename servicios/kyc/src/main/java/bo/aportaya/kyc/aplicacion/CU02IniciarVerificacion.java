@@ -65,7 +65,9 @@ public class CU02IniciarVerificacion {
             // Primero el candado del titular: dos envios que se cruzan no abren dos verificaciones,
             // el segundo espera y despues ve la primera.
             registros.bloquearExpedienteDe(dsl, usuarioId);
-            if (registros.tieneExpediente(dsl, usuarioId)) {
+            // F1.L4.M20: con una verificacion que termino mal (RECHAZADA o VENCIDA) y ninguna abierta, la persona
+            // RECAPTURA: se abre una verificacion nueva y la anterior queda tal cual con su evidencia.
+            if (registros.tieneExpediente(dsl, usuarioId) && !registros.puedeRecapturar(dsl, usuarioId)) {
                 throw AperturaDelExpediente.yaIniciada();
             }
             return apertura.abrir(dsl, usuarioId, documento, numeroCifrado, ahora, traza);

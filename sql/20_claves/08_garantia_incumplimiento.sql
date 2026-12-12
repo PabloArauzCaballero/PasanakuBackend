@@ -229,11 +229,6 @@ ALTER TABLE garantia.fondo_garantia
   ADD CONSTRAINT fk_fondo_garantia_grupo_id
   FOREIGN KEY (grupo_id) REFERENCES grupos.grupo (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
-ALTER TABLE garantia.fondo_garantia DROP CONSTRAINT IF EXISTS fk_fondo_garantia_politica_cobertura_id;
-ALTER TABLE garantia.fondo_garantia
-  ADD CONSTRAINT fk_fondo_garantia_politica_cobertura_id
-  FOREIGN KEY (politica_cobertura_id) REFERENCES garantia.politica_cobertura (id) ON DELETE RESTRICT ON UPDATE CASCADE;
-
 ALTER TABLE garantia.gestion_cobranza DROP CONSTRAINT IF EXISTS fk_gestion_cobranza_estrategia_id;
 ALTER TABLE garantia.gestion_cobranza
   ADD CONSTRAINT fk_gestion_cobranza_estrategia_id
@@ -308,11 +303,6 @@ ALTER TABLE garantia.movimiento_fondo DROP CONSTRAINT IF EXISTS fk_movimiento_fo
 ALTER TABLE garantia.movimiento_fondo
   ADD CONSTRAINT fk_movimiento_fondo_registrado_por
   FOREIGN KEY (registrado_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
-
-ALTER TABLE garantia.politica_cobertura DROP CONSTRAINT IF EXISTS fk_politica_cobertura_grupo_id;
-ALTER TABLE garantia.politica_cobertura
-  ADD CONSTRAINT fk_politica_cobertura_grupo_id
-  FOREIGN KEY (grupo_id) REFERENCES grupos.grupo (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
 ALTER TABLE garantia.politica_sancion DROP CONSTRAINT IF EXISTS fk_politica_sancion_grupo_id;
 ALTER TABLE garantia.politica_sancion

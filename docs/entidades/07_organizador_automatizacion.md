@@ -65,6 +65,9 @@ bien) y **sanciones** (qué pasa si no).
 
 ## Paquete: Habilitación del Organizador
 
+> [!warning] RETIRADO (D25, Pablo 2026-12-10)
+> `solicitud_organizador`, `decision_habilitacion`, `diligencia_reforzada_comprobada`, `requisito_habilitacion`, `capacitacion_organizador` y `contrato_organizador` ya no están en el modelo (`CONTRAER_H5S1M3`); CU-90/91/92 están en `docs/CasosDeUso/retirados/`. Las fichas de abajo se conservan como historial; el creador con KYC administra sin habilitación previa.
+
 ### `Organizador` / `organizador` — Raíz de agregado
 
 **Qué es.** Un usuario habilitado para administrar grupos de terceros, con su

@@ -1,0 +1,916 @@
+{
+  "config": {
+    "argv": [
+      "/opt/node22/bin/node",
+      "/home/user/wt/node_modules/.bin/playwright",
+      "test",
+      "-c",
+      "e2e/aceptacion/playwright.aceptacion.config.ts"
+    ],
+    "configFile": "/home/user/wt/apps/backoffice/e2e/aceptacion/playwright.aceptacion.config.ts",
+    "rootDir": "/home/user/wt/apps/backoffice/e2e/aceptacion",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": "/home/user/wt/apps/backoffice/e2e/aceptacion/apoyo/global-setup.ts",
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "/home/user/wt/docs/trabajo/2026-12-10-dec7-endurecimiento/evidencia/aceptacion-completa/trazas/mock",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "/home/user/wt/apps/backoffice/e2e/aceptacion",
+        "testIgnore": [],
+        "testMatch": [
+          "/.*\\.aceptacion\\.e2e\\.ts/"
+        ],
+        "timeout": 90000
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "/home/user/wt/docs/trabajo/2026-12-10-dec7-endurecimiento/evidencia/aceptacion-completa/resultado-mock.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "missing",
+    "updateSourceMethod": "patch",
+    "version": "1.63.0",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [
+    {
+      "title": "f1-invitacion.aceptacion.e2e.ts",
+      "file": "f1-invitacion.aceptacion.e2e.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "F1 · invitación por enlace de un solo uso",
+          "file": "f1-invitacion.aceptacion.e2e.ts",
+          "line": 15,
+          "column": 6,
+          "specs": [
+            {
+              "title": "el secreto sale de la URL y de toda petición; A pide ingreso; el enlace se consume una sola vez",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4400,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T15:21:03.582Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "2b6deb675cbad495fdc9-347a04f97d1da74e8168",
+              "file": "f1-invitacion.aceptacion.e2e.ts",
+              "line": 16,
+              "column": 7
+            },
+            {
+              "title": "el reintento con la MISMA clave devuelve la misma solicitud (la respuesta se perdió, no se duplica)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 80,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T15:21:08.062Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "2b6deb675cbad495fdc9-5d567aae34b53874ebef",
+              "file": "f1-invitacion.aceptacion.e2e.ts",
+              "line": 69,
+              "column": 7
+            },
+            {
+              "title": "rechazos del canje: sin sesión, secreto mal formado, secreto de otra invitación y clave ausente",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 64,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T15:21:08.154Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "2b6deb675cbad495fdc9-67e5a2f0cec3c3c324dd",
+              "file": "f1-invitacion.aceptacion.e2e.ts",
+              "line": 80,
+              "column": 7
+            },
+            {
+              "title": "segundo uso en la web: el enlace consumido se sigue viendo «listo» pero la pantalla declara que no puede verificar la vigencia",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [
+                    {
+                      "type": "LIMITE",
+                      "description": "apps/web/src/app/paginas/invitacion/invitacion.ts: ni consultarInvitacionPorEnlace ni validarTokenDeInvitacion responden sin la sesión del teléfono invitado; la pantalla declara que no puede verificar la vigencia."
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 782,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T15:21:08.227Z",
+                      "annotations": [
+                        {
+                          "type": "LIMITE",
+                          "description": "apps/web/src/app/paginas/invitacion/invitacion.ts: ni consultarInvitacionPorEnlace ni validarTokenDeInvitacion responden sin la sesión del teléfono invitado; la pantalla declara que no puede verificar la vigencia."
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "2b6deb675cbad495fdc9-79a575d58ca4438e8dcf",
+              "file": "f1-invitacion.aceptacion.e2e.ts",
+              "line": 94,
+              "column": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "f2-aceptar.aceptacion.e2e.ts",
+      "file": "f2-aceptar.aceptacion.e2e.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "F2 · aceptar una solicitud (dos usuarios)",
+          "file": "f2-aceptar.aceptacion.e2e.ts",
+          "line": 19,
+          "column": 6,
+          "specs": [
+            {
+              "title": "B aprueba con motivo, el estado persiste tras recargar y A ve su participación una sola vez",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [
+                    {
+                      "type": "ESTADO-REAL",
+                      "description": "participación de A tras aceptar: PENDIENTE_FIRMA"
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 11033,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T15:21:09.021Z",
+                      "annotations": [
+                        {
+                          "type": "ESTADO-REAL",
+                          "description": "participación de A tras aceptar: PENDIENTE_FIRMA"
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "a035d19a2bd977f68254-9b1382e7cedadf0b87f1",
+              "file": "f2-aceptar.aceptacion.e2e.ts",
+              "line": 20,
+              "column": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "f3-rechazar.aceptacion.e2e.ts",
+      "file": "f3-rechazar.aceptacion.e2e.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "F3 · rechazar una solicitud (dos usuarios)",
+          "file": "f3-rechazar.aceptacion.e2e.ts",
+          "line": 17,
+          "column": 6,
+          "specs": [
+            {
+              "title": "B rechaza con motivo; no queda membresía; no se puede reabrir sin una nueva revisión",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 9462,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T15:21:20.068Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "78b406fdda9cccd23946-60fcbbcd3984cc3efbae",
+              "file": "f3-rechazar.aceptacion.e2e.ts",
+              "line": 18,
+              "column": 7
+            },
+            {
+              "title": "el motivo de más de 1000 caracteres se rechaza en el campo y no se envía",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 2752,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T15:21:29.539Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "78b406fdda9cccd23946-40eef65dc68108363079",
+              "file": "f3-rechazar.aceptacion.e2e.ts",
+              "line": 72,
+              "column": 7
+            },
+            {
+              "title": "A no puede leer el expediente de su propia solicitud ni decidir sobre ella (separación de funciones)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 62,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T15:21:32.299Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "78b406fdda9cccd23946-cddbadcf6b4de6fcf2c3",
+              "file": "f3-rechazar.aceptacion.e2e.ts",
+              "line": 87,
+              "column": 7
+            },
+            {
+              "title": "DESEADO: A ve el rechazo con su motivo (hoy no existe cómo)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [
+                    {
+                      "type": "fail",
+                      "description": "BRECHA: ningún endpoint ni notificación le entrega a la persona rechazada el resultado ni el motivo (servicios/grupos CU68AceptarIngreso.historial; sin consumidor de grupos.admision_resuelta).",
+                      "location": {
+                        "file": "/home/user/wt/apps/backoffice/e2e/aceptacion/f3-rechazar.aceptacion.e2e.ts",
+                        "line": 96,
+                        "column": 10
+                      }
+                    }
+                  ],
+                  "expectedStatus": "failed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "failed",
+                      "duration": 64,
+                      "error": {
+                        "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m200\u001b[39m\nReceived: \u001b[31m422\u001b[39m",
+                        "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m200\u001b[39m\nReceived: \u001b[31m422\u001b[39m\n    at /home/user/wt/apps/backoffice/e2e/aceptacion/f3-rechazar.aceptacion.e2e.ts:103:28",
+                        "location": {
+                          "file": "/home/user/wt/apps/backoffice/e2e/aceptacion/f3-rechazar.aceptacion.e2e.ts",
+                          "column": 28,
+                          "line": 103
+                        },
+                        "snippet": "  101 |     const lectura = await aNueva.historial(s.solicitudId)\n  102 |     await aNueva.cerrar()\n> 103 |     expect(lectura.estado).toBe(200)\n      |                            ^\n  104 |     expect(lectura.texto).toContain('Motivo visible para la persona.')\n  105 |   })\n  106 | })"
+                      },
+                      "errors": [
+                        {
+                          "location": {
+                            "file": "/home/user/wt/apps/backoffice/e2e/aceptacion/f3-rechazar.aceptacion.e2e.ts",
+                            "column": 28,
+                            "line": 103
+                          },
+                          "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32m200\u001b[39m\nReceived: \u001b[31m422\u001b[39m\n\n  101 |     const lectura = await aNueva.historial(s.solicitudId)\n  102 |     await aNueva.cerrar()\n> 103 |     expect(lectura.estado).toBe(200)\n      |                            ^\n  104 |     expect(lectura.texto).toContain('Motivo visible para la persona.')\n  105 |   })\n  106 | })\n    at /home/user/wt/apps/backoffice/e2e/aceptacion/f3-rechazar.aceptacion.e2e.ts:103:28"
+                        }
+                      ],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T15:21:32.371Z",
+                      "annotations": [
+                        {
+                          "type": "fail",
+                          "description": "BRECHA: ningún endpoint ni notificación le entrega a la persona rechazada el resultado ni el motivo (servicios/grupos CU68AceptarIngreso.historial; sin consumidor de grupos.admision_resuelta).",
+                          "location": {
+                            "file": "/home/user/wt/apps/backoffice/e2e/aceptacion/f3-rechazar.aceptacion.e2e.ts",
+                            "line": 96,
+                            "column": 10
+                          }
+                        }
+                      ],
+                      "attachments": [
+                        {
+                          "name": "error-context",
+                          "contentType": "text/markdown",
+                          "path": "/home/user/wt/docs/trabajo/2026-12-10-dec7-endurecimiento/evidencia/aceptacion-completa/trazas/mock/f3-rechazar.aceptacion.e2e-3aa2e--motivo-hoy-no-existe-cómo-/error-context.md"
+                        }
+                      ],
+                      "errorLocation": {
+                        "file": "/home/user/wt/apps/backoffice/e2e/aceptacion/f3-rechazar.aceptacion.e2e.ts",
+                        "column": 28,
+                        "line": 103
+                      }
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "78b406fdda9cccd23946-4a377c0193c382d8075c",
+              "file": "f3-rechazar.aceptacion.e2e.ts",
+              "line": 95,
+              "column": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "f4-limites.aceptacion.e2e.ts",
+      "file": "f4-limites.aceptacion.e2e.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "F4 · límites de la admisión",
+          "file": "f4-limites.aceptacion.e2e.ts",
+          "line": 10,
+          "column": 6,
+          "specs": [
+            {
+              "title": "un operador sin permiso sobre admisiones no ve la sección ni puede abrirla; el servidor también lo rechaza (403)",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3430,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T15:21:32.450Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "be6d9e6063a7847ed378-e53e33926a7546872e83",
+              "file": "f4-limites.aceptacion.e2e.ts",
+              "line": 11,
+              "column": 7
+            },
+            {
+              "title": "nadie resuelve su propia postulación ni se la propone: A (postulante) recibe 403 en ambas rutas",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [
+                    {
+                      "type": "NO-CUBIERTO",
+                      "description": "La regla «Nadie puede decidir su propia admisión» (CU68AceptarIngreso.decidir) exige una cuenta con el rol de B Y que sea la postulante; con tokens de un solo rol no es alcanzable por el contrato: queda cubierta solo por la prueba unitaria del servicio."
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 59,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T15:21:35.892Z",
+                      "annotations": [
+                        {
+                          "type": "NO-CUBIERTO",
+                          "description": "La regla «Nadie puede decidir su propia admisión» (CU68AceptarIngreso.decidir) exige una cuenta con el rol de B Y que sea la postulante; con tokens de un solo rol no es alcanzable por el contrato: queda cubierta solo por la prueba unitaria del servicio."
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "be6d9e6063a7847ed378-c90b1acb1ad05a4ddccf",
+              "file": "f4-limites.aceptacion.e2e.ts",
+              "line": 31,
+              "column": 7
+            },
+            {
+              "title": "doble resolución concurrente: dos pestañas de B con decisiones opuestas dejan UNA sola decisión",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 5064,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T15:21:35.959Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "be6d9e6063a7847ed378-371ffd69f2e0928c8fdc",
+              "file": "f4-limites.aceptacion.e2e.ts",
+              "line": 44,
+              "column": 7
+            },
+            {
+              "title": "respuesta perdida: B no la reenvía a ciegas, verifica, y el reintento con la MISMA clave no duplica",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3601,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T15:21:41.032Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "be6d9e6063a7847ed378-ab2be417247e5d72bec3",
+              "file": "f4-limites.aceptacion.e2e.ts",
+              "line": 79,
+              "column": 7
+            },
+            {
+              "title": "el envío que nunca llegó: verificar no la encuentra y el reintento reutiliza la MISMA clave",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4235,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T15:21:44.640Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "be6d9e6063a7847ed378-4380e1f8b1598b906597",
+              "file": "f4-limites.aceptacion.e2e.ts",
+              "line": 121,
+              "column": 7
+            },
+            {
+              "title": "estados de la pantalla: cargando, vacío (sin propuesta) y error del servidor",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 6190,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T15:21:48.883Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "be6d9e6063a7847ed378-70347cfcfed946619001",
+              "file": "f4-limites.aceptacion.e2e.ts",
+              "line": 145,
+              "column": 7
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "f5-pendientes.aceptacion.e2e.ts",
+      "file": "f5-pendientes.aceptacion.e2e.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [],
+      "suites": [
+        {
+          "title": "F5 · mercado de turnos pendiente documentado; retiro sin pantalla de aprobación",
+          "file": "f5-pendientes.aceptacion.e2e.ts",
+          "line": 35,
+          "column": 6,
+          "specs": [
+            {
+              "title": "apps/web/src: no hay rutas de pantalla ni llamadas a los endpoints de permuta, cesión o mercado de turnos",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 4,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T15:21:55.085Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4b7ae2548b36d2c0e94b-6121a1da3f28aec50446",
+              "file": "f5-pendientes.aceptacion.e2e.ts",
+              "line": 37,
+              "column": 9
+            },
+            {
+              "title": "apps/backoffice/src: no hay rutas de pantalla ni llamadas a los endpoints de permuta, cesión o mercado de turnos",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 21,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T15:21:55.097Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4b7ae2548b36d2c0e94b-65c34d3e75347a8b82f7",
+              "file": "f5-pendientes.aceptacion.e2e.ts",
+              "line": 37,
+              "column": 9
+            },
+            {
+              "title": "no hay ruta de aprobación de retiros en backoffice ni llamada al retiro en el sitio web",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 3,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T15:21:55.125Z",
+                      "annotations": [],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4b7ae2548b36d2c0e94b-45b527c090e009d15d3e",
+              "file": "f5-pendientes.aceptacion.e2e.ts",
+              "line": 49,
+              "column": 7
+            },
+            {
+              "title": "queda registrado qué falta para cubrir el mercado de turnos",
+              "ok": true,
+              "tags": [],
+              "tests": [
+                {
+                  "timeout": 90000,
+                  "annotations": [
+                    {
+                      "type": "PENDIENTE",
+                      "description": "Mercado de turnos: aceptar/rechazar una permuta o cesión es de la persona participante; apps/web no tiene sesión de participante y apps/movil no se ejecuta acá."
+                    },
+                    {
+                      "type": "PENDIENTE",
+                      "description": "Para una pantalla de backoffice del mercado hace falta un endpoint de supervisión (listar y cancelar ofertas como operador) que el contrato de entregas no publica."
+                    },
+                    {
+                      "type": "DECISION",
+                      "description": "Quién prioriza ese endpoint y esa pantalla es una decisión de producto (dueño de backoffice / app del participante)."
+                    }
+                  ],
+                  "expectedStatus": "passed",
+                  "projectId": "",
+                  "projectName": "",
+                  "results": [
+                    {
+                      "workerIndex": 0,
+                      "parallelIndex": 0,
+                      "status": "passed",
+                      "duration": 0,
+                      "errors": [],
+                      "stdout": [],
+                      "stderr": [],
+                      "retry": 0,
+                      "startTime": "2026-12-10T15:21:55.137Z",
+                      "annotations": [
+                        {
+                          "type": "PENDIENTE",
+                          "description": "Mercado de turnos: aceptar/rechazar una permuta o cesión es de la persona participante; apps/web no tiene sesión de participante y apps/movil no se ejecuta acá."
+                        },
+                        {
+                          "type": "PENDIENTE",
+                          "description": "Para una pantalla de backoffice del mercado hace falta un endpoint de supervisión (listar y cancelar ofertas como operador) que el contrato de entregas no publica."
+                        },
+                        {
+                          "type": "DECISION",
+                          "description": "Quién prioriza ese endpoint y esa pantalla es una decisión de producto (dueño de backoffice / app del participante)."
+                        }
+                      ],
+                      "attachments": []
+                    }
+                  ],
+                  "status": "expected"
+                }
+              ],
+              "id": "4b7ae2548b36d2c0e94b-830cc1dd8a9bc34cf9b3",
+              "file": "f5-pendientes.aceptacion.e2e.ts",
+              "line": 58,
+              "column": 7
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-10T15:21:03.045Z",
+    "duration": 52281.861,
+    "expected": 19,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

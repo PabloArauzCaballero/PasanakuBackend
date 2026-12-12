@@ -28,6 +28,7 @@ CREATE TABLE IF NOT EXISTS cumplimiento.reclamo_cliente (
   resultado                          VARCHAR(15),
   respuesta                          TEXT,
   incluido_en_reporte_mensual        CHAR(7),
+  clave_idempotencia                 VARCHAR(100),
   conservar_hasta                    DATE NOT NULL,
   CONSTRAINT pk_reclamo_cliente PRIMARY KEY (id),
   CONSTRAINT ck_reclamo_cliente_categoria CHECK (categoria IN ('COMISION', 'DATOS_PERSONALES', 'GRUPO', 'OPERACION_NO_RECONOCIDA', 'SALDO', 'SERVICIO')),
@@ -57,4 +58,5 @@ COMMENT ON COLUMN cumplimiento.reclamo_cliente.fecha_respuesta IS 'NULL';
 COMMENT ON COLUMN cumplimiento.reclamo_cliente.resultado IS 'CK, NULL';
 COMMENT ON COLUMN cumplimiento.reclamo_cliente.respuesta IS 'NULL';
 COMMENT ON COLUMN cumplimiento.reclamo_cliente.incluido_en_reporte_mensual IS 'NULL, IDX';
+COMMENT ON COLUMN cumplimiento.reclamo_cliente.clave_idempotencia IS 'Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).';
 COMMENT ON COLUMN cumplimiento.reclamo_cliente.conservar_hasta IS 'IDX';

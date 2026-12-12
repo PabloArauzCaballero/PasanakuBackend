@@ -24,9 +24,7 @@ import org.springframework.http.MediaType;
  * F1.L1.M03 · CU-14 con cuatro ojos reales (P-13, R-BIL-27): la persona A pide el reverso y solo otra
  * persona, con su propio token, lo autoriza. Ningun autorizador viaja en el cuerpo.
  */
-@PruebaWeb(
-        value = BilleteraController.class,
-        properties = {"aportaya.retiro.doble-aprobacion-desde=5000.00"})
+@PruebaWeb(value = BilleteraController.class)
 @org.springframework.context.annotation.Import(FondeoDeLaBilletera.class)
 @org.springframework.test.context.bean.override.mockito.MockitoBean(
         types = bo.aportaya.nucleofinanciero.aplicacion.CU13LiberarRetencionDelMercado.class)

@@ -8,7 +8,6 @@ import { ListadoDeDatos } from '@aportaya/ui/listado/listado'
 import type { Columna } from '@aportaya/ui/tabla-de-datos/tabla-de-datos'
 import { TarjetaKPI } from '@aportaya/ui/tarjeta-kpi/tarjeta-kpi'
 import { ExplicadorDeVista } from '../../../nucleo/explicador-de-vista'
-import { Exportador } from '../../../nucleo/exportador'
 import { filasConSalud, horaDeConsulta, NIVELES, recursoSaludDeServicios, type FilaDeEstado, type SinSalud } from './dominio/estado-del-sistema'
 
 // La salud va pegada al servicio: es lo que se viene a mirar, y la columna larga («por qué») va al final y se parte.
@@ -37,9 +36,6 @@ const PROPOSITO_ESTADO =
     <section class="pantalla">
       <ap-cabecera-de-pagina class="cabecera" eyebrow="Operación · arquitectura" titulo="Arquitectura y estado del proyecto" [descripcion]="proposito">
         <ap-boton acciones variante="fantasma" icono="recarga" [cargando]="salud.isLoading()" (pulsado)="salud.reload()">Volver a consultar</ap-boton>
-        @if (exportador.puedeExportar('estado-plataforma')) {
-          <ap-boton acciones variante="primario" icono="descargar" (pulsado)="exportar()">Exportar con huella</ap-boton>
-        }
       </ap-cabecera-de-pagina>
       <div class="cifras">
         <ap-tarjeta-kpi etiqueta="Servicios" [valor]="'' + filas().length" icono="servidor" [pista]="sinDato()" />
@@ -48,7 +44,7 @@ const PROPOSITO_ESTADO =
         <ap-tarjeta-kpi etiqueta="No responden" [valor]="cuenta('error')" icono="alerta" tono="error" [pista]="pista()" />
       </div>
       <p class="consulta" role="status" aria-live="polite">{{ leyenda() }}</p>
-      <ap-listado titulo="Servicios por nivel de criticidad" explicacionVacio="Todavía no hay servicios clasificados por criticidad. Cuando se publique la primera evaluación aparece acá." [columnas]="columnas" [listado]="listado" [identidad]="identidad" ayudaDeBusqueda="Busca por servicio o por el motivo del nivel." nombreDeRegistros="servicios" nombreDeExportacion="estado de los servicios" textoVacio="No hay servicios en la arquitectura.">
+      <ap-listado [exportable]="true" titulo="Servicios por nivel de criticidad" explicacionVacio="Todavía no hay servicios clasificados por criticidad. Cuando se publique la primera evaluación aparece acá." [columnas]="columnas" [listado]="listado" [identidad]="identidad" ayudaDeBusqueda="Busca por servicio o por el motivo del nivel." nombreDeRegistros="servicios" nombreDeExportacion="estado de los servicios" textoVacio="No hay servicios en la arquitectura.">
         <ng-template #celda let-fila let-columna="columna">
           @switch (columna.clave) {
             @case ('salud') { <ap-chip-estado [tono]="fila.tono">{{ fila.salud }}</ap-chip-estado> }
@@ -89,7 +85,6 @@ export class PantallaDeEstado {
   }
   private readonly ruta = inject(ActivatedRoute)
   private readonly router = inject(Router)
-  protected readonly exportador = inject(Exportador)
   protected readonly columnas = COLUMNAS
   protected readonly identidad = (f: FilaDeEstado) => f.servicio
 
@@ -135,7 +130,4 @@ export class PantallaDeEstado {
     return this.sinSalud() ? '—' : String(this.filas().filter((f) => f.tono === tono).length)
   }
 
-  exportar(): void {
-    this.exportador.solicitar({ recurso: 'estado-plataforma', formato: 'csv', filtros: {} }).subscribe()
-  }
 }

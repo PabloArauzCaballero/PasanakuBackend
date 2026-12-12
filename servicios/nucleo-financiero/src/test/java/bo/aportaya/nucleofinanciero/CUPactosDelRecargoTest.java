@@ -25,7 +25,6 @@ class CUPactosDelRecargoTest extends BaseDeRecargo {
                     + " y destino FONDO_GARANTIA")
     void cumpleElPactoConGarantia() throws IOException {
         JsonNode pacto = pacto("contratos/pactos/nucleo-financiero-garantia-aporte-aplicado.json");
-        fondo();
         var aplicado = procesar(recargo(aporte("100.00"), "25.00"));
 
         JsonNode emitido = emitido(
@@ -49,7 +48,6 @@ class CUPactosDelRecargoTest extends BaseDeRecargo {
     void cumpleElPactoDeReverso() throws IOException {
         JsonNode pacto = pacto("contratos/pactos/nucleo-financiero-garantia-transaccion-reversada.json");
         var a = aporte("100.00");
-        fondo();
         UUID original = procesar(recargo(a, "25.00")).transaccionId().orElseThrow();
         var salida = Reversos.pedirYAutorizar(
                 transaccion,

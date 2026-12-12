@@ -1,0 +1,366 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+Resolving dependencies...
+Downloading packages...
+  accessibility_tools 2.8.0 (3.0.0 available)
+  app_settings 9.0.0 (9.1.0 available)
+  camera 0.12.1 (0.12.2 available)
+  camera_android_camerax 0.7.5+1 (0.7.6+4 available)
+  camera_avfoundation 0.10.3+1 (0.11.1 available)
+  camera_platform_interface 2.14.0 (2.15.1 available)
+  camera_web 0.3.5+6 (0.3.6 available)
+  clock 1.1.2 (1.1.3 available)
+  code_assets 1.2.1 (2.2.0 available)
+  connectivity_plus 7.3.1 (7.3.2 available)
+  cross_file 0.3.5+5 (0.4.0 available)
+  crypto 3.0.7 (3.0.8 available)
+  cunning_document_scanner 3.0.3 (3.1.0 available)
+  dbus 0.7.15 (0.8.1 available)
+  equatable 2.1.0 (3.0.0 available)
+  file_selector_macos 0.9.5+1 (0.9.5+2 available)
+  flutter_riverpod 3.4.3 (3.5.0 available)
+  flutter_secure_storage 10.3.2 (11.2.0 available)
+  flutter_secure_storage_darwin 0.3.2 (0.4.3 available)
+  flutter_secure_storage_linux 3.0.2 (3.0.3 available)
+  flutter_secure_storage_platform_interface 2.1.0 (2.1.1 available)
+  geolocator 14.1.2 (14.2.0 available)
+  geolocator_android 5.2.1 (5.3.0 available)
+  geolocator_apple 2.4.4 (2.5.0 available)
+  geolocator_linux 0.2.6 (0.3.0 available)
+  geolocator_platform_interface 4.4.1 (4.5.0 available)
+  geolocator_web 4.1.4 (4.2.0 available)
+  geolocator_windows 0.2.5 (0.3.0 available)
+  go_router 17.5.0 (18.2.0 available)
+! google_mlkit_commons 0.13.0 from path terceros/google_mlkit_commons (overridden)
+! google_mlkit_face_detection 0.15.1 from path terceros/google_mlkit_face_detection (overridden)
+  gsettings 0.2.8 (0.2.9 available)
+  hooks 2.0.2 (2.2.0 available)
+  http 1.6.0 (1.7.0 available)
+  http_parser 4.1.2 (4.1.3 available)
+  image_picker 1.2.3 (1.2.4 available)
+  image_picker_android 0.8.13+23 (0.8.13+25 available)
+  image_picker_ios 0.8.13+7 (0.8.13+16 available)
+  image_picker_platform_interface 2.11.1 (2.11.2 available)
+  intl 0.20.2 (0.20.3 available)
+  jni 1.0.3 (1.2.1 available)
+  jni_flutter 1.0.3 (1.1.0 available)
+  lucide_icons_flutter 3.1.20 (4.0.5 available)
+  matcher 0.12.19 (0.12.20 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  meta 1.18.0 (1.19.0 available)
+  mobile_scanner 7.4.1 (7.5.0 available)
+  nm 0.5.0 (0.6.0 available)
+  objective_c 9.5.0 (9.6.4 available)
+  patrol 3.20.0 (4.12.0 available)
+  patrol_finders 2.9.0 (3.7.1 available)
+  patrol_log 0.5.0 (0.10.2 available)
+  permission_handler 13.0.2 (13.1.1 available)
+  permission_handler_android 14.1.0 (14.2.1 available)
+  permission_handler_apple 9.6.2 (9.7.0 available)
+  permission_handler_html 0.1.4+1 (0.1.5 available)
+  permission_handler_platform_interface 4.4.1 (4.5.0 available)
+  permission_handler_windows 0.2.2 (0.2.8 available)
+  petitparser 7.0.2 (7.3.0 available)
+  qr 3.0.2 (4.0.1 available)
+  record_use 0.6.0 (1.1.1 available)
+  riverpod 3.4.3 (3.5.0 available)
+  shelf 1.4.2 (1.4.3 available)
+  stack_trace 1.12.1 (1.12.2 available)
+  sync_http 0.3.1 (0.3.2 available)
+  synchronized 3.6.1+1 (3.6.1+2 available)
+  test_api 0.7.11 (0.7.16 available)
+  url_launcher_android 6.3.33 (6.3.35 available)
+  url_launcher_windows 3.1.6 (3.1.7 available)
+  uuid 4.6.0 (4.7.0 available)
+  vector_math 2.2.0 (2.4.4 available)
+  vm_service 15.3.0 (15.4.0 available)
+  web 1.1.1 (1.1.2 available)
+  xml 7.0.1 (7.2.0 available)
+Got dependencies!
+72 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+00:00 +0: loading /home/user/wt/apps/movil/test/identidad/estado_alta_test.dart
+00:00 +0: /home/user/wt/apps/movil/test/identidad/estado_alta_test.dart: el alta avanza y retrocede por sus pasos, en orden
+00:00 +1: /home/user/wt/apps/movil/test/identidad/estado_alta_test.dart: el alta manda todo junto a POST /usuarios, con los contratos aceptados
+00:00 +2: /home/user/wt/apps/movil/test/identidad/estado_alta_test.dart: sin fecha de nacimiento no se manda nada y se dice qué falta
+00:00 +3: /home/user/wt/apps/movil/test/identidad/estado_alta_test.dart: el rechazo de contraseña devuelve el alta al campo corregible
+API rechazo POST <ruta-omitida> HTTP 422 codigo=AP-CU01-06 traza=traza-prueba
+00:00 +4: /home/user/wt/apps/movil/test/identidad/estado_alta_test.dart: el rechazo de vencimiento devuelve el alta a documento
+API rechazo POST <ruta-omitida> HTTP 422 codigo=AP-CU01-07 traza=traza-vencimiento
+00:00 +5: /home/user/wt/apps/movil/test/identidad/estado_alta_test.dart: confirmar código restaura borrador y paso pendiente si el onboarding estaba incompleto
+00:00 +6: /home/user/wt/apps/movil/test/identidad/pantalla_estado_verificacion_sesion_test.dart: (setUpAll)
+00:00 +6: /home/user/wt/apps/movil/test/identidad/pantalla_estado_verificacion_sesion_test.dart: al abrir billetera con la identidad en revisión, entra a la app y el aviso de verificación lo dice
+00:01 +7: /home/user/wt/apps/movil/test/identidad/pantalla_estado_verificacion_sesion_test.dart: al abrir billetera con la identidad en revisión, entra a la app y el aviso de verificación lo dice
+00:01 +8: /home/user/wt/apps/movil/test/identidad/pantalla_estado_verificacion_sesion_test.dart: sesión activa explica que la cuenta está en verificación
+00:01 +9: /home/user/wt/apps/movil/test/identidad/pantalla_estado_verificacion_sesion_test.dart: correcto: aprobada, «Activar mi cuenta» renueva el acceso sin cerrar sesión y lleva al inicio
+00:02 +10: /home/user/wt/apps/movil/test/identidad/pantalla_estado_verificacion_sesion_test.dart: inválido: si la renovación falla se queda y lo explica
+00:02 +11: /home/user/wt/apps/movil/test/identidad/h4_ci_icono_visual_test.dart: compara visualmente el carnet con tarjeta de pago
+00:02 +12: /home/user/wt/apps/movil/test/identidad/h4_ci_icono_visual_test.dart: compara visualmente el carnet con tarjeta de pago
+00:03 +13: /home/user/wt/apps/movil/test/identidad/pantalla_completar_kyc_errores_test.dart: muestra el rechazo API y su referencia al guardar la fecha
+00:04 +14: /home/user/wt/apps/movil/test/identidad/pantalla_completar_kyc_errores_test.dart: muestra el rechazo API y su referencia al guardar la fecha
+00:04 +15: /home/user/wt/apps/movil/test/identidad/pantalla_completar_kyc_errores_test.dart: muestra el rechazo API y su referencia al guardar la fecha
+00:04 +16: /home/user/wt/apps/movil/test/identidad/pantalla_completar_kyc_errores_test.dart: muestra el rechazo API y su referencia al guardar la fecha
+00:04 +17: /home/user/wt/apps/movil/test/identidad/pantalla_completar_kyc_errores_test.dart: muestra el rechazo API y su referencia al guardar la fecha
+00:04 +18: /home/user/wt/apps/movil/test/identidad/pantalla_completar_kyc_errores_test.dart: muestra el rechazo API y su referencia al guardar la fecha
+00:04 +19: /home/user/wt/apps/movil/test/identidad/pantalla_completar_kyc_errores_test.dart: muestra el rechazo API y su referencia al guardar la fecha
+00:04 +20: /home/user/wt/apps/movil/test/identidad/pantalla_completar_kyc_errores_test.dart: muestra el rechazo API y su referencia al guardar la fecha
+00:04 +21: /home/user/wt/apps/movil/test/identidad/pantalla_completar_kyc_errores_test.dart: muestra el rechazo API y su referencia al guardar la fecha
+00:04 +22: /home/user/wt/apps/movil/test/identidad/pantalla_completar_kyc_errores_test.dart: muestra el rechazo API y su referencia al guardar la fecha
+00:04 +23: /home/user/wt/apps/movil/test/identidad/pantalla_completar_kyc_errores_test.dart: muestra el rechazo API y su referencia al guardar la fecha
+00:04 +24: /home/user/wt/apps/movil/test/identidad/pantalla_completar_kyc_errores_test.dart: muestra el rechazo API y su referencia al guardar la fecha
+00:04 +25: /home/user/wt/apps/movil/test/identidad/pantalla_completar_kyc_errores_test.dart: muestra el rechazo API y su referencia al guardar la fecha
+00:04 +26: /home/user/wt/apps/movil/test/identidad/pantalla_completar_kyc_errores_test.dart: muestra el rechazo API y su referencia al guardar la fecha
+00:05 +27: /home/user/wt/apps/movil/test/identidad/verificar_identidad_desmontaje_test.dart: correcto: salir de la pantalla con sesión no lanza, vacía el alta y borra las fotos
+00:06 +28: /home/user/wt/apps/movil/test/identidad/verificar_identidad_desmontaje_test.dart: correcto: salir de la pantalla con sesión no lanza, vacía el alta y borra las fotos
+00:07 +29: /home/user/wt/apps/movil/test/identidad/error_alta_desplazamiento_test.dart: un error remoto nuevo desplaza al banner desde el final del paso
+00:08 +30: /home/user/wt/apps/movil/test/identidad/error_alta_desplazamiento_test.dart: un error remoto nuevo desplaza al banner desde el final del paso
+00:09 +30: /home/user/wt/apps/movil/test/identidad/retomar_alta_test.dart: VerificacionCorreoException conserva código y campo correcto: el rechazo conserva código, campo y traza
+API rechazo POST <ruta-omitida> HTTP 422 codigo=AP-CU01-09 traza=t-cuenta
+00:09 +31: /home/user/wt/apps/movil/test/identidad/error_alta_desplazamiento_test.dart: un error remoto nuevo desplaza al banner desde el final del paso
+00:09 +31: /home/user/wt/apps/movil/test/identidad/retomar_alta_test.dart: VerificacionCorreoException conserva código y campo límite: un servidor anterior que aún responde AP-CU01-03 no cambia el camino: es un rechazo más, con su código y su campo
+API rechazo POST <ruta-omitida> HTTP 422 codigo=AP-CU01-03 traza=t-tel
+00:09 +32: /home/user/wt/apps/movil/test/identidad/error_alta_desplazamiento_test.dart: un error remoto nuevo desplaza al banner desde el final del paso
+00:09 +32: /home/user/wt/apps/movil/test/identidad/retomar_alta_test.dart: VerificacionCorreoException conserva código y campo inválido: tope de códigos (AP-CU01-08) no se confunde
+API rechazo POST <ruta-omitida> HTTP 422 codigo=AP-CU01-08 traza=t-tope
+00:09 +33: /home/user/wt/apps/movil/test/identidad/error_alta_desplazamiento_test.dart: un error remoto nuevo desplaza al banner desde el final del paso
+00:10 +34: /home/user/wt/apps/movil/test/identidad/error_alta_desplazamiento_test.dart: un error remoto nuevo desplaza al banner desde el final del paso
+00:10 +35: /home/user/wt/apps/movil/test/identidad/error_alta_desplazamiento_test.dart: un error remoto nuevo desplaza al banner desde el final del paso
+00:11 +36: /home/user/wt/apps/movil/test/identidad/retomar_alta_test.dart: la contraseña se elige al final cuando se retomó inválido: una clave con el celular adentro se rechaza acá
+00:11 +37: /home/user/wt/apps/movil/test/identidad/retomar_alta_test.dart: la contraseña se elige al final cuando se retomó la verificación desde adentro (cuenta ya creada) no pide clave
+00:12 +38: /home/user/wt/apps/movil/test/identidad/motivo_de_salida_en_ingreso_test.dart: (setUpAll)
+00:12 +38: /home/user/wt/apps/movil/test/identidad/motivo_de_salida_en_ingreso_test.dart: avisa una vez cuando la sesión caducó por el tope de 8 horas
+00:12 +39: /home/user/wt/apps/movil/test/identidad/motivo_de_salida_en_ingreso_test.dart: avisa una vez cuando la sesión caducó por el tope de 8 horas
+00:12 +40: /home/user/wt/apps/movil/test/identidad/motivo_de_salida_en_ingreso_test.dart: avisa una vez cuando la sesión caducó por el tope de 8 horas
+00:12 +41: /home/user/wt/apps/movil/test/identidad/motivo_de_salida_en_ingreso_test.dart: avisa una vez cuando la sesión caducó por el tope de 8 horas
+00:12 +42: /home/user/wt/apps/movil/test/identidad/motivo_de_salida_en_ingreso_test.dart: avisa una vez cuando la sesión caducó por el tope de 8 horas
+00:12 +43: /home/user/wt/apps/movil/test/identidad/motivo_de_salida_en_ingreso_test.dart: avisa una vez cuando la sesión caducó por el tope de 8 horas
+00:13 +44: /home/user/wt/apps/movil/test/identidad/motivo_de_salida_en_ingreso_test.dart: informa una vez cuando la sesión se cerró por otra razón
+00:13 +45: /home/user/wt/apps/movil/test/identidad/motivo_de_salida_en_ingreso_test.dart: informa una vez cuando la sesión se cerró por otra razón
+00:13 +46: /home/user/wt/apps/movil/test/identidad/motivo_de_salida_en_ingreso_test.dart: informa una vez cuando la sesión se cerró por otra razón
+00:13 +47: /home/user/wt/apps/movil/test/identidad/alta_sin_credencial_sobrante_test.dart: límite en la pantalla: con un token sobrante, «Enviarme el código» avanza y no aparece ningún aviso de sesión
+00:14 +48: /home/user/wt/apps/movil/test/identidad/alta_sin_credencial_sobrante_test.dart: límite en la pantalla: con un token sobrante, «Enviarme el código» avanza y no aparece ningún aviso de sesión
+00:15 +49: /home/user/wt/apps/movil/test/identidad/alta_sin_credencial_sobrante_test.dart: límite en la pantalla: con un token sobrante, «Enviarme el código» avanza y no aparece ningún aviso de sesión
+00:15 +50: /home/user/wt/apps/movil/test/identidad/alta_sin_credencial_sobrante_test.dart: límite en la pantalla: con un token sobrante, «Enviarme el código» avanza y no aparece ningún aviso de sesión
+00:15 +51: /home/user/wt/apps/movil/test/identidad/alta_sin_credencial_sobrante_test.dart: límite en la pantalla: con un token sobrante, «Enviarme el código» avanza y no aparece ningún aviso de sesión
+00:15 +52: /home/user/wt/apps/movil/test/identidad/repetir_contrasena_test.dart: paso 1 muestra los dos campos, cada uno con su ojo
+00:15 +52: /home/user/wt/apps/movil/test/identidad/alta_sin_credencial_sobrante_test.dart: inválido con sesión activa el token se sigue mandando; si vence y el refresco está revocado, la sesión se cierra como siempre
+API rechazo GET <ruta-omitida> HTTP 401 codigo=AP-AUTH-01 traza=t-2
+00:15 +53: /home/user/wt/apps/movil/test/identidad/repetir_contrasena_test.dart: paso 1 muestra los dos campos, cada uno con su ojo
+00:16 +54: /home/user/wt/apps/movil/test/identidad/repetir_contrasena_test.dart: paso 1 si no coinciden no avanza y el error va en «Repetí la contraseña», que queda enfocado
+00:16 +55: /home/user/wt/apps/movil/test/identidad/repetir_contrasena_test.dart: paso 1 si no coinciden no avanza y el error va en «Repetí la contraseña», que queda enfocado
+00:16 +56: /home/user/wt/apps/movil/test/identidad/repetir_contrasena_test.dart: paso 1 si no coinciden no avanza y el error va en «Repetí la contraseña», que queda enfocado
+00:16 +57: /home/user/wt/apps/movil/test/identidad/repetir_contrasena_test.dart: paso 1 si no coinciden no avanza y el error va en «Repetí la contraseña», que queda enfocado
+00:16 +58: /home/user/wt/apps/movil/test/identidad/repetir_contrasena_test.dart: paso 1 si no coinciden no avanza y el error va en «Repetí la contraseña», que queda enfocado
+00:16 +59: /home/user/wt/apps/movil/test/identidad/repetir_contrasena_test.dart: paso 1 sin repetirla tampoco avanza
+00:17 +60: /home/user/wt/apps/movil/test/identidad/repetir_contrasena_test.dart: paso 1 iguales: avanza
+00:17 +61: /home/user/wt/apps/movil/test/identidad/repetir_contrasena_test.dart: paso 1 iguales: avanza
+00:17 +62: /home/user/wt/apps/movil/test/identidad/repetir_contrasena_test.dart: paso 1 iguales: avanza
+00:17 +63: /home/user/wt/apps/movil/test/identidad/repetir_contrasena_test.dart: paso 1 iguales: avanza
+00:17 +64: /home/user/wt/apps/movil/test/identidad/repetir_contrasena_test.dart: clave al final muestra los dos campos, cada uno con su ojo
+00:17 +65: /home/user/wt/apps/movil/test/identidad/repetir_contrasena_test.dart: clave al final si no coinciden no avanza y el error va en «Repetí la contraseña», que queda enfocado
+00:17 +66: /home/user/wt/apps/movil/test/identidad/repetir_contrasena_test.dart: clave al final sin repetirla tampoco avanza
+00:17 +67: /home/user/wt/apps/movil/test/identidad/repetir_contrasena_test.dart: clave al final iguales: avanza
+00:18 +68: /home/user/wt/apps/movil/test/identidad/proteccion_alta_ingreso_test.dart: alta protege fases 1 y 2 y libera en fase 3 y al salir
+00:19 +69: /home/user/wt/apps/movil/test/identidad/proteccion_alta_ingreso_test.dart: alta protege fases 1 y 2 y libera en fase 3 y al salir
+00:19 +70: /home/user/wt/apps/movil/test/identidad/estado_sin_parpadeo_test.dart: límite: recién creada la cuenta (PENDIENTE, sin sesión) no pide esperar
+00:19 +71: /home/user/wt/apps/movil/test/identidad/proteccion_alta_ingreso_test.dart: ingreso activa al entrar y desactiva al salir
+00:19 +72: /home/user/wt/apps/movil/test/identidad/proteccion_alta_ingreso_test.dart: ingreso activa al entrar y desactiva al salir
+00:20 +73: /home/user/wt/apps/movil/test/identidad/componentes_de_fase_test.dart: (setUpAll)
+00:20 +73: /home/user/wt/apps/movil/test/identidad/componentes_de_fase_test.dart: cabecera anuncia fase y título, y expone progreso
+00:21 +74: /home/user/wt/apps/movil/test/identidad/pantalla_sesion_prefijo_test.dart: el prefijo +591 viene puesto: con ocho dígitos y clave se habilita
+00:21 +75: /home/user/wt/apps/movil/test/identidad/pantalla_sesion_prefijo_test.dart: el prefijo +591 viene puesto: con ocho dígitos y clave se habilita
+00:21 +76: /home/user/wt/apps/movil/test/identidad/pantalla_sesion_prefijo_test.dart: el prefijo +591 viene puesto: con ocho dígitos y clave se habilita
+00:21 +77: /home/user/wt/apps/movil/test/identidad/pantalla_sesion_prefijo_test.dart: el prefijo +591 viene puesto: con ocho dígitos y clave se habilita
+00:22 +78: /home/user/wt/apps/movil/test/identidad/pantalla_sesion_prefijo_test.dart: con menos de ocho dígitos sigue apagado
+00:22 +79: /home/user/wt/apps/movil/test/identidad/pantalla_sesion_prefijo_test.dart: con menos de ocho dígitos sigue apagado
+00:22 +80: /home/user/wt/apps/movil/test/identidad/pantalla_sesion_prefijo_test.dart: con «Entrar con mi correo» el celular se cambia por el correo y entra con él
+00:23 +81: /home/user/wt/apps/movil/test/identidad/autenticar_test.dart: cuando el servidor pide segundo factor, no hay sesión todavía: el token no se guarda hasta que el factor pasa
+00:23 +82: /home/user/wt/apps/movil/test/identidad/pantalla_sesion_prefijo_test.dart: credencial incorrecta tiembla tres veces y da haptic ligero
+00:23 +83: /home/user/wt/apps/movil/test/identidad/pantalla_sesion_prefijo_test.dart: credencial incorrecta tiembla tres veces y da haptic ligero
+00:23 +83: /home/user/wt/apps/movil/test/identidad/autenticar_test.dart: el servicio real pide el segundo factor con 422 AP-CU04-03: la app pasa al paso del código
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-03 traza=traza-1
+00:23 +84: /home/user/wt/apps/movil/test/identidad/pantalla_sesion_prefijo_test.dart: credencial incorrecta tiembla tres veces y da haptic ligero
+00:23 +84: /home/user/wt/apps/movil/test/identidad/autenticar_test.dart: confirma por separado cuando el correo de segundo factor fue aceptado
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-10 traza=traza-correo-mfa
+00:23 +85: /home/user/wt/apps/movil/test/identidad/pantalla_sesion_prefijo_test.dart: credencial incorrecta tiembla tres veces y da haptic ligero
+00:23 +86: /home/user/wt/apps/movil/test/identidad/pantalla_sesion_prefijo_test.dart: credencial incorrecta tiembla tres veces y da haptic ligero
+00:23 +87: /home/user/wt/apps/movil/test/identidad/pantalla_sesion_prefijo_test.dart: credencial incorrecta tiembla tres veces y da haptic ligero
+00:23 +87: /home/user/wt/apps/movil/test/identidad/autenticar_test.dart: un rechazo del servidor no abre sesión y se cuenta en voz de marca
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-01 traza=t
+00:23 +88: /home/user/wt/apps/movil/test/identidad/pantalla_sesion_prefijo_test.dart: credencial incorrecta tiembla tres veces y da haptic ligero
+00:23 +89: /home/user/wt/apps/movil/test/identidad/pantalla_sesion_prefijo_test.dart: credencial incorrecta tiembla tres veces y da haptic ligero
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-01 traza=credencial-test
+00:24 +90: /home/user/wt/apps/movil/test/identidad/pantalla_sesion_prefijo_test.dart: movimiento reducido mantiene el formulario quieto ante rechazo
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-01 traza=credencial-quieta
+00:24 +91: /home/user/wt/apps/movil/test/identidad/pantalla_mfa_test.dart: 360 px · texto 130 % · tema claro explica qué se pide y el botón espera los seis dígitos
+00:25 +92: /home/user/wt/apps/movil/test/identidad/pantalla_mfa_test.dart: 360 px · texto 130 % · tema claro explica qué se pide y el botón espera los seis dígitos
+00:25 +93: /home/user/wt/apps/movil/test/identidad/pantalla_mfa_test.dart: 360 px · texto 130 % · tema claro explica qué se pide y el botón espera los seis dígitos
+00:25 +94: /home/user/wt/apps/movil/test/identidad/pantalla_mfa_test.dart: 360 px · texto 130 % · tema claro explica qué se pide y el botón espera los seis dígitos
+00:25 +94: /home/user/wt/apps/movil/test/identidad/continuar_alta_test.dart: inválido: código rechazado deja el error y no inventa datos
+API rechazo POST <ruta-omitida> HTTP 422 codigo=AP-CU01-09 traza=traza-continuar
+00:25 +95: /home/user/wt/apps/movil/test/identidad/pantalla_mfa_test.dart: 360 px · texto 130 % · tema claro explica qué se pide y el botón espera los seis dígitos
+00:25 +96: /home/user/wt/apps/movil/test/identidad/continuar_alta_test.dart: el login ofrece continuar el registro y lleva al alta en modo continuar, con el aviso
+00:26 +96: /home/user/wt/apps/movil/test/identidad/pantalla_mfa_test.dart: 360 px · texto 130 % · tema claro rechazo (AP-CU04-04): lo dice, el botón queda para reintentar el mismo código
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-04 traza=traza-mfa
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-04 traza=traza-mfa
+00:26 +97: /home/user/wt/apps/movil/test/identidad/continuar_alta_test.dart: el login ofrece continuar el registro y lleva al alta en modo continuar, con el aviso
+00:26 +98: /home/user/wt/apps/movil/test/identidad/continuar_alta_test.dart: el login ofrece continuar el registro y lleva al alta en modo continuar, con el aviso
+00:26 +98: /home/user/wt/apps/movil/test/identidad/pantalla_mfa_test.dart: 360 px · texto 130 % · tema claro permite solicitar otro codigo al correo verificado
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-10 traza=traza-mfa
+00:26 +99: /home/user/wt/apps/movil/test/identidad/continuar_alta_test.dart: el login ofrece continuar el registro y lleva al alta en modo continuar, con el aviso
+00:26 +99: /home/user/wt/apps/movil/test/identidad/pantalla_mfa_test.dart: 360 px · texto 130 % · tema claro no afirma que envio el correo si el servidor solo pide MFA
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-03 traza=traza-mfa
+00:27 +100: /home/user/wt/apps/movil/test/identidad/continuar_alta_test.dart: el login ofrece continuar el registro y lleva al alta en modo continuar, con el aviso
+00:27 +101: /home/user/wt/apps/movil/test/identidad/pantalla_mfa_test.dart: 360 px · texto 130 % · tema oscuro explica qué se pide y el botón espera los seis dígitos
+00:27 +102: /home/user/wt/apps/movil/test/identidad/continuar_alta_test.dart: el alta normal no muestra el aviso de continuar
+00:27 +102: /home/user/wt/apps/movil/test/identidad/pantalla_mfa_test.dart: 360 px · texto 130 % · tema oscuro rechazo (AP-CU04-04): lo dice, el botón queda para reintentar el mismo código
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-04 traza=traza-mfa
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-04 traza=traza-mfa
+00:27 +103: /home/user/wt/apps/movil/test/identidad/pantalla_mfa_test.dart: 360 px · texto 130 % · tema oscuro rechazo (AP-CU04-04): lo dice, el botón queda para reintentar el mismo código
+00:27 +104: /home/user/wt/apps/movil/test/identidad/pantalla_mfa_test.dart: 360 px · texto 130 % · tema oscuro cumple las guías de accesibilidad de Flutter
+00:27 +105: /home/user/wt/apps/movil/test/identidad/pantalla_mfa_test.dart: 360 px · texto 130 % · tema oscuro permite solicitar otro codigo al correo verificado
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-10 traza=traza-mfa
+00:27 +106: /home/user/wt/apps/movil/test/identidad/pantalla_mfa_test.dart: 360 px · texto 130 % · tema oscuro no afirma que envio el correo si el servidor solo pide MFA
+API rechazo POST /sesiones HTTP 422 codigo=AP-CU04-03 traza=traza-mfa
+00:28 +107: /home/user/wt/apps/movil/test/identidad/nota_de_custodia_visible_test.dart: (setUpAll)
+00:28 +107: /home/user/wt/apps/movil/test/identidad/nota_de_custodia_visible_test.dart: ingreso 360 dark texto 100.0%: la nota de custodia no queda tapada por el pie
+00:28 +108: /home/user/wt/apps/movil/test/identidad/nota_de_custodia_visible_test.dart: ingreso 360 dark texto 100.0%: la nota de custodia no queda tapada por el pie
+00:28 +109: /home/user/wt/apps/movil/test/identidad/nota_de_custodia_visible_test.dart: ingreso 360 dark texto 100.0%: la nota de custodia no queda tapada por el pie
+00:28 +110: /home/user/wt/apps/movil/test/identidad/nota_de_custodia_visible_test.dart: ingreso 360 dark texto 100.0%: la nota de custodia no queda tapada por el pie
+00:28 +111: /home/user/wt/apps/movil/test/identidad/nota_de_custodia_visible_test.dart: ingreso 360 dark texto 100.0%: la nota de custodia no queda tapada por el pie
+00:29 +112: /home/user/wt/apps/movil/test/identidad/login_validacion_test.dart: la pantalla: con ocho espacios «Ingresar» no se habilita y el campo lo dice
+00:29 +113: /home/user/wt/apps/movil/test/identidad/login_validacion_test.dart: la pantalla: con ocho espacios «Ingresar» no se habilita y el campo lo dice
+00:29 +114: /home/user/wt/apps/movil/test/identidad/login_validacion_test.dart: la pantalla: con ocho espacios «Ingresar» no se habilita y el campo lo dice
+00:30 +115: /home/user/wt/apps/movil/test/identidad/nota_de_custodia_visible_test.dart: ingreso 768 dark texto 100.0%: la nota de custodia no queda tapada por el pie
+00:30 +116: /home/user/wt/apps/movil/test/identidad/nota_de_custodia_visible_test.dart: ingreso 768 dark texto 130.0%: la nota de custodia no queda tapada por el pie
+00:30 +117: /home/user/wt/apps/movil/test/identidad/nota_de_custodia_visible_test.dart: ingreso 768 dark texto 200.0%: la nota de custodia no queda tapada por el pie
+00:30 +118: /home/user/wt/apps/movil/test/identidad/nota_de_custodia_visible_test.dart: ingreso 1280 dark texto 100.0%: la nota de custodia no queda tapada por el pie
+00:30 +119: /home/user/wt/apps/movil/test/identidad/nota_de_custodia_visible_test.dart: ingreso 1280 dark texto 130.0%: la nota de custodia no queda tapada por el pie
+00:30 +120: /home/user/wt/apps/movil/test/identidad/estructura_del_alta_test.dart: el cambio de paso usa el eje y duraciones de entrada/salida
+00:30 +121: /home/user/wt/apps/movil/test/identidad/estructura_del_alta_test.dart: el cambio de paso usa el eje y duraciones de entrada/salida
+00:31 +122: /home/user/wt/apps/movil/test/identidad/estructura_del_alta_test.dart: el cambio de paso usa el eje y duraciones de entrada/salida
+00:31 +123: /home/user/wt/apps/movil/test/identidad/estructura_del_alta_test.dart: el cambio de paso usa el eje y duraciones de entrada/salida
+00:31 +124: /home/user/wt/apps/movil/test/identidad/estructura_del_alta_test.dart: el cambio de paso usa el eje y duraciones de entrada/salida
+00:31 +125: /home/user/wt/apps/movil/test/identidad/estructura_del_alta_test.dart: el cambio de paso usa el eje y duraciones de entrada/salida
+00:31 +126: /home/user/wt/apps/movil/test/identidad/estructura_del_alta_test.dart: el cambio de paso usa el eje y duraciones de entrada/salida
+00:31 +127: /home/user/wt/apps/movil/test/identidad/nota_de_custodia_visible_test.dart: ingreso 768 light texto 200.0%: la nota de custodia no queda tapada por el pie
+00:31 +128: /home/user/wt/apps/movil/test/identidad/nota_de_custodia_visible_test.dart: ingreso 768 light texto 200.0%: la nota de custodia no queda tapada por el pie
+00:31 +129: /home/user/wt/apps/movil/test/identidad/estructura_del_alta_test.dart: la cabecera muestra fase, total y nombre de Atlas
+00:32 +130: /home/user/wt/apps/movil/test/identidad/nota_de_custodia_visible_test.dart: ingreso 1280 light texto 100.0%: la nota de custodia no queda tapada por el pie
+00:32 +131: /home/user/wt/apps/movil/test/identidad/estructura_del_alta_test.dart: atrás conserva los campos que viven en fases distintas
+00:32 +132: /home/user/wt/apps/movil/test/identidad/estructura_del_alta_test.dart: atrás conserva los campos que viven en fases distintas
+00:32 +133: /home/user/wt/apps/movil/test/identidad/estructura_del_alta_test.dart: atrás conserva los campos que viven en fases distintas
+00:33 +134: /home/user/wt/apps/movil/test/identidad/estructura_del_alta_test.dart: atrás conserva los campos que viven en fases distintas
+00:33 +135: /home/user/wt/apps/movil/test/identidad/estructura_del_alta_test.dart: atrás conserva los campos que viven en fases distintas
+00:33 +136: /home/user/wt/apps/movil/test/identidad/estructura_del_alta_test.dart: atrás conserva los campos que viven en fases distintas
+00:34 +137: /home/user/wt/apps/movil/test/identidad/estructura_del_alta_test.dart: atrás conserva los campos que viven en fases distintas
+00:34 +138: /home/user/wt/apps/movil/test/identidad/estructura_del_alta_test.dart: atrás conserva los campos que viven en fases distintas
+00:34 +139: /home/user/wt/apps/movil/test/identidad/estructura_del_alta_test.dart: atrás conserva los campos que viven en fases distintas
+00:34 +140: /home/user/wt/apps/movil/test/identidad/consultar_estado_test.dart: el botón correcto: aprobada → avisa y continúa
+00:34 +141: /home/user/wt/apps/movil/test/identidad/consultar_estado_test.dart: el botón límite: sigue en revisión → lo dice y no continúa
+00:34 +142: /home/user/wt/apps/movil/test/identidad/consultar_estado_test.dart: el botón inválido: sin red → mensaje accionable, el botón vuelve
+00:35 +143: /home/user/wt/apps/movil/test/identidad/mensaje_de_error_dio_test.dart: un rechazo API envuelto por Dio conserva el mensaje de dominio
+00:35 +144: /home/user/wt/apps/movil/test/identidad/mensaje_de_error_dio_test.dart: un error de red envuelto por Dio conserva la ayuda de conexión
+00:35 +145: /home/user/wt/apps/movil/test/identidad/mensaje_de_error_dio_test.dart: un fallo desconocido puede usar texto específico de la operación
+00:35 +146: /home/user/wt/apps/movil/test/identidad/retomar_solo_correo_test.dart: correcto con solo el correo se manda el código y se pasa a confirmarlo
+00:36 +147: /home/user/wt/apps/movil/test/identidad/retomar_solo_correo_test.dart: correcto con solo el correo se manda el código y se pasa a confirmarlo
+00:36 +148: /home/user/wt/apps/movil/test/identidad/retomar_solo_correo_test.dart: correcto con solo el correo se manda el código y se pasa a confirmarlo
+00:36 +148: /home/user/wt/apps/movil/test/identidad/refresco_sin_respuesta_test.dart: inválido: si el servidor rechaza el refresco, la sesión se cierra con motivo cerrada, como siempre
+API rechazo POST <ruta-omitida> HTTP 401 codigo=AP-AUTH-01 traza=t
+00:36 +149: /home/user/wt/apps/movil/test/identidad/retomar_solo_correo_test.dart: correcto con solo el correo se manda el código y se pasa a confirmarlo
+00:36 +150: /home/user/wt/apps/movil/test/identidad/retomar_solo_correo_test.dart: correcto con solo el correo se manda el código y se pasa a confirmarlo
+00:36 +151: /home/user/wt/apps/movil/test/identidad/retomar_solo_correo_test.dart: correcto con solo el correo se manda el código y se pasa a confirmarlo
+00:36 +152: /home/user/wt/apps/movil/test/identidad/retomar_solo_correo_test.dart: correcto con solo el correo se manda el código y se pasa a confirmarlo
+00:36 +153: /home/user/wt/apps/movil/test/identidad/retomar_solo_correo_test.dart: correcto con solo el correo se manda el código y se pasa a confirmarlo
+00:36 +154: /home/user/wt/apps/movil/test/identidad/retomar_solo_correo_test.dart: correcto con solo el correo se manda el código y se pasa a confirmarlo
+00:36 +154: /home/user/wt/apps/movil/test/identidad/refresco_sin_respuesta_test.dart: inválido: el refresco responde 401 AP-SES-01 → la sesión se cierra
+API rechazo POST <ruta-omitida> HTTP 401 codigo=AP-AUTH-01 traza=t
+00:36 +155: /home/user/wt/apps/movil/test/identidad/retomar_solo_correo_test.dart: correcto con solo el correo se manda el código y se pasa a confirmarlo
+00:36 +155: /home/user/wt/apps/movil/test/identidad/refresco_sin_respuesta_test.dart: inválido: el refresco responde 403 AP-SES-02 → la sesión se cierra
+API rechazo POST <ruta-omitida> HTTP 401 codigo=AP-AUTH-01 traza=t
+00:36 +156: /home/user/wt/apps/movil/test/identidad/retomar_solo_correo_test.dart: correcto con solo el correo se manda el código y se pasa a confirmarlo
+00:37 +157: /home/user/wt/apps/movil/test/identidad/identidad_requerida_test.dart: el paso del carnet ofrece «Saltar por ahora» y lleva a los datos
+00:38 +158: /home/user/wt/apps/movil/test/identidad/identidad_requerida_test.dart: el paso del carnet ofrece «Saltar por ahora» y lleva a los datos
+00:38 +159: /home/user/wt/apps/movil/test/identidad/retomar_solo_correo_test.dart: límite doble toque manda un solo pedido (botón bloqueado)
+00:38 +160: /home/user/wt/apps/movil/test/identidad/retomar_solo_correo_test.dart: límite doble toque manda un solo pedido (botón bloqueado)
+00:38 +161: /home/user/wt/apps/movil/test/identidad/identidad_requerida_test.dart: correcto: sin verificar ofrece «Verificar mi identidad» y «Ahora no»
+00:38 +162: /home/user/wt/apps/movil/test/identidad/retomar_solo_correo_test.dart: límite sin borrador en el servidor vuelve al paso 1 con el correo confirmado y lo dice
+00:39 +163: /home/user/wt/apps/movil/test/identidad/retomar_solo_correo_test.dart: límite sin borrador en el servidor vuelve al paso 1 con el correo confirmado y lo dice
+00:39 +164: /home/user/wt/apps/movil/test/identidad/retomar_solo_correo_test.dart: límite sin borrador en el servidor vuelve al paso 1 con el correo confirmado y lo dice
+00:39 +165: /home/user/wt/apps/movil/test/identidad/retomar_solo_correo_test.dart: límite sin borrador en el servidor vuelve al paso 1 con el correo confirmado y lo dice
+00:39 +166: /home/user/wt/apps/movil/test/identidad/identidad_requerida_test.dart: límite: ya aprobada (token viejo) ofrece activar la cuenta
+00:39 +167: /home/user/wt/apps/movil/test/identidad/retomar_solo_correo_test.dart: límite salir de la app a mitad del envío y volver: no se traba, no se bloquea y sigue al código
+00:39 +167: /home/user/wt/apps/movil/test/identidad/identidad_requerida_test.dart: inválido: si el perfil no responde, deja reintentar
+API rechazo GET <ruta-omitida> HTTP 500 codigo=AP-X traza=t
+00:39 +168: /home/user/wt/apps/movil/test/identidad/retomar_solo_correo_test.dart: límite salir de la app a mitad del envío y volver: no se traba, no se bloquea y sigue al código
+00:39 +169: /home/user/wt/apps/movil/test/identidad/retomar_solo_correo_test.dart: inválido un correo mal escrito no manda nada y se señala en el campo
+00:40 +170: /home/user/wt/apps/movil/test/identidad/retomar_solo_correo_test.dart: inválido F1.L4.M13 · correo con cuenta terminada: el servidor responde igual (202), la app sigue al paso del código y ofrece «Ya tengo una cuenta»
+00:40 +171: /home/user/wt/apps/movil/test/identidad/prueba_de_vida_ciclo_de_vida_test.dart: al irse suelta la cámara y al volver la reabre y repite la pose
+00:40 +172: /home/user/wt/apps/movil/test/identidad/retomar_solo_correo_test.dart: inválido código incorrecto: error, sin datos de nadie y se puede reintentar
+00:40 +173: /home/user/wt/apps/movil/test/identidad/retomar_solo_correo_test.dart: inválido código incorrecto: error, sin datos de nadie y se puede reintentar
+00:40 +174: /home/user/wt/apps/movil/test/identidad/retomar_solo_correo_test.dart: inválido código incorrecto: error, sin datos de nadie y se puede reintentar
+00:40 +175: /home/user/wt/apps/movil/test/identidad/retomar_solo_correo_test.dart: inválido código incorrecto: error, sin datos de nadie y se puede reintentar
+API rechazo POST <ruta-omitida> HTTP 422 codigo=AP-CU01-09 traza=t-codigo
+00:41 +176: /home/user/wt/apps/movil/test/identidad/retomar_solo_correo_test.dart: inválido verificación inexistente o vencida: error y nada restaurado
+API rechazo POST <ruta-omitida> HTTP 422 codigo=AP-CU01-09 traza=t-inexistente
+00:41 +177: /home/user/wt/apps/movil/test/identidad/verificacion_correo_guardada_test.dart: correcto: tras cerrar la app, el mismo correo reutiliza la verificación pendiente sin emitir otro código
+00:41 +178: /home/user/wt/apps/movil/test/identidad/verificacion_correo_guardada_test.dart: límite: si ya había confirmado el código, al volver no se pide otro
+00:41 +179: /home/user/wt/apps/movil/test/identidad/verificacion_correo_guardada_test.dart: límite: una verificación vencida no se reutiliza
+00:41 +180: /home/user/wt/apps/movil/test/identidad/verificacion_correo_guardada_test.dart: inválido: otro correo no hereda la verificación guardada
+00:41 +181: /home/user/wt/apps/movil/test/identidad/verificacion_correo_guardada_test.dart: inválido: si el servidor ya no acepta la anterior, se pide una nueva y no queda el error
+00:41 +182: /home/user/wt/apps/movil/test/identidad/verificacion_correo_guardada_test.dart: inválido: lo guardado ilegible se descarta sin romper el alta
+00:41 +183: /home/user/wt/apps/movil/test/identidad/verificacion_correo_guardada_test.dart: pedir uno nuevo a propósito borra lo guardado y emite otro
+00:42 +184: /home/user/wt/apps/movil/test/identidad/cabecera_grande_en_el_alta_test.dart: contrato: cabecera grande, sin AppBar
+00:42 +185: /home/user/wt/apps/movil/test/identidad/cabecera_grande_en_el_alta_test.dart: contrato: cabecera grande, sin AppBar
+00:42 +186: /home/user/wt/apps/movil/test/identidad/cabecera_grande_en_el_alta_test.dart: contrato: cabecera grande, sin AppBar
+00:42 +187: /home/user/wt/apps/movil/test/identidad/cabecera_grande_en_el_alta_test.dart: contrato: cabecera grande, sin AppBar
+00:42 +188: /home/user/wt/apps/movil/test/identidad/cabecera_grande_en_el_alta_test.dart: contrato: cabecera grande, sin AppBar
+00:42 +189: /home/user/wt/apps/movil/test/identidad/cabecera_grande_en_el_alta_test.dart: contrato: cabecera grande, sin AppBar
+00:42 +190: /home/user/wt/apps/movil/test/identidad/cabecera_grande_en_el_alta_test.dart: contrato: cabecera grande, sin AppBar
+00:43 +191: /home/user/wt/apps/movil/test/identidad/cabecera_grande_en_el_alta_test.dart: contrato: cabecera grande, sin AppBar
+00:43 +192: /home/user/wt/apps/movil/test/identidad/cabecera_grande_en_el_alta_test.dart: contrato: cabecera grande, sin AppBar
+00:43 +193: /home/user/wt/apps/movil/test/identidad/cabecera_grande_en_el_alta_test.dart: contrato: cabecera grande, sin AppBar
+00:43 +194: /home/user/wt/apps/movil/test/identidad/alta_sin_verificacion_test.dart: correcto: quien saltó el carnet crea la cuenta sin documento y el estado INCOMPLETO_KYC se entiende
+00:43 +195: /home/user/wt/apps/movil/test/identidad/cabecera_grande_en_el_alta_test.dart: identidad requerida: cabecera grande, sin AppBar
+00:43 +196: /home/user/wt/apps/movil/test/identidad/alta_sin_verificacion_test.dart: enviar el carnet desde la app correcto: manda el documento del contrato a su verificación
+00:43 +197: /home/user/wt/apps/movil/test/identidad/cabecera_grande_en_el_alta_test.dart: registro: cabecera grande, sin AppBar
+00:43 +197: /home/user/wt/apps/movil/test/identidad/alta_sin_verificacion_test.dart: enviar el carnet desde la app límite: si la verificación ya estaba abierta (reintento), sigue sin error para subir las fotos
+API rechazo POST <ruta-omitida> HTTP 422 codigo=AP-CU01-12 traza=t-1
+00:43 +198: /home/user/wt/apps/movil/test/identidad/cabecera_grande_en_el_alta_test.dart: registro: cabecera grande, sin AppBar
+00:43 +198: /home/user/wt/apps/movil/test/identidad/alta_sin_verificacion_test.dart: enviar el carnet desde la app inválido: un carnet de otra cuenta se informa como error
+API rechazo POST <ruta-omitida> HTTP 422 codigo=AP-CU01-03 traza=t-2
+00:43 +199: /home/user/wt/apps/movil/test/identidad/cabecera_grande_en_el_alta_test.dart: registro: cabecera grande, sin AppBar
+00:43 +200: /home/user/wt/apps/movil/test/identidad/cabecera_grande_en_el_alta_test.dart: registro: cabecera grande, sin AppBar
+00:44 +201: /home/user/wt/apps/movil/test/identidad/cabecera_grande_en_el_alta_test.dart: registro: con texto al 200 % no desborda
+00:44 +202: /home/user/wt/apps/movil/test/identidad/cabecera_grande_en_el_alta_test.dart: verificar identidad: cabecera grande, sin AppBar
+00:44 +203: /home/user/wt/apps/movil/test/identidad/cabecera_grande_en_el_alta_test.dart: verificar identidad: cabecera grande, sin AppBar
+00:44 +204: /home/user/wt/apps/movil/test/identidad/cabecera_grande_en_el_alta_test.dart: verificar identidad: cabecera grande, sin AppBar
+00:44 +205: /home/user/wt/apps/movil/test/identidad/cabecera_grande_en_el_alta_test.dart: registro: en el primer paso, sin pila, no hay «Volver»
+00:45 +206: /home/user/wt/apps/movil/test/identidad/paso_contrasena_test.dart: una clave de ocho o más avanza de paso
+00:46 +207: /home/user/wt/apps/movil/test/identidad/pantalla_contrato_test.dart: aceptar sigue deshabilitado con scroll parcial, y se habilita al llegar al final y marcar los tres consentimientos
+00:47 +208: /home/user/wt/apps/movil/test/identidad/pantalla_contrato_test.dart: aceptar sigue deshabilitado con scroll parcial, y se habilita al llegar al final y marcar los tres consentimientos
+00:47 +209: /home/user/wt/apps/movil/test/identidad/paso_contrasena_test.dart: con espacios avisa al instante, sugiere una válida y no avanza
+00:47 +209: /home/user/wt/apps/movil/test/identidad/pantalla_contrato_test.dart: si el servidor no publica los contratos, no hay nada que aceptar y se dice
+API rechazo GET <ruta-omitida> HTTP 503 codigo=AP-INFRA-01 traza=61767d65fdf7581570e8d56bd90f44e5
+00:47 +210: /home/user/wt/apps/movil/test/identidad/paso_contrasena_test.dart: con espacios avisa al instante, sugiere una válida y no avanza
+00:47 +211: /home/user/wt/apps/movil/test/identidad/pantalla_contrato_test.dart: si el servidor publica solo dos de los tres, tampoco se acepta
+00:47 +212: /home/user/wt/apps/movil/test/identidad/paso_contrasena_test.dart: la contraseña se pide dos veces y cada una se puede ver
+00:47 +213: /home/user/wt/apps/movil/test/identidad/paso_contrasena_test.dart: el rechazo del servidor aparece y enfoca el campo de clave
+00:48 +214: /home/user/wt/apps/movil/test/identidad/paso_contrasena_test.dart: una clave que lleva el celular adentro se rechaza acá, no en el servidor
+00:48 +215: /home/user/wt/apps/movil/test/identidad/resolver_cuenta_kyc_test.dart: un 403 de billetera con KYC PENDIENTE explica la revisión, sin habilitar acceso
+00:49 +216: /home/user/wt/apps/movil/test/identidad/resolver_cuenta_kyc_test.dart: un 403 de billetera con KYC PENDIENTE explica la revisión, sin habilitar acceso
+00:49 +217: /home/user/wt/apps/movil/test/identidad/resolver_cuenta_kyc_test.dart: un 403 de billetera con KYC PENDIENTE explica la revisión, sin habilitar acceso
+00:49 +218: /home/user/wt/apps/movil/test/identidad/resolver_cuenta_kyc_test.dart: un 403 de billetera con KYC PENDIENTE explica la revisión, sin habilitar acceso
+00:49 +219: /home/user/wt/apps/movil/test/identidad/resolver_cuenta_kyc_test.dart: un 403 de billetera con KYC PENDIENTE explica la revisión, sin habilitar acceso
+00:49 +220: /home/user/wt/apps/movil/test/identidad/resolver_cuenta_kyc_test.dart: un 403 de billetera con KYC PENDIENTE explica la revisión, sin habilitar acceso
+00:49 +221: /home/user/wt/apps/movil/test/identidad/resolver_cuenta_kyc_test.dart: un 403 de billetera con KYC EN_REVISION explica la revisión, sin habilitar acceso
+00:49 +222: /home/user/wt/apps/movil/test/identidad/resolver_cuenta_kyc_test.dart: en revisión con el expediente completo: «Consultar estado», no «Completar verificación» (2026-10-19)
+00:49 +223: /home/user/wt/apps/movil/test/identidad/resolver_cuenta_kyc_test.dart: si KYC figura aprobada no presenta el caso como en revisión
+00:49 +224: /home/user/wt/apps/movil/test/identidad/textos_del_tour_test.dart: correcto · dice lo que dice el CU: deuda viva, fondo del grupo, espera
+00:49 +225: /home/user/wt/apps/movil/test/identidad/textos_del_tour_test.dart: límite · sin cifras ni porcentajes de cobertura (no tienen fuente)
+00:49 +226: /home/user/wt/apps/movil/test/identidad/textos_del_tour_test.dart: inválido · no promete que el turno se entrega igual ni que la empresa cubre
+00:49 +227: /home/user/wt/apps/movil/test/identidad/textos_del_tour_test.dart: la lámina 4 del tour usa exactamente estos textos
+00:49 +228: All tests passed!
+EXIT=0

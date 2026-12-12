@@ -4,11 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import bo.aportaya.identidad.aplicacion.CU08DarDeBaja.ResultadoDeBaja;
 import bo.aportaya.identidad.aplicacion.CU08InformeDeAccesos.Pagina;
-import bo.aportaya.identidad.aplicacion.GobiernoDeAccesos.ResultadoDeAsignacion;
 import bo.aportaya.identidad.dominio.InformeDeAccesos.Fila;
 import bo.aportaya.identidad.dominio.InformeDeAccesos.Seccion;
 import bo.aportaya.identidad.web.generado.modelo.EntradaActualizarUsuarioInterno;
-import bo.aportaya.identidad.web.generado.modelo.EntradaAsignarRolesUsuarioInterno;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Traza;
 import java.time.OffsetDateTime;
@@ -136,11 +134,11 @@ class CU08BajaYVencimientoTest extends BaseDeGobiernoCU08 {
             UUID sinTotp = operador();
             UUID deSinTotp = asignacionConVigencia(
                     sinTotp, rol("GU_B_LEER_B"), OffsetDateTime.now().plusDays(30));
-            ContextoSesion lector = como(UUID.randomUUID());
+            ContextoSesion lector = como(operador());
 
-            Pagina vencen = informe.ejecutar(Seccion.POR_VENCER, 1, 50, lector);
-            Pagina sinFactor = informe.ejecutar(Seccion.SIN_TOTP, 1, 50, lector);
-            Pagina vivos = informe.ejecutar(Seccion.VIVOS, 1, 1, lector);
+            Pagina vencen = informe.ejecutar(Seccion.POR_VENCER, 1, 50, lector, "10.0.0.8");
+            Pagina sinFactor = informe.ejecutar(Seccion.SIN_TOTP, 1, 50, lector, "10.0.0.8");
+            Pagina vivos = informe.ejecutar(Seccion.VIVOS, 1, 1, lector, "10.0.0.8");
 
             assertThat(ids(vencen.filas())).containsExactly(porVencer);
             assertThat(ids(sinFactor.filas())).containsExactly(deSinTotp);
@@ -152,32 +150,29 @@ class CU08BajaYVencimientoTest extends BaseDeGobiernoCU08 {
 
     @Test
     @DisplayName(
-            "Dado un operador con dos roles por el reemplazo deprecado · Cuando se reemplazan conservando uno · Entonces el que sigue conserva quién y cuándo lo otorgó · Y solo se revoca el que sale")
-    void reemplazoPorDiferencia() {
+            "rls: D9 · Dado un operador con una asignacion vigente · Cuando otro operador abre el informe · Entonces queda una fila de rastro por persona listada, con origen y sin correo ni telefono · Y sin origen no se lee")
+    void informeDejaRastroPorPersonaListada() {
         enTransaccionQueSeDeshace(() -> {
-            UUID administrador = operador();
-            UUID operador = operador();
-            UUID sigue = rol("GU_B_LEER_A");
-            UUID sale = rol("GU_B_LEER_B");
-            ResultadoDeAsignacion queSigue = asignar(administrador, operador, sigue);
-            ResultadoDeAsignacion queSale = asignar(administrador, operador, sale);
-            UUID otro = operador();
+            UUID listado = operador();
+            asignacionConVigencia(
+                    listado, rol("GU_B_LEER_A"), OffsetDateTime.now().plusDays(30));
+            ContextoSesion lector = como(operador());
 
-            var entrada = new EntradaAsignarRolesUsuarioInterno();
-            entrada.setRoles(List.of(codigoDe(sigue)));
-            entrada.setMotivo("Ajuste de funciones aprobado");
-            gestion.asignarRoles(operador, entrada, como(otro));
+            informe.ejecutar(Seccion.VIVOS, 1, 50, lector, "10.0.0.8");
 
-            assertThat(columna(
-                            "SELECT otorgada_por FROM identidad.asignacion_rol WHERE id = ?", queSigue.asignacionId()))
-                    .isEqualTo(administrador);
-            assertThat(columna(
-                            "SELECT revocada_en FROM identidad.asignacion_rol WHERE id = ?", queSigue.asignacionId()))
-                    .isNull();
-            assertThat(columna("SELECT revocada_en FROM identidad.asignacion_rol WHERE id = ?", queSale.asignacionId()))
-                    .isNotNull();
-            assertThat(eventos("identidad.rol_revocado", queSale.asignacionId()))
-                    .isEqualTo(1);
+            String filas = (String) semilla.fetchValue(
+                    """
+SELECT string_agg(row_to_json(r)::text, ' ') FROM comun.registro_acceso_datos r
+WHERE usuario_consultor_id = ? AND usuario_afectado_id = ?
+""",
+                    lector.usuarioId(),
+                    listado);
+            assertThat(filas).contains("10.0.0.8").contains("CU-08").contains("FICHA_PARTICIPANTE");
+            assertThat(filas).doesNotContain("@");
+
+            ContextoSesion otro = como(operador());
+            org.assertj.core.api.Assertions.assertThatThrownBy(() -> informe.ejecutar(Seccion.VIVOS, 1, 50, otro, null))
+                    .isInstanceOf(IllegalArgumentException.class);
         });
     }
 
