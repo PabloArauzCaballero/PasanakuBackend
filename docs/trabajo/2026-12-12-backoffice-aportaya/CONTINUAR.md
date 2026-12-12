@@ -36,7 +36,7 @@ Al cierre: **27/30 tareas hechas (90 %)**, contando un PR abierto en revisión c
 | L6 | Despliegues, respaldos e incidentes (`/plataforma` en auditoria) | `claude/l6-despliegues-respaldos-incidentes-20261212` | #948 | Listo |
 | L7 | Servicios y SLO: 17 servicios, ficha, estado combinado | `claude/l7-servicios-slo-ficha-20261212` | #945 | Listo. Depende de L6 y de un paso en `ci.yml` |
 | L8 | Generador sin servicio «src», 15 flujos, mapa en grafo | `claude/l8-mapa-de-flujos-grafo-20261212` | #943 | Listo. Faltan las capturas en el PR |
-| L9 | Tarifario «Nueva versión» | `claude/l9-tarifario-nueva-version-20261212` | #950 | Listo. **Choca con #949**: los dos dejan el contrato de tarifas en 5.1.0. Fusionar #949 primero y subir #950 a 5.2.0 (ya se lo pedí a L9) |
+| L9 | Tarifario «Nueva versión» | `claude/l9-tarifario-nueva-version-20261212` | #950 | Listo. Contrato de tarifas en 5.2.0 (commit e94d87c2). Si #949 entra primero, el choque es sólo de texto en `info.version` y en el changelog: se conservan las dos entradas y queda 5.2.0 |
 | L10 | Parámetros: cuatro ojos con UX clara | `claude/l10-parametros-cuatro-ojos-20261212` | #949 | Listo. El backend real es `servicios/tarifas`. **Puede chocar con L9** en `tarifas.yaml` y `TarifasController` |
 | L11 | Mensajería: estados reales, plantillas con aprobación, alta de proveedor | `claude/l11-mensajeria-plantillas-20261212` | #954 | Listo. **Sale de la rama de L4**: fusionar #947 primero; sin #947, su CI falla en `verificar_seguridad` |
 | L12 | Catálogos operativos persistidos en base | `claude/l12-catalogos-persistentes-20261212` | #951 | Listo. Probado en vivo con PostgreSQL. Antes de desplegar hay que aplicar el esquema y las semillas |
