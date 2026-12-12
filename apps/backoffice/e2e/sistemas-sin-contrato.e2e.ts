@@ -26,15 +26,14 @@ import { abrirSesionDePruebaYNavegar } from './apoyo/sesion-de-prueba'
  * método público `Sesion.abrir(...)` que `nucleo/sesion.ts` ya define. No se edita
  * `nucleo/sesion*`, `nucleo/permisos.ts` ni `app.config.ts` (fuera de mi reserva).
  */
-// `fuente`: la ruta ya consulta un contrato real. Hoy solo `despliegues` y `respaldos` no la tienen (nadie registra
-// esos datos: la pantalla lo dice, ver «Todavía ningún sistema registra los despliegues»); las otras siete (servicios,
-// base de datos, proveedores, outbox, webhooks, accesos e incidentes) muestran su tabla. Al nacer una fuente nueva,
-// la ruta pasa a `fuente: true` y se le exige la tabla o el error accionable, que es más que el aviso neutro.
+// `fuente`: la ruta ya consulta un contrato real. Desde L6 (2026-12-12) las nueve la tienen: `despliegues` y
+// `respaldos` leen `/plataforma/*` de auditoria. Se deja el campo por si nace una ruta nueva sin fuente: a esa se le
+// exige el aviso neutro; a las demás, la tabla o el error accionable, que es más que el aviso neutro.
 const RUTAS = [
   { ruta: 'servicios', selectorTitulo: 'h1', fuente: true },
-  { ruta: 'despliegues', selectorTitulo: 'h1', fuente: false },
+  { ruta: 'despliegues', selectorTitulo: 'h1', fuente: true },
   { ruta: 'base-de-datos', selectorTitulo: 'h1', fuente: true },
-  { ruta: 'respaldos', selectorTitulo: 'h1', fuente: false },
+  { ruta: 'respaldos', selectorTitulo: 'h1', fuente: true },
   { ruta: 'proveedores', selectorTitulo: 'h1', fuente: true },
   { ruta: 'outbox', selectorTitulo: 'h1', fuente: true },
   { ruta: 'webhooks', selectorTitulo: 'h1', fuente: true },

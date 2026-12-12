@@ -103,6 +103,11 @@ CREATE TRIGGER tg_depreciacion_activo_append_only
   BEFORE UPDATE OR DELETE ON erp.depreciacion_activo
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_despliegue_registrado_append_only ON auditoria.despliegue_registrado;
+CREATE TRIGGER tg_despliegue_registrado_append_only
+  BEFORE UPDATE OR DELETE ON auditoria.despliegue_registrado
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_devengo_comision_append_only ON tarifas.devengo_comision;
 CREATE TRIGGER tg_devengo_comision_append_only
   BEFORE UPDATE OR DELETE ON tarifas.devengo_comision
@@ -296,6 +301,11 @@ CREATE TRIGGER tg_registro_operacion_relevante_append_only
 DROP TRIGGER IF EXISTS tg_registro_sellado_append_only ON transparencia.registro_sellado;
 CREATE TRIGGER tg_registro_sellado_append_only
   BEFORE UPDATE OR DELETE ON transparencia.registro_sellado
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
+DROP TRIGGER IF EXISTS tg_respaldo_registrado_append_only ON auditoria.respaldo_registrado;
+CREATE TRIGGER tg_respaldo_registrado_append_only
+  BEFORE UPDATE OR DELETE ON auditoria.respaldo_registrado
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
 DROP TRIGGER IF EXISTS tg_saldo_diario_billetera_append_only ON nucleo_financiero.saldo_diario_billetera;

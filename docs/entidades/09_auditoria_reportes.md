@@ -598,6 +598,37 @@ para la ventana y no exige borrar filas.
 
 ---
 
+### `DespliegueRegistrado` / `despliegue_registrado`
+
+**Qué es.** Un despliegue terminado de un servicio: qué versión (`sha`), cuándo empezó y
+terminó, cómo salió (`EXITOSO`, `FALLIDO`, `CANCELADO`), quién o qué lo disparó y por qué
+vía (`AUTODESPLIEGUE`, `COOLIFY`, `MANUAL`). Lo escribe el receptor firmado de `auditoria`
+cuando el autodespliegue del host le avisa; `clave_evento` hace que un reintento no duplique.
+
+**Para qué sirve (negocio).** Sistemas › Despliegues lo muestra como historial por
+servicio y día. Ante un incidente, la primera pregunta es «qué se desplegó justo antes»:
+sin esta tabla se responde leyendo logs del host.
+
+**Por qué debe existir.** Hasta ahora el despliegue de TEST no dejaba rastro consultable
+(`docs/entregables/brecha-observabilidad.md`). Es *append-only*: un despliegue que pasó no
+se edita, y si se registró mal se corrige con otra fila.
+
+### `RespaldoRegistrado` / `respaldo_registrado`
+
+**Qué es.** Un hecho de respaldo: un volcado tomado (`RESPALDO`) o una restauración
+probada de un volcado (`RESTAURACION_PROBADA`), con su archivo, tamaño, `sha256`,
+resultado y momento. Lo escriben el paso de respaldo del autodespliegue y el ensayo de
+restauración, a través del receptor firmado.
+
+**Para qué sirve (negocio).** Sistemas › Respaldos muestra cada respaldo con su última
+restauración probada, que se deriva por `sha256` (la restauración del mismo archivo). Un
+respaldo que nunca se probó restaurando no cuenta como respaldo (regla 97.3.6).
+
+**Por qué debe existir.** Los volcados quedaban como archivos sueltos en el servidor sin
+registro. *Append-only*: la restauración no reescribe el respaldo, agrega su propio hecho.
+
+---
+
 ## Resumen: qué se cae si se quita cada bloque
 
 | Bloque | Si no existe… |

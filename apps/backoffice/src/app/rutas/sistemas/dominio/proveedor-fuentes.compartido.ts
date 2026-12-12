@@ -1,7 +1,8 @@
 import { InjectionToken, type Provider } from '@angular/core'
-import { adaptadorFuenteNoDisponible } from './adaptador-fuente-no-disponible'
+import { puertoDespliegues } from './despliegues'
 import { puertoIncidentes } from './incidentes'
 import { puertoProveedores } from './proveedores'
+import { puertoRespaldos } from './respaldos'
 import { puertoSaludDeServicios } from './salud-de-servicios'
 import { puertoWebhooks } from './webhooks'
 import {
@@ -19,13 +20,14 @@ export type ModoFuentesDeSistemas = 'produccion' | 'demo'
 /** Si la fuente activa es la simulada: lo que decide si `banner-datos-de-ejemplo` se pinta. */
 export const ES_FUENTE_SIMULADA = new InjectionToken<boolean>('aportaya.sistemas.esFuenteSimulada')
 
-/** Los puertos de producción: servicios contra su contrato real; los otros ocho, con la fuente no disponible. */
+/** Los puertos de producción: todos contra su contrato real (L6 conectó despliegues y respaldos). */
 export function proveedoresFuenteNoDisponible(): Provider[] {
   return [
     // La salud de servicios sí tiene contrato real (auditoria): el resto de los puertos todavía no.
     { provide: PUERTO_SERVICIOS, useFactory: puertoSaludDeServicios },
-    { provide: PUERTO_DESPLIEGUES, useValue: { obtener: adaptadorFuenteNoDisponible.despliegues } },
-    { provide: PUERTO_RESPALDOS, useValue: { obtener: adaptadorFuenteNoDisponible.respaldos } },
+    // L6 · despliegues y respaldos: auditoria los registra (`auditoria.despliegue_registrado` y `respaldo_registrado`).
+    { provide: PUERTO_DESPLIEGUES, useFactory: puertoDespliegues },
+    { provide: PUERTO_RESPALDOS, useFactory: puertoRespaldos },
     // Proveedores: aportes y notificaciones publican los suyos, tarifas el costo del último mes cerrado.
     { provide: PUERTO_PROVEEDORES, useFactory: () => puertoProveedores() },
     // Webhooks: los de las pasarelas (aportes) y los avisos de entrega de mensajería (notificaciones).

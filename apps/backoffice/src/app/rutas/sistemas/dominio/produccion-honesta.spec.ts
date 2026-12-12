@@ -1,3 +1,6 @@
+import { provideHttpClient } from '@angular/common/http'
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing'
+import { GATEWAY } from '../../../nucleo/gateway'
 import { Component, provideZonelessChangeDetection } from '@angular/core'
 import { TestBed } from '@angular/core/testing'
 import { readFileSync } from 'node:fs'
@@ -51,21 +54,22 @@ describe('detectarModoFuentesDeSistemas · solo la etiqueta exacta enciende el m
   })
 })
 
-// Despliegues todavía no tiene contrato real: es la que ejercita la indisponibilidad honesta. Servicios ya lee de
-// auditoria (`salud-de-servicios.spec.ts`).
+// Desde L6 (2026-12-12) Despliegues tiene contrato real: con la etiqueta demo encendida, la versión de producción
+// igual pide a auditoria y, si no hay despliegues, lo dice con el vacío del dominio, nunca con datos de ejemplo.
 @Component({ imports: [BannerDatosDeEjemplo, PantallaDespliegues], template: `<ap-banner-datos-de-ejemplo /><ap-pantalla-despliegues />` })
 class SeccionComoEnProduccion {}
 
 describe('pantalla de sistemas con el proveedor de producción · indisponibilidad honesta', () => {
-  it('aun con la etiqueta demo encendida: sin banner de ejemplo, con el estado «todavía no hay datos para mostrar» y sin cifras de ejemplo', async () => {
-    TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection(), ...provideFuentesDeSistemas('demo')] })
+  it('aun con la etiqueta demo encendida: sin banner de ejemplo, con el vacío del dominio y sin cifras de ejemplo', async () => {
+    TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection(), provideHttpClient(), provideHttpClientTesting(), { provide: GATEWAY, useValue: 'https://gw.test' }, ...provideFuentesDeSistemas('demo')] })
     const fixture = TestBed.createComponent(SeccionComoEnProduccion)
     fixture.detectChanges()
+    TestBed.inject(HttpTestingController).expectOne('https://gw.test/plataforma/despliegues?dias=30').flush({ desde: '2026-11-12T00:00:00Z', hasta: '2026-12-12T00:00:00Z', items: [] })
     await fixture.whenStable()
     fixture.detectChanges()
     const raiz = fixture.nativeElement as HTMLElement
     expect(raiz.textContent).not.toContain('Datos de ejemplo.')
-    expect(raiz.querySelector('ap-estado-vacio')?.textContent).toContain('todavía no hay datos para mostrar')
+    expect(raiz.querySelector('ap-estado-vacio')?.textContent).toContain('No hay despliegues')
     expect(raiz.textContent).not.toMatch(/\d+(\.\d+)?%/)
   })
 })

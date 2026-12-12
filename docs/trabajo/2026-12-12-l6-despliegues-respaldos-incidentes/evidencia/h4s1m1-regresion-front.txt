@@ -1,0 +1,4 @@
+$ cd apps/backoffice && yarn test:front
+ Test Files  230 passed (230)
+      Tests  1650 passed (1650)
+rc=0

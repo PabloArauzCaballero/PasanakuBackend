@@ -56,6 +56,8 @@ ALTER TABLE aportes.webhook_pasarela ALTER COLUMN error_procesamiento DROP NOT N
 ALTER TABLE aportes.webhook_pasarela ALTER COLUMN pago_id DROP NOT NULL;
 ALTER TABLE aportes.webhook_pasarela ALTER COLUMN procesado_en DROP NOT NULL;
 ALTER TABLE auditoria.definicion_indicador ALTER COLUMN vigente_hasta DROP NOT NULL;
+ALTER TABLE auditoria.despliegue_registrado ALTER COLUMN iniciado_en DROP NOT NULL;
+ALTER TABLE auditoria.despliegue_registrado ALTER COLUMN sha DROP NOT NULL;
 ALTER TABLE auditoria.disponibilidad_servicio_dia ALTER COLUMN ultima_interrupcion_en DROP NOT NULL;
 ALTER TABLE auditoria.ejecucion_reporte ALTER COLUMN finalizada_en DROP NOT NULL;
 ALTER TABLE auditoria.ejecucion_reporte ALTER COLUMN grupo_id DROP NOT NULL;

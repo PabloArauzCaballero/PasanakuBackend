@@ -116,3 +116,21 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_incidente_operativo_codigo
 
 CREATE UNIQUE INDEX IF NOT EXISTS uq_disponibilidad_servicio_dia_dia_servicio
   ON auditoria.disponibilidad_servicio_dia (dia, servicio);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_despliegue_registrado_clave_evento
+  ON auditoria.despliegue_registrado (clave_evento);
+
+CREATE INDEX IF NOT EXISTS ix_despliegue_registrado_servicio
+  ON auditoria.despliegue_registrado (servicio);
+
+CREATE INDEX IF NOT EXISTS ix_despliegue_registrado_terminado_en
+  ON auditoria.despliegue_registrado (terminado_en);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_respaldo_registrado_clave_evento
+  ON auditoria.respaldo_registrado (clave_evento);
+
+CREATE INDEX IF NOT EXISTS ix_respaldo_registrado_sha256
+  ON auditoria.respaldo_registrado (sha256);
+
+CREATE INDEX IF NOT EXISTS ix_respaldo_registrado_ocurrido_en
+  ON auditoria.respaldo_registrado (ocurrido_en);
