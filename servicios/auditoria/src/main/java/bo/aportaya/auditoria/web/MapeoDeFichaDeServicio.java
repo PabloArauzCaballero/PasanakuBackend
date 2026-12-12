@@ -25,7 +25,9 @@ final class MapeoDeFichaDeServicio {
                 s.lenguaje(),
                 s.stack(),
                 s.prefijos(),
-                ficha.incidentes().stream().map(MapeoDeFichaDeServicio::incidente).toList());
+                ficha.incidentes().stream()
+                        .map(MapeoDeFichaDeServicio::incidente)
+                        .toList());
         cuerpo.setNombre(s.nombre());
         cuerpo.setProposito(s.proposito());
         cuerpo.setModulo(s.modulo());
@@ -42,7 +44,9 @@ final class MapeoDeFichaDeServicio {
             cuerpo.setContrato(c);
         }
         ficha.salud().ifPresent(r -> {
-            var salud = new SaludDeServicio(r.servicio(), SaludDeServicio.EstadoEnum.fromValue(r.estado().name()));
+            var salud = new SaludDeServicio(
+                    r.servicio(),
+                    SaludDeServicio.EstadoEnum.fromValue(r.estado().name()));
             r.latenciaMs().ifPresent(salud::setLatenciaMs);
             ficha.disponibilidad().ifPresent(d -> {
                 salud.setMinutosMedidos30d(d.minutosMedidos());

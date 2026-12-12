@@ -98,7 +98,7 @@ class ConsultarFichaDeServicioTest {
         };
         var salud = new SaludDeServicios(
                 sonda, registro, () -> Instant.parse("2026-12-12T15:00:00Z"), new BigDecimal("99.5"));
-        var incidentes = new IncidentesDelServicio(null, null) {
+        var incidentes = new IncidentesDelServicio(null, null, 5) {
             @Override
             public List<IncidenteOperativo> recientes(String servicio, ContextoSesion ctx) {
                 leidos.add(servicio);

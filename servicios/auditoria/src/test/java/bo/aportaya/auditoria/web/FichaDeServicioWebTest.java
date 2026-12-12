@@ -123,7 +123,8 @@ class FichaDeServicioWebTest {
                 .thenReturn(Optional.of(new ConsultarFichaDeServicio.Ficha(
                         KYC, Optional.empty(), Optional.empty(), new BigDecimal("99.5"), List.of())));
 
-        mvc.perform(get("/indicadores/operacion/servicios/kyc").with(Sesiones.como("AUDITOR_INTERNO", "AUDITORIA_LEER")))
+        mvc.perform(get("/indicadores/operacion/servicios/kyc")
+                        .with(Sesiones.como("AUDITOR_INTERNO", "AUDITORIA_LEER")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.salud").doesNotExist())
                 .andExpect(jsonPath("$.sloIncumplido").doesNotExist())
@@ -142,7 +143,8 @@ class FichaDeServicioWebTest {
     @Test
     @DisplayName("ficha · 403 con el permiso de otro tablero, sin consultar nada")
     void otroTablero() throws Exception {
-        mvc.perform(get("/indicadores/operacion/servicios/kyc").with(Sesiones.como("TESORERIA", "TABLERO_FINANCIERO_VER")))
+        mvc.perform(get("/indicadores/operacion/servicios/kyc")
+                        .with(Sesiones.como("TESORERIA", "TABLERO_FINANCIERO_VER")))
                 .andExpect(status().isForbidden());
         verifyNoInteractions(fichas);
     }

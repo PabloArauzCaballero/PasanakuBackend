@@ -18,8 +18,7 @@ import org.springframework.stereotype.Component;
 public class IncidentesDelServicioRepositorio {
 
     public List<IncidenteOperativo> recientes(DSLContext dsl, String servicio, int limite) {
-        return dsl
-                .fetch(
+        return dsl.fetch(
                         """
                         select id, codigo, titulo, severidad, sistema_afectado, estado, detectado_en, resuelto_en,
                                impacto_usuarios

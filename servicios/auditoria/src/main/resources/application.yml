@@ -40,6 +40,8 @@ aportaya:
     # sistemas/servicios: el SLO de todos los servicios (decision del 2026-10-29) y cada cuanto se mide.
     objetivo-slo: ${SALUD_OBJETIVO_SLO:99.5}
     muestreo-cron: "0 * * * * *"
+    # sistemas/servicios (L7): how many recent incidents the service card shows; the contract caps it at 5.
+    incidentes-en-ficha: 5
   indicadores:
     relleno:
       meses: ${INDICADORES_RELLENO_MESES:0}
