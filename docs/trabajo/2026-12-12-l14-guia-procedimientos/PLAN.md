@@ -44,29 +44,29 @@
 llega a `/ayuda/procedimientos` con la sección de esa vista enfocada; la guía lista cada módulo una vez y cada
 vista una vez, sin repetir textos.
 **DoD:** typecheck 0 · specs dirigidos en verde · `verificar_frontend.py backoffice` 0 · capturas claro/oscuro.
-**Estado:** TODO
+**Estado:** HECHO
 
 ### H1.S1 — Modelo y pantalla de la guía
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | `guia.ts`: arma módulos→vistas sin repetir y calcula el ancla de una URL | spec: ancla de `/operacion/billetera/x` = la de su vista; URL desconocida → null; sin textos duplicados | `ng test --include=src/app/rutas/ayuda/procedimientos/*.spec.ts` | TODO |
-| H1.S1.M2 | Pantalla `/ayuda/procedimientos` con índice por módulo y secciones | spec: una sección por módulo; el fragmento enfoca la sección | mismo comando | TODO |
-| H1.S1.M3 | Ruta en `ayuda.routes.ts` | navegar a `/ayuda/procedimientos` carga la pantalla | spec de la pantalla con router real | TODO |
-| H1.S1.M4 | La guía suma, por módulo, los pasos de los tutoriales del catálogo (`rutas/ayuda/catalogo`), módulo resuelto por la ruta del tutorial | spec: cada tutorial aparece una sola vez, en el módulo que resuelve su ruta | `ng test --include=src/app/rutas/ayuda/procedimientos/*.spec.ts` | TODO |
-| H1.S1.M5 | Índice de la guía sin `position: sticky` (en móvil tapaba la sección enfocada, visto en captura) | captura móvil con la sección enfocada visible | e2e visual L14 | TODO |
+| H1.S1.M1 | `guia.ts`: arma módulos→vistas sin repetir y calcula el ancla de una URL | spec: ancla de `/operacion/billetera/x` = la de su vista; URL desconocida → null; sin textos duplicados | `ng test --include=src/app/rutas/ayuda/procedimientos/*.spec.ts` | HECHO |
+| H1.S1.M2 | Pantalla `/ayuda/procedimientos` con índice por módulo y secciones | spec: una sección por módulo; el fragmento enfoca la sección | mismo comando | HECHO |
+| H1.S1.M3 | Ruta en `ayuda.routes.ts` | navegar a `/ayuda/procedimientos` carga la pantalla | spec de la pantalla con router real | HECHO |
+| H1.S1.M4 | La guía suma, por módulo, los pasos de los tutoriales del catálogo (`rutas/ayuda/catalogo`), módulo resuelto por la ruta del tutorial | spec: cada tutorial aparece una sola vez, en el módulo que resuelve su ruta | `ng test --include=src/app/rutas/ayuda/procedimientos/*.spec.ts` | HECHO |
+| H1.S1.M5 | Índice de la guía sin `position: sticky` (en móvil tapaba la sección enfocada, visto en captura) | captura móvil con la sección enfocada visible | e2e visual L14 | HECHO |
 
 ### H1.S2 — Enlace discreto en cada pantalla
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | `nota-de-la-vista` pinta «Ver procedimiento» con `href` a la sección | spec: el enlace apunta a `/ayuda/procedimientos#…`; sin explicación no se pinta | `ng test --include=src/app/layout/nota-de-la-vista.spec.ts` | TODO |
-| H1.S2.M2 | El shell monta la nota siempre (el ⓘ sólo si hay texto) | spec del shell en verde | `ng test --include=src/app/layout/shell-financiero.spec.ts` | TODO |
-| H1.S2.M3 | El shell deja de montar el lanzador del tour «Cómo funciona esta pantalla» (la otra guía por pantalla, vista en captura); los tours siguen en el centro de Ayuda. El paso de `intro-plataforma` que señalaba el lanzador pasa a señalar «Ver procedimiento» (versión 1.1.0). `e2e/tutoriales.e2e.ts` y `e2e/apoyo/recorrido-del-shell.mjs` se alinean | la cabecera no muestra «Cómo funciona esta pantalla» y sí «Ver procedimiento» | `ng test` shell + catálogo · `playwright test e2e/tutoriales.e2e.ts` | TODO |
+| H1.S2.M1 | `nota-de-la-vista` pinta «Ver procedimiento» con `href` a la sección | spec: el enlace apunta a `/ayuda/procedimientos#…`; sin explicación no se pinta | `ng test --include=src/app/layout/nota-de-la-vista.spec.ts` | HECHO |
+| H1.S2.M2 | El shell monta la nota siempre (el ⓘ sólo si hay texto) | spec del shell en verde | `ng test --include=src/app/layout/shell-financiero.spec.ts` | HECHO |
+| H1.S2.M3 | El shell deja de montar el lanzador del tour «Cómo funciona esta pantalla» (la otra guía por pantalla, vista en captura); los tours siguen en el centro de Ayuda. El paso de `intro-plataforma` que señalaba el lanzador pasa a señalar «Ver procedimiento» (versión 1.1.0). `e2e/tutoriales.e2e.ts` y `e2e/apoyo/recorrido-del-shell.mjs` se alinean | la cabecera no muestra «Cómo funciona esta pantalla» y sí «Ver procedimiento» | `ng test` shell + catálogo · `playwright test e2e/tutoriales.e2e.ts` | HECHO |
 
 ### H1.S3 — Cierre
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S3.M1 | Typecheck + verificador de frontend | salida 0 | `yarn workspace backoffice typecheck` · `python scripts/verificar_frontend.py backoffice` | TODO |
-| H1.S3.M2 | Capturas claro/oscuro de guía y enlace | capturas en `.playwright/backoffice/visual/l14/` revisadas | script Playwright | TODO |
+| H1.S3.M1 | Typecheck + verificador de frontend | salida 0 | `yarn workspace backoffice typecheck` · `python scripts/verificar_frontend.py backoffice` | HECHO |
+| H1.S3.M2 | Capturas claro/oscuro de guía y enlace | capturas en `.playwright/backoffice/visual/l14/` revisadas | script Playwright | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
