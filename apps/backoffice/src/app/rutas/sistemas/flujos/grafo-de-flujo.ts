@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, ElementRef, computed, input, signal, viewChild } from '@angular/core'
+import { ChangeDetectionStrategy, Component, ElementRef, afterRenderEffect, computed, input, signal, viewChild } from '@angular/core'
 import { Boton } from '@aportaya/ui/boton/boton'
 import { calcularLayout } from './dominio/layout-de-flujo'
 import type { FlujoInfo } from './dominio/tipos'
@@ -92,6 +92,17 @@ export class GrafoDeFlujo {
   protected readonly layout = computed(() => calcularLayout(this.flujo()))
   protected readonly porcentaje = computed(() => Math.round(this.zoom() * 100))
   private readonly visor = viewChild.required<ElementRef<HTMLElement>>('visor')
+
+  constructor() {
+    // On a narrow screen the graph is wider than the viewer: open each flow on its first step, not on empty canvas.
+    afterRenderEffect(() => {
+      const primero = this.layout().nodos[0]
+      const visor = this.visor().nativeElement
+      if (!primero) return
+      const centro = (primero.x + primero.ancho / 2) * this.zoom()
+      visor.scrollLeft = Math.max(0, centro - visor.clientWidth / 2)
+    })
+  }
 
   protected idMarcador(tipo: string): string {
     return `punta-${this.flujo().id}-${tipo}`

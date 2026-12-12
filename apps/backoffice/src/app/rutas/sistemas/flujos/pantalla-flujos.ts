@@ -50,12 +50,6 @@ import { ListaDePasos } from './lista-de-pasos'
               {{ f.nodos.length }} pasos · {{ f.aristas.length }} transiciones · casos: {{ f.casos.validos }} válidos, {{ f.casos.limite }} límite,
               {{ f.casos.invalidos }} inválidos · {{ operacionesDe(f.id) }} operaciones del catálogo en este flujo
             </p>
-            @if (f.huecos.length || f.hallazgos.length) {
-              <ap-alerta tono="aviso" titulo="Lo que el código no sostiene todavía">
-                @for (h of f.huecos; track $index) { <span class="hueco">Hueco: {{ h }}</span> }
-                @for (h of f.hallazgos; track $index) { <span class="hueco">Hallazgo: {{ h }}</span> }
-              </ap-alerta>
-            }
             @if (f.nodos.length) {
               <ap-grafo-de-flujo [flujo]="f" />
               <details class="alternativa">
@@ -64,6 +58,12 @@ import { ListaDePasos } from './lista-de-pasos'
               </details>
             } @else {
               <ap-estado-vacio titulo="Este flujo no tiene pasos sostenidos por el código" explicacion="Sus huecos explican qué falta implementar antes de poder dibujarlo." />
+            }
+            @if (f.huecos.length || f.hallazgos.length) {
+              <ap-alerta tono="aviso" titulo="Lo que el código no sostiene todavía">
+                @for (h of f.huecos; track $index) { <span class="hueco">Hueco: {{ h }}</span> }
+                @for (h of f.hallazgos; track $index) { <span class="hueco">Hallazgo: {{ h }}</span> }
+              </ap-alerta>
             }
           </article>
         }
