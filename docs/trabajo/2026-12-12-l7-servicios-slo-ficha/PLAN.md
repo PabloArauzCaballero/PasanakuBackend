@@ -75,10 +75,10 @@ recibe la ficha con catálogo, salud, SLO e incidentes; un id desconocido da 404
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | Contrato `obtenerFichaDeServicio` + esquema `FichaDeServicio` en auditoria.yaml | el generador de OpenAPI compila | `./gradlew :servicios:auditoria:compileJava` exit 0 | TODO |
-| H3.S1.M2 | `CatalogoDeServiciosVigente` lee el JSON al arrancar | sin JSON no arranca; con JSON da 17 | test unitario verde | TODO |
-| H3.S1.M3 | `IncidentesDelServicio` (los 5 más recientes por `sistema_afectado`, SQL parametrizado) | consulta enlazada, no interpolada | compila + test de la ficha con doble | TODO |
-| H3.S1.M4 | `ConsultarFichaDeServicio` + controlador por setter + mapeo | 200 / 404 / 403 | `FichaDeServicioWebTest` verde | TODO |
+| H3.S1.M1 | Contrato `obtenerFichaDeServicio` + esquema `FichaDeServicio` en auditoria.yaml | el generador de OpenAPI compila | `./gradlew :servicios:auditoria:compileJava` exit 0 | HECHO (evidencia/H3-auditoria-*) |
+| H3.S1.M2 | `CatalogoDeServiciosVigente` lee el JSON al arrancar | sin JSON no arranca; con JSON da 17 | test unitario verde | HECHO (evidencia/H3-auditoria-*) |
+| H3.S1.M3 | `IncidentesDelServicio` (los 5 más recientes por `sistema_afectado`, SQL parametrizado) | consulta enlazada, no interpolada | compila + test de la ficha con doble | HECHO (evidencia/H3.S1.M3-consulta-incidentes.txt; contra PostgreSQL 16 local, como superusuario: sin RLS) |
+| H3.S1.M4 | `ConsultarFichaDeServicio` + controlador por setter + mapeo | 200 / 404 / 403 | `FichaDeServicioWebTest` verde | HECHO (evidencia/H3-auditoria-*) |
 | H3.S1.M5 | Punto de extensión para excluir ventanas de despliegue (L6) documentado | Javadoc + REPORTE lo nombran | lectura del diff (SKIP: sin superficie observable) | TODO |
 
 ## H4 — Ficha en el backoffice
