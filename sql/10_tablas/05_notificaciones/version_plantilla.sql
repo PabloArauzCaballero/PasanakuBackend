@@ -14,7 +14,14 @@ CREATE TABLE IF NOT EXISTS notificaciones.version_plantilla (
   url_encabezado_media               VARCHAR(255),
   vigente_desde                      TIMESTAMPTZ NOT NULL,
   vigente_hasta                      TIMESTAMPTZ,
-  CONSTRAINT pk_version_plantilla PRIMARY KEY (id)
+  estado_revision                    VARCHAR(15),
+  propuesta_por                      UUID,
+  revisada_por                       UUID,
+  revisada_en                        TIMESTAMPTZ,
+  motivo_rechazo                     VARCHAR(300),
+  clave_idempotencia                 UUID,
+  CONSTRAINT pk_version_plantilla PRIMARY KEY (id),
+  CONSTRAINT ck_version_plantilla_estado_revision CHECK (estado_revision IN ('APROBADA', 'PENDIENTE', 'RECHAZADA'))
 );
 
 COMMENT ON TABLE notificaciones.version_plantilla IS 'Módulo 05 — Notificaciones y Comunicaciones. El texto concreto de una plantilla, en un idioma, en una versión.';
