@@ -36,7 +36,7 @@
 cambio persiste en PostgreSQL, queda en la bitácora y el listado lo refleja tras recargar.
 **DoD:** pruebas de integración del repositorio contra PostgreSQL real en verde · pruebas web de autorización en
 verde · specs del front en verde · `verificar_frontend.py` en verde · capturas claro/oscuro.
-**Estado:** TODO
+**Estado:** HECHO
 
 ### H1.S1 — Esquema y semilla
 | ID | Microtarea | CA (binario) | DoD | Estado |
@@ -47,24 +47,29 @@ verde · specs del front en verde · `verificar_frontend.py` en verde · captura
 ### H1.S2 — Backend
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | Repositorio lee de base (listar, detalle, elementos) | Mismos resultados que antes contra base sembrada | `./gradlew :servicios:auditoria:integrationTest --tests '*CatalogosOperativos*'` | TODO |
-| H1.S2.M2 | Cambio de estado persiste (UPDATE con precondición) + bitácora | Tras el PATCH el estado se lee de base | idem | TODO |
-| H1.S2.M3 | Contrato: POST crear, PUT editar, POST baja | `generateOpenApiClients` exit 0 | comando pegado | TODO |
-| H1.S2.M4 | Crear: 201; código duplicado 409; bitácora `CREACION` | prueba verde | idem integración | TODO |
-| H1.S2.M5 | Editar: 200; bitácora `ACTUALIZACION`; baja: 200, `ELIMINACION_LOGICA`, sale del listado | prueba verde | idem | TODO |
-| H1.S2.M6 | Autorización negativa (sin token 401, sin permiso 403) en las nuevas rutas | prueba verde | `webTest` dirigido | TODO |
+| H1.S2.M1 | Repositorio lee de base (listar, detalle, elementos) | Mismos resultados que antes contra base sembrada | `./gradlew :servicios:auditoria:integrationTest --tests '*CatalogosOperativos*'` | HECHO — evidencia/backend-pruebas-dirigidas.txt |
+| H1.S2.M2 | Cambio de estado persiste (UPDATE con precondición) + bitácora | Tras el PATCH el estado se lee de base | idem | HECHO — idem + evidencia/vivo-http.txt |
+| H1.S2.M3 | Contrato: POST crear, PUT editar, POST baja | `generateOpenApiClients` exit 0 | comando pegado | HECHO — generateOpenApiClients exit 0 |
+| H1.S2.M4 | Crear: 201; código duplicado 409; bitácora `CREACION` | prueba verde | idem integración | HECHO — EscrituraRepositorioTest + vivo-http.txt (201/409) |
+| H1.S2.M5 | Editar: 200; bitácora `ACTUALIZACION`; baja: 200, `ELIMINACION_LOGICA`, sale del listado | prueba verde | idem | HECHO — EscrituraRepositorioTest + vivo-http.txt |
+| H1.S2.M6 | Autorización negativa (sin token 401, sin permiso 403) en las nuevas rutas | prueba verde | `webTest` dirigido | HECHO — CatalogosOperativosEscrituraWebTest.matrizNegativa + vivo 401/403 |
 
 ### H1.S3 — Frontend
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S3.M1 | Dominio: `creador`, `editor`, `darDeBaja` | typecheck verde | `yarn tsc` del backoffice | TODO |
-| H1.S3.M2 | Modal de alta/edición de elemento (errores por campo, sin doble envío) | spec verde | `vitest` del carril | TODO |
-| H1.S3.M3 | Modal de baja con motivo + acciones de fila + botón "Agregar elemento" | spec verde | idem | TODO |
-| H1.S3.M4 | Archivos ≤200 líneas | script verde | `python scripts/verificar_frontend.py backoffice` | TODO |
-| H1.S3.M5 | Capturas claro/oscuro en 3 viewports | capturas revisadas | Playwright → `.playwright/backoffice/visual/l12/` | TODO |
+| H1.S3.M1 | Dominio: `creador`, `editor`, `darDeBaja` | typecheck verde | `yarn tsc` del backoffice | HECHO — evidencia/frontend.txt (typecheck exit 0) |
+| H1.S3.M2 | Modal de alta/edición de elemento (errores por campo, sin doble envío) | spec verde | `vitest` del carril | HECHO — modal-elemento-catalogo.spec.ts 4/4 |
+| H1.S3.M3 | Modal de baja con motivo + acciones de fila + botón "Agregar elemento" | spec verde | idem | HECHO — specs del carril 19/19 |
+| H1.S3.M4 | Archivos ≤200 líneas | script verde | `python scripts/verificar_frontend.py backoffice` | HECHO — verificar_frontend.py en verde |
+| H1.S3.M5 | Capturas claro/oscuro en 3 viewports | capturas revisadas | Playwright → `.playwright/backoffice/visual/l12/` | HECHO — evidencia/vivo-ui.txt + galería privada |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
 | `AuditoriaController`, `auditoria.yaml`, `09_auditoria_reportes.puml` y el DDL generado son compartidos con L6/L7 | Conflictos de merge | Cambio mínimo y agregado al final; traer `dev` antes de empujar |
 | Base de TEST sin las tablas hasta el próximo `aplicar-esquema.sh` | 500 en catálogos tras desplegar | El despliegue aplica esquema + semillas; declarado en el PR |
+
+## Desvíos registrados durante la ejecución
+- Códigos de error: no hay CU propio para catálogos operativos; se usaron `AP-CU130-11/12/13` (familia CU-130, gobierno del catálogo de datos, mismo servicio). Ver REPORTE, ambigüedad 3.
+- El recurso `catalogos-operativos.json` se borró del servicio: la fuente pasó a ser la semilla `infra/seeders/minimos/35-…json` (una sola fuente de verdad).
+- Prueba retirada: `sinBaseNiActor` probaba la mutación en memoria sin base, comportamiento eliminado por diseño. La de paginación de bitácora se movió intacta a `BitacoraPaginacionRepositorioTest`.
