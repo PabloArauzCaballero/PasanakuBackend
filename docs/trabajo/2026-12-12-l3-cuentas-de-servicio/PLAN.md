@@ -47,7 +47,7 @@
 un error de la cuenta elegida aparece bajo el selector y no bajo otro campo.
 **DoD:** `./gradlew :servicios:identidad:test` verde · `yarn typecheck` · eslint · `ng test` de lo afectado ·
 `verificar_frontend.py backoffice` · Playwright con backend simulado declarado · guion corrido dos veces.
-**Estado:** EN CURSO
+**Estado:** HECHO (contra dobles declarados; la integración real en TEST queda anotada en el REPORTE)
 
 ### H1.S1 — Backend: candidatas
 **CA:** `GET /cuentas-servicio/candidatas` devuelve `[{usuarioId, codigoPublico, rolCodigo}]` solo de usuarios activos
@@ -65,15 +65,15 @@ con `SERVICIO_*` vigente y sin fila en `cuenta_servicio`; 401 sin token, 403 sin
 **CA:** El diálogo de registro muestra «Cuenta a registrar» como lista con las candidatas (cargando / vacío que orienta /
 error accionable / con datos) y los errores 05/06 bajo ese campo, 01 bajo «Nombre», 03 bajo «Vence el».
 **DoD:** specs de vitest + Playwright con capturas en 3 viewports y 2 temas.
-**Estado:** TODO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | `candidatasACuentaDeServicio()` y su tipo en `gobierno-de-roles.ts` | Pide `GET {gw}/cuentas-servicio/candidatas` | spec del formulario lo espera con `HttpTestingController` | TODO |
-| H1.S2.M2 | `formulario-de-registro.ts` (selector + nombre + vencimiento) con los 4 estados | Sin campo de texto de UUID; vacío orienta al guion | `ng test` del formulario verde | TODO |
-| H1.S2.M3 | Errores por campo propios de CU-136 (`cuenta`, `nombre`, `vigencia`) | AP-CU136-05/06 → selector; 01 → nombre; 03 → vencimiento | spec de mapeo verde | TODO |
-| H1.S2.M4 | Pantalla usa el formulario; sigue bajo 200 líneas | `pantalla-cuentas-de-servicio.ts` < 200 líneas y spec existente verde | `ng test` + `wc -l` | TODO |
-| H1.S2.M5 | E2E Playwright (backend simulado declarado) + capturas | Elegir candidata → POST con su `usuarioId`; 3 viewports × 2 temas | `npx playwright test` verde + capturas inspeccionadas | TODO |
+| H1.S2.M1 | `candidatasACuentaDeServicio()` y su tipo en `gobierno-de-roles.ts` | Pide `GET {gw}/cuentas-servicio/candidatas` | spec del formulario lo espera con `HttpTestingController` | HECHO (front-ng-test.txt) |
+| H1.S2.M2 | `formulario-de-registro.ts` (selector + nombre + vencimiento) con los 4 estados | Sin campo de texto de UUID; vacío orienta al guion | `ng test` del formulario verde | HECHO (registro spec 6/6) |
+| H1.S2.M3 | Errores por campo propios de CU-136 (`cuenta`, `nombre`, `vigencia`) | AP-CU136-05/06 → selector; 01 → nombre; 03 → vencimiento | spec de mapeo verde | HECHO (errores-de-registro spec 3/3) |
+| H1.S2.M4 | Pantalla usa el formulario; sigue bajo 200 líneas | `pantalla-cuentas-de-servicio.ts` < 200 líneas y spec existente verde | `ng test` + `wc -l` | HECHO (129 líneas; pantalla spec 5/5) |
+| H1.S2.M5 | E2E Playwright (backend simulado declarado) + capturas | Elegir candidata → POST con su `usuarioId`; 3 viewports × 2 temas | `npx playwright test` verde + capturas inspeccionadas | HECHO (e2e.txt 20/20; capturas inspeccionadas) |
 
 ### H1.S3 — Semilla: el guion registra lo que crea
 **CA:** Tras correr el guion en TEST, cada cuenta `SVC*` con su rol vigente tiene fila ACTIVA en `cuenta_servicio`;
