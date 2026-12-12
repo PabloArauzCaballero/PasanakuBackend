@@ -5,11 +5,16 @@ import type { Columna } from '@aportaya/ui/tabla-de-datos/tabla-de-datos'
 import { crearListadoPorCursor, filtroInicialDeLaUrl, opcionesDe } from '../../contabilidad/listado/listado-por-cursor'
 import { TablaPorCursor } from '../../contabilidad/listado/tabla-por-cursor'
 import { cargadorDeEnvios, type EnvioEnLista } from '../dominio/cu80-cu83-mensajeria'
-import { NO_DISPONIBLE } from '../dominio/listado'
 import { textosConfiguracion } from '../textos'
+import { textosMensajeria } from './textos-mensajeria'
 
 const t = textosConfiguracion.mensajeria
+const nulos = textosMensajeria.nulos
 const canalLegible = (canal: string) => t.canales[canal] ?? canal
+/** Sin `entregadoEn`, el estado dice por qué: todavía viaja, ya no va a llegar, o el proveedor no informó la hora. */
+const NO_LLEGA = new Set(['FALLIDO', 'RECHAZADO', 'EXPIRADO'])
+const LLEGO = new Set(['ENTREGADO', 'LEIDO'])
+const sinEntrega = (r: EnvioEnLista) => (NO_LLEGA.has(r.estado) ? nulos.noEntregado : LLEGO.has(r.estado) ? nulos.porDefecto : nulos.pendienteDeEntrega)
 const ESTADOS: Record<string, string> = t.estadosEnvio
 const estado = (r: EnvioEnLista) => ESTADOS[r.estado] ?? r.estado
 /**
@@ -37,8 +42,8 @@ const EXPORTABLES = [
   { clave: 'estado', titulo: 'Estado', valor: estado },
   { clave: 'intentos', titulo: 'Intentos', valor: (r: EnvioEnLista) => `${r.intentos} / ${r.maxIntentos}` },
   { clave: 'costo', titulo: 'Costo', valor: costo },
-  { clave: 'codigoError', titulo: 'Código de error', valor: (r: EnvioEnLista) => r.codigoError ?? NO_DISPONIBLE },
-  { clave: 'entregadoEn', titulo: 'Entregado', valor: (r: EnvioEnLista) => r.entregadoEn ?? NO_DISPONIBLE },
+  { clave: 'codigoError', titulo: 'Código de error', valor: (r: EnvioEnLista) => r.codigoError ?? nulos.codigoError },
+  { clave: 'entregadoEn', titulo: 'Entregado', valor: (r: EnvioEnLista) => r.entregadoEn ?? sinEntrega(r) },
 ]
 
 /**
@@ -57,9 +62,10 @@ const EXPORTABLES = [
           @case ('intentos') { {{ r.intentos }} / {{ r.maxIntentos }} }
           @case ('costo') { <span class="cifra">{{ costo(r) }}</span> }
           @case ('encoladoEn') { <ap-fecha [iso]="r.encoladoEn" /> }
-          @case ('entregadoEn') { @if (r.entregadoEn) { <ap-fecha [iso]="r.entregadoEn" /> } @else { {{ noDisponible }} } }
+          @case ('entregadoEn') { @if (r.entregadoEn) { <ap-fecha [iso]="r.entregadoEn" /> } @else { {{ sinEntrega(r) }} } }
           @case ('canal') { {{ canal(r.canal) }} }
-          @default { {{ r[columna.clave] ?? noDisponible }} }
+          @case ('codigoError') { {{ r.codigoError ?? nulos.codigoError }} }
+          @default { {{ r[columna.clave] ?? nulos.porDefecto }} }
         }
       </ng-template>
     </ap-tabla-por-cursor>
@@ -74,7 +80,8 @@ export class TablaDeEnvios {
   protected readonly COLUMNAS = COLUMNAS
   protected readonly EXPORTABLES = EXPORTABLES
   protected readonly canal = canalLegible
-  protected readonly noDisponible = NO_DISPONIBLE
+  protected readonly nulos = nulos
+  protected readonly sinEntrega = sinEntrega
   protected readonly estado = estado
   protected readonly costo = costo
   protected readonly identidad = (r: EnvioEnLista) => r.envioId
