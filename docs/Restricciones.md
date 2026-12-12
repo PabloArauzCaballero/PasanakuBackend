@@ -1393,7 +1393,7 @@ ALTER TABLE limite_operativo_billetera
 | R-TAR-11 | No se devuelve más de lo cobrado | Contabilidad | [[CU-33 Devolver comisión y emitir nota de crédito]] |
 | R-TAR-12 | El precio publicado incluye impuestos cuando corresponde | ASFI transparencia | [[CU-30 Cotizar la comisión antes de operar]] |
 | R-TAR-13 | Toda factura offline tiene evento significativo con plazo | SIN | [[CU-32 Emitir factura electrónica]] |
-| R-TAR-14 | Una versión de parámetro financiero la aprueba otra persona que quien la propuso, y aprobada lleva quién y cuándo | Cuatro ojos (DECISIONES tanda 7) | F3.S8.M2 Registro de parámetros |
+| R-TAR-14 | Una versión de parámetro financiero la aprueba o la rechaza otra persona que quien la propuso; aprobada lleva quién y cuándo, rechazada lleva quién, cuándo y el motivo | Cuatro ojos (DECISIONES tanda 7) | F3.S8.M2 Registro de parámetros |
 | R-TAR-15 | Un parámetro financiero no es negativo, lleva moneda solo si es un monto y nivel solo si es por nivel; sin unidad decidida no se aprueba | Regla 91.1; DECISION_REQUIRED de unidades | F3.S8.M2 Registro de parámetros |
 | R-TAR-16 | Una versión aprobada es inmutable: se corrige con una versión nueva | Reproducibilidad | F3.S8.M2 Registro de parámetros |
 | R-TAR-17 | Un grupo congela una sola versión por parámetro y nivel | ADR-056 §6: rige solo para grupos nuevos | F3.S8.M6 Congelamiento por grupo |
@@ -1566,6 +1566,17 @@ ALTER TABLE version_parametro
 ALTER TABLE version_parametro
   ADD CONSTRAINT ck_version_parametro_aprobada_completa CHECK (
       estado <> 'APROBADA' OR (aprobado_por IS NOT NULL AND aprobado_en IS NOT NULL)
+  );
+-- 2026-12-12 · L10: el rechazo también es de otra persona, y lleva quién, cuándo y por qué
+ALTER TABLE version_parametro
+  ADD CONSTRAINT ck_version_parametro_rechazo_cuatro_ojos CHECK (
+      rechazado_por IS NULL OR rechazado_por <> propuesto_por
+  );
+ALTER TABLE version_parametro
+  ADD CONSTRAINT ck_version_parametro_rechazada_completa CHECK (
+      estado <> 'RECHAZADA'
+      OR (rechazado_por IS NOT NULL AND rechazado_en IS NOT NULL
+          AND char_length(btrim(motivo_rechazo)) BETWEEN 10 AND 500)
   );
 
 -- R-TAR-15 · valor no negativo; moneda solo para montos; nivel solo si el parámetro es por nivel;

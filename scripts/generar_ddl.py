@@ -91,6 +91,11 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
 }
 
 COLUMNAS_AGREGADAS = {
+    # 2026-12-12 · L10 (cuatro ojos visibles): quien rechaza una version de parametro, cuando y por que. NULL en las
+    # filas de antes: no existia flujo de rechazo, ninguna quedo RECHAZADA.
+    ("version_parametro", "rechazado_por"),
+    ("version_parametro", "rechazado_en"),
+    ("version_parametro", "motivo_rechazo"),
     # 2026-12-10 · dec8 decB H1.S2.M12 (D8-B, Pablo): el usuario con rol ANUNCIANTE duenio del anunciante; opera SOLO sus
     # campanas y piezas. NULL en los anunciantes de antes (sin duenio: solo backoffice, falla cerrado). No se llama
     # `usuario_id` a proposito: fn_seg_aplicar_rls() le pondria «denegar por omision» a toda tabla con esa columna.

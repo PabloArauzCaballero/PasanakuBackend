@@ -1516,6 +1516,19 @@ ALTER TABLE version_parametro
   ADD CONSTRAINT ck_version_parametro_aprobada_completa CHECK (
       estado <> 'APROBADA' OR (aprobado_por IS NOT NULL AND aprobado_en IS NOT NULL)
   );
+-- 2026-12-12 · L10: el rechazo también es de otra persona, y lleva quién, cuándo y por qué
+ALTER TABLE version_parametro DROP CONSTRAINT IF EXISTS ck_version_parametro_rechazo_cuatro_ojos;
+ALTER TABLE version_parametro
+  ADD CONSTRAINT ck_version_parametro_rechazo_cuatro_ojos CHECK (
+      rechazado_por IS NULL OR rechazado_por <> propuesto_por
+  );
+ALTER TABLE version_parametro DROP CONSTRAINT IF EXISTS ck_version_parametro_rechazada_completa;
+ALTER TABLE version_parametro
+  ADD CONSTRAINT ck_version_parametro_rechazada_completa CHECK (
+      estado <> 'RECHAZADA'
+      OR (rechazado_por IS NOT NULL AND rechazado_en IS NOT NULL
+          AND char_length(btrim(motivo_rechazo)) BETWEEN 10 AND 500)
+  );
 
 -- R-TAR-15 · valor no negativo; moneda solo para montos; nivel solo si el parámetro es por nivel;
 --            sin unidad decidida (DECISION_REQUIRED) no se aprueba
