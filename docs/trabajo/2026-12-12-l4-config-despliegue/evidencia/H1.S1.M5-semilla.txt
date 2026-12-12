@@ -1,0 +1,19 @@
+$ psql -f sql/60_semillas/sembrar.sql   # corrida 1
+exit=0
+$ SELECT ... proveedor_mensajeria (tras corrida 1)
+      codigo      | activo | prioridad | limite_mensajes_por_segundo | costo_por_mensaje 
+------------------+--------+-----------+-----------------------------+-------------------
+ BANDEJA_INTERNA  | t      |         1 |                        1000 |            0.0000
+ PUSH_APP         | f      |         2 |                         500 |            0.0000
+ CORREO_SMTP      | f      |         3 |                         100 |            0.0200
+ CORREO_GMAIL_API | f      |         4 |                           1 |            0.0000
+ WHATSAPP_BSP     | f      |         8 |                          80 |            0.2800
+ SMS_LOCAL        | f      |         9 |                          30 |            0.4200
+ VOZ_IVR          | f      |        10 |                          10 |            1.1000
+(7 rows)
+
+$ psql -f sql/60_semillas/14-proveedores-externos.sql   # corrida 2 del archivo tocado (idempotencia: INSERT 0 0)
+INSERT 0 0
+INSERT 0 0
+$ SELECT count(*), count(DISTINCT codigo) FROM proveedor_mensajeria
+7|7
