@@ -122,6 +122,10 @@ aportaya:
     # R0-H10: SIN valor por defecto. Vacia fuera del perfil local, identidad no arranca (fail closed); localhost
     # fuera de local, tampoco. El valor de desarrollo vive en la seccion `local` al final de este archivo.
     url-portal-socios: ${PORTAL_SOCIOS_URL:}
+    # L4 (2026-12-12): a donde apunta el enlace de la invitacion del OPERADOR (EmisorDeInvitaciones). Igual que el
+    # portal de socios: SIN valor por defecto; vacia, no http(s) o en localhost fuera del perfil local, identidad no
+    # arranca (fail closed, regla 90.3.4). En Coolify la pone el compose desde URL_BACKOFFICE.
+    url-backoffice: ${URL_BACKOFFICE:}
     # Del catalogo cuando exista umbral_operativo; por ahora, configuracion — nunca
     # una constante dentro del codigo (invariante 10).
     intentos-maximos: 5
@@ -147,7 +151,7 @@ management:
         enabled: true               # readiness mira base y Kafka; liveness solo el proceso
 
 ---
-# R0-H10 · perfil local: el portal de socios de desarrollo (apps/portal-socios en el puerto 4300).
+# R0-H10 · perfil local: el portal de socios y el backoffice de desarrollo (puertos 4300 y 4200).
 spring:
   config:
     activate:
@@ -155,3 +159,5 @@ spring:
 aportaya:
   acceso:
     url-portal-socios: ${PORTAL_SOCIOS_URL:http://localhost:4300}
+    # L4: el backoffice de desarrollo (apps/backoffice en el puerto 4200).
+    url-backoffice: ${URL_BACKOFFICE:http://localhost:4200}
