@@ -153,8 +153,8 @@ class CU132RechazoTest extends BaseDeTarifas {
     @DisplayName("La base lo exige sola: RECHAZADA sin motivo o rechazada por quien propuso no se escribe")
     void laBaseLoExige() {
         var v = proponer("5");
-        assertThat(rechazaLaBase("update tarifas.version_parametro set estado = 'RECHAZADA', rechazado_por = '"
-                        + revisa + "', rechazado_en = now() where id = '" + v.id() + "'"))
+        assertThat(rechazaLaBase("update tarifas.version_parametro set estado = 'RECHAZADA', rechazado_por = '" + revisa
+                        + "', rechazado_en = now() where id = '" + v.id() + "'"))
                 .contains("ck_version_parametro_rechazada_completa");
         assertThat(rechazaLaBase("update tarifas.version_parametro set estado = 'RECHAZADA', rechazado_por = '"
                         + propone + "', rechazado_en = now(), motivo_rechazo = '" + MOTIVO + "' where id = '"
