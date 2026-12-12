@@ -1,6 +1,10 @@
     <section class="pantalla" [attr.aria-busy]="cargando() || enviando()">
       <ap-cabecera-de-pagina eyebrow="Configuración" [titulo]="t.parametros.titulo" [descripcion]="t.parametros.proposito" />
-      <ap-alerta tono="info">{{ t.parametros.cuatroOjos }}</ap-alerta>
+      <section class="flujo" [attr.aria-label]="tc.pasosEtiqueta">
+        <p>{{ tc.flujo }}</p>
+        <ol>@for (paso of tc.pasos; track paso) { <li>{{ paso }}</li> }</ol>
+      </section>
+      @if (!puedeAdministrar()) { <ap-alerta tono="info">{{ tc.soloConsulta }}</ap-alerta> }
       @if (aviso()) { <ap-alerta tono="ok" role="status">{{ aviso() }}</ap-alerta> }
       @if (error(); as e) {
         <ap-estado-de-error [titulo]="t.parametros.errorCarga" [mensaje]="e.mensaje" [trazaId]="e.trazaId" [textoReintentar]="t.comun.reintentar" (reintentar)="recargar()" />
@@ -9,7 +13,12 @@
       @else if (!error() && parametros().length === 0) {
         <ap-estado-vacio [titulo]="t.parametros.vacio" [explicacion]="t.parametros.vacioAyuda" />
       }
-      @else if (parametros().length) { <p class="resumen" role="status">{{ t.parametros.resumen(parametros().length, pendientes()) }}</p> }
+      @else if (parametros().length) {
+        <p class="resumen" role="status">{{ t.parametros.resumen(parametros().length, pendientes()) }}</p>
+        @if (puedeAdministrar()) {
+          <ap-bandeja-de-pendientes [paraMi]="bandeja().paraMi" [mias]="bandeja().mias" [nombreDe]="operadores.nombreDe" [enviando]="revision.enviando()" (aprobar)="revision.pedirAprobacion($event)" (rechazar)="revision.pedirRechazo($event)" />
+        }
+      }
       @for (p of parametros(); track p.codigo) {
         <article class="parametro" [attr.aria-labelledby]="'param-' + p.codigo">
           <header class="encabezado">
@@ -18,7 +27,10 @@
               <p class="meta"><code>{{ p.codigo }}</code><span>{{ p.unidad ?? t.parametros.unidadPendiente }}</span>@if (p.porNivel) { <span>{{ t.parametros.porNivel }}</span> }</p>
             </div>
             @if (puedeAdministrar()) {
-              <ap-boton variante="secundario" icono="mas" [deshabilitado]="enviando() || p.unidad === null" (pulsado)="abrirPropuesta(p)">{{ t.parametros.proponer }}</ap-boton>
+              <div class="proponer">
+                <ap-boton variante="primario" icono="mas" [deshabilitado]="enviando() || p.unidad === null" (pulsado)="abrirPropuesta(p)">{{ tc.proponerCambio }}</ap-boton>
+                @if (p.unidad === null) { <p class="ayuda">{{ tc.sinUnidad }}</p> }
+              </div>
             }
           </header>
 
@@ -39,14 +51,20 @@
                 <div class="version-pendiente">
                   <p class="cifra chica">{{ v.valor }}@if (v.moneda) { <span class="moneda">{{ v.moneda }}</span> }</p>
                   <ng-container [ngTemplateOutlet]="detalle" [ngTemplateOutletContext]="{ $implicit: v }" />
-                  <p class="cuatro-ojos">{{ t.parametros.cuatroOjosCorto }}</p>
-                  @if (puedeAdministrar()) {
-                    <ap-boton variante="primario" tamano="sm" icono="aprobar" [deshabilitado]="enviando()" (pulsado)="pedirAprobacion(v)">{{ t.parametros.aprobar }}</ap-boton>
+                  @if (revision.esMia(v)) { <p class="cuatro-ojos mia">{{ tc.mia }}</p> }
+                  @else {
+                    <p class="cuatro-ojos">{{ t.parametros.cuatroOjosCorto }}</p>
+                    @if (puedeAdministrar()) {
+                      <div class="acciones">
+                        <ap-boton variante="primario" tamano="sm" icono="aprobar" [deshabilitado]="revision.enviando()" (pulsado)="revision.pedirAprobacion(v)">{{ tc.aprobar }}</ap-boton>
+                        <ap-boton variante="secundario" tamano="sm" [deshabilitado]="revision.enviando()" (pulsado)="revision.pedirRechazo(v)">{{ tc.rechazar }}</ap-boton>
+                      </div>
+                    }
                   }
                 </div>
               }
               @empty { <p class="ayuda">{{ t.parametros.sinPendiente }}</p> }
-              @if (erroresDeAprobacion()[p.codigo]; as e) { <ap-alerta tono="error" role="alert">{{ e.mensaje }}</ap-alerta> }
+              @if (revision.errores()[p.codigo]; as e) { <ap-alerta tono="error" role="alert">{{ e }}</ap-alerta> }
             </section>
           </div>
 
@@ -94,18 +112,21 @@
                   <thead role="rowgroup"><tr role="row">
                     <th role="columnheader" scope="col">{{ t.parametros.columnas.estado }}</th><th role="columnheader" scope="col" class="num">{{ t.parametros.columnas.valor }}</th>
                     <th role="columnheader" scope="col">{{ t.parametros.columnas.nivel }}</th><th role="columnheader" scope="col">{{ t.parametros.columnas.vigenteDesde }}</th>
-                    <th role="columnheader" scope="col">{{ t.parametros.columnas.propuso }}</th><th role="columnheader" scope="col">{{ t.parametros.columnas.aprobo }}</th>
+                    <th role="columnheader" scope="col">{{ t.parametros.columnas.propuso }}</th><th role="columnheader" scope="col">{{ tc.resolucion }}</th>
                   </tr></thead>
                   <tbody role="rowgroup">
                     @for (v of historial()[p.codigo] ?? []; track v.id) {
                       <tr role="row">
-                        <td role="cell" [attr.data-etiqueta]="t.parametros.columnas.estado"><ap-chip-estado [tono]="tono(v.estado)">{{ estado(v.estado) }}</ap-chip-estado></td>
+                        <td role="cell" [attr.data-etiqueta]="t.parametros.columnas.estado"><ap-chip-estado [tono]="tono(v)">{{ estado(v) }}</ap-chip-estado></td>
                         <td role="cell" class="num" [attr.data-etiqueta]="t.parametros.columnas.valor"><strong>{{ v.valor }}{{ v.moneda ? ' ' + v.moneda : '' }}</strong></td>
                         <td role="cell" class="nivel" [attr.data-etiqueta]="t.parametros.columnas.nivel">{{ v.nivel ?? t.parametros.sinNivel }}</td>
                         <td role="cell" [attr.data-etiqueta]="t.parametros.columnas.vigenteDesde"><ap-fecha [iso]="v.vigenteDesde" /></td>
                         <td role="cell" class="actor" [attr.data-etiqueta]="t.parametros.columnas.propuso">@if (v.propuestoPor) { <ng-container [ngTemplateOutlet]="operador" [ngTemplateOutletContext]="{ $implicit: v.propuestoPor }" /> } @else { {{ t.parametros.sinDato }} }</td>
-                        <td role="cell" class="actor" [attr.data-etiqueta]="t.parametros.columnas.aprobo">
-                          @if (v.aprobadoPor) { <ng-container [ngTemplateOutlet]="operador" [ngTemplateOutletContext]="{ $implicit: v.aprobadoPor }" /> } @else { <span class="sin-firma">{{ t.parametros.sinAprobador(v.estado) }}</span> }
+                        <td role="cell" class="actor" [attr.data-etiqueta]="tc.resolucion">
+                          @if (v.rechazadoPor) {
+                            <span>{{ tc.rechazo }} <ng-container [ngTemplateOutlet]="operador" [ngTemplateOutletContext]="{ $implicit: v.rechazadoPor }" /></span>
+                            @if (v.motivoRechazo) { <span class="motivo">{{ tc.motivo }}: «{{ v.motivoRechazo }}»</span> }
+                          } @else if (v.aprobadoPor) { <ng-container [ngTemplateOutlet]="operador" [ngTemplateOutletContext]="{ $implicit: v.aprobadoPor }" /> } @else { <span class="sin-firma">{{ t.parametros.sinAprobador(v.estado) }}</span> }
                         </td>
                       </tr>
                     }
@@ -119,16 +140,19 @@
       }
       <ap-grupos-que-afecta />
     </section>
-    @if (versionEnAprobacion(); as v) {
+    @if (revision.enAprobacion(); as v) {
       <ap-dialogo-de-confirmacion
         [titulo]="t.parametros.confirmarAprobacion"
         [descripcion]="t.parametros.confirmarAprobacionDescripcion(v.codigo, v.valor, v.moneda ?? null)"
         [textoDeConfirmar]="t.parametros.aprobar"
-        [cargando]="enviando()"
-        [(abierto)]="confirmandoAprobacion"
-        (confirmar)="aprobar(v)"
-        (cancelar)="cancelarAprobacion()"
+        [cargando]="revision.enviando()"
+        [(abierto)]="revision.confirmandoAprobacion"
+        (confirmar)="revision.aprobar(v)"
+        (cancelar)="revision.cancelar()"
       />
+    }
+    @if (revision.enRechazo(); as v) {
+      <ap-dialogo-de-rechazo [version]="v" [cargando]="revision.enviando()" [errorDeCampo]="revision.errorDeMotivo()" [errorGeneral]="revision.errorDeRechazo()" [(abierto)]="revision.dialogoDeRechazo" (confirmar)="revision.rechazar(v, $event)" (cancelar)="revision.cancelar()" />
     }
     <ng-template #detalle let-v>
       <dl class="detalle">
@@ -136,7 +160,7 @@
         @if (v.nivel) { <div><dt>{{ t.parametros.nivel }}</dt><dd>{{ v.nivel }}</dd></div> }
         @if (v.propuestoPor) { <div class="actor"><dt>{{ t.parametros.propuso }}</dt><dd><ng-container [ngTemplateOutlet]="operador" [ngTemplateOutletContext]="{ $implicit: v.propuestoPor }" /></dd></div> }
         <div class="actor"><dt>{{ t.parametros.aprobo }}</dt><dd>@if (v.aprobadoPor) { <ng-container [ngTemplateOutlet]="operador" [ngTemplateOutletContext]="{ $implicit: v.aprobadoPor }" /> } @else { {{ t.parametros.sinAprobador(v.estado) }} }</dd></div>
-        <div><dt class="oculto">{{ t.parametros.columnas.estado }}</dt><dd><ap-chip-estado [tono]="tono(v.estado)">{{ estado(v.estado) }}</ap-chip-estado></dd></div>
+        <div><dt class="oculto">{{ t.parametros.columnas.estado }}</dt><dd><ap-chip-estado [tono]="tono(v)">{{ estado(v) }}</ap-chip-estado></dd></div>
       </dl>
     </ng-template>
     <ng-template #operador let-id>
