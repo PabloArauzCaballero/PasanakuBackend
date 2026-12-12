@@ -9,7 +9,7 @@ Modulo 09 de la boveda — Auditoría, Reportes y Cumplimiento.
 | --- | --- |
 | **Esquema** | `auditoria` |
 | **Rol de base** | `svc_auditoria` |
-| **Prefijos de ruta** | `/auditoria` · `/reportes` · `/indicadores` |
+| **Prefijos de ruta** | `/auditoria` · `/reportes` · `/indicadores` · `/plataforma` |
 | **Contrato** | [`openapi/auditoria.yaml`](src/main/resources/openapi/auditoria.yaml) |
 | **Paquete** | `bo.aportaya.auditoria` |
 

@@ -356,7 +356,8 @@ PREFIJOS = {
     "transparencia":     ["/reputacion", "/publico", "/verificar"],
     "organizador":       ["/organizadores", "/automatizacion"],
     "garantia":          ["/garantia", "/incumplimientos", "/cobranza"],
-    "auditoria":         ["/auditoria", "/reportes", "/indicadores"],
+    # L6 (2026-12-12): /plataforma agrupa despliegues, respaldos e incidentes en su propia interfaz generada.
+    "auditoria":         ["/auditoria", "/reportes", "/indicadores", "/plataforma"],
     "tarifas":           ["/tarifas", "/comisiones", "/facturas"],
     "cumplimiento":      ["/cumplimiento", "/uif", "/reclamos", "/licencia", "/cribados"],
     "erp":               ["/erp"],
