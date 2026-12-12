@@ -151,6 +151,48 @@ COMPARTIDAS_LECTURA = {
     "bitacora_evento": "auditoria",
 }
 
+# L13 (2026-12-12) · Lectura para los reportes de CU-58. `auditoria` corre las
+# `consulta_base` sembradas (infra/seeders/minimos/19-reportes-y-retencion.json) con
+# su propio `svc_auditoria` y la sesion del solicitante; sin estos GRANT la base
+# respondia 42P01/42501 y 9 de 10 reportes no corrian. Tercera excepcion al
+# invariante 11, autorizada por el dueño para L13 («permisos minimos de solo
+# lectura por migracion») y acotada a proposito:
+#   * SOLO SELECT, y POR COLUMNA: exactamente las columnas que leen las consultas
+#     y las politicas de fila que se evaluan sobre ellas. Un reporte nuevo que
+#     necesite otra columna la agrega aca, con su motivo.
+#   * El RLS sigue rigiendo: svc_auditoria hereda rol_aplicacion y las politicas
+#     son de rol_aplicacion. Un reporte no es una puerta trasera al RLS.
+#   * Deuda declarada: lo correcto a futuro es que cada servicio dueño exponga su
+#     lectura (endpoint o evento) y este mapa desaparezca (regla 98.1.1).
+# Clave: "esquema.tabla" -> columnas legibles.
+LECTURA_DE_REPORTES = {
+    "aportes.conciliacion": ("pago_id", "estado", "diferencia_monto"),
+    "aportes.obligacion_aporte": ("id", "grupo_id", "periodo_id", "participante_id", "estado", "monto_esperado",
+                                  "saldo_pendiente", "moneda", "fecha_vencimiento", "dias_mora"),
+    "aportes.pago": ("id", "obligacion_id", "fecha_hora_pago", "monto", "moneda", "canal", "estado",
+                     "referencia_proveedor"),
+    "cumplimiento.registro_operacion_relevante": ("registrada_en", "formulario", "concepto_operacion",
+                                                  "monto_equivalente_usd", "usuario_id", "reporte_regulatorio_id"),
+    "garantia.fondo_garantia": ("id", "grupo_id", "moneda"),
+    "garantia.movimiento_fondo": ("fondo_id", "fecha", "tipo", "monto", "saldo_resultante", "descripcion"),
+    "garantia.registro_incumplimiento": ("id", "grupo_id", "codigo_expediente", "tipo", "severidad", "estado",
+                                         "monto_involucrado", "monto_recuperado", "detectado_en", "notificado_en",
+                                         "cerrado_en"),
+    "grupos.cupo": ("id", "participante_id"),
+    "grupos.grupo": ("id", "organizador_id", "estado"),
+    "grupos.participante": ("id", "grupo_id", "usuario_id"),
+    "grupos.turno": ("cupo_id", "orden_asignado"),
+    "identidad.usuario": ("id", "codigo_publico"),
+    "nucleo_financiero.cuenta_billetera": ("id", "usuario_id", "moneda"),
+    "nucleo_financiero.cuenta_custodia": ("id", "estado", "moneda", "saldo_segun_libro", "saldo_segun_banco",
+                                          "fecha_saldo"),
+    "nucleo_financiero.movimiento_billetera": ("transaccion_id", "cuenta_billetera_id", "orden", "sentido", "monto",
+                                               "glosa", "saldo_disponible_posterior", "registrado_en"),
+    "nucleo_financiero.transaccion_billetera": ("id", "tipo"),
+    "organizador.organizador": ("id", "usuario_id", "estado"),
+}
+LECTOR_DE_REPORTES = "auditoria"
+
 ESQUEMA_COMUN = "comun"
 
 # --- H4.S5.M6 · mudanza auditoria -> cumplimiento (expand -> migrate -> contract) ---
