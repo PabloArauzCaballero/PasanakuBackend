@@ -1,0 +1,649 @@
+{
+  "version": 1,
+  "generadoPor": "scripts/catalogo_de_servicios.py",
+  "servicios": [
+    {
+      "id": "aportes",
+      "nombre": "Servicio aportes",
+      "proposito": "Modulo 03 de la boveda — Aportes, Pagos QR y Conciliación.",
+      "modulo": "03 aportes, pagos y QR",
+      "lenguaje": "Java 21",
+      "stack": [
+        "Java 21",
+        "Spring Boot 3.5.16",
+        "jOOQ 3.20.5",
+        "Outbox → Kafka"
+      ],
+      "esquema": "aportes",
+      "rolDeBase": "svc_aportes",
+      "prefijos": [
+        "/aportes",
+        "/pagos",
+        "/qr",
+        "/conciliacion"
+      ],
+      "contrato": {
+        "ruta": "servicios/aportes/src/main/resources/openapi/aportes.yaml",
+        "titulo": "aportes",
+        "version": "2.3.0",
+        "descripcion": "Servicio aportes. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
+        "rutas": 28
+      },
+      "fuentes": {
+        "contrato": "openapi info",
+        "esquema": "README.md",
+        "lenguaje": "buildSrc + libs.versions.toml + application.yml",
+        "modulo": "ADR-014",
+        "nombre": "README.md",
+        "prefijos": "README.md",
+        "proposito": "README.md",
+        "rolDeBase": "README.md",
+        "stack": "buildSrc + libs.versions.toml + application.yml"
+      }
+    },
+    {
+      "id": "auditoria",
+      "nombre": "Servicio auditoria",
+      "proposito": "Modulo 09 de la boveda — Auditoría, Reportes y Cumplimiento.",
+      "modulo": "09 auditoría y reportes",
+      "lenguaje": "Java 21",
+      "stack": [
+        "Java 21",
+        "Spring Boot 3.5.16",
+        "jOOQ 3.20.5",
+        "Outbox → Kafka"
+      ],
+      "esquema": "auditoria",
+      "rolDeBase": "svc_auditoria",
+      "prefijos": [
+        "/auditoria",
+        "/reportes",
+        "/indicadores"
+      ],
+      "contrato": {
+        "ruta": "servicios/auditoria/src/main/resources/openapi/auditoria.yaml",
+        "titulo": "auditoria",
+        "version": "1.0.0",
+        "descripcion": "Servicio auditoria. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
+        "rutas": 23
+      },
+      "fuentes": {
+        "contrato": "openapi info",
+        "esquema": "README.md",
+        "lenguaje": "buildSrc + libs.versions.toml + application.yml",
+        "modulo": "ADR-014",
+        "nombre": "README.md",
+        "prefijos": "README.md",
+        "proposito": "README.md",
+        "rolDeBase": "README.md",
+        "stack": "buildSrc + libs.versions.toml + application.yml"
+      }
+    },
+    {
+      "id": "conversaciones",
+      "nombre": "Servicio conversaciones",
+      "proposito": "Modulo 17 de la boveda — Conversaciones del marketplace.",
+      "modulo": "17 Conversaciones del marketplace",
+      "lenguaje": "Java 21",
+      "stack": [
+        "Java 21",
+        "Spring Boot 3.5.16",
+        "jOOQ 3.20.5",
+        "Outbox → Kafka"
+      ],
+      "esquema": "conversaciones",
+      "rolDeBase": "svc_conversaciones",
+      "prefijos": [
+        "/conversaciones"
+      ],
+      "contrato": {
+        "ruta": "servicios/conversaciones/src/main/resources/openapi/conversaciones.yaml",
+        "titulo": "conversaciones",
+        "version": "0.1.0",
+        "descripcion": "Servicio conversaciones (ADR-070): chat en tiempo real entre un cliente y un socio del marketplace. Un caso de uso = una o mas operaciones, con el codigo CU en el comentario del operationId.",
+        "rutas": 20
+      },
+      "fuentes": {
+        "contrato": "openapi info",
+        "esquema": "README.md",
+        "lenguaje": "buildSrc + libs.versions.toml + application.yml",
+        "modulo": "README.md",
+        "nombre": "README.md",
+        "prefijos": "README.md",
+        "proposito": "README.md",
+        "rolDeBase": "README.md",
+        "stack": "buildSrc + libs.versions.toml + application.yml"
+      }
+    },
+    {
+      "id": "cumplimiento",
+      "nombre": "Servicio cumplimiento",
+      "proposito": "Modulo 12 de la boveda — Cumplimiento Regulatorio y Consumidor Financiero.",
+      "modulo": "12 cumplimiento ASFI y UIF",
+      "lenguaje": "Java 21",
+      "stack": [
+        "Java 21",
+        "Spring Boot 3.5.16",
+        "jOOQ 3.20.5",
+        "Outbox → Kafka"
+      ],
+      "esquema": "cumplimiento",
+      "rolDeBase": "svc_cumplimiento",
+      "prefijos": [
+        "/cumplimiento",
+        "/uif",
+        "/reclamos",
+        "/licencia"
+      ],
+      "contrato": {
+        "ruta": "servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml",
+        "titulo": "cumplimiento",
+        "version": "2.0.0",
+        "descripcion": "Servicio cumplimiento. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
+        "rutas": 29
+      },
+      "fuentes": {
+        "contrato": "openapi info",
+        "esquema": "README.md",
+        "lenguaje": "buildSrc + libs.versions.toml + application.yml",
+        "modulo": "ADR-014",
+        "nombre": "README.md",
+        "prefijos": "README.md",
+        "proposito": "README.md",
+        "rolDeBase": "README.md",
+        "stack": "buildSrc + libs.versions.toml + application.yml"
+      }
+    },
+    {
+      "id": "entregas",
+      "nombre": "Servicio entregas",
+      "proposito": "Modulo 04 de la boveda — Entregas de Fondo.",
+      "modulo": "04 entregas del fondo",
+      "lenguaje": "Java 21",
+      "stack": [
+        "Java 21",
+        "Spring Boot 3.5.16",
+        "jOOQ 3.20.5",
+        "Outbox → Kafka"
+      ],
+      "esquema": "entregas",
+      "rolDeBase": "svc_entregas",
+      "prefijos": [
+        "/entregas",
+        "/desembolsos",
+        "/cuentas-bancarias"
+      ],
+      "contrato": {
+        "ruta": "servicios/entregas/src/main/resources/openapi/entregas.yaml",
+        "titulo": "entregas",
+        "version": "5.1.0",
+        "descripcion": "Servicio entregas. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
+        "rutas": 20
+      },
+      "fuentes": {
+        "contrato": "openapi info",
+        "esquema": "README.md",
+        "lenguaje": "buildSrc + libs.versions.toml + application.yml",
+        "modulo": "ADR-014",
+        "nombre": "README.md",
+        "prefijos": "README.md",
+        "proposito": "README.md",
+        "rolDeBase": "README.md",
+        "stack": "buildSrc + libs.versions.toml + application.yml"
+      }
+    },
+    {
+      "id": "erp",
+      "nombre": "erp — contabilidad, compras, cobranzas y activos",
+      "proposito": "El servicio que lleva los libros de la empresa: el mes contable, el presupuesto por centro de costo, las facturas de proveedores, las cuentas por cobrar, la depreciacion de los activos y los estados financieros.",
+      "modulo": "13 contabilidad ERP",
+      "lenguaje": "Java 21",
+      "stack": [
+        "Java 21",
+        "Spring Boot 3.5.16",
+        "jOOQ 3.20.5",
+        "Outbox → Kafka"
+      ],
+      "esquema": "erp",
+      "rolDeBase": "svc_erp",
+      "prefijos": [
+        "/erp"
+      ],
+      "contrato": {
+        "ruta": "servicios/erp/src/main/resources/openapi/erp.yaml",
+        "titulo": "erp",
+        "version": "1.0.0",
+        "descripcion": "Servicio erp. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
+        "rutas": 20
+      },
+      "fuentes": {
+        "contrato": "openapi info",
+        "esquema": "application.yml",
+        "lenguaje": "buildSrc + libs.versions.toml + application.yml",
+        "modulo": "ADR-014",
+        "nombre": "README.md",
+        "prefijos": "ADR-014",
+        "proposito": "README.md",
+        "rolDeBase": "application.yml",
+        "stack": "buildSrc + libs.versions.toml + application.yml"
+      }
+    },
+    {
+      "id": "garantia",
+      "nombre": "Servicio garantia",
+      "proposito": "Modulo 08 de la boveda — Garantía, Incumplimiento, Cobranza y Sanciones.",
+      "modulo": "08 garantía e incumplimiento",
+      "lenguaje": "Java 21",
+      "stack": [
+        "Java 21",
+        "Spring Boot 3.5.16",
+        "jOOQ 3.20.5",
+        "Outbox → Kafka"
+      ],
+      "esquema": "garantia",
+      "rolDeBase": "svc_garantia",
+      "prefijos": [
+        "/garantia",
+        "/incumplimientos",
+        "/cobranza"
+      ],
+      "contrato": {
+        "ruta": "servicios/garantia/src/main/resources/openapi/garantia.yaml",
+        "titulo": "garantia",
+        "version": "5.0.0",
+        "descripcion": "Servicio garantia. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
+        "rutas": 17
+      },
+      "fuentes": {
+        "contrato": "openapi info",
+        "esquema": "README.md",
+        "lenguaje": "buildSrc + libs.versions.toml + application.yml",
+        "modulo": "ADR-014",
+        "nombre": "README.md",
+        "prefijos": "README.md",
+        "proposito": "README.md",
+        "rolDeBase": "README.md",
+        "stack": "buildSrc + libs.versions.toml + application.yml"
+      }
+    },
+    {
+      "id": "grupos",
+      "nombre": "Servicio grupos",
+      "proposito": "Modulo 02 de la boveda — Grupos, Cupos, Turnos y Gobernanza.",
+      "modulo": "02 grupos y turnos",
+      "lenguaje": "Java 21",
+      "stack": [
+        "Java 21",
+        "Spring Boot 3.5.16",
+        "jOOQ 3.20.5",
+        "Outbox → Kafka"
+      ],
+      "esquema": "grupos",
+      "rolDeBase": "svc_grupos",
+      "prefijos": [
+        "/grupos",
+        "/turnos",
+        "/acuerdos"
+      ],
+      "contrato": {
+        "ruta": "servicios/grupos/src/main/resources/openapi/grupos.yaml",
+        "titulo": "grupos",
+        "version": "3.0.0",
+        "descripcion": "Servicio grupos. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
+        "rutas": 42
+      },
+      "fuentes": {
+        "contrato": "openapi info",
+        "esquema": "README.md",
+        "lenguaje": "buildSrc + libs.versions.toml + application.yml",
+        "modulo": "ADR-014",
+        "nombre": "README.md",
+        "prefijos": "README.md",
+        "proposito": "README.md",
+        "rolDeBase": "README.md",
+        "stack": "buildSrc + libs.versions.toml + application.yml"
+      }
+    },
+    {
+      "id": "identidad",
+      "nombre": "Servicio identidad",
+      "proposito": "Modulo 01 de la boveda — Identidad, Usuarios y Seguridad.",
+      "modulo": "01 identidad y usuarios",
+      "lenguaje": "Java 21",
+      "stack": [
+        "Java 21",
+        "Spring Boot 3.5.16",
+        "jOOQ 3.20.5",
+        "Outbox → Kafka"
+      ],
+      "esquema": "identidad",
+      "rolDeBase": "svc_identidad",
+      "prefijos": [
+        "/identidad",
+        "/usuarios",
+        "/sesion",
+        "/roles"
+      ],
+      "contrato": {
+        "ruta": "servicios/identidad/src/main/resources/openapi/identidad.yaml",
+        "titulo": "identidad",
+        "version": "2.3.0",
+        "descripcion": "Servicio identidad. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
+        "rutas": 65
+      },
+      "fuentes": {
+        "contrato": "openapi info",
+        "esquema": "README.md",
+        "lenguaje": "buildSrc + libs.versions.toml + application.yml",
+        "modulo": "ADR-014",
+        "nombre": "README.md",
+        "prefijos": "README.md",
+        "proposito": "README.md",
+        "rolDeBase": "README.md",
+        "stack": "buildSrc + libs.versions.toml + application.yml"
+      }
+    },
+    {
+      "id": "inversiones",
+      "nombre": "Servicio inversiones",
+      "proposito": "Modulo 15 de la boveda — Inversiones voluntarias.",
+      "modulo": "15 Inversiones voluntarias",
+      "lenguaje": "Java 21",
+      "stack": [
+        "Java 21",
+        "Spring Boot 3.5.16",
+        "jOOQ 3.20.5",
+        "Outbox → Kafka"
+      ],
+      "esquema": "inversiones",
+      "rolDeBase": "svc_inversiones",
+      "prefijos": [
+        "/inversiones"
+      ],
+      "contrato": {
+        "ruta": "servicios/inversiones/src/main/resources/openapi/inversiones.yaml",
+        "titulo": "inversiones",
+        "version": "1.2.0",
+        "descripcion": "Servicio inversiones. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
+        "rutas": 20
+      },
+      "fuentes": {
+        "contrato": "openapi info",
+        "esquema": "README.md",
+        "lenguaje": "buildSrc + libs.versions.toml + application.yml",
+        "modulo": "README.md",
+        "nombre": "README.md",
+        "prefijos": "README.md",
+        "proposito": "README.md",
+        "rolDeBase": "README.md",
+        "stack": "buildSrc + libs.versions.toml + application.yml"
+      }
+    },
+    {
+      "id": "kyc",
+      "nombre": "Servicio kyc",
+      "proposito": "Expediente de identidad que sale de identidad (trabajo 2026-12-02-kong-capturas-microservicios, H4.S3). El límite exacto —qué pasa y qué se queda— está en inventario/limite-kyc.md.",
+      "lenguaje": "Java 21",
+      "stack": [
+        "Java 21",
+        "Spring Boot 3.5.16",
+        "jOOQ 3.20.5",
+        "Outbox → Kafka"
+      ],
+      "esquema": "kyc",
+      "rolDeBase": "svc_kyc",
+      "prefijos": [
+        "/kyc",
+        "/identidad/verificaciones",
+        "/usuarios/{id}/documentos",
+        "/usuarios/{id}/verificacion",
+        "/usuarios/{id}/documento/fecha-expiracion",
+        "/usuarios/{id}/titularidad/verificacion",
+        "/usuarios/verificaciones/correo/{id}/borrador"
+      ],
+      "contrato": {
+        "ruta": "servicios/kyc/src/main/resources/openapi/kyc.yaml",
+        "titulo": "kyc",
+        "version": "1.1.0",
+        "descripcion": "Servicio kyc: el expediente de identidad (documento, fotos, verificacion y revision humana) y el borrador del alta. Un caso de uso = una operacion, con el codigo CU en el operationId.",
+        "rutas": 14
+      },
+      "fuentes": {
+        "contrato": "openapi info",
+        "esquema": "README.md",
+        "lenguaje": "buildSrc + libs.versions.toml + application.yml",
+        "nombre": "README.md",
+        "prefijos": "README.md",
+        "proposito": "README.md",
+        "rolDeBase": "README.md",
+        "stack": "buildSrc + libs.versions.toml + application.yml"
+      }
+    },
+    {
+      "id": "notificaciones",
+      "nombre": "Servicio notificaciones",
+      "proposito": "Modulo 05 de la boveda — Notificaciones y Comunicaciones.",
+      "modulo": "05 notificaciones",
+      "lenguaje": "Java 21",
+      "stack": [
+        "Java 21",
+        "Spring Boot 3.5.16",
+        "jOOQ 3.20.5",
+        "Outbox → Kafka"
+      ],
+      "esquema": "notificaciones",
+      "rolDeBase": "svc_notificaciones",
+      "prefijos": [
+        "/notificaciones"
+      ],
+      "contrato": {
+        "ruta": "servicios/notificaciones/src/main/resources/openapi/notificaciones.yaml",
+        "titulo": "notificaciones",
+        "version": "1.1.0",
+        "descripcion": "Servicio notificaciones. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
+        "rutas": 11
+      },
+      "fuentes": {
+        "contrato": "openapi info",
+        "esquema": "README.md",
+        "lenguaje": "buildSrc + libs.versions.toml + application.yml",
+        "modulo": "ADR-014",
+        "nombre": "README.md",
+        "prefijos": "README.md",
+        "proposito": "README.md",
+        "rolDeBase": "README.md",
+        "stack": "buildSrc + libs.versions.toml + application.yml"
+      }
+    },
+    {
+      "id": "nucleo-financiero",
+      "nombre": "Servicio nucleo-financiero",
+      "proposito": "Modulo 10 de la boveda — Billetera, Custodia y Dinero Electrónico.",
+      "modulo": "10 billetera y custodia + 03 contabilidad",
+      "lenguaje": "Java 21",
+      "stack": [
+        "Java 21",
+        "Spring Boot 3.5.16",
+        "jOOQ 3.20.5",
+        "Outbox → Kafka"
+      ],
+      "esquema": "nucleo_financiero",
+      "rolDeBase": "svc_nucleo_financiero",
+      "prefijos": [
+        "/billetera",
+        "/custodia",
+        "/puntos-atencion",
+        "/contabilidad"
+      ],
+      "contrato": {
+        "ruta": "servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml",
+        "titulo": "nucleo-financiero",
+        "version": "2.0.0",
+        "descripcion": "Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
+        "rutas": 43
+      },
+      "fuentes": {
+        "contrato": "openapi info",
+        "esquema": "README.md",
+        "lenguaje": "buildSrc + libs.versions.toml + application.yml",
+        "modulo": "ADR-014",
+        "nombre": "README.md",
+        "prefijos": "README.md",
+        "proposito": "README.md",
+        "rolDeBase": "README.md",
+        "stack": "buildSrc + libs.versions.toml + application.yml"
+      }
+    },
+    {
+      "id": "organizador",
+      "nombre": "Servicio organizador",
+      "proposito": "Modulo 07 de la boveda — Organizador y Automatización.",
+      "modulo": "07 organizador y automatización",
+      "lenguaje": "Java 21",
+      "stack": [
+        "Java 21",
+        "Spring Boot 3.5.16",
+        "jOOQ 3.20.5",
+        "Outbox → Kafka"
+      ],
+      "esquema": "organizador",
+      "rolDeBase": "svc_organizador",
+      "prefijos": [
+        "/organizadores",
+        "/automatizacion"
+      ],
+      "contrato": {
+        "ruta": "servicios/organizador/src/main/resources/openapi/organizador.yaml",
+        "titulo": "organizador",
+        "version": "2.1.0",
+        "descripcion": "Servicio organizador. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
+        "rutas": 24
+      },
+      "fuentes": {
+        "contrato": "openapi info",
+        "esquema": "README.md",
+        "lenguaje": "buildSrc + libs.versions.toml + application.yml",
+        "modulo": "ADR-014",
+        "nombre": "README.md",
+        "prefijos": "README.md",
+        "proposito": "README.md",
+        "rolDeBase": "README.md",
+        "stack": "buildSrc + libs.versions.toml + application.yml"
+      }
+    },
+    {
+      "id": "publicidad",
+      "nombre": "publicidad — anunciantes, campanas, entrega y liquidacion",
+      "proposito": "El servicio que deja que un organizador promocione su pasanaku y que un negocio de afuera pague por aparecer en la app. Cubre las cinco piezas del ciclo: quien anuncia, que campana arma, que se le deja mostrar, cuando se le muestra y cuanto se le cobra.",
+      "modulo": "14 publicidad y campañas",
+      "lenguaje": "Java 21",
+      "stack": [
+        "Java 21",
+        "Spring Boot 3.5.16",
+        "jOOQ 3.20.5",
+        "Outbox → Kafka"
+      ],
+      "esquema": "publicidad",
+      "rolDeBase": "svc_publicidad",
+      "prefijos": [
+        "/publicidad",
+        "/campanas",
+        "/anunciantes"
+      ],
+      "contrato": {
+        "ruta": "servicios/publicidad/src/main/resources/openapi/publicidad.yaml",
+        "titulo": "publicidad",
+        "version": "2.0.0",
+        "descripcion": "Servicio publicidad. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
+        "rutas": 60
+      },
+      "fuentes": {
+        "contrato": "openapi info",
+        "esquema": "application.yml",
+        "lenguaje": "buildSrc + libs.versions.toml + application.yml",
+        "modulo": "ADR-014",
+        "nombre": "README.md",
+        "prefijos": "ADR-014",
+        "proposito": "README.md",
+        "rolDeBase": "application.yml",
+        "stack": "buildSrc + libs.versions.toml + application.yml"
+      }
+    },
+    {
+      "id": "tarifas",
+      "nombre": "Servicio tarifas",
+      "proposito": "Modulo 11 de la boveda — Tarifas, Comisiones, Impuestos y Facturación.",
+      "modulo": "11 tarifas y comisiones",
+      "lenguaje": "Java 21",
+      "stack": [
+        "Java 21",
+        "Spring Boot 3.5.16",
+        "jOOQ 3.20.5",
+        "Outbox → Kafka"
+      ],
+      "esquema": "tarifas",
+      "rolDeBase": "svc_tarifas",
+      "prefijos": [
+        "/tarifas",
+        "/comisiones",
+        "/facturas"
+      ],
+      "contrato": {
+        "ruta": "servicios/tarifas/src/main/resources/openapi/tarifas.yaml",
+        "titulo": "tarifas",
+        "version": "5.0.0",
+        "descripcion": "Servicio tarifas. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
+        "rutas": 16
+      },
+      "fuentes": {
+        "contrato": "openapi info",
+        "esquema": "README.md",
+        "lenguaje": "buildSrc + libs.versions.toml + application.yml",
+        "modulo": "ADR-014",
+        "nombre": "README.md",
+        "prefijos": "README.md",
+        "proposito": "README.md",
+        "rolDeBase": "README.md",
+        "stack": "buildSrc + libs.versions.toml + application.yml"
+      }
+    },
+    {
+      "id": "transparencia",
+      "nombre": "transparencia",
+      "proposito": "Que nadie tenga que creernos. Este servicio existe para que las afirmaciones de la plataforma —«el sorteo fue limpio», «esta persona cumple», «la historia del grupo no se tocó»— se puedan comprobar sin pedirnos permiso y sin acceso a la base.",
+      "modulo": "06 transparencia y reputación",
+      "lenguaje": "Java 21",
+      "stack": [
+        "Java 21",
+        "Spring Boot 3.5.16",
+        "jOOQ 3.20.5",
+        "Outbox → Kafka"
+      ],
+      "esquema": "transparencia",
+      "rolDeBase": "svc_transparencia",
+      "prefijos": [
+        "/reputacion",
+        "/publico",
+        "/verificar"
+      ],
+      "contrato": {
+        "ruta": "servicios/transparencia/src/main/resources/openapi/transparencia.yaml",
+        "titulo": "transparencia",
+        "version": "1.2.0",
+        "descripcion": "Servicio transparencia. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
+        "rutas": 25
+      },
+      "fuentes": {
+        "contrato": "openapi info",
+        "esquema": "README.md",
+        "lenguaje": "buildSrc + libs.versions.toml + application.yml",
+        "modulo": "ADR-014",
+        "nombre": "README.md",
+        "prefijos": "README.md",
+        "proposito": "README.md",
+        "rolDeBase": "README.md",
+        "stack": "buildSrc + libs.versions.toml + application.yml"
+      }
+    }
+  ]
+}

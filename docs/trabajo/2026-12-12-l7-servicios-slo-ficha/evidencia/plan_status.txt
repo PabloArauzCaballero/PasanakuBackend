@@ -1,0 +1,6 @@
+  Estados: HECHO=14  BLOQUEADO=1
+  Sin cerrar:
+    - H4.S1.M5: BLOQUEADO
+  REPORTE.md: completo
+
+TOTAL: 14/15 microtareas HECHO (93.3%)

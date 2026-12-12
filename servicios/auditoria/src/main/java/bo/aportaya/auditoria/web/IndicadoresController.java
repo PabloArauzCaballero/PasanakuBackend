@@ -5,6 +5,7 @@ import bo.aportaya.auditoria.aplicacion.CU131RevisarColumna;
 import bo.aportaya.auditoria.aplicacion.CU98PublicarTablero;
 import bo.aportaya.auditoria.aplicacion.CatalogoDeDatosVigente;
 import bo.aportaya.auditoria.aplicacion.ConsultarCatalogoDeDatos;
+import bo.aportaya.auditoria.aplicacion.ConsultarFichaDeServicio;
 import bo.aportaya.auditoria.aplicacion.ConsultarIncidentesOperativos;
 import bo.aportaya.auditoria.aplicacion.EndpointsDelDia;
 import bo.aportaya.auditoria.aplicacion.OutboxPorServicio;
@@ -18,6 +19,7 @@ import bo.aportaya.auditoria.web.generado.modelo.EstadoDeIncidenteOperativo;
 import bo.aportaya.auditoria.web.generado.modelo.EstadoDeRevision;
 import bo.aportaya.auditoria.web.generado.modelo.EstadoDeTabla;
 import bo.aportaya.auditoria.web.generado.modelo.FichaDeGobierno;
+import bo.aportaya.auditoria.web.generado.modelo.FichaDeServicio;
 import bo.aportaya.auditoria.web.generado.modelo.PaginaDeIncidentesOperativos;
 import bo.aportaya.auditoria.web.generado.modelo.PaginaDeTablasDelCatalogo;
 import bo.aportaya.auditoria.web.generado.modelo.ResumenDelCatalogo;
@@ -38,6 +40,8 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -128,6 +132,31 @@ public class IndicadoresController implements IndicadoresApi {
         Traza.marcarCasoDeUso("TABLERO-SISTEMAS", "salud-de-servicios");
         var salida = saludDeServicios.consultar();
         return ResponseEntity.ok(MapeoDeSistemas.aContrato(salida));
+    }
+
+    /**
+     * Sistemas › Servicios y SLO · the card of one service (L7). Injected by setter through an {@link ObjectProvider}
+     * so the constructor, and every web test that mounts this controller, stays as it was (same pattern as
+     * {@code RutasDeLaPuntualidadParaTransparencia} in aportes).
+     */
+    private ObjectProvider<ConsultarFichaDeServicio> fichaDeServicio;
+
+    @Autowired
+    void conFichaDeServicio(ObjectProvider<ConsultarFichaDeServicio> fichaDeServicio) {
+        this.fichaDeServicio = fichaDeServicio;
+    }
+
+    /** sistemas/servicios · the card of one service from the generated catalogue, with its health, SLO and incidents. */
+    @Override
+    @Permiso("TABLERO_SISTEMAS_VER")
+    @PermisoAlternativo({"AUDITORIA_LEER"})
+    public ResponseEntity<FichaDeServicio> obtenerFichaDeServicio(String id) {
+        Traza.marcarCasoDeUso("TABLERO-SISTEMAS", "ficha-de-servicio");
+        return fichaDeServicio
+                .getObject()
+                .de(id, sesion.actual())
+                .map(f -> ResponseEntity.ok(MapeoDeFichaDeServicio.aContrato(f)))
+                .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     /**
