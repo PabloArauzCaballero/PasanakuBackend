@@ -1,0 +1,12 @@
+
+Running 7 tests using 1 worker
+
+  ✓  1 [chromium] › ../../docs/trabajo/2026-12-12-l8-mapa-de-flujos-grafo/visual/mapa-de-flujos.e2e.ts:28:5 › grafo de flujo — movil × light (1.3s)
+  ✓  2 [chromium] › ../../docs/trabajo/2026-12-12-l8-mapa-de-flujos-grafo/visual/mapa-de-flujos.e2e.ts:28:5 › grafo de flujo — movil × dark (1.2s)
+  ✓  3 [chromium] › ../../docs/trabajo/2026-12-12-l8-mapa-de-flujos-grafo/visual/mapa-de-flujos.e2e.ts:28:5 › grafo de flujo — tablet × light (1.0s)
+  ✓  4 [chromium] › ../../docs/trabajo/2026-12-12-l8-mapa-de-flujos-grafo/visual/mapa-de-flujos.e2e.ts:28:5 › grafo de flujo — tablet × dark (1.0s)
+  ✓  5 [chromium] › ../../docs/trabajo/2026-12-12-l8-mapa-de-flujos-grafo/visual/mapa-de-flujos.e2e.ts:28:5 › grafo de flujo — escritorio × light (1.2s)
+  ✓  6 [chromium] › ../../docs/trabajo/2026-12-12-l8-mapa-de-flujos-grafo/visual/mapa-de-flujos.e2e.ts:28:5 › grafo de flujo — escritorio × dark (1.2s)
+  ✓  7 [chromium] › ../../docs/trabajo/2026-12-12-l8-mapa-de-flujos-grafo/visual/mapa-de-flujos.e2e.ts:51:1 › un nodo con operación abre su ficha, y el zoom responde al teclado (1.9s)
+
+  7 passed (1.2m)

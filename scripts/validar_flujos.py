@@ -22,6 +22,10 @@ Devuelve 1 si:
   - un componente asíncrono no existe en el servicio;
   - falta alguno de los tres niveles de casos, o un caso inválido no dice qué código, HTTP o resultado espera;
   - la prueba de un caso no existe, o el método nombrado no está en ese archivo.
+
+Lo que el código no sostiene no se inventa: se declara como hueco y se avisa en cada corrida (no falla).
+  - `huecos:` (lista de textos) en el flujo: tramos del recorrido sin código que los respalde;
+  - `hueco:` en un caso en lugar de `prueba:`: el nivel exige el caso, pero hoy ninguna prueba lo ejercita.
 """
 
 from __future__ import annotations
@@ -134,6 +138,9 @@ def validar(flujo: dict, origen: str, operaciones: dict[str, set[str]]) -> list[
     for inalcanzable in conocidos - alcanzados:
         falla(f"paso `{inalcanzable}` no es alcanzable desde `{ids[0]}`")
 
+    for hueco in flujo.get("huecos") or []:
+        AVISOS.append(f"{origen}: HUECO — {hueco}")
+
     casos = flujo["casos"]
     for nivel in NIVELES:
         if not casos.get(nivel):
@@ -141,9 +148,13 @@ def validar(flujo: dict, origen: str, operaciones: dict[str, set[str]]) -> list[
             continue
         for caso in casos[nivel]:
             nombre = caso.get("nombre", "?")
-            for campo in ("nombre", "dado", "entonces", "prueba"):
+            # A case with no test that exercises it declares the gap instead of citing a test that does not exist.
+            exigidos = ("nombre", "dado", "entonces") + (() if caso.get("hueco") else ("prueba",))
+            for campo in exigidos:
                 if not caso.get(campo):
                     falla(f"caso `{nombre}`: falta `{campo}`")
+            if caso.get("hueco") and not caso.get("prueba"):
+                AVISOS.append(f"{origen}: caso `{nombre}` SIN PRUEBA — {caso['hueco']}")
             # Un rechazo sin código de contrato (un trabajo que no hace nada, una decisión de dominio) declara el
             # resultado observable; nunca un código inventado.
             if nivel == "invalidos" and not (caso.get("codigo") or caso.get("http") or caso.get("resultado")):
@@ -204,6 +215,8 @@ def _self_test() -> int:
         "casos": {n: [{"nombre": n, "dado": "x", "entonces": "y", "prueba": prueba, "codigo": "AP-CU98-01"}]
                   for n in NIVELES},
     }
+    bueno["huecos"] = ["tramo sin código"]
+    bueno["casos"]["limite"].append({"nombre": "sin prueba", "dado": "x", "entonces": "y", "hueco": "nadie lo prueba"})
     malo = {**bueno, "pasos": [
         {**bueno["pasos"][0], "operacion": "operacionQueNoExiste", "exito": "z"},
         {**bueno["pasos"][1], "componente": "ClaseQueNoExiste"},
@@ -213,6 +226,7 @@ def _self_test() -> int:
     fallas_malo = validar(malo, "malo.yaml", operaciones)
     esperadas = ("paso huérfano", "lleva a `z`", "ClaseQueNoExiste", "no es alcanzable", "faltan los casos `limite`")
     ok = not fallas_bueno and all(any(e in f for f in fallas_malo) for e in esperadas)
+    ok = ok and any("SIN PRUEBA" in a for a in AVISOS) and any("HUECO" in a for a in AVISOS)
     print("bueno:", fallas_bueno or "sin fallas")
     print("malo:", *fallas_malo, sep="\n  ")
     print("self-test", "OK" if ok else "FALLA")

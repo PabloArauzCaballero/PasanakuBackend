@@ -1,0 +1,260 @@
+# Catálogo de flujos · inversión voluntaria del titular con un aliado: retención, custodia, devengo y rescate
+# (CU-120, CU-121, CU-122, CU-123, CU-124, CU-125).
+# Lo valida scripts/validar_flujos.py. Fuentes: inversiones.yaml (listarProductosDeInversion, crearOrdenDeInversion,
+# sincronizarOrdenDeInversion, solicitarRescateDeInversion, sincronizarRescateDeInversion y los códigos AP-CU120..125
+# de su cabecera), los trabajos SincronizacionDelAliado, DevengoDiario y ReintentoDeInstrucciones, las clases
+# CU121OrdenarInversion, ConfirmacionDeSuscripcion, CU124SolicitarRescate y CU125LiquidarRescate,
+# docs/CasosDeUso/CU-120..125 y las pruebas citadas en cada caso.
+#
+# El nombre del archivo viene del índice de flujos («reserva y custodia»). Lo que el código tiene NO es la inversión de
+# una reserva de la empresa ni del fondo de los grupos: es la inversión VOLUNTARIA del saldo libre de un titular con un
+# aliado (DPF o cuotas de fondo). La plata sale de la billetera hacia la custodia y vuelve por instrucciones al libro de
+# nucleo-financiero (LibroPorHttp → debitarInversion / acreditarRescate, solo con identidad de servicio). Con dinero de
+# grupos la función está DESACTIVADA (cabecera de inversiones.yaml; AP-CU121-05 rechaza un saldo afectado a un pozo).
+id: inversiones-reserva-custodia
+nombre: Invertir el saldo libre con un aliado, devengar y rescatar
+objetivo: >-
+  Que un titular invierta solo saldo libre (nunca el afectado a un pozo), que el importe quede retenido hasta que el
+  aliado confirme y salga hacia la custodia una sola vez, que el rendimiento se devengue a diario sin perder un
+  centavo y que el rescate acredite al titular una sola vez y solo si cuadra con lo que calculamos nosotros.
+dinero: true
+casos_de_uso: [CU-120, CU-121, CU-122, CU-123, CU-124, CU-125]
+
+hallazgos:
+  - >-
+    El único aliado que existe es AliadoSimuladoHttp: productos, tasas, retenciones y comisiones son SINTÉTICOS
+    (origenDatos SINTETICO, aptoProduccion false) mientras no haya decisión de negocio con fuente (DR-INV-01..04), y
+    GuardiaDeProduccion corta el arranque en un entorno productivo con el aliado simulado.
+
+huecos:
+  - >-
+    Inversión de la reserva de la empresa o del fondo de garantía de los grupos: no existe en el código. inversiones
+    solo invierte el saldo voluntario de un titular, y con dinero de grupos la función está desactivada.
+  - >-
+    Integración con un aliado real: no hay implementación de AliadoDeInversion fuera del simulador.
+  - >-
+    Nadie resuelve solo una orden ENVIADA o INCIERTA ni un rescate pendiente: OperacionesProgramables solo
+    sincroniza catálogo y valores de cuota, devenga y reintenta instrucciones al libro; confirmar la orden
+    (sincronizarOrdenDeInversion) y liquidar el rescate (sincronizarRescateDeInversion) dependen de que alguien
+    llame a la operación.
+
+pasos:
+  - id: sincronizar-catalogo
+    actor: SISTEMA
+    servicio: inversiones
+    disparador: programado   # 06:00 America/La_Paz (catálogo) y cada hora a los :15 (valores de cuota), ShedLock
+    componente: SincronizacionDelAliado
+    precondicion: Aliado disponible; clave por ventana (día u hora) para no repetir la llamada desde otra réplica.
+    exito: ver-productos   # versión nueva de condiciones solo si algo cambió; un valor publicado no se reescribe
+    condiciones:
+      - si: El aliado está caído
+        siguiente: ver-productos   # corrida FALLIDA con AP-CU120-02/AP-CU123-02; se muestra la última cotización con su fecha
+
+  - id: ver-productos
+    actor: PARTICIPANTE
+    servicio: inversiones
+    operacion: listarProductosDeInversion
+    precondicion: Sesión del titular.
+    exito: ordenar   # productos con la versión de condiciones que se aceptaría hoy, fuente y fecha de cotización
+
+  - id: ordenar
+    actor: PARTICIPANTE
+    servicio: inversiones
+    operacion: crearOrdenDeInversion
+    precondicion: >-
+      Producto activo, condiciones aceptadas en su versión y hash vigentes, monto en BOB no menor al mínimo, cuenta
+      propia con saldo invertible que no esté afectado a un pozo.
+    exito: devengo-diario   # consentimiento guardado; saldo RETENIDO; el aliado confirma y nace la posición
+    errores:
+      - { codigo: AP-CU121-01, http: 422, significa: El producto no está disponible, siguiente: FIN }
+      - { codigo: AP-CU121-02, http: 422, significa: Las condiciones cambiaron; hay que volver a aceptar, siguiente: FIN }
+      - { codigo: AP-CU121-03, http: 422, significa: Monto bajo el mínimo del producto, siguiente: FIN }
+      - { codigo: AP-CU121-04, http: 422, significa: Cuenta ajena o saldo insuficiente, siguiente: FIN }
+      - { codigo: AP-CU121-05, http: 422, significa: Parte del saldo está afectada a un pozo, siguiente: FIN }
+      - { codigo: AP-CU121-06, http: 422, significa: Misma clave de idempotencia con otra orden, siguiente: FIN }
+      - { codigo: AP-CU121-07, http: 422, significa: No se pudo verificar el saldo; no se retiene nada, siguiente: FIN }
+      - { codigo: AP-CU121-08, http: 422, significa: Moneda distinta de BOB, siguiente: FIN }
+    condiciones:
+      - si: La orden queda ENVIADA o INCIERTA (el aliado no respondió o se perdió la respuesta)
+        siguiente: confirmar-orden
+      - si: El libro está caído al retener o al debitar
+        siguiente: reintentar-instrucciones   # la intención queda persistida; nada sale dos veces
+      - si: El aliado rechaza la orden
+        siguiente: FIN   # RECHAZADA; lo retenido se libera exactamente una vez
+
+  - id: confirmar-orden
+    actor: PARTICIPANTE   # o quien opera el backoffice; no hay trabajo que lo haga solo (ver huecos)
+    servicio: inversiones
+    operacion: sincronizarOrdenDeInversion
+    precondicion: Orden propia ENVIADA o INCIERTA; se consulta por su referencia, no se reenvía a ciegas.
+    exito: devengo-diario   # posición abierta; el importe sale de la disponibilidad una sola vez
+    errores:
+      - { codigo: AP-CU122-01, http: 422, significa: La orden no existe para quien la pide, siguiente: FIN }
+      - { codigo: AP-CU122-02, http: 422, significa: El aliado confirma un importe distinto; no hay posición, siguiente: FIN }
+    condiciones:
+      - si: El libro está caído al debitar
+        siguiente: reintentar-instrucciones   # la posición existe pero el importe sigue retenido
+
+  - id: reintentar-instrucciones
+    actor: SISTEMA
+    servicio: inversiones
+    disparador: programado   # cada minuto, ShedLock inversiones.reintento-instrucciones
+    componente: ReintentoDeInstrucciones
+    precondicion: Instrucciones al libro pendientes (retener, debitar, liberar o acreditar); misma clave de idempotencia.
+    exito: devengo-diario   # aplica lo pendiente con espera exponencial y tope; las que pasan el tope quedan atascadas
+    condiciones:
+      - si: La instrucción pendiente era la acreditación de un rescate
+        siguiente: FIN   # el rescate pasa de POR_ACREDITAR a acreditado, una vez
+
+  - id: devengo-diario
+    actor: SISTEMA
+    servicio: inversiones
+    disparador: programado   # 00:30 America/La_Paz, clave DEV:<fecha>
+    componente: DevengoDiario
+    precondicion: Posiciones DPF abiertas.
+    exito: solicitar-rescate   # devengo del día una sola vez; tras días caído, cubre la diferencia (resta de acumulados)
+
+  - id: solicitar-rescate
+    actor: PARTICIPANTE
+    servicio: inversiones
+    operacion: solicitarRescateDeInversion
+    precondicion: Posición propia ABIERTA; un DPF se rescata entero; cuotas libres (no comprometidas en otro rescate).
+    exito: liquidar-rescate   # PENDIENTE con el corte aplicable; el dinero no está disponible hasta que el aliado confirme
+    errores:
+      - { codigo: AP-CU124-01, http: 422, significa: El DPF no admite cancelación anticipada, siguiente: FIN }
+      - { codigo: AP-CU124-02, http: 422, significa: Cuotas ya comprometidas en otro rescate, siguiente: FIN }
+      - { codigo: AP-CU124-03, http: 422, significa: La posición ya no está abierta, siguiente: FIN }
+      - { codigo: AP-CU124-04, http: 422, significa: Cantidad de cuotas inválida, siguiente: FIN }
+      - { codigo: AP-CU124-05, http: 422, significa: Misma clave con otro pedido de rescate, siguiente: FIN }
+      - { codigo: AP-CU124-06, http: 422, significa: La posición no existe para quien la pide, siguiente: FIN }
+
+  - id: liquidar-rescate
+    actor: PARTICIPANTE   # no hay trabajo que lo haga solo (ver huecos)
+    servicio: inversiones
+    operacion: sincronizarRescateDeInversion
+    precondicion: Rescate propio pendiente; el aliado confirmó los fondos; valor de cuota del día en la moneda de la posición.
+    exito: FIN   # liquidado, descontado y acreditado al titular una vez; intereses conciliados contra el devengo propio
+    errores:
+      - { codigo: AP-CU124-07, http: 422, significa: El rescate no existe, siguiente: FIN }
+      - { codigo: AP-CU125-01, http: 422, significa: Interés distinto del calculado; nada se acredita, siguiente: FIN }
+      - { codigo: AP-CU125-02, http: 422, significa: El importe no es principal + interés - retención, siguiente: FIN }
+    condiciones:
+      - si: El libro está caído al acreditar
+        siguiente: reintentar-instrucciones   # POR_ACREDITAR: liquidado pero no disponible hasta que el libro vuelva
+
+casos:
+  validos:
+    - nombre: Catálogo con riesgo, plazo y fuente
+      dado: Un DPF y un fondo del aliado
+      entonces: El catálogo identifica riesgo, plazo, costos, titularidad, fuente y fecha de cotización
+      prueba: servicios/inversiones/src/test/java/bo/aportaya/inversiones/CU120Test.java#criterio1
+    - nombre: Ordenar con saldo libre
+      dado: Saldo libre del titular
+      entonces: Se retiene el importe y se guarda el consentimiento con la versión y el hash aceptados
+      prueba: servicios/inversiones/src/test/java/bo/aportaya/inversiones/CU121Test.java#criterio1
+    - nombre: Confirmación del aliado
+      dado: El aliado confirma la orden
+      entonces: Nace la posición y efectivo + posición = saldo inicial
+      prueba: servicios/inversiones/src/test/java/bo/aportaya/inversiones/CU122Test.java#criterio1
+    - nombre: Devengo diario de un DPF
+      dado: Un DPF abierto
+      entonces: El trabajo devenga la fecha de hoy una sola vez y deja su corrida PROGRAMADO
+      prueba: servicios/inversiones/src/test/java/bo/aportaya/inversiones/CU123TrabajosTest.java#elTrabajoDevenga
+    - nombre: Interés confirmado y acreditado
+      dado: El interés pagado por el emisor
+      entonces: Coincide con titular, período y retención y se concilia contra el devengo propio
+      prueba: servicios/inversiones/src/test/java/bo/aportaya/inversiones/CU125Test.java#criterioInteresesConfirmados
+  limite:
+    - nombre: Saldo en el borde de lo invertible
+      dado: Un saldo con una parte afectada a un pozo
+      entonces: Rechaza invertir lo del pozo, y en el borde exacto de lo invertible pasa
+      prueba: servicios/inversiones/src/test/java/bo/aportaya/inversiones/CU121Test.java#criterioBloqueoDePozo
+    - nombre: La misma orden dos veces
+      dado: La misma orden con la misma clave
+      entonces: Devuelve la original sin duplicar orden, retención ni posición
+      prueba: servicios/inversiones/src/test/java/bo/aportaya/inversiones/CU121Test.java#idempotenciaEjecutadaDosVeces
+    - nombre: Confirmar dos veces
+      dado: Una orden sincronizada dos veces
+      entonces: No duplica posición, comprobante ni débito
+      prueba: servicios/inversiones/src/test/java/bo/aportaya/inversiones/CU122Test.java#confirmarDosVeces
+    - nombre: Respuesta perdida
+      dado: El aliado registró la orden y a nosotros nos llega un corte
+      entonces: INCIERTA, el saldo sigue retenido y se consulta sin reenviar a ciegas
+      prueba: servicios/inversiones/src/test/java/bo/aportaya/inversiones/CU122Test.java#respuestaPerdida
+    - nombre: Suscripción con el libro caído al retener y al debitar
+      dado: El libro cae en los dos pasos
+      entonces: El reloj completa cada paso, la plata sale una vez y nada queda pendiente
+      prueba: servicios/inversiones/src/test/java/bo/aportaya/inversiones/ReintentoDelRelojSagaTest.java#suscripcionTerminadaPorElReloj
+    - nombre: Rescate pedido después de la hora de corte
+      dado: Un pedido un viernes por la tarde
+      entonces: Informa el próximo día hábil (el lunes)
+      prueba: servicios/inversiones/src/test/java/bo/aportaya/inversiones/CU124FondoTest.java#corteInformado
+    - nombre: Libro caído al acreditar el rescate
+      dado: El libro no responde al liquidar
+      entonces: El rescate queda POR_ACREDITAR y al volver el libro se acredita una vez
+      prueba: servicios/inversiones/src/test/java/bo/aportaya/inversiones/CU125LibroTest.java#libroCaidoAlAcreditar
+    - nombre: Sincronizaciones con el aliado caído
+      dado: El aliado caído
+      entonces: Las corridas quedan FALLIDAS con su código, los trabajos no se caen y se retoman con la misma clave
+      prueba: servicios/inversiones/src/test/java/bo/aportaya/inversiones/CU123TrabajosTest.java#lasSincronizacionesSobrevivenAlAliadoCaido
+  invalidos:
+    - nombre: Condiciones desactualizadas
+      dado: Versión o hash de condiciones viejos
+      entonces: Hay que volver a aceptar
+      codigo: AP-CU121-02
+      prueba: servicios/inversiones/src/test/java/bo/aportaya/inversiones/CU121Test.java#condicionesDesactualizadas
+    - nombre: Monto bajo el mínimo
+      dado: Un monto menor al mínimo del producto
+      entonces: Se rechaza; con el mínimo exacto pasa
+      codigo: AP-CU121-03
+      prueba: servicios/inversiones/src/test/java/bo/aportaya/inversiones/CU121Test.java#montoMinimo
+    - nombre: Cuenta de otra persona
+      dado: Una cuenta ajena
+      entonces: No se puede usar para invertir
+      codigo: AP-CU121-04
+      prueba: servicios/inversiones/src/test/java/bo/aportaya/inversiones/CU121Test.java#cuentaAjena
+    - nombre: Misma clave con otro monto
+      dado: La misma clave de idempotencia con otro contenido
+      entonces: Se rechaza y no se crea nada nuevo
+      codigo: AP-CU121-06
+      prueba: servicios/inversiones/src/test/java/bo/aportaya/inversiones/CU121Test.java#mismaClaveOtroContenido
+    - nombre: Libro caído al verificar el saldo
+      dado: El libro no responde
+      entonces: Falla cerrada; no se reserva ni se crea nada
+      codigo: AP-CU121-07
+      prueba: servicios/inversiones/src/test/java/bo/aportaya/inversiones/CU121Test.java#libroCaidoAlVerificar
+    - nombre: El aliado confirma otro importe
+      dado: Una confirmación por un importe distinto
+      entonces: No hay posición y el importe sigue retenido
+      codigo: AP-CU122-02
+      prueba: servicios/inversiones/src/test/java/bo/aportaya/inversiones/CU122Test.java#confirmacionQueNoCoincide
+    - nombre: Orden de otra persona
+      dado: Una orden ajena
+      entonces: No existe para quien la pide
+      codigo: AP-CU122-01
+      prueba: servicios/inversiones/src/test/java/bo/aportaya/inversiones/CU122Test.java#ordenAjena
+    - nombre: DPF sin rescate anticipado
+      dado: Un DPF que no admite cancelación anticipada
+      entonces: Se rechaza y no queda ningún rescate
+      codigo: AP-CU124-01
+      prueba: servicios/inversiones/src/test/java/bo/aportaya/inversiones/CU124Test.java#dpfSinRescateAnticipado
+    - nombre: Doble disponibilidad
+      dado: Cuotas ya comprometidas en otro rescate
+      entonces: Se rechaza; lo que queda libre sí pasa
+      codigo: AP-CU124-02
+      prueba: servicios/inversiones/src/test/java/bo/aportaya/inversiones/CU124FondoTest.java#rechazoDeDobleDisponibilidad
+    - nombre: Discrepancia con el emisor
+      dado: Un interés que no coincide con el cálculo propio
+      entonces: Se registra la discrepancia, nada se acredita y el depósito sigue abierto
+      codigo: AP-CU125-01
+      prueba: servicios/inversiones/src/test/java/bo/aportaya/inversiones/CU125Test.java#discrepanciaConElEmisor
+    - nombre: Importe incoherente
+      dado: Un importe que no es principal + interés - retención
+      entonces: No se acredita
+      codigo: AP-CU125-02
+      prueba: servicios/inversiones/src/test/java/bo/aportaya/inversiones/CU125Test.java#importeIncoherente
+    - nombre: Rescate inexistente al liquidar
+      dado: Un rescateId que no existe
+      entonces: Se rechaza
+      codigo: AP-CU124-07
+      hueco: Ninguna prueba ejercita sincronizarRescateDeInversion con un rescate que no existe.
