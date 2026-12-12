@@ -116,8 +116,8 @@ para declarar y acción para avanzar, con los cuatro estados de red y errores en
 ## H4 — Cierre
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H4.S1.M1 | Regresión `./gradlew :servicios:auditoria:test` completa | verde | salida pegada | TODO |
-| H4.S1.M2 | `REPORTE.md` + PR listo para revisión | existe | archivo + PR | TODO |
+| H4.S1.M1 | Regresión `./gradlew :servicios:auditoria:test` completa | verde | salida pegada | HECHO (evidencia/h4s1m1-regresion-auditoria.txt, h4s1m1-regresion-front.txt) |
+| H4.S1.M2 | `REPORTE.md` + PR listo para revisión | existe | archivo + PR | HECHO (REPORTE.md + PR #948 listo para revisión) |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

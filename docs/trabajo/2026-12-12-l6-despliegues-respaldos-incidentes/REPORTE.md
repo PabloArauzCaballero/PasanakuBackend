@@ -1,6 +1,6 @@
 # Reporte — L6 · Despliegues, Respaldos e Incidentes con fuente real
 
-> **AVANCE: 22 / 24 — 91,7 %.** (H4.S1.M1 regresión y H4.S1.M2 cierre: ver abajo.)
+> **AVANCE: 24 / 24 — 100 %.** Regresión de auditoria (274 pruebas) y del front (1650) en verde. Quedan sin cubrir el host real de TEST y el paso por Kong (ver «No cubierto»).
 
 - Fecha: 2026-12-12 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/l6-despliegues-respaldos-incidentes-20261212` · PR #948 a `dev`
 - Peldaño de evidencia alcanzado:
@@ -35,24 +35,21 @@
 | H3.S2.M2 | Formulario declarar + diálogo avanzar: sin doble envío, datos preservados ante fallo, error por campo | `formulario-declarar-incidente.spec.ts`, `dialogo-avanzar-etapa.spec.ts` | 12/12 PASS |
 | H3.S3.M1 | Prueba visual 3 viewports × 2 temas, contraste axe y desborde | `npx playwright test e2e/sistemas-l6-plataforma.e2e.ts …` | 3 + 13 PASS, consola sin errores — `evidencia/h3s3-playwright-visual.txt` |
 
+| H4.S1.M1 | Regresión completa de auditoria y del front del backoffice | `./gradlew :servicios:auditoria:test webTest integrationTest --rerun-tasks` · `yarn test:front` | 78 + 90 + 106 PASS · 230 suites / 1650 PASS — `evidencia/h4s1m1-regresion-*.txt` |
+| H4.S1.M2 | Reporte escrito y PR #948 listo para revisión | este archivo | — |
+
 ## A medias
 
-### H4.S1.M1 — Regresión completa de auditoria
-- Qué anda: (se completa con la salida de la corrida)
-- Qué no anda: —
-- Qué falta exactamente: —
-- Dónde quedó: rama `claude/l6-despliegues-respaldos-incidentes-20261212`, compila.
+ninguna
 
 ## Pendiente
 
-| ID | Estado | Qué lo destraba |
-|---|---|---|
-| H4.S1.M2 | TODO | Este reporte + PR listo para revisión |
+ninguno (24/24 en `HECHO`).
 
 ## Evidencia
 
 Índice de `evidencia/`: `h1s1m1-generadores.txt`, `h1s1m2-esquema-aplicado.txt`, `h1h2-pruebas-backend-dirigidas.txt`,
-`verificadores-ci.txt` (12 verificadores del CI, todos rc=0), `h1s3-e2e-script-receptor-base.txt`,
+`verificadores-ci.txt` (12 verificadores del CI, todos rc=0), `h1s3-e2e-script-receptor-base.txt`, `h4s1m1-regresion-auditoria.txt`, `h4s1m1-regresion-front.txt`,
 `h1s3m3-ensayo-registra.txt`, `h3-front-lint-y-ng-test.txt`, `h3s3-playwright-visual.txt`.
 
 ```text
