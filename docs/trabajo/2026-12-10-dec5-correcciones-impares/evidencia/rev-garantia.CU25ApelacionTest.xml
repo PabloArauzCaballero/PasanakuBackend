@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.garantia.CU25ApelacionTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-10T05:03:25.472Z" hostname="vm" time="11.937">
+  <properties/>
+  <testcase name="rechaza · el imputado no resuelve su propia apelacion" classname="bo.aportaya.garantia.CU25ApelacionTest" time="1.429"/>
+  <testcase name="rechaza · apelar vencido el plazo de apelacion" classname="bo.aportaya.garantia.CU25ApelacionTest" time="0.327"/>
+  <testcase name="Dado un descargo rechazado y apelado por el imputado · Cuando otra persona resuelve la apelación · Entonces queda registrada quién la resolvió, la sanción queda firme si se rechaza y se emite apelacion_resuelta" classname="bo.aportaya.garantia.CU25ApelacionTest" time="0.37"/>
+  <testcase name="rechaza · resolver sin apelacion se rechaza con su codigo" classname="bo.aportaya.garantia.CU25ApelacionTest" time="0.248"/>
+  <testcase name="rechaza · la base tambien lo frena: un UPDATE directo con el mismo resolutor viola R-GAR-17" classname="bo.aportaya.garantia.CU25ApelacionTest" time="0.284"/>
+  <testcase name="rechaza · apela solo el imputado; para un tercero el expediente es ajeno (404, D4)" classname="bo.aportaya.garantia.CU25ApelacionTest" time="0.235"/>
+  <testcase name="rechaza · sin descargo rechazado no hay que apelar (sin descargo, y con descargo aceptado)" classname="bo.aportaya.garantia.CU25ApelacionTest" time="0.38"/>
+  <testcase name="rechaza · quien resolvio el descargo no puede resolver la apelacion (caso de uso)" classname="bo.aportaya.garantia.CU25ApelacionTest" time="0.278"/>
+  <testcase name="reintento · repetir la apelacion devuelve la misma (idempotente); resolver dos veces se rechaza" classname="bo.aportaya.garantia.CU25ApelacionTest" time="0.267"/>
+  <system-out><![CDATA[05:03:25.556 [Test worker] INFO org.testcontainers.images.PullPolicy -- Image pull policy will be performed by: DefaultPullPolicy()
+05:03:25.559 [Test worker] INFO org.testcontainers.utility.ImageNameSubstitutor -- Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+05:03:25.585 [Test worker] INFO org.testcontainers.DockerClientFactory -- Testcontainers version: 1.21.4
+05:03:25.836 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Loaded org.testcontainers.dockerclient.UnixSocketClientProviderStrategy from ~/.testcontainers.properties, will try it first
+05:03:26.225 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Found Docker environment with local Unix socket (unix:///var/run/docker.sock)
+05:03:26.228 [Test worker] INFO org.testcontainers.DockerClientFactory -- Docker host IP address is localhost
+05:03:26.247 [Test worker] INFO org.testcontainers.DockerClientFactory -- Connected to docker: 
+  Server Version: 29.9.3
+  API Version: 1.56
+  Operating System: Ubuntu 24.04.5 LTS
+  Total Memory: 16087 MB
+05:03:26.358 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Creating container for image: testcontainers/ryuk:0.12.0
+05:03:26.365 [Test worker] INFO org.testcontainers.utility.RegistryAuthLocator -- Failure when attempting to lookup auth config. Please ignore if you don't have images in an authenticated registry. Details: (dockerImageName: testcontainers/ryuk:0.12.0, configFile: /root/.docker/config.json, configEnv: DOCKER_AUTH_CONFIG). Falling back to docker-java default behaviour. Exception message: Status 404: No config supplied. Checked in order: /root/.docker/config.json (file not found), DOCKER_AUTH_CONFIG (not set)
+05:03:26.493 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 is starting: 7654934d011ae87fda3264b0de6a572f2dd5907fa232b1bef6c2d9d9737850e8
+05:03:26.719 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 started in PT0.360593009S
+05:03:26.723 [Test worker] INFO org.testcontainers.utility.RyukResourceReaper -- Ryuk started - will monitor and terminate Testcontainers containers on JVM exit
+05:03:26.723 [Test worker] INFO org.testcontainers.DockerClientFactory -- Checking the system...
+05:03:26.724 [Test worker] INFO org.testcontainers.DockerClientFactory -- ✔︎ Docker server version should be at least 1.6.0
+05:03:26.725 [Test worker] INFO tc.postgres:16 -- Creating container for image: postgres:16
+05:03:27.032 [Test worker] INFO tc.postgres:16 -- Container postgres:16 is starting: 3926cbb9649e902f36079bfe2748eb2e649e3907ce0b3cee6c87a45e05ea5107
+05:03:28.010 [Test worker] INFO tc.postgres:16 -- Container postgres:16 started in PT1.285065719S
+05:03:28.011 [Test worker] INFO tc.postgres:16 -- Container is started (JDBC URL: jdbc:postgresql://localhost:32783/pasanaku?loggerLevel=OFF)
+05:03:33.625 [Test worker] INFO org.jooq.Constants -- 
+                                      
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@  @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@  @@  @@    @@@@@@@@@@
+@@@@@@@@@@  @@@@  @@  @@    @@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@    @@  @@  @@@@  @@@@@@@@@@
+@@@@@@@@@@    @@  @@  @@@@  @@@@@@@@@@
+@@@@@@@@@@        @@  @  @  @@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@  @@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@  Thank you for using jOOQ 3.20.5 (Build date: 2025-06-11T08:25:54Z)
+                                      
+05:03:33.626 [Test worker] INFO org.jooq.Constants -- 
+
+jOOQ tip of the day: 
+ 
+05:03:33.918 [Test worker] WARN org.jooq.impl.DefaultExecuteContext.logVersionSupport -- Version mismatch         : Database version is older than what dialect POSTGRES supports: 16.16 (Debian 16.16-1.pgdg13+1). Consider https://www.jooq.org/download/support-matrix to see what jOOQ version and edition supports which RDBMS versions.
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

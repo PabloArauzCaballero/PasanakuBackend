@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS catalogo.tarifario (
   tarifario_anterior_id              UUID,
   aprobado_por                       UUID,
   acta_aprobacion                    VARCHAR(80),
+  clave_idempotencia                 VARCHAR(100),
   CONSTRAINT pk_tarifario PRIMARY KEY (id),
   CONSTRAINT ck_tarifario_estado CHECK (estado IN ('ARCHIVADO', 'BORRADOR', 'EN_PREAVISO', 'SUSTITUIDO', 'VIGENTE'))
 );

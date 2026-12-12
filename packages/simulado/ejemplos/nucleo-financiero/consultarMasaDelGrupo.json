@@ -1,0 +1,48 @@
+{
+  "servicio": "nucleo-financiero",
+  "operacion": "consultarMasaDelGrupo",
+  "metodo": "get",
+  "ruta": "/contabilidad/grupos/{grupoId}/masa",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "grupoId": "f4a815e6-66a6-4ef6-820e-4b105b4e74dc",
+        "porMoneda": [
+          {
+            "moneda": "BOB",
+            "masa": "4.44"
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "grupoId": "f4a815e6-66a6-4ef6-820e-4b105b4e74dc",
+        "porMoneda": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "grupoId": "f4a815e6-66a6-4ef6-820e-4b105b4e74dc",
+        "porMoneda": [
+          {
+            "moneda": "BOB",
+            "masa": "4.44"
+          }
+        ]
+      }
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU67-23",
+        "mensaje": "Solo servicio",
+        "detalle": {},
+        "trazaId": "traza-consultarMasaDelGrupo-rechazo"
+      }
+    }
+  }
+}

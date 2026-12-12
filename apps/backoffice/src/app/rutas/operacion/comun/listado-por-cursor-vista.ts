@@ -30,7 +30,7 @@ const CLAVE_ACCIONES = '__acciones'
       <div class="barra">
         <p class="resumen" aria-live="polite">{{ resumen() }}</p>
         <div class="acciones"><ng-content select="[accionesDeListado]" />
-          @if (fuente().estado() !== 'error') { <ap-exportar-listado [nombre]="titulo()" [columnas]="exportables()" [filas]="fuente().local.filtradas()" [deshabilitado]="fuente().estado() !== 'lista'" /> }
+          @if (exportable() && fuente().estado() !== 'error') { <ap-exportar-listado [nombre]="titulo()" [columnas]="exportables()" [filas]="fuente().local.filtradas()" [deshabilitado]="fuente().estado() !== 'lista'" /> }
         </div>
       </div>
       <ng-template #combinada let-f let-c="columna">
@@ -72,6 +72,8 @@ export class ListadoPorCursorVista<T extends object> {
   readonly columnas = input.required<Columna<T>[]>()
   readonly fuente = input.required<ListadoPorCursor<T>>()
   readonly exportables = input.required<readonly ColumnaExportable<T>[]>()
+  /** F1.L6.M09: apagado por omisión; solo los listados sin datos de personas lo encienden a propósito. */
+  readonly exportable = input(false)
   readonly identidad = input.required<(f: T) => string>()
   readonly ayudaDeBusqueda = input<string>()
   readonly textoVacio = input('Todavía no hay registros.')

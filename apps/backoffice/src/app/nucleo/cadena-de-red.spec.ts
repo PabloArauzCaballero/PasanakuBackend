@@ -1,7 +1,8 @@
+import { HttpContext } from '@angular/common/http'
 import { TestBed } from '@angular/core/testing'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { firstValueFrom } from 'rxjs'
-import { contextoIdempotente, olvidarIntentos, VIGENCIA_DE_CLAVE_MS } from './idempotencia.interceptor'
+import { contextoIdempotente, olvidarIntentos, SIN_CLAVE_DE_IDEMPOTENCIA } from './idempotencia.interceptor'
 import { cobrar, COBRO, fallo, GW, montar } from './cadena-de-red.apoyo'
 import { Sesion } from './sesion'
 
@@ -99,7 +100,7 @@ describe('cadena de red · idempotencia por contenido (éxito no confirmado)', (
     await p3
   })
 
-  it('pasada la vigencia sin respuesta, repetir el contenido se toma como una operación nueva', async () => {
+  it('F1.L6.M11 · sin vencimiento por reloj: tras 20 minutos de un 5xx, el reintento usa la MISMA clave', async () => {
     const { http, backend } = montar()
     const ahora = Date.now()
     const reloj = vi.spyOn(Date, 'now')
@@ -107,15 +108,53 @@ describe('cadena de red · idempotencia por contenido (éxito no confirmado)', (
     const p1 = fallo(firstValueFrom(cobrar(http)))
     const r1 = backend.expectOne(COBRO)
     const clave = r1.request.headers.get('Idempotency-Key')
-    r1.error(corte(), { status: 0 })
+    r1.flush({}, { status: 503, statusText: 'x' })
     await p1
-    reloj.mockReturnValue(ahora + VIGENCIA_DE_CLAVE_MS + 1)
+    reloj.mockReturnValue(ahora + 20 * 60_000)
     const p2 = fallo(firstValueFrom(cobrar(http)))
     const r2 = backend.expectOne(COBRO)
-    expect(r2.request.headers.get('Idempotency-Key')).not.toBe(clave)
-    r2.error(corte(), { status: 0 })
+    expect(r2.request.headers.get('Idempotency-Key')).toBe(clave)
+    r2.flush({}, { status: 503, statusText: 'x' })
     await p2
     reloj.mockRestore()
+  })
+
+  it('F1.L6.M11 · una escritura de un operador autenticado SIN marca lleva clave por omisión; con exclusión explícita no', async () => {
+    const { http, backend } = montar()
+    TestBed.inject(Sesion).abrir('tok', [], 'oficial')
+    const p1 = firstValueFrom(http.put(`${GW}/recurso/1`, { a: 1 }))
+    const r1 = backend.expectOne(`${GW}/recurso/1`)
+    expect(r1.request.headers.get('Idempotency-Key')).toMatch(/^[0-9a-f-]{36}$/)
+    r1.flush({})
+    await p1
+    const p2 = firstValueFrom(http.post(`${GW}/recurso/2`, {}, { context: new HttpContext().set(SIN_CLAVE_DE_IDEMPOTENCIA, true) }))
+    const r2 = backend.expectOne(`${GW}/recurso/2`)
+    expect(r2.request.headers.has('Idempotency-Key')).toBe(false)
+    r2.flush({})
+    await p2
+    const p3 = firstValueFrom(http.get(`${GW}/recurso/3`))
+    const r3 = backend.expectOne(`${GW}/recurso/3`)
+    expect(r3.request.headers.has('Idempotency-Key')).toBe(false)
+    r3.flush({})
+    await p3
+  })
+
+  it('F1.L6.M11 · otro operador no reutiliza la clave del anterior: cerrar la sesión olvida los intentos', async () => {
+    const { http, backend } = montar()
+    const sesion = TestBed.inject(Sesion)
+    sesion.abrir('tok-a', [], 'oficial')
+    const p1 = fallo(firstValueFrom(cobrar(http)))
+    const r1 = backend.expectOne(COBRO)
+    const claveA = r1.request.headers.get('Idempotency-Key')
+    r1.flush({}, { status: 503, statusText: 'x' })
+    await p1
+    sesion.cerrar()
+    sesion.abrir('tok-b', [], 'oficial')
+    const p2 = fallo(firstValueFrom(cobrar(http)))
+    const r2 = backend.expectOne(COBRO)
+    expect(r2.request.headers.get('Idempotency-Key')).not.toBe(claveA)
+    r2.flush({}, { status: 503, statusText: 'x' })
+    await p2
   })
 
   it('el orden de las propiedades del cuerpo no cambia la clave: es el mismo contenido', async () => {

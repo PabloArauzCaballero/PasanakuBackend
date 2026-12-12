@@ -1,0 +1,16 @@
+AVISO: sin guardián de RAM (/nonexistent); corriendo directo
+Using Vitest configuration file: /home/user/PasanakuBackend/scripts/vitest-serial.config.mjs
+❯ Building...
+✔ Building...
+Application bundle generation complete. [7.094 seconds] - 2026-12-10T05:01:40.496Z
+
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.11 [39m[90m/home/user/PasanakuBackend/apps/web[39m
+
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+
+[2m Test Files [22m [1m[32m16 passed[39m[22m[90m (16)[39m
+[2m      Tests [22m [1m[32m74 passed[39m[22m[90m (74)[39m
+[2m   Start at [22m 05:01:41
+[2m   Duration [22m 2.47s[2m (transform 403ms, setup 332ms, import 659ms, tests 851ms, environment 433ms)[22m
+

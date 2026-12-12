@@ -20,11 +20,16 @@ CREATE TABLE IF NOT EXISTS grupos.acuerdo (
   resuelto_en                        TIMESTAMPTZ,
   ejecutado_en                       TIMESTAMPTZ,
   CONSTRAINT pk_acuerdo PRIMARY KEY (id),
-  CONSTRAINT ck_acuerdo_tipo CHECK (tipo IN ('ADMISION_REEMPLAZO', 'CAMBIO_FECHA_COBRO', 'CAMBIO_MONTO', 'CAMBIO_REGLAMENTO', 'CONDONACION_MORA', 'DISOLUCION_ANTICIPADA', 'EXPULSION_PARTICIPANTE')),
+  CONSTRAINT ck_acuerdo_tipo CHECK (tipo IN ('ADMISION_REEMPLAZO', 'DISOLUCION_ANTICIPADA')),
   CONSTRAINT ck_acuerdo_estado CHECK (estado IN ('ABIERTO', 'APROBADO', 'EJECUTADO', 'EXPIRADO', 'RECHAZADO'))
 );
 
-COMMENT ON TABLE grupos.acuerdo IS 'Módulo 02 — Grupos, Cupos, Turnos y Gobernanza. Una decisión colectiva sometida a votación: expulsar a alguien, cambiar la fecha de cobro, condonar una mora, disolver el grupo.';
+-- Evolucion: CHECK ESTRECHADO (ver CK_ESTRECHADOS en modelo.py). El ADD revalida
+-- las filas existentes: falla si queda alguna con un valor retirado, sin tocar el CHECK viejo.
+ALTER TABLE grupos.acuerdo DROP CONSTRAINT IF EXISTS ck_acuerdo_tipo,
+  ADD CONSTRAINT ck_acuerdo_tipo CHECK (tipo IN ('ADMISION_REEMPLAZO', 'DISOLUCION_ANTICIPADA'));
+
+COMMENT ON TABLE grupos.acuerdo IS 'Módulo 02 — Grupos, Cupos, Turnos y Gobernanza. Una decisión colectiva sometida a votación. El grupo vota solo dos cosas: el reemplazo de un participante por una persona invitada (el entrante toma el cupo con su turno y sus obligaciones) y la disolución anticipada del grupo.';
 COMMENT ON COLUMN grupos.acuerdo.id IS 'Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.';
 COMMENT ON COLUMN grupos.acuerdo.grupo_id IS 'FK, IDX';
 COMMENT ON COLUMN grupos.acuerdo.tipo IS 'CK';

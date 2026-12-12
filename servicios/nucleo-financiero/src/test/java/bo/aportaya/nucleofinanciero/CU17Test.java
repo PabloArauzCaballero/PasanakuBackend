@@ -92,8 +92,7 @@ class CU17Test extends BaseDeBilletera {
         // es exactamente la propiedad que hay que probar. Pedir mas de lo disponible
         // habria fallado por «insuficiente» y la prueba pasaria por otra razon.
         assertThatThrownBy(() -> transaccion.execute(t -> retiroCU.solicitar(
-                        new EntradaRetiro(
-                                "ret-bloq", c.cuenta(), bob("1000.00"), bob("5.00"), instrumento, true, true, false),
+                        new EntradaRetiro("ret-bloq", c.cuenta(), bob("1000.00"), bob("5.00"), instrumento, true, true),
                         c.ctx())))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("orden de autoridad");

@@ -1,0 +1,24 @@
+432 tablas → docs/catalogo-de-datos.md y servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json
+Generado: /home/user/wt/apps/backoffice/src/app/rutas/sistemas/operaciones/dominio/operaciones.json
+Generado: /home/user/wt/apps/backoffice/src/app/rutas/sistemas/flujos/dominio/flujos.json
+Generado: /home/user/wt/servicios/auditoria/src/main/resources/catalogo/catalogo-operaciones.json
+  identidad: abrirDesafioDeStepUp, verificarDesafioDeStepUp
+  cumplimiento: listarEventosDeRiesgo, listarIncidentesDeSeguridad, listarPruebasDeContinuidad, registrarPruebaDeContinuidad, listarActasDeComite, sesionarComite
+  transparencia: sellarBloque
+  File "/home/user/wt/scripts/generar_gateway.py", line 39, in <module>
+    from modelo import PREFIJOS, REPLICAS_GATEWAY, RUTAS_SENSIBLES
+ModuleNotFoundError: No module named 'modelo'
+nucleo-financiero    con= 27 huecos=  0
+organizador          con= 18 huecos=  0
+publicidad           con= 50 huecos=  0
+tarifas              con=  9 huecos=  0
+transparencia        con= 12 huecos=  0
+TOTAL con=309 huecos=0
+controladores: 52 · con matriz propia: 52 · en deuda: 0
+operaciones con el estado HTTP fuera de su contrato: 18
+servicios con sabana de seguridad: 17
+La capa web esta cubierta segun ADR-043.
+  - transparencia · openapi/*.yaml#/components/schemas/Medicion/valorNormalizado: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - transparencia · openapi/*.yaml#/components/schemas/MetricaDeRiesgo/valor: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - transparencia · openapi/*.yaml#/components/schemas/MetricaDeRiesgo/umbral: sin limite (`maxLength`/`maximum`/`maxItems`)
+Los contratos de request en el alcance de este gate declaran limites y additionalProperties: false.

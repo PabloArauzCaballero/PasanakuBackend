@@ -8,6 +8,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import bo.aportaya.garantia.aplicacion.ApelacionDelDescargo;
 import bo.aportaya.garantia.aplicacion.CU25DeclararIncumplimiento;
 import bo.aportaya.garantia.aplicacion.CU27RestringirDeudor;
 import bo.aportaya.garantia.aplicacion.CU66ReemplazarParticipante;
@@ -63,6 +64,15 @@ class IncumplimientosControllerWebTest {
     private CU25DeclararIncumplimiento cu25;
 
     @MockitoBean
+    private bo.aportaya.garantia.aplicacion.AdministradorDelGrupo administradorDelGrupo;
+
+    @MockitoBean
+    private bo.aportaya.garantia.aplicacion.DeclararConLaObligacionDeSuDueno declarador;
+
+    @MockitoBean
+    private ApelacionDelDescargo apelacionDelDescargo;
+
+    @MockitoBean
     private CU27RestringirDeudor cu27;
 
     @MockitoBean
@@ -85,7 +95,7 @@ class IncumplimientosControllerWebTest {
         @Test
         @DisplayName("CU-25 · la declaración dice HASTA CUÁNDO se puede descargar")
         void laDeclaracionPublicaElPlazo() throws Exception {
-            when(cu25.declarar(any(), any()))
+            when(declarador.declarar(any(), any()))
                     .thenReturn(new CU25DeclararIncumplimiento.SalidaDeclaracion(
                             EXPEDIENTE,
                             "EXP-2026-000123",
@@ -94,7 +104,7 @@ class IncumplimientosControllerWebTest {
                             true));
 
             mvc.perform(post("/incumplimientos")
-                            .with(Sesiones.como("ORGANIZADOR", "GRUPO_ADMINISTRAR"))
+                            .with(Sesiones.como("SERVICIO_GARANTIA", "SERVICIO_GARANTIA"))
                             .header("Idempotency-Key", CLAVE)
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(declaracion()))
@@ -107,26 +117,14 @@ class IncumplimientosControllerWebTest {
         }
 
         @Test
-        @DisplayName("F1.L2.M04 · 400: un monto involucrado negativo no llega al caso de uso")
-        void montoNegativo() throws Exception {
-            mvc.perform(post("/incumplimientos")
-                            .with(Sesiones.como("ORGANIZADOR", "GRUPO_ADMINISTRAR"))
-                            .header("Idempotency-Key", CLAVE)
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content(declaracion().replace("\"350.00\"", "\"-350.00\"")))
-                    .andExpect(status().isBadRequest());
-            verifyNoInteractions(cu25);
-        }
-
-        @Test
         @DisplayName("CU-25 · declarar dos veces el mismo expediente responde 200, no abre otro")
         void declararDosVecesNoAbreDos() throws Exception {
-            when(cu25.declarar(any(), any()))
+            when(declarador.declarar(any(), any()))
                     .thenReturn(new CU25DeclararIncumplimiento.SalidaDeclaracion(
                             EXPEDIENTE, "EXP-2026-000123", "ABIERTO", null, false));
 
             mvc.perform(post("/incumplimientos")
-                            .with(Sesiones.como("ORGANIZADOR", "GRUPO_ADMINISTRAR"))
+                            .with(Sesiones.como("SERVICIO_GARANTIA", "SERVICIO_GARANTIA"))
                             .header("Idempotency-Key", CLAVE)
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(declaracion()))
@@ -234,7 +232,7 @@ class IncumplimientosControllerWebTest {
             reclamoQueFrena(27);
 
             mvc.perform(post("/incumplimientos/{id}/restriccion", EXPEDIENTE)
-                            .with(Sesiones.como("ORGANIZADOR", "GRUPO_ADMINISTRAR"))
+                            .with(Sesiones.como("SERVICIO_GARANTIA", "SERVICIO_GARANTIA"))
                             .contentType(MediaType.APPLICATION_JSON)
                             .content("{\"nivel\":\"LIMITADO\",\"motivo\":\"Deuda sin regularizar\"}"))
                     .andExpect(status().isUnprocessableEntity())
@@ -277,8 +275,7 @@ class IncumplimientosControllerWebTest {
                  "cupoId":"b2000000-0000-4000-8000-00000000000e",
                  "obligacionId":"b2000000-0000-4000-8000-00000000000f",
                  "tipo":"APORTE_IMPAGO","severidad":"GRAVE","origenDeteccion":"AUTOMATICO_VENCIMIENTO",
-                 "montoInvolucrado":{"monto":"350.00","moneda":"BOB"},
-                 "diasMora":15,"afectoALaEntrega":true,
+                 "afectoALaEntrega":true,
                  "tipoDeEvidencia":"LOG_SISTEMA",
                  "descripcionDeLaEvidencia":"obligacion vencida sin pago",
                  "urlDeLaEvidencia":"https://aportaya.bo/ev/1",

@@ -63,9 +63,9 @@ class CU04RechazosTest extends BaseDeCU04 {
                         INSERT INTO nucleo_financiero.orden_retiro
                             (id, cuenta_billetera_id, instrumento_destino_id, solicitada_por,
                              monto_solicitado, costo_retiro, monto_neto, moneda, estado,
-                             mfa_verificado, requiere_doble_aprobacion, clave_idempotencia, solicitada_en)
+                             mfa_verificado, clave_idempotencia, solicitada_en)
                         VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(),
-                                100.00, 0.00, 100.00, 'BOB', 'PENDIENTE', false, false,
+                                100.00, 0.00, 100.00, 'BOB', 'PENDIENTE', false,
                                 gen_random_uuid()::text, now())
                         """))
                 .contains("R-BIL-09");

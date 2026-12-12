@@ -15,7 +15,6 @@ import bo.aportaya.plataforma.mensajeria.Consumidos;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import bo.aportaya.plataforma.pruebas.BaseDePrueba;
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 import javax.sql.DataSource;
 import org.jooq.DSLContext;
@@ -81,12 +80,32 @@ abstract class BaseDeCU65 {
                 contexto()));
     }
 
-    protected void aprobar(SalidaRetiro salida, UUID participante, Optional<UUID> planDePago) {
-        transaccion.execute(e -> {
-            retirarse.aprobar(
-                    salida.solicitudId(), participante, salida.posicion(), planDePago, "retiro voluntario", contexto());
-            return null;
-        });
+    protected int liquidarAlCierre() {
+        return transaccion.execute(e -> retirarse.liquidarAlCierre(100, contexto()));
+    }
+
+    protected int solicitudesDe(UUID participante) {
+        return dsl.fetchOne("SELECT count(*) FROM grupos.solicitud_retiro WHERE participante_id = ?", participante)
+                .get(0, Integer.class);
+    }
+
+    /** El ciclo cierra cuando todos los periodos del grupo estan liquidados (o el grupo termino). */
+    protected void cerrarElCicloDelGrupoDe(UUID participante) {
+        dslFixtura.execute(
+                "UPDATE grupos.grupo SET estado = 'FINALIZADO' WHERE id = (SELECT grupo_id FROM grupos.participante WHERE id = ?)",
+                participante);
+    }
+
+    protected String estadoDeLaSolicitud(UUID solicitud) {
+        return String.valueOf(dsl.fetchOne("SELECT estado FROM grupos.solicitud_retiro WHERE id = ?", solicitud)
+                .get(0));
+    }
+
+    protected int eventosDeLiquidacion(UUID solicitud) {
+        return dsl.fetchOne(
+                        "SELECT count(*) FROM grupos.evento_dominio WHERE tipo = 'grupos.retiro_liquidado' AND agregado_id = ?",
+                        solicitud)
+                .get(0, Integer.class);
     }
 
     protected String estadoDelParticipante(UUID participante) {

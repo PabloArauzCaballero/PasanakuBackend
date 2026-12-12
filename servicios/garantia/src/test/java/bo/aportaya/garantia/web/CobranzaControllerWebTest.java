@@ -13,6 +13,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import bo.aportaya.garantia.aplicacion.ApelacionDelDescargo;
 import bo.aportaya.garantia.aplicacion.CU27RestringirDeudor;
 import bo.aportaya.garantia.aplicacion.ConsultarRestriccion;
 import bo.aportaya.plataforma.dominio.Dinero;
@@ -52,10 +53,13 @@ class CobranzaControllerWebTest {
     @MockitoBean
     private CU27RestringirDeudor cu27;
 
+    @MockitoBean
+    private ApelacionDelDescargo apelacionDelDescargo;
+
     @Test
     @DisplayName("CU-27 · 200 con la restricción vigente y CUÁNTO hay que pagar para levantarla")
     void restriccionVigenteDiceComoSalir() throws Exception {
-        when(restricciones.ejecutar(any(), any()))
+        when(restricciones.ejecutar(any(), any(), any()))
                 .thenReturn(
                         new ConsultarRestriccion.Restriccion(true, "TOTAL", List.of(Dinero.de("700.00", Moneda.BOB))));
 
@@ -72,7 +76,7 @@ class CobranzaControllerWebTest {
     @Test
     @DisplayName("CU-27 · sin restricción vigente, el monto es cero y no nulo")
     void sinRestriccion() throws Exception {
-        when(restricciones.ejecutar(any(), any()))
+        when(restricciones.ejecutar(any(), any(), any()))
                 .thenReturn(new ConsultarRestriccion.Restriccion(false, null, List.of()));
 
         mvc.perform(get("/cobranza/restricciones/vigentes/{id}", USUARIO)
@@ -91,7 +95,7 @@ class CobranzaControllerWebTest {
     @Test
     @DisplayName("B-10 · deuda en una sola moneda (BOB): moneda BOB y una entrada en porMoneda")
     void unaSolaMonedaBob() throws Exception {
-        when(restricciones.ejecutar(any(), any()))
+        when(restricciones.ejecutar(any(), any(), any()))
                 .thenReturn(new ConsultarRestriccion.Restriccion(
                         true, "LIMITADO", List.of(Dinero.de("700.00", Moneda.BOB))));
 
@@ -108,7 +112,7 @@ class CobranzaControllerWebTest {
     @Test
     @DisplayName("B-10 · deuda en una sola moneda (USD): la moneda sale de la deuda, no de un BOB fijo")
     void unaSolaMonedaUsd() throws Exception {
-        when(restricciones.ejecutar(any(), any()))
+        when(restricciones.ejecutar(any(), any(), any()))
                 .thenReturn(new ConsultarRestriccion.Restriccion(
                         true, "LIMITADO", List.of(Dinero.de("45.50", Moneda.USD))));
 
@@ -126,7 +130,7 @@ class CobranzaControllerWebTest {
     @DisplayName(
             "B-10 · deudas en BOB y USD: moneda null, montoQueLaLevanta null y una suma correcta por moneda en porMoneda")
     void variasMonedas() throws Exception {
-        when(restricciones.ejecutar(any(), any()))
+        when(restricciones.ejecutar(any(), any(), any()))
                 .thenReturn(new ConsultarRestriccion.Restriccion(
                         true, "LIMITADO", List.of(Dinero.de("700.00", Moneda.BOB), Dinero.de("45.50", Moneda.USD))));
 
@@ -207,7 +211,7 @@ class CobranzaControllerWebTest {
     @Test
     @DisplayName("CU-27 · un participante consulta SU propia restricción sin administrar grupos")
     void participanteConsultaLoSuyo() throws Exception {
-        when(restricciones.ejecutar(any(), any()))
+        when(restricciones.ejecutar(any(), any(), any()))
                 .thenReturn(new ConsultarRestriccion.Restriccion(false, null, List.of()));
 
         mvc.perform(get("/cobranza/restricciones/vigentes/{id}", Sesiones.USUARIO)

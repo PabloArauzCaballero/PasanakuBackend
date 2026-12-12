@@ -35,8 +35,8 @@ import org.junit.jupiter.api.Test;
  * puerto {@code ProveedorDeRecargas}, no el banco real (regla 65).
  *
  * <p>Correcto: PAGADO. Limite: PAGADO_DOS_VECES, PAGADO_AL_LIMITE, SIN_RESPUESTA. Invalido: MONTO_DISTINTO,
- * PAGADO_VENCIDO, EXCEDE_SALDO_MAXIMO (hoy es el limite de recarga del periodo, ver su prueba), RECHAZADO,
- * ERROR_BANCO.
+ * PAGADO_VENCIDO, EXCEDE_SALDO_MAXIMO (decision C: se rechaza antes de cobrar, en {@code CU10SimulacionSaldoMaximoTest}),
+ * RECHAZADO, ERROR_BANCO. El limite de recarga DEL PERIODO es otro tope: su prueba es {@code excedeElLimite}.
  */
 class CU10SimulacionEscenariosTest extends ConsultasDeRecargaParaPruebas {
 
@@ -247,8 +247,8 @@ class CU10SimulacionEscenariosTest extends ConsultasDeRecargaParaPruebas {
 
         var corrida = replica().consultar(sistema, 10);
 
-        // Nada se mueve y el trabajo no se cae. OJO (U3, A MEDIAS en el plan): hoy esta orden queda PENDIENTE sin
-        // discrepancia; falta decidir con negocio que es «saldo maximo» (no hay parametro) y registrar el problema.
+        // Nada se mueve y el trabajo no se cae. OJO (U3): este es el limite de recarga DEL PERIODO, no el saldo maximo
+        // (ese se rechaza antes de cobrar); hoy esta orden queda PENDIENTE sin discrepancia y falta decidirlo.
         assertThat(corrida.acreditadas()).isZero();
         assertThat(saldo()).isEqualTo(800);
         assertThat(creditos()).isEqualTo(1);

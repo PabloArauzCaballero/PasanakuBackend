@@ -36,9 +36,11 @@ normas: [Gobernanza del grupo, ASFI Consumidor Financiero, control interno]
    `requiere_confirmacion_humana`, `prioridad` y `activa`.
 2. **La acción determina si puede ser automática**. Se admiten sin confirmación:
    recordar, generar obligaciones del período, abrir el período siguiente, publicar
-   el resumen, marcar mora. **Exigen confirmación humana siempre**: cobrar, entregar,
-   sancionar, expulsar, cubrir con el fondo y cualquier cosa que mueva dinero o
-   afecte derechos (`R-ORG-06`).
+   el resumen, marcar mora. **Exige confirmación humana siempre** solo lo que
+   desemboca en una sanción: escalar a cobranza (`R-ORG-06`). Cobrar, entregar, aplicar
+   mora y liquidar el período ya no se confirman a mano (F2.M8, D5): corren solos con las
+   barreras de la operación (recaudo verificado, cuenta verificada, idempotencia, asiento
+   que cuadra).
 3. La `condicion` se evalúa sobre datos del ámbito del organizador. Un organizador
    **no puede escribir reglas que toquen grupos que no administra**, y eso lo
    garantiza la política de fila, no la interfaz.
@@ -165,7 +167,7 @@ Dado un organizador habilitado
 Cuando define una regla que recuerda tres días antes del vencimiento
 Entonces la regla queda activa sin requerir confirmación humana
 
-Dada una regla cuya acción es PROPONER_ENTREGA
+Dada una regla cuya acción es ESCALAR_COBRANZA
 Cuando se guarda
 Entonces requiere_confirmacion_humana queda en true forzado
 

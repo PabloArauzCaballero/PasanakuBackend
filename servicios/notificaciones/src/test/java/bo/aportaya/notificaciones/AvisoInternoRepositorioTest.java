@@ -173,4 +173,55 @@ class AvisoInternoRepositorioTest extends BaseDeNotificaciones {
         Optional<AvisoInternoRecord> otro = transaccion.execute(s -> repo.buscarPorId(dsl, UUID.randomUUID()));
         assertThat(otro).isEmpty();
     }
+
+    @Test
+    @DisplayName("repeticion: marcar todos leidos dos veces: la segunda modifica cero y la fecha de lectura no se pisa")
+    void marcarTodosDosVeces() {
+        emitir(operador, null, "Uno");
+        emitir(operador, null, "Dos");
+
+        var primera = transaccion.execute(s -> avisos.marcarTodosLeidos(operador, Set.of(), ctx));
+        Object fecha = dslFixtura.fetchValue(
+                "SELECT max(leido_en) FROM notificaciones.aviso_interno WHERE usuario_id = ?", operador);
+        var segunda = transaccion.execute(s -> avisos.marcarTodosLeidos(operador, Set.of(), ctx));
+
+        assertThat(primera.getModificados()).isEqualTo(2);
+        assertThat(segunda.getModificados()).isZero();
+        assertThat(dslFixtura.fetchValue(
+                        "SELECT max(leido_en) FROM notificaciones.aviso_interno WHERE usuario_id = ?", operador))
+                .isEqualTo(fecha);
+        assertThat(consultar(operador, Set.of(), true).getTotalNoLeidos()).isZero();
+    }
+
+    @Test
+    @DisplayName("dec7 M4 · la misma Idempotency-Key emite un solo aviso: el reintento devuelve el mismo id")
+    void emitirConLaMismaClave() {
+        UUID clave = UUID.randomUUID();
+        var entrada = new EntradaAvisoInterno("Una vez", "Mensaje de prueba", EntradaAvisoInterno.TipoEnum.ALERTA)
+                .usuarioId(operador);
+
+        AvisoInterno primero = transaccion.execute(s -> avisos.emitir(entrada, clave, ctx));
+        AvisoInterno segundo = transaccion.execute(s -> avisos.emitir(entrada, clave, ctx));
+
+        assertThat(segundo.getId()).isEqualTo(primero.getId());
+        assertThat(dslFixtura.fetchValue(
+                        "SELECT count(*) FROM notificaciones.aviso_interno WHERE usuario_id = ?", operador))
+                .isEqualTo(1L);
+    }
+
+    @Test
+    @DisplayName("dec7 M4 · sin clave o con otra clave cada emision es un aviso nuevo (comportamiento de antes)")
+    void sinClaveOtraClaveEsOtroAviso() {
+        var entrada = new EntradaAvisoInterno("Otra", "Mensaje de prueba", EntradaAvisoInterno.TipoEnum.INFO)
+                .usuarioId(operador);
+
+        transaccion.execute(s -> avisos.emitir(entrada, ctx));
+        transaccion.execute(s -> avisos.emitir(entrada, ctx));
+        transaccion.execute(s -> avisos.emitir(entrada, UUID.randomUUID(), ctx));
+        transaccion.execute(s -> avisos.emitir(entrada, UUID.randomUUID(), ctx));
+
+        assertThat(dslFixtura.fetchValue(
+                        "SELECT count(*) FROM notificaciones.aviso_interno WHERE usuario_id = ?", operador))
+                .isEqualTo(4L);
+    }
 }

@@ -26,9 +26,7 @@ import org.junit.jupiter.api.Test;
  * contrato (la orden no existe o no es de quien pregunta). El chequeo de propiedad contra la base esta en
  * {@code CU10ConsultaDeRecargaTest}; aca se fija lo que solo se ve en HTTP.
  */
-@PruebaWeb(
-        value = BilleteraController.class,
-        properties = {"aportaya.retiro.doble-aprobacion-desde=5000.00"})
+@PruebaWeb(value = BilleteraController.class)
 @org.springframework.context.annotation.Import(FondeoDeLaBilletera.class)
 @org.springframework.test.context.bean.override.mockito.MockitoBean(
         types = bo.aportaya.nucleofinanciero.aplicacion.CU13LiberarRetencionDelMercado.class)

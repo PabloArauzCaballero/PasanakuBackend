@@ -40,6 +40,12 @@ const temasDeCaptura = {'claro': Brightness.light, 'oscuro': Brightness.dark};
 const _salida =
     '../../../../../docs/trabajo/2026-10-21-rediseno-bancario/evidencia';
 
+/// Solo los estados pedidos (`--dart-define=ESTADOS=peorCaso`); vacío = todos.
+const estadosPedidos = String.fromEnvironment('ESTADOS');
+
+bool estadoPedido(EstadoDeCaptura estado) =>
+    estadosPedidos.isEmpty || estadosPedidos.split(',').contains(estado.name);
+
 bool flujoPedido(String flujo) =>
     flujosPedidos.isEmpty || flujosPedidos.split(',').contains(flujo);
 

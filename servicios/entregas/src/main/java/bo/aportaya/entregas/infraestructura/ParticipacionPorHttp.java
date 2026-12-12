@@ -1,6 +1,8 @@
 package bo.aportaya.entregas.infraestructura;
 
 import bo.aportaya.entregas.dominio.puertos.ParticipacionEnGrupo;
+import bo.aportaya.plataforma.web.clientes.ClienteConCircuito;
+import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
 import java.util.Arrays;
 import java.util.Optional;
 import java.util.UUID;

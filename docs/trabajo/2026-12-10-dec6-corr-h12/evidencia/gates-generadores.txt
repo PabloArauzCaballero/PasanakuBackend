@@ -1,0 +1,39 @@
+$ python3 scripts/verificar_criterios.py
+casos de uso implementados y verificados: 127
+pendientes de implementar (7): CU-05 (identidad), CU-23 (garantia), CU-26 (garantia), CU-51 (aportes), CU-57 (nucleo-financiero), CU-60 (grupos), CU-62 (grupos)
+Sin divergencias entre la boveda y el codigo.
+rc=0
+$ python3 scripts/verificar_matriz_negativa.py
+tarifas              con=  8 huecos=  1
+transparencia        con= 12 huecos=  0
+TOTAL con=216 huecos=67
+rc=0
+$ python3 -I scripts/catalogo_de_datos.py --escribir
+436 tablas → docs/catalogo-de-datos.md y servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json
+rc=0
+$ python3 scripts/generar_compose.py --verificar
+compose perfil `todo`: 17 servicios -> despliegue/compose/servicios.yml
+rc=0
+$ python3 scripts/generar_ddl.py
+Guardado mapa de esquemas: /home/user/PasanakuBackend/scripts/metadata_enriquecida.json
+sql/ generado: 380 tablas · 744 claves foráneas · 881 índices · 602 CHECK
+Sin pendientes a nivel de datos.
+rc=0
+$ python3 scripts/generar_gateway.py --verificar
+rc=0
+$ python3 scripts/generar_catalogo_operaciones.py
+Generado: /home/user/PasanakuBackend/apps/backoffice/src/app/rutas/sistemas/operaciones/dominio/operaciones.json
+Generado: /home/user/PasanakuBackend/apps/backoffice/src/app/rutas/sistemas/flujos/dominio/flujos.json
+Generado: /home/user/PasanakuBackend/servicios/auditoria/src/main/resources/catalogo/catalogo-operaciones.json
+rc=0
+$ python3 scripts/generar_postman.py
+  identidad: abrirDesafioDeStepUp, verificarDesafioDeStepUp
+  cumplimiento: listarEventosDeRiesgo, listarIncidentesDeSeguridad, listarPruebasDeContinuidad, registrarPruebaDeContinuidad, listarActasDeComite, sesionarComite
+  transparencia: sellarBloque
+rc=0
+--- git status tras generadores
+ M docs/catalogo-de-datos.md
+ M postman/coleccion/grupos.postman_collection.json
+ M postman/humo/grupos.humo.postman_collection.json
+ M servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json
+?? docs/trabajo/2026-12-10-dec6-corr-h12/evidencia/gates-generadores.txt

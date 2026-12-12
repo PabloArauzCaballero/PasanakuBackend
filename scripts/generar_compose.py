@@ -77,6 +77,11 @@ DE_DESARROLLO = {
     "APORTES_WEBHOOK_SECRETO": "secreto-local-del-webhook-de-aportes-no-es-el-real",
     "CERTIFICADOS_CLAVE_FIRMA": "clave-local-no-es-la-de-produccion",
     "CUENTA_PUENTE_CUSTODIA": "00000000-0000-0000-0000-0000000000c0",
+    # Saldo maximo de una billetera (decision C de Pablo, 2026-12-10). El VALOR lo da Pablo y todavia no lo dio: estos
+    # dos son SINTETICOS, solo para que el compose de DESARROLLO arranque; no son un parametro financiero ni se copian a
+    # TEST/produccion (alli van sin valor por omision: sin ellos nucleo-financiero NO arranca, regla 97.5.4).
+    "SALDO_MAXIMO_BILLETERA_BOB": "1000000.00",
+    "SALDO_MAXIMO_BILLETERA_USD": "150000.00",
     "BASE_URL_PUBLICA": "http://localhost",
     "SIN_NIT_EMISOR": "1234567890",
     # Vacia a proposito: el compose levanta UNA replica de identidad, y con una sola
@@ -93,11 +98,19 @@ DE_DESARROLLO = {
     "QR_INTERNO_CLAVE": "qr-interno-local-no-es-el-de-produccion-0001",
     # Inversiones (SINTETICO): el aliado queda DESHABILITADO. Es el unico modo que arranca en un
     # entorno productivo (GuardiaDeProduccion) y no hay aliado contratado (DR-INV-01).
-    # B-20 (EJEC10) · fin de la convivencia del segundo factor de operador (aprobar retiro, autorizar entrega,
+    # B-20 (EJEC10) · fin de la convivencia del segundo factor de operador (autorizar entrega,
     # emitir desembolso). La fecha es decision de Pablo registrada por el orquestador; despues de ella, sin
     # evidencia step-up el acto se rechaza. Igual que el default de cada application.yml.
     "ENTREGAS_STEP_UP_EXIGIDO_DESDE": "2026-12-15T00:00:00Z",
-    "NUCLEO_STEP_UP_EXIGIDO_DESDE": "2026-12-15T00:00:00Z",
+    # D35 (Pablo, 2026-12-10): el desembolso es una transferencia interbancaria (ACH). En desarrollo el banco es un DOBLE
+    # (AchInterbancariaSimulada) y la saga entrega-automatica queda ENCENDIDA; el UUID es el de la fila ACH_INTERBANCARIA
+    # del catalogo minimo de proveedores (identificador estable de la semilla). SINTETICO: el secreto de firma no es de nadie.
+    "ENTREGAS_ENTREGA_AUTOMATICA_HABILITADA": "true",
+    "ENTREGAS_METODO_DESEMBOLSO": "ACH_INTERBANCARIA",
+    "ENTREGAS_PROVEEDOR_DESEMBOLSO_ID": "a0c00000-0000-4000-8000-000000000001",
+    "ENTREGAS_PROVEEDOR_DESEMBOLSO_HABILITADO": "true",
+    "ENTREGAS_PROVEEDOR_DESEMBOLSO_SECRETO": "ach-simulado-local-no-es-el-de-produccion-0001",
+    "ENTREGAS_ACH_SIMULADO_HABILITADO": "true",
     "INVERSIONES_ALIADO_MODO": "deshabilitado",
     "INVERSIONES_ALIADO_URL": "http://127.0.0.1:4030",
     "INVERSIONES_ALIADO_API_KEY": "",
@@ -114,14 +127,6 @@ DE_DESARROLLO = {
     "ENTREGAS_SERVICIO_TELEFONO": "",
     "ENTREGAS_SERVICIO_CLAVE": "",
     "ENTREGAS_SERVICIO_TOTP_SEMILLA": "",
-    # H3.S2.M1: el proveedor de pago al que la entrega automatica emite la orden de desembolso (fila de aportes.proveedor_pago).
-    # Vacio en el repo: lo pone quien opera el entorno; vacio = la orden no se emite y la entrega espera.
-    "ENTREGA_AUTOMATICA_PROVEEDOR_ID": "",
-    # H3.S1.M5: cuenta de servicio de aportes en identidad (rol SERVICIO_APORTES): con ella aportes lee el saldo del pozo del mayor.
-    # Vacias en el repo: las pone quien opera el entorno; sin ella el recaudo del periodo responde 503 (falla cerrado).
-    "APORTES_SERVICIO_TELEFONO": "",
-    "APORTES_SERVICIO_CLAVE": "",
-    "APORTES_SERVICIO_TOTP_SEMILLA": "",
     # Cuenta de servicio de grupos en identidad (rol SERVICIO_GRUPOS): con ella grupos lee la etapa de reputacion de
     # quien entra a un grupo (GET /reputacion/etapas/de-personas). Vacias en el repo: las pone quien opera el entorno;
     # sin ellas toda alta de grupo y todo ingreso fallan cerrados.
@@ -159,12 +164,6 @@ DE_DESARROLLO = {
     "KYC_SERVICIO_TELEFONO": "",
     "KYC_SERVICIO_CLAVE": "",
     "KYC_SERVICIO_TOTP_SEMILLA": "",
-    # Cuenta de servicio de organizador en identidad (rol SERVICIO_ORGANIZADOR, R-UIF-09, H4.S3.M4): con ella organizador
-    # le pregunta a kyc por la diligencia reforzada de quien postula (CU-90). Vacias en el repo: las pone quien opera el
-    # entorno; sin cuenta, CU-90 no acepta postulaciones (AP-CU90-07, falla cerrado).
-    "ORGANIZADOR_SERVICIO_TELEFONO": "",
-    "ORGANIZADOR_SERVICIO_CLAVE": "",
-    "ORGANIZADOR_SERVICIO_TOTP_SEMILLA": "",
     # Cuenta de servicio de nucleo-financiero en identidad (rol SERVICIO_NUCLEO_FINANCIERO, MKT Ola 2 L2): con ella la billetera
     # del socio le pide a publicidad la representacion (CU-148/149). Vacias en el repo: las pone quien opera el entorno;
     # sin cuenta, la billetera del socio responde 503 (falla cerrado). A medias, nucleo-financiero NO arranca.
@@ -196,25 +195,35 @@ DE_DESARROLLO = {
     "SOCIOS_KYB_NIVEL_KYC_MINIMO": "INTERMEDIO",
     "SOCIOS_URL_IMAGENES": "",
     "CUENTAS_LOGICAS_APTO_PRODUCCION": "false",
-    "CUENTA_LOGICA_CAJA_EMPRESA_BOB": "9.1.01",
-    "CUENTA_LOGICA_RESERVA_RESPALDO_BOB": "9.1.02",
-    "CUENTA_LOGICA_POZO_GRUPO_BOB": "9.1.03",
-    "CUENTA_LOGICA_CAJA_EMPRESA_USD": "9.2.01",
-    "CUENTA_LOGICA_RESERVA_RESPALDO_USD": "9.2.02",
-    "CUENTA_LOGICA_POZO_GRUPO_USD": "9.2.03",
-    "CUENTA_LOGICA_DESEMBOLSO_BOB": "9.1.04",
-    "CUENTA_LOGICA_DESEMBOLSO_USD": "9.2.04",
+    # H4.S1.M1: el arbol 9 sintetico se retiro; las tres cuentas logicas del fondo, el pozo y el desembolso mapean al plan MINIMO
+    # real (mismos defaults que el application.yml de nucleo-financiero). El plan no tiene cuentas en USD: vacio = se rechaza.
+    "CUENTA_LOGICA_FONDO_DE_GARANTIA_BOB": "2.1.03",
+    "CUENTA_LOGICA_POZO_GRUPO_BOB": "2.1.02",
+    "CUENTA_LOGICA_DESEMBOLSO_BOB": "1.1.01",
+    "CUENTA_LOGICA_FONDO_DE_GARANTIA_USD": "",
+    "CUENTA_LOGICA_POZO_GRUPO_USD": "",
+    "CUENTA_LOGICA_DESEMBOLSO_USD": "",
     # aportes.aporte_cobrado (carril I): pasivo exigible del plan MINIMO (2.1.01 usuarios, 2.1.02 grupos), no del arbol 9
     # sintetico. El plan no tiene cuentas en USD: vacio = un aporte en dolares se rechaza en vez de inventar una cuenta.
     "CUENTA_LOGICA_SALDO_USUARIOS_BOB": "2.1.01",
     "CUENTA_LOGICA_SALDO_GRUPOS_BOB": "2.1.02",
+    # F1.L5 (D24, D36): cuentas logicas del fondo del grupo sobre cuentas que YA existen en el plan (01-plan-de-cuentas). Supuesto de
+    # Pablo por delegacion (2026-12-10); lo confirma Contabilidad antes del dinero real. USD vacio: la billetera movil es solo en BOB.
+    "CUENTA_LOGICA_FONDO_DEL_GRUPO_BOB": "2.1.03",
+    "CUENTA_LOGICA_FONDO_DEL_GRUPO_USD": "",
+    "CUENTA_LOGICA_POZO_DEL_GRUPO_BOB": "2.1.02",
+    "CUENTA_LOGICA_POZO_DEL_GRUPO_USD": "",
+    "CUENTA_LOGICA_CUENTA_POR_COBRAR_AL_MOROSO_BOB": "1.2.02",
+    "CUENTA_LOGICA_CUENTA_POR_COBRAR_AL_MOROSO_USD": "",
+    "CUENTA_LOGICA_CAJA_CUSTODIA_POR_LIQUIDAR_BOB": "1.1.02",
+    "CUENTA_LOGICA_CAJA_CUSTODIA_POR_LIQUIDAR_USD": "",
     "CUENTA_LOGICA_SALDO_USUARIOS_USD": "",
     "CUENTA_LOGICA_SALDO_GRUPOS_USD": "",
     # tarifas.comision_devengada y deducciones de la entrega (H1.S2): ver cuentas-logicas de nucleo-financiero. Las DEDUCCION_* no
     # tienen valor por omision a proposito (decision contable pendiente).
     "CUENTA_LOGICA_COMISIONES_POR_COBRAR_BOB": "1.2.01",
     "CUENTA_LOGICA_COMISIONES_POR_COBRAR_USD": "",
-    "CUENTA_LOGICA_INGRESO_COMISIONES_BOB": "4.1",
+    "CUENTA_LOGICA_INGRESO_COMISIONES_BOB": "4.1.01",
     "CUENTA_LOGICA_INGRESO_COMISIONES_USD": "",
     "CUENTA_LOGICA_IMPUESTO_POR_PAGAR_BOB": "2.2.01",
     "CUENTA_LOGICA_IMPUESTO_POR_PAGAR_USD": "",
@@ -250,15 +259,22 @@ DE_DESARROLLO = {
     "SUSTITUCION_CONSUMO_HABILITADO": "false",
     # grupos · tope de participaciones vivas por persona (application.yml: ${MAXIMO_DE_PARTICIPACIONES:4}).
     "MAXIMO_DE_PARTICIPACIONES": "4",
-    # grupos · consumo de entregas.derecho_cedido (el cupo cambia de titular al venderse un turno): ENCENDIDO. La venta ya
-    # movio el dinero en otro servicio; apagarlo la deja pagada sin reflejo en el grupo.
-    "CESION_CONSUMO_HABILITADO": "true",
+    # grupos · H3.S4.M1: al grupo se entra solo con la invitacion de un miembro (application.yml: ${INGRESO_SOLO_POR_INVITACION:true}).
+    "INGRESO_SOLO_POR_INVITACION": "true",
+    # kyc · H3.S5.M1: proveedor automatico de identidad; `ninguno` = todo a la bandeja humana (application.yml).
+    "KYC_VERIFICADOR_PROVEEDOR": "ninguno",
     # garantia · modelo A (ADR-056): APAGADO hasta la opinion de Cumplimiento (F3.S3.M7). Encendido, garantia no arranca
     # sin sus parametros financieros, que no tienen valor por defecto (ParametrosDelModeloA, F3.L2.M14).
     "MODELO_A_HABILITADO": "false",
     # garantia · expediente automatico de CU-25 por aportes.cuota_en_mora (P-16, EJEC-19b R19-02): ENCENDIDO desde EJEC-19d,
     # cuando grupos expuso el titular del participante (consultarTitularDelParticipante, TitularDelParticipantePorHttp).
     "EXPEDIENTE_AUTOMATICO_HABILITADO": "true",
+    "EXIGIR_CUENTA_DE_SERVICIO": "false",
+    # identidad · F1.L4.M13: piso de tiempo de las respuestas uniformes del alta y tope diario de avisos al dueño.
+    # identidad · D39: codigo por correo para operadores (solo TEST); apagado en desarrollo.
+    "IDENTIDAD_FACTOR_CORREO_OPERADOR": "false",
+    "IDENTIDAD_PISO_RESPUESTA_MS": "800",
+    "IDENTIDAD_TOPE_AVISOS_ALTA_AJENA": "3",
     # nucleo-financiero · consumo de aportes.aporte_cobrado (debita al participante, acredita al grupo, asienta en el mayor):
     # ENCENDIDO. Sin el, el aporte queda PAGADO en `aportes` y no mueve billetera ni mayor.
     "CONSUMO_DE_APORTES_HABILITADO": "true",
@@ -292,6 +308,9 @@ DE_DESARROLLO = {
     # aportes (R-GRP-20) · abre la cuota 1 de cada cupo cuando grupos emite grupo_iniciado: ENCENDIDO.
     # Sin el, ningun grupo puede sortear (AP-CU60-11: la cuota 1 nunca llega a PAGADO).
     "GRUPO_INICIADO_CONSUMO_HABILITADO": "true",
+    "COMISION_CODIGO_TARIFARIO": "GENERAL",
+    "COMISION_DEVENGO_CONSUMO_HABILITADO": "true",
+    "GRUPO_PERFECTO_CONSUMO_HABILITADO": "true",
     # transparencia · sello automatico del periodo recaudado (F1.L5.M22): ENCENDIDO.
     "SELLO_POR_PERIODO_CONSUMO_HABILITADO": "true",
     "APERTURA_USUARIOS_HABILITADO": "true",
@@ -344,7 +363,16 @@ COMUNES_DESPLEGADO = {
     # R10-20: SIN omision (`${X}` a secas, Coolify la pide siempre): la fecha la decide Pablo (P-18) y un valor
     # inventado por el compose seria el mismo defecto que la omision del application.yml (regla 90.3.4).
     "ENTREGAS_STEP_UP_EXIGIDO_DESDE": "${ENTREGAS_STEP_UP_EXIGIDO_DESDE}",
-    "NUCLEO_STEP_UP_EXIGIDO_DESDE": "${NUCLEO_STEP_UP_EXIGIDO_DESDE}",
+    # D35: TEST y produccion comparten este archivo, asi que el desembolso automatico nace APAGADO (`:-false`) y se enciende
+    # por entorno en TEST (`ENTREGAS_ENTREGA_AUTOMATICA_HABILITADA=true`, el ACH simulado, el secreto y el UUID de la fila
+    # ACH_INTERBANCARIA de ESE entorno: `SELECT id FROM aportes.proveedor_pago WHERE codigo = 'ACH_INTERBANCARIA'`).
+    # En produccion encenderlo hace que entregas NO arranque (GuardiaDelDesembolsoSimulado): no hay proveedor real.
+    "ENTREGAS_ENTREGA_AUTOMATICA_HABILITADA": "${ENTREGAS_ENTREGA_AUTOMATICA_HABILITADA:-false}",
+    "ENTREGAS_METODO_DESEMBOLSO": "${ENTREGAS_METODO_DESEMBOLSO:-}",
+    "ENTREGAS_PROVEEDOR_DESEMBOLSO_ID": "${ENTREGAS_PROVEEDOR_DESEMBOLSO_ID:-}",
+    "ENTREGAS_PROVEEDOR_DESEMBOLSO_HABILITADO": "${ENTREGAS_PROVEEDOR_DESEMBOLSO_HABILITADO:-false}",
+    "ENTREGAS_PROVEEDOR_DESEMBOLSO_SECRETO": "${ENTREGAS_PROVEEDOR_DESEMBOLSO_SECRETO:-}",
+    "ENTREGAS_ACH_SIMULADO_HABILITADO": "${ENTREGAS_ACH_SIMULADO_HABILITADO:-false}",
 }
 
 DE_ENTORNO = {
@@ -369,6 +397,9 @@ DE_ENTORNO = {
     "APORTES_WEBHOOK_SECRETO": "${APORTES_WEBHOOK_SECRETO}",
     "CERTIFICADOS_CLAVE_FIRMA": "${CERTIFICADOS_CLAVE_FIRMA}",
     "CUENTA_PUENTE_CUSTODIA": "${CUENTA_PUENTE_CUSTODIA}",
+    # Sin valor por omision: el saldo maximo lo define Pablo (decision C, 2026-12-10) y nucleo-financiero no arranca sin el.
+    "SALDO_MAXIMO_BILLETERA_BOB": "${SALDO_MAXIMO_BILLETERA_BOB}",
+    "SALDO_MAXIMO_BILLETERA_USD": "${SALDO_MAXIMO_BILLETERA_USD}",
     "BASE_URL_PUBLICA": "${BASE_URL_PUBLICA}",
     "SIN_NIT_EMISOR": "${SIN_NIT_EMISOR}",
     "NOTIFICATION_EMAIL_PROVIDER": "${NOTIFICATION_EMAIL_PROVIDER}",
@@ -404,10 +435,6 @@ DE_ENTORNO = {
     "ENTREGAS_SERVICIO_TELEFONO": "${ENTREGAS_SERVICIO_TELEFONO:-}",
     "ENTREGAS_SERVICIO_CLAVE": "${ENTREGAS_SERVICIO_CLAVE:-}",
     "ENTREGAS_SERVICIO_TOTP_SEMILLA": "${ENTREGAS_SERVICIO_TOTP_SEMILLA:-}",
-    "ENTREGA_AUTOMATICA_PROVEEDOR_ID": "${ENTREGA_AUTOMATICA_PROVEEDOR_ID:-}",
-    "APORTES_SERVICIO_TELEFONO": "${APORTES_SERVICIO_TELEFONO:-}",
-    "APORTES_SERVICIO_CLAVE": "${APORTES_SERVICIO_CLAVE:-}",
-    "APORTES_SERVICIO_TOTP_SEMILLA": "${APORTES_SERVICIO_TOTP_SEMILLA:-}",
     # Cuenta de servicio de grupos en identidad (rol SERVICIO_GRUPOS): con ella grupos lee la etapa de reputacion de
     # quien entra a un grupo (GET /reputacion/etapas/de-personas). Vacias en el repo: las pone quien opera el entorno;
     # sin ellas toda alta de grupo y todo ingreso fallan cerrados.
@@ -443,11 +470,6 @@ DE_ENTORNO = {
     "KYC_SERVICIO_TELEFONO": "${KYC_SERVICIO_TELEFONO:-}",
     "KYC_SERVICIO_CLAVE": "${KYC_SERVICIO_CLAVE:-}",
     "KYC_SERVICIO_TOTP_SEMILLA": "${KYC_SERVICIO_TOTP_SEMILLA:-}",
-    # Cuenta de servicio de organizador en identidad (rol SERVICIO_ORGANIZADOR, R-UIF-09): se carga en Coolify, mismo
-    # patron (`${X:-}`). Vacias = sin cuenta: CU-90 no acepta postulaciones (falla cerrado).
-    "ORGANIZADOR_SERVICIO_TELEFONO": "${ORGANIZADOR_SERVICIO_TELEFONO:-}",
-    "ORGANIZADOR_SERVICIO_CLAVE": "${ORGANIZADOR_SERVICIO_CLAVE:-}",
-    "ORGANIZADOR_SERVICIO_TOTP_SEMILLA": "${ORGANIZADOR_SERVICIO_TOTP_SEMILLA:-}",
     # Cuenta de servicio de nucleo-financiero en identidad (rol SERVICIO_NUCLEO_FINANCIERO, MKT Ola 2 L2): se carga en
     # Coolify, mismo patron que garantia (`${X:-}`, nunca un valor literal). Vacias = sin cuenta: la billetera del socio
     # responde 503 (falla cerrado).
@@ -492,22 +514,34 @@ DE_ENTORNO = {
     "MODELO_A_HABILITADO": "${MODELO_A_HABILITADO:-false}",
     # garantia · expediente automatico de CU-25 (P-16, EJEC-19b R19-02): ENCENDIDO desde EJEC-19d (grupos expone el titular).
     "EXPEDIENTE_AUTOMATICO_HABILITADO": "${EXPEDIENTE_AUTOMATICO_HABILITADO:-true}",
+    "EXIGIR_CUENTA_DE_SERVICIO": "${EXIGIR_CUENTA_DE_SERVICIO:-false}",
+    # identidad · D39: codigo por correo para operadores, SOLO TEST. Opcional (`:-false`): produccion no lo carga.
+    "IDENTIDAD_FACTOR_CORREO_OPERADOR": "${IDENTIDAD_FACTOR_CORREO_OPERADOR:-false}",
+    "IDENTIDAD_PISO_RESPUESTA_MS": "${IDENTIDAD_PISO_RESPUESTA_MS:-800}",
+    "IDENTIDAD_TOPE_AVISOS_ALTA_AJENA": "${IDENTIDAD_TOPE_AVISOS_ALTA_AJENA:-3}",
     "CUENTAS_LOGICAS_APTO_PRODUCCION": "false",
-    "CUENTA_LOGICA_CAJA_EMPRESA_BOB": "${CUENTA_LOGICA_CAJA_EMPRESA_BOB:-9.1.01}",
-    "CUENTA_LOGICA_RESERVA_RESPALDO_BOB": "${CUENTA_LOGICA_RESERVA_RESPALDO_BOB:-9.1.02}",
-    "CUENTA_LOGICA_POZO_GRUPO_BOB": "${CUENTA_LOGICA_POZO_GRUPO_BOB:-9.1.03}",
-    "CUENTA_LOGICA_CAJA_EMPRESA_USD": "${CUENTA_LOGICA_CAJA_EMPRESA_USD:-9.2.01}",
-    "CUENTA_LOGICA_RESERVA_RESPALDO_USD": "${CUENTA_LOGICA_RESERVA_RESPALDO_USD:-9.2.02}",
-    "CUENTA_LOGICA_POZO_GRUPO_USD": "${CUENTA_LOGICA_POZO_GRUPO_USD:-9.2.03}",
-    "CUENTA_LOGICA_DESEMBOLSO_BOB": "${CUENTA_LOGICA_DESEMBOLSO_BOB:-9.1.04}",
-    "CUENTA_LOGICA_DESEMBOLSO_USD": "${CUENTA_LOGICA_DESEMBOLSO_USD:-9.2.04}",
+    # H4.S1.M1: sin arbol 9; las tres cuentas logicas mapean al plan MINIMO real (supuesto a confirmar con Contabilidad, A5).
+    "CUENTA_LOGICA_FONDO_DE_GARANTIA_BOB": "${CUENTA_LOGICA_FONDO_DE_GARANTIA_BOB:-2.1.03}",
+    "CUENTA_LOGICA_POZO_GRUPO_BOB": "${CUENTA_LOGICA_POZO_GRUPO_BOB:-2.1.02}",
+    "CUENTA_LOGICA_DESEMBOLSO_BOB": "${CUENTA_LOGICA_DESEMBOLSO_BOB:-1.1.01}",
+    "CUENTA_LOGICA_FONDO_DE_GARANTIA_USD": "${CUENTA_LOGICA_FONDO_DE_GARANTIA_USD:-}",
+    "CUENTA_LOGICA_POZO_GRUPO_USD": "${CUENTA_LOGICA_POZO_GRUPO_USD:-}",
+    "CUENTA_LOGICA_DESEMBOLSO_USD": "${CUENTA_LOGICA_DESEMBOLSO_USD:-}",
     "CUENTA_LOGICA_SALDO_USUARIOS_BOB": "${CUENTA_LOGICA_SALDO_USUARIOS_BOB:-2.1.01}",
     "CUENTA_LOGICA_SALDO_GRUPOS_BOB": "${CUENTA_LOGICA_SALDO_GRUPOS_BOB:-2.1.02}",
+    "CUENTA_LOGICA_FONDO_DEL_GRUPO_BOB": "${CUENTA_LOGICA_FONDO_DEL_GRUPO_BOB:-2.1.03}",
+    "CUENTA_LOGICA_FONDO_DEL_GRUPO_USD": "${CUENTA_LOGICA_FONDO_DEL_GRUPO_USD:-}",
+    "CUENTA_LOGICA_POZO_DEL_GRUPO_BOB": "${CUENTA_LOGICA_POZO_DEL_GRUPO_BOB:-2.1.02}",
+    "CUENTA_LOGICA_POZO_DEL_GRUPO_USD": "${CUENTA_LOGICA_POZO_DEL_GRUPO_USD:-}",
+    "CUENTA_LOGICA_CUENTA_POR_COBRAR_AL_MOROSO_BOB": "${CUENTA_LOGICA_CUENTA_POR_COBRAR_AL_MOROSO_BOB:-1.2.02}",
+    "CUENTA_LOGICA_CUENTA_POR_COBRAR_AL_MOROSO_USD": "${CUENTA_LOGICA_CUENTA_POR_COBRAR_AL_MOROSO_USD:-}",
+    "CUENTA_LOGICA_CAJA_CUSTODIA_POR_LIQUIDAR_BOB": "${CUENTA_LOGICA_CAJA_CUSTODIA_POR_LIQUIDAR_BOB:-1.1.02}",
+    "CUENTA_LOGICA_CAJA_CUSTODIA_POR_LIQUIDAR_USD": "${CUENTA_LOGICA_CAJA_CUSTODIA_POR_LIQUIDAR_USD:-}",
     "CUENTA_LOGICA_SALDO_USUARIOS_USD": "${CUENTA_LOGICA_SALDO_USUARIOS_USD:-}",
     "CUENTA_LOGICA_SALDO_GRUPOS_USD": "${CUENTA_LOGICA_SALDO_GRUPOS_USD:-}",
     "CUENTA_LOGICA_COMISIONES_POR_COBRAR_BOB": "${CUENTA_LOGICA_COMISIONES_POR_COBRAR_BOB:-1.2.01}",
     "CUENTA_LOGICA_COMISIONES_POR_COBRAR_USD": "${CUENTA_LOGICA_COMISIONES_POR_COBRAR_USD:-}",
-    "CUENTA_LOGICA_INGRESO_COMISIONES_BOB": "${CUENTA_LOGICA_INGRESO_COMISIONES_BOB:-4.1}",
+    "CUENTA_LOGICA_INGRESO_COMISIONES_BOB": "${CUENTA_LOGICA_INGRESO_COMISIONES_BOB:-4.1.01}",
     "CUENTA_LOGICA_INGRESO_COMISIONES_USD": "${CUENTA_LOGICA_INGRESO_COMISIONES_USD:-}",
     "CUENTA_LOGICA_IMPUESTO_POR_PAGAR_BOB": "${CUENTA_LOGICA_IMPUESTO_POR_PAGAR_BOB:-2.2.01}",
     "CUENTA_LOGICA_IMPUESTO_POR_PAGAR_USD": "${CUENTA_LOGICA_IMPUESTO_POR_PAGAR_USD:-}",
@@ -535,8 +569,9 @@ DE_ENTORNO = {
     "SUSTITUCION_CONSUMO_HABILITADO": "${SUSTITUCION_CONSUMO_HABILITADO:-false}",
     # grupos · tope de participaciones vivas por persona; opcional, el mismo 4 que trae la aplicacion.
     "MAXIMO_DE_PARTICIPACIONES": "${MAXIMO_DE_PARTICIPACIONES:-4}",
+    "INGRESO_SOLO_POR_INVITACION": "${INGRESO_SOLO_POR_INVITACION:-true}",
+    "KYC_VERIFICADOR_PROVEEDOR": "${KYC_VERIFICADOR_PROVEEDOR:-ninguno}",
     # Carril I · consumidores del circuito del dinero, ENCENDIDOS por omision (ver DE_DESARROLLO). Opcionales (`:-`).
-    "CESION_CONSUMO_HABILITADO": "${CESION_CONSUMO_HABILITADO:-true}",
     "CONSUMO_DE_APORTES_HABILITADO": "${CONSUMO_DE_APORTES_HABILITADO:-true}",
     "CONGELAMIENTO_CONSUMO_HABILITADO": "${CONGELAMIENTO_CONSUMO_HABILITADO:-true}",
     "TIPO_CAMBIO_FUENTE": "${TIPO_CAMBIO_FUENTE:-BCB}",
@@ -556,6 +591,9 @@ DE_ENTORNO = {
     "APORTES_PASARELA_PROVEEDOR": "${APORTES_PASARELA_PROVEEDOR:-QR_INTEROP}",
     "GRUPO_INICIADO_CONSUMO_HABILITADO": "${GRUPO_INICIADO_CONSUMO_HABILITADO:-true}",
     "SELLO_POR_PERIODO_CONSUMO_HABILITADO": "${SELLO_POR_PERIODO_CONSUMO_HABILITADO:-true}",
+    "COMISION_CODIGO_TARIFARIO": "${COMISION_CODIGO_TARIFARIO:-GENERAL}",
+    "COMISION_DEVENGO_CONSUMO_HABILITADO": "${COMISION_DEVENGO_CONSUMO_HABILITADO:-true}",
+    "GRUPO_PERFECTO_CONSUMO_HABILITADO": "${GRUPO_PERFECTO_CONSUMO_HABILITADO:-true}",
     "APERTURA_USUARIOS_HABILITADO": "${APERTURA_USUARIOS_HABILITADO:-true}",
     "APERTURA_GRUPOS_HABILITADO": "${APERTURA_GRUPOS_HABILITADO:-true}",
     "APERTURA_ESTADO_INICIAL_USUARIO": "${APERTURA_ESTADO_INICIAL_USUARIO:-ACTIVA}",

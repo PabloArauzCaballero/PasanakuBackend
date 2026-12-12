@@ -1,6 +1,8 @@
 package bo.aportaya.erp.infraestructura;
 
 import bo.aportaya.erp.dominio.LibroContable;
+import bo.aportaya.plataforma.web.clientes.ClienteConCircuito;
+import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
 import bo.aportaya.plataforma.web.clientes.CredencialDeServicio;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.math.BigDecimal;

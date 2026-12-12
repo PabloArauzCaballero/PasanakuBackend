@@ -516,7 +516,7 @@ def valores_limite(esquema, esquemas: dict, visto: frozenset = frozenset()):
         return False
     if (patron := esquema.get("pattern")):
         if patron == r"^-?\d+\.\d{2}$":
-            # El umbral de doble aprobacion de `aportaya.retiro.doble-aprobacion-desde`.
+            # Importe de borde: un valor redondo y alto con dos decimales (antes coincidia con el umbral de dos firmas de retiros, retirado en F2.L4.M01).
             return "5000.00"
         # Con patron, el borde sigue siendo el patron: una cadena de 60 letras en un
         # campo de telefono no prueba el limite del negocio, prueba el parser — y lo

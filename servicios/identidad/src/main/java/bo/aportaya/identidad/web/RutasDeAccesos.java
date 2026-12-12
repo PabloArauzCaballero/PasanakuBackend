@@ -125,7 +125,8 @@ abstract class RutasDeAccesos implements UsuariosInternosApi {
                 MapeoDelInforme.seccion(seccion),
                 MapeoDelInforme.pagina(pagina),
                 MapeoDelInforme.limite(limite),
-                sesion.actual());
+                sesion.actual(),
+                OrigenDeLaPeticion.ip());
         return ResponseEntity.ok(MapeoDelInforme.aPagina(p));
     }
 }

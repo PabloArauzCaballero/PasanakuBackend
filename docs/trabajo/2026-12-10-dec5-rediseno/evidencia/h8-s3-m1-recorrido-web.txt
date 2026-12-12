@@ -1,0 +1,20 @@
+H8.S3.M1 — Recorrido web real (Playwright) · dec5 · 2026-12-10 · Linux · Flutter 3.44.8 · build web --profile contra el simulado OpenAPI (:4010), datos sintéticos
+$ node herramientas/recorrer_web.cjs dec5 <ancho> <alto> <claro|oscuro>   (falla con errores de consola, 4xx/5xx inesperados o un dígito perdido)
+--- 360 800 claro
+11 capturas + video en docs/trabajo/2026-10-21-rediseno-bancario/evidencia/web/dec5
+exit=0
+--- 412 915 claro
+11 capturas + video en docs/trabajo/2026-10-21-rediseno-bancario/evidencia/web/dec5
+exit=0
+--- 768 1024 claro
+11 capturas + video en docs/trabajo/2026-10-21-rediseno-bancario/evidencia/web/dec5
+exit=0
+--- 360 800 oscuro
+11 capturas + video en docs/trabajo/2026-10-21-rediseno-bancario/evidencia/web/dec5-oscuro
+exit=0
+--- 412 915 oscuro
+11 capturas + video en docs/trabajo/2026-10-21-rediseno-bancario/evidencia/web/dec5-oscuro
+exit=0
+--- 768 1024 oscuro
+11 capturas + video en docs/trabajo/2026-10-21-rediseno-bancario/evidencia/web/dec5-oscuro
+exit=0

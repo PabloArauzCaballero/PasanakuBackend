@@ -3,36 +3,16 @@ package bo.aportaya.transparencia;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.ServicioNoDisponible;
-import bo.aportaya.plataforma.web.clientes.CredencialDeServicio;
-import bo.aportaya.transparencia.aplicacion.CU72SellarAlRecaudarseElPeriodo;
 import bo.aportaya.transparencia.aplicacion.CU72SellarAlRecaudarseElPeriodo.PeriodoRecaudado;
 import bo.aportaya.transparencia.aplicacion.CU72SellarAlRecaudarseElPeriodo.Resultado;
-import bo.aportaya.transparencia.aplicacion.CU72SellarDesdeElMayor;
 import bo.aportaya.transparencia.consumo.ConsumidorDePeriodoRecaudadoKafka;
-import bo.aportaya.transparencia.dominio.puertos.HechosDelMayor;
-import bo.aportaya.transparencia.infraestructura.CadenaRepositorio;
-import bo.aportaya.transparencia.infraestructura.clientes.ConfiguracionDeCircuito;
-import bo.aportaya.transparencia.infraestructura.clientes.HechosDelMayorPorHttp;
-import com.sun.net.httpserver.HttpServer;
-import java.io.IOException;
-import java.net.InetAddress;
-import java.net.InetSocketAddress;
-import java.net.URLDecoder;
-import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
 import java.util.UUID;
-import java.util.concurrent.atomic.AtomicInteger;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.support.StaticListableBeanFactory;
-import org.springframework.http.client.SimpleClientHttpRequestFactory;
-import org.springframework.web.client.RestClient;
 
 /**
  * F1.L5.M22 (l3l5 H1.S2.M13) · un periodo recaudado queda sellado SIN que nadie llame: el caso de uso REAL, el adaptador
@@ -44,112 +24,10 @@ import org.springframework.web.client.RestClient;
  * sin hechos no sella y no se marca consumido), invalido (el dueño de los hechos APAGADO: 503, ni bloque ni marca; vuelve
  * y el mismo evento sella; un sobre ilegible se rechaza).
  */
-class SelloAlRecaudarseElPeriodoResilienciaTest extends BaseDeTransparencia {
-
-    private static final OffsetDateTime T0 =
-            OffsetDateTime.now(ZoneOffset.UTC).withNano(0).minusDays(10);
-
-    private HttpServer mayor;
-    private HttpServer aportes;
-    private final AtomicInteger asientos = new AtomicInteger(2);
-
-    @AfterEach
-    void apagar() {
-        if (mayor != null) {
-            mayor.stop(0);
-        }
-        if (aportes != null) {
-            aportes.stop(0);
-        }
-    }
-
-    private static String param(String consulta, String nombre) {
-        for (String par : URLDecoder.decode(consulta, StandardCharsets.UTF_8).split("&")) {
-            if (par.startsWith(nombre + "=")) {
-                return par.substring(nombre.length() + 1);
-            }
-        }
-        throw new IllegalStateException("falta " + nombre);
-    }
-
-    private static HttpServer servir(String prefijo, java.util.function.BiFunction<String, String, String> cuerpo)
-            throws IOException {
-        var servidor = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
-        servidor.createContext(prefijo, intercambio -> {
-            String grupo = intercambio.getRequestURI().getPath().split("/")[3];
-            byte[] bytes = cuerpo.apply(grupo, intercambio.getRequestURI().getRawQuery())
-                    .getBytes(StandardCharsets.UTF_8);
-            intercambio.getResponseHeaders().add("Content-Type", "application/json");
-            intercambio.sendResponseHeaders(200, bytes.length);
-            intercambio.getResponseBody().write(bytes);
-            intercambio.close();
-        });
-        servidor.start();
-        return servidor;
-    }
-
-    private CU72SellarAlRecaudarseElPeriodo conDuenos() throws IOException {
-        mayor = servir("/contabilidad/grupos/", (grupo, consulta) -> {
-            var hechos = new StringBuilder();
-            for (int i = 0; i < asientos.get(); i++) {
-                if (i > 0) {
-                    hechos.append(',');
-                }
-                hechos.append(
-                        """
-                        {"tipoEntidad":"PAGO","entidadId":"%s","ocurridoEn":"%s",
-                         "campos":{"numero":"%d","asientoId":"%s","estado":"CONFIRMADO",
-                                   "debe.BOB":"500.00","haber.BOB":"500.00"}}"""
-                                .formatted(UUID.randomUUID(), T0.plusHours(i + 1), i + 1, UUID.randomUUID()));
-            }
-            return "{\"grupoId\":\"%s\",\"desde\":\"%s\",\"hasta\":\"%s\",\"hechos\":[%s]}"
-                    .formatted(grupo, param(consulta, "desde"), param(consulta, "hasta"), hechos);
-        });
-        aportes = servir(
-                "/aportes/grupos/",
-                (grupo, consulta) -> "{\"grupoId\":\"%s\",\"desde\":\"%s\",\"hasta\":\"%s\",\"abiertas\":0}"
-                        .formatted(grupo, param(consulta, "desde"), param(consulta, "hasta")));
-        var fabrica = new SimpleClientHttpRequestFactory();
-        fabrica.setConnectTimeout(500);
-        fabrica.setReadTimeout(1500);
-        var adaptador = new HechosDelMayorPorHttp(
-                RestClient.builder().requestFactory(fabrica),
-                "http://127.0.0.1:" + mayor.getAddress().getPort(),
-                "http://127.0.0.1:" + aportes.getAddress().getPort(),
-                ConfiguracionDeCircuito.porOmision(),
-                CredencialDeServicio.fija("token-de-servicio-transparencia"));
-        var beans = new StaticListableBeanFactory();
-        beans.addBean("mayor", adaptador);
-        var desdeElMayor = new CU72SellarDesdeElMayor(bloqueCU, beans.getBeanProvider(HechosDelMayor.class));
-        return new CU72SellarAlRecaudarseElPeriodo(new Datos(dsl), new CadenaRepositorio(), desdeElMayor);
-    }
+class SelloAlRecaudarseElPeriodoResilienciaTest extends BaseDeSelloDesdeElMayor {
 
     private static PeriodoRecaudado aviso(UUID grupo, UUID periodo, String motivo, OffsetDateTime ocurridoEn) {
         return new PeriodoRecaudado(UUID.randomUUID(), UUID.randomUUID(), periodo, grupo, motivo, ocurridoEn);
-    }
-
-    private int bloquesDe(UUID grupo) {
-        return contar("SELECT count(*)::int FROM transparencia.bloque_transparencia WHERE grupo_id = ?", grupo);
-    }
-
-    private int marcasDe(UUID periodo) {
-        return contar("SELECT count(*)::int FROM transparencia.evento_consumido WHERE id_evento = ?", periodo);
-    }
-
-    private OffsetDateTime desdeDelBloque(UUID grupo, int posicion) {
-        return dsl.fetch(
-                        "SELECT periodo_cubierto_desde FROM transparencia.bloque_transparencia WHERE grupo_id = ? ORDER BY numero_bloque",
-                        grupo)
-                .get(posicion)
-                .get(0, OffsetDateTime.class);
-    }
-
-    private OffsetDateTime hastaDelBloque(UUID grupo, int posicion) {
-        return dsl.fetch(
-                        "SELECT periodo_cubierto_hasta FROM transparencia.bloque_transparencia WHERE grupo_id = ? ORDER BY numero_bloque",
-                        grupo)
-                .get(posicion)
-                .get(0, OffsetDateTime.class);
     }
 
     @Test

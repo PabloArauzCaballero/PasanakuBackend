@@ -291,3 +291,6 @@ GET /api/v1/version → 200 · /api/v1/grupos sin token → 401 · 20 en paralel
 - Decisiones de Pablo (capturas + historial, artifact de CI, Kong OSS DB-less, identidad propia, inventario con aprobación, raíz limpia, sesiones de nube, Kafka, balanceo de Kong): tabla en el PLAN.
 - Decisiones técnicas tomadas por el orquestador, **a confirmar por Pablo**: Grafana/Tempo/Loki y Schema Registry **sí**; Debezium, Vault y mesh mTLS **no por ahora** (con ADR); Spring Boot por defecto para los servicios nuevos.
 - AMB-1 a AMB-4 registradas en el PLAN, con el supuesto tomado y a quién confirmarlas (Pablo).
+
+
+> 2026-12-10 (dec7): sin cambio de estado. Ver `docs/trabajo/2026-12-10-dec7-endurecimiento/REPORTE.md` (aceptación mock 12/21, hallazgos y límites; H6.S1.M10 no reproducible 250/250).

@@ -1,0 +1,2 @@
+# F1.L5.M09 — IdempotenciaPersistidaTest por servicio (salida de JUnit, integrationTest)
+# comando: ./gradlew :servicios:<svc>:integrationTest --tests '*IdempotenciaPersistidaTest' --no-parallel -q

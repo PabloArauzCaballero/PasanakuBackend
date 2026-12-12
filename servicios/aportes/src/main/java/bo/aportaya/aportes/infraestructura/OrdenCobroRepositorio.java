@@ -28,7 +28,18 @@ public class OrdenCobroRepositorio {
             String moneda,
             String referenciaUnica,
             String estado,
-            OffsetDateTime expiraEn) {}
+            OffsetDateTime expiraEn,
+            BigDecimal montoComision,
+            UUID cotizacionComisionId) {
+
+        /**
+         * Lo que de la orden llega al pozo: el total del QR menos la linea de comision de Pasanaku (H3.S8.M3). La
+         * comision nunca se resta de la cuota: se SUMA a ella para formar el total, y esta resta la deshace.
+         */
+        public BigDecimal cuota() {
+            return monto.subtract(montoComision);
+        }
+    }
 
     /** Inserta la orden; si la clave ya existía para esa obligación devuelve {@code false} y no escribe nada. */
     public boolean insertarSiNueva(
@@ -42,7 +53,9 @@ public class OrdenCobroRepositorio {
             OffsetDateTime emitidaEn,
             OffsetDateTime expiraEn,
             String claveIdempotencia,
-            UUID usuarioPagadorId) {
+            UUID usuarioPagadorId,
+            BigDecimal montoComision,
+            UUID cotizacionComisionId) {
         return dsl.insertInto(DSL.table(DSL.name("aportes", "orden_cobro")))
                         .set(DSL.field("id", UUID.class), id)
                         .set(DSL.field("obligacion_id", UUID.class), obligacionId)
@@ -55,6 +68,8 @@ public class OrdenCobroRepositorio {
                         .set(DSL.field("expira_en", OffsetDateTime.class), expiraEn)
                         .set(DSL.field("clave_idempotencia", String.class), claveIdempotencia)
                         .set(DSL.field("usuario_pagador_id", UUID.class), usuarioPagadorId)
+                        .set(DSL.field("monto_comision", BigDecimal.class), montoComision)
+                        .set(DSL.field("cotizacion_comision_id", UUID.class), cotizacionComisionId)
                         .onConflictDoNothing()
                         .execute()
                 == 1;
@@ -108,7 +123,9 @@ public class OrdenCobroRepositorio {
             DSL.field("moneda", String.class),
             DSL.field("referencia_unica", String.class),
             DSL.field("estado", String.class),
-            DSL.field("expira_en", OffsetDateTime.class)
+            DSL.field("expira_en", OffsetDateTime.class),
+            DSL.field("monto_comision", BigDecimal.class),
+            DSL.field("cotizacion_comision_id", UUID.class)
         };
     }
 
@@ -125,6 +142,8 @@ public class OrdenCobroRepositorio {
                 f.get("moneda", String.class),
                 f.get("referencia_unica", String.class),
                 f.get("estado", String.class),
-                f.get("expira_en", OffsetDateTime.class)));
+                f.get("expira_en", OffsetDateTime.class),
+                f.get("monto_comision", BigDecimal.class),
+                f.get("cotizacion_comision_id", UUID.class)));
     }
 }

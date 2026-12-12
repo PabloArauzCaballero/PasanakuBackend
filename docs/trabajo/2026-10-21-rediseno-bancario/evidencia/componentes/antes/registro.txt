@@ -8,8 +8,8 @@
 Átomos · indicadores · oscuro	sin-excepcion
 Moléculas · claro	sin-excepcion
 Moléculas · oscuro	sin-excepcion
-Organismos · claro	A RenderFlex overflowed by 22 pixels on the right.
-Organismos · oscuro	A RenderFlex overflowed by 22 pixels on the right.
+Organismos · claro	sin-excepcion
+Organismos · oscuro	sin-excepcion
 Móviles · claro	sin-excepcion
 Móviles · oscuro	sin-excepcion
 Reputación · etapas · claro	sin-excepcion

@@ -1,0 +1,78 @@
+{
+  "servicio": "tarifas",
+  "operacion": "autorizarDevolucionDeComision",
+  "metodo": "post",
+  "ruta": "/comisiones/devoluciones/{devolucionId}/autorizacion",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "devolucionId": "5ad74b69-2a73-46f9-80a4-0d90854a9262",
+        "notaCreditoId": "6a7a81d5-5f12-4f39-8568-beecc98cc10e",
+        "cuf": "cuf",
+        "devolucionTotal": true,
+        "disponibleRestante": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        }
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "devolucionId": "5ad74b69-2a73-46f9-80a4-0d90854a9262",
+        "notaCreditoId": "6a7a81d5-5f12-4f39-8568-beecc98cc10e",
+        "cuf": "cuf",
+        "devolucionTotal": false,
+        "disponibleRestante": {
+          "monto": "0.00",
+          "moneda": "BOB"
+        }
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "devolucionId": "5ad74b69-2a73-46f9-80a4-0d90854a9262",
+        "notaCreditoId": "6a7a81d5-5f12-4f39-8568-beecc98cc10e",
+        "cuf": "cuf",
+        "devolucionTotal": true,
+        "disponibleRestante": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        }
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "devolucionId": "5ad74b69-2a73-46f9-80a4-0d90854a9262",
+        "notaCreditoId": "6a7a81d5-5f12-4f39-8568-beecc98cc10e",
+        "cuf": "cuf",
+        "devolucionTotal": true,
+        "disponibleRestante": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        }
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU33-04",
+        "mensaje": "Misma persona",
+        "detalle": {},
+        "trazaId": "traza-autorizarDevolucionDeComision-rechazo"
+      }
+    }
+  }
+}

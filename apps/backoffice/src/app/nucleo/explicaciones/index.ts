@@ -32,7 +32,7 @@ export const modulosExplicaciones: readonly ExplicacionDeModulo[] = [
 /**
  * Comprueba si `pathname` coincide con un patrón `prefijo`.
  * Soporta parámetros en corchetes como `[id]`, `[tabla]`, `[ordenId]`.
- * Por ejemplo: `/operacion/retiros/abc-123` coincide con `/operacion/retiros/[ordenId]`.
+ * Por ejemplo: `/operacion/billetera/abc-123` coincide con `/operacion/billetera/[cuentaId]`.
  */
 export function coincidePrefijo(pathname: string, prefijo: string): boolean {
   const rutaLimpia = pathname.split('?')[0]!.replace(/\/$/, '')

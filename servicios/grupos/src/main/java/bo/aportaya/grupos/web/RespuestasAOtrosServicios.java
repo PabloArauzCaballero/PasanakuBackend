@@ -48,6 +48,16 @@ class RespuestasAOtrosServicios {
         return ResponseEntity.ok(respuesta);
     }
 
+    /** v2 (H1.S1.M5): el alias llega en el cuerpo; mas de una persona con ese alias es 422 AP-CU12-20. */
+    ResponseEntity<AliasResuelto> resolverAliasPorCuerpo(String alias, ContextoSesion ctx) {
+        var usuario = consultas.usuarioDelAliasOError(alias, ctx);
+
+        var respuesta = new AliasResuelto();
+        respuesta.setExiste(usuario.isPresent());
+        usuario.ifPresent(respuesta::setUsuarioId);
+        return ResponseEntity.ok(respuesta);
+    }
+
     /** De que usuario es un participante, y nada mas (EJEC-19d). Inexistente: 404 sin cuerpo. */
     ResponseEntity<TitularDelParticipante> consultarTitularDelParticipante(UUID participanteId, ContextoSesion ctx) {
         return consultas
@@ -63,6 +73,24 @@ class RespuestasAOtrosServicios {
     ResponseEntity<ActividadEnGrupos> consultarActividad(UUID usuarioId, ContextoSesion ctx) {
         var respuesta = new ActividadEnGrupos();
         respuesta.setGruposActivos(consultas.gruposActivosDe(usuarioId, ctx));
+        return ResponseEntity.ok(respuesta);
+    }
+
+    /** Si la persona creo algun grupo, y nada mas (S2). */
+    ResponseEntity<bo.aportaya.grupos.web.generado.modelo.CreadorDeGrupo> consultarSiCreoUnGrupo(
+            UUID usuarioId, ContextoSesion ctx) {
+        var respuesta = new bo.aportaya.grupos.web.generado.modelo.CreadorDeGrupo();
+        respuesta.setUsuarioId(usuarioId);
+        respuesta.setCreoUnGrupo(consultas.creoUnGrupo(usuarioId, ctx));
+        return ResponseEntity.ok(respuesta);
+    }
+
+    /** Si quien llama administra ese grupo, y nada mas (dec9 lote5). */
+    ResponseEntity<bo.aportaya.grupos.web.generado.modelo.AdministradorDelGrupo> consultarSiAdministroElGrupo(
+            UUID grupoId, ContextoSesion ctx) {
+        var respuesta = new bo.aportaya.grupos.web.generado.modelo.AdministradorDelGrupo();
+        respuesta.setGrupoId(grupoId);
+        respuesta.setAdministra(consultas.administraElGrupo(grupoId, ctx));
         return ResponseEntity.ok(respuesta);
     }
 

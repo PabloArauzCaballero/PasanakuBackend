@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.entregas.CU18VerificacionIdempotenciaTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-10T17:22:46.535Z" hostname="vm" time="1.273">
+  <properties/>
+  <testcase name="rechaza · R10-30 · la misma clave del mismo operador con OTRA decision es 409 AP-CU18-16: no se contesta «VERIFICADA» a quien pidio RECHAZADA" classname="bo.aportaya.entregas.CU18VerificacionIdempotenciaTest" time="0.251"/>
+  <testcase name="concurrencia · P-25 · LIMITE · dos operadores con claves distintas sobre una PENDIENTE a la vez: una decision, el otro 409 AP-CU18-12" classname="bo.aportaya.entregas.CU18VerificacionIdempotenciaTest" time="0.279"/>
+  <testcase name="reintento · R10-29 · el mismo pedido con la misma clave, dos veces a la vez, recibe la decision las dos veces (una nueva, una repetida) y queda una sola decision, una bitacora y un evento" classname="bo.aportaya.entregas.CU18VerificacionIdempotenciaTest" time="0.288"/>
+  <testcase name="rechaza · R10-30 · la misma clave usada por OTRO operador (aun sin evidencia) es 409 AP-CU18-16 y no le devuelve la decision ajena" classname="bo.aportaya.entregas.CU18VerificacionIdempotenciaTest" time="0.289"/>
+  <system-out><![CDATA[17:22:46.537 [Test worker] INFO bo.aportaya.entregas.aplicacion.ExigenciaDeStepUp -- Step-up de operadores obligatorio desde 2026-12-15T00:00Z (aportaya.step-up.operadores.exigido-desde)
+17:22:46.696 [Test worker] INFO bo.aportaya.entregas.aplicacion.ExigenciaDeStepUp -- Step-up de operadores obligatorio desde 2020-01-01T00:00Z (aportaya.step-up.operadores.exigido-desde)
+17:22:46.697 [Test worker] INFO bo.aportaya.entregas.aplicacion.ExigenciaDeStepUp -- Step-up de operadores obligatorio desde 2026-12-15T00:00Z (aportaya.step-up.operadores.exigido-desde)
+17:22:46.700 [Test worker] INFO bo.aportaya.entregas.aplicacion.ExigenciaDeStepUp -- Step-up de operadores obligatorio desde 2020-01-01T00:00Z (aportaya.step-up.operadores.exigido-desde)
+17:22:46.783 [Test worker] INFO bo.aportaya.entregas.aplicacion.CU18VerificarPorOperador -- CU-18 · P-25 cuenta destino decidida por operador: cuenta=aeebc28e-d477-4cc3-b9e7-d41df441854d, decision=VERIFICADA, verificacion=7a090c63-0962-42f8-b5dd-6debb460a312, revisaA=null
+17:22:46.956 [Test worker] INFO bo.aportaya.entregas.aplicacion.ExigenciaDeStepUp -- Step-up de operadores obligatorio desde 2020-01-01T00:00Z (aportaya.step-up.operadores.exigido-desde)
+17:22:47.047 [ForkJoinPool.commonPool-worker-1] INFO bo.aportaya.entregas.aplicacion.CU18VerificarPorOperador -- CU-18 · P-25 cuenta destino decidida por operador: cuenta=f46d197b-2d9b-411b-bac4-371b5ecadefe, decision=RECHAZADA, verificacion=6454d626-5f34-4275-ba2d-4e4f3b752b2d, revisaA=null
+17:22:47.232 [Test worker] INFO bo.aportaya.entregas.aplicacion.ExigenciaDeStepUp -- Step-up de operadores obligatorio desde 2020-01-01T00:00Z (aportaya.step-up.operadores.exigido-desde)
+17:22:47.328 [ForkJoinPool.commonPool-worker-3] INFO bo.aportaya.entregas.aplicacion.CU18VerificarPorOperador -- CU-18 · P-25 cuenta destino decidida por operador: cuenta=c09abe0f-a8c3-463e-9a23-595a704fbc51, decision=VERIFICADA, verificacion=6444818b-cc7e-42c8-9462-d012d9339e8e, revisaA=null
+17:22:47.524 [Test worker] INFO bo.aportaya.entregas.aplicacion.ExigenciaDeStepUp -- Step-up de operadores obligatorio desde 2020-01-01T00:00Z (aportaya.step-up.operadores.exigido-desde)
+17:22:47.602 [Test worker] INFO bo.aportaya.entregas.aplicacion.CU18VerificarPorOperador -- CU-18 · P-25 cuenta destino decidida por operador: cuenta=02323880-9bcf-4f6d-bcd9-1a6dc8d6e2f2, decision=VERIFICADA, verificacion=a9700c2b-0fe8-4d12-bfcc-c5705ffe23a4, revisaA=null
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

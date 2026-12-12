@@ -134,14 +134,17 @@ Cuando solicita el retiro
 Entonces la posición es ACREEDORA por Bs 1.500
 Y el momento de liquidación es AL_CIERRE_DEL_CICLO
 
-Dado un participante que ya cobró su turno
+Dado un participante que ya cobró su turno y todavía debe aportes
 Cuando solicita el retiro
-Entonces la posición es DEUDORA por los aportes restantes
-Y sin plan de pago aceptado se rechaza
+Entonces se rechaza con AP-CU65-02 y su estado no cambia
+
+Dado un participante que ya cobró su turno y no debe nada
+Cuando solicita el retiro
+Entonces se retira al instante, sin esperar el cierre
 
 Dado un grupo que todavía no arrancó
 Cuando un participante se retira
-Entonces el cupo queda LIBRE y se le devuelve lo aportado íntegro
+Entonces el cupo queda LIBRE y se le devuelve lo aportado íntegro, al instante
 ```
 
 ## Ver también

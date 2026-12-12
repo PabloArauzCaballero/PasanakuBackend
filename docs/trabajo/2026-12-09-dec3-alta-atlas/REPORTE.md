@@ -57,3 +57,5 @@ Se agregó la pasarela con CORS (el navegador bloquea la API sin ella) y se leva
 
 ## Decisiones y ambigüedades
 Supuesto: la app web es evidencia válida de lógica de sesión/candado/alta-fase-1 pero no de lo nativo; por eso M4 y M2 quedan A MEDIAS. A confirmar con Pablo: si el arranque en frío debe también bloquear en web (hoy no).
+
+> **dec6 (2026-12-10):** ver `../2026-12-10-dec6-atlas/REPORTE.md`: contratos de alta y kyc cerrados contra doble; esqueleto de carga en claro corregido; H10.S2.M4 y H6.S3.M8 siguen abiertas (dispositivo).

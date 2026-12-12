@@ -1,0 +1,16 @@
+> Task :plataforma:comun-web:compileTestJava
+> Task :plataforma:comun-web:testClasses
+
+> Task :plataforma:comun-web:test
+
+BUILD SUCCESSFUL in 7s
+28 actionable tasks: 2 executed, 26 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.1/userguide/configuration_cache_enabling.html
+tests="3" skipped="0" failures="0"
+
+> Task :plataforma:comun-web:test
+
+BUILD SUCCESSFUL in 7s
+34 actionable tasks: 6 executed, 28 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.1/userguide/configuration_cache_enabling.html
+tests="4" skipped="0" failures="0"

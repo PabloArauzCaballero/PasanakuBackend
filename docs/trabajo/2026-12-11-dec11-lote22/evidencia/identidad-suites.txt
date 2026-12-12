@@ -1,0 +1,7 @@
+BUILD SUCCESSFUL in 3m 26s
+44 actionable tasks: 44 executed
+identidad test: 235 pruebas, 0 fallos (Postgres 16 real, sql/aplicar.sql recien aplicado)
+identidad webTest: 219 pruebas, 0 fallos (Postgres 16 real, sql/aplicar.sql recien aplicado)
+identidad integrationTest: 439 pruebas, 0 fallos (Postgres 16 real, sql/aplicar.sql recien aplicado)
+CU04FactorPorCorreoDeOperadorTest tests="10" skipped="0" failures="0" errors="0"
+infraestructura.ConfiguracionDeFactorPorCorreoDeOperadorTest tests="3" skipped="0" failures="0" errors="0"

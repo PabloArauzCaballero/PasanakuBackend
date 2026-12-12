@@ -117,7 +117,7 @@ public class TarifasController implements TarifasApi {
 
     @Override
     @Permiso("TARIFARIO_PUBLICAR")
-    public ResponseEntity<SalidaPublicacion> publicarTarifario(EntradaPublicacion cuerpo) {
+    public ResponseEntity<SalidaPublicacion> publicarTarifario(EntradaPublicacion cuerpo, UUID idempotencyKey) {
         Traza.marcarCasoDeUso("CU-34", cuerpo.getNombre());
         // F1.L5.M28 · 2.0.0: quien aprueba la publicacion es quien firma con su sesion; el cuerpo ya no trae aprobador.
         var ctx = sesion.actual();
@@ -146,6 +146,7 @@ public class TarifasController implements TarifasApi {
                         cuerpo.getUsuariosImpactados() == null ? 0 : cuerpo.getUsuariosImpactados(),
                         // Opcional (contrato 1.1.0): si contradice la moneda del tarifario base, 400 AP-VAL-01.
                         cuerpo.getMoneda() == null ? null : cuerpo.getMoneda().getValue()),
+                idempotencyKey,
                 sesion.actual());
 
         var respuesta = new SalidaPublicacion();
@@ -252,6 +253,14 @@ public class TarifasController implements TarifasApi {
     @Permiso("TARIFARIO_ADMINISTRAR")
     public ResponseEntity<List<ParametroFinanciero>> listarParametrosFinancieros() {
         return ResponseEntity.ok(parametros.catalogo());
+    }
+
+    // F3.S8.M2: lectura entre servicios, solo con identidad de SERVICIO (regla 98.6): ninguna persona la abre.
+    @Override
+    @Permiso("SERVICIO_GARANTIA")
+    @PermisoAlternativo({"SERVICIO_ENTREGAS"})
+    public ResponseEntity<List<VersionDeParametro>> consultarParametroVigente(String codigo) {
+        return ResponseEntity.ok(parametros.vigentes(codigo));
     }
 
     @Override

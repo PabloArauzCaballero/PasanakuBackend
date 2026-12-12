@@ -1,0 +1,3 @@
+bo.aportaya.auditoria.ArquitecturaTest tests= 5 fallos= 0 errores= 0
+bo.aportaya.auditoria.aplicacion.ConsultasDeTraficoTest tests= 3 fallos= 0 errores= 0
+bo.aportaya.auditoria.infraestructura.PrometheusDobleTest tests= 5 fallos= 0 errores= 0

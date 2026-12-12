@@ -1,0 +1,3 @@
+01:39 +525: /home/user/wt-dec6/packages/diseno_flutter/test/widget/encabezado_de_saldo_rodillo_test.dart: límite: con reducir movimiento aparece de una vez
+01:39 +526: /home/user/wt-dec6/packages/diseno_flutter/test/widget/encabezado_de_saldo_rodillo_test.dart: inválido: un importe fuera del contrato no se pinta como saldo
+01:39 +527: All tests passed!

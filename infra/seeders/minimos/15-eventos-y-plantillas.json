@@ -101,6 +101,19 @@
           "canales_permitidos": "CORREO",
           "cadena_respaldo": "CORREO",
           "activo": true
+        },
+        {
+          "tipo": "ALTA_CON_TUS_DATOS_INTENTADA",
+          "descripcion": "Alguien intentó abrir una cuenta con un dato tuyo (teléfono, correo o documento): se avisa al dueño por su canal verificado",
+          "categoria": "SEGURIDAD",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "CORREO",
+          "cadena_respaldo": "CORREO",
+          "activo": true
         }
       ]
     },
@@ -2144,6 +2157,19 @@
           },
           "canal": "CORREO",
           "descripcion": "Aviso de un cambio de acceso de operador (CU-08, GU-05), al afectado y a cumplimiento",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "ALTA_CON_TUS_DATOS_INTENTADA_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "ALTA_CON_TUS_DATOS_INTENTADA"
+          },
+          "canal": "CORREO",
+          "descripcion": "Aviso al dueño de un dato: alguien intentó abrir una cuenta con él (F1.L4.M13, sin enumeración de cuentas)",
           "categoria_proveedor": "UTILITY",
           "estado_aprobacion": "APROBADA",
           "id_plantilla_proveedor": null,
@@ -4985,6 +5011,21 @@
           "variables": {
             "accion": "string"
           },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "ALTA_CON_TUS_DATOS_INTENTADA_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Alguien intentó abrir una cuenta con tus datos",
+          "cuerpo": "Alguien intentó abrir una cuenta en AportaYa con un dato tuyo. No se creó nada ni se tocó tu cuenta. Si fuiste vos, ingresá o recuperá tu clave desde la app. Si no fuiste vos, no hagas nada. AportaYa nunca te pide tu clave ni tu código.",
+          "variables": {},
           "botones": null,
           "url_encabezado_media": null,
           "vigente_desde": "2026-01-01T00:00:00-04:00",

@@ -1,0 +1,9 @@
+> Task :servicios:nucleo-financiero:testClasses UP-TO-DATE
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+
+> Task :servicios:nucleo-financiero:webTest
+
+BUILD SUCCESSFUL in 23s
+33 actionable tasks: 1 executed, 32 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.1/userguide/configuration_cache_enabling.html
+webTest nucleo-financiero: tests 162, fallos 0 (incluye BilleteraSaldoWebTest.gastableEnElContrato)

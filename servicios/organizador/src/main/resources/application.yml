@@ -30,6 +30,8 @@ aportaya:
   servicios:
     # A quien se le pregunta (invariante 11). H13.S1.M6: un reclamo en curso no es una sancion firme.
     cumplimiento: ${URL_CUMPLIMIENTO:http://cumplimiento:8080}
+    # H1.S2.M3 (BOLA): quien administra un grupo lo afirma grupos (AdministradoresDeGrupoPorHttp).
+    grupos: ${URL_GRUPOS:http://grupos:8080}
   outbox:
     intervalo: PT1S                 # relevo: lee el outbox y publica DESPUES del commit
   jwt:

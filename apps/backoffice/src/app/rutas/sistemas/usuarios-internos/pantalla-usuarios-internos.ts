@@ -5,7 +5,7 @@ import { AccionesDeFila } from '@aportaya/ui/acciones-de-fila/acciones-de-fila'
 import { Boton } from '@aportaya/ui/boton/boton'
 import { CabeceraDePagina } from '@aportaya/ui/cabecera-de-pagina/cabecera-de-pagina'
 import { ChipEstado } from '@aportaya/ui/chip-estado/chip-estado'
-import type { ColumnaExportable } from '@aportaya/ui/exportar-listado/exportar'
+import { descargar, nombreDeArchivo } from '@aportaya/ui/exportar-listado/exportar'
 import { Icono } from '@aportaya/ui/icono/icono'
 import { crearListado } from '@aportaya/ui/listado/crear-listado'
 import { ListadoDeDatos } from '@aportaya/ui/listado/listado'
@@ -15,7 +15,7 @@ import { ExplicadorDeVista } from '../../../nucleo/explicador-de-vista'
 import { Sesion } from '../../../nucleo/sesion'
 import { mensajeDeError } from '../compartido/carga'
 import { CifrasDeSistemas, contar, type Cifra } from '../compartido/cifras'
-import { accionesDeAccesos, cursorDespuesDe, TAMANO_DE_PAGINA_DE_USUARIOS, type CursorDeUsuarios, type UsuarioInternoDeLista } from '../dominio/gobierno-de-accesos'
+import { PERMISO_DE_EXPORTAR_PERSONAL, accionesDeAccesos, cursorDespuesDe, TAMANO_DE_PAGINA_DE_USUARIOS, type CursorDeUsuarios, type UsuarioInternoDeLista } from '../dominio/gobierno-de-accesos'
 import { PERMISOS_DE_GESTION_DE_PERSONAL } from '../personal-y-accesos'
 import { textosSistemas } from '../textos'
 import { ESTADO, TONO, estaBloqueado, estaDeBaja, estadoDe, segundoFactor } from './estado-del-usuario'
@@ -23,7 +23,6 @@ import { GestorDeUsuarioInterno } from './gestor-de-usuario-interno'
 import { ModalAltaUsuarioInterno } from './modal-alta-usuario-interno'
 import { ModalAsignarRol } from './modal-asignar-rol'
 import { ubicarMenuDeFila } from './ubicar-menu'
-import { Exportador } from '../../../nucleo/exportador'
 
 type Usuario = UsuarioInternoDeLista
 
@@ -42,8 +41,6 @@ type Usuario = UsuarioInternoDeLista
   styleUrl: './pantalla-usuarios-internos.css',
 })
 export class PantallaUsuariosInternos {
-  /** Correos y datos del personal: la descarga en el navegador solo con `exportar:usuarios-internos` (regla 90.2). */
-  protected readonly exportador = inject(Exportador)
   private readonly router = inject(Router)
   protected readonly gestor = viewChild.required(GestorDeUsuarioInterno)
   protected readonly t = textosSistemas.usuariosInternos
@@ -95,16 +92,26 @@ export class PantallaUsuariosInternos {
     { clave: 'tieneSegundoFactor', titulo: 'Segundo factor' },
     { clave: 'estado', titulo: 'Estado', ordenable: true },
   ]
-  protected readonly exportables: ColumnaExportable<Usuario>[] = [
-    { clave: 'codigoPublico', titulo: 'Código' },
-    { clave: 'nombres', titulo: 'Nombre', valor: (u) => `${u.nombres} ${u.apellidos}` },
-    { clave: 'correo', titulo: 'Correo' },
-    { clave: 'departamento', titulo: 'Departamento' },
-    { clave: 'cargo', titulo: 'Cargo' },
-    { clave: 'roles', titulo: 'Roles', valor: (u) => u.roles.join(' | ') },
-    { clave: 'tieneSegundoFactor', titulo: 'Segundo factor', valor: segundoFactor },
-    { clave: 'estado', titulo: 'Estado', valor: estadoDe },
-  ]
+  /** F1.L6.M09: datos de personas; el archivo lo arma el servidor, con permiso propio y rastro de lectura por persona. */
+  protected readonly puedeExportar = computed(() => this.sesion.puede(PERMISO_DE_EXPORTAR_PERSONAL))
+  protected readonly exportando = signal(false)
+  protected readonly falloLaExportacion = signal(false)
+
+  protected exportar(): void {
+    if (this.exportando()) return
+    this.exportando.set(true)
+    this.falloLaExportacion.set(false)
+    this.acciones.exportar().subscribe({
+      next: (csv) => {
+        this.exportando.set(false)
+        descargar(csv, nombreDeArchivo('usuarios internos', 'csv'), 'text/csv;charset=utf-8')
+      },
+      error: () => {
+        this.exportando.set(false)
+        this.falloLaExportacion.set(true)
+      },
+    })
+  }
   protected readonly estado = estadoDe
   protected readonly tono = (u: Usuario) => TONO[u.estado] ?? 'neutro'
   protected readonly bloqueado = estaBloqueado

@@ -53,7 +53,7 @@ el camino para regularizarse, garantiza que no se regularice.
 La empresa no reserva ni cubre nada (ADR-055 E7, ADR-056): el faltante del pozo lo cubre el fondo del grupo
 (F3.L2.M05). Las seis rutas `/garantia/respaldo/*` quedan `deprecated` en `garantia.yaml` 1.3.0 y responden
 410 `AP-CU23-15` sin efecto (`RespaldoRetiradoWebTest`); se borran del contrato con la contraccion. Los casos de
-uso del respaldo, la contingencia de caja, `AsientoPropuesto` (cuentas `CAJA_EMPRESA` / `RESERVA_RESPALDO`) y
+uso del respaldo, la contingencia de caja, `AsientoPropuesto` (cuentas `CAJA_EMPRESA` / `FONDO_DE_GARANTIA`) y
 sus repositorios ya no existen, y `garantia` no publica ningun topico `respaldo_*`. Las tablas del respaldo y sus
 restricciones (R-GAR-08 a R-GAR-13) siguen en el esquema hasta F2.L2.M03.
 

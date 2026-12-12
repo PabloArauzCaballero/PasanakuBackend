@@ -3,6 +3,8 @@ package bo.aportaya.aportes.infraestructura.clientes;
 import bo.aportaya.aportes.aplicacion.CalendarioDelPeriodo;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
+import bo.aportaya.plataforma.web.clientes.ClienteConCircuito;
+import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;

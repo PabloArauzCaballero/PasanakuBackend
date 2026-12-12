@@ -216,8 +216,8 @@ abstract class RutasDelExpedienteDeSocio extends RutasDelPortalDelSocio {
     @Permiso("PUBLICIDAD_ANUNCIANTES")
     public ResponseEntity<ExpedienteDeSocio> verExpedienteDeSocio(UUID socioId) {
         Traza.marcarCasoDeUso("CU-143", socioId.toString());
-        return ResponseEntity.ok(
-                MapeoDeExpedientes.expediente(expedientes.getObject().ver(socioId, sesion.actual())));
+        return ResponseEntity.ok(MapeoDeExpedientes.expediente(
+                expedientes.getObject().consultar(socioId, sesion.actual(), ipDeOrigen())));
     }
 
     @Override

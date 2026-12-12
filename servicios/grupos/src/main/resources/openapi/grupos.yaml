@@ -262,6 +262,51 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/SustitucionAdministrador' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+  /grupos/creadores/{usuarioId}:
+    get:
+      operationId: consultarSiCreoUnGrupo
+      summary: Si la persona creo algun grupo (S2, dec9 lote5) · SOLO SERVICIO
+      description: >-
+        [CONTRATO · SOLO SERVICIO] La usa `publicidad` para dar de alta un anunciante de tipo ORGANIZADOR: D25 elimino
+        el organizador profesional y quien administra un grupo es su creador, asi que ese anunciante se identifica por el
+        usuario creador de un grupo. Exige la identidad de servicio `SERVICIO_PUBLICIDAD` (regla 98.6). Contesta solo si
+        creo al menos un grupo, sin decir cuantos ni cuales (respuesta minima).
+      parameters:
+        - { name: usuarioId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: La respuesta, verdadera o falsa
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CreadorDeGrupo' }
+        '403':
+          description: Sin la identidad de servicio de publicidad
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /grupos/{grupoId}/administrador/propio:
+    get:
+      operationId: consultarSiAdministroElGrupo
+      summary: Si quien pregunta es hoy el administrador vigente de ese grupo (R-ORG, dec9 lote5)
+      description: >-
+        La pregunta `organizador` antes de programar, aprobar o anotar la ejecucion de una tarea automatizada de ESE
+        grupo: que alguien tenga el permiso de administrar no lo hace administrador de ESTE grupo (BOLA). Contesta
+        solo por quien llama (el token viaja en la llamada): no se puede preguntar por otra persona. `administra` es
+        verdadero si es participante activo con la marca de administrador; el backoffice NO cuenta como administrador.
+        Un grupo que no existe o del que no se es administrador contesta `administra: false`, sin distinguirlos.
+      parameters:
+        - { name: grupoId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: La respuesta, verdadera o falsa
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdministradorDelGrupo' }
+        '403':
+          description: Sin el permiso `GRUPO_ADMINISTRAR`
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
   /grupos/solicitudes/{solicitudId}/decisiones:
     get:
       operationId: historialAdmision
@@ -424,6 +469,7 @@ paths:
           # AP-CU69-16 UMBRAL_DE_INICIO_NO_ALCANZADO (detalle.ocupados, detalle.minimoRequerido, detalle.cuposTotales)
           # AP-CU69-17 GRUPO_YA_INICIADO        · AP-CU69-19 FIRMAS_PENDIENTES (detalle.reservados)
           # AP-CU69-07 EMISOR_NO_HABILITADO (no organiza el grupo) · AP-CU69-12 GRUPO_TODAVIA_NO_ABIERTO
+          # AP-CU20-09 LIMITE_DEL_PILOTO_DE_GRUPOS (detalle.accion=INICIAR, detalle.maximo=0): piloto en pausa (H16.S1.M2); el grupo conserva su lugar
           # AP-CU137-01 CALIFICACIONES_SIN_RESPUESTA (transparencia no contesto; nada cambio, reintentar)
           # AP-CU137-02 PLANTEL_CAMBIO_DURANTE_EL_INICIO (entro alguien sin calificacion; reintentar)
 
@@ -443,7 +489,7 @@ paths:
         - name: tipo
           in: query
           required: false
-          schema: { type: string, enum: [CONDONACION, EXPULSION, TRASPASO_CUPO, CAMBIO_REGLAMENTO, DISOLUCION] }
+          schema: { type: string, enum: [TRASPASO_CUPO, DISOLUCION] }
         - name: estado
           in: query
           required: false
@@ -1062,6 +1108,7 @@ paths:
               schema: { $ref: '#/components/schemas/SalidaPostulacion' }
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU68-16 INGRESO_SOLO_POR_INVITACION (H3.S4.M1): se entra con el enlace de invitacion de un miembro
           # AP-CU68-01 RESTRICCION_VIGENTE     · AP-CU68-02 KYC_INSUFICIENTE
           # AP-CU68-03 REPUTACION_INSUFICIENTE · AP-CU68-04 SIN_CUPOS_LIBRES
           # AP-CU68-05 CONCENTRACION_DE_RIESGO · AP-CU68-06 SOLICITUD_DUPLICADA
@@ -1115,11 +1162,44 @@ paths:
           # AP-CU20-09 LIMITE_DEL_PILOTO_DE_GRUPOS (D31: ya hay `detalle.maximo` grupos vivos en la plataforma; 422; con
           #            maximo 0 es la pausa de altas. Parametro `aportaya.piloto.max-grupos-vivos`, fuente: Pablo, D31, 2026-12-09)
 
+  /grupos/participantes/resolver-alias:
+    post:
+      operationId: resolverAliasPorCuerpo
+      summary: A que persona apunta un alias (el alias viaja en el cuerpo, no en la URL)
+      description: >-
+        Version 2 de `resolverAlias` (tanda2-l3l5 H1.S1.M5, F1.L3.M03, DINERO-002 y OBSERV-001). Misma pregunta de
+        `nucleo-financiero` para transferir a un alias (CU-12), pero el nombre visible de una persona ya no entra en
+        el path ni en los logs de cada salto.
+
+        Tres respuestas, no dos: una persona (`existe: true` e `usuarioId`), ninguna (`existe: false`) o MAS DE UNA
+        con ese alias entre las que la sesion puede ver (422 `AP-CU12-20`, `ALIAS_AMBIGUO`). Un destino ambiguo no
+        se resuelve por azar: la transferencia se rechaza y la persona usa otro dato del destinatario.
+        Devuelve el identificador y nada mas, como la v1.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaResolverAlias' }
+      responses:
+        '200':
+          description: La persona del alias, o ninguna (existe false)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AliasResuelto' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU12-20 ALIAS_AMBIGUO (dos o mas personas visibles con ese alias)
+
   /grupos/participantes/alias/{alias}:
     get:
       operationId: resolverAlias
-      summary: A que persona apunta un alias
+      deprecated: true
+      summary: A que persona apunta un alias (v1 deprecada, usar resolverAliasPorCuerpo)
       description: >-
+        DEPRECADA el 2026-12-10 (retiro previsto: una vez migrado `nucleo-financiero`, que ya usa la v2; fecha de
+        retiro a confirmar con Pablo). El alias en el path queda en los logs de cada salto. Con un alias de varias
+        personas contesta `existe: false` (compatibilidad); la v2 distingue ese caso con 422.
+
         La pregunta `nucleo-financiero` para transferir a un alias (CU-12). El alias
         vive en `grupos.participante` y ese esquema no se lee desde afuera
         (invariante 11).
@@ -1158,6 +1238,12 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ActividadEnGrupos' }
+        '403':
+          description: >-
+            Se pregunto por OTRA persona sin `BILLETERA_VER_TERCEROS`: la actividad de una persona es un dato suyo (H1.S2.M3, BOLA).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
 
   /grupos/participantes/{participanteId}/titular:
     get:
@@ -1302,7 +1388,7 @@ components:
         grupoId: { type: string, format: uuid }
         tipo:
           type: string
-          enum: [CONDONACION, EXPULSION, TRASPASO_CUPO, CAMBIO_REGLAMENTO, DISOLUCION]
+          enum: [TRASPASO_CUPO, DISOLUCION]
         descripcion:          { type: string, minLength: 20, maxLength: 1000 }
         referenciaAfectadaId: { type: [string, 'null'], format: uuid }
         usuarioEntranteId:
@@ -1824,6 +1910,12 @@ components:
         motivos:
           type: array
           items: { type: string }
+    EntradaResolverAlias:
+      type: object
+      additionalProperties: false
+      required: [alias]
+      properties:
+        alias: { type: string, minLength: 1, maxLength: 40 }
     AliasResuelto:
       type: object
       additionalProperties: false
@@ -1838,6 +1930,20 @@ components:
       properties:
         participanteId: { type: string, format: uuid }
         usuarioId:      { type: string, format: uuid }
+    CreadorDeGrupo:
+      type: object
+      additionalProperties: false
+      required: [usuarioId, creoUnGrupo]
+      properties:
+        usuarioId:  { type: string, format: uuid }
+        creoUnGrupo: { type: boolean }
+    AdministradorDelGrupo:
+      type: object
+      additionalProperties: false
+      required: [grupoId, administra]
+      properties:
+        grupoId:   { type: string, format: uuid }
+        administra: { type: boolean }
     ActividadEnGrupos:
       type: object
       additionalProperties: false

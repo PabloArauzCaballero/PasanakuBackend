@@ -80,9 +80,10 @@ abstract class RutasDeSolicitudes extends RutasDeAdmision {
 
     @Override
     @Permiso("GRUPO_ADMINISTRAR")
+    @PermisoAlternativo({"PARTICIPANTE"})
     public ResponseEntity<java.util.List<SolicitudDeIngreso>> listarSolicitudesDeIngreso(UUID grupoId) {
         Traza.marcarCasoDeUso("CU-68", grupoId.toString());
-        var lista = cu68Decision.pendientes(grupoId, sesion.actual()).stream()
+        var lista = cu68Decision.pendientes(grupoId, sesion.actual(), OrigenDeLaPeticion.ip()).stream()
                 .map(s -> {
                     var o = new SolicitudDeIngreso();
                     o.setSolicitudId(s.id());
@@ -106,7 +107,7 @@ abstract class RutasDeSolicitudes extends RutasDeAdmision {
     public ResponseEntity<java.util.List<SolicitudDeAdmision>> listarBandejaDeAdmisiones(
             String estado, Integer limite) {
         Traza.marcarCasoDeUso("CU-68", "bandeja");
-        var lista = cu68Decision.bandeja(estado, limite, sesion.actual()).stream()
+        var lista = cu68Decision.bandeja(estado, limite, sesion.actual(), OrigenDeLaPeticion.ip()).stream()
                 .map(RutasDeSolicitudes::aAdmision)
                 .toList();
         return ResponseEntity.ok(lista);
@@ -117,7 +118,7 @@ abstract class RutasDeSolicitudes extends RutasDeAdmision {
     @Permiso("SOLICITUD_INGRESO_VER")
     public ResponseEntity<java.util.List<SolicitudDeAdmision>> listarSolicitudesEscaladas(Integer limite) {
         Traza.marcarCasoDeUso("CU-68", "escaladas");
-        var lista = cu68Decision.escaladas(limite, sesion.actual()).stream()
+        var lista = cu68Decision.escaladas(limite, sesion.actual(), OrigenDeLaPeticion.ip()).stream()
                 .map(RutasDeSolicitudes::aAdmision)
                 .toList();
         return ResponseEntity.ok(lista);
@@ -151,7 +152,7 @@ abstract class RutasDeSolicitudes extends RutasDeAdmision {
      */
     @Override
     @Permiso("GRUPO_ADMINISTRAR")
-    @PermisoAlternativo({"ADMIN_PLATAFORMA"})
+    @PermisoAlternativo({"ADMIN_PLATAFORMA", "PARTICIPANTE"})
     public ResponseEntity<SalidaDecisionDeIngreso> decidirSolicitudDeIngreso(
             UUID solicitudId, UUID idempotencyKey, EntradaDecisionDeIngreso cuerpo) {
         Traza.marcarCasoDeUso("CU-68", solicitudId.toString());

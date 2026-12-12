@@ -132,8 +132,8 @@ public class EntregaRepositorio {
     }
 
     /**
-     * H3.S2.M1 · con {@code autorizadaPor} nulo la autoriza el proceso automatico (sin persona): la columna admite NULL y
-     * {@code ck_entrega_segregacion} lo acepta; el {@code motivo} deja dicho en el historial que no firmo nadie.
+     * H3.S2.M1 · {@code autorizadaPor} nulo es el actor SISTEMA (no es una persona, y la columna es FK a un usuario):
+     * el historial dice en {@code motivo} que la autorizo el sistema y por que.
      */
     public boolean autorizar(
             DSLContext dsl,

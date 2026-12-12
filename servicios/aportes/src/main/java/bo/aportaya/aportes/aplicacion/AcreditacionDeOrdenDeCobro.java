@@ -1,7 +1,6 @@
 package bo.aportaya.aportes.aplicacion;
 
 import bo.aportaya.aportes.aplicacion.CU21CobrarAporte.EntradaCobro;
-import bo.aportaya.aportes.dominio.RepartoDelPagoTardio;
 import bo.aportaya.aportes.infraestructura.ObligacionRepositorio;
 import bo.aportaya.aportes.infraestructura.OrdenCobroRepositorio;
 import bo.aportaya.aportes.infraestructura.OrdenCobroRepositorio.Orden;
@@ -11,9 +10,9 @@ import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
-import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
-import java.util.LinkedHashMap;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -26,9 +25,14 @@ import org.springframework.stereotype.Component;
  * {@code aportes.aporte_cobrado} en la bandeja de salida (outbox) para que {@code nucleo-financiero} lo asiente.
  *
  * <p>El cobro lleva la clave {@code orden:<id>}: aunque el webhook se procese dos veces, el pago es uno solo.
- * La orden se marca pagada con su precondición de vigencia ANTES de aplicar, y desde ahí el dinero no se descarta jamás
- * (H3.S1.M6): si la cuota lo admite va entero a la cuota; si llegó tarde (la cuota ya no lo admite) se reparte con
- * {@link RepartoDelPagoTardio}: deuda con el fondo, cuota pendiente y, lo que sobre, a favor de la persona.
+ * Se rechaza ANTES de marcar la orden pagada si la obligación no admite el monto (un cobro que no se puede aplicar no
+ * deja la orden en PAGADA a medias).
+ *
+ * <p><b>La linea de comision (H3.S8.M3, D21).</b> Lo que la pasarela confirma es el TOTAL del QR (cuota + comision de
+ * Pasanaku). A la obligacion se le acredita SOLO la cuota ({@link Orden#cuota()}): la comision nunca entra al pozo. Si la
+ * orden lleva comision, en la MISMA transaccion queda el aviso {@code aportes.comision_de_orden_cobrada} en el outbox
+ * ({@code contratos/pactos/aportes-tarifas-comision-cobrada.json}) para que `tarifas` la devengue y la asiente aparte,
+ * una sola vez por orden (su clave es {@code orden:<id>:comision}).
  */
 @Component
 public class AcreditacionDeOrdenDeCobro {
@@ -39,20 +43,16 @@ public class AcreditacionDeOrdenDeCobro {
     private final ObligacionRepositorio obligaciones;
     private final CU21CobrarAporte cobro;
     private final Outbox outbox;
-    private final DeudaConElFondo deudaConElFondo;
 
     public AcreditacionDeOrdenDeCobro(
-            OrdenCobroRepositorio ordenes,
-            ObligacionRepositorio obligaciones,
-            CU21CobrarAporte cobro,
-            Outbox outbox,
-            DeudaConElFondo deudaConElFondo) {
+            OrdenCobroRepositorio ordenes, ObligacionRepositorio obligaciones, CU21CobrarAporte cobro, Outbox outbox) {
         this.ordenes = ordenes;
         this.obligaciones = obligaciones;
         this.cobro = cobro;
         this.outbox = outbox;
-        this.deudaConElFondo = deudaConElFondo;
     }
+
+    static final String TIPO_COMISION_COBRADA = "aportes.comision_de_orden_cobrada";
 
     public Optional<Orden> orden(DSLContext dsl, String referencia) {
         return ordenes.porReferencia(dsl, referencia);
@@ -68,101 +68,65 @@ public class AcreditacionDeOrdenDeCobro {
             return new Resultado(false, null, "la orden no declara quien paga");
         }
         var obligacion = obligaciones.ver(dsl, orden.obligacionId());
-        if (obligacion.isEmpty()) {
-            return new Resultado(false, null, "la obligacion no existe");
+        if (obligacion.isEmpty()
+                || "PAGADO".equals(obligacion.get().estado())
+                || "ANULADO".equals(obligacion.get().estado())
+                || cuota(orden).esMayorQue(obligacion.get().saldo().pendiente())) {
+            return new Resultado(false, null, "la obligacion no admite este pago");
         }
         if (!ordenes.marcarPagadaSiVigente(dsl, orden.id(), ahora)) {
             return new Resultado(false, null, "la orden esta vencida o ya no esta abierta");
         }
-        // Desde aca el dinero YA entro (webhook firmado, monto exacto, orden vigente): nada de lo que sigue puede
-        // dejarlo sin
-        // aplicar. En el caso normal (la cuota admite el pago) va entero a la cuota, como siempre.
-        var ob = obligacion.get();
-        Dinero pendiente = admiteCobro(ob.estado())
-                ? ob.saldo().pendiente()
-                : Dinero.cero(pagado.get().moneda());
         var ctx = ContextoSesion.de(
                 orden.usuarioPagadorId(),
                 "PARTICIPANTE",
                 new Traza(UUID.randomUUID().toString()));
-        if (!pagado.get().esMayorQue(pendiente)) {
-            return new Resultado(true, cobrar(orden, ob, pagado.get(), ctx), null);
+        var salida = cobro.acreditar(
+                new EntradaCobro(
+                        "orden:" + orden.id(),
+                        orden.obligacionId(),
+                        cuota(orden),
+                        Dinero.cero(Moneda.valueOf(orden.moneda())),
+                        "QR_INTEROPERABLE",
+                        orden.referenciaUnica(),
+                        Optional.ofNullable(orden.proveedorId()),
+                        true),
+                ctx);
+        if (orden.montoComision().signum() > 0) {
+            outbox.emitir(dsl, avisoDeComision(orden, obligacion.get().grupoId(), salida.pagoId(), ahora, ctx));
         }
-        return aplicarTardio(dsl, orden, ob, pagado.get(), pendiente, ctx);
+        return new Resultado(true, salida.pagoId(), null);
+    }
+
+    /** Lo que llega al pozo: el total de la orden sin la linea de comision. */
+    private static Dinero cuota(Orden orden) {
+        return Dinero.de(orden.cuota(), Moneda.valueOf(orden.moneda()));
     }
 
     /**
-     * H3.S1.M6 · el pago ya no cabe en la cuota: se reparte (fondo, cuota, a favor) y NADA se descarta. La parte de la cuota
-     * pasa por {@link CU21CobrarAporte}; las otras dos salen como {@code aporte_cobrado} con su {@code tipo} (el destino que
-     * {@code nucleo-financiero} asienta por QR) y un {@code pagoId} derivado de la orden, de modo que un reintento no duplica.
+     * El payload EXACTO del pacto: identificadores, la comision con su moneda y la hora del cobro. Sin datos de personas
+     * mas alla del identificador de quien paga (el que `tarifas` necesita para el devengo).
      */
-    private Resultado aplicarTardio(
-            DSLContext dsl,
-            Orden orden,
-            ObligacionRepositorio.Obligacion ob,
-            Dinero pagado,
-            Dinero pendiente,
-            ContextoSesion ctx) {
-        var moneda = pagado.moneda();
-        Dinero deuda =
-                deudaConElFondo.de(ob.participanteId(), ob.grupoId(), moneda).orElse(Dinero.cero(moneda));
-        var reparto = RepartoDelPagoTardio.repartir(pagado, deuda, pendiente);
-        UUID pagoId = reparto.aCuota().esCero() ? null : cobrar(orden, ob, reparto.aCuota(), ctx);
-        if (!reparto.aFondo().esCero()) {
-            outbox.emitir(dsl, aviso(orden, ob, reparto.aFondo(), TIPO_RECUPERACION_FONDO, ctx));
-        }
-        if (!reparto.aFavor().esCero()) {
-            outbox.emitir(dsl, aviso(orden, ob, reparto.aFavor(), TIPO_A_FAVOR, ctx));
-        }
-        return new Resultado(true, pagoId, null);
-    }
-
-    private UUID cobrar(Orden orden, ObligacionRepositorio.Obligacion ob, Dinero monto, ContextoSesion ctx) {
-        return cobro.acreditar(
-                        new EntradaCobro(
-                                "orden:" + orden.id(),
-                                orden.obligacionId(),
-                                monto,
-                                Dinero.cero(Moneda.valueOf(orden.moneda())),
-                                "QR_INTEROPERABLE",
-                                orden.referenciaUnica(),
-                                Optional.ofNullable(orden.proveedorId()),
-                                true),
-                        ctx)
-                .pagoId();
-    }
-
-    /** Destinos de un pago tardio que {@code nucleo-financiero} sabe asentar por QR (se SUMAN al vocabulario de {@code tipo}). */
-    public static final String TIPO_RECUPERACION_FONDO = "RECUPERACION_FONDO";
-
-    public static final String TIPO_A_FAVOR = "A_FAVOR_DEL_PARTICIPANTE";
-
-    private static boolean admiteCobro(String estado) {
-        return !("PAGADO".equals(estado) || "ANULADO".equals(estado) || "CUBIERTO_POR_GARANTIA".equals(estado));
-    }
-
-    private static EventoDominio aviso(
-            Orden orden, ObligacionRepositorio.Obligacion ob, Dinero monto, String tipo, ContextoSesion ctx) {
-        Map<String, Object> carga = new LinkedHashMap<>();
-        // Derivado de la orden y del destino: el mismo webhook reintentado produce el mismo pagoId (clave del libro).
-        carga.put(
-                "pagoId",
-                UUID.nameUUIDFromBytes(("orden:" + orden.id() + ":" + tipo).getBytes(StandardCharsets.UTF_8))
-                        .toString());
-        carga.put("grupoId", ob.grupoId().toString());
-        carga.put("participanteId", ob.participanteId().toString());
-        carga.put("monto", monto.toString());
-        carga.put("estado", ob.estado());
-        carga.put("obligacionId", ob.id().toString());
-        carga.put("moneda", monto.moneda().name());
-        carga.put("canal", "QR_INTEROPERABLE");
-        carga.put("usuarioId", ctx.usuarioId().toString());
-        carga.put("tipo", tipo);
+    static EventoDominio avisoDeComision(
+            Orden orden, UUID grupoId, UUID pagoId, OffsetDateTime ahora, ContextoSesion ctx) {
         return new EventoDominio(
-                AvisoDeAporteCobrado.TIPO,
-                "obligacion_aporte",
-                ob.id(),
-                Map.copyOf(carga),
+                TIPO_COMISION_COBRADA,
+                "orden_cobro",
+                orden.id(),
+                Map.of(
+                        "ordenId", orden.id().toString(),
+                        "obligacionId", orden.obligacionId().toString(),
+                        "pagoId", pagoId.toString(),
+                        "grupoId", grupoId.toString(),
+                        "usuarioId", orden.usuarioPagadorId().toString(),
+                        "cotizacionId", orden.cotizacionComisionId().toString(),
+                        "monto",
+                                Dinero.de(orden.montoComision(), Moneda.valueOf(orden.moneda()))
+                                        .toString(),
+                        "moneda", orden.moneda(),
+                        "cobradoEn",
+                                ahora.withOffsetSameInstant(ZoneOffset.UTC)
+                                        .format(DateTimeFormatter.ISO_OFFSET_DATE_TIME)),
                 UUID.fromString(ctx.traza().id()));
     }
 }

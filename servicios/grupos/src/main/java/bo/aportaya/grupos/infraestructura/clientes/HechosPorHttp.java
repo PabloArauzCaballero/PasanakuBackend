@@ -1,6 +1,8 @@
 package bo.aportaya.grupos.infraestructura.clientes;
 
 import bo.aportaya.grupos.dominio.puertos.HechosDeOtrosServicios;
+import bo.aportaya.plataforma.web.clientes.ClienteConCircuito;
+import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
 import bo.aportaya.plataforma.web.clientes.CredencialDeServicio;
 import java.math.BigDecimal;
 import java.util.Map;
@@ -62,7 +64,7 @@ public class HechosPorHttp implements HechosDeOtrosServicios {
         this.tokens = new TokensDeInvitacionPorHttp(identidad);
         this.etapas = new EtapasPorHttp(this.transparencia, servicio, maximoPorConsulta);
         this.servicio = servicio;
-        this.personas = new PersonasPorHttp(this.identidad);
+        this.personas = new PersonasPorHttp(this.identidad, servicio);
     }
 
     /** Con los parametros del plan de resiliencia: la usan las pruebas del adaptador. */

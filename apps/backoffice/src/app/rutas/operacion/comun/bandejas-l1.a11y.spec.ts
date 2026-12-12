@@ -8,14 +8,12 @@ import { PantallaDeCierres } from '../cierres/pantalla-de-cierres'
 import { PantallaDeConciliaciones } from '../custodia/pantalla-de-conciliaciones'
 import { BandejaDeDesembolsos } from '../desembolsos/bandeja-de-desembolsos'
 import { RespuestaAReclamo } from '../reclamos/respuesta-a-reclamo'
-import { BandejaDeRetiros } from '../retiros/bandeja-de-retiros'
 import { ListadoDeReversos } from '../reversos/listado-de-reversos'
 import type { ReclamoEnBandeja } from '../dominio/cu52-reclamos'
 import { configurar, GW, montar, responder } from './bandeja.apoyo'
 
 /** Accesibilidad (axe) de las pantallas nuevas del lote L1, con la página del ejemplo generado del contrato cargada. */
 const CASOS: [string, Type<unknown>, string[], string, string, string][] = [
-  ['retiros', BandejaDeRetiros, ['RETIRO_APROBAR'], '/billetera/retiros', 'nucleo-financiero', 'listarRetirosEnRevision'],
   ['custodia (Tesorería)', PantallaDeConciliaciones, ['AUDITORIA_LEER', 'TESORERIA'], '/custodia/conciliaciones', 'nucleo-financiero', 'listarConciliaciones'],
   ['cierres (Contabilidad)', PantallaDeCierres, ['AUDITORIA_LEER', 'CONTABILIDAD'], '/contabilidad/cierres-diarios', 'nucleo-financiero', 'listarCierresDiarios'],
   ['reversos', ListadoDeReversos, ['AUDITORIA_LEER'], '/contabilidad/reversos', 'nucleo-financiero', 'listarReversos'],

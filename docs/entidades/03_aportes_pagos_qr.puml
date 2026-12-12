@@ -114,7 +114,7 @@ package "Obligacion de Aporte" {
     - id: UUID
     - grupoId: UUID <<null = politica global>>
     - diasGracia: Integer
-    - tipoRecargo: String <<FIJO | PORCENTUAL | DIARIO_COMPUESTO>>
+    - tipoRecargo: String <<FIJO | PORCENTUAL>>
     - valorRecargo: Decimal
     - topeRecargo: Decimal
     - diasParaMoraGrave: Integer
@@ -176,23 +176,13 @@ package "Cobro: QR y ordenes" {
     - expiraEn: DateTime
     - claveIdempotencia: String
     - usuarioPagadorId: UUID <<quien paga la orden; lo fija el servidor desde el token, nunca el cliente (H3.S1.M3)>>
+    - montoComision: Decimal <<la linea de comision de Pasanaku dentro del mismo QR; la cuota que va al pozo es montoExacto - montoComision (H3.S8.M3)>>
+    - cotizacionComisionId: UUID <<referencia logica a la cotizacion de tarifas>>
     --
     + generar(): QRCobro
     + regenerarPorExpiracion(): OrdenCobro
     + anular(motivo)
     + estaVigente(): Boolean
-  }
-
-  class PagoAutomatico {
-    - id: UUID
-    - participanteId: UUID <<el participante de grupos; sin FK entre servicios (regla 98.1); lo valida el servidor contra la sesion (H3.S1.M4)>>
-    - usuarioId: UUID <<quien activo el pago; con su identidad se cobra, nunca la de otro>>
-    - activo: Boolean <<opt-in: nadie paga solo sin haberlo pedido>>
-    - activadoEn: DateTime
-    - actualizadoEn: DateTime
-    --
-    + activar()
-    + desactivar()
   }
 
   class QRCobro {
@@ -728,6 +718,14 @@ entity "obligacion_aporte" as oblig {
   version : INTEGER
 }
 
+entity "preferencia_pago_automatico" as prefpa {
+  * id : UUID <<PK>>
+  --
+  # participante_id : UUID <<FK, UQ>>
+  activo : BOOLEAN
+  actualizado_en : TIMESTAMPTZ
+}
+
 entity "plan_regularizacion" as plan {
   * id : UUID <<PK>>
   --
@@ -770,16 +768,8 @@ entity "orden_cobro" as orden {
   expira_en : TIMESTAMPTZ <<IDX>>
   clave_idempotencia : VARCHAR(80)
   usuario_pagador_id : UUID <<NULL>>
-}
-
-entity "pago_automatico" as pagoauto {
-  * id : UUID <<PK>>
-  --
-  participante_id : UUID <<UQ>>
-  usuario_id : UUID <<IDX>>
-  activo : BOOLEAN
-  activado_en : TIMESTAMPTZ <<NULL>>
-  actualizado_en : TIMESTAMPTZ
+  monto_comision : DECIMAL(14,2) <<CK: >= 0>>
+  cotizacion_comision_id : UUID <<NULL>>
 }
 
 entity "qr_cobro" as qr {
@@ -881,7 +871,7 @@ entity "historial_estado_pago" as histpago {
 entity "historial_estado_webhook" as histwebh {
   * id : UUID <<PK>>
   --
-  # webhook_id : UUID <<FK, IDX>>
+  webhook_id : UUID <<IDX>>
   estado_anterior : VARCHAR(15)
   estado_nuevo : VARCHAR(15)
   error_procesamiento : TEXT <<NULL>>
@@ -985,6 +975,14 @@ entity "webhook_pasarela" as webh {
   clave_idempotencia : VARCHAR(120)
   error_procesamiento : TEXT <<NULL>>
   # pago_id : UUID <<FK, NULL>>
+}
+
+entity "webhook_clave" as webclave {
+  * proveedor_id : UUID <<PK>>
+  * clave_idempotencia : VARCHAR(120) <<PK>>
+  --
+  webhook_id : UUID <<IDX>>
+  recibido_en : TIMESTAMPTZ <<IDX>>
 }
 
 entity "tipo_cambio" as tcambio {

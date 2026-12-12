@@ -72,9 +72,9 @@ OVERRIDES = {
     "obligacion_id": "obligacion_aporte", "obligacion_origen_id": "obligacion_aporte",
     "registro_id": "registro_incumplimiento", "registro_origen_id": "registro_incumplimiento",
     "fondo_id": "fondo_garantia", "deuda_id": "deuda_participante",
-    "cobertura_id": "cobertura_incumplimiento", "aval_id": "aval_participante",
+    "cobertura_id": "cobertura_incumplimiento",
     "gestion_id": "gestion_cobranza", "estrategia_id": "estrategia_cobranza",
-    "matriz_id": "matriz_sancion", "politica_cobertura_id": "politica_cobertura",
+    "matriz_id": "matriz_sancion",
     "politica_mora_id": "politica_mora", "politica_sancion_id": "politica_sancion",
     "acuerdo_grupo_id": "acuerdo", "entrega_id": "entrega_fondo",
     "entrega_afectada_id": "entrega_fondo", "asiento_id": "asiento_contable",
@@ -157,8 +157,7 @@ OVERRIDES = {
 }
 # FK por modulo cuando el nombre es ambiguo
 POR_MODULO = {
-    # R-UIF-09 (H4.S3.M4, EJEC-F10): la FK de la solicitud apunta a la constancia LOCAL, no a kyc (98.1.1).
-    ("07", "kyc_reforzado_id"): "diligencia_reforzada_comprobada",
+    # (H5.S1.M3: el override de `kyc_reforzado_id` se fue con la tabla diligencia_reforzada_comprobada.)
     ("03", "proveedor_id"): "proveedor_pago", ("04", "proveedor_id"): "proveedor_pago",
     ("05", "proveedor_id"): "proveedor_mensajeria",
     ("10", "proveedor_id"): "proveedor_pago", ("11", "proveedor_id"): "proveedor_pago",

@@ -35,6 +35,13 @@ public class AvisoDeAccesoDeOperador {
     public static final String TIPO_DEL_EVENTO = "identidad.aviso_de_acceso_solicitado";
     static final String EVENTO_NOTIFICABLE = "ACCESO_DE_OPERADOR_CAMBIADO";
     static final String PLANTILLA = "ACCESO_DE_OPERADOR_CAMBIADO_CORREO";
+    /**
+     * F1.L4.M13: el mismo sobre v1 sirve para avisarle a una persona que alguien intento abrir una cuenta con sus datos
+     * (sin variables en la plantilla: no se repite ningun dato). Un tipo notificable fuera de estos dos se RECHAZA.
+     */
+    static final String EVENTO_ALTA_AJENA = "ALTA_CON_TUS_DATOS_INTENTADA";
+
+    static final String PLANTILLA_ALTA_AJENA = "ALTA_CON_TUS_DATOS_INTENTADA_CORREO";
     static final String CANAL = "CORREO";
     static final String CONSUMIDOR = "notificaciones.aviso_de_acceso";
     /** El proceso del sistema que actua: el consumidor del aviso de acceso (B-06). */
@@ -49,10 +56,18 @@ public class AvisoDeAccesoDeOperador {
      * La carga v1 ya leida. Se valida al construirla: un aviso que no es de esta version, de este evento notificable o
      * de este canal se RECHAZA sin consumir (no se adivina que quiso decir el productor).
      */
-    public record Aviso(String accion, UUID afectadoId, List<UUID> destinatarios, UUID correlacion) {
+    public record Aviso(
+            String accion, UUID afectadoId, List<UUID> destinatarios, UUID correlacion, String eventoNotificable) {
+        public Aviso(String accion, UUID afectadoId, List<UUID> destinatarios, UUID correlacion) {
+            this(accion, afectadoId, destinatarios, correlacion, EVENTO_NOTIFICABLE);
+        }
+
         public Aviso {
             Objects.requireNonNull(afectadoId, "afectadoId");
             Objects.requireNonNull(correlacion, "correlacion");
+            if (!EVENTO_NOTIFICABLE.equals(eventoNotificable) && !EVENTO_ALTA_AJENA.equals(eventoNotificable)) {
+                throw new IllegalArgumentException("evento notificable inesperado: " + eventoNotificable);
+            }
             if (accion == null || !accion.matches("[A-Z][A-Z_]{0,59}")) {
                 throw new IllegalArgumentException("accion invalida");
             }
@@ -74,13 +89,10 @@ public class AvisoDeAccesoDeOperador {
             if (!"1".equals(version)) {
                 throw new IllegalArgumentException("version del aviso no soportada: " + version);
             }
-            if (!EVENTO_NOTIFICABLE.equals(eventoNotificable)) {
-                throw new IllegalArgumentException("evento notificable inesperado: " + eventoNotificable);
-            }
             if (!CANAL.equals(canal)) {
                 throw new IllegalArgumentException("canal inesperado: " + canal);
             }
-            return new Aviso(accion, afectadoId, destinatarios, correlacion);
+            return new Aviso(accion, afectadoId, destinatarios, correlacion, eventoNotificable);
         }
     }
 
@@ -106,9 +118,10 @@ public class AvisoDeAccesoDeOperador {
                 return null;
             }
             return notificaciones
-                    .eventoPorTipo(dsl, EVENTO_NOTIFICABLE)
+                    .eventoPorTipo(dsl, aviso.eventoNotificable())
                     .orElseThrow(() -> new ErrorDeNegocio(
-                            CodigoError.de(80, 1), "El evento " + EVENTO_NOTIFICABLE + " no esta en el catalogo."));
+                            CodigoError.de(80, 1),
+                            "El evento " + aviso.eventoNotificable() + " no esta en el catalogo."));
         });
         if (evento == null) {
             return Resultado.DUPLICADO;
@@ -119,8 +132,10 @@ public class AvisoDeAccesoDeOperador {
                             evento,
                             destinatario,
                             CANAL,
-                            PLANTILLA,
-                            Map.of("accion", legible(aviso.accion())),
+                            EVENTO_ALTA_AJENA.equals(aviso.eventoNotificable()) ? PLANTILLA_ALTA_AJENA : PLANTILLA,
+                            EVENTO_ALTA_AJENA.equals(aviso.eventoNotificable())
+                                    ? Map.of()
+                                    : Map.of("accion", legible(aviso.accion())),
                             true,
                             eventoId + ":" + destinatario),
                     ctx);

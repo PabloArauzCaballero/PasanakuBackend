@@ -1,0 +1,5 @@
+# F2.L1.M02 · base NUEVA desde sql/aplicar.sql + semillas mínimas, 2026-12-10
+siembra 1 rc=0 · cuentas del plan=49 · cuentas 9.x=0
+siembra 2 rc=0 · cuentas del plan=49 · cuentas 9.x=0
+tipos de cobertura empresarial en CHECK: 0
+tablas de respaldo/aval: 0

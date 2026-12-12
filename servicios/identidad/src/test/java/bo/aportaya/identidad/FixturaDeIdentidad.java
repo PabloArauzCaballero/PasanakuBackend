@@ -1,5 +1,10 @@
 package bo.aportaya.identidad;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.OffsetDateTime;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
@@ -19,6 +24,37 @@ final class FixturaDeIdentidad {
     FixturaDeIdentidad(DSLContext dsl) {
         // B-04: en modo barrido la semilla se escribe como el dueno aunque vaya dentro de la transaccion.
         this.dsl = TransaccionesDePrueba.comoDueno(dsl);
+        sembrarParesDeSegregacion();
+    }
+
+    /**
+     * Los pares incompatibles de la semilla REAL ({@code infra/seeders/minimos/10-roles-y-permisos.json}, bloque F1.L4.M11):
+     * la base de prueba no corre las semillas, asi que crea los permisos que los pares nombran y ejecuta el SQL del
+     * bloque tal cual. Re-ejecutable (ON CONFLICT DO NOTHING).
+     */
+    private void sembrarParesDeSegregacion() {
+        try {
+            Path p = Path.of("").toAbsolutePath();
+            while (p != null && !Files.isDirectory(p.resolve("infra/seeders"))) {
+                p = p.getParent();
+            }
+            JsonNode semilla = new ObjectMapper()
+                    .readTree(Files.readString(p.resolve("infra/seeders/minimos/10-roles-y-permisos.json")));
+            for (JsonNode bloque : semilla.get("bloques")) {
+                if (bloque.path("comentario").asText().startsWith("F1.L4.M11")) {
+                    String sql = bloque.get("sql").asText();
+                    java.util.regex.Matcher m = java.util.regex.Pattern.compile("\\('([A-Z_]+)','([A-Z_]+)'")
+                            .matcher(sql);
+                    while (m.find()) {
+                        permisoDelCatalogo(m.group(1), "segregacion", "SEGREGAR");
+                        permisoDelCatalogo(m.group(2), "segregacion", "SEGREGAR");
+                    }
+                    dsl.execute(sql);
+                }
+            }
+        } catch (IOException e) {
+            throw new IllegalStateException("No se pudo leer la semilla de pares incompatibles", e);
+        }
     }
 
     UUID usuario(String telefono) {

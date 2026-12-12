@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.entregas.CU18Test" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-10T17:22:42.451Z" hostname="vm" time="1.759">
+  <properties/>
+  <testcase name="concurrencia: dos transacciones sobre el mismo agregado, una gana y nunca hay doble efecto" classname="bo.aportaya.entregas.CU18Test" time="0.213"/>
+  <testcase name="cuadre: la suma de debitos iguala la de creditos, al centavo" classname="bo.aportaya.entregas.CU18Test" time="0.18"/>
+  <testcase name="compensacion: se fuerza el fallo de cada paso y el sistema queda cuadrado" classname="bo.aportaya.entregas.CU18Test" time="0.224"/>
+  <testcase name="Dado un usuario verificado · Cuando registra una cuenta a su propio nombre · Entonces se guarda numero_cuenta_cifrado y hash_numero_cuenta · Y no existe el número en claro en ninguna columna ni en la bitácora" classname="bo.aportaya.entregas.CU18Test" time="0.228"/>
+  <testcase name="Dado un usuario que registra una cuenta a nombre de otra persona · Cuando envía el formulario · Entonces se rechaza con TITULAR_NO_COINCIDE" classname="bo.aportaya.entregas.CU18Test" time="0.202"/>
+  <testcase name="Dada una cuenta recién verificada · Cuando el usuario intenta retirar dentro de la ventana de enfriamiento · Entonces el retiro se rechaza indicando el tiempo restante" classname="bo.aportaya.entregas.CU18Test" time="0.183"/>
+  <testcase name="Dada una cuenta principal existente · Cuando se designa otra como principal · Entonces solo una queda con es_principal en true" classname="bo.aportaya.entregas.CU18Test" time="0.201"/>
+  <testcase name="evento duplicado y fuera de orden: un solo efecto" classname="bo.aportaya.entregas.CU18Test" time="0.142"/>
+  <testcase name="reintento: la misma clave de idempotencia dos veces devuelve la misma respuesta y un solo efecto" classname="bo.aportaya.entregas.CU18Test" time="0.18"/>
+  <system-out><![CDATA[17:22:42.452 [Test worker] INFO bo.aportaya.entregas.aplicacion.ExigenciaDeStepUp -- Step-up de operadores obligatorio desde 2026-12-15T00:00Z (aportaya.step-up.operadores.exigido-desde)
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

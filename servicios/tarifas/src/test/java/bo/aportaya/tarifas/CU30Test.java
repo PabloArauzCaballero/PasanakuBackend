@@ -74,8 +74,6 @@ class CU30Test extends BaseDeTarifas {
                         "ENTREGA_FONDO",
                         UUID.randomUUID(),
                         bob(base),
-                        Optional.empty(),
-                        Optional.empty(),
                         Optional.empty()),
                 e.ctx()));
     }
@@ -148,8 +146,6 @@ class CU30Test extends BaseDeTarifas {
                         "ENTREGA_FONDO",
                         referencia,
                         bob("6000.00"),
-                        Optional.empty(),
-                        Optional.empty(),
                         Optional.empty()),
                 e.ctx()));
         var b = transaccion.execute(t -> cotizacionCU.cotizar(
@@ -160,8 +156,6 @@ class CU30Test extends BaseDeTarifas {
                         "ENTREGA_FONDO",
                         referencia,
                         bob("6000.00"),
-                        Optional.empty(),
-                        Optional.empty(),
                         Optional.empty()),
                 e.ctx()));
 
@@ -234,8 +228,6 @@ class CU30Test extends BaseDeTarifas {
                                 "ENTREGA_FONDO",
                                 UUID.randomUUID(),
                                 bob("100.00"),
-                                Optional.empty(),
-                                Optional.empty(),
                                 Optional.empty()),
                         ctx)))
                 .isInstanceOf(ErrorDeNegocio.class)

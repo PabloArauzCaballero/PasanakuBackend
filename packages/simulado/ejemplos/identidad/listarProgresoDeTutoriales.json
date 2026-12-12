@@ -1,0 +1,53 @@
+{
+  "servicio": "identidad",
+  "operacion": "listarProgresoDeTutoriales",
+  "metodo": "get",
+  "ruta": "/identidad/tutoriales/progreso",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": [
+        {
+          "tutorialId": "s",
+          "version": "version",
+          "estado": "pendiente",
+          "pasoId": "pasoId",
+          "indice": 0,
+          "iniciadoEn": "2026-01-15T10:30:00Z",
+          "terminadoEn": "2026-01-15T10:30:00Z",
+          "ultimaInteraccion": "2026-01-15T10:30:00Z",
+          "repeticiones": 0
+        }
+      ]
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": []
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": [
+        {
+          "tutorialId": "s",
+          "version": "version",
+          "estado": "pendiente",
+          "pasoId": "pasoId",
+          "indice": 0,
+          "iniciadoEn": "2026-01-15T10:30:00Z",
+          "terminadoEn": "2026-01-15T10:30:00Z",
+          "ultimaInteraccion": "2026-01-15T10:30:00Z",
+          "repeticiones": 0
+        }
+      ]
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU01-03",
+        "mensaje": "Cuenta ya existe",
+        "detalle": {},
+        "trazaId": "traza-listarProgresoDeTutoriales-rechazo"
+      }
+    }
+  }
+}

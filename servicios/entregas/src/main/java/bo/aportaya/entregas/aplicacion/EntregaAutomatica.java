@@ -11,8 +11,6 @@ import java.util.Set;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.ObjectProvider;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
@@ -35,6 +33,11 @@ import org.springframework.stereotype.Service;
  * <p>No toca el fondo del grupo (eso espera a L-01): si falta plata, la entrega queda bloqueada con la deuda
  * conservada, como cuando se pide a mano. <b>El metodo de desembolso es DECISION_REQUIRED</b>: lo da el puerto
  * {@link MetodoDeDesembolso}; si todavia no hay metodo, la saga espera y no fondea. Todo esto esta apagado por omision.
+ *
+ * <p>H3.S2.M1 (supuesto a confirmar con Pablo): con el pozo FONDEADO la saga sigue SOLA con la autorizacion y la orden
+ * de desembolso ({@link DesembolsoAutomatico}, actor SISTEMA con las barreras de dinero intactas). Si todavia no hay
+ * cuenta apta, la saga espera y el barrido la retoma; si el recaudo dejo de estar completo, no avanza. La acreditacion
+ * es del aviso firmado del proveedor, no de esta saga.
  */
 @Service
 @ConditionalOnProperty(name = "aportaya.entrega-automatica.habilitada", havingValue = "true")
@@ -46,13 +49,16 @@ public class EntregaAutomatica {
     private static final Set<CodigoError> REINTENTABLES = Set.of(CodigoError.de(22, 6), CodigoError.de(22, 9));
 
     public enum Resultado {
-        FONDEADO,
+        /** Fondeada, autorizada y con la orden de desembolso enviada (o ya enviada antes). */
+        ORDENADA,
         CON_PENDIENTE,
+        /** Fondeada, pero la orden espera: cuenta destino no apta, medida vigente, proveedor o validacion pendiente. */
+        ESPERA_DESTINO,
+        /** Fondeada, pero aportes informa que el recaudo ya no esta completo: no se ordena el pago. */
+        SIN_RECAUDO,
         ESPERA_TURNO,
         ESPERA_APORTES,
         ESPERA_METODO,
-        /** H3.S2.M1: fondeada, pero la orden de desembolso todavia no se puede emitir; la saga reintenta. */
-        ESPERA_DESEMBOLSO,
         RECHAZADO,
         SIN_PENDIENTE,
         DUPLICADO
@@ -65,26 +71,19 @@ public class EntregaAutomatica {
     private final CU22EntregarPozoCompleto pozo;
     private final Reloj reloj;
     private final MetodoDeDesembolso metodos;
-    private final ObjectProvider<DesembolsoAutomatico> desembolso;
+    private final DesembolsoAutomatico desembolso;
 
-    @Autowired
     public EntregaAutomatica(
             PasosDeEntregaAutomatica pasos,
             CU22EntregarPozoCompleto pozo,
             Reloj reloj,
             MetodoDeDesembolso metodos,
-            ObjectProvider<DesembolsoAutomatico> desembolso) {
+            DesembolsoAutomatico desembolso) {
         this.pasos = pasos;
         this.pozo = pozo;
         this.reloj = reloj;
         this.metodos = metodos;
         this.desembolso = desembolso;
-    }
-
-    /** Sin el desembolso automatico (las pruebas del fondeo): la saga termina en el fondeo, como antes de H3.S2.M1. */
-    public EntregaAutomatica(
-            PasosDeEntregaAutomatica pasos, CU22EntregarPozoCompleto pozo, Reloj reloj, MetodoDeDesembolso metodos) {
-        this(pasos, pozo, reloj, metodos, null);
     }
 
     public Resultado recibir(PeriodoRecaudado aviso) {
@@ -134,23 +133,16 @@ public class EntregaAutomatica {
                             "fondeo-auto-" + periodoId),
                     PasosDeEntregaAutomatica.contexto(correlacion));
             boolean completo = "FONDEADO".equals(salida.estadoDelFondeo());
-            // H3.S2.M1: con el pozo completo, el sistema autoriza y emite la orden SIN persona. Si todavia no esta
-            // listo (cuenta,
-            // enfriamiento, medida, proveedor), la saga sigue INICIADA y el barrido reintenta: nunca se cierra sin la
-            // orden.
-            var siguiente = completo && desembolso != null ? desembolso.getIfAvailable() : null;
-            if (siguiente != null
-                    && siguiente.disparar(salida.entregaId(), correlacion) != DesembolsoAutomatico.Resultado.EMITIDA) {
-                pasos.postergar(periodoId, correlacion);
-                return Resultado.ESPERA_DESEMBOLSO;
-            }
-            pasos.cerrar(periodoId, completo ? "COMPLETADA" : "EN_CURSO", completo ? 2 : 1, correlacion);
             BITACORA.info(
                     "entrega automatica del periodo {}: entrega {} {}",
                     periodoId,
                     salida.entregaId(),
                     salida.estadoDelFondeo());
-            return completo ? Resultado.FONDEADO : Resultado.CON_PENDIENTE;
+            if (!completo) {
+                pasos.cerrar(periodoId, "EN_CURSO", 1, correlacion);
+                return Resultado.CON_PENDIENTE;
+            }
+            return desembolsar(salida.entregaId(), periodoId, metodo.get(), correlacion);
         } catch (ErrorDeNegocio e) {
             if (REINTENTABLES.contains(e.codigo())) {
                 pasos.postergar(periodoId, correlacion);
@@ -168,7 +160,7 @@ public class EntregaAutomatica {
         for (UUID periodoId : pasos.iniciadas(antesDe, limite)) {
             try {
                 var r = avanzar(periodoId);
-                if (r == Resultado.FONDEADO || r == Resultado.CON_PENDIENTE) {
+                if (r == Resultado.ORDENADA || r == Resultado.CON_PENDIENTE) {
                     avanzadas++;
                 }
             } catch (RuntimeException e) {
@@ -177,6 +169,30 @@ public class EntregaAutomatica {
             }
         }
         return avanzadas;
+    }
+
+    /** Lo que sigue al fondeo completo: autorizar y ordenar el pago por sistema (H3.S2.M1). */
+    private Resultado desembolsar(UUID entregaId, UUID periodoId, String metodo, String correlacion) {
+        return switch (desembolso.avanzar(entregaId, periodoId, metodo, correlacion)) {
+            case ORDENADA, YA_ORDENADA -> {
+                pasos.cerrar(periodoId, "COMPLETADA", 4, correlacion);
+                yield Resultado.ORDENADA;
+            }
+            case SIN_RECAUDO -> {
+                // No avanza: un aviso nuevo de aportes (recaudo otra vez completo) reabre la saga.
+                pasos.cerrar(periodoId, "EN_CURSO", 3, correlacion);
+                yield Resultado.SIN_RECAUDO;
+            }
+            case ESPERA_APORTES -> {
+                pasos.postergar(periodoId, correlacion);
+                yield Resultado.ESPERA_APORTES;
+            }
+            case ESPERA_DESTINO, ESPERA_PROVEEDOR, ESPERA_MEDIDA, ESPERA_VALIDACION -> {
+                pasos.postergar(periodoId, correlacion);
+                yield Resultado.ESPERA_DESTINO;
+            }
+            case RECHAZADO -> rechazar(periodoId, correlacion, "el desembolso automatico no cumple las condiciones");
+        };
     }
 
     private Resultado rechazar(UUID periodoId, String correlacion, String motivo) {

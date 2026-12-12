@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.garantia.CUSolvenciaPeriodicaTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-10T01:55:30.771Z" hostname="vm" time="8.644">
+  <properties/>
+  <testcase name="limite · saldo igual al umbral no alerta; cero alerta; la segunda vuelta del mismo dia no repite el aviso; un fondo cerrado no se vigila" classname="bo.aportaya.garantia.CUSolvenciaPeriodicaTest" time="1.473"/>
+  <testcase name="correcto · el fondo bajo el umbral (499.99) publica un aviso con el faltante 0.01; el solvente (800.00) no publica nada" classname="bo.aportaya.garantia.CUSolvenciaPeriodicaTest" time="0.306"/>
+  <testcase name="invalido · mayor que no responde = no verificable (nunca solvente ni alerta); mayor que explota en un fondo no frena a los demas" classname="bo.aportaya.garantia.CUSolvenciaPeriodicaTest" time="0.336"/>
+  <system-out><![CDATA[01:55:30.867 [Test worker] INFO org.testcontainers.images.PullPolicy -- Image pull policy will be performed by: DefaultPullPolicy()
+01:55:30.871 [Test worker] INFO org.testcontainers.utility.ImageNameSubstitutor -- Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+01:55:30.904 [Test worker] INFO org.testcontainers.DockerClientFactory -- Testcontainers version: 1.21.4
+01:55:31.177 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Loaded org.testcontainers.dockerclient.UnixSocketClientProviderStrategy from ~/.testcontainers.properties, will try it first
+01:55:31.697 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Found Docker environment with local Unix socket (unix:///var/run/docker.sock)
+01:55:31.700 [Test worker] INFO org.testcontainers.DockerClientFactory -- Docker host IP address is localhost
+01:55:31.721 [Test worker] INFO org.testcontainers.DockerClientFactory -- Connected to docker: 
+  Server Version: 29.9.3
+  API Version: 1.56
+  Operating System: Ubuntu 24.04.5 LTS
+  Total Memory: 16087 MB
+01:55:31.874 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Creating container for image: testcontainers/ryuk:0.12.0
+01:55:31.883 [Test worker] INFO org.testcontainers.utility.RegistryAuthLocator -- Failure when attempting to lookup auth config. Please ignore if you don't have images in an authenticated registry. Details: (dockerImageName: testcontainers/ryuk:0.12.0, configFile: /root/.docker/config.json, configEnv: DOCKER_AUTH_CONFIG). Falling back to docker-java default behaviour. Exception message: Status 404: No config supplied. Checked in order: /root/.docker/config.json (file not found), DOCKER_AUTH_CONFIG (not set)
+01:55:32.045 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 is starting: 7f460670c85f6904ae2211c171258b5731c3d0d72378f3f1d2870bc059f2a42a
+01:55:32.352 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 started in PT0.477651078S
+01:55:32.359 [Test worker] INFO org.testcontainers.utility.RyukResourceReaper -- Ryuk started - will monitor and terminate Testcontainers containers on JVM exit
+01:55:32.359 [Test worker] INFO org.testcontainers.DockerClientFactory -- Checking the system...
+01:55:32.360 [Test worker] INFO org.testcontainers.DockerClientFactory -- ✔︎ Docker server version should be at least 1.6.0
+01:55:32.361 [Test worker] INFO tc.postgres:16 -- Creating container for image: postgres:16
+01:55:32.696 [Test worker] INFO tc.postgres:16 -- Container postgres:16 is starting: f9d8b8370d4309e8ab4569bece2ca5c7935cd2a7e0097416a4efc42fe80f81f6
+01:55:33.650 [Test worker] INFO tc.postgres:16 -- Container postgres:16 started in PT1.288679954S
+01:55:33.651 [Test worker] INFO tc.postgres:16 -- Container is started (JDBC URL: jdbc:postgresql://localhost:32784/pasanaku?loggerLevel=OFF)
+01:55:37.333 [Test worker] INFO org.jooq.Constants -- 
+                                      
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@  @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@  @@  @@    @@@@@@@@@@
+@@@@@@@@@@  @@@@  @@  @@    @@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@    @@  @@  @@@@  @@@@@@@@@@
+@@@@@@@@@@    @@  @@  @@@@  @@@@@@@@@@
+@@@@@@@@@@        @@  @  @  @@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@  @@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@  Thank you for using jOOQ 3.20.5 (Build date: 2025-06-11T08:25:54Z)
+                                      
+01:55:37.335 [Test worker] INFO org.jooq.Constants -- 
+
+jOOQ tip of the day: Just like in SQL, a Condition is just a Field<Boolean>, so you can use conditions wherever you can use fields, e.g. in SELECT, GROUP BY, ORDER BY, etc.: https://blog.jooq.org/a-condition-is-a-field/
+
+01:55:37.599 [Test worker] WARN org.jooq.impl.DefaultExecuteContext.logVersionSupport -- Version mismatch         : Database version is older than what dialect POSTGRES supports: 16.16 (Debian 16.16-1.pgdg13+1). Consider https://www.jooq.org/download/support-matrix to see what jOOQ version and edition supports which RDBMS versions.
+01:55:38.466 [Test worker] WARN bo.aportaya.garantia.aplicacion.EvaluarSolvenciaDelFondo -- F3.S3.M7 · ALERTA de solvencia del fondo: grupo=828dfa43-a39d-457f-9aa7-86c8288711a6 bajo el umbral
+01:55:38.583 [Test worker] WARN bo.aportaya.garantia.aplicacion.EvaluarSolvenciaDelFondo -- F3.S3.M7 · ALERTA de solvencia del fondo: grupo=828dfa43-a39d-457f-9aa7-86c8288711a6 bajo el umbral
+01:55:38.966 [Test worker] WARN bo.aportaya.garantia.aplicacion.EvaluarSolvenciaDelFondo -- F3.S3.M7 · solvencia del fondo no verificable: grupo=72026e4c-6739-4bed-a714-b9c5d44da5e6
+01:55:38.966 [Test worker] WARN bo.aportaya.garantia.aplicacion.EvaluarSolvenciaDelFondo -- F3.S3.M7 · solvencia del fondo no verificable: grupo=828dfa43-a39d-457f-9aa7-86c8288711a6
+01:55:38.967 [Test worker] WARN bo.aportaya.garantia.aplicacion.EvaluarSolvenciaDelFondo -- F3.S3.M7 · ALERTA de solvencia del fondo: grupo=3fae41e1-239e-4cb9-b09e-b3ea4277e954 bajo el umbral
+01:55:39.313 [Test worker] WARN bo.aportaya.garantia.aplicacion.SolvenciaPeriodicaDeLosFondos -- F3.S3.M7 · no se pudo evaluar el fondo 3dc12cf2-91c4-4b07-a3ae-1e1054a4f63d: IllegalStateException
+01:55:39.313 [Test worker] WARN bo.aportaya.garantia.aplicacion.EvaluarSolvenciaDelFondo -- F3.S3.M7 · solvencia del fondo no verificable: grupo=72026e4c-6739-4bed-a714-b9c5d44da5e6
+01:55:39.313 [Test worker] WARN bo.aportaya.garantia.aplicacion.EvaluarSolvenciaDelFondo -- F3.S3.M7 · solvencia del fondo no verificable: grupo=828dfa43-a39d-457f-9aa7-86c8288711a6
+01:55:39.315 [Test worker] WARN bo.aportaya.garantia.aplicacion.EvaluarSolvenciaDelFondo -- F3.S3.M7 · solvencia del fondo no verificable: grupo=3fae41e1-239e-4cb9-b09e-b3ea4277e954
+01:55:39.315 [Test worker] WARN bo.aportaya.garantia.aplicacion.EvaluarSolvenciaDelFondo -- F3.S3.M7 · solvencia del fondo no verificable: grupo=09b8a72e-32e9-416d-a578-022d8aff4718
+01:55:39.315 [Test worker] WARN bo.aportaya.garantia.aplicacion.EvaluarSolvenciaDelFondo -- F3.S3.M7 · solvencia del fondo no verificable: grupo=388a74f8-64a7-4805-9282-bcbaef15432e
+01:55:39.315 [Test worker] WARN bo.aportaya.garantia.aplicacion.EvaluarSolvenciaDelFondo -- F3.S3.M7 · ALERTA de solvencia del fondo: grupo=6170b070-c2bb-4000-8ea4-7f0aec898843 bajo el umbral
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

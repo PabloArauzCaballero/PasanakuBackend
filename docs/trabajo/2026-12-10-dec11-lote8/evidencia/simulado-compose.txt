@@ -1,0 +1,9 @@
+$ yarn workspace @aportaya/simulado test:front
+ Test Files  7 passed (7)
+      Tests  576 passed (576)
+$ python3 -I scripts/test_generar_compose.py
+----------------------------------------------------------------------
+Ran 10 tests in 0.209s
+
+OK
+$ yarn workspace @aportaya/simulado typecheck && lint

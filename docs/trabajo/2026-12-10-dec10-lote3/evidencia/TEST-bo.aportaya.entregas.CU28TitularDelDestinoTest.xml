@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.entregas.CU28TitularDelDestinoTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-10T17:22:54.657Z" hostname="vm" time="2.044">
+  <properties/>
+  <testcase name="rls · INVALIDO · aunque el servidor fallara, la BASE rechaza la orden a una cuenta ajena (R-DES-02)" classname="bo.aportaya.entregas.CU28TitularDelDestinoTest" time="0.382"/>
+  <testcase name="rls · LIMITE · grupos todavia no confirmo el usuario del titular: AP-CU28-13 (falla cerrado)" classname="bo.aportaya.entregas.CU28TitularDelDestinoTest" time="0.443"/>
+  <testcase name="rls · INVALIDO · el emisor manda el pozo a SU cuenta verificada: AP-CU28-12 y ninguna orden" classname="bo.aportaya.entregas.CU28TitularDelDestinoTest" time="0.466"/>
+  <testcase name="rls · LIMITE · el titular de la replica ya no es el beneficiario de la entrega: AP-CU28-13" classname="bo.aportaya.entregas.CU28TitularDelDestinoTest" time="0.374"/>
+  <testcase name="rls · CORRECTO · a la cuenta verificada del beneficiario: la orden sale por el neto" classname="bo.aportaya.entregas.CU28TitularDelDestinoTest" time="0.376"/>
+  <system-out><![CDATA[17:22:54.657 [Test worker] INFO bo.aportaya.entregas.aplicacion.ExigenciaDeStepUp -- Step-up de operadores obligatorio desde 2026-12-15T00:00Z (aportaya.step-up.operadores.exigido-desde)
+17:22:54.781 [Test worker] INFO bo.aportaya.entregas.aplicacion.CU22LiquidarEntrega -- CU-22 · Entrega autorizada: entrega=73835105-102f-4b76-be69-295b4d06e8a3, operador=1ffad6a7-a25b-49f8-8dc2-b61e1f04a3a7
+17:22:55.200 [Test worker] INFO bo.aportaya.entregas.aplicacion.CU22LiquidarEntrega -- CU-22 · Entrega autorizada: entrega=9e94ed6e-87d5-4ad6-b226-075b710b501b, operador=7d034644-1153-4f90-9ed9-fe8fccb4c061
+17:22:55.653 [Test worker] INFO bo.aportaya.entregas.aplicacion.CU22LiquidarEntrega -- CU-22 · Entrega autorizada: entrega=b4a909ce-239c-47f5-a067-b45399fdb6fe, operador=1a2c869d-0504-411a-b2ca-47786298915c
+17:22:56.096 [Test worker] INFO bo.aportaya.entregas.aplicacion.CU22LiquidarEntrega -- CU-22 · Entrega autorizada: entrega=4d553c65-2f1e-49b4-9e52-4969fe95a111, operador=2b0777a1-f2cf-4d0d-8080-4cf89bfb49b4
+17:22:56.467 [Test worker] INFO bo.aportaya.entregas.aplicacion.CU22LiquidarEntrega -- CU-22 · Entrega autorizada: entrega=06aaa81c-a8c4-4e38-8034-d1ce9089a97a, operador=27ee5f5b-2f7e-4251-948c-a8182a78c63c
+17:22:56.511 [Test worker] INFO bo.aportaya.entregas.aplicacion.CU28EmitirDesembolso -- CU-28 · Orden de desembolso emitida: orden=79081b6f-5809-4bb2-87fd-772e7daa84a9, entrega=06aaa81c-a8c4-4e38-8034-d1ce9089a97a
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

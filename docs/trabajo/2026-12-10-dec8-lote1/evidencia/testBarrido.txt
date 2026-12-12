@@ -1,0 +1,1 @@
+./gradlew testBarrido -q (Postgres 16 en 5433, sql/aplicar.sql aplicado) -> rc=0

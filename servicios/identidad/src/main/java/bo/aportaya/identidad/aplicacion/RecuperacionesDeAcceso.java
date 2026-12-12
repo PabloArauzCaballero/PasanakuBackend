@@ -6,6 +6,7 @@ import bo.aportaya.identidad.infraestructura.RecuperacionesRepositorio;
 import bo.aportaya.identidad.web.generado.modelo.SalidaRecuperaciones;
 import bo.aportaya.identidad.web.generado.modelo.SolicitudDeRecuperacion;
 import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.datos.RastroDeLectura;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
@@ -104,12 +105,32 @@ public class RecuperacionesDeAcceso {
         });
     }
 
-    @Transactional(readOnly = true)
+    /** D9 (H7.S5.M2 fila 11): una fila de rastro por titular listado, misma transaccion; sin origen no se lee. */
+    @Transactional
     public SalidaRecuperaciones listar(
-            String estado, Integer limite, OffsetDateTime antesDe, UUID antesDeId, ContextoSesion ctx) {
+            String estado,
+            Integer limite,
+            OffsetDateTime antesDe,
+            UUID antesDeId,
+            ContextoSesion ctx,
+            String ipOrigen) {
         int tope = limite == null ? limitePorOmision : Math.max(1, Math.min(limite, limiteMaximo));
-        List<SolicitudDeRecuperacion> filas =
-                datos.conContexto(ctx, dsl -> solicitudes.listar(dsl, estado, tope + 1, antesDe, antesDeId));
+        OffsetDateTime ahora = ahora();
+        List<SolicitudDeRecuperacion> filas = datos.conContexto(ctx, dsl -> {
+            List<SolicitudDeRecuperacion> leidas = solicitudes.listar(dsl, estado, tope + 1, antesDe, antesDeId);
+            leidas.stream()
+                    .map(SolicitudDeRecuperacion::getUsuarioId)
+                    .distinct()
+                    .forEach(persona -> RastroDeLectura.registrar(
+                            dsl,
+                            ctx.usuarioId(),
+                            persona,
+                            "FICHA_PARTICIPANTE",
+                            "CU-09: bandeja de recuperaciones (SEGURIDAD_ACCESO_RESTABLECER)",
+                            ipOrigen,
+                            ahora));
+            return leidas;
+        });
         SalidaRecuperaciones salida = new SalidaRecuperaciones();
         List<SolicitudDeRecuperacion> pagina = filas.size() > tope ? filas.subList(0, tope) : filas;
         salida.setItems(pagina);

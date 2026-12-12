@@ -1,10 +1,8 @@
 package bo.aportaya.nucleofinanciero;
 
 import bo.aportaya.nucleofinanciero.aplicacion.AporteCobrado;
-import bo.aportaya.nucleofinanciero.aplicacion.AsientoDelCobroPorQr;
 import bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsumoDeAportes;
-import bo.aportaya.nucleofinanciero.dominio.puertos.CuentasLogicas;
 import bo.aportaya.nucleofinanciero.infraestructura.AsientoRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaContableRepositorio;
@@ -51,30 +49,21 @@ abstract class BaseDeAportes extends BaseDeBilletera {
 
     /** El consumidor armado a mano, con el libro y el mapeo que se le pasen (un libro que falla a mitad, un plan en USD). */
     protected static ConsumoDeAportes armar(LibroDeBilletera libro, Map<String, String> mapeo) {
-        var cu24 = new CU24RegistrarAsiento(
-                new CuentaContableRepositorio(),
-                new AsientoRepositorio(),
-                new Outbox("nucleo_financiero"),
-                Reloj.delSistema());
-        CuentasLogicas logicas = (logica, moneda) -> Optional.ofNullable(mapeo.get(logica + "." + moneda.name()));
         return new ConsumoDeAportes(
                 new Datos(dsl),
                 new DestinoRepositorio(),
                 new CuentaBilleteraRepositorio(),
                 libro,
-                cu24,
-                logicas,
+                new CU24RegistrarAsiento(
+                        new CuentaContableRepositorio(),
+                        new AsientoRepositorio(),
+                        new Outbox("nucleo_financiero"),
+                        Reloj.delSistema()),
+                (logica, moneda) -> Optional.ofNullable(mapeo.get(logica + "." + moneda.name())),
                 new CuentasDeSistemaRepositorio(),
                 new Outbox("nucleo_financiero"),
                 Reloj.delSistema(),
-                new AsientoDelCobroPorQr(
-                        cu24,
-                        new CuentaBilleteraRepositorio(),
-                        new CuentaContableRepositorio(),
-                        logicas,
-                        libro,
-                        Reloj.delSistema(),
-                        puente));
+                puente);
     }
 
     /** Todo lo que un aporte necesita: el participante con su billetera, la obligacion real y la billetera de SU grupo. */

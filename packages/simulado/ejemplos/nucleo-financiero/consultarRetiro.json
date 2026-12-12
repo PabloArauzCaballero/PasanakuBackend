@@ -24,10 +24,8 @@
           "moneda": "BOB"
         },
         "mfaVerificado": true,
-        "requiereDobleAprobacion": true,
         "solicitadaEn": "2026-01-15T10:30:00Z",
         "ventanaEnfriamientoHasta": "2026-01-15T10:30:00Z",
-        "aprobadaPor": "748bdec2-78cb-4546-8c40-0b84ed57b408",
         "destino": {
           "tipo": "tipo",
           "entidadFinanciera": "entidadFinanciera",
@@ -38,8 +36,7 @@
           "ultimoCambioEn": "2026-01-15T10:30:00Z",
           "bloqueadoHasta": "2026-01-15T10:30:00Z",
           "enfriamiento": "VIGENTE"
-        },
-        "puedeDecidir": true
+        }
       }
     },
     "vacio": {
@@ -62,10 +59,8 @@
           "moneda": "BOB"
         },
         "mfaVerificado": false,
-        "requiereDobleAprobacion": false,
         "solicitadaEn": "2026-01-15T10:30:00Z",
         "ventanaEnfriamientoHasta": "2026-01-15T10:30:00Z",
-        "aprobadaPor": "748bdec2-78cb-4546-8c40-0b84ed57b408",
         "destino": {
           "tipo": "tipo",
           "entidadFinanciera": "entidadFinanciera",
@@ -76,8 +71,7 @@
           "ultimoCambioEn": "2026-01-15T10:30:00Z",
           "bloqueadoHasta": "2026-01-15T10:30:00Z",
           "enfriamiento": "VIGENTE"
-        },
-        "puedeDecidir": false
+        }
       }
     },
     "adverso": {
@@ -100,10 +94,8 @@
           "moneda": "BOB"
         },
         "mfaVerificado": true,
-        "requiereDobleAprobacion": true,
         "solicitadaEn": "2026-01-15T10:30:00Z",
         "ventanaEnfriamientoHasta": "2026-01-15T10:30:00Z",
-        "aprobadaPor": "748bdec2-78cb-4546-8c40-0b84ed57b408",
         "destino": {
           "tipo": "tipo",
           "entidadFinanciera": "entidadFinanciera",
@@ -114,8 +106,7 @@
           "ultimoCambioEn": "2026-01-15T10:30:00Z",
           "bloqueadoHasta": "2026-01-15T10:30:00Z",
           "enfriamiento": "VIGENTE"
-        },
-        "puedeDecidir": true
+        }
       }
     },
     "rechazo": {

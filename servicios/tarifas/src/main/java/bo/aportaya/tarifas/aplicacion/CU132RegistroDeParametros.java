@@ -35,6 +35,7 @@ public class CU132RegistroDeParametros {
     private static final CodigoError MISMA_PERSONA = CodigoError.de(132, 3);
     private static final CodigoError YA_RESUELTA = CodigoError.de(132, 4);
     private static final CodigoError REINTENTO_DISTINTO = CodigoError.de(132, 5);
+    private static final CodigoError SIN_CARGAR = CodigoError.de(132, 6);
 
     private final Datos datos;
     private final ParametroRepositorio parametros;
@@ -87,6 +88,26 @@ public class CU132RegistroDeParametros {
         });
     }
 
+    /**
+     * Lo que leen {@code garantia} y {@code entregas} (F3.S8.M2): las versiones APROBADAS y en vigor de un parametro,
+     * una por nivel. Sin ninguna NO responde vacio: falla con el codigo que falta, para que quien lo usa falle cerrado
+     * y nombre lo que hay que cargar (AP-CU132-06).
+     */
+    @Transactional(readOnly = true)
+    public List<VersionDelParametro> vigentesDe(String codigo, ContextoSesion ctx) {
+        return catalogo(ctx).stream()
+                .filter(e -> e.parametro().catalogo().codigo().equals(codigo))
+                .findFirst()
+                .map(e -> {
+                    if (e.vigentes().isEmpty()) {
+                        throw new ErrorDeNegocio(
+                                SIN_CARGAR, "El parámetro " + codigo + " no tiene una versión aprobada en vigor.");
+                    }
+                    return e.vigentes();
+                })
+                .orElseThrow(() -> new ErrorDeNegocio(INEXISTENTE, "Ese parámetro no está en el catálogo."));
+    }
+
     /** Historial inmutable del parametro: incluye propuestas, aprobadas y rechazadas. */
     @Transactional(readOnly = true)
     public List<VersionDelParametro> historial(String codigo, ContextoSesion ctx) {
@@ -122,7 +143,20 @@ public class CU132RegistroDeParametros {
                     ctx.usuarioId(),
                     ahora,
                     clave);
-            Optional<UUID> id = parametros.proponer(dsl, nueva);
+            Optional<UUID> id;
+            try {
+                id = parametros.proponer(dsl, nueva);
+            } catch (org.jooq.exception.DataAccessException e) {
+                // D34 (R-GRP-22): la cota legal del recargo (3 % mensual; tope no mayor que la cuota) vive en la base y
+                // se
+                // contesta aca con su motivo, no como un 500. Cualquier otro error de la base sigue su camino.
+                if (String.valueOf(e.getMessage()).contains("R-GRP-22")) {
+                    throw new ErrorDeNegocio(
+                            INCOHERENTE,
+                            "Ese valor pasa la cota legal del recargo por mora (3 % mensual; el tope no puede superar la cuota).");
+                }
+                throw e;
+            }
             if (id.isPresent()) {
                 return parametros.version(dsl, id.get()).orElseThrow();
             }

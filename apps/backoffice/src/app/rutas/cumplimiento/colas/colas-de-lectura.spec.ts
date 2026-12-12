@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import { By } from '@angular/platform-browser'
-import { aCsv } from '@aportaya/ui/exportar-listado/exportar'
 import { ExportarListado } from '@aportaya/ui/exportar-listado/exportar-listado'
 import type { Bandeja } from '../compartido/bandeja-por-cursor'
 import { asentar, bandejaDe, filasDe, GW, montar, rechazar, textoDe } from '../compartido/pruebas.apoyo'
@@ -55,15 +54,15 @@ describe('PantallaDeActas · CU-94 listarActasDeComite', () => {
 
 describe('PantallaDeEventos · CU-54 listarEventosDeRiesgo', () => {
   const URL = `${GW}/cumplimiento/riesgos/eventos`
-  it('correcto: pérdidas con su moneda vía ap-monto (también en el archivo); el estado viaja al servidor', async () => {
+  it('correcto: pérdidas con su moneda vía ap-monto (sin descarga en el navegador); el estado viaja al servidor', async () => {
     const { fixture, http } = montar(PantallaDeEventos, ['AUDITORIA_LEER', 'exportar:cumplimiento-colas'], 'RESPONSABLE_RIESGOS')
     http.expectOne((r) => r.url === URL).flush({ items: [EVENTO] })
     await asentar(fixture)
     const pantalla = fixture.componentInstance as unknown as { celda: (e: typeof EVENTO, c: string) => unknown }
     expect(pantalla.celda(EVENTO, 'perdidaNeta')).toEqual({ monto: '1000.00', moneda: 'BOB' })
     expect(pantalla.celda(EVENTO, 'estado')).toBe('En análisis')
-    const exportar = fixture.debugElement.query(By.directive(ExportarListado)).componentInstance as ExportarListado<typeof EVENTO>
-    expect(aCsv(exportar.columnas(), exportar.filas())).toContain('1000.00 BOB')
+    // F1.L6.M09: datos de personas; sin descarga en el navegador aunque el rol traiga `exportar:*`.
+    expect(fixture.debugElement.query(By.directive(ExportarListado))).toBeNull()
     bandejaDe<Bandeja<typeof EVENTO>>(fixture).filtrar('estados', 'CERRADO')
     const pedido = http.expectOne((r) => r.url === URL)
     expect(pedido.request.params.getAll('estados')).toEqual(['CERRADO'])

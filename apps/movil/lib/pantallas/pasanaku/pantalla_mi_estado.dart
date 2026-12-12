@@ -116,6 +116,12 @@ class PantallaMiEstado extends ConsumerWidget {
                           ref.invalidate(
                             estadoDelParticipanteProvider(participanteId),
                           );
+                          // Con los dos caídos, este es el único aviso (abajo): reintenta todo.
+                          if (restriccion.hasError) {
+                            ref.invalidate(
+                              restriccionVigenteProvider(usuarioId),
+                            );
+                          }
                           _volverAPedirLaCuota(ref);
                         },
                         exito: (e) => TarjetaDeAporte(e: e),
@@ -130,25 +136,32 @@ class PantallaMiEstado extends ConsumerWidget {
                       conReintentoPropio: !estado.hasError,
                     ),
                     const SizedBox(height: Espacio.s2),
-                    EstadoDePantalla(
-                      valor: restriccion,
-                      etiquetaDeCarga: TextosPasanaku.cargando,
-                      mensajeVacio: TextosPasanaku.sinRestriccion,
-                      reintentar: () =>
-                          ref.invalidate(restriccionVigenteProvider(usuarioId)),
-                      exito: (r) => AvisoDeRestriccion(
-                        vigente: r.vigente,
-                        accion: _pagarParaLevantar(context, cuotaAbierta),
-                        // Garantía 1.5.0: lo que la levanta viene por moneda, cada suma con la
-                        // suya; nunca se suman monedas distintas (regla 91.1.2). Vacío: no hay
-                        // deudas vivas, y la pantalla no inventa un monto ni una moneda.
-                        montoQueLaLevanta: r.porMoneda.isEmpty
-                            ? null
-                            : r.porMoneda
-                                  .map((d) => _importe(d.monto, d.moneda.value))
-                                  .join(' y '),
+                    // Servicio caído: el estado y la restricción fallan juntos y dos avisos
+                    // idénticos con dos «Volver a intentar» son ruido (H8.S2.M3). Queda el de
+                    // arriba, que reintenta las dos lecturas.
+                    if (!(estado.hasError && restriccion.hasError))
+                      EstadoDePantalla(
+                        valor: restriccion,
+                        etiquetaDeCarga: TextosPasanaku.cargando,
+                        mensajeVacio: TextosPasanaku.sinRestriccion,
+                        reintentar: () => ref.invalidate(
+                          restriccionVigenteProvider(usuarioId),
+                        ),
+                        exito: (r) => AvisoDeRestriccion(
+                          vigente: r.vigente,
+                          accion: _pagarParaLevantar(context, cuotaAbierta),
+                          // Garantía 1.5.0: lo que la levanta viene por moneda, cada suma con la
+                          // suya; nunca se suman monedas distintas (regla 91.1.2). Vacío: no hay
+                          // deudas vivas, y la pantalla no inventa un monto ni una moneda.
+                          montoQueLaLevanta: r.porMoneda.isEmpty
+                              ? null
+                              : r.porMoneda
+                                    .map(
+                                      (d) => _importe(d.monto, d.moneda.value),
+                                    )
+                                    .join(' y '),
+                        ),
                       ),
-                    ),
                     const SizedBox(height: Espacio.s5),
                     AccionesDeGrupo(
                       grupoId: grupoId,

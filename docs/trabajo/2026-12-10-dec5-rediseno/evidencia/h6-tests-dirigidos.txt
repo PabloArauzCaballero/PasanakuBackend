@@ -1,0 +1,26 @@
+Salidas literales de las corridas dirigidas de dec5 (Linux, Flutter 3.44.8). Datos sintéticos.
+$ (packages/diseno_flutter) flutter test test/widget/panel_sorteo_revelado_test.dart
+00:00 +3: All tests passed!
+$ (packages/diseno_flutter) flutter test test/widget/desvanecido_inferior_test.dart
+00:00 +3: All tests passed!
+$ (packages/diseno_flutter) flutter test test/widget/peor_caso_grupos_test.dart
+00:01 +15: All tests passed!
+$ (packages/diseno_flutter) flutter test test/widget/item_pasanaku_test.dart   [con el arreglo]
+00:00 +7: All tests passed!
+   [mutante: sin el arreglo de lib/moleculas/item_pasanaku.dart]
+00:00 +5 -2: Some tests failed.  (límite 360 dp e inválido estado largo)
+$ (apps/movil) flutter test test/pasanaku/turno_con_rueda_test.dart
+00:00 +6: All tests passed!
+$ (apps/movil) flutter test test/pasanaku/crear_grupo_plan_test.dart
+00:04 +7: All tests passed!
+$ (apps/movil) flutter test test/pasanaku/pantalla_crear_grupo_test.dart
+00:03 +9: All tests passed!
+$ (apps/movil) flutter test test/widget/crear_grupo_etapa_test.dart
+00:03 +7: All tests passed!
+$ (apps/movil) flutter test test/widget/pantallas_de_h_tema_y_desborde_test.dart
+00:02 +18: All tests passed!
+$ (apps/movil) flutter test test/unidad/acceso_a_rutas_test.dart test/pasanaku/acciones_de_grupo_test.dart test/a11y
+00:04 +30: All tests passed!
+Capturas: scripts/test_capturas.sh (peorCaso, FASE=dec5): +350 All tests passed, 342 peorCaso, 0 excepciones (registro.tsv).
+Goldens regenerados y mirados: portada (h6-s3-m1 ×2, h10 ×4, h8 ×2), ItemPasanaku (organismos_h4 ×2, moleculas ×2).
+Primera pasada de la suite de la app antes de regenerar la portada h8: +2298 ~1 -2 (solo h8_portada_mfa_oscuro, 360 px · 130 %, diferencia de píxeles esperada).

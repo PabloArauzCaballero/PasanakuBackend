@@ -59,8 +59,10 @@ class CU52MonedaTest extends BaseDeCumplimiento {
 
     private Fila enLaFicha(UUID reclamo) {
         var operador = ContextoSesion.de(
-                UUID.randomUUID(), "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
-        return transaccion.execute(t -> bandeja.ficha(reclamo, operador)).reclamo();
+                fixtura.usuario(), "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
+        return transaccion
+                .execute(t -> bandeja.ficha(reclamo, operador, "10.0.0.8"))
+                .reclamo();
     }
 
     private String monedaGuardada(UUID reclamo) {

@@ -1,0 +1,60 @@
+$ flutter test (apps/movil) test/widget/pantalla_retirar_segundo_factor_test.dart test/widget/pantalla_retirar_test.dart test/widget/pantalla_segundo_factor_test.dart test/contrato test/goldens/dec11_retiro_segundo_factor_visual_test.dart test/capturas/rediseno/inventario_test.dart
+00:00 +0: loading test/widget/pantalla_retirar_segundo_factor_test.dart
+00:00 +0: test/widget/pantalla_retirar_segundo_factor_test.dart: correcto abre el desafío ligado a ESTE retiro, pide el código DESPUÉS, verifica y manda la evidencia con la misma clave
+00:01 +1: test/widget/pantalla_retirar_test.dart: correcto: la cuenta sale enmascarada en tarjeta y el retiro va a su id
+00:01 +2: test/widget/pantalla_retirar_segundo_factor_test.dart: correcto un factor por mensaje dice «te mandamos» y ofrece reenviar
+00:01 +3: test/widget/pantalla_retirar_segundo_factor_test.dart: correcto un factor por mensaje dice «te mandamos» y ofrece reenviar
+00:02 +4: test/widget/pantalla_retirar_segundo_factor_test.dart: correcto un factor por mensaje dice «te mandamos» y ofrece reenviar
+00:02 +5: test/widget/pantalla_retirar_test.dart: inválido: sin cuenta conocida (o si el puerto falla) se pide el identificador
+00:02 +6: test/widget/pantalla_retirar_segundo_factor_test.dart: correcto con TOTP no hay botón de reenvío
+00:02 +7: test/widget/pantalla_retirar_segundo_factor_test.dart: límite el vencimiento se ve y, vencido, ya no se puede escribir
+00:02 +8: test/widget/pantalla_segundo_factor_test.dart: correcto: pide la clave, muestra la semilla una vez, confirma y queda activo
+00:03 +9: test/widget/pantalla_segundo_factor_test.dart: correcto: pide la clave, muestra la semilla una vez, confirma y queda activo
+00:03 +10: test/widget/pantalla_segundo_factor_test.dart: correcto: pide la clave, muestra la semilla una vez, confirma y queda activo
+00:04 +11: test/widget/pantalla_retirar_segundo_factor_test.dart: límite si la persona cambia el monto, el desafío abierto se descarta
+00:04 +12: test/widget/pantalla_segundo_factor_test.dart: límite: un código equivocado se puede reintentar con la misma clave
+00:04 +13: test/widget/pantalla_retirar_segundo_factor_test.dart: límite «Cambiar monto o cuenta» vuelve al formulario sin perder lo escrito
+00:04 +13: test/widget/pantalla_segundo_factor_test.dart: inválido: si ya tiene un factor (AP-CU04-09) lo dice y no ofrece otro
+00:04 +14: test/widget/pantalla_segundo_factor_test.dart: inválido: si ya tiene un factor (AP-CU04-09) lo dice y no ofrece otro
+00:04 +15: test/widget/pantalla_retirar_segundo_factor_test.dart: límite timeout al pedir el retiro: se reintenta con la MISMA evidencia y la MISMA clave, sin otro código
+00:04 +15: test/widget/pantalla_segundo_factor_test.dart: inválido: un enrolamiento que ya no existe (AP-CU04-08) pide empezar de nuevo
+00:04 +16: test/widget/pantalla_retirar_segundo_factor_test.dart: límite timeout al pedir el retiro: se reintenta con la MISMA evidencia y la MISMA clave, sin otro código
+00:05 +17: test/widget/pantalla_retirar_segundo_factor_test.dart: inválido código equivocado: lo dice, no pide el retiro y ofrece otro código
+00:05 +18: test/widget/pantalla_retirar_segundo_factor_test.dart: inválido código equivocado: lo dice, no pide el retiro y ofrece otro código
+00:05 +19: test/widget/pantalla_retirar_segundo_factor_test.dart: inválido código equivocado: lo dice, no pide el retiro y ofrece otro código
+00:05 +20: test/widget/pantalla_retirar_segundo_factor_test.dart: inválido código equivocado: lo dice, no pide el retiro y ofrece otro código
+00:05 +21: test/widget/pantalla_retirar_segundo_factor_test.dart: inválido código equivocado: lo dice, no pide el retiro y ofrece otro código
+00:05 +22: test/widget/pantalla_retirar_segundo_factor_test.dart: inválido desafío agotado o ya usado (AP-CU04-08): pide otro, sin perder el monto
+00:05 +23: test/widget/pantalla_retirar_segundo_factor_test.dart: inválido sin conexión a mitad de la verificación: avisa y deja reintentar el mismo código
+00:06 +24: test/widget/pantalla_retirar_segundo_factor_test.dart: inválido sin conexión a mitad de la verificación: avisa y deja reintentar el mismo código
+00:06 +25: test/contrato/contrato_del_retiro_test.dart: la app abre el desafío como el pacto y pide el retiro con la MISMA ligadura y la evidencia (no el código)
+00:06 +26: test/widget/pantalla_retirar_segundo_factor_test.dart: inválido sin segundo factor inscripto (AP-CU04-06): dice qué hacer y ofrece activarlo
+00:06 +27: test/widget/pantalla_retirar_segundo_factor_test.dart: inválido factor recién reinscripto (AP-CU04-11): explica el plazo y no ofrece otro código
+00:06 +28: test/widget/pantalla_retirar_segundo_factor_test.dart: inválido el servidor rechaza el retiro (422): descarta la evidencia y pide empezar de nuevo
+00:07 +29: test/goldens/dec11_retiro_segundo_factor_visual_test.dart: retiro · formulario · claro · 360 dp · texto 130 %
+00:07 +30: test/goldens/dec11_retiro_segundo_factor_visual_test.dart: retiro · formulario · claro · 360 dp · texto 130 %
+00:08 +31: test/goldens/dec11_retiro_segundo_factor_visual_test.dart: retiro · codigo · claro · 360 dp · texto 130 %
+00:08 +32: test/goldens/dec11_retiro_segundo_factor_visual_test.dart: retiro · codigoIncorrecto · claro · 360 dp · texto 130 %
+00:09 +33: test/goldens/dec11_retiro_segundo_factor_visual_test.dart: retiro · sinFactor · claro · 360 dp · texto 130 %
+00:09 +34: test/goldens/dec11_retiro_segundo_factor_visual_test.dart: retiro · formulario · oscuro · 360 dp · texto 130 %
+00:09 +35: test/goldens/dec11_retiro_segundo_factor_visual_test.dart: retiro · codigo · oscuro · 360 dp · texto 130 %
+00:10 +36: test/goldens/dec11_retiro_segundo_factor_visual_test.dart: retiro · codigoIncorrecto · oscuro · 360 dp · texto 130 %
+00:10 +37: test/goldens/dec11_retiro_segundo_factor_visual_test.dart: retiro · sinFactor · oscuro · 360 dp · texto 130 %
+00:10 +38: test/goldens/dec11_retiro_segundo_factor_visual_test.dart: retiro · formulario · claro · 412 dp · texto 130 %
+00:10 +39: test/goldens/dec11_retiro_segundo_factor_visual_test.dart: retiro · codigo · claro · 412 dp · texto 130 %
+00:11 +40: test/goldens/dec11_retiro_segundo_factor_visual_test.dart: retiro · codigoIncorrecto · claro · 412 dp · texto 130 %
+00:11 +41: test/goldens/dec11_retiro_segundo_factor_visual_test.dart: retiro · sinFactor · claro · 412 dp · texto 130 %
+00:11 +42: test/goldens/dec11_retiro_segundo_factor_visual_test.dart: retiro · formulario · oscuro · 412 dp · texto 130 %
+00:11 +43: test/goldens/dec11_retiro_segundo_factor_visual_test.dart: retiro · codigo · oscuro · 412 dp · texto 130 %
+00:12 +44: test/goldens/dec11_retiro_segundo_factor_visual_test.dart: retiro · codigoIncorrecto · oscuro · 412 dp · texto 130 %
+00:12 +45: test/goldens/dec11_retiro_segundo_factor_visual_test.dart: retiro · sinFactor · oscuro · 412 dp · texto 130 %
+00:12 +46: test/goldens/dec11_retiro_segundo_factor_visual_test.dart: retiro · formulario · claro · 600 dp · texto 130 %
+00:13 +47: test/goldens/dec11_retiro_segundo_factor_visual_test.dart: retiro · codigo · claro · 600 dp · texto 130 %
+00:13 +48: test/goldens/dec11_retiro_segundo_factor_visual_test.dart: retiro · codigoIncorrecto · claro · 600 dp · texto 130 %
+00:13 +49: test/goldens/dec11_retiro_segundo_factor_visual_test.dart: retiro · sinFactor · claro · 600 dp · texto 130 %
+00:13 +50: test/goldens/dec11_retiro_segundo_factor_visual_test.dart: retiro · formulario · oscuro · 600 dp · texto 130 %
+00:13 +51: test/goldens/dec11_retiro_segundo_factor_visual_test.dart: retiro · codigo · oscuro · 600 dp · texto 130 %
+00:14 +52: test/goldens/dec11_retiro_segundo_factor_visual_test.dart: retiro · codigoIncorrecto · oscuro · 600 dp · texto 130 %
+00:14 +53: test/goldens/dec11_retiro_segundo_factor_visual_test.dart: retiro · sinFactor · oscuro · 600 dp · texto 130 %
+00:14 +54: test/goldens/dec11_retiro_segundo_factor_visual_test.dart: (tearDownAll)
+00:14 +54: All tests passed!

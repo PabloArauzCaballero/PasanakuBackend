@@ -1,0 +1,57 @@
+{
+  "consumidor": "entregas",
+  "productor": "tarifas",
+  "version": 1,
+  "descripcion": "F3.S8.M2 (H3.S1.M2). entregas lee del registro central el enfriamiento de cuentas destino (parametro ENFRIAMIENTO_DE_CUENTA_DESTINO, unidad DIAS, admite fraccion) en vez de aportaya.cuentas.enfriamiento: GET /tarifas/parametros/{codigo}/vigente con la identidad de SERVICIO. Sin version vigente, 422 AP-CU132-06 y entregas FALLA CERRADO (no verifica ni desembolsa). El consumidor es el cliente REAL EnfriamientoDeCuentasPorRegistro. Los VALORES de los ejemplos son SINTETICOS.",
+  "identidades": {
+    "SERVICIO_ENTREGAS": "Authorization: Bearer <token de servicio de entregas, emitido por identidad>; sin credencial no sale la peticion"
+  },
+  "interacciones": [
+    {
+      "id": "un-valor",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/tarifas/parametros/ENFRIAMIENTO_DE_CUENTA_DESTINO/vigente",
+        "identidad": "SERVICIO_ENTREGAS"
+      },
+      "respuesta": {
+        "estado": 200,
+        "campos": [
+          "id",
+          "codigo",
+          "nivel",
+          "valor",
+          "moneda",
+          "vigenteDesde",
+          "estado"
+        ],
+        "ejemplo": [
+          {
+            "id": "c1320000-0000-4000-8000-000000000009",
+            "codigo": "ENFRIAMIENTO_DE_CUENTA_DESTINO",
+            "nivel": null,
+            "valor": "1.000000",
+            "moneda": null,
+            "vigenteDesde": "2026-12-01T00:00:00Z",
+            "estado": "APROBADA",
+            "propuestoPor": "c1320000-0000-4000-8000-00000000a001",
+            "aprobadoPor": "c1320000-0000-4000-8000-00000000b002"
+          }
+        ]
+      }
+    },
+    {
+      "id": "sin-cargar",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/tarifas/parametros/ENFRIAMIENTO_DE_CUENTA_DESTINO/vigente",
+        "identidad": "SERVICIO_ENTREGAS"
+      },
+      "respuesta": {
+        "estado": 422,
+        "codigo": "AP-CU132-06",
+        "consecuencia": "entregas no verifica ni desembolsa: nombra el parametro que falta"
+      }
+    }
+  ]
+}

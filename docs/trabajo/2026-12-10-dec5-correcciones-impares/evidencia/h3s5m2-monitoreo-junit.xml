@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.nucleofinanciero.CU11MonitoreoTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-10T04:56:26.154Z" hostname="vm" time="1.045">
+  <properties/>
+  <testcase name="correcto: un retiro normal sale AUTORIZADA, sin persona y sin motivo de retencion" classname="bo.aportaya.nucleofinanciero.CU11MonitoreoTest" time="0.359"/>
+  <testcase name="invalido: si el monitoreo cae, el retiro no sale sin supervision: nada escrito y el saldo intacto" classname="bo.aportaya.nucleofinanciero.CU11MonitoreoTest" time="0.271"/>
+  <testcase name="limite: justo en la regla queda EN_REVISION con su motivo, retenido el saldo y visible al aprobador" classname="bo.aportaya.nucleofinanciero.CU11MonitoreoTest" time="0.36"/>
+  <system-out><![CDATA[04:56:26.206 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.StepUpDeAprobacion -- Step-up de operadores obligatorio desde 2026-12-15T00:00Z (aportaya.step-up.operadores.exigido-desde)
+04:56:26.340 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.StepUpDeAprobacion -- Step-up de operadores obligatorio desde 2026-12-15T00:00Z (aportaya.step-up.operadores.exigido-desde)
+04:56:26.684 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.StepUpDeAprobacion -- Step-up de operadores obligatorio desde 2026-12-15T00:00Z (aportaya.step-up.operadores.exigido-desde)
+04:56:26.941 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.StepUpDeAprobacion -- Step-up de operadores obligatorio desde 2026-12-15T00:00Z (aportaya.step-up.operadores.exigido-desde)
+04:56:27.031 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.StepUpDeAprobacion -- Step-up de operadores obligatorio desde 2026-12-15T00:00Z (aportaya.step-up.operadores.exigido-desde)
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,169 @@
+| método | ruta | contrato | dónde |
+|---|---|---|---|
+| GET | `/auditoria/bitacora` | sí | apps/backoffice/src/app/rutas/sistemas/dominio/bitacora.ts:28 |
+| GET | `/auditoria/bitacora/{x}` | sí | apps/backoffice/src/app/rutas/sistemas/dominio/bitacora.ts:37 |
+| GET | `/auditoria/catalogos` | sí | apps/backoffice/src/app/rutas/sistemas/dominio/catalogos-operativos.ts:20 |
+| GET | `/auditoria/catalogos/{x}` | sí | apps/backoffice/src/app/rutas/sistemas/dominio/catalogos-operativos.ts:27 |
+| GET | `/auditoria/catalogos/{x}/elementos` | sí | apps/backoffice/src/app/rutas/sistemas/dominio/catalogos-operativos.ts:40 |
+| PATCH | `/auditoria/catalogos/{x}/elementos/{x}` | sí | apps/backoffice/src/app/rutas/sistemas/dominio/catalogos-operativos.ts:50 |
+| POST | `/billetera/bloqueos/{x}/levantamiento` | sí | apps/backoffice/src/app/rutas/cumplimiento/dominio/cu17-bloqueos.ts:29 |
+| GET | `/billetera/recargas` | sí | apps/backoffice/src/app/rutas/operacion/recargas/dominio/cu10-recargas.ts:23 |
+| GET | `/billetera/recargas/{x}/operacion` | sí | apps/backoffice/src/app/rutas/operacion/recargas/dominio/cu10-recargas.ts:43 |
+| GET | `/billetera/{x}/saldo` | sí | apps/backoffice/src/app/rutas/operacion/dominio/cu13-consultar-saldo.ts:21 |
+| GET | `/billeteras-de-socio/{x}` | sí | apps/portal-socios/src/app/nucleo/socio-activo.ts:42, apps/portal-socios/src/app/rutas/billetera/vista-de-billetera.ts:124, apps/portal-socios/src/app |
+| GET | `/billeteras-de-socio/{x}/cuenta-bancaria` | sí | apps/backoffice/src/app/rutas/publicidad/socios/dominio/cuenta-del-negocio.ts:16 |
+| PUT | `/billeteras-de-socio/{x}/cuenta-bancaria` | sí | apps/backoffice/src/app/rutas/publicidad/socios/dominio/cuenta-del-negocio.ts:24 |
+| POST | `/billeteras-de-socio/{x}/cuenta-bancaria/verificacion` | sí | apps/backoffice/src/app/rutas/publicidad/socios/dominio/cuenta-del-negocio.ts:28 |
+| GET | `/billeteras-de-socio/{x}/movimientos` | sí | apps/portal-socios/src/app/rutas/billetera/vista-de-billetera.ts:125, apps/portal-socios/src/app/rutas/billetera/vista-de-billetera.ts:133 |
+| POST | `/billeteras-de-socio/{x}/retiros` | sí | apps/portal-socios/src/app/nucleo/api-del-socio.ts:57 |
+| GET | `/billeteras-de-socio/{x}/retiros` | sí | apps/portal-socios/src/app/rutas/billetera/vista-de-billetera.ts:126, apps/portal-socios/src/app/rutas/billetera/vista-de-billetera.ts:134 |
+| POST | `/comisiones/cotizaciones` | sí | apps/web/src/app/verificadores/simulador-de-costos.ts:66 |
+| GET | `/contabilidad/cierres-diarios` | sí | apps/backoffice/src/app/rutas/operacion/cierres/dominio/cu51-cierres-diarios.ts:27 |
+| POST | `/contabilidad/cierres-diarios` | sí | apps/backoffice/src/app/rutas/operacion/cierres/dominio/cu51-cierres-diarios.ts:40 |
+| GET | `/contabilidad/reversos` | sí | apps/backoffice/src/app/rutas/operacion/reversos/dominio/cu14-reversos.ts:21 |
+| POST | `/cuenta/clave` | sí | apps/backoffice/src/app/rutas/acceso/dominio/cuenta.ts:63 |
+| POST | `/cuenta/invitacion/completar` | sí | apps/backoffice/src/app/rutas/acceso/dominio/cuenta.ts:49, apps/portal-socios/src/app/rutas/acceso/dominio/acceso.ts:30 |
+| POST | `/cuenta/invitacion/consultar` | sí | apps/backoffice/src/app/rutas/acceso/dominio/cuenta.ts:47, apps/portal-socios/src/app/rutas/acceso/dominio/acceso.ts:28 |
+| POST | `/cuenta/invitacion/factor` | sí | apps/backoffice/src/app/rutas/acceso/dominio/cuenta.ts:48, apps/portal-socios/src/app/rutas/acceso/dominio/acceso.ts:29 |
+| POST | `/cuenta/recuperaciones` | sí | apps/backoffice/src/app/rutas/acceso/dominio/cuenta.ts:56 |
+| GET | `/cuenta/recuperaciones` | sí | apps/backoffice/src/app/rutas/acceso/dominio/cuenta.ts:71 |
+| POST | `/cuenta/recuperaciones/{x}/aprobacion` | sí | apps/backoffice/src/app/rutas/acceso/dominio/cuenta.ts:86 |
+| POST | `/cuenta/recuperaciones/{x}/rechazo` | sí | apps/backoffice/src/app/rutas/acceso/dominio/cuenta.ts:86 |
+| POST | `/cuentas-bancarias/{x}/verificacion-operador` | sí | apps/backoffice/src/app/rutas/cumplimiento/cuentas-destino/dominio/verificacion-de-cuenta.ts:55 |
+| GET | `/cuentas-servicio` | sí | apps/backoffice/src/app/rutas/sistemas/dominio/gobierno-de-roles.ts:57 |
+| POST | `/cumplimiento/casos` | sí | apps/backoffice/src/app/rutas/cumplimiento/dominio/cu44-bandejas.ts:53 |
+| GET | `/cumplimiento/casos/{x}` | sí | apps/backoffice/src/app/rutas/cumplimiento/dominio/cu44-bandejas.ts:44 |
+| POST | `/cumplimiento/casos/{x}/decision` | sí | apps/backoffice/src/app/rutas/cumplimiento/dominio/cu44-bandejas.ts:56 |
+| GET | `/custodia/conciliaciones` | sí | apps/backoffice/src/app/rutas/operacion/custodia/dominio/cu50-conciliaciones.ts:26 |
+| POST | `/custodia/conciliaciones` | sí | apps/backoffice/src/app/rutas/operacion/custodia/dominio/cu50-conciliaciones.ts:39 |
+| GET | `/desembolsos` | sí | apps/backoffice/src/app/rutas/operacion/desembolsos/dominio/cu28-desembolsos.ts:21 |
+| POST | `/desembolsos` | sí | apps/backoffice/src/app/rutas/operacion/entregas/dominio/cu22-cu28-mesa-de-entrega.ts:85 |
+| POST | `/entregas/pozo-completo` | sí | apps/backoffice/src/app/rutas/operacion/entregas/dominio/cu22-cu28-mesa-de-entrega.ts:82 |
+| GET | `/entregas/{x}` | sí | apps/backoffice/src/app/rutas/operacion/entregas/dominio/cu22-cu28-mesa-de-entrega.ts:83 |
+| POST | `/entregas/{x}/autorizacion` | sí | apps/backoffice/src/app/rutas/operacion/entregas/dominio/cu22-cu28-mesa-de-entrega.ts:84 |
+| POST | `/erp/activos/{x}/depreciaciones` | sí | apps/backoffice/src/app/rutas/contabilidad/dominio/cu105-activos.ts:74 |
+| POST | `/erp/cuentas-por-cobrar/{x}/cobros` | sí | apps/backoffice/src/app/rutas/contabilidad/dominio/cu104-cobros.ts:71 |
+| GET | `/erp/ejercicios` | sí | apps/backoffice/src/app/rutas/contabilidad/dominio/cu100-periodos.ts:156 |
+| GET | `/erp/ejercicios/{x}/periodos` | sí | apps/backoffice/src/app/rutas/contabilidad/dominio/cu100-periodos.ts:138 |
+| GET | `/erp/estados-financieros/{x}/documento` | sí | apps/backoffice/src/app/rutas/contabilidad/dominio/cu106-estados-financieros.ts:104 |
+| POST | `/erp/facturas-de-proveedor/{x}/pagos` | sí | apps/backoffice/src/app/rutas/contabilidad/dominio/cu103-facturas.ts:98 |
+| POST | `/erp/ordenes-de-compra/{x}/aprobacion` | sí | apps/backoffice/src/app/rutas/contabilidad/dominio/cu102-compras.ts:66 |
+| GET | `/erp/periodos/vigente` | sí | apps/backoffice/src/app/rutas/contabilidad/dominio/cu100-periodos.ts:129 |
+| POST | `/erp/periodos/{x}/cierre` | sí | apps/backoffice/src/app/rutas/contabilidad/dominio/cu100-periodos.ts:165 |
+| POST | `/erp/periodos/{x}/estados-financieros` | sí | apps/backoffice/src/app/rutas/contabilidad/dominio/cu106-estados-financieros.ts:95 |
+| POST | `/extraccion/exportaciones` | **NO** | apps/backoffice/src/app/nucleo/exportador.ts:46 |
+| GET | `/grupos/backoffice` | sí | apps/backoffice/src/app/rutas/grupos/dominio/consulta-de-grupos.ts:20 |
+| GET | `/grupos/backoffice/{x}` | sí | apps/backoffice/src/app/rutas/grupos/dominio/consulta-de-grupos.ts:27 |
+| GET | `/grupos/calendario/calcular` | sí | apps/web/src/app/verificadores/calculadora-de-plazo.ts:41 |
+| GET | `/grupos/solicitudes` | sí | apps/backoffice/src/app/rutas/admisiones/dominio/cu68-admision.ts:143 |
+| GET | `/grupos/solicitudes-escaladas` | sí | apps/backoffice/src/app/rutas/admisiones/dominio/cu68-admision.ts:152 |
+| POST | `/grupos/solicitudes/{x}/decision` | sí | apps/backoffice/src/app/rutas/admisiones/dominio/cu68-admision.ts:171 |
+| GET | `/grupos/solicitudes/{x}/decisiones` | sí | apps/backoffice/src/app/rutas/admisiones/dominio/cu68-admision.ts:73, apps/backoffice/src/app/rutas/admisiones/dominio/cu68-admision.ts:80 |
+| POST | `/grupos/solicitudes/{x}/resoluciones` | sí | apps/backoffice/src/app/rutas/admisiones/dominio/cu68-admision.ts:92 |
+| GET | `/grupos/{x}/solicitudes` | sí | apps/backoffice/src/app/rutas/admisiones/dominio/cu68-admision.ts:64 |
+| POST | `/identidad/participantes/busquedas` | sí | apps/backoffice/src/app/rutas/cumplimiento/dominio/cu134-participantes.ts:18 |
+| POST | `/identidad/participantes/{x}/ficha` | sí | apps/backoffice/src/app/rutas/cumplimiento/dominio/cu134-participantes.ts:29 |
+| GET | `/identidad/tutoriales/progreso` | sí | apps/backoffice/src/app/nucleo/tutoriales/almacen-remoto.ts:28 |
+| PUT | `/identidad/tutoriales/progreso/{x}` | sí | apps/backoffice/src/app/nucleo/tutoriales/almacen-remoto.ts:42 |
+| DELETE | `/identidad/tutoriales/progreso/{x}` | sí | apps/backoffice/src/app/nucleo/tutoriales/almacen-remoto.ts:46 |
+| GET | `/identidad/verificaciones` | sí | apps/backoffice/src/app/rutas/cumplimiento/dominio/cu02-expedientes.ts:29, apps/backoffice/src/app/rutas/cumplimiento/dominio/cu02-expedientes.ts:30,  |
+| POST | `/identidad/verificaciones/{x}/decision` | sí | apps/backoffice/src/app/rutas/cumplimiento/dominio/cu02-expedientes.ts:163 |
+| GET | `/identidad/verificaciones/{x}/fotos/{x}` | sí | apps/backoffice/src/app/rutas/cumplimiento/dominio/cu02-expedientes.ts:131 |
+| GET | `/identidad/verificaciones/{x}/fotos/{x}/contenido` | sí | apps/backoffice/src/app/rutas/cumplimiento/dominio/cu02-expedientes.ts:149 |
+| GET | `/incumplimientos/{x}` | sí | apps/backoffice/src/app/rutas/cumplimiento/descargos/dominio/descargos.ts:55 |
+| POST | `/incumplimientos/{x}/descargo/resolucion` | sí | apps/backoffice/src/app/rutas/cumplimiento/descargos/dominio/descargos.ts:61 |
+| GET | `/indicadores` | sí | apps/backoffice/src/app/rutas/tablero/dominio/indicadores.ts:154 |
+| GET | `/indicadores/catalogo-de-datos/resumen` | sí | apps/backoffice/src/app/rutas/sistemas/dominio/base-de-datos.ts:62 |
+| PUT | `/indicadores/catalogo-de-datos/{x}/{x}/columnas/{x}/revision` | sí | apps/backoffice/src/app/rutas/tablero/catalogo/dominio/guardado-de-revision.ts:15 |
+| PUT | `/indicadores/catalogo-de-datos/{x}/{x}/gobierno` | sí | apps/backoffice/src/app/rutas/tablero/catalogo/dominio/guardado-de-ficha.ts:14 |
+| GET | `/indicadores/operacion/endpoints` | sí | apps/backoffice/src/app/rutas/tablero/dominio/endpoints-del-dia.ts:37 |
+| GET | `/indicadores/operacion/incidentes` | sí | apps/backoffice/src/app/rutas/sistemas/dominio/incidentes.ts:48 |
+| GET | `/indicadores/operacion/outbox` | sí | apps/backoffice/src/app/rutas/sistemas/dominio/outbox.ts:66 |
+| GET | `/indicadores/operacion/servicios` | sí | apps/backoffice/src/app/rutas/operacion/estado/dominio/estado-del-sistema.ts:75, apps/backoffice/src/app/rutas/sistemas/dominio/salud-de-servicios.ts: |
+| GET | `/notificaciones/avisos-internos` | sí | apps/backoffice/src/app/nucleo/avisos-internos.ts:41 |
+| POST | `/notificaciones/avisos-internos/marcar-todos-leidos` | sí | apps/backoffice/src/app/nucleo/avisos-internos.ts:90 |
+| POST | `/notificaciones/avisos-internos/{x}/leido` | sí | apps/backoffice/src/app/nucleo/avisos-internos.ts:66 |
+| GET | `/notificaciones/envios` | sí | apps/backoffice/src/app/rutas/configuracion/dominio/cu80-cu83-mensajeria.ts:20 |
+| GET | `/notificaciones/plantillas` | sí | apps/backoffice/src/app/rutas/configuracion/dominio/cu80-cu83-mensajeria.ts:17 |
+| GET | `/notificaciones/proveedores` | sí | apps/backoffice/src/app/rutas/sistemas/dominio/proveedores.ts:70 |
+| GET | `/notificaciones/webhooks-recibidos` | sí | apps/backoffice/src/app/rutas/sistemas/dominio/webhooks.ts:77 |
+| GET | `/pagos/proveedores` | sí | apps/backoffice/src/app/rutas/sistemas/dominio/proveedores.ts:69 |
+| GET | `/pagos/webhooks-recibidos` | sí | apps/backoffice/src/app/rutas/sistemas/dominio/webhooks.ts:76 |
+| GET | `/permisos` | sí | apps/backoffice/src/app/rutas/sistemas/dominio/usuarios-internos.ts:49, apps/backoffice/src/app/rutas/sistemas/roles-internos/pantalla-roles-internos. |
+| GET | `/publicidad/anunciantes` | sí | apps/backoffice/src/app/rutas/publicidad/dominio/cu110-anunciantes.ts:37 |
+| POST | `/publicidad/anunciantes` | sí | apps/backoffice/src/app/rutas/publicidad/dominio/cu110-anunciantes.ts:70 |
+| GET | `/publicidad/campanas` | sí | apps/backoffice/src/app/rutas/publicidad/dominio/cu111-campanas.ts:49 |
+| POST | `/publicidad/campanas` | sí | apps/backoffice/src/app/rutas/publicidad/dominio/cu111-campanas.ts:70 |
+| POST | `/publicidad/campanas/{x}/aprobacion` | sí | apps/backoffice/src/app/rutas/publicidad/dominio/cu111-campanas.ts:76 |
+| POST | `/publicidad/campanas/{x}/rechazo` | sí | apps/backoffice/src/app/rutas/publicidad/dominio/cu111-campanas.ts:82 |
+| GET | `/publicidad/categorias` | sí | apps/portal-socios/src/app/rutas/productos/vista-de-productos.ts:112 |
+| GET | `/publicidad/cuentas/{x}/consumo` | sí | apps/backoffice/src/app/rutas/publicidad/dominio/cu113-cu114-consumo.ts:23, apps/backoffice/src/app/rutas/publicidad/dominio/cu113-cu114-consumo.ts:27 |
+| POST | `/publicidad/cuentas/{x}/liquidaciones` | sí | apps/backoffice/src/app/rutas/publicidad/dominio/cu113-cu114-consumo.ts:32 |
+| GET | `/publicidad/piezas-creativas` | sí | apps/backoffice/src/app/rutas/publicidad/dominio/cu112-moderacion.ts:52 |
+| POST | `/publicidad/piezas-creativas/{x}/revision` | sí | apps/backoffice/src/app/rutas/publicidad/dominio/cu112-moderacion.ts:71 |
+| POST | `/publicidad/socios-comerciales` | sí | apps/backoffice/src/app/rutas/publicidad/dominio/cu110-anunciantes.ts:58 |
+| GET | `/publicidad/socios-comerciales/{x}` | sí | apps/backoffice/src/app/rutas/publicidad/dominio/cu110-anunciantes.ts:53 |
+| POST | `/publicidad/socios-comerciales/{x}/verificacion` | sí | apps/backoffice/src/app/rutas/publicidad/dominio/cu110-anunciantes.ts:64 |
+| GET | `/publico/grupos/{x}/verificacion` | sí | apps/web/src/app/verificadores/verificador-de-cadena.ts:54 |
+| GET | `/publico/sorteos/{x}/verificacion` | sí | apps/web/src/app/verificadores/verificador-de-sorteo.ts:74 |
+| POST | `/qr/simulador/grupos/{x}/avisos-de-pago` | sí | apps/backoffice/src/app/rutas/operacion/pagos-simulados/dominio/pagos-simulados.ts:53 |
+| GET | `/qr/simulador/grupos/{x}/pagos` | sí | apps/backoffice/src/app/rutas/operacion/pagos-simulados/dominio/pagos-simulados.ts:26 |
+| GET | `/reclamos` | sí | apps/backoffice/src/app/rutas/operacion/dominio/cu52-reclamos.ts:34 |
+| GET | `/reclamos/{x}` | sí | apps/backoffice/src/app/rutas/operacion/dominio/cu52-reclamos.ts:53 |
+| POST | `/reclamos/{x}/respuesta` | sí | apps/backoffice/src/app/rutas/operacion/dominio/cu52-reclamos.ts:61 |
+| GET | `/reportes` | sí | apps/backoffice/src/app/rutas/configuracion/dominio/cu58-reportes.ts:24 |
+| GET | `/reportes/ejecuciones` | sí | apps/backoffice/src/app/rutas/configuracion/dominio/cu58-reportes.ts:27 |
+| POST | `/reportes/{x}/ejecuciones` | sí | apps/backoffice/src/app/rutas/configuracion/dominio/cu58-reportes.ts:50 |
+| GET | `/roles` | sí | apps/backoffice/src/app/rutas/sistemas/dominio/gobierno-de-accesos.ts:116, apps/backoffice/src/app/rutas/sistemas/dominio/usuarios-internos.ts:44 |
+| GET | `/roles/solicitudes` | sí | apps/backoffice/src/app/rutas/sistemas/dominio/gobierno-de-roles.ts:52 |
+| PATCH | `/roles/{x}` | sí | apps/backoffice/src/app/rutas/sistemas/dominio/gobierno-de-roles.ts:68 |
+| DELETE | `/sesion` | sí | apps/backoffice/src/app/layout/dominio/cerrar-sesion.ts:18, apps/portal-socios/src/app/layout/dominio/salir.ts:10 |
+| POST | `/sesion/refrescar` | sí | apps/backoffice/src/app/nucleo/refresco-de-sesion.ts:37, apps/portal-socios/src/app/nucleo/refresco-de-sesion.ts:19 |
+| POST | `/sesiones` | sí | apps/backoffice/src/app/rutas/ingreso/dominio/cu04-autenticar.ts:23, apps/portal-socios/src/app/rutas/acceso/dominio/acceso.ts:27 |
+| POST | `/sesiones/desafios` | sí | apps/backoffice/src/app/rutas/sistemas/dominio/paso-de-seguridad-v2.ts:145, apps/backoffice/src/app/rutas/sistemas/dominio/paso-de-seguridad.ts:20, ap |
+| POST | `/sesiones/desafios/{x}/verificacion` | sí | apps/backoffice/src/app/rutas/sistemas/dominio/paso-de-seguridad-v2.ts:146, apps/backoffice/src/app/rutas/sistemas/dominio/paso-de-seguridad.ts:21, ap |
+| GET | `/socios/expedientes/{x}` | sí | apps/backoffice/src/app/rutas/publicidad/socios/dominio/expedientes.ts:95 |
+| POST | `/socios/expedientes/{x}/cribado` | sí | apps/backoffice/src/app/rutas/publicidad/socios/dominio/expedientes.ts:127 |
+| POST | `/socios/expedientes/{x}/decision` | sí | apps/backoffice/src/app/rutas/publicidad/socios/dominio/expedientes.ts:131 |
+| POST | `/socios/expedientes/{x}/documentos` | sí | apps/backoffice/src/app/rutas/publicidad/socios/dominio/expedientes.ts:113 |
+| GET | `/socios/mios` | sí | apps/portal-socios/src/app/nucleo/socio-activo.ts:22 |
+| GET | `/socios/{x}/analitica` | sí | apps/portal-socios/src/app/rutas/analitica/vista-de-analitica.ts:103 |
+| POST | `/socios/{x}/importaciones` | sí | apps/backoffice/src/app/rutas/publicidad/socios/dominio/importaciones.ts:24, apps/portal-socios/src/app/nucleo/api-del-socio.ts:43 |
+| GET | `/socios/{x}/importaciones/{x}` | sí | apps/backoffice/src/app/rutas/publicidad/socios/dominio/importaciones.ts:29 |
+| POST | `/socios/{x}/importaciones/{x}/confirmacion` | sí | apps/backoffice/src/app/rutas/publicidad/socios/dominio/importaciones.ts:33, apps/portal-socios/src/app/nucleo/api-del-socio.ts:45 |
+| POST | `/socios/{x}/importaciones/{x}/descarte` | sí | apps/backoffice/src/app/rutas/publicidad/socios/dominio/importaciones.ts:38, apps/portal-socios/src/app/nucleo/api-del-socio.ts:46 |
+| PATCH | `/socios/{x}/perfil` | sí | apps/portal-socios/src/app/nucleo/api-del-socio.ts:28 |
+| GET | `/socios/{x}/perfil` | sí | apps/portal-socios/src/app/rutas/perfil/vista-de-perfil.ts:78 |
+| POST | `/socios/{x}/productos` | sí | apps/portal-socios/src/app/nucleo/api-del-socio.ts:30 |
+| GET | `/socios/{x}/productos` | sí | apps/portal-socios/src/app/rutas/productos/vista-de-productos.ts:111, apps/portal-socios/src/app/rutas/productos/vista-de-productos.ts:114 |
+| PATCH | `/socios/{x}/productos/{x}` | sí | apps/portal-socios/src/app/nucleo/api-del-socio.ts:31 |
+| POST | `/socios/{x}/productos/{x}/estado` | sí | apps/portal-socios/src/app/nucleo/api-del-socio.ts:32 |
+| POST | `/socios/{x}/productos/{x}/imagen` | sí | apps/portal-socios/src/app/nucleo/api-del-socio.ts:36 |
+| GET | `/socios/{x}/resenas` | sí | apps/portal-socios/src/app/rutas/resenas/vista-de-resenas.ts:59, apps/portal-socios/src/app/rutas/resenas/vista-de-resenas.ts:60 |
+| POST | `/socios/{x}/resenas/{x}/respuesta` | sí | apps/portal-socios/src/app/nucleo/api-del-socio.ts:52 |
+| GET | `/socios/{x}/sugerencias` | sí | apps/portal-socios/src/app/rutas/sugerencias/vista-de-sugerencias.ts:83, apps/portal-socios/src/app/rutas/sugerencias/vista-de-sugerencias.ts:84 |
+| POST | `/socios/{x}/sugerencias/{x}/lectura` | sí | apps/portal-socios/src/app/nucleo/api-del-socio.ts:53 |
+| POST | `/socios/{x}/usuarios` | sí | apps/backoffice/src/app/rutas/publicidad/socios/dominio/credenciales.ts:19, apps/portal-socios/src/app/nucleo/api-del-socio.ts:48 |
+| GET | `/socios/{x}/usuarios` | sí | apps/portal-socios/src/app/rutas/usuarios/vista-de-usuarios.ts:85 |
+| PATCH | `/socios/{x}/usuarios/{x}` | sí | apps/portal-socios/src/app/nucleo/api-del-socio.ts:49 |
+| POST | `/socios/{x}/usuarios/{x}/revocacion` | sí | apps/portal-socios/src/app/nucleo/api-del-socio.ts:50 |
+| GET | `/socios/{x}/ventas` | sí | apps/portal-socios/src/app/rutas/ventas/vista-de-ventas.ts:68, apps/portal-socios/src/app/rutas/ventas/vista-de-ventas.ts:69 |
+| GET | `/tarifas/costos-de-proveedor` | sí | apps/backoffice/src/app/rutas/sistemas/dominio/proveedores.ts:71 |
+| GET | `/tarifas/parametros` | sí | apps/backoffice/src/app/rutas/configuracion/dominio/cu132-parametros.ts:18 |
+| GET | `/tarifas/tarifarios` | sí | apps/backoffice/src/app/rutas/configuracion/dominio/cu34-tarifarios.ts:17 |
+| POST | `/tarifas/tarifarios/{x}/vigencia` | sí | apps/backoffice/src/app/rutas/configuracion/dominio/cu34-tarifarios.ts:33 |
+| GET | `/usuarios-internos` | sí | apps/backoffice/src/app/rutas/sistemas/dominio/gobierno-de-accesos.ts:74, apps/backoffice/src/app/rutas/sistemas/dominio/usuarios-internos.ts:29 |
+| POST | `/usuarios-internos` | sí | apps/backoffice/src/app/rutas/sistemas/dominio/usuarios-internos.ts:61 |
+| GET | `/usuarios-internos/accesos/informe` | sí | apps/backoffice/src/app/rutas/sistemas/dominio/gobierno-de-accesos.ts:110 |
+| POST | `/usuarios-internos/asignaciones/{x}/revocacion` | sí | apps/backoffice/src/app/rutas/sistemas/dominio/gobierno-de-accesos.ts:88 |
+| POST | `/usuarios-internos/nombres` | sí | apps/backoffice/src/app/rutas/configuracion/dominio/cu132-parametros.ts:43 |
+| GET | `/usuarios-internos/{x}` | sí | apps/backoffice/src/app/rutas/sistemas/dominio/usuarios-internos.ts:38 |
+| PATCH | `/usuarios-internos/{x}` | sí | apps/backoffice/src/app/rutas/sistemas/dominio/usuarios-internos.ts:72 |
+| POST | `/usuarios-internos/{x}/asignaciones` | sí | apps/backoffice/src/app/rutas/sistemas/dominio/gobierno-de-accesos.ts:84 |
+| POST | `/usuarios-internos/{x}/baja` | sí | apps/backoffice/src/app/rutas/sistemas/dominio/gobierno-de-accesos.ts:92 |
+| POST | `/usuarios-internos/{x}/desbloquear` | sí | apps/backoffice/src/app/rutas/sistemas/dominio/usuarios-internos.ts:83 |
+| GET | `/verificar/{x}` | sí | apps/web/src/app/verificadores/verificador-de-certificado.ts:48 |
+
+rutas distintas que usa el frontend: 163 · con contrato: 162 · sin contrato: 1
+  [conocida] POST /extraccion/exportaciones  (exportaciones: sin servicio `extraccion` en este repositorio)
+TODO OK

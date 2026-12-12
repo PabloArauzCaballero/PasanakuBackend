@@ -1155,7 +1155,7 @@
           ],
           "variable": []
         },
-        "description": "## Resenar a un participante\n\nSolo resena quien convivio y una vez por autor, evaluado, grupo y dimension (R-REP-06). Se resena al cerrar el ciclo, no durante: resenar a quien todavia te debe plata convierte la resena en una herramienta de presion.\n\n| | |\n| --- | --- |\n| **Servicio** | `transparencia` |\n| **Operacion** | `publicarResena` |\n| **Ruta** | `POST /api/v1/reputacion/resenas` |\n| **Permiso** | `PARTICIPANTE` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Resenar a un participante\n\nRETIRADA (H3.S7.M1): la calificacion se calcula solo con hechos (pagos confirmados, ciclos completos, expedientes firmes); no hay calificaciones entre personas. Responde 410 AP-CU76-07 sin efecto. Las resenas ya guardadas no se borran ni alimentan ningun factor del puntaje.\nAntes: solo resena quien convivio y una vez por autor, evaluado, grupo y dimension (R-REP-06). Se resena al cerrar el ciclo, no durante: resenar a quien todavia te debe plata convierte la resena en una herramienta de presion.\n\n| | |\n| --- | --- |\n| **Servicio** | `transparencia` |\n| **Operacion** | `publicarResena` |\n| **Ruta** | `POST /api/v1/reputacion/resenas` |\n| **Permiso** | `PARTICIPANTE` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `410`, `201`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"grupoId\": \"{{grupoId}}\",\n  \"autorParticipanteId\": \"{{autorParticipanteId}}\",\n  \"evaluadoUsuarioId\": \"{{evaluadoUsuarioId}}\",\n  \"calificacion\": 1,\n  \"dimension\": \"PUNTUALIDAD\",\n  \"comentario\": \"comentario-de-prueba\",\n  \"cicloCerrado\": true,\n  \"cerradoEn\": \"{{momento_ahora}}\",\n  \"diasDeVentana\": 1,\n  \"autorFueExpulsado\": true,\n  \"resenasPreviasDelAutor\": 0\n}",
@@ -1174,7 +1174,7 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [201, 422];",
+              "const esperadas = [201, 410, 422];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",

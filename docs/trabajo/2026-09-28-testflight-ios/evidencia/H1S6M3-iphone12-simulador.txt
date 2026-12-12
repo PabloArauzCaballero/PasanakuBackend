@@ -1,0 +1,5 @@
+# H1.S6.M3 · la app en un iPhone 12 (simulador iOS 26.5, «Pasanaku iPhone 12»), build con la API de TEST, D38. 2026-12-11 ~04:02Z.
+xcrun simctl install <udid> build/ios/iphonesimulator/Runner.app → instalada; xcrun simctl launch → bo.aportaya.aportayaMovil: 61171.
+Captura a los 15 s, mirada: portada «El pasanaku de siempre, con las cuentas claras», con «Crear mi cuenta» y «Ya tengo cuenta». Sin el cartel de bloqueo de plataforma ni de configuración inválida.
+(El aviso de arriba es una notificación del sistema del simulador, ajena a la app.)
+No ejercita: el iPhone 12 físico de Pablo ni el build de TestFlight (GUIA-PABLO.md, paso 1).

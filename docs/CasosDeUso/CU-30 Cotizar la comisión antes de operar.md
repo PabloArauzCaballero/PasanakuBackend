@@ -33,8 +33,8 @@ normas: [ASFI transparencia y consumidor financiero]
    `monto_minimo` y `monto_maximo`, y se redondea con [[politica_redondeo]].
 4. Se calculan impuestos con [[impuesto]] vigente; si
    `precio_incluye_impuesto=true`, el importe mostrado ya es el final (`R-TAR-12`).
-5. Se aplican [[exencion_comision]] y [[campana_promocional]] vigentes con
-   presupuesto disponible.
+5. Se aplican [[campana_promocional]] vigentes con presupuesto disponible (la
+   comisión no admite exenciones ni descuentos, D21).
 6. Se crea [[cotizacion_comision]] con `monto_base`, `monto_comision`,
    `monto_impuesto`, `monto_total`, `desglose` JSON, `valida_hasta` y
    `clave_idempotencia`.

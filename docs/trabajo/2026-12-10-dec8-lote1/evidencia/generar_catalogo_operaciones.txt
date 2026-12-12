@@ -1,0 +1,4 @@
+Total operaciones relevadas: 500
+Generado: /home/user/wt/apps/backoffice/src/app/rutas/sistemas/operaciones/dominio/operaciones.json
+Generado: /home/user/wt/apps/backoffice/src/app/rutas/sistemas/flujos/dominio/flujos.json
+Generado: /home/user/wt/servicios/auditoria/src/main/resources/catalogo/catalogo-operaciones.json

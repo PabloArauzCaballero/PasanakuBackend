@@ -34,8 +34,7 @@ class CU29Test extends BaseDeGarantia {
     private Caso caso(String saldo, String... aportes) {
         UUID usuario = fixtura.usuario();
         var escenario = fixtura.escenario(usuario);
-        UUID politica = fixtura.politica(escenario.grupoId(), "100.00", "50000.00", "50000.00", 3, "100000.00", 15);
-        UUID fondo = fixtura.fondo(escenario.grupoId(), politica, saldo);
+        UUID fondo = fixtura.fondo(escenario.grupoId(), saldo);
 
         // El primero es el participante del escenario; los demas, participantes reales
         // del mismo grupo: la devolucion los referencia por clave foranea.

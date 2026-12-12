@@ -23,6 +23,9 @@ spring:
     bootstrap-servers: ${KAFKA_URL}
 
 aportaya:
+  # F1.L5.M09: Idempotency-Key persistida en respuesta_idempotente (filtro de plataforma). Sin esto la clave se descarta.
+  idempotencia:
+    persistida: true
   # Tableros (D4): Prometheus lee del Collector OTel. Sin URL, el tablero de sistemas dice «fuente no disponible».
   prometheus:
     url: ${PROMETHEUS_URL:}

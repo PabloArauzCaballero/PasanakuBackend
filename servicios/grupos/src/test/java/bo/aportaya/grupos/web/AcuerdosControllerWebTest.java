@@ -59,7 +59,7 @@ class AcuerdosControllerWebTest {
 
     private static final String PROPUESTA =
             """
-            {"grupoId":"c2000000-0000-4000-8000-000000000001","tipo":"EXPULSION",
+            {"grupoId":"c2000000-0000-4000-8000-000000000001","tipo":"DISOLUCION",
              "descripcion":"El cupo 4 lleva tres periodos sin aportar","diasVotacion":7}
             """;
 
@@ -154,10 +154,20 @@ class AcuerdosControllerWebTest {
 
     @ParameterizedTest(name = "400 · tipo de acuerdo fuera del contrato: {0}")
     @ValueSource(
-            strings = {"MULTA", "expulsion", "CAMBIO_DE_ORGANIZADOR", "PERMUTA", "REPETIR_SORTEO", "PERMUTA_TURNOS"})
+            strings = {
+                "MULTA",
+                "expulsion",
+                "EXPULSION",
+                "CONDONACION",
+                "CAMBIO_REGLAMENTO",
+                "CAMBIO_DE_ORGANIZADOR",
+                "PERMUTA",
+                "REPETIR_SORTEO",
+                "PERMUTA_TURNOS"
+            })
     @DisplayName("CU-63 · un tipo de acuerdo que el contrato no enumera no llega al caso de uso")
     void tipoFueraDelContrato(String tipo) throws Exception {
-        proponer(PROPUESTA.replace("EXPULSION", tipo)).andExpect(status().isBadRequest());
+        proponer(PROPUESTA.replace("DISOLUCION", tipo)).andExpect(status().isBadRequest());
         verifyNoInteractions(cu63);
         verifyNoInteractions(consultas);
     }
@@ -167,7 +177,7 @@ class AcuerdosControllerWebTest {
     void propuestaSinDescripcion() throws Exception {
         proponer(
                         """
-                        {"grupoId":"c2000000-0000-4000-8000-000000000001","tipo":"EXPULSION","diasVotacion":7}
+                        {"grupoId":"c2000000-0000-4000-8000-000000000001","tipo":"DISOLUCION","diasVotacion":7}
                         """)
                 .andExpect(status().isBadRequest());
         verifyNoInteractions(cu63);

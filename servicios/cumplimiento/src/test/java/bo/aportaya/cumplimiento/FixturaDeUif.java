@@ -254,9 +254,10 @@ class FixturaDeUif {
             {"cumplimiento", "reclamo_cliente"},
             {"cumplimiento", "punto_reclamo"},
             {"cumplimiento", "prueba_continuidad"},
-            {"cumplimiento", "plan_continuidad"},
-            {"cumplimiento", "acta_comite"},
-            {"cumplimiento", "comite_gobierno"}
+            {"cumplimiento", "plan_continuidad"}
+            // acta_comite es append-only (R-AUD-01): un acta que dejo otra clase (CU-47, CU-94, CU-56) no se borra, y
+            // el comite que la tiene por FK tampoco. Borrarlas aca solo andaba si la tabla estaba vacia, es decir,
+            // dependia del orden de las clases.
         }) {
             dsl.deleteFrom(DSL.table(DSL.name(tabla[0], tabla[1]))).execute();
         }

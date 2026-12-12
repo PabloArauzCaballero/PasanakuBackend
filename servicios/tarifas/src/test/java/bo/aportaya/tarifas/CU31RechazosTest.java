@@ -72,8 +72,6 @@ class CU31RechazosTest extends BaseDeTarifas {
                                 "ENTREGA_FONDO",
                                 UUID.randomUUID(),
                                 bob("6000.00"),
-                                Optional.empty(),
-                                Optional.empty(),
                                 Optional.empty()),
                         c.ctx()))
                 .cotizacionId();
@@ -86,9 +84,7 @@ class CU31RechazosTest extends BaseDeTarifas {
                                 "ENTREGA_FONDO",
                                 UUID.randomUUID(),
                                 c.usuario(),
-                                Optional.empty(),
-                                bob("0.00"),
-                                false),
+                                Optional.empty()),
                         c.ctx()))
                 .devengoId();
     }
@@ -129,8 +125,6 @@ class CU31RechazosTest extends BaseDeTarifas {
                                 "ENTREGA_FONDO",
                                 UUID.randomUUID(),
                                 bob("6000.00"),
-                                Optional.empty(),
-                                Optional.empty(),
                                 Optional.empty()),
                         ctx))
                 .cotizacionId();
@@ -143,9 +137,7 @@ class CU31RechazosTest extends BaseDeTarifas {
                                 "ENTREGA_FONDO",
                                 UUID.randomUUID(),
                                 usuario,
-                                Optional.empty(),
-                                bob("0.00"),
-                                false),
+                                Optional.empty()),
                         ctx)))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("cuenta de ingreso");

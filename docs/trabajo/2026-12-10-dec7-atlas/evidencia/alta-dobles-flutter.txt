@@ -1,0 +1,146 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+Resolving dependencies...
+Downloading packages...
+  accessibility_tools 2.8.0 (3.0.0 available)
+  app_settings 9.0.0 (9.1.0 available)
+  camera 0.12.1 (0.12.2 available)
+  camera_android_camerax 0.7.5+1 (0.7.6+4 available)
+  camera_avfoundation 0.10.3+1 (0.11.1 available)
+  camera_platform_interface 2.14.0 (2.15.1 available)
+  camera_web 0.3.5+6 (0.3.6 available)
+  clock 1.1.2 (1.1.3 available)
+  code_assets 1.2.1 (2.2.0 available)
+  connectivity_plus 7.3.1 (7.3.2 available)
+  cross_file 0.3.5+5 (0.4.0 available)
+  crypto 3.0.7 (3.0.8 available)
+  cunning_document_scanner 3.0.3 (3.1.0 available)
+  dbus 0.7.15 (0.8.1 available)
+  equatable 2.1.0 (3.0.0 available)
+  file_selector_macos 0.9.5+1 (0.9.5+2 available)
+  flutter_riverpod 3.4.3 (3.5.0 available)
+  flutter_secure_storage 10.3.2 (11.2.0 available)
+  flutter_secure_storage_darwin 0.3.2 (0.4.3 available)
+  flutter_secure_storage_linux 3.0.2 (3.0.3 available)
+  flutter_secure_storage_platform_interface 2.1.0 (2.1.1 available)
+  geolocator 14.1.2 (14.2.0 available)
+  geolocator_android 5.2.1 (5.3.0 available)
+  geolocator_apple 2.4.4 (2.5.0 available)
+  geolocator_linux 0.2.6 (0.3.0 available)
+  geolocator_platform_interface 4.4.1 (4.5.0 available)
+  geolocator_web 4.1.4 (4.2.0 available)
+  geolocator_windows 0.2.5 (0.3.0 available)
+  go_router 17.5.0 (18.2.0 available)
+! google_mlkit_commons 0.13.0 from path terceros/google_mlkit_commons (overridden)
+! google_mlkit_face_detection 0.15.1 from path terceros/google_mlkit_face_detection (overridden)
+  gsettings 0.2.8 (0.2.9 available)
+  hooks 2.0.2 (2.2.0 available)
+  image_picker 1.2.3 (1.2.4 available)
+  image_picker_android 0.8.13+23 (0.8.13+25 available)
+  image_picker_ios 0.8.13+7 (0.8.13+16 available)
+  image_picker_platform_interface 2.11.1 (2.11.2 available)
+  intl 0.20.2 (0.20.3 available)
+  jni 1.0.3 (1.2.1 available)
+  jni_flutter 1.0.3 (1.1.0 available)
+  lucide_icons_flutter 3.1.20 (4.0.5 available)
+  matcher 0.12.19 (0.12.20 available)
+  material_color_utilities 0.13.0 (0.13.1 available)
+  meta 1.18.0 (1.19.0 available)
+  mobile_scanner 7.4.1 (7.5.0 available)
+  nm 0.5.0 (0.6.0 available)
+  objective_c 9.5.0 (9.6.4 available)
+  patrol 3.20.0 (4.12.0 available)
+  patrol_finders 2.9.0 (3.7.1 available)
+  patrol_log 0.5.0 (0.10.2 available)
+  permission_handler 13.0.2 (13.1.1 available)
+  permission_handler_android 14.1.0 (14.2.1 available)
+  permission_handler_apple 9.6.2 (9.7.0 available)
+  permission_handler_html 0.1.4+1 (0.1.5 available)
+  permission_handler_platform_interface 4.4.1 (4.5.0 available)
+  permission_handler_windows 0.2.2 (0.2.8 available)
+  petitparser 7.0.2 (7.3.0 available)
+  qr 3.0.2 (4.0.1 available)
+  record_use 0.6.0 (1.1.1 available)
+  riverpod 3.4.3 (3.5.0 available)
+  shelf 1.4.2 (1.4.3 available)
+  stack_trace 1.12.1 (1.12.2 available)
+  sync_http 0.3.1 (0.3.2 available)
+  synchronized 3.6.1+1 (3.6.1+2 available)
+  test_api 0.7.11 (0.7.16 available)
+  url_launcher_android 6.3.33 (6.3.35 available)
+  url_launcher_windows 3.1.6 (3.1.7 available)
+  uuid 4.6.0 (4.7.0 available)
+  vector_math 2.2.0 (2.4.4 available)
+  vm_service 15.3.0 (15.4.0 available)
+  web 1.1.1 (1.1.2 available)
+  xml 7.0.1 (7.2.0 available)
+Got dependencies!
+70 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+00:00 +0: loading /home/user/dec7/apps/movil/test/unidad/control_de_bloqueo_test.dart
+00:00 +0: /home/user/dec7/apps/movil/test/unidad/control_de_bloqueo_test.dart: bloquear publica el motivo y notifica a quienes observan el estado
+00:00 +1: /home/user/dec7/apps/movil/test/unidad/control_de_bloqueo_test.dart: bloquear de nuevo no repite notificaciones ni cambia el primer motivo
+00:00 +2: /home/user/dec7/apps/movil/test/unidad/control_de_bloqueo_test.dart: desbloquear limpia el motivo y notifica el cambio
+00:00 +3: /home/user/dec7/apps/movil/test/unidad/control_de_bloqueo_test.dart: al arrancar bloquea con motivo arranque fuera de web
+00:00 +4: /home/user/dec7/apps/movil/test/unidad/control_de_bloqueo_test.dart: al arrancar no bloquea en web
+00:00 +5: /home/user/dec7/apps/movil/test/unidad/control_de_bloqueo_test.dart: olvidar borra el bloqueo al cerrar la sesión
+00:00 +6: /home/user/dec7/apps/movil/test/unidad/control_de_bloqueo_test.dart: olvidar sin bloqueo no notifica un cambio inexistente
+00:00 +7: /home/user/dec7/apps/movil/test/unidad/control_de_bloqueo_test.dart: un regreso al frente señala un nuevo episodio sin retirar el candado
+00:00 +8: /home/user/dec7/apps/movil/test/unidad/control_de_bloqueo_test.dart: el provider publica los cambios del control
+00:00 +9: /home/user/dec7/apps/movil/test/unidad/ciclo_de_pose_test.dart: 1. respira durante los primeros 1600 ms, sin cuenta
+00:00 +10: /home/user/dec7/apps/movil/test/unidad/ciclo_de_pose_test.dart: 2. con detector y pose incorrecta, busca y muestra la pista
+00:00 +11: /home/user/dec7/apps/movil/test/unidad/ciclo_de_pose_test.dart: 3. pose correcta inicia cuenta atrás en 3
+00:00 +12: /home/user/dec7/apps/movil/test/unidad/ciclo_de_pose_test.dart: un tic de reloj conserva la última pose leída mientras sigue fresca
+00:00 +13: /home/user/dec7/apps/movil/test/unidad/ciclo_de_pose_test.dart: 4. pose sostenida tres segundos dispara una sola vez
+00:00 +14: /home/user/dec7/apps/movil/test/unidad/ciclo_de_pose_test.dart: 5. perder la pose borra la cuenta y vuelve a buscar
+00:00 +15: /home/user/dec7/apps/movil/test/unidad/ciclo_de_pose_test.dart: 6. al recuperar la pose, reinicia la cuenta desde tres
+00:00 +16: /home/user/dec7/apps/movil/test/unidad/ciclo_de_pose_test.dart: 7. detector activo sin pose correcta nunca dispara automáticamente
+00:00 +17: /home/user/dec7/apps/movil/test/unidad/ciclo_de_pose_test.dart: 8. sin detector empieza la cuenta tras el respiro y dispara a los 4600 ms
+00:00 +18: /home/user/dec7/apps/movil/test/unidad/ciclo_de_pose_test.dart: 9. detector silencioso dos segundos tras el último veredicto pasa a modo sin detector
+00:00 +19: /home/user/dec7/apps/movil/test/unidad/ciclo_de_pose_test.dart: 10. tomar ahora dispara manualmente desde respiro, búsqueda y cuenta
+00:00 +20: /home/user/dec7/apps/movil/test/unidad/ciclo_de_pose_test.dart: 11. foto tomada permanece 1100 ms y luego termina
+00:00 +21: /home/user/dec7/apps/movil/test/unidad/ciclo_de_pose_test.dart: 12. reloj que retrocede reinicia la cuenta y no dispara antes de tiempo
+00:00 +22: /home/user/dec7/apps/movil/test/unidad/juez_de_pose_test.dart: de frente, sostenido, dispara; un cuadro menos, no
+00:00 +23: /home/user/dec7/apps/movil/test/unidad/juez_de_pose_test.dart: un cuadro malo en el medio reinicia la cuenta
+00:00 +24: /home/user/dec7/apps/movil/test/unidad/juez_de_pose_test.dart: perfil izquierdo: giro positivo (hacia la izquierda de la persona)
+00:00 +25: /home/user/dec7/apps/movil/test/unidad/juez_de_pose_test.dart: perfil derecho: giro negativo
+00:00 +26: /home/user/dec7/apps/movil/test/unidad/juez_de_pose_test.dart: bordes del giro de perfil: 28 sí, 27 no, 71 es de más
+00:00 +27: /home/user/dec7/apps/movil/test/unidad/juez_de_pose_test.dart: de frente no acepta la cabeza girada
+00:00 +28: /home/user/dec7/apps/movil/test/unidad/juez_de_pose_test.dart: sin cara, dos caras, lejos, descentrado: no dispara y dice por qué
+00:00 +29: /home/user/dec7/apps/movil/test/unidad/juez_de_pose_test.dart: ojos cerrados de frente no dispara; sin dato de ojos, no se exige
+00:00 +30: /home/user/dec7/apps/movil/test/unidad/juez_de_pose_test.dart: cada pose corresponde a su cara del expediente
+00:00 +31: /home/user/dec7/apps/movil/test/unidad/calidad_de_captura_test.dart: evaluarCalidad — carnet acepta una foto grande con la proporción de un carnet ID-1
+00:00 +32: /home/user/dec7/apps/movil/test/unidad/calidad_de_captura_test.dart: evaluarCalidad — carnet rechaza una foto más chica que el lado mínimo
+00:00 +33: /home/user/dec7/apps/movil/test/unidad/calidad_de_captura_test.dart: evaluarCalidad — carnet acepta el lado mínimo de 1400 píxeles en orientación vertical
+00:00 +34: /home/user/dec7/apps/movil/test/unidad/calidad_de_captura_test.dart: evaluarCalidad — carnet rechaza una proporción que no es la de un carnet
+00:00 +35: /home/user/dec7/apps/movil/test/unidad/calidad_de_captura_test.dart: evaluarCalidad — carnet acepta ambos bordes exactos de la tolerancia (±12 %)
+00:00 +36: /home/user/dec7/apps/movil/test/unidad/calidad_de_captura_test.dart: evaluarCalidad — carnet acepta el carnet ID-1 vertical
+00:00 +37: /home/user/dec7/apps/movil/test/unidad/calidad_de_captura_test.dart: evaluarCalidad — carnet rechaza apenas fuera de la tolerancia
+00:00 +38: /home/user/dec7/apps/movil/test/unidad/calidad_de_captura_test.dart: evaluarCalidad — selfie solo mira el tamaño: una proporción cuadrada pasa
+00:01 +39: /home/user/dec7/apps/movil/test/unidad/calidad_de_captura_test.dart: evaluarCalidad — selfie igual rechaza una selfie demasiado chica
+00:01 +40: /home/user/dec7/apps/movil/test/unidad/captura_desde_archivo_test.dart: por qué la cámara va en 1080p una foto de 720p (1280×720) se rechaza por chica
+00:01 +41: /home/user/dec7/apps/movil/test/unidad/captura_desde_archivo_test.dart: por qué la cámara va en 1080p una de 1080p (1920×1080 o 1080×1920) pasa
+00:01 +42: /home/user/dec7/apps/movil/test/unidad/captura_desde_archivo_test.dart: por qué la proporción del carnet no se le pide a la cámara un cuadro entero 16:9 no tiene la proporción ID-1
+00:01 +43: /home/user/dec7/apps/movil/test/unidad/captura_desde_archivo_test.dart: por qué la proporción del carnet no se le pide a la cámara un cuadro entero 4:3 tampoco
+00:01 +44: /home/user/dec7/apps/movil/test/unidad/captura_desde_archivo_test.dart: una foto de la cámara de 1920×1080 se acepta como captura
+00:01 +45: /home/user/dec7/apps/movil/test/unidad/captura_desde_archivo_test.dart: lo que devuelve el escáner sí tiene que tener forma de carnet
+00:01 +46: /home/user/dec7/apps/movil/test/unidad/captura_desde_archivo_test.dart: lo que devuelve el escáner sí tiene que tener forma de carnet
+00:01 +47: /home/user/dec7/apps/movil/test/unidad/captura_desde_archivo_test.dart: lo que devuelve el escáner sí tiene que tener forma de carnet
+00:01 +48: /home/user/dec7/apps/movil/test/unidad/captura_desde_archivo_test.dart: lo que devuelve el escáner sí tiene que tener forma de carnet
+00:01 +49: /home/user/dec7/apps/movil/test/unidad/captura_desde_archivo_test.dart: lo que devuelve el escáner sí tiene que tener forma de carnet
+00:01 +50: /home/user/dec7/apps/movil/test/unidad/captura_desde_archivo_test.dart: lo que devuelve el escáner sí tiene que tener forma de carnet
+00:01 +51: /home/user/dec7/apps/movil/test/unidad/captura_desde_archivo_test.dart: lo que devuelve el escáner sí tiene que tener forma de carnet
+00:02 +52: /home/user/dec7/apps/movil/test/unidad/textos_de_captura_test.dart: los rótulos del carrusel nombran cada cara
+00:02 +53: /home/user/dec7/apps/movil/test/unidad/textos_de_captura_test.dart: los rótulos de subida nombran cada cara
+00:02 +54: /home/user/dec7/apps/movil/test/unidad/textos_de_captura_test.dart: la prueba de vida usa el copy de cada pose y fase
+00:02 +55: /home/user/dec7/apps/movil/test/identidad/componentes_de_fase_test.dart: (setUpAll)
+00:02 +55: /home/user/dec7/apps/movil/test/identidad/componentes_de_fase_test.dart: cabecera anuncia fase y título, y expone progreso
+00:02 +56: /home/user/dec7/apps/movil/test/identidad/componentes_de_fase_test.dart: cabecera anuncia fase y título, y expone progreso
+00:02 +57: /home/user/dec7/apps/movil/test/identidad/componentes_de_fase_test.dart: cabecera anuncia fase y título, y expone progreso
+00:03 +58: /home/user/dec7/apps/movil/test/identidad/componentes_de_fase_test.dart: captura la cabecera integrada de fase 2 a 360 por 800
+00:03 +59: /home/user/dec7/apps/movil/test/identidad/componentes_de_fase_test.dart: bloque y tarjeta de confianza muestran encabezado y copy
+00:03 +60: /home/user/dec7/apps/movil/test/identidad/componentes_de_fase_test.dart: botón deshabilitado muestra motivo como ayuda bajo el botón
+00:03 +61: /home/user/dec7/apps/movil/test/identidad/componentes_de_fase_test.dart: (tearDownAll)
+00:03 +61: All tests passed!

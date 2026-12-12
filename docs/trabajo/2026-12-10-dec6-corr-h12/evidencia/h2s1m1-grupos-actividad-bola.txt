@@ -1,0 +1,6 @@
+# H2.S1.M1 · grupos: BOLA en consultarActividad (2026-12-10)
+Hallazgo: GET /grupos/participantes/{usuarioId}/actividad (@Permiso BILLETERA_VER) contestaba «cuantos grupos activos tiene»
+para CUALQUIER usuarioId. El unico consumidor (nucleo-financiero, CU-16 cerrar billetera) pregunta siempre por su titular
+(MovimientosDeLaBilletera.cerrar: titular = ctx.usuarioId()).
+Arreglo: RutasAOtrosServicios.consultarActividad -> 403 si usuarioId != actor y sin BILLETERA_VER_TERCEROS (D2).
+Prueba: ActividadEnGruposWebTest (5 tests: propio 200, cero grupos 200, delegado 200, ajeno 403 sin leer, sin token 401 / sin permiso 403): BUILD SUCCESSFUL.

@@ -1,0 +1,15 @@
+Gates a mano antes del PR · dec6 · 2026-12-10 · tras git merge origin/dev (sin conflictos)
+$ python3 scripts/verificar_criterios.py
+casos de uso implementados y verificados: 127
+pendientes de implementar (10): CU-05 (identidad), CU-23 (garantia), CU-26 (garantia), CU-51 (aportes), CU-57 (nucleo-financiero), CU-60 (grupos), CU-62 (grupos), CU-90 (organizador) …
+Sin divergencias entre la boveda y el codigo.
+rc=0
+$ python3 scripts/verificar_matriz_negativa.py
+transparencia        con=  4 huecos=  8
+TOTAL con=185 huecos=98
+rc=0
+$ docker compose -f despliegue/compose/base.yml --profile base up -d --wait postgres  +  psql -f sql/aplicar.sql (bd:aplicar sin levantar el resto del stack: la tarea levantar baja imágenes que el entorno no tiene)  → 486 tablas
+$ ./gradlew testBarrido spotlessApply   → BUILD SUCCESSFUL in 2m 26s (251 tareas)
+$ python3 -I scripts/catalogo_de_datos.py --escribir → 436 tablas; generar_ddl.py, inyectar_metadata.py, matriz_de_pruebas.py → rc=0; ./gradlew generateOpenApiClients → sin error
+$ git status --short | wc -l → 0  (generadores y formato sin diff)
+$ python3 scripts/verificar_frontend.py movil|diseno → sin FALLA (tras mover el pie del asistente y el literal)

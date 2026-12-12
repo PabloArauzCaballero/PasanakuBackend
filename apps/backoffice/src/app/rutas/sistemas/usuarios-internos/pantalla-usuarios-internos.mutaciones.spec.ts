@@ -7,7 +7,7 @@ import type { UsuarioInternoResumen } from 'clientes/angular/identidad'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { GATEWAY } from '../../../nucleo/gateway'
 import { Sesion } from '../../../nucleo/sesion'
-import { conteoDeExportacion, elegir, estabilizar, filasVisibles, listadoDe, pulsar, resumenDePaginas, texto } from '../compartido/pruebas.apoyo'
+import { elegir, estabilizar, filasVisibles, listadoDe, pulsar, resumenDePaginas, texto } from '../compartido/pruebas.apoyo'
 import { EVIDENCIA_DE_PRUEBA, escribirCodigoDePrueba, verificarPasoDeSeguridad } from './paso-de-seguridad.pruebas'
 import { PantallaUsuariosInternos } from './pantalla-usuarios-internos'
 
@@ -58,7 +58,9 @@ describe('PantallaUsuariosInternos · listado y operaciones del contrato (identi
     expect(texto(el.querySelector('ap-cifras-de-sistemas'))).toContain('Suspendidos o de baja 5')
     listadoDe(f).buscar('jose')
     await estabilizar(f)
-    expect(conteoDeExportacion(el)).toBe('1 fila')
+    expect(filasVisibles(el)).toBe(1)
+    // F1.L6.M09: datos de personas; sin descarga en el navegador (la exportación es del servidor, con permiso).
+    expect(el.querySelector('ap-exportar-listado')).toBeNull()
     listadoDe(f).limpiar()
     elegir(el, 'Estado', 'SUSPENDIDO')
     await estabilizar(f)

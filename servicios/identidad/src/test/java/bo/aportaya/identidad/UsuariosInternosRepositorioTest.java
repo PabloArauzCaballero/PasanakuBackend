@@ -53,7 +53,7 @@ class UsuariosInternosRepositorioTest {
         fixtura = new FixturaDeIdentidad(dsl);
         var accesos = new AccesosRepositorio();
         hasheador = new Argon2Hasheador("pimienta-de-prueba");
-        repositorio = new UsuariosInternosRepositorio(accesos, hasheador, new RolesYPermisosRepositorio(accesos));
+        repositorio = new UsuariosInternosRepositorio(accesos, new RolesYPermisosRepositorio(accesos));
     }
 
     /** E.164 boliviano de ocho digitos, distinto en cada llamada: la base de pruebas es compartida. */
@@ -95,17 +95,12 @@ class UsuariosInternosRepositorioTest {
                 .as("un operador nuevo no verifico nada: parte de NINGUNO, igual que el registro")
                 .isEqualTo("NINGUNO");
 
-        var credencial = dsl.fetchOne(
-                """
-                SELECT algoritmo, parametros_kdf::text AS kdf, requiere_cambio
-                FROM identidad.credencial_acceso WHERE usuario_id = ?
-                """,
-                detalle.getUsuarioId());
-        assertThat(credencial).isNotNull();
-        assertThat(credencial.get("algoritmo", String.class))
-                .isEqualTo(hasheador.parametros().algoritmo());
-        assertThat(credencial.get("kdf", String.class)).contains("iteraciones").contains("memoriaKiB");
-        assertThat(credencial.get("requiere_cambio", Boolean.class)).isTrue();
+        // F1.L4.M04: el alta no deja NINGUNA credencial (ni una clave provisional que se hashea y se tira): la fija la
+        // persona al abrir su invitacion de un solo uso.
+        assertThat(dsl.fetchValue(
+                        "SELECT count(*) FROM identidad.credencial_acceso WHERE usuario_id = ?",
+                        detalle.getUsuarioId()))
+                .isEqualTo(0L);
     }
 
     @Test

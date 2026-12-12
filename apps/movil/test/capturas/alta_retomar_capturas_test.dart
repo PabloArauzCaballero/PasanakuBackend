@@ -8,6 +8,7 @@ import 'package:aportaya_movil/pantallas/identidad/pantalla_registro.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:aportaya_movil/pantallas/identidad/textos.dart';
 import 'package:http_mock_adapter/http_mock_adapter.dart';
 
 import '../comun.dart';
@@ -31,11 +32,11 @@ void main() {
     final (:dio, :adaptador) = dioSimulado();
     adaptador.onPost(
       '/usuarios/verificaciones/correo',
-      (s) => s.reply(422, {
-        'codigo': 'AP-CU01-03',
-        'mensaje': 'Ya hay una cuenta con ese correo.',
-        'trazaId': 't-captura',
-        'detalle': {'campo': 'correo'},
+      // F1.L4.M13: un correo con cuenta recibe la misma respuesta que uno libre.
+      (s) => s.reply(202, {
+        'verificacionId': 'dddddddd-0000-4000-8000-0000000000a1',
+        'destinoEnmascarado': 'pe***@example.invalid',
+        'expiraEn': '2099-01-01T00:00:00Z',
       }),
       data: Matchers.any,
     );
@@ -54,7 +55,7 @@ void main() {
   final estados =
       <String, Future<void> Function(WidgetTester, ProviderContainer)>{
         'retomar': (t, c) async {},
-        'retomar-correo-con-cuenta': (t, c) async {
+        'retomar-codigo-ya-tengo-cuenta': (t, c) async {
           await t.enterText(
             find.byType(TextField).first,
             'persona@example.invalid',
@@ -63,7 +64,7 @@ void main() {
           await t.ensureVisible(boton);
           await t.tap(boton);
           await t.pumpAndSettle();
-          await t.ensureVisible(find.text(TextosContinuarAlta.iniciarSesion));
+          await t.ensureVisible(find.text(TextosIdentidad.yaTengoCuenta));
         },
         'clave-al-final': (t, c) async {
           final alta = c.read(altaProvider.notifier);

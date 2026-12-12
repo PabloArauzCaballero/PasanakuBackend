@@ -50,9 +50,18 @@ public class AperturaDelExpediente {
                 dsl, documento.hashNumero(), documento.lugarExpedicion(), usuarioId)) {
             throw documentoDeOtro();
         }
+        // F1.L4.M20 · una RECAPTURA con el mismo documento lo reutiliza (vuelve a EN_REVISION, sin fotos vigentes); con
+        // otro documento se guarda uno nuevo. En los dos casos se abre una verificacion NUEVA: la anterior queda
+        // intacta.
         UUID documentoId = registros
-                .guardarDocumento(dsl, usuarioId, documento, numeroCifrado)
-                .orElseThrow(AperturaDelExpediente::documentoDeOtro);
+                .documentoPropio(dsl, usuarioId, documento.hashNumero(), documento.lugarExpedicion())
+                .map(existente -> {
+                    registros.reabrirDocumento(dsl, existente, documento, numeroCifrado);
+                    return existente;
+                })
+                .orElseGet(() -> registros
+                        .guardarDocumento(dsl, usuarioId, documento, numeroCifrado)
+                        .orElseThrow(AperturaDelExpediente::documentoDeOtro));
         UUID verificacionId = registros.iniciarVerificacion(dsl, usuarioId, documentoId, NIVEL_INICIAL, ahora);
         aviso.emitir(
                 dsl, verificacionId, usuarioId, NIVEL_INICIAL, ahora, AvisoDeVerificacionIniciada.correlacionDe(traza));

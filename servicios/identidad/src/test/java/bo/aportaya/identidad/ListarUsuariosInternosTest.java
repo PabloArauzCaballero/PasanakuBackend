@@ -23,7 +23,7 @@ class ListarUsuariosInternosTest {
     @Test
     @DisplayName("cursor a medias: antesDe sin antesDeId es AP-CU08-12")
     void soloLaFecha() {
-        assertThatThrownBy(() -> listar.listar(null, null, null, 10, OffsetDateTime.now(), null, ctx))
+        assertThatThrownBy(() -> listar.listar(null, null, null, 10, OffsetDateTime.now(), null, ctx, "10.0.0.8"))
                 .isInstanceOfSatisfying(
                         ErrorDeNegocio.class,
                         e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU08-12"));
@@ -32,7 +32,7 @@ class ListarUsuariosInternosTest {
     @Test
     @DisplayName("cursor a medias: antesDeId sin antesDe es AP-CU08-12")
     void soloElId() {
-        assertThatThrownBy(() -> listar.listar(null, null, null, 10, null, UUID.randomUUID(), ctx))
+        assertThatThrownBy(() -> listar.listar(null, null, null, 10, null, UUID.randomUUID(), ctx, "10.0.0.8"))
                 .isInstanceOfSatisfying(
                         ErrorDeNegocio.class,
                         e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU08-12"));

@@ -55,6 +55,14 @@ public class AdministradorDelGrupo {
         exigirDeOptional(recursos.grupoDelReemplazo(reemplazoId, ctx), 66);
     }
 
+    /** Propuesta de reemplazo (F1.L2.M01): el grupo sale del propio expediente de incumplimiento. */
+    public void exigirDelExpediente(UUID expedienteId, ContextoSesion ctx) {
+        if (omitida(ctx)) {
+            return;
+        }
+        exigirDeOptional(recursos.grupoDelExpediente(expedienteId, ctx), 66);
+    }
+
     /** Cierre de disolucion: el grupo sale de la propia disolucion. */
     public void exigirDeLaDisolucion(UUID disolucionId, ContextoSesion ctx) {
         if (omitida(ctx)) {
@@ -107,6 +115,11 @@ public class AdministradorDelGrupo {
         @Transactional(readOnly = true)
         public Optional<UUID> grupoDelReemplazo(UUID reemplazoId, ContextoSesion ctx) {
             return datos.conContexto(ctx, dsl -> gestion.grupoDelReemplazo(dsl, reemplazoId));
+        }
+
+        @Transactional(readOnly = true)
+        public Optional<UUID> grupoDelExpediente(UUID expedienteId, ContextoSesion ctx) {
+            return datos.conContexto(ctx, dsl -> gestion.grupoDelExpediente(dsl, expedienteId));
         }
 
         @Transactional(readOnly = true)

@@ -4,7 +4,6 @@ import { provideZonelessChangeDetection } from '@angular/core'
 import { TestBed } from '@angular/core/testing'
 import { By } from '@angular/platform-browser'
 import { provideRouter } from '@angular/router'
-import { aCsv } from '@aportaya/ui/exportar-listado/exportar'
 import { ExportarListado } from '@aportaya/ui/exportar-listado/exportar-listado'
 import type { Listado } from '@aportaya/ui/listado/crear-listado'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -151,14 +150,9 @@ describe('PantallaDeExpedientes · listado (buscar, filtrar, paginar, descargar)
     expect(fixture.debugElement.query(By.directive(ExportarListado))).toBeNull()
   })
 
-  it('correcto: la descarga lleva lo filtrado con los valores que se ven, sin ids internos', async () => {
+  it('F1.L6.M09 · correcto: ni con el permiso de exportar hay descarga en el navegador (datos de identidad sin enmascarar)', async () => {
     const { fixture } = await montar([expedienteBase()], ['exportar:expedientes-de-identidad'])
-    const exportar = fixture.debugElement.query(By.directive(ExportarListado)).componentInstance as ExportarListado<ExpedienteEnRevision>
-    const csv = aCsv(exportar.columnas(), exportar.filas())
-    expect(csv).toContain('Persona,Teléfono,Correo,Documento,Vencimiento del documento,Vigencia,Fotos,Estado,Iniciada,Resuelta,Motivo del rechazo')
-    // El «+» inicial del teléfono sale con «'» delante: el kit neutraliza lo que una planilla leería como fórmula.
-    expect(csv).toContain("Ana Torres,'+59170000001,ana@example.test,Cédula de identidad · Santa Cruz,1 ene 2030,Vigente,0 de 5,En revisión,\"10 oct 2026, 06:00 (La Paz)\",Sin resolver,")
-    expect(csv).not.toContain('u-1')
+    expect(fixture.debugElement.query(By.directive(ExportarListado))).toBeNull()
   })
 
   it('límite: 25 expedientes con 10 por página → página 1 de 3; ir a la 3 muestra 5', async () => {

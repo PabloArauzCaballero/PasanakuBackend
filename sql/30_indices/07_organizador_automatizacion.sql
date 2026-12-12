@@ -7,30 +7,6 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_organizador_usuario_id
 CREATE INDEX IF NOT EXISTS ix_organizador_estado
   ON organizador.organizador (estado);
 
-CREATE INDEX IF NOT EXISTS ix_solicitud_organizador_usuario_id
-  ON organizador.solicitud_organizador (usuario_id);
-
-CREATE INDEX IF NOT EXISTS ix_diligencia_reforzada_comprobada_usuario_id
-  ON organizador.diligencia_reforzada_comprobada (usuario_id);
-
-CREATE INDEX IF NOT EXISTS ix_decision_habilitacion_solicitud_id
-  ON organizador.decision_habilitacion (solicitud_id);
-
-CREATE UNIQUE INDEX IF NOT EXISTS uq_decision_habilitacion_clave_idempotencia
-  ON organizador.decision_habilitacion (clave_idempotencia);
-
-CREATE UNIQUE INDEX IF NOT EXISTS uq_decision_habilitacion_solicitud_id_revision
-  ON organizador.decision_habilitacion (solicitud_id, revision);
-
-CREATE UNIQUE INDEX IF NOT EXISTS uq_requisito_habilitacion_codigo
-  ON organizador.requisito_habilitacion (codigo);
-
-CREATE INDEX IF NOT EXISTS ix_capacitacion_organizador_organizador_id
-  ON organizador.capacitacion_organizador (organizador_id);
-
-CREATE INDEX IF NOT EXISTS ix_contrato_organizador_organizador_id
-  ON organizador.contrato_organizador (organizador_id);
-
 CREATE INDEX IF NOT EXISTS ix_evaluacion_desempeno_organizador_id
   ON organizador.evaluacion_desempeno (organizador_id);
 

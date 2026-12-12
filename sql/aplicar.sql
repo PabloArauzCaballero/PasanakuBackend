@@ -44,6 +44,7 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/01_identidad_usuarios/solicitud_cambio_rol.sql
 \ir 10_tablas/01_identidad_usuarios/cuenta_servicio.sql
 \ir 10_tablas/01_identidad_usuarios/permiso.sql
+\ir 10_tablas/01_identidad_usuarios/par_incompatible.sql
 \ir 10_tablas/01_identidad_usuarios/usuario_interno.sql
 \ir 10_tablas/01_identidad_usuarios/rol_permiso.sql
 \ir 10_tablas/01_identidad_usuarios/asignacion_rol.sql
@@ -51,12 +52,15 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/01_identidad_usuarios/preferencia_notificacion.sql
 \ir 10_tablas/01_identidad_usuarios/reputacion_usuario.sql
 \ir 10_tablas/01_identidad_usuarios/solicitud_baja.sql
+\ir 10_tablas/01_identidad_usuarios/progreso_tutorial.sql
 \ir 10_tablas/01_identidad_usuarios/politica_medida_cuenta.sql
 \ir 10_tablas/01_identidad_usuarios/expediente_medida_cuenta.sql
 \ir 10_tablas/01_identidad_usuarios/evidencia_medida_cuenta.sql
 \ir 10_tablas/01_identidad_usuarios/historial_estado_medida_cuenta.sql
 \ir 10_tablas/01_identidad_usuarios/apelacion_medida_cuenta.sql
 \ir 10_tablas/01_identidad_usuarios/evidencia_step_up_consumida.sql
+\ir 10_tablas/01_identidad_usuarios/desafio_step_up.sql
+\ir 10_tablas/01_identidad_usuarios/tope_de_consulta.sql
 \ir 10_tablas/01_identidad_usuarios/solicitud_recuperacion_acceso.sql
 --    módulo 02 — Grupos, Cupos, Turnos y Gobernanza
 \ir 10_tablas/02_grupos_turnos/grupo.sql
@@ -89,10 +93,10 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 --    módulo 03 — Aportes, Pagos QR y Conciliación
 \ir 10_tablas/03_aportes_pagos_qr/politica_mora.sql
 \ir 10_tablas/03_aportes_pagos_qr/obligacion_aporte.sql
+\ir 10_tablas/03_aportes_pagos_qr/preferencia_pago_automatico.sql
 \ir 10_tablas/03_aportes_pagos_qr/plan_regularizacion.sql
 \ir 10_tablas/03_aportes_pagos_qr/proveedor_pago.sql
 \ir 10_tablas/03_aportes_pagos_qr/orden_cobro.sql
-\ir 10_tablas/03_aportes_pagos_qr/pago_automatico.sql
 \ir 10_tablas/03_aportes_pagos_qr/qr_cobro.sql
 \ir 10_tablas/03_aportes_pagos_qr/enlace_pago_rapido.sql
 \ir 10_tablas/03_aportes_pagos_qr/intento_pago.sql
@@ -108,6 +112,7 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/03_aportes_pagos_qr/conciliacion.sql
 \ir 10_tablas/03_aportes_pagos_qr/excepcion_conciliacion.sql
 \ir 10_tablas/03_aportes_pagos_qr/webhook_pasarela.sql
+\ir 10_tablas/03_aportes_pagos_qr/webhook_clave.sql
 \ir 10_tablas/03_aportes_pagos_qr/tipo_cambio.sql
 \ir 10_tablas/03_aportes_pagos_qr/cuenta_contable.sql
 \ir 10_tablas/03_aportes_pagos_qr/asiento_contable.sql
@@ -157,6 +162,7 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/06_transparencia_reputacion/certificado_reputacion.sql
 \ir 10_tablas/06_transparencia_reputacion/insignia_logro.sql
 \ir 10_tablas/06_transparencia_reputacion/insignia_otorgada.sql
+\ir 10_tablas/06_transparencia_reputacion/logro_de_grupo.sql
 \ir 10_tablas/06_transparencia_reputacion/etapa.sql
 \ir 10_tablas/06_transparencia_reputacion/desbloqueo_etapa.sql
 \ir 10_tablas/06_transparencia_reputacion/metrica_grupo.sql
@@ -167,12 +173,6 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/06_transparencia_reputacion/alerta_riesgo.sql
 --    módulo 07 — Organizador y Automatización
 \ir 10_tablas/07_organizador_automatizacion/organizador.sql
-\ir 10_tablas/07_organizador_automatizacion/solicitud_organizador.sql
-\ir 10_tablas/07_organizador_automatizacion/diligencia_reforzada_comprobada.sql
-\ir 10_tablas/07_organizador_automatizacion/decision_habilitacion.sql
-\ir 10_tablas/07_organizador_automatizacion/requisito_habilitacion.sql
-\ir 10_tablas/07_organizador_automatizacion/capacitacion_organizador.sql
-\ir 10_tablas/07_organizador_automatizacion/contrato_organizador.sql
 \ir 10_tablas/07_organizador_automatizacion/evaluacion_desempeno.sql
 \ir 10_tablas/07_organizador_automatizacion/metrica_organizador.sql
 \ir 10_tablas/07_organizador_automatizacion/sancion_organizador.sql
@@ -181,7 +181,6 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/07_organizador_automatizacion/tarea_automatizada.sql
 \ir 10_tablas/07_organizador_automatizacion/ejecucion_tarea.sql
 --    módulo 08 — Garantía, Incumplimiento, Cobranza y Sanciones
-\ir 10_tablas/08_garantia_incumplimiento/politica_cobertura.sql
 \ir 10_tablas/08_garantia_incumplimiento/fondo_garantia.sql
 \ir 10_tablas/08_garantia_incumplimiento/movimiento_fondo.sql
 \ir 10_tablas/08_garantia_incumplimiento/devolucion_fondo.sql
@@ -275,7 +274,6 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/11_tarifas_comisiones/cotizacion_comision.sql
 \ir 10_tablas/11_tarifas_comisiones/devengo_comision.sql
 \ir 10_tablas/11_tarifas_comisiones/cargo_comision.sql
-\ir 10_tablas/11_tarifas_comisiones/exencion_comision.sql
 \ir 10_tablas/11_tarifas_comisiones/campana_promocional.sql
 \ir 10_tablas/11_tarifas_comisiones/aplicacion_promocion.sql
 \ir 10_tablas/11_tarifas_comisiones/devolucion_comision.sql
@@ -408,6 +406,7 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 --    módulo 16 — KYC y expediente de identidad
 \ir 10_tablas/16_kyc/documento_identidad.sql
 \ir 10_tablas/16_kyc/verificacion_kyc.sql
+\ir 10_tablas/16_kyc/foto_expediente.sql
 --    módulo 17 — Conversaciones del marketplace
 \ir 10_tablas/17_conversaciones/conversacion.sql
 \ir 10_tablas/17_conversaciones/participante_conversacion.sql
@@ -453,6 +452,21 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 
 -- 2d''') L2.S1.M2: contract — quita las tablas de subastas y cesion de entregas (aborta si tienen filas).
 \ir 15_infra/contract_l2s1m2_subastas.sql
+
+-- 2d4) F2.L4.M01: contract — quita la doble aprobacion de retiros (aborta si queda una orden EN_REVISION).
+\ir 15_infra/contract_f2l4m01_doble_aprobacion.sql
+
+-- 2d4') H3.S8.M3: contract — quita la tabla de exenciones de comision (aborta si tiene filas).
+\ir 15_infra/contract_h3s8m3_exencion_comision.sql
+
+-- 2d5) H5.S1.M3: contract — quita las tablas del organizador profesional (DESTRUCTIVO: solo con respaldo y conteo, 97.3.6).
+\ir 15_infra/contract_h5s1m3_organizador_profesional.sql
+
+-- 2d7) F1.L3.M08: contract — quita grupos.periodo.monto_recaudado (DESTRUCTIVO: solo con respaldo restaurado, 97.3.6).
+\ir 15_infra/contract_l3m08_periodo_monto_recaudado.sql
+
+-- 2d6) F2.M3/F2.M5: contract — quita el respaldo empresarial y el aval (DESTRUCTIVO: solo con respaldo y conteo, 97.3.6).
+\ir 15_infra/contract_f2m3_respaldo_y_aval.sql
 
 -- 3) Claves foráneas (después de todas las tablas)
 \ir 20_claves/01_identidad_usuarios.sql

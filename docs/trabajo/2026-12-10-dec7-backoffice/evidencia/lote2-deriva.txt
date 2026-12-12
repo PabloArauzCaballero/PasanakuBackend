@@ -1,0 +1,2 @@
+tablas del modelo en alcance: 2 · esquemas: comun
+DERIVA: 0

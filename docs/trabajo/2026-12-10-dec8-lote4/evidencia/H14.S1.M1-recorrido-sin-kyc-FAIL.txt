@@ -1,0 +1,72 @@
+# Recorrido ciclo central · 20261210-133757 · http://127.0.0.1/api/v1 (NGINX -> gateway -> servicios)
+## preparacion
+  clave_dev.py rc=0: Dispositivo 0d679edc… marcado como de confianza.
+  operadores sinteticos listos: OPCICLOCUM, OPCICLOADM, OPCICLORIE, OPCICLOTES, OPCICLORI2
+
+## P1 · alta + KYC aprobado por backoffice
+  sesion OFICIAL_CUMPLIMIENTO POST /sesiones X-Request-Id=91d4b63a-ea5d-477e-a969-d5ce5cea8afc
+    pedido: {"telefonoE164": "<enmascarado>", "credencial": "<enmascarado>", "huellaDispositivo": "<enmascarado>", "plataforma": "WEB", "factor": {"tipo": "TOTP", "valor": "<enmascarado>"}}
+    -> 200 {"sesionId": "78f27d4d-5284-434f-bb08-4590a6662e90", "expiraEn": "2026-12-10T21:38:00.415121Z", "requiereFactorAdicional": false, "dispositivoConfiable": false, "tokenAcceso": "<enmascarado>", "tokenRefresco": null}
+  CU-01 pedir OTP (futura organizadora) POST /usuarios/verificaciones/correo X-Request-Id=f9dad9bb-2edb-40f4-8db2-6e9b38f86613 Idempotency-Key=f5adf86b-8202-4e96-9ce5-c38c8781bd6e
+    pedido: {"correo": "<enmascarado>"}
+    -> 202 {"verificacionId": "0f736ab8-5f4f-47d0-bca1-71e66aead7cd", "destinoEnmascarado": "<enmascarado>", "expiraEn": "2026-12-10T13:48:00.697691Z"}
+  (doble del buzon: OTP recuperado del HMAC local, no se imprime)
+  INVALIDO OTP equivocado (doble del buzon) POST /usuarios/verificaciones/correo/0f736ab8-5f4f-47d0-bca1-71e66aead7cd/confirmacion X-Request-Id=9d0a9f87-b1d3-4fda-9d85-0b11e7f62bea
+    pedido: {"correo": "<enmascarado>", "codigo": "<enmascarado>"}
+    -> 422 {"codigo": "AP-CU01-09", "mensaje": "El codigo no es correcto.", "detalle": {}, "trazaId": "9d0a9f87-b1d3-4fda-9d85-0b11e7f62bea"}
+  CU-01 confirmar OTP POST /usuarios/verificaciones/correo/0f736ab8-5f4f-47d0-bca1-71e66aead7cd/confirmacion X-Request-Id=6402c244-c375-4010-9b58-1ad1ab1ce533
+    pedido: {"correo": "<enmascarado>", "codigo": "<enmascarado>"}
+    -> 200 {"verificada": true, "onboardingIncompleto": false, "borrador": null}
+  LIMITE OTP ya consumido (doble del buzon) POST /usuarios/verificaciones/correo/0f736ab8-5f4f-47d0-bca1-71e66aead7cd/confirmacion X-Request-Id=c34fe79a-2245-4c6f-85d2-56820db8d878
+    pedido: {"correo": "<enmascarado>", "codigo": "<enmascarado>"}
+    -> 200 {"verificada": true, "onboardingIncompleto": false, "borrador": null}
+  CU-01 alta (futura organizadora) POST /usuarios X-Request-Id=fd154fce-25da-4fee-b095-ed35aaed1b95 Idempotency-Key=2de2c1b8-4533-498d-8833-d6e89c265d03
+    pedido: {"telefonoE164": "<enmascarado>", "nombres": "<enmascarado>", "apellidos": "<enmascarado>", "fechaNacimiento": "1994-05-20", "contrasena": "<enmascarado>", "correo": "<enmascarado>", "verificacionCorreoId": "<enmascarado>", "canalVerificacion": "CORREO", "documento": {"tipo": "CI", "numero": "<enmascarado>", "lugarExpedicion": "SC", "fechaExpiracion": "2029-12-09"}, "aceptaContratos": ["a8e8f221-b946-4248-b108-8aca5c9b368f"]}
+    -> 422 {"codigo": "AP-CU01-13", "mensaje": "No pudimos completar tu registro en este momento. Volve a intentar en unos minutos.", "detalle": {}, "trazaId": "fd154fce-25da-4fee-b095-ed35aaed1b95"}
+==> P1: FAIL — el alta respondio 422 (X-Request-Id=fd154fce-25da-4fee-b095-ed35aaed1b95)
+==> P2: BLOCKED — depende de P1
+==> P3: BLOCKED — depende de P1
+==> P4a: BLOCKED — depende de P1
+==> P5: BLOCKED — depende de P1
+==> P4b: BLOCKED — depende de P1
+==> P6: BLOCKED — depende de P1
+==> Cuadre: BLOCKED — depende de P1
+==> P7: BLOCKED — depende de P1
+==> Traza: BLOCKED — depende de P1
+==> Traza·id invalido: BLOCKED — depende de P1
+==> Reversa: BLOCKED — depende de P1
+==> B-58: BLOCKED — depende de P1
+
+## tabla paso -> veredicto
+| P1 | FAIL | el alta respondio 422 (X-Request-Id=fd154fce-25da-4fee-b095-ed35aaed1b95) |
+| P2 | BLOCKED | depende de P1 |
+| P3 | BLOCKED | depende de P1 |
+| P4a | BLOCKED | depende de P1 |
+| P5 | BLOCKED | depende de P1 |
+| P4b | BLOCKED | depende de P1 |
+| P6 | BLOCKED | depende de P1 |
+| Cuadre | BLOCKED | depende de P1 |
+| P7 | BLOCKED | depende de P1 |
+| Traza | BLOCKED | depende de P1 |
+| Traza·id invalido | BLOCKED | depende de P1 |
+| Reversa | BLOCKED | depende de P1 |
+| B-58 | BLOCKED | depende de P1 |
+
+evidencia: /home/user/wt/docs/trabajo/2026-12-01-ejec5-punta-a-punta/evidencia/recorrido-20261210-133757.txt
+DESVIO: P1 dio FAIL y se esperaba PASS
+DESVIO: P2 dio BLOCKED y se esperaba PASS
+DESVIO: P3 dio BLOCKED y se esperaba PASS
+DESVIO: P4a dio BLOCKED y se esperaba PASS
+DESVIO: P5 dio BLOCKED y se esperaba PASS
+DESVIO: P4b dio BLOCKED y se esperaba PASS
+DESVIO: P6 dio BLOCKED y se esperaba PASS
+DESVIO: Cuadre dio BLOCKED y se esperaba PASS
+DESVIO: P7 dio BLOCKED y se esperaba PASS
+DESVIO: Traza dio BLOCKED y se esperaba FAIL
+DESVIO: Traza·id invalido dio BLOCKED y se esperaba PASS
+DESVIO: Reversa dio BLOCKED y se esperaba PASS
+DESVIO: B-58 dio BLOCKED y se esperaba PASS
+DESVIO: P4b·verificacion publica no se ejecuto
+DESVIO: P6·acreditacion no se ejecuto
+RESULTADO: DISTINTO de lo esperado
+rc=1

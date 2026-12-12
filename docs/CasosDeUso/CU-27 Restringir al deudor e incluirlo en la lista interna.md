@@ -76,6 +76,8 @@ normas: [ASFI Consumidor Financiero, protección de datos, debido proceso]
 - Ningún usuario queda restringido después de pagar, sin que nadie tenga que
   acordarse de sacarlo.
 
+> **H3.S6.M1 · solo se restringe un incumplimiento FIRME** (regla 91.4, supuesto A1 *a confirmar con Pablo*): el plazo de descargo venció sin descargo, o el descargo fue rechazado y venció el plazo de apelación, o la apelación fue rechazada. Con un descargo sin resolver, una apelación abierta o el expediente cerrado a favor de la persona, el caso de uso rechaza con `AP-CU27-08 INCUMPLIMIENTO_NO_FIRME`. La deducción vive en `Firmeza` (función pura con el reloj por argumento).
+
 ## Contrato · `openapi/garantia.yaml`
 
 ```ts
@@ -198,6 +200,30 @@ Entonces moneda vacia, porMoneda vacio y monto cero
 
 Dado un usuario con deuda viva pero sin restriccion vigente
 Entonces no vigente y porMoneda vacio
+
+Dado un incumplimiento sin descargo
+Cuando el reloj pasa del plazo de descargo vigente al plazo vencido
+Entonces no se restringe antes de vencer y sí después
+
+Dado un descargo presentado y sin resolver
+Cuando pasa el plazo de descargo
+Entonces no se restringe a nadie
+
+Dado un descargo rechazado
+Cuando el reloj pasa del plazo de apelación vigente al plazo vencido
+Entonces no se restringe antes de vencer y sí después
+
+Dado un descargo rechazado y apelado
+Cuando pasan todos los plazos con la apelación abierta
+Entonces no se restringe a nadie
+
+Dada una apelación aceptada por otra persona
+Cuando se intenta restringir
+Entonces el expediente queda subsanado y no se restringe nunca
+
+Dada una apelación rechazada por otra persona
+Cuando se restringe al deudor
+Entonces la restricción se crea y la sanción queda firme con su fecha
 ```
 
 ## Ver también

@@ -80,6 +80,25 @@ class CU95RechazosTest extends BaseDeOrganizador {
         assertThat(contar("SELECT count(*)::int FROM organizador.regla_automatizacion"))
                 .isZero();
 
+        // La base tambien lo dice (R-ORG-06 en la base, no solo en la app): escalar a cobranza sin confirmacion no
+        // entra...
+        String insertar =
+                """
+                INSERT INTO organizador.regla_automatizacion
+                    (id, codigo, descripcion, disparador, expresion_disparo, condicion, accion,
+                     requiere_confirmacion_humana, prioridad, activa)
+                VALUES (gen_random_uuid(), 'R06-%s', 'Regla de prueba', 'CRON',
+                        '0 8 * * *', 'siempre', '%s', false, 99, false)
+                """;
+        assertThat(rechazaLaBase(insertar.formatted(corto(), "ESCALAR_COBRANZA")))
+                .contains("ck_regla_confirmacion_humana");
+        // ... y entregar, aplicar mora o liquidar ya no exigen un clic (F2.M8): la base los admite sin confirmacion.
+        for (String automatica : new String[] {"EJECUTAR_ENTREGA", "APLICAR_MORA", "LIQUIDAR_PERIODO"}) {
+            assertThat(rechazaLaBase(insertar.formatted(corto(), automatica)))
+                    .as("accion automatica: %s", automatica)
+                    .isEmpty();
+        }
+
         // Y una accion fuera del catalogo tampoco entra: la base tiene la lista.
         assertThat(rechazaLaBase(
                         """

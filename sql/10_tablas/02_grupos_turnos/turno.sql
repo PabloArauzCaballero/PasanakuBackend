@@ -11,6 +11,7 @@ CREATE TABLE IF NOT EXISTS grupos.turno (
   estado                             VARCHAR(15) NOT NULL,
   criterio_asignacion                VARCHAR(25) NOT NULL,
   monto_estimado_cobro               NUMERIC(14,2) DEFAULT 0 NOT NULL,
+  moneda                             CHAR(3),
   confirmado_en                      TIMESTAMPTZ,
   CONSTRAINT pk_turno PRIMARY KEY (id),
   CONSTRAINT ck_turno_estado CHECK (estado IN ('ANULADO', 'COBRADO', 'CONFIRMADO', 'DIFERIDO', 'EN_CURSO', 'PROGRAMADO')),

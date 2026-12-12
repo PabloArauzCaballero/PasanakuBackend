@@ -16,13 +16,26 @@ import org.jooq.DSLContext;
  * transaccion ordena a las altas simultaneas: sin el, dos altas cuentan 9 y pasan las dos.
  *
  * <p>Pausa (H16.S1.M2): con el maximo en {@code 0} no entra ningun grupo nuevo y los existentes, sus cuotas y sus
- * compromisos no se tocan: este control solo mira el alta.
+ * compromisos no se tocan: este control mira el alta y el inicio de un grupo (nada de lo ya en marcha).
  */
 final class LimiteDelPilotoDeGrupos {
 
     static final CodigoError CODIGO = CodigoError.de(20, 9);
 
     private LimiteDelPilotoDeGrupos() {}
+
+    /**
+     * H16.S1.M2 · con el maximo en {@code 0} el piloto esta en pausa: tampoco se INICIA un grupo ya conformado (iniciar
+     * genera sus cuotas). Mismo codigo {@code AP-CU20-09}: el cliente ya sabe mostrarlo como «el piloto no admite mas».
+     */
+    static void exigirNoPausado(int maximo) {
+        if (maximo == 0) {
+            throw new ErrorDeNegocio(
+                    CODIGO,
+                    "El piloto esta en pausa: tu grupo conserva su lugar y se inicia cuando se reanude.",
+                    Map.of("maximo", 0, "accion", "INICIAR"));
+        }
+    }
 
     static void exigirCupo(DSLContext dsl, int maximo) {
         int vivos = Datos.comoSistema(dsl, () -> {

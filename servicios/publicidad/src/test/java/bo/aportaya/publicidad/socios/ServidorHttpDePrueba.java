@@ -12,7 +12,7 @@ import org.springframework.web.client.RestClient;
 /**
  * DOBLE DECLARADO de otro servicio (regla 65) como servidor HTTP DE VERDAD en el loopback: responde un estado y un
  * cuerpo fijos, con demora opcional para ejercitar el timeout (98.8.4: el dependido que no responde a tiempo). Guarda
- * la ultima cabecera Authorization, la Idempotency-Key y el cuerpo recibido. Mismo patron que OrganizadoresPorHttpTest.
+ * la ultima cabecera Authorization, la Idempotency-Key y el cuerpo recibido. Mismo patron que BilleteraPorHttpTest.
  */
 final class ServidorHttpDePrueba implements AutoCloseable {
 

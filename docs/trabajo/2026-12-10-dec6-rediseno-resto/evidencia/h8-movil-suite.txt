@@ -1,0 +1,4 @@
+$ cd apps/movil && flutter test -j 2 --timeout 60s   (Flutter 3.44.8, Linux, tras los cambios de dec6; el ~1 es un skip que ya existía)
+07:51 +2309 ~1: /home/user/wt-dec6/apps/movil/test/widget/pantalla_transferir_test.dart: inválido: sin destino el botón no abre la hoja
+07:52 +2310 ~1: All tests passed!
+exit=0

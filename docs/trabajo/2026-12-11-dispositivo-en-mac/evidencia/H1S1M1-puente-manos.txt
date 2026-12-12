@@ -1,0 +1,11 @@
+$ printf "
+
+
+" | python3 scripts/puente_telefono.py ios X <cap> 127.0.0.1 ; curl /manos (vacío) ; echo listo > <cap>/.manos ; curl /manos ×2
+vacío=[]
+1ra=[listo]
+2da=[]
+
+$ (apps/movil) dart analyze integration_test/telefono
+Analyzing telefono...
+No issues found!

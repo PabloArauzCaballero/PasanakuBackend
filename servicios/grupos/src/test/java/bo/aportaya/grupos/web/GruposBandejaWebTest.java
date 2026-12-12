@@ -121,7 +121,7 @@ class GruposBandejaWebTest {
     @DisplayName(
             "200: el backoffice con SOLICITUD_INGRESO_VER ve las solicitudes de todos los grupos, con el estado de la pantalla")
     void lista() throws Exception {
-        when(cu68Decision.bandeja(any(), any(), any()))
+        when(cu68Decision.bandeja(any(), any(), any(), any()))
                 .thenReturn(List.of(fila("ACEPTADA", "Ana Rojas"), fila("PENDIENTE", null)));
 
         mvc.perform(get("/grupos/solicitudes").with(Sesiones.como("SOPORTE", "SOLICITUD_INGRESO_VER")))
@@ -144,7 +144,7 @@ class GruposBandejaWebTest {
     @Test
     @DisplayName("200: el filtro y el limite llegan al caso de uso tal como los pidio el cliente")
     void filtro() throws Exception {
-        when(cu68Decision.bandeja(any(), any(), any())).thenReturn(List.of());
+        when(cu68Decision.bandeja(any(), any(), any(), any())).thenReturn(List.of());
 
         mvc.perform(get("/grupos/solicitudes")
                         .param("estado", "RECHAZADA")
@@ -153,20 +153,20 @@ class GruposBandejaWebTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(0));
 
-        verify(cu68Decision).bandeja(eq("RECHAZADA"), eq(50), any());
+        verify(cu68Decision).bandeja(eq("RECHAZADA"), eq(50), any(), any());
     }
 
     @Test
     @DisplayName("200: sin parametros el filtro va vacio y el limite es el del contrato (200, el tope)")
     void sinParametros() throws Exception {
-        when(cu68Decision.bandeja(any(), any(), any())).thenReturn(List.of());
+        when(cu68Decision.bandeja(any(), any(), any(), any())).thenReturn(List.of());
 
         mvc.perform(get("/grupos/solicitudes").with(Sesiones.como("SOPORTE", "SOLICITUD_INGRESO_VER")))
                 .andExpect(status().isOk());
 
         // El contrato declara `limite` con default 200 y el generador lo aplica en la interfaz: el caso de uso
         // recibe 200, no null. Es el mismo tope que el caso de uso aplicaria ante un null.
-        verify(cu68Decision).bandeja(isNull(), eq(200), any());
+        verify(cu68Decision).bandeja(isNull(), eq(200), any(), any());
     }
 
     @Test
@@ -210,7 +210,7 @@ class GruposBandejaWebTest {
     @DisplayName("D7 · 200: lista las escaladas con su escaladaEn; el filtro de limite llega al caso de uso")
     void escaladas() throws Exception {
         var escalada = OffsetDateTime.parse("2026-10-22T12:00:00Z");
-        when(cu68Decision.escaladas(any(), any()))
+        when(cu68Decision.escaladas(any(), any(), any()))
                 .thenReturn(List.of(new FilaDeBandeja(
                         SOLICITUD,
                         USUARIO,
@@ -235,7 +235,7 @@ class GruposBandejaWebTest {
                 .andExpect(jsonPath("$[0].escaladaEn").value("2026-10-22T12:00:00Z"))
                 .andExpect(jsonPath("$[0].telefonoContacto").doesNotExist())
                 .andExpect(jsonPath("$[0].correoContacto").doesNotExist());
-        verify(cu68Decision).escaladas(eq(25), any());
+        verify(cu68Decision).escaladas(eq(25), any(), any());
     }
 
     @Test

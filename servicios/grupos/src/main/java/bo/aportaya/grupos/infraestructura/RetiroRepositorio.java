@@ -42,12 +42,57 @@ public class RetiroRepositorio {
                 .fetchOne(SOLICITUD_RETIRO.ID);
     }
 
-    public void aprobar(DSLContext dsl, UUID solicitudId, Optional<UUID> planDePago) {
-        dsl.update(SOLICITUD_RETIRO)
-                .set(SOLICITUD_RETIRO.ESTADO, "APROBADA")
-                .set(SOLICITUD_RETIRO.PLAN_REGULARIZACION_ID, planDePago.orElse(null))
-                .where(SOLICITUD_RETIRO.ID.eq(solicitudId))
-                .execute();
+    /** Pasa la solicitud a APROBADA solo si sigue PENDIENTE: la precondicion va en la escritura. */
+    public boolean marcarLiquidada(DSLContext dsl, UUID solicitudId) {
+        return dsl.update(SOLICITUD_RETIRO)
+                        .set(SOLICITUD_RETIRO.ESTADO, "APROBADA")
+                        .where(SOLICITUD_RETIRO.ID.eq(solicitudId))
+                        .and(SOLICITUD_RETIRO.ESTADO.eq("PENDIENTE"))
+                        .execute()
+                == 1;
+    }
+
+    public UUID grupoDe(DSLContext dsl, UUID participanteId) {
+        return dsl.select(PARTICIPANTE.GRUPO_ID)
+                .from(PARTICIPANTE)
+                .where(PARTICIPANTE.ID.eq(participanteId))
+                .fetchOne(PARTICIPANTE.GRUPO_ID);
+    }
+
+    /** Un retiro que espera el cierre del ciclo de su grupo. */
+    public record RetiroPendiente(
+            UUID solicitudId, UUID participanteId, UUID grupoId, java.math.BigDecimal monto, String moneda) {}
+
+    /**
+     * Los retiros ACREEDORES que esperan, de grupos cuyo ciclo cerro: el grupo esta en un estado terminal, o tiene
+     * periodos y todos estan liquidados, cerrados o cancelados.
+     */
+    public java.util.List<RetiroPendiente> pendientesDeGruposCerrados(DSLContext dsl, int limite) {
+        return dsl.fetch(
+                        """
+                        SELECT s.id AS solicitud_id, s.participante_id, g.id AS grupo_id,
+                               s.liquidacion_calculada AS monto, g.moneda
+                          FROM grupos.solicitud_retiro s
+                          JOIN grupos.participante p ON p.id = s.participante_id
+                          JOIN grupos.grupo g ON g.id = p.grupo_id
+                         WHERE s.estado = 'PENDIENTE'
+                           AND s.posicion = 'ACREEDORA'
+                           AND (g.estado IN ('FINALIZADO', 'DISUELTO_ANTICIPADAMENTE', 'CANCELADO')
+                                OR (EXISTS (SELECT 1 FROM grupos.periodo pe WHERE pe.grupo_id = g.id)
+                                    AND NOT EXISTS (SELECT 1 FROM grupos.periodo pe
+                                                     WHERE pe.grupo_id = g.id
+                                                       AND pe.estado NOT IN ('LIQUIDADO', 'CERRADO', 'CANCELADO'))))
+                         ORDER BY s.solicitado_en, s.id
+                         LIMIT ?
+                         FOR UPDATE OF s SKIP LOCKED
+                        """,
+                        limite)
+                .map(r -> new RetiroPendiente(
+                        r.get("solicitud_id", UUID.class),
+                        r.get("participante_id", UUID.class),
+                        r.get("grupo_id", UUID.class),
+                        r.get("monto", java.math.BigDecimal.class),
+                        r.get("moneda", String.class)));
     }
 
     /** El participante sale, y su cupo queda libre para quien venga. */

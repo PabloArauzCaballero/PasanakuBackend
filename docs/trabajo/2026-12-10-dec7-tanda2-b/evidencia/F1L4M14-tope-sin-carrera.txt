@@ -1,0 +1,3 @@
+F1.L4.M14 (parte tope de fallidos) — CU04ConcurrenciaTest, 12 hilos reales, tope 5, Postgres 16 real
+con candado (pg_advisory_xact_lock por usuario): BUILD SUCCESSFUL (3 clases: Concurrencia, SinEnumeracion, CuentaNoHabilitada)
+kill-test sin el candado: bloqueos creados expected 1 but was 0 -> FAILED

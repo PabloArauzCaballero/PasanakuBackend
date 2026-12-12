@@ -49,12 +49,9 @@ import org.junit.jupiter.api.Test;
  * defensa en profundidad), asi que esa SI se puede probar sin `SET ROLE` — no depende
  * de RLS para funcionar.
  *
- * <p><b>Fuera de este archivo, y a proposito</b>: la aprobacion de retiros (H3.S2,
- * {@code CU11AprobacionTest}) NO es un caso de IDOR — {@code RETIRO_APROBAR} es, por
- * diseño, una autoridad TRANSVERSAL a toda cuenta (un oficial de tesoreria aprueba
- * retiros ajenos, esa es la funcion), asi que no hay "propietario" contra quien
- * comparar. Lo unico que ahi se exige es solicitante ≠ aprobador, y eso ya esta
- * probado.
+ * <p><b>Fuera de este archivo, y a proposito</b>: la aprobacion humana de retiros se retiro (F2.L4.M01): ya no hay
+ * ruta, permiso ni estado de aprobacion, asi que no hay nada que aislar por propietario ahi. Que un retiro grande nace
+ * AUTORIZADA lo prueba {@code CU11Test}; que la ruta no existe, {@code RetiroPorIdWebTest}.
  */
 class AutorizacionNegativaTest extends BaseDeBilletera {
 

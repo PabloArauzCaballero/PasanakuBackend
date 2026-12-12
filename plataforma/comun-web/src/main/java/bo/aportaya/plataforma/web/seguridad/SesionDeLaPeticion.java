@@ -89,6 +89,20 @@ public class SesionDeLaPeticion {
     }
 
     /**
+     * El contexto de una IDENTIDAD DE SERVICIO, tal como la emite identidad (ADR-024): el reclamo {@code rol} trae el piso
+     * de la sesion (BACKOFFICE) y el rol de servicio viaja en {@code permisos}. {@code @Permiso} ya exigio que el token lo
+     * traiga; el caso de uso lo vuelve a exigir por el rol del contexto, asi que aca el contexto toma el rol que ese
+     * permiso acredita. Un token sin el permiso no se disfraza de servicio: conserva su rol y el caso de uso lo rechaza.
+     */
+    public ContextoSesion comoServicio(String servicio) {
+        ContextoSesion ctx = actual();
+        if (servicio.equals(ctx.rol()) || !permisos().contains(servicio)) {
+            return ctx;
+        }
+        return new ContextoSesion(ctx.usuarioId(), servicio, ctx.traza(), ctx.dispositivo());
+    }
+
+    /**
      * Los permisos que trae el token. Conjunto vacio si no trae ninguno — y vacio
      * significa <b>no puede nada</b>: denegar por omision (invariante 9). Un token sin
      * el reclamo no es un token con todos los permisos.

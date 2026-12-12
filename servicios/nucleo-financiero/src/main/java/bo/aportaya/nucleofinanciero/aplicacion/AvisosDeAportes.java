@@ -1,54 +1,55 @@
 package bo.aportaya.nucleofinanciero.aplicacion;
 
+import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
+import bo.aportaya.nucleofinanciero.infraestructura.CuentaContableRepositorio;
+import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
+import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.util.Map;
 import java.util.UUID;
+import org.jooq.DSLContext;
 
-/**
- * Los dos hechos que {@link ConsumoDeAportes} publica por outbox, armados en un solo lugar: {@code aporte_aplicado} (el dinero
- * se movio) y {@code aporte_no_aplicado} (el saldo no alcanzo y {@code aportes} compensa). Solo identificadores e importes con
- * su moneda: nada de datos de personas (regla 90.2).
- */
+/** Piezas de {@link ConsumoDeAportes} que no son su flujo: el aviso de rechazo y la cuenta del plan de la custodia. */
 final class AvisosDeAportes {
 
     private AvisosDeAportes() {}
 
-    static EventoDominio aplicado(AporteCobrado aporte, DestinoDelCobro hacia, UUID transaccionId, UUID asientoId) {
-        return new EventoDominio(
-                "nucleo_financiero.aporte_aplicado",
-                "obligacion_aporte",
-                aporte.obligacionId(),
-                Map.of(
-                        "pagoId", aporte.pagoId().toString(),
-                        "obligacionId", aporte.obligacionId().toString(),
-                        "grupoId", aporte.grupoId().toString(),
-                        "transaccionId", transaccionId.toString(),
-                        "asientoId", asientoId.toString(),
-                        "monto", aporte.monto().toString(),
-                        "moneda", aporte.monto().moneda().name(),
-                        // garantia lo lee para anotar el ingreso en su fondo (H1.S2.M1c). Campo sumado.
-                        "destino", hacia.name()),
-                aporte.correlationId());
-    }
-
     /**
      * AP-CU12-01 como hecho, no como excepcion: una excepcion dejaba el aporte {@code PAGADO} en {@code aportes} sin que el
-     * dinero se hubiera movido. El evento queda marcado como consumido y {@code aportes} lo compensa de forma idempotente.
+     * dinero se hubiera movido, y el contenedor de Kafka terminaba descartando el evento tras agotar los reintentos. El
+     * evento queda marcado como consumido (el reproceso no repite el aviso) y {@code aportes} lo compensa de forma
+     * idempotente por {@code pagoId}.
      */
-    static EventoDominio noAplicado(AporteCobrado aporte) {
-        return new EventoDominio(
-                "nucleo_financiero.aporte_no_aplicado",
-                "obligacion_aporte",
-                aporte.obligacionId(),
-                Map.of(
-                        "pagoId", aporte.pagoId().toString(),
-                        "obligacionId", aporte.obligacionId().toString(),
-                        "grupoId", aporte.grupoId().toString(),
-                        "monto", aporte.monto().toString(),
-                        "moneda", aporte.monto().moneda().name(),
-                        "motivo", "SALDO_INSUFICIENTE",
-                        "codigo", CodigoError.de(12, 1).valor()),
-                aporte.correlationId());
+    static void rechazarPorSaldo(Outbox outbox, DSLContext dsl, AporteCobrado aporte) {
+        outbox.emitir(
+                dsl,
+                new EventoDominio(
+                        "nucleo_financiero.aporte_no_aplicado",
+                        "obligacion_aporte",
+                        aporte.obligacionId(),
+                        Map.of(
+                                "pagoId", aporte.pagoId().toString(),
+                                "obligacionId", aporte.obligacionId().toString(),
+                                "grupoId", aporte.grupoId().toString(),
+                                "monto", aporte.monto().toString(),
+                                "moneda", aporte.monto().moneda().name(),
+                                "motivo", "SALDO_INSUFICIENTE",
+                                "codigo", CodigoError.de(12, 1).valor()),
+                        aporte.correlationId()));
+    }
+
+    /** La cuenta del plan a la que apunta la billetera puente de custodia; sin ella no se asienta (AP-CU24-02). */
+    static String codigoDeLaCustodia(
+            CuentaBilleteraRepositorio cuentas, UUID cuentaPuente, DSLContext dsl, AporteCobrado aporte) {
+        return cuentas.cuentaContableDe(dsl, cuentaPuente)
+                .flatMap(id -> Datos.comoSistema(dsl, () -> new CuentaContableRepositorio().codigoDe(dsl, id)))
+                .orElseThrow(() -> new ErrorDeNegocio(
+                        CodigoError.de(24, 2),
+                        "La billetera puente de custodia no apunta a una cuenta del plan: el cobro por QR no se asienta.",
+                        Map.of(
+                                "pagoId", aporte.pagoId().toString(),
+                                "obligacionId", aporte.obligacionId().toString())));
     }
 }

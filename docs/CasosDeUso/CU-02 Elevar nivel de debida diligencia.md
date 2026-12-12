@@ -87,7 +87,9 @@ export const ErroresCU02 = {
 | Error | Cuándo se devuelve |
 | --- | --- |
 | `DOCUMENTACION_INSUFICIENTE` | Faltan documentos del nivel destino |
-| `REQUIERE_SEGUNDA_REVISION` | Es PEP y falta la revisión independiente (R-UIF-10) |
+| `REQUIERE_SEGUNDA_REVISION` | Ya no se emite: el PEP queda `PENDIENTE_2DA` (dec6) |
+| `MISMA_PERSONA` (`AP-CU02-05`) | Quien aprobó primero intenta dar la segunda revisión |
+| `NO_ESPERA_SEGUNDA_REVISION` (`AP-CU02-06`) | La diligencia no está en `PENDIENTE_2DA` |
 | `COINCIDENCIA_PENDIENTE` | Hay coincidencia de lista sin resolver |
 | `NIVEL_NO_ASCENDENTE` | El destino no es superior al actual |
 
@@ -131,9 +133,27 @@ Cuando completa la documentación de nivel ESTANDAR y un analista la aprueba
 Entonces existe una única calificacion_riesgo_cliente vigente con nivel_dd_requerido ESTANDAR
 Y la calificación anterior conserva su vigente_hasta
 
+# Cuatro ojos reales (dec6, contrato 2.0.0): la primera firma y la segunda salen del token
 Dado un usuario marcado como PEP
-Cuando un solo analista intenta aprobar su debida diligencia
-Entonces la aprobación es rechazada por falta de segunda revisión (R-UIF-10)
+Cuando UN analista da la primera firma
+Entonces la diligencia queda PENDIENTE_2DA con su firma del token, sin calificacion nueva ni topes nuevos (R-UIF-10)
+
+Dado una diligencia PEP PENDIENTE_2DA
+Cuando quien aprobo primero intenta la segunda revision
+Entonces AP-CU02-05 y la diligencia sigue pendiente (cuatro ojos reales)
+
+Dado una diligencia PEP PENDIENTE_2DA
+Cuando OTRA persona da la segunda revision
+Entonces queda COMPLETA con las dos firmas distintas, calificacion ALTO y topes publicados
+Y repetirla no duplica nada
+
+Dado una diligencia que no espera segunda revision (ya COMPLETA por otra persona, o inexistente)
+Cuando alguien la confirma
+Entonces AP-CU02-06 o 404, y nada cambia
+
+Dado dos firmas iguales o una espera sin primera firma
+Cuando se escribe directo en la base
+Entonces La base no se fia de la aplicacion: dos firmas iguales se rechazan con ck_ddd_cuatro_ojos y una espera sin primera firma con ck_ddd_pendiente_2da
 
 Dado un usuario cuya debida_diligencia venció
 Cuando intenta una recarga

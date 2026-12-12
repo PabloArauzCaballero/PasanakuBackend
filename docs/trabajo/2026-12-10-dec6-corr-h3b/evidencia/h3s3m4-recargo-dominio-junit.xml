@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.garantia.dominio.RecargoPorMoraTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-10T01:42:41.413Z" hostname="vm" time="0.005">
+  <properties/>
+  <testcase name="limite · el tope corta (50 % de tasa topa al 10 % y a un monto fijo), redondea hacia abajo, tasa cero no asienta" classname="bo.aportaya.garantia.dominio.RecargoPorMoraTest" time="0.002"/>
+  <testcase name="correcto · 1.25 % de 500.00 = 6.25; asiento D cuenta por cobrar / H pozo; contra-asiento exacto al reves" classname="bo.aportaya.garantia.dominio.RecargoPorMoraTest" time="0.002"/>
+  <testcase name="invalido · cuota o tasa o tope negativos y unidad de tope desconocida se rechazan" classname="bo.aportaya.garantia.dominio.RecargoPorMoraTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

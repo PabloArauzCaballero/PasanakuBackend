@@ -1,0 +1,17 @@
+{
+  "servicio": "organizador",
+  "operacion": "resolverHabilitacion",
+  "metodo": "post",
+  "ruta": "/organizadores/postulaciones/{solicitudId}/resolucion",
+  "escenarios": {
+    "rechazo": {
+      "estado": 410,
+      "cuerpo": {
+        "codigo": "AP-CU90-08",
+        "mensaje": "Operacion retirada",
+        "detalle": {},
+        "trazaId": "traza-resolverHabilitacion-retirada"
+      }
+    }
+  }
+}

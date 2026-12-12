@@ -1,10 +1,8 @@
 package bo.aportaya.entregas.web;
 
 import bo.aportaya.entregas.aplicacion.CU28AnularOrden;
-import bo.aportaya.entregas.aplicacion.CU28EmitirDesembolso;
 import bo.aportaya.entregas.aplicacion.CU28RecibirAvisoDelProveedor;
 import bo.aportaya.entregas.aplicacion.ConsultarDesembolsos;
-import bo.aportaya.entregas.dominio.puertos.MedidaDeCuenta;
 import bo.aportaya.entregas.web.generado.DesembolsosApi;
 import bo.aportaya.entregas.web.generado.modelo.DesembolsoEnLista;
 import bo.aportaya.entregas.web.generado.modelo.EntradaAnulacionDesembolso;
@@ -26,7 +24,6 @@ import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
@@ -40,29 +37,53 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 public class DesembolsosController implements DesembolsosApi {
 
-    private final CU28EmitirDesembolso cu28;
     private final ConsultarDesembolsos consultas;
     private final SesionDeLaPeticion sesion;
-    private final MedidaDeCuenta medidaDeCuenta;
     private final bo.aportaya.entregas.aplicacion.ConsultarEstadoDeLasFirmas firmas;
     private final CU28AnularOrden anulacion;
-    private final ObjectProvider<CU28RecibirAvisoDelProveedor> avisos;
+    // F3.S2.M2 · existe solo con `aportaya.proveedor-desembolso.habilitado`=true (D30); sin el, la ruta responde 404.
+    private org.springframework.beans.factory.ObjectProvider<CU28RecibirAvisoDelProveedor> avisos;
 
     public DesembolsosController(
-            CU28EmitirDesembolso cu28,
             CU28AnularOrden anulacion,
             ConsultarDesembolsos consultas,
             SesionDeLaPeticion sesion,
-            MedidaDeCuenta medidaDeCuenta,
-            bo.aportaya.entregas.aplicacion.ConsultarEstadoDeLasFirmas firmas,
-            ObjectProvider<CU28RecibirAvisoDelProveedor> avisos) {
-        this.avisos = avisos;
-        this.cu28 = cu28;
+            bo.aportaya.entregas.aplicacion.ConsultarEstadoDeLasFirmas firmas) {
         this.anulacion = anulacion;
         this.consultas = consultas;
         this.sesion = sesion;
-        this.medidaDeCuenta = medidaDeCuenta;
         this.firmas = firmas;
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired(required = false)
+    void conAvisos(org.springframework.beans.factory.ObjectProvider<CU28RecibirAvisoDelProveedor> avisos) {
+        this.avisos = avisos;
+    }
+
+    /**
+     * F3.S2.M2 · el aviso firmado del proveedor. Publico a proposito: se autentica con HMAC + ventana, verificados por
+     * el caso de uso antes de leer el cuerpo. Firma invalida o fuera de ventana: 401 sin escribir nada.
+     */
+    @Override
+    @Publico(
+            "CU-28: el proveedor de desembolso no tiene JWT nuestro; se autentica con HMAC-SHA256 + ventana de +-5 min")
+    public ResponseEntity<SalidaAvisoDeDesembolso> recibirAvisoDelProveedorDeDesembolso(
+            String proveedor, String xFirma, String xTimestamp, String body) {
+        var caso = avisos == null ? null : avisos.getIfAvailable();
+        if (caso == null) {
+            return ResponseEntity.notFound().build();
+        }
+        var salida = caso.recibir(new CU28RecibirAvisoDelProveedor.Entrada(xTimestamp, body, xFirma));
+        if (salida.resultado() == CU28RecibirAvisoDelProveedor.Resultado.FIRMA_INVALIDA) {
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
+        }
+        var respuesta = new SalidaAvisoDeDesembolso();
+        respuesta.setResultado(SalidaAvisoDeDesembolso.ResultadoEnum.fromValue(
+                salida.resultado().name()));
+        respuesta.setEstadoDeLaOrden(salida.estadoDeLaOrden());
+        return salida.resultado() == CU28RecibirAvisoDelProveedor.Resultado.PROCESADO
+                ? ResponseEntity.ok(respuesta)
+                : ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY).body(respuesta);
     }
 
     // R10-16 · el estado honesto de las firmas para el portal: cifras y fechas, sin datos de personas.
@@ -118,8 +139,10 @@ public class DesembolsosController implements DesembolsosApi {
     }
 
     /**
-     * H3.S2.M1: la orden de desembolso ya no se emite a mano. La emite el proceso automatico tras autorizar la entrega
-     * ({@code DesembolsoAutomatico}) y el proveedor la acredita con su aviso firmado. 410 sin leer nada ni tocar la entrega.
+     * H3.S2.M1 (supuesto a confirmar con Pablo): la orden de desembolso ya no la emite una persona. Tras el fondeo la
+     * emite el sistema ({@code EntregaAutomatica}) contra la cuenta verificada del beneficiario, con el recaudo vuelto a
+     * preguntar y una sola orden viva. Responde 410 sin efecto (contrato 4.2.0); la acreditacion sigue siendo del aviso
+     * firmado del proveedor.
      */
     @Deprecated
     @Override
@@ -128,44 +151,7 @@ public class DesembolsosController implements DesembolsosApi {
             UUID idempotencyKey, EntradaOrdenDesembolso cuerpo) {
         throw new OperacionRetirada(
                 CodigoError.de(28, 25),
-                "La orden de desembolso ya no se emite a mano: la emite el sistema cuando la entrega esta autorizada.");
-    }
-
-    /**
-     * F3.S2.M2 · el aviso firmado del proveedor de desembolso, la unica via a ACREDITADA.
-     *
-     * <p>Publica a proposito: el proveedor no tiene una sesion nuestra. La firma HMAC-SHA256 y la ventana temporal son la
-     * autenticacion, y el caso de uso las verifica ANTES de leer una linea del cuerpo. Firma invalida, ventana vencida o
-     * proveedor de desembolso no habilitado: {@code 401} generico, sin escribir nada.
-     */
-    @Override
-    @Publico("CU-28: el proveedor no tiene JWT nuestro; se autentica con HMAC-SHA256 + ventana (regla 91.3.2)")
-    public ResponseEntity<SalidaAvisoDeDesembolso> recibirAvisoDeDesembolso(
-            String proveedorCodigo, String xFirma, String xTimestamp, String body) {
-        var recibidor = avisos.getIfAvailable();
-        if (recibidor == null) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-        }
-        var resultado = recibidor.recibir(new CU28RecibirAvisoDelProveedor.Entrada(xTimestamp, body, xFirma));
-        if (resultado.resultado() == CU28RecibirAvisoDelProveedor.Resultado.FIRMA_INVALIDA) {
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
-        }
-        var respuesta = new SalidaAvisoDeDesembolso();
-        switch (resultado.resultado()) {
-            case PROCESADO -> {
-                respuesta.setEstado(SalidaAvisoDeDesembolso.EstadoEnum.PROCESADO);
-                respuesta.setEstadoDeLaOrden(resultado.estadoDeLaOrden());
-            }
-            case ILEGIBLE -> {
-                respuesta.setEstado(SalidaAvisoDeDesembolso.EstadoEnum.DESCARTADO);
-                respuesta.setMotivo("el cuerpo no es un aviso legible");
-            }
-            default -> {
-                respuesta.setEstado(SalidaAvisoDeDesembolso.EstadoEnum.DESCARTADO);
-                respuesta.setMotivo("no existe la orden de desembolso");
-            }
-        }
-        return ResponseEntity.ok(respuesta);
+                "La orden de desembolso ya no se emite a mano: la emite el sistema cuando el pozo esta fondeado.");
     }
 
     /** R10-18 / R10-23 · anular una RETENIDA: operador, ENTREGA_EJECUTAR, step-up, cuatro ojos y, si llego al proveedor, su confirmacion. */

@@ -55,6 +55,7 @@ public class CumplimientoController extends ColasDeCumplimientoWeb {
             CU54RegistrarRiesgoOperativo cu54,
             CU55GestionarIncidente cu55,
             bo.aportaya.cumplimiento.aplicacion.CU02ElevarDiligencia cu02,
+            bo.aportaya.cumplimiento.aplicacion.CU02ConfirmarSegundaRevision cu02Segunda,
             bo.aportaya.cumplimiento.aplicacion.CU03DeclararPep cu03,
             bo.aportaya.cumplimiento.aplicacion.CU05AceptarContrato cu05,
             bo.aportaya.cumplimiento.aplicacion.CU05ConsultarContratosVigentes vigentes,
@@ -69,7 +70,7 @@ public class CumplimientoController extends ColasDeCumplimientoWeb {
         this.cu54 = cu54;
         this.cu55 = cu55;
         this.sesion = sesion;
-        this.adhesion = new AdhesionController(cu02, cu03, cu05, vigentes, sesion, peticion);
+        this.adhesion = new AdhesionController(cu02, cu02Segunda, cu03, cu05, vigentes, sesion, peticion);
         this.bandejasLft = bandejasLft;
         this.cu44 = cu44;
         this.decisionLft = decisionLft;
@@ -150,7 +151,7 @@ public class CumplimientoController extends ColasDeCumplimientoWeb {
     @Permiso("CUMPLIMIENTO_CASOS")
     public ResponseEntity<FichaDeCasoLft> obtenerCasoLft(UUID casoId) {
         Traza.marcarCasoDeUso("CU-44", casoId.toString());
-        return ResponseEntity.ok(MapeoDeLft.ficha(bandejasLft.ficha(casoId, sesion.actual())));
+        return ResponseEntity.ok(MapeoDeLft.ficha(bandejasLft.ficha(casoId, sesion.actual(), OrigenDeLaPeticion.ip())));
     }
 
     @Override
@@ -184,6 +185,13 @@ public class CumplimientoController extends ColasDeCumplimientoWeb {
             UUID usuarioId,
             bo.aportaya.cumplimiento.web.generado.modelo.EntradaDiligencia cuerpo) {
         return adhesion.elevarDiligencia(idempotencyKey, usuarioId, cuerpo);
+    }
+
+    @Override
+    @Permiso("ANALISTA_CUMPLIMIENTO")
+    public ResponseEntity<bo.aportaya.cumplimiento.web.generado.modelo.SalidaDiligencia>
+            confirmarSegundaRevisionDiligencia(UUID idempotencyKey, UUID diligenciaId) {
+        return adhesion.confirmarSegundaRevision(diligenciaId);
     }
 
     /**

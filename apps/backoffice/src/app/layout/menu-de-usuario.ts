@@ -19,7 +19,7 @@ import { rolLegible } from './dominio/cerrar-sesion'
   imports: [RouterLink, Icono, IconoDeSeccion],
   host: { '(document:click)': 'clicAfuera($event)', '(keydown)': 'teclas($event)' },
   template: `
-    <button type="button" class="disparador" [attr.aria-expanded]="abierto()" [attr.aria-controls]="id" aria-haspopup="menu" (click)="abierto.set(!abierto())">
+    <button type="button" class="disparador" [attr.aria-expanded]="abierto()" [attr.aria-controls]="id" aria-haspopup="menu" [attr.aria-label]="'Cuenta: ' + rol()" (click)="abierto.set(!abierto())">
       <span class="avatar" aria-hidden="true">{{ iniciales() }}</span>
       <span class="rol" data-tutorial-id="cabecera-rol">{{ rol() }}</span>
       <ap-icono nombre="chevronAbajo" tamano="s4" class="chevron" />

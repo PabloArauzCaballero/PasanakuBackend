@@ -54,7 +54,7 @@ información operativa sobre su cartera, no sobre una persona.
 | Baja | refuerzo de recordatorios ([[CU-81 Programar recordatorios de aporte]]) |
 | Media | contacto con oferta de [[plan_regularizacion]] o [[promesa_pago]] |
 | Alta | aviso al organizador con el detalle de su grupo |
-| Crítica | preparación del [[plan_contingencia]] del grupo |
+| Crítica | preparación del plan de contingencia del grupo |
 
 Una alerta alta sobre alguien **que está al día** se revisa antes de contactar:
 molestar a quien cumple daña la relación y ensucia el modelo.

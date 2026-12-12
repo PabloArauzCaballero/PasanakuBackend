@@ -43,4 +43,21 @@ class ErrorDeNegocioTest {
         assertThatThrownBy(() -> new ErrorDeNegocio(null, "x")).isInstanceOf(NullPointerException.class);
         assertThatThrownBy(() -> new ErrorDeNegocio(codigo, "x", null)).isInstanceOf(NullPointerException.class);
     }
+
+    @Test
+    @DisplayName("Una regla incumplida sale como 422 y un conflicto de estado como 409, con el mismo codigo y detalle")
+    void elEstadoHttpDistingueReglaDeConflicto() {
+        assertThat(new ErrorDeNegocio(codigo, "Regla incumplida.").estadoHttp()).isEqualTo(422);
+
+        ConflictoDeEstado conflicto = new ConflictoDeEstado(codigo, "Ya tiene decision.");
+        assertThat(conflicto.estadoHttp()).isEqualTo(409);
+        assertThat(conflicto.codigo()).isEqualTo(codigo);
+        assertThat(conflicto.detalle()).isEmpty();
+
+        ConflictoDeEstado conDetalle =
+                new ConflictoDeEstado(codigo, "Ya tiene decision.", Map.of("estado", "APROBADO"));
+        assertThat(conDetalle.estadoHttp()).isEqualTo(409);
+        assertThat(conDetalle.detalle()).containsEntry("estado", "APROBADO");
+        assertThat(conDetalle).isInstanceOf(ErrorDeNegocio.class);
+    }
 }
