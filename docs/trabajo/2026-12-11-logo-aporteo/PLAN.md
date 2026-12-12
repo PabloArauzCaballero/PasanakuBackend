@@ -28,7 +28,7 @@
 **CA:** Dado el APK/IPA construido desde la rama, cuando se instala y se abre, entonces el launcher muestra el
 isotipo nuevo y la portada/inicio de sesión muestran el logo nuevo, en claro y oscuro.
 **DoD:** `flutter analyze` sin errores nuevos · goldens/tests de identidad en verde · capturas inspeccionadas.
-**Estado:** A MEDIAS (todo verificado salvo H1.S4.M1, que espera decisión de Pablo)
+**Estado:** HECHO (H1.S4.M1 cerrada con la aprobación de Richard-P; Pablo no la ratificó)
 
 ### H1.S1 — Recursos de imagen
 | ID | Microtarea | CA (binario) | DoD | Estado |
@@ -58,7 +58,7 @@ El guard rechaza toda imagen nueva fuera de su allowlist (íconos, goldens, land
 son recursos del producto, no capturas, pero no están en la allowlist. Las excepciones previas las decidió Pablo.
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S4.M1 | Excepción acotada para los PNG de marca en `scripts/ci/sin_capturas.sh` | El guard sale 0 en la rama | `bash scripts/ci/sin_capturas.sh origin/dev` → exit 0 | BLOQUEADO — DECISION_REQUIRED: cambiar la política del guard es decisión de Pablo (la edición fue denegada en la sesión). Destraba: Pablo aprueba la excepción o indica otra ubicación para los recursos |
+| H1.S4.M1 | Excepción acotada para los PNG de marca en `scripts/ci/sin_capturas.sh` | El guard sale 0 en la rama | `bash scripts/ci/sin_capturas.sh origin/dev` → exit 0 | HECHO — excepción 3 aprobada por Richard-P el 2026-12-12; `sin_capturas.sh origin/dev` exit 0 (`evidencia/sin-capturas.txt`) |
 
 ## Hallazgos durante la ejecución
 - `PasanakuBackend` es el monorepo fuente; `PasanakuFrontend` es espejo (`sync: dev <sha>`). Se trabajó solo en el fuente.

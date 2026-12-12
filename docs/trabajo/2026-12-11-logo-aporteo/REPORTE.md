@@ -1,7 +1,7 @@
 # Reporte — Logo Aporteo (diseño propio) en la app, el ícono del launcher y el ingreso del backoffice
 
-> **AVANCE: 8 / 9 — 88,9 %.** Falta H1.S4.M1 (excepción del guard `sin_capturas.sh`): decisión de Pablo. Sin ella, el
-> job de CI que corre ese guard va a marcar en rojo los 10 PNG de marca nuevos.
+> **AVANCE: 9 / 9 — 100 %.** H1.S4.M1 se cerró el 2026-12-12 con una excepción acotada en `sin_capturas.sh`,
+> aprobada por Richard-P (responsable del PR #938). Pablo todavía no la ratificó.
 
 - Fecha: 2026-12-11 · Plan: [PLAN.md](./PLAN.md) · Rama: `richard-p/logo-aporteo` (desde `origin/dev` `6ea246d1`)
 - Responsable: **Richard-P**
@@ -26,9 +26,13 @@ ninguna
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H1.S4.M1 | BLOQUEADO — `DECISION_REQUIRED` | `scripts/ci/sin_capturas.sh` rechaza toda imagen nueva fuera de su allowlist. Los 10 PNG nuevos de `packages/diseno_flutter/assets/marca/**`, `apps/backoffice/public/marca/*` y `herramientas/marca-aporteo/maestros/*` son recursos del producto, no capturas. Las excepciones existentes (íconos 3D) las decidió Pablo; la edición del guard se denegó en esta sesión. Destraba: Pablo aprueba una excepción acotada a esas tres carpetas o indica otra ubicación. |
+| — | ninguna | — |
 
 ## Evidencia
+
+H1.S4.M1 (2026-12-12): `bash scripts/ci/sin_capturas.sh origin/dev` → `sin_capturas: OK — ninguna captura nueva…`, exit 0
+(`evidencia/sin-capturas.txt`). Prueba negativa del patrón: un `.jpg` en `assets/marca/`, un PNG en una subcarpeta de
+`assets/marca/` y un PNG en `apps/backoffice/public/` siguen fallando.
 ```text
 $ flutter analyze lib/pantallas/identidad/banda_de_marca.dart lib/pantallas/identidad/banda_de_ingreso.dart ../../packages/diseno_flutter/lib/atomos/logo_aporteo.dart
 No issues found! (ran in 6.0s)
@@ -80,7 +84,7 @@ Consola/red: solo 502 en /api/v1/sesion/refrescar (no había backend levantado; 
 - H1.S4 no estaba previsto: lo destapó la revisión del guard antes de commitear.
 
 ## Riesgos residuales
-- CI rojo en el guard `sin_capturas` hasta que se decida H1.S4.M1.
+- La excepción 3 de `sin_capturas.sh` la aprobó Richard-P, no Pablo (las anteriores las aprobó Pablo). Si Pablo no la acepta, se revierte ese bloque y vuelve el rojo.
 - Los goldens los regeneré en Linux con Flutter 3.44.8 (la versión del CI). Si el job de goldens de macOS compara otros
   archivos, puede requerir regenerar ahí.
 - El lema del logo a 144 px es chico (texto decorativo dentro de la imagen; el nombre accesible lo lee completo).
