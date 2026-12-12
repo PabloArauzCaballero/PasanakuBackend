@@ -27,6 +27,8 @@ flutter:
   # Flutter resuelve solo 2.0x/ y 3.0x/. El maestro 1080 y su procedencia viven en herramientas/iconos-3d/.
   assets:
     - assets/categorias/
+  # Logo e isotipo de Aporteo sin fondo, generados por herramientas/marca-aporteo/generar.py.
+    - assets/marca/
   # Empaquetadas, no por red: una billetera tiene que ser legible sin señal, y una
   # fuente que llega tarde mueve el saldo de sitio delante de quien lo está leyendo.
   # Instancias estáticas (fontTools) de las variables de Google Fonts, para que
