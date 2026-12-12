@@ -41,8 +41,8 @@ verde · specs del front en verde · `verificar_frontend.py` en verde · captura
 ### H1.S1 — Esquema y semilla
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Entidades en `docs/entidades/09_auditoria_reportes.puml` + DDL regenerado | `sql/10_tablas/09_auditoria_reportes/` tiene las dos tablas | `python3 scripts/generar_ddl.py` exit 0 + `git diff --stat sql/` | TODO |
-| H1.S1.M2 | Semilla idempotente `sql/60_semillas/19-catalogos-operativos.sql` desde el JSON | 2.ª corrida inserta 0 filas | `psql -f aplicar.sql && sembrar` dos veces, conteos pegados | TODO |
+| H1.S1.M1 | Entidades en `docs/entidades/09_auditoria_reportes.puml` + DDL regenerado | `sql/10_tablas/09_auditoria_reportes/` tiene las dos tablas | `python3 scripts/generar_ddl.py` exit 0 + `git diff --stat sql/` | HECHO — evidencia/esquema-y-semilla.txt |
+| H1.S1.M2 | Semilla idempotente `infra/seeders/minimos/35-catalogos-operativos.json` → `sql/60_semillas/35-…sql` | 2.ª corrida inserta 0 filas | `psql -f aplicar.sql && sembrar` dos veces, conteos pegados | HECHO — 8/27, 2.ª corrida INSERT 0 0 |
 
 ### H1.S2 — Backend
 | ID | Microtarea | CA (binario) | DoD | Estado |
