@@ -11,7 +11,7 @@
 openapi: 3.1.0
 info:
   title: identidad
-  version: 2.3.0   # 2.3.0 = F1.L4.M13 + F1.L4.M10 (semantica, sin cambio de forma): el alta (`registrarUsuario`) y el codigo de correo (`solicitarVerificacionCorreo`) ya NO responden 422 AP-CU01-03; un dato registrado recibe la misma respuesta que uno libre y se avisa al dueno. 2.2.0 = dec11 lote8 (aditivo): `tipoDeFactor` opcional en la salida de abrirDesafioDeStepUp. 2.1.0 = F1.L4.M17 (aditivo): `ligadura` opcional en abrirDesafioDeStepUp para ligar la evidencia de un retiro a ese retiro. 1.3.0 = H4.S3.M4: las 10 operaciones del expediente se mudaron a kyc.yaml con la MISMA ruta publica (Kong); + 2 internas para kyc
+  version: 2.4.0   # 2.4.0 = L2 (aditivo): `consultarFactorTotp` (GET /sesion/factores/totp) y `iniciarRotacionTotp` (POST /sesion/factores/totp/rotacion, step-up con el codigo del TOTP actual); confirmar un enrolamiento de rotacion desactiva el TOTP anterior. 2.3.0 = F1.L4.M13 + F1.L4.M10 (semantica, sin cambio de forma): el alta (`registrarUsuario`) y el codigo de correo (`solicitarVerificacionCorreo`) ya NO responden 422 AP-CU01-03; un dato registrado recibe la misma respuesta que uno libre y se avisa al dueno. 2.2.0 = dec11 lote8 (aditivo): `tipoDeFactor` opcional en la salida de abrirDesafioDeStepUp. 2.1.0 = F1.L4.M17 (aditivo): `ligadura` opcional en abrirDesafioDeStepUp para ligar la evidencia de un retiro a ese retiro. 1.3.0 = H4.S3.M4: las 10 operaciones del expediente se mudaron a kyc.yaml con la MISMA ruta publica (Kong); + 2 internas para kyc
   description: >-
     Servicio identidad. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -257,6 +257,55 @@ paths:
         '401': { $ref: '#/components/responses/NoAutenticado' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
           # AP-CU04-09 FACTOR_YA_ENROLADO
+
+    get:
+      operationId: consultarFactorTotp          # CU-04 (L2)
+      summary: Saber si el titular de la sesion tiene un TOTP confirmado
+      description: >-
+        El titular sale del token. Lo usa el backoffice para exigir el enrolamiento en el
+        primer ingreso (decision del dueno, L2). No devuelve la semilla ni el factor.
+      responses:
+        '200':
+          description: Estado del TOTP del titular
+          headers:
+            Cache-Control:
+              description: El estado cambia con la confirmacion; no se guarda en cache.
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaEstadoFactorTotp' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+
+  /sesion/factores/totp/rotacion:
+    post:
+      operationId: iniciarRotacionTotp          # CU-04 (L2)
+      summary: Rotar el TOTP confirmado probando el codigo del autenticador actual
+      description: >-
+        Step-up en linea: el titular presenta un codigo vigente de su TOTP actual (un paso
+        de 30 s, sin reuso). Si alcanza, se genera una semilla nueva, cifrada, que se
+        devuelve UNA sola vez como en `iniciarEnrolamientoTotp`. El TOTP actual sigue
+        valiendo hasta que el nuevo se confirma en `confirmarEnrolamientoTotp`; ahi el
+        anterior se desactiva en la misma transaccion. Mientras corre el enfriamiento de
+        una reinscripcion asistida (ADR-038 §5) se rechaza con AP-CU04-11.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaRotacionTotp' }
+      responses:
+        '201':
+          description: Rotacion pendiente de confirmacion
+          headers:
+            Cache-Control:
+              description: La respuesta lleva la semilla; no se guarda en ningun cache.
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaInicioEnrolamientoTotp' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+          # AP-CU04-04 CODIGO_INVALIDO · AP-CU04-06 FACTOR_NO_ENROLADO
+          # AP-CU04-11 FACTOR_EN_ENFRIAMIENTO
 
   /sesion/factores/totp/{factorId}/confirmacion:
     post:
@@ -2550,6 +2599,18 @@ components:
         factorId:   { type: string, format: uuid }
         semilla:    { type: string, description: 'Base32 sin relleno. Se muestra una sola vez.', maxLength: 64 }
         uriOtpauth: { type: string, description: 'otpauth://totp/... para el codigo QR de la app.', maxLength: 512 }
+    SalidaEstadoFactorTotp:
+      type: object
+      additionalProperties: false
+      required: [confirmado]
+      properties:
+        confirmado: { type: boolean, description: 'true si el titular tiene un TOTP activo y confirmado.' }
+    EntradaRotacionTotp:
+      type: object
+      additionalProperties: false
+      required: [codigoActual]
+      properties:
+        codigoActual: { type: string, pattern: '^[0-9]{6}$', description: 'Codigo vigente del TOTP que se va a reemplazar.' }
     EntradaConfirmacionTotp:
       type: object
       additionalProperties: false

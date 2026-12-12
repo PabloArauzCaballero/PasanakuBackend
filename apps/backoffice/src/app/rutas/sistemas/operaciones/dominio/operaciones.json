@@ -28886,6 +28886,180 @@
     }
   },
   {
+    "id": "src-consultarFactorTotp",
+    "servicio": "src",
+    "metodo": "GET",
+    "ruta": "/sesion/factores/totp",
+    "operationId": "consultarFactorTotp",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Saber si el titular de la sesion tiene un TOTP confirmado",
+    "explicacionNegocio": "El titular sale del token. Lo usa el backoffice para exigir el enrolamiento en el primer ingreso (decision del dueno, L2). No devuelve la semilla ni el factor.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": null,
+    "dtoSalida": {
+      "nombre": "SalidaEstadoFactorTotp",
+      "campos": [
+        {
+          "nombre": "confirmado",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "true si el titular tiene un TOTP activo y confirmado."
+        }
+      ]
+    },
+    "payloadEjemplo": null,
+    "payloadRespuesta": {
+      "confirmado": true
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `consultarFactorTotp`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-iniciarRotacionTotp",
+    "servicio": "src",
+    "metodo": "POST",
+    "ruta": "/sesion/factores/totp/rotacion",
+    "operationId": "iniciarRotacionTotp",
+    "modulo": "src",
+    "cu": null,
+    "proposito": "Rotar el TOTP confirmado probando el codigo del autenticador actual",
+    "explicacionNegocio": "Step-up en linea: el titular presenta un codigo vigente de su TOTP actual (un paso de 30 s, sin reuso). Si alcanza, se genera una semilla nueva, cifrada, que se devuelve UNA sola vez como en `iniciarEnrolamientoTotp`. El TOTP actual sigue valiendo hasta que el nuevo se confirma en `confirmarEnrolamientoTotp`; ahi el anterior se desactiva en la misma transaccion. Mientras corre el enfriamiento de una reinscripcion asistida (ADR-038 §5) se rechaza con AP-CU04-11.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaRotacionTotp",
+      "campos": [
+        {
+          "nombre": "codigoActual",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^[0-9]{6}$",
+          "descripcion": "Codigo vigente del TOTP que se va a reemplazar."
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaInicioEnrolamientoTotp",
+      "campos": [
+        {
+          "nombre": "factorId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo factorId de la operación"
+        },
+        {
+          "nombre": "semilla",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 64",
+          "descripcion": "Base32 sin relleno. Se muestra una sola vez."
+        },
+        {
+          "nombre": "uriOtpauth",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 512",
+          "descripcion": "otpauth://totp/... para el codigo QR de la app."
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "codigoActual": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "factorId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "semilla": "Ejemplo de texto",
+      "uriOtpauth": "Ejemplo de texto"
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `iniciarRotacionTotp`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 201,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
     "id": "src-confirmarEnrolamientoTotp",
     "servicio": "src",
     "metodo": "POST",
