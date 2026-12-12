@@ -34,8 +34,8 @@ describe('calcularLayout', () => {
 
   it('el primer paso queda arriba y las bifurcaciones debajo, en orden de lectura', () => {
     const l = calcularLayout(FLUJO)
-    expect(l.nodos[0].id).toBe('a')
-    expect(l.nodos[l.nodos.length - 1].id).toBe(FIN)
+    expect(l.nodos[0]?.id).toBe('a')
+    expect(l.nodos.at(-1)?.id).toBe(FIN)
     const yb = l.nodos.find((n) => n.id === 'b')!.y
     expect(l.nodos.find((n) => n.id === 'c')!.y).toBe(yb)
   })
@@ -43,8 +43,8 @@ describe('calcularLayout', () => {
   it('dos errores hacia el mismo destino se dibujan como una arista con su detalle', () => {
     const errores = calcularLayout(FLUJO).aristas.filter((a) => a.tipo === 'error')
     expect(errores).toHaveLength(1)
-    expect(errores[0].etiqueta).toBe('2 errores')
-    expect(errores[0].detalle).toEqual(['AP-CU22-06 · aportes no responde (HTTP 422)', 'AP-CU22-07 · otro grupo (HTTP 422)'])
+    expect(errores[0]?.etiqueta).toBe('2 errores')
+    expect(errores[0]?.detalle).toEqual(['AP-CU22-06 · aportes no responde (HTTP 422)', 'AP-CU22-07 · otro grupo (HTTP 422)'])
   })
 
   it('un error solo muestra su código en la arista y cada arista tiene un camino SVG', () => {

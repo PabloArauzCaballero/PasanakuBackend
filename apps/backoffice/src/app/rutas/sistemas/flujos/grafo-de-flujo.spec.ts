@@ -20,7 +20,7 @@ describe('GrafoDeFlujo · zoom y teclado', () => {
     const fixture = montar()
     const el = fixture.nativeElement as HTMLElement
     expect(nivel(el)).toBe('100 %')
-    const [alejar, acercar] = el.querySelectorAll<HTMLButtonElement>('.controles ap-boton button')
+    const [alejar, acercar] = [...el.querySelectorAll<HTMLButtonElement>(".controles ap-boton button")] as [HTMLButtonElement, HTMLButtonElement]
     acercar.click()
     fixture.detectChanges()
     expect(nivel(el)).toBe('120 %')

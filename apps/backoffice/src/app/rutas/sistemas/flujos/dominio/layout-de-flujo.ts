@@ -52,7 +52,8 @@ function agrupar(flujo: FlujoInfo): Grupo[] {
 function etiquetaCorta(g: Grupo): string {
   if (g.etiquetas.length > 1) return `${g.etiquetas.length} ${PLURAL[g.tipo]}`
   // An error label is "AP-CUxx-yy · meaning": the code alone fits on the edge; the meaning goes to the detail.
-  return g.tipo === 'error' ? g.etiquetas[0].split(' · ')[0] : g.etiquetas[0]
+  const unica = g.etiquetas[0] ?? ''
+  return g.tipo === 'error' ? (unica.split(' · ')[0] ?? unica) : unica
 }
 
 function camino(puntos: readonly { x: number; y: number }[]): string {

@@ -19,7 +19,7 @@ describe('PantallaFlujos · grafo del catálogo real', () => {
     const el = montar()
     expect(el.querySelector('ap-grafo-de-flujo')).toBeTruthy()
     const servicio = TestBed.inject(ServicioFlujos)
-    const primero = servicio.flujos()[0]
+    const primero = servicio.flujos()[0]!
     expect(el.querySelectorAll('ap-nodo-de-flujo').length).toBe(primero.nodos.length + 1)
   })
 
