@@ -1,6 +1,6 @@
 # Reporte — L4 · Configuración de despliegue: correo real, URL del backoffice y observabilidad en Coolify
 
-> **AVANCE: __HECHAS__ / 16 — __PCT__ %.**
+> **AVANCE: 16 / 16 — 100 %.**
 
 - Fecha: 2026-12-12 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/l4-config-despliegue-20261212` · PR: #947 (base `dev`)
 - Peldaño de evidencia alcanzado: **TESTED** en notificaciones e identidad (pruebas dirigidas y regresión de los dos
@@ -27,11 +27,11 @@
 | H4.S1.M1 | `TEST.md`: sección «Correo real, URL del backoffice y métricas» con cada variable, si es secreta, su valor en TEST y qué pasa si falta | `grep -c` por variable | PASS · `evidencia/H4-documentacion.txt` |
 | H4.S1.M2 | `PRODUCCION-BETA.md` §A.1 con lo mismo para producción beta | ídem | PASS · ídem |
 | H5.S1.M2 | El generador es idempotente: una segunda corrida no produce diferencias. Frente a `dev` cambian solo lo planeado: 2 archivos, +144/−23 | `python3 scripts/generar_compose.py --coolify && python3 scripts/generar_compose.py` | PASS · `evidencia/H5.S1.M2-generar-compose.txt` |
-__H5M1__
+| H5.S1.M1 | Regresión de los dos módulos en verde: `test` y también `integrationTest`, porque se tocaron `ProveedorRepositorio`, `ConfiguracionDePush` y el constructor de `EmisorDeInvitaciones` | `./gradlew :servicios:notificaciones:test :servicios:identidad:test` + `integrationTest` de ambos | PASS: 104 + 241 + 196 + 439 pruebas, 0 fallos · `evidencia/H5.S1.M1-regresion.txt` |
 
 ## A medias
 
-__AMEDIAS__
+ninguna
 
 ## Pendiente
 
@@ -67,7 +67,14 @@ $ curl /api/v1/query 'max by (service_name) (aportaya_outbox_edad_mas_viejo_segu
 $ curl /api/v1/query 'sum by (service_name, resultado) (increase(aportaya_outbox_publicaciones_total[24h]))' → series=2 (ok, error)
 ```
 
-__EVIDENCIA_INT__
+```text
+$ ./gradlew :servicios:notificaciones:integrationTest
+BUILD SUCCESSFUL in 1m 24s
+notificaciones:integrationTest clases=37 tests=196 skipped=0 failures=0 errors=0
+$ ./gradlew :servicios:identidad:integrationTest
+BUILD SUCCESSFUL in 2m 15s
+identidad:integrationTest clases=90 tests=439 skipped=0 failures=0 errors=0
+```
 
 - Artifact de capturas: ninguno (sin cambio visual).
 
@@ -112,7 +119,8 @@ documentación oficial de la API (no factura por mensaje).
   fuera del pedido (solo `aportaya_outbox_*`).
 - No se midió el caso del 403 `insufficientPermissions` por un refresh token sin el alcance `gmail.send`: se clasifica
   `MENSAJE_RECHAZADO` y se reintenta hasta la cola muerta.
-- Identidad `integrationTest` / notificaciones `integrationTest` completos: ver la sección Evidencia.
+- Regresión de los demás módulos: no se corrió. Solo se tocaron notificaciones e identidad, y del generador del
+  compose y de la semilla no dependen pruebas de otros módulos.
 
 ## Desvíos del plan
 

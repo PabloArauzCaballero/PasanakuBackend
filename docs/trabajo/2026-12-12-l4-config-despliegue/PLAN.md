@@ -93,8 +93,8 @@ qué hace, si es secreta, valor de TEST y qué pasa si falta.
 ## H5 — Cierre
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H5.S1.M1 | Regresión `./gradlew :servicios:notificaciones:test :servicios:identidad:test` | verde | salida pegada | TODO |
-| H5.S1.M2 | `python3 scripts/generar_compose.py` y `--coolify` sin diferencias inesperadas | diff solo lo planeado | `git diff --stat` | TODO |
+| H5.S1.M1 | Regresión `./gradlew :servicios:notificaciones:test :servicios:identidad:test` | verde | salida pegada | HECHO (evidencia/H5.S1.M1-regresion.txt) |
+| H5.S1.M2 | `python3 scripts/generar_compose.py` y `--coolify` sin diferencias inesperadas | diff solo lo planeado | `git diff --stat` | HECHO (evidencia/H5.S1.M2-generar-compose.txt) |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
