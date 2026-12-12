@@ -2,8 +2,8 @@ package bo.aportaya.notificaciones.aplicacion;
 
 import bo.aportaya.notificaciones.dominio.TextoDePlantilla;
 import bo.aportaya.notificaciones.infraestructura.RevisionDePlantillasRepositorio;
-import bo.aportaya.notificaciones.infraestructura.RevisionDePlantillasRepositorio.Detalle;
-import bo.aportaya.notificaciones.infraestructura.RevisionDePlantillasRepositorio.Propuesta;
+import bo.aportaya.notificaciones.dominio.RevisionDePlantilla.Detalle;
+import bo.aportaya.notificaciones.dominio.RevisionDePlantilla.Propuesta;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ConflictoDeEstado;

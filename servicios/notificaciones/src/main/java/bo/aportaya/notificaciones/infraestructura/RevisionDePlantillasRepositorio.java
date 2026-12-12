@@ -1,5 +1,7 @@
 package bo.aportaya.notificaciones.infraestructura;
 
+import bo.aportaya.notificaciones.dominio.RevisionDePlantilla.Detalle;
+import bo.aportaya.notificaciones.dominio.RevisionDePlantilla.Propuesta;
 import java.time.OffsetDateTime;
 import java.util.Optional;
 import java.util.UUID;
@@ -173,21 +175,4 @@ public class RevisionDePlantillasRepositorio {
                 f.get("version", Integer.class),
                 f.get("estado_revision", String.class));
     }
-
-    public record Propuesta(UUID plantillaId, UUID versionId, int version, String estadoRevision) {}
-
-    public record Detalle(
-            UUID plantillaId,
-            String codigo,
-            String canal,
-            UUID versionId,
-            int version,
-            String idioma,
-            String asunto,
-            String cuerpo,
-            String variablesJson,
-            String estadoRevision,
-            UUID propuestaPor,
-            OffsetDateTime revisadaEn,
-            String motivoRechazo) {}
 }
