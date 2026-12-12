@@ -14,7 +14,8 @@ const VIEWPORTS = [
   { nombre: 'escritorio', width: 1440, height: 900 },
 ] as const
 const TEMAS = ['light', 'dark'] as const
-const PERMISOS = ['ACCESOS_ADMINISTRAR', 'TABLERO_SISTEMAS_VER']
+// ADMIN_PLATAFORMA: the catalogue role that opens Sistemas (guardia-rol-sistemas.ts reads it from the permissions).
+const PERMISOS = ['ACCESOS_ADMINISTRAR', 'TABLERO_SISTEMAS_VER', 'ADMIN_PLATAFORMA']
 
 const SALUD = {
   consultadoEn: '2026-12-12T15:00:00Z',
@@ -62,7 +63,7 @@ async function abrir(page: Page, viewport: (typeof VIEWPORTS)[number], tema: (ty
   return errores
 }
 const captura = (page: Page, nombre: string, viewport: (typeof VIEWPORTS)[number], tema: string) =>
-  page.screenshot({ path: `../../.playwright/backoffice/visual/servicios-slo/${nombre}-${viewport.nombre}-${tema}.png`, animations: 'disabled' })
+  page.screenshot({ path: `../../.playwright/backoffice/visual/servicios-slo/${nombre}-${viewport.nombre}-${tema}.png`, animations: 'disabled', fullPage: nombre === 'lista' })
 
 for (const viewport of VIEWPORTS) {
   for (const tema of TEMAS) {

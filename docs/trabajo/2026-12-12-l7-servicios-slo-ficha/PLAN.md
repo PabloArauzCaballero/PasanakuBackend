@@ -46,13 +46,13 @@
 **CA:** Dado un servicio ARRIBA con presupuesto de error negativo, cuando se abre Servicios y SLO, entonces el chip
 dice «Operativo · SLO incumplido» con tono de aviso; y la sonda pregunta también a kyc, inversiones y conversaciones.
 **DoD:** specs de `salud-de-servicios` y `pantalla-servicios` en verde · `./gradlew :servicios:auditoria:test` verde.
-**Estado:** TODO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H1.S1.M1 | `aportaya.salud.servicios` con kyc, inversiones, conversaciones | la lista tiene 17 nombres y todos existen en `servicios/` | `python3` que compara la lista con `ls servicios` → 17/17 | HECHO (evidencia/H1.S1.M1-*) |
-| H1.S1.M2 | `filasDeSalud` marca `sloIncumplido` cuando el presupuesto es < 0 | −500 → true; 0 → false; ausente → false | `ng test` de `salud-de-servicios.spec.ts` verde | TODO |
-| H1.S1.M3 | La pantalla muestra «Operativo · SLO incumplido» (tono aviso) y lo filtra/busca/exporta | chip con el texto combinado | `ng test` de `pantalla-servicios.spec.ts` verde | TODO |
+| H1.S1.M2 | `filasDeSalud` marca `sloIncumplido` cuando el presupuesto es < 0 | −500 → true; 0 → false; ausente → false | `ng test` de `salud-de-servicios.spec.ts` verde | HECHO (evidencia/H1-H4-ng-test-dirigido.txt) |
+| H1.S1.M3 | La pantalla muestra «Operativo · SLO incumplido» (tono aviso) y lo filtra/busca/exporta | chip con el texto combinado | `ng test` de `pantalla-servicios.spec.ts` verde | HECHO (evidencia/H1-H4-ng-test-dirigido.txt) |
 
 ## H2 — Catálogo de servicios generado
 
@@ -71,7 +71,7 @@ dice «Operativo · SLO incumplido» con tono de aviso; y la sonda pregunta tamb
 **CA:** Dado un usuario con TABLERO_SISTEMAS_VER, cuando pide `GET /indicadores/operacion/servicios/kyc`, entonces
 recibe la ficha con catálogo, salud, SLO e incidentes; un id desconocido da 404; sin permiso, 403.
 **DoD:** `./gradlew :servicios:auditoria:test` verde (pegar salida).
-**Estado:** TODO
+**Estado:** HECHO (peldaño TESTED: unit + webTest + SQL contra PostgreSQL real)
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
@@ -79,7 +79,7 @@ recibe la ficha con catálogo, salud, SLO e incidentes; un id desconocido da 404
 | H3.S1.M2 | `CatalogoDeServiciosVigente` lee el JSON al arrancar | sin JSON no arranca; con JSON da 17 | test unitario verde | HECHO (evidencia/H3-auditoria-*) |
 | H3.S1.M3 | `IncidentesDelServicio` (los 5 más recientes por `sistema_afectado`, SQL parametrizado) | consulta enlazada, no interpolada | compila + test de la ficha con doble | HECHO (evidencia/H3.S1.M3-consulta-incidentes.txt; contra PostgreSQL 16 local, como superusuario: sin RLS) |
 | H3.S1.M4 | `ConsultarFichaDeServicio` + controlador por setter + mapeo | 200 / 404 / 403 | `FichaDeServicioWebTest` verde | HECHO (evidencia/H3-auditoria-*) |
-| H3.S1.M5 | Punto de extensión para excluir ventanas de despliegue (L6) documentado | Javadoc + REPORTE lo nombran | lectura del diff (SKIP: sin superficie observable) | TODO |
+| H3.S1.M5 | Punto de extensión para excluir ventanas de despliegue (L6) documentado | Javadoc + REPORTE lo nombran | lectura del diff (SKIP: sin superficie observable) | HECHO — veredicto SKIP: solo documentación (Javadoc de SaludDeServicios) |
 
 ## H4 — Ficha en el backoffice
 
@@ -87,14 +87,15 @@ recibe la ficha con catálogo, salud, SLO e incidentes; un id desconocido da 404
 estados (cargando, datos, error accionable; el vacío no aplica: un id del listado siempre existe, un 404 es error).
 **DoD:** `ng test` de los specs de `servicios/` verde · a11y spec verde · Playwright con capturas de lista y ficha en
 claro y oscuro, en 3 viewports, inspeccionadas.
-**Estado:** TODO
+**Estado:** A MEDIAS — anda contra el backend simulado; falta H4.S1.M5 (integración real)
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H4.S1.M1 | Puerto de la ficha (`servicios/ficha-de-servicio.ts`) con mapeo del contrato | mapea todos los campos, «—» lo ausente | `ng test` de su spec verde | TODO |
-| H4.S1.M2 | Cajón `cajon-ficha-de-servicio.ts` con secciones y estados | cargando / datos / error con reintentar | `ng test` de su spec verde | TODO |
-| H4.S1.M3 | El nombre de cada fila abre la ficha (botón accesible) | teclado y lector: «Ver ficha de kyc» | `ng test` pantalla + a11y verde | TODO |
-| H4.S1.M4 | Capturas Playwright lista + ficha, claro/oscuro, 3 viewports | capturas miradas | corrida Playwright pegada | TODO |
+| H4.S1.M1 | Puerto de la ficha (`servicios/ficha-de-servicio.ts`) con mapeo del contrato | mapea todos los campos, «—» lo ausente | `ng test` de su spec verde | HECHO (evidencia/H1-H4-ng-test-dirigido.txt, H4-a11y.txt) |
+| H4.S1.M2 | Cajón `cajon-ficha-de-servicio.ts` con secciones y estados | cargando / datos / error con reintentar | `ng test` de su spec verde | HECHO (evidencia/H1-H4-ng-test-dirigido.txt, H4-a11y.txt) |
+| H4.S1.M3 | El nombre de cada fila abre la ficha (botón accesible) | teclado y lector: «Ver ficha de kyc» | `ng test` pantalla + a11y verde | HECHO (evidencia/H1-H4-ng-test-dirigido.txt, H4-a11y.txt) |
+| H4.S1.M4 | Capturas Playwright lista + ficha, claro/oscuro, 3 viewports | capturas miradas | corrida Playwright pegada | HECHO contra backend simulado (evidencia/H4.S1.M4-playwright.txt) |
+| H4.S1.M5 | (agregada en ejecución) E2E de la ficha contra auditoria REAL en el stack | la ficha de kyc llega del servicio levantado | `yarn playwright test -c playwright.real.config.ts` con el stack | BLOQUEADO — sin daemon de Docker en el contenedor. Simulación de los tres niveles declarada: correcto (ficha kyc con −500 %), límite (sin medición, sin incidentes, presupuesto 0), inválido (404, 500, 403) en specs, webTest y E2E con `page.route`. Lo destraba: correr el stack (docker compose) en una máquina con Docker |
 
 ## Riesgos y bloqueos previstos
 
@@ -103,3 +104,8 @@ claro y oscuro, en 3 viewports, inspeccionadas.
 | Sin Docker en el contenedor: los tests de integración con base no corren | `IncidentesDelServicio` sin prueba contra base real | se declara en No cubierto; la query sigue el patrón del repositorio existente |
 | El Prism de e2e responde con ejemplos, no con datos reales | las capturas son contra un doble | se etiquetan como tales (regla 80.3.10) |
 | Otra sesión toca `IndicadoresController` | conflicto de merge | solo se agrega un setter y un método al final |
+
+## Desvíos registrados en ejecución
+- El puerto de la ficha se movió de `servicios/` a `dominio/ficha-de-servicio.ts`: `verificar_frontend.py` prohíbe HTTP fuera de `dominio/`.
+- El límite de incidentes pasó a configuración (`aportaya.salud.incidentes-en-ficha`): `testBarrido` prohíbe umbrales literales (invariante 10).
+- Se agregó `apps/backoffice/e2e/visual-servicios-slo-ficha.e2e.ts` (archivo nuevo, fuera de la lista original del carril pero disjunto).
