@@ -79,12 +79,12 @@ error accionable / con datos) y los errores 05/06 bajo ese campo, 01 bajo «Nomb
 **CA:** Tras correr el guion en TEST, cada cuenta `SVC*` con su rol vigente tiene fila ACTIVA en `cuenta_servicio`;
 una segunda corrida no inserta nada.
 **DoD:** ensayo local con Postgres real (esquema del repo) y un contenedor `identidad-*` doble declarado.
-**Estado:** TODO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S3.M1 | INSERT idempotente en `cuenta_servicio` dentro de la transacción + paso de registro para cuentas existentes | 1ª corrida: N filas; 2ª: «registradas: 0» y mismo `count(*)` | ensayo local pegado en `evidencia/guion.txt` | TODO |
-| H1.S3.M2 | `--estado` informa `registrada=si/no` | La línea de estado lo muestra | misma corrida | TODO |
+| H1.S3.M1 | INSERT idempotente en `cuenta_servicio` dentro de la transacción + paso de registro para cuentas existentes | 1ª corrida: N filas; 2ª: «registradas: 0» y mismo `count(*)` | ensayo local pegado en `evidencia/guion.txt` | HECHO (evidencia/guion.txt §1-3) |
+| H1.S3.M2 | `--estado` informa `registrada=si/no` | La línea de estado lo muestra | misma corrida | HECHO (evidencia/guion.txt, --estado) |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
