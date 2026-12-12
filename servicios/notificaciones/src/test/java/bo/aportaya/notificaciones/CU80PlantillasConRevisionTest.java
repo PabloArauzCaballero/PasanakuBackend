@@ -72,7 +72,7 @@ class CU80PlantillasConRevisionTest extends BaseDeNotificaciones {
     }
 
     @Test
-    @DisplayName("Una plantilla propuesta nace PENDIENTE e inactiva, y CU-80 no la usa hasta que otro la aprueba")
+    @DisplayName("Dado una plantilla nueva propuesta por un operador · Cuando otro operador aprueba su versión · Entonces la plantilla se activa y CU-80 usa ese texto, que mientras estaba PENDIENTE no se usaba")
     void pendienteNoRige() {
         String tipo = "aviso.l11." + UUID.randomUUID().toString().substring(0, 6);
         fixtura.evento(tipo, "SOPORTE", false, "NORMAL");
@@ -92,7 +92,7 @@ class CU80PlantillasConRevisionTest extends BaseDeNotificaciones {
     }
 
     @Test
-    @DisplayName("Quien propuso no puede aprobar ni rechazar (AP-CU80-10) y la version sigue PENDIENTE")
+    @DisplayName("rechaza: quien propuso no puede aprobar ni rechazar (AP-CU80-10) y la version sigue PENDIENTE")
     void cuatroOjos() {
         String tipo = "aviso.l11." + UUID.randomUUID().toString().substring(0, 6);
         fixtura.evento(tipo, "SOPORTE", false, "NORMAL");
@@ -110,7 +110,7 @@ class CU80PlantillasConRevisionTest extends BaseDeNotificaciones {
     }
 
     @Test
-    @DisplayName("Editar deja una version nueva PENDIENTE; la vigente sigue hasta aprobarla y despues se cierra")
+    @DisplayName("Dado una plantilla vigente con una versión nueva PENDIENTE · Cuando otro operador la aprueba · Entonces la nueva rige y la anterior queda cerrada")
     void editarYAprobar() {
         UUID evento = fixtura.evento("aviso.l11.e" + UUID.randomUUID().toString().substring(0, 5), "SOPORTE", false, "NORMAL");
         String codigo = codigo();
@@ -132,7 +132,7 @@ class CU80PlantillasConRevisionTest extends BaseDeNotificaciones {
     }
 
     @Test
-    @DisplayName("Rechazar exige otro operador, guarda el motivo y la vigente sigue rigiendo; re-revisar es AP-CU80-11")
+    @DisplayName("Dado una versión nueva PENDIENTE · Cuando otro operador la rechaza con motivo · Entonces queda RECHAZADA con su motivo y la vigente sigue rigiendo")
     void rechazar() {
         UUID evento = fixtura.evento("aviso.l11.r" + UUID.randomUUID().toString().substring(0, 5), "SOPORTE", false, "NORMAL");
         String codigo = codigo();
@@ -153,7 +153,7 @@ class CU80PlantillasConRevisionTest extends BaseDeNotificaciones {
     }
 
     @Test
-    @DisplayName("La misma clave no crea dos propuestas; un codigo repetido con otra clave es AP-CU80-08")
+    @DisplayName("reintento: la misma clave no crea dos propuestas; un codigo repetido con otra clave es AP-CU80-08")
     void idempotenteYDuplicado() {
         String tipo = "aviso.l11." + UUID.randomUUID().toString().substring(0, 6);
         fixtura.evento(tipo, "SOPORTE", false, "NORMAL");
@@ -173,7 +173,7 @@ class CU80PlantillasConRevisionTest extends BaseDeNotificaciones {
     }
 
     @Test
-    @DisplayName("Evento inexistente (AP-CU80-09), variables que no coinciden (AP-CU80-12) y plantilla inexistente (404)")
+    @DisplayName("rechaza: evento inexistente (AP-CU80-09), variables que no coinciden (AP-CU80-12) y plantilla inexistente (404)")
     void rechazosDeEntrada() {
         assertThatThrownBy(() -> proponer(codigo(), "no.existe", UUID.randomUUID()))
                 .extracting(e -> ((ErrorDeNegocio) e).codigo().valor())
@@ -188,7 +188,7 @@ class CU80PlantillasConRevisionTest extends BaseDeNotificaciones {
     }
 
     @Test
-    @DisplayName("Dos revisores aprueban a la vez: uno gana, el otro recibe AP-CU80-11, y queda una sola aprobacion")
+    @DisplayName("concurrencia: dos revisores aprueban a la vez; uno gana, el otro recibe AP-CU80-11, y queda una sola aprobacion")
     void dosAprobacionesSimultaneas() throws Exception {
         String tipo = "aviso.l11." + UUID.randomUUID().toString().substring(0, 6);
         fixtura.evento(tipo, "SOPORTE", false, "NORMAL");
@@ -216,8 +216,10 @@ class CU80PlantillasConRevisionTest extends BaseDeNotificaciones {
 
         assertThat(resultados).containsExactlyInAnyOrder("APROBADA", "AP-CU80-11");
         assertThat(dslFixtura.fetchValue(
-                        "SELECT count(*) FROM notificaciones.version_plantilla"
-                                + " WHERE id = ? AND estado_revision = 'APROBADA' AND revisada_por IS NOT NULL",
+                        """
+                        SELECT count(*) FROM notificaciones.version_plantilla
+                         WHERE id = ? AND estado_revision = 'APROBADA' AND revisada_por IS NOT NULL
+                        """,
                         p.versionId()))
                 .isEqualTo(1L);
     }

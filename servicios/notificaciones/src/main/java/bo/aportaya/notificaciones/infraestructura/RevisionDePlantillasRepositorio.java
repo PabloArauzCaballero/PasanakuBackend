@@ -20,9 +20,6 @@ import org.springframework.stereotype.Component;
 @Component
 public class RevisionDePlantillasRepositorio {
 
-    /** A version that rules: seeded before the review flow (NULL) or approved. */
-    static final String RIGE = "(estado_revision IS NULL OR estado_revision = 'APROBADA')";
-
     public Optional<UUID> eventoPorTipo(DSLContext dsl, String tipo) {
         return Optional.ofNullable(dsl.fetchOne("SELECT id FROM notificaciones.evento_notificable WHERE tipo = ?", tipo))
                 .map(f -> f.get("id", UUID.class));
@@ -59,8 +56,10 @@ public class RevisionDePlantillasRepositorio {
     /** The proposal already created with this request key, if any. */
     public Optional<Propuesta> porClave(DSLContext dsl, UUID clave) {
         return Optional.ofNullable(dsl.fetchOne(
-                        "SELECT plantilla_id, id, version, estado_revision FROM notificaciones.version_plantilla"
-                                + " WHERE clave_idempotencia = ?",
+                        """
+                        SELECT plantilla_id, id, version, estado_revision FROM notificaciones.version_plantilla
+                         WHERE clave_idempotencia = ?::uuid
+                        """,
                         clave))
                 .map(RevisionDePlantillasRepositorio::propuesta);
     }
@@ -150,8 +149,11 @@ public class RevisionDePlantillasRepositorio {
     /** The previous ruling version of the same language stops ruling when the approved one starts. */
     public void cerrarAnteriores(DSLContext dsl, UUID plantillaId, String idioma, UUID aprobada, OffsetDateTime ahora) {
         dsl.execute(
-                "UPDATE notificaciones.version_plantilla SET vigente_hasta = ?::timestamptz"
-                        + " WHERE plantilla_id = ?::uuid AND idioma = ? AND id <> ?::uuid AND vigente_hasta IS NULL AND " + RIGE,
+                """
+                UPDATE notificaciones.version_plantilla SET vigente_hasta = ?::timestamptz
+                 WHERE plantilla_id = ?::uuid AND idioma = ? AND id <> ?::uuid AND vigente_hasta IS NULL
+                   AND (estado_revision IS NULL OR estado_revision = 'APROBADA')
+                """,
                 ahora, plantillaId, idioma, aprobada);
     }
 
