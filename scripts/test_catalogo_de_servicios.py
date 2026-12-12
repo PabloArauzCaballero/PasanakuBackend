@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-Pruebas del generador del catálogo de servicios (la ficha que sirve `auditoria` en Sistemas › Servicios y SLO).
+Tests of the service catalogue generator (the card `auditoria` serves in Sistemas › Servicios y SLO).
 
-    python3 -I scripts/test_catalogo_de_servicios.py      (desde la raíz del repo)
+    python3 -I scripts/test_catalogo_de_servicios.py      (from the repository root)
 
-Sin dobles: corren contra los README, los contratos y la ADR-014 reales, que es lo que el catálogo describe.
+No doubles: they run against the real READMEs, contracts and ADR-014, which is what the catalogue describes.
 """
 
 import pathlib
@@ -48,7 +48,7 @@ class CatalogoDeServiciosTest(unittest.TestCase):
         self.assertEqual(self.por_id["aportes"]["modulo"], "03 aportes, pagos y QR")
         self.assertEqual(self.por_id["aportes"]["fuentes"]["modulo"], "ADR-014")
         self.assertEqual(self.por_id["inversiones"]["fuentes"]["modulo"], "README.md")
-        # kyc no está en ADR-014 ni dice su módulo en el README: queda ausente, no se inventa (A2 del plan).
+        # kyc is neither in ADR-014 nor states its module in the README: absent, not invented (plan ambiguity A2).
         self.assertNotIn("modulo", self.por_id["kyc"])
 
     def test_el_esquema_cae_a_la_configuracion_cuando_el_readme_no_lo_trae(self):

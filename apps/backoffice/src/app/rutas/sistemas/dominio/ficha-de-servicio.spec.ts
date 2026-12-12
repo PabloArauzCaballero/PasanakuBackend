@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { provideZonelessChangeDetection } from '@angular/core'
 import { TestBed } from '@angular/core/testing'
 import { beforeEach, describe, expect, it } from 'vitest'
-import type { FichaDeServicio } from 'clientes/angular/auditoria'
+import { EstadoDeIncidenteOperativo, SaludDeServicioEstadoEnum, SeveridadDeIncidenteOperativo, type FichaDeServicio } from 'clientes/angular/auditoria'
 import { GATEWAY } from '../../../nucleo/gateway'
 import { fichaDesdeContrato, puertoFichaDeServicioHttp } from './ficha-de-servicio'
 
@@ -20,11 +20,11 @@ const KYC: FichaDeServicio = {
   rolDeBase: 'svc_kyc',
   prefijos: ['/kyc', '/identidad/verificaciones'],
   contrato: { ruta: 'servicios/kyc/src/main/resources/openapi/kyc.yaml', titulo: 'kyc', version: '1.1.0', rutas: 14 },
-  salud: { servicio: 'kyc', estado: 'ARRIBA', latenciaMs: 7, disponibilidad30d: '97.00', presupuestoErrorRestante: '-500.0', minutosMedidos30d: 1000 },
+  salud: { servicio: 'kyc', estado: SaludDeServicioEstadoEnum.Arriba, latenciaMs: 7, disponibilidad30d: '97.00', presupuestoErrorRestante: '-500.0', minutosMedidos30d: 1000 },
   objetivoSlo: '99.5',
   sloIncumplido: true,
   incidentes: [
-    { id: '00000000-0000-0000-0000-000000000001', codigo: 'INC-1', titulo: 'Sintético', severidad: 'SEV2', sistemaAfectado: 'kyc', estado: 'RESUELTO', detectadoEn: '2026-12-10T10:00:00Z', impactoUsuarios: 0 },
+    { id: '00000000-0000-0000-0000-000000000001', codigo: 'INC-1', titulo: 'Sintético', severidad: SeveridadDeIncidenteOperativo.Sev2, sistemaAfectado: 'kyc', estado: EstadoDeIncidenteOperativo.Resuelto, detectadoEn: '2026-12-10T10:00:00Z', impactoUsuarios: 0 },
   ],
 }
 

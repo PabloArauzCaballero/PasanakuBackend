@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing'
 import { describe, expect, it } from 'vitest'
 import { axe } from 'vitest-axe'
 import { CajonFichaDeServicio } from './cajon-ficha-de-servicio'
-import { PUERTO_FICHA_DE_SERVICIO, type Ficha } from './ficha-de-servicio'
+import { PUERTO_FICHA_DE_SERVICIO, type Ficha } from '../dominio/ficha-de-servicio'
 
 // Synthetic card (declared as such).
 const FICHA: Ficha = {
@@ -18,13 +18,13 @@ const FICHA: Ficha = {
   incidentes: [],
 }
 
-async function abrir(obtener: (id: string) => Promise<Ficha>) {
+async function abrir(obtener: (id: string) => Promise<Ficha>, esperar = true) {
   TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection(), { provide: PUERTO_FICHA_DE_SERVICIO, useValue: { obtener } }] })
   const fixture = TestBed.createComponent(CajonFichaDeServicio)
   fixture.componentRef.setInput('servicioId', 'kyc')
   fixture.componentRef.setInput('abierto', true)
   fixture.detectChanges()
-  await fixture.whenStable()
+  if (esperar) await fixture.whenStable()
   fixture.detectChanges()
   return fixture
 }
@@ -41,7 +41,7 @@ describe('CajonFichaDeServicio · los estados', () => {
   })
 
   it('cargando: muestra la carga mientras la ficha no llegó', async () => {
-    const el: HTMLElement = (await abrir(() => new Promise(() => {}))).nativeElement
+    const el: HTMLElement = (await abrir(() => new Promise(() => {}), false)).nativeElement
     expect(el.querySelector('ap-esqueleto')).toBeTruthy()
   })
 
@@ -55,12 +55,13 @@ describe('CajonFichaDeServicio · los estados', () => {
 
   it('error: dice qué pasó y ofrece reintentar, sin el error crudo', async () => {
     let intentos = 0
-    const fixture = await abrir(() => (intentos++, Promise.reject({ mensaje: 'No pudimos cargar la ficha. Probá de nuevo.' })))
+    const fixture = await abrir(() => (intentos++, Promise.reject(Object.assign(new Error('503'), { mensaje: 'No pudimos cargar la ficha. Probá de nuevo.' }))))
     const el: HTMLElement = fixture.nativeElement
     expect(el.querySelector('[role="alert"]')?.textContent).toContain('No pudimos cargar la ficha')
-    const reintentar = [...el.querySelectorAll('button')].find((b) => /reintentar/i.test(b.textContent ?? ''))
+    const reintentar = [...el.querySelectorAll('button')].find((b) => /volver a intentar|reintentar/i.test(b.textContent ?? ''))
     expect(reintentar).toBeTruthy()
     reintentar!.click()
+    fixture.detectChanges()
     await fixture.whenStable()
     expect(intentos).toBe(2)
   })

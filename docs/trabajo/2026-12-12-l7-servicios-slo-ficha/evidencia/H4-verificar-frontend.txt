@@ -1,0 +1,6 @@
+=== apps/backoffice (Angular) ===
+  OK    · sin red en vista 
+  OK    · pantallas con datos de red resuelven los cuatro estados (95.2) 
+  OK    · ningún archivo de más de 200 líneas 
+  OK    · sin red fuera del puerto 
+  OK    · ningún archivo de más de 200 líneas 

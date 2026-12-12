@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing'
 import { describe, expect, it } from 'vitest'
 import { PUERTO_SERVICIOS, type EstadoServicio } from '../dominio/puertos'
 import type { FilaDeServicio } from '../dominio/salud-de-servicios'
-import { PUERTO_FICHA_DE_SERVICIO, type Ficha } from './ficha-de-servicio'
+import { PUERTO_FICHA_DE_SERVICIO, type Ficha } from '../dominio/ficha-de-servicio'
 import { PantallaServicios } from './pantalla-servicios'
 import { probarVistaDePuerto } from '../compartido/pruebas.apoyo'
 
@@ -82,7 +82,8 @@ describe('PantallaServicios · L7: estado combinado y ficha del servicio', () =>
 
   it('el nombre es un botón con nombre accesible que abre la ficha de ese servicio', async () => {
     const pedidos: string[] = []
-    const fixture = await conDatos([KYC], (id) => (pedidos.push(id), new Promise(() => {})))
+    const ficha = { id: 'kyc', icono: 'escudo', proposito: 'Sintético', lenguaje: 'Java 21', stack: [], identidad: [], contrato: [], salud: [], incidentes: [] } satisfies Ficha
+    const fixture = await conDatos([KYC], (id) => (pedidos.push(id), Promise.resolve(ficha)))
     const boton = fixture.nativeElement.querySelector('button[aria-label="Ver la ficha de kyc"]') as HTMLButtonElement
     expect(boton).toBeTruthy()
     boton.click()

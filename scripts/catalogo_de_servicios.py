@@ -1,22 +1,22 @@
 #!/usr/bin/env python3
 """
-Catálogo de servicios: la ficha de cada servicio de `servicios/*` que sirve `auditoria` en
-GET /indicadores/operacion/servicios/{id} (Sistemas › Servicios y SLO, carril L7 del 2026-12-12).
+Service catalogue: the card of every service under `servicios/*`, served by `auditoria` at
+GET /indicadores/operacion/servicios/{id} (Sistemas › Servicios y SLO, lane L7, 2026-12-12).
 
-    python3 -I scripts/catalogo_de_servicios.py --escribir     (regenera el JSON)
-    python3 -I scripts/catalogo_de_servicios.py --verificar    (falla si el JSON no está al día)
-    python3 -I scripts/catalogo_de_servicios.py --servicio kyc (una ficha, para leerla)
+    python3 -I scripts/catalogo_de_servicios.py --escribir     (regenerates the JSON)
+    python3 -I scripts/catalogo_de_servicios.py --verificar    (fails if the JSON is out of date)
+    python3 -I scripts/catalogo_de_servicios.py --servicio kyc (prints one card)
 
-No hay una fuente nueva: cada dato se lee de donde ya está escrito, y cada ficha dice de dónde salió
-cada campo (`fuentes`, regla 97.4.2). Un dato que ninguna fuente trae queda ausente, no se inventa.
+No new source of truth: every value is read from where it is already written, and every card says where each field
+came from (`fuentes`, rule 97.4.2). A value no source provides stays absent; it is never invented.
 
-- `servicios/<id>/README.md`: título, para qué sirve (primer párrafo), esquema, rol de base y prefijos.
-- `servicios/<id>/src/main/resources/openapi/<id>.yaml`: el `info` (título, versión, descripción) y las rutas.
-- `docs/Arquitectura/ADR-014 Arquitectura de servicios.md`: el módulo de la bóveda y los prefijos (el README los
-  completa para los servicios posteriores a la ADR).
-- El stack se deriva del build y de la configuración del servicio: Java de la toolchain de `buildSrc`,
-  Spring Boot y jOOQ de `gradle/libs.versions.toml`, Outbox→Kafka si su `application.yml` declara
-  `aportaya.outbox` y `spring.kafka`. El esquema y el rol caen a `application.yml` si el README no los trae.
+- `servicios/<id>/README.md`: title, purpose (first paragraph), schema, database role and route prefixes.
+- `servicios/<id>/src/main/resources/openapi/<id>.yaml`: its `info` (title, version, description) and its paths.
+- `docs/Arquitectura/ADR-014 Arquitectura de servicios.md`: the vault module and the prefixes (the README fills them
+  in for services newer than the ADR).
+- The stack is derived from the build and the service config: Java from the `buildSrc` toolchain, Spring Boot and
+  jOOQ from `gradle/libs.versions.toml`, Outbox→Kafka when its `application.yml` declares `aportaya.outbox` and
+  `spring.kafka`. Schema and role fall back to `application.yml` when the README does not have them.
 """
 
 import argparse
@@ -36,26 +36,26 @@ BASE_GRADLE = RAIZ / "buildSrc" / "src" / "main" / "kotlin" / "aportaya.base.gra
 SALIDA = SERVICIOS / "auditoria" / "src" / "main" / "resources" / "catalogo" / "catalogo-servicios.json"
 
 CODIGO = re.compile(r"`([^`]+)`")
-# Los servicios que ADR-014 no lista (posteriores a ella) dicen su módulo en el README: «Modulo 15 de la boveda — X.»
+# Services ADR-014 does not list (newer than it) state their module in the README: «Modulo 15 de la boveda — X.»
 MODULO_README = re.compile(r"^Modulo (\d+) de la boveda — (.+?)\.?$", re.M)
 FILA_ADR = re.compile(r"^\| *\d+ *\| *\*{0,2}`([\w-]+)`\*{0,2} *\| *(.+?) *\| *(.+?) *\|$", re.M)
 
 
 def _limpiar(texto):
-    """Markdown en línea a texto: sin negritas, sin enlaces, sin comillas de código, espacios simples."""
+    """Inline Markdown to plain text: no bold, no links, no code quotes, single spaces."""
     texto = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", texto)
     texto = texto.replace("**", "").replace("`", "")
     return re.sub(r"\s+", " ", texto).strip()
 
 
 def _fila_del_readme(readme, rotulo):
-    """El valor de una fila `| **Rótulo** | valor |` (o sin negrita) de la tabla de datos del README."""
+    """The value of a `| **Label** | value |` row (bold or not) of the README data table."""
     m = re.search(rf"^\| *\*{{0,2}}{rotulo}\*{{0,2}} *\| *(.+?) *\|$", readme, re.M | re.I)
     return m.group(1) if m else None
 
 
 def _proposito(readme):
-    """El primer párrafo de prosa después del título: ni cita, ni tabla, ni encabezado."""
+    """The first prose paragraph after the title: no quote, table or heading."""
     for bloque in re.split(r"\n\s*\n", readme.split("\n", 1)[1] if "\n" in readme else ""):
         b = bloque.strip()
         if b and not b.startswith((">", "|", "#", "```", "-")):
@@ -69,7 +69,7 @@ def _titulo(readme):
 
 
 def _info_openapi(yaml):
-    """`info.title`, `info.version` y `info.description` sin parser de YAML (el script corre con `-I`, sin pip)."""
+    """`info.title`, `info.version` and `info.description` without a YAML parser (the script runs with `-I`, no pip)."""
     m = re.search(r"^info:\n((?:[ \t]+.*\n|\n)+)", yaml, re.M)
     if not m:
         return {}
@@ -87,7 +87,7 @@ def _info_openapi(yaml):
 
 
 def _adr014():
-    """id → (módulo de la bóveda, prefijos) de la tabla de decisión de ADR-014."""
+    """id → (vault module, prefixes) from the decision table of ADR-014."""
     filas = {}
     for servicio, modulo, prefijos in FILA_ADR.findall(ADR_014.read_text(encoding="utf-8")):
         filas[servicio] = (_limpiar(modulo), CODIGO.findall(prefijos))

@@ -7,7 +7,7 @@ import { firstValueFrom } from 'rxjs'
 import type { FichaDeServicio } from 'clientes/angular/auditoria'
 import { GATEWAY } from '../../../nucleo/gateway'
 import { decimal } from '../../tablero/dominio/indicadores'
-import { presupuestoNegativo, SIN_DATO } from '../dominio/salud-de-servicios'
+import { presupuestoNegativo, SIN_DATO } from './salud-de-servicios'
 
 /** One recent incident of the service, already formatted for the card. */
 export type IncidenteDeLaFicha = { codigo: string; titulo: string; severidad: string; estado: string; detectado: string }
@@ -93,11 +93,15 @@ export function fichaDesdeContrato(f: FichaDeServicio): Ficha {
 
 /** Against the gateway; a network error arrives already translated by the interceptor (message and traceId). */
 export function puertoFichaDeServicioHttp(): PuertoFichaDeServicio {
-  const http = inject(HttpClient)
-  const gateway = inject(GATEWAY)
+  // Optional: the screen mounts the drawer closed, and a host without a gateway (demo, isolated tests) must still
+  // render the list; asking for a card there is the one thing that fails, with an actionable message.
+  const http = inject(HttpClient, { optional: true })
+  const gateway = inject(GATEWAY, { optional: true })
   return {
-    obtener: async (id) =>
-      fichaDesdeContrato(await firstValueFrom(http.get<FichaDeServicio>(`${gateway}/indicadores/operacion/servicios/${encodeURIComponent(id)}`))),
+    obtener: async (id) => {
+      if (!http || !gateway) throw Object.assign(new Error('sin gateway'), { mensaje: 'La ficha de los servicios solo está disponible conectada al servidor. Abrí el backoffice contra el entorno real.' })
+      return fichaDesdeContrato(await firstValueFrom(http.get<FichaDeServicio>(`${gateway}/indicadores/operacion/servicios/${encodeURIComponent(id)}`)))
+    },
   }
 }
 

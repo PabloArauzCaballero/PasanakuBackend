@@ -5,7 +5,7 @@ import { ChipEstado } from '@aportaya/ui/chip-estado/chip-estado'
 import { EstadoDePantalla } from '@aportaya/ui/estado-de-pantalla/estado-de-pantalla'
 import { Icono } from '@aportaya/ui/icono/icono'
 import { SeccionClaveValor } from '@aportaya/ui/seccion-clave-valor/seccion-clave-valor'
-import { PUERTO_FICHA_DE_SERVICIO } from './ficha-de-servicio'
+import { PUERTO_FICHA_DE_SERVICIO } from '../dominio/ficha-de-servicio'
 
 const TONO_SEVERIDAD: Readonly<Record<string, 'error' | 'aviso' | 'info'>> = { SEV1: 'error', SEV2: 'aviso', SEV3: 'info' }
 
@@ -22,7 +22,7 @@ const TONO_SEVERIDAD: Readonly<Record<string, 'error' | 'aviso' | 'info'>> = { S
   template: `
     <ap-cajon-lateral [titulo]="titulo()" [(abierto)]="abierto">
       <ap-estado-de-pantalla [recurso]="ficha" mensajeVacio="Este servicio no está en el catálogo." etiquetaDeCarga="Cargando la ficha del servicio" (reintentar)="ficha.reload()">
-        @if (ficha.value(); as f) {
+        @if (ficha.hasValue() ? ficha.value() : null; as f) {
           <div class="cuerpo">
             <header class="cabecera">
               <span class="insignia"><ap-icono [nombre]="f.icono" tamano="s6" /></span>
