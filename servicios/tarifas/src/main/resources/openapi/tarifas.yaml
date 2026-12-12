@@ -51,6 +51,8 @@
 #   AP-CU34-06  (reservado)            · fue el aprobador inventado en el cuerpo; desde 2.0.0 es 400 AP-VAL-02
 #   AP-CU34-05  FILTRO_DE_LISTADO_INVALIDO · estado desconocido o cursor a medias en
 #                                        GET /tarifas/tarifarios (backoffice carril A · A6)
+#   AP-CU34-07  VERSION_SIGUIENTE_EXISTENTE · la base ya tiene una version posterior (5.1.0,
+#                                        carril L9): se publica desde la ultima
 #
 # CU-35 · Cerrar la liquidacion mensual de ingresos
 #   AP-CU35-01  DIAS_SIN_CERRAR        · el mes se apoya en dias cuadrados
@@ -72,10 +74,16 @@
 openapi: 3.1.0
 info:
   title: tarifas
-  version: 5.0.0
+  version: 5.1.0
   description: >-
     Servicio tarifas. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    5.1.0 (2026-12-12) · Carril L9 (formulario «Nueva version» del backoffice). ADITIVO: `publicarTarifario` responde
+    422 `AP-CU34-07` cuando el tarifario base ya tiene una version posterior del mismo codigo (en cualquier estado).
+    Antes, esa segunda publicacion chocaba con `uq_tarifario_version_codigo` como error de restriccion. No cambia
+    ningun esquema; un reintento con la misma `Idempotency-Key` sigue devolviendo la version ya publicada.
 
 
     5.0.0 (2026-12-10) · F1.L5.M14 (D21, Pablo, a confirmar: «porcentaje unico, sin descuentos ni exenciones»; INCOMPATIBLE, version mayor):

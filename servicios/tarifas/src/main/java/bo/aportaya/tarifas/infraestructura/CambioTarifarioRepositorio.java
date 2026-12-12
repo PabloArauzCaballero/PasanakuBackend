@@ -49,6 +49,18 @@ public class CambioTarifarioRepositorio {
                 .flatMap(id -> ver(dsl, id));
     }
 
+    /** A version of the same code newer than {@code version}, if any: the base already has a successor. */
+    public Optional<Tarifario> posteriorA(DSLContext dsl, String codigo, int version) {
+        return dsl.select(DSL.field("id", UUID.class))
+                .from(DSL.table(DSL.name("catalogo", "tarifario")))
+                .where(DSL.field("codigo", String.class).eq(codigo))
+                .and(DSL.field("version", Short.class).gt((short) version))
+                .orderBy(DSL.field("version").desc())
+                .limit(1)
+                .fetchOptional(f -> f.get("id", UUID.class))
+                .flatMap(id -> ver(dsl, id));
+    }
+
     /** Clona el tarifario como version N+1 en BORRADOR. */
     public UUID clonar(DSLContext dsl, Tarifario base, String nombre, int diasPreaviso, OffsetDateTime desde) {
         return clonar(dsl, base, nombre, diasPreaviso, desde, null);
