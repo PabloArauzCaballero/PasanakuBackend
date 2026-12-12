@@ -24,7 +24,8 @@ const t = textosMensajeria.estado
   `,
   styles: `
     :host { display: block; min-width: 0; }
-    .panel { display: grid; gap: var(--s3); min-width: 0; padding: var(--s4); border: var(--borde-fino) solid var(--border); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--sombra-1); }
+    /* The env var name is one long token: without anywhere it forces the panel wider than a phone. */
+    .panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); min-width: 0; overflow-wrap: anywhere; padding: var(--s4); border: var(--borde-fino) solid var(--border); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--sombra-1); }
     h2 { margin: 0; font: var(--t-titulo-2); letter-spacing: var(--t-titulo-2-track); color: var(--text); }
   `,
 })

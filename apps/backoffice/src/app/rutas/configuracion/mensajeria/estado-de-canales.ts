@@ -36,7 +36,7 @@ const t = textosMensajeria.estado
     </ul>
   `,
   styles: `
-    :host { display: grid; gap: var(--s3); min-width: 0; }
+    :host { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); min-width: 0; overflow-wrap: anywhere; }
     .despacho { margin: 0; font: var(--t-cuerpo-chico); color: var(--text-2); }
     .canales { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: var(--s3); margin: 0; padding: 0; list-style: none; }
     li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--s2); padding: var(--s3); border: var(--borde-fino) solid var(--border); border-radius: var(--r-md); background: var(--surface-2); }
