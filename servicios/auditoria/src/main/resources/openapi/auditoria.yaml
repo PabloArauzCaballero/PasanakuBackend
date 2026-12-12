@@ -286,7 +286,9 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaRegistroDeOperacion' }
         '400':
-          description: cargaUtil no es el JSON esperado (AP-VAL)
+          description: El cuerpo no cumple el esquema (AP-VAL)
+        '422':
+          description: cargaUtil firmada pero fuera de su dominio (AP-DOM-01)
         '401':
           description: Firma ausente, invalida o fuera de la ventana de tiempo
 
@@ -316,7 +318,9 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaRegistroDeOperacion' }
         '400':
-          description: cargaUtil no es el JSON esperado (AP-VAL)
+          description: El cuerpo no cumple el esquema (AP-VAL)
+        '422':
+          description: cargaUtil firmada pero fuera de su dominio (AP-DOM-01)
         '401':
           description: Firma ausente, invalida o fuera de la ventana de tiempo
 
