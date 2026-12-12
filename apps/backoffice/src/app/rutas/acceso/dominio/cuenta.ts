@@ -15,6 +15,7 @@ import type {
   SolicitudDeRecuperacion,
 } from 'clientes/angular/identidad'
 import { GATEWAY } from '../../../nucleo/gateway'
+import type { AtaduraSinMonto } from '../../sistemas/dominio/paso-de-seguridad-v2'
 import { YA_REINTENTADA } from '../../../nucleo/sesion.interceptor'
 import type { PedirPorCursor } from '../../../nucleo/tabla/cursor'
 import { cursorDe, pedirJson } from '../../operacion/dominio/bandeja-por-cursor'
@@ -80,6 +81,10 @@ export function pedidorDeRecuperaciones(): PedirPorCursor<SolicitudDeRecuperacio
 
 export type Decision = 'aprobacion' | 'rechazo'
 
+/** What the approver signs (ADR-038 §3, `RecuperacionesDeAcceso.aprobar`): approving THIS request. Rejecting signs nothing. */
+export const ataduraDeAprobacion = (id: string): AtaduraSinMonto => ({ acto: 'APROBAR_RECUPERACION', recurso: id.toLowerCase() })
+
+/** Approving carries `evidenciaMfa` bound to `ataduraDeAprobacion(id)` (AP-CU08-09 without it); rejecting sends `{motivo}`. */
 export function crearDecidirRecuperacion(): (id: string, decision: Decision, entrada: EntradaDecisionDeRecuperacion) => Observable<SolicitudDeRecuperacion> {
   const http = inject(HttpClient)
   const gateway = inject(GATEWAY)

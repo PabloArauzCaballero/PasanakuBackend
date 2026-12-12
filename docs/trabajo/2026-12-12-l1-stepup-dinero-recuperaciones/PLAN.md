@@ -51,8 +51,8 @@ verificación va contra ese desafío con `{tipo: CORREO}` y la operación lleva 
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H2.M1 | `errores-de-cuenta.ts` mapea AP-CU08-09 al campo `codigo` | spec en verde | `ng test` | TODO |
-| H2.M2 | `decision-de-recuperacion.ts`: aprobar abre el desafío, pide código, manda evidencia; rechazar igual que antes | spec nuevo en verde (3 niveles) | `ng test` | TODO |
+| H2.M1 | `errores-de-cuenta.ts` mapea AP-CU08-09 al campo `codigo` | spec en verde | `ng test` | HECHO (evidencia/h2-acceso-specs.txt) |
+| H2.M2 | `decision-de-recuperacion.ts`: aprobar abre el desafío, pide código, manda evidencia; rechazar igual que antes | spec nuevo en verde (3 niveles) | `ng test` | HECHO (evidencia/h2-acceso-specs.txt) |
 | H2.M3 | E2E aprobación con correo, backend simulado | Playwright verde | `yarn pw` del archivo | TODO |
 
 ## H3 — Gates y entrega
