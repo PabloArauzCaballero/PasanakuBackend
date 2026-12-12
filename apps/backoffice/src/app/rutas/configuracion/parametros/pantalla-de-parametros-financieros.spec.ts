@@ -65,7 +65,7 @@ describe('PantallaDeParametrosFinancieros · CU-132 [UI con API simulada]', () =
     abrirPropuesta(p: ParametroFinanciero): void
     editar(campo: string, valor: string): void
     enviarPropuesta(p: ParametroFinanciero): void
-    aprobar(v: VersionDeParametro): void
+    revision: { aprobar(v: VersionDeParametro): void }
     alternarHistorial(codigo: string): void
     erroresDeCampo(): Record<string, string | undefined>
   }
@@ -75,7 +75,9 @@ describe('PantallaDeParametrosFinancieros · CU-132 [UI con API simulada]', () =
     await cargar(fixture, [PARAMETRO])
     expect(texto(fixture)).toContain('5.000000')
     expect(texto(fixture)).toContain('6')
-    expect(texto(fixture)).toContain('dos sesiones')
+    // L10: el flujo se explica en la pantalla (otra persona revisa), en vez de la alerta de «dos sesiones».
+    expect(texto(fixture)).toContain('Los cambios no se editan directo')
+    expect(texto(fixture)).toContain('otra persona con el mismo permiso lo aprueba o lo rechaza')
     expect((fixture.nativeElement as HTMLElement).querySelector('input')?.getAttribute('value')).not.toBe('5')
   })
 
@@ -177,7 +179,7 @@ describe('PantallaDeParametrosFinancieros · CU-132 [UI con API simulada]', () =
   it('correcto: aprobación usa una clave idempotente y el permiso de quien inicia esta sesión', async () => {
     const fixture = montar()
     await cargar(fixture, [PARAMETRO])
-    api(fixture).aprobar(PARAMETRO.propuestas[0]!)
+    api(fixture).revision.aprobar(PARAMETRO.propuestas[0]!)
     const pedido = http.expectOne(`${CATALOGO}/versiones/v-propuesta/aprobacion`)
     expect(pedido.request.method).toBe('POST')
     expect(pedido.request.headers.get('Idempotency-Key')).toMatch(/^[0-9a-f-]{36}$/)
