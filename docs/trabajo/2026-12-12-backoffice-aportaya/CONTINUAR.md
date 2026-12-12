@@ -21,7 +21,7 @@ El dueño mandó 5 capturas del backoffice desplegado con estos problemas:
 - Reglas que lleva el prompt de cada carril: [reglas-comunes-de-carril.md](reglas-comunes-de-carril.md).
 - Tablero de avance, privado de la cuenta: https://claude.ai/artifact/RWKyb5mfquuteUYNDMsyEn
 
-Al cierre: **21/30 tareas hechas (70 %)**, contando un PR abierto en revisión como hecho.
+Al cierre: **22/30 tareas hechas (73 %)**, contando un PR abierto en revisión como hecho.
 
 ## 2. Estado de cada carril (PR hacia `dev`)
 
@@ -37,7 +37,7 @@ Al cierre: **21/30 tareas hechas (70 %)**, contando un PR abierto en revisión c
 | L7 | Servicios y SLO: 17 servicios, ficha, estado combinado | `claude/l7-servicios-slo-ficha-20261212` | #945 | Listo. Depende de L6 y de un paso en `ci.yml` |
 | L8 | Generador sin servicio «src», 15 flujos, mapa en grafo | `claude/l8-mapa-de-flujos-grafo-20261212` | #943 | Listo. Faltan las capturas en el PR |
 | L9 | Tarifario «Nueva versión» | `claude/l9-tarifario-nueva-version-20261212` | #950 | **Borrador, en curso** |
-| L10 | Parámetros: cuatro ojos con UX clara | `claude/l10-parametros-cuatro-ojos-20261212` | #949 | **Borrador, en curso** |
+| L10 | Parámetros: cuatro ojos con UX clara | `claude/l10-parametros-cuatro-ojos-20261212` | #949 | Listo. El backend real es `servicios/tarifas`. **Puede chocar con L9** en `tarifas.yaml` y `TarifasController` |
 | L11 | Mensajería: estados reales, plantillas con aprobación, alta de proveedor | `claude/l11-mensajeria-plantillas-20261212` | #954 | **Borrador, en curso** |
 | L12 | Catálogos operativos persistidos en base | `claude/l12-catalogos-persistentes-20261212` | #951 | **Borrador, en curso** |
 | L13 | Reportes: GRANT por columna, consultas reparadas, error con ID | `claude/l13-reportes-permisos-20261212` | #953 | Listo |
@@ -92,6 +92,7 @@ Ningún secreto va en el repo ni en el chat. Se cargan en Coolify.
   - Seguridad: excepción a la regla 98.1.1 por los GRANT de lectura entre esquemas.
   - Negocio: significado de las columnas que reemplazaron a las inexistentes.
 - **L2:** la ruta de Kong `identidad--sesion` no tiene límite de intentos, y la rotación del TOTP no cuenta intentos fallidos. Kong es de otro carril: hace falta uno nuevo.
+- **L10:** confirmar con Pablo quién rechaza, si «Aplicada» se deriva del estado y el largo del motivo (10 a 500).
 - **L7:** paso de verificación del catálogo en `ci.yml`. El comando está en el PR #945.
 
 ## 6. Lo que no está probado
