@@ -1,0 +1,7 @@
+$ ng test --include=src/app/rutas/cumplimiento/cuentas-destino/**/*.spec.ts
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+ Test Files  3 passed (3)
+      Tests  29 passed (29)
+   Start at  19:10:13
+   Duration  1.87s (transform 152ms, setup 166ms, import 271ms, tests 1.08s, environment 269ms)

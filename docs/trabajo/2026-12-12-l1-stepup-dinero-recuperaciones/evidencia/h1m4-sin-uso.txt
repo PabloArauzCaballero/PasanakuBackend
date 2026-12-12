@@ -1,0 +1,4 @@
+$ grep -rn "obtenerEvidenciaAtada\|pasoDeSeguridadAtado" src e2e | grep -v ".spec.ts"
+src/app/rutas/sistemas/dominio/paso-de-seguridad-v2.ts:142:export function obtenerEvidenciaAtada(http: HttpClient, gateway: string, atadura: Atadura, codigo: string): Observable<string> {
+src/app/rutas/sistemas/dominio/paso-de-seguridad-v2.ts:152:export function pasoDeSeguridadAtado(): (atadura: Atadura, codigo: string) => Observable<string> {
+src/app/rutas/sistemas/dominio/paso-de-seguridad-v2.ts:155:  return (atadura, codigo) => obtenerEvidenciaAtada(http, gateway, atadura, codigo)
