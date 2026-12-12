@@ -111,7 +111,7 @@ para declarar y acción para avanzar, con los cuatro estados de red y errores en
 | H3.S1.M4 | Respaldos: tamaño, sha y resultado | columnas nuevas visibles | `pantalla-respaldos.spec.ts` PASS | HECHO (evidencia/h3-front-lint-y-ng-test.txt) |
 | H3.S2.M1 | Adaptador de gestión de incidentes (POST) | errores del servidor mapeados a campo | spec PASS | HECHO (evidencia/h3-front-lint-y-ng-test.txt) |
 | H3.S2.M2 | Formulario declarar + avanzar etapa | sin doble envío, datos preservados ante fallo | `pantalla-incidentes.spec.ts` PASS | HECHO (evidencia/h3-front-lint-y-ng-test.txt) |
-| H3.S3.M1 | Prueba visual Playwright | capturas mirados, consola sin errores | artifact de CI / adjunto PR | TODO |
+| H3.S3.M1 | Prueba visual Playwright | capturas mirados, consola sin errores | artifact de CI / adjunto PR | HECHO (evidencia/h3s3-playwright-visual.txt; capturas no versionadas) |
 
 ## H4 — Cierre
 | ID | Microtarea | CA | DoD | Estado |
