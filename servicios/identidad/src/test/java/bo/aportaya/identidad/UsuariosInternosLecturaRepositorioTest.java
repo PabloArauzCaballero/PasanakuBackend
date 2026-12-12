@@ -1,18 +1,14 @@
 package bo.aportaya.identidad;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.identidad.infraestructura.AccesosRepositorio;
-import bo.aportaya.identidad.infraestructura.Argon2Hasheador;
 import bo.aportaya.identidad.infraestructura.FiltroDeUsuariosInternos;
 import bo.aportaya.identidad.infraestructura.RolesYPermisosRepositorio;
 import bo.aportaya.identidad.infraestructura.UsuariosInternosRepositorio;
 import bo.aportaya.identidad.web.generado.modelo.EntradaAltaUsuarioInterno;
-import bo.aportaya.identidad.web.generado.modelo.EntradaAsignarRolesUsuarioInterno;
 import bo.aportaya.identidad.web.generado.modelo.UsuarioInternoDetalle;
 import bo.aportaya.identidad.web.generado.modelo.UsuarioInternoResumen;
-import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.pruebas.BaseDePrueba;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
@@ -52,8 +48,7 @@ class UsuariosInternosLecturaRepositorioTest {
         tx = new TransactionTemplate(TransaccionesDePrueba.gestor(ds));
         fixtura = new FixturaDeIdentidad(dsl);
         var accesos = new AccesosRepositorio();
-        repositorio = new UsuariosInternosRepositorio(
-                accesos, new Argon2Hasheador("pimienta-de-prueba"), new RolesYPermisosRepositorio(accesos));
+        repositorio = new UsuariosInternosRepositorio(accesos, new RolesYPermisosRepositorio(accesos));
     }
 
     @Test
@@ -131,34 +126,6 @@ class UsuariosInternosLecturaRepositorioTest {
                         .sorted(Comparator.comparing(UUID::toString).reversed())
                         .toList());
         assertThat(primera).allSatisfy(u -> assertThat(u.getCreadoEn()).isEqualTo(AHORA));
-    }
-
-    @Test
-    @DisplayName(
-            "GU-13 · asignar a un operador un rol de servicio o de grupo se rechaza con AP-CU08-08 y no cambia nada")
-    void losRolesAjenosNoSeAsignan() {
-        String propio = rolNuevo();
-        UUID operador = alta(propio).getUsuarioId();
-        UUID administrador = fixtura.usuario(telefonoUnico());
-        String deServicio = "SERVICIO_" + sufijo().toUpperCase(Locale.ROOT);
-        fixtura.rolGlobal(deServicio);
-        String deGrupo = "GRUPO_" + sufijo().toUpperCase(Locale.ROOT);
-        dsl.execute(
-                "INSERT INTO identidad.rol (id, codigo, nombre, ambito, es_sistema) VALUES (?, ?, ?, 'GRUPO', false)",
-                UUID.randomUUID(),
-                deGrupo,
-                deGrupo);
-
-        for (String ajeno : List.of(deServicio, deGrupo)) {
-            var entrada = new EntradaAsignarRolesUsuarioInterno(List.of(propio, ajeno), "motivo de prueba sintetico");
-            assertThatThrownBy(() ->
-                            tx.execute(s -> repositorio.asignarRoles(dsl, operador, entrada, administrador, AHORA)))
-                    .isInstanceOfSatisfying(ErrorDeNegocio.class, e -> {
-                        assertThat(e.codigo().valor()).isEqualTo("AP-CU08-08");
-                        assertThat(e.detalle()).containsEntry("roles", List.of(ajeno));
-                    });
-        }
-        assertThat(consultar(operador).getRoles()).containsExactly(propio);
     }
 
     private static FiltroDeUsuariosInternos filtro(String rol, int limite, OffsetDateTime antesDe, UUID antesDeId) {

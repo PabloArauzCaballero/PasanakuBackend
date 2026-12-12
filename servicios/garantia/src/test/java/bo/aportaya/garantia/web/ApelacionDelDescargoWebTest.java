@@ -51,7 +51,13 @@ class ApelacionDelDescargoWebTest {
     private ApelacionDelDescargo apelacion;
 
     @MockitoBean
+    private bo.aportaya.garantia.aplicacion.AdministradorDelGrupo administradorDelGrupo;
+
+    @MockitoBean
     private CU25DeclararIncumplimiento cu25;
+
+    @MockitoBean
+    private bo.aportaya.garantia.aplicacion.DeclararConLaObligacionDeSuDueno declarador;
 
     @MockitoBean
     private CU27RestringirDeudor cu27;

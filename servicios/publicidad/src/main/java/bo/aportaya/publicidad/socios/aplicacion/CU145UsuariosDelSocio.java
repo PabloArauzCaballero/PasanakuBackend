@@ -119,10 +119,29 @@ public class CU145UsuariosDelSocio {
         return new Usuario(v, Optional.of(pilaEInicial(nombre)));
     }
 
-    public List<VinculoDelSocio> listar(UUID socioId, ContextoSesion ctx, boolean operador) {
+    /**
+     * D9 (H7.S5.M2 fila 25): cuando el que lista es un OPERADOR del backoffice deja una fila de rastro por persona
+     * vinculada (misma transaccion, sin origen no se lee). Si lista el propio administrador del socio no hay lectura de
+     * datos de un tercero ajeno al negocio: no se escribe (y la RLS del rastro lo reserva a operadores).
+     */
+    public List<VinculoDelSocio> listar(UUID socioId, ContextoSesion ctx, boolean operador, String ipOrigen) {
         return tx.en(ctx, dsl -> {
             administra(roles.resolver(dsl, socioId, ctx, operador));
-            return usuarios.delSocio(dsl, socioId);
+            List<VinculoDelSocio> vinculos = usuarios.delSocio(dsl, socioId);
+            if (operador) {
+                vinculos.stream()
+                        .map(VinculoDelSocio::usuarioId)
+                        .distinct()
+                        .forEach(persona -> bo.aportaya.plataforma.datos.RastroDeLectura.registrar(
+                                dsl,
+                                ctx.usuarioId(),
+                                persona,
+                                "FICHA_PARTICIPANTE",
+                                "CU-145: usuarios del socio (PUBLICIDAD_ANUNCIANTES)",
+                                ipOrigen,
+                                reloj.ahora().atOffset(ZoneOffset.UTC)));
+            }
+            return vinculos;
         });
     }
 

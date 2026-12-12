@@ -24,6 +24,7 @@ abstract class RutasDeAdmision implements GruposApi {
 
     @Override
     @Permiso("GRUPO_ADMINISTRAR")
+    @PermisoAlternativo({"PARTICIPANTE"})
     public ResponseEntity<DecisionIngreso> proponerAdmision(
             UUID solicitudId, UUID idempotencyKey, EntradaDecisionIngreso cuerpo) {
         return ResponseEntity.ok(admision.decidir(solicitudId, idempotencyKey, cuerpo, sesion.actual(), false));
@@ -57,6 +58,6 @@ abstract class RutasDeAdmision implements GruposApi {
     @Permiso("PARTICIPANTE")
     @PermisoAlternativo({"SOLICITUD_INGRESO_VER", "GRUPO_ADMINISTRAR"})
     public ResponseEntity<List<DecisionIngreso>> historialAdmision(UUID solicitudId) {
-        return ResponseEntity.ok(admision.historial(solicitudId, sesion.actual()));
+        return ResponseEntity.ok(admision.historial(solicitudId, sesion.actual(), OrigenDeLaPeticion.ip()));
     }
 }

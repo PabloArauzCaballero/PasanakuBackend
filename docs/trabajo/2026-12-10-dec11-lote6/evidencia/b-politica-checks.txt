@@ -1,0 +1,10 @@
+    "ck_politica_mora_tasa_legal" CHECK (tipo_recargo::text <> 'PORCENTUAL'::text OR valor_recargo <= 3::numeric)
+    "ck_politica_mora_tipo_recargo" CHECK (tipo_recargo::text = ANY (ARRAY['FIJO'::character varying, 'PORCENTUAL'::character varying]::text[]))
+--- tasa 3.0 (limite, debe pasar)
+--- tasa 3.01 (invalido, debe fallar)
+ERROR:  new row for relation "politica_mora" violates check constraint "ck_politica_mora_tasa_legal"
+DETAIL:  Failing row contains (7c95f9db-768f-4452-84bd-e5eabda6d97d, null, 3, PORCENTUAL, 3.01, 100.00, 15, 30, f, 2026-12-10 21:05:14.654384+00).
+--- DIARIO_COMPUESTO (invalido)
+ERROR:  new row for relation "politica_mora" violates check constraint "ck_politica_mora_tipo_recargo"
+DETAIL:  Failing row contains (b4cc6e91-8804-4137-b2a5-076557f96b6e, null, 3, DIARIO_COMPUESTO, 1.00, 100.00, 15, 30, f, 2026-12-10 21:05:14.708348+00).
+--- FIJO 50 (correcto, pasa; el 3 % solo rige al porcentual)

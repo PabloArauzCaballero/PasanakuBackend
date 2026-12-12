@@ -1,0 +1,15 @@
+== caso con filas: el contract aborta y NO borra
+CREATE TABLE
+INSERT 0 1
+psql:15_infra/contract_h3s8m3_exencion_comision.sql:32: NOTICE:  H3.S8.M3 contract exencion_comision: 1 filas
+psql:15_infra/contract_h3s8m3_exencion_comision.sql:32: ERROR:  H3.S8.M3 contract exencion_comision: tarifas.exencion_comision tiene 1 filas; no se borra nada (la decision de borrarlas es de Pablo, con respaldo)
+CONTEXT:  PL/pgSQL function inline_code_block line 19 at RAISE
+exit=3
+sigue existiendo: tarifas.exencion_comision|1
+== limpieza del caso y reaplicacion
+DROP TABLE
+DO
+exit=0
+== devengo EXONERADO: el CHECK estrechado lo rechaza
+ALTER TABLE
+ROLLBACK

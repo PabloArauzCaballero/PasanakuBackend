@@ -1,0 +1,6 @@
+    Error: expect(locator).toBeVisible() failed
+    Expected: visible
+    Timeout: 5000ms
+    Error: element(s) not found
+    ../../.playwright/portal-socios/accesibilidad-teclado.e2e.-861cf--y-las-tablas-tienen-nombre-chromium/test-failed-1.png
+  1 failed

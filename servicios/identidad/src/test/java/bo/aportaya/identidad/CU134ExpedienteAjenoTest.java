@@ -71,9 +71,9 @@ class CU134ExpedienteAjenoTest extends EscenarioDeCU134 {
                 .expediente()
                 .id();
 
-        assertThatThrownBy(() -> transaccion.execute(e -> medidas.consultar(expediente, como(ajena))))
+        assertThatThrownBy(() -> transaccion.execute(e -> medidas.consultar(expediente, como(ajena), "10.0.0.8")))
                 .isInstanceOf(AccessDeniedException.class);
-        var propia = transaccion.execute(e -> medidas.consultar(expediente, como(titular)));
+        var propia = transaccion.execute(e -> medidas.consultar(expediente, como(titular), "10.0.0.8"));
         assertThat(propia.isPresent()).as("el titular si lo lee").isTrue();
     }
 }

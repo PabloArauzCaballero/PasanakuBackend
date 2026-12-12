@@ -171,7 +171,7 @@ public class ConsumoDeAportes {
         String moneda = aporte.monto().moneda().name();
         Dinero monto = aporte.monto();
 
-        var hacia = DestinoDelCobro.de(aporte.tipo());
+        var hacia = DestinoDelCobro.de(aporte.tipo(), aporte.fondoNoAlcanzo());
 
         // 1. El plan de cuentas EN ESA moneda (sin mapeo no se asienta ni se mueve nada: AP-CU24-02).
         boolean porQr = CANAL_QR.equals(aporte.canal());
@@ -187,7 +187,13 @@ public class ConsumoDeAportes {
                 ? cuentaPuenteDeCustodia
                 : destinos.cuentaDeUsuarioEn(dsl, aporte.usuarioId(), moneda)
                         .orElseThrow(() -> sinCuenta("El participante no tiene billetera en " + moneda + ".", aporte));
-        UUID cuentaGrupo = hacia.cuenta(dsl, destinos, sistema, aporte.grupoId(), monto.moneda())
+        if (hacia == DestinoDelCobro.FONDO_GARANTIA) {
+            // D34 · el fondo de ESE grupo tiene su billetera propia; si todavia no se abrio (grupos anteriores a D34),
+            // se abre aca, en la misma transaccion y de forma idempotente (R-BIL-04: una por grupo y moneda).
+            AperturaDelFondoDelGrupo.siFalta(
+                    dsl, destinos, cuentas, outbox, reloj, aporte.grupoId(), monto.moneda(), aporte.correlationId());
+        }
+        UUID cuentaGrupo = hacia.cuenta(dsl, destinos, aporte.grupoId(), monto.moneda())
                 .orElseThrow(() -> sinCuenta(hacia.quien + " no tiene billetera en " + moneda + ".", aporte));
         List<UUID> enOrden =
                 List.of(cuentaUsuario, cuentaGrupo).stream().sorted().toList();

@@ -57,9 +57,9 @@ export const moduloOperacionExplicacion: ExplicacionDeModulo = {
     },
     '/operacion/entregas': {
       sistemas:
-        'Mesa de entrega (CU-22 y CU-28). Fondea el pozo del turno con lo que aportes confirmó (`POST /entregas/pozo-completo`), autoriza la entrega con otro permiso (`ENTREGA_AUTORIZAR`) y emite la orden de desembolso con clave de idempotencia (`POST /desembolsos`). La entrega se cierra sola al acreditarse el pago.',
+        'Entregas (CU-22 y CU-28). Desde D35 la saga `entrega-automatica` mide el pozo, autoriza la entrega y emite la orden de desembolso ACH por sistema; `POST /entregas/pozo-completo`, `POST /entregas/{id}/refondeo` y `POST /entregas/{id}/autorizacion` responden 410. La pantalla no escribe: explica el camino y remite a la bandeja de desembolsos.',
       negocio:
-        'El momento en que el pozo del turno se le paga a quien le toca cobrar. Una persona prepara el pago, otra lo autoriza y Tesorería emite la orden: nadie solo puede sacar el fondo de un grupo.',
+        'El momento en que el pozo del turno se le paga a quien le toca cobrar. Ya no hay pasos manuales: el sistema mide el pozo, autoriza y ordena la transferencia interbancaria a la cuenta verificada del beneficiario, y la entrega queda entregada cuando el banco acredita.',
     },
     '/operacion/desembolsos': {
       sistemas:

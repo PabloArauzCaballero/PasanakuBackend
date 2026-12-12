@@ -167,7 +167,7 @@ Las más caras de reproducir a mano:
 
 | Regla | Cómo la ejercita el set |
 | --- | --- |
-| `R-ORG-02` | Sin `contrato_organizador` firmado y vigente el grupo no se crea: por eso el archivo `03` siembra el token de firma y el contrato **antes** que el grupo |
+| `R-ORG-02` | **Retirada (D25, H5.S1.M3):** ya no hay `contrato_organizador` ni trigger que lo exija al crear un grupo; el archivo `03` dejó de sembrar el token de firma y el contrato |
 | `R-UIF-04` | Las transacciones tienen fecha histórica, así que hay serie diaria de tipo de cambio; sin ella la base rechaza registrar la operación |
 | `R-BIL-01` | Las 25 transacciones cuadran débitos contra créditos, incluida la de entrega, que tiene cuatro movimientos |
 | `R-SEG-04` y `R-SEG-07` | Riesgos autoriza la entrega y tesorería la ejecuta; nadie se otorga un rol a sí mismo |

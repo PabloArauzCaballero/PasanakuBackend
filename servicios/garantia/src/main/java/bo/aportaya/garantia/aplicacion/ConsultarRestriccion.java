@@ -2,6 +2,7 @@ package bo.aportaya.garantia.aplicacion;
 
 import bo.aportaya.garantia.infraestructura.GestionRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.datos.RastroDeLectura;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
@@ -37,12 +38,31 @@ public class ConsultarRestriccion {
         this.reloj = reloj;
     }
 
-    @Transactional(readOnly = true)
-    public Restriccion ejecutar(UUID usuarioId, ContextoSesion ctx) {
+    /**
+     * D9 (H7.S5.M2 fila 16): consultar la restriccion y la deuda de una persona deja UNA fila de rastro sobre ella,
+     * en la misma transaccion; sin origen de la peticion no se lee. Quien consulta a un tercero (organizador con
+     * GRUPO_ADMINISTRAR) no es el afectado: el rastro se escribe con el contexto de sistema, acotado a ese INSERT.
+     */
+    @Transactional
+    public Restriccion ejecutar(UUID usuarioId, ContextoSesion ctx, String ipOrigen) {
         var ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
-        return datos.conContexto(ctx, dsl -> gestion.restriccionVigente(dsl, usuarioId, ahora)
-                .map(r -> new Restriccion(true, r.nivel(), gestion.deudaViva(dsl, usuarioId)))
-                .orElseGet(() -> new Restriccion(false, null, List.of())));
+        return datos.conContexto(ctx, dsl -> {
+            var restriccion = gestion.restriccionVigente(dsl, usuarioId, ahora)
+                    .map(r -> new Restriccion(true, r.nivel(), gestion.deudaViva(dsl, usuarioId)))
+                    .orElseGet(() -> new Restriccion(false, null, List.of()));
+            Datos.comoSistema(dsl, () -> {
+                RastroDeLectura.registrar(
+                        dsl,
+                        ctx.usuarioId(),
+                        usuarioId,
+                        "HISTORIAL_PAGOS",
+                        "CU-27: consulta de restriccion y deuda viva (PARTICIPANTE/GRUPO_ADMINISTRAR)",
+                        ipOrigen,
+                        ahora);
+                return null;
+            });
+            return restriccion;
+        });
     }
 
     /**

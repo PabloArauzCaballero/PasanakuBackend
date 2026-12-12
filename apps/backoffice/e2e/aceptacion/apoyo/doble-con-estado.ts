@@ -125,6 +125,12 @@ export class DobleConEstado {
       return this.decidir(c, m[1] ?? '', m[2] === 'resoluciones', cuerpo as Record<string, unknown>, claveStr)
     }
     if (metodo === 'GET' && (m = ruta.match(/^\/grupos\/solicitudes\/([^/]+)\/decisiones$/))) return this.historial(c, m[1] ?? '')
+    // Lecturas del shell del backoffice que el doble responde VACÍAS (sin avance de tutoriales propio; sin desembolsos emitidos): evitan el 404 de consola.
+    if (metodo === 'GET' && ruta === '/identidad/tutoriales/progreso') return { estado: 200, cuerpo: [] }
+    if (metodo === 'GET' && ruta === '/desembolsos') return this.esBackoffice(c) ? { estado: 200, cuerpo: [] } : E(403, 'AP-SEG-01', 'Sin permiso para los desembolsos.')
+    if (metodo === 'GET' && ruta === '/grupos/solicitudes') return this.bandeja(c, url.searchParams.get('estado'))
+    // D7: ninguna solicitud del doble lleva 48 h sin respuesta; la bandeja de escaladas está vacía (no hay reloj en el doble).
+    if (metodo === 'GET' && ruta === '/grupos/solicitudes-escaladas') return this.esBackoffice(c) ? { estado: 200, cuerpo: [] } : E(403, 'AP-SEG-01', 'Sin permiso para esta bandeja.')
     if (metodo === 'GET' && (m = ruta.match(/^\/grupos\/([^/]+)\/solicitudes$/))) {
       // CU-68 · listarSolicitudesDeIngreso: la cola del organizador, solo PENDIENTES.
       if (this.grupoOrganizador.get(m[1] ?? '') !== c.id) return REGLA(8, 'Solo el administrador del grupo ve su cola.')
@@ -239,6 +245,31 @@ export class DobleConEstado {
       return { estado: -1 }
     }
     return { estado: 200, cuerpo: d }
+  }
+
+  private esBackoffice(c: Cuenta): boolean {
+    return c.rol === 'BACKOFFICE' || c.rol === 'ADMIN_PLATAFORMA'
+  }
+
+  /** `listarBandejaDeAdmisiones` (CU-68): solicitudes de TODOS los grupos, solo backoffice; `APROBADA` se muestra como `ACEPTADA`. */
+  private bandeja(c: Cuenta, estado: string | null): Salida {
+    if (!this.esBackoffice(c)) return E(403, 'AP-SEG-01', 'Sin permiso para la bandeja de admisiones.')
+    const nombre = (e: Solicitud['estado']): string => (e === 'APROBADA' ? 'ACEPTADA' : e)
+    const filas = [...this.solicitudes.values()]
+      .map((x) => ({
+        solicitudId: x.id,
+        usuarioId: x.usuarioId,
+        postulante: 'Postulante de prueba',
+        grupoId: x.grupoId,
+        grupoCodigo: `G-${x.grupoId.slice(0, 6).toUpperCase()}`,
+        cuposSolicitados: x.cupos,
+        estado: nombre(x.estado),
+        fechaSolicitud: new Date().toISOString(),
+        escaladaEn: null,
+      }))
+      .filter((x) => estado === null || x.estado === estado)
+      .reverse()
+    return { estado: 200, cuerpo: filas.slice(0, 200) }
   }
 
   /** `historial`: el administrador del grupo y backoffice. La persona que pidió entrar NO (por eso no ve su motivo). */

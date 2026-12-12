@@ -40,7 +40,7 @@ public class EmisorParaKyc {
         Instant vence = ahora.plus(vigencia);
         return emisor.firmar(
                 new JWTClaimsSet.Builder()
-                        .issuer("aportaya-identidad")
+                        .issuer(ReclamosDeIdentidad.EMISOR)
                         .audience(AUDIENCIA_KYC)
                         .subject(usuarioId.toString())
                         .jwtID(UUID.randomUUID().toString())
@@ -56,6 +56,8 @@ public class EmisorParaKyc {
         Instant vence = ahora.plus(vigencia);
         return emisor.firmar(
                 new JWTClaimsSet.Builder()
+                        .issuer(ReclamosDeIdentidad.EMISOR)
+                        .audience(ReclamosDeIdentidad.AUDIENCIA_DE_CREDENCIAL_DE_SERVICIO_KYC)
                         .subject(proceso.toString())
                         .jwtID(UUID.randomUUID().toString())
                         .issueTime(Date.from(ahora))

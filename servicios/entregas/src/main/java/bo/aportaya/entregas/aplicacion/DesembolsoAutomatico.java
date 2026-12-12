@@ -1,36 +1,39 @@
 package bo.aportaya.entregas.aplicacion;
 
 import bo.aportaya.entregas.dominio.puertos.MedidaDeCuenta;
+import bo.aportaya.entregas.dominio.puertos.ProveedorDeLasOrdenes;
 import bo.aportaya.entregas.infraestructura.CuentaDestinoRepositorio;
 import bo.aportaya.entregas.infraestructura.EntregaRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
-import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
-import bo.aportaya.plataforma.dominio.Traza;
+import bo.aportaya.plataforma.dominio.Reloj;
+import java.time.ZoneOffset;
 import java.util.Optional;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionOperations;
 
 /**
- * H3.S2.M1 · del pozo completo al proveedor SIN pasos humanos: tras el fondeo, el sistema autoriza la entrega y emite la orden
- * de desembolso; el proveedor la acredita despues por su aviso firmado ({@link CU28RecibirAvisoDelProveedor}).
+ * H3.S2.M1 (supuesto a confirmar con Pablo) · lo que sigue al fondeo, hecho por el actor SISTEMA: autorizar la entrega y
+ * emitir su orden de desembolso, sin persona, segundo factor ni cuatro ojos. Se encadena desde {@link EntregaAutomatica}
+ * y conserva todas las barreras de DINERO, que no dependen de quien firma:
  *
- * <p>Decision de producto, supuesto <b>a confirmar con Pablo</b> (H2.S1.M8: la aprobacion humana y los cuatro ojos de la
- * entrega son eliminables): ya no hay autorizador ni emisor persona. Lo que NO se elimina es ninguna regla de negocio: todas
- * las precondiciones de {@link CondicionesDeEmision} siguen vivas y las ejecuta el mismo codigo (entrega autorizada y con
- * pozo completo y reservado, el recaudo vigente segun {@code aportes}, la cuenta VERIFICADA y del beneficiario, fuera del
- * enfriamiento, sin medida vigente, una sola orden viva, sin pago sin conciliar). Sin persona de por medio, {@code autorizada_por}
- * y {@code ejecutada_por} quedan NULL (las columnas lo admiten y {@code ck_entrega_segregacion} lo acepta) y el historial dice
- * que la autorizo el proceso automatico. Son dos procesos del sistema distintos (autoriza y emite) para la traza.
+ * <ol>
+ *   <li>la cuenta es la VERIFICADA del beneficiario y tiene que estar fuera de su enfriamiento (regla 91.3.3): si no hay
+ *       una apta, la orden ESPERA y no se autoriza nada;
+ *   <li>una medida vigente sobre el beneficiario retiene el pago (se pregunta a identidad FUERA de toda transaccion);
+ *   <li>el recaudo del periodo se vuelve a preguntar a {@code aportes} justo antes de emitir (EJEC-20b): si ya no esta
+ *       completo, no se ordena el pago;
+ *   <li>una sola orden viva por entrega y la clave {@code desembolso-auto-<periodoId>}: repetir el paso no duplica nada.
+ * </ol>
  *
- * <p>Idempotente: autorizar una entrega ya autorizada devuelve su estado y emitir con la misma clave devuelve la orden. Si algo
- * no esta listo (sin cuenta verificada, enfriamiento, medida, proveedor sin configurar, aportes sin responder) la entrega
- * ESPERA y la saga reintenta; nada se fuerza. Apagado por omision, igual que la entrega automatica.
+ * <p>La acreditacion NO es de este paso: el desembolso se acredita solo con el aviso FIRMADO del proveedor
+ * ({@link CU28RecibirAvisoDelProveedor}). Lo que el proveedor rechace o no conteste lo decide una persona (la
+ * reemision tras un rechazo definitivo es DECISION_REQUIRED).
  */
 @Service
 @ConditionalOnProperty(name = "aportaya.entrega-automatica.habilitada", havingValue = "true")
@@ -38,95 +41,135 @@ public class DesembolsoAutomatico {
 
     private static final Logger BITACORA = LoggerFactory.getLogger(DesembolsoAutomatico.class);
 
-    /** Dos procesos del sistema distintos, para la traza: autoriza uno y emite otro. */
-    static final UUID PROCESO_AUTORIZA = UUID.fromString("00000000-0000-0000-0000-0000000004a3");
-
-    static final UUID PROCESO_EMITE = UUID.fromString("00000000-0000-0000-0000-0000000004a4");
-
     public enum Resultado {
-        EMITIDA,
+        ORDENADA,
+        YA_ORDENADA,
+        ESPERA_DESTINO,
         ESPERA_PROVEEDOR,
-        ESPERA_CUENTA,
-        ESPERA
+        ESPERA_MEDIDA,
+        ESPERA_VALIDACION,
+        ESPERA_APORTES,
+        SIN_RECAUDO,
+        RECHAZADO
     }
 
-    private final CU22LiquidarEntrega autorizacion;
-    private final CU28EmitirDesembolso emision;
-    private final MedidaDeCuenta medidaDeCuenta;
+    private record Destino(
+            String estado, Optional<UUID> beneficiario, Optional<CuentaDestinoRepositorio.Cuenta> cuenta) {}
+
     private final Datos datos;
+    private final TransactionOperations transaccion;
     private final EntregaRepositorio entregas;
     private final CuentaDestinoRepositorio cuentas;
-    private final TransactionOperations transaccion;
-    private final Optional<UUID> proveedorId;
+    private final MedidaDeCuenta medidas;
+    private final ProveedorDeLasOrdenes proveedores;
+    private final CU22LiquidarEntrega autorizacion;
+    private final CU28EmitirDesembolso emision;
+    private final Reloj reloj;
 
     public DesembolsoAutomatico(
-            CU22LiquidarEntrega autorizacion,
-            CU28EmitirDesembolso emision,
-            MedidaDeCuenta medidaDeCuenta,
             Datos datos,
+            TransactionOperations transaccion,
             EntregaRepositorio entregas,
             CuentaDestinoRepositorio cuentas,
-            TransactionOperations transaccion,
-            @Value("${aportaya.entrega-automatica.proveedor-desembolso-id:}") String proveedorId) {
-        this.autorizacion = autorizacion;
-        this.emision = emision;
-        this.medidaDeCuenta = medidaDeCuenta;
+            MedidaDeCuenta medidas,
+            ProveedorDeLasOrdenes proveedores,
+            CU22LiquidarEntrega autorizacion,
+            CU28EmitirDesembolso emision,
+            Reloj reloj) {
         this.datos = datos;
+        this.transaccion = transaccion;
         this.entregas = entregas;
         this.cuentas = cuentas;
-        this.transaccion = transaccion;
-        this.proveedorId = proveedorId == null || proveedorId.isBlank()
-                ? Optional.empty()
-                : Optional.of(UUID.fromString(proveedorId));
+        this.medidas = medidas;
+        this.proveedores = proveedores;
+        this.autorizacion = autorizacion;
+        this.emision = emision;
+        this.reloj = reloj;
     }
 
-    /** Un paso: autoriza y emite. Repetirlo no duplica nada. La medida de la cuenta se pregunta FUERA de toda transaccion. */
-    public Resultado disparar(UUID entregaId, String correlacion) {
-        if (proveedorId.isEmpty()) {
-            BITACORA.info(
-                    "desembolso automatico de la entrega {}: falta el proveedor de desembolso configurado", entregaId);
-            return Resultado.ESPERA_PROVEEDOR;
+    /** Un paso: de la entrega fondeada a la orden enviada. Repetirlo es seguro (clave y estado). */
+    public Resultado avanzar(UUID entregaId, UUID periodoId, String metodo, String correlacion) {
+        var ctx = PasosDeEntregaAutomatica.contexto(correlacion);
+        var proveedor = proveedores.para(metodo);
+        if (proveedor.isEmpty()) {
+            return espera(Resultado.ESPERA_PROVEEDOR, periodoId);
         }
-        var traza = new Traza(correlacion);
-        var ctxAutoriza = ContextoSesion.deSistema(PROCESO_AUTORIZA, traza);
-        var ctxEmite = ContextoSesion.deSistema(PROCESO_EMITE, traza);
+        var destino = transaccion.execute(t -> datos.conContexto(ctx, dsl -> mirar(dsl, entregaId)));
+        if (destino == null) {
+            return Resultado.RECHAZADO;
+        }
+        if ("ENTREGADA".equals(destino.estado())) {
+            return Resultado.YA_ORDENADA;
+        }
+        if (destino.cuenta().isEmpty()) {
+            return espera(Resultado.ESPERA_DESTINO, periodoId);
+        }
+        boolean retenida = medidas.retieneEntrega(destino.beneficiario().orElseThrow());
+        if (retenida) {
+            return espera(Resultado.ESPERA_MEDIDA, periodoId);
+        }
         try {
-            var cuenta = transaccion.execute(t -> cuentaDelBeneficiario(entregaId, ctxEmite));
-            if (cuenta.isEmpty()) {
-                BITACORA.info(
-                        "desembolso automatico de la entrega {}: el beneficiario no tiene cuenta verificada",
-                        entregaId);
-                return Resultado.ESPERA_CUENTA;
+            if (!"AUTORIZADA".equals(destino.estado())) {
+                autorizacion.autorizarPorSistema(entregaId, ctx);
             }
-            // Cada paso en SU transaccion: la emision pregunta el recaudo a aportes FUERA de toda transaccion.
-            transaccion.execute(t -> autorizacion.autorizarSola(entregaId, ctxAutoriza));
-            boolean retenida = medidaDeCuenta.retieneEntrega(cuenta.get().usuarioId());
-            var salida = emision.emitir(
+            var salida = emision.emitirPorSistema(
                     new CU28EmitirDesembolso.EntradaOrden(
                             entregaId,
-                            proveedorId.get(),
-                            cuenta.get().id(),
-                            "Entrega de turno",
-                            "emision-auto-" + entregaId,
-                            retenida,
+                            proveedor.get(),
+                            destino.cuenta().get().id(),
+                            "Entrega del pozo del periodo " + periodoId,
+                            "desembolso-auto-" + periodoId,
+                            false,
                             null),
-                    ctxEmite);
-            BITACORA.info(
-                    "desembolso automatico de la entrega {}: orden {} {}",
-                    entregaId,
-                    salida.ordenId(),
-                    salida.estado());
-            return Resultado.EMITIDA;
+                    ctx);
+            return salida.esNueva() ? Resultado.ORDENADA : Resultado.YA_ORDENADA;
         } catch (ErrorDeNegocio e) {
-            // No esta listo todavia (enfriamiento, medida, recaudo sin confirmar, bloqueante): se espera y se
-            // reintenta.
-            BITACORA.warn("desembolso automatico de la entrega {}: espera ({})", entregaId, e.codigo());
-            return Resultado.ESPERA;
+            return traducir(e, periodoId);
         }
     }
 
-    Optional<CuentaDestinoRepositorio.Cuenta> cuentaDelBeneficiario(UUID entregaId, ContextoSesion ctx) {
-        return datos.conContexto(ctx, dsl -> entregas.usuarioBeneficiario(dsl, entregaId)
-                .flatMap(usuario -> cuentas.principalVerificadaDe(dsl, usuario)));
+    private Destino mirar(org.jooq.DSLContext dsl, UUID entregaId) {
+        var entrega = entregas.ver(dsl, entregaId).orElse(null);
+        if (entrega == null) {
+            return null;
+        }
+        var beneficiario = entregas.usuarioBeneficiario(dsl, entregaId);
+        var ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
+        var cuenta = beneficiario.flatMap(
+                b -> cuentas.aptaDe(dsl, b, entrega.neto().moneda().name(), ahora));
+        return new Destino(entrega.estado(), beneficiario, cuenta);
+    }
+
+    /** Lo reintentable espera (el barrido lo retoma); lo que cambia la cifra no avanza; el resto pide una persona. */
+    private Resultado traducir(ErrorDeNegocio e, UUID periodoId) {
+        CodigoError c = e.codigo();
+        if (c.equals(CodigoError.de(28, 2)) || c.equals(CodigoError.de(28, 13))) {
+            return espera(Resultado.ESPERA_DESTINO, periodoId);
+        }
+        if (c.equals(CodigoError.de(28, 8))) {
+            return espera(Resultado.ESPERA_MEDIDA, periodoId);
+        }
+        if (c.equals(CodigoError.de(22, 2))) {
+            return espera(Resultado.ESPERA_VALIDACION, periodoId);
+        }
+        if (c.equals(CodigoError.de(28, 24))) {
+            return espera(Resultado.ESPERA_APORTES, periodoId);
+        }
+        if (c.equals(CodigoError.de(28, 23))) {
+            BITACORA.warn(
+                    "desembolso automatico del periodo {}: el recaudo ya no esta completo, no se ordena el pago",
+                    periodoId);
+            return Resultado.SIN_RECAUDO;
+        }
+        if (c.equals(OrdenVivaExistente.CODIGO)) {
+            return Resultado.YA_ORDENADA;
+        }
+        BITACORA.error("desembolso automatico del periodo {}: RECHAZADO ({})", periodoId, c);
+        return Resultado.RECHAZADO;
+    }
+
+    private static Resultado espera(Resultado motivo, UUID periodoId) {
+        BITACORA.info("desembolso automatico del periodo {}: espera ({})", periodoId, motivo);
+        return motivo;
     }
 }

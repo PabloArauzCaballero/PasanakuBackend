@@ -30,7 +30,7 @@ abstract class EscenarioDeListados extends EscenarioDeCampana {
         return transaccion
                 .execute(t -> anuncianteCU.darDeAlta(
                         new EntradaAnunciante(
-                                "ORGANIZADOR", fixtura.organizador("HABILITADO"), null, razonSocial, null, "BOB"),
+                                "ORGANIZADOR", fixtura.organizador("HABILITADO"), null, null, razonSocial, null, "BOB"),
                         operaciones))
                 .anuncianteId();
     }

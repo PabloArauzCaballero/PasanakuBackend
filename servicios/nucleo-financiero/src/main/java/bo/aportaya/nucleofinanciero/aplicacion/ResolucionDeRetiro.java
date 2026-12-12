@@ -30,6 +30,8 @@ final class ResolucionDeRetiro {
     private final Reloj reloj;
     private final UUID cuentaPuenteDeCustodia;
     private final Counter retirosRechazados;
+    private final bo.aportaya.nucleofinanciero.infraestructura.CuentasDeSistemaRepositorio sistema =
+            new bo.aportaya.nucleofinanciero.infraestructura.CuentasDeSistemaRepositorio();
 
     @SuppressWarnings("checkstyle:ParameterNumber")
     ResolucionDeRetiro(
@@ -92,9 +94,7 @@ final class ResolucionDeRetiro {
                     orden.solicitado(),
                     "retiro:" + orden.id(),
                     ctx.esSistema() ? Optional.empty() : Optional.of(ctx.usuarioId()),
-                    List.of(
-                            Pata.debito(orden.cuentaId(), orden.solicitado(), "Retiro pagado"),
-                            Pata.credito(cuentaPuenteDeCustodia, orden.solicitado(), "Salida hacia custodia")),
+                    patasDelPago(dsl, orden),
                     ahora);
             // orden_retiro.transaccion_id dice que asiento pago la orden: repetir el despacho devuelve ese id.
             ordenes.vincularTransaccion(dsl, orden.id(), transaccionId);
@@ -115,6 +115,27 @@ final class ResolucionDeRetiro {
             var despues = cuentas.ver(dsl, orden.cuentaId()).orElseThrow();
             return new CU11RetirarSaldo.SalidaPago(orden.id(), transaccionId, despues.disponible());
         });
+    }
+
+    /**
+     * F1.L4.M23 · Las patas del pago: la persona paga el BRUTO; a custodia sale el NETO y la diferencia (el costo fijo del
+     * servicio) es ingreso de la plataforma. Debitos = creditos = bruto: asi la linea del costo tiene cuenta (91.3.4) y el
+     * mayor cuadra. Sin costo no hay tercera pata (una pata en cero no es un asiento). Sin cuenta de ingresos activa en esa
+     * moneda no se adivina otra: se rechaza y el pago no ocurre.
+     */
+    private List<Pata> patasDelPago(org.jooq.DSLContext dsl, OrdenRetiroRepositorio.Orden orden) {
+        var patas = new java.util.ArrayList<Pata>();
+        patas.add(Pata.debito(orden.cuentaId(), orden.solicitado(), "Retiro pagado"));
+        patas.add(Pata.credito(cuentaPuenteDeCustodia, orden.neto(), "Salida hacia custodia"));
+        if (!orden.costo().esCero()) {
+            UUID ingresos = sistema.ingresosDePlataforma(dsl, orden.costo().moneda())
+                    .orElseThrow(() -> new ErrorDeNegocio(
+                            CodigoError.de(13, 7),
+                            "No hay la cuenta de ingresos activa en "
+                                    + orden.costo().moneda() + ": el retiro no se puede asentar."));
+            patas.add(Pata.credito(ingresos, orden.costo(), "Costo del retiro"));
+        }
+        return patas;
     }
 
     /**

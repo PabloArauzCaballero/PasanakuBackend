@@ -20,6 +20,7 @@ final class BancoProgramable implements ProveedorDeRecargas {
     private final Map<UUID, Confirmacion> respuestas = new ConcurrentHashMap<>();
     private final Map<UUID, AtomicInteger> preguntas = new ConcurrentHashMap<>();
     private final Map<UUID, String> fallos = new ConcurrentHashMap<>();
+    private final AtomicInteger cobrosSolicitados = new AtomicInteger();
     final CountDownLatch alguienConsulta = new CountDownLatch(1);
     private volatile CountDownLatch liberar;
 
@@ -77,12 +78,18 @@ final class BancoProgramable implements ProveedorDeRecargas {
         }
     }
 
+    /** Cuantas veces se le pidio abrir un cobro: un rechazo ANTES de cobrar no le pide nada al banco. */
+    int cobrosSolicitados() {
+        return cobrosSolicitados.get();
+    }
+
     int consultas(UUID orden) {
         return preguntas.getOrDefault(orden, new AtomicInteger()).get();
     }
 
     @Override
     public Optional<CobroQr> solicitar(UUID referencia, Dinero monto) {
+        cobrosSolicitados.incrementAndGet();
         return Optional.empty();
     }
 

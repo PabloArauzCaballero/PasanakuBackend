@@ -50,7 +50,7 @@
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
 | H3.S1.M1 | Anotar el triage de las filas no abordadas en los cuatro PLAN | cada fila abierta tiene nota de triage fechada | `plan_status.py` en los cuatro | HECHO |
-| H3.S1.M2 | Merge con `origin/dev`, gates del módulo, REPORTE.md y PR | `git merge origin/dev` sin conflictos; `spotlessCheck` verde | `./gradlew spotlessCheck` de lo tocado · dec7 (2026-12-10): `git merge origin/dev` con conflictos solo en generados (matriz-negativa), resueltos regenerando; `spotlessApply` sin diff; `testBarrido` BUILD SUCCESSFUL (1m 20s); generadores sin diff; `verificar_criterios.py` sin divergencias; PR único a dev. No es «sin conflictos» como pedía el CA | A MEDIAS |
+| H3.S1.M2 | Merge con `origin/dev`, gates del módulo, REPORTE.md y PR | `git merge origin/dev` sin conflictos; `spotlessCheck` verde | `./gradlew spotlessCheck` de lo tocado · dec7 (2026-12-10): `git merge origin/dev` con conflictos solo en generados (matriz-negativa), resueltos regenerando; `spotlessApply` sin diff; `testBarrido` BUILD SUCCESSFUL (1m 20s); generadores sin diff; `verificar_criterios.py` sin divergencias; PR único a dev. No es «sin conflictos» como pedía el CA | HECHO · dec8 lote6 (2026-12-10): `git merge origin/dev` → «Already up to date» (sin conflictos); spotlessApply sin diff; `testBarrido` BUILD SUCCESSFUL (1m 39s); verificar_criterios/matriz_negativa/boveda y generadores sin diff (`docs/trabajo/2026-12-10-dec8-lote6/evidencia/`); PR único a dev «dec8 lote6» |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

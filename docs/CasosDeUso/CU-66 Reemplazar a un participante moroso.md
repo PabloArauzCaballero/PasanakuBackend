@@ -56,10 +56,10 @@ normas: [Debido proceso, gobernanza del grupo]
 
 | # | Situación | Resultado |
 | :-: | --- | --- |
-| 2a | No aparece candidato en el plazo | Se activa el [[plan_contingencia]]: el fondo cubre los aportes faltantes hasta el cierre, o el grupo vota reducir cupos, o se evalúa [[CU-67 Disolver el grupo anticipadamente]] |
+| 2a | No aparece candidato en el plazo | Se activa el `plan_contingencia`: el fondo cubre los aportes faltantes hasta el cierre, o el grupo vota reducir cupos, o se evalúa [[CU-67 Disolver el grupo anticipadamente]] |
 | 3a | Ningún candidato cumple los mínimos | El organizador puede pedir al grupo bajar el requisito por acuerdo, dejando constancia |
 | 1a | El moroso se pone al día antes del reemplazo | El proceso se detiene: se cierra el incumplimiento como `REGULARIZADO` y conserva su cupo |
-| — | El moroso ya había cobrado su turno | El reemplazo es más urgente: el grupo ya le entregó la bolsa. La deuda pasa a cobranza intensiva y se ejecuta el [[aval_participante]] si existe |
+| — | El moroso ya había cobrado su turno | El reemplazo es más urgente: el grupo ya le entregó la bolsa. La deuda pasa a cobranza intensiva y se ejecuta el `aval_participante` si existe |
 | 4a | El saliente apela la sanción | La [[apelacion_sancion]] no frena el reemplazo, pero si prospera se revierte la reputación y puede haber resarcimiento |
 
 ## Postcondiciones

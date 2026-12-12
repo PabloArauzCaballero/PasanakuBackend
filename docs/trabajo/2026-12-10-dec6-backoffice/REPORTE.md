@@ -27,8 +27,8 @@ Nada se corrió contra TEST ni en navegador real; sin capturas por viewport y te
 Ninguno todavía.
 
 ## Riesgos residuales
-Los repartos de permisos de los roles de Atlas y el modelo del progreso de tutoriales son supuestos a confirmar con Pablo/Seguridad.
+El reparto de permisos de los roles de Atlas (D6) quedó confirmado por Pablo 2026-12-10; el modelo del progreso de tutoriales sigue como supuesto a confirmar con Pablo/Seguridad.
 
 ## Decisiones y ambigüedades
-- D6: los 7 roles nuevos heredan los permisos de su equivalente declarado; `MERCHANT_OPERATIONS` queda sin permisos (comercios fuera de alcance). A confirmar con Pablo/Seguridad.
+- D6: los 7 roles nuevos heredan los permisos de su equivalente declarado; `MERCHANT_OPERATIONS` queda sin permisos (comercios fuera de alcance). **Confirmado por pablo 2026-12-10.**
 - ADR-045: se implementó el contrato de `Motor de tutoriales.md` §11; reiniciar deja la fila en `pendiente` (el rol no tiene DELETE). A confirmar con Pablo.

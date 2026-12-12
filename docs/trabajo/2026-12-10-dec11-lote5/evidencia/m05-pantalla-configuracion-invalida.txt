@@ -1,0 +1,2 @@
+00:00 +31: /home/user/wt/apps/movil/test/widget/configuracion_invalida_test.dart: inválido: la referencia no contiene datos de la instalación
+00:00 +32: All tests passed!

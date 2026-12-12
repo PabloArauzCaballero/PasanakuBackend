@@ -151,7 +151,7 @@ public class CumplimientoController extends ColasDeCumplimientoWeb {
     @Permiso("CUMPLIMIENTO_CASOS")
     public ResponseEntity<FichaDeCasoLft> obtenerCasoLft(UUID casoId) {
         Traza.marcarCasoDeUso("CU-44", casoId.toString());
-        return ResponseEntity.ok(MapeoDeLft.ficha(bandejasLft.ficha(casoId, sesion.actual())));
+        return ResponseEntity.ok(MapeoDeLft.ficha(bandejasLft.ficha(casoId, sesion.actual(), OrigenDeLaPeticion.ip())));
     }
 
     @Override

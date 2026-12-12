@@ -120,7 +120,9 @@ public class CU21CobrarAporte {
                     entrada.canal(),
                     entrada.referenciaProveedor(),
                     entrada.claveIdempotencia(),
-                    Optional.of(ctx.usuarioId()),
+                    // El actor de sistema (pago automatico, H3.S1.M4) no es una fila de identidad.usuario: la FK exige
+                    // NULL.
+                    ctx.esSistema() ? Optional.empty() : Optional.of(ctx.usuarioId()),
                     ahora);
 
             var saldoDespues = new SaldoDeLaObligacion.Estado(
@@ -147,7 +149,17 @@ public class CU21CobrarAporte {
                     UUID.fromString(ctx.traza().id()));
 
             // El movimiento de dinero lo hace nucleo-financiero, no este servicio.
-            outbox.emitir(dsl, AvisoDeAporteCobrado.de(pagoId, obligacion, entrada, estadoNuevo, ctx));
+            outbox.emitir(
+                    dsl,
+                    AvisoDeAporteCobrado.de(
+                            pagoId,
+                            obligacion,
+                            entrada,
+                            estadoNuevo,
+                            "RECARGO_MORA".equals(obligacion.tipo())
+                                    ? obligaciones.fondoNoAlcanzo(dsl, obligacion.id())
+                                    : java.util.Optional.empty(),
+                            ctx));
             periodoRecaudado.siSeCompleto(
                     dsl,
                     periodoYaCompleto,

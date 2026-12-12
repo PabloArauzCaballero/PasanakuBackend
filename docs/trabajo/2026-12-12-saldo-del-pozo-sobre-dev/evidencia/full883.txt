@@ -1,0 +1,3 @@
+> Task :plataforma:comun-web:erroresCatalogo UP-TO-DATE
+> Task :erroresCatalogo UP-TO-DATE
+BUILD SUCCESSFUL in 1m 5s

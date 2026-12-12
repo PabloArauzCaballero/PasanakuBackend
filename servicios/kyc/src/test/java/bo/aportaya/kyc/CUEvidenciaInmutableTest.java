@@ -5,12 +5,17 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.kyc.aplicacion.AnotarFotoEnExpediente;
 import bo.aportaya.kyc.aplicacion.CU02GuardarFotoDelExpediente.Cara;
+import bo.aportaya.kyc.aplicacion.CU02IniciarVerificacion;
+import bo.aportaya.kyc.dominio.DocumentoDeIdentidad;
 import bo.aportaya.kyc.infraestructura.ExpedienteRepositorio;
+import bo.aportaya.kyc.infraestructura.RegistroRepositorio;
 import bo.aportaya.plataforma.archivos.ArchivoGuardado;
 import bo.aportaya.plataforma.archivos.ClaveObjeto;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
+import bo.aportaya.plataforma.dominio.ConflictoDeEstado;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.pruebas.BaseDePrueba;
 import java.util.UUID;
 import javax.sql.DataSource;
@@ -46,6 +51,25 @@ class CUEvidenciaInmutableTest {
         transaccion = new TransactionTemplate(TransaccionesDePrueba.gestor(fuente));
         anotar = new AnotarFotoEnExpediente(new ExpedienteRepositorio(), new Datos(dsl));
         ExpedientesDePrueba.usar(dsl);
+    }
+
+    private static bo.aportaya.kyc.aplicacion.AperturaDelExpediente apertura() {
+        return new bo.aportaya.kyc.aplicacion.AperturaDelExpediente(
+                new RegistroRepositorio(),
+                new bo.aportaya.kyc.aplicacion.AvisoDeVerificacionIniciada(
+                        new bo.aportaya.plataforma.mensajeria.Outbox("kyc")));
+    }
+
+    /** Un documento sintetico vigente con un numero que nadie mas tiene. */
+    private static DocumentoDeIdentidad carnetNuevo() {
+        String numero = String.valueOf(10_000_000 + (Math.abs(UUID.randomUUID().hashCode()) % 80_000_000));
+        return DocumentoDeIdentidad.de(
+                DocumentoDeIdentidad.Tipo.CI,
+                numero,
+                "pimienta-de-prueba",
+                "BO",
+                "LP",
+                java.time.LocalDate.now().plusYears(4));
     }
 
     private static ArchivoGuardado foto(UUID usuario, String cara) {
@@ -102,11 +126,99 @@ class CUEvidenciaInmutableTest {
         for (Cara cara : new Cara[] {Cara.SELFIE, Cara.PERFIL_IZQUIERDO, Cara.ANVERSO, Cara.REVERSO}) {
             assertThatThrownBy(() -> subir(usuario, cara))
                     .isInstanceOfSatisfying(
-                            ErrorDeNegocio.class, e -> assertThat(e.codigo()).isEqualTo(CodigoError.de(1, 8)));
+                            ConflictoDeEstado.class, e -> assertThat(e.codigo()).isEqualTo(CodigoError.de(1, 8)));
         }
 
         assertThat(selfieDe(usuario)).isEqualTo(selfieAntes);
         assertThat(anversoDe(usuario)).isEqualTo(anversoAntes);
+        // Y no se agrego NI UNA fila de evidencia: las dos que habia (selfie y anverso) siguen siendo las unicas.
+        assertThat(fotosDe(usuario)).isEqualTo(2);
+    }
+
+    private long fotosDe(UUID usuario) {
+        return dsl.fetchCount(
+                DSL.table(DSL.name("kyc", "foto_expediente")),
+                DSL.field(DSL.name("usuario_id"), UUID.class).eq(usuario));
+    }
+
+    @Test
+    @DisplayName(
+            "Dado un expediente sin decision · Cuando se sube la misma cara dos veces · Entonces son DOS filas de evidencia (append-only) y el puntero vigente es la ultima")
+    void cadaFotoEsUnaFila() {
+        UUID usuario = ExpedientesDePrueba.usuario();
+        ExpedientesDePrueba.expediente(usuario, "EN_REVISION", true);
+
+        subir(usuario, Cara.SELFIE);
+        String primera = selfieDe(usuario);
+        subir(usuario, Cara.SELFIE);
+
+        assertThat(fotosDe(usuario)).isEqualTo(2);
+        assertThat(selfieDe(usuario)).isNotEqualTo(primera);
+    }
+
+    @Test
+    @DisplayName(
+            "Dada una foto ya guardada · Cuando alguien intenta un UPDATE o un DELETE directo sobre foto_expediente · Entonces el trigger append-only lo bloquea")
+    void elTriggerBloqueaUpdateYDelete() {
+        UUID usuario = ExpedientesDePrueba.usuario();
+        ExpedientesDePrueba.expediente(usuario, "EN_REVISION", true);
+        subir(usuario, Cara.ANVERSO);
+
+        assertThatThrownBy(() -> dsl.execute(
+                        "UPDATE kyc.foto_expediente SET clave_objeto = 'otra' WHERE usuario_id = ?", usuario))
+                .hasMessageContaining("append-only");
+        assertThatThrownBy(() -> dsl.execute("DELETE FROM kyc.foto_expediente WHERE usuario_id = ?", usuario))
+                .hasMessageContaining("append-only");
+        assertThat(fotosDe(usuario)).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName(
+            "Dada una verificacion RECHAZADA · Cuando la persona recaptura · Entonces se abre una verificacion NUEVA, las fotos nuevas son de ella y la rechazada conserva las suyas intactas")
+    void laRecapturaAbreUnaVerificacionNueva() {
+        UUID usuario = ExpedientesDePrueba.usuario();
+        UUID vieja = ExpedientesDePrueba.expediente(usuario, "EN_REVISION", true);
+        subir(usuario, Cara.SELFIE);
+        String selfieVieja = (String) dsl.fetchValue(
+                "SELECT clave_objeto FROM kyc.foto_expediente WHERE verificacion_id = ? AND cara = 'SELFIE'", vieja);
+        dsl.execute("UPDATE kyc.verificacion_kyc SET estado = 'RECHAZADA' WHERE id = ?", vieja);
+        // Sigue rechazando fotos sobre la rechazada (409) hasta que se abra la nueva.
+        assertThatThrownBy(() -> subir(usuario, Cara.SELFIE)).isInstanceOf(ConflictoDeEstado.class);
+
+        var iniciar =
+                new CU02IniciarVerificacion(new Datos(dsl), new RegistroRepositorio(), apertura(), Reloj.delSistema());
+        UUID nueva = transaccion.execute(e -> iniciar.ejecutar(
+                usuario, carnetNuevo(), "cifrado", UUID.randomUUID().toString()));
+
+        assertThat(nueva).isNotEqualTo(vieja);
+        subir(usuario, Cara.SELFIE);
+        assertThat(dsl.fetchCount(
+                        DSL.table(DSL.name("kyc", "foto_expediente")),
+                        DSL.field(DSL.name("verificacion_id"), UUID.class).eq(nueva)))
+                .isEqualTo(1);
+        // La rechazada conserva su foto y su estado.
+        assertThat(dsl.fetchValue(
+                        "SELECT clave_objeto FROM kyc.foto_expediente WHERE verificacion_id = ? AND cara = 'SELFIE'",
+                        vieja))
+                .isEqualTo(selfieVieja);
+        assertThat(dsl.fetchValue("SELECT estado FROM kyc.verificacion_kyc WHERE id = ?", vieja))
+                .isEqualTo("RECHAZADA");
+    }
+
+    @Test
+    @DisplayName(
+            "Dada una verificacion APROBADA o en curso · Cuando se intenta una recaptura · Entonces VERIFICACION_YA_INICIADA (AP-CU01-12): no se abre otra")
+    void noSeRecapturaLoAprobadoNiLoAbierto() {
+        for (String estado : new String[] {"APROBADA", "EN_REVISION"}) {
+            UUID usuario = ExpedientesDePrueba.usuario();
+            ExpedientesDePrueba.expediente(usuario, estado, true);
+            var iniciar = new CU02IniciarVerificacion(
+                    new Datos(dsl), new RegistroRepositorio(), apertura(), Reloj.delSistema());
+            assertThatThrownBy(() -> transaccion.execute(e -> iniciar.ejecutar(
+                            usuario, carnetNuevo(), "cifrado", UUID.randomUUID().toString())))
+                    .isInstanceOfSatisfying(
+                            ErrorDeNegocio.class, e -> assertThat(e.codigo()).isEqualTo(CodigoError.de(1, 12)));
+        }
     }
 
     @Test

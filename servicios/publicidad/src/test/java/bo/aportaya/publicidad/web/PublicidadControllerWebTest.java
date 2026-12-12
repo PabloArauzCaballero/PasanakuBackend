@@ -34,10 +34,9 @@ import org.springframework.test.web.servlet.MockMvc;
  * propósito: <b>quien gestiona una campaña no la aprueba</b>, y <b>quien sube una pieza
  * no la modera</b>. Sin esa separación, un anunciante publica lo que quiere.
  *
- * <p>Y una afirmación sobre el dinero: la entrega de un anuncio devuelve un
- * <b>costo fino</b> —con más decimales que un importe— porque una impresión vale
- * fracciones de centavo y redondear en cada una perdería la diferencia al liquidar. Que
- * viaje como cadena es lo que impide que la coma flotante se la coma.
+ * <p>Y una afirmación sobre el dinero: la entrega de un anuncio devuelve un <b>costo fino</b> —con más
+ * decimales que un importe— porque una impresión vale fracciones de centavo y redondear en cada una
+ * perdería la diferencia al liquidar. Que viaje como cadena es lo que impide que la coma flotante se la coma.
  */
 @PruebaWeb(PublicidadController.class)
 class PublicidadControllerWebTest {
@@ -72,6 +71,9 @@ class PublicidadControllerWebTest {
 
     @MockitoBean
     private bo.aportaya.publicidad.aplicacion.CU138ConsultarCatalogoDeAliados catalogo;
+
+    @MockitoBean
+    private bo.aportaya.publicidad.aplicacion.PropiedadDeAnunciante propiedad;
 
     @Nested
     @DisplayName("CU-113 · entregar un anuncio y cobrarlo")

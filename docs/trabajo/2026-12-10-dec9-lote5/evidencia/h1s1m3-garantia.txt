@@ -1,0 +1,8 @@
+<testsuite name="bo.aportaya.garantia.web.AdministracionDelGrupoWebTest" tests="6" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.garantia.web.RespaldoFueraDelContratoWebTest" tests="12" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.garantia.web.SeguridadWebTest" tests="6" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.garantia.CU67DisolucionPorAcuerdoTest" tests="3" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.garantia.CU67RechazosTest" tests="4" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.garantia.CU67Test" tests="8" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.garantia.DisolucionConCifrasDeDuenosResilienciaTest" tests="3" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.garantia.DisolucionConCifrasRealesResilienciaTest" tests="4" skipped="0" failures="0" errors="0"

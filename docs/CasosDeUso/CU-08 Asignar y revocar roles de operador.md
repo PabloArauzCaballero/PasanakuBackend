@@ -393,14 +393,73 @@ Dado un administrador de accesos que pide la segunda página del personal intern
 Cuando manda antesDe y antesDeId de la última fila de la primera página
 Entonces recibe las filas siguientes sin repetir ninguna
 
-Dado un operador con dos roles por el reemplazo deprecado
-Cuando se reemplazan conservando uno
-Entonces el que sigue conserva quién y cuándo lo otorgó
-Y solo se revoca el que sale
+Dado un administrador con permiso de exportar el personal interno
+Cuando exporta tres personas
+Entonces recibe el archivo con su encabezado, sin correo ni telefono
+Y quedan tres filas de rastro de lectura a su nombre
+
+Dado un administrador con permiso de exportar el personal interno
+Cuando el filtro no coincide con nadie
+Entonces el archivo trae solo el encabezado
+Y no se escribe ningun rastro
 
 Dada una transacción que ya tomó el candado de continuidad
 Cuando otra evalúa «no dejar sin administrador»
 Entonces espera hasta que la primera termina
+
+Dado el catalogo sembrado de pares incompatibles
+Cuando se lo consulta
+Entonces trae los seis pares de P-3 y cada uno produce rechazo
+
+Dado un codigo de permiso inexistente
+Cuando se lo declara en un par incompatible
+Entonces la clave foranea lo rechaza
+
+Dado un par de permisos incompatibles
+Cuando se lo declara contra si mismo o repetido al reves
+Entonces el orden canonico lo rechaza (R-SEG-19)
+
+Dado un participante con su verificacion KYC
+Cuando intenta aprobarsela o insertar una aprobada
+Entonces la politica de fila lo rechaza
+
+Dado un participante
+Cuando intenta asignarse un rol
+Entonces la politica de fila lo rechaza
+
+Dado un participante
+Cuando edita su idioma
+Entonces se guarda
+Y cuando intenta cambiar su nivel KYC o su estado
+Entonces la base lo rechaza (R-SEG-20)
+
+Dado el sistema
+Cuando actualiza el nivel KYC de un usuario
+Entonces la base lo permite
+
+Dadas las tablas de lectura por titular
+Cuando se consultan sus politicas
+Entonces hay una politica por operacion y la de escritura no admite al titular
+
+Dado un participante que NO es personal interno
+Cuando un administrador intenta activarlo por /usuarios-internos
+Entonces no es personal interno (404 en la ruta) y su estado NO cambia
+
+Dado un participante
+Cuando se completa su fecha de nacimiento por la ruta del personal
+Entonces tampoco se toca (el JOIN a usuario_interno es obligatorio)
+
+Dado personal interno dado de baja
+Cuando se intenta reactivarlo por el PATCH
+Entonces se rechaza: la baja no se deshace con un cambio de estado
+
+Dado un rol de servicio, de participante o de ambito grupo
+Cuando un administrador lo asigna a personal interno
+Entonces 403 (fuera de la lista blanca) y no se escribe ninguna asignacion
+
+Dado un rol de personal interno
+Cuando un administrador lo asigna por el caso de uso vigente
+Entonces se asigna y no se rompe lo bueno
 ```
 
 ## Ver también

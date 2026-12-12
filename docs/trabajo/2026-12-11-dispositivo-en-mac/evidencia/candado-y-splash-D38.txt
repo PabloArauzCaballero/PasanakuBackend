@@ -1,0 +1,40 @@
+Candado, arranque en frío y splash nativo — simulador iOS y emulador Android (D38), 2026-12-11
+
+Dispositivos:
+- Simulador «Pasanaku D38»: iPhone 17, iOS 26.5 (runtime com.apple.CoreSimulator.SimRuntime.iOS-26-5), Face ID simulado
+  (notifyutil com.apple.BiometricKit_Sim.pearl.match).
+- AVD Pixel_4, Android 16 (API 37), arm64-v8a.
+Backend: TEST (api.aportaya.161.97.85.216.sslip.io), cuenta SINTÉTICA A (credenciales por stdin al puente, nunca a disco).
+Pasos manuales: el operador del simulador hace el paso (Face ID, segundo plano con simctl launch de Ajustes y vuelta)
+y confirma por el puente (`/manos`).
+
+1) Prueba t04_candado_test.dart (9ª corrida; las 8 anteriores fallaron por el arnés o el entorno, ver PLAN H1.S1.M1–M2)
+$ PUENTE_IP=127.0.0.1 ESPERA_HUMANA=420 scripts/verificar_en_telefono.sh ios <udid> t04_candado_test.dart
+FILA|…/H10.S2.M4|PASO|1-frio-con-sesion 21729 ms candado=true esperado=true
+FILA|…/H10.S2.M4|PASO|manos 34178 ms confirmado
+FILA|…/H10.S2.M4|PASO|2-desbloqueada 37399 ms candado=false esperado=false
+FILA|…/H10.S2.M4|PASO|3-salir-30s 78651 ms candado=false esperado=false
+FILA|…/H10.S2.M4|PASO|4-salir-70s 158947 ms candado=true esperado=true
+FILA|…/H10.S2.M4|PASO|5-quieta-5min 480614 ms candado=true esperado=true
+FILA|alta-atlas-sesion-premium/H10.S2.M4|PASS|sin fallos
+FILA|dec3-alta-atlas/H1.S1.M6|PASS|sin fallos        (comparte el recorrido; hereda los fallos de la primera)
+FILA|rediseno-bancario/H6.S4.M6|PASS|sin fallos
+flutter test salió con 0. Literal completo: ../../2026-12-11-verificacion-en-telefono/evidencia/*.txt
+
+2) Arranque en frío NATIVO (proceso nuevo, no remontaje)
+Build normal `flutter build ios --simulator --debug` instalado encima (el llavero conserva la sesión de la corrida 1);
+`xcrun simctl launch` → a los 8 s: pantalla de candado con el aviso de Face ID (captura miraba, fuera del repo:
+frio-nativo-8s.png). Pasa lo mismo tras 70 s en segundo plano (4-salir-70s.png).
+
+3) Splash nativo con marca (antes: blanco por defecto de Flutter, LaunchImage*.png de 68 bytes)
+iOS, app suspendida antes de main (`xcrun simctl launch --wait-for-debugger`), instalación limpia (la caché de
+SplashBoard sobrevive a reinstalar encima):
+- claro: fondo #F0F4F1 con el isotipo Marca 88 pt al centro (splash-limpio-light.png)
+- oscuro: fondo #07130D con el isotipo en su variante oscura (splash-limpio-dark.png)
+$ xcrun assetutil --info Runner.app/Assets.car → FondoDeArranque (claro y UIAppearanceDark), LaunchImage ×3 escalas ×2 apariencias
+Android: `flutter build apk --debug` → ✓ Built build/app/outputs/flutter-apk/app-debug.apk
+`am start` + screencap: splash del sistema (API 31+) con fondo de marca claro/oscuro e ícono de la app
+(android-splash-no-2.png, android-splash-yes-2.png).
+
+No cubierto (D38): rostro real y Face ID de un iPhone físico; iPhone con TestFlight (build de release); rendimiento en
+gama media; el splash de Android ≤ 11 (launch_background.xml) solo se compiló, no se vio en un dispositivo con esa versión.

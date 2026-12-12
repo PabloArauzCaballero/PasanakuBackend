@@ -48,8 +48,7 @@ abstract class BaseDeCobertura extends BaseDeGarantia {
     protected Caso caso(String saldoDelFondo) {
         UUID usuario = fixtura.usuario();
         var e = fixtura.escenario(usuario);
-        UUID politica = fixtura.politica(e.grupoId(), "100.00", "50000.00", "50000.00", 3, "100000.00", 15);
-        UUID fondo = fixtura.fondo(e.grupoId(), politica, saldoDelFondo);
+        UUID fondo = fixtura.fondo(e.grupoId(), saldoDelFondo);
         fixtura.aportarAlFondo(fondo, e.participanteId(), saldoDelFondo, saldoDelFondo);
         var registro = transaccion.execute(t -> expedienteCU.declarar(
                 new EntradaDeclaracion(

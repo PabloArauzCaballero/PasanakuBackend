@@ -1,0 +1,36 @@
+H3.S7.M3 · «Grupo perfecto» de punta a punta (dec9-lote1, 2026-12-10) · peldaño TESTED (regla 30)
+
+Comandos corridos (uno a la vez), todos BUILD SUCCESSFUL:
+  ./gradlew :servicios:grupos:integrationTest --tests '*CUCierreDelCicloDelGrupoTest'      -> 4/4
+  ./gradlew :servicios:transparencia:test :servicios:transparencia:webTest :servicios:transparencia:integrationTest  (suites completas)
+  ./gradlew :servicios:grupos:test :servicios:grupos:webTest :servicios:grupos:integrationTest                      (suites completas)
+  ./gradlew :servicios:garantia:test :servicios:garantia:webTest :servicios:garantia:integrationTest                (suites completas)
+  ./gradlew :servicios:aportes:test :servicios:aportes:webTest :servicios:aportes:integrationTest                   (suites completas)
+  python3 scripts/verificar_criterios.py      -> "Sin divergencias entre la boveda y el codigo."
+  python3 scripts/verificar_matriz_negativa.py -> exit 0 (TOTAL con=304 huecos=1, el hueco es de publicidad y ya estaba)
+  python3 scripts/verificar_boveda.py          -> TODO OK
+  python3 scripts/registrar_esquemas.py extraer -> grupos.ciclo_cerrado.json y transparencia.grupo_perfecto_otorgado.json (nuevos)
+  python3 scripts/generar_catalogo_operaciones.py / generar_postman.py / catalogo_de_datos.py --escribir: solo suman consultarPuntualidadDelGrupo y consultarAtrasosDelGrupo
+Resultados por prueba: H3.S7.M3-resumen-junit.txt y los H3.S7.M3-*.xml de esta carpeta (11 clases, 48 pruebas, 0 fallas, 0 omitidas).
+
+(1) grupos.ciclo_cerrado (outbox, misma transaccion que marca FINALIZADO): CUCierreDelCicloDelGrupoTest
+    correcto: ultimo periodo LIQUIDADO -> FINALIZADO + UN evento con las claves del pacto; segunda vuelta: 0 eventos (duplicado)
+    limite: CERRADO/LIQUIDADO/CANCELADO mezclados cierran; con un periodo ABIERTO vivo NO cierra
+    invalido: ultimo periodo sin cerrar, grupo SUSPENDIDO o CONFORMADO no cierran
+(2) consumidor Kafka en transparencia: GrupoPerfectoAlCerrarseElCicloResilienciaTest (PostgreSQL real) + PactoCicloCerradoTest
+    mismo message_id dos veces -> DUPLICADO; otro mensaje del mismo ciclo -> YA_OTORGADO (UNIQUE); 1 logro, 1 evento
+    expedientes en proceso -> excepcion, sin marca, el MISMO mensaje reintentado otorga; dueño caido -> 503 sin marca ni logro
+(3) adaptador real PeriodosDelCicloPorHttp: PeriodosDelCicloPorHttpTest (servidores HTTP del JDK con los pactos) 6/6:
+    correcto / limite (traduccion de las 4 resoluciones, sin expediente = FIRME, ciclo != 1) / invalido (403, 404, 500, JSON roto, otro grupo,
+    valores fuera de contrato, repetidos, sin credencial, lento) / caida de cada dueño abre el circuito
+    dueños: aportes consultarPuntualidadDelGrupo (CU74PuntualidadDelGrupoTest 5/5 + PuntualidadDelGrupoPactoWebTest 5/5),
+            garantia consultarAtrasosDelGrupo (CU74AtrasosDelGrupoTest 4/4 con SET LOCAL ROLE svc_garantia + AtrasosDelGrupoPactoWebTest 5/5 + ResolucionDelAtrasoTest 5/5)
+(4) garantia consume transparencia.grupo_perfecto_otorgado -> CU29DevolverFondo: GrupoPerfectoDevuelveElFondoResilienciaTest (PostgreSQL real) 5/5 + PactoGrupoPerfectoOtorgadoTest 3/3
+
+Regla 91.6 (dinero), solo para (4):
+ 1. Asientos: el evento garantia.fondo_devuelto propone D FONDO_DE_GARANTIA 100.00 / H SALDO_USUARIOS 100.00 (BOB); la prueba suma debe = haber = 100.00 y totalDevuelto = "100.00".
+ 2. Idempotencia: el MISMO mensaje -> DUPLICADO; OTRO mensaje del mismo ciclo -> YA_DEVUELTO (fondo en cero); en ambos queda 1 movimiento DEVOLUCION_A_PARTICIPANTES, 1 evento y 3 filas de devolucion_fondo.
+ 3. Cuadre: sum(devolucion_fondo.monto_a_devolver) = 100.00 = saldo del fondo antes; saldo_disponible despues = 0. El reparto sale de CU29 desde fondo_garantia/aportes del fondo, no de una suma ad hoc nueva.
+ 4. Reversa: NO ejercitada. garantia es append-only y CU29 no tiene ruta de reversa; el contra-asiento de una devolucion seria del mayor (nucleo-financiero) y no existe un caso para fondo_devuelto. Queda declarado en "No cubierto".
+ 5. Redondeo: 100.00 entre 3 aportantes iguales -> 33.33 + 33.33 + 33.34; el residuo lo absorbe el ultimo (DevolucionDelFondo.repartir, ya existente); la prueba lo asserta (containsExactly 33.33, 33.33, 33.34).
+ Con una deuda VIVA con el fondo no se reparte (AP-CU29-02) y no queda marca; si grupos no confirma un titular (o cae) no se escribe nada y el mismo mensaje se completa al volver.

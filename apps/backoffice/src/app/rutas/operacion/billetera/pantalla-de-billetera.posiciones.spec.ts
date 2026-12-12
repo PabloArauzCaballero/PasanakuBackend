@@ -19,12 +19,18 @@ const CUENTA = '11111111-1111-4111-8111-111111111111'
 const URL = `http://gw/api/v1/billetera/${CUENTA}/saldo`
 const TITULAR = '22222222-2222-4222-8222-222222222222'
 const bs = (monto: string, moneda = 'BOB') => ({ monto, moneda })
+// El doble del servidor: `gastable` llega calculado desde el libro y falta si el libro es incoherente (F1.L6.M06).
+const gastableDelServidor = (disponible: string, comprometido: string) => {
+  const d = Math.round(Number(disponible) * 100)
+  const c = Math.round(Number(comprometido) * 100)
+  return c > d ? {} : { gastable: bs((Math.round(d - c) / 100).toFixed(2)) }
+}
 const doble = (disponible: string, retenido: string, comprometido?: string) => ({
   cuentaId: CUENTA,
   titularId: TITULAR,
   disponible: bs(disponible),
   retenido: bs(retenido),
-  ...(comprometido ? { comprometidoEnPozos: bs(comprometido) } : {}),
+  ...(comprometido ? { comprometidoEnPozos: bs(comprometido), ...gastableDelServidor(disponible, comprometido) } : {}),
   alCorteDe: '2026-09-09T14:30:00Z',
 })
 

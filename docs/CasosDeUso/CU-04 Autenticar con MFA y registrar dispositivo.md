@@ -196,6 +196,14 @@ Dado un retiro que supera el umbral de MFA
 Cuando el usuario no completa el desafío
 Entonces la orden_retiro no se crea
 
+Dado un step-up emitido por una replica
+Cuando el codigo se verifica en otra
+Entonces se acepta, y el titular recibio el codigo por el canal
+
+Dado un retiro de 10.00 BOB con step-up ligado
+Cuando se verifica en otra replica
+Entonces la evidencia lleva la huella de ESE retiro
+
 Dado cinco intentos fallidos consecutivos
 Cuando ocurre el sexto
 Entonces existe un bloqueo_cuenta vigente para ese usuario
@@ -278,6 +286,46 @@ Entonces se le pide su factor enrolado y no se envia correo
 Dado un operador sin factor y con correo confirmado
 Cuando entra
 Entonces sigue rechazado con AP-CU04-06 y no se envia correo (R-SEG-10)
+
+Dado el interruptor ENCENDIDO y un operador con correo verificado y sin TOTP
+Cuando ingresa
+Entonces recibe AP-CU04-10, le llega el codigo por correo y con ese codigo abre sesion
+
+Dado el interruptor ENCENDIDO y un operador con correo verificado y sin TOTP
+Cuando abre un step-up de operador (ADMIN)
+Entonces el desafio es CORREO, le llega el codigo y la evidencia se emite
+
+Dado el interruptor ENCENDIDO y un operador que YA tiene TOTP
+Cuando ingresa
+Entonces sigue el TOTP (AP-CU04-03) y no se manda ningun correo
+
+Dado el interruptor ENCENDIDO y un operador SIN correo verificado ni TOTP
+Cuando ingresa
+Entonces AP-CU04-06 y no se manda correo
+
+Dado un PARTICIPANTE con correo verificado y el interruptor encendido
+Cuando ingresa
+Entonces nada cambia para el: AP-CU04-10
+
+Dado el interruptor APAGADO (como en produccion) y un operador con correo verificado y sin TOTP
+Cuando ingresa
+Entonces AP-CU04-06 y no se manda correo, igual que hoy
+
+Dado el interruptor APAGADO
+Cuando un operador sin TOTP abre un step-up
+Entonces AP-CU04-06 (tenes que enrolar tu segundo factor)
+
+Dado el interruptor ENCENDIDO y el codigo del correo
+Cuando el operador escribe otro codigo
+Entonces AP-CU04-04 y no abre sesion
+
+Dado el interruptor por omision
+Cuando se pregunta si un operador admite el factor CORREO
+Entonces solo lo admite si esta ENCENDIDO y nunca admite SMS
+
+Dado un operador con correo verificado y sin TOTP
+Cuando se intenta abrir su sesion SIN la declaracion de TEST (produccion)
+Entonces la BASE la rechaza con R-SEG-10
 
 Dado un usuario que enroló y confirmó su TOTP y después recibió un rol de operador
 Cuando inicia sesión con 000000, con el código vigente y con ese mismo código otra vez
@@ -374,6 +422,30 @@ Entonces el tiempo medio difiere menos que el margen declarado
 Dadas 12 peticiones paralelas con clave errónea y tope 5
 Cuando terminan
 Entonces hay exactamente un bloqueo, 5 fallidos que cuentan y el resto ve la cuenta bloqueada
+
+Dado un refresh emitido antes del HMAC (SHA-256 sin pepper)
+Cuando se canjea
+Entonces se emite el siguiente con HMAC
+
+Dado un valor que se parece al hash de un refresh
+Cuando se presenta como refresh
+Entonces se rechaza
+
+Dado un operador del departamento COMERCIAL con el rol ANUNCIANTE
+Cuando abre sesion
+Entonces su rol de sesion es OPERADOR y no ve datos de otro participante
+
+Dado un operador del departamento CUMPLIMIENTO
+Cuando abre sesion
+Entonces su rol de sesion es BACKOFFICE y ve al participante
+
+Dado un participante ajeno
+Cuando lo consultan sesiones con rol BACKOFFICE, CUMPLIMIENTO, AUDITOR, OPERADOR y PARTICIPANTE
+Entonces solo las tres primeras lo ven
+
+Dado un operador con un rol GLOBAL vencido
+Cuando se calcula su perfil de acceso
+Entonces ya no es operador
 ```
 
 ## Ver también

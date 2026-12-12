@@ -89,7 +89,7 @@ class CU96Test extends BaseDeOrganizador {
     @DisplayName(
             "Dada una tarea que exige confirmación humana · Cuando nadie confirma dentro del plazo · Entonces queda CADUCADA y no se ejecuta")
     void criterio2() {
-        Caso c = caso("EJECUTAR_ENTREGA", true, 62);
+        Caso c = caso("ESCALAR_COBRANZA", true, 62);
         SalidaProgramacion tarea = transaccion.execute(
                 t -> tareaCU.programar(new EntradaProgramacion(c.reglaId(), c.grupoId(), cuando()), c.ctx()));
 

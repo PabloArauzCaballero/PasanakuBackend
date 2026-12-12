@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.tarifas.CU132VigenteTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-10T17:25:52.295Z" hostname="vm" time="10.238">
+  <properties/>
+  <testcase name="inválido · un parámetro sin ninguna versión falla nombrando el código; uno fuera del catálogo, también" classname="bo.aportaya.tarifas.CU132VigenteTest" time="1.078"/>
+  <testcase name="límite · una propuesta sin aprobar y una aprobada con vigencia futura NO cuentan: sin cargar" classname="bo.aportaya.tarifas.CU132VigenteTest" time="0.193"/>
+  <testcase name="límite · con dos aprobadas en vigor rige la de vigencia más reciente; la anterior queda en el historial" classname="bo.aportaya.tarifas.CU132VigenteTest" time="0.185"/>
+  <testcase name="correcto · una versión aprobada y en vigor es lo que se lee, en decimal exacto" classname="bo.aportaya.tarifas.CU132VigenteTest" time="0.091"/>
+  <system-out><![CDATA[17:25:52.397 [Test worker] INFO org.testcontainers.images.PullPolicy -- Image pull policy will be performed by: DefaultPullPolicy()
+17:25:52.402 [Test worker] INFO org.testcontainers.utility.ImageNameSubstitutor -- Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+17:25:52.434 [Test worker] INFO org.testcontainers.DockerClientFactory -- Testcontainers version: 1.21.4
+17:25:52.719 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Loaded org.testcontainers.dockerclient.UnixSocketClientProviderStrategy from ~/.testcontainers.properties, will try it first
+17:25:53.205 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Found Docker environment with local Unix socket (unix:///var/run/docker.sock)
+17:25:53.208 [Test worker] INFO org.testcontainers.DockerClientFactory -- Docker host IP address is localhost
+17:25:53.232 [Test worker] INFO org.testcontainers.DockerClientFactory -- Connected to docker: 
+  Server Version: 29.9.3
+  API Version: 1.56
+  Operating System: Ubuntu 24.04.5 LTS
+  Total Memory: 16087 MB
+17:25:53.346 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Creating container for image: testcontainers/ryuk:0.12.0
+17:25:53.356 [Test worker] INFO org.testcontainers.utility.RegistryAuthLocator -- Failure when attempting to lookup auth config. Please ignore if you don't have images in an authenticated registry. Details: (dockerImageName: testcontainers/ryuk:0.12.0, configFile: /root/.docker/config.json, configEnv: DOCKER_AUTH_CONFIG). Falling back to docker-java default behaviour. Exception message: Status 404: No config supplied. Checked in order: /root/.docker/config.json (file not found), DOCKER_AUTH_CONFIG (not set)
+17:25:53.484 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 is starting: 708836d484a82159d3de26c0cda71101f166faff8ff6db1e910cced66c758e5a
+17:25:53.798 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 started in PT0.451244283S
+17:25:53.805 [Test worker] INFO org.testcontainers.utility.RyukResourceReaper -- Ryuk started - will monitor and terminate Testcontainers containers on JVM exit
+17:25:53.806 [Test worker] INFO org.testcontainers.DockerClientFactory -- Checking the system...
+17:25:53.807 [Test worker] INFO org.testcontainers.DockerClientFactory -- ✔︎ Docker server version should be at least 1.6.0
+17:25:53.808 [Test worker] INFO tc.postgres:16 -- Creating container for image: postgres:16
+17:25:54.173 [Test worker] INFO tc.postgres:16 -- Container postgres:16 is starting: c3abbc4f030285f09b6a7c089a17829ab6f23044bebd67b2c10aab174fd1ab6c
+17:25:55.487 [Test worker] INFO tc.postgres:16 -- Container postgres:16 started in PT1.678620155S
+17:25:55.488 [Test worker] INFO tc.postgres:16 -- Container is started (JDBC URL: jdbc:postgresql://localhost:32773/pasanaku?loggerLevel=OFF)
+17:26:01.170 [Test worker] INFO org.jooq.Constants -- 
+                                      
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@  @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@  @@  @@    @@@@@@@@@@
+@@@@@@@@@@  @@@@  @@  @@    @@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@    @@  @@  @@@@  @@@@@@@@@@
+@@@@@@@@@@    @@  @@  @@@@  @@@@@@@@@@
+@@@@@@@@@@        @@  @  @  @@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@  @@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@  Thank you for using jOOQ 3.20.5 (Build date: 2025-06-11T08:25:54Z)
+                                      
+17:26:01.172 [Test worker] INFO org.jooq.Constants -- 
+
+jOOQ tip of the day: You can nest collections directly in SQL using jOOQ's SQL/XML or SQL/JSON support: https://blog.jooq.org/nesting-collections-with-jooq-3-14s-sql-xml-or-sql-json-support/
+
+17:26:01.488 [Test worker] WARN org.jooq.impl.DefaultExecuteContext.logVersionSupport -- Version mismatch         : Database version is older than what dialect POSTGRES supports: 16.16 (Debian 16.16-1.pgdg13+1). Consider https://www.jooq.org/download/support-matrix to see what jOOQ version and edition supports which RDBMS versions.
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

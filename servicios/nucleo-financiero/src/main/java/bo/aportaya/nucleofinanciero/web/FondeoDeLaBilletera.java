@@ -171,7 +171,16 @@ class FondeoDeLaBilletera {
                         monto,
                         costo.costo(),
                         cuerpo.getInstrumentoDestinoId(),
-                        segundoFactor.verificado(ctx.usuarioId(), evidencia),
+                        // F1.L4.M17: la evidencia confirma ESTE retiro (cuenta, destino, monto, moneda y clave), no
+                        // cualquiera.
+                        segundoFactor.verificadoPara(
+                                ctx.usuarioId(),
+                                evidencia,
+                                new bo.aportaya.nucleofinanciero.dominio.LigaduraDeRetiro(
+                                        cuerpo.getCuentaBilleteraId(),
+                                        cuerpo.getInstrumentoDestinoId(),
+                                        monto,
+                                        clave.toString())),
                         evidencia != null && !evidencia.isBlank(),
                         costo.cotizacionId()),
                 ctx);

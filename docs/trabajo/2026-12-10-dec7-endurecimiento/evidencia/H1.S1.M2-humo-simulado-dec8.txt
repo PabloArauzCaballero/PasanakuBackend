@@ -1,0 +1,17 @@
+# Humo del simulado (Scalar mock-server derivado de los contratos, puerto 4010) — tres niveles sobre POST /sesiones/desafios, dec8 lote2
+## correcto: cuerpo del contrato + token sintetico + clave de idempotencia
+{"desafioId":"18531dc5-58f5-45fd-80a6-d8387148e3c2","expiraEn":"2026-01-15T10:30:00Z"}
+HTTP 201
+## limite: la misma operacion sin el campo opcional `recurso` (borde valido) y con `recurso` de un caracter (borde del formato)
+{"desafioId":"18531dc5-58f5-45fd-80a6-d8387148e3c2","expiraEn":"2026-01-15T10:30:00Z"}
+HTTP 201  <- {"proposito":"ADMIN","audiencia":"aportaya-entregas","acto":"VERIFICAR_CUENTA_DESTINO"}
+{"error":"Request validation failed","violations":[{"location":"body","path":"/recurso","message":"must match format \"uuid\""}]}
+HTTP 422  <- {"proposito":"ADMIN","audiencia":"aportaya-entregas","acto":"VERIFICAR_CUENTA_DESTINO","recurso":"x"}
+## invalido: sin token (401) · cuerpo vacio (422) · sin Idempotency-Key (422) · ruta inexistente (404)
+sin token HTTP 422
+{"error":"Request validation failed","violations":[{"location":"body","path":"/proposito","message":"must have required property 'proposito'"}]}
+cuerpo vacio HTTP 422
+{"error":"Request validation failed","violations":[{"location":"header","path":"/Idempotency-Key","message":"Idempotency-Key is required"},{"location":"body","path":"/audiencia","message":"must be equ
+sin Idempotency-Key HTTP 422
+ruta inexistente HTTP 404
+servidor mock detenido (puerto 4010 libre)

@@ -24,8 +24,9 @@ class ConfiguracionDeCredencialDeServicio {
             @Value("${aportaya.aportes.mayor.timeout:PT3S}") Duration timeout,
             @Value("${aportaya.aportes.mayor.cuenta-servicio.telefono:}") String telefono,
             @Value("${aportaya.aportes.mayor.cuenta-servicio.clave:}") String clave,
-            @Value("${aportaya.aportes.mayor.cuenta-servicio.factor-totp-semilla:}") String semilla) {
+            @Value("${aportaya.aportes.mayor.cuenta-servicio.factor-totp-semilla:}") String semilla,
+            @Value("${aportaya.servicios.credencial-obligatoria:false}") boolean obligatoria) {
         return CredencialDeServicioConfigurada.de(
-                "aportes", "APORTES", identidad, timeout, "", telefono, clave, semilla);
+                "aportes", "APORTES", identidad, timeout, "", telefono, clave, semilla, obligatoria);
     }
 }

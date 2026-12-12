@@ -87,7 +87,7 @@ public class OtorgarGrupoPerfecto {
                             "transparencia.grupo_perfecto_otorgado",
                             "logro_de_grupo",
                             id.get(),
-                            Map.of("grupoId", grupoId.toString(), "ciclo", Integer.toString(ciclo)),
+                            Map.of("grupoId", grupoId.toString(), "ciclo", String.valueOf(ciclo)),
                             UUID.fromString(ctx.traza().id())));
             return Resultado.OTORGADO;
         });

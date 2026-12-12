@@ -75,21 +75,19 @@ class CU36Test extends BaseDeTarifas {
                         "ENTREGA_FONDO",
                         UUID.randomUUID(),
                         bob("10000.00"),
-                        Optional.empty(),
-                        Optional.empty(),
-                        Optional.of(elegido)),
+                        Optional.empty()),
                 e.ctx()));
 
         assertThat(elegido.codigo()).isEqualTo(codigoSegmento);
-        // El segmento queda en el DESGLOSE: `cotizacion_comision` no tiene columna
-        // para el, y no se invento una. Seis meses despues hay que poder decir por
-        // que pago eso, y la respuesta esta en la fila.
-        assertThat(salida.desglose()).anyMatch(l -> "SEGMENTO".equals(l.concepto()));
+        // F1.L5.M14 · D21 (supuesto a confirmar con Pablo): el segmento NO altera el porcentaje ni deja linea en la
+        // cotizacion: la comision es un porcentaje unico. El segmento se resuelve (arriba) y la cotizacion es la del
+        // precio base.
+        assertThat(salida.desglose())
+                .noneMatch(l -> "SEGMENTO".equals(l.concepto()) || "DESCUENTO".equals(l.concepto()));
         assertThat(contar(
                         "SELECT count(*)::int FROM tarifas.cotizacion_comision WHERE id = ? AND desglose::text LIKE '%SEGMENTO%'",
                         salida.cotizacionId()))
-                .isEqualTo(1);
-        // D21 (plan F3.S8.M5): sin descuentos ni exenciones. El segmento se REGISTRA, no rebaja: el precio es el base.
+                .isZero();
         assertThat(salida.montoTotal()).isEqualByComparingTo(bob("30.00"));
     }
 
@@ -134,9 +132,7 @@ class CU36Test extends BaseDeTarifas {
                         "ENTREGA_FONDO",
                         UUID.randomUUID(),
                         bob("10000.00"),
-                        Optional.of(grupo),
-                        Optional.empty(),
-                        Optional.empty()),
+                        Optional.of(grupo)),
                 e.ctx()));
 
         assertThat(yaNoCalifica.codigo()).isNull();
@@ -203,9 +199,8 @@ class CU36Test extends BaseDeTarifas {
     @Test
     @DisplayName("cuadre: la suma de debitos iguala la de creditos, al centavo")
     void cuadre() {
-        // El descuento del segmento (CU-36) se resta al centavo, y nunca deja la comision en
-        // negativo: un beneficio mal configurado no genera un credito a favor. Sin segmento, un descuento
-        // se rechaza (D21, AP-CU30-06: ver CU30SinDescuentosTest).
+        // F1.L5.M14 · D21: ningun segmento ni descuento rebaja la comision; el total es comision mas impuesto, al
+        // centavo.
         var e = escenario();
         transaccion.execute(t -> precioCU.crear(
                 new EntradaSegmento("CUADRE-" + corto(), "Cuadre", Map.of("gruposCompletados", 3), 1), e.ctx()));
@@ -219,13 +214,12 @@ class CU36Test extends BaseDeTarifas {
                         "ENTREGA_FONDO",
                         UUID.randomUUID(),
                         bob("10000.00"),
-                        Optional.empty(),
-                        Optional.of(bob("999.00")),
-                        Optional.of(elegido)),
+                        Optional.empty()),
                 e.ctx()));
 
         assertThat(salida.montoComision()).isEqualByComparingTo(bob("30.00"));
-        assertThat(salida.montoTotal()).isEqualByComparingTo(bob("0.00"));
+        assertThat(salida.montoTotal())
+                .isEqualByComparingTo(salida.montoComision().mas(salida.montoImpuesto()));
         assertThat(salida.montoTotal().monto().signum()).isNotNegative();
     }
 

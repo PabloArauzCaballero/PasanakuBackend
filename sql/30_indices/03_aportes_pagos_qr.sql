@@ -19,6 +19,9 @@ CREATE INDEX IF NOT EXISTS ix_obligacion_aporte_estado
 CREATE INDEX IF NOT EXISTS ix_obligacion_aporte_fecha_vencimiento
   ON aportes.obligacion_aporte (fecha_vencimiento);
 
+CREATE UNIQUE INDEX IF NOT EXISTS uq_preferencia_pago_automatico_participante_id
+  ON aportes.preferencia_pago_automatico (participante_id);
+
 CREATE INDEX IF NOT EXISTS ix_plan_regularizacion_participante_id
   ON aportes.plan_regularizacion (participante_id);
 
@@ -36,12 +39,6 @@ CREATE INDEX IF NOT EXISTS ix_orden_cobro_estado
 
 CREATE INDEX IF NOT EXISTS ix_orden_cobro_expira_en
   ON aportes.orden_cobro (expira_en);
-
-CREATE UNIQUE INDEX IF NOT EXISTS uq_pago_automatico_participante_id
-  ON aportes.pago_automatico (participante_id);
-
-CREATE INDEX IF NOT EXISTS ix_pago_automatico_usuario_id
-  ON aportes.pago_automatico (usuario_id);
 
 CREATE UNIQUE INDEX IF NOT EXISTS uq_qr_cobro_orden_cobro_id
   ON aportes.qr_cobro (orden_cobro_id);
@@ -159,6 +156,12 @@ CREATE INDEX IF NOT EXISTS ix_webhook_pasarela_recibido_en
 
 CREATE INDEX IF NOT EXISTS ix_webhook_pasarela_estado
   ON aportes.webhook_pasarela (estado);
+
+CREATE INDEX IF NOT EXISTS ix_webhook_clave_webhook_id
+  ON aportes.webhook_clave (webhook_id);
+
+CREATE INDEX IF NOT EXISTS ix_webhook_clave_recibido_en
+  ON aportes.webhook_clave (recibido_en);
 
 CREATE UNIQUE INDEX IF NOT EXISTS uq_tipo_cambio_moneda_destino_fecha_moneda_origen
   ON catalogo.tipo_cambio (moneda_destino, fecha, moneda_origen);

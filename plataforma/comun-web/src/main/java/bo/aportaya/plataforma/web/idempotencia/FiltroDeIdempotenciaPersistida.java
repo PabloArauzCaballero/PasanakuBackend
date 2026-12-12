@@ -1,0 +1,257 @@
+package bo.aportaya.plataforma.web.idempotencia;
+
+import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.datos.TransaccionAparte;
+import bo.aportaya.plataforma.dominio.ClaveIdempotencia;
+import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.SinContextoDeSesion;
+import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ReadListener;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.ServletInputStream;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequestWrapper;
+import jakarta.servlet.http.HttpServletResponse;
+import java.io.BufferedReader;
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
+import java.util.Set;
+import java.util.regex.Pattern;
+import org.springframework.web.filter.OncePerRequestFilter;
+import org.springframework.web.servlet.HandlerExceptionResolver;
+import org.springframework.web.util.ContentCachingResponseWrapper;
+
+/**
+ * {@code Idempotency-Key} de verdad: reserva la clave, deja que la peticion corra una sola vez, guarda la
+ * respuesta y la repite (F1.L5.M09, regla 91.1.4).
+ *
+ * <p>Hasta aca la clave llegaba al controlador y se descartaba: reintentar una mutacion repetia el efecto. Este
+ * filtro lo resuelve una vez para todos los servicios de apoyo, sin tocar cada controlador:
+ *
+ * <ol>
+ *   <li>La reserva se hace en una transaccion APARTE y se confirma antes de ejecutar nada: dos peticiones
+ *       simultaneas con la misma clave se separan por el indice unico, y la segunda recibe {@code 409} (en
+ *       proceso), nunca un segundo efecto.
+ *   <li>La misma clave con OTRO cuerpo (o otra ruta) es {@code 409 AP-CU00-01}, no una reejecucion silenciosa.
+ *   <li>Solo una respuesta {@code 2xx} se guarda para repetirse. Un rechazo (4xx) o un fallo (5xx) LIBERA la
+ *       reserva: el cliente corrige y reintenta con la misma clave sin quedar atado a un error de ayer.
+ *   <li>El reintento recibe el mismo codigo y el mismo cuerpo, con {@code Idempotency-Replayed: true}.
+ * </ol>
+ *
+ * <p>Lo que NO hace, a proposito: no hace atomico el efecto con el guardado de la respuesta (son dos
+ * transacciones). Si el proceso muere entre ambos, la clave queda reservada hasta que expire
+ * ({@code aportaya.idempotencia.vigencia}) y el reintento recibe {@code 409}: es preferible a repetir dinero.
+ * Tampoco repite cabeceras de la respuesta original (p. ej. {@code Location}); repite codigo y cuerpo JSON.
+ *
+ * <p>No se anota {@code @Component}: lo declara {@code ConfiguracionComunWeb} solo si el servicio lo prende con
+ * {@code aportaya.idempotencia.persistida=true}. Va DESPUES de la cadena de seguridad (orden por omision) porque
+ * necesita saber quien opera: la identidad de la clave es (usuario, operacion, clave).
+ */
+public class FiltroDeIdempotenciaPersistida extends OncePerRequestFilter {
+
+    public static final String CABECERA = "Idempotency-Key";
+    public static final String CABECERA_REPETIDA = "Idempotency-Replayed";
+
+    /** Despues de la cadena de seguridad (-100) y antes de cualquier filtro de aplicacion con orden por omision. */
+    public static final int ORDEN = org.springframework.core.Ordered.LOWEST_PRECEDENCE - 100;
+
+    private static final Set<String> METODOS = Set.of("POST", "PUT", "PATCH", "DELETE");
+    private static final int LARGO_OPERACION = 40;
+    private static final int LARGO_CLAVE = 100;
+    private static final Pattern SEGMENTO_VARIABLE =
+            Pattern.compile("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}|[0-9]+");
+
+    private final Idempotencia idempotencia;
+    private final Datos datos;
+    private final TransaccionAparte aparte;
+    private final SesionDeLaPeticion sesion;
+    private final HandlerExceptionResolver errores;
+
+    public FiltroDeIdempotenciaPersistida(
+            Idempotencia idempotencia,
+            Datos datos,
+            TransaccionAparte aparte,
+            SesionDeLaPeticion sesion,
+            HandlerExceptionResolver errores) {
+        this.idempotencia = idempotencia;
+        this.datos = datos;
+        this.aparte = aparte;
+        this.sesion = sesion;
+        this.errores = errores;
+    }
+
+    @Override
+    protected void doFilterInternal(HttpServletRequest peticion, HttpServletResponse respuesta, FilterChain cadena)
+            throws ServletException, IOException {
+        String claveCruda = peticion.getHeader(CABECERA);
+        if (!METODOS.contains(peticion.getMethod()) || claveCruda == null || claveCruda.isBlank()) {
+            cadena.doFilter(peticion, respuesta);
+            return;
+        }
+        ContextoSesion ctx;
+        try {
+            ctx = sesion.actual();
+        } catch (SinContextoDeSesion sinSesion) {
+            // Ruta publica o sin token: no hay quien sea dueño de la clave. Que decida la guardia.
+            cadena.doFilter(peticion, respuesta);
+            return;
+        }
+
+        byte[] cuerpo = peticion.getInputStream().readAllBytes();
+        HttpServletRequest repetible = new PeticionRepetible(peticion, cuerpo);
+        String operacion = operacionDe(peticion);
+        ClaveIdempotencia clave = claveDe(claveCruda.strip());
+        String huella = huellaDe(peticion, cuerpo);
+
+        try {
+            aparte.en(() -> datos.conContexto(ctx, dsl -> {
+                idempotencia.exigirNueva(dsl, ctx, operacion, clave, huella);
+                return null;
+            }));
+        } catch (RuntimeException rechazo) {
+            // OperacionRepetida / IdempotenciaEnProceso / IdempotenciaConflicto: el manejador global ya sabe
+            // como responder cada una (200 con la original, 409, 409). Se reutiliza, no se duplica.
+            if (rechazo instanceof OperacionRepetida) {
+                respuesta.setHeader(CABECERA_REPETIDA, "true");
+            }
+            if (errores.resolveException(peticion, respuesta, null, rechazo) == null) {
+                throw rechazo;
+            }
+            return;
+        }
+
+        ContentCachingResponseWrapper envuelta = new ContentCachingResponseWrapper(respuesta);
+        try {
+            cadena.doFilter(repetible, envuelta);
+        } catch (IOException | ServletException | RuntimeException fallo) {
+            soltar(ctx, operacion, clave);
+            throw fallo;
+        }
+
+        int estado = envuelta.getStatus();
+        byte[] salida = envuelta.getContentAsByteArray();
+        if (estado >= 200 && estado < 300 && esJson(envuelta, salida)) {
+            String json = salida.length == 0 ? "null" : new String(salida, StandardCharsets.UTF_8);
+            aparte.en(() -> datos.conContexto(ctx, dsl -> {
+                idempotencia.guardarRespuesta(dsl, ctx, operacion, clave, estado, json);
+                return null;
+            }));
+        } else {
+            soltar(ctx, operacion, clave);
+        }
+        envuelta.copyBodyToResponse();
+    }
+
+    /** Un rechazo o un fallo no se repite: libera la reserva para que el reintento se ejecute. */
+    private void soltar(ContextoSesion ctx, String operacion, ClaveIdempotencia clave) {
+        aparte.en(() -> datos.conContexto(ctx, dsl -> {
+            idempotencia.liberar(dsl, ctx, operacion, clave);
+            return null;
+        }));
+    }
+
+    private static boolean esJson(HttpServletResponse respuesta, byte[] salida) {
+        if (salida.length == 0) {
+            return true;
+        }
+        String tipo = respuesta.getContentType();
+        return tipo != null && tipo.toLowerCase().contains("json");
+    }
+
+    /** {@code POST /grupos/{id}/x}: los segmentos que son un UUID o un numero pasan a {@code {id}}. */
+    static String operacionDe(HttpServletRequest peticion) {
+        StringBuilder ruta = new StringBuilder();
+        for (String segmento : peticion.getRequestURI().split("/")) {
+            if (segmento.isEmpty()) {
+                continue;
+            }
+            ruta.append('/').append(SEGMENTO_VARIABLE.matcher(segmento).matches() ? "{id}" : segmento);
+        }
+        String completa = peticion.getMethod() + " " + ruta;
+        if (completa.length() <= LARGO_OPERACION) {
+            return completa;
+        }
+        return completa.substring(0, LARGO_OPERACION - 9) + "~"
+                + sha256(completa).substring(0, 8);
+    }
+
+    private static ClaveIdempotencia claveDe(String cruda) {
+        if (cruda.length() <= LARGO_CLAVE) {
+            return new ClaveIdempotencia(cruda);
+        }
+        return new ClaveIdempotencia("h:" + sha256(cruda).substring(0, 62));
+    }
+
+    /** La huella cubre metodo, ruta completa, consulta y cuerpo: otra ruta con la misma clave es otra peticion. */
+    private static String huellaDe(HttpServletRequest peticion, byte[] cuerpo) {
+        String cabeza = peticion.getMethod() + " " + peticion.getRequestURI() + "?"
+                + (peticion.getQueryString() == null ? "" : peticion.getQueryString()) + "\n";
+        MessageDigest resumen = resumen();
+        resumen.update(cabeza.getBytes(StandardCharsets.UTF_8));
+        resumen.update(cuerpo);
+        return HexFormat.of().formatHex(resumen.digest());
+    }
+
+    private static String sha256(String texto) {
+        return HexFormat.of().formatHex(resumen().digest(texto.getBytes(StandardCharsets.UTF_8)));
+    }
+
+    private static MessageDigest resumen() {
+        try {
+            return MessageDigest.getInstance("SHA-256");
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException("SHA-256 no disponible", e);
+        }
+    }
+
+    /** El cuerpo ya se leyo para calcular la huella: se lo vuelve a ofrecer al controlador. */
+    private static final class PeticionRepetible extends HttpServletRequestWrapper {
+
+        private final byte[] cuerpo;
+
+        PeticionRepetible(HttpServletRequest peticion, byte[] cuerpo) {
+            super(peticion);
+            this.cuerpo = cuerpo;
+        }
+
+        @Override
+        public ServletInputStream getInputStream() {
+            ByteArrayInputStream origen = new ByteArrayInputStream(cuerpo);
+            return new ServletInputStream() {
+                @Override
+                public boolean isFinished() {
+                    return origen.available() == 0;
+                }
+
+                @Override
+                public boolean isReady() {
+                    return true;
+                }
+
+                @Override
+                public void setReadListener(ReadListener oyente) {
+                    throw new UnsupportedOperationException("lectura asincrona no soportada");
+                }
+
+                @Override
+                public int read() {
+                    return origen.read();
+                }
+            };
+        }
+
+        @Override
+        public BufferedReader getReader() {
+            String codificacion = getCharacterEncoding();
+            Charset juego = codificacion == null ? StandardCharsets.UTF_8 : Charset.forName(codificacion);
+            return new BufferedReader(new InputStreamReader(getInputStream(), juego));
+        }
+    }
+}

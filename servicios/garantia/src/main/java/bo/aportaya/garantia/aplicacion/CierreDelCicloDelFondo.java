@@ -211,6 +211,10 @@ public class CierreDelCicloDelFondo {
                                             "totalDevuelto", devuelto.toString(),
                                             "incobrable", incobrable.toString(),
                                             "moneda", moneda.name(),
+                                            // El mayor registra SOLO el castigo: la devolucion la asienta
+                                            // `fondo_devuelto`
+                                            // (CU-29, D24). Dos eventos por el mismo dinero seria asentarlo dos veces.
+                                            "asiento", CierreDelCiclo.castigoComoCarga(fondoId, incobrable),
                                             "asientos",
                                                     Map.of(
                                                             "castigo", CierreDelCiclo.asientoDelCastigo(incobrable),

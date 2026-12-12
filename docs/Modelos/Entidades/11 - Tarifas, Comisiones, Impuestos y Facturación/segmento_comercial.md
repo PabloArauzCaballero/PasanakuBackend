@@ -8,7 +8,7 @@ modulo: "11 — Tarifas, Comisiones, Impuestos y Facturación"
 clave_primaria: [id]
 columnas: 6
 fk_salientes: 0
-fk_entrantes: 2
+fk_entrantes: 1
 append_only: false
 ---
 
@@ -32,11 +32,10 @@ append_only: false
 | Entidad | Columna | Módulo | Relación |
 | --- | --- | :-: | --- |
 | [[asignacion_tarifario]] | `segmento_id` | 11 | [[asignacion_tarifario.segmento_id → segmento_comercial]] |
-| [[exencion_comision]] | `segmento_id` | 11 | [[exencion_comision.segmento_id → segmento_comercial]] |
 
 ## Entidades vecinas
 
-[[asignacion_tarifario]] · [[exencion_comision]]
+[[asignacion_tarifario]]
 
 ## Ver también
 

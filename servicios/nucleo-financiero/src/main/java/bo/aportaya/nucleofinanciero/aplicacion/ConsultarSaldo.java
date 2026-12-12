@@ -57,7 +57,23 @@ public class ConsultarSaldo {
                 propia.retenido(),
                 propia.alCorteDe(),
                 propia.titularId(),
-                comprometido);
+                comprometido,
+                gastable(propia.disponible(), comprometido));
+    }
+
+    /**
+     * F1.L6.M06 (DINERO-001, regla 91.1.5): lo gastable lo dice el servidor desde el libro. Sin comprometido
+     * informado no hay nada que restar ({@code null}); con un comprometido mayor que el disponible el libro es
+     * incoherente y NO se recorta a cero: se omite y el cliente muestra el estado de error.
+     */
+    static Dinero gastable(Dinero disponible, Dinero comprometido) {
+        if (comprometido == null || comprometido.moneda() != disponible.moneda()) {
+            return null;
+        }
+        if (comprometido.monto().compareTo(disponible.monto()) > 0) {
+            return null;
+        }
+        return Dinero.de(disponible.monto().subtract(comprometido.monto()), disponible.moneda());
     }
 
     /**
@@ -70,11 +86,23 @@ public class ConsultarSaldo {
             Dinero retenido,
             OffsetDateTime alCorteDe,
             UUID titularId,
-            Dinero comprometidoEnPozos) {
+            Dinero comprometidoEnPozos,
+            Dinero gastable) {
 
         /** La forma sin titular ni compromisos: lo que devolvia antes de H2.S1.M5. */
         public Salida(UUID cuentaId, Dinero disponible, Dinero retenido, OffsetDateTime alCorteDe) {
-            this(cuentaId, disponible, retenido, alCorteDe, null, null);
+            this(cuentaId, disponible, retenido, alCorteDe, null, null, null);
+        }
+
+        /** Sin gastable: lo que se arma antes de preguntarle a {@code aportes}. */
+        public Salida(
+                UUID cuentaId,
+                Dinero disponible,
+                Dinero retenido,
+                OffsetDateTime alCorteDe,
+                UUID titularId,
+                Dinero comprometidoEnPozos) {
+            this(cuentaId, disponible, retenido, alCorteDe, titularId, comprometidoEnPozos, null);
         }
     }
 }

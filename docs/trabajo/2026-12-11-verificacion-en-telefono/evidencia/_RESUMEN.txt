@@ -1,0 +1,4 @@
+plataforma: ios · fecha: 2026-12-11
+PASS  alta-atlas-sesion-premium/H10.S2.M4
+PASS  dec3-alta-atlas/H1.S1.M6
+PASS  rediseno-bancario/H6.S4.M6

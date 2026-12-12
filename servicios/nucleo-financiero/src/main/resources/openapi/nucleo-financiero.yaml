@@ -36,7 +36,7 @@
 openapi: 3.1.0
 info:
   title: nucleo-financiero
-  version: 2.0.0
+  version: 2.1.0
   description: >-
     Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -297,7 +297,9 @@ paths:
               schema: { $ref: '#/components/schemas/SalidaRecarga' }
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
-          # AP-CU10-01 LIMITE_EXCEDIDO           · AP-CU10-02 SALDO_MAXIMO_ALCANZADO
+          # AP-CU10-01 LIMITE_EXCEDIDO           · AP-CU10-02 SALDO_MAXIMO_ALCANZADO (decision C de Pablo, 2026-12-10: la
+          #   recarga que dejaria el saldo por encima del maximo se rechaza ANTES de cobrar; sin orden, sin QR, sin
+          #   acreditacion parcial; cuentan lo retenido y lo que prometen otras ordenes pendientes y vigentes)
           # AP-CU10-03 INSTRUMENTO_NO_VERIFICADO · AP-CU10-04 CUENTA_NO_OPERATIVA
           # AP-CU10-05 ORDEN_EXPIRADA
           # AP-CU10-06 COTIZACION_REQUERIDA · AP-CU10-07 COTIZACION_VENCIDA
@@ -465,6 +467,9 @@ paths:
         Las retenciones `COMPRA_A_ALIADO` NO se cierran por aca, con ningun desenlace
         (AP-CU13-05 `MOTIVO_INCOMPATIBLE`, 1.9.0, revision F1-bis): las cierra su flujo
         dueno (`pagarAlAliado`, `liberarRetencionDeCompra` o el vencimiento).
+        F1.L4.M21: tampoco se cierra por aca la retencion de un retiro (`referencia_tipo = ORDEN_RETIRO`):
+        responde AP-CU13-05 y el saldo sigue retenido; la cierra su orden (RECHAZADA la libera, PAGADA la ejecuta)
+        y la base lo impone (R-BIL-38).
       parameters:
         - name: retencionId
           in: path
@@ -1371,6 +1376,37 @@ paths:
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
+  /contabilidad/grupos/{grupoId}/masa:
+    get:
+      operationId: consultarMasaDelGrupo   # CU-67 de garantia · lectura de servicio (dec8, decision de Pablo 2026-12-10)
+      summary: La masa disponible de un grupo, sumada desde el mayor
+      description: >-
+        Lectura de SOLO servicio para `garantia` (disolver un grupo con las cifras de su dueno, CU-67). La «masa» es una
+        SUMA DEL MAYOR (regla 91.1.5), nunca el saldo de la billetera del grupo (decision de Pablo, 2026-12-10): el haber
+        menos el debe, de los asientos NO borrador del grupo, en las cuentas logicas SALDO_GRUPOS y POZO_GRUPO de cada
+        moneda (los contra-asientos de reversa ya estan restando). Un bloque por moneda (regla 91.1.2). Una moneda cuya
+        cuenta logica no tiene mapeo definitivo de Contabilidad (ambiguedad A5) NO aparece: no se inventa una masa
+        (regla 97.5.4). Un grupo sin asientos en una moneda mapeada es masa 0.00. Exige la identidad de servicio
+        SERVICIO_GARANTIA (ADR-024). Contrato 1.0.0.
+      parameters:
+        - name: grupoId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: La masa por moneda mapeada (lista vacia si ninguna moneda tiene mapeo)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MasaDelGrupo' }
+        '403':
+          description: Sin la identidad de servicio SERVICIO_GARANTIA
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU67-23 SOLO_SERVICIO · defensa en profundidad: el caso de uso repite el chequeo de la ruta
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
   /contabilidad/grupos/{grupoId}/saldo-del-pozo:
     get:
       operationId: consultarSaldoDelPozo   # CU-132 de aportes · lectura de servicio (H3.S1.M5, regla 91.1.5)
@@ -1378,9 +1414,10 @@ paths:
       description: >-
         Lectura de SOLO servicio para `aportes` (SERVICIO_APORTES, ADR-024): el «confirmado» del pozo que se le informa a
         `entregas` sale del MAYOR y no de `monto_pagado` (regla 91.1.5: una sola fuente de verdad para el mismo numero).
-        El saldo es haber menos debe de la cuenta logica SALDO_GRUPOS en los asientos NO borrador del grupo (el contra-asiento de una reversa cuenta), en la moneda
-        pedida (nunca se suman monedas distintas, regla 91.1.2). Un grupo sin asientos devuelve 0.00. Una cuenta logica sin
-        codigo en el plan para esa moneda responde AP-CU24-02: no se inventa una cuenta.
+        El saldo es haber menos debe de la cuenta logica SALDO_GRUPOS en los asientos NO borrador del grupo (el
+        contra-asiento de una reversa cuenta), en la moneda pedida (nunca se suman monedas distintas, regla 91.1.2). Un
+        grupo sin asientos devuelve 0.00. Una cuenta logica sin codigo en el plan para esa moneda responde AP-CU24-02: no
+        se inventa una cuenta.
       parameters:
         - name: grupoId
           in: path
@@ -2397,6 +2434,10 @@ components:
         # comprometidoEnPozos: la parte del disponible afectada a aportes y pozos (deuda vigente
         # mas lo por aportar, segun aportes). AUSENTE cuando aportes no informa: el consumidor falla cerrado.
         comprometidoEnPozos: { $ref: '#/components/schemas/Dinero' }
+        # gastable (F1.L6.M06, DINERO-001): disponible menos comprometidoEnPozos, calculado AQUI desde el
+        # libro; el cliente lo muestra tal cual y no resta. AUSENTE cuando no hay comprometido que restar o
+        # cuando el libro es incoherente (comprometido mayor que el disponible): el cliente falla cerrado.
+        gastable: { $ref: '#/components/schemas/Dinero' }
     ListaMovimientosBilletera:
       type: object
       additionalProperties: false
@@ -2469,6 +2510,25 @@ components:
         codigo: { type: string, maxLength: 20 }
         tipo: { type: string, maxLength: 15 }
         saldo: { $ref: '#/components/schemas/Dinero' }
+    MasaDelGrupo:
+      type: object
+      additionalProperties: false
+      required: [grupoId, porMoneda]
+      properties:
+        grupoId: { type: string, format: uuid }
+        porMoneda:
+          type: array
+          maxItems: 4
+          items: { $ref: '#/components/schemas/MasaEnUnaMoneda' }
+    MasaEnUnaMoneda:
+      type: object
+      additionalProperties: false
+      required: [moneda, masa]
+      properties:
+        moneda: { type: string, enum: [BOB, USD] }
+        masa:
+          type: string
+          pattern: '^-?\d+\.\d{2}$'
     SaldoDelPozo:
       type: object
       additionalProperties: false

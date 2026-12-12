@@ -18,6 +18,9 @@ spring:
     bootstrap-servers: ${KAFKA_URL}
 
 aportaya:
+  # F1.L5.M09: Idempotency-Key persistida en respuesta_idempotente (filtro de plataforma). Sin esto la clave se descarta.
+  idempotencia:
+    persistida: true
   # Tableros (CU-98): relleno de indicadores al arrancar. 0 = no rellena (produccion); dev y TEST lo piden en el compose
   # para que el tablero tenga serie con la base sembrada. El diario corre siempre (aportaya.indicadores.cron).
   indicadores:
@@ -39,12 +42,17 @@ aportaya:
     jwks-uri: ${JWKS_URI}           # ADR-024: cada servicio valida la firma el mismo
   zona-horaria: America/La_Paz      # plazos habiles
   servicios:
+    # F1.L2.M14: true = el servicio NO ARRANCA sin su cuenta de servicio completa (se enciende en TEST y produccion).
+    # Supuesto a confirmar con Pablo: apagado por omision para no romper el arranque local sin identidad.
+    credencial-obligatoria: ${EXIGIR_CUENTA_DE_SERVICIO:false}
     # A quien se le pregunta. Un servicio no lee la base de otro (invariante 11):
     # pregunta por su contrato, y fuera de la transaccion (invariante 6).
     identidad: ${URL_IDENTIDAD:http://identidad:8080}
     # H4.S3.M4 (AMB-F3): la titularidad del documento vive en kyc (misma ruta y mismo contrato que tenia identidad).
     kyc: ${URL_KYC:http://kyc:8080}
     aportes: ${URL_APORTES:http://aportes:8080}        # afirma cuanto del pozo es caja confirmada
+    # F3.S8.M2: el registro central de parametros financieros (GET /tarifas/parametros/{codigo}/vigente).
+    tarifas: ${URL_TARIFAS:http://tarifas:8080}
     # Sin uso desde el retiro de la cesion de turnos (D-L2-1); se quitan con la contraccion, junto al compose generado.
     grupos: ${URL_GRUPOS:http://grupos:8080}
     nucleo-financiero: ${URL_NUCLEO_FINANCIERO:http://nucleo-financiero:8080}
@@ -58,22 +66,27 @@ aportaya:
     llave-cifrado-cuentas: ${ENTREGAS_LLAVE_CIFRADO_CUENTAS}
   # F3.L2.M01: entrega automatica al cobrarse el turno (consumidores de aportes.periodo_recaudado y
   # grupos.turnos_asignados + barrido de la saga). APAGADA por omision: los productores no existen todavia y el metodo
-  # de desembolso es DECISION_REQUIRED. Encendida sin metodo-desembolso, el proceso NO levanta (regla 90.3.4).
+  # de desembolso es DECISION_REQUIRED. Encendida sin metodo-desembolso ni proveedor-desembolso-id, el proceso NO levanta
+  # (regla 90.3.4). Desde H3.S2.M1 tambien autoriza y emite la orden de desembolso por sistema.
+  # D35 (Pablo, 2026-12-10): el desembolso es una transferencia interbancaria (ACH) a la cuenta verificada del beneficiario,
+  # ordenada por la entidad que administra el fideicomiso (Ley 393, arts. 371 y 373). En TEST: ACH_INTERBANCARIA simulado
+  # (`AchInterbancariaSimulada`, solo perfiles local/test), encendida por entorno. En produccion sigue APAGADA y, si alguien la
+  # enciende, el proceso NO levanta: no existe todavia un proveedor real (`GuardiaDelDesembolsoSimulado`).
   entrega-automatica:
-    habilitada: false
-    metodo-desembolso: ""
-    # H3.S2.M1: el proveedor de pago al que se emite la orden de desembolso (fila de aportes.proveedor_pago, una por entorno). Vacio =
-    # la orden no se emite y la entrega espera (la saga reintenta): no hay proveedor por omision.
-    proveedor-desembolso-id: ${ENTREGA_AUTOMATICA_PROVEEDOR_ID:}
+    habilitada: ${ENTREGAS_ENTREGA_AUTOMATICA_HABILITADA:false}
+    metodo-desembolso: ${ENTREGAS_METODO_DESEMBOLSO:}
+    # H3.S2.M1: el proveedor de pago (fila de aportes.proveedor_pago) al que el sistema le encarga la orden de desembolso
+    # tras el fondeo. DECISION_REQUIRED como el metodo: encendida sin un UUID valido, el proceso NO levanta (90.3.4).
+    proveedor-desembolso-id: ${ENTREGAS_PROVEEDOR_DESEMBOLSO_ID:}
     intervalo-del-barrido: PT1M     # cada cuanto se retoman las sagas que esperan
     espera-entre-intentos: PT5M     # cuanto se deja pasar entre dos intentos de la misma saga
     tanda: 50                       # sagas por barrido
   cuentas:
     # Diez destinos distintos para la misma persona son un patron, no una comodidad.
     maximo-por-usuario: 3
-    # Una cuenta recien verificada espera antes de poder recibir: es la ventana en la
-    # que el titular real alcanza a darse cuenta si alguien registro una que no es suya.
-    enfriamiento: PT24H
+    # El enfriamiento tras verificar una cuenta (la ventana en la que el titular real alcanza a darse cuenta si
+    # alguien registro una que no es suya) NO vive aca: es el parametro ENFRIAMIENTO_DE_CUENTA_DESTINO del registro
+    # central de tarifas (F3.S8.M2). Sin cargar, verificar y desembolsar fallan nombrandolo.
   incidencia-cuenta-destino:
     # SINTETICO (R10-18, a confirmar con operaciones): plazo para resolver una orden de desembolso RETENIDA porque su
     # cuenta destino dejo de estar apta con la orden en vuelo. Mismo valor que usa la correccion R10-14 generada.
@@ -96,6 +109,18 @@ aportaya:
         telefono: ${ENTREGAS_SERVICIO_TELEFONO:}
         clave: ${ENTREGAS_SERVICIO_CLAVE:}
         factor-totp-semilla: ${ENTREGAS_SERVICIO_TOTP_SEMILLA:}
+  # D35: el aviso FIRMADO del proveedor (CU-28) y el banco ACH simulado que lo manda en dev/TEST. Apagados por omision.
+  proveedor-desembolso:
+    habilitado: ${ENTREGAS_PROVEEDOR_DESEMBOLSO_HABILITADO:false}
+    secreto: ${ENTREGAS_PROVEEDOR_DESEMBOLSO_SECRETO:}
+    ach-simulado:
+      habilitado: ${ENTREGAS_ACH_SIMULADO_HABILITADO:false}
+      demora: PT30S        # cuanto tarda el banco simulado en contestar; la demora larga (111.11) es cuatro veces esto
+      intervalo: PT10S
+      # Importes que eligen el escenario del banco simulado (mismo convenio que ProveedorDeRetiroLocal): SINTETICOS.
+      importe-rechazo: 666.66
+      importe-demora: 111.11
+      importe-duplicado: 222.22
   desembolso:
     intentos-maximos: 3
     espera-entre-intentos: PT15M

@@ -7,10 +7,20 @@ import { cuentaEnCero, SaldoIncoherente, separarPosiciones, type SaldoConPosicio
  * pedido, como doble declarado, en tres niveles: correcto, límite e inválido.
  */
 const bs = (monto: string) => ({ monto, moneda: 'BOB' })
+// El doble del servidor: `nucleo-financiero` entrega `gastable` calculado desde el libro y lo omite si el
+// libro es incoherente (F1.L6.M06). El cliente no resta: esta función es del TEST, no del producto.
+const gastableDelServidor = (disponible: string, comprometido: string) => {
+  if (!/^-?\d+\.\d{2}$/.test(disponible) || !/^-?\d+\.\d{2}$/.test(comprometido)) return {}
+  const d = BigInt(disponible.replace('.', ''))
+  const c = BigInt(comprometido.replace('.', ''))
+  if (c > d || c < 0n || d < 0n) return {}
+  const t = (d - c).toString().padStart(3, '0')
+  return { gastable: bs(`${t.slice(0, -2)}.${t.slice(-2)}`) }
+}
 const saldo = (disponible: string, retenido: string, comprometido?: string): SaldoConPosiciones => ({
   disponible: bs(disponible),
   retenido: bs(retenido),
-  ...(comprometido !== undefined ? { comprometidoEnPozos: bs(comprometido) } : {}),
+  ...(comprometido !== undefined ? { comprometidoEnPozos: bs(comprometido), ...gastableDelServidor(disponible, comprometido) } : {}),
 })
 
 describe('separarPosiciones · correcto', () => {
@@ -72,6 +82,15 @@ describe('separarPosiciones · inválido (falla cerrada, nunca una cifra dudosa)
   it('monedas distintas en una misma cuenta no se suman', () => {
     expect(motivo({ disponible: bs('10.00'), retenido: { monto: '1.00', moneda: 'USD' } })).toBe('monedas-distintas')
     expect(motivo({ disponible: bs('10.00'), retenido: bs('1.00'), comprometidoEnPozos: { monto: '1.00', moneda: 'USD' } })).toBe('monedas-distintas')
+  })
+
+  it('F1.L6.M06: con comprometido pero sin gastable del servidor no se calcula en el navegador', () => {
+    expect(motivo({ disponible: bs('100.00'), retenido: bs('0.00'), comprometidoEnPozos: bs('30.00') })).toBe('gastable-ausente')
+  })
+
+  it('F1.L6.M06: el gastable informado se muestra tal cual, sin recalcularlo', () => {
+    const p = separarPosiciones({ disponible: bs('100.00'), retenido: bs('0.00'), comprometidoEnPozos: bs('30.00'), gastable: bs('70.00') })
+    expect(p.gastable).toBe('70.00')
   })
 
   it('un importe negativo no es un saldo válido', () => {

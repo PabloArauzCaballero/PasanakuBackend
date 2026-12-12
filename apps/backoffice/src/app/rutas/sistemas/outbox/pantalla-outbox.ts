@@ -28,7 +28,7 @@ import { textosSistemas } from '../textos'
       </ap-cabecera-de-pagina>
       @if (consultadoA(); as hora) { <p class="nota" role="status">Consultado a las {{ hora }} (hora de La Paz).</p> }
       <ap-cifras-de-sistemas etiqueta="Resumen del outbox" [cifras]="cifras()" [carga]="carga()" />
-      <ap-listado [titulo]="t.titulo" [columnas]="columnas" [listado]="listado" [carga]="carga()" ayudaDeBusqueda="Busca por servicio o estado." [exportables]="exportables" nombreDeRegistros="servicios" [textoVacio]="t.vacio" [explicacionVacio]="t.explicacionVacio" (reintentar)="outbox.reload()">
+      <ap-listado [exportable]="true" [titulo]="t.titulo" [columnas]="columnas" [listado]="listado" [carga]="carga()" ayudaDeBusqueda="Busca por servicio o estado." [exportables]="exportables" nombreDeRegistros="servicios" [textoVacio]="t.vacio" [explicacionVacio]="t.explicacionVacio" (reintentar)="outbox.reload()">
         <ng-template #celda let-f let-c="columna">
           @if (c.clave === 'estado') { <ap-chip-estado [tono]="f.tono">{{ f.estado }}</ap-chip-estado> } @else { {{ f[c.clave] }} }
         </ng-template>

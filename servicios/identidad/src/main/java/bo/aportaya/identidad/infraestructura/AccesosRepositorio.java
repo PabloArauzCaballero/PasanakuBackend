@@ -2,6 +2,7 @@ package bo.aportaya.identidad.infraestructura;
 
 import static bo.aportaya.identidad.generado.Tables.ASIGNACION_ROL;
 import static bo.aportaya.identidad.generado.Tables.BLOQUEO_CUENTA;
+import static bo.aportaya.identidad.generado.Tables.PAR_INCOMPATIBLE;
 import static bo.aportaya.identidad.generado.Tables.PERMISO;
 import static bo.aportaya.identidad.generado.Tables.ROL;
 import static bo.aportaya.identidad.generado.Tables.ROL_PERMISO;
@@ -10,6 +11,7 @@ import static bo.aportaya.identidad.generado.Tables.USUARIO;
 
 import bo.aportaya.identidad.dominio.MotivoDeRevocacion;
 import bo.aportaya.identidad.dominio.PermisosEfectivos.AsignacionVigente;
+import bo.aportaya.identidad.dominio.SegregacionDeFunciones.Par;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -35,6 +37,25 @@ public class AccesosRepositorio {
                 .where(ROL.ID.eq(rolId))
                 .and(ROL.RETIRADO_EN.isNull())
                 .fetchOptional(ROL.AMBITO);
+    }
+
+    /**
+     * Los pares de permisos incompatibles del catalogo (R-SEG-04, F1.L4.M11). Cada par sale con sus codigos en orden
+     * alfabetico (el orden por id de la tabla es arbitrario) y la lista en orden estable: el mensaje no depende de los UUID.
+     */
+    public List<Par> paresIncompatibles(DSLContext dsl) {
+        var a = PERMISO.as("pa");
+        var b = PERMISO.as("pb");
+        return dsl.select(a.CODIGO, b.CODIGO)
+                .from(PAR_INCOMPATIBLE)
+                .join(a)
+                .on(a.ID.eq(PAR_INCOMPATIBLE.PERMISO_A_ID))
+                .join(b)
+                .on(b.ID.eq(PAR_INCOMPATIBLE.PERMISO_B_ID))
+                .orderBy(a.CODIGO, b.CODIGO)
+                .fetch(r -> r.value1().compareTo(r.value2()) <= 0
+                        ? new Par(r.value1(), r.value2())
+                        : new Par(r.value2(), r.value1()));
     }
 
     public Set<String> permisosDelRol(DSLContext dsl, UUID rolId) {

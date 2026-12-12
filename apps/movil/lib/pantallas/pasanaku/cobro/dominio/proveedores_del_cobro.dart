@@ -46,6 +46,8 @@ final miCuentaDeCobroProvider =
 /// puede apagarla; encenderla la decide el servidor, que fuera de TEST responde 404.
 final validarCuentaDePruebaProvider =
     Provider<Future<CuentaDestino?> Function(String cuentaId)?>((ref) {
-      if (!ref.watch(pagosDePruebaProvider)) return null;
+      if (!pagosDePruebaCompilados || !ref.watch(pagosDePruebaProvider)) {
+        return null;
+      }
       return ref.watch(puertoDelCobroProvider).validarDePrueba;
     });

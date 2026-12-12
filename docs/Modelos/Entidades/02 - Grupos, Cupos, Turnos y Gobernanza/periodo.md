@@ -29,7 +29,6 @@ append_only: false
 | `fecha_entrega_prevista` | DATE | — | no | — |
 | `estado` | VARCHAR(15) | IDX | no | CK, IDX |
 | `monto_objetivo` | DECIMAL(14,2) | — | no | — |
-| `monto_recaudado` | DECIMAL(14,2) | — | no | — |
 | `cupos_morosos` | SMALLINT | — | no | — |
 
 ## Claves foráneas salientes
@@ -43,7 +42,6 @@ append_only: false
 | Entidad | Columna | Módulo | Relación |
 | --- | --- | :-: | --- |
 | [[cobertura_incumplimiento]] | `periodo_id` | ↗ 08 | [[cobertura_incumplimiento.periodo_id → periodo]] |
-| [[cobertura_respaldo]] | `periodo_id` | ↗ 08 | [[cobertura_respaldo.periodo_id → periodo]] |
 | [[entrega_fondo]] | `periodo_id` | ↗ 04 | [[entrega_fondo.periodo_id → periodo]] |
 | [[metrica_grupo]] | `periodo_id` | ↗ 06 | [[metrica_grupo.periodo_id → periodo]] |
 | [[obligacion_aporte]] | `periodo_id` | ↗ 03 | [[obligacion_aporte.periodo_id → periodo]] |
@@ -52,7 +50,7 @@ append_only: false
 
 ## Entidades vecinas
 
-[[cobertura_incumplimiento]] · [[cobertura_respaldo]] · [[entrega_fondo]] · [[grupo]] · [[metrica_grupo]] · [[obligacion_aporte]] · [[registro_incumplimiento]] · [[turno]]
+[[cobertura_incumplimiento]] · [[entrega_fondo]] · [[grupo]] · [[metrica_grupo]] · [[obligacion_aporte]] · [[registro_incumplimiento]] · [[turno]]
 
 ## Ver también
 

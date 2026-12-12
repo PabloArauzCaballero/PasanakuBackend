@@ -62,6 +62,9 @@ final class MapeoDeBilletera {
         if (salida.comprometidoEnPozos() != null) {
             respuesta.setComprometidoEnPozos(dinero(salida.comprometidoEnPozos()));
         }
+        if (salida.gastable() != null) {
+            respuesta.setGastable(dinero(salida.gastable()));
+        }
         return respuesta;
     }
 

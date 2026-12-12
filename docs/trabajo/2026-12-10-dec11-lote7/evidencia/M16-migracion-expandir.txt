@@ -1,0 +1,10 @@
+== base EXISTENTE (3 avisos sinteticos en tabla comun) -> aplicar.sql nuevo, 1.a corrida (ver /tmp/aplicar_nuevo.log) y 2.a corrida
+ NOTICE:  M16 expand: webhook_pasarela apartada como webhook_pasarela_previa (3 filas, ninguna borrada)
+ NOTICE:  M16 migrate: origen=3 destino_antes=0 copiadas=3 destino_despues=3 faltan=0
+ NOTICE:  M16 migrate: webhook_clave=3 avisos_sin_clave=0
+-- 2.a corrida:
+ NOTICE:  M16 migrate: origen=3 destino_antes=3 copiadas=0 destino_despues=3 faltan=0
+ NOTICE:  M16 migrate: webhook_clave=3 avisos_sin_clave=0
+== base NUEVA: 1.a y 2.a corrida sin M16 (sin previa)
+/tmp/ap_t.log:0
+/tmp/ap_t2.log:0

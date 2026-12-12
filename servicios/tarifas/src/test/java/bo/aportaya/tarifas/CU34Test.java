@@ -136,9 +136,7 @@ class CU34Test extends BaseDeTarifas {
                         "ENTREGA_FONDO",
                         UUID.randomUUID(),
                         bob("10000.00"),
-                        Optional.of(grupo),
-                        Optional.empty(),
-                        Optional.empty()),
+                        Optional.of(grupo)),
                 b.ctx()));
 
         // Manda el snapshot, no el tarifario nuevo: perder el precio pactado a mitad

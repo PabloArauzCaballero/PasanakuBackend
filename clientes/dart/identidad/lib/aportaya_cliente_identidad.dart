@@ -79,6 +79,7 @@ export 'package:aportaya_cliente_identidad/src/model/fecha_expiracion_documento.
 export 'package:aportaya_cliente_identidad/src/model/ficha_de_participante.dart';
 export 'package:aportaya_cliente_identidad/src/model/fila_de_acceso.dart';
 export 'package:aportaya_cliente_identidad/src/model/hito_de_medida.dart';
+export 'package:aportaya_cliente_identidad/src/model/ligadura_de_retiro.dart';
 export 'package:aportaya_cliente_identidad/src/model/limite_aplicable.dart';
 export 'package:aportaya_cliente_identidad/src/model/medida_vigente.dart';
 export 'package:aportaya_cliente_identidad/src/model/mi_perfil.dart';

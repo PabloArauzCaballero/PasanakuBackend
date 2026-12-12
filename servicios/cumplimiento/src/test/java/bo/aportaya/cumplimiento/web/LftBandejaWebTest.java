@@ -190,7 +190,7 @@ class LftBandejaWebTest {
     @Test
     @DisplayName("200: la ficha trae la alerta de origen y el titular ENMASCARADO, nunca en claro")
     void ficha() throws Exception {
-        when(bandejas.ficha(eq(CASO), any()))
+        when(bandejas.ficha(eq(CASO), any(), any()))
                 .thenReturn(new ConsultarBandejasLft.Ficha(
                         CASO,
                         "LFT-2026-0001",
@@ -228,7 +228,7 @@ class LftBandejaWebTest {
     @Test
     @DisplayName("200: un caso que no nacio de una alerta devuelve alertaDeOrigen nula, no un hueco inventado")
     void fichaSinAlerta() throws Exception {
-        when(bandejas.ficha(eq(CASO), any()))
+        when(bandejas.ficha(eq(CASO), any(), any()))
                 .thenReturn(new ConsultarBandejasLft.Ficha(
                         CASO,
                         "LFT-2026-0002",
@@ -260,7 +260,7 @@ class LftBandejaWebTest {
         mvc.perform(get("/cumplimiento/casos/{casoId}", CASO)).andExpect(status().isUnauthorized());
         verifyNoInteractions(bandejas);
 
-        when(bandejas.ficha(eq(ALERTA), any()))
+        when(bandejas.ficha(eq(ALERTA), any(), any()))
                 .thenThrow(new ErrorDeNegocio(CodigoError.de(44, 6), "Ese caso no existe."));
         mvc.perform(get("/cumplimiento/casos/{casoId}", ALERTA)
                         .with(Sesiones.como("OFICIAL_CUMPLIMIENTO", "CUMPLIMIENTO_CASOS")))

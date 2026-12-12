@@ -255,6 +255,14 @@ public class TarifasController implements TarifasApi {
         return ResponseEntity.ok(parametros.catalogo());
     }
 
+    // F3.S8.M2: lectura entre servicios, solo con identidad de SERVICIO (regla 98.6): ninguna persona la abre.
+    @Override
+    @Permiso("SERVICIO_GARANTIA")
+    @PermisoAlternativo({"SERVICIO_ENTREGAS"})
+    public ResponseEntity<List<VersionDeParametro>> consultarParametroVigente(String codigo) {
+        return ResponseEntity.ok(parametros.vigentes(codigo));
+    }
+
     @Override
     @Permiso("TARIFARIO_ADMINISTRAR")
     public ResponseEntity<List<VersionDeParametro>> listarVersionesDeParametro(String codigo) {

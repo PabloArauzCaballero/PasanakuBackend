@@ -1,6 +1,8 @@
 package bo.aportaya.entregas.infraestructura;
 
 import bo.aportaya.entregas.dominio.puertos.TitularDeLaBilletera;
+import bo.aportaya.plataforma.web.clientes.ClienteConCircuito;
+import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
 import bo.aportaya.plataforma.web.clientes.CredencialDeServicio;
 import java.util.Map;
 import java.util.UUID;
@@ -88,8 +90,18 @@ public class TitularPorHttp implements TitularDeLaBilletera {
                     .body(Map.of("nombreCompleto", nombreDeclarado, "documento", documentoDeclarado))
                     .retrieve()
                     .body(Veredicto.class));
-            return respuesta != null && respuesta.coincide();
+            boolean coincide = respuesta != null && respuesta.coincide();
+            if (!coincide) {
+                // Solo el veredicto (si/no), nunca el nombre ni el documento declarados.
+                BITACORA.info(
+                        "verificar titularidad: kyc contesto {}", respuesta == null ? "sin cuerpo" : "no coincide");
+            }
+            return coincide;
         } catch (RuntimeException noSePudo) {
+            // Falla cerrado, pero deja rastro del tipo de fallo (nunca del cuerpo, que lleva nombre y documento).
+            BITACORA.warn(
+                    "verificar titularidad: kyc no contesto ({}): no coincide",
+                    noSePudo.getClass().getSimpleName());
             return false;
         }
     }

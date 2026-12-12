@@ -55,6 +55,6 @@ Ninguna fila sin tocar. Solo quedan abiertas filas A MEDIAS con las cuatro respu
 ## Decisiones y ambigüedades (supuestos «a confirmar con Pablo»)
 - A1: PEP en dos operaciones, estado `PENDIENTE_2DA` (≤15 caracteres: la columna es VARCHAR(15)), cumplimiento 2.0.0 sin convivencia (ningún cliente real enviaba los campos).
 - A2: quórum de CU-47 derivado del acta guardada; la no objeción falla cerrado hasta definir quién la registra (Pablo / Cumplimiento).
-- A3: retiro sin doble aprobación, según ADR-055, P-09 y D5; controles que quedan: cuenta verificada, enfriamiento, límites por ventana, step-up, bloqueos.
+- A3 (F2.L4.M01, **confirmado por Pablo 2026-12-10**): retiro sin doble aprobación, según ADR-055, P-09 y D5; controles que quedan: cuenta verificada, enfriamiento, límites por ventana, step-up, bloqueos.
 - A4: no se agregó regla «el analista no eleva su propia diligencia»; confirmar con Cumplimiento.
 - L6: `script-src 'unsafe-inline'` en la CSP del SSR por el script de `withEventReplay()`; CSP de `nginx.conf` igualada a la desplegada.

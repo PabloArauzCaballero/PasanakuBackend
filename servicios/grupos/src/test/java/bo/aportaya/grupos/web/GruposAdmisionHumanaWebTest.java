@@ -131,10 +131,10 @@ class GruposAdmisionHumanaWebTest {
     }
 
     @Test
-    @DisplayName("ENCENDIDO · sin permiso sigue siendo 403 y sin sesion 401: el interruptor no abre nada")
+    @DisplayName("ENCENDIDO · un rol ajeno sigue siendo 403 y sin sesion 401: el interruptor no abre nada")
     void laGuardiaSigueIgual() throws Exception {
         mvc.perform(post("/grupos/solicitudes/{id}/decision", SOLICITUD)
-                        .with(Sesiones.como("PARTICIPANTE"))
+                        .with(Sesiones.como("SOPORTE"))
                         .header("Idempotency-Key", UUID.randomUUID().toString())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"decision\":\"ACEPTAR\"}"))

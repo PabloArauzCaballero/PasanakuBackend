@@ -174,4 +174,18 @@ class ExcepcionesDelGrupoPactoWebTest {
                 .andExpect(status().isBadRequest());
         verifyNoInteractions(excepciones);
     }
+
+    @Test
+    @DisplayName(
+            "el token de servicio tal como lo emite identidad (rol BACKOFFICE, servicio en permisos) llega como SERVICIO_TRANSPARENCIA")
+    void elTokenRealDelServicioLlegaConSuRol() throws Exception {
+        UUID id = UUID.randomUUID();
+        mvc.perform(get("/aportes/grupos/{grupoId}/excepciones-de-conciliacion", id)
+                .param("desde", "2026-12-01T00:00:00Z")
+                .param("hasta", "2026-12-31T00:00:00Z")
+                .with(Sesiones.comoServicio("SERVICIO_TRANSPARENCIA")));
+        var ctx = org.mockito.ArgumentCaptor.forClass(bo.aportaya.plataforma.dominio.ContextoSesion.class);
+        org.mockito.Mockito.verify(excepciones).abiertas(eq(id), any(), any(), ctx.capture());
+        assertThat(ctx.getValue().rol()).isEqualTo("SERVICIO_TRANSPARENCIA");
+    }
 }

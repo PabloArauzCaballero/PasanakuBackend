@@ -91,6 +91,9 @@ class CotizadorResilienciaTest {
         registro.add("aportaya.jwt.jwks-uri", () -> "http://identidad:8080/.well-known/jwks.json");
         registro.add("SEGURIDAD_PIMIENTA", () -> "pimienta-de-prueba");
         registro.add("CUENTA_PUENTE_CUSTODIA", () -> "00000000-0000-0000-0000-0000000000c0");
+        // SINTETICO (decision C, 2026-12-10): el saldo maximo real lo da Pablo y todavia no lo dio (regla 97.5.4).
+        registro.add("SALDO_MAXIMO_BILLETERA_BOB", () -> "1000000.00");
+        registro.add("SALDO_MAXIMO_BILLETERA_USD", () -> "150000.00");
         registro.add("QR_INTERNO_CLAVE", () -> "clave-de-prueba-de-los-qr-internos-0001");
         registro.add("aportaya.servicios.tarifas", () -> "http://127.0.0.1:" + puerto());
     }

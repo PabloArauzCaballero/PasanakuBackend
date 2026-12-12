@@ -14,7 +14,7 @@ import 'package:aportaya_diseno/organismos/pantalla_con_cabecera.dart';
 
 import '../../dominio/cu09_baja_propia.dart';
 import '../../proveedores/idempotencia.dart';
-import 'textos.dart';
+import 'textos_del_perfil.dart';
 import 'textos_de_tramites.dart';
 
 /// CU-09 — solicitar la baja. Confirmación explícita y sin ambigüedad: el botón de
@@ -64,13 +64,13 @@ class _PantallaDeBajaState extends ConsumerState<PantallaDeBaja> {
     HojaDeConfirmacion.mostrar<void>(
       context,
       hoja: HojaDeConfirmacion(
-        titulo: TextosIdentidad.tituloBaja,
+        titulo: TextosPerfil.tituloBaja,
         detalle: const Alerta(
           titulo: TextosDeTramites.bajaConsecuencia,
           detalle: TextosDeTramites.bajaCondicion,
           tono: Tono.aviso,
         ),
-        textoConfirmar: TextosIdentidad.confirmarBaja,
+        textoConfirmar: TextosPerfil.confirmarBaja,
         peligro: true,
         onConfirmar: () {
           Navigator.of(context).pop();
@@ -86,7 +86,7 @@ class _PantallaDeBajaState extends ConsumerState<PantallaDeBaja> {
     return Scaffold(
       // Cabecera grande que se compacta al desplazar (ADR-053, H4.S2.M6).
       body: PantallaConCabecera(
-        titulo: TextosIdentidad.tituloBaja,
+        titulo: TextosPerfil.tituloBaja,
         cuerpo: SafeArea(
           top: false,
           // Sin desplazamiento propio, la cabecera no se compactaría y el botón

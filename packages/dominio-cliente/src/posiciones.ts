@@ -11,8 +11,8 @@
  *   - `comprometidoEnPozos`  PARTE del disponible afectada a aportes y pozos de grupos;
  *   - `retenido`             lo apartado por una operación en curso (aparte del disponible).
  *
- * De ahí sale lo único que es gastable de verdad: `disponible − comprometidoEnPozos`, nunca negativo
- * (la misma regla que `SaldoDelTitular.invertible()`), y un total que reconcilia por construcción:
+ * Lo gastable (`disponible − comprometidoEnPozos`, nunca negativo) lo calcula `nucleo-financiero` desde el
+ * mayor y llega en `gastable` (F1.L6.M06): acá solo se valida y se muestra, no se resta. Reconcilia así:
  *
  *   gastable + comprometido + retenido = disponible + retenido = total de la cuenta.
  *
@@ -31,6 +31,8 @@ export type SaldoConPosiciones = {
   readonly disponible: ImporteDelSaldo
   readonly retenido: ImporteDelSaldo
   readonly comprometidoEnPozos?: ImporteDelSaldo
+  /** F1.L6.M06: lo gastable lo calcula el servidor desde el libro; el cliente NO lo deduce. */
+  readonly gastable?: ImporteDelSaldo
   readonly alCorteDe?: string
 }
 
@@ -51,7 +53,7 @@ export type PosicionesDeSaldo = {
   readonly advertencias: readonly AdvertenciaDePosicion[]
 }
 
-export type MotivoDeSaldoIncoherente = 'importe-fuera-de-contrato' | 'importe-negativo' | 'monedas-distintas' | 'comprometido-excede-disponible'
+export type MotivoDeSaldoIncoherente = 'importe-fuera-de-contrato' | 'importe-negativo' | 'monedas-distintas' | 'comprometido-excede-disponible' | 'gastable-ausente'
 
 /** El saldo recibido no se puede explicar: la pantalla falla cerrada en vez de mostrar una cifra dudosa. */
 export class SaldoIncoherente extends Error {
@@ -77,7 +79,7 @@ function aCadena(c: bigint): string {
 
 export function separarPosiciones(saldo: SaldoConPosiciones): PosicionesDeSaldo {
   const moneda = saldo.disponible.moneda
-  const importes = [saldo.disponible, saldo.retenido, ...(saldo.comprometidoEnPozos ? [saldo.comprometidoEnPozos] : [])]
+  const importes = [saldo.disponible, saldo.retenido, ...(saldo.comprometidoEnPozos ? [saldo.comprometidoEnPozos] : []), ...(saldo.gastable ? [saldo.gastable] : [])]
   if (importes.some((i) => i.moneda !== moneda)) {
     throw new SaldoIncoherente('monedas-distintas', 'las cifras de una misma cuenta vienen en monedas distintas y no se suman')
   }
@@ -93,12 +95,20 @@ export function separarPosiciones(saldo: SaldoConPosiciones): PosicionesDeSaldo 
   if (informado > disponible) {
     throw new SaldoIncoherente('comprometido-excede-disponible', 'lo comprometido en pozos supera el disponible: se revisa la conciliación, no se recorta')
   }
-  const comprometido = informado
+  // F1.L6.M06: la resta ya no vive acá. El servidor entrega `gastable` desde el libro; sin él (ausente
+  // cuando el libro es incoherente) no hay cifra que mostrar: falla cerrado.
+  if (!saldo.gastable) {
+    throw new SaldoIncoherente('gastable-ausente', 'el servidor no informó lo gastable: no se calcula en el navegador')
+  }
+  const gastable = centavos(saldo.gastable, 'gastable')
+  if (gastable > disponible) {
+    throw new SaldoIncoherente('importe-fuera-de-contrato', 'lo gastable supera el disponible')
+  }
   return {
     moneda,
     disponible: aCadena(disponible),
-    gastable: aCadena(disponible - comprometido),
-    comprometidoEnPozos: aCadena(comprometido),
+    gastable: aCadena(gastable),
+    comprometidoEnPozos: aCadena(informado),
     retenido: aCadena(retenido),
     totalDeLaCuenta: total,
     separado: true,

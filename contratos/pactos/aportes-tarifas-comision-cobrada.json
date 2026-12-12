@@ -1,0 +1,40 @@
+{
+  "productor": "aportes",
+  "consumidor": "tarifas",
+  "version": 1,
+  "descripcion": "H3.S8.M3 (D21, Pablo, a confirmar): la comision de Pasanaku viaja en el MISMO QR que la cuota, como linea aparte, y nunca sale del pozo. Cuando la pasarela confirma por webhook firmado el TOTAL de una orden de cobro con comision mayor que cero, aportes acredita a la obligacion SOLO la cuota (aportes.aporte_cobrado) y, en la MISMA transaccion, deja en su outbox aportes.comision_de_orden_cobrada. Productor: AcreditacionDeOrdenDeCobro (aportes). Consumidor: DevengarComisionDeOrdenCobrada (tarifas) via ConsumidorDeComisionDeOrdenCobradaKafka: devenga la comision contra la cotizacion que la persona vio (CU-31, que propone el asiento D 1.2.01 / H 4.1 / H 2.2.01 y lo registra nucleo-financiero una sola vez) y anota el cobro. Lo comparten dos pruebas: AvisoDeComisionCobradaContratoTest (aportes, el productor emite al menos estos campos) y ConsumidorDeComisionDeOrdenCobradaKafkaTest (tarifas, el consumidor lee este ejemplo). NO existe todavia una prueba contra Kafka y los dos procesos reales juntos.",
+  "topico": "aportaya.aportes.comision_de_orden_cobrada",
+  "tipo": "aportes.comision_de_orden_cobrada",
+  "agregado": "orden_cobro",
+  "cabeceras": ["event_id", "correlation_id"],
+  "campos": {
+    "ordenId": "uuid de aportes.orden_cobro (clave del mensaje: agregado_id; el devengo lleva la clave orden:<ordenId>:comision)",
+    "obligacionId": "uuid de la obligacion cuya cuota se pago",
+    "pagoId": "uuid del pago de aportes que acredito la cuota (referencia PAGO del devengo)",
+    "grupoId": "uuid del grupo (si tiene tarifa congelada manda el snapshot)",
+    "usuarioId": "uuid de quien paga: el obligado al cobro de la comision",
+    "cotizacionId": "uuid de la cotizacion de tarifas que fijo la comision; tarifas la lee de SU base",
+    "monto": "cadena decimal con dos decimales: la linea de comision (comision + impuesto); positiva o el consumidor rechaza; tiene que ser EXACTAMENTE el monto_total de la cotizacion",
+    "moneda": "ISO-4217 del monto",
+    "cobradoEn": "ISO-8601 con zona, UTC: el instante del pago; la cotizacion tiene que haber estado vigente en ese instante"
+  },
+  "consumidorExige": ["ordenId", "pagoId", "grupoId", "usuarioId", "cotizacionId", "monto", "moneda", "cobradoEn"],
+  "ejemplo": {
+    "ordenId": "c8300000-0000-4000-8000-000000000001",
+    "obligacionId": "c8300000-0000-4000-8000-000000000002",
+    "pagoId": "c8300000-0000-4000-8000-000000000003",
+    "grupoId": "c8300000-0000-4000-8000-000000000004",
+    "usuarioId": "c8300000-0000-4000-8000-000000000005",
+    "cotizacionId": "c8300000-0000-4000-8000-000000000006",
+    "monto": "12.50",
+    "moneda": "BOB",
+    "cobradoEn": "2026-12-10T12:01:00Z"
+  },
+  "garantias": [
+    "aportes emite el aviso UNA vez por orden pagada (el webhook repetido o un segundo evento sobre la orden ya pagada no emiten otro)",
+    "con comision cero (tarifario gratuito) no hay aviso",
+    "tarifas devenga UNA vez por orden aunque lleguen dos eventos distintos (clave orden:<ordenId>:comision) y marca el evento consumido en la misma transaccion",
+    "el importe del evento no se fia: tarifas lo compara con el de la cotizacion y rechaza si difiere",
+    "la comision no entra al pozo: aportes.aporte_cobrado lleva solo la cuota"
+  ]
+}

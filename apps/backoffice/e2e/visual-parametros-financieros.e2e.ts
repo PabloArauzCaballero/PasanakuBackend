@@ -24,7 +24,12 @@ const HISTORIAL = [PROPUESTA, VERSION, { ...VERSION, id: 'v-0', valor: '4.000000
 const NOMBRES = [{ usuarioId: PROPUSO, nombre: 'Carla Gutiérrez Rojas' }, { usuarioId: APROBO, nombre: 'Luis Fernando Mamani Choque' }]
 type Respuesta = { status: number; json: unknown }
 
-async function abrir(page: Page, catalogo: Respuesta = { status: 200, json: PARAMETROS }, nombres: Respuesta = { status: 200, json: NOMBRES }): Promise<void> {
+// Grupos sintéticos (GET /grupos/backoffice): por iniciar reciben el cambio; en curso conservan lo congelado.
+const grupo = (n: number, estado: string, fechaInicio: string | null) => ({ grupoId: `a0000000-0000-4000-8000-00000000000${n}`, codigo: `GRP-00${n}`, nombre: `Grupo sintético ${n}`, estado, montoAporte: '100.00', moneda: 'BOB', periodicidad: 'MENSUAL', cuposTotales: 10, cuposOcupados: n + 2, fechaInicio })
+const GRUPOS = [grupo(1, 'ABIERTO_A_INSCRIPCION', '2027-01-15'), grupo(2, 'BORRADOR', null), grupo(3, 'EN_CURSO', '2026-10-01'), grupo(4, 'FINALIZADO', '2026-03-01')]
+
+async function abrir(page: Page, catalogo: Respuesta = { status: 200, json: PARAMETROS }, nombres: Respuesta = { status: 200, json: NOMBRES }, grupos: Respuesta = { status: 200, json: GRUPOS }): Promise<void> {
+  await page.route('**/grupos/backoffice**', (route) => route.fulfill(grupos))
   await page.route('**/usuarios-internos/nombres', (route) => route.fulfill(nombres))
   await page.route(BASE, (route) => route.fulfill(catalogo))
   await page.route(`${BASE}/DIAS_DE_GRACIA/versiones`, (route) => route.fulfill({ status: 200, json: HISTORIAL }))
@@ -179,4 +184,86 @@ test('parámetros CU-132 — si identidad no responde, «Operador no disponible�
   await expect(page.getByText('5.000000')).toBeVisible()
   await expect(page.getByText('detalle interno')).toHaveCount(0)
   await page.screenshot({ path: `${NOMBRE_OPERADOR}/parametros-nombre-no-disponible.escritorio.light.png`, fullPage: true, animations: 'disabled' })
+})
+
+// ---- F3.S8.M4 · «qué grupos afecta»: datos en 3 viewports × 2 temas y los demás estados ----
+const GRUPOS_VISTA = '../../.playwright/backoffice/visual/parametros/grupos'
+
+for (const viewport of VIEWPORTS) {
+  for (const tema of TEMAS) {
+    test(`parámetros — qué grupos afecta, datos ${viewport.nombre} × ${tema}`, async ({ page }) => {
+      const errores: string[] = []
+      page.on('console', (m) => { if (m.type() === 'error') errores.push(m.text()) })
+      page.on('pageerror', (e) => errores.push(e.message))
+      await page.setViewportSize({ width: viewport.width, height: viewport.height })
+      await page.emulateMedia({ colorScheme: tema })
+      await abrir(page)
+      const region = page.getByRole('region', { name: 'Qué grupos afecta un cambio' })
+      await expect(region.getByText('2 grupos recibirían el cambio · 1 grupo conserva lo congelado')).toBeVisible()
+      await expect(region.getByRole('list', { name: 'Grupos que recibirían el cambio' }).getByRole('listitem')).toHaveCount(2)
+      await expect(region.getByRole('list', { name: 'Grupos que conservan lo congelado' }).getByRole('listitem')).toHaveCount(1)
+      await expect(region.getByText('1 grupo terminado no cuenta.')).toBeVisible()
+      await region.scrollIntoViewIfNeeded()
+      await region.screenshot({ path: `${GRUPOS_VISTA}/datos.${viewport.nombre}.${tema}.png`, animations: 'disabled' })
+      const desborde = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+      expect(desborde, `${viewport.nombre} ${tema}: sin desborde horizontal`).toBeLessThanOrEqual(0)
+      expect(errores, 'consola sin errores').toEqual([])
+    })
+  }
+}
+
+test('parámetros — qué grupos afecta, vacío orienta (móvil claro)', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await abrir(page, undefined, undefined, { status: 200, json: [] })
+  const region = page.getByRole('region', { name: 'Qué grupos afecta un cambio' })
+  await expect(region.getByText('Todavía no hay grupos en la plataforma.')).toBeVisible()
+  await expect(region.getByText('Cuando una persona organizadora cree el primero')).toBeVisible()
+  await region.screenshot({ path: `${GRUPOS_VISTA}/vacio.movil.light.png`, animations: 'disabled' })
+})
+
+test('parámetros — qué grupos afecta, ninguno por iniciar (tablet oscuro)', async ({ page }) => {
+  await page.setViewportSize({ width: 834, height: 1194 })
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await abrir(page, undefined, undefined, { status: 200, json: [grupo(3, 'EN_CURSO', '2026-10-01')] })
+  const region = page.getByRole('region', { name: 'Qué grupos afecta un cambio' })
+  await expect(region.getByText('Ningún grupo está por iniciar: un cambio aprobado hoy no afecta a nadie todavía.')).toBeVisible()
+  await region.screenshot({ path: `${GRUPOS_VISTA}/ninguno-por-iniciar.tablet.dark.png`, animations: 'disabled' })
+})
+
+test('parámetros — qué grupos afecta, cargando con nombre accesible (escritorio claro)', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  let liberar!: () => void
+  const espera = new Promise<void>((resolver) => { liberar = resolver })
+  await page.route('**/grupos/backoffice**', async (route) => { await espera; await route.fulfill({ status: 200, json: GRUPOS }) })
+  await page.route('**/usuarios-internos/nombres', (route) => route.fulfill({ status: 200, json: NOMBRES }))
+  await page.route(BASE, (route) => route.fulfill({ status: 200, json: PARAMETROS }))
+  await iniciarSesionDePrueba(page, ['TARIFARIO_ADMINISTRAR'])
+  await navegarSinRecargar(page, '/configuracion/parametros-financieros')
+  const region = page.getByRole('region', { name: 'Qué grupos afecta un cambio' })
+  await expect(region.getByRole('status', { name: 'Cargando los grupos que afecta un cambio…' })).toBeVisible()
+  await region.screenshot({ path: `${GRUPOS_VISTA}/cargando.escritorio.light.png`, animations: 'disabled' })
+  liberar()
+  await expect(region.getByText('2 grupos recibirían el cambio')).toBeVisible()
+})
+
+test('parámetros — qué grupos afecta, error accionable sin el detalle del backend (escritorio oscuro)', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await abrir(page, undefined, undefined, { status: 503, json: { codigo: 'X', mensaje: 'detalle interno', trazaId: 'traza-e2e' } })
+  const region = page.getByRole('region', { name: 'Qué grupos afecta un cambio' })
+  await expect(region.getByText('No se pudo cargar la lista de grupos.')).toBeVisible()
+  await expect(region.getByRole('button', { name: 'Volver a intentar' })).toBeVisible()
+  await expect(page.getByText('detalle interno')).toHaveCount(0)
+  await region.screenshot({ path: `${GRUPOS_VISTA}/error.escritorio.dark.png`, animations: 'disabled' })
+})
+
+test('parámetros — qué grupos afecta, sin permiso lo dice y el resto de la pantalla sigue (tablet claro)', async ({ page }) => {
+  await page.setViewportSize({ width: 834, height: 1194 })
+  await abrir(page, undefined, undefined, { status: 403, json: { codigo: 'X', mensaje: 'detalle interno' } })
+  const region = page.getByRole('region', { name: 'Qué grupos afecta un cambio' })
+  await expect(region.getByText('Tu rol no puede ver los grupos.')).toBeVisible()
+  await expect(region.getByText('ADMIN_PLATAFORMA o AUDITORIA_LEER')).toBeVisible()
+  await expect(page.getByText('5.000000')).toBeVisible()
+  await expect(page.getByText('detalle interno')).toHaveCount(0)
+  await region.screenshot({ path: `${GRUPOS_VISTA}/sin-permiso.tablet.light.png`, animations: 'disabled' })
 })

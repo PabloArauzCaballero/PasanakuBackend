@@ -28,8 +28,8 @@
     "rechazo": {
       "estado": 404,
       "cuerpo": {
-        "codigo": "AP-CU21-01",
-        "mensaje": "Obligacion no vigente",
+        "codigo": "AP-CU21-07",
+        "mensaje": "No verificable",
         "detalle": {},
         "trazaId": "traza-consultarMiPagoAutomatico-rechazo"
       }

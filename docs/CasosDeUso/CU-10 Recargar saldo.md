@@ -59,7 +59,7 @@ normas: [BCB RD 079/2022, UIF art. 52 inc. i, encaje 100%]
 | 3c | La orden expiró | `estado='EXPIRADA'`; si el dinero igual llegó, va a `SUSPENSO_NO_IDENTIFICADO` y se investiga |
 | 4a | Falla a mitad de la escritura | La transacción entera revierte: no existe saldo sin contrapartida |
 | 5a | Supera el umbral de la UIF | La acreditación **no se bloquea**, pero se exige el formulario y queda registrado |
-| — | El pago excede `SALDO_MAXIMO` del nivel | Se acredita hasta el tope o se rechaza según política, y se ofrece [[CU-02 Elevar nivel de debida diligencia]] |
+| — | La recarga dejaría el saldo por encima del máximo de la billetera | **Decisión C de Pablo (2026-12-10): se RECHAZA antes de cobrar** (`SALDO_MAXIMO_ALCANZADO`, `AP-CU10-02`, 422), sin acreditación parcial ni orden ni cobro; cuentan el disponible, lo retenido y lo que ya prometen otras órdenes pendientes y vigentes. El máximo es el parámetro `SALDO_MAXIMO_BILLETERA_<MONEDA>`: **el VALOR lo da Pablo y todavía no lo dio** (sin valor por defecto: sin él el servicio no arranca, regla 97.5.4). Se ofrece [[CU-02 Elevar nivel de debida diligencia]] |
 
 ## Postcondiciones
 
@@ -97,7 +97,7 @@ export const ErroresCU10 = {
 | Error | Cuándo se devuelve |
 | --- | --- |
 | `LIMITE_EXCEDIDO` | Supera el techo del nivel de diligencia (R-LIM-01) |
-| `SALDO_MAXIMO_ALCANZADO` | El saldo resultante excede el máximo del nivel |
+| `SALDO_MAXIMO_ALCANZADO` | `AP-CU10-02` · el saldo resultante (con lo ya prometido por órdenes pendientes) excede el máximo de la billetera: se rechaza al solicitar, antes de cobrar |
 | `INSTRUMENTO_NO_VERIFICADO` | El medio de fondeo no está verificado |
 | `CUENTA_NO_OPERATIVA` | La cuenta está congelada o cerrada |
 | `ORDEN_EXPIRADA` | Se intentó acreditar sobre una orden vencida |
@@ -380,6 +380,10 @@ Entonces hay una discrepancia y no se acredita
 Dado un cobro que pasa el límite de recarga del periodo
 Cuando corre la consulta
 Entonces no se acredita, el saldo queda y la corrida sigue
+
+Dada una recarga que dejaría el saldo por encima del máximo
+Cuando se solicita
+Entonces se rechaza AP-CU10-02 ANTES de cobrar: sin orden, sin pedirle nada al banco y sin acreditación parcial
 
 Dado un banco que rechaza la recarga
 Cuando corre la consulta

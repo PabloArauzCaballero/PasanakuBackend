@@ -7,7 +7,7 @@
 ## Alcance
 - IN: filas A MEDIAS/TODO/BLOQUEADO de: 10-24-backoffice-correccion-y-atlas, 10-16-backoffice-carril-a, 10-16-tableros-por-rol, 10-17-acceso-por-correo-y-backoffice, dec4-backoffice, dec3-cierres, dec3-cierres-2, dec3-correcciones-a, dec3-correcciones-c.
 - OUT: corridas contra TEST/producción, firma de Pablo en persona, iPhone, parámetros financieros sin fuente (97.5.4), contracciones destructivas.
-- Supuestos «a confirmar con Pablo» (decisión tomada por la consigna autónoma, opción recomendada): ver REPORTE.
+- Supuestos «a confirmar con Pablo» (decisión tomada por la consigna autónoma, opción recomendada): ver REPORTE. D6 (herencia de permisos de los 7 roles de Atlas): **confirmado por Pablo 2026-12-10**.
 
 ## H1 — Roles nuevos de Atlas con permisos (10-17 H5.S1.M1)
 **CA:** Dado el catálogo sembrado, cuando se consulta `rol_permiso` de los 7 roles nuevos con equivalente declarado, entonces cada uno tiene exactamente los permisos de su equivalente y ninguno reúne funciones incompatibles (P-3, P-12).

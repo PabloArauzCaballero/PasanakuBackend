@@ -21,8 +21,9 @@ class CU133EntregaAutomaticaTest extends BaseDeSagaAutomatica {
         var c = casoSinReplica();
         turnosCU.procesar(turnos(c, 1));
         aportesConfirma(c, "6000.00");
+        cuentaDelBeneficiario(c, true);
 
-        assertThat(automatica.recibir(aviso(c, "COMPLETO"))).isEqualTo(Resultado.FONDEADO);
+        assertThat(automatica.recibir(aviso(c, "COMPLETO"))).isEqualTo(Resultado.ORDENADA);
 
         assertThat(entregasDelTurno(c)).isEqualTo(1);
         assertThat(contar(
@@ -53,6 +54,7 @@ class CU133EntregaAutomaticaTest extends BaseDeSagaAutomatica {
     void fueraDeOrden() {
         var c = casoSinReplica();
         aportesConfirma(c, "6000.00");
+        cuentaDelBeneficiario(c, true);
 
         assertThat(automatica.recibir(aviso(c, "COMPLETO"))).isEqualTo(Resultado.ESPERA_TURNO);
         assertThat(entregasDelTurno(c)).isZero();
@@ -66,7 +68,8 @@ class CU133EntregaAutomaticaTest extends BaseDeSagaAutomatica {
     }
 
     @Test
-    @DisplayName("limite: gracia vencida con faltante y despues completo terminan en el MISMO fondeo, destrabado")
+    @DisplayName(
+            "limite: gracia vencida con faltante y despues completo terminan en el MISMO fondeo, destrabado y sin autorizar")
     void graciaVencidaYDespuesCompleto() {
         var c = casoSinReplica();
         turnosCU.procesar(turnos(c, 1));
@@ -85,7 +88,8 @@ class CU133EntregaAutomaticaTest extends BaseDeSagaAutomatica {
 
         aportesConfirma(c, "6000.00");
 
-        assertThat(automatica.recibir(aviso(c, "COMPLETO"))).isEqualTo(Resultado.FONDEADO);
+        // Sin cuenta de cobro apta todavia: se fondea (un solo fondeo, el MISMO) pero NO se autoriza ni se ordena nada.
+        assertThat(automatica.recibir(aviso(c, "COMPLETO"))).isEqualTo(Resultado.ESPERA_DESTINO);
         assertThat(entregasDelTurno(c)).isEqualTo(1);
         assertThat(contar("SELECT count(*)::int FROM entregas.fondeo_entrega WHERE turno_id = ?", c.e().turnoId()))
                 .isEqualTo(1);

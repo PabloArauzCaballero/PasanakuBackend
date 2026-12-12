@@ -209,10 +209,13 @@ public class InvitacionesDeCuenta {
 
             // Desde aca todo se escribe o nada: cualquier excepcion revierte la transaccion entera.
             if (alcance.pideClaveNueva()) {
-                String anterior = usuarios.hashDeCredencial(dsl, usuario).orElseThrow();
-                credenciales.archivar(dsl, usuario, anterior, ahora);
-                credenciales.reemplazar(
-                        dsl, usuario, hasheador.hashear(entrada.claveNueva().toCharArray()), ahora);
+                // F1.L4.M04: el alta no deja clave provisional; la primera credencial nace aca, elegida por la persona.
+                credenciales.fijarClave(
+                        dsl,
+                        usuario,
+                        hasheador.hashear(entrada.claveNueva().toCharArray()),
+                        hasheador.parametros(),
+                        ahora);
                 dsl.execute(
                         "UPDATE identidad.usuario_interno SET debe_cambiar_contrasena = false WHERE usuario_id = ?",
                         usuario);

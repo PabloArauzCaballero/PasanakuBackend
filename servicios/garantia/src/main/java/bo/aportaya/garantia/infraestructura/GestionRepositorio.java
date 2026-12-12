@@ -150,6 +150,15 @@ public class GestionRepositorio {
                 .fetchOptional(0, UUID.class);
     }
 
+    /** El grupo de un expediente (la primera fila basta: el grupo no cambia entre sus versiones); vacio si no existe. */
+    public java.util.Optional<UUID> grupoDelExpediente(DSLContext dsl, UUID expedienteId) {
+        return dsl.select(DSL.field("grupo_id", UUID.class))
+                .from(DSL.table(DSL.name("garantia", "registro_incumplimiento")))
+                .where(DSL.field("id", UUID.class).eq(expedienteId))
+                .limit(1)
+                .fetchOptional(0, UUID.class);
+    }
+
     public boolean cambiarEstadoDeReemplazo(DSLContext dsl, UUID id, String desde, String hacia) {
         return dsl.update(DSL.table(DSL.name("garantia", "reemplazo_participante")))
                         .set(DSL.field("estado", String.class), hacia)

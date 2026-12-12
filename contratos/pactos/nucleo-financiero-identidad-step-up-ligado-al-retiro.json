@@ -1,0 +1,110 @@
+{
+  "consumidor": "nucleo-financiero",
+  "productor": "identidad",
+  "version": 1,
+  "descripcion": "Pacto del step-up LIGADO AL RETIRO (F1.L4.M17, IDCU-SEG-059, 2026-12-10). identidad firma en la evidencia step-up de un retiro el claim `ligadura` = huella SHA-256 de (cuenta, destino, monto, moneda, clave de idempotencia) que el titular vio al abrir el desafio (POST /sesiones/desafios con `ligadura`, aditivo desde identidad 2.1.0); nucleo-financiero recalcula la huella con el retiro que va a ejecutar y rechaza la evidencia si no coincide (otro monto, otro destino, otra cuenta u otra clave), sin consumir el jti. El algoritmo y el vector son EL MISMO en los dos lados: la prueba del productor (CU04DesafiosEntreReplicasTest, identidad) y la del consumidor (SegundoFactorStepUpLigaduraTest, nucleo-financiero) leen este archivo. Convivencia (regla 96.4.1): sin `ligadura` la evidencia es la v1 de siempre y nucleo-financiero la acepta solo si aportaya.retiro.exigir-step-up-ligado=false (por omision es true: la evidencia sin ligadura se rechaza). Una evidencia ligada NO sirve en rutas donde el servidor fija cuenta y destino (retiro del socio): ahi no hay retiro que comparar. NO existe todavia una prueba contra el proceso real de identidad emitiendo y nucleo-financiero verificando en el mismo entorno; la verificacion de punta a punta con ambos servicios levantados queda pendiente de ese entorno.",
+  "algoritmo": {
+    "version": "retiro-v1",
+    "textoCanonico": "retiro-v1|<cuentaBilleteraId>|<instrumentoDestinoId>|<monto con dos decimales>|<moneda ISO-4217>|<Idempotency-Key>",
+    "huella": "SHA-256 en hexadecimal minuscula del texto canonico en UTF-8",
+    "claim": "ligadura"
+  },
+  "vector": {
+    "cuentaBilleteraId": "11111111-1111-4111-8111-111111111111",
+    "instrumentoDestinoId": "22222222-2222-4222-8222-222222222222",
+    "monto": "10.00",
+    "moneda": "BOB",
+    "claveIdempotencia": "clave-1",
+    "textoCanonico": "retiro-v1|11111111-1111-4111-8111-111111111111|22222222-2222-4222-8222-222222222222|10.00|BOB|clave-1",
+    "huella": "a2f7d2c3edc6be1dd55097bef7d69685f11a1601288efdacf182b9d51a223f22"
+  },
+  "interacciones": [
+    {
+      "id": "abrir-ligado",
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/sesiones/desafios",
+        "identidad": "PARTICIPANTE",
+        "cuerpo": {
+          "proposito": "RETIRO",
+          "ligadura": {
+            "cuentaBilleteraId": "<uuid>",
+            "instrumentoDestinoId": "<uuid>",
+            "monto": "10.00",
+            "moneda": "BOB",
+            "claveIdempotencia": "clave-1"
+          }
+        }
+      },
+      "respuesta": {
+        "estado": 201,
+        "campos": [
+          "desafioId",
+          "expiraEn"
+        ]
+      }
+    },
+    {
+      "id": "evidencia-ligada",
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/sesiones/desafios/{desafioId}/verificacion"
+      },
+      "respuesta": {
+        "estado": 200,
+        "campos": [
+          "evidencia",
+          "expiraEn",
+          "jti"
+        ],
+        "claims": [
+          "ligadura"
+        ]
+      }
+    },
+    {
+      "id": "retiro-mismo",
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/billetera/retiros",
+        "cuerpo": "el mismo retiro (cuenta, destino, monto, moneda, Idempotency-Key)"
+      },
+      "respuesta": {
+        "estado": 201
+      }
+    },
+    {
+      "id": "retiro-otro-monto",
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/billetera/retiros",
+        "cuerpo": "la evidencia de 10.00 BOB usada para 1000.00 BOB"
+      },
+      "respuesta": {
+        "consecuencia": "rechazada como segundo factor invalido; el jti no se consume"
+      }
+    },
+    {
+      "id": "retiro-otro-destino",
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/billetera/retiros",
+        "cuerpo": "la misma evidencia hacia otro instrumento de destino"
+      },
+      "respuesta": {
+        "consecuencia": "rechazada; el jti no se consume"
+      }
+    },
+    {
+      "id": "evidencia-reutilizada",
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/billetera/retiros",
+        "cuerpo": "el mismo retiro con una evidencia ya consumida"
+      },
+      "respuesta": {
+        "consecuencia": "rechazada (jti de un solo uso)"
+      }
+    }
+  ]
+}

@@ -1,111 +1,64 @@
 package bo.aportaya.garantia.infraestructura;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import bo.aportaya.garantia.ParametrosSinteticos;
+import bo.aportaya.garantia.dominio.puertos.RegistroDeParametros.ParametroSinCargar;
 import java.math.BigDecimal;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.context.config.ConfigDataEnvironmentPostProcessor;
-import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 
 /**
- * F3.L2.M14 · Con el modelo A encendido, garantia no arranca sin sus parametros financieros, y el error nombra el que
- * falta. Apagado (por omision), arranca como hoy. Los valores de prueba vienen del perfil SINTETICO
- * {@code application-modelo-a-sintetico.yml}: no son una propuesta.
+ * F3.S8.M2 · los parametros del modelo A salen del REGISTRO central (aqui un DOBLE declarado, regla 65), en tres
+ * niveles: correcto (decimal exacto, unidades del catalogo), limite (el nivel unico, cero dias de gracia) e invalido
+ * (parametro sin cargar o con valor que no sirve: la operacion falla nombrando el codigo, nunca un valor por defecto).
  */
 class ParametrosDelModeloATest {
 
-    private static final String RAIZ = ParametrosDelModeloA.RAIZ;
-
-    private static ApplicationContextRunner contexto() {
-        return new ApplicationContextRunner().withUserConfiguration(ParametrosDelModeloA.class);
-    }
-
-    /** El perfil sintetico completo, cargado como lo haria Spring Boot al arrancar con ese perfil. */
-    private static ApplicationContextRunner conPerfilSintetico() {
-        return contexto().withInitializer(c -> {
-            c.getEnvironment().setActiveProfiles("modelo-a-sintetico");
-            ConfigDataEnvironmentPostProcessor.applyTo(c.getEnvironment());
-        });
-    }
-
-    private static String causaRaiz(Throwable t) {
-        while (t.getCause() != null) {
-            t = t.getCause();
-        }
-        return String.valueOf(t.getMessage());
+    @Test
+    @DisplayName("correcto · lee del registro en decimal exacto, con las unidades del catalogo")
+    void correcto() {
+        var p = ParametrosSinteticos.parametros();
+        assertThat(p.porcentajeDelFondoPorNivel()).containsEntry("NIVEL-INICIAL", new BigDecimal("2.00"));
+        assertThat(p.diasDeGracia()).isEqualTo(3);
+        assertThat(p.tasaDeRecargo()).isEqualByComparingTo("1.25");
+        assertThat(p.topeDelRecargo().unidad()).isEqualTo("PORCENTAJE_DE_LA_CUOTA");
+        assertThat(p.umbralDeSolvencia().moneda()).isEqualTo("BOB");
+        assertThat(p.umbralDeDisolucionAutomatica().unidad()).isEqualTo("CUOTAS_IMPAGAS");
     }
 
     @Test
-    @DisplayName("con el modelo A apagado (por omision) garantia arranca sin parametros, como hoy")
-    void apagadoArrancaSinParametros() {
-        contexto().run(c -> {
-            assertThat(c).hasNotFailed();
-            assertThat(c).doesNotHaveBean(ParametrosDelModeloA.class);
-        });
+    @DisplayName("limite · cero dias de gracia es un valor valido; un cambio en el registro rige en el uso siguiente")
+    void limite() {
+        var registro = ParametrosSinteticos.registro().reemplazar("DIAS_DE_GRACIA", null, "0", null);
+        var p = ParametrosSinteticos.parametros(registro);
+        assertThat(p.diasDeGracia()).isZero();
+        registro.reemplazar("DIAS_DE_GRACIA", null, "7", null);
+        assertThat(p.diasDeGracia()).isEqualTo(7);
     }
 
     @Test
-    @DisplayName("con el modelo A encendido y todos los parametros, arranca y los lee en decimal exacto")
-    void encendidoCompletoArranca() {
-        conPerfilSintetico().run(c -> {
-            assertThat(c).hasNotFailed();
-            var p = c.getBean(ParametrosDelModeloA.class);
-            assertThat(p.porcentajeDelFondoPorNivel()).containsEntry("NIVEL-INICIAL", new BigDecimal("2.00"));
-            assertThat(p.diasDeGracia()).isEqualTo(3);
-            assertThat(p.tasaDeRecargo()).isEqualByComparingTo("1.25");
-            assertThat(p.umbralDeSolvencia().moneda()).isEqualTo("BOB");
-        });
+    @DisplayName("invalido · un parametro sin cargar falla nombrando el codigo, sin valor por defecto")
+    void sinCargar() {
+        var p = ParametrosSinteticos.parametros(ParametrosSinteticos.registro().sin("TASA_DE_RECARGO"));
+        assertThatThrownBy(p::tasaDeRecargo)
+                .isInstanceOf(ParametroSinCargar.class)
+                .hasMessageContaining("TASA_DE_RECARGO");
     }
 
     @Test
-    @DisplayName("rechaza arrancar sin los dias de gracia y el error nombra la clave")
-    void sinDiasDeGracia() {
-        conPerfilSintetico().withPropertyValues(RAIZ + "dias-de-gracia=").run(c -> {
-            assertThat(c).hasFailed();
-            assertThat(causaRaiz(c.getStartupFailure())).contains(RAIZ + "dias-de-gracia");
-        });
-    }
-
-    @Test
-    @DisplayName("rechaza arrancar encendido y sin ningun parametro: los nombra a todos, sin inventar ninguno")
-    void encendidoSinNada() {
-        contexto().withPropertyValues("aportaya.modelo-a.habilitado=true").run(c -> {
-            assertThat(c).hasFailed();
-            assertThat(causaRaiz(c.getStartupFailure()))
-                    .contains(RAIZ + "porcentaje-del-fondo-por-nivel")
-                    .contains(RAIZ + "tasa-de-recargo")
-                    .contains(RAIZ + "tope-del-recargo.valor")
-                    .contains(RAIZ + "umbral-de-solvencia.unidad")
-                    .contains(RAIZ + "umbral-de-disolucion-automatica.valor");
-        });
-    }
-
-    @Test
-    @DisplayName("rechaza un porcentaje negativo, uno que no es decimal y dias de gracia con decimales")
-    void rechazaValoresInvalidos() {
-        conPerfilSintetico()
-                .withPropertyValues(
-                        RAIZ + "tasa-de-recargo=-1",
-                        RAIZ + "porcentaje-del-fondo-por-nivel.NIVEL-ALTO=dos",
-                        RAIZ + "dias-de-gracia=2.5")
-                .run(c -> {
-                    assertThat(c).hasFailed();
-                    assertThat(causaRaiz(c.getStartupFailure()))
-                            .contains(RAIZ + "tasa-de-recargo (no puede ser negativo)")
-                            .contains(RAIZ + "porcentaje-del-fondo-por-nivel.NIVEL-ALTO (no es un decimal: «dos»)")
-                            .contains(RAIZ + "dias-de-gracia (son dias enteros)");
-                });
-    }
-
-    @Test
-    @DisplayName("rechaza un umbral en MONTO sin su moneda ISO 4217 (un importe sin moneda esta prohibido)")
-    void montoSinMoneda() {
-        conPerfilSintetico()
-                .withPropertyValues(RAIZ + "umbral-de-solvencia.moneda=")
-                .run(c -> {
-                    assertThat(c).hasFailed();
-                    assertThat(causaRaiz(c.getStartupFailure())).contains(RAIZ + "umbral-de-solvencia.moneda");
-                });
+    @DisplayName("invalido · dias de gracia con decimales, y un fondo sin ningun nivel, se rechazan")
+    void valoresQueNoSirven() {
+        var conDecimales = ParametrosSinteticos.parametros(
+                ParametrosSinteticos.registro().reemplazar("DIAS_DE_GRACIA", null, "2.5", null));
+        assertThatThrownBy(conDecimales::diasDeGracia)
+                .isInstanceOf(ParametroSinCargar.class)
+                .hasMessageContaining("DIAS_DE_GRACIA");
+        var sinNiveles = ParametrosSinteticos.parametros(
+                ParametrosSinteticos.registro().reemplazar("APORTE_FONDO_GRUPO", null, "2.00", null));
+        assertThatThrownBy(sinNiveles::porcentajeDelFondoPorNivel)
+                .isInstanceOf(ParametroSinCargar.class)
+                .hasMessageContaining("APORTE_FONDO_GRUPO");
     }
 }

@@ -47,7 +47,11 @@ from modelo import (MODULOS, FOCO, APPEND_ONLY, PARTICIONADAS, CK_AMPLIADOS, CK_
                     MUDANZA_H4S5M6, MUDANZA_H4S5M6_ORIGEN, CONTRAER_H4S5M6,
                     MUDANZA_H4S3M3, MUDANZA_H4S3M3_ORIGEN, FK_CORTADAS_H4S3M3, CONTRAER_H4S3M3,
                     RETIRO_L2S1M2, RETIRO_L2S1M2_ESQUEMA, CONTRAER_L2S1M2,
-                    RETIRO_F2L4M01, CONTRAER_F2L4M01,
+                    RETIRO_F2L4M01, CONTRAER_F2L4M01, CONTRAER_WEBHOOK_M16,
+                    RETIRO_H3S8M3, RETIRO_H3S8M3_ESQUEMA, CONTRAER_H3S8M3,
+                    RETIRO_H5S1M3, RETIRO_H5S1M3_ESQUEMA, RETIRO_H5S1M3_TRIGGER, RETIRO_H5S1M3_FUNCIONES, CONTRAER_H5S1M3,
+                    RETIRO_F2M3_TABLAS, RETIRO_F2M3_COLUMNAS, CONTRAER_F2M3,
+                    RETIRO_L3M08, CONTRAER_L3M08,
                     cargar, resolver_fk, clase_de, a_camel)
 from catalogo_de_datos import CONVENCIONES, fichas  # noqa: E402
 
@@ -81,9 +85,16 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
     ("retencion_saldo", "ejecucion_pendiente"),
     # 2026-12-04 · CORR-C H5: lo reservado por compras (0 en las ofertas de antes: sin compras).
     ("publicacion_comercial", "stock_reservado"),
+    # 2026-12-10 · H3.S8.M3 (D21): la linea de comision de Pasanaku dentro del mismo QR. 0 en las ordenes de antes: ninguna
+    # llevaba comision, y su cuota al pozo es todo `monto_exacto`.
+    ("orden_cobro", "monto_comision"),
 }
 
 COLUMNAS_AGREGADAS = {
+    # 2026-12-10 · dec8 decB H1.S2.M12 (D8-B, Pablo): el usuario con rol ANUNCIANTE duenio del anunciante; opera SOLO sus
+    # campanas y piezas. NULL en los anunciantes de antes (sin duenio: solo backoffice, falla cerrado). No se llama
+    # `usuario_id` a proposito: fn_seg_aplicar_rls() le pondria «denegar por omision» a toda tabla con esa columna.
+    ("anunciante", "usuario_dueno_id"),
     # 2026-12-10 · dec7 H1.S1.M3 (cuatro ojos, P-13): quien SOLICITA la devolucion de una comision. La autoriza OTRA
     # persona en otra peticion (`autorizada_por`, que pasa a NULL mientras la devolucion esta SOLICITADA). NULL en las
     # filas de antes, que se pedian y autorizaban en un solo acto.
@@ -106,6 +117,9 @@ COLUMNAS_AGREGADAS = {
     # 2026-12-09 · H3.S1.M3: a nombre de quien se acredita lo que cobra el webhook (la orden no lo cambia despues).
     # NULL en las de antes: ninguna orden se emitia todavia.
     ("orden_cobro", "usuario_pagador_id"),
+    # 2026-12-10 · H3.S8.M3 (D21): la cotizacion de `tarifas` que fijo la comision de la orden (referencia logica, sin FK:
+    # es de otro servicio, regla 98.1.1). NULL en las de antes y en toda orden sin comision.
+    ("orden_cobro", "cotizacion_comision_id"),
     # 2026-12-09 · D29 (Pablo): la URL de la que se descargo la cotizacion oficial del BCB (con `fecha` y
     # `cargado_en` forman su procedencia, regla 97.4.2). NULL en las cargadas a mano y en las de antes.
     ("tipo_cambio", "fuente_url"),
@@ -678,7 +692,7 @@ def generar():
 
                 ficha = narrativas.get(tabla, {}).get("columnas", {})
                 nota = ficha.get(a_camel(n)) or ficha.get(n) or CONVENCIONES.get(n)
-                if (nota or col["anot"]) and (tabla, n) in COLUMNAS_AGREGADAS:
+                if (nota or col["anot"]) and ((tabla, n) in COLUMNAS_AGREGADAS or (tabla, n) in COLUMNAS_AGREGADAS_CON_DEFECTO):
                     # Sobre una base ya hecha la columna todavia no existe cuando corre
                     # el archivo de la tabla: el comentario va despues del ADD COLUMN.
                     COMENTARIO_AGREGADA[(tabla, n)] = comentario(nota) if nota else col["anot"]
@@ -749,10 +763,17 @@ def generar():
                     f"      'CREATE TABLE IF NOT EXISTS {q(tabla)}_%s PARTITION OF {q(tabla)} "
                     "FOR VALUES FROM (%L) TO (%L)',",
                     "      to_char(d + (i || ' month')::interval, 'YYYYMM'),",
-                    "      d + (i || ' month')::interval,",
-                    "      d + ((i + 1) || ' month')::interval);",
+                    "      (d + (i || ' month')::interval) AT TIME ZONE 'UTC',",
+                    "      (d + ((i + 1) || ' month')::interval) AT TIME ZONE 'UTC');",
                     "  END LOOP;",
                     "END $$;", ""]
+            if tabla == "webhook_pasarela":
+                # Expand antes del CREATE (renombra la tabla vieja) y migrate despues de las particiones.
+                antes = sql.index(f"CREATE TABLE IF NOT EXISTS {q(tabla)} (")
+                sql[antes:antes] = sql_expandir_webhook() + [""]
+                sql += sql_copiar_webhook([c["nombre"] for c in e["cols"]]) + [""]
+            if tabla == "webhook_clave":
+                sql += sql_poblar_webhook_clave() + [""]
             ampliadas = {ident("ck", tabla, c) for c in CK_AMPLIADOS.get(tabla, [])}
             estrechadas = {ident("ck", tabla, c) for c in CK_ESTRECHADOS.get(tabla, [])}
             for nombre_ck, expr in checks:
@@ -897,7 +918,12 @@ def generar():
     escribir_migracion_h4s5m6()
     escribir_migracion_h4s3m3()
     escribir_contract_l2s1m2()
+    escribir_contract_webhook_m16()
     escribir_contract_f2l4m01()
+    escribir_contract_h3s8m3()
+    escribir_contract_h5s1m3()
+    escribir_contract_f2m3()
+    escribir_contract_l3m08()
     escribir_orquestador(mods)
 
     # El catálogo de restricciones se extrae de docs/Restricciones.md: se
@@ -1311,6 +1337,31 @@ def _ddl_infra(esquema, tabla):
             f"  CONSTRAINT {ident('pk', esquema, 'evtcons')} PRIMARY KEY (id_evento, consumidor)",
             ");",
             f"COMMENT ON TABLE {q} IS 'Marca de evento ya consumido, por consumidor (ADR-027).';",
+            "",
+        ]
+    if tabla == "respuesta_idempotente":
+        return [
+            f"-- F1.L5.M09 · `Idempotency-Key` persistida: reserva, respuesta guardada y repeticion (plataforma/comun-web).",
+            f"-- Misma forma que nucleo_financiero.respuesta_idempotente; sin FK a usuario (referencia logica, regla 98.1).",
+            f"CREATE TABLE IF NOT EXISTS {q} (",
+            "  id                 UUID         NOT NULL DEFAULT gen_random_uuid(),",
+            "  usuario_id         UUID         NOT NULL,",
+            "  operacion          VARCHAR(40)  NOT NULL,",
+            "  clave_idempotencia VARCHAR(100) NOT NULL,",
+            "  hash_solicitud     VARCHAR(64)  NOT NULL,",
+            "  codigo_http        SMALLINT     NOT NULL,",
+            "  cuerpo_respuesta   JSONB        NOT NULL,",
+            "  registrada_en      TIMESTAMPTZ  NOT NULL DEFAULT now(),",
+            "  expira_en          TIMESTAMPTZ  NOT NULL,",
+            f"  CONSTRAINT {ident('pk', esquema, 'respidem')} PRIMARY KEY (id),",
+            f"  CONSTRAINT {ident('ck', esquema, 'respidem', 'hash')} CHECK (length(hash_solicitud) = 64),",
+            f"  CONSTRAINT {ident('ck', esquema, 'respidem', 'expira')} CHECK (expira_en > registrada_en),",
+            f"  CONSTRAINT {ident('ck', esquema, 'respidem', 'http')} CHECK (codigo_http BETWEEN 100 AND 599)",
+            ");",
+            f"CREATE UNIQUE INDEX IF NOT EXISTS {ident('uq', esquema, 'respidem', 'identidad')}",
+            f"  ON {q} (usuario_id, clave_idempotencia, operacion);",
+            f"CREATE INDEX IF NOT EXISTS {ident('ix', esquema, 'respidem', 'expira')} ON {q} (expira_en);",
+            f"COMMENT ON TABLE {q} IS 'Respuesta guardada de una mutacion con Idempotency-Key, por usuario, operacion y clave (regla 91.1.4).';",
             "",
         ]
     if tabla == "estado_saga":
@@ -1858,6 +1909,155 @@ def escribir_migracion_h4s3m3():
          ""]
     contract.write_text("\n".join(C), encoding="utf-8")
 
+def sql_expandir_webhook():
+    """F1.L1.M16 · EXPAND: si `webhook_pasarela` es una tabla comun, la aparta como `webhook_pasarela_previa`.
+
+    Corre dentro de la transaccion unica de aplicar.sql, antes de crear la particionada. Con lock_timeout: si no
+    obtiene el lock aborta sin tocar nada. No borra ni una fila. Los indices de la previa se renombran (los nombres
+    de indice son del esquema y la nueva tabla los reutiliza) y se suelta la FK que le apuntaba desde el historial
+    (pasa a referencia logica con trigger, ver restricciones.sql). Sobre una base nueva o ya migrada no hace nada.
+    """
+    return [
+        "-- F1.L1.M16 · EXPAND: una `webhook_pasarela` comun se aparta (sin borrar filas) antes de crear la particionada.",
+        "DO $m16e$",
+        "DECLARE",
+        "  i RECORD;",
+        "BEGIN",
+        "  IF (SELECT c.relkind FROM pg_class c WHERE c.oid = to_regclass('aportes.webhook_pasarela')) = 'r' THEN",
+        f"    PERFORM set_config('lock_timeout', '{LOCK_TIMEOUT_H4S5M6}', true);",
+        "    BEGIN",
+        "      LOCK TABLE aportes.webhook_pasarela IN ACCESS EXCLUSIVE MODE;",
+        "    EXCEPTION WHEN lock_not_available THEN",
+        "      RAISE EXCEPTION 'M16 expand: sin lock sobre aportes.webhook_pasarela en %; no se toca nada', current_setting('lock_timeout');",
+        "    END;",
+        "    IF to_regclass('aportes.webhook_pasarela_previa') IS NOT NULL THEN",
+        "      RAISE EXCEPTION 'M16 expand: ya existe aportes.webhook_pasarela_previa y webhook_pasarela no esta particionada; resolver a mano';",
+        "    END IF;",
+        "    ALTER TABLE aportes.webhook_pasarela RENAME TO webhook_pasarela_previa;",
+        "    FOR i IN SELECT ic.relname FROM pg_index x JOIN pg_class ic ON ic.oid = x.indexrelid",
+        "              WHERE x.indrelid = 'aportes.webhook_pasarela_previa'::regclass LOOP",
+        "      EXECUTE format('ALTER INDEX aportes.%I RENAME TO %I', i.relname, i.relname || '_previa');",
+        "    END LOOP;",
+        "    IF to_regclass('aportes.historial_estado_webhook') IS NOT NULL THEN",
+        "      ALTER TABLE aportes.historial_estado_webhook DROP CONSTRAINT IF EXISTS fk_historial_estado_webhook_webhook_id;",
+        "    END IF;",
+        "    RAISE NOTICE 'M16 expand: webhook_pasarela apartada como webhook_pasarela_previa (% filas, ninguna borrada)',",
+        "      (SELECT count(*) FROM aportes.webhook_pasarela_previa);",
+        "  END IF;",
+        "END $m16e$;"]
+
+
+def sql_copiar_webhook(columnas):
+    """F1.L1.M16 · MIGRATE: copia la previa a la particionada y verifica por NOTICE; aborta si falta una fila."""
+    cols = ", ".join(columnas)
+    return [
+        "-- F1.L1.M16 · MIGRATE: copia idempotente (por id + recibido_en) desde la previa, con conteos.",
+        "DO $m16c$",
+        "DECLARE",
+        "  m RECORD;",
+        "  n_origen BIGINT;",
+        "  n_antes BIGINT;",
+        "  n_copiadas BIGINT := 0;",
+        "  n_despues BIGINT;",
+        "  n_faltan BIGINT;",
+        "BEGIN",
+        "  IF to_regclass('aportes.webhook_pasarela_previa') IS NULL THEN",
+        "    RETURN;",
+        "  END IF;",
+        "  PERFORM set_config('row_security', 'off', true);",
+        "  -- Una particion por cada mes con datos dentro de la ventana de 24 meses (lo anterior va al desborde).",
+        "  FOR m IN SELECT DISTINCT date_trunc('month', recibido_en AT TIME ZONE 'UTC')::date AS mes",
+        "             FROM aportes.webhook_pasarela_previa",
+        "            WHERE recibido_en >= now() - interval '24 months' AND recibido_en < now() + interval '3 months' LOOP",
+        "    EXECUTE format('CREATE TABLE IF NOT EXISTS aportes.webhook_pasarela_%s PARTITION OF aportes.webhook_pasarela '",
+        "                   'FOR VALUES FROM (%L) TO (%L)', to_char(m.mes, 'YYYYMM'),",
+        "                   m.mes::timestamp AT TIME ZONE 'UTC', (m.mes + interval '1 month') AT TIME ZONE 'UTC');",
+        "  END LOOP;",
+        "  SELECT count(*) INTO n_origen FROM aportes.webhook_pasarela_previa;",
+        "  SELECT count(*) INTO n_antes FROM aportes.webhook_pasarela;",
+        "  IF n_antes < n_origen THEN",
+        f"    INSERT INTO aportes.webhook_pasarela ({cols})",
+        f"    SELECT {cols} FROM aportes.webhook_pasarela_previa",
+        "    ON CONFLICT (id, recibido_en) DO NOTHING;",
+        "    GET DIAGNOSTICS n_copiadas = ROW_COUNT;",
+        "  END IF;",
+        "  SELECT count(*) INTO n_despues FROM aportes.webhook_pasarela;",
+        "  SELECT count(*) INTO n_faltan FROM aportes.webhook_pasarela_previa o",
+        "   WHERE NOT EXISTS (SELECT 1 FROM aportes.webhook_pasarela d WHERE d.id = o.id AND d.recibido_en = o.recibido_en);",
+        "  RAISE NOTICE 'M16 migrate: origen=% destino_antes=% copiadas=% destino_despues=% faltan=%',",
+        "    n_origen, n_antes, n_copiadas, n_despues, n_faltan;",
+        "  IF n_faltan > 0 THEN",
+        "    RAISE EXCEPTION 'M16 migrate: % filas de webhook_pasarela_previa no quedaron en la particionada', n_faltan;",
+        "  END IF;",
+        "END $m16c$;"]
+
+
+def sql_poblar_webhook_clave():
+    """F1.L1.M16 · MIGRATE de la idempotencia: una clave por aviso copiado (solo mientras la previa exista)."""
+    return [
+        "-- F1.L1.M16 · MIGRATE: la clave global de cada aviso copiado (idempotente; aborta si falta una).",
+        "DO $m16k$",
+        "DECLARE",
+        "  n_faltan BIGINT;",
+        "BEGIN",
+        "  IF to_regclass('aportes.webhook_pasarela_previa') IS NULL THEN",
+        "    RETURN;",
+        "  END IF;",
+        "  IF (SELECT count(*) FROM aportes.webhook_clave) < (SELECT count(*) FROM aportes.webhook_pasarela) THEN",
+        "    INSERT INTO aportes.webhook_clave (proveedor_id, clave_idempotencia, webhook_id, recibido_en)",
+        "    SELECT proveedor_id, clave_idempotencia, id, recibido_en FROM aportes.webhook_pasarela",
+        "    ON CONFLICT (proveedor_id, clave_idempotencia) DO NOTHING;",
+        "  END IF;",
+        "  SELECT count(*) INTO n_faltan FROM aportes.webhook_pasarela w",
+        "   WHERE NOT EXISTS (SELECT 1 FROM aportes.webhook_clave c",
+        "                      WHERE c.proveedor_id = w.proveedor_id AND c.clave_idempotencia = w.clave_idempotencia);",
+        "  RAISE NOTICE 'M16 migrate: webhook_clave=% avisos_sin_clave=%', (SELECT count(*) FROM aportes.webhook_clave), n_faltan;",
+        "  IF n_faltan > 0 THEN",
+        "    RAISE EXCEPTION 'M16 migrate: % avisos quedaron sin su clave de idempotencia', n_faltan;",
+        "  END IF;",
+        "END $m16k$;"]
+
+
+def escribir_contract_webhook_m16():
+    """F1.L1.M16 · CONTRACT: DROP de `webhook_pasarela_previa` solo si cada fila esta en la particionada."""
+    contract = OUT / "15_infra" / "contract_m16_webhook_previa.sql"
+    if not CONTRAER_WEBHOOK_M16:
+        if contract.exists():
+            contract.unlink()
+        return
+    C = ["-- F1.L1.M16 · CONTRACT: quita `aportes.webhook_pasarela_previa` (la tabla comun que la particionada reemplazo).",
+         "-- Generado por scripts/generar_ddl.py — no editar a mano. Lo enciende CONTRAER_WEBHOOK_M16 (scripts/modelo.py),",
+         "-- y solo tras el conteo y un respaldo restaurado en TEST (97.3.6). Si falta UNA fila en la particionada, aborta",
+         f"-- sin borrar nada. Si no obtiene el lock en {LOCK_TIMEOUT_H4S5M6} aborta. DROP sin CASCADE.",
+         "-- REVERSA: restaurar desde el pg_dump previo (pg_dump -t aportes.webhook_pasarela_previa) y apagar la bandera.",
+         "",
+         "DO $m16d$",
+         "DECLARE",
+         "  n_faltan BIGINT;",
+         "BEGIN",
+         "  IF to_regclass('aportes.webhook_pasarela_previa') IS NULL THEN",
+         "    RAISE NOTICE 'M16 contract: webhook_pasarela_previa ya no existe';",
+         "    RETURN;",
+         "  END IF;",
+         f"  PERFORM set_config('lock_timeout', '{LOCK_TIMEOUT_H4S5M6}', true);",
+         "  PERFORM set_config('row_security', 'off', true);",
+         "  BEGIN",
+         "    LOCK TABLE aportes.webhook_pasarela_previa IN EXCLUSIVE MODE;",
+         "  EXCEPTION WHEN lock_not_available THEN",
+         "    RAISE EXCEPTION 'M16 contract: sin lock sobre webhook_pasarela_previa en %; no se borra nada', current_setting('lock_timeout');",
+         "  END;",
+         "  SELECT count(*) INTO n_faltan FROM aportes.webhook_pasarela_previa o",
+         "   WHERE NOT EXISTS (SELECT 1 FROM aportes.webhook_pasarela d WHERE d.id = o.id AND d.recibido_en = o.recibido_en);",
+         "  IF n_faltan > 0 THEN",
+         "    RAISE EXCEPTION 'M16 contract: % filas de la previa no estan en la particionada; no se borra nada', n_faltan;",
+         "  END IF;",
+         "  DROP TABLE aportes.webhook_pasarela_previa;",
+         "  RAISE NOTICE 'M16 contract: webhook_pasarela_previa eliminada (0 faltantes)';",
+         "END $m16d$;",
+         ""]
+    contract.write_text("\n".join(C), encoding="utf-8")
+
+
 def escribir_contract_l2s1m2():
     """CONTRACT del retiro de las tablas de subastas (D27): aborta si hay filas, si no DROP sin CASCADE."""
     contract = OUT / "15_infra" / "contract_l2s1m2_subastas.sql"
@@ -1914,6 +2114,174 @@ def escribir_contract_l2s1m2():
     contract.write_text("\n".join(C), encoding="utf-8")
 
 
+def escribir_contract_h5s1m3():
+    """CONTRACT del organizador profesional (D25): cuenta las filas de cada tabla (queda en el log) y la borra sin CASCADE."""
+    contract = OUT / "15_infra" / "contract_h5s1m3_organizador_profesional.sql"
+    if not CONTRAER_H5S1M3:
+        if contract.exists():
+            contract.unlink()
+        return
+    esq = RETIRO_H5S1M3_ESQUEMA
+    t_esq, t_tabla, t_trigger, t_funcion = RETIRO_H5S1M3_TRIGGER
+    lista = ", ".join(f"'{t}'" for t in RETIRO_H5S1M3)
+    funciones = ", ".join(f"'{f}'" for f in RETIRO_H5S1M3_FUNCIONES)
+    C = ["-- H5.S1.M3 · CONTRACT: quita las tablas del organizador profesional de `organizador` (D25, ADR-072; Pablo, 2026-12-10).",
+         "-- Generado por scripts/generar_ddl.py — no editar a mano. Lo enciende CONTRAER_H5S1M3 (scripts/modelo.py).",
+         "-- DESTRUCTIVO: borra las filas de las seis tablas. NO se aplica sin el respaldo restaurado y el conteo previo",
+         "-- (regla 97.3.6): eso lo hace el orquestador, no este archivo. Antes de borrar deja en el log cuantas filas tenia",
+         "-- cada tabla (RAISE NOTICE) para que el conteo previo quede en la salida de la aplicacion.",
+         f"-- Orden: se quita el trigger {t_trigger} de {t_esq}.{t_tabla} (R-ORG-02), luego DROP TABLE sin CASCADE y al final las funciones,",
+         "-- hijas antes que padres (si algo todavia depende de una tabla, falla y no se borra nada: es una sola transaccion).",
+         f"-- Toma LOCK EXCLUSIVE de las seis; si no lo obtiene en {LOCK_TIMEOUT_H4S5M6} aborta sin borrar nada. En una base nueva no hay nada",
+         "-- que quitar. Se queda A PROPOSITO lo que aun usa CU-93/CU-95/CU-96 o grupos (ver CONTRAER_H5S1M3 en modelo.py).",
+         "-- REVERSA: restaurar las seis tablas desde el pg_dump previo y apagar la bandera.",
+         "",
+         "DO $h5s1m3c$",
+         "DECLARE",
+         "  t TEXT;",
+         "  n BIGINT;",
+         "  f OID;",
+         "  rls_previo TEXT := current_setting('row_security');",
+         "BEGIN",
+         "  PERFORM set_config('row_security', 'off', true);",
+         f"  PERFORM set_config('lock_timeout', '{LOCK_TIMEOUT_H4S5M6}', true);",
+         f"  FOREACH t IN ARRAY ARRAY[{lista}] LOOP",
+         f"    CONTINUE WHEN to_regclass(format('{esq}.%I', t)) IS NULL;",
+         "    BEGIN",
+         f"      EXECUTE format('LOCK TABLE {esq}.%I IN EXCLUSIVE MODE', t);",
+         "    EXCEPTION WHEN lock_not_available THEN",
+         f"      RAISE EXCEPTION 'H5.S1.M3 contract %: sin lock sobre {esq}.% en %; no se borra nada', t, t, current_setting('lock_timeout');",
+         "    END;",
+         "  END LOOP;",
+         f"  IF to_regclass('{t_esq}.{t_tabla}') IS NOT NULL THEN",
+         f"    EXECUTE 'DROP TRIGGER IF EXISTS {t_trigger} ON {t_esq}.{t_tabla}';",
+         "  END IF;",
+         "  -- Una pasada para contar (queda en el log) y otra, hijas antes que padres, para borrar.",
+         f"  FOREACH t IN ARRAY ARRAY[{lista}] LOOP",
+         f"    CONTINUE WHEN to_regclass(format('{esq}.%I', t)) IS NULL;",
+         f"    EXECUTE format('SELECT count(*) FROM {esq}.%I', t) INTO n;",
+         "    RAISE NOTICE 'H5.S1.M3 contract %: % filas (se borran)', t, n;",
+         "  END LOOP;",
+         f"  FOREACH t IN ARRAY ARRAY[{lista}] LOOP",
+         f"    CONTINUE WHEN to_regclass(format('{esq}.%I', t)) IS NULL;",
+         f"    EXECUTE format('DROP TABLE {esq}.%I', t);",
+         f"    RAISE NOTICE 'H5.S1.M3 contract %: {esq}.% eliminada', t, t;",
+         "  END LOOP;",
+         "  -- Las funciones al final: el trigger de inmutabilidad del contrato cayo con su tabla.",
+         f"  EXECUTE 'DROP FUNCTION IF EXISTS {t_funcion}';",
+         f"  FOR f IN SELECT p.oid FROM pg_proc p WHERE p.proname = ANY (ARRAY[{funciones}]) LOOP",
+         "    EXECUTE format('DROP FUNCTION %s', f::regprocedure);",
+         "  END LOOP;",
+         "  PERFORM set_config('row_security', rls_previo, true);",
+         "END $h5s1m3c$;",
+         ""]
+    contract.write_text("\n".join(C), encoding="utf-8")
+
+
+def escribir_contract_f2m3():
+    """CONTRACT del respaldo empresarial y del aval (F2.M3/F2.M5): DROP COLUMN y DROP TABLE sin CASCADE, con conteo previo."""
+    contract = OUT / "15_infra" / "contract_f2m3_respaldo_y_aval.sql"
+    if not CONTRAER_F2M3:
+        if contract.exists():
+            contract.unlink()
+        return
+    tablas = [f"{e}.{t}" for e, t in RETIRO_F2M3_TABLAS]
+    columnas = [f"{e}.{t}.{c}" for e, t, c in RETIRO_F2M3_COLUMNAS]
+    arr_t = "ARRAY[" + ", ".join(f"'{x}'" for x in tablas) + "]"
+    arr_c = "ARRAY[" + ", ".join(f"'{x}'" for x in columnas) + "]"
+    C = ["-- F2.M3 / F2.M5 · CONTRACT: quita el respaldo empresarial y el aval entre participantes (D5/F2, D13; Pablo, 2026-12-08).",
+         "-- Generado por scripts/generar_ddl.py — no editar a mano. Lo enciende CONTRAER_F2M3 (scripts/modelo.py).",
+         "-- DESTRUCTIVO: borra las filas de las tablas y el valor de las columnas. NO se aplica sin el respaldo restaurado y el",
+         "-- conteo previo (regla 97.3.6): eso lo hace el orquestador, no este archivo. Antes de borrar deja en el log cuantas",
+         "-- filas tenia cada tabla (RAISE NOTICE) para que el conteo previo quede en la salida de la aplicacion.",
+         "-- Los asientos contables NO se tocan (el mayor es append-only, regla 91.1.3). Columnas primero (sus CHECK caen con",
+         "-- ellas), luego DROP TABLE sin CASCADE, hijas antes que padres: si algo todavia depende de una tabla, falla y no se",
+         f"-- borra nada (una sola transaccion). Toma LOCK EXCLUSIVE de cada una; si no lo obtiene en {LOCK_TIMEOUT_H4S5M6} aborta.",
+         "-- En una base nueva no hay nada que quitar.",
+         "-- REVERSA: restaurar tablas y columnas desde el pg_dump previo y apagar la bandera.",
+         "",
+         "DO $f2m3c$",
+         "DECLARE",
+         "  t TEXT;",
+         "  partes TEXT[];",
+         "  n BIGINT;",
+         "  rls_previo TEXT := current_setting('row_security');",
+         "BEGIN",
+         "  PERFORM set_config('row_security', 'off', true);",
+         f"  PERFORM set_config('lock_timeout', '{LOCK_TIMEOUT_H4S5M6}', true);",
+         f"  FOREACH t IN ARRAY {arr_t} LOOP",
+         "    CONTINUE WHEN to_regclass(t) IS NULL;",
+         "    BEGIN",
+         "      EXECUTE format('LOCK TABLE %s IN EXCLUSIVE MODE', t);",
+         "    EXCEPTION WHEN lock_not_available THEN",
+         "      RAISE EXCEPTION 'F2.M3 contract: sin lock sobre % en %; no se borra nada', t, current_setting('lock_timeout');",
+         "    END;",
+         "    EXECUTE format('SELECT count(*) FROM %s', t) INTO n;",
+         "    RAISE NOTICE 'F2.M3 contract %: % filas (se borran)', t, n;",
+         "  END LOOP;",
+         f"  FOREACH t IN ARRAY {arr_c} LOOP",
+         "    partes := string_to_array(t, '.');",
+         "    CONTINUE WHEN to_regclass(partes[1] || '.' || partes[2]) IS NULL;",
+         "    EXECUTE format('ALTER TABLE %I.%I DROP COLUMN IF EXISTS %I', partes[1], partes[2], partes[3]);",
+         "    RAISE NOTICE 'F2.M3 contract %: columna quitada', t;",
+         "  END LOOP;",
+         f"  FOREACH t IN ARRAY {arr_t} LOOP",
+         "    CONTINUE WHEN to_regclass(t) IS NULL;",
+         "    EXECUTE format('DROP TABLE %s', t);",
+         "    RAISE NOTICE 'F2.M3 contract %: eliminada', t;",
+         "  END LOOP;",
+         "  PERFORM set_config('row_security', rls_previo, true);",
+         "END $f2m3c$;",
+         ""]
+    contract.write_text("\n".join(C), encoding="utf-8")
+
+
+def escribir_contract_l3m08():
+    """CONTRACT de la baja de grupos.periodo.monto_recaudado (F1.L3.M08): cuenta las filas con valor y quita CHECK y columna."""
+    contract = OUT / "15_infra" / "contract_l3m08_periodo_monto_recaudado.sql"
+    if not CONTRAER_L3M08:
+        if contract.exists():
+            contract.unlink()
+        return
+    esq, tabla, columna, ck = RETIRO_L3M08
+    C = ["-- F1.L3.M08 (H1.S1.M17) · CONTRACT: quita la segunda fuente del recaudado (regla 91.1.5): grupos.periodo.monto_recaudado.",
+         "-- Generado por scripts/generar_ddl.py — no editar a mano. Lo enciende CONTRAER_L3M08 (scripts/modelo.py).",
+         "-- DESTRUCTIVO: borra el valor de la columna. NO se aplica sin el respaldo restaurado y probado (regla 97.3.6): lo hace el",
+         "-- orquestador, no este archivo. Antes de borrar deja en el log (RAISE NOTICE) cuantas filas tiene la tabla y cuantas",
+         f"-- tenian {columna} distinto de cero. Nadie leia la columna: el recaudado sale del mayor. Sin CASCADE.",
+         f"-- Toma LOCK EXCLUSIVE de {esq}.{tabla}; si no lo obtiene en {LOCK_TIMEOUT_H4S5M6} aborta sin borrar nada. Una base nueva no tiene nada que quitar.",
+         "-- REVERSA: restaurar la columna desde el pg_dump previo y apagar la bandera.",
+         "",
+         "DO $l3m08c$",
+         "DECLARE",
+         "  total BIGINT;",
+         "  con_valor BIGINT;",
+         "  rls_previo TEXT := current_setting('row_security');",
+         "BEGIN",
+         f"  IF to_regclass('{esq}.{tabla}') IS NULL THEN",
+         "    RETURN;",
+         "  END IF;",
+         "  PERFORM set_config('row_security', 'off', true);",
+         f"  PERFORM set_config('lock_timeout', '{LOCK_TIMEOUT_H4S5M6}', true);",
+         "  BEGIN",
+         f"    LOCK TABLE {esq}.{tabla} IN EXCLUSIVE MODE;",
+         "  EXCEPTION WHEN lock_not_available THEN",
+         f"    RAISE EXCEPTION 'F1.L3.M08 contract: sin lock sobre {esq}.{tabla} en %; no se borra nada', current_setting('lock_timeout');",
+         "  END;",
+         "  IF EXISTS (SELECT 1 FROM information_schema.columns",
+         f"             WHERE table_schema = '{esq}' AND table_name = '{tabla}' AND column_name = '{columna}') THEN",
+         f"    EXECUTE 'SELECT count(*), count(*) FILTER (WHERE {columna} <> 0) FROM {esq}.{tabla}' INTO total, con_valor;",
+         f"    RAISE NOTICE 'F1.L3.M08 contract {esq}.{tabla}: % filas, % con {columna} distinto de cero (se borra el valor)', total, con_valor;",
+         f"    ALTER TABLE {esq}.{tabla} DROP CONSTRAINT IF EXISTS {ck};",
+         f"    ALTER TABLE {esq}.{tabla} DROP COLUMN {columna};",
+         f"    RAISE NOTICE 'F1.L3.M08 contract: {columna} y {ck} quitados de {esq}.{tabla}';",
+         "  END IF;",
+         "  PERFORM set_config('row_security', rls_previo, true);",
+         "END $l3m08c$;",
+         ""]
+    contract.write_text("\n".join(C), encoding="utf-8")
+
+
 def escribir_contract_f2l4m01():
     """CONTRACT de la doble aprobacion de retiros (F2.L4.M01): quita el CHECK y la columna; aborta si queda una orden EN_REVISION."""
     contract = OUT / "15_infra" / "contract_f2l4m01_doble_aprobacion.sql"
@@ -1955,6 +2323,51 @@ def escribir_contract_f2l4m01():
          f"  RAISE NOTICE 'F2.L4.M01 contract: {columna} y {ck} quitados de {esq}.{tabla}';",
          "  PERFORM set_config('row_security', rls_previo, true);",
          "END $f2l4m01c$;",
+         ""]
+    contract.write_text("\n".join(C), encoding="utf-8")
+
+
+def escribir_contract_h3s8m3():
+    """CONTRACT del retiro de la exencion de comision (D21): aborta si la tabla tiene filas, si no DROP sin CASCADE."""
+    contract = OUT / "15_infra" / "contract_h3s8m3_exencion_comision.sql"
+    if not CONTRAER_H3S8M3:
+        if contract.exists():
+            contract.unlink()
+        return
+    esq = RETIRO_H3S8M3_ESQUEMA
+    lista = ", ".join(f"'{t}'" for t in RETIRO_H3S8M3)
+    C = ["-- H3.S8.M3 · CONTRACT: quita la tabla de exenciones de comision de `tarifas` (D21: sin descuentos ni exenciones).",
+         "-- Generado por scripts/generar_ddl.py — no editar a mano. Lo enciende CONTRAER_H3S8M3 (scripts/modelo.py).",
+         "-- Toma LOCK EXCLUSIVE, cuenta las filas y, si hay UNA sola, aborta todo aplicar.sql sin borrar nada: una",
+         "-- exencion cargada a mano la resuelve Pablo con respaldo restaurado (97.3.6). Sin filas: DROP TABLE sin CASCADE.",
+         f"-- Si no obtiene el lock en {LOCK_TIMEOUT_H4S5M6} aborta sin borrar nada. En una base nueva no hay nada que quitar.",
+         "-- REVERSA: restaurar la tabla desde el respaldo previo (pg_dump -t tarifas.exencion_comision) y apagar la bandera.",
+         "",
+         "DO $h3s8m3c$",
+         "DECLARE",
+         "  t TEXT;",
+         "  n BIGINT;",
+         "  rls_previo TEXT := current_setting('row_security');",
+         "BEGIN",
+         "  PERFORM set_config('row_security', 'off', true);",
+         f"  PERFORM set_config('lock_timeout', '{LOCK_TIMEOUT_H4S5M6}', true);",
+         f"  FOREACH t IN ARRAY ARRAY[{lista}] LOOP",
+         f"    CONTINUE WHEN to_regclass(format('{esq}.%I', t)) IS NULL;",
+         "    BEGIN",
+         f"      EXECUTE format('LOCK TABLE {esq}.%I IN EXCLUSIVE MODE', t);",
+         "    EXCEPTION WHEN lock_not_available THEN",
+         f"      RAISE EXCEPTION 'H3.S8.M3 contract %: sin lock sobre {esq}.% en %; no se borra nada', t, t, current_setting('lock_timeout');",
+         "    END;",
+         f"    EXECUTE format('SELECT count(*) FROM {esq}.%I', t) INTO n;",
+         "    RAISE NOTICE 'H3.S8.M3 contract %: % filas', t, n;",
+         "    IF n > 0 THEN",
+         f"      RAISE EXCEPTION 'H3.S8.M3 contract %: {esq}.% tiene % filas; no se borra nada (la decision de borrarlas es de Pablo, con respaldo)', t, t, n;",
+         "    END IF;",
+         f"    EXECUTE format('DROP TABLE {esq}.%I', t);",
+         f"    RAISE NOTICE 'H3.S8.M3 contract %: {esq}.% eliminada (0 filas)', t, t;",
+         "  END LOOP;",
+         "  PERFORM set_config('row_security', rls_previo, true);",
+         "END $h3s8m3c$;",
          ""]
     contract.write_text("\n".join(C), encoding="utf-8")
 
@@ -2132,12 +2545,27 @@ def escribir_orquestador(mods):
     if CONTRAER_H4S3M3:
         L += ["", "-- 2d'') H4.S3.M3: contract — quita el expediente de identidad (encendido tras el conteo en TEST).",
               "\\ir 15_infra/contract_h4s3m3_expediente_identidad.sql"]
+    if CONTRAER_WEBHOOK_M16:
+        L += ["", "-- 2d'') F1.L1.M16: contract — quita webhook_pasarela_previa (aborta si falta una fila en la particionada).",
+              "\\ir 15_infra/contract_m16_webhook_previa.sql"]
     if CONTRAER_L2S1M2:
         L += ["", "-- 2d''') L2.S1.M2: contract — quita las tablas de subastas y cesion de entregas (aborta si tienen filas).",
               "\\ir 15_infra/contract_l2s1m2_subastas.sql"]
     if CONTRAER_F2L4M01:
         L += ["", "-- 2d4) F2.L4.M01: contract — quita la doble aprobacion de retiros (aborta si queda una orden EN_REVISION).",
               "\\ir 15_infra/contract_f2l4m01_doble_aprobacion.sql"]
+    if CONTRAER_H3S8M3:
+        L += ["", "-- 2d4') H3.S8.M3: contract — quita la tabla de exenciones de comision (aborta si tiene filas).",
+              "\\ir 15_infra/contract_h3s8m3_exencion_comision.sql"]
+    if CONTRAER_H5S1M3:
+        L += ["", "-- 2d5) H5.S1.M3: contract — quita las tablas del organizador profesional (DESTRUCTIVO: solo con respaldo y conteo, 97.3.6).",
+              "\\ir 15_infra/contract_h5s1m3_organizador_profesional.sql"]
+    if CONTRAER_L3M08:
+        L += ["", "-- 2d7) F1.L3.M08: contract — quita grupos.periodo.monto_recaudado (DESTRUCTIVO: solo con respaldo restaurado, 97.3.6).",
+              "\\ir 15_infra/contract_l3m08_periodo_monto_recaudado.sql"]
+    if CONTRAER_F2M3:
+        L += ["", "-- 2d6) F2.M3/F2.M5: contract — quita el respaldo empresarial y el aval (DESTRUCTIVO: solo con respaldo y conteo, 97.3.6).",
+              "\\ir 15_infra/contract_f2m3_respaldo_y_aval.sql"]
     L += ["", "-- 3) Claves foráneas (después de todas las tablas)"]
     for k in sorted(mods):
         L.append(f"\\ir 20_claves/{k}_{MODULOS[k][1].split('_', 1)[1]}.sql")

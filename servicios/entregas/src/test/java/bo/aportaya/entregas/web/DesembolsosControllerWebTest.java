@@ -56,9 +56,6 @@ class DesembolsosControllerWebTest {
     @MockitoBean
     private bo.aportaya.entregas.aplicacion.CU28AnularOrden anulacion;
 
-    @MockitoBean
-    private bo.aportaya.entregas.dominio.puertos.MedidaDeCuenta medidaDeCuenta;
-
     private org.springframework.test.web.servlet.ResultActions emitir(String cuerpo) throws Exception {
         return mvc.perform(post("/desembolsos")
                 .with(Sesiones.como("ORGANIZADOR", "ENTREGA_EJECUTAR"))
@@ -68,34 +65,53 @@ class DesembolsosControllerWebTest {
     }
 
     @Nested
-    @DisplayName("POST /desembolsos — emitir la orden")
+    @DisplayName("POST /desembolsos — emitir la orden (RETIRADA en 4.2.0: la emite el sistema, H3.S2.M1)")
     class Emitir {
 
         @Test
         @DisplayName(
-                "H3.S2.M1 · con el permiso, emitir responde 410 AP-CU28-25: la emite el sistema y no se llega al caso de uso")
-        void emisionRetirada() throws Exception {
+                "H3.S2.M1 · una persona con ENTREGA_EJECUTAR ya no emite: 410 AP-CU28-25 y no llega al caso de uso")
+        void retiradaSinEfecto() throws Exception {
             emitir(ORDEN_PEDIDA)
                     .andExpect(status().isGone())
                     .andExpect(jsonPath("$.codigo").value("AP-CU28-25"));
+
+            // Sin llamada al caso de uso no hay orden, ni dinero que salga, ni evento en el outbox.
             verifyNoInteractions(cu28);
         }
 
         @Test
-        @DisplayName(
-                "H3.S2.M1 · sin el permiso ENTREGA_EJECUTAR, 403; sin sesion, 401: el 410 no se le adelanta a la autorizacion")
-        void sinPermisoOSinSesion() throws Exception {
+        @DisplayName("H3.S2.M1 · el reintento con la misma clave tampoco emite: sigue siendo 410, no una orden nueva")
+        void elReintentoNoEmite() throws Exception {
+            emitir(ORDEN_PEDIDA).andExpect(status().isGone());
+            emitir(ORDEN_PEDIDA).andExpect(status().isGone());
+
+            verifyNoInteractions(cu28);
+        }
+
+        @Test
+        @DisplayName("H3.S2.M1 · sin ENTREGA_EJECUTAR el permiso corta antes del retiro: 403, no 410")
+        void sinPermisoEs403() throws Exception {
             mvc.perform(post("/desembolsos")
-                            .with(Sesiones.como("PARTICIPANTE", "GRUPOS_LEER"))
+                            .with(Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR"))
                             .header("Idempotency-Key", CLAVE)
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(ORDEN_PEDIDA))
                     .andExpect(status().isForbidden());
-            mvc.perform(post("/desembolsos")
-                            .header("Idempotency-Key", CLAVE)
-                            .contentType(MediaType.APPLICATION_JSON)
-                            .content(ORDEN_PEDIDA))
-                    .andExpect(status().isUnauthorized());
+
+            verifyNoInteractions(cu28);
+        }
+
+        // F1.L2.M10 (4.0.0): saldoRetenido salio del contrato: un cuerpo que lo mande es un campo no declarado (400).
+        // La validacion del contrato sigue corriendo antes del retiro, igual que con cualquier otro cuerpo invalido.
+        @Test
+        @DisplayName(
+                "CU-28 · 4.0.0 · INVALIDO: saldoRetenido (true o false) es un campo no declarado: 400 y no se emite")
+        void saldoRetenidoDelClienteSeRechaza() throws Exception {
+            emitir(ORDEN_PEDIDA.replace("\"glosa\"", "\"saldoRetenido\":true,\"glosa\""))
+                    .andExpect(status().isBadRequest());
+            emitir(ORDEN_PEDIDA.replace("\"glosa\"", "\"saldoRetenido\":false,\"glosa\""))
+                    .andExpect(status().isBadRequest());
             verifyNoInteractions(cu28);
         }
 

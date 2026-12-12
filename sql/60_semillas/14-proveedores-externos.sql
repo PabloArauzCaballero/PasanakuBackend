@@ -2,12 +2,12 @@
 -- GENERADO desde infra/seeders/minimos/14-proveedores-externos.json — no editar a mano.
 
 -- Prioridad 1 es el riel preferido. La conmutación a prioridad 2 la decide la salud medida, nunca una constante en el código, y siempre queda registrada (R-PRV).
-INSERT INTO proveedor_pago (codigo, nombre, tipo, url_base, referencia_credenciales, comision_fija, comision_porcentual, soporta_webhook, soporta_consulta_estado, activo, prioridad) VALUES
-  ('QR_INTEROP', 'QR interoperable — Reglamento de Servicios de Pago del BCB', 'PASARELA', 'https://qr.proveedor.example.bo/v1', 'secreto://aportaya/pagos/qr-interop', 0.0, 0.35, TRUE, TRUE, FALSE, 1),
-  ('ACH_INTERBANCARIA', 'Transferencia interbancaria — cámara de compensación', 'BANCO', 'https://ach.proveedor.example.bo/v1', 'secreto://aportaya/pagos/ach', 2.5, 0.0, FALSE, TRUE, FALSE, 2),
-  ('BILLETERA_TERCERO', 'Billetera móvil de tercero — abono a cuenta de custodia', 'BILLETERA', 'https://billetera.proveedor.example.bo/v1', 'secreto://aportaya/pagos/billetera-tercero', 1.0, 0.5, TRUE, TRUE, FALSE, 3),
-  ('TARJETA_ADQUIRENCIA', 'Adquirencia de tarjetas de débito y crédito', 'PASARELA', 'https://tarjetas.proveedor.example.bo/v1', 'secreto://aportaya/pagos/tarjetas', 0.0, 2.85, TRUE, TRUE, FALSE, 5),
-  ('BANCO_CUSTODIO', 'Banco custodio — extractos y desembolsos de la cuenta de custodia', 'BANCO', 'https://custodio.proveedor.example.bo/v1', 'secreto://aportaya/custodia/banco', 0.0, 0.0, FALSE, TRUE, FALSE, 9)
+INSERT INTO proveedor_pago (id, codigo, nombre, tipo, url_base, referencia_credenciales, comision_fija, comision_porcentual, soporta_webhook, soporta_consulta_estado, activo, prioridad) VALUES
+  ('a0c00000-0000-4000-8000-000000000002', 'QR_INTEROP', 'QR interoperable — Reglamento de Servicios de Pago del BCB', 'PASARELA', 'https://qr.proveedor.example.bo/v1', 'secreto://aportaya/pagos/qr-interop', 0.0, 0.35, TRUE, TRUE, FALSE, 1),
+  ('a0c00000-0000-4000-8000-000000000001', 'ACH_INTERBANCARIA', 'Transferencia interbancaria — cámara de compensación', 'BANCO', 'https://ach.proveedor.example.bo/v1', 'secreto://aportaya/pagos/ach', 2.5, 0.0, FALSE, TRUE, FALSE, 2),
+  ('a0c00000-0000-4000-8000-000000000003', 'BILLETERA_TERCERO', 'Billetera móvil de tercero — abono a cuenta de custodia', 'BILLETERA', 'https://billetera.proveedor.example.bo/v1', 'secreto://aportaya/pagos/billetera-tercero', 1.0, 0.5, TRUE, TRUE, FALSE, 3),
+  ('a0c00000-0000-4000-8000-000000000004', 'TARJETA_ADQUIRENCIA', 'Adquirencia de tarjetas de débito y crédito', 'PASARELA', 'https://tarjetas.proveedor.example.bo/v1', 'secreto://aportaya/pagos/tarjetas', 0.0, 2.85, TRUE, TRUE, FALSE, 5),
+  ('a0c00000-0000-4000-8000-000000000005', 'BANCO_CUSTODIO', 'Banco custodio — extractos y desembolsos de la cuenta de custodia', 'BANCO', 'https://custodio.proveedor.example.bo/v1', 'secreto://aportaya/custodia/banco', 0.0, 0.0, FALSE, TRUE, FALSE, 9)
 ON CONFLICT (codigo) DO NOTHING;
 
 -- Orden de prioridad = orden de los adaptadores por defecto: bandeja interna, push y correo. La bandeja nace activa porque no depende de ningún tercero ni cuesta nada; los demás nacen apagados y los enciende el entorno (dev) o un contrato (producción). `salud_porcentaje` arranca en 100 y la recalcula la ventana móvil de entregas. La cadena de respaldo por evento (archivo 15) decide a qué canal se cae, no este orden.

@@ -1,0 +1,28 @@
+fila: alta-atlas-sesion-premium/H10.S2.M4
+fecha: 2026-12-11
+plataforma: ios
+dispositivo: …F365
+nota: veredicto de la PRUEBA; el estado de la fila en su PLAN.md lo decide Pablo con esta evidencia.
+
+[t04_candado_test.dart debug] FILA|alta-atlas-sesion-premium/H10.S2.M4|PASO|arranque-en-frio 15040 ms remontaje del árbol, no proceso nuevo
+[t04_candado_test.dart debug] FILA|alta-atlas-sesion-premium/H10.S2.M4|PASO|1-frio-con-sesion 21729 ms candado=true esperado=true
+[t04_candado_test.dart debug] CAPTURA|alta-atlas-sesion-premium/H10.S2.M4|1-frio-con-sesion
+[t04_candado_test.dart debug] MANOS|alta-atlas-sesion-premium/H10.S2.M4|Desbloqueá con biometría o PIN. Tocá «Listo» cuando veas la billetera.
+[t04_candado_test.dart debug] FILA|alta-atlas-sesion-premium/H10.S2.M4|PASO|manos 34178 ms confirmado
+[t04_candado_test.dart debug] FILA|alta-atlas-sesion-premium/H10.S2.M4|PASO|2-desbloqueada 37399 ms candado=false esperado=false
+[t04_candado_test.dart debug] CAPTURA|alta-atlas-sesion-premium/H10.S2.M4|2-desbloqueada
+[t04_candado_test.dart debug] MANOS|alta-atlas-sesion-premium/H10.S2.M4|Mandá la app a segundo plano 30 segundos (cronometralos) y volvé. Tocá «Listo» al volver.
+[t04_candado_test.dart debug] FILA|alta-atlas-sesion-premium/H10.S2.M4|PASO|manos 75435 ms confirmado
+[t04_candado_test.dart debug] FILA|alta-atlas-sesion-premium/H10.S2.M4|PASO|3-salir-30s 78651 ms candado=false esperado=false
+[t04_candado_test.dart debug] CAPTURA|alta-atlas-sesion-premium/H10.S2.M4|3-salir-30s
+[t04_candado_test.dart debug] MANOS|alta-atlas-sesion-premium/H10.S2.M4|Mandá la app a segundo plano 70 segundos y volvé. Tocá «Listo» al volver.
+[t04_candado_test.dart debug] FILA|alta-atlas-sesion-premium/H10.S2.M4|PASO|manos 155757 ms confirmado
+[t04_candado_test.dart debug] FILA|alta-atlas-sesion-premium/H10.S2.M4|PASO|4-salir-70s 158947 ms candado=true esperado=true
+[t04_candado_test.dart debug] CAPTURA|alta-atlas-sesion-premium/H10.S2.M4|4-salir-70s
+[t04_candado_test.dart debug] MANOS|alta-atlas-sesion-premium/H10.S2.M4|Desbloqueá y dejá la app quieta, en primer plano, 5 minutos sin tocar. Tocá «Listo» pasados los 5 min.
+[t04_candado_test.dart debug] FILA|alta-atlas-sesion-premium/H10.S2.M4|PASO|manos 477409 ms confirmado
+[t04_candado_test.dart debug] FILA|alta-atlas-sesion-premium/H10.S2.M4|PASO|5-quieta-5min 480614 ms candado=true esperado=true
+[t04_candado_test.dart debug] CAPTURA|alta-atlas-sesion-premium/H10.S2.M4|5-quieta-5min
+[t04_candado_test.dart debug] FILA|alta-atlas-sesion-premium/H10.S2.M4|PASS|sin fallos
+
+VEREDICTO: PASS

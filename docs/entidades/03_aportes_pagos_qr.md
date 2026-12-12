@@ -111,6 +111,23 @@ retroactivamente los recargos ya aplicados.
 
 ---
 
+### `PreferenciaPagoAutomatico` / `preferencia_pago_automatico`
+
+**Qué es.** La elección de una persona, en un grupo, de que su cuota se pague sola con el saldo de su
+billetera. Una fila por participante (`UNIQUE`), con el interruptor `activo`.
+
+**Para qué sirve (negocio).** Evita que alguien caiga en mora por un olvido cuando ya tiene el saldo. El
+cobro ocurre **al vencer** la fecha límite de pago, solo si el saldo cubre la cuota **completa**; si no
+alcanza no se cobra nada parcial y la cuota sigue por el camino normal (pago manual y mora). Es opcional y
+nunca se enciende por defecto (supuesto recomendado, a confirmar con Pablo).
+
+**Por qué debe existir.** La preferencia es un dato de la persona que el trabajo diario necesita leer; sin
+tabla propia habría que preguntarle al cliente, y el cliente no es fuente de verdad. El cobro en sí lo hace
+el mismo caso de uso del pago con saldo, con clave de idempotencia por cuota, de modo que un segundo disparo
+no cobra dos veces.
+
+---
+
 ### `PlanRegularizacion` / `plan_regularizacion`
 
 **Qué es.** El acuerdo de pago en cuotas para alguien que se atrasó.
@@ -153,6 +170,12 @@ prácticos:
   quiere eliminar.
 - `permiteMontoAbierto` cubre el pago parcial: hay grupos que aceptan que alguien
   ponga la mitad ahora y la mitad después.
+- `monto_comision` es la **línea de comisión de Pasanaku dentro del mismo QR** (H3.S8.M3, D21):
+  un porcentaje único sobre la cuota, cotizado por `tarifas` (`cotizacion_comision_id` la
+  identifica) y sin descuentos ni exenciones. `monto_exacto` es lo que se paga en total; la
+  cuota que llega al pozo es `monto_exacto - monto_comision`, de modo que la comisión nunca
+  sale del pozo. Cero mientras el tarifario cobra cero. Se asienta aparte, como devengo de
+  `tarifas`, no como parte del aporte.
 
 **Por qué debe existir.** Sin orden de cobro no hay forma de saber a qué
 obligación corresponde una transferencia que llegó al banco. Ese cruce es
@@ -162,30 +185,6 @@ precisamente lo que automatiza el módulo.
 no generan dos órdenes con dos referencias distintas (lo que después produciría un
 pago sin obligación identificable). `expira_en` indexada para la limpieza y la
 regeneración automática.
-
----
-
-### `PagoAutomatico` / `pago_automatico`
-
-**Qué es.** La preferencia de una persona, por participación, de que su cuota se
-pague sola con el saldo de su billetera el día en que vence.
-
-**Para qué sirve (negocio).** Quien lo pide no vuelve a olvidarse de una cuota: el
-día del vencimiento, y solo mientras la cuota siga dentro de la gracia, el sistema
-la paga por el mismo camino del pago con saldo. Si el saldo no alcanza, no se cobra
-nada: el pago se rechaza por saldo, se compensa y la cuota queda pendiente. Es
-opt-in: nadie paga solo sin haberlo pedido.
-
-**Por qué debe existir.** Sin un lugar donde guardar la decisión de la persona, el
-trabajo diario no sabe a quién cobrarle sin que lo pida. Guardarla en el cliente
-no sirve: tiene que existir cuando la app está cerrada.
-
-**A nivel de sistema.** `participante_id` es `UNIQUE`: una fila por participación,
-así activar y desactivar actualizan la misma. `usuario_id` es el de la sesión que lo
-pidió, nunca uno enviado por el cliente. No lleva clave foránea hacia `grupos`
-(regla 98.1): la pertenencia la verifica el servidor contra `grupos` antes de
-escribir. La tabla niega al titular por omisión; se escribe con el contexto de
-sistema.
 
 ---
 
@@ -523,7 +522,10 @@ antes de procesarla.
 **Para qué sirve (negocio).** Es el punto de entrada del dinero automático, y por
 eso es también el punto de mayor riesgo. Dos protecciones críticas:
 
-1. **`claveIdempotencia` es `UNIQUE`.** Las pasarelas reenvían el mismo evento —lo
+1. **`claveIdempotencia` es única, y la unicidad es GLOBAL** (proveedor + clave, entre meses): la
+   tabla está particionada por mes de `recibido_en` y retiene 24 meses (P-15), y un `UNIQUE` de una
+   tabla particionada tiene que incluir la columna de partición, así que la garantiza `webhook_clave`
+   (sin particionar). Las pasarelas reenvían el mismo evento —lo
    hacen sistemáticamente, por diseño, cuando no reciben confirmación a tiempo. Sin
    idempotencia, **un reintento del proveedor acredita el aporte dos veces**. Ese
    es el bug clásico que descuadra la bolsa y hace que alguien cobre de más.
@@ -538,6 +540,20 @@ proveedor, lo que vale es lo que él mandó, no lo que el sistema entendió.
 **Por qué debe existir.** Sin persistir los webhooks, un fallo de procesamiento
 pierde el evento para siempre y el pago nunca se acredita. Con la tabla, se
 reintenta (`intentosProcesamiento`) o se manda a cola muerta para revisión manual.
+
+---
+
+### `WebhookClave` / `webhook_clave`
+
+**Qué es.** El índice de deduplicación de los avisos de la pasarela: una fila por (proveedor, clave del
+evento), con el aviso al que pertenece y el mes en que llegó.
+
+**Para qué sirve (negocio).** Que el mismo evento reenviado un mes después siga siendo un duplicado y no
+acredite el aporte dos veces. Vive aparte de `webhook_pasarela` porque esa tabla se parte por mes para poder
+purgar lo vencido (24 meses) sin `DELETE`, y la unicidad global no cabe en una tabla particionada.
+
+**Por qué debe existir.** No es un hecho de dinero ni se sella: es un índice. La función de mantenimiento
+borra sus filas junto con la partición vencida de su aviso.
 
 ---
 

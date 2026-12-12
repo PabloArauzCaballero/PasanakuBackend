@@ -1,0 +1,70 @@
+{
+  "consumidor": "garantia",
+  "productor": "nucleo-financiero",
+  "version": 1,
+  "estado": "VIGENTE en dev (dec8, decision de Pablo 2026-12-10, confirmada). Version 1 (aditiva). Consumidor: CifrasDeLosDuenosPorHttp (garantia). Productor: consultarMasaDelGrupo en nucleo-financiero.yaml. Pruebas: CifrasDeLosDuenosPorHttpTest (garantia) y MasaDelGrupoPactoWebTest (nucleo-financiero); la suma contra PostgreSQL real esta en MasaDelGrupoRepositorioTest.",
+  "descripcion": "Para disolver un grupo (CU-67), garantia pregunta a nucleo-financiero la MASA disponible, SUMADA DESDE EL MAYOR (haber menos debe de los asientos no borrador del grupo en las cuentas logicas SALDO_GRUPOS y POZO_GRUPO), nunca el saldo de la billetera (regla 91.1.5). Una moneda sin mapeo definitivo de cuentas no aparece. Si el mayor no responde, garantia no disuelve (AP-CU67-05, 503).",
+  "identidades": {
+    "SERVICIO_GARANTIA": "Authorization: Bearer <credencial de servicio de garantia, firmada por identidad>; cualquier otro rol recibe 403"
+  },
+  "interacciones": [
+    {
+      "id": "con-datos",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/contabilidad/grupos/f6700000-0000-4000-8000-000000000001/masa",
+        "identidad": "SERVICIO_GARANTIA",
+        "cabeceras": [
+          "Authorization",
+          "X-Request-Id"
+        ]
+      },
+      "respuesta": {
+        "estado": 200,
+        "ejemplo": {
+          "grupoId": "f6700000-0000-4000-8000-000000000001",
+          "porMoneda": [
+            {
+              "moneda": "BOB",
+              "masa": "6000.00"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "sin-datos",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/contabilidad/grupos/f6700000-0000-4000-8000-000000000002/masa",
+        "identidad": "SERVICIO_GARANTIA",
+        "cabeceras": [
+          "Authorization",
+          "X-Request-Id"
+        ]
+      },
+      "respuesta": {
+        "estado": 200,
+        "ejemplo": {
+          "grupoId": "f6700000-0000-4000-8000-000000000002",
+          "porMoneda": []
+        }
+      }
+    },
+    {
+      "id": "otra-identidad",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/contabilidad/grupos/f6700000-0000-4000-8000-000000000001/masa",
+        "identidad": "SERVICIO_TRANSPARENCIA",
+        "cabeceras": [
+          "Authorization",
+          "X-Request-Id"
+        ]
+      },
+      "respuesta": {
+        "estado": 403
+      }
+    }
+  ]
+}

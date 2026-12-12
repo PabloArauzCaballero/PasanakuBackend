@@ -36,6 +36,9 @@ class ArranqueRecargaQrTest {
         registro.add("aportaya.jwt.jwks-uri", () -> "http://identidad:8080/.well-known/jwks.json");
         registro.add("SEGURIDAD_PIMIENTA", () -> "pimienta-de-prueba");
         registro.add("CUENTA_PUENTE_CUSTODIA", () -> "00000000-0000-0000-0000-0000000000c0");
+        // SINTETICO (decision C, 2026-12-10): el saldo maximo real lo da Pablo y todavia no lo dio (regla 97.5.4).
+        registro.add("SALDO_MAXIMO_BILLETERA_BOB", () -> "1000000.00");
+        registro.add("SALDO_MAXIMO_BILLETERA_USD", () -> "150000.00");
         registro.add("QR_INTERNO_CLAVE", () -> "clave-de-prueba-de-los-qr-internos-0001");
         registro.add("APORTAYA_CORS_ORIGENES", () -> "https://app.aportaya.bo");
     }
@@ -82,6 +85,8 @@ class ArranqueRecargaQrTest {
             "--aportaya.jwt.jwks-uri=http://identidad:8080/.well-known/jwks.json",
             "--SEGURIDAD_PIMIENTA=pimienta-de-prueba",
             "--CUENTA_PUENTE_CUSTODIA=00000000-0000-0000-0000-0000000000c0",
+            "--SALDO_MAXIMO_BILLETERA_BOB=1000000.00", // SINTETICO (decision C): el real lo da Pablo
+            "--SALDO_MAXIMO_BILLETERA_USD=150000.00",
             "--QR_INTERNO_CLAVE=clave-de-prueba-de-los-qr-internos-0001",
             "--APORTAYA_CORS_ORIGENES=https://app.aportaya.bo"
         };

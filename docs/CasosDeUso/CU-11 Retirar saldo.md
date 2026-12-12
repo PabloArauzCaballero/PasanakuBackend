@@ -205,6 +205,23 @@ Dado un retiro que no pasa una condicion dura
 Cuando se rechaza antes de crear la orden
 Entonces solo suma la metrica withdrawal_failed_total, nunca requested ni approved
 
+# Segundo factor ligado al retiro (F1.L4.M17): una evidencia sirve para un solo retiro
+Dada una evidencia de segundo factor firmada para este retiro (cuenta, destino, importe y clave)
+Cuando se solicita ese mismo retiro
+Entonces se crea una sola orden
+
+Dada una evidencia firmada para retirar 100.00 BOB
+Cuando se usa para retirar 900.00 BOB
+Entonces se rechaza y no se crea la orden
+
+Dado un codigo de 6 digitos sin la evidencia firmada por identidad
+Cuando se solicita el retiro con ese codigo
+Entonces se rechaza y no se crea la orden
+
+Dada una evidencia que ya autorizo un retiro
+Cuando se reutiliza con otra clave de idempotencia
+Entonces se rechaza y sigue habiendo una sola orden
+
 # Idempotencia: la clave es de cada billetera
 Dados dos titulares que usan la misma clave de idempotencia
 Cuando cada uno solicita su retiro

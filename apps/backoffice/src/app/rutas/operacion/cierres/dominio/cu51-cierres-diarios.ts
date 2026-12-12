@@ -37,7 +37,7 @@ export function pedidorDeCierresDiarios(): PedirPorCursor<CierreDiarioEnLista, C
 export function crearEjecutarCierreDiario(): (entrada: EntradaCierreDiario) => Observable<SalidaCierreDiario> {
   const http = inject(HttpClient)
   const gateway = inject(GATEWAY)
-  return (entrada) => http.post<SalidaCierreDiario>(`${gateway}/contabilidad/cierres-diarios`, entrada, { context: contextoIdempotente() })
+  return (entrada) => http.post<SalidaCierreDiario>(`${gateway}/contabilidad/cierres-diarios`, entrada, { context: contextoIdempotente(`cierre-diario:${entrada.fecha}`) })
 }
 
 /**

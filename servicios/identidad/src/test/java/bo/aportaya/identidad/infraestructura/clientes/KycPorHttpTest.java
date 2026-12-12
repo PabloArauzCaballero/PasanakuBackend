@@ -7,6 +7,7 @@ import bo.aportaya.identidad.dominio.DocumentoDeIdentidad;
 import bo.aportaya.identidad.infraestructura.EmisorDeAcceso;
 import bo.aportaya.identidad.infraestructura.EmisorParaKyc;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
 import com.nimbusds.jwt.SignedJWT;
 import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
@@ -117,6 +118,41 @@ class KycPorHttpTest {
         assertThat(adaptador.documentoDisponible(carnet().hashNumero(), "LP", PERSONA))
                 .isFalse();
         assertThat(recibidos.get(0).cuerpo()).contains(PERSONA.toString()).contains("\"lugarExpedicion\":\"LP\"");
+    }
+
+    @Test
+    @DisplayName("F1.L4.M13 · correcto · disponibilidad ocupada trae el titular para avisarle; libre no")
+    void disponibilidadConTitular() {
+        UUID titular = UUID.randomUUID();
+        respuesta = "{\"disponible\":false,\"titularId\":\"" + titular + "\"}";
+        var ocupado = adaptador.consultarDocumento(carnet().hashNumero(), "LP", null);
+        assertThat(ocupado.libre()).isFalse();
+        assertThat(ocupado.titularId()).contains(titular);
+
+        respuesta = "{\"disponible\":true}";
+        var libre = adaptador.consultarDocumento(carnet().hashNumero(), "LP", null);
+        assertThat(libre.libre()).isTrue();
+        assertThat(libre.titularId()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("F1.L4.M13 · limite · un kyc anterior (sin titularId) sigue funcionando: ocupado, titular desconocido")
+    void kycAnteriorSinTitular() {
+        respuesta = "{\"disponible\":false}";
+        var ocupado = adaptador.consultarDocumento(carnet().hashNumero(), "LP", null);
+        assertThat(ocupado.libre()).isFalse();
+        assertThat(ocupado.titularId()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("F1.L4.M13 · invalido · kyc responde 500: AP-CU01-13, nunca un titular inventado")
+    void kycCaidoNoInventaTitular() {
+        estado = 500;
+        respuesta = "{}";
+        assertThatThrownBy(() -> adaptador.consultarDocumento(carnet().hashNumero(), "LP", null))
+                .isInstanceOfSatisfying(
+                        ErrorDeNegocio.class,
+                        e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU01-13"));
     }
 
     @Test

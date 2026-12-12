@@ -10,6 +10,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
@@ -26,6 +27,15 @@ import org.junit.jupiter.params.provider.CsvSource;
  */
 class SegregacionDeFuncionesTest {
 
+    /** La lista cerrada de P-3 tal como la siembra `par_incompatible`; el catalogo real lo prueba ParIncompatibleCatalogoTest. */
+    private static final List<Par> PARES = List.of(
+            new Par("ENTREGA_AUTORIZAR", "ENTREGA_EJECUTAR"),
+            new Par("CONTABILIDAD_ERP_CUENTAS_POR_PAGAR", "CONTABILIDAD_ERP_PAGAR"),
+            new Par("BLOQUEO_AUTORIDAD_REGISTRAR", "BLOQUEO_AUTORIDAD_LEVANTAR"),
+            new Par("PUBLICIDAD_ANUNCIANTES", "PUBLICIDAD_APROBAR_CAMPANA"),
+            new Par("PUBLICIDAD_ANUNCIANTES", "PUBLICIDAD_MODERAR"),
+            new Par("PUBLICIDAD_APROBAR_CAMPANA", "PUBLICIDAD_MODERAR"));
+
     private static final Path SEMILLA = Path.of("infra", "seeders", "minimos", "10-roles-y-permisos.json");
 
     @ParameterizedTest(name = "P-3 · {0} con {1} es incompatible, en cualquier orden")
@@ -38,10 +48,10 @@ class SegregacionDeFuncionesTest {
         "PUBLICIDAD_APROBAR_CAMPANA, PUBLICIDAD_MODERAR"
     })
     void cadaParDecididoSeDetecta(String uno, String otro) {
-        assertThat(SegregacionDeFunciones.viola(Set.of(uno, otro, "AUDITORIA_LEER")))
+        assertThat(SegregacionDeFunciones.viola(Set.of(uno, otro, "AUDITORIA_LEER"), PARES))
                 .isTrue();
-        assertThat(SegregacionDeFunciones.viola(Set.of(otro, uno))).isTrue();
-        assertThat(SegregacionDeFunciones.conflicto(Set.of(uno, otro))).contains(uno + " con " + otro);
+        assertThat(SegregacionDeFunciones.viola(Set.of(otro, uno), PARES)).isTrue();
+        assertThat(SegregacionDeFunciones.conflicto(Set.of(uno, otro), PARES)).contains(uno + " con " + otro);
     }
 
     @ParameterizedTest(name = "P-3 · {0} sin su par no es conflicto")
@@ -54,7 +64,7 @@ class SegregacionDeFuncionesTest {
         "PUBLICIDAD_APROBAR_CAMPANA"
     })
     void unLadoSoloNoEsConflicto(String permiso) {
-        assertThat(SegregacionDeFunciones.conflicto(Set.of(permiso, "AUDITORIA_LEER")))
+        assertThat(SegregacionDeFunciones.conflicto(Set.of(permiso, "AUDITORIA_LEER"), PARES))
                 .isEmpty();
     }
 
@@ -62,7 +72,7 @@ class SegregacionDeFuncionesTest {
     @DisplayName("los pares de autorizar y ejecutar distintos no se cruzan: autorizar una entrega y levantar un bloqueo"
             + " no es conflicto")
     void paresDistintosNoSeCruzan() {
-        assertThat(SegregacionDeFunciones.viola(Set.of("ENTREGA_AUTORIZAR", "BLOQUEO_AUTORIDAD_LEVANTAR")))
+        assertThat(SegregacionDeFunciones.viola(Set.of("ENTREGA_AUTORIZAR", "BLOQUEO_AUTORIDAD_LEVANTAR"), PARES))
                 .isFalse();
     }
 
@@ -71,7 +81,7 @@ class SegregacionDeFuncionesTest {
     void losCodigosSonDelCatalogo() throws IOException {
         Set<String> catalogo = permisosDelCatalogo();
 
-        for (Par par : SegregacionDeFunciones.pares()) {
+        for (Par par : PARES) {
             assertThat(catalogo).as("par %s", par).contains(par.uno(), par.otro());
         }
     }
@@ -83,7 +93,7 @@ class SegregacionDeFuncionesTest {
 
         assertThat(roles)
                 .containsKeys("TESORERIA", "OFICIAL_CUMPLIMIENTO", "SUPERVISOR_CUMPLIMIENTO", "APROBADOR_PUBLICIDAD");
-        roles.forEach((rol, permisos) -> assertThat(SegregacionDeFunciones.conflicto(permisos))
+        roles.forEach((rol, permisos) -> assertThat(SegregacionDeFunciones.conflicto(permisos, PARES))
                 .as("rol %s", rol)
                 .isEmpty());
     }

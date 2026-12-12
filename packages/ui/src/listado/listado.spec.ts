@@ -11,7 +11,7 @@ type Fila = { id: string; nombre: string; estado: string }
 @Component({
   imports: [ListadoDeDatos, AccionesDeFila],
   template: `
-    <ap-listado titulo="Personas" [columnas]="columnas" [listado]="listado" [carga]="carga()" (reintentar)="reintentos = reintentos + 1">
+    <ap-listado titulo="Personas" [exportable]="exportable()" [columnas]="columnas" [listado]="listado" [carga]="carga()" (reintentar)="reintentos = reintentos + 1">
       <ng-template #acciones let-f><ap-acciones-de-fila [fila]="f.nombre" [editar]="true" [eliminar]="true" (editarPulsado)="editadas.push(f.id)" (eliminarConfirmado)="eliminadas.push(f.id)" /></ng-template>
     </ap-listado>
   `,
@@ -19,6 +19,7 @@ type Fila = { id: string; nombre: string; estado: string }
 class Anfitrion {
   readonly datos = signal<readonly Fila[]>([])
   readonly carga = signal<CargaDeListado>({ tipo: 'lista' })
+  readonly exportable = signal(true)
   readonly columnas: Columna<Fila>[] = [{ clave: 'id', titulo: 'Código' }, { clave: 'nombre', titulo: 'Nombre', ordenable: true }, { clave: 'estado', titulo: 'Estado' }]
   readonly listado = crearListado<Fila>({ filas: this.datos, camposDeBusqueda: ['id', 'nombre'], filtros: [{ nombre: 'estado', etiqueta: 'Estado', valor: (f) => f.estado }], porPagina: 10 })
   reintentos = 0
@@ -37,6 +38,17 @@ describe('ap-listado', () => {
     return { f, el: f.nativeElement as HTMLElement, a: f.componentInstance }
   }
   const texto = (el: Element | null) => el?.textContent?.replace(/\s+/g, ' ').trim()
+
+  it('F1.L6.M09 · correcto/límite/inválido: sin habilitarlo a propósito NO hay exportación (el valor por omisión es apagado)', () => {
+    const { el: conExportar } = montar(3)
+    expect(conExportar.querySelector('ap-exportar-listado')).not.toBeNull()
+    const apagado = TestBed.createComponent(Anfitrion)
+    apagado.componentInstance.exportable.set(false)
+    apagado.componentInstance.datos.set([{ id: 'P-1', nombre: 'Persona 1', estado: 'ACTIVO' }])
+    apagado.detectChanges()
+    expect((apagado.nativeElement as HTMLElement).querySelector('ap-exportar-listado')).toBeNull()
+    expect(TestBed.createComponent(ListadoDeDatos).componentInstance.exportable(), 'valor por omisión').toBe(false)
+  })
 
   it('aceptado: barra de filtros, exportar, tabla de la página visible y paginación completa', () => {
     const { el } = montar(25)
