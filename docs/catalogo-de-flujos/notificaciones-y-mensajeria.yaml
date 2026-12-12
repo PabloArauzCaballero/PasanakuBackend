@@ -1,0 +1,176 @@
+# Catálogo de flujos · aviso de aporte acreditado: del hecho del ciclo al proveedor y a la respuesta (CU-80, CU-82, CU-83).
+# Lo valida scripts/validar_flujos.py. Fuentes: notificaciones.yaml (operaciones y el catálogo AP-CU80/82/83 de sus
+# comentarios), CU-80, CU-82 y CU-83 en docs/CasosDeUso/, el consumidor ConsumidorDeAvisosDelCicloKafka con los pactos
+# contratos/pactos/aportes-notificaciones-aporte-cobrado.json y nucleo-financiero-notificaciones-aporte-aplicado.json,
+# el trabajo DespachoDeLaCola y las pruebas citadas en cada caso.
+# Cruza servicios: aportes y nucleo-financiero publican los hechos; notificaciones los consume (regla 98.1.4).
+#
+# Se eligió el aviso del aporte porque es el único aviso del ciclo central cableado de punta a punta (B-42). La ruta
+# POST /notificaciones (emitirNotificacion) NO es CU-80: recibe un pedido y deja el hecho escrito; no figura como paso
+# (lo dice su propio contrato y SolicitarAviso). CU-80 no tiene endpoint a propósito.
+id: notificaciones-y-mensajeria
+nombre: Avisar que un aporte se acreditó y atender la respuesta
+objetivo: >-
+  Que la persona reciba un solo aviso de aporte acreditado y solo cuando el mayor aplicó el dinero (regla 91.3),
+  por un canal verificado y no suprimido, enviado una sola vez aunque se caiga un proveedor, y que su respuesta
+  firmada se atienda sin revelar quién es cliente.
+dinero: false
+casos_de_uso: [CU-80, CU-82, CU-83]
+
+hallazgos:
+  - >-
+    El trabajador de la cola (DespachoDeLaCola, CU-83) está APAGADO por omisión (aportaya.envios.despacho.habilitado:
+    false en application.yml) y ningún archivo de despliegue del repo (docker-compose.coolify.yml, despliegue/, infra/)
+    lo enciende. Mientras nadie lo encienda, el aviso queda en cola_envio y en la bandeja IN_APP, pero no sale por
+    PUSH ni por CORREO.
+  - >-
+    El catálogo declara AP-CU82-02 REMITENTE_DESCONOCIDO y AP-CU82-03 MENSAJE_DUPLICADO, pero CU82ProcesarRespuesta no
+    los lanza: a propósito responde 200 igual para un remitente desconocido y para un duplicado (no revela clientes).
+    Son códigos del catálogo sin emisor.
+
+huecos:
+  - >-
+    Los recordatorios de aporte por vencer o vencido (CU-81, TrabajoDeRecordatoriosDeAportes) también terminan en
+    cola_envio, pero están APAGADOS por omisión porque aportes todavía no expone las obligaciones abiertas por
+    vencimiento ni hay escalera sembrada (javadoc del trabajo). No se dibujan como entrada de este flujo.
+  - >-
+    No hay prueba que recorra cobro → aplicado → despacho → respuesta sobre el mismo aviso: cada tramo tiene su prueba.
+
+pasos:
+  - id: preparar-aviso
+    actor: SISTEMA
+    servicio: notificaciones
+    disparador: evento   # aportes.aporte_cobrado · pacto aportes-notificaciones-aporte-cobrado.json
+    componente: ConsumidorDeAvisosDelCicloKafka
+    precondicion: Llega aporte_cobrado con quien paga; el evento no fue consumido antes.
+    exito: confirmar-aviso   # aviso PREPARADO en CREADA, sin bandeja ni envío: el dinero todavía no se movió
+    condiciones:
+      - si: El mayor no pudo aplicar el aporte (sin saldo)
+        siguiente: cancelar-aviso
+      - si: El cobro es un RECARGO_MORA o la persona se dio de baja de esa categoría no obligatoria
+        siguiente: FIN   # no se prepara aviso de aporte
+
+  - id: confirmar-aviso
+    actor: SISTEMA
+    servicio: notificaciones
+    disparador: evento   # nucleo_financiero.aporte_aplicado · pacto nucleo-financiero-notificaciones-aporte-aplicado.json
+    componente: ConsumidorDeAvisosDelCicloKafka
+    precondicion: Hay un aviso preparado para ese pago; el evento no fue consumido antes.
+    exito: despachar-envio   # pasa las puertas de CU-80: notificación, bandeja y envío en cola_envio, en una transacción
+    condiciones:
+      - si: El canal no está verificado, está suprimido o no tiene proveedor ni plantilla aprobada
+        siguiente: FIN   # queda SUPRIMIDA y no hay envío
+      - si: El aplicado llega antes que el cobrado
+        siguiente: FIN   # no se marca consumido; el contenedor reintenta y, agotado, va a la cola muerta
+
+  - id: cancelar-aviso
+    actor: SISTEMA
+    servicio: notificaciones
+    disparador: evento   # nucleo_financiero.aporte_no_aplicado
+    componente: ConsumidorDeAvisosDelCicloKafka
+    precondicion: Hay un aviso preparado para ese pago.
+    exito: FIN   # el aviso se cancela; no sale ningún «aporte acreditado»
+
+  - id: despachar-envio
+    actor: SISTEMA
+    servicio: notificaciones
+    disparador: sin-cablear   # @Scheduled con ShedLock, pero apagado por omisión
+    componente: DespachoDeLaCola
+    hallazgo: >-
+      aportaya.envios.despacho.habilitado es false en application.yml y ningún despliegue del repo lo enciende: el
+      envío por PUSH o CORREO no sale hasta que alguien lo encienda.
+    precondicion: Envío en cola_envio; se toma FOR UPDATE SKIP LOCKED por partición, lo obligatorio primero.
+    exito: FIN   # aceptado por el proveedor con la clave de idempotencia del envío
+    condiciones:
+      - si: El proveedor de mayor prioridad está caído o degradado
+        siguiente: FIN   # se conmuta al siguiente; el mensaje sale una sola vez con la misma clave
+      - si: Se agotan todos los proveedores o los intentos
+        siguiente: FIN   # cola muerta y escalado a operaciones, no se cierra en silencio
+      - si: La persona contesta el mensaje por el canal
+        siguiente: procesar-respuesta
+
+  - id: procesar-respuesta
+    actor: PROVEEDOR_DE_MENSAJERIA
+    servicio: notificaciones
+    operacion: procesarRespuestaEntrante
+    precondicion: Webhook público; la firma se verifica ANTES de tocar la base.
+    exito: FIN   # intención clasificada y acción despachada (p. ej. PAGO_CONFIRMADO, baja de la categoría comercial)
+    errores:
+      - { codigo: AP-CU82-01, http: 422, significa: La firma del webhook no valida; no queda efecto, siguiente: FIN }
+      - { codigo: AP-CU82-04, http: 422, significa: El mensaje está fuera de la ventana aceptada, siguiente: FIN }
+
+casos:
+  validos:
+    - nombre: Aporte cobrado y aplicado
+      dado: Un aporte cobrado y luego aplicado por el mayor
+      entonces: Hay un envío IN_APP en cola_envio con el texto aprobado y una sola fila de bandeja
+      prueba: servicios/notificaciones/src/test/java/bo/aportaya/notificaciones/CU80AvisosDelCicloTest.java#unAporteAplicadoDejaUnAvisoEnLaCola
+    - nombre: Aporte que el mayor no aplicó
+      dado: Un aporte cobrado sin saldo para aplicarse
+      entonces: Llega aporte_no_aplicado y no sale ningún aviso de acreditado
+      prueba: servicios/notificaciones/src/test/java/bo/aportaya/notificaciones/CU80AvisosDelCicloTest.java#unAporteNoAplicadoNoAvisaAcreditado
+    - nombre: Conmutar de proveedor
+      dado: Un envío obligatorio y el proveedor de mayor prioridad caído
+      entonces: Se conmuta al siguiente y el mensaje se envía una sola vez con la misma clave
+      prueba: servicios/notificaciones/src/test/java/bo/aportaya/notificaciones/CU83Test.java#criterio1
+    - nombre: Respuesta «ya pagué»
+      dado: Un mensaje firmado que dice «ya pagué» y un pago acreditado para esa obligación
+      entonces: La acción es PAGO_CONFIRMADO y se cancelan los recordatorios
+      prueba: servicios/notificaciones/src/test/java/bo/aportaya/notificaciones/CU82Test.java#criterio1
+    - nombre: Respuesta «no me escriban más»
+      dado: Un mensaje de baja
+      entonces: Queda en lista_supresion para lo comercial y sigue recibiendo los avisos obligatorios
+      prueba: servicios/notificaciones/src/test/java/bo/aportaya/notificaciones/CU82Test.java#criterio2
+  limite:
+    - nombre: Los mismos eventos dos veces
+      dado: El mismo cobrado y el mismo aplicado dos veces, y un aplicado re-emitido con otro id
+      entonces: Sigue habiendo un solo envío en la cola
+      prueba: servicios/notificaciones/src/test/java/bo/aportaya/notificaciones/CU80AvisosDelCicloTest.java#elMismoEventoDosVecesDejaUnSoloAviso
+    - nombre: Aplicado antes que cobrado
+      dado: El aplicado llega primero
+      entonces: Se rechaza para reintento sin marcarse consumido y, al llegar el cobrado, queda un solo aviso
+      prueba: servicios/notificaciones/src/test/java/bo/aportaya/notificaciones/CU80AvisosDelCicloTest.java#elAplicadoAntesQueElCobradoSeReintenta
+    - nombre: Dos réplicas toman lotes a la vez
+      dado: Dos réplicas del trabajador
+      entonces: Ningún envío lo procesan las dos
+      prueba: servicios/notificaciones/src/test/java/bo/aportaya/notificaciones/CU83Test.java#criterio2
+    - nombre: El proveedor reenvía la misma respuesta
+      dado: El mismo mensaje entrante procesado otra vez
+      entonces: No se duplica la respuesta ni la acción
+      prueba: servicios/notificaciones/src/test/java/bo/aportaya/notificaciones/CU82Test.java#criterio3
+    - nombre: Respuesta en el borde de la ventana
+      dado: Un mensaje emitido justo en el borde de la ventana y otro un segundo después
+      entonces: El primero se acepta y el segundo no
+      prueba: servicios/notificaciones/src/test/java/bo/aportaya/notificaciones/aplicacion/WebhookDeMensajeriaTest.java#bordeDeLaVentana
+  invalidos:
+    - nombre: Aviso por un canal que no pasa las puertas
+      dado: Un aviso preparado por un canal no verificado
+      entonces: Al confirmarse queda SUPRIMIDA y no hay envío
+      resultado: Notificación SUPRIMIDA sin fila en cola_envio
+      prueba: servicios/notificaciones/src/test/java/bo/aportaya/notificaciones/CU80PuertasTest.java#preparadoQueNoPasaLasPuertas
+    - nombre: Recargo de mora no se avisa como aporte
+      dado: Un cobro RECARGO_MORA y su aplicado
+      entonces: No se avisa «aporte registrado» y el aplicado no queda reintentándose
+      resultado: Sin aviso y evento consumido
+      prueba: servicios/notificaciones/src/test/java/bo/aportaya/notificaciones/CU80AvisosDelCicloTest.java#unRecargoDeMoraNoSeAvisaComoAporte
+    - nombre: Todos los proveedores agotados
+      dado: Un envío obligatorio que agota todos los proveedores
+      entonces: Cae a cola muerta y se escala a operaciones
+      resultado: Envío en cola muerta con escalado
+      prueba: servicios/notificaciones/src/test/java/bo/aportaya/notificaciones/CU83Test.java#criterio4
+    - nombre: Webhook con firma inválida
+      dado: Un mensaje con firma que no valida
+      entonces: Se descarta sin escribir ninguna respuesta
+      codigo: AP-CU82-01
+      prueba: servicios/notificaciones/src/test/java/bo/aportaya/notificaciones/CU82Test.java#criterio4
+    - nombre: Webhook ajeno por HTTP
+      dado: Un POST de quien no es el proveedor   # capa web, con el caso de uso simulado
+      entonces: Responde 422 y no deja efecto
+      codigo: AP-CU82-01
+      http: 422
+      prueba: servicios/notificaciones/src/test/java/bo/aportaya/notificaciones/web/NotificacionesControllerWebTest.java#webhookAjenoConFirmaInvalidaRechazado
+    - nombre: Remitente desconocido
+      dado: Un mensaje de alguien que no es cliente
+      entonces: Responde igual que un duplicado, sin revelar que no existe
+      resultado: Sin respuestaId, intención DESCONOCIDA y acción TICKET_ABIERTO
+      prueba: servicios/notificaciones/src/test/java/bo/aportaya/notificaciones/CU82Test.java#rechazaRevelarClientes
