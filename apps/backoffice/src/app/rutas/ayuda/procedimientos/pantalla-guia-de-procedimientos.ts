@@ -1,7 +1,9 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRender, inject } from '@angular/core'
 import { ActivatedRoute } from '@angular/router'
 import { CabeceraDePagina } from '@aportaya/ui/cabecera-de-pagina/cabecera-de-pagina'
-import { GUIA } from './guia'
+import { modulosExplicaciones } from '../../../nucleo/explicaciones'
+import { CATALOGO_DE_TUTORIALES } from '../catalogo/catalogo'
+import { guiaDeProcedimientos } from './guia'
 
 /**
  * The single internal procedures guide: one section per module and, inside, one per view, each written once.
@@ -13,7 +15,7 @@ import { GUIA } from './guia'
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CabeceraDePagina],
   template: `
-    <ap-cabecera-de-pagina eyebrow="Ayuda" titulo="Guía de procedimientos" descripcion="Para qué sirve cada módulo y cada pantalla del backoffice, y cómo funciona por dentro. Cada pantalla enlaza a su sección con «Ver procedimiento»." />
+    <ap-cabecera-de-pagina eyebrow="Ayuda" titulo="Guía de procedimientos" descripcion="Para qué sirve cada módulo y cada pantalla, sus procedimientos paso a paso y cómo funciona por dentro. Cada pantalla enlaza a su sección con «Ver procedimiento»." />
     <nav class="indice" aria-label="Módulos de la guía">
       <ul>
         @for (m of guia; track m.id) { <li><a [href]="'#' + m.id" (click)="ir($event, m.id)">{{ m.titulo }}</a></li> }
@@ -26,6 +28,13 @@ import { GUIA } from './guia'
           <dt>Para qué sirve</dt><dd>{{ m.negocio }}</dd>
           <dt>Cómo funciona</dt><dd>{{ m.sistemas }}</dd>
         </dl>
+        @for (t of m.pasoAPaso; track t.id) {
+          <article class="paso-a-paso" [id]="t.id" [attr.aria-labelledby]="'t-' + t.id" tabindex="-1">
+            <h3 [id]="'t-' + t.id">Paso a paso: {{ t.titulo }}</h3>
+            <p class="resumen">{{ t.descripcion }}</p>
+            <ol>@for (p of t.pasos; track $index) { <li><strong>{{ p.titulo }}.</strong> {{ p.descripcion }}</li> }</ol>
+          </article>
+        }
         @for (v of m.vistas; track v.id) {
           <article class="vista" [id]="v.id" [attr.aria-labelledby]="'t-' + v.id" tabindex="-1">
             <h3 [id]="'t-' + v.id">{{ v.titulo }}</h3>
@@ -41,12 +50,15 @@ import { GUIA } from './guia'
   `,
   styles: `
     :host { display: grid; gap: var(--s5); padding: var(--s5); max-width: 72rem; min-width: 0; }
-    .indice { position: sticky; top: 0; z-index: 1; padding: var(--s2) 0; background: var(--bg); }
-    .indice ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s2); }
+        .indice ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: var(--s2); }
     .indice a { display: inline-flex; align-items: center; min-height: var(--area-tactil); padding: 0 var(--s3); border: var(--borde-fino) solid var(--border); border-radius: var(--r-pill); color: var(--brand-texto); font: var(--t-cuerpo-chico); font-weight: 600; text-decoration: none; }
     .indice a:hover { background: var(--brand-bg); }
     a:focus-visible, section:focus-visible, article:focus-visible { outline: var(--borde-foco) solid var(--g300); outline-offset: var(--borde-desfase); }
     .modulo { display: grid; gap: var(--s3); padding: var(--s5); border: var(--borde-fino) solid var(--border); border-radius: var(--r-lg); background: var(--surface); scroll-margin-top: calc(var(--s7) * 2); }
+    .paso-a-paso { display: grid; gap: var(--s2); padding: var(--s3) var(--s4); border-radius: var(--r-md); background: var(--surface-2); scroll-margin-top: calc(var(--s7) * 2); }
+    .resumen { margin: 0; font: var(--t-cuerpo-chico); color: var(--text-2); }
+    ol { display: grid; gap: var(--s1); margin: 0; padding-left: var(--s5); font: var(--t-cuerpo-chico); color: var(--text-2); max-width: 75ch; }
+    li strong { color: var(--text); }
     .vista { display: grid; gap: var(--s2); padding-top: var(--s3); border-top: var(--borde-fino) solid var(--border); scroll-margin-top: calc(var(--s7) * 2); }
     h2 { margin: 0; font: var(--t-titulo-3); letter-spacing: var(--t-titulo-3-track); color: var(--text); }
     h3 { margin: 0; font: var(--t-cuerpo-fuerte); color: var(--text); }
@@ -58,7 +70,7 @@ import { GUIA } from './guia'
   `,
 })
 export class PantallaGuiaDeProcedimientos {
-  protected readonly guia = GUIA
+  protected readonly guia = guiaDeProcedimientos(modulosExplicaciones, CATALOGO_DE_TUTORIALES)
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef)
 
   constructor() {

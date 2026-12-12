@@ -24,8 +24,12 @@
 
 ## Alcance
 
-- IN: `rutas/ayuda/**` (ruta y pantalla de la guía, modelo de la guía), `layout/nota-de-la-vista.ts` (+ spec),
-  una línea en `layout/shell-financiero.ts` para que el enlace aparezca también en pantallas sin nota fijada.
+- IN: `rutas/ayuda/**` (ruta y pantalla de la guía, modelo de la guía, catálogo de tutoriales), `layout/nota-de-la-vista.ts`
+  (+ spec), `layout/shell-financiero.ts` (montar la nota siempre y quitar el lanzador del tour), `e2e/tutoriales.e2e.ts`,
+  `e2e/apoyo/recorrido-del-shell.mjs` y `e2e/visual-guia-procedimientos.e2e.ts` (nuevo).
+- Descubrimiento a mitad de camino (captura del 2026-12-12): la cabecera también pinta «Cómo funciona esta pantalla»
+  (`packages/tutoriales/src/lanzador-de-tutorial.ts`, montado por el shell). Es la guía repetida por pantalla que la
+  decisión del dueño reemplaza; se desmonta en el shell sin tocar el paquete (el sitio web lo sigue usando).
 - OUT: contenido de `nucleo/explicaciones/*` (se reusa tal cual, no se revalida su exactitud), pantallas de otros
   carriles, `packages/tutoriales` (centro de tutoriales), `vista-como-funciona.ts` de verificaciones.
 - Ambigüedades registradas:
@@ -48,12 +52,15 @@ vista una vez, sin repetir textos.
 | H1.S1.M1 | `guia.ts`: arma módulos→vistas sin repetir y calcula el ancla de una URL | spec: ancla de `/operacion/billetera/x` = la de su vista; URL desconocida → null; sin textos duplicados | `ng test --include=src/app/rutas/ayuda/procedimientos/*.spec.ts` | TODO |
 | H1.S1.M2 | Pantalla `/ayuda/procedimientos` con índice por módulo y secciones | spec: una sección por módulo; el fragmento enfoca la sección | mismo comando | TODO |
 | H1.S1.M3 | Ruta en `ayuda.routes.ts` | navegar a `/ayuda/procedimientos` carga la pantalla | spec de la pantalla con router real | TODO |
+| H1.S1.M4 | La guía suma, por módulo, los pasos de los tutoriales del catálogo (`rutas/ayuda/catalogo`), módulo resuelto por la ruta del tutorial | spec: cada tutorial aparece una sola vez, en el módulo que resuelve su ruta | `ng test --include=src/app/rutas/ayuda/procedimientos/*.spec.ts` | TODO |
+| H1.S1.M5 | Índice de la guía sin `position: sticky` (en móvil tapaba la sección enfocada, visto en captura) | captura móvil con la sección enfocada visible | e2e visual L14 | TODO |
 
 ### H1.S2 — Enlace discreto en cada pantalla
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H1.S2.M1 | `nota-de-la-vista` pinta «Ver procedimiento» con `href` a la sección | spec: el enlace apunta a `/ayuda/procedimientos#…`; sin explicación no se pinta | `ng test --include=src/app/layout/nota-de-la-vista.spec.ts` | TODO |
 | H1.S2.M2 | El shell monta la nota siempre (el ⓘ sólo si hay texto) | spec del shell en verde | `ng test --include=src/app/layout/shell-financiero.spec.ts` | TODO |
+| H1.S2.M3 | El shell deja de montar el lanzador del tour «Cómo funciona esta pantalla» (la otra guía por pantalla, vista en captura); los tours siguen en el centro de Ayuda. El paso de `intro-plataforma` que señalaba el lanzador pasa a señalar «Ver procedimiento» (versión 1.1.0). `e2e/tutoriales.e2e.ts` y `e2e/apoyo/recorrido-del-shell.mjs` se alinean | la cabecera no muestra «Cómo funciona esta pantalla» y sí «Ver procedimiento» | `ng test` shell + catálogo · `playwright test e2e/tutoriales.e2e.ts` | TODO |
 
 ### H1.S3 — Cierre
 | ID | Microtarea | CA (binario) | DoD | Estado |

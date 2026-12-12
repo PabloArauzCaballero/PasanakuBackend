@@ -77,11 +77,15 @@ test.describe('centro de tutoriales', () => {
     await expect(page.getByText('¿Dejamos el tutorial acá?')).toBeVisible()
   })
 
-  test('el tour contextual aparece en la cabecera de una pantalla con tutorial', async ({ page }) => {
+  // L14 (2026-12-12, owner's decision): no tour per screen; the header carries only «Ver procedimiento», which leads
+  // to the screen's section of the single guide. Tours start from the Ayuda center (tests above).
+  test('la cabecera no ofrece el tour de la pantalla: ofrece «Ver procedimiento» hacia la guía', async ({ page }) => {
     await sesionDeOperador(page)
-    await expect(page.locator('[data-tutorial-id="lanzador-de-tutorial"]')).toContainText('Cómo funciona esta pantalla')
-    await page.locator('[data-tutorial-id="lanzador-de-tutorial"] button').click()
-    await expect(page.locator('ap-globo-de-tutorial')).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Ver procedimiento de esta pantalla' })).toBeVisible()
+    await expect(page.getByText('Cómo funciona esta pantalla')).toHaveCount(0)
+    await page.getByRole('link', { name: 'Ver procedimiento de esta pantalla' }).click()
+    await expect(page).toHaveURL(/\/ayuda\/procedimientos#proc-/)
+    await expect(page.getByRole('heading', { level: 1, name: 'Guía de procedimientos' })).toBeVisible()
   })
 
   test('lo dejado a medias se retoma donde quedó', async ({ page }) => {

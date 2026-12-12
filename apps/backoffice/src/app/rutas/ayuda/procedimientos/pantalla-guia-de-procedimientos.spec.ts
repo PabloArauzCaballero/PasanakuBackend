@@ -26,6 +26,9 @@ describe('PantallaGuiaDeProcedimientos', () => {
     expect(el.querySelector('h1')?.textContent).toContain('Guía de procedimientos')
     expect(el.querySelectorAll('section.modulo')).toHaveLength(GUIA.length)
     expect(el.querySelectorAll('nav[aria-label="Módulos de la guía"] a')).toHaveLength(GUIA.length)
+    const billetera = el.querySelector('#proc-tutorial-operacion-billetera')
+    expect(billetera?.closest('section')?.id).toBe('proc-modulo-operacion')
+    expect(billetera?.querySelectorAll('ol > li').length).toBeGreaterThan(1)
   })
 
   it('límite: con fragmento, la sección pedida recibe el foco', async () => {

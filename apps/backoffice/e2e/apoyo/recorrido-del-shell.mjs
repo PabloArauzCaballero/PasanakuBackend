@@ -226,14 +226,13 @@ async function ir(page, ruta) {
     verificar('ayuda · cada «Comenzar» abre su tutorial', abren === n, `${abren}/${n}`)
   })
 
-  await intento('lanzador', async () => {
+  await intento('procedimiento', async () => {
     await ir(page, '/operacion/reclamos')
-    const lanzador = page.locator('ap-lanzador-de-tutorial button')
-    if ((await lanzador.count()) === 0) return verificar('lanzador · en /operacion/reclamos', false, 'no aparece')
-    await lanzador.click()
-    const ok = await page.locator('ap-anfitrion-de-tutorial').locator('*').first().waitFor({ timeout: 5000 }).then(() => true, () => false)
-    verificar('lanzador · abre el tutorial de la vista', ok)
-    await page.keyboard.press('Escape')
+    const enlace = page.getByRole('link', { name: 'Ver procedimiento de esta pantalla' })
+    if ((await enlace.count()) === 0) return verificar('procedimiento · «Ver procedimiento» en /operacion/reclamos', false, 'no aparece')
+    await enlace.click()
+    const ok = await page.waitForURL(/\/ayuda\/procedimientos#proc-operacion-reclamos/, { timeout: 5000 }).then(() => true, () => false)
+    verificar('procedimiento · lleva a la sección de la vista en la guía', ok)
   })
 
   await intento('salir 200', async () => {

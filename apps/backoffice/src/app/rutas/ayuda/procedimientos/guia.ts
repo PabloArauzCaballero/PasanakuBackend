@@ -1,6 +1,7 @@
 import { MENU, type Pantalla } from '../../../nucleo/menu'
 import { hojas } from '../../../nucleo/navegacion'
 import { modulosExplicaciones, resolverExplicacion, type ExplicacionDeModulo } from '../../../nucleo/explicaciones'
+import type { TutorialDefinicion } from '@aportaya/tutoriales/tipos'
 
 /** One procedure of a view: what it is for (business) and how it works (systems), written once. */
 export type ProcedimientoDeVista = {
@@ -11,12 +12,21 @@ export type ProcedimientoDeVista = {
   readonly sistemas: string
 }
 
-/** One module of the guide: its own text once, then each of its views once. */
+/** A step-by-step procedure, taken from the tutorials catalog (the same steps the guided tour walks through). */
+export type PasoAPaso = {
+  readonly id: string
+  readonly titulo: string
+  readonly descripcion: string
+  readonly pasos: readonly { readonly titulo: string; readonly descripcion: string }[]
+}
+
+/** One module of the guide: its own text once, its step-by-step procedures, then each of its views once. */
 export type ProcedimientoDeModulo = {
   readonly id: string
   readonly titulo: string
   readonly negocio: string
   readonly sistemas: string
+  readonly pasoAPaso: readonly PasoAPaso[]
   readonly vistas: readonly ProcedimientoDeVista[]
 }
 
@@ -67,9 +77,31 @@ function vistasDe(modulo: ExplicacionDeModulo): ProcedimientoDeVista[] {
   return [...porTexto.values()]
 }
 
+/** Tutorials whose start route belongs to `modulo` (resolved like a screen URL, never by a hand-written mapping). */
+function pasoAPasoDe(modulo: ExplicacionDeModulo, tutoriales: readonly TutorialDefinicion[]): PasoAPaso[] {
+  return tutoriales
+    .filter((t) => t.ruta !== undefined && resolverExplicacion(t.ruta)?.modulo.modulo === modulo.modulo)
+    .map((t) => ({
+      id: slug('tutorial-' + t.id),
+      titulo: t.titulo,
+      descripcion: t.descripcion,
+      pasos: t.pasos.map((p) => ({ titulo: p.titulo, descripcion: p.descripcion })),
+    }))
+}
+
 /** The whole guide, one entry per module in the navigation order of the explanations catalog. */
-export function guiaDeProcedimientos(modulos: readonly ExplicacionDeModulo[] = modulosExplicaciones): ProcedimientoDeModulo[] {
-  return modulos.map((m) => ({ id: slug('modulo-' + m.modulo), titulo: m.modulo, negocio: m.negocio, sistemas: m.sistemas, vistas: vistasDe(m) }))
+export function guiaDeProcedimientos(
+  modulos: readonly ExplicacionDeModulo[] = modulosExplicaciones,
+  tutoriales: readonly TutorialDefinicion[] = [],
+): ProcedimientoDeModulo[] {
+  return modulos.map((m) => ({
+    id: slug('modulo-' + m.modulo),
+    titulo: m.modulo,
+    negocio: m.negocio,
+    sistemas: m.sistemas,
+    pasoAPaso: pasoAPasoDe(m, tutoriales),
+    vistas: vistasDe(m),
+  }))
 }
 
 /**
@@ -87,5 +119,8 @@ export function anclaDeProcedimiento(url: string, guia: readonly ProcedimientoDe
   return (vista ?? modulo).id
 }
 
-/** Built once: the catalog is static. */
+/**
+ * Built once, without tutorials: enough for anchors. The shell imports this file, so it must not pull the tutorials
+ * catalog (lazy by design); the guide screen builds its own copy with it.
+ */
 export const GUIA: readonly ProcedimientoDeModulo[] = guiaDeProcedimientos()

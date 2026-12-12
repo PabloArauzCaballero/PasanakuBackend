@@ -28,7 +28,7 @@ import { UrlActual } from './url-actual'
     }
     }
     @if (ancla(); as fragmento) {
-      <a class="procedimiento" [routerLink]="guia" [fragment]="fragmento" aria-label="Ver procedimiento de esta pantalla" title="Ver procedimiento de esta pantalla">
+      <a class="procedimiento" data-tutorial-id="ver-procedimiento" [routerLink]="guia" [fragment]="fragmento" aria-label="Ver procedimiento de esta pantalla" title="Ver procedimiento de esta pantalla">
         <ap-icono nombre="libro" tamano="s4" /><span class="texto">Ver procedimiento</span>
       </a>
     }
