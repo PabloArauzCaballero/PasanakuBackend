@@ -18,6 +18,7 @@ import type { SalidaInicioEnrolamientoTotp } from './dominio/factor-totp'
     <ap-enrolamiento-totp [factor]="factor()" [cargando]="generando()" [error]="errorDelQr()" (iniciar)="generar.emit()" />
     @if (factor()) {
       <form class="confirmar" (submit)="$event.preventDefault(); enviar()" novalidate>
+        <span class="rotulo" aria-hidden="true">Escribí el código de 6 dígitos que muestra tu aplicación</span>
         <ap-campo-otp etiqueta="Código de 6 dígitos que muestra tu aplicación" [(valor)]="codigo" [error]="errorDelCodigo()" />
         <ap-boton variante="primario" tipo="submit" icono="candado" [ancho]="true" [cargando]="enviando()" [deshabilitado]="enviando()">{{ textoConfirmar() }}</ap-boton>
       </form>
@@ -26,6 +27,7 @@ import type { SalidaInicioEnrolamientoTotp } from './dominio/factor-totp'
   styles: `
     :host { display: grid; gap: var(--s4); min-width: 0; }
     .confirmar { display: grid; gap: var(--s3); }
+    .rotulo { font-weight: 600; color: var(--text-2); }
   `,
 })
 export class AltaDeAutenticador {

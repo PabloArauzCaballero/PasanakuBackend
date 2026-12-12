@@ -5,9 +5,9 @@ import { afirmarRed, vigilarRed } from './apoyo/red'
  * L2 · «Mi perfil → Autenticador»: from the user menu, the operator proves the current code and activates a new
  * authenticator with its QR and first code.
  *
- * DECLARED TEST DOUBLE (rule 65): Prism (`@aportaya/simulado`) answers `iniciarRotacionTotp` and
- * `confirmarEnrolamientoTotp` with their contract examples (SYNTHETIC seed). Only the session restore and the TOTP
- * status are answered here, plus one AP-CU04-11 on purpose to exercise the ADR-038 §5 cooldown message. Verified
+ * DECLARED TEST DOUBLE (rule 65): Prism (`@aportaya/simulado`) answers `iniciarRotacionTotp` with its contract
+ * example (SYNTHETIC seed). The session restore, the TOTP status and the confirmation are answered here, plus one
+ * AP-CU04-11 on purpose to exercise the ADR-038 §5 cooldown message. Verified
  * against the double, not against the real identity service.
  */
 const CAPTURAS = '../../.playwright/l2-capturas'
@@ -25,6 +25,11 @@ test.describe('L2 · Mi perfil → Autenticador', () => {
       if (rotaciones === 1) return r.fulfill({ status: 422, json: { codigo: 'AP-CU04-11', mensaje: 'enfriamiento', trazaId: 'e2e' } })
       return r.continue()
     })
+    // `confirmarEnrolamientoTotp` declares `security: bearerAuth`, a scheme identidad.yaml never defines: Prism answers 401
+    // to it whatever the token (pre-existing contract defect, reported). Answered here with the contract's 200 shape.
+    await page.route('**/api/v1/sesion/factores/totp/*/confirmacion', (r) =>
+      r.fulfill({ status: 200, json: { factorId: 'a122fa23-f3f5-4dcd-82d7-a7ee951857f0', confirmadoEn: new Date().toISOString() } }),
+    )
 
     await page.goto('/tablero')
     await expect(page.locator('#contenido')).toBeVisible()

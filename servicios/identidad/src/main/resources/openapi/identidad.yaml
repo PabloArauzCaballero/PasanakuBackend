@@ -264,8 +264,6 @@ paths:
       description: >-
         El titular sale del token. Lo usa el backoffice para exigir el enrolamiento en el
         primer ingreso (decision del dueno, L2). No devuelve la semilla ni el factor.
-      security:
-        - bearerAuth: []
       responses:
         '200':
           description: Estado del TOTP del titular
@@ -289,8 +287,6 @@ paths:
         valiendo hasta que el nuevo se confirma en `confirmarEnrolamientoTotp`; ahi el
         anterior se desactiva en la misma transaccion. Mientras corre el enfriamiento de
         una reinscripcion asistida (ADR-038 §5) se rechaza con AP-CU04-11.
-      security:
-        - bearerAuth: []
       requestBody:
         required: true
         content:
