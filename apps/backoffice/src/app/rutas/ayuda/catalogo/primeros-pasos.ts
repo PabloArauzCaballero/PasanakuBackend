@@ -9,7 +9,7 @@ export const PRIMEROS_PASOS = 'Primeros pasos'
  */
 export const introduccionALaPlataforma: TutorialDefinicion = {
   id: 'intro-plataforma',
-  version: '1.0.0',
+  version: '1.1.0',
   titulo: 'Qué es el backoffice de AportaYa',
   descripcion: 'De qué se ocupa esta herramienta, qué parte te toca a vos y dónde está cada cosa.',
   categoria: PRIMEROS_PASOS,
@@ -43,9 +43,9 @@ export const introduccionALaPlataforma: TutorialDefinicion = {
     },
     {
       id: 'ayuda-en-pantalla',
-      titulo: 'Este botón te trae de vuelta',
-      descripcion: 'En cualquier pantalla con tutorial vas a ver este botón. Lo pulsás y te explica esa pantalla, sin salir de ella.',
-      objetivo: 'lanzador-de-tutorial',
+      titulo: 'Este enlace te explica la pantalla',
+      descripcion: 'En cada pantalla vas a ver «Ver procedimiento». Te lleva a la sección de esa pantalla en la guía de procedimientos, dentro de Ayuda: para qué sirve, el paso a paso y cómo funciona.',
+      objetivo: 'ver-procedimiento',
       posicion: 'abajo',
     },
   ],
