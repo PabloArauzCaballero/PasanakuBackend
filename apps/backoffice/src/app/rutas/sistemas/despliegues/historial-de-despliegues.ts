@@ -63,7 +63,7 @@ import { LineaDeTiempoDeDespliegues } from './linea-de-tiempo'
   `,
 })
 export class HistorialDeDespliegues {
-  readonly despliegues = input.required<Despliegue[]>()
+  readonly despliegues = input.required<readonly Despliegue[]>()
   readonly ventana = input<{ desdeIso: string; hastaIso: string } | undefined>(undefined)
 
   protected readonly historial = computed(() => {

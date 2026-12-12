@@ -24,7 +24,7 @@ function resultadoDe(d: Despliegue): ResultadoEnGrafico {
  * day (successful under, failed and cancelled over) and a timeline point per deployment, placed by its instant inside
  * the window. Pure; deployments without an instant (simulated source) are left out of the drawing, never invented.
  */
-export function historialDibujable(despliegues: Despliegue[], ventana: { desdeIso: string; hastaIso: string }): HistorialDibujable {
+export function historialDibujable(despliegues: readonly Despliegue[], ventana: { desdeIso: string; hastaIso: string }): HistorialDibujable {
   const desde = new Date(ventana.desdeIso).getTime()
   const hasta = new Date(ventana.hastaIso).getTime()
   const dias: string[] = []

@@ -14,13 +14,16 @@ const UN_DIA_MS = 24 * 60 * 60 * 1000
 /** Bytes in base-1024 units with one decimal; exact integers, never a float sum (they are counts, not money). */
 export function tamanoLegible(bytes: number): string {
   const unidades = ['B', 'KB', 'MB', 'GB', 'TB']
-  let valor = bytes
+  let divisor = 1
   let i = 0
-  while (valor >= 1024 && i < unidades.length - 1) {
-    valor /= 1024
+  while (bytes >= divisor * 1024 && i < unidades.length - 1) {
+    divisor *= 1024
     i++
   }
-  return i === 0 ? `${bytes} B` : `${valor.toFixed(1).replace('.', ',')} ${unidades[i]}`
+  if (i === 0) return `${bytes} B`
+  // Tenths by integer rounding: no float formatting of a quantity, same discipline as amounts.
+  const decimas = Math.round((bytes * 10) / divisor)
+  return `${Math.floor(decimas / 10)},${decimas % 10} ${unidades[i]}`
 }
 
 /** L6 · a backup never tested, or tested more than 30 days ago, is overdue. Uses the ISO instant when there is one. */

@@ -78,7 +78,7 @@ válida responde 401 y no escribe.
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
 | H1.S3.M1 | `despliegue/host/registrar-operacion.sh` firma y envía (curl + openssl) | la firma que produce la acepta `FirmaDeRegistro` | `bash -n` + prueba cruzada de firma (bash vs Java) PASS | HECHO (evidencia/h1s3-e2e-script-receptor-base.txt) |
-| H1.S3.M2 | Autodespliegue: paso de respaldo + registro de despliegue | registra respaldo antes del esquema y despliegue al final, sin cortar el despliegue si el registro falla | `bash -n` + `shellcheck` si está | A MEDIAS (bash -n + shellcheck sin advertencias nuevas; no se pudo correr en el host real) |
+| H1.S3.M2 | Autodespliegue: paso de respaldo + registro de despliegue | registra respaldo antes del esquema y despliegue al final, sin cortar el despliegue si el registro falla | `bash -n` + `shellcheck` si está | HECHO por su DoD (bash -n + shellcheck sin advertencias nuevas). No cubierto: correr en el host real |
 | H1.S3.M3 | Ensayo: registra la restauración probada | al final del ensayo envía `RESTAURACION_PROBADA` con el sha del volcado | `bash -n` | HECHO (evidencia/h1s3m3-ensayo-registra.txt) |
 
 ## H2 — Incidentes: declarar y avanzar por etapas
@@ -105,12 +105,12 @@ para declarar y acción para avanzar, con los cuatro estados de red y errores en
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | Adaptadores `despliegues.ts` y `respaldos.ts` + `proveedor-fuentes.compartido.ts` | producción usa el adaptador real | spec de adaptadores + `proveedor-fuentes.spec.ts` PASS | TODO |
-| H3.S1.M2 | Historial tipo Grafana (`historial-de-despliegues.ts`) | barras por servicio y día + línea de tiempo, accesible y en ambos temas | spec PASS | TODO |
-| H3.S1.M3 | Pantalla Despliegues sin interruptores simulados | no hay `ap-interruptor` activo; aviso «no disponible» | `pantalla-despliegues.spec.ts` PASS | TODO |
-| H3.S1.M4 | Respaldos: tamaño, sha y resultado | columnas nuevas visibles | `pantalla-respaldos.spec.ts` PASS | TODO |
-| H3.S2.M1 | Adaptador de gestión de incidentes (POST) | errores del servidor mapeados a campo | spec PASS | TODO |
-| H3.S2.M2 | Formulario declarar + avanzar etapa | sin doble envío, datos preservados ante fallo | `pantalla-incidentes.spec.ts` PASS | TODO |
+| H3.S1.M1 | Adaptadores `despliegues.ts` y `respaldos.ts` + `proveedor-fuentes.compartido.ts` | producción usa el adaptador real | spec de adaptadores + `proveedor-fuentes.spec.ts` PASS | HECHO (evidencia/h3-front-lint-y-ng-test.txt) |
+| H3.S1.M2 | Historial tipo Grafana (`historial-de-despliegues.ts`) | barras por servicio y día + línea de tiempo, accesible y en ambos temas | spec PASS | HECHO (evidencia/h3-front-lint-y-ng-test.txt) |
+| H3.S1.M3 | Pantalla Despliegues sin interruptores simulados | no hay `ap-interruptor` activo; aviso «no disponible» | `pantalla-despliegues.spec.ts` PASS | HECHO (evidencia/h3-front-lint-y-ng-test.txt) |
+| H3.S1.M4 | Respaldos: tamaño, sha y resultado | columnas nuevas visibles | `pantalla-respaldos.spec.ts` PASS | HECHO (evidencia/h3-front-lint-y-ng-test.txt) |
+| H3.S2.M1 | Adaptador de gestión de incidentes (POST) | errores del servidor mapeados a campo | spec PASS | HECHO (evidencia/h3-front-lint-y-ng-test.txt) |
+| H3.S2.M2 | Formulario declarar + avanzar etapa | sin doble envío, datos preservados ante fallo | `pantalla-incidentes.spec.ts` PASS | HECHO (evidencia/h3-front-lint-y-ng-test.txt) |
 | H3.S3.M1 | Prueba visual Playwright | capturas mirados, consola sin errores | artifact de CI / adjunto PR | TODO |
 
 ## H4 — Cierre

@@ -45,7 +45,9 @@ const ESTADO: Record<Incidente['estado'], string> = { abierto: 'Abierto', cerrad
           }
         </ng-template>
       </ap-listado>
-      <ap-formulario-declarar-incidente [(abierto)]="declarando" (declarado)="incidentes.reload()" />
+      @if (declarando()) {
+        <ap-formulario-declarar-incidente [abierto]="true" (abiertoChange)="!$event && declarando.set(false)" (declarado)="incidentes.reload()" />
+      }
       @if (moviendo(); as m) {
         <ap-dialogo-avanzar-etapa [incidente]="m" [abierto]="true" (abiertoChange)="!$event && moviendo.set(null)" (avanzado)="incidentes.reload()" />
       }

@@ -37,7 +37,7 @@ const SIN_INTERRUPTORES =
       </ap-cabecera-de-pagina>
       <ap-cifras-de-sistemas etiqueta="Resumen de despliegues" [cifras]="cifras()" [carga]="carga()" />
       @if (despliegues.hasValue()) {
-        <ap-historial-de-despliegues [despliegues]="filas()" [ventana]="despliegues.value()?.ventana" />
+        <ap-historial-de-despliegues [despliegues]="filas()" [ventana]="despliegues.value().ventana" />
       }
       <ap-listado [exportable]="true" titulo="Despliegues" [columnas]="columnas" [listado]="listado" [carga]="carga()" ayudaDeBusqueda="Busca por servicio, versión, quién desplegó o estado." nombreDeRegistros="despliegues" [textoVacio]="t.vacio" explicacionVacio="El autodespliegue registra cada servicio que despliega; cuando corra el próximo, aparece acá con su resultado." (reintentar)="despliegues.reload()">
         <ng-template #celda let-f let-c="columna">
