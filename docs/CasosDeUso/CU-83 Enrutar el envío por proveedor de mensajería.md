@@ -182,6 +182,19 @@ Entonces ve los dos con su estado, intentos y último acuse, sin destinatario ni
 Dados dos envíos despachados
 Cuando Auditoría recorre los intentos de a uno
 Entonces ve cada uno una sola vez, del más reciente al más antiguo, y la última página cierra sin cursor
+
+# L11 (2026-12-12) · alta de proveedor (Sistemas › Proveedores) y estado real de la mensajería por canal
+Dado un operador de plataforma
+Cuando da de alta un proveedor de mensajería
+Entonces la fila nace INACTIVA, con salud 100 y sin costo
+
+Dado el despachador apagado y el correo simulado
+Cuando Mensajería consulta el estado
+Entonces el despacho sale apagado, el correo SIMULADO y un canal sin proveedor SIN_CONFIGURAR
+
+Dado el correo real conectado y su único proveedor inactivo
+Cuando Mensajería consulta el estado
+Entonces el correo sale INACTIVO
 ```
 
 ## Ver también

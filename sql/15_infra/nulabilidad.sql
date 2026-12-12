@@ -705,6 +705,12 @@ ALTER TABLE notificaciones.respuesta_entrante ALTER COLUMN notificacion_relacion
 ALTER TABLE notificaciones.respuesta_entrante ALTER COLUMN procesada_en DROP NOT NULL;
 ALTER TABLE notificaciones.version_plantilla ALTER COLUMN asunto DROP NOT NULL;
 ALTER TABLE notificaciones.version_plantilla ALTER COLUMN botones DROP NOT NULL;
+ALTER TABLE notificaciones.version_plantilla ALTER COLUMN clave_idempotencia DROP NOT NULL;
+ALTER TABLE notificaciones.version_plantilla ALTER COLUMN estado_revision DROP NOT NULL;
+ALTER TABLE notificaciones.version_plantilla ALTER COLUMN motivo_rechazo DROP NOT NULL;
+ALTER TABLE notificaciones.version_plantilla ALTER COLUMN propuesta_por DROP NOT NULL;
+ALTER TABLE notificaciones.version_plantilla ALTER COLUMN revisada_en DROP NOT NULL;
+ALTER TABLE notificaciones.version_plantilla ALTER COLUMN revisada_por DROP NOT NULL;
 ALTER TABLE notificaciones.version_plantilla ALTER COLUMN url_encabezado_media DROP NOT NULL;
 ALTER TABLE notificaciones.version_plantilla ALTER COLUMN vigente_hasta DROP NOT NULL;
 ALTER TABLE nucleo_financiero.asiento_contable ALTER COLUMN asiento_reversa_id DROP NOT NULL;

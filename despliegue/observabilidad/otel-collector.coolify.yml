@@ -1,0 +1,50 @@
+# OpenTelemetry Collector del stack de COOLIFY (L4, 2026-12-12). Solo METRICAS: los servicios las empujan por OTLP
+# (METRICAS_OTLP_HABILITADAS=true) y Prometheus las lee de aca por la red interna (`prometheus.yml`, job
+# otel-collector:8889). Es la fuente de los indicadores de auditoria (ConsultaPrometheus: aportaya_outbox_*,
+# http_server_requests_*).
+#
+# Por que un archivo aparte y no `otel-collector.yml`: ese reenvia trazas a Tempo y logs a Loki, que el stack de Coolify
+# no levanta; y su receptor de logs necesita montar /var/lib/docker/containers como root. Trazas y logs en Coolify
+# quedan para otro carril (ver despliegue/TEST.md, «Observabilidad»).
+#
+# Componentes y redaccion: los MISMOS de `otel-collector.yml` (contrib v0.115.0, verificados alli). La redaccion de
+# atributos se copia tal cual: es el ultimo lugar por donde pasan las metricas antes de guardarse (regla 90.2.1).
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 0.0.0.0:4318
+      grpc:
+        endpoint: 0.0.0.0:4317
+
+processors:
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 200
+    spike_limit_mib: 50
+  batch: {}
+  attributes/redaccion:
+    actions:
+      - { key: http.url, action: delete }
+      - { key: url.full, action: delete }
+      - { key: url.query, action: delete }
+      - { key: http.target, action: delete }
+      - { key: http.user_agent, action: delete }
+      - { key: user_agent.original, action: delete }
+      - { key: client.address, action: delete }
+      - { key: net.sock.peer.addr, action: delete }
+      - { key: network.peer.address, action: delete }
+      - { key: enduser.id, action: delete }
+
+exporters:
+  prometheus:
+    endpoint: 0.0.0.0:8889
+    resource_to_telemetry_conversion:
+      enabled: true
+
+service:
+  pipelines:
+    metrics:
+      receivers: [otlp]
+      processors: [memory_limiter, attributes/redaccion, batch]
+      exporters: [prometheus]

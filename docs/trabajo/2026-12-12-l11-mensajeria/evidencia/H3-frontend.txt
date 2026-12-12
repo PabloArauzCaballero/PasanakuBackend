@@ -1,0 +1,12 @@
+$ (apps/backoffice) corepack yarn typecheck
+TYPECHECK_EXIT=0
+
+$ ng test --include 'mensajeria/**/*.spec.ts' --include 'dominio/cu80-cu83-mensajeria.spec.ts' --include 'sistemas/proveedores/**/*.spec.ts' --watch=false
+ Test Files  11 passed (11)
+      Tests  46 passed (46)
+NGTEST_EXIT=0
+
+$ python3 ../../scripts/verificar_frontend.py backoffice
+TODO OK
+
+Corrida independiente de la sesion principal (re-verificacion de lo que reporto el subagente: 12 archivos / 47 tests al incluir ademas vacios-con-explicacion; eslint de lo tocado LINT_EXIT=0).

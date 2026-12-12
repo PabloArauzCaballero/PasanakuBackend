@@ -44,6 +44,15 @@ class CanalPushWebTest {
     private MockMvc mvc;
 
     @MockitoBean
+    private bo.aportaya.notificaciones.aplicacion.RevisarPlantillas revisarPlantillas;
+
+    @MockitoBean
+    private bo.aportaya.notificaciones.aplicacion.ConsultarEstadoDeLaMensajeria estadoDeLaMensajeria;
+
+    @MockitoBean
+    private bo.aportaya.notificaciones.aplicacion.DarDeAltaProveedorDeMensajeria altaDeProveedor;
+
+    @MockitoBean
     private GestionarCanalPush canalPush;
 
     @MockitoBean

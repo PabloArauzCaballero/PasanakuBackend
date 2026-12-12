@@ -39,6 +39,8 @@ public class PlantillaRepositorio {
                 .and(DSL.field("v.idioma", String.class)
                         .eq(idioma)
                         .or(DSL.field("v.idioma", String.class).like(idioma + "-%")))
+                // L11: a PENDIENTE or RECHAZADA version never rules; seeded ones (NULL) predate the review.
+                .and(DSL.field("v.estado_revision").isNull().or(DSL.field("v.estado_revision").eq("APROBADA")))
                 .and(DSL.field("v.vigente_desde", OffsetDateTime.class).le(ahora))
                 .and(DSL.field("v.vigente_hasta")
                         .isNull()

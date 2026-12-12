@@ -91,6 +91,15 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
 }
 
 COLUMNAS_AGREGADAS = {
+    # 2026-12-12 · L11 (cuatro ojos sobre plantillas): crear o editar una plantilla deja una version PENDIENTE que OTRO
+    # operador aprueba o rechaza. NULL en las versiones de antes (sembradas, que rigen como aprobadas) y en toda fila
+    # sembrada. `clave_idempotencia` es la de la peticion que la propuso: un reintento no crea otra version.
+    ("version_plantilla", "estado_revision"),
+    ("version_plantilla", "propuesta_por"),
+    ("version_plantilla", "revisada_por"),
+    ("version_plantilla", "revisada_en"),
+    ("version_plantilla", "motivo_rechazo"),
+    ("version_plantilla", "clave_idempotencia"),
     # 2026-12-10 · dec8 decB H1.S2.M12 (D8-B, Pablo): el usuario con rol ANUNCIANTE duenio del anunciante; opera SOLO sus
     # campanas y piezas. NULL en los anunciantes de antes (sin duenio: solo backoffice, falla cerrado). No se llama
     # `usuario_id` a proposito: fn_seg_aplicar_rls() le pondria «denegar por omision» a toda tabla con esa columna.
@@ -394,6 +403,7 @@ VALORES = {
          "TRANSACCION_BILLETERA"],
     ("cuenta_por_cobrar_comision", "estado"):
         ["VIGENTE", "VENCIDA", "EN_COBRANZA", "PAGADA", "CASTIGADA"],
+    ("version_plantilla", "estado_revision"): ["PENDIENTE", "APROBADA", "RECHAZADA"],
     ("devolucion_comision", "estado"):
         ["SOLICITADA", "AUTORIZADA", "EJECUTADA", "RECHAZADA"],
     ("campana_promocional", "estado"):

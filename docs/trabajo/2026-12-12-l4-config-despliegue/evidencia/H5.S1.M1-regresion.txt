@@ -1,0 +1,14 @@
+$ ./gradlew :servicios:notificaciones:test :servicios:identidad:test
+BUILD SUCCESSFUL in 27s
+notificaciones:test  clases=13 tests=104 skipped=0 failures=0 errors=0
+identidad:test  clases=34 tests=241 skipped=0 failures=0 errors=0
+
+$ ./gradlew :servicios:notificaciones:integrationTest
+BUILD SUCCESSFUL in 1m 24s
+EXIT=0
+notificaciones:integrationTest clases=37 tests=196 skipped=0 failures=0 errors=0
+
+$ ./gradlew :servicios:identidad:integrationTest
+BUILD SUCCESSFUL in 2m 15s
+EXIT=0
+identidad:integrationTest clases=90 tests=439 skipped=0 failures=0 errors=0

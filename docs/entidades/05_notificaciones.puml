@@ -124,6 +124,12 @@ package "Catalogo de eventos y plantillas" {
     - urlEncabezadoMedia: String
     - vigenteDesde: DateTime
     - vigenteHasta: DateTime
+    - estadoRevision: String <<PENDIENTE | APROBADA | RECHAZADA>>
+    - propuestaPor: UUID
+    - revisadaPor: UUID
+    - revisadaEn: DateTime
+    - motivoRechazo: String
+    - claveIdempotencia: UUID
     --
     + renderizar(contexto): MensajeRenderizado
     + validarVariables(contexto): List<String>
@@ -536,6 +542,12 @@ entity "version_plantilla" as vplant {
   url_encabezado_media : VARCHAR(255) <<NULL>>
   vigente_desde : TIMESTAMPTZ
   vigente_hasta : TIMESTAMPTZ <<NULL>>
+  estado_revision : VARCHAR(15) <<NULL, CK>>
+  propuesta_por : UUID <<NULL>>
+  revisada_por : UUID <<NULL>>
+  revisada_en : TIMESTAMPTZ <<NULL>>
+  motivo_rechazo : VARCHAR(300) <<NULL>>
+  clave_idempotencia : UUID <<NULL, UQ>>
 }
 
 entity "proveedor_mensajeria" as provmsg {
