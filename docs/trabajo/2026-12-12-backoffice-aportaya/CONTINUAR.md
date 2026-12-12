@@ -21,7 +21,7 @@ El dueño mandó 5 capturas del backoffice desplegado con estos problemas:
 - Reglas que lleva el prompt de cada carril: [reglas-comunes-de-carril.md](reglas-comunes-de-carril.md).
 - Tablero de avance, privado de la cuenta: https://claude.ai/artifact/RWKyb5mfquuteUYNDMsyEn
 
-Al cierre: **22/30 tareas hechas (73 %)**, contando un PR abierto en revisión como hecho.
+Al cierre: **23/30 tareas hechas (77 %)**, contando un PR abierto en revisión como hecho.
 
 ## 2. Estado de cada carril (PR hacia `dev`)
 
@@ -41,7 +41,7 @@ Al cierre: **22/30 tareas hechas (73 %)**, contando un PR abierto en revisión c
 | L11 | Mensajería: estados reales, plantillas con aprobación, alta de proveedor | `claude/l11-mensajeria-plantillas-20261212` | #954 | **Borrador, en curso** |
 | L12 | Catálogos operativos persistidos en base | `claude/l12-catalogos-persistentes-20261212` | #951 | **Borrador, en curso** |
 | L13 | Reportes: GRANT por columna, consultas reparadas, error con ID | `claude/l13-reportes-permisos-20261212` | #953 | Listo |
-| L14 | Guía de procedimientos única con enlace «Ver procedimiento» | `claude/l14-guia-procedimientos-20261212` | #952 | **Borrador, en curso** |
+| L14 | Guía de procedimientos única con enlace «Ver procedimiento» | `claude/l14-guia-procedimientos-20261212` | #952 | Listo. Guía en `/ayuda/procedimientos` y «Ver procedimiento» desde `layout/nota-de-la-vista.ts` |
 
 Sesiones en la nube, con padre `session_017i5ct8UmBnwu4V5oVd1HL8`:
 
@@ -105,6 +105,10 @@ Ningún secreto va en el repo ni en el chat. Se cargan en Coolify.
 | — | `nucleo/entrada-estricta.spec.ts` ya fallaba en `dev` (9/9) antes de este trabajo. No se tocó. |
 
 ## 7. Pendientes chicos
+
+- **L14:**
+  - `rutas/cumplimiento/verificaciones/vista-como-funciona.ts` todavía arma su guía a mano.
+  - `packages/tutoriales` todavía no enlaza a la guía.
 
 - Borrar `obtenerEvidenciaAtada`, que quedó sin uso en `paso-de-seguridad-v2.ts`.
 - Adjuntar las capturas al PR #943 (L8).
