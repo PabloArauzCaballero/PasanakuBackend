@@ -53,41 +53,47 @@ class CU34VersionSiguienteTest extends BaseDeTarifas {
     }
 
     @Test
-    @DisplayName("Dado un tarifario vigente sin sucesor · Cuando se publica la version siguiente · Entonces queda v+1 EN_PREAVISO")
+    @DisplayName(
+            "Dado un tarifario vigente sin sucesor · Cuando se publica la version siguiente · Entonces queda v+1 EN_PREAVISO")
     void correcto() {
         Base b = base();
-        SalidaPublicacion s = transaccion.execute(
-                t -> tarifarioCU.publicar(publicacion(b.tarifarioId(), b.ctx().usuarioId(), "INCREMENTO", 30), UUID.randomUUID(), b.ctx()));
+        SalidaPublicacion s = transaccion.execute(t -> tarifarioCU.publicar(
+                publicacion(b.tarifarioId(), b.ctx().usuarioId(), "INCREMENTO", 30), UUID.randomUUID(), b.ctx()));
 
         assertThat(s.estado()).isEqualTo("EN_PREAVISO");
         assertThat(versiones(b.codigo())).isEqualTo(2);
     }
 
     @Test
-    @DisplayName("Dado una version siguiente ya publicada · Cuando se reintenta con la MISMA clave · Entonces devuelve la misma version")
+    @DisplayName(
+            "Dado una version siguiente ya publicada · Cuando se reintenta con la MISMA clave · Entonces devuelve la misma version")
     void limiteMismaClave() {
         Base b = base();
         UUID clave = UUID.randomUUID();
-        SalidaPublicacion primera = transaccion.execute(
-                t -> tarifarioCU.publicar(publicacion(b.tarifarioId(), b.ctx().usuarioId(), "INCREMENTO", 30), clave, b.ctx()));
-        SalidaPublicacion segunda = transaccion.execute(
-                t -> tarifarioCU.publicar(publicacion(b.tarifarioId(), b.ctx().usuarioId(), "INCREMENTO", 30), clave, b.ctx()));
+        SalidaPublicacion primera = transaccion.execute(t -> tarifarioCU.publicar(
+                publicacion(b.tarifarioId(), b.ctx().usuarioId(), "INCREMENTO", 30), clave, b.ctx()));
+        SalidaPublicacion segunda = transaccion.execute(t -> tarifarioCU.publicar(
+                publicacion(b.tarifarioId(), b.ctx().usuarioId(), "INCREMENTO", 30), clave, b.ctx()));
 
         assertThat(segunda.tarifarioNuevoId()).isEqualTo(primera.tarifarioNuevoId());
         assertThat(versiones(b.codigo())).isEqualTo(2);
     }
 
     @Test
-    @DisplayName("Dado una version siguiente ya publicada · Cuando se publica otra desde la misma base con OTRA clave · Entonces AP-CU34-07 y nada se escribe")
+    @DisplayName(
+            "Dado una version siguiente ya publicada · Cuando se publica otra desde la misma base con OTRA clave · Entonces AP-CU34-07 y nada se escribe")
     void invalidoOtraClave() {
         Base b = base();
-        transaccion.execute(
-                t -> tarifarioCU.publicar(publicacion(b.tarifarioId(), b.ctx().usuarioId(), "REDUCCION", 0), UUID.randomUUID(), b.ctx()));
+        transaccion.execute(t -> tarifarioCU.publicar(
+                publicacion(b.tarifarioId(), b.ctx().usuarioId(), "REDUCCION", 0), UUID.randomUUID(), b.ctx()));
 
         assertThatThrownBy(() -> transaccion.execute(t -> tarifarioCU.publicar(
-                        publicacion(b.tarifarioId(), b.ctx().usuarioId(), "INCREMENTO", 30), UUID.randomUUID(), b.ctx())))
-                .isInstanceOfSatisfying(ErrorDeNegocio.class, e -> assertThat(e.codigo().valor())
-                        .isEqualTo("AP-CU34-07"));
+                        publicacion(b.tarifarioId(), b.ctx().usuarioId(), "INCREMENTO", 30),
+                        UUID.randomUUID(),
+                        b.ctx())))
+                .isInstanceOfSatisfying(
+                        ErrorDeNegocio.class,
+                        e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU34-07"));
         assertThat(versiones(b.codigo())).isEqualTo(2);
         assertThat(contar(
                         "SELECT count(*)::int FROM tarifas.cambio_tarifario WHERE tarifario_anterior_id = ?",
@@ -96,17 +102,19 @@ class CU34VersionSiguienteTest extends BaseDeTarifas {
     }
 
     @Test
-    @DisplayName("Dado una base ya SUSTITUIDA por una version vigente · Cuando se publica desde la base vieja · Entonces AP-CU34-07")
+    @DisplayName(
+            "Dado una base ya SUSTITUIDA por una version vigente · Cuando se publica desde la base vieja · Entonces AP-CU34-07")
     void invalidoBaseVieja() {
         Base b = base();
-        SalidaPublicacion v2 = transaccion.execute(
-                t -> tarifarioCU.publicar(publicacion(b.tarifarioId(), b.ctx().usuarioId(), "REDUCCION", 0), UUID.randomUUID(), b.ctx()));
+        SalidaPublicacion v2 = transaccion.execute(t -> tarifarioCU.publicar(
+                publicacion(b.tarifarioId(), b.ctx().usuarioId(), "REDUCCION", 0), UUID.randomUUID(), b.ctx()));
         transaccion.execute(t -> tarifarioCU.ponerVigente(v2.tarifarioNuevoId(), b.ctx()));
 
         assertThatThrownBy(() -> transaccion.execute(t -> tarifarioCU.publicar(
                         publicacion(b.tarifarioId(), b.ctx().usuarioId(), "REDUCCION", 0), UUID.randomUUID(), b.ctx())))
-                .isInstanceOfSatisfying(ErrorDeNegocio.class, e -> assertThat(e.codigo().valor())
-                        .isEqualTo("AP-CU34-07"));
+                .isInstanceOfSatisfying(
+                        ErrorDeNegocio.class,
+                        e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU34-07"));
         assertThat(versiones(b.codigo())).isEqualTo(2);
     }
 }

@@ -84,8 +84,8 @@ public class CU34PublicarTarifario {
             if (posterior.isPresent()) {
                 throw new ErrorDeNegocio(
                         CodigoError.de(34, 7),
-                        "Ya existe la version " + posterior.get().version() + " (" + posterior.get().estado()
-                                + ") de este tarifario: se publica desde la ultima.");
+                        "Ya existe la version " + posterior.get().version() + " ("
+                                + posterior.get().estado() + ") de este tarifario: se publica desde la ultima.");
             }
 
             // Regla 91.1.2: el delta estimado esta en la moneda del tarifario base, que es la que hereda la version
