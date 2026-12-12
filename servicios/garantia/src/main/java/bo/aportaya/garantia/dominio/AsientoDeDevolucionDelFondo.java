@@ -10,8 +10,8 @@ import java.util.UUID;
  * D24 · el asiento que el mayor tiene que registrar cuando el fondo de garantia se devuelve a los participantes.
  *
  * <p>Este servicio no escribe el libro (invariante 12): propone, y {@code nucleo-financiero} registra una vez por evento.
- * Es el INVERSO del ingreso del recargo por mora: el recargo entro {@code D SALDO_USUARIOS / H RESERVA_RESPALDO}; la
- * devolucion saca lo mismo, {@code D RESERVA_RESPALDO / H SALDO_USUARIOS}, por el total devuelto. Cuentas LOGICAS: el
+ * Es el INVERSO del ingreso del recargo por mora: el recargo entro {@code D SALDO_USUARIOS / H FONDO_DE_GARANTIA}; la
+ * devolucion saca lo mismo, {@code D FONDO_DE_GARANTIA / H SALDO_USUARIOS}, por el total devuelto. Cuentas LOGICAS: el
  * codigo del plan lo mapea el mayor (A5).
  *
  * <p>Se asienta agregado por fondo: la billetera de cada participante necesita su usuario, que garantia no tiene
@@ -19,7 +19,7 @@ import java.util.UUID;
  */
 public record AsientoDeDevolucionDelFondo(UUID fondoId, Dinero totalDevuelto) {
 
-    public static final String RESERVA = "RESERVA_RESPALDO";
+    public static final String RESERVA = "FONDO_DE_GARANTIA";
     public static final String SALDO_USUARIOS = "SALDO_USUARIOS";
     public static final String ORIGEN_TIPO = "AJUSTE";
 

@@ -69,6 +69,11 @@ ALTER TABLE transparencia.insignia_otorgada
   ADD CONSTRAINT fk_insignia_otorgada_usuario_id
   FOREIGN KEY (usuario_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+ALTER TABLE transparencia.logro_de_grupo DROP CONSTRAINT IF EXISTS fk_logro_de_grupo_grupo_id;
+ALTER TABLE transparencia.logro_de_grupo
+  ADD CONSTRAINT fk_logro_de_grupo_grupo_id
+  FOREIGN KEY (grupo_id) REFERENCES grupos.grupo (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE transparencia.metrica_grupo DROP CONSTRAINT IF EXISTS fk_metrica_grupo_grupo_id;
 ALTER TABLE transparencia.metrica_grupo
   ADD CONSTRAINT fk_metrica_grupo_grupo_id

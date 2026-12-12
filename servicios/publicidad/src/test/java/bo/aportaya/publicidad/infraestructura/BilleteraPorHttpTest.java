@@ -2,6 +2,7 @@ package bo.aportaya.publicidad.infraestructura;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
 import bo.aportaya.plataforma.web.clientes.CredencialDeServicio;
 import bo.aportaya.publicidad.dominio.BilleteraDeCompras.Resultado;
 import com.sun.net.httpserver.HttpServer;

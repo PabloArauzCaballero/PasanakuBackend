@@ -1,0 +1,21 @@
+<testsuite name="bo.aportaya.aportes.CU21PagoAutomaticoTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-10T15:55:04.534Z" hostname="vm" time="2.27">
+  rechaza · invalido · el mayor o grupos no responden (vacio o timeout) · no cobra, falla cerrado, y no frena a las demas
+  rechaza · limite · sin preferencia, apagada, o todavia no vencida · no se cobra
+  cuadre · correcto · vencida, preferencia encendida y saldo que alcanza · cobra la cuota completa por BILLETERA_MOVIL con la clave auto:&lt;id&gt;
+  rechaza · limite · saldo exactamente igual a la cuota cobra; un centavo menos no cobra nada, ni parcial
+  reintento · doble disparo · dos corridas seguidas (y otra con la cuota ya pagada) · un solo pago
+  reintento · dos replicas a la vez (sin ShedLock) · un solo pago y un solo aviso
+SALDO-INSUFICIENTE | saldo 99.99 < cuota 100.00 | cobradas=0 | saldoInsuficiente=2 | pagos=0 | avisos=0 (no cobra parcial)
+DOBLE-DISPARO | obligacion=82b61c5e-f716-4b26-ba95-47eb0284d9ee | pagos=1 | avisos aporte_cobrado=1 | clave=auto:82b61c5ef7164b26ba9547eb0284d9ee
+<testsuite name="bo.aportaya.aportes.CU21PagoAutomaticoDeLaPersonaTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-10T15:55:01.640Z" hostname="vm" time="2.891">
+  rechaza afirmar la pertenencia si grupos no contesta (AP-CU21-07): falla cerrado, no escribe
+  rechaza una participacion inexistente con la misma respuesta que una ajena: vacio, sin escribir
+  correcto · sin tocarla esta apagada; la titular la enciende, la lee y la apaga
+  rechaza encender la participacion de otra persona: vacio (404 en la web) y NO escribe ninguna fila
+  limite · repetir el mismo valor es idempotente: una sola fila por participante
+<testsuite name="bo.aportaya.aportes.web.PagoAutomaticoWebTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-10T15:53:26.613Z" hostname="vm" time="4.701">
+  200: la titular enciende el pago automatico y la respuesta dice lo que quedo guardado
+  400: un campo no declarado o un cuerpo sin `activo` se rechaza sin llegar al caso de uso
+  404 sin cuerpo: otro usuario no puede encender ni consultar la participacion ajena (BOLA)
+  200: la titular consulta su preferencia
+  401 sin token y 403 sin el permiso (BILLETERA_OPERAR para escribir, BILLETERA_VER para leer)

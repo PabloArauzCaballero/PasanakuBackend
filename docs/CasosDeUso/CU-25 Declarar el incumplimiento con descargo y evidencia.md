@@ -84,6 +84,8 @@ normas: [Debido proceso, ASFI Consumidor Financiero, gobernanza del grupo]
   archivada y decisión motivada.
 - El expediente completo se puede exhibir sin reconstruir nada.
 
+> **H3.S6.M2 · apelación del descargo rechazado** (supuesto A2, *a confirmar con Pablo*): el imputado apela dentro del plazo de apelación (`POST /incumplimientos/{id}/descargo/apelacion`); la resuelve otra persona con `INCUMPLIMIENTO_RESOLVER` (`.../apelacion/resolucion`): ni el imputado ni quien resolvió el descargo (`AP-CU25-05`, `AP-CU25-09`; y el trigger `R-GAR-17` en la base). Aceptada, el expediente queda `SUBSANADO`; rechazada, queda firme. Un expediente ajeno o inexistente es 404 `AP-CU25-02` (D4).
+
 ## Contrato · `openapi/garantia.yaml`
 
 ```ts
@@ -220,6 +222,10 @@ Entonces grupos responde 403 o 401 y no revela el usuario
 Dado grupos caido
 Cuando garantia procesa la cuota en mora
 Entonces no abre ningun expediente y el aviso se reintenta, y al volver grupos abre uno solo
+
+Dado un descargo rechazado y apelado por el imputado
+Cuando otra persona resuelve la apelación
+Entonces queda registrada quién la resolvió, la sanción queda firme si se rechaza y se emite apelacion_resuelta
 ```
 
 ## Ver también

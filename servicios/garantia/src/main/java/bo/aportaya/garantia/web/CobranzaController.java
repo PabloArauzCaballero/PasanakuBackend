@@ -52,7 +52,7 @@ public class CobranzaController implements CobranzaApi {
             throw new org.springframework.security.access.AccessDeniedException("falta GRUPO_ADMINISTRAR");
         }
 
-        var restriccion = restricciones.ejecutar(usuarioId, sesion.actual());
+        var restriccion = restricciones.ejecutar(usuarioId, sesion.actual(), OrigenDeLaPeticion.ip());
 
         var respuesta = new RestriccionVigente();
         respuesta.setVigente(restriccion.vigente());

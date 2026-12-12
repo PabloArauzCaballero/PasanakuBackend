@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.grupos.CU20CreoUnGrupoTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-10T17:50:29.399Z" hostname="vm" time="0.383">
+  <properties/>
+  <testcase name="rechaza (invalido) · quien creo un grupo es creador; otra persona y un id inexistente no lo son" classname="bo.aportaya.grupos.CU20CreoUnGrupoTest" time="0.281"/>
+  <testcase name="reintento (limite) · con la misma clave no cuenta dos veces y el creador sigue siendo true" classname="bo.aportaya.grupos.CU20CreoUnGrupoTest" time="0.089"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

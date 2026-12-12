@@ -86,7 +86,9 @@ public class ConsumidorDeAportesKafka {
                     Dinero.de(texto(cuerpo, "monto"), moneda),
                     texto(cuerpo, "canal"),
                     // Opcional a proposito: los eventos publicados antes de 2026-10-16 no lo traen.
-                    opcional(cuerpo, "tipo"));
+                    opcional(cuerpo, "tipo"),
+                    // D34 (pacto v3): opcional; sin el, un recargo va al fondo del grupo.
+                    opcional(cuerpo, "fondoNoAlcanzo").map(Boolean::parseBoolean));
         } catch (JsonProcessingException | IllegalArgumentException | ErrorDeDominio | ArithmeticException ilegible) {
             throw new IllegalArgumentException("El evento no se puede leer: " + ilegible.getMessage(), ilegible);
         }

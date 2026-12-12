@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'dominio/cu73_verificar_transparencia.dart';
+import 'libro_del_grupo_vista.dart';
 import 'textos.dart';
 import 'textos_de_verificacion_del_grupo.dart';
 
@@ -46,7 +47,14 @@ class PantallaTransparencia extends ConsumerWidget {
               vacio: (v) => v.bloquesVerificados == 0,
               reintentar: () =>
                   ref.invalidate(verificarCadenaProvider(grupoId)),
-              exito: (v) => _Resultado(v: v),
+              exito: (v) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // El pozo y el libro salen del mayor (puerto); sin contrato no se dibujan.
+                  LibroDelGrupoVista(grupoId: grupoId),
+                  _Resultado(v: v),
+                ],
+              ),
             ),
           ),
         ),
@@ -63,9 +71,9 @@ class _Resultado extends StatelessWidget {
   Widget build(BuildContext context) {
     final fallido = v.componenteFallido;
     final t = Tokens.of(context);
-    // El sello es el héroe: lo primero que se lee es si la cadena está entera. El pozo y el
-    // libro de movimientos NO salen de este contrato (CU-73 solo trae integridad y conteo):
-    // inventarlos sería una segunda fuente de verdad (regla 91.1.5).
+    // El sello de la cadena es el héroe cuando no hay libro; el pozo y los movimientos vienen
+    // del mayor por su propio puerto (`LibroDelGrupoVista`), nunca de este contrato (CU-73 solo
+    // trae integridad y conteo): inventarlos sería una segunda fuente de verdad (regla 91.1.5).
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

@@ -11,7 +11,6 @@ export 'package:aportaya_cliente_entregas/src/auth/oauth.dart';
 
 export 'package:aportaya_cliente_entregas/src/api/default_api.dart';
 
-export 'package:aportaya_cliente_entregas/src/model/deduccion_entrega.dart';
 export 'package:aportaya_cliente_entregas/src/model/desembolso_en_lista.dart';
 export 'package:aportaya_cliente_entregas/src/model/designar_cuenta_principal200_response.dart';
 export 'package:aportaya_cliente_entregas/src/model/dinero.dart';
@@ -20,7 +19,6 @@ export 'package:aportaya_cliente_entregas/src/model/ejecutar_entrega_request.dar
 export 'package:aportaya_cliente_entregas/src/model/entrada_anulacion_desembolso.dart';
 export 'package:aportaya_cliente_entregas/src/model/entrada_autorizacion_entrega.dart';
 export 'package:aportaya_cliente_entregas/src/model/entrada_fondeo_del_pozo.dart';
-export 'package:aportaya_cliente_entregas/src/model/entrada_liquidacion.dart';
 export 'package:aportaya_cliente_entregas/src/model/entrada_orden_desembolso.dart';
 export 'package:aportaya_cliente_entregas/src/model/entrada_registro_cuenta.dart';
 export 'package:aportaya_cliente_entregas/src/model/entrada_respuesta_desembolso.dart';
@@ -39,12 +37,15 @@ export 'package:aportaya_cliente_entregas/src/model/mi_cuenta_de_cobro_cuenta.da
 export 'package:aportaya_cliente_entregas/src/model/orden_viva_de_entrega.dart';
 export 'package:aportaya_cliente_entregas/src/model/pagina_de_desembolsos.dart';
 export 'package:aportaya_cliente_entregas/src/model/pagina_de_entregas.dart';
+export 'package:aportaya_cliente_entregas/src/model/recibido_de_un_participante.dart';
+export 'package:aportaya_cliente_entregas/src/model/recibido_del_grupo.dart';
+export 'package:aportaya_cliente_entregas/src/model/recibido_en_una_moneda.dart';
 export 'package:aportaya_cliente_entregas/src/model/salida_anulacion_desembolso.dart';
 export 'package:aportaya_cliente_entregas/src/model/salida_autorizacion.dart';
+export 'package:aportaya_cliente_entregas/src/model/salida_aviso_de_desembolso.dart';
 export 'package:aportaya_cliente_entregas/src/model/salida_ejecucion_entrega.dart';
 export 'package:aportaya_cliente_entregas/src/model/salida_fondeo_del_pozo.dart';
 export 'package:aportaya_cliente_entregas/src/model/salida_intento_desembolso.dart';
-export 'package:aportaya_cliente_entregas/src/model/salida_liquidacion.dart';
 export 'package:aportaya_cliente_entregas/src/model/salida_orden_desembolso.dart';
 export 'package:aportaya_cliente_entregas/src/model/salida_registro_cuenta.dart';
 export 'package:aportaya_cliente_entregas/src/model/salida_verificacion_cuenta.dart';

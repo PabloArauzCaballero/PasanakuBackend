@@ -78,7 +78,7 @@ class BitacoraControllerWebTest {
         PaginaDeBitacora pagina = new PaginaDeBitacora(List.of(evento));
         pagina.setTotalAproximado(1);
 
-        when(consultarBitacora.listar(any(), any(), any(), any(), any(), any(), any(), any(), any()))
+        when(consultarBitacora.listar(any(), any(), any(), any(), any(), any(), any(), any(), any(), any()))
                 .thenReturn(pagina);
 
         mvc.perform(get("/auditoria/bitacora")
@@ -109,7 +109,7 @@ class BitacoraControllerWebTest {
                 FECHA);
         evento.setHashAnterior("hashAnteriorY");
 
-        when(consultarBitacora.buscarPorId(eq(EVENTO_ID), any())).thenReturn(Optional.of(evento));
+        when(consultarBitacora.buscarPorId(eq(EVENTO_ID), any(), any())).thenReturn(Optional.of(evento));
 
         mvc.perform(get("/auditoria/bitacora/{id}", EVENTO_ID).with(Sesiones.como("AUDITOR", "AUDITORIA_LEER")))
                 .andExpect(status().isOk())
@@ -123,7 +123,7 @@ class BitacoraControllerWebTest {
     @DisplayName("404: evento de bitacora inexistente")
     void consultarEventoInexistente() throws Exception {
         UUID idInexistente = UUID.randomUUID();
-        when(consultarBitacora.buscarPorId(eq(idInexistente), any())).thenReturn(Optional.empty());
+        when(consultarBitacora.buscarPorId(eq(idInexistente), any(), any())).thenReturn(Optional.empty());
 
         mvc.perform(get("/auditoria/bitacora/{id}", idInexistente).with(Sesiones.como("AUDITOR", "AUDITORIA_LEER")))
                 .andExpect(status().isNotFound());

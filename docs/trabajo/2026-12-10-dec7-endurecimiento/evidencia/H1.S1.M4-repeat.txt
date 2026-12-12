@@ -1,0 +1,254 @@
+
+Running 250 tests using 1 worker
+
+[1/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:35:7 › invitación por enlace (sitio público) › con secreto en el fragmento: se retira de la URL, no queda en storage ni en peticiones, y no promete membresía
+[2/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:51:7 › invitación por enlace (sitio público) › el historial no guarda el secreto: «atrás» no lo devuelve
+[3/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:64:7 › invitación por enlace (sitio público) › código inválido: alerta clara, nada guardado, secreto fuera de la URL
+[4/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:71:7 › invitación por enlace (sitio público) › sin código: alerta clara con salida al inicio
+[5/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:78:7 › invitación por enlace (sitio público) › el secreto en la consulta (?token=) también se retira y se avisa
+[6/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:35:7 › invitación por enlace (sitio público) › con secreto en el fragmento: se retira de la URL, no queda en storage ni en peticiones, y no promete membresía
+[7/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:51:7 › invitación por enlace (sitio público) › el historial no guarda el secreto: «atrás» no lo devuelve
+[8/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:64:7 › invitación por enlace (sitio público) › código inválido: alerta clara, nada guardado, secreto fuera de la URL
+[9/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:71:7 › invitación por enlace (sitio público) › sin código: alerta clara con salida al inicio
+[10/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:78:7 › invitación por enlace (sitio público) › el secreto en la consulta (?token=) también se retira y se avisa
+[11/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:35:7 › invitación por enlace (sitio público) › con secreto en el fragmento: se retira de la URL, no queda en storage ni en peticiones, y no promete membresía
+[12/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:51:7 › invitación por enlace (sitio público) › el historial no guarda el secreto: «atrás» no lo devuelve
+[13/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:64:7 › invitación por enlace (sitio público) › código inválido: alerta clara, nada guardado, secreto fuera de la URL
+[14/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:71:7 › invitación por enlace (sitio público) › sin código: alerta clara con salida al inicio
+[15/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:78:7 › invitación por enlace (sitio público) › el secreto en la consulta (?token=) también se retira y se avisa
+[16/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:35:7 › invitación por enlace (sitio público) › con secreto en el fragmento: se retira de la URL, no queda en storage ni en peticiones, y no promete membresía
+[17/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:51:7 › invitación por enlace (sitio público) › el historial no guarda el secreto: «atrás» no lo devuelve
+[18/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:64:7 › invitación por enlace (sitio público) › código inválido: alerta clara, nada guardado, secreto fuera de la URL
+[19/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:71:7 › invitación por enlace (sitio público) › sin código: alerta clara con salida al inicio
+[20/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:78:7 › invitación por enlace (sitio público) › el secreto en la consulta (?token=) también se retira y se avisa
+[21/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:35:7 › invitación por enlace (sitio público) › con secreto en el fragmento: se retira de la URL, no queda en storage ni en peticiones, y no promete membresía
+[22/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:51:7 › invitación por enlace (sitio público) › el historial no guarda el secreto: «atrás» no lo devuelve
+[23/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:64:7 › invitación por enlace (sitio público) › código inválido: alerta clara, nada guardado, secreto fuera de la URL
+[24/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:71:7 › invitación por enlace (sitio público) › sin código: alerta clara con salida al inicio
+[25/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:78:7 › invitación por enlace (sitio público) › el secreto en la consulta (?token=) también se retira y se avisa
+[26/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:35:7 › invitación por enlace (sitio público) › con secreto en el fragmento: se retira de la URL, no queda en storage ni en peticiones, y no promete membresía
+[27/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:51:7 › invitación por enlace (sitio público) › el historial no guarda el secreto: «atrás» no lo devuelve
+[28/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:64:7 › invitación por enlace (sitio público) › código inválido: alerta clara, nada guardado, secreto fuera de la URL
+[29/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:71:7 › invitación por enlace (sitio público) › sin código: alerta clara con salida al inicio
+[30/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:78:7 › invitación por enlace (sitio público) › el secreto en la consulta (?token=) también se retira y se avisa
+[31/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:35:7 › invitación por enlace (sitio público) › con secreto en el fragmento: se retira de la URL, no queda en storage ni en peticiones, y no promete membresía
+[32/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:51:7 › invitación por enlace (sitio público) › el historial no guarda el secreto: «atrás» no lo devuelve
+[33/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:64:7 › invitación por enlace (sitio público) › código inválido: alerta clara, nada guardado, secreto fuera de la URL
+[34/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:71:7 › invitación por enlace (sitio público) › sin código: alerta clara con salida al inicio
+[35/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:78:7 › invitación por enlace (sitio público) › el secreto en la consulta (?token=) también se retira y se avisa
+[36/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:35:7 › invitación por enlace (sitio público) › con secreto en el fragmento: se retira de la URL, no queda en storage ni en peticiones, y no promete membresía
+[37/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:51:7 › invitación por enlace (sitio público) › el historial no guarda el secreto: «atrás» no lo devuelve
+[38/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:64:7 › invitación por enlace (sitio público) › código inválido: alerta clara, nada guardado, secreto fuera de la URL
+[39/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:71:7 › invitación por enlace (sitio público) › sin código: alerta clara con salida al inicio
+[40/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:78:7 › invitación por enlace (sitio público) › el secreto en la consulta (?token=) también se retira y se avisa
+[41/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:35:7 › invitación por enlace (sitio público) › con secreto en el fragmento: se retira de la URL, no queda en storage ni en peticiones, y no promete membresía
+[42/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:51:7 › invitación por enlace (sitio público) › el historial no guarda el secreto: «atrás» no lo devuelve
+[43/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:64:7 › invitación por enlace (sitio público) › código inválido: alerta clara, nada guardado, secreto fuera de la URL
+[44/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:71:7 › invitación por enlace (sitio público) › sin código: alerta clara con salida al inicio
+[45/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:78:7 › invitación por enlace (sitio público) › el secreto en la consulta (?token=) también se retira y se avisa
+[46/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:35:7 › invitación por enlace (sitio público) › con secreto en el fragmento: se retira de la URL, no queda en storage ni en peticiones, y no promete membresía
+[47/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:51:7 › invitación por enlace (sitio público) › el historial no guarda el secreto: «atrás» no lo devuelve
+[48/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:64:7 › invitación por enlace (sitio público) › código inválido: alerta clara, nada guardado, secreto fuera de la URL
+[49/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:71:7 › invitación por enlace (sitio público) › sin código: alerta clara con salida al inicio
+[50/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:78:7 › invitación por enlace (sitio público) › el secreto en la consulta (?token=) también se retira y se avisa
+[51/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:35:7 › invitación por enlace (sitio público) › con secreto en el fragmento: se retira de la URL, no queda en storage ni en peticiones, y no promete membresía
+[52/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:51:7 › invitación por enlace (sitio público) › el historial no guarda el secreto: «atrás» no lo devuelve
+[53/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:64:7 › invitación por enlace (sitio público) › código inválido: alerta clara, nada guardado, secreto fuera de la URL
+[54/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:71:7 › invitación por enlace (sitio público) › sin código: alerta clara con salida al inicio
+[55/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:78:7 › invitación por enlace (sitio público) › el secreto en la consulta (?token=) también se retira y se avisa
+[56/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:35:7 › invitación por enlace (sitio público) › con secreto en el fragmento: se retira de la URL, no queda en storage ni en peticiones, y no promete membresía
+[57/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:51:7 › invitación por enlace (sitio público) › el historial no guarda el secreto: «atrás» no lo devuelve
+[58/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:64:7 › invitación por enlace (sitio público) › código inválido: alerta clara, nada guardado, secreto fuera de la URL
+[59/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:71:7 › invitación por enlace (sitio público) › sin código: alerta clara con salida al inicio
+[60/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:78:7 › invitación por enlace (sitio público) › el secreto en la consulta (?token=) también se retira y se avisa
+[61/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:35:7 › invitación por enlace (sitio público) › con secreto en el fragmento: se retira de la URL, no queda en storage ni en peticiones, y no promete membresía
+[62/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:51:7 › invitación por enlace (sitio público) › el historial no guarda el secreto: «atrás» no lo devuelve
+[63/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:64:7 › invitación por enlace (sitio público) › código inválido: alerta clara, nada guardado, secreto fuera de la URL
+[64/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:71:7 › invitación por enlace (sitio público) › sin código: alerta clara con salida al inicio
+[65/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:78:7 › invitación por enlace (sitio público) › el secreto en la consulta (?token=) también se retira y se avisa
+[66/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:35:7 › invitación por enlace (sitio público) › con secreto en el fragmento: se retira de la URL, no queda en storage ni en peticiones, y no promete membresía
+[67/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:51:7 › invitación por enlace (sitio público) › el historial no guarda el secreto: «atrás» no lo devuelve
+[68/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:64:7 › invitación por enlace (sitio público) › código inválido: alerta clara, nada guardado, secreto fuera de la URL
+[69/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:71:7 › invitación por enlace (sitio público) › sin código: alerta clara con salida al inicio
+[70/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:78:7 › invitación por enlace (sitio público) › el secreto en la consulta (?token=) también se retira y se avisa
+[71/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:35:7 › invitación por enlace (sitio público) › con secreto en el fragmento: se retira de la URL, no queda en storage ni en peticiones, y no promete membresía
+[72/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:51:7 › invitación por enlace (sitio público) › el historial no guarda el secreto: «atrás» no lo devuelve
+[73/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:64:7 › invitación por enlace (sitio público) › código inválido: alerta clara, nada guardado, secreto fuera de la URL
+[74/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:71:7 › invitación por enlace (sitio público) › sin código: alerta clara con salida al inicio
+[75/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:78:7 › invitación por enlace (sitio público) › el secreto en la consulta (?token=) también se retira y se avisa
+[76/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:35:7 › invitación por enlace (sitio público) › con secreto en el fragmento: se retira de la URL, no queda en storage ni en peticiones, y no promete membresía
+[77/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:51:7 › invitación por enlace (sitio público) › el historial no guarda el secreto: «atrás» no lo devuelve
+[78/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:64:7 › invitación por enlace (sitio público) › código inválido: alerta clara, nada guardado, secreto fuera de la URL
+[79/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:71:7 › invitación por enlace (sitio público) › sin código: alerta clara con salida al inicio
+[80/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:78:7 › invitación por enlace (sitio público) › el secreto en la consulta (?token=) también se retira y se avisa
+[81/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:35:7 › invitación por enlace (sitio público) › con secreto en el fragmento: se retira de la URL, no queda en storage ni en peticiones, y no promete membresía
+[82/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:51:7 › invitación por enlace (sitio público) › el historial no guarda el secreto: «atrás» no lo devuelve
+[83/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:64:7 › invitación por enlace (sitio público) › código inválido: alerta clara, nada guardado, secreto fuera de la URL
+[84/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:71:7 › invitación por enlace (sitio público) › sin código: alerta clara con salida al inicio
+[85/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:78:7 › invitación por enlace (sitio público) › el secreto en la consulta (?token=) también se retira y se avisa
+[86/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:35:7 › invitación por enlace (sitio público) › con secreto en el fragmento: se retira de la URL, no queda en storage ni en peticiones, y no promete membresía
+[87/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:51:7 › invitación por enlace (sitio público) › el historial no guarda el secreto: «atrás» no lo devuelve
+[88/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:64:7 › invitación por enlace (sitio público) › código inválido: alerta clara, nada guardado, secreto fuera de la URL
+[89/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:71:7 › invitación por enlace (sitio público) › sin código: alerta clara con salida al inicio
+[90/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:78:7 › invitación por enlace (sitio público) › el secreto en la consulta (?token=) también se retira y se avisa
+[91/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:35:7 › invitación por enlace (sitio público) › con secreto en el fragmento: se retira de la URL, no queda en storage ni en peticiones, y no promete membresía
+[92/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:51:7 › invitación por enlace (sitio público) › el historial no guarda el secreto: «atrás» no lo devuelve
+[93/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:64:7 › invitación por enlace (sitio público) › código inválido: alerta clara, nada guardado, secreto fuera de la URL
+[94/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:71:7 › invitación por enlace (sitio público) › sin código: alerta clara con salida al inicio
+[95/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:78:7 › invitación por enlace (sitio público) › el secreto en la consulta (?token=) también se retira y se avisa
+[96/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:35:7 › invitación por enlace (sitio público) › con secreto en el fragmento: se retira de la URL, no queda en storage ni en peticiones, y no promete membresía
+[97/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:51:7 › invitación por enlace (sitio público) › el historial no guarda el secreto: «atrás» no lo devuelve
+[98/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:64:7 › invitación por enlace (sitio público) › código inválido: alerta clara, nada guardado, secreto fuera de la URL
+[99/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:71:7 › invitación por enlace (sitio público) › sin código: alerta clara con salida al inicio
+[100/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:78:7 › invitación por enlace (sitio público) › el secreto en la consulta (?token=) también se retira y se avisa
+[101/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:35:7 › invitación por enlace (sitio público) › con secreto en el fragmento: se retira de la URL, no queda en storage ni en peticiones, y no promete membresía
+[102/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:51:7 › invitación por enlace (sitio público) › el historial no guarda el secreto: «atrás» no lo devuelve
+[103/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:64:7 › invitación por enlace (sitio público) › código inválido: alerta clara, nada guardado, secreto fuera de la URL
+[104/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:71:7 › invitación por enlace (sitio público) › sin código: alerta clara con salida al inicio
+[105/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:78:7 › invitación por enlace (sitio público) › el secreto en la consulta (?token=) también se retira y se avisa
+[106/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:35:7 › invitación por enlace (sitio público) › con secreto en el fragmento: se retira de la URL, no queda en storage ni en peticiones, y no promete membresía
+[107/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:51:7 › invitación por enlace (sitio público) › el historial no guarda el secreto: «atrás» no lo devuelve
+[108/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:64:7 › invitación por enlace (sitio público) › código inválido: alerta clara, nada guardado, secreto fuera de la URL
+[109/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:71:7 › invitación por enlace (sitio público) › sin código: alerta clara con salida al inicio
+[110/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:78:7 › invitación por enlace (sitio público) › el secreto en la consulta (?token=) también se retira y se avisa
+[111/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:35:7 › invitación por enlace (sitio público) › con secreto en el fragmento: se retira de la URL, no queda en storage ni en peticiones, y no promete membresía
+[112/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:51:7 › invitación por enlace (sitio público) › el historial no guarda el secreto: «atrás» no lo devuelve
+[113/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:64:7 › invitación por enlace (sitio público) › código inválido: alerta clara, nada guardado, secreto fuera de la URL
+[114/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:71:7 › invitación por enlace (sitio público) › sin código: alerta clara con salida al inicio
+[115/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:78:7 › invitación por enlace (sitio público) › el secreto en la consulta (?token=) también se retira y se avisa
+[116/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:35:7 › invitación por enlace (sitio público) › con secreto en el fragmento: se retira de la URL, no queda en storage ni en peticiones, y no promete membresía
+[117/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:51:7 › invitación por enlace (sitio público) › el historial no guarda el secreto: «atrás» no lo devuelve
+[118/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:64:7 › invitación por enlace (sitio público) › código inválido: alerta clara, nada guardado, secreto fuera de la URL
+[119/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:71:7 › invitación por enlace (sitio público) › sin código: alerta clara con salida al inicio
+[120/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:78:7 › invitación por enlace (sitio público) › el secreto en la consulta (?token=) también se retira y se avisa
+[121/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:35:7 › invitación por enlace (sitio público) › con secreto en el fragmento: se retira de la URL, no queda en storage ni en peticiones, y no promete membresía
+[122/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:51:7 › invitación por enlace (sitio público) › el historial no guarda el secreto: «atrás» no lo devuelve
+[123/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:64:7 › invitación por enlace (sitio público) › código inválido: alerta clara, nada guardado, secreto fuera de la URL
+[124/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:71:7 › invitación por enlace (sitio público) › sin código: alerta clara con salida al inicio
+[125/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:78:7 › invitación por enlace (sitio público) › el secreto en la consulta (?token=) también se retira y se avisa
+[126/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:35:7 › invitación por enlace (sitio público) › con secreto en el fragmento: se retira de la URL, no queda en storage ni en peticiones, y no promete membresía
+[127/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:51:7 › invitación por enlace (sitio público) › el historial no guarda el secreto: «atrás» no lo devuelve
+[128/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:64:7 › invitación por enlace (sitio público) › código inválido: alerta clara, nada guardado, secreto fuera de la URL
+[129/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:71:7 › invitación por enlace (sitio público) › sin código: alerta clara con salida al inicio
+[130/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:78:7 › invitación por enlace (sitio público) › el secreto en la consulta (?token=) también se retira y se avisa
+[131/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:35:7 › invitación por enlace (sitio público) › con secreto en el fragmento: se retira de la URL, no queda en storage ni en peticiones, y no promete membresía
+[132/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:51:7 › invitación por enlace (sitio público) › el historial no guarda el secreto: «atrás» no lo devuelve
+[133/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:64:7 › invitación por enlace (sitio público) › código inválido: alerta clara, nada guardado, secreto fuera de la URL
+[134/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:71:7 › invitación por enlace (sitio público) › sin código: alerta clara con salida al inicio
+[135/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:78:7 › invitación por enlace (sitio público) › el secreto en la consulta (?token=) también se retira y se avisa
+[136/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:35:7 › invitación por enlace (sitio público) › con secreto en el fragmento: se retira de la URL, no queda en storage ni en peticiones, y no promete membresía
+[137/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:51:7 › invitación por enlace (sitio público) › el historial no guarda el secreto: «atrás» no lo devuelve
+[138/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:64:7 › invitación por enlace (sitio público) › código inválido: alerta clara, nada guardado, secreto fuera de la URL
+[139/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:71:7 › invitación por enlace (sitio público) › sin código: alerta clara con salida al inicio
+[140/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:78:7 › invitación por enlace (sitio público) › el secreto en la consulta (?token=) también se retira y se avisa
+[141/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:35:7 › invitación por enlace (sitio público) › con secreto en el fragmento: se retira de la URL, no queda en storage ni en peticiones, y no promete membresía
+[142/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:51:7 › invitación por enlace (sitio público) › el historial no guarda el secreto: «atrás» no lo devuelve
+[143/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:64:7 › invitación por enlace (sitio público) › código inválido: alerta clara, nada guardado, secreto fuera de la URL
+[144/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:71:7 › invitación por enlace (sitio público) › sin código: alerta clara con salida al inicio
+[145/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:78:7 › invitación por enlace (sitio público) › el secreto en la consulta (?token=) también se retira y se avisa
+[146/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:35:7 › invitación por enlace (sitio público) › con secreto en el fragmento: se retira de la URL, no queda en storage ni en peticiones, y no promete membresía
+[147/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:51:7 › invitación por enlace (sitio público) › el historial no guarda el secreto: «atrás» no lo devuelve
+[148/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:64:7 › invitación por enlace (sitio público) › código inválido: alerta clara, nada guardado, secreto fuera de la URL
+[149/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:71:7 › invitación por enlace (sitio público) › sin código: alerta clara con salida al inicio
+[150/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:78:7 › invitación por enlace (sitio público) › el secreto en la consulta (?token=) también se retira y se avisa
+[151/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:35:7 › invitación por enlace (sitio público) › con secreto en el fragmento: se retira de la URL, no queda en storage ni en peticiones, y no promete membresía
+[152/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:51:7 › invitación por enlace (sitio público) › el historial no guarda el secreto: «atrás» no lo devuelve
+[153/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:64:7 › invitación por enlace (sitio público) › código inválido: alerta clara, nada guardado, secreto fuera de la URL
+[154/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:71:7 › invitación por enlace (sitio público) › sin código: alerta clara con salida al inicio
+[155/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:78:7 › invitación por enlace (sitio público) › el secreto en la consulta (?token=) también se retira y se avisa
+[156/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:35:7 › invitación por enlace (sitio público) › con secreto en el fragmento: se retira de la URL, no queda en storage ni en peticiones, y no promete membresía
+[157/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:51:7 › invitación por enlace (sitio público) › el historial no guarda el secreto: «atrás» no lo devuelve
+[158/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:64:7 › invitación por enlace (sitio público) › código inválido: alerta clara, nada guardado, secreto fuera de la URL
+[159/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:71:7 › invitación por enlace (sitio público) › sin código: alerta clara con salida al inicio
+[160/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:78:7 › invitación por enlace (sitio público) › el secreto en la consulta (?token=) también se retira y se avisa
+[161/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:35:7 › invitación por enlace (sitio público) › con secreto en el fragmento: se retira de la URL, no queda en storage ni en peticiones, y no promete membresía
+[162/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:51:7 › invitación por enlace (sitio público) › el historial no guarda el secreto: «atrás» no lo devuelve
+[163/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:64:7 › invitación por enlace (sitio público) › código inválido: alerta clara, nada guardado, secreto fuera de la URL
+[164/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:71:7 › invitación por enlace (sitio público) › sin código: alerta clara con salida al inicio
+[165/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:78:7 › invitación por enlace (sitio público) › el secreto en la consulta (?token=) también se retira y se avisa
+[166/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:35:7 › invitación por enlace (sitio público) › con secreto en el fragmento: se retira de la URL, no queda en storage ni en peticiones, y no promete membresía
+[167/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:51:7 › invitación por enlace (sitio público) › el historial no guarda el secreto: «atrás» no lo devuelve
+[168/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:64:7 › invitación por enlace (sitio público) › código inválido: alerta clara, nada guardado, secreto fuera de la URL
+[169/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:71:7 › invitación por enlace (sitio público) › sin código: alerta clara con salida al inicio
+[170/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:78:7 › invitación por enlace (sitio público) › el secreto en la consulta (?token=) también se retira y se avisa
+[171/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:35:7 › invitación por enlace (sitio público) › con secreto en el fragmento: se retira de la URL, no queda en storage ni en peticiones, y no promete membresía
+[172/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:51:7 › invitación por enlace (sitio público) › el historial no guarda el secreto: «atrás» no lo devuelve
+[173/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:64:7 › invitación por enlace (sitio público) › código inválido: alerta clara, nada guardado, secreto fuera de la URL
+[174/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:71:7 › invitación por enlace (sitio público) › sin código: alerta clara con salida al inicio
+[175/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:78:7 › invitación por enlace (sitio público) › el secreto en la consulta (?token=) también se retira y se avisa
+[176/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:35:7 › invitación por enlace (sitio público) › con secreto en el fragmento: se retira de la URL, no queda en storage ni en peticiones, y no promete membresía
+[177/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:51:7 › invitación por enlace (sitio público) › el historial no guarda el secreto: «atrás» no lo devuelve
+[178/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:64:7 › invitación por enlace (sitio público) › código inválido: alerta clara, nada guardado, secreto fuera de la URL
+[179/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:71:7 › invitación por enlace (sitio público) › sin código: alerta clara con salida al inicio
+[180/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:78:7 › invitación por enlace (sitio público) › el secreto en la consulta (?token=) también se retira y se avisa
+[181/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:35:7 › invitación por enlace (sitio público) › con secreto en el fragmento: se retira de la URL, no queda en storage ni en peticiones, y no promete membresía
+[182/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:51:7 › invitación por enlace (sitio público) › el historial no guarda el secreto: «atrás» no lo devuelve
+[183/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:64:7 › invitación por enlace (sitio público) › código inválido: alerta clara, nada guardado, secreto fuera de la URL
+[184/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:71:7 › invitación por enlace (sitio público) › sin código: alerta clara con salida al inicio
+[185/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:78:7 › invitación por enlace (sitio público) › el secreto en la consulta (?token=) también se retira y se avisa
+[186/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:35:7 › invitación por enlace (sitio público) › con secreto en el fragmento: se retira de la URL, no queda en storage ni en peticiones, y no promete membresía
+[187/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:51:7 › invitación por enlace (sitio público) › el historial no guarda el secreto: «atrás» no lo devuelve
+[188/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:64:7 › invitación por enlace (sitio público) › código inválido: alerta clara, nada guardado, secreto fuera de la URL
+[189/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:71:7 › invitación por enlace (sitio público) › sin código: alerta clara con salida al inicio
+[190/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:78:7 › invitación por enlace (sitio público) › el secreto en la consulta (?token=) también se retira y se avisa
+[191/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:35:7 › invitación por enlace (sitio público) › con secreto en el fragmento: se retira de la URL, no queda en storage ni en peticiones, y no promete membresía
+[192/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:51:7 › invitación por enlace (sitio público) › el historial no guarda el secreto: «atrás» no lo devuelve
+[193/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:64:7 › invitación por enlace (sitio público) › código inválido: alerta clara, nada guardado, secreto fuera de la URL
+[194/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:71:7 › invitación por enlace (sitio público) › sin código: alerta clara con salida al inicio
+[195/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:78:7 › invitación por enlace (sitio público) › el secreto en la consulta (?token=) también se retira y se avisa
+[196/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:35:7 › invitación por enlace (sitio público) › con secreto en el fragmento: se retira de la URL, no queda en storage ni en peticiones, y no promete membresía
+[197/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:51:7 › invitación por enlace (sitio público) › el historial no guarda el secreto: «atrás» no lo devuelve
+[198/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:64:7 › invitación por enlace (sitio público) › código inválido: alerta clara, nada guardado, secreto fuera de la URL
+[199/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:71:7 › invitación por enlace (sitio público) › sin código: alerta clara con salida al inicio
+[200/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:78:7 › invitación por enlace (sitio público) › el secreto en la consulta (?token=) también se retira y se avisa
+[201/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:35:7 › invitación por enlace (sitio público) › con secreto en el fragmento: se retira de la URL, no queda en storage ni en peticiones, y no promete membresía
+[202/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:51:7 › invitación por enlace (sitio público) › el historial no guarda el secreto: «atrás» no lo devuelve
+[203/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:64:7 › invitación por enlace (sitio público) › código inválido: alerta clara, nada guardado, secreto fuera de la URL
+[204/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:71:7 › invitación por enlace (sitio público) › sin código: alerta clara con salida al inicio
+[205/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:78:7 › invitación por enlace (sitio público) › el secreto en la consulta (?token=) también se retira y se avisa
+[206/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:35:7 › invitación por enlace (sitio público) › con secreto en el fragmento: se retira de la URL, no queda en storage ni en peticiones, y no promete membresía
+[207/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:51:7 › invitación por enlace (sitio público) › el historial no guarda el secreto: «atrás» no lo devuelve
+[208/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:64:7 › invitación por enlace (sitio público) › código inválido: alerta clara, nada guardado, secreto fuera de la URL
+[209/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:71:7 › invitación por enlace (sitio público) › sin código: alerta clara con salida al inicio
+[210/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:78:7 › invitación por enlace (sitio público) › el secreto en la consulta (?token=) también se retira y se avisa
+[211/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:35:7 › invitación por enlace (sitio público) › con secreto en el fragmento: se retira de la URL, no queda en storage ni en peticiones, y no promete membresía
+[212/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:51:7 › invitación por enlace (sitio público) › el historial no guarda el secreto: «atrás» no lo devuelve
+[213/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:64:7 › invitación por enlace (sitio público) › código inválido: alerta clara, nada guardado, secreto fuera de la URL
+[214/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:71:7 › invitación por enlace (sitio público) › sin código: alerta clara con salida al inicio
+[215/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:78:7 › invitación por enlace (sitio público) › el secreto en la consulta (?token=) también se retira y se avisa
+[216/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:35:7 › invitación por enlace (sitio público) › con secreto en el fragmento: se retira de la URL, no queda en storage ni en peticiones, y no promete membresía
+[217/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:51:7 › invitación por enlace (sitio público) › el historial no guarda el secreto: «atrás» no lo devuelve
+[218/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:64:7 › invitación por enlace (sitio público) › código inválido: alerta clara, nada guardado, secreto fuera de la URL
+[219/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:71:7 › invitación por enlace (sitio público) › sin código: alerta clara con salida al inicio
+[220/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:78:7 › invitación por enlace (sitio público) › el secreto en la consulta (?token=) también se retira y se avisa
+[221/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:35:7 › invitación por enlace (sitio público) › con secreto en el fragmento: se retira de la URL, no queda en storage ni en peticiones, y no promete membresía
+[222/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:51:7 › invitación por enlace (sitio público) › el historial no guarda el secreto: «atrás» no lo devuelve
+[223/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:64:7 › invitación por enlace (sitio público) › código inválido: alerta clara, nada guardado, secreto fuera de la URL
+[224/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:71:7 › invitación por enlace (sitio público) › sin código: alerta clara con salida al inicio
+[225/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:78:7 › invitación por enlace (sitio público) › el secreto en la consulta (?token=) también se retira y se avisa
+[226/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:35:7 › invitación por enlace (sitio público) › con secreto en el fragmento: se retira de la URL, no queda en storage ni en peticiones, y no promete membresía
+[227/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:51:7 › invitación por enlace (sitio público) › el historial no guarda el secreto: «atrás» no lo devuelve
+[228/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:64:7 › invitación por enlace (sitio público) › código inválido: alerta clara, nada guardado, secreto fuera de la URL
+[229/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:71:7 › invitación por enlace (sitio público) › sin código: alerta clara con salida al inicio
+[230/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:78:7 › invitación por enlace (sitio público) › el secreto en la consulta (?token=) también se retira y se avisa
+[231/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:35:7 › invitación por enlace (sitio público) › con secreto en el fragmento: se retira de la URL, no queda en storage ni en peticiones, y no promete membresía
+[232/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:51:7 › invitación por enlace (sitio público) › el historial no guarda el secreto: «atrás» no lo devuelve
+[233/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:64:7 › invitación por enlace (sitio público) › código inválido: alerta clara, nada guardado, secreto fuera de la URL
+[234/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:71:7 › invitación por enlace (sitio público) › sin código: alerta clara con salida al inicio
+[235/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:78:7 › invitación por enlace (sitio público) › el secreto en la consulta (?token=) también se retira y se avisa
+[236/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:35:7 › invitación por enlace (sitio público) › con secreto en el fragmento: se retira de la URL, no queda en storage ni en peticiones, y no promete membresía
+[237/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:51:7 › invitación por enlace (sitio público) › el historial no guarda el secreto: «atrás» no lo devuelve
+[238/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:64:7 › invitación por enlace (sitio público) › código inválido: alerta clara, nada guardado, secreto fuera de la URL
+[239/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:71:7 › invitación por enlace (sitio público) › sin código: alerta clara con salida al inicio
+[240/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:78:7 › invitación por enlace (sitio público) › el secreto en la consulta (?token=) también se retira y se avisa
+[241/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:35:7 › invitación por enlace (sitio público) › con secreto en el fragmento: se retira de la URL, no queda en storage ni en peticiones, y no promete membresía
+[242/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:51:7 › invitación por enlace (sitio público) › el historial no guarda el secreto: «atrás» no lo devuelve
+[243/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:64:7 › invitación por enlace (sitio público) › código inválido: alerta clara, nada guardado, secreto fuera de la URL
+[244/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:71:7 › invitación por enlace (sitio público) › sin código: alerta clara con salida al inicio
+[245/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:78:7 › invitación por enlace (sitio público) › el secreto en la consulta (?token=) también se retira y se avisa
+[246/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:35:7 › invitación por enlace (sitio público) › con secreto en el fragmento: se retira de la URL, no queda en storage ni en peticiones, y no promete membresía
+[247/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:51:7 › invitación por enlace (sitio público) › el historial no guarda el secreto: «atrás» no lo devuelve
+[248/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:64:7 › invitación por enlace (sitio público) › código inválido: alerta clara, nada guardado, secreto fuera de la URL
+[249/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:71:7 › invitación por enlace (sitio público) › sin código: alerta clara con salida al inicio
+[250/250] [chromium] › pruebas/e2e/invitacion.e2e.ts:78:7 › invitación por enlace (sitio público) › el secreto en la consulta (?token=) también se retira y se avisa
+  250 passed (2.5m)

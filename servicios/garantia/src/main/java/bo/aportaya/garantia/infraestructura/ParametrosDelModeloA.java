@@ -1,153 +1,92 @@
 package bo.aportaya.garantia.infraestructura;
 
+import bo.aportaya.garantia.dominio.puertos.RegistroDeParametros;
 import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.TreeMap;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
-import org.springframework.boot.context.properties.bind.Bindable;
-import org.springframework.boot.context.properties.bind.Binder;
-import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 
 /**
- * Los parametros financieros del modelo A (ADR-056 §6, F3.L2.M14): obligatorios, sin valor por defecto, en decimal
- * exacto.
+ * Los parametros financieros del modelo A (ADR-056 §6, F3.L2.M14), leidos del REGISTRO CENTRAL ({@code tarifas},
+ * F3.S8.M2) en cada uso: ninguno vive en el codigo ni en un {@code .yml}, asi un cambio aprobado rige sin redeploy.
  *
- * <p>Solo existe con el modelo A encendido ({@code aportaya.modelo-a.habilitado=true}, apagado por omision): asi
- * garantia arranca como hoy mientras el modelo espera a Cumplimiento (F3.S3.M7). Encendido, el proceso NO ARRANCA si
- * falta uno o si no es valido, y el error nombra la clave. Los VALORES no estan en el codigo ni en el
- * {@code application.yml} principal: los fijan Pablo y Cumplimiento (F3.S8.M3) y los sirve el registro central
- * (propuesto en {@code tarifas}, contrato en {@code docs/trabajo/2026-11-21-tanda2-l2/evidencia}). Las pruebas usan
- * un perfil SINTETICO.
+ * <p>Solo existe con el modelo A encendido ({@code aportaya.modelo-a.habilitado=true}, apagado por omision). Un
+ * parametro sin cargar o un registro caido hace fallar la operacion que lo usa con
+ * {@link RegistroDeParametros.ParametroSinCargar}, que nombra el codigo que falta (falla cerrado, sin valor por
+ * defecto). Los VALORES los fijan Pablo y Cumplimiento (F3.S8.M3). Las pruebas usan un registro SINTETICO.
  *
- * <p>Las unidades que ADR-056 no fija (tope del recargo y los dos umbrales) se declaran junto al valor: este servicio
- * no elige si son un porcentaje o un monto.
+ * <p>Las unidades las fija el catalogo: {@code TOPE_DEL_RECARGO} es un porcentaje del aporte en mora
+ * ({@code PORCENTAJE_DE_LA_CUOTA}), {@code UMBRAL_DE_SOLVENCIA_DEL_FONDO} un porcentaje del pozo comprometido
+ * ({@code PORCENTAJE}) y {@code UMBRAL_DE_DISOLUCION_POR_MORA} un conteo de cuotas impagas.
  */
 @Component
 @ConditionalOnProperty(name = "aportaya.modelo-a.habilitado", havingValue = "true")
 public class ParametrosDelModeloA {
 
-    static final String RAIZ = "aportaya.modelo-a.parametros.";
-    private static final Set<String> UNIDADES_CON_MONEDA = Set.of("MONTO");
+    static final String APORTE_FONDO = "APORTE_FONDO_GRUPO";
+    static final String DIAS_DE_GRACIA = "DIAS_DE_GRACIA";
+    static final String TASA_DE_RECARGO = "TASA_DE_RECARGO";
+    static final String TOPE_DEL_RECARGO = "TOPE_DEL_RECARGO";
+    static final String UMBRAL_DE_SOLVENCIA = "UMBRAL_DE_SOLVENCIA_DEL_FONDO";
+    static final String UMBRAL_DE_DISOLUCION = "UMBRAL_DE_DISOLUCION_POR_MORA";
 
-    /** Un valor con su unidad declarada; la moneda ISO 4217 es obligatoria si la unidad es un monto (regla 91.1.2). */
+    /** Un valor con su unidad declarada; la moneda ISO 4217 solo si la unidad es un monto (regla 91.1.2). */
     public record Medida(BigDecimal valor, String unidad, String moneda) {}
 
-    private final Map<String, BigDecimal> porcentajeDelFondoPorNivel;
-    private final int diasDeGracia;
-    private final BigDecimal tasaDeRecargo;
-    private final Medida topeDelRecargo;
-    private final Medida umbralDeSolvencia;
-    private final Medida umbralDeDisolucionAutomatica;
+    private final RegistroDeParametros registro;
 
-    public ParametrosDelModeloA(Environment entorno) {
-        var binder = Binder.get(entorno);
-        List<String> faltan = new ArrayList<>();
-
-        Map<String, String> porNivel = binder.bind(
-                        RAIZ + "porcentaje-del-fondo-por-nivel", Bindable.mapOf(String.class, String.class))
-                .orElse(Map.of());
-        Map<String, BigDecimal> niveles = new TreeMap<>();
-        if (porNivel.isEmpty()) {
-            faltan.add(RAIZ + "porcentaje-del-fondo-por-nivel (al menos el nivel inicial)");
-        }
-        porNivel.forEach((nivel, valor) -> {
-            var p = porcentaje(RAIZ + "porcentaje-del-fondo-por-nivel." + nivel, valor, faltan);
-            if (p != null) {
-                niveles.put(nivel, p);
-            }
-        });
-        this.porcentajeDelFondoPorNivel = Map.copyOf(niveles);
-
-        String gracia = entorno.getProperty(RAIZ + "dias-de-gracia");
-        this.diasDeGracia = entero(RAIZ + "dias-de-gracia", gracia, faltan);
-        this.tasaDeRecargo =
-                porcentaje(RAIZ + "tasa-de-recargo", entorno.getProperty(RAIZ + "tasa-de-recargo"), faltan);
-        this.topeDelRecargo = medida(entorno, RAIZ + "tope-del-recargo", faltan);
-        this.umbralDeSolvencia = medida(entorno, RAIZ + "umbral-de-solvencia", faltan);
-        this.umbralDeDisolucionAutomatica = medida(entorno, RAIZ + "umbral-de-disolucion-automatica", faltan);
-
-        if (!faltan.isEmpty()) {
-            throw new IllegalStateException("El modelo A esta encendido y faltan o no son validos estos parametros "
-                    + "financieros (ADR-056 §6, sin valor por defecto): " + String.join("; ", faltan));
-        }
+    public ParametrosDelModeloA(RegistroDeParametros registro) {
+        this.registro = registro;
     }
 
-    private static BigDecimal decimal(String clave, String crudo, List<String> faltan) {
-        if (crudo == null || crudo.isBlank()) {
-            faltan.add(clave);
-            return null;
+    private RegistroDeParametros.Vigente unico(String codigo) {
+        var vigentes = registro.vigentes(codigo);
+        if (vigentes.isEmpty()) {
+            throw new RegistroDeParametros.ParametroSinCargar(codigo, "sin version vigente");
         }
-        try {
-            var valor = new BigDecimal(crudo.trim());
-            if (valor.signum() < 0) {
-                faltan.add(clave + " (no puede ser negativo)");
-                return null;
-            }
-            return valor;
-        } catch (NumberFormatException e) {
-            faltan.add(clave + " (no es un decimal: «" + crudo + "»)");
-            return null;
-        }
+        return vigentes.get(0);
     }
 
-    /** Puntos porcentuales. Sin tope inventado: ADR-056 no fija un maximo, y ponerlo aca seria decidir un umbral. */
-    private static BigDecimal porcentaje(String clave, String crudo, List<String> faltan) {
-        return decimal(clave, crudo, faltan);
-    }
-
-    private static int entero(String clave, String crudo, List<String> faltan) {
-        var valor = decimal(clave, crudo, faltan);
-        if (valor == null) {
-            return -1;
-        }
-        if (valor.stripTrailingZeros().scale() > 0) {
-            faltan.add(clave + " (son dias enteros)");
-            return -1;
-        }
-        return valor.intValueExact();
-    }
-
-    private static Medida medida(Environment entorno, String clave, List<String> faltan) {
-        var valor = decimal(clave + ".valor", entorno.getProperty(clave + ".valor"), faltan);
-        String unidad = entorno.getProperty(clave + ".unidad");
-        if (unidad == null || unidad.isBlank()) {
-            faltan.add(clave + ".unidad");
-            return null;
-        }
-        String moneda = entorno.getProperty(clave + ".moneda");
-        if (UNIDADES_CON_MONEDA.contains(unidad.trim())
-                && (moneda == null || !moneda.trim().matches("[A-Z]{3}"))) {
-            faltan.add(clave + ".moneda (ISO 4217, obligatoria con unidad MONTO)");
-            return null;
-        }
-        return valor == null ? null : new Medida(valor, unidad.trim(), moneda == null ? null : moneda.trim());
-    }
-
+    /** Puntos porcentuales por nivel de puntualidad, uno por cada nivel con version vigente. */
     public Map<String, BigDecimal> porcentajeDelFondoPorNivel() {
-        return porcentajeDelFondoPorNivel;
+        Map<String, BigDecimal> niveles = new TreeMap<>();
+        for (var v : registro.vigentes(APORTE_FONDO)) {
+            if (v.nivel() != null) {
+                niveles.put(v.nivel(), v.valor());
+            }
+        }
+        if (niveles.isEmpty()) {
+            throw new RegistroDeParametros.ParametroSinCargar(APORTE_FONDO, "ningun nivel con version vigente");
+        }
+        return Map.copyOf(niveles);
     }
 
     public int diasDeGracia() {
-        return diasDeGracia;
+        var valor = unico(DIAS_DE_GRACIA).valor();
+        try {
+            return valor.intValueExact();
+        } catch (ArithmeticException conDecimales) {
+            throw new RegistroDeParametros.ParametroSinCargar(DIAS_DE_GRACIA, "no son dias enteros: " + valor);
+        }
     }
 
     public BigDecimal tasaDeRecargo() {
-        return tasaDeRecargo;
+        return unico(TASA_DE_RECARGO).valor();
     }
 
     public Medida topeDelRecargo() {
-        return topeDelRecargo;
+        return new Medida(unico(TOPE_DEL_RECARGO).valor(), "PORCENTAJE_DE_LA_CUOTA", null);
     }
 
     public Medida umbralDeSolvencia() {
-        return umbralDeSolvencia;
+        var v = unico(UMBRAL_DE_SOLVENCIA);
+        // La unidad la fija el catalogo y viaja implicita: con moneda es un MONTO, sin ella un PORCENTAJE (el registro
+        // rechaza una moneda en un parametro que no es MONTO, PropuestaDeParametro).
+        return new Medida(v.valor(), v.moneda() == null ? "PORCENTAJE" : "MONTO", v.moneda());
     }
 
     public Medida umbralDeDisolucionAutomatica() {
-        return umbralDeDisolucionAutomatica;
+        return new Medida(unico(UMBRAL_DE_DISOLUCION).valor(), "CUOTAS_IMPAGAS", null);
     }
 }

@@ -78,7 +78,7 @@ def h8_m3() -> dict:
     asientos = esperar(lambda: asientos_contables("COBERTURA", cobertura), 60, 1, "asiento COBERTURA en el mayor")
     cuadra = len(asientos) == 1 and asientos[0]["debe"] == asientos[0]["haber"] == D("1500.00")
     INF.comprobar("H8.S1.M3-mayor", "el mayor de nucleo tiene UN asiento COBERTURA que cuadra (debe = haber = 1500)", cuadra, str(asientos))
-    INF.comprobar("H8.S1.M3-cuentas", "cuentas logicas -> plan: POZO_GRUPO (9.1.03) +1500 al debe, RESERVA_RESPALDO (9.1.02) -1500",
+    INF.comprobar("H8.S1.M3-cuentas", "cuentas logicas -> plan: POZO_GRUPO (9.1.03) +1500 al debe, FONDO_DE_GARANTIA (9.1.02) -1500",
                   saldo_contable("9.1.03") - antes_pozo == D("1500.00") and saldo_contable("9.1.02") - antes_reserva == D("-1500.00"),
                   f"pozo {saldo_contable('9.1.03') - antes_pozo}, reserva {saldo_contable('9.1.02') - antes_reserva}")
 

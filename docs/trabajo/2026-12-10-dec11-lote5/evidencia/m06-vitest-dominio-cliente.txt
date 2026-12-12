@@ -1,0 +1,8 @@
+ RUN  v4.1.11 /home/user/wt/packages/dominio-cliente
+
+
+ Test Files  4 passed (4)
+      Tests  52 passed (52)
+   Start at  22:11:10
+   Duration  405ms (transform 192ms, setup 0ms, import 260ms, tests 57ms, environment 0ms)
+

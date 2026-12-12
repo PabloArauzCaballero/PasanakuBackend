@@ -1,0 +1,17 @@
+{
+  "servicio": "organizador",
+  "operacion": "firmarContrato",
+  "metodo": "post",
+  "ruta": "/organizadores/contratos/{contratoId}/firma",
+  "escenarios": {
+    "rechazo": {
+      "estado": 410,
+      "cuerpo": {
+        "codigo": "AP-CU91-07",
+        "mensaje": "Operacion retirada",
+        "detalle": {},
+        "trazaId": "traza-firmarContrato-retirada"
+      }
+    }
+  }
+}

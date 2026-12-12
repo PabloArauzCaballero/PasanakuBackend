@@ -58,7 +58,8 @@ abstract class RutasDeRecargasDeLaBilletera extends RutasDelMercadoDeLaBilletera
                 Optional.ofNullable(despuesDeFecha),
                 Optional.ofNullable(despuesDeId),
                 limite,
-                sesionDeRecargas.actual());
+                sesionDeRecargas.actual(),
+                peticionDeRecargas.getRemoteAddr());
         var respuesta = new PaginaRecargas();
         respuesta.setItems(
                 pagina.items().stream().map(RutasDeRecargasDeLaBilletera::item).toList());

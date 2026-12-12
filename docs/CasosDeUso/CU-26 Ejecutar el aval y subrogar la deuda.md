@@ -19,8 +19,8 @@ normas: [Debido proceso, ASFI Consumidor Financiero, contabilidad]
 > El aval entre participantes se eliminó: el **fondo del grupo** cubre esos casos y nadie
 > responde con su patrimonio por la cuota de otro. No hay código detrás: `CU26EjecutarAval`,
 > `TopeDelAval` y la subrogación al avalista se retiraron, y `POST /incumplimientos/{expedienteId}/aval/ejecucion`
-> está `deprecated` y responde **410 `AP-CU26-08`** sin efecto. Las tablas [[aval_participante]] y
-> [[ejecucion_aval]] siguen en el esquema hasta su contracción; nada las escribe.
+> está `deprecated` y responde **410 `AP-CU26-08`** sin efecto. Las tablas `aval_participante` y
+> `ejecucion_aval` siguen en el esquema hasta su contracción; nada las escribe.
 >
 > Lo que sigue es **el diseño histórico**, conservado como registro de lo que se retiró. No es
 > especificación vigente ni debe implementarse. Por eso `verificar_criterios.py` lo lista entre
@@ -30,11 +30,11 @@ normas: [Debido proceso, ASFI Consumidor Financiero, contabilidad]
 
 - **Actor principal:** el sistema, al confirmarse un incumplimiento.
 - **Disparadores:** [[registro_incumplimiento]] en estado `CONFIRMADO` con
-  [[aval_participante]] vigente; agotada la gestión directa con el deudor.
+  `aval_participante` vigente; agotada la gestión directa con el deudor.
 
 ## Precondiciones
 
-1. Existe [[aval_participante]] aceptado por el avalista, con su alcance y tope
+1. Existe `aval_participante` aceptado por el avalista, con su alcance y tope
    explícitos, firmado **antes** del hecho que se ejecuta.
 2. El incumplimiento está `CONFIRMADO` tras el descargo
    ([[CU-25 Declarar el incumplimiento con descargo y evidencia]]): **no se ejecuta
@@ -43,7 +43,7 @@ normas: [Debido proceso, ASFI Consumidor Financiero, contabilidad]
 
 ## Flujo principal
 
-1. Se crea [[ejecucion_aval]] con `aval_id`, `registro_id`, `deuda_id`,
+1. Se crea `ejecucion_aval` con `aval_id`, `registro_id`, `deuda_id`,
    `monto_ejecutado` —acotado al tope del aval— y estado `NOTIFICADA`. El
    `plazo_respuesta` se calcula y se guarda.
 2. Se notifica al avalista con el detalle completo: quién incumplió, cuánto, por qué
@@ -164,7 +164,7 @@ export const ErroresCU26 = {
 
 ## Evidencia que deja
 
-[[ejecucion_aval]] · [[aval_participante]] · [[subrogacion]] ·
+`ejecucion_aval` · `aval_participante` · [[subrogacion]] ·
 [[deuda_participante]] · [[transaccion_billetera]] · [[asiento_contable]] ·
 [[evento_reputacion]] · `evento_dominio`
 

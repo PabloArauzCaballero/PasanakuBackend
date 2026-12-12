@@ -56,6 +56,11 @@ aportaya:
   servicios:
     # A quien se le pregunta (invariante 11: por su contrato, nunca por su base).
     grupos: ${URL_GRUPOS:http://grupos:8080}
+    tarifas: ${URL_TARIFAS:http://tarifas:8080}   # H3.S8.M3: la comision de Pasanaku sobre la cuota (cotizarComision)
+  comisiones:
+    # H3.S8.M3: el tarifario con el que `tarifas` cotiza la comision de Pasanaku sobre la cuota. Es un identificador del
+    # catalogo de `tarifas` (GENERAL, sembrado), NO el porcentaje: ese lo publica `tarifas` y es decision de negocio (97.5.4).
+    codigo-tarifario: ${COMISION_CODIGO_TARIFARIO:GENERAL}
   esquema: aportes
   outbox:
     intervalo: PT1S                 # relevo: lee el outbox y publica DESPUES del commit

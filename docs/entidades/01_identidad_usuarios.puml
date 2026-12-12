@@ -674,6 +674,24 @@ package "Gobierno del participante (CU-134)" {
   }
 }
 
+package "Ayuda de la interfaz (ADR-045)" {
+  class ProgresoTutorial {
+    - id: UUID
+    - usuarioId: UUID
+    - tutorialId: String
+    - version: String
+    - estado: String <<pendiente | en-progreso | completado | omitido>>
+    - pasoId: String
+    - indice: Integer
+    - iniciadoEn: DateTime
+    - terminadoEn: DateTime
+    - ultimaInteraccion: DateTime
+    - repeticiones: Integer
+    --
+    + reiniciar()
+  }
+}
+
 package "Reputacion (enlace al Modulo 6)" {
 
   class ReputacionUsuario {
@@ -1108,6 +1126,14 @@ entity "permiso" as perm {
   requiere_mfa : BOOLEAN
 }
 
+entity "par_incompatible" as parinc {
+  * id : UUID <<PK>>
+  --
+  # permiso_a_id : UUID <<FK>>
+  # permiso_b_id : UUID <<FK, UQ+permiso_a_id>>
+  motivo : VARCHAR(160)
+}
+
 entity "usuario_interno" as usuint {
   * id : UUID <<PK>>
   --
@@ -1193,6 +1219,26 @@ entity "solicitud_baja" as baja {
   solicitada_en : TIMESTAMPTZ
   fecha_efectiva : TIMESTAMPTZ <<NULL>>
   bloqueada_por_obligaciones : BOOLEAN
+}
+
+' ----------------------------------------------------------------------------
+'  ADR-045 (dec6, D-tutoriales): el avance de cada persona en los tutoriales guiados.
+'  Una fila por (usuario, tutorial). Reiniciar NO borra: deja la fila en `pendiente`
+'  (el rol del servicio no tiene DELETE) y el listado solo devuelve lo que no es pendiente.
+' ----------------------------------------------------------------------------
+entity "progreso_tutorial" as progtut {
+  * id : UUID <<PK>>
+  --
+  # usuario_id : UUID <<FK, IDX>>
+  tutorial_id : VARCHAR(64) <<UQ+usuario_id>>
+  version : VARCHAR(16)
+  estado : VARCHAR(15) <<CK: pendiente|en-progreso|completado|omitido>>
+  paso_id : VARCHAR(64) <<NULL>>
+  indice : INTEGER <<CK: >= 0>>
+  iniciado_en : TIMESTAMPTZ
+  terminado_en : TIMESTAMPTZ <<NULL>>
+  ultima_interaccion : TIMESTAMPTZ
+  repeticiones : INTEGER <<CK: >= 0>>
 }
 
 ' ----------------------------------------------------------------------------
@@ -1291,6 +1337,32 @@ entity "evidencia_step_up_consumida" as evidsu {
   vence_en : TIMESTAMPTZ <<IDX>>
 }
 
+entity "desafio_step_up" as desstep {
+  * id : UUID <<PK>>
+  --
+  # usuario_id : UUID <<FK, IDX>>
+  proposito : VARCHAR(20) <<CK: RETIRO|CAMBIO_CUENTA|ADMIN>>
+  tipo_factor : VARCHAR(20)
+  emitido_en : TIMESTAMPTZ
+  expira_en : TIMESTAMPTZ <<IDX>>
+  consumido_en : TIMESTAMPTZ <<NULL>>
+  audiencia : VARCHAR(40) <<NULL>>
+  acto : VARCHAR(40) <<NULL>>
+  recurso_id : UUID <<NULL>>
+  monto : NUMERIC(14,2) <<NULL, CK: >= 0>>
+  moneda : CHAR(3) <<NULL>>
+  ligadura : VARCHAR(64) <<NULL>>
+}
+
+entity "tope_de_consulta" as topecons {
+  * id : UUID <<PK>>
+  --
+  # usuario_id : UUID <<FK, UQ+operacion+ventana_desde>>
+  operacion : VARCHAR(30)
+  ventana_desde : TIMESTAMPTZ
+  cantidad : INTEGER <<CK: >= 0>>
+}
+
 entity "solicitud_recuperacion_acceso" as solrec {
   * id : UUID <<PK>>
   --
@@ -1330,6 +1402,7 @@ usuario ||--o{ cons : "consiente"
 usuario ||--|| pref : "configura"
 usuario ||--|| reput : "acumula"
 usuario ||--o| baja : "solicita"
+usuario ||--o{ progtut : "avanza en"
 usuario ||--o| usuint : "perfil interno"
 
 usuario ||--o{ expmed : "es objeto de"
@@ -1344,6 +1417,7 @@ token }o--o| disp : "atado a"
 disp ||--o{ sesion : "soporta"
 rol ||--o{ rolperm : ""
 perm ||--o{ rolperm : ""
+perm ||--o{ parinc : "es incompatible con"
 rol ||--o{ asigrol : "se asigna en"
 
 note top of token

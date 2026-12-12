@@ -73,9 +73,9 @@ class FixturaDeTransparencia {
                 """
                 INSERT INTO grupos.periodo
                     (id, grupo_id, numero, fecha_inicio, fecha_limite_pago, fecha_fin_gracia,
-                     fecha_entrega_prevista, estado, monto_objetivo, monto_recaudado, cupos_morosos)
+                     fecha_entrega_prevista, estado, monto_objetivo, cupos_morosos)
                 VALUES (?, ?, ?, current_date - 60, current_date - 30, current_date - 27,
-                        current_date - 25, 'CERRADO', 1500.00, 1500.00, 0)
+                        current_date - 25, 'CERRADO', 1500.00, 0)
                 """,
                 id,
                 grupoId,

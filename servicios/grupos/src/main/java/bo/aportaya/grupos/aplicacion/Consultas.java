@@ -52,6 +52,21 @@ public class Consultas {
         return datos.conContexto(ctx, dsl -> consultas.usuarioDelAlias(dsl, alias));
     }
 
+    /**
+     * v2 (H1.S1.M5): distingue "no existe" de "hay mas de una persona con ese alias" (AP-CU12-20, 422). El alias
+     * ambiguo no se resuelve por azar ni se confunde con uno inexistente: quien transfiere tiene que saberlo.
+     */
+    @Transactional(readOnly = true)
+    public Optional<UUID> usuarioDelAliasOError(String alias, ContextoSesion ctx) {
+        var usuarios = datos.conContexto(ctx, dsl -> consultas.usuariosDelAlias(dsl, alias));
+        if (usuarios.size() > 1) {
+            throw new bo.aportaya.plataforma.dominio.ErrorDeNegocio(
+                    bo.aportaya.plataforma.dominio.CodigoError.de(12, 20),
+                    "Hay mas de una persona con ese alias: no se puede elegir el destino.");
+        }
+        return usuarios.stream().findFirst();
+    }
+
     @Transactional(readOnly = true)
     public int gruposActivosDe(UUID usuarioId, ContextoSesion ctx) {
         return datos.conContexto(ctx, dsl -> consultas.gruposActivosDe(dsl, usuarioId));
@@ -215,6 +230,18 @@ public class Consultas {
         return datos.conContexto(ctx, dsl -> consultas.montoEstimado(dsl, grupoId));
     }
 
+    /** Si la persona creo algun grupo: lo pregunta publicidad (S2) con su identidad de servicio. */
+    @Transactional(readOnly = true)
+    public boolean creoUnGrupo(UUID usuarioId, ContextoSesion ctx) {
+        return datos.conContexto(ctx, dsl -> consultas.creoUnGrupo(dsl, usuarioId));
+    }
+
+    /** Si quien llama es el administrador vigente de ese grupo; el backoffice NO cuenta (a diferencia de {@link #puedeAdministrar}). */
+    @Transactional(readOnly = true)
+    public boolean administraElGrupo(UUID grupoId, ContextoSesion ctx) {
+        return datos.conContexto(ctx, dsl -> consultas.esAdministradorDelGrupo(dsl, grupoId, ctx.usuarioId()));
+    }
+
     @Transactional(readOnly = true)
     /** Si quien llama administra ese grupo (es su administrador activo) o es backoffice. */
     public boolean puedeAdministrar(UUID grupoId, ContextoSesion ctx) {
@@ -222,6 +249,7 @@ public class Consultas {
                 || datos.conContexto(ctx, dsl -> consultas.esAdministradorDelGrupo(dsl, grupoId, ctx.usuarioId()));
     }
 
+    @Transactional(readOnly = true)
     public Optional<PaqueteDeSorteo> paqueteDelSorteo(UUID sorteoId, ContextoSesion ctx) {
         return datos.conContexto(ctx, dsl -> consultas.paqueteDelSorteo(dsl, sorteoId));
     }

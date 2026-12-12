@@ -30,13 +30,13 @@ class BandejaDeAdmisionesRepositorioTest extends BaseDeCU68 {
      * `cu()` arma el caso de uso a mano, sin proxy. Sin esta transaccion `conContexto` se niega.
      */
     private List<FilaDeBandeja> bandeja(String estado, Integer limite, ContextoSesion ctx) {
-        return transaccion.execute(e -> cu().bandeja(estado, limite, ctx));
+        return transaccion.execute(e -> cu().bandeja(estado, limite, ctx, "10.0.0.8"));
     }
 
     /** SOPORTE: un rol del backoffice que la RLS de solicitud_ingreso NO deja pasar por si sola. */
     private ContextoSesion soporte() {
         return ContextoSesion.de(
-                UUID.randomUUID(), "SOPORTE", new Traza(UUID.randomUUID().toString()));
+                fixtura.usuario(), "SOPORTE", new Traza(UUID.randomUUID().toString()));
     }
 
     private UUID solicitud(UUID grupo, UUID usuario, String estado, String nombreVisible, String haceCuanto) {

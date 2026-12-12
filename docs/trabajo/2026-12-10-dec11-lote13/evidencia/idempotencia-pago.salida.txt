@@ -1,0 +1,6 @@
+orden=69977543-c408-480f-8777-8d04253563fa saldo antes=300.00
+intento 1: HTTP 200
+  cuerpo: {'ordenRecargaId': '69977543-c408-480f-8777-8d04253563fa', 'transaccionId': '95994c2d-b3e7-4e12-b4b5-8522ddc0f7e0', 'saldoDespues': {'monto': '300.00', 'moneda': 'BOB'}}
+intento 2: HTTP 200
+  cuerpo: {'ordenRecargaId': '69977543-c408-480f-8777-8d04253563fa', 'transaccionId': '95994c2d-b3e7-4e12-b4b5-8522ddc0f7e0', 'saldoDespues': {'monto': '300.00', 'moneda': 'BOB'}}
+saldo despues=300.00

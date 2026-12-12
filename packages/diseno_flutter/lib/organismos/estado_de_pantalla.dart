@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../atomos/esqueleto.dart';
 import '../organismos/estado_error.dart';
 import '../organismos/estado_vacio.dart';
 import '../organismos/motivo_vacio.dart';
@@ -86,13 +87,13 @@ class _Esqueleto extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = Tokens.of(context);
+    final color = colorDeEsqueleto(context);
     Widget barra(double ancho) => Container(
       width: ancho,
       height: Espacio.s5,
       margin: const EdgeInsets.only(bottom: Espacio.s3),
       decoration: BoxDecoration(
-        color: t.surface2,
+        color: color,
         borderRadius: BorderRadius.circular(Radios.sm),
       ),
     );

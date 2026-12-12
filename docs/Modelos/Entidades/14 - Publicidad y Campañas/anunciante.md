@@ -23,7 +23,7 @@ append_only: false
 | --- | --- | --- | :-: | --- |
 | `id` | UUID | PK | no | PK |
 | `tipo` | VARCHAR(15) | IDX | no | CK, IDX |
-| `organizador_id` | UUID | IDX | sí | NULL, IDX, M7 |
+| `usuario_creador_id` | UUID | IDX | sí | NULL, IDX, M1 |
 | `socio_comercial_id` | UUID | FK IDX | sí | FK, NULL, IDX |
 | `razon_social_facturacion` | VARCHAR(150) | — | no | — |
 | `estado` | VARCHAR(15) | IDX | no | CK, IDX |
@@ -35,7 +35,7 @@ append_only: false
 
 | Regla | Tipo | Columnas |
 | --- | :-: | --- |
-| `ck_anunciante_tipo_exclusivo` | CHECK | `organizador_id`, `socio_comercial_id`, `tipo` |
+| `ck_anunciante_tipo_exclusivo` | CHECK | `usuario_creador_id`, `socio_comercial_id`, `tipo` |
 
 ## Claves foráneas salientes
 
@@ -57,14 +57,14 @@ append_only: false
 ## Notas del modelo
 
 > CHECK ck_anunciante_tipo_exclusivo:
-> (tipo = 'ORGANIZADOR' AND organizador_id IS NOT NULL
+> (tipo = 'ORGANIZADOR' AND usuario_creador_id IS NOT NULL
 > AND socio_comercial_id IS NULL) OR
 > (tipo = 'SOCIO_COMERCIAL' AND socio_comercial_id IS NOT NULL
-> AND organizador_id IS NULL).
-> organizador_id -> organizador.id (M7): quien paga,
+> AND usuario_creador_id IS NULL).
+> usuario_creador_id -> usuario.id (M1): quien paga,
 > jamas quien cobra (RN-18). REFERENCIA LOGICA, sin
-> clave foranea (H4.S5.M3, regla 98.1.1): organizador es
-> otro servicio y su estado se pregunta por contrato.
+> clave foranea (regla 98.1.1): identidad es otro servicio; que sea
+> creador de un grupo con KYC aprobado se pregunta por contrato (S2).
 
 ## Ver también
 

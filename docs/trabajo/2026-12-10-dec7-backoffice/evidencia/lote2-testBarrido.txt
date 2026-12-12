@@ -1,0 +1,1 @@
+testBarrido rc=0 (tras partir CU68AceptarIngreso y CU134GestionarMedida)

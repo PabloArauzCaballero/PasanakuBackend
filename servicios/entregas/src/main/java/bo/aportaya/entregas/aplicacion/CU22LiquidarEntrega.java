@@ -91,5 +91,56 @@ public class CU22LiquidarEntrega {
         });
     }
 
+    /**
+     * H3.S2.M1 (supuesto a confirmar con Pablo) · la autorizacion de una entrega YA FONDEADA y completa la hace el actor
+     * SISTEMA, sin persona ni segundo factor. Conserva la barrera de dinero: una validacion bloqueante sin resolver la
+     * frena (AP-CU22-02). Idempotente: sobre una entrega ya AUTORIZADA no escribe ni publica nada. {@code autorizada_por}
+     * queda nula (es FK a un usuario y el sistema no lo es); el historial y el evento dicen que fue el sistema.
+     */
+    @Transactional
+    public SalidaAutorizacion autorizarPorSistema(UUID entregaId, ContextoSesion ctx) {
+        if (ctx == null || !ctx.esSistema()) {
+            throw new IllegalArgumentException("autorizarPorSistema solo la invoca el actor de sistema");
+        }
+        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
+        return datos.conContexto(ctx, dsl -> {
+            var entrega = entregas.bloquear(dsl, entregaId)
+                    .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(22, 3), "Esa entrega no existe."));
+            if ("AUTORIZADA".equals(entrega.estado())) {
+                return new SalidaAutorizacion(entregaId, "AUTORIZADA", null);
+            }
+            int bloqueantes = entregas.bloqueantesSinAprobar(dsl, entregaId);
+            if (bloqueantes > 0) {
+                throw new ErrorDeNegocio(
+                        CodigoError.de(22, 2), "Hay " + bloqueantes + " validacion(es) bloqueante(s) sin resolver.");
+            }
+            if (!entregas.autorizar(
+                    dsl,
+                    entregaId,
+                    entrega.estado(),
+                    null,
+                    ahora,
+                    entrega.version(),
+                    "Autorizada por el sistema: el pozo esta fondeado y completo")) {
+                throw new ErrorDeNegocio(
+                        CodigoError.de(22, 3), "Esa entrega ya no admite autorizacion: esta " + entrega.estado() + ".");
+            }
+            outbox.emitir(
+                    dsl,
+                    new EventoDominio(
+                            "entregas.entrega_autorizada",
+                            "entrega_fondo",
+                            entregaId,
+                            Map.of(
+                                    "autorizadaPor",
+                                    "SISTEMA",
+                                    "neto",
+                                    entrega.neto().toString()),
+                            UUID.fromString(ctx.traza().id())));
+            BITACORA.info("CU-22 · Entrega autorizada por el sistema: entrega={}", entregaId);
+            return new SalidaAutorizacion(entregaId, "AUTORIZADA", null);
+        });
+    }
+
     public record SalidaAutorizacion(UUID entregaId, String estado, UUID autorizadaPor) {}
 }

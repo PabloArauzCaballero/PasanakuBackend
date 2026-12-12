@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.entregas.aplicacion.EntregaAutomaticaTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-10T16:25:40.987Z" hostname="vm" time="0.5">
+  <properties/>
+  <testcase name="limite: sin cuenta verificada todavia no hay metodo: la saga espera y no se fondea" classname="bo.aportaya.entregas.aplicacion.EntregaAutomaticaTest" time="0.088"/>
+  <testcase name="invalido: aportes caido no escribe nada y la saga se reintenta" classname="bo.aportaya.entregas.aplicacion.EntregaAutomaticaTest" time="0.008"/>
+  <testcase name="invalido: un turno de otro grupo rechaza la saga sin preguntar a aportes" classname="bo.aportaya.entregas.aplicacion.EntregaAutomaticaTest" time="0.003"/>
+  <testcase name="correcto: el aviso nuevo se registra y fondea en el mismo paso" classname="bo.aportaya.entregas.aplicacion.EntregaAutomaticaTest" time="0.012"/>
+  <testcase name="limite: el barrido sigue con las demas sagas aunque una falle" classname="bo.aportaya.entregas.aplicacion.EntregaAutomaticaTest" time="0.018"/>
+  <testcase name="limite: fondeada pero la orden espera (cuenta no apta, medida, proveedor): la saga sigue abierta" classname="bo.aportaya.entregas.aplicacion.EntregaAutomaticaTest" time="0.01"/>
+  <testcase name="invalido: el recaudo dejo de estar completo: no avanza (EN_CURSO) y un aviso nuevo la reabre" classname="bo.aportaya.entregas.aplicacion.EntregaAutomaticaTest" time="0.005"/>
+  <testcase name="limite: una saga que ya no esta INICIADA no hace nada" classname="bo.aportaya.entregas.aplicacion.EntregaAutomaticaTest" time="0.001"/>
+  <testcase name="limite: el mismo aviso dos veces no vuelve a preguntar ni a fondear" classname="bo.aportaya.entregas.aplicacion.EntregaAutomaticaTest" time="0.002"/>
+  <testcase name="invalido: aportes no contesta al emitir: la saga espera; y un rechazo de dinero la cierra FALLIDA" classname="bo.aportaya.entregas.aplicacion.EntregaAutomaticaTest" time="0.006"/>
+  <testcase name="limite: el aviso antes que los turnos deja la saga esperando, sin preguntar a aportes" classname="bo.aportaya.entregas.aplicacion.EntregaAutomaticaTest" time="0.003"/>
+  <testcase name="limite: con faltante la saga queda EN_CURSO, esperando otro aviso del mismo periodo" classname="bo.aportaya.entregas.aplicacion.EntregaAutomaticaTest" time="0.004"/>
+  <testcase name="invalido: un recaudo de otro grupo rechaza la saga y no fondea" classname="bo.aportaya.entregas.aplicacion.EntregaAutomaticaTest" time="0.004"/>
+  <testcase name="correcto: con el turno conocido y el pozo en caja, fondea con la clave del periodo y sigue con la orden" classname="bo.aportaya.entregas.aplicacion.EntregaAutomaticaTest" time="0.013"/>
+  <testcase name="invalido: un metodo fuera del contrato del puerto rechaza la saga y no fondea" classname="bo.aportaya.entregas.aplicacion.EntregaAutomaticaTest" time="0.003"/>
+  <system-out><![CDATA[16:25:41.344 [Test worker] INFO bo.aportaya.entregas.aplicacion.EntregaAutomatica -- entrega automatica del periodo 6c98f466-859b-4bd9-804d-aeb39faa5b2f: todavia no hay metodo de desembolso
+16:25:41.379 [Test worker] WARN bo.aportaya.entregas.aplicacion.EntregaAutomatica -- entrega automatica del periodo 6c98f466-859b-4bd9-804d-aeb39faa5b2f: se reintenta (AP-CU22-06)
+16:25:41.387 [Test worker] ERROR bo.aportaya.entregas.aplicacion.EntregaAutomatica -- entrega automatica del periodo 6c98f466-859b-4bd9-804d-aeb39faa5b2f: RECHAZADA (el turno del periodo es de otro grupo)
+16:25:41.400 [Test worker] INFO bo.aportaya.entregas.aplicacion.EntregaAutomatica -- entrega automatica del periodo 6c98f466-859b-4bd9-804d-aeb39faa5b2f: entrega e60be167-cf1b-4939-80c3-b0aa421a69cd FONDEADO
+16:25:41.411 [Test worker] ERROR bo.aportaya.entregas.aplicacion.EntregaAutomatica -- entrega automatica del periodo 13c62be2-8a2e-4f70-a117-c6c1ec0454c2: fallo el paso
+java.lang.IllegalStateException: base caida
+	at bo.aportaya.entregas.aplicacion.PasosDeEntregaAutomatica.pendiente(PasosDeEntregaAutomatica.java:60)
+	at bo.aportaya.entregas.aplicacion.EntregaAutomatica.avanzar(EntregaAutomatica.java:99)
+	at bo.aportaya.entregas.aplicacion.EntregaAutomatica.barrer(EntregaAutomatica.java:162)
+	at bo.aportaya.entregas.aplicacion.EntregaAutomaticaTest.barridoSigueTrasUnFallo(EntregaAutomaticaTest.java:297)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.junit.platform.commons.util.ReflectionUtils.invokeMethod(ReflectionUtils.java:775)
+	at org.junit.platform.commons.support.ReflectionSupport.invokeMethod(ReflectionSupport.java:479)
+	at org.junit.jupiter.engine.execution.MethodInvocation.proceed(MethodInvocation.java:60)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$ValidatingInvocation.proceed(InvocationInterceptorChain.java:131)
+	at org.junit.jupiter.engine.extension.SameThreadTimeoutInvocation.proceed(SameThreadTimeoutInvocation.java:49)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.intercept(TimeoutExtension.java:161)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestableMethod(TimeoutExtension.java:152)
+	at org.junit.jupiter.engine.extension.TimeoutExtension.interceptTestMethod(TimeoutExtension.java:91)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker$ReflectiveInterceptorCall.lambda$ofVoidMethod$0(InterceptingExecutableInvoker.java:112)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.lambda$invoke$0(InterceptingExecutableInvoker.java:94)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain$InterceptedInvocation.proceed(InvocationInterceptorChain.java:106)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.proceed(InvocationInterceptorChain.java:64)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.chainAndInvoke(InvocationInterceptorChain.java:45)
+	at org.junit.jupiter.engine.execution.InvocationInterceptorChain.invoke(InvocationInterceptorChain.java:37)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:93)
+	at org.junit.jupiter.engine.execution.InterceptingExecutableInvoker.invoke(InterceptingExecutableInvoker.java:87)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.lambda$invokeTestMethod$7(TestMethodTestDescriptor.java:216)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.invokeTestMethod(TestMethodTestDescriptor.java:212)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:137)
+	at org.junit.jupiter.engine.descriptor.TestMethodTestDescriptor.execute(TestMethodTestDescriptor.java:69)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:156)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:146)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:144)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:143)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:100)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:41)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:160)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:146)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:144)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:143)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:100)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.invokeAll(SameThreadHierarchicalTestExecutorService.java:41)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$6(NodeTestTask.java:160)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$8(NodeTestTask.java:146)
+	at org.junit.platform.engine.support.hierarchical.Node.around(Node.java:137)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.lambda$executeRecursively$9(NodeTestTask.java:144)
+	at org.junit.platform.engine.support.hierarchical.ThrowableCollector.execute(ThrowableCollector.java:73)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.executeRecursively(NodeTestTask.java:143)
+	at org.junit.platform.engine.support.hierarchical.NodeTestTask.execute(NodeTestTask.java:100)
+	at org.junit.platform.engine.support.hierarchical.SameThreadHierarchicalTestExecutorService.submit(SameThreadHierarchicalTestExecutorService.java:35)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestExecutor.execute(HierarchicalTestExecutor.java:57)
+	at org.junit.platform.engine.support.hierarchical.HierarchicalTestEngine.execute(HierarchicalTestEngine.java:54)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:201)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:170)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:94)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.lambda$execute$0(EngineExecutionOrchestrator.java:59)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.withInterceptedStreams(EngineExecutionOrchestrator.java:142)
+	at org.junit.platform.launcher.core.EngineExecutionOrchestrator.execute(EngineExecutionOrchestrator.java:58)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:103)
+	at org.junit.platform.launcher.core.DefaultLauncher.execute(DefaultLauncher.java:85)
+	at org.junit.platform.launcher.core.DelegatingLauncher.execute(DelegatingLauncher.java:47)
+	at org.junit.platform.launcher.core.InterceptingLauncher.lambda$execute$1(InterceptingLauncher.java:39)
+	at org.junit.platform.launcher.core.ClasspathAlignmentCheckingLauncherInterceptor.intercept(ClasspathAlignmentCheckingLauncherInterceptor.java:25)
+	at org.junit.platform.launcher.core.InterceptingLauncher.execute(InterceptingLauncher.java:38)
+	at org.junit.platform.launcher.core.DelegatingLauncher.execute(DelegatingLauncher.java:47)
+	at org.gradle.api.internal.tasks.testing.junitplatform.JUnitPlatformTestDefinitionProcessor$CollectThenExecuteTestDefinitionConsumer.processAllTestDefinitions(JUnitPlatformTestDefinitionProcessor.java:206)
+	at org.gradle.api.internal.tasks.testing.junitplatform.JUnitPlatformTestDefinitionProcessor$CollectThenExecuteTestDefinitionConsumer.access$000(JUnitPlatformTestDefinitionProcessor.java:123)
+	at org.gradle.api.internal.tasks.testing.junitplatform.JUnitPlatformTestDefinitionProcessor.stop(JUnitPlatformTestDefinitionProcessor.java:117)
+	at org.gradle.api.internal.tasks.testing.SuiteTestDefinitionProcessor.stop(SuiteTestDefinitionProcessor.java:63)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.gradle.internal.dispatch.MethodInvocation.invokeOn(MethodInvocation.java:77)
+	at org.gradle.internal.dispatch.ReflectionDispatch.dispatch(ReflectionDispatch.java:28)
+	at org.gradle.internal.dispatch.ReflectionDispatch.dispatch(ReflectionDispatch.java:19)
+	at org.gradle.internal.dispatch.ContextClassLoaderDispatch.dispatch(ContextClassLoaderDispatch.java:33)
+	at org.gradle.internal.dispatch.ProxyDispatchAdapter$DispatchingInvocationHandler.invoke(ProxyDispatchAdapter.java:88)
+	at jdk.proxy2/jdk.proxy2.$Proxy6.stop(Unknown Source)
+	at org.gradle.api.internal.tasks.testing.worker.TestWorker$3.run(TestWorker.java:195)
+	at org.gradle.api.internal.tasks.testing.worker.TestWorker.executeAndMaintainThreadName(TestWorker.java:126)
+	at org.gradle.api.internal.tasks.testing.worker.TestWorker.execute(TestWorker.java:103)
+	at org.gradle.api.internal.tasks.testing.worker.TestWorker.execute(TestWorker.java:63)
+	at org.gradle.process.internal.worker.child.ActionExecutionWorker.execute(ActionExecutionWorker.java:56)
+	at org.gradle.process.internal.worker.child.SystemApplicationClassLoaderWorker.call(SystemApplicationClassLoaderWorker.java:122)
+	at org.gradle.process.internal.worker.child.SystemApplicationClassLoaderWorker.call(SystemApplicationClassLoaderWorker.java:72)
+	at worker.org.gradle.process.internal.worker.GradleWorkerMain.run(GradleWorkerMain.java:69)
+	at worker.org.gradle.process.internal.worker.GradleWorkerMain.main(GradleWorkerMain.java:74)
+16:25:41.420 [Test worker] INFO bo.aportaya.entregas.aplicacion.EntregaAutomatica -- entrega automatica del periodo 6c98f466-859b-4bd9-804d-aeb39faa5b2f: entrega 37cc782a-dcc3-4ce3-a208-0aee0b39c2a8 FONDEADO
+16:25:41.426 [Test worker] INFO bo.aportaya.entregas.aplicacion.EntregaAutomatica -- entrega automatica del periodo 6c98f466-859b-4bd9-804d-aeb39faa5b2f: entrega 2e94da9b-6222-4b51-ac50-4f24e67049ec FONDEADO
+16:25:41.427 [Test worker] INFO bo.aportaya.entregas.aplicacion.EntregaAutomatica -- entrega automatica del periodo 6c98f466-859b-4bd9-804d-aeb39faa5b2f: entrega 2e94da9b-6222-4b51-ac50-4f24e67049ec FONDEADO
+16:25:41.428 [Test worker] INFO bo.aportaya.entregas.aplicacion.EntregaAutomatica -- entrega automatica del periodo 6c98f466-859b-4bd9-804d-aeb39faa5b2f: entrega 2e94da9b-6222-4b51-ac50-4f24e67049ec FONDEADO
+16:25:41.431 [Test worker] INFO bo.aportaya.entregas.aplicacion.EntregaAutomatica -- entrega automatica del periodo 6c98f466-859b-4bd9-804d-aeb39faa5b2f: entrega 2e94da9b-6222-4b51-ac50-4f24e67049ec FONDEADO
+16:25:41.439 [Test worker] INFO bo.aportaya.entregas.aplicacion.EntregaAutomatica -- entrega automatica del periodo 6c98f466-859b-4bd9-804d-aeb39faa5b2f: entrega f95d9642-05b3-496a-b75b-e4e0dee55635 FONDEADO
+16:25:41.450 [Test worker] INFO bo.aportaya.entregas.aplicacion.EntregaAutomatica -- entrega automatica del periodo 6c98f466-859b-4bd9-804d-aeb39faa5b2f: entrega 7e3ed936-0404-4d89-9fb7-c36d1bf9f9e1 FONDEADO
+16:25:41.451 [Test worker] INFO bo.aportaya.entregas.aplicacion.EntregaAutomatica -- entrega automatica del periodo 6c98f466-859b-4bd9-804d-aeb39faa5b2f: entrega 7e3ed936-0404-4d89-9fb7-c36d1bf9f9e1 FONDEADO
+16:25:41.452 [Test worker] ERROR bo.aportaya.entregas.aplicacion.EntregaAutomatica -- entrega automatica del periodo 6c98f466-859b-4bd9-804d-aeb39faa5b2f: RECHAZADA (el desembolso automatico no cumple las condiciones)
+16:25:41.456 [Test worker] INFO bo.aportaya.entregas.aplicacion.EntregaAutomatica -- entrega automatica del periodo 6c98f466-859b-4bd9-804d-aeb39faa5b2f: todavia no se conoce el turno
+16:25:41.462 [Test worker] INFO bo.aportaya.entregas.aplicacion.EntregaAutomatica -- entrega automatica del periodo 6c98f466-859b-4bd9-804d-aeb39faa5b2f: entrega 7569ea46-24cf-482f-ab63-e77f662a572f CON_PENDIENTE
+16:25:41.467 [Test worker] ERROR bo.aportaya.entregas.aplicacion.EntregaAutomatica -- entrega automatica del periodo 6c98f466-859b-4bd9-804d-aeb39faa5b2f: RECHAZADA (AP-CU22-07)
+16:25:41.472 [Test worker] INFO bo.aportaya.entregas.aplicacion.EntregaAutomatica -- entrega automatica del periodo 6c98f466-859b-4bd9-804d-aeb39faa5b2f: entrega 09771211-9bf1-4aa6-9543-12dd40887b54 FONDEADO
+16:25:41.486 [Test worker] ERROR bo.aportaya.entregas.aplicacion.EntregaAutomatica -- entrega automatica del periodo 6c98f466-859b-4bd9-804d-aeb39faa5b2f: RECHAZADA (metodo de desembolso fuera del contrato)
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

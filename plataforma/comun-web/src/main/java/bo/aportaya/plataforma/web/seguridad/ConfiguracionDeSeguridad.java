@@ -10,6 +10,7 @@ import org.springframework.security.authorization.AuthorizationManager;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.intercept.RequestAuthorizationContext;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
@@ -44,7 +45,8 @@ public class ConfiguracionDeSeguridad {
     }
 
     @Bean
-    public SecurityFilterChain cadena(HttpSecurity http, LoQueEstaAbierto abierto) throws Exception {
+    public SecurityFilterChain cadena(HttpSecurity http, LoQueEstaAbierto abierto, JwtDecoder decodificador)
+            throws Exception {
         return http.csrf(csrf -> csrf.disable()) // API sin sesion de navegador: no hay cookie que falsificar
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(rutas -> rutas.requestMatchers("/actuator/health/**", "/actuator/info")
@@ -82,7 +84,9 @@ public class ConfiguracionDeSeguridad {
                                         && autenticacion.get().isAuthenticated()
                                         && !"anonymousUser"
                                                 .equals(autenticacion.get().getName())))))
-                .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt -> {}))
+                .oauth2ResourceServer(oauth2 -> oauth2.bearerTokenResolver(
+                                new BearerQueNoTumbaLasRutasAbiertas(abierto, decodificador))
+                        .jwt(jwt -> {}))
                 .build();
     }
 }

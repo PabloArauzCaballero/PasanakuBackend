@@ -1,0 +1,17 @@
+$ grep -n "✘\|Protocol\|Error:" (log de 47517719090)
+12-05T12:30:08.8819056Z   ✘  23 [chromium] › pruebas/e2e/invitacion.e2e.ts:71:7 › invitación por enlace (sitio público) › sin código: alerta clara con salida al inicio (364ms)
+12-05T12:30:18.9103473Z     Error: page.screenshot: Protocol error (Page.captureScreenshot): Unable to capture screenshot
+12-05T12:30:18.9103964Z     Call log:
+12-05T12:30:18.9104287Z       - taking page screenshot
+12-05T12:30:18.9104711Z       - waiting for fonts to load...
+12-05T12:30:18.9105122Z       - fonts loaded
+12-05T12:30:18.9105276Z 
+12-05T12:30:18.9105283Z 
+12-05T12:30:18.9105457Z       17 |   await page.setViewportSize(VIEWPORTS[vp])
+12-05T12:30:18.9106045Z       18 |   await page.evaluate((t) => document.documentElement.setAttribute('data-theme', t), tema)
+12-05T12:30:18.9106905Z     > 19 |   await page.screenshot({ path: path.join(CAPTURAS, `web-${nombre}-${vp}-${tema}.png`), fullPage: true })
+12-05T12:30:18.9107461Z          |              ^
+12-05T12:30:18.9108036Z       20 |   const desborde = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
+
+Tests concurrentes (2 workers) en el instante: catalogo.spec (capturas), f2-saldos-y-estados:64 (13.8s) ; el fallo ocurre en la 1a captura tras setViewportSize (tablet/dark), 364ms de test.
+Sin trace: el job no subia .playwright/web (se corrigio despues: playwright.config trace retain-on-failure + upload-artifact).

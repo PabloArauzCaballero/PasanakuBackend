@@ -1,0 +1,14 @@
+casos de uso implementados y verificados: 127
+pendientes de implementar (7): CU-05 (identidad), CU-23 (garantia), CU-26 (garantia), CU-51 (aportes), CU-57 (nucleo-financiero), CU-60 (grupos), CU-62 (grupos)
+
+10 FALLAS:
+  - CU-24 · nucleo-financiero: prueba sin criterio en la boveda — «cobertura_aplicada · correcto: D FONDO/H POZO y D CXC/H FONDO en UN asiento de origen COBERTURA; dos entregas del evento, un asiento; cuadra y el fondo neto queda en cero»
+  - CU-24 · nucleo-financiero: prueba sin criterio en la boveda — «cobertura_aplicada · limite: un centavo se asienta entero (sin redondeo: el importe llega exacto); importe cero no deja asiento»
+  - CU-24 · nucleo-financiero: prueba sin criterio en la boveda — «cobertura_aplicada · invalido: una cuenta logica sin codigo del plan rechaza el evento entero (AP-CU24-02), no asienta y no marca el evento»
+  - CU-24 · nucleo-financiero: prueba sin criterio en la boveda — «deuda_abonada · correcto: el moroso paga con su pago y D CAJA_CUSTODIA/H CXC se asienta una sola vez (origen COBRO_CXC); la cuenta por cobrar baja»
+  - CU-24 · nucleo-financiero: prueba sin criterio en la boveda — «deuda_abonada · invalido: un importe con signo o con tres decimales no se asienta (AP-CU24-07) y el pago queda sin asiento»
+  - CU-24 · nucleo-financiero: prueba sin criterio en la boveda — «recargo_aplicado y recargo_anulado · correcto: el recargo entra D CXC/H POZO; el descargo prospera y el contra-asiento lo deja en cero (el original no se toca)»
+  - CU-24 · nucleo-financiero: prueba sin criterio en la boveda — «recargo_anulado · invalido: anular un recargo cuyo asiento original no llego se rechaza para reintentarse (AP-CU24-06), sin asiento ni marca»
+  - CU-24 · nucleo-financiero: prueba sin criterio en la boveda — «recargo_anulado · limite: las partidas que no son el espejo exacto del original se rechazan (AP-CU24-05) y el original queda intacto»
+  - CU-24 · nucleo-financiero: prueba sin criterio en la boveda — «fondo_cerrado · correcto: el castigo del incobrable asienta D FONDO/H CXC una vez; sin incobrable no hay asiento»
+  - CU-30 · tarifas: prueba sin criterio en la boveda — «limite (F1.L5.M14): la cotizacion ya no tiene descuento; un tarifario inexistente falla por AP-CU30-02»

@@ -32,8 +32,7 @@ class CU29RechazosTest extends BaseDeGarantia {
     private Caso caso(String saldo, String aporte) {
         UUID usuario = fixtura.usuario();
         var escenario = fixtura.escenario(usuario);
-        UUID politica = fixtura.politica(escenario.grupoId(), "100.00", "50000.00", "50000.00", 3, "100000.00", 15);
-        UUID fondo = fixtura.fondo(escenario.grupoId(), politica, saldo);
+        UUID fondo = fixtura.fondo(escenario.grupoId(), saldo);
         fixtura.aportarAlFondo(fondo, escenario.participanteId(), aporte, saldo);
         return new Caso(escenario.grupoId(), fondo, escenario.participanteId(), contextoDe(fixtura.usuario()));
     }

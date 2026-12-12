@@ -1,3 +1,4 @@
+import '../../proveedores/pagos_de_prueba.dart';
 import 'package:aportaya_diseno/atomos/boton.dart';
 import 'package:aportaya_diseno/atomos/boton_variante.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
@@ -41,7 +42,7 @@ class AccionesDelCobro extends StatelessWidget {
         onPressed: () => Navigator.of(context).maybePop(),
       );
     }
-    if (!simulable) return const SizedBox.shrink();
+    if (!pagosDePruebaCompilados || !simulable) return const SizedBox.shrink();
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,

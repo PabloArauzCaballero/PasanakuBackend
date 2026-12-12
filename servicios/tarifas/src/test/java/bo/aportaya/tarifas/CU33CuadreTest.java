@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
-import bo.aportaya.tarifas.aplicacion.CU33DevolverComision.EntradaDevolucion;
 import bo.aportaya.tarifas.aplicacion.CU33DevolverComision.SalidaDevolucion;
 import java.util.Optional;
 import java.util.UUID;
@@ -23,7 +22,7 @@ class CU33CuadreTest extends EscenarioDeDevolucion {
         Caso c = caso(true);
         ContextoSesion soporte = contextoDe(fixtura.usuario());
 
-        transaccion.execute(t -> devolucionCU.devolver(
+        transaccion.execute(t -> devolverEnDosPasos(
                 new EntradaDevolucion(
                         c.devengoId(),
                         "ERROR_DE_TARIFA",
@@ -34,7 +33,7 @@ class CU33CuadreTest extends EscenarioDeDevolucion {
                         soporte.usuarioId(),
                         "devol-" + UUID.randomUUID()),
                 soporte));
-        SalidaDevolucion segunda = transaccion.execute(t -> devolucionCU.devolver(
+        SalidaDevolucion segunda = transaccion.execute(t -> devolverEnDosPasos(
                 new EntradaDevolucion(
                         c.devengoId(),
                         "ERROR_DE_TARIFA",
@@ -79,7 +78,7 @@ class CU33CuadreTest extends EscenarioDeDevolucion {
         facturacion.factura(c.devengoId(), c.usuario(), datos, "18.00", "EMITIDA_OFFLINE", contingencia);
         ContextoSesion soporte = contextoDe(fixtura.usuario());
 
-        assertThatThrownBy(() -> transaccion.execute(t -> devolucionCU.devolver(
+        assertThatThrownBy(() -> transaccion.execute(t -> devolverEnDosPasos(
                         new EntradaDevolucion(
                                 c.devengoId(),
                                 "ERROR_DE_TARIFA",

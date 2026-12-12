@@ -54,7 +54,14 @@ public class ConsumidorDeAsientosKafka {
                 // La comision devengada: tarifas propone D comisiones por cobrar / H ingreso e impuesto (H1.S2.M1).
                 "aportaya.tarifas.comision_devengada",
                 // La devolucion del fondo al cerrar el grupo: D reserva del fondo / H saldo de usuarios (D24).
-                "aportaya.garantia.fondo_devuelto"
+                "aportaya.garantia.fondo_devuelto",
+                // D24 · F1.L5: los demas movimientos del fondo de garantia que garantia ESCRIBE y propone al mayor. El
+                // aporte y el recargo van en sus propios eventos; la devolucion NO se repite en fondo_cerrado.
+                "aportaya.garantia.cobertura_aplicada",
+                "aportaya.garantia.deuda_abonada",
+                "aportaya.garantia.recargo_aplicado",
+                "aportaya.garantia.recargo_anulado",
+                "aportaya.garantia.fondo_cerrado"
             },
             groupId = "${spring.application.name}-asientos")
     public void alRecibir(ConsumerRecord<String, String> registro) {

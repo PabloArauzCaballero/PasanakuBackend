@@ -149,9 +149,18 @@ class ComisionesControllerWebTest {
             org.assertj.core.api.Assertions.assertThat(entrada.codigoTarifario())
                     .isEqualTo("TAR-2026");
             org.assertj.core.api.Assertions.assertThat(entrada.referenciaId()).isEqualTo(REFERENCIA);
-            // Sin descuento ni grupo declarados, llegan vacios y no nulos.
-            org.assertj.core.api.Assertions.assertThat(entrada.descuento()).isEmpty();
+            // Sin grupo declarado, llega vacio y no nulo.
             org.assertj.core.api.Assertions.assertThat(entrada.grupoId()).isEmpty();
+        }
+
+        @Test
+        @DisplayName("CU-30 · 400 (F1.L5.M14, D21): `descuento` y `segmentoCodigo` ya no existen en el contrato 5.0.0")
+        void sinDescuentoNiSegmentoEnElContrato() throws Exception {
+            String sinCierre = CUERPO.strip().substring(0, CUERPO.strip().length() - 1);
+            cotizar(sinCierre + ",\"descuento\":{\"monto\":\"1.00\",\"moneda\":\"BOB\"}}")
+                    .andExpect(status().isBadRequest());
+            cotizar(sinCierre + ",\"segmentoCodigo\":\"ORO\"}").andExpect(status().isBadRequest());
+            verifyNoInteractions(cu30);
         }
 
         @Test
@@ -200,34 +209,44 @@ class ComisionesControllerWebTest {
     }
 
     @Test
-    @DisplayName("CU-33 · REV1-R2-01 · el rol del token (RESPONSABLE_RIESGOS, el que tiene REVERSO_AUTORIZAR) llega"
-            + " intacto al ContextoSesion del caso de uso: de ahi sale app.rol")
-    void elRolDelTokenLlegaAlCasoDeUso() throws Exception {
-        // El Jwt lo arma spring-security-test (sin firma) pero recorre el conversor y SesionDeLaPeticion reales. Que
-        // ese rol fije app.rol y que con el la devolucion emita su nota lo prueba CU33RolRealTest contra PostgreSQL
-        // con svc_tarifas.
-        var nota = UUID.randomUUID();
-        when(cu33.devolver(any(), any()))
-                .thenReturn(new CU33DevolverComision.SalidaDevolucion(
-                        UUID.randomUUID(), nota, "CUF-PRUEBA", true, Dinero.de("0.00", Moneda.BOB)));
+    @DisplayName("CU-30 · aceptar una cotización exige BILLETERA_OPERAR: quien no la tiene recibe 403 y nada se acepta")
+    void aceptarCotizacionSinPermiso() throws Exception {
+        mvc.perform(post("/comisiones/cotizaciones/{id}/aceptacion", COTIZACION)
+                        .with(Sesiones.como("PARTICIPANTE", "REVERSO_AUTORIZAR")))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/comisiones/cotizaciones/{id}/aceptacion", COTIZACION))
+                .andExpect(status().isUnauthorized());
+        verifyNoInteractions(cu30);
+    }
 
-        mvc.perform(post("/comisiones/{id}/devoluciones", DEVENGO)
-                        .with(Sesiones.como("RESPONSABLE_RIESGOS", "REVERSO_AUTORIZAR"))
-                        .header("Idempotency-Key", CLAVE)
+    @Test
+    @DisplayName(
+            "CU-31 · F1.L5.M14/M15: devengar a mano y marcar un cobro ya no existen como ruta de usuario: 404 y ningún efecto")
+    void devengarYAnotarCobroYaNoExisten() throws Exception {
+        String cuerpo = "{\"formaCobro\":\"DEBITO_DE_BILLETERA\",\"exitoso\":true}";
+        // Un participante con el permiso de billetera que antes bastaba, el rol de reverso y un participante a secas.
+        for (var sesion : new org.springframework.test.web.servlet.request.RequestPostProcessor[] {
+            Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR"),
+            Sesiones.como("PARTICIPANTE", "REVERSO_AUTORIZAR"),
+            Sesiones.como("PARTICIPANTE")
+        }) {
+            mvc.perform(post("/comisiones/devengos/{id}/cobros", DEVENGO)
+                            .with(sesion)
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content(cuerpo))
+                    .andExpect(status().isNotFound());
+            mvc.perform(post("/comisiones/devengos")
+                            .with(sesion)
+                            .header("Idempotency-Key", UUID.randomUUID().toString())
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"descuento\":{\"monto\":\"1.00\",\"moneda\":\"BOB\"},\"exentoTotal\":true}"))
+                    .andExpect(status().isNotFound());
+        }
+        // Sin token ni siquiera se llega a saber que la ruta no existe: 401.
+        mvc.perform(post("/comisiones/devengos/{id}/cobros", DEVENGO)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(
-                                """
-                                {"motivo":"RECLAMO_PROCEDENTE","detalle":"Reclamo procedente",
-                                 "monto":{"monto":"18.00","moneda":"BOB"},"forma":"ABONO_BILLETERA",
-                                 "autorizadaPor":"%s"}
-                                """
-                                        .formatted(Sesiones.USUARIO)))
-                .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.notaCreditoId").value(nota.toString()));
-
-        var ctx = ArgumentCaptor.forClass(bo.aportaya.plataforma.dominio.ContextoSesion.class);
-        verify(cu33).devolver(any(), ctx.capture());
-        org.assertj.core.api.Assertions.assertThat(ctx.getValue().rol()).isEqualTo("RESPONSABLE_RIESGOS");
-        org.assertj.core.api.Assertions.assertThat(ctx.getValue().usuarioId()).isEqualTo(Sesiones.USUARIO);
+                        .content("{}"))
+                .andExpect(status().isUnauthorized());
+        verifyNoInteractions(cu31);
     }
 }

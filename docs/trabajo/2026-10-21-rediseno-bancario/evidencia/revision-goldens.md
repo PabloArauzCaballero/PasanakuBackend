@@ -1,48 +1,72 @@
-# Revisión de goldens
+# Revisión de goldens — H8.S1.M4 (dec6, 2026-12-10)
 
-Cada regeneración de goldens se mira entera, en hojas antes|después, antes de commitear
-(regla 95.7.2). Acá queda qué se vio y qué hallazgo dejó.
+Los 64 PNG regenerados en Linux/Flutter 3.44.8 en dec4, mirados **uno por uno** en hojas de contacto (8 por hoja, a la altura de 560 px) sobre el estado de la rama dec6. «Visto» = abierta la imagen y revisado texto cortado, solapes, contraste, estados y coherencia claro/oscuro. Los datos son sintéticos.
 
-## 2026-10-21 · H4 (tarjeta héroe, acciones circulares, botones en píldora)
+Defectos hallados al mirar (2, ambos corregidos en esta sesión y vueltos a mirar): lámina ASO 2 con un aviso de error y cinta «DEBUG» en los goldens de la hoja de compartir.
 
-Base: en `dev` (7752e1b) los 18 goldens del paquete y los 274 de la app pasaban en Linux con
-Flutter 3.44.8. Todo cambio de píxeles es del rediseño.
-
-| Lote | PNG | Visto | Resultado |
+| # | Golden | Visto | Nota |
 |---|---|---|---|
-| `packages/diseno_flutter/test/goldens` | 19 | sí, 7 hojas por grupo | Cambio intencional: verde de marca, píldoras, superficies y fondo nuevos. Sin cortes. |
-| `apps/movil/test/goldens/imagenes` | 12 | sí | Idem. |
-| `docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/**` | 276 | sí, 16 hojas | Idem; héroe del saldo en las vistas de billetera. |
-
-Artefacto conocido, no defecto: en los goldens `flutter_test` pinta las sombras como bloques
-sólidos grises (`debugDisableShadows`). Las capturas de `intermedio-h4/` usan sombras reales.
-
-### Hallazgos (ninguno es regresión del rediseño)
-
-| # | Dónde | Qué se ve | Desde cuándo | Va a |
-|---|---|---|---|---|
-| G1 | `h10-ayuda-lista-*` | Cada tarjeta de la lista repite un «Comenzar» primario a todo el ancho: cinco acciones principales en una pantalla. | Antes, en naranja | H6 (Ayuda): acción secundaria o enlace por tarjeta |
-| G2 | `h10-grupos-mi-estado-error-parcial-*` | «Volver a intentar» y «Invitar a alguien» son los dos primarios. | Antes | H6.S2 |
-| G3 | `h10-grupos-mi-estado-principal-deuda-*` | Con deuda vigente, la única acción principal es «Invitar». Falta la urgencia de pago si hay ruta. | Antes | H6.S2 (A2: urgencia naranja) |
-| G4 | `billetera-40-movimientos-200` | A 200 % el concepto del movimiento se trunca a «Movi…». | Antes | **Corregido** en H4.S2.M4: el importe baja de renglón y el concepto se ve entero |
-| G5 | `h8-subida-error-oscura-320-200` | A 320 px y 200 %, «Continuar» tapa «Repetir foto del anverso». | Antes | Fuera de alcance (identidad). Anotado |
-| G6 | `billetera-360-200` | A 200 % las etiquetas «Aportar Recargar Retirar» quedan muy juntas, sin tocarse. | Nuevo (círculos) | Aceptado; se revisa con H4.S2.M3 |
-
-## 2026-10-21 · H4.S2.M4 (`FilaDeMovimiento` única, avatar redondo, signo siempre)
-
-10 PNG cambiados (4 del paquete, 6 de la app), mirados en una hoja antes|después: avatar circular
-con Lucide, «+»/«−» explícitos, y a 200 % el concepto entero con el importe debajo (G4 corregido).
-
-## 2026-10-21 · H4.S3.M4 / H6.S4.M7 (barra flotante con QR, cabecera en círculos, vacío con acción)
-
-73 PNG cambiados (4 del paquete, 69 de la app), mirados en 5 hojas antes|después. Cambios
-intencionales: botón «volver» y de cabecera en círculo, fila «Ayuda» en el perfil, ayuda en
-vez de escanear en la cabecera, vacío de pasanakus con acciones, y en el catálogo el círculo de
-marca de los vacíos. Sin cortes. G6 (etiquetas Aportar/Recargar/Retirar muy juntas a 200 %) sigue
-igual: no se tocan, no se cortan.
-
-## 2026-10-21 · H6.S3.M6 parcial (estados de trámite y bienvenida)
-
-36 PNG cambiados, mirados. Estado de verificación (5 estados × claro/oscuro × 360/412/600, y con
-sesión), bienvenida (claro/oscuro). Primera pasada: etapas partidas a mitad de palabra; corregido y
-re-mirado. Sin cortes en 600 dp ni a 130 %.
+| 1 | `h6-s3-m1-portada-claro-412.png` | sí | visto: portada limpia, héroe con la marca, acciones visibles |
+| 2 | `h6-s3-m1-portada-oscuro-412.png` | sí | visto: portada limpia, héroe con la marca, acciones visibles |
+| 3 | `h7-s2-m3-hoja-con-importe-claro-360.png` | sí | DEFECTO corregido: cinta roja «DEBUG» en la esquina (MaterialApp de prueba); ahora `sinCintaDeDepuracion`. Mirado antes y después: tarjeta, interruptor y botón Compartir completos; importe oculto con puntos. |
+| 4 | `h7-s2-m3-hoja-con-importe-claro-412.png` | sí | DEFECTO corregido: cinta roja «DEBUG» en la esquina (MaterialApp de prueba); ahora `sinCintaDeDepuracion`. Mirado antes y después: tarjeta, interruptor y botón Compartir completos; importe oculto con puntos. |
+| 5 | `h7-s2-m3-hoja-con-importe-claro-600.png` | sí | DEFECTO corregido: cinta roja «DEBUG» en la esquina (MaterialApp de prueba); ahora `sinCintaDeDepuracion`. Mirado antes y después: tarjeta, interruptor y botón Compartir completos; importe oculto con puntos. |
+| 6 | `h7-s2-m3-hoja-con-importe-oscuro-360.png` | sí | DEFECTO corregido: cinta roja «DEBUG» en la esquina (MaterialApp de prueba); ahora `sinCintaDeDepuracion`. Mirado antes y después: tarjeta, interruptor y botón Compartir completos; importe oculto con puntos. |
+| 7 | `h7-s2-m3-hoja-con-importe-oscuro-412.png` | sí | DEFECTO corregido: cinta roja «DEBUG» en la esquina (MaterialApp de prueba); ahora `sinCintaDeDepuracion`. Mirado antes y después: tarjeta, interruptor y botón Compartir completos; importe oculto con puntos. |
+| 8 | `h7-s2-m3-hoja-con-importe-oscuro-600.png` | sí | DEFECTO corregido: cinta roja «DEBUG» en la esquina (MaterialApp de prueba); ahora `sinCintaDeDepuracion`. Mirado antes y después: tarjeta, interruptor y botón Compartir completos; importe oculto con puntos. |
+| 9 | `h7-s2-m3-hoja-oculto-claro-360.png` | sí | DEFECTO corregido: cinta roja «DEBUG» en la esquina (MaterialApp de prueba); ahora `sinCintaDeDepuracion`. Mirado antes y después: tarjeta, interruptor y botón Compartir completos; importe oculto con puntos. |
+| 10 | `h7-s2-m3-hoja-oculto-claro-412.png` | sí | DEFECTO corregido: cinta roja «DEBUG» en la esquina (MaterialApp de prueba); ahora `sinCintaDeDepuracion`. Mirado antes y después: tarjeta, interruptor y botón Compartir completos; importe oculto con puntos. |
+| 11 | `h7-s2-m3-hoja-oculto-claro-600.png` | sí | DEFECTO corregido: cinta roja «DEBUG» en la esquina (MaterialApp de prueba); ahora `sinCintaDeDepuracion`. Mirado antes y después: tarjeta, interruptor y botón Compartir completos; importe oculto con puntos. |
+| 12 | `h7-s2-m3-hoja-oculto-oscuro-360.png` | sí | DEFECTO corregido: cinta roja «DEBUG» en la esquina (MaterialApp de prueba); ahora `sinCintaDeDepuracion`. Mirado antes y después: tarjeta, interruptor y botón Compartir completos; importe oculto con puntos. |
+| 13 | `h7-s2-m3-hoja-oculto-oscuro-412.png` | sí | DEFECTO corregido: cinta roja «DEBUG» en la esquina (MaterialApp de prueba); ahora `sinCintaDeDepuracion`. Mirado antes y después: tarjeta, interruptor y botón Compartir completos; importe oculto con puntos. |
+| 14 | `h7-s2-m3-hoja-oculto-oscuro-600.png` | sí | DEFECTO corregido: cinta roja «DEBUG» en la esquina (MaterialApp de prueba); ahora `sinCintaDeDepuracion`. Mirado antes y después: tarjeta, interruptor y botón Compartir completos; importe oculto con puntos. |
+| 15 | `aso_1_inicio.png` | sí | visto: lámina de 1080×1920 con titular, pantalla real dentro del marco |
+| 16 | `aso_2_grupos.png` | sí | DEFECTO corregido: mostraba «No pudimos leer tus aportes» en una lámina de tienda; ahora muestra «Lo que te toca pagar» (misCuotasAbiertasProvider sintético). Mirado antes y después. |
+| 17 | `aso_4_entrega.png` | sí | visto: lámina de 1080×1920 con titular, pantalla real dentro del marco |
+| 18 | `aso_6_ayuda.png` | sí | visto: lámina de 1080×1920 con titular, pantalla real dentro del marco |
+| 19 | `h7_activacion_dos_claro_360.png` | sí | visto: lista de tres pasos con dos hechos tachados, tarjeta de próximo aporte, sin cortes |
+| 20 | `h7_activacion_dos_claro_412.png` | sí | visto: lista de tres pasos con dos hechos tachados, tarjeta de próximo aporte, sin cortes |
+| 21 | `h7_activacion_dos_claro_600.png` | sí | visto: lista de tres pasos con dos hechos tachados, tarjeta de próximo aporte, sin cortes |
+| 22 | `h7_activacion_dos_oscuro_360.png` | sí | visto: lista de tres pasos con dos hechos tachados, tarjeta de próximo aporte, sin cortes |
+| 23 | `h7_activacion_dos_oscuro_412.png` | sí | visto: lista de tres pasos con dos hechos tachados, tarjeta de próximo aporte, sin cortes |
+| 24 | `h7_activacion_dos_oscuro_600.png` | sí | visto: lista de tres pasos con dos hechos tachados, tarjeta de próximo aporte, sin cortes |
+| 25 | `billetera-360-200-desplazado.png` | sí | visto: encabezado grande a 200 %, error de «Tus pasanakus» con ícono y texto |
+| 26 | `h10-alta-actividad-vacia-claro-360-130.png` | sí | visto: asistente de alta con tipografía de cabecera, campos con etiqueta y ayuda |
+| 27 | `h10-alta-actividad-vacia-claro-412-130.png` | sí | visto: asistente de alta con tipografía de cabecera, campos con etiqueta y ayuda |
+| 28 | `h10-alta-actividad-vacia-claro-600-130.png` | sí | visto: asistente de alta con tipografía de cabecera, campos con etiqueta y ayuda |
+| 29 | `h10-alta-actividad-vacia-oscuro-412-130.png` | sí | visto: asistente de alta con tipografía de cabecera, campos con etiqueta y ayuda |
+| 30 | `h10-alta-actividad-vacia-oscuro-600-130.png` | sí | visto: asistente de alta con tipografía de cabecera, campos con etiqueta y ayuda |
+| 31 | `h10-alta-datos-inicial-claro-360-130.png` | sí | visto: asistente de alta con tipografía de cabecera, campos con etiqueta y ayuda |
+| 32 | `h10-alta-datos-inicial-claro-412-130.png` | sí | visto: asistente de alta con tipografía de cabecera, campos con etiqueta y ayuda |
+| 33 | `h10-alta-datos-inicial-claro-600-130.png` | sí | visto: asistente de alta con tipografía de cabecera, campos con etiqueta y ayuda |
+| 34 | `h10-alta-datos-inicial-oscuro-412-130.png` | sí | visto: asistente de alta con tipografía de cabecera, campos con etiqueta y ayuda |
+| 35 | `h10-alta-datos-inicial-oscuro-600-130.png` | sí | visto: asistente de alta con tipografía de cabecera, campos con etiqueta y ayuda |
+| 36 | `h10-alta-documento-inicial-claro-360-130.png` | sí | visto: asistente de alta con tipografía de cabecera, campos con etiqueta y ayuda |
+| 37 | `h10-alta-documento-inicial-claro-412-130.png` | sí | visto: asistente de alta con tipografía de cabecera, campos con etiqueta y ayuda |
+| 38 | `h10-alta-documento-inicial-claro-600-130.png` | sí | visto: asistente de alta con tipografía de cabecera, campos con etiqueta y ayuda |
+| 39 | `h10-alta-documento-inicial-oscuro-360-130.png` | sí | visto: asistente de alta con tipografía de cabecera, campos con etiqueta y ayuda |
+| 40 | `h10-alta-documento-inicial-oscuro-412-130.png` | sí | visto: asistente de alta con tipografía de cabecera, campos con etiqueta y ayuda |
+| 41 | `h10-alta-documento-inicial-oscuro-600-130.png` | sí | visto: asistente de alta con tipografía de cabecera, campos con etiqueta y ayuda |
+| 42 | `h10-ayuda-inicio-claro-360-130.png` | sí | visto: fichas de tema en carrusel (el corte del borde es el desplazamiento), tarjetas de tutorial con botón |
+| 43 | `h10-ayuda-inicio-claro-412-130.png` | sí | visto: fichas de tema en carrusel (el corte del borde es el desplazamiento), tarjetas de tutorial con botón |
+| 44 | `h10-ayuda-inicio-claro-600-130.png` | sí | visto: fichas de tema en carrusel (el corte del borde es el desplazamiento), tarjetas de tutorial con botón |
+| 45 | `h10-ayuda-inicio-oscuro-360-130.png` | sí | visto: fichas de tema en carrusel (el corte del borde es el desplazamiento), tarjetas de tutorial con botón |
+| 46 | `h10-ayuda-inicio-oscuro-412-130.png` | sí | visto: fichas de tema en carrusel (el corte del borde es el desplazamiento), tarjetas de tutorial con botón |
+| 47 | `h10-ayuda-inicio-oscuro-600-130.png` | sí | visto: fichas de tema en carrusel (el corte del borde es el desplazamiento), tarjetas de tutorial con botón |
+| 48 | `h10-ayuda-lista-claro-600-130.png` | sí | visto: fichas de tema en carrusel (el corte del borde es el desplazamiento), tarjetas de tutorial con botón |
+| 49 | `h10-ayuda-lista-oscuro-600-130.png` | sí | visto: fichas de tema en carrusel (el corte del borde es el desplazamiento), tarjetas de tutorial con botón |
+| 50 | `h10-grupos-mi-estado-principal-deuda-claro-360-130.png` | sí | visto: estado con deuda, botón Aportar de dos líneas a 360 sin cortar, restricción con acción |
+| 51 | `h10-grupos-mi-estado-principal-deuda-claro-412-130.png` | sí | visto: estado con deuda, botón Aportar de dos líneas a 360 sin cortar, restricción con acción |
+| 52 | `h10-grupos-mi-estado-principal-deuda-claro-600-130.png` | sí | visto: estado con deuda, botón Aportar de dos líneas a 360 sin cortar, restricción con acción |
+| 53 | `h10-grupos-mi-estado-principal-deuda-oscuro-412-130.png` | sí | visto: estado con deuda, botón Aportar de dos líneas a 360 sin cortar, restricción con acción |
+| 54 | `h10-grupos-mi-estado-principal-deuda-oscuro-600-130.png` | sí | visto: estado con deuda, botón Aportar de dos líneas a 360 sin cortar, restricción con acción |
+| 55 | `h10-portada-principal-claro-600-130.png` | sí | visto: portada en 600 dp; el borde inferior se desvanece contra los botones (dec5) |
+| 56 | `h10-portada-principal-oscuro-600-130.png` | sí | visto: portada en 600 dp; el borde inferior se desvanece contra los botones (dec5) |
+| 57 | `h8-alta-oscuro-paso-3-360-130.png` | sí | visto: tema oscuro, contraste del texto y de los botones correcto |
+| 58 | `h8-alta-oscuro-paso-3-abajo-360-130-campos-responsive.png` | sí | visto: tema oscuro, contraste del texto y de los botones correcto |
+| 59 | `h8-alta-oscuro-paso-4-360-130-scroll-restablecido.png` | sí | visto: tema oscuro, contraste del texto y de los botones correcto |
+| 60 | `h8-alta-oscuro-paso-4-abajo-360-130-scroll-restablecido.png` | sí | visto: tema oscuro, contraste del texto y de los botones correcto |
+| 61 | `h8-alta-oscuro-paso-5-360-130-scroll-restablecido.png` | sí | visto: tema oscuro, contraste del texto y de los botones correcto |
+| 62 | `h8-ayuda-oscura-360-130-inicio.png` | sí | visto: tema oscuro, contraste del texto y de los botones correcto |
+| 63 | `h8-grupos-mi-estado-deuda-oscuro-360-130-acciones.png` | sí | visto: tema oscuro, contraste del texto y de los botones correcto |
+| 64 | `h8-grupos-mi-estado-deuda-oscuro-360-130-inicio.png` | sí | visto: tema oscuro, contraste del texto y de los botones correcto |

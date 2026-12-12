@@ -355,7 +355,6 @@
           },
           "estado": "PROGRAMADO",
           "monto_objetivo": 300,
-          "monto_recaudado": 0,
           "cupos_morosos": 0
         },
         {
@@ -378,7 +377,6 @@
           },
           "estado": "PROGRAMADO",
           "monto_objetivo": 300,
-          "monto_recaudado": 0,
           "cupos_morosos": 0
         },
         {
@@ -401,7 +399,6 @@
           },
           "estado": "PROGRAMADO",
           "monto_objetivo": 300,
-          "monto_recaudado": 0,
           "cupos_morosos": 0
         }
       ]

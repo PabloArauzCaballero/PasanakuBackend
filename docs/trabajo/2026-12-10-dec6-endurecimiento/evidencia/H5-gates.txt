@@ -1,0 +1,13 @@
+$ python3 -I scripts/verificar_criterios.py                 -> "Sin divergencias entre la boveda y el codigo." (127 CU verificados)
+$ python3 -I scripts/verificar_matriz_negativa.py           -> TOTAL con=207 huecos=76 (igual que el tope; sin huecos nuevos)
+$ python3 -I scripts/catalogo_de_datos.py --escribir        -> 436 tablas; git status sin cambios
+$ ./gradlew spotlessApply                                   -> rc=0, sin cambios pendientes
+$ ./gradlew testBarrido                                     -> BUILD SUCCESSFUL (la 1.a corrida fallo: CU69IngresoCerradoTest llego a 300 lineas por mi cambio; corregido a 299)
+$ ./gradlew erroresCatalogo                                 -> BUILD SUCCESSFUL
+$ python3 -I scripts/test_generar_compose.py                -> Ran 9 tests OK; generar_compose.py --coolify rc=0; verificar_limites_compose OK
+$ python3 -I scripts/verificar_boveda.py                    -> TODO OK
+generadores (errores*, catalogo_operaciones, postman, gateway, compose, k8s, ddl, semillas): sin diff salvo
+  postman/coleccion/grupos.postman_collection.json (consecuencia de la nota nueva en grupos.yaml; incluido en el commit).
+  *generar_errores.py exige un archivo de salida; el gate real es `./gradlew erroresCatalogo` (arriba).
+generar_boveda.py: dio un diff de 180 notas bajo docs/Modelos + docs/Index.md (352 vs 356 entidades) que NO proviene de este cambio (no se tocaron .puml); se descarto y se informa. `verificar_boveda.py` pasa.
+Ultima corrida tras `git merge origin/dev`: garantia CU29*, grupos CU69PausaDelPilotoTest, nucleo CUConsumoDeDevolucionDelFondoTest + CU24FondoDevueltoEventosTest -> BUILD SUCCESSFUL; testBarrido OK.

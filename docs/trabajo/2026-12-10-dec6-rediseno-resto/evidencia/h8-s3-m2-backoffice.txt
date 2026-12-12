@@ -1,0 +1,8 @@
+H8.S3.M2 — Backoffice Angular real afectado por los tokens (A3) · dec6 · 2026-12-10 · Linux · Chromium (Playwright) · backoffice con `ng serve` contra el simulado OpenAPI (:4010); respuestas de auditoría = DOBLE declarado (apoyo/tableros-sinteticos.ts), datos sintéticos
+Preparación: node packages/tokens/scripts/a-css.mjs → «generado/tokens.css · 464 lineas»
+$ cd apps/backoffice && PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers npx playwright test e2e/tableros-por-rol.e2e.ts e2e/shell.e2e.ts --trace off --retries 0
+  19 passed (1.7m)
+Cada captura de tableros-por-rol falla si la página desplaza en horizontal o si axe mide contraste insuficiente: 0 fallos. Consola: las pruebas fallan con errores de consola inesperados: 0.
+Capturas (52 h9-*.png en el directorio de capturas del carril F2, gitignored): tableros financiero, comercial y sistemas × móvil 360 / tablet 768 / escritorio 1280 × claro/oscuro, más vacío/error/cargando y catálogo de datos.
+Mirado: financiero con datos en los 6 (3 viewports × 2 temas), comercial y sistemas en móvil claro/oscuro y escritorio claro. Primario verde de marca (selector «Mes», marca, avatar), cifras legibles, tarjetas sin recorte, barras del embudo con contraste, tema oscuro coherente (el verde claro del selector y del avatar cumple). Sin roturas.
+No cubierto: las demás secciones del backoffice (operación, cumplimiento, admisiones, contabilidad…) no se fotografiaron en esta pasada; el tema compartido llega por los mismos roles, y las suites visuales propias de cada carril (visual-*.e2e.ts) no se corrieron hoy. Mi mirada fue sobre 12 de las 52 capturas.

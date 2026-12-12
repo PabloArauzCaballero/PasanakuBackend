@@ -1,4 +1,5 @@
 import { computed, Injectable, signal } from '@angular/core'
+import { olvidarIntentos } from './idempotencia.interceptor'
 import { alcanza } from './secciones'
 
 /**
@@ -57,6 +58,7 @@ export class Sesion {
 
   /** Logout: vale desde cualquier estado. */
   cerrar(): void {
+    olvidarIntentos()
     this.acceso.set(null)
     this.permisos.set([])
     this.rol.set(null)

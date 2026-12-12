@@ -1,0 +1,80 @@
+{
+  "consumidor": "garantia",
+  "productor": "aportes",
+  "version": 1,
+  "estado": "VIGENTE en dev (dec8, decision de Pablo 2026-12-10, confirmada). Version 1 (aditiva: ruta nueva, no cambia ningun contrato existente). Consumidor: CifrasDeLosDuenosPorHttp (garantia). Productor: consultarAportadoPorParticipante en aportes.yaml. Pruebas: CifrasDeLosDuenosPorHttpTest (garantia) y AportadoDelGrupoPactoWebTest (aportes); la cuenta contra PostgreSQL real esta en CU67AportadoDelGrupoTest.",
+  "descripcion": "Para disolver un grupo (CU-67), garantia pregunta a aportes lo APORTADO por cada participante: aportes cobrados y confirmados (pagos acreditados de aportes periodicos), SIN recargos ni cobertura del fondo (D24). Un bloque por moneda, importes como cadenas decimales exactas. Si aportes no responde, garantia no disuelve (AP-CU67-05, 503): un dueno que no contesta nunca se lee como cero.",
+  "identidades": {
+    "SERVICIO_GARANTIA": "Authorization: Bearer <credencial de servicio de garantia, firmada por identidad>; cualquier otro rol recibe 403"
+  },
+  "interacciones": [
+    {
+      "id": "con-datos",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/aportes/grupos/f6700000-0000-4000-8000-000000000001/aportado-por-participante",
+        "identidad": "SERVICIO_GARANTIA",
+        "cabeceras": [
+          "Authorization",
+          "X-Request-Id"
+        ]
+      },
+      "respuesta": {
+        "estado": 200,
+        "ejemplo": {
+          "grupoId": "f6700000-0000-4000-8000-000000000001",
+          "porMoneda": [
+            {
+              "moneda": "BOB",
+              "total": "4000.00",
+              "porParticipante": [
+                {
+                  "participanteId": "f6700000-0000-4000-8000-0000000000a1",
+                  "aportado": "2000.00"
+                },
+                {
+                  "participanteId": "f6700000-0000-4000-8000-0000000000a2",
+                  "aportado": "2000.00"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "sin-datos",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/aportes/grupos/f6700000-0000-4000-8000-000000000002/aportado-por-participante",
+        "identidad": "SERVICIO_GARANTIA",
+        "cabeceras": [
+          "Authorization",
+          "X-Request-Id"
+        ]
+      },
+      "respuesta": {
+        "estado": 200,
+        "ejemplo": {
+          "grupoId": "f6700000-0000-4000-8000-000000000002",
+          "porMoneda": []
+        }
+      }
+    },
+    {
+      "id": "otra-identidad",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/aportes/grupos/f6700000-0000-4000-8000-000000000001/aportado-por-participante",
+        "identidad": "SERVICIO_TRANSPARENCIA",
+        "cabeceras": [
+          "Authorization",
+          "X-Request-Id"
+        ]
+      },
+      "respuesta": {
+        "estado": 403
+      }
+    }
+  ]
+}

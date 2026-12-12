@@ -1,0 +1,20 @@
+== :servicios:organizador:integrationTest
+BUILD SUCCESSFUL in 26s
+== :servicios:organizador:webTest
+BUILD SUCCESSFUL in 1s
+== :servicios:organizador:test
+BUILD SUCCESSFUL in 12s
+== :servicios:publicidad:webTest
+RecursoAjenoDeResenasWebTest > 404 del socio no activo al listar sus reseñas públicas FAILED
+RecursoAjenoDeResenasWebTest > 404 de la compra ajena al calificar (el 404 no cuenta si existe) FAILED
+RecursoAjenoDeResenasWebTest > 404 de la reseña ajena al responder: quien no representa al socio no responde FAILED
+RecursoAjenoDeResenasWebTest > 404 de la reseña no visible al denunciarla FAILED
+RecursoAjenoDeResenasWebTest > 404 del socio no activo o ajeno al sugerir FAILED
+RecursoAjenoDeResenasWebTest > 404 de la publicación que no está a la venta al listar sus reseñas FAILED
+ResenasAjenasWebTest > 404 denunciarResena: la reseña ajena no visible responde como una inexistente FAILED
+ResenasAjenasWebTest > 404 sugerirAlSocio: un socio ajeno no activo responde como un socio inexistente FAILED
+ResenasAjenasWebTest > 404 listar reseñas: la publicación o el socio ajeno no visible responde como inexistente FAILED
+ResenasAjenasWebTest > 404 calificarCompra: la compra ajena responde como una inexistente y no crea nada FAILED
+ResenasAjenasWebTest > 404 responderResena: quien no representa al socio de la reseña ajena recibe lo de una inexistente FAILED
+> Task :servicios:publicidad:webTest FAILED
+BUILD FAILED in 18s

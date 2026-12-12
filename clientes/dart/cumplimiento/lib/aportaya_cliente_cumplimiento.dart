@@ -35,6 +35,7 @@ export 'package:aportaya_cliente_cumplimiento/src/model/entrada_incidente.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/entrada_pep.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/entrada_pep_beneficiarios_finales_inner.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/entrada_prueba_de_continuidad.dart';
+export 'package:aportaya_cliente_cumplimiento/src/model/entrada_reclamo_propio.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/entrada_requerimiento_de_autoridad.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/entrada_resolucion_de_cribado.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/entrada_respuesta_reclamo.dart';
@@ -71,6 +72,7 @@ export 'package:aportaya_cliente_cumplimiento/src/model/salida_diligencia_limite
 export 'package:aportaya_cliente_cumplimiento/src/model/salida_incidente.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/salida_pep.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/salida_prueba_de_continuidad.dart';
+export 'package:aportaya_cliente_cumplimiento/src/model/salida_reclamo_propio.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/salida_reporte_regulatorio.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/salida_requerimiento_de_autoridad.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/salida_respuesta_reclamo.dart';

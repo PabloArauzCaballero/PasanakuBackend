@@ -3,6 +3,7 @@ package bo.aportaya.cumplimiento.aplicacion;
 import bo.aportaya.cumplimiento.infraestructura.BandejaDeReclamosRepositorio;
 import bo.aportaya.cumplimiento.infraestructura.BandejaDeReclamosRepositorio.EnBandeja;
 import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.datos.RastroDeLectura;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
@@ -39,29 +40,41 @@ public class ConsultarBandejaDeReclamos {
         this.reloj = reloj;
     }
 
-    @Transactional(readOnly = true)
+    /** D9 (H7.S5.M2 fila 22): una fila de rastro por titular listado, misma transaccion; sin origen no se lee. */
+    @Transactional
     public Pagina bandeja(
             List<String> estados,
             Optional<OffsetDateTime> despuesDeLimite,
             Optional<UUID> despuesDeId,
             int limite,
-            ContextoSesion ctx) {
+            ContextoSesion ctx,
+            String ipOrigen) {
         List<String> filtro = estados == null || estados.isEmpty() ? ABIERTOS : estados;
         if (!ESTADOS.containsAll(filtro) || despuesDeLimite.isPresent() != despuesDeId.isPresent()) {
             throw new ErrorDeNegocio(
                     CodigoError.de(52, 7), "Filtro de bandeja invalido: estado desconocido o cursor a medias.");
         }
         OffsetDateTime ahora = OffsetDateTime.ofInstant(reloj.ahora(), Reloj.ZONA);
-        var filas = datos.conContexto(ctx, dsl -> bandeja.pagina(dsl, filtro, despuesDeLimite, despuesDeId, limite));
+        var filas = datos.conContexto(ctx, dsl -> {
+            var leidas = bandeja.pagina(dsl, filtro, despuesDeLimite, despuesDeId, limite);
+            bandeja.titularesDe(dsl, leidas.stream().map(EnBandeja::id).toList())
+                    .forEach(titular -> rastro(dsl, ctx, titular, ipOrigen, ahora));
+            return leidas;
+        });
         var items = filas.stream().map(f -> fila(f, ahora)).toList();
         Optional<Fila> ultima = items.size() == limite ? Optional.of(items.get(items.size() - 1)) : Optional.empty();
         return new Pagina(items, ultima.map(Fila::limiteVigente), ultima.map(Fila::reclamoId));
     }
 
-    @Transactional(readOnly = true)
-    public Ficha ficha(UUID reclamoId, ContextoSesion ctx) {
+    @Transactional
+    public Ficha ficha(UUID reclamoId, ContextoSesion ctx, String ipOrigen) {
         OffsetDateTime ahora = OffsetDateTime.ofInstant(reloj.ahora(), Reloj.ZONA);
-        var ficha = datos.conContexto(ctx, dsl -> bandeja.ficha(dsl, reclamoId))
+        var ficha = datos.conContexto(ctx, dsl -> {
+                    var leida = bandeja.ficha(dsl, reclamoId);
+                    bandeja.titularesDe(dsl, List.of(reclamoId))
+                            .forEach(titular -> rastro(dsl, ctx, titular, ipOrigen, ahora));
+                    return leida;
+                })
                 .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(52, 5), "Ese reclamo no existe."));
         return new Ficha(
                 fila(ficha.reclamo(), ahora),
@@ -70,6 +83,18 @@ public class ConsultarBandejaDeReclamos {
                 Optional.ofNullable(ficha.respuesta()),
                 Optional.ofNullable(ficha.fechaRespuesta()),
                 Optional.ofNullable(ficha.devolucionId()));
+    }
+
+    private static void rastro(
+            org.jooq.DSLContext dsl, ContextoSesion ctx, UUID titular, String ipOrigen, OffsetDateTime ahora) {
+        RastroDeLectura.registrar(
+                dsl,
+                ctx.usuarioId(),
+                titular,
+                "FICHA_PARTICIPANTE",
+                "CU-52: bandeja de reclamos (RECLAMO_ATENDER)",
+                ipOrigen,
+                ahora);
     }
 
     private static Fila fila(EnBandeja f, OffsetDateTime ahora) {

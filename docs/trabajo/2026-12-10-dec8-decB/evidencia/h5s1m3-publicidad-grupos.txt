@@ -1,0 +1,3 @@
+BUILD SUCCESSFUL in 2m 5s
+publicidad  integrationTest  tests=228 omitidos=0 fallos=0 errores=0
+grupos      integrationTest  tests=398 omitidos=0 fallos=0 errores=0

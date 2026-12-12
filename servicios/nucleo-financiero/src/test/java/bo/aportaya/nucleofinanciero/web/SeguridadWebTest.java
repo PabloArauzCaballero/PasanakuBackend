@@ -26,10 +26,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
  * la peticion tiene que morir en el {@code 401} o el {@code 403} <b>antes</b> de
  * llegar a ellos, y un doble que nunca se llama es la prueba de que asi fue.
  */
-@PruebaWeb(
-        properties = {
-            "aportaya.retiro.doble-aprobacion-desde=5000.00",
-        })
+@PruebaWeb
 @org.springframework.test.context.bean.override.mockito.MockitoBean(
         types = bo.aportaya.nucleofinanciero.aplicacion.CU13LiberarRetencionDelMercado.class)
 class SeguridadWebTest extends SabanaDeSeguridadWeb {

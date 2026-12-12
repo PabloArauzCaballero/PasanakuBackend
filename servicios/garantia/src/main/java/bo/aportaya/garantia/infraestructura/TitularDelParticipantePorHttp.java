@@ -1,12 +1,13 @@
 package bo.aportaya.garantia.infraestructura;
 
 import bo.aportaya.garantia.dominio.puertos.TitularDelParticipante;
+import bo.aportaya.plataforma.web.clientes.ClienteConCircuito;
+import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
 import bo.aportaya.plataforma.web.clientes.CredencialDeServicio;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
@@ -26,10 +27,10 @@ import org.springframework.web.client.RestClient;
  * pregunta no abre nada y el evento se reintenta; nunca se completa el titular con un valor supuesto. Como el expediente
  * es idempotente por evento y por obligacion, el reintento al volver {@code grupos} no duplica nada.
  *
- * <p>Solo vive con el consumidor automatico encendido ({@code aportaya.garantia.expediente-automatico.habilitado}).
+ * <p>Siempre vivo: lo usan el expediente automatico (CU-25, con su bandera) y la devolucion del fondo (CU-29, D24), que
+ * necesita el usuario de cada beneficiario para acreditar su billetera.
  */
 @Component
-@ConditionalOnProperty(name = "aportaya.garantia.expediente-automatico.habilitado", havingValue = "true")
 public class TitularDelParticipantePorHttp implements TitularDelParticipante {
 
     private final ClienteConCircuito cliente;

@@ -1,3 +1,4 @@
+import '../../proveedores/pagos_de_prueba.dart';
 import 'dart:async';
 
 import 'package:aportaya_diseno/atomos/boton.dart';
@@ -96,7 +97,8 @@ class _PantallaAportarState extends ConsumerState<PantallaAportar> {
                               AporteRegistrado(resultado: resultado),
                               const SizedBox(height: Espacio.s4),
                               // EJEC-18: solo existe si el servidor tiene pasarela simulada.
-                              PanelDePagoSimulado(pagoId: resultado.pagoId),
+                              if (pagosDePruebaCompilados)
+                                PanelDePagoSimulado(pagoId: resultado.pagoId),
                             ],
                           ),
                         ),

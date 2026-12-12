@@ -72,8 +72,6 @@ class CU31RolRealTest extends BaseDeTarifas {
                                 "ENTREGA_FONDO",
                                 UUID.randomUUID(),
                                 Dinero.de("6000.00", Moneda.BOB),
-                                Optional.empty(),
-                                Optional.empty(),
                                 Optional.empty()),
                         ctx))
                 .cotizacionId();
@@ -86,9 +84,7 @@ class CU31RolRealTest extends BaseDeTarifas {
                                 "ENTREGA_FONDO",
                                 UUID.randomUUID(),
                                 usuario,
-                                Optional.empty(),
-                                Dinero.de("0.00", Moneda.BOB),
-                                false),
+                                Optional.empty()),
                         ctx))
                 .devengoId();
         return new Devengado(devengo, ctx);

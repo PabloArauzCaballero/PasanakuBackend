@@ -128,7 +128,7 @@ export const ErroresCU01 = {
 | --- | --- |
 | `KYC_RECHAZADO` | El proveedor no pudo validar el documento |
 | `COINCIDENCIA_EN_LISTA` | Coincidencia confirmada en lista restrictiva: no se abre cuenta |
-| `CUENTA_YA_EXISTE` | Ya hay cuenta activa para ese titular y moneda (R-BIL-04) |
+| `CUENTA_YA_EXISTE` | Ya hay cuenta activa para ese titular y moneda (R-BIL-04). Desde F1.L4.M13 el alta y el código de correo NO lo devuelven: un teléfono, correo o documento ya registrado recibe la misma respuesta que uno libre y a su dueño se le avisa; lo sigue usando `POST /usuarios/{id}/verificacion` |
 | `CONTRATO_NO_ACEPTADO` | Falta aceptar el contrato de adhesión vigente (R-CON-06) |
 | `SERVICIO_NO_AUTORIZADO` | La licencia no habilita billetera (R-LIC-01) |
 | `CLAVE_RECHAZADA` | La contraseña no cumple la política: es corta o contiene el teléfono o el documento |
@@ -235,20 +235,6 @@ Dado un documento vencido
 Cuando se registra
 Entonces AP-CU01-07 y no se crea nada
 
-Dado un correo que ya tiene cuenta
-Cuando otra persona se registra con ese correo
-Entonces se rechaza con AP-CU01-03 y campo correo, sin crear nada
-
-Dado un telefono que ya tiene cuenta
-Cuando otra persona se registra con ese telefono
-Entonces se rechaza con AP-CU01-03 y campo telefono
-
-Dado un correo que ya tiene cuenta
-Cuando se pide el código para ese correo
-Entonces se rechaza con AP-CU01-03 y campo correo
-Y no se envía ningún correo
-Y otro correo libre sí recibe su código
-
 Dado un alta sin documento
 Cuando se crea
 Entonces la cuenta queda INCOMPLETO_KYC, con credencial y sin documento ni verificacion
@@ -284,6 +270,53 @@ Entonces se rechaza (AP-CU01-07 / AP-CU01-10) sin escribir nada
 Dado un carnet que vence hoy
 Cuando se envia
 Entonces abre la verificacion porque el ultimo dia todavia vale
+
+Dado un telefono que ya tiene cuenta
+Cuando otra persona se registra con ese telefono
+Entonces recibe la respuesta de un alta libre, no se crea nada y el dueño recibe su aviso
+
+Dado un correo que ya tiene cuenta
+Cuando otra persona se registra con ese correo
+Entonces recibe la respuesta de un alta libre y el dueño recibe su aviso
+
+Dado un documento que ya tiene cuenta
+Cuando otra persona se registra con ese documento
+Entonces recibe la respuesta de un alta libre y el dueño del documento recibe su aviso
+
+Dado un dueño al que ya se le avisó el tope del día
+Cuando se insiste con su teléfono
+Entonces no recibe más avisos y la respuesta es la misma
+
+Dado un telefono ya registrado
+Cuando la clave es corta o falta el contrato o la licencia
+Entonces fallan igual que con un dato libre, para que el error no delate la cuenta
+
+Dado que kyc no responde
+Cuando llega un documento libre o ya registrado
+Entonces AP-CU01-13 en los dos casos y no se adivina el dato
+
+Dado un dato ya registrado y uno libre
+Cuando se mide el tiempo de la respuesta del alta
+Entonces tardan lo mismo, dentro de 250 ms
+
+Dado un correo que ya tiene cuenta
+Cuando se pide el código para ese correo
+Entonces la respuesta es la de un correo libre (mismo estado y forma)
+Y no se envía ningún correo a quien escribe
+Y el dueño recibe su aviso
+Y el código que se preparó no se puede confirmar
+
+Dado un dueño al que ya se le avisó el tope del día
+Cuando alguien pide más códigos para su correo
+Entonces no recibe más avisos y la respuesta de quien escribe sigue igual
+
+Dado un documento que ya tiene otra cuenta
+Cuando otra persona se registra con ese documento
+Entonces no se crea nada ni se reenvía nada a kyc
+
+Dado un código de verificación pedido por otra persona para otro correo
+Cuando se intenta confirmar con mi correo y el código que me llegó a mí
+Entonces se rechaza y el código ajeno no se consume
 ```
 
 ## Ver también

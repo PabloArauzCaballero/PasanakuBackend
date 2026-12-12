@@ -7,7 +7,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import bo.aportaya.nucleofinanciero.aplicacion.BandejaDeRetiros;
 import bo.aportaya.nucleofinanciero.aplicacion.CU10RecargarSaldo;
 import bo.aportaya.nucleofinanciero.aplicacion.CU11RetirarSaldo;
 import bo.aportaya.nucleofinanciero.aplicacion.CU13RetenerSaldo;
@@ -37,9 +36,7 @@ import org.springframework.test.web.servlet.MockMvc;
  * <p>Salio de {@code BilleteraControllerWebTest} cuando esa clase llego al tope de 300 lineas
  * del barrido; las aserciones son las mismas.
  */
-@PruebaWeb(
-        value = BilleteraController.class,
-        properties = {"aportaya.retiro.doble-aprobacion-desde=5000.00"})
+@PruebaWeb(value = BilleteraController.class)
 @org.springframework.context.annotation.Import(FondeoDeLaBilletera.class)
 @org.springframework.test.context.bean.override.mockito.MockitoBean(
         types = bo.aportaya.nucleofinanciero.aplicacion.CU13LiberarRetencionDelMercado.class)
@@ -98,9 +95,6 @@ class BilleteraSaldoWebTest {
     @MockitoBean
     private SegundoFactor segundoFactor;
 
-    @MockitoBean
-    private BandejaDeRetiros bandeja;
-
     // El controlador delega recargas y retiros en FondeoDeLaBilletera: se usa el real, con sus colaboradores
     // doblados, para que "acreditar" siga probando el camino HTTP de punta a punta.
     @MockitoBean
@@ -136,6 +130,27 @@ class BilleteraSaldoWebTest {
                 .andExpect(jsonPath("$.disponible.monto").value("1234.56"))
                 .andExpect(jsonPath("$.retenido.monto").value("200.00"))
                 .andExpect(jsonPath("$.disponible.moneda").value("BOB"));
+    }
+
+    @Test
+    @DisplayName(
+            "F1.L6.M06: el contrato trae gastable (840.00) junto al comprometido; ausente cuando el libro es incoherente")
+    void gastableEnElContrato() throws Exception {
+        var corte = OffsetDateTime.of(2026, 3, 15, 14, 30, 0, 0, ZoneOffset.UTC);
+        when(saldos.ejecutar(any(), any(), org.mockito.ArgumentMatchers.anyBoolean(), any()))
+                .thenReturn(new ConsultarSaldo.Salida(
+                        CUENTA, bob("1000.00"), bob("0.00"), corte, UUID.randomUUID(), bob("160.00"), bob("840.00")))
+                .thenReturn(new ConsultarSaldo.Salida(
+                        CUENTA, bob("100.00"), bob("0.00"), corte, UUID.randomUUID(), bob("100.01"), null));
+        mvc.perform(get("/billetera/{id}/saldo", CUENTA).with(Sesiones.como("PARTICIPANTE", "BILLETERA_VER")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.gastable.monto").value("840.00"))
+                .andExpect(jsonPath("$.gastable.moneda").value("BOB"))
+                .andExpect(jsonPath("$.comprometidoEnPozos.monto").value("160.00"));
+        mvc.perform(get("/billetera/{id}/saldo", CUENTA).with(Sesiones.como("PARTICIPANTE", "BILLETERA_VER")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.gastable").doesNotExist())
+                .andExpect(jsonPath("$.comprometidoEnPozos.monto").value("100.01"));
     }
 
     @Test

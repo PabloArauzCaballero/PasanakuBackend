@@ -1,4 +1,5 @@
 import 'package:aportaya_diseno/atomos/boton.dart';
+import 'package:aportaya_diseno/atomos/desvanecido_inferior.dart';
 import 'package:aportaya_diseno/atomos/boton_variante.dart';
 import 'package:aportaya_diseno/atomos/movimiento.dart';
 import 'package:aportaya_diseno/moleculas/aparicion_escalonada.dart';
@@ -45,61 +46,67 @@ class PantallaDePortada extends StatelessWidget {
             // `LayoutBuilder`: la vista previa de la billetera solo entra si hay lugar;
             // en un teléfono chico empujaba las garantías debajo de los botones.
             child: LayoutBuilder(
-              builder: (context, caja) => Align(
-                alignment: Alignment.topCenter,
-                child: SingleChildScrollView(
-                  child: AparicionEscalonada(
-                    escalon: Movimiento.escalonDePortada,
-                    duracionPorHijo: Movimiento.entradaDePortada,
-                    children: [
-                      // La banda de marca va a sangre, detrás de la barra de estado (ADR-053).
-                      KeyedSubtree(
-                        key: const ValueKey('portada-marca'),
-                        child: BandaDeMarca(t: t),
-                      ),
-                      Padding(
-                        key: const ValueKey('portada-titular'),
-                        padding: lateral,
-                        child: Column(
-                          children: [
-                            const SizedBox(height: Espacio.s4),
-                            Semantics(
-                              header: true,
-                              child: Text(
-                                TextosIdentidad.bienvenidaTitulo,
-                                textAlign: TextAlign.center,
-                                style: Tipo.titulo1.copyWith(color: t.text),
-                              ),
-                            ),
-                            const SizedBox(height: Espacio.s3),
-                            ConstrainedBox(
-                              constraints: const BoxConstraints(maxWidth: 320),
-                              child: Text(
-                                TextosIdentidad.bienvenidaTexto,
-                                textAlign: TextAlign.center,
-                                style: Tipo.cuerpo.copyWith(color: t.text2),
-                              ),
-                            ),
-                            const SizedBox(height: Espacio.s4),
-                          ],
+              builder: (context, caja) => DesvanecidoInferior(
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: SingleChildScrollView(
+                    child: AparicionEscalonada(
+                      escalon: Movimiento.escalonDePortada,
+                      duracionPorHijo: Movimiento.entradaDePortada,
+                      children: [
+                        // La banda de marca va a sangre, detrás de la barra de estado (ADR-053).
+                        KeyedSubtree(
+                          key: const ValueKey('portada-marca'),
+                          child: BandaDeMarca(t: t),
                         ),
-                      ),
-                      Padding(
-                        key: const ValueKey('portada-garantias'),
-                        padding: lateral,
-                        child: Column(
-                          children: [
-                            if (_conSitioParaLaVistaPrevia(caja.maxHeight)) ...[
-                              const VistaPreviaDeBilletera(),
+                        Padding(
+                          key: const ValueKey('portada-titular'),
+                          padding: lateral,
+                          child: Column(
+                            children: [
+                              const SizedBox(height: Espacio.s4),
+                              Semantics(
+                                header: true,
+                                child: Text(
+                                  TextosIdentidad.bienvenidaTitulo,
+                                  textAlign: TextAlign.center,
+                                  style: Tipo.titulo1.copyWith(color: t.text),
+                                ),
+                              ),
+                              const SizedBox(height: Espacio.s3),
+                              ConstrainedBox(
+                                constraints: const BoxConstraints(
+                                  maxWidth: 320,
+                                ),
+                                child: Text(
+                                  TextosIdentidad.bienvenidaTexto,
+                                  textAlign: TextAlign.center,
+                                  style: Tipo.cuerpo.copyWith(color: t.text2),
+                                ),
+                              ),
                               const SizedBox(height: Espacio.s4),
                             ],
-                            const GarantiasDePortada(),
-                            const SizedBox(height: Espacio.s4),
-                            const LoQueNecesitas(),
-                          ],
+                          ),
                         ),
-                      ),
-                    ],
+                        Padding(
+                          key: const ValueKey('portada-garantias'),
+                          padding: lateral,
+                          child: Column(
+                            children: [
+                              if (_conSitioParaLaVistaPrevia(
+                                caja.maxHeight,
+                              )) ...[
+                                const VistaPreviaDeBilletera(),
+                                const SizedBox(height: Espacio.s4),
+                              ],
+                              const GarantiasDePortada(),
+                              const SizedBox(height: Espacio.s4),
+                              const LoQueNecesitas(),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),

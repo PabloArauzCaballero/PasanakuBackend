@@ -1,0 +1,4 @@
+TOTAL con=310 huecos=0
+PASS correcto: caso de uso llamado dentro del rechazo con actor ajeno
+PASS límite: la preparación con actor legítimo no cuenta
+PASS inválido: otro método del mismo caso de uso no cuenta

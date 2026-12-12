@@ -58,7 +58,6 @@ append_only: false
 | --- | --- | :-: | --- |
 | [[acuerdo_quita]] | `acuerdo_grupo_id` | ↗ 08 | [[acuerdo_quita.acuerdo_grupo_id → acuerdo]] |
 | [[disolucion_anticipada]] | `acuerdo_grupo_id` | ↗ 08 | [[disolucion_anticipada.acuerdo_grupo_id → acuerdo]] |
-| [[plan_contingencia]] | `acuerdo_grupo_id` | ↗ 08 | [[plan_contingencia.acuerdo_grupo_id → acuerdo]] |
 | [[reemplazo_participante]] | `acuerdo_grupo_id` | ↗ 08 | [[reemplazo_participante.acuerdo_grupo_id → acuerdo]] |
 | [[sancion]] | `acuerdo_grupo_id` | ↗ 08 | [[sancion.acuerdo_grupo_id → acuerdo]] |
 | [[tarifa_congelada_grupo]] | `acuerdo_id` | ↗ 11 | [[tarifa_congelada_grupo.acuerdo_id → acuerdo]] |
@@ -67,7 +66,7 @@ append_only: false
 
 ## Entidades vecinas
 
-[[acuerdo_quita]] · [[disolucion_anticipada]] · [[grupo]] · [[plan_contingencia]] · [[reemplazo_participante]] · [[sancion]] · [[tarifa_congelada_grupo]] · [[traspaso_cupo]] · [[usuario]] · [[voto_participante]]
+[[acuerdo_quita]] · [[disolucion_anticipada]] · [[grupo]] · [[reemplazo_participante]] · [[sancion]] · [[tarifa_congelada_grupo]] · [[traspaso_cupo]] · [[usuario]] · [[voto_participante]]
 
 ## Notas del modelo
 

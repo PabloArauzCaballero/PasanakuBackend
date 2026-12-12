@@ -94,15 +94,10 @@ public class CU63Acordar {
                 throw new ErrorDeNegocio(CodigoError.de(63, 4), "La votacion ya esta cerrada.");
             }
 
-            TipoDeAcuerdo tipo = TipoDeAcuerdo.valueOf(acuerdo.tipo());
-            boolean esParteInteresada = tipo.tieneParteInteresada()
-                    && acuerdo.afectado().map(participanteId::equals).orElse(false);
-
-            // El afectado vota, y su voto QUEDA REGISTRADO: se anota como abstencion
-            // con peso cero. Impedirle votar lo dejaria sin constancia de que se
-            // presento; dejarlo ponderar convertiria el quorum en una formalidad.
-            Sentido sentido = esParteInteresada ? Sentido.ABSTENCION : Sentido.valueOf(sentidoPedido);
-            BigDecimal peso = esParteInteresada ? BigDecimal.ZERO : acuerdos.pesoDe(dsl, participanteId);
+            // Los dos tipos que quedan (reemplazo y disolucion) no tienen parte interesada que deba abstenerse:
+            // todo participante vota con el peso de sus cupos.
+            Sentido sentido = Sentido.valueOf(sentidoPedido);
+            BigDecimal peso = acuerdos.pesoDe(dsl, participanteId);
 
             acuerdos.votar(dsl, acuerdoId, participanteId, sentido.name(), peso, ahora);
             return sentido;
@@ -151,7 +146,13 @@ public class CU63Acordar {
                             "grupos.acuerdo_resuelto",
                             "acuerdo",
                             acuerdoId,
-                            Map.of("grupoId", acuerdo.grupoId().toString(), "estado", estado),
+                            Map.of(
+                                    "grupoId",
+                                    acuerdo.grupoId().toString(),
+                                    "estado",
+                                    estado,
+                                    "tipo",
+                                    TipoDeAcuerdo.valueOf(acuerdo.tipo()).aContrato()),
                             UUID.fromString(ctx.traza().id())));
             return estado;
         });

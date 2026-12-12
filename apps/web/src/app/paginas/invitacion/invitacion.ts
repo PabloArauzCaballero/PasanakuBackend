@@ -94,7 +94,7 @@ export class Invitacion {
   private readonly secreto = inject(SecretoDeInvitacionEnMemoria)
   protected readonly vista = signal<Vista>('leyendo')
   protected readonly enConsulta = signal(false)
-  protected readonly bajada = signal('Pedís lugar en el grupo; una persona revisa tu solicitud antes de que entres.')
+  protected readonly bajada = signal('Con la invitación de alguien del grupo entrás directo, si cumplís los requisitos. No hay que esperar a que nadie te acepte.')
 
   constructor() {
     // Solo en el navegador y después del primer pintado: el servidor no ve el fragmento y no tiene nada que retirar.

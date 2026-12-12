@@ -83,6 +83,8 @@ class ArranqueCalendarioDeAportesTest {
 
     private static String token(String rol) throws Exception {
         var reclamos = new JWTClaimsSet.Builder()
+                .issuer("aportaya-identidad")
+                .audience("aportaya-grupos")
                 .subject(UUID.randomUUID().toString())
                 .claim("rol", rol)
                 .claim("permisos", List.of())

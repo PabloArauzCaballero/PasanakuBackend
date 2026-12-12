@@ -76,14 +76,6 @@ export const rutasOperacion: Routes = [
     canMatch: [requierePermiso('SOLICITUD_INGRESO_VER')],
   },
   {
-    // CU-11 · bandeja `listarRetirosEnRevision` (exige RETIRO_APROBAR, el mismo permiso que `aprobarRetiro`).
-    path: 'retiros',
-    pathMatch: 'full',
-    loadComponent: () => import('./retiros/bandeja-de-retiros').then((m) => m.BandejaDeRetiros),
-    title: 'Retiros en revisión · AportaYa',
-    canMatch: [requierePermiso('RETIRO_APROBAR')],
-  },
-  {
     // CU-10 · bandeja `listarRecargas` (exige RECARGA_VER). Solo lectura.
     path: 'recargas',
     pathMatch: 'full',
@@ -97,13 +89,6 @@ export const rutasOperacion: Routes = [
     loadComponent: () => import('./recargas/ficha-de-recarga').then((m) => m.FichaDeRecarga),
     title: 'Recarga de saldo · AportaYa',
     canMatch: [requierePermiso('RECARGA_VER')],
-  },
-  {
-    // CU-11 · segunda firma de una orden (fila de la bandeja o enlace profundo por id).
-    path: 'retiros/:ordenId',
-    loadComponent: () => import('./retiros/pantalla-de-aprobacion-de-retiro').then((m) => m.PantallaDeAprobacionDeRetiro),
-    title: 'Aprobación de retiros · AportaYa',
-    canMatch: [requierePermiso('RETIRO_APROBAR')],
   },
   {
     // CU-50 · `listarConciliaciones` exige AUDITORIA_LEER; registrar (`conciliarCustodia`) exige el rol TESORERIA y la
@@ -135,12 +120,11 @@ export const rutasOperacion: Routes = [
     canMatch: [requiereAlguno('ENTREGA_EJECUTAR', 'AUDITORIA_LEER')],
   },
   {
-    // CU-22 + CU-28 · mesa de entrega: fondear (ENTREGA_EJECUTAR) → autorizar (ENTREGA_AUTORIZAR) → emitir la orden
-    // (ENTREGA_EJECUTAR). Monta con cualquiera de los dos: quien autoriza no ejecuta y cada paso dice qué permiso pide;
-    // el 403 real lo decide `entregas`.
+    // CU-22 + CU-28 · entregas. D35: el pozo se mide, se autoriza y se ordena solo; la pantalla explica el camino y no
+    // escribe. Monta con cualquiera de los dos permisos (solo lectura: el enlace a desembolsos lo vuelve a validar).
     path: 'entregas',
     loadComponent: () => import('./entregas/mesa-de-entrega').then((m) => m.MesaDeEntrega),
-    title: 'Mesa de entrega · AportaYa',
+    title: 'Entregas · AportaYa',
     canMatch: [requiereAlguno('ENTREGA_EJECUTAR', 'ENTREGA_AUTORIZAR')],
   },
   // `estado/` es de F6 (ficha F6, estructura congelada): la ficha se lo asigna al shell

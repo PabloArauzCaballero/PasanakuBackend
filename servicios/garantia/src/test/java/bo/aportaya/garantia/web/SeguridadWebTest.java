@@ -1,6 +1,7 @@
 package bo.aportaya.garantia.web;
 
 import bo.aportaya.garantia.aplicacion.AdministradorDelGrupo;
+import bo.aportaya.garantia.aplicacion.ApelacionDelDescargo;
 import bo.aportaya.garantia.aplicacion.CU25DeclararIncumplimiento;
 import bo.aportaya.garantia.aplicacion.CU27RestringirDeudor;
 import bo.aportaya.garantia.aplicacion.CU66ReemplazarParticipante;
@@ -31,10 +32,16 @@ class SeguridadWebTest extends SabanaDeSeguridadWeb {
     private CU25DeclararIncumplimiento cu25DeclararIncumplimiento;
 
     @MockitoBean
+    private bo.aportaya.garantia.aplicacion.DeclararConLaObligacionDeSuDueno declarador;
+
+    @MockitoBean
     private ConsultarExpediente consultarExpediente;
 
     @MockitoBean
     private CU27RestringirDeudor cu27RestringirDeudor;
+
+    @MockitoBean
+    private ApelacionDelDescargo apelacionDelDescargo;
 
     @MockitoBean
     private AdministradorDelGrupo administradorDelGrupo;
@@ -47,6 +54,9 @@ class SeguridadWebTest extends SabanaDeSeguridadWeb {
 
     @MockitoBean
     private CU67DisolverGrupo cu67DisolverGrupo;
+
+    @MockitoBean
+    private bo.aportaya.garantia.aplicacion.CU67DisolverConCifrasDeSusDuenos cu67ConCifras;
 
     @MockitoBean
     private ConsultarRestriccion consultarRestriccion;

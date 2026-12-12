@@ -1,0 +1,76 @@
+{
+  "consumidor": "garantia",
+  "productor": "entregas",
+  "version": 1,
+  "estado": "VIGENTE en dev (dec8, decision de Pablo 2026-12-10, confirmada). Version 1 (aditiva). Consumidor: CifrasDeLosDuenosPorHttp (garantia). Productor: consultarRecibidoPorParticipante en entregas.yaml. Pruebas: CifrasDeLosDuenosPorHttpTest (garantia) y RecibidoDelGrupoPactoWebTest (entregas); la cuenta contra PostgreSQL real esta en CU67RecibidoDelGrupoTest.",
+  "descripcion": "Para disolver un grupo (CU-67), garantia pregunta a entregas lo RECIBIDO por cada participante: la entrega NETA (ya sin deducciones) de las entregas efectivamente entregadas (D23). Un bloque por moneda, importes como cadenas decimales exactas. Si entregas no responde, garantia no disuelve (AP-CU67-05, 503).",
+  "identidades": {
+    "SERVICIO_GARANTIA": "Authorization: Bearer <credencial de servicio de garantia, firmada por identidad>; cualquier otro rol recibe 403"
+  },
+  "interacciones": [
+    {
+      "id": "con-datos",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/entregas/grupos/f6700000-0000-4000-8000-000000000001/recibido-por-participante",
+        "identidad": "SERVICIO_GARANTIA",
+        "cabeceras": [
+          "Authorization",
+          "X-Request-Id"
+        ]
+      },
+      "respuesta": {
+        "estado": 200,
+        "ejemplo": {
+          "grupoId": "f6700000-0000-4000-8000-000000000001",
+          "porMoneda": [
+            {
+              "moneda": "BOB",
+              "total": "3900.00",
+              "porParticipante": [
+                {
+                  "participanteId": "f6700000-0000-4000-8000-0000000000a1",
+                  "recibido": "3900.00"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "sin-datos",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/entregas/grupos/f6700000-0000-4000-8000-000000000002/recibido-por-participante",
+        "identidad": "SERVICIO_GARANTIA",
+        "cabeceras": [
+          "Authorization",
+          "X-Request-Id"
+        ]
+      },
+      "respuesta": {
+        "estado": 200,
+        "ejemplo": {
+          "grupoId": "f6700000-0000-4000-8000-000000000002",
+          "porMoneda": []
+        }
+      }
+    },
+    {
+      "id": "otra-identidad",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/entregas/grupos/f6700000-0000-4000-8000-000000000001/recibido-por-participante",
+        "identidad": "SERVICIO_TRANSPARENCIA",
+        "cabeceras": [
+          "Authorization",
+          "X-Request-Id"
+        ]
+      },
+      "respuesta": {
+        "estado": 403
+      }
+    }
+  ]
+}

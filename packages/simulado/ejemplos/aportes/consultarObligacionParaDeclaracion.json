@@ -1,0 +1,59 @@
+{
+  "servicio": "aportes",
+  "operacion": "consultarObligacionParaDeclaracion",
+  "metodo": "get",
+  "ruta": "/aportes/obligaciones/{obligacionId}/para-declaracion",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "obligacionId": "1dbb9150-bcd5-4960-816e-8830da90aab0",
+        "grupoId": "9037ec3a-dc50-4d82-8c67-51b86c88a9bc",
+        "periodoId": "76f640c9-1794-4529-8162-35e08e8ab5f2",
+        "cupoId": "15ddfce6-e725-4bfa-82f8-e71cfd0318e0",
+        "participanteId": "1d54cbbb-4793-4a05-8ac7-21be64e8b5c0",
+        "saldoPendiente": "saldoPendiente",
+        "moneda": "BOB",
+        "diasMora": 0,
+        "estado": "estado"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "obligacionId": "1dbb9150-bcd5-4960-816e-8830da90aab0",
+        "grupoId": "9037ec3a-dc50-4d82-8c67-51b86c88a9bc",
+        "periodoId": "76f640c9-1794-4529-8162-35e08e8ab5f2",
+        "cupoId": "15ddfce6-e725-4bfa-82f8-e71cfd0318e0",
+        "participanteId": "1d54cbbb-4793-4a05-8ac7-21be64e8b5c0",
+        "saldoPendiente": "saldoPendiente",
+        "moneda": "BOB",
+        "diasMora": 0,
+        "estado": "estado"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "obligacionId": "1dbb9150-bcd5-4960-816e-8830da90aab0",
+        "grupoId": "9037ec3a-dc50-4d82-8c67-51b86c88a9bc",
+        "periodoId": "76f640c9-1794-4529-8162-35e08e8ab5f2",
+        "cupoId": "15ddfce6-e725-4bfa-82f8-e71cfd0318e0",
+        "participanteId": "1d54cbbb-4793-4a05-8ac7-21be64e8b5c0",
+        "saldoPendiente": "saldoPendiente",
+        "moneda": "BOB",
+        "diasMora": 0,
+        "estado": "estado"
+      }
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU25-01",
+        "mensaje": "Obligacion no vencida",
+        "detalle": {},
+        "trazaId": "traza-consultarObligacionParaDeclaracion-rechazo"
+      }
+    }
+  }
+}

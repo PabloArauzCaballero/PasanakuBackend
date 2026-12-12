@@ -283,9 +283,8 @@
           "costo_retiro": 0.0,
           "monto_neto": 900.0,
           "moneda": "BOB",
-          "estado": "EN_REVISION",
+          "estado": "AUTORIZADA",
           "mfa_verificado": true,
-          "requiere_doble_aprobacion": false,
           "ventana_enfriamiento_hasta": {
             "$sql": "now() + interval '18 hours'"
           },
@@ -305,7 +304,7 @@
     {
       "tabla": "evaluacion_antifraude",
       "conflicto": [],
-      "comentario": "Dos evaluaciones del motor: la del retiro que quedó en revisión y la de un aporte que pasó limpio. Guardar las reglas disparadas es lo que permite explicarle a la persona por qué se le frenó la operación.",
+      "comentario": "Dos evaluaciones del motor: la del retiro autorizado en enfriamiento y la de un aporte que pasó limpio. Guardar las reglas disparadas es lo que permite explicarle a la persona por qué se le frenó la operación.",
       "filas": [
         {
           "transaccion_id": null,

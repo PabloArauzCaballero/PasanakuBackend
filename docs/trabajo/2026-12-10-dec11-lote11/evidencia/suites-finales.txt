@@ -1,0 +1,12 @@
+# Suites completas de lo tocado (salida del runner, resumen por tarea; PostgreSQL 16 real en 5433 + Testcontainers)
+# ./gradlew --continue --no-parallel :servicios:identidad:{test,webTest,integrationTest,contractTest} :servicios:kyc:{test,webTest,integrationTest}
+#           :servicios:notificaciones:{test,webTest,integrationTest} :plataforma:comun-dominio:test :plataforma:comun-web:{test,webTest}
+identidad test            232 tests · 0 fallos · 0 omitidos
+identidad webTest         219 tests · 0 fallos · 0 omitidos
+identidad integrationTest 429 tests · 2 fallos (CU01Test.reintento y CU01Test.concurrencia: esperaban el 422 AP-CU01-03 del alta, que F1.L4.M13 retira a proposito)
+                          → se corrigieron para afirmar lo mismo que importaba (UN solo efecto, sin segunda cuenta ni documento reenviado a kyc): CU01Test 20/20 PASS
+identidad contractTest     22 tests · 0 fallos
+kyc test                   25 · kyc webTest 99 · kyc integrationTest 74: 0 fallos, 0 omitidos
+notificaciones test        93 · webTest 57 · integrationTest 186: 0 fallos, 0 omitidos
+comun-dominio test        108 · comun-web test 62 · comun-web webTest 74: 0 fallos, 0 omitidos
+# testBarrido: exit 0 (PII/credenciales en salidas, tamaño de archivo < 300 líneas, jerarquía)

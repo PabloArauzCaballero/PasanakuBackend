@@ -33,7 +33,30 @@ public final class CredencialDeServicioConfigurada {
             String telefono,
             String clave,
             String semilla) {
+        return de(servicio, prefijoDeVariables, identidad, timeout, tokenEmitido, telefono, clave, semilla, false);
+    }
+
+    /**
+     * F1.L2.M14: como {@link #de(String, String, URI, Duration, String, String, String, String)}, pero con
+     * {@code obligatoria} el servicio NO ARRANCA sin la cuenta de servicio completa (un token suelto vive minutos y no
+     * cuenta): es lo que se enciende en TEST y produccion con {@code aportaya.servicios.credencial-obligatoria=true}.
+     */
+    public static CredencialDeServicio de(
+            String servicio,
+            String prefijoDeVariables,
+            URI identidad,
+            Duration timeout,
+            String tokenEmitido,
+            String telefono,
+            String clave,
+            String semilla,
+            boolean obligatoria) {
         boolean hayCuenta = !telefono.isBlank() || !clave.isBlank() || !semilla.isBlank();
+        if (!hayCuenta && obligatoria) {
+            throw new IllegalStateException("El servicio " + servicio + " exige su cuenta de servicio: faltan "
+                    + prefijoDeVariables + "_SERVICIO_TELEFONO, " + prefijoDeVariables + "_SERVICIO_CLAVE y "
+                    + prefijoDeVariables + "_SERVICIO_TOTP_SEMILLA (aportaya.servicios.credencial-obligatoria=true).");
+        }
         if (!hayCuenta) {
             return CredencialDeServicio.fija(tokenEmitido);
         }

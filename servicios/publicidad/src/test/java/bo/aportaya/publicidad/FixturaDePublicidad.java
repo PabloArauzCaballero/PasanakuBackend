@@ -33,32 +33,17 @@ class FixturaDePublicidad {
     }
 
     /**
-     * Un organizador en el estado que se pida.
-     *
-     * <p>Vive en el esquema de otro servicio. La fixtura lo escribe porque
-     * {@code anunciante.organizador_id} tiene clave foranea contra el, y sin esa fila el
-     * alta de CU-110 no se puede probar. Queda declarado como hueco del carril.
+     * El usuario CREADOR de un grupo que anuncia (S2, D25): ya no hay organizador profesional, el anunciante tipo
+     * ORGANIZADOR se identifica por ese usuario ({@code anunciante.usuario_creador_id}, sin clave foranea: identidad es
+     * otro servicio). {@code estado} se conserva por compatibilidad de las pruebas y ya no se escribe en ningun lado.
      */
     UUID organizador(String estado) {
-        UUID id = UUID.randomUUID();
-        dsl.execute(
-                """
-                INSERT INTO organizador.organizador
-                    (id, usuario_id, estado, nivel, limite_grupos_simultaneos, limite_monto_administrado,
-                     grupos_activos, grupos_historicos, monto_administrado_actual, calificacion_promedio,
-                     indice_morosidad_cartera, fecha_postulacion, version)
-                VALUES (?, ?, ?, 'ESTANDAR', 5, 100000, 0, 0, 0, 0, 0, now(), 1)
-                """,
-                id,
-                usuario(),
-                estado);
-        return id;
+        return usuario();
     }
 
-    /** El usuario dueno de un organizador: el que R-PUB-05 no deja moderar. */
-    UUID usuarioDelOrganizador(UUID organizadorId) {
-        return dsl.fetchOne("SELECT usuario_id FROM organizador.organizador WHERE id = ?", organizadorId)
-                .get(0, UUID.class);
+    /** El usuario dueno del anunciante creador: es el mismo usuario creador (R-PUB-05 no lo deja moderar su pieza). */
+    UUID usuarioDelOrganizador(UUID usuarioCreadorId) {
+        return usuarioCreadorId;
     }
 
     UUID socio(String estado) {

@@ -1,0 +1,1 @@
+1 test passed (menu-de-usuario.spec.ts: aria-label "Cuenta: Operador")

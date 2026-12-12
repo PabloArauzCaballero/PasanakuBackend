@@ -8,28 +8,32 @@
       "estado": 201,
       "cuerpo": {
         "desafioId": "18531dc5-58f5-45fd-80a6-d8387148e3c2",
-        "expiraEn": "2026-01-15T10:30:00Z"
+        "expiraEn": "2026-01-15T10:30:00Z",
+        "tipoDeFactor": "TOTP"
       }
     },
     "vacio": {
       "estado": 201,
       "cuerpo": {
         "desafioId": "18531dc5-58f5-45fd-80a6-d8387148e3c2",
-        "expiraEn": "2026-01-15T10:30:00Z"
+        "expiraEn": "2026-01-15T10:30:00Z",
+        "tipoDeFactor": "TOTP"
       }
     },
     "adverso": {
       "estado": 201,
       "cuerpo": {
         "desafioId": "18531dc5-58f5-45fd-80a6-d8387148e3c2",
-        "expiraEn": "2026-01-15T10:30:00Z"
+        "expiraEn": "2026-01-15T10:30:00Z",
+        "tipoDeFactor": "TOTP"
       }
     },
     "aceptado": {
       "estado": 202,
       "cuerpo": {
         "desafioId": "18531dc5-58f5-45fd-80a6-d8387148e3c2",
-        "expiraEn": "2026-01-15T10:30:00Z"
+        "expiraEn": "2026-01-15T10:30:00Z",
+        "tipoDeFactor": "TOTP"
       }
     },
     "intermitente": {

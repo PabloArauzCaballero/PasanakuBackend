@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.entregas.CU18VerificacionPorOperadorTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-10T17:22:49.374Z" hostname="vm" time="1.968">
+  <properties/>
+  <testcase name="rechaza · P-25 · LIMITE · la evidencia ya usada para verificar la cuenta A no sirve otra vez (mismo jti)" classname="bo.aportaya.entregas.CU18VerificacionPorOperadorTest" time="0.324"/>
+  <testcase name="reintento · P-25 · LIMITE · el reintento con la misma clave devuelve la misma decision sin escribir ni gastar" classname="bo.aportaya.entregas.CU18VerificacionPorOperadorTest" time="0.254"/>
+  <testcase name="rechaza · P-25 · LIMITE · una cuenta ya decidida no se vuelve a decidir (AP-CU18-12), ni por otro operador" classname="bo.aportaya.entregas.CU18VerificacionPorOperadorTest" time="0.25"/>
+  <testcase name="rechaza · P-25 · LIMITE · la misma clave sobre otra cuenta es AP-CU18-14 y la otra cuenta no cambia" classname="bo.aportaya.entregas.CU18VerificacionPorOperadorTest" time="0.327"/>
+  <testcase name="Dada una cuenta destino PENDIENTE · Cuando un operador de backoffice que no es su titular la verifica con su segundo factor · Entonces la cuenta queda VERIFICADA con la referencia de esa decisión y no cobra hasta que pase el enfriamiento · Y la decisión queda en la bitácora y se anuncia sin datos de la cuenta" classname="bo.aportaya.entregas.CU18VerificacionPorOperadorTest" time="0.301"/>
+  <testcase name="Dada una cuenta destino PENDIENTE · Cuando un operador de backoffice que no es su titular la rechaza con su segundo factor · Entonces la cuenta queda RECHAZADA sin enfriamiento y la decisión queda en la bitácora" classname="bo.aportaya.entregas.CU18VerificacionPorOperadorTest" time="0.273"/>
+  <system-out><![CDATA[17:22:49.376 [Test worker] INFO bo.aportaya.entregas.aplicacion.ExigenciaDeStepUp -- Step-up de operadores obligatorio desde 2026-12-15T00:00Z (aportaya.step-up.operadores.exigido-desde)
+17:22:49.609 [Test worker] INFO bo.aportaya.entregas.aplicacion.ExigenciaDeStepUp -- Step-up de operadores obligatorio desde 2020-01-01T00:00Z (aportaya.step-up.operadores.exigido-desde)
+17:22:49.609 [Test worker] INFO bo.aportaya.entregas.aplicacion.ExigenciaDeStepUp -- Step-up de operadores obligatorio desde 2026-12-15T00:00Z (aportaya.step-up.operadores.exigido-desde)
+17:22:49.612 [Test worker] INFO bo.aportaya.entregas.aplicacion.ExigenciaDeStepUp -- Step-up de operadores obligatorio desde 2020-01-01T00:00Z (aportaya.step-up.operadores.exigido-desde)
+17:22:49.724 [Test worker] INFO bo.aportaya.entregas.aplicacion.CU18VerificarPorOperador -- CU-18 · P-25 cuenta destino decidida por operador: cuenta=5d488486-ed21-4c7e-baa8-34ffce5e19f3, decision=VERIFICADA, verificacion=3536bf32-dda2-4821-99ad-998998b36641, revisaA=null
+17:22:49.938 [Test worker] INFO bo.aportaya.entregas.aplicacion.ExigenciaDeStepUp -- Step-up de operadores obligatorio desde 2020-01-01T00:00Z (aportaya.step-up.operadores.exigido-desde)
+17:22:50.007 [Test worker] INFO bo.aportaya.entregas.aplicacion.CU18VerificarPorOperador -- CU-18 · P-25 cuenta destino decidida por operador: cuenta=3f9675f8-915c-4192-a744-d013bf05be43, decision=VERIFICADA, verificacion=36cc3027-8d3e-415b-b29b-64868bd73983, revisaA=null
+17:22:50.193 [Test worker] INFO bo.aportaya.entregas.aplicacion.ExigenciaDeStepUp -- Step-up de operadores obligatorio desde 2020-01-01T00:00Z (aportaya.step-up.operadores.exigido-desde)
+17:22:50.260 [Test worker] INFO bo.aportaya.entregas.aplicacion.CU18VerificarPorOperador -- CU-18 · P-25 cuenta destino decidida por operador: cuenta=95a46533-4aac-45b9-b1a9-94e5e8eeadba, decision=RECHAZADA, verificacion=d529e765-f68d-442b-9565-7bb89c051850, revisaA=null
+17:22:50.443 [Test worker] INFO bo.aportaya.entregas.aplicacion.ExigenciaDeStepUp -- Step-up de operadores obligatorio desde 2020-01-01T00:00Z (aportaya.step-up.operadores.exigido-desde)
+17:22:50.555 [Test worker] INFO bo.aportaya.entregas.aplicacion.CU18VerificarPorOperador -- CU-18 · P-25 cuenta destino decidida por operador: cuenta=d0c5bac4-afc5-4ce6-adda-bc8cd27c4e05, decision=VERIFICADA, verificacion=2c153f2d-7455-4c2b-91b8-c01e165e8b13, revisaA=null
+17:22:50.770 [Test worker] INFO bo.aportaya.entregas.aplicacion.ExigenciaDeStepUp -- Step-up de operadores obligatorio desde 2020-01-01T00:00Z (aportaya.step-up.operadores.exigido-desde)
+17:22:50.836 [Test worker] INFO bo.aportaya.entregas.aplicacion.CU18VerificarPorOperador -- CU-18 · P-25 cuenta destino decidida por operador: cuenta=7a888be3-24ca-4779-b205-ff0acb072112, decision=VERIFICADA, verificacion=d3a4eed3-143b-4b36-9d50-9df348d44b69, revisaA=null
+17:22:51.072 [Test worker] INFO bo.aportaya.entregas.aplicacion.ExigenciaDeStepUp -- Step-up de operadores obligatorio desde 2020-01-01T00:00Z (aportaya.step-up.operadores.exigido-desde)
+17:22:51.154 [Test worker] INFO bo.aportaya.entregas.aplicacion.CU18VerificarPorOperador -- CU-18 · P-25 cuenta destino decidida por operador: cuenta=69bcb065-2758-474e-83b1-c47fd51bfd37, decision=RECHAZADA, verificacion=fa346900-ce28-43e4-993c-456d4849c8b2, revisaA=null
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

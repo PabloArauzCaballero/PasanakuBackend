@@ -70,7 +70,7 @@ describe('ExplicadorDeVistaComponent', () => {
     fixture.detectChanges()
     expect(el.querySelector('.panel-detallado')).not.toBeNull()
 
-    await router.navigateByUrl('/operacion/retiros')
+    await router.navigateByUrl('/operacion/reclamos')
     fixture.detectChanges()
     expect(el.querySelector('.panel-detallado')).toBeNull()
   })

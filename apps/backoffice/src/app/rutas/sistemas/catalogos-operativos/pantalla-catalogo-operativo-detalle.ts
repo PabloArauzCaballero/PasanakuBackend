@@ -45,7 +45,7 @@ const estadoDe = (e: ElementoCatalogoOperativo) => (e.activo ? 'Activo' : 'Inact
       </ap-estado-de-pantalla>
 
       @if (recursoCatalogo.hasValue()) {
-        <ap-listado [titulo]="t.elementosTitulo" [columnas]="columnas" [listado]="listado" [carga]="carga()" ayudaDeBusqueda="Busca por código, nombre o descripción del elemento." [exportables]="exportables" nombreDeRegistros="elementos" [textoVacio]="t.vacioElementos" explicacionVacio="El catálogo todavía no tiene elementos cargados." (reintentar)="recursoElementos.reload()">
+        <ap-listado [exportable]="true" [titulo]="t.elementosTitulo" [columnas]="columnas" [listado]="listado" [carga]="carga()" ayudaDeBusqueda="Busca por código, nombre o descripción del elemento." [exportables]="exportables" nombreDeRegistros="elementos" [textoVacio]="t.vacioElementos" explicacionVacio="El catálogo todavía no tiene elementos cargados." (reintentar)="recursoElementos.reload()">
           <ng-template #celda let-e let-col="columna">
             @switch (col.clave) {
               @case ('codigo') { <code>{{ e.codigo }}</code> }

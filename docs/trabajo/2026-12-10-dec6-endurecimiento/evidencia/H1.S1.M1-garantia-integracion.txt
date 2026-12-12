@@ -1,0 +1,5 @@
+$ ./gradlew :servicios:garantia:integrationTest --tests "*CU29*"  -> BUILD SUCCESSFUL
+testsuite name="bo.aportaya.garantia.CU29AsientoDelFondoTest" tests="2" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.garantia.CU29RechazosTest" tests="9" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.garantia.CU29Test" tests="9" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.garantia.CU29TitularesTest" tests="4" skipped="0" failures="0" errors="0"

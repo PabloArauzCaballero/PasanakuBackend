@@ -1,5 +1,7 @@
 package bo.aportaya.transparencia.web;
 
+import bo.aportaya.plataforma.dominio.CodigoError;
+import bo.aportaya.plataforma.dominio.OperacionRetirada;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
@@ -234,13 +236,16 @@ public class ReputacionController extends RutasDeEtapas {
         return ResponseEntity.noContent().build();
     }
 
+    /**
+     * H3.S7.M1: la calificacion se calcula solo con hechos; no hay calificaciones entre personas. Se retira la
+     * publicacion (410) sin borrar lo ya guardado. El caso de uso queda sin ruta hasta que se contraiga.
+     */
+    @Deprecated
     @Override
     @Permiso("PARTICIPANTE")
     public ResponseEntity<SalidaResena> publicarResena(UUID idempotencyKey, EntradaResena cuerpo) {
-        Traza.marcarCasoDeUso("CU-76", cuerpo.getEvaluadoUsuarioId().toString());
-
-        var salida = cu76.publicar(MapeoDeReputacion.resena(cuerpo), sesion.actual());
-        return ResponseEntity.status(HttpStatus.CREATED).body(MapeoDeReputacion.resena(salida));
+        throw new OperacionRetirada(
+                CodigoError.de(76, 7), "Ya no hay calificaciones entre personas: la reputacion se calcula con hechos.");
     }
 
     @Override

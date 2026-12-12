@@ -55,6 +55,7 @@
 #   AP-CU76-04  AUTORRESENA          · nadie se resena a si mismo
 #   AP-CU76-05  CONTENIDO_RECHAZADO  · decision de moderacion invalida o ya tomada
 #   AP-CU76-06  PLAZO_VENCIDO        · vencio la ventana para resenar tras el cierre
+#   AP-CU76-07  RESENA_RETIRADA      · 410: ya no hay calificaciones entre personas; solo hechos (H3.S7.M1)
 #
 # CU-97 · Anticipar el riesgo con alertas tempranas
 #   AP-CU97-01  SIN_HISTORIAL        · se devuelve SIN_DATOS, no riesgo alto
@@ -414,9 +415,14 @@ paths:
   /reputacion/resenas:
     post:
       operationId: publicarResena               # CU-76
+      deprecated: true
       summary: Resenar a un participante
       description: >-
-        Solo resena quien convivio y una vez por autor, evaluado, grupo y dimension
+        RETIRADA (H3.S7.M1): la calificacion se calcula solo con hechos (pagos confirmados, ciclos completos,
+        expedientes firmes); no hay calificaciones entre personas. Responde 410 AP-CU76-07 sin efecto. Las resenas ya
+        guardadas no se borran ni alimentan ningun factor del puntaje.
+
+        Antes: solo resena quien convivio y una vez por autor, evaluado, grupo y dimension
         (R-REP-06). Se resena al cerrar el ciclo, no durante: resenar a quien todavia
         te debe plata convierte la resena en una herramienta de presion.
       parameters:
@@ -427,8 +433,11 @@ paths:
           application/json:
             schema: { $ref: '#/components/schemas/EntradaResena' }
       responses:
+        '410':
+          $ref: '#/components/responses/Retirada'
+          # AP-CU76-07
         '201':
-          description: Resena creada, PENDIENTE de moderacion
+          description: Resena creada, PENDIENTE de moderacion; ya no se responde, la operacion esta retirada
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaResena' }
@@ -721,6 +730,13 @@ components:
       schema: { type: string, format: uuid }
 
   responses:
+    Retirada:
+      description: >-
+        La operacion fue retirada del producto y ya no tiene efecto (410, no 404: existio y no hay que
+        reintentar). El codigo AP-CUnn-nn dice cual.
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problema' }
     ReglaDeNegocio:
       description: Una regla del dominio lo impide. El codigo AP-CUnn-nn dice cual.
       content:

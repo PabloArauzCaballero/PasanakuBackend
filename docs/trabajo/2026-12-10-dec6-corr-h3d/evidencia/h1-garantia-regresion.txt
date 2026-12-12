@@ -1,0 +1,11 @@
+Comando: ./gradlew :servicios:garantia:test :servicios:garantia:integrationTest :servicios:garantia:webTest :servicios:garantia:contractTest  -> BUILD SUCCESSFUL (rc 0)
+test: tests=85 skipped=0 fallos=0 errores=0
+integrationTest: tests=160 skipped=0 fallos=0 errores=0
+webTest: tests=76 skipped=0 fallos=0 errores=0
+contractTest: tests=6 skipped=0 fallos=0 errores=0
+
+<testsuite name="bo.aportaya.garantia.dominio.FirmezaTest" tests="7" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.garantia.CU27FirmezaTest" tests="6" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.garantia.CU27FirmezaTest" tests="6" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.garantia.CU25ApelacionTest" tests="9" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.garantia.web.ApelacionDelDescargoWebTest" tests="7" skipped="0" failures="0" errors="0"

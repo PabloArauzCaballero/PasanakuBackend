@@ -1,8 +1,8 @@
 {
   "consumidor": "identidad",
   "productor": "grupos",
-  "version": 1,
-  "descripcion": "Pacto dirigido por el consumidor (2026-10-21, perfil del integrante): antes de mostrar el telefono de una persona, identidad le pregunta a grupos si quien llama y esa persona son integrantes del mismo grupo (decision del dueno: solo el mismo grupo). El consumidor es el cliente REAL GruposPorHttp; el productor publica la operacion como consultarSiCompartenGrupo en grupos.yaml. La prueba del consumidor (GruposPorHttpPactoContratoTest (identidad)) usa este archivo contra un servidor HTTP del JDK y compara el archivo con el OpenAPI REAL de grupos. Toda respuesta que no sea un 200 con comparten=true se trata como NO: falla cerrado. NO existe todavia una prueba contra el proceso real de grupos.",
+  "version": 2,
+  "descripcion": "Pacto dirigido por el consumidor (2026-10-21, perfil del integrante): antes de mostrar el telefono de una persona, identidad le pregunta a grupos si quien llama y esa persona son integrantes del mismo grupo (decision del dueno: solo el mismo grupo). El consumidor es el cliente REAL GruposPorHttp; el productor publica la operacion como consultarSiCompartenGrupo en grupos.yaml. La prueba del consumidor (GruposPorHttpPactoContratoTest (identidad)) usa este archivo contra un servidor HTTP del JDK y compara el archivo con el OpenAPI REAL de grupos. Toda respuesta que no sea un 200 con comparten=true se trata como NO: falla cerrado. NO existe todavia una prueba contra el proceso real de grupos. Version 2 (F1.L4.M19, 2026-12-10, aditiva): la MISMA operacion la usa identidad para saber si quien emite una invitacion es integrante vigente del grupo al que invita: pregunta por si mismo (el usuario del path es el de la sesion) y solo un comparten=true deja emitir; cualquier otra respuesta, 403 en identidad.",
   "identidades": {
     "PARTICIPANTE": "Authorization: Bearer <token de quien pregunta>; el consumidor lo propaga tal cual y grupos toma de el a quien pregunta"
   },
@@ -40,6 +40,44 @@
           "comparten": false
         },
         "consecuencia": "identidad responde 403 y no muestra nada"
+      }
+    },
+    {
+      "id": "emisor-es-miembro",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/grupos/{grupo}/integrantes/{usuario}/comparte",
+        "identidad": "PARTICIPANTE",
+        "nota": "{usuario} es quien emite: el de la sesion"
+      },
+      "respuesta": {
+        "estado": 200,
+        "campos": [
+          "comparten"
+        ],
+        "ejemplo": {
+          "comparten": true
+        },
+        "consecuencia": "identidad emite la invitacion"
+      }
+    },
+    {
+      "id": "emisor-no-es-miembro",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/grupos/{grupo}/integrantes/{ajeno}/comparte",
+        "identidad": "PARTICIPANTE",
+        "nota": "{ajeno} hace de emisor que no pertenece al grupo"
+      },
+      "respuesta": {
+        "estado": 200,
+        "campos": [
+          "comparten"
+        ],
+        "ejemplo": {
+          "comparten": false
+        },
+        "consecuencia": "identidad responde 403 y no emite nada"
       }
     }
   ]

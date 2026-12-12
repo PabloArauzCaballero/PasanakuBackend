@@ -56,7 +56,8 @@ class CU69CicloRolRealTest extends BaseDeCU60 {
                 75,
                 transaccion,
                 new DobleDeCalificaciones(),
-                new CU137AsignarOrdenPorCalificacion(new Outbox("grupos"), new SorteoRepositorio(), Ids.seguros()));
+                new CU137AsignarOrdenPorCalificacion(new Outbox("grupos"), new SorteoRepositorio(), Ids.seguros()),
+                10);
         detalle = new ConsultarDetalleDelGrupo(new Datos(dsl));
         grupo = fixtura.grupoConformado(3);
         dsl.execute("UPDATE grupos.grupo SET estado = 'ABIERTO_A_INSCRIPCION' WHERE id = ?", grupo);

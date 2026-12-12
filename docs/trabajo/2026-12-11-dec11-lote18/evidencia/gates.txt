@@ -1,0 +1,58 @@
+$ python3 scripts/verificar_criterios.py
+casos de uso implementados y verificados: 127
+pendientes de implementar (7): CU-05 (identidad), CU-23 (garantia), CU-26 (garantia), CU-51 (aportes), CU-57 (nucleo-financiero), CU-60 (grupos), CU-62 (grupos)
+Sin divergencias entre la boveda y el codigo.
+exit=0
+$ python3 scripts/verificar_matriz_negativa.py
+publicidad           con= 50 huecos=  0
+tarifas              con= 10 huecos=  0
+transparencia        con= 12 huecos=  0
+TOTAL con=310 huecos=0
+exit=0
+$ python3 scripts/verificar_boveda.py
+  OK    · ninguna cifra desfasada en los planes 
+          cifras vigentes: 134 casos de uso · 380 tablas · 340 entidades · 230 restricciones · 66 ADR
+
+TODO OK
+exit=0
+$ python3 -I scripts/catalogo_de_datos.py --escribir
+444 tablas → docs/catalogo-de-datos.md y servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json
+exit=0
+$ python3 scripts/generar_catalogo_operaciones.py
+Total operaciones relevadas: 526
+Generado: /home/user/wt/apps/backoffice/src/app/rutas/sistemas/operaciones/dominio/operaciones.json
+Generado: /home/user/wt/apps/backoffice/src/app/rutas/sistemas/flujos/dominio/flujos.json
+Generado: /home/user/wt/servicios/auditoria/src/main/resources/catalogo/catalogo-operaciones.json
+exit=0
+$ python3 scripts/generar_postman.py
+AVISO · operaciones sin @Permiso hallado en el codigo:
+  identidad: abrirDesafioDeStepUp, verificarDesafioDeStepUp
+  cumplimiento: listarEventosDeRiesgo, listarIncidentesDeSeguridad, listarPruebasDeContinuidad, registrarPruebaDeContinuidad, listarActasDeComite, sesionarComite
+  transparencia: sellarBloque
+exit=0
+$ python3 scripts/generar_gateway.py --verificar
+exit=0
+$ python3 scripts/verificar_frontend.py web
+  OK    · ningún archivo de más de 200 líneas 
+  OK    · sin literal de diseño en @aportaya/ui 
+
+TODO OK
+exit=0
+$ python3 scripts/verificar_frontend.py backoffice
+  OK    · ningún archivo de más de 200 líneas 
+  OK    · sin literal de diseño en @aportaya/ui 
+
+1 FALLAS
+exit=0
+$ python3 scripts/verificar_frontend.py portal-socios
+  OK    · ningún archivo de más de 200 líneas 
+  OK    · sin literal de diseño en @aportaya/ui 
+
+TODO OK
+exit=0
+$ python3 scripts/verificar_frontend.py movil
+  OK    · el shell tiene dominio/cliente.dart
+  OK    · el shell tiene proveedores/sesion.dart
+
+TODO OK
+exit=0

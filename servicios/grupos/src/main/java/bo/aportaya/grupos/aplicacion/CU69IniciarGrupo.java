@@ -66,6 +66,7 @@ public class CU69IniciarGrupo {
     private final TransactionTemplate transaccion;
     private final CalificacionesParaOrden calificaciones;
     private final CU137AsignarOrdenPorCalificacion orden;
+    private final int maximoDeGruposDelPiloto;
 
     @SuppressWarnings("checkstyle:ParameterNumber")
     public CU69IniciarGrupo(
@@ -77,7 +78,8 @@ public class CU69IniciarGrupo {
             @Value("${aportaya.grupos.inicio.porcentaje}") int porcentaje,
             TransactionTemplate transaccion,
             CalificacionesParaOrden calificaciones,
-            CU137AsignarOrdenPorCalificacion orden) {
+            CU137AsignarOrdenPorCalificacion orden,
+            @Value("${aportaya.piloto.max-grupos-vivos}") int maximoDeGruposDelPiloto) {
         this.datos = datos;
         this.admision = admision;
         this.calendario = calendario;
@@ -87,6 +89,7 @@ public class CU69IniciarGrupo {
         this.transaccion = transaccion;
         this.calificaciones = calificaciones;
         this.orden = orden;
+        this.maximoDeGruposDelPiloto = maximoDeGruposDelPiloto;
     }
 
     /**
@@ -154,6 +157,13 @@ public class CU69IniciarGrupo {
                         CodigoError.de(69, 12), "Tu grupo todavia se esta abriendo para inscripciones.");
             }
             if (!InicioDelGrupo.ABIERTO.equals(estado)) throw GrupoAbierto.yaIniciado();
+            // H16.S1.M2 (supuesto A3 del plan dec6, a confirmar con Pablo): pausar el piloto (maximo 0) tambien frena
+            // la ACTIVACION. Iniciar un grupo es lo que genera sus cuotas y obligaciones: el alta ya esta cerrada
+            // (CU-20),
+            // asi que sin esto la pausa dejaria que siguieran naciendo obligaciones. Va despues del reintento por
+            // clave:
+            // quien ya inicio su grupo sigue viendo lo que paso. El grupo conserva su lugar y se inicia al reanudar.
+            LimiteDelPilotoDeGrupos.exigirNoPausado(maximoDeGruposDelPiloto);
 
             int cuposTotales = g.get("cupos_totales", Integer.class);
             int ocupados = contar(dsl, grupoId, "OCUPADO");

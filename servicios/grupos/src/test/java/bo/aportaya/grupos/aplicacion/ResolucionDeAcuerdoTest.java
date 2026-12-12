@@ -68,7 +68,7 @@ class ResolucionDeAcuerdoTest {
     private static Acuerdo en(String estado) {
         return new Acuerdo(
                 GRUPO,
-                "EXPULSION_PARTICIPANTE",
+                "DISOLUCION_ANTICIPADA",
                 estado,
                 new BigDecimal("0.50"),
                 Optional.empty(),
@@ -84,7 +84,14 @@ class ResolucionDeAcuerdoTest {
                 .thenReturn(true);
 
         assertThat(cu63.resolver(ACUERDO, ctx)).isEqualTo("APROBADO");
-        verify(outbox).emitir(any(), any());
+        // H3.S4.M5: el evento lleva el tipo con el nombre del CONTRATO (no el del modelo), para que garantia
+        // sepa que es una disolucion sin conocer el enum interno de grupos.
+        var evento = org.mockito.ArgumentCaptor.forClass(bo.aportaya.plataforma.mensajeria.EventoDominio.class);
+        verify(outbox).emitir(any(), evento.capture());
+        assertThat(evento.getValue().carga())
+                .containsEntry("tipo", "DISOLUCION")
+                .containsEntry("estado", "APROBADO")
+                .containsEntry("grupoId", GRUPO.toString());
     }
 
     @Test

@@ -46,7 +46,10 @@ class CU04StepUpAtadoTest {
                 org.mockito.Mockito.mock(bo.aportaya.plataforma.mensajeria.Outbox.class),
                 Duration.ofMinutes(5),
                 "aportaya-nucleo-financiero",
-                Duration.ofHours(24));
+                Duration.ofHours(24),
+                new DesafiosEnMemoria(),
+                bo.aportaya.plataforma.dominio.Reloj.delSistema(),
+                org.mockito.Mockito.mock(bo.aportaya.identidad.infraestructura.CorreoDeAccesoRepositorio.class));
         var ctx = ContextoSesion.de(
                 operador, "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
 

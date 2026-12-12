@@ -19,21 +19,6 @@ ALTER TABLE organizador.apelacion_sancion_org
   ADD CONSTRAINT fk_apelacion_sancion_org_sancion_organizador_id
   FOREIGN KEY (sancion_organizador_id) REFERENCES organizador.sancion_organizador (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
-ALTER TABLE organizador.capacitacion_organizador DROP CONSTRAINT IF EXISTS fk_capacitacion_organizador_organizador_id;
-ALTER TABLE organizador.capacitacion_organizador
-  ADD CONSTRAINT fk_capacitacion_organizador_organizador_id
-  FOREIGN KEY (organizador_id) REFERENCES organizador.organizador (id) ON DELETE RESTRICT ON UPDATE CASCADE;
-
-ALTER TABLE organizador.contrato_organizador DROP CONSTRAINT IF EXISTS fk_contrato_organizador_organizador_id;
-ALTER TABLE organizador.contrato_organizador
-  ADD CONSTRAINT fk_contrato_organizador_organizador_id
-  FOREIGN KEY (organizador_id) REFERENCES organizador.organizador (id) ON DELETE RESTRICT ON UPDATE CASCADE;
-
-ALTER TABLE organizador.contrato_organizador DROP CONSTRAINT IF EXISTS fk_contrato_organizador_token_firma_id;
-ALTER TABLE organizador.contrato_organizador
-  ADD CONSTRAINT fk_contrato_organizador_token_firma_id
-  FOREIGN KEY (token_firma_id) REFERENCES identidad.token_verificacion (id) ON DELETE SET NULL ON UPDATE CASCADE;
-
 ALTER TABLE organizador.ejecucion_tarea DROP CONSTRAINT IF EXISTS fk_ejecucion_tarea_tarea_id;
 ALTER TABLE organizador.ejecucion_tarea
   ADD CONSTRAINT fk_ejecucion_tarea_tarea_id
@@ -68,21 +53,6 @@ ALTER TABLE organizador.sancion_organizador DROP CONSTRAINT IF EXISTS fk_sancion
 ALTER TABLE organizador.sancion_organizador
   ADD CONSTRAINT fk_sancion_organizador_organizador_id
   FOREIGN KEY (organizador_id) REFERENCES organizador.organizador (id) ON DELETE RESTRICT ON UPDATE CASCADE;
-
-ALTER TABLE organizador.solicitud_organizador DROP CONSTRAINT IF EXISTS fk_solicitud_organizador_kyc_reforzado_id;
-ALTER TABLE organizador.solicitud_organizador
-  ADD CONSTRAINT fk_solicitud_organizador_kyc_reforzado_id
-  FOREIGN KEY (kyc_reforzado_id) REFERENCES organizador.diligencia_reforzada_comprobada (id) ON DELETE SET NULL ON UPDATE CASCADE;
-
-ALTER TABLE organizador.solicitud_organizador DROP CONSTRAINT IF EXISTS fk_solicitud_organizador_revisada_por;
-ALTER TABLE organizador.solicitud_organizador
-  ADD CONSTRAINT fk_solicitud_organizador_revisada_por
-  FOREIGN KEY (revisada_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
-
-ALTER TABLE organizador.solicitud_organizador DROP CONSTRAINT IF EXISTS fk_solicitud_organizador_usuario_id;
-ALTER TABLE organizador.solicitud_organizador
-  ADD CONSTRAINT fk_solicitud_organizador_usuario_id
-  FOREIGN KEY (usuario_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 ALTER TABLE organizador.tarea_automatizada DROP CONSTRAINT IF EXISTS fk_tarea_automatizada_grupo_id;
 ALTER TABLE organizador.tarea_automatizada

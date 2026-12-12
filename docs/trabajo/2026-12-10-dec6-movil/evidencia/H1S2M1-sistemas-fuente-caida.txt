@@ -1,0 +1,6 @@
+## INVÁLIDO: Prometheus REAL apagado (docker stop prom-local)
+-> 200 (0.0s) {'fuenteDisponible': False, 'endpoints': []}
+## AUTORIZACIÓN NEGATIVA
+sin token -> 401 
+participante -> 403 AP-SEG-01
+(prom-local vuelto a levantar)

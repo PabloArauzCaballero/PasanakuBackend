@@ -1,0 +1,80 @@
+<testsuite name="bo.aportaya.kyc.CUDocumentosDelAltaTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-10T23:29:24.784Z" hostname="vm" time="0.422">
+  CASO invalido: el indice UNIQUE rechaza el duplicado aunque el lugar sea nulo (pasaporte)
+  CASO disponibilidad: libre, ocupado por otro, y la cuenta que se retoma no choca con su propio documento
+  CASO limite: el reintento con el mismo documento devuelve la misma verificacion y no escribe nada nuevo
+  CASO invalido: quien ya tiene expediente no abre otro con un documento distinto (AP-CU01-12)
+  CASO correcto: el documento del alta abre UNA verificacion BASICO EN_REVISION, con su aviso, tal como llego
+  CASO invalido: el documento de OTRA persona es AP-CU01-03 campo documento y no se escribe nada
+  CASO F1.L4.M13 · disponibilidad con titular: el ocupado dice quien lo tiene, el libre y el propio no
+<testsuite name="bo.aportaya.kyc.CUEvidenciaInmutableTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-10T23:29:25.208Z" hostname="vm" time="1.117">
+  CASO [1] estado=APROBADA
+  CASO [2] estado=RECHAZADA
+  CASO [3] estado=VENCIDA
+  CASO Dado alguien sin expediente · Cuando se sube una foto · Entonces sigue el mensaje de siempre, no el de «ya resuelto»
+  CASO Dada una verificacion APROBADA o en curso · Cuando se intenta una recaptura · Entonces VERIFICACION_YA_INICIADA (AP-CU01-12): no se abre otra
+  CASO Dada una verificacion RECHAZADA · Cuando la persona recaptura · Entonces se abre una verificacion NUEVA, las fotos nuevas son de ella y la rechazada conserva las suyas in
+  CASO Dado un expediente sin decision · Cuando se sube la misma cara dos veces · Entonces son DOS filas de evidencia (append-only) y el puntero vigente es la ultima
+  CASO [1] estado=PENDIENTE
+  CASO [2] estado=EN_REVISION
+  CASO Dada una foto ya guardada · Cuando alguien intenta un UPDATE o un DELETE directo sobre foto_expediente · Entonces el trigger append-only lo bloquea
+<testsuite name="bo.aportaya.kyc.web.KycControllerWebTest" tests="15" skipped="0" failures="0" errors="0" timestamp="2026-12-10T23:28:43.258Z" hostname="vm" time="5.48">
+  CASO rechaza: sin token es 401 (operacion 0)
+  CASO rechaza: sin token es 401 (operacion 1)
+  CASO rechaza: sin token es 401 (operacion 2)
+  CASO rechaza: sin token es 401 (operacion 3)
+  CASO disponibilidad: un hash que no es SHA-256 hex es 400 y no llega al caso de uso
+  CASO disponibilidad: identidad pregunta por el hash y recibe solo si/no
+  CASO rechaza: cualquier sesion que no sea SERVICIO_IDENTIDAD es 403 (operacion 0)
+  CASO rechaza: cualquier sesion que no sea SERVICIO_IDENTIDAD es 403 (operacion 1)
+  CASO rechaza: cualquier sesion que no sea SERVICIO_IDENTIDAD es 403 (operacion 2)
+  CASO rechaza: cualquier sesion que no sea SERVICIO_IDENTIDAD es 403 (operacion 3)
+  CASO borrador: devuelve el borrador vigente y el documento sin numero; el correo viaja en el cuerpo
+  CASO borrador: sin borrador ni documento la respuesta es un objeto vacio, no un 404
+  CASO disponibilidad: libre trae titularId nulo
+  CASO borrador: eliminar es 204, tambien cuando no habia nada
+  CASO alta: 201 cuando abre la verificacion, 200 con la misma en el reintento, 422 AP-CU01-03 si es de otro
+<testsuite name="bo.aportaya.kyc.web.UsuariosSubirDocumentoWebTest" tests="19" skipped="0" failures="0" errors="0" timestamp="2026-12-10T23:28:50.764Z" hostname="vm" time="0.184">
+  CASO rechaza: un token firmado con otra clave (forjado) no sirve
+  CASO rechaza: otra persona que conoce el UUID, con SU token, no escribe en el expediente ajeno
+  CASO la propia sesion del titular tambien puede completar su expediente
+  CASO el titular con sesión puede completar su fecha de documento
+  CASO rechaza: un token vencido no sirve, ni siquiera para su titular
+  CASO rechaza: el token de alta no es una sesion y no abre ninguna otra ruta
+  CASO F1.L4.M20 · una foto sobre un expediente ya resuelto responde 409 AP-CU01-08, no 422
+  CASO el token de alta de SU expediente permite subir la foto de esa misma persona
+  CASO rechaza: token mal formado «x»
+  CASO rechaza: token mal formado «.»
+  CASO rechaza: token mal formado «123.»
+  CASO rechaza: token mal formado «.abc»
+  CASO rechaza: token mal formado «no-es-un-numero.abc»
+  CASO rechaza: token mal formado «9999999999.00»
+  CASO rechaza: token mal formado «1.2.3.4»
+  CASO rechaza: sin token y sin sesion no hay escritura (el UUID en la ruta no autoriza nada)
+  CASO rechaza: el 403 es IDENTICO exista o no el usuario de la ruta (no revela existencia)
+  CASO rechaza: con la sesion de OTRA persona tampoco se escribe en el expediente del titular
+  CASO una sesión de otra persona no puede modificar la fecha del expediente
+<testsuite name="lo que el cliente mando mal es 4xx, y nunca 500" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-10T23:30:14.009Z" hostname="vm" time="0.279">
+  CASO 405: el verbo no aplica a esa ruta — no es 404 ni 500
+  CASO 400: JSON corrupto — el parser no puede ser un fallo del servidor
+  CASO 400: un parametro de consulta que viola su restriccion NO es un 500
+  CASO 400: un identificador de ruta que no es un identificador
+  CASO el parametro que SI cumple la restriccion pasa
+  CASO 400: falta la cabecera obligatoria — Idempotency-Key olvidada NO es un 500
+  CASO 400: cuerpo vacio
+  CASO 415: el cuerpo tiene que ser application/json
+  CASO 400: la cabecera obligatoria con un valor que no es del tipo declarado
+  CASO 400: falta un parametro obligatorio
+  CASO 400: el contrato rechaza los campos invalidos Y los nombra
+<testsuite name="lo que decide el dominio" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-10T23:30:13.872Z" hostname="vm" time="0.135">
+  CASO 410: una operacion retirada sale con su codigo, no como regla de negocio ni como 500
+  CASO 422: un invariante del dominio sale como AP-DOM-01
+  CASO 409: misma clave de idempotencia con otro cuerpo — IdempotenciaConflicto, no 422 ni 200 (H1.S1.M4)
+  CASO 409: un conflicto de estado sale con su AP-CU&lt;NN&gt;-&lt;nn&gt; y su detalle, no como 422 ni como 500
+  CASO 409: una restriccion del catalogo sale traducida a su R-XXX-nn
+  CASO 422: una regla de negocio sale con su AP-CU&lt;NN&gt;-&lt;nn&gt; y su detalle accionable
+  CASO 500: una restriccion que el catalogo NO conoce no se disfraza de mensaje amable
+  CASO 503: un servicio que no contesta sale con su codigo y Retry-After, no como 422 ni como 500
+  CASO 409: reserva de idempotencia sin respuesta final todavia — IdempotenciaEnProceso
+<testsuite name="bo.aportaya.plataforma.web.errores.ManejadorGlobalDeErroresWebTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-10T23:30:13.792Z" hostname="vm
+  CASO 500: el fallo no previsto sale con la traza y NADA mas
+  CASO 404: una ruta que no existe responde con el mismo cuerpo que todo lo demas

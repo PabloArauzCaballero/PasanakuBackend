@@ -71,7 +71,7 @@ class CU112RechazosTest extends EscenarioDeCampana {
         UUID piezaId = pieza();
 
         // Quien sube no se autoaprueba. El caso de uso lo dice con nombre propio...
-        var dueno = contextoDe(fixtura.usuarioDelOrganizador(organizadorId));
+        var dueno = contextoDe(duenoDelAnuncianteId);
         assertThatThrownBy(() -> transaccion.execute(
                         t -> moderacionCU.moderar(new EntradaRevision(piezaId, "APROBADA", null), dueno)))
                 .satisfies(e -> assertThat(raizDe(e)).contains("R-PUB-05"));
@@ -107,7 +107,7 @@ class CU112RechazosTest extends EscenarioDeCampana {
         // origen, no de fondo: R-SEG-04 es la regla general del sistema y esta es su
         // forma en publicidad.
         UUID piezaId = pieza();
-        var dueno = contextoDe(fixtura.usuarioDelOrganizador(organizadorId));
+        var dueno = contextoDe(duenoDelAnuncianteId);
 
         assertThat(rechazaLaBase(
                         """

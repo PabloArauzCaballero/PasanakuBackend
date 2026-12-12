@@ -51,7 +51,7 @@ const limite = (a: Anunciante) => (a.limiteGastoMensual ? `${a.limiteGastoMensua
         </div>
       }
       @if (creado()) { <ap-alerta tono="ok">{{ t.creado }}</ap-alerta> }
-      <ap-listado [titulo]="t.titulo" [columnas]="columnas" [listado]="listado" [carga]="lotes.carga()" [identidad]="porId" [exportables]="exportables" nombreDeRegistros="anunciantes" [ayudaDeBusqueda]="t.ayudaBusqueda" [textoVacio]="t.sinAnunciantes" [explicacionVacio]="t.explicacionVacio" (reintentar)="lotes.recargar()">
+      <ap-listado [exportable]="true" [titulo]="t.titulo" [columnas]="columnas" [listado]="listado" [carga]="lotes.carga()" [identidad]="porId" [exportables]="exportables" nombreDeRegistros="anunciantes" [ayudaDeBusqueda]="t.ayudaBusqueda" [textoVacio]="t.sinAnunciantes" [explicacionVacio]="t.explicacionVacio" (reintentar)="lotes.recargar()">
         <ap-barra-de-lotes accionesDeListado [hayMas]="lotes.hayMas()" [cargando]="lotes.cargandoMas()" [error]="lotes.errorDeMas()" (cargarMas)="lotes.cargarMas()" />
         <ng-template #celda let-a let-columna="columna">
           @switch (columna.clave) {

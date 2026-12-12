@@ -12,7 +12,6 @@ import { ListadoDeDatos } from '@aportaya/ui/listado/listado'
 import type { Columna } from '@aportaya/ui/tabla-de-datos/tabla-de-datos'
 import type { ExpedienteEnRevision } from 'clientes/angular/kyc'
 import { ExplicadorDeVista } from '../../../nucleo/explicador-de-vista'
-import { Exportador } from '../../../nucleo/exportador'
 import { cargaDe } from '../../sistemas/compartido/carga'
 import { expedientesEnEstado, POR_DECIDIR, recortar, tonoDelExpediente, vencimientoDe } from '../dominio/cu02-expedientes'
 import { documentoEnPalabras, estadoEnPalabras, fotosCompletas, fotosEnNumeros, OPCIONES_DE_ESTADO, tiempoEnCola, vencimientoEnPalabras } from '../dominio/cu02-presentacion'
@@ -64,7 +63,7 @@ const EXPORTABLES: ColumnaExportable<ExpedienteEnRevision>[] = [
     <section class="pantalla">
       <ap-cabecera-de-pagina eyebrow="Cumplimiento · CU-02" [titulo]="t.titulo" [descripcion]="t.descripcion" />
       <ap-barra-de-filtros data-tutorial-id="cumplimiento-filtros" etiqueta="Filtros de expedientes" [etiquetaDeBusqueda]="t.buscar" [ayudaDeBusqueda]="t.ayudaBusqueda" [busqueda]="listado.busqueda()" [selectores]="selectores()" textoLimpiar="Limpiar filtros" (busquedaChange)="listado.buscar($event)" (selectorChange)="alFiltrar($event)" (limpiar)="limpiar()" />
-      <ap-listado data-tutorial-id="cumplimiento-cola" [titulo]="t.titulo" [columnas]="COLUMNAS" [listado]="listado" [carga]="carga()" [conFiltros]="false" [identidad]="porId" [exportable]="exportador.puedeExportar('expedientes-de-identidad')" nombreDeExportacion="expedientes de identidad" [exportables]="EXPORTABLES" nombreDeRegistros="expedientes" [textoVacio]="vacio()" [explicacionVacio]="t.explicacionVacio" textoAcciones="Acción" (reintentar)="cola.reload()">
+      <ap-listado data-tutorial-id="cumplimiento-cola" [titulo]="t.titulo" [columnas]="COLUMNAS" [listado]="listado" [carga]="carga()" [conFiltros]="false" [identidad]="porId" nombreDeExportacion="expedientes de identidad" [exportables]="EXPORTABLES" nombreDeRegistros="expedientes" [textoVacio]="vacio()" [explicacionVacio]="t.explicacionVacio" textoAcciones="Acción" (reintentar)="cola.reload()">
         <ng-template #celda let-e let-columna="columna">
           @switch (columna.clave) {
             @case ('nombreCompleto') {
@@ -107,8 +106,6 @@ const EXPORTABLES: ColumnaExportable<ExpedienteEnRevision>[] = [
   `,
 })
 export class PantallaDeExpedientes {
-  /** Datos de identidad sin enmascarar: la descarga en el navegador solo con `exportar:expedientes-de-identidad` (regla 90.2). */
-  protected readonly exportador = inject(Exportador)
   constructor() {
     inject(ExplicadorDeVista).fijar(textosVerificaciones.notaDeVista)
   }

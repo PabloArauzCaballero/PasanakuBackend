@@ -1,0 +1,61 @@
+{
+  "consumidor": "transparencia",
+  "productor": "garantia",
+  "version": 1,
+  "estado": "VIGENTE desde dec9-lote1 (2026-12-10, H3.S7.M3), a confirmar con Pablo. Version 1 (aditiva: ruta nueva, no cambia ningun contrato existente). Consumidor: PeriodosDelCicloPorHttp (transparencia). Productor: consultarAtrasosDelGrupo en garantia.yaml. Pruebas: PeriodosDelCicloPorHttpTest (transparencia), AtrasosDelGrupoPactoWebTest (garantia); la lectura contra PostgreSQL real esta en CU74AtrasosDelGrupoTest.",
+  "descripcion": "Para otorgar «Grupo perfecto» (CU-74), transparencia pregunta a garantia en que quedo cada atraso de aporte del grupo, DEDUCIDO de los hechos del expediente con la regla de firmeza (regla 91.4): EN_PROCESO (descargo o apelacion en curso o con plazo), FIRME, A_FAVOR_DE_LA_PERSONA (anulado, descargo o apelacion aceptados) o CERRADO_CON_ATRASO (subsanado, castigado o prescrito). Solo identificadores de obligacion y una etiqueta. Una obligacion tardia SIN expediente no figura: transparencia la trata como atraso firme (supuesto a confirmar con Pablo). Si garantia no responde, transparencia no otorga ni descarta nada (AP-CU74-90, 503, reintentable).",
+  "identidades": {
+    "SERVICIO_TRANSPARENCIA": "Authorization: Bearer <credencial de servicio de transparencia, firmada por identidad>; cualquier otro rol recibe 403"
+  },
+  "interacciones": [
+    {
+      "id": "con-datos",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/incumplimientos/grupos/f7400000-0000-4000-8000-000000000001/atrasos",
+        "identidad": "SERVICIO_TRANSPARENCIA",
+        "cabeceras": ["Authorization", "X-Request-Id"]
+      },
+      "respuesta": {
+        "estado": 200,
+        "ejemplo": {
+          "grupoId": "f7400000-0000-4000-8000-000000000001",
+          "atrasos": [
+            { "obligacionId": "f7400000-0000-4000-8000-0000000000b2", "resolucion": "A_FAVOR_DE_LA_PERSONA" },
+            { "obligacionId": "f7400000-0000-4000-8000-0000000000b5", "resolucion": "EN_PROCESO" },
+            { "obligacionId": "f7400000-0000-4000-8000-0000000000b6", "resolucion": "FIRME" },
+            { "obligacionId": "f7400000-0000-4000-8000-0000000000b7", "resolucion": "CERRADO_CON_ATRASO" }
+          ]
+        }
+      }
+    },
+    {
+      "id": "sin-datos",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/incumplimientos/grupos/f7400000-0000-4000-8000-000000000002/atrasos",
+        "identidad": "SERVICIO_TRANSPARENCIA",
+        "cabeceras": ["Authorization", "X-Request-Id"]
+      },
+      "respuesta": {
+        "estado": 200,
+        "ejemplo": {
+          "grupoId": "f7400000-0000-4000-8000-000000000002",
+          "atrasos": []
+        }
+      }
+    },
+    {
+      "id": "otra-identidad",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/incumplimientos/grupos/f7400000-0000-4000-8000-000000000001/atrasos",
+        "identidad": "SERVICIO_GARANTIA",
+        "cabeceras": ["Authorization", "X-Request-Id"]
+      },
+      "respuesta": {
+        "estado": 403
+      }
+    }
+  ]
+}

@@ -176,7 +176,7 @@ class CU137FallosYPrivacidadTest extends BaseDeCU137 {
         var apagada = new bo.aportaya.grupos.infraestructura.clientes.CalificacionesPorHttp(
                 org.springframework.web.client.RestClient.builder(),
                 "http://127.0.0.1:" + puerto,
-                bo.aportaya.grupos.infraestructura.clientes.ConfiguracionDeCircuito.porOmision(),
+                bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito.porOmision(),
                 bo.aportaya.plataforma.web.clientes.CredencialDeServicio.fija("token-de-servicio-grupos"),
                 60);
         var conApagada = new bo.aportaya.grupos.aplicacion.CU69IniciarGrupo(
@@ -191,7 +191,8 @@ class CU137FallosYPrivacidadTest extends BaseDeCU137 {
                 new bo.aportaya.grupos.aplicacion.CU137AsignarOrdenPorCalificacion(
                         new bo.aportaya.plataforma.mensajeria.Outbox("grupos"),
                         new bo.aportaya.grupos.infraestructura.SorteoRepositorio(),
-                        bo.aportaya.plataforma.dominio.Ids.seguros()));
+                        bo.aportaya.plataforma.dominio.Ids.seguros()),
+                10);
         UUID clave = UUID.randomUUID();
         Map<String, Object> antes = grupo(grupo);
         long desde = System.nanoTime();

@@ -1,0 +1,8 @@
+scripts/catalogo_de_datos.py --escribir rc=0
+scripts/generar_catalogo_operaciones.py rc=0
+scripts/generar_postman.py rc=0
+gateway rc=0
+Sin divergencias entre la boveda y el codigo.
+matriz rc=0
+TODO OK
+ddl rc=0

@@ -59,6 +59,20 @@ final class SobreDeEvento {
         return cuerpo.get(campo).asText();
     }
 
+    /** Los elementos de un campo-lista; vacio si el evento no lo trae (eventos anteriores al campo). */
+    java.util.List<JsonNode> lista(String campo) {
+        JsonNode nodo = cuerpo.get(campo);
+        if (nodo == null || nodo.isNull()) {
+            return java.util.List.of();
+        }
+        if (!nodo.isArray()) {
+            throw new IllegalArgumentException("El campo " + campo + " no es una lista");
+        }
+        var elementos = new java.util.ArrayList<JsonNode>(nodo.size());
+        nodo.forEach(elementos::add);
+        return elementos;
+    }
+
     private String cabecera(String nombre) {
         Header h = registro.headers().lastHeader(nombre);
         if (h == null || h.value() == null) {

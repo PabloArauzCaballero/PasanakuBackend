@@ -5,7 +5,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.garantia.dominio.SolvenciaDelFondo.Estado;
 import bo.aportaya.garantia.dominio.puertos.SaldoDelFondoEnElMayor;
-import bo.aportaya.garantia.infraestructura.ParametrosDelModeloA;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
 import java.util.Optional;
@@ -13,8 +12,6 @@ import java.util.UUID;
 import java.util.function.Supplier;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.context.config.ConfigDataEnvironmentPostProcessor;
-import org.springframework.boot.test.context.runner.ApplicationContextRunner;
 
 /**
  * F3.S3.M7 · metrica de solvencia del fondo con alerta. El mayor es un DOBLE declarado (regla 65, puerto
@@ -33,15 +30,8 @@ class EvaluarSolvenciaDelFondoTest {
 
     private static void conMayor(
             Supplier<Optional<Dinero>> respuesta, java.util.function.Consumer<EvaluarSolvenciaDelFondo> prueba) {
-        new ApplicationContextRunner()
-                .withUserConfiguration(ParametrosDelModeloA.class, EvaluarSolvenciaDelFondo.class)
-                .withBean(SaldoDelFondoEnElMayor.class, () -> (g, m) -> respuesta.get())
-                .withPropertyValues("aportaya.modelo-a.habilitado=true")
-                .withInitializer(c -> {
-                    c.getEnvironment().setActiveProfiles("modelo-a-sintetico");
-                    ConfigDataEnvironmentPostProcessor.applyTo(c.getEnvironment());
-                })
-                .run(ctx -> prueba.accept(ctx.getBean(EvaluarSolvenciaDelFondo.class)));
+        prueba.accept(new EvaluarSolvenciaDelFondo(
+                (g, m) -> respuesta.get(), bo.aportaya.garantia.ParametrosSinteticos.parametros()));
     }
 
     @Test
@@ -90,19 +80,24 @@ class EvaluarSolvenciaDelFondoTest {
     @Test
     @DisplayName("invalido: un umbral en PORCENTAJE no se adivina (DECISION_REQUIRED) y se rechaza")
     void umbralEnPorcentaje() {
-        new ApplicationContextRunner()
-                .withUserConfiguration(ParametrosDelModeloA.class, EvaluarSolvenciaDelFondo.class)
-                .withBean(SaldoDelFondoEnElMayor.class, () -> (g, m) -> Optional.of(bob("1000.00")))
-                .withPropertyValues(
-                        "aportaya.modelo-a.habilitado=true",
-                        "aportaya.modelo-a.parametros.umbral-de-solvencia.unidad=PORCENTAJE")
-                .withInitializer(c -> {
-                    c.getEnvironment().setActiveProfiles("modelo-a-sintetico");
-                    ConfigDataEnvironmentPostProcessor.applyTo(c.getEnvironment());
-                })
-                .run(ctx -> assertThatThrownBy(() ->
-                                ctx.getBean(EvaluarSolvenciaDelFondo.class).evaluar(GRUPO))
-                        .isInstanceOf(IllegalStateException.class)
-                        .hasMessageContaining("DECISION_REQUIRED"));
+        // El registro devuelve el umbral SIN moneda: un porcentaje (la unidad del catalogo).
+        var registro = bo.aportaya.garantia.ParametrosSinteticos.registro()
+                .reemplazar("UMBRAL_DE_SOLVENCIA_DEL_FONDO", null, "20.00", null);
+        var evaluar = new EvaluarSolvenciaDelFondo(
+                (g, m) -> Optional.of(bob("1000.00")), bo.aportaya.garantia.ParametrosSinteticos.parametros(registro));
+        assertThatThrownBy(() -> evaluar.evaluar(GRUPO))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessageContaining("DECISION_REQUIRED");
+    }
+
+    @Test
+    @DisplayName("invalido: el umbral sin cargar en el registro falla cerrado nombrando el parametro")
+    void umbralSinCargar() {
+        var registro = bo.aportaya.garantia.ParametrosSinteticos.registro().sin("UMBRAL_DE_SOLVENCIA_DEL_FONDO");
+        var evaluar = new EvaluarSolvenciaDelFondo(
+                (g, m) -> Optional.of(bob("1000.00")), bo.aportaya.garantia.ParametrosSinteticos.parametros(registro));
+        assertThatThrownBy(() -> evaluar.evaluar(GRUPO))
+                .isInstanceOf(bo.aportaya.garantia.dominio.puertos.RegistroDeParametros.ParametroSinCargar.class)
+                .hasMessageContaining("UMBRAL_DE_SOLVENCIA_DEL_FONDO");
     }
 }

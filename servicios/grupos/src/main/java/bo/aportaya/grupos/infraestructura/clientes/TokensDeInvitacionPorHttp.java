@@ -4,6 +4,7 @@ import bo.aportaya.grupos.dominio.puertos.HechosDeOtrosServicios.ConsumoInvitaci
 import bo.aportaya.grupos.dominio.puertos.HechosDeOtrosServicios.TokenInvitacion;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.web.clientes.ClienteConCircuito;
 import bo.aportaya.plataforma.web.clientes.ClienteDeServicio;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;

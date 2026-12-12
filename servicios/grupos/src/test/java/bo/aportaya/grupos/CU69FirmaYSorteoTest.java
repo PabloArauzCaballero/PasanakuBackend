@@ -157,7 +157,8 @@ class CU69FirmaYSorteoTest extends BaseDeCU60 {
                 new CU137AsignarOrdenPorCalificacion(
                         new Outbox("grupos"),
                         new bo.aportaya.grupos.infraestructura.SorteoRepositorio(),
-                        bo.aportaya.plataforma.dominio.Ids.seguros()));
+                        bo.aportaya.plataforma.dominio.Ids.seguros()),
+                10);
 
         transaccion.execute(e -> inicio.iniciar(
                 grupo,

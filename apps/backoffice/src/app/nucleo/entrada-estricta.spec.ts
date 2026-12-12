@@ -14,7 +14,6 @@ import { crearCobro } from '../rutas/contabilidad/dominio/cu104-cobros'
 import { crearDepreciacion } from '../rutas/contabilidad/dominio/cu105-activos'
 import { crearGeneracion } from '../rutas/contabilidad/dominio/cu106-estados-financieros'
 import { crearResolver } from '../rutas/admisiones/dominio/cu68-admision'
-import { crearAprobarRetiro } from '../rutas/operacion/retiros/dominio/cu11-aprobacion-de-retiro'
 import { GATEWAY } from './gateway'
 
 /**
@@ -23,7 +22,7 @@ import { GATEWAY } from './gateway'
  * cliente generado— y los valida contra el esquema de petición del contrato real (`packages/simulado/generado`, derivado de los OpenAPI).
  *
  * Los literales de entrada son los mismos que las pruebas de cada pantalla fijan con `toEqual` sobre `request.body` (ficha de cobro, ficha de
- * factura, formulario de resolución y la pantalla de retiros): la cadena es «la pantalla produce este cuerpo» (su prueba) + «este cuerpo
+ * factura, formulario de resolución): la cadena es «la pantalla produce este cuerpo» (su prueba) + «este cuerpo
  * cumple el contrato» (esta). Las operaciones de publicidad e identidad usan tipos del cliente generado (`clientes/angular/*`), cuyo
  * chequeo de propiedades de más lo hace el compilador.
  *
@@ -147,16 +146,7 @@ describe('entrada estricta · los cuerpos de la capa de dominio cumplen el contr
     expect(errores('grupos', 'post', '/grupos/solicitudes/{solicitudId}/resoluciones', c)).toEqual([])
   })
 
-  it('nucleo-financiero · aprobación de retiro: { desenlace } y { desenlace, motivo }', async () => {
-    const aprobar = TestBed.runInInjectionContext(() => crearAprobarRetiro())
-    for (const entrada of [{ desenlace: 'AUTORIZADA' as const }, { desenlace: 'RECHAZADA' as const, motivo: 'Titular no coincide.' }]) {
-      const c = await cuerpoDe('/billetera/retiros/o1/aprobacion', () => firstValueFrom(aprobar('o1', entrada)))
-      expect(errores('nucleo-financiero', 'post', '/billetera/retiros/{ordenId}/aprobacion', c)).toEqual([])
-    }
-  })
-
   it('el validador detecta un campo de más (la prueba no es vacía)', () => {
-    expect(errores('nucleo-financiero', 'post', '/billetera/retiros/{ordenId}/aprobacion', { desenlace: 'AUTORIZADA', ordenId: 'x' })).not.toEqual([])
     expect(errores('erp', 'post', '/erp/periodos/{periodoId}/cierre', { glosa: 'x', periodoId: 'p1' })).not.toEqual([])
   })
 })

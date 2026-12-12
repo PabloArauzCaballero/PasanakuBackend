@@ -7,12 +7,20 @@
     "cerradaPor": {
       "type": "string"
     },
+    "disolucionId": {
+      "type": "string"
+    },
+    "grupoId": {
+      "type": "string"
+    },
     "momento": {
       "type": "string"
     }
   },
   "required": [
     "cerradaPor",
+    "disolucionId",
+    "grupoId",
     "momento"
   ],
   "additionalProperties": false

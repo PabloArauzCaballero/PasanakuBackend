@@ -55,8 +55,9 @@ final class MapeoDePublicidad {
     static CU110AltaDeAnunciante.EntradaAnunciante anunciante(EntradaAnunciante cuerpo) {
         return new CU110AltaDeAnunciante.EntradaAnunciante(
                 cuerpo.getTipo().getValue(),
-                cuerpo.getOrganizadorId(),
+                cuerpo.getUsuarioCreadorId(),
                 cuerpo.getSocioComercialId(),
+                cuerpo.getUsuarioId(),
                 cuerpo.getRazonSocialFacturacion(),
                 cuerpo.getLimiteGastoMensual() == null ? null : new BigDecimal(cuerpo.getLimiteGastoMensual()),
                 cuerpo.getMoneda().getValue());

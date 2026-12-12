@@ -5,12 +5,12 @@ DO $siembra$
 BEGIN
   IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
     INSERT INTO usuario (codigo_publico, nombres, apellidos, telefono_e164, correo, fecha_nacimiento, estado, nivel_kyc, idioma, zona_horaria, fecha_registro) VALUES
-      ('USRV05001', 'Raquel', 'Suárez Heredia', '+59179050001', 'aceballos.v05950@volumen.pasanaku.test', '1994-07-28', 'ACTIVO', 'COMPLETO', 'es-BO', 'America/La_Paz', (now() - interval '125 days')),
-      ('USRV05002', 'Mónica', 'Altamirano Ontiveros', '+59179050002', 'isabel.v05983@volumen.pasanaku.test', '1992-03-04', 'ACTIVO', 'INTERMEDIO', 'es-BO', 'America/La_Paz', (now() - interval '125 days')),
-      ('USRV05003', 'Aurora', 'Santillán Saldivar', '+59179050003', 'lcasanova.v05391@volumen.pasanaku.test', '1988-07-09', 'ACTIVO', 'INTERMEDIO', 'es-BO', 'America/La_Paz', (now() - interval '125 days')),
-      ('USRV05004', 'Irma', 'Calderón Archuleta', '+59179050004', 'catalinacard.v05341@volumen.pasanaku.test', '2002-10-15', 'ACTIVO', 'BASICO', 'es-BO', 'America/La_Paz', (now() - interval '125 days')),
-      ('USRV05005', 'Rosa', 'Aranda Benavides', '+59179050005', 'delgadosalva.v05181@volumen.pasanaku.test', '1977-01-04', 'ACTIVO', 'COMPLETO', 'es-BO', 'America/La_Paz', (now() - interval '125 days')),
-      ('USRV05006', 'Rosalia', 'Sepúlveda Robles', '+59179050006', 'godoyfelipe.v05313@volumen.pasanaku.test', '1993-08-16', 'ACTIVO', 'INTERMEDIO', 'es-BO', 'America/La_Paz', (now() - interval '125 days'))
+      ('USRV05001', 'Raquel', 'Suárez Heredia', '+59179050001', 'aceballos.v05950@volumen.pasanaku.test', '1994-08-05', 'ACTIVO', 'COMPLETO', 'es-BO', 'America/La_Paz', (now() - interval '125 days')),
+      ('USRV05002', 'Mónica', 'Altamirano Ontiveros', '+59179050002', 'isabel.v05983@volumen.pasanaku.test', '1992-03-12', 'ACTIVO', 'INTERMEDIO', 'es-BO', 'America/La_Paz', (now() - interval '125 days')),
+      ('USRV05003', 'Aurora', 'Santillán Saldivar', '+59179050003', 'lcasanova.v05391@volumen.pasanaku.test', '1988-07-17', 'ACTIVO', 'INTERMEDIO', 'es-BO', 'America/La_Paz', (now() - interval '125 days')),
+      ('USRV05004', 'Irma', 'Calderón Archuleta', '+59179050004', 'catalinacard.v05341@volumen.pasanaku.test', '2002-10-23', 'ACTIVO', 'BASICO', 'es-BO', 'America/La_Paz', (now() - interval '125 days')),
+      ('USRV05005', 'Rosa', 'Aranda Benavides', '+59179050005', 'delgadosalva.v05181@volumen.pasanaku.test', '1977-01-12', 'ACTIVO', 'COMPLETO', 'es-BO', 'America/La_Paz', (now() - interval '125 days')),
+      ('USRV05006', 'Rosalia', 'Sepúlveda Robles', '+59179050006', 'godoyfelipe.v05313@volumen.pasanaku.test', '1993-08-24', 'ACTIVO', 'INTERMEDIO', 'es-BO', 'America/La_Paz', (now() - interval '125 days'))
     ON CONFLICT (codigo_publico) DO NOTHING;
   END IF;
 END $siembra$;
@@ -166,37 +166,6 @@ BEGIN
   END IF;
 END $siembra$;
 
--- Sin capacitación vigente no hay habilitación: los dos módulos del nivel ESTANDAR (archivo mínimo 17, HAB_ESTANDAR_CAPACITACION).
-DO $siembra$
-BEGIN
-  IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
-    INSERT INTO capacitacion_organizador (organizador_id, modulo, completada_en, puntaje_evaluacion, aprobada, vigente_hasta) VALUES
-      ((SELECT id FROM organizador WHERE usuario_id = (SELECT id FROM usuario WHERE codigo_publico = 'USRV05001')), 'Reglas del pasanaku y responsabilidades del organizador', (now() - interval '125 days') - interval '70 days', 92.0, TRUE, (current_date + interval '170 days')),
-      ((SELECT id FROM organizador WHERE usuario_id = (SELECT id FROM usuario WHERE codigo_publico = 'USRV05001')), 'Manejo de mora, cobranza y trato al participante', (now() - interval '125 days') - interval '68 days', 88.0, TRUE, (current_date + interval '172 days'))
-    ON CONFLICT DO NOTHING;
-  END IF;
-END $siembra$;
-
--- Token de firma consumido. La restricción ck_contrato_org_firma exige que un contrato firmado apunte al token con el que se firmó: la firma tiene que poder probarse.
-DO $siembra$
-BEGIN
-  IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
-    INSERT INTO token_verificacion (usuario_id, politica_id, tipo_token, proposito, hash_token, algoritmo_hash, canal_entrega, destino_enmascarado, estado, emitido_en, expira_en, enviado_en, consumido_en, intentos_fallidos, max_intentos, reenvios, ip_origen, agente_usuario, correlation_id, clave_idempotencia, uso_unico, url_destino) VALUES
-      ((SELECT id FROM usuario WHERE codigo_publico = 'USRV05001'), (SELECT id FROM politica_token WHERE proposito = 'FIRMA_REGLAMENTO' ORDER BY vigente_desde DESC LIMIT 1), 'ENLACE', 'FIRMA_REGLAMENTO', encode(digest('v05-firma-contrato-organizador', 'sha256'), 'hex'), 'SHA-256', 'CORREO', 'd***1@pasanaku.test', 'CONSUMIDO', (now() - interval '125 days') - interval '60 days', (now() - interval '125 days') - interval '57 days', (now() - interval '125 days') - interval '60 days', (now() - interval '125 days') - interval '60 days', 0, 5, 0, '190.129.0.11', 'AportaYa/1.0 (Android 14)', gen_random_uuid(), 'v05-token-firma-contrato-org-001', TRUE, 'https://pasanaku.bo/firma/contrato-organizador')
-    ON CONFLICT DO NOTHING;
-  END IF;
-END $siembra$;
-
--- R-ORG-02: sin este contrato firmado y vigente, fn_org_validar_contrato_grupo() rechaza la creación del grupo. Es la primera restricción que se topa quien intente sembrar un grupo sin habilitar al organizador.
-DO $siembra$
-BEGIN
-  IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
-    INSERT INTO contrato_organizador (organizador_id, version, contenido_hash, obligaciones, causales_rescision, firmado_en, token_firma_id, vigente_desde, vigente_hasta, rescindido_en, motivo_rescision) VALUES
-      ((SELECT id FROM organizador WHERE usuario_id = (SELECT id FROM usuario WHERE codigo_publico = 'USRV05001')), 'v1', encode(digest('contrato-organizador-v1-v05', 'sha256'), 'hex'), 'Administrar el grupo sin custodiar dinero ni cobrar por fuera de la plataforma; convocar y registrar las decisiones del grupo; gestionar la mora dentro de la estrategia de cobranza vigente; no ocupar más de un cupo propio.', 'Cobro de dinero por fuera de la plataforma; sanción firme por incumplimiento del organizador; índice de morosidad de cartera superior al umbral por dos períodos consecutivos; inactividad mayor a 180 días.', (now() - interval '125 days') - interval '60 days', (SELECT id FROM token_verificacion WHERE clave_idempotencia = 'v05-token-firma-contrato-org-001'), (current_date + interval '-185 days'), NULL, NULL, NULL)
-    ON CONFLICT DO NOTHING;
-  END IF;
-END $siembra$;
-
 DO $siembra$
 BEGIN
   IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
@@ -283,13 +252,13 @@ END $siembra$;
 DO $siembra$
 BEGIN
   IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
-    INSERT INTO periodo (grupo_id, numero, fecha_inicio, fecha_limite_pago, fecha_fin_gracia, fecha_entrega_prevista, estado, monto_objetivo, monto_recaudado, cupos_morosos) VALUES
-      ((SELECT id FROM grupo WHERE codigo_publico = 'GRP-V05-01'), 1, (current_date + interval '-170 days'), (current_date + interval '-160 days'), (current_date + interval '-157 days'), (current_date + interval '-155 days'), 'LIQUIDADO', 3000, 3000, 0),
-      ((SELECT id FROM grupo WHERE codigo_publico = 'GRP-V05-01'), 2, (current_date + interval '-140 days'), (current_date + interval '-133 days'), (current_date + interval '-130 days'), (current_date + interval '-123 days'), 'ABIERTO', 3000, 3000, 1),
-      ((SELECT id FROM grupo WHERE codigo_publico = 'GRP-V05-01'), 3, (current_date + interval '-110 days'), (current_date + interval '-100 days'), (current_date + interval '-97 days'), (current_date + interval '-95 days'), 'PROGRAMADO', 3000, 0, 0),
-      ((SELECT id FROM grupo WHERE codigo_publico = 'GRP-V05-01'), 4, (current_date + interval '-80 days'), (current_date + interval '-70 days'), (current_date + interval '-67 days'), (current_date + interval '-65 days'), 'PROGRAMADO', 3000, 0, 0),
-      ((SELECT id FROM grupo WHERE codigo_publico = 'GRP-V05-01'), 5, (current_date + interval '-50 days'), (current_date + interval '-40 days'), (current_date + interval '-37 days'), (current_date + interval '-35 days'), 'PROGRAMADO', 3000, 0, 0),
-      ((SELECT id FROM grupo WHERE codigo_publico = 'GRP-V05-01'), 6, (current_date + interval '-20 days'), (current_date + interval '-10 days'), (current_date + interval '-7 days'), (current_date + interval '-5 days'), 'PROGRAMADO', 3000, 0, 0)
+    INSERT INTO periodo (grupo_id, numero, fecha_inicio, fecha_limite_pago, fecha_fin_gracia, fecha_entrega_prevista, estado, monto_objetivo, cupos_morosos) VALUES
+      ((SELECT id FROM grupo WHERE codigo_publico = 'GRP-V05-01'), 1, (current_date + interval '-170 days'), (current_date + interval '-160 days'), (current_date + interval '-157 days'), (current_date + interval '-155 days'), 'LIQUIDADO', 3000, 0),
+      ((SELECT id FROM grupo WHERE codigo_publico = 'GRP-V05-01'), 2, (current_date + interval '-140 days'), (current_date + interval '-133 days'), (current_date + interval '-130 days'), (current_date + interval '-123 days'), 'ABIERTO', 3000, 1),
+      ((SELECT id FROM grupo WHERE codigo_publico = 'GRP-V05-01'), 3, (current_date + interval '-110 days'), (current_date + interval '-100 days'), (current_date + interval '-97 days'), (current_date + interval '-95 days'), 'PROGRAMADO', 3000, 0),
+      ((SELECT id FROM grupo WHERE codigo_publico = 'GRP-V05-01'), 4, (current_date + interval '-80 days'), (current_date + interval '-70 days'), (current_date + interval '-67 days'), (current_date + interval '-65 days'), 'PROGRAMADO', 3000, 0),
+      ((SELECT id FROM grupo WHERE codigo_publico = 'GRP-V05-01'), 5, (current_date + interval '-50 days'), (current_date + interval '-40 days'), (current_date + interval '-37 days'), (current_date + interval '-35 days'), 'PROGRAMADO', 3000, 0),
+      ((SELECT id FROM grupo WHERE codigo_publico = 'GRP-V05-01'), 6, (current_date + interval '-20 days'), (current_date + interval '-10 days'), (current_date + interval '-7 days'), (current_date + interval '-5 days'), 'PROGRAMADO', 3000, 0)
     ON CONFLICT DO NOTHING;
   END IF;
 END $siembra$;
@@ -368,20 +337,11 @@ BEGIN
   END IF;
 END $siembra$;
 
--- SINTETICO y SOLO DEV: valores sin procedencia que antes sembraba minimos/02 (regla 97.4.1, F3.L2.M14). Existe solo porque fondo_garantia.politica_cobertura_id es NOT NULL; se va con la contraccion de politica_cobertura (DECISION_REQUIRED de Pablo). Ningun codigo lee sus umbrales: la cobertura manual se retiro (F1.L2.M02).
-DO $$
-BEGIN
-  IF NOT EXISTS (SELECT 1 FROM politica_cobertura) THEN
-  INSERT INTO politica_cobertura (porcentaje_constitucion, dias_mora_para_activar, porcentaje_maximo_cobertura_por_aporte, tope_cobertura_por_participante, tope_cobertura_por_periodo, max_coberturas_por_participante, requiere_aprobacion_manual_desde, plazo_recuperacion_dias, tasa_recargo_recuperacion, vigente_desde) VALUES
-    (5.0, 5, 100.0, 3000.0, 10000.0, 3, 2000.0, 90, 1.5, (now() - interval '125 days'));
-  END IF;
-END $$;
-
 DO $siembra$
 BEGIN
   IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
-    INSERT INTO fondo_garantia (ambito, grupo_id, politica_cobertura_id, cuenta_contable_id, moneda, saldo_disponible, saldo_comprometido, total_aportado, total_cubierto, total_recuperado, estado, total_castigado, version) VALUES
-      ('POR_GRUPO', (SELECT id FROM grupo WHERE codigo_publico = 'GRP-V05-01'), (SELECT id FROM politica_cobertura LIMIT 1), (SELECT id FROM cuenta_contable WHERE codigo = '2.1.03'), 'BOB', 0, 0, 0, 0, 0, 'ACTIVO', 0, 0)
+    INSERT INTO fondo_garantia (ambito, grupo_id, cuenta_contable_id, moneda, saldo_disponible, saldo_comprometido, total_aportado, total_cubierto, total_recuperado, estado, total_castigado, version) VALUES
+      ('POR_GRUPO', (SELECT id FROM grupo WHERE codigo_publico = 'GRP-V05-01'), (SELECT id FROM cuenta_contable WHERE codigo = '2.1.03'), 'BOB', 0, 0, 0, 0, 0, 'ACTIVO', 0, 0)
     ON CONFLICT DO NOTHING;
   END IF;
 END $siembra$;
@@ -813,8 +773,7 @@ BEGIN
       ((SELECT id FROM proveedor_pago WHERE codigo = 'QR_INTEROP'), 'pago.acreditado', '{"referencia": "BCO-P2-02-V05", "monto": 500.0, "moneda": "BOB", "orden": "AP-P2-02-V05", "estado": "APROBADO"}'::jsonb, 'hmac-v05-02', TRUE, (now() - interval '125 days') - interval '12 days', (now() - interval '125 days') - interval '12 days', 1, 'PROCESADO', 'v05-webhook-p2-02', NULL, (SELECT id FROM pago WHERE clave_idempotencia = 'v05-pago-p2-02')),
       ((SELECT id FROM proveedor_pago WHERE codigo = 'QR_INTEROP'), 'pago.acreditado', '{"referencia": "BCO-P2-03-V05", "monto": 500.0, "moneda": "BOB", "orden": "AP-P2-03-V05", "estado": "APROBADO"}'::jsonb, 'hmac-v05-03', TRUE, (now() - interval '125 days') - interval '11 days', (now() - interval '125 days') - interval '11 days', 1, 'PROCESADO', 'v05-webhook-p2-03', NULL, (SELECT id FROM pago WHERE clave_idempotencia = 'v05-pago-p2-03')),
       ((SELECT id FROM proveedor_pago WHERE codigo = 'QR_INTEROP'), 'pago.acreditado', '{"referencia": "BCO-P2-05-V05", "monto": 500.0, "moneda": "BOB", "orden": "AP-P2-05-V05", "estado": "APROBADO"}'::jsonb, 'hmac-v05-05', TRUE, (now() - interval '125 days') - interval '13 days', (now() - interval '125 days') - interval '13 days', 1, 'PROCESADO', 'v05-webhook-p2-05', NULL, (SELECT id FROM pago WHERE clave_idempotencia = 'v05-pago-p2-05')),
-      ((SELECT id FROM proveedor_pago WHERE codigo = 'QR_INTEROP'), 'pago.acreditado', '{"referencia": "BCO-P2-06-V05", "monto": 500.0, "moneda": "BOB", "orden": "AP-P2-06-V05", "estado": "APROBADO"}'::jsonb, 'hmac-v05-06', TRUE, (now() - interval '125 days') - interval '10 days', (now() - interval '125 days') - interval '10 days', 1, 'PROCESADO', 'v05-webhook-p2-06', NULL, (SELECT id FROM pago WHERE clave_idempotencia = 'v05-pago-p2-06'))
-    ON CONFLICT (proveedor_id, clave_idempotencia) DO NOTHING;
+      ((SELECT id FROM proveedor_pago WHERE codigo = 'QR_INTEROP'), 'pago.acreditado', '{"referencia": "BCO-P2-06-V05", "monto": 500.0, "moneda": "BOB", "orden": "AP-P2-06-V05", "estado": "APROBADO"}'::jsonb, 'hmac-v05-06', TRUE, (now() - interval '125 days') - interval '10 days', (now() - interval '125 days') - interval '10 days', 1, 'PROCESADO', 'v05-webhook-p2-06', NULL, (SELECT id FROM pago WHERE clave_idempotencia = 'v05-pago-p2-06'));
   END IF;
 END $siembra$;
 
@@ -1179,14 +1138,24 @@ BEGIN
   END IF;
 END $siembra$;
 
--- Cuentas de destino verificadas por microdepósito. `ck_cuenta_bancaria_sin_claro` rechaza cualquier fila cuyo enmascarado contenga 9 dígitos seguidos o cuyo hash no mida 64 caracteres. `version_llave` dice con qué versión de la llave maestra se cifró el dato: rotar la llave es cifrar de nuevo y subir el número, no perder el acceso a lo viejo.
+-- Cuentas de destino verificadas por microdepósito (datos de v05stración SINTÉTICOS; `verificacion_ref` es una referencia ficticia del verificador, R10-14: sin ella la base no acepta VERIFICADA). `ck_cuenta_bancaria_sin_claro` rechaza cualquier fila cuyo enmascarado contenga 9 dígitos seguidos o cuyo hash no mida 64 caracteres. `version_llave` dice con qué versión de la llave maestra se cifró el dato: rotar la llave es cifrar de nuevo y subir el número, no perder el acceso a lo viejo.
 DO $siembra$
 BEGIN
   IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
-    INSERT INTO cuenta_bancaria_beneficiario (usuario_id, tipo_cuenta, entidad_financiera, numero_cuenta_cifrado, hash_numero_cuenta, numero_enmascarado, titular_nombre, titular_documento, moneda, es_principal, estado_verificacion, metodo_verificacion, verificada_en, bloqueada_hasta, version_llave) VALUES
-      ((SELECT id FROM usuario WHERE codigo_publico = 'USRV05001'), 'AHORRO', 'BANCO DEMO S.A.', 'enc:v1:v05-cuenta-01', encode(digest('cuenta-beneficiario-01', 'sha256'), 'hex'), '****4001-V05', 'María Elena Quispe Mamani', '8050001', 'BOB', TRUE, 'VERIFICADA', 'MICRODEPOSITO', (now() - interval '125 days') - interval '40 days', NULL, 1),
-      ((SELECT id FROM usuario WHERE codigo_publico = 'USRV05005'), 'AHORRO', 'BANCO DEMO S.A.', 'enc:v1:v05-cuenta-05', encode(digest('cuenta-beneficiario-05', 'sha256'), 'hex'), '****4005', 'Rosa Condori Apaza', '9000005', 'BOB', TRUE, 'VERIFICADA', 'MICRODEPOSITO', (now() - interval '125 days') - interval '38 days', NULL, 1),
-      ((SELECT id FROM usuario WHERE codigo_publico = 'USRV05002'), 'CORRIENTE', 'BANCO DEMO S.A.', 'enc:v1:v05-cuenta-02', encode(digest('cuenta-beneficiario-02', 'sha256'), 'hex'), '****4002', 'Juan Carlos Rojas Vargas', '9000002', 'BOB', TRUE, 'PENDIENTE', NULL, NULL, NULL, 1)
+    INSERT INTO cuenta_bancaria_beneficiario (usuario_id, tipo_cuenta, entidad_financiera, numero_cuenta_cifrado, hash_numero_cuenta, numero_enmascarado, titular_nombre, titular_documento, moneda, es_principal, estado_verificacion, metodo_verificacion, verificada_en, verificacion_ref, bloqueada_hasta, version_llave) VALUES
+      ((SELECT id FROM usuario WHERE codigo_publico = 'USRV05001'), 'AHORRO', 'BANCO DEMO S.A.', 'enc:v1:v05-cuenta-01', encode(digest('cuenta-beneficiario-01', 'sha256'), 'hex'), '****4001-V05', 'María Elena Quispe Mamani', '8050001', 'BOB', TRUE, 'VERIFICADA', 'MICRODEPOSITO', (now() - interval '125 days') - interval '40 days', 'V05-SINTETICO-VERIFICADOR-01', NULL, 1),
+      ((SELECT id FROM usuario WHERE codigo_publico = 'USRV05005'), 'AHORRO', 'BANCO DEMO S.A.', 'enc:v1:v05-cuenta-05', encode(digest('cuenta-beneficiario-05', 'sha256'), 'hex'), '****4005', 'Rosa Condori Apaza', '9000005', 'BOB', TRUE, 'VERIFICADA', 'MICRODEPOSITO', (now() - interval '125 days') - interval '38 days', 'V05-SINTETICO-VERIFICADOR-05', NULL, 1),
+      ((SELECT id FROM usuario WHERE codigo_publico = 'USRV05002'), 'CORRIENTE', 'BANCO DEMO S.A.', 'enc:v1:v05-cuenta-02', encode(digest('cuenta-beneficiario-02', 'sha256'), 'hex'), '****4002', 'Juan Carlos Rojas Vargas', '9000002', 'BOB', TRUE, 'PENDIENTE', NULL, NULL, NULL, NULL, 1)
+    ON CONFLICT DO NOTHING;
+  END IF;
+END $siembra$;
+
+-- Réplica en entregas del turno que publica grupos (pacto turnos-asignados v2), con el usuario del titular: sin ella la base no sabe a quién se le paga y R-DES-02 (R10-01) rechaza la orden. El titular sale del participante del grupo, el mismo dato que publicaría grupos. Datos de v05stración SINTÉTICOS.
+DO $siembra$
+BEGIN
+  IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
+    INSERT INTO turno_del_grupo (turno_id, grupo_id, periodo_id, cupo_id, titular_participante_id, titular_usuario_id) VALUES
+      ((SELECT e.turno_id FROM entrega_fondo e JOIN periodo pe ON pe.id = e.periodo_id JOIN grupo g ON g.id = e.grupo_id WHERE g.codigo_publico = 'GRP-V05-01' AND pe.numero = 1), (SELECT e.grupo_id FROM entrega_fondo e JOIN periodo pe ON pe.id = e.periodo_id JOIN grupo g ON g.id = e.grupo_id WHERE g.codigo_publico = 'GRP-V05-01' AND pe.numero = 1), (SELECT e.periodo_id FROM entrega_fondo e JOIN periodo pe ON pe.id = e.periodo_id JOIN grupo g ON g.id = e.grupo_id WHERE g.codigo_publico = 'GRP-V05-01' AND pe.numero = 1), (SELECT e.cupo_id FROM entrega_fondo e JOIN periodo pe ON pe.id = e.periodo_id JOIN grupo g ON g.id = e.grupo_id WHERE g.codigo_publico = 'GRP-V05-01' AND pe.numero = 1), (SELECT e.beneficiario_participante_id FROM entrega_fondo e JOIN periodo pe ON pe.id = e.periodo_id JOIN grupo g ON g.id = e.grupo_id WHERE g.codigo_publico = 'GRP-V05-01' AND pe.numero = 1), (SELECT p.usuario_id FROM participante p WHERE p.id = (SELECT e.beneficiario_participante_id FROM entrega_fondo e JOIN periodo pe ON pe.id = e.periodo_id JOIN grupo g ON g.id = e.grupo_id WHERE g.codigo_publico = 'GRP-V05-01' AND pe.numero = 1)))
     ON CONFLICT DO NOTHING;
   END IF;
 END $siembra$;
@@ -1236,13 +1205,13 @@ END $siembra$;
 DO $siembra$
 BEGIN
   IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
-    INSERT INTO orden_retiro (cuenta_billetera_id, instrumento_destino_id, retencion_id, transaccion_id, aprobada_por, proveedor_id, monto_solicitado, costo_retiro, monto_neto, moneda, estado, mfa_verificado, requiere_doble_aprobacion, ventana_enfriamiento_hasta, referencia_proveedor, clave_idempotencia, solicitada_en, pagada_en, solicitada_por) VALUES
-      ((SELECT id FROM cuenta_billetera WHERE numero_cuenta = 'BOB-V050005'), (SELECT id FROM instrumento_fondeo WHERE hash_identificador = encode(digest('v05-instrumento-05', 'sha256'), 'hex')), (SELECT id FROM retencion_saldo WHERE cuenta_billetera_id = (SELECT id FROM cuenta_billetera WHERE numero_cuenta = 'BOB-V050005') AND estado = 'VIGENTE'), NULL, NULL, (SELECT id FROM proveedor_pago WHERE codigo = 'ACH_INTERBANCARIA'), 900.0, 0.0, 900.0, 'BOB', 'EN_REVISION', TRUE, FALSE, (now() - interval '125 days') + interval '18 hours', NULL, 'v05-retiro-05', (now() - interval '125 days') - interval '6 hours', NULL, (SELECT id FROM usuario WHERE codigo_publico = 'USRV05005'))
+    INSERT INTO orden_retiro (cuenta_billetera_id, instrumento_destino_id, retencion_id, transaccion_id, aprobada_por, proveedor_id, monto_solicitado, costo_retiro, monto_neto, moneda, estado, mfa_verificado, ventana_enfriamiento_hasta, referencia_proveedor, clave_idempotencia, solicitada_en, pagada_en, solicitada_por) VALUES
+      ((SELECT id FROM cuenta_billetera WHERE numero_cuenta = 'BOB-V050005'), (SELECT id FROM instrumento_fondeo WHERE hash_identificador = encode(digest('v05-instrumento-05', 'sha256'), 'hex')), (SELECT id FROM retencion_saldo WHERE cuenta_billetera_id = (SELECT id FROM cuenta_billetera WHERE numero_cuenta = 'BOB-V050005') AND estado = 'VIGENTE'), NULL, NULL, (SELECT id FROM proveedor_pago WHERE codigo = 'ACH_INTERBANCARIA'), 900.0, 0.0, 900.0, 'BOB', 'AUTORIZADA', TRUE, (now() - interval '125 days') + interval '18 hours', NULL, 'v05-retiro-05', (now() - interval '125 days') - interval '6 hours', NULL, (SELECT id FROM usuario WHERE codigo_publico = 'USRV05005'))
     ON CONFLICT DO NOTHING;
   END IF;
 END $siembra$;
 
--- Dos evaluaciones del motor: la del retiro que quedó en revisión y la de un aporte que pasó limpio. Guardar las reglas disparadas es lo que permite explicarle a la persona por qué se le frenó la operación.
+-- Dos evaluaciones del motor: la del retiro autorizado en enfriamiento y la de un aporte que pasó limpio. Guardar las reglas disparadas es lo que permite explicarle a la persona por qué se le frenó la operación.
 DO $siembra$
 BEGIN
   IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN

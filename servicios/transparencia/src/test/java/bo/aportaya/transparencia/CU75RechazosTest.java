@@ -151,4 +151,48 @@ class CU75RechazosTest extends BaseDeTransparencia {
                 new EntradaCertificado(c.usuario(), c.snapshot(), Set.of("antiguedad"), 90), c.ctx()));
         assertThat(emitido.contenido()).containsOnlyKeys("antiguedad");
     }
+
+    @Test
+    @DisplayName("rechaza que un participante ajeno, con el codigo publico, revoque el certificado de otro (BOLA)")
+    void ajenoNoRevocaElCertificadoDeOtro() {
+        // El codigo de verificacion es publico (va en la URL que el titular comparte). Saberlo no autoriza a revocar:
+        // sin el chequeo de propiedad, cualquier participante dejaba sin efecto el certificado de cualquiera.
+        Caso titular = caso();
+        UUID intruso = fixtura.usuario();
+        var emitido = transaccion.execute(t -> certificadoCU.emitir(
+                new EntradaCertificado(titular.usuario(), titular.snapshot(), Set.of("puntaje"), 90), titular.ctx()));
+
+        // Nivel invalido 1: actor ajeno con un codigo real.
+        assertThatThrownBy(() -> transaccion.execute(t -> {
+                    certificadoCU.revocar(emitido.codigoVerificacion(), "Quiero tumbarlo", contextoDe(intruso));
+                    return null;
+                }))
+                .isInstanceOf(bo.aportaya.plataforma.dominio.ErrorDeNegocio.class)
+                .hasMessage("Ese certificado no esta vigente.");
+        // Nivel invalido 2: el mismo mensaje que un codigo inexistente (no se revela que existe).
+        assertThatThrownBy(() -> transaccion.execute(t -> {
+                    certificadoCU.revocar("AY-NADA-NADA-NADA-NADA", "x", contextoDe(intruso));
+                    return null;
+                }))
+                .isInstanceOf(bo.aportaya.plataforma.dominio.ErrorDeNegocio.class)
+                .hasMessage("Ese certificado no esta vigente.");
+        assertThat(contar(
+                        "SELECT count(*)::int FROM transparencia.certificado_reputacion WHERE id = ? AND revocado_en IS NULL",
+                        emitido.certificadoId()))
+                .isEqualTo(1);
+        assertThat(contar(
+                        "SELECT count(*)::int FROM transparencia.evento_dominio WHERE tipo = 'transparencia.certificado_revocado' AND agregado_id = ?",
+                        emitido.certificadoId()))
+                .isZero();
+
+        // Nivel correcto: el titular si revoca.
+        transaccion.execute(t -> {
+            certificadoCU.revocar(emitido.codigoVerificacion(), "A pedido del titular", titular.ctx());
+            return null;
+        });
+        assertThat(contar(
+                        "SELECT count(*)::int FROM transparencia.certificado_reputacion WHERE id = ? AND revocado_en IS NOT NULL",
+                        emitido.certificadoId()))
+                .isEqualTo(1);
+    }
 }

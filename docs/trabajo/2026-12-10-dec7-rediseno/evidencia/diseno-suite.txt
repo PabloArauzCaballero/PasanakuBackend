@@ -1,0 +1,12 @@
+### flutter test test/unidad test/widget
+01:34 +453: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/encabezado_de_saldo_rodillo_test.dart: límite: con reducir movimiento aparece de una vez
+01:34 +454: /home/user/PasanakuBackend/packages/diseno_flutter/test/widget/encabezado_de_saldo_rodillo_test.dart: inválido: un importe fuera del contrato no se pinta como saldo
+01:34 +455: All tests passed!
+### flutter test test/a11y
+00:02 +14: Reputación · etapas · light cumple las guías
+00:02 +15: Reputación · etapas · dark cumple las guías
+00:02 +16: All tests passed!
+### flutter test test/goldens
+00:16 +54: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/tarjeta_de_invitacion_golden_test.dart: tarjeta de invitación · claro · 600 dp
+00:16 +55: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/tarjeta_de_invitacion_golden_test.dart: tarjeta de invitación · oscuro · 600 dp
+00:16 +56: All tests passed!

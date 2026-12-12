@@ -1,0 +1,4 @@
+01:05 +366: /home/user/wt/apps/movil/test/billetera/explicacion_del_retenido_test.dart: correcto: con retenido explica qué es y que no se usa para otros pagos
+01:05 +367: /home/user/wt/apps/movil/test/billetera/explicacion_del_retenido_test.dart: límite: retenido en cero no muestra nada
+01:05 +368: /home/user/wt/apps/movil/test/billetera/explicacion_del_retenido_test.dart: límite: un centavo ya cuenta como retenido
+01:05 +369: All tests passed!

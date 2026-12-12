@@ -1,5 +1,6 @@
 package bo.aportaya.entregas.aplicacion;
 
+import bo.aportaya.entregas.dominio.puertos.EnfriamientoDeCuentas;
 import bo.aportaya.entregas.infraestructura.VerificacionDeCuentaRepositorio;
 import bo.aportaya.entregas.infraestructura.VerificacionDeCuentaRepositorio.Decision;
 import bo.aportaya.plataforma.datos.Datos;
@@ -15,7 +16,6 @@ import java.time.ZoneOffset;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -56,25 +56,36 @@ public class CU18VerificarPorOperador {
     private final ExigenciaDeStepUp stepUp;
     private final Outbox outbox;
     private final Reloj reloj;
-    private final Duration enfriamiento;
+    private final EnfriamientoDeCuentas enfriamiento;
 
+    /** Con una ventana fija: la usan las pruebas, con un valor SINTETICO (no positivo: el servicio no se construye). */
     public CU18VerificarPorOperador(
             Datos datos,
             VerificacionDeCuentaRepositorio verificaciones,
             ExigenciaDeStepUp stepUp,
             Outbox outbox,
             Reloj reloj,
-            @Value("${aportaya.cuentas.enfriamiento}") Duration enfriamiento) {
+            Duration enfriamiento) {
+        this(datos, verificaciones, stepUp, outbox, reloj, EnfriamientoDeCuentas.fijo(enfriamiento));
+        if (enfriamiento == null || enfriamiento.isNegative() || enfriamiento.isZero()) {
+            // Regla 90.3.4: sin enfriamiento, verificar y cobrar en el mismo minuto vuelve a ser posible.
+            throw new IllegalStateException("el enfriamiento tiene que ser positivo");
+        }
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public CU18VerificarPorOperador(
+            Datos datos,
+            VerificacionDeCuentaRepositorio verificaciones,
+            ExigenciaDeStepUp stepUp,
+            Outbox outbox,
+            Reloj reloj,
+            EnfriamientoDeCuentas enfriamiento) {
         this.datos = datos;
         this.verificaciones = verificaciones;
         this.stepUp = stepUp;
         this.outbox = outbox;
         this.reloj = reloj;
-        if (enfriamiento == null || enfriamiento.isNegative() || enfriamiento.isZero()) {
-            // Regla 90.3.4: sin enfriamiento, verificar y cobrar en el mismo minuto vuelve a ser posible.
-            throw new IllegalStateException(
-                    "aportaya.cuentas.enfriamiento tiene que ser positivo: entregas no arranca");
-        }
         this.enfriamiento = enfriamiento;
     }
 
@@ -141,7 +152,7 @@ public class CU18VerificarPorOperador {
                     valida.jti(),
                     clave,
                     ahora,
-                    verificada ? ahora.plus(enfriamiento) : null,
+                    verificada ? ahora.plus(enfriamiento.vigente()) : null,
                     revisaA);
             if (!verificaciones.guardar(dsl, decision)) {
                 // Otro pedido gano la carrera entre la lectura y la escritura: la clave, la cuenta, la revision o el

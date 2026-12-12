@@ -22,6 +22,12 @@
 #   AP-CU25-04  DESCARGO_DUPLICADO    · reservado (el duplicado devuelve el que hay)
 #   AP-CU25-05  SIN_POLITICA_SANCION  · aca: quien resuelve es el imputado
 #   AP-CU25-06  REGISTRO_YA_CERRADO   · reservado
+#   AP-CU25-07  SIN_DESCARGO_RECHAZADO · apelacion: no hay descargo rechazado que apelar, o el plazo de apelacion vencio
+#   AP-CU25-08  APELA_UN_TERCERO      · reservado: apelar un expediente ajeno es 404 AP-CU25-02 (D4, no revela que existe)
+#   AP-CU25-09  MISMO_RESOLUTOR       · apelacion: la resuelve quien resolvio el descargo (cuatro ojos)
+#   AP-CU25-10  SIN_APELACION         · apelacion: no existe o ya fue resuelta
+#   AP-CU25-11  OBLIGACION_AJENA      · declarar: la obligacion no existe o no es de ese participante en ese grupo (422)
+#   AP-CU25-12  DUENO_SIN_RESPUESTA   · declarar: aportes no contesto el saldo de la obligacion (503, reintentable)
 #
 # CU-26 · Ejecutar el aval y subrogar la deuda
 #   AP-CU26-01  AVAL_NO_VIGENTE       · sin aval vigente no hay a quien ejecutarle
@@ -40,6 +46,7 @@
 #   AP-CU27-04  MISMO_OPERADOR        · reservado
 #   AP-CU27-05  NIVEL_DESPROPORCIONADO · reservado
 #   AP-CU27-06  —                     · quien aplica es el restringido (R-SEG-04)
+#   AP-CU27-08  INCUMPLIMIENTO_NO_FIRME · el expediente aun esta en descargo o apelacion: no se sanciona antes de FIRME (H3.S6.M1)
 #   AP-CU27-07  RECLAMO_EN_CURSO      · la persona tiene un reclamo que frena (o cumplimiento no contesto): H13.S1.M6
 #
 # CU-29 · Devolver los aportes del fondo
@@ -49,6 +56,7 @@
 #   AP-CU29-04  FONDO_YA_CERRADO      · reservado (el reparto repetido devuelve cero)
 #   AP-CU29-05  SUBROGACION_ABIERTA   · reservado
 #   AP-CU29-06  DEVOLUCION_A_PEDIDO_RETIRADA · 410: la devolucion la dispara el sistema (F1.L2.M03)
+#   AP-CU29-07  TITULAR_SIN_CONFIRMAR · 503 (ServicioNoDisponible): `grupos` no dijo de quien es un beneficiario (D24); no se devuelve nada y se reintenta
 #
 # CU-66 · Reemplazar a un participante moroso
 #   AP-CU66-01  INCUMPLIMIENTO_NO_FIRME · el expediente no existe
@@ -80,7 +88,7 @@
 openapi: 3.1.0
 info:
   title: garantia
-  version: 3.0.0
+  version: 5.0.0
   description: >-
     Servicio garantia. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -119,6 +127,22 @@ info:
     llama (busqueda en apps/, packages/ y clientes/: solo el ejemplo del simulador, retirado en este cambio). La
     cobertura la aplica el sistema con el fondo del grupo (modelo A); `AP-CU23-14` queda reservado. `ejecutarAval` y
     `devolverFondo` siguen `deprecated` con 410 (1.1.0).
+
+    5.0.0 (2026-12-10) · H3.S1.M1 (dec9 lote5; decision de Pablo de que cada cifra la afirma su dueno, a confirmar con
+    Pablo), INCOMPATIBLE (96.4.1): `EntradaDeclaracion` pierde `montoInvolucrado` y `diasMora`. `garantia` los lee de
+    `aportes` (`consultarObligacionParaDeclaracion`: saldo pendiente y dias de mora de la `obligacionId`) y declara con
+    ellos. La obligacion tiene que ser del participante y del grupo que el cuerpo nombra: si no existe o no coincide,
+    422 AP-CU25-11 (la misma respuesta, no se distingue); si `aportes` no contesta, 503 AP-CU25-12 sin abrir el expediente.
+    Un cuerpo con los campos retirados es 400 (campo no declarado). Sin periodo de convivencia (DEV, decision de Pablo
+    2026-12-02); ningun cliente del monorepo la llama (apps/ y packages/ sin resultados).
+
+    4.0.0 (2026-12-10) · H1.S1.M3 (dec9 lote5; D23 y D24 + decision de Pablo de CU-67 del 2026-12-10, a confirmar con
+    Pablo), INCOMPATIBLE (96.4.1): `EntradaDisolucion` pierde `totalAportado`, `totalEntregado`, `masaDisponible` y
+    `posiciones`; quedan `causal` y `motivo`. Las cifras las lee `garantia` de sus duenos —aportado de `aportes` (D24),
+    recibido de `entregas` (D23) y masa del mayor de `nucleo-financiero`— y, si alguno no contesta, `iniciarDisolucion`
+    responde 503 AP-CU67-05 sin calcular ni guardar nada. Un cuerpo con los campos retirados es 400 (campo no declarado).
+    Sin periodo de convivencia (DEV, decision de Pablo 2026-12-02); ningun cliente del monorepo la llama (apps/ y
+    packages/ sin resultados; solo el ejemplo del simulador, ajustado).
 
     3.0.0 (2026-12-09) · H2.S1.M1 / H2.S1.M4 (ADR-055 E7): las seis operaciones de `/garantia/respaldo/*`
     (`reservarRespaldo`, `ampliarRespaldo`, `liberarRespaldo`, `cubrirConRespaldo`, `reversarCoberturaRespaldo`,
@@ -176,6 +200,37 @@ paths:
           description: Sin sesion
         '403':
           description: Sin permiso INCUMPLIMIENTO_RESOLVER
+
+  /incumplimientos/grupos/{grupoId}/atrasos:
+    get:
+      operationId: consultarAtrasosDelGrupo     # CU-74 de transparencia · lectura de servicio (H3.S7.M3, «Grupo perfecto»)
+      summary: En que quedo cada atraso de aporte de un grupo, segun el debido proceso
+      description: >-
+        Lo que `transparencia` necesita para decidir el logro «Grupo perfecto» sin leer este esquema (regla 98.1.1): por
+        cada obligacion del grupo con expediente de atraso de aporte (APORTE_ATRASADO, APORTE_IMPAGO o APORTE_PARCIAL), su
+        resolucion DEDUCIDA de los hechos del expediente con la misma regla de firmeza que el resto del servicio (regla
+        91.4, nunca un campo que alguien escribe): EN_PROCESO (plazo de descargo, descargo sin resolver, plazo de apelacion o
+        apelacion abierta), FIRME (ya se puede sancionar), A_FAVOR_DE_LA_PERSONA (anulado por error, descargo aceptado o
+        apelacion aceptada) o CERRADO_CON_ATRASO (cerrado por subsanacion, castigo o prescripcion: el atraso existio). Solo
+        identificadores y una etiqueta: ningun importe ni dato de personas. Un grupo sin expedientes es 200 con la lista
+        vacia. Exige la identidad de servicio SERVICIO_TRANSPARENCIA (ADR-024).
+      parameters:
+        - name: grupoId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Los atrasos del grupo y su resolucion
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AtrasosDelGrupo' }
+        '401':
+          description: Sin sesion
+        '403':
+          description: Sin la identidad de servicio SERVICIO_TRANSPARENCIA
+        '422':
+          description: La identidad no es la de transparencia (AP-CU74-22)
 
   /incumplimientos/{expedienteId}:
     get:
@@ -257,6 +312,72 @@ paths:
           description: Sin sesion
         '403':
           description: Sin permiso INCUMPLIMIENTO_RESOLVER (el organizador tampoco lo tiene)
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /incumplimientos/{expedienteId}/descargo/apelacion:
+    post:
+      operationId: apelarDescargo               # CU-25 (H3.S6.M2)
+      summary: Apelar el rechazo del descargo, dentro del plazo de apelacion
+      description: >-
+        Solo la presenta quien recibio la imputacion y solo contra un descargo RECHAZADO, antes de que venza el plazo
+        de apelacion (parametro `aportaya.incumplimiento.plazo-de-apelacion`). Mientras la apelacion esta abierta el
+        expediente NO esta firme y CU-27 no restringe. Repetirla devuelve la que ya existe (200).
+        Errores: AP-CU25-07 (no hay descargo rechazado que apelar, o el plazo vencio); un expediente ajeno o inexistente es 404 AP-CU25-02.
+      parameters:
+        - name: expedienteId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaApelacion' }
+      responses:
+        '200':
+          description: Ya existia una apelacion de este expediente
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaApelacion' }
+        '201':
+          description: Apelacion presentada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaApelacion' }
+        '401':
+          description: Sin sesion
+        '404':
+          description: El expediente no existe o no es del que llama (AP-CU25-02, D4)
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /incumplimientos/{expedienteId}/descargo/apelacion/resolucion:
+    post:
+      operationId: resolverApelacion            # CU-25 (H3.S6.M2)
+      summary: Resolver la apelacion del descargo (cuatro ojos)
+      description: >-
+        La resuelve OTRA persona: ni el imputado (AP-CU25-05) ni quien resolvio el descargo (AP-CU25-09); lo exige el
+        caso de uso y, ademas, el trigger R-GAR-17 en la base. Aceptada cierra el expediente SUBSANADO; rechazada
+        lo deja firme. Exige `INCUMPLIMIENTO_RESOLVER`. AP-CU25-10: no hay apelacion que resolver o ya se resolvio.
+      parameters:
+        - name: expedienteId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaResolucionApelacion' }
+      responses:
+        '200':
+          description: Apelacion resuelta
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaResolucionApelacion' }
+        '401':
+          description: Sin sesion
+        '403':
+          description: Sin permiso INCUMPLIMIENTO_RESOLVER
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
   /incumplimientos/{expedienteId}/aval/ejecucion:
@@ -615,8 +736,7 @@ components:
       type: object
       additionalProperties: false
       required: [codigoExpediente, usuarioId, participanteId, grupoId, obligacionId, tipo,
-                 severidad, origenDeteccion, montoInvolucrado, diasMora, tipoDeEvidencia,
-                 descripcionDeLaEvidencia]
+                 severidad, origenDeteccion, tipoDeEvidencia, descripcionDeLaEvidencia]
       properties:
         codigoExpediente: { type: string, maxLength: 20 }
         usuarioId:        { type: string, format: uuid }
@@ -637,8 +757,6 @@ components:
           type: string
           enum: [ALERTA_DE_RIESGO, AUDITORIA_INTERNA, AUTOMATICO_CONCILIACION,
                  AUTOMATICO_VENCIMIENTO, REPORTE_DE_ORGANIZADOR, REPORTE_DE_PARTICIPANTE]
-        montoInvolucrado: { $ref: '#/components/schemas/DineroEntrada' }
-        diasMora:         { type: integer, minimum: 0 }
         afectoALaEntrega: { type: boolean, default: false }
         tipoDeEvidencia:
           type: string
@@ -729,6 +847,25 @@ components:
         urlArchivo:  { type: [string, 'null'], description: 'Referencia al archivo; el archivo no viaja.' }
         hashArchivo: { type: [string, 'null'] }
         fechaHora:   { type: string, format: date-time }
+    AtrasosDelGrupo:
+      type: object
+      additionalProperties: false
+      required: [grupoId, atrasos]
+      properties:
+        grupoId: { type: string, format: uuid }
+        atrasos:
+          type: array
+          maxItems: 10000
+          items: { $ref: '#/components/schemas/AtrasoDeUnaObligacion' }
+    AtrasoDeUnaObligacion:
+      type: object
+      additionalProperties: false
+      required: [obligacionId, resolucion]
+      properties:
+        obligacionId: { type: string, format: uuid }
+        resolucion:
+          type: string
+          enum: [EN_PROCESO, FIRME, A_FAVOR_DE_LA_PERSONA, CERRADO_CON_ATRASO]
     VistaDeExpediente:
       type: object
       additionalProperties: false
@@ -778,6 +915,35 @@ components:
       properties:
         descargoId:          { type: string, format: uuid }
         estadoDelDescargo:   { type: string, enum: [ACEPTADO, RECHAZADO] }
+        estadoDelExpediente: { type: string }
+    EntradaApelacion:
+      type: object
+      additionalProperties: false
+      required: [argumento]
+      properties:
+        argumento: { type: string, maxLength: 2000 }
+    SalidaApelacion:
+      type: object
+      additionalProperties: false
+      required: [apelacionId, estado, esNueva]
+      properties:
+        apelacionId: { type: string, format: uuid }
+        estado:      { type: string }
+        esNueva:     { type: boolean }
+    EntradaResolucionApelacion:
+      type: object
+      additionalProperties: false
+      required: [aceptada, resolucion]
+      properties:
+        aceptada:   { type: boolean }
+        resolucion: { type: string, maxLength: 400 }
+    SalidaResolucionApelacion:
+      type: object
+      additionalProperties: false
+      required: [apelacionId, estado, estadoDelExpediente]
+      properties:
+        apelacionId:         { type: string, format: uuid }
+        estado:              { type: string, enum: [ACEPTADA, RECHAZADA] }
         estadoDelExpediente: { type: string }
     SalidaEjecucionAval:
       type: object
@@ -900,7 +1066,7 @@ components:
     EntradaDisolucion:
       type: object
       additionalProperties: false
-      required: [causal, motivo, totalAportado, totalEntregado, masaDisponible, posiciones]
+      required: [causal, motivo]
       properties:
         causal: { type: string, enum: [ACUERDO, CAUSA_GRAVE, MORA_GENERALIZADA, SIN_REEMPLAZO] }
         motivo:
@@ -910,13 +1076,6 @@ components:
           description: >-
             obligatorio. Un grupo se disuelve por algo, y ese algo tiene que quedar dicho
             para los que pierden con la decision
-        totalAportado:  { $ref: '#/components/schemas/DineroEntrada' }
-        totalEntregado: { $ref: '#/components/schemas/DineroEntrada' }
-        masaDisponible: { $ref: '#/components/schemas/DineroEntrada' }
-        posiciones:
-          type: array
-          minItems: 1
-          items: { $ref: '#/components/schemas/PosicionDeParticipante' }
     SalidaDisolucion:
       type: object
       additionalProperties: false

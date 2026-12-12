@@ -124,11 +124,6 @@ ALTER TABLE aportes.historial_estado_webhook
   ADD CONSTRAINT fk_historial_estado_webhook_pago_id
   FOREIGN KEY (pago_id) REFERENCES aportes.pago (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
-ALTER TABLE aportes.historial_estado_webhook DROP CONSTRAINT IF EXISTS fk_historial_estado_webhook_webhook_id;
-ALTER TABLE aportes.historial_estado_webhook
-  ADD CONSTRAINT fk_historial_estado_webhook_webhook_id
-  FOREIGN KEY (webhook_id) REFERENCES aportes.webhook_pasarela (id) ON DELETE RESTRICT ON UPDATE CASCADE;
-
 ALTER TABLE aportes.intento_pago DROP CONSTRAINT IF EXISTS fk_intento_pago_orden_cobro_id;
 ALTER TABLE aportes.intento_pago
   ADD CONSTRAINT fk_intento_pago_orden_cobro_id
@@ -228,6 +223,11 @@ ALTER TABLE aportes.politica_mora DROP CONSTRAINT IF EXISTS fk_politica_mora_gru
 ALTER TABLE aportes.politica_mora
   ADD CONSTRAINT fk_politica_mora_grupo_id
   FOREIGN KEY (grupo_id) REFERENCES grupos.grupo (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE aportes.preferencia_pago_automatico DROP CONSTRAINT IF EXISTS fk_preferencia_pago_automatico_participante_id;
+ALTER TABLE aportes.preferencia_pago_automatico
+  ADD CONSTRAINT fk_preferencia_pago_automatico_participante_id
+  FOREIGN KEY (participante_id) REFERENCES grupos.participante (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 ALTER TABLE aportes.qr_cobro DROP CONSTRAINT IF EXISTS fk_qr_cobro_orden_cobro_id;
 ALTER TABLE aportes.qr_cobro

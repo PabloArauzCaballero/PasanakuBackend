@@ -75,6 +75,12 @@ final class AcreditacionDePago {
                         orden.id(),
                         Map.of(
                                 "entregaId", orden.entregaId().toString(),
+                                // tanda2-l3l5 H1.S2.M14 (aditivo, convivencia): lo que `transparencia` necesita para
+                                // sellar
+                                // el grupo sin una persona. El grupo es de la entrega; el instante, el de la
+                                // acreditacion.
+                                "grupoId", entrega.grupoId().toString(),
+                                "acreditadoEn", ahora.toString(),
                                 "referenciaProveedor", entrada.referenciaProveedor(),
                                 "monto", orden.monto().toString(),
                                 "moneda", orden.monto().moneda().name(),

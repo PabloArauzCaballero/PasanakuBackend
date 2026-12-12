@@ -108,12 +108,6 @@ CREATE INDEX IF NOT EXISTS ix_cargo_comision_devengo_id
 CREATE INDEX IF NOT EXISTS ix_cargo_comision_estado
   ON tarifas.cargo_comision (estado);
 
-CREATE INDEX IF NOT EXISTS ix_exencion_comision_alcance
-  ON tarifas.exencion_comision (alcance);
-
-CREATE INDEX IF NOT EXISTS ix_exencion_comision_activa
-  ON tarifas.exencion_comision (activa);
-
 CREATE UNIQUE INDEX IF NOT EXISTS uq_campana_promocional_codigo
   ON tarifas.campana_promocional (codigo);
 

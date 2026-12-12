@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../proveedores/sesion.dart';
 import 'crear_grupo_plan.dart';
+import 'crear_grupo_rechazo_por_campo.dart';
 import 'dominio/cu20_crear_grupo.dart';
 import 'dominio/mis_grupos.dart';
 import 'organismos_crear_grupo.dart';
@@ -23,6 +24,12 @@ abstract class PantallaCrearGrupoControles {
   abstract DateTime? fechaDeInicio;
   DateTime get hoy;
   bool get completo;
+
+  /// El paso del asistente (0 = nombre y aporte, 1 = plan, 2 = revisar y crear).
+  abstract int paso;
+
+  /// Nombre y monto válidos: lo que hace falta para salir del primer paso.
+  bool get nombreYMontoListos;
 }
 
 /// CU-20 · crear grupo. D25 (2026-12-09): ya no hay organizador profesional ni habilitación previa; quien
@@ -47,6 +54,13 @@ class _PantallaCrearGrupoState extends ConsumerState<PantallaCrearGrupo>
   int cupos = cuposSugeridos;
   @override
   int diaCobro = diaDeCobroSugerido;
+  int _paso = 0;
+
+  /// Cambiar de paso reconstruye la pantalla entera: el `PopScope` y el formulario leen lo mismo.
+  @override
+  int get paso => _paso;
+  @override
+  set paso(int v) => setState(() => _paso = v);
 
   /// Se lee una vez, del reloj de la sesión (R3-33): la fecha sugerida no salta si
   /// la pantalla se reconstruye pasada la medianoche.
@@ -63,11 +77,11 @@ class _PantallaCrearGrupoState extends ConsumerState<PantallaCrearGrupo>
 
   /// Se envía lo elegido (UX-M-03); una fecha a medio elegir apaga el botón.
   @override
-  bool get completo =>
-      nombre.text.trim().length >= 3 &&
-      monto != null &&
-      _hayImporte(monto!) &&
-      fechaDeInicio != null;
+  bool get completo => nombreYMontoListos && fechaDeInicio != null;
+
+  @override
+  bool get nombreYMontoListos =>
+      nombre.text.trim().length >= 3 && monto != null && _hayImporte(monto!);
 
   /// Carril H3: «00,00» era un monto válido para el campo y dejaba «Crear grupo» encendido. Un aporte en
   /// cero no es un aporte: hace falta al menos un dígito distinto de cero.
@@ -78,12 +92,20 @@ class _PantallaCrearGrupoState extends ConsumerState<PantallaCrearGrupo>
     final estado = ref.watch(crearGrupoProvider);
     final resultado = estado.value;
 
-    return _ConCabecera(
-      hijo: FormularioCrearGrupo(
-        estado: estado,
-        resultado: resultado,
-        onEnviar: _enviar,
-        controles: this,
+    // Atrás en el paso 2 o 3 vuelve al paso anterior con lo escrito intacto (95.3.3);
+    // recién en el primero sale de la pantalla.
+    return PopScope(
+      canPop: _paso == 0 || resultado != null,
+      onPopInvokedWithResult: (salio, _) {
+        if (!salio) setState(() => _paso -= 1);
+      },
+      child: _ConCabecera(
+        hijo: FormularioCrearGrupo(
+          estado: estado,
+          resultado: resultado,
+          onEnviar: _enviar,
+          controles: this,
+        ),
       ),
     );
   }
@@ -106,6 +128,15 @@ class _PantallaCrearGrupoState extends ConsumerState<PantallaCrearGrupo>
     final creado = ref.read(crearGrupoProvider);
     if (!creado.hasError && creado.value != null) {
       ref.invalidate(misGruposProvider);
+    }
+    // Un rechazo que señala un campo lleva al paso donde está ese campo (95.3.2).
+    if (creado.hasError && mounted) {
+      final enCampo = erroresDeCampo(creado.error, monto: monto, cupos: cupos);
+      if (enCampo.nombre != null || enCampo.monto != null) {
+        setState(() => _paso = 0);
+      } else if (enCampo.cupos != null) {
+        setState(() => _paso = 1);
+      }
     }
   }
 }
