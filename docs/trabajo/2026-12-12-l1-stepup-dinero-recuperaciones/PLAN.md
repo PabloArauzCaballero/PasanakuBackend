@@ -39,7 +39,7 @@ verificación va contra ese desafío con `{tipo: CORREO}` y la operación lleva 
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.M1 | `FirmaAtada` sobre `DesafioEnCurso` (pedir, reenviar, código recién enviado, reabrir tras rechazo del código) | spec nuevo `firma-atada.spec.ts` en verde (correcto/límite/inválido) | `ng test` del spec | TODO |
+| H1.M1 | `FirmaAtada` sobre `DesafioEnCurso` (pedir, reenviar, código recién enviado, reabrir tras rechazo del código) | spec nuevo `firma-atada.spec.ts` en verde (correcto/límite/inválido) | `ng test` del spec | HECHO (evidencia/h1m1-firma-atada-spec.txt) |
 | H1.M2 | `CampoDeFirma` dice de dónde sale el código y ofrece pedir/reenviar | spec de la pantalla muestra la etiqueta de correo | `ng test` cuentas-destino | TODO |
 | H1.M3 | Cuenta destino usa el pedido (valida el id antes) y textos sin «aplicación» fijo | specs de cuenta destino en verde, incl. caso CORREO | `ng test` cuentas-destino | TODO |
 | H1.M4 | `obtenerEvidenciaAtada`/`pasoDeSeguridadAtado` sin uso fuera de specs | grep vacío | `grep -rn` | TODO |
