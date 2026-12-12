@@ -1,0 +1,12 @@
+$ yarn ng test --include='src/app/rutas/configuracion/reportes/**/*.spec.ts' --watch=false
+ Test Files  2 passed (2)
+      Tests  10 passed (10)
+$ yarn typecheck -> exit 0
+$ python3 scripts/verificar_frontend.py backoffice
+  OK    · ningún archivo de más de 200 líneas 
+  OK    · sin literal de diseño en @aportaya/ui 
+
+TODO OK
+
+$ ./gradlew :servicios:auditoria:test :servicios:auditoria:webTest  (jOOQ codegen contra el Postgres local)
+exit=0 · tests=159 skipped=0 failures=0 errors=0 (incluye EjecutorDeConsultaTest 7/7, ReportesControllerWebTest, ReportesHistorialWebTest)
