@@ -38,6 +38,8 @@ export type CuentaDeServicio = {
   credencialRotadaEn: string
   revocadaEn?: string | null
 }
+/** A user carrying a live SERVICIO_* role with no governed account yet (`GET /cuentas-servicio/candidatas`, identidad 2.4.0). */
+export type CandidataACuentaDeServicio = { usuarioId: string; codigoPublico: string; rolCodigo: string }
 export type EntradaDeAltaDeCuentaDeServicio = { usuarioId: string; nombre: string; venceEn: string; motivo: string; evidenciaMfa: string }
 export type SalidaDeAltaDeCuentaDeServicio = { cuentaId: string; usuarioId: string; rolCodigo: string; venceEn: string }
 export type EntradaDeRotacion = { venceEn?: string | null; motivo: string; evidenciaMfa: string }
@@ -55,6 +57,11 @@ export function solicitudesDeRol() {
 export function cuentasDeServicio() {
   const gateway = inject(GATEWAY)
   return httpResource<CuentaDeServicio[]>(() => `${gateway}/cuentas-servicio`)
+}
+
+export function candidatasACuentaDeServicio() {
+  const gateway = inject(GATEWAY)
+  return httpResource<CandidataACuentaDeServicio[]>(() => `${gateway}/cuentas-servicio/candidatas`)
 }
 
 /** Los actos con servicio propio, listos para inyectar en un componente. */

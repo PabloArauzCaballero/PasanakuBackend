@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { GATEWAY } from '../../../nucleo/gateway'
 import type { CuentaDeServicio } from '../dominio/gobierno-de-roles'
 import { GW_DE_PRUEBA } from '../compartido/pruebas-http.apoyo'
-import { estabilizar, texto } from '../compartido/pruebas.apoyo'
+import { estabilizar, pulsar, texto } from '../compartido/pruebas.apoyo'
 import { PantallaCuentasDeServicio } from './pantalla-cuentas-de-servicio'
 
 const CUENTAS: CuentaDeServicio[] = [
@@ -49,6 +49,19 @@ describe('PantallaCuentasDeServicio (doble del gateway, regla 65)', () => {
     const el = await estabilizar(f)
     expect(texto(el)).not.toContain('NullPointerException')
     expect(texto(el)).toContain('Volver a intentar')
+  })
+
+  it('«Registrar cuenta» abre el registro con el selector de candidatas, sin campo para pegar un UUID', async () => {
+    const { f, http } = montar()
+    http.expectOne(`${GW_DE_PRUEBA}/cuentas-servicio`).flush(CUENTAS)
+    const el = await estabilizar(f)
+    pulsar(el, 'Registrar cuenta')
+    f.detectChanges()
+    http.expectOne(`${GW_DE_PRUEBA}/cuentas-servicio/candidatas`).flush([{ usuarioId: 'u-9', codigoPublico: 'SVCKYC', rolCodigo: 'SERVICIO_KYC' }])
+    await estabilizar(f)
+    expect(texto(el.querySelector('ap-registro-de-cuenta-de-servicio label'))).toBe('Cuenta a registrar')
+    expect(texto(el)).toContain('SVCKYC · SERVICIO_KYC')
+    expect(texto(el)).not.toContain('Identificador de la cuenta')
   })
 
   it('la credencial entregada no está en el listado ni en la página al cargar', async () => {
