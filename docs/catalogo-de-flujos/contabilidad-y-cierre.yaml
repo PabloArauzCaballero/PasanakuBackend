@@ -1,0 +1,268 @@
+# Catálogo de flujos · cierre del día, conciliación de la custodia, cierre del período y estados financieros
+# (CU-50, CU-51, CU-100, CU-105, CU-106).
+# Lo valida scripts/validar_flujos.py. Fuentes: nucleo-financiero.yaml (ejecutarCierreDiario, conciliarCustodia y los
+# códigos AP-CU50/51), erp.yaml (correrDepreciacionDelPeriodo, cerrarPeriodoContable, generarEstadoFinanciero,
+# descargarEstadoFinanciero y los códigos AP-CU100/105/106 de su cabecera), las clases CierreDiarioDesdeContabilidad,
+# CU51EjecutarCierreDiario, CU50ConciliarCustodia, CU105DepreciarActivo, CU100AbrirCerrarPeriodo,
+# CU106GenerarEstadoFinanciero y CU106DescargarEstadoFinanciero, docs/CasosDeUso/CU-50, 51, 100, 105 y 106, y las
+# pruebas citadas en cada caso.
+#
+# Cruza servicios: el día y la custodia los cierra nucleo-financiero (dueño del mayor); el mes y los estados los
+# cierra erp, que lee el libro por HTTP (GET /contabilidad/periodos/{id}/saldos-del-libro, LibroContablePorHttp)
+# fuera de su transacción y no escribe el mayor (invariante 12). Los totales del cierre y del estado salen del mayor,
+# nunca de una suma ad-hoc (regla 91.1.5).
+id: contabilidad-y-cierre
+nombre: Cerrar el día, conciliar la custodia, cerrar el mes y emitir el estado financiero
+objetivo: >-
+  Que cada día cierre con el recaudo que informa su dueño y diga si la custodia cuadró, que cada mes se cierre en
+  orden y solo si el libro cuadra en una sola moneda, y que el estado financiero del período quede sellado con su
+  hash y solo se entregue si lo guardado todavía da ese hash.
+dinero: true
+casos_de_uso: [CU-50, CU-51, CU-100, CU-105, CU-106]
+
+hallazgos:
+  - >-
+    El día no puede cerrar cuadrado por el camino real. ejecutarCierreDiario decide `cuadrado` en el momento del
+    cierre con tesoreria.custodiaCuadradaDelDia (hace falta al menos una conciliación del día, todas cuadradas), y
+    conciliarCustodia rechaza con AP-CU50-01 un día sin saldo_diario_billetera sellado, que solo escribe el propio
+    cierre (CU51EjecutarCierreDiario → SelloDelDia). Cerrar primero deja el día NO cuadrado (y el cierre es
+    idempotente por fecha); conciliar primero es imposible. Las pruebas que cierran cuadrado insertan la conciliación
+    con una fixtura (CU51CierreDesdeContabilidadTest, "fixture sintética"). Observado leyendo el código, no ejecutado
+    de punta a punta.
+  - >-
+    La cabecera de nucleo-financiero.yaml dice que CU-51 "no tiene endpoint: lo dispara el trabajo de medianoche",
+    pero existe ejecutarCierreDiario y no existe ese trabajo (los únicos @Scheduled del servicio son
+    ConsultaDeRecargasPendientes, ExpiracionDeRecargas y ReconciliacionDeRetiros). Hoy el día lo cierra una persona
+    con el rol CONTABILIDAD.
+  - >-
+    generarEstadoFinanciero no comprueba que el período esté CERRADO (CU106GenerarEstadoFinanciero.generar solo lee
+    el período y el estado ya generado). CU-106 lo plantea sobre un período cerrado, pero el código sella un estado
+    también sobre un mes abierto, cuyo libro todavía cambia.
+
+huecos:
+  - >-
+    La depreciación no llega al mayor: correrDepreciacionDelPeriodo emite erp.depreciacion_corrida y ningún servicio
+    lo consume (tampoco erp.periodo_cerrado ni erp.estado_financiero_generado). El gasto por depreciación no está en
+    los saldos que leen el cierre del mes y el estado financiero.
+  - >-
+    cerrarPeriodoContable no exige que los días del mes tengan su cierre diario, ni que estén cuadrados: solo lee
+    los totales del libro (TotalesDelLibro). Un mes puede cerrarse con días sin cerrar o con la custodia descuadrada.
+  - >-
+    El trabajo programado que concilia la custodia y cierra el día a medianoche (CU-50, CU-51) no existe; los dos
+    pasos dependen de que Tesorería y Contabilidad los pidan desde el backoffice.
+
+pasos:
+  - id: cerrar-dia
+    actor: CONTABILIDAD   # rol CONTABILIDAD; pide la fecha, las cifras las informa aportes (GET /aportes/recaudo-diario)
+    servicio: nucleo-financiero
+    operacion: ejecutarCierreDiario
+    precondicion: Día terminado en America/La_Paz, sin asientos en BORRADOR con esa fecha; aportes informa el recaudo.
+    exito: conciliar-custodia   # cierre_diario con los totales de aportes y saldo_diario_billetera sellado en cadena
+    errores:
+      - { codigo: AP-CU51-03, http: 422, significa: Queda un asiento sin confirmar en la fecha, siguiente: FIN }
+      - { codigo: AP-CU51-06, http: 422, significa: Se pidió cerrar hoy o un día futuro, siguiente: FIN }
+      - { codigo: AP-CU51-07, http: 422, significa: El recaudo del día trae más de una moneda, siguiente: FIN }
+      - { codigo: AP-CU51-08, http: 422, significa: aportes no informó el recaudo; no se cierra a ciegas, siguiente: FIN }
+    condiciones:
+      - si: Hay excepciones de conciliación abiertas o no hay conciliación de custodia del día
+        siguiente: conciliar-custodia   # el día cierra igual, con cuadrado = false (ver hallazgo)
+      - si: El día ya estaba cerrado
+        siguiente: FIN   # 200 con el mismo cierre; no reescribe los saldos diarios
+
+  - id: conciliar-custodia
+    actor: TESORERIA   # rol TESORERIA; el saldo emitido lo calcula el servidor, el cliente manda extracto y tránsito
+    servicio: nucleo-financiero
+    operacion: conciliarCustodia
+    precondicion: Cuenta de custodia existente; el día tiene saldos diarios sellados; saldos en la moneda de la custodia.
+    exito: correr-depreciacion   # al terminar el mes; conciliación con ratio de cobertura y encaje
+    errores:
+      - { codigo: AP-CU50-01, http: 422, significa: El día no tiene saldos diarios sellados, siguiente: FIN }
+      - { codigo: AP-CU50-03, http: 422, significa: Otra conciliación del mismo día con otros saldos, siguiente: FIN }
+      - { codigo: AP-CU50-05, http: 422, significa: Saldos en otra moneda que la de la custodia, siguiente: FIN }
+      - { codigo: AP-CU50-06, http: 422, significa: La cuenta de custodia no existe, siguiente: FIN }
+    condiciones:
+      - si: El ratio de cobertura queda debajo de 1
+        siguiente: FIN   # modo restringido: no sale dinero (retiros rechazados), sí entra
+
+  - id: correr-depreciacion
+    actor: CONTABILIDAD   # exige CONTABILIDAD_ERP_ACTIVOS_FIJOS
+    servicio: erp
+    operacion: correrDepreciacionDelPeriodo
+    precondicion: Período ABIERTO.
+    exito: cerrar-periodo   # una cuota por activo; los ya corridos van en yaCorridos y los agotados no generan cuota
+    errores:
+      - { codigo: AP-CU105-03, http: 422, significa: El período no existe o ya está cerrado, siguiente: FIN }
+
+  - id: cerrar-periodo
+    actor: CONTABILIDAD   # exige CONTABILIDAD_ERP_CERRAR; el cierre es irreversible
+    servicio: erp
+    operacion: cerrarPeriodoContable
+    precondicion: >-
+      Período ABIERTO y el más antiguo abierto del ejercicio; nucleo-financiero entrega el libro del período en una
+      sola moneda.
+    exito: generar-estado   # cierre_periodo_contable append-only con debe = haber sellados y evento erp.periodo_cerrado
+    errores:
+      - { codigo: AP-CU100-01, http: 422, significa: El período no existe o ya está cerrado, siguiente: FIN }
+      - { codigo: AP-CU100-02, http: 422, significa: Hay un mes anterior todavía abierto, siguiente: FIN }
+      - { codigo: AP-CU100-03, http: 422, significa: Debe y haber no cuadran; se dice por cuánto, siguiente: FIN }
+      - { codigo: AP-CU100-06, http: 422, significa: El libro de nucleo-financiero no respondió, siguiente: FIN }
+      - { codigo: AP-CU100-07, http: 422, significa: Asientos en más de una moneda, siguiente: FIN }
+
+  - id: generar-estado
+    actor: CONTABILIDAD   # exige CONTABILIDAD_ERP_REPORTES
+    servicio: erp
+    operacion: generarEstadoFinanciero
+    precondicion: Sin estado previo del mismo período y tipo; nucleo-financiero entrega saldos en una sola moneda.
+    exito: descargar-estado   # BALANCE_GENERAL o resultados, sellado con SHA-256
+    errores:
+      - { codigo: AP-CU106-01, http: 422, significa: Ya hay un estado de ese período y tipo (R-CTB-08), siguiente: FIN }
+      - { codigo: AP-CU106-02, http: 422, significa: El período no existe o la ecuación contable no cierra, siguiente: FIN }
+      - { codigo: AP-CU106-05, http: 422, significa: El libro no entregó saldos o cuentas, siguiente: FIN }
+      - { codigo: AP-CU106-06, http: 422, significa: Saldos en más de una moneda, siguiente: FIN }
+
+  - id: descargar-estado
+    actor: CONTABILIDAD   # exige CONTABILIDAD_ERP_REPORTES
+    servicio: erp
+    operacion: descargarEstadoFinanciero
+    precondicion: Estado financiero generado.
+    exito: FIN   # documento canónico con X-Hash-Contenido igual al sellado
+    errores:
+      - { codigo: AP-CU106-03, http: 422, significa: El estado financiero no existe, siguiente: FIN }
+      - { codigo: AP-CU106-04, http: 422, significa: Lo guardado ya no da el hash sellado; no se entrega, siguiente: FIN }
+
+casos:
+  validos:
+    - nombre: El día cierra con las cifras de aportes
+      dado: Un día terminado, custodia cuadrada (sembrada por fixture) y Bs 1.000 recaudados sin excepciones
+      entonces: El cierre queda cuadrado con los totales de aportes, no con cifras del cliente
+      prueba: servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/CU51CierreDesdeContabilidadTest.java#cierraConLasCifrasDeAportes
+    - nombre: El servidor calcula el dinero electrónico emitido
+      dado: Una custodia en BOB con saldos diarios del día
+      entonces: La conciliación guarda el emitido que suma el servidor, no uno del cliente
+      prueba: servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/CU50ConciliacionesTest.java#elServidorCalculaElEmitido
+    - nombre: Cuota mensual de depreciación
+      dado: Un activo de 12.000 sin residual y vida útil de 12 meses
+      entonces: Se crea una depreciación de 1.000 y el valor en libros baja a 11.000
+      prueba: servicios/erp/src/test/java/bo/aportaya/erp/CU105Test.java#criterio1
+    - nombre: Cierre del mes cuadrado
+      dado: Un período abierto con todos sus asientos cuadrados
+      entonces: Nace cierre_periodo_contable con debe = haber y el período pasa a CERRADO
+      prueba: servicios/erp/src/test/java/bo/aportaya/erp/CU100Test.java#criterio1
+    - nombre: Balance general sellado
+      dado: Un período cerrado sin estado previo
+      entonces: Nace el estado financiero con su hash de contenido
+      prueba: servicios/erp/src/test/java/bo/aportaya/erp/CU106Test.java#criterio1
+    - nombre: Descarga que hashea al sello
+      dado: Un balance generado sobre un mes cerrado
+      entonces: El contenido entregado da el hash sellado al generarlo
+      prueba: servicios/erp/src/test/java/bo/aportaya/erp/CU106DescargaTest.java#descargaSellada
+  limite:
+    - nombre: Día sin conciliación de custodia
+      dado: Un día que nadie concilió
+      entonces: Cierra NO cuadrado; lo que no se verificó no cuadra
+      prueba: servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/CU51CierreDesdeContabilidadTest.java#sinConciliacionNoCuadra
+    - nombre: Día sin pagos
+      dado: Un día sin recaudo
+      entonces: Cierra con totales en cero y sin suponer moneda
+      prueba: servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/CU51CierreDesdeContabilidadTest.java#diaSinPagos
+    - nombre: Cerrar dos veces el mismo día
+      dado: Un día ya cerrado
+      entonces: Devuelve el mismo cierre y hay una sola fila
+      prueba: servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/CU51CierreDesdeContabilidadTest.java#reintento
+    - nombre: Excepciones abiertas con la custodia cuadrada
+      dado: aportes informa excepciones abiertas
+      entonces: El día cierra NO cuadrado aunque la custodia cuadre
+      prueba: servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/CU51CierreDesdeContabilidadTest.java#excepcionesAbiertas
+    - nombre: Conciliar dos veces con los mismos saldos
+      dado: Los mismos saldos y tránsito del mismo operador
+      entonces: Devuelve la misma conciliación
+      prueba: servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/CU50ConciliacionesTest.java#reintentoConTransito
+    - nombre: Ratio de cobertura debajo de 1
+      dado: Un ratio menor a 1
+      entonces: Un retiro se rechaza por modo restringido y una recarga del mismo usuario se acepta
+      prueba: servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/CU50Test.java#criterio3
+    - nombre: Cerrar el mes dos veces
+      dado: La misma clave de idempotencia dos veces
+      entonces: La misma respuesta y un solo efecto
+      prueba: servicios/erp/src/test/java/bo/aportaya/erp/CU100Test.java#reintento
+  invalidos:
+    - nombre: Cerrar el día de hoy
+      dado: La fecha de hoy en La Paz
+      entonces: Se rechaza sin preguntarle a aportes
+      codigo: AP-CU51-06
+      prueba: servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/CU51CierreDesdeContabilidadTest.java#rechazaDiaEnCurso
+    - nombre: aportes no informa el recaudo
+      dado: aportes no responde
+      entonces: Se rechaza y no se escribe ningún cierre
+      codigo: AP-CU51-08
+      prueba: servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/CU51CierreDesdeContabilidadTest.java#rechazaSinRecaudo
+    - nombre: Recaudo en dos monedas
+      dado: Un día con recaudo en BOB y USD
+      entonces: El cierre no las suma
+      codigo: AP-CU51-07
+      prueba: servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/CU51CierreDesdeContabilidadTest.java#rechazaMonedasMezcladas
+    - nombre: Asiento sin confirmar en la fecha
+      dado: Un asiento en BORRADOR con la fecha del día
+      entonces: El cierre no procede y el asiento queda señalado
+      codigo: AP-CU51-03
+      prueba: servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/CU51Test.java#criterio4
+    - nombre: Conciliar un día sin saldos sellados
+      dado: Un día sin saldo_diario_billetera
+      entonces: Se rechaza
+      codigo: AP-CU50-01
+      prueba: servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/CU50ConciliacionesTest.java#rechazaDiaSinCierres
+    - nombre: Otros saldos para el mismo día
+      dado: Una conciliación ya registrada del día
+      entonces: Se rechaza sin escribir una segunda verdad
+      codigo: AP-CU50-03
+      prueba: servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/CU50ConciliacionesTest.java#rechazaOtrosSaldos
+    - nombre: Saldos en otra moneda
+      dado: Saldos en una moneda distinta de la custodia
+      entonces: Se rechaza
+      codigo: AP-CU50-05
+      prueba: servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/CU50ConciliacionesTest.java#rechazaOtraMoneda
+    - nombre: Custodia inexistente
+      dado: Una cuenta de custodia que no existe
+      entonces: Se rechaza
+      codigo: AP-CU50-06
+      prueba: servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/CU50ConciliacionesTest.java#rechazaCustodiaInexistente
+    - nombre: Depreciar un período cerrado
+      dado: Un período ya cerrado
+      entonces: No admite depreciaciones
+      codigo: AP-CU105-03
+      hueco: Ninguna prueba ejercita correrDepreciacionDelPeriodo sobre un período cerrado o inexistente.
+    - nombre: Cerrar fuera de orden
+      dado: Enero abierto y se pide cerrar febrero
+      entonces: Se rechaza y febrero sigue ABIERTO
+      codigo: AP-CU100-02
+      prueba: servicios/erp/src/test/java/bo/aportaya/erp/CU100Test.java#criterio3
+    - nombre: Mes que no cuadra
+      dado: Un libro con debe distinto de haber
+      entonces: Se rechaza diciendo por cuánto
+      codigo: AP-CU100-03
+      hueco: Ninguna prueba de erp ejercita el descuadre del libro al cerrar el período.
+    - nombre: Libro caído al cerrar el mes
+      dado: nucleo-financiero apagado
+      entonces: Sin constancia y el período sigue ABIERTO; vivo, cierra
+      codigo: AP-CU100-06
+      prueba: servicios/erp/src/test/java/bo/aportaya/erp/CU100CaidaDelLibroTest.java#caidaDelLibro
+    - nombre: Mes con dos monedas
+      dado: Asientos en BOB y en USD
+      entonces: No se sella una suma de monedas
+      codigo: AP-CU100-07
+      prueba: servicios/erp/src/test/java/bo/aportaya/erp/CU100CaidaDelLibroTest.java#monedasMezcladas
+    - nombre: Segundo estado del mismo período y tipo
+      dado: Un estado ya generado
+      entonces: Se rechaza con YA_GENERADO_PARA_ESE_PERIODO
+      codigo: AP-CU106-01
+      prueba: servicios/erp/src/test/java/bo/aportaya/erp/CU106Test.java#criterio2
+    - nombre: Documento alterado
+      dado: Un estado cuyo contenido ya no da el hash sellado
+      entonces: No se entrega
+      codigo: AP-CU106-04
+      prueba: servicios/erp/src/test/java/bo/aportaya/erp/CU106DescargaTest.java#integridadRota
+    - nombre: Estado inexistente
+      dado: Un identificador de estado que no existe
+      entonces: Se rechaza
+      codigo: AP-CU106-03
+      prueba: servicios/erp/src/test/java/bo/aportaya/erp/CU106DescargaTest.java#inexistente

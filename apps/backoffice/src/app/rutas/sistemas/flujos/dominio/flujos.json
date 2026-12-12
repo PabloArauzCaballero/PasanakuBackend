@@ -1,5 +1,364 @@
 [
   {
+    "id": "administracion-usuarios-y-permisos",
+    "nombre": "Dar de alta a un operador, otorgarle y quitarle roles",
+    "objetivo": "Que una persona del equipo entre al backoffice solo con la invitación de un solo uso y su TOTP, con los roles que alguien más le otorgó con motivo y step-up, sin pares incompatibles ni roles de riesgo creados por una sola persona, y que al irse pierda todos sus accesos sin borrar el histórico.",
+    "dinero": false,
+    "cus": [
+      "CU-08",
+      "CU-09",
+      "CU-135"
+    ],
+    "huecos": [
+      "No hay prueba que recorra el flujo entero (alta → invitación completada → asignación → baja) sobre la misma persona: cada tramo se prueba con su propia fixture."
+    ],
+    "hallazgos": [
+      "La única prueba del alta del operador (crearUsuarioInterno) es de la capa web con el caso de uso simulado (UsuariosInternosControllerWebTest); el motivo obligatorio (AP-CU08-11) y el step-up del alta no tienen prueba de integración propia. La fecha de nacimiento sí (CU08AltaConFechaRealTest, sobre la regla de dominio)."
+    ],
+    "casos": {
+      "validos": 5,
+      "limite": 4,
+      "invalidos": 8
+    },
+    "nodos": [
+      {
+        "id": "alta-del-operador",
+        "actor": "ADMIN_ACCESOS",
+        "servicio": "identidad",
+        "operacion": "crearUsuarioInterno",
+        "operacionId": "identidad-crearUsuarioInterno",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "Quien actúa presenta evidenciaMfa y motivo; la persona trae fecha de nacimiento real y mayoría de edad.",
+        "hallazgo": null
+      },
+      {
+        "id": "completar-invitacion",
+        "actor": "OPERADOR_INVITADO",
+        "servicio": "identidad",
+        "operacion": "completarInvitacion",
+        "operacionId": "identidad-completarInvitacion",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "Token de invitación vigente, sin usar y del propósito correcto; el TOTP se generó con iniciarFactorDeInvitacion.",
+        "hallazgo": null
+      },
+      {
+        "id": "asignar-rol",
+        "actor": "ADMIN_ACCESOS",
+        "servicio": "identidad",
+        "operacion": "asignarRolDeOperador",
+        "operacionId": "identidad-asignarRolDeOperador",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "El destinatario es personal interno habilitado; el rol está en la lista blanca de roles internos.",
+        "hallazgo": null
+      },
+      {
+        "id": "crear-rol",
+        "actor": "ADMIN_ROLES",
+        "servicio": "identidad",
+        "operacion": "crearRol",
+        "operacionId": "identidad-crearRol",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "Código nuevo, no SERVICIO_* ni de participante; permisos existentes sin par incompatible; motivo.",
+        "hallazgo": null
+      },
+      {
+        "id": "aprobar-solicitud",
+        "actor": "SEGUNDO_ADMIN_ROLES",
+        "servicio": "identidad",
+        "operacion": "aprobarSolicitudDeRol",
+        "operacionId": "identidad-aprobarSolicitudDeRol",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "Solicitud pendiente propuesta por otra persona.",
+        "hallazgo": null
+      },
+      {
+        "id": "revocar-asignacion",
+        "actor": "ADMIN_ACCESOS",
+        "servicio": "identidad",
+        "operacion": "revocarAsignacionDeRol",
+        "operacionId": "identidad-revocarAsignacionDeRol",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "Asignación existente de otra persona; motivo y step-up.",
+        "hallazgo": null
+      },
+      {
+        "id": "vencimiento-de-accesos",
+        "actor": "SISTEMA",
+        "servicio": "identidad",
+        "operacion": null,
+        "operacionId": null,
+        "disparador": "programado",
+        "componente": "VencimientoDeAccesos",
+        "precondicion": "Asignación con vigente_hasta pasado y sin revocar; se toma FOR UPDATE SKIP LOCKED.",
+        "hallazgo": null
+      },
+      {
+        "id": "baja-del-empleado",
+        "actor": "ADMIN_ACCESOS",
+        "servicio": "identidad",
+        "operacion": "darDeBajaUsuarioInterno",
+        "operacionId": "identidad-darDeBajaUsuarioInterno",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "Personal interno activo, de otra persona; motivo y step-up.",
+        "hallazgo": null
+      }
+    ],
+    "aristas": [
+      {
+        "de": "alta-del-operador",
+        "a": "completar-invitacion",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "alta-del-operador",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU08-09 · Sin evidencia step-up válida no hay acto",
+        "http": 422
+      },
+      {
+        "de": "alta-del-operador",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU08-11 · El alta no viaja sin motivo",
+        "http": 422
+      },
+      {
+        "de": "alta-del-operador",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU08-13 · La fecha de nacimiento es futura o falta",
+        "http": 422
+      },
+      {
+        "de": "alta-del-operador",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU08-14 · La persona no cumplió 18 años",
+        "http": 422
+      },
+      {
+        "de": "completar-invitacion",
+        "a": "asignar-rol",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "completar-invitacion",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU09-04 · Invitación vencida",
+        "http": 422
+      },
+      {
+        "de": "completar-invitacion",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU09-02 · Clave débil; el token no se consume",
+        "http": 422
+      },
+      {
+        "de": "completar-invitacion",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU04-04 · El código TOTP no coincide; el token no se consume",
+        "http": 422
+      },
+      {
+        "de": "asignar-rol",
+        "a": "FIN",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "asignar-rol",
+        "a": "crear-rol",
+        "tipo": "condicion",
+        "etiqueta": "El puesto necesita un rol personalizado que todavía no existe",
+        "http": null
+      },
+      {
+        "de": "asignar-rol",
+        "a": "vencimiento-de-accesos",
+        "tipo": "condicion",
+        "etiqueta": "La asignación se otorgó con vigencia hasta una fecha",
+        "http": null
+      },
+      {
+        "de": "asignar-rol",
+        "a": "revocar-asignacion",
+        "tipo": "condicion",
+        "etiqueta": "La persona cambia de función",
+        "http": null
+      },
+      {
+        "de": "asignar-rol",
+        "a": "baja-del-empleado",
+        "tipo": "condicion",
+        "etiqueta": "La persona deja la empresa",
+        "http": null
+      },
+      {
+        "de": "asignar-rol",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU08-01 · El rol no existe",
+        "http": 422
+      },
+      {
+        "de": "asignar-rol",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU08-03 · El rol forma un par incompatible con otro que ya tiene (R-SEG-04)",
+        "http": 422
+      },
+      {
+        "de": "asignar-rol",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU08-04 · Nadie se asigna un rol a sí mismo",
+        "http": 422
+      },
+      {
+        "de": "asignar-rol",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU08-09 · Sin evidencia step-up válida",
+        "http": 422
+      },
+      {
+        "de": "asignar-rol",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU08-10 · El destinatario no es personal interno habilitado",
+        "http": 422
+      },
+      {
+        "de": "crear-rol",
+        "a": "asignar-rol",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "crear-rol",
+        "a": "aprobar-solicitud",
+        "tipo": "condicion",
+        "etiqueta": "El rol incluye un permiso de riesgo ALTO o CRITICO",
+        "http": null
+      },
+      {
+        "de": "crear-rol",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU135-02 · El código ya está en uso",
+        "http": 422
+      },
+      {
+        "de": "crear-rol",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU135-05 · Los permisos reúnen un par incompatible",
+        "http": 422
+      },
+      {
+        "de": "crear-rol",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU135-09 · Sin evidencia step-up válida",
+        "http": 422
+      },
+      {
+        "de": "aprobar-solicitud",
+        "a": "asignar-rol",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "aprobar-solicitud",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU135-12 · Quien propuso no aprueba su propia solicitud",
+        "http": 422
+      },
+      {
+        "de": "aprobar-solicitud",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU135-14 · La solicitud ya se resolvió",
+        "http": 422
+      },
+      {
+        "de": "revocar-asignacion",
+        "a": "FIN",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "revocar-asignacion",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU08-04 · Nadie revoca su propia asignación",
+        "http": 422
+      },
+      {
+        "de": "revocar-asignacion",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU08-06 · Quedaría sin ningún administrador de accesos activo",
+        "http": 422
+      },
+      {
+        "de": "vencimiento-de-accesos",
+        "a": "FIN",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "baja-del-empleado",
+        "a": "FIN",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "baja-del-empleado",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU08-04 · Nadie se da de baja a sí mismo por esta vía",
+        "http": 422
+      },
+      {
+        "de": "baja-del-empleado",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU08-06 · Era el último administrador de accesos activo",
+        "http": 422
+      },
+      {
+        "de": "baja-del-empleado",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU08-10 · No es personal interno habilitado",
+        "http": 422
+      }
+    ]
+  },
+  {
     "id": "aporte-mora-cobertura",
     "nombre": "Del aporte del período a la mora, el recargo y la declaración de incumplimiento",
     "objetivo": "Que cada aporte se cobre una sola vez y se aplique al pozo, que la mora tenga el recargo que fija la política del grupo sin inventarlo, y que quien no paga pase por debido proceso antes de cualquier sanción. La empresa no cubre ni adelanta nada (ADR-056).",
@@ -238,6 +597,744 @@
     ]
   },
   {
+    "id": "contabilidad-y-cierre",
+    "nombre": "Cerrar el día, conciliar la custodia, cerrar el mes y emitir el estado financiero",
+    "objetivo": "Que cada día cierre con el recaudo que informa su dueño y diga si la custodia cuadró, que cada mes se cierre en orden y solo si el libro cuadra en una sola moneda, y que el estado financiero del período quede sellado con su hash y solo se entregue si lo guardado todavía da ese hash.",
+    "dinero": true,
+    "cus": [
+      "CU-50",
+      "CU-51",
+      "CU-100",
+      "CU-105",
+      "CU-106"
+    ],
+    "huecos": [
+      "La depreciación no llega al mayor: correrDepreciacionDelPeriodo emite erp.depreciacion_corrida y ningún servicio lo consume (tampoco erp.periodo_cerrado ni erp.estado_financiero_generado). El gasto por depreciación no está en los saldos que leen el cierre del mes y el estado financiero.",
+      "cerrarPeriodoContable no exige que los días del mes tengan su cierre diario, ni que estén cuadrados: solo lee los totales del libro (TotalesDelLibro). Un mes puede cerrarse con días sin cerrar o con la custodia descuadrada.",
+      "El trabajo programado que concilia la custodia y cierra el día a medianoche (CU-50, CU-51) no existe; los dos pasos dependen de que Tesorería y Contabilidad los pidan desde el backoffice."
+    ],
+    "hallazgos": [
+      "El día no puede cerrar cuadrado por el camino real. ejecutarCierreDiario decide `cuadrado` en el momento del cierre con tesoreria.custodiaCuadradaDelDia (hace falta al menos una conciliación del día, todas cuadradas), y conciliarCustodia rechaza con AP-CU50-01 un día sin saldo_diario_billetera sellado, que solo escribe el propio cierre (CU51EjecutarCierreDiario → SelloDelDia). Cerrar primero deja el día NO cuadrado (y el cierre es idempotente por fecha); conciliar primero es imposible. Las pruebas que cierran cuadrado insertan la conciliación con una fixtura (CU51CierreDesdeContabilidadTest, \"fixture sintética\"). Observado leyendo el código, no ejecutado de punta a punta.",
+      "La cabecera de nucleo-financiero.yaml dice que CU-51 \"no tiene endpoint: lo dispara el trabajo de medianoche\", pero existe ejecutarCierreDiario y no existe ese trabajo (los únicos @Scheduled del servicio son ConsultaDeRecargasPendientes, ExpiracionDeRecargas y ReconciliacionDeRetiros). Hoy el día lo cierra una persona con el rol CONTABILIDAD.",
+      "generarEstadoFinanciero no comprueba que el período esté CERRADO (CU106GenerarEstadoFinanciero.generar solo lee el período y el estado ya generado). CU-106 lo plantea sobre un período cerrado, pero el código sella un estado también sobre un mes abierto, cuyo libro todavía cambia."
+    ],
+    "casos": {
+      "validos": 6,
+      "limite": 7,
+      "invalidos": 16
+    },
+    "nodos": [
+      {
+        "id": "cerrar-dia",
+        "actor": "CONTABILIDAD",
+        "servicio": "nucleo-financiero",
+        "operacion": "ejecutarCierreDiario",
+        "operacionId": "nucleo-financiero-ejecutarCierreDiario",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "Día terminado en America/La_Paz, sin asientos en BORRADOR con esa fecha; aportes informa el recaudo.",
+        "hallazgo": null
+      },
+      {
+        "id": "conciliar-custodia",
+        "actor": "TESORERIA",
+        "servicio": "nucleo-financiero",
+        "operacion": "conciliarCustodia",
+        "operacionId": "nucleo-financiero-conciliarCustodia",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "Cuenta de custodia existente; el día tiene saldos diarios sellados; saldos en la moneda de la custodia.",
+        "hallazgo": null
+      },
+      {
+        "id": "correr-depreciacion",
+        "actor": "CONTABILIDAD",
+        "servicio": "erp",
+        "operacion": "correrDepreciacionDelPeriodo",
+        "operacionId": "erp-correrDepreciacionDelPeriodo",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "Período ABIERTO.",
+        "hallazgo": null
+      },
+      {
+        "id": "cerrar-periodo",
+        "actor": "CONTABILIDAD",
+        "servicio": "erp",
+        "operacion": "cerrarPeriodoContable",
+        "operacionId": "erp-cerrarPeriodoContable",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "Período ABIERTO y el más antiguo abierto del ejercicio; nucleo-financiero entrega el libro del período en una sola moneda.",
+        "hallazgo": null
+      },
+      {
+        "id": "generar-estado",
+        "actor": "CONTABILIDAD",
+        "servicio": "erp",
+        "operacion": "generarEstadoFinanciero",
+        "operacionId": "erp-generarEstadoFinanciero",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "Sin estado previo del mismo período y tipo; nucleo-financiero entrega saldos en una sola moneda.",
+        "hallazgo": null
+      },
+      {
+        "id": "descargar-estado",
+        "actor": "CONTABILIDAD",
+        "servicio": "erp",
+        "operacion": "descargarEstadoFinanciero",
+        "operacionId": "erp-descargarEstadoFinanciero",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "Estado financiero generado.",
+        "hallazgo": null
+      }
+    ],
+    "aristas": [
+      {
+        "de": "cerrar-dia",
+        "a": "conciliar-custodia",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "cerrar-dia",
+        "a": "conciliar-custodia",
+        "tipo": "condicion",
+        "etiqueta": "Hay excepciones de conciliación abiertas o no hay conciliación de custodia del día",
+        "http": null
+      },
+      {
+        "de": "cerrar-dia",
+        "a": "FIN",
+        "tipo": "condicion",
+        "etiqueta": "El día ya estaba cerrado",
+        "http": null
+      },
+      {
+        "de": "cerrar-dia",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU51-03 · Queda un asiento sin confirmar en la fecha",
+        "http": 422
+      },
+      {
+        "de": "cerrar-dia",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU51-06 · Se pidió cerrar hoy o un día futuro",
+        "http": 422
+      },
+      {
+        "de": "cerrar-dia",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU51-07 · El recaudo del día trae más de una moneda",
+        "http": 422
+      },
+      {
+        "de": "cerrar-dia",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU51-08 · aportes no informó el recaudo; no se cierra a ciegas",
+        "http": 422
+      },
+      {
+        "de": "conciliar-custodia",
+        "a": "correr-depreciacion",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "conciliar-custodia",
+        "a": "FIN",
+        "tipo": "condicion",
+        "etiqueta": "El ratio de cobertura queda debajo de 1",
+        "http": null
+      },
+      {
+        "de": "conciliar-custodia",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU50-01 · El día no tiene saldos diarios sellados",
+        "http": 422
+      },
+      {
+        "de": "conciliar-custodia",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU50-03 · Otra conciliación del mismo día con otros saldos",
+        "http": 422
+      },
+      {
+        "de": "conciliar-custodia",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU50-05 · Saldos en otra moneda que la de la custodia",
+        "http": 422
+      },
+      {
+        "de": "conciliar-custodia",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU50-06 · La cuenta de custodia no existe",
+        "http": 422
+      },
+      {
+        "de": "correr-depreciacion",
+        "a": "cerrar-periodo",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "correr-depreciacion",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU105-03 · El período no existe o ya está cerrado",
+        "http": 422
+      },
+      {
+        "de": "cerrar-periodo",
+        "a": "generar-estado",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "cerrar-periodo",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU100-01 · El período no existe o ya está cerrado",
+        "http": 422
+      },
+      {
+        "de": "cerrar-periodo",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU100-02 · Hay un mes anterior todavía abierto",
+        "http": 422
+      },
+      {
+        "de": "cerrar-periodo",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU100-03 · Debe y haber no cuadran; se dice por cuánto",
+        "http": 422
+      },
+      {
+        "de": "cerrar-periodo",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU100-06 · El libro de nucleo-financiero no respondió",
+        "http": 422
+      },
+      {
+        "de": "cerrar-periodo",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU100-07 · Asientos en más de una moneda",
+        "http": 422
+      },
+      {
+        "de": "generar-estado",
+        "a": "descargar-estado",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "generar-estado",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU106-01 · Ya hay un estado de ese período y tipo (R-CTB-08)",
+        "http": 422
+      },
+      {
+        "de": "generar-estado",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU106-02 · El período no existe o la ecuación contable no cierra",
+        "http": 422
+      },
+      {
+        "de": "generar-estado",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU106-05 · El libro no entregó saldos o cuentas",
+        "http": 422
+      },
+      {
+        "de": "generar-estado",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU106-06 · Saldos en más de una moneda",
+        "http": 422
+      },
+      {
+        "de": "descargar-estado",
+        "a": "FIN",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "descargar-estado",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU106-03 · El estado financiero no existe",
+        "http": 422
+      },
+      {
+        "de": "descargar-estado",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU106-04 · Lo guardado ya no da el hash sellado; no se entrega",
+        "http": 422
+      }
+    ]
+  },
+  {
+    "id": "creacion-y-sorteo-grupo",
+    "nombre": "Crear el grupo, llenarlo y fijar el orden de cobro",
+    "objetivo": "Que un grupo nazca con su precio congelado antes de recibir a nadie, que cada integrante entre por una decisión con nombre y firme el reglamento exacto, y que al iniciar el orden de cobro quede fijado una sola vez por la calificación, con el desempate sorteado de forma verificable. El organizador no tiene posición especial ni custodia (R-GRP-04, regla 91.5).",
+    "dinero": false,
+    "cus": [
+      "CU-20",
+      "CU-68",
+      "CU-69",
+      "CU-137",
+      "CU-61"
+    ],
+    "huecos": [
+      "La apertura de la cuenta del grupo en nucleo-financiero al consumir grupo_creado no espera a la apertura de inscripciones (supuesto A1 del contrato de crearGrupo, a confirmar con producto y con ese servicio): este flujo no la modela como paso."
+    ],
+    "hallazgos": [
+      "La descripción de iniciarGrupo dice que es «el UNICO paso a CONFORMADO», pero el trabajo programado InicioAutomaticoDeGruposDiaria (F3.S4.M2, cada 5 min) también conforma un grupo cuando tiene todos sus cupos ocupados y ninguno reservado. El contrato y el código discrepan en el texto; el flujo dibuja los dos caminos.",
+      "Con el interruptor de producción aportaya.grupos.admision.humana-obligatoria encendido (valor por omisión true), decidirSolicitudDeIngreso responde AP-CU68-15 y la admisión pasa por proponerAdmision (organizador) y resolverAdmision (backoffice). La decisión directa del organizador queda solo para TEST. resolverAdmision no tiene prueba web (matriz.md); la ejercitan las pruebas de integración de CU68AdmisionTest."
+    ],
+    "casos": {
+      "validos": 7,
+      "limite": 6,
+      "invalidos": 7
+    },
+    "nodos": [
+      {
+        "id": "crear-grupo",
+        "actor": "PARTICIPANTE",
+        "servicio": "grupos",
+        "operacion": "crearGrupo",
+        "operacionId": "grupos-crearGrupo",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "Hay tarifario vigente; quien crea tiene KYC suficiente y la etapa que desbloquea cupos y aporte.",
+        "hallazgo": null
+      },
+      {
+        "id": "congelar-tarifa",
+        "actor": "SISTEMA",
+        "servicio": "tarifas",
+        "operacion": null,
+        "operacionId": null,
+        "disparador": "evento",
+        "componente": "ConsumidorDeGruposCreadosKafka",
+        "precondicion": "Llega grupo_creado con grupoId y tarifarioId; el evento no fue consumido antes.",
+        "hallazgo": null
+      },
+      {
+        "id": "abrir-inscripcion",
+        "actor": "SISTEMA",
+        "servicio": "grupos",
+        "operacion": null,
+        "operacionId": null,
+        "disparador": "evento",
+        "componente": "ConsumidorDePreciosCongeladosKafka",
+        "precondicion": "Llega tarifa_congelada de un grupo en BORRADOR.",
+        "hallazgo": null
+      },
+      {
+        "id": "solicitar-ingreso",
+        "actor": "PARTICIPANTE",
+        "servicio": "grupos",
+        "operacion": "solicitarIngresoPorEnlace",
+        "operacionId": "grupos-solicitarIngresoPorEnlace",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "El organizador generó el enlace del grupo (vence a los 7 días, uno activo por grupo); quien pide tiene KYC, no tiene restricción vigente y llega a la etapa mínima.",
+        "hallazgo": null
+      },
+      {
+        "id": "decidir-ingreso",
+        "actor": "ORGANIZADOR",
+        "servicio": "grupos",
+        "operacion": "decidirSolicitudDeIngreso",
+        "operacionId": "grupos-decidirSolicitudDeIngreso",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "Solicitud PENDIENTE de su grupo; nadie decide su propia solicitud.",
+        "hallazgo": null
+      },
+      {
+        "id": "proponer-admision",
+        "actor": "ORGANIZADOR",
+        "servicio": "grupos",
+        "operacion": "proponerAdmision",
+        "operacionId": "grupos-proponerAdmision",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "Interruptor humana-obligatoria encendido (producción); solicitud PENDIENTE de su grupo.",
+        "hallazgo": null
+      },
+      {
+        "id": "resolver-admision",
+        "actor": "ADMIN_PLATAFORMA",
+        "servicio": "grupos",
+        "operacion": "resolverAdmision",
+        "operacionId": "grupos-resolverAdmision",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "Hay propuesta vigente; quien resuelve no es quien propuso ni el solicitante.",
+        "hallazgo": null
+      },
+      {
+        "id": "firmar-reglamento",
+        "actor": "PARTICIPANTE",
+        "servicio": "grupos",
+        "operacion": "firmarReglamentoDelGrupo",
+        "operacionId": "grupos-firmarReglamentoDelGrupo",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "Participante aceptado con cupo RESERVADO; firma el hash del reglamento vigente.",
+        "hallazgo": null
+      },
+      {
+        "id": "iniciar-grupo",
+        "actor": "ORGANIZADOR",
+        "servicio": "grupos",
+        "operacion": "iniciarGrupo",
+        "operacionId": "grupos-iniciarGrupo",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "ABIERTO_A_INSCRIPCION con al menos ceil(0,75 × cupos) OCUPADO y ninguno RESERVADO; transparencia responde las calificaciones antes de abrir la transacción.",
+        "hallazgo": null
+      },
+      {
+        "id": "inicio-automatico",
+        "actor": "SISTEMA",
+        "servicio": "grupos",
+        "operacion": null,
+        "operacionId": null,
+        "disparador": "programado",
+        "componente": "InicioAutomaticoDeGruposDiaria",
+        "precondicion": "Grupo ABIERTO_A_INSCRIPCION con todos sus cupos OCUPADO y ninguno RESERVADO.",
+        "hallazgo": null
+      },
+      {
+        "id": "verificar-desempate",
+        "actor": "SISTEMA",
+        "servicio": "grupos",
+        "operacion": "consultarPaqueteDelSorteo",
+        "operacionId": "grupos-consultarPaqueteDelSorteo",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "El grupo se inició y quedó publicado el sorteo de desempate (hash comprometido, semilla, entropías).",
+        "hallazgo": null
+      }
+    ],
+    "aristas": [
+      {
+        "de": "crear-grupo",
+        "a": "congelar-tarifa",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "crear-grupo",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU20-01 · No hay tarifario vigente",
+        "http": 422
+      },
+      {
+        "de": "crear-grupo",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU20-05 · El creador no tiene el KYC mínimo",
+        "http": 422
+      },
+      {
+        "de": "crear-grupo",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU20-07 · Cupos o aporte por encima de lo que desbloquea su etapa",
+        "http": 422
+      },
+      {
+        "de": "crear-grupo",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU20-09 · Se alcanzó el máximo de grupos vivos del piloto (D31)",
+        "http": 422
+      },
+      {
+        "de": "congelar-tarifa",
+        "a": "abrir-inscripcion",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "congelar-tarifa",
+        "a": "FIN",
+        "tipo": "condicion",
+        "etiqueta": "El tarifario del evento no existe",
+        "http": null
+      },
+      {
+        "de": "abrir-inscripcion",
+        "a": "solicitar-ingreso",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "solicitar-ingreso",
+        "a": "decidir-ingreso",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "solicitar-ingreso",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU69-11 · Enlace vencido",
+        "http": 422
+      },
+      {
+        "de": "solicitar-ingreso",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU69-03 · Ya es participante del grupo",
+        "http": 422
+      },
+      {
+        "de": "solicitar-ingreso",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU68-01 · Tiene una restricción vigente",
+        "http": 422
+      },
+      {
+        "de": "solicitar-ingreso",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU68-02 · KYC insuficiente",
+        "http": 422
+      },
+      {
+        "de": "solicitar-ingreso",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU68-03 · No llega a la etapa mínima",
+        "http": 422
+      },
+      {
+        "de": "solicitar-ingreso",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU69-17 · El grupo ya se inició",
+        "http": 422
+      },
+      {
+        "de": "decidir-ingreso",
+        "a": "firmar-reglamento",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "decidir-ingreso",
+        "a": "FIN",
+        "tipo": "condicion",
+        "etiqueta": "El organizador la rechaza con motivo",
+        "http": null
+      },
+      {
+        "de": "decidir-ingreso",
+        "a": "proponer-admision",
+        "tipo": "error",
+        "etiqueta": "AP-CU68-15 · Admisión humana obligatoria; la decisión directa está cerrada",
+        "http": 422
+      },
+      {
+        "de": "decidir-ingreso",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU68-04 · No quedan cupos libres; la solicitud sigue PENDIENTE",
+        "http": 422
+      },
+      {
+        "de": "decidir-ingreso",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU68-09 · La solicitud ya se resolvió en otro sentido",
+        "http": 422
+      },
+      {
+        "de": "decidir-ingreso",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU68-10 · Rechazar exige motivo",
+        "http": 422
+      },
+      {
+        "de": "proponer-admision",
+        "a": "resolver-admision",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "proponer-admision",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU69-17 · El grupo ya se inició",
+        "http": 422
+      },
+      {
+        "de": "proponer-admision",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU69-18 · Excede lo que desbloquea la etapa",
+        "http": 422
+      },
+      {
+        "de": "resolver-admision",
+        "a": "firmar-reglamento",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "resolver-admision",
+        "a": "FIN",
+        "tipo": "condicion",
+        "etiqueta": "Backoffice la rechaza",
+        "http": null
+      },
+      {
+        "de": "resolver-admision",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU69-17 · El grupo ya se inició",
+        "http": 422
+      },
+      {
+        "de": "resolver-admision",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU68-03 · El solicitante no llega a la etapa mínima",
+        "http": 422
+      },
+      {
+        "de": "firmar-reglamento",
+        "a": "iniciar-grupo",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "firmar-reglamento",
+        "a": "inicio-automatico",
+        "tipo": "condicion",
+        "etiqueta": "Todos los cupos quedan ocupados y ninguno reservado",
+        "http": null
+      },
+      {
+        "de": "firmar-reglamento",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU69-05 · El reglamento cambió; el hash no es el vigente",
+        "http": 422
+      },
+      {
+        "de": "firmar-reglamento",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU69-13 · No tiene nada que firmar",
+        "http": 422
+      },
+      {
+        "de": "firmar-reglamento",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU69-01 · No hay cupo libre para ocupar",
+        "http": 422
+      },
+      {
+        "de": "iniciar-grupo",
+        "a": "verificar-desempate",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "iniciar-grupo",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU69-16 · No llega al 75 % de cupos ocupados",
+        "http": 422
+      },
+      {
+        "de": "iniciar-grupo",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU69-19 · Hay aceptados que todavía no firmaron",
+        "http": 422
+      },
+      {
+        "de": "iniciar-grupo",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU69-17 · El grupo ya se inició con otra clave",
+        "http": 422
+      },
+      {
+        "de": "iniciar-grupo",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU137-01 · transparencia no responde; el grupo queda igual para reintentar",
+        "http": 422
+      },
+      {
+        "de": "inicio-automatico",
+        "a": "verificar-desempate",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "inicio-automatico",
+        "a": "FIN",
+        "tipo": "condicion",
+        "etiqueta": "transparencia no responde las calificaciones",
+        "http": null
+      },
+      {
+        "de": "verificar-desempate",
+        "a": "FIN",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      }
+    ]
+  },
+  {
     "id": "entrega-del-turno",
     "nombre": "Entregar el pozo del turno",
     "objetivo": "Que quien cobra el turno reciba el pozo completo una sola vez, en su cuenta verificada, con cada boliviano explicado por los aportes confirmados. La empresa no adelanta ningún faltante (ADR-056).",
@@ -409,6 +1506,1567 @@
         "a": "FIN",
         "tipo": "error",
         "etiqueta": "AP-CU28-06 · Rechazo definitivo; no se reintenta solo",
+        "http": 422
+      }
+    ]
+  },
+  {
+    "id": "garantia-incumplimiento-cobranza",
+    "nombre": "Debido proceso del incumplimiento, restricción y levantamiento",
+    "objetivo": "Que nadie quede sancionado sin expediente, plazo de descargo y apelación resuelta por otra persona, que la restricción solo nazca sobre un expediente FIRME y sin reclamo en curso, que no le cierre al deudor el camino para pagar, y que su levantamiento quede motivado por escrito.",
+    "dinero": false,
+    "cus": [
+      "CU-25",
+      "CU-27"
+    ],
+    "huecos": [
+      "Falta el disparador que llama a restringirDeudor cuando el expediente queda FIRME (vence el plazo de descargo o de apelación sin defensa, o se rechaza la apelación): garantia/trabajos está vacío y ningún consumidor lo hace.",
+      "CU-27 criterio 3 pide que la restricción se levante al acreditarse el último pago; no hay consumidor de pagos que lo haga: el levantamiento es siempre manual (levantarRestriccion, COBRANZA_GESTIONAR) y la prueba lo llama a mano.",
+      "La cobertura automática con el fondo del grupo y la subrogación (CoberturaAutomatica, RecuperacionDeLaDeudaConElFondo) tienen código y pruebas pero dependen de aportaya.modelo-a.habilitado y nada las dispara: están descritas en objetivo-modelo-A.md, no en este recorrido."
+    ],
+    "hallazgos": [
+      "restringirDeudor exige el permiso SERVICIO_GARANTIA (IncumplimientosController): solo una cuenta de servicio puede llamarlo, pero ningún trabajo, consumidor ni servicio del monorepo lo invoca. Hoy la sanción FIRME no se aplica sola ni la puede aplicar una persona por la API."
+    ],
+    "casos": {
+      "validos": 6,
+      "limite": 5,
+      "invalidos": 8
+    },
+    "nodos": [
+      {
+        "id": "abrir-expediente",
+        "actor": "SISTEMA",
+        "servicio": "garantia",
+        "operacion": null,
+        "operacionId": null,
+        "disparador": "evento",
+        "componente": "ConsumidorDeCuotasEnMoraKafka",
+        "precondicion": "aportes publicó cuota_en_mora con saldo positivo y al menos un día de mora; grupos afirma el titular del participante.",
+        "hallazgo": null
+      },
+      {
+        "id": "presentar-descargo",
+        "actor": "PARTICIPANTE",
+        "servicio": "garantia",
+        "operacion": "presentarDescargo",
+        "operacionId": "garantia-presentarDescargo",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "Expediente del propio participante, dentro del plazo de descargo.",
+        "hallazgo": null
+      },
+      {
+        "id": "resolver-descargo",
+        "actor": "CUMPLIMIENTO",
+        "servicio": "garantia",
+        "operacion": "resolverDescargo",
+        "operacionId": "garantia-resolverDescargo",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "Descargo presentado y sin resolver; quien resuelve no es el imputado.",
+        "hallazgo": null
+      },
+      {
+        "id": "apelar-descargo",
+        "actor": "PARTICIPANTE",
+        "servicio": "garantia",
+        "operacion": "apelarDescargo",
+        "operacionId": "garantia-apelarDescargo",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "Descargo RECHAZADO, dentro del plazo de apelación.",
+        "hallazgo": null
+      },
+      {
+        "id": "resolver-apelacion",
+        "actor": "CUMPLIMIENTO",
+        "servicio": "garantia",
+        "operacion": "resolverApelacion",
+        "operacionId": "garantia-resolverApelacion",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "Apelación PRESENTADA; quien resuelve no es el imputado ni quien resolvió el descargo.",
+        "hallazgo": null
+      },
+      {
+        "id": "restringir-deudor",
+        "actor": "SISTEMA",
+        "servicio": "garantia",
+        "operacion": "restringirDeudor",
+        "operacionId": "garantia-restringirDeudor",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "Expediente FIRME, sin reclamo en curso de la persona; una restricción vigente por usuario (R-GAR-05).",
+        "hallazgo": null
+      },
+      {
+        "id": "levantar-restriccion",
+        "actor": "COBRANZA",
+        "servicio": "garantia",
+        "operacion": "levantarRestriccion",
+        "operacionId": "garantia-levantarRestriccion",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "Restricción vigente; la deuda se regularizó o hay otra causa escrita.",
+        "hallazgo": null
+      }
+    ],
+    "aristas": [
+      {
+        "de": "abrir-expediente",
+        "a": "presentar-descargo",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "abrir-expediente",
+        "a": "FIN",
+        "tipo": "condicion",
+        "etiqueta": "grupos no confirma el titular del participante",
+        "http": null
+      },
+      {
+        "de": "abrir-expediente",
+        "a": "restringir-deudor",
+        "tipo": "condicion",
+        "etiqueta": "Vence el plazo de descargo sin que el imputado se defienda",
+        "http": null
+      },
+      {
+        "de": "presentar-descargo",
+        "a": "resolver-descargo",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "presentar-descargo",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU25-02 · El expediente no existe o el plazo venció",
+        "http": 422
+      },
+      {
+        "de": "presentar-descargo",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU25-03 · El descargo lo presenta un tercero",
+        "http": 422
+      },
+      {
+        "de": "resolver-descargo",
+        "a": "apelar-descargo",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "resolver-descargo",
+        "a": "FIN",
+        "tipo": "condicion",
+        "etiqueta": "El descargo se acepta",
+        "http": null
+      },
+      {
+        "de": "resolver-descargo",
+        "a": "restringir-deudor",
+        "tipo": "condicion",
+        "etiqueta": "Vence el plazo de apelación sin apelar",
+        "http": null
+      },
+      {
+        "de": "resolver-descargo",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU25-05 · Quien resuelve es el imputado",
+        "http": 422
+      },
+      {
+        "de": "apelar-descargo",
+        "a": "resolver-apelacion",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "apelar-descargo",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU25-07 · No hay descargo rechazado o el plazo de apelación venció",
+        "http": 422
+      },
+      {
+        "de": "apelar-descargo",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU25-02 · Expediente ajeno o inexistente (D4)",
+        "http": 404
+      },
+      {
+        "de": "resolver-apelacion",
+        "a": "restringir-deudor",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "resolver-apelacion",
+        "a": "FIN",
+        "tipo": "condicion",
+        "etiqueta": "La apelación se acepta",
+        "http": null
+      },
+      {
+        "de": "resolver-apelacion",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU25-09 · La resuelve quien resolvió el descargo",
+        "http": 422
+      },
+      {
+        "de": "resolver-apelacion",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU25-05 · La resuelve el imputado",
+        "http": 422
+      },
+      {
+        "de": "resolver-apelacion",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU25-10 · No hay apelación o ya se resolvió",
+        "http": 422
+      },
+      {
+        "de": "restringir-deudor",
+        "a": "levantar-restriccion",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "restringir-deudor",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU27-08 · El expediente sigue en descargo o apelación",
+        "http": 422
+      },
+      {
+        "de": "restringir-deudor",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU27-07 · Hay un reclamo en curso o cumplimiento no contestó",
+        "http": 422
+      },
+      {
+        "de": "restringir-deudor",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU27-01 · El expediente no existe",
+        "http": 422
+      },
+      {
+        "de": "restringir-deudor",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU27-02 · Restricción sin motivo escrito",
+        "http": 422
+      },
+      {
+        "de": "levantar-restriccion",
+        "a": "FIN",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "levantar-restriccion",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU27-03 · Levantamiento sin motivo escrito",
+        "http": 422
+      }
+    ]
+  },
+  {
+    "id": "gobierno-catalogo-y-metadatos",
+    "nombre": "Gobernar el catálogo de datos tabla por tabla y columna por columna",
+    "objetivo": "Que cada tabla de la base tenga una ficha con su estado (en uso, candidata a retiro, retirada), quién responde por ella y qué retención le aplica, y que cada columna tenga el veredicto de una persona sobre lo que el catálogo dice de ella; sin pisar la edición de otro y con rastro en la bitácora.",
+    "dinero": false,
+    "cus": [
+      "CU-130",
+      "CU-131"
+    ],
+    "huecos": [
+      "La política de retención que la ficha asigna a una tabla no la aplica nadie: ningún trabajo programado ni consumidor lee auditoria.ficha_gobierno_tabla para archivar o purgar (solo CU130GobernarFichaDeTabla la escribe y la lee; el único trabajo del servicio es MuestreoDeDisponibilidad). La retención queda declarada, no ejecutada.",
+      "Marcar una tabla CANDIDATA_A_RETIRO o RETIRADA no dispara ningún paso: no hay operación ni evento que lleve el retiro al modelo o a una migración. Hoy es una anotación para que una persona actúe después."
+    ],
+    "hallazgos": [],
+    "casos": {
+      "validos": 3,
+      "limite": 3,
+      "invalidos": 8
+    },
+    "nodos": [
+      {
+        "id": "ver-resumen",
+        "actor": "ADMIN_PLATAFORMA",
+        "servicio": "auditoria",
+        "operacion": "obtenerResumenDelCatalogo",
+        "operacionId": "auditoria-obtenerResumenDelCatalogo",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "Sesión con TABLERO_SISTEMAS_VER o AUDITORIA_LEER.",
+        "hallazgo": null
+      },
+      {
+        "id": "buscar-tabla",
+        "actor": "ADMIN_PLATAFORMA",
+        "servicio": "auditoria",
+        "operacion": "listarTablasDelCatalogo",
+        "operacionId": "auditoria-listarTablasDelCatalogo",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "Filtros dentro de su dominio (esquema, módulo, tipo, estado, revisión, sensibilidad, página 1..1000).",
+        "hallazgo": null
+      },
+      {
+        "id": "abrir-tabla",
+        "actor": "ADMIN_PLATAFORMA",
+        "servicio": "auditoria",
+        "operacion": "obtenerTablaDelCatalogo",
+        "operacionId": "auditoria-obtenerTablaDelCatalogo",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "La tabla está en el catálogo vigente.",
+        "hallazgo": null
+      },
+      {
+        "id": "guardar-ficha",
+        "actor": "ADMIN_PLATAFORMA",
+        "servicio": "auditoria",
+        "operacion": "guardarFichaDeGobierno",
+        "operacionId": "auditoria-guardarFichaDeGobierno",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "Ficha leída en su versión actual (una tabla sin ficha se lee ACTIVA, DETECTADA, versión 0); la retención, si se indica, existe en politica_retencion.",
+        "hallazgo": null
+      },
+      {
+        "id": "revisar-columna",
+        "actor": "ADMIN_PLATAFORMA",
+        "servicio": "auditoria",
+        "operacion": "revisarColumna",
+        "operacionId": "auditoria-revisarColumna",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "Columna del catálogo leída en su versión actual; un rechazo trae motivo.",
+        "hallazgo": null
+      }
+    ],
+    "aristas": [
+      {
+        "de": "ver-resumen",
+        "a": "buscar-tabla",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "buscar-tabla",
+        "a": "abrir-tabla",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "abrir-tabla",
+        "a": "guardar-ficha",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "abrir-tabla",
+        "a": "FIN",
+        "tipo": "condicion",
+        "etiqueta": "La tabla no está en el catálogo",
+        "http": null
+      },
+      {
+        "de": "abrir-tabla",
+        "a": "revisar-columna",
+        "tipo": "condicion",
+        "etiqueta": "Quien revisa va directo a una columna",
+        "http": null
+      },
+      {
+        "de": "guardar-ficha",
+        "a": "revisar-columna",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "guardar-ficha",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU130-01 · Otra persona guardó antes; la ficha no cambia",
+        "http": 422
+      },
+      {
+        "de": "guardar-ficha",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU130-02 · La tabla no está en el catálogo; no se crea fila",
+        "http": 422
+      },
+      {
+        "de": "guardar-ficha",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU130-03 · La política de retención no existe",
+        "http": 422
+      },
+      {
+        "de": "revisar-columna",
+        "a": "FIN",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "revisar-columna",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU131-01 · La columna no está en el catálogo",
+        "http": 422
+      },
+      {
+        "de": "revisar-columna",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU131-02 · Rechazo sin motivo; la columna sigue sin revisar",
+        "http": 422
+      },
+      {
+        "de": "revisar-columna",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU131-03 · Otra persona revisó antes; queda la primera",
+        "http": 422
+      }
+    ]
+  },
+  {
+    "id": "inversiones-reserva-custodia",
+    "nombre": "Invertir el saldo libre con un aliado, devengar y rescatar",
+    "objetivo": "Que un titular invierta solo saldo libre (nunca el afectado a un pozo), que el importe quede retenido hasta que el aliado confirme y salga hacia la custodia una sola vez, que el rendimiento se devengue a diario sin perder un centavo y que el rescate acredite al titular una sola vez y solo si cuadra con lo que calculamos nosotros.",
+    "dinero": true,
+    "cus": [
+      "CU-120",
+      "CU-121",
+      "CU-122",
+      "CU-123",
+      "CU-124",
+      "CU-125"
+    ],
+    "huecos": [
+      "Inversión de la reserva de la empresa o del fondo de garantía de los grupos: no existe en el código. inversiones solo invierte el saldo voluntario de un titular, y con dinero de grupos la función está desactivada.",
+      "Integración con un aliado real: no hay implementación de AliadoDeInversion fuera del simulador.",
+      "Nadie resuelve solo una orden ENVIADA o INCIERTA ni un rescate pendiente: OperacionesProgramables solo sincroniza catálogo y valores de cuota, devenga y reintenta instrucciones al libro; confirmar la orden (sincronizarOrdenDeInversion) y liquidar el rescate (sincronizarRescateDeInversion) dependen de que alguien llame a la operación."
+    ],
+    "hallazgos": [
+      "El único aliado que existe es AliadoSimuladoHttp: productos, tasas, retenciones y comisiones son SINTÉTICOS (origenDatos SINTETICO, aptoProduccion false) mientras no haya decisión de negocio con fuente (DR-INV-01..04), y GuardiaDeProduccion corta el arranque en un entorno productivo con el aliado simulado."
+    ],
+    "casos": {
+      "validos": 5,
+      "limite": 8,
+      "invalidos": 12
+    },
+    "nodos": [
+      {
+        "id": "sincronizar-catalogo",
+        "actor": "SISTEMA",
+        "servicio": "inversiones",
+        "operacion": null,
+        "operacionId": null,
+        "disparador": "programado",
+        "componente": "SincronizacionDelAliado",
+        "precondicion": "Aliado disponible; clave por ventana (día u hora) para no repetir la llamada desde otra réplica.",
+        "hallazgo": null
+      },
+      {
+        "id": "ver-productos",
+        "actor": "PARTICIPANTE",
+        "servicio": "inversiones",
+        "operacion": "listarProductosDeInversion",
+        "operacionId": "inversiones-listarProductosDeInversion",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "Sesión del titular.",
+        "hallazgo": null
+      },
+      {
+        "id": "ordenar",
+        "actor": "PARTICIPANTE",
+        "servicio": "inversiones",
+        "operacion": "crearOrdenDeInversion",
+        "operacionId": "inversiones-crearOrdenDeInversion",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "Producto activo, condiciones aceptadas en su versión y hash vigentes, monto en BOB no menor al mínimo, cuenta propia con saldo invertible que no esté afectado a un pozo.",
+        "hallazgo": null
+      },
+      {
+        "id": "confirmar-orden",
+        "actor": "PARTICIPANTE",
+        "servicio": "inversiones",
+        "operacion": "sincronizarOrdenDeInversion",
+        "operacionId": "inversiones-sincronizarOrdenDeInversion",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "Orden propia ENVIADA o INCIERTA; se consulta por su referencia, no se reenvía a ciegas.",
+        "hallazgo": null
+      },
+      {
+        "id": "reintentar-instrucciones",
+        "actor": "SISTEMA",
+        "servicio": "inversiones",
+        "operacion": null,
+        "operacionId": null,
+        "disparador": "programado",
+        "componente": "ReintentoDeInstrucciones",
+        "precondicion": "Instrucciones al libro pendientes (retener, debitar, liberar o acreditar); misma clave de idempotencia.",
+        "hallazgo": null
+      },
+      {
+        "id": "devengo-diario",
+        "actor": "SISTEMA",
+        "servicio": "inversiones",
+        "operacion": null,
+        "operacionId": null,
+        "disparador": "programado",
+        "componente": "DevengoDiario",
+        "precondicion": "Posiciones DPF abiertas.",
+        "hallazgo": null
+      },
+      {
+        "id": "solicitar-rescate",
+        "actor": "PARTICIPANTE",
+        "servicio": "inversiones",
+        "operacion": "solicitarRescateDeInversion",
+        "operacionId": "inversiones-solicitarRescateDeInversion",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "Posición propia ABIERTA; un DPF se rescata entero; cuotas libres (no comprometidas en otro rescate).",
+        "hallazgo": null
+      },
+      {
+        "id": "liquidar-rescate",
+        "actor": "PARTICIPANTE",
+        "servicio": "inversiones",
+        "operacion": "sincronizarRescateDeInversion",
+        "operacionId": "inversiones-sincronizarRescateDeInversion",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "Rescate propio pendiente; el aliado confirmó los fondos; valor de cuota del día en la moneda de la posición.",
+        "hallazgo": null
+      }
+    ],
+    "aristas": [
+      {
+        "de": "sincronizar-catalogo",
+        "a": "ver-productos",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "sincronizar-catalogo",
+        "a": "ver-productos",
+        "tipo": "condicion",
+        "etiqueta": "El aliado está caído",
+        "http": null
+      },
+      {
+        "de": "ver-productos",
+        "a": "ordenar",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "ordenar",
+        "a": "devengo-diario",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "ordenar",
+        "a": "confirmar-orden",
+        "tipo": "condicion",
+        "etiqueta": "La orden queda ENVIADA o INCIERTA (el aliado no respondió o se perdió la respuesta)",
+        "http": null
+      },
+      {
+        "de": "ordenar",
+        "a": "reintentar-instrucciones",
+        "tipo": "condicion",
+        "etiqueta": "El libro está caído al retener o al debitar",
+        "http": null
+      },
+      {
+        "de": "ordenar",
+        "a": "FIN",
+        "tipo": "condicion",
+        "etiqueta": "El aliado rechaza la orden",
+        "http": null
+      },
+      {
+        "de": "ordenar",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU121-01 · El producto no está disponible",
+        "http": 422
+      },
+      {
+        "de": "ordenar",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU121-02 · Las condiciones cambiaron; hay que volver a aceptar",
+        "http": 422
+      },
+      {
+        "de": "ordenar",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU121-03 · Monto bajo el mínimo del producto",
+        "http": 422
+      },
+      {
+        "de": "ordenar",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU121-04 · Cuenta ajena o saldo insuficiente",
+        "http": 422
+      },
+      {
+        "de": "ordenar",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU121-05 · Parte del saldo está afectada a un pozo",
+        "http": 422
+      },
+      {
+        "de": "ordenar",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU121-06 · Misma clave de idempotencia con otra orden",
+        "http": 422
+      },
+      {
+        "de": "ordenar",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU121-07 · No se pudo verificar el saldo; no se retiene nada",
+        "http": 422
+      },
+      {
+        "de": "ordenar",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU121-08 · Moneda distinta de BOB",
+        "http": 422
+      },
+      {
+        "de": "confirmar-orden",
+        "a": "devengo-diario",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "confirmar-orden",
+        "a": "reintentar-instrucciones",
+        "tipo": "condicion",
+        "etiqueta": "El libro está caído al debitar",
+        "http": null
+      },
+      {
+        "de": "confirmar-orden",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU122-01 · La orden no existe para quien la pide",
+        "http": 422
+      },
+      {
+        "de": "confirmar-orden",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU122-02 · El aliado confirma un importe distinto; no hay posición",
+        "http": 422
+      },
+      {
+        "de": "reintentar-instrucciones",
+        "a": "devengo-diario",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "reintentar-instrucciones",
+        "a": "FIN",
+        "tipo": "condicion",
+        "etiqueta": "La instrucción pendiente era la acreditación de un rescate",
+        "http": null
+      },
+      {
+        "de": "devengo-diario",
+        "a": "solicitar-rescate",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "solicitar-rescate",
+        "a": "liquidar-rescate",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "solicitar-rescate",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU124-01 · El DPF no admite cancelación anticipada",
+        "http": 422
+      },
+      {
+        "de": "solicitar-rescate",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU124-02 · Cuotas ya comprometidas en otro rescate",
+        "http": 422
+      },
+      {
+        "de": "solicitar-rescate",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU124-03 · La posición ya no está abierta",
+        "http": 422
+      },
+      {
+        "de": "solicitar-rescate",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU124-04 · Cantidad de cuotas inválida",
+        "http": 422
+      },
+      {
+        "de": "solicitar-rescate",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU124-05 · Misma clave con otro pedido de rescate",
+        "http": 422
+      },
+      {
+        "de": "solicitar-rescate",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU124-06 · La posición no existe para quien la pide",
+        "http": 422
+      },
+      {
+        "de": "liquidar-rescate",
+        "a": "FIN",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "liquidar-rescate",
+        "a": "reintentar-instrucciones",
+        "tipo": "condicion",
+        "etiqueta": "El libro está caído al acreditar",
+        "http": null
+      },
+      {
+        "de": "liquidar-rescate",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU124-07 · El rescate no existe",
+        "http": 422
+      },
+      {
+        "de": "liquidar-rescate",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU125-01 · Interés distinto del calculado; nada se acredita",
+        "http": 422
+      },
+      {
+        "de": "liquidar-rescate",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU125-02 · El importe no es principal + interés - retención",
+        "http": 422
+      }
+    ]
+  },
+  {
+    "id": "notificaciones-y-mensajeria",
+    "nombre": "Avisar que un aporte se acreditó y atender la respuesta",
+    "objetivo": "Que la persona reciba un solo aviso de aporte acreditado y solo cuando el mayor aplicó el dinero (regla 91.3), por un canal verificado y no suprimido, enviado una sola vez aunque se caiga un proveedor, y que su respuesta firmada se atienda sin revelar quién es cliente.",
+    "dinero": false,
+    "cus": [
+      "CU-80",
+      "CU-82",
+      "CU-83"
+    ],
+    "huecos": [
+      "Los recordatorios de aporte por vencer o vencido (CU-81, TrabajoDeRecordatoriosDeAportes) también terminan en cola_envio, pero están APAGADOS por omisión porque aportes todavía no expone las obligaciones abiertas por vencimiento ni hay escalera sembrada (javadoc del trabajo). No se dibujan como entrada de este flujo.",
+      "No hay prueba que recorra cobro → aplicado → despacho → respuesta sobre el mismo aviso: cada tramo tiene su prueba."
+    ],
+    "hallazgos": [
+      "El trabajador de la cola (DespachoDeLaCola, CU-83) está APAGADO por omisión (aportaya.envios.despacho.habilitado: false en application.yml) y ningún archivo de despliegue del repo (docker-compose.coolify.yml, despliegue/, infra/) lo enciende. Mientras nadie lo encienda, el aviso queda en cola_envio y en la bandeja IN_APP, pero no sale por PUSH ni por CORREO.",
+      "El catálogo declara AP-CU82-02 REMITENTE_DESCONOCIDO y AP-CU82-03 MENSAJE_DUPLICADO, pero CU82ProcesarRespuesta no los lanza: a propósito responde 200 igual para un remitente desconocido y para un duplicado (no revela clientes). Son códigos del catálogo sin emisor."
+    ],
+    "casos": {
+      "validos": 5,
+      "limite": 5,
+      "invalidos": 6
+    },
+    "nodos": [
+      {
+        "id": "preparar-aviso",
+        "actor": "SISTEMA",
+        "servicio": "notificaciones",
+        "operacion": null,
+        "operacionId": null,
+        "disparador": "evento",
+        "componente": "ConsumidorDeAvisosDelCicloKafka",
+        "precondicion": "Llega aporte_cobrado con quien paga; el evento no fue consumido antes.",
+        "hallazgo": null
+      },
+      {
+        "id": "confirmar-aviso",
+        "actor": "SISTEMA",
+        "servicio": "notificaciones",
+        "operacion": null,
+        "operacionId": null,
+        "disparador": "evento",
+        "componente": "ConsumidorDeAvisosDelCicloKafka",
+        "precondicion": "Hay un aviso preparado para ese pago; el evento no fue consumido antes.",
+        "hallazgo": null
+      },
+      {
+        "id": "cancelar-aviso",
+        "actor": "SISTEMA",
+        "servicio": "notificaciones",
+        "operacion": null,
+        "operacionId": null,
+        "disparador": "evento",
+        "componente": "ConsumidorDeAvisosDelCicloKafka",
+        "precondicion": "Hay un aviso preparado para ese pago.",
+        "hallazgo": null
+      },
+      {
+        "id": "despachar-envio",
+        "actor": "SISTEMA",
+        "servicio": "notificaciones",
+        "operacion": null,
+        "operacionId": null,
+        "disparador": "sin-cablear",
+        "componente": "DespachoDeLaCola",
+        "precondicion": "Envío en cola_envio; se toma FOR UPDATE SKIP LOCKED por partición, lo obligatorio primero.",
+        "hallazgo": "aportaya.envios.despacho.habilitado es false en application.yml y ningún despliegue del repo lo enciende: el envío por PUSH o CORREO no sale hasta que alguien lo encienda."
+      },
+      {
+        "id": "procesar-respuesta",
+        "actor": "PROVEEDOR_DE_MENSAJERIA",
+        "servicio": "notificaciones",
+        "operacion": "procesarRespuestaEntrante",
+        "operacionId": "notificaciones-procesarRespuestaEntrante",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "Webhook público; la firma se verifica ANTES de tocar la base.",
+        "hallazgo": null
+      }
+    ],
+    "aristas": [
+      {
+        "de": "preparar-aviso",
+        "a": "confirmar-aviso",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "preparar-aviso",
+        "a": "cancelar-aviso",
+        "tipo": "condicion",
+        "etiqueta": "El mayor no pudo aplicar el aporte (sin saldo)",
+        "http": null
+      },
+      {
+        "de": "preparar-aviso",
+        "a": "FIN",
+        "tipo": "condicion",
+        "etiqueta": "El cobro es un RECARGO_MORA o la persona se dio de baja de esa categoría no obligatoria",
+        "http": null
+      },
+      {
+        "de": "confirmar-aviso",
+        "a": "despachar-envio",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "confirmar-aviso",
+        "a": "FIN",
+        "tipo": "condicion",
+        "etiqueta": "El canal no está verificado, está suprimido o no tiene proveedor ni plantilla aprobada",
+        "http": null
+      },
+      {
+        "de": "confirmar-aviso",
+        "a": "FIN",
+        "tipo": "condicion",
+        "etiqueta": "El aplicado llega antes que el cobrado",
+        "http": null
+      },
+      {
+        "de": "cancelar-aviso",
+        "a": "FIN",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "despachar-envio",
+        "a": "FIN",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "despachar-envio",
+        "a": "FIN",
+        "tipo": "condicion",
+        "etiqueta": "El proveedor de mayor prioridad está caído o degradado",
+        "http": null
+      },
+      {
+        "de": "despachar-envio",
+        "a": "FIN",
+        "tipo": "condicion",
+        "etiqueta": "Se agotan todos los proveedores o los intentos",
+        "http": null
+      },
+      {
+        "de": "despachar-envio",
+        "a": "procesar-respuesta",
+        "tipo": "condicion",
+        "etiqueta": "La persona contesta el mensaje por el canal",
+        "http": null
+      },
+      {
+        "de": "procesar-respuesta",
+        "a": "FIN",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "procesar-respuesta",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU82-01 · La firma del webhook no valida; no queda efecto",
+        "http": 422
+      },
+      {
+        "de": "procesar-respuesta",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU82-04 · El mensaje está fuera de la ventana aceptada",
+        "http": 422
+      }
+    ]
+  },
+  {
+    "id": "onboarding-kyc-cuenta",
+    "nombre": "Alta de la persona, verificación de identidad y activación",
+    "objetivo": "Que una persona abra su cuenta con un correo confirmado, sin que el alta delate si un correo o un documento ya tienen dueño, y que solo opere con dinero cuando una persona revisora aprobó su expediente completo y vigente.",
+    "dinero": false,
+    "cus": [
+      "CU-01",
+      "CU-02"
+    ],
+    "huecos": [
+      "confirmarVerificacionCorreo no declara en su contrato ningún código de error (solo `422 ReglaDeNegocio`): el código incorrecto, el vencido y el agotado de intentos se distinguen solo por el mensaje.",
+      "No hay prueba que recorra el flujo entero (correo → alta → fotos → decisión → activación) contra los dos servicios a la vez: cada salto se prueba de su lado, con un doble del otro (KycEnMemoria en identidad)."
+    ],
+    "hallazgos": [
+      "El código AP-CU01-07 significa dos cosas en identidad.yaml: «envío fallido» en solicitarVerificacionCorreo y DOCUMENTO_VENCIDO en registrarUsuario. Un cliente que distinga por código no puede saber cuál le tocó sin mirar la operación. Se registra; no se usa AP-CU01-07 en el paso del código de correo.",
+      "AP-CU01-13 (kyc no responde antes de escribir) lo emite el alta y lo prueba CU01DocumentoEnKycTest, pero no está declarado en identidad.yaml. Por eso aparece abajo como resultado de un caso y no como error del paso."
+    ],
+    "casos": {
+      "validos": 4,
+      "limite": 5,
+      "invalidos": 8
+    },
+    "nodos": [
+      {
+        "id": "pedir-codigo-de-correo",
+        "actor": "PERSONA_NUEVA",
+        "servicio": "identidad",
+        "operacion": "solicitarVerificacionCorreo",
+        "operacionId": "identidad-solicitarVerificacionCorreo",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "Ruta pública, sin sesión; la persona escribe su correo.",
+        "hallazgo": null
+      },
+      {
+        "id": "confirmar-correo",
+        "actor": "PERSONA_NUEVA",
+        "servicio": "identidad",
+        "operacion": "confirmarVerificacionCorreo",
+        "operacionId": "identidad-confirmarVerificacionCorreo",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "Hay un código ENVIADO, vigente y con intentos para ese correo.",
+        "hallazgo": null
+      },
+      {
+        "id": "registrar-alta",
+        "actor": "PERSONA_NUEVA",
+        "servicio": "identidad",
+        "operacion": "registrarUsuario",
+        "operacionId": "identidad-registrarUsuario",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "Correo confirmado, contrato aceptado, servicio habilitado por licencia y plaza libre en el piloto.",
+        "hallazgo": null
+      },
+      {
+        "id": "registrar-documento-en-kyc",
+        "actor": "SISTEMA",
+        "servicio": "kyc",
+        "operacion": "registrarDocumentoDelAlta",
+        "operacionId": "kyc-registrarDocumentoDelAlta",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "La cuenta ya existe; el documento viaja hasheado con pimienta y cifrado.",
+        "hallazgo": null
+      },
+      {
+        "id": "iniciar-verificacion",
+        "actor": "PARTICIPANTE",
+        "servicio": "kyc",
+        "operacion": "iniciarVerificacion",
+        "operacionId": "kyc-iniciarVerificacion",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "Cuenta INCOMPLETO_KYC sin verificación abierta ni aprobada.",
+        "hallazgo": null
+      },
+      {
+        "id": "subir-fotos",
+        "actor": "PARTICIPANTE",
+        "servicio": "kyc",
+        "operacion": "subirDocumento",
+        "operacionId": "kyc-subirDocumento",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "Verificación abierta; la foto se tipa por sus primeros bytes y va al servidor de archivos.",
+        "hallazgo": null
+      },
+      {
+        "id": "resolver-verificacion",
+        "actor": "REVISOR_KYC",
+        "servicio": "kyc",
+        "operacion": "resolverVerificacion",
+        "operacionId": "kyc-resolverVerificacion",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "Expediente en revisión; rechazar exige motivo, aprobar exige las cinco fotos y documento vigente.",
+        "hallazgo": null
+      },
+      {
+        "id": "activar-cuenta",
+        "actor": "SISTEMA",
+        "servicio": "identidad",
+        "operacion": null,
+        "operacionId": null,
+        "disparador": "evento",
+        "componente": "ConsumidorDeVerificacionesResueltasKafka",
+        "precondicion": "Llega la decisión; el evento no fue consumido antes; la cuenta está PENDIENTE_VERIFICACION.",
+        "hallazgo": null
+      }
+    ],
+    "aristas": [
+      {
+        "de": "pedir-codigo-de-correo",
+        "a": "confirmar-correo",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "pedir-codigo-de-correo",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU01-08 · Se alcanzó el límite de códigos pedidos",
+        "http": 422
+      },
+      {
+        "de": "confirmar-correo",
+        "a": "registrar-alta",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "confirmar-correo",
+        "a": "FIN",
+        "tipo": "condicion",
+        "etiqueta": "El código no coincide",
+        "http": null
+      },
+      {
+        "de": "registrar-alta",
+        "a": "registrar-documento-en-kyc",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "registrar-alta",
+        "a": "iniciar-verificacion",
+        "tipo": "condicion",
+        "etiqueta": "El alta viene sin documento",
+        "http": null
+      },
+      {
+        "de": "registrar-alta",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU01-04 · No aceptó el contrato; no se escribe nada",
+        "http": 422
+      },
+      {
+        "de": "registrar-alta",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU01-05 · El servicio no está habilitado por licencia (R-LIC-01)",
+        "http": 422
+      },
+      {
+        "de": "registrar-alta",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU01-06 · La clave es corta o deriva del teléfono o del documento",
+        "http": 422
+      },
+      {
+        "de": "registrar-alta",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU01-14 · El piloto ya tiene el máximo de personas (D31)",
+        "http": 422
+      },
+      {
+        "de": "registrar-documento-en-kyc",
+        "a": "subir-fotos",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "registrar-documento-en-kyc",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU01-03 · Otro titular ya tiene ese documento (índice UNIQUE de kyc)",
+        "http": 422
+      },
+      {
+        "de": "iniciar-verificacion",
+        "a": "subir-fotos",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "iniciar-verificacion",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU01-03 · El documento ya es de otra cuenta",
+        "http": 422
+      },
+      {
+        "de": "iniciar-verificacion",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU01-07 · El documento está vencido",
+        "http": 422
+      },
+      {
+        "de": "iniciar-verificacion",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU01-10 · El documento no trae fecha de vencimiento",
+        "http": 422
+      },
+      {
+        "de": "iniciar-verificacion",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU01-12 · Ya hay una verificación en curso o aprobada",
+        "http": 422
+      },
+      {
+        "de": "subir-fotos",
+        "a": "resolver-verificacion",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "subir-fotos",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU01-08 · El expediente ya tiene decisión; la evidencia no se reemplaza",
+        "http": 409
+      },
+      {
+        "de": "resolver-verificacion",
+        "a": "activar-cuenta",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "resolver-verificacion",
+        "a": "iniciar-verificacion",
+        "tipo": "condicion",
+        "etiqueta": "La persona revisora rechaza con motivo",
+        "http": null
+      },
+      {
+        "de": "resolver-verificacion",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU01-08 · El expediente ya fue resuelto",
+        "http": 422
+      },
+      {
+        "de": "resolver-verificacion",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU01-09 · Faltan fotos para aprobar",
+        "http": 422
+      },
+      {
+        "de": "resolver-verificacion",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU01-10 · Sin fecha de vencimiento no se aprueba",
+        "http": 422
+      },
+      {
+        "de": "resolver-verificacion",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU01-11 · El documento está vencido",
+        "http": 422
+      },
+      {
+        "de": "activar-cuenta",
+        "a": "FIN",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      }
+    ]
+  },
+  {
+    "id": "publicidad-y-campanas",
+    "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
+    "objetivo": "Que un anunciante con cuenta activa ponga en el aire una campaña revisada por Operaciones, con piezas moderadas por otra persona, que cada impresión y cada clic se cobre una sola vez sin pasar el presupuesto, y que el gasto del mes se liquide una única vez por cuenta.",
+    "dinero": true,
+    "cus": [
+      "CU-111",
+      "CU-112",
+      "CU-113",
+      "CU-114"
+    ],
+    "huecos": [
+      "No existe el orquestador de la corrida mensual que pide el comprobante y la cuenta por cobrar antes de llamar a liquidarPeriodo: no hay trabajo programado ni consumidor en publicidad (solo ConsumidorDeLiberacionesKafka y ConsumidorDeCribadosKafka, de otros recorridos). Hoy la liquidación se pide a mano.",
+      "Ningún paso cobra la factura publicitaria: el recorrido termina en factura GENERADA o FACTURADA."
+    ],
+    "hallazgos": [
+      "CU-114 no emite el comprobante fiscal ni crea la cuenta por cobrar: sus dos identificadores ENTRAN como dato de liquidarPeriodo (factura_publicidad es append-only, invariantes 6 y 11). AP-CU114-03 lo devolvería quien orquesta la corrida mensual. factura_publicidad.estado nunca llega a COBRADA (divergencias declaradas en la cabecera de publicidad.yaml)."
+    ],
+    "casos": {
+      "validos": 6,
+      "limite": 4,
+      "invalidos": 6
+    },
+    "nodos": [
+      {
+        "id": "crear-campana",
+        "actor": "ANUNCIANTE",
+        "servicio": "publicidad",
+        "operacion": "crearCampana",
+        "operacionId": "publicidad-crearCampana",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "Cuenta publicitaria ACTIVA (CU-110) y espacio publicitario encendido.",
+        "hallazgo": null
+      },
+      {
+        "id": "aprobar-campana",
+        "actor": "OPERACIONES",
+        "servicio": "publicidad",
+        "operacion": "aprobarCampana",
+        "operacionId": "publicidad-aprobarCampana",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "Campaña EN_REVISION.",
+        "hallazgo": null
+      },
+      {
+        "id": "rechazar-campana",
+        "actor": "OPERACIONES",
+        "servicio": "publicidad",
+        "operacion": "rechazarCampana",
+        "operacionId": "publicidad-rechazarCampana",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "Campaña EN_REVISION y un motivo escrito.",
+        "hallazgo": null
+      },
+      {
+        "id": "moderar-pieza",
+        "actor": "MODERADOR",
+        "servicio": "publicidad",
+        "operacion": "moderarPiezaCreativa",
+        "operacionId": "publicidad-moderarPiezaCreativa",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "El anunciante subió la pieza (subirPiezaCreativa) y está PENDIENTE; quien modera no es quien la subió.",
+        "hallazgo": null
+      },
+      {
+        "id": "programar-anuncio",
+        "actor": "OPERACIONES",
+        "servicio": "publicidad",
+        "operacion": "programarAnuncio",
+        "operacionId": "publicidad-programarAnuncio",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "Conjunto de una campaña ACTIVA y pieza APROBADA (R-PUB-04; con pieza PENDIENTE se rechaza).",
+        "hallazgo": null
+      },
+      {
+        "id": "entregar-anuncio",
+        "actor": "SISTEMA",
+        "servicio": "publicidad",
+        "operacion": "entregarAnuncio",
+        "operacionId": "publicidad-entregarAnuncio",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "Espacio con anuncios elegibles; clave de idempotencia por impresión (R-PUB-15).",
+        "hallazgo": null
+      },
+      {
+        "id": "registrar-clic",
+        "actor": "PARTICIPANTE",
+        "servicio": "publicidad",
+        "operacion": "registrarClic",
+        "operacionId": "publicidad-registrarClic",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "Impresión reciente; clave de idempotencia por clic (R-PUB-16).",
+        "hallazgo": null
+      },
+      {
+        "id": "liquidar-periodo",
+        "actor": "ADMIN_PLATAFORMA",
+        "servicio": "publicidad",
+        "operacion": "liquidarPeriodo",
+        "operacionId": "publicidad-liquidarPeriodo",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "Mes cerrado con consumo; llegan como dato el comprobante fiscal y la cuenta por cobrar.",
+        "hallazgo": null
+      }
+    ],
+    "aristas": [
+      {
+        "de": "crear-campana",
+        "a": "aprobar-campana",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "crear-campana",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU111-03 · La cuenta no admite gasto nuevo",
+        "http": 422
+      },
+      {
+        "de": "crear-campana",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU111-02 · El espacio está apagado; no se enciende",
+        "http": 422
+      },
+      {
+        "de": "aprobar-campana",
+        "a": "moderar-pieza",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "aprobar-campana",
+        "a": "rechazar-campana",
+        "tipo": "condicion",
+        "etiqueta": "Operaciones no la acepta",
+        "http": null
+      },
+      {
+        "de": "aprobar-campana",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU111-01 · El presupuesto no cabe en lo que queda del mes",
+        "http": 422
+      },
+      {
+        "de": "rechazar-campana",
+        "a": "FIN",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "moderar-pieza",
+        "a": "programar-anuncio",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "moderar-pieza",
+        "a": "FIN",
+        "tipo": "condicion",
+        "etiqueta": "El moderador la rechaza con motivo",
+        "http": null
+      },
+      {
+        "de": "moderar-pieza",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU112-01 · La pieza ya se revisó",
+        "http": 422
+      },
+      {
+        "de": "moderar-pieza",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU112-02 · Rechazo sin motivo",
+        "http": 422
+      },
+      {
+        "de": "moderar-pieza",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU112-03 · El moderador es el anunciante (R-PUB-05)",
+        "http": 422
+      },
+      {
+        "de": "programar-anuncio",
+        "a": "entregar-anuncio",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "entregar-anuncio",
+        "a": "registrar-clic",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "entregar-anuncio",
+        "a": "FIN",
+        "tipo": "condicion",
+        "etiqueta": "No hay anuncio elegible (AP-CU113-01 viaja con 200 y anuncioId nulo)",
+        "http": null
+      },
+      {
+        "de": "entregar-anuncio",
+        "a": "liquidar-periodo",
+        "tipo": "condicion",
+        "etiqueta": "Termina el mes con consumo en la cuenta",
+        "http": null
+      },
+      {
+        "de": "entregar-anuncio",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU113-02 · El espacio está en su capacidad máxima",
+        "http": 422
+      },
+      {
+        "de": "entregar-anuncio",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU113-03 · El cargo supera el presupuesto restante",
+        "http": 422
+      },
+      {
+        "de": "registrar-clic",
+        "a": "liquidar-periodo",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "registrar-clic",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU113-03 · El clic superaría el presupuesto total; no se registra",
+        "http": 422
+      },
+      {
+        "de": "liquidar-periodo",
+        "a": "FIN",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "liquidar-periodo",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU114-01 · Sin consumo en el período; no se factura cero",
+        "http": 422
+      },
+      {
+        "de": "liquidar-periodo",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU114-02 · El período ya se liquidó para esa cuenta (R-PUB-06)",
         "http": 422
       }
     ]
@@ -594,6 +3252,783 @@
       },
       {
         "de": "reconciliar-retiro",
+        "a": "FIN",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      }
+    ]
+  },
+  {
+    "id": "reportes-y-cumplimiento-uif",
+    "nombre": "De la operación observada a la alerta, el caso LFT y el reporte mensual a la UIF",
+    "objetivo": "Que toda operación que alcanza un umbral quede registrada de forma reproducible y llegue al reporte mensual aprobado por alguien distinto de quien lo generó, y que todo patrón inusual termine en un caso decidido por un oficial independiente, sin avisar al titular y sin cerrar nada sin conclusión escrita.",
+    "dinero": false,
+    "cus": [
+      "CU-41",
+      "CU-43",
+      "CU-44"
+    ],
+    "huecos": [
+      "Radicar el ROS: decidirCasoLft con REPORTAR exige `reporteSospechosoId` (AP-CU44-03, \"vive en auditoria\"), pero ninguna operación de auditoria ni de cumplimiento crea un reporte de operación sospechosa; la prueba DeteccionDeFraccionamientoResilienciaTest#correcto lo inserta con una fixtura. Sin ese paso, REPORTAR no se puede decidir con datos reales.",
+      "Remitir el ROS a la UIF: el reporte mensual (generarReporteRegulatorio) solo admite formularios PCC-01 y ROG-01..04; no hay operación, evento ni trabajo que envíe un ROS decidido al organismo.",
+      "Control diario de reportes vencidos sin enviar: CU-43 lo describe, pero el hallazgo por fuera de plazo solo nace al enviar (aprobarYEnviarReporte); ningún trabajo revisa los reportes GENERADOS cuya fecha límite ya pasó."
+    ],
+    "hallazgos": [
+      "Ni CU41RegistrarPcc01 ni DetectarOperacionInusual tienen quien los llame en servicios/cumplimiento/src/main/java (no hay consumidor Kafka ni trabajo programado en el servicio; los únicos @Scheduled son ControlDeIncidentesVencidos y ControlDePlanesVencidos). Solo las pruebas los ejercitan. Con datos reales no nacen PCC-01 ni alertas, y el reporte mensual sale en cero."
+    ],
+    "casos": {
+      "validos": 4,
+      "limite": 6,
+      "invalidos": 11
+    },
+    "nodos": [
+      {
+        "id": "registrar-umbral",
+        "actor": "SISTEMA",
+        "servicio": "cumplimiento",
+        "operacion": null,
+        "operacionId": null,
+        "disparador": "sin-cablear",
+        "componente": "CU41RegistrarPcc01",
+        "precondicion": "Operación acreditada de un titular identificado, con el umbral vigente (dato con fuente normativa) y el tipo de cambio del día.",
+        "hallazgo": "Nadie llama a CU41RegistrarPcc01 en producción (solo CU42RegistrarRog lo referencia y las pruebas lo ejercitan); no hay consumidor de las operaciones de nucleo-financiero en cumplimiento."
+      },
+      {
+        "id": "detectar-operacion-inusual",
+        "actor": "SISTEMA",
+        "servicio": "cumplimiento",
+        "operacion": null,
+        "operacionId": null,
+        "disparador": "sin-cablear",
+        "componente": "DetectarOperacionInusual",
+        "precondicion": "Regla ACTIVA de tipo acumulado en regla_monitoreo_lft; el historial del titular se pudo leer.",
+        "hallazgo": "DetectarOperacionInusual (H3.S5.M3) declara un consumidor \"cumplimiento.deteccion-de-operacion-inusual\", pero no existe el listener que le entregue las operaciones: solo las pruebas lo invocan."
+      },
+      {
+        "id": "revisar-bandeja",
+        "actor": "ANALISTA_CUMPLIMIENTO",
+        "servicio": "cumplimiento",
+        "operacion": "listarBandejaDeAlertas",
+        "operacionId": "cumplimiento-listarBandejaDeAlertas",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "Alertas ABIERTAS; la bandeja no muestra persona ni monto (deber de reserva).",
+        "hallazgo": null
+      },
+      {
+        "id": "abrir-caso",
+        "actor": "ANALISTA_CUMPLIMIENTO",
+        "servicio": "cumplimiento",
+        "operacion": "abrirCasoLft",
+        "operacionId": "cumplimiento-abrirCasoLft",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "Alertas abiertas del mismo titular que no estén en otro caso.",
+        "hallazgo": null
+      },
+      {
+        "id": "decidir-caso",
+        "actor": "OFICIAL_CUMPLIMIENTO",
+        "servicio": "cumplimiento",
+        "operacion": "decidirCasoLft",
+        "operacionId": "cumplimiento-decidirCasoLft",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "Caso ABIERTO; conclusión escrita de al menos veinte caracteres; REPORTAR trae el ROS ya radicado.",
+        "hallazgo": null
+      },
+      {
+        "id": "generar-reporte",
+        "actor": "OFICIAL_CUMPLIMIENTO",
+        "servicio": "cumplimiento",
+        "operacion": "generarReporteRegulatorio",
+        "operacionId": "cumplimiento-generarReporteRegulatorio",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "Período mensual con catálogo activo; formulario PCC-01 o ROG-01..04.",
+        "hallazgo": null
+      },
+      {
+        "id": "aprobar-y-enviar",
+        "actor": "OFICIAL_CUMPLIMIENTO",
+        "servicio": "cumplimiento",
+        "operacion": "aprobarYEnviarReporte",
+        "operacionId": "cumplimiento-aprobarYEnviarReporte",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "Reporte GENERADO por otra persona.",
+        "hallazgo": null
+      }
+    ],
+    "aristas": [
+      {
+        "de": "registrar-umbral",
+        "a": "generar-reporte",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "registrar-umbral",
+        "a": "detectar-operacion-inusual",
+        "tipo": "condicion",
+        "etiqueta": "Además, la operación queda justo debajo del umbral y con otras del titular lo suma (fraccionamiento)",
+        "http": null
+      },
+      {
+        "de": "registrar-umbral",
+        "a": "FIN",
+        "tipo": "condicion",
+        "etiqueta": "Sin tipo de cambio del día (AP-CU41-01) o el registro ya existe para esa transacción (AP-CU41-03)",
+        "http": null
+      },
+      {
+        "de": "registrar-umbral",
+        "a": "FIN",
+        "tipo": "condicion",
+        "etiqueta": "Operativa propia, sin titular identificado (AP-CU41-02)",
+        "http": null
+      },
+      {
+        "de": "registrar-umbral",
+        "a": "generar-reporte",
+        "tipo": "condicion",
+        "etiqueta": "Concepto exento (p. ej. pago de servicios básicos)",
+        "http": null
+      },
+      {
+        "de": "detectar-operacion-inusual",
+        "a": "revisar-bandeja",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "detectar-operacion-inusual",
+        "a": "FIN",
+        "tipo": "condicion",
+        "etiqueta": "No hay patrón",
+        "http": null
+      },
+      {
+        "de": "detectar-operacion-inusual",
+        "a": "FIN",
+        "tipo": "condicion",
+        "etiqueta": "El historial no se pudo leer",
+        "http": null
+      },
+      {
+        "de": "revisar-bandeja",
+        "a": "abrir-caso",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "revisar-bandeja",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU44-05 · Severidad o estado inexistentes o cursor a medias",
+        "http": 422
+      },
+      {
+        "de": "abrir-caso",
+        "a": "decidir-caso",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "abrir-caso",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU44-08 · Alertas inexistentes",
+        "http": 422
+      },
+      {
+        "de": "decidir-caso",
+        "a": "FIN",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "decidir-caso",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU44-01 · Sin conclusión escrita no se cierra",
+        "http": 422
+      },
+      {
+        "de": "decidir-caso",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU44-02 · El revisor es el analista del caso",
+        "http": 422
+      },
+      {
+        "de": "decidir-caso",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU44-03 · REPORTAR sin el ROS radicado",
+        "http": 422
+      },
+      {
+        "de": "decidir-caso",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU44-06 · El caso no existe",
+        "http": 422
+      },
+      {
+        "de": "decidir-caso",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU44-07 · El caso ya tiene otra decisión",
+        "http": 422
+      },
+      {
+        "de": "generar-reporte",
+        "a": "aprobar-y-enviar",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "generar-reporte",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU43-01 · No hay catálogo activo o el período no se generó",
+        "http": 422
+      },
+      {
+        "de": "aprobar-y-enviar",
+        "a": "FIN",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "aprobar-y-enviar",
+        "a": "FIN",
+        "tipo": "condicion",
+        "etiqueta": "Pasó la fecha límite (AP-CU43-04 no es un rechazo)",
+        "http": null
+      },
+      {
+        "de": "aprobar-y-enviar",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU43-01 · No hay catálogo activo o el período no se generó",
+        "http": 422
+      },
+      {
+        "de": "aprobar-y-enviar",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU43-02 · Quien aprueba es quien generó",
+        "http": 422
+      },
+      {
+        "de": "aprobar-y-enviar",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU43-03 · El reporte ya no está GENERADO (ya se envió)",
+        "http": 422
+      }
+    ]
+  },
+  {
+    "id": "tarifas-y-comisiones",
+    "nombre": "La comisión de Pasanaku, de la cotización al cierre del mes",
+    "objetivo": "Que la comisión que se cobra sea exactamente la que la persona vio cotizada desde el tarifario vigente, que se devengue y asiente una sola vez aparte del pozo, que tenga su documento fiscal, que una devolución pase por cuatro ojos sin superar lo cobrado, y que el mes se cierre solo si cuadra contra el mayor.",
+    "dinero": true,
+    "cus": [
+      "CU-30",
+      "CU-31",
+      "CU-32",
+      "CU-33",
+      "CU-35"
+    ],
+    "huecos": [
+      "Nada dispara emitirFactura al devengar: la factura de cada comisión cobrada la pide una persona con CONTABILIDAD. No hay consumidor ni trabajo programado que la emita (tarifas solo programa CotizacionOficialDiaria).",
+      "Nada dispara cerrarLiquidacion a fin de mes: el cierre lo pide una persona con CONTABILIDAD, una vez por moneda."
+    ],
+    "hallazgos": [
+      "aceptarCotizacion (CU-30) existe en el contrato, pero ningún servicio la llama en el camino del QR: aportes solo pide cotizarComision y el devengo valida contra la cotización vigente al momento del pago, no contra una aceptación.",
+      "La cotización y el devengo admiten otros hechos (las pruebas de CU-30 cotizan ENTREGA_FONDO), pero el único productor cableado hoy es la cuota cobrada por QR (H3.S8.M3)."
+    ],
+    "casos": {
+      "validos": 5,
+      "limite": 6,
+      "invalidos": 8
+    },
+    "nodos": [
+      {
+        "id": "cotizar-comision",
+        "actor": "SISTEMA",
+        "servicio": "tarifas",
+        "operacion": "cotizarComision",
+        "operacionId": "tarifas-cotizarComision",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "Hay tarifario vigente con el concepto de la comisión; si el importe viene en otra moneda, tipo de cambio oficial BCB válido.",
+        "hallazgo": null
+      },
+      {
+        "id": "devengar-comision",
+        "actor": "SISTEMA",
+        "servicio": "tarifas",
+        "operacion": null,
+        "operacionId": null,
+        "disparador": "evento",
+        "componente": "ConsumidorDeComisionDeOrdenCobradaKafka",
+        "precondicion": "La pasarela confirmó el pago de la orden; el evento trae el monto y la moneda de la cotización.",
+        "hallazgo": null
+      },
+      {
+        "id": "emitir-factura",
+        "actor": "CONTABILIDAD",
+        "servicio": "tarifas",
+        "operacion": "emitirFactura",
+        "operacionId": "tarifas-emitirFactura",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "Devengo cobrado sin factura; código diario (CUFD) vigente para el punto de venta.",
+        "hallazgo": null
+      },
+      {
+        "id": "solicitar-devolucion",
+        "actor": "OPERACIONES",
+        "servicio": "tarifas",
+        "operacion": "solicitarDevolucionDeComision",
+        "operacionId": "tarifas-solicitarDevolucionDeComision",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "Devengo cobrado; lo pedido más lo ya devuelto no supera lo cobrado; la factura offline ya se envió.",
+        "hallazgo": null
+      },
+      {
+        "id": "autorizar-devolucion",
+        "actor": "OPERACIONES",
+        "servicio": "tarifas",
+        "operacion": "autorizarDevolucionDeComision",
+        "operacionId": "tarifas-autorizarDevolucionDeComision",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "Devolución SOLICITADA; quien autoriza no es quien la pidió.",
+        "hallazgo": null
+      },
+      {
+        "id": "cerrar-liquidacion",
+        "actor": "CONTABILIDAD",
+        "servicio": "tarifas",
+        "operacion": "cerrarLiquidacion",
+        "operacionId": "tarifas-cerrarLiquidacion",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "Mes con todos los cierres diarios cuadrados, sin excepciones de conciliación abiertas, en una moneda.",
+        "hallazgo": null
+      }
+    ],
+    "aristas": [
+      {
+        "de": "cotizar-comision",
+        "a": "devengar-comision",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "cotizar-comision",
+        "a": "FIN",
+        "tipo": "condicion",
+        "etiqueta": "tarifas no contesta a aportes",
+        "http": null
+      },
+      {
+        "de": "cotizar-comision",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU30-02 · Sin tarifario publicado no se cobra (R-CON-07)",
+        "http": 422
+      },
+      {
+        "de": "cotizar-comision",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU30-01 · No hay concepto para ese hecho",
+        "http": 422
+      },
+      {
+        "de": "cotizar-comision",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU30-05 · Sin tipo de cambio oficial válido; no se inventa",
+        "http": 422
+      },
+      {
+        "de": "devengar-comision",
+        "a": "emitir-factura",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "devengar-comision",
+        "a": "FIN",
+        "tipo": "condicion",
+        "etiqueta": "El monto o la moneda no coinciden con la cotización, o la cotización no existe",
+        "http": null
+      },
+      {
+        "de": "emitir-factura",
+        "a": "cerrar-liquidacion",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "emitir-factura",
+        "a": "solicitar-devolucion",
+        "tipo": "condicion",
+        "etiqueta": "Hay un reclamo procedente o un error de tarifa sobre la comisión cobrada",
+        "http": null
+      },
+      {
+        "de": "emitir-factura",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU32-04 · Ese devengo ya tiene factura (R-TAR-09) o no existe",
+        "http": 422
+      },
+      {
+        "de": "emitir-factura",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU32-01 · Sin CUFD vigente no se emite en línea",
+        "http": 422
+      },
+      {
+        "de": "solicitar-devolucion",
+        "a": "autorizar-devolucion",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "solicitar-devolucion",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU33-01 · Excede lo cobrado contando lo ya devuelto",
+        "http": 422
+      },
+      {
+        "de": "solicitar-devolucion",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU33-02 · El devengo no está cobrado",
+        "http": 422
+      },
+      {
+        "de": "solicitar-devolucion",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU33-03 · Falta enviar la factura offline",
+        "http": 422
+      },
+      {
+        "de": "autorizar-devolucion",
+        "a": "cerrar-liquidacion",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "autorizar-devolucion",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU33-04 · Quien solicitó no autoriza",
+        "http": 422
+      },
+      {
+        "de": "autorizar-devolucion",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU33-05 · No existe o no está SOLICITADA",
+        "http": 422
+      },
+      {
+        "de": "autorizar-devolucion",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU33-01 · Con otra devolución ya ejecutada se pasaría de lo cobrado",
+        "http": 422
+      },
+      {
+        "de": "cerrar-liquidacion",
+        "a": "FIN",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "cerrar-liquidacion",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU35-01 · Hay días sin cerrar",
+        "http": 422
+      },
+      {
+        "de": "cerrar-liquidacion",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU35-02 · Quedan excepciones de conciliación abiertas",
+        "http": 422
+      },
+      {
+        "de": "cerrar-liquidacion",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU35-03 · No cuadra contra el mayor; queda un hallazgo abierto",
+        "http": 422
+      },
+      {
+        "de": "cerrar-liquidacion",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU35-06 · El mes trae más de una moneda y el pedido no dice cuál",
+        "http": 422
+      }
+    ]
+  },
+  {
+    "id": "transparencia-y-reputacion",
+    "nombre": "Sellar la historia del grupo y certificar la reputación",
+    "objetivo": "Que cada período recaudado y cada entrega acreditada queden sellados en una cadena que cualquiera puede verificar sin pedirnos la base, que el ciclo sin atrasos se reconozca una sola vez, y que la persona pueda mostrar afuera su reputación eligiendo qué incluir, con un código que no delata si existe.",
+    "dinero": false,
+    "cus": [
+      "CU-71",
+      "CU-72",
+      "CU-73",
+      "CU-74",
+      "CU-75"
+    ],
+    "huecos": [
+      "El puntaje de reputación no tiene quien lo alimente: registrarEventoReputacion, recalcularPuntaje y tomarSnapshotReputacion no los llama ningún otro servicio ni trabajo programado (solo figuran en el catálogo de operaciones del backoffice). Sin foto congelada no hay certificado (AP-CU75-01): el tramo del certificado depende de que soporte la tome a mano.",
+      "No hay prueba que recorra período sellado → entrega sellada → ciclo cerrado → verificación pública sobre el mismo grupo y contra los servicios reales: cada consumidor se prueba con un doble del mayor."
+    ],
+    "hallazgos": [
+      "AP-CU73-02 SIN_BLOQUES se declara en el contrato como «NO es un error de integridad», pero CU73VerificarCadena lo lanza como ErrorDeNegocio (422). No abre incidente, pero el cliente público recibe un error, no un veredicto.",
+      "AP-CU73-01 GRUPO_INEXISTENTE está en el catálogo pero ningún código lo lanza: un grupo que no existe se responde igual que uno sin bloques (AP-CU73-02)."
+    ],
+    "casos": {
+      "validos": 5,
+      "limite": 4,
+      "invalidos": 8
+    },
+    "nodos": [
+      {
+        "id": "sellar-periodo-recaudado",
+        "actor": "SISTEMA",
+        "servicio": "transparencia",
+        "operacion": null,
+        "operacionId": null,
+        "disparador": "evento",
+        "componente": "ConsumidorDePeriodoRecaudadoKafka",
+        "precondicion": "Llega periodo_recaudado; el período no fue sellado antes (la marca es por período, no por evento).",
+        "hallazgo": null
+      },
+      {
+        "id": "sellar-entrega-acreditada",
+        "actor": "SISTEMA",
+        "servicio": "transparencia",
+        "operacion": null,
+        "operacionId": null,
+        "disparador": "evento",
+        "componente": "ConsumidorDeEntregaAcreditadaKafka",
+        "precondicion": "Llega desembolso_acreditado con grupoId; lee solo identificadores, nunca el importe.",
+        "hallazgo": null
+      },
+      {
+        "id": "grupo-perfecto",
+        "actor": "SISTEMA",
+        "servicio": "transparencia",
+        "operacion": null,
+        "operacionId": null,
+        "disparador": "evento",
+        "componente": "ConsumidorDeCicloCerradoKafka",
+        "precondicion": "Llega ciclo_cerrado; el logro es único por (grupo, ciclo) por clave de idempotencia.",
+        "hallazgo": null
+      },
+      {
+        "id": "verificar-cadena",
+        "actor": "CUALQUIERA",
+        "servicio": "transparencia",
+        "operacion": "verificarCadena",
+        "operacionId": "transparencia-verificarCadena",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "El grupo tiene bloques publicados.",
+        "hallazgo": null
+      },
+      {
+        "id": "tomar-foto-de-reputacion",
+        "actor": "SOPORTE",
+        "servicio": "transparencia",
+        "operacion": "tomarSnapshotReputacion",
+        "operacionId": "transparencia-tomarSnapshotReputacion",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "La persona tiene puntaje calculado con el modelo vigente.",
+        "hallazgo": null
+      },
+      {
+        "id": "emitir-certificado",
+        "actor": "PARTICIPANTE",
+        "servicio": "transparencia",
+        "operacion": "emitirCertificado",
+        "operacionId": "transparencia-emitirCertificado",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "Foto congelada del titular e identidad verificada; elige campo por campo qué incluir.",
+        "hallazgo": null
+      },
+      {
+        "id": "verificar-certificado",
+        "actor": "TERCERO",
+        "servicio": "transparencia",
+        "operacion": "verificarCertificado",
+        "operacionId": "transparencia-verificarCertificado",
+        "disparador": null,
+        "componente": null,
+        "precondicion": "Tiene el código que el titular compartió.",
+        "hallazgo": null
+      }
+    ],
+    "aristas": [
+      {
+        "de": "sellar-periodo-recaudado",
+        "a": "sellar-entrega-acreditada",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "sellar-periodo-recaudado",
+        "a": "FIN",
+        "tipo": "condicion",
+        "etiqueta": "El mayor no responde, no hay hechos en la ventana o hay excepciones de conciliación abiertas",
+        "http": null
+      },
+      {
+        "de": "sellar-entrega-acreditada",
+        "a": "verificar-cadena",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "sellar-entrega-acreditada",
+        "a": "grupo-perfecto",
+        "tipo": "condicion",
+        "etiqueta": "Se cerró el último período y grupos publicó ciclo_cerrado",
+        "http": null
+      },
+      {
+        "de": "sellar-entrega-acreditada",
+        "a": "FIN",
+        "tipo": "condicion",
+        "etiqueta": "El mayor no responde o no hay hechos",
+        "http": null
+      },
+      {
+        "de": "grupo-perfecto",
+        "a": "verificar-cadena",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "grupo-perfecto",
+        "a": "FIN",
+        "tipo": "condicion",
+        "etiqueta": "El ciclo tuvo atraso firme o no llega al mínimo",
+        "http": null
+      },
+      {
+        "de": "grupo-perfecto",
+        "a": "FIN",
+        "tipo": "condicion",
+        "etiqueta": "Hay expedientes en proceso o los dueños de los períodos no responden",
+        "http": null
+      },
+      {
+        "de": "verificar-cadena",
+        "a": "FIN",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "verificar-cadena",
+        "a": "tomar-foto-de-reputacion",
+        "tipo": "condicion",
+        "etiqueta": "Una persona del grupo quiere probar su reputación afuera",
+        "http": null
+      },
+      {
+        "de": "verificar-cadena",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU73-02 · El grupo todavía no selló historia",
+        "http": 422
+      },
+      {
+        "de": "tomar-foto-de-reputacion",
+        "a": "emitir-certificado",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "tomar-foto-de-reputacion",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU71-02 · La persona no tiene puntaje calculado",
+        "http": 422
+      },
+      {
+        "de": "emitir-certificado",
+        "a": "verificar-certificado",
+        "tipo": "exito",
+        "etiqueta": "éxito",
+        "http": null
+      },
+      {
+        "de": "emitir-certificado",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU75-01 · No hay foto propia de la cual emitir",
+        "http": 422
+      },
+      {
+        "de": "emitir-certificado",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU75-02 · El titular no completó la verificación de identidad",
+        "http": 422
+      },
+      {
+        "de": "emitir-certificado",
+        "a": "FIN",
+        "tipo": "error",
+        "etiqueta": "AP-CU75-04 · Alguien distinto del titular intenta emitirlo",
+        "http": 422
+      },
+      {
+        "de": "verificar-certificado",
         "a": "FIN",
         "tipo": "exito",
         "etiqueta": "éxito",
