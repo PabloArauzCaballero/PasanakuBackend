@@ -110,6 +110,7 @@ GRANT SELECT (registrada_en, formulario, concepto_operacion, monto_equivalente_u
 GRANT SELECT (id, grupo_id, moneda) ON garantia.fondo_garantia TO svc_auditoria;
 GRANT SELECT (fondo_id, fecha, tipo, monto, saldo_resultante, descripcion) ON garantia.movimiento_fondo TO svc_auditoria;
 GRANT SELECT (id, grupo_id, codigo_expediente, tipo, severidad, estado, monto_involucrado, monto_recuperado, detectado_en, notificado_en, cerrado_en) ON garantia.registro_incumplimiento TO svc_auditoria;
+GRANT SELECT (grupo_id, creador_id) ON grupos.alta_grupo TO svc_auditoria;
 GRANT SELECT (id, participante_id) ON grupos.cupo TO svc_auditoria;
 GRANT SELECT (id, organizador_id, estado) ON grupos.grupo TO svc_auditoria;
 GRANT SELECT (id, grupo_id, usuario_id) ON grupos.participante TO svc_auditoria;

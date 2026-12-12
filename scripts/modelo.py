@@ -178,6 +178,9 @@ LECTURA_DE_REPORTES = {
     "garantia.registro_incumplimiento": ("id", "grupo_id", "codigo_expediente", "tipo", "severidad", "estado",
                                          "monto_involucrado", "monto_recuperado", "detectado_en", "notificado_en",
                                          "cerrado_en"),
+    # Only for the row policy of grupos.participante (pol_participante_titular_sel), which
+    # PostgreSQL checks at plan time even when an earlier OR branch already allows the row.
+    "grupos.alta_grupo": ("grupo_id", "creador_id"),
     "grupos.cupo": ("id", "participante_id"),
     "grupos.grupo": ("id", "organizador_id", "estado"),
     "grupos.participante": ("id", "grupo_id", "usuario_id"),
