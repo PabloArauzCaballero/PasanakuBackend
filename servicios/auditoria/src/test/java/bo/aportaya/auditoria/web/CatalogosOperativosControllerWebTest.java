@@ -74,7 +74,7 @@ class CatalogosOperativosControllerWebTest {
         r.setEstado(CatalogoOperativoResumen.EstadoEnum.VIGENTE);
         r.setDescripcion("Eventos del negocio que devengan comisiones.");
 
-        when(casoDeUso.listarCatalogos()).thenReturn(List.of(r));
+        when(casoDeUso.listarCatalogos(any())).thenReturn(List.of(r));
 
         mvc.perform(get("/auditoria/catalogos").with(Sesiones.como("AUDITOR", "AUDITORIA_LEER")))
                 .andExpect(status().isOk())
@@ -100,7 +100,7 @@ class CatalogosOperativosControllerWebTest {
         d.setTablaFisica("tarifas.catalogo_hecho_generador");
         d.setBaseNormativa("Circular ASFI/123/2025");
 
-        when(casoDeUso.consultarCatalogo("HECHOS_GENERADORES")).thenReturn(Optional.of(d));
+        when(casoDeUso.consultarCatalogo(eq("HECHOS_GENERADORES"), any())).thenReturn(Optional.of(d));
 
         mvc.perform(get("/auditoria/catalogos/HECHOS_GENERADORES").with(Sesiones.como("ADMIN", "CATALOGO_EDITAR")))
                 .andExpect(status().isOk())
@@ -111,7 +111,7 @@ class CatalogosOperativosControllerWebTest {
     @Test
     @DisplayName("404: consulta de catalogo inexistente responde 404")
     void catalogoNoEncontrado() throws Exception {
-        when(casoDeUso.consultarCatalogo("INEXISTENTE")).thenReturn(Optional.empty());
+        when(casoDeUso.consultarCatalogo(eq("INEXISTENTE"), any())).thenReturn(Optional.empty());
 
         mvc.perform(get("/auditoria/catalogos/INEXISTENTE").with(Sesiones.como("AUDITOR", "AUDITORIA_LEER")))
                 .andExpect(status().isNotFound());
@@ -120,10 +120,6 @@ class CatalogosOperativosControllerWebTest {
     @Test
     @DisplayName("200: lista elementos de un catalogo operativo")
     void listarElementosExitoso() throws Exception {
-        CatalogoOperativoDetalle d = new CatalogoOperativoDetalle();
-        d.setCodigo("HECHOS_GENERADORES");
-        when(casoDeUso.consultarCatalogo("HECHOS_GENERADORES")).thenReturn(Optional.of(d));
-
         ElementoCatalogoOperativo e = new ElementoCatalogoOperativo();
         e.setId("hg-1");
         e.setCatalogoCodigo("HECHOS_GENERADORES");
@@ -137,7 +133,7 @@ class CatalogosOperativosControllerWebTest {
         e.setActualizadoEn(FECHA);
         e.setActualizadoPor("SISTEMA");
 
-        when(casoDeUso.listarElementos(eq("HECHOS_GENERADORES"), any(), any())).thenReturn(List.of(e));
+        when(casoDeUso.listarElementos(eq("HECHOS_GENERADORES"), any(), any(), any())).thenReturn(Optional.of(List.of(e)));
 
         mvc.perform(get("/auditoria/catalogos/HECHOS_GENERADORES/elementos")
                         .with(Sesiones.como("AUDITOR", "AUDITORIA_LEER")))
