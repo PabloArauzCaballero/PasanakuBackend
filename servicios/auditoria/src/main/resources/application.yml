@@ -33,7 +33,9 @@ aportaya:
   # operacion/estado: a quien se le pregunta el readiness. Los nombres son los del compose (red interna, puerto 8080);
   # la lista es la de la tabla de arquitectura (ADR-037). Vacia = la pantalla dice «sin fuente».
   salud:
-    servicios: identidad,nucleo-financiero,aportes,tarifas,grupos,entregas,garantia,notificaciones,organizador,cumplimiento,auditoria,transparencia,erp,publicidad
+    # L7 (2026-12-12): kyc, inversiones y conversaciones tambien se preguntan (decision del dueno); son servicios
+    # del compose como los otros catorce.
+    servicios: identidad,nucleo-financiero,aportes,tarifas,grupos,entregas,garantia,notificaciones,organizador,cumplimiento,auditoria,transparencia,erp,publicidad,kyc,inversiones,conversaciones
     plantilla: http://%s:8080/actuator/health/readiness
     # sistemas/servicios: el SLO de todos los servicios (decision del 2026-10-29) y cada cuanto se mide.
     objetivo-slo: ${SALUD_OBJETIVO_SLO:99.5}

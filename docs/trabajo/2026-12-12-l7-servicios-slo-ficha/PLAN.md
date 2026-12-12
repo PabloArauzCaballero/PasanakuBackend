@@ -50,7 +50,7 @@ dice «Operativo · SLO incumplido» con tono de aviso; y la sonda pregunta tamb
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | `aportaya.salud.servicios` con kyc, inversiones, conversaciones | la lista tiene 17 nombres y todos existen en `servicios/` | `python3` que compara la lista con `ls servicios` → 17/17 | TODO |
+| H1.S1.M1 | `aportaya.salud.servicios` con kyc, inversiones, conversaciones | la lista tiene 17 nombres y todos existen en `servicios/` | `python3` que compara la lista con `ls servicios` → 17/17 | HECHO (evidencia/H1.S1.M1-*) |
 | H1.S1.M2 | `filasDeSalud` marca `sloIncumplido` cuando el presupuesto es < 0 | −500 → true; 0 → false; ausente → false | `ng test` de `salud-de-servicios.spec.ts` verde | TODO |
 | H1.S1.M3 | La pantalla muestra «Operativo · SLO incumplido» (tono aviso) y lo filtra/busca/exporta | chip con el texto combinado | `ng test` de `pantalla-servicios.spec.ts` verde | TODO |
 
@@ -59,12 +59,12 @@ dice «Operativo · SLO incumplido» con tono de aviso; y la sonda pregunta tamb
 **CA:** Dado el repo, cuando se corre el generador, entonces sale un JSON con los 17 servicios y sus datos tomados de
 `servicios/*/README.md`, el `info` de cada OpenAPI y ADR-014; correrlo dos veces no cambia nada.
 **DoD:** `python3 -I scripts/test_catalogo_de_servicios.py` verde · `--escribir` dos veces + `git diff --exit-code`.
-**Estado:** TODO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | Script `catalogo_de_servicios.py` (`--escribir`, `--verificar`) | lee las tres fuentes y no inventa campos | `python3 -I scripts/test_catalogo_de_servicios.py` verde | TODO |
-| H2.S1.M2 | JSON generado en recursos de auditoria, idempotente | 17 servicios; 2.ª corrida sin diff | `--escribir; --verificar` → exit 0 | TODO |
+| H2.S1.M1 | Script `catalogo_de_servicios.py` (`--escribir`, `--verificar`) | lee las tres fuentes y no inventa campos | `python3 -I scripts/test_catalogo_de_servicios.py` verde | HECHO (evidencia/H2.S1.M1-*) |
+| H2.S1.M2 | JSON generado en recursos de auditoria, idempotente | 17 servicios; 2.ª corrida sin diff | `--escribir; --verificar` → exit 0 | HECHO (evidencia/H2.S1.M2-*) |
 
 ## H3 — Ficha del servicio en auditoria
 
