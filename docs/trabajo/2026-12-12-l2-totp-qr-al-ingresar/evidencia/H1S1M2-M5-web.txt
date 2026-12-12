@@ -1,3 +1,4 @@
+# ./gradlew :servicios:identidad:webTest --tests (RotacionTotp|EnrolamientoTotp|SesionController|PortalSocioPermiso|Seguridad)WebTest -> BUILD SUCCESSFUL
 bo.aportaya.identidad.web.EnrolamientoTotpWebTest tests 8 fail 0 err 0 skip 0
   PASS limite: un codigo que no son seis digitos no llega al caso de uso (400)
   PASS correcto: confirmar con el titular del token devuelve el factor confirmado

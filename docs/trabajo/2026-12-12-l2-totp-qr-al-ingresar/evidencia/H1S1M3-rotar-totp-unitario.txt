@@ -1,3 +1,4 @@
+# ./gradlew :servicios:identidad:test --tests *RotarTotpTest -> BUILD SUCCESSFUL
 bo.aportaya.identidad.aplicacion.RotarTotpTest tests 5 fail 0 err 0 skip 0
   PASS inválido: dentro del enfriamiento de una reinscripción asistida, AP-CU04-11 y el código ni se mira
   PASS límite: el enfriamiento se mide desde ahora menos el plazo configurado (ADR-038 §5)

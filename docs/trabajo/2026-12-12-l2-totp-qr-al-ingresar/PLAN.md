@@ -55,11 +55,11 @@ cuando presenta un código vigente del actual, entonces recibe una semilla nueva
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Contrato `identidad.yaml` 2.4.0: `GET /sesion/factores/totp` (`consultarFactorTotp`) y `POST /sesion/factores/totp/rotacion` (`iniciarRotacionTotp`) | Las dos operaciones generan su interfaz | `./gradlew :servicios:identidad:compileJava` exit 0 | TODO |
-| H1.S1.M2 | `EnrolarTotp.estado` + endpoint `consultarFactorTotp` | Sin TOTP → `confirmado:false`; con TOTP → `true` | `SesionControllerWebTest`/`RotacionTotpWebTest` en verde | TODO |
-| H1.S1.M3 | Caso de uso `RotarTotp` (enfriamiento → factor actual → código vigente con antirreuso → pendiente nuevo) | Código malo → AP-CU04-04; sin TOTP → AP-CU04-06; enfriamiento → AP-CU04-11; bueno → semilla nueva | `RotarTotpTest` (unitario) en verde | TODO |
-| H1.S1.M4 | Confirmar un pendiente desactiva el TOTP anterior en la misma transacción | Tras confirmar la rotación, solo el nuevo queda `activo` | `CU04RotacionTotpTest` (PostgreSQL real) en verde | TODO |
-| H1.S1.M5 | Endpoint `iniciarRotacionTotp` (201, `no-store`) | Responde la semilla nueva; 422 con código del contrato | `RotacionTotpWebTest` en verde | TODO |
+| H1.S1.M1 | Contrato `identidad.yaml` 2.4.0: `GET /sesion/factores/totp` (`consultarFactorTotp`) y `POST /sesion/factores/totp/rotacion` (`iniciarRotacionTotp`) | Las dos operaciones generan su interfaz | `./gradlew :servicios:identidad:compileJava` exit 0 | HECHO (compileJava exit 0) |
+| H1.S1.M2 | `EnrolarTotp.estado` + endpoint `consultarFactorTotp` | Sin TOTP → `confirmado:false`; con TOTP → `true` | `SesionControllerWebTest`/`RotacionTotpWebTest` en verde | HECHO (evidencia/H1S1M2-M5-web.txt) |
+| H1.S1.M3 | Caso de uso `RotarTotp` (enfriamiento → factor actual → código vigente con antirreuso → pendiente nuevo) | Código malo → AP-CU04-04; sin TOTP → AP-CU04-06; enfriamiento → AP-CU04-11; bueno → semilla nueva | `RotarTotpTest` (unitario) en verde | HECHO (evidencia/H1S1M3-rotar-totp-unitario.txt) |
+| H1.S1.M4 | Confirmar un pendiente desactiva el TOTP anterior en la misma transacción | Tras confirmar la rotación, solo el nuevo queda `activo` | `CU04RotacionTotpTest` (PostgreSQL real) en verde | HECHO (evidencia/H1S1M4-integracion-rol-real.txt) |
+| H1.S1.M5 | Endpoint `iniciarRotacionTotp` (201, `no-store`) | Responde la semilla nueva; 422 con código del contrato | `RotacionTotpWebTest` en verde | HECHO (evidencia/H1S1M2-M5-web.txt) |
 
 ## H2 — Backoffice: enrolamiento obligatorio y «Mi perfil → Autenticador»
 
