@@ -62,8 +62,8 @@ válida responde 401 y no escribe.
 ### H1.S1 — Esquema
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | `despliegue_registrado` y `respaldo_registrado` en el `.puml` (clases + relacional), APPEND_ONLY, ficha `.md` | el generador emite las dos tablas con `UNIQUE(clave_evento)` y sin UPDATE/DELETE | `python3 scripts/generar_ddl.py` → «Sin pendientes a nivel de datos.» · `generar_boveda.py` `sin_resolver: []` · `verificar_boveda.py` TODO OK | TODO |
-| H1.S1.M2 | Aplicar contra PostgreSQL 16 real | `aplicar.sql` aplica y las tablas existen | `psql -f sql/aplicar.sql` rc 0 + `\d` de las dos tablas | TODO |
+| H1.S1.M1 | `despliegue_registrado` y `respaldo_registrado` en el `.puml` (clases + relacional), APPEND_ONLY, ficha `.md` | el generador emite las dos tablas con `UNIQUE(clave_evento)` y sin UPDATE/DELETE | `python3 scripts/generar_ddl.py` → «Sin pendientes a nivel de datos.» · `generar_boveda.py` `sin_resolver: []` · `verificar_boveda.py` TODO OK | HECHO (evidencia/h1s1m1-generadores.txt) |
+| H1.S1.M2 | Aplicar contra PostgreSQL 16 real | `aplicar.sql` aplica y las tablas existen | `psql -f sql/aplicar.sql` rc 0 + `\d` de las dos tablas | HECHO (evidencia/h1s1m2-esquema-aplicado.txt) |
 
 ### H1.S2 — Contrato y receptor firmado
 | ID | Microtarea | CA | DoD | Estado |
