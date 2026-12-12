@@ -109,6 +109,9 @@ public class CU136GobernarCuentasDeServicio {
         }
     }
 
+    /** A user that can be registered: carries a live SERVICIO_* role and has no governed account yet. */
+    public record Candidata(UUID usuarioId, String codigoPublico, String rolCodigo) {}
+
     public record Revocacion(UUID cuentaId, int asignacionesRevocadas, int sesionesCerradas) {}
 
     @Transactional
@@ -238,6 +241,17 @@ public class CU136GobernarCuentasDeServicio {
         return datos.conContexto(ctx, dsl -> cuentas.listar(dsl, FILAS_DEL_LISTADO).stream()
                 .map(ResumenDeCuentaDeServicio::de)
                 .toList());
+    }
+
+    /** Who can be registered: feeds the panel selector so nobody pastes a UUID by hand (L3). */
+    @Transactional(readOnly = true)
+    public List<Candidata> listarCandidatas(ContextoSesion ctx) {
+        OffsetDateTime ahora = ahora();
+        return datos.conContexto(
+                ctx,
+                dsl -> cuentas.candidatas(dsl, ctx.usuarioId(), PREFIJO_DE_SERVICIO, ahora, FILAS_DEL_LISTADO).stream()
+                        .map(f -> new Candidata(f.usuarioId(), f.codigoPublico(), f.rolCodigo()))
+                        .toList());
     }
 
     // ------------------------------------------------------------------ reglas

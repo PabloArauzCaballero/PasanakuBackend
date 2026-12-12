@@ -1,0 +1,86 @@
+# Ensayo local del guion (2026-12-12). Doble declarado (regla 65): contenedor busybox «identidad-doble» con
+# SPRING_PROFILES_ACTIVE=local y llaves/pimienta SINTETICAS; Postgres 16 real «aportaya-postgres» con sql/aplicar.sql + 60_semillas/sembrar.sql.
+# Ninguna salida contiene secretos (el guion no los imprime). Rutas del scratchpad reemplazadas por <SECRETOS_DIR>.
+
+## 0. Guion ORIGINAL (dev): reproduce el defecto
+[cuentas] antes:
+[cuentas]   grupos SVCGRUPOS rol=existe cuenta=no clave=no asignado=no totp=no archivo=no
+[cuentas]   entregas SVCENTREGAS rol=existe cuenta=no clave=no asignado=no totp=no archivo=no
+[cuentas]   kyc SVCKYC rol=existe cuenta=no clave=no asignado=no totp=no archivo=no
+[cuentas] despues:
+[cuentas]   grupos SVCGRUPOS rol=existe cuenta=si clave=si asignado=si totp=si archivo=si
+[cuentas]   entregas SVCENTREGAS rol=existe cuenta=si clave=si asignado=si totp=si archivo=si
+[cuentas]   kyc SVCKYC rol=existe cuenta=si clave=si asignado=si totp=si archivo=si
+[cuentas] creadas: 3 · completadas: 0
+[cuentas] En Coolify, por servicio: cargar las 3 variables de <SECRETOS_DIR>/<servicio>-cuenta-servicio-test.env
+[cuentas]   (<PREFIJO>_SERVICIO_TELEFONO, _CLAVE y _TOTP_SEMILLA).
+cuenta_servicio=0
+
+## 1-2. Guion NUEVO: correcto + idempotencia
+# Escenario TEST de hoy: grupos/entregas/kyc ya creados por el guion ORIGINAL (cuenta_servicio=0); a kyc se le borro el archivo (caso «existe sin archivo»).
+$ cuenta_servicio antes:
+0
+$ 1a corrida (guion nuevo): grupos entregas kyc garantia
+[cuentas] antes:
+[cuentas]   grupos SVCGRUPOS rol=existe cuenta=si clave=si asignado=si totp=si registrada=no archivo=si
+[cuentas]   entregas SVCENTREGAS rol=existe cuenta=si clave=si asignado=si totp=si registrada=no archivo=si
+[cuentas]   kyc SVCKYC rol=existe cuenta=si clave=si asignado=si totp=si registrada=no archivo=no
+[cuentas]   garantia SVCGARANTIA rol=existe cuenta=no clave=no asignado=no totp=no registrada=no archivo=no
+[cuentas] grupos: registrada en cuenta_servicio
+[cuentas] entregas: registrada en cuenta_servicio
+ERROR: kyc: la cuenta SVCKYC existe pero no hay <SECRETOS_DIR>/kyc-cuenta-servicio-test.env: la clave no se puede recuperar. No se toca; para rehacerla, revocarla a mano y volver a correr.
+[cuentas] kyc: registrada en cuenta_servicio
+[cuentas] garantia: registrada en cuenta_servicio
+[cuentas] despues:
+[cuentas]   grupos SVCGRUPOS rol=existe cuenta=si clave=si asignado=si totp=si registrada=si archivo=si
+[cuentas]   entregas SVCENTREGAS rol=existe cuenta=si clave=si asignado=si totp=si registrada=si archivo=si
+[cuentas]   kyc SVCKYC rol=existe cuenta=si clave=si asignado=si totp=si registrada=si archivo=no
+[cuentas]   garantia SVCGARANTIA rol=existe cuenta=si clave=si asignado=si totp=si registrada=si archivo=si
+[cuentas] creadas: 1 · completadas: 0 · registradas: 4
+[cuentas] En Coolify, por servicio: cargar las 3 variables de <SECRETOS_DIR>/<servicio>-cuenta-servicio-test.env
+[cuentas]   (<PREFIJO>_SERVICIO_TELEFONO, _CLAVE y _TOTP_SEMILLA).
+exit=0
+$ cuenta_servicio tras 1a:
+Servicio entregas|SERVICIO_ENTREGAS|ACTIVA|90 days|SVCAPROVISIO
+Servicio garantia|SERVICIO_GARANTIA|ACTIVA|90 days|SVCAPROVISIO
+Servicio grupos|SERVICIO_GRUPOS|ACTIVA|90 days|SVCAPROVISIO
+Servicio kyc|SERVICIO_KYC|ACTIVA|90 days|SVCAPROVISIO
+$ 2a corrida (idempotencia)
+[cuentas] antes:
+[cuentas]   grupos SVCGRUPOS rol=existe cuenta=si clave=si asignado=si totp=si registrada=si archivo=si
+[cuentas]   entregas SVCENTREGAS rol=existe cuenta=si clave=si asignado=si totp=si registrada=si archivo=si
+[cuentas]   kyc SVCKYC rol=existe cuenta=si clave=si asignado=si totp=si registrada=si archivo=no
+[cuentas]   garantia SVCGARANTIA rol=existe cuenta=si clave=si asignado=si totp=si registrada=si archivo=si
+ERROR: kyc: la cuenta SVCKYC existe pero no hay <SECRETOS_DIR>/kyc-cuenta-servicio-test.env: la clave no se puede recuperar. No se toca; para rehacerla, revocarla a mano y volver a correr.
+[cuentas] despues:
+[cuentas]   grupos SVCGRUPOS rol=existe cuenta=si clave=si asignado=si totp=si registrada=si archivo=si
+[cuentas]   entregas SVCENTREGAS rol=existe cuenta=si clave=si asignado=si totp=si registrada=si archivo=si
+[cuentas]   kyc SVCKYC rol=existe cuenta=si clave=si asignado=si totp=si registrada=si archivo=no
+[cuentas]   garantia SVCGARANTIA rol=existe cuenta=si clave=si asignado=si totp=si registrada=si archivo=si
+[cuentas] creadas: 0 · completadas: 0 · registradas: 0
+[cuentas] En Coolify, por servicio: cargar las 3 variables de <SECRETOS_DIR>/<servicio>-cuenta-servicio-test.env
+[cuentas]   (<PREFIJO>_SERVICIO_TELEFONO, _CLAVE y _TOTP_SEMILLA).
+exit=0
+$ cuenta_servicio tras 2a:
+4
+$ --estado
+[estado] grupos SVCGRUPOS rol=existe cuenta=si clave=si asignado=si totp=si registrada=si archivo=si
+[estado] kyc SVCKYC rol=existe cuenta=si clave=si asignado=si totp=si registrada=si archivo=no
+exit=0
+
+## 3. Nivel invalido
+# Nivel invalido (base descartable del ensayo): grupos queda REVOCADA; a kyc se le revoca la asignacion del rol y se borra su fila de gobierno.
+UPDATE 1
+UPDATE 1
+DELETE 1
+$ 3a corrida: grupos kyc
+[cuentas]   grupos SVCGRUPOS rol=existe cuenta=si clave=si asignado=si totp=si registrada=si archivo=si
+[cuentas]   kyc SVCKYC rol=existe cuenta=si clave=si asignado=no totp=si registrada=no archivo=no
+[cuentas]   grupos SVCGRUPOS rol=existe cuenta=si clave=si asignado=si totp=si registrada=si archivo=si
+[cuentas]   kyc SVCKYC rol=existe cuenta=si clave=si asignado=no totp=si registrada=no archivo=no
+[cuentas] creadas: 0 · completadas: 0 · registradas: 0
+exit=0
+$ estado final:
+Servicio entregas|ACTIVA
+Servicio garantia|ACTIVA
+Servicio grupos|REVOCADA
