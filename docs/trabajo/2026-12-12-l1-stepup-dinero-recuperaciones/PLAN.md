@@ -43,7 +43,7 @@ verificación va contra ese desafío con `{tipo: CORREO}` y la operación lleva 
 | H1.M2 | `CampoDeFirma` dice de dónde sale el código y ofrece pedir/reenviar | spec de la pantalla muestra la etiqueta de correo | `ng test` cuentas-destino | HECHO (evidencia/h1m3-cuenta-destino-specs.txt) |
 | H1.M3 | Cuenta destino usa el pedido (valida el id antes) y textos sin «aplicación» fijo | specs de cuenta destino en verde, incl. caso CORREO | `ng test` cuentas-destino | HECHO (evidencia/h1m3-cuenta-destino-specs.txt) |
 | H1.M4 | `obtenerEvidenciaAtada`/`pasoDeSeguridadAtado` sin uso fuera de specs | grep vacío | `grep -rn` | HECHO (evidencia/h1m4-sin-uso.txt: solo las definiciones) |
-| H1.M5 | E2E cuenta destino con correo, backend simulado (`page.route`) | Playwright verde | `yarn pw` del archivo | TODO |
+| H1.M5 | E2E cuenta destino con correo, backend simulado (`page.route`) | Playwright verde | `yarn pw` del archivo | HECHO (evidencia/h1m5-e2e-cuenta-destino.txt) |
 
 ## H2 — Recuperaciones con step-up
 **CA:** Dado una solicitud PENDIENTE, cuando la operadora aprueba con motivo y código, entonces el POST `/aprobacion` lleva
