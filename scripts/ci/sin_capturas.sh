@@ -29,6 +29,11 @@ EXCEPCION_ICONOS='^packages/diseno_flutter/assets/categorias/(2\.0x/|3\.0x/)?[^/
 # maestros de los íconos 3D, directamente en herramientas/iconos-3d/maestros/ (sin subcarpetas). Solo .png minúscula; un WebP
 # ahí, un PNG en herramientas/iconos-3d/ fuera de maestros/ o un PNG en cualquier otra carpeta sigue fallando.
 EXCEPCION_MAESTROS='^herramientas/iconos-3d/maestros/[^/]+\.png$'
+# EXCEPCIÓN ACOTADA 3 (decisión explícita de Richard-P, responsable del PR #938, 2026-12-12; Pablo no la ratificó todavía):
+# solo los PNG de la marca Aporteo: el logo y el isotipo de packages/diseno_flutter/assets/marca/ (1x, 2.0x/ y 3.0x/),
+# los de apps/backoffice/public/marca/ y los maestros de herramientas/marca-aporteo/maestros/ (sin subcarpetas).
+# Solo .png minúscula; cualquier otra imagen en esas carpetas, o un PNG en otra parte, sigue fallando.
+EXCEPCION_MARCA='^(packages/diseno_flutter/assets/marca/(2\.0x/|3\.0x/)?|apps/backoffice/public/marca/|herramientas/marca-aporteo/maestros/)[^/]+\.png$'
 
 REF="${1:-}"
 if [ -z "$REF" ] && [ -n "${BASE_REF:-}" ]; then
@@ -53,7 +58,8 @@ NUEVAS="$(git diff --no-renames --name-only --diff-filter=A -z "$BASE" HEAD \
   | grep -iE "$EXTENSIONES" \
   | grep -vE "$ALLOWLIST" \
   | grep -vE "$EXCEPCION_ICONOS" \
-  | grep -vE "$EXCEPCION_MAESTROS" || true)"
+  | grep -vE "$EXCEPCION_MAESTROS" \
+  | grep -vE "$EXCEPCION_MARCA" || true)"
 
 if [ -n "$NUEVAS" ]; then
   CANTIDAD="$(printf '%s\n' "$NUEVAS" | wc -l | tr -d ' ')"
