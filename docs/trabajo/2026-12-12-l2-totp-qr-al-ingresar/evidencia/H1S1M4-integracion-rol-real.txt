@@ -1,4 +1,4 @@
-# ./gradlew :servicios:identidad:integrationTest -Paportaya.pruebas.rol=svc_identidad --tests *CU04RotacionTotpTest --tests *CU04TotpTest  (APORTAYA_TEST_DB_URL=127.0.0.1:5433, sql/aplicar.sql) -> BUILD SUCCESSFUL
+# ./gradlew :servicios:identidad:integrationTest -Paportaya.pruebas.rol=svc_identidad --tests *CU04RotacionTotpTest --tests *CU04TotpTest  (APORTAYA_TEST_DB_URL=127.0.0.1:5433, sql/aplicar.sql) -> BUILD SUCCESSFUL (re-corrida tras pasar el SQL a bloques de texto)
 bo.aportaya.identidad.CU04RotacionTotpTest tests 4 fail 0 err 0 skip 0
   PASS Dado un TOTP confirmado · Cuando rota con un código vigente y confirma el nuevo · Entonces el anterior sigue activo hasta confirmar y después queda un solo TOTP activo, el nuevo
   PASS Dado una rotación ya iniciada con un código · Cuando se reusa ese mismo código · Entonces se rechaza con AP-CU04-04

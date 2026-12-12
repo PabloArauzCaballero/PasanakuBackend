@@ -105,10 +105,12 @@ class CU04RotacionTotpTest extends BaseDeCU04 {
         UUID aprobador = participanteConCredencial(telefonoUnico());
         String semilla = enrolarYConfirmar(usuario);
         dsl.execute(
-                "INSERT INTO identidad.solicitud_recuperacion_acceso (usuario_id, alcance, estado, motivo, decidida_por,"
-                        + " decidida_en, motivo_decision, enfriamiento_hasta, completada_en, clave_idempotencia)"
-                        + " VALUES (?, 'FACTOR', 'COMPLETADA', 'sintetico', ?, now() - interval '2 hours', 'sintetico',"
-                        + " now() + interval '23 hours', now() - interval '1 hour', ?)",
+                """
+                INSERT INTO identidad.solicitud_recuperacion_acceso (usuario_id, alcance, estado, motivo, decidida_por,
+                    decidida_en, motivo_decision, enfriamiento_hasta, completada_en, clave_idempotencia)
+                VALUES (?, 'FACTOR', 'COMPLETADA', 'sintetico', ?, now() - interval '2 hours', 'sintetico',
+                    now() + interval '23 hours', now() - interval '1 hour', ?)
+                """,
                 usuario,
                 aprobador,
                 "l2-" + UUID.randomUUID());
@@ -136,8 +138,10 @@ class CU04RotacionTotpTest extends BaseDeCU04 {
 
     private UUID activoDe(UUID usuario) {
         return dsl.fetchValue(
-                "SELECT id FROM identidad.factor_mfa WHERE usuario_id = ? AND tipo = 'TOTP' AND activo"
-                        + " AND confirmado_en IS NOT NULL ORDER BY es_principal DESC, confirmado_en DESC LIMIT 1",
+                """
+                SELECT id FROM identidad.factor_mfa WHERE usuario_id = ? AND tipo = 'TOTP' AND activo
+                    AND confirmado_en IS NOT NULL ORDER BY es_principal DESC, confirmado_en DESC LIMIT 1
+                """,
                 usuario)
                 instanceof UUID id
                 ? id
