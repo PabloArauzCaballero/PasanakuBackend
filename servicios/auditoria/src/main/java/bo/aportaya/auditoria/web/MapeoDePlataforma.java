@@ -1,7 +1,6 @@
 package bo.aportaya.auditoria.web;
 
 import bo.aportaya.auditoria.aplicacion.ConsultarOperacionDePlataforma;
-import bo.aportaya.auditoria.infraestructura.OperacionDePlataformaRepositorio;
 import bo.aportaya.auditoria.web.generado.modelo.DespliegueRegistrado;
 import bo.aportaya.auditoria.web.generado.modelo.EstadoDeIncidenteOperativo;
 import bo.aportaya.auditoria.web.generado.modelo.HistorialDeDespliegues;
@@ -18,7 +17,7 @@ final class MapeoDePlataforma {
 
     private MapeoDePlataforma() {}
 
-    static SalidaRegistroDeOperacion aContrato(OperacionDePlataformaRepositorio.Registro r) {
+    static SalidaRegistroDeOperacion aContrato(bo.aportaya.auditoria.dominio.RegistroDeOperacion r) {
         return new SalidaRegistroDeOperacion(r.id(), r.duplicado());
     }
 
@@ -41,7 +40,7 @@ final class MapeoDePlataforma {
         return new HistorialDeDespliegues(h.desde(), h.hasta(), items);
     }
 
-    static ListaDeRespaldos aContrato(List<OperacionDePlataformaRepositorio.FilaDeRespaldo> filas) {
+    static ListaDeRespaldos aContrato(List<bo.aportaya.auditoria.dominio.RespaldoHecho> filas) {
         return new ListaDeRespaldos(filas.stream()
                 .map(f -> {
                     var r = new RespaldoRegistrado(

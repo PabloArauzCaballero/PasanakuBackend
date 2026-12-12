@@ -29,7 +29,7 @@ public class GestionDeIncidentesRepositorio {
                 """
                 insert into auditoria.incidente_operativo
                        (codigo, titulo, severidad, sistema_afectado, descripcion, impacto_usuarios, estado, detectado_en)
-                values (?, ?, ?, ?, ?, ?, ?, ?)
+                values (?, ?, ?, ?, ?, ?, ?, ?::timestamptz)
                 returning id, codigo, titulo, severidad, sistema_afectado, estado, detectado_en, resuelto_en,
                           impacto_usuarios
                 """,

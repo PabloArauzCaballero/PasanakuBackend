@@ -8,7 +8,7 @@ public final class FirmaRechazada extends RuntimeException {
 
     private static final long serialVersionUID = 1L;
 
-    FirmaRechazada() {
+    public FirmaRechazada() {
         super("Registro de operacion con firma rechazada", null, false, false);
     }
 }

@@ -1,8 +1,8 @@
 package bo.aportaya.auditoria.aplicacion;
 
 import bo.aportaya.auditoria.dominio.FirmaDeRegistro;
+import bo.aportaya.auditoria.dominio.RegistroDeOperacion;
 import bo.aportaya.auditoria.infraestructura.OperacionDePlataformaRepositorio;
-import bo.aportaya.auditoria.infraestructura.OperacionDePlataformaRepositorio.Registro;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
@@ -50,7 +50,7 @@ public class RegistrarOperacionDePlataforma {
     }
 
     @Transactional
-    public Registro despliegue(String cargaUtil, String firma, ContextoSesion ctx) {
+    public RegistroDeOperacion despliegue(String cargaUtil, String firma, ContextoSesion ctx) {
         verificar(cargaUtil, firma);
         var evento = CargaFirmada.despliegue(mapper, cargaUtil);
         enVentana(evento.emitidoEn());
@@ -58,7 +58,7 @@ public class RegistrarOperacionDePlataforma {
     }
 
     @Transactional
-    public Registro respaldo(String cargaUtil, String firma, ContextoSesion ctx) {
+    public RegistroDeOperacion respaldo(String cargaUtil, String firma, ContextoSesion ctx) {
         verificar(cargaUtil, firma);
         var evento = CargaFirmada.respaldo(mapper, cargaUtil);
         enVentana(evento.emitidoEn());

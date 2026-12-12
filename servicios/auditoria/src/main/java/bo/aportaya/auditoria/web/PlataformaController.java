@@ -83,7 +83,7 @@ public class PlataformaController extends RutasDeIncidentes {
     }
 
     private static ResponseEntity<SalidaRegistroDeOperacion> firmado(
-            Supplier<bo.aportaya.auditoria.infraestructura.OperacionDePlataformaRepositorio.Registro> registro) {
+            Supplier<bo.aportaya.auditoria.dominio.RegistroDeOperacion> registro) {
         try {
             var r = registro.get();
             return ResponseEntity.status(r.duplicado() ? HttpStatus.OK : HttpStatus.CREATED)

@@ -1,7 +1,10 @@
 package bo.aportaya.auditoria.infraestructura;
 
+import bo.aportaya.auditoria.dominio.DespliegueHecho;
 import bo.aportaya.auditoria.dominio.EventoDeDespliegue;
 import bo.aportaya.auditoria.dominio.EventoDeRespaldo;
+import bo.aportaya.auditoria.dominio.RegistroDeOperacion;
+import bo.aportaya.auditoria.dominio.RespaldoHecho;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
@@ -23,37 +26,13 @@ import org.springframework.stereotype.Component;
 @Component
 public class OperacionDePlataformaRepositorio {
 
-    /** The row a write ended up pointing to, and whether it was already there. */
-    public record Registro(UUID id, boolean duplicado) {}
-
-    public record FilaDeDespliegue(
-            UUID id,
-            String servicio,
-            Optional<String> sha,
-            String entorno,
-            Optional<OffsetDateTime> iniciadoEn,
-            OffsetDateTime terminadoEn,
-            String resultado,
-            String desplegadoPor,
-            String origen) {}
-
-    public record FilaDeRespaldo(
-            UUID id,
-            String origen,
-            String archivo,
-            long tamanoBytes,
-            String sha256,
-            String resultado,
-            OffsetDateTime tomadoEn,
-            Optional<OffsetDateTime> ultimaRestauracionProbadaEn) {}
-
-    public Registro registrarDespliegue(DSLContext dsl, EventoDeDespliegue e) {
+    public RegistroDeOperacion registrarDespliegue(DSLContext dsl, EventoDeDespliegue e) {
         Record nuevo = dsl.fetchOptional(
                         """
                         insert into auditoria.despliegue_registrado
                                (clave_evento, servicio, sha, entorno, iniciado_en, terminado_en, resultado,
                                 desplegado_por, origen)
-                        values (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        values (?, ?, ?, ?, ?::timestamptz, ?::timestamptz, ?, ?, ?)
                         on conflict (clave_evento) do nothing
                         returning id
                         """,
@@ -61,15 +40,17 @@ public class OperacionDePlataformaRepositorio {
                         e.servicio(),
                         e.sha().orElse(null),
                         e.entorno(),
-                        e.iniciadoEn().map(i -> i.atOffset(ZoneOffset.UTC)).orElse(null),
-                        e.terminadoEn().atOffset(ZoneOffset.UTC),
+                        e.iniciadoEn()
+                                .map(OperacionDePlataformaRepositorio::utc)
+                                .orElse(null),
+                        utc(e.terminadoEn()),
                         e.resultado(),
                         e.desplegadoPor(),
                         e.origen())
                 .orElse(null);
         return nuevo != null
-                ? new Registro(nuevo.get("id", UUID.class), false)
-                : new Registro(
+                ? new RegistroDeOperacion(nuevo.get("id", UUID.class), false)
+                : new RegistroDeOperacion(
                         dsl.fetchOne(
                                         "select id from auditoria.despliegue_registrado where clave_evento = ?",
                                         e.claveEvento())
@@ -77,13 +58,13 @@ public class OperacionDePlataformaRepositorio {
                         true);
     }
 
-    public Registro registrarRespaldo(DSLContext dsl, EventoDeRespaldo e) {
+    public RegistroDeOperacion registrarRespaldo(DSLContext dsl, EventoDeRespaldo e) {
         Record nuevo = dsl.fetchOptional(
                         """
                         insert into auditoria.respaldo_registrado
                                (clave_evento, tipo, origen, archivo, tamano_bytes, sha256, resultado, ocurrido_en,
                                 registrado_por)
-                        values (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        values (?, ?, ?, ?, ?, ?, ?, ?::timestamptz, ?)
                         on conflict (clave_evento) do nothing
                         returning id
                         """,
@@ -94,12 +75,12 @@ public class OperacionDePlataformaRepositorio {
                         e.tamanoBytes(),
                         e.sha256(),
                         e.resultado(),
-                        e.ocurridoEn().atOffset(ZoneOffset.UTC),
+                        utc(e.ocurridoEn()),
                         e.registradoPor())
                 .orElse(null);
         return nuevo != null
-                ? new Registro(nuevo.get("id", UUID.class), false)
-                : new Registro(
+                ? new RegistroDeOperacion(nuevo.get("id", UUID.class), false)
+                : new RegistroDeOperacion(
                         dsl.fetchOne(
                                         "select id from auditoria.respaldo_registrado where clave_evento = ?",
                                         e.claveEvento())
@@ -108,14 +89,14 @@ public class OperacionDePlataformaRepositorio {
     }
 
     /** Deployments finished since {@code desde}, newest first; {@code id} breaks ties (rule 96.6.2). */
-    public List<FilaDeDespliegue> despliegues(
+    public List<DespliegueHecho> despliegues(
             DSLContext dsl, OffsetDateTime desde, Optional<String> servicio, int tope) {
-        List<FilaDeDespliegue> filas = new ArrayList<>();
+        List<DespliegueHecho> filas = new ArrayList<>();
         dsl.fetch(
                         """
                         select id, servicio, sha, entorno, iniciado_en, terminado_en, resultado, desplegado_por, origen
                           from auditoria.despliegue_registrado
-                         where terminado_en >= ?
+                         where terminado_en >= ?::timestamptz
                            and (?::text is null or servicio = ?::text)
                          order by terminado_en desc, id
                          limit ?
@@ -124,7 +105,7 @@ public class OperacionDePlataformaRepositorio {
                         servicio.orElse(null),
                         servicio.orElse(null),
                         tope)
-                .forEach(r -> filas.add(new FilaDeDespliegue(
+                .forEach(r -> filas.add(new DespliegueHecho(
                         r.get("id", UUID.class),
                         r.get("servicio", String.class),
                         Optional.ofNullable(r.get("sha", String.class)),
@@ -141,8 +122,8 @@ public class OperacionDePlataformaRepositorio {
      * Backups newest first, each with the latest SUCCESSFUL restore test of the same file (same sha256). Derived, not
      * stored: the backup row is never touched again.
      */
-    public List<FilaDeRespaldo> respaldos(DSLContext dsl, int limite) {
-        List<FilaDeRespaldo> filas = new ArrayList<>();
+    public List<RespaldoHecho> respaldos(DSLContext dsl, int limite) {
+        List<RespaldoHecho> filas = new ArrayList<>();
         dsl.fetch(
                         """
                         select r.id, r.origen, r.archivo, r.tamano_bytes, r.sha256, r.resultado, r.ocurrido_en,
@@ -157,7 +138,7 @@ public class OperacionDePlataformaRepositorio {
                          limit ?
                         """,
                         limite)
-                .forEach(r -> filas.add(new FilaDeRespaldo(
+                .forEach(r -> filas.add(new RespaldoHecho(
                         r.get("id", UUID.class),
                         r.get("origen", String.class),
                         r.get("archivo", String.class),
@@ -167,5 +148,10 @@ public class OperacionDePlataformaRepositorio {
                         r.get("ocurrido_en", OffsetDateTime.class),
                         Optional.ofNullable(r.get("ultima_restauracion", OffsetDateTime.class)))));
         return filas;
+    }
+
+    /** Truncated to microseconds, the precision of timestamptz: Postgres would round, and the read would differ. */
+    private static OffsetDateTime utc(java.time.Instant instante) {
+        return instante.truncatedTo(java.time.temporal.ChronoUnit.MICROS).atOffset(ZoneOffset.UTC);
     }
 }

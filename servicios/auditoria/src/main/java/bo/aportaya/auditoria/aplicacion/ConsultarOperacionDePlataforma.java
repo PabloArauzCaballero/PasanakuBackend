@@ -1,8 +1,8 @@
 package bo.aportaya.auditoria.aplicacion;
 
+import bo.aportaya.auditoria.dominio.DespliegueHecho;
+import bo.aportaya.auditoria.dominio.RespaldoHecho;
 import bo.aportaya.auditoria.infraestructura.OperacionDePlataformaRepositorio;
-import bo.aportaya.auditoria.infraestructura.OperacionDePlataformaRepositorio.FilaDeDespliegue;
-import bo.aportaya.auditoria.infraestructura.OperacionDePlataformaRepositorio.FilaDeRespaldo;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
@@ -21,7 +21,7 @@ public class ConsultarOperacionDePlataforma {
     /** Hard cap of rows in one history window, the same as the contract's {@code maxItems}. */
     public static final int TOPE_DE_DESPLIEGUES = 2000;
 
-    public record Historial(OffsetDateTime desde, OffsetDateTime hasta, List<FilaDeDespliegue> items) {}
+    public record Historial(OffsetDateTime desde, OffsetDateTime hasta, List<DespliegueHecho> items) {}
 
     private final Datos datos;
     private final OperacionDePlataformaRepositorio repositorio;
@@ -43,7 +43,7 @@ public class ConsultarOperacionDePlataforma {
     }
 
     @Transactional(readOnly = true)
-    public List<FilaDeRespaldo> respaldos(int limite, ContextoSesion ctx) {
+    public List<RespaldoHecho> respaldos(int limite, ContextoSesion ctx) {
         return datos.conContexto(ctx, dsl -> repositorio.respaldos(dsl, limite));
     }
 }

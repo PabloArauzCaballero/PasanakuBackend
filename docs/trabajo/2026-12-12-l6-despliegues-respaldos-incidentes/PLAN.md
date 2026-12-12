@@ -68,10 +68,10 @@ válida responde 401 y no escribe.
 ### H1.S2 — Contrato y receptor firmado
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | Operaciones nuevas en `auditoria.yaml` (tag `operacionDePlataforma`) | el generador produce `OperacionDePlataformaApi` | `./gradlew :servicios:auditoria:compileJava` rc 0 | TODO |
-| H1.S2.M2 | `FirmaDeRegistro` (HMAC-SHA256, comparación en tiempo constante, ventana de 10 min) | firma válida pasa; inválida, vencida o sin secreto no | prueba unitaria `FirmaDeRegistroTest` PASS | TODO |
-| H1.S2.M3 | Casos de uso + repositorios: registrar despliegue/respaldo idempotente por `clave_evento` | duplicado devuelve la misma fila | `RegistroDeOperacionesRepositorioTest` (Testcontainers) PASS | TODO |
-| H1.S2.M4 | `OperacionDePlataformaController` (receptores `@Publico` + GET con `TABLERO_SISTEMAS_VER`) | 401 sin firma, 201 nuevo, 200 duplicado; GET 403 sin permiso | `OperacionDePlataformaWebTest` PASS | TODO |
+| H1.S2.M1 | Operaciones nuevas en `auditoria.yaml` (tag `operacionDePlataforma`) | el generador produce `OperacionDePlataformaApi` | `./gradlew :servicios:auditoria:compileJava` rc 0 | HECHO (evidencia/h1h2-pruebas-backend-dirigidas.txt) |
+| H1.S2.M2 | `FirmaDeRegistro` (HMAC-SHA256, comparación en tiempo constante, ventana de 10 min) | firma válida pasa; inválida, vencida o sin secreto no | prueba unitaria `FirmaDeRegistroTest` PASS | HECHO (evidencia/h1h2-pruebas-backend-dirigidas.txt) |
+| H1.S2.M3 | Casos de uso + repositorios: registrar despliegue/respaldo idempotente por `clave_evento` | duplicado devuelve la misma fila | `RegistroDeOperacionesRepositorioTest` (Testcontainers) PASS | HECHO (evidencia/h1h2-pruebas-backend-dirigidas.txt) |
+| H1.S2.M4 | `OperacionDePlataformaController` (receptores `@Publico` + GET con `TABLERO_SISTEMAS_VER`) | 401 sin firma, 201 nuevo, 200 duplicado; GET 403 sin permiso | `OperacionDePlataformaWebTest` PASS | HECHO (evidencia/h1h2-pruebas-backend-dirigidas.txt) |
 | H1.S2.M5 | Kong regenerado con las rutas públicas | `kong*.yml` contienen las dos rutas sin `jwt` | `python3 scripts/generar_gateway.py` + `grep` | TODO |
 
 ### H1.S3 — Quien escribe
@@ -90,11 +90,11 @@ sin el permiso recibe 403; un salto o una carrera recibe 422/409.
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | Permiso `INCIDENTE_GESTIONAR` en la semilla mínima + roles | la semilla generada lo incluye | `python3 scripts/generar_ddl.py` + grep en `sql/60_semillas` | TODO |
-| H2.S1.M2 | Contrato `declararIncidente` / `avanzarEtapaDeIncidente` | compila | `compileJava` rc 0 | TODO |
-| H2.S1.M3 | `EtapaDeIncidente` (máquina de estados pura) | solo avanza un paso; Post mortem exige causa raíz | `EtapaDeIncidenteTest` PASS | TODO |
-| H2.S1.M4 | Casos de uso `DeclararIncidente` / `AvanzarEtapaDeIncidente` con UPDATE condicionado + bitácora | carrera → 409; bitácora con 1 fila por paso | `GestionDeIncidentesTest` (Testcontainers) PASS | TODO |
-| H2.S1.M5 | `IncidentesController` | 201/200, 403 sin permiso, 401 sin token | `IncidentesWebTest` PASS | TODO |
+| H2.S1.M1 | Permiso `INCIDENTE_GESTIONAR` en la semilla mínima + roles | la semilla generada lo incluye | `python3 scripts/generar_ddl.py` + grep en `sql/60_semillas` | HECHO (sql/60_semillas/10-roles-y-permisos.sql: 4 menciones) |
+| H2.S1.M2 | Contrato `declararIncidente` / `avanzarEtapaDeIncidente` | compila | `compileJava` rc 0 | HECHO (evidencia/h1h2-pruebas-backend-dirigidas.txt) |
+| H2.S1.M3 | `EtapaDeIncidente` (máquina de estados pura) | solo avanza un paso; Post mortem exige causa raíz | `EtapaDeIncidenteTest` PASS | HECHO (evidencia/h1h2-pruebas-backend-dirigidas.txt) |
+| H2.S1.M4 | Casos de uso `DeclararIncidente` / `AvanzarEtapaDeIncidente` con UPDATE condicionado + bitácora | carrera → 409; bitácora con 1 fila por paso | `GestionDeIncidentesTest` (Testcontainers) PASS | HECHO (evidencia/h1h2-pruebas-backend-dirigidas.txt) |
+| H2.S1.M5 | `IncidentesController` | 201/200, 403 sin permiso, 401 sin token | `IncidentesWebTest` PASS | HECHO (evidencia/h1h2-pruebas-backend-dirigidas.txt) |
 
 ## H3 — Backoffice
 **CA:** Dado el modo producción, Despliegues y Respaldos leen sus adaptadores reales; Despliegues muestra línea de
