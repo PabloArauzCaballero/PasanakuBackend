@@ -1,0 +1,24 @@
+PASS consola y red limpias (movil/light): sin errores
+PASS consola y red limpias (movil/dark): sin errores
+PASS consola y red limpias (tablet/light): sin errores
+PASS consola y red limpias (tablet/dark): sin errores
+PASS consola y red limpias (escritorio/light): sin errores
+PASS consola y red limpias (escritorio/dark): sin errores
+PASS formulario vacío: no sale ningún POST y marca los campos
+REQUEST {"tarifarioBaseId":"9abcb03d-8eaa-4658-8891-3ae0a8f65a28","nombre":"Tarifario general 2027","tipoCambio":"INCREMENTO","diasPreaviso":30,"actaComite":"ACTA-SINT-2026-12","urlPublicacion":"https://aportaya.test/tarifario/general-v2.pdf","hashDocumento":"dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd","canalAviso":"CORREO","permiteRescisionSinCosto":false,"deltaIngresoEstimado":"1200.00","moneda":"BOB","idempotencyKey":"<uuid presente>"}
+RESPONSE 201 {"tarifarioNuevoId":"0ccec8ee-cc4f-4998-a9f0-97d1e2572ad1","cambioId":"239d8265-0baf-435c-a289-c8bcf9163bda","version":2,"estado":"EN_PREAVISO","entraEnVigencia":"2027-01-11T20:04:30.467093Z","requierePreaviso":true}
+PASS respuesta 201 con v2 EN_PREAVISO
+DB GENERAL|2|EN_PREAVISO|30|true|ACTA-SINT-2026-12|true
+PASS persistida: v2 EN_PREAVISO, 30 días, vigencia futura, acta y anterior
+PASS exactamente una fila nueva
+UI tras recargar ["GENERAL 2 Tarifario general 2027 En preaviso BOB 11 ene 2027, 16:04 (La Paz) no disponible","GENERAL 1 Tarifario general v1 Vigente BOB 12 dic 2026, 16:03 (La Paz) no disponible 30 no"]
+PASS tras recargar la v2 sigue visible en preaviso
+PASS consola y red limpias en la publicación: sin errores
+RESPONSE 2.º intento 422 {"codigo":"AP-CU34-07","mensaje":"Ya existe la version 2 (EN_PREAVISO) de este tarifario: se publica desde la ultima.","detalle":{},"trazaId":"e266821e-c94b-597f-1982-b28976262474"}
+PASS segunda publicación desde v1: 422 AP-CU34-07 explicado, sin texto crudo
+PASS lo escrito se conserva tras el rechazo
+PASS el rechazo no escribe nada
+PASS sólo el 422 esperado en red/consola: 422 POST http://127.0.0.1:4300/api/v1/tarifas/tarifarios | console: Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)
+PASS AUDITORIA_LEER no ve «Nueva versión»
+PASS el servidor rechaza el POST sin TARIFARIO_PUBLICAR (HTTP 403)
+RESULTADO: TODO PASS

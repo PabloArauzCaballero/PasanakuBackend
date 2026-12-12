@@ -36,32 +36,38 @@
 
 **CA:** Dado un tarifario con una versión siguiente ya publicada, cuando se publica otra desde la misma base con otra
 clave, entonces responde 422 `AP-CU34-07` y no se escribe nada.
-**DoD:** `./gradlew :servicios:tarifas:test --tests '*CU34*'` verde. **Estado:** TODO
+**DoD:** `./gradlew :servicios:tarifas:integrationTest --tests '*CU34*'` verde. **Estado:** HECHO
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Guard en `CU34PublicarTarifario.publicar` + código `AP-CU34-07` en contrato (5.1.0, aditivo) | 2.ª publicación desde misma base → 422 | test `CU34VersionSiguienteTest` verde | TODO |
-| H1.S1.M2 | Regresión del servicio tarifas | suite tarifas verde | `./gradlew :servicios:tarifas:test` | TODO |
+| H1.S1.M1 | Guard en `CU34PublicarTarifario.publicar` + código `AP-CU34-07` en contrato (5.1.0, aditivo) | 2.ª publicación desde misma base → 422 | test `CU34VersionSiguienteTest` verde | HECHO |
+| H1.S1.M2 | Regresión del servicio tarifas | suite tarifas verde | `./gradlew :servicios:tarifas:test` | HECHO |
 
 ## H2 — Front: formulario «Nueva versión»
 
 **CA:** Dado `TARIFARIO_PUBLICAR`, cuando completo y envío, entonces se publica, se recarga el historial y se ve la
 versión nueva; errores por campo, sin doble envío, datos preservados ante fallo.
-**DoD:** typecheck + vitest dirigidos + `verificar_frontend.py backoffice`. **Estado:** TODO
+**DoD:** typecheck + vitest dirigidos + `verificar_frontend.py backoffice`. **Estado:** HECHO
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | `nueva-version/modelo.ts`: validación pura + armado de `EntradaPublicacion` | casos correcto/límite/inválido | `vitest modelo.spec` verde | TODO |
-| H2.S1.M2 | `nueva-version/formulario-nueva-version.ts`: componente con errores por campo y mapeo de errores del servidor | envía una vez, muestra errores | `vitest formulario-nueva-version.spec` verde | TODO |
-| H2.S1.M3 | Integración en `pantalla-de-tarifario.ts` (acción en fila VIGENTE, recarga tras éxito) | botón visible sólo con permiso | `vitest pantalla-de-tarifario.spec` verde | TODO |
-| H2.S1.M4 | Gates: typecheck, tamaño ≤200, lint | sin errores | `npx tsc`/`verificar_frontend.py` exit 0 | TODO |
+| H2.S1.M1 | `nueva-version/modelo.ts`: validación pura + armado de `EntradaPublicacion` | casos correcto/límite/inválido | `vitest modelo.spec` verde | HECHO |
+| H2.S1.M2 | `nueva-version/formulario-nueva-version.ts`: componente con errores por campo y mapeo de errores del servidor | envía una vez, muestra errores | `vitest formulario-nueva-version.spec` verde | HECHO |
+| H2.S1.M3 | Integración en `pantalla-de-tarifario.ts` (acción en fila VIGENTE, recarga tras éxito) | botón visible sólo con permiso | `vitest pantalla-de-tarifario.spec` verde | HECHO |
+| H2.S1.M4 | Gates: typecheck, tamaño ≤200, lint | sin errores | `npx tsc`/`verificar_frontend.py` exit 0 | HECHO |
 
 ## H3 — Verificación de punta a punta
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | UI → request → response → persistencia → recarga → UI con stack real | v+1 visible tras recarga | Playwright + consulta SQL pegada | TODO |
-| H3.S1.M2 | Capturas claro/oscuro en 3 viewports | capturas revisadas | `.playwright/backoffice/visual/l9/` | TODO |
+| H3.S1.M1 | UI → request → response → persistencia → recarga → UI con stack real | v+1 visible tras recarga | Playwright + consulta SQL pegada | HECHO |
+| H3.S1.M2 | Capturas claro/oscuro en 3 viewports | capturas revisadas | `.playwright/backoffice/visual/l9/` | HECHO |
+
+## Desvíos registrados durante la ejecución
+
+- H2: el puerto HTTP quedó en `tarifario/dominio/publicar-tarifario.ts` (no en `nueva-version/publicar.ts`): `verificar_frontend.py` prohíbe red fuera de `dominio/`/`nucleo/`.
+- H3: identidad es un DOBLE declarado (JWKS local + refresco de sesión interceptado); tarifas, PostgreSQL y el backoffice son reales.
+- H1: los CU corren en `integrationTest`, no en `test` (la primera corrida en `test` no ejecutó nada).
 
 ## Riesgos
 | Riesgo | Impacto | Mitigación |
