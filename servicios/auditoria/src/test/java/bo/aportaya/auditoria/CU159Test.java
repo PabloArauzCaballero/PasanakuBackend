@@ -57,7 +57,9 @@ class CU159Test extends BaseDeAuditoria {
     }
 
     @Test
-    @DisplayName("correcto · declarar deja DETECTADO con codigo INC- y una fila CREACION en la bitacora")
+    @DisplayName(
+            "Dado una persona con INCIDENTE_GESTIONAR · Cuando declara un incidente SEV2 sobre aportes · Entonces existe"
+                    + " incidente_operativo en DETECTADO con codigo INC- · Y la bitácora tiene una fila CREACION de ese incidente")
     void declara() {
         var nuevo = declarar();
         assertThat(nuevo.estado()).isEqualTo("DETECTADO");
@@ -67,7 +69,9 @@ class CU159Test extends BaseDeAuditoria {
     }
 
     @Test
-    @DisplayName("correcto · recorre las cuatro etapas; resuelto fija resuelto_en; una fila de bitacora por paso")
+    @DisplayName(
+            "Dado un incidente declarado · Cuando se lo avanza por mitigado, post mortem con causa raíz y resuelto ·"
+                    + " Entonces queda RESUELTO con resuelto_en · Y la bitácora tiene una fila por cada paso")
     void recorridoCompleto() {
         UUID id = declarar().id();
         avanzar(id, "DETECTADO", "MITIGADO", null);
@@ -79,7 +83,8 @@ class CU159Test extends BaseDeAuditoria {
     }
 
     @Test
-    @DisplayName("invalido · saltar una etapa: AP-CU159-01 y sigue en DETECTADO")
+    @DisplayName("Dado un incidente en DETECTADO · Cuando se pide pasarlo a POST_MORTEM · Entonces responde 422"
+            + " ETAPA_NO_ADMITIDA y sigue en DETECTADO")
     void salto() {
         UUID id = declarar().id();
         assertThatThrownBy(() -> avanzar(id, "DETECTADO", "POST_MORTEM", "causa sintetica larga"))
@@ -88,7 +93,8 @@ class CU159Test extends BaseDeAuditoria {
     }
 
     @Test
-    @DisplayName("invalido · post mortem sin causa raiz: AP-CU159-02")
+    @DisplayName("Dado un incidente en MITIGADO · Cuando se pide POST_MORTEM sin causa raíz · Entonces responde 422"
+            + " CAUSA_RAIZ_REQUERIDA")
     void sinCausa() {
         UUID id = declarar().id();
         avanzar(id, "DETECTADO", "MITIGADO", null);
@@ -97,7 +103,7 @@ class CU159Test extends BaseDeAuditoria {
     }
 
     @Test
-    @DisplayName("limite · otra persona ya lo movio: 409 AP-CU159-03 y la bitacora no suma")
+    @DisplayName("concurrencia · otra persona ya lo movio: 409 AP-CU159-03 y la bitacora no suma")
     void carrera() {
         UUID id = declarar().id();
         avanzar(id, "DETECTADO", "MITIGADO", null);
@@ -109,12 +115,25 @@ class CU159Test extends BaseDeAuditoria {
     }
 
     @Test
-    @DisplayName("invalido · un id que no existe: 404 AP-CU159-04")
+    @DisplayName(
+            "Dado un identificador que no corresponde a ningún incidente · Cuando se pide avanzarlo · Entonces responde"
+                    + " 404 INCIDENTE_INEXISTENTE")
     void inexistente() {
         assertThatThrownBy(() -> avanzar(UUID.randomUUID(), "DETECTADO", "MITIGADO", null))
                 .satisfies(t -> {
                     assertThat(codigoDe(t)).isEqualTo("AP-CU159-04");
                     assertThat(((ErrorDeNegocio) t).estadoHttp()).isEqualTo(404);
                 });
+    }
+
+    @Test
+    @DisplayName("rechaza · R-AUD-01 la fila de bitacora de un paso no se puede editar ni borrar")
+    void bitacoraSellada() {
+        UUID id = declarar().id();
+        assertThatThrownBy(() ->
+                        dslFixtura.execute("update comun.bitacora_evento set motivo = 'x' where entidad_id = ?", id))
+                .hasMessageContaining("R-AUD-01");
+        assertThatThrownBy(() -> dslFixtura.execute("delete from comun.bitacora_evento where entidad_id = ?", id))
+                .hasMessageContaining("R-AUD-01");
     }
 }

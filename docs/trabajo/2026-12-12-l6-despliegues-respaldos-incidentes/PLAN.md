@@ -72,7 +72,7 @@ válida responde 401 y no escribe.
 | H1.S2.M2 | `FirmaDeRegistro` (HMAC-SHA256, comparación en tiempo constante, ventana de 10 min) | firma válida pasa; inválida, vencida o sin secreto no | prueba unitaria `FirmaDeRegistroTest` PASS | HECHO (evidencia/h1h2-pruebas-backend-dirigidas.txt) |
 | H1.S2.M3 | Casos de uso + repositorios: registrar despliegue/respaldo idempotente por `clave_evento` | duplicado devuelve la misma fila | `RegistroDeOperacionesRepositorioTest` (Testcontainers) PASS | HECHO (evidencia/h1h2-pruebas-backend-dirigidas.txt) |
 | H1.S2.M4 | `OperacionDePlataformaController` (receptores `@Publico` + GET con `TABLERO_SISTEMAS_VER`) | 401 sin firma, 201 nuevo, 200 duplicado; GET 403 sin permiso | `OperacionDePlataformaWebTest` PASS | HECHO (evidencia/h1h2-pruebas-backend-dirigidas.txt) |
-| H1.S2.M5 | Kong regenerado con las rutas públicas | `kong*.yml` contienen las dos rutas sin `jwt` | `python3 scripts/generar_gateway.py` + `grep` | TODO |
+| H1.S2.M5 | Kong regenerado con las rutas públicas | `kong*.yml` contienen las dos rutas sin `jwt` | `python3 scripts/generar_gateway.py` + `grep` | HECHO (evidencia/verificadores-ci.txt: generar_gateway --verificar rc=0) |
 
 ### H1.S3 — Quien escribe
 | ID | Microtarea | CA | DoD | Estado |

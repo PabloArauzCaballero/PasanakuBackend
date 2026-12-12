@@ -1,0 +1,68 @@
+$ python3 scripts/verificar_seguridad.py
+  (1757 archivos revisados; 0 bloquean, 17 son aviso)
+
+TODO OK · 19 aviso(s)
+rc=0
+
+$ python3 scripts/verificar_matriz_negativa.py
+tarifas              con= 10 huecos=  0
+transparencia        con= 12 huecos=  0
+TOTAL con=311 huecos=0
+rc=0
+
+$ python3 scripts/verificar_criterios.py
+casos de uso implementados y verificados: 128
+pendientes de implementar (7): CU-05 (identidad), CU-23 (garantia), CU-26 (garantia), CU-51 (aportes), CU-57 (nucleo-financiero), CU-60 (grupos), CU-62 (grupos)
+Sin divergencias entre la boveda y el codigo.
+rc=0
+
+$ python3 scripts/verificar_boveda.py
+          cifras vigentes: 135 casos de uso · 382 tablas · 340 entidades · 230 restricciones · 66 ADR
+
+TODO OK
+rc=0
+
+$ python3 scripts/generar_gateway.py --verificar
+rc=0
+
+$ python3 scripts/verificar_pruebas_web.py
+operaciones con el estado HTTP fuera de su contrato: 18
+servicios con sabana de seguridad: 17
+La capa web esta cubierta segun ADR-043.
+rc=0
+
+$ python3 scripts/generar_postman.py
+  identidad: abrirDesafioDeStepUp, verificarDesafioDeStepUp
+  cumplimiento: listarEventosDeRiesgo, listarIncidentesDeSeguridad, listarPruebasDeContinuidad, registrarPruebaDeContinuidad, listarActasDeComite, sesionarComite
+  transparencia: sellarBloque
+rc=0
+
+$ python3 scripts/generar_catalogo_operaciones.py
+Generado: /home/user/PasanakuBackend/apps/backoffice/src/app/rutas/sistemas/operaciones/dominio/operaciones.json
+Generado: /home/user/PasanakuBackend/apps/backoffice/src/app/rutas/sistemas/flujos/dominio/flujos.json
+Generado: /home/user/PasanakuBackend/servicios/auditoria/src/main/resources/catalogo/catalogo-operaciones.json
+rc=0
+
+$ python3 scripts/inventario_endpoints.py --check
+endpoints relevados: 532 · hallazgos: 0
+El inventario esta alineado: todo lo implementado tiene contrato y viceversa.
+rc=0
+
+$ python3 scripts/verificar_contratos_limites.py
+  - transparencia · openapi/*.yaml#/components/schemas/MetricaDeRiesgo/valor: sin limite (`maxLength`/`maximum`/`maxItems`)
+  - transparencia · openapi/*.yaml#/components/schemas/MetricaDeRiesgo/umbral: sin limite (`maxLength`/`maximum`/`maxItems`)
+Los contratos de request en el alcance de este gate declaran limites y additionalProperties: false.
+rc=0
+
+$ python3 scripts/verificar_carriles.py
+AVISO · servicio sin ficha de carril: inversiones — M18 Inversion no tiene ficha en docs/planes/18 ni en docs/planes/21; dueno del codigo: @PabloArauzCaballero (.github/CODEOWNERS)
+AVISO · servicio sin ficha de carril: kyc — sale de identidad (carril 1A) por H4.S3 de docs/trabajo/2026-12-02-kong-capturas-microservicios; no tiene ficha en planes/18; dueno del codigo: el de identidad, @PabloArauzCaballero
+TODO OK (con avisos)
+rc=0
+
+$ python3 scripts/generar_ddl.py
+Guardado mapa de esquemas: /home/user/PasanakuBackend/scripts/metadata_enriquecida.json
+sql/ generado: 382 tablas · 739 claves foráneas · 891 índices · 610 CHECK
+Sin pendientes a nivel de datos.
+rc=0
+

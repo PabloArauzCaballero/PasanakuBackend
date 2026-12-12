@@ -4479,6 +4479,590 @@
     }
   },
   {
+    "id": "src-registrarDespliegue",
+    "servicio": "src",
+    "metodo": "POST",
+    "ruta": "/plataforma/despliegues/registros",
+    "operationId": "registrarDespliegue",
+    "modulo": "operacionDePlataforma",
+    "cu": null,
+    "proposito": "Registra un despliegue terminado, firmado con HMAC-SHA256",
+    "explicacionNegocio": "Sin sesion: lo llama el autodespliegue del host, que no tiene usuario. Lo protege la firma: HMAC-SHA256 en hexadecimal de los bytes exactos de cargaUtil con el secreto APORTAYA_OPERACION_SECRETO_DE_REGISTRO. Sin secreto configurado se rechaza todo. cargaUtil es un JSON con claveEvento, emitidoEn (ventana de 10 minutos), servicio, sha, entorno, iniciadoEn, terminadoEn, resultado (EXITOSO, FALLIDO, CANCELADO), desplegadoPor y origen (AUTODESPLIEGUE, COOLIFY, MANUAL). Coolify no firma sus webhooks: no puede llamarlo directo. Idempotente por claveEvento: el reintento devuelve 200 con la fila que ya estaba.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaRegistroFirmado",
+      "campos": [
+        {
+          "nombre": "cargaUtil",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 4000",
+          "descripcion": "JSON firmado, tal cual se firmo"
+        },
+        {
+          "nombre": "firma",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^[0-9a-f]{64}$",
+          "descripcion": "HMAC-SHA256 en hexadecimal de cargaUtil"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaRegistroDeOperacion",
+      "campos": [
+        {
+          "nombre": "id",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo id de la operación"
+        },
+        {
+          "nombre": "duplicado",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo duplicado de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "cargaUtil": "Ejemplo de texto",
+      "firma": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "duplicado": true
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `registrarDespliegue`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 201,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-registrarRespaldo",
+    "servicio": "src",
+    "metodo": "POST",
+    "ruta": "/plataforma/respaldos/registros",
+    "operationId": "registrarRespaldo",
+    "modulo": "operacionDePlataforma",
+    "cu": null,
+    "proposito": "Registra un respaldo tomado o una restauracion probada, firmado con HMAC-SHA256",
+    "explicacionNegocio": "Misma firma que registrarDespliegue. cargaUtil es un JSON con claveEvento, emitidoEn, tipo (RESPALDO o RESTAURACION_PROBADA), origen, archivo, tamanoBytes, sha256, resultado (EXITOSO o FALLIDO), ocurridoEn y registradoPor. Lo escriben el paso de respaldo del autodespliegue y el ensayo de restauracion.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaRegistroFirmado",
+      "campos": [
+        {
+          "nombre": "cargaUtil",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 4000",
+          "descripcion": "JSON firmado, tal cual se firmo"
+        },
+        {
+          "nombre": "firma",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^[0-9a-f]{64}$",
+          "descripcion": "HMAC-SHA256 en hexadecimal de cargaUtil"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaRegistroDeOperacion",
+      "campos": [
+        {
+          "nombre": "id",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo id de la operación"
+        },
+        {
+          "nombre": "duplicado",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo duplicado de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "cargaUtil": "Ejemplo de texto",
+      "firma": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "duplicado": true
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `registrarRespaldo`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 201,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-declararIncidente",
+    "servicio": "src",
+    "metodo": "POST",
+    "ruta": "/plataforma/incidentes",
+    "operationId": "declararIncidente",
+    "modulo": "incidentes",
+    "cu": null,
+    "proposito": "Declara un incidente operativo en DETECTADO",
+    "explicacionNegocio": "Declara un incidente operativo en DETECTADO",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaDeclararIncidente",
+      "campos": [
+        {
+          "nombre": "titulo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 160",
+          "descripcion": "Campo titulo de la operación"
+        },
+        {
+          "nombre": "severidad",
+          "tipo": "SeveridadDeIncidenteOperativo",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: SEV1, SEV2, SEV3",
+          "descripcion": "Campo severidad de la operación"
+        },
+        {
+          "nombre": "sistemaAfectado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 60",
+          "descripcion": "Campo sistemaAfectado de la operación"
+        },
+        {
+          "nombre": "descripcion",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 4000",
+          "descripcion": "Campo descripcion de la operación"
+        },
+        {
+          "nombre": "impactoUsuarios",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo impactoUsuarios de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "IncidenteOperativo",
+      "campos": [
+        {
+          "nombre": "id",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo id de la operación"
+        },
+        {
+          "nombre": "codigo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 20",
+          "descripcion": "Campo codigo de la operación"
+        },
+        {
+          "nombre": "titulo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 160",
+          "descripcion": "Campo titulo de la operación"
+        },
+        {
+          "nombre": "severidad",
+          "tipo": "SeveridadDeIncidenteOperativo",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: SEV1, SEV2, SEV3",
+          "descripcion": "Campo severidad de la operación"
+        },
+        {
+          "nombre": "sistemaAfectado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 60",
+          "descripcion": "Campo sistemaAfectado de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "EstadoDeIncidenteOperativo",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: DETECTADO, MITIGADO, POST_MORTEM, RESUELTO",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "detectadoEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo detectadoEn de la operación"
+        },
+        {
+          "nombre": "resueltoEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Ausente mientras no se resolvio"
+        },
+        {
+          "nombre": "impactoUsuarios",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo impactoUsuarios de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "titulo": "Ejemplo de texto",
+      "severidad": "SEV1",
+      "sistemaAfectado": "Ejemplo de texto",
+      "descripcion": "Ejemplo de texto",
+      "impactoUsuarios": 0
+    },
+    "payloadRespuesta": {
+      "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "codigo": "Ejemplo de texto",
+      "titulo": "Ejemplo de texto",
+      "severidad": "SEV1",
+      "sistemaAfectado": "Ejemplo de texto",
+      "estado": "DETECTADO",
+      "detectadoEn": "2026-10-20T14:30:00Z",
+      "resueltoEn": "2026-10-20T14:30:00Z",
+      "impactoUsuarios": 0
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `declararIncidente`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 201,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-avanzarEtapaDeIncidente",
+    "servicio": "src",
+    "metodo": "POST",
+    "ruta": "/plataforma/incidentes/{incidenteId}/etapa",
+    "operationId": "avanzarEtapaDeIncidente",
+    "modulo": "incidentes",
+    "cu": null,
+    "proposito": "Mueve un incidente a la etapa siguiente, con la etapa vista como precondicion",
+    "explicacionNegocio": "Mueve un incidente a la etapa siguiente, con la etapa vista como precondicion",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "src",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaAvanzarEtapaDeIncidente",
+      "campos": [
+        {
+          "nombre": "desde",
+          "tipo": "EstadoDeIncidenteOperativo",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: DETECTADO, MITIGADO, POST_MORTEM, RESUELTO",
+          "descripcion": "Campo desde de la operación"
+        },
+        {
+          "nombre": "hacia",
+          "tipo": "EstadoDeIncidenteOperativo",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: DETECTADO, MITIGADO, POST_MORTEM, RESUELTO",
+          "descripcion": "Campo hacia de la operación"
+        },
+        {
+          "nombre": "nota",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 1000",
+          "descripcion": "Campo nota de la operación"
+        },
+        {
+          "nombre": "causaRaiz",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 4000",
+          "descripcion": "Campo causaRaiz de la operación"
+        },
+        {
+          "nombre": "accionesCorrectivas",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 4000",
+          "descripcion": "Campo accionesCorrectivas de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "IncidenteOperativo",
+      "campos": [
+        {
+          "nombre": "id",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo id de la operación"
+        },
+        {
+          "nombre": "codigo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 20",
+          "descripcion": "Campo codigo de la operación"
+        },
+        {
+          "nombre": "titulo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 160",
+          "descripcion": "Campo titulo de la operación"
+        },
+        {
+          "nombre": "severidad",
+          "tipo": "SeveridadDeIncidenteOperativo",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: SEV1, SEV2, SEV3",
+          "descripcion": "Campo severidad de la operación"
+        },
+        {
+          "nombre": "sistemaAfectado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 60",
+          "descripcion": "Campo sistemaAfectado de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "EstadoDeIncidenteOperativo",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: DETECTADO, MITIGADO, POST_MORTEM, RESUELTO",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "detectadoEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo detectadoEn de la operación"
+        },
+        {
+          "nombre": "resueltoEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Ausente mientras no se resolvio"
+        },
+        {
+          "nombre": "impactoUsuarios",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo impactoUsuarios de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "desde": "DETECTADO",
+      "hacia": "DETECTADO",
+      "nota": "Ejemplo de texto",
+      "causaRaiz": "Ejemplo de texto",
+      "accionesCorrectivas": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "codigo": "Ejemplo de texto",
+      "titulo": "Ejemplo de texto",
+      "severidad": "SEV1",
+      "sistemaAfectado": "Ejemplo de texto",
+      "estado": "DETECTADO",
+      "detectadoEn": "2026-10-20T14:30:00Z",
+      "resueltoEn": "2026-10-20T14:30:00Z",
+      "impactoUsuarios": 0
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `avanzarEtapaDeIncidente`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 201,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
     "id": "src-listarDefinicionesDeReporte",
     "servicio": "src",
     "metodo": "GET",
@@ -5466,6 +6050,196 @@
       "id": "administracion-usuarios-y-permisos",
       "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
       "paso": "Paso operativo `listarIncidentesOperativos`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-listarDespliegues",
+    "servicio": "src",
+    "metodo": "GET",
+    "ruta": "/plataforma/despliegues",
+    "operationId": "listarDespliegues",
+    "modulo": "operacionDePlataforma",
+    "cu": null,
+    "proposito": "Los despliegues registrados de los ultimos dias, del mas reciente al mas viejo",
+    "explicacionNegocio": "Lee auditoria.despliegue_registrado. Orden determinista: terminadoEn descendente y despues id. La ventana es de dias corridos hacia atras desde ahora. Exige TABLERO_SISTEMAS_VER o AUDITORIA_LEER.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarDespliegues",
+      "campos": [
+        {
+          "nombre": "dias",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro dias"
+        },
+        {
+          "nombre": "servicio",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro servicio"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "HistorialDeDespliegues",
+      "campos": [
+        {
+          "nombre": "desde",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo desde de la operación"
+        },
+        {
+          "nombre": "hasta",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo hasta de la operación"
+        },
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "dias": "1",
+      "servicio": "1"
+    },
+    "payloadRespuesta": {
+      "desde": "2026-10-20T14:30:00Z",
+      "hasta": "2026-10-20T14:30:00Z",
+      "items": [
+        {}
+      ]
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `listarDespliegues`",
+      "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
+      "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
+      "decisiones": [
+        {
+          "codigo": "EXITO",
+          "http": 200,
+          "condicion": "Petición válida y autorizada. Precondiciones cumplidas.",
+          "siguiente": "Transición exitosa al siguiente paso del flujo o persistencia."
+        },
+        {
+          "codigo": "AP-SISTEMA-01",
+          "http": 422,
+          "condicion": "Violación de regla de negocio o estado no válido.",
+          "siguiente": "Rechazo controlado con mensaje explicativo."
+        },
+        {
+          "codigo": "NO_AUTORIZADO",
+          "http": 401,
+          "condicion": "Token ausente, vencido o firma inválida.",
+          "siguiente": "Exige reautenticación en pantalla de ingreso."
+        },
+        {
+          "codigo": "ACCESO_DENEGADO",
+          "http": 403,
+          "condicion": "Rol o permiso insuficiente para esta operación.",
+          "siguiente": "Bloqueo por seguridad RBAC."
+        }
+      ]
+    }
+  },
+  {
+    "id": "src-listarRespaldos",
+    "servicio": "src",
+    "metodo": "GET",
+    "ruta": "/plataforma/respaldos",
+    "operationId": "listarRespaldos",
+    "modulo": "operacionDePlataforma",
+    "cu": null,
+    "proposito": "Los respaldos registrados, cada uno con su ultima restauracion probada",
+    "explicacionNegocio": "Lee auditoria.respaldo_registrado (tipo RESPALDO), del mas reciente al mas viejo. La ultima restauracion probada de cada uno es la RESTAURACION_PROBADA exitosa mas reciente con el mismo sha256; ausente si nunca se probo. Exige TABLERO_SISTEMAS_VER o AUDITORIA_LEER.",
+    "explicacionSistema": "Servicio `src`, controlador Spring `@RestController`. Implementa la interfaz generada `SrcApi`. Transaccionalidad garantizada en organismo jOOQ.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarRespaldos",
+      "campos": [
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ListaDeRespaldos",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "limite": "1"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ]
+    },
+    "flujo": {
+      "id": "administracion-usuarios-y-permisos",
+      "nombre": "Gobierno de identidades internas, roles de backoffice y sesiones",
+      "paso": "Paso operativo `listarRespaldos`",
       "precondicion": "El servicio src debe validar la existencia y vigencia de las entidades involucradas.",
       "exito": "Se completa la transacción de negocio y se dispara la notificación u outbox correspondiente.",
       "decisiones": [

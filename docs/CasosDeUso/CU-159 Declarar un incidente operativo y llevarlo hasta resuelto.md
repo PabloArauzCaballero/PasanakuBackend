@@ -127,17 +127,22 @@ Cuando declara un incidente SEV2 sobre aportes
 Entonces existe incidente_operativo en DETECTADO con codigo INC-
 Y la bitácora tiene una fila CREACION de ese incidente
 
+Dado un incidente declarado
+Cuando se lo avanza por mitigado, post mortem con causa raíz y resuelto
+Entonces queda RESUELTO con resuelto_en
+Y la bitácora tiene una fila por cada paso
+
 Dado un incidente en DETECTADO
 Cuando se pide pasarlo a POST_MORTEM
 Entonces responde 422 ETAPA_NO_ADMITIDA y sigue en DETECTADO
 
-Dado un incidente que otra persona ya pasó a MITIGADO
-Cuando se pide pasarlo de DETECTADO a MITIGADO
-Entonces responde 409 INCIDENTE_CAMBIO_DE_ETAPA y la bitácora no suma filas
-
 Dado un incidente en MITIGADO
 Cuando se pide POST_MORTEM sin causa raíz
 Entonces responde 422 CAUSA_RAIZ_REQUERIDA
+
+Dado un identificador que no corresponde a ningún incidente
+Cuando se pide avanzarlo
+Entonces responde 404 INCIDENTE_INEXISTENTE
 ```
 
 ## Ver también

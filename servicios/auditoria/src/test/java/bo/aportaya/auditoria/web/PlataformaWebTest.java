@@ -168,20 +168,19 @@ class PlataformaWebTest {
     @DisplayName("autorizacion · gestionar incidentes: 403 solo con ver el tablero, 403 con otro rol, 401 sin sesion")
     void gestionarSinPermiso() throws Exception {
         String cuerpo = "{\"desde\":\"DETECTADO\",\"hacia\":\"MITIGADO\",\"nota\":\"mitigado\"}";
-        String ruta = "/plataforma/incidentes/" + ID + "/etapa";
-        mvc.perform(post(ruta)
+        mvc.perform(post("/plataforma/incidentes/" + ID + "/etapa")
                         .with(Sesiones.como("ADMIN_PLATAFORMA", "TABLERO_SISTEMAS_VER"))
                         .header("Idempotency-Key", CLAVE)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(cuerpo))
                 .andExpect(status().isForbidden());
-        mvc.perform(post(ruta)
+        mvc.perform(post("/plataforma/incidentes/" + ID + "/etapa")
                         .with(Sesiones.comoOtro("TESORERIA", "TESORERIA_OPERAR"))
                         .header("Idempotency-Key", CLAVE)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(cuerpo))
                 .andExpect(status().isForbidden());
-        mvc.perform(post(ruta)
+        mvc.perform(post("/plataforma/incidentes/" + ID + "/etapa")
                         .header("Idempotency-Key", CLAVE)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(cuerpo))
