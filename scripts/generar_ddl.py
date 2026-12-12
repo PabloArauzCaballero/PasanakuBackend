@@ -41,6 +41,7 @@ from modelo import (MODULOS, FOCO, APPEND_ONLY, PARTICIONADAS, CK_AMPLIADOS, CK_
                     ESQUEMA, ESQUEMA_CATALOGO, CATALOGO, CATALOGO_ESCRITOR,
                     LIBRO_CONTABLE,
                     ESQUEMA_COMUN, COMPARTIDAS_ESCRITURA, COMPARTIDAS_LECTURA,
+                    LECTURA_DE_REPORTES, LECTOR_DE_REPORTES,
                     INFRA_MENSAJERIA, INFRA_ORQUESTADOR, ESQUEMAS_ORQUESTADORES,
                     esquemas_de_servicio, tablas_infra_de,
                     esquema_de, rol_de,
@@ -1188,6 +1189,7 @@ def escribir_permisos_finales():
     for tabla, duenio in sorted(COMPARTIDAS_LECTURA.items()):
         L.append(f"GRANT SELECT ON {ESQUEMA_COMUN}.{tabla} TO {rol_de(duenio)};")
     L.append("")
+    L += _grants_de_reportes()
     for e in esquemas:
         L.append(f"GRANT SELECT ON ALL TABLES IN SCHEMA {e} TO rol_auditor;")
     L.append("")
@@ -1264,6 +1266,23 @@ def escribir_permisos_finales():
           "END $busqueda$;",
           ""]
     (OUT / "00_base" / "03_permisos.sql").write_text("\n".join(L), encoding="utf-8")
+
+
+def _grants_de_reportes():
+    """L13 · SELECT por columna para los reportes de CU-58 (modelo.py -> LECTURA_DE_REPORTES).
+
+    Solo lectura y solo las columnas enumeradas: el lector no ve el resto de la tabla, y el RLS
+    de rol_aplicacion sigue rigiendo sobre las filas.
+    """
+    r = rol_de(LECTOR_DE_REPORTES)
+    L = ["-- L13 · Lectura para los reportes de CU-58: SELECT por columna, enumerado en",
+         "--   modelo.py -> LECTURA_DE_REPORTES. El RLS de rol_aplicacion sigue rigiendo."]
+    for e in sorted({clave.split(".")[0] for clave in LECTURA_DE_REPORTES}):
+        L.append(f"GRANT USAGE ON SCHEMA {e} TO {r};")
+    for clave, columnas in sorted(LECTURA_DE_REPORTES.items()):
+        L.append(f"GRANT SELECT ({', '.join(columnas)}) ON {clave} TO {r};")
+    L.append("")
+    return L
 
 
 def _ddl_infra(esquema, tabla):
