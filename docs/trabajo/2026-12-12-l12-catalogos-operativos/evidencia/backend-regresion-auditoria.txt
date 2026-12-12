@@ -1,0 +1,6 @@
+$ TESTCONTAINERS_RYUK_DISABLED=true ./gradlew :servicios:auditoria:test :servicios:auditoria:webTest :servicios:auditoria:integrationTest --no-parallel --continue
+BUILD SUCCESSFUL in 1m 15s
+EXIT=0
+test tests 69 skipped 0 failures 0 errors 0
+webTest tests 90 skipped 0 failures 0 errors 0
+integrationTest tests 100 skipped 0 failures 0 errors 0
