@@ -1,0 +1,12 @@
+$ npx tsc -p tsconfig.app.json --noEmit && npx tsc -p tsconfig.spec.json --noEmit
+TSC=0
+$ npx ng test --watch=false --include='src/app/rutas/configuracion/tarifario/**/*.spec.ts' --include='src/app/rutas/configuracion/*.spec.ts'
+ Test Files  5 passed (5)
+      Tests  34 passed (34)
+$ npx eslint src/app/rutas/configuracion/tarifario
+LINT=0
+$ python3 scripts/verificar_frontend.py backoffice
+=== apps/backoffice (Angular) ===
+=== packages/tutoriales (Angular) ===
+TODO OK
+(primera corrida: FALLA «sin red en vista» por nueva-version/publicar.ts -> movido a tarifario/dominio/publicar-tarifario.ts)
