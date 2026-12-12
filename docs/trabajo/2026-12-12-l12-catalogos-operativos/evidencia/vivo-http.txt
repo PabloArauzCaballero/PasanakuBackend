@@ -1,0 +1,68 @@
+# auditoria real (bootJar) + PostgreSQL 16 local + JWKS local. Tokens sintéticos (Bearer <enmascarado>).
+$ GET /auditoria/catalogos (lector)
+[{"codigo":"CALENDARIO_HABIL","nombre":"Calendario de feriados y días no hábiles (Bolivia)","dueno":"Sistemas y Operaciones","version":"2026.1","totalElementos":5,"elementosActivos":5,"vigenteDesde":"2026-01-01T00:00:00Z","estado":"VIGENTE","descripcion":"Días festivos nacionales, departamentales y asuetos bancarios para cómputo de plazos y vencimientos."},{"codigo":"EVENTOS_NOTIFICABLES","nombre":"Catálogo de eventos notificables y plantillas","dueno":"Notificaciones y Producto","version":"2026.1","totalElementos":3,"elementosActivos":3,"vigenteDesde":"2026-01-01T00:00:00Z","estado":"VIGENTE"
+$ POST elementos sin token
+
+→ HTTP 401
+
+$ POST elementos con solo AUDITORIA_LEER
+{"codigo":"AP-SEG-01","mensaje":"No tenes acceso a este recurso.","trazaId":"7b2606af-d93b-47c6-8b7e-98129dd1d33b"}
+→ HTTP 403
+
+$ POST elementos (editor)
+{"id":"114c87a5-3509-4c6d-b202-4dfc25e74d7b","catalogoCodigo":"HECHOS_GENERADORES","codigo":"VIVO_L12","nombre":"Elemento vivo","descripcion":"Sintetico","activo":true,"atributos":null,"orden":9,"vigenteDesde":"2026-12-12T19:55:43.821371Z","actualizadoEn":"2026-12-12T19:55:43.821371Z","actualizadoPor":"00000000-0000-4000-8000-0000000000b1","version":0}
+→ HTTP 201
+
+$ POST elementos repetido (reintento)
+{"codigo":"AP-CU130-11","mensaje":"Ese código ya existe en el catálogo. Usá otro código.","detalle":{"campo":"codigo"},"trazaId":"2047f7cf-8810-40f8-90f2-c70017e8dfb7"}
+→ HTTP 409
+
+$ POST elementos con codigo invalido
+{"codigo":"AP-VAL-01","mensaje":"Revisa los datos del formulario.","detalle":{"descripcion":"size must be between 1 and 400","motivo":"size must be between 5 and 500","codigo":"must match \"^[A-Z0-9][A-Z0-9_-]*$\"","nombre":"size must be between 2 and 120","orden":"must be greater than or equal to 0"},"trazaId":"a0a047c7-5a35-4226-af99-f5d73042b386"}
+→ HTTP 400
+
+
+## KILL-TEST: kill 7408 (servicio detenido) y vuelta a arrancar
+arriba en 7s
+$ GET elementos de HECHOS_GENERADORES tras el reinicio
+[{"id":"hg-1","catalogoCodigo":"HECHOS_GENERADORES","codigo":"ENTREGA_FONDO_ACREDITADA","nombre":"Entrega de fondo acreditada","descripcion":"Acreditación de la bolsa de pasanaku al beneficiario del turno.","activo":true,"atributos":{"modulo":"11","entidad":"entrega_fondo","campoBase":"monto"},"orden":1,"vigenteDesde":"2026-01-01T00:00:00Z","actualizadoEn":"2026-01-01T00:00:00Z","actualizadoPor":"SISTEMA","version":0},{"id":"hg-2","catalogoCodigo":"HECHOS_GENERADORES","codigo":"APORTE_ACREDITADO","nombre":"Aporte ordinario acreditado","descripcion":"Aporte de cuota de un participante acreditado al fondo común del grupo.","activo":true,"atributos":{"modulo":"03","entidad":"pago","campoBase":"
+(tras el reinicio) VIVO_L12 sigue en el listado con id=114c87a5-3509-4c6d-b202-4dfc25e74d7b
+$ PUT editar con version 0
+{"id":"114c87a5-3509-4c6d-b202-4dfc25e74d7b","catalogoCodigo":"HECHOS_GENERADORES","codigo":"VIVO_L12","nombre":"Elemento vivo editado","descripcion":"Sintetico","activo":true,"atributos":null,"orden":8,"vigenteDesde":"2026-12-12T19:55:43.821371Z","actualizadoEn":"2026-12-12T19:56:09.87787Z","actualizadoPor":"00000000-0000-4000-8000-0000000000b1","version":1}
+→ HTTP 200
+
+$ PUT editar otra vez con version 0 (vieja)
+{"codigo":"AP-CU130-12","mensaje":"Otra persona cambió este elemento antes. Recargá para ver lo último y volvé a intentar.","detalle":{},"trazaId":"b5223a0f-2bc2-4eee-9656-4edd021f961f"}
+→ HTTP 409
+
+$ PATCH desactivar
+{"id":"114c87a5-3509-4c6d-b202-4dfc25e74d7b","catalogoCodigo":"HECHOS_GENERADORES","codigo":"VIVO_L12","nombre":"Elemento vivo editado","descripcion":"Sintetico","activo":false,"atributos":null,"orden":8,"vigenteDesde":"2026-12-12T19:55:43.821371Z","actualizadoEn":"2026-12-12T19:56:09.98991Z","actualizadoPor":"00000000-0000-4000-8000-0000000000b1","version":2}
+→ HTTP 200
+
+$ POST baja
+{"id":"114c87a5-3509-4c6d-b202-4dfc25e74d7b","catalogoCodigo":"HECHOS_GENERADORES","codigo":"VIVO_L12","nombre":"Elemento vivo editado","descripcion":"Sintetico","activo":false,"atributos":null,"orden":8,"vigenteDesde":"2026-12-12T19:55:43.821371Z","actualizadoEn":"2026-12-12T19:56:10.021721Z","actualizadoPor":"00000000-0000-4000-8000-0000000000b1","version":3}
+→ HTTP 200
+
+$ POST baja repetida
+{"codigo":"AP-CU130-13","mensaje":"Este elemento fue dado de baja y ya no se puede modificar.","detalle":{},"trazaId":"b78260d8-f5da-4dae-980e-e9b2701cd87e"}
+→ HTTP 409
+
+$ GET elementos: ¿aparece VIVO_L12?
+elementos= 4 VIVO_L12 presente= False
+$ GET catalogo HECHOS_GENERADORES (conteo)
+totalElementos= 4 elementosActivos= 4
+
+## Persistencia (psql)
+  codigo  |        nombre         | activo | orden | version | dado_de_baja 
+----------+-----------------------+--------+-------+---------+--------------
+ VIVO_L12 | Elemento vivo editado | f      |     8 |       3 | t
+(1 row)
+
+       accion       |       motivo       |     nombre_antes      |    nombre_despues     | activo_despues 
+--------------------+--------------------+-----------------------+-----------------------+----------------
+ CREACION           | Prueba en vivo     |                       | Elemento vivo         | true
+ ACTUALIZACION      | Edicion en vivo    | Elemento vivo         | Elemento vivo editado | true
+ CAMBIO_ESTADO      | Desactivar en vivo | Elemento vivo editado | Elemento vivo editado | false
+ ELIMINACION_LOGICA | Baja en vivo       | Elemento vivo editado | Elemento vivo editado | false
+(4 rows)
+
