@@ -132,6 +132,9 @@ services:
     environment:
       APORTES_PASARELA_MODO: "${APORTES_PASARELA_MODO:-simulada}"
       APORTES_PASARELA_PROVEEDOR: "${APORTES_PASARELA_PROVEEDOR:-QR_INTEROP}"
+      APORTES_SERVICIO_CLAVE: "${APORTES_SERVICIO_CLAVE:-}"
+      APORTES_SERVICIO_TELEFONO: "${APORTES_SERVICIO_TELEFONO:-}"
+      APORTES_SERVICIO_TOTP_SEMILLA: "${APORTES_SERVICIO_TOTP_SEMILLA:-}"
       APORTES_WEBHOOK_SECRETO: "${APORTES_WEBHOOK_SECRETO}"
       BD_CLAVE: "${BD_CLAVE}"
       BD_URL: "jdbc:postgresql://pgbouncer:6432/pasanaku"
@@ -144,6 +147,8 @@ services:
       JWKS_URI: "http://identidad:8080/.well-known/jwks.json"
       KAFKA_URL: "kafka:9092"
       URL_GRUPOS: "http://grupos:8080"
+      URL_IDENTIDAD: "http://identidad:8080"
+      URL_NUCLEO_FINANCIERO: "http://nucleo-financiero:8080"
       URL_TARIFAS: "http://tarifas:8080"
       SPRING_PROFILES_ACTIVE: "${PERFIL_SPRING}"
       TRAZAS_HABILITADAS: "${TRAZAS_HABILITADAS:-false}"

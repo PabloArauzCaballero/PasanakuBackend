@@ -127,6 +127,11 @@ DE_DESARROLLO = {
     "ENTREGAS_SERVICIO_TELEFONO": "",
     "ENTREGAS_SERVICIO_CLAVE": "",
     "ENTREGAS_SERVICIO_TOTP_SEMILLA": "",
+    # Cuenta de servicio de aportes en identidad (rol SERVICIO_APORTES, H3.S1.M5): con ella aportes lee el saldo del pozo del
+    # mayor. Vacias en el repo: las pone quien opera el entorno; sin ellas el cuadre con el mayor dice SIN_MAYOR (falla cerrado).
+    "APORTES_SERVICIO_TELEFONO": "",
+    "APORTES_SERVICIO_CLAVE": "",
+    "APORTES_SERVICIO_TOTP_SEMILLA": "",
     # Cuenta de servicio de grupos en identidad (rol SERVICIO_GRUPOS): con ella grupos lee la etapa de reputacion de
     # quien entra a un grupo (GET /reputacion/etapas/de-personas). Vacias en el repo: las pone quien opera el entorno;
     # sin ellas toda alta de grupo y todo ingreso fallan cerrados.
@@ -435,6 +440,11 @@ DE_ENTORNO = {
     "ENTREGAS_SERVICIO_TELEFONO": "${ENTREGAS_SERVICIO_TELEFONO:-}",
     "ENTREGAS_SERVICIO_CLAVE": "${ENTREGAS_SERVICIO_CLAVE:-}",
     "ENTREGAS_SERVICIO_TOTP_SEMILLA": "${ENTREGAS_SERVICIO_TOTP_SEMILLA:-}",
+    # Cuenta de servicio de aportes en identidad (rol SERVICIO_APORTES, H3.S1.M5): con ella aportes lee el saldo del pozo del
+    # mayor. Vacias en el repo: las pone quien opera el entorno; sin ellas el cuadre con el mayor dice SIN_MAYOR (falla cerrado).
+    "APORTES_SERVICIO_TELEFONO": "${APORTES_SERVICIO_TELEFONO:-}",
+    "APORTES_SERVICIO_CLAVE": "${APORTES_SERVICIO_CLAVE:-}",
+    "APORTES_SERVICIO_TOTP_SEMILLA": "${APORTES_SERVICIO_TOTP_SEMILLA:-}",
     # Cuenta de servicio de grupos en identidad (rol SERVICIO_GRUPOS): con ella grupos lee la etapa de reputacion de
     # quien entra a un grupo (GET /reputacion/etapas/de-personas). Vacias en el repo: las pone quien opera el entorno;
     # sin ellas toda alta de grupo y todo ingreso fallan cerrados.

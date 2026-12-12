@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.grupos.CU63Test" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-10T07:53:43.705Z" hostname="vm" time="1.688">
+  <properties/>
+  <testcase name="concurrencia: dos transacciones sobre el mismo agregado, una gana y nunca hay doble efecto" classname="bo.aportaya.grupos.CU63Test" time="0.003"/>
+  <testcase name="Dado un acuerdo en el que ni con todo el peso que falta a favor se alcanza el quorum · Cuando entra un voto · Entonces se cierra RECHAZADO" classname="bo.aportaya.grupos.CU63Test" time="0.213"/>
+  <testcase name="Dado un acuerdo con votos pendientes que aun pueden alcanzar el quorum · Cuando entra el primer voto · Entonces la votacion NO se cierra" classname="bo.aportaya.grupos.CU63Test" time="0.214"/>
+  <testcase name="Dado un acuerdo con quórum de 66% y seis cupos de peso 1 · Cuando cuatro votan A_FAVOR · Entonces el acuerdo queda APROBADO y su efecto se ejecuta" classname="bo.aportaya.grupos.CU63Test" time="0.247"/>
+  <testcase name="Dado un reemplazo por invitación · Cuando el participante que sale vota · Entonces su voto pondera por sus cupos" classname="bo.aportaya.grupos.CU63Test" time="0.158"/>
+  <testcase name="Dado un participante que ya votó · Cuando intenta votar otra vez · Entonces se rechaza con VOTO_YA_EMITIDO" classname="bo.aportaya.grupos.CU63Test" time="0.128"/>
+  <testcase name="Dado un acuerdo cuyo plazo venció sin quórum · Cuando corre el trabajo de cierre · Entonces queda RECHAZADO_POR_QUORUM y no se ejecuta ningún efecto" classname="bo.aportaya.grupos.CU63Test" time="0.198"/>
+  <testcase name="evento duplicado y fuera de orden: un solo efecto" classname="bo.aportaya.grupos.CU63Test" time="0.014"/>
+  <testcase name="rechaza por R-AUD-01" classname="bo.aportaya.grupos.CU63Test" time="0.036"/>
+  <testcase name="rechaza por R-AUD-04" classname="bo.aportaya.grupos.CU63Test" time="0.021"/>
+  <testcase name="rechaza por R-GRP-08" classname="bo.aportaya.grupos.CU63Test" time="0.124"/>
+  <testcase name="rechaza por R-GRP-09" classname="bo.aportaya.grupos.CU63Test" time="0.134"/>
+  <testcase name="reintento: la misma clave de idempotencia dos veces devuelve la misma respuesta y un solo efecto" classname="bo.aportaya.grupos.CU63Test" time="0.176"/>
+  <system-out><![CDATA[2026-12-10 07:53:43.890 [kafka-admin-client-thread | adminclient-2] WARN  o.apache.kafka.clients.NetworkClient [app=grupos traza=sin-traza cu= usr=] - [AdminClient clientId=adminclient-2] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-10 07:53:44.226 [lector-de-revocaciones] WARN  o.apache.kafka.clients.NetworkClient [app=grupos traza=sin-traza cu= usr=] - [Consumer clientId=grupos-revocaciones-439ab173-58ad-4344-8cbc-d1a74912de15, groupId=null] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-10 07:53:44.226 [lector-de-revocaciones] WARN  o.apache.kafka.clients.NetworkClient [app=grupos traza=sin-traza cu= usr=] - [Consumer clientId=grupos-revocaciones-439ab173-58ad-4344-8cbc-d1a74912de15, groupId=null] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-10 07:53:44.263 [kafka-1] WARN  o.apache.kafka.clients.NetworkClient [app=grupos traza=sin-traza cu= usr=] - [Consumer clientId=consumer-grupos-apertura-2, groupId=grupos-apertura] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-10 07:53:44.263 [kafka-1] WARN  o.apache.kafka.clients.NetworkClient [app=grupos traza=sin-traza cu= usr=] - [Consumer clientId=consumer-grupos-apertura-2, groupId=grupos-apertura] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-10 07:53:44.288 [kafka-admin-client-thread | adminclient-1] WARN  o.apache.kafka.clients.NetworkClient [app=grupos traza=sin-traza cu= usr=] - [AdminClient clientId=adminclient-1] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-10 07:53:44.525 [kafka-1] WARN  o.apache.kafka.clients.NetworkClient [app=grupos traza=sin-traza cu= usr=] - [Consumer clientId=consumer-grupos-apertura-1, groupId=grupos-apertura] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-10 07:53:44.526 [kafka-1] WARN  o.apache.kafka.clients.NetworkClient [app=grupos traza=sin-traza cu= usr=] - [Consumer clientId=consumer-grupos-apertura-1, groupId=grupos-apertura] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-10 07:53:44.894 [kafka-admin-client-thread | adminclient-2] WARN  o.apache.kafka.clients.NetworkClient [app=grupos traza=sin-traza cu= usr=] - [AdminClient clientId=adminclient-2] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-10 07:53:44.933 [lector-de-revocaciones] WARN  b.a.p.w.s.LectorDeRevocaciones [app=grupos traza=sin-traza cu= usr=] - lector de revocaciones: TimeoutException — se reintenta
+2026-12-10 07:53:45.294 [kafka-admin-client-thread | adminclient-1] WARN  o.apache.kafka.clients.NetworkClient [app=grupos traza=sin-traza cu= usr=] - [AdminClient clientId=adminclient-1] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-10 07:53:45.305 [kafka-1] WARN  o.apache.kafka.clients.NetworkClient [app=grupos traza=sin-traza cu= usr=] - [Consumer clientId=consumer-grupos-apertura-2, groupId=grupos-apertura] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-10 07:53:45.305 [kafka-1] WARN  o.apache.kafka.clients.NetworkClient [app=grupos traza=sin-traza cu= usr=] - [Consumer clientId=consumer-grupos-apertura-2, groupId=grupos-apertura] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
