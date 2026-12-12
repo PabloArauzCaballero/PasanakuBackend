@@ -3,7 +3,7 @@ import { inject } from '@angular/core'
 import type { Observable } from 'rxjs'
 import { GATEWAY } from '../../../../nucleo/gateway'
 import { contextoIdempotente } from '../../../../nucleo/idempotencia.interceptor'
-import type { EntradaNuevaVersion, SalidaNuevaVersion } from './modelo'
+import type { EntradaNuevaVersion, SalidaNuevaVersion } from '../nueva-version/modelo'
 
 /**
  * CU-34 · `publicarTarifario` (`POST /tarifas/tarifarios`, TARIFARIO_PUBLICAR). The idempotency key is tied to the

@@ -19,7 +19,7 @@ import {
   type ErroresNuevaVersion,
   type SalidaNuevaVersion,
 } from './modelo'
-import { crearPublicarTarifario } from './publicar'
+import { crearPublicarTarifario } from '../dominio/publicar-tarifario'
 import { textosNuevaVersion } from './textos'
 
 const DIA_MS = 86_400_000

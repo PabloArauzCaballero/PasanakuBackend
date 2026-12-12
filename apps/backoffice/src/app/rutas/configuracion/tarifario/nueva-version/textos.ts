@@ -23,7 +23,7 @@ export const textosNuevaVersion = {
     deltaAyuda: 'Con dos decimales, por ejemplo -150.00.',
     usuariosImpactados: 'Usuarios impactados (opcional)',
   },
-  tipos: { INCREMENTO: 'Incremento', REDUCCION: 'Reducción', NUEVO_CONCEPTO: 'Concepto nuevo', ELIMINACION: 'Eliminación' } as Record<string, string>,
+  tipos: { INCREMENTO: 'Incremento', REDUCCION: 'Reducción', NUEVO_CONCEPTO: 'Concepto nuevo', ELIMINACION: 'Eliminación' },
   entraria: (fecha: string) => `Si la publicás ahora entraría en vigencia el ${fecha}.`,
   enviar: 'Publicar versión',
   enviando: 'Publicando…',

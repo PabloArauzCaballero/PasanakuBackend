@@ -62,7 +62,7 @@ describe('nueva versión · armarEntrada', () => {
   })
 
   it('límite: el delta viaja con la moneda de la base (nunca un importe sin moneda) y la reducción manda 0 días', () => {
-    const e = armarEntrada({ ...BASE, monedaBase: 'USD' }, valido({ tipoCambio: 'REDUCCION', deltaIngresoEstimado: '-10.50', usuariosImpactados: '12' }))
+    const e = armarEntrada({ ...BASE, monedaBase: 'USD' } as TarifarioEnLista, valido({ tipoCambio: 'REDUCCION', deltaIngresoEstimado: '-10.50', usuariosImpactados: '12' }))
     expect(e.diasPreaviso).toBe(0)
     expect(e.deltaIngresoEstimado).toBe('-10.50')
     expect(e.moneda).toBe('USD')
