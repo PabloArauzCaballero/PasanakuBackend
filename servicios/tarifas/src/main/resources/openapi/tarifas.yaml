@@ -72,10 +72,17 @@
 openapi: 3.1.0
 info:
   title: tarifas
-  version: 5.0.0
+  version: 5.1.0
   description: >-
     Servicio tarifas. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    5.1.0 (2026-12-12) · L10 (cuatro ojos visibles, decision del duenio): ADITIVO. Nueva `rechazarVersionDeParametro`
+    (POST /tarifas/parametros/versiones/{versionId}/rechazo): OTRA persona que quien propuso rechaza una version PROPUESTA
+    con un motivo obligatorio (10 a 500 caracteres); queda RECHAZADA, no rige, y el motivo viaja en el historial.
+    `VersionDeParametro` suma `rechazadoPor` y `motivoRechazo`, opcionales: los clientes anteriores los ignoran.
+    Quien propuso y rechaza es 422 AP-CU132-03; una version ya resuelta, AP-CU132-04; un motivo solo de espacios, AP-CU132-07.
 
 
     5.0.0 (2026-12-10) · F1.L5.M14 (D21, Pablo, a confirmar: «porcentaje unico, sin descuentos ni exenciones»; INCOMPATIBLE, version mayor):
@@ -622,6 +629,48 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
+  /tarifas/parametros/versiones/{versionId}/rechazo:
+    post:
+      operationId: rechazarVersionDeParametro    # CU-132
+      summary: Rechazar una version propuesta, con motivo (otra persona, con su propio token)
+      description: >-
+        El rechazo tambien es cuatro ojos (R-TAR-14): quien rechaza sale de su token y tiene que ser otra
+        persona que quien propuso. La transicion PROPUESTA -> RECHAZADA lleva la precondicion en la escritura;
+        repetir el mismo rechazo con el mismo token devuelve la misma version sin volver a escribir. El motivo
+        queda en el historial para que quien propuso sepa que corregir.
+      parameters:
+        - { name: versionId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaRechazoVersionParametro' }
+      responses:
+        '200':
+          description: Version rechazada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VersionDeParametro' }
+        '400':
+          description: El cuerpo no cumple el contrato (motivo ausente, corto o largo)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU132-01 VERSION_INEXISTENTE · AP-CU132-03 MISMA_PERSONA · AP-CU132-04 VERSION_YA_RESUELTA
+          # AP-CU132-07 MOTIVO_INVALIDO
+        '403':
+          description: Sin TARIFARIO_ADMINISTRAR
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401':
+          description: Sin token valido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
   /tarifas/precios/resolver:
     post:
       operationId: resolverPrecio              # CU-36
@@ -1034,6 +1083,20 @@ components:
           description: >-
             Identificador del operador que la aprobo (cuatro ojos, R-TAR-14). Nulo mientras esta
             PROPUESTA o si se rechazo sin aprobacion.
+        rechazadoPor:
+          type: [string, 'null']
+          format: uuid
+          description: >-
+            Identificador del operador que la rechazo (otra persona que quien propuso). Aditivo (5.1.0).
+        motivoRechazo:
+          type: [string, 'null']
+          description: Por que se rechazo. Solo en RECHAZADA. Aditivo (5.1.0).
+    EntradaRechazoVersionParametro:
+      type: object
+      additionalProperties: false
+      required: [motivo]
+      properties:
+        motivo: { type: string, minLength: 10, maxLength: 500 }
     Dinero:
       type: object
       additionalProperties: false
