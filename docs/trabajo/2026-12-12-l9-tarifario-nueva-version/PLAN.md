@@ -22,7 +22,7 @@
 
 ## Alcance
 
-- IN: `apps/backoffice/src/app/rutas/configuracion/tarifario/**`, `servicios/tarifas/**` (guard + contrato 5.1.0 + test),
+- IN: `apps/backoffice/src/app/rutas/configuracion/tarifario/**`, `servicios/tarifas/**` (guard + contrato 5.2.0 + test),
   este directorio de trabajo.
 - OUT: `configuracion/textos.ts`, `configuracion/dominio/*`, `nucleo/errores.ts` (compartidos: no se tocan; los textos y
   el mapeo de errores del formulario viven en `tarifario/`). Copia de conceptos de tarifa. Paso de seguridad.
@@ -40,7 +40,7 @@ clave, entonces responde 422 `AP-CU34-07` y no se escribe nada.
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Guard en `CU34PublicarTarifario.publicar` + código `AP-CU34-07` en contrato (5.1.0, aditivo) | 2.ª publicación desde misma base → 422 | test `CU34VersionSiguienteTest` verde | HECHO |
+| H1.S1.M1 | Guard en `CU34PublicarTarifario.publicar` + código `AP-CU34-07` en contrato (5.2.0, aditivo) | 2.ª publicación desde misma base → 422 | test `CU34VersionSiguienteTest` verde | HECHO |
 | H1.S1.M2 | Regresión del servicio tarifas | suite tarifas verde | `./gradlew :servicios:tarifas:test` | HECHO |
 
 ## H2 — Front: formulario «Nueva versión»

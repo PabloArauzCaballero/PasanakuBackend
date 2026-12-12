@@ -13,7 +13,7 @@
 - **Sin endpoint nuevo.** `POST /tarifas/tarifarios` (`publicarTarifario`) ya creaba la versión siguiente
   (BORRADOR → EN_PREAVISO, vigencia `ahora + días de preaviso`, `Idempotency-Key`). El historial y «Poner en vigencia»
   también existían. El carril sólo agrega la UI que faltaba y un guard de backend que la UI volvía alcanzable.
-- **Backend (contrato tarifas 5.1.0, aditivo):** publicar desde una base que ya tiene una versión posterior del mismo
+- **Backend (contrato tarifas 5.2.0, aditivo):** publicar desde una base que ya tiene una versión posterior del mismo
   código responde `422 AP-CU34-07` (antes chocaba contra `uq_tarifario_version_codigo` como error de restricción). Corre
   bajo un `pg_advisory_xact_lock` por código. Un reintento con la misma clave sigue devolviendo la versión ya publicada.
   Archivos: `CU34PublicarTarifario.java`, `CambioTarifarioRepositorio.posteriorA`, `tarifas.yaml`, `CU34VersionSiguienteTest`.
@@ -93,6 +93,12 @@ RESULTADO: TODO PASS
 - Los tests de CU de tarifas corren en `integrationTest`; la primera corrida con `test` no ejecutó nada (exit 0 vacío).
 - Hubo que generar `packages/simulado/generado/` para que `entrada-estricta.spec.ts` corriera (ENVIRONMENT, 9 fallas
   por ENOENT en la primera corrida de regresión; en verde tras generarlo).
+
+- Coordinación con L10 (PR #949, aviso de la sesión padre): L10 también llevaba el contrato a 5.1.0. Este carril pasó a
+  **5.2.0** sin depender de #949 (sin traer su rama). Si #949 entra primero, el choque es sólo textual en `info.version` y
+  el changelog de `tarifas.yaml`: se conservan las dos entradas y queda 5.2.0. Este cambio no altera ningún generado:
+  `generar_postman.py` y `generar_catalogo_operaciones.py` corridos sin diferencia; YAML válido (`info.version` = 5.2.0);
+  `spotlessCheck` EXIT 0. Sólo cambiaron textos de versión y comentarios; la conducta probada no cambió.
 
 ## Riesgos residuales
 

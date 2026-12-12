@@ -76,7 +76,7 @@ public class CU34PublicarTarifario {
                     .ver(dsl, entrada.tarifarioBaseId())
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(34, 2), "Ese tarifario no existe."));
 
-            // AP-CU34-07 (contract 5.1.0): one successor per base. Without this, a second publish from the same base
+            // AP-CU34-07 (contract 5.2.0): one successor per base. Without this, a second publish from the same base
             // hits uq_tarifario_version_codigo as a constraint error instead of a business rule. The lock per code
             // serializes two publishes with different keys; the unique index stays as the net below.
             dsl.execute("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))", "tarifario-codigo:" + base.codigo());

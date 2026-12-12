@@ -13,7 +13,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/** CU-34 · AP-CU34-07 (contract 5.1.0): a base tariff has at most one successor version. */
+/** CU-34 · AP-CU34-07 (contract 5.2.0): a base tariff has at most one successor version. */
 class CU34VersionSiguienteTest extends BaseDeTarifas {
 
     @AfterEach
