@@ -1,0 +1,8 @@
+ASIENTO | cobro QR pago=649f34aa-5aaa-4fae-a651-6058bf51a6bd | DEBE RC-1-00f4b3b9 500.00 | HABER SG.BOB.289cf8 500.00 | suma debe = suma haber = 500.00
+REVERSA | cobro QR | contra-asiento del asiento ac958d00-4f40-4aff-b869-dd1b7713cd09 | reverso del libro 1e15caf0-76e8-4b7c-969a-42d2dadbed66
+IDEMPOTENCIA | cobro QR pago=f07a0ff8-1810-41cb-90a4-d7ffaa29fcf9 | APLICADO, DUPLICADO, YA_APLICADO | transacciones=1 asientos=1
+CUADRE | saldo del pozo segun el mayor 800.00 | libro de la billetera del grupo 800.00
+PAGO TARDIO | pagado=250.00 deuda=100.00 pendiente=100.00 | avisos=[A_FAVOR_DEL_PARTICIPANTE=50.00, APORTE_PERIODICO=100.00, RECUPERACION_FONDO=100.00] | suma aplicada=250.00
+PAGO TARDIO | pagado=250.00 | avisos=[RECUPERACION_FONDO=250.00] | suma aplicada=250.00
+ASIENTO | pago tardio a favor | DEBE custodia 50.00 | HABER SU.BOB.73345e 50.00 | billetera de la persona 0.00 -> 50.00
+PAGO AUTOMATICO | obligacion=0638a5a1-d0ba-4e3b-953e-c72bc12a68a7 | pagos=1 | aporte_cobrado=1 | estado=PAGADO
