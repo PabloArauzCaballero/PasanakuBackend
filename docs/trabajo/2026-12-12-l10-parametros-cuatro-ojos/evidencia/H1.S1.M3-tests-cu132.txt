@@ -1,12 +1,15 @@
-BUILD SUCCESSFUL in 20s
 name="bo.aportaya.tarifas.CU132CongelamientoTest" tests="5" failures="0" errors="0" 
 name="bo.aportaya.tarifas.CU132RechazoTest" tests="7" failures="0" errors="0" 
 name="bo.aportaya.tarifas.CU132Test" tests="12" failures="0" errors="0" 
 name="bo.aportaya.tarifas.CU132VigenteTest" tests="5" failures="0" errors="0" 
-testcase name="La base lo exige sola: RECHAZADA sin motivo o rechazada por quien propuso no se escribe"
-testcase name="Una versión ya resuelta no se rechaza ni se aprueba después: AP-CU132-04"
-testcase name="Límite · motivo de 9 caracteres o solo espacios es AP-CU132-07; de 10 y de 500 pasa"
-testcase name="Dada una propuesta de A · Cuando B la rechaza con motivo · Entonces queda RECHAZADA con quién y por qué, no rige y sale de las pendientes"
-testcase name="Inválido · una versión inexistente es AP-CU132-01"
+testcase name="Rechaza en la base una versión RECHAZADA sin motivo o rechazada por quien la propuso"
+testcase name="Dada una versión de parámetro ya aprobada o rechazada · Cuando alguien intenta rechazarla o aprobarla · Entonces falla con AP-CU132-04 y conserva su resolución"
+testcase name="Dada una versión de parámetro propuesta · Cuando se la rechaza con un motivo de menos de 10 o más de 500 caracteres útiles · Entonces falla con AP-CU132-07, y con 10 o con 500 caracteres se rechaza"
+testcase name="Dada una versión de parámetro propuesta por una persona · Cuando otra persona la rechaza con un motivo · Entonces la versión queda RECHAZADA con quién la rechazó y por qué, y no rige"
+testcase name="Rechaza una versión inexistente con AP-CU132-01"
 testcase name="Reintento · el mismo rechazo de la misma persona devuelve la misma versión sin volver a escribir"
-testcase name="Dada una propuesta de A · Cuando A intenta rechazarla · Entonces AP-CU132-03 y sigue PROPUESTA"
+testcase name="Dada una versión de parámetro propuesta por una persona · Cuando la misma persona intenta rechazarla · Entonces falla con AP-CU132-03 y la versión sigue PROPUESTA"
+
+$ python3 scripts/verificar_criterios.py
+pendientes de implementar (7): CU-05 (identidad), CU-23 (garantia), CU-26 (garantia), CU-51 (aportes), CU-57 (nucleo-financiero), CU-60 (grupos), CU-62 (grupos)
+Sin divergencias entre la boveda y el codigo.

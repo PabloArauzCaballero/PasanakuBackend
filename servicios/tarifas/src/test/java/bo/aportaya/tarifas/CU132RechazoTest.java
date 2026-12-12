@@ -69,8 +69,9 @@ class CU132RechazoTest extends BaseDeTarifas {
     }
 
     @Test
-    @DisplayName("Dada una propuesta de A · Cuando B la rechaza con motivo · Entonces queda RECHAZADA con quién y"
-            + " por qué, no rige y sale de las pendientes")
+    @DisplayName(
+            "Dada una versión de parámetro propuesta por una persona · Cuando otra persona la rechaza con un motivo"
+                    + " · Entonces la versión queda RECHAZADA con quién la rechazó y por qué, y no rige")
     void otraPersonaRechazaConMotivo() {
         var v = proponer("5");
 
@@ -92,7 +93,8 @@ class CU132RechazoTest extends BaseDeTarifas {
     }
 
     @Test
-    @DisplayName("Dada una propuesta de A · Cuando A intenta rechazarla · Entonces AP-CU132-03 y sigue PROPUESTA")
+    @DisplayName("Dada una versión de parámetro propuesta por una persona · Cuando la misma persona intenta rechazarla"
+            + " · Entonces falla con AP-CU132-03 y la versión sigue PROPUESTA")
     void quienProponeNoRechaza() {
         var v = proponer("5");
 
@@ -103,7 +105,8 @@ class CU132RechazoTest extends BaseDeTarifas {
     }
 
     @Test
-    @DisplayName("Límite · motivo de 9 caracteres o solo espacios es AP-CU132-07; de 10 y de 500 pasa")
+    @DisplayName("Dada una versión de parámetro propuesta · Cuando se la rechaza con un motivo de menos de 10 o más de"
+            + " 500 caracteres útiles · Entonces falla con AP-CU132-07, y con 10 o con 500 caracteres se rechaza")
     void motivoEnSusBordes() {
         var v = proponer("5");
         assertThatThrownBy(() -> rechazar(v.id(), "123456789", revisa)).satisfies(e -> conCodigo(e, 7));
@@ -128,7 +131,8 @@ class CU132RechazoTest extends BaseDeTarifas {
     }
 
     @Test
-    @DisplayName("Una versión ya resuelta no se rechaza ni se aprueba después: AP-CU132-04")
+    @DisplayName("Dada una versión de parámetro ya aprobada o rechazada · Cuando alguien intenta rechazarla o aprobarla"
+            + " · Entonces falla con AP-CU132-04 y conserva su resolución")
     void yaResuelta() {
         var aprobada = proponer("5");
         transaccion.execute(t -> cu132.aprobar(aprobada.id(), contextoDe(revisa)));
@@ -144,13 +148,13 @@ class CU132RechazoTest extends BaseDeTarifas {
     }
 
     @Test
-    @DisplayName("Inválido · una versión inexistente es AP-CU132-01")
+    @DisplayName("Rechaza una versión inexistente con AP-CU132-01")
     void inexistente() {
         assertThatThrownBy(() -> rechazar(UUID.randomUUID(), MOTIVO, revisa)).satisfies(e -> conCodigo(e, 1));
     }
 
     @Test
-    @DisplayName("La base lo exige sola: RECHAZADA sin motivo o rechazada por quien propuso no se escribe")
+    @DisplayName("Rechaza en la base una versión RECHAZADA sin motivo o rechazada por quien la propuso")
     void laBaseLoExige() {
         var v = proponer("5");
         assertThat(rechazaLaBase("update tarifas.version_parametro set estado = 'RECHAZADA', rechazado_por = '" + revisa
