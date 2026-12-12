@@ -77,9 +77,9 @@ válida responde 401 y no escribe.
 ### H1.S3 — Quien escribe
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.S3.M1 | `despliegue/host/registrar-operacion.sh` firma y envía (curl + openssl) | la firma que produce la acepta `FirmaDeRegistro` | `bash -n` + prueba cruzada de firma (bash vs Java) PASS | TODO |
-| H1.S3.M2 | Autodespliegue: paso de respaldo + registro de despliegue | registra respaldo antes del esquema y despliegue al final, sin cortar el despliegue si el registro falla | `bash -n` + `shellcheck` si está | TODO |
-| H1.S3.M3 | Ensayo: registra la restauración probada | al final del ensayo envía `RESTAURACION_PROBADA` con el sha del volcado | `bash -n` | TODO |
+| H1.S3.M1 | `despliegue/host/registrar-operacion.sh` firma y envía (curl + openssl) | la firma que produce la acepta `FirmaDeRegistro` | `bash -n` + prueba cruzada de firma (bash vs Java) PASS | HECHO (evidencia/h1s3-e2e-script-receptor-base.txt) |
+| H1.S3.M2 | Autodespliegue: paso de respaldo + registro de despliegue | registra respaldo antes del esquema y despliegue al final, sin cortar el despliegue si el registro falla | `bash -n` + `shellcheck` si está | A MEDIAS (bash -n + shellcheck sin advertencias nuevas; no se pudo correr en el host real) |
+| H1.S3.M3 | Ensayo: registra la restauración probada | al final del ensayo envía `RESTAURACION_PROBADA` con el sha del volcado | `bash -n` | HECHO (evidencia/h1s3m3-ensayo-registra.txt) |
 
 ## H2 — Incidentes: declarar y avanzar por etapas
 **CA:** Dado un usuario con `INCIDENTE_GESTIONAR`, cuando declara un incidente, entonces queda en DETECTADO con un
