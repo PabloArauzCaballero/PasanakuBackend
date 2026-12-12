@@ -1,0 +1,7 @@
+$ node packages/tokens/scripts/a-css.mjs → generado/tokens.css · 464 lineas
+$ yarn workspace @aportaya/backoffice typecheck → EXIT=0 (sin salida)
+$ yarn ng test --include='src/app/rutas/sistemas/catalogos-operativos/**/*.spec.ts' --watch=false
+ Test Files  7 passed (7)
+      Tests  19 passed (19)
+$ npx eslint src/app/rutas/sistemas/catalogos-operativos src/app/rutas/sistemas/dominio/catalogos-operativos.ts → EXIT=0, sin hallazgos
+$ python3 scripts/verificar_frontend.py backoffice → TODO OK (ningún archivo de más de 200 líneas; cuatro estados; sin literal de diseño)

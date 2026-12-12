@@ -222,6 +222,40 @@ paths:
         '404':
           description: Catálogo no encontrado
 
+    post:
+      operationId: crearElementoCatalogo
+      tags: [catalogosOperativos]
+      summary: Agrega un elemento al catálogo operativo (persistido y con registro CREACION en bitácora)
+      description: >-
+        El código es único dentro del catálogo (409 AP-CU130-11 si ya existe, aunque esté dado de baja).
+        Exige CATALOGO_EDITAR.
+      parameters:
+        - name: codigo
+          in: path
+          required: true
+          schema: { type: string, maxLength: 50 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaCrearElementoCatalogo' }
+      responses:
+        '201':
+          description: Elemento creado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ElementoCatalogoOperativo' }
+        '400':
+          description: Cuerpo fuera del esquema (campos en el detalle)
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          description: Sin permiso CATALOGO_EDITAR
+        '404':
+          description: Catálogo no encontrado
+        '409':
+          $ref: '#/components/responses/ReglaDeNegocio'
+
   /auditoria/catalogos/{codigo}/elementos/{id}:
     patch:
       operationId: actualizarEstadoElementoCatalogo
@@ -254,6 +288,83 @@ paths:
         '404':
           description: Elemento no encontrado
         '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+
+    put:
+      operationId: editarElementoCatalogo
+      tags: [catalogosOperativos]
+      summary: Edita nombre, descripción y orden de un elemento (registro ACTUALIZACION en bitácora)
+      description: >-
+        Control optimista por `version`: si otra persona lo cambió antes, 409 AP-CU130-12. El código no se edita.
+        Un elemento dado de baja no se edita (409 AP-CU130-13). Exige CATALOGO_EDITAR.
+      parameters:
+        - name: codigo
+          in: path
+          required: true
+          schema: { type: string, maxLength: 50 }
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, maxLength: 40 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaEditarElementoCatalogo' }
+      responses:
+        '200':
+          description: Elemento editado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ElementoCatalogoOperativo' }
+        '400':
+          description: Cuerpo fuera del esquema (campos en el detalle)
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          description: Sin permiso CATALOGO_EDITAR
+        '404':
+          description: Elemento no encontrado
+        '409':
+          $ref: '#/components/responses/ReglaDeNegocio'
+
+  /auditoria/catalogos/{codigo}/elementos/{id}/baja:
+    post:
+      operationId: darDeBajaElementoCatalogo
+      tags: [catalogosOperativos]
+      summary: Baja lógica de un elemento (deja de listarse; registro ELIMINACION_LOGICA en bitácora)
+      description: >-
+        No borra la fila. Repetir la baja de un elemento ya dado de baja devuelve 409 AP-CU130-13.
+        Exige CATALOGO_EDITAR.
+      parameters:
+        - name: codigo
+          in: path
+          required: true
+          schema: { type: string, maxLength: 50 }
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, maxLength: 40 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaBajaElementoCatalogo' }
+      responses:
+        '200':
+          description: Elemento dado de baja
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ElementoCatalogoOperativo' }
+        '400':
+          description: Cuerpo fuera del esquema
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          description: Sin permiso CATALOGO_EDITAR
+        '404':
+          description: Elemento no encontrado
+        '409':
           $ref: '#/components/responses/ReglaDeNegocio'
 
   /reportes:
@@ -1479,6 +1590,9 @@ components:
         vigenteDesde: { type: string, format: date-time }
         actualizadoEn: { type: string, format: date-time }
         actualizadoPor: { type: string }
+        version:
+          type: integer
+          description: Versión para control optimista; se envía al editar.
 
     EntradaActualizarElementoCatalogo:
       type: object
@@ -1486,6 +1600,36 @@ components:
       required: [activo, motivo]
       properties:
         activo: { type: boolean }
+        motivo: { type: string, minLength: 5, maxLength: 500 }
+
+    EntradaCrearElementoCatalogo:
+      type: object
+      additionalProperties: false
+      required: [codigo, nombre, descripcion, orden, motivo]
+      properties:
+        codigo: { type: string, minLength: 2, maxLength: 60, pattern: '^[A-Z0-9][A-Z0-9_-]*$' }
+        nombre: { type: string, minLength: 2, maxLength: 120 }
+        descripcion: { type: string, minLength: 1, maxLength: 400 }
+        orden: { type: integer, minimum: 0, maximum: 9999 }
+        activo: { type: boolean, default: true }
+        motivo: { type: string, minLength: 5, maxLength: 500 }
+
+    EntradaEditarElementoCatalogo:
+      type: object
+      additionalProperties: false
+      required: [nombre, descripcion, orden, version, motivo]
+      properties:
+        nombre: { type: string, minLength: 2, maxLength: 120 }
+        descripcion: { type: string, minLength: 1, maxLength: 400 }
+        orden: { type: integer, minimum: 0, maximum: 9999 }
+        version: { type: integer, minimum: 0 }
+        motivo: { type: string, minLength: 5, maxLength: 500 }
+
+    EntradaBajaElementoCatalogo:
+      type: object
+      additionalProperties: false
+      required: [motivo]
+      properties:
         motivo: { type: string, minLength: 5, maxLength: 500 }
 
   responses:
