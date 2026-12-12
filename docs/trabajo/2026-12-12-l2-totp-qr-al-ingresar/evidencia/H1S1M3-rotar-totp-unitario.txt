@@ -1,0 +1,6 @@
+bo.aportaya.identidad.aplicacion.RotarTotpTest tests 5 fail 0 err 0 skip 0
+  PASS inválido: dentro del enfriamiento de una reinscripción asistida, AP-CU04-11 y el código ni se mira
+  PASS límite: el enfriamiento se mide desde ahora menos el plazo configurado (ADR-038 §5)
+  PASS inválido: un código que no es del TOTP actual (o ya usado), AP-CU04-04 y no se crea pendiente
+  PASS correcto: con un código vigente del TOTP actual se genera un pendiente nuevo del titular del token
+  PASS inválido: sin TOTP confirmado no hay nada que rotar, AP-CU04-06

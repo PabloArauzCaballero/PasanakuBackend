@@ -1,0 +1,39 @@
+bo.aportaya.identidad.web.EnrolamientoTotpWebTest tests 8 fail 0 err 0 skip 0
+  PASS limite: un codigo que no son seis digitos no llega al caso de uso (400)
+  PASS correcto: confirmar con el titular del token devuelve el factor confirmado
+  PASS invalido: el cuerpo de la confirmacion no puede nombrar a otro usuario (400 AP-VAL-02)
+  PASS invalido: sin token, 401 y no se toca el caso de uso
+  PASS invalido: codigo que no coincide, 422 AP-CU04-04
+  PASS correcto: un operador de backoffice tambien enrola el suyo
+  PASS invalido: un rol sin permiso, 403
+  PASS correcto: iniciar devuelve 201, la semilla y Cache-Control no-store; el titular es el del token
+bo.aportaya.identidad.web.PortalSocioPermisoWebTest tests 7 fail 0 err 0 skip 0
+  PASS Dado ANUNCIANTE con PORTAL_SOCIO · Cuando abre el desafio del retiro · Entonces 201, no 403
+  PASS Dado ANUNCIANTE con PORTAL_SOCIO · Cuando pide una evidencia ADMIN · Entonces 403 (es de BACKOFFICE) y no abre nada
+  PASS Matriz negativa · autenticado sin PARTICIPANTE, BACKOFFICE ni PORTAL_SOCIO: 403 en las tres
+  PASS Dado el caso de uso que dice que el desafio no es suyo · Entonces el rechazo del dominio llega al cliente
+  PASS Dado ANUNCIANTE con PORTAL_SOCIO · Cuando verifica con su TOTP · Entonces 200 con la evidencia
+  PASS Matriz negativa · sin token 401 en las tres operaciones y no se toca ningun caso de uso
+  PASS Dado ANUNCIANTE con PORTAL_SOCIO (sin PARTICIPANTE) · Cuando sale · Entonces 204 y cierra SU sesion
+bo.aportaya.identidad.web.RotacionTotpWebTest tests 7 fail 0 err 0 skip 0
+  PASS límite: un código actual que no son seis dígitos no llega al caso de uso (400)
+  PASS correcto: rotar devuelve 201, la semilla nueva y no-store; el titular es el del token
+  PASS correcto: el estado del TOTP es el del titular del token, sin cache
+  PASS inválido: los rechazos del caso de uso salen como 422 con su código del contrato
+  PASS inválido: el cuerpo no puede nombrar a otro usuario (400 AP-VAL-02)
+  PASS inválido: sin token, 401 en las dos operaciones y nada llega a los casos de uso
+  PASS inválido: un rol sin permiso, 403
+bo.aportaya.identidad.web.SeguridadWebTest tests 6 fail 0 err 0 skip 0
+  PASS seguridad: 401 y 403 no distinguen entre un recurso que existe y uno que no
+  PASS seguridad: autenticado sin el permiso, toda ruta con @Permiso responde 403
+  PASS seguridad: el servicio expone al menos una ruta, y todas se pueden inspeccionar
+  PASS seguridad: el permiso de UNA operacion no abre las de al lado
+  PASS seguridad: sin Idempotency-Key, ninguna operacion con efecto se ejecuta
+  PASS seguridad: sin sesion, toda ruta que no sea @Publico responde 401
+bo.aportaya.identidad.web.SesionControllerWebTest tests 6 fail 0 err 0 skip 0
+  PASS el operador también puede cerrar su propia sesión
+  PASS cerrar sesión: el ID sale del JWT y responde 204 idempotente
+  PASS refresh móvil: lee y rota el token por el cuerpo sin cookie
+  PASS refresh rechazado (vencido, revocado o reusado): 401 y la cookie se borra
+  PASS con un refresh valido: 200 con el acceso nuevo, el rol, los permisos y la cookie ROTADA
+  PASS sin credencial de refresco: 401 AP-SES-01 y no se emite acceso
