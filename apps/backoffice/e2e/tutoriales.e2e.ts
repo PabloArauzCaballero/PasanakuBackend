@@ -89,6 +89,19 @@ test.describe('centro de tutoriales', () => {
   })
 
   test('lo dejado a medias se retoma donde quedó', async ({ page }) => {
+    // Declared double of identidad's progress store (GET list / PUT one row): Prism answers examples and keeps
+    // nothing, and resuming now means re-entering the center, which reloads the progress from the store (L14).
+    const filas = new Map<string, unknown>()
+    await page.route('**/identidad/tutoriales/progreso**', async (route) => {
+      const pedido = route.request()
+      if (pedido.method() === 'PUT') {
+        const fila = pedido.postDataJSON() as { tutorialId: string }
+        filas.set(fila.tutorialId, fila)
+        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(fila) })
+      }
+      if (pedido.method() === 'GET') return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify([...filas.values()]) })
+      return route.continue()
+    })
     await sesionDeOperador(page)
     await irAAyuda(page)
     await page.getByRole('button', { name: 'Comenzar' }).first().click()
@@ -100,6 +113,8 @@ test.describe('centro de tutoriales', () => {
     await page.keyboard.press('Escape')
     await page.getByRole('button', { name: 'Dejarlo por ahora' }).click()
 
+    // The tour left us on its first step's screen; with no tour launcher in the header (L14) it resumes from the center.
+    await irAAyuda(page)
     await page.getByRole('button', { name: 'Continuar' }).first().click()
     await expect(page.locator('ap-globo-de-tutorial')).toContainText('Paso 2 de')
   })
