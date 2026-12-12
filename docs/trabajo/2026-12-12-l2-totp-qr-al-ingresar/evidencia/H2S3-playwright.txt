@@ -1,3 +1,4 @@
+$ CI=1 npx playwright test autenticador-obligatorio perfil-autenticador --retries=0 --trace off  (Prism + dobles declarados)
   ✓  1 [chromium] › e2e/autenticador-obligatorio.e2e.ts:48:7 › L2 · autenticador obligatorio al ingresar › sin TOTP no se llega al tablero; con el QR y el primer código, sí (943ms)
   ✓  2 [chromium] › e2e/autenticador-obligatorio.e2e.ts:80:11 › L2 · autenticador obligatorio al ingresar › captura del QR · movil · claro (636ms)
   ✓  3 [chromium] › e2e/autenticador-obligatorio.e2e.ts:80:11 › L2 · autenticador obligatorio al ingresar › captura del QR · movil · oscuro (564ms)

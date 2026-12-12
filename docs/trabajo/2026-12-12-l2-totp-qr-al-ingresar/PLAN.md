@@ -49,7 +49,7 @@ confirmarlo. Además puede rotarlo desde «Mi perfil».
 **CA:** Dado un operador con sesión, cuando consulta su TOTP, entonces sabe si está confirmado; dado uno con TOTP,
 cuando presenta un código vigente del actual, entonces recibe una semilla nueva y, al confirmarla, el viejo deja de valer.
 **DoD:** `./gradlew :servicios:identidad:test` en verde (pegar) · integración contra PostgreSQL real de la rotación · contrato actualizado.
-**Estado:** TODO
+**Estado:** HECHO
 
 ### H1.S1 — Contrato y casos de uso
 
@@ -66,36 +66,39 @@ cuando presenta un código vigente del actual, entonces recibe una semilla nueva
 **CA:** Dado un operador sin TOTP, cuando entra, entonces ve el QR y no puede abrir el shell hasta confirmar; dado uno
 con TOTP, cuando va a «Mi perfil → Autenticador», entonces puede rotarlo.
 **DoD:** `yarn typecheck` · eslint de lo tocado · `ng test` de lo afectado · `verificar_frontend.py backoffice` · Playwright con capturas.
-**Estado:** TODO
+**Estado:** HECHO (contra Prism y dobles declarados; ver REPORTE «No cubierto»)
 
 ### H2.S1 — Dominio, guardia y pantalla obligatoria
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | `rutas/ingreso/autenticador/dominio/factor-totp.ts`: llamadas tipadas + `EstadoDelAutenticador` (señal cacheada) | Consulta una vez y recuerda la confirmación | `ng test --include` del spec en verde | TODO |
-| H2.S1.M2 | Guardia `requiereAutenticador()` y su enchufe en el shell (`app.routes.ts`) | Sin TOTP → `/ingreso/autenticador?volverA=`; con TOTP → monta | spec de la guardia en verde | TODO |
-| H2.S1.M3 | Pantalla `/ingreso/autenticador` (reusa `EnrolamientoTotp` + `ap-campo-otp`) con cargando/listo/error | Confirmar el código lleva a `volverA` | spec de la pantalla en verde | TODO |
+| H2.S1.M1 | `rutas/ingreso/autenticador/dominio/factor-totp.ts`: llamadas tipadas + `EstadoDelAutenticador` (señal cacheada) | Consulta una vez y recuerda la confirmación | `ng test --include` del spec en verde | HECHO (evidencia/H2-ng-test-dirigido.txt) |
+| H2.S1.M2 | Guardia `requiereAutenticador()` y su enchufe en el shell (`app.routes.ts`) | Sin TOTP → `/ingreso/autenticador?volverA=`; con TOTP → monta | spec de la guardia en verde | HECHO (evidencia/H2-ng-test-dirigido.txt) |
+| H2.S1.M3 | Pantalla `/ingreso/autenticador` (reusa `EnrolamientoTotp` + `ap-campo-otp`) con cargando/listo/error | Confirmar el código lleva a `volverA` | spec de la pantalla en verde | HECHO (evidencia/H2-ng-test-dirigido.txt) |
 
 ### H2.S2 — «Mi perfil → Autenticador»
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H2.S2.M1 | Pantalla `/perfil/autenticador`: estado, código actual, QR nuevo, confirmación; errores al campo | Rotación completa con mensajes por código de error | spec de la pantalla en verde | TODO |
-| H2.S2.M2 | Entrada «Mi perfil» en el menú de usuario | El menú lleva a `/perfil/autenticador` | spec del menú en verde | TODO |
+| H2.S2.M1 | Pantalla `/perfil/autenticador`: estado, código actual, QR nuevo, confirmación; errores al campo | Rotación completa con mensajes por código de error | spec de la pantalla en verde | HECHO (evidencia/H2-ng-test-dirigido.txt) |
+| H2.S2.M2 | Entrada «Mi perfil» en el menú de usuario | El menú lleva a `/perfil/autenticador` | spec del menú en verde | HECHO (evidencia/H2-ng-test-dirigido.txt (shell-financiero.spec)) |
 
 ### H2.S3 — E2E y prueba visual
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H2.S3.M1 | Ejemplos Prism de las dos operaciones nuevas (`confirmado: true` por omisión) | La suite e2e existente no cae al enrolamiento | `yarn workspace @aportaya/simulado test:front` | TODO |
-| H2.S3.M2 | `e2e/autenticador-obligatorio.e2e.ts` (doble declarado: `confirmado:false`) con captura del QR en 3 viewports y 2 temas | El tablero no monta hasta confirmar; capturas mirada | `playwright test autenticador` en verde | TODO |
-| H2.S3.M3 | `e2e/perfil-autenticador.e2e.ts` (rotación) | Rotación hasta la confirmación | `playwright test perfil-autenticador` en verde | TODO |
+| H2.S3.M1 | Ejemplos Prism de las dos operaciones nuevas (`confirmado: true` por omisión) | La suite e2e existente no cae al enrolamiento | `yarn workspace @aportaya/simulado test:front` | HECHO (evidencia/H2S3M1-simulado.txt) |
+| H2.S3.M2 | `e2e/autenticador-obligatorio.e2e.ts` (doble declarado: `confirmado:false`) con captura del QR en 3 viewports y 2 temas | El tablero no monta hasta confirmar; capturas mirada | `playwright test autenticador` en verde | HECHO (evidencia/H2S3-playwright.txt) |
+| H2.S3.M3 | `e2e/perfil-autenticador.e2e.ts` (rotación) | Rotación hasta la confirmación | `playwright test perfil-autenticador` en verde | HECHO (evidencia/H2S3-playwright.txt) |
 
 ## H3 — Cierre
 
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | Gates completos + REPORTE.md + PR listo | Gates pegados | salidas en `evidencia/` | TODO |
+| H3.S1.M1 | Gates completos + REPORTE.md + PR listo | Gates pegados | salidas en `evidencia/` | HECHO (REPORTE.md + evidencia/H3-*) |
+| H3.S1.M2 | (agregada) Specs/e2e existentes al requisito nuevo: el menú suma «Mi perfil» (`shell-financiero.spec`, `shell.e2e`); la matriz `menu-y-guardias.spec` recibe un doble declarado del estado del TOTP | Las suites existentes en verde | `yarn test:front` 1652/1652 · `playwright test shell.e2e` 3 passed | HECHO (evidencia/H3-suite-front-y-regresion-e2e.txt) |
+| H3.S1.M3 | (agregada) Las 2 operaciones nuevas sin `security: bearerAuth` (esquema que `identidad.yaml` no define: Prism respondía 401 siempre) | Prism responde 200/201 | `playwright test perfil-autenticador` passed | HECHO (evidencia/H2S3-playwright.txt) |
+| H3.S1.M4 | (agregada) Criterios de la rotación en la bóveda de CU-04; catálogos de operaciones y Postman regenerados; SQL de prueba en bloques de texto | Gates de CI en verde | `verificar_criterios.py` «Sin divergencias» · `verificar_seguridad.py` TODO OK | HECHO (REPORTE.md §Evidencia) |
 
 ## Riesgos y bloqueos previstos
 
@@ -103,5 +106,5 @@ con TOTP, cuando va a «Mi perfil → Autenticador», entonces puede rotarlo.
 |---|---|---|
 | La guardia nueva desvía la suite e2e existente | Toda la suite cae al enrolamiento | Ejemplo Prism `confirmado: true` |
 | Otros carriles tocan `app.routes.ts`/`menu-de-usuario.ts` | Conflicto de merge | Cambio mínimo, declarado |
-| Fuerza bruta del código actual en la rotación | Cambio de factor con sesión robada | Antirreuso por paso + rate limit de Kong; riesgo residual declarado |
+| Fuerza bruta del código actual en la rotación | Cambio de factor con sesión robada | Antirreuso por paso; Kong no limita la ruta `identidad--sesion` (verificado): riesgo residual declarado en el REPORTE |
 | La guardia es UX, no autorización (regla 95.6.1) | En TEST (D39) el servidor sigue aceptando al operador sin TOTP | Fuera de alcance: en producción lo impide R-SEG-10 (D39 apagado). Declarado |
