@@ -34,7 +34,8 @@ import org.springframework.transaction.annotation.Transactional;
  * sin confirmar no autentica.
  *
  * <p>Si ya hay un TOTP confirmado, no se reemplaza por aca: quien robo una sesion no puede
- * cambiar el segundo factor de la victima. Rotarlo es otro flujo (con step-up), pendiente.
+ * cambiar el segundo factor de la victima. L2: rotating it is {@link RotarTotp}, which demands a current code of the
+ * active factor; confirming the pending factor of a rotation deactivates the previous TOTP in the same transaction.
  */
 @Service
 public class EnrolarTotp {
@@ -69,20 +70,31 @@ public class EnrolarTotp {
 
     public record Confirmacion(UUID factorId, OffsetDateTime confirmadoEn) {}
 
+    /** L2: whether the session holder already has an active, confirmed TOTP (read by the backoffice guard). */
+    @Transactional(readOnly = true)
+    public boolean confirmado(ContextoSesion ctx) {
+        return datos.conContexto(ctx.comoSistema(), dsl -> factores.tieneTotpConfirmado(dsl, ctx.usuarioId()));
+    }
+
     @Transactional
     public Inicio iniciar(ContextoSesion ctx) {
         return datos.conContexto(ctx.comoSistema(), dsl -> {
             if (factores.tieneTotpConfirmado(dsl, ctx.usuarioId())) {
                 throw new ErrorDeNegocio(
-                        CodigoError.de(4, 9), "Ya tenes un segundo factor activo. Para cambiarlo, pedilo a soporte.");
+                        CodigoError.de(4, 9),
+                        "Ya tenes un segundo factor activo. Para cambiarlo, usa «Mi perfil → Autenticador».");
             }
-            String semilla = SemillaTotp.nueva(azar);
-            String cifrado = CifradorSimetrico.cifrar(semilla, llaves.llaveVigente());
-            UUID id = factores.iniciar(dsl, ctx.usuarioId(), cifrado, llaves.vigente());
-            String cuenta = factores.codigoPublicoDe(dsl, ctx.usuarioId())
-                    .orElse(ctx.usuarioId().toString());
-            return new Inicio(id, semilla, uri(cuenta, semilla));
+            return nuevoPendiente(dsl, ctx.usuarioId());
         });
+    }
+
+    /** Creates the seed, stores it encrypted as a pending factor and returns it once. Reused by {@link RotarTotp}. */
+    Inicio nuevoPendiente(org.jooq.DSLContext dsl, UUID usuarioId) {
+        String semilla = SemillaTotp.nueva(azar);
+        String cifrado = CifradorSimetrico.cifrar(semilla, llaves.llaveVigente());
+        UUID id = factores.iniciar(dsl, usuarioId, cifrado, llaves.vigente());
+        String cuenta = factores.codigoPublicoDe(dsl, usuarioId).orElse(usuarioId.toString());
+        return new Inicio(id, semilla, uri(cuenta, semilla));
     }
 
     @Transactional
@@ -105,6 +117,8 @@ public class EnrolarTotp {
                 throw new ErrorDeNegocio(
                         CodigoError.de(4, 8), "Ese enrolamiento no existe, no es tuyo o ya se confirmo.");
             }
+            // L2: when this was a rotation, the previous TOTP stops authenticating in this same transaction.
+            factores.desactivarOtros(dsl, ctx.usuarioId(), factorId);
             outbox.emitir(
                     dsl,
                     new EventoDominio(
