@@ -1,0 +1,57 @@
+# Plan — Continuación del backoffice de AportaYa
+
+- Fecha: 2026-12-13. Predecesor: checkpoint de Claude del 2026-12-12.
+- Resultado observable: integrar los 15 cambios pendientes, completar triple factor y migración visual, verificar los recorridos reales en TEST.
+- Kill-test: un PR bloqueado, un recorrido pendiente o una prueba roja impiden declarar el cierre completo.
+- Alcance: backoffice, identidad, servicios y configuración incluidos en los carriles L1–L14; reparaciones necesarias para su integración; evidencia y documentación.
+- Fuera de alcance: cambios móviles y trabajo local previo de otras sesiones.
+- Recursos: un proceso pesado local a la vez, un navegador y un worker. Skills leídas: github-pull-requests, agent-resource-control.
+- Hechos: dev remoto e22219bd2b; PR propio abierto como #955; #941–#954 abiertos. #946 falla en formato Java y accesibilidad del shell. Codex Cloud no ofrece entornos seleccionables.
+- Ambigüedades: las decisiones abiertas del checkpoint se revisarán contra CATALOGO.md y el comportamiento real antes de modificar reglas de negocio.
+
+## H1 — Integración revisable
+CA: dados los cambios de Claude, al integrarlos conservan sus requisitos y pasan los gates.
+DoD: CI verde del resultado integrado, sin conflictos ni pruebas omitidas.
+
+### H1.S1 — Reunir y validar cambios
+CA: cada cambio queda identificado y revisable en la rama de continuación.
+DoD: diff, inventario de PR y resultados de gates registrados.
+
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H1.S1.M1 | Abrir PR propio | PR de dos pasos hacia dev existente | GitHub devuelve URL #955 | HECHO |
+| H1.S1.M2 | Integrar ramas según dependencias | Sin conflictos pendientes | git diff --check | EN CURSO |
+| H1.S1.M3 | Corregir bloqueos demostrados de CI | Gates del resultado pasan | CI del PR de integración | TODO |
+| H1.S1.M4 | Actualizar tareas | Estados coinciden con GitHub | comparación tareas.json y PR | TODO |
+
+## H2 — Completar funcionalidades pendientes
+CA: SUPER_ADMIN usa contraseña, correo y autenticador; módulos usan primitivas compartidas.
+DoD: pruebas específicas y evidencia visual de recorridos.
+
+### H2.S1 — Implementar pendientes tras integración
+CA: requisitos de filas 28 y 30 cubiertos.
+DoD: pruebas del backend y frontend afectado.
+
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H2.S1.M1 | Completar triple factor | Tres factores exigidos por el servidor | pruebas de autenticación | TODO |
+| H2.S1.M2 | Migrar visuales por módulo | Primitivas compartidas en módulos del checkpoint | capturas inspeccionadas y pruebas UI | TODO |
+| H2.S1.M3 | Resolver pendientes pequeños | Guías enlazadas y código muerto retirado | regresión afectada | TODO |
+
+## H3 — Verificar entrega real
+CA: recorridos contra servicios reales y TEST demostrados.
+DoD: evidencia reproducible, CI verde, PR integrados, reporte y push.
+
+### H3.S1 — Cierre con evidencia
+CA: estados de cierre reflejan verificaciones reales.
+DoD: reporte versionado y resultados enlazados.
+
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H3.S1.M1 | Verificar integración real | Alta y firma con correo/TOTP completadas | recorrido TEST con evidencia | TODO |
+| H3.S1.M2 | Entregar cambios | Commits remotos y reporte disponibles | GitHub y REPORTE.md | TODO |
+
+## Riesgos
+- Los archivos generados se regeneran con los comandos del proyecto.
+- Configuración de correo y secretos: comprobar presencia sin imprimir valores.
+- Push local deshabilitado por historial reescrito: se trabajará únicamente sobre la historia actual de origin/dev, sin reactivar el remoto ni empujar ramas antiguas.
