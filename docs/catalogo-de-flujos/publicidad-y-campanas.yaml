@@ -1,0 +1,194 @@
+# Catálogo de flujos · campaña publicitaria: crear → aprobar → moderar la pieza → programar → entregar → clic →
+# liquidar el mes (CU-111, CU-112, CU-113, CU-114).
+# Lo valida scripts/validar_flujos.py. Fuentes: publicidad.yaml (operaciones y códigos AP-CU111..114 de la cabecera),
+# los casos de uso CU111CrearCampana, CU112ModerarPieza, CU113EntregarAnuncio y CU114LiquidarPublicidad, y las
+# pruebas citadas en cada caso.
+#
+# Es el recorrido más completo del servicio: de punta a punta tiene código, contrato y pruebas de integración. Lo
+# previo (alta del socio comercial y del anunciante con su cuenta publicitaria, CU-110) es precondición y no se
+# repite acá. La tienda de aliados (CU-139..142: compras, reseñas, sugerencias) y el expediente del socio (CU-143) son
+# otros recorridos del mismo servicio. No hay en el código campañas de referidos ni incentivos al participante: lo
+# único que el servicio llama «campaña» es la publicitaria.
+id: publicidad-y-campanas
+nombre: Campaña publicitaria, de la creación a la liquidación del mes
+objetivo: >-
+  Que un anunciante con cuenta activa ponga en el aire una campaña revisada por Operaciones, con piezas moderadas por
+  otra persona, que cada impresión y cada clic se cobre una sola vez sin pasar el presupuesto, y que el gasto del mes
+  se liquide una única vez por cuenta.
+dinero: true
+casos_de_uso: [CU-111, CU-112, CU-113, CU-114]
+
+hallazgos:
+  - >-
+    CU-114 no emite el comprobante fiscal ni crea la cuenta por cobrar: sus dos identificadores ENTRAN como dato de
+    liquidarPeriodo (factura_publicidad es append-only, invariantes 6 y 11). AP-CU114-03 lo devolvería quien orquesta
+    la corrida mensual. factura_publicidad.estado nunca llega a COBRADA (divergencias declaradas en la cabecera de
+    publicidad.yaml).
+
+huecos:
+  - >-
+    No existe el orquestador de la corrida mensual que pide el comprobante y la cuenta por cobrar antes de llamar a
+    liquidarPeriodo: no hay trabajo programado ni consumidor en publicidad (solo ConsumidorDeLiberacionesKafka y
+    ConsumidorDeCribadosKafka, de otros recorridos). Hoy la liquidación se pide a mano.
+  - >-
+    Ningún paso cobra la factura publicitaria: el recorrido termina en factura GENERADA o FACTURADA.
+
+pasos:
+  - id: crear-campana
+    actor: ANUNCIANTE
+    servicio: publicidad
+    operacion: crearCampana
+    precondicion: Cuenta publicitaria ACTIVA (CU-110) y espacio publicitario encendido.
+    exito: aprobar-campana   # EN_REVISION con sus conjuntos de anuncios
+    errores:
+      - { codigo: AP-CU111-03, http: 422, significa: La cuenta no admite gasto nuevo, siguiente: FIN }
+      - { codigo: AP-CU111-02, http: 422, significa: El espacio está apagado; no se enciende, siguiente: FIN }
+
+  - id: aprobar-campana
+    actor: OPERACIONES
+    servicio: publicidad
+    operacion: aprobarCampana
+    precondicion: Campaña EN_REVISION.
+    exito: moderar-pieza   # ACTIVA con aprobada_por
+    errores:
+      - { codigo: AP-CU111-01, http: 422, significa: El presupuesto no cabe en lo que queda del mes, siguiente: FIN }
+    condiciones:
+      - si: Operaciones no la acepta
+        siguiente: rechazar-campana
+
+  - id: rechazar-campana
+    actor: OPERACIONES
+    servicio: publicidad
+    operacion: rechazarCampana
+    precondicion: Campaña EN_REVISION y un motivo escrito.
+    exito: FIN   # el motivo viaja en publicidad.campana_rechazada (la tabla no tiene la columna)
+
+  - id: moderar-pieza
+    actor: MODERADOR
+    servicio: publicidad
+    operacion: moderarPiezaCreativa
+    precondicion: El anunciante subió la pieza (subirPiezaCreativa) y está PENDIENTE; quien modera no es quien la subió.
+    exito: programar-anuncio   # APROBADA con su revision_creativa
+    errores:
+      - { codigo: AP-CU112-01, http: 422, significa: La pieza ya se revisó, siguiente: FIN }
+      - { codigo: AP-CU112-02, http: 422, significa: Rechazo sin motivo, siguiente: FIN }
+      - { codigo: AP-CU112-03, http: 422, significa: El moderador es el anunciante (R-PUB-05), siguiente: FIN }
+    condiciones:
+      - si: El moderador la rechaza con motivo
+        siguiente: FIN   # la pieza no puede usarse en un anuncio
+
+  - id: programar-anuncio
+    actor: OPERACIONES
+    servicio: publicidad
+    operacion: programarAnuncio
+    precondicion: Conjunto de una campaña ACTIVA y pieza APROBADA (R-PUB-04; con pieza PENDIENTE se rechaza).
+    exito: entregar-anuncio
+
+  - id: entregar-anuncio
+    actor: SISTEMA   # la app pide qué mostrar en el espacio
+    servicio: publicidad
+    operacion: entregarAnuncio
+    precondicion: Espacio con anuncios elegibles; clave de idempotencia por impresión (R-PUB-15).
+    exito: registrar-clic   # impresión registrada y su costo cargado a la campaña y a la cuenta
+    errores:
+      - { codigo: AP-CU113-02, http: 422, significa: El espacio está en su capacidad máxima, siguiente: FIN }
+      - { codigo: AP-CU113-03, http: 422, significa: El cargo supera el presupuesto restante, siguiente: FIN }
+    condiciones:
+      - si: No hay anuncio elegible (AP-CU113-01 viaja con 200 y anuncioId nulo)
+        siguiente: FIN
+      - si: Termina el mes con consumo en la cuenta
+        siguiente: liquidar-periodo
+
+  - id: registrar-clic
+    actor: PARTICIPANTE
+    servicio: publicidad
+    operacion: registrarClic
+    precondicion: Impresión reciente; clave de idempotencia por clic (R-PUB-16).
+    exito: liquidar-periodo   # al cierre del mes; el clic se cobra una vez
+    errores:
+      - { codigo: AP-CU113-03, http: 422, significa: El clic superaría el presupuesto total; no se registra, siguiente: FIN }
+
+  - id: liquidar-periodo
+    actor: ADMIN_PLATAFORMA   # hoy a mano: no hay orquestador mensual (ver huecos)
+    servicio: publicidad
+    operacion: liquidarPeriodo
+    precondicion: Mes cerrado con consumo; llegan como dato el comprobante fiscal y la cuenta por cobrar.
+    exito: FIN   # factura_publicidad por el total del mes
+    errores:
+      - { codigo: AP-CU114-01, http: 422, significa: Sin consumo en el período; no se factura cero, siguiente: FIN }
+      - { codigo: AP-CU114-02, http: 422, significa: El período ya se liquidó para esa cuenta (R-PUB-06), siguiente: FIN }
+
+casos:
+  validos:
+    - nombre: Crear la campaña y mandarla a revisión
+      dado: Una cuenta activa con límite disponible
+      entonces: La campaña queda EN_REVISION
+      prueba: servicios/publicidad/src/test/java/bo/aportaya/publicidad/CU111Test.java#criterio1
+    - nombre: Operaciones aprueba
+      dado: Una campaña en revisión dentro del límite
+      entonces: Pasa a ACTIVA con aprobada_por
+      prueba: servicios/publicidad/src/test/java/bo/aportaya/publicidad/CU111Test.java#criterio2
+    - nombre: El moderador aprueba la pieza
+      dado: Una pieza PENDIENTE
+      entonces: Queda APROBADA con su revisión
+      prueba: servicios/publicidad/src/test/java/bo/aportaya/publicidad/CU112Test.java#criterio1
+    - nombre: Entregar y cobrar la impresión
+      dado: Un conjunto activo con presupuesto diario
+      entonces: Se crea la impresión y se descuenta su costo
+      prueba: servicios/publicidad/src/test/java/bo/aportaya/publicidad/CU113Test.java#criterio1
+    - nombre: Registrar el clic
+      dado: Una impresión reciente
+      entonces: Se crea el clic enlazado a esa impresión
+      prueba: servicios/publicidad/src/test/java/bo/aportaya/publicidad/CU113Test.java#criterio2
+    - nombre: Liquidar el mes
+      dado: Una cuenta con impresiones y clics con costo en el mes
+      entonces: Se crea factura_publicidad por el total con su cuenta por cobrar
+      prueba: servicios/publicidad/src/test/java/bo/aportaya/publicidad/CU114Test.java#criterio1
+  limite:
+    - nombre: Presupuesto diario agotado
+      dado: Un conjunto cuyo presupuesto diario se agotó
+      entonces: No se entrega ningún anuncio de ese conjunto
+      prueba: servicios/publicidad/src/test/java/bo/aportaya/publicidad/CU113Test.java#criterio3
+    - nombre: El mismo reintento de entrega y clic
+      dado: La misma clave dos veces
+      entonces: Una impresión, un clic y un solo cobro
+      prueba: servicios/publicidad/src/test/java/bo/aportaya/publicidad/CU113IdempotenciaTest.java#laMismaClaveNoCobraDosVeces
+    - nombre: Dos clics a la vez sobre el tope
+      dado: Una campaña de 5,00 y dos clics de 3,00 en paralelo
+      entonces: Uno entra, el otro responde AP-CU113-03 y el consumido nunca supera el total
+      prueba: servicios/publicidad/src/test/java/bo/aportaya/publicidad/CU113Test.java#elTopeAguantaLaCarrera
+    - nombre: Mes sin consumo
+      dado: Una cuenta sin consumo en el mes
+      entonces: No se genera factura
+      prueba: servicios/publicidad/src/test/java/bo/aportaya/publicidad/CU114Test.java#criterio2
+  invalidos:
+    - nombre: Presupuesto por encima de lo disponible del mes
+      dado: Una campaña que excede el límite disponible de la cuenta
+      entonces: Operaciones no puede aprobarla
+      codigo: AP-CU111-01
+      prueba: servicios/publicidad/src/test/java/bo/aportaya/publicidad/CU111Test.java#criterio3
+    - nombre: Rechazar la pieza sin motivo
+      dado: Una pieza PENDIENTE
+      entonces: Se rechaza la moderación
+      codigo: AP-CU112-02
+      prueba: servicios/publicidad/src/test/java/bo/aportaya/publicidad/CU112Test.java#criterio2
+    - nombre: Programar con una pieza sin moderar
+      dado: Una pieza PENDIENTE
+      entonces: No se crea el anuncio
+      resultado: Rechazo por R-PUB-04 y cero anuncios con esa pieza
+      prueba: servicios/publicidad/src/test/java/bo/aportaya/publicidad/CU112Test.java#criterio3
+    - nombre: Clic que pasa el presupuesto total
+      dado: Una campaña CPC de 5,00 con un clic ya cobrado de 3,00
+      entonces: El segundo clic no se registra y el consumido queda en 3,00
+      codigo: AP-CU113-03
+      prueba: servicios/publicidad/src/test/java/bo/aportaya/publicidad/CU113Test.java#elTopeSeAplicaEnLaEscritura
+    - nombre: Liquidar dos veces el mismo período
+      dado: Una factura ya generada para la cuenta y el período
+      entonces: Se rechaza la segunda liquidación
+      codigo: AP-CU114-02
+      prueba: servicios/publicidad/src/test/java/bo/aportaya/publicidad/CU114Test.java#criterio3
+    - nombre: El anunciante se autoaprueba la pieza
+      dado: Quien subió la pieza intenta moderarla
+      entonces: Se rechaza
+      codigo: AP-CU112-03
+      prueba: servicios/publicidad/src/test/java/bo/aportaya/publicidad/CU112RechazosTest.java#rechazaRPUB05
