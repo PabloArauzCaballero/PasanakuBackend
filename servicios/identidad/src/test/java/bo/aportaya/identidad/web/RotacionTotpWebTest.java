@@ -101,8 +101,7 @@ class RotacionTotpWebTest {
                 .andExpect(header().string("Cache-Control", org.hamcrest.Matchers.containsString("no-store")))
                 .andExpect(jsonPath("$.factorId").value(FACTOR.toString()))
                 .andExpect(jsonPath("$.semilla").value(SEMILLA));
-        verify(rotarTotp)
-                .iniciar(eq("287082"), argThat((ContextoSesion ctx) -> TITULAR.equals(ctx.usuarioId())));
+        verify(rotarTotp).iniciar(eq("287082"), argThat((ContextoSesion ctx) -> TITULAR.equals(ctx.usuarioId())));
     }
 
     @Test
@@ -164,7 +163,8 @@ class RotacionTotpWebTest {
                             .contentType(MediaType.APPLICATION_JSON)
                             .content(cuerpo(codigo)))
                     .andExpect(status().isUnprocessableEntity())
-                    .andExpect(jsonPath("$.codigo").value(CodigoError.de(4, detalle).valor()));
+                    .andExpect(jsonPath("$.codigo")
+                            .value(CodigoError.de(4, detalle).valor()));
         }
     }
 }

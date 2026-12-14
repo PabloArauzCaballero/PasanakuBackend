@@ -26,23 +26,35 @@ class TripleFactorSuperAdminTest {
     }
 
     private EntradaAutenticacion entrada(Optional<String> correo, Optional<String> totp) {
-        return new EntradaAutenticacion("sintetico@example.test", "clave-prueba".toCharArray(), "huella", "WEB",
-                "127.0.0.1", "prueba", UUID.randomUUID().toString(), totp, false, Duration.ofMinutes(15), correo);
+        return new EntradaAutenticacion(
+                "sintetico@example.test",
+                "clave-prueba".toCharArray(),
+                "huella",
+                "WEB",
+                "127.0.0.1",
+                "prueba",
+                UUID.randomUUID().toString(),
+                totp,
+                false,
+                Duration.ofMinutes(15),
+                correo);
     }
 
     @Test
     void ambosFactoresVerificadosPermitenContinuar() {
         when(desafio.validar(usuario, "CORREO", "123456")).thenReturn(true);
         when(desafio.validar(usuario, "TOTP", "654321")).thenReturn(true);
-        assertThat(triple.verificar(dsl, usuario, entrada(Optional.of("123456"), Optional.of("654321")),
-                Optional.of("TOTP"), true)).isEmpty();
+        assertThat(triple.verificar(
+                        dsl, usuario, entrada(Optional.of("123456"), Optional.of("654321")), Optional.of("TOTP"), true))
+                .isEmpty();
     }
 
     @Test
     void dispositivoConfiableTambienExigeCorreo() {
         when(desafio.entregaPorCorreoConfirmada(usuario)).thenReturn(true);
-        var resultado = triple.verificar(dsl, usuario, entrada(Optional.empty(), Optional.of("654321")),
-                Optional.of("TOTP"), true).orElseThrow();
+        var resultado = triple.verificar(
+                        dsl, usuario, entrada(Optional.empty(), Optional.of("654321")), Optional.of("TOTP"), true)
+                .orElseThrow();
         assertThat(resultado.exitoso()).isFalse();
         assertThat(resultado.codigo().orElseThrow().valor()).isEqualTo("AP-CU04-13");
         verify(desafio).emitir(usuario, "CORREO", "sintetico@example.test");
@@ -51,8 +63,9 @@ class TripleFactorSuperAdminTest {
 
     @Test
     void correoEquivocadoNoVerificaTotp() {
-        var resultado = triple.verificar(dsl, usuario, entrada(Optional.of("123456"), Optional.of("654321")),
-                Optional.of("TOTP"), false).orElseThrow();
+        var resultado = triple.verificar(
+                        dsl, usuario, entrada(Optional.of("123456"), Optional.of("654321")), Optional.of("TOTP"), false)
+                .orElseThrow();
         assertThat(resultado.exitoso()).isFalse();
         verify(desafio, never()).validar(usuario, "TOTP", "654321");
     }
@@ -60,28 +73,50 @@ class TripleFactorSuperAdminTest {
     @Test
     void correoCorrectoSinTotpCorrectoNoAbreSesion() {
         when(desafio.validar(usuario, "CORREO", "123456")).thenReturn(true);
-        assertThat(triple.verificar(dsl, usuario, entrada(Optional.of("123456"), Optional.of("000000")),
-                Optional.of("TOTP"), false).orElseThrow().exitoso()).isFalse();
+        assertThat(triple.verificar(
+                                dsl,
+                                usuario,
+                                entrada(Optional.of("123456"), Optional.of("000000")),
+                                Optional.of("TOTP"),
+                                false)
+                        .orElseThrow()
+                        .exitoso())
+                .isFalse();
     }
 
     @Test
     void codigoCorreoSinAutenticadorNoConsumeCorreo() {
-        assertThat(triple.verificar(dsl, usuario, entrada(Optional.of("123456"), Optional.empty()),
-                Optional.of("TOTP"), false).orElseThrow().exitoso()).isFalse();
+        assertThat(triple.verificar(
+                                dsl,
+                                usuario,
+                                entrada(Optional.of("123456"), Optional.empty()),
+                                Optional.of("TOTP"),
+                                false)
+                        .orElseThrow()
+                        .exitoso())
+                .isFalse();
         verify(desafio, never()).validar(any(), anyString(), anyString());
     }
 
     @Test
     void respaldoNoSustituyeElTotpConfirmado() {
-        assertThat(triple.verificar(dsl, usuario, entrada(Optional.of("123456"), Optional.of("654321")),
-                Optional.of("RESPALDO"), false).orElseThrow().exitoso()).isFalse();
+        assertThat(triple.verificar(
+                                dsl,
+                                usuario,
+                                entrada(Optional.of("123456"), Optional.of("654321")),
+                                Optional.of("RESPALDO"),
+                                false)
+                        .orElseThrow()
+                        .exitoso())
+                .isFalse();
         verifyNoInteractions(desafio);
     }
 
     @Test
     void fallaDelCorreoNoPrometeEntregaNiAbreSesion() {
-        var resultado = triple.verificar(dsl, usuario, entrada(Optional.empty(), Optional.empty()),
-                Optional.of("TOTP"), false).orElseThrow();
+        var resultado = triple.verificar(
+                        dsl, usuario, entrada(Optional.empty(), Optional.empty()), Optional.of("TOTP"), false)
+                .orElseThrow();
         assertThat(resultado.codigo().orElseThrow().valor()).isEqualTo("AP-CU04-04");
         assertThat(resultado.exitoso()).isFalse();
     }
@@ -89,8 +124,11 @@ class TripleFactorSuperAdminTest {
     @Test
     void correoNoVerificadoNoEmiteDesafio() {
         when(correos.correoVerificadoDe(dsl, usuario)).thenReturn(Optional.empty());
-        assertThat(triple.verificar(dsl, usuario, entrada(Optional.empty(), Optional.empty()),
-                Optional.of("TOTP"), false).orElseThrow().exitoso()).isFalse();
+        assertThat(triple.verificar(
+                                dsl, usuario, entrada(Optional.empty(), Optional.empty()), Optional.of("TOTP"), false)
+                        .orElseThrow()
+                        .exitoso())
+                .isFalse();
         verifyNoInteractions(desafio);
     }
 }

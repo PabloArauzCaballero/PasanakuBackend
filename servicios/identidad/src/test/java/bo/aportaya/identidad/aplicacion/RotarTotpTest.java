@@ -54,7 +54,8 @@ class RotarTotpTest {
     }
 
     private static ContextoSesion ctx() {
-        return ContextoSesion.de(TITULAR, "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
+        return ContextoSesion.de(
+                TITULAR, "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
     }
 
     @Test

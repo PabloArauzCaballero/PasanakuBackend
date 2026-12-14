@@ -45,16 +45,20 @@ public class DarDeAltaProveedorDeMensajeria {
         if (alta.canales().isEmpty() || !CANALES.containsAll(alta.canales())) {
             throw new ErrorDeNegocio(CodigoError.de(83, 8), "Algun canal no lo puede llevar un proveedor.");
         }
-        String canales = String.join(",", alta.canales().stream().distinct().sorted().toList());
-        return datos.conContexto(ctx, dsl -> repo.darDeAlta(
-                        dsl,
-                        alta.codigo(),
-                        alta.nombre().strip(),
-                        canales,
-                        alta.urlBase(),
-                        alta.referenciaCredenciales(),
-                        alta.limitePorSegundo(),
-                        alta.prioridad()))
-                .orElseThrow(() -> new ConflictoDeEstado(CodigoError.de(83, 7), "Ya existe un proveedor con ese codigo."));
+        String canales =
+                String.join(",", alta.canales().stream().distinct().sorted().toList());
+        return datos.conContexto(
+                        ctx,
+                        dsl -> repo.darDeAlta(
+                                dsl,
+                                alta.codigo(),
+                                alta.nombre().strip(),
+                                canales,
+                                alta.urlBase(),
+                                alta.referenciaCredenciales(),
+                                alta.limitePorSegundo(),
+                                alta.prioridad()))
+                .orElseThrow(
+                        () -> new ConflictoDeEstado(CodigoError.de(83, 7), "Ya existe un proveedor con ese codigo."));
     }
 }

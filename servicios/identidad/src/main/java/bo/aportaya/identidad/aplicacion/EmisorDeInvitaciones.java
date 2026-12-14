@@ -122,7 +122,9 @@ public class EmisorDeInvitaciones implements InvitadorDeOperador {
     static boolean soloLocal(String[] activos) {
         return activos != null
                 && activos.length > 0
-                && Arrays.stream(activos).map(p -> p.trim().toLowerCase(Locale.ROOT)).allMatch(LOCAL::equals);
+                && Arrays.stream(activos)
+                        .map(p -> p.trim().toLowerCase(Locale.ROOT))
+                        .allMatch(LOCAL::equals);
     }
 
     /**

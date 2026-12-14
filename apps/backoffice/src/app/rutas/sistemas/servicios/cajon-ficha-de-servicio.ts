@@ -21,7 +21,7 @@ const TONO_SEVERIDAD: Readonly<Record<string, 'error' | 'aviso' | 'info'>> = { S
   imports: [Boton, CajonLateral, ChipEstado, EstadoDePantalla, Icono, SeccionClaveValor],
   template: `
     <ap-cajon-lateral [titulo]="titulo()" [(abierto)]="abierto">
-      <ap-estado-de-pantalla [recurso]="ficha" mensajeVacio="Este servicio no está en el catálogo." etiquetaDeCarga="Cargando la ficha del servicio" (reintentar)="ficha.reload()">
+      <ap-estado-de-pantalla [recurso]="ficha" mensajeVacio="Este servicio no está en el catálogo." explicacionVacio="Volvé al listado de servicios y abrí uno del catálogo vigente. Si falta un servicio desplegado, revisá su registro en plataforma." etiquetaDeCarga="Cargando la ficha del servicio" (reintentar)="ficha.reload()">
         @if (ficha.hasValue() ? ficha.value() : null; as f) {
           <div class="cuerpo">
             <header class="cabecera">

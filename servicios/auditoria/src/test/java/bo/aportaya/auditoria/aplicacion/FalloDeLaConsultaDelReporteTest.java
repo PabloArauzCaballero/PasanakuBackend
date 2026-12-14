@@ -54,13 +54,15 @@ class FalloDeLaConsultaDelReporteTest {
     void armar() {
         Datos datos = mock(Datos.class);
         DSLContext dsl = mock(DSLContext.class);
-        when(datos.conContexto(any(), any())).thenAnswer(i -> ((Function<DSLContext, Object>) i.getArgument(1)).apply(dsl));
+        when(datos.conContexto(any(), any()))
+                .thenAnswer(i -> ((Function<DSLContext, Object>) i.getArgument(1)).apply(dsl));
         TransaccionAparte aparte = mock(TransaccionAparte.class);
         when(aparte.en(any())).thenAnswer(i -> ((Supplier<Object>) i.getArgument(0)).get());
         Reloj reloj = mock(Reloj.class);
         when(reloj.ahora()).thenReturn(Instant.parse("2026-12-12T12:00:00Z"));
-        when(reportes.definicion(any(), eq(DEFINICION))).thenReturn(Optional.of(new ReporteRepositorio.Definicion(
-                DEFINICION, "Sintetico", "AUDITORIA_LEER", false, true, "SELECT 1", List.of())));
+        when(reportes.definicion(any(), eq(DEFINICION)))
+                .thenReturn(Optional.of(new ReporteRepositorio.Definicion(
+                        DEFINICION, "Sintetico", "AUDITORIA_LEER", false, true, "SELECT 1", List.of())));
         // The real repository returns the id of the row it inserted; the double does the same.
         when(reportes.registrarIntentoFallido(any(), any(), any(), anyMap(), anyString(), any()))
                 .thenReturn(UUID.fromString("00000000-0000-4000-8000-0000000000e1"));
@@ -84,8 +86,9 @@ class FalloDeLaConsultaDelReporteTest {
         assertThatThrownBy(() -> cu58.ejecutar(entrada(), CTX))
                 .isInstanceOf(DataAccessException.class)
                 .isNotInstanceOf(ErrorDeNegocio.class);
-        verify(reportes).registrarIntentoFallido(
-                any(), eq(DEFINICION), any(), anyMap(), eq("ERROR_DE_CONSULTA sqlstate=42501"), any());
+        verify(reportes)
+                .registrarIntentoFallido(
+                        any(), eq(DEFINICION), any(), anyMap(), eq("ERROR_DE_CONSULTA sqlstate=42501"), any());
     }
 
     @Test
@@ -93,7 +96,9 @@ class FalloDeLaConsultaDelReporteTest {
         laConsultaFallaCon("57014");
 
         assertThatThrownBy(() -> cu58.ejecutar(entrada(), CTX))
-                .isInstanceOfSatisfying(ErrorDeNegocio.class, e -> assertThat(e.codigo().toString()).isEqualTo("AP-CU58-04"));
+                .isInstanceOfSatisfying(
+                        ErrorDeNegocio.class,
+                        e -> assertThat(e.codigo().toString()).isEqualTo("AP-CU58-04"));
         verify(reportes).registrarIntentoFallido(any(), eq(DEFINICION), any(), anyMap(), eq("TIEMPO_EXCEDIDO"), any());
     }
 }

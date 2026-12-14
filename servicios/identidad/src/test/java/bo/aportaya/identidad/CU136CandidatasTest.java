@@ -125,13 +125,17 @@ class CU136CandidatasTest extends BaseDeGobiernoCU08 {
             semilla.execute("UPDATE identidad.usuario SET estado = 'SUSPENDIDO' WHERE id = ?", suspendido);
             UUID revocado = conRolDeServicio("SERVICIO_L3_" + sufijo());
             semilla.execute(
-                    "UPDATE identidad.asignacion_rol SET revocada_en = now(), motivo_revocacion = 'prueba'"
-                            + " WHERE usuario_id = ?",
+                    """
+                    UPDATE identidad.asignacion_rol SET revocada_en = now(), motivo_revocacion = 'prueba'
+                    WHERE usuario_id = ?
+                    """,
                     revocado);
             UUID vencido = conRolDeServicio("SERVICIO_L3_" + sufijo());
             semilla.execute(
-                    "UPDATE identidad.asignacion_rol SET otorgada_en = now() - interval '2 days',"
-                            + " vigente_hasta = now() - interval '1 day' WHERE usuario_id = ?",
+                    """
+                    UPDATE identidad.asignacion_rol SET otorgada_en = now() - interval '2 days',
+                    vigente_hasta = now() - interval '1 day' WHERE usuario_id = ?
+                    """,
                     vencido);
             UUID yoMismo = conRolDeServicio("SERVICIO_L3_" + sufijo());
 

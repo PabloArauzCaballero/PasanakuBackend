@@ -44,8 +44,10 @@ class PlantillasConAprobacionWebTest {
     private static final UUID VERSION = UUID.fromString("c1100000-0000-4000-8000-000000000001");
     private static final String VERSION_NUEVA = "{\"idioma\":\"es-BO\",\"cuerpo\":\"Hola {{nombre}}\","
             + "\"variables\":[{\"nombre\":\"nombre\",\"tipo\":\"string\"}]}";
-    private static final String PLANTILLA_NUEVA = "{\"codigo\":\"PL_PRUEBA\",\"evento\":\"aviso.prueba\",\"canal\":\"CORREO\","
-            + "\"descripcion\":\"Sintetica\",\"categoriaProveedor\":\"UTILITY\",\"version\":" + VERSION_NUEVA + "}";
+    private static final String PLANTILLA_NUEVA =
+            "{\"codigo\":\"PL_PRUEBA\",\"evento\":\"aviso.prueba\",\"canal\":\"CORREO\","
+                    + "\"descripcion\":\"Sintetica\",\"categoriaProveedor\":\"UTILITY\",\"version\":" + VERSION_NUEVA
+                    + "}";
     private static final String PROVEEDOR = "{\"codigo\":\"PRV_PRUEBA\",\"nombre\":\"Sintetico\",\"canales\":[\"SMS\"],"
             + "\"urlBase\":\"https://proveedor.invalid\",\"referenciaCredenciales\":\"%s\","
             + "\"limiteMensajesPorSegundo\":10,\"prioridad\":5}";
@@ -92,8 +94,19 @@ class PlantillasConAprobacionWebTest {
 
     private static RevisionDePlantilla.Detalle detalle(String estadoRevision) {
         return new RevisionDePlantilla.Detalle(
-                UUID.randomUUID(), "PL_PRUEBA", "CORREO", VERSION, 2, "es-BO", null, "Hola {{nombre}}",
-                "{\"nombre\": \"string\"}", estadoRevision, UUID.randomUUID(), null, null);
+                UUID.randomUUID(),
+                "PL_PRUEBA",
+                "CORREO",
+                VERSION,
+                2,
+                "es-BO",
+                null,
+                "Hola {{nombre}}",
+                "{\"nombre\": \"string\"}",
+                estadoRevision,
+                UUID.randomUUID(),
+                null,
+                null);
     }
 
     @Test
@@ -103,10 +116,12 @@ class PlantillasConAprobacionWebTest {
                 .thenReturn(new RevisionDePlantilla.Propuesta(UUID.randomUUID(), VERSION, 1, "PENDIENTE"));
         when(revision.aprobar(eq(VERSION), any())).thenReturn(detalle("APROBADA"));
 
-        mvc.perform(conCuerpo(post("/notificaciones/plantillas"), PLANTILLA_NUEVA).with(admin()))
+        mvc.perform(conCuerpo(post("/notificaciones/plantillas"), PLANTILLA_NUEVA)
+                        .with(admin()))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.estadoRevision").value("PENDIENTE"));
-        mvc.perform(post("/notificaciones/plantillas/versiones/" + VERSION + "/aprobacion").with(admin()))
+        mvc.perform(post("/notificaciones/plantillas/versiones/" + VERSION + "/aprobacion")
+                        .with(admin()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.estadoRevision").value("APROBADA"))
                 .andExpect(jsonPath("$.variables[0].nombre").value("nombre"))
@@ -116,13 +131,15 @@ class PlantillasConAprobacionWebTest {
     @Test
     @DisplayName("rechaza: sin token 401 en las siete operaciones nuevas, y nadie llega al caso de uso")
     void sinToken() throws Exception {
-        mvc.perform(conCuerpo(post("/notificaciones/plantillas"), PLANTILLA_NUEVA)).andExpect(status().isUnauthorized());
+        mvc.perform(conCuerpo(post("/notificaciones/plantillas"), PLANTILLA_NUEVA))
+                .andExpect(status().isUnauthorized());
         mvc.perform(conCuerpo(post("/notificaciones/plantillas/" + UUID.randomUUID() + "/versiones"), VERSION_NUEVA))
                 .andExpect(status().isUnauthorized());
         mvc.perform(get("/notificaciones/plantillas/versiones/" + VERSION)).andExpect(status().isUnauthorized());
         mvc.perform(post("/notificaciones/plantillas/versiones/" + VERSION + "/aprobacion"))
                 .andExpect(status().isUnauthorized());
-        mvc.perform(conCuerpo(post("/notificaciones/plantillas/versiones/" + VERSION + "/rechazo"), "{\"motivo\":\"no\"}"))
+        mvc.perform(conCuerpo(
+                        post("/notificaciones/plantillas/versiones/" + VERSION + "/rechazo"), "{\"motivo\":\"no\"}"))
                 .andExpect(status().isUnauthorized());
         mvc.perform(get("/notificaciones/estado")).andExpect(status().isUnauthorized());
         mvc.perform(conCuerpo(post("/notificaciones/proveedores"), PROVEEDOR.formatted("SECRETO_X")))
@@ -134,11 +151,14 @@ class PlantillasConAprobacionWebTest {
     @DisplayName("rechaza: AUDITORIA_LEER lee pero no escribe; un participante no ve el estado (403)")
     void rolInsuficiente() throws Exception {
         var auditor = Sesiones.como("AUDITOR", "AUDITORIA_LEER");
-        mvc.perform(conCuerpo(post("/notificaciones/plantillas"), PLANTILLA_NUEVA).with(auditor))
+        mvc.perform(conCuerpo(post("/notificaciones/plantillas"), PLANTILLA_NUEVA)
+                        .with(auditor))
                 .andExpect(status().isForbidden());
-        mvc.perform(post("/notificaciones/plantillas/versiones/" + VERSION + "/aprobacion").with(auditor))
+        mvc.perform(post("/notificaciones/plantillas/versiones/" + VERSION + "/aprobacion")
+                        .with(auditor))
                 .andExpect(status().isForbidden());
-        mvc.perform(conCuerpo(post("/notificaciones/proveedores"), PROVEEDOR.formatted("SECRETO_X")).with(auditor))
+        mvc.perform(conCuerpo(post("/notificaciones/proveedores"), PROVEEDOR.formatted("SECRETO_X"))
+                        .with(auditor))
                 .andExpect(status().isForbidden());
         mvc.perform(get("/notificaciones/estado").with(Sesiones.como("PARTICIPANTE", "BILLETERA_VER")))
                 .andExpect(status().isForbidden());
@@ -148,10 +168,13 @@ class PlantillasConAprobacionWebTest {
     @Test
     @DisplayName("rechaza: un campo de mas (400) y un VALOR de secreto donde va su nombre (400)")
     void fueraDeContrato() throws Exception {
-        mvc.perform(conCuerpo(post("/notificaciones/plantillas"), PLANTILLA_NUEVA.replace("{\"codigo\"", "{\"activa\":true,\"codigo\""))
+        mvc.perform(conCuerpo(
+                                post("/notificaciones/plantillas"),
+                                PLANTILLA_NUEVA.replace("{\"codigo\"", "{\"activa\":true,\"codigo\""))
                         .with(admin()))
                 .andExpect(status().isBadRequest());
-        mvc.perform(conCuerpo(post("/notificaciones/proveedores"), PROVEEDOR.formatted("sk_live_abc123")).with(admin()))
+        mvc.perform(conCuerpo(post("/notificaciones/proveedores"), PROVEEDOR.formatted("sk_live_abc123"))
+                        .with(admin()))
                 .andExpect(status().isBadRequest());
         verifyNoInteractions(revision, alta);
     }
@@ -163,10 +186,12 @@ class PlantillasConAprobacionWebTest {
                 .thenThrow(new ConflictoDeEstado(CodigoError.de(80, 10), "Quien propuso no puede revisarla."));
         when(revision.ver(any(), any())).thenThrow(new PlantillaNoEncontrada());
 
-        mvc.perform(post("/notificaciones/plantillas/versiones/" + VERSION + "/aprobacion").with(admin()))
+        mvc.perform(post("/notificaciones/plantillas/versiones/" + VERSION + "/aprobacion")
+                        .with(admin()))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.codigo").value("AP-CU80-10"));
-        mvc.perform(get("/notificaciones/plantillas/versiones/" + UUID.randomUUID()).with(admin()))
+        mvc.perform(get("/notificaciones/plantillas/versiones/" + UUID.randomUUID())
+                        .with(admin()))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.codigo").value("AP-CU80-13"));
     }
@@ -174,16 +199,20 @@ class PlantillasConAprobacionWebTest {
     @Test
     @DisplayName("correcto: el estado sale por canal y el alta responde 201 inactiva")
     void estadoYAlta() throws Exception {
-        when(estado.consultar(any())).thenReturn(new ConsultarEstadoDeLaMensajeria.Estado(
-                false, List.of(new EstadoDeCanales.DeCanal(Canal.CORREO, EstadoDeCanales.Estado.SIMULADO, 0, 1))));
-        when(alta.darDeAlta(any(), any())).thenReturn(new PlataformaDeMensajeria.Proveedor(
-                UUID.randomUUID(), "PRV_PRUEBA", "Sintetico", "SMS", false, 5, new BigDecimal("100.00")));
+        when(estado.consultar(any()))
+                .thenReturn(new ConsultarEstadoDeLaMensajeria.Estado(
+                        false,
+                        List.of(new EstadoDeCanales.DeCanal(Canal.CORREO, EstadoDeCanales.Estado.SIMULADO, 0, 1))));
+        when(alta.darDeAlta(any(), any()))
+                .thenReturn(new PlataformaDeMensajeria.Proveedor(
+                        UUID.randomUUID(), "PRV_PRUEBA", "Sintetico", "SMS", false, 5, new BigDecimal("100.00")));
 
         mvc.perform(get("/notificaciones/estado").with(Sesiones.como("AUDITOR", "AUDITORIA_LEER")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.despachoHabilitado").value(false))
                 .andExpect(jsonPath("$.canales[0].estado").value("SIMULADO"));
-        mvc.perform(conCuerpo(post("/notificaciones/proveedores"), PROVEEDOR.formatted("SECRETO_X")).with(admin()))
+        mvc.perform(conCuerpo(post("/notificaciones/proveedores"), PROVEEDOR.formatted("SECRETO_X"))
+                        .with(admin()))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.activo").value(false));
     }

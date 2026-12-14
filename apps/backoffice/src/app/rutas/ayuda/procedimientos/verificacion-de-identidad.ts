@@ -1,5 +1,5 @@
 /**
- * «Cómo funciona», la pestaña de la ficha que explica el negocio y el sistema detrás de un expediente de identidad.
+ * The single guide section que explica el negocio y el sistema detrás de un expediente de identidad.
  * Prosa en bloques (`bloquesDeTexto`): un renglón es un párrafo; `- ` y `1. ` arman listas. Cada afirmación se apoya en
  * el contrato `identidad.yaml` o en el servicio `identidad` (las rutas van al final de cada sección).
  */

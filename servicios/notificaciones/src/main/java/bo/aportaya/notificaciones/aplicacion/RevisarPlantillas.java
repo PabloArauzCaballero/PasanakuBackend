@@ -1,9 +1,9 @@
 package bo.aportaya.notificaciones.aplicacion;
 
-import bo.aportaya.notificaciones.dominio.TextoDePlantilla;
-import bo.aportaya.notificaciones.infraestructura.RevisionDePlantillasRepositorio;
 import bo.aportaya.notificaciones.dominio.RevisionDePlantilla.Detalle;
 import bo.aportaya.notificaciones.dominio.RevisionDePlantilla.Propuesta;
+import bo.aportaya.notificaciones.dominio.TextoDePlantilla;
+import bo.aportaya.notificaciones.infraestructura.RevisionDePlantillasRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ConflictoDeEstado;
@@ -58,7 +58,8 @@ public class RevisarPlantillas {
                             nueva.descripcion(),
                             nueva.categoria(),
                             estadoAnteElProveedor)
-                    .orElseThrow(() -> new ConflictoDeEstado(CodigoError.de(80, 8), "Ya existe una plantilla con ese codigo."));
+                    .orElseThrow(() ->
+                            new ConflictoDeEstado(CodigoError.de(80, 8), "Ya existe una plantilla con ese codigo."));
             return insertar(dsl, plantillaId, nueva.texto(), clave, ctx);
         }));
     }
@@ -119,7 +120,8 @@ public class RevisarPlantillas {
         return d;
     }
 
-    private Propuesta insertar(DSLContext dsl, UUID plantillaId, TextoDePlantilla texto, UUID clave, ContextoSesion ctx) {
+    private Propuesta insertar(
+            DSLContext dsl, UUID plantillaId, TextoDePlantilla texto, UUID clave, ContextoSesion ctx) {
         return repo.insertarVersion(
                         dsl,
                         plantillaId,

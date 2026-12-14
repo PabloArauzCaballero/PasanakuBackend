@@ -7,7 +7,8 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import type { ErrorTraducido } from '../../../nucleo/errores'
 import { erroresInterceptor } from '../../../nucleo/errores.interceptor'
 import { idempotenciaInterceptor, olvidarIntentos } from '../../../nucleo/idempotencia.interceptor'
-import { AtaduraInvalida, AUDIENCIA_SIN_MONTO, esAlta, obtenerEvidenciaAtada, problemaDeAtadura, type Atadura, type AtaduraSinMonto } from './paso-de-seguridad-v2'
+import { DesafioEnCurso } from './desafio-en-curso'
+import { AtaduraInvalida, AUDIENCIA_SIN_MONTO, esAlta, problemaDeAtadura, type Atadura, type AtaduraSinMonto } from './paso-de-seguridad-v2'
 
 /**
  * Step-up v2 de los actos de GOBIERNO de identidad (H5.S1.M3). Contrato REAL integrado: `identidad.yaml` 1.1.0
@@ -31,7 +32,7 @@ describe('paso de seguridad v2 · actos de gobierno (identidad 1.1.0)', () => {
     cliente = TestBed.inject(HttpClient)
   })
 
-  const pedir = (a: Atadura) => firstValueFrom(obtenerEvidenciaAtada(cliente, GW, a, '123456'))
+  const pedir = (a: Atadura) => firstValueFrom(new DesafioEnCurso(cliente, GW).evidencia(a, '123456'))
 
   describe('correcto', () => {
     it('un acto sobre algo existente abre el desafío con aud de identidad, el acto y el recurso, sin monto ni moneda', async () => {

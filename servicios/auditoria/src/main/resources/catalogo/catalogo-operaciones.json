@@ -32844,6 +32844,13 @@
           "requerido": false,
           "validacion": "Validación estándar de tipo",
           "descripcion": "Campo factor de la operación"
+        },
+        {
+          "nombre": "codigoCorreo",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Patrón: ^\\d{6}$",
+          "descripcion": "SUPER_ADMIN must provide this emailed one-time code together with factor.valor from a confirmed TOTP. Without both verified factors no session or refresh cookie is issued. Other roles do not require this field."
         }
       ]
     },
@@ -32903,7 +32910,8 @@
       "factor": {
         "tipo": {},
         "valor": {}
-      }
+      },
+      "codigoCorreo": "Ejemplo de texto"
     },
     "payloadRespuesta": {
       "sesionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",

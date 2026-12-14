@@ -37,7 +37,9 @@ class CatalogosOperativosRepositorioTest extends BaseDeAuditoria {
     }
 
     private List<ElementoCatalogoOperativo> elementos(String codigo, Boolean activo, String termino) {
-        return transaccion.execute(s -> catalogos.listarElementos(codigo, activo, termino, contexto())).orElseThrow();
+        return transaccion
+                .execute(s -> catalogos.listarElementos(codigo, activo, termino, contexto()))
+                .orElseThrow();
     }
 
     @Test
@@ -45,17 +47,30 @@ class CatalogosOperativosRepositorioTest extends BaseDeAuditoria {
     void listaYDetalleDesdeLaSemilla() {
         List<CatalogoOperativoResumen> lista = transaccion.execute(s -> catalogos.listarCatalogos(contexto()));
 
-        assertThat(lista).extracting(CatalogoOperativoResumen::getCodigo).contains(
-                "HECHOS_GENERADORES", "REPORTES_REGULATORIOS", "UMBRALES_UIF", "LIMITES_OPERATIVOS",
-                "CALENDARIO_HABIL", "PROVEEDORES_EXTERNOS", "EVENTOS_NOTIFICABLES", "PLAN_CUENTAS");
-        CatalogoOperativoResumen hechos = lista.stream().filter(c -> c.getCodigo().equals(SEMBRADO)).findFirst()
+        assertThat(lista)
+                .extracting(CatalogoOperativoResumen::getCodigo)
+                .contains(
+                        "HECHOS_GENERADORES",
+                        "REPORTES_REGULATORIOS",
+                        "UMBRALES_UIF",
+                        "LIMITES_OPERATIVOS",
+                        "CALENDARIO_HABIL",
+                        "PROVEEDORES_EXTERNOS",
+                        "EVENTOS_NOTIFICABLES",
+                        "PLAN_CUENTAS");
+        CatalogoOperativoResumen hechos = lista.stream()
+                .filter(c -> c.getCodigo().equals(SEMBRADO))
+                .findFirst()
                 .orElseThrow();
         assertThat(hechos.getTotalElementos()).isEqualTo(4);
         assertThat(hechos.getEstado()).isEqualTo(CatalogoOperativoResumen.EstadoEnum.VIGENTE);
 
-        var detalle = transaccion.execute(s -> catalogos.consultarCatalogo(SEMBRADO, contexto())).orElseThrow();
+        var detalle = transaccion
+                .execute(s -> catalogos.consultarCatalogo(SEMBRADO, contexto()))
+                .orElseThrow();
         assertThat(detalle.getTablaFisica()).isEqualTo("tarifas.catalogo_hecho_generador");
-        assertThat(opt(() -> catalogos.consultarCatalogo("NO_EXISTE", contexto()))).isEmpty();
+        assertThat(opt(() -> catalogos.consultarCatalogo("NO_EXISTE", contexto())))
+                .isEmpty();
     }
 
     @Test
@@ -70,24 +85,32 @@ class CatalogosOperativosRepositorioTest extends BaseDeAuditoria {
     @Test
     @DisplayName("semilla · correrla de nuevo no inserta nada (idempotente)")
     void semillaIdempotente() {
-        Number antes = dslFixtura.fetchOne("SELECT count(*) FROM auditoria.elemento_catalogo_operativo").get(0, Number.class);
+        Number antes = dslFixtura
+                .fetchOne("SELECT count(*) FROM auditoria.elemento_catalogo_operativo")
+                .get(0, Number.class);
         FixturaDeCatalogosOperativos.sembrar(dslFixtura);
-        Number despues = dslFixtura.fetchOne("SELECT count(*) FROM auditoria.elemento_catalogo_operativo").get(0, Number.class);
+        Number despues = dslFixtura
+                .fetchOne("SELECT count(*) FROM auditoria.elemento_catalogo_operativo")
+                .get(0, Number.class);
         assertThat(despues.longValue()).isEqualTo(antes.longValue());
     }
 
     @Test
     @DisplayName("filtros · por estado y por termino en codigo, nombre o descripcion, sin distinguir mayusculas")
     void filtrosDeElementos() {
-        assertThat(elementos(prueba, null, "elem_2")).extracting(ElementoCatalogoOperativo::getId).containsExactly("a-2");
+        assertThat(elementos(prueba, null, "elem_2"))
+                .extracting(ElementoCatalogoOperativo::getId)
+                .containsExactly("a-2");
         assertThat(elementos(prueba, null, "  ")).hasSize(2);
         assertThat(elementos(prueba, null, "zzz-no-aparece")).isEmpty();
         assertThat(elementos(prueba, false, null)).isEmpty();
-        assertThat(opt(() -> catalogos.listarElementos("NO_EXISTE", null, null, contexto()))).isEmpty();
+        assertThat(opt(() -> catalogos.listarElementos("NO_EXISTE", null, null, contexto())))
+                .isEmpty();
     }
 
     @Test
-    @DisplayName("estado · desactivar persiste (otra instancia lo ve), sube la version y deja antes y despues en bitacora")
+    @DisplayName(
+            "estado · desactivar persiste (otra instancia lo ve), sube la version y deja antes y despues en bitacora")
     void desactivarPersisteYDejaRastro() {
         OffsetDateTime desde = OffsetDateTime.now().minusMinutes(1);
 
@@ -100,9 +123,13 @@ class CatalogosOperativosRepositorioTest extends BaseDeAuditoria {
 
         // A new instance (fresh process): the change comes from the database, not from memory.
         catalogos = FixturaDeCatalogosOperativos.casoDeUso(dsl);
-        assertThat(elementos(prueba, false, null)).extracting(ElementoCatalogoOperativo::getId).containsExactly("a-2");
-        assertThat(opt(() -> catalogos.consultarCatalogo(prueba, contexto())).orElseThrow()
-                .getElementosActivos()).isEqualTo(1);
+        assertThat(elementos(prueba, false, null))
+                .extracting(ElementoCatalogoOperativo::getId)
+                .containsExactly("a-2");
+        assertThat(opt(() -> catalogos.consultarCatalogo(prueba, contexto()))
+                        .orElseThrow()
+                        .getElementosActivos())
+                .isEqualTo(1);
 
         EventoBitacora evento = evento(desde, "CAMBIO_ESTADO", "Fuera de uso");
         assertThat(evento.getActorRol()).isEqualTo("AUDITOR");
@@ -124,12 +151,13 @@ class CatalogosOperativosRepositorioTest extends BaseDeAuditoria {
     EventoBitacora evento(OffsetDateTime desde, String accion, String motivo) {
         PaginaDeBitacora pagina = transaccion.execute(s -> bitacora.listar(
                 "elemento_catalogo_operativo", accion, OPERADOR, desde, null, 100, null, null, contexto(), "10.0.0.8"));
-        Optional<EventoBitacora> e = pagina.getItems().stream().filter(x -> motivo.equals(x.getMotivo())).findFirst();
+        Optional<EventoBitacora> e = pagina.getItems().stream()
+                .filter(x -> motivo.equals(x.getMotivo()))
+                .findFirst();
         return e.orElseThrow();
     }
 
     private <T> Optional<T> opt(java.util.function.Supplier<Optional<T>> consulta) {
         return transaccion.execute(s -> consulta.get());
     }
-
 }

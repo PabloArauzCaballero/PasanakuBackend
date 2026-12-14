@@ -71,7 +71,10 @@ public class CatalogosOperativosRepositorio {
     }
 
     public Optional<CatalogoOperativoDetalle> consultarCatalogo(DSLContext dsl, String codigo) {
-        return dsl.select(DSL.asterisk()).from(CAT).where(CAT_CODIGO.eq(codigo)).fetchOptional()
+        return dsl.select(DSL.asterisk())
+                .from(CAT)
+                .where(CAT_CODIGO.eq(codigo))
+                .fetchOptional()
                 .map(r -> MapeoDeCatalogoOperativo.detalle(r, contar(dsl, r.get(CAT_ID))));
     }
 
@@ -85,7 +88,8 @@ public class CatalogosOperativosRepositorio {
         if (activo != null) c = c.and(E_ACTIVO.eq(activo));
         if (termino != null && !termino.isBlank()) {
             String patron = "%" + termino.trim().toLowerCase() + "%";
-            c = c.and(DSL.lower(E_CODIGO).like(patron)
+            c = c.and(DSL.lower(E_CODIGO)
+                    .like(patron)
                     .or(DSL.lower(E_NOMBRE).like(patron))
                     .or(DSL.lower(E_DESC).like(patron)));
         }
@@ -96,7 +100,9 @@ public class CatalogosOperativosRepositorio {
 
     /** The element by its API id, including a logically deleted one (the use case decides what that means). */
     public Optional<Fila> buscar(DSLContext dsl, UUID catalogoId, String catalogoCodigo, String clave) {
-        return dsl.selectFrom(ELEM).where(E_CAT.eq(catalogoId).and(E_CLAVE.eq(clave))).fetchOptional()
+        return dsl.selectFrom(ELEM)
+                .where(E_CAT.eq(catalogoId).and(E_CLAVE.eq(clave)))
+                .fetchOptional()
                 .map(r -> new Fila(r.get(E_ID), catalogoId, elemento(r, catalogoCodigo)));
     }
 
@@ -105,22 +111,36 @@ public class CatalogosOperativosRepositorio {
     }
 
     /** Inserts the element; empty when the code already exists in the catalog (unique index, not a prior SELECT). */
-    public Optional<UUID> insertar(DSLContext dsl, UUID catalogoId, CamposDeElementoCatalogo d, UUID actor, OffsetDateTime ahora) {
+    public Optional<UUID> insertar(
+            DSLContext dsl, UUID catalogoId, CamposDeElementoCatalogo d, UUID actor, OffsetDateTime ahora) {
         UUID id = UUID.randomUUID();
         return dsl.insertInto(ELEM)
-                .set(E_ID, id).set(E_CAT, catalogoId).set(E_CLAVE, id.toString()).set(E_CODIGO, d.codigo())
-                .set(E_NOMBRE, d.nombre()).set(E_DESC, d.descripcion()).set(E_ACTIVO, d.activo())
-                .set(E_ORDEN, d.orden()).set(E_VIGENTE, ahora).set(E_ACT_EN, ahora).set(E_ACT_POR, actor)
+                .set(E_ID, id)
+                .set(E_CAT, catalogoId)
+                .set(E_CLAVE, id.toString())
+                .set(E_CODIGO, d.codigo())
+                .set(E_NOMBRE, d.nombre())
+                .set(E_DESC, d.descripcion())
+                .set(E_ACTIVO, d.activo())
+                .set(E_ORDEN, d.orden())
+                .set(E_VIGENTE, ahora)
+                .set(E_ACT_EN, ahora)
+                .set(E_ACT_POR, actor)
                 .onConflictDoNothing()
                 .returningResult(E_ID)
                 .fetchOptional(E_ID);
     }
 
     /** Edits name, description and order when the version still matches and the element is not deleted. */
-    public boolean editar(DSLContext dsl, UUID id, CamposDeElementoCatalogo d, int version, UUID actor, OffsetDateTime ahora) {
+    public boolean editar(
+            DSLContext dsl, UUID id, CamposDeElementoCatalogo d, int version, UUID actor, OffsetDateTime ahora) {
         return dsl.update(ELEM)
-                        .set(E_NOMBRE, d.nombre()).set(E_DESC, d.descripcion()).set(E_ORDEN, d.orden())
-                        .set(E_ACT_EN, ahora).set(E_ACT_POR, actor).set(E_VERSION, E_VERSION.plus(1))
+                        .set(E_NOMBRE, d.nombre())
+                        .set(E_DESC, d.descripcion())
+                        .set(E_ORDEN, d.orden())
+                        .set(E_ACT_EN, ahora)
+                        .set(E_ACT_POR, actor)
+                        .set(E_VERSION, E_VERSION.plus(1))
                         .where(E_ID.eq(id).and(E_VERSION.eq(version)).and(VIVO))
                         .execute()
                 == 1;
@@ -128,7 +148,9 @@ public class CatalogosOperativosRepositorio {
 
     public boolean cambiarEstado(DSLContext dsl, UUID id, boolean activo, UUID actor, OffsetDateTime ahora) {
         return dsl.update(ELEM)
-                        .set(E_ACTIVO, activo).set(E_ACT_EN, ahora).set(E_ACT_POR, actor)
+                        .set(E_ACTIVO, activo)
+                        .set(E_ACT_EN, ahora)
+                        .set(E_ACT_POR, actor)
                         .set(E_VERSION, E_VERSION.plus(1))
                         .where(E_ID.eq(id).and(VIVO))
                         .execute()
@@ -137,7 +159,10 @@ public class CatalogosOperativosRepositorio {
 
     public boolean darDeBaja(DSLContext dsl, UUID id, UUID actor, OffsetDateTime ahora) {
         return dsl.update(ELEM)
-                        .set(E_BAJA, ahora).set(E_ACTIVO, false).set(E_ACT_EN, ahora).set(E_ACT_POR, actor)
+                        .set(E_BAJA, ahora)
+                        .set(E_ACTIVO, false)
+                        .set(E_ACT_EN, ahora)
+                        .set(E_ACT_POR, actor)
                         .set(E_VERSION, E_VERSION.plus(1))
                         .where(E_ID.eq(id).and(VIVO))
                         .execute()
@@ -146,7 +171,9 @@ public class CatalogosOperativosRepositorio {
 
     private int[] contar(DSLContext dsl, UUID catalogoId) {
         Record r = dsl.select(DSL.count(), DSL.count().filterWhere(E_ACTIVO.isTrue()))
-                .from(ELEM).where(E_CAT.eq(catalogoId).and(VIVO)).fetchOne();
+                .from(ELEM)
+                .where(E_CAT.eq(catalogoId).and(VIVO))
+                .fetchOne();
         return new int[] {r.get(0, Integer.class), r.get(1, Integer.class)};
     }
 

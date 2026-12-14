@@ -86,8 +86,14 @@ class CU83CorreoPorGmailTest extends BaseDeNotificaciones {
         var datos = new Datos(DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES));
         String base = "http://127.0.0.1:" + gmailDoble.getAddress().getPort();
         var gmail = new CorreoPorGmail(
-                base, base + "/token", "cliente", "secreto", "refresco", "avisos@aportaya.example",
-                Duration.ofSeconds(1), Clock.systemUTC());
+                base,
+                base + "/token",
+                "cliente",
+                "secreto",
+                "refresco",
+                "avisos@aportaya.example",
+                Duration.ofSeconds(1),
+                Clock.systemUTC());
         var enrutador = new EnrutadorDeCorreo(adaptador, Optional.of(gmail), new ContenidoDelEnvio(datos, gestor));
         var notificaciones = new NotificacionRepositorio();
         return new CU83DespacharLote(
@@ -121,7 +127,10 @@ class CU83CorreoPorGmailTest extends BaseDeNotificaciones {
                      programada_para, creada_en, correlation_id)
                 VALUES (?, ?, ?, 'ALTA', '{}'::jsonb, ?, 'EN_COLA', now(), now(), gen_random_uuid())
                 """,
-                notificacion, fixtura.usuario(), evento, "dedupe-" + notificacion);
+                notificacion,
+                fixtura.usuario(),
+                evento,
+                "dedupe-" + notificacion);
         UUID envio = UUID.randomUUID();
         dslFixtura.execute(
                 """
@@ -131,8 +140,14 @@ class CU83CorreoPorGmailTest extends BaseDeNotificaciones {
                      max_intentos, costo, moneda)
                 VALUES (?, ?, ?, ?, ?, ?, ?, now(), ?, 'PENDIENTE', 1, 0, 3, 0.00, 'BOB')
                 """,
-                envio, notificacion, proveedorId, version, canal,
-                "CORREO".equals(canal) ? DESTINO : "app:destino", "idem-" + envio, cuerpo);
+                envio,
+                notificacion,
+                proveedorId,
+                version,
+                canal,
+                "CORREO".equals(canal) ? DESTINO : "app:destino",
+                "idem-" + envio,
+                cuerpo);
         dslFixtura.execute(
                 """
                 INSERT INTO notificaciones.cola_envio (id, envio_id, particion, disponible_en, intentos)
@@ -148,7 +163,8 @@ class CU83CorreoPorGmailTest extends BaseDeNotificaciones {
     }
 
     @Test
-    @DisplayName("correcto: el envio CORREO sale por Gmail con el asunto de la plantilla y el contenido_enviado; queda ENVIADO con el id de Gmail")
+    @DisplayName(
+            "correcto: el envio CORREO sale por Gmail con el asunto de la plantilla y el contenido_enviado; queda ENVIADO con el id de Gmail")
     void correcto() {
         UUID gmail = fixtura.proveedor(EnrutadorDeCorreo.PROVEEDOR, "CORREO", 4, GRATIS, 100, false);
         UUID envio = envioEnCola("CORREO", gmail, "Se inició sesión en tu cuenta. Si no fuiste vos, avisanos.");
@@ -173,14 +189,16 @@ class CU83CorreoPorGmailTest extends BaseDeNotificaciones {
     }
 
     @Test
-    @DisplayName("limite: sin la variable (correo simulado) la fila Gmail no enruta → cola muerta SIN_PROVEEDOR_PARA_CANAL y Gmail no recibe nada")
+    @DisplayName(
+            "limite: sin la variable (correo simulado) la fila Gmail no enruta → cola muerta SIN_PROVEEDOR_PARA_CANAL y Gmail no recibe nada")
     void sinLaVariableNoEnruta() {
         UUID gmail = fixtura.proveedor(EnrutadorDeCorreo.PROVEEDOR, "CORREO", 4, GRATIS, 100, false);
         envioEnCola("CORREO", gmail, "hola");
 
         SalidaLote salida = despachar(lote(false));
 
-        assertThat(salida.detalle()).singleElement().satisfies(d -> assertThat(d.estado()).isEqualTo("COLA_MUERTA"));
+        assertThat(salida.detalle()).singleElement().satisfies(d -> assertThat(d.estado())
+                .isEqualTo("COLA_MUERTA"));
         assertThat(mensajes).isEmpty();
     }
 
@@ -192,20 +210,24 @@ class CU83CorreoPorGmailTest extends BaseDeNotificaciones {
 
         SalidaLote salida = despachar(lote(true));
 
-        assertThat(salida.detalle()).singleElement().satisfies(d -> assertThat(d.estado()).isEqualTo("ENVIADO"));
-        assertThat(adaptador.enviados).singleElement().satisfies(e -> assertThat(e).startsWith("BANDEJA_PRUEBA:"));
+        assertThat(salida.detalle()).singleElement().satisfies(d -> assertThat(d.estado())
+                .isEqualTo("ENVIADO"));
+        assertThat(adaptador.enviados).singleElement().satisfies(e -> assertThat(e)
+                .startsWith("BANDEJA_PRUEBA:"));
         assertThat(mensajes).isEmpty();
     }
 
     @Test
-    @DisplayName("invalido: Gmail responde 503 → el envio queda en cola con PROVEEDOR_NO_DISPONIBLE; el reintento sale con el MISMO Message-ID")
+    @DisplayName(
+            "invalido: Gmail responde 503 → el envio queda en cola con PROVEEDOR_NO_DISPONIBLE; el reintento sale con el MISMO Message-ID")
     void gmailCaidoYReintento() {
         UUID gmail = fixtura.proveedor(EnrutadorDeCorreo.PROVEEDOR, "CORREO", 4, GRATIS, 100, false);
         UUID envio = envioEnCola("CORREO", gmail, "hola");
         CU83DespacharLote lote = lote(true);
 
         estadoDelEnvio = 503;
-        assertThat(despachar(lote).detalle()).singleElement().satisfies(d -> assertThat(d.estado()).isEqualTo("EN_COLA"));
+        assertThat(despachar(lote).detalle()).singleElement().satisfies(d -> assertThat(d.estado())
+                .isEqualTo("EN_COLA"));
         assertThat(dsl.fetchOne(
                                 "SELECT estado || '|' || codigo_error FROM notificaciones.envio_notificacion WHERE id = ?",
                                 envio)
@@ -217,14 +239,16 @@ class CU83CorreoPorGmailTest extends BaseDeNotificaciones {
                 "UPDATE notificaciones.cola_envio SET disponible_en = now() - interval '1 minute', bloqueada_hasta = NULL WHERE envio_id = ?",
                 envio);
         estadoDelEnvio = 200;
-        assertThat(despachar(lote).detalle()).singleElement().satisfies(d -> assertThat(d.estado()).isEqualTo("ENVIADO"));
+        assertThat(despachar(lote).detalle()).singleElement().satisfies(d -> assertThat(d.estado())
+                .isEqualTo("ENVIADO"));
 
         assertThat(mensajes).hasSize(2);
         assertThat(idDelMensaje(mensajes.get(0))).isEqualTo(idDelMensaje(mensajes.get(1)));
     }
 
     private static String asunto(String mime) {
-        String linea = mime.lines().filter(l -> l.startsWith("Subject: ")).findFirst().orElseThrow();
+        String linea =
+                mime.lines().filter(l -> l.startsWith("Subject: ")).findFirst().orElseThrow();
         String b64 = linea.substring("Subject: =?UTF-8?B?".length(), linea.length() - 2);
         return new String(Base64.getDecoder().decode(b64), StandardCharsets.UTF_8);
     }
@@ -235,7 +259,10 @@ class CU83CorreoPorGmailTest extends BaseDeNotificaciones {
     }
 
     private static String idDelMensaje(String mime) {
-        return mime.lines().filter(l -> l.startsWith("Message-ID: ")).findFirst().orElseThrow();
+        return mime.lines()
+                .filter(l -> l.startsWith("Message-ID: "))
+                .findFirst()
+                .orElseThrow();
     }
 
     private static void responder(HttpExchange e, int estado, String cuerpo) throws IOException {

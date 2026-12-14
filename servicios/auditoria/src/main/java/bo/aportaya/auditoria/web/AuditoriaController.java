@@ -11,8 +11,8 @@ import bo.aportaya.auditoria.web.generado.modelo.ElementoCatalogoOperativo;
 import bo.aportaya.auditoria.web.generado.modelo.EntradaActualizarElementoCatalogo;
 import bo.aportaya.auditoria.web.generado.modelo.EntradaBajaElementoCatalogo;
 import bo.aportaya.auditoria.web.generado.modelo.EntradaCrearElementoCatalogo;
-import bo.aportaya.auditoria.web.generado.modelo.EntradaEditarElementoCatalogo;
 import bo.aportaya.auditoria.web.generado.modelo.EntradaDerechos;
+import bo.aportaya.auditoria.web.generado.modelo.EntradaEditarElementoCatalogo;
 import bo.aportaya.auditoria.web.generado.modelo.EventoBitacora;
 import bo.aportaya.auditoria.web.generado.modelo.PaginaDeBitacora;
 import bo.aportaya.auditoria.web.generado.modelo.SalidaDerechos;
@@ -83,7 +83,11 @@ public class AuditoriaController implements AuditoriaApi {
             String codigo, String id, EntradaActualizarElementoCatalogo entrada) {
         Traza.marcarCasoDeUso("H5.S2", codigo + ":" + id);
         return ResponseEntity.of(catalogosCasoDeUso.actualizarEstado(
-                codigo, id, Boolean.TRUE.equals(entrada.getActivo()), entrada.getMotivo().trim(), sesion.actual()));
+                codigo,
+                id,
+                Boolean.TRUE.equals(entrada.getActivo()),
+                entrada.getMotivo().trim(),
+                sesion.actual()));
     }
 
     @Override
@@ -92,9 +96,14 @@ public class AuditoriaController implements AuditoriaApi {
     public ResponseEntity<ElementoCatalogoOperativo> crearElementoCatalogo(
             String codigo, EntradaCrearElementoCatalogo entrada) {
         Traza.marcarCasoDeUso("H5.S2", codigo);
-        var campos = new CamposDeElementoCatalogo(entrada.getCodigo(), entrada.getNombre().trim(), entrada.getDescripcion().trim(),
-                entrada.getOrden(), !Boolean.FALSE.equals(entrada.getActivo()));
-        return catalogosCasoDeUso.crear(codigo, campos, entrada.getMotivo().trim(), sesion.actual())
+        var campos = new CamposDeElementoCatalogo(
+                entrada.getCodigo(),
+                entrada.getNombre().trim(),
+                entrada.getDescripcion().trim(),
+                entrada.getOrden(),
+                !Boolean.FALSE.equals(entrada.getActivo()));
+        return catalogosCasoDeUso
+                .crear(codigo, campos, entrada.getMotivo().trim(), sesion.actual())
                 .map(e -> ResponseEntity.status(HttpStatus.CREATED).body(e))
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
@@ -105,8 +114,8 @@ public class AuditoriaController implements AuditoriaApi {
     public ResponseEntity<ElementoCatalogoOperativo> editarElementoCatalogo(
             String codigo, String id, EntradaEditarElementoCatalogo entrada) {
         Traza.marcarCasoDeUso("H5.S2", codigo + ":" + id);
-        var campos = new CamposDeElementoCatalogo(null, entrada.getNombre().trim(), entrada.getDescripcion().trim(),
-                entrada.getOrden(), true);
+        var campos = new CamposDeElementoCatalogo(
+                null, entrada.getNombre().trim(), entrada.getDescripcion().trim(), entrada.getOrden(), true);
         return ResponseEntity.of(catalogosCasoDeUso.editar(
                 codigo, id, campos, entrada.getVersion(), entrada.getMotivo().trim(), sesion.actual()));
     }

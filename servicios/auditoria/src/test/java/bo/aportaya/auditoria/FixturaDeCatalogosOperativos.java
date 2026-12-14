@@ -34,8 +34,11 @@ final class FixturaDeCatalogosOperativos {
     /** A new use case over new repositories, as after a service restart. */
     static GestionarCatalogosOperativos casoDeUso(DSLContext dsl) {
         return new GestionarCatalogosOperativos(
-                new CatalogosOperativosRepositorio(MAPPER), new BitacoraRepositorio(), new Datos(dsl),
-                Reloj.delSistema(), MAPPER);
+                new CatalogosOperativosRepositorio(MAPPER),
+                new BitacoraRepositorio(),
+                new Datos(dsl),
+                Reloj.delSistema(),
+                MAPPER);
     }
 
     static ConsultarBitacora bitacora(DSLContext dsl) {
@@ -66,20 +69,32 @@ final class FixturaDeCatalogosOperativos {
         String codigo = "PRUEBA_" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
         UUID id = UUID.randomUUID();
         OffsetDateTime fecha = OffsetDateTime.of(2026, 1, 1, 0, 0, 0, 0, ZoneOffset.UTC);
-        dslFixtura.insertInto(table(name("auditoria", "catalogo_operativo")))
-                .set(field(name("id")), id).set(field(name("codigo")), codigo)
-                .set(field(name("nombre")), "Catalogo sintetico").set(field(name("dueno")), "Pruebas")
-                .set(field(name("version")), "t").set(field(name("estado")), "VIGENTE")
-                .set(field(name("descripcion")), "Dato sintetico de prueba").set(field(name("tabla_fisica")), "-")
-                .set(field(name("base_normativa")), "-").set(field(name("origen")), "INTERNO")
-                .set(field(name("procedencia")), "Sintetico (prueba)").set(field(name("vigente_desde")), fecha)
+        dslFixtura
+                .insertInto(table(name("auditoria", "catalogo_operativo")))
+                .set(field(name("id")), id)
+                .set(field(name("codigo")), codigo)
+                .set(field(name("nombre")), "Catalogo sintetico")
+                .set(field(name("dueno")), "Pruebas")
+                .set(field(name("version")), "t")
+                .set(field(name("estado")), "VIGENTE")
+                .set(field(name("descripcion")), "Dato sintetico de prueba")
+                .set(field(name("tabla_fisica")), "-")
+                .set(field(name("base_normativa")), "-")
+                .set(field(name("origen")), "INTERNO")
+                .set(field(name("procedencia")), "Sintetico (prueba)")
+                .set(field(name("vigente_desde")), fecha)
                 .execute();
         for (int i = 1; i <= 2; i++) {
-            dslFixtura.insertInto(table(name("auditoria", "elemento_catalogo_operativo")))
-                    .set(field(name("catalogo_operativo_id")), id).set(field(name("clave")), "a-" + i)
-                    .set(field(name("codigo")), "ELEM_" + i).set(field(name("nombre")), "Elemento " + i)
-                    .set(field(name("descripcion")), "Sintetico").set(field(name("activo")), true)
-                    .set(field(name("orden")), i).set(field(name("vigente_desde")), fecha)
+            dslFixtura
+                    .insertInto(table(name("auditoria", "elemento_catalogo_operativo")))
+                    .set(field(name("catalogo_operativo_id")), id)
+                    .set(field(name("clave")), "a-" + i)
+                    .set(field(name("codigo")), "ELEM_" + i)
+                    .set(field(name("nombre")), "Elemento " + i)
+                    .set(field(name("descripcion")), "Sintetico")
+                    .set(field(name("activo")), true)
+                    .set(field(name("orden")), i)
+                    .set(field(name("vigente_desde")), fecha)
                     .set(field(name("actualizado_en")), fecha)
                     .execute();
         }

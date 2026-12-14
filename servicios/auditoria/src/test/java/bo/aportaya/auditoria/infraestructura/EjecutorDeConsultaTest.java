@@ -47,7 +47,8 @@ class EjecutorDeConsultaTest {
                 List.of(GRUPO_OPCIONAL),
                 Map.of("grupo_id", UN_GRUPO));
 
-        assertThat(ligada.sql()).isEqualTo("SELECT 1 FROM t WHERE (CAST(? AS uuid) IS NULL OR t.grupo_id = CAST(? AS uuid))");
+        assertThat(ligada.sql())
+                .isEqualTo("SELECT 1 FROM t WHERE (CAST(? AS uuid) IS NULL OR t.grupo_id = CAST(? AS uuid))");
         assertThat(ligada.valores()).containsExactly(UN_GRUPO, UN_GRUPO);
     }
 

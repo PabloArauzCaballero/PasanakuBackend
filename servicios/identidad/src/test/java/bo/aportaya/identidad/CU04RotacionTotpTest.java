@@ -44,7 +44,13 @@ class CU04RotacionTotpTest extends BaseDeCU04 {
                 new VerificadorTotp(datos, factores, llaves, Reloj.delSistema(), transaccion.getTransactionManager());
         enrolar = new EnrolarTotp(datos, factores, llaves, verificador, new Outbox("identidad"), Reloj.delSistema());
         rotar = new RotarTotp(
-                datos, factores, new AccesoRepositorio(), verificador, enrolar, Reloj.delSistema(), Duration.ofHours(24));
+                datos,
+                factores,
+                new AccesoRepositorio(),
+                verificador,
+                enrolar,
+                Reloj.delSistema(),
+                Duration.ofHours(24));
     }
 
     @Test
@@ -60,15 +66,18 @@ class CU04RotacionTotpTest extends BaseDeCU04 {
         var nuevo = transaccion.execute(e -> rotar.iniciar(CodigoTotp.de(semillaVieja, Instant.now()), ctx(usuario)));
 
         assertThat(nuevo.semillaBase32()).isNotEqualTo(semillaVieja);
-        assertThat(activoDe(usuario)).as("an abandoned rotation never locks the holder out").isEqualTo(viejo);
+        assertThat(activoDe(usuario))
+                .as("an abandoned rotation never locks the holder out")
+                .isEqualTo(viejo);
         assertThat(activos(usuario)).isEqualTo(1);
 
-        transaccion.execute(
-                e -> enrolar.confirmar(nuevo.factorId(), CodigoTotp.de(nuevo.semillaBase32(), Instant.now()), ctx(usuario)));
+        transaccion.execute(e ->
+                enrolar.confirmar(nuevo.factorId(), CodigoTotp.de(nuevo.semillaBase32(), Instant.now()), ctx(usuario)));
 
         assertThat(activoDe(usuario)).isEqualTo(nuevo.factorId());
         assertThat(activos(usuario)).isEqualTo(1);
-        assertThat(dsl.fetchValue("SELECT activo FROM identidad.factor_mfa WHERE id = ?", viejo)).isEqualTo(false);
+        assertThat(dsl.fetchValue("SELECT activo FROM identidad.factor_mfa WHERE id = ?", viejo))
+                .isEqualTo(false);
     }
 
     @Test
@@ -128,7 +137,9 @@ class CU04RotacionTotpTest extends BaseDeCU04 {
         var inicio = transaccion.execute(e -> enrolar.iniciar(ctx(usuario)));
         // Confirm with the PREVIOUS step (inside the window) so the test can still use the current one.
         transaccion.execute(e -> enrolar.confirmar(
-                inicio.factorId(), CodigoTotp.de(inicio.semillaBase32(), Instant.now().minusSeconds(30)), ctx(usuario)));
+                inicio.factorId(),
+                CodigoTotp.de(inicio.semillaBase32(), Instant.now().minusSeconds(30)),
+                ctx(usuario)));
         return inicio.semillaBase32();
     }
 
@@ -138,27 +149,28 @@ class CU04RotacionTotpTest extends BaseDeCU04 {
 
     private UUID activoDe(UUID usuario) {
         return dsl.fetchValue(
-                """
+                                """
                 SELECT id FROM identidad.factor_mfa WHERE usuario_id = ? AND tipo = 'TOTP' AND activo
                     AND confirmado_en IS NOT NULL ORDER BY es_principal DESC, confirmado_en DESC LIMIT 1
                 """,
-                usuario)
-                instanceof UUID id
+                                usuario)
+                        instanceof UUID id
                 ? id
                 : null;
     }
 
     private int activos(UUID usuario) {
         return dsl.fetchValue(
-                        "SELECT count(*) FROM identidad.factor_mfa WHERE usuario_id = ? AND tipo = 'TOTP' AND activo",
-                        usuario)
-                instanceof Number n
+                                "SELECT count(*) FROM identidad.factor_mfa WHERE usuario_id = ? AND tipo = 'TOTP' AND activo",
+                                usuario)
+                        instanceof Number n
                 ? n.intValue()
                 : -1;
     }
 
     private static ContextoSesion ctx(UUID usuario) {
-        return ContextoSesion.de(usuario, "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
+        return ContextoSesion.de(
+                usuario, "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
     }
 
     private static String telefonoUnico() {

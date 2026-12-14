@@ -7,6 +7,7 @@ import { GATEWAY } from '../../../nucleo/gateway'
 import type { CuentaDeServicio } from '../dominio/gobierno-de-roles'
 import { GW_DE_PRUEBA } from '../compartido/pruebas-http.apoyo'
 import { estabilizar, pulsar, texto } from '../compartido/pruebas.apoyo'
+import { atenderDesafioAlAbrir } from '../usuarios-internos/paso-de-seguridad.pruebas'
 import { PantallaCuentasDeServicio } from './pantalla-cuentas-de-servicio'
 
 const CUENTAS: CuentaDeServicio[] = [
@@ -23,7 +24,11 @@ function montar() {
 }
 
 describe('PantallaCuentasDeServicio (doble del gateway, regla 65)', () => {
-  afterEach(() => TestBed.inject(HttpTestingController).verify())
+  afterEach(() => {
+    const http = TestBed.inject(HttpTestingController)
+    atenderDesafioAlAbrir(http, GW_DE_PRUEBA)
+    http.verify()
+  })
 
   it('con datos: lista las cuentas, y solo las activas ofrecen rotar y revocar', async () => {
     const { f, http } = montar()

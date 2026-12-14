@@ -2,9 +2,9 @@ package bo.aportaya.notificaciones.web;
 
 import bo.aportaya.notificaciones.dominio.EstadoDeCanales;
 import bo.aportaya.notificaciones.dominio.PlataformaDeMensajeria;
-import bo.aportaya.notificaciones.dominio.TextoDePlantilla;
 import bo.aportaya.notificaciones.dominio.RevisionDePlantilla.Detalle;
 import bo.aportaya.notificaciones.dominio.RevisionDePlantilla.Propuesta;
+import bo.aportaya.notificaciones.dominio.TextoDePlantilla;
 import bo.aportaya.notificaciones.web.generado.modelo.EntradaVersionDePlantilla;
 import bo.aportaya.notificaciones.web.generado.modelo.EstadoDeCanal;
 import bo.aportaya.notificaciones.web.generado.modelo.ProveedorDeMensajeriaResumen;
@@ -32,7 +32,8 @@ final class MapeoDePlantillas {
                 e.getAsunto(),
                 e.getCuerpo(),
                 Optional.ofNullable(e.getVariables()).orElse(List.of()).stream()
-                        .map(v -> new TextoDePlantilla.Variable(v.getNombre(), v.getTipo().getValue()))
+                        .map(v -> new TextoDePlantilla.Variable(
+                                v.getNombre(), v.getTipo().getValue()))
                         .toList());
     }
 
@@ -71,7 +72,13 @@ final class MapeoDePlantillas {
 
     static ProveedorDeMensajeriaResumen proveedor(PlataformaDeMensajeria.Proveedor p) {
         return new ProveedorDeMensajeriaResumen(
-                p.id(), p.codigo(), p.nombre(), p.canales(), p.activo(), p.prioridad(), p.salud().toPlainString());
+                p.id(),
+                p.codigo(),
+                p.nombre(),
+                p.canales(),
+                p.activo(),
+                p.prioridad(),
+                p.salud().toPlainString());
     }
 
     /**
@@ -88,8 +95,10 @@ final class MapeoDePlantillas {
                 throw new IllegalStateException("version_plantilla.variables no es un objeto");
             }
             List<VariableDePlantilla> salida = new ArrayList<>();
-            nodo.properties().forEach(e -> salida.add(new VariableDePlantilla(
-                    e.getKey(), VariableDePlantilla.TipoEnum.fromValue(e.getValue().asText()))));
+            nodo.properties()
+                    .forEach(e -> salida.add(new VariableDePlantilla(
+                            e.getKey(),
+                            VariableDePlantilla.TipoEnum.fromValue(e.getValue().asText()))));
             return salida;
         } catch (JsonProcessingException fueraDeForma) {
             throw new IllegalStateException("version_plantilla.variables fuera de forma", fueraDeForma);

@@ -44,7 +44,8 @@ class EstadoDeCanalesTest {
     @DisplayName("Adaptador real y ninguna fila activa: INACTIVO con la cuenta de inactivos")
     void inactivo() {
         var estados = EstadoDeCanales.de(
-                List.of(fila("CORREO_A", false, "CORREO"), fila("CORREO_B", false, "CORREO", "SMS")), Set.of(Canal.CORREO));
+                List.of(fila("CORREO_A", false, "CORREO"), fila("CORREO_B", false, "CORREO", "SMS")),
+                Set.of(Canal.CORREO));
 
         assertThat(de(estados, Canal.CORREO)).isEqualTo(new DeCanal(Canal.CORREO, Estado.INACTIVO, 0, 2));
         assertThat(de(estados, Canal.SMS).estado()).isEqualTo(Estado.SIMULADO);

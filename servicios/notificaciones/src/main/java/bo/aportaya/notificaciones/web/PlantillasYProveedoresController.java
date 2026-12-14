@@ -71,8 +71,8 @@ abstract class PlantillasYProveedoresController implements NotificacionesApi {
     public ResponseEntity<VersionPropuesta> proponerVersionDePlantilla(
             UUID idempotencyKey, UUID plantillaId, EntradaVersionDePlantilla e) {
         Traza.marcarCasoDeUso("CU-80", "proponer-version");
-        var propuesta = revision.proponerVersion(
-                plantillaId, MapeoDePlantillas.texto(e), idempotencyKey, sesion.actual());
+        var propuesta =
+                revision.proponerVersion(plantillaId, MapeoDePlantillas.texto(e), idempotencyKey, sesion.actual());
         return ResponseEntity.status(HttpStatus.CREATED).body(MapeoDePlantillas.propuesta(propuesta));
     }
 
@@ -110,7 +110,8 @@ abstract class PlantillasYProveedoresController implements NotificacionesApi {
         Traza.marcarCasoDeUso("CU-83", "estado-de-la-mensajeria");
         var e = estado.consultar(sesion.actual());
         return ResponseEntity.ok(new EstadoDeLaMensajeria(
-                e.despachoHabilitado(), e.canales().stream().map(MapeoDePlantillas::canal).toList()));
+                e.despachoHabilitado(),
+                e.canales().stream().map(MapeoDePlantillas::canal).toList()));
     }
 
     @Override

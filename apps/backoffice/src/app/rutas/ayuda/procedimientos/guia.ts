@@ -110,6 +110,7 @@ export function guiaDeProcedimientos(
  */
 export function anclaDeProcedimiento(url: string, guia: readonly ProcedimientoDeModulo[] = GUIA): string | null {
   if (url.split(/[?#]/)[0]!.startsWith(RUTA_DE_LA_GUIA)) return null
+  if (/^\/cumplimiento\/verificaciones(?:\/|$)/.test(url)) return 'proc-verificacion-identidad'
   const resuelta = resolverExplicacion(url.split('#')[0]!)
   if (!resuelta) return null
   const modulo = guia.find((m) => m.titulo === resuelta.modulo.modulo)

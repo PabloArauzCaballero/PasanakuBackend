@@ -110,7 +110,8 @@ class CatalogosOperativosEscrituraWebTest {
         mvc.perform(json(post(BASE), CREAR.replace("NUEVO_HECHO", "nuevo hecho"))
                         .with(Sesiones.como("OPERADOR", "CATALOGO_EDITAR")))
                 .andExpect(status().isBadRequest());
-        mvc.perform(json(post(BASE), CREAR.replace("Alta pedida", "no")).with(Sesiones.como("OPERADOR", "CATALOGO_EDITAR")))
+        mvc.perform(json(post(BASE), CREAR.replace("Alta pedida", "no"))
+                        .with(Sesiones.como("OPERADOR", "CATALOGO_EDITAR")))
                 .andExpect(status().isBadRequest());
         verifyNoInteractions(casoDeUso);
     }

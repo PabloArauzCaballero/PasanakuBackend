@@ -55,7 +55,13 @@ public class PlataformaDeMensajeriaRepositorio {
                         on conflict (codigo) do nothing
                         returning id, codigo, nombre, canales_soportados, activo, prioridad, salud_porcentaje
                         """,
-                        codigo, nombre, canales, urlBase, referenciaCredenciales, limitePorSegundo, prioridad))
+                        codigo,
+                        nombre,
+                        canales,
+                        urlBase,
+                        referenciaCredenciales,
+                        limitePorSegundo,
+                        prioridad))
                 .map(r -> new Proveedor(
                         r.get("id", UUID.class),
                         r.get("codigo", String.class),

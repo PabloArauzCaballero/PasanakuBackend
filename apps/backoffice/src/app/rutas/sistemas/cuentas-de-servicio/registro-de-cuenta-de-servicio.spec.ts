@@ -8,7 +8,7 @@ import { GATEWAY } from '../../../nucleo/gateway'
 import type { CandidataACuentaDeServicio } from '../dominio/gobierno-de-roles'
 import { GW_DE_PRUEBA as GW } from '../compartido/pruebas-http.apoyo'
 import { estabilizar, pulsar, texto } from '../compartido/pruebas.apoyo'
-import { EVIDENCIA_DE_PRUEBA, escribirCodigoDePrueba, verificarPasoDeSeguridad } from '../usuarios-internos/paso-de-seguridad.pruebas'
+import { EVIDENCIA_DE_PRUEBA, atenderDesafioAlAbrir, escribirCodigoDePrueba, verificarPasoDeSeguridad } from '../usuarios-internos/paso-de-seguridad.pruebas'
 import { RegistroDeCuentaDeServicio } from './registro-de-cuenta-de-servicio'
 
 const ENTREGAS: CandidataACuentaDeServicio = { usuarioId: '11111111-1111-4111-8111-111111111111', codigoPublico: 'SVCENTREGAS', rolCodigo: 'SERVICIO_ENTREGAS' }
@@ -32,7 +32,7 @@ describe('RegistroDeCuentaDeServicio · selector de candidatas (doble del gatewa
     TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection(), provideHttpClient(withInterceptors([erroresInterceptor])), provideHttpClientTesting(), { provide: GATEWAY, useValue: GW }] })
     http = TestBed.inject(HttpTestingController)
   })
-  afterEach(() => http.verify())
+  afterEach(() => { atenderDesafioAlAbrir(http, GW); http.verify() })
 
   async function montar(candidatas: CandidataACuentaDeServicio[] = CANDIDATAS) {
     const f = TestBed.createComponent(RegistroDeCuentaDeServicio)

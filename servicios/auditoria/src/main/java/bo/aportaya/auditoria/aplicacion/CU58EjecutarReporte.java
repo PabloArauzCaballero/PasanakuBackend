@@ -141,7 +141,8 @@ public class CU58EjecutarReporte {
 
             EjecutorDeConsulta.Resultado resultado;
             try {
-                resultado = ejecutor.correr(dsl, definicion.consultaBase(), definicion.esperados(), entrada.parametros());
+                resultado =
+                        ejecutor.correr(dsl, definicion.consultaBase(), definicion.esperados(), entrada.parametros());
             } catch (org.jooq.exception.DataAccessException fallo) {
                 if (!CONSULTA_CANCELADA.equals(fallo.sqlState())) {
                     // Not a timeout: a missing grant (42501), a table the role cannot see (42P01), a

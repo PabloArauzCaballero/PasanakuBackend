@@ -11,25 +11,24 @@ import { ExplicadorDeVista } from '../../../nucleo/explicador-de-vista'
 import { esPendiente, expedienteDe, tonoDelExpediente, vencimientoDe } from '../dominio/cu02-expedientes'
 import { estadoEnPalabras, explicacionDelEstado, fotosCompletas, fotosEnNumeros, vencimientoEnPalabras } from '../dominio/cu02-presentacion'
 import { textosVerificaciones } from './textos-verificaciones'
-import { VistaComoFunciona } from './vista-como-funciona'
 import { VistaDecisionDelExpediente } from './vista-decision-del-expediente'
 import { VistaFotosDelExpediente } from './vista-fotos-del-expediente'
 import { VistaResumenDelExpediente } from './vista-resumen-del-expediente'
 
-const VISTAS = ['resumen', 'fotos', 'decision', 'como-funciona'] as const
+const VISTAS = ['resumen', 'fotos', 'decision'] as const
 type Vista = (typeof VISTAS)[number]
 const T = textosVerificaciones.ficha
 
 /**
  * CU-02 · la ficha de un expediente de identidad: **una tarjeta a lo ancho con pestañas** (Resumen · Documento y
- * fotos · Decisión · Cómo funciona), con la pestaña en `?vista=` para que un enlace lleve al mismo lugar. Cabecera con
+ * fotos · Decisión), con la pestaña en `?vista=` para que un enlace lleve al mismo lugar. Cabecera con
  * el nombre, lo que significa su estado y tres insignias (estado, vigencia, fotos n de 5) que se leen sin entrar.
  * `verificacionId` llega del path (`withComponentInputBinding`).
  */
 @Component({
   selector: 'ap-ficha-de-expediente',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CabeceraDePagina, ChipEstado, EstadoDePantalla, EstadoVacio, Icono, Pestanas, RouterLink, VistaComoFunciona, VistaDecisionDelExpediente, VistaFotosDelExpediente, VistaResumenDelExpediente],
+  imports: [CabeceraDePagina, ChipEstado, EstadoDePantalla, EstadoVacio, Icono, Pestanas, RouterLink, VistaDecisionDelExpediente, VistaFotosDelExpediente, VistaResumenDelExpediente],
   template: `
     <section class="pantalla">
       <a class="volver" routerLink=".."><ap-icono nombre="flechaIzquierda" tamano="s4" />{{ t.volver }}</a>
@@ -46,7 +45,6 @@ const T = textosVerificaciones.ficha
               @switch (vista()) {
                 @case ('fotos') { <ap-vista-fotos-del-expediente [expediente]="e" /> }
                 @case ('decision') { <ap-vista-decision-del-expediente [expediente]="e" (resuelto)="remoto.recurso.reload()" /> }
-                @case ('como-funciona') { <ap-vista-como-funciona /> }
                 @default { <ap-vista-resumen-del-expediente [expediente]="e" /> }
               }
             </div>
@@ -98,7 +96,6 @@ export class FichaDeExpediente {
       { valor: 'resumen', texto: T.vistas.resumen },
       { valor: 'fotos', texto: T.vistas.fotos, cuenta: e?.fotos.length },
       { valor: 'decision', texto: e && esPendiente(e) ? T.vistas.decision + ' pendiente' : T.vistas.decision },
-      { valor: 'como-funciona', texto: T.vistas.comoFunciona },
     ]
   })
 

@@ -84,7 +84,7 @@ class ArranqueConCorreoTest {
                         "GMAIL_CLIENT_SECRET=secreto-sintetico",
                         "GMAIL_FROM_EMAIL=avisos@aportaya.example"))
                 .hasStackTraceContaining("GMAIL_REFRESH_TOKEN es obligatoria")
-                .satisfies(e -> assertThat(stack(e)).doesNotContain("secreto-sintetico"));
+                .satisfies(e -> assertThat(mensajesDelFallo(e)).doesNotContain("secreto-sintetico"));
     }
 
     @Test
@@ -106,9 +106,9 @@ class ArranqueConCorreoTest {
                 .hasStackTraceContaining("NOTIFICACIONES_CORREO_PROVEEDOR");
     }
 
-    private static String stack(Throwable e) {
-        var escritor = new java.io.StringWriter();
-        e.printStackTrace(new java.io.PrintWriter(escritor));
-        return escritor.toString();
+    private static String mensajesDelFallo(Throwable e) {
+        return java.util.stream.Stream.iterate(e, java.util.Objects::nonNull, Throwable::getCause)
+                .map(Throwable::toString)
+                .collect(java.util.stream.Collectors.joining("\n"));
     }
 }

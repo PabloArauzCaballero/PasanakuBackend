@@ -29,8 +29,8 @@ class CU83AltaYEstadoDeProveedoresTest extends BaseDeNotificaciones {
 
     private final DarDeAltaProveedorDeMensajeria alta =
             new DarDeAltaProveedorDeMensajeria(new Datos(dsl), new PlataformaDeMensajeriaRepositorio());
-    private final ContextoSesion operador =
-            ContextoSesion.de(UUID.randomUUID(), "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
+    private final ContextoSesion operador = ContextoSesion.de(
+            UUID.randomUUID(), "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
 
     @AfterEach
     void limpiar() {
@@ -56,7 +56,8 @@ class CU83AltaYEstadoDeProveedoresTest extends BaseDeNotificaciones {
     }
 
     @Test
-    @DisplayName("Dado un operador de plataforma · Cuando da de alta un proveedor de mensajería · Entonces la fila nace INACTIVA, con salud 100 y sin costo")
+    @DisplayName(
+            "Dado un operador de plataforma · Cuando da de alta un proveedor de mensajería · Entonces la fila nace INACTIVA, con salud 100 y sin costo")
     void alta() {
         String codigo = codigo();
 
@@ -67,12 +68,14 @@ class CU83AltaYEstadoDeProveedoresTest extends BaseDeNotificaciones {
         assertThat(creado.canales()).isEqualTo("CORREO,SMS");
         assertThat(creado.salud().toPlainString()).isEqualTo("100.00");
         assertThat(dslFixtura.fetchValue(
-                        "SELECT referencia_credenciales FROM notificaciones.proveedor_mensajeria WHERE codigo = ?", codigo))
+                        "SELECT referencia_credenciales FROM notificaciones.proveedor_mensajeria WHERE codigo = ?",
+                        codigo))
                 .isEqualTo("SECRETO_DE_PRUEBA");
     }
 
     @Test
-    @DisplayName("rechaza: un codigo repetido es AP-CU83-07 y no pisa la fila; un canal que no lleva proveedor es AP-CU83-08")
+    @DisplayName(
+            "rechaza: un codigo repetido es AP-CU83-07 y no pisa la fila; un canal que no lleva proveedor es AP-CU83-08")
     void rechazos() {
         String codigo = codigo();
         transaccion.execute(t -> alta.darDeAlta(datos(codigo, List.of("SMS")), operador));
@@ -89,7 +92,8 @@ class CU83AltaYEstadoDeProveedoresTest extends BaseDeNotificaciones {
     }
 
     @Test
-    @DisplayName("Dado el despachador apagado y el correo simulado · Cuando Mensajería consulta el estado · Entonces el despacho sale apagado, el correo SIMULADO y un canal sin proveedor SIN_CONFIGURAR")
+    @DisplayName(
+            "Dado el despachador apagado y el correo simulado · Cuando Mensajería consulta el estado · Entonces el despacho sale apagado, el correo SIMULADO y un canal sin proveedor SIN_CONFIGURAR")
     void estadoSimulado() {
         transaccion.execute(t -> alta.darDeAlta(datos(codigo(), List.of("CORREO")), operador));
 
@@ -101,7 +105,8 @@ class CU83AltaYEstadoDeProveedoresTest extends BaseDeNotificaciones {
     }
 
     @Test
-    @DisplayName("Dado el correo real conectado y su único proveedor inactivo · Cuando Mensajería consulta el estado · Entonces el correo sale INACTIVO")
+    @DisplayName(
+            "Dado el correo real conectado y su único proveedor inactivo · Cuando Mensajería consulta el estado · Entonces el correo sale INACTIVO")
     void estadoInactivo() {
         transaccion.execute(t -> alta.darDeAlta(datos(codigo(), List.of("CORREO")), operador));
 

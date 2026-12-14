@@ -32,18 +32,18 @@ public class ContenidoDelEnvio {
     }
 
     public Optional<Contenido> de(UUID envioId) {
-        ContextoSesion sistema = ContextoSesion.deSistema(PROCESO, new Traza(UUID.randomUUID().toString()));
+        ContextoSesion sistema =
+                ContextoSesion.deSistema(PROCESO, new Traza(UUID.randomUUID().toString()));
         return transaccion.execute(estado -> datos.conContexto(sistema, dsl -> dsl.select(
-                                DSL.field(DSL.name("v", "asunto"), String.class),
-                                DSL.field(DSL.name("e", "contenido_enviado"), String.class))
-                        .from(DSL.table(DSL.name("notificaciones", "envio_notificacion"))
-                                .as("e"))
-                        .join(DSL.table(DSL.name("notificaciones", "version_plantilla"))
-                                .as("v"))
-                        .on(DSL.field(DSL.name("v", "id"), UUID.class)
-                                .eq(DSL.field(DSL.name("e", "version_plantilla_id"), UUID.class)))
-                        .where(DSL.field(DSL.name("e", "id"), UUID.class).eq(envioId))
-                        .fetchOptional(fila -> new Contenido(fila.value1(), fila.value2()))));
+                        DSL.field(DSL.name("v", "asunto"), String.class),
+                        DSL.field(DSL.name("e", "contenido_enviado"), String.class))
+                .from(DSL.table(DSL.name("notificaciones", "envio_notificacion"))
+                        .as("e"))
+                .join(DSL.table(DSL.name("notificaciones", "version_plantilla")).as("v"))
+                .on(DSL.field(DSL.name("v", "id"), UUID.class)
+                        .eq(DSL.field(DSL.name("e", "version_plantilla_id"), UUID.class)))
+                .where(DSL.field(DSL.name("e", "id"), UUID.class).eq(envioId))
+                .fetchOptional(fila -> new Contenido(fila.value1(), fila.value2()))));
     }
 
     /** {@code asunto} may be null (a template version without subject). */

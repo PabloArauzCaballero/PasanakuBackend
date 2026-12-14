@@ -148,7 +148,8 @@ public class CorreoPorGmail {
             LOG.warn("Gmail rechazo el access token: HTTP 401");
             return new Resultado(false, null, CREDENCIAL_RECHAZADA);
         }
-        if (estado == 429 || (estado == 403 && cuerpo != null && cuerpo.contains("ateLimitExceeded"))
+        if (estado == 429
+                || (estado == 403 && cuerpo != null && cuerpo.contains("ateLimitExceeded"))
                 || (estado == 403 && cuerpo != null && cuerpo.contains("dailyLimitExceeded"))) {
             LOG.warn("Gmail limito el envio por cuota: HTTP {}", estado);
             return new Resultado(false, null, CUOTA_AGOTADA);
@@ -180,7 +181,8 @@ public class CorreoPorGmail {
     /** Deterministic per envio key, opaque (a hash: the key itself never travels in a header). */
     String idDelMensaje(String claveIdempotencia) {
         try {
-            byte[] huella = MessageDigest.getInstance("SHA-256").digest(claveIdempotencia.getBytes(StandardCharsets.UTF_8));
+            byte[] huella =
+                    MessageDigest.getInstance("SHA-256").digest(claveIdempotencia.getBytes(StandardCharsets.UTF_8));
             return "<" + HexFormat.of().formatHex(huella, 0, 20) + "@" + dominioDelRemitente + ">";
         } catch (NoSuchAlgorithmException imposible) {
             throw new IllegalStateException(imposible);
@@ -227,8 +229,7 @@ public class CorreoPorGmail {
 
     /** A plain address with no characters that could break the header block. */
     static boolean esDireccionSegura(String direccion) {
-        return direccion != null
-                && direccion.matches("[^\\s<>\"(),;:@\\\\]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}");
+        return direccion != null && direccion.matches("[^\\s<>\"(),;:@\\\\]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}");
     }
 
     private static String codificar(String valor) {

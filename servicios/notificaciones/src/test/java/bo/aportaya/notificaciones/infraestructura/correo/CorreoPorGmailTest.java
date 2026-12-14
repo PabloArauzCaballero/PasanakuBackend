@@ -48,6 +48,7 @@ class CorreoPorGmailTest {
     private final List<String> mensajes = new CopyOnWriteArrayList<>();
     /** Scripted answers of the send endpoint, in order; when empty it answers 200 with an id. */
     private final Deque<int[]> guion = new ConcurrentLinkedDeque<>();
+
     private final Deque<String> cuerposDelGuion = new ConcurrentLinkedDeque<>();
     private volatile int estadoDelToken = 200;
     private volatile long demoraDelEnvioMs = 0;
@@ -62,8 +63,11 @@ class CorreoPorGmailTest {
                 responder(e, estadoDelToken, "{\"error\":\"invalid_grant\"}");
                 return;
             }
-            responder(e, 200, "{\"access_token\":\"acceso-" + pedidosDeToken.get()
-                    + "\",\"expires_in\":3599,\"token_type\":\"Bearer\"}");
+            responder(
+                    e,
+                    200,
+                    "{\"access_token\":\"acceso-" + pedidosDeToken.get()
+                            + "\",\"expires_in\":3599,\"token_type\":\"Bearer\"}");
         });
         servidor.createContext("/gmail/v1/users/me/messages/send", e -> {
             autorizaciones.add(e.getRequestHeaders().getFirst("Authorization"));
@@ -98,8 +102,14 @@ class CorreoPorGmailTest {
     private CorreoPorGmail adaptador(Clock reloj) {
         String base = "http://127.0.0.1:" + servidor.getAddress().getPort();
         return new CorreoPorGmail(
-                base, base + "/token", "cliente-sintetico", "secreto-sintetico", "refresco-sintetico",
-                "avisos@aportaya.example", TIEMPO, reloj);
+                base,
+                base + "/token",
+                "cliente-sintetico",
+                "secreto-sintetico",
+                "refresco-sintetico",
+                "avisos@aportaya.example",
+                TIEMPO,
+                reloj);
     }
 
     private CorreoPorGmail adaptador() {
@@ -114,7 +124,8 @@ class CorreoPorGmailTest {
     // ------------------------------------------------------------------ correcto
 
     @Test
-    @DisplayName("correcto: refresh token → access token → messages.send con raw base64url RFC 2822; 200 → aceptado con el id")
+    @DisplayName(
+            "correcto: refresh token → access token → messages.send con raw base64url RFC 2822; 200 → aceptado con el id")
     void correcto() {
         Resultado r = adaptador().enviar(DESTINO, "Tu aporte", "Hola, tu aporte quedo registrado.", "clave-1");
 
@@ -280,7 +291,8 @@ class CorreoPorGmailTest {
     // ------------------------------------------------------------------ helpers
 
     private static String asunto(String mime) {
-        String linea = mime.lines().filter(l -> l.startsWith("Subject: ")).findFirst().orElseThrow();
+        String linea =
+                mime.lines().filter(l -> l.startsWith("Subject: ")).findFirst().orElseThrow();
         String b64 = linea.substring("Subject: =?UTF-8?B?".length(), linea.length() - 2);
         return new String(Base64.getDecoder().decode(b64), StandardCharsets.UTF_8);
     }
@@ -291,7 +303,10 @@ class CorreoPorGmailTest {
     }
 
     private static String idDelMensaje(String mime) {
-        return mime.lines().filter(l -> l.startsWith("Message-ID: ")).findFirst().orElseThrow();
+        return mime.lines()
+                .filter(l -> l.startsWith("Message-ID: "))
+                .findFirst()
+                .orElseThrow();
     }
 
     private static Map<String, String> formulario(String cuerpo) {

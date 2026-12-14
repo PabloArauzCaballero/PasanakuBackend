@@ -21,14 +21,15 @@ import org.springframework.stereotype.Component;
 public class RevisionDePlantillasRepositorio {
 
     public Optional<UUID> eventoPorTipo(DSLContext dsl, String tipo) {
-        return Optional.ofNullable(dsl.fetchOne("SELECT id FROM notificaciones.evento_notificable WHERE tipo = ?", tipo))
+        return Optional.ofNullable(
+                        dsl.fetchOne("SELECT id FROM notificaciones.evento_notificable WHERE tipo = ?", tipo))
                 .map(f -> f.get("id", UUID.class));
     }
 
     /** The plantilla, locked until the end of the transaction so two proposals cannot take the same number. */
     public Optional<String> canalBloqueando(DSLContext dsl, UUID plantillaId) {
-        return Optional.ofNullable(
-                        dsl.fetchOne("SELECT canal FROM notificaciones.plantilla_mensaje WHERE id = ? FOR UPDATE", plantillaId))
+        return Optional.ofNullable(dsl.fetchOne(
+                        "SELECT canal FROM notificaciones.plantilla_mensaje WHERE id = ? FOR UPDATE", plantillaId))
                 .map(f -> f.get("canal", String.class));
     }
 
@@ -49,7 +50,12 @@ public class RevisionDePlantillasRepositorio {
                         ON CONFLICT (codigo) DO NOTHING
                         RETURNING id
                         """,
-                        codigo, eventoId, canal, descripcion, categoria, estadoAprobacion))
+                        codigo,
+                        eventoId,
+                        canal,
+                        descripcion,
+                        categoria,
+                        estadoAprobacion))
                 .map(f -> f.get("id", UUID.class));
     }
 
@@ -90,7 +96,15 @@ public class RevisionDePlantillasRepositorio {
                         ON CONFLICT (clave_idempotencia) DO NOTHING
                         RETURNING plantilla_id, id, version, estado_revision
                         """,
-                        plantillaId, idioma, asunto, cuerpo, variablesJson, ahora, propuestaPor, clave, plantillaId,
+                        plantillaId,
+                        idioma,
+                        asunto,
+                        cuerpo,
+                        variablesJson,
+                        ahora,
+                        propuestaPor,
+                        clave,
+                        plantillaId,
                         idioma))
                 .map(RevisionDePlantillasRepositorio::propuesta);
     }
@@ -132,7 +146,11 @@ public class RevisionDePlantillasRepositorio {
                        vigente_desde = ?::timestamptz
                  WHERE id = ?::uuid AND estado_revision = 'PENDIENTE' AND propuesta_por IS DISTINCT FROM ?::uuid
                 """,
-                revisor, ahora, ahora, versionId, revisor);
+                revisor,
+                ahora,
+                ahora,
+                versionId,
+                revisor);
     }
 
     public int rechazar(DSLContext dsl, UUID versionId, UUID revisor, String motivo, OffsetDateTime ahora) {
@@ -143,7 +161,11 @@ public class RevisionDePlantillasRepositorio {
                        motivo_rechazo = ?
                  WHERE id = ?::uuid AND estado_revision = 'PENDIENTE' AND propuesta_por IS DISTINCT FROM ?::uuid
                 """,
-                revisor, ahora, motivo, versionId, revisor);
+                revisor,
+                ahora,
+                motivo,
+                versionId,
+                revisor);
     }
 
     /** The previous ruling version of the same language stops ruling when the approved one starts. */
@@ -154,7 +176,10 @@ public class RevisionDePlantillasRepositorio {
                  WHERE plantilla_id = ?::uuid AND idioma = ? AND id <> ?::uuid AND vigente_hasta IS NULL
                    AND (estado_revision IS NULL OR estado_revision = 'APROBADA')
                 """,
-                ahora, plantillaId, idioma, aprobada);
+                ahora,
+                plantillaId,
+                idioma,
+                aprobada);
     }
 
     /**
@@ -170,7 +195,9 @@ public class RevisionDePlantillasRepositorio {
                                     WHERE plantilla_id = ? AND id <> ?
                                       AND (estado_revision IS NULL OR estado_revision = 'APROBADA'))
                 """,
-                plantillaId, plantillaId, aprobada);
+                plantillaId,
+                plantillaId,
+                aprobada);
     }
 
     private static Propuesta propuesta(Record f) {

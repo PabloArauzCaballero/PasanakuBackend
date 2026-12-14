@@ -6,10 +6,10 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import bo.aportaya.notificaciones.aplicacion.PlantillaNoEncontrada;
 import bo.aportaya.notificaciones.aplicacion.RevisarPlantillas;
 import bo.aportaya.notificaciones.dominio.Canal;
+import bo.aportaya.notificaciones.dominio.RevisionDePlantilla.Propuesta;
 import bo.aportaya.notificaciones.dominio.TextoDePlantilla;
 import bo.aportaya.notificaciones.infraestructura.PlantillaRepositorio;
 import bo.aportaya.notificaciones.infraestructura.RevisionDePlantillasRepositorio;
-import bo.aportaya.notificaciones.dominio.RevisionDePlantilla.Propuesta;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
@@ -43,7 +43,8 @@ class CU80PlantillasConRevisionTest extends BaseDeNotificaciones {
     }
 
     private static ContextoSesion operador() {
-        return ContextoSesion.de(UUID.randomUUID(), "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
+        return ContextoSesion.de(
+                UUID.randomUUID(), "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
     }
 
     private static TextoDePlantilla texto(String cuerpo, String... variables) {
@@ -51,7 +52,9 @@ class CU80PlantillasConRevisionTest extends BaseDeNotificaciones {
                 "es-BO",
                 null,
                 cuerpo,
-                java.util.Arrays.stream(variables).map(v -> new TextoDePlantilla.Variable(v, "string")).toList());
+                java.util.Arrays.stream(variables)
+                        .map(v -> new TextoDePlantilla.Variable(v, "string"))
+                        .toList());
     }
 
     private String codigo() {
@@ -66,13 +69,15 @@ class CU80PlantillasConRevisionTest extends BaseDeNotificaciones {
 
     private String rige(String codigo) {
         return plantillas
-                .vigentePara(dsl, codigo, Canal.CORREO, "es", OffsetDateTime.now().plusSeconds(1))
+                .vigentePara(
+                        dsl, codigo, Canal.CORREO, "es", OffsetDateTime.now().plusSeconds(1))
                 .map(PlantillaRepositorio.Version::cuerpo)
                 .orElse("(ninguna)");
     }
 
     @Test
-    @DisplayName("Dado una plantilla nueva propuesta por un operador · Cuando otro operador aprueba su versión · Entonces la plantilla se activa y CU-80 usa ese texto, que mientras estaba PENDIENTE no se usaba")
+    @DisplayName(
+            "Dado una plantilla nueva propuesta por un operador · Cuando otro operador aprueba su versión · Entonces la plantilla se activa y CU-80 usa ese texto, que mientras estaba PENDIENTE no se usaba")
     void pendienteNoRige() {
         String tipo = "aviso.l11." + UUID.randomUUID().toString().substring(0, 6);
         fixtura.evento(tipo, "SOPORTE", false, "NORMAL");
@@ -105,18 +110,22 @@ class CU80PlantillasConRevisionTest extends BaseDeNotificaciones {
         assertThatThrownBy(() -> transaccion.execute(t -> revision.rechazar(p.versionId(), "no me gusta", autora)))
                 .extracting(e -> ((ErrorDeNegocio) e).codigo().valor())
                 .isEqualTo("AP-CU80-10");
-        assertThat(transaccion.execute(t -> revision.ver(p.versionId(), revisor)).estadoRevision())
+        assertThat(transaccion
+                        .execute(t -> revision.ver(p.versionId(), revisor))
+                        .estadoRevision())
                 .isEqualTo("PENDIENTE");
     }
 
     @Test
-    @DisplayName("Dado una plantilla vigente con una versión nueva PENDIENTE · Cuando otro operador la aprueba · Entonces la nueva rige y la anterior queda cerrada")
+    @DisplayName(
+            "Dado una plantilla vigente con una versión nueva PENDIENTE · Cuando otro operador la aprueba · Entonces la nueva rige y la anterior queda cerrada")
     void editarYAprobar() {
-        UUID evento = fixtura.evento("aviso.l11.e" + UUID.randomUUID().toString().substring(0, 5), "SOPORTE", false, "NORMAL");
+        UUID evento = fixtura.evento(
+                "aviso.l11.e" + UUID.randomUUID().toString().substring(0, 5), "SOPORTE", false, "NORMAL");
         String codigo = codigo();
         UUID v1 = fixtura.plantilla(codigo, evento, "CORREO", "Texto viejo");
-        UUID plantilla = (UUID) dslFixtura.fetchValue(
-                "SELECT plantilla_id FROM notificaciones.version_plantilla WHERE id = ?", v1);
+        UUID plantilla = (UUID)
+                dslFixtura.fetchValue("SELECT plantilla_id FROM notificaciones.version_plantilla WHERE id = ?", v1);
 
         Propuesta v2 = transaccion.execute(
                 t -> revision.proponerVersion(plantilla, texto("Texto nuevo {{x}}", "x"), UUID.randomUUID(), autora));
@@ -132,15 +141,17 @@ class CU80PlantillasConRevisionTest extends BaseDeNotificaciones {
     }
 
     @Test
-    @DisplayName("Dado una versión nueva PENDIENTE · Cuando otro operador la rechaza con motivo · Entonces queda RECHAZADA con su motivo y la vigente sigue rigiendo")
+    @DisplayName(
+            "Dado una versión nueva PENDIENTE · Cuando otro operador la rechaza con motivo · Entonces queda RECHAZADA con su motivo y la vigente sigue rigiendo")
     void rechazar() {
-        UUID evento = fixtura.evento("aviso.l11.r" + UUID.randomUUID().toString().substring(0, 5), "SOPORTE", false, "NORMAL");
+        UUID evento = fixtura.evento(
+                "aviso.l11.r" + UUID.randomUUID().toString().substring(0, 5), "SOPORTE", false, "NORMAL");
         String codigo = codigo();
         UUID v1 = fixtura.plantilla(codigo, evento, "CORREO", "Texto viejo");
-        UUID plantilla = (UUID) dslFixtura.fetchValue(
-                "SELECT plantilla_id FROM notificaciones.version_plantilla WHERE id = ?", v1);
-        Propuesta v2 = transaccion.execute(
-                t -> revision.proponerVersion(plantilla, texto("Otro"), UUID.randomUUID(), autora));
+        UUID plantilla = (UUID)
+                dslFixtura.fetchValue("SELECT plantilla_id FROM notificaciones.version_plantilla WHERE id = ?", v1);
+        Propuesta v2 =
+                transaccion.execute(t -> revision.proponerVersion(plantilla, texto("Otro"), UUID.randomUUID(), autora));
 
         var rechazada = transaccion.execute(t -> revision.rechazar(v2.versionId(), "  Falta el monto  ", revisor));
 
@@ -165,7 +176,8 @@ class CU80PlantillasConRevisionTest extends BaseDeNotificaciones {
 
         assertThat(segunda.versionId()).isEqualTo(primera.versionId());
         assertThat(dslFixtura.fetchValue(
-                        "SELECT count(*) FROM notificaciones.version_plantilla WHERE plantilla_id = ?", primera.plantillaId()))
+                        "SELECT count(*) FROM notificaciones.version_plantilla WHERE plantilla_id = ?",
+                        primera.plantillaId()))
                 .isEqualTo(1L);
         assertThatThrownBy(() -> proponer(codigo, tipo, UUID.randomUUID()))
                 .extracting(e -> ((ErrorDeNegocio) e).codigo().valor())
@@ -173,7 +185,8 @@ class CU80PlantillasConRevisionTest extends BaseDeNotificaciones {
     }
 
     @Test
-    @DisplayName("rechaza: evento inexistente (AP-CU80-09), variables que no coinciden (AP-CU80-12) y plantilla inexistente (404)")
+    @DisplayName(
+            "rechaza: evento inexistente (AP-CU80-09), variables que no coinciden (AP-CU80-12) y plantilla inexistente (404)")
     void rechazosDeEntrada() {
         assertThatThrownBy(() -> proponer(codigo(), "no.existe", UUID.randomUUID()))
                 .extracting(e -> ((ErrorDeNegocio) e).codigo().valor())
@@ -182,20 +195,23 @@ class CU80PlantillasConRevisionTest extends BaseDeNotificaciones {
                         UUID.randomUUID(), texto("Hola {{nombre}}", "otra"), UUID.randomUUID(), autora)))
                 .extracting(e -> ((ErrorDeNegocio) e).codigo().valor())
                 .isEqualTo("AP-CU80-12");
-        assertThatThrownBy(() -> transaccion.execute(t -> revision.proponerVersion(
-                        UUID.randomUUID(), texto("Hola"), UUID.randomUUID(), autora)))
+        assertThatThrownBy(() -> transaccion.execute(
+                        t -> revision.proponerVersion(UUID.randomUUID(), texto("Hola"), UUID.randomUUID(), autora)))
                 .isInstanceOf(PlantillaNoEncontrada.class);
     }
 
     @Test
-    @DisplayName("concurrencia: dos revisores aprueban a la vez; uno gana, el otro recibe AP-CU80-11, y queda una sola aprobacion")
+    @DisplayName(
+            "concurrencia: dos revisores aprueban a la vez; uno gana, el otro recibe AP-CU80-11, y queda una sola aprobacion")
     void dosAprobacionesSimultaneas() throws Exception {
         String tipo = "aviso.l11." + UUID.randomUUID().toString().substring(0, 6);
         fixtura.evento(tipo, "SOPORTE", false, "NORMAL");
         Propuesta p = proponer(codigo(), tipo, UUID.randomUUID());
         Callable<String> aprobar = () -> {
             try {
-                return transaccion.execute(t -> revision.aprobar(p.versionId(), operador())).estadoRevision();
+                return transaccion
+                        .execute(t -> revision.aprobar(p.versionId(), operador()))
+                        .estadoRevision();
             } catch (ErrorDeNegocio e) {
                 return e.codigo().valor();
             }

@@ -76,28 +76,37 @@ public class GestionarCatalogosOperativos {
     @Transactional(readOnly = true)
     public Optional<List<ElementoCatalogoOperativo>> listarElementos(
             String codigo, Boolean activo, String termino, ContextoSesion ctx) {
-        return datos.conContexto(ctx, dsl -> repositorio.idDeCatalogo(dsl, codigo)
+        return datos.conContexto(ctx, dsl -> repositorio
+                .idDeCatalogo(dsl, codigo)
                 .map(id -> repositorio.listarElementos(dsl, id, codigo, activo, termino)));
     }
 
     @Transactional
-    public Optional<ElementoCatalogoOperativo> crear(String codigo, CamposDeElementoCatalogo campos, String motivo, ContextoSesion ctx) {
+    public Optional<ElementoCatalogoOperativo> crear(
+            String codigo, CamposDeElementoCatalogo campos, String motivo, ContextoSesion ctx) {
         OffsetDateTime ahora = ahora();
-        return datos.conContexto(ctx, dsl -> repositorio.idDeCatalogo(dsl, codigo).map(catalogoId -> {
-            UUID id = repositorio.insertar(dsl, catalogoId, campos, ctx.usuarioId(), ahora)
-                    .orElseThrow(() -> new ConflictoDeEstado(
-                            CODIGO_REPETIDO,
-                            "Ese código ya existe en el catálogo. Usá otro código.",
-                            Map.of("campo", "codigo")));
-            Fila nueva = releer(dsl, catalogoId, codigo, id.toString());
-            auditar(dsl, ctx, nueva, "CREACION", null, nueva.elemento(), motivo, ahora);
-            return nueva.elemento();
-        }));
+        return datos.conContexto(
+                ctx, dsl -> repositorio.idDeCatalogo(dsl, codigo).map(catalogoId -> {
+                    UUID id = repositorio
+                            .insertar(dsl, catalogoId, campos, ctx.usuarioId(), ahora)
+                            .orElseThrow(() -> new ConflictoDeEstado(
+                                    CODIGO_REPETIDO,
+                                    "Ese código ya existe en el catálogo. Usá otro código.",
+                                    Map.of("campo", "codigo")));
+                    Fila nueva = releer(dsl, catalogoId, codigo, id.toString());
+                    auditar(dsl, ctx, nueva, "CREACION", null, nueva.elemento(), motivo, ahora);
+                    return nueva.elemento();
+                }));
     }
 
     @Transactional
     public Optional<ElementoCatalogoOperativo> editar(
-            String codigo, String clave, CamposDeElementoCatalogo campos, int version, String motivo, ContextoSesion ctx) {
+            String codigo,
+            String clave,
+            CamposDeElementoCatalogo campos,
+            int version,
+            String motivo,
+            ContextoSesion ctx) {
         return mutar(codigo, clave, motivo, ctx, "ACTUALIZACION", (dsl, fila, ahora) -> {
             if (!repositorio.editar(dsl, fila.id(), campos, version, ctx.usuarioId(), ahora)) {
                 throw new ConflictoDeEstado(
@@ -131,7 +140,8 @@ public class GestionarCatalogosOperativos {
     private Optional<ElementoCatalogoOperativo> mutar(
             String codigo, String clave, String motivo, ContextoSesion ctx, String accion, Escritura escritura) {
         OffsetDateTime ahora = ahora();
-        return datos.conContexto(ctx, dsl -> repositorio.idDeCatalogo(dsl, codigo)
+        return datos.conContexto(ctx, dsl -> repositorio
+                .idDeCatalogo(dsl, codigo)
                 .flatMap(catalogoId -> repositorio.buscar(dsl, catalogoId, codigo, clave))
                 .map(antes -> {
                     if (repositorio.estaDadoDeBaja(dsl, antes.id())) throw dadoDeBaja();

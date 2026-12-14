@@ -1,6 +1,5 @@
 package bo.aportaya.notificaciones.infraestructura.correo;
 
-import bo.aportaya.notificaciones.aplicacion.CU83DespacharLote.AdaptadorMensajeria;
 import bo.aportaya.notificaciones.infraestructura.simulado.MensajeriaSimulada;
 import bo.aportaya.plataforma.datos.Datos;
 import java.time.Clock;

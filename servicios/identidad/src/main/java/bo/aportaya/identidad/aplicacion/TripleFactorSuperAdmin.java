@@ -19,35 +19,45 @@ final class TripleFactorSuperAdmin {
         this.correos = correos;
     }
 
-    Optional<ResultadoDeAutenticacion> verificar(DSLContext dsl, UUID usuario, EntradaAutenticacion entrada,
-            Optional<String> enrolado, boolean confiable) {
+    Optional<ResultadoDeAutenticacion> verificar(
+            DSLContext dsl, UUID usuario, EntradaAutenticacion entrada, Optional<String> enrolado, boolean confiable) {
         if (enrolado.filter("TOTP"::equals).isEmpty()) {
-            return Optional.of(ResultadoDeAutenticacion.rechazado(CodigoError.de(4, 6),
-                    "Tu cuenta requiere un autenticador confirmado antes de ingresar."));
+            return Optional.of(ResultadoDeAutenticacion.rechazado(
+                    CodigoError.de(4, 6), "Tu cuenta requiere un autenticador confirmado antes de ingresar."));
         }
         var correo = correos.correoVerificadoDe(dsl, usuario);
         if (correo.isEmpty()) {
-            return Optional.of(ResultadoDeAutenticacion.rechazado(CodigoError.de(4, 7),
-                    "Tu cuenta requiere un correo verificado para ingresar."));
+            return Optional.of(ResultadoDeAutenticacion.rechazado(
+                    CodigoError.de(4, 7), "Tu cuenta requiere un correo verificado para ingresar."));
         }
         if (entrada.codigoCorreo().isEmpty()) {
             desafio.emitir(usuario, "CORREO", correo.get());
             if (!desafio.entregaPorCorreoConfirmada(usuario)) {
-                return Optional.of(ResultadoDeAutenticacion.rechazado(CodigoError.de(4, 4),
-                        "No pudimos enviar el codigo. Volve a intentarlo."));
+                return Optional.of(ResultadoDeAutenticacion.rechazado(
+                        CodigoError.de(4, 4), "No pudimos enviar el codigo. Volve a intentarlo."));
             }
-            return Optional.of(new ResultadoDeAutenticacion(false, Optional.empty(), Optional.empty(),
-                    Optional.empty(), true, confiable, false, Optional.of(CodigoError.de(4, 13)),
+            return Optional.of(new ResultadoDeAutenticacion(
+                    false,
+                    Optional.empty(),
+                    Optional.empty(),
+                    Optional.empty(),
+                    true,
+                    confiable,
+                    false,
+                    Optional.of(CodigoError.de(4, 13)),
                     "Te enviamos un codigo al correo. Confirma ese codigo y el de tu autenticador para entrar."));
         }
         if (entrada.factorPresentado().isEmpty()) {
-            return Optional.of(ResultadoDeAutenticacion.rechazado(CodigoError.de(4, 13),
-                    "Completa el codigo del correo y el de tu autenticador."));
+            return Optional.of(ResultadoDeAutenticacion.rechazado(
+                    CodigoError.de(4, 13), "Completa el codigo del correo y el de tu autenticador."));
         }
         // Consume the email code first. A failed TOTP never leaves a reusable email challenge behind.
-        boolean correoValido = desafio.validar(usuario, "CORREO", entrada.codigoCorreo().get());
-        if (!correoValido || !desafio.validar(usuario, "TOTP", entrada.factorPresentado().get())) {
-            return Optional.of(ResultadoDeAutenticacion.rechazado(CodigoError.de(4, 4),
+        boolean correoValido =
+                desafio.validar(usuario, "CORREO", entrada.codigoCorreo().get());
+        if (!correoValido
+                || !desafio.validar(usuario, "TOTP", entrada.factorPresentado().get())) {
+            return Optional.of(ResultadoDeAutenticacion.rechazado(
+                    CodigoError.de(4, 4),
                     "Los codigos no son validos o vencieron. Solicita otro codigo por correo y volve a intentarlo."));
         }
         return Optional.empty();

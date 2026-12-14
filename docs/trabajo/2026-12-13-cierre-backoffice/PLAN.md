@@ -62,3 +62,9 @@ DoD: reporte versionado y resultados enlazados.
 - Se agregaron al alcance las correcciones de tokens CSS del resultado integrado, la aserción semántica del menú de usuario y el gate de catálogo de servicios que L7 dejó pendiente.
 - Triple factor: campo opcional codigoCorreo en EntradaAutenticacion, obligatorio por servidor únicamente para una asignación vigente SUPER_ADMIN. Sin TOTP confirmado o correo verificado falla cerrado; el código de correo se consume antes de comprobar TOTP y no se emite sesión parcial. Debe verificarse con unitarios, integración real y UI.
 - Build local falló por red del espejo Google de Maven, no por compilación. Configuración temporal externa al repo excluye ese espejo para esta Mac y conserva Maven Central. Un worker, heap 1536 MiB.
+
+- Gates del CI detectaron documentación con 382 tablas frente a 384 reales, cuatro patrones de seguridad en pruebas nuevas de L3/L11/L12 y Postman desfasado. Se incorporan como reparaciones necesarias, sin desactivar comprobaciones.
+- Guía: las seis explicaciones de identidad se trasladan a Ayuda (con fuentes intactas); enlaces antiguos caen en Resumen. Tutoriales obtiene un enlace configurable a la guía, solo configurado por el backoffice.
+- Código muerto: se retira el step-up anterior de un solo paso; sus pruebas ahora ejercitan DesafioEnCurso conservando validaciones de atadura.
+- PostgreSQL efímero propio en 127.0.0.1:55438, 32 MiB de buffers y max_locks_per_transaction=1024 para aplicar las 384 tablas en una transacción. Se detendrá al cerrar. Docker no está iniciado.
+- Regresión inicial: 1896/1921 pruebas pasan; faltaban contratos JSON y respuestas a desafíos nuevos en pruebas de cuentas de servicio. Se regeneran contratos y se atienden los desafíos esperados, sin omitir pruebas.

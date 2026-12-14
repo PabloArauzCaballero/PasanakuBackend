@@ -133,7 +133,8 @@ class CatalogosOperativosControllerWebTest {
         e.setActualizadoEn(FECHA);
         e.setActualizadoPor("SISTEMA");
 
-        when(casoDeUso.listarElementos(eq("HECHOS_GENERADORES"), any(), any(), any())).thenReturn(Optional.of(List.of(e)));
+        when(casoDeUso.listarElementos(eq("HECHOS_GENERADORES"), any(), any(), any()))
+                .thenReturn(Optional.of(List.of(e)));
 
         mvc.perform(get("/auditoria/catalogos/HECHOS_GENERADORES/elementos")
                         .with(Sesiones.como("AUDITOR", "AUDITORIA_LEER")))

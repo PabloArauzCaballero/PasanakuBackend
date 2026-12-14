@@ -59,7 +59,11 @@ class UrlDelBackofficeTest {
     @DisplayName("invalido: localhost, 127.x, [::1] o *.localhost fuera de local NO arranca (tambien sin perfil)")
     void localhostFueraDeLocal() {
         for (String valor : new String[] {
-            "http://localhost:4200", "https://127.0.0.1", "http://[::1]:4200/", "https://app.localhost", "http://u@localhost"
+            "http://localhost:4200",
+            "https://127.0.0.1",
+            "http://[::1]:4200/",
+            "https://app.localhost",
+            "http://u@localhost"
         }) {
             for (String[] perfiles : new String[][] {PRODUCCION, SIN_PERFIL, {"local", "production"}}) {
                 assertThatThrownBy(() -> EmisorDeInvitaciones.validarUrlDelBackoffice(perfiles, valor))

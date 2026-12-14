@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core'
 import { bloquesDeTexto } from '@aportaya/ui/seccion-clave-valor/seccion-clave-valor'
-import { COMO_FUNCIONA } from './textos-como-funciona'
+import { COMO_FUNCIONA } from './verificacion-de-identidad'
 
 /**
  * La pestaña «Cómo funciona» de la ficha: el negocio y el sistema detrás de un expediente de identidad, en secciones
@@ -8,7 +8,7 @@ import { COMO_FUNCIONA } from './textos-como-funciona'
  * servidor y qué dato personal se ve y cuál no. El índice de arriba salta a cada sección.
  */
 @Component({
-  selector: 'ap-vista-como-funciona',
+  selector: 'ap-procedimiento-verificacion',
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <nav aria-label="Secciones de cómo funciona">
@@ -18,7 +18,7 @@ import { COMO_FUNCIONA } from './textos-como-funciona'
     </nav>
     @for (s of secciones; track s.id) {
       <section [id]="'como-' + s.id" [attr.aria-labelledby]="'titulo-como-' + s.id" tabindex="-1">
-        <h2 [id]="'titulo-como-' + s.id">{{ s.titulo }}</h2>
+        <h4 [id]="'titulo-como-' + s.id">{{ s.titulo }}</h4>
         @for (b of bloques(s.cuerpo); track $index) {
           @switch (b.tipo) {
             @case ('lista') { <ul>@for (x of b.items; track $index) { <li>{{ x }}</li> }</ul> }
@@ -38,13 +38,13 @@ import { COMO_FUNCIONA } from './textos-como-funciona'
     .indice a:hover { background: var(--brand-bg); }
     a:focus-visible, section:focus-visible { outline: var(--borde-foco) solid var(--g300); outline-offset: var(--borde-desfase); }
     section { display: grid; gap: var(--s2); align-content: start; padding: var(--s4); border: var(--borde-fino) solid var(--border); border-radius: var(--r-md); background: var(--surface); }
-    h2 { margin: 0; font: var(--t-cuerpo-fuerte); color: var(--text); }
+    h4 { margin: 0; font: var(--t-cuerpo-fuerte); color: var(--text); }
     p, ul, ol { margin: 0; font: var(--t-cuerpo-chico); color: var(--text-2); }
     ul, ol { display: grid; gap: var(--s1); padding-left: var(--s4); }
     .fuente { color: var(--text-3); font-style: italic; }
   `,
 })
-export class VistaComoFunciona {
+export class ProcedimientoVerificacion {
   protected readonly secciones = COMO_FUNCIONA
   protected readonly bloques = bloquesDeTexto
 

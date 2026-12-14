@@ -28,7 +28,9 @@ class TextoDePlantillaTest {
     @DisplayName("Asunto y cuerpo con sus variables declaradas: valida y guarda la forma de las semillas, ordenada")
     void coincide() {
         var texto = TextoDePlantilla.de(
-                "es-BO", "Pago {{monto}}", "Hola {{nombre}}, vence el {{fecha}}",
+                "es-BO",
+                "Pago {{monto}}",
+                "Hola {{nombre}}, vence el {{fecha}}",
                 List.of(v("nombre", "string"), v("monto", "money"), v("fecha", "date")));
 
         texto.validar();
@@ -51,12 +53,13 @@ class TextoDePlantillaTest {
     @Test
     @DisplayName("Una marca sin declarar, una declarada sin usar o una repetida: AP-CU80-12")
     void inconsistentes() {
-        assertThat(codigo(() -> TextoDePlantilla.de("es", null, "Hola {{nombre}}", List.of()).validar()))
+        assertThat(codigo(() -> TextoDePlantilla.de("es", null, "Hola {{nombre}}", List.of())
+                        .validar()))
                 .isEqualTo("AP-CU80-12");
-        assertThat(codigo(() -> TextoDePlantilla.de("es", null, "Hola", List.of(v("x", "string"))).validar()))
+        assertThat(codigo(() -> TextoDePlantilla.de("es", null, "Hola", List.of(v("x", "string")))
+                        .validar()))
                 .isEqualTo("AP-CU80-12");
-        assertThat(codigo(() -> TextoDePlantilla.de(
-                        "es", null, "{{x}}", List.of(v("x", "string"), v("x", "number")))))
+        assertThat(codigo(() -> TextoDePlantilla.de("es", null, "{{x}}", List.of(v("x", "string"), v("x", "number")))))
                 .isEqualTo("AP-CU80-12");
     }
 

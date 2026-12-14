@@ -3,6 +3,7 @@ import { ActivatedRoute } from '@angular/router'
 import { CabeceraDePagina } from '@aportaya/ui/cabecera-de-pagina/cabecera-de-pagina'
 import { modulosExplicaciones } from '../../../nucleo/explicaciones'
 import { CATALOGO_DE_TUTORIALES } from '../catalogo/catalogo'
+import { ProcedimientoVerificacion } from './procedimiento-verificacion'
 import { guiaDeProcedimientos } from './guia'
 
 /**
@@ -13,7 +14,7 @@ import { guiaDeProcedimientos } from './guia'
 @Component({
   selector: 'ap-pantalla-guia-de-procedimientos',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CabeceraDePagina],
+  imports: [CabeceraDePagina, ProcedimientoVerificacion],
   template: `
     <ap-cabecera-de-pagina eyebrow="Ayuda" titulo="Guía de procedimientos" descripcion="Para qué sirve cada módulo y cada pantalla, sus procedimientos paso a paso y cómo funciona por dentro. Cada pantalla enlaza a su sección con «Ver procedimiento»." />
     <nav class="indice" aria-label="Módulos de la guía">
@@ -28,6 +29,12 @@ import { guiaDeProcedimientos } from './guia'
           <dt>Para qué sirve</dt><dd>{{ m.negocio }}</dd>
           <dt>Cómo funciona</dt><dd>{{ m.sistemas }}</dd>
         </dl>
+        @if (m.titulo === 'Cumplimiento') {
+          <article id="proc-verificacion-identidad" aria-labelledby="t-verificacion-identidad" tabindex="-1">
+            <h3 id="t-verificacion-identidad">Verificación de identidad</h3>
+            <ap-procedimiento-verificacion />
+          </article>
+        }
         @for (t of m.pasoAPaso; track t.id) {
           <article class="paso-a-paso" [id]="t.id" [attr.aria-labelledby]="'t-' + t.id" tabindex="-1">
             <h3 [id]="'t-' + t.id">Paso a paso: {{ t.titulo }}</h3>

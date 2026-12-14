@@ -39,14 +39,17 @@ class CatalogosOperativosEscrituraRepositorioTest extends BaseDeAuditoria {
     }
 
     private ElementoCatalogoOperativo crear(String codigo) {
-        return transaccion.execute(s -> catalogos.crear(prueba, campos(codigo, "Nuevo", 3), "Alta de prueba", contexto()))
+        return transaccion
+                .execute(s -> catalogos.crear(prueba, campos(codigo, "Nuevo", 3), "Alta de prueba", contexto()))
                 .orElseThrow();
     }
 
     private List<ElementoCatalogoOperativo> vivos() {
         // A fresh instance each time: what is listed comes from the database.
         var nuevo = FixturaDeCatalogosOperativos.casoDeUso(dsl);
-        return transaccion.execute(s -> nuevo.listarElementos(prueba, null, null, contexto())).orElseThrow();
+        return transaccion
+                .execute(s -> nuevo.listarElementos(prueba, null, null, contexto()))
+                .orElseThrow();
     }
 
     private List<EventoBitacora> eventos(String accion) {
@@ -63,9 +66,14 @@ class CatalogosOperativosEscrituraRepositorioTest extends BaseDeAuditoria {
         assertThat(e.getId()).hasSize(36);
         assertThat(e.getVersion()).isZero();
         assertThat(e.getActivo()).isTrue();
-        assertThat(vivos()).extracting(ElementoCatalogoOperativo::getCodigo).containsExactly("ELEM_1", "ELEM_2", "NUEVO_1");
-        EventoBitacora ev = eventos("CREACION").stream().filter(x -> "Alta de prueba".equals(x.getMotivo()))
-                .filter(x -> "NUEVO_1".equals(((Map<?, ?>) x.getValorNuevo()).get("codigo"))).findFirst().orElseThrow();
+        assertThat(vivos())
+                .extracting(ElementoCatalogoOperativo::getCodigo)
+                .containsExactly("ELEM_1", "ELEM_2", "NUEVO_1");
+        EventoBitacora ev = eventos("CREACION").stream()
+                .filter(x -> "Alta de prueba".equals(x.getMotivo()))
+                .filter(x -> "NUEVO_1".equals(((Map<?, ?>) x.getValorNuevo()).get("codigo")))
+                .findFirst()
+                .orElseThrow();
         assertThat(ev.getValorAnterior()).isNull();
     }
 
@@ -84,8 +92,9 @@ class CatalogosOperativosEscrituraRepositorioTest extends BaseDeAuditoria {
     @Test
     @DisplayName("editar · con la version leida cambia nombre y orden, sube la version y audita antes y despues")
     void editarConVersion() {
-        ElementoCatalogoOperativo e = transaccion.execute(s ->
-                catalogos.editar(prueba, "a-1", campos(null, "Renombrado", 9), 0, "Correccion de nombre", contexto()))
+        ElementoCatalogoOperativo e = transaccion
+                .execute(s -> catalogos.editar(
+                        prueba, "a-1", campos(null, "Renombrado", 9), 0, "Correccion de nombre", contexto()))
                 .orElseThrow();
 
         assertThat(e.getNombre()).isEqualTo("Renombrado");
@@ -93,7 +102,9 @@ class CatalogosOperativosEscrituraRepositorioTest extends BaseDeAuditoria {
         assertThat(e.getCodigo()).isEqualTo("ELEM_1");
         assertThat(e.getVersion()).isEqualTo(1);
         EventoBitacora ev = eventos("ACTUALIZACION").stream()
-                .filter(x -> "Correccion de nombre".equals(x.getMotivo())).findFirst().orElseThrow();
+                .filter(x -> "Correccion de nombre".equals(x.getMotivo()))
+                .findFirst()
+                .orElseThrow();
         assertThat(((Map<?, ?>) ev.getValorAnterior()).get("nombre")).isEqualTo("Elemento 1");
         assertThat(((Map<?, ?>) ev.getValorNuevo()).get("nombre")).isEqualTo("Renombrado");
     }
@@ -101,13 +112,16 @@ class CatalogosOperativosEscrituraRepositorioTest extends BaseDeAuditoria {
     @Test
     @DisplayName("editar · con una version vieja es 409 AP-CU130-12 y no cambia nada")
     void editarVersionVieja() {
-        transaccion.execute(s -> catalogos.editar(prueba, "a-1", campos(null, "Primero", 1), 0, "Primer cambio", contexto()));
+        transaccion.execute(
+                s -> catalogos.editar(prueba, "a-1", campos(null, "Primero", 1), 0, "Primer cambio", contexto()));
 
         assertThatThrownBy(() -> transaccion.execute(s ->
                         catalogos.editar(prueba, "a-1", campos(null, "Segundo", 1), 0, "Cambio pisado", contexto())))
                 .isInstanceOf(ConflictoDeEstado.class)
                 .hasFieldOrPropertyWithValue("codigo", GestionarCatalogosOperativos.VERSION_VIEJA);
-        assertThat(vivos()).filteredOn(x -> x.getId().equals("a-1")).extracting(ElementoCatalogoOperativo::getNombre)
+        assertThat(vivos())
+                .filteredOn(x -> x.getId().equals("a-1"))
+                .extracting(ElementoCatalogoOperativo::getNombre)
                 .containsExactly("Primero");
         assertThat(eventos("ACTUALIZACION")).noneMatch(x -> "Cambio pisado".equals(x.getMotivo()));
     }
@@ -115,16 +129,24 @@ class CatalogosOperativosEscrituraRepositorioTest extends BaseDeAuditoria {
     @Test
     @DisplayName("baja · sale del listado y del conteo, audita ELIMINACION_LOGICA y la fila sigue en la base")
     void bajaLogica() {
-        transaccion.execute(s -> catalogos.darDeBaja(prueba, "a-2", "Ya no se usa", contexto())).orElseThrow();
+        transaccion
+                .execute(s -> catalogos.darDeBaja(prueba, "a-2", "Ya no se usa", contexto()))
+                .orElseThrow();
 
         assertThat(vivos()).extracting(ElementoCatalogoOperativo::getId).containsExactly("a-1");
-        assertThat(opt(() -> catalogos.consultarCatalogo(prueba, contexto())).orElseThrow()
-                .getTotalElementos()).isEqualTo(1);
+        assertThat(opt(() -> catalogos.consultarCatalogo(prueba, contexto()))
+                        .orElseThrow()
+                        .getTotalElementos())
+                .isEqualTo(1);
         assertThat(eventos("ELIMINACION_LOGICA")).anyMatch(x -> "Ya no se usa".equals(x.getMotivo()));
-        Number filas = dslFixtura.fetchOne(
-                "SELECT count(*) FROM auditoria.elemento_catalogo_operativo e JOIN auditoria.catalogo_operativo c"
-                        + " ON c.id = e.catalogo_operativo_id WHERE c.codigo = ? AND e.dado_de_baja_en IS NOT NULL",
-                prueba).get(0, Number.class);
+        Number filas = dslFixtura
+                .fetchOne(
+                        """
+                SELECT count(*) FROM auditoria.elemento_catalogo_operativo e JOIN auditoria.catalogo_operativo c
+                ON c.id = e.catalogo_operativo_id WHERE c.codigo = ? AND e.dado_de_baja_en IS NOT NULL
+                """,
+                        prueba)
+                .get(0, Number.class);
         assertThat(filas.intValue()).isEqualTo(1);
     }
 
@@ -135,7 +157,8 @@ class CatalogosOperativosEscrituraRepositorioTest extends BaseDeAuditoria {
 
         for (Runnable intento : List.<Runnable>of(
                 () -> transaccion.execute(s -> catalogos.darDeBaja(prueba, "a-2", "Otra vez", contexto())),
-                () -> transaccion.execute(s -> catalogos.actualizarEstado(prueba, "a-2", true, "Reactivar", contexto())),
+                () -> transaccion.execute(
+                        s -> catalogos.actualizarEstado(prueba, "a-2", true, "Reactivar", contexto())),
                 () -> transaccion.execute(s ->
                         catalogos.editar(prueba, "a-2", campos(null, "Zombi", 1), 1, "Editar baja", contexto())))) {
             assertThatThrownBy(intento::run)
@@ -144,11 +167,12 @@ class CatalogosOperativosEscrituraRepositorioTest extends BaseDeAuditoria {
         }
         assertThatThrownBy(() -> crear("ELEM_2"))
                 .hasFieldOrPropertyWithValue("codigo", GestionarCatalogosOperativos.CODIGO_REPETIDO);
-        assertThat(eventos("ELIMINACION_LOGICA")).filteredOn(x -> "Otra vez".equals(x.getMotivo())).isEmpty();
+        assertThat(eventos("ELIMINACION_LOGICA"))
+                .filteredOn(x -> "Otra vez".equals(x.getMotivo()))
+                .isEmpty();
     }
 
     private <T> Optional<T> opt(java.util.function.Supplier<Optional<T>> consulta) {
         return transaccion.execute(s -> consulta.get());
     }
-
 }

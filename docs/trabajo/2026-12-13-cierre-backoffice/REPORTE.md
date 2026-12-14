@@ -10,14 +10,14 @@
 - Dependencias Yarn instaladas con `--immutable` (sin modificación del lockfile).
 
 ## A medias
-- Triple factor: código de servidor y pantalla escritos; pruebas nuevas escritas; pendiente compilación y ejecución. No se presenta como verificado.
+- Triple factor: servidor compila; UI y navegación pasan 34/34; unitarios de política e integración PostgreSQL en curso. No se presenta todavía como verificado de punta a punta.
 - Prueba de navegación actualizada para comprobar las cuatro opciones reales del menú, pendiente ejecución Angular.
-- Generación de clientes y formato Java: primer intento bloqueado por red en Maven Google; segundo intento en curso con configuración temporal de Maven Central y un worker.
+- Generación de clientes y formato Java: segundo intento exitoso con Maven Central y un worker; primer intento quedó bloqueado por red del espejo Google.
 - CI de la integración en curso; todavía no se fusionó a dev ni se desplegó.
 
 ## Pendiente
 - Compilar y probar el resultado integrado, corregir fallos y publicar evidencia.
-- Completar migración visual y pendientes pequeños de la guía.
+- Completar migración visual; pendientes pequeños de guía y código muerto resueltos en código, falta regresión de estos cambios.
 - Validar alta de usuario y firma por correo/TOTP contra identidad real en TEST.
 - Verificar decisiones abiertas del checkpoint contra configuración y requisitos existentes.
 - Actualizar estados finales y completar integración a dev respetando gates.

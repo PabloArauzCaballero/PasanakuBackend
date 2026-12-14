@@ -31,6 +31,15 @@ describe('PantallaGuiaDeProcedimientos', () => {
     expect(billetera?.querySelectorAll('ol > li').length).toBeGreaterThan(1)
   })
 
+  it('conserva las seis explicaciones de identidad y sus fuentes en la guía única', async () => {
+    const harness = await RouterTestingHarness.create('/ayuda/procedimientos')
+    const detalle = harness.routeNativeElement!.querySelector('#proc-verificacion-identidad')!
+    const titulos = Array.from(detalle.querySelectorAll('section h4')).map((h) => h.textContent?.trim())
+    expect(titulos).toEqual(['Para qué existe esta revisión (negocio)', 'El recorrido de un expediente', 'Las reglas que hace cumplir el servidor', 'Por qué decide una persona y no un motor', 'Datos personales: qué se ve y qué no', 'Qué pasa por detrás (sistema)'])
+    expect(detalle.textContent).toContain('AP-CU01-09')
+    expect(detalle.querySelectorAll('.fuente')).toHaveLength(6)
+  })
+
   it('límite: con fragmento, la sección pedida recibe el foco', async () => {
     const vista = GUIA.find((m) => m.vistas.length > 0)!.vistas[0]!
     const harness = await RouterTestingHarness.create()
