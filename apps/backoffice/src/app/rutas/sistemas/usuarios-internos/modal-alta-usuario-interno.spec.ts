@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { erroresInterceptor } from '../../../nucleo/errores.interceptor'
 import { GATEWAY } from '../../../nucleo/gateway'
 import { estabilizar, pulsar, texto } from '../compartido/pruebas.apoyo'
-import { EVIDENCIA_DE_PRUEBA, escribirCodigoDePrueba, verificarPasoDeSeguridad } from './paso-de-seguridad.pruebas'
+import { atenderDesafioAlAbrir, EVIDENCIA_DE_PRUEBA, escribirCodigoDePrueba, verificarPasoDeSeguridad } from './paso-de-seguridad.pruebas'
 import { ModalAltaUsuarioInterno } from './modal-alta-usuario-interno'
 
 const GW = 'http://gw/api/v1'
@@ -27,7 +27,11 @@ describe('ModalAltaUsuarioInterno · POST /usuarios-internos', () => {
     TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection(), provideHttpClient(withInterceptors([erroresInterceptor])), provideHttpClientTesting(), { provide: GATEWAY, useValue: GW }] })
     http = TestBed.inject(HttpTestingController)
   })
-  afterEach(() => http.verify())
+  // The dialog opens its step-up challenge on open; tests that never confirm leave it to be answered here.
+  afterEach(() => {
+    atenderDesafioAlAbrir(http, GW)
+    http.verify()
+  })
 
   async function montar() {
     const f = TestBed.createComponent(ModalAltaUsuarioInterno)
