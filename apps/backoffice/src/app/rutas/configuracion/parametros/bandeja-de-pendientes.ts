@@ -1,3 +1,4 @@
+import { CabeceraDeSeccion } from '@aportaya/ui/cabecera-de-seccion/cabecera-de-seccion'
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core'
 import { NgTemplateOutlet } from '@angular/common'
 import { Boton } from '@aportaya/ui/boton/boton'
@@ -14,13 +15,12 @@ import { textosCuatroOjos } from './textos-cuatro-ojos'
 @Component({
   selector: 'ap-bandeja-de-pendientes',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Boton, EstadoVacio, Fecha, NgTemplateOutlet],
+  imports: [CabeceraDeSeccion, Boton, EstadoVacio, Fecha, NgTemplateOutlet],
   template: `
     <section class="bandeja" aria-labelledby="bandeja-titulo">
-      <div class="cabecera">
-        <h2 id="bandeja-titulo">{{ t.titulo }} <span class="cuenta">({{ paraMi().length }})</span></h2>
-        <p class="resumen" role="status">{{ t.resumen(paraMi().length, mias().length) }}</p>
-      </div>
+      <ap-cabecera-de-seccion idTitulo="bandeja-titulo" [titulo]="t.titulo + ' (' + paraMi().length + ')'">
+        <p acciones class="resumen" role="status">{{ t.resumen(paraMi().length, mias().length) }}</p>
+      </ap-cabecera-de-seccion>
       @for (p of paraMi(); track p.version.id) {
         <article class="item" [attr.aria-label]="p.parametro.descripcion + ' · ' + p.version.valor">
           <ng-container [ngTemplateOutlet]="ficha" [ngTemplateOutletContext]="{ $implicit: p }" />

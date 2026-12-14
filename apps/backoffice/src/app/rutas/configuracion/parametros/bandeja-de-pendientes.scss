@@ -1,8 +1,6 @@
 /* La bandeja va antes que el catálogo: es lo que el operador tiene que hacer hoy. */
 .bandeja { display: grid; gap: var(--s3); min-width: 0; padding: var(--s4); border: var(--borde-fino) solid color-mix(in srgb, var(--warn) 45%, transparent); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--sombra-1); }
 h2, h3, p, dl, dd { margin: 0; }
-.cabecera { display: grid; gap: var(--s1); }
-h2 { font: var(--t-titulo-2); letter-spacing: var(--t-titulo-2-track); color: var(--text); }
 h3 { padding-top: var(--s3); border-top: var(--borde-fino) solid var(--border); font: var(--t-cuerpo-fuerte); color: var(--text); }
 .cuenta { color: var(--text-2); font-weight: 400; }
 .resumen { font: var(--t-cuerpo-chico); color: var(--text-2); }

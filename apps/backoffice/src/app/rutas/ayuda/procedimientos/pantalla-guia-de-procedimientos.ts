@@ -1,3 +1,4 @@
+import { CabeceraDeSeccion } from '@aportaya/ui/cabecera-de-seccion/cabecera-de-seccion'
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRender, inject } from '@angular/core'
 import { ActivatedRoute } from '@angular/router'
 import { CabeceraDePagina } from '@aportaya/ui/cabecera-de-pagina/cabecera-de-pagina'
@@ -14,7 +15,7 @@ import { guiaDeProcedimientos } from './guia'
 @Component({
   selector: 'ap-pantalla-guia-de-procedimientos',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CabeceraDePagina, ProcedimientoVerificacion],
+  imports: [CabeceraDeSeccion, CabeceraDePagina, ProcedimientoVerificacion],
   template: `
     <ap-cabecera-de-pagina eyebrow="Ayuda" titulo="Guía de procedimientos" descripcion="Para qué sirve cada módulo y cada pantalla, sus procedimientos paso a paso y cómo funciona por dentro. Cada pantalla enlaza a su sección con «Ver procedimiento»." />
     <nav class="indice" aria-label="Módulos de la guía">
@@ -24,7 +25,7 @@ import { guiaDeProcedimientos } from './guia'
     </nav>
     @for (m of guia; track m.id) {
       <section class="modulo" [id]="m.id" [attr.aria-labelledby]="'t-' + m.id" tabindex="-1">
-        <h2 [id]="'t-' + m.id">{{ m.titulo }}</h2>
+        <ap-cabecera-de-seccion [idTitulo]="'t-' + m.id" [titulo]="m.titulo" />
         <dl class="planos">
           <dt>Para qué sirve</dt><dd>{{ m.negocio }}</dd>
           <dt>Cómo funciona</dt><dd>{{ m.sistemas }}</dd>
@@ -67,7 +68,6 @@ import { guiaDeProcedimientos } from './guia'
     ol { display: grid; gap: var(--s1); margin: 0; padding-left: var(--s5); font: var(--t-cuerpo-chico); color: var(--text-2); max-width: 75ch; }
     li strong { color: var(--text); }
     .vista { display: grid; gap: var(--s2); padding-top: var(--s3); border-top: var(--borde-fino) solid var(--border); scroll-margin-top: calc(var(--s7) * 2); }
-    h2 { margin: 0; font: var(--t-titulo-3); letter-spacing: var(--t-titulo-3-track); color: var(--text); }
     h3 { margin: 0; font: var(--t-cuerpo-fuerte); color: var(--text); }
     .rutas { margin: 0; font: var(--t-cuerpo-chico); color: var(--text-3); overflow-wrap: anywhere; }
     .planos { display: grid; grid-template-columns: minmax(8rem, max-content) 1fr; gap: var(--s1) var(--s4); margin: 0; }

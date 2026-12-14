@@ -1,3 +1,4 @@
+import { CabeceraDeSeccion } from '@aportaya/ui/cabecera-de-seccion/cabecera-de-seccion'
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core'
 import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { AreaDeTexto } from '@aportaya/ui/area-de-texto/area-de-texto'
@@ -32,10 +33,10 @@ const FORMATO: Record<string, EntradaReporteFormatoEnum> = {
 @Component({
   selector: 'ap-formulario-de-ejecucion',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, AreaDeTexto, Boton, Campo, ListaDeOpciones],
+  imports: [CabeceraDeSeccion, Alerta, AreaDeTexto, Boton, Campo, ListaDeOpciones],
   template: `
     <section class="tarjeta" [attr.aria-label]="t.ejecutarTitulo(definicion().nombre)">
-      <h2>{{ t.ejecutarTitulo(definicion().nombre) }}</h2>
+      <ap-cabecera-de-seccion [titulo]="t.ejecutarTitulo(definicion().nombre)" />
       @if (salida(); as s) {
         <ap-alerta tono="ok">
           {{ t.resultado(s.estado, s.filasGeneradas) }}
@@ -76,7 +77,6 @@ const FORMATO: Record<string, EntradaReporteFormatoEnum> = {
   `,
   styles: `
     .tarjeta { display: grid; gap: var(--s3); padding: var(--s5); border: var(--borde-fino) solid var(--border); border-radius: var(--r-lg); background: var(--surface); }
-    h2 { margin: 0; font: var(--t-titulo-3); }
     form { display: grid; gap: var(--s3); }
     .ayuda { margin: 0; color: var(--text-2); }
     .huella { margin: var(--s1) 0 0; overflow-wrap: anywhere; }

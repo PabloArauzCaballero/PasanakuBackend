@@ -1,3 +1,4 @@
+import { CabeceraDeSeccion } from '@aportaya/ui/cabecera-de-seccion/cabecera-de-seccion'
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core'
 import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { Boton } from '@aportaya/ui/boton/boton'
@@ -32,10 +33,10 @@ const DIA_MS = 86_400_000
 @Component({
   selector: 'ap-formulario-nueva-version',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, Boton, Campo, Casilla, ListaDeOpciones],
+  imports: [CabeceraDeSeccion, Alerta, Boton, Campo, Casilla, ListaDeOpciones],
   template: `
     <section class="tarjeta" [attr.aria-labelledby]="idTitulo">
-      <h2 [id]="idTitulo">{{ t.titulo(base().codigo, base().version) }}</h2>
+      <ap-cabecera-de-seccion [idTitulo]="idTitulo" [titulo]="t.titulo(base().codigo, base().version)" />
       <p class="ayuda">{{ t.explicacion }}</p>
       <ap-alerta tono="aviso">{{ t.sinConceptos }}</ap-alerta>
       @if (error(); as e) { <ap-alerta tono="error">{{ e.mensaje }}</ap-alerta> }
@@ -64,7 +65,6 @@ const DIA_MS = 86_400_000
   `,
   styles: `
     .tarjeta { display: grid; gap: var(--s3); padding: var(--s5); border: var(--borde-fino) solid var(--border); border-radius: var(--r-lg); background: var(--surface); min-width: 0; }
-    h2 { margin: 0; font: var(--t-titulo-3); }
     form { display: grid; gap: var(--s3); }
     .ayuda { margin: 0; color: var(--text-2); }
     .acciones { display: flex; gap: var(--s2); flex-wrap: wrap; }

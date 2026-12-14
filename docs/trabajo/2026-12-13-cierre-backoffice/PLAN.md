@@ -68,3 +68,5 @@ DoD: reporte versionado y resultados enlazados.
 - Código muerto: se retira el step-up anterior de un solo paso; sus pruebas ahora ejercitan DesafioEnCurso conservando validaciones de atadura.
 - PostgreSQL efímero propio en 127.0.0.1:55438, 32 MiB de buffers y max_locks_per_transaction=1024 para aplicar las 384 tablas en una transacción. Se detendrá al cerrar. Docker no está iniciado.
 - Regresión inicial: 1896/1921 pruebas pasan; faltaban contratos JSON y respuestas a desafíos nuevos en pruebas de cuentas de servicio. Se regeneran contratos y se atienden los desafíos esperados, sin omitir pruebas.
+
+- Migración visual: CabeceraDeSeccion recibe idTitulo opcional para preservar aria-labelledby. Tarifario, bandeja de parámetros, grupos afectados, mensajería, reportes y guía pasan a esa primitiva; catálogos operativos ya usan CabeceraDePagina, SeccionClaveValor, Dialogo y controles compartidos. No se duplican esas piezas. Skill frontend-design-system leída.

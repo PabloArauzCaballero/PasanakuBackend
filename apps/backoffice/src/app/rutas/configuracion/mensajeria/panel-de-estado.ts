@@ -1,3 +1,4 @@
+import { CabeceraDeSeccion } from '@aportaya/ui/cabecera-de-seccion/cabecera-de-seccion'
 import { ChangeDetectionStrategy, Component, resource } from '@angular/core'
 import { EstadoDePantalla } from '@aportaya/ui/estado-de-pantalla/estado-de-pantalla'
 import { operacionesDePlantillas, type EstadoDeLaMensajeria } from '../dominio/cu80-cu83-mensajeria'
@@ -13,10 +14,10 @@ const t = textosMensajeria.estado
 @Component({
   selector: 'ap-panel-de-estado-de-mensajeria',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [EstadoDeCanales, EstadoDePantalla],
+  imports: [CabeceraDeSeccion, EstadoDeCanales, EstadoDePantalla],
   template: `
     <section class="panel" aria-labelledby="estado-mensajeria-titulo">
-      <h2 id="estado-mensajeria-titulo">{{ t.titulo }}</h2>
+      <ap-cabecera-de-seccion idTitulo="estado-mensajeria-titulo" [titulo]="t.titulo" />
       <ap-estado-de-pantalla [recurso]="estado" [vacio]="sinCanales" [mensajeVacio]="t.vacio" [explicacionVacio]="t.vacioAyuda" [etiquetaDeCarga]="t.cargando" (reintentar)="estado.reload()">
         @if (estado.hasValue()) { <ap-estado-de-canales [estado]="estado.value()!" /> }
       </ap-estado-de-pantalla>
@@ -26,7 +27,6 @@ const t = textosMensajeria.estado
     :host { display: block; min-width: 0; }
     /* The env var name is one long token: without anywhere it forces the panel wider than a phone. */
     .panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); min-width: 0; overflow-wrap: anywhere; padding: var(--s4); border: var(--borde-fino) solid var(--border); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--sombra-1); }
-    h2 { margin: 0; font: var(--t-titulo-2); letter-spacing: var(--t-titulo-2-track); color: var(--text); }
   `,
 })
 export class PanelDeEstadoDeMensajeria {
