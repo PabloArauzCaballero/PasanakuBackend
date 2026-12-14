@@ -629,6 +629,35 @@ registro. *Append-only*: la restauración no reescribe el respaldo, agrega su pr
 
 ---
 
+### `CatalogoOperativo` / `catalogo_operativo`
+
+**Qué es.** La definición persistida de un catálogo que Sistemas administra: código,
+nombre, responsable, versión, estado y procedencia. Distingue catálogos internos de
+fuentes oficiales mediante `origen`, `procedencia` y `base_normativa`.
+
+**Para qué sirve (negocio).** Permite conocer quién mantiene un conjunto de valores,
+desde cuándo rige y de dónde proviene. La descripción y la referencia normativa son
+metadatos declarados; guardar una referencia no demuestra por sí solo que sea una
+fuente oficial válida.
+
+**Por qué debe existir.** Un catálogo construido en memoria pierde los cambios al
+reiniciar y no permite mantener valores desde el backoffice. Esta definición agrupa
+sus elementos bajo un código estable, sin contener datos de participantes.
+
+### `ElementoCatalogoOperativo` / `elemento_catalogo_operativo`
+
+**Qué es.** Un valor persistido de un catálogo, con código, nombre, descripción,
+orden, atributos y estado activo. Conserva quién lo actualizó, cuándo y su versión.
+
+**Para qué sirve (negocio).** Permite dar de alta y corregir valores mediante
+`CATALOGO_EDITAR`, detectar ediciones concurrentes por `version` y retirar valores
+sin borrar el historial. `dado_de_baja_en` marca la baja lógica: deja de ofrecerse
+en el listado operativo y no se permite editarlo después de la baja.
+
+**Por qué debe existir.** Los cambios requieren trazabilidad y persistencia, no una
+lista estática del frontend. La baja no elimina registros de operaciones anteriores
+ni altera sus referencias; cada mutación deja el evento correspondiente en auditoría.
+
 ## Resumen: qué se cae si se quita cada bloque
 
 | Bloque | Si no existe… |

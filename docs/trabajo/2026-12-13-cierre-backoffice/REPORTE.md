@@ -28,3 +28,9 @@
 - Un proceso pesado local a la vez, Gradle con un worker y heap de 1536 MiB.
 - Skills leídas: github-pull-requests, agent-resource-control, authn-identity, angular-development.
 - No se declara el trabajo completo mientras queden recorridos o gates sin ejecutar.
+
+## Verificación adicional del 14 de diciembre
+- Playwright: 75/75 recorridos pasan con un worker y sin reintentos (dobles de API, no TEST). Log y siete capturas preservados en evidencia/.
+- Narrativas de los dos catálogos operativos agregadas; catálogo regenerado, 448/448 tablas documentadas.
+- CI detectó además CorreoPorGmailTest con 332 líneas; se separará el servidor HTTP de prueba conservando sus once escenarios. No se fusiona con gates rojos.
+- Pendiente real: CI final, integración dev/test y recorrido contra servicios de TEST.

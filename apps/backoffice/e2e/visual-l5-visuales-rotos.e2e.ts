@@ -12,6 +12,7 @@ import { CATALOGO, servirCatalogo } from './apoyo/tableros-sinteticos'
 const DIR = process.env['CAPTURAS_L5'] ?? '../../.playwright/backoffice/visual/l5'
 const VIEWPORTS = [
   { nombre: 'movil', width: 390, height: 844 },
+  { nombre: 'tablet', width: 834, height: 1194 },
   { nombre: 'escritorio', width: 1440, height: 900 },
 ] as const
 const TEMAS = ['light', 'dark'] as const
@@ -87,4 +88,47 @@ for (const viewport of VIEWPORTS) {
       expect(errores).toEqual([])
     })
   }
+}
+
+// Layer-specific visual proof for L8/L9/L11/L12. All data here is explicitly synthetic.
+const TARIFA = { tarifarioId: 't-cierre', codigo: 'TAR-SINTETICO', version: 2, nombre: 'Versión sintética', estado: 'VIGENTE', monedaBase: 'BOB', vigenteDesde: '2026-11-01T04:00:00Z', diasPreaviso: 0 }
+const CATALOGO_OPERATIVO = { codigo: 'CIERRE_SINTETICO', nombre: 'Catálogo sintético', dueno: 'Operación de prueba', version: '1.0.0', totalElementos: 0, elementosActivos: 0, vigenteDesde: '2026-01-01', estado: 'VIGENTE', descripcion: 'Datos de prueba sin base normativa real.', tablaFisica: 'auditoria.elemento_catalogo_operativo', baseNormativa: 'Escenario sintético de validación' }
+for (const viewport of VIEWPORTS) for (const tema of TEMAS) {
+  test(`módulos integrados: tarifario, mensajería, catálogos y grafo — ${viewport.nombre} × ${tema}`, async ({ page }) => {
+    const errores: string[] = []
+    page.on('pageerror', (e) => errores.push(e.message))
+    await page.setViewportSize(viewport)
+    await page.emulateMedia({ colorScheme: tema, reducedMotion: 'reduce' })
+    await json(page, /\/tarifas\/tarifarios(\?|$)/, { items: [TARIFA] })
+    await json(page, /\/notificaciones\/plantillas(\?|$)/, { items: [] })
+    await json(page, /\/notificaciones\/estado$/, { despachoHabilitado: true, canales: [
+      { canal: 'CORREO', estado: 'ACTIVO', proveedoresActivos: 1, proveedoresInactivos: 0 },
+      { canal: 'WHATSAPP', estado: 'SIN_CONFIGURAR', proveedoresActivos: 0, proveedoresInactivos: 0 },
+    ] })
+    await json(page, /\/auditoria\/catalogos(\?|$)/, [CATALOGO_OPERATIVO])
+    await json(page, /\/auditoria\/catalogos\/CIERRE_SINTETICO$/, CATALOGO_OPERATIVO)
+    await json(page, /\/auditoria\/catalogos\/CIERRE_SINTETICO\/elementos(\?|$)/, [])
+    await iniciarSesionDePrueba(page, ['ver:configuracion', 'ver:sistemas', 'TARIFARIO_PUBLICAR', 'AUDITORIA_LEER', 'ADMIN_PLATAFORMA', 'CATALOGO_EDITAR', 'TABLERO_SISTEMAS_VER'])
+    await navegarSinRecargar(page, '/configuracion/tarifario')
+    await page.getByRole('button', { name: 'Nueva versión', exact: true }).click()
+    await expect(page.getByRole('heading', { level: 2, name: /Nueva versión de TAR-SINTETICO/ })).toBeVisible()
+    await expect(page.getByText(/conserva los conceptos, precios y reglas/)).toBeVisible()
+    await captura(page, 'cierre-tarifario', viewport, tema, true)
+    await navegarSinRecargar(page, '/configuracion/mensajeria')
+    await expect(page.getByRole('heading', { level: 2, name: 'Estado de la mensajería' })).toBeVisible()
+    await expect(page.getByText('Despachador encendido:', { exact: false })).toBeVisible()
+    await captura(page, 'cierre-mensajeria', viewport, tema, true)
+    await navegarSinRecargar(page, '/sistemas/catalogos-operativos/CIERRE_SINTETICO')
+    await expect(page.getByRole('heading', { level: 1, name: 'Catálogo sintético' })).toBeVisible()
+    await page.getByRole('button', { name: 'Agregar elemento', exact: true }).click()
+    await expect(page.getByRole('dialog')).toBeVisible()
+    await captura(page, 'cierre-catalogos', viewport, tema, true)
+    await page.keyboard.press('Escape')
+    await navegarSinRecargar(page, '/sistemas/flujos')
+    await expect(page.getByRole('heading', { level: 1, name: 'Mapa de flujos del sistema' })).toBeVisible()
+    await expect(page.locator('ap-grafo-de-flujo')).toBeVisible()
+    await captura(page, 'cierre-flujos', viewport, tema, true)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+    expect(errores).toEqual([])
+  })
 }
