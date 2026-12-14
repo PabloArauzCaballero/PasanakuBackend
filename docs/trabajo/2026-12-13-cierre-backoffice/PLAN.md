@@ -5,7 +5,7 @@
 - Kill-test: un PR bloqueado, un recorrido pendiente o una prueba roja impiden declarar el cierre completo.
 - Alcance: backoffice, identidad, servicios y configuración incluidos en los carriles L1–L14; reparaciones necesarias para su integración; evidencia y documentación.
 - Fuera de alcance: cambios móviles y trabajo local previo de otras sesiones.
-- Recursos: un proceso pesado local a la vez, un navegador y un worker. Skills leídas: github-pull-requests, agent-resource-control.
+- Recursos: un proceso pesado local a la vez, un navegador y un worker. Skills leídas: github-pull-requests, agent-resource-control, authn-identity, angular-development.
 - Hechos: dev remoto e22219bd2b; PR propio abierto como #955; #941–#954 abiertos. #946 falla en formato Java y accesibilidad del shell. Codex Cloud no ofrece entornos seleccionables.
 - Ambigüedades: las decisiones abiertas del checkpoint se revisarán contra CATALOGO.md y el comportamiento real antes de modificar reglas de negocio.
 
@@ -20,8 +20,8 @@ DoD: diff, inventario de PR y resultados de gates registrados.
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
 | H1.S1.M1 | Abrir PR propio | PR de dos pasos hacia dev existente | GitHub devuelve URL #955 | HECHO |
-| H1.S1.M2 | Integrar ramas según dependencias | Sin conflictos pendientes | git diff --check | EN CURSO |
-| H1.S1.M3 | Corregir bloqueos demostrados de CI | Gates del resultado pasan | CI del PR de integración | TODO |
+| H1.S1.M2 | Integrar ramas según dependencias | Sin conflictos pendientes | git diff --check → sin errores; 15 ramas incorporadas | HECHO |
+| H1.S1.M3 | Corregir bloqueos demostrados de CI | Gates del resultado pasan | CI del PR de integración | EN CURSO |
 | H1.S1.M4 | Actualizar tareas | Estados coinciden con GitHub | comparación tareas.json y PR | TODO |
 
 ## H2 — Completar funcionalidades pendientes
@@ -55,3 +55,10 @@ DoD: reporte versionado y resultados enlazados.
 - Los archivos generados se regeneran con los comandos del proyecto.
 - Configuración de correo y secretos: comprobar presencia sin imprimir valores.
 - Push local deshabilitado por historial reescrito: se trabajará únicamente sobre la historia actual de origin/dev, sin reactivar el remoto ni empujar ramas antiguas.
+
+## Descubrimientos y decisiones de continuación
+- PR de integración #956. Los merges son en la rama de continuación; todavía no se declaran fusionados a dev.
+- Conflictos de contratos identidad: conservar las adiciones L2/L3 (2.5.0); triple factor aditivo en 2.6.0. Tarifas conserva las dos entradas y 5.2.0. Auditoría conserva plataforma y operaciones de catálogos.
+- Se agregaron al alcance las correcciones de tokens CSS del resultado integrado, la aserción semántica del menú de usuario y el gate de catálogo de servicios que L7 dejó pendiente.
+- Triple factor: campo opcional codigoCorreo en EntradaAutenticacion, obligatorio por servidor únicamente para una asignación vigente SUPER_ADMIN. Sin TOTP confirmado o correo verificado falla cerrado; el código de correo se consume antes de comprobar TOTP y no se emite sesión parcial. Debe verificarse con unitarios, integración real y UI.
+- Build local falló por red del espejo Google de Maven, no por compilación. Configuración temporal externa al repo excluye ese espejo para esta Mac y conserva Maven Central. Un worker, heap 1536 MiB.

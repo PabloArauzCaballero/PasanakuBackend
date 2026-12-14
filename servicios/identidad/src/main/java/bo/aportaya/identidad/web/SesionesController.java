@@ -201,7 +201,8 @@ public class SesionesController implements SesionesApi {
                 Optional.ofNullable(cuerpo.getFactor())
                         .map(bo.aportaya.identidad.web.generado.modelo.FactorPresentado::getValor),
                 false,
-                vigenciaDeSesion);
+                vigenciaDeSesion,
+                Optional.ofNullable(cuerpo.getCodigoCorreo()));
     }
 
     /**

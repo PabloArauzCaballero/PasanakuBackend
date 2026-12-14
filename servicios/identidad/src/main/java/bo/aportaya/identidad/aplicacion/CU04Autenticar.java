@@ -182,6 +182,25 @@ public class CU04Autenticar {
         Optional<String> factor =
                 enrolado.isEmpty() && correoDeAcceso.isPresent() ? Optional.of(FACTOR_CORREO) : enrolado;
 
+        boolean superAdmin = usuarios.esSuperAdmin(dsl, usuario);
+        if (superAdmin) {
+            var rechazo = new TripleFactorSuperAdmin(desafio, correos)
+                    .verificar(dsl, usuario, entrada, enrolado, dispositivo.confiable());
+            if (rechazo.isPresent()) {
+                var resultado = rechazo.get();
+                boolean pideFactor = resultado.requiereFactorAdicional();
+                if (!pideFactor && entrada.codigoCorreo().isPresent()) {
+                    accesos.cerrarIntento(dsl, intentoId, false, "TOKEN_VENCIDO");
+                    int fallidos = accesos.fallidosConsecutivos(dsl, usuario, ahora.minus(VENTANA_DE_INTENTOS));
+                    if (politica.debeBloquear(fallidos)) {
+                        accesos.bloquear(dsl, usuario, politica.duracionDelBloqueo(), ahora);
+                        outbox.emitir(dsl, evento("identidad.acceso_bloqueado", usuario, entrada));
+                    }
+                }
+                return cerrar(dsl, intentoId, pideFactor ? "FACTOR_REQUERIDO" : "TOKEN_VENCIDO", resultado);
+            }
+        }
+
         if (perfil.esOperador() && factor.isEmpty()) {
             // Una asignacion de rol sin factor deja al operador afuera, y eso es lo
             // correcto: entrar sin segundo factor seria peor que no entrar.
@@ -203,7 +222,7 @@ public class CU04Autenticar {
 
         // La cuenta pendiente de aprobacion entra sin confiar el dispositivo ni activarse:
         // abrir la sesion no aprueba nada.
-        if (ExigeSegundoFactor.decidir(perfil, entrada.operacionSensible())) {
+        if (!superAdmin && ExigeSegundoFactor.decidir(perfil, entrada.operacionSensible())) {
             if (entrada.factorPresentado().isEmpty()) {
                 factor.ifPresent(tipo -> desafio.emitir(usuario, tipo, correoDeAcceso.orElse(null)));
                 if (desafio.entregaPorCorreoConfirmada(usuario)) {

@@ -19,7 +19,15 @@ public record EntradaAutenticacion(
         String trazaId,
         Optional<String> factorPresentado,
         boolean operacionSensible,
-        Duration vigenciaDeSesion) {
+        Duration vigenciaDeSesion,
+        Optional<String> codigoCorreo) {
+
+    public EntradaAutenticacion(String identificador, char[] credencial, String huella, String plataforma,
+            String ip, String agente, String trazaId, Optional<String> factorPresentado,
+            boolean operacionSensible, Duration vigenciaDeSesion) {
+        this(identificador, credencial, huella, plataforma, ip, agente, trazaId, factorPresentado,
+                operacionSensible, vigenciaDeSesion, Optional.empty());
+    }
 
     /** El contrato ya valido el formato: un correo es lo unico que lleva arroba. */
     public boolean esCorreo() {
