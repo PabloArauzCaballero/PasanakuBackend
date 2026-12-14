@@ -73476,7 +73476,9 @@
         "vigenteDesde": "2026-10-20T14:30:00Z",
         "estado": "PROPUESTA",
         "propuestoPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-        "aprobadoPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+        "aprobadoPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "rechazadoPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "motivoRechazo": "valor"
       }
     ],
     "decisiones": [
@@ -73671,6 +73673,23 @@
           "requerido": false,
           "validacion": "Validación estándar de tipo",
           "descripcion": "Identificador del operador que la aprobo (cuatro ojos, R-TAR-14). Nulo mientras esta PROPUESTA o si se rechazo sin aprobacion."
+        },
+        {
+          "nombre": "rechazadoPor",
+          "tipo": "['string', 'null'] (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Identificador del operador que la rechazo (otra persona que quien propuso). Aditivo (5.1.0)."
+        },
+        {
+          "nombre": "motivoRechazo",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Por que se rechazo. Solo en RECHAZADA. Aditivo (5.1.0)."
         }
       ]
     },
@@ -73694,7 +73713,9 @@
       "vigenteDesde": "2026-10-20T14:30:00Z",
       "estado": "PROPUESTA",
       "propuestoPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "aprobadoPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+      "aprobadoPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "rechazadoPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "motivoRechazo": "valor"
     },
     "decisiones": [
       {
@@ -73786,7 +73807,9 @@
         "vigenteDesde": "2026-10-20T14:30:00Z",
         "estado": "PROPUESTA",
         "propuestoPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-        "aprobadoPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+        "aprobadoPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "rechazadoPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "motivoRechazo": "valor"
       }
     ],
     "decisiones": [
@@ -73948,6 +73971,23 @@
           "requerido": false,
           "validacion": "Validación estándar de tipo",
           "descripcion": "Identificador del operador que la aprobo (cuatro ojos, R-TAR-14). Nulo mientras esta PROPUESTA o si se rechazo sin aprobacion."
+        },
+        {
+          "nombre": "rechazadoPor",
+          "tipo": "['string', 'null'] (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Identificador del operador que la rechazo (otra persona que quien propuso). Aditivo (5.1.0)."
+        },
+        {
+          "nombre": "motivoRechazo",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Por que se rechazo. Solo en RECHAZADA. Aditivo (5.1.0)."
         }
       ]
     },
@@ -73964,7 +74004,9 @@
       "vigenteDesde": "2026-10-20T14:30:00Z",
       "estado": "PROPUESTA",
       "propuestoPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "aprobadoPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+      "aprobadoPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "rechazadoPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "motivoRechazo": "valor"
     },
     "decisiones": [
       {
@@ -73972,6 +74014,200 @@
         "http": 200,
         "condicion": "Version aprobada",
         "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin token valido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin TARIFARIO_ADMINISTRAR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "tarifas-y-comisiones",
+      "nombre": "La comisión de Pasanaku, de la cotización al cierre del mes",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "tarifas-rechazarVersionDeParametro",
+    "servicio": "tarifas",
+    "metodo": "POST",
+    "ruta": "/tarifas/parametros/versiones/{versionId}/rechazo",
+    "operationId": "rechazarVersionDeParametro",
+    "modulo": "tarifas",
+    "cu": null,
+    "proposito": "Rechazar una version propuesta, con motivo (otra persona, con su propio token)",
+    "explicacionNegocio": "El rechazo tambien es cuatro ojos (R-TAR-14): quien rechaza sale de su token y tiene que ser otra persona que quien propuso. La transicion PROPUESTA -> RECHAZADA lleva la precondicion en la escritura; repetir el mismo rechazo con el mismo token devuelve la misma version sin volver a escribir. El motivo queda en el historial para que quien propuso sepa que corregir.",
+    "explicacionSistema": "Servicio `tarifas`; contrato `servicios/tarifas/src/main/resources/openapi/tarifas.yaml`, operación `rechazarVersionDeParametro`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "tarifas",
+        "tabla": "catalogo_hecho_generador",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `catalogo_hecho_generador` al invocar `rechazarVersionDeParametro`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "tarifas",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaRechazoVersionParametro",
+      "campos": [
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 500",
+          "descripcion": "Campo motivo de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "VersionDeParametro",
+      "campos": [
+        {
+          "nombre": "id",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo id de la operación"
+        },
+        {
+          "nombre": "codigo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo codigo de la operación"
+        },
+        {
+          "nombre": "nivel",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo nivel de la operación"
+        },
+        {
+          "nombre": "valor",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo valor de la operación"
+        },
+        {
+          "nombre": "moneda",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo moneda de la operación"
+        },
+        {
+          "nombre": "vigenteDesde",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo vigenteDesde de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: PROPUESTA, APROBADA, RECHAZADA",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "propuestoPor",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Identificador del operador que propuso la version (sale de su token, CU-132). Aditivo (2026-11-24): los clientes anteriores lo ignoran."
+        },
+        {
+          "nombre": "aprobadoPor",
+          "tipo": "['string', 'null'] (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Identificador del operador que la aprobo (cuatro ojos, R-TAR-14). Nulo mientras esta PROPUESTA o si se rechazo sin aprobacion."
+        },
+        {
+          "nombre": "rechazadoPor",
+          "tipo": "['string', 'null'] (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Identificador del operador que la rechazo (otra persona que quien propuso). Aditivo (5.1.0)."
+        },
+        {
+          "nombre": "motivoRechazo",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Por que se rechazo. Solo en RECHAZADA. Aditivo (5.1.0)."
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "motivo": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "codigo": "Ejemplo de texto",
+      "nivel": "valor",
+      "valor": "Ejemplo de texto",
+      "moneda": "valor",
+      "vigenteDesde": "2026-10-20T14:30:00Z",
+      "estado": "PROPUESTA",
+      "propuestoPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "aprobadoPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "rechazadoPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "motivoRechazo": "valor"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Version rechazada",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "El cuerpo no cumple el contrato (motivo ausente, corto o largo)",
+        "siguiente": "Rechazo: el flujo no avanza"
       },
       {
         "codigo": "HTTP_401",

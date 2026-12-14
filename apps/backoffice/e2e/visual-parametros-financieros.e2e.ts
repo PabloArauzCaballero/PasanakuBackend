@@ -48,7 +48,8 @@ for (const viewport of VIEWPORTS) {
       await page.emulateMedia({ colorScheme: tema })
       await abrir(page)
       await expect(page.getByText('5.000000')).toBeVisible()
-      await expect(page.getByText('6.000000')).toBeVisible()
+      // L10: la propuesta también figura en la bandeja; se mira la de la ficha.
+      await expect(page.getByRole('region', { name: 'Propuestas pendientes' }).getByText('6.000000')).toBeVisible()
       await page.getByRole('button', { name: 'Ver historial completo' }).click()
       await expect(page.getByText('Rechazada')).toBeVisible()
       // Abrir el historial desplaza la página; la captura de página completa dibujaría la barra fija a mitad de la imagen.
@@ -77,7 +78,7 @@ for (const viewport of VIEWPORTS) {
 
 test('parámetros CU-132 — el formulario asocia errores locales a sus campos', async ({ page }) => {
   await abrir(page)
-  await page.getByRole('button', { name: 'Proponer una versión' }).click()
+  await page.getByRole('button', { name: 'Proponer cambio' }).click()
   await page.getByRole('button', { name: 'Registrar propuesta' }).click()
   await expect(page.getByLabel('Valor (decimal)')).toHaveAttribute('aria-invalid', 'true')
   await expect(page.getByLabel('Fuente de la decisión')).toHaveAttribute('aria-invalid', 'true')
@@ -123,7 +124,7 @@ test('parámetros CU-132 — error accionable con reintento (escritorio oscuro)'
 test('parámetros CU-132 — propuesta abierta con errores por campo (tablet claro)', async ({ page }) => {
   await page.setViewportSize({ width: 834, height: 1194 })
   await abrir(page)
-  await page.getByRole('button', { name: 'Proponer una versión' }).click()
+  await page.getByRole('button', { name: 'Proponer cambio' }).click()
   await page.getByRole('button', { name: 'Registrar propuesta' }).click()
   await expect(page.getByLabel('Valor (decimal)')).toHaveAttribute('aria-invalid', 'true')
   await page.screenshot({ path: `${CAPTURAS}/propuesta-con-errores.tablet.light.png`, fullPage: true })

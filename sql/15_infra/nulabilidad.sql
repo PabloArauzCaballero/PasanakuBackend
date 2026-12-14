@@ -937,7 +937,10 @@ ALTER TABLE tarifas.tarifa_congelada_grupo ALTER COLUMN vigente_hasta_ciclo_nro 
 ALTER TABLE tarifas.version_parametro ALTER COLUMN aprobado_en DROP NOT NULL;
 ALTER TABLE tarifas.version_parametro ALTER COLUMN aprobado_por DROP NOT NULL;
 ALTER TABLE tarifas.version_parametro ALTER COLUMN moneda DROP NOT NULL;
+ALTER TABLE tarifas.version_parametro ALTER COLUMN motivo_rechazo DROP NOT NULL;
 ALTER TABLE tarifas.version_parametro ALTER COLUMN nivel_codigo DROP NOT NULL;
+ALTER TABLE tarifas.version_parametro ALTER COLUMN rechazado_en DROP NOT NULL;
+ALTER TABLE tarifas.version_parametro ALTER COLUMN rechazado_por DROP NOT NULL;
 ALTER TABLE transparencia.alerta_riesgo ALTER COLUMN cerrada_en DROP NOT NULL;
 ALTER TABLE transparencia.bloque_transparencia ALTER COLUMN sello_externo DROP NOT NULL;
 ALTER TABLE transparencia.certificado_reputacion ALTER COLUMN revocado_en DROP NOT NULL;
