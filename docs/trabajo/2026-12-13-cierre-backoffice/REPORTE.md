@@ -30,7 +30,11 @@
 - No se declara el trabajo completo mientras queden recorridos o gates sin ejecutar.
 
 ## Verificación adicional del 14 de diciembre
-- Playwright: 75/75 recorridos pasan con un worker y sin reintentos (dobles de API, no TEST). Log y siete capturas preservados en evidencia/.
+- Playwright: 75/75 recorridos pasan con un worker y sin reintentos (dobles de API, no TEST). Log preservado en evidencia/. Las capturas se publican como artifact backoffice-capturas del CI; la copia local permanece ignorada por Git.
 - Narrativas de los dos catálogos operativos agregadas; catálogo regenerado, 448/448 tablas documentadas.
 - CI detectó además CorreoPorGmailTest con 332 líneas; se separará el servidor HTTP de prueba conservando sus once escenarios. No se fusiona con gates rojos.
 - Pendiente real: CI final, integración dev/test y recorrido contra servicios de TEST.
+
+- CorreoPorGmailTest separado de su servidor HTTP sintético; los 112 unitarios de notificaciones y testBarrido pasan. Ningún Java modificado supera el límite de 300 líneas.
+- Inspeccionadas las capturas de tarifario, mensajería móvil, catálogo tablet y grafo oscuro: contenido legible, controles accesibles y sin desborde horizontal de página.
+- Se corrige la ubicación de las capturas: el gate sin_capturas exige artifacts de Actions, no archivos versionados.
