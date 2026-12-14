@@ -5,7 +5,7 @@ export const textosNuevaVersion = {
   explicacion:
     'La versión vigente no se edita. Esta crea la versión siguiente: queda en preaviso con su fecha de entrada y la vigente sigue cobrando hasta que la pongas en vigencia.',
   sinConceptos:
-    'La versión nueva no copia los conceptos ni los precios de la anterior: cómo se cargan sigue pendiente de decisión de Finanzas. Revisalo antes de ponerla en vigencia.',
+    'La versión nueva conserva los conceptos, precios y reglas de la anterior. Los cobros históricos siguen ligados a la versión que los originó.',
   campos: {
     nombre: 'Nombre de la versión',
     tipoCambio: 'Tipo de cambio',

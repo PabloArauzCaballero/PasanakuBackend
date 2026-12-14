@@ -18,8 +18,8 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class ConsultarOperacionDePlataforma {
 
-    /** Hard cap of rows in one history window, the same as the contract's {@code maxItems}. */
-    public static final int TOPE_DE_DESPLIEGUES = 2000;
+    /** Technical response size from OpenAPI maxItems; not a regulatory or financial threshold. */
+    public static final int FILAS_POR_VENTANA = 2000;
 
     public record Historial(OffsetDateTime desde, OffsetDateTime hasta, List<DespliegueHecho> items) {}
 
@@ -39,7 +39,7 @@ public class ConsultarOperacionDePlataforma {
         OffsetDateTime desde = hasta.minus(Duration.ofDays(dias));
         return datos.conContexto(
                 ctx,
-                dsl -> new Historial(desde, hasta, repositorio.despliegues(dsl, desde, servicio, TOPE_DE_DESPLIEGUES)));
+                dsl -> new Historial(desde, hasta, repositorio.despliegues(dsl, desde, servicio, FILAS_POR_VENTANA)));
     }
 
     @Transactional(readOnly = true)

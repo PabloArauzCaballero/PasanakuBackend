@@ -66,7 +66,11 @@ DoD: reporte versionado y resultados enlazados.
 - Gates del CI detectaron documentación con 382 tablas frente a 384 reales, cuatro patrones de seguridad en pruebas nuevas de L3/L11/L12 y Postman desfasado. Se incorporan como reparaciones necesarias, sin desactivar comprobaciones.
 - Guía: las seis explicaciones de identidad se trasladan a Ayuda (con fuentes intactas); enlaces antiguos caen en Resumen. Tutoriales obtiene un enlace configurable a la guía, solo configurado por el backoffice.
 - Código muerto: se retira el step-up anterior de un solo paso; sus pruebas ahora ejercitan DesafioEnCurso conservando validaciones de atadura.
-- PostgreSQL efímero propio en 127.0.0.1:55438, 32 MiB de buffers y max_locks_per_transaction=1024 para aplicar las 384 tablas en una transacción. Se detendrá al cerrar. Docker no está iniciado.
+- PostgreSQL efímero propio en 127.0.0.1:5433 (puerto predeterminado del build; inicialmente 55438), 32 MiB de buffers y max_locks_per_transaction=1024 para aplicar las 384 tablas en una transacción. Se detendrá al cerrar. Docker no está iniciado.
 - Regresión inicial: 1896/1921 pruebas pasan; faltaban contratos JSON y respuestas a desafíos nuevos en pruebas de cuentas de servicio. Se regeneran contratos y se atienden los desafíos esperados, sin omitir pruebas.
 
 - Migración visual: CabeceraDeSeccion recibe idTitulo opcional para preservar aria-labelledby. Tarifario, bandeja de parámetros, grupos afectados, mensajería, reportes y guía pasan a esa primitiva; catálogos operativos ya usan CabeceraDePagina, SeccionClaveValor, Dialogo y controles compartidos. No se duplican esas piezas. Skill frontend-design-system leída.
+
+- Tarifario: la decisión aceptada en CATALOGO.md exige duplicar la versión vigente. Se corrige el pendiente L9 copiando conceptos y reglas de precio exactamente al BORRADOR nuevo, con UUID nuevos y sin alterar cotizaciones/devengos históricos. CA: misma configuración monetaria y reglas; DoD: integración PostgreSQL que compara ambas versiones y sus identificadores.
+- La matriz negativa incorpora las cuatro rutas nuevas de catálogos técnicos bajo la excepción existente de recursos comunes de empresa: CATALOGO_EDITAR y TABLERO_SISTEMAS_VER/AUDITORIA_LEER. Pruebas de 401/403 permanecen activas; no se sube ningún tope.
+- FILAS_POR_VENTANA describe el límite técnico maxItems=2000 del contrato de plataforma; no es una cifra regulatoria.

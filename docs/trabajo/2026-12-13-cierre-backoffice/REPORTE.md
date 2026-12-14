@@ -10,8 +10,8 @@
 - Dependencias Yarn instaladas con `--immutable` (sin modificación del lockfile).
 
 ## A medias
-- Triple factor: servidor compila; UI y navegación pasan 34/34; unitarios de política e integración PostgreSQL en curso. No se presenta todavía como verificado de punta a punta.
-- Prueba de navegación actualizada para comprobar las cuatro opciones reales del menú, pendiente ejecución Angular.
+- Triple factor: compila y pasa 8 unitarios + 4 pruebas con PostgreSQL, persistencia de OTP y TOTP real (envío de correo con doble explícito). Falta recorrido real en TEST.
+- Regresión del backoffice: 313 archivos y 1922 pruebas en verde, incluida accesibilidad. Evidencia versionada.
 - Generación de clientes y formato Java: segundo intento exitoso con Maven Central y un worker; primer intento quedó bloqueado por red del espejo Google.
 - CI de la integración en curso; todavía no se fusionó a dev ni se desplegó.
 

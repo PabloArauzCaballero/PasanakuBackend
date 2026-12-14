@@ -82,6 +82,7 @@ public class CambioTarifarioRepositorio {
                 .set(DSL.field("tarifario_anterior_id", UUID.class), base.id())
                 .set(DSL.field("clave_idempotencia", String.class), clave)
                 .execute();
+        new ClonarPreciosDeTarifario().copiar(dsl, base.id(), id);
         return id;
     }
 
