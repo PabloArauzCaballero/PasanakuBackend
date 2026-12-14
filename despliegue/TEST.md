@@ -786,3 +786,47 @@ Antes de cada pase, listar las obligatorias (las que no tienen `:-`) que el pase
 diff <(git show origin/test:docker-compose.coolify.yml | grep -oE '\$\{[A-Z_0-9]+\}' | sort -u) \
      <(git show origin/<rama-del-pase>:docker-compose.coolify.yml | grep -oE '\$\{[A-Z_0-9]+\}' | sort -u)
 ```
+
+## Correo real, URL del backoffice y métricas: variables del carril L4 (2026-12-12)
+
+Solo NOMBRES y valores no secretos. Los secretos se cargan en Coolify → aplicación `aportaya-api` →
+*Environment Variables*, nunca en el repositorio ni en un chat. Las genera `scripts/generar_compose.py --coolify`.
+Plan y evidencia: `docs/trabajo/2026-12-12-l4-config-despliegue/`.
+
+| Variable | La lee | ¿Secreta? | Valor en TEST | Sin ella / mal cargada |
+| --- | --- | --- | --- | --- |
+| `URL_BACKOFFICE` | `identidad` (`EmisorDeInvitaciones`) | no | la URL pública del backoffice de TEST, `https://…` (la misma que publica Traefik para el front `backoffice`) | **identidad no arranca** (sin `:-`, Coolify la pide): vacía, que no sea http(s) o en `localhost` → «aportaya.acceso.url-backoffice (URL_BACKOFFICE) …». Como identidad va en la primera ola, ningún otro servicio valida tokens. Antes, el enlace de invitación del operador salía con `http://localhost:4200` |
+| `NOTIFICACIONES_CORREO_PROVEEDOR` | `notificaciones` (`ConfiguracionDeCorreo`) | no | `gmail_api` para que salga correo de verdad; por omisión `simulado` | `simulado`: no sale ningún correo y la fila `CORREO_GMAIL_API` no enruta (los avisos por CORREO no se crean). Un valor distinto de `simulado`/`gmail_api` → **notificaciones no arranca** |
+| `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN` | `identidad` y, desde L4, también `notificaciones` | **sí** (las tres) | las mismas que ya usa identidad (cliente OAuth de Google con alcance `https://www.googleapis.com/auth/gmail.send`) | con `gmail_api` y alguna vacía → **notificaciones no arranca** y el error nombra la variable (nunca el valor). Refresh token revocado → los envíos quedan con `CREDENCIAL_RECHAZADA` y, tras 5 intentos, en cola muerta |
+| `GMAIL_FROM_EMAIL` | `identidad` y `notificaciones` | no | la cuenta de Gmail dueña del refresh token | con `gmail_api`, vacía o que no sea una dirección → **notificaciones no arranca** |
+| `NOTIFICACIONES_DESPACHO_HABILITADO` | `notificaciones` (`DespachoDeLaCola`, CU-83) | no | `true` (es el valor por omisión del compose) | `false`: nadie despacha `cola_envio` y **no sale ningún mensaje** por ningún canal (era el estado de TEST antes de L4) |
+| `PROMETHEUS_URL` | `auditoria` (`ConsultaPrometheus`) | no | `http://prometheus:9090` (por omisión: el Prometheus de este mismo compose) | vacía: los indicadores de operación salen «fuente no disponible» |
+| `METRICAS_OTLP_HABILITADAS` | los 17 servicios (`DefaultsDeObservabilidad`) | no | `true` (por omisión desde L4) | `false`: Prometheus queda vacío y los indicadores de outbox dan cero/sin fuente |
+
+**Qué agrega el compose (L4).** Dos servicios en la red `aportaya-interna`, sin puertos publicados:
+`otel-collector` (contrib 0.115.1, config `despliegue/observabilidad/otel-collector.coolify.yml`: solo métricas, con
+la misma redacción de atributos que el Collector local) y `prometheus` (v3.1.0, config
+`despliegue/observabilidad/prometheus.yml`, retención 15 días, volumen `aportaya-datos-prometheus`). Las
+configuraciones se montan desde el clon (Coolify usa `--project-directory` en la raíz). Trazas (Tempo) y logs (Loki)
+siguen fuera del stack de Coolify. Nombres verificados el 2026-12-12 con el jar real de notificaciones empujando por
+OTLP: `aportaya_outbox_pendientes`, `aportaya_outbox_fallidos`, `aportaya_outbox_edad_mas_viejo_segundos` y
+`aportaya_outbox_publicaciones_total`, con la etiqueta `service_name`
+(`docs/trabajo/2026-12-12-l4-config-despliegue/evidencia/H3-metricas-outbox.txt`).
+
+**Correo por Gmail: lo que hay que saber.**
+
+1. Encender: `NOTIFICACIONES_CORREO_PROVEEDOR=gmail_api` con las cuatro `GMAIL_*` cargadas, y redesplegar. La fila
+   `CORREO_GMAIL_API` del catálogo `notificaciones.proveedor_mensajeria` nace **inactiva** y no se toca en la base: la
+   habilita solo esta variable.
+2. Comprobar: `notificaciones` `UP` en `/actuator/health/readiness`; un aviso por CORREO (por ejemplo, el de cambio de
+   acceso de operador) termina con `estado = 'ENVIADO'` y `id_mensaje_proveedor` de Gmail en
+   `notificaciones.envio_notificacion`. Si queda en `PENDIENTE` con `codigo_error`, el código dice por qué:
+   `CREDENCIAL_RECHAZADA`, `CUOTA_AGOTADA`, `MENSAJE_RECHAZADO`, `PROVEEDOR_NO_DISPONIBLE`, `DESTINATARIO_INVALIDO`.
+3. Cuota de Gmail: 1 envío por segundo como máximo en el catálogo (60 por minuto por usuario según la cuota oficial).
+   Una cuenta de Gmail también tiene un tope diario de envíos: si se supera, los envíos quedan en `CUOTA_AGOTADA`.
+4. **Riesgo de duplicado (ambigüedad A1):** la API de Gmail no tiene clave de idempotencia. Cada envío lleva un
+   `Message-ID` fijo derivado de su clave, así que un reintento del mismo envío tiene el mismo `Message-ID`. Eso no
+   garantiza que no llegue dos veces: si Gmail aceptó el envío pero no contestó a tiempo (`TIEMPO_AGOTADO`), la
+   persona puede recibir el correo repetido.
+5. Apagar: `NOTIFICACIONES_CORREO_PROVEEDOR=simulado` y redesplegar. Los envíos por CORREO que ya estaban en cola
+   terminan en cola muerta (`SIN_PROVEEDOR_PARA_CANAL`); no salen por el simulador.
