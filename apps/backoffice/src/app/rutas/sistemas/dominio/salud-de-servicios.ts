@@ -10,6 +10,23 @@ import type { EstadoServicio, PuertoServicios } from './puertos'
 /** Lo que todavía no se midió (o un servicio que nunca se interrumpió): se dice, no se inventa. */
 export const SIN_DATO = '—'
 
+/**
+ * A row of Sistemas › Servicios. `sloIncumplido` is the owner's decision of 2026-12-12 (L7): the state is the probe of
+ * this minute and the budget is 30 days, so «Operativo» next to −500 % is right but reads as a lie; the row says both.
+ * It extends the shared `EstadoServicio` here instead of editing `puertos.ts`, which other lanes own.
+ */
+export type FilaDeServicio = EstadoServicio & { sloIncumplido: boolean }
+
+/** A negative remaining budget («-500.0»); «-0.0» is not negative. Sign only: no float parsing of the figure. */
+export function presupuestoNegativo(presupuesto: string | undefined): boolean {
+  return !!presupuesto && /^-(?!0+(\.0+)?$)\d/.test(presupuesto.trim())
+}
+
+/** Whether a row carries the SLO verdict. Rows from another source (the demo one) do not: they read as «met». */
+export function incumpleSlo(fila: EstadoServicio): boolean {
+  return 'sloIncumplido' in fila && fila.sloIncumplido === true
+}
+
 // Por texto y con import solo de tipos: el cliente generado lo arma el host al construir, y depender de un valor
 // suyo (el enum) es lo único que podría romper la imagen si el cliente del host va atrás del contrato.
 const ESTADO: Readonly<Record<string, EstadoServicio['estado']>> = { ARRIBA: 'operativo', DEGRADADO: 'degradado', CAIDO: 'caido' }
@@ -23,7 +40,7 @@ const ESTADO: Readonly<Record<string, EstadoServicio['estado']>> = { ARRIBA: 'op
  * últimos 30 días, el presupuesto de error contra `objetivoSlo` (99,5 %) y la última interrupción. Un servicio sin
  * nada medido todavía, o que nunca se interrumpió, queda en «—»: no es 100 % ni «nunca», es que no hay dato.
  */
-export function filasDeSalud(salida: SalidaSaludDeServicios): EstadoServicio[] {
+export function filasDeSalud(salida: SalidaSaludDeServicios): FilaDeServicio[] {
   return salida.servicios.map((s) => ({
     id: s.servicio,
     nombre: s.servicio,
@@ -32,6 +49,7 @@ export function filasDeSalud(salida: SalidaSaludDeServicios): EstadoServicio[] {
     presupuestoErrorRestante: s.presupuestoErrorRestante ? `${decimal(s.presupuestoErrorRestante)} %` : SIN_DATO,
     ultimaInterrupcion: s.ultimaInterrupcion ? formatearFecha(s.ultimaInterrupcion) : SIN_DATO,
     ...(s.ultimaInterrupcion ? { ultimaInterrupcionIso: s.ultimaInterrupcion } : {}),
+    sloIncumplido: presupuestoNegativo(s.presupuestoErrorRestante),
   }))
 }
 

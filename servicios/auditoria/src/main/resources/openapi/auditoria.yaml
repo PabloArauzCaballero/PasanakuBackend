@@ -630,6 +630,33 @@ paths:
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
+  /indicadores/operacion/servicios/{id}:
+    get:
+      operationId: obtenerFichaDeServicio      # Sistemas › Servicios y SLO · ficha del servicio (L7, 2026-12-12)
+      summary: La ficha de un servicio, con su salud, su SLO y sus incidentes
+      description: >-
+        Lo que el catalogo de servicios (generado por scripts/catalogo_de_servicios.py desde el README, el info del
+        OpenAPI y la ADR-014 de cada servicio) dice del servicio: lenguaje y stack, para que sirve, esquema, rol de
+        base, prefijos de ruta y contrato. Junto va su salud de ahora y en la ventana del SLO (la misma de
+        consultarSaludDeServicios) y sus cinco incidentes operativos mas recientes (sistemaAfectado igual al id).
+        Un campo que ninguna fuente trae viene ausente. Exige TABLERO_SISTEMAS_VER o AUDITORIA_LEER.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, maxLength: 40, pattern: '^[a-z][a-z0-9-]*$' } }
+      responses:
+        '200':
+          description: La ficha del servicio
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FichaDeServicio' }
+        '400':
+          description: Un id fuera de su patron (AP-VAL, lo responde el manejador comun)
+        '404':
+          description: El servicio no esta en el catalogo
+        '403':
+          description: Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
   /indicadores/operacion/outbox:
     get:
       operationId: consultarOutboxPorServicio      # Sistemas › Outbox (2026-10-29)
@@ -1305,6 +1332,41 @@ components:
           type: string
           format: date-time
           description: 'El ultimo minuto medido en que no contesto 200 (DEGRADADO o CAIDO); ausente si nunca'
+    ContratoDeServicio:
+      type: object
+      additionalProperties: false
+      required: [ruta, rutas]
+      properties:
+        ruta: { type: string, maxLength: 200, description: 'Ruta del OpenAPI en el repositorio' }
+        titulo: { type: string, maxLength: 100 }
+        version: { type: string, maxLength: 40 }
+        descripcion: { type: string, maxLength: 2000 }
+        rutas: { type: integer, minimum: 0, description: 'Cuantas rutas declara el contrato' }
+    FichaDeServicio:
+      type: object
+      additionalProperties: false
+      required: [id, lenguaje, stack, prefijos, incidentes]
+      properties:
+        id: { type: string, maxLength: 40 }
+        nombre: { type: string, maxLength: 120 }
+        proposito: { type: string, maxLength: 2000, description: 'Para que sirve: el primer parrafo de su README' }
+        modulo: { type: string, maxLength: 120, description: 'Modulo de la boveda (ADR-014); ausente si ninguna fuente lo dice' }
+        lenguaje: { type: string, maxLength: 40 }
+        stack: { type: array, maxItems: 10, items: { type: string, maxLength: 60 } }
+        esquema: { type: string, maxLength: 63 }
+        rolDeBase: { type: string, maxLength: 63 }
+        prefijos: { type: array, maxItems: 20, items: { type: string, maxLength: 120 } }
+        contrato: { $ref: '#/components/schemas/ContratoDeServicio' }
+        salud: { $ref: '#/components/schemas/SaludDeServicio' }
+        objetivoSlo: { type: string, description: 'El SLO de disponibilidad en porcentaje, cadena decimal' }
+        sloIncumplido:
+          type: boolean
+          description: 'true si el presupuesto de error restante es negativo; ausente si no hay nada medido'
+        incidentes: { type: array, maxItems: 5, items: { $ref: '#/components/schemas/IncidenteOperativo' } }
+        fuentes:
+          type: object
+          description: 'De donde salio cada campo del catalogo (regla 97.4.2): campo -> fuente'
+          additionalProperties: { type: string, maxLength: 80 }
     EndpointDelDia:
       type: object
       additionalProperties: false

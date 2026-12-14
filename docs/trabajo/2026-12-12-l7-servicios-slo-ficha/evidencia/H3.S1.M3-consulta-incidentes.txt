@@ -1,0 +1,17 @@
+BEGIN
+INSERT 0 9
+ codigo | sistema_afectado |      detectado_en      
+--------+------------------+------------------------
+ SIN-7  | kyc              | 2026-12-01 07:00:00+00
+ SIN-6  | kyc              | 2026-12-01 06:00:00+00
+ SIN-5  | kyc              | 2026-12-01 05:00:00+00
+ SIN-4  | kyc              | 2026-12-01 04:00:00+00
+ SIN-3  | kyc              | 2026-12-01 03:00:00+00
+(5 rows)
+
+ filas_con_id_malicioso 
+------------------------
+                      0
+(1 row)
+
+ROLLBACK

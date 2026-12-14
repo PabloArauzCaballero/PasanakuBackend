@@ -1,0 +1,13 @@
+Automatically searching for and using Vitest configuration file.
+❯ Building...
+✔ Building...
+Application bundle generation complete. [3.151 seconds] - 2026-12-12T19:17:20.870Z
+(!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+  - ESM syntax in a file loaded as CommonJS (vitest-base.config.ts:1:1). Use a `.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+ RUN  v4.1.11 /home/user/PasanakuBackend/apps/backoffice
+Not implemented: HTMLCanvasElement's getContext() method: without installing the canvas npm package
+ Test Files  5 passed (5)
+      Tests  30 passed (30)
+   Start at  19:17:21
+   Duration  3.73s (transform 345ms, setup 300ms, import 547ms, tests 2.26s, environment 471ms)

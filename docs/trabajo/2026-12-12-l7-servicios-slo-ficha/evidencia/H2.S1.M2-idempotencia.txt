@@ -1,0 +1,4 @@
+servicios/auditoria/src/main/resources/catalogo/catalogo-servicios.json: 17 servicios (sin cambios)
+servicios/auditoria/src/main/resources/catalogo/catalogo-servicios.json al día (17 servicios)
+exit=0
+?? servicios/auditoria/src/main/resources/catalogo/catalogo-servicios.json
