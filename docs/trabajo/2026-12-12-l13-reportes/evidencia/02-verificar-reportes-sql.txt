@@ -1,0 +1,20 @@
+$ scripts/verificar_reportes_sql.sh  (Postgres 16.x local real, sql/aplicar.sql + sembrar.sql aplicados sobre la base previa)
+reporte | CARTERA_EN_MORA | OK filas=0
+reporte | CONCILIACION_DIARIA | OK filas=0
+reporte | DESEMPENO_ORGANIZADOR | OK filas=0
+reporte | ESTADO_DE_CUENTA_PARTICIPANTE | OK filas=0
+reporte | ESTADO_DE_GRUPO | OK filas=0
+reporte | HISTORICO_DE_PAGOS | OK filas=0
+reporte | INCUMPLIMIENTOS_Y_SANCIONES | OK filas=0
+reporte | KPI_PLATAFORMA | OK filas=0
+reporte | MOVIMIENTO_FONDO_GARANTIA | OK filas=0
+reporte | OPERACIONES_SOSPECHOSAS | OK filas=0
+negativo | columna no otorgada | OK denegado 42501 -> SELECT correo FROM identidad.usuario LIMIT 1
+negativo | escritura | OK denegado 42501 -> UPDATE grupos.grupo SET estado = estado WHERE false
+negativo | otro servicio | OK denegado 42501 -> SELECT tipo FROM nucleo_financiero.transaccion_billetera LIMIT 1
+RESUMEN: 13/13 OK
+con datos | AUDITOR | CONCILIACION_DIARIA | OK filas=1
+con datos | AUDITOR | INCUMPLIMIENTOS_Y_SANCIONES | OK filas=1
+con datos | PARTICIPANTE | INCUMPLIMIENTOS_Y_SANCIONES | OK filas=0
+RESUMEN con datos: 3/3 OK (AUDITOR ve 1 y 1, PARTICIPANTE ve 0 por RLS)
+exit=0

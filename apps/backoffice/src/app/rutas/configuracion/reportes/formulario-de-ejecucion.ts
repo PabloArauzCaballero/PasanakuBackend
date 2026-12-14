@@ -43,7 +43,13 @@ const FORMATO: Record<string, EntradaReporteFormatoEnum> = {
           @if (s.exportacionId) { <p class="huella">{{ t.exportacion }}: <code>{{ s.exportacionId }}</code></p> }
         </ap-alerta>
       }
-      @if (error(); as e) { <ap-alerta tono="error">{{ e.mensaje }}</ap-alerta> }
+      @if (error(); as e) {
+        <ap-alerta tono="error">
+          {{ e.mensaje }}
+          @if (e.trazaId) { <p class="huella">{{ ID_DE_PETICION }}: <code>{{ e.trazaId }}</code></p> }
+          @if (e.codigo) { <p class="huella">{{ CODIGO }}: <code>{{ e.codigo }}</code></p> }
+        </ap-alerta>
+      }
       <form (submit)="$event.preventDefault(); enviar()" novalidate>
         @for (p of parametros(); track p.nombre) {
           <ap-campo
@@ -79,6 +85,9 @@ const FORMATO: Record<string, EntradaReporteFormatoEnum> = {
 })
 export class FormularioDeEjecucion {
   protected readonly t = textosConfiguracion.reportes
+  /** Shown with every failed run so support can find it in the logs; the raw backend text never is. */
+  protected readonly ID_DE_PETICION = 'ID de petición'
+  protected readonly CODIGO = 'Código'
   protected readonly maximo = JUSTIFICACION_MAXIMA
   protected readonly formatos = FORMATOS.map((f) => ({ valor: f, texto: f }))
 
