@@ -3,11 +3,15 @@ package bo.aportaya.auditoria.web;
 import bo.aportaya.auditoria.aplicacion.CU07EjercerDerechos;
 import bo.aportaya.auditoria.aplicacion.ConsultarBitacora;
 import bo.aportaya.auditoria.aplicacion.GestionarCatalogosOperativos;
+import bo.aportaya.auditoria.dominio.CamposDeElementoCatalogo;
 import bo.aportaya.auditoria.web.generado.AuditoriaApi;
 import bo.aportaya.auditoria.web.generado.modelo.CatalogoOperativoDetalle;
 import bo.aportaya.auditoria.web.generado.modelo.CatalogoOperativoResumen;
 import bo.aportaya.auditoria.web.generado.modelo.ElementoCatalogoOperativo;
 import bo.aportaya.auditoria.web.generado.modelo.EntradaActualizarElementoCatalogo;
+import bo.aportaya.auditoria.web.generado.modelo.EntradaBajaElementoCatalogo;
+import bo.aportaya.auditoria.web.generado.modelo.EntradaCrearElementoCatalogo;
+import bo.aportaya.auditoria.web.generado.modelo.EntradaEditarElementoCatalogo;
 import bo.aportaya.auditoria.web.generado.modelo.EntradaDerechos;
 import bo.aportaya.auditoria.web.generado.modelo.EventoBitacora;
 import bo.aportaya.auditoria.web.generado.modelo.PaginaDeBitacora;
@@ -22,7 +26,6 @@ import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.server.ResponseStatusException;
 
 /**
  * Controlador transversal de auditoría que implementa el contrato OpenAPI {@link AuditoriaApi}.
@@ -55,17 +58,14 @@ public class AuditoriaController implements AuditoriaApi {
     @Permiso("AUDITORIA_LEER")
     @PermisoAlternativo({"CATALOGO_EDITAR", "CATALOGO_DATOS_EDITAR"})
     public ResponseEntity<List<CatalogoOperativoResumen>> listarCatalogosOperativos() {
-        return ResponseEntity.ok(catalogosCasoDeUso.listarCatalogos());
+        return ResponseEntity.ok(catalogosCasoDeUso.listarCatalogos(sesion.actual()));
     }
 
     @Override
     @Permiso("AUDITORIA_LEER")
     @PermisoAlternativo({"CATALOGO_EDITAR", "CATALOGO_DATOS_EDITAR"})
     public ResponseEntity<CatalogoOperativoDetalle> consultarCatalogoOperativo(String codigo) {
-        return catalogosCasoDeUso
-                .consultarCatalogo(codigo)
-                .map(ResponseEntity::ok)
-                .orElseGet(() -> ResponseEntity.notFound().build());
+        return ResponseEntity.of(catalogosCasoDeUso.consultarCatalogo(codigo, sesion.actual()));
     }
 
     @Override
@@ -73,10 +73,7 @@ public class AuditoriaController implements AuditoriaApi {
     @PermisoAlternativo({"CATALOGO_EDITAR", "CATALOGO_DATOS_EDITAR"})
     public ResponseEntity<List<ElementoCatalogoOperativo>> listarElementosCatalogo(
             String codigo, Boolean activo, String termino) {
-        if (catalogosCasoDeUso.consultarCatalogo(codigo).isEmpty()) {
-            return ResponseEntity.notFound().build();
-        }
-        return ResponseEntity.ok(catalogosCasoDeUso.listarElementos(codigo, activo, termino));
+        return ResponseEntity.of(catalogosCasoDeUso.listarElementos(codigo, activo, termino, sesion.actual()));
     }
 
     @Override
@@ -84,23 +81,44 @@ public class AuditoriaController implements AuditoriaApi {
     @PermisoAlternativo({"AUDITORIA_GESTIONAR", "SISTEMAS_ADMIN"})
     public ResponseEntity<ElementoCatalogoOperativo> actualizarEstadoElementoCatalogo(
             String codigo, String id, EntradaActualizarElementoCatalogo entrada) {
-        if (entrada.getMotivo() == null || entrada.getMotivo().trim().length() < 5) {
-            throw new ResponseStatusException(
-                    HttpStatus.UNPROCESSABLE_ENTITY,
-                    "El motivo del cambio es obligatorio y debe tener al menos 5 caracteres.");
-        }
-
         Traza.marcarCasoDeUso("H5.S2", codigo + ":" + id);
+        return ResponseEntity.of(catalogosCasoDeUso.actualizarEstado(
+                codigo, id, Boolean.TRUE.equals(entrada.getActivo()), entrada.getMotivo().trim(), sesion.actual()));
+    }
 
-        return catalogosCasoDeUso
-                .actualizarEstado(
-                        codigo,
-                        id,
-                        Boolean.TRUE.equals(entrada.getActivo()),
-                        entrada.getMotivo().trim(),
-                        sesion.actual())
-                .map(ResponseEntity::ok)
+    @Override
+    @Permiso("CATALOGO_EDITAR")
+    @PermisoAlternativo({"AUDITORIA_GESTIONAR", "SISTEMAS_ADMIN"})
+    public ResponseEntity<ElementoCatalogoOperativo> crearElementoCatalogo(
+            String codigo, EntradaCrearElementoCatalogo entrada) {
+        Traza.marcarCasoDeUso("H5.S2", codigo);
+        var campos = new CamposDeElementoCatalogo(entrada.getCodigo(), entrada.getNombre().trim(), entrada.getDescripcion().trim(),
+                entrada.getOrden(), !Boolean.FALSE.equals(entrada.getActivo()));
+        return catalogosCasoDeUso.crear(codigo, campos, entrada.getMotivo().trim(), sesion.actual())
+                .map(e -> ResponseEntity.status(HttpStatus.CREATED).body(e))
                 .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    @Override
+    @Permiso("CATALOGO_EDITAR")
+    @PermisoAlternativo({"AUDITORIA_GESTIONAR", "SISTEMAS_ADMIN"})
+    public ResponseEntity<ElementoCatalogoOperativo> editarElementoCatalogo(
+            String codigo, String id, EntradaEditarElementoCatalogo entrada) {
+        Traza.marcarCasoDeUso("H5.S2", codigo + ":" + id);
+        var campos = new CamposDeElementoCatalogo(null, entrada.getNombre().trim(), entrada.getDescripcion().trim(),
+                entrada.getOrden(), true);
+        return ResponseEntity.of(catalogosCasoDeUso.editar(
+                codigo, id, campos, entrada.getVersion(), entrada.getMotivo().trim(), sesion.actual()));
+    }
+
+    @Override
+    @Permiso("CATALOGO_EDITAR")
+    @PermisoAlternativo({"AUDITORIA_GESTIONAR", "SISTEMAS_ADMIN"})
+    public ResponseEntity<ElementoCatalogoOperativo> darDeBajaElementoCatalogo(
+            String codigo, String id, EntradaBajaElementoCatalogo entrada) {
+        Traza.marcarCasoDeUso("H5.S2", codigo + ":" + id);
+        return ResponseEntity.of(
+                catalogosCasoDeUso.darDeBaja(codigo, id, entrada.getMotivo().trim(), sesion.actual()));
     }
 
     // ==========================================

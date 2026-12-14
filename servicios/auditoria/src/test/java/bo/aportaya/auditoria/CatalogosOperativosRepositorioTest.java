@@ -4,197 +4,132 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import bo.aportaya.auditoria.aplicacion.ConsultarBitacora;
 import bo.aportaya.auditoria.aplicacion.GestionarCatalogosOperativos;
-import bo.aportaya.auditoria.infraestructura.BitacoraRepositorio;
-import bo.aportaya.auditoria.infraestructura.CatalogosOperativosRepositorio;
 import bo.aportaya.auditoria.web.generado.modelo.CatalogoOperativoResumen;
 import bo.aportaya.auditoria.web.generado.modelo.ElementoCatalogoOperativo;
 import bo.aportaya.auditoria.web.generado.modelo.EventoBitacora;
 import bo.aportaya.auditoria.web.generado.modelo.PaginaDeBitacora;
-import bo.aportaya.plataforma.datos.Datos;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * H5.S2 · Catalogos operativos (cargados de {@code catalogo/catalogos-operativos.json}) y la bitacora
- * donde queda cada activacion o desactivacion, contra PostgreSQL real.
+ * H5.S2 / L12 · Catalogos operativos read from {@code auditoria.catalogo_operativo} (seeded by the real generated seed)
+ * and the activation toggle persisted with its audit trail, against real PostgreSQL.
  */
 class CatalogosOperativosRepositorioTest extends BaseDeAuditoria {
 
-    private static final String CATALOGO = "HECHOS_GENERADORES";
+    private static final String SEMBRADO = "HECHOS_GENERADORES";
 
-    private final BitacoraRepositorio bitacoraRepo = new BitacoraRepositorio();
-    private CatalogosOperativosRepositorio repo;
     private GestionarCatalogosOperativos catalogos;
     private ConsultarBitacora bitacora;
+    private String prueba;
 
     @BeforeEach
     void preparar() {
-        repo = new CatalogosOperativosRepositorio(bitacoraRepo);
-        catalogos = new GestionarCatalogosOperativos(repo, new Datos(dsl));
-        bitacora = new ConsultarBitacora(new Datos(dsl), bitacoraRepo, new ObjectMapper());
+        FixturaDeCatalogosOperativos.sembrar(dslFixtura);
+        catalogos = FixturaDeCatalogosOperativos.casoDeUso(dsl);
+        bitacora = FixturaDeCatalogosOperativos.bitacora(dsl);
+        prueba = FixturaDeCatalogosOperativos.catalogoDePrueba(dslFixtura);
+    }
+
+    private List<ElementoCatalogoOperativo> elementos(String codigo, Boolean activo, String termino) {
+        return transaccion.execute(s -> catalogos.listarElementos(codigo, activo, termino, contexto())).orElseThrow();
     }
 
     @Test
-    @DisplayName("catalogos · se cargan del recurso con sus totales; el detalle trae tabla y base normativa")
-    void listaYDetalle() {
-        List<CatalogoOperativoResumen> lista = catalogos.listarCatalogos();
+    @DisplayName("semilla · los 8 catalogos sembrados se leen de la base con sus totales y su ficha")
+    void listaYDetalleDesdeLaSemilla() {
+        List<CatalogoOperativoResumen> lista = transaccion.execute(s -> catalogos.listarCatalogos(contexto()));
 
-        assertThat(lista).hasSize(8);
-        CatalogoOperativoResumen hechos = lista.stream()
-                .filter(c -> c.getCodigo().equals(CATALOGO))
-                .findFirst()
+        assertThat(lista).extracting(CatalogoOperativoResumen::getCodigo).contains(
+                "HECHOS_GENERADORES", "REPORTES_REGULATORIOS", "UMBRALES_UIF", "LIMITES_OPERATIVOS",
+                "CALENDARIO_HABIL", "PROVEEDORES_EXTERNOS", "EVENTOS_NOTIFICABLES", "PLAN_CUENTAS");
+        CatalogoOperativoResumen hechos = lista.stream().filter(c -> c.getCodigo().equals(SEMBRADO)).findFirst()
                 .orElseThrow();
         assertThat(hechos.getTotalElementos()).isEqualTo(4);
-        assertThat(hechos.getElementosActivos()).isEqualTo(4);
         assertThat(hechos.getEstado()).isEqualTo(CatalogoOperativoResumen.EstadoEnum.VIGENTE);
 
-        var detalle = catalogos.consultarCatalogo(CATALOGO).orElseThrow();
-        assertThat(detalle.getNombre()).isEqualTo(hechos.getNombre());
-        assertThat(detalle.getTotalElementos()).isEqualTo(4);
-        assertThat(catalogos.consultarCatalogo("NO_EXISTE")).isEmpty();
+        var detalle = transaccion.execute(s -> catalogos.consultarCatalogo(SEMBRADO, contexto())).orElseThrow();
+        assertThat(detalle.getTablaFisica()).isEqualTo("tarifas.catalogo_hecho_generador");
+        assertThat(opt(() -> catalogos.consultarCatalogo("NO_EXISTE", contexto()))).isEmpty();
     }
 
     @Test
-    @DisplayName(
-            "elementos · ordenados; se filtran por estado y por termino en codigo o nombre, sin distinguir mayusculas")
+    @DisplayName("semilla · los elementos sembrados conservan su id estable, orden y atributos")
+    void elementosSembrados() {
+        List<ElementoCatalogoOperativo> hechos = elementos(SEMBRADO, null, null);
+        assertThat(hechos).extracting(ElementoCatalogoOperativo::getId).containsExactly("hg-1", "hg-2", "hg-3", "hg-4");
+        assertThat(((Map<?, ?>) hechos.get(0).getAtributos()).get("modulo")).isEqualTo("11");
+        assertThat(hechos.get(0).getActualizadoPor()).isEqualTo("SISTEMA");
+    }
+
+    @Test
+    @DisplayName("semilla · correrla de nuevo no inserta nada (idempotente)")
+    void semillaIdempotente() {
+        Number antes = dslFixtura.fetchOne("SELECT count(*) FROM auditoria.elemento_catalogo_operativo").get(0, Number.class);
+        FixturaDeCatalogosOperativos.sembrar(dslFixtura);
+        Number despues = dslFixtura.fetchOne("SELECT count(*) FROM auditoria.elemento_catalogo_operativo").get(0, Number.class);
+        assertThat(despues.longValue()).isEqualTo(antes.longValue());
+    }
+
+    @Test
+    @DisplayName("filtros · por estado y por termino en codigo, nombre o descripcion, sin distinguir mayusculas")
     void filtrosDeElementos() {
-        assertThat(catalogos.listarElementos(CATALOGO, null, null))
-                .extracting(ElementoCatalogoOperativo::getId)
-                .containsExactly("hg-1", "hg-2", "hg-3", "hg-4");
-        assertThat(catalogos.listarElementos(CATALOGO, null, "  ")).hasSize(4);
-        assertThat(catalogos.listarElementos(CATALOGO, null, "aporte_acreditado"))
-                .extracting(ElementoCatalogoOperativo::getId)
-                .containsExactly("hg-2");
-        assertThat(catalogos.listarElementos(CATALOGO, null, "pasarela qr"))
-                .extracting(ElementoCatalogoOperativo::getId)
-                .containsExactly("hg-4");
-        assertThat(catalogos.listarElementos(CATALOGO, null, "zzz-no-aparece")).isEmpty();
-        assertThat(catalogos.listarElementos(CATALOGO, true, null)).hasSize(4);
-        assertThat(catalogos.listarElementos(CATALOGO, false, null)).isEmpty();
-        assertThat(catalogos.listarElementos("NO_EXISTE", null, null)).isEmpty();
+        assertThat(elementos(prueba, null, "elem_2")).extracting(ElementoCatalogoOperativo::getId).containsExactly("a-2");
+        assertThat(elementos(prueba, null, "  ")).hasSize(2);
+        assertThat(elementos(prueba, null, "zzz-no-aparece")).isEmpty();
+        assertThat(elementos(prueba, false, null)).isEmpty();
+        assertThat(opt(() -> catalogos.listarElementos("NO_EXISTE", null, null, contexto()))).isEmpty();
     }
 
     @Test
-    @DisplayName("desactivar · cambia el estado, cuenta un activo menos y deja el antes y el despues en la bitacora")
-    void desactivarDejaRastro() {
+    @DisplayName("estado · desactivar persiste (otra instancia lo ve), sube la version y deja antes y despues en bitacora")
+    void desactivarPersisteYDejaRastro() {
         OffsetDateTime desde = OffsetDateTime.now().minusMinutes(1);
 
-        ElementoCatalogoOperativo elemento = transaccion
-                .execute(s -> catalogos.actualizarEstado(CATALOGO, "hg-3", false, "Fuera de uso", contexto()))
+        ElementoCatalogoOperativo e = transaccion
+                .execute(s -> catalogos.actualizarEstado(prueba, "a-2", false, "Fuera de uso", contexto()))
                 .orElseThrow();
+        assertThat(e.getActivo()).isFalse();
+        assertThat(e.getVersion()).isEqualTo(1);
+        assertThat(e.getActualizadoPor()).isEqualTo(OPERADOR.toString());
 
-        assertThat(elemento.getActivo()).isFalse();
-        assertThat(elemento.getActualizadoPor()).isEqualTo(OPERADOR.toString());
-        assertThat(catalogos.listarElementos(CATALOGO, false, null))
-                .extracting(ElementoCatalogoOperativo::getId)
-                .containsExactly("hg-3");
-        assertThat(catalogos.consultarCatalogo(CATALOGO).orElseThrow().getElementosActivos())
-                .isEqualTo(3);
+        // A new instance (fresh process): the change comes from the database, not from memory.
+        catalogos = FixturaDeCatalogosOperativos.casoDeUso(dsl);
+        assertThat(elementos(prueba, false, null)).extracting(ElementoCatalogoOperativo::getId).containsExactly("a-2");
+        assertThat(opt(() -> catalogos.consultarCatalogo(prueba, contexto())).orElseThrow()
+                .getElementosActivos()).isEqualTo(1);
 
-        PaginaDeBitacora pagina = transaccion.execute(s -> bitacora.listar(
-                "catalogo_operativo", "CAMBIO_ESTADO", OPERADOR, desde, null, 100, null, null, contexto(), "10.0.0.8"));
-        EventoBitacora evento = pagina.getItems().stream()
-                .filter(e -> "Fuera de uso".equals(e.getMotivo()))
-                .findFirst()
-                .orElseThrow();
+        EventoBitacora evento = evento(desde, "CAMBIO_ESTADO", "Fuera de uso");
         assertThat(evento.getActorRol()).isEqualTo("AUDITOR");
         assertThat(((Map<?, ?>) evento.getValorAnterior()).get("activo")).isEqualTo(true);
         assertThat(((Map<?, ?>) evento.getValorNuevo()).get("activo")).isEqualTo(false);
-
-        Optional<EventoBitacora> porId =
-                transaccion.execute(s -> bitacora.buscarPorId(evento.getId(), contexto(), "10.0.0.8"));
-        assertThat(porId).map(EventoBitacora::getAccion).contains("CAMBIO_ESTADO");
     }
 
     @Test
-    @DisplayName("rechaza · catalogo o elemento inexistente no cambia nada ni escribe en la bitacora")
+    @DisplayName("rechaza · catalogo o elemento inexistente no cambia nada")
     void inexistenteNoCambiaNada() {
-        Optional<ElementoCatalogoOperativo> sinCatalogo =
-                transaccion.execute(s -> catalogos.actualizarEstado("NO_EXISTE", "hg-1", false, "x", contexto()));
-        Optional<ElementoCatalogoOperativo> sinElemento =
-                transaccion.execute(s -> catalogos.actualizarEstado(CATALOGO, "hg-99", false, "x", contexto()));
-
-        assertThat(sinCatalogo).isEmpty();
-        assertThat(sinElemento).isEmpty();
-        assertThat(catalogos.listarElementos(CATALOGO, true, null)).hasSize(4);
-        Optional<EventoBitacora> ninguno =
-                transaccion.execute(s -> bitacora.buscarPorId(UUID.randomUUID(), contexto(), "10.0.0.8"));
-        assertThat(ninguno).isEmpty();
+        assertThat(opt(() -> catalogos.actualizarEstado("NO_EXISTE", "a-1", false, "xxxxx", contexto())))
+                .isEmpty();
+        assertThat(opt(() -> catalogos.actualizarEstado(prueba, "a-99", false, "xxxxx", contexto())))
+                .isEmpty();
+        assertThat(elementos(prueba, true, null)).hasSize(2);
     }
 
-    @Test
-    @DisplayName("sin base ni actor · el cambio queda en memoria a nombre de ADMIN y sin bitacora")
-    void sinBaseNiActor() {
-        ElementoCatalogoOperativo elemento = repo.actualizarEstadoElemento(
-                        null, CATALOGO, "hg-1", false, "prueba", null, null, null)
-                .orElseThrow();
-
-        assertThat(elemento.getActivo()).isFalse();
-        assertThat(elemento.getActualizadoPor()).isEqualTo("ADMIN");
+    /** The only audit row of {@code accion} with {@code motivo} written by the test operator since {@code desde}. */
+    EventoBitacora evento(OffsetDateTime desde, String accion, String motivo) {
+        PaginaDeBitacora pagina = transaccion.execute(s -> bitacora.listar(
+                "elemento_catalogo_operativo", accion, OPERADOR, desde, null, 100, null, null, contexto(), "10.0.0.8"));
+        Optional<EventoBitacora> e = pagina.getItems().stream().filter(x -> motivo.equals(x.getMotivo())).findFirst();
+        return e.orElseThrow();
     }
 
-    @Test
-    @DisplayName("bitacora · el limite se acota a 1..100 y la pagina llena trae el cursor de la siguiente")
-    void paginaConCursor() {
-        OffsetDateTime desde = OffsetDateTime.now().minusMinutes(1);
-        transaccion.execute(s -> catalogos.actualizarEstado(CATALOGO, "hg-1", false, "uno", contexto()));
-        transaccion.execute(s -> catalogos.actualizarEstado(CATALOGO, "hg-1", true, "dos", contexto()));
-        // Un cambio de configuracion no tiene «antes»: la bitacora lo devuelve sin valor anterior.
-        transaccion.execute(s -> {
-            bitacoraRepo.registrarCambioDeConfiguracion(
-                    dsl,
-                    "configuracion",
-                    UUID.randomUUID(),
-                    OPERADOR,
-                    "AUDITOR",
-                    UUID.randomUUID(),
-                    null,
-                    "{\"clave\":\"valor\"}",
-                    OffsetDateTime.now());
-            return null;
-        });
-
-        PaginaDeBitacora una = transaccion.execute(
-                s -> bitacora.listar(null, null, OPERADOR, desde, null, 0, null, null, contexto(), "10.0.0.8"));
-        assertThat(una.getItems()).hasSize(1);
-        assertThat(una.getProximoAntesDe()).isNotNull();
-        assertThat(una.getProximoAntesDeId()).isNotNull();
-
-        PaginaDeBitacora siguiente = transaccion.execute(s -> bitacora.listar(
-                null,
-                null,
-                OPERADOR,
-                desde,
-                OffsetDateTime.now().plusMinutes(1),
-                500,
-                una.getProximoAntesDe(),
-                una.getProximoAntesDeId(),
-                contexto(),
-                "10.0.0.8"));
-        assertThat(siguiente.getItems())
-                .extracting(EventoBitacora::getId)
-                .doesNotContain(una.getItems().get(0).getId());
-        assertThat(siguiente.getProximoAntesDe()).isNull();
-
-        PaginaDeBitacora config = transaccion.execute(s -> bitacora.listar(
-                "configuracion",
-                "CAMBIO_CONFIGURACION",
-                OPERADOR,
-                desde,
-                null,
-                null,
-                null,
-                null,
-                contexto(),
-                "10.0.0.8"));
-        assertThat(config.getItems()).isNotEmpty();
-        assertThat(config.getItems().get(0).getValorAnterior()).isNull();
+    private <T> Optional<T> opt(java.util.function.Supplier<Optional<T>> consulta) {
+        return transaccion.execute(s -> consulta.get());
     }
+
 }

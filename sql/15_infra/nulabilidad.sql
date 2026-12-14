@@ -63,6 +63,9 @@ ALTER TABLE auditoria.ejecucion_reporte ALTER COLUMN finalizada_en DROP NOT NULL
 ALTER TABLE auditoria.ejecucion_reporte ALTER COLUMN grupo_id DROP NOT NULL;
 ALTER TABLE auditoria.ejecucion_reporte ALTER COLUMN hash_resultado DROP NOT NULL;
 ALTER TABLE auditoria.ejecucion_reporte ALTER COLUMN mensaje_error DROP NOT NULL;
+ALTER TABLE auditoria.elemento_catalogo_operativo ALTER COLUMN actualizado_por DROP NOT NULL;
+ALTER TABLE auditoria.elemento_catalogo_operativo ALTER COLUMN atributos DROP NOT NULL;
+ALTER TABLE auditoria.elemento_catalogo_operativo ALTER COLUMN dado_de_baja_en DROP NOT NULL;
 ALTER TABLE auditoria.ficha_gobierno_tabla ALTER COLUMN nota_revision DROP NOT NULL;
 ALTER TABLE auditoria.ficha_gobierno_tabla ALTER COLUMN politica_retencion_id DROP NOT NULL;
 ALTER TABLE auditoria.ficha_gobierno_tabla ALTER COLUMN responsable DROP NOT NULL;

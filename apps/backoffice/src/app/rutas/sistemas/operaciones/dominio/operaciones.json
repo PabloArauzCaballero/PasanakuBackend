@@ -4546,7 +4546,8 @@
         "orden": 1,
         "vigenteDesde": "2026-10-20T14:30:00Z",
         "actualizadoEn": "2026-10-20T14:30:00Z",
-        "actualizadoPor": "Ejemplo de texto"
+        "actualizadoPor": "Ejemplo de texto",
+        "version": 1
       }
     ],
     "decisiones": [
@@ -4572,6 +4573,237 @@
         "codigo": "HTTP_404",
         "http": 404,
         "condicion": "Catálogo no encontrado",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "gobierno-catalogo-y-metadatos",
+      "nombre": "Gobernar el catálogo de datos tabla por tabla y columna por columna",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "auditoria-crearElementoCatalogo",
+    "servicio": "auditoria",
+    "metodo": "POST",
+    "ruta": "/auditoria/catalogos/{codigo}/elementos",
+    "operationId": "crearElementoCatalogo",
+    "modulo": "catalogosOperativos",
+    "cu": null,
+    "proposito": "Agrega un elemento al catálogo operativo (persistido y con registro CREACION en bitácora)",
+    "explicacionNegocio": "El código es único dentro del catálogo (409 AP-CU130-11 si ya existe, aunque esté dado de baja). Exige CATALOGO_EDITAR.",
+    "explicacionSistema": "Servicio `auditoria`; contrato `servicios/auditoria/src/main/resources/openapi/auditoria.yaml`, operación `crearElementoCatalogo`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "auditoria",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaCrearElementoCatalogo",
+      "campos": [
+        {
+          "nombre": "codigo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^[A-Z0-9][A-Z0-9_-]*$; Máx: 60",
+          "descripcion": "Campo codigo de la operación"
+        },
+        {
+          "nombre": "nombre",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 120",
+          "descripcion": "Campo nombre de la operación"
+        },
+        {
+          "nombre": "descripcion",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 400",
+          "descripcion": "Campo descripcion de la operación"
+        },
+        {
+          "nombre": "orden",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo orden de la operación"
+        },
+        {
+          "nombre": "activo",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo activo de la operación"
+        },
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 500",
+          "descripcion": "Campo motivo de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ElementoCatalogoOperativo",
+      "campos": [
+        {
+          "nombre": "id",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo id de la operación"
+        },
+        {
+          "nombre": "catalogoCodigo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo catalogoCodigo de la operación"
+        },
+        {
+          "nombre": "codigo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo codigo de la operación"
+        },
+        {
+          "nombre": "nombre",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo nombre de la operación"
+        },
+        {
+          "nombre": "descripcion",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo descripcion de la operación"
+        },
+        {
+          "nombre": "activo",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo activo de la operación"
+        },
+        {
+          "nombre": "atributos",
+          "tipo": "object",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo atributos de la operación"
+        },
+        {
+          "nombre": "orden",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo orden de la operación"
+        },
+        {
+          "nombre": "vigenteDesde",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo vigenteDesde de la operación"
+        },
+        {
+          "nombre": "actualizadoEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo actualizadoEn de la operación"
+        },
+        {
+          "nombre": "actualizadoPor",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo actualizadoPor de la operación"
+        },
+        {
+          "nombre": "version",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Versión para control optimista; se envía al editar."
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "codigo": "Ejemplo de texto",
+      "nombre": "Ejemplo de texto",
+      "descripcion": "Ejemplo de texto",
+      "orden": 0,
+      "activo": true,
+      "motivo": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "id": "Ejemplo de texto",
+      "catalogoCodigo": "Ejemplo de texto",
+      "codigo": "Ejemplo de texto",
+      "nombre": "Ejemplo de texto",
+      "descripcion": "Ejemplo de texto",
+      "activo": true,
+      "atributos": {},
+      "orden": 1,
+      "vigenteDesde": "2026-10-20T14:30:00Z",
+      "actualizadoEn": "2026-10-20T14:30:00Z",
+      "actualizadoPor": "Ejemplo de texto",
+      "version": 1
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 201,
+        "condicion": "Elemento creado",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "Cuerpo fuera del esquema (campos en el detalle)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin permiso CATALOGO_EDITAR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "Catálogo no encontrado",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -4708,6 +4940,13 @@
           "requerido": false,
           "validacion": "Validación estándar de tipo",
           "descripcion": "Campo actualizadoPor de la operación"
+        },
+        {
+          "nombre": "version",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Versión para control optimista; se envía al editar."
         }
       ]
     },
@@ -4726,7 +4965,8 @@
       "orden": 1,
       "vigenteDesde": "2026-10-20T14:30:00Z",
       "actualizadoEn": "2026-10-20T14:30:00Z",
-      "actualizadoPor": "Ejemplo de texto"
+      "actualizadoPor": "Ejemplo de texto",
+      "version": 1
     },
     "decisiones": [
       {
@@ -4756,6 +4996,420 @@
       {
         "codigo": "HTTP_422",
         "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "gobierno-catalogo-y-metadatos",
+      "nombre": "Gobernar el catálogo de datos tabla por tabla y columna por columna",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "auditoria-editarElementoCatalogo",
+    "servicio": "auditoria",
+    "metodo": "PUT",
+    "ruta": "/auditoria/catalogos/{codigo}/elementos/{id}",
+    "operationId": "editarElementoCatalogo",
+    "modulo": "catalogosOperativos",
+    "cu": null,
+    "proposito": "Edita nombre, descripción y orden de un elemento (registro ACTUALIZACION en bitácora)",
+    "explicacionNegocio": "Control optimista por `version`: si otra persona lo cambió antes, 409 AP-CU130-12. El código no se edita. Un elemento dado de baja no se edita (409 AP-CU130-13). Exige CATALOGO_EDITAR.",
+    "explicacionSistema": "Servicio `auditoria`; contrato `servicios/auditoria/src/main/resources/openapi/auditoria.yaml`, operación `editarElementoCatalogo`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "auditoria",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaEditarElementoCatalogo",
+      "campos": [
+        {
+          "nombre": "nombre",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 120",
+          "descripcion": "Campo nombre de la operación"
+        },
+        {
+          "nombre": "descripcion",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 400",
+          "descripcion": "Campo descripcion de la operación"
+        },
+        {
+          "nombre": "orden",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo orden de la operación"
+        },
+        {
+          "nombre": "version",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo version de la operación"
+        },
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 500",
+          "descripcion": "Campo motivo de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ElementoCatalogoOperativo",
+      "campos": [
+        {
+          "nombre": "id",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo id de la operación"
+        },
+        {
+          "nombre": "catalogoCodigo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo catalogoCodigo de la operación"
+        },
+        {
+          "nombre": "codigo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo codigo de la operación"
+        },
+        {
+          "nombre": "nombre",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo nombre de la operación"
+        },
+        {
+          "nombre": "descripcion",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo descripcion de la operación"
+        },
+        {
+          "nombre": "activo",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo activo de la operación"
+        },
+        {
+          "nombre": "atributos",
+          "tipo": "object",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo atributos de la operación"
+        },
+        {
+          "nombre": "orden",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo orden de la operación"
+        },
+        {
+          "nombre": "vigenteDesde",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo vigenteDesde de la operación"
+        },
+        {
+          "nombre": "actualizadoEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo actualizadoEn de la operación"
+        },
+        {
+          "nombre": "actualizadoPor",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo actualizadoPor de la operación"
+        },
+        {
+          "nombre": "version",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Versión para control optimista; se envía al editar."
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "nombre": "Ejemplo de texto",
+      "descripcion": "Ejemplo de texto",
+      "orden": 0,
+      "version": 0,
+      "motivo": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "id": "Ejemplo de texto",
+      "catalogoCodigo": "Ejemplo de texto",
+      "codigo": "Ejemplo de texto",
+      "nombre": "Ejemplo de texto",
+      "descripcion": "Ejemplo de texto",
+      "activo": true,
+      "atributos": {},
+      "orden": 1,
+      "vigenteDesde": "2026-10-20T14:30:00Z",
+      "actualizadoEn": "2026-10-20T14:30:00Z",
+      "actualizadoPor": "Ejemplo de texto",
+      "version": 1
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Elemento editado",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "Cuerpo fuera del esquema (campos en el detalle)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin permiso CATALOGO_EDITAR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "Elemento no encontrado",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "gobierno-catalogo-y-metadatos",
+      "nombre": "Gobernar el catálogo de datos tabla por tabla y columna por columna",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "auditoria-darDeBajaElementoCatalogo",
+    "servicio": "auditoria",
+    "metodo": "POST",
+    "ruta": "/auditoria/catalogos/{codigo}/elementos/{id}/baja",
+    "operationId": "darDeBajaElementoCatalogo",
+    "modulo": "catalogosOperativos",
+    "cu": null,
+    "proposito": "Baja lógica de un elemento (deja de listarse; registro ELIMINACION_LOGICA en bitácora)",
+    "explicacionNegocio": "No borra la fila. Repetir la baja de un elemento ya dado de baja devuelve 409 AP-CU130-13. Exige CATALOGO_EDITAR.",
+    "explicacionSistema": "Servicio `auditoria`; contrato `servicios/auditoria/src/main/resources/openapi/auditoria.yaml`, operación `darDeBajaElementoCatalogo`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "auditoria",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaBajaElementoCatalogo",
+      "campos": [
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 500",
+          "descripcion": "Campo motivo de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ElementoCatalogoOperativo",
+      "campos": [
+        {
+          "nombre": "id",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo id de la operación"
+        },
+        {
+          "nombre": "catalogoCodigo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo catalogoCodigo de la operación"
+        },
+        {
+          "nombre": "codigo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo codigo de la operación"
+        },
+        {
+          "nombre": "nombre",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo nombre de la operación"
+        },
+        {
+          "nombre": "descripcion",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo descripcion de la operación"
+        },
+        {
+          "nombre": "activo",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo activo de la operación"
+        },
+        {
+          "nombre": "atributos",
+          "tipo": "object",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo atributos de la operación"
+        },
+        {
+          "nombre": "orden",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo orden de la operación"
+        },
+        {
+          "nombre": "vigenteDesde",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo vigenteDesde de la operación"
+        },
+        {
+          "nombre": "actualizadoEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo actualizadoEn de la operación"
+        },
+        {
+          "nombre": "actualizadoPor",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo actualizadoPor de la operación"
+        },
+        {
+          "nombre": "version",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Versión para control optimista; se envía al editar."
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "motivo": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "id": "Ejemplo de texto",
+      "catalogoCodigo": "Ejemplo de texto",
+      "codigo": "Ejemplo de texto",
+      "nombre": "Ejemplo de texto",
+      "descripcion": "Ejemplo de texto",
+      "activo": true,
+      "atributos": {},
+      "orden": 1,
+      "vigenteDesde": "2026-10-20T14:30:00Z",
+      "actualizadoEn": "2026-10-20T14:30:00Z",
+      "actualizadoPor": "Ejemplo de texto",
+      "version": 1
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Elemento dado de baja",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "Cuerpo fuera del esquema",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin permiso CATALOGO_EDITAR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "Elemento no encontrado",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
         "condicion": "Regla de negocio de la aplicacion (422, no 400)",
         "siguiente": "Rechazo: el flujo no avanza"
       }
@@ -48468,6 +49122,215 @@
     }
   },
   {
+    "id": "notificaciones-darDeAltaProveedorDeMensajeria",
+    "servicio": "notificaciones",
+    "metodo": "POST",
+    "ruta": "/notificaciones/proveedores",
+    "operationId": "darDeAltaProveedorDeMensajeria",
+    "modulo": "notificaciones",
+    "cu": null,
+    "proposito": "Da de alta un proveedor de mensajeria, INACTIVO",
+    "explicacionNegocio": "Crea la fila de notificaciones.proveedor_mensajeria INACTIVA (no entra al enrutamiento hasta activarla) y con salud 100 (sin fallas registradas). `referenciaCredenciales` es el NOMBRE del secreto o de la variable de entorno donde vive la credencial, nunca su valor (regla 90.3.1): solo mayusculas, digitos y guion bajo. El costo por mensaje no se pide: la tabla no guarda su moneda (regla 91.1.2). Exige ADMIN_PLATAFORMA. AP-CU83-07 PROVEEDOR_DUPLICADO (409) - AP-CU83-08 CANAL_DESCONOCIDO (422)",
+    "explicacionSistema": "Servicio `notificaciones`; contrato `servicios/notificaciones/src/main/resources/openapi/notificaciones.yaml`, operación `darDeAltaProveedorDeMensajeria`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "notificaciones",
+        "tabla": "notificacion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `notificacion` al invocar `darDeAltaProveedorDeMensajeria`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "notificaciones",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaProveedorDeMensajeria",
+      "campos": [
+        {
+          "nombre": "codigo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^[A-Z0-9_]{3,30}$",
+          "descripcion": "Campo codigo de la operación"
+        },
+        {
+          "nombre": "nombre",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 80",
+          "descripcion": "Campo nombre de la operación"
+        },
+        {
+          "nombre": "canales",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo canales de la operación"
+        },
+        {
+          "nombre": "urlBase",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^https://[^\\s]{1,192}$; Máx: 200",
+          "descripcion": "Campo urlBase de la operación"
+        },
+        {
+          "nombre": "referenciaCredenciales",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^[A-Z][A-Z0-9_]{2,119}$",
+          "descripcion": "NOMBRE del secreto, nunca su valor"
+        },
+        {
+          "nombre": "limiteMensajesPorSegundo",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 1",
+          "descripcion": "Campo limiteMensajesPorSegundo de la operación"
+        },
+        {
+          "nombre": "prioridad",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 1",
+          "descripcion": "Campo prioridad de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ProveedorDeMensajeriaResumen",
+      "campos": [
+        {
+          "nombre": "id",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo id de la operación"
+        },
+        {
+          "nombre": "codigo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 30",
+          "descripcion": "Campo codigo de la operación"
+        },
+        {
+          "nombre": "nombre",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 80",
+          "descripcion": "Campo nombre de la operación"
+        },
+        {
+          "nombre": "canales",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 120",
+          "descripcion": "Los canales que soporta, tal como los declara el proveedor"
+        },
+        {
+          "nombre": "activo",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo activo de la operación"
+        },
+        {
+          "nombre": "prioridad",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo prioridad de la operación"
+        },
+        {
+          "nombre": "saludPorcentaje",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Decimal exacto en texto (NUMERIC(5,2))"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "codigo": "Ejemplo de texto",
+      "nombre": "Ejemplo de texto",
+      "canales": [
+        "CORREO"
+      ],
+      "urlBase": "Ejemplo de texto",
+      "referenciaCredenciales": "Ejemplo de texto",
+      "limiteMensajesPorSegundo": 1,
+      "prioridad": 1
+    },
+    "payloadRespuesta": {
+      "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "codigo": "Ejemplo de texto",
+      "nombre": "Ejemplo de texto",
+      "canales": "Ejemplo de texto",
+      "activo": true,
+      "prioridad": 1,
+      "saludPorcentaje": "Ejemplo de texto"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 201,
+        "condicion": "Proveedor creado, inactivo",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "Cuerpo fuera de contrato",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin ADMIN_PLATAFORMA",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "Ya existe un proveedor con ese codigo (AP-CU83-07)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "notificaciones-y-mensajeria",
+      "nombre": "Avisar que un aporte se acreditó y atender la respuesta",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "notificaciones-listarEventosDeEntregaRecibidos",
     "servicio": "notificaciones",
     "metodo": "GET",
@@ -48679,6 +49542,1030 @@
         "codigo": "HTTP_422",
         "http": 422,
         "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "notificaciones-y-mensajeria",
+      "nombre": "Avisar que un aporte se acreditó y atender la respuesta",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "notificaciones-proponerPlantilla",
+    "servicio": "notificaciones",
+    "metodo": "POST",
+    "ruta": "/notificaciones/plantillas",
+    "operationId": "proponerPlantilla",
+    "modulo": "notificaciones",
+    "cu": null,
+    "proposito": "Propone una plantilla nueva con su primera version, PENDIENTE de aprobacion",
+    "explicacionNegocio": "Crea la plantilla INACTIVA y su version 1 en estado de revision PENDIENTE. No rige hasta que OTRO operador la aprueba (cuatro ojos). El texto de una plantilla no es dato personal; igual no se registra en logs. Exige ADMIN_PLATAFORMA. Con la misma Idempotency-Key devuelve la propuesta ya creada. AP-CU80-08 PLANTILLA_DUPLICADA (409) - AP-CU80-09 EVENTO_DESCONOCIDO (422) - AP-CU80-12 VARIABLES_INCONSISTENTES (422)",
+    "explicacionSistema": "Servicio `notificaciones`; contrato `servicios/notificaciones/src/main/resources/openapi/notificaciones.yaml`, operación `proponerPlantilla`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "notificaciones",
+        "tabla": "notificacion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `notificacion` al invocar `proponerPlantilla`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "notificaciones",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaPlantillaNueva",
+      "campos": [
+        {
+          "nombre": "codigo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^[A-Z0-9_]{3,50}$",
+          "descripcion": "Campo codigo de la operación"
+        },
+        {
+          "nombre": "evento",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 40",
+          "descripcion": "Tipo del evento_notificable que la usa"
+        },
+        {
+          "nombre": "canal",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: CORREO, IN_APP, LLAMADA_VOZ, PUSH",
+          "descripcion": "Campo canal de la operación"
+        },
+        {
+          "nombre": "descripcion",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 200",
+          "descripcion": "Campo descripcion de la operación"
+        },
+        {
+          "nombre": "categoriaProveedor",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: AUTHENTICATION, MARKETING, UTILITY",
+          "descripcion": "Campo categoriaProveedor de la operación"
+        },
+        {
+          "nombre": "version",
+          "tipo": "EntradaVersionDePlantilla",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo version de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "VersionPropuesta",
+      "campos": [
+        {
+          "nombre": "plantillaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo plantillaId de la operación"
+        },
+        {
+          "nombre": "versionId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo versionId de la operación"
+        },
+        {
+          "nombre": "version",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo version de la operación"
+        },
+        {
+          "nombre": "estadoRevision",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: PENDIENTE, APROBADA, RECHAZADA",
+          "descripcion": "Campo estadoRevision de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "codigo": "Ejemplo de texto",
+      "evento": "Ejemplo de texto",
+      "canal": "CORREO",
+      "descripcion": "Ejemplo de texto",
+      "categoriaProveedor": "AUTHENTICATION",
+      "version": {
+        "idioma": {},
+        "asunto": {},
+        "cuerpo": {},
+        "variables": {}
+      }
+    },
+    "payloadRespuesta": {
+      "plantillaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "versionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "version": 1,
+      "estadoRevision": "PENDIENTE"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 201,
+        "condicion": "Propuesta creada (o la misma, si la clave se repite)",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "Cuerpo fuera de contrato",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin ADMIN_PLATAFORMA",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "Ya existe una plantilla con ese codigo (AP-CU80-08)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "notificaciones-y-mensajeria",
+      "nombre": "Avisar que un aporte se acreditó y atender la respuesta",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "notificaciones-proponerVersionDePlantilla",
+    "servicio": "notificaciones",
+    "metodo": "POST",
+    "ruta": "/notificaciones/plantillas/{plantillaId}/versiones",
+    "operationId": "proponerVersionDePlantilla",
+    "modulo": "notificaciones",
+    "cu": null,
+    "proposito": "Propone una version nueva de una plantilla existente, PENDIENTE de aprobacion",
+    "explicacionNegocio": "Editar una plantilla nunca pisa el texto vigente: crea la version siguiente en estado PENDIENTE. La vigente sigue rigiendo hasta que otro operador apruebe la nueva. Exige ADMIN_PLATAFORMA. AP-CU80-12 VARIABLES_INCONSISTENTES (422) - AP-CU80-13 PLANTILLA_O_VERSION_INEXISTENTE (404)",
+    "explicacionSistema": "Servicio `notificaciones`; contrato `servicios/notificaciones/src/main/resources/openapi/notificaciones.yaml`, operación `proponerVersionDePlantilla`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "notificaciones",
+        "tabla": "notificacion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `notificacion` al invocar `proponerVersionDePlantilla`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "notificaciones",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaVersionDePlantilla",
+      "campos": [
+        {
+          "nombre": "idioma",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Patrón: ^[a-z]{2}(-[A-Z]{2})?$",
+          "descripcion": "Campo idioma de la operación"
+        },
+        {
+          "nombre": "asunto",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 160",
+          "descripcion": "Campo asunto de la operación"
+        },
+        {
+          "nombre": "cuerpo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 4000",
+          "descripcion": "Campo cuerpo de la operación"
+        },
+        {
+          "nombre": "variables",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo variables de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "VersionPropuesta",
+      "campos": [
+        {
+          "nombre": "plantillaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo plantillaId de la operación"
+        },
+        {
+          "nombre": "versionId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo versionId de la operación"
+        },
+        {
+          "nombre": "version",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo version de la operación"
+        },
+        {
+          "nombre": "estadoRevision",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: PENDIENTE, APROBADA, RECHAZADA",
+          "descripcion": "Campo estadoRevision de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "idioma": "Ejemplo de texto",
+      "asunto": "Ejemplo de texto",
+      "cuerpo": "Ejemplo de texto",
+      "variables": [
+        {}
+      ]
+    },
+    "payloadRespuesta": {
+      "plantillaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "versionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "version": 1,
+      "estadoRevision": "PENDIENTE"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 201,
+        "condicion": "Version propuesta",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "Cuerpo fuera de contrato",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin ADMIN_PLATAFORMA",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "La plantilla no existe (AP-CU80-13)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "notificaciones-y-mensajeria",
+      "nombre": "Avisar que un aporte se acreditó y atender la respuesta",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "notificaciones-verVersionDePlantilla",
+    "servicio": "notificaciones",
+    "metodo": "GET",
+    "ruta": "/notificaciones/plantillas/versiones/{versionId}",
+    "operationId": "verVersionDePlantilla",
+    "modulo": "notificaciones",
+    "cu": null,
+    "proposito": "El texto de una version de plantilla (asunto, cuerpo y variables) y su revision",
+    "explicacionNegocio": "Lo que el revisor necesita para decidir. El texto de una plantilla es del negocio, no de una persona: no trae destinatarios ni contenido enviado. Exige AUDITORIA_LEER o ADMIN_PLATAFORMA.",
+    "explicacionSistema": "Servicio `notificaciones`; contrato `servicios/notificaciones/src/main/resources/openapi/notificaciones.yaml`, operación `verVersionDePlantilla`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "notificaciones",
+        "tabla": "notificacion",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `notificacion` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_verVersionDePlantilla",
+      "campos": [
+        {
+          "nombre": "versionId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro versionId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "VersionDePlantillaDetalle",
+      "campos": [
+        {
+          "nombre": "plantillaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo plantillaId de la operación"
+        },
+        {
+          "nombre": "codigo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo codigo de la operación"
+        },
+        {
+          "nombre": "canal",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: CORREO, IN_APP, LLAMADA_VOZ, PUSH",
+          "descripcion": "Campo canal de la operación"
+        },
+        {
+          "nombre": "versionId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo versionId de la operación"
+        },
+        {
+          "nombre": "version",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo version de la operación"
+        },
+        {
+          "nombre": "idioma",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo idioma de la operación"
+        },
+        {
+          "nombre": "asunto",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo asunto de la operación"
+        },
+        {
+          "nombre": "cuerpo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo cuerpo de la operación"
+        },
+        {
+          "nombre": "variables",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo variables de la operación"
+        },
+        {
+          "nombre": "estadoRevision",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: PENDIENTE, APROBADA, RECHAZADA",
+          "descripcion": "Campo estadoRevision de la operación"
+        },
+        {
+          "nombre": "propuestaPorMi",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "true si la propuso quien consulta: no la puede aprobar ni rechazar"
+        },
+        {
+          "nombre": "revisadaEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo revisadaEn de la operación"
+        },
+        {
+          "nombre": "motivoRechazo",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo motivoRechazo de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "versionId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "plantillaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "codigo": "Ejemplo de texto",
+      "canal": "CORREO",
+      "versionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "version": 1,
+      "idioma": "Ejemplo de texto",
+      "asunto": "Ejemplo de texto",
+      "cuerpo": "Ejemplo de texto",
+      "variables": [
+        {}
+      ],
+      "estadoRevision": "PENDIENTE",
+      "propuestaPorMi": true,
+      "revisadaEn": "2026-10-20T14:30:00Z",
+      "motivoRechazo": "Ejemplo de texto"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "La version",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin AUDITORIA_LEER ni ADMIN_PLATAFORMA",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "No existe (AP-CU80-13)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "notificaciones-y-mensajeria",
+      "nombre": "Avisar que un aporte se acreditó y atender la respuesta",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "notificaciones-aprobarVersionDePlantilla",
+    "servicio": "notificaciones",
+    "metodo": "POST",
+    "ruta": "/notificaciones/plantillas/versiones/{versionId}/aprobacion",
+    "operationId": "aprobarVersionDePlantilla",
+    "modulo": "notificaciones",
+    "cu": null,
+    "proposito": "Aprueba una version PENDIENTE; la anterior del mismo idioma deja de regir",
+    "explicacionNegocio": "Solo un operador DISTINTO del que la propuso. La precondicion va en la escritura (estado PENDIENTE y propuesta_por distinto): dos aprobaciones simultaneas dejan una sola. Al aprobar la primera version de una plantilla nueva, la plantilla se activa. Idempotente por naturaleza: aprobar una ya aprobada responde 409. AP-CU80-10 MISMO_PROPONENTE (409) - AP-CU80-11 VERSION_NO_PENDIENTE (409) - AP-CU80-13 (404)",
+    "explicacionSistema": "Servicio `notificaciones`; contrato `servicios/notificaciones/src/main/resources/openapi/notificaciones.yaml`, operación `aprobarVersionDePlantilla`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "notificaciones",
+        "tabla": "notificacion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `notificacion` al invocar `aprobarVersionDePlantilla`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "notificaciones",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_aprobarVersionDePlantilla",
+      "campos": [
+        {
+          "nombre": "versionId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro versionId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "VersionDePlantillaDetalle",
+      "campos": [
+        {
+          "nombre": "plantillaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo plantillaId de la operación"
+        },
+        {
+          "nombre": "codigo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo codigo de la operación"
+        },
+        {
+          "nombre": "canal",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: CORREO, IN_APP, LLAMADA_VOZ, PUSH",
+          "descripcion": "Campo canal de la operación"
+        },
+        {
+          "nombre": "versionId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo versionId de la operación"
+        },
+        {
+          "nombre": "version",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo version de la operación"
+        },
+        {
+          "nombre": "idioma",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo idioma de la operación"
+        },
+        {
+          "nombre": "asunto",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo asunto de la operación"
+        },
+        {
+          "nombre": "cuerpo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo cuerpo de la operación"
+        },
+        {
+          "nombre": "variables",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo variables de la operación"
+        },
+        {
+          "nombre": "estadoRevision",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: PENDIENTE, APROBADA, RECHAZADA",
+          "descripcion": "Campo estadoRevision de la operación"
+        },
+        {
+          "nombre": "propuestaPorMi",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "true si la propuso quien consulta: no la puede aprobar ni rechazar"
+        },
+        {
+          "nombre": "revisadaEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo revisadaEn de la operación"
+        },
+        {
+          "nombre": "motivoRechazo",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo motivoRechazo de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "versionId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "plantillaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "codigo": "Ejemplo de texto",
+      "canal": "CORREO",
+      "versionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "version": 1,
+      "idioma": "Ejemplo de texto",
+      "asunto": "Ejemplo de texto",
+      "cuerpo": "Ejemplo de texto",
+      "variables": [
+        {}
+      ],
+      "estadoRevision": "PENDIENTE",
+      "propuestaPorMi": true,
+      "revisadaEn": "2026-10-20T14:30:00Z",
+      "motivoRechazo": "Ejemplo de texto"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Aprobada",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin ADMIN_PLATAFORMA",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "No existe (AP-CU80-13)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "La propuso el mismo operador (AP-CU80-10) o ya no esta pendiente (AP-CU80-11)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "notificaciones-y-mensajeria",
+      "nombre": "Avisar que un aporte se acreditó y atender la respuesta",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "notificaciones-rechazarVersionDePlantilla",
+    "servicio": "notificaciones",
+    "metodo": "POST",
+    "ruta": "/notificaciones/plantillas/versiones/{versionId}/rechazo",
+    "operationId": "rechazarVersionDePlantilla",
+    "modulo": "notificaciones",
+    "cu": null,
+    "proposito": "Rechaza una version PENDIENTE con su motivo; la vigente sigue rigiendo",
+    "explicacionNegocio": "Solo un operador DISTINTO del que la propuso, con motivo obligatorio. AP-CU80-10 (409) - AP-CU80-11 (409) - AP-CU80-13 (404)",
+    "explicacionSistema": "Servicio `notificaciones`; contrato `servicios/notificaciones/src/main/resources/openapi/notificaciones.yaml`, operación `rechazarVersionDePlantilla`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "notificaciones",
+        "tabla": "notificacion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `notificacion` al invocar `rechazarVersionDePlantilla`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "notificaciones",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaRechazoDeVersion",
+      "campos": [
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 300",
+          "descripcion": "Campo motivo de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "VersionDePlantillaDetalle",
+      "campos": [
+        {
+          "nombre": "plantillaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo plantillaId de la operación"
+        },
+        {
+          "nombre": "codigo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo codigo de la operación"
+        },
+        {
+          "nombre": "canal",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: CORREO, IN_APP, LLAMADA_VOZ, PUSH",
+          "descripcion": "Campo canal de la operación"
+        },
+        {
+          "nombre": "versionId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo versionId de la operación"
+        },
+        {
+          "nombre": "version",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo version de la operación"
+        },
+        {
+          "nombre": "idioma",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo idioma de la operación"
+        },
+        {
+          "nombre": "asunto",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo asunto de la operación"
+        },
+        {
+          "nombre": "cuerpo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo cuerpo de la operación"
+        },
+        {
+          "nombre": "variables",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo variables de la operación"
+        },
+        {
+          "nombre": "estadoRevision",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: PENDIENTE, APROBADA, RECHAZADA",
+          "descripcion": "Campo estadoRevision de la operación"
+        },
+        {
+          "nombre": "propuestaPorMi",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "true si la propuso quien consulta: no la puede aprobar ni rechazar"
+        },
+        {
+          "nombre": "revisadaEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo revisadaEn de la operación"
+        },
+        {
+          "nombre": "motivoRechazo",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo motivoRechazo de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "motivo": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "plantillaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "codigo": "Ejemplo de texto",
+      "canal": "CORREO",
+      "versionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "version": 1,
+      "idioma": "Ejemplo de texto",
+      "asunto": "Ejemplo de texto",
+      "cuerpo": "Ejemplo de texto",
+      "variables": [
+        {}
+      ],
+      "estadoRevision": "PENDIENTE",
+      "propuestaPorMi": true,
+      "revisadaEn": "2026-10-20T14:30:00Z",
+      "motivoRechazo": "Ejemplo de texto"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Rechazada",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "Sin motivo o fuera de contrato",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin ADMIN_PLATAFORMA",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "No existe (AP-CU80-13)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "La propuso el mismo operador (AP-CU80-10) o ya no esta pendiente (AP-CU80-11)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "notificaciones-y-mensajeria",
+      "nombre": "Avisar que un aporte se acreditó y atender la respuesta",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "notificaciones-consultarEstadoDeLaMensajeria",
+    "servicio": "notificaciones",
+    "metodo": "GET",
+    "ruta": "/notificaciones/estado",
+    "operationId": "consultarEstadoDeLaMensajeria",
+    "modulo": "notificaciones",
+    "cu": null,
+    "proposito": "Si el despachador corre y, por canal, si hay proveedor, si es real o simulado y si esta activo",
+    "explicacionNegocio": "Lo que la pantalla de Mensajeria necesita para decir POR QUE no sale nada: el despachador apagado, un canal sin proveedor (SIN_CONFIGURAR), con el adaptador simulado (SIMULADO), con proveedores dados de alta pero inactivos (INACTIVO) o listo (ACTIVO). Sin credenciales, URLs ni nombres de variables. Exige AUDITORIA_LEER o TABLERO_SISTEMAS_VER.",
+    "explicacionSistema": "Servicio `notificaciones`; contrato `servicios/notificaciones/src/main/resources/openapi/notificaciones.yaml`, operación `consultarEstadoDeLaMensajeria`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "notificaciones",
+        "tabla": "notificacion",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `notificacion` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": null,
+    "dtoSalida": {
+      "nombre": "EstadoDeLaMensajeria",
+      "campos": [
+        {
+          "nombre": "despachoHabilitado",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "false: los envios quedan en cola y nadie los despacha"
+        },
+        {
+          "nombre": "canales",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo canales de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": null,
+    "payloadRespuesta": {
+      "despachoHabilitado": true,
+      "canales": [
+        {}
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "El estado",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin AUDITORIA_LEER ni TABLERO_SISTEMAS_VER",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],

@@ -223,6 +223,8 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/09_auditoria_reportes/definicion_indicador.sql
 \ir 10_tablas/09_auditoria_reportes/indicador_kpi.sql
 \ir 10_tablas/09_auditoria_reportes/umbral_operativo.sql
+\ir 10_tablas/09_auditoria_reportes/catalogo_operativo.sql
+\ir 10_tablas/09_auditoria_reportes/elemento_catalogo_operativo.sql
 \ir 10_tablas/09_auditoria_reportes/solicitud_datos_personales.sql
 \ir 10_tablas/09_auditoria_reportes/proceso_anonimizacion.sql
 \ir 10_tablas/09_auditoria_reportes/ticket_soporte.sql

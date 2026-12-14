@@ -5,6 +5,9 @@ import type {
   CatalogoOperativoResumen,
   ElementoCatalogoOperativo,
   EntradaActualizarElementoCatalogo,
+  EntradaBajaElementoCatalogo,
+  EntradaCrearElementoCatalogo,
+  EntradaEditarElementoCatalogo,
 } from 'clientes/angular/auditoria'
 import { GATEWAY } from '../../../nucleo/gateway'
 
@@ -13,6 +16,9 @@ export type {
   CatalogoOperativoResumen,
   ElementoCatalogoOperativo,
   EntradaActualizarElementoCatalogo,
+  EntradaBajaElementoCatalogo,
+  EntradaCrearElementoCatalogo,
+  EntradaEditarElementoCatalogo,
 }
 
 export function catalogosOperativos() {
@@ -50,4 +56,28 @@ export function actualizadorElementoCatalogo() {
       `${gateway}/auditoria/catalogos/${codigo}/elementos/${id}`,
       entrada,
     )
+}
+
+/** POST `/auditoria/catalogos/{codigo}/elementos`: alta persistida, 409 `AP-CU130-11` si el código ya existe. */
+export function creadorElementoCatalogo() {
+  const http = inject(HttpClient)
+  const gateway = inject(GATEWAY)
+  return (codigo: string, entrada: EntradaCrearElementoCatalogo) =>
+    http.post<ElementoCatalogoOperativo>(`${gateway}/auditoria/catalogos/${codigo}/elementos`, entrada)
+}
+
+/** PUT con la `version` leída: 409 `AP-CU130-12` si otra persona lo cambió antes. */
+export function editorElementoCatalogo() {
+  const http = inject(HttpClient)
+  const gateway = inject(GATEWAY)
+  return (codigo: string, id: string, entrada: EntradaEditarElementoCatalogo) =>
+    http.put<ElementoCatalogoOperativo>(`${gateway}/auditoria/catalogos/${codigo}/elementos/${id}`, entrada)
+}
+
+/** Baja lógica: el elemento deja de listarse y no se puede volver a modificar (409 `AP-CU130-13`). */
+export function bajaElementoCatalogo() {
+  const http = inject(HttpClient)
+  const gateway = inject(GATEWAY)
+  return (codigo: string, id: string, entrada: EntradaBajaElementoCatalogo) =>
+    http.post<ElementoCatalogoOperativo>(`${gateway}/auditoria/catalogos/${codigo}/elementos/${id}/baja`, entrada)
 }

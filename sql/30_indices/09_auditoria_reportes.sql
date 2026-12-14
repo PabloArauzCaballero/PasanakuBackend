@@ -90,6 +90,18 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_indicador_kpi_dimension_dimension_id_period
 CREATE UNIQUE INDEX IF NOT EXISTS uq_umbral_operativo_nivel_kyc_requerido_concepto
   ON catalogo.umbral_operativo (nivel_kyc_requerido, concepto);
 
+CREATE UNIQUE INDEX IF NOT EXISTS uq_catalogo_operativo_codigo
+  ON auditoria.catalogo_operativo (codigo);
+
+CREATE INDEX IF NOT EXISTS ix_elemento_catalogo_operativo_catalogo_operativo_id
+  ON auditoria.elemento_catalogo_operativo (catalogo_operativo_id);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_elemento_catalogo_operativo_catalogo_operativo_id_clave
+  ON auditoria.elemento_catalogo_operativo (catalogo_operativo_id, clave);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_elemento_catalogo_operativo_catalogo_operativo_id_codigo
+  ON auditoria.elemento_catalogo_operativo (catalogo_operativo_id, codigo);
+
 CREATE INDEX IF NOT EXISTS ix_solicitud_datos_personales_usuario_id
   ON auditoria.solicitud_datos_personales (usuario_id);
 

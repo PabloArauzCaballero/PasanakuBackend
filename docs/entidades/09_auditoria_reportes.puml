@@ -766,6 +766,40 @@ entity "umbral_operativo" as umbral {
   vigente_desde : DATE
 }
 
+entity "catalogo_operativo" as catop {
+  * id : UUID <<PK>>
+  --
+  codigo : VARCHAR(50) <<UQ>>
+  nombre : VARCHAR(120)
+  dueno : VARCHAR(80)
+  version : VARCHAR(20)
+  estado : VARCHAR(15) <<CK: VIGENTE | EN_REVISION | OBSOLETO>>
+  descripcion : VARCHAR(400)
+  tabla_fisica : VARCHAR(80)
+  base_normativa : VARCHAR(200)
+  origen : VARCHAR(15) <<CK: OFICIAL | INTERNO>>
+  procedencia : VARCHAR(300)
+  vigente_desde : TIMESTAMPTZ
+}
+
+entity "elemento_catalogo_operativo" as elemcatop {
+  * id : UUID <<PK>>
+  --
+  # catalogo_operativo_id : UUID <<FK, IDX>>
+  clave : VARCHAR(40) <<UQ+catalogo_operativo_id>>
+  codigo : VARCHAR(60) <<UQ+catalogo_operativo_id>>
+  nombre : VARCHAR(120)
+  descripcion : VARCHAR(400)
+  activo : BOOLEAN
+  orden : INTEGER <<CK: >= 0>>
+  atributos : JSONB <<NULL>>
+  vigente_desde : TIMESTAMPTZ
+  actualizado_en : TIMESTAMPTZ
+  # actualizado_por : UUID <<FK, NULL>>
+  dado_de_baja_en : TIMESTAMPTZ <<NULL>>
+  version : INTEGER
+}
+
 entity "solicitud_datos_personales" as soldatos {
   * id : UUID <<PK>>
   --
@@ -880,6 +914,7 @@ ejerep ||--o{ exprep : "exporta"
 soldatos ||--o| anonim : "ejecuta"
 polret ||--o{ bit : "retiene"
 polret ||--o{ fichagob : "fija la retencion de"
+catop ||--o{ elemcatop : "agrupa"
 
 note top of bit
   <b>Cadena de integridad</b>
