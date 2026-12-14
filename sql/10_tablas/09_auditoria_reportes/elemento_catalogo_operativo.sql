@@ -20,7 +20,7 @@ CREATE TABLE IF NOT EXISTS auditoria.elemento_catalogo_operativo (
   CONSTRAINT ck_elemento_catalogo_operativo_orden CHECK (orden >= 0)
 );
 
-COMMENT ON TABLE auditoria.elemento_catalogo_operativo IS 'Módulo 09 — Auditoría, Reportes y Cumplimiento. Poder demostrar todo lo anterior ante un reclamo o un regulador';
+COMMENT ON TABLE auditoria.elemento_catalogo_operativo IS 'Módulo 09 — Auditoría, Reportes y Cumplimiento. Un valor persistido de un catálogo, con código, nombre, descripción, orden, atributos y estado activo. Conserva quién lo actualizó, cuándo y su versión.';
 COMMENT ON COLUMN auditoria.elemento_catalogo_operativo.id IS 'Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.';
 COMMENT ON COLUMN auditoria.elemento_catalogo_operativo.catalogo_operativo_id IS 'FK, IDX';
 COMMENT ON COLUMN auditoria.elemento_catalogo_operativo.clave IS 'UQ+catalogo_operativo_id';

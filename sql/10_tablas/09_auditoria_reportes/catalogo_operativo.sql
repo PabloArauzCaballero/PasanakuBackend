@@ -19,7 +19,7 @@ CREATE TABLE IF NOT EXISTS auditoria.catalogo_operativo (
   CONSTRAINT ck_catalogo_operativo_origen CHECK (origen IN ('OFICIAL', 'INTERNO'))
 );
 
-COMMENT ON TABLE auditoria.catalogo_operativo IS 'Módulo 09 — Auditoría, Reportes y Cumplimiento. Poder demostrar todo lo anterior ante un reclamo o un regulador';
+COMMENT ON TABLE auditoria.catalogo_operativo IS 'Módulo 09 — Auditoría, Reportes y Cumplimiento. La definición persistida de un catálogo que Sistemas administra: código, nombre, responsable, versión, estado y procedencia. Distingue catálogos internos de fuentes oficiales mediante origen, procedencia y base_normativa.';
 COMMENT ON COLUMN auditoria.catalogo_operativo.id IS 'Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.';
 COMMENT ON COLUMN auditoria.catalogo_operativo.codigo IS 'UQ';
 COMMENT ON COLUMN auditoria.catalogo_operativo.estado IS 'CK: VIGENTE | EN_REVISION | OBSOLETO';
