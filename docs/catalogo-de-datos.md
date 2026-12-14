@@ -8297,6 +8297,12 @@ La diferencia con el opt-out del `CanalVinculado` es importante: la supresión e
 | `url_encabezado_media` | VARCHAR(255) | Localizador uniforme de recursos (URL/URI) correspondiente a encabezado media. | VARCHAR(255), opcional. | NINGUNA |
 | `vigente_desde` | TIMESTAMPTZ | Desde cuándo rige esta versión de la fila: las condiciones se versionan, no se pisan. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `vigente_hasta` | TIMESTAMPTZ | Hasta cuándo rigió esta versión; vacía mientras sigue vigente. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `estado_revision` | VARCHAR(15) | Atributo que representa estado revision en el modelo de `version_plantilla`. | VARCHAR(15), opcional. | NINGUNA |
+| `propuesta_por` | UUID | Atributo que representa propuesta por en el modelo de `version_plantilla`. | UUID, opcional. | NINGUNA |
+| `revisada_por` | UUID | Atributo que representa revisada por en el modelo de `version_plantilla`. | UUID, opcional. | NINGUNA |
+| `revisada_en` | TIMESTAMPTZ | Marca temporal o fecha de revisada en `version_plantilla`. | TIMESTAMPTZ, opcional. | NINGUNA |
+| `motivo_rechazo` | VARCHAR(300) | Atributo que representa motivo rechazo en el modelo de `version_plantilla`. | VARCHAR(300), opcional. | NINGUNA |
+| `clave_idempotencia` | UUID | Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). | UUID, opcional, restricción única. | NINGUNA |
 
 ## Esquema `nucleo_financiero`
 

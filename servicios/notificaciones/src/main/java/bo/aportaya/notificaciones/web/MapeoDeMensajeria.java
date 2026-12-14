@@ -43,6 +43,8 @@ final class MapeoDeMensajeria {
         r.setIdioma(p.idioma());
         r.setVigenteDesde(p.vigenteDesde());
         r.setVigenteHasta(p.vigenteHasta().orElse(null));
+        // L11: absent on versions seeded before the four-eyes review, which rule as approved.
+        r.setEstadoRevision(p.estadoRevision().map(PlantillaEnLista.EstadoRevisionEnum::fromValue).orElse(null));
         return r;
     }
 
