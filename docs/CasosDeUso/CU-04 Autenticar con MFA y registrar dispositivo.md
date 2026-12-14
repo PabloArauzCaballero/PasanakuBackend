@@ -446,7 +446,34 @@ Entonces solo las tres primeras lo ven
 Dado un operador con un rol GLOBAL vencido
 Cuando se calcula su perfil de acceso
 Entonces ya no es operador
+
+Dado un TOTP confirmado
+Cuando rota con un código vigente y confirma el nuevo
+Entonces el anterior sigue activo hasta confirmar y después queda un solo TOTP activo, el nuevo
+
+Dado una rotación ya iniciada con un código
+Cuando se reusa ese mismo código
+Entonces se rechaza con AP-CU04-04
+
+Dado un titular sin TOTP
+Cuando intenta rotar
+Entonces se rechaza con AP-CU04-06
+
+Dado un factor reinscrito por recuperación asistida hace una hora
+Cuando intenta rotar con un código vigente
+Entonces se rechaza con AP-CU04-11 y no se crea pendiente
 ```
+
+### L2 · Rotación del TOTP desde «Mi perfil» (2026-12-12)
+
+El titular cambia su autenticador probando un código vigente del actual (step-up en línea,
+`POST /sesion/factores/totp/rotacion`). El actual sigue valiendo hasta que el nuevo se confirma;
+ahí se desactiva en la misma transacción. Mientras corre el enfriamiento de una reinscripción
+asistida (ADR-038 §5) no se puede rotar. En el backoffice, un operador sin TOTP confirmado no
+pasa del enrolamiento con QR (`/ingreso/autenticador`).
+
+Sus criterios están en el bloque gherkin de arriba (el que lee `scripts/verificar_criterios.py`).
+
 
 ## Ver también
 

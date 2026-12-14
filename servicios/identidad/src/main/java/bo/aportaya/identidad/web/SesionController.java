@@ -4,9 +4,12 @@ import bo.aportaya.identidad.aplicacion.CerrarSesion;
 import bo.aportaya.identidad.aplicacion.EmitirAcceso;
 import bo.aportaya.identidad.aplicacion.EnrolarTotp;
 import bo.aportaya.identidad.aplicacion.RenovarSesion;
+import bo.aportaya.identidad.aplicacion.RotarTotp;
 import bo.aportaya.identidad.web.generado.SesionApi;
 import bo.aportaya.identidad.web.generado.modelo.EntradaConfirmacionTotp;
+import bo.aportaya.identidad.web.generado.modelo.EntradaRotacionTotp;
 import bo.aportaya.identidad.web.generado.modelo.SalidaConfirmacionTotp;
+import bo.aportaya.identidad.web.generado.modelo.SalidaEstadoFactorTotp;
 import bo.aportaya.identidad.web.generado.modelo.SalidaInicioEnrolamientoTotp;
 import bo.aportaya.identidad.web.generado.modelo.SalidaRenovacion;
 import bo.aportaya.plataforma.dominio.SinContextoDeSesion;
@@ -40,6 +43,7 @@ public class SesionController implements SesionApi {
     private final CerrarSesion cerrarSesion;
     private final bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion sesion;
     private final EnrolarTotp enrolarTotp;
+    private final RotarTotp rotarTotp;
 
     public SesionController(
             RenovarSesion refresco,
@@ -49,7 +53,8 @@ public class SesionController implements SesionApi {
             HttpServletResponse respuesta,
             CerrarSesion cerrarSesion,
             bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion sesion,
-            EnrolarTotp enrolarTotp) {
+            EnrolarTotp enrolarTotp,
+            RotarTotp rotarTotp) {
         this.refresco = refresco;
         this.acceso = acceso;
         this.cookie = cookie;
@@ -58,6 +63,7 @@ public class SesionController implements SesionApi {
         this.cerrarSesion = cerrarSesion;
         this.sesion = sesion;
         this.enrolarTotp = enrolarTotp;
+        this.rotarTotp = rotarTotp;
     }
 
     @Override
@@ -124,7 +130,30 @@ public class SesionController implements SesionApi {
     @PermisoAlternativo({"BACKOFFICE"})
     public ResponseEntity<SalidaInicioEnrolamientoTotp> iniciarEnrolamientoTotp() {
         Traza.marcarCasoDeUso("CU-04", "enrolar-totp");
-        var inicio = enrolarTotp.iniciar(sesion.actual());
+        return creado(enrolarTotp.iniciar(sesion.actual()));
+    }
+
+    /** L2: whether the holder has a confirmed TOTP; the backoffice guard forces enrolment when it does not. */
+    @Override
+    @Permiso("PARTICIPANTE")
+    @PermisoAlternativo({"BACKOFFICE"})
+    public ResponseEntity<SalidaEstadoFactorTotp> consultarFactorTotp() {
+        Traza.marcarCasoDeUso("CU-04", "estado-totp");
+        var salida = new SalidaEstadoFactorTotp();
+        salida.setConfirmado(enrolarTotp.confirmado(sesion.actual()));
+        return ResponseEntity.ok().header(HttpHeaders.CACHE_CONTROL, "no-store").body(salida);
+    }
+
+    /** L2: rotate the TOTP with an inline step-up (a current code of the active factor). The seed travels once. */
+    @Override
+    @Permiso("PARTICIPANTE")
+    @PermisoAlternativo({"BACKOFFICE"})
+    public ResponseEntity<SalidaInicioEnrolamientoTotp> iniciarRotacionTotp(EntradaRotacionTotp cuerpo) {
+        Traza.marcarCasoDeUso("CU-04", "rotar-totp");
+        return creado(rotarTotp.iniciar(cuerpo.getCodigoActual(), sesion.actual()));
+    }
+
+    private static ResponseEntity<SalidaInicioEnrolamientoTotp> creado(EnrolarTotp.Inicio inicio) {
         var salida = new SalidaInicioEnrolamientoTotp();
         salida.setFactorId(inicio.factorId());
         salida.setSemilla(inicio.semillaBase32());

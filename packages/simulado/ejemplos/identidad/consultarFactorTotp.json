@@ -1,0 +1,35 @@
+{
+  "servicio": "identidad",
+  "operacion": "consultarFactorTotp",
+  "metodo": "get",
+  "ruta": "/sesion/factores/totp",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "confirmado": true
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "confirmado": false
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "confirmado": true
+      }
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU04-01",
+        "mensaje": "Credencial invalida",
+        "detalle": {},
+        "trazaId": "traza-consultarFactorTotp-rechazo"
+      }
+    }
+  }
+}
