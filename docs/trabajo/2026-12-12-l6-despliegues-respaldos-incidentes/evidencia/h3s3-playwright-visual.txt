@@ -1,0 +1,10 @@
+$ CAPTURAS_DIR=<scratchpad> npx playwright test e2e/sistemas-l6-plataforma.e2e.ts e2e/sistemas-sin-contrato.e2e.ts --trace off --retries 0
+sistemas-sin-contrato: 13 passed (despliegues y respaldos ahora con fuente: tabla o alerta)
+sistemas-l6-plataforma: 3 passed (1.1m) — despliegues, respaldos, incidentes
+  capturar(): 3 viewports (360x740, 768x1024, 1280x900) x 2 temas; desborde horizontal <= 0 y contraste axe sin violaciones en cada una
+  consola: 0 errores en los tres recorridos
+  Backend: DOBLE DECLARADO de auditoria via page.route (forma exacta de /plataforma/*).
+
+Capturas (24 PNG, no versionadas): l6-{despliegues,respaldos,incidentes,incidentes-declarar}-{movil,tablet,escritorio}-{light,dark}.png
+Inspeccionadas: despliegues escritorio-light y movil-dark; incidentes-declarar movil-light.
+Hallazgos al mirar: (1) el boton deshabilitado ocultaba los errores por campo -> se habilito y se muestran al intentar; (2) faltaba el error de severidad -> agregado.

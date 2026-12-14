@@ -1,0 +1,24 @@
+== 1. despliegue nuevo
+registrar-operacion: despliegues registrado (201)
+== 2. el mismo otra vez (reintento)
+registrar-operacion: despliegues registrado (200)
+== 3. respaldo + restauracion probada
+registrar-operacion: respaldos registrado (201)
+registrar-operacion: respaldos registrado (201)
+== 4. con otro secreto (firma invalida)
+registrar-operacion: despliegues NO registrado (HTTP 401)
+== 5. sin secreto configurado
+registrar-operacion: sin APORTAYA_REGISTRO_URL o sin secreto; no se registra despliegues
+rc=0
+== base
+ servicio |   sha    | resultado |     origen     |       desplegado_por       | filas 
+----------+----------+-----------+----------------+----------------------------+-------
+ aportes  | f8b6d617 | EXITOSO   | AUTODESPLIEGUE | autodespliegue (sintetico) |     1
+(1 row)
+
+         tipo         |            origen             | tamano_bytes |     sha      | resultado 
+----------------------+-------------------------------+--------------+--------------+-----------
+ RESPALDO             | despliegue-test               |         2048 | c3d4c2849201 | EXITOSO
+ RESTAURACION_PROBADA | ensayo-restauracion-sintetico |         2048 | c3d4c2849201 | EXITOSO
+(2 rows)
+
