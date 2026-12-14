@@ -96,3 +96,41 @@ test.describe('L2 · autenticador obligatorio al ingresar', () => {
     }
   }
 })
+
+/** Synthetic HTTP backend: verifies the real login screen requires both inputs for SUPER_ADMIN. */
+test('SUPER_ADMIN: clave, correo y autenticador antes de abrir la sesión', async ({ page }) => {
+  const pedidos: { factor?: { tipo: string; valor: string }; codigoCorreo?: string }[] = []
+  await page.route('**/ingreso', async (r) => {
+    const respuesta = await r.fetch()
+    await r.fulfill({ response: respuesta, body: (await respuesta.text()).replace('</head>', '<meta name="aportaya-gateway" content="/api/v1"></head>') })
+  }, { times: 1 })
+  await page.route('**/api/v1/sesion/refrescar', (r) => r.fulfill({ status: 401, json: {} }))
+  await page.route('**/api/v1/sesion/factores/totp', (r) => r.fulfill({ json: { confirmado: true } }))
+  await page.route('**/api/v1/sesiones', (r) => {
+    const cuerpo = r.request().postDataJSON() as (typeof pedidos)[number]
+    pedidos.push(cuerpo)
+    return cuerpo.codigoCorreo && cuerpo.factor
+      ? r.fulfill({ json: { tokenAcceso: TOKEN, requiereFactorAdicional: false, dispositivoConfiable: true } })
+      : r.fulfill({ status: 422, json: { codigo: 'AP-CU04-13', mensaje: 'Confirma correo y autenticador.' } })
+  })
+  await page.goto('/ingreso')
+  await page.getByLabel('Correo o teléfono').fill('superadmin@example.test')
+  await page.getByLabel('Contraseña', { exact: true }).fill('clave-sintetica')
+  await page.getByRole('button', { name: 'Continuar' }).click()
+  await expect(page.locator('ap-campo-otp')).toHaveCount(2)
+  for (const v of VIEWPORTS) for (const tema of ['light', 'dark'] as const) {
+    await page.setViewportSize(v)
+    await page.emulateMedia({ colorScheme: tema, reducedMotion: 'reduce' })
+    await page.screenshot({ path: `../../.playwright/backoffice/visual/triple-factor/${v.nombre}.${tema}.png`, fullPage: true })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+  }
+  await page.getByLabel('Código del autenticador', { exact: true }).fill('654321')
+  await expect(page.getByText('Completá los 6 dígitos del correo.')).toBeVisible()
+  expect(pedidos).toHaveLength(1)
+  await page.getByLabel('Código del correo', { exact: true }).fill('123456')
+  await page.getByRole('button', { name: 'Entrar', exact: true }).click()
+  await page.waitForURL(/\/tablero$/)
+  expect(pedidos).toHaveLength(2)
+  expect(pedidos[1]?.codigoCorreo).toBe('123456')
+  expect(pedidos[1]?.factor).toEqual({ tipo: 'TOTP', valor: '654321' })
+})

@@ -192,8 +192,8 @@
 "n": 28,
 "bloque": "6 · Cierre",
 "tarea": "Triple factor del super admin",
-"estado": "PENDIENTE",
-"carril": "—"
+"estado": "HECHO",
+"carril": "Continuacion Codex · PR #956 · 8 unitarios y 4 integraciones PostgreSQL; despliegue pendiente"
 },
 {
 "n": 29,

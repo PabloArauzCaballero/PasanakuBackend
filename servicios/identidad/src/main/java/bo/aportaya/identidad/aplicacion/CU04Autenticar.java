@@ -57,13 +57,7 @@ public class CU04Autenticar {
     private final Reloj reloj;
     private final FactorPorCorreoDeOperador correoDeOperador;
 
-    /**
-     * IDCU-SEG-091 (F1.L4.M13): hash de una credencial que nadie conoce, calculado con los
-     * mismos parametros que los reales. Se verifica contra el cuando el usuario no existe,
-     * para que existir o no cueste el mismo Argon2 y el tiempo no delate la cuenta.
-     * Perezoso: se calcula la primera vez que hace falta y no en el arranque.
-     */
-    private volatile String hashSenuelo;
+    private final CredencialSenuelo senuelo;
 
     public CU04Autenticar(
             Datos datos,
@@ -80,6 +74,7 @@ public class CU04Autenticar {
         this.usuarios = usuarios;
         this.accesos = accesos;
         this.hasheador = hasheador;
+        this.senuelo = new CredencialSenuelo(hasheador);
         this.desafio = desafio;
         this.correos = correos;
         this.outbox = outbox;
@@ -112,7 +107,7 @@ public class CU04Autenticar {
             // El mismo mensaje que para una credencial mala: decir «ese numero (o ese
             // correo) no existe» convierte el ingreso en un buscador de usuarios registrados.
             // Tampoco por el tiempo: se paga el mismo Argon2 que con un usuario real.
-            hasheador.coincide(entrada.credencial(), hashSenuelo());
+            hasheador.coincide(entrada.credencial(), senuelo.hash());
             return cerrar(dsl, intentoId, "CREDENCIAL_INVALIDA", credencialInvalida());
         }
         UUID usuario = usuarioId.get();
@@ -270,19 +265,10 @@ public class CU04Autenticar {
         Optional<String> hash = usuarios.hashDeCredencial(dsl, usuario);
         if (hash.isEmpty()) {
             // Sin credencial guardada tambien se paga el Argon2 (mismo motivo que el usuario inexistente).
-            hasheador.coincide(entrada.credencial(), hashSenuelo());
+            hasheador.coincide(entrada.credencial(), senuelo.hash());
             return false;
         }
         return hasheador.coincide(entrada.credencial(), hash.get());
-    }
-
-    private String hashSenuelo() {
-        String actual = hashSenuelo;
-        if (actual == null) {
-            actual = hasheador.hashear(UUID.randomUUID().toString().toCharArray());
-            hashSenuelo = actual;
-        }
-        return actual;
     }
 
     private ResultadoDeAutenticacion credencialInvalida() {

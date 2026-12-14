@@ -164,7 +164,7 @@ class CU83CorreoPorGmailTest extends BaseDeNotificaciones {
 
     @Test
     @DisplayName(
-            "correcto: el envio CORREO sale por Gmail con el asunto de la plantilla y el contenido_enviado; queda ENVIADO con el id de Gmail")
+            "Dado un envio CORREO con proveedor Gmail configurado · Cuando se despacha · Entonces queda ENVIADO con el id de Gmail, el asunto y el contenido de la plantilla")
     void correcto() {
         UUID gmail = fixtura.proveedor(EnrutadorDeCorreo.PROVEEDOR, "CORREO", 4, GRATIS, 100, false);
         UUID envio = envioEnCola("CORREO", gmail, "Se inició sesión en tu cuenta. Si no fuiste vos, avisanos.");
@@ -190,7 +190,7 @@ class CU83CorreoPorGmailTest extends BaseDeNotificaciones {
 
     @Test
     @DisplayName(
-            "limite: sin la variable (correo simulado) la fila Gmail no enruta → cola muerta SIN_PROVEEDOR_PARA_CANAL y Gmail no recibe nada")
+            "Dado el proveedor de correo simulado · Cuando se intenta enrutar por la fila Gmail · Entonces queda en cola muerta SIN_PROVEEDOR_PARA_CANAL y Gmail no recibe nada")
     void sinLaVariableNoEnruta() {
         UUID gmail = fixtura.proveedor(EnrutadorDeCorreo.PROVEEDOR, "CORREO", 4, GRATIS, 100, false);
         envioEnCola("CORREO", gmail, "hola");
@@ -203,7 +203,8 @@ class CU83CorreoPorGmailTest extends BaseDeNotificaciones {
     }
 
     @Test
-    @DisplayName("limite: con la variable, un envio IN_APP sigue por el adaptador anterior y no toca Gmail")
+    @DisplayName(
+            "Dado Gmail configurado y un envio IN_APP · Cuando se despacha · Entonces usa el adaptador anterior sin llamar a Gmail")
     void otroCanalNoTocaGmail() {
         UUID bandeja = fixtura.proveedor("BANDEJA_PRUEBA", "IN_APP", 1, GRATIS, 100, true);
         envioEnCola("IN_APP", bandeja, "hola");
@@ -219,7 +220,7 @@ class CU83CorreoPorGmailTest extends BaseDeNotificaciones {
 
     @Test
     @DisplayName(
-            "invalido: Gmail responde 503 → el envio queda en cola con PROVEEDOR_NO_DISPONIBLE; el reintento sale con el MISMO Message-ID")
+            "Dado un rechazo 503 de Gmail · Cuando se reintenta el envio · Entonces conserva el mismo Message-ID y supera PROVEEDOR_NO_DISPONIBLE")
     void gmailCaidoYReintento() {
         UUID gmail = fixtura.proveedor(EnrutadorDeCorreo.PROVEEDOR, "CORREO", 4, GRATIS, 100, false);
         UUID envio = envioEnCola("CORREO", gmail, "hola");

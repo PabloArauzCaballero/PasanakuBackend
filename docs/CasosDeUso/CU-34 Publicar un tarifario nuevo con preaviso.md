@@ -171,6 +171,23 @@ Entonces se publica con el delta en USD
 Dado un tarifario base en USD
 Cuando se publica la versión siguiente con el delta en BOB
 Entonces se rechaza la moneda y no se publica nada
+
+# Continuacion del backoffice: contratos y escenarios ya implementados
+Dado un tarifario vigente sin sucesor
+Cuando se publica la version siguiente
+Entonces queda v+1 EN_PREAVISO
+
+Dado una version siguiente ya publicada
+Cuando se reintenta con la MISMA clave
+Entonces devuelve la misma version
+
+Dado una version siguiente ya publicada
+Cuando se publica otra desde la misma base con OTRA clave
+Entonces AP-CU34-07 y nada se escribe
+
+Dado una base ya SUSTITUIDA por una version vigente
+Cuando se publica desde la base vieja
+Entonces AP-CU34-07
 ```
 
 ## Ver también

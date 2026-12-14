@@ -13,13 +13,11 @@ import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
-import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Arrays;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -284,22 +282,7 @@ public class CU136GobernarCuentasDeServicio {
             ContextoSesion ctx,
             String motivo,
             Map<String, Object> detalle) {
-        Map<String, Object> carga = new LinkedHashMap<>();
-        carga.put("version", "1");
-        carga.put("actorId", ctx.usuarioId().toString());
-        carga.put("actorRol", ctx.rol());
-        carga.put("origen", "PANEL_ADMIN");
-        carga.put("motivo", motivo);
-        carga.put("ocurridoEn", ahora().toString());
-        carga.putAll(detalle);
-        outbox.emitir(
-                dsl,
-                new EventoDominio(
-                        tipo,
-                        "cuenta_servicio",
-                        agregadoId,
-                        carga,
-                        UUID.fromString(ctx.traza().id())));
+        outbox.emitir(dsl, EventoDeCuentaDeServicio.crear(tipo, agregadoId, ctx, motivo, detalle, ahora()));
     }
 
     private OffsetDateTime ahora() {

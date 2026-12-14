@@ -36,7 +36,7 @@ await page.goto(base + '/ingreso')
 await page.getByLabel('Correo o teléfono').fill('71234567')
 await page.getByLabel('Contraseña', { exact: true }).fill('contrasena-e2e')
 await page.getByRole('button', { name: 'Continuar' }).click()
-await page.getByLabel('Código de verificación').fill('123456')
+await page.getByLabel(/Código (de verificación|del autenticador|del correo)/).fill('123456')
 await page.waitForURL(/\/tablero$/, { timeout: 30000 })
 
 const cdp = await page.context().newCDPSession(page)

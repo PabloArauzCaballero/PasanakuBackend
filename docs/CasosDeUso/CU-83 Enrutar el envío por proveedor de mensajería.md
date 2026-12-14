@@ -195,6 +195,23 @@ Entonces el despacho sale apagado, el correo SIMULADO y un canal sin proveedor S
 Dado el correo real conectado y su único proveedor inactivo
 Cuando Mensajería consulta el estado
 Entonces el correo sale INACTIVO
+
+# Continuacion del backoffice: contratos y escenarios ya implementados
+Dado un envio CORREO con proveedor Gmail configurado
+Cuando se despacha
+Entonces queda ENVIADO con el id de Gmail, el asunto y el contenido de la plantilla
+
+Dado el proveedor de correo simulado
+Cuando se intenta enrutar por la fila Gmail
+Entonces queda en cola muerta SIN_PROVEEDOR_PARA_CANAL y Gmail no recibe nada
+
+Dado Gmail configurado y un envio IN_APP
+Cuando se despacha
+Entonces usa el adaptador anterior sin llamar a Gmail
+
+Dado un rechazo 503 de Gmail
+Cuando se reintenta el envio
+Entonces conserva el mismo Message-ID y supera PROVEEDOR_NO_DISPONIBLE
 ```
 
 ## Ver también

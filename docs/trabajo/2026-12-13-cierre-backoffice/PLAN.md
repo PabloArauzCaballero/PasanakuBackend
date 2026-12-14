@@ -74,3 +74,8 @@ DoD: reporte versionado y resultados enlazados.
 - Tarifario: la decisión aceptada en CATALOGO.md exige duplicar la versión vigente. Se corrige el pendiente L9 copiando conceptos y reglas de precio exactamente al BORRADOR nuevo, con UUID nuevos y sin alterar cotizaciones/devengos históricos. CA: misma configuración monetaria y reglas; DoD: integración PostgreSQL que compara ambas versiones y sus identificadores.
 - La matriz negativa incorpora las cuatro rutas nuevas de catálogos técnicos bajo la excepción existente de recursos comunes de empresa: CATALOGO_EDITAR y TABLERO_SISTEMAS_VER/AUDITORIA_LEER. Pruebas de 401/403 permanecen activas; no se sube ningún tope.
 - FILAS_POR_VENTANA describe el límite técnico maxItems=2000 del contrato de plataforma; no es una cifra regulatoria.
+
+- El CI detectó 12 escenarios de pruebas de L3/L9/L4 sin criterios en la bóveda: se registran en CU-136, CU-34 y CU-83, sin omitir pruebas ni desactivar el gate. verificar_criterios.py queda sin divergencias.
+- Se extraen la credencial señuelo y la composición de eventos de CU-136 a piezas propias, conservando el comportamiento. Ambos organismos quedan en 291 líneas y testBarrido pasa.
+- Se prepararon en Coolify TEST URL_BACKOFFICE, NOTIFICACIONES_CORREO_PROVEEDOR=gmail_api, NOTIFICACIONES_DESPACHO_HABILITADO=true y el secreto HMAC (generado solo en servidor). Todavía no se desplegó.
+- Pruebas browser: se actualizan selectores al origen explícito del código (correo/autenticador) y se agrega recorrido completo de triple factor con seis capturas.
