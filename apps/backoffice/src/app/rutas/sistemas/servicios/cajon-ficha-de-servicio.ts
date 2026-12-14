@@ -69,7 +69,7 @@ const TONO_SEVERIDAD: Readonly<Record<string, 'error' | 'aviso' | 'info'>> = { S
     .incidentes h3 { margin: 0; font: var(--t-cuerpo-fuerte); color: var(--text); }
     .incidentes ul { display: flex; flex-direction: column; gap: var(--s2); margin: 0; padding: 0; list-style: none; }
     .incidentes li { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); font: var(--t-cuerpo-chico); color: var(--text); }
-    .codigo { font-family: var(--f-mono); color: var(--text-2); }
+    .codigo { font-family: var(--mono); color: var(--text-2); }
     .meta, .sin-incidentes { color: var(--text-2); }
     .sin-incidentes { margin: 0; font: var(--t-cuerpo-chico); }
   `,

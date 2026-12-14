@@ -58,10 +58,10 @@ const tipoLegible = (tipo: string) => TIPOS_DE_VARIABLE.find((x) => x.valor === 
     dt { min-width: calc(var(--s7) * 2); font: var(--t-cuerpo-chico); color: var(--text-2); }
     dd { margin: 0; font: var(--t-cuerpo-chico); color: var(--text); overflow-wrap: anywhere; }
     .rotulo { margin: var(--s2) 0 var(--s1); font-weight: 600; color: var(--text-2); }
-    .cuerpo { margin: 0; padding: var(--s3); max-height: calc(var(--s7) * 5); overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; border-radius: var(--r-md); background: var(--surface-2); color: var(--text); font-family: var(--f-mono); }
+    .cuerpo { margin: 0; padding: var(--s3); max-height: calc(var(--s7) * 5); overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; border-radius: var(--r-md); background: var(--surface-2); color: var(--text); font-family: var(--mono); }
     .variables { margin: 0 0 var(--s3); padding-left: var(--s4); color: var(--text); }
     .nota { margin: 0 0 var(--s3); font: var(--t-cuerpo-chico); color: var(--text-3); }
-    code { font-family: var(--f-mono); }
+    code { font-family: var(--mono); }
     .rechazo { display: grid; gap: var(--s2); justify-items: start; margin-top: var(--s3); padding-top: var(--s3); border-top: var(--borde-fino) solid var(--border); }
     .rechazo ap-area-de-texto { width: 100%; }
   `,
