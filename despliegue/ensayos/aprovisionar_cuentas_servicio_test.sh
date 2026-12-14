@@ -21,6 +21,13 @@
 #   La asignacion del rol la otorga una cuenta de aprovisionamiento propia (SVCAPROVISIO): SUSPENDIDA y sin credencial,
 #   nunca puede abrir sesion; existe para que `otorgada_por` nombre al guion y no a una persona (la base exige que quien
 #   otorga no sea quien recibe).
+#   · L3 (2026-12-12): toda cuenta ACTIVA con su rol SERVICIO_* vigente queda ademas REGISTRADA en
+#     identidad.cuenta_servicio (GU-18, CU-136), para que el panel «Cuentas de servicio» la gobierne: nombre
+#     «Servicio <servicio>», vencimiento a 90 dias (la vigencia maxima por omision de identidad), creada_por =
+#     SVCAPROVISIO. Tambien registra las que ya existian sin archivo (registrar no necesita la clave). Idempotente por
+#     el indice unico uq_cuenta_servicio_usuario_id: ON CONFLICT (usuario_id) DO NOTHING; una cuenta ya registrada (o
+#     revocada) no se toca. No emite el evento identidad.cuenta_servicio_alta: escribe directo en la base, igual que el
+#     usuario, la credencial, el rol y el TOTP.
 #
 # LOS SECRETOS
 #   Quedan SOLO en /opt/aportaya/secretos/<servicio>-cuenta-servicio-test.env (permiso 600, carpeta 700):
@@ -39,7 +46,7 @@
 #   ssh root@161.97.85.216 'bash -s -- grupos entregas'         < despliegue/ensayos/aprovisionar_cuentas_servicio_test.sh
 #   ssh root@161.97.85.216 'bash -s -- --estado'                < despliegue/ensayos/aprovisionar_cuentas_servicio_test.sh
 #
-# IDEMPOTENTE: la segunda corrida dice «creadas: 0 · completadas: 0».
+# IDEMPOTENTE: la segunda corrida dice «creadas: 0 · completadas: 0 · registradas: 0».
 #
 # VARIABLES (opcionales)
 #   PG_CONTENEDOR=aportaya-postgres  PG_ENV=/opt/aportaya/postgres/.env  PG_BASE=pasanaku
@@ -161,12 +168,35 @@ SELECT CASE WHEN EXISTS (SELECT 1 FROM identidad.rol WHERE codigo = '$rol') THEN
        CASE WHEN EXISTS (SELECT 1 FROM identidad.asignacion_rol a JOIN identidad.rol r ON r.id = a.rol_id
                           WHERE a.usuario_id = u.id AND r.codigo = '$rol' AND a.revocada_en IS NULL) THEN 'asignado=si' ELSE 'asignado=no' END,
        CASE WHEN EXISTS (SELECT 1 FROM identidad.factor_mfa f WHERE f.usuario_id = u.id AND f.tipo = 'TOTP'
-                          AND f.activo AND f.confirmado_en IS NOT NULL) THEN 'totp=si' ELSE 'totp=no' END
+                          AND f.activo AND f.confirmado_en IS NOT NULL) THEN 'totp=si' ELSE 'totp=no' END,
+       CASE WHEN EXISTS (SELECT 1 FROM identidad.cuenta_servicio c WHERE c.usuario_id = u.id) THEN 'registrada=si'
+            ELSE 'registrada=no' END
   FROM (SELECT 1) uno LEFT JOIN identidad.usuario u ON u.codigo_publico = '$cod' AND u.eliminado_en IS NULL;
 SQL
 )"
     local arch=no; [ -f "$DIR/$s-cuenta-servicio-test.env" ] && arch=si
     echo "$s $cod $fila archivo=$arch"
+  }
+
+  # GU-18 (L3): registra en cuenta_servicio la cuenta ACTIVA que porta su rol vigente. Idempotente (ON CONFLICT).
+  # Imprime cuantas filas inserto (0 o 1). Sin secretos: solo codigos publicos y el nombre del servicio.
+  registrar_en_gobierno() {
+    local s="$1" cod tel pre rol
+    read -r cod tel pre rol <<<"$(cuenta_de "$s")"
+    psql_pg -tA <<SQL | tail -1
+WITH nueva AS (
+  INSERT INTO identidad.cuenta_servicio (usuario_id, rol_id, nombre, estado, vence_en, creada_por, creada_en, credencial_rotada_en)
+  SELECT u.id, r.id, 'Servicio $s', 'ACTIVA', now() + interval '90 days', o.id, now(), now()
+    FROM identidad.usuario u
+    JOIN identidad.asignacion_rol a ON a.usuario_id = u.id AND a.revocada_en IS NULL
+                                   AND (a.vigente_hasta IS NULL OR a.vigente_hasta > now())
+    JOIN identidad.rol r ON r.id = a.rol_id AND r.codigo = '$rol' AND r.retirado_en IS NULL
+    JOIN identidad.usuario o ON o.codigo_publico = '$OTORGANTE_CODIGO'
+   WHERE u.codigo_publico = '$cod' AND u.estado = 'ACTIVO' AND u.eliminado_en IS NULL
+  ON CONFLICT (usuario_id) DO NOTHING
+  RETURNING 1)
+SELECT count(*) FROM nueva;
+SQL
   }
 
   if [ "$modo" = estado ]; then
@@ -193,7 +223,9 @@ SQL
   if ! ( umask 077; mkdir -p "$DIR" ) || ! chmod 700 "$DIR"; then echo "ERROR: no pude preparar $DIR" >&2; return 4; fi
 
   echo "[cuentas] antes:"; local s; for s in "${servicios[@]}"; do estado_de "$s" | sed 's/^/[cuentas]   /'; done
-  local creadas=0 completadas=0
+  local creadas=0 completadas=0 registradas=0
+  sumar_registro() { local n; n="$(registrar_en_gobierno "$1")" || { echo "ERROR: $1: la base rechazo el registro en cuenta_servicio" >&2; return 0; }
+                     [ "$n" = 1 ] && { registradas=$((registradas + 1)); echo "[cuentas] $1: registrada en cuenta_servicio"; }; return 0; }
   for s in "${servicios[@]}"; do
     local cod tel pre rol archivo
     read -r cod tel pre rol <<<"$(cuenta_de "$s")"
@@ -210,6 +242,7 @@ SQL
     elif [ "$existe" != 0 ]; then
       echo "ERROR: $s: la cuenta $cod existe pero no hay $archivo: la clave no se puede recuperar. No se toca;" \
            "para rehacerla, revocarla a mano y volver a correr." >&2
+      sumar_registro "$s"   # registrarla no necesita la clave: el panel la puede rotar
       continue
     fi
     local salida clave semilla hash cifrado
@@ -252,12 +285,13 @@ COMMIT;
 SQL
     hash=""; cifrado=""
     despues="$(estado_de "$s")"
+    sumar_registro "$s"   # despues de medir: el registro se cuenta aparte, no como «completada»
     if [ "$antes" = "$despues" ]; then continue; fi
     if [ "$existe" = 0 ]; then creadas=$((creadas + 1)); else completadas=$((completadas + 1)); fi
   done
   llave=""; pimienta=""
   echo "[cuentas] despues:"; for s in "${servicios[@]}"; do estado_de "$s" | sed 's/^/[cuentas]   /'; done
-  echo "[cuentas] creadas: $creadas · completadas: $completadas"
+  echo "[cuentas] creadas: $creadas · completadas: $completadas · registradas: $registradas"
   echo "[cuentas] En Coolify, por servicio: cargar las 3 variables de $DIR/<servicio>-cuenta-servicio-test.env"
   echo "[cuentas]   (<PREFIJO>_SERVICIO_TELEFONO, _CLAVE y _TOTP_SEMILLA)."
   avisar_compose "$PG"
