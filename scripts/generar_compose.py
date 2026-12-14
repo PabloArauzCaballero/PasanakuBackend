@@ -829,6 +829,7 @@ services:
     volumes:
       - ./despliegue/observabilidad/otel-collector.coolify.yml:/etc/otelcol/config.yml:ro
     deploy:
+      replicas: 1
       resources:
         limits:
           cpus: "0.25"
@@ -848,6 +849,7 @@ services:
       - ./despliegue/observabilidad/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - datos_prometheus:/prometheus
     deploy:
+      replicas: 1
       resources:
         limits:
           cpus: "0.25"
