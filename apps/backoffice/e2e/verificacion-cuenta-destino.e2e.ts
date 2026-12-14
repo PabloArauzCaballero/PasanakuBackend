@@ -8,11 +8,13 @@ import { iniciarSesionDePrueba } from './apoyo/sesion-e2e'
  * `VERIFICAR_CUENTA_DESTINO` del enum real de identidad 1.2.0 (integrada) (regla 65). Tres niveles.
  */
 const CUENTA = 'c0ffee00-1111-4222-8333-444455556666'
-const CAPTURAS = '../../docs/trabajo/2026-12-02-ejec15-portal-stepup-v2/evidencia/capturas-b59-cuenta-destino'
+const CAPTURAS = '../../docs/trabajo/2026-12-12-l1-stepup-dinero-recuperaciones/evidencia/capturas-cuenta-destino'
 const CODIGO = '123456'
 const EVIDENCIA = 'v2.'.padEnd(40, 'c')
 const MOTIVO = 'Extracto del banco a nombre del titular'
-const ETIQUETA_CODIGO = 'Código de 6 dígitos de tu aplicación de autenticación'
+// The field's label says where the code comes from: neutral before it is requested, then the factor's own wording.
+const ETIQUETA_CODIGO = /^Código de 6 dígitos/
+const vence = () => new Date(Date.now() + 5 * 60_000).toISOString()
 
 async function capturar(page: Page, nombre: string): Promise<void> {
   for (const v of [{ n: '390', w: 390, h: 844 }, { n: '768', w: 768, h: 1024 }, { n: '1440', w: 1440, h: 900 }]) {
@@ -28,15 +30,18 @@ async function capturar(page: Page, nombre: string): Promise<void> {
 }
 
 type Respuesta = { status: number; body: unknown }
-type Estado = { red: Vigilancia; desafios: unknown[]; cuerpos: unknown[]; claves: (string | undefined)[] }
+type Estado = { red: Vigilancia; desafios: unknown[]; verificaciones: unknown[]; cuerpos: unknown[]; claves: (string | undefined)[] }
 
-async function abrir(page: Page, respuestas: Respuesta[]): Promise<Estado> {
-  const estado: Estado = { red: vigilarRed(page), desafios: [], cuerpos: [], claves: [] }
+async function abrir(page: Page, respuestas: Respuesta[], tipoDeFactor = 'TOTP'): Promise<Estado> {
+  const estado: Estado = { red: vigilarRed(page), desafios: [], verificaciones: [], cuerpos: [], claves: [] }
   await page.route(/\/sesiones\/desafios$/, (r) => {
     estado.desafios.push(r.request().postDataJSON())
-    return r.fulfill({ status: 201, contentType: 'application/json', body: JSON.stringify({ desafioId: 'd1', expiraEn: '2026-12-03T10:05:00Z' }) })
+    return r.fulfill({ status: 201, contentType: 'application/json', body: JSON.stringify({ desafioId: 'd1', expiraEn: vence(), tipoDeFactor }) })
   })
-  await page.route(/\/sesiones\/desafios\/d1\/verificacion$/, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ evidencia: EVIDENCIA, expiraEn: '2026-12-03T10:05:00Z', jti: 'j1' }) }))
+  await page.route(/\/sesiones\/desafios\/d1\/verificacion$/, (r) => {
+    estado.verificaciones.push(r.request().postDataJSON())
+    return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ evidencia: EVIDENCIA, expiraEn: vence(), jti: 'j1' }) })
+  })
   await page.route(/\/cuentas-bancarias\/[^/]+\/verificacion-operador$/, (r) => {
     estado.cuerpos.push(r.request().postDataJSON())
     estado.claves.push(r.request().headers()['idempotency-key'])
@@ -118,4 +123,26 @@ test('inválido: la evidencia no sirve (422 AP-CU18-09): el error va al código,
   await capturar(page, 'c7-evidencia-rechazada')
   expect(estado.cuerpos).toHaveLength(1)
   await afirmarRed(estado.red, [{ estado: 422, metodo: 'POST', ruta: /\/cuentas-bancarias\/[^/]+\/verificacion-operador$/, codigo: 'AP-CU18-09', motivo: 'doble: entregas rechaza la evidencia (nivel inválido, regla 65)' }])
+})
+
+test('correcto con correo (D39): pide el código para esa cuenta, el campo dice que llega por correo y verifica con CORREO', async ({ page }) => {
+  const estado = await abrir(page, [{ status: 201, body: decidida('VERIFICADA', true, '2026-12-04T10:00:00Z') }], 'CORREO')
+  await page.getByRole('button', { name: 'Pedir el código' }).click()
+  await expect(page.getByText('Escribí el identificador completo de la cuenta')).toBeVisible()
+  expect(estado.desafios).toEqual([])
+  await page.getByLabel('Identificador de la cuenta').fill(CUENTA)
+  await page.getByRole('radio', { name: 'Es del titular: verificar' }).check()
+  await page.getByLabel('Qué revisaste para decidir').fill(MOTIVO)
+  await page.getByRole('button', { name: 'Pedir el código' }).click()
+  await expect(page.getByTestId('origen-del-codigo')).toContainText('Te enviamos un código a tu correo')
+  await expect(page.getByRole('button', { name: 'Mandarme otro código' })).toBeVisible()
+  await page.getByLabel('Código de 6 dígitos que te enviamos por correo').fill(CODIGO)
+  await capturar(page, 'c8-codigo-por-correo')
+  await page.getByRole('button', { name: 'Verificar cuenta' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Verificar cuenta' }).click()
+  await expect(page.getByText(/Cuenta verificada/)).toBeVisible()
+  expect(estado.desafios).toHaveLength(1)
+  expect(estado.verificaciones).toEqual([{ factor: { tipo: 'CORREO', valor: CODIGO } }])
+  expect(estado.cuerpos).toEqual([{ decision: 'VERIFICADA', motivo: MOTIVO, evidenciaMfa: EVIDENCIA }])
+  await afirmarRed(estado.red, [])
 })
