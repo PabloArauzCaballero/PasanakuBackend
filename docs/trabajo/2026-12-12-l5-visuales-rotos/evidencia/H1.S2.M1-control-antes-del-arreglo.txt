@@ -1,0 +1,18 @@
+=== apps/backoffice (Angular) ===
+  OK    · sin red en vista 
+  OK    · sin literal de diseño 
+  OK    · sin formato de dinero 
+  OK    · sin console 
+  OK    · pantallas con datos de red resuelven los cuatro estados (95.2) 
+  DEUDA · 73 var(--x) sin definir ya registradas en DEUDA_DE_VARIABLES: ['apps/backoffice/src/app/layout/campana-de-notificaciones.ts:93 --danger-surface (deuda sin carril)', 'apps/backoffice/src/app/layout/campana-de-notificaciones.ts:93 --danger-ink (deuda sin carril)', 'apps/backoffice/src/app/layout/campana-de-notificaciones.ts:106 --surface-3 (deuda sin carril)'] …
+  FALLA · var(--x) solo con tokens o propiedades declaradas ['apps/backoffice/src/app/rutas/sistemas/roles-internos/panel-de-solicitudes-de-rol.ts:48 --borde-tarjeta', 'apps/backoffice/src/app/rutas/sistemas/roles-internos/panel-de-solicitudes-de-rol.ts:48 --fondo-tarjeta', 'apps/backoffice/src/app/rutas/sistemas/roles-internos/panel-de-solicitudes-de-rol.ts:51 --f-mono', 'apps/backoffice/src/app/rutas/sistemas/roles-internos/pantalla-roles-internos.ts:89 --f-mono', 'apps/backoffice/src/app/rutas/sistemas/roles-internos/formulario-de-rol.ts:45 --borde-tarjeta', 'apps/backoffice/src/app/rutas/sistemas/roles-internos/formulario-de-rol.ts:48 --f-mono']
+  OK    · ningún archivo de más de 200 líneas 
+=== packages/tutoriales (Angular) ===
+  OK    · sin red fuera del puerto 
+  OK    · sin literal de diseño 
+  OK    · sin console 
+  OK    · ningún archivo de más de 200 líneas 
+  OK    · sin literal de diseño en @aportaya/ui 
+
+1 FALLAS
+exit 1
