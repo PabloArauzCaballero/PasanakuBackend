@@ -1021,7 +1021,7 @@ jobs:
         run: ./gradlew webTest
 
       - name: 14 · integrationTest (Testcontainers, PostgreSQL real)
-        run: ./gradlew integrationTest
+        run: ./gradlew integrationTest --continue
 
       - name: 15 · contractTest
         run: ./gradlew contractTest

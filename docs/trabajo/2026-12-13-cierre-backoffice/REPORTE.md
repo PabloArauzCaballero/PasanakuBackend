@@ -43,3 +43,9 @@
 - El CI 49421306418 pasó formato/compilación, contratos, secretos/dependencias, base/semillas/permisos, bóveda, imagen y Trivy. Unitarios y webTest completos pasaron.
 - integrationTest detectó que AislamientoEsquemaTest usaba SELECT 1 y rechazaba incluso el SELECT por columna permitido a auditoria por L13. Se cambia la aserción a SELECT * para seguir prohibiendo lectura general y se agrega un escenario explícito: id/codigo_publico permitidos, correo y escritura denegados con SQLSTATE 42501. No se omite ningún servicio ni se elimina el gate.
 - TEST: scripts revisados de reconstrucción y registro instalados con copia previa del primero. Reinicio del contenedor Kafka conservando datos eliminó más de 8600 procesos zombi; identidad y HTTPS siguen respondiendo. Despliegue del cambio aún pendiente.
+
+## Regresión del corte temporal de desembolsos
+- El siguiente CI (49426726013) superó el aislamiento y encontró 23 fallos en entregas: el doble heredado reemplazaba exigir, pero las anulaciones usan exigirAtada; esa ruta quedó dependiendo del reloj real y falló al llegar el corte 2026-12-15T00:00:00Z.
+- FirmaYaConfirmadaDePrueba declara y reemplaza ambas entradas únicamente para escenarios que parten de una firma ya confirmada. Las pruebas CU28AnulacionStepUpTest y demás verificaciones con JWT real conservan su validador real.
+- Se añade una prueba del guard real: sin MFA admite justo antes del corte y rechaza en el instante exacto y después (AP-CU28-19). Los cuatro unitarios de TopeDeConvivenciaTest y testBarrido pasan. No se modifica el corte ni código de producción.
+- integrationTest del CI usa --continue para recoger fallos de los demás módulos en una misma corrida; cualquier fallo sigue haciendo fallar el gate.
