@@ -38,3 +38,8 @@
 - CorreoPorGmailTest separado de su servidor HTTP sintético; los 112 unitarios de notificaciones y testBarrido pasan. Ningún Java modificado supera el límite de 300 líneas.
 - Inspeccionadas las capturas de tarifario, mensajería móvil, catálogo tablet y grafo oscuro: contenido legible, controles accesibles y sin desborde horizontal de página.
 - Se corrige la ubicación de las capturas: el gate sin_capturas exige artifacts de Actions, no archivos versionados.
+
+## Gate de integración: aislamiento por columna
+- El CI 49421306418 pasó formato/compilación, contratos, secretos/dependencias, base/semillas/permisos, bóveda, imagen y Trivy. Unitarios y webTest completos pasaron.
+- integrationTest detectó que AislamientoEsquemaTest usaba SELECT 1 y rechazaba incluso el SELECT por columna permitido a auditoria por L13. Se cambia la aserción a SELECT * para seguir prohibiendo lectura general y se agrega un escenario explícito: id/codigo_publico permitidos, correo y escritura denegados con SQLSTATE 42501. No se omite ningún servicio ni se elimina el gate.
+- TEST: scripts revisados de reconstrucción y registro instalados con copia previa del primero. Reinicio del contenedor Kafka conservando datos eliminó más de 8600 procesos zombi; identidad y HTTPS siguen respondiendo. Despliegue del cambio aún pendiente.
