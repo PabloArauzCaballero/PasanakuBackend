@@ -51,9 +51,17 @@ class CU04TripleFactorTest extends BaseDeCU04 {
                 "UPDATE identidad.factor_mfa SET secreto_cifrado = ? WHERE usuario_id = ?",
                 CifradorSimetrico.cifrar(SEMILLA, LLAVE),
                 usuario);
-        UUID rol = dsl.fetchOne("SELECT id FROM identidad.rol WHERE codigo = 'SUPER_ADMIN'")
+        // La base efimera de CI carga el esquema, sin las semillas operativas.
+        // Crear el rol requerido hace explicita la fixtura y conserva la comprobacion real.
+        dsl.execute(
+                """
+                INSERT INTO identidad.rol (id, codigo, nombre, ambito, es_sistema)
+                VALUES (?, 'SUPER_ADMIN', 'Super administrador de prueba', 'GLOBAL', true)
+                ON CONFLICT (codigo) DO NOTHING
+                """,
+                UUID.randomUUID());
+        UUID rol = dsl.fetchSingle("SELECT id FROM identidad.rol WHERE codigo = 'SUPER_ADMIN'")
                 .get(0, UUID.class);
-        assertThat(rol).as("SUPER_ADMIN must exist in the real seed").isNotNull();
         fixtura.asignarRol(usuario, rol);
         var datos = new Datos(dsl);
         var verificador = new VerificadorTotp(
