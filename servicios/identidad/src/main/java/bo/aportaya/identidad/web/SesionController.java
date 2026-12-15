@@ -150,7 +150,11 @@ public class SesionController implements SesionApi {
     @PermisoAlternativo({"BACKOFFICE"})
     public ResponseEntity<SalidaInicioEnrolamientoTotp> iniciarRotacionTotp(EntradaRotacionTotp cuerpo) {
         Traza.marcarCasoDeUso("CU-04", "rotar-totp");
-        return creado(rotarTotp.iniciar(cuerpo.getCodigoActual(), sesion.actual()));
+        return creado(rotarTotp.iniciar(
+                cuerpo.getCodigoActual(),
+                sesion.actual(),
+                Optional.ofNullable(peticion.getRemoteAddr()).orElse("0.0.0.0"),
+                Optional.ofNullable(peticion.getHeader("User-Agent")).orElse("desconocido")));
     }
 
     private static ResponseEntity<SalidaInicioEnrolamientoTotp> creado(EnrolarTotp.Inicio inicio) {

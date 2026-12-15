@@ -434,6 +434,12 @@ class GenerarGatewayTest(unittest.TestCase):
         }
         self.assertEqual(generales, esperadas)
 
+    def test_sesion_limita_refresh_y_rotacion_del_factor(self):
+        _, ruta = self.rutas["identidad--sesion"]
+        self.assertIn("rate-limiting", [p["name"] for p in ruta["plugins"]])
+        self.assertEqual(_camino(ruta, "/api/v1/sesion/factores/totp/rotacion"),
+                         "/sesion/factores/totp/rotacion")
+
     def test_un_service_y_un_upstream_por_servicio(self):
         self.assertEqual(sorted(s["name"] for s in self.local["services"]), sorted(gg.anfitrion(s) for s in PREFIJOS))
         for s in self.local["services"]:

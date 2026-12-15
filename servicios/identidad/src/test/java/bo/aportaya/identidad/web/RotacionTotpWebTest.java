@@ -1,6 +1,7 @@
 package bo.aportaya.identidad.web;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.argThat;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
@@ -90,18 +91,24 @@ class RotacionTotpWebTest {
     @Test
     @DisplayName("correcto: rotar devuelve 201, la semilla nueva y no-store; el titular es el del token")
     void rotarConElTitularDelToken() throws Exception {
-        when(rotarTotp.iniciar(eq("287082"), any()))
+        when(rotarTotp.iniciar(eq("287082"), any(), anyString(), anyString()))
                 .thenReturn(new EnrolarTotp.Inicio(FACTOR, SEMILLA, "otpauth://totp/AportaYa:SINT?secret=" + SEMILLA));
 
         mvc.perform(post(ROTACION)
                         .with(token(TITULAR, "BACKOFFICE"))
+                        .header("User-Agent", "agente-sintetico-cierre")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(cuerpo("287082")))
                 .andExpect(status().isCreated())
                 .andExpect(header().string("Cache-Control", org.hamcrest.Matchers.containsString("no-store")))
                 .andExpect(jsonPath("$.factorId").value(FACTOR.toString()))
                 .andExpect(jsonPath("$.semilla").value(SEMILLA));
-        verify(rotarTotp).iniciar(eq("287082"), argThat((ContextoSesion ctx) -> TITULAR.equals(ctx.usuarioId())));
+        verify(rotarTotp)
+                .iniciar(
+                        eq("287082"),
+                        argThat((ContextoSesion ctx) -> TITULAR.equals(ctx.usuarioId())),
+                        eq("127.0.0.1"),
+                        eq("agente-sintetico-cierre"));
     }
 
     @Test
@@ -154,9 +161,9 @@ class RotacionTotpWebTest {
     @Test
     @DisplayName("inválido: los rechazos del caso de uso salen como 422 con su código del contrato")
     void rechazosDelCasoDeUso() throws Exception {
-        for (int detalle : new int[] {4, 6, 11}) {
+        for (int detalle : new int[] {2, 4, 5, 6, 11}) {
             String codigo = "10000" + (detalle % 10);
-            when(rotarTotp.iniciar(eq(codigo), any()))
+            when(rotarTotp.iniciar(eq(codigo), any(), anyString(), anyString()))
                     .thenThrow(new ErrorDeNegocio(CodigoError.de(4, detalle), "rechazo sintetico"));
             mvc.perform(post(ROTACION)
                             .with(token(TITULAR, "BACKOFFICE"))

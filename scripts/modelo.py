@@ -443,7 +443,7 @@ RUTAS_PUBLICAS = ["/publico", "/verificar", "/conversaciones/tiempo-real"]
 # misma noche. Agregar las cuatro que faltan a esta lista cuando existan es
 # una linea; inventarles una ruta ahora violaria la regla 00 (anti-invencion).
 RUTAS_SENSIBLES = {
-    "identidad":         ["/sesiones", "/usuarios", "/cuenta"],  # login, registro, invitacion y recuperacion de acceso (GU-C)
+    "identidad":         ["/sesiones", "/sesion", "/usuarios", "/cuenta"],  # login, MFA, refresh, registro, invitacion y recuperacion de acceso (GU-C)
     # MKT Ola 2 (CU-149): el retiro del socio corta por tasa igual que el de la persona.
     "nucleo_financiero": ["/billetera/retiros", "/billetera/transferencias", "/billeteras-de-socio"],
     # H4.S3.M4: las rutas de kyc que estaban bajo `/usuarios` de identidad (sensible) conservan el mismo corte

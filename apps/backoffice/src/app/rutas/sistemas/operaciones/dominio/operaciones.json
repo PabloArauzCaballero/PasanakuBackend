@@ -33303,7 +33303,7 @@
     "modulo": "identidad",
     "cu": null,
     "proposito": "Rotar el TOTP confirmado probando el codigo del autenticador actual",
-    "explicacionNegocio": "Step-up en linea: el titular presenta un codigo vigente de su TOTP actual (un paso de 30 s, sin reuso). Si alcanza, se genera una semilla nueva, cifrada, que se devuelve UNA sola vez como en `iniciarEnrolamientoTotp`. El TOTP actual sigue valiendo hasta que el nuevo se confirma en `confirmarEnrolamientoTotp`; ahi el anterior se desactiva en la misma transaccion. Mientras corre el enfriamiento de una reinscripcion asistida (ADR-038 §5) se rechaza con AP-CU04-11.",
+    "explicacionNegocio": "Step-up en linea: el titular presenta un codigo vigente de su TOTP actual (un paso de 30 s, sin reuso). Si alcanza, se genera una semilla nueva, cifrada, que se devuelve UNA sola vez como en `iniciarEnrolamientoTotp`. El TOTP actual sigue valiendo hasta que el nuevo se confirma en `confirmarEnrolamientoTotp`; ahi el anterior se desactiva en la misma transaccion. Mientras corre el enfriamiento de una reinscripcion asistida (ADR-038 §5) se rechaza con AP-CU04-11. Cada codigo incorrecto se conserva aunque la rotacion revierta y aplica la politica de intentos y bloqueo del ingreso. Una cuenta bloqueada no rota su factor.",
     "explicacionSistema": "Servicio `identidad`; contrato `servicios/identidad/src/main/resources/openapi/identidad.yaml`, operación `iniciarRotacionTotp`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",

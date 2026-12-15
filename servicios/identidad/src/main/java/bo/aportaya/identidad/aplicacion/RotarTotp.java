@@ -2,7 +2,6 @@ package bo.aportaya.identidad.aplicacion;
 
 import bo.aportaya.identidad.infraestructura.AccesoRepositorio;
 import bo.aportaya.identidad.infraestructura.FactorTotpRepositorio;
-import bo.aportaya.identidad.infraestructura.VerificadorTotp;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -18,8 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * CU-04 · L2: the session holder rotates their confirmed TOTP from «Mi perfil → Autenticador».
  *
- * <p>Inline step-up: the holder proves possession of the CURRENT factor with a valid code, checked by {@link
- * VerificadorTotp#validar}. That check runs in its own transaction and spends the 30 s step even if the rotation fails
+ * <p>Inline step-up: the holder proves possession of the CURRENT factor with a valid code, checked by {@link IntentosDeRotacionTotp#exigir}. That check runs in its own transaction and spends the 30 s step even if the rotation fails
  * afterwards, so the same code cannot be replayed and a wrong guess is not free to retry on the same step.
  *
  * <p>ADR-038 §5: while the cooldown of an assisted factor re-enrolment is running ({@code factorReinscritoDesde}, the
@@ -32,14 +30,13 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class RotarTotp {
 
-    static final CodigoError CODIGO_INVALIDO = CodigoError.de(4, 4);
     static final CodigoError SIN_FACTOR = CodigoError.de(4, 6);
     static final CodigoError EN_ENFRIAMIENTO = CodigoError.de(4, 11);
 
     private final Datos datos;
     private final FactorTotpRepositorio factores;
     private final AccesoRepositorio accesos;
-    private final VerificadorTotp verificador;
+    private final IntentosDeRotacionTotp intentos;
     private final EnrolarTotp enrolar;
     private final Reloj reloj;
     private final Duration enfriamientoDelFactor;
@@ -48,14 +45,14 @@ public class RotarTotp {
             Datos datos,
             FactorTotpRepositorio factores,
             AccesoRepositorio accesos,
-            VerificadorTotp verificador,
+            IntentosDeRotacionTotp intentos,
             EnrolarTotp enrolar,
             Reloj reloj,
             @Value("${aportaya.acceso.recuperacion.enfriamiento-factor:PT24H}") Duration enfriamientoDelFactor) {
         this.datos = datos;
         this.factores = factores;
         this.accesos = accesos;
-        this.verificador = verificador;
+        this.intentos = intentos;
         this.enrolar = enrolar;
         this.reloj = reloj;
         this.enfriamientoDelFactor = enfriamientoDelFactor;
@@ -63,6 +60,11 @@ public class RotarTotp {
 
     @Transactional
     public EnrolarTotp.Inicio iniciar(String codigoActual, ContextoSesion ctx) {
+        return iniciar(codigoActual, ctx, "0.0.0.0", "rotacion-totp (sin HTTP)");
+    }
+
+    @Transactional
+    public EnrolarTotp.Inicio iniciar(String codigoActual, ContextoSesion ctx, String ip, String agente) {
         OffsetDateTime desde = reloj.ahora().atOffset(ZoneOffset.UTC).minus(enfriamientoDelFactor);
         datos.conContexto(ctx.comoSistema(), dsl -> {
             if (accesos.factorReinscritoDesde(dsl, ctx.usuarioId(), desde)) {
@@ -76,11 +78,7 @@ public class RotarTotp {
             }
             return null;
         });
-        if (!verificador.validar(ctx.usuarioId(), codigoActual)) {
-            throw new ErrorDeNegocio(
-                    CODIGO_INVALIDO,
-                    "Ese código no coincide con tu autenticador actual. Esperá el siguiente y probá de nuevo.");
-        }
+        intentos.exigir(codigoActual, ctx, ip, agente);
         return datos.conContexto(ctx.comoSistema(), dsl -> enrolar.nuevoPendiente(dsl, ctx.usuarioId()));
     }
 }

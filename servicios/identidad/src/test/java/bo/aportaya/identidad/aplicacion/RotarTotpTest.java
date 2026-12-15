@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -12,7 +13,6 @@ import static org.mockito.Mockito.when;
 
 import bo.aportaya.identidad.infraestructura.AccesoRepositorio;
 import bo.aportaya.identidad.infraestructura.FactorTotpRepositorio;
-import bo.aportaya.identidad.infraestructura.VerificadorTotp;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
@@ -38,7 +38,7 @@ class RotarTotpTest {
 
     private final FactorTotpRepositorio factores = mock(FactorTotpRepositorio.class);
     private final AccesoRepositorio accesos = mock(AccesoRepositorio.class);
-    private final VerificadorTotp verificador = mock(VerificadorTotp.class);
+    private final IntentosDeRotacionTotp intentos = mock(IntentosDeRotacionTotp.class);
     private final EnrolarTotp enrolar = mock(EnrolarTotp.class);
     private RotarTotp rotar;
 
@@ -49,7 +49,7 @@ class RotarTotpTest {
         when(datos.conContexto(any(), any()))
                 .thenAnswer(i -> ((Function<Object, Object>) i.getArgument(1)).apply(null));
         Reloj reloj = () -> AHORA;
-        rotar = new RotarTotp(datos, factores, accesos, verificador, enrolar, reloj, ENFRIAMIENTO);
+        rotar = new RotarTotp(datos, factores, accesos, intentos, enrolar, reloj, ENFRIAMIENTO);
         when(factores.tieneTotpConfirmado(any(), eq(TITULAR))).thenReturn(true);
     }
 
@@ -62,7 +62,6 @@ class RotarTotpTest {
     @DisplayName("correcto: con un código vigente del TOTP actual se genera un pendiente nuevo del titular del token")
     void rotaConCodigoVigente() {
         var inicio = new EnrolarTotp.Inicio(UUID.randomUUID(), "SEMILLASINTETICA", "otpauth://totp/x");
-        when(verificador.validar(TITULAR, "287082")).thenReturn(true);
         when(enrolar.nuevoPendiente(any(), eq(TITULAR))).thenReturn(inicio);
 
         assertThat(rotar.iniciar("287082", ctx())).isSameAs(inicio);
@@ -71,7 +70,6 @@ class RotarTotpTest {
     @Test
     @DisplayName("límite: el enfriamiento se mide desde ahora menos el plazo configurado (ADR-038 §5)")
     void enfriamientoDesdeElPlazo() {
-        when(verificador.validar(any(), anyString())).thenReturn(true);
         rotar.iniciar("287082", ctx());
 
         var desde = ArgumentCaptor.forClass(OffsetDateTime.class);
@@ -88,7 +86,7 @@ class RotarTotpTest {
                 .isInstanceOf(ErrorDeNegocio.class)
                 .extracting(e -> ((ErrorDeNegocio) e).codigo().valor())
                 .isEqualTo("AP-CU04-11");
-        verify(verificador, never()).validar(any(), anyString());
+        verify(intentos, never()).exigir(anyString(), any(), anyString(), anyString());
         verify(enrolar, never()).nuevoPendiente(any(), any());
     }
 
@@ -107,7 +105,9 @@ class RotarTotpTest {
     @Test
     @DisplayName("inválido: un código que no es del TOTP actual (o ya usado), AP-CU04-04 y no se crea pendiente")
     void rechazaCodigoMalo() {
-        when(verificador.validar(TITULAR, "000000")).thenReturn(false);
+        doThrow(new ErrorDeNegocio(bo.aportaya.plataforma.dominio.CodigoError.de(4, 4), "Código rechazado"))
+                .when(intentos)
+                .exigir(eq("000000"), any(), anyString(), anyString());
 
         assertThatThrownBy(() -> rotar.iniciar("000000", ctx()))
                 .isInstanceOf(ErrorDeNegocio.class)
