@@ -837,6 +837,15 @@
           "exige_motivo": false
         },
         {
+          "codigo": "INCIDENTE_GESTIONAR",
+          "descripcion": "Declarar un incidente operativo y moverlo por sus etapas (CU-159): Detectado, Mitigado, Post mortem y Resuelto, con bitacora de cada paso",
+          "recurso": "incidente_operativo",
+          "accion": "GESTIONAR",
+          "requiere_mfa": false,
+          "nivel_riesgo": "MEDIO",
+          "exige_motivo": false
+        },
+        {
           "codigo": "USUARIOS_INTERNOS_LEER",
           "descripcion": "Consultar usuarios internos y sus asignaciones de rol",
           "recurso": "usuario_interno",
@@ -3157,6 +3166,36 @@
           "permiso_id": {
             "$ref": "permiso",
             "codigo": "TABLERO_SISTEMAS_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "ADMIN_PLATAFORMA"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "INCIDENTE_GESTIONAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SYSTEMS_ADMIN"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "INCIDENTE_GESTIONAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SUPER_ADMIN"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "INCIDENTE_GESTIONAR"
           }
         },
         {

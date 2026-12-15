@@ -14,6 +14,7 @@ import bo.aportaya.tarifas.web.generado.TarifasApi;
 import bo.aportaya.tarifas.web.generado.modelo.CostoDeProveedor;
 import bo.aportaya.tarifas.web.generado.modelo.EntradaLiquidacion;
 import bo.aportaya.tarifas.web.generado.modelo.EntradaPublicacion;
+import bo.aportaya.tarifas.web.generado.modelo.EntradaRechazoVersionParametro;
 import bo.aportaya.tarifas.web.generado.modelo.EntradaSegmento;
 import bo.aportaya.tarifas.web.generado.modelo.EntradaVersionParametro;
 import bo.aportaya.tarifas.web.generado.modelo.PaginaDeTarifarios;
@@ -281,5 +282,13 @@ public class TarifasController implements TarifasApi {
     @Permiso("TARIFARIO_ADMINISTRAR")
     public ResponseEntity<VersionDeParametro> aprobarVersionDeParametro(UUID versionId, UUID idempotencyKey) {
         return ResponseEntity.ok(parametros.aprobar(versionId));
+    }
+
+    // L10: el rechazo con motivo, con el mismo permiso y la misma regla de otra persona que la aprobacion.
+    @Override
+    @Permiso("TARIFARIO_ADMINISTRAR")
+    public ResponseEntity<VersionDeParametro> rechazarVersionDeParametro(
+            UUID versionId, UUID idempotencyKey, EntradaRechazoVersionParametro cuerpo) {
+        return ResponseEntity.ok(parametros.rechazar(versionId, cuerpo));
     }
 }

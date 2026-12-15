@@ -1,0 +1,82 @@
+{
+  "servicio": "auditoria",
+  "operacion": "avanzarEtapaDeIncidente",
+  "metodo": "post",
+  "ruta": "/plataforma/incidentes/{incidenteId}/etapa",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "id": "4a8c846e-11e4-490a-8b68-6d645c716d78",
+        "codigo": "codigo",
+        "titulo": "titulo",
+        "severidad": "SEV1",
+        "sistemaAfectado": "sistemaAfectado",
+        "estado": "DETECTADO",
+        "detectadoEn": "2026-01-15T10:30:00Z",
+        "resueltoEn": "2026-01-15T10:30:00Z",
+        "impactoUsuarios": 0
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "id": "4a8c846e-11e4-490a-8b68-6d645c716d78",
+        "codigo": "codigo",
+        "titulo": "titulo",
+        "severidad": "SEV1",
+        "sistemaAfectado": "sistemaAfectado",
+        "estado": "DETECTADO",
+        "detectadoEn": "2026-01-15T10:30:00Z",
+        "resueltoEn": "2026-01-15T10:30:00Z",
+        "impactoUsuarios": 0
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "id": "4a8c846e-11e4-490a-8b68-6d645c716d78",
+        "codigo": "codigo",
+        "titulo": "titulo",
+        "severidad": "SEV1",
+        "sistemaAfectado": "sistemaAfectado",
+        "estado": "DETECTADO",
+        "detectadoEn": "2026-01-15T10:30:00Z",
+        "resueltoEn": "2026-01-15T10:30:00Z",
+        "impactoUsuarios": 0
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "id": "4a8c846e-11e4-490a-8b68-6d645c716d78",
+        "codigo": "codigo",
+        "titulo": "titulo",
+        "severidad": "SEV1",
+        "sistemaAfectado": "sistemaAfectado",
+        "estado": "DETECTADO",
+        "detectadoEn": "2026-01-15T10:30:00Z",
+        "resueltoEn": "2026-01-15T10:30:00Z",
+        "impactoUsuarios": 0
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU159-04",
+        "mensaje": "Incidente inexistente",
+        "detalle": {},
+        "trazaId": "traza-avanzarEtapaDeIncidente-rechazo"
+      }
+    }
+  }
+}

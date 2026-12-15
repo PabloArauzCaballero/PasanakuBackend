@@ -1,0 +1,195 @@
+# Catálogo de flujos · sello de la cadena de transparencia, «Grupo perfecto» y certificado de reputación
+# (CU-71, CU-72, CU-73, CU-74, CU-75).
+# Lo valida scripts/validar_flujos.py. Fuentes: transparencia.yaml (operaciones y el catálogo AP-CU7x de su cabecera),
+# CU-71..CU-75 en docs/CasosDeUso/, los consumidores ConsumidorDePeriodoRecaudadoKafka, ConsumidorDeEntregaAcreditadaKafka
+# y ConsumidorDeCicloCerradoKafka con sus pactos (contratos/pactos/aportes-transparencia-periodo-recaudado.json,
+# entregas-transparencia-entrega-acreditada.json, grupos-transparencia-ciclo-cerrado.json) y las pruebas citadas.
+# Cruza servicios: aportes, entregas y grupos publican los hechos; transparencia sella con los hechos que le da el
+# mayor (nucleo-financiero), no con los que manda quien avisa (regla 98.1.4).
+#
+# Este archivo documenta SOLO caminos que existen hoy en el código. Las reseñas entre personas (publicarResena)
+# responden 410 AP-CU76-07 desde H3.S7.M1 y no figuran. El sorteo (CU-61) está deprecado por ADR-059.
+id: transparencia-y-reputacion
+nombre: Sellar la historia del grupo y certificar la reputación
+objetivo: >-
+  Que cada período recaudado y cada entrega acreditada queden sellados en una cadena que cualquiera puede verificar
+  sin pedirnos la base, que el ciclo sin atrasos se reconozca una sola vez, y que la persona pueda mostrar afuera su
+  reputación eligiendo qué incluir, con un código que no delata si existe.
+dinero: false
+casos_de_uso: [CU-71, CU-72, CU-73, CU-74, CU-75]
+
+hallazgos:
+  - >-
+    AP-CU73-02 SIN_BLOQUES se declara en el contrato como «NO es un error de integridad», pero CU73VerificarCadena lo
+    lanza como ErrorDeNegocio (422). No abre incidente, pero el cliente público recibe un error, no un veredicto.
+  - >-
+    AP-CU73-01 GRUPO_INEXISTENTE está en el catálogo pero ningún código lo lanza: un grupo que no existe se responde
+    igual que uno sin bloques (AP-CU73-02).
+
+huecos:
+  - >-
+    El puntaje de reputación no tiene quien lo alimente: registrarEventoReputacion, recalcularPuntaje y
+    tomarSnapshotReputacion no los llama ningún otro servicio ni trabajo programado (solo figuran en el catálogo de
+    operaciones del backoffice). Sin foto congelada no hay certificado (AP-CU75-01): el tramo del certificado depende
+    de que soporte la tome a mano.
+  - >-
+    No hay prueba que recorra período sellado → entrega sellada → ciclo cerrado → verificación pública sobre el mismo
+    grupo y contra los servicios reales: cada consumidor se prueba con un doble del mayor.
+
+pasos:
+  - id: sellar-periodo-recaudado
+    actor: SISTEMA
+    servicio: transparencia
+    disparador: evento   # aportes.periodo_recaudado · pacto aportes-transparencia-periodo-recaudado.json
+    componente: ConsumidorDePeriodoRecaudadoKafka
+    precondicion: Llega periodo_recaudado; el período no fue sellado antes (la marca es por período, no por evento).
+    exito: sellar-entrega-acreditada   # bloque con los hechos del mayor, ventana contigua a la del bloque anterior
+    condiciones:
+      - si: El mayor no responde, no hay hechos en la ventana o hay excepciones de conciliación abiertas
+        siguiente: FIN   # no queda ni bloque ni marca; el evento se reintenta
+
+  - id: sellar-entrega-acreditada
+    actor: SISTEMA
+    servicio: transparencia
+    disparador: evento   # entregas.desembolso_acreditado · pacto entregas-transparencia-entrega-acreditada.json
+    componente: ConsumidorDeEntregaAcreditadaKafka
+    precondicion: Llega desembolso_acreditado con grupoId; lee solo identificadores, nunca el importe.
+    exito: verificar-cadena   # bloque cuya ventana empieza donde terminó la del período
+    condiciones:
+      - si: Se cerró el último período y grupos publicó ciclo_cerrado
+        siguiente: grupo-perfecto
+      - si: El mayor no responde o no hay hechos
+        siguiente: FIN   # 503 interno, ni bloque ni marca; el mismo evento sella al volver
+
+  - id: grupo-perfecto
+    actor: SISTEMA
+    servicio: transparencia
+    disparador: evento   # grupos.ciclo_cerrado · pacto grupos-transparencia-ciclo-cerrado.json
+    componente: ConsumidorDeCicloCerradoKafka
+    precondicion: Llega ciclo_cerrado; el logro es único por (grupo, ciclo) por clave de idempotencia.
+    exito: verificar-cadena   # otorga «Grupo perfecto» y emite grupo_perfecto_otorgado por outbox (garantia, CU-29)
+    condiciones:
+      - si: El ciclo tuvo atraso firme o no llega al mínimo
+        siguiente: FIN   # se marca consumido sin otorgar
+      - si: Hay expedientes en proceso o los dueños de los períodos no responden
+        siguiente: FIN   # sin marca ni logro; el mensaje se reintenta
+
+  - id: verificar-cadena
+    actor: CUALQUIERA   # ruta pública, sin sesión
+    servicio: transparencia
+    operacion: verificarCadena
+    precondicion: El grupo tiene bloques publicados.
+    exito: FIN   # integra true y bloquesVerificados; si un bloque no encaja, integra false, el primero que falla y un incidente
+    errores:
+      - { codigo: AP-CU73-02, http: 422, significa: El grupo todavía no selló historia, siguiente: FIN }
+    condiciones:
+      - si: Una persona del grupo quiere probar su reputación afuera
+        siguiente: tomar-foto-de-reputacion
+
+  - id: tomar-foto-de-reputacion
+    actor: SOPORTE   # la escritura de la foto es del sistema y de soporte; el titular no se fabrica la suya
+    servicio: transparencia
+    operacion: tomarSnapshotReputacion
+    precondicion: La persona tiene puntaje calculado con el modelo vigente.
+    exito: emitir-certificado   # foto congelada, append-only
+    errores:
+      - { codigo: AP-CU71-02, http: 422, significa: La persona no tiene puntaje calculado, siguiente: FIN }
+
+  - id: emitir-certificado
+    actor: PARTICIPANTE   # solo el titular, sobre SU foto
+    servicio: transparencia
+    operacion: emitirCertificado
+    precondicion: Foto congelada del titular e identidad verificada; elige campo por campo qué incluir.
+    exito: verificar-certificado   # código de azar criptográfico, URL pública y vencimiento
+    errores:
+      - { codigo: AP-CU75-01, http: 422, significa: No hay foto propia de la cual emitir, siguiente: FIN }
+      - { codigo: AP-CU75-02, http: 422, significa: El titular no completó la verificación de identidad, siguiente: FIN }
+      - { codigo: AP-CU75-04, http: 422, significa: Alguien distinto del titular intenta emitirlo, siguiente: FIN }
+
+  - id: verificar-certificado
+    actor: TERCERO   # ruta pública, sin sesión
+    servicio: transparencia
+    operacion: verificarCertificado
+    precondicion: Tiene el código que el titular compartió.
+    exito: FIN   # VIGENTE con exactamente los campos elegidos; VENCIDO con su fecha; inexistente o revocado, NO_VALIDO
+
+casos:
+  validos:
+    - nombre: Período recaudado sellado solo
+      dado: Un período recaudado y el mayor con hechos
+      entonces: Se sella y el siguiente bloque empieza donde terminó el anterior
+      prueba: servicios/transparencia/src/test/java/bo/aportaya/transparencia/SelloAlRecaudarseElPeriodoResilienciaTest.java#correcto
+    - nombre: Entrega acreditada sellada
+      dado: Una entrega acreditada después del período sellado
+      entonces: Su ventana empieza donde terminó la del período
+      prueba: servicios/transparencia/src/test/java/bo/aportaya/transparencia/SelloAlAcreditarseLaEntregaResilienciaTest.java#correcto
+    - nombre: Ciclo cerrado sin atrasos
+      dado: Un ciclo cerrado que cumple «Grupo perfecto»
+      entonces: Se otorga el logro una sola vez aunque llegue otro mensaje del mismo ciclo
+      prueba: servicios/transparencia/src/test/java/bo/aportaya/transparencia/GrupoPerfectoAlCerrarseElCicloResilienciaTest.java#correcto
+    - nombre: Cadena íntegra
+      dado: Cinco bloques sellados correctamente
+      entonces: integra es true y bloquesVerificados es 5
+      prueba: servicios/transparencia/src/test/java/bo/aportaya/transparencia/CU73Test.java#criterio1
+    - nombre: Certificado con los campos elegidos
+      dado: Una foto vigente y un certificado con puntaje y antigüedad
+      entonces: La URL pública devuelve exactamente esos campos y ninguno más
+      prueba: servicios/transparencia/src/test/java/bo/aportaya/transparencia/CU75Test.java#criterio1
+  limite:
+    - nombre: El mismo período avisado dos veces
+      dado: El mismo período con otro event_id, un aviso fuera de orden y uno sin hechos
+      entonces: Sella una vez, fuera de orden no abre ventana y sin hechos no sella ni marca
+      prueba: servicios/transparencia/src/test/java/bo/aportaya/transparencia/SelloAlRecaudarseElPeriodoResilienciaTest.java#limite
+    - nombre: La misma entrega avisada dos veces
+      dado: La misma entrega con otro event_id y el mismo UUID usado como período
+      entonces: Sella una vez y no colisiona con el período
+      prueba: servicios/transparencia/src/test/java/bo/aportaya/transparencia/SelloAlAcreditarseLaEntregaResilienciaTest.java#limite
+    - nombre: Ciclo que no corresponde o con expedientes en proceso
+      dado: Un ciclo con atraso firme, y otro con expedientes en proceso
+      entonces: El primero se marca consumido sin otorgar; el segundo no deja marca y se reintenta
+      prueba: servicios/transparencia/src/test/java/bo/aportaya/transparencia/GrupoPerfectoAlCerrarseElCicloResilienciaTest.java#limite
+    - nombre: Certificado vencido
+      dado: Un certificado pasado su vencimiento
+      entonces: El estado es VENCIDO con su fecha de expiración
+      prueba: servicios/transparencia/src/test/java/bo/aportaya/transparencia/CU75Test.java#criterio3
+  invalidos:
+    - nombre: El mayor apagado al sellar
+      dado: El dueño de los hechos no responde
+      entonces: Ni bloque ni marca; al volver, el mismo evento sella; un sobre ilegible se rechaza
+      resultado: 503 reintentable (AP-CU72-05) sin bloque ni marca
+      prueba: servicios/transparencia/src/test/java/bo/aportaya/transparencia/SelloAlRecaudarseElPeriodoResilienciaTest.java#invalido
+    - nombre: Dueños de los períodos caídos al cerrar el ciclo
+      dado: Los dueños de los períodos no responden
+      entonces: No queda marca ni logro y el mensaje se reintenta
+      resultado: Sin logro ni marca de consumo
+      prueba: servicios/transparencia/src/test/java/bo/aportaya/transparencia/GrupoPerfectoAlCerrarseElCicloResilienciaTest.java#invalido
+    - nombre: Un bloque alterado
+      dado: Un contenido alterado en el bloque 3
+      entonces: integra es false, primerBloqueFallido es 3 y se abre un incidente de severidad alta
+      resultado: Veredicto integra false con incidente_operativo
+      prueba: servicios/transparencia/src/test/java/bo/aportaya/transparencia/CU73Test.java#criterio2
+    - nombre: Grupo sin historia sellada
+      dado: Un grupo sin bloques
+      entonces: Se rechaza sin abrir incidente de cadena rota
+      codigo: AP-CU73-02
+      prueba: servicios/transparencia/src/test/java/bo/aportaya/transparencia/CU73RechazosTest.java#rechazaRRIS01
+    - nombre: Foto de quien no tiene puntaje
+      dado: Una persona sin puntaje calculado
+      entonces: No se escribe ninguna foto
+      codigo: AP-CU71-02
+      prueba: servicios/transparencia/src/test/java/bo/aportaya/transparencia/CU71Test.java#compensacion
+    - nombre: Certificado sobre la foto de otra persona
+      dado: Un participante que apunta a la foto ajena
+      entonces: Responde como si no hubiera foto y no se emite nada
+      codigo: AP-CU75-01
+      prueba: servicios/transparencia/src/test/java/bo/aportaya/transparencia/CUTransparenciaRolRealTest.java#fotoAjenaConElRolReal
+    - nombre: Certificado de otro titular
+      dado: Alguien distinto del titular intenta emitir
+      entonces: No se emite ningún certificado
+      codigo: AP-CU75-04
+      prueba: servicios/transparencia/src/test/java/bo/aportaya/transparencia/CU75RechazosTest.java#rechazaRSEG03
+    - nombre: Código inexistente
+      dado: Un tercero consulta un código que no existe
+      entonces: Recibe NO_VALIDO, igual que uno revocado
+      resultado: Estado NO_VALIDO sin fechas
+      prueba: servicios/transparencia/src/test/java/bo/aportaya/transparencia/CU75Test.java#criterio2

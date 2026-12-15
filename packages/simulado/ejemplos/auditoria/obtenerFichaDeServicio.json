@@ -1,0 +1,151 @@
+{
+  "servicio": "auditoria",
+  "operacion": "obtenerFichaDeServicio",
+  "metodo": "get",
+  "ruta": "/indicadores/operacion/servicios/{id}",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "id": "id",
+        "nombre": "nombre",
+        "proposito": "proposito",
+        "modulo": "modulo",
+        "lenguaje": "lenguaje",
+        "stack": [
+          "stack[0]"
+        ],
+        "esquema": "esquema",
+        "rolDeBase": "rolDeBase",
+        "prefijos": [
+          "prefijos[0]"
+        ],
+        "contrato": {
+          "ruta": "ruta",
+          "titulo": "titulo",
+          "version": "version",
+          "descripcion": "descripcion",
+          "rutas": 0
+        },
+        "salud": {
+          "servicio": "servicio",
+          "estado": "ARRIBA",
+          "latenciaMs": 1,
+          "disponibilidad30d": "disponibilidad30d",
+          "presupuestoErrorRestante": "presupuestoErrorRestante",
+          "minutosMedidos30d": 1,
+          "ultimaInterrupcion": "2026-01-15T10:30:00Z"
+        },
+        "objetivoSlo": "objetivoSlo",
+        "sloIncumplido": true,
+        "incidentes": [
+          {
+            "id": "556a1133-a941-4227-8c2b-c314feabe35a",
+            "codigo": "codigo",
+            "titulo": "titulo",
+            "severidad": "SEV1",
+            "sistemaAfectado": "sistemaAfectado",
+            "estado": "DETECTADO",
+            "detectadoEn": "2026-01-15T10:30:00Z",
+            "resueltoEn": "2026-01-15T10:30:00Z",
+            "impactoUsuarios": 0
+          }
+        ],
+        "fuentes": {}
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "id": "id",
+        "nombre": "nombre",
+        "proposito": "proposito",
+        "modulo": "modulo",
+        "lenguaje": "lenguaje",
+        "stack": [],
+        "esquema": "esquema",
+        "rolDeBase": "rolDeBase",
+        "prefijos": [],
+        "contrato": {
+          "ruta": "ruta",
+          "titulo": "titulo",
+          "version": "version",
+          "descripcion": "descripcion",
+          "rutas": 0
+        },
+        "salud": {
+          "servicio": "servicio",
+          "estado": "ARRIBA",
+          "latenciaMs": 0,
+          "disponibilidad30d": "disponibilidad30d",
+          "presupuestoErrorRestante": "presupuestoErrorRestante",
+          "minutosMedidos30d": 0,
+          "ultimaInterrupcion": "2026-01-15T10:30:00Z"
+        },
+        "objetivoSlo": "objetivoSlo",
+        "sloIncumplido": false,
+        "incidentes": [],
+        "fuentes": {}
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "id": "id",
+        "nombre": "nombre",
+        "proposito": "proposito",
+        "modulo": "modulo",
+        "lenguaje": "lenguaje",
+        "stack": [
+          "stack[0]"
+        ],
+        "esquema": "esquema",
+        "rolDeBase": "rolDeBase",
+        "prefijos": [
+          "prefijos[0]"
+        ],
+        "contrato": {
+          "ruta": "ruta",
+          "titulo": "titulo",
+          "version": "version",
+          "descripcion": "descripcion",
+          "rutas": 0
+        },
+        "salud": {
+          "servicio": "servicio",
+          "estado": "ARRIBA",
+          "latenciaMs": 1,
+          "disponibilidad30d": "disponibilidad30d",
+          "presupuestoErrorRestante": "presupuestoErrorRestante",
+          "minutosMedidos30d": 1,
+          "ultimaInterrupcion": "2026-01-15T10:30:00Z"
+        },
+        "objetivoSlo": "objetivoSlo",
+        "sloIncumplido": true,
+        "incidentes": [
+          {
+            "id": "556a1133-a941-4227-8c2b-c314feabe35a",
+            "codigo": "codigo",
+            "titulo": "titulo",
+            "severidad": "SEV1",
+            "sistemaAfectado": "sistemaAfectado",
+            "estado": "DETECTADO",
+            "detectadoEn": "2026-01-15T10:30:00Z",
+            "resueltoEn": "2026-01-15T10:30:00Z",
+            "impactoUsuarios": 0
+          }
+        ],
+        "fuentes": {}
+      }
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU07-01",
+        "mensaje": "Identidad no verificada",
+        "detalle": {},
+        "trazaId": "traza-obtenerFichaDeServicio-rechazo"
+      }
+    }
+  }
+}

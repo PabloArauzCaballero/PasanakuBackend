@@ -4,7 +4,7 @@ import { Boton } from '@aportaya/ui/boton/boton'
 import { DialogoDeConfirmacion } from '@aportaya/ui/dialogo-de-confirmacion/dialogo-de-confirmacion'
 import { CabeceraDePagina } from '@aportaya/ui/cabecera-de-pagina/cabecera-de-pagina'
 import { ChipEstado } from '@aportaya/ui/chip-estado/chip-estado'
-import { Fecha } from '@aportaya/ui/fecha/fecha'
+import { Fecha, formatearFecha } from '@aportaya/ui/fecha/fecha'
 import type { Columna } from '@aportaya/ui/tabla-de-datos/tabla-de-datos'
 import type { Tono } from '@aportaya/ui/tono/tono'
 import type { ErrorTraducido } from '../../../nucleo/errores'
@@ -16,6 +16,9 @@ import { cargadorDeTarifarios, crearPonerVigente, type TarifarioEnLista } from '
 import { NO_DISPONIBLE } from '../dominio/listado'
 import { textosConfiguracion } from '../textos'
 import { importeSinMoneda } from '../../operacion/comun/importe-sin-moneda'
+import { FormularioNuevaVersion } from './nueva-version/formulario-nueva-version'
+import type { SalidaNuevaVersion } from './nueva-version/modelo'
+import { textosNuevaVersion } from './nueva-version/textos'
 
 const t = textosConfiguracion.tarifario
 const ESTADOS: Record<string, string> = t.estados
@@ -49,21 +52,23 @@ const TONO: Record<TarifarioEnLista['estado'], Tono> = { VIGENTE: 'ok', EN_PREAV
 
 /**
  * CU-34 · Historial del tarifario (carril L4). Con `TARIFARIO_PUBLICAR`, cada versión EN_PREAVISO ofrece «Poner en
- * vigencia» (`ponerTarifarioVigente`): el servidor decide si el preaviso se cumplió. Publicar una versión nueva no se hace
- * acá (acto de comité, decisión pendiente de Finanzas/Legal), ni editar ni borrar una versión, que el contrato no publica. Listado por cursor del servidor (vigencia descendente): el estado viaja como `estados`; el buscador y la
+ * vigencia» (`ponerTarifarioVigente`): el servidor decide si el preaviso se cumplió. La fila VIGENTE ofrece «Nueva versión»
+ * (carril L9, `publicarTarifario`): crea la siguiente en preaviso; ninguna versión se edita ni se borra en sitio.
+ * Listado por cursor del servidor (vigencia descendente): el estado viaja como `estados`; el buscador y la
  * moneda filtran la página cargada. `simulacion.deltaIngresoEstimado` viaja SIN moneda: se muestra como texto, no como
  * importe. Un campo opcional ausente se dice «no disponible».
  */
 @Component({
   selector: 'ap-pantalla-de-tarifario',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, Boton, CabeceraDePagina, ChipEstado, DialogoDeConfirmacion, Fecha, TablaPorCursor],
+  imports: [Alerta, Boton, CabeceraDePagina, ChipEstado, DialogoDeConfirmacion, Fecha, FormularioNuevaVersion, TablaPorCursor],
   template: `
     <section class="pantalla">
       <ap-cabecera-de-pagina eyebrow="Configuración" [titulo]="t.titulo" [descripcion]="t.proposito" />
-      <ap-alerta tono="info">{{ puedeActivar() ? t.ayudaDeAcciones : comun.soloLectura }}</ap-alerta>
+      <ap-alerta tono="info">{{ puedeActivar() ? tn.ayudaDeAcciones : comun.soloLectura }}</ap-alerta>
       @if (puesto(); as p) { <ap-alerta tono="ok">{{ p }}</ap-alerta> }
       @if (error(); as e) { <ap-alerta tono="error">{{ e.mensaje }}</ap-alerta> }
+      @if (base(); as b) { <ap-formulario-nueva-version [base]="b" (publicada)="alPublicar(b, $event)" (cerrar)="base.set(null)" /> }
       <ap-tabla-por-cursor [titulo]="t.titulo" explicacionVacio="No hay versiones del tarifario. Cargá la primera para que los cobros tengan una tarifa vigente." [columnas]="columnas()" [listado]="listado" [identidad]="identidad" [exportables]="EXPORTABLES" nombreDeRegistros="versiones" [textoVacio]="t.vacio" ayudaDeBusqueda="Busca por código o nombre en la página cargada: el servidor no busca por texto.">
         <ng-template #celda let-r let-columna="columna">
           @switch (columna.clave) {
@@ -72,6 +77,9 @@ const TONO: Record<TarifarioEnLista['estado'], Tono> = { VIGENTE: 'ok', EN_PREAV
             @case ('vigenteHasta') { @if (r.vigenteHasta) { <ap-fecha [iso]="r.vigenteHasta" /> } @else { {{ noDisponible }} } }
             @case ('simulacion') { {{ simulacion(r) }} }
             @case ('accion') {
+              @if (r.estado === 'VIGENTE') {
+                <ap-boton variante="secundario" tamano="sm" [deshabilitado]="!!base()" (pulsado)="abrir(r)">{{ tn.abrir }}</ap-boton>
+              }
               @if (r.estado === 'EN_PREAVISO') {
                 <ap-boton variante="secundario" tamano="sm" [deshabilitado]="activando()" (pulsado)="pedirConfirmacion(r)">{{ t.ponerVigente }}</ap-boton>
               }
@@ -104,6 +112,7 @@ export class PantallaDeTarifario {
   }
 
   protected readonly t = t
+  protected readonly tn = textosNuevaVersion
   protected readonly comun = textosConfiguracion.comun
   protected readonly COLUMNAS = COLUMNAS
   protected readonly EXPORTABLES = EXPORTABLES
@@ -129,6 +138,20 @@ export class PantallaDeTarifario {
   protected readonly activando = signal(false)
   protected readonly puesto = signal<string | null>(null)
   protected readonly error = signal<ErrorTraducido | null>(null)
+  /** The VIGENTE row the «Nueva versión» form starts from; null while the form is closed. */
+  protected readonly base = signal<TarifarioEnLista | null>(null)
+
+  protected abrir(r: TarifarioEnLista): void {
+    this.puesto.set(null)
+    this.error.set(null)
+    this.base.set(r)
+  }
+
+  protected alPublicar(b: TarifarioEnLista, s: SalidaNuevaVersion): void {
+    this.base.set(null)
+    this.puesto.set(this.tn.publicada(b.codigo, s.version, formatearFecha(s.entraEnVigencia, false)))
+    this.listado.recargar()
+  }
 
   protected pedirConfirmacion(r: TarifarioEnLista): void {
     this.puesto.set(null)

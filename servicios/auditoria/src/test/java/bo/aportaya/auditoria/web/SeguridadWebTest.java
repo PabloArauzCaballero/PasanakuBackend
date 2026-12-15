@@ -70,4 +70,14 @@ class SeguridadWebTest extends SabanaDeSeguridadWeb {
 
     @MockitoBean
     private bo.aportaya.auditoria.aplicacion.GestionarCatalogosOperativos catalogosOperativos;
+
+    // L6 · /plataforma (PlataformaController): sus casos de uso, para que el barrido de seguridad lo alcance.
+    @MockitoBean
+    private bo.aportaya.auditoria.aplicacion.RegistrarOperacionDePlataforma registrarOperacionDePlataforma;
+
+    @MockitoBean
+    private bo.aportaya.auditoria.aplicacion.ConsultarOperacionDePlataforma consultarOperacionDePlataforma;
+
+    @MockitoBean
+    private bo.aportaya.auditoria.aplicacion.CU159GestionarIncidente cu159GestionarIncidente;
 }

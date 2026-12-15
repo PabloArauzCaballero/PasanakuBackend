@@ -34,14 +34,28 @@ export type Despliegue = {
   version: string
   desplegadoEl: string
   desplegadoPor: string
-  estado: 'exitoso' | 'en curso' | 'revertido'
+  estado: 'exitoso' | 'en curso' | 'revertido' | 'fallido' | 'cancelado'
+  /** L6 · el instante ISO de fin, para la línea de tiempo y el orden por fecha (lo trae el adaptador real). */
+  terminadoIso?: string
 }
 
 export type Interruptor = { id: string; nombre: string; tocaDinero: boolean; activo: boolean }
 
-export type DespliguesEInterruptores = { despliegues: Despliegue[]; interruptores: Interruptor[] }
+/** `ventana` la trae el adaptador real (L6): desde y hasta ISO del historial pedido, para dibujar la línea de tiempo. */
+export type DespliguesEInterruptores = { despliegues: Despliegue[]; interruptores: Interruptor[]; ventana?: { desdeIso: string; hastaIso: string } }
 
-export type Respaldo = { id: string; origen: string; tomadoEl: string; ultimaRestauracionProbadaEl: string | null }
+/** Los campos opcionales los trae el adaptador real (L6, `auditoria.respaldo_registrado`). */
+export type Respaldo = {
+  id: string
+  origen: string
+  tomadoEl: string
+  ultimaRestauracionProbadaEl: string | null
+  ultimaRestauracionProbadaIso?: string | null
+  archivo?: string
+  tamano?: string
+  sha256?: string
+  resultado?: 'exitoso' | 'fallido'
+}
 
 /** Un proveedor externo. Sin costo registrado en el período, `costoRealUltimoPeriodo` y `moneda` quedan vacíos (la vista dice «—»). */
 export type Proveedor = { id: string; nombre: string; categoria: string; costoRealUltimoPeriodo: string; moneda: string; activo?: string; periodo?: string }
@@ -53,7 +67,7 @@ export type Webhook = { id: string; direccion: 'entrante' | 'saliente'; origen: 
  * Un incidente. `estado` resume si sigue afectando (abierto) o ya se restableció (cerrado); `etapa` y `sistema` los
  * trae el adaptador real (`auditoria.incidente_operativo`): Detectado, Mitigado, Post mortem o Resuelto.
  */
-export type Incidente = { id: string; titulo: string; severidad: 'sev1' | 'sev2' | 'sev3'; estado: 'abierto' | 'cerrado'; abiertoEl: string; etapa?: string; sistema?: string; abiertoElIso?: string }
+export type Incidente = { id: string; titulo: string; severidad: 'sev1' | 'sev2' | 'sev3'; estado: 'abierto' | 'cerrado'; abiertoEl: string; etapa?: string; sistema?: string; abiertoElIso?: string; etapaCodigo?: string }
 
 // ---- El error de dominio que emite la fuente no disponible -------------------------
 

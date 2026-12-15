@@ -1,0 +1,41 @@
+                              Table "tarifas.version_parametro"
+         Column         |           Type           | Collation | Nullable |      Default      
+------------------------+--------------------------+-----------+----------+-------------------
+ id                     | uuid                     |           | not null | gen_random_uuid()
+ parametro_id           | uuid                     |           | not null | 
+ nivel_codigo           | character varying(30)    |           |          | 
+ valor                  | numeric(16,6)            |           | not null | 
+ moneda                 | character(3)             |           |          | 
+ vigente_desde          | timestamp with time zone |           | not null | 
+ procedencia_fuente     | character varying(200)   |           | not null | 
+ procedencia_referencia | character varying(300)   |           | not null | 
+ procedencia_fecha      | date                     |           | not null | 
+ propuesto_por          | uuid                     |           | not null | 
+ propuesto_en           | timestamp with time zone |           | not null | 
+ aprobado_por           | uuid                     |           |          | 
+ aprobado_en            | timestamp with time zone |           |          | 
+ rechazado_por          | uuid                     |           |          | 
+ rechazado_en           | timestamp with time zone |           |          | 
+ motivo_rechazo         | character varying(500)   |           |          | 
+ estado                 | character varying(12)    |           | not null | 
+ clave_idempotencia     | uuid                     |           | not null | 
+Indexes:
+    "pk_version_parametro" PRIMARY KEY, btree (id)
+    "ix_version_parametro_estado" btree (estado)
+    "ix_version_parametro_parametro_id" btree (parametro_id)
+    "uq_version_parametro_clave_idempotencia" UNIQUE, btree (clave_idempotencia)
+Check constraints:
+    "ck_version_parametro_aprobada_completa" CHECK (estado::text <> 'APROBADA'::text OR aprobado_por IS NOT NULL AND aprobado_en IS NOT NULL)
+    "ck_version_parametro_cuatro_ojos" CHECK (aprobado_por IS NULL OR aprobado_por <> propuesto_por)
+    "ck_version_parametro_estado" CHECK (estado::text = ANY (ARRAY['APROBADA'::character varying, 'PROPUESTA'::character varying, 'RECHAZADA'::character varying]::text[]))
+    "ck_version_parametro_rechazada_completa" CHECK (estado::text <> 'RECHAZADA'::text OR rechazado_por IS NOT NULL AND rechazado_en IS NOT NULL AND char_length(btrim(motivo_rechazo::text)) >= 10 AND char_length(btrim(motivo_rechazo::text)) <= 500)
+    "ck_version_parametro_rechazo_cuatro_ojos" CHECK (rechazado_por IS NULL OR rechazado_por <> propuesto_por)
+    "ck_version_parametro_valor" CHECK (valor >= 0::numeric)
+Foreign-key constraints:
+    "fk_version_parametro_parametro_id" FOREIGN KEY (parametro_id) REFERENCES tarifas.parametro_financiero(id) ON UPDATE CASCADE ON DELETE RESTRICT
+Referenced by:
+    TABLE "tarifas.parametro_congelado_grupo" CONSTRAINT "fk_parametro_congelado_grupo_version_parametro_id" FOREIGN KEY (version_parametro_id) REFERENCES tarifas.version_parametro(id) ON UPDATE CASCADE ON DELETE RESTRICT
+Triggers:
+    tg_version_parametro_coherente BEFORE INSERT OR UPDATE ON tarifas.version_parametro FOR EACH ROW EXECUTE FUNCTION aportes.fn_tar_version_parametro_coherente()
+    tg_version_parametro_inmutable BEFORE DELETE OR UPDATE ON tarifas.version_parametro FOR EACH ROW EXECUTE FUNCTION aportes.fn_tar_version_parametro_inmutable()
+

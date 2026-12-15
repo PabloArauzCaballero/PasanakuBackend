@@ -1,0 +1,23 @@
+$ (como svc_auditoria, search_path auditoria,catalogo,comun) SELECT * FROM pg_temp.probar()
+CARTERA_EN_MORA|42P01 relation "obligacion_aporte" does not exist
+CONCILIACION_DIARIA|42601 syntax error at or near ":"   (marcador captura ::date)
+DESEMPENO_ORGANIZADOR|42P01 relation "organizador" does not exist
+ESTADO_DE_CUENTA_PARTICIPANTE|42P01 relation "movimiento_billetera" does not exist
+ESTADO_DE_GRUPO|42P01 relation "participante" does not exist
+HISTORICO_DE_PAGOS|42P01 relation "pago" does not exist
+INCUMPLIMIENTOS_Y_SANCIONES|42P01 relation "registro_incumplimiento" does not exist
+KPI_PLATAFORMA|OK filas=0
+MOVIMIENTO_FONDO_GARANTIA|42P01 relation "movimiento_fondo" does not exist
+OPERACIONES_SOSPECHOSAS|42P01 relation "registro_operacion_relevante" does not exist
+
+$ (como postgres, search_path completo, params como varchar)
+CARTERA_EN_MORA|42703 column o.monto_total does not exist
+CONCILIACION_DIARIA|42883 operator does not exist: date = character varying
+DESEMPENO_ORGANIZADOR|OK filas=0
+ESTADO_DE_CUENTA_PARTICIPANTE|42703 column c.titular_usuario_id does not exist
+ESTADO_DE_GRUPO|42703 column t.numero_turno does not exist
+HISTORICO_DE_PAGOS|42883 operator does not exist: uuid = character varying
+INCUMPLIMIENTOS_Y_SANCIONES|42883 operator does not exist: uuid = character varying
+KPI_PLATAFORMA|OK filas=0
+MOVIMIENTO_FONDO_GARANTIA|42703 column mf.registrado_en does not exist
+OPERACIONES_SOSPECHOSAS|42703 column ro.registrado_en does not exist

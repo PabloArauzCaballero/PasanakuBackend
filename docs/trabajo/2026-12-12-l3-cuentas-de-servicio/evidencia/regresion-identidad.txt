@@ -1,0 +1,7 @@
+$ ./gradlew :servicios:identidad:test :servicios:identidad:webTest :servicios:identidad:integrationTest --no-parallel --continue
+BUILD SUCCESSFUL in 2m 44s
+exit=0
+(despues de spotlessApply; resumen de build/test-results/*/TEST-*.xml)
+test: clases=33 tests=235 skipped=0 failures=0 errors=0
+webTest: clases=33 tests=220 skipped=0 failures=0 errors=0
+integrationTest: clases=91 tests=443 skipped=0 failures=0 errors=0

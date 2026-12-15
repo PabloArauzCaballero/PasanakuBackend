@@ -1,0 +1,2 @@
+divergencia exit=0
+matriz exit=0

@@ -1,6 +1,7 @@
 package bo.aportaya.entregas.aplicacion;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.time.OffsetDateTime;
@@ -29,6 +30,29 @@ class TopeDeConvivenciaTest {
         assertThat(con("2026-12-15T00:00:00Z").exigidoDesde()).isEqualTo(OffsetDateTime.parse("2026-12-15T00:00:00Z"));
         assertThat(con("2027-01-31T04:00:00-04:00").exigidoDesde())
                 .isEqualTo(OffsetDateTime.parse("2027-01-31T04:00:00-04:00"));
+    }
+
+    @Test
+    @DisplayName("limite: anular sin evidencia pasa antes del corte y se rechaza desde el instante exacto")
+    void laAnulacionExigeFactorDesdeElCorte() {
+        var corte = OffsetDateTime.parse("2026-12-15T00:00:00Z");
+        var guard = con(corte.toString());
+        var actor = bo.aportaya.plataforma.dominio.ContextoSesion.de(
+                java.util.UUID.randomUUID(),
+                "BACKOFFICE",
+                new bo.aportaya.plataforma.dominio.Traza(
+                        java.util.UUID.randomUUID().toString()));
+        var id = java.util.UUID.randomUUID();
+        assertThatCode(() -> guard.exigirAtada(
+                        null, actor, id, id, null, null, ExigenciaDeStepUp.Acto.ANULAR_DESEMBOLSO, corte.minusNanos(1)))
+                .doesNotThrowAnyException();
+        for (var ahora : java.util.List.of(corte, corte.plusNanos(1))) {
+            assertThatThrownBy(() -> guard.exigirAtada(
+                            null, actor, id, id, null, null, ExigenciaDeStepUp.Acto.ANULAR_DESEMBOLSO, ahora))
+                    .isInstanceOfSatisfying(
+                            bo.aportaya.plataforma.dominio.ErrorDeNegocio.class,
+                            error -> assertThat(error.codigo().valor()).isEqualTo("AP-CU28-19"));
+        }
     }
 
     @Test

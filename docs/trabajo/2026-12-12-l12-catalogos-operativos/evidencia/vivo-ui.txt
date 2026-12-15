@@ -1,0 +1,20 @@
+# Backoffice (ng serve) → /api/v1/auditoria → servicio auditoria real + PostgreSQL 16. Resto de la app → Prism. Chromium (Playwright), reducedMotion.
+# 1.ª corrida (móvil/claro): alta real desde la pantalla → creado. Corrida completa siguiente:
+movil/claro: alta → repetido
+movil/claro: consola=["Failed to load resource: the server responded with a status of 409 (Conflict)"] red4xx5xx=["409 POST /api/v1/auditoria/catalogos/HECHOS_GENERADORES/elementos"]
+tablet/claro: alta → repetido
+tablet/claro: consola=["Failed to load resource: the server responded with a status of 409 (Conflict)"] red4xx5xx=["409 POST /api/v1/auditoria/catalogos/HECHOS_GENERADORES/elementos"]
+escritorio/claro: alta → repetido
+escritorio/claro: consola=["Failed to load resource: the server responded with a status of 409 (Conflict)"] red4xx5xx=["409 POST /api/v1/auditoria/catalogos/HECHOS_GENERADORES/elementos"]
+movil/oscuro: alta → repetido
+movil/oscuro: consola=["Failed to load resource: the server responded with a status of 409 (Conflict)"] red4xx5xx=["409 POST /api/v1/auditoria/catalogos/HECHOS_GENERADORES/elementos"]
+tablet/oscuro: alta → repetido
+tablet/oscuro: consola=["Failed to load resource: the server responded with a status of 409 (Conflict)"] red4xx5xx=["409 POST /api/v1/auditoria/catalogos/HECHOS_GENERADORES/elementos"]
+escritorio/oscuro: alta → repetido
+escritorio/oscuro: consola=["Failed to load resource: the server responded with a status of 409 (Conflict)"] red4xx5xx=["409 POST /api/v1/auditoria/catalogos/HECHOS_GENERADORES/elementos"]
+# Baja real desde la pantalla (escritorio/claro):
+escritorio/claro: alta → repetido
+escritorio/claro: consola=["Failed to load resource: the server responded with a status of 409 (Conflict)"] red4xx5xx=["409 POST /api/v1/auditoria/catalogos/HECHOS_GENERADORES/elementos"]
+$ psql: SELECT codigo, baja, bitacora FROM elemento_catalogo_operativo JOIN bitacora_evento WHERE codigo=UI_L12_VIVO
+ UI_L12_VIVO | t | CREACION:Verificación visual L12 | ELIMINACION_LOGICA:Baja desde la pantalla L12
+# Capturas (no versionadas, regla 95.7.1): .playwright/backoffice/visual/l12/ — 42 PNG: {movil,tablet,escritorio}-{claro,oscuro}-{1-lista,2-ficha,3-alta-errores,4-alta-409-en-campo,5-ficha-con-nuevo,6-baja} + baja-real-*

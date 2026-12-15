@@ -1,12 +1,14 @@
 package bo.aportaya.notificaciones.web;
 
 import bo.aportaya.notificaciones.aplicacion.CU82ProcesarRespuesta;
+import bo.aportaya.notificaciones.aplicacion.ConsultarEstadoDeLaMensajeria;
 import bo.aportaya.notificaciones.aplicacion.ConsultarMensajeria;
 import bo.aportaya.notificaciones.aplicacion.ConsultarSupresion;
+import bo.aportaya.notificaciones.aplicacion.DarDeAltaProveedorDeMensajeria;
 import bo.aportaya.notificaciones.aplicacion.GestionarAvisosInternos;
 import bo.aportaya.notificaciones.aplicacion.GestionarCanalPush;
+import bo.aportaya.notificaciones.aplicacion.RevisarPlantillas;
 import bo.aportaya.notificaciones.aplicacion.SolicitarAviso;
-import bo.aportaya.notificaciones.web.generado.NotificacionesApi;
 import bo.aportaya.notificaciones.web.generado.modelo.AvisoInterno;
 import bo.aportaya.notificaciones.web.generado.modelo.EntradaAvisoInterno;
 import bo.aportaya.notificaciones.web.generado.modelo.EntradaCanalPush;
@@ -50,7 +52,7 @@ import org.springframework.web.bind.annotation.RestController;
  * tiene, y lo que lo protege es la firma, que CU-82 verifica antes de tocar la base.
  */
 @RestController
-public class NotificacionesController implements NotificacionesApi {
+public class NotificacionesController extends PlantillasYProveedoresController {
 
     /**
      * El identificador del proceso que atiende los webhooks.
@@ -76,9 +78,13 @@ public class NotificacionesController implements NotificacionesApi {
             ConsultarMensajeria mensajeria,
             GestionarAvisosInternos avisosInternos,
             GestionarCanalPush canalPush,
+            RevisarPlantillas revision,
+            ConsultarEstadoDeLaMensajeria estado,
+            DarDeAltaProveedorDeMensajeria alta,
             SesionDeLaPeticion sesion,
             Reloj reloj,
             @Value("${aportaya.supresion.consultas-por-minuto:30}") int consultasPorMinuto) {
+        super(revision, estado, alta, sesion);
         this.avisos = avisos;
         this.supresiones = supresiones;
         this.cu82 = cu82;
@@ -192,14 +198,7 @@ public class NotificacionesController implements NotificacionesApi {
     public ResponseEntity<List<ProveedorDeMensajeriaResumen>> listarProveedoresDeMensajeria() {
         Traza.marcarCasoDeUso("TABLERO-SISTEMAS", "notificaciones/proveedores");
         return ResponseEntity.ok(mensajeria.proveedores(sesion.actual()).stream()
-                .map(p -> new ProveedorDeMensajeriaResumen(
-                        p.id(),
-                        p.codigo(),
-                        p.nombre(),
-                        p.canales(),
-                        p.activo(),
-                        p.prioridad(),
-                        p.salud().toPlainString()))
+                .map(MapeoDePlantillas::proveedor)
                 .toList());
     }
 

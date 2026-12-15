@@ -103,6 +103,19 @@ public class ParametroRepositorio {
                 == 1;
     }
 
+    /** PROPUESTA -> RECHAZADA con la precondicion en la escritura; falso si ya estaba resuelta. */
+    public boolean rechazar(DSLContext dsl, UUID id, UUID rechazadoPor, String motivo, OffsetDateTime ahora) {
+        return dsl.update(VERSION_PARAMETRO)
+                        .set(VERSION_PARAMETRO.ESTADO, "RECHAZADA")
+                        .set(VERSION_PARAMETRO.RECHAZADO_POR, rechazadoPor)
+                        .set(VERSION_PARAMETRO.RECHAZADO_EN, ahora)
+                        .set(VERSION_PARAMETRO.MOTIVO_RECHAZO, motivo)
+                        .where(VERSION_PARAMETRO.ID.eq(id))
+                        .and(VERSION_PARAMETRO.ESTADO.eq("PROPUESTA"))
+                        .execute()
+                == 1;
+    }
+
     private List<VersionDelParametro> versiones(DSLContext dsl, org.jooq.Condition condicion) {
         return dsl.select(VERSION_PARAMETRO.fields())
                 .select(PARAMETRO_FINANCIERO.CODIGO)
@@ -128,6 +141,8 @@ public class ParametroRepositorio {
                 r.get(VERSION_PARAMETRO.PROCEDENCIA_FECHA),
                 r.get(VERSION_PARAMETRO.PROPUESTO_POR),
                 Optional.ofNullable(r.get(VERSION_PARAMETRO.APROBADO_POR)),
-                r.get(VERSION_PARAMETRO.ESTADO));
+                r.get(VERSION_PARAMETRO.ESTADO),
+                Optional.ofNullable(r.get(VERSION_PARAMETRO.RECHAZADO_POR)),
+                Optional.ofNullable(r.get(VERSION_PARAMETRO.MOTIVO_RECHAZO)));
     }
 }

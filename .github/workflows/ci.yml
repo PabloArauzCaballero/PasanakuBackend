@@ -191,6 +191,11 @@ jobs:
           python3 -I scripts/catalogo_de_datos.py --escribir
           git diff --exit-code -- docs/catalogo-de-datos.md servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json
 
+      - name: 6j · catálogo de servicios generado y verificable
+        run: |
+          python3 -I scripts/test_catalogo_de_servicios.py
+          python3 -I scripts/catalogo_de_servicios.py --verificar
+
       # ADR-060: la config de Kong (despliegue/kong/*.yml) y la colección de humo (postman/kong/) se generan de
       # scripts/modelo.py. Un prefijo nuevo sin regenerar dejaría a Kong sin su route; `kong config parse` valida
       # el resultado con el mismo Kong que se despliega (DB-less, sin base ni red).
@@ -1016,7 +1021,7 @@ jobs:
         run: ./gradlew webTest
 
       - name: 14 · integrationTest (Testcontainers, PostgreSQL real)
-        run: ./gradlew integrationTest
+        run: ./gradlew integrationTest --continue
 
       - name: 15 · contractTest
         run: ./gradlew contractTest

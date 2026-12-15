@@ -1,0 +1,8 @@
+operaciones: 526
+servicio == 'src': 0
+por servicio: {'aportes': 30, 'auditoria': 22, 'conversaciones': 27, 'cumplimiento': 35, 'entregas': 21, 'erp': 24, 'garantia': 18, 'grupos': 43, 'identidad': 72, 'inversiones': 20, 'kyc': 15, 'notificaciones': 13, 'nucleo-financiero': 49, 'organizador': 26, 'publicidad': 68, 'tarifas': 18, 'transparencia': 25}
+por flujo: {'(sin flujo)': 425, 'aporte-mora-cobertura': 31, 'entrega-del-turno': 21, 'recarga-y-retiro': 49}
+asignacion: Counter({'(sin flujo)': 425, 'por-servicio': 90, 'por-paso': 11})
+decisiones AP-SISTEMA: 0 · NO_AUTORIZADO/ACCESO_DENEGADO de relleno: 0
+decisiones AP con http: [(None, 519), (422, 4), (409, 3), (403, 2), (410, 1), (404, 1)]
+http declarado por operacion: [(422, 349), (401, 316), (403, 270), (404, 115), (400, 47), (409, 34), (410, 29), (503, 25), (429, 5), (413, 3)]

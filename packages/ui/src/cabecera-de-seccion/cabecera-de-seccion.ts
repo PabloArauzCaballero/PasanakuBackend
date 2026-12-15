@@ -11,7 +11,7 @@ import { Icono, NombreDeIcono } from '../icono/icono'
   imports: [Icono],
   template: `
     <div class="textos">
-      <h2>
+      <h2 [attr.id]="idTitulo()">
         @if (icono()) { <ap-icono [nombre]="icono()!" tamano="s4" /> }
         {{ titulo() }}
       </h2>
@@ -31,6 +31,7 @@ import { Icono, NombreDeIcono } from '../icono/icono'
 })
 export class CabeceraDeSeccion {
   readonly titulo = input.required<string>()
+  readonly idTitulo = input<string>()
   readonly descripcion = input<string>()
   readonly icono = input<NombreDeIcono>()
 }

@@ -1,0 +1,74 @@
+{
+  "servicio": "notificaciones",
+  "operacion": "darDeAltaProveedorDeMensajeria",
+  "metodo": "post",
+  "ruta": "/notificaciones/proveedores",
+  "escenarios": {
+    "ok": {
+      "estado": 201,
+      "cuerpo": {
+        "id": "bc77c8ad-301e-4f61-8c69-b7ccec96480e",
+        "codigo": "codigo",
+        "nombre": "nombre",
+        "canales": "canales",
+        "activo": true,
+        "prioridad": 1,
+        "saludPorcentaje": "saludPorcentaje"
+      }
+    },
+    "vacio": {
+      "estado": 201,
+      "cuerpo": {
+        "id": "bc77c8ad-301e-4f61-8c69-b7ccec96480e",
+        "codigo": "codigo",
+        "nombre": "nombre",
+        "canales": "canales",
+        "activo": false,
+        "prioridad": 0,
+        "saludPorcentaje": "saludPorcentaje"
+      }
+    },
+    "adverso": {
+      "estado": 201,
+      "cuerpo": {
+        "id": "bc77c8ad-301e-4f61-8c69-b7ccec96480e",
+        "codigo": "codigo",
+        "nombre": "nombre",
+        "canales": "canales",
+        "activo": true,
+        "prioridad": 1,
+        "saludPorcentaje": "saludPorcentaje"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "id": "bc77c8ad-301e-4f61-8c69-b7ccec96480e",
+        "codigo": "codigo",
+        "nombre": "nombre",
+        "canales": "canales",
+        "activo": true,
+        "prioridad": 1,
+        "saludPorcentaje": "saludPorcentaje"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU80-01",
+        "mensaje": "Sin plantilla aprobada",
+        "detalle": {},
+        "trazaId": "traza-darDeAltaProveedorDeMensajeria-rechazo"
+      }
+    }
+  }
+}
