@@ -3,7 +3,7 @@ tags:
   - moc
   - caso-uso
 titulo: "Casos de uso — AportaYa"
-total_casos: 134
+total_casos: 135
 fecha: 2026-08-14
 ---
 
@@ -245,6 +245,7 @@ Norma (docs/Cumplimiento.md)  →  Caso de uso (esta carpeta)  →  Restricción
 | [[CU-156 Bloquear, silenciar y apagar el visto]] | Cada lado controla su privacidad en la conversación | Participante · Socio comercial | A3 |
 | [[CU-157 Borrar un mensaje]] | Para mí siempre; para todos hasta 1 h; retención 2 años | Participante · Socio comercial · Sistema | D16 |
 | [[CU-158 Denunciar un mensaje y moderarlo]] | Denuncia con decisión de una persona y rastro de lectura | Participante · Moderador | D16 · Regla 90.2.7 |
+| [[CU-159 Declarar un incidente operativo y llevarlo hasta resuelto]] | Incidente con etapa vigente y bitácora de cada paso | Sistemas | Regla 96.3 |
 
 ### Inversiones voluntarias
 

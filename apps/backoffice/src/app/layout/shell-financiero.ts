@@ -8,7 +8,6 @@ import { Icono } from '@aportaya/ui/icono/icono'
 import { Migas } from '@aportaya/ui/migas/migas'
 import { EncendidoDeTutorial } from '@aportaya/tutoriales/encendido'
 import { AnfitrionDeTutorial } from '@aportaya/tutoriales/anfitrion-de-tutorial'
-import { LanzadorDeTutorial } from '@aportaya/tutoriales/lanzador-de-tutorial'
 import { ExplicadorDeVista } from '../nucleo/explicador-de-vista'
 import { VigilanteDeInactividad } from '../nucleo/inactividad'
 import { migasDe } from '../nucleo/navegacion'
@@ -30,7 +29,7 @@ const ANGOSTO = '(max-width: 64rem)'
  * El shell del backoffice con la anatomía del portal interno de Atlas: barra lateral oscura con la
  * marca y el menú por grupos (`ap-menu-lateral`, una entrada por sección), cabecera fija con una sola línea de
  * migas que termina en la vista actual, el botón «Sobre esta pantalla» (las notas de la vista, en un panel que
- * flota en vez de ocupar una franja en cada pantalla), buscador global, lanzador del tutorial y menú de quien
+ * flota en vez de ocupar una franja en cada pantalla) con «Ver procedimiento», buscador global y menú de quien
  * opera; abajo, las pestañas de la sección y el `router-outlet`. En el celular la barra es un cajón que abre la hamburguesa.
  *
  * **El menú oculta por comodidad**; el permiso real lo exige `canMatch` en cada ruta y lo verifica
@@ -39,7 +38,7 @@ const ANGOSTO = '(max-width: 64rem)'
 @Component({
   selector: 'ap-shell-financiero',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterOutlet, RouterLink, CajonLateral, Dialogo, Icono, Migas, LanzadorDeTutorial, AnfitrionDeTutorial, BuscadorGlobal, CampanaDeNotificaciones, IconoDeSeccion, MenuDeUsuario, MenuLateral, NotaDeLaVista, SimboloDeMarca],
+  imports: [RouterOutlet, RouterLink, CajonLateral, Dialogo, Icono, Migas, AnfitrionDeTutorial, BuscadorGlobal, CampanaDeNotificaciones, IconoDeSeccion, MenuDeUsuario, MenuLateral, NotaDeLaVista, SimboloDeMarca],
   template: `
     <div class="shell" [class.angosto]="angosto()">
       @if (!angosto()) {
@@ -51,7 +50,6 @@ const ANGOSTO = '(max-width: 64rem)'
       } @else {
         <ap-cajon-lateral lado="izquierda" titulo="Secciones" [(abierto)]="menuAbierto">
           @if (menuAbierto()) { <ap-menu-lateral (navegado)="menuAbierto.set(false)" /> }
-          <ap-lanzador-de-tutorial acciones data-tutorial-id="lanzador-de-tutorial" />
           <button acciones type="button" class="salir" [disabled]="saliendo()" (click)="salir()"><ap-icono-de-seccion nombre="salir" />{{ saliendo() ? 'Saliendo…' : 'Salir' }}</button>
         </ap-cajon-lateral>
       }
@@ -64,11 +62,11 @@ const ANGOSTO = '(max-width: 64rem)'
           <!-- Una sola línea: «Operación › Desembolsos». El título grande vive en la cabecera de la pantalla; acá no se repite. -->
           @if (migas().length > 1) { <ap-migas class="migas" [migas]="migasVisibles()" (navegar)="ir($event)" /> }
           <p class="titulo-vista" [class.solo-angosto]="migas().length > 1">{{ tituloDeVista() }}</p>
-          @if (explicador.texto(); as texto) { <ap-nota-de-la-vista [texto]="texto" /> }
+          <ap-nota-de-la-vista [texto]="explicador.texto()" />
         </div>
         <ap-buscador-global class="buscador" />
-        <!-- En el celular el lanzador vive en el cajón del menú: la cabecera no tiene lugar para su texto. -->
-        @if (!angosto()) { <ap-lanzador-de-tutorial variante="enlace" data-tutorial-id="lanzador-de-tutorial" /> }
+        <!-- No guided tour per screen (L14, 2026-12-12): the procedure lives once in /ayuda/procedimientos and the
+             «Ver procedimiento» link of the view note leads there; tours start from the Ayuda center. -->
         <ap-campana-de-notificaciones />
         <ap-menu-de-usuario [saliendo]="saliendo()" (salir)="salir()" />
       </header>

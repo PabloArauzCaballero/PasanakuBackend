@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.nucleofinanciero.infraestructura.MonitoreoDeRetirosPorMontoTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-10T07:50:29.487Z" hostname="vm" time="0.011">
+  <properties/>
+  <testcase name="correcto: por debajo del monto de alerta no hay alerta" classname="bo.aportaya.nucleofinanciero.infraestructura.MonitoreoDeRetirosPorMontoTest" time="0.003"/>
+  <testcase name="invalido: sin monto cargado no hay regla de monto (no se inventa un umbral) y uno mal formado no arranca" classname="bo.aportaya.nucleofinanciero.infraestructura.MonitoreoDeRetirosPorMontoTest" time="0.001"/>
+  <testcase name="limite: exactamente el monto de alerta ya alerta, con el motivo cerrado del catalogo" classname="bo.aportaya.nucleofinanciero.infraestructura.MonitoreoDeRetirosPorMontoTest" time="0.005"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

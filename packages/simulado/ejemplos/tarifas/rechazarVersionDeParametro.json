@@ -1,0 +1,90 @@
+{
+  "servicio": "tarifas",
+  "operacion": "rechazarVersionDeParametro",
+  "metodo": "post",
+  "ruta": "/tarifas/parametros/versiones/{versionId}/rechazo",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "id": "8db1971c-7f7c-437e-82cd-04620d2e2a9a",
+        "codigo": "codigo",
+        "nivel": "nivel",
+        "valor": "valor",
+        "moneda": "moneda",
+        "vigenteDesde": "2026-01-15T10:30:00Z",
+        "estado": "PROPUESTA",
+        "propuestoPor": "b88e7ef7-7e4f-460d-86c1-78fa36dd8504",
+        "aprobadoPor": "88ff0d08-2400-46ba-8cff-cbb2acffd3c2",
+        "rechazadoPor": "1c8fbca7-6d03-444d-818c-a8ea8992d0f4",
+        "motivoRechazo": "motivoRechazo"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "id": "8db1971c-7f7c-437e-82cd-04620d2e2a9a",
+        "codigo": "codigo",
+        "nivel": "nivel",
+        "valor": "valor",
+        "moneda": "moneda",
+        "vigenteDesde": "2026-01-15T10:30:00Z",
+        "estado": "PROPUESTA",
+        "propuestoPor": "b88e7ef7-7e4f-460d-86c1-78fa36dd8504",
+        "aprobadoPor": "88ff0d08-2400-46ba-8cff-cbb2acffd3c2",
+        "rechazadoPor": "1c8fbca7-6d03-444d-818c-a8ea8992d0f4",
+        "motivoRechazo": "motivoRechazo"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "id": "8db1971c-7f7c-437e-82cd-04620d2e2a9a",
+        "codigo": "codigo",
+        "nivel": "nivel",
+        "valor": "valor",
+        "moneda": "moneda",
+        "vigenteDesde": "2026-01-15T10:30:00Z",
+        "estado": "PROPUESTA",
+        "propuestoPor": "b88e7ef7-7e4f-460d-86c1-78fa36dd8504",
+        "aprobadoPor": "88ff0d08-2400-46ba-8cff-cbb2acffd3c2",
+        "rechazadoPor": "1c8fbca7-6d03-444d-818c-a8ea8992d0f4",
+        "motivoRechazo": "motivoRechazo"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "id": "8db1971c-7f7c-437e-82cd-04620d2e2a9a",
+        "codigo": "codigo",
+        "nivel": "nivel",
+        "valor": "valor",
+        "moneda": "moneda",
+        "vigenteDesde": "2026-01-15T10:30:00Z",
+        "estado": "PROPUESTA",
+        "propuestoPor": "b88e7ef7-7e4f-460d-86c1-78fa36dd8504",
+        "aprobadoPor": "88ff0d08-2400-46ba-8cff-cbb2acffd3c2",
+        "rechazadoPor": "1c8fbca7-6d03-444d-818c-a8ea8992d0f4",
+        "motivoRechazo": "motivoRechazo"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU132-01",
+        "mensaje": "Version inexistente",
+        "detalle": {},
+        "trazaId": "traza-rechazarVersionDeParametro-rechazo"
+      }
+    }
+  }
+}

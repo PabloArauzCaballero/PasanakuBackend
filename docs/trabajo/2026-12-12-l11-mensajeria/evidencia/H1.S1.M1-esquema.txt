@@ -1,0 +1,36 @@
+$ psql -p 5433 -f sql/aplicar.sql  (PostgreSQL 16 local, base vacia)
+APLICAR_EXIT=0
+
+$ psql -c "\d notificaciones.version_plantilla"
+                          Table "notificaciones.version_plantilla"
+        Column        |           Type           | Collation | Nullable |      Default      
+----------------------+--------------------------+-----------+----------+-------------------
+ id                   | uuid                     |           | not null | gen_random_uuid()
+ plantilla_id         | uuid                     |           | not null | 
+ version              | smallint                 |           | not null | 0
+ idioma               | character varying(10)    |           | not null | 
+ asunto               | character varying(160)   |           |          | 
+ cuerpo               | text                     |           | not null | 
+ variables            | jsonb                    |           | not null | 
+ botones              | jsonb                    |           |          | 
+ url_encabezado_media | character varying(255)   |           |          | 
+ vigente_desde        | timestamp with time zone |           | not null | 
+ vigente_hasta        | timestamp with time zone |           |          | 
+ estado_revision      | character varying(15)    |           |          | 
+ propuesta_por        | uuid                     |           |          | 
+ revisada_por         | uuid                     |           |          | 
+ revisada_en          | timestamp with time zone |           |          | 
+ motivo_rechazo       | character varying(300)   |           |          | 
+ clave_idempotencia   | uuid                     |           |          | 
+Indexes:
+    "pk_version_plantilla" PRIMARY KEY, btree (id)
+    "ix_version_plantilla_plantilla_id" btree (plantilla_id)
+    "uq_version_plantilla_clave_idempotencia" UNIQUE, btree (clave_idempotencia)
+    "uq_version_plantilla_plantilla_id_idioma_version" UNIQUE, btree (plantilla_id, idioma, version)
+Check constraints:
+    "ck_version_plantilla_estado_revision" CHECK (estado_revision::text = ANY (ARRAY['APROBADA'::character varying, 'PENDIENTE'::character varying, 'RECHAZADA'::character varying]::text[]))
+Foreign-key constraints:
+    "fk_version_plantilla_plantilla_id" FOREIGN KEY (plantilla_id) REFERENCES plantilla_mensaje(id) ON UPDATE CASCADE ON DELETE RESTRICT
+Referenced by:
+    TABLE "envio_notificacion" CONSTRAINT "fk_envio_notificacion_version_plantilla_id" FOREIGN KEY (version_plantilla_id) REFERENCES version_plantilla(id) ON UPDATE CASCADE ON DELETE RESTRICT
+

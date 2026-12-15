@@ -1,0 +1,62 @@
+{
+  "servicio": "notificaciones",
+  "operacion": "proponerVersionDePlantilla",
+  "metodo": "post",
+  "ruta": "/notificaciones/plantillas/{plantillaId}/versiones",
+  "escenarios": {
+    "ok": {
+      "estado": 201,
+      "cuerpo": {
+        "plantillaId": "22057de3-808c-474d-8289-4aaea291b530",
+        "versionId": "f9f65270-bc6c-4374-859a-5104b66255e4",
+        "version": 1,
+        "estadoRevision": "PENDIENTE"
+      }
+    },
+    "vacio": {
+      "estado": 201,
+      "cuerpo": {
+        "plantillaId": "22057de3-808c-474d-8289-4aaea291b530",
+        "versionId": "f9f65270-bc6c-4374-859a-5104b66255e4",
+        "version": 0,
+        "estadoRevision": "PENDIENTE"
+      }
+    },
+    "adverso": {
+      "estado": 201,
+      "cuerpo": {
+        "plantillaId": "22057de3-808c-474d-8289-4aaea291b530",
+        "versionId": "f9f65270-bc6c-4374-859a-5104b66255e4",
+        "version": 1,
+        "estadoRevision": "PENDIENTE"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "plantillaId": "22057de3-808c-474d-8289-4aaea291b530",
+        "versionId": "f9f65270-bc6c-4374-859a-5104b66255e4",
+        "version": 1,
+        "estadoRevision": "PENDIENTE"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU80-12",
+        "mensaje": "Variables inconsistentes",
+        "detalle": {},
+        "trazaId": "traza-proponerVersionDePlantilla-rechazo"
+      }
+    }
+  }
+}

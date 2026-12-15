@@ -31,7 +31,8 @@ public class AuditoriaDeMensajeriaRepositorio {
         return dsl.fetch(
                         """
                 SELECT p.id, p.codigo, e.tipo AS evento, p.canal, p.categoria_proveedor, p.estado_aprobacion,
-                       p.activa, v.id AS version_id, v.version, v.idioma, v.vigente_desde, v.vigente_hasta
+                       p.activa, v.id AS version_id, v.version, v.idioma, v.vigente_desde, v.vigente_hasta,
+                       v.estado_revision
                   FROM notificaciones.version_plantilla v
                   JOIN notificaciones.plantilla_mensaje p ON p.id = v.plantilla_id
                   JOIN notificaciones.evento_notificable e ON e.id = p.evento_id
@@ -57,7 +58,8 @@ public class AuditoriaDeMensajeriaRepositorio {
                         f.get("version", Integer.class),
                         f.get("idioma", String.class),
                         f.get("vigente_desde", OffsetDateTime.class),
-                        f.get("vigente_hasta", OffsetDateTime.class)));
+                        f.get("vigente_hasta", OffsetDateTime.class),
+                        f.get("estado_revision", String.class)));
     }
 
     public List<Envio> envios(
@@ -130,7 +132,8 @@ public class AuditoriaDeMensajeriaRepositorio {
             int version,
             String idioma,
             OffsetDateTime vigenteDesde,
-            OffsetDateTime vigenteHasta) {}
+            OffsetDateTime vigenteHasta,
+            String estadoRevision) {}
 
     /** Un intento de envio; las columnas del acuse vienen nulas si el proveedor todavia no contesto. */
     public record Envio(

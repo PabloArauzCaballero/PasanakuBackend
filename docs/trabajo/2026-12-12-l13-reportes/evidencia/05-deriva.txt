@@ -1,0 +1,9 @@
+$ python3 scripts/generar_ddl.py && python3 scripts/generar_semillas.py && git status --short sql infra scripts
+sql/ generado: 380 tablas · 739 claves foráneas · 885 índices · 605 CHECK
+Sin pendientes a nivel de datos.
+generar_semillas exit=0
+(sin salida de git status = sin deriva entre fuente y sql/)
+
+$ python3 scripts/test_generar_permisos.py
+OK · 1 BORRABLES, 5 NO_BORRABLES, 67 APPEND_ONLY verificadas
+exit=0

@@ -5,7 +5,11 @@ import { describe, expect, it } from 'vitest'
 import { PUERTO_SERVICIOS } from '../dominio/puertos'
 import { PantallaServicios } from './pantalla-servicios'
 
-const DATOS = [{ id: 's-1', nombre: 'nucleo-financiero', estado: 'operativo' as const, disponibilidad30d: '99.9%', presupuestoErrorRestante: '50%', ultimaInterrupcion: '2026-01-01' }]
+const DATOS = [
+  { id: 's-1', nombre: 'nucleo-financiero', estado: 'operativo' as const, disponibilidad30d: '99.9%', presupuestoErrorRestante: '50%', ultimaInterrupcion: '2026-01-01' },
+  // L7: the combined state chip and the name button must stay accessible too.
+  { id: 'kyc', nombre: 'kyc', estado: 'operativo' as const, disponibilidad30d: '97 %', presupuestoErrorRestante: '-500 %', ultimaInterrupcion: '—', sloIncumplido: true },
+]
 
 describe('PantallaServicios · accesibilidad', () => {
   it('sin violaciones serias', async () => {

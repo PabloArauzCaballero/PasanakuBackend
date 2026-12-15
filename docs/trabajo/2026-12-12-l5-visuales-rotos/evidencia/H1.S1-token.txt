@@ -1,0 +1,10 @@
+$ yarn workspace @aportaya/tokens test:front
+ Test Files  4 passed (4)
+      Tests  52 passed (52)
+$ node --test packages/tokens/pruebas/roles-contraste.test.mjs
+# pass 3
+# fail 0
+$ grep accent generado/tokens.css (capa backofficeOscuro)
+  --accent: #7CBE9C;
+  --accent-ink: #10231A;
+contraste g300 #7CBE9C / ink #10231A = 7.6:1 (AA texto normal >= 4.5)

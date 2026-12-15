@@ -86,7 +86,7 @@ test('ingreso · SOLO teclado: orden Correo → Contraseña → Mostrar → Cont
   await page.keyboard.press('Tab')
   await page.keyboard.type('contrasena-e2e')
   await page.keyboard.press('Enter')
-  await expect(page.getByLabel('Código de verificación')).toBeVisible()
+  await expect(page.getByLabel(/Código (de verificación|del autenticador|del correo)/)).toBeVisible()
   expect((await foco(page)).nombre, 'tras Enter el foco debe quedar en el código, no perderse en el <body>').toContain('Código')
   expect(problemas).toEqual([])
 })

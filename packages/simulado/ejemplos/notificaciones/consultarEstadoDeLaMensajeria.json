@@ -1,0 +1,52 @@
+{
+  "servicio": "notificaciones",
+  "operacion": "consultarEstadoDeLaMensajeria",
+  "metodo": "get",
+  "ruta": "/notificaciones/estado",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "despachoHabilitado": true,
+        "canales": [
+          {
+            "canal": "CORREO",
+            "estado": "SIN_CONFIGURAR",
+            "proveedoresActivos": 0,
+            "proveedoresInactivos": 0
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "despachoHabilitado": false,
+        "canales": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "despachoHabilitado": true,
+        "canales": [
+          {
+            "canal": "CORREO",
+            "estado": "SIN_CONFIGURAR",
+            "proveedoresActivos": 0,
+            "proveedoresInactivos": 0
+          }
+        ]
+      }
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU82-01",
+        "mensaje": "Firma invalida",
+        "detalle": {},
+        "trazaId": "traza-consultarEstadoDeLaMensajeria-rechazo"
+      }
+    }
+  }
+}

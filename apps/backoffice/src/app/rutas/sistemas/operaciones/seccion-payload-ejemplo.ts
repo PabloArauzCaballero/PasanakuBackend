@@ -33,10 +33,10 @@ import { Boton } from '@aportaya/ui/boton/boton'
   styles: `
     :host { display: block; width: 100%; }
     .seccion-payload { display: flex; flex-direction: column; gap: var(--s4); }
-    .bloque-codigo { display: flex; flex-direction: column; background: var(--fondo-tarjeta); border: var(--borde-fino) solid var(--borde-tarjeta); border-radius: var(--r-md); overflow: hidden; }
-    .codigo-cabecera { display: flex; justify-content: space-between; align-items: center; padding: var(--s2) var(--s3); background: var(--fondo-control); border-bottom: var(--borde-fino) solid var(--borde-control); }
+    .bloque-codigo { display: flex; flex-direction: column; background: var(--surface); border: var(--borde-fino) solid var(--border); border-radius: var(--r-md); overflow: hidden; }
+    .codigo-cabecera { display: flex; justify-content: space-between; align-items: center; padding: var(--s2) var(--s3); background: var(--surface-2); border-bottom: var(--borde-fino) solid var(--field-border); }
     .titulo-payload { font-size: 0.8125rem; font-weight: 600; color: var(--text); }
-    .visor-json { margin: 0; padding: var(--s3); overflow-x: auto; font-family: var(--f-mono, monospace); font-size: 0.8125rem; line-height: 1.5; color: var(--brand-texto); background: var(--fondo-panel); }
+    .visor-json { margin: 0; padding: var(--s3); overflow-x: auto; font-family: var(--mono); font-size: 0.8125rem; line-height: 1.5; color: var(--brand-texto); background: var(--surface-2); }
   `,
 })
 export class SeccionPayloadEjemplo {

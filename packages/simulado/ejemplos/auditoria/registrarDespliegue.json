@@ -1,0 +1,54 @@
+{
+  "servicio": "auditoria",
+  "operacion": "registrarDespliegue",
+  "metodo": "post",
+  "ruta": "/plataforma/despliegues/registros",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "id": "f8572424-f093-4118-88c4-453ce8ea853c",
+        "duplicado": true
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "id": "f8572424-f093-4118-88c4-453ce8ea853c",
+        "duplicado": false
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "id": "f8572424-f093-4118-88c4-453ce8ea853c",
+        "duplicado": true
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "id": "f8572424-f093-4118-88c4-453ce8ea853c",
+        "duplicado": true
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU07-01",
+        "mensaje": "Identidad no verificada",
+        "detalle": {},
+        "trazaId": "traza-registrarDespliegue-rechazo"
+      }
+    }
+  }
+}

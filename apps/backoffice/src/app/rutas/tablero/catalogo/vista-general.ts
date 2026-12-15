@@ -22,7 +22,7 @@ import { textosCatalogo } from './textos'
     <ap-seccion-clave-valor class="ancha" [titulo]="t.sistema.titulo" [descripcion]="t.sistema.descripcion" [items]="sistema()" />
   `,
   styles: `
-    :host { display: grid; gap: var(--s4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); align-items: start; }
+    :host { display: grid; gap: var(--s4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); align-items: stretch; }
     .ancha { grid-column: 1 / -1; }
   `,
 })

@@ -61,6 +61,9 @@ class SecretosSinDefaultBarridoTest {
                     "ENTREGAS_SERVICIO_CLAVE",
                     "entregas: OPCIONAL por diseno: vacia = sin cuenta de servicio (no se le paga al vendedor, falla cerrado); con telefono o factor y sin ella el servicio NO arranca (CredencialDeServicioConfigurada)"),
             Map.entry(
+                    "APORTES_SERVICIO_CLAVE",
+                    "aportes: OPCIONAL por diseno: vacia = sin cuenta de servicio SERVICIO_APORTES (el saldo del pozo no se lee del mayor y el cuadre del recaudo dice SIN_MAYOR, falla cerrado, H3.S1.M5); con telefono o factor y sin ella el servicio NO arranca (CredencialDeServicioConfigurada)"),
+            Map.entry(
                     "ENTREGAS_PROVEEDOR_DESEMBOLSO_SECRETO",
                     "entregas: vacia = el aviso firmado del proveedor esta apagado (por omision); con habilitado=true y sin ella el servicio NO arranca (ProveedorDeDesembolsoSimulado)"),
             Map.entry(

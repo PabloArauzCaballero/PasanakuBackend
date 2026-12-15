@@ -20,6 +20,7 @@ export 'package:aportaya_cliente_identidad/src/api/tutoriales_api.dart';
 
 export 'package:aportaya_cliente_identidad/src/model/archivo_del_expediente.dart';
 export 'package:aportaya_cliente_identidad/src/model/borrador_onboarding.dart';
+export 'package:aportaya_cliente_identidad/src/model/candidata_a_cuenta_de_servicio.dart';
 export 'package:aportaya_cliente_identidad/src/model/canje_invitacion.dart';
 export 'package:aportaya_cliente_identidad/src/model/cara_del_expediente.dart';
 export 'package:aportaya_cliente_identidad/src/model/confirmacion_verificacion_correo.dart';
@@ -67,6 +68,7 @@ export 'package:aportaya_cliente_identidad/src/model/entrada_renovacion.dart';
 export 'package:aportaya_cliente_identidad/src/model/entrada_resolucion_de_apelacion.dart';
 export 'package:aportaya_cliente_identidad/src/model/entrada_revelacion.dart';
 export 'package:aportaya_cliente_identidad/src/model/entrada_revocacion_de_rol.dart';
+export 'package:aportaya_cliente_identidad/src/model/entrada_rotacion_totp.dart';
 export 'package:aportaya_cliente_identidad/src/model/entrada_token_de_invitacion.dart';
 export 'package:aportaya_cliente_identidad/src/model/entrada_validacion_invitacion.dart';
 export 'package:aportaya_cliente_identidad/src/model/entrada_verificacion_de_step_up.dart';
@@ -103,6 +105,7 @@ export 'package:aportaya_cliente_identidad/src/model/salida_de_revocacion_de_cue
 export 'package:aportaya_cliente_identidad/src/model/salida_de_rol.dart';
 export 'package:aportaya_cliente_identidad/src/model/salida_de_rotacion_de_cuenta_de_servicio.dart';
 export 'package:aportaya_cliente_identidad/src/model/salida_desafio_de_step_up.dart';
+export 'package:aportaya_cliente_identidad/src/model/salida_estado_factor_totp.dart';
 export 'package:aportaya_cliente_identidad/src/model/salida_evidencia_de_step_up.dart';
 export 'package:aportaya_cliente_identidad/src/model/salida_inicio_enrolamiento_totp.dart';
 export 'package:aportaya_cliente_identidad/src/model/salida_invitacion_de_socio.dart';

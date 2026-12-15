@@ -87,13 +87,13 @@ import type { CampoDTO, DTOOperacion } from './dominio/tipos'
   styles: `
     :host { display: block; width: 100%; }
     .seccion-dto { display: flex; flex-direction: column; gap: var(--s4); }
-    .bloque-dto { display: flex; flex-direction: column; gap: var(--s2); padding: var(--s3); background: var(--fondo-tarjeta); border: var(--borde-fino) solid var(--borde-tarjeta); border-radius: var(--r-md); }
+    .bloque-dto { display: flex; flex-direction: column; gap: var(--s2); padding: var(--s3); background: var(--surface); border: var(--borde-fino) solid var(--border); border-radius: var(--r-md); }
     .dto-header { display: flex; flex-direction: column; gap: 0.15rem; }
-    .eyebrow { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-apagado); font-weight: 600; }
+    .eyebrow { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-3); font-weight: 600; }
     .nombre-dto { margin: 0; font-size: 1.1rem; color: var(--text); }
-    .mono-bold { font-family: var(--f-mono, monospace); font-weight: 600; font-size: 0.8125rem; color: var(--text); }
-    .val-code { font-family: var(--f-mono, monospace); font-size: 0.75rem; color: var(--brand-texto); background: var(--fondo-control); padding: 0.15rem 0.35rem; border-radius: var(--r-sm); }
-    .desc-texto { font-size: 0.8125rem; color: var(--text-suave); }
+    .mono-bold { font-family: var(--mono); font-weight: 600; font-size: 0.8125rem; color: var(--text); }
+    .val-code { font-family: var(--mono); font-size: 0.75rem; color: var(--brand-texto); background: var(--surface-2); padding: 0.15rem 0.35rem; border-radius: var(--r-sm); }
+    .desc-texto { font-size: 0.8125rem; color: var(--text-2); }
   `,
 })
 export class SeccionContratosDto {

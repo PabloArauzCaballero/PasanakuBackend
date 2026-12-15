@@ -1,0 +1,7 @@
+$ ng test --include='src/app/rutas/acceso/**/*.spec.ts'
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+ RUN  v4.1.11 /home/user/PasanakuBackend/apps/backoffice
+ Test Files  2 passed (2)
+      Tests  8 passed (8)
+   Start at  19:13:44
+   Duration  849ms (transform 123ms, setup 192ms, import 102ms, tests 172ms, environment 294ms)

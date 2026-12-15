@@ -2,6 +2,7 @@ package bo.aportaya.identidad.aplicacion;
 
 import bo.aportaya.identidad.dominio.ExigeSegundoFactor;
 import bo.aportaya.identidad.dominio.FactorAdmisible;
+import bo.aportaya.identidad.dominio.FactorPorCorreoDeOperador;
 import bo.aportaya.identidad.dominio.PerfilDeAcceso;
 import bo.aportaya.identidad.dominio.PoliticaDeIntentos;
 import bo.aportaya.identidad.dominio.PuedeAutenticarse;
@@ -54,14 +55,9 @@ public class CU04Autenticar {
     private final CorreoDeAccesoRepositorio correos;
     private final Outbox outbox;
     private final Reloj reloj;
+    private final FactorPorCorreoDeOperador correoDeOperador;
 
-    /**
-     * IDCU-SEG-091 (F1.L4.M13): hash de una credencial que nadie conoce, calculado con los
-     * mismos parametros que los reales. Se verifica contra el cuando el usuario no existe,
-     * para que existir o no cueste el mismo Argon2 y el tiempo no delate la cuenta.
-     * Perezoso: se calcula la primera vez que hace falta y no en el arranque.
-     */
-    private volatile String hashSenuelo;
+    private final CredencialSenuelo senuelo;
 
     public CU04Autenticar(
             Datos datos,
@@ -71,11 +67,14 @@ public class CU04Autenticar {
             DesafioDeFactor desafio,
             CorreoDeAccesoRepositorio correos,
             Outbox outbox,
-            Reloj reloj) {
+            Reloj reloj,
+            FactorPorCorreoDeOperador correoDeOperador) {
+        this.correoDeOperador = correoDeOperador;
         this.datos = datos;
         this.usuarios = usuarios;
         this.accesos = accesos;
         this.hasheador = hasheador;
+        this.senuelo = new CredencialSenuelo(hasheador);
         this.desafio = desafio;
         this.correos = correos;
         this.outbox = outbox;
@@ -108,7 +107,7 @@ public class CU04Autenticar {
             // El mismo mensaje que para una credencial mala: decir «ese numero (o ese
             // correo) no existe» convierte el ingreso en un buscador de usuarios registrados.
             // Tampoco por el tiempo: se paga el mismo Argon2 que con un usuario real.
-            hasheador.coincide(entrada.credencial(), hashSenuelo());
+            hasheador.coincide(entrada.credencial(), senuelo.hash());
             return cerrar(dsl, intentoId, "CREDENCIAL_INVALIDA", credencialInvalida());
         }
         UUID usuario = usuarioId.get();
@@ -169,13 +168,33 @@ public class CU04Autenticar {
         // El participante que no enrolo ningun factor pero confirmo su correo en el alta
         // recibe el codigo por ese correo. Antes se le pedia un codigo que nunca se
         // emitia y que ninguno validaba: no podia entrar desde un telefono nuevo. Al
-        // operador no le alcanza el correo (R-SEG-10): sigue exigiendo TOTP enrolado.
-        Optional<String> correoDeAcceso =
-                !perfil.esOperador() && enrolado.map(FACTOR_CORREO::equals).orElse(true)
-                        ? correos.correoVerificadoDe(dsl, usuario)
-                        : Optional.empty();
+        // operador no le alcanza el correo (R-SEG-10): sigue exigiendo TOTP enrolado. D39: SOLO en TEST, con el
+        // interruptor encendido, el operador sin TOTP recibe el codigo por su correo verificado.
+        Optional<String> correoDeAcceso = (!perfil.esOperador() || correoDeOperador.encendido())
+                        && enrolado.map(FACTOR_CORREO::equals).orElse(true)
+                ? correos.correoVerificadoDe(dsl, usuario)
+                : Optional.empty();
         Optional<String> factor =
                 enrolado.isEmpty() && correoDeAcceso.isPresent() ? Optional.of(FACTOR_CORREO) : enrolado;
+
+        boolean superAdmin = usuarios.esSuperAdmin(dsl, usuario);
+        if (superAdmin) {
+            var rechazo = new TripleFactorSuperAdmin(desafio, correos)
+                    .verificar(dsl, usuario, entrada, enrolado, dispositivo.confiable());
+            if (rechazo.isPresent()) {
+                var resultado = rechazo.get();
+                boolean pideFactor = resultado.requiereFactorAdicional();
+                if (!pideFactor && entrada.codigoCorreo().isPresent()) {
+                    accesos.cerrarIntento(dsl, intentoId, false, "TOKEN_VENCIDO");
+                    int fallidos = accesos.fallidosConsecutivos(dsl, usuario, ahora.minus(VENTANA_DE_INTENTOS));
+                    if (politica.debeBloquear(fallidos)) {
+                        accesos.bloquear(dsl, usuario, politica.duracionDelBloqueo(), ahora);
+                        outbox.emitir(dsl, evento("identidad.acceso_bloqueado", usuario, entrada));
+                    }
+                }
+                return cerrar(dsl, intentoId, pideFactor ? "FACTOR_REQUERIDO" : "TOKEN_VENCIDO", resultado);
+            }
+        }
 
         if (perfil.esOperador() && factor.isEmpty()) {
             // Una asignacion de rol sin factor deja al operador afuera, y eso es lo
@@ -187,7 +206,7 @@ public class CU04Autenticar {
                     ResultadoDeAutenticacion.rechazado(
                             CodigoError.de(4, 6), "Tenes que enrolar tu segundo factor antes de entrar."));
         }
-        if (factor.isPresent() && !FactorAdmisible.para(perfil, factor.get())) {
+        if (factor.isPresent() && !FactorAdmisible.para(perfil, factor.get(), correoDeOperador)) {
             return cerrar(
                     dsl,
                     intentoId,
@@ -198,7 +217,7 @@ public class CU04Autenticar {
 
         // La cuenta pendiente de aprobacion entra sin confiar el dispositivo ni activarse:
         // abrir la sesion no aprueba nada.
-        if (ExigeSegundoFactor.decidir(perfil, entrada.operacionSensible())) {
+        if (!superAdmin && ExigeSegundoFactor.decidir(perfil, entrada.operacionSensible())) {
             if (entrada.factorPresentado().isEmpty()) {
                 factor.ifPresent(tipo -> desafio.emitir(usuario, tipo, correoDeAcceso.orElse(null)));
                 if (desafio.entregaPorCorreoConfirmada(usuario)) {
@@ -227,6 +246,12 @@ public class CU04Autenticar {
             }
         }
 
+        if (perfil.esOperador()
+                && correoDeOperador.encendido()
+                && factor.map(FACTOR_CORREO::equals).orElse(false)) {
+            // D39: la base (R-SEG-10) solo deja abrir sesion a un operador sin TOTP si la transaccion declara esto.
+            dsl.fetch("SELECT set_config('aportaya.factor_correo_operador', 'si', true)");
+        }
         var sesion =
                 accesos.abrirSesion(dsl, usuario, dispositivo.id(), entrada.ip(), entrada.vigenciaDeSesion(), ahora);
         accesos.cerrarIntento(dsl, intentoId, true, null);
@@ -240,19 +265,10 @@ public class CU04Autenticar {
         Optional<String> hash = usuarios.hashDeCredencial(dsl, usuario);
         if (hash.isEmpty()) {
             // Sin credencial guardada tambien se paga el Argon2 (mismo motivo que el usuario inexistente).
-            hasheador.coincide(entrada.credencial(), hashSenuelo());
+            hasheador.coincide(entrada.credencial(), senuelo.hash());
             return false;
         }
         return hasheador.coincide(entrada.credencial(), hash.get());
-    }
-
-    private String hashSenuelo() {
-        String actual = hashSenuelo;
-        if (actual == null) {
-            actual = hasheador.hashear(UUID.randomUUID().toString().toCharArray());
-            hashSenuelo = actual;
-        }
-        return actual;
     }
 
     private ResultadoDeAutenticacion credencialInvalida() {

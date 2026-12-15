@@ -760,7 +760,7 @@
             }
           ]
         },
-        "description": "## RETIRADA (D25) · Resolver la habilitación y el identificador de organizador del usuario autenticado\n\nCU-90 salió del producto (D25, Pablo 2026-12-09): responde 410 AP-CU90-08 sin efecto ni lectura.\n\n| | |\n| --- | --- |\n| **Servicio** | `organizador` |\n| **Operacion** | `consultarHabilitacionPersonal` |\n| **Ruta** | `GET /api/v1/organizadores/usuarios/{usuarioId}/habilitacion` |\n| **Permiso** | `GRUPO_CREAR` |\n| **Respuestas** | `410` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## RETIRADA (D25) · Resolver la habilitación y el identificador de organizador del usuario autenticado\n\nCU-90 salió del producto (D25, Pablo 2026-12-09): responde 410 AP-CU90-08 sin efecto ni lectura.\n\n| | |\n| --- | --- |\n| **Servicio** | `organizador` |\n| **Operacion** | `consultarHabilitacionPersonal` |\n| **Ruta** | `GET /api/v1/organizadores/usuarios/{usuarioId}/habilitacion` |\n| **Permiso** | `ADMIN_PLATAFORMA` |\n| **Respuestas** | `410` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [

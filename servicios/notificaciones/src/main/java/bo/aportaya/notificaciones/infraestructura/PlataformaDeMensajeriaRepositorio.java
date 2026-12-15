@@ -32,6 +32,46 @@ public class PlataformaDeMensajeriaRepositorio {
                         r.get("salud_porcentaje", BigDecimal.class)));
     }
 
+    /**
+     * L11 · A new provider, INACTIVE (out of routing until someone switches it on) and with health 100 (no failures
+     * recorded yet). Empty when the code already exists: the UNIQUE index decides, not a previous SELECT.
+     * {@code costo_por_mensaje} keeps its default: the table has no currency for it (rule 91.1.2).
+     */
+    public Optional<Proveedor> darDeAlta(
+            DSLContext dsl,
+            String codigo,
+            String nombre,
+            String canales,
+            String urlBase,
+            String referenciaCredenciales,
+            int limitePorSegundo,
+            int prioridad) {
+        return Optional.ofNullable(dsl.fetchOne(
+                        """
+                        insert into notificaciones.proveedor_mensajeria
+                               (codigo, nombre, canales_soportados, url_base, referencia_credenciales,
+                                limite_mensajes_por_segundo, prioridad, activo, salud_porcentaje)
+                        values (?, ?, ?, ?, ?, ?, ?, false, 100)
+                        on conflict (codigo) do nothing
+                        returning id, codigo, nombre, canales_soportados, activo, prioridad, salud_porcentaje
+                        """,
+                        codigo,
+                        nombre,
+                        canales,
+                        urlBase,
+                        referenciaCredenciales,
+                        limitePorSegundo,
+                        prioridad))
+                .map(r -> new Proveedor(
+                        r.get("id", UUID.class),
+                        r.get("codigo", String.class),
+                        r.get("nombre", String.class),
+                        r.get("canales_soportados", String.class),
+                        r.get("activo", Boolean.class),
+                        r.get("prioridad", Integer.class),
+                        r.get("salud_porcentaje", BigDecimal.class)));
+    }
+
     public List<EventoDeEntrega> eventos(DSLContext dsl, int limite) {
         return dsl.fetch(
                         """

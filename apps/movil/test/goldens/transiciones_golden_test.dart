@@ -49,6 +49,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await precargarImagenesDeMarca(tester);
 
     await tester.tap(find.text('Ya tengo cuenta'));
     // `pump()` sin duración arranca la transición. Se captura la superficie opaca,

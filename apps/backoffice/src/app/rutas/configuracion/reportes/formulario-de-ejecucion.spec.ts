@@ -108,6 +108,21 @@ describe('FormularioDeEjecucion · CU-58 [UI contra HTTP simulado]', () => {
     expect((f.nativeElement as HTMLElement).querySelector('ap-alerta')).not.toBeNull()
   })
 
+  it('inválido: un fallo de la base no se disfraza de vacío ni de demora; muestra el ID de petición y conserva lo cargado', async () => {
+    const f = montar(CONCILIACION)
+    c(f).poner('fecha', '2026-10-28')
+    c(f).enviar()
+    http.expectOne(URL).flush({ codigo: 'AP-INT-01', mensaje: 'relation "x" does not exist', trazaId: 'traza-sintetica-1' }, { status: 500, statusText: 'x' })
+    await f.whenStable()
+    f.detectChanges()
+    expect(texto(f)).toContain('ID de petición')
+    expect(texto(f)).toContain('traza-sintetica-1')
+    expect(texto(f)).toContain('AP-INT-01')
+    expect(texto(f)).not.toContain('does not exist')
+    expect(texto(f)).not.toContain('filas')
+    expect((f.nativeElement as HTMLElement).querySelector('input')?.value).toBe('2026-10-28')
+  })
+
   it('pantalla: «Ejecutar» solo en los reportes que el permiso de la sesión alcanza; en el resto dice cuál falta', async () => {
     TestBed.inject(Sesion).abrir('t', ['AUDITORIA_LEER'], 'oficial', 'op-1')
     const f = TestBed.createComponent(PantallaDeReportes)

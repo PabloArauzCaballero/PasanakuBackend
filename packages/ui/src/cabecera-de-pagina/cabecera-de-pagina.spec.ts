@@ -11,7 +11,7 @@ import { CabeceraDeSeccion } from '../cabecera-de-seccion/cabecera-de-seccion'
       <button acciones type="button">Exportar</button>
       <button acciones type="button">Nueva</button>
     </ap-cabecera-de-pagina>
-    <ap-cabecera-de-seccion icono="libro" titulo="Ficha de negocio" descripcion="Qué es y quién responde." />
+    <ap-cabecera-de-seccion idTitulo="ficha-negocio" icono="libro" titulo="Ficha de negocio" descripcion="Qué es y quién responde." />
   `,
 })
 class Anfitrion {}
@@ -52,6 +52,7 @@ describe('CabeceraDePagina y CabeceraDeSeccion', () => {
     const el = montar()
     const h2 = el.querySelector('ap-cabecera-de-seccion h2')
     expect(h2?.textContent?.trim()).toBe('Ficha de negocio')
+    expect(h2?.id).toBe('ficha-negocio')
     expect(h2?.querySelector('ap-icono')).not.toBeNull()
     expect(el.querySelector('ap-cabecera-de-seccion p')?.textContent?.trim()).toBe('Qué es y quién responde.')
   })

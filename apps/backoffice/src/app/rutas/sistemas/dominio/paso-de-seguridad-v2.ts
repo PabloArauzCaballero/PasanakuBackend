@@ -1,6 +1,3 @@
-import { HttpClient } from '@angular/common/http'
-import { inject } from '@angular/core'
-import { map, switchMap, throwError, type Observable } from 'rxjs'
 import {
   EntradaDesafioDeStepUpActoEnum as Acto,
   EntradaDesafioDeStepUpAudienciaEnum as Audiencia,
@@ -8,8 +5,6 @@ import {
   EntradaDesafioDeStepUpPropositoEnum,
   type EntradaDesafioDeStepUp,
 } from 'clientes/angular/identidad/model/entradaDesafioDeStepUp'
-import { GATEWAY } from '../../../nucleo/gateway'
-import { contextoIdempotente } from '../../../nucleo/idempotencia.interceptor'
 
 /**
  * Step-up **v2** de un acto de dinero (B-59): la firma de la operadora se ata al acto que firma. El desafío se abre con
@@ -130,27 +125,4 @@ export function cuerpoDelDesafio(a: Atadura): EntradaDesafioV2 {
     monto: a.monto,
     moneda: a.moneda as Moneda,
   }
-}
-
-type SalidaDesafio = { desafioId: string; expiraEn: string }
-type SalidaEvidencia = { evidencia: string; expiraEn: string; jti: string }
-
-/**
- * Abre el desafío atado y presenta el código TOTP; devuelve la evidencia (JWT de un solo uso) que la operación lleva como
- * `evidenciaMfa`. El código no se guarda ni se registra. Una atadura fuera de contrato falla sin tocar la red.
- */
-export function obtenerEvidenciaAtada(http: HttpClient, gateway: string, atadura: Atadura, codigo: string): Observable<string> {
-  const problema = problemaDeAtadura(atadura)
-  if (problema) return throwError(() => new AtaduraInvalida(problema))
-  return http.post<SalidaDesafio>(`${gateway}/sesiones/desafios`, cuerpoDelDesafio(atadura), { context: contextoIdempotente() }).pipe(
-    switchMap((d) => http.post<SalidaEvidencia>(`${gateway}/sesiones/desafios/${d.desafioId}/verificacion`, { factor: { tipo: 'TOTP', valor: codigo } })),
-    map((s) => s.evidencia),
-  )
-}
-
-/** `(atadura, codigo) => evidencia`, listo para inyectar (la vista no importa `HttpClient`). */
-export function pasoDeSeguridadAtado(): (atadura: Atadura, codigo: string) => Observable<string> {
-  const http = inject(HttpClient)
-  const gateway = inject(GATEWAY)
-  return (atadura, codigo) => obtenerEvidenciaAtada(http, gateway, atadura, codigo)
 }

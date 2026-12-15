@@ -1,0 +1,198 @@
+# Catálogo de flujos · comisión de Pasanaku: cotizar → devengar al cobrar el QR → facturar → devolver → cerrar el mes
+# (CU-30, CU-31, CU-32, CU-33, CU-35).
+# Lo valida scripts/validar_flujos.py. Fuentes: tarifas.yaml (operaciones y códigos AP-CU30..35 de la cabecera), el
+# cliente ComisionDePasanakuPorHttp de aportes (pacto contratos/pactos/aportes-tarifas-cotizar-comision.json), el
+# consumidor ConsumidorDeComisionDeOrdenCobradaKafka (pacto aportes-tarifas-comision-cobrada.json), los permisos de
+# ComisionesController, FacturasController y TarifasController, y las pruebas citadas en cada caso.
+# Cruza servicios: aportes pide la cotización por HTTP y avisa el cobro por evento.
+#
+# RN-18 / regla 91.5: NO existe comisión del organizador. La única comisión de este flujo es la de Pasanaku, UN
+# porcentaje sobre la cuota con piso y techo, sin descuentos ni exenciones (D21), que viaja en el mismo QR como línea
+# aparte y nunca se descuenta del pozo. La publicación del tarifario (CU-34), su congelamiento al crear el grupo (ver
+# creacion-y-sorteo-grupo.yaml), los segmentos de precio (CU-36) y los parámetros financieros (CU-132) son otros
+# recorridos del mismo servicio.
+id: tarifas-y-comisiones
+nombre: La comisión de Pasanaku, de la cotización al cierre del mes
+objetivo: >-
+  Que la comisión que se cobra sea exactamente la que la persona vio cotizada desde el tarifario vigente, que se
+  devengue y asiente una sola vez aparte del pozo, que tenga su documento fiscal, que una devolución pase por cuatro
+  ojos sin superar lo cobrado, y que el mes se cierre solo si cuadra contra el mayor.
+dinero: true
+casos_de_uso: [CU-30, CU-31, CU-32, CU-33, CU-35]
+
+hallazgos:
+  - >-
+    aceptarCotizacion (CU-30) existe en el contrato, pero ningún servicio la llama en el camino del QR: aportes solo
+    pide cotizarComision y el devengo valida contra la cotización vigente al momento del pago, no contra una aceptación.
+  - >-
+    La cotización y el devengo admiten otros hechos (las pruebas de CU-30 cotizan ENTREGA_FONDO), pero el único
+    productor cableado hoy es la cuota cobrada por QR (H3.S8.M3).
+
+huecos:
+  - >-
+    Nada dispara emitirFactura al devengar: la factura de cada comisión cobrada la pide una persona con CONTABILIDAD.
+    No hay consumidor ni trabajo programado que la emita (tarifas solo programa CotizacionOficialDiaria).
+  - >-
+    Nada dispara cerrarLiquidacion a fin de mes: el cierre lo pide una persona con CONTABILIDAD, una vez por moneda.
+
+pasos:
+  - id: cotizar-comision
+    actor: SISTEMA   # aportes, al armar la orden de cobro de la cuota (BILLETERA_OPERAR), con circuit breaker y fallo cerrado
+    servicio: tarifas
+    operacion: cotizarComision
+    precondicion: Hay tarifario vigente con el concepto de la comisión; si el importe viene en otra moneda, tipo de cambio oficial BCB válido.
+    exito: devengar-comision   # cotización guardada con su desglose y su vigencia; viaja en el QR como línea aparte
+    errores:
+      - { codigo: AP-CU30-02, http: 422, significa: Sin tarifario publicado no se cobra (R-CON-07), siguiente: FIN }
+      - { codigo: AP-CU30-01, http: 422, significa: No hay concepto para ese hecho, siguiente: FIN }
+      - { codigo: AP-CU30-05, http: 422, significa: Sin tipo de cambio oficial válido; no se inventa, siguiente: FIN }
+    condiciones:
+      - si: tarifas no contesta a aportes
+        siguiente: FIN   # aportes no emite la orden: nunca una comisión inventada ni omitida
+
+  - id: devengar-comision
+    actor: SISTEMA
+    servicio: tarifas
+    disparador: evento   # aportes.comision_de_orden_cobrada · pacto aportes-tarifas-comision-cobrada.json
+    componente: ConsumidorDeComisionDeOrdenCobradaKafka
+    precondicion: La pasarela confirmó el pago de la orden; el evento trae el monto y la moneda de la cotización.
+    exito: emitir-factura   # comisión devengada y cobrada, con su asiento propuesto (lo registra nucleo-financiero)
+    condiciones:
+      - si: El monto o la moneda no coinciden con la cotización, o la cotización no existe
+        siguiente: FIN   # se rechaza sin devengar ni asentar; queda para una persona
+
+  - id: emitir-factura
+    actor: CONTABILIDAD
+    servicio: tarifas
+    operacion: emitirFactura
+    precondicion: Devengo cobrado sin factura; código diario (CUFD) vigente para el punto de venta.
+    exito: cerrar-liquidacion   # VALIDADA en línea, o EMITIDA_OFFLINE bajo evento significativo con su plazo guardado
+    errores:
+      - { codigo: AP-CU32-04, http: 422, significa: Ese devengo ya tiene factura (R-TAR-09) o no existe, siguiente: FIN }
+      - { codigo: AP-CU32-01, http: 422, significa: Sin CUFD vigente no se emite en línea, siguiente: FIN }
+    condiciones:
+      - si: Hay un reclamo procedente o un error de tarifa sobre la comisión cobrada
+        siguiente: solicitar-devolucion
+
+  - id: solicitar-devolucion
+    actor: OPERACIONES   # permiso REVERSO_AUTORIZAR
+    servicio: tarifas
+    operacion: solicitarDevolucionDeComision
+    precondicion: Devengo cobrado; lo pedido más lo ya devuelto no supera lo cobrado; la factura offline ya se envió.
+    exito: autorizar-devolucion   # SOLICITADA, sin nota de crédito ni evento
+    errores:
+      - { codigo: AP-CU33-01, http: 422, significa: Excede lo cobrado contando lo ya devuelto, siguiente: FIN }
+      - { codigo: AP-CU33-02, http: 422, significa: El devengo no está cobrado, siguiente: FIN }
+      - { codigo: AP-CU33-03, http: 422, significa: Falta enviar la factura offline, siguiente: FIN }
+
+  - id: autorizar-devolucion
+    actor: OPERACIONES   # otra persona que quien la solicitó (cuatro ojos, R-TAR-22)
+    servicio: tarifas
+    operacion: autorizarDevolucionDeComision
+    precondicion: Devolución SOLICITADA; quien autoriza no es quien la pidió.
+    exito: cerrar-liquidacion   # EJECUTADA con su nota de crédito; la factura nunca se edita (R-TAR-10)
+    errores:
+      - { codigo: AP-CU33-04, http: 422, significa: Quien solicitó no autoriza, siguiente: FIN }
+      - { codigo: AP-CU33-05, http: 422, significa: No existe o no está SOLICITADA, siguiente: FIN }
+      - { codigo: AP-CU33-01, http: 422, significa: Con otra devolución ya ejecutada se pasaría de lo cobrado, siguiente: FIN }
+
+  - id: cerrar-liquidacion
+    actor: CONTABILIDAD
+    servicio: tarifas
+    operacion: cerrarLiquidacion
+    precondicion: Mes con todos los cierres diarios cuadrados, sin excepciones de conciliación abiertas, en una moneda.
+    exito: FIN   # total cobrado = saldo de la cuenta de ingresos del mayor; repetir devuelve la existente (AP-CU35-04)
+    errores:
+      - { codigo: AP-CU35-01, http: 422, significa: Hay días sin cerrar, siguiente: FIN }
+      - { codigo: AP-CU35-02, http: 422, significa: Quedan excepciones de conciliación abiertas, siguiente: FIN }
+      - { codigo: AP-CU35-03, http: 422, significa: No cuadra contra el mayor; queda un hallazgo abierto, siguiente: FIN }
+      - { codigo: AP-CU35-06, http: 422, significa: El mes trae más de una moneda y el pedido no dice cuál, siguiente: FIN }
+
+casos:
+  validos:
+    - nombre: Cotizar con piso y techo
+      dado: Una base de Bs 6.000 y un concepto de 0,3 % con piso 10 y techo 50
+      entonces: La comisión es 18,00
+      prueba: servicios/tarifas/src/test/java/bo/aportaya/tarifas/CU30Test.java#criterio1
+    - nombre: El cobro del QR devenga aparte del pozo
+      dado: Una orden cobrada con su comisión cotizada
+      entonces: Se devenga contra la cotización vista, se anota el cobro y el asiento propuesto cuadra
+      prueba: servicios/tarifas/src/test/java/bo/aportaya/tarifas/CU31ComisionDeOrdenCobradaTest.java#devengaYAsientaAparte
+    - nombre: Factura en línea
+      dado: Un devengo cobrado
+      entonces: Factura con CUF único y estado VALIDADA
+      prueba: servicios/tarifas/src/test/java/bo/aportaya/tarifas/CU32Test.java#criterio1
+    - nombre: Otra persona autoriza la devolución
+      dado: Una devolución SOLICITADA
+      entonces: Queda EJECUTADA con nota de crédito, evento y dos personas distintas
+      prueba: servicios/tarifas/src/test/java/bo/aportaya/tarifas/CU33CuatroOjosTest.java#otraPersonaAutoriza
+    - nombre: Cerrar el mes cuadrado
+      dado: Un mes con todos los cierres diarios cuadrados
+      entonces: El total cobrado coincide con el saldo de la cuenta de ingresos
+      prueba: servicios/tarifas/src/test/java/bo/aportaya/tarifas/CU35Test.java#criterio1
+  limite:
+    - nombre: Piso de la comisión
+      dado: Una base de Bs 1.000 con el mismo concepto
+      entonces: La comisión es 10,00 por el piso
+      prueba: servicios/tarifas/src/test/java/bo/aportaya/tarifas/CU30Test.java#criterio2
+    - nombre: El evento del cobro llega dos veces
+      dado: El mismo evento, y otro evento sobre la misma orden
+      entonces: Un devengo, un cargo y un asiento
+      prueba: servicios/tarifas/src/test/java/bo/aportaya/tarifas/CU31ComisionDeOrdenCobradaTest.java#unSoloEfectoPorOrden
+    - nombre: Cuota mínima y máxima
+      dado: Cuotas de 0,10 y de 9.999.999,99
+      entonces: Comisión y asiento exactos y cuadrados, sin perder un centavo
+      prueba: servicios/tarifas/src/test/java/bo/aportaya/tarifas/CU31ComisionDeOrdenCobradaBordesTest.java#bordesDeImporte
+    - nombre: Contingencia del servicio de impuestos
+      dado: El servicio fiscal caído
+      entonces: Cada documento queda EMITIDA_OFFLINE con su evento significativo y plazo guardado
+      prueba: servicios/tarifas/src/test/java/bo/aportaya/tarifas/CU32Test.java#criterio2
+    - nombre: Ocho devoluciones a la vez sobre Bs 18
+      dado: Ocho pedidos paralelos de Bs 18 sobre un cobro de Bs 18
+      entonces: Se devuelven Bs 18 en total
+      prueba: servicios/tarifas/src/test/java/bo/aportaya/tarifas/CU33TopeConcurrenteTest.java#porElCasoDeUso
+    - nombre: Cerrar dos veces el mismo mes
+      dado: Una liquidación ya cerrada
+      entonces: Se devuelve la existente y no se duplican asientos
+      prueba: servicios/tarifas/src/test/java/bo/aportaya/tarifas/CU35Test.java#criterio4
+  invalidos:
+    - nombre: Sin tarifario publicado
+      dado: Un tarifario que no está publicado
+      entonces: No se cotiza
+      codigo: AP-CU30-02
+      prueba: servicios/tarifas/src/test/java/bo/aportaya/tarifas/CU30RechazosTest.java#rechazaRCON07
+    - nombre: Tipo de cambio oficial vencido
+      dado: Un importe en dólares sobre un tarifario en bolivianos y la cotización BCB vencida
+      entonces: Se rechaza sin inventar un valor
+      codigo: AP-CU30-05
+      prueba: servicios/tarifas/src/test/java/bo/aportaya/tarifas/CU30TipoDeCambioTest.java#cotizacionVencida
+    - nombre: El evento no coincide con la cotización
+      dado: Un importe distinto, otra moneda o una cotización inexistente
+      entonces: No queda devengo, cargo ni evento consumido
+      resultado: El consumidor rechaza el evento sin escribir nada
+      prueba: servicios/tarifas/src/test/java/bo/aportaya/tarifas/CU31ComisionDeOrdenCobradaBordesTest.java#elEventoNoSeFia
+    - nombre: Dos facturas para un devengo
+      dado: Un devengo ya facturado
+      entonces: Se rechaza el segundo documento fiscal
+      codigo: AP-CU32-04
+      prueba: servicios/tarifas/src/test/java/bo/aportaya/tarifas/CU32Test.java#reintento
+    - nombre: Devolver más de lo cobrado
+      dado: Bs 25 sobre un cobro de Bs 18
+      entonces: Se rechaza
+      codigo: AP-CU33-01
+      prueba: servicios/tarifas/src/test/java/bo/aportaya/tarifas/CU33Test.java#criterio2
+    - nombre: Quien solicitó autoriza
+      dado: Una devolución SOLICITADA
+      entonces: Sigue SOLICITADA sin nota ni evento
+      codigo: AP-CU33-04
+      prueba: servicios/tarifas/src/test/java/bo/aportaya/tarifas/CU33CuatroOjosTest.java#rechazaLaMismaPersona
+    - nombre: El mes no cuadra contra el mayor
+      dado: Una diferencia entre la liquidación y el mayor
+      entonces: El cierre se rechaza y queda un hallazgo abierto
+      codigo: AP-CU35-03
+      prueba: servicios/tarifas/src/test/java/bo/aportaya/tarifas/CU35Test.java#criterio2
+    - nombre: Un día sin cerrar
+      dado: Un mes con un cierre diario faltante
+      entonces: El cierre se rechaza y el mes queda abierto
+      codigo: AP-CU35-01
+      prueba: servicios/tarifas/src/test/java/bo/aportaya/tarifas/CU35Test.java#criterio3

@@ -1,5 +1,12 @@
 .pantalla { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); min-width: 0; }
 .ayuda { margin: 0; color: var(--text-2); font: var(--t-cuerpo-chico); }
+/* El flujo de cuatro ojos se explica arriba, en tres pasos: la pantalla no parece «de solo lectura». */
+.flujo { display: grid; gap: var(--s2); padding: var(--s3) var(--s4); border-radius: var(--r-md); border: var(--borde-fino) solid var(--border); background: var(--surface-2); color: var(--text); font: var(--t-cuerpo-chico); }
+.flujo ol { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s5); margin: 0; padding-left: var(--s5); font-weight: 600; }
+.proponer { display: grid; gap: var(--s1); justify-items: end; max-width: 100%; }
+.proponer .ayuda { text-align: right; }
+.cuatro-ojos.mia { color: var(--text); font-weight: 600; }
+.motivo { display: block; color: var(--text); font-style: italic; overflow-wrap: anywhere; }
 .resumen { margin: 0; font: var(--t-cuerpo-chico); font-weight: 600; color: var(--text-2); }
 h2, h3, p, dl, dd { margin: 0; }
 
@@ -67,6 +74,8 @@ code { font-family: var(--mono); font-size: .92em; color: var(--text); overflow-
 .tabla-historial tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2) var(--s3); padding: var(--s3); border: var(--borde-fino) solid var(--border); border-radius: var(--r-md); }
 .tabla-historial td { display: grid; gap: var(--s1); min-width: 0; font: var(--t-cuerpo-chico); color: var(--text); overflow-wrap: anywhere; }
 .tabla-historial .actor { grid-column: 1 / -1; }
+/* L10: «Aprobada · todavía no rige» no entra en media tarjeta de 390 px; el estado ocupa su fila en angosto. */
+.tabla-historial td:first-child { grid-column: 1 / -1; }
 .tabla-historial td::before { content: attr(data-etiqueta); font: var(--t-etiqueta); letter-spacing: var(--t-etiqueta-track); text-transform: uppercase; color: var(--text-3); }
 .tabla-historial td ap-fecha { color: var(--text); }
 

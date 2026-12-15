@@ -69,7 +69,7 @@ const PESTANAS: Pestana[] = [
               <ap-seccion-contratos-dto [dtoEntrada]="op.dtoEntrada" [dtoSalida]="op.dtoSalida" />
             }
             @case ('decisiones') {
-              <ap-seccion-arbol-decisiones [decisiones]="op.flujo.decisiones" />
+              <ap-seccion-arbol-decisiones [decisiones]="op.decisiones" />
             }
             @case ('payload') {
               <ap-seccion-payload-ejemplo [payloadEntrada]="op.payloadEjemplo" [payloadRespuesta]="op.payloadRespuesta" />
@@ -143,11 +143,14 @@ export class PantallaOperacionDetalle {
   protected readonly itemsFlujo = computed<ClaveValor[]>(() => {
     const op = this.operacion()
     if (!op) return []
+    const f = op.flujo
+    if (!f) return [{ etiqueta: 'Flujo asociado', valor: 'Ninguno: su servicio no tiene un flujo catalogado.' }]
+    const fueraDelGrafo = 'No es un paso del grafo: pertenece al flujo por su servicio.'
     return [
-      { etiqueta: 'Flujo asociado', valor: op.flujo.nombre },
-      { etiqueta: 'Paso en el flujo', valor: op.flujo.paso },
-      { etiqueta: 'Precondición requerida', valor: op.flujo.precondicion },
-      { etiqueta: 'Resultado exitoso', valor: op.flujo.exito },
+      { etiqueta: 'Flujo asociado', valor: f.nombre },
+      { etiqueta: 'Paso en el flujo', valor: f.paso ?? fueraDelGrafo },
+      { etiqueta: 'Precondición requerida', valor: f.precondicion ?? '—' },
+      { etiqueta: 'Siguiente paso si sale bien', valor: f.exito ?? '—' },
     ]
   })
 

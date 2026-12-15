@@ -63,12 +63,14 @@ def main() -> int:
                 revisar_servicio(archivo, servicio_esperado, config, usa_hikari=False)
             continue
 
-        # Un contenedor por cada servicio con descriptor, más el job de esquema y el gateway: el número no se hornea,
+        # Un contenedor por cada servicio con descriptor, más el job de esquema, el gateway y los dos procesos de métricas: el número no se hornea,
         # porque un servicio nuevo (inversiones) lo desfasaba sin que nadie se enterara de qué se esperaba.
-        esperados = len(list((ROOT / "servicios").glob("*/descriptor.yml"))) + 2
-        exigir(len(servicios) == esperados, f"{archivo}: se esperaban {esperados} servicios, hay {len(servicios)}")
+        java = {p.parent.name for p in (ROOT / "servicios").glob("*/descriptor.yml")}
+        esperados = java | {"esquema", "gateway", "otel-collector", "prometheus"}
+        exigir(set(servicios) == esperados,
+               f"{archivo}: faltantes={sorted(esperados - set(servicios))}, inesperados={sorted(set(servicios) - esperados)}")
         for nombre, config in servicios.items():
-            revisar_servicio(archivo, nombre, config, usa_hikari=nombre not in {"esquema", "gateway"})
+            revisar_servicio(archivo, nombre, config, usa_hikari=nombre in java)
 
     if FALLOS:
         print("Límites de Compose inválidos:")

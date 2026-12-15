@@ -40,6 +40,9 @@ final class MapeoDeParametros {
         r.setPropuestoPor(v.propuestoPor());
         // Nulo mientras espera la segunda firma o si se rechazó sin ella (R-TAR-14).
         r.setAprobadoPor(v.aprobadoPor().orElse(null));
+        // Solo en RECHAZADA: quien la rechazo (otra persona) y por que, para que quien propuso sepa que corregir.
+        r.setRechazadoPor(v.rechazadoPor().orElse(null));
+        r.setMotivoRechazo(v.motivoRechazo().orElse(null));
         return r;
     }
 }

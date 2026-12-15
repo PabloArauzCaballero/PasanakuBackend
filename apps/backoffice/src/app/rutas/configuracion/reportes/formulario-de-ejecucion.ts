@@ -1,3 +1,4 @@
+import { CabeceraDeSeccion } from '@aportaya/ui/cabecera-de-seccion/cabecera-de-seccion'
 import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core'
 import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { AreaDeTexto } from '@aportaya/ui/area-de-texto/area-de-texto'
@@ -32,10 +33,10 @@ const FORMATO: Record<string, EntradaReporteFormatoEnum> = {
 @Component({
   selector: 'ap-formulario-de-ejecucion',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, AreaDeTexto, Boton, Campo, ListaDeOpciones],
+  imports: [CabeceraDeSeccion, Alerta, AreaDeTexto, Boton, Campo, ListaDeOpciones],
   template: `
     <section class="tarjeta" [attr.aria-label]="t.ejecutarTitulo(definicion().nombre)">
-      <h2>{{ t.ejecutarTitulo(definicion().nombre) }}</h2>
+      <ap-cabecera-de-seccion [titulo]="t.ejecutarTitulo(definicion().nombre)" />
       @if (salida(); as s) {
         <ap-alerta tono="ok">
           {{ t.resultado(s.estado, s.filasGeneradas) }}
@@ -43,7 +44,13 @@ const FORMATO: Record<string, EntradaReporteFormatoEnum> = {
           @if (s.exportacionId) { <p class="huella">{{ t.exportacion }}: <code>{{ s.exportacionId }}</code></p> }
         </ap-alerta>
       }
-      @if (error(); as e) { <ap-alerta tono="error">{{ e.mensaje }}</ap-alerta> }
+      @if (error(); as e) {
+        <ap-alerta tono="error">
+          {{ e.mensaje }}
+          @if (e.trazaId) { <p class="huella">{{ ID_DE_PETICION }}: <code>{{ e.trazaId }}</code></p> }
+          @if (e.codigo) { <p class="huella">{{ CODIGO }}: <code>{{ e.codigo }}</code></p> }
+        </ap-alerta>
+      }
       <form (submit)="$event.preventDefault(); enviar()" novalidate>
         @for (p of parametros(); track p.nombre) {
           <ap-campo
@@ -70,7 +77,6 @@ const FORMATO: Record<string, EntradaReporteFormatoEnum> = {
   `,
   styles: `
     .tarjeta { display: grid; gap: var(--s3); padding: var(--s5); border: var(--borde-fino) solid var(--border); border-radius: var(--r-lg); background: var(--surface); }
-    h2 { margin: 0; font: var(--t-titulo-3); }
     form { display: grid; gap: var(--s3); }
     .ayuda { margin: 0; color: var(--text-2); }
     .huella { margin: var(--s1) 0 0; overflow-wrap: anywhere; }
@@ -79,6 +85,9 @@ const FORMATO: Record<string, EntradaReporteFormatoEnum> = {
 })
 export class FormularioDeEjecucion {
   protected readonly t = textosConfiguracion.reportes
+  /** Shown with every failed run so support can find it in the logs; the raw backend text never is. */
+  protected readonly ID_DE_PETICION = 'ID de petición'
+  protected readonly CODIGO = 'Código'
   protected readonly maximo = JUSTIFICACION_MAXIMA
   protected readonly formatos = FORMATOS.map((f) => ({ valor: f, texto: f }))
 

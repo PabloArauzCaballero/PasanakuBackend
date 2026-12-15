@@ -1,0 +1,20 @@
+  OK    · 134 casos de uso encontrados
+  OK    · todos con las 13 secciones de la plantilla 
+  OK    · todos con tabla de errores 
+  OK    · códigos de error correlativos 
+  OK    · cada código con su fila y su CU 
+  OK    · ≥3 escenarios Gherkin por caso 
+  OK    · ≥4 flujos alternativos por caso 
+  OK    · "Ver también" recíproco 
+  OK    · 340 entidades en el modelo
+  OK    · toda entidad tiene al menos un caso de uso 
+  OK    · 230 restricciones definidas
+  OK    · toda restricción citada existe 
+  OK    · toda restricción está citada por un caso 
+  OK    · índice de casos completo (sobran [], faltan [])
+  OK    · total_casos: 134 en el frontmatter
+  OK    · índice de skills completo (299 skills)
+  OK    · frontmatter de cada skill coincide con su carpeta
+  OK    · 66 decisiones registradas
+  OK    · toda decisión está en el índice 
+  OK    · toda decisión tiene las 6 secciones obligatorias 

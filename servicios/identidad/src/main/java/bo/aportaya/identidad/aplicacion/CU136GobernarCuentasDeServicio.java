@@ -13,13 +13,11 @@ import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
-import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Arrays;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -108,6 +106,9 @@ public class CU136GobernarCuentasDeServicio {
             return "Rotacion[cuentaId=" + cuentaId + ", credencial=<oculta>]";
         }
     }
+
+    /** A user that can be registered: carries a live SERVICIO_* role and has no governed account yet. */
+    public record Candidata(UUID usuarioId, String codigoPublico, String rolCodigo) {}
 
     public record Revocacion(UUID cuentaId, int asignacionesRevocadas, int sesionesCerradas) {}
 
@@ -240,6 +241,17 @@ public class CU136GobernarCuentasDeServicio {
                 .toList());
     }
 
+    /** Who can be registered: feeds the panel selector so nobody pastes a UUID by hand (L3). */
+    @Transactional(readOnly = true)
+    public List<Candidata> listarCandidatas(ContextoSesion ctx) {
+        OffsetDateTime ahora = ahora();
+        return datos.conContexto(
+                ctx,
+                dsl -> cuentas.candidatas(dsl, ctx.usuarioId(), PREFIJO_DE_SERVICIO, ahora, FILAS_DEL_LISTADO).stream()
+                        .map(f -> new Candidata(f.usuarioId(), f.codigoPublico(), f.rolCodigo()))
+                        .toList());
+    }
+
     // ------------------------------------------------------------------ reglas
 
     private Fila activa(DSLContext dsl, UUID cuentaId) {
@@ -270,22 +282,7 @@ public class CU136GobernarCuentasDeServicio {
             ContextoSesion ctx,
             String motivo,
             Map<String, Object> detalle) {
-        Map<String, Object> carga = new LinkedHashMap<>();
-        carga.put("version", "1");
-        carga.put("actorId", ctx.usuarioId().toString());
-        carga.put("actorRol", ctx.rol());
-        carga.put("origen", "PANEL_ADMIN");
-        carga.put("motivo", motivo);
-        carga.put("ocurridoEn", ahora().toString());
-        carga.putAll(detalle);
-        outbox.emitir(
-                dsl,
-                new EventoDominio(
-                        tipo,
-                        "cuenta_servicio",
-                        agregadoId,
-                        carga,
-                        UUID.fromString(ctx.traza().id())));
+        outbox.emitir(dsl, EventoDeCuentaDeServicio.crear(tipo, agregadoId, ctx, motivo, detalle, ahora()));
     }
 
     private OffsetDateTime ahora() {

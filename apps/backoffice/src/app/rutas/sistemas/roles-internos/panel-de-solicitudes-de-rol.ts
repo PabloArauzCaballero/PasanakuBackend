@@ -45,10 +45,10 @@ const TIPO: Readonly<Record<SolicitudDeRol['tipo'], string>> = { CREAR: 'Crear r
     .panel { display: grid; gap: var(--s3); }
     h2 { margin: 0; font: var(--t-titulo-3); }
     .lista { display: grid; gap: var(--s2); margin: 0; padding: 0; list-style: none; }
-    li { display: flex; flex-wrap: wrap; gap: var(--s3); align-items: center; justify-content: space-between; padding: var(--s3); border: var(--borde-fino) solid var(--borde-tarjeta); border-radius: var(--r-md); background: var(--fondo-tarjeta); }
+    li { display: flex; flex-wrap: wrap; gap: var(--s3); align-items: center; justify-content: space-between; padding: var(--s3); border: var(--borde-fino) solid var(--border); border-radius: var(--r-md); background: var(--surface); box-shadow: var(--sombra-1); }
     .que { display: grid; gap: var(--s1); min-width: 0; }
     .sub { font: var(--t-ayuda); color: var(--text-2); overflow-wrap: anywhere; }
-    code { font-family: var(--f-mono); font: var(--t-ayuda); }
+    code { font: var(--t-ayuda); font-family: var(--mono); }
     .acciones { display: flex; gap: var(--s2); }
   `,
 })

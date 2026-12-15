@@ -1,3 +1,4 @@
+import { CabeceraDeSeccion } from '@aportaya/ui/cabecera-de-seccion/cabecera-de-seccion'
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core'
 import { ChipEstado } from '@aportaya/ui/chip-estado/chip-estado'
 import { EstadoDePantalla } from '@aportaya/ui/estado-de-pantalla/estado-de-pantalla'
@@ -18,10 +19,10 @@ import { repartirGrupos } from './modelo-pantalla-parametros'
 @Component({
   selector: 'ap-grupos-que-afecta',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ChipEstado, EstadoDePantalla, EstadoVacio],
+  imports: [CabeceraDeSeccion, ChipEstado, EstadoDePantalla, EstadoVacio],
   template: `
     <section class="grupos-afectados" aria-labelledby="grupos-afectados-titulo">
-      <h2 id="grupos-afectados-titulo">{{ t.titulo }}</h2>
+      <ap-cabecera-de-seccion idTitulo="grupos-afectados-titulo" [titulo]="t.titulo" />
       <p class="ayuda">{{ t.regla }}</p>
       <ap-estado-de-pantalla [recurso]="grupos" [vacio]="esVacio" [mensajeVacio]="t.vacio" [explicacionVacio]="t.vacioAyuda" [etiquetaDeCarga]="t.cargando" (reintentar)="grupos.reload()">
         <ng-template #plantillaError let-e>
@@ -75,7 +76,6 @@ import { repartirGrupos } from './modelo-pantalla-parametros'
     :host { display: block; min-width: 0; }
     .grupos-afectados { display: grid; gap: var(--s3); min-width: 0; padding: var(--s4); border: var(--borde-fino) solid var(--border); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--sombra-1); }
     h2, h3, p, dl, dd, ul { margin: 0; }
-    h2 { font: var(--t-titulo-2); letter-spacing: var(--t-titulo-2-track); color: var(--text); }
     h3 { font: var(--t-etiqueta); letter-spacing: var(--t-etiqueta-track); text-transform: uppercase; color: var(--text-2); margin-top: var(--s2); }
     .ayuda { color: var(--text-2); font: var(--t-cuerpo-chico); }
     .resumen { font: var(--t-cuerpo-chico); font-weight: 600; color: var(--text-2); }

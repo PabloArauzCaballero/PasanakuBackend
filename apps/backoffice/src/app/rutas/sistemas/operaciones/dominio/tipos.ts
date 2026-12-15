@@ -30,13 +30,14 @@ export type DecisionOperacion = {
   siguiente: string
 }
 
+/** `por-paso`: the operation is a step of the flow graph; `por-servicio`: it only belongs to the flow's service. */
 export type FlujoOperacion = {
   id: string
   nombre: string
-  paso: string
-  precondicion: string
-  exito: string
-  decisiones: DecisionOperacion[]
+  asignacion: 'por-paso' | 'por-servicio'
+  paso: string | null
+  precondicion: string | null
+  exito: string | null
 }
 
 export type OperacionDelSistema = {
@@ -60,7 +61,8 @@ export type OperacionDelSistema = {
   dtoSalida: DTOOperacion | null
   payloadEjemplo: unknown
   payloadRespuesta: unknown
-  flujo: FlujoOperacion
+  decisiones: DecisionOperacion[]
+  flujo: FlujoOperacion | null
 }
 
 export type MetricasOperaciones = {

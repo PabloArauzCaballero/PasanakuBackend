@@ -1,18 +1,26 @@
-import 'package:aportaya_diseno/atomos/marca.dart';
-import 'package:aportaya_diseno/atomos/palabra_de_marca.dart';
+import 'package:aportaya_diseno/atomos/logo_aporteo.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
 
-/// El verde del saldo como banda de entrada, con la marca sobre su sello de acción y la
-/// palabra en claro. Es lo primero que se ve de AportaYa: la misma tarjeta protagonista
-/// de la app, a lo ancho.
+/// El verde del saldo como banda de entrada, con el logo de Aporteo (arcos, palabra y
+/// lema) encima. Es lo primero que se ve de la app: la misma tarjeta protagonista, a lo
+/// ancho.
 class BandaDeMarca extends StatelessWidget {
   const BandaDeMarca({super.key, required this.t});
   final Tokens t;
 
+  static const _altoCompacto = 800.0;
+  static const _anchoCompacto = 144.0;
+  static const _anchoAmplio = 200.0;
+
   @override
   Widget build(BuildContext context) {
     final arriba = MediaQuery.paddingOf(context).top;
+    // En un teléfono bajo el logo grande empuja las garantías debajo de los botones
+    // (h8_portada_mfa_oscuro_test, 360×740 con texto al 130 %): ahí se achica.
+    final anchoDelLogo = MediaQuery.sizeOf(context).height < _altoCompacto
+        ? _anchoCompacto
+        : _anchoAmplio;
     const redondeo = BorderRadius.vertical(bottom: Radius.circular(Radios.xxl));
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -42,25 +50,7 @@ class BandaDeMarca extends StatelessWidget {
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: Espacio.s7 + Espacio.s4,
-                height: Espacio.s7 + Espacio.s4,
-                decoration: BoxDecoration(
-                  color: t.accent,
-                  borderRadius: BorderRadius.circular(Radios.xl),
-                  boxShadow: [t.sombra3],
-                ),
-                child: Center(
-                  child: Marca(
-                    tamano: Espacio.s7 + Espacio.s2,
-                    colorDelTrazo: t.accentInk,
-                  ),
-                ),
-              ),
-              const SizedBox(height: Espacio.s3),
-              PalabraDeMarca(ancho: 148, color: t.heroTexto),
-            ],
+            children: [LogoAporteo(ancho: anchoDelLogo)],
           ),
         ),
       ),

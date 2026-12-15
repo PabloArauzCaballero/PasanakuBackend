@@ -223,11 +223,15 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/09_auditoria_reportes/definicion_indicador.sql
 \ir 10_tablas/09_auditoria_reportes/indicador_kpi.sql
 \ir 10_tablas/09_auditoria_reportes/umbral_operativo.sql
+\ir 10_tablas/09_auditoria_reportes/catalogo_operativo.sql
+\ir 10_tablas/09_auditoria_reportes/elemento_catalogo_operativo.sql
 \ir 10_tablas/09_auditoria_reportes/solicitud_datos_personales.sql
 \ir 10_tablas/09_auditoria_reportes/proceso_anonimizacion.sql
 \ir 10_tablas/09_auditoria_reportes/ticket_soporte.sql
 \ir 10_tablas/09_auditoria_reportes/incidente_operativo.sql
 \ir 10_tablas/09_auditoria_reportes/disponibilidad_servicio_dia.sql
+\ir 10_tablas/09_auditoria_reportes/despliegue_registrado.sql
+\ir 10_tablas/09_auditoria_reportes/respaldo_registrado.sql
 --    módulo 10 — Billetera, Custodia y Dinero Electrónico
 \ir 10_tablas/10_billetera_custodia/politica_billetera.sql
 \ir 10_tablas/10_billetera_custodia/cuenta_billetera.sql

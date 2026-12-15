@@ -19,6 +19,17 @@ CREATE INDEX IF NOT EXISTS ix_version_plantilla_plantilla_id
 CREATE UNIQUE INDEX IF NOT EXISTS uq_version_plantilla_plantilla_id_idioma_version
   ON notificaciones.version_plantilla (plantilla_id, idioma, version);
 
+DO $nnd$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
+              JOIN pg_namespace n ON n.oid = c.relnamespace
+             WHERE n.nspname = 'notificaciones' AND c.relname = 'uq_version_plantilla_clave_idempotencia'
+               AND i.indnullsnotdistinct) THEN
+    DROP INDEX notificaciones.uq_version_plantilla_clave_idempotencia;
+  END IF;
+END $nnd$;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_version_plantilla_clave_idempotencia
+  ON notificaciones.version_plantilla (clave_idempotencia);
+
 CREATE UNIQUE INDEX IF NOT EXISTS uq_proveedor_mensajeria_codigo
   ON notificaciones.proveedor_mensajeria (codigo);
 

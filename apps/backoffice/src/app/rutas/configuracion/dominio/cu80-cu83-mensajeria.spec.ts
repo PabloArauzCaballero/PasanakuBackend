@@ -2,7 +2,8 @@ import { HttpClient, provideHttpClient } from '@angular/common/http'
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing'
 import { TestBed } from '@angular/core/testing'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { cargarEnvios, cargarPlantillas } from './cu80-cu83-mensajeria'
+import { firstValueFrom } from 'rxjs'
+import { aprobarVersion, cargarEnvios, cargarPlantillas, consultarEstado, consultarVersion, proponerPlantilla, proponerVersion, rechazarVersion } from './cu80-cu83-mensajeria'
 
 const GW = 'http://gw/api/v1'
 const pedido = (pagina: number) => ({ pagina, tamano: 10, orden: null, filtros: {} })
@@ -38,5 +39,35 @@ describe('mensajería · listarPlantillas y listarEnvios por cursor (antesDe, an
     const promesa = cargarEnvios(cliente, GW)(pedido(1))
     http.expectOne(`${GW}/notificaciones/envios?limite=10`).flush({ codigo: 'AP-SEG-01' }, { status: 403, statusText: 'Forbidden' })
     await expect(promesa).rejects.toMatchObject({ status: 403 })
+  })
+
+  it('correcto (L11): estado, detalle de versión y las cuatro escrituras van a sus rutas del contrato', async () => {
+    const estado = consultarEstado(cliente, GW)
+    http.expectOne(`${GW}/notificaciones/estado`).flush({ despachoHabilitado: false, canales: [] })
+    expect(await estado).toEqual({ despachoHabilitado: false, canales: [] })
+    const version = consultarVersion(cliente, GW, 'v/1')
+    http.expectOne(`${GW}/notificaciones/plantillas/versiones/v%2F1`).flush({ versionId: 'v/1' })
+    await version
+    const cuerpoVersion = { idioma: 'es', cuerpo: 'x', variables: [] }
+    const propuestas = [
+      firstValueFrom(proponerPlantilla(cliente, GW, { codigo: 'AVISO', evento: 'E', canal: 'SMS', descripcion: 'd', categoriaProveedor: 'UTILITY', version: cuerpoVersion } as never)),
+      firstValueFrom(proponerVersion(cliente, GW, 'p-1', cuerpoVersion as never)),
+      firstValueFrom(aprobarVersion(cliente, GW, 'v-1')),
+      firstValueFrom(rechazarVersion(cliente, GW, 'v-1', 'motivo')),
+    ]
+    for (const [url, cuerpo] of [[`${GW}/notificaciones/plantillas`, undefined], [`${GW}/notificaciones/plantillas/p-1/versiones`, cuerpoVersion], [`${GW}/notificaciones/plantillas/versiones/v-1/aprobacion`, null], [`${GW}/notificaciones/plantillas/versiones/v-1/rechazo`, { motivo: 'motivo' }]] as const) {
+      const req = http.expectOne(url)
+      expect(req.request.method).toBe('POST')
+      if (cuerpo !== undefined) expect(req.request.body).toEqual(cuerpo)
+      req.flush({})
+    }
+    await Promise.all(propuestas)
+    http.verify()
+  })
+
+  it('inválido (L11): un 409 de aprobación rechaza con el error HTTP', async () => {
+    const promesa = firstValueFrom(aprobarVersion(cliente, GW, 'v-1'))
+    http.expectOne(`${GW}/notificaciones/plantillas/versiones/v-1/aprobacion`).flush({ codigo: 'AP-CU80-10' }, { status: 409, statusText: 'Conflict' })
+    await expect(promesa).rejects.toMatchObject({ status: 409 })
   })
 })

@@ -1516,6 +1516,19 @@ ALTER TABLE version_parametro
   ADD CONSTRAINT ck_version_parametro_aprobada_completa CHECK (
       estado <> 'APROBADA' OR (aprobado_por IS NOT NULL AND aprobado_en IS NOT NULL)
   );
+-- 2026-12-12 · L10: el rechazo también es de otra persona, y lleva quién, cuándo y por qué
+ALTER TABLE version_parametro DROP CONSTRAINT IF EXISTS ck_version_parametro_rechazo_cuatro_ojos;
+ALTER TABLE version_parametro
+  ADD CONSTRAINT ck_version_parametro_rechazo_cuatro_ojos CHECK (
+      rechazado_por IS NULL OR rechazado_por <> propuesto_por
+  );
+ALTER TABLE version_parametro DROP CONSTRAINT IF EXISTS ck_version_parametro_rechazada_completa;
+ALTER TABLE version_parametro
+  ADD CONSTRAINT ck_version_parametro_rechazada_completa CHECK (
+      estado <> 'RECHAZADA'
+      OR (rechazado_por IS NOT NULL AND rechazado_en IS NOT NULL AND motivo_rechazo IS NOT NULL
+          AND char_length(btrim(motivo_rechazo)) BETWEEN 10 AND 500)
+  );
 
 -- R-TAR-15 · valor no negativo; moneda solo para montos; nivel solo si el parámetro es por nivel;
 --            sin unidad decidida (DECISION_REQUIRED) no se aprueba
@@ -2652,12 +2665,23 @@ BEGIN
            AND r.ambito = 'GLOBAL') THEN
     RETURN NEW;
   END IF;
+  -- D39 (supuesto a confirmar con Pablo): SOLO en TEST el operador puede abrir sesión con el código de su correo
+  -- verificado. La excepción exige las DOS cosas: que la transacción la declare (`set_config(..., true)`, que solo
+  -- hace CU04Autenticar con el interruptor IDENTIDAD_FACTOR_CORREO_OPERADOR encendido y perfil de prueba) y que el
+  -- correo tenga un token VERIFICACION_CORREO consumido. Sin la declaración —producción— rige el TOTP de siempre.
   IF NOT EXISTS (
         SELECT 1 FROM factor_mfa f
          WHERE f.usuario_id = NEW.usuario_id
            AND f.tipo = 'TOTP'
            AND f.activo
-           AND f.confirmado_en IS NOT NULL) THEN
+           AND f.confirmado_en IS NOT NULL)
+     AND NOT (
+        COALESCE(current_setting('aportaya.factor_correo_operador', true), '') = 'si'
+        AND EXISTS (
+              SELECT 1 FROM token_verificacion t
+               WHERE t.usuario_id = NEW.usuario_id
+                 AND t.proposito = 'VERIFICACION_CORREO'
+                 AND t.estado = 'CONSUMIDO')) THEN
     RAISE EXCEPTION
       'R-SEG-10: el usuario % tiene rol operativo y no tiene segundo factor TOTP confirmado; no se abre sesión',
       NEW.usuario_id;

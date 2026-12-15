@@ -1,0 +1,2 @@
+sin_capturas: OK — ninguna captura nueva respecto de merge-base(HEAD, origin/dev) = 6ea246d1732d69e1e604e85c26be25413882c420.
+exit=0

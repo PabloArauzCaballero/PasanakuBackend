@@ -52,6 +52,9 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class CU58EjecutarReporte {
 
+    /** SQLSTATE 57014 {@code query_canceled}: what the statement timeout raises, and only that. */
+    private static final String CONSULTA_CANCELADA = "57014";
+
     /** El estado terminal exitoso, tal como lo nombra {@code ck_ejecucion_reporte_estado}. */
     private static final String COMPLETADA = "COMPLETADA";
 
@@ -138,8 +141,18 @@ public class CU58EjecutarReporte {
 
             EjecutorDeConsulta.Resultado resultado;
             try {
-                resultado = ejecutor.correr(dsl, definicion.consultaBase(), entrada.parametros());
-            } catch (org.jooq.exception.DataAccessException seCorto) {
+                resultado =
+                        ejecutor.correr(dsl, definicion.consultaBase(), definicion.esperados(), entrada.parametros());
+            } catch (org.jooq.exception.DataAccessException fallo) {
+                if (!CONSULTA_CANCELADA.equals(fallo.sqlState())) {
+                    // Not a timeout: a missing grant (42501), a table the role cannot see (42P01), a
+                    // stale column (42703). Reporting it as "took too long" hid exactly this for
+                    // months. The attempt is recorded with its SQLSTATE (never the driver message,
+                    // which can carry data) and the failure goes to the common handler, which answers
+                    // with a stable code and the trazaId the screen shows.
+                    anotarElRechazo(entrada, ctx, definicion, "ERROR_DE_CONSULTA sqlstate=" + fallo.sqlState(), ahora);
+                    throw fallo;
+                }
                 // AP-CU58-04. Tambien aparte, y por una razon mas dura que la anterior:
                 // una consulta cortada por tiempo deja la transaccion ABORTADA, y en una
                 // transaccion abortada PostgreSQL no acepta ni un INSERT. El rastro del
