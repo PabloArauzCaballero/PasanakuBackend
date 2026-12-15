@@ -16,7 +16,7 @@ dependencies {
     // rebase, la version vive aca literal — MISMA version (3.4.1) que el
     // catalogo del micro-PR, para que el rebase no cambie nada mas que esta
     // linea por "implementation(plugin(libs.plugins.cyclonedx))".
-    implementation("org.cyclonedx.bom:org.cyclonedx.bom.gradle.plugin:3.4.1")
+    implementation("org.cyclonedx.bom:org.cyclonedx.bom.gradle.plugin:3.6.1")
     implementation(libs.codegen.jooq)
     implementation(libs.driver.postgresql)
     implementation(plugin(libs.plugins.pitest))
