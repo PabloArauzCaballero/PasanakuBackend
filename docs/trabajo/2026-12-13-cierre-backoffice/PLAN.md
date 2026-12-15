@@ -79,3 +79,5 @@ DoD: reporte versionado y resultados enlazados.
 - Se extraen la credencial señuelo y la composición de eventos de CU-136 a piezas propias, conservando el comportamiento. Ambos organismos quedan en 291 líneas y testBarrido pasa.
 - Se prepararon en Coolify TEST URL_BACKOFFICE, NOTIFICACIONES_CORREO_PROVEEDOR=gmail_api, NOTIFICACIONES_DESPACHO_HABILITADO=true y el secreto HMAC (generado solo en servidor). Todavía no se desplegó.
 - Pruebas browser: se actualizan selectores al origen explícito del código (correo/autenticador) y se agrega recorrido completo de triple factor con seis capturas.
+
+- Se incluyen los dos pendientes de seguridad expresos del traspaso L2: tasa de `/sesion` y registro/límite de intentos en rotación TOTP. Misma política del ingreso, sin nuevos umbrales de negocio. DoD: generador 39/39; identidad 260 unitarios, 227 web y 9 integraciones PostgreSQL; incorporación al conjunto y CI final.

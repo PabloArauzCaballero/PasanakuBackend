@@ -19,7 +19,6 @@ import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
-import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.util.Map;
 import java.util.Optional;
@@ -41,9 +40,6 @@ import org.springframework.transaction.annotation.Transactional;
  */
 @Service
 public class CU04Autenticar {
-
-    /** Ventana en la que se cuentan los fallidos consecutivos. */
-    private static final Duration VENTANA_DE_INTENTOS = Duration.ofMinutes(15);
 
     private static final String FACTOR_CORREO = "CORREO";
 
@@ -122,7 +118,8 @@ public class CU04Autenticar {
         }
 
         if (!credencialCorrecta(dsl, usuario, entrada)) {
-            int fallidos = accesos.fallidosConsecutivos(dsl, usuario, ahora.minus(VENTANA_DE_INTENTOS));
+            int fallidos =
+                    accesos.fallidosConsecutivos(dsl, usuario, ahora.minus(PoliticaDeIntentos.VENTANA_DE_CONTEO));
             if (politica.debeBloquear(fallidos)) {
                 accesos.bloquear(dsl, usuario, politica.duracionDelBloqueo(), ahora);
                 outbox.emitir(dsl, evento("identidad.acceso_bloqueado", usuario, entrada));
@@ -186,7 +183,8 @@ public class CU04Autenticar {
                 boolean pideFactor = resultado.requiereFactorAdicional();
                 if (!pideFactor && entrada.codigoCorreo().isPresent()) {
                     accesos.cerrarIntento(dsl, intentoId, false, "TOKEN_VENCIDO");
-                    int fallidos = accesos.fallidosConsecutivos(dsl, usuario, ahora.minus(VENTANA_DE_INTENTOS));
+                    int fallidos = accesos.fallidosConsecutivos(
+                            dsl, usuario, ahora.minus(PoliticaDeIntentos.VENTANA_DE_CONTEO));
                     if (politica.debeBloquear(fallidos)) {
                         accesos.bloquear(dsl, usuario, politica.duracionDelBloqueo(), ahora);
                         outbox.emitir(dsl, evento("identidad.acceso_bloqueado", usuario, entrada));

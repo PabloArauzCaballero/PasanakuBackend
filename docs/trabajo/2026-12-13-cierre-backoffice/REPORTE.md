@@ -49,3 +49,15 @@
 - FirmaYaConfirmadaDePrueba declara y reemplaza ambas entradas únicamente para escenarios que parten de una firma ya confirmada. Las pruebas CU28AnulacionStepUpTest y demás verificaciones con JWT real conservan su validador real.
 - Se añade una prueba del guard real: sin MFA admite justo antes del corte y rechaza en el instante exacto y después (AP-CU28-19). Los cuatro unitarios de TopeDeConvivenciaTest y testBarrido pasan. No se modifica el corte ni código de producción.
 - integrationTest del CI usa --continue para recoger fallos de los demás módulos en una misma corrida; cualquier fallo sigue haciendo fallar el gate.
+
+## Huecos de seguridad de L2
+- `/sesion` incorpora el límite Redis por IP ya usado en rutas sensibles: protege también MFA y refresco. Tres configuraciones de Kong regeneradas; 39/39 pruebas del generador pasan.
+- La rotación TOTP conserva cada intento en una transacción propia, serializa por usuario, aplica la misma ventana/política de bloqueo del ingreso y emite el evento de bloqueo en el outbox. Un rechazo exterior no borra el intento.
+- La petición HTTP aporta IP y agente reales; la huella solo se registra si estaba en el contexto firmado. Las llamadas de pruebas sin HTTP usan metadatos explícitamente ausentes.
+- Regresión local después de estos cambios: 260 unitarios, 227 web, 9 integraciones PostgreSQL dirigidas (rotación y triple factor), sin fallos ni omisiones. testBarrido, seguridad, criterios y catálogo de servicios pasan.
+- Se publica este avance en el PR #960, que incluye todo el PR #956 y conserva sus commits, para dejar terminar la corrida completa de 36b769be59 con --continue y reunir sus resultados.
+
+## Resultado de la corrida completa y fixtura de triple factor
+- El frontend de 36b769be59 completa satisfactoriamente compilación, pruebas, accesibilidad y E2E del backoffice. La integración con --continue recorre todos los módulos y solo informa cuatro fallos, todos en la preparación de CU04TripleFactorTest.
+- La base efímera crea el esquema sin semillas operativas; la prueba suponía que SUPER_ADMIN ya existía. Su preparación ahora inserta explícitamente ese rol GLOBAL de sistema si falta y reutiliza el existente si las semillas están cargadas. Se conserva el repositorio real, PostgreSQL y la comprobación de los tres factores; no cambia código de producción.
+- Pendientes: validar esta corrección en CI, fusionar #960, promover a TEST y verificar los recorridos contra el despliegue real. No se declara entrega completa.

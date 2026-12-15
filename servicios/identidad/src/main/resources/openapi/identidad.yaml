@@ -288,6 +288,8 @@ paths:
         valiendo hasta que el nuevo se confirma en `confirmarEnrolamientoTotp`; ahi el
         anterior se desactiva en la misma transaccion. Mientras corre el enfriamiento de
         una reinscripcion asistida (ADR-038 §5) se rechaza con AP-CU04-11.
+        Cada codigo incorrecto se conserva aunque la rotacion revierta y aplica la
+        politica de intentos y bloqueo del ingreso. Una cuenta bloqueada no rota su factor.
       requestBody:
         required: true
         content:
@@ -306,7 +308,7 @@ paths:
         '401': { $ref: '#/components/responses/NoAutenticado' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
           # AP-CU04-04 CODIGO_INVALIDO · AP-CU04-06 FACTOR_NO_ENROLADO
-          # AP-CU04-11 FACTOR_EN_ENFRIAMIENTO
+          # AP-CU04-11 FACTOR_EN_ENFRIAMIENTO · AP-CU04-02 CUENTA_BLOQUEADA · AP-CU04-05 DEMASIADOS_INTENTOS
 
   /sesion/factores/totp/{factorId}/confirmacion:
     post:

@@ -4,10 +4,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.identidad.aplicacion.EnrolarTotp;
+import bo.aportaya.identidad.aplicacion.IntentosDeRotacionTotp;
 import bo.aportaya.identidad.aplicacion.RotarTotp;
 import bo.aportaya.identidad.infraestructura.AccesoRepositorio;
 import bo.aportaya.identidad.infraestructura.FactorTotpRepositorio;
 import bo.aportaya.identidad.infraestructura.LlavesDeFactor;
+import bo.aportaya.identidad.infraestructura.UsuarioRepositorio;
 import bo.aportaya.identidad.infraestructura.VerificadorTotp;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -47,7 +49,16 @@ class CU04RotacionTotpTest extends BaseDeCU04 {
                 datos,
                 factores,
                 new AccesoRepositorio(),
-                verificador,
+                new IntentosDeRotacionTotp(
+                        datos,
+                        new AccesoRepositorio(),
+                        new UsuarioRepositorio(),
+                        verificador,
+                        Reloj.delSistema(),
+                        new Outbox("identidad"),
+                        transaccion.getTransactionManager(),
+                        5,
+                        Duration.ofMinutes(30)),
                 enrolar,
                 Reloj.delSistema(),
                 Duration.ofHours(24));
@@ -131,6 +142,43 @@ class CU04RotacionTotpTest extends BaseDeCU04 {
                 .extracting(e -> ((ErrorDeNegocio) e).codigo().valor())
                 .isEqualTo("AP-CU04-11");
         assertThat(factoresDe(usuario)).isEqualTo(antes);
+    }
+
+    @Test
+    @DisplayName(
+            "Dado un TOTP confirmado · Cuando cinco rotaciones presentan códigos incorrectos y revierten · Entonces los intentos persisten y la cuenta queda bloqueada sin crear factores")
+    void fallosPersistenAunqueLaRotacionRevierte() {
+        UUID usuario = participanteConCredencial(telefonoUnico());
+        String semilla = enrolarYConfirmar(usuario);
+        int antes = factoresDe(usuario);
+        for (int i = 0; i < 5; i++) {
+            String incorrecto = codigoIncorrecto(semilla);
+            assertThatThrownBy(() -> transaccion.execute(e -> rotar.iniciar(incorrecto, ctx(usuario))))
+                    .isInstanceOf(ErrorDeNegocio.class);
+        }
+        assertThat(tieneBloqueoVigente(usuario)).isTrue();
+        assertThat(factoresDe(usuario)).isEqualTo(antes);
+        assertThat(dsl.fetchValue(
+                        "SELECT count(*)::int FROM identidad.intento_autenticacion WHERE usuario_id=? AND identificador_usado='ROTACION_TOTP'",
+                        usuario))
+                .isEqualTo(5);
+        assertThatThrownBy(() ->
+                        transaccion.execute(e -> rotar.iniciar(CodigoTotp.de(semilla, Instant.now()), ctx(usuario))))
+                .isInstanceOf(ErrorDeNegocio.class)
+                .extracting(e -> ((ErrorDeNegocio) e).codigo().valor())
+                .isEqualTo("AP-CU04-02");
+    }
+
+    private static String codigoIncorrecto(String semilla) {
+        var ahora = Instant.now();
+        var vigentes = java.util.stream.LongStream.rangeClosed(-1, 1)
+                .mapToObj(paso -> CodigoTotp.de(semilla, ahora.plusSeconds(paso * 30)))
+                .toList();
+        for (int n = 0; n < 10; n++) {
+            String candidato = "%06d".formatted(n);
+            if (!vigentes.contains(candidato)) return candidato;
+        }
+        throw new AssertionError("No se encontró código incorrecto de prueba");
     }
 
     private String enrolarYConfirmar(UUID usuario) {
