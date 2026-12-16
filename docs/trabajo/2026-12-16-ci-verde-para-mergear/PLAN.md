@@ -22,14 +22,14 @@
 ## H1 — #960 en verde
 **CA:** Dado el ultimo commit de #960, cuando corre CI, entonces ningun check falla por Docker Hub, OSV ni AMBITO.
 **DoD:** check-runs del commit pegados en `evidencia/`.
-**Estado:** EN CURSO
+**Estado:** HECHO
 
 ### H1.S1 — Imagenes sin Docker Hub anonimo
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H1.S1.M1 | `services.image` y `docker run` de ci.yml y boveda-y-esquema.yml apuntan a `mirror.gcr.io/library/...` | ningun `image:` ni `docker run` de workflows nombra una imagen de Docker Hub sin registro | `grep -nE "image: (postgres|confluentinc)|docker run.* kong:" .github/workflows/*.yml` → vacio; YAML parsea | HECHO (evidencia/H1.S1-imagenes.txt) |
 | H1.S1.M2 | `TESTCONTAINERS_HUB_IMAGE_NAME_PREFIX: mirror.gcr.io/` en el env global de ci.yml | la variable existe en el env del workflow | `python3 -c yaml.safe_load(...)['env']` la muestra | HECHO (evidencia/H1.S1-imagenes.txt) |
-| H1.S1.M3 | `despliegue/Dockerfile` recibe `ARG REGISTRO=docker.io` y CI pasa `--build-arg REGISTRO=mirror.gcr.io` | build local con `REGISTRO=mirror.gcr.io` resuelve las dos bases por el mismo digest | `docker buildx build --check` / `docker pull mirror.gcr.io/library/eclipse-temurin@sha256:...` OK | A MEDIAS: digests confirmados en el espejo; el docker build no se pudo correr aca (sin daemon), lo ejercita CI |
+| H1.S1.M3 | `despliegue/Dockerfile` recibe `ARG REGISTRO=docker.io` y CI pasa `--build-arg REGISTRO=mirror.gcr.io` | build local con `REGISTRO=mirror.gcr.io` resuelve las dos bases por el mismo digest | `docker buildx build --check` / `docker pull mirror.gcr.io/library/eclipse-temurin@sha256:...` OK | HECHO (CI: «bootJar y docker build» success en c7b05dd01; evidencia/H1.S4.M1-ci.txt) |
 
 ### H1.S2 — Dependencias vulnerables
 | ID | Microtarea | CA | DoD | Estado |
@@ -47,14 +47,14 @@
 ### H1.S4 — CI real
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H1.S4.M1 | push y CI de #960 | todos los checks requeridos success | check-runs pegados | EN CURSO: push hecho, esperando CI |
+| H1.S4.M1 | push y CI de #960 | todos los checks requeridos success | check-runs pegados | HECHO (evidencia/H1.S4.M1-ci.txt: 15 success, 2 skipped, 0 failure) |
 
 ## H2 — PRs que dependen de #960 y del resto
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | #961 (→test) re-sincronizado con #960 | #961 contiene el HEAD de #960 sin conflictos | `git merge-base --is-ancestor` exit 0 | TODO |
-| H2.S1.M2 | diagnostico de los rojos de main (dependabot #957–#959, #962) | causa por check registrada | logs citados en evidencia | TODO |
-| H2.S1.M3 | diagnostico de los rojos de frontend dev (dependabot #64, #67, #70, #71) | causa por check registrada | logs citados en evidencia | TODO |
+| H2.S1.M1 | #961 (→test) re-sincronizado con #960 | #961 contiene el HEAD de #960 sin conflictos | `git merge-base --is-ancestor` exit 0 | HECHO (evidencia/H2.S1.M1-961.txt; su CI corre aparte) |
+| H2.S1.M2 | diagnostico de los rojos de main (dependabot #957–#959, #962) | causa por check registrada | logs citados en evidencia | HECHO (evidencia/H2.S1.M2-main.txt: main viejo; se destraba con la promocion dev->test->main) |
+| H2.S1.M3 | diagnostico de los rojos de frontend dev (dependabot #64, #67, #70, #71) | causa por check registrada | logs citados en evidencia | HECHO (evidencia/H2.S1.M3-frontend.txt: Actions no arranca por facturacion; lo destraba Pablo) |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigacion |

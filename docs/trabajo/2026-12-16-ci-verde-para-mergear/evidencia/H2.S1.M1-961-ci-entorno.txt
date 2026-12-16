@@ -1,0 +1,8 @@
+# #961 (3e7963f9b) — «Los cinco corredores», job 153880175923, paso «13 · test»
+$ gh api .../actions/jobs/153880175923/logs | grep -A3 "Downloading https://services.gradle.org"
+Downloading https://services.gradle.org/distributions/gradle-9.7.1-bin.zip
+
+Attempt 1/1 failed. Reason: Downloading from https://services.gradle.org/distributions/gradle-9.7.1-bin.zip failed: timeout (10000ms)
+##[error]Exception in thread "main" java.io.IOException: Downloading from https://services.gradle.org/distributions/gradle-9.7.1-bin.zip failed: timeout (10000ms)
+	at org.gradle.wrapper.Download.download(SourceFile:1)
+Clase: ENVIRONMENT. El wrapper no pudo bajar Gradle (timeout de red del runner) y ningun test llego a correr. El mismo arbol (diff vacio con #960) paso los cinco corredores en c7b05dd01. Accion: rerun-failed-jobs una vez terminado el run.

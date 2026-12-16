@@ -1,0 +1,7 @@
+$ git merge --no-ff codex/backoffice-seguridad-rotacion-20261215  (sobre origin/codex/backoffice-promocion-test-20261215)
+merge limpio, sin conflictos
+$ git diff --stat codex/backoffice-seguridad-rotacion-20261215 HEAD
+(vacio: el arbol de #961 es identico al de #960)
+$ git merge-base --is-ancestor codex/backoffice-seguridad-rotacion-20261215 HEAD
+ancestor-ok
+$ git push origin HEAD:codex/backoffice-promocion-test-20261215  -> 3e7963f9b
