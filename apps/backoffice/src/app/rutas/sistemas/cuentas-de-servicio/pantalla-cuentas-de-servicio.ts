@@ -2,14 +2,12 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { Boton } from '@aportaya/ui/boton/boton'
 import { CabeceraDePagina } from '@aportaya/ui/cabecera-de-pagina/cabecera-de-pagina'
-import { Campo } from '@aportaya/ui/campo/campo'
 import { ChipEstado } from '@aportaya/ui/chip-estado/chip-estado'
 import { CodigoCopiable } from '@aportaya/ui/codigo-copiable/codigo-copiable'
 import { EstadoDePantalla } from '@aportaya/ui/estado-de-pantalla/estado-de-pantalla'
 import { Fecha } from '@aportaya/ui/fecha/fecha'
 import { TablaDeDatos, type Columna } from '@aportaya/ui/tabla-de-datos/tabla-de-datos'
 import { ExplicadorDeVista } from '../../../nucleo/explicador-de-vista'
-import type { ErrorDeGobierno } from '../dominio/errores-de-gobierno'
 import {
   accionesDeCuentasDeServicio,
   cuentasDeServicio,
@@ -17,6 +15,7 @@ import {
   type SalidaDeRotacion,
 } from '../dominio/gobierno-de-roles'
 import { DialogoDeActo } from '../compartido/dialogo-de-acto'
+import { RegistroDeCuentaDeServicio } from './registro-de-cuenta-de-servicio'
 
 const PROPOSITO = 'Las identidades con las que un servicio le habla a otro: quién las registró, cuándo vencen, cuándo cambió su clave, y rotarlas o revocarlas con segundo factor.'
 
@@ -27,7 +26,7 @@ const PROPOSITO = 'Las identidades con las que un servicio le habla a otro: qui�
 @Component({
   selector: 'ap-pantalla-cuentas-de-servicio',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, Boton, CabeceraDePagina, Campo, ChipEstado, CodigoCopiable, DialogoDeActo, EstadoDePantalla, Fecha, TablaDeDatos],
+  imports: [Alerta, Boton, CabeceraDePagina, ChipEstado, CodigoCopiable, DialogoDeActo, EstadoDePantalla, Fecha, RegistroDeCuentaDeServicio, TablaDeDatos],
   template: `
     <section class="pantalla">
       <ap-cabecera-de-pagina eyebrow="Sistemas · Personal y accesos" titulo="Cuentas de servicio" [descripcion]="proposito">
@@ -67,13 +66,7 @@ const PROPOSITO = 'Las identidades con las que un servicio le habla a otro: qui�
       </ap-estado-de-pantalla>
 
       @if (registrando()) {
-        <ap-dialogo-de-acto [atadura]="{ acto: 'REGISTRAR_CUENTA_DE_SERVICIO' }" titulo="Registrar cuenta de servicio" textoDeConfirmar="Registrar" [valido]="registroValido()" [maximoDeMotivo]="160" efecto="La cuenta queda bajo gobierno con su nombre y vencimiento. Tiene que existir y portar un rol SERVICIO_*." [accion]="registrar" [(error)]="errorDelRegistro" [abierto]="true" (abiertoChange)="!$event && registrando.set(false)" (completado)="alTerminar('La cuenta quedó registrada.')">
-          <div class="campos">
-            <ap-campo etiqueta="Identificador de la cuenta (usuario)" [(valor)]="usuarioId" [error]="errorDe('rol')" />
-            <ap-campo etiqueta="Nombre" [(valor)]="nombre" ayuda="Para reconocerla: por ejemplo, «Servicio de entregas»." />
-            <ap-campo etiqueta="Vence el" tipo="date" [(valor)]="vence" [error]="errorDe('vigencia')" ayuda="Dentro de la vigencia máxima configurada." />
-          </div>
-        </ap-dialogo-de-acto>
+        <ap-registro-de-cuenta-de-servicio (cerrado)="registrando.set(false)" (registrada)="alTerminar('La cuenta quedó registrada.')" />
       }
       @if (paraRotar(); as c) {
         <ap-dialogo-de-acto [atadura]="{ acto: 'ROTAR_CUENTA_DE_SERVICIO', recurso: c.id }" [titulo]="'Rotar la clave de ' + c.nombre" textoDeConfirmar="Rotar clave" [maximoDeMotivo]="160" efecto="Se genera una clave nueva que verás una sola vez. La anterior deja de servir y se cierran las sesiones de la cuenta." [accion]="rotar(c)" [abierto]="true" (abiertoChange)="!$event && paraRotar.set(null)" (completado)="alRotar($event)" />
@@ -86,7 +79,6 @@ const PROPOSITO = 'Las identidades con las que un servicio le habla a otro: qui�
   styles: `
     :host { display: block; min-width: 0; }
     .pantalla { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); min-width: 0; }
-    .campos { display: grid; gap: var(--s3); }
     .acciones { display: flex; flex-wrap: nowrap; gap: var(--s2); }
     .sub { margin: var(--s2) 0; font: var(--t-cuerpo-chico); color: var(--text-2); }
     code { font-family: var(--f-mono); font: var(--t-ayuda); overflow-wrap: anywhere; }
@@ -107,13 +99,6 @@ export class PantallaCuentasDeServicio {
   protected readonly registrando = signal(false)
   protected readonly paraRotar = signal<CuentaDeServicio | null>(null)
   protected readonly paraRevocar = signal<CuentaDeServicio | null>(null)
-  protected readonly usuarioId = signal('')
-  protected readonly nombre = signal('')
-  protected readonly vence = signal('')
-  protected readonly errorDelRegistro = signal<ErrorDeGobierno | null>(null)
-  protected readonly registroValido = computed(
-    () => /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(this.usuarioId().trim()) && this.nombre().trim().length > 0 && this.vence() !== '',
-  )
   protected readonly columnas: Columna<CuentaDeServicio>[] = [
     { clave: 'nombre', titulo: 'Cuenta', ordenable: true },
     { clave: 'rolCodigo', titulo: 'Rol de servicio' },
@@ -123,19 +108,9 @@ export class PantallaCuentasDeServicio {
     { clave: 'id', titulo: 'Acciones' },
   ]
 
-  protected errorDe(campo: 'rol' | 'vigencia'): string | undefined {
-    const e = this.errorDelRegistro()
-    return e?.campo === campo ? e.mensaje : undefined
-  }
   protected abrirRegistro(): void {
-    this.usuarioId.set('')
-    this.nombre.set('')
-    this.vence.set('')
-    this.errorDelRegistro.set(null)
     this.registrando.set(true)
   }
-  protected readonly registrar = (evidenciaMfa: string, motivo: string) =>
-    this.acciones.registrar({ usuarioId: this.usuarioId().trim(), nombre: this.nombre().trim(), venceEn: `${this.vence()}T23:59:59Z`, motivo, evidenciaMfa })
   protected rotar(c: CuentaDeServicio) {
     return (evidenciaMfa: string, motivo: string) => this.acciones.rotar(c.id, { motivo, evidenciaMfa })
   }

@@ -3,6 +3,7 @@ import { inject } from '@angular/core'
 import type { Observable } from 'rxjs'
 import type { EntradaNombresDeUsuariosInternos } from 'clientes/angular/identidad/model/entradaNombresDeUsuariosInternos'
 import type { NombreDeUsuarioInterno } from 'clientes/angular/identidad/model/nombreDeUsuarioInterno'
+import type { EntradaRechazoVersionParametro } from 'clientes/angular/tarifas/model/entradaRechazoVersionParametro'
 import type { EntradaVersionParametro } from 'clientes/angular/tarifas/model/entradaVersionParametro'
 import type { ParametroFinanciero } from 'clientes/angular/tarifas/model/parametroFinanciero'
 import type { VersionDeParametro } from 'clientes/angular/tarifas/model/versionDeParametro'
@@ -34,6 +35,10 @@ export const proponerVersionDeParametro = (
 export const aprobarVersionDeParametro = (http: HttpClient, gateway: string, id: string): Observable<VersionDeParametro> =>
   http.post<VersionDeParametro>(`${base(gateway)}/versiones/${encodeURIComponent(id)}/aprobacion`, null, { context: contextoIdempotente() })
 
+/** L10 · otra persona rechaza una propuesta con motivo; el servidor vuelve a exigir que no sea quien la propuso. */
+export const rechazarVersionDeParametro = (http: HttpClient, gateway: string, id: string, motivo: string): Observable<VersionDeParametro> =>
+  http.post<VersionDeParametro>(`${base(gateway)}/versiones/${encodeURIComponent(id)}/rechazo`, { motivo } satisfies EntradaRechazoVersionParametro, { context: contextoIdempotente() })
+
 /**
  * Identidad devuelve el nombre de los operadores internos ACTIVOS de un lote y omite el resto: un id que no vuelve
  * no es un error, es «no disponible». Es una lectura: no lleva clave de idempotencia aunque vaya por POST (el POST
@@ -48,12 +53,13 @@ export function crearResolverNombresDeOperadores(): (ids: string[]) => Observabl
   return (ids) => resolverNombresDeOperadores(http, gateway, ids)
 }
 
-/** Los ids de quien propuso y quien aprobó, sin repetir y en orden de aparición. */
+/** Los ids de quien propuso, aprobó o rechazó, sin repetir y en orden de aparición. */
 export function operadoresDe(versiones: VersionDeParametro[]): string[] {
   const ids = new Set<string>()
   for (const v of versiones) {
     if (v.propuestoPor) ids.add(v.propuestoPor)
     if (v.aprobadoPor) ids.add(v.aprobadoPor)
+    if (v.rechazadoPor) ids.add(v.rechazadoPor)
   }
   return [...ids]
 }
@@ -76,4 +82,10 @@ export function crearAprobarVersionDeParametro(): (id: string) => Observable<Ver
   const http = inject(HttpClient)
   const gateway = inject(GATEWAY)
   return (id) => aprobarVersionDeParametro(http, gateway, id)
+}
+
+export function crearRechazarVersionDeParametro(): (id: string, motivo: string) => Observable<VersionDeParametro> {
+  const http = inject(HttpClient)
+  const gateway = inject(GATEWAY)
+  return (id, motivo) => rechazarVersionDeParametro(http, gateway, id, motivo)
 }

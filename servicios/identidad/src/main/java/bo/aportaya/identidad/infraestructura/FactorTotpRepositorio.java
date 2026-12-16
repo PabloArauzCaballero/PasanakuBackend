@@ -116,6 +116,21 @@ public class FactorTotpRepositorio {
                 == 1;
     }
 
+    /**
+     * L2 rotation: once the new TOTP is confirmed, every other TOTP of the user stops authenticating. Runs in the same
+     * transaction as the confirmation, so a failed confirmation rolls this back and the previous factor stays active.
+     */
+    public int desactivarOtros(DSLContext dsl, UUID usuarioId, UUID vigenteId) {
+        return dsl.update(FACTOR_MFA)
+                .set(FACTOR_MFA.ACTIVO, false)
+                .set(FACTOR_MFA.ES_PRINCIPAL, false)
+                .where(FACTOR_MFA.USUARIO_ID.eq(usuarioId))
+                .and(FACTOR_MFA.TIPO.eq(TOTP))
+                .and(FACTOR_MFA.ID.ne(vigenteId))
+                .and(FACTOR_MFA.ACTIVO.isTrue())
+                .execute();
+    }
+
     /** El codigo publico del titular: la etiqueta de la cuenta en la app de autenticacion (no es un dato personal). */
     public Optional<String> codigoPublicoDe(DSLContext dsl, UUID usuarioId) {
         return dsl.select(USUARIO.CODIGO_PUBLICO)

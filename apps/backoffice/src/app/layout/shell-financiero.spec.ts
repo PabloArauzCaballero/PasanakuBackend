@@ -88,9 +88,11 @@ describe('ShellFinanciero · salir y rol legible', () => {
     ;(el.querySelector('ap-menu-de-usuario .disparador') as HTMLButtonElement).click()
     fixture.detectChanges()
     const opciones = Array.from(el.querySelectorAll('ap-menu-de-usuario [role="menuitem"]')).map((o) => o.textContent?.trim())
-    expect(opciones).toEqual(['Centro de ayuda', 'Cambiar mi clave', 'Salir'])
-    expect(el.querySelector('ap-menu-de-usuario a[role="menuitem"]')?.getAttribute('href')).toBe('/ayuda')
-    expect(el.querySelectorAll('ap-menu-de-usuario [role="menuitem"] ap-icono, ap-menu-de-usuario [role="menuitem"] ap-icono-de-seccion')).toHaveLength(3)
+    // L2: «Mi perfil» is back, pointing at the real profile screen (the authenticator).
+    expect(opciones).toEqual(['Mi perfil', 'Centro de ayuda', 'Cambiar mi clave', 'Salir'])
+    const enlaces = Array.from(el.querySelectorAll('ap-menu-de-usuario a[role="menuitem"]')).map((a) => a.getAttribute('href'))
+    expect(enlaces).toEqual(['/perfil/autenticador', '/ayuda', '/acceso/cambiar-clave'])
+    expect(el.querySelectorAll('ap-menu-de-usuario [role="menuitem"] ap-icono, ap-menu-de-usuario [role="menuitem"] ap-icono-de-seccion')).toHaveLength(4)
   })
 
   it('rolLegible convierte el código en texto para personas', () => {

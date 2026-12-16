@@ -446,10 +446,47 @@ Entonces solo las tres primeras lo ven
 Dado un operador con un rol GLOBAL vencido
 Cuando se calcula su perfil de acceso
 Entonces ya no es operador
+
+Dado un TOTP confirmado
+Cuando rota con un código vigente y confirma el nuevo
+Entonces el anterior sigue activo hasta confirmar y después queda un solo TOTP activo, el nuevo
+
+Dado una rotación ya iniciada con un código
+Cuando se reusa ese mismo código
+Entonces se rechaza con AP-CU04-04
+
+Dado un titular sin TOTP
+Cuando intenta rotar
+Entonces se rechaza con AP-CU04-06
+
+Dado un factor reinscrito por recuperación asistida hace una hora
+Cuando intenta rotar con un código vigente
+Entonces se rechaza con AP-CU04-11 y no se crea pendiente
+
+Dado un TOTP confirmado
+Cuando cinco rotaciones presentan códigos incorrectos y revierten
+Entonces los intentos persisten y la cuenta queda bloqueada sin crear factores
 ```
+
+### L2 · Rotación del TOTP desde «Mi perfil» (2026-12-12)
+
+El titular cambia su autenticador probando un código vigente del actual (step-up en línea,
+`POST /sesion/factores/totp/rotacion`). El actual sigue valiendo hasta que el nuevo se confirma;
+ahí se desactiva en la misma transacción. Mientras corre el enfriamiento de una reinscripción
+asistida (ADR-038 §5) no se puede rotar. En el backoffice, un operador sin TOTP confirmado no
+pasa del enrolamiento con QR (`/ingreso/autenticador`).
+
+Sus criterios están en el bloque gherkin de arriba (el que lee `scripts/verificar_criterios.py`).
+
 
 ## Ver también
 
 [[CU-08 Asignar y revocar roles de operador]] · [[CU-09 Cambiar credenciales y solicitar la baja]] · [[CU-11 Retirar saldo]] · [[CU-55 Gestionar un incidente de seguridad]] · [[ADR-038 Acceso administrativo · segundo factor y recuperación asistida]] · [[Seguridad]] · [[Restricciones]] · [[CU-135 Crear, editar y retirar roles personalizados con step-up y cuatro ojos]]
 
 El avance de los tutoriales de quien ya ingresó (backoffice y app) se guarda en [[progreso_tutorial]]; no es evidencia de autenticación, es el estado de ayuda de la sesión (ADR-045, supuesto a confirmar con Pablo).
+
+### Rotación del autenticador: intentos persistentes
+
+
+
+La rotación comparte la política configurada de intentos máximos, duración de bloqueo y la ventana de conteo del ingreso. Serializa por usuario y confirma el intento en transacción propia antes de devolver un rechazo; el bloqueo deja su evento en el outbox. El ejemplo de cinco intentos corresponde a la configuración sintética de la prueba, no a un tope nuevo en código. Una cuenta bloqueada no vuelve a comprobar códigos ni genera factores pendientes. El gateway limita también `/sesion` (MFA y refresco), con el mismo límite por IP de las rutas sensibles existentes.

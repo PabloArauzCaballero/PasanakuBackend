@@ -258,6 +258,11 @@ DE_DESARROLLO = {
     "GMAIL_FROM_EMAIL": "",
     # identidad · codigo de correo fijo (P2, solo local/test): en desarrollo, vacio = aleatorio.
     "CODIGO_CORREO_FIJO": "",
+    # identidad · L4: el backoffice de desarrollo (apps/backoffice, puerto 4200; el perfil local admite localhost).
+    "URL_BACKOFFICE": "http://localhost:4200",
+    # notificaciones · L4: en desarrollo el correo es el simulado y el despachador queda como estaba (apagado).
+    "NOTIFICACIONES_CORREO_PROVEEDOR": "simulado",
+    "NOTIFICACIONES_DESPACHO_HABILITADO": "false",
     # grupos · interruptores de decision pendiente: en desarrollo conservan el comportamiento de TEST.
     "ADMISION_HUMANA_OBLIGATORIA": "false",
     "SUSTITUCION_AUTOMATICA_ADMIN": "false",
@@ -358,8 +363,9 @@ COMUNES_DESPLEGADO = {
     "INDICADORES_RELLENO_MESES": "${INDICADORES_RELLENO_MESES:-13}",
     "INDICADORES_RELLENO_DIAS": "${INDICADORES_RELLENO_DIAS:-35}",
     "SALUD_OBJETIVO_SLO": "${SALUD_OBJETIVO_SLO:-99.5}",
-    # Vacio por omision en TEST: sin Prometheus en el host, el tablero de sistemas dice «fuente no disponible».
-    "PROMETHEUS_URL": "${PROMETHEUS_URL:-}",
+    # L4 (2026-12-12): el Prometheus del mismo stack (servicio `prometheus` de este compose). Se puede pisar desde
+    # Coolify; vaciarla deja el tablero de sistemas en «fuente no disponible».
+    "PROMETHEUS_URL": "${PROMETHEUS_URL:-http://prometheus:9090}",
     "BD_URL": "jdbc:postgresql://pgbouncer:6432/pasanaku",
     "BD_CLAVE": "${BD_CLAVE}",
     "KAFKA_URL": "kafka:9092",
@@ -414,6 +420,15 @@ DE_ENTORNO = {
     "GMAIL_FROM_EMAIL": "${GMAIL_FROM_EMAIL}",
     # identidad · P2 (2026-12-04): codigo de correo fijo SOLO en TEST; vacio = aleatorio. Con production no se lee.
     "CODIGO_CORREO_FIJO": "${CODIGO_CORREO_FIJO:-}",
+    # identidad · L4 (2026-12-12): base del enlace de invitacion del operador. SIN omision (`${X}` a secas, Coolify la
+    # pide siempre): vacia o en localhost, identidad no arranca (EmisorDeInvitaciones, regla 90.3.4).
+    "URL_BACKOFFICE": "${URL_BACKOFFICE}",
+    # notificaciones · L4: proveedor de CORREO. `simulado` por omision (no sale nada); `gmail_api` manda por la API de
+    # Gmail con las mismas GMAIL_* de identidad, y sin ellas notificaciones no arranca.
+    "NOTIFICACIONES_CORREO_PROVEEDOR": "${NOTIFICACIONES_CORREO_PROVEEDOR:-simulado}",
+    # notificaciones · L4: el despachador de cola_envio (CU-83) nace ENCENDIDO en el desplegado; sin el no sale ningun
+    # mensaje. Se apaga con NOTIFICACIONES_DESPACHO_HABILITADO=false.
+    "NOTIFICACIONES_DESPACHO_HABILITADO": "${NOTIFICACIONES_DESPACHO_HABILITADO:-true}",
     # Con una sola replica la clave generada en memoria alcanza, pero aca se deja
     # inyectable: el dia que haya dos, cada una firmaria distinto y los tokens de
     # una los rechazaria la otra (ADR-037).
@@ -713,6 +728,11 @@ networks:
     external: true
     name: coolify
 
+volumes:
+  # L4: la serie temporal de Prometheus sobrevive a cada redespliegue de Coolify.
+  datos_prometheus:
+    name: aportaya-datos-prometheus
+
 services:
   # El esquema viaja con el despliegue. Termina antes de que arranque un solo
   # servicio, y si falla no arranca ninguno.
@@ -796,6 +816,52 @@ services:
       retries: 12
       start_period: 30s
     networks: [interna, publica]
+
+  # L4 (2026-12-12) · metricas: los servicios empujan por OTLP al Collector y Prometheus lee del Collector por la red
+  # interna (ningun servicio abre /actuator/prometheus). Auditoria consulta a Prometheus en PROMETHEUS_URL. Ningun puerto
+  # publicado. Las configuraciones se montan desde el clon: Coolify ejecuta el compose con `--project-directory` en la
+  # raiz, por eso las rutas empiezan en `./despliegue/`. Mismas imagenes que despliegue/compose/base.yml.
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.115.1
+    restart: unless-stopped
+    command: ["--config=/etc/otelcol/config.yml"]
+    read_only: true
+    volumes:
+      - ./despliegue/observabilidad/otel-collector.coolify.yml:/etc/otelcol/config.yml:ro
+    deploy:
+      replicas: 1
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 256m
+    cpus: "0.25"
+    mem_limit: 256m
+    networks: [interna]
+
+  prometheus:
+    image: prom/prometheus:v3.1.0
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=15d
+    volumes:
+      - ./despliegue/observabilidad/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - datos_prometheus:/prometheus
+    deploy:
+      replicas: 1
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 512m
+    cpus: "0.25"
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:9090/-/ready || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    networks: [interna]
 
 """
 
@@ -1089,10 +1155,11 @@ def main():
             # trae el segundo factor de desarrollo —codigo fijo— y esa es
             # exactamente la clase de decision que no se hornea en el repositorio.
             lineas.append(f"      SPRING_PROFILES_ACTIVE: {valor_de_entorno('${PERFIL_SPRING}')}")
-            # Tableros (D4): OTLP apagado en TEST hasta que el host levante el Collector (perfil `observabilidad` de
-            # base.yml); encenderlo es una variable del entorno, no un cambio de este archivo.
+            # Tableros (D4): trazas OTLP apagadas (no hay Tempo en este compose); encenderlas es una variable del entorno.
             lineas.append(f"      TRAZAS_HABILITADAS: {valor_de_entorno('${TRAZAS_HABILITADAS:-false}')}")
-            lineas.append(f"      METRICAS_OTLP_HABILITADAS: {valor_de_entorno('${METRICAS_OTLP_HABILITADAS:-false}')}")
+            # L4 (2026-12-12): el Collector y Prometheus viven en este compose, asi que las metricas OTLP nacen
+            # ENCENDIDAS (se apagan con METRICAS_OTLP_HABILITADAS=false).
+            lineas.append(f"      METRICAS_OTLP_HABILITADAS: {valor_de_entorno('${METRICAS_OTLP_HABILITADAS:-true}')}")
             # TEST mantiene una réplica y un pool pequeño por servicio. Las réplicas
             # de producción y sus pools siguen definidos por descriptor.yml/Kubernetes.
             lineas.append("      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: \"5\"")

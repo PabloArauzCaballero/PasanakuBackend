@@ -127,6 +127,20 @@ class CatalogoDeDatosTest(unittest.TestCase):
         self.assertIn("prácticos:\n\n- Una obligación puede tener **varias órdenes**", real)
         self.assertIn("\n- `permiteMontoAbierto` cubre el pago parcial", real)
 
+    def test_parrafo_que_abre_con_columna_se_une_al_anterior(self):
+        self.assertEqual(cat._sin_nulos("Cada paso cuenta.\n\n`clicks` mide la conversión."),
+                         "Cada paso cuenta. clicks mide la conversión.")
+        # After a bullet it stays apart: joining would glue the sentence to the last item.
+        self.assertEqual(cat._sin_nulos("Formas:\n- PAGO: pagó.\n\n`origen` las distingue."),
+                         "Formas:\n- PAGO: pagó.\n\norigen las distingue.")
+        self.assertEqual(cat._sin_nulos("Uno.\n\nDos sin columna."), "Uno.\n\nDos sin columna.")
+        # Bold-led paragraphs («**`hashAnterior` — encadenamiento.**») are subheadings and stay apart on purpose.
+        textos = [cat._unir_parrafos_de_columna(v) for t in self.catalogo["tablas"]
+                  for v in [*t["negocio"].values(), t.get("notaDeSistema")] if v]
+        sueltos = [b[:60] for x in textos for a, b in zip(x.split("\n\n"), x.split("\n\n")[1:])
+                   if b.startswith("`") and not re.match(r"(-|\d+\.)\s", a.rsplit("\n", 1)[-1])]
+        self.assertEqual(sueltos, [])
+
     def test_vineta_con_varias_columnas_explica_a_cada_una(self):
         ficha = cat._ficha("### `X` / `x`\n- `montoA` y `montoB`: lo que se explica.\n- `esManual` + `registradoPor`: otra.\n")
         self.assertEqual(ficha["columnas"]["montoA"], "lo que se explica.")

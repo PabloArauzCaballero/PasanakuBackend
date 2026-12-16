@@ -104,6 +104,22 @@ public class UsuarioRepositorio {
         return new PerfilDeAcceso(ambitos, departamentos);
     }
 
+    /** The active SUPER_ADMIN assignment determines the mandatory three-factor login. */
+    public boolean esSuperAdmin(DSLContext dsl, UUID usuarioId) {
+        return dsl.fetchExists(dsl.selectOne()
+                .from(ASIGNACION_ROL)
+                .join(ROL)
+                .on(ROL.ID.eq(ASIGNACION_ROL.ROL_ID))
+                .where(ASIGNACION_ROL.USUARIO_ID.eq(usuarioId))
+                .and(ROL.CODIGO.eq("SUPER_ADMIN"))
+                .and(ROL.AMBITO.eq(PerfilDeAcceso.AMBITO_OPERADOR))
+                .and(ASIGNACION_ROL.REVOCADA_EN.isNull())
+                .and(ASIGNACION_ROL
+                        .VIGENTE_HASTA
+                        .isNull()
+                        .or(ASIGNACION_ROL.VIGENTE_HASTA.gt(DSL.currentOffsetDateTime()))));
+    }
+
     public boolean tieneBloqueoVigente(DSLContext dsl, UUID usuarioId, OffsetDateTime ahora) {
         return dsl.fetchExists(dsl.selectFrom(BLOQUEO_CUENTA)
                 .where(BLOQUEO_CUENTA.USUARIO_ID.eq(usuarioId))

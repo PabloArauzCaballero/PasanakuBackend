@@ -35,6 +35,7 @@ export function proveerTutoriales(): Provider[] {
       provide: PRESENTACION_DEL_CENTRO,
       useValue: {
         titulo: 'Centro de tutoriales',
+        guia: { ruta: '/ayuda/procedimientos', texto: 'Ver guía de procedimientos' },
         proposito: 'Aprender a usar el backoffice haciéndolo, sobre las pantallas de verdad. Ningún tutorial toca datos ni confirma operaciones.',
       },
     },

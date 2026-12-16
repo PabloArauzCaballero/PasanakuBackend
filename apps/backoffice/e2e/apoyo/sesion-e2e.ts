@@ -79,7 +79,7 @@ export async function iniciarSesionDePrueba(page: Page, permisos: readonly strin
 
   // `ap-campo-otp` dispara `(completado)` sola al llegar a 6 dígitos, que ya llama a
   // `enviar()` — no hace falta (ni conviene) tocar el botón "Entrar" después de esto.
-  await page.getByLabel('Código de verificación').fill('123456')
+  await page.getByLabel(/Código (de verificación|del autenticador|del correo)/).fill('123456')
 
   await page.waitForURL(/\/tablero$/)
 }

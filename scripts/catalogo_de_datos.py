@@ -488,8 +488,25 @@ def _sin_nulos(valor):
     if isinstance(valor, list):
         return [_sin_nulos(v) for v in valor]
     if isinstance(valor, str):
-        return re.sub(r"\*\*|`", "", valor)
+        return re.sub(r"\*\*|`", "", _unir_parrafos_de_columna(valor))
     return valor
+
+
+def _unir_parrafos_de_columna(texto):
+    """Joins a paragraph that opens with a `column` name to the previous one.
+
+    Without the backticks the name reads as a loose lowercase sentence («clicks mide la conversión…») shown as its
+    own paragraph. If the previous paragraph ends in a bullet, it stays apart so it does not stick to that bullet.
+    """
+    parrafos = texto.split("\n\n")
+    salida = parrafos[:1]
+    for parrafo in parrafos[1:]:
+        anterior = salida[-1].rsplit("\n", 1)[-1].strip()
+        if re.match(r"`[^`\n]+`", parrafo) and anterior and not re.match(r"(-|\d+\.)\s", anterior):
+            salida[-1] = f"{salida[-1]} {parrafo}"
+        else:
+            salida.append(parrafo)
+    return "\n\n".join(salida)
 
 
 def main():

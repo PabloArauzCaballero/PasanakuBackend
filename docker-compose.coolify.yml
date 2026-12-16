@@ -27,6 +27,11 @@ networks:
     external: true
     name: coolify
 
+volumes:
+  # L4: la serie temporal de Prometheus sobrevive a cada redespliegue de Coolify.
+  datos_prometheus:
+    name: aportaya-datos-prometheus
+
 services:
   # El esquema viaja con el despliegue. Termina antes de que arranque un solo
   # servicio, y si falla no arranca ninguno.
@@ -111,6 +116,52 @@ services:
       start_period: 30s
     networks: [interna, publica]
 
+  # L4 (2026-12-12) · metricas: los servicios empujan por OTLP al Collector y Prometheus lee del Collector por la red
+  # interna (ningun servicio abre /actuator/prometheus). Auditoria consulta a Prometheus en PROMETHEUS_URL. Ningun puerto
+  # publicado. Las configuraciones se montan desde el clon: Coolify ejecuta el compose con `--project-directory` en la
+  # raiz, por eso las rutas empiezan en `./despliegue/`. Mismas imagenes que despliegue/compose/base.yml.
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.115.1
+    restart: unless-stopped
+    command: ["--config=/etc/otelcol/config.yml"]
+    read_only: true
+    volumes:
+      - ./despliegue/observabilidad/otel-collector.coolify.yml:/etc/otelcol/config.yml:ro
+    deploy:
+      replicas: 1
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 256m
+    cpus: "0.25"
+    mem_limit: 256m
+    networks: [interna]
+
+  prometheus:
+    image: prom/prometheus:v3.1.0
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=15d
+    volumes:
+      - ./despliegue/observabilidad/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - datos_prometheus:/prometheus
+    deploy:
+      replicas: 1
+      resources:
+        limits:
+          cpus: "0.25"
+          memory: 512m
+    cpus: "0.25"
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:9090/-/ready || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    networks: [interna]
+
   aportes:
     image: aportaya/aportes:test
     pull_policy: never
@@ -152,7 +203,7 @@ services:
       URL_TARIFAS: "http://tarifas:8080"
       SPRING_PROFILES_ACTIVE: "${PERFIL_SPRING}"
       TRAZAS_HABILITADAS: "${TRAZAS_HABILITADAS:-false}"
-      METRICAS_OTLP_HABILITADAS: "${METRICAS_OTLP_HABILITADAS:-false}"
+      METRICAS_OTLP_HABILITADAS: "${METRICAS_OTLP_HABILITADAS:-true}"
       SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: "5"
       SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: "0"
     healthcheck:
@@ -188,11 +239,11 @@ services:
       INDICADORES_RELLENO_MESES: "${INDICADORES_RELLENO_MESES:-13}"
       JWKS_URI: "http://identidad:8080/.well-known/jwks.json"
       KAFKA_URL: "kafka:9092"
-      PROMETHEUS_URL: "${PROMETHEUS_URL:-}"
+      PROMETHEUS_URL: "${PROMETHEUS_URL:-http://prometheus:9090}"
       SALUD_OBJETIVO_SLO: "${SALUD_OBJETIVO_SLO:-99.5}"
       SPRING_PROFILES_ACTIVE: "${PERFIL_SPRING}"
       TRAZAS_HABILITADAS: "${TRAZAS_HABILITADAS:-false}"
-      METRICAS_OTLP_HABILITADAS: "${METRICAS_OTLP_HABILITADAS:-false}"
+      METRICAS_OTLP_HABILITADAS: "${METRICAS_OTLP_HABILITADAS:-true}"
       SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: "5"
       SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: "0"
     healthcheck:
@@ -234,7 +285,7 @@ services:
       URL_PUBLICIDAD: "http://publicidad:8080"
       SPRING_PROFILES_ACTIVE: "${PERFIL_SPRING}"
       TRAZAS_HABILITADAS: "${TRAZAS_HABILITADAS:-false}"
-      METRICAS_OTLP_HABILITADAS: "${METRICAS_OTLP_HABILITADAS:-false}"
+      METRICAS_OTLP_HABILITADAS: "${METRICAS_OTLP_HABILITADAS:-true}"
       SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: "5"
       SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: "0"
     healthcheck:
@@ -286,7 +337,7 @@ services:
       URL_NUCLEO_FINANCIERO: "http://nucleo-financiero:8080"
       SPRING_PROFILES_ACTIVE: "${PERFIL_SPRING}"
       TRAZAS_HABILITADAS: "${TRAZAS_HABILITADAS:-false}"
-      METRICAS_OTLP_HABILITADAS: "${METRICAS_OTLP_HABILITADAS:-false}"
+      METRICAS_OTLP_HABILITADAS: "${METRICAS_OTLP_HABILITADAS:-true}"
       SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: "5"
       SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: "0"
     healthcheck:
@@ -352,7 +403,7 @@ services:
       URL_TARIFAS: "http://tarifas:8080"
       SPRING_PROFILES_ACTIVE: "${PERFIL_SPRING}"
       TRAZAS_HABILITADAS: "${TRAZAS_HABILITADAS:-false}"
-      METRICAS_OTLP_HABILITADAS: "${METRICAS_OTLP_HABILITADAS:-false}"
+      METRICAS_OTLP_HABILITADAS: "${METRICAS_OTLP_HABILITADAS:-true}"
       SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: "5"
       SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: "0"
     healthcheck:
@@ -401,7 +452,7 @@ services:
       URL_NUCLEO_FINANCIERO: "http://nucleo-financiero:8080"
       SPRING_PROFILES_ACTIVE: "${PERFIL_SPRING}"
       TRAZAS_HABILITADAS: "${TRAZAS_HABILITADAS:-false}"
-      METRICAS_OTLP_HABILITADAS: "${METRICAS_OTLP_HABILITADAS:-false}"
+      METRICAS_OTLP_HABILITADAS: "${METRICAS_OTLP_HABILITADAS:-true}"
       SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: "5"
       SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: "0"
     healthcheck:
@@ -460,7 +511,7 @@ services:
       URL_TARIFAS: "http://tarifas:8080"
       SPRING_PROFILES_ACTIVE: "${PERFIL_SPRING}"
       TRAZAS_HABILITADAS: "${TRAZAS_HABILITADAS:-false}"
-      METRICAS_OTLP_HABILITADAS: "${METRICAS_OTLP_HABILITADAS:-false}"
+      METRICAS_OTLP_HABILITADAS: "${METRICAS_OTLP_HABILITADAS:-true}"
       SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: "5"
       SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: "0"
     healthcheck:
@@ -524,7 +575,7 @@ services:
       URL_TRANSPARENCIA: "http://transparencia:8080"
       SPRING_PROFILES_ACTIVE: "${PERFIL_SPRING}"
       TRAZAS_HABILITADAS: "${TRAZAS_HABILITADAS:-false}"
-      METRICAS_OTLP_HABILITADAS: "${METRICAS_OTLP_HABILITADAS:-false}"
+      METRICAS_OTLP_HABILITADAS: "${METRICAS_OTLP_HABILITADAS:-true}"
       SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: "5"
       SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: "0"
     healthcheck:
@@ -582,10 +633,11 @@ services:
       PILOTO_MAX_PERSONAS: "${PILOTO_MAX_PERSONAS:-100}"
       PORTAL_SOCIOS_URL: "${PORTAL_SOCIOS_URL:-}"
       SEGURIDAD_PIMIENTA: "${SEGURIDAD_PIMIENTA}"
+      URL_BACKOFFICE: "${URL_BACKOFFICE}"
       URL_KYC: "http://kyc:8080"
       SPRING_PROFILES_ACTIVE: "${PERFIL_SPRING}"
       TRAZAS_HABILITADAS: "${TRAZAS_HABILITADAS:-false}"
-      METRICAS_OTLP_HABILITADAS: "${METRICAS_OTLP_HABILITADAS:-false}"
+      METRICAS_OTLP_HABILITADAS: "${METRICAS_OTLP_HABILITADAS:-true}"
       SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: "5"
       SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: "0"
     healthcheck:
@@ -642,7 +694,7 @@ services:
       URL_IDENTIDAD: "http://identidad:8080"
       SPRING_PROFILES_ACTIVE: "${PERFIL_SPRING}"
       TRAZAS_HABILITADAS: "${TRAZAS_HABILITADAS:-false}"
-      METRICAS_OTLP_HABILITADAS: "${METRICAS_OTLP_HABILITADAS:-false}"
+      METRICAS_OTLP_HABILITADAS: "${METRICAS_OTLP_HABILITADAS:-true}"
       SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: "5"
       SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: "0"
     healthcheck:
@@ -698,7 +750,7 @@ services:
       URL_IDENTIDAD: "http://identidad:8080"
       SPRING_PROFILES_ACTIVE: "${PERFIL_SPRING}"
       TRAZAS_HABILITADAS: "${TRAZAS_HABILITADAS:-false}"
-      METRICAS_OTLP_HABILITADAS: "${METRICAS_OTLP_HABILITADAS:-false}"
+      METRICAS_OTLP_HABILITADAS: "${METRICAS_OTLP_HABILITADAS:-true}"
       SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: "5"
       SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: "0"
     healthcheck:
@@ -743,8 +795,14 @@ services:
       APORTAYA_NOTIFICACIONES_PUSH_PROVEEDOR: "${APORTAYA_NOTIFICACIONES_PUSH_PROVEEDOR:-simulado}"
       BD_CLAVE: "${BD_CLAVE}"
       BD_URL: "jdbc:postgresql://pgbouncer:6432/pasanaku"
+      GMAIL_CLIENT_ID: "${GMAIL_CLIENT_ID}"
+      GMAIL_CLIENT_SECRET: "${GMAIL_CLIENT_SECRET}"
+      GMAIL_FROM_EMAIL: "${GMAIL_FROM_EMAIL}"
+      GMAIL_REFRESH_TOKEN: "${GMAIL_REFRESH_TOKEN}"
       JWKS_URI: "http://identidad:8080/.well-known/jwks.json"
       KAFKA_URL: "kafka:9092"
+      NOTIFICACIONES_CORREO_PROVEEDOR: "${NOTIFICACIONES_CORREO_PROVEEDOR:-simulado}"
+      NOTIFICACIONES_DESPACHO_HABILITADO: "${NOTIFICACIONES_DESPACHO_HABILITADO:-true}"
       URL_APORTES: "http://aportes:8080"
       URL_ENTREGAS: "http://entregas:8080"
       URL_GRUPOS: "http://grupos:8080"
@@ -753,7 +811,7 @@ services:
       WEBHOOK_SECRETO: "${WEBHOOK_SECRETO}"
       SPRING_PROFILES_ACTIVE: "${PERFIL_SPRING}"
       TRAZAS_HABILITADAS: "${TRAZAS_HABILITADAS:-false}"
-      METRICAS_OTLP_HABILITADAS: "${METRICAS_OTLP_HABILITADAS:-false}"
+      METRICAS_OTLP_HABILITADAS: "${METRICAS_OTLP_HABILITADAS:-true}"
       SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: "5"
       SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: "0"
     healthcheck:
@@ -863,7 +921,7 @@ services:
       URL_TARIFAS: "http://tarifas:8080"
       SPRING_PROFILES_ACTIVE: "${PERFIL_SPRING}"
       TRAZAS_HABILITADAS: "${TRAZAS_HABILITADAS:-false}"
-      METRICAS_OTLP_HABILITADAS: "${METRICAS_OTLP_HABILITADAS:-false}"
+      METRICAS_OTLP_HABILITADAS: "${METRICAS_OTLP_HABILITADAS:-true}"
       SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: "5"
       SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: "0"
     healthcheck:
@@ -909,7 +967,7 @@ services:
       URL_GRUPOS: "http://grupos:8080"
       SPRING_PROFILES_ACTIVE: "${PERFIL_SPRING}"
       TRAZAS_HABILITADAS: "${TRAZAS_HABILITADAS:-false}"
-      METRICAS_OTLP_HABILITADAS: "${METRICAS_OTLP_HABILITADAS:-false}"
+      METRICAS_OTLP_HABILITADAS: "${METRICAS_OTLP_HABILITADAS:-true}"
       SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: "5"
       SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: "0"
     healthcheck:
@@ -967,7 +1025,7 @@ services:
       URL_NUCLEO_FINANCIERO: "http://nucleo-financiero:8080"
       SPRING_PROFILES_ACTIVE: "${PERFIL_SPRING}"
       TRAZAS_HABILITADAS: "${TRAZAS_HABILITADAS:-false}"
-      METRICAS_OTLP_HABILITADAS: "${METRICAS_OTLP_HABILITADAS:-false}"
+      METRICAS_OTLP_HABILITADAS: "${METRICAS_OTLP_HABILITADAS:-true}"
       SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: "5"
       SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: "0"
     healthcheck:
@@ -1018,7 +1076,7 @@ services:
       TIPO_CAMBIO_FUENTE: "${TIPO_CAMBIO_FUENTE:-BCB}"
       SPRING_PROFILES_ACTIVE: "${PERFIL_SPRING}"
       TRAZAS_HABILITADAS: "${TRAZAS_HABILITADAS:-false}"
-      METRICAS_OTLP_HABILITADAS: "${METRICAS_OTLP_HABILITADAS:-false}"
+      METRICAS_OTLP_HABILITADAS: "${METRICAS_OTLP_HABILITADAS:-true}"
       SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: "5"
       SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: "0"
     healthcheck:
@@ -1074,7 +1132,7 @@ services:
       URL_NUCLEO_FINANCIERO: "http://nucleo-financiero:8080"
       SPRING_PROFILES_ACTIVE: "${PERFIL_SPRING}"
       TRAZAS_HABILITADAS: "${TRAZAS_HABILITADAS:-false}"
-      METRICAS_OTLP_HABILITADAS: "${METRICAS_OTLP_HABILITADAS:-false}"
+      METRICAS_OTLP_HABILITADAS: "${METRICAS_OTLP_HABILITADAS:-true}"
       SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: "5"
       SPRING_DATASOURCE_HIKARI_MINIMUM_IDLE: "0"
     healthcheck:

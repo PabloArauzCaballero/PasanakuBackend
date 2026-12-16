@@ -1,0 +1,10 @@
+$ ./gradlew :servicios:auditoria:test :servicios:auditoria:webTest :servicios:auditoria:integrationTest --no-parallel --continue --rerun-tasks -x generateJooq
+BUILD SUCCESSFUL in 1m 28s
+34 actionable tasks: 34 executed
+rc=0
+test: 17 clases · tests=78 failures=0 errors=0
+webTest: 16 clases · tests=90 failures=0 errors=0
+integrationTest: 23 clases · tests=106 failures=0 errors=0 (Testcontainers postgres:16, kafka, prometheus)
+
+Corrida previa (antes de corregir): webTest 6 rojos en SeguridadWebTest (faltaban dobles de los casos de uso de /plataforma) y ArranqueTest (lista de prefijos sin /plataforma) -> TEST_BUG por el cambio, corregidos en daab084c.
+ArranqueConPrometheusRealIndicadoresTest: initializationError por 429 Too Many Requests de Docker Hub al bajar prom/prometheus:v3.5.0 (ENVIRONMENT, reproducido con docker pull); en la corrida limpia pasa.

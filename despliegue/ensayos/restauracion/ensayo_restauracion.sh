@@ -128,6 +128,10 @@ MSYS_NO_PATHCONV=1 docker cp "$CT:/tmp/respaldo.dump" "$TMP/respaldo.dump"
 MSYS_NO_PATHCONV=1 docker cp "$CT:/tmp/globales.sql" "$TMP/globales.sql"
 MS_RESPALDO=$(dur "$t0" "$t1")
 echo "   respaldo: ${MS_RESPALDO} ms · $(wc -c < "$TMP/respaldo.dump") bytes (dump) · punto de recuperacion: $T_RESPALDO_TS"
+# L6 (2026-12-12): huella del volcado, para registrar al final el respaldo sintetico y su restauracion probada.
+RESPALDO_SHA=$(sha256sum "$TMP/respaldo.dump" | cut -d' ' -f1)
+RESPALDO_BYTES=$(wc -c < "$TMP/respaldo.dump" | tr -d ' ')
+RESPALDO_EN=$(date -u +%FT%TZ)
 
 paso "F3 trabajo POSTERIOR al respaldo (7 asientos que el respaldo no tiene) y estado del origen en el momento del desastre"
 sleep 2
@@ -239,4 +243,16 @@ echo "RPO observado:              ${RPO_S} s (asientos posteriores al respaldo: 
 echo "duracion total del ensayo:  $(dur "$T_INICIO" "$(ms)") ms"
 echo "fallas: $FALLAS"
 [ "$FALLAS" = 0 ] && echo "ENSAYO: PASS" || echo "ENSAYO: FAIL"
+
+# L6 (2026-12-12): el ensayo deja constancia en auditoria (Sistemas › Respaldos) del volcado SINTETICO que tomo y de si
+# su restauracion paso. Es la restauracion de ESTE volcado, no la de un respaldo de produccion: por eso el origen lo
+# dice. Solo si APORTAYA_REGISTRO_URL y el secreto estan configurados; si no, registrar-operacion.sh avisa y sigue.
+REGISTRAR="$REPO/despliegue/host/registrar-operacion.sh"
+ARCHIVO_ENSAYO="ensayo-$(date -u -d "@$T_RESPALDO_EPOCH" +%Y%m%dT%H%M%SZ 2>/dev/null || echo "$T_RESPALDO_EPOCH").dump"
+AHORA=$(date -u +%FT%TZ)
+RESULTADO=$([ "$FALLAS" = 0 ] && echo EXITOSO || echo FALLIDO)
+bash "$REGISTRAR" respaldos "$(printf '{"claveEvento":"ensayo-respaldo:%s","emitidoEn":"%s","tipo":"RESPALDO","origen":"ensayo-restauracion-sintetico","archivo":"%s","tamanoBytes":%s,"sha256":"%s","resultado":"EXITOSO","ocurridoEn":"%s","registradoPor":"ensayo_restauracion.sh"}' \
+  "$RESPALDO_SHA" "$AHORA" "$ARCHIVO_ENSAYO" "$RESPALDO_BYTES" "$RESPALDO_SHA" "$RESPALDO_EN")"
+bash "$REGISTRAR" respaldos "$(printf '{"claveEvento":"ensayo-restauracion:%s:%s","emitidoEn":"%s","tipo":"RESTAURACION_PROBADA","origen":"ensayo-restauracion-sintetico","archivo":"%s","tamanoBytes":%s,"sha256":"%s","resultado":"%s","ocurridoEn":"%s","registradoPor":"ensayo_restauracion.sh"}' \
+  "$RESPALDO_SHA" "$AHORA" "$AHORA" "$ARCHIVO_ENSAYO" "$RESPALDO_BYTES" "$RESPALDO_SHA" "$RESULTADO" "$AHORA")"
 exit $((FALLAS > 0))

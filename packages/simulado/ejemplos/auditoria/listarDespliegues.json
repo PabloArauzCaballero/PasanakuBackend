@@ -1,0 +1,65 @@
+{
+  "servicio": "auditoria",
+  "operacion": "listarDespliegues",
+  "metodo": "get",
+  "ruta": "/plataforma/despliegues",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "desde": "2026-01-15T10:30:00Z",
+        "hasta": "2026-01-15T10:30:00Z",
+        "items": [
+          {
+            "id": "4e6017ef-2030-4887-8e50-8f686e90b076",
+            "servicio": "servicio",
+            "sha": "sha",
+            "entorno": "entorno",
+            "iniciadoEn": "2026-01-15T10:30:00Z",
+            "terminadoEn": "2026-01-15T10:30:00Z",
+            "resultado": "EXITOSO",
+            "desplegadoPor": "desplegadoPor",
+            "origen": "AUTODESPLIEGUE"
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "desde": "2026-01-15T10:30:00Z",
+        "hasta": "2026-01-15T10:30:00Z",
+        "items": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "desde": "2026-01-15T10:30:00Z",
+        "hasta": "2026-01-15T10:30:00Z",
+        "items": [
+          {
+            "id": "4e6017ef-2030-4887-8e50-8f686e90b076",
+            "servicio": "servicio",
+            "sha": "sha",
+            "entorno": "entorno",
+            "iniciadoEn": "2026-01-15T10:30:00Z",
+            "terminadoEn": "2026-01-15T10:30:00Z",
+            "resultado": "EXITOSO",
+            "desplegadoPor": "desplegadoPor",
+            "origen": "AUTODESPLIEGUE"
+          }
+        ]
+      }
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU07-01",
+        "mensaje": "Identidad no verificada",
+        "detalle": {},
+        "trazaId": "traza-listarDespliegues-rechazo"
+      }
+    }
+  }
+}

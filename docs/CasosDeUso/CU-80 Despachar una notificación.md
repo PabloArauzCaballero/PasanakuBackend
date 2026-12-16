@@ -291,6 +291,19 @@ Entonces el dueño recibe UNA notificación sin variables sin resolver, y la seg
 Dado un aviso con un tipo notificable fuera de los dos conocidos
 Cuando se construye
 Entonces se rechaza sin consumir
+
+# L11 (2026-12-12) · plantillas con revisión de cuatro ojos: crear o editar deja una versión PENDIENTE que otro operador aprueba
+Dado una plantilla nueva propuesta por un operador
+Cuando otro operador aprueba su versión
+Entonces la plantilla se activa y CU-80 usa ese texto, que mientras estaba PENDIENTE no se usaba
+
+Dado una plantilla vigente con una versión nueva PENDIENTE
+Cuando otro operador la aprueba
+Entonces la nueva rige y la anterior queda cerrada
+
+Dado una versión nueva PENDIENTE
+Cuando otro operador la rechaza con motivo
+Entonces queda RECHAZADA con su motivo y la vigente sigue rigiendo
 ```
 
 ## Ver también

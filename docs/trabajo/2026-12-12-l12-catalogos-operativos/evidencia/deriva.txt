@@ -1,0 +1,7 @@
+$ verificacion de deriva: docs/entidades/09_auditoria_reportes.puml vs information_schema (pg-l12, sql/aplicar.sql aplicado)
+columnas en el modelo: 26 · en la base: 26
+tabla/columna ausente en la base: ninguna
+columna en la base sin modelo: ninguna
+nulabilidad divergente: ninguna
+ORM: jOOQ no usa clases generadas para estas tablas (DSL.field por nombre, igual que BitacoraRepositorio); generateJooq corrio en verde contra esta base al compilar.
+regeneracion: python3 scripts/generar_ddl.py && python3 scripts/generar_semillas.py -> git status sin cambios

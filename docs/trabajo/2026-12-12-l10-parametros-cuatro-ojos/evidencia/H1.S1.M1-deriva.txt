@@ -1,0 +1,13 @@
+$ python3 scripts/generar_ddl.py && git diff --exit-code -- sql/
+Sin pendientes a nivel de datos.
+DIFF_EXIT=0
+
+$ psql (base de desarrollo descartable, aplicar.sql x2) columnas nuevas
+motivo_rechazo|character varying|YES|500
+rechazado_en|timestamp with time zone|YES|
+rechazado_por|uuid|YES|
+
+$ grep en las clases jOOQ generadas desde la base viva
+public final TableField<VersionParametroRecord, OffsetDateTime> RECHAZADO_EN
+public final TableField<VersionParametroRecord, String> MOTIVO_RECHAZO
+public final TableField<VersionParametroRecord, UUID> RECHAZADO_POR

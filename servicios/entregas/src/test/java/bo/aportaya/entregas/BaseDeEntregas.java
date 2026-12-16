@@ -9,7 +9,6 @@ import bo.aportaya.entregas.aplicacion.RegistroDelFondeo;
 import bo.aportaya.entregas.infraestructura.CuentaDestinoRepositorio;
 import bo.aportaya.entregas.infraestructura.DesembolsoRepositorio;
 import bo.aportaya.entregas.infraestructura.EntregaRepositorio;
-import bo.aportaya.entregas.infraestructura.EvidenciaStepUpRepositorio;
 import bo.aportaya.entregas.infraestructura.FondeoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -96,23 +95,7 @@ abstract class BaseDeEntregas {
         // con su segundo factor. Antes corrian en una convivencia sin fin (9999-12-31): una prueba que dependiera de la
         // fecha de hoy se romperia sola el dia del corte. El step-up se prueba con la
         // validacion real en CU22StepUpTest, CU28StepUpTest y CU22StepUpAtaduraTest.
-        stepUpEnConvivencia =
-                new ExigenciaDeStepUp(
-                        (actor, evidencia, atadura) -> java.util.Optional.empty(),
-                        new EvidenciaStepUpRepositorio(),
-                        "2026-12-15T00:00:00Z") {
-                    @Override
-                    public void exigir(
-                            org.jooq.DSLContext dsl,
-                            ContextoSesion ctx,
-                            UUID entregaId,
-                            bo.aportaya.plataforma.dominio.Dinero monto,
-                            String evidencia,
-                            Acto acto,
-                            java.time.OffsetDateTime ahora) {
-                        // confirmada: el doble no la valida ni la consume
-                    }
-                };
+        stepUpEnConvivencia = new FirmaYaConfirmadaDePrueba();
         entregaCU = new CU22LiquidarEntrega(datos, entregas, outbox, Reloj.delSistema(), stepUpEnConvivencia);
         // En produccion Spring abre la transaccion en @Transactional; aca se arma a mano, asi que el
         // doble la abre alrededor de la escritura LOCAL y nada mas: las preguntas a otros servicios

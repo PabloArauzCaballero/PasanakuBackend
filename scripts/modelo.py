@@ -151,6 +151,51 @@ COMPARTIDAS_LECTURA = {
     "bitacora_evento": "auditoria",
 }
 
+# L13 (2026-12-12) · Lectura para los reportes de CU-58. `auditoria` corre las
+# `consulta_base` sembradas (infra/seeders/minimos/19-reportes-y-retencion.json) con
+# su propio `svc_auditoria` y la sesion del solicitante; sin estos GRANT la base
+# respondia 42P01/42501 y 9 de 10 reportes no corrian. Tercera excepcion al
+# invariante 11, autorizada por el dueño para L13 («permisos minimos de solo
+# lectura por migracion») y acotada a proposito:
+#   * SOLO SELECT, y POR COLUMNA: exactamente las columnas que leen las consultas
+#     y las politicas de fila que se evaluan sobre ellas. Un reporte nuevo que
+#     necesite otra columna la agrega aca, con su motivo.
+#   * El RLS sigue rigiendo: svc_auditoria hereda rol_aplicacion y las politicas
+#     son de rol_aplicacion. Un reporte no es una puerta trasera al RLS.
+#   * Deuda declarada: lo correcto a futuro es que cada servicio dueño exponga su
+#     lectura (endpoint o evento) y este mapa desaparezca (regla 98.1.1).
+# Clave: "esquema.tabla" -> columnas legibles.
+LECTURA_DE_REPORTES = {
+    "aportes.conciliacion": ("pago_id", "estado", "diferencia_monto"),
+    "aportes.obligacion_aporte": ("id", "grupo_id", "periodo_id", "participante_id", "estado", "monto_esperado",
+                                  "saldo_pendiente", "moneda", "fecha_vencimiento", "dias_mora"),
+    "aportes.pago": ("id", "obligacion_id", "fecha_hora_pago", "monto", "moneda", "canal", "estado",
+                     "referencia_proveedor"),
+    "cumplimiento.registro_operacion_relevante": ("registrada_en", "formulario", "concepto_operacion",
+                                                  "monto_equivalente_usd", "usuario_id", "reporte_regulatorio_id"),
+    "garantia.fondo_garantia": ("id", "grupo_id", "moneda"),
+    "garantia.movimiento_fondo": ("fondo_id", "fecha", "tipo", "monto", "saldo_resultante", "descripcion"),
+    "garantia.registro_incumplimiento": ("id", "grupo_id", "codigo_expediente", "tipo", "severidad", "estado",
+                                         "monto_involucrado", "monto_recuperado", "detectado_en", "notificado_en",
+                                         "cerrado_en"),
+    # Only for the row policy of grupos.participante (pol_participante_titular_sel), which
+    # PostgreSQL checks at plan time even when an earlier OR branch already allows the row.
+    "grupos.alta_grupo": ("grupo_id", "creador_id"),
+    "grupos.cupo": ("id", "participante_id"),
+    "grupos.grupo": ("id", "organizador_id", "estado"),
+    "grupos.participante": ("id", "grupo_id", "usuario_id"),
+    "grupos.turno": ("cupo_id", "orden_asignado"),
+    "identidad.usuario": ("id", "codigo_publico"),
+    "nucleo_financiero.cuenta_billetera": ("id", "usuario_id", "moneda"),
+    "nucleo_financiero.cuenta_custodia": ("id", "estado", "moneda", "saldo_segun_libro", "saldo_segun_banco",
+                                          "fecha_saldo"),
+    "nucleo_financiero.movimiento_billetera": ("transaccion_id", "cuenta_billetera_id", "orden", "sentido", "monto",
+                                               "glosa", "saldo_disponible_posterior", "registrado_en"),
+    "nucleo_financiero.transaccion_billetera": ("id", "tipo"),
+    "organizador.organizador": ("id", "usuario_id", "estado"),
+}
+LECTOR_DE_REPORTES = "auditoria"
+
 ESQUEMA_COMUN = "comun"
 
 # --- H4.S5.M6 · mudanza auditoria -> cumplimiento (expand -> migrate -> contract) ---
@@ -356,7 +401,8 @@ PREFIJOS = {
     "transparencia":     ["/reputacion", "/publico", "/verificar"],
     "organizador":       ["/organizadores", "/automatizacion"],
     "garantia":          ["/garantia", "/incumplimientos", "/cobranza"],
-    "auditoria":         ["/auditoria", "/reportes", "/indicadores"],
+    # L6 (2026-12-12): /plataforma agrupa despliegues, respaldos e incidentes en su propia interfaz generada.
+    "auditoria":         ["/auditoria", "/reportes", "/indicadores", "/plataforma"],
     "tarifas":           ["/tarifas", "/comisiones", "/facturas"],
     "cumplimiento":      ["/cumplimiento", "/uif", "/reclamos", "/licencia", "/cribados"],
     "erp":               ["/erp"],
@@ -397,7 +443,7 @@ RUTAS_PUBLICAS = ["/publico", "/verificar", "/conversaciones/tiempo-real"]
 # misma noche. Agregar las cuatro que faltan a esta lista cuando existan es
 # una linea; inventarles una ruta ahora violaria la regla 00 (anti-invencion).
 RUTAS_SENSIBLES = {
-    "identidad":         ["/sesiones", "/usuarios", "/cuenta"],  # login, registro, invitacion y recuperacion de acceso (GU-C)
+    "identidad":         ["/sesiones", "/sesion", "/usuarios", "/cuenta"],  # login, MFA, refresh, registro, invitacion y recuperacion de acceso (GU-C)
     # MKT Ola 2 (CU-149): el retiro del socio corta por tasa igual que el de la persona.
     "nucleo_financiero": ["/billetera/retiros", "/billetera/transferencias", "/billeteras-de-socio"],
     # H4.S3.M4: las rutas de kyc que estaban bajo `/usuarios` de identidad (sensible) conservan el mismo corte
@@ -405,6 +451,8 @@ RUTAS_SENSIBLES = {
     "kyc":               ["/usuarios/{usuarioId}/documentos", "/usuarios/{usuarioId}/documento/fecha-expiracion",
                           "/usuarios/{usuarioId}/verificacion", "/usuarios/{usuarioId}/titularidad/verificacion",
                           "/usuarios/verificaciones/correo/{verificacionId}/borrador"],
+    # L6 (2026-12-12): los dos receptores firmados de /plataforma no tienen sesion; los corta la tasa ademas de la firma.
+    "auditoria":         ["/plataforma/despliegues/registros", "/plataforma/respaldos/registros"],
 }
 
 # H3.S3 (ADR-060): cuantas replicas de cada servicio ve Kong como `targets` de su
@@ -486,6 +534,8 @@ APPEND_ONLY = {
     # con que se recalculo: pisarlo con UPDATE borraria la serie que CU-98 promete
     # mantener disponible.
     "indicador_kpi",
+    # L6 (2026-12-12) · un despliegue o un respaldo registrado es un hecho de plataforma: se corrige con otra fila.
+    "despliegue_registrado", "respaldo_registrado",
     "evento_reputacion", "registro_sellado", "bitacora_evento",
     "registro_acceso_datos", "movimiento_fondo", "abono_recuperacion",
     "historial_estado_incumplimiento", "registro_incumplimiento",

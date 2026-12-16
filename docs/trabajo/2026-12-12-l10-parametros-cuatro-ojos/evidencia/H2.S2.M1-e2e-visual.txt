@@ -1,0 +1,38 @@
+[1/37] [chromium] › e2e/visual-parametros-cuatro-ojos.e2e.ts:53:9 › L10 — bandeja, propuesta propia e historial movil × light
+[2/37] [chromium] › e2e/visual-parametros-cuatro-ojos.e2e.ts:53:9 › L10 — bandeja, propuesta propia e historial movil × dark
+[3/37] [chromium] › e2e/visual-parametros-cuatro-ojos.e2e.ts:53:9 › L10 — bandeja, propuesta propia e historial tablet × light
+[4/37] [chromium] › e2e/visual-parametros-cuatro-ojos.e2e.ts:53:9 › L10 — bandeja, propuesta propia e historial tablet × dark
+[5/37] [chromium] › e2e/visual-parametros-cuatro-ojos.e2e.ts:53:9 › L10 — bandeja, propuesta propia e historial escritorio × light
+[6/37] [chromium] › e2e/visual-parametros-cuatro-ojos.e2e.ts:53:9 › L10 — bandeja, propuesta propia e historial escritorio × dark
+[7/37] [chromium] › e2e/visual-parametros-cuatro-ojos.e2e.ts:79:7 › L10 — rechazo con motivo: error en el campo, envío y aviso (movil × dark)
+[8/37] [chromium] › e2e/visual-parametros-cuatro-ojos.e2e.ts:79:7 › L10 — rechazo con motivo: error en el campo, envío y aviso (escritorio × light)
+[9/37] [chromium] › e2e/visual-parametros-cuatro-ojos.e2e.ts:107:5 › L10 — el diálogo de rechazo atrapa el foco, cierra con Escape y devuelve el foco (tablet claro)
+[10/37] [chromium] › e2e/visual-parametros-financieros.e2e.ts:43:9 › parámetros CU-132 — datos movil × light
+[11/37] [chromium] › e2e/visual-parametros-financieros.e2e.ts:43:9 › parámetros CU-132 — datos movil × dark
+[12/37] [chromium] › e2e/visual-parametros-financieros.e2e.ts:43:9 › parámetros CU-132 — datos tablet × light
+[13/37] [chromium] › e2e/visual-parametros-financieros.e2e.ts:43:9 › parámetros CU-132 — datos tablet × dark
+[14/37] [chromium] › e2e/visual-parametros-financieros.e2e.ts:43:9 › parámetros CU-132 — datos escritorio × light
+[15/37] [chromium] › e2e/visual-parametros-financieros.e2e.ts:43:9 › parámetros CU-132 — datos escritorio × dark
+[16/37] [chromium] › e2e/visual-parametros-financieros.e2e.ts:79:5 › parámetros CU-132 — el formulario asocia errores locales a sus campos
+[17/37] [chromium] › e2e/visual-parametros-financieros.e2e.ts:90:5 › parámetros CU-132 — cargando: esqueleto con nombre accesible y la pantalla ocupada (tablet oscuro)
+[18/37] [chromium] › e2e/visual-parametros-financieros.e2e.ts:108:5 › parámetros CU-132 — vacío orienta (móvil claro)
+[19/37] [chromium] › e2e/visual-parametros-financieros.e2e.ts:115:5 › parámetros CU-132 — error accionable con reintento (escritorio oscuro)
+[20/37] [chromium] › e2e/visual-parametros-financieros.e2e.ts:124:5 › parámetros CU-132 — propuesta abierta con errores por campo (tablet claro)
+[21/37] [chromium] › e2e/visual-parametros-financieros.e2e.ts:136:7 › parámetros CU-132 — quién propuso y quién aprobó (movil × light)
+[22/37] [chromium] › e2e/visual-parametros-financieros.e2e.ts:136:7 › parámetros CU-132 — quién propuso y quién aprobó (escritorio × dark)
+[23/37] [chromium] › e2e/visual-parametros-financieros.e2e.ts:158:7 › parámetros CU-132 — nombre del operador en vez del identificador (escritorio × light)
+[24/37] [chromium] › e2e/visual-parametros-financieros.e2e.ts:158:7 › parámetros CU-132 — nombre del operador en vez del identificador (escritorio × dark)
+[25/37] [chromium] › e2e/visual-parametros-financieros.e2e.ts:158:7 › parámetros CU-132 — nombre del operador en vez del identificador (movil × light)
+[26/37] [chromium] › e2e/visual-parametros-financieros.e2e.ts:179:5 › parámetros CU-132 — si identidad no responde, «Operador no disponible» sin romper la pantalla (escritorio claro)
+[27/37] [chromium] › e2e/visual-parametros-financieros.e2e.ts:195:9 › parámetros — qué grupos afecta, datos movil × light
+[28/37] [chromium] › e2e/visual-parametros-financieros.e2e.ts:195:9 › parámetros — qué grupos afecta, datos movil × dark
+[29/37] [chromium] › e2e/visual-parametros-financieros.e2e.ts:195:9 › parámetros — qué grupos afecta, datos tablet × light
+[30/37] [chromium] › e2e/visual-parametros-financieros.e2e.ts:195:9 › parámetros — qué grupos afecta, datos tablet × dark
+[31/37] [chromium] › e2e/visual-parametros-financieros.e2e.ts:195:9 › parámetros — qué grupos afecta, datos escritorio × light
+[32/37] [chromium] › e2e/visual-parametros-financieros.e2e.ts:195:9 › parámetros — qué grupos afecta, datos escritorio × dark
+[33/37] [chromium] › e2e/visual-parametros-financieros.e2e.ts:216:5 › parámetros — qué grupos afecta, vacío orienta (móvil claro)
+[34/37] [chromium] › e2e/visual-parametros-financieros.e2e.ts:225:5 › parámetros — qué grupos afecta, ninguno por iniciar (tablet oscuro)
+[35/37] [chromium] › e2e/visual-parametros-financieros.e2e.ts:234:5 › parámetros — qué grupos afecta, cargando con nombre accesible (escritorio claro)
+[36/37] [chromium] › e2e/visual-parametros-financieros.e2e.ts:250:5 › parámetros — qué grupos afecta, error accionable sin el detalle del backend (escritorio oscuro)
+[37/37] [chromium] › e2e/visual-parametros-financieros.e2e.ts:261:5 › parámetros — qué grupos afecta, sin permiso lo dice y el resto de la pantalla sigue (tablet claro)
+37 passed (1.6m)

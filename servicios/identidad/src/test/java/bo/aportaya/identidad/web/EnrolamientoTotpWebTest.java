@@ -61,6 +61,9 @@ class EnrolamientoTotpWebTest {
     @MockitoBean
     private EnrolarTotp enrolarTotp;
 
+    @MockitoBean
+    private bo.aportaya.identidad.aplicacion.RotarTotp rotarTotp;
+
     private static RequestPostProcessor token(UUID usuario, String rol, String... permisos) {
         return jwt().jwt(t -> t.subject(usuario.toString())
                 .claim("rol", rol)

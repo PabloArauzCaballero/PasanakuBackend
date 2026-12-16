@@ -2,7 +2,8 @@
 # SE ESCRIBE PRIMERO, antes que la implementacion (ADR-020). Es lo que permite que
 # otro carril genere el cliente y programe contra vos sin esperar a que termines.
 #
-# Prefijos reservados de este servicio: /auditoria, /reportes, /indicadores
+# Prefijos reservados de este servicio: /auditoria, /reportes, /indicadores, /plataforma
+#   /plataforma (L6, 2026-12-12): despliegues, respaldos e incidentes, con su propio controlador.
 #   Una ruta fuera de ellos es un rechazo automatico, no una discusion de diseno.
 #   Toda ruta exige sesion: 401 sin token, 403 con rol insuficiente.
 openapi: 3.1.0
@@ -222,6 +223,40 @@ paths:
         '404':
           description: Catálogo no encontrado
 
+    post:
+      operationId: crearElementoCatalogo
+      tags: [catalogosOperativos]
+      summary: Agrega un elemento al catálogo operativo (persistido y con registro CREACION en bitácora)
+      description: >-
+        El código es único dentro del catálogo (409 AP-CU130-11 si ya existe, aunque esté dado de baja).
+        Exige CATALOGO_EDITAR.
+      parameters:
+        - name: codigo
+          in: path
+          required: true
+          schema: { type: string, maxLength: 50 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaCrearElementoCatalogo' }
+      responses:
+        '201':
+          description: Elemento creado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ElementoCatalogoOperativo' }
+        '400':
+          description: Cuerpo fuera del esquema (campos en el detalle)
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          description: Sin permiso CATALOGO_EDITAR
+        '404':
+          description: Catálogo no encontrado
+        '409':
+          $ref: '#/components/responses/ReglaDeNegocio'
+
   /auditoria/catalogos/{codigo}/elementos/{id}:
     patch:
       operationId: actualizarEstadoElementoCatalogo
@@ -255,6 +290,217 @@ paths:
           description: Elemento no encontrado
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
+
+    put:
+      operationId: editarElementoCatalogo
+      tags: [catalogosOperativos]
+      summary: Edita nombre, descripción y orden de un elemento (registro ACTUALIZACION en bitácora)
+      description: >-
+        Control optimista por `version`: si otra persona lo cambió antes, 409 AP-CU130-12. El código no se edita.
+        Un elemento dado de baja no se edita (409 AP-CU130-13). Exige CATALOGO_EDITAR.
+      parameters:
+        - name: codigo
+          in: path
+          required: true
+          schema: { type: string, maxLength: 50 }
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, maxLength: 40 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaEditarElementoCatalogo' }
+      responses:
+        '200':
+          description: Elemento editado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ElementoCatalogoOperativo' }
+        '400':
+          description: Cuerpo fuera del esquema (campos en el detalle)
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          description: Sin permiso CATALOGO_EDITAR
+        '404':
+          description: Elemento no encontrado
+        '409':
+          $ref: '#/components/responses/ReglaDeNegocio'
+
+  /auditoria/catalogos/{codigo}/elementos/{id}/baja:
+    post:
+      operationId: darDeBajaElementoCatalogo
+      tags: [catalogosOperativos]
+      summary: Baja lógica de un elemento (deja de listarse; registro ELIMINACION_LOGICA en bitácora)
+      description: >-
+        No borra la fila. Repetir la baja de un elemento ya dado de baja devuelve 409 AP-CU130-13.
+        Exige CATALOGO_EDITAR.
+      parameters:
+        - name: codigo
+          in: path
+          required: true
+          schema: { type: string, maxLength: 50 }
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, maxLength: 40 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaBajaElementoCatalogo' }
+      responses:
+        '200':
+          description: Elemento dado de baja
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ElementoCatalogoOperativo' }
+        '400':
+          description: Cuerpo fuera del esquema
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          description: Sin permiso CATALOGO_EDITAR
+        '404':
+          description: Elemento no encontrado
+        '409':
+          $ref: '#/components/responses/ReglaDeNegocio'
+
+  /plataforma/despliegues/registros:
+    post:
+      operationId: registrarDespliegue          # L6 · receptor firmado (2026-12-12)
+      tags: [operacionDePlataforma]
+      summary: Registra un despliegue terminado, firmado con HMAC-SHA256
+      description: >-
+        Sin sesion: lo llama el autodespliegue del host, que no tiene usuario. Lo protege la firma: HMAC-SHA256 en
+        hexadecimal de los bytes exactos de cargaUtil con el secreto APORTAYA_OPERACION_SECRETO_DE_REGISTRO. Sin
+        secreto configurado se rechaza todo. cargaUtil es un JSON con claveEvento, emitidoEn (ventana de 10 minutos),
+        servicio, sha, entorno, iniciadoEn, terminadoEn, resultado (EXITOSO, FALLIDO, CANCELADO), desplegadoPor y
+        origen (AUTODESPLIEGUE, COOLIFY, MANUAL). Coolify no firma sus webhooks: no puede llamarlo directo.
+        Idempotente por claveEvento: el reintento devuelve 200 con la fila que ya estaba.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaRegistroFirmado' }
+      responses:
+        '201':
+          description: Registrado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaRegistroDeOperacion' }
+        '200':
+          description: Ya estaba registrado con esa claveEvento
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaRegistroDeOperacion' }
+        '400':
+          description: El cuerpo no cumple el esquema (AP-VAL)
+        '422':
+          description: cargaUtil firmada pero fuera de su dominio (AP-DOM-01)
+        '401':
+          description: Firma ausente, invalida o fuera de la ventana de tiempo
+
+  /plataforma/respaldos/registros:
+    post:
+      operationId: registrarRespaldo            # L6 · receptor firmado (2026-12-12)
+      tags: [operacionDePlataforma]
+      summary: Registra un respaldo tomado o una restauracion probada, firmado con HMAC-SHA256
+      description: >-
+        Misma firma que registrarDespliegue. cargaUtil es un JSON con claveEvento, emitidoEn, tipo (RESPALDO o
+        RESTAURACION_PROBADA), origen, archivo, tamanoBytes, sha256, resultado (EXITOSO o FALLIDO), ocurridoEn y
+        registradoPor. Lo escriben el paso de respaldo del autodespliegue y el ensayo de restauracion.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaRegistroFirmado' }
+      responses:
+        '201':
+          description: Registrado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaRegistroDeOperacion' }
+        '200':
+          description: Ya estaba registrado con esa claveEvento
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaRegistroDeOperacion' }
+        '400':
+          description: El cuerpo no cumple el esquema (AP-VAL)
+        '422':
+          description: cargaUtil firmada pero fuera de su dominio (AP-DOM-01)
+        '401':
+          description: Firma ausente, invalida o fuera de la ventana de tiempo
+
+  /plataforma/incidentes:
+    post:
+      operationId: declararIncidente             # CU-159
+      tags: [incidentes]
+      summary: Declara un incidente operativo en DETECTADO
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaDeclararIncidente' }
+      responses:
+        '201':
+          description: Incidente declarado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/IncidenteOperativo' }
+        '400':
+          description: Un campo fuera de su dominio (AP-VAL)
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          description: Sin INCIDENTE_GESTIONAR
+
+  /plataforma/incidentes/{incidenteId}/etapa:
+    post:
+      operationId: avanzarEtapaDeIncidente       # CU-159
+      tags: [incidentes]
+      summary: Mueve un incidente a la etapa siguiente, con la etapa vista como precondicion
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+        - name: incidenteId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaAvanzarEtapaDeIncidente' }
+      responses:
+        '200':
+          description: Incidente en su nueva etapa
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/IncidenteOperativo' }
+        '400':
+          description: Un campo fuera de su dominio (AP-VAL)
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          description: Sin INCIDENTE_GESTIONAR
+        '404':
+          description: AP-CU159-04 INCIDENTE_INEXISTENTE
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '409':
+          description: AP-CU159-03 INCIDENTE_CAMBIO_DE_ETAPA (otra persona lo movio)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU159-01 ETAPA_NO_ADMITIDA · AP-CU159-02 CAUSA_RAIZ_REQUERIDA
 
   /reportes:
     get:
@@ -495,6 +741,33 @@ paths:
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
+  /indicadores/operacion/servicios/{id}:
+    get:
+      operationId: obtenerFichaDeServicio      # Sistemas › Servicios y SLO · ficha del servicio (L7, 2026-12-12)
+      summary: La ficha de un servicio, con su salud, su SLO y sus incidentes
+      description: >-
+        Lo que el catalogo de servicios (generado por scripts/catalogo_de_servicios.py desde el README, el info del
+        OpenAPI y la ADR-014 de cada servicio) dice del servicio: lenguaje y stack, para que sirve, esquema, rol de
+        base, prefijos de ruta y contrato. Junto va su salud de ahora y en la ventana del SLO (la misma de
+        consultarSaludDeServicios) y sus cinco incidentes operativos mas recientes (sistemaAfectado igual al id).
+        Un campo que ninguna fuente trae viene ausente. Exige TABLERO_SISTEMAS_VER o AUDITORIA_LEER.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, maxLength: 40, pattern: '^[a-z][a-z0-9-]*$' } }
+      responses:
+        '200':
+          description: La ficha del servicio
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FichaDeServicio' }
+        '400':
+          description: Un id fuera de su patron (AP-VAL, lo responde el manejador comun)
+        '404':
+          description: El servicio no esta en el catalogo
+        '403':
+          description: Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
   /indicadores/operacion/outbox:
     get:
       operationId: consultarOutboxPorServicio      # Sistemas › Outbox (2026-10-29)
@@ -537,6 +810,54 @@ paths:
               schema: { $ref: '#/components/schemas/PaginaDeIncidentesOperativos' }
         '400':
           description: Un filtro fuera de su dominio (AP-VAL, lo responde el manejador comun)
+        '403':
+          description: Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /plataforma/despliegues:
+    get:
+      operationId: listarDespliegues             # L6 · Sistemas › Despliegues (2026-12-12)
+      tags: [operacionDePlataforma]
+      summary: Los despliegues registrados de los ultimos dias, del mas reciente al mas viejo
+      description: >-
+        Lee auditoria.despliegue_registrado. Orden determinista: terminadoEn descendente y despues id. La ventana es
+        de dias corridos hacia atras desde ahora. Exige TABLERO_SISTEMAS_VER o AUDITORIA_LEER.
+      parameters:
+        - { name: dias, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 90, default: 30 } }
+        - { name: servicio, in: query, required: false, schema: { type: string, minLength: 1, maxLength: 60 } }
+      responses:
+        '200':
+          description: El historial (vacio si no hubo despliegues en la ventana)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HistorialDeDespliegues' }
+        '400':
+          description: Un filtro fuera de su dominio (AP-VAL)
+        '403':
+          description: Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /plataforma/respaldos:
+    get:
+      operationId: listarRespaldos               # L6 · Sistemas › Respaldos (2026-12-12)
+      tags: [operacionDePlataforma]
+      summary: Los respaldos registrados, cada uno con su ultima restauracion probada
+      description: >-
+        Lee auditoria.respaldo_registrado (tipo RESPALDO), del mas reciente al mas viejo. La ultima restauracion
+        probada de cada uno es la RESTAURACION_PROBADA exitosa mas reciente con el mismo sha256; ausente si nunca se
+        probo. Exige TABLERO_SISTEMAS_VER o AUDITORIA_LEER.
+      parameters:
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 200, default: 50 } }
+      responses:
+        '200':
+          description: Los respaldos (vacio si no hay)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ListaDeRespaldos' }
+        '400':
+          description: Un filtro fuera de su dominio (AP-VAL)
         '403':
           description: Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER
         '401':
@@ -1122,6 +1443,41 @@ components:
           type: string
           format: date-time
           description: 'El ultimo minuto medido en que no contesto 200 (DEGRADADO o CAIDO); ausente si nunca'
+    ContratoDeServicio:
+      type: object
+      additionalProperties: false
+      required: [ruta, rutas]
+      properties:
+        ruta: { type: string, maxLength: 200, description: 'Ruta del OpenAPI en el repositorio' }
+        titulo: { type: string, maxLength: 100 }
+        version: { type: string, maxLength: 40 }
+        descripcion: { type: string, maxLength: 2000 }
+        rutas: { type: integer, minimum: 0, description: 'Cuantas rutas declara el contrato' }
+    FichaDeServicio:
+      type: object
+      additionalProperties: false
+      required: [id, lenguaje, stack, prefijos, incidentes]
+      properties:
+        id: { type: string, maxLength: 40 }
+        nombre: { type: string, maxLength: 120 }
+        proposito: { type: string, maxLength: 2000, description: 'Para que sirve: el primer parrafo de su README' }
+        modulo: { type: string, maxLength: 120, description: 'Modulo de la boveda (ADR-014); ausente si ninguna fuente lo dice' }
+        lenguaje: { type: string, maxLength: 40 }
+        stack: { type: array, maxItems: 10, items: { type: string, maxLength: 60 } }
+        esquema: { type: string, maxLength: 63 }
+        rolDeBase: { type: string, maxLength: 63 }
+        prefijos: { type: array, maxItems: 20, items: { type: string, maxLength: 120 } }
+        contrato: { $ref: '#/components/schemas/ContratoDeServicio' }
+        salud: { $ref: '#/components/schemas/SaludDeServicio' }
+        objetivoSlo: { type: string, description: 'El SLO de disponibilidad en porcentaje, cadena decimal' }
+        sloIncumplido:
+          type: boolean
+          description: 'true si el presupuesto de error restante es negativo; ausente si no hay nada medido'
+        incidentes: { type: array, maxItems: 5, items: { $ref: '#/components/schemas/IncidenteOperativo' } }
+        fuentes:
+          type: object
+          description: 'De donde salio cada campo del catalogo (regla 97.4.2): campo -> fuente'
+          additionalProperties: { type: string, maxLength: 80 }
     EndpointDelDia:
       type: object
       additionalProperties: false
@@ -1479,6 +1835,9 @@ components:
         vigenteDesde: { type: string, format: date-time }
         actualizadoEn: { type: string, format: date-time }
         actualizadoPor: { type: string }
+        version:
+          type: integer
+          description: Versión para control optimista; se envía al editar.
 
     EntradaActualizarElementoCatalogo:
       type: object
@@ -1486,6 +1845,115 @@ components:
       required: [activo, motivo]
       properties:
         activo: { type: boolean }
+        motivo: { type: string, minLength: 5, maxLength: 500 }
+
+    EntradaRegistroFirmado:
+      type: object
+      additionalProperties: false
+      required: [cargaUtil, firma]
+      properties:
+        cargaUtil: { type: string, minLength: 2, maxLength: 4000, description: 'JSON firmado, tal cual se firmo' }
+        firma: { type: string, pattern: '^[0-9a-f]{64}$', description: 'HMAC-SHA256 en hexadecimal de cargaUtil' }
+    SalidaRegistroDeOperacion:
+      type: object
+      additionalProperties: false
+      required: [id, duplicado]
+      properties:
+        id: { type: string, format: uuid }
+        duplicado: { type: boolean }
+    ResultadoDeDespliegue:
+      type: string
+      enum: [EXITOSO, FALLIDO, CANCELADO]
+    DespliegueRegistrado:
+      type: object
+      additionalProperties: false
+      required: [id, servicio, entorno, terminadoEn, resultado, desplegadoPor, origen]
+      properties:
+        id: { type: string, format: uuid }
+        servicio: { type: string, maxLength: 60 }
+        sha: { type: string, maxLength: 40, description: 'Ausente si quien registro no lo conocia' }
+        entorno: { type: string, maxLength: 20 }
+        iniciadoEn: { type: string, format: date-time, description: 'Ausente si no se informo el inicio' }
+        terminadoEn: { type: string, format: date-time }
+        resultado: { $ref: '#/components/schemas/ResultadoDeDespliegue' }
+        desplegadoPor: { type: string, maxLength: 120 }
+        origen: { type: string, enum: [AUTODESPLIEGUE, COOLIFY, MANUAL] }
+    HistorialDeDespliegues:
+      type: object
+      additionalProperties: false
+      required: [desde, hasta, items]
+      properties:
+        desde: { type: string, format: date-time }
+        hasta: { type: string, format: date-time }
+        items: { type: array, maxItems: 2000, items: { $ref: '#/components/schemas/DespliegueRegistrado' } }
+    RespaldoRegistrado:
+      type: object
+      additionalProperties: false
+      required: [id, origen, archivo, tamanoBytes, sha256, resultado, tomadoEn]
+      properties:
+        id: { type: string, format: uuid }
+        origen: { type: string, maxLength: 60 }
+        archivo: { type: string, maxLength: 200 }
+        tamanoBytes: { type: integer, format: int64, minimum: 0 }
+        sha256: { type: string, pattern: '^[0-9a-f]{64}$' }
+        resultado: { type: string, enum: [EXITOSO, FALLIDO] }
+        tomadoEn: { type: string, format: date-time }
+        ultimaRestauracionProbadaEn: { type: string, format: date-time, description: 'Ausente si nunca se probo' }
+    ListaDeRespaldos:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items: { type: array, maxItems: 200, items: { $ref: '#/components/schemas/RespaldoRegistrado' } }
+    EntradaDeclararIncidente:
+      type: object
+      additionalProperties: false
+      required: [titulo, severidad, sistemaAfectado, descripcion, impactoUsuarios]
+      properties:
+        titulo: { type: string, minLength: 5, maxLength: 160 }
+        severidad: { $ref: '#/components/schemas/SeveridadDeIncidenteOperativo' }
+        sistemaAfectado: { type: string, minLength: 2, maxLength: 60 }
+        descripcion: { type: string, minLength: 10, maxLength: 4000 }
+        impactoUsuarios: { type: integer, minimum: 0, maximum: 10000000 }
+    EntradaAvanzarEtapaDeIncidente:
+      type: object
+      additionalProperties: false
+      required: [desde, hacia, nota]
+      properties:
+        desde: { $ref: '#/components/schemas/EstadoDeIncidenteOperativo' }
+        hacia: { $ref: '#/components/schemas/EstadoDeIncidenteOperativo' }
+        nota: { type: string, minLength: 5, maxLength: 1000 }
+        causaRaiz: { type: string, minLength: 10, maxLength: 4000 }
+        accionesCorrectivas: { type: string, maxLength: 4000 }
+
+    EntradaCrearElementoCatalogo:
+      type: object
+      additionalProperties: false
+      required: [codigo, nombre, descripcion, orden, motivo]
+      properties:
+        codigo: { type: string, minLength: 2, maxLength: 60, pattern: '^[A-Z0-9][A-Z0-9_-]*$' }
+        nombre: { type: string, minLength: 2, maxLength: 120 }
+        descripcion: { type: string, minLength: 1, maxLength: 400 }
+        orden: { type: integer, minimum: 0, maximum: 9999 }
+        activo: { type: boolean, default: true }
+        motivo: { type: string, minLength: 5, maxLength: 500 }
+
+    EntradaEditarElementoCatalogo:
+      type: object
+      additionalProperties: false
+      required: [nombre, descripcion, orden, version, motivo]
+      properties:
+        nombre: { type: string, minLength: 2, maxLength: 120 }
+        descripcion: { type: string, minLength: 1, maxLength: 400 }
+        orden: { type: integer, minimum: 0, maximum: 9999 }
+        version: { type: integer, minimum: 0 }
+        motivo: { type: string, minLength: 5, maxLength: 500 }
+
+    EntradaBajaElementoCatalogo:
+      type: object
+      additionalProperties: false
+      required: [motivo]
+      properties:
         motivo: { type: string, minLength: 5, maxLength: 500 }
 
   responses:

@@ -1,0 +1,14 @@
+Automatically searching for and using Vitest configuration file.
+❯ Building...
+✔ Building...
+Application bundle generation complete. [0.739 seconds] - 2026-12-14T20:45:33.535Z
+
+
+ RUN  v4.1.11 /private/tmp/aportaya-backoffice-continuacion/packages/ui
+
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  16:45:33
+   Duration  480ms (transform 23ms, setup 101ms, import 11ms, tests 33ms, environment 286ms)
+

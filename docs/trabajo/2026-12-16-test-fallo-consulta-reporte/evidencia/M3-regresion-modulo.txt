@@ -1,0 +1,5 @@
+$ ./gradlew -q :servicios:auditoria:spotlessCheck :servicios:auditoria:test
+exit=0
+# resumen de build/test-results/test/*.xml:
+clases=20 tests=92 skipped=0 failures=0 errors=0
+metodo mas lento=(4.857, 'bo.aportaya.auditoria.ArquitecturaTest.elDominioEsPuro')  <- cerca del limite de 5s, fuera de alcance

@@ -1,0 +1,81 @@
+{
+  "servicio": "notificaciones",
+  "operacion": "verVersionDePlantilla",
+  "metodo": "get",
+  "ruta": "/notificaciones/plantillas/versiones/{versionId}",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "plantillaId": "2ada42d0-aa78-4194-80a2-d344d552d464",
+        "codigo": "codigo",
+        "canal": "CORREO",
+        "versionId": "9feebc97-f33a-4e73-8cd4-42e49329bb0a",
+        "version": 1,
+        "idioma": "idioma",
+        "asunto": "asunto",
+        "cuerpo": "cuerpo",
+        "variables": [
+          {
+            "nombre": "FFFFFFFFFFFFFFFFFFFF",
+            "tipo": "string"
+          }
+        ],
+        "estadoRevision": "PENDIENTE",
+        "propuestaPorMi": true,
+        "revisadaEn": "2026-01-15T10:30:00Z",
+        "motivoRechazo": "motivoRechazo"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "plantillaId": "2ada42d0-aa78-4194-80a2-d344d552d464",
+        "codigo": "codigo",
+        "canal": "CORREO",
+        "versionId": "9feebc97-f33a-4e73-8cd4-42e49329bb0a",
+        "version": 0,
+        "idioma": "idioma",
+        "asunto": "asunto",
+        "cuerpo": "cuerpo",
+        "variables": [],
+        "estadoRevision": "PENDIENTE",
+        "propuestaPorMi": false,
+        "revisadaEn": "2026-01-15T10:30:00Z",
+        "motivoRechazo": "motivoRechazo"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "plantillaId": "2ada42d0-aa78-4194-80a2-d344d552d464",
+        "codigo": "codigo",
+        "canal": "CORREO",
+        "versionId": "9feebc97-f33a-4e73-8cd4-42e49329bb0a",
+        "version": 1,
+        "idioma": "idioma",
+        "asunto": "asunto",
+        "cuerpo": "cuerpo",
+        "variables": [
+          {
+            "nombre": "FFFFFFFFFFFFFFFFFFFF",
+            "tipo": "string"
+          }
+        ],
+        "estadoRevision": "PENDIENTE",
+        "propuestaPorMi": true,
+        "revisadaEn": "2026-01-15T10:30:00Z",
+        "motivoRechazo": "motivoRechazo"
+      }
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU80-13",
+        "mensaje": "Plantilla o version inexistente",
+        "detalle": {},
+        "trazaId": "traza-verVersionDePlantilla-rechazo"
+      }
+    }
+  }
+}

@@ -1,0 +1,25 @@
+    main { min-height: 100dvh; display: flex; background: var(--bg); }
+    .lado {
+      flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--s4);
+      padding: var(--s5) var(--s4);
+      background: radial-gradient(circle at 85% 0%, color-mix(in srgb, var(--brand) 9%, transparent), transparent 45%);
+    }
+    .tarjeta {
+      width: 100%; max-width: 27rem; display: grid; gap: var(--s4); padding: var(--s6) var(--s5);
+      border: var(--borde-fino) solid var(--border); border-radius: var(--r-xl); background: var(--surface);
+      box-shadow: var(--sombra-2); animation: aparecer .45s cubic-bezier(.2, .8, .2, 1) both;
+    }
+    /* El isotipo de Aporteo con su verde, como el ícono de la app: el blanco no se leería sobre la tarjeta clara. */
+    .simbolo { display: block; width: 3rem; height: 3rem; margin-bottom: var(--s3); border-radius: var(--r-md); }
+    .ceja { margin: 0; font: var(--t-etiqueta); letter-spacing: .06em; text-transform: uppercase; color: var(--brand-texto); }
+    h1 { margin: 0; font: var(--t-titulo-1); letter-spacing: -.01em; color: var(--text); }
+    .bajada { margin: 0; font: var(--t-cuerpo); color: var(--text-2); }
+    .cabecera { display: grid; gap: var(--s1); } form { display: grid; gap: var(--s4); }
+    .nota {
+      display: flex; gap: var(--s2); align-items: flex-start; margin: 0; padding-top: var(--s4);
+      border-top: var(--borde-fino) solid var(--border); font: var(--t-cuerpo-chico); color: var(--text-3);
+    }
+    .recuperar { justify-self: center; display: inline-flex; align-items: center; min-height: var(--area-tactil); color: var(--brand-texto); font: var(--t-cuerpo-chico); } .recuperar:focus-visible { outline: var(--borde-foco) solid var(--g300); outline-offset: var(--borde-desfase); }
+    .nota ap-icono { margin-top: .1rem; color: var(--text-2); } .aviso { margin: 0; font: var(--t-cuerpo-chico); color: var(--text-3); text-align: center; }
+    @media (min-width: 64rem) { .simbolo { display: none; } .tarjeta { padding: var(--s7) var(--s6); } }
+    @keyframes aparecer { from { opacity: 0; transform: translateY(.5rem); } } @media (prefers-reduced-motion: reduce) { .tarjeta { animation: none; } }

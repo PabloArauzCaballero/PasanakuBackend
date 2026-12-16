@@ -167,6 +167,23 @@ Entonces se rechaza con SIN_ROL_DE_SERVICIO
 Dada una cuenta de servicio revocada
 Cuando un operador intenta rotar su credencial
 Entonces se rechaza con CUENTA_REVOCADA
+
+# Continuacion del backoffice: contratos y escenarios ya implementados
+Dado un usuario ACTIVO con un rol SERVICIO_* vigente y sin cuenta
+Cuando se piden las candidatas
+Entonces aparece con su codigo publico y ese rol
+
+Dado un usuario con dos roles SERVICIO_*
+Cuando se piden las candidatas
+Entonces aparece una sola vez, con el primero en orden alfabetico (el que tomaria el registro)
+
+Dada una cuenta ya registrada por CU-136
+Cuando se piden las candidatas
+Entonces ya no aparece
+
+Dados usuarios sin rol de servicio, suspendidos, con la asignacion revocada o vencida, y quien consulta
+Cuando se piden las candidatas
+Entonces ninguno aparece
 ```
 
 ## Ver también

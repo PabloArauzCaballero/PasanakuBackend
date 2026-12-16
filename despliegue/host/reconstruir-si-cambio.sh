@@ -114,6 +114,51 @@ if ! git checkout -q -f "$REMOTO" || [ "$(git rev-parse HEAD)" != "$REMOTO" ]; t
   marca "FALLA el checkout de ${REMOTO:0:7}; el arbol sigue en $(git rev-parse --short HEAD)"
   exit 1
 fi
+# L6 (2026-12-12): registro del despliegue y del respaldo en auditoria (/plataforma). Registrar es evidencia, no un
+# paso del despliegue: registrar-operacion.sh nunca falla, y sin configurar no envia nada (despliegue/host/README.md).
+INICIO=$(date -u +%FT%TZ)
+REGISTRAR=/opt/aportaya/bin/registrar-operacion.sh
+[ -x "$REGISTRAR" ] || REGISTRAR=/opt/aportaya/repo/despliegue/host/registrar-operacion.sh
+AUTOR=$(git log -1 --format=%an "$REMOTO" 2>/dev/null | tr -cd '[:alnum:] ._-' | cut -c1-80)
+registrar_despliegues() {
+  local resultado="$1" servicios="$2" fin s
+  fin=$(date -u +%FT%TZ)
+  for s in ${servicios:-plataforma}; do
+    "$REGISTRAR" despliegues "$(printf '{"claveEvento":"despliegue:%s:%s:%s","emitidoEn":"%s","servicio":"%s","sha":"%s","entorno":"test","iniciadoEn":"%s","terminadoEn":"%s","resultado":"%s","desplegadoPor":"%s","origen":"AUTODESPLIEGUE"}' \
+      "${REMOTO:0:12}" "$s" "$INICIO" "$fin" "$s" "$REMOTO" "$INICIO" "$fin" "$resultado" "autodespliegue (${AUTOR:-sin autor})")" 2>> "$REG"
+  done
+}
+# pg_dump (formato custom) ANTES de tocar el esquema, con el entorno del job de esquema (mismo origen de credenciales
+# que aplicar_esquema). Un respaldo que falla se registra FALLIDO y NO frena el despliegue: hoy no habia respaldo
+# automatico y frenarlo es una decision pendiente (docs/trabajo/2026-12-12-l6-despliegues-respaldos-incidentes/).
+respaldar() {
+  local job env archivo tamano sha resultado=EXITOSO ahora
+  mkdir -p /opt/aportaya/respaldos
+  archivo="/opt/aportaya/respaldos/aportaya-${REMOTO:0:7}-$(date -u +%Y%m%dT%H%M%SZ).dump"
+  job=$(docker ps -a --format '{{.Names}}' | grep '^esquema-' | head -n1)
+  env=$(mktemp); chmod 600 "$env"
+  if [ -n "$job" ]; then
+    docker inspect "$job" --format '{{range .Config.Env}}{{println .}}{{end}}' \
+      | grep -E '^(PGHOST|PGUSER|PGPASSWORD|PGDATABASE|PGPORT)=' > "$env"
+    docker run --rm --network aportaya-interna --env-file "$env" -v /opt/aportaya/respaldos:/respaldos \
+      postgres:16 sh -c "pg_dump -Fc -f /respaldos/$(basename "$archivo")" || resultado=FALLIDO
+  else
+    marca "respaldo: no hay job de esquema del que tomar el entorno"; resultado=FALLIDO
+  fi
+  rm -f "$env"
+  if [ -s "$archivo" ]; then
+    chmod 600 "$archivo"
+    tamano=$(stat -c %s "$archivo"); sha=$(sha256sum "$archivo" | cut -d' ' -f1)
+  else
+    resultado=FALLIDO; tamano=0; sha=$(printf '' | sha256sum | cut -d' ' -f1)
+  fi
+  marca "respaldo $resultado: $(basename "$archivo") (${tamano} bytes)"
+  ahora=$(date -u +%FT%TZ)
+  "$REGISTRAR" respaldos "$(printf '{"claveEvento":"respaldo:%s","emitidoEn":"%s","tipo":"RESPALDO","origen":"despliegue-test","archivo":"%s","tamanoBytes":%s,"sha256":"%s","resultado":"%s","ocurridoEn":"%s","registradoPor":"autodespliegue"}' \
+    "$(basename "$archivo")" "$ahora" "$(basename "$archivo")" "$tamano" "$sha" "$resultado" "$ahora")" 2>> "$REG"
+  return 0
+}
+
 # TODO tiene que alcanzar a todo, no solo a los servicios: cada condicion de abajo lo mira.
 # `<<<` y no `echo | grep -q`: con `pipefail`, `grep -q` sale en la primera coincidencia, `echo`
 # recibe SIGPIPE y la tuberia FALLA. Con una lista larga (69fa42b, PR #684: 1735 archivos) daba
@@ -168,6 +213,8 @@ aplicar_esquema() {
 # no esta en el host Coolify para los contenedores viejos, falla al crear los nuevos
 # («No such image») y el backend queda en CERO. Reconstruirla solo cuando el commit toca
 # sql/ hacia que no se recuperara sola nunca. Medido dos veces: 2026-09-17 y 2026-09-21.
+# El respaldo va antes de cualquier cambio de esquema (regla 97.3.6).
+respaldar
 if TODO_O '^(sql/|despliegue/aplicar-esquema.sh|despliegue/Dockerfile.esquema)' \
    || ! docker image inspect aportaya/esquema:test >/dev/null 2>&1; then
   construir docker build -f despliegue/Dockerfile.esquema -t aportaya/esquema:test . \
@@ -255,15 +302,19 @@ if [ "$FALLAS" -gt 0 ]; then
   echo "${REMOTO:0:7}:$FALLIDAS" > /opt/aportaya/ultimo-fallido
   marca "SIN DESPLEGAR — $FALLAS construccion(es) fallaron:$FALLIDAS"
   marca "el sha ${REMOTO:0:7} queda marcado; corregir y empujar un commit nuevo"
+  registrar_despliegues FALLIDO "${SERVICIOS:-}"
   actualizar_guion
   exit 1
 fi
 
 marca "desplegando"
 /opt/aportaya/bin/disparar-despliegue.sh >> "$REG" 2>&1
+RC_DESPLIEGUE=$?
 echo "$REMOTO" > /opt/aportaya/ultimo-construido
 rm -f /opt/aportaya/ultimo-fallido
 marca "listo en ${REMOTO:0:7}"
+# El resultado es el de disparar-despliegue.sh: hasta hoy se ignoraba; ahora queda registrado.
+if [ "$RC_DESPLIEGUE" = 0 ]; then registrar_despliegues EXITOSO "${SERVICIOS:-}"; else registrar_despliegues FALLIDO "${SERVICIOS:-}"; fi
 
 # Si la copia del host quedo distinta de la versionada, el log lo dice (el 2026-10-27
 # corria otra version y nadie lo sabia).
