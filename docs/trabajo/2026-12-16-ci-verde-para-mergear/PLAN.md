@@ -41,6 +41,9 @@
 |---|---|---|---|---|
 | H1.S3.M1 | quitar `consultarHabilitacionPersonal` de `PoliticaDeAcceso.AMBITO` | la matriz no tiene entradas huerfanas | `./gradlew :plataforma:comun-pruebas:contractTest --tests '*MatrizDeAutorizacionContratoTest*'` → 8/8 | HECHO (evidencia/H1.S3.M1-matriz.txt, 8/8) |
 
+| H1.S3.M2 | (descubierto en CI) cobertura de ramas de notificaciones 0,8195 < piso 0,82: tests unitarios de `ConsultarEstadoDeLaMensajeria.reales` (codigo nuevo de L11, 7 ramas sin cubrir) | `jacocoTestCoverageVerification` de notificaciones pasa sin tocar el piso | `./gradlew :servicios:notificaciones:test integrationTest webTest jacocoTestCoverageVerification` exit 0 | HECHO (evidencia/H1.S3.M2-cobertura-notificaciones.txt: 697/842 = 0,8278) |
+| H1.S1.M4 | (descubierto en CI) el build de Kong (`FROM kong:3.9.1`) y el frontend `# syntax=docker/dockerfile:1.7` bajan de Docker Hub | 6k y docker build no tocan Docker Hub | build local con dockerd: `construir_produccion.sh ci` y `docker build ... BUILDKIT_SYNTAX` OK | HECHO para lo cambiado (evidencia/H1.S1.M4-builds-sin-docker-hub.txt); el gradle dentro de la imagen solo se ejercita en CI |
+
 ### H1.S4 — CI real
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|

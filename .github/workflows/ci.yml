@@ -213,6 +213,10 @@ jobs:
           done
           # H3.S2.M6 (ronda 7): la imagen de produccion se construye SIN --build-arg y se verifica por dentro: su
           # /opt/aportaya/kong.yml tiene que ser kong.desplegado.yml byte a byte (falla cerrado por el artefacto real).
+          # La base `FROM kong:3.9.1` se toma del espejo y se etiqueta local: el build la usa sin ir a Docker Hub,
+          # que al runner anonimo le devolvia 401/429, y el script sigue construyendo sin --build-arg.
+          docker pull mirror.gcr.io/library/kong:3.9.1
+          docker tag mirror.gcr.io/library/kong:3.9.1 kong:3.9.1
           despliegue/kong/construir_produccion.sh ci
 
       # `verificar_pruebas_web.py` lee los contratos con PyYAML, que el runner no trae:
@@ -1093,6 +1097,7 @@ jobs:
           # la base viva, y desde el sandbox del build no existe ningun `postgres`.
           docker build --network=host -f despliegue/Dockerfile \
             --build-arg REGISTRO=mirror.gcr.io \
+            --build-arg BUILDKIT_SYNTAX=mirror.gcr.io/docker/dockerfile:1.7 \
             --build-arg SERVICIO=identidad \
             --build-arg BD_URL_ADMIN=jdbc:postgresql://localhost:5432/pasanaku \
             --build-arg BD_USUARIO_ADMIN=pasanaku --build-arg BD_CLAVE_ADMIN=pasanaku \

@@ -1,0 +1,13 @@
+# Rojos de los PR de dependabot contra main (#957, #958, #959, #962). Muestra: #962, jobs 152299026*.
+$ gh api .../actions/jobs/152299026105/logs   (Formato, reglas propias y compilacion)
+> Task :buildSrc:compileKotlin FAILED
+BUILD FAILED in 1m 36s
+$ gh api .../actions/jobs/152299026414/logs   (Dependencias, secretos e imagen)
+BUILD FAILED in 1m 9s
+##[error]No files were found with the provided path: servicios/*/build/reports/sbom/*-bom.json
+$ gh api .../actions/jobs/152299026494/logs   (OSV-Scanner) — recorte
+| GHSA-7hhh-6rmp-j9qf | Maven | jackson-core 2.21.5 -> 2.21.7 |
+| GHSA-9qf2-26p9-2q2q | Maven | spring-webflux 6.2.19 -> 7.0.9 |  (y 8 mas de jackson/spring)
+Lectura: main es la base vieja (ultimo merge #764). Los mismos tres checks fallan en main mismo, sin el
+cambio de dependabot. dev ya trae buildSrc/spring/jackson actualizados. Lo que destraba main es la
+promocion dev -> test -> main (#960, #961 y un PR test->main), no parchear main.
