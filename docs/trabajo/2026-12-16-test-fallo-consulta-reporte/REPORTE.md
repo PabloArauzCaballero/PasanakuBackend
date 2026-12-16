@@ -35,7 +35,7 @@ exit=0 · clases=20 tests=92 skipped=0 failures=0 errors=0
 
 ## No cubierto
 - `16 · sagaTest` y la cobertura del CI no corrieron: el job se cortó antes, en `15 · contractTest`.
-- No se corrieron los otros corredores (`integrationTest`, contratos, sagas, web) ni otros módulos: el cambio toca un solo archivo de test.
+- En local solo se corrió el corredor `test` de `auditoria`; `webTest` e `integrationTest` se ejercitaron únicamente en el CI (en verde). No se corrieron otros módulos en local.
 
 ## Desvíos del plan
 ninguno
