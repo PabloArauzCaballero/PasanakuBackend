@@ -1,6 +1,6 @@
 # Reporte — Rutas sin sesión de L6 declaradas en la matriz de autorización
 
-> **AVANCE: 3 / 4 — 75,0 %.** (M4, el CI de #960, en curso al escribir esta versión)
+> **AVANCE: 3 / 4 — 75,0 %.** El CI de #960 no pudo verificar el cambio: el runner no logra bajar `postgres:16` de Docker Hub (3 intentos). En local la matriz pasa de 3 fallos a 1 (el previo de `AMBITO`).
 
 - Fecha: 2026-12-16 · Plan: [PLAN.md](./PLAN.md) · Rama: `codex/backoffice-seguridad-rotacion-20261215` (PR #960) · Commit: `865f3f569`
 - Peldaño de evidencia alcanzado: `TESTED` (matriz de autorización en local, con kill-test). El cambio es una declaración en una prueba: no cambia comportamiento de runtime.
@@ -13,12 +13,14 @@
 | H1.S1.M3 | Kill-test: sin la llamada a `FirmaDeRegistro.firmaValida`, la matriz cae nombrando las dos rutas; el código se restauró | mismo comando con el patrón roto | PASS — `evidencia/M3-kill-test.txt` |
 
 ## A medias
-ninguna
+### H1.S1.M4 — Formato y CI de #960
+- Qué anda: `./gradlew :plataforma:comun-pruebas:spotlessCheck` → exit 0. En local, la matriz con el cambio da 1 fallo (`AMBITO`, previo) y ninguno nombra `auditoria`.
+- Qué no anda: el job «Los cinco corredores» no llegó a correr `contractTest` con el cambio. Falla en «Initialize containers»: `docker pull postgres:16` responde `429 Too Many Requests` y `authentication required - incorrect username or password` (runs 49886682703 y 49893103671, 3 jobs).
+- Qué falta exactamente: que el runner pueda bajar `postgres:16` (esperar a que Docker Hub levante el límite, o revisar la credencial de Docker Hub del CI) y relanzar «Los cinco corredores»; el resultado esperado es `contractTest` en rojo SOLO por `AMBITO`.
+- Dónde quedó: rama `codex/backoffice-seguridad-rotacion-20261215`, commits `865f3f569` (código) y `be980355f` (reporte); compila y la matriz corre en local.
 
 ## Pendiente
-| ID | Estado | Qué lo destraba |
-|---|---|---|
-| H1.S1.M4 | EN CURSO | `spotlessCheck` ya en verde; falta que termine el paso `15 · contractTest` del CI sobre `865f3f569` |
+ninguno (M4 está en A MEDIAS)
 
 ## Evidencia
 ```text
@@ -33,11 +35,12 @@ exit=0
 - Artifact de capturas: ninguno: sin cambio visual.
 
 ## No cubierto
+- La matriz con este cambio no corrió en el CI (Docker Hub). Solo hay evidencia local.
 - No se ejercitaron las dos rutas en runtime en esta sesión: el control HMAC ya tenía sus pruebas (`PlataformaWebTest` «firma rechazada: 401», `FirmaDeRegistroTest`), que no se tocaron.
 - No se revisó el script del host que firma y llama a estas rutas.
 
 ## Desvíos del plan
-ninguno
+- Hubo que relanzar el CI dos veces: un push de solo documentación canceló la primera corrida, y las siguientes cayeron por Docker Hub. No se siguió relanzando para no insistir contra un límite de descargas.
 
 ## Riesgos residuales
 - **`contractTest` sigue en rojo** por `MatrizDeAutorizacionContratoTest` → «entradas de `PoliticaDeAcceso.AMBITO` que ya no corresponden a ninguna operación». Ya fallaba en `dev` con la misma aserción (job 150798748993). No es de L6; queda fuera de alcance.

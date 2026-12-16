@@ -1,2 +1,12 @@
 $ ./gradlew -q :plataforma:comun-pruebas:spotlessCheck
 exit=0
+
+# CI de #960 — el corredor no llego a correr con el cambio (3 intentos), por el registro de imagenes:
+# run 49886682703 (865f3f569): primera corrida cancelada por el push siguiente; re-run -> job 153768739453
+# run 49893103671 (be980355f): job 153767896578; re-run -> job 153769804545
+2 Initialize containers | completed failure      (los tres jobs; 13·test a 16·sagaTest: skipped)
+##[command]/usr/bin/docker pull postgres:16
+Error response from daemon: authentication required - incorrect username or password
+Error response from daemon: ... https://auth.docker.io/token: 429 Too Many Requests
+##[error]Docker pull failed with exit code 1
+Clase (regla 80.4): EXTERNAL/ENVIRONMENT — Docker Hub (limite de descargas y/o credencial del CI). No es PASS.

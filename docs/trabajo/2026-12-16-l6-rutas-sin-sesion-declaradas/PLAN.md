@@ -31,7 +31,7 @@
 | H1.S1.M1 | Línea base: correr la matriz antes del cambio | Quedan a la vista los 3 fallos y cuáles nombran a L6 | `./gradlew :plataforma:comun-pruebas:contractTest --tests '*MatrizDeAutorizacionContratoTest'` → 3 FAILED | HECHO — `evidencia/M1-linea-base.txt` |
 | H1.S1.M2 | Agregar las dos entradas a `PUBLICAS_QUE_ESCRIBEN`, con archivo `RegistrarOperacionDePlataforma.java` y patrón `FirmaDeRegistro\.firmaValida` | Solo queda en rojo la prueba de `AMBITO` (previa) | mismo comando → 1 FAILED, ninguno nombra `auditoria` | HECHO — `evidencia/M2-con-declaracion.txt` |
 | H1.S1.M3 | Kill-test del control: sin la llamada a `firmaValida`, la matriz cae | Quitar temporalmente la llamada hace fallar «control compensatorio»; se restaura | mismo comando con la línea comentada → FAILED que nombra `registrarDespliegue`; `git diff` vacío en `servicios/` al final | HECHO — `evidencia/M3-kill-test.txt` |
-| H1.S1.M4 | Formato y CI de #960 | `spotlessCheck` en verde; en CI, `contractTest` ya no nombra rutas de `auditoria` | `./gradlew :plataforma:comun-pruebas:spotlessCheck` → exit 0 · log del job «Los cinco corredores» | TODO |
+| H1.S1.M4 | Formato y CI de #960 | `spotlessCheck` en verde; en CI, `contractTest` ya no nombra rutas de `auditoria` | `./gradlew :plataforma:comun-pruebas:spotlessCheck` → exit 0 · log del job «Los cinco corredores» | A MEDIAS — spotless en verde; el CI no corrió el corredor: Docker Hub rechaza `postgres:16` (429 y credencial), ver `evidencia/M4-formato-y-ci.txt` |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
