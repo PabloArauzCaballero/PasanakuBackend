@@ -134,7 +134,21 @@ final class PoliticaDeAcceso {
                     new ControlCompensatorio(
                             "servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/RecuperacionesRepositorio.java",
                             "ON CONFLICT DO NOTHING",
-                            "CU-09: solo abre un expediente idempotente y con un solo pedido vivo; no emite nada hasta la aprobacion de otra persona")));
+                            "CU-09: solo abre un expediente idempotente y con un solo pedido vivo; no emite nada hasta la aprobacion de otra persona")),
+            Map.entry(
+                    "registrarDespliegue",
+                    new ControlCompensatorio(
+                            "servicios/auditoria/src/main/java/bo/aportaya/auditoria/aplicacion/RegistrarOperacionDePlataforma.java",
+                            "FirmaDeRegistro\\.firmaValida",
+                            "L6: lo llama el autodespliegue del host, que no tiene usuario; antes de escribir exige la firma "
+                                    + "HMAC-SHA256 con el secreto de registro (sin secreto rechaza todo) y la ventana de 10 minutos")),
+            Map.entry(
+                    "registrarRespaldo",
+                    new ControlCompensatorio(
+                            "servicios/auditoria/src/main/java/bo/aportaya/auditoria/aplicacion/RegistrarOperacionDePlataforma.java",
+                            "FirmaDeRegistro\\.firmaValida",
+                            "L6: lo llaman el paso de respaldo y el ensayo de restauracion, sin usuario; la misma firma HMAC "
+                                    + "y la misma ventana que registrarDespliegue")));
 
     // No hay lista de «publicas que escriben sin control»: el ultimo hallazgo (subirDocumento) se
     // cerro con el token de alta. Una ruta publica que escribe y no figura arriba rompe la matriz.
