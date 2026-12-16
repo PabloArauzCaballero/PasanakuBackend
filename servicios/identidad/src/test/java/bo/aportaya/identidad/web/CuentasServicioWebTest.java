@@ -10,6 +10,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import bo.aportaya.identidad.aplicacion.CU136GobernarCuentasDeServicio;
+import bo.aportaya.identidad.aplicacion.CU136GobernarCuentasDeServicio.Candidata;
 import bo.aportaya.identidad.aplicacion.CU136GobernarCuentasDeServicio.Rotacion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
@@ -82,6 +83,23 @@ class CuentasServicioWebTest {
     }
 
     @Test
+    @DisplayName("candidatas: 200 con lectura, solo usuarioId, codigoPublico y rolCodigo (respuesta minima)")
+    void listaCandidatas() throws Exception {
+        UUID usuario = UUID.fromString("44444444-5555-4666-8777-888888888888");
+        when(casoDeUso.listarCandidatas(any()))
+                .thenReturn(List.of(new Candidata(usuario, "SVCENTREGAS", "SERVICIO_ENTREGAS")));
+
+        mvc.perform(get("/cuentas-servicio/candidatas")
+                        .with(Sesiones.como("AUDITOR_INTERNO", "USUARIOS_INTERNOS_LEER")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].usuarioId").value(usuario.toString()))
+                .andExpect(jsonPath("$[0].codigoPublico").value("SVCENTREGAS"))
+                .andExpect(jsonPath("$[0].rolCodigo").value("SERVICIO_ENTREGAS"))
+                .andExpect(jsonPath("$[0].length()").value(3));
+    }
+
+    @Test
     @DisplayName("revocar una cuenta ya revocada llega como 422 AP-CU136-08")
     void revocarUnaRevocada() throws Exception {
         when(casoDeUso.revocar(any(), any(), any(), any()))
@@ -99,6 +117,7 @@ class CuentasServicioWebTest {
                     + " de uso")
     void matrizDeAutorizacionNegativa() throws Exception {
         mvc.perform(get("/cuentas-servicio")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/cuentas-servicio/candidatas")).andExpect(status().isUnauthorized());
         mvc.perform(json(post("/cuentas-servicio"), null, CUERPO_ALTA)).andExpect(status().isUnauthorized());
         mvc.perform(json(post("/cuentas-servicio/{id}/rotacion", CUENTA), null, CUERPO_MOTIVO))
                 .andExpect(status().isUnauthorized());
@@ -113,6 +132,7 @@ class CuentasServicioWebTest {
                     .andExpect(status().isForbidden());
         }
         mvc.perform(get("/cuentas-servicio").with(otroDominio)).andExpect(status().isForbidden());
+        mvc.perform(get("/cuentas-servicio/candidatas").with(otroDominio)).andExpect(status().isForbidden());
         verifyNoInteractions(casoDeUso);
     }
 

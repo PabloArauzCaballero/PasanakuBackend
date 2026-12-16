@@ -1,0 +1,3 @@
+$ ng test (ayuda/**, layout/**, nucleo/explicaciones)
+ Test Files  20 passed (20)
+      Tests  96 passed (96)

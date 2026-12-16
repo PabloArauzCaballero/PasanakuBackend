@@ -1,7 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core'
 import { RouterLink } from '@angular/router'
 import { Icono } from '@aportaya/ui/icono/icono'
-import { SimboloDeMarca } from '../../../layout/simbolo-de-marca'
 import { PanelDeMarca } from '../../ingreso/panel-de-marca'
 
 let secuencia = 0
@@ -14,14 +13,14 @@ let secuencia = 0
 @Component({
   selector: 'ap-marco-de-acceso',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Icono, PanelDeMarca, RouterLink, SimboloDeMarca],
+  imports: [Icono, PanelDeMarca, RouterLink],
   template: `
     <main>
       <ap-panel-de-marca />
       <section class="lado" [attr.aria-labelledby]="idTitulo">
         <div class="tarjeta">
           <div class="cabecera">
-            <ap-simbolo-de-marca class="simbolo" />
+            <img class="simbolo" src="marca/isotipo-aporteo.png" alt="" width="48" height="48" decoding="async" />
             <p class="ceja">{{ ceja() }}</p>
             <h1 [id]="idTitulo" tabindex="-1">{{ titulo() }}</h1>
             @if (bajada()) { <p class="bajada">{{ bajada() }}</p> }
@@ -41,7 +40,8 @@ let secuencia = 0
       background: radial-gradient(circle at 85% 0%, color-mix(in srgb, var(--brand) 9%, transparent), transparent 45%);
     }
     .tarjeta { width: 100%; max-width: 30rem; display: grid; gap: var(--s4); padding: var(--s6) var(--s5); border: var(--borde-fino) solid var(--border); border-radius: var(--r-xl); background: var(--surface); box-shadow: var(--sombra-2); }
-    .simbolo { --tamano-simbolo: 3rem; margin-bottom: var(--s3); }
+    /* El isotipo de Aporteo con su verde, como el ícono de la app: el blanco no se leería sobre la tarjeta clara. */
+    .simbolo { display: block; width: 3rem; height: 3rem; margin-bottom: var(--s3); border-radius: var(--r-md); }
     .cabecera { display: grid; gap: var(--s1); }
     .ceja { margin: 0; font: var(--t-etiqueta); letter-spacing: .06em; text-transform: uppercase; color: var(--brand-texto); }
     h1 { margin: 0; font: var(--t-titulo-1); letter-spacing: -.01em; color: var(--text); }

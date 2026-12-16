@@ -5,7 +5,7 @@ import { TestBed } from '@angular/core/testing'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { SaludDeServicioEstadoEnum as Salud } from 'clientes/angular/auditoria'
 import { GATEWAY } from '../../../nucleo/gateway'
-import { filasDeSalud, puertoSaludDeServicios, SIN_DATO } from './salud-de-servicios'
+import { filasDeSalud, incumpleSlo, presupuestoNegativo, puertoSaludDeServicios, SIN_DATO } from './salud-de-servicios'
 
 const GW = 'https://gateway.test/api/v1'
 
@@ -59,6 +59,24 @@ describe('salud de servicios · Sistemas › Servicios contra GET /indicadores/o
     })
     expect(fila).toMatchObject({ disponibilidad30d: '100 %', presupuestoErrorRestante: '-1.250,5 %', ultimaInterrupcion: SIN_DATO })
     expect(fila!.ultimaInterrupcionIso).toBeUndefined()
+    expect(fila!.sloIncumplido).toBe(true)
+  })
+
+  it('correcto (L7): ARRIBA con −500 % sigue operativo y además lleva el veredicto «SLO incumplido»', () => {
+    const [fila] = filasDeSalud({
+      consultadoEn: '2026-12-12T16:00:00Z',
+      objetivoSlo: '99.5',
+      servicios: [{ servicio: 'kyc', estado: Salud.Arriba, disponibilidad30d: '97.00', presupuestoErrorRestante: '-500.0' }],
+    })
+    expect(fila).toMatchObject({ estado: 'operativo', sloIncumplido: true, presupuestoErrorRestante: '-500 %' })
+    expect(incumpleSlo(fila!)).toBe(true)
+  })
+
+  it('límite (L7): presupuesto en cero, «-0.0», positivo o sin medir no incumple; una fila sin veredicto tampoco', () => {
+    expect(['0.0', '-0.0', '-0', '80.0', undefined, ''].map(presupuestoNegativo)).toEqual([false, false, false, false, false, false])
+    expect(['-0.1', '-500.0', ' -1250.5'].map(presupuestoNegativo)).toEqual([true, true, true])
+    const sinVeredicto = { id: 'x', nombre: 'x', estado: 'operativo' as const, disponibilidad30d: SIN_DATO, presupuestoErrorRestante: '-500 %', ultimaInterrupcion: SIN_DATO }
+    expect(incumpleSlo(sinVeredicto)).toBe(false)
   })
 
   it('límite: sin servicios en la respuesta, la pantalla recibe una lista vacía (su vacío, no un error)', async () => {

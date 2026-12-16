@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.entregas.CU133EntregaAutomaticaTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-10T02:25:05.846Z" hostname="vm" time="2.148">
+  <properties/>
+  <testcase name="limite: gracia vencida con faltante y despues completo terminan en el MISMO fondeo, destrabado" classname="bo.aportaya.entregas.CU133EntregaAutomaticaTest" time="0.446"/>
+  <testcase name="limite: el aviso antes que los turnos espera, y el barrido fondea una sola vez cuando llegan" classname="bo.aportaya.entregas.CU133EntregaAutomaticaTest" time="0.391"/>
+  <testcase name="limite: la copia de turnos aplica una version mayor y descarta una vieja o repetida" classname="bo.aportaya.entregas.CU133EntregaAutomaticaTest" time="0.258"/>
+  <testcase name="invalido: con aportes caido no se escribe nada, y el reintento fondea cuando vuelve" classname="bo.aportaya.entregas.CU133EntregaAutomaticaTest" time="0.372"/>
+  <testcase name="correcto: con el turno conocido, el aviso de recaudo fondea una entrega sin pedido manual" classname="bo.aportaya.entregas.CU133EntregaAutomaticaTest" time="0.365"/>
+  <testcase name="limite: el mismo aviso dos veces deja una sola entrega y no vuelve a preguntar a aportes" classname="bo.aportaya.entregas.CU133EntregaAutomaticaTest" time="0.311"/>
+  <system-out><![CDATA[2026-12-10 02:25:05.848 [Test worker] INFO  b.a.e.aplicacion.ExigenciaDeStepUp [app=entregas traza=sin-traza cu= usr=] - Step-up de operadores obligatorio desde 2026-12-15T00:00Z (aportaya.step-up.operadores.exigido-desde)
+2026-12-10 02:25:05.988 [Test worker] INFO  b.a.e.aplicacion.EntregaAutomatica [app=entregas traza=sin-traza cu= usr=] - entrega automatica del periodo 1e870e71-b778-46f9-8d03-450ae4629f4a: entrega 37d02c27-b081-455b-ae8e-****2787 CON_PENDIENTE
+2026-12-10 02:25:06.070 [Test worker] INFO  b.a.e.aplicacion.EntregaAutomatica [app=entregas traza=sin-traza cu= usr=] - entrega automatica del periodo 1e870e71-b778-46f9-8d03-450ae4629f4a: entrega 37d02c27-b081-455b-ae8e-****2787 FONDEADO
+2026-12-10 02:25:06.302 [lector-de-revocaciones] WARN  o.apache.kafka.clients.NetworkClient [app=entregas traza=sin-traza cu= usr=] - [Consumer clientId=entregas-revocaciones-0bf79d6c-83bc-4027-89dd-bed2074e8e84, groupId=null] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-10 02:25:06.302 [lector-de-revocaciones] WARN  o.apache.kafka.clients.NetworkClient [app=entregas traza=sin-traza cu= usr=] - [Consumer clientId=entregas-revocaciones-0bf79d6c-83bc-4027-89dd-bed2074e8e84, groupId=null] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-10 02:25:06.395 [Test worker] INFO  b.a.e.aplicacion.EntregaAutomatica [app=entregas traza=sin-traza cu= usr=] - entrega automatica del periodo f20b62a5-6d1c-464b-8f1b-c189331b1ad6: todavia no se conoce el turno
+2026-12-10 02:25:06.469 [Test worker] INFO  b.a.e.aplicacion.EntregaAutomatica [app=entregas traza=sin-traza cu= usr=] - entrega automatica del periodo f20b62a5-6d1c-464b-8f1b-c189331b1ad6: entrega 23b215f8-8c6a-4671-bd6b-c775003d65f1 FONDEADO
+2026-12-10 02:25:07.056 [Test worker] WARN  b.a.e.aplicacion.EntregaAutomatica [app=entregas traza=sin-traza cu= usr=] - entrega automatica del periodo a7d7d40a-a652-4a84-8728-8d0b651841d5: se reintenta (AP-CU22-06)
+2026-12-10 02:25:07.125 [Test worker] INFO  b.a.e.aplicacion.EntregaAutomatica [app=entregas traza=sin-traza cu= usr=] - entrega automatica del periodo a7d7d40a-a652-4a84-8728-8d0b651841d5: entrega fb097d81-de37-45b2-a1d6-16c259f71bed FONDEADO
+2026-12-10 02:25:07.305 [lector-de-revocaciones] WARN  o.apache.kafka.clients.NetworkClient [app=entregas traza=sin-traza cu= usr=] - [Consumer clientId=entregas-revocaciones-0bf79d6c-83bc-4027-89dd-bed2074e8e84, groupId=null] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-10 02:25:07.306 [lector-de-revocaciones] WARN  o.apache.kafka.clients.NetworkClient [app=entregas traza=sin-traza cu= usr=] - [Consumer clientId=entregas-revocaciones-0bf79d6c-83bc-4027-89dd-bed2074e8e84, groupId=null] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-10 02:25:07.460 [Test worker] INFO  b.a.e.aplicacion.EntregaAutomatica [app=entregas traza=sin-traza cu= usr=] - entrega automatica del periodo 87a88187-af82-4f85-b885-fd95a7af8744: entrega 01b07dc6-48ff-49ca-970b-fd0df0ac23a2 FONDEADO
+2026-12-10 02:25:07.575 [lector-de-revocaciones] WARN  b.a.p.w.s.LectorDeRevocaciones [app=entregas traza=sin-traza cu= usr=] - lector de revocaciones: TimeoutException — se reintenta
+2026-12-10 02:25:07.810 [Test worker] INFO  b.a.e.aplicacion.EntregaAutomatica [app=entregas traza=sin-traza cu= usr=] - entrega automatica del periodo b61a897e-e806-41d0-bb5f-3a4b2219495a: entrega b64c4512-ad6e-4d90-9a51-90fc3c964e95 FONDEADO
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

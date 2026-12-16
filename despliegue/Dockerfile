@@ -10,13 +10,17 @@
 
 ARG SERVICIO
 ARG MODULO=servicios
+# Registro de las imagenes base. Por defecto Docker Hub; el CI pasa mirror.gcr.io (su espejo
+# publico) porque el limite anonimo de Docker Hub le devolvia 429. El digest fija la imagen
+# igual en los dos origenes.
+ARG REGISTRO=docker.io
 
 # ---------------------------------------------------------------- construccion --
 # Fijada por digest (H2.S4.M2): un retag de `21-jdk` no puede cambiar lo que
 # construye el CI sin que alguien lo note. Digest real, obtenido con
 # `docker inspect eclipse-temurin:21-jdk` el 2026-09-21; se actualiza a mano
 # cuando Dependabot/Renovate lo proponga, no a ciegas.
-FROM eclipse-temurin@sha256:92a2a4d7a928d057e7bd999c418d66c26a34eb9a0442f3ab67721c3f88110b2d AS construccion
+FROM ${REGISTRO}/library/eclipse-temurin@sha256:92a2a4d7a928d057e7bd999c418d66c26a34eb9a0442f3ab67721c3f88110b2d AS construccion
 ARG SERVICIO
 ARG MODULO
 WORKDIR /construccion
@@ -97,7 +101,7 @@ RUN mkdir -p /nativo /tmp/nativo && cd /tmp/nativo \
 # ld-linux-aarch64.so.1» en la primera peticion de ingreso: el servicio levantaba
 # sano y despues devolvia 500 al intentar verificar la contrasena.
 # Fijada por digest (H2.S4.M2), mismo criterio que la etapa de construccion.
-FROM eclipse-temurin@sha256:7739f0ffce786528961eea6bf46d9610ee968ac6127c9b2e93494757bdecce9f AS runtime
+FROM ${REGISTRO}/library/eclipse-temurin@sha256:7739f0ffce786528961eea6bf46d9610ee968ac6127c9b2e93494757bdecce9f AS runtime
 # La limpieza diaria de Coolify borra toda imagen sin contenedor que no lleve esta
 # etiqueta, y esta imagen la construye el host, no Coolify: sin ella el despliegue
 # siguiente falla con «No such image» (ver despliegue/TEST.md).

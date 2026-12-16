@@ -94,6 +94,34 @@ GRANT USAGE ON ALL SEQUENCES IN SCHEMA comun TO svc_transparencia;
 -- consultarlas (modelo.py -> COMPARTIDAS_LECTURA). Los demas svc_* siguen sin leer el rastro ajeno.
 GRANT SELECT ON comun.bitacora_evento TO svc_auditoria;
 
+-- L13 · Lectura para los reportes de CU-58: SELECT por columna, enumerado en
+--   modelo.py -> LECTURA_DE_REPORTES. El RLS de rol_aplicacion sigue rigiendo.
+GRANT USAGE ON SCHEMA aportes TO svc_auditoria;
+GRANT USAGE ON SCHEMA cumplimiento TO svc_auditoria;
+GRANT USAGE ON SCHEMA garantia TO svc_auditoria;
+GRANT USAGE ON SCHEMA grupos TO svc_auditoria;
+GRANT USAGE ON SCHEMA identidad TO svc_auditoria;
+GRANT USAGE ON SCHEMA nucleo_financiero TO svc_auditoria;
+GRANT USAGE ON SCHEMA organizador TO svc_auditoria;
+GRANT SELECT (pago_id, estado, diferencia_monto) ON aportes.conciliacion TO svc_auditoria;
+GRANT SELECT (id, grupo_id, periodo_id, participante_id, estado, monto_esperado, saldo_pendiente, moneda, fecha_vencimiento, dias_mora) ON aportes.obligacion_aporte TO svc_auditoria;
+GRANT SELECT (id, obligacion_id, fecha_hora_pago, monto, moneda, canal, estado, referencia_proveedor) ON aportes.pago TO svc_auditoria;
+GRANT SELECT (registrada_en, formulario, concepto_operacion, monto_equivalente_usd, usuario_id, reporte_regulatorio_id) ON cumplimiento.registro_operacion_relevante TO svc_auditoria;
+GRANT SELECT (id, grupo_id, moneda) ON garantia.fondo_garantia TO svc_auditoria;
+GRANT SELECT (fondo_id, fecha, tipo, monto, saldo_resultante, descripcion) ON garantia.movimiento_fondo TO svc_auditoria;
+GRANT SELECT (id, grupo_id, codigo_expediente, tipo, severidad, estado, monto_involucrado, monto_recuperado, detectado_en, notificado_en, cerrado_en) ON garantia.registro_incumplimiento TO svc_auditoria;
+GRANT SELECT (grupo_id, creador_id) ON grupos.alta_grupo TO svc_auditoria;
+GRANT SELECT (id, participante_id) ON grupos.cupo TO svc_auditoria;
+GRANT SELECT (id, organizador_id, estado) ON grupos.grupo TO svc_auditoria;
+GRANT SELECT (id, grupo_id, usuario_id) ON grupos.participante TO svc_auditoria;
+GRANT SELECT (cupo_id, orden_asignado) ON grupos.turno TO svc_auditoria;
+GRANT SELECT (id, codigo_publico) ON identidad.usuario TO svc_auditoria;
+GRANT SELECT (id, usuario_id, moneda) ON nucleo_financiero.cuenta_billetera TO svc_auditoria;
+GRANT SELECT (id, estado, moneda, saldo_segun_libro, saldo_segun_banco, fecha_saldo) ON nucleo_financiero.cuenta_custodia TO svc_auditoria;
+GRANT SELECT (transaccion_id, cuenta_billetera_id, orden, sentido, monto, glosa, saldo_disponible_posterior, registrado_en) ON nucleo_financiero.movimiento_billetera TO svc_auditoria;
+GRANT SELECT (id, tipo) ON nucleo_financiero.transaccion_billetera TO svc_auditoria;
+GRANT SELECT (id, usuario_id, estado) ON organizador.organizador TO svc_auditoria;
+
 GRANT SELECT ON ALL TABLES IN SCHEMA aportes TO rol_auditor;
 GRANT SELECT ON ALL TABLES IN SCHEMA auditoria TO rol_auditor;
 GRANT SELECT ON ALL TABLES IN SCHEMA conversaciones TO rol_auditor;
@@ -151,6 +179,7 @@ REVOKE UPDATE, DELETE ON publicidad.conversion_anuncio FROM svc_publicidad;
 REVOKE UPDATE, DELETE ON erp.cuenta_por_cobrar FROM svc_erp;
 REVOKE UPDATE, DELETE ON grupos.decision_ingreso FROM svc_grupos;
 REVOKE UPDATE, DELETE ON erp.depreciacion_activo FROM svc_erp;
+REVOKE UPDATE, DELETE ON auditoria.despliegue_registrado FROM svc_auditoria;
 REVOKE UPDATE, DELETE ON tarifas.devengo_comision FROM svc_tarifas;
 REVOKE UPDATE, DELETE ON inversiones.devengo_dpf FROM svc_inversiones;
 REVOKE UPDATE, DELETE ON nucleo_financiero.discrepancia_proveedor FROM svc_nucleo_financiero;
@@ -206,6 +235,7 @@ REVOKE UPDATE, DELETE ON comun.registro_acceso_datos FROM svc_transparencia;
 REVOKE UPDATE, DELETE ON garantia.registro_incumplimiento FROM svc_garantia;
 REVOKE UPDATE, DELETE ON cumplimiento.registro_operacion_relevante FROM svc_cumplimiento;
 REVOKE UPDATE, DELETE ON transparencia.registro_sellado FROM svc_transparencia;
+REVOKE UPDATE, DELETE ON auditoria.respaldo_registrado FROM svc_auditoria;
 REVOKE UPDATE, DELETE ON nucleo_financiero.saldo_diario_billetera FROM svc_nucleo_financiero;
 REVOKE UPDATE, DELETE ON transparencia.snapshot_reputacion FROM svc_transparencia;
 REVOKE UPDATE, DELETE ON grupos.snapshot_sorteo FROM svc_grupos;

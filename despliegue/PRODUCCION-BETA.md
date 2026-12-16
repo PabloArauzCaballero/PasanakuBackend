@@ -17,6 +17,25 @@ secretos se cargan en el gestor de secretos del despliegue, nunca en este archiv
 | 7 | Backup verificado de la base antes de cualquier migración | `docs/operacion/backup-recovery.md`. |
 | 8 | Usuarios solo por invitación | Admisión humana obligatoria (`ADMISION_HUMANA_OBLIGATORIA=true`). |
 
+### A.1 Variables del carril L4 (2026-12-12): correo, backoffice y métricas
+
+Mismo detalle que `despliegue/TEST.md` («Correo real, URL del backoffice y métricas»). En producción beta:
+
+| Variable | Valor en producción beta | ¿Secreta? | Sin ella / mal cargada |
+| --- | --- | --- | --- |
+| `URL_BACKOFFICE` | la URL pública **https** del backoffice de producción | no | **identidad no arranca** (vacía, no http(s) o `localhost`) |
+| `NOTIFICACIONES_CORREO_PROVEEDOR` | `gmail_api` cuando la cuenta de Gmail de producción esté lista; mientras tanto `simulado` | no | valor desconocido → notificaciones no arranca |
+| `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN` | cliente OAuth y refresh token de la cuenta de **producción** (alcance `gmail.send`), del gestor de secretos; **no** los de TEST | **sí** | con `gmail_api`, notificaciones no arranca |
+| `GMAIL_FROM_EMAIL` | la dirección remitente de producción (la dueña del refresh token) | no | con `gmail_api`, notificaciones no arranca |
+| `NOTIFICACIONES_DESPACHO_HABILITADO` | `true` (omisión del compose) | no | `false` → no sale ningún mensaje |
+| `PROMETHEUS_URL` | `http://prometheus:9090` (omisión del compose) | no | indicadores de operación «fuente no disponible» |
+| `METRICAS_OTLP_HABILITADAS` | `true` (omisión del compose) | no | Prometheus vacío |
+
+Comprobación después del despliegue: `docker compose config | grep -E 'URL_BACKOFFICE|NOTIFICACIONES_|METRICAS_OTLP'`
+muestra los valores esperados; `notificaciones`, `identidad`, `otel-collector` y `prometheus` en ejecución; y un aviso
+por CORREO de prueba a una cuenta del equipo termina `ENVIADO` (ver TEST.md, paso 2). Riesgo declarado: Gmail no
+deduplica (un `TIEMPO_AGOTADO` puede producir un correo repetido) y tiene tope diario de envíos por cuenta.
+
 ## B. Después de desplegar
 
 1. Arranque de `aportes` sano (`/actuator/health`) y, en el log, ninguna línea con la propiedad `dinero-real` en error.

@@ -1,6 +1,7 @@
 package bo.aportaya.identidad.aplicacion;
 
 import bo.aportaya.identidad.dominio.AtaduraDeEvidencia;
+import bo.aportaya.identidad.dominio.FactorPorCorreoDeOperador;
 import bo.aportaya.identidad.dominio.LigaduraDeRetiro;
 import bo.aportaya.identidad.dominio.puertos.DesafioDeFactor;
 import bo.aportaya.identidad.infraestructura.AccesoRepositorio;
@@ -8,22 +9,21 @@ import bo.aportaya.identidad.infraestructura.CorreoDeAccesoRepositorio;
 import bo.aportaya.identidad.infraestructura.DesafiosDeStepUpRepositorio;
 import bo.aportaya.identidad.infraestructura.DesafiosDeStepUpRepositorio.Abierto;
 import bo.aportaya.identidad.infraestructura.EmisorDeAcceso;
+import bo.aportaya.identidad.infraestructura.UsuarioRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
-import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
-import java.util.LinkedHashMap;
-import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -66,6 +66,8 @@ public class CU04StepUp {
     private final DesafiosDeStepUpRepositorio desafios;
     private final Reloj reloj;
     private final CorreoDeAccesoRepositorio correos;
+    private final FactorPorCorreoDeOperador correoDeOperador;
+    private final UsuarioRepositorio usuarios = new UsuarioRepositorio();
 
     public CU04StepUp(
             Datos datos,
@@ -79,6 +81,36 @@ public class CU04StepUp {
             DesafiosDeStepUpRepositorio desafios,
             Reloj reloj,
             CorreoDeAccesoRepositorio correos) {
+        this(
+                datos,
+                accesos,
+                desafio,
+                emisor,
+                outbox,
+                vigenciaDeLaEvidencia,
+                audiencia,
+                enfriamientoDelFactor,
+                desafios,
+                reloj,
+                correos,
+                FactorPorCorreoDeOperador.APAGADO);
+    }
+
+    @Autowired
+    public CU04StepUp(
+            Datos datos,
+            AccesoRepositorio accesos,
+            DesafioDeFactor desafio,
+            EmisorDeAcceso emisor,
+            Outbox outbox,
+            @Value("${aportaya.mfa.vigencia-evidencia:PT5M}") Duration vigenciaDeLaEvidencia,
+            @Value("${aportaya.mfa.audiencia-evidencia:aportaya-nucleo-financiero}") String audiencia,
+            @Value("${aportaya.acceso.recuperacion.enfriamiento-factor:PT24H}") Duration enfriamientoDelFactor,
+            DesafiosDeStepUpRepositorio desafios,
+            Reloj reloj,
+            CorreoDeAccesoRepositorio correos,
+            FactorPorCorreoDeOperador correoDeOperador) {
+        this.correoDeOperador = correoDeOperador;
         this.correos = correos;
         this.desafios = desafios;
         this.reloj = reloj;
@@ -132,6 +164,7 @@ public class CU04StepUp {
                     "Solo el segundo factor de un retiro se liga a una cuenta, un destino y un monto.");
         }
         String tipo = datos.conContexto(ctx, dsl -> accesos.factorActivo(dsl, ctx.usuarioId()))
+                .or(() -> factorDeCorreoDelOperador(ctx))
                 .orElseThrow(() -> new ErrorDeNegocio(
                         CodigoError.de(4, 6), "Tenes que enrolar tu segundo factor antes de continuar."));
         Instant ahora = reloj.ahora();
@@ -169,6 +202,23 @@ public class CU04StepUp {
     }
 
     /**
+     * D39 (solo TEST, interruptor encendido): el operador que no enrolo TOTP firma con el codigo de su correo
+     * verificado. Apagado, o sin correo verificado, no hay factor y rige el 4.6 de siempre.
+     */
+    private Optional<String> factorDeCorreoDelOperador(ContextoSesion ctx) {
+        if (!correoDeOperador.encendido()) {
+            return Optional.empty();
+        }
+        return datos.conContexto(
+                ctx,
+                dsl -> usuarios.perfilDe(dsl, ctx.usuarioId()).esOperador()
+                                && correos.correoVerificadoDe(dsl, ctx.usuarioId())
+                                        .isPresent()
+                        ? Optional.of("CORREO")
+                        : Optional.<String>empty());
+    }
+
+    /**
      * {@code noRollbackFor}: el desafio se consume en el PRIMER intento aunque el codigo sea malo. Si el rechazo deshiciera
      * esa escritura, un codigo equivocado dejaria el desafio vivo y la fuerza bruta podria reintentar sobre el mismo.
      */
@@ -197,43 +247,11 @@ public class CU04StepUp {
             // REV-13 B4: la emision de una evidencia de OPERADOR deja rastro, en la MISMA transaccion (outbox, regla
             // 98.3.3). auditoria ya escucha aportaya.identidad.usuario_interno_* y lo escribe en bitacora_evento.
             datos.conContexto(ctx, dsl -> {
-                outbox.emitir(dsl, rastroDeEmision(ctx, desafioId, jti, a, emitida.expiraEn()));
+                outbox.emitir(dsl, RastroDeStepUp.emision(ctx, desafioId, jti, a, emitida.expiraEn(), reloj.ahora()));
                 return null;
             });
         }
         return new Evidencia(emitida.token(), emitida.expiraEn(), jti);
-    }
-
-    /** El hecho que audita la emision: solo identificadores. Nunca el JWT, el monto ni la moneda (regla 90.2.1). */
-    static final String EVENTO_EMITIDO = "identidad.usuario_interno_step_up_emitido";
-
-    private EventoDominio rastroDeEmision(ContextoSesion ctx, UUID desafioId, UUID jti, Abierto a, Instant expiraEn) {
-        Map<String, Object> carga = new LinkedHashMap<>();
-        carga.put("version", "1");
-        carga.put("accion", "STEP_UP_EMITIDO");
-        carga.put("actorId", ctx.usuarioId().toString());
-        carga.put("actorRol", ctx.rol());
-        carga.put("origen", "PANEL_ADMIN");
-        carga.put("afectadoId", ctx.usuarioId().toString());
-        carga.put("motivo", "");
-        carga.put("ocurridoEn", reloj.ahora().atOffset(ZoneOffset.UTC).toString());
-        carga.put("desafioId", desafioId.toString());
-        carga.put("jti", jti.toString());
-        carga.put("contrato", a.atadura() == null ? "v1" : "v2");
-        carga.put("expiraEn", expiraEn.toString());
-        if (a.atadura() != null) {
-            carga.put("acto", a.atadura().acto());
-            carga.put("audiencia", a.atadura().audiencia());
-            if (a.atadura().recurso() != null) {
-                carga.put("recursoId", a.atadura().recurso().toString());
-            }
-        }
-        return new EventoDominio(
-                EVENTO_EMITIDO,
-                "usuario",
-                ctx.usuarioId(),
-                carga,
-                UUID.fromString(ctx.traza().id()));
     }
 
     private static String amr(String tipoDeFactor) {

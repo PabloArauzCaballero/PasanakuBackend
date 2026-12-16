@@ -17,18 +17,23 @@ import { cargaDe, filasDe } from '../compartido/carga'
 import { catalogoOperativo, elementosCatalogo, type CatalogoOperativoDetalle, type ElementoCatalogoOperativo } from '../dominio/catalogos-operativos'
 import { textosSistemas } from '../textos'
 import { ModalCambiarEstadoElemento } from './modal-cambiar-estado-elemento'
+import { ModalElementoCatalogo } from './modal-elemento-catalogo'
+import { textosCatalogos } from './textos-catalogos'
 
 const estadoDe = (e: ElementoCatalogoOperativo) => (e.activo ? 'Activo' : 'Inactivo')
 
+/** Lo que abrió la persona sobre el catálogo: un alta, o un acto sobre un elemento concreto. */
+type Accion = { tipo: 'alta' } | { tipo: 'editar' | 'estado' | 'baja'; elemento: ElementoCatalogoOperativo }
+
 /**
- * Ficha de un catálogo operativo: cabecera y metadatos en una tarjeta y sus elementos como listado del kit. La única
- * operación del contrato sobre un elemento es activarlo o desactivarlo con motivo (PATCH `{activo, motivo}`, que deja
- * registro inmutable en bitácora): por eso la acción de fila es «Activar»/«Desactivar» y no hay Editar ni Eliminar.
+ * Ficha de un catálogo operativo: cabecera y metadatos en una tarjeta y sus elementos como listado del kit. Desde L12 los
+ * elementos viven en la base de `auditoria`: se agregan, se editan, se activan o desactivan y se dan de baja (lógica),
+ * cada acto con su motivo en la bitácora inmutable. El servidor decide el permiso (`CATALOGO_EDITAR`); acá sólo se ofrece.
  */
 @Component({
   selector: 'ap-pantalla-catalogo-operativo-detalle',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AccionesDeFila, Boton, CabeceraDePagina, ChipEstado, EstadoDePantalla, Icono, ListadoDeDatos, Migas, ModalCambiarEstadoElemento, SeccionClaveValor],
+  imports: [AccionesDeFila, Boton, CabeceraDePagina, ChipEstado, EstadoDePantalla, Icono, ListadoDeDatos, Migas, ModalCambiarEstadoElemento, ModalElementoCatalogo, SeccionClaveValor],
   template: `
     <section class="pantalla">
       <ap-migas [migas]="[{ texto: t.titulo, ruta: '/sistemas/catalogos-operativos' }, { texto: codigo() ?? t.detalleTitulo }]" />
@@ -36,6 +41,7 @@ const estadoDe = (e: ElementoCatalogoOperativo) => (e.activo ? 'Activo' : 'Inact
         @if (recursoCatalogo.hasValue() && recursoCatalogo.value(); as c) {
           <ap-cabecera-de-pagina [eyebrow]="t.detalleTitulo" [titulo]="c.nombre" [descripcion]="c.descripcion">
             @if (carga().tipo !== 'sin-fuente') { <ap-boton acciones variante="fantasma" icono="recarga" (pulsado)="recargar()">Actualizar</ap-boton> }
+            <ap-boton acciones icono="mas" (pulsado)="accion.set({ tipo: 'alta' })">{{ tc.agregar }}</ap-boton>
           </ap-cabecera-de-pagina>
           <article class="ficha">
             <ap-chip-estado [tono]="c.estado === 'VIGENTE' ? 'ok' : c.estado === 'EN_REVISION' ? 'aviso' : 'neutro'">{{ c.estado }}</ap-chip-estado>
@@ -45,7 +51,7 @@ const estadoDe = (e: ElementoCatalogoOperativo) => (e.activo ? 'Activo' : 'Inact
       </ap-estado-de-pantalla>
 
       @if (recursoCatalogo.hasValue()) {
-        <ap-listado [exportable]="true" [titulo]="t.elementosTitulo" [columnas]="columnas" [listado]="listado" [carga]="carga()" ayudaDeBusqueda="Busca por código, nombre o descripción del elemento." [exportables]="exportables" nombreDeRegistros="elementos" [textoVacio]="t.vacioElementos" explicacionVacio="El catálogo todavía no tiene elementos cargados." (reintentar)="recursoElementos.reload()">
+        <ap-listado [exportable]="true" [titulo]="t.elementosTitulo" [columnas]="columnas" [listado]="listado" [carga]="carga()" ayudaDeBusqueda="Busca por código, nombre o descripción del elemento." [exportables]="exportables" nombreDeRegistros="elementos" [textoVacio]="t.vacioElementos" explicacionVacio="El catálogo todavía no tiene elementos. Usá «Agregar elemento» para cargar el primero." (reintentar)="recursoElementos.reload()">
           <ng-template #celda let-e let-col="columna">
             @switch (col.clave) {
               @case ('codigo') { <code>{{ e.codigo }}</code> }
@@ -55,14 +61,20 @@ const estadoDe = (e: ElementoCatalogoOperativo) => (e.activo ? 'Activo' : 'Inact
           </ng-template>
           <ng-template #acciones let-e>
             <ap-acciones-de-fila [fila]="e.nombre">
+              <button type="button" apAccionDeFila [attr.aria-label]="tc.editar + ' ' + e.nombre" (click)="accion.set({ tipo: 'editar', elemento: e })"><ap-icono nombre="editar" tamano="s4" />{{ tc.editar }}</button>
               <button type="button" apAccionDeFila [attr.aria-label]="(e.activo ? t.desactivar : t.activar) + ' ' + e.nombre" (click)="abrirModal(e)"><ap-icono [nombre]="e.activo ? 'pausa' : 'reproducir'" tamano="s4" />{{ e.activo ? t.desactivar : t.activar }}</button>
+              <button type="button" apAccionDeFila [attr.aria-label]="tc.darDeBaja + ' ' + e.nombre" (click)="accion.set({ tipo: 'baja', elemento: e })"><ap-icono nombre="eliminar" tamano="s4" />{{ tc.darDeBaja }}</button>
             </ap-acciones-de-fila>
           </ng-template>
         </ap-listado>
       }
 
-      @if (elementoParaEditar(); as elem) {
-        <ap-modal-cambiar-estado-elemento [catalogoCodigo]="codigo() ?? ''" [elemento]="elem" (cerrar)="cerrarModal()" (guardado)="alGuardar()" />
+      @if (accion(); as a) {
+        @switch (a.tipo) {
+          @case ('alta') { <ap-modal-elemento-catalogo [catalogoCodigo]="codigo() ?? ''" (cerrar)="cerrarModal()" (guardado)="alGuardar()" /> }
+          @case ('editar') { <ap-modal-elemento-catalogo [catalogoCodigo]="codigo() ?? ''" [elemento]="elementoDe(a)" (cerrar)="cerrarModal()" (guardado)="alGuardar()" /> }
+          @default { <ap-modal-cambiar-estado-elemento [catalogoCodigo]="codigo() ?? ''" [elemento]="elementoDe(a)" [modo]="a.tipo === 'baja' ? 'baja' : 'estado'" (cerrar)="cerrarModal()" (guardado)="alGuardar()" /> }
+        }
       }
     </section>
   `,
@@ -80,8 +92,9 @@ const estadoDe = (e: ElementoCatalogoOperativo) => (e.activo ? 'Activo' : 'Inact
 export class PantallaCatalogoOperativoDetalle {
   private readonly route = inject(ActivatedRoute)
   protected readonly t = textosSistemas.catalogosOperativos
+  protected readonly tc = textosCatalogos
   protected readonly codigo = signal<string | null>(this.route.snapshot.paramMap.get('codigo'))
-  readonly elementoParaEditar = signal<ElementoCatalogoOperativo | null>(null)
+  readonly accion = signal<Accion | null>(null)
 
   protected readonly recursoCatalogo = catalogoOperativo(this.codigo)
   // El contrato acepta `activo` y `termino`, pero devuelve la lista sin paginar: se pide entera y el kit filtra.
@@ -136,11 +149,15 @@ export class PantallaCatalogoOperativoDetalle {
   }
 
   protected abrirModal(elemento: ElementoCatalogoOperativo): void {
-    this.elementoParaEditar.set(elemento)
+    this.accion.set({ tipo: 'estado', elemento })
+  }
+
+  protected elementoDe(a: Accion): ElementoCatalogoOperativo {
+    return 'elemento' in a ? a.elemento : (null as never)
   }
 
   protected cerrarModal(): void {
-    this.elementoParaEditar.set(null)
+    this.accion.set(null)
   }
 
   protected alGuardar(): void {

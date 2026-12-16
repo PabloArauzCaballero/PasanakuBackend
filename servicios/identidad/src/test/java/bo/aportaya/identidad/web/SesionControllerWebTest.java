@@ -62,6 +62,9 @@ class SesionControllerWebTest {
     @MockitoBean
     private bo.aportaya.identidad.aplicacion.EnrolarTotp enrolarTotp;
 
+    @MockitoBean
+    private bo.aportaya.identidad.aplicacion.RotarTotp rotarTotp;
+
     @Test
     @DisplayName("con un refresh valido: 200 con el acceso nuevo, el rol, los permisos y la cookie ROTADA")
     void renueva() throws Exception {

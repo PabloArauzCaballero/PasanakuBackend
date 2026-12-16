@@ -1,0 +1,7 @@
+$ yarn test:front --watch=false
+ Test Files  226 passed (226)
+      Tests  1647 passed (1647)
+
+$ yarn test:a11y --watch=false
+ Test Files  50 passed (50)
+      Tests  105 passed (105)

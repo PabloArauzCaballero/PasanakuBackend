@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component } from '@angular/core'
 import { Icono } from '@aportaya/ui/icono/icono'
-import { SimboloDeMarca } from '../../layout/simbolo-de-marca'
 
 /** Lo que se hace adentro, en la voz del producto: un titular solo no alcanza a decirlo. */
 const CAPACIDADES = [
@@ -20,14 +19,11 @@ const CAPACIDADES = [
 @Component({
   selector: 'ap-panel-de-marca',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Icono, SimboloDeMarca],
+  imports: [Icono],
   template: `
     <div class="identidad">
-      <ap-simbolo-de-marca class="simbolo" [sobreOscuro]="true" />
-      <div>
-        <p class="nombre">AportaYa</p>
-        <p class="sub">Backoffice</p>
-      </div>
+      <img class="logo" src="marca/logo-aporteo.png" alt="Aporteo" width="160" height="136" decoding="async" />
+      <p class="sub">Backoffice</p>
     </div>
 
     <div class="mensaje">
@@ -60,9 +56,10 @@ const CAPACIDADES = [
     }
     @media (min-width: 64rem) { :host { display: flex; width: 46%; } }
     p, h2, ul { margin: 0; }
-    .identidad { display: flex; align-items: center; gap: var(--s3); }
-    .simbolo { --tamano-simbolo: 2.75rem; }
-    .nombre { font: var(--t-cuerpo-fuerte); letter-spacing: .08em; text-transform: uppercase; }
+    /* El logo de Aporteo (herramientas/marca-aporteo/generar.py) es blanco y naranja sin fondo:
+       se apoya sobre el verde de este panel, que es el mismo en claro y en oscuro. */
+    .identidad { display: flex; flex-direction: column; align-items: center; align-self: flex-start; gap: var(--s2); }
+    .logo { display: block; width: 10rem; height: auto; aspect-ratio: 480 / 409; }
     .sub, .pie { font: var(--t-cuerpo-chico); color: color-mix(in srgb, var(--white) 68%, transparent); }
     .mensaje { max-width: 28rem; }
     .ceja { font: var(--t-etiqueta); letter-spacing: .14em; text-transform: uppercase; color: var(--g200); }

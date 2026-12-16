@@ -116,7 +116,7 @@ describe('PantallaCatalogoOperativoDetalle', () => {
     await fixture.whenStable()
     fixture.detectChanges()
 
-    expect(fixture.componentInstance.elementoParaEditar()).toEqual(ELEMENTOS_EJEMPLO[0])
+    expect(fixture.componentInstance.accion()).toEqual({ tipo: 'estado', elemento: ELEMENTOS_EJEMPLO[0] })
     const modal = (fixture.nativeElement as HTMLElement).querySelector('ap-modal-cambiar-estado-elemento')
     expect(modal).toBeDefined()
   })

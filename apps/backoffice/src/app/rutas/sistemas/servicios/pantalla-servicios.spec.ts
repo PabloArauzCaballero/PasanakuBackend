@@ -2,6 +2,8 @@ import { provideZonelessChangeDetection } from '@angular/core'
 import { TestBed } from '@angular/core/testing'
 import { describe, expect, it } from 'vitest'
 import { PUERTO_SERVICIOS, type EstadoServicio } from '../dominio/puertos'
+import type { FilaDeServicio } from '../dominio/salud-de-servicios'
+import { PUERTO_FICHA_DE_SERVICIO, type Ficha } from '../dominio/ficha-de-servicio'
 import { PantallaServicios } from './pantalla-servicios'
 import { probarVistaDePuerto } from '../compartido/pruebas.apoyo'
 
@@ -14,9 +16,9 @@ const SERVICIO: EstadoServicio = {
   ultimaInterrupcion: '2026-07-02',
 }
 
-function montar(obtener: () => Promise<EstadoServicio[]>) {
+function montar(obtener: () => Promise<EstadoServicio[]>, ficha: (id: string) => Promise<Ficha> = () => new Promise(() => {})) {
   TestBed.configureTestingModule({
-    providers: [provideZonelessChangeDetection(), { provide: PUERTO_SERVICIOS, useValue: { obtener } }],
+    providers: [provideZonelessChangeDetection(), { provide: PUERTO_SERVICIOS, useValue: { obtener } }, { provide: PUERTO_FICHA_DE_SERVICIO, useValue: { obtener: ficha } }],
   })
   return TestBed.createComponent(PantallaServicios)
 }
@@ -51,6 +53,44 @@ describe('PantallaServicios · los cuatro estados', () => {
     fixture.detectChanges()
     expect(fixture.nativeElement.querySelector('ap-estado-vacio')?.textContent).toContain('Ningún servicio publica todavía')
     expect(fixture.nativeElement.textContent).not.toContain('99.95')
+  })
+})
+
+const KYC: FilaDeServicio = { ...SERVICIO, id: 'kyc', nombre: 'kyc', presupuestoErrorRestante: '-500 %', sloIncumplido: true }
+
+async function conDatos(filas: EstadoServicio[], ficha?: (id: string) => Promise<Ficha>) {
+  const fixture = montar(() => Promise.resolve(filas), ficha)
+  fixture.detectChanges()
+  await fixture.whenStable()
+  fixture.detectChanges()
+  return fixture
+}
+
+describe('PantallaServicios · L7: estado combinado y ficha del servicio', () => {
+  it('correcto: operativo con presupuesto negativo dice «Operativo · SLO incumplido» y lo cuenta en las cifras', async () => {
+    const el: HTMLElement = (await conDatos([KYC, SERVICIO])).nativeElement
+    const chips = [...el.querySelectorAll('ap-chip-estado')].map((c) => c.textContent?.trim())
+    expect(chips).toContain('Operativo · SLO incumplido')
+    expect(chips).toContain('Operativo')
+    expect(el.querySelector('[aria-label="Resumen de servicios"]')?.textContent).toContain('SLO incumplido')
+  })
+
+  it('límite: una fila sin veredicto (otra fuente) sigue diciendo solo «Operativo», aunque el texto del presupuesto sea negativo', async () => {
+    const el: HTMLElement = (await conDatos([{ ...SERVICIO, presupuestoErrorRestante: '-500 %' }])).nativeElement
+    expect([...el.querySelectorAll('ap-chip-estado')].map((c) => c.textContent?.trim())).not.toContain('Operativo · SLO incumplido')
+  })
+
+  it('el nombre es un botón con nombre accesible que abre la ficha de ese servicio', async () => {
+    const pedidos: string[] = []
+    const ficha = { id: 'kyc', icono: 'escudo', proposito: 'Sintético', lenguaje: 'Java 21', stack: [], identidad: [], contrato: [], salud: [], incidentes: [] } satisfies Ficha
+    const fixture = await conDatos([KYC], (id) => (pedidos.push(id), Promise.resolve(ficha)))
+    const boton = fixture.nativeElement.querySelector('button[aria-label="Ver la ficha de kyc"]') as HTMLButtonElement
+    expect(boton).toBeTruthy()
+    boton.click()
+    fixture.detectChanges()
+    await fixture.whenStable()
+    expect(pedidos).toEqual(['kyc'])
+    expect(fixture.nativeElement.querySelector('ap-cajon-lateral h2')?.textContent).toContain('Ficha de kyc')
   })
 })
 

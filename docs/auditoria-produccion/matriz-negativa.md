@@ -4,12 +4,12 @@ Generada por `scripts/verificar_matriz_negativa.py --escribir`. Estática: dice 
 que pide el endpoint y afirma 401/403/404; no ejecuta nada. El borde sin token y con rol insuficiente lo
 cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso ajeno (BOLA).
 
-**310 con prueba negativa · 0 huecos** sobre 310 endpoints con identificador de recurso.
+**321 con prueba negativa · 0 huecos** sobre 321 endpoints con identificador de recurso.
 
 | Servicio | Con prueba negativa | Huecos |
 |---|---|---|
 | aportes | 24 | 0 |
-| auditoria | 9 | 0 |
+| auditoria | 14 | 0 |
 | conversaciones | 21 | 0 |
 | cumplimiento | 14 | 0 |
 | entregas | 13 | 0 |
@@ -19,11 +19,11 @@ cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso aje
 | identidad | 37 | 0 |
 | inversiones | 9 | 0 |
 | kyc | 10 | 0 |
-| notificaciones | 2 | 0 |
-| nucleo-financiero | 27 | 0 |
+| notificaciones | 6 | 0 |
+| nucleo-financiero | 28 | 0 |
 | organizador | 18 | 0 |
 | publicidad | 50 | 0 |
-| tarifas | 10 | 0 |
+| tarifas | 11 | 0 |
 | transparencia | 12 | 0 |
 
 ## Huecos
@@ -95,8 +95,12 @@ La ruta lleva identificador pero no identifica un recurso de una persona ni de u
 | aportes | cobroDeCuotaRetirado | retirada (410 incondicional, D28, AP-CU21-11): el controlador lanza sin leer la obligacion |
 | auditoria | consultarCatalogoOperativo | catalogo operativo por codigo: sin datos de personas; lo acota el permiso |
 | auditoria | listarElementosCatalogo | elementos de un catalogo operativo: sin datos de personas; lo acota el permiso |
+| auditoria | crearElementoCatalogo | catalogo operativo comun; CATALOGO_EDITAR, sin titular personal |
 | auditoria | actualizarEstadoElementoCatalogo | catalogo operativo: lo acota CATALOGO_EDITAR (o AUDITORIA_GESTIONAR/SISTEMAS_ADMIN); sin datos de personas |
+| auditoria | editarElementoCatalogo | elemento de catalogo comun; CATALOGO_EDITAR, sin titular personal |
+| auditoria | darDeBajaElementoCatalogo | elemento de catalogo comun; CATALOGO_EDITAR, sin titular personal |
 | auditoria | ejecutarReporte | definicion de reporte de la empresa; lo acota AUDITORIA_LEER |
+| auditoria | obtenerFichaDeServicio | ficha tecnica comun del servicio; TABLERO_SISTEMAS_VER o AUDITORIA_LEER |
 | auditoria | obtenerTablaDelCatalogo | ficha del catalogo de datos (metadatos del esquema): sin datos de personas |
 | auditoria | guardarFichaDeGobierno | ficha del catalogo de datos (metadatos del esquema): lo acota CATALOGO_DATOS_EDITAR; sin datos de personas |
 | auditoria | revisarColumna | revision de una columna del catalogo de datos: lo acota CATALOGO_DATOS_EDITAR; sin datos de personas |

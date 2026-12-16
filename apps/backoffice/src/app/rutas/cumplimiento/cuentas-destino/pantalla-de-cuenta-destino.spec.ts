@@ -109,6 +109,29 @@ describe('PantallaDeCuentaDestino · P-25 con step-up v2', () => {
     if (donde === 'aviso') expect(el.querySelector('ap-alerta')?.textContent).toContain(mensaje)
   })
 
+  it('correcto con correo (D39): pide el código para esa cuenta, el campo dice que llega por correo y verifica con CORREO', async () => {
+    const { f, el } = await abrir()
+    boton(el, 'Pedir el código')!.click()
+    f.detectChanges()
+    expect(el.textContent).toContain(T.errores.cuentaId) // sin cuenta válida no se pide nada
+    http.expectNone(`${GW}/sesiones/desafios`)
+    llenar(f, { cuenta: CUENTA, decision: 'VERIFICADA', motivo: MOTIVO })
+    boton(el, 'Pedir el código')!.click()
+    const desafio = http.expectOne(`${GW}/sesiones/desafios`)
+    expect(desafio.request.body).toEqual({ proposito: 'ADMIN', audiencia: 'aportaya-entregas', acto: 'VERIFICAR_CUENTA_DESTINO', recurso: CUENTA })
+    desafio.flush({ desafioId: 'd1', expiraEn: '2999-01-01T00:00:00Z', tipoDeFactor: 'CORREO' })
+    f.detectChanges()
+    expect(el.querySelector('ap-campo-otp label')?.textContent).toContain('te enviamos por correo')
+    expect(el.querySelector('[data-testid=origen-del-codigo]')?.textContent).toContain('Te enviamos un código a tu correo')
+    expect(boton(el, 'Mandarme otro código')).toBeTruthy()
+    llenar(f, { codigo: CODIGO })
+    await confirmarYFirmar(f, el, T.confirmar.VERIFICADA)
+    const v = http.expectOne(`${GW}/sesiones/desafios/d1/verificacion`)
+    expect(v.request.body).toEqual({ factor: { tipo: 'CORREO', valor: CODIGO } })
+    v.flush({ evidencia: EVIDENCIA, expiraEn: '2999-01-01T00:00:00Z', jti: 'j1' })
+    expect(http.expectOne(URL).request.body.evidenciaMfa).toBe(EVIDENCIA)
+  })
+
   it('sin VERIFICACION_RESOLVER lo dice (el servidor igual decide)', async () => {
     TestBed.inject(Sesion).abrir('t', ['CUMPLIMIENTO_ALERTAS'], 'ANALISTA', 'op-2')
     const { el } = await abrir()

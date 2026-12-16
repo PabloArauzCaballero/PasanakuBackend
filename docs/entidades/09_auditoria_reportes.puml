@@ -413,6 +413,38 @@ package "Datos Personales y Soporte" {
     + cerrar(postMortemUrl)
   }
 
+  class DespliegueRegistrado {
+    - id: UUID
+    - claveEvento: String
+    - servicio: String
+    - sha: String
+    - entorno: String
+    - iniciadoEn: DateTime
+    - terminadoEn: DateTime
+    - resultado: String <<EXITOSO | FALLIDO | CANCELADO>>
+    - desplegadoPor: String
+    - origen: String <<AUTODESPLIEGUE | COOLIFY | MANUAL>>
+    - registradoEn: DateTime
+    --
+    + registrar(eventoFirmado)
+  }
+
+  class RespaldoRegistrado {
+    - id: UUID
+    - claveEvento: String
+    - tipo: String <<RESPALDO | RESTAURACION_PROBADA>>
+    - origen: String
+    - archivo: String
+    - tamanoBytes: Long
+    - sha256: String
+    - resultado: String <<EXITOSO | FALLIDO>>
+    - ocurridoEn: DateTime
+    - registradoPor: String
+    - registradoEn: DateTime
+    --
+    + registrar(eventoFirmado)
+  }
+
   class DisponibilidadServicioDia {
     - id: UUID
     - servicio: String
@@ -734,6 +766,40 @@ entity "umbral_operativo" as umbral {
   vigente_desde : DATE
 }
 
+entity "catalogo_operativo" as catop {
+  * id : UUID <<PK>>
+  --
+  codigo : VARCHAR(50) <<UQ>>
+  nombre : VARCHAR(120)
+  dueno : VARCHAR(80)
+  version : VARCHAR(20)
+  estado : VARCHAR(15) <<CK: VIGENTE | EN_REVISION | OBSOLETO>>
+  descripcion : VARCHAR(400)
+  tabla_fisica : VARCHAR(80)
+  base_normativa : VARCHAR(200)
+  origen : VARCHAR(15) <<CK: OFICIAL | INTERNO>>
+  procedencia : VARCHAR(300)
+  vigente_desde : TIMESTAMPTZ
+}
+
+entity "elemento_catalogo_operativo" as elemcatop {
+  * id : UUID <<PK>>
+  --
+  # catalogo_operativo_id : UUID <<FK, IDX>>
+  clave : VARCHAR(40) <<UQ+catalogo_operativo_id>>
+  codigo : VARCHAR(60) <<UQ+catalogo_operativo_id>>
+  nombre : VARCHAR(120)
+  descripcion : VARCHAR(400)
+  activo : BOOLEAN
+  orden : INTEGER <<CK: >= 0>>
+  atributos : JSONB <<NULL>>
+  vigente_desde : TIMESTAMPTZ
+  actualizado_en : TIMESTAMPTZ
+  # actualizado_por : UUID <<FK, NULL>>
+  dado_de_baja_en : TIMESTAMPTZ <<NULL>>
+  version : INTEGER
+}
+
 entity "solicitud_datos_personales" as soldatos {
   * id : UUID <<PK>>
   --
@@ -805,12 +871,50 @@ entity "disponibilidad_servicio_dia" as dispdia {
   ultimo_minuto_en : TIMESTAMPTZ
 }
 
+entity "despliegue_registrado" as despreg {
+  * id : UUID <<PK>>
+  --
+  clave_evento : VARCHAR(120) <<UQ>>
+  servicio : VARCHAR(60) <<IDX>>
+  sha : VARCHAR(40) <<NULL>>
+  entorno : VARCHAR(20)
+  iniciado_en : TIMESTAMPTZ <<NULL>>
+  terminado_en : TIMESTAMPTZ <<IDX>>
+  resultado : VARCHAR(12) <<CK>>
+  desplegado_por : VARCHAR(120)
+  origen : VARCHAR(20) <<CK>>
+  registrado_en : TIMESTAMPTZ
+}
+
+entity "respaldo_registrado" as respreg {
+  * id : UUID <<PK>>
+  --
+  clave_evento : VARCHAR(120) <<UQ>>
+  tipo : VARCHAR(25) <<CK>>
+  origen : VARCHAR(60)
+  archivo : VARCHAR(200)
+  tamano_bytes : BIGINT <<CK: >= 0>>
+  sha256 : CHAR(64) <<IDX>>
+  resultado : VARCHAR(10) <<CK>>
+  ocurrido_en : TIMESTAMPTZ <<IDX>>
+  registrado_por : VARCHAR(120)
+  registrado_en : TIMESTAMPTZ
+}
+
+note bottom of respreg
+  Append-only. Un respaldo y una restauracion
+  probada son hechos: se registran, no se editan.
+  La ultima restauracion probada de un respaldo
+  se deriva por sha256, no se guarda en su fila.
+end note
+
 defrep ||--o{ ejerep : "se ejecuta como"
 defrep ||--o{ progrep : "se programa en"
 ejerep ||--o{ exprep : "exporta"
 soldatos ||--o| anonim : "ejecuta"
 polret ||--o{ bit : "retiene"
 polret ||--o{ fichagob : "fija la retencion de"
+catop ||--o{ elemcatop : "agrupa"
 
 note top of bit
   <b>Cadena de integridad</b>

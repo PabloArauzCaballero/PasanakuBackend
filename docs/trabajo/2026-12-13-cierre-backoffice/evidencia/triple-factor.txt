@@ -1,0 +1,2 @@
+bo.aportaya.identidad.aplicacion.TripleFactorSuperAdminTest {'tests': '8', 'failures': '0', 'errors': '0', 'skipped': '0'}
+bo.aportaya.identidad.CU04TripleFactorTest {'tests': '4', 'failures': '0', 'errors': '0', 'skipped': '0'}

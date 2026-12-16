@@ -2,7 +2,7 @@ package bo.aportaya.notificaciones.infraestructura.push;
 
 import bo.aportaya.notificaciones.aplicacion.CU83DespacharLote.AdaptadorMensajeria;
 import bo.aportaya.notificaciones.dominio.puertos.ProveedorDePush;
-import bo.aportaya.notificaciones.infraestructura.simulado.MensajeriaSimulada;
+import bo.aportaya.notificaciones.infraestructura.correo.EnrutadorDeCorreo;
 import bo.aportaya.plataforma.datos.Datos;
 import java.time.Clock;
 import java.time.Duration;
@@ -67,11 +67,14 @@ public class ConfiguracionDePush {
         return new CanalesDePush(datos, transacciones);
     }
 
-    /** El adaptador que usa CU-83: PUSH por el proveedor push, el resto por el simulador de siempre. */
+    /**
+     * El adaptador que usa CU-83: PUSH por el proveedor push; el resto, por el enrutador de correo (L4), que manda el
+     * CORREO de {@code CORREO_GMAIL_API} por Gmail y lo demas por el simulador de siempre.
+     */
     @Bean
     @Primary
     public AdaptadorMensajeria enrutadorDePush(
-            MensajeriaSimulada otrosCanales,
+            EnrutadorDeCorreo otrosCanales,
             ProveedorDePush proveedor,
             CanalesDePush canales,
             @Value("${aportaya.notificaciones.push.titulo}") String titulo,

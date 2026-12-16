@@ -1,0 +1,32 @@
+# npx ng test --watch=false --reporters=verbose --include rutas/ingreso/autenticador/** rutas/perfil/** layout/menu-de-usuario.spec.ts enchufe-de-rutas.spec.ts nucleo/permisos.spec.ts
+ ✓  backoffice  src/app/rutas/ingreso/autenticador/pantalla-de-autenticador-obligatorio.spec.ts > PantallaDeAutenticadorObligatorio > aceptado: sin TOTP muestra el QR, confirma el código y sigue a volverA 167ms
+ ✓  backoffice  src/app/rutas/ingreso/autenticador/pantalla-de-autenticador-obligatorio.spec.ts > PantallaDeAutenticadorObligatorio > aceptado: si ya estaba confirmado, no muestra nada y sigue 23ms
+ ✓  backoffice  src/app/rutas/ingreso/autenticador/pantalla-de-autenticador-obligatorio.spec.ts > PantallaDeAutenticadorObligatorio > límite: volverA externo o a la misma pantalla se ignora y va al tablero 18ms
+ ✓  backoffice  src/app/rutas/ingreso/autenticador/pantalla-de-autenticador-obligatorio.spec.ts > PantallaDeAutenticadorObligatorio > límite: un código incompleto no sale a la red y se avisa en el campo 43ms
+ ✓  backoffice  src/app/rutas/ingreso/autenticador/pantalla-de-autenticador-obligatorio.spec.ts > PantallaDeAutenticadorObligatorio > error: AP-CU04-04 queda en el campo del código y no navega 29ms
+ ✓  backoffice  src/app/rutas/ingreso/autenticador/pantalla-de-autenticador-obligatorio.spec.ts > PantallaDeAutenticadorObligatorio > error: sin respuesta del estado muestra un error accionable con reintento 24ms
+ ✓  backoffice  src/app/rutas/perfil/pantalla-de-autenticador.spec.ts > PantallaDeAutenticador (Mi perfil) > aceptado: código actual → QR nuevo → código nuevo → autenticador cambiado 43ms
+ ✓  backoffice  src/app/rutas/perfil/pantalla-de-autenticador.spec.ts > PantallaDeAutenticador (Mi perfil) > límite: cancelar con el QR nuevo a la vista vuelve al paso del código actual sin tocar nada 45ms
+ ✓  backoffice  src/app/rutas/perfil/pantalla-de-autenticador.spec.ts > PantallaDeAutenticador (Mi perfil) > error: un código actual que no coincide queda en su campo 18ms
+ ✓  backoffice  src/app/rutas/perfil/pantalla-de-autenticador.spec.ts > PantallaDeAutenticador (Mi perfil) > error: en el enfriamiento de ADR-038 §5 (AP-CU04-11) explica el plazo sin culpar al código 19ms
+ ✓  backoffice  src/app/rutas/perfil/pantalla-de-autenticador.spec.ts > PantallaDeAutenticador (Mi perfil) > error: sin respuesta muestra el estado de error con reintento 14ms
+ ✓  backoffice  src/app/enchufe-de-rutas.spec.ts > el enchufe por dominio > app.routes.ts carga los cinco dominios y cada uno tiene su archivo de rutas 1ms
+ ✓  backoffice  src/app/enchufe-de-rutas.spec.ts > el enchufe por dominio > agregar una ruta vacía en un dominio no cambia ningún archivo fuera de él 44ms
+ ✓  backoffice  src/app/nucleo/permisos.spec.ts > requierePermiso · canMatch > con el permiso, la ruta monta 2ms
+ ✓  backoffice  src/app/nucleo/permisos.spec.ts > requierePermiso · canMatch > sin el permiso, redirige — no deja pasar en silencio 3ms
+ ✓  backoffice  src/app/nucleo/permisos.spec.ts > requiereSesion · canMatch > en AUTHENTICATED, la ruta monta 5ms
+ ✓  backoffice  src/app/nucleo/permisos.spec.ts > requiereSesion · canMatch > en ANONYMOUS, redirige a /ingreso preservando la ruta pedida en volverA 6ms
+ ✓  backoffice  src/app/nucleo/permisos.spec.ts > requiereSesion · canMatch > en ERROR, redirige a /arranque — no a un login silencioso 4ms
+ ✓  backoffice  src/app/nucleo/permisos.spec.ts > requiereSesion · canMatch > en RESTORING no emite hasta que el estado se resuelve 2ms
+ ✓  backoffice  src/app/rutas/ingreso/autenticador/requiere-autenticador.spec.ts > requiereAutenticador > correcto: con el TOTP confirmado, el shell monta 2ms
+ ✓  backoffice  src/app/rutas/ingreso/autenticador/requiere-autenticador.spec.ts > requiereAutenticador > correcto: sin TOTP confirmado, va a /ingreso/autenticador conservando la ruta pedida 2ms
+ ✓  backoffice  src/app/rutas/ingreso/autenticador/requiere-autenticador.spec.ts > requiereAutenticador > límite: una vez confirmado no vuelve a preguntar en cada navegación del mismo titular 2ms
+ ✓  backoffice  src/app/rutas/ingreso/autenticador/requiere-autenticador.spec.ts > requiereAutenticador > límite: sin sesión no consulta nada y deja decidir a requiereSesion() 2ms
+ ✓  backoffice  src/app/rutas/ingreso/autenticador/requiere-autenticador.spec.ts > requiereAutenticador > inválido: si no se puede leer el estado, falla cerrada hacia el enrolamiento 2ms
+ ✓  backoffice  src/app/layout/menu-de-usuario.spec.ts > MenuDeUsuario > el disparador tiene nombre accesible que incluye el rol visible 7ms
+ ✓  backoffice  src/app/rutas/ingreso/autenticador/dominio/errores-de-autenticador.spec.ts > errorDelAutenticador > correcto: AP-CU04-04 va al campo del código que falló (nuevo o actual) 0ms
+ ✓  backoffice  src/app/rutas/ingreso/autenticador/dominio/errores-de-autenticador.spec.ts > errorDelAutenticador > correcto: AP-CU04-08 pide un QR nuevo y AP-CU04-09 dice que ya está activo 0ms
+ ✓  backoffice  src/app/rutas/ingreso/autenticador/dominio/errores-de-autenticador.spec.ts > errorDelAutenticador > límite: AP-CU04-11 explica el plazo de espera sin campo 0ms
+ ✓  backoffice  src/app/rutas/ingreso/autenticador/dominio/errores-de-autenticador.spec.ts > errorDelAutenticador > inválido: sin conexión o 5xx es «no sabemos» y nunca muestra el texto del backend 0ms
+ Test Files  7 passed (7)
+      Tests  29 passed (29)

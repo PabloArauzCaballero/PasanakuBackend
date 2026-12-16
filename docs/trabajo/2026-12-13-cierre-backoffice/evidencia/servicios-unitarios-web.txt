@@ -1,0 +1,8 @@
+identidad:test {'tests': 254, 'failures': 0, 'errors': 0, 'skipped': 0}
+identidad:webTest {'tests': 227, 'failures': 0, 'errors': 0, 'skipped': 0}
+auditoria:test {'tests': 92, 'failures': 0, 'errors': 0, 'skipped': 0}
+auditoria:webTest {'tests': 101, 'failures': 0, 'errors': 0, 'skipped': 0}
+notificaciones:test {'tests': 112, 'failures': 0, 'errors': 0, 'skipped': 0}
+notificaciones:webTest {'tests': 63, 'failures': 0, 'errors': 0, 'skipped': 0}
+tarifas:test {'tests': 83, 'failures': 0, 'errors': 0, 'skipped': 0}
+tarifas:webTest {'tests': 93, 'failures': 0, 'errors': 0, 'skipped': 0}

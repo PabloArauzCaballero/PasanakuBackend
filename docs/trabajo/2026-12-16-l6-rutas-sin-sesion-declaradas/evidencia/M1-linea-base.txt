@@ -1,0 +1,8 @@
+$ ./gradlew -q :plataforma:comun-pruebas:contractTest --tests '*MatrizDeAutorizacionContratoTest'   (antes del cambio)
+exit=1
+8 tests completed, 3 failed
+# resumen de TEST-bo.aportaya.plataforma.pruebas.seguridad.MatrizDeAutorizacionContratoTest.xml
+tests="8" skipped="0" failures="3" errors="0"
+FAIL: java.lang.AssertionError: [una ruta sin sesion que escribe sin control compensatorio es un IDOR esperando a que alguien conozca un UUID: no hay lista de excepciones]  Expecting empty but was: ["auditoria POST /plataforma/despliegues/registros (registrarDespliegue)",     "audit
+FAIL: java.lang.AssertionError: [una ruta nueva sin sesion exige una decision escrita en PoliticaDeAcceso; una que ya no lo es, se borra]  Expecting actual:   ["actualizarFechaExpiracionDocumento",     "autenticar",     "completarInvitacion",     "con
+FAIL: java.lang.AssertionError: [entradas de PoliticaDeAcceso.AMBITO que ya no corresponden a ninguna operacion]  Expecting :   ["solicitarRetiro",     "consultarHabilitacionPersonal",     "consultarRestriccion",     "consultarEstadoDelParticipante&qu

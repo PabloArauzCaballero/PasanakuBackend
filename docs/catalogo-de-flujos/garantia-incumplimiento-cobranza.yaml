@@ -1,0 +1,214 @@
+# Catálogo de flujos · debido proceso del incumplimiento y cobranza: expediente → descargo → apelación → restricción
+# → levantamiento (CU-25, CU-27).
+# Lo valida scripts/validar_flujos.py. Fuentes: garantia.yaml (operaciones y códigos AP-CU25/27 de la cabecera), el
+# consumidor ConsumidorDeCuotasEnMoraKafka (pacto contratos/pactos/aportes-garantia-cuota-en-mora.json), los permisos
+# de IncumplimientosController y CobranzaController, y las pruebas citadas en cada caso.
+#
+# Complementa aporte-mora-cobertura.yaml, que termina en la declaración MANUAL del incumplimiento (declararIncumplimiento,
+# expediente PRESUNTO). Este archivo arranca en la apertura AUTOMÁTICA del expediente por la cuota en mora (R19-02,
+# encendida por omisión: EXPEDIENTE_AUTOMATICO_HABILITADO=true) y sigue el debido proceso de la regla 91.4 hasta la
+# sanción FIRME y su levantamiento. No repite la declaración manual.
+#
+# Quedan FUERA a propósito: el aval entre participantes (ejecutarAval responde 410 AP-CU26-08, P-03), la devolución
+# del fondo a pedido (410 AP-CU29-06), y el reemplazo del moroso (CU-66: proponerReemplazo, aprobarReemplazo,
+# ejecutarReemplazo), que es otro recorrido posterior a FIRME y merece su propio archivo.
+id: garantia-incumplimiento-cobranza
+nombre: Debido proceso del incumplimiento, restricción y levantamiento
+objetivo: >-
+  Que nadie quede sancionado sin expediente, plazo de descargo y apelación resuelta por otra persona, que la
+  restricción solo nazca sobre un expediente FIRME y sin reclamo en curso, que no le cierre al deudor el camino para
+  pagar, y que su levantamiento quede motivado por escrito.
+dinero: false   # el flujo no mueve importes: abre expedientes y restricciones; la deuda la cobra aportes
+casos_de_uso: [CU-25, CU-27]
+
+hallazgos:
+  - >-
+    restringirDeudor exige el permiso SERVICIO_GARANTIA (IncumplimientosController): solo una cuenta de servicio
+    puede llamarlo, pero ningún trabajo, consumidor ni servicio del monorepo lo invoca. Hoy la sanción FIRME no se
+    aplica sola ni la puede aplicar una persona por la API.
+
+huecos:
+  - >-
+    Falta el disparador que llama a restringirDeudor cuando el expediente queda FIRME (vence el plazo de descargo o
+    de apelación sin defensa, o se rechaza la apelación): garantia/trabajos está vacío y ningún consumidor lo hace.
+  - >-
+    CU-27 criterio 3 pide que la restricción se levante al acreditarse el último pago; no hay consumidor de pagos que
+    lo haga: el levantamiento es siempre manual (levantarRestriccion, COBRANZA_GESTIONAR) y la prueba lo llama a mano.
+  - >-
+    La cobertura automática con el fondo del grupo y la subrogación (CoberturaAutomatica,
+    RecuperacionDeLaDeudaConElFondo) tienen código y pruebas pero dependen de aportaya.modelo-a.habilitado y nada
+    las dispara: están descritas en objetivo-modelo-A.md, no en este recorrido.
+
+pasos:
+  - id: abrir-expediente
+    actor: SISTEMA
+    servicio: garantia
+    disparador: evento   # aportes.cuota_en_mora · pacto aportes-garantia-cuota-en-mora.json
+    componente: ConsumidorDeCuotasEnMoraKafka
+    precondicion: >-
+      aportes publicó cuota_en_mora con saldo positivo y al menos un día de mora; grupos afirma el titular del
+      participante.
+    exito: presentar-descargo   # expediente NOTIFICADO, origen AUTOMATICO_VENCIMIENTO, con plazo de descargo y sin sanción
+    condiciones:
+      - si: grupos no confirma el titular del participante
+        siguiente: FIN   # no escribe ni marca el evento; el broker reintenta
+      - si: Vence el plazo de descargo sin que el imputado se defienda
+        siguiente: restringir-deudor   # queda FIRME
+
+  - id: presentar-descargo
+    actor: PARTICIPANTE   # solo el imputado
+    servicio: garantia
+    operacion: presentarDescargo
+    precondicion: Expediente del propio participante, dentro del plazo de descargo.
+    exito: resolver-descargo
+    errores:
+      - { codigo: AP-CU25-02, http: 422, significa: El expediente no existe o el plazo venció, siguiente: FIN }
+      - { codigo: AP-CU25-03, http: 422, significa: El descargo lo presenta un tercero, siguiente: FIN }
+
+  - id: resolver-descargo
+    actor: CUMPLIMIENTO   # permiso INCUMPLIMIENTO_RESOLVER (P-12); el organizador ya no resuelve
+    servicio: garantia
+    operacion: resolverDescargo
+    precondicion: Descargo presentado y sin resolver; quien resuelve no es el imputado.
+    exito: apelar-descargo   # rechazado: corre el plazo de apelación
+    errores:
+      - { codigo: AP-CU25-05, http: 422, significa: Quien resuelve es el imputado, siguiente: FIN }
+    condiciones:
+      - si: El descargo se acepta
+        siguiente: FIN   # SUBSANADO; no habilita la cobertura del fondo
+      - si: Vence el plazo de apelación sin apelar
+        siguiente: restringir-deudor   # queda FIRME
+
+  - id: apelar-descargo
+    actor: PARTICIPANTE   # solo el imputado
+    servicio: garantia
+    operacion: apelarDescargo
+    precondicion: Descargo RECHAZADO, dentro del plazo de apelación.
+    exito: resolver-apelacion   # mientras está abierta el expediente no está firme
+    errores:
+      - { codigo: AP-CU25-07, http: 422, significa: No hay descargo rechazado o el plazo de apelación venció, siguiente: FIN }
+      - { codigo: AP-CU25-02, http: 404, significa: Expediente ajeno o inexistente (D4), siguiente: FIN }
+
+  - id: resolver-apelacion
+    actor: CUMPLIMIENTO   # cuatro ojos: otra persona que la que resolvió el descargo (R-GAR-17)
+    servicio: garantia
+    operacion: resolverApelacion
+    precondicion: Apelación PRESENTADA; quien resuelve no es el imputado ni quien resolvió el descargo.
+    exito: restringir-deudor   # rechazada: la sanción queda FIRME
+    errores:
+      - { codigo: AP-CU25-09, http: 422, significa: La resuelve quien resolvió el descargo, siguiente: FIN }
+      - { codigo: AP-CU25-05, http: 422, significa: La resuelve el imputado, siguiente: FIN }
+      - { codigo: AP-CU25-10, http: 422, significa: No hay apelación o ya se resolvió, siguiente: FIN }
+    condiciones:
+      - si: La apelación se acepta
+        siguiente: FIN   # SUBSANADO; nunca se restringe
+
+  - id: restringir-deudor
+    actor: SISTEMA   # exige SERVICIO_GARANTIA; hoy nadie lo invoca (ver huecos)
+    servicio: garantia
+    operacion: restringirDeudor
+    precondicion: Expediente FIRME, sin reclamo en curso de la persona; una restricción vigente por usuario (R-GAR-05).
+    exito: levantar-restriccion   # SIN_GRUPOS_NUEVOS: no puede unirse a grupos, sí pagar y ver su estado
+    errores:
+      - { codigo: AP-CU27-08, http: 422, significa: El expediente sigue en descargo o apelación, siguiente: FIN }
+      - { codigo: AP-CU27-07, http: 422, significa: Hay un reclamo en curso o cumplimiento no contestó, siguiente: FIN }
+      - { codigo: AP-CU27-01, http: 422, significa: El expediente no existe, siguiente: FIN }
+      - { codigo: AP-CU27-02, http: 422, significa: Restricción sin motivo escrito, siguiente: FIN }
+
+  - id: levantar-restriccion
+    actor: COBRANZA   # permiso COBRANZA_GESTIONAR
+    servicio: garantia
+    operacion: levantarRestriccion
+    precondicion: Restricción vigente; la deuda se regularizó o hay otra causa escrita.
+    exito: FIN   # retirado_en y motivo en la misma transacción; deja de estar vigente
+    errores:
+      - { codigo: AP-CU27-03, http: 422, significa: Levantamiento sin motivo escrito, siguiente: FIN }
+
+casos:
+  validos:
+    - nombre: La cuota en mora abre el expediente sin sancionar
+      dado: aportes publica una cuota en mora
+      entonces: Expediente NOTIFICADO con plazo de descargo y evidencia, sin ninguna sanción
+      prueba: servicios/garantia/src/test/java/bo/aportaya/garantia/CU25ExpedienteAutomaticoTest.java#abreElExpedienteSinSancionar
+    - nombre: El imputado presenta su descargo
+      dado: Un expediente propio dentro de plazo
+      entonces: El descargo queda presentado
+      prueba: servicios/garantia/src/test/java/bo/aportaya/garantia/CU25DescargoRolRealTest.java#elImputadoPresentaSuDescargo
+    - nombre: Cumplimiento resuelve el descargo con rastro
+      dado: Un descargo presentado
+      entonces: Queda el historial con quien resolvió y el evento descargo_resuelto
+      prueba: servicios/garantia/src/test/java/bo/aportaya/garantia/CU25ResolucionPorCumplimientoTest.java#cumplimientoResuelveConRastro
+    - nombre: Otra persona resuelve la apelación
+      dado: Un descargo rechazado y apelado
+      entonces: Rechazada, la sanción queda firme y se emite apelacion_resuelta
+      prueba: servicios/garantia/src/test/java/bo/aportaya/garantia/CU25ApelacionTest.java#otraPersonaResuelve
+    - nombre: Restricción sobre expediente firme
+      dado: Un incumplimiento confirmado con deuda de Bs 800
+      entonces: Restricción SIN_GRUPOS_NUEVOS vigente y el usuario sigue pudiendo consultar y retirar su saldo
+      prueba: servicios/garantia/src/test/java/bo/aportaya/garantia/CU27Test.java#criterio1
+    - nombre: Levantar con motivo
+      dado: Un restringido que pagó toda su deuda
+      entonces: La restricción deja de estar vigente con retirado_en y motivo
+      prueba: servicios/garantia/src/test/java/bo/aportaya/garantia/CU27Test.java#criterio3
+  limite:
+    - nombre: Justo al vencer el plazo de descargo
+      dado: Un expediente sin descargo
+      entonces: No se restringe antes de vencer el plazo y sí después
+      prueba: servicios/garantia/src/test/java/bo/aportaya/garantia/CU27FirmezaTest.java#sinDescargo
+    - nombre: Justo al vencer el plazo de apelación
+      dado: Un descargo rechazado y no apelado
+      entonces: No se restringe antes de vencer el plazo de apelación y sí después
+      prueba: servicios/garantia/src/test/java/bo/aportaya/garantia/CU27FirmezaTest.java#descargoRechazado
+    - nombre: La misma cuota en mora llega dos veces
+      dado: El mismo evento entregado dos veces
+      entonces: Un solo expediente
+      prueba: servicios/garantia/src/test/java/bo/aportaya/garantia/CU25ExpedienteAutomaticoTest.java#mismoEventoDosVeces
+    - nombre: Dos avisos de mora a la vez
+      dado: Dos cuota_en_mora del mismo hecho procesados en paralelo
+      entonces: Un solo expediente
+      prueba: servicios/garantia/src/test/java/bo/aportaya/garantia/CU25ExpedienteAutomaticoTest.java#dosAvisosALaVez
+    - nombre: Repetir la apelación
+      dado: Una apelación ya presentada
+      entonces: Devuelve la misma; resolverla dos veces se rechaza
+      prueba: servicios/garantia/src/test/java/bo/aportaya/garantia/CU25ApelacionTest.java#idempotenciaYDobleResolucion
+  invalidos:
+    - nombre: Sin titular no se abre nada
+      dado: grupos no confirma el titular del participante
+      entonces: No se escribe ni se marca el evento; el reintento abre una sola vez
+      resultado: Excepción TitularNoResuelto y cero expedientes hasta el reintento
+      prueba: servicios/garantia/src/test/java/bo/aportaya/garantia/CU25ExpedienteAutomaticoTest.java#sinTitularSeReintenta
+    - nombre: Cuota en mora con saldo inválido
+      dado: Un evento con saldo no positivo o con más de dos decimales
+      entonces: Se rechaza sin abrir expediente
+      resultado: El consumidor lanza y no toca la base
+      prueba: servicios/garantia/src/test/java/bo/aportaya/garantia/consumo/ConsumidorDeCuotasEnMoraKafkaTest.java#saldoInvalido
+    - nombre: El imputado resuelve su propio descargo
+      dado: El imputado con el rol real
+      entonces: Se rechaza
+      codigo: AP-CU25-05
+      prueba: servicios/garantia/src/test/java/bo/aportaya/garantia/CU25DescargoRolRealTest.java#elImputadoNoSeResuelveASiMismo
+    - nombre: Mismo resolutor en la apelación
+      dado: Quien resolvió el descargo intenta resolver la apelación
+      entonces: Se rechaza y la apelación sigue abierta
+      codigo: AP-CU25-09
+      prueba: servicios/garantia/src/test/java/bo/aportaya/garantia/CU25ApelacionTest.java#mismoResolutorEnElCasoDeUso
+    - nombre: Apelar fuera de plazo
+      dado: Un descargo rechazado con el plazo de apelación vencido
+      entonces: Se rechaza
+      codigo: AP-CU25-07
+      prueba: servicios/garantia/src/test/java/bo/aportaya/garantia/CU25ApelacionTest.java#plazoVencido
+    - nombre: Restringir con la apelación abierta
+      dado: Un descargo rechazado y apelado, con todos los plazos vencidos
+      entonces: No se restringe a nadie
+      codigo: AP-CU27-08
+      prueba: servicios/garantia/src/test/java/bo/aportaya/garantia/CU27FirmezaTest.java#apelacionAbierta
+    - nombre: Restringir con un reclamo en revisión
+      dado: La persona tiene un reclamo EN_REVISION
+      entonces: No se escribe restricción ni evento
+      codigo: AP-CU27-07
+      prueba: servicios/garantia/src/test/java/bo/aportaya/garantia/CU27ReclamoEnCursoTest.java#reclamoEnRevisionNoDejaFirmeLaRestriccion
+    - nombre: Levantar sin motivo
+      dado: Una restricción vigente
+      entonces: Se rechaza el levantamiento sin motivo escrito
+      codigo: AP-CU27-03
+      prueba: servicios/garantia/src/test/java/bo/aportaya/garantia/CU27RechazosTest.java#rechazaRGAR05

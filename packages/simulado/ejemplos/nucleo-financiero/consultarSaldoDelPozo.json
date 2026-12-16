@@ -1,0 +1,47 @@
+{
+  "servicio": "nucleo-financiero",
+  "operacion": "consultarSaldoDelPozo",
+  "metodo": "get",
+  "ruta": "/contabilidad/grupos/{grupoId}/saldo-del-pozo",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "grupoId": "9931a82e-4052-4b64-8963-834ad983d392",
+        "saldo": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        }
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "grupoId": "9931a82e-4052-4b64-8963-834ad983d392",
+        "saldo": {
+          "monto": "0.00",
+          "moneda": "BOB"
+        }
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "grupoId": "9931a82e-4052-4b64-8963-834ad983d392",
+        "saldo": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        }
+      }
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU24-02",
+        "mensaje": "Cuenta inexistente",
+        "detalle": {},
+        "trazaId": "traza-consultarSaldoDelPozo-rechazo"
+      }
+    }
+  }
+}

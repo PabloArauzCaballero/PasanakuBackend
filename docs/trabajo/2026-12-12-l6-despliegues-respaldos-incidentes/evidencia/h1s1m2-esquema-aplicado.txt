@@ -1,0 +1,58 @@
+$ docker exec pg-l6 psql -v ON_ERROR_STOP=1 -U pasanaku -d pasanaku -f /sql/aplicar.sql
+rc=0 (postgres:16)
+
+$ \d auditoria.despliegue_registrado / respaldo_registrado
+                       Table "auditoria.despliegue_registrado"
+     Column     |           Type           | Collation | Nullable |      Default      
+----------------+--------------------------+-----------+----------+-------------------
+ id             | uuid                     |           | not null | gen_random_uuid()
+ clave_evento   | character varying(120)   |           | not null | 
+ servicio       | character varying(60)    |           | not null | 
+ sha            | character varying(40)    |           |          | 
+ entorno        | character varying(20)    |           | not null | 
+ iniciado_en    | timestamp with time zone |           |          | 
+ terminado_en   | timestamp with time zone |           | not null | 
+ resultado      | character varying(12)    |           | not null | 
+ desplegado_por | character varying(120)   |           | not null | 
+ origen         | character varying(20)    |           | not null | 
+ registrado_en  | timestamp with time zone |           | not null | now()
+Indexes:
+    "pk_despliegue_registrado" PRIMARY KEY, btree (id)
+    "ix_despliegue_registrado_servicio" btree (servicio)
+    "ix_despliegue_registrado_terminado_en" btree (terminado_en)
+    "uq_despliegue_registrado_clave_evento" UNIQUE, btree (clave_evento)
+Check constraints:
+    "ck_despliegue_registrado_origen" CHECK (origen::text = ANY (ARRAY['AUTODESPLIEGUE'::character varying, 'COOLIFY'::character varying, 'MANUAL'::character varying]::text[]))
+    "ck_despliegue_registrado_resultado" CHECK (resultado::text = ANY (ARRAY['CANCELADO'::character varying, 'EXITOSO'::character varying, 'FALLIDO'::character varying]::text[]))
+Triggers:
+    tg_despliegue_registrado_append_only BEFORE DELETE OR UPDATE ON despliegue_registrado FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion()
+
+                        Table "auditoria.respaldo_registrado"
+     Column     |           Type           | Collation | Nullable |      Default      
+----------------+--------------------------+-----------+----------+-------------------
+ id             | uuid                     |           | not null | gen_random_uuid()
+ clave_evento   | character varying(120)   |           | not null | 
+ tipo           | character varying(25)    |           | not null | 
+ origen         | character varying(60)    |           | not null | 
+ archivo        | character varying(200)   |           | not null | 
+ tamano_bytes   | bigint                   |           | not null | 
+ sha256         | character(64)            |           | not null | 
+ resultado      | character varying(10)    |           | not null | 
+ ocurrido_en    | timestamp with time zone |           | not null | 
+ registrado_por | character varying(120)   |           | not null | 
+ registrado_en  | timestamp with time zone |           | not null | now()
+Indexes:
+    "pk_respaldo_registrado" PRIMARY KEY, btree (id)
+    "ix_respaldo_registrado_ocurrido_en" btree (ocurrido_en)
+    "ix_respaldo_registrado_sha256" btree (sha256)
+    "uq_respaldo_registrado_clave_evento" UNIQUE, btree (clave_evento)
+Check constraints:
+    "ck_respaldo_registrado_resultado" CHECK (resultado::text = ANY (ARRAY['EXITOSO'::character varying, 'FALLIDO'::character varying]::text[]))
+    "ck_respaldo_registrado_tamano_bytes" CHECK (tamano_bytes >= 0)
+    "ck_respaldo_registrado_tipo" CHECK (tipo::text = ANY (ARRAY['RESPALDO'::character varying, 'RESTAURACION_PROBADA'::character varying]::text[]))
+Triggers:
+    tg_respaldo_registrado_append_only BEFORE DELETE OR UPDATE ON respaldo_registrado FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion()
+
+$ grants svc_auditoria
+despliegue_registrado|INSERT,SELECT
+respaldo_registrado|INSERT,SELECT

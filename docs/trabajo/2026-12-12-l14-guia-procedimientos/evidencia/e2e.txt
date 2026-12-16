@@ -1,0 +1,37 @@
+$ npx playwright test e2e/tutoriales.e2e.ts --workers=1 --retries=0
+  ✓  1 [chromium] › e2e/tutoriales.e2e.ts:31:7 › centro de tutoriales › se llega desde el menú y lista los tutoriales con su avance (1.6s)
+  ✓  2 [chromium] › e2e/tutoriales.e2e.ts:39:7 › centro de tutoriales › el buscador recorta la lista y el vacío explica por qué (1.5s)
+  ✓  3 [chromium] › e2e/tutoriales.e2e.ts:46:7 › centro de tutoriales › comenzar un tutorial abre el globo sobre la pantalla real y el teclado lo recorre (1.7s)
+  ✓  4 [chromium] › e2e/tutoriales.e2e.ts:62:7 › centro de tutoriales › Escape en el primer paso cierra; a la mitad pregunta antes de abandonar (1.8s)
+  ✓  5 [chromium] › e2e/tutoriales.e2e.ts:82:7 › centro de tutoriales › la cabecera no ofrece el tour de la pantalla: ofrece «Ver procedimiento» hacia la guía (1.4s)
+  ✓  6 [chromium] › e2e/tutoriales.e2e.ts:91:7 › centro de tutoriales › lo dejado a medias se retoma donde quedó (1.8s)
+  6 passed (51.4s)
+
+$ npx playwright test e2e/visual-guia-procedimientos.e2e.ts --workers=1 --retries=0
+  ✓  1 [chromium] › e2e/visual-guia-procedimientos.e2e.ts:28:9 › «Ver procedimiento» lleva a la sección de la guía — movil × light (1.6s)
+  ✓  2 [chromium] › e2e/visual-guia-procedimientos.e2e.ts:28:9 › «Ver procedimiento» lleva a la sección de la guía — movil × dark (1.4s)
+  ✓  3 [chromium] › e2e/visual-guia-procedimientos.e2e.ts:28:9 › «Ver procedimiento» lleva a la sección de la guía — tablet × light (1.6s)
+  ✓  4 [chromium] › e2e/visual-guia-procedimientos.e2e.ts:28:9 › «Ver procedimiento» lleva a la sección de la guía — tablet × dark (1.6s)
+  ✓  5 [chromium] › e2e/visual-guia-procedimientos.e2e.ts:28:9 › «Ver procedimiento» lleva a la sección de la guía — escritorio × light (2.1s)
+  ✓  6 [chromium] › e2e/visual-guia-procedimientos.e2e.ts:28:9 › «Ver procedimiento» lleva a la sección de la guía — escritorio × dark (2.1s)
+  6 passed (53.8s)
+
+Capturas (gitignored): .playwright/backoffice/visual/l14/ — 18 archivos:
+enlace-tablero.escritorio.dark.png
+enlace-tablero.escritorio.light.png
+enlace-tablero.movil.dark.png
+enlace-tablero.movil.light.png
+enlace-tablero.tablet.dark.png
+enlace-tablero.tablet.light.png
+guia-completa.escritorio.dark.png
+guia-completa.escritorio.light.png
+guia-completa.movil.dark.png
+guia-completa.movil.light.png
+guia-completa.tablet.dark.png
+guia-completa.tablet.light.png
+guia-seccion.escritorio.dark.png
+guia-seccion.escritorio.light.png
+guia-seccion.movil.dark.png
+guia-seccion.movil.light.png
+guia-seccion.tablet.dark.png
+guia-seccion.tablet.light.png

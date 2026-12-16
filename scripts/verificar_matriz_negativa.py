@@ -113,6 +113,13 @@ VINCULOS_DECLARADOS: dict[tuple[str, str], tuple[str, str]] = {
 }
 
 EXCEPCIONES: dict[tuple[str, str], str] = {
+    # L12/L7: company-wide catalogs, not resources owned by a person or group. Their permission denials are executed
+    # by CatalogosOperativosEscrituraWebTest.matrizNegativa and FichaDeServicioWebTest (403 without systems access).
+    ("auditoria", "crearElementoCatalogo"): "catalogo operativo comun; CATALOGO_EDITAR, sin titular personal",
+    ("auditoria", "editarElementoCatalogo"): "elemento de catalogo comun; CATALOGO_EDITAR, sin titular personal",
+    ("auditoria", "darDeBajaElementoCatalogo"): "elemento de catalogo comun; CATALOGO_EDITAR, sin titular personal",
+    ("auditoria", "obtenerFichaDeServicio"): "ficha tecnica comun del servicio; TABLERO_SISTEMAS_VER o AUDITORIA_LEER",
+
     ("inversiones", "verProductoDeInversion"): "catalogo de productos: el mismo para toda persona con BILLETERA_VER (CU-120)",
     ("tarifas", "consultarTarifarioVigente"): "tarifa vigente por codigo: dato comun de la empresa, sin titular (BILLETERA_VER)",
     ("auditoria", "consultarCatalogoOperativo"): "catalogo operativo por codigo: sin datos de personas; lo acota el permiso",

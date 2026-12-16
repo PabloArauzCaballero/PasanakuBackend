@@ -20,6 +20,7 @@ export 'package:aportaya_cliente_tarifas/src/model/entrada_devolucion.dart';
 export 'package:aportaya_cliente_tarifas/src/model/entrada_factura.dart';
 export 'package:aportaya_cliente_tarifas/src/model/entrada_liquidacion.dart';
 export 'package:aportaya_cliente_tarifas/src/model/entrada_publicacion.dart';
+export 'package:aportaya_cliente_tarifas/src/model/entrada_rechazo_version_parametro.dart';
 export 'package:aportaya_cliente_tarifas/src/model/entrada_segmento.dart';
 export 'package:aportaya_cliente_tarifas/src/model/entrada_version_parametro.dart';
 export 'package:aportaya_cliente_tarifas/src/model/error.dart';

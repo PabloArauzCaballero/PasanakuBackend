@@ -64,7 +64,7 @@ describe('FichaDeExpediente', () => {
     const { el } = await abrir('/cumplimiento/verificaciones/v-7', [expediente({ verificacionId: 'v-otro' }), expediente()])
     expect(el.querySelector('h1')?.textContent?.trim()).toBe('Rosa Sintética Mamani')
     expect(Array.from(el.querySelectorAll('ap-cabecera-de-pagina ap-chip-estado')).map((c) => c.textContent?.trim())).toEqual(['En revisión', 'Documento: Vigente', 'Fotos: 5 de 5'])
-    expect(Array.from(el.querySelectorAll('[role="tab"]')).map((t) => t.textContent?.trim().replace(/\s+/g, ' '))).toEqual(['Resumen', 'Documento y fotos 5', 'Decisión pendiente', 'Cómo funciona'])
+    expect(Array.from(el.querySelectorAll('[role="tab"]')).map((t) => t.textContent?.trim().replace(/\s+/g, ' '))).toEqual(['Resumen', 'Documento y fotos 5', 'Decisión pendiente'])
     expect(el.querySelectorAll('article.tarjeta')).toHaveLength(1)
     const doc = filas(el, 'El documento')
     expect(doc['Tipo de documento']).toBe('Cédula de identidad')
@@ -104,12 +104,10 @@ describe('FichaDeExpediente', () => {
     expect(el.querySelector('[aria-label="La persona"]')).not.toBeNull()
   })
 
-  it('correcto: ?vista=como-funciona explica negocio, recorrido, reglas, privacidad y sistema, con su fuente', async () => {
+  it('un enlace antiguo a como-funciona abre Resumen; la guía vive en Ayuda', async () => {
     const { el } = await abrir('/cumplimiento/verificaciones/v-7?vista=como-funciona', [expediente()])
-    const titulos = Array.from(el.querySelectorAll('section h2')).map((h) => h.textContent?.trim())
-    expect(titulos).toEqual(['Para qué existe esta revisión (negocio)', 'El recorrido de un expediente', 'Las reglas que hace cumplir el servidor', 'Por qué decide una persona y no un motor', 'Datos personales: qué se ve y qué no', 'Qué pasa por detrás (sistema)'])
-    expect(el.textContent).toContain('AP-CU01-09')
-    expect(el.querySelectorAll('.fuente').length).toBe(6)
+    expect(el.querySelector('[role="tab"][aria-selected="true"]')?.textContent?.trim()).toBe('Resumen')
+    expect(el.querySelector('ap-vista-como-funciona')).toBeNull()
   })
 
   it('correcto: aprobar desde la ficha envía con clave de idempotencia y recarga el expediente', async () => {

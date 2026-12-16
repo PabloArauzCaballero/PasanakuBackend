@@ -67,9 +67,12 @@ describe('PantallaCatalogoOperativoDetalle · Activar/Desactivar desde la fila',
     expect(el.querySelector('dialog[open]')).toBeNull()
   })
 
-  it('error: un 403 en el PATCH deja el diálogo abierto, el motivo escrito y el botón libre; no hay Eliminar', async () => {
+  it('error: un 403 en el PATCH deja el diálogo abierto, el motivo escrito, el botón libre y explica el permiso', async () => {
     const { f, el } = await montar()
-    expect(Array.from(el.querySelectorAll('button')).some((b) => texto(b) === 'Eliminar' || texto(b) === 'Editar')).toBe(false)
+    // L12: cada fila ofrece Editar y Dar de baja (baja lógica); «Eliminar» físico no existe.
+    const fila = el.querySelector('tbody tr')!
+    expect(Array.from(fila.querySelectorAll('button')).map((b) => texto(b))).toEqual(expect.arrayContaining(['Editar', 'Dar de baja']))
+    expect(Array.from(el.querySelectorAll('button')).some((b) => texto(b) === 'Eliminar')).toBe(false)
     pulsar(el.querySelectorAll('tbody tr')[1]!, 'Activar')
     await estabilizar(f)
     const d = el.querySelector('dialog[open]')!
@@ -80,7 +83,7 @@ describe('PantallaCatalogoOperativoDetalle · Activar/Desactivar desde la fila',
     await estabilizar(f)
     expect(el.querySelector('dialog[open]')).not.toBeNull()
     expect((d.querySelector('textarea') as HTMLTextAreaElement).value).toBe('Reactivación por norma nueva')
-    expect(texto(d.querySelector('ap-error-de-envio'))).toContain('No se pudo actualizar')
+    expect(texto(d.querySelector('ap-error-de-envio'))).toContain('Tu rol no puede modificar catálogos operativos')
     expect((Array.from(d.querySelectorAll('button')).find((b) => texto(b) === 'Activar elemento') as HTMLButtonElement).disabled).toBe(false)
   })
 })
