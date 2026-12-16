@@ -1,0 +1,61 @@
+# Plan — CI verde para poder mergear (backend #960 y frontend)
+
+- Fecha: 2026-12-16 · Repos afectados: PasanakuBackend (rama de #960 `codex/backoffice-seguridad-rotacion-20261215`), PasanakuFrontend · Predecesor: `2026-12-16-l6-rutas-sin-sesion-declaradas`
+- Resultado observable: Pablo abre #960 y ve los checks en verde (o, cada rojo que quede, con su causa nombrada y ajena al codigo), para mergearlo y cerrar los PR L1–L14 que #960 ya contiene.
+- Kill-test: `gh api .../commits/<sha>/check-runs` sobre el ultimo commit de #960 con algun check `failure`.
+
+## Hallazgos (descubrimiento)
+- Rojos de #960 en el run 49896423363 (commit de merge b8a594ea):
+  - `Base efimera`, `Formato, reglas propias y compilacion`: `docker pull postgres:16` → `auth.docker.io/token: 429` / "authentication required" (limite anonimo de Docker Hub). Causa: ENVIRONMENT/EXTERNAL.
+  - `La boveda y el esquema no divergen`: `docker run kong:3.9.1` → misma causa.
+  - `OSV-Scanner`: 3 vulnerabilidades reales en `yarn.lock`: semver 7.8.5 (fix 7.8.6), vite 8.2.4 (fix 8.2.5; no publicada en npm, se usa 8.2.6), vite 8.3.3 (fix 8.3.7). Causa: PRODUCT (dependencias).
+  - `Los cinco corredores` quedo skipped por los rojos anteriores; el ultimo run que llego a contractTest fallo en `MatrizDeAutorizacionContratoTest` por `AMBITO`: sobra `consultarHabilitacionPersonal` (CU-90 retirado, ahora `@Permiso("ADMIN_PLATAFORMA")` en `RutasRetiradasDeOrganizador.java:69`, ya no es de participante). Mismo rojo que dev (job 150798748993).
+- `mirror.gcr.io` (espejo publico de Docker Hub de Google) sirve `library/postgres:16`, `library/kong:3.9.1`, `confluentinc/cp-kafka:7.7.1`, `apache/kafka:3.8.1`, `testcontainers/ryuk:0.11.0` (HTTP 200 al manifiesto, comprobado desde este contenedor).
+- Testcontainers respeta `TESTCONTAINERS_HUB_IMAGE_NAME_PREFIX` para imagenes sin registro (postgres, apache/kafka, ryuk).
+- El Dockerfile de servicios (`despliegue/Dockerfile`) toma `eclipse-temurin@sha256:...` de Docker Hub en el job `bootJar y docker build`.
+
+## Alcance
+- IN: imagenes de CI del backend via espejo; yarn.lock (semver, vite); entrada sobrante de AMBITO; re-sincronizar #961; diagnostico de main y frontend dev.
+- OUT: cambiar la imagen de produccion (el Dockerfile conserva Docker Hub por defecto); subir timeouts; saltear tests; mergear o cerrar PRs (lo decide Pablo).
+- Ambiguedades: usar `mirror.gcr.io` como espejo en CI es una decision tecnica sin ADR previo; supuesto: aceptable porque solo cambia el origen de la descarga en CI, no la imagen (mismo digest). Confirmar con Pablo.
+
+## H1 — #960 en verde
+**CA:** Dado el ultimo commit de #960, cuando corre CI, entonces ningun check falla por Docker Hub, OSV ni AMBITO.
+**DoD:** check-runs del commit pegados en `evidencia/`.
+**Estado:** EN CURSO
+
+### H1.S1 — Imagenes sin Docker Hub anonimo
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H1.S1.M1 | `services.image` y `docker run` de ci.yml y boveda-y-esquema.yml apuntan a `mirror.gcr.io/library/...` | ningun `image:` ni `docker run` de workflows nombra una imagen de Docker Hub sin registro | `grep -nE "image: (postgres|confluentinc)|docker run.* kong:" .github/workflows/*.yml` → vacio; YAML parsea | HECHO (evidencia/H1.S1-imagenes.txt) |
+| H1.S1.M2 | `TESTCONTAINERS_HUB_IMAGE_NAME_PREFIX: mirror.gcr.io/` en el env global de ci.yml | la variable existe en el env del workflow | `python3 -c yaml.safe_load(...)['env']` la muestra | HECHO (evidencia/H1.S1-imagenes.txt) |
+| H1.S1.M3 | `despliegue/Dockerfile` recibe `ARG REGISTRO=docker.io` y CI pasa `--build-arg REGISTRO=mirror.gcr.io` | build local con `REGISTRO=mirror.gcr.io` resuelve las dos bases por el mismo digest | `docker buildx build --check` / `docker pull mirror.gcr.io/library/eclipse-temurin@sha256:...` OK | A MEDIAS: digests confirmados en el espejo; el docker build no se pudo correr aca (sin daemon), lo ejercita CI |
+
+### H1.S2 — Dependencias vulnerables
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H1.S2.M1 | yarn.lock sin semver 7.8.5 ni vite 8.2.4/8.3.3 | ninguna version vulnerable resuelta | `grep -E '^"(semver|vite)@' -A2 yarn.lock` + `yarn install --immutable` exit 0 | HECHO (evidencia/H1.S2.M1-yarn-lock.txt) |
+
+### H1.S3 — Matriz de autorizacion
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H1.S3.M1 | quitar `consultarHabilitacionPersonal` de `PoliticaDeAcceso.AMBITO` | la matriz no tiene entradas huerfanas | `./gradlew :plataforma:comun-pruebas:contractTest --tests '*MatrizDeAutorizacionContratoTest*'` → 8/8 | HECHO (evidencia/H1.S3.M1-matriz.txt, 8/8) |
+
+### H1.S4 — CI real
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H1.S4.M1 | push y CI de #960 | todos los checks requeridos success | check-runs pegados | EN CURSO: push hecho, esperando CI |
+
+## H2 — PRs que dependen de #960 y del resto
+| ID | Microtarea | CA | DoD | Estado |
+|---|---|---|---|---|
+| H2.S1.M1 | #961 (→test) re-sincronizado con #960 | #961 contiene el HEAD de #960 sin conflictos | `git merge-base --is-ancestor` exit 0 | TODO |
+| H2.S1.M2 | diagnostico de los rojos de main (dependabot #957–#959, #962) | causa por check registrada | logs citados en evidencia | TODO |
+| H2.S1.M3 | diagnostico de los rojos de frontend dev (dependabot #64, #67, #70, #71) | causa por check registrada | logs citados en evidencia | TODO |
+
+## Riesgos y bloqueos previstos
+| Riesgo | Impacto | Mitigacion |
+|---|---|---|
+| mirror.gcr.io no tiene alguna imagen | el job vuelve a fallar en el pull | comprobado por manifiesto antes del push |
+| subir vite rompe el build de apps | Portal/Frontend en rojo | solo parche (8.2.5 / 8.3.7); CI lo ejercita |
+| L1–L14 siguen rojos aunque #960 este verde | Pablo ve X en esos PR | se cierran en favor de #960 (decision de Pablo) |
