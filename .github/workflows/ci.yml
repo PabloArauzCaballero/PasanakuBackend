@@ -37,6 +37,10 @@ permissions:
   pull-requests: read
 
 env:
+  # Testcontainers baja postgres, apache/kafka y ryuk de Docker Hub sin credenciales, y el limite
+  # anonimo (429 en auth.docker.io) tumbaba los corredores. mirror.gcr.io es el espejo publico de
+  # Docker Hub: misma imagen, mismo digest, otro origen de descarga.
+  TESTCONTAINERS_HUB_IMAGE_NAME_PREFIX: mirror.gcr.io/
   BD_URL_ADMIN: jdbc:postgresql://localhost:5432/pasanaku
   BD_USUARIO_ADMIN: pasanaku
   BD_CLAVE_ADMIN: pasanaku
@@ -97,7 +101,7 @@ jobs:
     # localhost:5432 refused» — no el dia que alguien rompiera el formato o una regla.
     services:
       postgres:
-        image: postgres:16
+        image: mirror.gcr.io/library/postgres:16
         env:
           POSTGRES_DB: pasanaku
           POSTGRES_USER: pasanaku
@@ -205,10 +209,14 @@ jobs:
           python3 -I scripts/test_generar_gateway.py
           python3 scripts/generar_gateway.py --verificar
           for config in kong.yml kong.test.yml kong.desplegado.yml; do
-            docker run --rm -v "$PWD/despliegue/kong:/k:ro" -e KONG_DATABASE=off kong:3.9.1 kong config parse "/k/$config"
+            docker run --rm -v "$PWD/despliegue/kong:/k:ro" -e KONG_DATABASE=off mirror.gcr.io/library/kong:3.9.1 kong config parse "/k/$config"
           done
           # H3.S2.M6 (ronda 7): la imagen de produccion se construye SIN --build-arg y se verifica por dentro: su
           # /opt/aportaya/kong.yml tiene que ser kong.desplegado.yml byte a byte (falla cerrado por el artefacto real).
+          # La base `FROM kong:3.9.1` se toma del espejo y se etiqueta local: el build la usa sin ir a Docker Hub,
+          # que al runner anonimo le devolvia 401/429, y el script sigue construyendo sin --build-arg.
+          docker pull mirror.gcr.io/library/kong:3.9.1
+          docker tag mirror.gcr.io/library/kong:3.9.1 kong:3.9.1
           despliegue/kong/construir_produccion.sh ci
 
       # `verificar_pruebas_web.py` lee los contratos con PyYAML, que el runner no trae:
@@ -246,7 +254,7 @@ jobs:
     if: ${{ needs.detectar-cambios.outputs.base == 'true' }}
     services:
       postgres:
-        image: postgres:16
+        image: mirror.gcr.io/library/postgres:16
         env:
           POSTGRES_DB: pasanaku
           POSTGRES_USER: pasanaku
@@ -990,7 +998,7 @@ jobs:
     # fallan SIEMPRE con «Connection refused», y el rojo no dice nada del codigo.
     services:
       postgres:
-        image: postgres:16
+        image: mirror.gcr.io/library/postgres:16
         env:
           POSTGRES_DB: pasanaku
           POSTGRES_USER: pasanaku
@@ -1060,7 +1068,7 @@ jobs:
     # fallan SIEMPRE con «Connection refused», y el rojo no dice nada del codigo.
     services:
       postgres:
-        image: postgres:16
+        image: mirror.gcr.io/library/postgres:16
         env:
           POSTGRES_DB: pasanaku
           POSTGRES_USER: pasanaku
@@ -1088,6 +1096,8 @@ jobs:
           # --network=host y la URL del runner: el paso RUN del build genera jOOQ contra
           # la base viva, y desde el sandbox del build no existe ningun `postgres`.
           docker build --network=host -f despliegue/Dockerfile \
+            --build-arg REGISTRO=mirror.gcr.io \
+            --build-arg BUILDKIT_SYNTAX=mirror.gcr.io/docker/dockerfile:1.7 \
             --build-arg SERVICIO=identidad \
             --build-arg BD_URL_ADMIN=jdbc:postgresql://localhost:5432/pasanaku \
             --build-arg BD_USUARIO_ADMIN=pasanaku --build-arg BD_CLAVE_ADMIN=pasanaku \
@@ -1154,7 +1164,7 @@ jobs:
     if: ${{ !cancelled() && needs.detectar-cambios.outputs.backend == 'true' && needs.codigo.result == 'success' && (github.ref == 'refs/heads/dev' || github.event_name == 'workflow_dispatch') }}
     services:
       postgres:
-        image: postgres:16
+        image: mirror.gcr.io/library/postgres:16
         env:
           POSTGRES_DB: pasanaku
           POSTGRES_USER: pasanaku
@@ -1164,7 +1174,7 @@ jobs:
           --health-cmd "pg_isready -U pasanaku -d pasanaku"
           --health-interval 5s --health-timeout 5s --health-retries 20
       kafka:
-        image: confluentinc/cp-kafka:7.7.1
+        image: mirror.gcr.io/confluentinc/cp-kafka:7.7.1
         env:
           CLUSTER_ID: aportaya-ci-e2e-financiero
           KAFKA_NODE_ID: "1"

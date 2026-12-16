@@ -1,0 +1,10 @@
+# Rojos de los PR de dependabot del frontend (#64, #67, #70, #71) y de dev.
+$ gh api repos/.../PasanakuFrontend/actions/jobs/151333059485 --jq '{started_at,completed_at,runner_name,steps}'
+{"completed_at":"2026-12-14T01:40:10Z","runner_name":"","started_at":"2026-12-14T01:40:08Z","steps":0}
+$ gh api repos/.../PasanakuFrontend/check-runs/151333059485/annotations --jq '.[].message'
+The job was not started because recent account payments have failed or your spending limit needs to be increased. Please check the 'Billing & plans' section in your settings
+$ gh api -X POST repos/.../PasanakuFrontend/actions/runs/49193218003/rerun-failed-jobs   (2026-12-16 21:00 UTC)
+$ gh api repos/.../PasanakuFrontend/check-runs/153797457825/annotations --jq '.[].message'
+The job was not started because recent account payments have failed or your spending limit needs to be increased. ...
+Lectura: ningun job del frontend llega a arrancar (0 pasos, sin runner). Repo privado; la cuenta no tiene
+minutos/pago de Actions. No es codigo: lo destraba Pablo en Settings > Billing & plans. Clase ENVIRONMENT/EXTERNAL.

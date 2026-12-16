@@ -1,0 +1,16 @@
+# H1.S1.M4 — CI de #960 sobre e19ecc1f9e43d81b344e03f2091a284d7d714f58, job «Los cinco corredores» (id 153710300264)
+$ gh api repos/pabloarauzcaballero/PasanakuBackend/actions/jobs/153710300264 --jq '.steps[]|"\(.number) \(.name) | \(.status) \(.conclusion)"'
+7 13 · test | completed success                                   <- aca fallaba FalloDeLaConsultaDelReporteTest
+8 13b · webTest — contrato HTTP y guardia (ADR-043) | completed success
+9 14 · integrationTest (Testcontainers, PostgreSQL real) | completed success
+10 15 · contractTest | completed failure                          <- rojo NUEVO a la vista, ajeno a este cambio
+11 16 · sagaTest | completed skipped
+Job: completed failure
+
+# Fallo de 15 · contractTest (no se toco, fuera de alcance):
+MatrizDeAutorizacionContratoTest > rechaza: toda ruta publica que CAMBIA estado declara un control compensatorio (ninguna queda sin dueno) FAILED
+    Expecting empty but was: ["auditoria POST /plataforma/despliegues/registros (registrarDespliegue)",
+        "auditoria POST /plataforma/respaldos/registros (registrarRespaldo)"]
+MatrizDeAutorizacionContratoTest > rechaza: la lista de rutas sin sesion es exactamente la declarada, ni una mas ni una menos FAILED
+MatrizDeAutorizacionContratoTest > rechaza: toda operacion de participante que nombra a una persona declara como no cruza a otra FAILED
+> Task :plataforma:comun-pruebas:contractTest FAILED
