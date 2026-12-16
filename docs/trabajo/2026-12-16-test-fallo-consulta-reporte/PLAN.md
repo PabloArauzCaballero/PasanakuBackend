@@ -19,19 +19,19 @@
 ## H1 — El test de CU-58 entra en el presupuesto de 5 s sin subir el límite
 **CA:** Dado el corredor `test` con 5 s por método, cuando corre `FalloDeLaConsultaDelReporteTest`, entonces sus dos métodos pasan y ningún `armar()` paga segundos de arranque.
 **DoD:** test dirigido en verde con tiempos por método · `spotlessCheck` del módulo · `:servicios:auditoria:test` completo en verde · CI de #960 en el job «Los cinco corredores».
-**Estado:** TODO
+**Estado:** HECHO (para este test; el job sigue rojo por `contractTest`, ajeno — ver REPORTE)
 
 ### H1.S1 — Diagnóstico y corrección
 **CA:** la causa del tiempo queda demostrada y el doble caro se reemplaza sin debilitar aserciones.
 **DoD:** salidas en `evidencia/`.
-**Estado:** TODO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H1.S1.M1 | Medir el costo de `mock(DSLContext.class)` vs. un `DSLContext` real sin conexión | Queda medido cuál de los dos pone los segundos | Test de medición temporal fuera del repo → tiempos | HECHO — `evidencia/M1-medicion.txt` |
 | H1.S1.M2 | Reemplazar `mock(DSLContext.class)` por `DSL.using(SQLDialect.POSTGRES)` en `armar()` | Las dos aserciones quedan intactas y el primer método baja de 2,3 s | `./gradlew :servicios:auditoria:test --tests '*FalloDeLaConsultaDelReporteTest'` → 2 PASS + tiempos del XML | HECHO — `evidencia/M2-test-dirigido.txt` (2,344 s → 1,015 s) |
 | H1.S1.M3 | Formato y regresión del módulo | Spotless y todo `:servicios:auditoria:test` en verde | `./gradlew :servicios:auditoria:spotlessCheck :servicios:auditoria:test` → exit 0 | HECHO — `evidencia/M3-regresion-modulo.txt` |
-| H1.S1.M4 | CI de #960 | El job «Los cinco corredores» ya no falla por este test | `gh api …/commits/<sha>/check-runs` → conclusión del job | EN CURSO |
+| H1.S1.M4 | CI de #960 | El job «Los cinco corredores» ya no falla por este test | `gh api …/commits/<sha>/check-runs` → conclusión del job | HECHO — `evidencia/M4-ci.txt` (paso «13 · test» en verde; el job sigue rojo por `contractTest`, ajeno) |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
