@@ -1,0 +1,19 @@
+# H1.S1.M1 — medicion con un test temporal (ZzMedicionTemporalTest, borrado despues), JVM fria, 4 CPU, un solo build
+$ ./gradlew -q :servicios:auditoria:test --tests '*ZzMedicionTemporalTest' -i | grep MEDICION
+# corrida 1: real primero
+    MEDICION DSL.using=593ms mock(Datos)=138ms mock(DSLContext)=1643ms
+# corrida 2: mock(DSLContext) primero
+    MEDICION mock(DSLContext) en frio=1628ms
+    MEDICION DSL.using=485ms mock(Datos)=81ms mock(DSLContext)=0ms
+
+# Linea base local del test original (TEST-...FalloDeLaConsultaDelReporteTest.xml):
+soloLaCancelacionPorTiempoEsElAvisoDeAcotarElRango()        time="2.344"
+sinPermisoSobreLaTablaNoSeInformaComoDemoraYQuedaElSqlstate() time="0.011"
+
+# CI #960 (job 152212540501), dos corridas:
+FalloDeLaConsultaDelReporteTest > soloLaCancelacionPorTiempoEsElAvisoDeAcotarElRango() FAILED
+    java.util.concurrent.TimeoutException: armar() timed out after 5 seconds
+
+Conclusion: ~1,6 s de los 2,3 s del primer armar() es mock(DSLContext.class) (interfaz enorme instrumentada
+por el mock maker inline). En el CI, con los corredores compitiendo por CPU, ese costo supera los 5 s.
+Clase de fallo (regla 80.4): TEST_BUG — el doble elegido es caro; el producto no esta mal.

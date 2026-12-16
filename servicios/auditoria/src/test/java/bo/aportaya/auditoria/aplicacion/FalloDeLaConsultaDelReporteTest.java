@@ -29,7 +29,9 @@ import java.util.UUID;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import org.jooq.DSLContext;
+import org.jooq.SQLDialect;
 import org.jooq.exception.DataAccessException;
+import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -53,7 +55,9 @@ class FalloDeLaConsultaDelReporteTest {
     @SuppressWarnings("unchecked")
     void armar() {
         Datos datos = mock(Datos.class);
-        DSLContext dsl = mock(DSLContext.class);
+        // A real context with no connection, not a mock: CU-58 only hands it to the doubles below. Mocking the
+        // DSLContext interface costs ~1.6s on a cold JVM, which on CI pushed this setup past the 5s per-method limit.
+        DSLContext dsl = DSL.using(SQLDialect.POSTGRES);
         when(datos.conContexto(any(), any()))
                 .thenAnswer(i -> ((Function<DSLContext, Object>) i.getArgument(1)).apply(dsl));
         TransaccionAparte aparte = mock(TransaccionAparte.class);
