@@ -1,6 +1,6 @@
 # Reporte — CI verde para poder mergear (backend #960 y frontend)
 
-> **AVANCE: 11 / 11 — 100 %.** #960 con CI completo en verde (15 success, 2 skipped, 0 failure). #961: re-sincronizado; su primer CI cayo por un timeout de red al bajar Gradle (ENVIRONMENT) y se relanzo el job.
+> **AVANCE: 11 / 11 — 100 %.** #960 con CI completo en verde (15 success, 2 skipped, 0 failure). #961: re-sincronizado; su primer CI cayo por un timeout de red al bajar Gradle (ENVIRONMENT), se relanzo el job y quedo con CI completo en verde (todo success, 2 skipped).
 
 - Fecha: 2026-12-16 · Plan: [PLAN.md](./PLAN.md) · Rama: `codex/backoffice-seguridad-rotacion-20261215` (PR #960 → dev)
 - Commits: 78c906491, c7b05dd01
@@ -19,7 +19,7 @@
 | H2.S1.M3 | Causa de los rojos del frontend (dependabot #64, #67, #70, #71) | logs, anotaciones y rerun | `evidencia/H2.S1.M3-frontend.txt` |
 | H1.S1.M3 | `despliegue/Dockerfile` con `ARG REGISTRO` (docker.io por defecto) | CI «bootJar y docker build» | PASS en c7b05dd01 |
 | H1.S4.M1 | CI completo de #960 | check-runs de c7b05dd01 | PASS · 15 success, 2 skipped (solo-main/financiero), 0 failure · `evidencia/H1.S4.M1-ci.txt` |
-| H2.S1.M1 | #961 re-sincronizado con #960 (árbol idéntico) | `git diff --stat` vacío + `merge-base --is-ancestor` | PASS · `evidencia/H2.S1.M1-961.txt`. Primer CI: timeout al bajar Gradle (`evidencia/H2.S1.M1-961-ci-entorno.txt`), job relanzado |
+| H2.S1.M1 | #961 re-sincronizado con #960 (árbol idéntico) | `git diff --stat` vacío + `merge-base --is-ancestor` | PASS · `evidencia/H2.S1.M1-961.txt`. Primer CI: timeout al bajar Gradle (`evidencia/H2.S1.M1-961-ci-entorno.txt`), job relanzado; intento 2 todo verde (`evidencia/H2.S1.M1-961-ci-final.txt`) |
 
 ## A medias
 ninguna
@@ -40,7 +40,7 @@ ninguna en el plan. Fuera del plan quedan las acciones que decide Pablo; ver «D
 
 ## No cubierto
 - El docker build completo de la imagen de servicio se verificó solo en CI: en local, Gradle dentro de la imagen no confía en la CA del proxy de este contenedor.
-- El CI relanzado de #961 seguía en curso al cerrar este reporte.
+- ninguno para #961: el CI relanzado terminó en verde (`evidencia/H2.S1.M1-961-ci-final.txt`).
 - La cobertura de los demás módulos se midió solo en CI: el run de 78c906491 con `--continue` solo marcó notificaciones.
 - Los PR L1–L14 (#941–#956) no se arreglaron uno por uno: #960 los contiene a todos. Siguen rojos por Docker Hub y por los arreglos que solo tiene #960.
 
