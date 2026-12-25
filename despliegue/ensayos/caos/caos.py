@@ -29,10 +29,15 @@ RAIZ = AQUI.parents[2]
 sys.path.insert(0, str(AQUI.parent / "integracion"))
 
 import lib  # noqa: E402
-from acciones import obligaciones, pagar, preparar  # noqa: E402
+import mundo  # noqa: E402
+import totp  # noqa: E402
+from acciones import obligaciones  # noqa: E402
+from mundo import armar_elenco, con_billeteras, sembrar_grupo  # noqa: E402
 
 PROYECTO = "aportaya-d3"
 INFRA = "aportaya-d3-infra"
+totp.instalar(lib, mundo)
+
 ETIQUETA = os.environ.get("CAOS_ETIQUETA", "dev")
 SALIDA = pathlib.Path(os.environ.get("CAOS_SALIDA", RAIZ / "docs/trabajo/2026-12-24-caos/evidencia" / ETIQUETA))
 TOPE_RECUPERACION = int(os.environ.get("CAOS_TOPE_S", "600"))
@@ -161,7 +166,10 @@ class Operacion:
     """Un grupo sintetico con cuatro obligaciones; cada `pagar` usa su clave y la repite."""
 
     def __init__(self) -> None:
-        self.e, self.g = preparar(3, abiertos=1, periodos=1, saldo="1500.00")
+        # No `acciones.preparar`: siembra garantia.capacidad_respaldo, una tabla que ya no existe en dev.
+        self.e = armar_elenco(3)
+        con_billeteras(self.e, "1500.00")
+        self.g = sembrar_grupo(self.e, "1500.00", 1, 1)
         self.obligaciones = obligaciones(self.g, 1, self.e)
         self.pagadores = [*self.e.participantes, self.e.comprador]
         self.intentos: dict[str, dict] = {}
@@ -174,7 +182,8 @@ class Operacion:
         reg = self.intentos.setdefault(ob, {"i": i, "momento": momento, "clave": str(uuid.uuid4()), "respuestas": []})
         for _ in range(2):  # dos veces la MISMA clave, seguidas
             try:
-                r = pagar(c, ob, "1500.00", reg["clave"])
+                # La ruta vigente del cobro (D28: la de `acciones.pagar` responde 410).
+                r = c.post(f"/aportes/obligaciones/{ob}/pago-con-saldo", {}, reg["clave"])
                 reg["respuestas"].append(r.estado)
             except Exception as ex:  # no pudo ni autenticar: cuenta como sin respuesta
                 reg["respuestas"].append(f"error:{type(ex).__name__}")

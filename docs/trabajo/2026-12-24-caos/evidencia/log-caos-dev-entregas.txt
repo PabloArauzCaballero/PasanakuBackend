@@ -1,0 +1,80 @@
+entregas-1  | 	at org.springframework.boot.SpringApplication.run(SpringApplication.java:318)
+entregas-1  | 	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1361)
+entregas-1  | 	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1350)
+entregas-1  | 	at bo.aportaya.entregas.Aplicacion.main(Aplicacion.java:19)
+entregas-1  | 	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(Unknown Source)
+entregas-1  | 	at java.base/java.lang.reflect.Method.invoke(Unknown Source)
+entregas-1  | 	at org.springframework.boot.loader.launch.Launcher.launch(Launcher.java:106)
+entregas-1  | 	at org.springframework.boot.loader.launch.Launcher.launch(Launcher.java:64)
+entregas-1  | 	at org.springframework.boot.loader.launch.JarLauncher.main(JarLauncher.java:40)
+entregas-1  | Caused by: org.springframework.beans.factory.UnsatisfiedDependencyException: Error creating bean with name 'enfriamientoDeCuentasPorRegistro' defined in file [/app/BOOT-INF/classes/bo/aportaya/entregas/infraestructura/EnfriamientoDeCuentasPorRegistro.class]: Unsatisfied dependency expressed through constructor parameter 3: Error creating bean with name 'credencialDeServicio' defined in class path resource [bo/aportaya/entregas/infraestructura/ConfiguracionDeCredencialDeServicio.class]: Failed to instantiate [bo.aportaya.plataforma.web.clientes.CredencialDeServicio]: Factory method 'credencialDeServicio' threw exception with message: La cuenta de servicio de entregas esta a medias: hacen falta ENTREGAS_SERVICIO_TELEFONO, ENTREGAS_SERVICIO_CLAVE="[PROTEGIDO]" un segundo factor ENTREGAS_SERVICIO_TOTP_SEMILLA.
+entregas-1  | 	at org.springframework.beans.factory.support.ConstructorResolver.createArgumentArray(ConstructorResolver.java:804)
+entregas-1  | 	at org.springframework.beans.factory.support.ConstructorResolver.autowireConstructor(ConstructorResolver.java:240)
+entregas-1  | 	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.autowireConstructor(AbstractAutowireCapableBeanFactory.java:1393)
+entregas-1  | 	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.createBeanInstance(AbstractAutowireCapableBeanFactory.java:1230)
+entregas-1  | 	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.doCreateBean(AbstractAutowireCapableBeanFactory.java:569)
+entregas-1  | 	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.createBean(AbstractAutowireCapableBeanFactory.java:529)
+entregas-1  | 	at org.springframework.beans.factory.support.AbstractBeanFactory.lambda$doGetBean$0(AbstractBeanFactory.java:339)
+entregas-1  | 	at org.springframework.beans.factory.support.DefaultSingletonBeanRegistry.getSingleton(DefaultSingletonBeanRegistry.java:373)
+entregas-1  | 	at org.springframework.beans.factory.support.AbstractBeanFactory.doGetBean(AbstractBeanFactory.java:337)
+entregas-1  | 	at org.springframework.beans.factory.support.AbstractBeanFactory.getBean(AbstractBeanFactory.java:202)
+entregas-1  | 	at org.springframework.beans.factory.config.DependencyDescriptor.resolveCandidate(DependencyDescriptor.java:254)
+entregas-1  | 	at org.springframework.beans.factory.support.DefaultListableBeanFactory.doResolveDependency(DefaultListableBeanFactory.java:1777)
+entregas-1  | 	at org.springframework.beans.factory.support.DefaultListableBeanFactory.resolveDependency(DefaultListableBeanFactory.java:1660)
+entregas-1  | 	at org.springframework.beans.factory.support.ConstructorResolver.resolveAutowiredArgument(ConstructorResolver.java:913)
+entregas-1  | 	at org.springframework.beans.factory.support.ConstructorResolver.createArgumentArray(ConstructorResolver.java:791)
+entregas-1  | 	... 26 common frames omitted
+entregas-1  | Caused by: org.springframework.beans.factory.BeanCreationException: Error creating bean with name 'credencialDeServicio' defined in class path resource [bo/aportaya/entregas/infraestructura/ConfiguracionDeCredencialDeServicio.class]: Failed to instantiate [bo.aportaya.plataforma.web.clientes.CredencialDeServicio]: Factory method 'credencialDeServicio' threw exception with message: La cuenta de servicio de entregas esta a medias: hacen falta ENTREGAS_SERVICIO_TELEFONO, ENTREGAS_SERVICIO_CLAVE="[PROTEGIDO]" un segundo factor ENTREGAS_SERVICIO_TOTP_SEMILLA.
+entregas-1  | 	at org.springframework.beans.factory.support.ConstructorResolver.instantiate(ConstructorResolver.java:657)
+entregas-1  | 	at org.springframework.beans.factory.support.ConstructorResolver.instantiateUsingFactoryMethod(ConstructorResolver.java:645)
+entregas-1  | 	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.instantiateUsingFactoryMethod(AbstractAutowireCapableBeanFactory.java:1373)
+entregas-1  | 	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.createBeanInstance(AbstractAutowireCapableBeanFactory.java:1203)
+entregas-1  | 	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.doCreateBean(AbstractAutowireCapableBeanFactory.java:569)
+entregas-1  | 	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.createBean(AbstractAutowireCapableBeanFactory.java:529)
+entregas-1  | 	at org.springframework.beans.factory.support.AbstractBeanFactory.lambda$doGetBean$0(AbstractBeanFactory.java:339)
+entregas-1  | 	at org.springframework.beans.factory.support.DefaultSingletonBeanRegistry.getSingleton(DefaultSingletonBeanRegistry.java:373)
+entregas-1  | 	at org.springframework.beans.factory.support.AbstractBeanFactory.doGetBean(AbstractBeanFactory.java:337)
+entregas-1  | 	at org.springframework.beans.factory.support.AbstractBeanFactory.getBean(AbstractBeanFactory.java:202)
+entregas-1  | 	at org.springframework.beans.factory.config.DependencyDescriptor.resolveCandidate(DependencyDescriptor.java:254)
+entregas-1  | 	at org.springframework.beans.factory.support.DefaultListableBeanFactory.doResolveDependency(DefaultListableBeanFactory.java:1777)
+entregas-1  | 	at org.springframework.beans.factory.support.DefaultListableBeanFactory.resolveDependency(DefaultListableBeanFactory.java:1660)
+entregas-1  | 	at org.springframework.beans.factory.support.ConstructorResolver.resolveAutowiredArgument(ConstructorResolver.java:913)
+entregas-1  | 	at org.springframework.beans.factory.support.ConstructorResolver.createArgumentArray(ConstructorResolver.java:791)
+entregas-1  | 	... 40 common frames omitted
+entregas-1  | Caused by: org.springframework.beans.BeanInstantiationException: Failed to instantiate [bo.aportaya.plataforma.web.clientes.CredencialDeServicio]: Factory method 'credencialDeServicio' threw exception with message: La cuenta de servicio de entregas esta a medias: hacen falta ENTREGAS_SERVICIO_TELEFONO, ENTREGAS_SERVICIO_CLAVE="[PROTEGIDO]" un segundo factor ENTREGAS_SERVICIO_TOTP_SEMILLA.
+entregas-1  | 	at org.springframework.beans.factory.support.SimpleInstantiationStrategy.lambda$instantiate$0(SimpleInstantiationStrategy.java:200)
+entregas-1  | 	at org.springframework.beans.factory.support.SimpleInstantiationStrategy.instantiateWithFactoryMethod(SimpleInstantiationStrategy.java:89)
+entregas-1  | 	at org.springframework.beans.factory.support.SimpleInstantiationStrategy.instantiate(SimpleInstantiationStrategy.java:169)
+entregas-1  | 	at org.springframework.beans.factory.support.ConstructorResolver.instantiate(ConstructorResolver.java:653)
+entregas-1  | 	... 54 common frames omitted
+entregas-1  | Caused by: java.lang.IllegalStateException: La cuenta de servicio de entregas esta a medias: hacen falta ENTREGAS_SERVICIO_TELEFONO, ENTREGAS_SERVICIO_CLAVE="[PROTEGIDO]" un segundo factor ENTREGAS_SERVICIO_TOTP_SEMILLA.
+entregas-1  | 	at bo.aportaya.plataforma.web.clientes.CredencialDeServicioConfigurada.de(CredencialDeServicioConfigurada.java:64)
+entregas-1  | 	at bo.aportaya.entregas.infraestructura.ConfiguracionDeCredencialDeServicio.credencialDeServicio(ConfiguracionDeCredencialDeServicio.java:28)
+entregas-1  | 	at bo.aportaya.entregas.infraestructura.ConfiguracionDeCredencialDeServicio$$SpringCGLIB$$0.CGLIB$credencialDeServicio$0(<generated>)
+entregas-1  | 	at bo.aportaya.entregas.infraestructura.ConfiguracionDeCredencialDeServicio$$SpringCGLIB$$FastClass$$1.invoke(<generated>)
+entregas-1  | 	at org.springframework.cglib.proxy.MethodProxy.invokeSuper(MethodProxy.java:258)
+entregas-1  | 	at org.springframework.context.annotation.ConfigurationClassEnhancer$BeanMethodInterceptor.intercept(ConfigurationClassEnhancer.java:400)
+entregas-1  | 	at bo.aportaya.entregas.infraestructura.ConfiguracionDeCredencialDeServicio$$SpringCGLIB$$0.credencialDeServicio(<generated>)
+entregas-1  | 	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(Unknown Source)
+entregas-1  | 	at java.base/java.lang.reflect.Method.invoke(Unknown Source)
+entregas-1  | 	at org.springframework.beans.factory.support.SimpleInstantiationStrategy.lambda$instantiate$0(SimpleInstantiationStrategy.java:172)
+entregas-1  | 	... 57 common frames omitted
+entregas-1  | Picked up JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=65 -XX:InitialRAMPercentage=20 -XX:+UseG1GC -XX:+ExitOnOutOfMemoryError
+entregas-1  | 01:42:00,085 |-WARN in ch.qos.logback.core.joran.action.ConversionRuleAction - [converterClass] attribute is deprecated and replaced by [class]. See element [conversionRule] near line 4
+entregas-1  | 01:42:00,088 |-WARN in ch.qos.logback.core.joran.action.ConversionRuleAction - [converterClass] attribute is deprecated and replaced by [class]. See element [conversionRule] near line 6
+entregas-1  | 01:42:00,254 |-WARN in ch.qos.logback.classic.model.processor.ConfigurationModelHandlerFull - Missing watchable .xml or .properties files.
+entregas-1  | 01:42:00,254 |-WARN in ch.qos.logback.classic.model.processor.ConfigurationModelHandlerFull - Watching .xml files requires that the main configuration file is reachable as a URL
+entregas-1  | 01:42:00,362 |-WARN in ch.qos.logback.core.model.processor.AppenderModelHandler - Appender named [ESTRUCTURADO] not referenced. Skipping further processing.
+entregas-1  | 
+entregas-1  |   .   ____          _            __ _ _
+entregas-1  |  /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+entregas-1  | ( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+entregas-1  |  \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+entregas-1  |   '  |____| .__|_| |_|_| |_\__, | / / / /
+entregas-1  |  =========|_|==============|___/=/_/_/_/
+entregas-1  | 
+entregas-1  |  :: Spring Boot ::               (v3.5.16)
+entregas-1  | 
+entregas-1  | 2026-12-25 01:42:00.669 [main] INFO  bo.aportaya.entregas.Aplicacion [app=entregas traza=sin-traza cu= usr=] - Starting Aplicacion v1.0.0 using Java 21.0.12 with PID 1 (/app/BOOT-INF/classes started by app in /app)
+entregas-1  | 2026-12-25 01:42:00.673 [main] DEBUG bo.aportaya.entregas.Aplicacion [app=entregas traza=sin-traza cu= usr=] - Running with Spring Boot v3.5.16, Spring v6.2.19
+entregas-1  | 2026-12-25 01:42:00.674 [main] INFO  bo.aportaya.entregas.Aplicacion [app=entregas traza=sin-traza cu= usr=] - The following 1 profile is active: "local"
