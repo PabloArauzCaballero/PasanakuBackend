@@ -178,10 +178,8 @@ public class ConsumoDeAsientos {
      * un codigo que no existe, o que es de otra moneda, rechaza el evento entero (AP-CU24-02) y no asienta nada.
      */
     private String codigoDelEvento(org.jooq.DSLContext dsl, String propuesto, String logica, Moneda moneda) {
-        // Los devengos publicados antes del 2026-12-25 traen el titulo 4.1, que la base rechaza (R-CTB-02). Un titulo
-        // se
-        // cambia por la cuenta mapeada solo si es su madre: asi esos mensajes se reprocesan, y un titulo ajeno se
-        // rechaza.
+        // Los devengos publicados antes del 2026-12-25 traen el titulo 4.1, que la base rechaza (R-CTB-02). Un titulo se
+        // cambia por la cuenta mapeada solo si es su madre: esos mensajes se reprocesan, y un titulo ajeno se rechaza.
         String codigo = logicas.codigoDe(logica, moneda)
                 .filter(mapeada -> plan.esMadreDe(dsl, propuesto, mapeada))
                 .orElse(propuesto);
