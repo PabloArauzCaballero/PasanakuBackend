@@ -395,6 +395,9 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 247 | PRODUCCIÓN | Un pedido sobre datos personales se cierra solo con constancia de lo hecho | E18, R4 |
 | 248 | PRODUCCIÓN | El borrado o la anonimización se ejecuta en cada servicio y respeta lo que hay que conservar | por repartir, R4 |
 | 249 | PRODUCCIÓN (a TEST si llega con lo visual) | «Salir» en las webs no dice que la sesión se cerró si el servidor no lo confirmó | E10, R6 |
+| 250 | TEST | Los plazos de una compra se cumplen solos, probado con el reloj adelantado | E1, E3, R1, R7 |
+| 251 | PRODUCCIÓN | Un negocio con la billetera bloqueada no recibe compras nuevas | E3, E1, R1 |
+| 252 | PRODUCCIÓN | Suspender a un negocio, entre dos personas y con descargo | por repartir, R4 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
