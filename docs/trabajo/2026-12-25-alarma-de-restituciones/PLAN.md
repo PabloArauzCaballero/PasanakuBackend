@@ -5,7 +5,7 @@
 - Kill-test: un pendiente de 25 horas no hace sonar nada.
 
 ## Alcance
-- IN: la función de conteo, la regla y el procedimiento.
+- IN: la función de conteo, la regla, el procedimiento y, en `avisos.py`, el aviso por casos nuevos.
 - OUT: cobrar o cerrar la restitución (lo decide Pablo).
 
 ## H1 — El pendiente avisa
@@ -15,3 +15,4 @@
 |---|---|---|---|---|
 | H1.S1.M1 | Contar los pendientes | 25 horas cuenta; 2 horas, un reverso hecho y uno rechazado, no | base real, como `rol_alarmas` | HECHO |
 | H1.S1.M2 | Regla y procedimiento | El contrato de alarmas los acepta | `AlarmasContratoTest`, `test_avisos.py` | HECHO |
+| H1.S1.M3 | Avisar los casos nuevos con la alarma ya encendida (R3), en todas las que cuentan casos | Había 1, aparecen 3 más: avisa | `test_avisos.py` | HECHO |

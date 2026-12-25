@@ -132,6 +132,54 @@ class VueltaTest(unittest.TestCase):
         self.assertEqual(self.titulos(), ["Alarma"] + ["Sigue sin resolverse"] * 6)
         self.assertEqual(len({a[4] for a in self.campana.recibidos}), 14)
 
+    CASOS = CONFIG | {"reglas": [REGLA | {"cuenta_casos": True}]}
+
+    def test_correcto_los_casos_que_se_suman_se_avisan_aunque_haya_otros_abiertos(self):
+        # Revision de R3 (#1042): habia 1 desde hacia tres dias y aparecian 3 mas. No se enteraba nadie.
+        self.vuelta(1, 3 * 24 * 60, self.CASOS)
+        antes = len(self.campana.recibidos)
+        self.vuelta(4, 30, self.CASOS)
+        nuevos = self.campana.recibidos[antes:]
+        self.assertEqual([a[0] for a in nuevos], ["SYSTEMS_ADMIN", "ADMIN_PLATAFORMA"])
+        self.assertTrue(nuevos[0][1].startswith("Hay casos nuevos"))
+        self.assertIn("Ahora son 4.", nuevos[0][2])
+        self.assertEqual(len({a[4] for a in self.campana.recibidos}), len(self.campana.recibidos))
+        # Y vuelve a recordarse, con cuantos son.
+        self.vuelta(4, 5 * 60, self.CASOS)
+        self.assertEqual(self.titulos()[-1], "Sigue sin resolverse")
+        self.assertIn("Ahora son 4.", self.campana.recibidos[-1][2])
+
+    def test_limite_cerrar_uno_y_que_aparezca_otro_es_un_caso_nuevo(self):
+        self.vuelta(3, 90, self.CASOS), self.vuelta(2, 5, self.CASOS)
+        self.assertEqual(self.titulos(), ["Alarma"])
+        self.vuelta(3, 5, self.CASOS)
+        self.assertEqual(self.titulos(), ["Alarma", "Hay casos nuevos"])
+
+    def test_limite_muchos_casos_seguidos_salen_juntos_y_no_uno_por_minuto(self):
+        self.vuelta(1, 2, self.CASOS)
+        for n in range(2, 122):
+            self.vuelta(n, 1, self.CASOS)
+        self.assertEqual(self.titulos(), ["Alarma", "Hay casos nuevos", "Hay casos nuevos"])
+
+    def test_limite_un_caso_nuevo_con_la_campana_caida_se_reintenta_con_la_misma_clave_y_texto(self):
+        self.vuelta(1, 90, self.CASOS)
+        intentos, avisar = [], self.campana.avisar
+        self.campana.avisar = lambda *a: (intentos.append(a), (_ for _ in ()).throw(avisos.NoEntregado("caida")))
+        self.vuelta(2, 1, self.CASOS), self.vuelta(5, 1, self.CASOS)
+        self.campana.avisar = avisar
+        self.vuelta(5, 1, self.CASOS)
+        self.assertEqual(set(intentos), set(self.campana.recibidos[-2:]))
+
+    def test_limite_la_que_no_cuenta_casos_no_avisa_porque_suba_el_numero(self):
+        self.vuelta(1, 90), self.vuelta(50, 90)
+        self.assertEqual(self.titulos(), ["Alarma"])
+
+    def test_invalido_un_estado_guardado_antes_de_contar_casos_no_avisa_de_mas(self):
+        self.vuelta(3, 90, self.CASOS)
+        del self.estado["ALR-99"]["vistos"]
+        self.vuelta(3, 5, self.CASOS)
+        self.assertEqual(self.titulos(), ["Alarma"])
+
     def test_limite_si_la_campana_esta_caida_reintenta_con_la_misma_clave(self):
         self.campana.caida = True
         self.assertEqual(len(self.vuelta(1, 2)), 2)

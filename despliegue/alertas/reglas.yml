@@ -39,6 +39,10 @@ avisos:
   calma_tras_reapertura: 60
   recordatorio_horas: 4       # si sigue disparada, se recuerda; hasta `recordatorios_maximo` veces
   recordatorios_maximo: 6
+  casos_nuevos_minutos: 60    # con la alarma encendida, los casos que se sumen se avisan juntos, como mucho uno cada tanto
+
+# `cuenta_casos: true` en una regla: su detector cuenta cosas que alguien tiene que resolver una por una, y cada caso nuevo se avisa
+# aunque haya otros abiertos. No la llevan las que miden algo que sube y baja solo (errores, cola): alli mas no es otro caso.
 
 reglas:
   - id: ALR-01
@@ -49,6 +53,7 @@ reglas:
       La ultima conciliacion de una cuenta de custodia muestra menos plata en custodia que
       dinero electronico emitido. Es el unico caso en que el sistema debe a los participantes
       mas de lo que tiene.
+    cuenta_casos: true
     severidad: CRITICA
     responsable_rol: TESORERIA
     escalamiento_rol: OFICIAL_CUMPLIMIENTO
@@ -73,6 +78,7 @@ reglas:
     descripcion: >-
       Hay obligaciones de aporte con saldo pendiente cuyo fin de gracia paso hace mas de
       :atraso_dias dias y siguen abiertas: nadie las esta cobrando ni encaminando a debido proceso.
+    cuenta_casos: true
     severidad: ALTA
     responsable_rol: SOPORTE
     escalamiento_rol: ADMIN_PLATAFORMA
@@ -114,6 +120,7 @@ reglas:
     descripcion: >-
       Una cuenta de custodia ACTIVA no tiene conciliacion ejecutada en las ultimas
       :conciliacion_horas horas. Sin conciliacion no se sabe si hay brecha de caja.
+    cuenta_casos: true
     severidad: CRITICA
     responsable_rol: TESORERIA
     escalamiento_rol: OFICIAL_CUMPLIMIENTO
@@ -182,6 +189,7 @@ reglas:
     descripcion: >-
       Un servicio de los que tienen que estar corriendo lleva mas de 10 minutos sin mandar metricas (o nunca mando), o Prometheus
       no responde. La lista sale de `outbox.esquemas`: no depende de haberlo visto antes, asi que una caida larga no se «resuelve» sola.
+    cuenta_casos: true
     severidad: CRITICA
     responsable_rol: SYSTEMS_ADMIN
     escalamiento_rol: ADMIN_PLATAFORMA
@@ -198,6 +206,7 @@ reglas:
     enlace: /sistemas/proveedores
     descripcion: >-
       Hay mas de :cola_muerta_maximo envios que agotaron sus intentos y nadie reproceso.
+    cuenta_casos: true
     severidad: ALTA
     responsable_rol: SYSTEMS_ADMIN
     escalamiento_rol: ADMIN_PLATAFORMA
@@ -215,6 +224,7 @@ reglas:
     enlace: /tablero
     descripcion: >-
       Hay mas de :compras_trabadas_maximo compras del marketplace en PAGO_FALLIDO, o que agotaron los reintentos que avisan (8).
+    cuenta_casos: true
     severidad: ALTA
     responsable_rol: TESORERIA
     escalamiento_rol: ADMIN_PLATAFORMA
@@ -253,6 +263,7 @@ reglas:
     descripcion: >-
       Un servicio ya cobro, devolvio o desembolso y le pidio a nucleo-financiero que lo aplique o lo asiente, y paso mas de
       :dinero_minutos minutos sin que nucleo lo procese. El libro y las billeteras no reflejan esa plata.
+    cuenta_casos: true
     severidad: CRITICA
     responsable_rol: TESORERIA
     escalamiento_rol: ADMIN_PLATAFORMA
@@ -270,6 +281,7 @@ reglas:
     descripcion: >-
       nucleo-financiero informa que uno de sus consumos de dinero esta apagado por configuracion. En un entorno desplegado
       ninguno puede estarlo.
+    cuenta_casos: true
     severidad: CRITICA
     responsable_rol: SYSTEMS_ADMIN
     escalamiento_rol: TESORERIA
@@ -288,6 +300,7 @@ reglas:
     descripcion: >-
       Hace mas de :pendiente_horas horas que una devolucion quedo pendiente porque el fondo ya habia gastado esa plata
       (R-GAR-20). Mientras siga asi, el fondo de ese grupo no se reparte.
+    cuenta_casos: true
     severidad: ALTA
     responsable_rol: TESORERIA
     escalamiento_rol: ADMIN_PLATAFORMA
@@ -304,6 +317,7 @@ reglas:
     enlace: /sistemas/servicios
     descripcion: >-
       El control diario del sello encontro asientos del libro que ningun sello cubre.
+    cuenta_casos: true
     severidad: ALTA
     responsable_rol: SYSTEMS_ADMIN
     escalamiento_rol: ADMIN_PLATAFORMA
@@ -342,6 +356,7 @@ reglas:
     descripcion: >-
       En las ultimas 24 horas, un aviso obligatorio de cambio de acceso de un operador fallo, se suprimio o lleva mas de
       :aviso_minutos minutos sin salir.
+    cuenta_casos: true
     severidad: CRITICA
     responsable_rol: SYSTEMS_ADMIN
     escalamiento_rol: RESPONSABLE_SEGURIDAD
@@ -378,6 +393,7 @@ reglas:
     descripcion: >-
       Hace mas de :compra_minutos minutos que una compra del marketplace esta en PENDIENTE_RETENCION: publicidad se cayo entre
       apartar el dinero y anotarlo. No tiene intentos, asi que ALR-09 no la cuenta.
+    cuenta_casos: true
     severidad: ALTA
     responsable_rol: TESORERIA
     escalamiento_rol: ADMIN_PLATAFORMA
@@ -395,6 +411,7 @@ reglas:
     descripcion: >-
       Hace mas de :pendiente_horas horas que un reverso autorizado quedo como restitucion pendiente: no se movio nada (AP-CU14-03).
       No se cobra solo ni afecta a la persona.
+    cuenta_casos: true
     severidad: ALTA
     responsable_rol: TESORERIA
     escalamiento_rol: ADMIN_PLATAFORMA

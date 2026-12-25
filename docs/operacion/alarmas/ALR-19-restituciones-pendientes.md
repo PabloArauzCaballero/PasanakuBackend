@@ -9,7 +9,7 @@ Escala a: `ADMIN_PLATAFORMA`. Los dos reciben el aviso en la campana del backoff
 
 ## Diagnóstico
 
-En el backoffice, Operación → Reversos, con el estado «Pendiente de restitución». Dice hace cuánto espera cada uno. Desde la base, sin importes:
+En el backoffice, Operación → Reversos, con el estado «Pendiente de restitución» (llega con #1041). Dice hace cuánto espera cada uno. Desde la base, sin importes:
 
 ```sql
 SELECT id, transaccion_original_id, tipo, ejecutada_en

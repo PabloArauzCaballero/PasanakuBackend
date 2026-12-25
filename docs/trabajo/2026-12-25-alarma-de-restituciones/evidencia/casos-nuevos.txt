@@ -1,0 +1,11 @@
+$ python3 -m unittest discover -s despliegue/alertas -p "test_*.py"
+test_invalido_un_rechazo_de_notificaciones_no_cuenta_como_entregado (test_avisos.CampanaHttpTest.test_invalido_un_rechazo_de_notificaciones_no_cuenta_como_entregado) ... ok
+test_correcto_con_medida_cuenta_lo_que_dice_el_detector (test_avisos.SinMedidaTest.test_correcto_con_medida_cuenta_lo_que_dice_el_detector) ... ok
+test_correcto_los_casos_que_se_suman_se_avisan_aunque_haya_otros_abiertos (test_avisos.VueltaTest.test_correcto_los_casos_que_se_suman_se_avisan_aunque_haya_otros_abiertos) ... [ALR-99] cola_de_prueba: DISPARADA (1)
+test_invalido_un_estado_guardado_antes_de_contar_casos_no_avisa_de_mas (test_avisos.VueltaTest.test_invalido_un_estado_guardado_antes_de_contar_casos_no_avisa_de_mas) ... [ALR-99] cola_de_prueba: DISPARADA (3)
+test_limite_cerrar_uno_y_que_aparezca_otro_es_un_caso_nuevo (test_avisos.VueltaTest.test_limite_cerrar_uno_y_que_aparezca_otro_es_un_caso_nuevo) ... [ALR-99] cola_de_prueba: DISPARADA (3)
+test_limite_la_que_no_cuenta_casos_no_avisa_porque_suba_el_numero (test_avisos.VueltaTest.test_limite_la_que_no_cuenta_casos_no_avisa_porque_suba_el_numero) ... [ALR-99] cola_de_prueba: DISPARADA (1)
+test_limite_muchos_casos_seguidos_salen_juntos_y_no_uno_por_minuto (test_avisos.VueltaTest.test_limite_muchos_casos_seguidos_salen_juntos_y_no_uno_por_minuto) ... [ALR-99] cola_de_prueba: DISPARADA (1)
+test_limite_un_caso_nuevo_con_la_campana_caida_se_reintenta_con_la_misma_clave_y_texto (test_avisos.VueltaTest.test_limite_un_caso_nuevo_con_la_campana_caida_se_reintenta_con_la_misma_clave_y_texto) ... [ALR-99] cola_de_prueba: DISPARADA (1)
+Ran 31 tests in 2.138s
+OK

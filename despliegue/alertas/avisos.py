@@ -10,6 +10,7 @@ Garantias:
   * un aviso por alarma y por rol: la clave de idempotencia sale de la regla y de cuando empezo; reintentar no duplica;
   * lo que no se pudo entregar se reintenta en la vuelta siguiente, y mientras tanto el contenedor NO figura sano;
   * una regla que no se pudo evaluar no se da por resuelta;
+  * si la regla cuenta casos (`cuenta_casos`), los que aparecen con la alarma ya encendida tambien se avisan;
   * ni el aviso ni el log llevan importes, nombres ni identificadores de personas.
 
 Limite declarado: si `identidad` o `notificaciones` estan caidos, la alarma no llega a la campana hasta que vuelvan. Lo unico
@@ -144,12 +145,32 @@ def textos(regla, actual, apto):
     mensaje = f"{regla['aviso']} Severidad: {regla['severidad'].lower()}. Procedimiento: {regla['id']}."
     if not apto:
         mensaje += " El límite que la dispara es provisorio."
+    if "son" in actual:
+        mensaje += f" Ahora son {actual['son']}."
+        if not actual["recordatorios"]:
+            return f"Hay casos nuevos: {nombre}", mensaje
     if actual["recordatorios"]:
         return f"Sigue sin resolverse: {nombre}", mensaje
     return f"{'Volvió' if actual['volvio'] else 'Alarma'}: {nombre}", mensaje
 
 
-def transicion(actual, conteo, limites, t):
+def casos_nuevos(a, conteo, limites, hace):
+    """Anota cuantos casos se conocen; `True` si hay que avisar que aparecieron mas.
+
+    Los que se cierran bajan lo conocido: cerrar uno y que aparezca otro tambien es un caso nuevo. Con un aviso cada
+    `casos_nuevos_minutos` como mucho: los que aparezcan mientras tanto salen juntos en el siguiente.
+    """
+    if not conteo:
+        return False
+    a["vistos"] = min(a.get("vistos", conteo), conteo)
+    if conteo == a["vistos"] or not set(a["para"]) <= set(a["avisados"]) \
+            or hace("ultimo") < datetime.timedelta(minutes=limites["casos_nuevos_minutos"]):
+        return False
+    a |= {"vistos": conteo, "son": conteo, "tandas": a.get("tandas", 0) + 1}
+    return True
+
+
+def transicion(actual, conteo, limites, t, cuenta_casos=False):
     """La nueva situacion de una alarma tras una lectura (`None`: no se pudo leer, no cuenta para ningun lado). Pura."""
     a = dict(actual or {"tipo": "en calma", "ventana": [], "ceros": 0})
     if conteo is not None:
@@ -160,6 +181,8 @@ def transicion(actual, conteo, limites, t):
         if a["ceros"] >= limites["calma_tras_reapertura" if a["volvio"] else "vueltas_en_calma"]:
             # Solo se avisa que se resolvio a quien supo que estaba disparada.
             return a | {"tipo": "resuelta", "resuelta_en": t.isoformat(), "ventana": [], "para": a["supieron"], "avisados": []}
+        if cuenta_casos and casos_nuevos(a, conteo, limites, hace):
+            return a | {"recordatorios": 0, "avisados": [], "ultimo": t.isoformat()}
         if (set(a["para"]) <= set(a["avisados"]) and a["recordatorios"] < limites["recordatorios_maximo"]
                 and hace("ultimo") >= datetime.timedelta(hours=limites["recordatorio_horas"])):
             return a | {"recordatorios": a["recordatorios"] + 1, "avisados": [], "ultimo": t.isoformat()}
@@ -167,7 +190,7 @@ def transicion(actual, conteo, limites, t):
     if conteo and sum(a["ventana"]) >= limites["vueltas_positivas"]:
         # Empieza de nuevo aunque quede una «resuelta» sin entregar: importa lo que pasa ahora.
         return {"tipo": "disparada", "desde": t.isoformat(), "ultimo": t.isoformat(), "ventana": a["ventana"], "ceros": 0,
-                "volvio": a["tipo"] == "resuelta", "recordatorios": 0, "avisados": [], "supieron": []}
+                "volvio": a["tipo"] == "resuelta", "recordatorios": 0, "avisados": [], "supieron": [], "vistos": conteo}
     if a["tipo"] == "resuelta" and hace("resuelta_en") >= datetime.timedelta(minutes=limites["reapertura_minutos"]) \
             and set(a["para"]) <= set(a["avisados"]):
         return {"tipo": "en calma", "ventana": a["ventana"], "ceros": a["ceros"]}
@@ -185,7 +208,7 @@ def vuelta(config, estado, contar, campana, ahora=ev.ahora, correo=False):
             problemas.append(f"{rid}: no se pudo evaluar ({str(e).splitlines()[0][:160]})")
             conteo = None
         antes = estado.get(rid)
-        actual = estado[rid] = transicion(antes, conteo, config["avisos"], ahora())
+        actual = estado[rid] = transicion(antes, conteo, config["avisos"], ahora(), regla.get("cuenta_casos", False))
         if actual["tipo"] == "en calma":
             continue
         if actual["tipo"] == "disparada":
@@ -197,10 +220,11 @@ def vuelta(config, estado, contar, campana, ahora=ev.ahora, correo=False):
         for rol in actual["para"]:
             if rol in actual["avisados"]:
                 continue
-            clave = uuid.uuid5(ESPACIO, "|".join((rid, actual["tipo"], actual["desde"], str(actual["recordatorios"]), rol)))
+            tanda = (f"tanda {actual['tandas']}",) if actual.get("tandas") else ()
+            clave = uuid.uuid5(ESPACIO, "|".join((rid, actual["tipo"], actual["desde"], str(actual["recordatorios"]), rol, *tanda)))
             try:
                 if rol == SUPERUSUARIOS:
-                    situacion = "RESUELTA" if actual["tipo"] == "resuelta" else "SIGUE" if actual["recordatorios"] else "DISPARADA"
+                    situacion = "RESUELTA" if actual["tipo"] == "resuelta" else "SIGUE" if actual["recordatorios"] or tanda else "DISPARADA"
                     campana.correo(rid, situacion, clave)
                 else:
                     campana.avisar(rol, titulo, mensaje, regla["enlace"], clave)
