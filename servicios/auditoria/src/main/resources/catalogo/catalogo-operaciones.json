@@ -21343,6 +21343,30 @@
         "http": null,
         "condicion": "MONEDAS_MEZCLADAS · el periodo tiene asientos en mas de una moneda: no se sella una suma",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU100-08",
+        "http": null,
+        "condicion": "SOLO_SERVICIO · de nucleo-financiero (totales del libro); este servicio no lo devuelve",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU100-09",
+        "http": null,
+        "condicion": "CIERRE_DESPLAZADO · R-CTB-17: otro cierre del mismo periodo se adelanto",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU100-10",
+        "http": null,
+        "condicion": "ASIENTOS_SIN_PERIODO · el libro tiene asientos que ningun periodo contiene: falta abrir uno",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU100-11",
+        "http": null,
+        "condicion": "PERIODO_SIN_TERMINAR · R-CTB-17: el mes se cierra despues de su ultimo dia",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -21533,7 +21557,7 @@
           "nombre": "estado",
           "tipo": "string",
           "requerido": true,
-          "validacion": "@NotNull / Requerido; Valores: ABIERTO, CERRADO",
+          "validacion": "@NotNull / Requerido; Valores: ABIERTO, EN_CIERRE, CERRADO",
           "descripcion": "Campo estado de la operación"
         },
         {
@@ -21606,7 +21630,7 @@
     "modulo": "erp",
     "cu": "CU-100",
     "proposito": "CU-100 · Cierra el mes contra su cuadre",
-    "explicacionNegocio": "Exige CONTABILIDAD_ERP_CERRAR. El cierre es irreversible.",
+    "explicacionNegocio": "Exige CONTABILIDAD_ERP_CERRAR. El cierre es irreversible y va despues del ultimo dia del mes\n(422 AP-CU100-11). Mientras se leen los totales del libro el periodo queda EN_CIERRE y no recibe\nasientos; si algo falla vuelve a ABIERTO.\n",
     "explicacionSistema": "Servicio `erp`; contrato `servicios/erp/src/main/resources/openapi/erp.yaml`, operación `cerrarPeriodoContable`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -21755,6 +21779,30 @@
         "http": null,
         "condicion": "MONEDAS_MEZCLADAS · el periodo tiene asientos en mas de una moneda: no se sella una suma",
         "siguiente": "FIN"
+      },
+      {
+        "codigo": "AP-CU100-08",
+        "http": null,
+        "condicion": "SOLO_SERVICIO · de nucleo-financiero (totales del libro); este servicio no lo devuelve",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU100-09",
+        "http": null,
+        "condicion": "CIERRE_DESPLAZADO · R-CTB-17: otro cierre del mismo periodo se adelanto",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU100-10",
+        "http": null,
+        "condicion": "ASIENTOS_SIN_PERIODO · el libro tiene asientos que ningun periodo contiene: falta abrir uno",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU100-11",
+        "http": null,
+        "condicion": "PERIODO_SIN_TERMINAR · R-CTB-17: el mes se cierra despues de su ultimo dia",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {

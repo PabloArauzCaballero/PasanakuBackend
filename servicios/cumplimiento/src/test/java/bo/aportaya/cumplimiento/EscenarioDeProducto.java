@@ -30,7 +30,7 @@ final class EscenarioDeProducto {
     }
 
     static UUID enBorrador(BaseDeCumplimiento base, ContextoSesion ctx, LocalDate hoy) {
-        BaseDeCumplimiento.dsl.execute("DELETE FROM catalogo.licencia_regulatoria");
+        BaseDeCumplimiento.dslFixtura.execute("DELETE FROM catalogo.licencia_regulatoria");
         BaseDeCumplimiento.fixtura.licencia("OTORGADA", "[\"RETIRO\"]", hoy.plusYears(2));
         return BaseDeCumplimiento.transaccion
                 .execute(t -> BaseDeCumplimiento.productoCU.evaluar(

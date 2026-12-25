@@ -30,8 +30,7 @@ class CU04ConcurrenciaTest extends BaseDeCU04 {
     @DisplayName(
             "Dadas 12 peticiones paralelas con clave errónea y tope 5 · Cuando terminan · Entonces hay exactamente un bloqueo, 5 fallidos que cuentan y el resto ve la cuenta bloqueada")
     void bloqueaTrasExactamenteElTope() throws Exception {
-        String telefono = "+5917"
-                + String.format("%07d", Math.floorMod(UUID.randomUUID().getLeastSignificantBits(), 10_000_000L));
+        String telefono = TelefonosDePrueba.unico();
         UUID usuario = participanteConCredencial(telefono);
         int peticiones = 12;
         ExecutorService pool = Executors.newFixedThreadPool(peticiones);

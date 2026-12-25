@@ -538,6 +538,8 @@ APPEND_ONLY = {
     "despliegue_registrado", "respaldo_registrado",
     "evento_reputacion", "registro_sellado", "bitacora_evento",
     "registro_acceso_datos", "movimiento_fondo", "abono_recuperacion",
+    # R-GAR-19 · el reverso que llego antes que su recargo es un hecho recibido: borrarlo o editarlo reabre el error.
+    "reverso_sin_recargo",
     "historial_estado_incumplimiento", "registro_incumplimiento",
     "asiento_contable", "movimiento_contable",
     "transaccion_billetera", "movimiento_billetera", "movimiento_custodia",
@@ -627,6 +629,9 @@ PARTICIONADAS = {
 # idempotente, igual que la evolucion del outbox (ADR-027). Solo se AMPLIA: ninguna
 # fila existente queda invalida.
 CK_AMPLIADOS = {
+    # 2026-12-25 · E14 (R-CTB-17): EN_CIERRE, el mes ya no recibe asientos mientras se leen sus totales. Sin esta
+    # entrada la base ya aplicada no lo acepta.
+    "periodo_contable": ["estado"],
     # 2026-12-10: dec6 L4 H1.S3.M2 — la diligencia de un PEP espera su segunda revision (cuatro ojos reales,
     # R-UIF-10): estado PENDIENTE_2DA. Sin esta entrada la base ya aplicada no lo acepta.
     "debida_diligencia": ["estado"],

@@ -34,7 +34,7 @@ abstract class BaseDeReglamentoAlIniciar extends BaseDeInicio {
     protected UUID grupoConVersion1() {
         UUID grupo = grupoAbierto(10, del1Al(8), Set.of());
         UUID v1 = UUID.randomUUID();
-        dsl.execute(
+        dslFixtura.execute(
                 """
                 INSERT INTO grupos.reglamento_grupo
                   (id, grupo_id, version, contenido, hash_contenido, clausulas_mora, clausulas_abandono,
@@ -47,7 +47,7 @@ abstract class BaseDeReglamentoAlIniciar extends BaseDeInicio {
                 sha256(TEXTO_V1),
                 organizador);
         for (UUID participante : participantesConCupo(grupo)) {
-            dsl.execute(
+            dslFixtura.execute(
                     """
                     INSERT INTO grupos.aceptacion_reglamento
                       (reglamento_id, participante_id, aceptado_en, hash_firmado, ip_origen)
@@ -61,7 +61,8 @@ abstract class BaseDeReglamentoAlIniciar extends BaseDeInicio {
     }
 
     protected List<UUID> participantesConCupo(UUID grupo) {
-        return dsl.fetch(
+        return dslFixtura
+                .fetch(
                         "SELECT participante_id FROM grupos.cupo WHERE grupo_id = ? AND estado = 'OCUPADO' ORDER BY numero",
                         grupo)
                 .getValues(0, UUID.class);
@@ -69,7 +70,8 @@ abstract class BaseDeReglamentoAlIniciar extends BaseDeInicio {
 
     /** El usuario que ocupa ese cupo, por numero. */
     protected UUID usuarioDelCupo(UUID grupo, int numero) {
-        return dsl.fetchOne(
+        return dslFixtura
+                .fetchOne(
                         """
                         SELECT p.usuario_id FROM grupos.cupo c JOIN grupos.participante p ON p.id = c.participante_id
                          WHERE c.grupo_id = ? AND c.numero = ?
@@ -101,7 +103,8 @@ abstract class BaseDeReglamentoAlIniciar extends BaseDeInicio {
     }
 
     protected String hashVigente(UUID grupo) {
-        return dsl.fetchOne(
+        return dslFixtura
+                .fetchOne(
                         "SELECT hash_contenido FROM grupos.reglamento_grupo WHERE grupo_id = ? ORDER BY version DESC LIMIT 1",
                         grupo)
                 .get(0, String.class);

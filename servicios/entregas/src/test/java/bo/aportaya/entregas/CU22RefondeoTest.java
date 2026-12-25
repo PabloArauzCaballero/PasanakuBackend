@@ -69,13 +69,14 @@ class CU22RefondeoTest extends BaseDeEntregas {
     }
 
     private String estado(UUID entregaId) {
-        return dsl.fetchValue("SELECT estado FROM entregas.entrega_fondo WHERE id = ?", entregaId)
+        return dslFixtura
+                .fetchValue("SELECT estado FROM entregas.entrega_fondo WHERE id = ?", entregaId)
                 .toString();
     }
 
     private BigDecimal confirmado(UUID entregaId) {
-        return (BigDecimal)
-                dsl.fetchValue("SELECT monto_confirmado FROM entregas.fondeo_entrega WHERE entrega_id = ?", entregaId);
+        return (BigDecimal) dslFixtura.fetchValue(
+                "SELECT monto_confirmado FROM entregas.fondeo_entrega WHERE entrega_id = ?", entregaId);
     }
 
     private int refondeos(UUID entregaId) {
@@ -118,13 +119,14 @@ class CU22RefondeoTest extends BaseDeEntregas {
         assertThat(confirmado(entregaId)).isEqualByComparingTo("6000.00");
         assertThat(estado(entregaId)).isEqualTo("PROGRAMADA");
         assertThat(refondeos(entregaId)).isEqualTo(1);
-        assertThat(dsl.fetchValue(
+        assertThat(dslFixtura.fetchValue(
                         """
                         SELECT ejecutado_por FROM entregas.historial_estado_entrega
                          WHERE entrega_id = ? AND estado_nuevo = 'PROGRAMADA'""",
                         entregaId))
                 .isEqualTo(tesoreria.usuarioId());
-        assertThat(dsl.fetchValue("SELECT fondeada_por FROM entregas.fondeo_entrega WHERE entrega_id = ?", entregaId))
+        assertThat(dslFixtura.fetchValue(
+                        "SELECT fondeada_por FROM entregas.fondeo_entrega WHERE entrega_id = ?", entregaId))
                 .isEqualTo(tesoreria.usuarioId());
     }
 

@@ -103,7 +103,8 @@ class GrupoPerfectoAlCerrarseElCicloResilienciaTest extends BaseDeTransparencia 
     private com.fasterxml.jackson.databind.JsonNode cargaDelEvento(UUID grupo) {
         try {
             return new com.fasterxml.jackson.databind.ObjectMapper()
-                    .readTree(dsl.fetchOne(
+                    .readTree(dslFixtura
+                            .fetchOne(
                                     "SELECT payload::text FROM transparencia.evento_dominio WHERE tipo = 'transparencia.grupo_perfecto_otorgado' AND payload->>'grupoId' = ?",
                                     grupo.toString())
                             .get(0, String.class));

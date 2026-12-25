@@ -180,9 +180,10 @@ $q$);
 -- 63 → 66 al sellar aceptacion_contrato, intento_validacion_token y envio_regulatorio (F1.L4.M24, R-AUD-16).
 -- 66 → 67 al sellar kyc.foto_expediente (F1.L4.M20).
 -- 67 → 69 al sellar auditoria.despliegue_registrado y auditoria.respaldo_registrado (L6, 2026-12-12).
-SELECT CASE WHEN count(*) = 69
-            THEN 'OK    · R-AUD-01 las 69 tablas append-only están selladas'
-            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 69 tablas selladas' END
+-- 69 → 70 al sellar garantia.reverso_sin_recargo (R-GAR-19, 2026-12-25).
+SELECT CASE WHEN count(*) = 70
+            THEN 'OK    · R-AUD-01 las 70 tablas append-only están selladas'
+            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 70 tablas selladas' END
   FROM pg_trigger tg
   JOIN pg_class c ON c.oid = tg.tgrelid
  WHERE NOT tg.tgisinternal AND tg.tgname LIKE '%append\_only'
@@ -426,6 +427,11 @@ SELECT pg_temp.debe_pasar('R-CTB-01 asiento sin período recibe el que le toca',
     END IF;
   END $d$
 $q$);
+-- R-CTB-17 · un período cerrado no cambia más, y ninguno se cierra sin pasar por EN_CIERRE
+SELECT pg_temp.debe_fallar('R-CTB-17 reabrir un período cerrado', $q$
+  UPDATE periodo_contable SET estado = 'ABIERTO' WHERE estado = 'CERRADO' $q$);
+SELECT pg_temp.debe_fallar('R-CTB-17 cerrar un período sin pasar por EN_CIERRE', $q$
+  UPDATE periodo_contable SET estado = 'CERRADO' WHERE estado = 'ABIERTO' $q$);
 
 -- R-CTB-02 · una cuenta sumarizadora no recibe movimientos
 SELECT pg_temp.debe_pasar('alta de cuenta contable sumarizadora', $q$

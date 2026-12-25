@@ -21,7 +21,7 @@ import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Consumidos;
 import bo.aportaya.plataforma.mensajeria.Outbox;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.util.UUID;
 import javax.sql.DataSource;
 import org.jooq.DSLContext;
@@ -29,7 +29,6 @@ import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -39,8 +38,12 @@ abstract class BaseDeErp {
     static DSLContext dsl;
     static DSLContext dslFixtura;
     static TransactionTemplate transaccion;
+    static TransactionTemplate transaccionDelDueno;
     static FixturaDeErp fixtura;
     protected static Consumidos consumidos;
+
+    /** Un mes se cierra despues de su ultimo dia (R-CTB-17), y los ejercicios de ensayo estan en el futuro. */
+    static final Reloj DESPUES_DE_TODO = Reloj.fijo(java.time.Instant.parse("9000-01-01T12:00:00Z"));
 
     static CU100AbrirCerrarPeriodo periodoCU;
     static CU101Presupuestar presupuestoCU;
@@ -54,11 +57,11 @@ abstract class BaseDeErp {
 
     @BeforeAll
     static void armar() {
-        var contenedor = BaseDePrueba.contenedor();
-        DataSource fuente = new DriverManagerDataSource(
-                contenedor.getJdbcUrl(), contenedor.getUsername(), contenedor.getPassword());
+        DataSource fuente = ComoElServicio.conRol("svc_erp");
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
-        dslFixtura = DSL.using(fuente, SQLDialect.POSTGRES);
+        DataSource dueno = ComoElServicio.dueno();
+        dslFixtura = DSL.using(new TransactionAwareDataSourceProxy(dueno), SQLDialect.POSTGRES);
+        transaccionDelDueno = new TransactionTemplate(new DataSourceTransactionManager(dueno));
         transaccion = new TransactionTemplate(new DataSourceTransactionManager(fuente));
         fixtura = new FixturaDeErp(dslFixtura);
         consumidos = new Consumidos("erp");
@@ -77,7 +80,7 @@ abstract class BaseDeErp {
         // (nucleo-financiero).
         libro = new LibroContableDeEnsayo(dslFixtura);
         periodoCU = new CU100AbrirCerrarPeriodo(
-                datos, periodos, libro, outbox, Reloj.delSistema(), transaccion.getTransactionManager());
+                datos, periodos, libro, outbox, DESPUES_DE_TODO, transaccion.getTransactionManager());
         presupuestoCU = new CU101Presupuestar(datos, presupuestos, outbox, Reloj.delSistema());
         terceroCU = new CU102AltaDeTercero(datos, compras, outbox);
         facturaCU = new CU103FacturaDeProveedor(datos, compras, periodos, presupuestos, outbox, Reloj.delSistema());
@@ -100,7 +103,7 @@ abstract class BaseDeErp {
     }
 
     protected int contar(String consulta, Object... parametros) {
-        return ((Number) dsl.fetchOne(consulta, parametros).get(0)).intValue();
+        return ((Number) dslFixtura.fetchOne(consulta, parametros).get(0)).intValue();
     }
 
     protected String raizDe(Throwable e) {
@@ -114,8 +117,8 @@ abstract class BaseDeErp {
     /** Devuelve el mensaje con que la BASE rechaza, o vacio si no rechazo. */
     protected String rechazaLaBase(String sql, Object... parametros) {
         try {
-            transaccion.execute(estado -> {
-                dsl.execute(sql, parametros);
+            transaccionDelDueno.execute(estado -> {
+                dslFixtura.execute(sql, parametros);
                 estado.setRollbackOnly();
                 return null;
             });

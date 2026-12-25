@@ -50,7 +50,7 @@ class CU02NivelKycTest {
     }
 
     private static String telefono() {
-        return "+591" + String.format("%08d", Math.abs(UUID.randomUUID().hashCode() % 100000000));
+        return TelefonosDePrueba.unico();
     }
 
     private ContextoSesion ctx(UUID usuario, String rol) {

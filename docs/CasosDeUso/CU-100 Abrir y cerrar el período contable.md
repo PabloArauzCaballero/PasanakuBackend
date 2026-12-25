@@ -24,15 +24,18 @@ normas: [Ley 393 (libros y conservación), Código de Comercio, NIIF]
 1. Existe un [[ejercicio_fiscal]] en estado `ABIERTO` que contiene el mes a cerrar.
 2. El [[periodo_contable]] a cerrar está en estado `ABIERTO` y es el más antiguo
    sin cerrar del ejercicio (no se puede cerrar marzo con febrero todavía abierto).
+3. El último día del período ya pasó, en America/La_Paz.
 
 ## Flujo principal
 
 1. Al crear un `ejercicio_fiscal`, el sistema genera sus doce [[periodo_contable]]
    en estado `ABIERTO`, uno por mes.
 2. Contabilidad solicita el cierre del período vigente.
-3. El sistema calcula `SUM(debe)` y `SUM(haber)` de todos los [[movimiento_contable]]
+3. El sistema toma el período: queda `EN_CIERRE`, con el identificador de este intento, y desde
+   ahí no recibe asientos (`R-CTB-17`). Recién entonces calcula `SUM(debe)` y `SUM(haber)` de todos los [[movimiento_contable]]
    cuyo `asiento_contable.periodo_contable_id` sea ese período.
-4. **En la misma transacción**: se crea [[cierre_periodo_contable]] con esos
+   Los totales los da el libro, por contrato y fuera de toda transacción.
+4. **En la misma transacción**, y solo si este intento sigue teniendo el período: se crea [[cierre_periodo_contable]] con esos
    totales, se marca `periodo_contable.estado = 'CERRADO'`, y se emite
    `evento_dominio`.
 5. Si el período cerrado era el último del ejercicio, `ejercicio_fiscal.estado`
@@ -44,6 +47,10 @@ normas: [Ley 393 (libros y conservación), Código de Comercio, NIIF]
 | :-: | --- | --- |
 | 3a | El cuadre da `total_debe ≠ total_haber` | El cierre se rechaza: significa que hay un asiento descuadrado, lo que `R-AUD-05` ya debería impedir; se trata como incidente, no como cierre válido |
 | 1a | Se intenta cerrar un período que no es el más antiguo abierto | Se rechaza: los períodos se cierran en orden estricto |
+| 2a | El período todavía no terminó | Se rechaza: puede tener operaciones de sus últimos días |
+| 3b | El libro no responde, no cuadra o tiene más de una moneda | El período vuelve a `ABIERTO` y no se sella nada |
+| 3c | El servicio se corta a la mitad | El período queda `EN_CIERRE`: no recibe asientos y se vuelve a pedir el cierre |
+| 4a | Otro cierre del mismo período se adelantó | Se rechaza: los totales leídos pueden estar vencidos |
 | — | Se intenta registrar un [[asiento_contable]] contra un período `CERRADO` | El modelo lo rechaza; la corrección va en el período siguiente, con glosa que referencia el período corregido |
 | — | Se intenta "reabrir" un período cerrado | No existe ese caso de uso: `cierre_periodo_contable` es append-only y el cierre es irreversible por diseño |
 
@@ -73,6 +80,12 @@ export const ErroresCU100 = {
   DESCUADRE_DETECTADO: 'AP-CU100-03',
   SIN_PERIODO_VIGENTE: 'AP-CU100-04',
   EJERCICIO_INEXISTENTE: 'AP-CU100-05',
+  LIBRO_NO_DISPONIBLE: 'AP-CU100-06',
+  MONEDAS_MEZCLADAS: 'AP-CU100-07',
+  SOLO_SERVICIO: 'AP-CU100-08',
+  CIERRE_DESPLAZADO: 'AP-CU100-09',
+  ASIENTOS_SIN_PERIODO: 'AP-CU100-10',
+  PERIODO_SIN_TERMINAR: 'AP-CU100-11',
 } as const
 ```
 
@@ -83,6 +96,12 @@ export const ErroresCU100 = {
 | `DESCUADRE_DETECTADO` | `total_debe ≠ total_haber` al momento de cerrar |
 | `SIN_PERIODO_VIGENTE` | Ningún período contiene la fecha de hoy (America/La_Paz): no se elige uno en su lugar |
 | `EJERCICIO_INEXISTENTE` | Se piden los períodos de un ejercicio que no existe |
+| `LIBRO_NO_DISPONIBLE` | El núcleo financiero no entregó los totales del período |
+| `MONEDAS_MEZCLADAS` | El período tiene asientos en más de una moneda |
+| `SOLO_SERVICIO` | Lo devuelve `nucleo-financiero`: los totales del libro solo los pide otro servicio |
+| `CIERRE_DESPLAZADO` | Otro cierre del mismo período se adelantó mientras se leían los totales |
+| `ASIENTOS_SIN_PERIODO` | El libro tiene asientos del ejercicio que ningún período contiene; el mes vuelve a `ABIERTO` |
+| `PERIODO_SIN_TERMINAR` | Todavía no pasó el último día del período |
 
 **Lecturas para elegir período (backoffice carril A).** `GET /erp/ejercicios`
 (`listarEjerciciosFiscales`) devuelve los ejercicios del más reciente al más antiguo, con sus
@@ -120,7 +139,7 @@ abierto los trae vacíos (no se suma el libro en vivo para listar).
 
 ## Restricciones aplicables
 
-`R-AUD-01` · `R-AUD-05` · `R-AUD-06` · `R-CTB-01` · `R-CTB-20`
+`R-AUD-01` · `R-AUD-05` · `R-AUD-06` · `R-CTB-01` · `R-CTB-17` · `R-CTB-20`
 
 El asiento automático no conoce el período: se lo pone la base por su fecha de Bolivia. Si ese mes ya cerró, va al
 primer período abierto. Los asientos que nacieron sin período se suman en el de su fecha, y no se cierra un mes
@@ -144,6 +163,14 @@ Entonces el sistema lo rechaza
 Dados dos períodos abiertos consecutivos del mismo ejercicio
 Cuando se intenta cerrar el segundo antes que el primero
 Entonces el sistema devuelve PERIODO_NO_ES_EL_MAS_ANTIGUO
+
+Dado un período que se está cerrando
+Cuando llega un asiento mientras se leen los totales
+Entonces la base lo rechaza y lo sellado es lo que tiene el libro
+
+Dado un período que todavía no terminó
+Cuando Contabilidad solicita el cierre
+Entonces el sistema devuelve PERIODO_SIN_TERMINAR y el período sigue abierto
 
 # Elegir el período (backoffice carril A)
 Dado un ejercicio abierto y el reloj en la noche del 31 de marzo en La Paz

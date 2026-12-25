@@ -28,7 +28,8 @@ class CU100RechazosTest extends BaseDeErp {
     }
 
     private UUID periodo(int mes) {
-        return dsl.fetchOne(
+        return dslFixtura
+                .fetchOne(
                         "SELECT id FROM erp.periodo_contable WHERE ejercicio_fiscal_id = ? AND mes = ?",
                         ejercicioId,
                         (short) mes)
@@ -90,24 +91,24 @@ class CU100RechazosTest extends BaseDeErp {
 
     @Test
     @DisplayName("rechaza por R-CTB-20")
-    void rechazaRCTB13() {
+    void rechazaRCTB20() {
         // Un ejercicio al que le falta enero, con un asiento de enero: cerrar febrero lo dejaria fuera de todo balance.
         UUID incompleto = UUID.randomUUID();
         UUID febrero = UUID.randomUUID();
         int otroAnio = anio + 5000;
-        dsl.execute(
+        dslFixtura.execute(
                 "INSERT INTO erp.ejercicio_fiscal (id, anio, fecha_inicio, fecha_fin, estado) VALUES (?, ?, make_date(?, 1, 1), make_date(?, 12, 31), 'ABIERTO')",
                 incompleto,
                 otroAnio,
                 otroAnio,
                 otroAnio);
-        dsl.execute(
+        dslFixtura.execute(
                 "INSERT INTO erp.periodo_contable (id, ejercicio_fiscal_id, mes, fecha_inicio, fecha_fin, estado) VALUES (?, ?, 2, make_date(?, 2, 1), make_date(?, 2, 28), 'ABIERTO')",
                 febrero,
                 incompleto,
                 otroAnio,
                 otroAnio);
-        dsl.execute(
+        dslFixtura.execute(
                 "INSERT INTO nucleo_financiero.asiento_contable (fecha, glosa, origen_tipo, origen_id, estado) VALUES (make_date(?, 1, 10), 'De enero', 'AJUSTE', gen_random_uuid(), 'BORRADOR')",
                 otroAnio);
         assertThat(rechazaLaBase("UPDATE erp.periodo_contable SET estado = 'CERRADO' WHERE id = ?", febrero))

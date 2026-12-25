@@ -169,7 +169,8 @@ class CU64Test extends BaseDeCU64 {
         UUID segundo = ejecutarConAcuerdo(escenario, acuerdo);
 
         assertThat(segundo).isEqualTo(primero);
-        assertThat(dsl.fetchOne("SELECT count(*) FROM grupos.traspaso_cupo WHERE cupo_id = ?", escenario.cupo())
+        assertThat(dslFixtura
+                        .fetchOne("SELECT count(*) FROM grupos.traspaso_cupo WHERE cupo_id = ?", escenario.cupo())
                         .get(0))
                 .isEqualTo(1L);
         assertThat(titularDelCupo(escenario.cupo())).isEqualTo(escenario.entrante());

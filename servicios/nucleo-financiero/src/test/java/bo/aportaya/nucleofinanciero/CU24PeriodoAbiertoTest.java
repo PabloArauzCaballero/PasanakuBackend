@@ -1,6 +1,7 @@
 package bo.aportaya.nucleofinanciero;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDelPeriodoRepositorio;
 import java.math.BigDecimal;
@@ -110,14 +111,36 @@ class CU24PeriodoAbiertoTest extends BaseDeCU24 {
         }
     }
 
+    private static String estadoDe(UUID periodo) {
+        return dsl.fetchOne("SELECT estado FROM erp.periodo_contable WHERE id = ?", periodo)
+                .get(0, String.class);
+    }
+
     private static UUID periodoDe(UUID asiento) {
         return dsl.fetchOne("SELECT periodo_contable_id FROM nucleo_financiero.asiento_contable WHERE id = ?", asiento)
                 .get(0, UUID.class);
     }
 
-    private static void cerrar(Connection c, UUID periodo) throws SQLException {
-        try (var ps = c.prepareStatement("UPDATE erp.periodo_contable SET estado = 'CERRADO' WHERE id = ?")) {
-            ps.setObject(1, periodo);
+    private static final String EN_CIERRE =
+            "UPDATE erp.periodo_contable SET estado = 'EN_CIERRE', cierre_en_curso = gen_random_uuid() WHERE id = ?";
+    private static final String CONSTANCIA =
+            "INSERT INTO erp.cierre_periodo_contable (periodo_contable_id, cerrado_en, cerrado_por, total_debe, total_haber) VALUES (?, ?, ?, 0, 0)";
+    private static final String CERRADO =
+            "UPDATE erp.periodo_contable SET estado = 'CERRADO', cierre_en_curso = NULL WHERE id = ?";
+
+    /** Los tres pasos que exige R-CTB-17: en cierre, constancia y cerrado. No confirma. */
+    private void cerrar(Connection c, UUID periodo, String cuando) throws SQLException {
+        UUID quien = new FixturaDeBilletera(dsl).usuario();
+        ejecutar(c, EN_CIERRE, periodo);
+        ejecutar(c, CONSTANCIA, periodo, OffsetDateTime.parse(cuando), quien);
+        ejecutar(c, CERRADO, periodo);
+    }
+
+    private static void ejecutar(Connection c, String sql, Object... parametros) throws SQLException {
+        try (var ps = c.prepareStatement(sql)) {
+            for (int i = 0; i < parametros.length; i++) {
+                ps.setObject(i + 1, parametros[i]);
+            }
             ps.execute();
         }
     }
@@ -139,7 +162,7 @@ class CU24PeriodoAbiertoTest extends BaseDeCU24 {
     void elMesCerradoNoRecibeNada() throws SQLException {
         UUID enero = periodo(1, "ABIERTO");
         asentarYConfirmar("01-10T12:00:00-04:00");
-        dsl.execute("UPDATE erp.periodo_contable SET estado = 'CERRADO' WHERE id = ?", enero);
+        sellar(enero, anio + "-02-05T10:00:00-04:00");
         periodo(2, "CERRADO");
         UUID marzo = periodo(3, "ABIERTO");
 
@@ -157,7 +180,8 @@ class CU24PeriodoAbiertoTest extends BaseDeCU24 {
         try (var c = conexion();
                 var st = c.createStatement()) {
             // Se deshace: los periodos abiertos de las demas pruebas no se tocan.
-            st.execute("UPDATE erp.periodo_contable SET estado = 'CERRADO' WHERE estado = 'ABIERTO'");
+            st.execute(
+                    "UPDATE erp.periodo_contable SET estado = 'EN_CIERRE', cierre_en_curso = gen_random_uuid() WHERE estado = 'ABIERTO'");
             UUID asiento = asentar(c, "06-15T12:00:00-04:00");
             try (var ps = c.prepareStatement(
                     "SELECT periodo_contable_id FROM nucleo_financiero.asiento_contable WHERE id = ?")) {
@@ -181,13 +205,11 @@ class CU24PeriodoAbiertoTest extends BaseDeCU24 {
         });
     }
 
-    private void sellar(UUID periodo, String cuando) {
-        dsl.execute("UPDATE erp.periodo_contable SET estado = 'CERRADO' WHERE id = ?", periodo);
-        dsl.execute(
-                "INSERT INTO erp.cierre_periodo_contable (periodo_contable_id, cerrado_en, cerrado_por, total_debe, total_haber) VALUES (?, ?::timestamptz, ?, 0, 0)",
-                periodo,
-                OffsetDateTime.parse(cuando),
-                new FixturaDeBilletera(dsl).usuario());
+    private void sellar(UUID periodo, String cuando) throws SQLException {
+        try (var c = conexion()) {
+            cerrar(c, periodo, cuando);
+            c.commit();
+        }
     }
 
     @Test
@@ -213,11 +235,12 @@ class CU24PeriodoAbiertoTest extends BaseDeCU24 {
     void noSeCierraConHuecos() throws SQLException {
         assertThat(asentarYConfirmar("01-10T12:00:00-04:00")).isNull();
         UUID febrero = periodo(2, "ABIERTO");
-        String cierre = "UPDATE erp.periodo_contable SET estado = 'CERRADO' WHERE id = ?";
+        String cuando = anio + "-03-05T10:00:00-04:00";
 
-        assertThat(rechazaLaBase(cierre, febrero)).contains("R-CTB-20");
+        assertThatThrownBy(() -> sellar(febrero, cuando)).hasMessageContaining("R-CTB-20");
         periodo(1, "ABIERTO");
-        assertThat(rechazaLaBase(cierre, febrero)).isEmpty();
+        sellar(febrero, cuando);
+        assertThat(estadoDe(febrero)).isEqualTo("CERRADO");
     }
 
     @Test
@@ -230,7 +253,7 @@ class CU24PeriodoAbiertoTest extends BaseDeCU24 {
             UUID asiento = asentar(plata, "01-31T23:00:00-04:00");
             var cerrando = CompletableFuture.runAsync(() -> {
                 try {
-                    cerrar(cierre, enero);
+                    cerrar(cierre, enero, anio + "-02-05T10:00:00-04:00");
                     cierre.commit();
                 } catch (SQLException e) {
                     throw new IllegalStateException(e);
@@ -250,7 +273,7 @@ class CU24PeriodoAbiertoTest extends BaseDeCU24 {
         UUID enero = periodo(1, "ABIERTO");
         UUID febrero = periodo(2, "ABIERTO");
         try (var cierre = conexion()) {
-            cerrar(cierre, enero);
+            cerrar(cierre, enero, anio + "-02-05T10:00:00-04:00");
             var asentando = CompletableFuture.supplyAsync(() -> {
                 try {
                     return asentarYConfirmar("01-31T23:00:00-04:00");

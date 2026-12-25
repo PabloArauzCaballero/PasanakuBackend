@@ -16,7 +16,7 @@ import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ConflictoDeEstado;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.util.UUID;
 import javax.sql.DataSource;
 import org.jooq.DSLContext;
@@ -27,7 +27,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -39,18 +38,18 @@ import org.springframework.transaction.support.TransactionTemplate;
 class CUEvidenciaInmutableTest {
 
     private static DSLContext dsl;
+    private static DSLContext dslFixtura;
     private static TransactionTemplate transaccion;
     private static AnotarFotoEnExpediente anotar;
 
     @BeforeAll
     static void armar() {
-        var contenedor = BaseDePrueba.contenedor();
-        DataSource fuente = new DriverManagerDataSource(
-                contenedor.getJdbcUrl(), contenedor.getUsername(), contenedor.getPassword());
+        DataSource fuente = ComoElServicio.conRol("svc_kyc");
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
+        dslFixtura = DSL.using(ComoElServicio.dueno(), SQLDialect.POSTGRES);
         transaccion = new TransactionTemplate(TransaccionesDePrueba.gestor(fuente));
         anotar = new AnotarFotoEnExpediente(new ExpedienteRepositorio(), new Datos(dsl));
-        ExpedientesDePrueba.usar(dsl);
+        ExpedientesDePrueba.usar(dslFixtura);
     }
 
     private static bo.aportaya.kyc.aplicacion.AperturaDelExpediente apertura() {
@@ -89,11 +88,13 @@ class CUEvidenciaInmutableTest {
     }
 
     private String selfieDe(UUID usuario) {
-        return (String) dsl.fetchValue("SELECT url_selfie FROM kyc.verificacion_kyc WHERE usuario_id = ?", usuario);
+        return (String)
+                dslFixtura.fetchValue("SELECT url_selfie FROM kyc.verificacion_kyc WHERE usuario_id = ?", usuario);
     }
 
     private String anversoDe(UUID usuario) {
-        return (String) dsl.fetchValue("SELECT url_anverso FROM kyc.documento_identidad WHERE usuario_id = ?", usuario);
+        return (String)
+                dslFixtura.fetchValue("SELECT url_anverso FROM kyc.documento_identidad WHERE usuario_id = ?", usuario);
     }
 
     @ParameterizedTest
@@ -121,7 +122,7 @@ class CUEvidenciaInmutableTest {
         subir(usuario, Cara.ANVERSO);
         String selfieAntes = selfieDe(usuario);
         String anversoAntes = anversoDe(usuario);
-        dsl.execute("UPDATE kyc.verificacion_kyc SET estado = ? WHERE usuario_id = ?", estado, usuario);
+        dslFixtura.execute("UPDATE kyc.verificacion_kyc SET estado = ? WHERE usuario_id = ?", estado, usuario);
 
         for (Cara cara : new Cara[] {Cara.SELFIE, Cara.PERFIL_IZQUIERDO, Cara.ANVERSO, Cara.REVERSO}) {
             assertThatThrownBy(() -> subir(usuario, cara))
@@ -136,7 +137,7 @@ class CUEvidenciaInmutableTest {
     }
 
     private long fotosDe(UUID usuario) {
-        return dsl.fetchCount(
+        return dslFixtura.fetchCount(
                 DSL.table(DSL.name("kyc", "foto_expediente")),
                 DSL.field(DSL.name("usuario_id"), UUID.class).eq(usuario));
     }
@@ -164,10 +165,10 @@ class CUEvidenciaInmutableTest {
         ExpedientesDePrueba.expediente(usuario, "EN_REVISION", true);
         subir(usuario, Cara.ANVERSO);
 
-        assertThatThrownBy(() -> dsl.execute(
+        assertThatThrownBy(() -> dslFixtura.execute(
                         "UPDATE kyc.foto_expediente SET clave_objeto = 'otra' WHERE usuario_id = ?", usuario))
                 .hasMessageContaining("append-only");
-        assertThatThrownBy(() -> dsl.execute("DELETE FROM kyc.foto_expediente WHERE usuario_id = ?", usuario))
+        assertThatThrownBy(() -> dslFixtura.execute("DELETE FROM kyc.foto_expediente WHERE usuario_id = ?", usuario))
                 .hasMessageContaining("append-only");
         assertThat(fotosDe(usuario)).isEqualTo(1);
     }
@@ -179,9 +180,9 @@ class CUEvidenciaInmutableTest {
         UUID usuario = ExpedientesDePrueba.usuario();
         UUID vieja = ExpedientesDePrueba.expediente(usuario, "EN_REVISION", true);
         subir(usuario, Cara.SELFIE);
-        String selfieVieja = (String) dsl.fetchValue(
+        String selfieVieja = (String) dslFixtura.fetchValue(
                 "SELECT clave_objeto FROM kyc.foto_expediente WHERE verificacion_id = ? AND cara = 'SELFIE'", vieja);
-        dsl.execute("UPDATE kyc.verificacion_kyc SET estado = 'RECHAZADA' WHERE id = ?", vieja);
+        dslFixtura.execute("UPDATE kyc.verificacion_kyc SET estado = 'RECHAZADA' WHERE id = ?", vieja);
         // Sigue rechazando fotos sobre la rechazada (409) hasta que se abra la nueva.
         assertThatThrownBy(() -> subir(usuario, Cara.SELFIE)).isInstanceOf(ConflictoDeEstado.class);
 
@@ -192,16 +193,16 @@ class CUEvidenciaInmutableTest {
 
         assertThat(nueva).isNotEqualTo(vieja);
         subir(usuario, Cara.SELFIE);
-        assertThat(dsl.fetchCount(
+        assertThat(dslFixtura.fetchCount(
                         DSL.table(DSL.name("kyc", "foto_expediente")),
                         DSL.field(DSL.name("verificacion_id"), UUID.class).eq(nueva)))
                 .isEqualTo(1);
         // La rechazada conserva su foto y su estado.
-        assertThat(dsl.fetchValue(
+        assertThat(dslFixtura.fetchValue(
                         "SELECT clave_objeto FROM kyc.foto_expediente WHERE verificacion_id = ? AND cara = 'SELFIE'",
                         vieja))
                 .isEqualTo(selfieVieja);
-        assertThat(dsl.fetchValue("SELECT estado FROM kyc.verificacion_kyc WHERE id = ?", vieja))
+        assertThat(dslFixtura.fetchValue("SELECT estado FROM kyc.verificacion_kyc WHERE id = ?", vieja))
                 .isEqualTo("RECHAZADA");
     }
 

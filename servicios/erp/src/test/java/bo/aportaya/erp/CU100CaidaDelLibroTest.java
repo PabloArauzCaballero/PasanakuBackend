@@ -10,7 +10,6 @@ import bo.aportaya.erp.infraestructura.PeriodoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
-import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import bo.aportaya.plataforma.pruebas.DependidoDeEnsayo;
 import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
@@ -48,14 +47,15 @@ class CU100CaidaDelLibroTest extends BaseDeErp {
                         new ConfiguracionDeCircuito(10, 50, Duration.ofSeconds(30), 3),
                         CredencialDeServicio.fija("token-de-servicio-erp")),
                 new Outbox("erp"),
-                Reloj.delSistema(),
+                DESPUES_DE_TODO,
                 transaccion.getTransactionManager());
     }
 
     private UUID enero(ContextoSesion ctx, int anio) {
         UUID ejercicio =
                 transaccion.execute(t -> periodoCU.abrirEjercicio(anio, ctx)).ejercicioId();
-        return dsl.fetchOne("SELECT id FROM erp.periodo_contable WHERE ejercicio_fiscal_id = ? AND mes = 1", ejercicio)
+        return dslFixtura
+                .fetchOne("SELECT id FROM erp.periodo_contable WHERE ejercicio_fiscal_id = ? AND mes = 1", ejercicio)
                 .get(0, UUID.class);
     }
 
