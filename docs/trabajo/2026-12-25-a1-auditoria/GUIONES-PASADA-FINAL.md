@@ -42,7 +42,7 @@ A1 ya tiene lógica HTTP verificada para varios; T2 tiene los suyos. «Nuevo» =
 | D11 · Libro y control de asientos | A1 | operación sin asiento (alarma), asiento tarde, rol Sistemas directo; 0/1/100k, CSV `=` | — | **nuevo** |
 | D12 · Inversiones | A1 | **cerrado al público**: solo probar que está CERRADO (no se puede invertir) y que lo que YA existía se puede ver y no se pierde | `ciclo`/lectura | **nuevo** (alcance recortado por la orquestadora) |
 | G4 · Reembolso de un aporte | **T2** (Dinero) | — | — | de T2 (conoce la 172); no es de A1 |
-| D13 · Extracto, bloqueo y cierre | A1 | bloquear durante retiro, cerrar con plata, extracto ajeno; sin movimientos/5000/parcial | — | **nuevo** (parcial en celdas-dev) |
+| D13 · Extracto, bloqueo y cierre | A1 | bloquear durante retiro, cerrar con plata, extracto ajeno; sin movimientos/5000/parcial | — | **VERIFIED (black-box), cuadre 0/0** (`d13_extracto`): el extracto se **niega a emitir sin cierre diario** (422 AP-CU15-01 PERIODO_SIN_CIERRES — la barrera "si no cuadra con el cierre, no se emite"); movimientos propios 200; **IDOR**: extracto y movimientos AJENOS (beto→cuenta de ana) rechazados (422 AP-CU15-03 / AP-CU13-01); **no se cierra** la billetera con grupo activo (422 AP-CU16-02 GRUPO_ACTIVO). **Citado a test** (necesitan rol/cron): extracto positivo que cuadra (correr cierre diario CU-51 con rol CONTABILIDAD → `CU15Test`); bloqueo/desbloqueo CU-17 y "bloqueo gana sobre retiro en proceso" (rol BLOQUEO_AUTORIDAD + retiro EN_PROCESO → `CU17Test`, `CU16CierreConDeudaTest`). |
 
 ## Orden propuesto por A1 (sujeto a lo que diga T2)
 
