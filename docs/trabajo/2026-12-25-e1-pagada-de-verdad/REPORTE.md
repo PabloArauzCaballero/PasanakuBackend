@@ -61,3 +61,18 @@ ninguna microtarea.
 
 ## Decisiones y ambigüedades
 - Para la puntualidad cuenta cuándo pagó la persona, no cuándo se debitó.
+
+## Unión sobre #978 y dev (2026-12-25)
+Evidencia: [evidencia/union-978.txt](./evidencia/union-978.txt). Cuatro servicios, 0 fallas. Esquema aplicado dos veces desde `dev` y desde `test`.
+
+**La app de hoy contra este servidor falla de forma segura.** Leído en el código de la app y cubierto por pruebas que ya existen; no se tocó ninguna:
+
+| Caso | Qué contesta el servidor | Qué hace la app de hoy | Prueba |
+|---|---|---|---|
+| Paga su cuota | 201, `estadoObligacion: PENDIENTE`, `estadoPago: EN_PROCESO` | «Aporte en proceso», sin festejo. Solo `PAGADO` dice que está pagado | app: `aporte_celebracion_test.dart` («pendiente, parcial, mora o vencida no celebran»); servidor: `CU21*` |
+| No conoce `estadoPago` | Campo opcional nuevo | Lo ignora (`disallowUnrecognizedKeys: false`) | código generado del cliente |
+| Vuelve a pagar mientras está en proceso | 422 AP-CU21-18, sin otro pago | Muestra el mensaje del servidor | servidor: `CU21*` |
+| Le alcanza para una sola de dos | 422 AP-CU21-19 en la segunda | Muestra el mensaje del servidor | servidor: `CU21*` |
+| El débito se rechaza después | La cuota sigue pendiente | No se entera sola: al volver a mirar, la ve pendiente | — |
+
+Lo que pierde la app de hoy: no avisa cuándo terminó de acreditarse, y su texto menciona a la pasarela aunque pagó con saldo. Lo resuelve la rama `-h4` de E2. No se ejecutó la app contra este servidor.
