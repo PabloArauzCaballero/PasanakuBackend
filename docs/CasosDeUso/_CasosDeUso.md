@@ -3,7 +3,7 @@ tags:
   - moc
   - caso-uso
 titulo: "Casos de uso — AportaYa"
-total_casos: 152
+total_casos: 153
 fecha: 2026-08-14
 ---
 
@@ -263,6 +263,7 @@ Norma (docs/Cumplimiento.md)  →  Caso de uso (esta carpeta)  →  Restricción
 | [[CU-196 Recuperar el autenticador sin abrir un atajo]] | Otra persona aprueba; el dueño puede frenarlo | Operador · Seguridad | OWASP MFA |
 | [[CU-197 Invitar operadores por correo y sembrar uno por rol]] | Invitación con estado, reenvío y siembra | Sistemas | ISO/IEC 27001 A.5.16 |
 | [[CU-215 Repartir lo que queda al terminar el grupo]] | Cada uno recibe lo que le falta, desde el libro | Sistema, Tesorería | ASFI Consumidor Financiero |
+| [[CU-245 Cerrar una restitución pendiente]] | Recuperada, acordada en pagos o asumida: dos personas, constancia y asiento | Tesorería · Contabilidad | ASFI riesgo operativo |
 
 ### Inversiones voluntarias
 

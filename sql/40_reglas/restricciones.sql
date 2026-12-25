@@ -4536,6 +4536,164 @@ CREATE TRIGGER tg_reverso_queda
   BEFORE INSERT OR UPDATE OF transaccion_original_id ON reverso_transaccion
   FOR EACH ROW EXECUTE FUNCTION nucleo_financiero.fn_bil_reverso_queda();
 
+-- R-BIL-58 y R-BIL-59 · cerrar una restitución: un reverso autorizado que no movió plata porque ya se había gastado (CU-245)
+--
+-- Lo que falta sale de los actos AUTORIZADOS y de nada más: lo recuperado y lo asumido lo bajan, una corrección lo vuelve a subir.
+-- Cero si el reverso sí movió plata. Es la única definición: la usan el servicio, los listados y la alarma.
+CREATE OR REPLACE FUNCTION nucleo_financiero.fn_bil_restitucion_pendiente(p_reverso UUID) RETURNS NUMERIC AS $$
+  SELECT CASE WHEN r.estado = 'EJECUTADO' AND r.transaccion_reverso_id IS NULL
+              THEN r.monto_reversado - COALESCE((
+                SELECT sum(CASE a.tipo WHEN 'CORRECCION' THEN -a.monto WHEN 'ACUERDO' THEN 0 ELSE a.monto END)
+                  FROM nucleo_financiero.acto_de_restitucion a
+                 WHERE a.reverso_transaccion_id = r.id AND a.estado = 'AUTORIZADO'), 0)
+              ELSE 0 END
+    FROM nucleo_financiero.reverso_transaccion r WHERE r.id = p_reverso
+$$ LANGUAGE sql STABLE SET search_path = pg_catalog, pg_temp;
+
+-- El acuerdo vigente va al día si lo pagado desde que se autorizó cubre las cuotas vencidas, con su tolerancia. Sin acuerdo: falso.
+CREATE OR REPLACE FUNCTION nucleo_financiero.fn_bil_acuerdo_al_dia(p_reverso UUID, p_hoy DATE) RETURNS BOOLEAN AS $$
+  SELECT COALESCE((
+    SELECT COALESCE((SELECT sum(c.monto) FROM nucleo_financiero.cuota_de_restitucion c
+                      WHERE c.acto_id = ac.id AND c.vence_en + ac.tolerancia_dias < p_hoy), 0)
+           <= ac.monto - nucleo_financiero.fn_bil_restitucion_pendiente(p_reverso)
+      FROM nucleo_financiero.acto_de_restitucion ac
+     WHERE ac.reverso_transaccion_id = p_reverso AND ac.tipo = 'ACUERDO' AND ac.estado = 'AUTORIZADO'
+       AND NOT EXISTS (SELECT 1 FROM nucleo_financiero.acto_de_restitucion x
+                        WHERE x.corrige_id = ac.id AND x.estado = 'AUTORIZADO')
+     ORDER BY ac.resuelto_en DESC LIMIT 1), FALSE)
+$$ LANGUAGE sql STABLE SET search_path = pg_catalog, pg_temp;
+
+ALTER TABLE acto_de_restitucion DROP CONSTRAINT IF EXISTS ck_acto_restitucion_monto;
+ALTER TABLE acto_de_restitucion DROP CONSTRAINT IF EXISTS ck_acto_restitucion_cuatro_ojos;
+ALTER TABLE acto_de_restitucion DROP CONSTRAINT IF EXISTS ck_acto_restitucion_fin;
+ALTER TABLE acto_de_restitucion DROP CONSTRAINT IF EXISTS ck_acto_restitucion_asiento;
+ALTER TABLE acto_de_restitucion DROP CONSTRAINT IF EXISTS ck_acto_restitucion_forma;
+ALTER TABLE acto_de_restitucion
+  ADD CONSTRAINT ck_acto_restitucion_monto CHECK (monto > 0),
+  ADD CONSTRAINT ck_acto_restitucion_cuatro_ojos CHECK (
+        estado <> 'AUTORIZADO' OR (resuelto_por IS NOT NULL AND resuelto_por <> solicitado_por)),
+  ADD CONSTRAINT ck_acto_restitucion_fin CHECK (
+        (estado = 'SOLICITADO') = (resuelto_en IS NULL)
+    AND (estado = 'RECHAZADO') = (motivo_rechazo IS NOT NULL)),
+  ADD CONSTRAINT ck_acto_restitucion_asiento CHECK (
+        (asiento_id IS NOT NULL) = (estado = 'AUTORIZADO' AND tipo IN ('RECUPERADA', 'PAGO', 'ASUMIDA'))
+     OR (tipo = 'CORRECCION' AND (estado = 'AUTORIZADO' OR asiento_id IS NULL))),
+  ADD CONSTRAINT ck_acto_restitucion_forma CHECK (
+        (tipo IN ('RECUPERADA', 'PAGO')) = (recibido_en IS NOT NULL)
+    AND (tipo = 'ACUERDO') = (tolerancia_dias IS NOT NULL)
+    AND (tipo = 'CORRECCION') = (corrige_id IS NOT NULL)
+    AND (tolerancia_dias IS NULL OR tolerancia_dias BETWEEN 0 AND 30));
+
+ALTER TABLE cuota_de_restitucion DROP CONSTRAINT IF EXISTS ck_cuota_restitucion_monto;
+ALTER TABLE cuota_de_restitucion
+  ADD CONSTRAINT ck_cuota_restitucion_monto CHECK (monto > 0 AND numero > 0);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_acto_restitucion_vivo
+  ON acto_de_restitucion (reverso_transaccion_id) WHERE estado = 'SOLICITADO';
+
+-- El candado va por el reverso: dos actos a la vez sobre la misma deuda se ven. SECURITY DEFINER de alcance mínimo, como R-BIL-46:
+-- compara personas y sumas sin depender de las políticas de fila de la sesión.
+CREATE OR REPLACE FUNCTION nucleo_financiero.fn_bil_acto_de_restitucion() RETURNS trigger AS $$
+DECLARE
+  v_reverso nucleo_financiero.reverso_transaccion%ROWTYPE;
+  v_corregido nucleo_financiero.acto_de_restitucion%ROWTYPE;
+  v_moneda TEXT;
+  v_falta NUMERIC;
+  v_persona UUID;
+BEGIN
+  PERFORM pg_advisory_xact_lock(hashtextextended('restitucion|' || NEW.reverso_transaccion_id, 0::bigint));
+  IF TG_OP = 'UPDATE' THEN
+    IF OLD.estado <> 'SOLICITADO' THEN
+      RAISE EXCEPTION 'R-BIL-58: un acto resuelto no se edita: se corrige con otro';
+    END IF;
+    IF (to_jsonb(NEW) - ARRAY['estado', 'resuelto_por', 'resuelto_en', 'motivo_rechazo', 'asiento_id'])
+       IS DISTINCT FROM (to_jsonb(OLD) - ARRAY['estado', 'resuelto_por', 'resuelto_en', 'motivo_rechazo', 'asiento_id']) THEN
+      RAISE EXCEPTION 'R-BIL-58: lo pedido no se edita: se rechaza y se pide de nuevo';
+    END IF;
+    IF NEW.estado = 'RECHAZADO' THEN
+      RETURN NEW;
+    END IF;
+  ELSIF NEW.estado <> 'SOLICITADO' THEN
+    RAISE EXCEPTION 'R-BIL-58: un acto nace pedido: lo autoriza otra persona';
+  END IF;
+
+  SELECT * INTO v_reverso FROM nucleo_financiero.reverso_transaccion WHERE id = NEW.reverso_transaccion_id;
+  FOREACH v_persona IN ARRAY array_remove(ARRAY[NEW.solicitado_por, NEW.resuelto_por], NULL) LOOP
+    IF v_persona = v_reverso.autorizada_por
+       OR EXISTS (SELECT 1 FROM nucleo_financiero.solicitud_reverso s
+                   WHERE s.reverso_transaccion_id = v_reverso.id AND s.solicitada_por = v_persona)
+       OR nucleo_financiero.fn_bil_tiene_billetera_en(v_reverso.transaccion_original_id, v_persona) THEN
+      RAISE EXCEPTION 'R-BIL-58: quien participo en el reverso % no cierra su restitucion', v_reverso.id;
+    END IF;
+  END LOOP;
+
+  SELECT trim(t.moneda) INTO v_moneda FROM nucleo_financiero.transaccion_billetera t WHERE t.id = v_reverso.transaccion_original_id;
+  IF trim(NEW.moneda) <> v_moneda THEN
+    RAISE EXCEPTION 'R-BIL-59: la restitucion no va en la moneda del reverso';
+  END IF;
+  v_falta := nucleo_financiero.fn_bil_restitucion_pendiente(v_reverso.id);
+  IF NEW.tipo = 'CORRECCION' THEN
+    SELECT * INTO v_corregido FROM nucleo_financiero.acto_de_restitucion WHERE id = NEW.corrige_id;
+    IF v_corregido.reverso_transaccion_id <> v_reverso.id OR v_corregido.estado <> 'AUTORIZADO'
+       OR v_corregido.tipo = 'CORRECCION' OR v_corregido.monto <> NEW.monto
+       OR EXISTS (SELECT 1 FROM nucleo_financiero.acto_de_restitucion x
+                   WHERE x.corrige_id = NEW.corrige_id AND x.id <> NEW.id AND x.estado <> 'RECHAZADO') THEN
+      RAISE EXCEPTION 'R-BIL-59: se corrige entero, una vez, un acto autorizado de la misma restitucion';
+    END IF;
+    IF NEW.estado = 'AUTORIZADO' AND (NEW.asiento_id IS NULL) <> (v_corregido.asiento_id IS NULL) THEN
+      RAISE EXCEPTION 'R-BIL-58: corregir lo que movio el libro lleva su contra-asiento';
+    END IF;
+  ELSIF NEW.monto > v_falta OR (NEW.tipo <> 'PAGO' AND NEW.monto <> v_falta) THEN
+    RAISE EXCEPTION 'R-BIL-59: el importe no coincide con lo que falta de la restitucion %', v_reverso.id;
+  END IF;
+  IF NEW.tipo IN ('RECUPERADA', 'PAGO') THEN
+    PERFORM pg_advisory_xact_lock(hashtextextended('restitucion-constancia|' || lower(btrim(NEW.comprobante)), 0::bigint));
+    IF EXISTS (SELECT 1 FROM nucleo_financiero.acto_de_restitucion a
+                WHERE a.id <> NEW.id AND a.tipo IN ('RECUPERADA', 'PAGO') AND a.estado <> 'RECHAZADO'
+                  AND lower(btrim(a.comprobante)) = lower(btrim(NEW.comprobante))
+                  AND NOT EXISTS (SELECT 1 FROM nucleo_financiero.acto_de_restitucion x
+                                   WHERE x.corrige_id = a.id AND x.estado = 'AUTORIZADO')) THEN
+      RAISE EXCEPTION 'R-BIL-59: esa constancia ya respalda otro pago';
+    END IF;
+  END IF;
+  IF NEW.tipo = 'ACUERDO' AND TG_OP = 'UPDATE' AND NEW.monto <> COALESCE((
+       SELECT sum(c.monto) FROM nucleo_financiero.cuota_de_restitucion c WHERE c.acto_id = NEW.id), 0) THEN
+    RAISE EXCEPTION 'R-BIL-59: las cuotas del acuerdo no suman lo que falta';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
+DROP TRIGGER IF EXISTS tg_acto_de_restitucion ON acto_de_restitucion;
+CREATE TRIGGER tg_acto_de_restitucion
+  BEFORE INSERT OR UPDATE ON acto_de_restitucion
+  FOR EACH ROW EXECUTE FUNCTION nucleo_financiero.fn_bil_acto_de_restitucion();
+
+-- Las cuotas se escriben con su acuerdo, antes de que alguien lo resuelva.
+CREATE OR REPLACE FUNCTION nucleo_financiero.fn_bil_cuota_de_restitucion() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP <> 'INSERT' OR NOT EXISTS (
+       SELECT 1 FROM nucleo_financiero.acto_de_restitucion a
+        WHERE a.id = NEW.acto_id AND a.tipo = 'ACUERDO' AND a.estado = 'SOLICITADO') THEN
+    RAISE EXCEPTION 'R-BIL-58: las cuotas de un acuerdo no se cambian: se pide otro';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+
+DROP TRIGGER IF EXISTS tg_cuota_de_restitucion ON cuota_de_restitucion;
+CREATE TRIGGER tg_cuota_de_restitucion
+  BEFORE INSERT OR UPDATE OR DELETE ON cuota_de_restitucion
+  FOR EACH ROW EXECUTE FUNCTION nucleo_financiero.fn_bil_cuota_de_restitucion();
+
+CREATE OR REPLACE FUNCTION nucleo_financiero.fn_bil_acto_no_se_borra() RETURNS trigger AS $$
+BEGIN
+  RAISE EXCEPTION 'R-BIL-58: un acto de restitucion no se borra';
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+
+DROP TRIGGER IF EXISTS tg_acto_de_restitucion_sin_borrado ON acto_de_restitucion;
+CREATE TRIGGER tg_acto_de_restitucion_sin_borrado
+  BEFORE DELETE ON acto_de_restitucion
+  FOR EACH ROW EXECUTE FUNCTION nucleo_financiero.fn_bil_acto_no_se_borra();
+
 -- R-BIL-52 · un solo cierre por grupo (CU-215)
 CREATE UNIQUE INDEX IF NOT EXISTS uq_cierre_de_grupo_grupo
   ON cierre_de_grupo (grupo_id);
@@ -6262,6 +6420,9 @@ RETURNS TABLE (cuantos BIGINT, desde TIMESTAMPTZ) AS $$
     FROM nucleo_financiero.reverso_transaccion r
    WHERE r.estado = 'EJECUTADO' AND r.transaccion_reverso_id IS NULL
      AND r.ejecutada_en < now() - make_interval(hours => p_horas)
+     AND nucleo_financiero.fn_bil_restitucion_pendiente(r.id) > 0
+     -- Un acuerdo que va al dia no pide nada; apenas se atrasa, vuelve. Un cierre pedido y sin autorizar sigue contando (CU-245).
+     AND NOT nucleo_financiero.fn_bil_acuerdo_al_dia(r.id, (now() AT TIME ZONE 'America/La_Paz')::date)
 $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
 
 -- ALR-41 · personas con la identidad aprobada y la cuenta todavia en revision. Solo cuantas y desde cuando: no dice quienes.

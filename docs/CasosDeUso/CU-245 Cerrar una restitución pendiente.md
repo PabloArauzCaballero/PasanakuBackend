@@ -1,0 +1,115 @@
+---
+tags:
+  - caso-uso
+  - modulo/10-billetera-custodia-y-dinero-electronico
+codigo: CU-245
+criticidad: alta
+actores: [Tesorería, Contabilidad]
+normas: [ASFI riesgo operativo, contabilidad]
+---
+
+# CU-245 — Cerrar una restitución pendiente
+
+> **Objetivo.** Que un reverso que no se pudo hacer porque la plata ya se había gastado no quede abierto para siempre: se recupera, se acuerda en pagos o lo asume la empresa. Lo deciden dos personas y queda en el libro.
+
+## Actores y disparador
+
+- **Actor principal:** una persona de Tesorería que pide el acto.
+- **Actor secundario:** otra persona de Tesorería que lo autoriza.
+- **Disparador:** un reverso autorizado que no movió plata ([[CU-14 Reversar una transacción]], `AP-CU14-03`).
+
+## Precondiciones
+
+1. El [[reverso_transaccion]] está `EJECUTADO` y sin transacción espejo.
+2. Contabilidad definió con qué cuentas se asienta. Mientras no, no se puede pedir ningún acto.
+
+## Flujo principal
+
+1. Una persona pide un acto, con su motivo y su constancia: `RECUPERADA` (volvió todo lo que faltaba), `ACUERDO` (vuelve en pagos, cada uno con su fecha e importe), `PAGO` (volvió una parte) o `ASUMIDA` (lo que falta es pérdida de la empresa).
+2. Otra persona lo autoriza, en otra petición y con su propio token. Ninguna de las dos pidió ni autorizó el reverso, ni tiene una billetera en la operación, propia, de su negocio o de su grupo (`R-BIL-58`).
+3. En una sola transacción se escribe el asiento y el acto queda `AUTORIZADO`. Un acuerdo no lleva asiento: todavía no volvió nada.
+4. Lo que falta se calcula siempre desde los actos autorizados.
+
+## Flujos alternativos
+
+| # | Situación | Resultado |
+| :-: | --- | --- |
+| 1a | Contabilidad no definió las cuentas de ese acto | `AP-CU245-05`; no se registra nada |
+| 1b | El importe es más de lo que falta, o las cuotas del acuerdo no lo suman | `AP-CU245-03` (`R-BIL-59`) |
+| 1c | Ya hay un acto esperando para ese reverso | `AP-CU245-02` |
+| 1d | Esa constancia ya respalda otro pago | `AP-CU245-06` |
+| 2a | Autoriza quien lo pidió, o alguien que participó en el reverso | `AP-CU245-04`; nada se escribe |
+| 2b | No corresponde | Lo rechaza otra persona, o lo retira quien lo pidió, con su motivo. Se puede pedir de nuevo |
+| 3a | Se autoriza dos veces | Hay un solo asiento; la segunda recibe `AP-CU245-02` |
+| 4a | El acuerdo se atrasa más que su tolerancia | Vuelve a contar en la alarma de Tesorería. Se pide otro acuerdo o se asume lo que falta |
+| — | Un acto autorizado estaba mal | No se deshace: se pide su `CORRECCION`, con las mismas dos personas, que escribe el contra-asiento y vuelve a subir lo que falta |
+
+## Postcondiciones
+
+- No se descontó ni se acreditó ninguna billetera: nunca se cobra solo del saldo de una persona.
+- Lo que falta está a la vista, con cada pago.
+
+## Contrato · `openapi/nucleo-financiero.yaml`
+
+`listarRestituciones`, `pedirActoDeRestitucion`, `autorizarActoDeRestitucion`, `rechazarActoDeRestitucion`.
+
+| Error | Cuándo se devuelve |
+| --- | --- |
+| `RESTITUCION_NO_ENCONTRADA` | `AP-CU245-01`: ese reverso no existe o no dejó nada pendiente |
+| `ACTO_NO_PENDIENTE` | `AP-CU245-02`: ya hay un acto esperando, o el que se quiere resolver ya se resolvió |
+| `IMPORTE_NO_COINCIDE` | `AP-CU245-03`: no coincide con lo que falta |
+| `NO_LO_DECIDE` | `AP-CU245-04`: lo pidió, o participó en el reverso |
+| `SIN_DEFINICION_CONTABLE` | `AP-CU245-05`: Contabilidad no definió la cuenta |
+| `CONSTANCIA_REPETIDA` | `AP-CU245-06`: ya respalda otro pago |
+| `PEDIDO_INVALIDO` | `AP-CU245-07`: falta un dato de ese tipo de acto, o la clave ya identifica otro pedido |
+
+Si una persona tiene parte en la operación se contesta como en el reverso: `AP-CU14-08`, y `AP-CU14-09` si no se pudo comprobar.
+
+## Descomposición atómica
+
+| Nivel | Pieza | Responsabilidad |
+| --- | --- | --- |
+| Molécula | `RestitucionesRepositorio` | Los actos, las cuotas y lo que falta |
+| Molécula | `AsientoDeRestitucion` | Con qué cuentas, si Contabilidad las definió |
+| Organismo | `CU245CerrarRestitucion` | Pedir, autorizar y rechazar |
+| Organismo | `ConsultarRestituciones` | El listado con sus actos, y su rastro |
+| Página | `RutasDeRestituciones` | Traduce y delega |
+
+## Eventos, trabajos y permisos
+
+| Emite | Dispara | Exige |
+| --- | --- | --- |
+| — | — | `TESORERIA_OPERAR` para pedir, autorizar y rechazar; para mirar, también `CONTABILIDAD_LIBRO_LEER` |
+
+## Interfaz
+
+- **Backoffice:** *Contabilidad → Restituciones*: cuánto falta, cada acto y qué se puede hacer.
+
+## Restricciones aplicables
+
+`R-BIL-58` · `R-BIL-59`
+
+## Evidencia que deja
+
+[[acto_de_restitucion]] · [[cuota_de_restitucion]] · [[asiento_contable]]
+
+## Criterios de aceptación
+
+```gherkin
+Dado un reverso que no se pudo hacer por falta de saldo
+Cuando una persona de Tesorería registra lo recuperado y otra lo autoriza
+Entonces queda un asiento que cuadra, no falta nada y ninguna billetera se movió
+
+Dado un acuerdo en dos pagos ya autorizado
+Cuando se autoriza el primer pago
+Entonces falta exactamente el resto y el acuerdo sigue al día
+
+Dado un reverso al que le falta una parte
+Cuando dos personas asumen lo que falta
+Entonces esa parte queda como pérdida y la restitución se cierra
+```
+
+## Decisiones pendientes
+
+- Las cuentas de lo recuperado y de la pérdida: Contabilidad.
+- Cómo cobra la persona a la que se le debía el reverso: Tesorería y Contabilidad. Este caso no le acredita nada.

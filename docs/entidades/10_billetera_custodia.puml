@@ -257,6 +257,32 @@ package "Libro de movimientos (append-only)" {
     + autorizar(otraPersona): ReversoTransaccion
   }
 
+  class ActoDeRestitucion {
+    - id: UUID
+    - reversoTransaccionId: UUID
+    - tipo: String <<RECUPERADA | ACUERDO | PAGO | ASUMIDA | CORRECCION>>
+    - monto: Decimal
+    - moneda: String
+    - motivo: String
+    - comprobante: String
+    - estado: String <<SOLICITADO | AUTORIZADO | RECHAZADO>>
+    - solicitadoPor: UUID
+    - resueltoPor: UUID
+    - asientoId: UUID
+    --
+    + autorizar(otraPersona): Asiento
+  }
+
+  class CuotaDeRestitucion {
+    - id: UUID
+    - actoId: UUID
+    - numero: Integer
+    - venceEn: Date
+    - monto: Decimal
+  }
+
+  ReversoTransaccion "1" o-- "0..*" ActoDeRestitucion
+  ActoDeRestitucion "1" *-- "0..*" CuotaDeRestitucion
   SolicitudReverso "1" o-- "0..1" ReversoTransaccion
   TransaccionBilletera "1" *-- "2..*" MovimientoBilletera
   TransaccionBilletera "1" o-- "0..*" RetencionSaldo
@@ -756,6 +782,37 @@ entity "solicitud_reverso" as solrev {
   resuelta_en : TIMESTAMPTZ <<NULL>>
   # rechazada_por : UUID <<FK, NULL>>
   motivo_rechazo : VARCHAR(300) <<NULL>>
+}
+
+entity "acto_de_restitucion" as actres {
+  * id : UUID <<PK>>
+  --
+  # reverso_transaccion_id : UUID <<FK, IDX>>
+  tipo : VARCHAR(12) <<CK: RECUPERADA | ACUERDO | PAGO | ASUMIDA | CORRECCION>>
+  monto : NUMERIC(16,2)
+  moneda : CHAR(3)
+  motivo : VARCHAR(300)
+  comprobante : VARCHAR(80)
+  recibido_en : DATE <<NULL>>
+  tolerancia_dias : SMALLINT <<NULL>>
+  # corrige_id : UUID <<FK, NULL, IDX>>
+  clave_idempotencia : VARCHAR(100) <<UQ>>
+  estado : VARCHAR(12) <<CK: SOLICITADO | AUTORIZADO | RECHAZADO>>
+  # solicitado_por : UUID <<FK>>
+  solicitado_en : TIMESTAMPTZ
+  # resuelto_por : UUID <<FK, NULL>>
+  resuelto_en : TIMESTAMPTZ <<NULL>>
+  motivo_rechazo : VARCHAR(300) <<NULL>>
+  # asiento_id : UUID <<FK, NULL>>
+}
+
+entity "cuota_de_restitucion" as cuores {
+  * id : UUID <<PK>>
+  --
+  # acto_id : UUID <<FK, UQ+numero>>
+  numero : SMALLINT
+  vence_en : DATE
+  monto : NUMERIC(16,2)
 }
 
 entity "instrumento_fondeo" as instr {

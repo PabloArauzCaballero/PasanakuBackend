@@ -9,6 +9,31 @@
 -- saltear si ya está— es lo que hace que un ON DELETE cambiado en el
 -- modelo quede corregido al reaplicar.
 
+ALTER TABLE nucleo_financiero.acto_de_restitucion DROP CONSTRAINT IF EXISTS fk_acto_de_restitucion_asiento_id;
+ALTER TABLE nucleo_financiero.acto_de_restitucion
+  ADD CONSTRAINT fk_acto_de_restitucion_asiento_id
+  FOREIGN KEY (asiento_id) REFERENCES nucleo_financiero.asiento_contable (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE nucleo_financiero.acto_de_restitucion DROP CONSTRAINT IF EXISTS fk_acto_de_restitucion_corrige_id;
+ALTER TABLE nucleo_financiero.acto_de_restitucion
+  ADD CONSTRAINT fk_acto_de_restitucion_corrige_id
+  FOREIGN KEY (corrige_id) REFERENCES nucleo_financiero.acto_de_restitucion (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE nucleo_financiero.acto_de_restitucion DROP CONSTRAINT IF EXISTS fk_acto_de_restitucion_resuelto_por;
+ALTER TABLE nucleo_financiero.acto_de_restitucion
+  ADD CONSTRAINT fk_acto_de_restitucion_resuelto_por
+  FOREIGN KEY (resuelto_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE nucleo_financiero.acto_de_restitucion DROP CONSTRAINT IF EXISTS fk_acto_de_restitucion_reverso_transaccion_id;
+ALTER TABLE nucleo_financiero.acto_de_restitucion
+  ADD CONSTRAINT fk_acto_de_restitucion_reverso_transaccion_id
+  FOREIGN KEY (reverso_transaccion_id) REFERENCES nucleo_financiero.reverso_transaccion (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
+ALTER TABLE nucleo_financiero.acto_de_restitucion DROP CONSTRAINT IF EXISTS fk_acto_de_restitucion_solicitado_por;
+ALTER TABLE nucleo_financiero.acto_de_restitucion
+  ADD CONSTRAINT fk_acto_de_restitucion_solicitado_por
+  FOREIGN KEY (solicitado_por) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE nucleo_financiero.bloqueo_saldo DROP CONSTRAINT IF EXISTS fk_bloqueo_saldo_cuenta_billetera_id;
 ALTER TABLE nucleo_financiero.bloqueo_saldo
   ADD CONSTRAINT fk_bloqueo_saldo_cuenta_billetera_id
@@ -83,6 +108,11 @@ ALTER TABLE nucleo_financiero.cuenta_billetera DROP CONSTRAINT IF EXISTS fk_cuen
 ALTER TABLE nucleo_financiero.cuenta_billetera
   ADD CONSTRAINT fk_cuenta_billetera_usuario_id
   FOREIGN KEY (usuario_id) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE nucleo_financiero.cuota_de_restitucion DROP CONSTRAINT IF EXISTS fk_cuota_de_restitucion_acto_id;
+ALTER TABLE nucleo_financiero.cuota_de_restitucion
+  ADD CONSTRAINT fk_cuota_de_restitucion_acto_id
+  FOREIGN KEY (acto_id) REFERENCES nucleo_financiero.acto_de_restitucion (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 ALTER TABLE nucleo_financiero.descuadre_custodia DROP CONSTRAINT IF EXISTS fk_descuadre_custodia_conciliacion_custodia_id;
 ALTER TABLE nucleo_financiero.descuadre_custodia

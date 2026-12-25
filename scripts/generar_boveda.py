@@ -116,6 +116,7 @@ OVERRIDES = {
     "transaccion_id": "transaccion_billetera",
     "transaccion_origen_id": "transaccion_billetera",
     "transaccion_original_id": "transaccion_billetera",
+    "corrige_id": "acto_de_restitucion", "acto_id": "acto_de_restitucion",
     "transaccion_reverso_id": "transaccion_billetera",
     "cuenta_billetera_origen_id": "cuenta_billetera",
     "cuenta_billetera_destino_id": "cuenta_billetera",

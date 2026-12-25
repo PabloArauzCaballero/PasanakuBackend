@@ -786,6 +786,13 @@ ALTER TABLE notificaciones.version_plantilla ALTER COLUMN revisada_en DROP NOT N
 ALTER TABLE notificaciones.version_plantilla ALTER COLUMN revisada_por DROP NOT NULL;
 ALTER TABLE notificaciones.version_plantilla ALTER COLUMN url_encabezado_media DROP NOT NULL;
 ALTER TABLE notificaciones.version_plantilla ALTER COLUMN vigente_hasta DROP NOT NULL;
+ALTER TABLE nucleo_financiero.acto_de_restitucion ALTER COLUMN asiento_id DROP NOT NULL;
+ALTER TABLE nucleo_financiero.acto_de_restitucion ALTER COLUMN corrige_id DROP NOT NULL;
+ALTER TABLE nucleo_financiero.acto_de_restitucion ALTER COLUMN motivo_rechazo DROP NOT NULL;
+ALTER TABLE nucleo_financiero.acto_de_restitucion ALTER COLUMN recibido_en DROP NOT NULL;
+ALTER TABLE nucleo_financiero.acto_de_restitucion ALTER COLUMN resuelto_en DROP NOT NULL;
+ALTER TABLE nucleo_financiero.acto_de_restitucion ALTER COLUMN resuelto_por DROP NOT NULL;
+ALTER TABLE nucleo_financiero.acto_de_restitucion ALTER COLUMN tolerancia_dias DROP NOT NULL;
 ALTER TABLE nucleo_financiero.asiento_contable ALTER COLUMN asiento_reversa_id DROP NOT NULL;
 ALTER TABLE nucleo_financiero.asiento_contable ALTER COLUMN grupo_id DROP NOT NULL;
 ALTER TABLE nucleo_financiero.asiento_contable ALTER COLUMN periodo_contable_id DROP NOT NULL;
