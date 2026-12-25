@@ -15,6 +15,7 @@ import bo.aportaya.publicidad.web.generado.modelo.EntradaRolDelSocio;
 import bo.aportaya.publicidad.web.generado.modelo.ListaDeMisSocios;
 import bo.aportaya.publicidad.web.generado.modelo.ListaDeUsuariosDelSocio;
 import bo.aportaya.publicidad.web.generado.modelo.PerfilDelPortal;
+import bo.aportaya.publicidad.web.generado.modelo.PermisosDeDinero;
 import bo.aportaya.publicidad.web.generado.modelo.Representacion;
 import bo.aportaya.publicidad.web.generado.modelo.UsuarioDelSocio;
 import java.util.UUID;
@@ -76,6 +77,14 @@ public class SociosController extends RutasDelExpedienteDeSocio {
         Traza.marcarCasoDeUso("CU-145", "reenviar");
         return ResponseEntity.ok(MapeoDeUsuarios.usuario(cu145.getObject()
                 .reenviar(socioId, representanteId, idempotencyKey.toString(), sesion.actual(), operador())));
+    }
+
+    @Override
+    @Permiso("SERVICIO_NUCLEO_FINANCIERO")
+    public ResponseEntity<PermisosDeDinero> consultarPermisosDeDinero(UUID socioId, UUID usuarioId) {
+        Traza.marcarCasoDeUso("CU-145", "permisos-de-dinero");
+        return ResponseEntity.ok(MapeoDeUsuarios.permisosDeDinero(
+                cu145.getObject().representacion(socioId, usuarioId, sesion.actual())));
     }
 
     @Override

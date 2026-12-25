@@ -10,6 +10,7 @@ import bo.aportaya.publicidad.web.generado.modelo.AccesoDeUsuario;
 import bo.aportaya.publicidad.web.generado.modelo.ListaDeMisSocios;
 import bo.aportaya.publicidad.web.generado.modelo.ListaDeUsuariosDelSocio;
 import bo.aportaya.publicidad.web.generado.modelo.PermisoDelSocio;
+import bo.aportaya.publicidad.web.generado.modelo.PermisosDeDinero;
 import bo.aportaya.publicidad.web.generado.modelo.PlantillaDeAcceso;
 import bo.aportaya.publicidad.web.generado.modelo.Representacion;
 import bo.aportaya.publicidad.web.generado.modelo.RolDelSocio;
@@ -75,16 +76,23 @@ public final class MapeoDeUsuarios {
                 .toList());
     }
 
-    public static Representacion representacion(CU145UsuariosDelSocio.Representacion r) {
-        return new Representacion(
-                        r.socioId(),
-                        r.usuarioId(),
-                        RolDelSocio.fromValue(r.rol()),
-                        Representacion.EstadoSocioEnum.fromValue(r.estadoSocio()))
-                .permisosDeDinero(r.permisosDeDinero().stream()
+    public static PermisosDeDinero permisosDeDinero(CU145UsuariosDelSocio.Representacion r) {
+        return new PermisosDeDinero(
+                r.socioId(),
+                r.usuarioId(),
+                r.permisosDeDinero().stream()
                         .sorted()
                         .map(p -> PermisoDelSocio.fromValue(p.name()))
-                        .toList());
+                        .toList(),
+                PermisosDeDinero.EstadoSocioEnum.fromValue(r.estadoSocio()));
+    }
+
+    public static Representacion representacion(CU145UsuariosDelSocio.Representacion r) {
+        return new Representacion(
+                r.socioId(),
+                r.usuarioId(),
+                RolDelSocio.fromValue(r.rol()),
+                Representacion.EstadoSocioEnum.fromValue(r.estadoSocio()));
     }
 
     /** {@code todas} nulo es «todas»: el valor por omision del contrato. */

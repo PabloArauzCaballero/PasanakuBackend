@@ -2730,6 +2730,26 @@ paths:
         '404': { description: No lo representa (o el socio no existe) }
         '403': { description: No es el servicio autorizado }
         '401': { description: Sin token }
+  /socios/interno/{socioId}/usuarios/{usuarioId}/permisos-de-dinero:
+    get:
+      operationId: consultarPermisosDeDinero       # CU-145 / CU-148 / CU-149 (E7, interna)
+      summary: "[CONTRATO · SOLO SERVICIO] Que puede hacer el usuario con el dinero del socio"
+      description: >-
+        Solo `SERVICIO_NUCLEO_FINANCIERO`. Reemplaza a `consultarRepresentacion` para autorizar por permiso: retirar y
+        cambiar la cuenta bancaria son dos permisos distintos. Mientras nucleo-financiero use la anterior, `rol` es ADMIN
+        solo para quien tiene los dos. Sin vinculo ACTIVO con rol → 404.
+      parameters:
+        - $ref: '#/components/parameters/SocioId'
+        - { name: usuarioId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Lo que puede
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PermisosDeDinero' }
+        '404': { description: No lo representa (o el socio no existe) }
+        '403': { description: No es el servicio autorizado }
+        '401': { description: Sin token }
 
 components:
   parameters:
@@ -4216,6 +4236,18 @@ components:
             sinLeer: { type: integer, minimum: 0 }
             promedioEstrellas: { type: [string, 'null'], pattern: '^[1-5]\.\d$' }
         ventasConfirmadas: { type: integer, minimum: 0, description: Cantidad de compras ENTREGA_CONFIRMADA o PAGADA; los importes salen de la billetera (CU-148) }
+    PermisosDeDinero:
+      type: object
+      additionalProperties: false
+      required: [socioId, usuarioId, permisos, estadoSocio]
+      properties:
+        socioId: { type: string, format: uuid }
+        usuarioId: { type: string, format: uuid }
+        permisos:
+          type: array
+          description: 'De BILLETERA_VER, BILLETERA_RETIRAR y CUENTA_BANCARIA_GESTIONAR, los que tiene. Vacio: no ve dinero'
+          items: { $ref: '#/components/schemas/PermisoDelSocio' }
+        estadoSocio: { type: string, enum: [POSTULADO, ACTIVO, SUSPENDIDO, DADO_DE_BAJA] }
     Representacion:
       type: object
       additionalProperties: false
@@ -4224,10 +4256,6 @@ components:
         socioId: { type: string, format: uuid }
         usuarioId: { type: string, format: uuid }
         rol: { $ref: '#/components/schemas/RolDelSocio' }
-        permisosDeDinero:
-          type: array
-          description: 'Lo que puede con la billetera del negocio: BILLETERA_VER, BILLETERA_RETIRAR, CUENTA_BANCARIA_GESTIONAR. Manda sobre `rol`, que solo es ADMIN con los tres'
-          items: { $ref: '#/components/schemas/PermisoDelSocio' }
         estadoSocio: { type: string, enum: [POSTULADO, ACTIVO, SUSPENDIDO, DADO_DE_BAJA] }
   responses:
     BilleteraNoDisponible:

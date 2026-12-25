@@ -1,4 +1,3 @@
-$ python3 recorrido/recorrido_nuevo.py <TMP del stack>   # servicios reales; datos sinteticos
 
 ### Alta completa de un negocio
 PASS  1 abrir el expediente -> 201 
@@ -21,13 +20,15 @@ PASS  5 la verifica otra persona -> 200
 PASS  5 control en listas (empresa, representante y beneficiarios) -> 200 
 PASS  5 no falta nada []
 PASS  6 quien cargo no aprueba -> 403 AP-CU143-06
+PASS  6 reemplazan un documento despues de que se miro -> 201 
+PASS  6 no se aprueba lo que ya no es lo mirado -> 409 AP-CU143-13
 PASS  6 paquete antes de aprobar -> 409 AP-CU175-04
 PASS  6 acceso antes de aprobar -> 409 AP-CU145-02
 PASS  6 aprueba otra persona -> 200 
 PASS  6 el paso siguiente es el paquete 
 
 ### Paquete con topes
-PASS  7 crear un paquete -> 201 E7_9914673
+PASS  7 crear un paquete -> 201 E7_172917
 PASS  7 habilitarlo -> 200 
 
 ### Accesos
@@ -118,6 +119,8 @@ PASS  5 la verifica otra persona -> 200
 PASS  5 control en listas (empresa, representante y beneficiarios) -> 200 
 PASS  5 no falta nada []
 PASS  6 quien cargo no aprueba -> 403 AP-CU143-06
+PASS  6 reemplazan un documento despues de que se miro -> 201 
+PASS  6 no se aprueba lo que ya no es lo mirado -> 409 AP-CU143-13
 PASS  6 paquete antes de aprobar -> 409 AP-CU175-04
 PASS  6 acceso antes de aprobar -> 409 AP-CU145-02
 PASS  6 aprueba otra persona -> 200 
@@ -130,4 +133,4 @@ PASS  13 administradora en A, no en B -> 403 AP-CU145-03
 PASS  13 revocarla de B -> 200 
 PASS  13 sigue en A con la misma sesion -> 200 
 
-118 de 118 PASS · fallas: ninguna
+122 de 122 PASS · fallas: ninguna
