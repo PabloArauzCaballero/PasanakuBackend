@@ -1,4 +1,4 @@
-> **AVANCE: 27 / 35 — 77,1 %.** Este reporte cubre el PR 1 (retiro, pago por QR y libro de asientos) y el PR 2 (confirmación por acto).
+> **AVANCE: 30 / 35 — 85,7 %.** Este reporte cubre el PR 1 (retiro, pago por QR y libro de asientos) y el PR 2 (confirmación por acto).
 
 # Reporte — E1: dinero en el servidor
 
@@ -19,6 +19,9 @@ Comando de cada fila: `./gradlew :servicios:<servicio>:<tarea> --tests '<clase>'
 | H5.S1 | Libro de asientos para operadores: por operación, fecha y cuenta, paginado, con rastro de lectura | `CU24LibroDeAsientos`, `LibroDeAsientosWeb` | PASS |
 | H6.S1.M1 | Regresión después de la revisión: `nucleo-financiero` 860 de integración, 161 unitarias, 179 web y 4 de barrido, sin fallas (`evidencia/regresion-3.txt`); `entregas` 265 de integración y 117 web; cobertura sobre el mínimo en los dos | `evidencia/regresion-*.txt` | PASS |
 | H4.S2.M1 a M5, M8 | Cada acto se confirma por separado: `PAGO_QR`, `TRANSFERENCIA` (también a un grupo) y `COMPRA`. Sin confirmación no se mueve ni se aparta saldo, y la de un acto no sirve para otro. Dos interruptores de convivencia, que en producción no se pueden apagar (`evidencia/regresion-4.txt`) | `CU04StepUpPorProposito`, `CU12TransferenciaConfirmada`, `CU13CompraConfirmada`, `CU12ConfirmacionCruzada`, `CU13ConvivenciaSinConfirmar`, `ArranqueSimulaciones` | PASS |
+| H4.S2.M9 | El pago por QR en el local no cobra comisión, y está escrito en la configuración (`QR_COMISION_EN_EL_LOCAL=CERO`). Con una tarifa cargada para la tienda, el negocio recibe el importe entero | `CU12PagoANegocioPorQr` | PASS |
+| H4.S2.M10 | Retiro y recarga se cotizan con los nombres del catálogo de `tarifas`. Antes, un precio cargado ahí no se cobraba y nadie se enteraba | `CU12ContraTarifasReal`, `CotizadorPorHttp` | PASS |
+| H4.S2.M11 | Una cuenta nueva espera 24 horas: a las 23:59 se rechaza, a las 24:00 se puede. El rechazo dice desde cuándo. Se carga entre dos personas (`docs/operacion/espera-de-cuenta-nueva.md`) | `CuentaEnEspera`, `CU11RetiroRechazado`, `EnfriamientoDeCuentasPorRegistro` | PASS |
 | Revisión de R1 y T2 | Los hallazgos de la tabla «Corregido en la revisión» | `CU11RetiroSimultaneo`, `CU12ClaveCompartida`, `CU12PactoTarifas`, `CU12ContraTarifasReal`, `CU24AsientosConRolReal` | PASS |
 
 ## A medias
@@ -29,12 +32,11 @@ Comando de cada fila: `./gradlew :servicios:<servicio>:<tarea> --tests '<clase>'
 - Dónde quedó: esta rama, compila.
 
 ### H6.S1.M3 — Entrega
-- Qué anda: los dos PR abiertos. Qué no anda: faltan los PR de H4.S2.M9 a M12, M6 y M7. Qué falta exactamente: lo que dice cada fila de Pendiente. Dónde quedó: M9 a M11 escritos y sin probar en `…-h6` (local); el resto, sin empezar.
+- Qué anda: los dos PR abiertos. Qué no anda: faltan los PR de H4.S2.M12, M6 y M7. Qué falta exactamente: lo que dice cada fila de Pendiente. Dónde quedó: M6 preparado; el resto, sin empezar.
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H4.S2.M9 a M11 | TODO | Nada externo: es el PR siguiente (comisión cero explícita del QR, nombres del catálogo de tarifas, 24 horas de espera) |
 | H4.S2.M12 | TODO | Nada externo: confirmar la cuota pagada con saldo (`aportes`) |
 | H4.S2.M6 | TODO | Que E2 y E3 estén en `dev` |
 | H4.S2.M7 | TODO | Que E7 se fusione |
@@ -115,7 +117,7 @@ Riesgo residual: en TEST los dos interruptores quedan apagados hasta que la app 
 ## Qué hay que configurar en TEST
 - `RETIRO_DESEMBOLSO_MODO=prueba` para poder terminar un retiro.
 - `QR_NEGOCIO_DE_PRUEBA_SOCIO=<id de un socio ACTIVO>` para el QR de prueba.
-- El parámetro `ENFRIAMIENTO_DE_CUENTA_DESTINO` de `tarifas` (en días, admite fracción): mientras no pase, la cuenta nueva no recibe retiros. **Hoy no tiene valor cargado: sin él la verificación de la cuenta responde 422 y nadie puede retirar** (lo halló T2). El usuario decidió 24 horas; cómo cargarlo se documenta en H4.S2.M11.
+- El parámetro `ENFRIAMIENTO_DE_CUENTA_DESTINO` de `tarifas` (en días, admite fracción): mientras no pase, la cuenta nueva no recibe retiros. **Hoy no tiene valor cargado: sin él la verificación de la cuenta responde 422 y nadie puede retirar** (lo halló T2). El usuario decidió 24 horas (valor `1`). Lo cargan dos personas: `docs/operacion/espera-de-cuenta-nueva.md`.
 - `TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR` y `COMPRA_EXIGIR_SEGUNDO_FACTOR`: van en `false` en el compose de TEST hasta que la app y publicidad confirmen.
 
 ## Desvíos del plan
@@ -135,7 +137,7 @@ Riesgo residual: en TEST los dos interruptores quedan apagados hasta que la app 
 | # | Qué | A quién |
 |---|---|---|
 | A1 | Cerrada por el usuario: una sola cuenta para cobrar y retirar | — |
-| A2 | Decidida por el usuario: el pago por QR en el local no cobra comisión. Hoy es cero porque no hay tarifa cargada; falta dejarlo explícito (H4.S2.M9) | — |
+| A2 | Decidida por el usuario: el pago por QR en el local no cobra comisión. Está escrito en la configuración (H4.S2.M9) | — |
 | A3 | El pago por QR consume el límite de transferencias: el catálogo no tiene uno propio | Cumplimiento |
 | A4 | Cerrada por el usuario: el pago por QR pide siempre segundo factor | — |
 | A5 | El costo del retiro va entero a ingresos; si lleva impuesto, hay que separar la línea | Contabilidad |
