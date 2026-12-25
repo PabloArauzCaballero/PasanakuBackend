@@ -186,6 +186,7 @@
 | H8.S1.M16 | El reintento de una compra pide exactamente lo mismo | mismos bytes, también desde otro proceso; un 409 no la cierra | `test --tests '*CuerpoDeLaRetencion*'` → verde | HECHO |
 | H8.S1.M17 | Volver a confirmar una compra hecha la devuelve | la original; con otro importe, producto o sucursal, 409 | `integrationTest --tests '*CompraPorHttpReal*'` → verde | HECHO |
 | H8.S1.M18 | Dos avisos de liberación a la vez durante la compra | el stock vuelve una vez | `--tests '*ComprasAMedias*'` → verde | HECHO |
+| H8.S1.M19 | Pacto de publicidad con núcleo por la compra, lado consumidor | las cinco llamadas, con la confirmación y sus rechazos | `./gradlew :servicios:publicidad:contractTest` → verde | HECHO |
 | H8.S1.M15 | La app móvil compila con el contrato 4.0.0 | análisis y pruebas de la app en verde con el renombre de E4 | `flutter analyze` y `yarn workspace @aportaya/movil test:suite` → verde | HECHO |
 
 ## H5 — Cierre

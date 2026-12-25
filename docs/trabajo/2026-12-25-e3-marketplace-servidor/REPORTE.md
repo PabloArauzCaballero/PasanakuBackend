@@ -1,6 +1,6 @@
 # Reporte — E3 · Marketplace: servidor y portal del proveedor
 
-> **AVANCE: 61 / 64 — 95,3 %.**
+> **AVANCE: 62 / 65 — 95,4 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e3-marketplace-servidor-20261225`
 - Peldaño de evidencia alcanzado: `TESTED`. El pago se probó contra un doble declarado de núcleo y el portal contra un
@@ -58,6 +58,7 @@
 | H8.S1.M16 | El reintento de una compra manda los mismos bytes; un 409 de núcleo ya no la cierra | `--tests '*CuerpoDeLaRetencion*'` | PASS en tres procesos distintos |
 | H8.S1.M17 | Volver a confirmar una compra ya hecha devuelve la compra | `--tests '*CompraPorHttpReal*'` | PASS; sin el arreglo, 409 AP-CU00-01 |
 | H8.S1.M18 | Dos avisos de liberación a la vez durante la compra devuelven el stock una vez | `--tests '*ComprasAMedias*'` | PASS |
+| H8.S1.M19 | Pacto de publicidad con núcleo por la compra y la cuenta del negocio, lado consumidor | `contractTest` | PASS, 17 interacciones; con la confirmación vacía fallan |
 | H5.S1.M1 | Regresión, barrido y verificadores | ver Evidencia | PASS |
 | H5.S1.M2 | Este reporte y el PR a `dev` | `gh api …/pulls` | PASS |
 
@@ -151,6 +152,7 @@ Riesgo residual: la imagen pública queda hasta una hora en cachés después de 
 - Inconsistencia posible: con núcleo caído, una compra confirmada o cancelada queda a medias hasta el próximo intento (de 1 a 30 minutos).
 
 ## No cubierto
+- El lado productor del pacto `publicidad-nucleo-financiero`: lo escribe E1. Tiene que estar antes de exigir la confirmación en TEST.
 - El recorrido completo con núcleo, Kafka, Kong y conversaciones reales a la vez, ni la traza que los cruza.
 - Los asientos y el cuadre contra el mayor de una compra confirmada con código.
 - El despliegue en TEST: no se accedió al servidor, por instrucción.
