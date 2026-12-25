@@ -173,3 +173,16 @@ la guía de TEST.
 - [ ] Contabilidad confirmó por escrito a qué cuenta del plan va cada una. **Sin esa confirmación, el pase a producción no empieza.** No se resuelve apagando el interruptor.
 - [ ] Contabilidad sabe que lo atrasado entra de golpe con la fecha de ese día, y no hay ningún cierre de mes en curso.
 - [ ] Después del corte, «entregas sin asiento» da `0`.
+
+## 14. Una credencial del almacén por servicio (condiciones 117 y 189)
+
+Con #1100. Cada servicio que guarda archivos (`kyc`, `identidad`, `conversaciones` y `publicidad`) entra con su propia cuenta, que solo alcanza lo suyo. El orden:
+
+- [ ] **En paralelo:** `cuentas-del-almacen.sh crear` y `comprobar`, que tiene que decir `SEGUIR`. No corta nada: los servicios siguen con la credencial común.
+- [ ] Cargar las ocho variables en Coolify y borrar el archivo con `shred -u`.
+- [ ] **De a uno:** redesplegar un servicio, guardar y abrir un archivo de prueba, y recién entonces el siguiente. Si uno falla, vuelve solo ese a la versión anterior, que usa la común.
+- [ ] **Al final:** con los cuatro cambiados, cambiar la clave de la credencial común. Es la cuenta principal del almacén: queda solo para su contenedor y para administrarlo. Desde ahí ya no se puede volver a la versión anterior sin cargarla de nuevo.
+- [ ] Volver a correr `comprobar`, y abrir un archivo de cada servicio.
+- [ ] Si otro servicio empieza a guardar archivos, primero se suma su carpeta y su cuenta en el guion y en `CuentaDelAlmacen`.
+
+Falta ensayar el cambio de a uno y el cambio de clave: está probado que cada cuenta alcanza solo lo suyo, no el paso de una a otra.
