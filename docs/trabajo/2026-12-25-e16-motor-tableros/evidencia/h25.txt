@@ -1,0 +1,12 @@
+-h25, 47c6754f7, sobre -h24 (924aa0e1a). 2026-12-25.
+
+Marca «Dato operativo, no contable.»: DINERO_EN_MORA, TASA_MORA, PENDIENTES_COBRADOS_PROPIO, PENDIENTES_COBRADOS_RECUPERADO,
+IMPAGOS_CUBIERTOS, RECUPERACION_CUBIERTO, COBERTURA_FONDO, SALDO_INVERTIDO y VOLUMEN_COMPROMETIDO.
+fuera-del-libro.spec.ts la compara con la fuente que declara cada definición (infra/seeders/minimos/23-indicadores-tableros.json).
+
+compartir-tablero.spec.ts: falla con el código anterior (misma clave para dos tableros), pasa con el nuevo.
+PactoPeriodoAbiertoTest: un usuarioId mal formado ya no rechaza el evento; el período tiene sus cuotas.
+
+:servicios:aportes:check + integrationTest                 719 pruebas, 0 fallas
+apps/backoffice yarn typecheck / lint / test:front         TODO OK · 1990 pruebas, 0 fallas
+playwright tableros-por-rol + tableros-propios             24 de 24, sin reintentos; capturas miradas

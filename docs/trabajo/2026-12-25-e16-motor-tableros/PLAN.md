@@ -103,6 +103,7 @@
 | H1.S3.M17 | La deuda del moroso solo explica lo que le falta al fondo (P2 de R1), `-h16` | Sin plata en el fondo, se deben 700 y hay 600: faltan 100 | `:servicios:nucleo-financiero:integrationTest --tests '*CUIndicadoresDeCustodia*'` → `evidencia/h16.txt` | HECHO |
 | H1.S3.M18 | Una cobertura dice 1 solo si alcanza justo (P2 de R6), y la prueba de lo retenido (P3 de R1), `-h17` | Con un centavo de menos dice 0,9999, y con uno de más 1,0001 | `:plataforma:comun-dominio:test` y `:servicios:nucleo-financiero:integrationTest` → 114 y 766, 0 fallas | HECHO |
 | H1.S3.M15 | Los desgloses se ocultan con su total (sale de M5: hoy no hay ninguno, se escribe con el primero) | Con una sola parte oculta, también se oculta el total o la parte siguiente | prueba de integración | TODO |
+| H1.S3.M19 | La tarjeta dice cuándo un importe no sale del libro contable (`-h25`, pedido de la orquestadora) | Llevan la marca exactamente los importes cuya definición declara otra fuente, y ninguno del libro | `fuera-del-libro.spec.ts` y `tableros-por-rol.spec.ts` → `evidencia/h25.txt` | HECHO |
 | H1.S3.M6 | La pantalla dice desde qué período hay datos (`-h9`) | La fecha es la del primer valor que ESE cargo puede ver | `:servicios:auditoria:integrationTest --tests '*CUOcultamiento*'` y prueba de la pantalla | HECHO |
 
 ## H2 — Armador
@@ -118,6 +119,7 @@
 | H2.S1.M3 | Pantalla del armador (`-h19`) | Se arma un tablero solo con el teclado | `npx playwright test e2e/tableros-propios.e2e.ts`, y capturas en tres anchos y dos temas → `evidencia/h19.txt` | HECHO |
 | H2.S1.M6 | La jefatura del área toma un tablero sin dueña (`-h19`, pedido de la orquestadora) | Pasa a ser suyo, sigue compartido y la bitácora guarda a las dos personas | `:servicios:auditoria:integrationTest --tests '*CU241*'` y `TablerosWebTest` → `evidencia/h19.txt` | HECHO |
 | H2.S1.M7 | Copia para un área sin las tarjetas que no ve (`-h21`, pedido de la orquestadora) | La copia trae solo lo que esa área ve y no se comparte sola | `armado.spec.ts`, `pantallas.spec.ts` y `tableros-propios.e2e.ts` → `evidencia/h20-h21.txt` | HECHO |
+| H2.S1.M9 | Copiar dos tableros de igual versión desde el mismo cajón no se pisa (P3 de R5, `-h25`) | Dos tableros usan dos claves; repetir el mismo, la misma | `compartir-tablero.spec.ts` → `evidencia/h25.txt` | HECHO |
 | H2.S1.M8 | Pasada visual de las pantallas de tableros (`-h23`, pedido de la orquestadora) | Lo que no cierra se ve primero, y todo vacío o error ofrece el paso siguiente | `tableros-por-rol.e2e.ts`, `tableros-propios.e2e.ts` y capturas en 360, 768 y 1280 → `evidencia/h23.txt` | HECHO |
 | H2.S1.M4 | Metas fijadas antes del período | Una meta para un período empezado se rechaza | prueba de API | TODO |
 | H2.S1.M5 | Avisos de umbral | Dos cruces el mismo día dan un aviso | prueba de integración | TODO |
