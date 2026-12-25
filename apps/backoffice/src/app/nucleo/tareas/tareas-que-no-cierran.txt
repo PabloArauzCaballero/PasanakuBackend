@@ -1,0 +1,123 @@
+# Tareas del personal que hoy no se terminan desde el backoffice. La lee `tareas-por-rol.spec.ts`; solo se achica:
+# al resolver una se borra su línea, y una nueva hace fallar la prueba. No es una autorización: es deuda con nombre.
+
+# Nadie puede terminarla: quien tiene el permiso no abre la pantalla, o ningún rol tiene el permiso.
+nadie GET /publicidad/campanas
+nadie POST /erp/facturas-de-proveedor/{facturaId}/pagos
+nadie POST /publicidad/campanas
+
+# El rol tiene el permiso y la pantalla que hace la tarea no se le abre.
+rol ANALISTA_CUMPLIMIENTO POST /identidad/participantes/{usuarioId}/revelaciones
+rol AUDITOR_READONLY POST /reportes/{definicionId}/ejecuciones
+rol COMPLIANCE_ANALYST POST /identidad/participantes/{usuarioId}/revelaciones
+rol COMPLIANCE_MANAGER POST /reportes/{definicionId}/ejecuciones
+rol CONTABILIDAD POST /reportes/{definicionId}/ejecuciones
+rol FINANCE_MANAGER POST /reportes/{definicionId}/ejecuciones
+rol FRAUD_ANALYST POST /reportes/{definicionId}/ejecuciones
+rol INTERNAL_IDENTITY_ADMIN POST /reportes/{definicionId}/ejecuciones
+rol INTERNAL_IDENTITY_ADMIN POST /usuarios-internos/nombres
+rol PUNTO_RECLAMO POST /identidad/participantes/{usuarioId}/revelaciones
+rol RESPONSABLE_SEGURIDAD POST /reportes/{definicionId}/ejecuciones
+rol RISK_ANALYST POST /identidad/participantes/{usuarioId}/revelaciones
+rol RISK_MANAGER POST /reportes/{definicionId}/ejecuciones
+rol SUPERVISOR_CUMPLIMIENTO POST /reportes/{definicionId}/ejecuciones
+rol SUPER_ADMIN PATCH /auditoria/catalogos/{codigo}/elementos/{id}
+rol SUPER_ADMIN POST /auditoria/catalogos/{codigo}/elementos
+rol SUPER_ADMIN POST /auditoria/catalogos/{codigo}/elementos/{id}/baja
+rol SUPER_ADMIN POST /plataforma/incidentes
+rol SUPER_ADMIN POST /plataforma/incidentes/{incidenteId}/etapa
+rol SUPER_ADMIN PUT /auditoria/catalogos/{codigo}/elementos/{id}
+rol SYSTEMS_ADMIN POST /plataforma/incidentes
+rol SYSTEMS_ADMIN POST /plataforma/incidentes/{incidenteId}/etapa
+rol SYSTEMS_ADMIN POST /reportes/{definicionId}/ejecuciones
+rol TESORERIA POST /reportes/{definicionId}/ejecuciones
+
+# La pantalla se le abre y el servidor le niega algo que ella pide (a veces, solo al tocar un botón).
+lectura / GET /indicadores/catalogo-de-datos · ANALISTA_CUMPLIMIENTO APROBADOR_PUBLICIDAD COLLECTIONS_AGENT COLLECTIONS_MANAGER COMERCIAL COMPLIANCE_ANALYST MERCHANT_OPERATIONS MODERADOR_CONTENIDO OPERADOR_PUBLICIDAD OPERATIONS_ANALYST OPERATIONS_MANAGER PUNTO_RECLAMO RISK_ANALYST SOPORTE SUPPORT_AGENT
+lectura / GET /notificaciones/avisos-internos · ANALISTA_CUMPLIMIENTO APROBADOR_PUBLICIDAD COLLECTIONS_AGENT COLLECTIONS_MANAGER COMERCIAL COMPLIANCE_ANALYST DATA_GOVERNANCE_MANAGER DATA_QUALITY_ANALYST EXECUTIVE_READONLY MERCHANT_OPERATIONS MODERADOR_CONTENIDO OPERADOR_PUBLICIDAD OPERATIONS_ANALYST OPERATIONS_MANAGER PUNTO_RECLAMO QA_ENGINEER RISK_ANALYST SOPORTE SUPPORT_AGENT
+lectura /configuracion/parametros-financieros GET /grupos/backoffice · COMERCIAL
+lectura /cumplimiento/casos/:casoId GET /cumplimiento/casos/{casoId} · ADMIN_PLATAFORMA AUDITOR_INTERNO RESPONSABLE_RIESGOS RESPONSABLE_SEGURIDAD RISK_MANAGER SOPORTE SUPERVISOR_CUMPLIMIENTO SUPER_ADMIN SUPPORT_AGENT
+lectura /cumplimiento/uif/requerimientos GET /uif/requerimientos/{requerimientoId}/respuesta · ADMIN_PLATAFORMA AUDITOR_INTERNO FRAUD_ANALYST RESPONSABLE_RIESGOS RESPONSABLE_SEGURIDAD RISK_MANAGER SUPERVISOR_CUMPLIMIENTO SUPER_ADMIN
+lectura /grupos/:grupoId GET /qr/simulador/grupos/{grupoId}/pagos · AUDITOR_INTERNO AUDITOR_READONLY COMPLIANCE_MANAGER CONTABILIDAD FINANCE_MANAGER FRAUD_ANALYST INTERNAL_IDENTITY_ADMIN OFICIAL_CUMPLIMIENTO RESPONSABLE_RIESGOS RESPONSABLE_SEGURIDAD RISK_MANAGER SUPERVISOR_CUMPLIMIENTO SUPER_ADMIN SYSTEMS_ADMIN TESORERIA
+lectura /operacion/estado GET /indicadores/operacion/servicios · ANALISTA_CUMPLIMIENTO COLLECTIONS_AGENT COLLECTIONS_MANAGER COMPLIANCE_ANALYST OPERATIONS_ANALYST OPERATIONS_MANAGER PUNTO_RECLAMO SOPORTE SUPPORT_AGENT
+lectura /operacion/pagos-simulados GET /grupos/backoffice · ANALISTA_CUMPLIMIENTO COLLECTIONS_AGENT COLLECTIONS_MANAGER COMPLIANCE_ANALYST OPERATIONS_ANALYST OPERATIONS_MANAGER PUNTO_RECLAMO SOPORTE SUPPORT_AGENT
+lectura /operacion/pagos-simulados GET /qr/simulador/grupos/{grupoId}/pagos · ANALISTA_CUMPLIMIENTO AUDITOR_INTERNO AUDITOR_READONLY COLLECTIONS_AGENT COLLECTIONS_MANAGER COMPLIANCE_ANALYST COMPLIANCE_MANAGER CONTABILIDAD FINANCE_MANAGER OFICIAL_CUMPLIMIENTO OPERATIONS_ANALYST OPERATIONS_MANAGER PUNTO_RECLAMO RESPONSABLE_RIESGOS RISK_MANAGER SOPORTE SUPER_ADMIN SUPPORT_AGENT TESORERIA
+lectura /operacion/reclamos GET /reclamos/{reclamoId} · ADMIN_PLATAFORMA COLLECTIONS_AGENT COLLECTIONS_MANAGER COMPLIANCE_MANAGER OFICIAL_CUMPLIMIENTO SUPER_ADMIN
+lectura /publicidad/campanas GET /publicidad/campanas · OPERADOR_PUBLICIDAD
+lectura /tablero/comercial GET /indicadores/operacion/endpoints · COMERCIAL
+lectura /tablero/financiero GET /indicadores/operacion/endpoints · COLLECTIONS_MANAGER RISK_ANALYST
+
+# Un rol del personal tiene el permiso y ninguna pantalla lo ofrece. `/identidad/tutoriales` lo pide el centro de ayuda (packages/tutoriales).
+sin-pantalla DELETE /identidad/tutoriales/progreso/{tutorialId}
+sin-pantalla PATCH /socios/{socioId}/productos/{publicacionId}
+sin-pantalla PATCH /socios/{socioId}/usuarios/{representanteId}
+sin-pantalla POST /aportes/periodos/{periodoId}/obligaciones
+sin-pantalla POST /auditoria/derechos
+sin-pantalla POST /automatizacion/reglas
+sin-pantalla POST /automatizacion/reglas/{reglaId}/activacion
+sin-pantalla POST /billetera/bloqueos
+sin-pantalla POST /billetera/recargas/{ordenId}/acreditacion
+sin-pantalla POST /billetera/reversos
+sin-pantalla POST /billetera/reversos/{solicitudId}/autorizacion
+sin-pantalla POST /cobranza/restricciones/{restriccionId}/levantamiento
+sin-pantalla POST /comisiones/devoluciones/{devolucionId}/autorizacion
+sin-pantalla POST /comisiones/{devengoId}/devoluciones
+sin-pantalla POST /cribados/{cribadoId}/resolucion
+sin-pantalla POST /cumplimiento/comites/sesiones
+sin-pantalla POST /cumplimiento/diligencias/{diligenciaId}/segunda-revision
+sin-pantalla POST /cumplimiento/riesgos/eventos
+sin-pantalla POST /cumplimiento/seguridad/incidentes
+sin-pantalla POST /cumplimiento/seguridad/incidentes/{incidenteId}/notificaciones
+sin-pantalla POST /cumplimiento/seguridad/incidentes/{incidenteId}/reportes
+sin-pantalla POST /cumplimiento/usuarios/{usuarioId}/diligencia
+sin-pantalla POST /desembolsos/{ordenId}/anulacion
+sin-pantalla POST /erp/cuentas-por-cobrar
+sin-pantalla POST /erp/ejercicios
+sin-pantalla POST /erp/facturas-de-proveedor
+sin-pantalla POST /erp/ordenes-de-compra
+sin-pantalla POST /erp/periodos/{periodoId}/depreciaciones
+sin-pantalla POST /erp/presupuestos
+sin-pantalla POST /erp/presupuestos/{presupuestoId}/aprobacion
+sin-pantalla POST /erp/terceros
+sin-pantalla POST /facturas
+sin-pantalla POST /grupos/{grupoId}/administrador/sustitucion
+sin-pantalla POST /identidad/medidas-cuenta/{expedienteId}/notificacion
+sin-pantalla POST /incumplimientos/{expedienteId}/descargo/apelacion/resolucion
+sin-pantalla POST /inversiones/devengos
+sin-pantalla POST /inversiones/instrucciones/reintento
+sin-pantalla POST /inversiones/productos/sincronizacion
+sin-pantalla POST /inversiones/valores-cuota/sincronizacion
+sin-pantalla POST /notificaciones
+sin-pantalla POST /notificaciones/avisos-internos
+sin-pantalla POST /organizadores/sanciones/{sancionId}/resolucion
+sin-pantalla POST /organizadores/{organizadorId}/sanciones
+sin-pantalla POST /pagos/proveedores
+sin-pantalla POST /pagos/reembolsos/{reembolsoId}/aprobacion
+sin-pantalla POST /pagos/{pagoId}/disputas
+sin-pantalla POST /publicidad/piezas-creativas
+sin-pantalla POST /publicidad/socios-comerciales
+sin-pantalla POST /publicidad/socios-comerciales/{socioId}/verificacion
+sin-pantalla POST /qr/simulador/avisos-de-pago
+sin-pantalla POST /reportes/exportaciones/{exportacionId}/descargas
+sin-pantalla POST /reputacion/bloques
+sin-pantalla POST /reputacion/bloques/desde-el-mayor
+sin-pantalla POST /reputacion/eventos
+sin-pantalla POST /reputacion/eventos/{eventoId}/compensacion
+sin-pantalla POST /reputacion/insignias/evaluacion
+sin-pantalla POST /reputacion/insignias/{otorgadaId}/revocacion
+sin-pantalla POST /reputacion/puntajes
+sin-pantalla POST /reputacion/resenas/{resenaId}/moderacion
+sin-pantalla POST /reputacion/riesgo/alertas/{alertaId}/cierre
+sin-pantalla POST /reputacion/riesgo/evaluacion
+sin-pantalla POST /reputacion/snapshots
+sin-pantalla POST /socios/expedientes
+sin-pantalla POST /socios/{socioId}/productos
+sin-pantalla POST /socios/{socioId}/productos/{publicacionId}/estado
+sin-pantalla POST /socios/{socioId}/productos/{publicacionId}/imagen
+sin-pantalla POST /socios/{socioId}/usuarios/{representanteId}/revocacion
+sin-pantalla POST /tarifas/liquidaciones/{periodo}/cierre
+sin-pantalla POST /tarifas/segmentos
+sin-pantalla POST /usuarios/{usuarioId}/titularidad/verificacion
+sin-pantalla PUT /identidad/tutoriales/progreso/{tutorialId}
+sin-pantalla PUT /socios/expedientes/{socioId}/representante-legal
+sin-pantalla PUT /usuarios-internos/{id}/roles
