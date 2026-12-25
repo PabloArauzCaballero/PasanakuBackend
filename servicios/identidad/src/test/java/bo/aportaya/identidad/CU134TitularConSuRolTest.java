@@ -25,7 +25,6 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
@@ -104,9 +103,9 @@ class CU134TitularConSuRolTest extends EscenarioDeCU134 {
         assertThat(leer(id, eva)).isEmpty();
         assertThatThrownBy(
                         () -> servicio.execute(e -> reales.descargo(id, "Contesto por otra", List.of(), titular(eva))))
-                .isInstanceOf(AccessDeniedException.class);
+                .isInstanceOf(ErrorDeNegocio.class);
         assertThatThrownBy(() -> servicio.execute(e -> reales.apelar(id, "Apelo por otra", titular(eva))))
-                .isInstanceOf(AccessDeniedException.class);
+                .isInstanceOf(ErrorDeNegocio.class);
         assertThat(dsl.fetchValue(
                         "SELECT count(*)::int FROM identidad.evidencia_medida_cuenta WHERE expediente_medida_cuenta_id = ? AND tipo = 'DESCARGO'",
                         id))
@@ -126,6 +125,40 @@ class CU134TitularConSuRolTest extends EscenarioDeCU134 {
                     .isInstanceOfSatisfying(
                             ErrorDeNegocio.class,
                             e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU134-10"));
+        }
+    }
+
+    private static String respuesta(Runnable intento) {
+        try {
+            intento.run();
+            return "paso";
+        } catch (ErrorDeNegocio e) {
+            return e.codigo().valor() + " " + e.getMessage();
+        }
+    }
+
+    private static UUID cerrada(UUID expediente) {
+        transaccion.executeWithoutResult(
+                e -> new MedidasDeCuentaRepositorio().cerrar(dsl, expediente, OffsetDateTime.now()));
+        return expediente;
+    }
+
+    @Test
+    @DisplayName("rechaza · inventada, ajena abierta, ajena cerrada y propia cerrada sin avisar responden lo mismo")
+    void lasCuatroIgual() {
+        UUID analista = persona();
+        UUID ana = persona();
+        for (UUID cual : List.of(
+                UUID.randomUUID(),
+                propuesta(persona(), analista, true),
+                cerrada(propuesta(persona(), analista, true)),
+                cerrada(propuesta(ana, analista, false)))) {
+            assertThat(List.of(
+                            respuesta(() ->
+                                    servicio.execute(e -> reales.descargo(cual, "Contesto", List.of(), titular(ana)))),
+                            respuesta(() -> servicio.execute(e -> reales.apelar(cual, "Apelo", titular(ana))))))
+                    .containsOnly("AP-CU134-10 No existe ese expediente.");
+            assertThat(leer(cual, ana)).isEmpty();
         }
     }
 }

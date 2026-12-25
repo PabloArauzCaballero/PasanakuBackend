@@ -35,11 +35,6 @@ public final class RegistroDeMedida {
             OffsetDateTime firmeEn,
             OffsetDateTime cerradaEn) {
 
-        /** La cuenta ya esta frenada o ya se le aviso: antes de eso, para ella no existe. */
-        public boolean laPersonaYaSabe() {
-            return cautelar || firmeEn != null || notificadaEn != null;
-        }
-
         /** Sin el motivo ni el fundamento, que son notas de trabajo, ni quien propuso o decidio. */
         public Expediente paraLaTitular() {
             return new Expediente(

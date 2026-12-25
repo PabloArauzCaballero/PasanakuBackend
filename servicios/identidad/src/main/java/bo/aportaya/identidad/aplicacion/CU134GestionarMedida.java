@@ -165,8 +165,7 @@ public class CU134GestionarMedida {
         return datos.conContexto(
                 ctx,
                 dsl -> Datos.comoSistema(dsl, () -> {
-                    Expediente e = efectos.abierto(dsl, expedienteId);
-                    efectos.soloElTitular(e, ctx);
+                    Expediente e = efectos.suyo(dsl, expedienteId, ctx);
                     efectos.noPrescrito(e, ahora);
                     medidas.agregarEvidencia(dsl, e.id(), "DESCARGO", argumento, null, ctx.usuarioId(), ahora);
                     for (Evidencia ev : aportadas) {
@@ -221,8 +220,7 @@ public class CU134GestionarMedida {
         return datos.conContexto(
                 ctx,
                 dsl -> Datos.comoSistema(dsl, () -> {
-                    Expediente e = efectos.abierto(dsl, expedienteId);
-                    efectos.soloElTitular(e, ctx);
+                    Expediente e = efectos.suyo(dsl, expedienteId, ctx);
                     if (medidas.apelacion(dsl, e.id()).isPresent()) {
                         throw new ErrorDeNegocio(CodigoError.de(134, 9), "Ya presentaste la apelacion de esta medida.");
                     }

@@ -21,7 +21,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import org.jooq.DSLContext;
-import org.springframework.security.access.AccessDeniedException;
 
 /**
  * CU-134 · los efectos y las reglas del expediente que comparten las transiciones de
@@ -164,13 +163,15 @@ final class EfectosDeMedida {
         }
     }
 
-    void soloElTitular(Expediente e, ContextoSesion ctx) {
-        if (!e.usuarioId().equals(ctx.usuarioId())) {
-            throw new AccessDeniedException("solo el titular presenta descargo o apelacion");
-        }
-        if (!e.laPersonaYaSabe()) {
+    /**
+     * El expediente abierto de quien pregunta. Primero se comprueba, en la consulta, que sea suyo y que ya lo sepa: lo ajeno,
+     * lo inventado y lo que no se le aviso responden igual, abiertos o cerrados, y no se bloquea ninguna fila ajena.
+     */
+    Expediente suyo(DSLContext dsl, UUID id, ContextoSesion ctx) {
+        if (!medidas.esDeLaTitular(dsl, id, ctx.usuarioId())) {
             throw noExiste();
         }
+        return abierto(dsl, id);
     }
 
     CalendarioHabil calendario(DSLContext dsl, OffsetDateTime desde) {
