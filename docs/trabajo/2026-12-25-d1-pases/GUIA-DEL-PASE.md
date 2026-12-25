@@ -24,6 +24,8 @@ Quien opere TEST: **no aprobar reembolsos de cuotas en grupos que ya entregaron*
 
 Y **nadie cierra días** (cierre diario) en TEST hasta que esté desplegado el pase que trae la condición 238: un día cerrado no se corrige.
 
+**Nadie suspende cuentas en TEST** (condición 70), salvo la persona de prueba que use T2.
+
 **No encender las inversiones con el aliado (`INVERSIONES_ALIADO_MODO`) ni los retiros de negocios (`SOCIOS_RETIROS_HABILITADOS`)** en TEST. Se comprueba en el paso 1-D, y otra vez en el paso 7.
 
 ## Antes de empezar
@@ -524,6 +526,14 @@ git -C repo fetch -q origin dev
 
 Tiene que salir: tres listas, cada una con su cantidad de filas, y `ROLLBACK` al final. Si hay filas, seguir y avisar **cuántas**. No copiar el
 archivo a un chat ni al repositorio: tiene importes. Contabilidad lo revisa después del pase (paso 8-B).
+
+**Participantes con la cuenta suspendida** (condición 70). Solo cuenta, sin decir quiénes:
+
+```bash
+sql -tAc "SELECT count(*) FROM identidad.usuario u WHERE u.estado IN ('SUSPENDIDO', 'BLOQUEADO_SEGURIDAD') AND u.eliminado_en IS NULL AND NOT EXISTS (SELECT 1 FROM identidad.usuario_interno i WHERE i.usuario_id = u.id)"
+```
+
+Tiene que dar `0`, o `1` si es la persona de prueba de T2. Si hay más, el pase sigue, pero avisar cuántas a la orquestadora y a E17.
 
 **Días ya cerrados** (condición 238). Solo lee:
 

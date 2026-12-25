@@ -28,7 +28,7 @@ FILAS = '''
 239 | E4 | R2 y R6 | última (4f0820f48); **frena** | Los dos vistos
 240 | E6 | R1 | última (#1188), si llega con visto | E6 rehace el arreglo. No frena: si no llega, pasa a producción (orquestadora)
 7 | E7 y T2 | R2 | ya en `dev`; depende de la 216 y la 218 | T2 la recorre sobre la 8+9. Se completa recién con la 216 desplegada. En local, 121 de 122 comprobaciones; la que falta es la 218
-70 | E17 y E4; E2 y E5 | R4 | sin definir | El servidor, casi (E17 lo completa); la app no tiene pantalla. Falta que la orquestadora defina qué se exige en TEST, y que el usuario decida si se puede pedir ayuda estando suspendido
+70 | E17 y T2 | R4 | la guía; el arreglo de E17 entra si llega con vistos | Que E17 confirme que ninguna suspensión ocurre sola (si hay alguna, frena hasta apagarla). La pantalla es la 241, de producción
 204 | D1 y T1 | orquestadora | la guía, y la 8 | Entrar la 8 (alarmas) y repetir los frenos en el ensayo final
 '''.strip().split('\n')
 F = [[c.strip() for c in l.split(' | ')] for l in FILAS]; assert all(len(f) == 5 for f in F), [f for f in F if len(f) != 5]

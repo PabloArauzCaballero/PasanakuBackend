@@ -1,6 +1,6 @@
 # Las condiciones de TEST, en grupos
 
-Foto del 2026-12-25 22:48 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
+Foto del 2026-12-25 22:49 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
 puse yo leyendo títulos y veredictos. Donde no pude enlazarla con un PR, va a «sin aprobar».
 
 | Grupo | Cuántas |
@@ -124,7 +124,7 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **7** · #977 con sucursal validada y alta de proveedor completa (#977 ya en `dev`; falta confirmar el alta de proveedor completa)
 - **38** · Una devolución de cuota pagada por QR no puede figurar hecha sin mover la plata (E5 en d430fcbb1; revisan R5, R7 y R1)
 - **58** · Una dependencia caída no hace que Kong deje afuera a un servicio entero (#995 (E10), R4 conforme con el cambio de Kong; falta decir que la cierra)
-- **70** · Quien tiene la cuenta suspendida ve qué pasa, hasta cuándo y cómo responder, y puede pagar sus cuotas y escribir a soporte; no se revela el motivo si es de prevención de lavado (E17: el servidor casi, la app no; falta definir el alcance para TEST)
+- **70** · En TEST nadie suspende cuentas, salvo una persona de prueba, y ninguna suspensión ocurre sola (E17 confirma que ninguna suspensión ocurre sola en TEST)
 - **116** · Los documentos de identidad los abre solo Cumplimiento (la de E13, #1175, aprobada; la de E7 (daf1031ba), sin subir: espera el permiso del usuario)
 - **120** · Solo quien atiende hoy un negocio lee sus chats; al perder el acceso deja de leerlos en segundos, y cada negocio ve solo los suyos (E7 (b9f1ae2f5), la revisa R4)
 - **181** · Un reintento de una salida de dinero devuelve el resultado de la primera, aunque otro servicio no responda o se haya cerrado la app (#1160 en `dev` y #1169; falta la app de E2 `-h4`)

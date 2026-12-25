@@ -2,7 +2,7 @@
 
 Resumen de [GUIA-DEL-PASE.md](./GUIA-DEL-PASE.md), que manda: ahí está cada comando completo y qué hacer si no sale lo esperado. En el servidor, desde `/opt/aportaya`, en una sola terminal. **Si una comprobación no da lo que dice, parar.** No pegar claves en ningún chat.
 
-**Desde hoy, en TEST:** no aprobar reembolsos de cuotas pagadas por QR ni cerrar días hasta que esté este pase.
+**Desde hoy, en TEST:** no aprobar reembolsos de cuotas pagadas por QR ni cerrar días hasta que esté este pase, y no suspender cuentas.
 
 Se corta el servicio del paso 8 al 14. El corte más largo que se midió en ensayos fue de 214 segundos con las imágenes ya construidas; construirlas en el servidor tarda mucho más y no se midió.
 
