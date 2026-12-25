@@ -137,7 +137,8 @@ abstract class BaseDeBilletera {
                 new LibroDeBilletera(),
                 limitesCU,
                 new Outbox("nucleo_financiero"),
-                Reloj.delSistema());
+                Reloj.delSistema(),
+                FixturaDeEspejo.actual().transferencia());
         reversoCU = new CU14ReversarTransaccion(
                 new Datos(dsl),
                 new ReversoRepositorio(),

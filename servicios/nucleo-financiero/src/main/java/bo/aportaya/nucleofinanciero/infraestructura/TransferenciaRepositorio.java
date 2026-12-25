@@ -1,5 +1,6 @@
 package bo.aportaya.nucleofinanciero.infraestructura;
 
+import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
 import java.math.BigDecimal;
@@ -89,5 +90,19 @@ public class TransferenciaRepositorio {
                 .where(DSL.field("c.id", UUID.class).eq(cuentaId))
                 .fetchOne(DSL.field("permite", Boolean.class));
         return Boolean.TRUE.equals(permite);
+    }
+
+    /** El tipo de una billetera, para saber que cuenta del plan le toca. La del destino es ajena: se lee como sistema. */
+    public String tipoDeLaCuenta(DSLContext dsl, UUID cuentaId) {
+        return Datos.comoSistema(
+                dsl, () -> dsl.fetchOne("SELECT tipo FROM nucleo_financiero.cuenta_billetera WHERE id = ?", cuentaId)
+                        .get(0, String.class));
+    }
+
+    public Optional<UUID> grupoDeLaCuenta(DSLContext dsl, UUID cuentaId) {
+        return Datos.comoSistema(dsl, () -> Optional.ofNullable(dsl.fetchOne(
+                        "SELECT grupo_id FROM nucleo_financiero.cuenta_billetera WHERE id = ? AND tipo = 'GRUPO'",
+                        cuentaId))
+                .map(f -> f.get(0, UUID.class)));
     }
 }

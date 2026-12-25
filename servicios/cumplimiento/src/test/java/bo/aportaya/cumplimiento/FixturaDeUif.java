@@ -172,11 +172,17 @@ class FixturaDeUif {
             var t = DSL.using(config);
             t.execute(
                     """
+                    WITH asiento AS (
+                      -- R-CTB-12: una transferencia nace con su asiento. Aca alcanza con que exista.
+                      INSERT INTO nucleo_financiero.asiento_contable (fecha, glosa, origen_tipo, origen_id, estado)
+                      VALUES (now(), 'Prueba UIF', 'BILLETERA', ?, 'BORRADOR') RETURNING id)
                     INSERT INTO nucleo_financiero.transaccion_billetera
-                        (id, tipo, estado, moneda, monto_total, origen_tipo, origen_id,
+                        (asiento_contable_id, id, tipo, estado, moneda, monto_total, origen_tipo, origen_id,
                          clave_idempotencia, canal, ocurrida_en, registrada_en)
-                    VALUES (?, ?, 'APLICADA', ?, ?::numeric, 'ORDEN_RECARGA', ?, ?, 'APP', ?::timestamptz, ?::timestamptz)
+                    SELECT asiento.id, ?::uuid, ?, 'APLICADA', ?, ?::numeric, 'ORDEN_RECARGA', ?::uuid, ?, 'APP', ?::timestamptz, ?::timestamptz
+                      FROM asiento
                     """,
+                    id,
                     id,
                     tipo,
                     moneda,

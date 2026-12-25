@@ -4189,6 +4189,16 @@ CREATE TRIGGER tg_asiento_periodo_abierto
   BEFORE INSERT ON asiento_contable
   FOR EACH ROW EXECUTE FUNCTION fn_ctb_periodo_abierto();
 
+-- R-CTB-12 · una transferencia nace con su asiento
+--
+-- NOT VALID a propósito: las filas viejas no lo tienen y el libro es append-only (R-AUD-01), así que no se completan
+-- acá; se exige a toda fila nueva. Una transferencia sin asiento es, entonces, anterior a la regla.
+ALTER TABLE transaccion_billetera DROP CONSTRAINT IF EXISTS ck_transferencia_con_asiento;
+ALTER TABLE transaccion_billetera
+  ADD CONSTRAINT ck_transferencia_con_asiento CHECK (
+      tipo <> 'TRANSFERENCIA_P2P' OR asiento_contable_id IS NOT NULL
+  ) NOT VALID;
+
 -- R-CTB-02 · una cuenta sumarizadora es un total, no un destino de asiento
 CREATE OR REPLACE FUNCTION fn_ctb_cuenta_de_movimiento() RETURNS trigger AS $$
 DECLARE

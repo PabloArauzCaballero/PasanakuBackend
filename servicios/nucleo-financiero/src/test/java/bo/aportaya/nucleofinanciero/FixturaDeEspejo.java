@@ -1,10 +1,12 @@
 package bo.aportaya.nucleofinanciero;
 
+import bo.aportaya.nucleofinanciero.aplicacion.AsientoDeTransferencia;
 import bo.aportaya.nucleofinanciero.aplicacion.AsientoEspejoDeRecarga;
 import bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento;
 import bo.aportaya.nucleofinanciero.infraestructura.AsientoRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaContableRepositorio;
+import bo.aportaya.nucleofinanciero.infraestructura.TransferenciaRepositorio;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.Outbox;
@@ -32,6 +34,7 @@ record FixturaDeEspejo(
         String saldos = "RC-2-" + sufijo;
         UUID cuentaCustodia = contable.cuentaDeMovimiento(custodia, "ACTIVO", "DEUDORA");
         contable.cuentaDeMovimiento(saldos, "PASIVO", "ACREEDORA");
+        contable.cuentaDeMovimiento("RC-3-" + sufijo, "PASIVO", "ACREEDORA");
         dsl.execute(
                 "UPDATE nucleo_financiero.cuenta_billetera SET cuenta_contable_id = ? WHERE id = ?",
                 cuentaCustodia,
@@ -50,5 +53,24 @@ record FixturaDeEspejo(
                         : Optional.empty());
         actual = new FixturaDeEspejo(cu24, asiento, custodia, saldos);
         return actual;
+    }
+
+    /** CU-12 · el asiento de la transferencia. El grupo tiene su propia cuenta del plan, como 2.1.02 en la semilla. */
+    AsientoDeTransferencia transferencia() {
+        return new AsientoDeTransferencia(
+                cu24,
+                new TransferenciaRepositorio(),
+                new CuentaBilleteraRepositorio(),
+                new CuentaContableRepositorio(),
+                (logica, moneda) -> moneda != Moneda.BOB
+                        ? Optional.empty()
+                        : Optional.ofNullable(
+                                "SALDO_USUARIOS".equals(logica)
+                                        ? codigoSaldoUsuarios
+                                        : "SALDO_GRUPOS".equals(logica) ? codigoSaldoGrupos() : null));
+    }
+
+    String codigoSaldoGrupos() {
+        return codigoSaldoUsuarios.replace("RC-2-", "RC-3-");
     }
 }
