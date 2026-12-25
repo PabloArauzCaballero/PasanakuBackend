@@ -131,9 +131,21 @@ class CUConsumoDeComisionDevueltaTest extends BaseDeEventosDeAsientos {
                 asiento));
     }
 
+    /** Suma del debe ({@code debe = true}) o del haber de un asiento: la columna sale de una lista cerrada, sin concatenar. */
     private BigDecimal suma(UUID asiento, String columna) {
+        boolean debe =
+                switch (columna) {
+                    case "debe" -> true;
+                    case "haber" -> false;
+                    default -> throw new IllegalArgumentException("columna no admitida: " + columna);
+                };
         return (BigDecimal) dsl.fetchValue(
-                "SELECT SUM(" + columna + ") FROM nucleo_financiero.movimiento_contable WHERE asiento_id = ?", asiento);
+                """
+                SELECT SUM(CASE WHEN ? THEN debe ELSE haber END)
+                  FROM nucleo_financiero.movimiento_contable WHERE asiento_id = ?
+                """,
+                debe,
+                asiento);
     }
 
     private void evidencia(String caso, UUID asiento) {
@@ -165,8 +177,11 @@ class CUConsumoDeComisionDevueltaTest extends BaseDeEventosDeAsientos {
         assertThat(marcas(e.eventoId())).isEqualTo(1);
         UUID reversa = primera.asientoId().orElseThrow();
         assertThat(dsl.fetchValue(
-                        "SELECT o.origen_id FROM nucleo_financiero.asiento_contable r JOIN nucleo_financiero.asiento_contable o"
-                                + " ON o.id = r.asiento_reversa_id WHERE r.id = ?",
+                        """
+                        SELECT o.origen_id FROM nucleo_financiero.asiento_contable r
+                          JOIN nucleo_financiero.asiento_contable o ON o.id = r.asiento_reversa_id
+                         WHERE r.id = ?
+                        """,
                         reversa))
                 .isEqualTo(devengo);
         assertThat(suma(reversa, "debe")).isEqualByComparingTo("11.30").isEqualByComparingTo(suma(reversa, "haber"));

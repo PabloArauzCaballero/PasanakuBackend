@@ -1,40 +1,40 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite name="bo.aportaya.nucleofinanciero.CUConsumoDeComisionDevueltaTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-25T00:35:41.964Z" hostname="vm" time="9.329">
+<testsuite name="bo.aportaya.nucleofinanciero.CUConsumoDeComisionDevueltaTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-25T00:40:36.063Z" hostname="vm" time="9.475">
   <properties/>
-  <testcase name="limite: tres devoluciones (3.33 + 3.33 + 4.64) dejan el devengo en CERO en cada cuenta: la ultima toma el remanente" classname="bo.aportaya.nucleofinanciero.CUConsumoDeComisionDevueltaTest" time="0.824"/>
-  <testcase name="limite: fuera de orden — llega primero la 'total' (6.30) y despues la previa (5.00): igual queda en cero" classname="bo.aportaya.nucleofinanciero.CUConsumoDeComisionDevueltaTest" time="0.131"/>
-  <testcase name="invalido: devolver mas de lo que queda (12.00 de 11.30, o algo tras la reversa total) -&gt; AP-CU24-05" classname="bo.aportaya.nucleofinanciero.CUConsumoDeComisionDevueltaTest" time="0.116"/>
-  <testcase name="correcto + duplicado: devolver TODO (11.30, impuesto 1.30) dos veces deja UNA reversa enlazada y el devengo en cero" classname="bo.aportaya.nucleofinanciero.CUConsumoDeComisionDevueltaTest" time="0.163"/>
-  <testcase name="limite: devengo sin impuesto (dos lineas) y devolucion de un centavo" classname="bo.aportaya.nucleofinanciero.CUConsumoDeComisionDevueltaTest" time="0.085"/>
-  <testcase name="correcto: devolver 5.00 de 11.30 asienta D ingreso 4.42 + D impuesto 0.58 / H por cobrar 5.00 (proporcional)" classname="bo.aportaya.nucleofinanciero.CUConsumoDeComisionDevueltaTest" time="0.134"/>
-  <testcase name="invalido: el devengo todavia no esta en el mayor -&gt; AP-CU24-06, sin asiento y SIN marca (se reintenta)" classname="bo.aportaya.nucleofinanciero.CUConsumoDeComisionDevueltaTest" time="0.026"/>
-  <testcase name="limite (concurrencia): devengo 0.10 (impuesto 0.01) devuelto en dos mitades de 0.05 EN PARALELO queda en cero: sin serializar, las dos calculan 0.00 de impuesto y quedaria un centavo sin devolver" classname="bo.aportaya.nucleofinanciero.CUConsumoDeComisionDevueltaTest" time="0.514"/>
-  <testcase name="invalido: moneda distinta de la del devengo, monto cero, negativo o con tres decimales -&gt; AP-CU24-07" classname="bo.aportaya.nucleofinanciero.CUConsumoDeComisionDevueltaTest" time="0.094"/>
-  <testcase name="limite: residuo de redondeo — devengo 0.60 (impuesto 0.10), devolver 0.03: HALF_EVEN da 0.00 + 0.02, el centavo va al ingreso" classname="bo.aportaya.nucleofinanciero.CUConsumoDeComisionDevueltaTest" time="0.119"/>
-  <testcase name="limite: un evento anterior al campo moneda usa la del devengo" classname="bo.aportaya.nucleofinanciero.CUConsumoDeComisionDevueltaTest" time="0.068"/>
-  <system-out><![CDATA[00:35:42.039 [Test worker] INFO org.testcontainers.images.PullPolicy -- Image pull policy will be performed by: DefaultPullPolicy()
-00:35:42.043 [Test worker] INFO org.testcontainers.utility.ImageNameSubstitutor -- Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
-00:35:42.066 [Test worker] INFO org.testcontainers.DockerClientFactory -- Testcontainers version: 1.21.4
-00:35:42.433 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Loaded org.testcontainers.dockerclient.UnixSocketClientProviderStrategy from ~/.testcontainers.properties, will try it first
-00:35:42.861 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Found Docker environment with local Unix socket (unix:///var/run/docker.sock)
-00:35:42.863 [Test worker] INFO org.testcontainers.DockerClientFactory -- Docker host IP address is localhost
-00:35:42.898 [Test worker] INFO org.testcontainers.DockerClientFactory -- Connected to docker: 
+  <testcase name="limite: tres devoluciones (3.33 + 3.33 + 4.64) dejan el devengo en CERO en cada cuenta: la ultima toma el remanente" classname="bo.aportaya.nucleofinanciero.CUConsumoDeComisionDevueltaTest" time="0.847"/>
+  <testcase name="limite: fuera de orden — llega primero la 'total' (6.30) y despues la previa (5.00): igual queda en cero" classname="bo.aportaya.nucleofinanciero.CUConsumoDeComisionDevueltaTest" time="0.134"/>
+  <testcase name="invalido: devolver mas de lo que queda (12.00 de 11.30, o algo tras la reversa total) -&gt; AP-CU24-05" classname="bo.aportaya.nucleofinanciero.CUConsumoDeComisionDevueltaTest" time="0.126"/>
+  <testcase name="correcto + duplicado: devolver TODO (11.30, impuesto 1.30) dos veces deja UNA reversa enlazada y el devengo en cero" classname="bo.aportaya.nucleofinanciero.CUConsumoDeComisionDevueltaTest" time="0.18"/>
+  <testcase name="limite: devengo sin impuesto (dos lineas) y devolucion de un centavo" classname="bo.aportaya.nucleofinanciero.CUConsumoDeComisionDevueltaTest" time="0.084"/>
+  <testcase name="correcto: devolver 5.00 de 11.30 asienta D ingreso 4.42 + D impuesto 0.58 / H por cobrar 5.00 (proporcional)" classname="bo.aportaya.nucleofinanciero.CUConsumoDeComisionDevueltaTest" time="0.131"/>
+  <testcase name="invalido: el devengo todavia no esta en el mayor -&gt; AP-CU24-06, sin asiento y SIN marca (se reintenta)" classname="bo.aportaya.nucleofinanciero.CUConsumoDeComisionDevueltaTest" time="0.029"/>
+  <testcase name="limite (concurrencia): devengo 0.10 (impuesto 0.01) devuelto en dos mitades de 0.05 EN PARALELO queda en cero: sin serializar, las dos calculan 0.00 de impuesto y quedaria un centavo sin devolver" classname="bo.aportaya.nucleofinanciero.CUConsumoDeComisionDevueltaTest" time="0.548"/>
+  <testcase name="invalido: moneda distinta de la del devengo, monto cero, negativo o con tres decimales -&gt; AP-CU24-07" classname="bo.aportaya.nucleofinanciero.CUConsumoDeComisionDevueltaTest" time="0.089"/>
+  <testcase name="limite: residuo de redondeo — devengo 0.60 (impuesto 0.10), devolver 0.03: HALF_EVEN da 0.00 + 0.02, el centavo va al ingreso" classname="bo.aportaya.nucleofinanciero.CUConsumoDeComisionDevueltaTest" time="0.122"/>
+  <testcase name="limite: un evento anterior al campo moneda usa la del devengo" classname="bo.aportaya.nucleofinanciero.CUConsumoDeComisionDevueltaTest" time="0.066"/>
+  <system-out><![CDATA[00:40:36.123 [Test worker] INFO org.testcontainers.images.PullPolicy -- Image pull policy will be performed by: DefaultPullPolicy()
+00:40:36.126 [Test worker] INFO org.testcontainers.utility.ImageNameSubstitutor -- Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+00:40:36.148 [Test worker] INFO org.testcontainers.DockerClientFactory -- Testcontainers version: 1.21.4
+00:40:36.370 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Loaded org.testcontainers.dockerclient.UnixSocketClientProviderStrategy from ~/.testcontainers.properties, will try it first
+00:40:36.750 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Found Docker environment with local Unix socket (unix:///var/run/docker.sock)
+00:40:36.763 [Test worker] INFO org.testcontainers.DockerClientFactory -- Docker host IP address is localhost
+00:40:36.785 [Test worker] INFO org.testcontainers.DockerClientFactory -- Connected to docker: 
   Server Version: 29.10.2
   API Version: 1.57
   Operating System: Ubuntu 24.04.5 LTS
   Total Memory: 16087 MB
-00:35:43.009 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Creating container for image: testcontainers/ryuk:0.12.0
-00:35:43.015 [Test worker] INFO org.testcontainers.utility.RegistryAuthLocator -- Failure when attempting to lookup auth config. Please ignore if you don't have images in an authenticated registry. Details: (dockerImageName: testcontainers/ryuk:0.12.0, configFile: /root/.docker/config.json, configEnv: DOCKER_AUTH_CONFIG). Falling back to docker-java default behaviour. Exception message: Status 404: No config supplied. Checked in order: /root/.docker/config.json (file not found), DOCKER_AUTH_CONFIG (not set)
-00:35:43.193 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 is starting: 955a7e9de0e419ce9f0c4308487fac92aff8e6f55dd07220af091c8b6fd1c502
-00:35:43.505 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 started in PT0.496360423S
-00:35:43.510 [Test worker] INFO org.testcontainers.utility.RyukResourceReaper -- Ryuk started - will monitor and terminate Testcontainers containers on JVM exit
-00:35:43.511 [Test worker] INFO org.testcontainers.DockerClientFactory -- Checking the system...
-00:35:43.512 [Test worker] INFO org.testcontainers.DockerClientFactory -- ✔︎ Docker server version should be at least 1.6.0
-00:35:43.513 [Test worker] INFO tc.postgres:16 -- Creating container for image: postgres:16
-00:35:43.856 [Test worker] INFO tc.postgres:16 -- Container postgres:16 is starting: 9dc4d56ef8c1fd4dfbd8e9461c930e5015e156cdb8cfe57ed7db85f2e93a01ff
-00:35:44.760 [Test worker] INFO tc.postgres:16 -- Container postgres:16 started in PT1.24792087S
-00:35:44.761 [Test worker] INFO tc.postgres:16 -- Container is started (JDBC URL: jdbc:postgresql://localhost:32779/pasanaku?loggerLevel=OFF)
-00:35:48.625 [Test worker] INFO org.jooq.Constants -- 
+00:40:36.883 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Creating container for image: testcontainers/ryuk:0.12.0
+00:40:36.891 [Test worker] INFO org.testcontainers.utility.RegistryAuthLocator -- Failure when attempting to lookup auth config. Please ignore if you don't have images in an authenticated registry. Details: (dockerImageName: testcontainers/ryuk:0.12.0, configFile: /root/.docker/config.json, configEnv: DOCKER_AUTH_CONFIG). Falling back to docker-java default behaviour. Exception message: Status 404: No config supplied. Checked in order: /root/.docker/config.json (file not found), DOCKER_AUTH_CONFIG (not set)
+00:40:37.005 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 is starting: 619091ef0218f6ea5adc5787c900acadc3afc441c445de0fb214c286b3134b5f
+00:40:37.255 [Test worker] INFO tc.testcontainers/ryuk:0.12.0 -- Container testcontainers/ryuk:0.12.0 started in PT0.371749557S
+00:40:37.260 [Test worker] INFO org.testcontainers.utility.RyukResourceReaper -- Ryuk started - will monitor and terminate Testcontainers containers on JVM exit
+00:40:37.260 [Test worker] INFO org.testcontainers.DockerClientFactory -- Checking the system...
+00:40:37.261 [Test worker] INFO org.testcontainers.DockerClientFactory -- ✔︎ Docker server version should be at least 1.6.0
+00:40:37.262 [Test worker] INFO tc.postgres:16 -- Creating container for image: postgres:16
+00:40:37.578 [Test worker] INFO tc.postgres:16 -- Container postgres:16 is starting: 043a69b4e9f6c8ce7bed0a7d7f2e0afcfda0c544cea2b914c5640b2ff26689d6
+00:40:38.491 [Test worker] INFO tc.postgres:16 -- Container postgres:16 started in PT1.229601806S
+00:40:38.492 [Test worker] INFO tc.postgres:16 -- Container is started (JDBC URL: jdbc:postgresql://localhost:32769/pasanaku?loggerLevel=OFF)
+00:40:42.767 [Test worker] INFO org.jooq.Constants -- 
                                       
 @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
@@ -54,63 +54,63 @@
 @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
 @@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@  Thank you for using jOOQ 3.20.5 (Build date: 2025-06-11T08:25:54Z)
                                       
-00:35:48.627 [Test worker] INFO org.jooq.Constants -- 
+00:40:42.769 [Test worker] INFO org.jooq.Constants -- 
 
-jOOQ tip of the day: By default, jOOQ's UpdatableRecords track "touched" dirty state. You can switch them to track "modified" dirty state instead: https://www.jooq.org/doc/latest/manual/sql-building/dsl-context/custom-settings/settings-dirty-tracking/
+jOOQ tip of the day: Client side computed columns are very useful if you have redundant behaviour in your queries and data: https://www.jooq.org/doc/latest/manual/code-generation/codegen-advanced/codegen-config-database/codegen-database-forced-types/codegen-database-forced-types-computed/
 
-00:35:48.867 [Test worker] WARN org.jooq.impl.DefaultExecuteContext.logVersionSupport -- Version mismatch         : Database version is older than what dialect POSTGRES supports: 16.16 (Debian 16.16-1.pgdg13+1). Consider https://www.jooq.org/download/support-matrix to see what jOOQ version and edition supports which RDBMS versions.
-00:35:49.510 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=ae09f841-0a68-4e37-918c-fe8f3b96ce02, numero=1, origenTipo=COMISION, debe=11.30, haber=11.30
-00:35:49.649 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=3481ceb4-591f-438e-9ff4-7730bd238b4f, numero=2, origenTipo=COMISION, debe=3.33, haber=3.33
-00:35:49.691 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=a56bb9a1-114d-4ed7-9e45-9102bf42b121, numero=3, origenTipo=COMISION, debe=3.33, haber=3.33
-00:35:49.733 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=e340b351-31d0-4835-a839-b1345d69bf5f, numero=4, origenTipo=COMISION, debe=4.64, haber=4.64
+00:40:43.035 [Test worker] WARN org.jooq.impl.DefaultExecuteContext.logVersionSupport -- Version mismatch         : Database version is older than what dialect POSTGRES supports: 16.16 (Debian 16.16-1.pgdg13+1). Consider https://www.jooq.org/download/support-matrix to see what jOOQ version and edition supports which RDBMS versions.
+00:40:43.676 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=72a2fb46-c1c4-4994-95d4-370b9bfe9d51, numero=1, origenTipo=COMISION, debe=11.30, haber=11.30
+00:40:43.820 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=a94047a9-ad21-4b5a-b6db-fbca17153853, numero=2, origenTipo=COMISION, debe=3.33, haber=3.33
+00:40:43.862 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=863759e9-617e-4117-84fa-c9f7bfe88ec1, numero=3, origenTipo=COMISION, debe=3.33, haber=3.33
+00:40:43.909 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=a7c416ed-520d-4bea-be57-e44395f98d88, numero=4, origenTipo=COMISION, debe=4.64, haber=4.64
 EVIDENCIA ultima-de-tres-4.64 · 1.2.01 CxC debe=0.00 haber=4.64 BOB
 EVIDENCIA ultima-de-tres-4.64 · 2.2.01 impuesto debe=0.54 haber=0.00 BOB
 EVIDENCIA ultima-de-tres-4.64 · 4.1 ingreso debe=4.10 haber=0.00 BOB
 EVIDENCIA ultima-de-tres-4.64 · SUMA debe=4.64 haber=4.64
 EVIDENCIA cuadre · tras 3 devoluciones: saldo CxC=0.00 ingreso=0.00 impuesto=0.00
-00:35:49.862 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=af8d5314-b65f-4505-be9f-22f2f293b832, numero=5, origenTipo=COMISION, debe=11.30, haber=11.30
-00:35:49.902 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=0108a28a-0ce9-420d-b78c-e53b806c1299, numero=6, origenTipo=COMISION, debe=6.30, haber=6.30
-00:35:49.939 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=146fc3b5-7532-4d52-a0e3-4639bdc558b5, numero=7, origenTipo=COMISION, debe=5.00, haber=5.00
-00:35:49.991 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=30e40331-5435-4dea-a7da-e4482d917675, numero=8, origenTipo=COMISION, debe=11.30, haber=11.30
-00:35:50.051 [Test worker] WARN bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable reversado: original=30e40331-5435-4dea-a7da-e4482d917675, reversa=8ae2a6cd-aceb-4b37-bf44-103fa4c41a6b, motivo=devolucion de comision 657361ce-625a-4143-92ad-d934c423bc47
-00:35:50.109 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=b31a3156-034c-4001-ae2a-316aec84a516, numero=10, origenTipo=COMISION, debe=11.30, haber=11.30
-00:35:50.136 [Test worker] WARN bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable reversado: original=b31a3156-034c-4001-ae2a-316aec84a516, reversa=261841f1-6f56-47ab-a75e-8147b87e93cc, motivo=devolucion de comision 9e1fff93-750a-4d64-819e-6638bd4523ab
+00:40:44.050 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=da5e56a1-3486-4a8b-8c06-38eb4565ad37, numero=5, origenTipo=COMISION, debe=11.30, haber=11.30
+00:40:44.088 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=392845c3-a4d3-4829-9721-3bdd590ad953, numero=6, origenTipo=COMISION, debe=6.30, haber=6.30
+00:40:44.127 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=acfbdc5e-5e7a-4a79-b719-1a4ee526184d, numero=7, origenTipo=COMISION, debe=5.00, haber=5.00
+00:40:44.186 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=404c425b-2384-4e78-9707-0ea983dafaf1, numero=8, origenTipo=COMISION, debe=11.30, haber=11.30
+00:40:44.249 [Test worker] WARN bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable reversado: original=404c425b-2384-4e78-9707-0ea983dafaf1, reversa=2630bc2f-51f3-4b02-8c4f-44a1df31532d, motivo=devolucion de comision 29e2b933-4393-4db6-9b3e-9eb6bc01d2dd
+00:40:44.310 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=54859c5e-a9e3-4fde-b379-8fcfdd80f9cd, numero=10, origenTipo=COMISION, debe=11.30, haber=11.30
+00:40:44.339 [Test worker] WARN bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable reversado: original=54859c5e-a9e3-4fde-b379-8fcfdd80f9cd, reversa=f886720f-e7b0-4f93-b3d7-2ac6de725d1a, motivo=devolucion de comision f61e1f39-37f2-49e0-9e4c-7706056cf3aa
 EVIDENCIA reversa-total · 1.2.01 CxC debe=0.00 haber=11.30 BOB
 EVIDENCIA reversa-total · 2.2.01 impuesto debe=1.30 haber=0.00 BOB
 EVIDENCIA reversa-total · 4.1 ingreso debe=10.00 haber=0.00 BOB
 EVIDENCIA reversa-total · SUMA debe=11.30 haber=11.30
 EVIDENCIA idempotencia · 1ra=REVERSADO 2da=DUPLICADO asientos_del_devengo=2 marcas=1
-00:35:50.270 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=83f9609f-6fa1-4040-8e1d-d06163fcd587, numero=12, origenTipo=COMISION, debe=10.00, haber=10.00
-00:35:50.299 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=32f1c82e-fd53-4b27-9518-3a16d4ec2f3b, numero=13, origenTipo=COMISION, debe=0.01, haber=0.01
-00:35:50.358 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=e949a598-8919-4700-894c-20d189deeff4, numero=14, origenTipo=COMISION, debe=11.30, haber=11.30
-00:35:50.389 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=e35ec8da-b35a-4813-9cbf-4c4f50aa9a33, numero=15, origenTipo=COMISION, debe=5.00, haber=5.00
+00:40:44.490 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=e5c50a13-19ca-45f5-9674-deb617a1919b, numero=12, origenTipo=COMISION, debe=10.00, haber=10.00
+00:40:44.520 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=3fdcfab9-b33a-4d51-9310-d0e2497a186a, numero=13, origenTipo=COMISION, debe=0.01, haber=0.01
+00:40:44.576 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=b6a35af8-0c4a-4a07-bd3c-c25a722cd8c2, numero=14, origenTipo=COMISION, debe=11.30, haber=11.30
+00:40:44.608 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=ea876b46-b852-4e59-a2d8-1eb04a3ded4a, numero=15, origenTipo=COMISION, debe=5.00, haber=5.00
 EVIDENCIA parcial-5.00 · 1.2.01 CxC debe=0.00 haber=5.00 BOB
 EVIDENCIA parcial-5.00 · 2.2.01 impuesto debe=0.58 haber=0.00 BOB
 EVIDENCIA parcial-5.00 · 4.1 ingreso debe=4.42 haber=0.00 BOB
 EVIDENCIA parcial-5.00 · SUMA debe=5.00 haber=5.00
-00:35:50.518 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=821629e4-4cf3-4f08-9944-1401060951a1, numero=16, origenTipo=COMISION, debe=0.10, haber=0.10
-00:35:50.556 [ForkJoinPool.commonPool-worker-2] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=4f767682-0fb8-4400-a3c2-c85ecb94d80c, numero=17, origenTipo=COMISION, debe=0.05, haber=0.05
-00:35:50.581 [ForkJoinPool.commonPool-worker-1] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=a60df622-5e3b-46c7-afcb-345c13d2d860, numero=18, origenTipo=COMISION, debe=0.05, haber=0.05
-00:35:50.630 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=416f03fe-0f3a-48a5-868e-82e37278a606, numero=19, origenTipo=COMISION, debe=0.10, haber=0.10
-00:35:50.658 [ForkJoinPool.commonPool-worker-2] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=4c889ff2-4283-4ce1-99f1-77fa4a82fb14, numero=20, origenTipo=COMISION, debe=0.05, haber=0.05
-00:35:50.679 [ForkJoinPool.commonPool-worker-1] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=3831cb44-a789-465c-bb16-c0126548f630, numero=21, origenTipo=COMISION, debe=0.05, haber=0.05
-00:35:50.725 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=c77f6e8c-85e9-4d99-9167-225d3e20423c, numero=22, origenTipo=COMISION, debe=0.10, haber=0.10
-00:35:50.750 [ForkJoinPool.commonPool-worker-1] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=2873b51b-e768-4827-9bdc-2a2b0fe0f824, numero=23, origenTipo=COMISION, debe=0.05, haber=0.05
-00:35:50.771 [ForkJoinPool.commonPool-worker-2] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=f92c0eeb-ad75-4205-b53b-9d9ed93f5793, numero=24, origenTipo=COMISION, debe=0.05, haber=0.05
-00:35:50.821 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=c032706f-6f66-4875-a292-637b9d5265f9, numero=25, origenTipo=COMISION, debe=0.10, haber=0.10
-00:35:50.849 [ForkJoinPool.commonPool-worker-2] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=b8b3b810-3cc9-4d8d-9173-d1e0590c4053, numero=26, origenTipo=COMISION, debe=0.05, haber=0.05
-00:35:50.876 [ForkJoinPool.commonPool-worker-1] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=d5644a98-c8c9-4e6c-8d08-d00e5aa33cdb, numero=27, origenTipo=COMISION, debe=0.05, haber=0.05
-00:35:50.931 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=635fdcc2-e6c8-47d5-aad4-a65ce861ff49, numero=28, origenTipo=COMISION, debe=0.10, haber=0.10
-00:35:50.961 [ForkJoinPool.commonPool-worker-1] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=0420655d-0474-4ad3-ae64-39a63ee00577, numero=29, origenTipo=COMISION, debe=0.05, haber=0.05
-00:35:50.982 [ForkJoinPool.commonPool-worker-2] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=0ff030e3-57d0-4633-9892-c58ad2f380bc, numero=30, origenTipo=COMISION, debe=0.05, haber=0.05
-00:35:51.034 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=62678022-d748-4988-97a9-4523ca19ce79, numero=31, origenTipo=COMISION, debe=11.30, haber=11.30
-00:35:51.131 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=a0919953-d753-4a2e-ba84-ad2f9f97a4c3, numero=32, origenTipo=COMISION, debe=0.60, haber=0.60
-00:35:51.156 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=55ce0e45-cfcf-4d0a-94db-e09cd4825b0a, numero=33, origenTipo=COMISION, debe=0.03, haber=0.03
+00:40:44.735 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=28fff8da-741f-4fdf-807e-e80dad36b9bc, numero=16, origenTipo=COMISION, debe=0.10, haber=0.10
+00:40:44.774 [ForkJoinPool.commonPool-worker-1] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=b33d2354-ae14-492e-be3a-f88d2c6b6740, numero=17, origenTipo=COMISION, debe=0.05, haber=0.05
+00:40:44.799 [ForkJoinPool.commonPool-worker-2] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=4ccad881-4013-40a3-a760-9914b2ba1179, numero=18, origenTipo=COMISION, debe=0.05, haber=0.05
+00:40:44.854 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=ecb7e5e5-7dbb-4d92-b0ec-5ffa446063fc, numero=19, origenTipo=COMISION, debe=0.10, haber=0.10
+00:40:44.884 [ForkJoinPool.commonPool-worker-2] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=26682249-d9a8-4fae-8caf-a6956f44b0b2, numero=20, origenTipo=COMISION, debe=0.05, haber=0.05
+00:40:44.908 [ForkJoinPool.commonPool-worker-1] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=7b20960c-2c2a-4597-91da-7d6a7e7bdd44, numero=21, origenTipo=COMISION, debe=0.05, haber=0.05
+00:40:44.957 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=bb7b5ffd-0171-43c8-bcd7-456c85b62f7b, numero=22, origenTipo=COMISION, debe=0.10, haber=0.10
+00:40:44.985 [ForkJoinPool.commonPool-worker-1] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=80468626-8724-4f36-9a8e-cd9e2224a2ba, numero=23, origenTipo=COMISION, debe=0.05, haber=0.05
+00:40:45.009 [ForkJoinPool.commonPool-worker-2] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=aad180e4-3804-493b-8d81-890de2e7aa48, numero=24, origenTipo=COMISION, debe=0.05, haber=0.05
+00:40:45.056 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=75326377-33f0-4634-957f-d6fb5e959750, numero=25, origenTipo=COMISION, debe=0.10, haber=0.10
+00:40:45.086 [ForkJoinPool.commonPool-worker-2] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=1fadf9da-c919-48d5-b461-c889c178a36b, numero=26, origenTipo=COMISION, debe=0.05, haber=0.05
+00:40:45.109 [ForkJoinPool.commonPool-worker-1] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=3bd499eb-7cac-4748-b386-3b87403b4f2f, numero=27, origenTipo=COMISION, debe=0.05, haber=0.05
+00:40:45.168 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=c2ffafea-5709-4778-be48-0fe7b8acf359, numero=28, origenTipo=COMISION, debe=0.10, haber=0.10
+00:40:45.206 [ForkJoinPool.commonPool-worker-1] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=df4cf5ee-0780-495c-9e84-5ef137052f5c, numero=29, origenTipo=COMISION, debe=0.05, haber=0.05
+00:40:45.233 [ForkJoinPool.commonPool-worker-2] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=7f668d45-3e73-4490-8cb7-726a8bb937e1, numero=30, origenTipo=COMISION, debe=0.05, haber=0.05
+00:40:45.281 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=0b7f2d44-3344-4372-a8fd-9fd411748bcf, numero=31, origenTipo=COMISION, debe=11.30, haber=11.30
+00:40:45.372 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=6603f279-86d5-49cb-b7d7-bedd3128e9ef, numero=32, origenTipo=COMISION, debe=0.60, haber=0.60
+00:40:45.398 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=748cba4d-e407-4a08-863e-83fb3ce55352, numero=33, origenTipo=COMISION, debe=0.03, haber=0.03
 EVIDENCIA residuo-0.03 · 1.2.01 CxC debe=0.00 haber=0.03 BOB
 EVIDENCIA residuo-0.03 · 4.1 ingreso debe=0.03 haber=0.00 BOB
 EVIDENCIA residuo-0.03 · SUMA debe=0.03 haber=0.03
-00:35:51.251 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=32c8a9a4-c64a-4041-ac4c-0d80b3da4f0e, numero=34, origenTipo=COMISION, debe=11.30, haber=11.30
-00:35:51.279 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=0b087418-8648-44a6-b38f-aa17610cf5da, numero=35, origenTipo=COMISION, debe=1.00, haber=1.00
+00:40:45.494 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=a1246a02-4463-4710-8212-701178f2d50a, numero=34, origenTipo=COMISION, debe=11.30, haber=11.30
+00:40:45.524 [Test worker] INFO bo.aportaya.nucleofinanciero.aplicacion.CU24RegistrarAsiento -- CU-24 · Asiento contable registrado: id=55786fb8-b52f-4452-8d7d-8f7fc71eaedf, numero=35, origenTipo=COMISION, debe=1.00, haber=1.00
 ]]></system-out>
   <system-err><![CDATA[]]></system-err>
 </testsuite>
