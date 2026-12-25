@@ -38,6 +38,7 @@ Quien opere TEST: **no aprobar reembolsos de cuotas en grupos que ya entregaron*
 - [ ] #1114 y la condición 162 de E12 están **las dos**, o ninguna: `notificaciones` tiene que poder leer el aviso cuando #1052 apague los pagos automáticos.
 - [ ] #1037 (código para transferir y comprar), #1033 (la app pide el código al comprar) y #1049 (aviso de versión nueva) están **los tres** en el pase, y el APK nuevo se puede descargar. Si falta uno, no empezar.
 - [ ] La orquestadora confirmó que las condiciones de TEST están cerradas y que el PR del pase tiene el CI en verde.
+- [ ] **Condición 185:** la disolución de un grupo y el reemplazo de un integrante tienen su propio interruptor, y va **apagado**. Falta su nombre (lo pasa E12). Hasta que esté escrito acá y en el paso 1, **no empezar**.
 - [ ] Se sabe quién decide si hay que volver atrás, y está disponible.
 
 Abrir una terminal en el servidor y dejarla abierta hasta el final. Estas líneas preparan los nombres que usan los pasos:
@@ -136,7 +137,7 @@ git -C repo fetch -q origin refs/pull/NUMERO/head && piezas repo FETCH_HEAD
 ```
 
 Tiene que salir `SEGUIR`. Con los interruptores en `true` y una pieza de menos, nadie podría transferir, comprar o registrar su cuenta para retirar. **No se resuelve apagándolos**: se para
-y se avisa.
+y se avisa. La cuota y la cuenta destino arrancan apagadas solo hasta el paso 7-H.
 
 ## Paso 1 · Cargar las variables
 
@@ -149,8 +150,8 @@ En Coolify → aplicación `aportaya-api` → *Environment Variables*. La lista 
   nueva de AportaYa. Actualizala». La app nueva y el servidor nuevo se necesitan
   entre sí: la vieja no compra en el servidor nuevo, ni la nueva en el viejo. Por eso el APK está listo para bajar **antes** de desplegar, se despliega con la entrada cerrada y se
   reparte al terminar el paso 7, **antes de avisar que TEST volvió**.
-- **`CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR` también va en `true`.** Ojo: al revés que las otras dos, **si no se carga ya vale `true`**.
-- **`CUOTA_EXIGIR_SEGUNDO_FACTOR` se carga en `false` y pasa a `true` en el paso 7-H**, con la app nueva ya instalada. Ese rato es la única excepción: el pase no se da por cerrado mientras siga en `false`.
+- **`CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR` se carga en `false`, a mano, y pasa a `true` en el paso 7-H**, con la app que manda el código (E2 `-h7`) ya instalada. Ojo: al revés que las otras, **si no se carga vale `true`**, y con la app anterior nadie podría registrar su cuenta para cobrar.
+- **`CUOTA_EXIGIR_SEGUNDO_FACTOR` se carga en `false` y pasa a `true` en el paso 7-H**, con la app nueva ya instalada. Ese rato y el de la cuenta destino son las únicas excepciones: el pase no se da por cerrado mientras alguna siga en `false`.
 - **Avisos de seguridad por correo: `CONTACTO_LLAVES`, `CONTACTO_LLAVE_VIGENTE=1` y `NOTIFICACIONES_CORREO_PROVEEDOR=gmail_api`.** Se cargan recién cuando la orquestadora
   confirme que el pase trae el reparto de correos por prioridad con tope diario (condición 103). Mientras no esté, **no se cargan y el pase no empieza**. Una sola
   variable alimenta a `identidad` y a `notificaciones`: no cargar valores distintos por servicio.
@@ -322,6 +323,13 @@ apagados
 ```
 
 Con `PARAR`, **no empezar** y avisar a la orquestadora: hay que saber desde cuándo estuvo encendido y qué se movió. No apagarlo sin avisar.
+
+**El perfil de TEST.** Las confirmaciones de la cuota y de la cuenta destino solo pueden empezar apagadas con perfil `local` o `test`; con otro, `aportes` y `entregas` no arrancan:
+
+```bash
+P=$(docker inspect "$(docker ps --format '{{.Names}}' | grep ^entregas- | head -1)" --format '{{range .Config.Env}}{{println .}}{{end}}' | sed -n 's/^SPRING_PROFILES_ACTIVE=//p')
+case "$P" in local|test) echo "perfil $P: SEGUIR";; *) echo "perfil ${P:-sin leer}: PARAR";; esac
+```
 
 ## Paso 2 · Frenar lo automático
 
@@ -1048,7 +1056,6 @@ nombra: sin espacios, mayúsculas ni comillas.
 - [ ] Intentar transferir y comprar **sin código**: tiene que rechazarlo y el saldo no cambia. Ya se ensayó en Docker con la rama de #1037; en TEST se comprueba con una app sin actualizar.
 - [ ] **Antes de avisar que TEST volvió**, pasarles a quienes prueban la app la dirección del APK nuevo: `https://github.com/PabloArauzCaballero/PasanakuBackend/releases`. La app vieja avisa que hay que actualizar, pero no tiene botón.
       Con ese aviso a la vista, el saldo se tiene que seguir viendo.
-- [ ] Registrar o cambiar la cuenta para retirar **sin código** (con una app sin actualizar): tiene que rechazarla y no guardar nada. Con código, entra.
 - [ ] Iniciar un grupo.
 - [ ] Activar un autenticador, con el código que llega por correo.
 - [ ] En el backoffice, **con una sesión nueva**: entrar y abrir el libro de asientos.
@@ -1058,6 +1065,8 @@ nombra: sin espacios, mayúsculas ni comillas.
 - [ ] **Requerimientos de la UIF**, si el pase trae la doble firma de E13: hay dos personas distintas, una con el permiso de gestionar y otra con el de aprobar. Una prepara la respuesta y la
       otra la aprueba. Hacerlo con el backoffice nuevo y la sesión renovada: con una pestaña vieja la respuesta quedaría preparada y sin entregar.
 - [ ] **Dar un rol** a una persona de prueba del personal desde el backoffice. Si es un rol de riesgo alto, tiene que pedir una segunda persona.
+
+- [ ] **Intentar disolver un grupo de prueba y reemplazar a un integrante** (condición 185): los dos intentos tienen que ser rechazados, y el grupo queda igual. Si alguno avanza, **parar** y avisar: TEST no se reabre.
 
 Ninguna puede mostrar un error inesperado. Por último, repetir tres consultas del paso 3: asientos descuadrados en `0`; tipo de cambio, con `BOB a USD` en `SEGUIR`; y ancho de las columnas de avisos, en `255`.
 
@@ -1252,13 +1261,15 @@ Va **después** de desplegar, cuando las fotos nuevas ya se guardan limpias. Imp
 
 Pasarle los totales a la orquestadora. **No borrar nada:** si se eliminan las versiones viejas lo decide el usuario con ese número. No frena el pase.
 
-## Paso 7-H · Encender la confirmación de la cuota (freno para cerrar el pase)
+## Paso 7-H · Encender la confirmación de la cuota y la de la cuenta destino (freno para cerrar el pase)
 
 Con la app nueva ya instalada en el teléfono de prueba:
 
 1. En Coolify, `CUOTA_EXIGIR_SEGUNDO_FACTOR=true`, y redesplegar `grupos`, `aportes` e `identidad`, en ese orden.
 2. Desde la app nueva, pagar una cuota con saldo: tiene que pedir el código, y pagarse con él.
-3. **Si no se puede encender, el pase no está cerrado.** Avisar a la orquestadora.
+3. En Coolify, `CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR=true`, y redesplegar `entregas`. Solo si la app instalada trae la `-h7` de E2; si no, dejarla en `false`.
+4. Registrar o cambiar la cuenta para retirar: con una app sin actualizar tiene que rechazarla y no guardar nada; con la nueva pide el código, y entra.
+5. **Si alguna de las dos no se puede encender, el pase no está cerrado.** Avisar a la orquestadora.
 
 ## Paso 8 · Volver a prender lo automático
 
@@ -1336,7 +1347,7 @@ Una persona del área legal valida los textos legales del sitio y la tabla `AFIR
 - **Consumidor de facturas de `erp`:** hasta correr la consulta de su runbook y tener una alerta sobre su cola de error.
 - **Cobrar anuncios con plata real:** hasta cerrar la condición 13.
 - **Cerrar un mes:** ni en TEST, hasta que E15 `-h3` esté en la misma versión.
-- **Reemplazar a un integrante o disolver un grupo:** hasta que estén completos.
+- **Reemplazar a un integrante o disolver un grupo** (condiciones 64-A y 185): hasta que estén completos, con su propio interruptor en apagado. `MODELO_A_HABILITADO` es otro y no alcanza.
 - **Pago automático de la cuota** (#1061): `PAGO_AUTOMATICO_HABILITADO=false`. Antes de encenderlo, en cualquier entorno: `grupos` informa de quién es hoy la participación (E17) y `aportes` tiene su cuenta de servicio; `notificaciones` respeta
   el campo `avisar` (E12); hay una alarma en `despliegue/alertas/reglas.yml` para `aportes.debitos{resultado="CONTRADICCION"}`; y se probó con los servicios reales la espera de 24 horas (E17 y T2). El interruptor va último. Se
   apaga con `false`, y dejan de pedirse débitos.

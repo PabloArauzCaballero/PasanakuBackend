@@ -3,7 +3,7 @@
 Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 121-B se sumaron después. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8` (desde las 08:09 UTC, `e74ddb1b6`, por #1001), `main` = `38e5fe977`.
 Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-tvzma3`.
 
-**Resumen de 146: 1 cerrada, 25 preparadas, 120 abiertas. Hoy no se puede fusionar a `test`.**
+**Resumen de 147: 1 cerrada, 25 preparadas, 121 abiertas. Hoy no se puede fusionar a `test`.**
 «Preparada» = el código está aprobado y falta su CI o su fusión, o ya está en `dev` y falta mirarlo en el servidor.
 «Leído» = lo dice el PR o su revisión y no lo reproduje.
 
@@ -155,6 +155,7 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 172 | Una cuota no figura pagada si su plata ya volvió | Abierta | E11 `-h14` (da2b271b9), sin PR. Consulta en la guía, antes y después | E11 | TEST |
 | 179 | Ninguna cuota figura pagada sin su cobro en el libro, y las inversiones con el aliado y los retiros de negocios siguen apagados | Preparada | Guía, pasos 1-D, 3, 7 y 8. Probado con datos sintéticos (`evidencia/cuotas-sin-cobro.txt`); falta correrlo en TEST. No frena el despliegue, sí el cierre | D1 y quien opera TEST | TEST |
 | 178 | Deshacer el reverso de una cuota deja iguales el libro y la cuota | Abierta | E11 `-h17` (15d872bfd), sin PR. Consulta en la guía, antes y después; probada con datos sintéticos sobre el esquema de `test` | E11 | TEST |
+| 185 | Disolver un grupo y reemplazar a un integrante quedan apagados con su propio interruptor, y un intento se rechaza después de instalar | Abierta | Freno en la guía; falta el nombre del interruptor, que pasa E12. Sin esto no hay pase a `test` | E12, D1 | TEST |
 
 ## Fuera de la lista, y también frena
 

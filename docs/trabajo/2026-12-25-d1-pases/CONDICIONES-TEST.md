@@ -1,15 +1,15 @@
 # Las condiciones de TEST, en grupos
 
-Foto del 2026-12-25 16:45 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
+Foto del 2026-12-25 16:59 UTC. Sale de `ensayo/tres-grupos.py`, cruzando la matriz con los PR y con el último veredicto escrito de cada revisora. Los pares condición–PR los
 puse yo leyendo títulos y veredictos. Donde no pude enlazarla con un PR, va a «sin aprobar».
 
 | Grupo | Cuántas |
 |---|---|
 | 1. Ya fusionada en `dev` | 16 |
 | 2. Aprobada, esperando CI y fusión | 22 |
-| 3. Todavía sin aprobar | 54: 36 en revisión, 9 en trabajo y 9 esperando al usuario |
+| 3. Todavía sin aprobar | 55: 36 en revisión, 10 en trabajo y 9 esperando al usuario |
 | 4. No dependen de un PR: se cierran en el servidor o en la pasada final | 10 |
-| **Total** | **102** |
+| **Total** | **103** |
 
 **Capacidad de TEST:** con la casilla actual, unos 7 grupos completos de 4 personas por día, si nadie usa autenticador (28 códigos por grupo; contado por E17 en el código, no medido). Con autenticador no se gasta correo: quien prueba lo
 activa antes de empezar.
@@ -124,6 +124,7 @@ En el grupo 2, a varias les cambió la punta después de la aprobación (por uni
 - **158** · Identidad tiene topes de correo propios
 - **179** · Ninguna cuota figura pagada sin su cobro en el libro, y las inversiones con el aliado y los retiros de negocios siguen apagados
 - **178** · Deshacer el reverso de una cuota deja iguales el libro y la cuota
+- **185** · Disolver un grupo y reemplazar a un integrante quedan apagados con su propio interruptor, y un intento se rechaza después de instalar
 
 ## 4. Se cierran en el servidor o en la pasada final
 
