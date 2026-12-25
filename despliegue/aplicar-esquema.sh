@@ -63,7 +63,9 @@ revisar_duenos "FRENADO, no se cambio nada: el dueno de los controles de roles n
 # Sobre una base vacia no hace nada.
 # Tablas particionadas: se cambia la MADRE y PostgreSQL lo propaga. Una columna no se agrega a una
 # particion y un CHECK heredado no se borra desde ella (TEST, 2026-11-25).
+CHECKS_NUEVOS=/tmp/checks-nuevos.sql
 expandir_columnas() {
+  : > "${CHECKS_NUEVOS}"
   local ref="${PGDATABASE}_ref" hay
   hay=$(psql -tAc "select count(*) from information_schema.tables where table_schema = 'identidad'" 2>/dev/null || echo 0)
   if [ "${hay:-0}" -eq 0 ]; then echo "esquema: base vacia, nada que expandir"; return 0; fi
@@ -97,7 +99,8 @@ SELECT format($f$DO $q$ BEGIN
 -- Lo mismo para los CHECK en linea del CREATE TABLE (listas de valores que crecieron): el
 -- CREATE TABLE IF NOT EXISTS no los refresca y la semilla nueva (p. ej. una cuenta de tipo
 -- CUSTODIA_INVERSION) los viola. Se reemplaza el CHECK cuya definicion difiere; ensanchar una
--- lista no puede fallar por datos, y si estrecha una y hay filas fuera, FALLA y es lo correcto.
+-- lista no puede fallar por datos, y si estrecha una y hay filas fuera, FALLA y es lo correcto: aca todavia
+-- no se cambio nada. Solo los que YA existen: uno nuevo se agrega despues de aplicar.sql (agregar_checks_nuevos).
 SELECT format($f$DO $q$ DECLARE d text; BEGIN
   IF to_regclass(%L) IS NOT NULL THEN
     SELECT pg_get_constraintdef(k.oid) INTO d FROM pg_constraint k
@@ -105,9 +108,9 @@ SELECT format($f$DO $q$ DECLARE d text; BEGIN
     -- PostgreSQL reescribe la lista de un IN en el CREATE TABLE y en un ADD CONSTRAINT con
     -- casts y parentesis distintos: se comparan sin ellos para que la segunda corrida no
     -- recree lo que no cambio. Un cambio de valores o de numeros si difiere.
-    IF regexp_replace(d, '::(character varying|text)(\[\])?|[()]', '', 'g')
+    IF d IS NOT NULL AND regexp_replace(d, '::(character varying|text)(\[\])?|[()]', '', 'g')
        IS DISTINCT FROM regexp_replace(%L, '::(character varying|text)(\[\])?|[()]', '', 'g') THEN
-      IF d IS NOT NULL THEN ALTER TABLE %I.%I DROP CONSTRAINT %I; END IF;
+      ALTER TABLE %I.%I DROP CONSTRAINT %I;
       ALTER TABLE %I.%I ADD CONSTRAINT %I %s;
       RAISE NOTICE 'esquema: restriccion actualizada %%', %L;
     END IF;
@@ -115,6 +118,21 @@ SELECT format($f$DO $q$ DECLARE d text; BEGIN
   n.nspname || '.' || c.relname, n.nspname || '.' || c.relname, k.conname,
   pg_get_constraintdef(k.oid),
   n.nspname, c.relname, k.conname,
+  n.nspname, c.relname, k.conname, pg_get_constraintdef(k.oid),
+  n.nspname || '.' || c.relname || '.' || k.conname)
+  FROM pg_constraint k
+  JOIN pg_class c ON c.oid = k.conrelid AND c.relkind IN ('r', 'p')
+  JOIN pg_namespace n ON n.oid = c.relnamespace
+ WHERE k.contype = 'c' AND k.coninhcount = 0 AND n.nspname !~ '^pg_' AND n.nspname NOT IN ('information_schema', 'public')
+ ORDER BY n.nspname, c.relname, k.conname;
+SQL
+  psql -d "${ref}" -tA -v ON_ERROR_STOP=1 > "${CHECKS_NUEVOS}" <<'SQL'
+SELECT format($f$DO $q$ BEGIN
+  IF to_regclass(%L) IS NOT NULL AND NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = to_regclass(%L) AND conname = %L) THEN
+    ALTER TABLE %I.%I ADD CONSTRAINT %I %s;
+    RAISE NOTICE 'esquema: restriccion agregada %%', %L;
+  END IF; END $q$;$f$,
+  n.nspname || '.' || c.relname, n.nspname || '.' || c.relname, k.conname,
   n.nspname, c.relname, k.conname, pg_get_constraintdef(k.oid),
   n.nspname || '.' || c.relname || '.' || k.conname)
   FROM pg_constraint k
@@ -133,8 +151,23 @@ SQL
 }
 expandir_columnas || exit 1
 
+# Los CHECK que la base todavia no tenia van DESPUES de aplicar.sql, que trae las correcciones que dejan las filas viejas en
+# regla. Antes se agregaban en la expansion: una base de `main` con una cuenta VERIFICADA sin referencia cortaba ahi, sin
+# llegar a corregirla. Hacen falta igual: un CHECK escrito dentro de un CREATE TABLE no lo agrega nadie mas.
+# No para en el primero que falla: quien lo lee necesita la lista entera. Solo la linea del error: el DETAIL trae la fila.
+agregar_checks_nuevos() {
+  psql -q -f "${CHECKS_NUEVOS}" > /tmp/checks-nuevos.log 2>&1 || true
+  if grep -q 'ERROR' /tmp/checks-nuevos.log; then
+    grep -oE 'ERROR: .*' /tmp/checks-nuevos.log
+    echo "esquema: hay filas que no cumplen una restriccion nueva, y ninguna correccion las arregla"; return 1
+  fi
+  echo "esquema: restricciones CHECK agregadas: $(grep -c 'restriccion agregada' /tmp/checks-nuevos.log)"
+  grep 'restriccion agregada' /tmp/checks-nuevos.log | sed 's/^.*esquema: /esquema:   + /' | head -80 || true
+}
+
 echo "esquema: aplicando sql/aplicar.sql"
 psql -v ON_ERROR_STOP=1 -q -f /sql/aplicar.sql
+agregar_checks_nuevos || exit 1
 
 echo "esquema: catalogos minimos (sql/60_semillas)"
 psql -v ON_ERROR_STOP=1 -q -f /sql/60_semillas/sembrar.sql
