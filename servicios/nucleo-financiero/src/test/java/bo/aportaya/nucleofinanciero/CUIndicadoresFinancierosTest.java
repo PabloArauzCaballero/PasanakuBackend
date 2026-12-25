@@ -95,6 +95,12 @@ class CUIndicadoresFinancierosTest extends BaseDeAportes {
                         "COMISIONES_COBRADAS")
                 .hasSize(10);
         assertThat(calculados)
+                .as("contiene a lo pagado tarde, que las areas ven: la resta no se puede dejar hacer")
+                .filteredOn(c -> c.soloLibro())
+                .extracting(c -> c.indicador().codigo())
+                .containsOnly("APORTES_COBRADOS")
+                .hasSize(2);
+        assertThat(calculados)
                 .as("cada hueco dice de que moneda es")
                 .extracting(c -> c.indicador().moneda())
                 .containsOnly(Moneda.BOB, Moneda.USD);

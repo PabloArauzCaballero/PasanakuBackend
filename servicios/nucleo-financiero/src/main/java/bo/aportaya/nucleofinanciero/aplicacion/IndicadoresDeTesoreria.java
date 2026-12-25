@@ -31,7 +31,19 @@ public class IndicadoresDeTesoreria implements CalculadorDeIndicadores {
 
     private static final String CUSTODIA = "1.1.01";
 
-    private static final String FONDO_DE_GARANTIA = "2.1.03";
+    /** Lo que se les debe a los negocios por lo que ya les compraron. */
+    private static final String NEGOCIOS = "2.3.02";
+
+    /** Cobrado y todavia en camino a la custodia: los aportes al fondo de garantia y lo que paga quien estaba en mora. */
+    private static final String POR_LIQUIDAR = "1.1.02";
+
+    /**
+     * Todo lo ajeno. Una compra pasa plata de la persona al negocio sin que salga nada de la custodia, asi que mirar solo a los
+     * clientes haria subir la cobertura con cada compra. 2.1.04 es lo recibido que todavia no se sabe de quien es.
+     */
+    private static final String[] AJENO = {"2.1.01", "2.1.02", "2.1.03", "2.1.04", NEGOCIOS};
+
+    private static final String[] RESPALDO = {CUSTODIA, POR_LIQUIDAR};
 
     private final SaldosDelMayorRepositorio saldos;
     private final Reloj reloj;
@@ -48,6 +60,8 @@ public class IndicadoresDeTesoreria implements CalculadorDeIndicadores {
         for (Moneda moneda : Moneda.values()) {
             calculados.add(saldo(dsl, periodo, moneda, "DINERO_DE_CLIENTES", "Dinero de clientes", DE_CLIENTES));
             calculados.add(saldo(dsl, periodo, moneda, "DINERO_EN_CUSTODIA", "Dinero en custodia", CUSTODIA));
+            calculados.add(saldo(dsl, periodo, moneda, "DINERO_POR_LIQUIDAR", "Dinero por liquidar", POR_LIQUIDAR));
+            calculados.add(saldo(dsl, periodo, moneda, "DINERO_DE_NEGOCIOS", "Dinero de negocios", NEGOCIOS));
             calculados.add(entregado(dsl, periodo, moneda));
         }
         calculados.add(cobertura(dsl, periodo));
@@ -75,7 +89,7 @@ public class IndicadoresDeTesoreria implements CalculadorDeIndicadores {
 
     /** El mayor sabe de que grupo salio, no a que persona fue: sin poder contarlas, va solo para el libro. */
     private Calculado entregado(DSLContext dsl, PeriodoDeTablero periodo, Moneda moneda) {
-        Saldo s = saldos.entregado(dsl, periodo.rango(), moneda, FONDO_DE_GARANTIA);
+        Saldo s = saldos.entregado(dsl, periodo.rango(), moneda, CUSTODIA);
         return Calculado.reconstruible(
                         Indicador.publicar(
                                 new Definicion("ENTREGADO_A_PARTICIPANTES", Unidad.DINERO, 0, false),
@@ -90,19 +104,19 @@ public class IndicadoresDeTesoreria implements CalculadorDeIndicadores {
         var definicion = new Definicion("COBERTURA_DE_CUSTODIA", Unidad.RAZON, 0, false);
         LocalDate cierre = periodo.rango().fin();
         List<Moneda> conDeuda = Arrays.stream(Moneda.values())
-                .filter(m -> !saldos.al(dsl, cierre, m, DE_CLIENTES).monto().esCero())
+                .filter(m -> !saldos.al(dsl, cierre, m, AJENO).monto().esCero())
                 .toList();
         if (conDeuda.size() != 1) {
             Motivo motivo = conDeuda.isEmpty() ? Motivo.SIN_DATOS : Motivo.NO_IMPLEMENTADO;
             return Calculado.reconstruible(Indicador.sinValor(definicion, motivo), "Cobertura de custodia");
         }
         Moneda moneda = conDeuda.getFirst();
-        Saldo deuda = saldos.al(dsl, cierre, moneda, DE_CLIENTES);
-        BigDecimal custodia = saldos.al(dsl, cierre, moneda, CUSTODIA).monto().monto();
+        Saldo deuda = saldos.al(dsl, cierre, moneda, AJENO);
+        BigDecimal respaldo = saldos.al(dsl, cierre, moneda, RESPALDO).monto().monto();
         return Calculado.reconstruible(
                         Indicador.publicar(
                                 definicion,
-                                new Medicion(custodia, deuda.monto().monto(), null, deuda.asientos()),
+                                new Medicion(respaldo, deuda.monto().monto(), null, deuda.asientos()),
                                 null),
                         "Cobertura de custodia")
                 .soloParaElLibro();
