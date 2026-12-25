@@ -56,7 +56,6 @@ public class CU04Autenticar {
     private final CU194AccesoDeOperador operador;
     private final CierreDeIntento cierre;
 
-    private final CredencialSenuelo senuelo;
     private IngresoDePersona persona;
 
     public CU04Autenticar(
@@ -76,7 +75,6 @@ public class CU04Autenticar {
         this.usuarios = usuarios;
         this.accesos = accesos;
         this.hasheador = hasheador;
-        this.senuelo = new CredencialSenuelo(hasheador);
         this.desafio = desafio;
         this.correos = correos;
         this.outbox = outbox;
@@ -115,7 +113,13 @@ public class CU04Autenticar {
         // IDCU-FRAGIL-101: un ingreso a la vez por usuario; el conteo de fallidos tiene que ver los anteriores.
         usuarioId.ifPresent(u -> accesos.serializarPorUsuario(dsl, u));
         UUID intentoId = accesos.registrarIntento(
-                dsl, usuarioId, entrada.identificador(), entrada.ip(), entrada.agente(), entrada.huella(), ahora);
+                dsl,
+                usuarioId,
+                entrada.identificadorQueCuenta(),
+                entrada.ip(),
+                entrada.agente(),
+                entrada.huella(),
+                ahora);
 
         PerfilDeAcceso perfil = usuarioId.map(u -> usuarios.perfilDe(dsl, u)).orElse(PerfilDeAcceso.participante());
         // Las personas no se bloquean por claves ajenas (§2a). El personal interno conserva el bloqueo de cuenta.
@@ -128,7 +132,12 @@ public class CU04Autenticar {
 
         if (!perfil.esOperador()) {
             var rechazo = persona.mirarLaClave(
-                    dsl, usuario, intentoId, estadoDelFreno, entrada, () -> credencialCorrecta(dsl, usuario, entrada));
+                    dsl,
+                    usuario,
+                    intentoId,
+                    estadoDelFreno,
+                    entrada,
+                    () -> persona.credencialCorrecta(usuarios.hashDeCredencial(dsl, usuario), entrada));
             if (rechazo.isPresent()) {
                 return rechazo.get();
             }
@@ -145,7 +154,7 @@ public class CU04Autenticar {
                             estadoDelFreno, entrada, perfil, "Tu cuenta esta bloqueada temporalmente por seguridad."));
         }
 
-        if (perfil.esOperador() && !credencialCorrecta(dsl, usuario, entrada)) {
+        if (perfil.esOperador() && !persona.credencialCorrecta(usuarios.hashDeCredencial(dsl, usuario), entrada)) {
             if (cierre.bloquearSiCorresponde(dsl, usuario, entrada, politica, ahora)) {
                 return cierre.cerrar(
                         dsl,
@@ -257,10 +266,9 @@ public class CU04Autenticar {
                         "FACTOR_REQUERIDO",
                         ResultadoDeAutenticacion.faltaSegundoFactor(dispositivo.confiable()));
             }
+            String valor = entrada.factorPresentado().get();
             boolean valido = (perfil.esOperador() || !estadoDelFreno.sinMasCodigos())
-                    && factor.map(tipo -> desafio.validar(
-                                    usuario, tipo, entrada.factorPresentado().get()))
-                            .orElse(false);
+                    && factor.map(tipo -> desafio.validar(usuario, tipo, valor)).orElse(false);
             if (!valido) {
                 return cierre.cerrar(
                         dsl,
@@ -287,15 +295,5 @@ public class CU04Autenticar {
 
         return ResultadoDeAutenticacion.sesionAbierta(
                 usuario, sesion.id(), sesion.expiraEn(), dispositivo.confiable(), perfil.esOperador());
-    }
-
-    private boolean credencialCorrecta(DSLContext dsl, UUID usuario, EntradaAutenticacion entrada) {
-        Optional<String> hash = usuarios.hashDeCredencial(dsl, usuario);
-        if (hash.isEmpty()) {
-            // Sin credencial guardada tambien se paga el Argon2 (mismo motivo que el usuario inexistente).
-            hasheador.coincide(entrada.credencial(), senuelo.hash());
-            return false;
-        }
-        return hasheador.coincide(entrada.credencial(), hash.get());
     }
 }

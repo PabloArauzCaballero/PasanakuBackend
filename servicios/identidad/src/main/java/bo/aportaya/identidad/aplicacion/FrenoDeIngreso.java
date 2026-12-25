@@ -102,7 +102,8 @@ public class FrenoDeIngreso {
         // Recuperar la clave prueba quien es: los fallos de antes dejan de contar.
         OffsetDateTime desde = usuario.flatMap(u -> accesos.ultimaRecuperacionDeClaveDesde(dsl, u, inicio))
                 .orElse(inicio);
-        Fallos f = intentos.contar(dsl, usuario, entrada.identificador(), entrada.huella(), entrada.ip(), desde);
+        Fallos f =
+                intentos.contar(dsl, usuario, entrada.identificadorQueCuenta(), entrada.huella(), entrada.ip(), desde);
         Duration plazo = espera.tras(f.propios());
         // Sin plazo no hay espera, aunque este pedido haya empezado antes que el ultimo fallo (esperaba su turno en el
         // candado).

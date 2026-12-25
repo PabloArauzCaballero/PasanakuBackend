@@ -52,6 +52,15 @@ record IngresoDePersona(
                 freno.rechazo(estado, entrada));
     }
 
+    /** Sin credencial guardada tambien se paga el Argon2 (mismo motivo que el usuario inexistente). */
+    boolean credencialCorrecta(Optional<String> hash, EntradaAutenticacion entrada) {
+        if (hash.isEmpty()) {
+            hasheador.coincide(entrada.credencial(), senuelo.hash());
+            return false;
+        }
+        return hasheador.coincide(entrada.credencial(), hash.get());
+    }
+
     /** Vacio si la clave es la suya. En espera la clave no se mira, y se paga lo mismo que si se mirara. */
     Optional<ResultadoDeAutenticacion> mirarLaClave(
             DSLContext dsl,

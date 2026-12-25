@@ -1,7 +1,7 @@
 package bo.aportaya.identidad.aplicacion;
 
-import bo.aportaya.identidad.dominio.puertos.DesafioDeFactor;
 import bo.aportaya.identidad.dominio.TurnosDeCalculo;
+import bo.aportaya.identidad.dominio.puertos.DesafioDeFactor;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Traza;
