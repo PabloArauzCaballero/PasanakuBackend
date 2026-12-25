@@ -20,7 +20,7 @@ que después no podía cobrar sus 1000. Reproducido por HTTP con el rol `svc_nuc
 | H1.S2.M2 | La persona lee cuánto volvió y cuánto falta; el reporte fiscal no dice que cuadra; un medidor cuenta los pendientes | `*CU125*`, `*CU128*` | PASS |
 | H1.S2.M3 | `inversiones` manda la orden; el pacto se prueba de los dos lados | `contractTest`, `*Pacto*` | PASS |
 | H1.S2.M4 | Invertir viene apagado (`AP-CU121-09`); órdenes ya creadas y rescates siguen | `*CU121Apagado*` | PASS |
-| H2.S1.M2 | Generados al día y regresión de los dos servicios | `check`, `test`, `webTest`, `contractTest`, `testBarrido`, `integrationTest` | PASS, abajo |
+| H2.S1.M2 | Generados al día y regresión de los dos servicios | `check`, `test`, `webTest`, `contractTest`, `testBarrido`, `integrationTest`; `sagaTest` después | PASS, abajo |
 | H2.S1.M1 | ADR-094 con las opciones para Contabilidad; ninguna cuenta ni asiento nuevo | `verificar_boveda.py` | TODO OK |
 
 ## A medias
@@ -87,6 +87,9 @@ inversiones integrationTest 163 fallos 0 salteadas 0
   se pasó a una rama desde `dev`. Solo cambió la base de las pruebas con el rol real, que en #976 usaba piezas de ese PR.
 - Los códigos iban a ser 20 y 21. El 20 ya lo usa `grupos` para un alias repetido: quedaron 17 y 18.
 - La regresión marcó dos archivos de más de 300 líneas: saqué `EnElLibro` y acorté `LibroDeBilletera`. El límite no se tocó.
+- **`sagaTest` no estaba en mi regresión** y el CI la mostró en rojo: dos pruebas de `OrdenSagaTest` seguían la regla vieja. El
+  producto no cambió. El cuadre global suma ahora los rendimientos pendientes leídos de `instruccion_libro` (7,20 = 8,00 menos
+  0,80 de comisión) y da 20.000,00 exacto. El rescate con todo caído comprueba el capital una sola vez y 177,53 pendientes.
 - Nueve pruebas de `inversiones` afirmaban que la ganancia se cobraba en el momento. Ahora afirman que vuelve el capital y que la
   ganancia queda pendiente por el importe exacto. No se quitó ninguna.
 
