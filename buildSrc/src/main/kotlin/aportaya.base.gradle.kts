@@ -92,6 +92,46 @@ tasks.withType<Test>().configureEach {
     }
 }
 
+// ------------------------------------------- lo que una prueba lee del repositorio --
+//
+// Gradle solo sabe de las clases compiladas. Una prueba que abre un pacto, un OpenAPI, una semilla o el codigo de otro
+// servicio quedaba UP-TO-DATE aunque ese archivo cambiara: contestaba el verde de antes sin mirar. Aca se declara para
+// TODA tarea de prueba, tambien para las que se agreguen despues. Se midio que lee cada una (docs/trabajo/
+// 2026-12-25-t1-entradas-de-las-pruebas); `scripts/test_entradas_de_pruebas.py` lo comprueba cambiando archivos.
+val repositorio = rootProject.layout.projectDirectory
+
+val leidoPorTodas = files(
+    repositorio.dir("sql").asFileTree,
+    repositorio.dir("contratos").asFileTree,
+    repositorio.dir("infra/seeders").asFileTree,
+    repositorio.dir("servicios").asFileTree.matching { include("*/src/main/resources/openapi/**") },
+    // Los barridos leen el TEXTO de su modulo: un comentario o un README no cambian la clase compilada.
+    layout.projectDirectory.dir("src").asFileTree,
+)
+
+// Un archivo que la prueba nombra entero —el codigo de otro servicio, un guion— se declara solo: nadie tiene que
+// acordarse de anotarlo en otro lado. Una ruta armada por partes no se ve desde aca: esa va en el build del modulo.
+val rutaLiteral = Regex(""""([^"\s]+/[^"\s]+)"""")
+val leidoPorNombre = files(
+    provider {
+        layout.projectDirectory.dir("src/test").asFileTree.matching { include("**/*.java") }.files
+            .flatMap { fuente -> rutaLiteral.findAll(fuente.readText()).map { it.groupValues[1] } }
+            .distinct()
+            .filterNot { it.startsWith("/") || it.contains("..") }
+            .map { repositorio.asFile.resolve(it) }
+            .filter { it.isFile }
+    },
+)
+
+tasks.withType<Test>().configureEach {
+    inputs.files(leidoPorTodas)
+        .withPropertyName("leidoDelRepositorio")
+        .withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.files(leidoPorNombre)
+        .withPropertyName("leidoPorNombre")
+        .withPathSensitivity(PathSensitivity.RELATIVE)
+}
+
 // --------------------------------------------------------------- contenedores --
 //
 // Cada modulo corre en su propia JVM, asi que cada uno arranca su PostgreSQL de

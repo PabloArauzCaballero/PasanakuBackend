@@ -1,0 +1,22 @@
+21 registros de jobs de CI (15 de «Los cinco corredores» y 1 de «Formato…» de PR; 4 de «Formato…» y 1 de «Los cinco corredores» de push a dev)
+51698709091: cache inicial vacia=1 · FROM-CACHE=0
+51704257163: cache inicial vacia=1 · FROM-CACHE=0
+51704284714: cache inicial vacia=1 · FROM-CACHE=0
+51704353167: cache inicial vacia=1 · FROM-CACHE=0
+51705775702: cache inicial vacia=1 · FROM-CACHE=0
+51707772678: cache inicial vacia=1 · FROM-CACHE=0
+51711116290: cache inicial vacia=1 · FROM-CACHE=0
+51712862793: cache inicial vacia=1 · FROM-CACHE=0
+51714295221: cache inicial vacia=1 · FROM-CACHE=0
+51717113662: cache inicial vacia=1 · FROM-CACHE=0
+51719801467: cache inicial vacia=1 · FROM-CACHE=0
+51720637636: cache inicial vacia=1 · FROM-CACHE=0
+51720719271: cache inicial vacia=1 · FROM-CACHE=0
+51723478978: cache inicial vacia=1 · FROM-CACHE=0
+51723831831: cache inicial vacia=1 · FROM-CACHE=0
+dev-159832859336: cache inicial vacia=1 · FROM-CACHE=0
+dev-159856248079: cache inicial vacia=1 · FROM-CACHE=0
+dev-159861182395: cache inicial vacia=1 · FROM-CACHE=0
+dev-159883568094: cache inicial vacia=1 · FROM-CACHE=0
+dev-159927564149: cache inicial vacia=1 · FROM-CACHE=0
+dev-pr1: cache inicial vacia=1 · FROM-CACHE=0
