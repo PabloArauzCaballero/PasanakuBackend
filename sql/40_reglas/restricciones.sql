@@ -4476,6 +4476,26 @@ CREATE TRIGGER tg_pago_proveedor_moneda
   BEFORE INSERT ON pago_a_proveedor
   FOR EACH ROW EXECUTE FUNCTION fn_ctb_moneda_del_pago();
 
+-- Hasta tener tipo de cambio registrado, una compra nueva va en bolivianos. Por disparador: las viejas quedan como están.
+-- El nombre lo deja último: una orden aprobada se rechaza primero por estar congelada (R-CTB-14).
+CREATE OR REPLACE FUNCTION fn_ctb_compra_en_bolivianos() RETURNS trigger AS $$
+BEGIN
+  IF NEW.moneda IS DISTINCT FROM 'BOB' THEN
+    RAISE EXCEPTION 'R-CTB-12: por ahora las compras van en BOB; llegó %', NEW.moneda;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_orden_compra_solo_bolivianos ON orden_compra;
+CREATE TRIGGER tg_orden_compra_solo_bolivianos
+  BEFORE INSERT OR UPDATE OF moneda ON orden_compra
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_compra_en_bolivianos();
+
+DROP TRIGGER IF EXISTS tg_factura_proveedor_solo_bolivianos ON factura_proveedor;
+CREATE TRIGGER tg_factura_proveedor_solo_bolivianos
+  BEFORE INSERT OR UPDATE OF moneda ON factura_proveedor
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_compra_en_bolivianos();
+
 -- R-CTB-13 · las facturas de una orden no superan juntas lo aprobado
 -- La orden se bloquea ANTES de sumar, para que dos facturas a la vez se evaluen una detras de otra.
 CREATE OR REPLACE FUNCTION fn_ctb_tope_de_la_orden() RETURNS trigger AS $$

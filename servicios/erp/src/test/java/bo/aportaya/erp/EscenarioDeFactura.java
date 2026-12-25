@@ -76,6 +76,8 @@ abstract class EscenarioDeFactura extends BaseDeErp {
             dslFixtura.execute(
                     "ALTER TABLE erp.factura_proveedor DISABLE TRIGGER tg_factura_proveedor_nace_sin_aprobar");
             dslFixtura.execute(
+                    "ALTER TABLE erp.factura_proveedor DISABLE TRIGGER tg_factura_proveedor_solo_bolivianos");
+            dslFixtura.execute(
                     """
                     INSERT INTO erp.factura_proveedor
                         (id, tercero_comercial_id, numero_factura, fecha_emision, fecha_vencimiento, monto, moneda,
@@ -91,6 +93,7 @@ abstract class EscenarioDeFactura extends BaseDeErp {
                     aprobadaPor);
             dslFixtura.execute(
                     "ALTER TABLE erp.factura_proveedor ENABLE TRIGGER tg_factura_proveedor_nace_sin_aprobar");
+            dslFixtura.execute("ALTER TABLE erp.factura_proveedor ENABLE TRIGGER tg_factura_proveedor_solo_bolivianos");
         });
         return id;
     }

@@ -4170,7 +4170,7 @@ ALTER TABLE ejecucion_tarea
 | R-CTB-09 | El saldo de una cuenta contable se deriva del libro, no lo escribe la aplicación | NIIF · partida doble | [[CU-24 Registrar el asiento contable de una operación]] |
 | R-CTB-10 | Un movimiento contable es de la misma moneda que su cuenta, y la cuenta no cambia de moneda con movimientos | NIIF · partida doble | [[CU-24 Registrar el asiento contable de una operación]] |
 | R-CTB-11 | Un pago a proveedor por factura y clave de idempotencia: reintentar el mismo pago no lo duplica | Control interno · idempotencia de dinero (regla 91.1.4) | [[CU-103 Registrar y pagar una factura de proveedor]] |
-| R-CTB-12 | Un pago a proveedor va en la moneda de su factura, y una factura, en la de su orden | Regla 91.1.2 (importe con moneda) · NIIF | [[CU-103 Registrar y pagar una factura de proveedor]] |
+| R-CTB-12 | Un pago a proveedor va en la moneda de su factura, y una factura, en la de su orden; hasta tener tipo de cambio, las compras nuevas van en bolivianos | Regla 91.1.2 (importe con moneda) · NIIF | [[CU-103 Registrar y pagar una factura de proveedor]] |
 | R-CTB-13 | Las facturas de una orden de compra son de su proveedor y juntas no superan lo aprobado | Control interno | [[CU-103 Registrar y pagar una factura de proveedor]] |
 | R-CTB-14 | Quien crea una orden de compra no la aprueba, su autor no se cambia y, una vez aprobada, tampoco su monto, su moneda ni su proveedor | Control interno · segregación | [[CU-102 Dar de alta un tercero comercial y su orden de compra]] |
 | R-CTB-15 | Una factura de proveedor la aprueba otra persona que quien la cargó, pidió su orden o dio de alta al proveedor; una sola vez | Control interno · segregación | [[CU-103 Registrar y pagar una factura de proveedor]] |
@@ -4456,6 +4456,24 @@ END $$ LANGUAGE plpgsql;
 CREATE TRIGGER tg_pago_proveedor_moneda
   BEFORE INSERT ON pago_a_proveedor
   FOR EACH ROW EXECUTE FUNCTION fn_ctb_moneda_del_pago();
+
+-- Hasta tener tipo de cambio registrado, una compra nueva va en bolivianos. Por disparador: las viejas quedan como están.
+-- El nombre lo deja último: una orden aprobada se rechaza primero por estar congelada (R-CTB-14).
+CREATE OR REPLACE FUNCTION fn_ctb_compra_en_bolivianos() RETURNS trigger AS $$
+BEGIN
+  IF NEW.moneda IS DISTINCT FROM 'BOB' THEN
+    RAISE EXCEPTION 'R-CTB-12: por ahora las compras van en BOB; llegó %', NEW.moneda;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_orden_compra_solo_bolivianos
+  BEFORE INSERT OR UPDATE OF moneda ON orden_compra
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_compra_en_bolivianos();
+
+CREATE TRIGGER tg_factura_proveedor_solo_bolivianos
+  BEFORE INSERT OR UPDATE OF moneda ON factura_proveedor
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_compra_en_bolivianos();
 
 -- R-CTB-13 · las facturas de una orden no superan juntas lo aprobado
 -- La orden se bloquea ANTES de sumar, para que dos facturas a la vez se evaluen una detras de otra.

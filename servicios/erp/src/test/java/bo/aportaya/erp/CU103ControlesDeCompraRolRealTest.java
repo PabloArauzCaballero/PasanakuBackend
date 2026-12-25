@@ -191,4 +191,34 @@ class CU103ControlesDeCompraRolRealTest extends EscenarioDeFactura {
         assertThat(rechazaLaBase("UPDATE erp.orden_compra SET moneda = 'USD' WHERE id = ?", orden.ordenId()))
                 .contains("R-CTB-14");
     }
+
+    @Test
+    @DisplayName("rechaza por R-CTB-12: la base no admite una compra nueva en otra moneda que bolivianos")
+    void compraNuevaEnOtraMoneda() {
+        String orden =
+                """
+                INSERT INTO erp.orden_compra
+                    (tercero_comercial_id, numero, descripcion, monto_total, moneda, estado, creada_por)
+                VALUES (?, ?, 'Compra sintetica', 100, 'USD', 'BORRADOR', ?)
+                """;
+        assertThat(rechazaLaBase(
+                        orden,
+                        proveedor,
+                        "OC-USD-" + UUID.randomUUID().toString().substring(0, 8),
+                        solicitante.usuarioId()))
+                .contains("R-CTB-12");
+        String factura =
+                """
+                INSERT INTO erp.factura_proveedor
+                    (tercero_comercial_id, numero_factura, fecha_emision, fecha_vencimiento, monto, moneda, monto_pagado,
+                     estado, registrada_por)
+                VALUES (?, ?, current_date, current_date, 100, 'USD', 0, 'REGISTRADA', ?)
+                """;
+        assertThat(rechazaLaBase(
+                        factura,
+                        proveedor,
+                        "F-USD-" + UUID.randomUUID().toString().substring(0, 8),
+                        cargador.usuarioId()))
+                .contains("R-CTB-12");
+    }
 }
