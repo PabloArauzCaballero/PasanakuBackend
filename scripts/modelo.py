@@ -627,6 +627,10 @@ PARTICIONADAS = {
 # idempotente, igual que la evolucion del outbox (ADR-027). Solo se AMPLIA: ninguna
 # fila existente queda invalida.
 CK_AMPLIADOS = {
+    # 2026-12-25: el usuario confirma con segundo factor cada pago por QR, transferencia y compra: propositos PAGO_QR,
+    # TRANSFERENCIA y COMPRA. Los tres valores anteriores siguen valiendo. Sin estas entradas la base ya aplicada los rechaza.
+    "desafio_step_up": ["proposito"],
+    "evidencia_mfa_consumida": ["proposito"],
     # 2026-12-10: dec6 L4 H1.S3.M2 — la diligencia de un PEP espera su segunda revision (cuatro ojos reales,
     # R-UIF-10): estado PENDIENTE_2DA. Sin esta entrada la base ya aplicada no lo acepta.
     "debida_diligencia": ["estado"],

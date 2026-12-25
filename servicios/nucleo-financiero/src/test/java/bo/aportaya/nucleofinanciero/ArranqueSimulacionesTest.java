@@ -43,6 +43,10 @@ class ArranqueSimulacionesTest {
         con(perfiles, DESEMBOLSO).run(c -> assertThat(c).hasFailed());
         con(perfiles, "aportaya.qr.negocio-de-prueba.socio=5a5d0000-0000-4000-8000-0000000000a1")
                 .run(c -> assertThat(c).getFailure().rootCause().hasMessageContaining("QR_NEGOCIO_DE_PRUEBA_SOCIO"));
+        for (String acto : new String[] {"transferencia", "compra"}) {
+            con(perfiles, "aportaya." + acto + ".exigir-segundo-factor=false")
+                    .run(c -> assertThat(c).getFailure().rootCause().hasMessageContaining("segundo factor"));
+        }
         con(perfiles).run(c -> assertThat(c)
                 .hasNotFailed()
                 .hasSingleBean(RetirosProveedorSimulado.class)

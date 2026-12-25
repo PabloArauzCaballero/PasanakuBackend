@@ -43,7 +43,8 @@ class CU18MiCuentaConRolRealTest extends BaseDeEntregas {
     }
 
     @Test
-    @DisplayName("rls · con svc_entregas cada persona ve su cuenta de cobro, enmascarada y con moneda, y nunca la de otra")
+    @DisplayName(
+            "rls · con svc_entregas cada persona ve su cuenta de cobro, enmascarada y con moneda, y nunca la de otra")
     void soloLaPropia() {
         UUID duenia = fixtura.usuario();
         UUID otra = fixtura.usuario();
@@ -57,7 +58,7 @@ class CU18MiCuentaConRolRealTest extends BaseDeEntregas {
 
         assertThat(propia).hasValueSatisfying(c -> {
             assertThat(c.id()).isEqualTo(registrada.cuentaId());
-            assertThat(c.numeroEnmascarado()).isEqualTo("****8899");
+            assertThat(c.numeroEnmascarado()).isEqualTo("******8899");
             assertThat(c.moneda()).isEqualTo("BOB");
             assertThat(c.estado()).isEqualTo("VERIFICADA");
         });

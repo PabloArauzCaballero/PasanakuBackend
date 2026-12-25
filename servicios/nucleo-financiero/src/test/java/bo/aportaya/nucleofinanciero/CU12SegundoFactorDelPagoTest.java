@@ -3,6 +3,7 @@ package bo.aportaya.nucleofinanciero;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import bo.aportaya.nucleofinanciero.dominio.LigaduraDeRetiro;
+import bo.aportaya.nucleofinanciero.dominio.Proposito;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -46,7 +47,8 @@ class CU12SegundoFactorDelPagoTest extends BaseDeNegocioPorQr {
     }
 
     private String ligada(UUID desde, UUID destino, String monto, UUID clave) {
-        return new LigaduraDeRetiro(desde, destino, EscenarioDeRetiro.bob(monto), clave.toString()).huella();
+        return new LigaduraDeRetiro(Proposito.PAGO_QR, desde, destino, EscenarioDeRetiro.bob(monto), clave.toString())
+                .huella();
     }
 
     @ParameterizedTest(name = "cobra {0}")
@@ -67,7 +69,7 @@ class CU12SegundoFactorDelPagoTest extends BaseDeNegocioPorQr {
                 contenido,
                 "30.00",
                 clave,
-                identidad.ligada(persona, UUID.randomUUID(), ligada(billetera, destino, "30.00", clave)));
+                identidad.ligada("PAGO_QR", persona, UUID.randomUUID(), ligada(billetera, destino, "30.00", clave)));
 
         assertThat(pagado.estado()).as(pagado.crudo()).isEqualTo(201);
         assertThat(pagado.json().path("pagadoEn").asText()).isNotBlank();
@@ -107,20 +109,21 @@ class CU12SegundoFactorDelPagoTest extends BaseDeNegocioPorQr {
                                 contenido,
                                 "5.00",
                                 claveDelOtro,
-                                identidad.ligada(persona, usada, ligada(billetera, destino, "5.00", claveDelOtro)))
+                                identidad.ligada(
+                                        "PAGO_QR", persona, usada, ligada(billetera, destino, "5.00", claveDelOtro)))
                         .estado())
                 .isEqualTo(201);
 
         String correcta = ligada(billetera, destino, "30.00", clave);
         var malas = new LinkedHashMap<String, String>();
-        malas.put("vencida", identidad.ligadaVencida(persona, correcta));
-        malas.put("ya usada", identidad.ligada(persona, usada, correcta));
+        malas.put("vencida", identidad.ligadaVencida("PAGO_QR", persona, correcta));
+        malas.put("ya usada", identidad.ligada("PAGO_QR", persona, usada, correcta));
         malas.put("sin ligar", identidad.correcto(persona));
-        malas.put("de otra persona", identidad.ligada(quienCobra, UUID.randomUUID(), correcta));
+        malas.put("de otra persona", identidad.ligada("PAGO_QR", quienCobra, UUID.randomUUID(), correcta));
         malas.put("firmada por otro", identidad.firmadaConOtraClave(persona));
         malas.put("inventada", "no-es-un-token");
         malas.put("de otro QR", deEsto(ligada(billetera, destinoDe(qrDe(cobra)), "30.00", clave)));
-        malas.put("de un retiro", deEsto(ligada(billetera, cuentaDeCobroLista(), "30.00", clave)));
+        malas.put("de otro destino", deEsto(ligada(billetera, cuentaDeCobroLista(), "30.00", clave)));
         malas.put("de otro importe", deEsto(ligada(billetera, destino, "3.00", clave)));
         malas.put("de otra billetera", deEsto(ligada(suBilletera, destino, "30.00", clave)));
         malas.put("de otra clave", deEsto(ligada(billetera, destino, "30.00", UUID.randomUUID())));
@@ -134,7 +137,7 @@ class CU12SegundoFactorDelPagoTest extends BaseDeNegocioPorQr {
     }
 
     private String deEsto(String huella) {
-        return identidad.ligada(persona, UUID.randomUUID(), huella);
+        return identidad.ligada("PAGO_QR", persona, UUID.randomUUID(), huella);
     }
 
     @Test

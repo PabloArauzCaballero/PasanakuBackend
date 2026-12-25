@@ -2,7 +2,6 @@ package bo.aportaya.nucleofinanciero.web;
 
 import bo.aportaya.nucleofinanciero.aplicacion.ConsultarMisRetiros;
 import bo.aportaya.nucleofinanciero.dominio.MiRetiro;
-import bo.aportaya.nucleofinanciero.web.generado.BilleteraApi;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.MiRetiroDestino;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.PaginaDeMisRetiros;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
@@ -15,7 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 
 /** CU-11 · los retiros propios (2.2.0), aparte de {@link BilleteraController}, que esta al limite de largo del barrido. */
-abstract class RutasDeRetirosPropios extends RutasDeRecargasDeLaBilletera implements BilleteraApi {
+abstract class RutasDeRetirosPropios extends RutasDeConfirmacion {
 
     private SesionDeLaPeticion sesionDeRetiros;
     private ObjectProvider<ConsultarMisRetiros> misRetiros;

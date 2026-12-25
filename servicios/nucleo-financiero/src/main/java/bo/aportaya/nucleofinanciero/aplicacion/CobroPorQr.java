@@ -32,14 +32,14 @@ public class CobroPorQr {
     private final PagarAPersonaPorQr personas;
     private final PagarANegocioPorQr negocios;
     private final DirectorioDeNegocios directorio;
-    private final AutorizacionDePagoQr autorizacion;
+    private final AutorizacionDePago autorizacion;
 
     public CobroPorQr(
             QrInterno internos,
             PagarAPersonaPorQr personas,
             PagarANegocioPorQr negocios,
             DirectorioDeNegocios directorio,
-            AutorizacionDePagoQr autorizacion) {
+            AutorizacionDePago autorizacion) {
         this.internos = internos;
         this.personas = personas;
         this.negocios = negocios;
@@ -76,9 +76,8 @@ public class CobroPorQr {
     }
 
     /** El segundo factor de este pago, y de ningun otro. Un pago ya hecho no llega aca: se devuelve sin pedirlo. */
-    private AutorizacionDePagoQr.Permiso confirmado(EntradaPagoQr entrada, ContextoSesion ctx) {
-        var acto = internos.acto(entrada, ctx);
-        return autorizacion.exigir(entrada, acto.destinoDeConfirmacion(), acto.importe(), ctx);
+    private AutorizacionDePago.Permiso confirmado(EntradaPagoQr entrada, ContextoSesion ctx) {
+        return autorizacion.exigir(internos.acto(entrada, ctx), entrada.evidenciaMfa(), ctx);
     }
 
     private String exigirHabilitado(UUID socioId) {

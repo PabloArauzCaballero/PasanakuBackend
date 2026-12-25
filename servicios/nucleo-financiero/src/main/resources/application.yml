@@ -64,6 +64,12 @@ aportaya:
     identidad: ${URL_IDENTIDAD:http://identidad:8080}
   tarifas:
     codigo-tarifario: GENERAL
+  # 3.0.0: transferir y comprar piden siempre segundo factor. false solo en local/test, mientras se actualizan la app y
+  # publicidad; en cualquier otro perfil el proceso NO arranca (GuardiaDeSimulaciones).
+  transferencia:
+    exigir-segundo-factor: ${TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR:true}
+  compra:
+    exigir-segundo-factor: ${COMPRA_EXIGIR_SEGUNDO_FACTOR:true}
   retiro:
     desembolso:
       # proveedor = el adaptador del proveedor de desembolso (hoy sin contratar, P-15: el retiro se rechaza sin retener).
