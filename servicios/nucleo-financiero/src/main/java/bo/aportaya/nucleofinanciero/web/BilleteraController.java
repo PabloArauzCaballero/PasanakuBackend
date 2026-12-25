@@ -8,7 +8,6 @@ import bo.aportaya.nucleofinanciero.web.generado.modelo.CuentaDeLaSesion;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaAcreditacionRescate;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaBloqueo;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaCierre;
-import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaCierreRetencion;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaCotizacionOperacion;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaDebitoInversion;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaLecturaQr;
@@ -23,7 +22,6 @@ import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaAcreditacion;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaAcreditacionRescate;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaBloqueo;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaCierreBilletera;
-import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaCierreRetencion;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaCotizacionOperacion;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaEjecucionDeRetencion;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaExtracto;
@@ -163,21 +161,6 @@ public class BilleteraController extends RutasDeRetirosPropios {
     public ResponseEntity<bo.aportaya.nucleofinanciero.web.generado.modelo.VistaDeRetiro> consultarRetiro(
             UUID ordenId) {
         return fondeo.consultarRetiro(ordenId, sesion.actual());
-    }
-
-    @Override
-    @Permiso("BILLETERA_OPERAR")
-    public ResponseEntity<SalidaCierreRetencion> cerrarRetencion(
-            UUID retencionId, UUID idempotencyKey, EntradaCierreRetencion cuerpo) {
-        Traza.marcarCasoDeUso("CU-13", retencionId.toString());
-
-        // Liberar devuelve el saldo al titular; ejecutar lo entrega. Son dos actos
-        // distintos y el desenlace es lo unico que los distingue.
-        var salida = cuerpo.getDesenlace() == EntradaCierreRetencion.DesenlaceEnum.LIBERADA
-                ? cu13.liberar(retencionId, sesion.actual())
-                : cu13.ejecutar(retencionId, sesion.actual());
-
-        return ResponseEntity.ok(MapeoDeBilletera.cierre(salida));
     }
 
     /**
