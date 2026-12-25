@@ -112,7 +112,7 @@ ALTER TABLE aportes.historial_estado_pago
 ALTER TABLE aportes.historial_estado_reembolso DROP CONSTRAINT IF EXISTS fk_historial_estado_reembolso_ejecutado_por;
 ALTER TABLE aportes.historial_estado_reembolso
   ADD CONSTRAINT fk_historial_estado_reembolso_ejecutado_por
-  FOREIGN KEY (ejecutado_por) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+  FOREIGN KEY (ejecutado_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
 ALTER TABLE aportes.historial_estado_reembolso DROP CONSTRAINT IF EXISTS fk_historial_estado_reembolso_reembolso_id;
 ALTER TABLE aportes.historial_estado_reembolso

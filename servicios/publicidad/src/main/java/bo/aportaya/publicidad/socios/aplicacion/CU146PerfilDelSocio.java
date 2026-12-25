@@ -4,6 +4,7 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.publicidad.socios.dominio.ErrorDeSocio;
 import bo.aportaya.publicidad.socios.dominio.PerfilDelSocio;
 import bo.aportaya.publicidad.socios.dominio.PerfilDelSocio.Cambios;
+import bo.aportaya.publicidad.socios.dominio.PermisoDelSocio;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -30,7 +31,7 @@ public class CU146PerfilDelSocio {
 
     public PerfilDelSocio ver(UUID socioId, ContextoSesion ctx) {
         return tx.en(ctx, dsl -> {
-            roles.resolver(dsl, socioId, ctx, false);
+            roles.exigir(dsl, socioId, ctx, false, PermisoDelSocio.PERFIL_VER, "AP-CU145-03");
             return leer(dsl, socioId);
         });
     }
@@ -44,9 +45,7 @@ public class CU146PerfilDelSocio {
                     Map.of("campo", "categoriaPrincipal"));
         }
         return tx.en(ctx, dsl -> {
-            if (!roles.resolver(dsl, socioId, ctx, false).administra()) {
-                throw ErrorDeSocio.rolInsuficiente("AP-CU145-03");
-            }
+            roles.exigir(dsl, socioId, ctx, false, PermisoDelSocio.PERFIL_EDITAR, "AP-CU145-03");
             int editado = dsl.execute(
                     """
                     UPDATE publicidad.socio_comercial

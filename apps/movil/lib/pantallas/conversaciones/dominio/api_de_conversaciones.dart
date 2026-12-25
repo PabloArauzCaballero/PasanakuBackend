@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'entrada_mensaje.dart';
 import 'lectura_json.dart';
 
@@ -35,6 +37,12 @@ abstract interface class ApiDeConversaciones {
     int? duracionMs,
   });
   Future<Uri> verAdjunto(String conversacionId, String adjuntoId);
+
+  /// Los bytes de una foto o un audio, servidos con la sesión (ADR-034).
+  Future<Uint8List> verContenidoDeAdjunto(
+    String conversacionId,
+    String adjuntoId,
+  );
   Future<Mensaje> reaccionar(
     String conversacionId,
     String mensajeId,

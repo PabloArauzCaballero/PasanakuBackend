@@ -17,11 +17,22 @@ class CU08ParesIncompatiblesTest extends BaseDeCU08 {
 
     @Test
     @DisplayName(
-            "Dado el catalogo sembrado de pares incompatibles · Cuando se lo consulta · Entonces trae los seis pares de P-3 y cada uno produce rechazo")
+            "Dado el catalogo sembrado de pares incompatibles · Cuando se lo consulta · Entonces trae los nueve pares de P-3, D-2 y avisos comerciales y cada uno produce rechazo")
     void cadaParDelCatalogoRechaza() {
         List<Par> pares = accesos.paresIncompatibles(dsl);
 
-        assertThat(pares).hasSize(6);
+        // Por nombre y sin importar el orden: que falte uno, sobre uno o cambie se nota, no solo la cantidad.
+        assertThat(pares.stream().map(CU08ParesIncompatiblesTest::enOrden))
+                .containsExactlyInAnyOrder(
+                        "BLOQUEO_AUTORIDAD_LEVANTAR con BLOQUEO_AUTORIDAD_REGISTRAR",
+                        "CONTABILIDAD_ERP_CUENTAS_POR_PAGAR con CONTABILIDAD_ERP_PAGAR",
+                        "ENTREGA_AUTORIZAR con ENTREGA_EJECUTAR",
+                        "PUBLICIDAD_ADMINISTRAR con PUBLICIDAD_APROBAR_CAMPANA",
+                        "PUBLICIDAD_ADMINISTRAR con PUBLICIDAD_MODERAR",
+                        "PUBLICIDAD_ANUNCIANTES con PUBLICIDAD_APROBAR_CAMPANA",
+                        "PUBLICIDAD_ANUNCIANTES con PUBLICIDAD_MODERAR",
+                        "PUBLICIDAD_APROBAR_CAMPANA con PUBLICIDAD_MODERAR",
+                        "PUSH_CAMPANA_APROBAR con PUSH_CAMPANA_GESTIONAR");
         for (Par par : pares) {
             assertThat(SegregacionDeFunciones.conflicto(Set.of(par.otro(), par.uno()), pares))
                     .as("par %s", par)
@@ -61,5 +72,11 @@ class CU08ParesIncompatiblesTest extends BaseDeCU08 {
                 SELECT permiso_b_id, permiso_a_id, 'al reves' FROM identidad.par_incompatible LIMIT 1
                 """))
                 .contains("ck_par_incompatible_orden");
+    }
+
+    private static String enOrden(Par par) {
+        return par.uno().compareTo(par.otro()) < 0
+                ? par.uno() + " con " + par.otro()
+                : par.otro() + " con " + par.uno();
     }
 }

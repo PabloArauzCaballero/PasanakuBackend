@@ -50,6 +50,8 @@ class CU149RetiroDelSocioTest extends BaseDeRetiroDeSocio {
         var pago = transaccion.execute(t -> retiroCU.confirmarPago(orden, sistema));
 
         assertThat(estadoDe(orden)).isEqualTo("PAGADA");
+        assertThat(titularEnElEvento("retiro_solicitado", orden)).isEqualTo("NEGOCIO");
+        assertThat(titularEnElEvento("retiro_pagado", orden)).isEqualTo("NEGOCIO");
         assertThat(estadoRetencion(r.salida().retencionId())).isEqualTo("EJECUTADA");
         var despues = billetera();
         assertThat(despues.saldo().disponible().monto()).isEqualByComparingTo("700.00");
@@ -174,6 +176,8 @@ class CU149RetiroDelSocioTest extends BaseDeRetiroDeSocio {
         despacho.resolver(r.salida().ordenRetiroId(), sistema);
 
         assertThat(estadoDe(r.salida().ordenRetiroId())).isEqualTo("RECHAZADA");
+        assertThat(titularEnElEvento("retiro_rechazado", r.salida().ordenRetiroId()))
+                .isEqualTo("NEGOCIO");
         assertThat(estadoRetencion(r.salida().retencionId())).isEqualTo("LIBERADA");
         assertThat(billetera().saldo().disponible().monto()).isEqualByComparingTo("1000.00");
         int asientosDeRetiro = contar(
@@ -183,5 +187,15 @@ class CU149RetiroDelSocioTest extends BaseDeRetiroDeSocio {
         System.out.println("REVERSA | proveedor rechaza 666.66 -> orden RECHAZADA, retencion LIBERADA, asientos del"
                 + " retiro=" + asientosDeRetiro + " (nada que contra-asentar), disponible vuelve a "
                 + billetera().saldo().disponible().monto().toPlainString());
+    }
+
+    /** Quien administra recibe el aviso, pero la plata es del negocio y el evento tiene que decirlo. */
+    private static String titularEnElEvento(String tipo, UUID orden) {
+        return dslFixtura
+                .fetchOne(
+                        "SELECT payload->>'titularTipo' FROM nucleo_financiero.evento_dominio WHERE tipo = ? AND agregado_id = ?",
+                        "nucleo_financiero." + tipo,
+                        orden)
+                .get(0, String.class);
     }
 }

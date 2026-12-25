@@ -9,8 +9,10 @@ import static org.mockito.Mockito.when;
 
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.time.Duration;
+import java.time.OffsetDateTime;
 import java.util.UUID;
 import org.apache.kafka.common.KafkaException;
+import org.jooq.impl.DSL;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.kafka.core.KafkaTemplate;
@@ -55,6 +57,12 @@ class RelevoSinBrokerRepositorioTest extends BaseDePruebaMensajeria {
     @DisplayName("sin broker no toma la fila ni toca Kafka, y la edad del atraso sigue visible")
     void sinBrokerNoToma() {
         UUID id = insertarPendiente();
+        dsl.update(DSL.table(DSL.name(ESQUEMA, "evento_dominio")))
+                .set(
+                        DSL.field("ocurrido_en", OffsetDateTime.class),
+                        OffsetDateTime.now().minusMinutes(10))
+                .where(DSL.field("id").eq(id))
+                .execute();
         relevo(broker(false, false)).relevar();
         verifyNoInteractions(kafka);
         assertThat(filaDe(id).get("estado", String.class)).isEqualTo("PENDIENTE");
@@ -62,7 +70,7 @@ class RelevoSinBrokerRepositorioTest extends BaseDePruebaMensajeria {
         assertThat(metricas.get("aportaya.outbox.edad_mas_viejo_segundos")
                         .gauge()
                         .value())
-                .isGreaterThanOrEqualTo(0);
+                .isBetween(600.0, 660.0); // la edad de ese evento, no un cero
     }
 
     @Test

@@ -1,0 +1,43 @@
+# Desde dev, sin las otras ramas de E1. ./gradlew :servicios:{entregas,identidad,nucleo-financiero,auditoria}:{check,webTest,integrationTest,contractTest,sagaTest}
+# Primera corrida: 2 fallas en CU04StepUpPorPropositoTest (faltaba el proposito en la lista de CU04StepUp). Corregido; identidad y nucleo-financiero se corrieron enteros despues.
+BUILD SUCCESSFUL in 7m 46s
+entregas/build/test-results/test -> 92 pruebas, 0 fallas, 0 omitidas
+entregas/build/test-results/testBarrido -> 2 pruebas, 0 fallas, 0 omitidas
+entregas/build/test-results/integrationTest -> 272 pruebas, 0 fallas, 0 omitidas
+entregas/build/test-results/webTest -> 121 pruebas, 0 fallas, 0 omitidas
+entregas/build/test-results/contractTest -> 6 pruebas, 0 fallas, 0 omitidas
+identidad/build/test-results/test -> 269 pruebas, 0 fallas, 0 omitidas
+identidad/build/test-results/testBarrido -> 3 pruebas, 0 fallas, 0 omitidas
+identidad/build/test-results/integrationTest -> 499 pruebas, 0 fallas, 0 omitidas
+identidad/build/test-results/webTest -> 234 pruebas, 0 fallas, 0 omitidas
+identidad/build/test-results/contractTest -> 22 pruebas, 0 fallas, 0 omitidas
+nucleo-financiero/build/test-results/test -> 172 pruebas, 0 fallas, 0 omitidas
+nucleo-financiero/build/test-results/testBarrido -> 4 pruebas, 0 fallas, 0 omitidas
+nucleo-financiero/build/test-results/integrationTest -> 902 pruebas, 0 fallas, 0 omitidas
+nucleo-financiero/build/test-results/webTest -> 182 pruebas, 0 fallas, 0 omitidas
+nucleo-financiero/build/test-results/contractTest -> 16 pruebas, 0 fallas, 0 omitidas
+auditoria/build/test-results/test -> 92 pruebas, 0 fallas, 0 omitidas
+auditoria/build/test-results/testBarrido -> 2 pruebas, 0 fallas, 0 omitidas
+auditoria/build/test-results/integrationTest -> 120 pruebas, 0 fallas, 0 omitidas
+auditoria/build/test-results/webTest -> 101 pruebas, 0 fallas, 0 omitidas
+
+# Dirigidas
+  CU18CuentaConfirmadaTest: 7 pruebas, 0 fallas
+entregas/build/test-results/integrationTest -> 272 pruebas, 0 fallas, 0 omitidas
+  CuentaPorConfirmarWebTest: 4 pruebas, 0 fallas
+entregas/build/test-results/webTest -> 121 pruebas, 0 fallas, 0 omitidas
+  CU04StepUpPorPropositoTest: 8 pruebas, 0 fallas
+identidad/build/test-results/integrationTest -> 499 pruebas, 0 fallas, 0 omitidas
+  SegundoFactorStepUpLigaduraTest: 8 pruebas, 0 fallas
+nucleo-financiero/build/test-results/integrationTest -> 902 pruebas, 0 fallas, 0 omitidas
+
+# Esquema: aplicado dos veces sobre una base con el esquema anterior -> rc=0 y rc=0
+# Verificadores del repositorio: rc=0 · clientes Dart y simulado sin desfase
+
+# Cambio posterior: el maximo de cuentas se avisa al preparar (pedido de E2). entregas completo de nuevo
+BUILD SUCCESSFUL in 3m 1s
+entregas/build/test-results/test -> 92 pruebas, 0 fallas, 0 omitidas
+entregas/build/test-results/testBarrido -> 2 pruebas, 0 fallas, 0 omitidas
+entregas/build/test-results/integrationTest -> 273 pruebas, 0 fallas, 0 omitidas
+entregas/build/test-results/webTest -> 121 pruebas, 0 fallas, 0 omitidas
+entregas/build/test-results/contractTest -> 6 pruebas, 0 fallas, 0 omitidas

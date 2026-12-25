@@ -15,6 +15,7 @@ import bo.aportaya.publicidad.aplicacion.ConsultarMisCompras.Conflicto;
 import bo.aportaya.publicidad.aplicacion.ConsultarMisCompras.CursorInvalido;
 import bo.aportaya.publicidad.aplicacion.ConsultarMisCompras.NoEncontrado;
 import bo.aportaya.publicidad.aplicacion.ConsultarMisCompras.Pagina;
+import bo.aportaya.publicidad.socios.web.MapeoDeSucursales;
 import bo.aportaya.publicidad.web.generado.modelo.AliadoDelCatalogo;
 import bo.aportaya.publicidad.web.generado.modelo.CalificacionDetallada;
 import bo.aportaya.publicidad.web.generado.modelo.CalificacionDetalladaDistribucion;
@@ -215,6 +216,10 @@ abstract class RutasDeResenasYSugerencias extends RutasDeLaTienda {
         m.setCreadaEn(c.creadaEn());
         m.setPuedeCalificar(c.puedeCalificar());
         m.setResenaId(c.resenaId().orElse(null));
+        m.setVenceEn(c.venceEn().orElse(null));
+        m.setEntregadaEn(c.entregadaEn().orElse(null));
+        m.setPuedeRetirar(c.puedeRetirar());
+        m.setSucursal(c.sucursal().map(MapeoDeSucursales::sucursal).orElse(null));
         return m;
     }
 

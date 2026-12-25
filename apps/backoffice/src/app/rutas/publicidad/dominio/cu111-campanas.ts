@@ -20,13 +20,9 @@ import type { EntradaRechazo } from 'clientes/angular/publicidad/model/entradaRe
  * gestión y `campanas/:campanaId/aprobacion` de la de aprobación), cada una con su
  * propio `canMatch`; este archivo no decide quién puede qué, solo transporta.
  *
- * Listado: `GET /publicidad/campanas` (`listarCampanas`, cursor (fechaInicio, id)). **Exige
- * `PUBLICIDAD_APROBAR_CAMPANA`: es la cola de Operaciones, no la vista del anunciante**, y sin `estados` devuelve solo
- * `EN_REVISION`. La pantalla de gestión no lo pide sin ese permiso (ver ambigüedad en el reporte de L3).
- *
- * La descripción de `crearCampana` en el YAML dice «Exige PUBLICIDAD_APROBAR_CAMPANA», lo que contradice su propio
- * resumen («el anunciante crea»). Se trata como errata del backend: acá `crearCampana` vive en la ruta de gestión
- * (`PUBLICIDAD_ANUNCIANTES`) y `aprobarCampana`/`rechazarCampana` en la de aprobación (`PUBLICIDAD_APROBAR_CAMPANA`).
+ * Listado: `GET /publicidad/campanas` (`listarCampanas`, cursor (fechaInicio, id)). Es la vista de Operaciones: la leen
+ * quien aprueba y quien administra o gestiona desde backoffice, no el usuario anunciante. Sin `estados` devuelve solo
+ * `EN_REVISION`. Crear lo aceptan los mismos permisos de gestión; aprobar y rechazar, solo `PUBLICIDAD_APROBAR_CAMPANA`.
  */
 export type EstadoCampana = 'BORRADOR' | 'EN_REVISION' | 'ACTIVA' | 'PAUSADA' | 'RECHAZADA' | 'FINALIZADA'
 

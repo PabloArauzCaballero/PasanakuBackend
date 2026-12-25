@@ -1,6 +1,7 @@
 package bo.aportaya.nucleofinanciero.socios;
 
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -74,7 +75,7 @@ class RetirosDeSocioWebTest {
     @Test
     @DisplayName("CU-149 · retiro del ADMIN: 201 con costo 0.00, neto y destino enmascarado")
     void retiroCreado() throws Exception {
-        when(retiros.solicitar(eq(SOCIO), any(), eq("step-up-sintetico-valido-0001"), any(), any()))
+        when(retiros.solicitar(eq(SOCIO), any(), eq("step-up-sintetico-valido-0001"), any(), anyBoolean(), any()))
                 .thenReturn(solicitado());
 
         mvc.perform(post("/billeteras-de-socio/{id}/retiros", SOCIO)
@@ -92,7 +93,7 @@ class RetirosDeSocioWebTest {
     @Test
     @DisplayName("CU-149 · retiro: VENTAS 403 AP-CU149-02; cuenta sin verificar 409 AP-CU149-03; sin step-up 422")
     void retiroRechazos() throws Exception {
-        when(retiros.solicitar(eq(SOCIO), any(), any(), any(), any()))
+        when(retiros.solicitar(eq(SOCIO), any(), any(), any(), anyBoolean(), any()))
                 .thenThrow(new ErrorDeSocio(HttpStatus.FORBIDDEN, CodigoError.de(149, 2), "rol"))
                 .thenThrow(new ErrorDeSocio(HttpStatus.CONFLICT, CodigoError.de(149, 3), "sin verificar"))
                 .thenThrow(new bo.aportaya.plataforma.dominio.ErrorDeNegocio(CodigoError.de(11, 2), "mfa"));
@@ -127,7 +128,7 @@ class RetirosDeSocioWebTest {
                 .andExpect(jsonPath("$.detalle['monto.monto']").exists());
         org.mockito.Mockito.verifyNoInteractions(retiros);
 
-        when(retiros.solicitar(eq(SOCIO), eq(Dinero.de("0.01", Moneda.BOB)), any(), any(), any()))
+        when(retiros.solicitar(eq(SOCIO), eq(Dinero.de("0.01", Moneda.BOB)), any(), any(), anyBoolean(), any()))
                 .thenReturn(solicitado());
         mvc.perform(post("/billeteras-de-socio/{id}/retiros", SOCIO)
                         .header("Idempotency-Key", "aaaaaaaa-0000-4000-8000-000000000014")

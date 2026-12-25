@@ -115,7 +115,9 @@ public class CU149RetirarSaldoDelSocio {
         this.comision = Dinero.de(comision, Moneda.BOB);
     }
 
-    public Solicitado solicitar(UUID socioId, Dinero monto, String evidenciaMfa, String clave, ContextoSesion ctx) {
+    /** @param esOtro ya vio que hay uno igual y reciente (AP-CU11-25), y confirma que este es otro. */
+    public Solicitado solicitar(
+            UUID socioId, Dinero monto, String evidenciaMfa, String clave, boolean esOtro, ContextoSesion ctx) {
         exigirPositivo(monto);
         var hecho = escritura.execute(t -> yaPedido.buscar(socioId, monto, clave, ctx));
         if (hecho.isPresent()) {
@@ -131,7 +133,7 @@ public class CU149RetirarSaldoDelSocio {
         var retiro = new LigaduraDeRetiro(leido.cuenta(), leido.destino().id(), monto, clave);
         Optional<Evidencia> valida = confirmacion.validar(retiro, evidenciaMfa, ctx);
         var freno = frenos.preguntar(socioId);
-        return escritura.execute(t -> solicitarEnTransaccion(socioId, retiro, valida, freno, conEvidencia, ctx));
+        return escritura.execute(t -> solicitarEnTransaccion(socioId, retiro, valida, freno, conEvidencia, esOtro, ctx));
     }
 
     private Solicitado comoSePidio(RetiroDeSocioYaPedido.Hecho hecho, ContextoSesion ctx) {
@@ -163,6 +165,7 @@ public class CU149RetirarSaldoDelSocio {
             Optional<Evidencia> valida,
             Optional<Freno> freno,
             boolean conEvidencia,
+            boolean esOtro,
             ContextoSesion ctx) {
         Dinero monto = retiro.monto();
         String clave = retiro.clave();
@@ -181,7 +184,8 @@ public class CU149RetirarSaldoDelSocio {
                             preparado.destino().id(),
                             mfa,
                             conEvidencia,
-                            Optional.empty()),
+                            Optional.empty(),
+                            esOtro),
                     socioId,
                     new SolicitudDeRetiro.DestinoDelSocio(
                             preparado.destino().socioId(),

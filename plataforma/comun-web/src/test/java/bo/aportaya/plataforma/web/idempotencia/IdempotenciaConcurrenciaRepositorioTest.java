@@ -98,7 +98,7 @@ class IdempotenciaConcurrenciaRepositorioTest extends BaseIdempotenciaRepositori
         String h = hash("cuerpo-a");
 
         // Reserva, y el caller "se cae" antes de llamar guardarRespuesta.
-        idempotencia.exigirNueva(dsl, ctx, "CU10-recargar", clave, h);
+        UUID testigo = idempotencia.exigirNueva(dsl, ctx, "CU10-recargar", clave, h);
 
         // Reintento inmediato: no puede insertar una segunda fila ni tratarse como nueva.
         assertThatThrownBy(() -> idempotencia.exigirNueva(dsl, ctx, "CU10-recargar", clave, h))
@@ -106,7 +106,7 @@ class IdempotenciaConcurrenciaRepositorioTest extends BaseIdempotenciaRepositori
         assertThat(filasCon(clave)).isEqualTo(1);
 
         // El proceso original (o un worker de recuperacion) termina y guarda la respuesta real.
-        idempotencia.guardarRespuesta(dsl, ctx, "CU10-recargar", clave, 201, "{\"ordenId\": \"recuperada\"}");
+        idempotencia.guardarRespuesta(dsl, testigo, 201, "{\"ordenId\": \"recuperada\"}");
 
         assertThatThrownBy(() -> idempotencia.exigirNueva(dsl, ctx, "CU10-recargar", clave, h))
                 .isInstanceOf(OperacionRepetida.class)
@@ -122,8 +122,8 @@ class IdempotenciaConcurrenciaRepositorioTest extends BaseIdempotenciaRepositori
         var clave = claveNueva("recarga");
         String h = hash("cuerpo-a");
 
-        idempotencia.exigirNueva(dsl, ctx, "CU10-recargar", clave, h);
-        idempotencia.guardarRespuesta(dsl, ctx, "CU10-recargar", clave, 503, "{\"codigo\": \"AP-INT-01\"}");
+        UUID testigo = idempotencia.exigirNueva(dsl, ctx, "CU10-recargar", clave, h);
+        idempotencia.guardarRespuesta(dsl, testigo, 503, "{\"codigo\": \"AP-INT-01\"}");
 
         // Un 5xx no es una respuesta que se deba replayar: el reintento tiene que poder reservar de nuevo.
         idempotencia.exigirNueva(dsl, ctx, "CU10-recargar", clave, h);

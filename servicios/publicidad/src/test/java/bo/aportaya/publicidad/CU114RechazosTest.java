@@ -2,10 +2,10 @@ package bo.aportaya.publicidad;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.publicidad.aplicacion.CU113EntregarAnuncio.Entrada;
 import bo.aportaya.publicidad.aplicacion.CU114LiquidarPublicidad;
-import java.time.OffsetDateTime;
-import java.time.format.DateTimeFormatter;
+import java.time.YearMonth;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -13,10 +13,8 @@ import org.junit.jupiter.api.Test;
 /** CU-114 · Lo que la base y el caso de uso rechazan. */
 class CU114RechazosTest extends EscenarioDeCampana {
 
-    private static final DateTimeFormatter MES = DateTimeFormatter.ofPattern("yyyy-MM");
-
     private String mesVigente() {
-        return OffsetDateTime.now().format(MES);
+        return YearMonth.now(Reloj.ZONA).toString();
     }
 
     private UUID facturar() {

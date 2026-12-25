@@ -131,6 +131,7 @@ abstract class BaseDeRetiroDeSocio extends BaseDeSocios {
                 new HuellaDeCuenta("pimienta-sintetica-de-prueba"),
                 new RegistroDeIdempotencia(),
                 Reloj.delSistema(),
+                new bo.aportaya.plataforma.mensajeria.Outbox("nucleo_financiero"),
                 Duration.ofHours(72));
         socio = UUID.randomUUID();
         admin = contextoDe(usuario());
@@ -222,6 +223,7 @@ abstract class BaseDeRetiroDeSocio extends BaseDeSocios {
                 new BanderaDeRetirosDeSocio(habilitados),
                 new ConfirmacionDeRetiroDeSocio(
                         factor,
+                        new CuentaBilleteraRepositorio(),
                         new OrdenRetiroRepositorio(),
                         new EvidenciaMfaConsumidaRepositorio(),
                         Reloj.delSistema(),
@@ -267,7 +269,8 @@ abstract class BaseDeRetiroDeSocio extends BaseDeSocios {
 
     CU149RetirarSaldoDelSocio.Solicitado retirar(
             CU149RetirarSaldoDelSocio cu, String monto, String evidencia, String clave) {
-        return cu.solicitar(socio, Dinero.de(monto, Moneda.BOB), evidencia, clave, admin);
+        // Dice que es otro: estas pruebas piden varios iguales. El aviso lo mira CU149RetiroIgualTest.
+        return cu.solicitar(socio, Dinero.de(monto, Moneda.BOB), evidencia, clave, true, admin);
     }
 
     CU149RetirarSaldoDelSocio.Solicitado retirar(String monto, String clave) {

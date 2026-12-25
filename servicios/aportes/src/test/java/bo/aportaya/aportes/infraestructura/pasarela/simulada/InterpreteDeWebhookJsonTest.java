@@ -23,6 +23,7 @@ class InterpreteDeWebhookJsonTest {
 
         assertThat(e.idEvento()).isEqualTo("e1");
         assertThat(e.tipo()).isEqualTo("pago.acreditado");
+        assertThat(e.confirmaPago()).isTrue();
         assertThat(e.referenciaProveedor()).isEqualTo("r1");
         assertThat(e.monto()).contains(Dinero.de("0.10", Moneda.BOB));
     }
@@ -32,6 +33,7 @@ class InterpreteDeWebhookJsonTest {
     void limite() throws Exception {
         var vacio = interprete.interpretar("{}");
         assertThat(vacio.idEvento()).isNull();
+        assertThat(vacio.confirmaPago()).isFalse();
         assertThat(vacio.referenciaProveedor()).isNull();
         assertThat(vacio.monto()).isEmpty();
 

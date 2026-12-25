@@ -12,6 +12,7 @@ import bo.aportaya.nucleofinanciero.infraestructura.AsientoRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaContableRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera;
+import bo.aportaya.nucleofinanciero.infraestructura.OrdenRetiroRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.ReversoRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.SolicitudReversoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -49,7 +50,12 @@ class CU149ReversaDeRetiroPagadoTest extends BaseDeRetiroDeSocio {
                 new LibroDeBilletera(),
                 new Outbox("nucleo_financiero"),
                 Reloj.delSistema(),
-                new CargoDelReverso(new ReversoRepositorio(), new Outbox("nucleo_financiero")),
+                new CargoDelReverso(
+                        new ReversoRepositorio(),
+                        new OrdenRetiroRepositorio(),
+                        new CuentaBilleteraRepositorio(),
+                        Reloj.delSistema(),
+                        new Outbox("nucleo_financiero")),
                 new ContraAsientoDelReverso(
                         new ReversoRepositorio(),
                         new CU24RegistrarAsiento(

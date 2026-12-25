@@ -10,6 +10,7 @@ import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import bo.aportaya.plataforma.web.errores.LimiteDeUsoExcedido;
 import java.time.Duration;
 import java.util.List;
@@ -19,6 +20,8 @@ import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
 import org.jooq.DSLContext;
 import org.jooq.Record;
+import org.jooq.SQLDialect;
+import org.jooq.impl.DSL;
 import org.springframework.transaction.support.TransactionTemplate;
 
 /**
@@ -35,13 +38,21 @@ final class DoblesDeL1 {
 
     private DoblesDeL1() {}
 
+    /**
+     * El doble lee con el dueno, no con la conexion del codigo bajo prueba: asi nunca le presta permisos ni lo tapa. El acceso
+     * de verdad ({@code AccesoPorBase}) con {@code svc_conversaciones} se prueba en {@code CU153AccesoRealRepositorioTest}.
+     */
+    private static DSLContext comoDueno() {
+        return DSL.using(ComoElServicio.dueno(), SQLDialect.POSTGRES);
+    }
+
     /** Lado de la persona: cliente de la conversacion, o miembro ADMIN/ATENCION activo del socio en la replica. */
     static final class Acceso implements AccesoAConversaciones {
         private final DSLContext dsl;
         final AtomicBoolean caido = new AtomicBoolean(false);
 
-        Acceso(DSLContext dsl) {
-            this.dsl = dsl;
+        Acceso() {
+            this.dsl = comoDueno();
         }
 
         @Override
@@ -58,7 +69,7 @@ final class DoblesDeL1 {
             if (actor.equals(c.get(0, UUID.class))) {
                 return Optional.of(Lado.CLIENTE);
             }
-            return new Miembros(dsl)
+            return new Miembros()
                     .rolActivo(c.get(1, UUID.class), actor)
                     .filter(RolDeSocio::atiendeChats)
                     .map(r -> Lado.SOCIO);
@@ -69,8 +80,8 @@ final class DoblesDeL1 {
     static final class Miembros implements MiembrosDelSocio {
         private final DSLContext dsl;
 
-        Miembros(DSLContext dsl) {
-            this.dsl = dsl;
+        Miembros() {
+            this.dsl = comoDueno();
         }
 
         @Override
@@ -108,7 +119,7 @@ final class DoblesDeL1 {
         Envio(DSLContext dsl, TransactionTemplate transaccion) {
             this.dsl = dsl;
             this.transaccion = transaccion;
-            this.acceso = new Acceso(dsl);
+            this.acceso = new Acceso();
         }
 
         @Override

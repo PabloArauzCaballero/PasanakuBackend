@@ -1,6 +1,7 @@
 package bo.aportaya.nucleofinanciero;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.nucleofinanciero.dominio.puertos.ProveedorDeRetiros;
 import bo.aportaya.nucleofinanciero.dominio.puertos.SegundoFactor;
@@ -9,6 +10,7 @@ import bo.aportaya.plataforma.pruebas.BaseDePrueba;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -45,6 +47,10 @@ class ArranqueProduccionTest {
         registro.add("SALDO_MAXIMO_BILLETERA_USD", () -> "150000.00");
         registro.add("QR_INTERNO_CLAVE", () -> "clave-de-prueba-de-los-qr-internos-0001");
         registro.add("APORTAYA_CORS_ORIGENES", () -> "https://app.aportaya.bo");
+        // SINTETICA: en production ningun servicio arranca sin su cuenta (CredencialDeServicioConfigurada).
+        registro.add("NUCLEO_FINANCIERO_SERVICIO_TELEFONO", () -> "+59170000000");
+        registro.add("NUCLEO_FINANCIERO_SERVICIO_CLAVE", () -> "clave-sintetica-de-prueba");
+        registro.add("NUCLEO_FINANCIERO_SERVICIO_TOTP_SEMILLA", () -> "JBSWY3DPEHPK3PXP");
     }
 
     /** Caso 1 · production, sin nada mas: arranca, y el bean es el real. */
@@ -89,5 +95,31 @@ class ArranqueProduccionTest {
         void dobleLocalNoTieneEfectoEnProduccion() {
             assertThat(segundoFactor).isInstanceOf(SegundoFactorStepUp.class);
         }
+    }
+
+    /** Caso 3 · production sin la cuenta de servicio, aunque la variable de emergencia pida no exigirla: no arranca. */
+    @Test
+    void sinCuentaDeServicioNoArranca() {
+        var contenedor = BaseDePrueba.contenedor();
+        var arranque = new SpringApplicationBuilder(Aplicacion.class).profiles("production");
+        String[] argumentos = {
+            "--server.port=0",
+            "--EXIGIR_CUENTA_DE_SERVICIO=false",
+            "--spring.datasource.url=" + contenedor.getJdbcUrl(),
+            "--spring.datasource.username=" + contenedor.getUsername(),
+            "--spring.datasource.password=" + contenedor.getPassword(),
+            "--spring.kafka.bootstrap-servers=localhost:9092",
+            "--aportaya.jwt.jwks-uri=http://identidad:8080/.well-known/jwks.json",
+            "--SEGURIDAD_PIMIENTA=pimienta-de-prueba",
+            "--CUENTA_PUENTE_CUSTODIA=00000000-0000-0000-0000-0000000000c0",
+            "--SALDO_MAXIMO_BILLETERA_BOB=1000000.00", // SINTETICO (decision C): el real lo da Pablo
+            "--SALDO_MAXIMO_BILLETERA_USD=150000.00",
+            "--QR_INTERNO_CLAVE=clave-de-prueba-de-los-qr-internos-0001",
+            "--APORTAYA_CORS_ORIGENES=https://app.aportaya.bo"
+        };
+
+        assertThatThrownBy(() -> arranque.run(argumentos))
+                .rootCause()
+                .hasMessageContaining("NUCLEO_FINANCIERO_SERVICIO_TELEFONO");
     }
 }

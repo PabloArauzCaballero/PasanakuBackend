@@ -1,0 +1,68 @@
+{
+  "servicio": "nucleo-financiero",
+  "operacion": "listarRepartosPorRevisar",
+  "metodo": "get",
+  "ruta": "/contabilidad/repartos",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "repartoId": "7ddeab25-75f2-4b65-882c-1040f3d1668a",
+            "grupoId": "bcc751f1-e468-4acd-88af-3b3ca12fbcbe",
+            "usuarioId": "46ce502c-332c-4aa8-85e2-2a8479facad4",
+            "tipo": "COMPLETA_BOLSA",
+            "monto": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "estado": "PENDIENTE",
+            "motivoDeEspera": "SIN_PLATA_EN_EL_GRUPO",
+            "creadoEn": "2026-01-15T10:30:00Z",
+            "pagadoEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "proximo": "d81d946f-0efa-452d-86e7-d142e717d99c"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "proximo": "d81d946f-0efa-452d-86e7-d142e717d99c"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "repartoId": "7ddeab25-75f2-4b65-882c-1040f3d1668a",
+            "grupoId": "bcc751f1-e468-4acd-88af-3b3ca12fbcbe",
+            "usuarioId": "46ce502c-332c-4aa8-85e2-2a8479facad4",
+            "tipo": "COMPLETA_BOLSA",
+            "monto": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "estado": "PENDIENTE",
+            "motivoDeEspera": "SIN_PLATA_EN_EL_GRUPO",
+            "creadoEn": "2026-01-15T10:30:00Z",
+            "pagadoEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "proximo": "d81d946f-0efa-452d-86e7-d142e717d99c"
+      }
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU24-01",
+        "mensaje": "Asiento descuadrado",
+        "detalle": {},
+        "trazaId": "traza-listarRepartosPorRevisar-rechazo"
+      }
+    }
+  }
+}

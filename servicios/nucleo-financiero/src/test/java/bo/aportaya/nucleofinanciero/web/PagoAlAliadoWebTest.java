@@ -4,6 +4,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -175,6 +176,9 @@ class PagoAlAliadoWebTest {
                             .header("Idempotency-Key", CLAVE)
                             .with(quien))
                     .andExpect(status().isForbidden());
+            mvc.perform(get("/billetera/retenciones-de-compra/{compraId}", RETENCION)
+                            .with(quien))
+                    .andExpect(status().isForbidden());
         }
         verifyNoInteractions(pagoAlAliado);
     }
@@ -185,6 +189,8 @@ class PagoAlAliadoWebTest {
         mvc.perform(post(PAGO, RETENCION).header("Idempotency-Key", CLAVE)).andExpect(status().isUnauthorized());
         mvc.perform(post(MARCA, RETENCION).header("Idempotency-Key", CLAVE)).andExpect(status().isUnauthorized());
         mvc.perform(post(LIBERACION, RETENCION).header("Idempotency-Key", CLAVE))
+                .andExpect(status().isUnauthorized());
+        mvc.perform(get("/billetera/retenciones-de-compra/{compraId}", RETENCION))
                 .andExpect(status().isUnauthorized());
         verifyNoInteractions(pagoAlAliado);
     }

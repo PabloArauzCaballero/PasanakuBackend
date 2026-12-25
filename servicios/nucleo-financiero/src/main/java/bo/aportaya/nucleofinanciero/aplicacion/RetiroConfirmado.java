@@ -82,7 +82,8 @@ public class RetiroConfirmado {
                             pedido.instrumentoDestinoId(),
                             vale,
                             provista,
-                            pedido.cotizacionId()),
+                            pedido.cotizacionId(),
+                            pedido.esOtro()),
                     ctx);
         }));
     }
@@ -98,6 +99,9 @@ public class RetiroConfirmado {
         if (!propia) {
             return false;
         }
+        // Primero la billetera y despues la clave, como CU-11: al reves, dos envios de la misma clave se traban entre
+        // si.
+        cuentas.bloquear(dsl, pedido.cuentaBilleteraId());
         ordenes.bloquearIdempotencia(dsl, pedido.cuentaBilleteraId(), pedido.claveIdempotencia());
         return ordenes.porClaveIdempotencia(dsl, pedido.cuentaBilleteraId(), pedido.claveIdempotencia())
                 .isEmpty();

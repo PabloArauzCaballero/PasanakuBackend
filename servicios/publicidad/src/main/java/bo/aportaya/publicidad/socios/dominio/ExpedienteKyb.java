@@ -37,7 +37,32 @@ public final class ExpedienteKyb {
             String motivoDecision,
             UUID abiertoPor,
             OffsetDateTime resueltoEn,
-            OffsetDateTime creadoEn) {}
+            OffsetDateTime creadoEn,
+            int version,
+            String rubro,
+            String emailContacto,
+            String telefonoContacto) {}
+
+    /** Los datos del negocio que se corrigen mientras el expediente no este resuelto. */
+    public record DatosDelNegocio(
+            String razonSocial,
+            String nit,
+            String matriculaSeprec,
+            String domicilioLegal,
+            String rubro,
+            String emailContacto,
+            String telefonoContacto) {}
+
+    /** Que hizo alguien sobre el expediente: los cuatro primeros son cargar, y quien carga no aprueba (R-PUB-30). */
+    public enum Actuacion {
+        DATOS,
+        DOCUMENTO,
+        REPRESENTANTE,
+        BENEFICIARIOS,
+        ENVIO_A_REVISION,
+        CRIBADO,
+        DECISION
+    }
 
     public record Documento(
             UUID id,

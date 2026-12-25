@@ -17,9 +17,12 @@ import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.Reloj;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -127,6 +130,34 @@ class CU149RetiroConfirmadoTest extends BaseDeRetiroDeSocio {
         assertThat(uno.join().salida().ordenRetiroId())
                 .isEqualTo(otro.join().salida().ordenRetiroId());
         assertThat(ordenes()).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName(
+            "concurrencia: envíos de la misma clave a la vez, unos con el código bueno y otros sin él: una orden, y ninguno se traba")
+    void buenosYMalosALaVez() {
+        for (var cu : List.of(exigente, retiros(true, conSuTransaccion(), false))) {
+            String deEsta = UUID.randomUUID().toString();
+            String bueno = codigoPara("10.00", destino, deEsta);
+            int antes = ordenes();
+            var envios = IntStream.range(0, 16)
+                    .mapToObj(i -> CompletableFuture.supplyAsync(() -> {
+                        try {
+                            return retirar(cu, "10.00", i % 2 == 0 ? bueno : "123456", deEsta)
+                                    .salida()
+                                    .ordenRetiroId()
+                                    .toString();
+                        } catch (ErrorDeNegocio e) {
+                            return e.codigo().valor();
+                        }
+                    }))
+                    .toList();
+            var vistos = envios.stream().map(CompletableFuture::join).collect(Collectors.toSet());
+
+            assertThat(ordenes()).isEqualTo(antes + 1);
+            assertThat(vistos).as("la orden, o «ese codigo no vale»").hasSizeBetween(1, 2);
+            assertThat(vistos.stream().filter(v -> v.startsWith("AP-"))).allMatch("AP-CU11-07"::equals);
+        }
     }
 
     @Test

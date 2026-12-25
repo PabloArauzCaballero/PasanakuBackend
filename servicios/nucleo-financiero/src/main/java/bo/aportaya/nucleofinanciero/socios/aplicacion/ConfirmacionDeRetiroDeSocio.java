@@ -3,6 +3,7 @@ package bo.aportaya.nucleofinanciero.socios.aplicacion;
 import bo.aportaya.nucleofinanciero.dominio.LigaduraDeRetiro;
 import bo.aportaya.nucleofinanciero.dominio.puertos.SegundoFactor;
 import bo.aportaya.nucleofinanciero.dominio.puertos.SegundoFactor.Evidencia;
+import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.EvidenciaMfaConsumidaRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.OrdenRetiroRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -32,6 +33,7 @@ public class ConfirmacionDeRetiroDeSocio {
     private static final Logger BITACORA = LoggerFactory.getLogger(ConfirmacionDeRetiroDeSocio.class);
 
     private final SegundoFactor segundoFactor;
+    private final CuentaBilleteraRepositorio cuentas;
     private final OrdenRetiroRepositorio ordenes;
     private final EvidenciaMfaConsumidaRepositorio consumidas;
     private final Reloj reloj;
@@ -40,12 +42,14 @@ public class ConfirmacionDeRetiroDeSocio {
 
     public ConfirmacionDeRetiroDeSocio(
             SegundoFactor segundoFactor,
+            CuentaBilleteraRepositorio cuentas,
             OrdenRetiroRepositorio ordenes,
             EvidenciaMfaConsumidaRepositorio consumidas,
             Reloj reloj,
             MeterRegistry metricas,
             @Value("${aportaya.socios.retiros.exigir-confirmacion-ligada:true}") boolean exigirLigada) {
         this.segundoFactor = segundoFactor;
+        this.cuentas = cuentas;
         this.ordenes = ordenes;
         this.consumidas = consumidas;
         this.reloj = reloj;
@@ -78,6 +82,9 @@ public class ConfirmacionDeRetiroDeSocio {
      */
     boolean gastar(DSLContext dsl, LigaduraDeRetiro retiro, Evidencia evidencia, ContextoSesion ctx) {
         return Datos.comoSistema(dsl, () -> {
+            // Primero la billetera y despues la clave, como CU-11: al reves, dos envios de la misma clave se traban
+            // entre si.
+            cuentas.bloquear(dsl, retiro.cuentaId());
             ordenes.bloquearIdempotencia(dsl, retiro.cuentaId(), retiro.clave());
             boolean repetido = ordenes.porClaveIdempotencia(dsl, retiro.cuentaId(), retiro.clave())
                     .isPresent();

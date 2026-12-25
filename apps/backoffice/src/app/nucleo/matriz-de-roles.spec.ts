@@ -12,7 +12,8 @@ const seccionesDe = (rol: string) => SECCIONES.filter((s) => alcanza(s, tokenDe(
 
 /** Lo que cada rol debe ver. Escrito a mano desde las concesiones del catálogo, para que un cambio en cualquiera de los dos se note. */
 const ESPERADO: Record<string, string[]> = {
-  ADMIN_PLATAFORMA: ['operacion', 'cumplimiento', 'admisiones', 'sistemas', 'configuracion'],
+  // D-2 (2026-12-25): el administrador administra Publicidad (PUBLICIDAD_ADMINISTRAR): no aprueba, no modera ni da de alta anunciantes o socios.
+  ADMIN_PLATAFORMA: ['operacion', 'cumplimiento', 'admisiones', 'sistemas', 'publicidad', 'configuracion'],
   OFICIAL_CUMPLIMIENTO: ['operacion', 'cumplimiento', 'configuracion'],
   // P-3 (2026-11-24): el oficial registra los bloqueos por autoridad y el supervisor los levanta. Con
   // BLOQUEO_AUTORIDAD_LEVANTAR entra a Cumplimiento (la bandeja de bloqueos); AUDITORIA_LEER no abre otra sección.
@@ -44,7 +45,7 @@ const ESPERADO: Record<string, string[]> = {
   // COMPLIANCE_MANAGER=OFICIAL_CUMPLIMIENTO, COMPLIANCE_ANALYST=ANALISTA_CUMPLIMIENTO, FINANCE_MANAGER=TESORERIA,
   // AUDITOR_READONLY=AUDITOR_INTERNO, SUPPORT_AGENT=SOPORTE. MERCHANT_OPERATIONS sigue sin permisos (comercios fuera de alcance):
   // deniega por omisión y no abre NINGUNA sección.
-  SUPER_ADMIN: ['operacion', 'cumplimiento', 'sistemas', 'configuracion'],
+  SUPER_ADMIN: ['operacion', 'cumplimiento', 'sistemas', 'publicidad', 'configuracion'],
   RISK_MANAGER: ['operacion', 'cumplimiento'],
   COMPLIANCE_MANAGER: ['operacion', 'cumplimiento'],
   COMPLIANCE_ANALYST: ['operacion', 'cumplimiento'],
@@ -63,6 +64,7 @@ const ESPERADO: Record<string, string[]> = {
   SERVICIO_INVERSIONES: [],
   SERVICIO_KYC: [],
   // MKT Ola 2 (ADR-065): identidad de servicio de nucleo-financiero para consultarRepresentacion; no es una persona.
+  SERVICIO_NOTIFICACIONES: [],
   SERVICIO_NUCLEO_FINANCIERO: [],
   SERVICIO_ORGANIZADOR: [],
   SERVICIO_PUBLICIDAD: [],
@@ -83,8 +85,8 @@ const ESPERADO: Record<string, string[]> = {
 }
 
 describe('matriz de roles · qué secciones abre cada rol del catálogo', () => {
-  it('el catálogo parseado tiene los cincuenta y un roles y la prueba cubre cada uno (si se agrega un rol, hay que decidir qué ve)', () => {
-    expect(CATALOGO.roles.size).toBe(51)
+  it('el catálogo parseado tiene los cincuenta y dos roles y la prueba cubre cada uno (si se agrega un rol, hay que decidir qué ve)', () => {
+    expect(CATALOGO.roles.size).toBe(52)
     expect([...CATALOGO.roles].sort()).toEqual(Object.keys(ESPERADO).sort())
   })
 

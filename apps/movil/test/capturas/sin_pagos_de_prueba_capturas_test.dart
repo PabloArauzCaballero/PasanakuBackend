@@ -61,7 +61,7 @@ void main() {
         await asentar(t);
         await t.enterText(find.byType(TextField).first, '150,00');
         await t.pump();
-        await t.tap(find.widgetWithText(FilledButton, 'Recargar'));
+        await t.tap(find.widgetWithText(FilledButton, 'Generar QR'));
         await asentar(t);
 
         expect(find.text('Simular pago'), findsNothing);

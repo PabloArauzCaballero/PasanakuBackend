@@ -1,0 +1,42 @@
+{
+ "productor": "garantia",
+ "consumidor": "notificaciones",
+ "version": 1,
+ "descripcion": "CU-25: APELACION_ACEPTADA o APELACION_RECHAZADA. Productor: EventosDelExpediente.",
+ "topico": "aportaya.garantia.apelacion_resuelta",
+ "tipo": "garantia.apelacion_resuelta",
+ "agregado": "apelacion_sancion",
+ "cabeceras": [
+  "event_id",
+  "correlation_id",
+  "occurred_at"
+ ],
+ "campos": {
+  "expedienteId": "uuid (aditivo donde el evento ya existia)",
+  "codigoExpediente": "lo que la persona ve",
+  "usuarioId": "uuid de la persona del expediente",
+  "aceptada": "true | false",
+  "estadoDelExpediente": "no se le muestra"
+ },
+ "camposOpcionales": {
+  "motivoDelAviso": "solo si la persona recupero el acceso a su cuenta: ACCESO_RECUPERADO; avisar SIEMPRE, con fecha nueva (R-GAR-22) (aditivo)",
+  "accesoDesde": "ISO-8601 UTC, solo junto con motivoDelAviso: el mismo instante que el desde de identidad.cuenta_restringida que devolvio el acceso (aditivo)"
+ },
+ "consumidorExige": [
+  "expedienteId",
+  "codigoExpediente",
+  "usuarioId",
+  "aceptada"
+ ],
+ "ejemplo": {
+  "expedienteId": "ea000000-0000-4000-8000-000000000211",
+  "codigoExpediente": "EXP-0000A1B2",
+  "usuarioId": "ea000000-0000-4000-8000-000000000212",
+  "aceptada": "false",
+  "estadoDelExpediente": "EN_GESTION_COBRANZA"
+ },
+ "garantias": [
+  "un aviso y una constancia por expediente y por hecho",
+  "sin persona o sin plazo el evento se rechaza: queda en la cola de fallos, no se pierde"
+ ]
+}

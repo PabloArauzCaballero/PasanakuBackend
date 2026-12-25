@@ -17,7 +17,8 @@
 3. Dos contratos de prueba en `comun-pruebas`: `ContratoDelBancoPagador` para cada adaptador y `ContratoDeQuienPagaPorBanco` para quien manda la plata. Este mira la base por otra conexión en el momento en que el banco recibe el pedido.
 4. Hablarle al banco dentro de una transacción es un error que corta (`IllegalStateException`).
 5. La clave se busca antes de mirar la bandera, la cuenta y el código: contestar «no se puede» sobre un retiro que salió haría pedirlo otra vez.
-6. Se borra el camino viejo con su puerto, sus dobles y su trabajo.
+6. El portal puede perder la clave: el aviso de «retiro igual» que ya tenían las personas vale también para el negocio, con la billetera bloqueada.
+7. Se borra el camino viejo con su puerto, sus dobles y su trabajo.
 
 ## Alcance
 - IN: retiros de personas y de negocios. OUT: entregas (E4), el adaptador de un banco real (no hay ninguno contratado).
@@ -35,4 +36,6 @@
 | H1.S1.M3 | Quien manda la plata | Persona y negocio pasan el contrato, con la base real | `*ContratoConElBanco*` | TODO |
 | H1.S1.M4 | Sin el camino viejo | No queda `instruirPago` | `grep -rn instruirPago servicios` | TODO |
 | H1.S1.M6 | Un negocio repite un retiro con la misma clave (condición 181) | Sale el mismo aunque cambie la cuenta, el rol o la bandera; quien no puede ver los retiros no lo ve | `*CU149RetiroRepetido*` | TODO |
+| H1.S1.M7 | Un negocio pide un retiro igual a otro reciente con otra clave (R7 y E3) | 422 AP-CU11-25 y no sale otro, seguidos o a la vez; si dice que es otro, sale | `*CU149RetiroIgual*` | TODO |
+| H1.S1.M8 | Unión con la corrida 4 | Compila, verificadores en verde y regresión sobre la unión | `gen.sh` y M5 | TODO |
 | H1.S1.M5 | Regresión | 0 fallas | `nucleo-financiero`, `plataforma`, `testBarrido` | TODO |

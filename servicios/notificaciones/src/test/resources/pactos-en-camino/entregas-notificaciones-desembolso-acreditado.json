@@ -1,0 +1,13 @@
+{
+ "estado": "DOBLE DECLARADO (regla 65): acordado con E11 el 2026-12-25; todavia no trae los campos nuevos. Se borra cuando llegue contratos/pactos/entregas-notificaciones-desembolso-acreditado.json.",
+ "topico": "aportaya.entregas.desembolso_acreditado",
+ "ejemplo": {
+  "entregaId": "ea000000-0000-4000-8000-000000000401",
+  "grupoId": "ea000000-0000-4000-8000-000000000402",
+  "usuarioId": "ea000000-0000-4000-8000-000000000403",
+  "acreditadoEn": "2026-12-25T12:00:00Z",
+  "referenciaProveedor": "ref-sintetica",
+  "monto": "6000.00",
+  "moneda": "BOB"
+ }
+}

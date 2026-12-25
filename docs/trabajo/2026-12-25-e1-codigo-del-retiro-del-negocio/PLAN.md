@@ -20,14 +20,15 @@
 - Ambigüedades: ninguna.
 
 ## H1 — El código vale para un retiro
-**CA:** Dado un código pedido para un retiro del negocio, cuando se usa con otro importe, destino o clave, entonces se rechaza y no se retiene nada. **DoD:** por HTTP, con la firma verificada. **Estado:** EN CURSO
+**CA:** Dado un código pedido para un retiro del negocio, cuando se usa con otro importe, destino o clave, entonces se rechaza y no se retiene nada. **DoD:** por HTTP, con la firma verificada. **Estado:** HECHO
 
 ### H1.S1 — Los cambios
-**CA:** ni un retiro sin confirmar. **DoD:** los de abajo. **Estado:** EN CURSO
+**CA:** ni un retiro sin confirmar. **DoD:** los de abajo. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Exigir la ligadura | Otro importe, destino, clave o persona: AP-CU11-07 y nada retenido | `*CU149RetiroConfirmado*` | TODO |
-| H1.S1.M2 | Gastarla una vez, con el retiro | Rechazado por saldo, el mismo código sirve; usado, no sirve para otro; repetir la clave devuelve la orden | `*CU149RetiroConfirmado*` | TODO |
-| H1.S1.M3 | Convivencia y guardia | Apagada admite sin ligar; en producción no arranca | `*CU149RetiroConfirmado*`, `*ArranqueProduccion*` | TODO |
-| H1.S1.M4 | Contrato y configuración | El contrato dice cómo se arma | `verificar_criterios.py` | TODO |
-| H1.S1.M5 | Regresión | 0 fallas | cinco corredores y `testBarrido` | TODO |
+| H1.S1.M1 | Exigir la ligadura | Otro importe, destino, clave o persona: AP-CU11-07 y nada retenido | `*CU149RetiroConfirmado*` | HECHO |
+| H1.S1.M2 | Gastarla una vez, con el retiro | Rechazado por saldo, el mismo código sirve; usado, no sirve para otro; repetir la clave devuelve la orden | `*CU149RetiroConfirmado*` | HECHO |
+| H1.S1.M3 | Convivencia y guardia | Apagada admite sin ligar; en producción no arranca | `*CU149RetiroConfirmado*`, `*ArranqueProduccion*` | HECHO |
+| H1.S1.M4 | Contrato y configuración | El contrato dice cómo se arma | `verificar_criterios.py` | HECHO |
+| H1.S1.M6 | Que envíos de la misma clave no se traben (P2 de R5), en negocio y en persona | A la vez, unos con el código bueno y otros con uno malo: una orden y ningún error de la base | `*CU149RetiroConfirmado*`, `*CU11RetiroSimultaneo*` | HECHO |
+| H1.S1.M5 | Regresión | 0 fallas | cinco corredores y `testBarrido` | HECHO |

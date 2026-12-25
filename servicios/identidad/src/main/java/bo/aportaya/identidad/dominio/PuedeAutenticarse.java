@@ -23,6 +23,21 @@ public final class PuedeAutenticarse {
 
     private PuedeAutenticarse() {}
 
+    /** Hasta donde llega un participante con ese estado: la app entera, solo su defensa y sus pagos, o nada. */
+    public enum Acceso {
+        COMPLETO,
+        RESTRINGIDO,
+        NINGUNO
+    }
+
+    public static Acceso accesoDelParticipante(String estado) {
+        Optional<String> actual = Optional.of(estado);
+        if (segun(actual)) {
+            return Acceso.COMPLETO;
+        }
+        return conAlcanceRestringido(actual, false) ? Acceso.RESTRINGIDO : Acceso.NINGUNO;
+    }
+
     /** {@code true} solo si la cuenta existe y su estado esta en la lista blanca. */
     public static boolean segun(Optional<String> estado) {
         return estado.map(HABILITADOS::contains).orElse(false);

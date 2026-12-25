@@ -259,4 +259,23 @@ class CredencialPorLoginContratoTest {
                         "pruebas", "PRUEBAS", uri, Duration.ofSeconds(1), "", TELEFONO, CLAVE, "SEMILLA"))
                 .isInstanceOf(CredencialPorLogin.class);
     }
+
+    @Test
+    @DisplayName("limite · un ingreso mas lento que el plazo de las consultas igual da la credencial: tiene el suyo")
+    void ingresoLentoConPlazoDeConsultaCorto() {
+        demoraMs = 1_500;
+        respuesta = sesionAbierta(Instant.now().plus(Duration.ofMinutes(15)));
+        var c = CredencialDeServicioConfigurada.de(
+                "pruebas",
+                "PRUEBAS",
+                URI.create("http://127.0.0.1:" + identidad.getAddress().getPort()),
+                Duration.ofSeconds(1),
+                "",
+                TELEFONO,
+                CLAVE,
+                "JBSWY3DPEHPK3PXP");
+
+        assertThat(c.vigente()).isPresent();
+        assertThat(recibidos).hasSize(1);
+    }
 }
