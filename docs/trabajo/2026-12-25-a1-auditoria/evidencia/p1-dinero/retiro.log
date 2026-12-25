@@ -1,0 +1,10 @@
+retiro (acotado): cotizacion/comision + controles negativos. El FELIZ exige step-up (lo cubre T2/CU11).
+[OK] cotizacion_y_comision (0s) cotizar RETIRO 100,00: HTTP 200 · - · ; comision=0.00 BOB; costoTotal=0.00; neto=100.00; gratuita=True  <<< PISTA T2: comision 0 = desajuste RETIRO_ACREDITADO vs RETIRO_EJECUTADO en el catalogo
+[OK] retiro_sin_mfa (0s) retiro 50,00 sin MFA, destino cualquiera; QUE VE: [HTTP 422 · AP-CU11-04 · Registra tu cuenta de cobro en el perfil para poder retirar.]; saldo 2017.00->2017.00 (intacto=True); descuadrados=0; persona_en_negativo=0
+[OK] retiro_destino_inexistente (0s) retiro con destino inexistente + MFA invalida; QUE VE: [HTTP 422 · AP-CU11-04 · Registra tu cuenta de cobro en el perfil para poder retirar.]; saldo 2017.00->2017.00 (intacto=True); descuadrados=0; persona_en_negativo=0
+[NA] retiro_cuenta_sin_verificar (0s) RuntimeError: psql: ERROR:  column "numero_documento" does not exist
+LINE 1: SELECT numero_documento FROM identidad.usuario WHERE id='f43...
+               ^
+[NA] retiro_cuenta_ajena (0s) RuntimeError: psql: ERROR:  column "numero_documento" does not exist
+LINE 1: SELECT numero_documento FROM identidad.usuario WHERE id='f43...
+               ^

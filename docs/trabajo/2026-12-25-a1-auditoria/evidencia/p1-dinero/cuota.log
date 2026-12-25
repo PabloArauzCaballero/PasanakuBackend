@@ -1,0 +1,10 @@
+   prep P1: PASS
+   prep P2: PASS
+   prep P3: PASS
+   prep P4a: PASS
+   prep P4b·verificacion publica: PASS
+   prep P4b: PASS
+grupo 6b3c136a-90f1-45e1-97a4-b1b1f9c65928 periodo 6f963268-a994-4ede-a835-a24fb0bd8e9b cuotas: ana=PENDIENTE/100.00, beto=PENDIENTE/100.00, caro=PENDIENTE/100.00
+[FAIL] cuota_feliz (3s) cuota=100.00; 8 toques misma clave: ['200', '200', '200', '200', '200', '200', '200', '201']; pagoIds={'8d376b69-bee2-4449-aca9-2a63836e3ccb'}; saldo 100.00->100.00; pendiente->0.00; estado=PAGADO; asientos 26->27 (nuevos=1); filas aportes.pago=1; total 100.00->0.00; asientos descuadrados=0; billeteras persona en negativo=0
+[PASS] cuota_limite (2s) {"saldo=cuota-0,01": "saldo=99.99 cuota=100.00; pago 422 AP-CU21-03; estado=PENDIENTE; saldo_despues=99.99; pendiente=100.00", "saldo exacto": "pago 201; estado=PAGADO; saldo=100.00; pendiente=0.00", "cuota ya pagada (otra clave)": "422 AP-CU21-01"}; total 99.99->100.00; asientos descuadrados=0; billeteras persona en negativo=0
+[FAIL] cuota_peor (2s) {"cliente dicta monto+canal": "400 AP-VAL-02", "ruta retirada /pagos": "410 AP-CU21-11", "sin clave idempotencia": "400 AP-VAL-02", "cuota ajena (ana paga la de caro)": "422 AP-CU21-06", "estado tras invalidos": "PENDIENTE saldo=200.00", "2 claves distintas a la vez": ["201", "422 AP-CU21-01"]}; cuota=100.00; saldo 200.00->200.00 (un solo cobro=False); estado final=PAGADO; filas aportes.pago=1; asientos 31->31; total 200.00->200.00; asientos descuadrados=0; billeteras persona en negativo=0
