@@ -18,9 +18,9 @@ Control: iconos donde corresponden · nada cortado ni desbordado a 360 · estado
 | Tableros · Ficha de una tabla | E16 | **NO**: una tabla que no existe no ofrece cómo volver; la primera tarjeta de «Columnas» no tiene icono; etiquetas, pestañas y tarjeta pegadas. No miró la pantalla de edición | `dev` 9c52b00de |
 | Tableros · Inicio (`/tablero`) | E16 | **SÍ** | `dev` 9c52b00de |
 | Soporte (backoffice) | E5, después de la 219 | sin respuesta | |
-| Alta de negocios (backoffice) | E7 | sin respuesta | |
-| Usuarios (portal del negocio) | E7 | sin respuesta | |
-| Ingreso (portal del negocio) | E7 | sin respuesta | |
+| Alta de negocios (backoffice) | E7 | **NO**: se corta el selector «Por qué es beneficiaria». Con su arreglo local (cab7df5be, sin subir), sí | 3d06cb021, ya en `dev` |
+| Usuarios (portal del negocio) | E7 | **SÍ** | 3d06cb021, ya en `dev` |
+| Ingreso (portal del negocio) | E7 | **NO**: icono pegado al texto en el botón ancho. Es del botón común (`packages/ui`): afecta a todas las webs | 3d06cb021, ya en `dev` |
 
 Cada fila se abre en una por pantalla cuando la dueña mande su lista.
 
