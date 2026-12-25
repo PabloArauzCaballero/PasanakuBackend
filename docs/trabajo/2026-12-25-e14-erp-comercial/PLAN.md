@@ -45,11 +45,14 @@ Las entregas 2 a 7 se descomponen en microtareas al aprobarse la propuesta; se a
 |---|---|---|---|---|
 | H2.S2.M1 | Rechazar el pago en otra moneda que la de la factura | Factura en USD pagada en BOB → 422 y ninguna fila | `:servicios:erp:integrationTest --tests '*CU103*'` → verde | HECHO |
 | H2.S2.M2 | Sumar todas las facturas de una orden contra lo aprobado | Dos facturas simultáneas que juntas la superan → una entra | mismo comando → verde | HECHO |
-| H2.S2.M3 | Aprobar una factura en un paso propio, por otra persona | Quien la cargó no la aprueba; la base también lo frena | mismo comando → verde | TODO |
+| H2.S2.M3 | Aprobar una factura en un paso propio, por otra persona | Quien la cargó, pidió la orden o dio de alta al proveedor no la aprueba; la base también lo frena | mismo comando → verde | TODO |
 | H2.S2.M4 | Impedir que quien crea una orden la apruebe | Mismo usuario → 422 | `--tests '*CU102*'` → verde | HECHO |
 | H2.S2.M5 | Listar y buscar proveedores con paginación | Página con cursor; sin permiso → 403 | `:servicios:erp:webTest` → verde | TODO |
-| H2.S2.M6 | Guardar el número de operación bancaria del pago | Transferencia sin número → 422; número repetido con otra clave → rechazo | `--tests '*CU103*'` → verde | TODO |
+| H2.S2.M6 | Guardar el número de operación bancaria del pago | Pago sin comprobante → 422; comprobante repetido con otra clave → rechazo | `--tests '*CU103*'` → verde | TODO |
 | H2.S2.M7 | Anular una factura con un documento de anulación | Factura con pagos → rechazo; sin pagos → anulada, sin editar la original | mismo comando → verde | TODO |
+| H2.S2.M11 | Comparar normalizados el número de factura, el documento del proveedor y el comprobante | Mismo número escrito distinto → rechazo por la base | mismo comando → verde | TODO |
+| H2.S2.M12 | Pedir una firma extra por encima del tope configurable | Sin tope cargado → siempre se pide | mismo comando → verde | TODO |
+| H2.S2.M13 | Bloquear el período al registrar y al cerrar | Documento y cierre simultáneos → nunca queda un documento en un mes cerrado | `--tests '*CU100*'` → verde | TODO |
 | H2.S2.M9 | Anular un pago con un documento de anulación | Dos anulaciones simultáneas → entra una; la factura recupera su saldo | mismo comando → verde | TODO |
 | H2.S2.M10 | Volver a cargar una factura anulada con el mismo número | Con la anterior vigente → rechazo; anulada → corrección | mismo comando → verde | TODO |
 | H2.S2.M8 | Enlazar documento y asiento en los dos sentidos | El mismo aviso dos veces deja un enlace | prueba del consumidor → verde | TODO |

@@ -200,7 +200,7 @@ public class CU103FacturaDeProveedor {
                         "Quien aprobo la factura no puede ademas autorizar su pago (R-CTB-05).");
             }
 
-            // AP-CU103-07 · R-CTB-12: el saldo se resta por numero, asi que 100 BOB saldarian 100 USD.
+            // AP-CU103-07 · R-CTB-12: el saldo solo tiene sentido en la moneda de la factura.
             if (!factura.moneda().equals(entrada.moneda())) {
                 throw new ErrorDeNegocio(
                         CodigoError.de(103, 7),

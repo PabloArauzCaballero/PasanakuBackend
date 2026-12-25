@@ -49,8 +49,8 @@ public class OrdenesDeCompraRepositorio {
     }
 
     /**
-     * La orden con su fila bloqueada. El bloqueo va ANTES de {@link #facturadoDeLaOrden}: dos facturas simultaneas contra
-     * la misma orden leerian la misma suma y entrarian las dos (R-CTB-13).
+     * La orden con su fila bloqueada. El bloqueo va ANTES de {@link #facturadoDeLaOrden}, para que dos facturas a la vez se
+     * evaluen una detras de otra (R-CTB-13).
      */
     public Optional<Orden> ordenBloqueada(DSLContext dsl, UUID id) {
         return dsl.select(

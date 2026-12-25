@@ -1,16 +1,5 @@
-# Reproducción sobre dev d3d7f9ca5, rol svc_erp. ./gradlew :servicios:erp:integrationTest --tests "*CU103ControlesDeCompraRolReal*"
-      "SQL [select id, tercero_comercial_id, monto, estado, aprobada_por from "erp"."factura_proveedor" where id = cast(? as uuid) for update]; ERROR: permission denied for table factura_proveedor"
-     but was: 2
-    Caused by: org.postgresql.util.PSQLException: ERROR: permission denied for table factura_proveedor
-    Expecting code to raise a throwable.
-    expected: 1
-    java.lang.AssertionError: 
-    org.jooq.exception.DataAccessException: SQL [select id, tercero_comercial_id, monto, estado, aprobada_por from "erp"."factura_proveedor" where id = cast(? as uuid) for update]; ERROR: permission denied for table factura_proveedor
+# Antes del cambio, rol svc_erp: ./gradlew :servicios:erp:integrationTest --tests '*CU103ControlesDeCompraRolReal*'
 5 tests completed, 5 failed
-BUILD FAILED in 29s
-CU103ControlesDeCompraRolRealTest > concurrencia: dos facturas simultaneas que juntas superan la orden, entra una sola (x10) FAILED
-CU103ControlesDeCompraRolRealTest > rechaza por R-CTB-12: una factura en USD no se paga en BOB por el mismo numero FAILED
-CU103ControlesDeCompraRolRealTest > rechaza por R-CTB-12: una factura en otra moneda que la de su orden no se compara ni se registra FAILED
-CU103ControlesDeCompraRolRealTest > rechaza por R-CTB-13: varias facturas contra una orden no superan juntas lo aprobado FAILED
-CU103ControlesDeCompraRolRealTest > rechaza por R-CTB-14: quien crea una orden de compra no la aprueba FAILED
+BUILD FAILED
 rc=1
+# Los controles que faltaban están en R-CTB-12, R-CTB-13 y R-CTB-14.

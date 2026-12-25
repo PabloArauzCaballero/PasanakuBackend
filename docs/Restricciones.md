@@ -4425,7 +4425,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_pago_a_proveedor_clave
   ON pago_a_proveedor (factura_proveedor_id, clave_idempotencia);
 
 -- R-CTB-12 · el pago va en la moneda de su factura
--- Sin esto, una factura de 100 USD se salda con 100 BOB: el saldo se resta por numero.
+-- El saldo es una resta de importes, y solo tiene sentido dentro de una misma moneda (regla 91.1.2).
 CREATE OR REPLACE FUNCTION fn_ctb_moneda_del_pago() RETURNS trigger AS $$
 DECLARE
   v_moneda CHAR(3);
@@ -4443,7 +4443,7 @@ CREATE TRIGGER tg_pago_proveedor_moneda
   FOR EACH ROW EXECUTE FUNCTION fn_ctb_moneda_del_pago();
 
 -- R-CTB-13 · las facturas de una orden no superan juntas lo aprobado
--- La orden se bloquea ANTES de sumar: sin eso, dos facturas simultaneas leen la misma suma y entran las dos.
+-- La orden se bloquea ANTES de sumar, para que dos facturas a la vez se evaluen una detras de otra.
 CREATE OR REPLACE FUNCTION fn_ctb_tope_de_la_orden() RETURNS trigger AS $$
 DECLARE
   v_orden orden_compra%ROWTYPE;

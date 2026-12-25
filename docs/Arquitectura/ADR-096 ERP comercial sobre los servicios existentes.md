@@ -13,8 +13,8 @@ fecha: 2026-12-25
 # ADR-096 — ERP comercial sobre los servicios existentes
 
 > Pedido del usuario (2026-12-25): «un erp tal como lo hemos propuesto siempre, que es el backoffice pero comercial», con
-> usuarios por función y registros contables automáticos. **Propuesta**: falta la revisión de R6 y R1 y el acuerdo con E15 sobre
-> el contrato del asiento (decisión 3).
+> usuarios por función y registros contables automáticos. **Propuesta**: R6 la aprobó con condiciones,
+> incorporadas acá; falta R1 en importes y asientos.
 
 ## Contexto
 
@@ -29,11 +29,25 @@ aprobación ni el asiento. ADR-057 y ADR-065 ya ubicaron al negocio en `publicid
    van en `apps/backoffice`, con entradas de menú por función.
 2. **Cada paso de un documento es una fila nueva, no un cambio.** La aprobación, la anulación y el enlace con el asiento son
    tablas a las que solo se agrega. El estado se deriva de esas filas.
-3. **`erp` informa el hecho; el libro decide el asiento.** El hecho sale por *outbox* en la transacción del documento. El motor es
-   de E15 (ADR-097). `erp` guarda el enlace al recibir el aviso de registrado, deduplicado por mensaje y único por documento y hecho.
-4. **Personas distintas, comprobado contra la persona.** Quien carga no aprueba, quien aprueba no paga y quien carga no paga. Se
-   compara el sujeto del token con el de los pasos anteriores, aunque alguien reúna dos roles; un *trigger* lo repite en la base.
-   Los permisos los define E13.
+3. **`erp` informa el hecho; el libro decide el asiento** (acordado con E15, ADR-097). El hecho sale por *outbox* en la transacción
+   del documento: tipo de hecho, `origenTipo`, `origenId`, fecha, moneda, importes por concepto, centro de costo y, si anula, el
+   origen que anula. El libro registra una vez por (`origenTipo`, `origenId`, tipo de hecho) y responde con
+   `nucleo_financiero.asiento_registrado` o `asiento_reversado`. `erp` guarda el enlace, deduplicado por mensaje. Una anulación que
+   llega antes que su original **espera**: ni se descarta ni se asienta sola.
+4. **Personas distintas, comprobado contra la persona**, aunque reúna dos roles; un *trigger* lo repite en la base. Los permisos los
+   define E13.
+
+   | Paso | No lo hace quien… |
+   | --- | --- |
+   | Aprobar la orden | la pidió |
+   | Aprobar la factura | la cargó, pidió su orden o dio de alta al proveedor |
+   | Firma extra | cargó o aprobó la factura |
+   | Pagar | cargó o aprobó la factura, dio la firma extra o dio de alta al proveedor |
+   | Anular un pago | pagó o cargó la factura |
+
+   La firma extra se pide por encima de un tope configurable. **Sin tope cargado, se pide siempre**: una compra necesita entonces
+   cuatro personas. Un documento viejo sin autor conocido no se aprueba ni se paga; se anula entre dos personas, una lo pide y otra
+   lo confirma, y se carga de nuevo.
 5. **Importe con su moneda.** Un pago va en la moneda de su factura, y una factura, en la de su orden. Nunca se suman monedas
    distintas. En compras no hay reparto ni redondeo: los importes entran con dos decimales y se restan exactos.
 6. **Lo que depende de Contabilidad es configurable y se marca provisorio.** En producción no arranca sin su confirmación.
@@ -42,16 +56,19 @@ aprobación ni el asiento. ADR-057 y ADR-065 ya ubicaron al negocio en `publicid
 
 | Caso | Qué pasa |
 | --- | --- |
-| Dos pagos a la vez por el total | La factura se bloquea al leerla: entra uno; el otro recibe el rechazo por saldo |
+| Dos pagos a la vez por el total | Candado por factura (ADR-093): entra uno; el otro recibe el rechazo por saldo |
 | Reintento con la misma clave | Devuelve el mismo pago |
-| Otra clave, mismo número de operación bancaria | Rechazado: el número es único por banco de origen, forma de pago y moneda |
-| La misma factura del proveedor cargada dos veces | Rechazada por `uq_factura_proveedor_numero` |
-| Se anuló y hay que cargarla bien con el mismo número | Se admite como corrección, con número correlativo y solo si la anterior está anulada |
-| Varias facturas contra una orden | La orden se bloquea y se compara la suma de las no anuladas |
-| Anular una factura sin pagos | Una sola vez, con motivo y por otra persona que quien la cargó. Genera contra-asiento |
-| Anular una factura con pagos | Rechazado: primero se anula cada pago, que exige que el dinero haya vuelto o que el pago no haya salido |
-| El período del documento está cerrado | El contra-asiento va con la fecha de hoy, en el período abierto, y cita al original |
+| Otra clave, mismo comprobante | Rechazado. Todo pago lleva número: el de operación si es transferencia, el del cheque, o el del recibo firmado si es efectivo. Es único por cuenta de origen y forma de pago, y el de un pago anulado **sigue ocupado** |
+| La misma factura cargada dos veces | Rechazada. El número de factura, el documento del proveedor y el comprobante se comparan normalizados: sin espacios ni signos, en mayúsculas y sin ceros a la izquierda |
+| Volver a cargar una factura anulada | Se admite como corrección, solo si la anterior está anulada |
+| Varias facturas contra una orden | La orden se bloquea y se compara la suma de las no anuladas (R-CTB-13) |
+| Anular un pago | Dice cuál de dos casos es. «El dinero volvió»: exige el número de la devolución. «Nunca salió»: queda pendiente hasta que otra persona lo confirma con motivo, y con «Bancos», contra el extracto |
+| Anular una factura | Una vez y con motivo. Con pagos vigentes o anulaciones de pago pendientes, se rechaza. Toma el mismo candado que pagar |
+| El período del documento está cerrado | El contra-asiento va en el período abierto y cita al original |
+| Cerrar el mes mientras entra un documento | Los dos toman el mismo candado del período: el documento entra antes y se controla, o recibe «período cerrado» |
 | El asiento falla o demora | El documento vale y dice «Todavía sin asiento». Aparece en el control contable (ADR-091), y cerrar el mes lo exige resuelto |
+
+La aprobación, la firma extra y la anulación son **una sola por documento**, con índice único.
 
 ## Motivo
 
@@ -74,6 +91,8 @@ aprobación ni el asiento. ADR-057 y ADR-065 ya ubicaron al negocio en `publicid
 - Faltan columnas para saber quién cargó una orden y una factura. Las filas viejas no lo tienen: una factura vieja sin aprobar no se
   aprueba, se anula y se vuelve a cargar.
 - Entre el documento y su asiento hay una demora. La pantalla la muestra.
+- **Límite declarado:** `erp` no guarda la cuenta bancaria del proveedor. Quien paga la toma del banco, y el sistema no detecta un
+  cambio de cuenta. Cuando se agregue, el cambio lo confirma otra persona y con espera.
 - El pago sigue siendo el registro de una transferencia hecha en el banco. Comprobarla contra el extracto llega con «Bancos».
 - El menú tenía un tope de seis entradas (2026-10-26). Se acuerda el cambio con su dueña.
 

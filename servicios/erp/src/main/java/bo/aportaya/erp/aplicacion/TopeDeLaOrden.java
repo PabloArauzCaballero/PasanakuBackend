@@ -13,8 +13,7 @@ final class TopeDeLaOrden {
     private TopeDeLaOrden() {}
 
     /**
-     * R-CTB-13: la factura es del proveedor de la orden, en su moneda, y con las anteriores no supera lo aprobado. Comparar
-     * cada factura por separado dejaba pasar dos de X contra una orden aprobada por X.
+     * R-CTB-13: la factura es del proveedor de la orden, va en su moneda y, sumada a las anteriores, no supera lo aprobado.
      */
     static void comprobar(OrdenesDeCompraRepositorio ordenes, DSLContext dsl, EntradaFactura entrada) {
         var orden = ordenes.ordenBloqueada(dsl, entrada.ordenCompraId())

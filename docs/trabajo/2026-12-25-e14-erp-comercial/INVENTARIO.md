@@ -50,10 +50,10 @@ la factura con una línea por campaña y su cuenta por cobrar, **apagada** hasta
 | --- | --- | --- | --- |
 | 1 | **Ningún documento del ERP llega a la contabilidad.** Emite 14 eventos y nadie los consume. El balance y el cierre del mes salen sin compras, pagos, cobros ni depreciación | `ConsumidorDeAsientosKafka` no escucha ningún tema `erp` | 1 y siguientes |
 | 2 | **Nadie puede pagar una factura desde la pantalla.** La ruta de compras exige `CONTABILIDAD_ERP_COMPRAS`, que en la semilla solo tiene CONTABILIDAD; pagar exige `CONTABILIDAD_ERP_PAGAR`, de TESORERIA y FINANCE_MANAGER. Y tener los dos lados está prohibido | `contabilidad.routes.ts`, `10-roles-y-permisos.sql` | 1 |
-| 3 | **Una factura en dólares se puede pagar «en bolivianos» por el mismo número.** El pago no compara su moneda con la de la factura | `CU103FacturaDeProveedor.pagar` | 1 |
-| 4 | Varias facturas contra una misma orden pueden superar lo aprobado: se compara cada una por separado | `CU103FacturaDeProveedor.registrar` | 1 |
+| 3 | El pago a un proveedor no controlaba su moneda contra la de la factura | `CU103FacturaDeProveedor.pagar` | **Corregido** en #1013 (R-CTB-12) |
+| 4 | El tope de una orden se controlaba por factura y no por el total | `CU103FacturaDeProveedor.registrar` | **Corregido** en #1013 (R-CTB-13) |
 | 5 | Una factura registrada sin aprobar **no se puede aprobar nunca**; quien la carga es quien la aprueba | informe `carril-3D-erp.md`, hueco 3 | 1 |
-| 6 | La misma persona puede crear y aprobar una orden de compra o un presupuesto | `CU102AltaDeTercero.aprobarOrden`, `CU101Presupuestar.aprobar` | 1 y 5 |
+| 6 | Dos personas distintas para una orden de compra y para un presupuesto | `CU102AltaDeTercero.aprobarOrden`, `CU101Presupuestar.aprobar` | Orden: **corregido** en #1013 (R-CTB-14). Presupuesto: 5 |
 | 7 | El gasto se suma al presupuesto de **todas** las áreas que tengan esa cuenta en ese mes | `PresupuestoRepositorio.ejecutar` | 5 |
 | 8 | Una deuda vencida no se puede dar por perdida; solo puede nacer así | informe `carril-3D-erp.md`, hueco 4 | 2 |
 | 9 | Pagar o cobrar es una anotación: no guarda número de operación ni se compara con el banco | `pago_a_proveedor`, `cobro_cuenta_por_cobrar` | 1, 2 y 4 |

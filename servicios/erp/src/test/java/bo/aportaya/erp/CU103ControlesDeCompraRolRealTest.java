@@ -74,7 +74,7 @@ class CU103ControlesDeCompraRolRealTest extends EscenarioDeFactura {
     }
 
     @Test
-    @DisplayName("rechaza por R-CTB-12: una factura en USD no se paga en BOB por el mismo numero")
+    @DisplayName("rechaza por R-CTB-12: el pago va en la moneda de la factura")
     void rechazaPagoEnOtraMoneda() {
         var enDolares = registrar(contraOrden(ordenAprobada("100.00", "USD"), "100.00", "USD"));
         var enBolivianos = new EntradaPago(

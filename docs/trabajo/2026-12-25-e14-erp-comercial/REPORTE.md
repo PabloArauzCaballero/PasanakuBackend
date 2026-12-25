@@ -1,6 +1,6 @@
 # Reporte — ERP comercial
 
-> **AVANCE: 6 / 20 — 30,0 %.**
+> **AVANCE: 6 / 23 — 26,1 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e14-erp-comercial-20261225`
 - Peldaño de evidencia alcanzado: `TESTED` en los controles de compra del servidor; `DISCOVERED` en el resto
@@ -21,10 +21,11 @@ ninguna
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H2.S1.M2, resto de H2.S2, H2.S3 y H2.S4 (14 microtareas) | TODO | El asiento, el contrato con E15; los permisos nuevos, E13. El resto no espera a nadie |
+| H2.S1.M2, resto de H2.S2, H2.S3 y H2.S4 (17 microtareas) | TODO | El asiento, el contrato con E15; los permisos nuevos, E13. El resto no espera a nadie |
 | Entregas 2 a 7 | Sin descomponer: no cuentan en el total | Terminar la entrega 1 y las respuestas del usuario |
 
 ## Evidencia
+PR: [#1013](https://github.com/PabloArauzCaballero/PasanakuBackend/pull/1013), con los tres controles de compra. Depende de #989.
 Salida literal en [evidencia/lecturas.txt](./evidencia/lecturas.txt).
 - Artifact de capturas: ninguno: sin cambio visual
 
@@ -35,7 +36,7 @@ Salida literal en [evidencia/lecturas.txt](./evidencia/lecturas.txt).
 
 ## Desvíos del plan
 La reproducción mostró que, con el rol real de la base, pagar una factura fallaba siempre. T1 ya lo había arreglado en #989: se integró su rama en vez de repetirlo.
-Se agregaron H2.S2.M9 y M10 (anular un pago, volver a cargar una factura anulada): faltaban y salieron al responder a la revisora.
+Se agregaron H2.S2.M9 a M13: salieron de la revisión de R6. Por eso el porcentaje bajó.
 
 ## Riesgos residuales
 Las órdenes en borrador anteriores a este cambio no dicen quién las creó y no se pueden aprobar: hay que cargarlas de nuevo.
