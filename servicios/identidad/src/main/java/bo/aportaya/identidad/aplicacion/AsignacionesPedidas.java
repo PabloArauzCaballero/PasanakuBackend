@@ -12,7 +12,6 @@ import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
-import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.OffsetDateTime;
 import java.util.Map;
 import java.util.Optional;
@@ -37,10 +36,10 @@ final class AsignacionesPedidas {
     private final CU08AsignarRol asignar;
     private final EventosDeRoles eventos;
 
-    AsignacionesPedidas(Datos datos, AccesosRepositorio accesos, Outbox outbox, Reloj reloj) {
+    AsignacionesPedidas(Datos datos, AccesosRepositorio accesos, AvisoDeAcceso aviso, Reloj reloj) {
         this.accesos = accesos;
-        this.asignar = new CU08AsignarRol(datos, accesos, new AccesoRepositorio(), outbox, reloj);
-        this.eventos = new EventosDeRoles(outbox, reloj);
+        this.asignar = new CU08AsignarRol(datos, accesos, new AccesoRepositorio(), aviso, reloj);
+        this.eventos = new EventosDeRoles(aviso, reloj);
     }
 
     /** Si ese rol tiene algun permiso ALTO o CRITICO y por eso lo tiene que aprobar otra persona. */

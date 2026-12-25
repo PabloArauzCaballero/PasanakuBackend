@@ -1,6 +1,5 @@
 package bo.aportaya.identidad.aplicacion;
 
-import bo.aportaya.identidad.infraestructura.GobiernoDeAccesosRepositorio;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.OffsetDateTime;
@@ -73,9 +72,9 @@ public class BitacoraDeCuenta {
     private final Outbox outbox;
     private final AvisoDeAcceso aviso;
 
-    public BitacoraDeCuenta(Outbox outbox) {
-        this.outbox = outbox;
-        this.aviso = new AvisoDeAcceso(outbox, new GobiernoDeAccesosRepositorio());
+    public BitacoraDeCuenta(AvisoDeAcceso aviso) {
+        this.outbox = aviso.outbox();
+        this.aviso = aviso;
     }
 
     public void registrar(

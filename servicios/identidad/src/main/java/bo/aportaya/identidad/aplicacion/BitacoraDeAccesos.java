@@ -1,7 +1,6 @@
 package bo.aportaya.identidad.aplicacion;
 
 import bo.aportaya.identidad.dominio.HechoDeAcceso;
-import bo.aportaya.identidad.infraestructura.GobiernoDeAccesosRepositorio;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
@@ -30,9 +29,9 @@ public final class BitacoraDeAccesos {
     private final Outbox outbox;
     private final AvisoDeAcceso aviso;
 
-    public BitacoraDeAccesos(Outbox outbox, GobiernoDeAccesosRepositorio gobierno) {
-        this.outbox = outbox;
-        this.aviso = new AvisoDeAcceso(outbox, gobierno);
+    public BitacoraDeAccesos(AvisoDeAcceso aviso) {
+        this.outbox = aviso.outbox();
+        this.aviso = aviso;
     }
 
     public void registrar(DSLContext dsl, HechoDeAcceso hecho, UUID agregadoId, ContextoSesion ctx) {
