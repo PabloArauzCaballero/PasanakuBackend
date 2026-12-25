@@ -64,7 +64,7 @@ String _cincoDecimales(String grados) {
       : grados.substring(0, punto + 6);
 }
 
-Sucursal? sucursalDesde(Object? v) {
+SucursalDeRetiro? sucursalDesde(Object? v) {
   if (v is! Map) return null;
   final id = textoOpcional(v['sucursalId']);
   final nombre = textoOpcional(v['nombre']);
@@ -74,7 +74,7 @@ Sucursal? sucursalDesde(Object? v) {
     return null;
   }
   final (lat, lon, horario) = (v['latitud'], v['longitud'], v['horario']);
-  return Sucursal(
+  return SucursalDeRetiro(
     id: id,
     nombre: nombre,
     direccion: direccion,
@@ -90,7 +90,7 @@ Sucursal? sucursalDesde(Object? v) {
   );
 }
 
-List<Sucursal> sucursalesDesde(Object? v) => [
+List<SucursalDeRetiro> sucursalesDesde(Object? v) => [
   if (v is List)
     for (final s in v) ?sucursalDesde(s),
 ];

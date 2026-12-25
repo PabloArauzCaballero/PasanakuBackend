@@ -10,4 +10,9 @@ public interface CorreoDeVerificacion {
 
     /** El codigo del segundo factor al iniciar sesion. Mismo canal, otro texto. */
     void enviarCodigoDeAcceso(String destino, String codigo, Duration vigencia);
+
+    /** El codigo con que la persona elige una clave nueva (CU-09 §4). Un canal que no lo implementa falla: no manda otro texto. */
+    default void enviarCodigoDeClaveOlvidada(String destino, String codigo, Duration vigencia) {
+        throw new UnsupportedOperationException("Este canal no manda codigos de recuperacion de clave");
+    }
 }

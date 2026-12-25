@@ -1,0 +1,25 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "garantia.descargo_por_vencer",
+  "description": "Carga de aportaya.garantia.descargo_por_vencer. Extraido de: servicios/garantia/src/main/java/bo/aportaya/garantia/aplicacion/EventosDelExpediente.java",
+  "type": "object",
+  "properties": {
+    "codigoExpediente": {},
+    "expedienteId": {
+      "type": "string"
+    },
+    "fechaLimite": {
+      "type": "string"
+    },
+    "usuarioId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "codigoExpediente",
+    "expedienteId",
+    "fechaLimite",
+    "usuarioId"
+  ],
+  "additionalProperties": false
+}

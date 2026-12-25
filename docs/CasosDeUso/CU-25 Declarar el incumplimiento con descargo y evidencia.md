@@ -84,6 +84,15 @@ normas: [Debido proceso, ASFI Consumidor Financiero, gobernanza del grupo]
   archivada y decisión motivada.
 - El expediente completo se puede exhibir sin reconstruir nada.
 
+> **Condición 66 · leer lo propio y no correr el plazo a ciegas** (2026-12-25): la persona lee sus expedientes con
+> `GET /incumplimientos/mios` y `GET /incumplimientos/mios/{id}`; uno ajeno o inexistente es 404 `AP-CU25-02`. El plazo de
+> descargo y el de apelación corren desde que `notificaciones` confirma que guardó el aviso
+> ([[constancia_aviso_expediente]], `R-GAR-21`): sin esa constancia el plazo no corre y el expediente nunca queda firme. Si
+> mientras corre la persona no puede entrar a su cuenta, el plazo se frena y al volver empieza entero ([[acceso_de_persona]], `R-GAR-22`). Lo mismo, provisoriamente,
+> con la cuenta suspendida, que hoy no puede pagar: entero si la cuota venció estando suspendida; si venció antes, sigue con
+> los días hábiles que le quedaban. Leer,
+> presentar el descargo y apelar admiten la sesión restringida de una cuenta suspendida (CU-134).
+
 > **H3.S6.M2 · apelación del descargo rechazado** (supuesto A2, *a confirmar con Pablo*): el imputado apela dentro del plazo de apelación (`POST /incumplimientos/{id}/descargo/apelacion`); la resuelve otra persona con `INCUMPLIMIENTO_RESOLVER` (`.../apelacion/resolucion`): ni el imputado ni quien resolvió el descargo (`AP-CU25-05`, `AP-CU25-09`; y el trigger `R-GAR-17` en la base). Aceptada, el expediente queda `SUBSANADO`; rechazada, queda firme. Un expediente ajeno o inexistente es 404 `AP-CU25-02` (D4).
 
 ## Contrato · `openapi/garantia.yaml`
@@ -162,7 +171,7 @@ export const ErroresCU25 = {
 
 ## Restricciones aplicables
 
-`R-AUD-01` · `R-AUD-04` · `R-GAR-01` · `R-GAR-02` · `R-GAR-16` · `R-CON-01`
+`R-AUD-01` · `R-AUD-04` · `R-GAR-01` · `R-GAR-02` · `R-GAR-16` · `R-GAR-21` · `R-GAR-22` · `R-CON-01`
 
 ## Evidencia que deja
 
@@ -226,6 +235,178 @@ Entonces no abre ningun expediente y el aviso se reintenta, y al volver grupos a
 Dado un descargo rechazado y apelado por el imputado
 Cuando otra persona resuelve la apelación
 Entonces queda registrada quién la resolvió, la sanción queda firme si se rechaza y se emite apelacion_resuelta
+
+Dado un expediente sin constancia de que el aviso a la persona se guardo
+Cuando pasa un año
+Entonces no queda firme, no se puede restringir a la persona y todavia puede responder
+
+Dado un aviso guardado cuya constancia llega tres dias tarde
+Cuando garantia la registra
+Entonces los cinco dias habiles corren enteros desde el registro
+
+Dado un aviso guardado que le mostro una fecha a la persona
+Cuando esa fecha es distinta de la calculada
+Entonces vale la mas tardia y nunca se le quitan dias
+
+Dado un plazo de descargo vencido desde que el aviso se guardo
+Cuando la persona presenta el descargo
+Entonces se rechaza con AP-CU25-02
+
+Dado un descargo rechazado
+Cuando todavia no consta que el aviso del rechazo se guardo
+Entonces el plazo para apelar no corre y empieza recien con su constancia
+
+Dada una constancia ya registrada
+Cuando llega el mismo mensaje otra vez u otro mas tarde
+Entonces la fecha limite no se mueve
+
+Dados dos avisos distintos del mismo expediente
+Cuando garantia los procesa a la vez
+Entonces queda una sola constancia
+
+Dado un aviso guardado para otra persona o de un expediente que no existe
+Cuando garantia lo procesa
+Entonces no anota ninguna constancia
+
+Dado un expediente sin descargo rechazado
+Cuando llega el aviso de descargo resuelto
+Entonces no se abre ningun plazo de apelacion
+
+Dada una persona con un expediente abierto
+Cuando consulta los suyos
+Entonces ve el motivo, el monto, la fecha limite, la evidencia y la cuota para pagarla
+
+Dado un descargo rechazado y apelado
+Cuando la persona vuelve a leer su expediente
+Entonces ve lo que escribio y lo que le contestaron
+
+Dados varios expedientes de una persona, alguno sin constancia del aviso
+Cuando los lista por paginas
+Entonces vienen del mas nuevo al mas viejo y el que no tiene constancia va sin fecha limite
+
+Dado un expediente ajeno
+Cuando otra persona, o un operador que ve todos, lo pide por la via de los propios
+Entonces recibe 404 como si no existiera
+
+Dado un aviso con fecha anterior a la apertura, anterior al rechazo del descargo o futura
+Cuando llega su constancia
+Entonces se rechaza, no abre ningun plazo y la constancia verdadera sigue pudiendo entrar
+
+Dado un aviso que muestra una fecha limite absurda
+Cuando llega su constancia
+Entonces se rechaza y el plazo no corre
+
+Dado un descargo presentado en plazo y todavia sin confirmar
+Cuando a la vez se intenta restringir a la persona
+Entonces la restriccion espera, ve el descargo y no se aplica
+
+Dada una persona restringida antes de que constara su aviso
+Cuando se acepta su descargo
+Entonces la restriccion se levanta en la misma operacion, con motivo y evento
+
+Dada una persona restringida con el descargo rechazado
+Cuando otra persona acepta su apelacion
+Entonces la restriccion se levanta en la misma operacion, con motivo y evento
+
+Dado un expediente ya cerrado
+Cuando la persona presenta un descargo o se le rechaza uno anterior
+Entonces el expediente sigue cerrado y no vuelve a cobranza
+
+Dado un expediente abierto sin constancia de su aviso
+Cuando corre dos veces la tarea que vuelve a avisar
+Entonces el hecho se publica una sola vez mas y el plazo corre entero desde la constancia nueva
+
+Dado un descargo rechazado sin constancia de su aviso
+Cuando corre la tarea que vuelve a avisar
+Entonces se publica de nuevo el rechazo y no la apertura
+
+Dado un expediente sin constancia que con la cuenta anterior ya habria vencido
+Cuando corre la tarea que vuelve a avisar
+Entonces no se avisa ni se restringe y aparece en la lista para que lo revise una persona
+
+Dado un expediente vencido sin constancia de su aviso
+Cuando una persona de Riesgos pide avisar de nuevo dos veces el mismo dia
+Entonces se publica una sola vez, queda quien lo pidio y el plazo corre entero desde la constancia nueva
+
+Dado un expediente sin constancia de su aviso
+Cuando la persona abre su detalle en la app, dos veces a la vez y otra vez mas tarde
+Entonces queda una sola constancia y el plazo corre entero desde la primera
+
+Dado un descargo rechazado sin constancia de su aviso
+Cuando la persona abre su expediente en la app
+Entonces el plazo para apelar corre entero desde ahi
+
+Dado un expediente abierto sin constancia de su aviso
+Cuando termina el primer dia habil
+Entonces ya aparece en la lista para que lo revise una persona, y el que tiene constancia no
+
+Dada una persona que abrio su caso en la app y recibio el aviso tres dias despues, con una fecha posterior
+Cuando presenta su descargo dentro de la fecha que le dijo el aviso
+Entonces el descargo entra, antes no se la puede restringir y un aviso repetido no estira el plazo
+
+Dada una persona con el plazo corriendo
+Cuando su cuenta se bloquea por seguridad y pasa la fecha limite
+Entonces el expediente no queda firme ni se la puede restringir, tampoco escribiendo directo en la base
+
+Dado un plazo que ya habia vencido
+Cuando despues se bloquea la cuenta
+Entonces el expediente sigue firme y no se vuelve a avisar
+
+Dada una cuenta bloqueada con el plazo frenado
+Cuando la persona recupera el acceso
+Entonces se le avisa de nuevo una sola vez y el plazo corre entero desde ese aviso
+
+Dado un descargo rechazado con el plazo de apelacion corriendo
+Cuando la cuenta se bloquea y se recupera
+Entonces se avisa de nuevo el rechazo y el plazo para apelar empieza entero
+
+Dados los cambios de acceso de una cuenta
+Cuando llegan repetidos o desordenados
+Entonces cada uno se anota una vez y vale el mas nuevo por su fecha
+
+Dada una restriccion que se escribe a la vez que llega el bloqueo de la cuenta
+Cuando el plazo corria durante el bloqueo
+Entonces la restriccion se levanta con su motivo
+
+Dada una cuenta bloqueada con el plazo frenado
+Cuando Cumplimiento mira los expedientes sin aviso
+Entonces lo ve con desde cuando y cuantas veces, no se avisa solo y pedirlo a mano explica que hay que esperar
+
+Dada una cuota que vencio con la cuenta suspendida
+Cuando pasa la fecha limite o se rechaza su apelacion
+Entonces queda retenida y a la vista de Cumplimiento, y corre entera cuando la cuenta vuelve
+
+Dada una cuenta que se suspende el ultimo minuto del ultimo dia para pagar
+Cuando se mira por que esta frenado su plazo
+Entonces cuenta como que vencio suspendida, y un minuto despues ya no
+
+Dada una cuota que vencio antes de que se suspendiera la cuenta
+Cuando la suspenden dos veces, la segunda el ultimo dia
+Entonces no queda firme mientras tanto y cada vez sigue con los dias que le quedaban
+
+Dado un plazo pausado por una suspension
+Cuando la cuenta vuelve, se suspende otra vez antes del aviso o se bloquea por seguridad
+Entonces no pierde los dias que le quedaban, y tras el bloqueo empieza entero
+
+Dada una persona restringida cuando vencio el plazo que vio en la app
+Cuando despues se guarda el aviso con una fecha posterior
+Entonces puede responder y la restriccion se levanta en la misma operacion
+
+Dada una persona restringida antes de la regla y sin aviso
+Cuando abre su caso en la app
+Entonces empieza su plazo y la restriccion se levanta
+
+Dada una persona con el plazo frenado por una suspension
+Cuando abre su caso en la app varias veces
+Entonces no se anota ninguna constancia hasta que recupera la cuenta
+
+Dado un plazo que ya se habia recordado
+Cuando la cuenta se bloquea, vuelve y el plazo empieza de nuevo
+Entonces se recuerda otra vez con la fecha nueva, y durante el freno no se avisa nada
+
+Dada una cuenta que vuelve con un plazo pendiente
+Cuando se publica el aviso nuevo
+Entonces lleva los campos del pacto con notificaciones y los dos que solo van en ese caso
 ```
 
 ## Ver también

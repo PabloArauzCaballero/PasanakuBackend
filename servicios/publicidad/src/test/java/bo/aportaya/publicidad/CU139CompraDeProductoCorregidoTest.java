@@ -31,7 +31,8 @@ class CU139CompraDeProductoCorregidoTest extends BaseDeCompras {
         assertThat(nucleo.retenciones).hasSize(1);
         assertThat(stockReservado(oferta)).isEqualTo(1);
         // Y se entrega y se paga sin esperar a moderacion.
-        var pagada = cu139.confirmarEntrega(compra.compraId(), UUID.randomUUID().toString(), contextoDe(representante));
+        var pagada = cu139.confirmarEntrega(
+                compra.compraId(), codigoDe(compra), UUID.randomUUID().toString(), contextoDe(representante));
         assertThat(pagada.estado()).isEqualTo("PAGADA");
     }
 

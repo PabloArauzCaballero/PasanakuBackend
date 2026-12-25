@@ -1134,6 +1134,15 @@
           "exige_motivo": true
         },
         {
+          "codigo": "RECLAMO_FRENO_LEER",
+          "descripcion": "Saber si un reclamo de una persona frena restringirla por su deuda, solo si o no (servicio a servicio, CU-27 y CU-52)",
+          "recurso": "reclamo_cliente",
+          "accion": "LEER",
+          "requiere_mfa": false,
+          "nivel_riesgo": "BAJO",
+          "exige_motivo": false
+        },
+        {
           "codigo": "PARTICIPANTES_MEDIDA_VIGENTE_LEER",
           "descripcion": "Saber si un participante tiene una medida que retiene su entrega, sin datos de la persona (servicio a servicio, CU-134 D-11)",
           "recurso": "usuario",
@@ -3025,6 +3034,16 @@
           "permiso_id": {
             "$ref": "permiso",
             "codigo": "PARTICIPANTES_MEDIDA_VIGENTE_LEER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "SERVICIO_GARANTIA"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "RECLAMO_FRENO_LEER"
           }
         },
         {

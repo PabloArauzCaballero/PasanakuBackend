@@ -1,5 +1,6 @@
 package bo.aportaya.publicidad.socios.web;
 
+import bo.aportaya.publicidad.dominio.ImagenDeLaTienda;
 import bo.aportaya.publicidad.socios.aplicacion.CU147ProductosDelSocio;
 import bo.aportaya.publicidad.socios.dominio.ProductoDelSocio;
 import bo.aportaya.publicidad.web.generado.modelo.Dinero;
@@ -8,13 +9,12 @@ import bo.aportaya.publicidad.web.generado.modelo.EntradaProductoDelSocio;
 import bo.aportaya.publicidad.web.generado.modelo.PaginaDeProductosDelSocio;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.net.URI;
 import java.time.ZoneId;
 
 /**
  * CU-147 · del producto al contrato. El precio sale como CADENA con dos decimales (nunca un {@code double}); la
- * moderacion PENDIENTE de la base es EN_REVISION en el contrato (brecha L1-A2); {@code imagenUrl} se arma con la base
- * configurada (L1-B5) y es null sin base o sin imagen; la clave del objeto nunca sale.
+ * moderacion PENDIENTE de la base es EN_REVISION en el contrato (brecha L1-A2); {@code imagenUrl} es
+ * la ruta publica por id de pieza (null sin imagen o sin aprobar); la clave del objeto nunca sale.
  */
 public final class MapeoDeProductos {
 
@@ -22,8 +22,7 @@ public final class MapeoDeProductos {
 
     private MapeoDeProductos() {}
 
-    public static bo.aportaya.publicidad.web.generado.modelo.ProductoDelSocio producto(
-            ProductoDelSocio p, String urlImagenes) {
+    public static bo.aportaya.publicidad.web.generado.modelo.ProductoDelSocio producto(ProductoDelSocio p) {
         var salida = new bo.aportaya.publicidad.web.generado.modelo.ProductoDelSocio(
                         p.publicacionId(),
                         p.titulo(),
@@ -47,18 +46,16 @@ public final class MapeoDeProductos {
                                         .atZoneSameInstant(LA_PAZ)
                                         .toLocalDate()
                                         .minusDays(1));
-        // Nombre del objeto de la imagen en el almacen (no es una credencial): se lee aparte para que el barrido de
-        // salidas sensibles no confunda «clave del objeto» con un secreto dentro de una URL (R0-641, CI rojo).
-        String objetoDeLaImagen = p.claveImagen();
-        if (urlImagenes != null && !urlImagenes.isBlank() && !ProductoDelSocio.SIN_IMAGEN.equals(objetoDeLaImagen)) {
-            salida.imagenUrl(URI.create(urlImagenes.replaceAll("/+$", "") + "/" + objetoDeLaImagen));
+        // Antes de aprobarse la ruta publica da 404: el portal la pide por `verFotoDeProducto`.
+        if ("APROBADA".equals(p.estadoModeracion())) {
+            salida.imagenUrl(ImagenDeLaTienda.url(p.piezaId(), p.claveImagen()));
         }
         return salida;
     }
 
-    public static PaginaDeProductosDelSocio pagina(CU147ProductosDelSocio.Pagina p, String urlImagenes) {
+    public static PaginaDeProductosDelSocio pagina(CU147ProductosDelSocio.Pagina p) {
         var salida = new PaginaDeProductosDelSocio(
-                p.items().stream().map(x -> producto(x, urlImagenes)).toList());
+                p.items().stream().map(MapeoDeProductos::producto).toList());
         p.proximoCursor().ifPresent(salida::proximoCursor);
         return salida;
     }

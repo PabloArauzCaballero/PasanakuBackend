@@ -1,0 +1,10 @@
+# CU100WebhookOrdenTest sobre dev 9046448f5, sin el arreglo
+CU100WebhookOrdenTest > fuera de orden: el rechazo antes o después de la confirmación, y repetido, deja un solo cobro FAILED
+    expected: PROCESADO
+     but was: DESCARTADO
+CU100WebhookOrdenTest > rechaza un aviso firmado que no confirma el pago: queda guardado y la cuota sigue pendiente FAILED
+    expected: DESCARTADO
+     but was: PROCESADO
+7 tests completed, 2 failed
+> Task :servicios:aportes:integrationTest FAILED
+BUILD FAILED in 19s

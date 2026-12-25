@@ -102,13 +102,18 @@ class AvisosDeMovimientosRepositorioTest extends BaseDeMovimientos {
         assertThat(bandeja(persona))
                 .singleElement()
                 .asString()
-                .startsWith("No pudimos registrar tu aporte |")
-                .contains("400.00 BOB", "sigue pendiente")
-                .doesNotContain("SALDO_INSUFICIENTE");
+                .startsWith("No pudimos cobrar tu cuota |")
+                .contains("400.00 BOB", "Sigue pendiente")
+                .doesNotContain("SALDO_INSUFICIENTE", "alcance");
 
-        // Otro pago de la MISMA cuota que tampoco queda es otro hecho.
-        llega(tema, UUID.randomUUID(), cuota, DE_NOCHE, aporte(persona));
-        assertThat(bandeja(persona)).hasSize(2);
+        // Otro pago de la MISMA cuota que tampoco queda es otro hecho. Con la cuenta bloqueada el texto es el MISMO: si
+        // cambiara, le estaria avisando del bloqueo.
+        String bloqueada = aporte(persona).replace("SALDO_INSUFICIENTE", "CUENTA_NO_OPERATIVA");
+        llega(tema, UUID.randomUUID(), cuota, DE_NOCHE, bloqueada);
+        assertThat(bandeja(persona))
+                .hasSize(2)
+                .extracting(a -> a.replaceAll("Comprobante .*", ""))
+                .containsOnly(bandeja(persona).get(0).replaceAll("Comprobante .*", ""));
         // El pago automatico no guarda de quien es: no se adivina.
         assertThat(llega(
                         tema,

@@ -60,6 +60,7 @@ class ProductosDelSocioWebTest {
                 PROD,
                 "Taza",
                 null,
+                PROD,
                 "socios/x/productos/y",
                 new BigDecimal("45.50"),
                 "BOB",

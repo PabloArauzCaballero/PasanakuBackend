@@ -60,7 +60,7 @@ export class VistaDeResenas {
   protected readonly mas = crearMasPorCursor<Resena>(this.resenas, (cursor) => this.url('/resenas', { sinResponder: this.sinResponder() === 'si', limite: LIMITE_DE_LISTA, cursor }))
   protected readonly items = this.mas.items
   protected readonly resumen = computed(() => (this.resenas.hasValue() && this.resenas.value().resumen.cantidad ? this.resenas.value().resumen : null))
-  protected readonly puedeResponder = computed(() => this.socio.rol() !== 'VENTAS')
+  protected readonly puedeResponder = computed(() => this.socio.tiene('RESENAS_RESPONDER'))
   protected readonly aviso = signal<string | null>(null)
   protected readonly sinItems = (p: Pagina): boolean => p.items.length === 0
   protected readonly decimal = decimal

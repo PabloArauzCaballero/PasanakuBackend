@@ -50,13 +50,14 @@ class ExpedientesDeSocioRepositorioTest extends BaseDeSocios {
                         "REPRESENTANTE_LEGAL",
                         "KYC_REPRESENTANTE",
                         "CRIBADO",
+                        "BENEFICIARIOS_FINALES",
                         "CUENTA_BANCARIA_VERIFICADA");
         assertThat(v.cuenta()).isPresent();
         var fila = expedientes.listar(null, 100, null, sesionDe(operador)).filas().stream()
                 .filter(f -> f.resumen().socioId().equals(v.ficha().socioId()))
                 .findFirst();
-        // la bandeja no pregunta a nucleo: cuenta los faltantes locales (6)
-        fila.ifPresent(f -> assertThat(f.faltantes()).isEqualTo(6));
+        // la bandeja no pregunta a nucleo: cuenta los faltantes locales (7)
+        fila.ifPresent(f -> assertThat(f.faltantes()).isEqualTo(7));
     }
 
     @Test
