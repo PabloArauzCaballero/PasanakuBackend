@@ -23,6 +23,9 @@
 | F5 | Si núcleo no responde al pagar, la compra queda `ENTREGA_CONFIRMADA` y nadie la reintenta: el negocio entregó y puede vencer sin cobrar | `EntregaDeCompra.java`; `trabajos/` vacío |
 | F6 | Las imágenes subidas no cargan: el catálogo devuelve la clave interna del objeto y no hay ruta que la sirva | `CatalogoDeAliadosRepositorio.java`, brecha L1-B5 |
 | F7 | El filtro de plataforma guarda en claro toda respuesta 2xx con `Idempotency-Key` | `FiltroDeIdempotenciaPersistida.java` |
+| F8 | La entrega de anuncios (CU-113, CU-114) también falla con el rol real de base por la política de fila. Fuera de alcance: solo se informa | pruebas de CU-113/114 con `svc_publicidad` |
+| F9 | **P0** Nadie publicaba quién representa a cada negocio: la réplica `miembro_socio_chat` estaba vacía y la bandeja del negocio daba 404 | `MiembrosDelSocioPorReplica.java` |
+| F10 | El enlace temporal de un adjunto del chat apunta a `http://minio:9000`, que solo resuelve dentro de la red: las fotos del chat no cargan en un entorno desplegado. Es de E5: se informa | `AlmacenS3Adaptador.urlTemporal` |
 
 ## Estándares consultados y cómo cambiaron el diseño
 | Fuente oficial (leída 2026-12-25) | Qué dice | Qué cambió |
@@ -47,87 +50,93 @@
 | D2 | ¿Es obligatorio elegir sucursal? | No: si no se elige, se coordina por chat (no rompe la app actual) |
 | D3 | ¿Quién confirma en el mostrador? | `ADMIN` y `VENTAS`; `ATENCION` no, porque libera dinero |
 | D4 | ¿Qué pasa si el negocio entrega y el cliente no muestra el código? | Queda sin definir: hoy vence a los 7 días y vuelve al cliente. Hace falta un camino de disputa (regla 91.4) |
-| D5 | ¿Se pueden versionar fotos de demostración? El guard `sin_capturas.sh` las rechaza | No se toca el guard: se bajan de su fuente al sembrar, con licencia y suma de verificación |
+| D5 | ¿Fotos reales de producto para la demo? | Se usan las ilustraciones 3D propias que ya están en el repositorio, con su licencia. Bajarlas de un tercero al sembrar era frágil (Wikimedia respondió 429) |
 
 ## H1 — Contrato publicado y base lista
 **CA:** Dado el contrato en la rama, cuando E4 genera su cliente, entonces tiene sucursales, ubicación, fotos, guardados y código.
 **DoD:** contrato válido, esquema aplicado dos veces, verificadores en verde.
-**Estado:** EN CURSO
+**Estado:** HECHO
 
 ### H1.S1 — Contrato y esquema
-**CA:** el contrato y el modelo describen lo mismo. **DoD:** los comandos de la tabla. **Estado:** EN CURSO
+**CA:** el contrato y el modelo describen lo mismo. **DoD:** los comandos de la tabla. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
 | H1.S1.M1 | Contrato `publicidad.yaml` 3.0.0 | genera interfaz y clientes sin error | `./gradlew :servicios:publicidad:openApiGenerate` → éxito | HECHO |
-| H1.S1.M2 | Tablas `sucursal_socio`, `publicacion_imagen`, `publicacion_guardada`, `codigo_de_entrega` y columnas de la compra | esquema aplicado dos veces sin error | `psql -f sql/aplicar.sql` ×2 → 0 | TODO |
-| H1.S1.M3 | Restricciones R-PUB-17 a R-PUB-21 y RLS (F3, F4) | la base rechaza lo prohibido | prueba de rechazos → verde | TODO |
-| H1.S1.M4 | CU-160, CU-161, CU-162 y actualización de CU-139/140/147 | bóveda coherente | `python3 scripts/verificar_boveda.py` → `TODO OK` | TODO |
+| H1.S1.M2 | Tablas `sucursal_socio`, `publicacion_imagen`, `publicacion_guardada`, `codigo_de_entrega` y columnas de la compra | esquema aplicado dos veces sin error | `psql -f sql/aplicar.sql` ×2 → 0 | HECHO |
+| H1.S1.M3 | Restricciones R-PUB-17 a R-PUB-21 y RLS (F3, F4) | la base rechaza lo prohibido | prueba de rechazos → verde | HECHO |
+| H1.S1.M4 | CU-160, CU-161, CU-162 y actualización de CU-139/140/147 | bóveda coherente | `python3 scripts/verificar_boveda.py` → `TODO OK` | HECHO |
 
 ## H2 — El negocio cobra lo que entrega
 **CA:** Dada una compra retenida, cuando el negocio ingresa el código que muestra el cliente, entonces se paga una sola vez.
-**DoD:** pruebas de integración con `svc_publicidad`, idempotencia y carrera; asientos en el reporte. **Estado:** TODO
+**DoD:** pruebas de integración con `svc_publicidad`, idempotencia y carrera; asientos en el reporte. **Estado:** HECHO
 
 ### H2.S1 — Entrega con código
-**CA:** ver H2. **DoD:** los comandos de la tabla. **Estado:** TODO
+**CA:** ver H2. **DoD:** los comandos de la tabla. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | Comprar, cancelar y ver compras con el rol real de base | la compra llega a `RETENIDA` con `svc_publicidad` | `integrationTest --tests '*CU139*'` → verde | TODO |
-| H2.S1.M2 | Elegir sucursal al comprar | una sucursal ajena o inactiva se rechaza con AP-CU139-11 | `integrationTest --tests '*CU139Sucursal*'` → verde | TODO |
-| H2.S1.M3 | Emitir y verificar el código | incorrecto, vencido, usado y agotado se rechazan; el correcto paga una vez | `integrationTest --tests '*CU160*'` → verde | TODO |
-| H2.S1.M4 | Ruta del portal y ruta vieja con código; matriz negativa | otro negocio 404, ATENCION 403, sin sesión 401 | `webTest --tests '*Entrega*'` → verde | TODO |
-| H2.S1.M5 | Trabajo que retoma pagos pendientes (F5) | con núcleo caído y repuesto, la compra termina `PAGADA` sin intervención | `integrationTest --tests '*PagosPendientes*'` → verde | TODO |
+| H2.S1.M1 | Comprar, cancelar y ver compras con el rol real de base | la compra llega a `RETENIDA` con `svc_publicidad` | `integrationTest --tests '*CU139*'` → verde | HECHO |
+| H2.S1.M2 | Elegir sucursal al comprar | una sucursal ajena o inactiva se rechaza con AP-CU139-11 | `integrationTest --tests '*CU139Sucursal*'` → verde | HECHO |
+| H2.S1.M3 | Emitir y verificar el código | incorrecto, vencido, usado y agotado se rechazan; el correcto paga una vez | `integrationTest --tests '*CU160*'` → verde | HECHO |
+| H2.S1.M4 | Ruta del portal y ruta vieja con código; matriz negativa | otro negocio 404, ATENCION 403, sin sesión 401 | `webTest --tests '*Entrega*'` → verde | HECHO |
+| H2.S1.M5 | Trabajo que retoma pagos pendientes (F5) | con núcleo caído y repuesto, la compra termina `PAGADA` sin intervención | `integrationTest --tests '*PagosPendientes*'` → verde | HECHO |
 
 ## H3 — Tienda con sucursales, fotos, distancia y guardados
 **CA:** Dada una ubicación, cuando la persona ordena por cercanía, entonces ve primero lo más cercano sin repetidos entre páginas.
-**DoD:** integración y web en verde. **Estado:** TODO
+**DoD:** integración y web en verde. **Estado:** HECHO
 
 ### H3.S1 — Servidor de la tienda
-**CA:** ver H3. **DoD:** los comandos de la tabla. **Estado:** TODO
+**CA:** ver H3. **DoD:** los comandos de la tabla. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | Sucursales: alta, edición, listado público | el alta repetida con la misma clave no duplica | `integrationTest --tests '*CU161*'` → verde | TODO |
-| H3.S1.M2 | Varias fotos: subir, ordenar, quitar | la décima adicional se rechaza; una sin aprobar no se ve en la tienda | `integrationTest --tests '*CU147Fotos*'` → verde | TODO |
-| H3.S1.M3 | Servir imágenes sin metadatos | una pieza sin aprobar da 404; el GPS no sale | `test --tests '*Metadatos*'` + web → verde | TODO |
-| H3.S1.M4 | Filtro y orden por distancia | recorrer todas las páginas da cada oferta una vez | `integrationTest --tests '*CU140Cercania*'` → verde | TODO |
-| H3.S1.M5 | Guardados | cada persona ve solo los suyos con el rol real de base | `integrationTest --tests '*CU162*'` → verde | TODO |
+| H3.S1.M1 | Sucursales: alta, edición, listado público | el alta repetida con la misma clave no duplica | `integrationTest --tests '*CU161*'` → verde | HECHO |
+| H3.S1.M2 | Varias fotos: subir, ordenar, quitar | la décima adicional se rechaza; una sin aprobar no se ve en la tienda | `integrationTest --tests '*CU147Fotos*'` → verde | HECHO |
+| H3.S1.M3 | Servir imágenes sin metadatos | una pieza sin aprobar da 404; el GPS no sale | `test --tests '*Metadatos*'` + web → verde | HECHO |
+| H3.S1.M4 | Filtro y orden por distancia | recorrer todas las páginas da cada oferta una vez | `integrationTest --tests '*CU140Cercania*'` → verde | HECHO |
+| H3.S1.M5 | Guardados | cada persona ve solo los suyos con el rol real de base | `integrationTest --tests '*CU162*'` → verde | HECHO |
 
 ## H4 — Portal del proveedor
 **CA:** Dado un usuario de ventas, cuando el cliente muestra su código, entonces confirma la entrega y ve el pago.
-**DoD:** lint, unitarios, axe, E2E simulado y capturas miradas en 3 anchos y 2 temas. **Estado:** TODO
+**DoD:** lint, unitarios, axe, E2E simulado y capturas miradas en 3 anchos y 2 temas. **Estado:** A MEDIAS (H4.S2.M3)
 
 ### H4.S1 — Vistas
-**CA:** ver H4. **DoD:** los comandos de la tabla. **Estado:** TODO
+**CA:** ver H4. **DoD:** los comandos de la tabla. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H4.S1.M1 | Confirmar entrega en Ventas | código incorrecto se explica en su campo y no se pierde | `ng test --include '**/ventas/**'` → verde | TODO |
-| H4.S1.M2 | Sucursales: lista, alta y edición | horario inválido se señala en su tramo | `ng test --include '**/sucursales/**'` → verde | TODO |
-| H4.S1.M3 | Fotos del producto | subir, ordenar y quitar | `ng test --include '**/productos/**'` → verde | TODO |
-| H4.S1.M4 | Chat con clientes montado | ADMIN y ATENCIÓN lo ven; VENTAS no | `ng test --include '**/layout/**'` + build → verde | TODO |
-| H4.S1.M5 | Prueba visual | 3 anchos × 2 temas, consola sin errores | `playwright test capturas` → revisadas | TODO |
+| H4.S1.M1 | Confirmar entrega en Ventas | código incorrecto se explica en su campo y no se pierde | `ng test --include '**/ventas/**'` → verde | HECHO |
+| H4.S1.M2 | Sucursales: lista, alta y edición | horario inválido se señala en su tramo | `ng test --include '**/sucursales/**'` → verde | HECHO |
+| H4.S1.M3 | Fotos del producto | subir, ordenar y quitar | `ng test --include '**/productos/**'` → verde | HECHO |
+| H4.S1.M4 | Chat con clientes montado | ADMIN y ATENCIÓN lo ven; VENTAS no | `ng test --include '**/layout/**'` + build → verde | HECHO |
+| H4.S1.M5 | Prueba visual | 3 anchos × 2 temas, consola sin errores | `playwright test capturas` → revisadas | HECHO |
+| H4.S1.M6 | Agregada: avisar quién representa a cada negocio (F9), sin lo cual la bandeja del chat responde siempre 404 | el aviso repetido o viejo no cambia la réplica | `integrationTest --tests '*CU145*'` (publicidad) y `--tests '*CU155*'` (conversaciones) → verde | HECHO |
 
 ### H4.S2 — Despliegue y demostración
-**CA:** el portal arranca en su contenedor y las fotos de demostración cargan. **DoD:** los comandos de la tabla. **Estado:** TODO
+**CA:** el portal arranca en su contenedor y las fotos de demostración cargan. **DoD:** los comandos de la tabla. **Estado:** A MEDIAS (H4.S2.M3)
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H4.S2.M1 | Dockerfile y nginx del portal | la imagen responde 200 y reenvía `/api/` | `docker build` + `curl` → 200 | TODO |
-| H4.S2.M2 | Portal en el compose generado | regenerar no deja diferencias | `python3 scripts/generar_compose.py --coolify` + `test_generar_compose.py` → verde | TODO |
-| H4.S2.M3 | Demostración sintética con fotos y licencia | la segunda siembra no inserta nada y cada foto responde 200 | siembra ×2 + `curl` → 200 | TODO |
+| H4.S2.M1 | Dockerfile y nginx del portal | la imagen responde 200 y reenvía `/api/` | `docker build` + `curl` → 200 | HECHO |
+| H4.S2.M2 | Portal en el compose generado | regenerar no deja diferencias | `python3 scripts/generar_compose.py --coolify` + `test_generar_compose.py` → verde | HECHO |
+| H4.S2.M3 | Demostración sintética con fotos y licencia | la segunda siembra no inserta nada y cada foto responde 200 | siembra ×2 + `curl` → 200 | A MEDIAS |
 
 ## H5 — Cierre
-**CA:** el PR a `dev` queda abierto con los gates en verde. **DoD:** los comandos de la tabla. **Estado:** TODO
+**CA:** el PR a `dev` queda abierto con los gates en verde. **DoD:** los comandos de la tabla. **Estado:** HECHO
 
 ### H5.S1 — Regresión y entrega
-**CA:** ver H5. **DoD:** los comandos de la tabla. **Estado:** TODO
+**CA:** ver H5. **DoD:** los comandos de la tabla. **Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H5.S1.M1 | Regresión y gates | todo en verde | `./gradlew :servicios:publicidad:check` + verificadores → verde | TODO |
-| H5.S1.M2 | REPORTE.md y PR a `dev` | PR abierto, sin fusionar | `gh api .../pulls` → abierto | TODO |
+| H5.S1.M1 | Regresión y gates | todo en verde | `./gradlew :servicios:publicidad:check` + verificadores → verde | HECHO |
+| H5.S1.M2 | REPORTE.md y PR a `dev` | PR abierto, sin fusionar | `gh api .../pulls` → abierto | HECHO |
+
+## Cambios al plan durante la ejecución
+- Ningún servicio tiene permiso de borrar: quitar una foto o un guardado es una baja lógica (`quitada_en`), no un `DELETE`.
+- Se agregó H4.S1.M6 (F9) y la restricción R-PUB-22. Tocó dos clases y un puerto de `servicios/conversaciones`, con aviso a la orquestadora.
+- Los nombres de algunas pruebas cambiaron para seguir `verificar_criterios.py`; los filtros reales están en `REPORTE.md`.
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
