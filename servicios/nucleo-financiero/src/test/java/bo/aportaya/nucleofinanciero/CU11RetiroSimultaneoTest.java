@@ -90,10 +90,11 @@ class CU11RetiroSimultaneoTest extends BaseConRolReal {
         UUID destino = cuentaDeCobroLista();
         UUID jti = UUID.randomUUID();
         for (String esperado : new String[] {"", "AP-CU11-07"}) {
+            String monto = esperado.isEmpty() ? "10.00" : "11.00";
             UUID clave = UUID.randomUUID();
             var ligadura = new bo.aportaya.nucleofinanciero.dominio.LigaduraDeRetiro(
-                    billetera, destino, EscenarioDeRetiro.bob("10.00"), clave.toString());
-            var r = retirar(destino, "10.00", clave, identidad.ligada(persona, jti, ligadura.huella()));
+                    billetera, destino, EscenarioDeRetiro.bob(monto), clave.toString());
+            var r = retirar(destino, monto, clave, identidad.ligada(persona, jti, ligadura.huella()));
             assertThat(r.codigo()).isEqualTo(esperado);
         }
         assertThat(saldos(billetera)).isEqualTo("990.00/10.00");

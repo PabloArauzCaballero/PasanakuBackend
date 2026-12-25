@@ -138,6 +138,11 @@ CREATE TRIGGER tg_devengo_dpf_append_only
   BEFORE UPDATE OR DELETE ON inversiones.devengo_dpf
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_devolucion_de_movimiento_append_only ON nucleo_financiero.devolucion_de_movimiento;
+CREATE TRIGGER tg_devolucion_de_movimiento_append_only
+  BEFORE UPDATE OR DELETE ON nucleo_financiero.devolucion_de_movimiento
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_devolucion_sin_saldo_append_only ON garantia.devolucion_sin_saldo;
 CREATE TRIGGER tg_devolucion_sin_saldo_append_only
   BEFORE UPDATE OR DELETE ON garantia.devolucion_sin_saldo

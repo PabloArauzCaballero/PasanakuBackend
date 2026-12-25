@@ -49,13 +49,19 @@ public class CU21AbrirCuotaDelPeriodo {
     private final Consumidos consumidos;
     private final GenerarObligacionesDelPeriodo generar;
     private final MoraDeCuotasVencidas mora;
+    private final AnularCuotasDelRetirado retirados;
 
     public CU21AbrirCuotaDelPeriodo(
-            Datos datos, Consumidos consumidos, GenerarObligacionesDelPeriodo generar, MoraDeCuotasVencidas mora) {
+            Datos datos,
+            Consumidos consumidos,
+            GenerarObligacionesDelPeriodo generar,
+            MoraDeCuotasVencidas mora,
+            AnularCuotasDelRetirado retirados) {
         this.datos = datos;
         this.consumidos = consumidos;
         this.generar = generar;
         this.mora = mora;
+        this.retirados = retirados;
     }
 
     @Transactional
@@ -68,6 +74,16 @@ public class CU21AbrirCuotaDelPeriodo {
         }
         // Misma transaccion que la marca: o quedan la marca y las obligaciones, o ninguna.
         var salida = generar.generarDesde(e.periodo(), ctx);
+        // Quien se retiro antes de que esta apertura se procesara no debe esta cuota.
+        datos.conContexto(
+                ctx,
+                dsl -> retirados.alAbrir(
+                        dsl,
+                        e.periodo().periodoId(),
+                        e.periodo().cupos().stream()
+                                .map(c -> c.participanteId())
+                                .toList(),
+                        e.correlationId()));
         // P-16: la apertura de N procede aunque haya cuotas anteriores impagas; las vencidas pasan a EN_MORA en esta
         // MISMA transaccion (si algo falla, no queda ni la marca, ni las cuotas de N, ni el cambio de estado).
         int enMora = datos.conContexto(ctx, dsl -> mora.alAbrir(dsl, e.periodo(), e.correlationId()))

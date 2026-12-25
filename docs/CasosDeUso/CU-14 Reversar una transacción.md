@@ -61,7 +61,9 @@ normas: [Ley 393 (conservación e integridad), ASFI riesgo operativo]
 | 2b | Quien pidió intenta autorizar su propia solicitud | `AP-CU14-02`; nada se mueve (`R-BIL-27`) |
 | 2c | Se autoriza dos veces la misma solicitud | `AP-CU14-05`; el reverso existe una sola vez |
 | 2d | El asiento ya tiene un contra-asiento que no es su inverso exacto | `AP-CU14-06`; nada se escribe |
+| 2f | Se reversa la cuota de alguien que se fue de un grupo que ya terminó, o el pago de ese reparto | `AP-CU14-01`; esa plata ya se repartió ([[CU-215 Repartir lo que queda al terminar el grupo]]) |
 | 2e | Se reversa una inversión que ya se rescató, entera o en parte | `AP-CU14-07`; no se paga dos veces el mismo capital (`R-BIL-39`). Primero se reversa el rescate. Reversar un rescate devuelve ese capital a su orden y se puede volver a rescatar |
+| 2g | El movimiento ya se devolvió por otra vía, entero o en parte | `AP-CU14-01`, al pedir y al autorizar; entre todas las vías no vuelve más de lo que se movió (`R-BIL-51`) |
 | 1a | Se intenta reversar dos veces | Rechazo por unicidad (`R-BIL-15`) |
 | — | Se reversa un débito de inversión, un rescate o el pago de una compra del mercado | Es el mismo espejo: cada pata vuelve en sentido contrario (la custodia de inversión o el vendedor devuelven lo recibido), la original queda íntegra y, si la contraparte ya gastó, se genera la obligación de restitución. Probado en `CU13InversionTest`, `CU13MercadoTest` y `CU12RescateTest` (casos `compensa`) |
 | — | Contracargo del proveedor | Además del reverso, se abre disputa y se evalúa cargo al usuario según contrato |
@@ -105,7 +107,7 @@ export const ErroresCU14 = {
 
 | Error | Cuándo se devuelve |
 | --- | --- |
-| `TRANSACCION_NO_REVERSABLE` | No está aplicada o ya fue reversada (R-BIL-15) |
+| `TRANSACCION_NO_REVERSABLE` | No está aplicada, ya fue reversada (R-BIL-15) o ya se devolvió por otra vía (R-BIL-51) |
 | `FALTA_AUTORIZACION` | Quien autoriza no puede ser quien solicita (R-SEG-04, R-BIL-27) |
 | `SALDO_INSUFICIENTE_PARA_REVERSO` | Se generó obligación de restitución en su lugar |
 | `FILTRO_DE_LISTADO_INVALIDO` | El listado recibió un estado desconocido, o `antesDe` sin `antesDeId` (o al revés) |
@@ -142,7 +144,7 @@ A-7 del carril).
 
 ## Restricciones aplicables
 
-`R-AUD-01` · `R-AUD-03` · `R-AUD-06` · `R-AUD-15` · `R-BIL-33` · `R-BIL-02` · `R-BIL-15` · `R-BIL-27` · `R-BIL-39` · `R-SEG-04`
+`R-AUD-01` · `R-AUD-03` · `R-AUD-06` · `R-AUD-15` · `R-BIL-33` · `R-BIL-02` · `R-BIL-15` · `R-BIL-27` · `R-BIL-39` · `R-BIL-51` · `R-SEG-04`
 
 ## Evidencia que deja
 
@@ -265,6 +267,20 @@ Entonces se genera la restitución y ni la billetera ni el mayor se mueven
 Dado un reverso ya ejecutado
 Cuando se reversa el reverso
 Entonces el mayor y la billetera vuelven al efecto de la operación original
+
+# Una sola devolución entre todas las vías (R-BIL-51)
+Dada una cuota ya reembolsada, entera o en parte
+Cuando se pide o se autoriza su reverso
+Entonces se rechaza con AP-CU14-01 y no vuelve más de lo que se movió
+
+Dado un reembolso hecho por error
+Cuando se lo reversa
+Entonces la cuota se puede devolver otra vez, una sola
+
+# Lo que hace aportes con la cuota está en CU-19
+Dada una cuota pagada por la billetera
+Cuando se reversa su aporte
+Entonces el aviso a aportes dice qué pago se devolvió
 ```
 
 ## Ver también

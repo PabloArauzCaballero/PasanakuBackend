@@ -118,6 +118,12 @@ class ComposeGeneradoTest(unittest.TestCase):
         local = dict(((s, v), x) for s, v, x in self._entornos("local"))
         self.assertEqual(local[("nucleo-financiero", "SOCIOS_RETIROS_HABILITADOS")], "false")
 
+    def test_comprar_exige_la_segunda_confirmacion_por_omision(self):
+        for nombre, esperado in (("local", "true"), ("coolify", "${COMPRA_EXIGIR_SEGUNDO_FACTOR:-true}")):
+            valores = {(s, v): x for s, v, x in self._entornos(nombre)}
+            with self.subTest(compose=nombre):
+                self.assertEqual(valores[("nucleo-financiero", "COMPRA_EXIGIR_SEGUNDO_FACTOR")], esperado)
+
     def test_push_de_notificaciones_apagado_y_sin_credenciales_por_omision(self):
         # ConfiguracionDePush (#642): interruptor y proveedor con default seguro; las credenciales de FCM sin valor
         # por omision (se cargan en Coolify). Sin esto el compose no las pasaba y el push real no se podia encender.

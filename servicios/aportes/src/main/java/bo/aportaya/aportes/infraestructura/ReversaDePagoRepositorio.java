@@ -36,9 +36,9 @@ public class ReversaDePagoRepositorio {
     /**
      * El pago VIGENTE ({@code ACREDITADO}) de la obligacion con exactamente ese importe y esa moneda. Si hay varios
      * iguales, el mas reciente (orden determinista): el estado y el saldo de la cuota quedan iguales con cualquiera; la
-     * eleccion es la ambiguedad A9-1 del PLAN de EJEC8 (H9).
+     * eleccion es la ambiguedad A9-1 del PLAN de EJEC8 (H9). Con {@code cual} no hay eleccion: es ese o ninguno.
      */
-    public Optional<UUID> vigenteDeImporte(DSLContext dsl, UUID obligacionId, Dinero monto) {
+    public Optional<UUID> vigenteDeImporte(DSLContext dsl, UUID obligacionId, Dinero monto, Optional<UUID> cual) {
         // SQL-SEGURO: literal de texto, `?` con bind real, sin entrada interpolada.
         return dsl.fetchOptional(
                         """
@@ -46,6 +46,7 @@ public class ReversaDePagoRepositorio {
                          WHERE pago.obligacion_id = ?
                            AND pago.monto = ?
                            AND pago.moneda = ?
+                           AND pago.id = COALESCE(?::uuid, pago.id)
                            AND COALESCE((SELECT h.estado_nuevo FROM aportes.historial_estado_pago h
                                           WHERE h.pago_id = pago.id ORDER BY h.fecha_hora DESC, h.id DESC LIMIT 1),
                                         pago.estado) = 'ACREDITADO'
@@ -54,7 +55,8 @@ public class ReversaDePagoRepositorio {
                         """,
                         obligacionId,
                         monto.monto(),
-                        monto.moneda().name())
+                        monto.moneda().name(),
+                        cual.orElse(null))
                 .map(f -> f.get(0, UUID.class));
     }
 
@@ -64,6 +66,22 @@ public class ReversaDePagoRepositorio {
                 .from(DSL.table(DSL.name("aportes", "pago")))
                 .where(DSL.field("id", UUID.class).eq(pagoId))
                 .fetchSingle(0, String.class);
+    }
+
+    /** Si ese pago tiene un reembolso aprobado que sigue en pie. Uno pedido no cuenta: no devolvio nada. */
+    public boolean conReembolsoAprobado(DSLContext dsl, UUID pagoId) {
+        // SQL-SEGURO: literal de texto, `?` con bind real, sin entrada interpolada.
+        return dsl.fetchOne(
+                        """
+                        SELECT EXISTS (SELECT 1 FROM aportes.reembolso r
+                                        WHERE r.pago_id = ?
+                                          AND COALESCE((SELECT h.estado_nuevo FROM aportes.historial_estado_reembolso h
+                                                         WHERE h.reembolso_id = r.id
+                                                         ORDER BY h.fecha_hora DESC, h.id DESC LIMIT 1),
+                                                       r.estado) NOT IN ('SOLICITADO', 'RECHAZADO'))
+                        """,
+                        pagoId)
+                .get(0, Boolean.class);
     }
 
     /**

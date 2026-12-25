@@ -569,6 +569,8 @@ APPEND_ONLY = {
     "control_saldo_contable",
     "transaccion_billetera", "movimiento_billetera", "movimiento_custodia",
     "saldo_diario_billetera", "devengo_comision", "discrepancia_proveedor",
+    # R-BIL-51 · por donde volvio cada movimiento: borrarla o editarla permite devolverlo otra vez.
+    "devolucion_de_movimiento",
     # H2.S2.M2 (carril PR2): el jti de la evidencia step-up se consume una sola vez
     # (INSERT ... ON CONFLICT DO NOTHING); un UPDATE la convertiria en reusable.
     "evidencia_mfa_consumida",
