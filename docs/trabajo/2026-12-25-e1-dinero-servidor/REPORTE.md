@@ -58,6 +58,9 @@ Comando de cada fila: `./gradlew :servicios:<servicio>:<tarea> --tests '<clase>'
 | P1 | R1 | Dos toques al retirar: el segundo recibía un rechazo | Los dos reciben la misma orden; la confirmación se gasta una vez |
 | P2 | R1, E11 | Varios envíos juntos del primer retiro a una cuenta: cada tanto uno recibía un 409 de la base | Se turnan por cuenta. 250 cuentas nuevas con ocho envíos cada una: ninguna falla (`CU11MismaCuentaALaVez`; en rojo antes del arreglo) |
 | P2 | E1 | Si la cuenta ya era de otra persona, la base respondía un error en vez de un rechazo | Se rechaza con AP-CU11-04 y no se pisa |
+| P1 | T2 | Después de un reinicio, el reintento de un cobro se rechazaba hasta 24 horas | El pedido a `tarifas` sale siempre igual; probado con cinco arranques de Java (#991, integrado) |
+| P1 | R2 | Retomar una compra con otra confirmación daba 409 en `publicidad` | De este lado ya devolvía lo hecho; ahora está probado para retiro, QR, transferencia y compra: no gasta la confirmación nueva ni mueve saldo |
+| Prueba | E1 | La base de prueba se quedaba sin conexiones al sumar contextos, y `ObligacionConAliadosSemilla` dependía del orden de las clases | Los contextos ociosos sueltan sus conexiones; la prueba crea ella misma el caso que la rompía |
 | Prueba | E1 | `CU17Listado` fallaba al azar cuando un UUID contenía «777» | Busca el importe, no los dígitos |
 | P1 | R1 | Una clave ya usada en una transferencia marcaba como usado el QR de otro | Se rechaza (AP-CU12-06) y el QR queda intacto |
 | P1 | R1 | El registro escribía importes junto al identificador de la persona | Solo identificadores |

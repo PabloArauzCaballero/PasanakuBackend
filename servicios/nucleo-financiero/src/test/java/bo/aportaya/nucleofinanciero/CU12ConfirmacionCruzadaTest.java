@@ -65,8 +65,7 @@ class CU12ConfirmacionCruzadaTest extends BaseDeNegocioPorQr {
                         {"cuentaBilleteraId":"%s","monto":{"monto":"%s","moneda":"BOB"},"motivo":"COMPRA_A_ALIADO",
                          "referenciaTipo":"COMPRA_A_ALIADO","referenciaId":"%s","expiraEn":"2030-01-01T00:00:00Z","socioComercialId":"%s",
                          "confirmacionDeCompra":{"publicacionId":"%s","claveDeCompra":"%s","evidenciaMfa":"%s"}}"""
-                                .formatted(
-                                        billetera, MONTO, compra, negocio, publicacion, clave, evidencia));
+                                .formatted(billetera, MONTO, compra, negocio, publicacion, clave, evidencia));
         };
     }
 
@@ -107,7 +106,8 @@ class CU12ConfirmacionCruzadaTest extends BaseDeNegocioPorQr {
 
     @ParameterizedTest(name = "acto {0}")
     @EnumSource(Proposito.class)
-    @DisplayName("reintento · con una confirmacion NUEVA se devuelve lo ya hecho: autoriza, no identifica, y no se gasta")
+    @DisplayName(
+            "reintento · con una confirmacion NUEVA se devuelve lo ya hecho: autoriza, no identifica, y no se gasta")
     void retomarConOtraConfirmacion(Proposito acto) {
         var primera = hacer(acto, evidencia(acto, acto, destinos.get(acto)));
         assertThat(primera.estado()).as(primera.crudo()).isEqualTo(201);
@@ -116,9 +116,8 @@ class CU12ConfirmacionCruzadaTest extends BaseDeNegocioPorQr {
         var otraVez = hacer(acto, evidencia(acto, acto, destinos.get(acto)));
 
         assertThat(otraVez.estado()).as(otraVez.crudo()).isEqualTo(201);
-        String id = acto == Proposito.RETIRO
-                ? "ordenRetiroId"
-                : acto == Proposito.COMPRA ? "retencionId" : "transaccionId";
+        String id =
+                acto == Proposito.RETIRO ? "ordenRetiroId" : acto == Proposito.COMPRA ? "retencionId" : "transaccionId";
         assertThat(otraVez.json().path(id).asText())
                 .isNotBlank()
                 .isEqualTo(primera.json().path(id).asText());
