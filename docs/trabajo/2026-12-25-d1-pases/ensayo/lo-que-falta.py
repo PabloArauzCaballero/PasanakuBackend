@@ -11,10 +11,11 @@ FILAS = '''
 216 | E7 | R4 y R2 | última | Escrita en ff485599b, sin subir: espera el permiso del usuario
 218 | E7 | R4 | última | Escrita en 873594312, sin subir: espera el permiso del usuario
 209 | E10 y T1 | R4 | #1182, dentro de la 9 (6732add15); el resto, última | Un segundo arreglo, de T1, después de #1182; y probarla con servicios reales (E8)
-38 | E5 | R7 y R1; R5 ya aprobó | última (d430fcbb1, contiene la 219); **frena** | Los dos vistos, y T2 en ejecución. La función completa va después de TEST
+38 | E5 | R7; R5 y R1 ya aprobaron | última (d430fcbb1, contiene la 219); **frena** | R7, y T2 en ejecución. La función completa va después de TEST
 238 | E15 | R7 y R1; E4 repite | última; **frena** | Los dos arreglos juntos (E15) y los vistos. El paso para los días atrasados ya está en la guía
 203 | E6 | R7; R1 ya aprobó y T2 la pasó en ejecución | última (#1186, 32b835128) | R7 sobre ese commit
 245 | E2 | R1 | última | En trabajo; no tengo el commit
+250 | E1, con E3 | R1 y R7 | última; **frena** | El arreglo, los vistos, y la consulta de E1 para contar antes del pase las compras que se van a resolver al desplegar
 215 | E8, con V1 | R2 | última | En el mismo commit que la 63
 224 | E8, con V1 | R2 | última | En el mismo commit que la 63
 63 | E8 | R2 | última | Escrita, sin subir (045ff96ec, destino `-h5`)

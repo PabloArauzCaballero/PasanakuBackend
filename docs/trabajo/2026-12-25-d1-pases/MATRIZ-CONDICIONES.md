@@ -3,7 +3,7 @@
 Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 121-B se sumaron después. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8` (desde las 08:09 UTC, `e74ddb1b6`, por #1001; desde las 16:51 UTC, `e0e600dbc`, por #1132). `dev` pasó a `09133123a` a las 17:28 UTC (tramo 1), `main` = `38e5fe977`.
 Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-tvzma3`.
 
-**Resumen de 252: 1 cerrada, 25 preparadas, 226 abiertas. Hoy no se puede fusionar a `test`.**
+**Resumen de 255: 1 cerrada, 25 preparadas, 229 abiertas. Hoy no se puede fusionar a `test`.**
 «Preparada» = el código está aprobado y falta su CI o su fusión, o ya está en `dev` y falta mirarlo en el servidor.
 «Leído» = lo dice el PR o su revisión y no lo reproduje.
 
@@ -261,6 +261,9 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 247 | Un pedido sobre datos personales se cierra solo con constancia de lo hecho | Abierta | Control a comprobar antes de producción | E18, R4 | Producción |
 | 248 | El borrado o la anonimización se ejecuta en cada servicio y respeta lo que hay que conservar | Abierta | Control a comprobar antes de producción | por repartir, R4 | Producción |
 | 249 | «Salir» en las webs no dice que la sesión se cerró si el servidor no lo confirmó | Abierta | Obligatoria en producción; a TEST solo si llega con lo visual | E10, R6 | Producción |
+| 250 | Los plazos de una compra se cumplen solos, probado con el reloj adelantado | Abierta | No lo reproduje | E1, E3, R1, R7 | TEST |
+| 251 | Un negocio con la billetera bloqueada no recibe compras nuevas | Abierta | No lo reproduje | E3, E1, R1 | Producción |
+| 252 | Suspender a un negocio, entre dos personas y con descargo | Abierta | No lo reproduje | por repartir, R4 | Producción |
 
 ## Fuera de la lista, y también frena
 
