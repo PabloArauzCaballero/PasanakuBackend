@@ -238,7 +238,8 @@ class RutasParaKycWebTest {
         String cuerpo = "{\"usuarioId\":\"" + TITULAR + "\"}";
         when(operador.de(TOKEN_DEL_OPERADOR)).thenReturn(OPERADOR);
         when(nombreDelTitular.ejecutar(eq(TITULAR), any(), eq(OPERADOR)))
-                .thenReturn(java.util.Optional.of("Ana Sintetica"), java.util.Optional.empty());
+                .thenReturn(java.util.Optional.of("Ana Sintetica"))
+                .thenReturn(java.util.Optional.empty());
 
         mvc.perform(nombreDe(cuerpo).with(nucleo))
                 .andExpect(status().isOk())

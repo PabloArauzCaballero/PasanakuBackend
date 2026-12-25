@@ -63,8 +63,11 @@ public class NombreDelTitularPorHttp implements NombreDelTitular {
             }
             cuerpo = identidad.ejecutar(rest -> rest.post()
                     .uri("/usuarios/titulares/nombre")
-                    .headers(ClienteDeServicio::propagarTraza)
-                    .headers(h -> h.setBearerAuth(credencial.get()))
+                    .headers(cabeceras -> {
+                        // La traza de la peticion; la credencial de nucleo pisa el token de la persona.
+                        ClienteDeServicio.propagarElToken(cabeceras);
+                        cabeceras.setBearerAuth(credencial.get());
+                    })
                     .header("Token-Del-Operador", operador.get())
                     .body(Map.of("usuarioId", usuarioId))
                     .retrieve()

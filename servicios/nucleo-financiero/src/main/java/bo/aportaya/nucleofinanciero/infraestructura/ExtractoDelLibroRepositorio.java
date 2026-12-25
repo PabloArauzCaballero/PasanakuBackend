@@ -1,6 +1,7 @@
 package bo.aportaya.nucleofinanciero.infraestructura;
 
 import bo.aportaya.nucleofinanciero.dominio.Extracto.Asentado;
+import bo.aportaya.nucleofinanciero.dominio.SaldoAlCerrar;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
@@ -51,8 +52,12 @@ public class ExtractoDelLibroRepositorio {
                                        COALESCE(r.qr_origen = ?, FALSE) AS simulado
                                   FROM nucleo_financiero.movimiento_billetera m
                                   JOIN nucleo_financiero.transaccion_billetera t ON t.id = m.transaccion_id
+                                  -- El reverso de una recarga de prueba tambien es de prueba.
+                                  LEFT JOIN nucleo_financiero.transaccion_billetera o
+                                    ON t.tipo = 'REVERSO' AND o.id = t.origen_id
                                   LEFT JOIN nucleo_financiero.orden_recarga r
-                                    ON t.origen_tipo = 'ORDEN_RECARGA' AND r.id = t.origen_id
+                                    ON COALESCE(o.origen_tipo, t.origen_tipo) = 'ORDEN_RECARGA'
+                                   AND r.id = COALESCE(o.origen_id, t.origen_id)
                                  WHERE m.cuenta_billetera_id = ? AND m.registrado_en >= CAST(? AS timestamptz)
                                    AND m.registrado_en < CAST(? AS timestamptz)
                                  ORDER BY m.registrado_en, t.secuencia, m.orden, m.id
@@ -91,41 +96,45 @@ public class ExtractoDelLibroRepositorio {
      * Lo que dice el cierre sellado de ese dia, si contradice al libro. Sin cierre no hay contra que comparar.
      *
      * <p>El cierre guarda el saldo del momento en que corrio, que puede ser antes de medianoche o el dia siguiente: se
-     * compara contra el libro de ese momento, no contra el del fin del dia.
+     * compara contra el libro de ese momento ({@link SaldoAlCerrar}), no contra el del fin del dia.
      */
     public Optional<Dinero> cierreQueContradice(DSLContext dsl, UUID cuentaId, LocalDate fecha, Moneda moneda) {
         return Datos.comoSistema(dsl, () -> dsl.fetchOptional(
-                        """
-                                WITH cierre AS (
-                                    SELECT saldo_disponible + saldo_retenido AS total, cerrado_en
-                                      FROM nucleo_financiero.saldo_diario_billetera
-                                     WHERE cuenta_billetera_id = ? AND fecha = CAST(? AS date)
-                                ), libro AS (
-                                    SELECT m.registrado_en,
-                                           CASE WHEN m.sentido = 'CREDITO' THEN m.monto ELSE -m.monto END AS monto,
-                                           SUM(CASE WHEN m.sentido = 'CREDITO' THEN m.monto ELSE -m.monto END)
-                                               OVER (ORDER BY m.registrado_en, t.secuencia, m.orden, m.id) AS saldo
-                                      FROM nucleo_financiero.movimiento_billetera m
-                                      JOIN nucleo_financiero.transaccion_billetera t ON t.id = m.transaccion_id
-                                     WHERE m.cuenta_billetera_id = ?
-                                )
-                                SELECT c.total FROM cierre c
-                                 WHERE c.total <> COALESCE((
-                                           SELECT SUM(l.monto) FROM libro l
-                                            WHERE l.registrado_en < c.cerrado_en - make_interval(mins => ?)), 0)
-                                   AND NOT EXISTS (
-                                           SELECT 1 FROM libro l
-                                            WHERE l.saldo = c.total
-                                              AND l.registrado_en BETWEEN c.cerrado_en - make_interval(mins => ?)
-                                                                      AND c.cerrado_en + make_interval(mins => ?))
+                                """
+                                SELECT saldo_disponible + saldo_retenido, cerrado_en
+                                  FROM nucleo_financiero.saldo_diario_billetera
+                                 WHERE cuenta_billetera_id = ? AND fecha = CAST(? AS date)
                                 """,
+                                cuentaId,
+                                fecha)
+                        .filter(c -> !SaldoAlCerrar.explica(
+                                c.get(0, BigDecimal.class),
+                                saldoAntesDe(
+                                                dsl,
+                                                cuentaId,
+                                                c.get(1, OffsetDateTime.class).minusMinutes(MINUTOS_DEL_CIERRE),
+                                                moneda)
+                                        .monto(),
+                                netosAlrededorDe(dsl, cuentaId, c.get(1, OffsetDateTime.class)))))
+                .map(c -> Dinero.de(c.get(0, BigDecimal.class), moneda));
+    }
+
+    /** Lo que cada operacion sumo o resto a la cuenta mientras corria el cierre, en orden. */
+    private static List<BigDecimal> netosAlrededorDe(DSLContext dsl, UUID cuentaId, OffsetDateTime cierre) {
+        return dsl.fetch(
+                        """
+                        SELECT SUM(CASE WHEN m.sentido = 'CREDITO' THEN m.monto ELSE -m.monto END)
+                          FROM nucleo_financiero.movimiento_billetera m
+                          JOIN nucleo_financiero.transaccion_billetera t ON t.id = m.transaccion_id
+                         WHERE m.cuenta_billetera_id = ?
+                           AND m.registrado_en BETWEEN CAST(? AS timestamptz) AND CAST(? AS timestamptz)
+                         GROUP BY m.transaccion_id, t.secuencia
+                         ORDER BY MIN(m.registrado_en), t.secuencia
+                        """,
                         cuentaId,
-                        fecha,
-                        cuentaId,
-                        MINUTOS_DEL_CIERRE,
-                        MINUTOS_DEL_CIERRE,
-                        MINUTOS_DEL_CIERRE)
-                .map(f -> Dinero.de(f.get(0, BigDecimal.class), moneda)));
+                        cierre.minusMinutes(MINUTOS_DEL_CIERRE),
+                        cierre.plusMinutes(MINUTOS_DEL_CIERRE))
+                .map(f -> f.get(0, BigDecimal.class));
     }
 
     public record Cuenta(String numero, Dinero disponible, Dinero retenido) {
