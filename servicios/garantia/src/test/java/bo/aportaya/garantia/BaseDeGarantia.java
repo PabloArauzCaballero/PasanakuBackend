@@ -103,8 +103,8 @@ abstract class BaseDeGarantia {
         var deudas = new DeudaRepositorio();
         var gestion = new GestionRepositorio();
 
-        expedienteCU =
-                new CU25DeclararIncumplimiento(datos, expedientes, outbox, Reloj.delSistema(), PLAZO_DE_DESCARGO);
+        expedienteCU = new CU25DeclararIncumplimiento(
+                datos, expedientes, outbox, Reloj.delSistema(), PLAZO_DE_DESCARGO, PLAZO_DE_APELACION);
         var apelaciones = new ApelacionRepositorio();
         firmeza = new FirmezaDelExpediente(expedientes, apelaciones, PLAZO_DE_APELACION);
         apelacionCU =

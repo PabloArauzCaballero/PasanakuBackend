@@ -161,15 +161,8 @@ public class ApelacionDelDescargo {
             }
             outbox.emitir(
                     dsl,
-                    new EventoDominio(
-                            "garantia.apelacion_resuelta",
-                            "apelacion_sancion",
-                            apelacion.id(),
-                            Map.of(
-                                    "expedienteId", expediente.id().toString(),
-                                    "aceptada", Boolean.toString(entrada.aceptada()),
-                                    "estadoDelExpediente", siguiente),
-                            UUID.fromString(ctx.traza().id())));
+                    EventosDelExpediente.apelacionResuelta(
+                            apelacion.id(), expediente, entrada.aceptada(), siguiente, ctx));
             return new SalidaResolucionDeApelacion(
                     apelacion.id(), entrada.aceptada() ? "ACEPTADA" : "RECHAZADA", siguiente);
         });

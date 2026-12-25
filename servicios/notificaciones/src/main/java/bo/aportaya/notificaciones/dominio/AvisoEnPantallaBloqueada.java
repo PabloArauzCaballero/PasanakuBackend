@@ -149,6 +149,16 @@ public record AvisoEnPantallaBloqueada(String titulo, String cuerpo, String ruta
                     "Entrá a la app para leerla y ver qué podés hacer.",
                     BANDEJA),
             hecho("DESCARGO_HABILITADO", "Podés responder un pedido", "Tiene fecha límite. Miralo en la app.", BANDEJA),
+            hecho("DESCARGO_POR_VENCER", "Te queda poco para responder", "Mirá hasta cuándo en la app.", BANDEJA),
+            hecho("DESCARGO_ACEPTADO", "Respondimos lo que nos contaste", "Leé la respuesta en la app.", BANDEJA),
+            hecho(
+                    "DESCARGO_RECHAZADO",
+                    "Hay una respuesta a tu descargo",
+                    "Tenés opciones y una fecha. Miralas en la app.",
+                    BANDEJA),
+            hecho("EXPEDIENTE_FIRME", "Terminó un plazo", "Mirá cómo seguir en la app.", BANDEJA),
+            hecho("APELACION_ACEPTADA", "Respondimos tu apelación", "Leé la respuesta en la app.", BANDEJA),
+            hecho("APELACION_RECHAZADA", "Hay una respuesta a tu apelación", "Leela en la app.", BANDEJA),
             hecho("SANCION_NOTIFICADA", "Tenés una notificación importante", "Leela en la app.", BANDEJA),
             // Grupos
             hecho("INVITACION_A_GRUPO", "Te invitaron a un pasanaku", "Mirá las condiciones en la app.", BANDEJA),

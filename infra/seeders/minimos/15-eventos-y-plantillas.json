@@ -700,6 +700,84 @@
           "canales_permitidos": "IN_APP,PUSH,CORREO",
           "cadena_respaldo": "CORREO>PUSH",
           "activo": true
+        },
+        {
+          "tipo": "DESCARGO_POR_VENCER",
+          "descripcion": "Falta poco para que termine el plazo del descargo",
+          "categoria": "REGULATORIA",
+          "es_obligatorio": true,
+          "prioridad": "CRITICA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "CORREO>PUSH",
+          "activo": true
+        },
+        {
+          "tipo": "DESCARGO_ACEPTADO",
+          "descripcion": "Se aceptó el descargo y el expediente se cierra",
+          "categoria": "REGULATORIA",
+          "es_obligatorio": true,
+          "prioridad": "CRITICA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "CORREO>PUSH",
+          "activo": true
+        },
+        {
+          "tipo": "DESCARGO_RECHAZADO",
+          "descripcion": "No se aceptó el descargo y corre el plazo de apelación",
+          "categoria": "REGULATORIA",
+          "es_obligatorio": true,
+          "prioridad": "CRITICA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "CORREO>PUSH",
+          "activo": true
+        },
+        {
+          "tipo": "EXPEDIENTE_FIRME",
+          "descripcion": "Terminó el plazo y el expediente quedó firme",
+          "categoria": "REGULATORIA",
+          "es_obligatorio": true,
+          "prioridad": "CRITICA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "CORREO>PUSH",
+          "activo": true
+        },
+        {
+          "tipo": "APELACION_ACEPTADA",
+          "descripcion": "Se aceptó la apelación y el expediente se cierra",
+          "categoria": "REGULATORIA",
+          "es_obligatorio": true,
+          "prioridad": "CRITICA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "CORREO>PUSH",
+          "activo": true
+        },
+        {
+          "tipo": "APELACION_RECHAZADA",
+          "descripcion": "No se aceptó la apelación y el expediente quedó firme",
+          "categoria": "REGULATORIA",
+          "es_obligatorio": true,
+          "prioridad": "CRITICA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "CORREO>PUSH",
+          "activo": true
         }
       ]
     },
@@ -3171,6 +3249,253 @@
           },
           "canal": "CORREO",
           "descripcion": "Se anuló el pago de tu cuota",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "DESCARGO_POR_VENCER_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "DESCARGO_POR_VENCER"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Te queda poco para responder",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "DESCARGO_ACEPTADO_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "DESCARGO_ACEPTADO"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Aceptamos lo que nos contaste",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "DESCARGO_RECHAZADO_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "DESCARGO_RECHAZADO"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Respondimos tu descargo",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "EXPEDIENTE_FIRME_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "EXPEDIENTE_FIRME"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Terminó el plazo de tu expediente",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "APELACION_ACEPTADA_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "APELACION_ACEPTADA"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Aceptamos tu apelación",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "APELACION_RECHAZADA_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "APELACION_RECHAZADA"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Respondimos tu apelación",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "DESCARGO_POR_VENCER_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "DESCARGO_POR_VENCER"
+          },
+          "canal": "PUSH",
+          "descripcion": "Te queda poco para responder",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "DESCARGO_ACEPTADO_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "DESCARGO_ACEPTADO"
+          },
+          "canal": "PUSH",
+          "descripcion": "Aceptamos lo que nos contaste",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "DESCARGO_RECHAZADO_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "DESCARGO_RECHAZADO"
+          },
+          "canal": "PUSH",
+          "descripcion": "Respondimos tu descargo",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "EXPEDIENTE_FIRME_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "EXPEDIENTE_FIRME"
+          },
+          "canal": "PUSH",
+          "descripcion": "Terminó el plazo de tu expediente",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "APELACION_ACEPTADA_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "APELACION_ACEPTADA"
+          },
+          "canal": "PUSH",
+          "descripcion": "Aceptamos tu apelación",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "APELACION_RECHAZADA_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "APELACION_RECHAZADA"
+          },
+          "canal": "PUSH",
+          "descripcion": "Respondimos tu apelación",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "DESCARGO_POR_VENCER_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "DESCARGO_POR_VENCER"
+          },
+          "canal": "CORREO",
+          "descripcion": "Te queda poco para responder",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "DESCARGO_ACEPTADO_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "DESCARGO_ACEPTADO"
+          },
+          "canal": "CORREO",
+          "descripcion": "Aceptamos lo que nos contaste",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "DESCARGO_RECHAZADO_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "DESCARGO_RECHAZADO"
+          },
+          "canal": "CORREO",
+          "descripcion": "Respondimos tu descargo",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "EXPEDIENTE_FIRME_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "EXPEDIENTE_FIRME"
+          },
+          "canal": "CORREO",
+          "descripcion": "Terminó el plazo de tu expediente",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "APELACION_ACEPTADA_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "APELACION_ACEPTADA"
+          },
+          "canal": "CORREO",
+          "descripcion": "Aceptamos tu apelación",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "APELACION_RECHAZADA_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "APELACION_RECHAZADA"
+          },
+          "canal": "CORREO",
+          "descripcion": "Respondimos tu apelación",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "DESCARGO_HABILITADO_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "DESCARGO_HABILITADO"
+          },
+          "canal": "CORREO",
+          "descripcion": "Tenés plazo para contarnos qué pasó",
           "categoria_proveedor": "UTILITY",
           "estado_aprobacion": "APROBADA",
           "id_plantilla_proveedor": null,
@@ -7426,6 +7751,459 @@
           "idioma": "es-BO",
           "asunto": "Se anuló el pago de tu cuota",
           "cuerpo": "{{fecha}} · Se anuló el pago de tu cuota por {{monto}}; vuelve a figurar pendiente. Estamos resolviendo la devolución. Comprobante {{comprobante}}.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "monto": "money",
+            "comprobante": "string",
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "DESCARGO_POR_VENCER_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Te queda poco para responder",
+          "cuerpo": "{{fecha}} · Todavía podés contarnos qué pasó en el expediente {{codigo}}. Tenés hasta el {{fecha_limite}}. Respondé en la app, en Mis expedientes.",
+          "variables": {
+            "fecha": "string",
+            "codigo": "string",
+            "fecha_limite": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "DESCARGO_ACEPTADO_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Aceptamos lo que nos contaste",
+          "cuerpo": "{{fecha}} · Leímos tu respuesta en el expediente {{codigo}} y la aceptamos. El expediente queda cerrado.",
+          "variables": {
+            "fecha": "string",
+            "codigo": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "DESCARGO_RECHAZADO_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Respondimos tu descargo",
+          "cuerpo": "{{fecha}} · Leímos tu respuesta en el expediente {{codigo}} y no la aceptamos. Podés ver los motivos y pedir que lo revise otra persona hasta el {{fecha_limite}} ({{dias_habiles}} días hábiles), en la app, en Mis expedientes.",
+          "variables": {
+            "fecha": "string",
+            "codigo": "string",
+            "fecha_limite": "string",
+            "dias_habiles": "number"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "EXPEDIENTE_FIRME_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Terminó el plazo de tu expediente",
+          "cuerpo": "{{fecha}} · Terminó el plazo para responder el expediente {{codigo}} y quedó firme. Mirá qué significa y cómo ponerte al día en la app, en Mis expedientes.",
+          "variables": {
+            "fecha": "string",
+            "codigo": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "APELACION_ACEPTADA_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Aceptamos tu apelación",
+          "cuerpo": "{{fecha}} · Otra persona revisó el expediente {{codigo}} y te dio la razón. El expediente queda cerrado.",
+          "variables": {
+            "fecha": "string",
+            "codigo": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "APELACION_RECHAZADA_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Respondimos tu apelación",
+          "cuerpo": "{{fecha}} · Otra persona revisó el expediente {{codigo}} y no cambió la decisión. Quedó firme. Mirá los motivos y cómo ponerte al día en la app, en Mis expedientes.",
+          "variables": {
+            "fecha": "string",
+            "codigo": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "DESCARGO_HABILITADO_IN_APP"
+          },
+          "version": 2,
+          "idioma": "es-BO",
+          "asunto": "Tenés plazo para contarnos qué pasó",
+          "cuerpo": "{{fecha}} · Abrimos el expediente {{codigo}} por {{asunto}}. Tenés hasta el {{fecha_limite}} ({{dias_habiles}} días hábiles) para contarnos qué pasó o mostrar tu comprobante. Hacelo en la app, en Mis expedientes. No decidimos nada antes de esa fecha.",
+          "variables": {
+            "fecha": "string",
+            "codigo": "string",
+            "fecha_limite": "string",
+            "dias_habiles": "number",
+            "asunto": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "APORTE_RECHAZADO_IN_APP"
+          },
+          "version": 3,
+          "idioma": "es-BO",
+          "asunto": "No pudimos cobrar tu cuota",
+          "cuerpo": "{{fecha}} · No pudimos cobrar tu cuota de {{monto}} y no se te descontó nada. Sigue pendiente: entrá a la app para ver cómo pagarla. Comprobante {{comprobante}}.",
+          "variables": {
+            "monto": "money",
+            "comprobante": "string",
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "DESCARGO_POR_VENCER_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Te queda poco para responder",
+          "cuerpo": "{{fecha}} · Todavía podés contarnos qué pasó en el expediente {{codigo}}. Tenés hasta el {{fecha_limite}}. Respondé en la app, en Mis expedientes.",
+          "variables": {
+            "fecha": "string",
+            "codigo": "string",
+            "fecha_limite": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "DESCARGO_ACEPTADO_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Aceptamos lo que nos contaste",
+          "cuerpo": "{{fecha}} · Leímos tu respuesta en el expediente {{codigo}} y la aceptamos. El expediente queda cerrado.",
+          "variables": {
+            "fecha": "string",
+            "codigo": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "DESCARGO_RECHAZADO_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Respondimos tu descargo",
+          "cuerpo": "{{fecha}} · Leímos tu respuesta en el expediente {{codigo}} y no la aceptamos. Podés ver los motivos y pedir que lo revise otra persona hasta el {{fecha_limite}} ({{dias_habiles}} días hábiles), en la app, en Mis expedientes.",
+          "variables": {
+            "fecha": "string",
+            "codigo": "string",
+            "fecha_limite": "string",
+            "dias_habiles": "number"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "EXPEDIENTE_FIRME_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Terminó el plazo de tu expediente",
+          "cuerpo": "{{fecha}} · Terminó el plazo para responder el expediente {{codigo}} y quedó firme. Mirá qué significa y cómo ponerte al día en la app, en Mis expedientes.",
+          "variables": {
+            "fecha": "string",
+            "codigo": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "APELACION_ACEPTADA_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Aceptamos tu apelación",
+          "cuerpo": "{{fecha}} · Otra persona revisó el expediente {{codigo}} y te dio la razón. El expediente queda cerrado.",
+          "variables": {
+            "fecha": "string",
+            "codigo": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "APELACION_RECHAZADA_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Respondimos tu apelación",
+          "cuerpo": "{{fecha}} · Otra persona revisó el expediente {{codigo}} y no cambió la decisión. Quedó firme. Mirá los motivos y cómo ponerte al día en la app, en Mis expedientes.",
+          "variables": {
+            "fecha": "string",
+            "codigo": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "DESCARGO_HABILITADO_PUSH"
+          },
+          "version": 2,
+          "idioma": "es-BO",
+          "asunto": "Tenés plazo para contarnos qué pasó",
+          "cuerpo": "{{fecha}} · Abrimos el expediente {{codigo}} por {{asunto}}. Tenés hasta el {{fecha_limite}} ({{dias_habiles}} días hábiles) para contarnos qué pasó o mostrar tu comprobante. Hacelo en la app, en Mis expedientes. No decidimos nada antes de esa fecha.",
+          "variables": {
+            "fecha": "string",
+            "codigo": "string",
+            "fecha_limite": "string",
+            "dias_habiles": "number",
+            "asunto": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "APORTE_RECHAZADO_PUSH"
+          },
+          "version": 3,
+          "idioma": "es-BO",
+          "asunto": "No pudimos cobrar tu cuota",
+          "cuerpo": "{{fecha}} · No pudimos cobrar tu cuota de {{monto}} y no se te descontó nada. Sigue pendiente: entrá a la app para ver cómo pagarla. Comprobante {{comprobante}}.",
+          "variables": {
+            "monto": "money",
+            "comprobante": "string",
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "DESCARGO_POR_VENCER_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Te queda poco para responder",
+          "cuerpo": "{{fecha}} · Todavía podés contarnos qué pasó en el expediente {{codigo}}. Tenés hasta el {{fecha_limite}}. Respondé en la app, en Mis expedientes.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha": "string",
+            "codigo": "string",
+            "fecha_limite": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "DESCARGO_ACEPTADO_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Aceptamos lo que nos contaste",
+          "cuerpo": "{{fecha}} · Leímos tu respuesta en el expediente {{codigo}} y la aceptamos. El expediente queda cerrado.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha": "string",
+            "codigo": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "DESCARGO_RECHAZADO_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Respondimos tu descargo",
+          "cuerpo": "{{fecha}} · Leímos tu respuesta en el expediente {{codigo}} y no la aceptamos. Podés ver los motivos y pedir que lo revise otra persona hasta el {{fecha_limite}} ({{dias_habiles}} días hábiles), en la app, en Mis expedientes.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha": "string",
+            "codigo": "string",
+            "fecha_limite": "string",
+            "dias_habiles": "number"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "EXPEDIENTE_FIRME_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Terminó el plazo de tu expediente",
+          "cuerpo": "{{fecha}} · Terminó el plazo para responder el expediente {{codigo}} y quedó firme. Mirá qué significa y cómo ponerte al día en la app, en Mis expedientes.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha": "string",
+            "codigo": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "APELACION_ACEPTADA_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Aceptamos tu apelación",
+          "cuerpo": "{{fecha}} · Otra persona revisó el expediente {{codigo}} y te dio la razón. El expediente queda cerrado.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha": "string",
+            "codigo": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "APELACION_RECHAZADA_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Respondimos tu apelación",
+          "cuerpo": "{{fecha}} · Otra persona revisó el expediente {{codigo}} y no cambió la decisión. Quedó firme. Mirá los motivos y cómo ponerte al día en la app, en Mis expedientes.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha": "string",
+            "codigo": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "DESCARGO_HABILITADO_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Tenés plazo para contarnos qué pasó",
+          "cuerpo": "{{fecha}} · Abrimos el expediente {{codigo}} por {{asunto}}. Tenés hasta el {{fecha_limite}} ({{dias_habiles}} días hábiles) para contarnos qué pasó o mostrar tu comprobante. Hacelo en la app, en Mis expedientes. No decidimos nada antes de esa fecha.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha": "string",
+            "codigo": "string",
+            "fecha_limite": "string",
+            "dias_habiles": "number",
+            "asunto": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "APORTE_RECHAZADO_CORREO"
+          },
+          "version": 3,
+          "idioma": "es-BO",
+          "asunto": "No pudimos cobrar tu cuota",
+          "cuerpo": "{{fecha}} · No pudimos cobrar tu cuota de {{monto}} y no se te descontó nada. Sigue pendiente: entrá a la app para ver cómo pagarla. Comprobante {{comprobante}}.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
           "variables": {
             "monto": "money",
             "comprobante": "string",

@@ -40,18 +40,21 @@ public class CU25DeclararIncumplimiento {
     private final Outbox outbox;
     private final Reloj reloj;
     private final Duration plazoDeDescargo;
+    private final Duration plazoDeApelacion;
 
     public CU25DeclararIncumplimiento(
             Datos datos,
             ExpedienteRepositorio expedientes,
             Outbox outbox,
             Reloj reloj,
-            @Value("${aportaya.incumplimiento.plazo-de-descargo}") Duration plazoDeDescargo) {
+            @Value("${aportaya.incumplimiento.plazo-de-descargo}") Duration plazoDeDescargo,
+            @Value("${aportaya.incumplimiento.plazo-de-apelacion}") Duration plazoDeApelacion) {
         this.datos = datos;
         this.expedientes = expedientes;
         this.outbox = outbox;
         this.reloj = reloj;
         this.plazoDeDescargo = plazoDeDescargo;
+        this.plazoDeApelacion = plazoDeApelacion;
     }
 
     @Transactional
@@ -132,19 +135,8 @@ public class CU25DeclararIncumplimiento {
 
             outbox.emitir(
                     dsl,
-                    new EventoDominio(
-                            "garantia.incumplimiento_declarado",
-                            "registro_incumplimiento",
-                            expedienteId,
-                            Map.of(
-                                    "usuarioId", entrada.usuarioId().toString(),
-                                    "grupoId", entrada.grupoId().toString(),
-                                    "tipo", entrada.tipo(),
-                                    "severidad", entrada.severidad(),
-                                    "monto", entrada.montoInvolucrado().toString(),
-                                    "puedeDescargarHasta", plazo.limite().toString(),
-                                    "reincidencia", Integer.toString(reincidencia)),
-                            UUID.fromString(ctx.traza().id())));
+                    EventosDelExpediente.declarado(
+                            expedienteId, entrada, plazo.limite(), plazoDeDescargo, reincidencia, ctx));
 
             return new SalidaDeclaracion(
                     expedienteId, entrada.codigoExpediente(), EstadoDelExpediente.NOTIFICADO, plazo.limite(), true);
@@ -245,15 +237,8 @@ public class CU25DeclararIncumplimiento {
 
             outbox.emitir(
                     dsl,
-                    new EventoDominio(
-                            "garantia.descargo_resuelto",
-                            "descargo_participante",
-                            descargoId,
-                            Map.of(
-                                    "expedienteId", expediente.id().toString(),
-                                    "aceptado", Boolean.toString(entrada.aceptado()),
-                                    "estadoDelExpediente", siguiente),
-                            UUID.fromString(ctx.traza().id())));
+                    EventosDelExpediente.descargoResuelto(
+                            descargoId, expediente, entrada.aceptado(), siguiente, plazoDeApelacion, ctx));
 
             return new SalidaResolucion(descargoId, entrada.aceptado() ? "ACEPTADO" : "RECHAZADO", siguiente);
         });

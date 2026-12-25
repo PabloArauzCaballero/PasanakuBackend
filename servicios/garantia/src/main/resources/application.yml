@@ -83,6 +83,13 @@ aportaya:
     plazo-de-descargo: P5D
     # Lo que tiene para apelar un descargo rechazado antes de que quede firme (supuesto A1, a confirmar con Pablo).
     plazo-de-apelacion: P5D
+    # Recordatorio del plazo y aviso de que quedo firme. APAGADO hasta que la firmeza cuente el plazo desde que el aviso se
+    # guardo: antes le recordaria a la persona una fecha que no es la suya.
+    avisos-de-plazo:
+      habilitado: ${EXPEDIENTE_AVISOS_DE_PLAZO_HABILITADO:false}
+      cron: "0 10 9-19 * * *"     # cada hora, de dia (America/La_Paz)
+      anticipacion: PT24H          # cuanto antes del limite se recuerda
+      tanda: 200                   # expedientes por pagina de lectura
 
   modelo-a:
     # Interruptor del modelo A (ADR-056): apagado hasta la opinion de Cumplimiento (F3.S3.M7). Sus parametros

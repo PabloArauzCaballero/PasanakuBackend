@@ -1,0 +1,207 @@
+package bo.aportaya.notificaciones;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import bo.aportaya.notificaciones.aplicacion.AvisosDelExpediente;
+import bo.aportaya.notificaciones.aplicacion.AvisosDelExpediente.Resultado;
+import bo.aportaya.notificaciones.aplicacion.CU80DespacharNotificacion;
+import bo.aportaya.notificaciones.consumo.MovimientosDeEnsayo;
+import bo.aportaya.notificaciones.dominio.VentanaDeEnvio;
+import bo.aportaya.notificaciones.infraestructura.NotificacionRepositorio;
+import bo.aportaya.notificaciones.infraestructura.SupresionRepositorio;
+import bo.aportaya.plataforma.datos.CalendarioDelCatalogo;
+import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.plataforma.mensajeria.Outbox;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.time.LocalTime;
+import java.util.UUID;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+
+/** Debido proceso: el aviso queda guardado, dice hasta cuando, y {@code garantia} recibe la constancia. */
+class AvisosDelExpedienteRepositorioTest extends BaseDeMovimientos {
+
+    private static final String DECLARADO = "garantia.incumplimiento_declarado";
+    /** Miercoles 23 de diciembre de 2026, 15:00 en La Paz. El viernes 25 es feriado nacional en el catalogo. */
+    private static final Instant MIERCOLES = Instant.parse("2026-12-23T19:00:00.123456789Z");
+
+    private AvisosDelExpediente avisos;
+
+    @AfterEach
+    void sinFeriadoDePrueba() {
+        dslFixtura.execute("DELETE FROM catalogo.dia_no_habil WHERE descripcion = 'prueba del plazo del expediente'");
+    }
+
+    @BeforeEach
+    void armarExpedientes() {
+        // La base de pruebas no trae el calendario sembrado (sql/60_semillas/12-calendario-habil.sql).
+        dslFixtura.execute(
+                "INSERT INTO catalogo.dia_no_habil (fecha, descripcion, alcance) VALUES ('2026-12-25', 'prueba del plazo del expediente', 'NACIONAL') ON CONFLICT DO NOTHING");
+        Datos datos = new Datos(dsl);
+        var notificaciones = new NotificacionRepositorio();
+        Reloj reloj = () -> MIERCOLES;
+        avisos = new AvisosDelExpediente(
+                datos,
+                notificaciones,
+                new CU80DespacharNotificacion(
+                        datos,
+                        notificaciones,
+                        new SupresionRepositorio(),
+                        despachoDeAviso,
+                        reloj,
+                        new VentanaDeEnvio(LocalTime.of(8, 0), LocalTime.of(20, 0))),
+                new CalendarioDelCatalogo(dsl),
+                new Outbox("notificaciones"),
+                reloj,
+                "notificaciones");
+    }
+
+    private Resultado novedad(String tema, UUID evento, String cuerpo) {
+        var n = MovimientosDeEnsayo.leerExpediente(tema, evento, UUID.randomUUID(), MIERCOLES, cuerpo);
+        return comoServicio(() -> avisos.avisar(n, sistema()));
+    }
+
+    private static String cuerpo(UUID expediente, UUID persona, String ademas) {
+        return "{\"expedienteId\":\"%s\",\"codigoExpediente\":\"EXP-1\",\"usuarioId\":\"%s\"%s}"
+                .formatted(expediente, persona, ademas);
+    }
+
+    private static String declarado(UUID expediente, UUID persona) {
+        return cuerpo(
+                expediente,
+                persona,
+                ",\"tipo\":\"APORTE_IMPAGO\",\"monto\":\"500.00\",\"moneda\":\"BOB\",\"diasHabilesDeDescargo\":\"5\"");
+    }
+
+    private int constancias(UUID expediente) {
+        return contar(
+                "SELECT count(*)::int FROM notificaciones.evento_dominio WHERE tipo = 'notificaciones.aviso_guardado' AND agregado_id = ?",
+                expediente);
+    }
+
+    private JsonNode constancia(UUID expediente) throws Exception {
+        assertThat(constancias(expediente)).isEqualTo(1);
+        return new ObjectMapper()
+                .readTree(dslFixtura
+                        .fetchOne(
+                                "SELECT payload::text FROM notificaciones.evento_dominio WHERE tipo = 'notificaciones.aviso_guardado' AND agregado_id = ?",
+                                expediente)
+                        .get(0, String.class));
+    }
+
+    @Test
+    @DisplayName(
+            "el expediente abierto dice motivo, monto, hasta cuando y como responder; la constancia lleva la misma fecha")
+    void expedienteAbierto() throws Exception {
+        UUID persona = fixtura.usuario();
+        UUID expediente = UUID.randomUUID();
+        UUID evento = UUID.randomUUID();
+        String cuerpo = declarado(expediente, persona);
+
+        assertThat(novedad(DECLARADO, evento, cuerpo)).isEqualTo(Resultado.AVISADO);
+        assertThat(novedad(DECLARADO, evento, cuerpo)).isEqualTo(Resultado.YA_PROCESADO);
+        assertThat(novedad(DECLARADO, UUID.randomUUID(), cuerpo)).isEqualTo(Resultado.YA_AVISADO);
+
+        var constancia = constancia(expediente);
+        // Jueves 24, lunes 28, martes 29, miercoles 30 y jueves 31: el 25 es feriado y el fin de semana no cuenta.
+        assertThat(constancia.path("fechaLimite").asText()).isEqualTo("2027-01-01T03:59:59Z");
+        assertThat(constancia.path("guardadoEn").asText()).isEqualTo("2026-12-23T19:00:00.123456Z");
+        assertThat(constancia.path("tipo").asText()).isEqualTo("DESCARGO_HABILITADO");
+        var pacto = new ObjectMapper()
+                .readTree(Files.readString(Path.of("")
+                        .toAbsolutePath()
+                        .resolve("../../contratos/pactos/notificaciones-garantia-aviso-guardado.json")
+                        .normalize()));
+        assertThat(constancia.fieldNames()).toIterable().containsExactlyInAnyOrderElementsOf(() -> pacto.path("campos")
+                .fieldNames());
+        assertThat(bandeja(persona))
+                .singleElement()
+                .asString()
+                .contains(
+                        "una cuota de 500.00 BOB que no figura pagada",
+                        "31/12/2026 23:59 (5 días hábiles)",
+                        "Mis expedientes",
+                        "EXP-1")
+                .doesNotContain("APORTE_IMPAGO", "mora", "LEVE");
+    }
+
+    @Test
+    @DisplayName("con todo suprimido y sin telefono ni correo, el aviso queda en la app y la constancia sale igual")
+    void todoSuprimido() {
+        UUID persona = fixtura.usuario();
+        UUID expediente = UUID.randomUUID();
+        for (String canal : new String[] {"IN_APP", "PUSH", "CORREO"}) {
+            dslFixtura.execute(
+                    """
+                    INSERT INTO notificaciones.lista_supresion
+                        (id, identificador, canal, motivo, categoria, activa, agregado_en, permanente)
+                    VALUES (gen_random_uuid(), ?, ?, 'SOLICITUD_LEGAL', 'TODAS', true, now(), true)
+                    """,
+                    persona.toString(),
+                    canal);
+        }
+
+        assertThat(novedad(DECLARADO, UUID.randomUUID(), declarado(expediente, persona)))
+                .isEqualTo(Resultado.AVISADO);
+
+        assertThat(bandeja(persona)).hasSize(1);
+        assertThat(constancias(expediente)).isEqualTo(1);
+    }
+
+    @ParameterizedTest(name = "{0} {1} -> {2}")
+    @CsvSource(
+            delimiter = '|',
+            value = {
+                "descargo_por_vencer | ,\"fechaLimite\":\"2026-12-24T19:00:00Z\" | Te queda poco para responder | DESCARGO_POR_VENCER | 24/12/2026 15:00",
+                "descargo_resuelto | ,\"aceptado\":\"true\",\"diasHabilesDeApelacion\":\"5\" | Aceptamos lo que nos contaste | DESCARGO_RESUELTO | queda cerrado",
+                "descargo_resuelto | ,\"aceptado\":\"false\",\"diasHabilesDeApelacion\":\"5\" | Respondimos tu descargo | DESCARGO_RESUELTO | 31/12/2026 23:59",
+                "expediente_firme | '' | Terminó el plazo de tu expediente | EXPEDIENTE_FIRME | quedó firme",
+                "apelacion_resuelta | ,\"aceptada\":\"true\" | Aceptamos tu apelación | APELACION_RESUELTA | te dio la razón",
+                "apelacion_resuelta | ,\"aceptada\":\"false\" | Respondimos tu apelación | APELACION_RESUELTA | no cambió la decisión"
+            })
+    @DisplayName("cada paso del expediente deja su aviso y su constancia, y sale al telefono")
+    void cadaPaso(String tema, String ademas, String titulo, String tipo, String dice) throws Exception {
+        proveedorDePush();
+        UUID persona = personaConTelefono();
+        UUID expediente = UUID.randomUUID();
+
+        assertThat(novedad("garantia." + tema, UUID.randomUUID(), cuerpo(expediente, persona, ademas)))
+                .isEqualTo(Resultado.AVISADO);
+
+        assertThat(bandeja(persona))
+                .singleElement()
+                .asString()
+                .startsWith(titulo + " |")
+                .contains(dice);
+        assertThat(constancia(expediente).path("tipo").asText()).isEqualTo(tipo);
+        assertThat(contar(
+                        "SELECT count(*)::int FROM notificaciones.notificacion WHERE usuario_id = ? AND clave_deduplicacion LIKE '%:PUSH' AND estado = 'EN_COLA'",
+                        persona))
+                .isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("limite: un recordatorio que llega con el plazo vencido no avisa ni deja constancia")
+    void recordatorioTarde() {
+        UUID persona = fixtura.usuario();
+        UUID expediente = UUID.randomUUID();
+
+        assertThat(novedad(
+                        "garantia.descargo_por_vencer",
+                        UUID.randomUUID(),
+                        cuerpo(expediente, persona, ",\"fechaLimite\":\"2026-12-23T18:00:00Z\"")))
+                .isEqualTo(Resultado.PLAZO_VENCIDO);
+
+        assertThat(bandeja(persona)).isEmpty();
+        assertThat(constancias(expediente)).isZero();
+    }
+}

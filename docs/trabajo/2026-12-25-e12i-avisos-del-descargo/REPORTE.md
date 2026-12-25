@@ -1,0 +1,62 @@
+> **AVANCE: 10 / 11 — 90,9 %.**
+
+# Reporte — La persona se entera de que tiene plazo para defenderse (E12 · 66-A)
+
+- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e12-autenticador-20261225-h9`, encima de `-h6` · Peldaño: `TESTED`
+
+## Completado
+| ID | Qué se logró | Comando | Resultado |
+|---|---|---|---|
+| H1.S1.M1 | La cuenta del plazo hábil vive en la plataforma: fin del último día hábil, hora de La Paz | `comun-dominio:test` | PASS |
+| H1.S1.M2 | Los eventos de `garantia` dicen de quién es el expediente, su código, la moneda y los días de plazo | `EventosDelExpedienteRepositorioTest` | PASS |
+| H1.S1.M3 | Plazo por vencer y expediente firme, una vez cada uno; un expediente con datos rotos no frena a los demás | la misma | PASS |
+| H1.S2.M1 | El expediente abierto deja un aviso con motivo, monto, fecha límite y cómo responder, sin culpar | `AvisosDelExpedienteRepositorioTest` | PASS |
+| H1.S2.M2 | Recordatorio, respuesta al descargo, firmeza y respuesta a la apelación | la misma | PASS |
+| H1.S2.M3 | `garantia` recibe la constancia con la fecha que leyó la persona, también con todo suprimido | la misma y `CU80AvisosDelExpedienteKafkaTest` | PASS |
+| H1.S2.M4 | La pantalla bloqueada no muestra monto ni habla de mora | `AvisoEnPantallaBloqueadaTest` | PASS |
+| H2.S1.M1 | Un solo texto para todo aporte que no se pudo cobrar, sea cual sea el motivo | `AvisosDeMovimientosRepositorioTest` | PASS |
+| H3.S1.M1–M2 | Regresión, pactos, CU-80 y reporte | ver Evidencia | PASS |
+
+## A medias
+ninguna
+
+## Pendiente
+| ID | Estado | Qué lo destraba |
+|---|---|---|
+| H1.S1.M4 | TODO | El límite efectivo en `FirmezaDelExpediente`, que hace E4. **Hasta entonces el recordatorio y el aviso de firmeza están apagados** (`EXPEDIENTE_AVISOS_DE_PLAZO_HABILITADO=false`) |
+
+## Evidencia
+```text
+servicio pruebas fallos errores salteadas
+notificaciones 475 0 0 0
+garantia 439 0 0 0
+comun-dominio:test BUILD SUCCESSFUL
+semilla 1 rc=0 65|203|222
+semilla 2 rc=0 65|203|222
+```
+- **Debido proceso (regla 91.4).** El plazo corre desde que el aviso se guardó. Si no se puede guardar, no hay constancia, el evento
+  se reintenta y termina en la cola de fallos.
+- **Entre servicios (regla 98.8).** `garantia` → `notificaciones` → `garantia`, por Kafka. Duplicado: una sola constancia. Servicio
+  apagado tres días: el plazo empieza al encenderse. La vuelta está probada hasta el outbox; quien la recibe es de E4.
+- **Seguridad (regla 90).** El aviso muestra monto solo dentro de la app. No se guardan datos nuevos.
+- **Dinero (regla 91.6).** No mueve ni calcula importes.
+- Artifact de capturas: ninguno: sin cambio visual.
+
+## No cubierto
+- La vuelta completa hasta que `garantia` guarda la constancia y cuenta el plazo.
+- La pantalla «Mis expedientes», que hace E4. Hasta que E8 sume su ruta, los avisos abren el centro de avisos.
+- Un teléfono y un correo reales, y el servidor de TEST.
+
+## Desvíos del plan
+- El trabajo corría en una sola transacción y un expediente rechazado sin fecha hacía fallar a todos. Ahora hay una por expediente.
+- Se corrigió con E4 el contrato del plazo: días hábiles en vez de una duración.
+
+## Riesgos residuales
+- **Expedientes ya abiertos** antes de este cambio: su evento no trae los campos nuevos y va a la cola de fallos. La persona no se
+  entera sola. Hay que listarlos y decidir cómo avisarles antes de llevarlo a TEST.
+- Los días hábiles dependen de los feriados cargados en `catalogo.dia_no_habil`.
+- Dos esquemas de eventos se escribieron a mano porque el extractor no lee cargas de más de diez campos ni campos opcionales.
+
+## Decisiones y ambigüedades
+- El plazo corre desde el aviso: lo decidió E4. Que sean cinco días **hábiles** lo indicó la orquestadora.
+- Una apelación rechazada deja firme el expediente y avisa una sola vez.

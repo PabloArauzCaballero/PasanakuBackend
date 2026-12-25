@@ -1,7 +1,5 @@
 package bo.aportaya.notificaciones.aplicacion;
 
-import bo.aportaya.notificaciones.aplicacion.CU80DespacharNotificacion.EntradaDespacho;
-import bo.aportaya.notificaciones.dominio.Canal;
 import bo.aportaya.notificaciones.infraestructura.AvisosPreviosRepositorio;
 import bo.aportaya.notificaciones.infraestructura.NotificacionRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -10,7 +8,6 @@ import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.Consumidos;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -35,21 +32,14 @@ import org.springframework.transaction.annotation.Transactional;
 public class AvisosDeMovimientos {
 
     static final String CONSUMIDOR = "notificaciones.movimientos";
-    private static final String SEGURIDAD = "SEGURIDAD";
     private static final String VENTA_NUEVA = "VENTA_NUEVA";
     /** Quien compro siempre recibe uno de estos cuando la compra deja de estar por entregarse. */
     private static final List<String> FINALES_DE_UNA_COMPRA =
             List.of("COMPRA_ENTREGADA", "COMPRA_CANCELADA", "COMPRA_DEVUELTA");
 
-    /** Los canales encendidos por omision, en orden estable. */
-    private static final List<Canal> CANALES = Canal.encendidosPorOmision().stream()
-            .sorted(Comparator.comparing(Canal::name))
-            .toList();
-
     private final Datos datos;
     private final Consumidos consumidos;
-    private final NotificacionRepositorio notificaciones;
-    private final CU80DespacharNotificacion cu80;
+    private final AvisoPorTodosSusCanales canales;
     private final AvisosPreviosRepositorio previos;
     private final Reloj reloj;
     private final Duration antiguedadMaxima;
@@ -69,8 +59,7 @@ public class AvisosDeMovimientos {
         }
         this.datos = datos;
         this.consumidos = new Consumidos(esquema);
-        this.notificaciones = notificaciones;
-        this.cu80 = cu80;
+        this.canales = new AvisoPorTodosSusCanales(notificaciones, cu80);
         this.previos = previos;
         this.reloj = reloj;
         this.antiguedadMaxima = antiguedadMaxima;
@@ -95,7 +84,7 @@ public class AvisosDeMovimientos {
                 return Resultado.SUPERADO;
             }
             boolean viejo = movimiento.ocurridoEn().isBefore(reloj.ahora().minus(antiguedadMaxima));
-            movimiento.avisos().forEach(aviso -> despachar(dsl, movimiento.agregadoId(), aviso, viejo, ctx));
+            movimiento.avisos().forEach(aviso -> canales.despachar(dsl, movimiento.agregadoId(), aviso, viejo, ctx));
             return viejo ? Resultado.AVISADO_TARDE : Resultado.AVISADO;
         });
     }
@@ -107,35 +96,6 @@ public class AvisosDeMovimientos {
     private boolean superado(DSLContext dsl, Movimiento movimiento) {
         return movimiento.avisos().stream().allMatch(a -> VENTA_NUEVA.equals(a.tipo()))
                 && previos.hayAlguno(dsl, movimiento.agregadoId(), FINALES_DE_UNA_COMPRA);
-    }
-
-    /** Un aviso por canal permitido; CU-80 deja la bandeja y manda por el primer externo que se pueda. */
-    private void despachar(DSLContext dsl, UUID agregado, Aviso aviso, boolean viejo, ContextoSesion ctx) {
-        UUID evento = notificaciones
-                .eventoPorTipo(dsl, aviso.tipo())
-                .orElseThrow(() -> new IllegalStateException(
-                        "El catalogo no tiene el evento notificable " + aviso.tipo() + " activo"));
-        var politica = notificaciones.evento(dsl, evento).orElseThrow();
-        List<String> permitidos = viejo && !SEGURIDAD.equals(politica.categoria())
-                ? List.of(Canal.IN_APP.name())
-                : politica.canalesPermitidos();
-        String hecho = aviso.tipo() + ":" + agregado + ":" + aviso.usuarioId() + ":";
-        for (Canal canal : CANALES) {
-            if (permitidos.contains(canal.name())) {
-                cu80.prepararEn(
-                        dsl,
-                        new EntradaDespacho(
-                                evento,
-                                aviso.usuarioId(),
-                                canal.name(),
-                                aviso.tipo() + "_" + canal.name(),
-                                aviso.variables(),
-                                false,
-                                hecho + canal.name()),
-                        ctx);
-            }
-        }
-        cu80.confirmarEn(dsl, hecho, ctx);
     }
 
     public enum Resultado {

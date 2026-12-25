@@ -1,0 +1,39 @@
+{
+ "productor": "notificaciones",
+ "consumidor": "garantia",
+ "version": 1,
+ "estado": "PROPUESTA ACORDADA con E4 (2026-12-25): el productor ya la emite; el oyente de garantia llega en su rama.",
+ "descripcion": "La constancia de que un aviso del expediente quedo guardado en la app de la persona. garantia cuenta el plazo desde guardadoEn y sin constancia no declara firme. Sale en la misma transaccion que guarda el aviso, tambien con el correo y el telefono suprimidos. Productor: AvisosDelExpediente.",
+ "topico": "aportaya.notificaciones.aviso_guardado",
+ "tipo": "notificaciones.aviso_guardado",
+ "agregado": "aviso",
+ "cabeceras": [
+  "event_id",
+  "correlation_id"
+ ],
+ "campos": {
+  "tipo": "DESCARGO_HABILITADO | DESCARGO_POR_VENCER | DESCARGO_RESUELTO | EXPEDIENTE_FIRME | APELACION_RESUELTA",
+  "referenciaId": "uuid del expediente (clave del mensaje)",
+  "usuarioId": "uuid",
+  "guardadoEn": "ISO-8601 UTC, microsegundos como mucho",
+  "fechaLimite": "ISO-8601 UTC: la fecha que leyo la persona; falta si el aviso no tiene plazo"
+ },
+ "consumidorExige": [
+  "tipo",
+  "referenciaId",
+  "usuarioId",
+  "guardadoEn"
+ ],
+ "ejemplo": {
+  "tipo": "DESCARGO_HABILITADO",
+  "referenciaId": "ea000000-0000-4000-8000-000000000211",
+  "usuarioId": "ea000000-0000-4000-8000-000000000212",
+  "guardadoEn": "2026-12-25T15:00:00.123456Z",
+  "fechaLimite": "2027-01-05T03:59:59Z"
+ },
+ "garantias": [
+  "una constancia por expediente y por tipo; el mensaje puede llegar mas de una vez",
+  "fechaLimite = PlazoHabil.limite(guardadoEn, dias, CalendarioDelCatalogo): los dos servicios hacen la misma cuenta",
+  "si no coincidieran, vale la mas tardia para la persona"
+ ]
+}
