@@ -365,6 +365,7 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 217 | TEST, si entra el ERP | Un hecho contable que queda en espera o es rechazado avisa con una alarma a una persona, no solo en el registro | E6, E14, R3, R7 |
 | 218 | TEST | Lo que ve un usuario del negocio en la analítica respeta las sucursales que tiene asignadas | E7, R4 |
 | 219 | TEST | Los reembolsos de cuota cumplen la misma separación de personas que los reversos y las comisiones | E5, R5 |
+| 220 | Antes de encender los retiros de negocios | El saldo y los retiros de un negocio son solo para quien tiene todas sus sucursales (se suma a la 206) | E7, R4 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
