@@ -44,6 +44,21 @@ public class CobranzasRepositorio {
         return filas == 0 ? Optional.empty() : Optional.of(id);
     }
 
+    /** Lo que se cobra por ese origen, si ya tiene cuenta. */
+    public Optional<Importe> importeDelOrigen(DSLContext dsl, String origenTipo, UUID origenId) {
+        return dsl.select(
+                        DSL.field("id", UUID.class),
+                        DSL.field("monto", BigDecimal.class),
+                        DSL.field("moneda", String.class))
+                .from(DSL.table(DSL.name("erp", "cuenta_por_cobrar")))
+                .where(DSL.field("origen_tipo", String.class).eq(origenTipo))
+                .and(DSL.field("origen_id", UUID.class).eq(origenId))
+                .fetchOptional(f -> new Importe(
+                        f.get("id", UUID.class), f.get("monto", BigDecimal.class), f.get("moneda", String.class)));
+    }
+
+    public record Importe(UUID cuentaId, BigDecimal monto, String moneda) {}
+
     /**
      * La cuenta con bloqueo y **lo cobrado derivado de sus cobros**.
      *

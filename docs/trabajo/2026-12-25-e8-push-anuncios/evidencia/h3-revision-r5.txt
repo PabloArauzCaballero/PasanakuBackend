@@ -10,3 +10,12 @@ pedido con cuentaPorCobrarId ajeno o inventado                  se guardaba y er
 mes 2026-13                                                     error interno               AP-CU114-05
 cuenta abierta a mano y por el evento, 20 veces a la vez        dos cuentas                 una (R-CTB-30)
 linea agregada a una factura emitida                            se aceptaba                 R-PUB-40
+
+== Segunda vuelta · P1: una cuenta abierta a mano por otro importe tapaba la factura ==
+Regla: si la factura ya tiene cuenta, se compara importe y moneda; si difieren, el evento se rechaza
+(cola muerta, log ERROR con identificadores) y no queda marcado como atendido. Kafka y PostgreSQL reales, svc_erp.
+$ gradlew :servicios:erp:check :servicios:erp:webTest :servicios:erp:integrationTest
+erp: integrationTest 144 · test 14 · testBarrido 2 · webTest 52 (0 fallas, 0 salteadas)   BUILD SUCCESSFUL
+Contraprueba, sin comparar el importe: 11 tests completed, 3 failed (125.49, 125.51 y otro importe en otro mensaje)
+P2: consultas y procedimiento en docs/operacion/facturacion-de-publicidad.md; corridas contra PostgreSQL.
+No cubierto: el cliente (el evento no lo trae) y anular la cuenta mal abierta (no existe el documento en erp).

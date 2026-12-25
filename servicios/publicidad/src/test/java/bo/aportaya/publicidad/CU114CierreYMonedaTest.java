@@ -86,6 +86,16 @@ class CU114CierreYMonedaTest extends EscenarioDeCampana {
     }
 
     @Test
+    @DisplayName(
+            "rechaza · un anuncio en una moneda distinta a la de su cuenta no se elige: no gasta lo que no se puede facturar")
+    void entregaEnOtraMoneda() {
+        var enAire = campanaEnAire("500.00", "50.00", "20.00", "CPM");
+        dslFixtura.execute("UPDATE publicidad.conjunto_anuncios SET moneda = 'USD' WHERE id = ?", enAire.conjuntoId());
+        var entrega = transaccion.execute(t -> entregaCU.entregar(new Entrada(espacioId, null), operaciones));
+        assertThat(entrega.anuncioId()).isNull();
+    }
+
+    @Test
     @DisplayName("rechaza · la cuenta por cobrar la abre erp: no se acepta una ajena ni una inventada")
     void cuentaPorCobrarAjena() {
         campanaEnAire("500.00", "50.00", "20.00", "CPM");

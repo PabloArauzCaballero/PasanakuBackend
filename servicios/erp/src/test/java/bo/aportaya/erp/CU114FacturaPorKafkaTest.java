@@ -179,6 +179,48 @@ class CU114FacturaPorKafkaTest {
                 .isZero();
     }
 
+    @Test
+    @DisplayName(
+            "rechaza · con una cuenta abierta a mano por otro importe, la factura queda en la cola muerta, a la vista")
+    void diferenciaALaVista() throws Exception {
+        UUID factura = UUID.randomUUID();
+        dsl.execute(
+                """
+                INSERT INTO erp.cuenta_por_cobrar (origen_tipo, origen_id, monto, moneda, monto_cobrado,
+                       fecha_vencimiento, estado)
+                VALUES ('FACTURA_PUBLICIDAD', ?, 1.00, 'USD', 0, current_date + 30, 'PENDIENTE')
+                """,
+                factura);
+        UUID evento = UUID.randomUUID();
+        publicar(evento, JSON.writeValueAsString(carga(factura)));
+
+        try (var muertos = new org.apache.kafka.clients.consumer.KafkaConsumer<String, String>(Map.of(
+                "bootstrap.servers",
+                BaseDePrueba.kafka().getBootstrapServers(),
+                "group.id",
+                "prueba-" + UUID.randomUUID(),
+                "auto.offset.reset",
+                "earliest",
+                "key.deserializer",
+                org.apache.kafka.common.serialization.StringDeserializer.class,
+                "value.deserializer",
+                org.apache.kafka.common.serialization.StringDeserializer.class))) {
+            muertos.subscribe(java.util.List.of(TEMA + ".DLT"));
+            esperar("la factura en la cola muerta", () -> {
+                for (var r : muertos.poll(Duration.ofMillis(500))) {
+                    if (evento.toString()
+                            .equals(new String(
+                                    r.headers().lastHeader("event_id").value(), StandardCharsets.UTF_8))) {
+                        return true;
+                    }
+                }
+                return false;
+            });
+        }
+        assertThat(contar("SELECT count(*)::int FROM erp.evento_consumido WHERE id_evento = ?", evento))
+                .isZero();
+    }
+
     private static void publicar(UUID evento, String cuerpo) throws Exception {
         var r = new ProducerRecord<String, String>(TEMA, UUID.randomUUID().toString(), cuerpo);
         r.headers().add("event_id", evento.toString().getBytes(StandardCharsets.UTF_8));

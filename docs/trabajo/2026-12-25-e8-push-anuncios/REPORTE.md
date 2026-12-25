@@ -47,6 +47,7 @@ ninguna
 - Los clientes generados y `packages/simulado` se construyeron en el contenedor; no se versionan.
 
 ## Riesgos residuales
+- Una cuenta por cobrar abierta a mano por otro importe ya no tapa la factura, pero `erp` no tiene cómo anularla: la diferencia queda en la cola muerta hasta que Contabilidad defina el documento (`docs/operacion/facturacion-de-publicidad.md`). El cliente no se compara: el evento no lo trae.
 - Un evento nuevo sin texto seguro sale con el general. La prueba contra el catálogo lo detecta en CI.
 - Con el horario corregido, los avisos no obligatorios entre las 17:00 y las 21:00 salen en el día y los de 4:00 a 8:00 esperan. Es lo que la configuración ya decía.
 
