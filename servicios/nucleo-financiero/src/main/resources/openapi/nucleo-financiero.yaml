@@ -60,11 +60,18 @@
 openapi: 3.1.0
 info:
   title: nucleo-financiero
-  version: 3.28.0
+  version: 3.37.0
   description: >-
     Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
+
+    3.37.0 (2026-12-25) · SALDO MAXIMO POR NIVEL (condicion 92). Aditivo: no cambia ningun campo. `solicitarRecarga`: AP-CU10-02
+    rige tambien por el maximo del nivel y trae en `detalle` cuanto se puede cargar todavia (`disponible`, `moneda`); un nivel sin
+    maximo configurado se rechaza con AP-CU40-01. `transferirSaldo` y el pago por QR a una persona: AP-CU12-03 pasa a cubrir todo
+    motivo por el que la otra persona no puede recibir, con un solo texto y sin `detalle`; quien envia no sabe cual fue. Pasado un
+    tope de rechazos hacia la misma billetera se rechaza todo por un rato, con lo mismo. Evento nuevo
+    `nucleo_financiero.saldo_maximo_superado`, sin importes. ORDEN DE DESPLIEGUE: base, cumplimiento, nucleo-financiero.
 
     3.28.0 (2026-12-25) · ADITIVO. Nuevas lecturas de SOLO servicio `listarOperacionesConfirmadas`,
     `listarOperacionesDeUnaPersona` y `verOperacionConfirmada` para `cumplimiento` (CU-41, CU-42). Evento nuevo `nucleo_financiero.transaccion_aplicada`: solo el identificador de la
@@ -394,7 +401,8 @@ paths:
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU10-01 LIMITE_EXCEDIDO           · AP-CU10-02 SALDO_MAXIMO_ALCANZADO (decision C de Pablo, 2026-12-10: la
           #   recarga que dejaria el saldo por encima del maximo se rechaza ANTES de cobrar; sin orden, sin QR, sin
-          #   acreditacion parcial; cuentan lo retenido y lo que prometen otras ordenes pendientes y vigentes)
+          #   acreditacion parcial; cuentan lo retenido y lo que prometen otras ordenes pendientes y vigentes). Rige el menor
+          #   entre el maximo del nivel y el del servicio. `detalle`: `disponible` (cadena decimal) y `moneda` (3.37.0)
           # AP-CU10-03 INSTRUMENTO_NO_VERIFICADO · AP-CU10-04 CUENTA_NO_OPERATIVA
           # AP-CU10-05 ORDEN_EXPIRADA
           # AP-CU10-06 COTIZACION_REQUERIDA · AP-CU10-07 COTIZACION_VENCIDA
@@ -1083,7 +1091,8 @@ paths:
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU12-01 SALDO_INSUFICIENTE          · AP-CU12-02 DESTINO_INEXISTENTE
-          # AP-CU12-03 CUENTA_DESTINO_NO_OPERATIVA · AP-CU12-04 LIMITE_EXCEDIDO
+          # AP-CU12-03 CUENTA_DESTINO_NO_OPERATIVA (la otra persona no puede recibir ese importe: no se dice por que, 3.37.0)
+          # AP-CU12-04 LIMITE_EXCEDIDO
           # AP-CU12-05 P2P_NO_HABILITADO · AP-CU12-15 SEGUNDO_FACTOR_REQUERIDO · AP-CU12-16 SEGUNDO_FACTOR_INVALIDO
           # AP-CU12-21 DESTINO_PROPIO · AP-CU12-22 IMPORTE_CERO
           # AP-CU12-23 LA_CUOTA_SE_PAGA_EN_APORTES · AP-CU12-24 DESTINO_GRUPO

@@ -35,7 +35,8 @@ normas: [Límites BCB para dinero electrónico, UIF enfoque basado en riesgo]
    `(cuenta, limite, ventana_inicio)` (`R-LIM-02`).
 3. Se evalúa: `monto_acumulado + monto_operacion <= monto_maximo` y
    `cantidad_acumulada + 1 <= cantidad_maxima`.
-4. Se evalúa además `SALDO_MAXIMO` sobre el saldo resultante.
+4. En una carga y en una transferencia entrante se evalúa además `SALDO_MAXIMO` sobre el saldo resultante, con la billetera
+   tomada. Lo que se le debe a la persona (una devolución, un reverso, un rescate, el cierre de su grupo) no pasa por ahí.
 5. Si todo pasa, la operación continúa y, **en la misma transacción** que la
    aplica, se incrementa el consumo.
 6. Si la operación se reversa, el consumo se devuelve en la misma transacción del

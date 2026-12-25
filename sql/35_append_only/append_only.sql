@@ -308,6 +308,11 @@ CREATE TRIGGER tg_politica_marketing_append_only
   BEFORE UPDATE OR DELETE ON notificaciones.politica_marketing
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_rechazo_de_recepcion_append_only ON nucleo_financiero.rechazo_de_recepcion;
+CREATE TRIGGER tg_rechazo_de_recepcion_append_only
+  BEFORE UPDATE OR DELETE ON nucleo_financiero.rechazo_de_recepcion
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_reembolso_append_only ON aportes.reembolso;
 CREATE TRIGGER tg_reembolso_append_only
   BEFORE UPDATE OR DELETE ON aportes.reembolso

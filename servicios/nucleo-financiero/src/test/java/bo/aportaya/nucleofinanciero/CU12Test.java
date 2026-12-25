@@ -213,7 +213,8 @@ class CU12Test extends BaseDeBilletera {
 
         assertThatThrownBy(() -> transferir(p, "100.00", "tr-cerrada", Optional.empty()))
                 .isInstanceOf(ErrorDeNegocio.class)
-                .hasMessageContaining("destino esta CERRADA");
+                .hasMessageContaining("no puede recibir ese importe por ahora")
+                .hasMessageNotContaining("CERRADA");
         assertThat(contar(
                         "SELECT saldo_disponible::int FROM nucleo_financiero.cuenta_billetera WHERE id = ?",
                         p.origen()))

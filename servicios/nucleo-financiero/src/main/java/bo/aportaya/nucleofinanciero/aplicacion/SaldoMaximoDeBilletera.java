@@ -1,59 +1,149 @@
 package bo.aportaya.nucleofinanciero.aplicacion;
 
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio.Cuenta;
+import bo.aportaya.nucleofinanciero.infraestructura.LimiteRepositorio;
+import bo.aportaya.nucleofinanciero.infraestructura.OrdenRecargaRepositorio;
 import bo.aportaya.plataforma.dominio.CodigoError;
+import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;
+import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.plataforma.mensajeria.EventoDominio;
+import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import org.jooq.DSLContext;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 /**
- * El saldo maximo que una billetera puede tener, por moneda (decision C de Pablo, 2026-12-10): la recarga que dejaria el
- * saldo por encima de este valor se RECHAZA antes de cobrar (AP-CU10-02), sin acreditacion parcial.
+ * El saldo maximo que una billetera puede tener (condicion 92): lo que entraria de mas por una carga o por una transferencia se
+ * RECHAZA antes de cobrar o de mover nada (decision C de Pablo, 2026-12-10), sin acreditar «hasta el tope».
  *
- * <p>El VALOR no lo define el codigo: es un parametro financiero que da Pablo y todavia NO lo dio (regla 97.5.4: no se
- * infiere). Por eso es configuracion OBLIGATORIA y sin valor por defecto: sin {@code SALDO_MAXIMO_BILLETERA_BOB} y
- * {@code SALDO_MAXIMO_BILLETERA_USD} el servicio no arranca, y un valor ilegible o no positivo tampoco (regla 90.3.4).
- * Los valores de las pruebas son SINTETICOS y estan declarados como tales donde se construyen.
+ * <p>Rige el menor de dos: el del nivel de la persona ({@code SALDO_MAXIMO} en el catalogo de limites, que valida Cumplimiento) y el
+ * tope del servicio por moneda, que es configuracion OBLIGATORIA y sin valor por defecto. Un nivel sin valor en esa moneda no es
+ * «sin techo»: se rechaza (CU-40, denegar por omision).
+ *
+ * <p>Solo frena lo que la persona o alguien elige mandarle. Su turno, un rescate, una devolucion o un reverso son plata suya y no
+ * pasan por aca. Tampoco se le saca nada a quien ya esta por encima, por ejemplo porque bajo su nivel.
+ *
+ * <p>Quien llama ya tiene la billetera tomada: dos entradas a la vez se turnan y la segunda ve la primera.
  */
 @Component
 public class SaldoMaximoDeBilletera {
 
+    static final String CONCEPTO = "SALDO_MAXIMO";
+
     private final Dinero bob;
     private final Dinero usd;
+    private final LimiteRepositorio limites;
+    private final OrdenRecargaRepositorio ordenes;
+    private final Reloj reloj;
 
     public SaldoMaximoDeBilletera(
             @Value("${aportaya.recarga.saldo-maximo.bob}") String bob,
-            @Value("${aportaya.recarga.saldo-maximo.usd}") String usd) {
+            @Value("${aportaya.recarga.saldo-maximo.usd}") String usd,
+            LimiteRepositorio limites,
+            OrdenRecargaRepositorio ordenes,
+            Reloj reloj) {
         this.bob = positivo("aportaya.recarga.saldo-maximo.bob", bob, Moneda.BOB);
         this.usd = positivo("aportaya.recarga.saldo-maximo.usd", usd, Moneda.USD);
+        this.limites = limites;
+        this.ordenes = ordenes;
+        this.reloj = reloj;
     }
 
-    /** El saldo maximo de una billetera en esa moneda. */
-    public Dinero de(Moneda moneda) {
+    /** El tope del servicio en esa moneda, sea cual sea el nivel. */
+    protected final Dinero delServicio(Moneda moneda) {
         return switch (moneda) {
             case BOB -> bob;
             case USD -> usd;
         };
     }
 
-    /**
-     * AP-CU10-02 · decision C: rechaza ANTES de cobrar si la recarga dejaria el saldo por encima del maximo. Cuenta todo
-     * lo que la persona tiene en la billetera (disponible + retenido) mas lo que ya prometen otras ordenes pendientes y
-     * vigentes ({@code pendientes}); sin sumarlo, dos recargas pedidas a la vez pasarian las dos y la segunda excederia
-     * al acreditarse. Sin acreditacion parcial: nunca se acredita «hasta el tope».
-     */
-    public void exigirQueCabe(Cuenta cuenta, BigDecimal pendientes, Dinero acreditara) {
-        Dinero maximo = de(cuenta.moneda());
-        Dinero ya = cuenta.disponible().mas(cuenta.retenido()).mas(Dinero.de(pendientes, cuenta.moneda()));
-        if (ya.mas(acreditara).esMayorQue(maximo)) {
-            throw new ErrorDeNegocio(
-                    CodigoError.de(10, 2),
-                    "Esta recarga dejaria el saldo de la billetera por encima del maximo permitido (" + maximo
-                            + "): no se cobra. Recarga un monto menor o gasta saldo antes.");
+    /** El de su nivel. El nivel sale de la fila tomada: puede haber cambiado recien. */
+    protected Optional<Dinero> delNivel(DSLContext dsl, Cuenta cuenta) {
+        LocalDate hoy = reloj.ahora().atOffset(ZoneOffset.UTC).toLocalDate();
+        return limites.vigentes(dsl, CONCEPTO, cuenta.nivelDiligencia(), hoy).stream()
+                .flatMap(l -> l.montoMaximo().stream())
+                .filter(maximo -> maximo.moneda() == cuenta.moneda())
+                .reduce((uno, otro) -> uno.esMayorQue(otro) ? otro : uno);
+    }
+
+    /** AP-CU10-02 · la propia carga. Dice cuanto se puede cargar todavia: es su saldo. */
+    public void exigirQueQuepaLaCarga(DSLContext dsl, Cuenta cuenta, Dinero acreditara) {
+        Dinero maximo = maximo(dsl, cuenta);
+        Dinero margen = maximo.menos(comprometido(dsl, cuenta));
+        if (!acreditara.esMayorQue(margen)) {
+            return;
         }
+        boolean lleno = margen.esCero() || margen.esNegativo();
+        throw new ErrorDeNegocio(
+                CodigoError.de(10, 2),
+                lleno
+                        ? "Tu billetera ya llego al maximo de tu nivel (" + maximo
+                                + "). No se te cobro nada. Usa saldo o subi de nivel para volver a cargar."
+                        : "Con esta carga pasarias el maximo de tu nivel (" + maximo + "). Hoy podes cargar hasta "
+                                + margen + ". No se te cobro nada.",
+                Map.of(
+                        "disponible", (lleno ? Dinero.cero(cuenta.moneda()) : margen).toString(),
+                        "moneda", cuenta.moneda().name()));
+    }
+
+    /** Si le entra ese importe sin pasar el maximo. Sin maximo configurado para su nivel, no. */
+    boolean leEntra(DSLContext dsl, Cuenta cuenta, Dinero monto) {
+        Dinero quedaria = comprometido(dsl, cuenta).mas(monto);
+        return elMenor(dsl, cuenta)
+                .filter(maximo -> !quedaria.esMayorQue(maximo))
+                .isPresent();
+    }
+
+    /**
+     * Una carga ya pagada se acredita siempre, aunque mientras tanto haya entrado otra plata y ahora pase el maximo: es de la
+     * persona. Cumplimiento recibe el aviso, sin importes, y no puede cargar mas hasta que baje.
+     */
+    void avisarSiQuedoEncima(DSLContext dsl, Outbox outbox, Cuenta cuenta, UUID transaccionId, ContextoSesion ctx) {
+        Dinero tiene = cuenta.disponible().mas(cuenta.retenido());
+        if (elMenor(dsl, cuenta).filter(maximo -> !tiene.esMayorQue(maximo)).isPresent()) {
+            return;
+        }
+        outbox.emitir(
+                dsl,
+                new EventoDominio(
+                        "nucleo_financiero.saldo_maximo_superado",
+                        "cuenta_billetera",
+                        cuenta.id(),
+                        Map.of(
+                                "cuentaBilleteraId", cuenta.id().toString(),
+                                "usuarioId", cuenta.usuarioId().toString(),
+                                "transaccionId", transaccionId.toString()),
+                        UUID.fromString(ctx.traza().id())));
+    }
+
+    private Dinero maximo(DSLContext dsl, Cuenta cuenta) {
+        return elMenor(dsl, cuenta)
+                .orElseThrow(() -> new ErrorDeNegocio(
+                        CodigoError.de(40, 1), "No hay un saldo maximo configurado para esa billetera: no se acepta."));
+    }
+
+    private Optional<Dinero> elMenor(DSLContext dsl, Cuenta cuenta) {
+        Dinero delServicio = delServicio(cuenta.moneda());
+        return delNivel(dsl, cuenta).map(suyo -> suyo.esMayorQue(delServicio) ? delServicio : suyo);
+    }
+
+    /**
+     * Todo lo que tiene (disponible y retenido) mas lo que ya prometen sus cargas pendientes y vigentes; sin sumarlas, dos cargas
+     * pedidas a la vez pasarian las dos.
+     */
+    private Dinero comprometido(DSLContext dsl, Cuenta cuenta) {
+        var prometido =
+                ordenes.pendienteDeAcreditar(dsl, cuenta.id(), reloj.ahora().atOffset(ZoneOffset.UTC));
+        return cuenta.disponible().mas(cuenta.retenido()).mas(Dinero.de(prometido, cuenta.moneda()));
     }
 
     private static Dinero positivo(String propiedad, String valor, Moneda moneda) {

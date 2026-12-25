@@ -1,0 +1,23 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "nucleo_financiero.saldo_maximo_superado",
+  "description": "Carga de aportaya.nucleo_financiero.saldo_maximo_superado. Extraido de: servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/aplicacion/SaldoMaximoDeBilletera.java",
+  "type": "object",
+  "properties": {
+    "cuentaBilleteraId": {
+      "type": "string"
+    },
+    "transaccionId": {
+      "type": "string"
+    },
+    "usuarioId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "cuentaBilleteraId",
+    "transaccionId",
+    "usuarioId"
+  ],
+  "additionalProperties": false
+}

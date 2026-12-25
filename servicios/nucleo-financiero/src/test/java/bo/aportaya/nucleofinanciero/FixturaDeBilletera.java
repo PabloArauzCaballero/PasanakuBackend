@@ -105,7 +105,24 @@ final class FixturaDeBilletera {
                 ventana,
                 montoMaximo,
                 cantidadMaxima);
+        if ("RECARGA".equals(concepto) || "TRANSFERENCIA".equals(concepto)) {
+            saldoMaximoHolgado(nivel);
+        }
         return id;
+    }
+
+    /** Sin un maximo para el nivel no entra nada (denegar por omision). Uno que no molesta, si la prueba no puso el suyo. */
+    private void saldoMaximoHolgado(String nivel) {
+        dsl.execute(
+                """
+                INSERT INTO catalogo.limite_operativo_billetera
+                    (concepto, nivel_debida_diligencia, ventana, monto_maximo, moneda, base_normativa, vigente_desde, activo)
+                SELECT 'SALDO_MAXIMO', ?, 'OPERACION', 900000, 'BOB', 'Sintetico', current_date - 30, true
+                 WHERE NOT EXISTS (SELECT 1 FROM catalogo.limite_operativo_billetera
+                                    WHERE concepto = 'SALDO_MAXIMO' AND nivel_debida_diligencia = ?)
+                """,
+                nivel,
+                nivel);
     }
 
     /**

@@ -220,6 +220,7 @@ REVOKE UPDATE, DELETE ON erp.pago_a_proveedor FROM svc_erp;
 REVOKE UPDATE, DELETE ON tarifas.parametro_congelado_grupo FROM svc_tarifas;
 REVOKE UPDATE, DELETE ON entregas.pedido_refondeo FROM svc_entregas;
 REVOKE UPDATE, DELETE ON notificaciones.politica_marketing FROM svc_notificaciones;
+REVOKE UPDATE, DELETE ON nucleo_financiero.rechazo_de_recepcion FROM svc_nucleo_financiero;
 REVOKE UPDATE, DELETE ON aportes.reembolso FROM svc_aportes;
 REVOKE UPDATE, DELETE ON comun.registro_acceso_datos FROM svc_aportes;
 REVOKE UPDATE, DELETE ON comun.registro_acceso_datos FROM svc_auditoria;

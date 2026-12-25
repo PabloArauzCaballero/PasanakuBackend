@@ -677,6 +677,18 @@ costo sea un requisito cumplido y no una sorpresa.
 
 *Fuente: CU-04; `servicios/nucleo-financiero/.../EvidenciaMfaConsumidaRepositorio.java`.*
 
+### `RechazoDeRecepcion` / `rechazo_de_recepcion`
+
+**Qué es.** La marca de que a una persona se le rechazó mandarle plata a una billetera.
+
+**Para qué sirve (negocio).** Que nadie averigüe cuánto tiene otra persona probando importes: pasado un tope de rechazos, se rechaza todo por un rato con el mismo texto.
+
+**Por qué debe existir.** El rechazo deshace la transferencia entera. Sin una marca aparte no quedaría nada que contar, y con varias réplicas del servicio un contador en memoria no alcanza.
+
+**A nivel de sistema.** Se escribe en su propia transacción, con la billetera de destino todavía tomada; por eso `cuenta_destino_id` no lleva clave foránea (esperaría a la fila que esa misma operación tiene bloqueada). No guarda el importe ni el motivo. Append-only.
+
+*Fuente: CU-12; `servicios/nucleo-financiero/.../QuienPuedeRecibir.java`.*
+
 ### `QrTransferencia` / `qr_transferencia`
 
 **Qué es.** Un QR de cobro que publica una billetera de Pasanaku, para que otra billetera le pague.

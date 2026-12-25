@@ -70,6 +70,10 @@ aportaya:
   # publicidad; en cualquier otro perfil el proceso NO arranca (GuardiaDeSimulaciones).
   transferencia:
     exigir-segundo-factor: ${TRANSFERENCIA_EXIGIR_SEGUNDO_FACTOR:true}
+    # Cuantas veces se le puede rechazar a una persona mandarle a la misma billetera antes de rechazarle todo por un rato
+    # (condicion 92): sin tope, probando importes se averigua cuanto tiene la otra. PROVISORIOS hasta que los fije Cumplimiento.
+    rechazos-maximos: 5
+    ventana-de-rechazos: PT24H
   compra:
     exigir-segundo-factor: ${COMPRA_EXIGIR_SEGUNDO_FACTOR:true}
   retiro:

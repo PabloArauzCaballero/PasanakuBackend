@@ -62,6 +62,7 @@ class CU40HoraDeLaPazTest extends BaseDeBilletera {
                         new LimiteRepositorio(),
                         new Outbox("nucleo_financiero"),
                         reloj),
+                SaldoMaximoDePrueba.recepcion(SaldoMaximoDePrueba.GENEROSO, reloj),
                 new Outbox("nucleo_financiero"),
                 reloj);
     }

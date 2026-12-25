@@ -1,0 +1,32 @@
+{
+ "productor": "nucleo-financiero",
+ "consumidor": "cumplimiento",
+ "version": 1,
+ "descripcion": "Condición 92. Una carga ya pagada se acreditó y dejó la billetera por encima de su saldo máximo: cumplimiento levanta una alerta para revisar. Sin importes. Productor: SaldoMaximoDeBilletera por su outbox. Consumidor: AvisarSaldoMaximoSuperado vía ConsumidorDeSaldoMaximoKafka. Lo comparten CU10SaldoMaximoPorNivelTest (productor) y ConsumidorDeSaldoMaximoKafkaTest (consumidor).",
+ "topico": "aportaya.nucleo_financiero.saldo_maximo_superado",
+ "tipo": "nucleo_financiero.saldo_maximo_superado",
+ "agregado": "cuenta_billetera",
+ "cabeceras": [
+  "event_id",
+  "correlation_id"
+ ],
+ "campos": {
+  "usuarioId": "uuid de la persona titular",
+  "cuentaBilleteraId": "uuid de la billetera",
+  "transaccionId": "uuid de la transacción que acreditó la carga"
+ },
+ "consumidorExige": [
+  "usuarioId",
+  "cuentaBilleteraId",
+  "transaccionId"
+ ],
+ "ejemplo": {
+  "usuarioId": "a0000000-0000-4000-8000-000000000092",
+  "cuentaBilleteraId": "b0000000-0000-4000-8000-000000000092",
+  "transaccionId": "f0000000-0000-4000-8000-000000000092"
+ },
+ "garantias": [
+  "existe si y solo si la carga se acreditó",
+  "repetido levanta una sola alerta"
+ ]
+}

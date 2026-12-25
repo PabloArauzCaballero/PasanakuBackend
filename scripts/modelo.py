@@ -557,6 +557,8 @@ APPEND_ONLY = {
     # H2.S2.M2 (carril PR2): el jti de la evidencia step-up se consume una sola vez
     # (INSERT ... ON CONFLICT DO NOTHING); un UPDATE la convertiria en reusable.
     "evidencia_mfa_consumida",
+    # Condicion 92 · los rechazos de mandarle a una billetera: borrarlos reabre el probar importes para saber cuanto tiene otro.
+    "rechazo_de_recepcion",
     # R9-04 (B-08): la foto congelada del puntaje respalda un certificado (hash_contenido). El codigo solo la
     # INSERTA (SnapshotRepositorio.tomarSnapshot); retocarla con UPDATE la volveria una foto que miente.
     "snapshot_reputacion",

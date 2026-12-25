@@ -251,6 +251,7 @@ SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, e
 \ir 10_tablas/10_billetera_custodia/solicitud_reverso.sql
 \ir 10_tablas/10_billetera_custodia/instrumento_fondeo.sql
 \ir 10_tablas/10_billetera_custodia/evidencia_mfa_consumida.sql
+\ir 10_tablas/10_billetera_custodia/rechazo_de_recepcion.sql
 \ir 10_tablas/10_billetera_custodia/orden_recarga.sql
 \ir 10_tablas/10_billetera_custodia/orden_retiro.sql
 \ir 10_tablas/10_billetera_custodia/reparto_del_cierre.sql

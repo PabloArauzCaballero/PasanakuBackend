@@ -234,6 +234,11 @@ ALTER TABLE nucleo_financiero.qr_transferencia
   ADD CONSTRAINT fk_qr_transferencia_transaccion_id
   FOREIGN KEY (transaccion_id) REFERENCES nucleo_financiero.transaccion_billetera (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
+ALTER TABLE nucleo_financiero.rechazo_de_recepcion DROP CONSTRAINT IF EXISTS fk_rechazo_de_recepcion_usuario_id;
+ALTER TABLE nucleo_financiero.rechazo_de_recepcion
+  ADD CONSTRAINT fk_rechazo_de_recepcion_usuario_id
+  FOREIGN KEY (usuario_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE nucleo_financiero.regla_antifraude DROP CONSTRAINT IF EXISTS fk_regla_antifraude_aprobada_por;
 ALTER TABLE nucleo_financiero.regla_antifraude
   ADD CONSTRAINT fk_regla_antifraude_aprobada_por

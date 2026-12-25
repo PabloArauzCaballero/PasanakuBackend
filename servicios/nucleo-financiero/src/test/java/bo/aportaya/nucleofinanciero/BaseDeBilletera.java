@@ -137,6 +137,7 @@ abstract class BaseDeBilletera {
                 new TransferenciaRepositorio(),
                 new LibroDeBilletera(),
                 limitesCU,
+                SaldoMaximoDePrueba.recepcion(SaldoMaximoDePrueba.GENEROSO, Reloj.delSistema()),
                 new Outbox("nucleo_financiero"),
                 Reloj.delSistema());
         reversoCU = new CU14ReversarTransaccion(

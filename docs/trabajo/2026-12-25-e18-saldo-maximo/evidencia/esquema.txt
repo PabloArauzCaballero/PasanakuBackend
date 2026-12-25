@@ -1,0 +1,7 @@
+aplicar1=0
+sembrar1=0
+1350
+aplicar2=0
+sembrar2=0
+1350
+OK 173 FALLA 0

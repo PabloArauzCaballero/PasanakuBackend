@@ -1,0 +1,37 @@
+BD_URL_ADMIN=<base local> ./gradlew :servicios:nucleo-financiero:{test,integrationTest,webTest,contractTest,testBarrido}
+  :servicios:cumplimiento:{test,integrationTest,webTest,contractTest,testBarrido} :plataforma:comun-pruebas:{contractTest,testBarrido} spotlessCheck
+
+comun-pruebas      contractTest     pruebas=25 salteadas=0 fallas=0 errores=0
+comun-pruebas      testBarrido      pruebas=10 salteadas=0 fallas=0 errores=0
+cumplimiento       contractTest     pruebas=6 salteadas=0 fallas=0 errores=0
+cumplimiento       integrationTest  pruebas=483 salteadas=0 fallas=0 errores=0
+cumplimiento       test             pruebas=63 salteadas=0 fallas=0 errores=0
+cumplimiento       testBarrido      pruebas=2 salteadas=0 fallas=0 errores=0
+cumplimiento       webTest          pruebas=146 salteadas=0 fallas=0 errores=0
+nucleo-financiero  contractTest     pruebas=19 salteadas=0 fallas=0 errores=0
+nucleo-financiero  integrationTest  pruebas=1100 salteadas=0 fallas=0 errores=0
+nucleo-financiero  test             pruebas=175 salteadas=0 fallas=0 errores=0
+nucleo-financiero  testBarrido      pruebas=4 salteadas=0 fallas=0 errores=0
+nucleo-financiero  webTest          pruebas=202 salteadas=0 fallas=0 errores=0
+
+Pruebas de la condicion 92:
+ PASS SaldoMaximoPorKafkaRepositorioTest | el aviso llega por Kafka y deja una sola alerta, aunque el libro lo emita dos veces
+ PASS SaldoMaximoSuperadoRepositorioTest | correcto y duplicado: una alerta abierta sin importe; el mismo evento, u otro de la misma carga, no suma
+ PASS SaldoMaximoSuperadoRepositorioTest | limite: con la regla apagada por Cumplimiento el aviso se da por recibido y no levanta nada
+ PASS SaldoMaximoSuperadoRepositorioTest | reserva: levantar la alerta no emite ningun evento ni aviso a la persona
+ PASS CU10SaldoMaximoPorNivelTest | Dada una carga ya pagada · Cuando otra plata entró antes y con ella se pasa el máximo · Entonces se acredita igual, Cumplimiento recibe el aviso sin importes y no se puede cargar más hasta bajar
+ PASS CU10SimulacionSaldoMaximoTest | Dada una recarga que dejaría el saldo por encima del máximo · Cuando se solicita · Entonces se rechaza AP-CU10-02 ANTES de cobrar: sin orden, sin pedirle nada al banco y sin acreditación parcial
+ PASS CU12SaldoMaximoPorNivelTest | Dada una persona a la que la transferencia le haría pasar el saldo máximo de su nivel · Cuando se la envían · Entonces se rechaza con AP-CU12-03, igual que a una billetera congelada, y no se mueve saldo
+ PASS CU12SaldoMaximoPorNivelTest | Dada una persona que prueba importes hacia la misma billetera · Cuando llega al tope de rechazos · Entonces se le rechaza cualquier importe por un rato, con el mismo texto
+ PASS SaldoMaximoALaVezRepositorioTest | la misma persona probando ocho importes a la vez: no se anotan mas rechazos que el tope
+ PASS SaldoMaximoALaVezRepositorioTest | repetition 1 of 5
+ PASS SaldoMaximoALaVezRepositorioTest | repetition 2 of 5
+ PASS SaldoMaximoALaVezRepositorioTest | repetition 3 of 5
+ PASS SaldoMaximoALaVezRepositorioTest | repetition 4 of 5
+ PASS SaldoMaximoALaVezRepositorioTest | repetition 5 of 5
+ PASS SaldoMaximoNoFrenaLoDebidoRepositorioTest | el maximo lo miran solo la carga y la transferencia: ninguna otra entrada de plata depende de el
+ PASS SaldoMaximoNoFrenaLoDebidoRepositorioTest | lo que devuelve el cierre del grupo se acredita por encima del maximo
+ PASS SaldoMaximoPorNivelRepositorioTest | la carga: rige el maximo del nivel, justo en el tope pasa, y el rechazo dice cuanto se puede cargar todavia
+ PASS SaldoMaximoPorNivelRepositorioTest | lo que otro manda: justo en el tope entra; de mas no mueve nada, y lo que ya prometio una carga cuenta
+ PASS SaldoMaximoPorNivelRepositorioTest | sin maximo configurado para el nivel no entra nada; si cambia el nivel rige el nuevo desde la siguiente
+ PASS SaldoMaximoReversoRepositorioTest | el reverso de un aporte acredita por encima del maximo

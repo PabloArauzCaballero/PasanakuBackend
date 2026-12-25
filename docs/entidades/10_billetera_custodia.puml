@@ -292,6 +292,13 @@ package "Entrada y salida de dinero" {
     - consumidaEn: DateTime
   }
 
+  class RechazoDeRecepcion {
+    - id: UUID
+    - usuarioId: UUID
+    - cuentaDestinoId: UUID
+    - ocurridoEn: DateTime
+  }
+
   class OrdenRecarga <<AR>> {
     - id: UUID
     - cuentaBilleteraId: UUID
@@ -784,6 +791,14 @@ entity "evidencia_mfa_consumida" as evidmfa {
   # usuario_id : UUID <<FK, IDX>>
   proposito : VARCHAR(20) <<CK>>
   consumida_en : TIMESTAMPTZ
+}
+
+entity "rechazo_de_recepcion" as rechrecep {
+  * id : UUID <<PK>>
+  --
+  # usuario_id : UUID <<FK, IDX>>
+  cuenta_destino_id : UUID <<IDX>>
+  ocurrido_en : TIMESTAMPTZ
 }
 
 entity "orden_recarga" as orecarga {

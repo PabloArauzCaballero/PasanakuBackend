@@ -328,6 +328,24 @@
           "vigente_desde": {
             "$sql": "now()"
           }
+        },
+        {
+          "codigo": "SALDO_MAXIMO_SUPERADO",
+          "tipologia": "Billetera por encima del saldo máximo de su nivel",
+          "descripcion": "Una carga ya pagada se acreditó y dejó la billetera por encima de su saldo máximo",
+          "expresion": {
+            "tipo": "saldo_maximo_superado"
+          },
+          "ventana_evaluacion": "1 dia",
+          "umbral_monto": null,
+          "umbral_cantidad": null,
+          "severidad": "MEDIA",
+          "accion_automatica": "SOLO_ALERTAR",
+          "fuente_normativa": "Control interno — saldo máximo por nivel (CU-10, CU-40)",
+          "activa": true,
+          "vigente_desde": {
+            "$sql": "now()"
+          }
         }
       ]
     }

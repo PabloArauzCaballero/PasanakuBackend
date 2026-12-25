@@ -47,6 +47,7 @@ public class CU12TransferirSaldo {
     private final TransferenciaRepositorio transferencias;
     private final LibroDeBilletera libro;
     private final CU40EvaluarLimites limites;
+    private final QuienPuedeRecibir recepcion;
     private final Outbox outbox;
     private final Reloj reloj;
 
@@ -56,6 +57,7 @@ public class CU12TransferirSaldo {
             TransferenciaRepositorio transferencias,
             LibroDeBilletera libro,
             CU40EvaluarLimites limites,
+            QuienPuedeRecibir recepcion,
             Outbox outbox,
             Reloj reloj) {
         this.datos = datos;
@@ -63,6 +65,7 @@ public class CU12TransferirSaldo {
         this.transferencias = transferencias;
         this.libro = libro;
         this.limites = limites;
+        this.recepcion = recepcion;
         this.outbox = outbox;
         this.reloj = reloj;
     }
@@ -106,12 +109,7 @@ public class CU12TransferirSaldo {
                 throw aUnGrupoNo();
             }
 
-            // AP-CU12-03: se comprueba el DESTINO tambien. Acreditar en una cuenta
-            // cerrada deja plata que nadie puede sacar.
-            if (!destino.operativa()) {
-                throw new ErrorDeNegocio(
-                        CodigoError.de(12, 3), "La billetera de destino esta " + destino.estado() + ".");
-            }
+            // AP-CU12-03 · la propia. La del destino se comprueba al final, con lo demas que le impide recibir.
             if (!origen.operativa()) {
                 throw new ErrorDeNegocio(CodigoError.de(12, 3), "La billetera de origen esta " + origen.estado() + ".");
             }
@@ -131,6 +129,10 @@ public class CU12TransferirSaldo {
 
             var aplicados =
                     limites.exigirDentroDe(dsl, new EntradaLimites(origen.id(), CONCEPTO, entrada.monto()), ctx);
+
+            // AP-CU12-03: se comprueba el DESTINO tambien. Acreditar en una cuenta cerrada deja plata que nadie puede
+            // sacar. Va al final: nadie prueba importes que no tiene para averiguar cuanto le entra al otro.
+            recepcion.exigir(dsl, destino, entrada.monto(), ctx);
 
             UUID transaccionId = libro.registrar(
                     dsl,

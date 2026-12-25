@@ -124,6 +124,12 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_evidencia_mfa_consumida_jti
 CREATE INDEX IF NOT EXISTS ix_evidencia_mfa_consumida_usuario_id
   ON nucleo_financiero.evidencia_mfa_consumida (usuario_id);
 
+CREATE INDEX IF NOT EXISTS ix_rechazo_de_recepcion_usuario_id
+  ON nucleo_financiero.rechazo_de_recepcion (usuario_id);
+
+CREATE INDEX IF NOT EXISTS ix_rechazo_de_recepcion_cuenta_destino_id
+  ON nucleo_financiero.rechazo_de_recepcion (cuenta_destino_id);
+
 CREATE INDEX IF NOT EXISTS ix_orden_recarga_cuenta_billetera_id
   ON nucleo_financiero.orden_recarga (cuenta_billetera_id);
 

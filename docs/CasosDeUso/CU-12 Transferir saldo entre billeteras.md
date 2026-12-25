@@ -65,6 +65,8 @@ Transferir y pagar por QR se confirman siempre con segundo factor, sin importar 
 | 3a | Saldo insuficiente | Rechazo por `R-BIL-02`; no se crea transacción parcial |
 | 3b | La transferencia dice qué cuota paga | Rechazo `AP-CU12-23`; no se mueve saldo |
 | 3c | El destino es un grupo | Rechazo `AP-CU12-24`, también al consultar el destino; no se mueve saldo y el mensaje lleva a pagar la cuota |
+| 3d | La otra persona no puede recibir ese importe: su billetera no está operativa o pasaría el saldo máximo de su nivel | Rechazo `AP-CU12-03`; no se mueve saldo. El texto y el código son los mismos en todos los casos y no dicen cuál fue: su saldo, su nivel y su estado son de ella |
+| 3e | Se probó demasiadas veces hacia la misma billetera | Se rechaza todo por un rato, con lo mismo que 3d. Cada rechazo queda en [[rechazo_de_recepcion]], sin importe ni motivo. El tope y la ventana son configurables y provisorios hasta que los fije Cumplimiento |
 | 4a | Se supera el umbral acumulado | Se registra la operación relevante; la transferencia **no se bloquea** por ese solo hecho |
 
 ## Postcondiciones
@@ -123,7 +125,7 @@ export const ErroresCU12 = {
 | --- | --- |
 | `SALDO_INSUFICIENTE` | No alcanza el disponible (R-BIL-02) |
 | `DESTINO_INEXISTENTE` | El alias no existe |
-| `CUENTA_DESTINO_NO_OPERATIVA` | Está cerrada o congelada |
+| `CUENTA_DESTINO_NO_OPERATIVA` | La otra persona no puede recibir ese importe ahora: billetera no operativa, saldo máximo o demasiados intentos, sin decir cuál |
 | `LIMITE_EXCEDIDO` | Supera el techo de transferencia del nivel |
 | `P2P_NO_HABILITADO` | La política de la cuenta no permite transferencias |
 | `CLAVE_DE_OTRO_RESCATE` | La clave, o el rescate, ya identifica otro importe o destino |
@@ -209,6 +211,14 @@ Dada una transferencia cuyo destino es un grupo
 Cuando se consulta el destino o se envía
 Entonces se rechaza con AP-CU12-24 y no se mueve saldo
 Y repetir la clave de una hecha antes devuelve la original
+
+Dada una persona a la que la transferencia le haría pasar el saldo máximo de su nivel
+Cuando se la envían
+Entonces se rechaza con AP-CU12-03, igual que a una billetera congelada, y no se mueve saldo
+
+Dada una persona que prueba importes hacia la misma billetera
+Cuando llega al tope de rechazos
+Entonces se le rechaza cualquier importe por un rato, con el mismo texto
 
 Dado un usuario que acumula USD 1.000 en transferencias desde billetera en 3 días
 Cuando ejecuta la que alcanza el umbral

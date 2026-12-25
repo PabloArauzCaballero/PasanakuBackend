@@ -59,7 +59,8 @@ normas: [BCB RD 079/2022, UIF art. 52 inc. i, encaje 100%]
 | 3c | La orden expiró | `estado='EXPIRADA'`; si el dinero igual llegó, va a `SUSPENSO_NO_IDENTIFICADO` y se investiga |
 | 4a | Falla a mitad de la escritura | La transacción entera revierte: no existe saldo sin contrapartida |
 | 5a | Supera el umbral de la UIF | La acreditación **no se bloquea**, pero se exige el formulario y queda registrado |
-| — | La recarga dejaría el saldo por encima del máximo de la billetera | **Decisión C de Pablo (2026-12-10): se RECHAZA antes de cobrar** (`SALDO_MAXIMO_ALCANZADO`, `AP-CU10-02`, 422), sin acreditación parcial ni orden ni cobro; cuentan el disponible, lo retenido y lo que ya prometen otras órdenes pendientes y vigentes. El máximo es el parámetro `SALDO_MAXIMO_BILLETERA_<MONEDA>`: **el VALOR lo da Pablo y todavía no lo dio** (sin valor por defecto: sin él el servicio no arranca, regla 97.5.4). Se ofrece [[CU-02 Elevar nivel de debida diligencia]] |
+| — | La recarga dejaría el saldo por encima del máximo de la billetera | **Decisión C de Pablo (2026-12-10): se RECHAZA antes de cobrar** (`SALDO_MAXIMO_ALCANZADO`, `AP-CU10-02`, 422), sin acreditación parcial ni orden ni cobro; cuentan el disponible, lo retenido y lo que ya prometen otras órdenes pendientes y vigentes. Rige el menor entre el `SALDO_MAXIMO` del nivel de la persona ([[limite_operativo_billetera]], valores provisorios hasta que los valide Cumplimiento) y el parámetro `SALDO_MAXIMO_BILLETERA_<MONEDA>`; sin máximo para ese nivel y moneda se rechaza (`AP-CU40-01`). La respuesta dice cuánto se puede cargar todavía. Del parámetro: **el VALOR lo da Pablo y todavía no lo dio** (sin valor por defecto: sin él el servicio no arranca, regla 97.5.4). Se ofrece [[CU-02 Elevar nivel de debida diligencia]] |
+| — | La orden ya se pagó y, mientras tanto, entró otra plata | Se acredita igual aunque pase el máximo: es de la persona. Se emite `nucleo_financiero.saldo_maximo_superado` y a Cumplimiento le queda una [[alerta_monitoreo_lft]]; no puede volver a cargar hasta que baje |
 
 ## Postcondiciones
 
@@ -384,6 +385,10 @@ Entonces no se acredita, el saldo queda y la corrida sigue
 Dada una recarga que dejaría el saldo por encima del máximo
 Cuando se solicita
 Entonces se rechaza AP-CU10-02 ANTES de cobrar: sin orden, sin pedirle nada al banco y sin acreditación parcial
+
+Dada una carga ya pagada
+Cuando otra plata entró antes y con ella se pasa el máximo
+Entonces se acredita igual, Cumplimiento recibe el aviso sin importes y no se puede cargar más hasta bajar
 
 Dado un banco que rechaza la recarga
 Cuando corre la consulta

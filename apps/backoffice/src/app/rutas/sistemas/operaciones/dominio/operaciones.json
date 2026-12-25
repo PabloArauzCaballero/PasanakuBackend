@@ -59609,6 +59609,14 @@
     "tablasImpactadas": [
       {
         "esquema": "nucleo_financiero",
+        "tabla": "rechazo_de_recepcion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `rechazo_de_recepcion` al invocar `pagarRecargaDePrueba`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
         "tabla": "cierre_de_grupo",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `cierre_de_grupo` al invocar `pagarRecargaDePrueba`.",
@@ -61955,6 +61963,14 @@
     "tablasImpactadas": [
       {
         "esquema": "nucleo_financiero",
+        "tabla": "rechazo_de_recepcion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `rechazo_de_recepcion` al invocar `simularDesembolso`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
         "tabla": "cierre_de_grupo",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `cierre_de_grupo` al invocar `simularDesembolso`.",
@@ -62130,6 +62146,14 @@
     "tablasImpactadas": [
       {
         "esquema": "nucleo_financiero",
+        "tabla": "rechazo_de_recepcion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `rechazo_de_recepcion` al invocar `emitirQrDeNegocioDePrueba`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
         "tabla": "cierre_de_grupo",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `cierre_de_grupo` al invocar `emitirQrDeNegocioDePrueba`.",
@@ -62141,14 +62165,6 @@
         "tabla": "devolucion_de_movimiento",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `devolucion_de_movimiento` al invocar `emitirQrDeNegocioDePrueba`.",
-        "principal": true,
-        "auditoria": false
-      },
-      {
-        "esquema": "nucleo_financiero",
-        "tabla": "qr_transferencia",
-        "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `qr_transferencia` al invocar `emitirQrDeNegocioDePrueba`.",
         "principal": true,
         "auditoria": false
       },
@@ -64517,15 +64533,15 @@
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
-        "codigo": "AP-CU12-03",
-        "http": null,
-        "condicion": "CUENTA_NO_OPERATIVA · AP-CU12-07 QR_NO_VALIDO",
-        "siguiente": "Rechazo: el flujo no avanza"
-      },
-      {
         "codigo": "AP-CU12-02",
         "http": null,
         "condicion": "DESTINO_INEXISTENTE · AP-CU12-21 DESTINO_PROPIO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU12-03",
+        "http": null,
+        "condicion": "CUENTA_NO_OPERATIVA · AP-CU12-07 QR_NO_VALIDO",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -65433,6 +65449,14 @@
     "pideSesion": true,
     "idempotencia": false,
     "tablasImpactadas": [
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "rechazo_de_recepcion",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `rechazo_de_recepcion` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
       {
         "esquema": "nucleo_financiero",
         "tabla": "cierre_de_grupo",
@@ -67146,6 +67170,14 @@
     "tablasImpactadas": [
       {
         "esquema": "nucleo_financiero",
+        "tabla": "rechazo_de_recepcion",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `rechazo_de_recepcion` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
         "tabla": "cierre_de_grupo",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `cierre_de_grupo` para obtener datos vigentes.",
@@ -67324,6 +67356,14 @@
     "tablasImpactadas": [
       {
         "esquema": "nucleo_financiero",
+        "tabla": "rechazo_de_recepcion",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `rechazo_de_recepcion` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
         "tabla": "cierre_de_grupo",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `cierre_de_grupo` para obtener datos vigentes.",
@@ -67482,17 +67522,17 @@
       },
       {
         "esquema": "nucleo_financiero",
-        "tabla": "cierre_de_grupo",
+        "tabla": "rechazo_de_recepcion",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `cierre_de_grupo` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `rechazo_de_recepcion` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "nucleo_financiero",
-        "tabla": "devolucion_de_movimiento",
+        "tabla": "cierre_de_grupo",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `devolucion_de_movimiento` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `cierre_de_grupo` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -67651,17 +67691,17 @@
       },
       {
         "esquema": "nucleo_financiero",
-        "tabla": "cierre_de_grupo",
+        "tabla": "rechazo_de_recepcion",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `cierre_de_grupo` al invocar `registrarCuentaBancariaDeSocio`.",
+        "impacto": "Afecta el estado de negocio de `rechazo_de_recepcion` al invocar `registrarCuentaBancariaDeSocio`.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "nucleo_financiero",
-        "tabla": "devolucion_de_movimiento",
+        "tabla": "cierre_de_grupo",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `devolucion_de_movimiento` al invocar `registrarCuentaBancariaDeSocio`.",
+        "impacto": "Afecta el estado de negocio de `cierre_de_grupo` al invocar `registrarCuentaBancariaDeSocio`.",
         "principal": true,
         "auditoria": false
       },
@@ -67875,17 +67915,17 @@
       },
       {
         "esquema": "nucleo_financiero",
-        "tabla": "cierre_de_grupo",
+        "tabla": "rechazo_de_recepcion",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `cierre_de_grupo` al invocar `verificarCuentaBancariaDeSocio`.",
+        "impacto": "Afecta el estado de negocio de `rechazo_de_recepcion` al invocar `verificarCuentaBancariaDeSocio`.",
         "principal": true,
         "auditoria": false
       },
       {
         "esquema": "nucleo_financiero",
-        "tabla": "devolucion_de_movimiento",
+        "tabla": "cierre_de_grupo",
         "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `devolucion_de_movimiento` al invocar `verificarCuentaBancariaDeSocio`.",
+        "impacto": "Afecta el estado de negocio de `cierre_de_grupo` al invocar `verificarCuentaBancariaDeSocio`.",
         "principal": true,
         "auditoria": false
       },
@@ -68047,6 +68087,14 @@
     "pideSesion": true,
     "idempotencia": true,
     "tablasImpactadas": [
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "rechazo_de_recepcion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `rechazo_de_recepcion` al invocar `solicitarRetiroDeSocio`.",
+        "principal": true,
+        "auditoria": false
+      },
       {
         "esquema": "nucleo_financiero",
         "tabla": "cierre_de_grupo",
@@ -68325,6 +68373,14 @@
     "tablasImpactadas": [
       {
         "esquema": "nucleo_financiero",
+        "tabla": "rechazo_de_recepcion",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `rechazo_de_recepcion` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
         "tabla": "cierre_de_grupo",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `cierre_de_grupo` para obtener datos vigentes.",
@@ -68459,6 +68515,14 @@
     "tablasImpactadas": [
       {
         "esquema": "nucleo_financiero",
+        "tabla": "rechazo_de_recepcion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `rechazo_de_recepcion` al invocar `emitirQrDeSocio`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
         "tabla": "cierre_de_grupo",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `cierre_de_grupo` al invocar `emitirQrDeSocio`.",
@@ -68470,14 +68534,6 @@
         "tabla": "devolucion_de_movimiento",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `devolucion_de_movimiento` al invocar `emitirQrDeSocio`.",
-        "principal": true,
-        "auditoria": false
-      },
-      {
-        "esquema": "nucleo_financiero",
-        "tabla": "qr_transferencia",
-        "operacion": "INSERT / UPDATE",
-        "impacto": "Afecta el estado de negocio de `qr_transferencia` al invocar `emitirQrDeSocio`.",
         "principal": true,
         "auditoria": false
       },

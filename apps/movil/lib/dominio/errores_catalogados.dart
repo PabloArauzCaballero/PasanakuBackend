@@ -82,7 +82,7 @@ const Map<String, String> recargaPorQr = {
   'AP-CU10-01':
       'Este monto supera el límite de recarga de tu nivel. Probá con un monto menor o subí tu nivel de verificación.',
   'AP-CU10-02':
-      'Con esta recarga pasarías el saldo máximo permitido. Probá con un monto menor.',
+      'Con esta recarga pasarías el saldo máximo de tu nivel. No se te cobró nada: probá con un monto menor o subí tu nivel.',
   'AP-CU10-03':
       'Todavía no verificamos tu medio de pago. Verificalo y probá de nuevo.',
   'AP-CU10-04':

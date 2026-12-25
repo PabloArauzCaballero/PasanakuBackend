@@ -7,7 +7,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import bo.aportaya.nucleofinanciero.aplicacion.CU10ConsultarRecargasPendientes;
 import bo.aportaya.nucleofinanciero.aplicacion.CotizarOperacion;
 import bo.aportaya.nucleofinanciero.aplicacion.RecargasConProveedor;
-import bo.aportaya.nucleofinanciero.aplicacion.SaldoMaximoDeBilletera;
 import bo.aportaya.nucleofinanciero.aplicacion.SolicitudDeRecarga;
 import bo.aportaya.nucleofinanciero.infraestructura.OrdenRecargaRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -55,7 +54,7 @@ class CU10SimulacionSaldoMaximoTest extends ConsultasDeRecargaParaPruebas {
         flujo = FlujosDePrueba.recargas(
                 banco,
                 new CotizarOperacion(new FlujosDePrueba.TarifaGratuita(), Reloj.delSistema(), false),
-                SaldoMaximoDePrueba.recargaCon(new SaldoMaximoDeBilletera("600.00", "150000.00")));
+                SaldoMaximoDePrueba.recargaCon(SaldoMaximoDePrueba.fijo("600.00", "150000.00")));
     }
 
     @AfterEach

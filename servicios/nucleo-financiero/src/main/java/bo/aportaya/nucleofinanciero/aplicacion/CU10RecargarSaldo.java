@@ -119,8 +119,8 @@ public class CU10RecargarSaldo {
             limites.exigirDentroDe(dsl, new EntradaLimites(cuenta.id(), CONCEPTO, entrada.monto()), ctx);
 
             Dinero acreditado = CostoDeOperacion.acreditacion(entrada.monto(), entrada.costoProveedor());
-            // AP-CU10-02 · decision C (Pablo, 2026-12-10): antes de cobrar, el saldo no puede pasar el maximo.
-            saldoMaximo.exigirQueCabe(cuenta, ordenes.pendienteDeAcreditar(dsl, cuenta.id(), ahora), acreditado);
+            // AP-CU10-02 · condicion 92: antes de cobrar, el saldo no puede pasar el maximo de su nivel.
+            saldoMaximo.exigirQueQuepaLaCarga(dsl, cuenta, acreditado);
             OffsetDateTime expira = ahora.plus(vigenciaDeLaOrden);
 
             UUID ordenId = ordenes.crear(
@@ -241,8 +241,7 @@ public class CU10RecargarSaldo {
                     new Vinculos(Optional.empty(), Optional.of(asientoId)),
                     ahora);
 
-            // Si otra confirmacion gano la carrera, la transaccion se revierte entera:
-            // el mismo pago no puede sumar saldo dos veces.
+            // Si otra confirmacion gano la carrera se revierte todo: el mismo pago no suma dos veces.
             if (!ordenes.acreditar(
                     dsl,
                     orden.id(),
@@ -270,6 +269,7 @@ public class CU10RecargarSaldo {
                             UUID.fromString(ctx.traza().id())));
 
             var despues = cuentas.ver(dsl, cuenta.id()).orElseThrow();
+            saldoMaximo.avisarSiQuedoEncima(dsl, outbox, despues, transaccionId, ctx);
             BITACORA.info(
                     "CU-10 · Recarga acreditada en libro: orden={}, cuenta={}, transaccion={}",
                     orden.id(),

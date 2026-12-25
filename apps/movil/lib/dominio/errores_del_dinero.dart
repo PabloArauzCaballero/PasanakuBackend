@@ -7,7 +7,8 @@ const Map<String, String> pagoPorQr = {
   'AP-CU12-01':
       'No te alcanza el saldo para este pago. Cargá saldo y volvé a intentar.',
   'AP-CU12-02': 'No podés pagarte a vos. Escaneá el QR de quien te cobra.',
-  'AP-CU12-03': 'La cuenta de quien cobra no puede recibir pagos ahora.',
+  'AP-CU12-03':
+      'Esa persona no puede recibir ese importe por ahora. No se movió nada de tu saldo.',
   'AP-CU12-06':
       'El pago cambió mientras lo confirmabas. Volvé a escanear el QR.',
   'AP-CU12-11': 'El importe cambió. Volvé a escanear el QR y revisalo.',

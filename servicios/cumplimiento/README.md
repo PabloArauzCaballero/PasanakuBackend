@@ -85,6 +85,7 @@ sistema exige más de lo que la norma pide en vez de menos.
 | Tema | De quien | Efecto |
 | --- | --- | --- |
 | `aportaya.nucleo_financiero.transaccion_aplicada` | nucleo-financiero | Mide la operación contra los umbrales y registra PCC-01 o ROG (CU-41, CU-42). Trae solo el identificador; el resto se lee por contrato |
+| `aportaya.nucleo_financiero.saldo_maximo_superado` | nucleo-financiero | Levanta una alerta para revisar: una carga ya pagada dejó la billetera por encima de su máximo (CU-10). Sin importes |
 
 **Que una operación alcanzó un umbral no se publica.** Tampoco los resultados de una calificación de riesgo, un caso o una
 alerta: quedan en su tabla, reservados. `cumplimiento.diligencia_elevada` sale con el nivel nuevo y sin el motivo.
