@@ -169,22 +169,19 @@ public class CU14ReversarTransaccion {
     }
 
     private ReversoRepositorio.Original exigirReversable(DSLContext dsl, UUID transaccionId) {
-        var original = reversos.original(dsl, transaccionId)
-                .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(14, 1), "Esa transaccion no existe."));
+        var original =
+                reversos.original(dsl, transaccionId).orElseThrow(() -> noSeReversa("Esa transaccion no existe."));
         // AP-CU14-01 · R-BIL-15.
         if (!original.esReversable()) {
-            throw new ErrorDeNegocio(
-                    CodigoError.de(14, 1), "Esa transaccion esta " + original.estado() + ": no se reversa.");
+            throw noSeReversa("Esa transaccion esta " + original.estado() + ": no se reversa.");
         }
         // Un reembolso (CU-19) ya dejo la cuota pendiente en aportes y salio del fondo en garantia: deshacerlo solo aca
-        // los
-        // dejaria descuadrados. Si fue un error, la persona vuelve a pagar la cuota.
+        // los descuadra. Si fue un error, la persona vuelve a pagar la cuota.
         if (original.esReembolsoDeUnAporte()) {
-            throw new ErrorDeNegocio(
-                    CodigoError.de(14, 1), "Un reembolso no se reversa: la cuota quedo pendiente y se vuelve a pagar.");
+            throw noSeReversa("Un reembolso no se reversa: la cuota quedo pendiente y se vuelve a pagar.");
         }
         if (reversos.yaFueReversada(dsl, original.id())) {
-            throw new ErrorDeNegocio(CodigoError.de(14, 1), "Esa transaccion ya fue reversada.");
+            throw noSeReversa("Esa transaccion ya fue reversada.");
         }
         return original;
     }
@@ -192,14 +189,16 @@ public class CU14ReversarTransaccion {
     /** AP-CU14-01 · R-BIL-51: lo que ya volvio por otra via no se devuelve otra vez. Saldria de la plata de otra persona. */
     private void exigirSinDevolver(DSLContext dsl, ReversoRepositorio.Original original) {
         if (devoluciones.yaSeCerro(dsl, original.id())) {
-            throw new ErrorDeNegocio(
-                    CodigoError.de(14, 1), "Esa plata ya se repartio al terminar el grupo: no se puede reversar.");
+            throw noSeReversa("Esa plata ya se repartio al terminar el grupo: no se puede reversar.");
         }
         if (original.montoTotal().monto().compareTo(devoluciones.devolvible(dsl, original.id())) > 0) {
-            throw new ErrorDeNegocio(
-                    CodigoError.de(14, 1),
+            throw noSeReversa(
                     "Esa plata ya se devolvio, entera o en parte, por un reembolso o un reverso: no se puede reversar.");
         }
+    }
+
+    private static ErrorDeNegocio noSeReversa(String motivo) {
+        return new ErrorDeNegocio(CodigoError.de(14, 1), motivo);
     }
 
     private SalidaReverso ejecutar(

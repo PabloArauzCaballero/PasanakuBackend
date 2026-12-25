@@ -5,7 +5,7 @@ Escala a: `ADMIN_PLATAFORMA`. Los dos reciben el aviso en la campana del backoff
 
 ## Síntomas
 
-- Un cobro, un reembolso, un desembolso, una comisión o un movimiento del fondo de garantía ocurrió hace más de 15 minutos y `nucleo-financiero` no lo procesó.
+- Un cobro, un reembolso, el reparto de un grupo que terminó, un desembolso, una comisión o un movimiento del fondo de garantía ocurrió hace más de 15 minutos y `nucleo-financiero` no lo procesó.
 - La persona puede ver su cuota pagada mientras su saldo, o el libro, todavía no cambió.
 
 ## Diagnóstico
@@ -21,7 +21,8 @@ SELECT * FROM aportes.fn_ops_pedidos_de_dinero_sin_aplicar(15);
 3. **¿`nucleo-financiero` está sano?** Si no, levantarlo: al volver procesa lo pendiente.
 4. **¿El `consumidor` es `mayor-de-socios`?** Ese consumo nace apagado: hay pagos o retiros de un socio y `CONSUMO_DE_SOCIOS_HABILITADO` no está en `true`. Encenderlo cuando Contabilidad confirme la cuenta de los socios.
 5. **¿Es `fondo-devuelto-billeteras`?** El libro puede tener el asiento y las personas no haber recibido su plata: alguna no tiene billetera activa, o el fondo no tiene saldo.
-6. **Si está sano**, lo está rechazando. En su bitácora, buscar el `tipo` y el código: `AP-CU24-02` es una cuenta contable sin mapear; `AP-CU24-06`, un asiento que todavía no llegó; `AP-CU12-01`, falta de saldo.
+6. **¿Es `reparto-del-cierre`?** Un grupo terminó y no se repartió lo que quedaba. Usa la misma bandera que los asientos: ver ALR-12.
+7. **Si está sano**, lo está rechazando. En su bitácora, buscar el `tipo` y el código: `AP-CU24-02` es una cuenta contable sin mapear; `AP-CU24-06`, un asiento que todavía no llegó; `AP-CU12-01`, falta de saldo.
 
 ## Acciones seguras
 

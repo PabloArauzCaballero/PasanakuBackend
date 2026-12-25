@@ -20,8 +20,10 @@ import org.junit.jupiter.api.Test;
 class AlarmasDeDineroContratoTest {
 
     /** Los unicos oyentes de nucleo que no mueven ni asientan plata: abren billeteras. Uno nuevo se vigila o se agrega aca. */
-    private static final Set<String> SIN_DINERO =
-            Set.of("ConsumidorDeUsuariosKafka.java", "ConsumidorDeGruposKafka.java");
+    private static final Set<String> SIN_DINERO = Set.of(
+            "ConsumidorDeUsuariosKafka.java",
+            "ConsumidorDeGruposKafka.java",
+            "ConsumidorDeDiligenciasElevadasKafka.java");
 
     private static final Path NUCLEO =
             Path.of("servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero");
@@ -68,9 +70,9 @@ class AlarmasDeDineroContratoTest {
         }
     }
 
-    /** La clase del campo {@code consumo} del oyente: la que registra la marca. */
+    /** La clase del campo {@code consumo} (o {@code repartos}) del oyente: la que registra la marca. */
     private static String claseQueAplica(Path raiz, String oyente) throws IOException {
-        String nombre = unico(oyente, "private final (\\w+) consumo;") + ".java";
+        String nombre = unico(oyente, "private final (\\w+) (?:consumo|repartos);") + ".java";
         try (var archivos = Files.walk(raiz.resolve(NUCLEO))) {
             return leer(archivos.filter(a -> a.getFileName().toString().equals(nombre))
                     .findFirst()

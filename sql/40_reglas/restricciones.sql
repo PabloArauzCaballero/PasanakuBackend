@@ -5321,6 +5321,10 @@ RETURNS TABLE (tipo TEXT, consumidor TEXT, cuantos BIGINT, desde TIMESTAMPTZ) AS
     SELECT e.id, e.tipo, e.ocurrido_en, e.estado, 'nucleo-financiero.fondo-devuelto-billeteras'
       FROM garantia.evento_dominio e WHERE e.tipo = 'garantia.fondo_devuelto'
     UNION ALL
+    -- CU-215: al terminar un grupo, lo que le toca a cada uno. Sin aplicar, nadie cobra lo que quedo.
+    SELECT e.id, e.tipo, e.ocurrido_en, e.estado, 'nucleo-financiero.reparto-del-cierre'
+      FROM grupos.evento_dominio e WHERE e.tipo = 'grupos.reparto_del_cierre'
+    UNION ALL
     SELECT e.id, e.tipo, e.ocurrido_en, e.estado, 'nucleo-financiero.mayor-de-socios'
       FROM nucleo_financiero.evento_dominio e
      WHERE e.tipo IN ('nucleo_financiero.pago_a_aliado_asentado', 'nucleo_financiero.retiro_pagado',

@@ -2,6 +2,7 @@ package bo.aportaya.nucleofinanciero.socios;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import bo.aportaya.nucleofinanciero.aplicacion.CU215RepartirAlCierre;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsumoDeAsientos;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsumoDeDevolucionDelFondo;
 import bo.aportaya.nucleofinanciero.socios.aplicacion.AsentarEnElMayorLoDelSocio;
@@ -41,6 +42,30 @@ class AlarmaDineroSinAsentarRepositorioTest extends BaseDeMayorDelSocio {
                     .isEqualTo(billeteras);
         } finally {
             dslFixtura.execute("DELETE FROM garantia.evento_dominio WHERE id = ?", evento);
+        }
+    }
+
+    @Test
+    @DisplayName("el reparto de un grupo que termino cuenta hasta que se procesa")
+    void elRepartoDelCierre() {
+        int antes = sinAplicar("grupos.reparto_del_cierre", CU215RepartirAlCierre.CONSUMIDOR);
+        UUID evento = UUID.randomUUID();
+        dslFixtura.execute(
+                """
+                INSERT INTO grupos.evento_dominio (id, tipo, agregado, agregado_id, payload, correlation_id)
+                VALUES (?, 'grupos.reparto_del_cierre', 'grupo', ?, '{}'::jsonb, ?)
+                """,
+                evento,
+                UUID.randomUUID(),
+                UUID.randomUUID());
+        try {
+            assertThat(sinAplicar("grupos.reparto_del_cierre", CU215RepartirAlCierre.CONSUMIDOR))
+                    .isEqualTo(antes + 1);
+            marcar(evento, CU215RepartirAlCierre.CONSUMIDOR);
+            assertThat(sinAplicar("grupos.reparto_del_cierre", CU215RepartirAlCierre.CONSUMIDOR))
+                    .isEqualTo(antes);
+        } finally {
+            dslFixtura.execute("DELETE FROM grupos.evento_dominio WHERE id = ?", evento);
         }
     }
 
