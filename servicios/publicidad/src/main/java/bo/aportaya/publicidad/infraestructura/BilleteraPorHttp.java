@@ -184,6 +184,11 @@ public class BilleteraPorHttp implements BilleteraDeCompras {
         }
     }
 
+    private static boolean pasajero(RestClientResponseException respondio) {
+        int estado = respondio.getStatusCode().value();
+        return estado == 401 || estado == 408 || estado == 429;
+    }
+
     /** El codigo del contrato de errores de nucleo (AP-CU13-NN) decide; el texto nunca. */
     static Resultado clasificar(RestClientResponseException respondio) {
         String codigo = "";
@@ -192,9 +197,16 @@ public class BilleteraPorHttp implements BilleteraDeCompras {
                     .path("codigo")
                     .asText("");
         } catch (Exception ilegible) {
-            return Resultado.RECHAZADA;
+            return pasajero(respondio) ? Resultado.NO_DISPONIBLE : Resultado.RECHAZADA;
+        }
+        if (pasajero(respondio)) {
+            return Resultado.NO_DISPONIBLE;
         }
         return switch (codigo) {
+            // Tarifas no le contesto a nucleo, o nucleo no reconocio a este servicio: se arregla del otro lado y la
+            // misma
+            // operacion despues sale bien. Cerrarla como rechazo dejaba al negocio sin cobrar para siempre.
+            case "AP-CU13-11", "AP-CU13-09", "AP-SEG-01" -> Resultado.NO_DISPONIBLE;
             case "AP-CU13-01" -> Resultado.SALDO_INSUFICIENTE;
             case "AP-CU13-03" -> Resultado.YA_CERRADA;
             case "AP-CU13-12" -> Resultado.SIN_CONFIRMACION;

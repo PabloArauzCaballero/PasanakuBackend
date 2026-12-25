@@ -1,6 +1,6 @@
 # Reporte — E3 · Marketplace: servidor y portal del proveedor
 
-> **AVANCE: 39 / 43 — 90,7 %.** El CI de publicidad queda en rojo hasta que E7 corrija siete avisos del barrido en sus archivos.
+> **AVANCE: 41 / 45 — 91,1 %.** El CI de publicidad queda en rojo hasta que E7 corrija siete avisos del barrido en sus archivos.
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e3-marketplace-servidor-20261225`
 - Peldaño de evidencia alcanzado: `TESTED`. El pago se probó contra un doble declarado de núcleo y el portal contra un
@@ -36,6 +36,8 @@
 | H6.S1.M7, M9 y M10 | Fotos de lo retirado, códigos reservados al sistema y solo negocios verificados | `--tests '*CU140SoloVerificados*'` | PASS |
 | H6.S1.M8 | Bomba de imagen y archivos que no abren | `test --tests '*MedidasDeImagen*'` | PASS |
 | H6.S1.M11 | En producción no arranca sin el secreto de los códigos | jar con `production` | PASS, salida 1, `evidencia/pepper-produccion.txt` |
+| H6.S1.M13 | Las compras trabadas en `PAGO_FALLIDO` se pagan una sola vez; un rechazo definitivo queda para una persona | `--tests '*ComprasAMedias*'` | PASS, 5 vueltas con 4 hilos |
+| H6.S1.M14 | Las tres cuentas de demostración del portal tienen su rol | siembra en base nueva | PASS |
 | H7.S1.M1 a M4 | Permisos por acción y sucursal en ventas, entregas, sucursales, productos y fotos | `integrationTest` completo | PASS |
 | H7.S1.M5 | El portal decide por permisos | `yarn test`, `playwright test` | PASS |
 | H5.S1.M2 | Este reporte y el PR a `dev` | `gh api …/pulls` | PASS |
@@ -64,8 +66,8 @@
 ## Evidencia
 ```text
 $ ./gradlew :servicios:publicidad:{check,webTest,integrationTest,testBarrido} --continue
-integrationTest tests 328 fallos 0 omitidos 0
-test tests 123 fallos 0 omitidos 0
+integrationTest tests 331 fallos 0 omitidos 0
+test tests 124 fallos 0 omitidos 0
 testBarrido tests 2 fallos 2 omitidos 0     <- los siete avisos de E7
 webTest tests 178 fallos 0 omitidos 0
 verificar_boveda, criterios, seguridad, matriz_negativa, narrativas: salida 0

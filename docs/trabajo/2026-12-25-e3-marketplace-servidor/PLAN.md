@@ -142,6 +142,8 @@
 | H6.S1.M10 | P2-12 · solo vende un negocio verificado | sin expediente aprobado no se muestra ni se le compra | mismo comando → verde | HECHO |
 | H6.S1.M11 | En producción no arranca sin `PUBLICIDAD_ENTREGA_PEPPER` | el proceso termina con error que nombra la variable | arranque del jar con `production` → salida 1 | HECHO |
 | H6.S1.M12 | La compra contra el núcleo real de E1 | el 201 y los dos 422 salen de núcleo, no del doble | compra con los dos servicios levantados → 201, AP-CU13-12, AP-CU13-13 | A MEDIAS: probado contra un doble en los tres niveles; falta que E1 suba su código |
+| H6.S1.M13 | Compras entregadas y trabadas en `PAGO_FALLIDO` | se pagan una sola vez aunque las retomen varios a la vez; un rechazo definitivo no se reintenta | `--tests '*ComprasAMedias*'` → verde | HECHO |
+| H6.S1.M14 | Cuentas de demostración del portal con su rol | en una base nueva, las tres cuentas traen `ANUNCIANTE` | siembra en base nueva → 3 cuentas | HECHO |
 
 ## H7 — Permisos por acción y sucursal, sobre el trabajo de E7
 **CA:** quien está limitado a una sucursal no ve ni confirma ventas de otra. **DoD:** los comandos de la tabla. **Estado:** A MEDIAS (falta M6)

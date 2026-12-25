@@ -73,6 +73,30 @@ BEGIN
   END IF;
 END $siembra$;
 
+-- SINTETICO · ANUNCIANTE GLOBAL para los tres usuarios del portal: trae PORTAL_SOCIO; sin él entran como PARTICIPANTE y el portal responde 403. Lo firma el operador sintético.
+DO $siembra$
+BEGIN
+  IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
+    INSERT INTO asignacion_rol (id, usuario_id, rol_id, ambito, ambito_id, otorgada_por, otorgada_en, vigente_hasta) VALUES
+      ('5a5d0000-0000-4000-8000-0000000002d1', (SELECT id FROM usuario WHERE codigo_publico = 'SINT-SOC-ADM'), (SELECT id FROM rol WHERE codigo = 'ANUNCIANTE'), 'GLOBAL', NULL, (SELECT id FROM usuario WHERE codigo_publico = 'SINT-SOC-OPE'), now() - interval '1 hour', NULL),
+      ('5a5d0000-0000-4000-8000-0000000002d2', (SELECT id FROM usuario WHERE codigo_publico = 'SINT-SOC-VEN'), (SELECT id FROM rol WHERE codigo = 'ANUNCIANTE'), 'GLOBAL', NULL, (SELECT id FROM usuario WHERE codigo_publico = 'SINT-SOC-OPE'), now() - interval '1 hour', NULL),
+      ('5a5d0000-0000-4000-8000-0000000002d3', (SELECT id FROM usuario WHERE codigo_publico = 'SINT-SOC-ATE'), (SELECT id FROM rol WHERE codigo = 'ANUNCIANTE'), 'GLOBAL', NULL, (SELECT id FROM usuario WHERE codigo_publico = 'SINT-SOC-OPE'), now() - interval '1 hour', NULL)
+    ON CONFLICT (id) DO NOTHING;
+  END IF;
+END $siembra$;
+
+-- MARCADOR de TOTP (no autentica nada), igual que en 22: R-SEG-10 le exige TOTP a un rol operativo. El secreto es un literal de demostración; para entrar hay que enrolar uno real.
+DO $siembra$
+BEGIN
+  IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
+    INSERT INTO factor_mfa (id, usuario_id, tipo, secreto_cifrado, activo, es_principal, confirmado_en, version_llave) VALUES
+      ('5a5d0000-0000-4000-8000-0000000003d1', (SELECT id FROM usuario WHERE codigo_publico = 'SINT-SOC-ADM'), 'TOTP', 'enc:v1:demo-totp-socio-1', TRUE, TRUE, now() - interval '1 hour', 1),
+      ('5a5d0000-0000-4000-8000-0000000003d2', (SELECT id FROM usuario WHERE codigo_publico = 'SINT-SOC-VEN'), 'TOTP', 'enc:v1:demo-totp-socio-2', TRUE, TRUE, now() - interval '1 hour', 1),
+      ('5a5d0000-0000-4000-8000-0000000003d3', (SELECT id FROM usuario WHERE codigo_publico = 'SINT-SOC-ATE'), 'TOTP', 'enc:v1:demo-totp-socio-3', TRUE, TRUE, now() - interval '1 hour', 1)
+    ON CONFLICT (id) DO NOTHING;
+  END IF;
+END $siembra$;
+
 -- SINTETICO · una pieza APROBADA y una PENDIENTE de moderación (CU-112).
 DO $siembra$
 BEGIN

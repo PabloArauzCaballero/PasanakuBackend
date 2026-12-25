@@ -1,3 +1,4 @@
+base nueva; la semilla de dev no se repite si ya corrio (app.dev_sembrado)
 == siembra 1
 minimos exit=0
 dev exit=0
@@ -8,6 +9,7 @@ paquetes asignados 4
 sucursales 5
 fotos 3
 socios ACTIVOS con publicaciones y sin expediente APROBADO (tiene que dar 0): 0
+cuentas del portal con ANUNCIANTE: 3
 == siembra 2
 minimos exit=0
 dev exit=0
@@ -18,3 +20,4 @@ paquetes asignados 4
 sucursales 5
 fotos 3
 socios ACTIVOS con publicaciones y sin expediente APROBADO (tiene que dar 0): 0
+cuentas del portal con ANUNCIANTE: 3

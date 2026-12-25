@@ -17,6 +17,7 @@ final class DobleDeNucleo implements BilleteraDeCompras {
     volatile Resultado alPagar = Resultado.HECHO;
     volatile Resultado alLiberar = Resultado.HECHO;
     volatile boolean exigeConfirmacion;
+    volatile boolean pagaYSePierdeLaRespuesta;
     /** Lo que corre mientras nucleo aparta o libera: para meter otra operacion justo en el medio. */
     volatile Runnable enElMedio = () -> {};
 
@@ -70,6 +71,10 @@ final class DobleDeNucleo implements BilleteraDeCompras {
         clavesDePago.add(clave);
         if (noSePaga.contains(retencionId)) {
             throw new IllegalStateException("falla inesperada de una sola retencion");
+        }
+        if (pagaYSePierdeLaRespuesta) {
+            pagos.computeIfAbsent(retencionId, k -> UUID.randomUUID());
+            return Respuesta.de(Resultado.NO_DISPONIBLE);
         }
         if (alPagar != Resultado.HECHO) {
             return Respuesta.de(alPagar);

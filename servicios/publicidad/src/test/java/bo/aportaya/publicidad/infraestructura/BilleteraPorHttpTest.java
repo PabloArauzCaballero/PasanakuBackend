@@ -119,6 +119,24 @@ class BilleteraPorHttpTest {
     }
 
     @Test
+    @DisplayName(
+            "límite: lo que se arregla del otro lado (tarifas sin contestar, servicio sin permiso, 429) se reintenta")
+    void pasajeros() throws IOException {
+        for (var caso : java.util.Map.of("AP-CU13-11", 422, "AP-CU13-09", 403, "AP-SEG-01", 403, "OTRO", 429)
+                .entrySet()) {
+            assertThat(contra(caso.getValue(), error(caso.getKey()), SERVICIO)
+                            .pagar(RETENCION, "k")
+                            .resultado())
+                    .as(caso.getKey())
+                    .isEqualTo(Resultado.NO_DISPONIBLE);
+        }
+        assertThat(contra(422, error("AP-CU13-10"), SERVICIO)
+                        .pagar(RETENCION, "k")
+                        .resultado())
+                .isEqualTo(Resultado.RECHAZADA);
+    }
+
+    @Test
     @DisplayName("inválido: AP-CU13-12 y AP-CU13-13 de núcleo se distinguen de cualquier otro rechazo")
     void sinConfirmar() throws IOException {
         assertThat(contra(422, error("AP-CU13-12"), SERVICIO)

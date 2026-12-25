@@ -275,6 +275,132 @@
       ]
     },
     {
+      "tabla": "asignacion_rol",
+      "conflicto": [
+        "id"
+      ],
+      "comentario": "SINTETICO · ANUNCIANTE GLOBAL para los tres usuarios del portal: trae PORTAL_SOCIO; sin él entran como PARTICIPANTE y el portal responde 403. Lo firma el operador sintético.",
+      "filas": [
+        {
+          "id": "5a5d0000-0000-4000-8000-0000000002d1",
+          "usuario_id": {
+            "$ref": "usuario",
+            "codigo_publico": "SINT-SOC-ADM"
+          },
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "ANUNCIANTE"
+          },
+          "ambito": "GLOBAL",
+          "ambito_id": null,
+          "otorgada_por": {
+            "$ref": "usuario",
+            "codigo_publico": "SINT-SOC-OPE"
+          },
+          "otorgada_en": {
+            "$sql": "now() - interval '1 hour'"
+          },
+          "vigente_hasta": null
+        },
+        {
+          "id": "5a5d0000-0000-4000-8000-0000000002d2",
+          "usuario_id": {
+            "$ref": "usuario",
+            "codigo_publico": "SINT-SOC-VEN"
+          },
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "ANUNCIANTE"
+          },
+          "ambito": "GLOBAL",
+          "ambito_id": null,
+          "otorgada_por": {
+            "$ref": "usuario",
+            "codigo_publico": "SINT-SOC-OPE"
+          },
+          "otorgada_en": {
+            "$sql": "now() - interval '1 hour'"
+          },
+          "vigente_hasta": null
+        },
+        {
+          "id": "5a5d0000-0000-4000-8000-0000000002d3",
+          "usuario_id": {
+            "$ref": "usuario",
+            "codigo_publico": "SINT-SOC-ATE"
+          },
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "ANUNCIANTE"
+          },
+          "ambito": "GLOBAL",
+          "ambito_id": null,
+          "otorgada_por": {
+            "$ref": "usuario",
+            "codigo_publico": "SINT-SOC-OPE"
+          },
+          "otorgada_en": {
+            "$sql": "now() - interval '1 hour'"
+          },
+          "vigente_hasta": null
+        }
+      ]
+    },
+    {
+      "tabla": "factor_mfa",
+      "conflicto": [
+        "id"
+      ],
+      "comentario": "MARCADOR de TOTP (no autentica nada), igual que en 22: R-SEG-10 le exige TOTP a un rol operativo. El secreto es un literal de demostración; para entrar hay que enrolar uno real.",
+      "filas": [
+        {
+          "id": "5a5d0000-0000-4000-8000-0000000003d1",
+          "usuario_id": {
+            "$ref": "usuario",
+            "codigo_publico": "SINT-SOC-ADM"
+          },
+          "tipo": "TOTP",
+          "secreto_cifrado": "enc:v1:demo-totp-socio-1",
+          "activo": true,
+          "es_principal": true,
+          "confirmado_en": {
+            "$sql": "now() - interval '1 hour'"
+          },
+          "version_llave": 1
+        },
+        {
+          "id": "5a5d0000-0000-4000-8000-0000000003d2",
+          "usuario_id": {
+            "$ref": "usuario",
+            "codigo_publico": "SINT-SOC-VEN"
+          },
+          "tipo": "TOTP",
+          "secreto_cifrado": "enc:v1:demo-totp-socio-2",
+          "activo": true,
+          "es_principal": true,
+          "confirmado_en": {
+            "$sql": "now() - interval '1 hour'"
+          },
+          "version_llave": 1
+        },
+        {
+          "id": "5a5d0000-0000-4000-8000-0000000003d3",
+          "usuario_id": {
+            "$ref": "usuario",
+            "codigo_publico": "SINT-SOC-ATE"
+          },
+          "tipo": "TOTP",
+          "secreto_cifrado": "enc:v1:demo-totp-socio-3",
+          "activo": true,
+          "es_principal": true,
+          "confirmado_en": {
+            "$sql": "now() - interval '1 hour'"
+          },
+          "version_llave": 1
+        }
+      ]
+    },
+    {
       "tabla": "pieza_creativa",
       "conflicto": [
         "id"

@@ -62,6 +62,7 @@ normas: [Política comercial interna, Regla 91 (dinero)]
 | 4a | Confirma otro aliado u otra persona | 404, sin contar por qué (BOLA) |
 | 4b | La retención venció antes de ejecutarse | 422 `COMPRA_VENCIDA`; la plata ya volvió a la persona |
 | 4c | Núcleo caído al pagar | la compra queda `ENTREGA_CONFIRMADA`; el trabajo programado la termina, y repetir también |
+| 4d | Núcleo rechaza el pago por una regla | `PAGO_FALLIDO`: no se reintenta solo y se avisa como error; la retención sigue. Si la falla es pasajera (tarifas no contesta, servicio sin permiso), la compra sigue `ENTREGA_CONFIRMADA` y se reintenta |
 | 5a | Cancela mientras el negocio confirma | Gana quien bloqueó la compra primero: con la cancelación pedida ya no se entrega, y con la entrega confirmada ya no se cancela |
 | 5 | Vence sin entrega o la persona cancela | Núcleo libera y publica `retencion_liberada`; publicidad cierra `LIBERADA` y devuelve el stock una sola vez |
 

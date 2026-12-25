@@ -168,4 +168,84 @@ class CU139ComprasAMediasTest extends BaseDeCompras {
                 .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU139-10"));
         assertThat(confirmar(compra, clave(), representante).estado()).isEqualTo("PAGADA");
     }
+
+    /** Entregada, con el pago como lo dejaba la version anterior ante cualquier rechazo de nucleo. */
+    private Vista trabada() {
+        Vista compra = comprar(clave(), oferta, "120.00");
+        nucleo.alPagar = Resultado.RECHAZADA;
+        assertThatThrownBy(() -> confirmar(compra, clave(), representante))
+                .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU139-10"));
+        dslFixtura.execute(
+                "UPDATE publicidad.compra_a_aliado SET motivo_cierre = 'RECHAZADA' WHERE id = ?", compra.compraId());
+        adelanto = Duration.ofMinutes(2);
+        return compra;
+    }
+
+    @Test
+    @DisplayName(
+            "concurrencia: una compra trabada en PAGO_FALLIDO se paga una sola vez aunque la retomen varios a la vez")
+    void pagoFallidoSeCompletaUnaVez() throws Exception {
+        for (int vuelta = 0; vuelta < 5; vuelta++) {
+            adelanto = Duration.ZERO;
+            Vista compra = trabada();
+            nucleo.alPagar = Resultado.HECHO;
+            int stock = stockReservado(oferta);
+            var listo = new java.util.concurrent.CountDownLatch(1);
+            var hilos = java.util.concurrent.Executors.newFixedThreadPool(4);
+            var tareas = new java.util.ArrayList<java.util.concurrent.Future<?>>();
+            for (int i = 0; i < 3; i++) {
+                tareas.add(hilos.submit(() -> {
+                    listo.await();
+                    return cu139.retomar(500);
+                }));
+            }
+            tareas.add(hilos.submit(() -> {
+                listo.await();
+                return cu139.confirmarEntrega(compra.compraId(), null, clave(), contextoDe(representante));
+            }));
+            listo.countDown();
+            for (var t : tareas) {
+                t.get();
+            }
+            hilos.shutdown();
+            UUID retencion = retencionDe(compra);
+            assertThat(estado(compra.compraId())).isEqualTo("PAGADA");
+            assertThat(dslFixtura
+                            .fetchOne(
+                                    "SELECT transaccion_pago_id FROM publicidad.compra_a_aliado WHERE id = ?",
+                                    compra.compraId())
+                            .get(0, UUID.class))
+                    .isEqualTo(nucleo.pagos.get(retencion));
+            assertThat(stockReservado(oferta)).isEqualTo(stock);
+        }
+        assertThat(nucleo.pagos).hasSize(5);
+    }
+
+    @Test
+    @DisplayName(
+            "reintento de un pago que núcleo hizo y cuya respuesta se perdió: queda PAGADA con la transacción original")
+    void respuestaPerdida() {
+        Vista compra = comprar(clave(), oferta, "120.00");
+        nucleo.pagaYSePierdeLaRespuesta = true;
+        assertThatThrownBy(() -> confirmar(compra, clave(), representante)).isInstanceOf(BilleteraNoDisponible.class);
+        UUID original = nucleo.pagos.get(retencionDe(compra));
+        nucleo.pagaYSePierdeLaRespuesta = false;
+        adelanto = Duration.ofMinutes(2);
+        cu139.retomar(500);
+        assertThat(estado(compra.compraId())).isEqualTo("PAGADA");
+        assertThat(nucleo.pagos.get(retencionDe(compra))).isEqualTo(original);
+    }
+
+    @Test
+    @DisplayName("rechaza reintentar solo un pago que núcleo negó por una regla: queda para una persona")
+    void rechazoDefinitivo() {
+        Vista compra = trabada();
+        cu139.retomar(500); // la de antes se prueba una vez, y nucleo la vuelve a negar
+        assertThat(motivo(compra.compraId())).isEqualTo("PAGO_RECHAZADO");
+        int pedidos = nucleo.clavesDePago.size();
+        adelanto = Duration.ofHours(5);
+        cu139.retomar(500);
+        assertThat(nucleo.clavesDePago).hasSize(pedidos);
+        assertThat(estado(compra.compraId())).isEqualTo("PAGO_FALLIDO");
+    }
 }

@@ -10,7 +10,8 @@ import org.jooq.DSLContext;
 public final class ComprasAMediasRepositorio {
 
     /**
-     * Las que quedaron a medias y ya les toca: entregas confirmadas sin pagar, cancelaciones pedidas sin liberar y las que
+     * Las que quedaron a medias y ya les toca: entregas confirmadas sin pagar (con las
+     * {@code PAGO_FALLIDO} de antes de separar una falla pasajera de un rechazo: se prueban de nuevo), cancelaciones pedidas sin liberar y las que
      * nunca supieron si su saldo se aparto (recien desde {@code sinSaber}). Primero la que hace mas que espera.
      */
     public List<Compra> aMedias(
@@ -19,6 +20,7 @@ public final class ComprasAMediasRepositorio {
                         """
                         SELECT * FROM publicidad.compra_a_aliado
                          WHERE (estado = 'ENTREGA_CONFIRMADA'
+                                OR (estado = 'PAGO_FALLIDO' AND motivo_cierre = 'RECHAZADA')
                                 OR (estado = 'RETENIDA' AND cancelacion_pedida_en IS NOT NULL)
                                 OR (estado = 'PENDIENTE_RETENCION' AND creada_en < ?::timestamptz))
                            AND (proximo_intento_en <= ?::timestamptz

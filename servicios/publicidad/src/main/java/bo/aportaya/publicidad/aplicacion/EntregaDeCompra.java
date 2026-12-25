@@ -28,6 +28,8 @@ final class EntregaDeCompra {
 
     private static final Logger BITACORA = LoggerFactory.getLogger(EntregaDeCompra.class);
     static final String ENTREGA = "ENTREGA";
+    /** Nucleo dijo que no por una regla: no se reintenta solo, lo mira una persona. */
+    private static final String PAGO_RECHAZADO = "PAGO_RECHAZADO";
 
     private final CU139ComprarAAliado cu;
     private final CompraAAliadoRepositorio compras;
@@ -149,12 +151,12 @@ final class EntregaDeCompra {
                         dsl -> compras.cerrar(
                                 dsl,
                                 compra.id(),
-                                List.of("ENTREGA_CONFIRMADA"),
+                                List.of("ENTREGA_CONFIRMADA", "PAGO_FALLIDO"),
                                 "PAGO_FALLIDO",
-                                Optional.of(pago.resultado().name()),
+                                Optional.of(PAGO_RECHAZADO),
                                 false,
                                 cu.ahora()));
-                BITACORA.warn("compra {} PAGO_FALLIDO: {} — requiere Operaciones", compra.id(), pago.resultado());
+                BITACORA.error("compra {} PAGO_FALLIDO: {} — requiere Operaciones", compra.id(), pago.resultado());
                 throw new ErrorDeNegocio(CodigoError.de(139, 10), "No se pudo completar el pago al aliado.");
             }
         };
