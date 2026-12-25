@@ -59,6 +59,17 @@ class CU103NumerosParecidosTest extends EscenarioDeAnulacion {
         assertThatThrownBy(() -> cargar("fa." + n)).hasMessageContaining("ya tiene registrada");
     }
 
+    @Test
+    @DisplayName("cuadre · dos series distintas son dos facturas, y la misma serie con otros ceros o signos es una")
+    void serieYNumero() {
+        for (String distinta : List.of("1-12", "11-2", "112", "001-0046", "0010-046", "A1-2", "A12")) {
+            cargar(distinta);
+        }
+        for (String igual : List.of("01/012", "1 12", "11.2", "0112", "1-46", "10-46", "a-1/2", "a 12")) {
+            assertThatThrownBy(() -> cargar(igual)).as(igual).hasMessageContaining("ya tiene registrada");
+        }
+    }
+
     private EntradaTercero tercero(String documento) {
         return new EntradaTercero("PROVEEDOR", "Imprenta Sur", documento, null, null);
     }

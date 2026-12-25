@@ -137,7 +137,7 @@ public class ComprasRepositorio {
                         """
                 SELECT f.id FROM erp.factura_proveedor f
                  WHERE f.tercero_comercial_id = ?
-                   AND erp.fn_ctb_normalizar(f.numero_factura) = erp.fn_ctb_normalizar(?) AND erp.fn_ctb_anulado('FACTURA', f.id)
+                   AND erp.fn_ctb_normalizar_factura(f.numero_factura) = erp.fn_ctb_normalizar_factura(?) AND erp.fn_ctb_anulado('FACTURA', f.id)
                    AND NOT EXISTS (SELECT 1 FROM erp.factura_proveedor c WHERE c.correccion_de = f.id)
                 """,
                         terceroId,

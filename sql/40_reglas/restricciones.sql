@@ -4969,18 +4969,30 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_pago_a_proveedor_comprobante
 
 -- R-CTB-04 · «F-12», «f 12» y «F12» son el mismo número: escrito distinto es la misma factura, y el mismo documento, el
 -- mismo tercero. Va como disparador y no como índice: los de antes que ya se repitan no impiden aplicar el esquema.
+--
+-- El número de una factura puede ser serie y número: «1-12» y «11-2» son dos. Un separador entre dos dígitos se conserva y los
+-- ceros a la izquierda se quitan en cada parte; los demás signos no cuentan. No es `fn_ctb_normalizar`, que los junta: esa
+-- sostiene el índice de los comprobantes, y vale para un documento, que es un solo número («1.020.304»).
+CREATE OR REPLACE FUNCTION erp.fn_ctb_normalizar_factura(p_texto TEXT) RETURNS TEXT AS $$
+  SELECT regexp_replace(
+           regexp_replace(
+             regexp_replace(upper(replace(p_texto, '|', ' ')), '([0-9])[^[:alnum:]]+(?=[0-9])', '\1|', 'g'),
+             '[^[:alnum:]|]', '', 'g'),
+           '(^|\|)0+(?=[0-9]+(\||$))', '\1', 'g')
+$$ LANGUAGE sql IMMUTABLE;
+
 CREATE OR REPLACE FUNCTION fn_ctb_numero_parecido() RETURNS trigger AS $$
 DECLARE
   v_clave TEXT := CASE TG_TABLE_NAME
     WHEN 'factura_proveedor' THEN 'numero_factura|' || (to_jsonb(NEW)->>'tercero_comercial_id') || '|'
-                                  || erp.fn_ctb_normalizar(to_jsonb(NEW)->>'numero_factura')
+                                  || erp.fn_ctb_normalizar_factura(to_jsonb(NEW)->>'numero_factura')
     ELSE 'tercero_documento|' || erp.fn_ctb_normalizar(to_jsonb(NEW)->>'numero_documento') END;
 BEGIN
   PERFORM pg_advisory_xact_lock(hashtextextended(v_clave, 0::bigint));
   IF TG_TABLE_NAME = 'factura_proveedor' THEN
     IF EXISTS (SELECT 1 FROM factura_proveedor f
                 WHERE f.tercero_comercial_id = NEW.tercero_comercial_id AND f.id <> NEW.id
-                  AND erp.fn_ctb_normalizar(f.numero_factura) = erp.fn_ctb_normalizar(NEW.numero_factura)
+                  AND erp.fn_ctb_normalizar_factura(f.numero_factura) = erp.fn_ctb_normalizar_factura(NEW.numero_factura)
                   AND f.correccion_de IS NOT DISTINCT FROM NEW.correccion_de) THEN
       RAISE EXCEPTION 'R-CTB-04: uq_factura_proveedor_numero, ese proveedor ya tiene una factura con ese número'
         USING ERRCODE = 'unique_violation';
@@ -5364,7 +5376,7 @@ BEGIN
   IF NEW.correccion_de IS NOT NULL AND NOT EXISTS (
        SELECT 1 FROM factura_proveedor f
         WHERE f.id = NEW.correccion_de AND f.tercero_comercial_id = NEW.tercero_comercial_id
-          AND erp.fn_ctb_normalizar(f.numero_factura) = erp.fn_ctb_normalizar(NEW.numero_factura) AND erp.fn_ctb_anulado('FACTURA', f.id)) THEN
+          AND erp.fn_ctb_normalizar_factura(f.numero_factura) = erp.fn_ctb_normalizar_factura(NEW.numero_factura) AND erp.fn_ctb_anulado('FACTURA', f.id)) THEN
     RAISE EXCEPTION 'R-CTB-18/CORRECCION: solo se corrige una factura anulada, del mismo proveedor y número';
   END IF;
   RETURN NEW;
