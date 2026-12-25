@@ -1,6 +1,7 @@
 import type { HttpTestingController } from '@angular/common/http/testing'
 import type { ComponentFixture } from '@angular/core/testing'
 import { expect } from 'vitest'
+import { CuentaPorVerificarEstadoEnum, CuentaPorVerificarTipoCuentaEnum } from 'clientes/angular/entregas/model/cuentaPorVerificar'
 import type { CuentaPorVerificar } from './dominio/cuentas-por-verificar'
 
 /**
@@ -10,8 +11,8 @@ import type { CuentaPorVerificar } from './dominio/cuentas-por-verificar'
 export const GW = 'http://gw/api/v1'
 export const CUENTA = 'c0ffee00-1111-4222-8333-444455556666'
 export const FILA: CuentaPorVerificar = {
-  cuentaId: CUENTA, estado: 'PENDIENTE', entidadFinanciera: 'Banco de prueba', tipoCuenta: 'AHORRO', moneda: 'BOB', numeroEnmascarado: '******6677',
-  titularNombre: 'Titular Sintético', enEsperaDesde: '2026-12-20T12:00:00Z', motivoNoPuedeDecidir: null,
+  cuentaId: CUENTA, estado: CuentaPorVerificarEstadoEnum.Pendiente, entidadFinanciera: 'Banco de prueba', tipoCuenta: CuentaPorVerificarTipoCuentaEnum.Ahorro, moneda: 'BOB', numeroEnmascarado: '******6677',
+  titularNombre: 'Titular Sintético', enEsperaDesde: '2026-12-20T12:00:00Z',
 }
 export const URL_LISTA = `${GW}/cuentas-bancarias/por-verificar`
 export const URL = `${GW}/cuentas-bancarias/${CUENTA}/verificacion-operador`

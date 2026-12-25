@@ -92,6 +92,9 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
 }
 
 COLUMNAS_AGREGADAS = {
+    # 2026-12-25 · CU-18: desde cuando la cuenta espera que alguien la verifique (registro o pedido de revision). Ordena la
+    # cola del operador. NULL en las de antes: no se guardaba y no se inventa una fecha; salen primero (regla 97.4.1).
+    ("cuenta_bancaria_beneficiario", "en_espera_desde"),
     # 2026-12-25 · quien pidio la cotizacion y que pidio (R-TAR-23): la misma clave solo devuelve la cotizacion a la misma
     # cuenta y por el mismo pedido. NULL en las de antes, que vencen a los 15 minutos y ya no se devuelven a nadie.
     ("cotizacion_comision", "cotizada_por"),

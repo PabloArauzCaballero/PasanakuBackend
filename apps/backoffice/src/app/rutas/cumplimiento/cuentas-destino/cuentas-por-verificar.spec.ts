@@ -4,6 +4,7 @@ import { provideZonelessChangeDetection } from '@angular/core'
 import { TestBed, type ComponentFixture } from '@angular/core/testing'
 import { axe } from 'vitest-axe'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { CuentaPorVerificarEstadoEnum as Estado, CuentaPorVerificarMotivoNoPuedeDecidirEnum as Motivo } from 'clientes/angular/entregas/model/cuentaPorVerificar'
 import { erroresInterceptor } from '../../../nucleo/errores.interceptor'
 import { GATEWAY } from '../../../nucleo/gateway'
 import { idempotenciaInterceptor, olvidarIntentos } from '../../../nucleo/idempotencia.interceptor'
@@ -43,7 +44,7 @@ describe('PantallaDeCuentasPorVerificar · la cola y la decisión', () => {
   }
 
   it('correcto: muestra las cuentas en el orden del servidor, con banco, número enmascarado y desde cuándo esperan', async () => {
-    const { el } = await abrir({ items: [otra(2, { enEsperaDesde: null }), otra(1, { estado: 'EN_REVISION' })] })
+    const { el } = await abrir({ items: [otra(2, { enEsperaDesde: undefined }), otra(1, { estado: Estado.EnRevision })] })
     const filas = [...el.querySelectorAll('tbody tr')].map((x) => x.textContent ?? '')
     expect(filas).toHaveLength(2)
     expect(filas[0]).toContain('Titular 2')
@@ -75,7 +76,7 @@ describe('PantallaDeCuentasPorVerificar · la cola y la decisión', () => {
   })
 
   it('límite: en su propia cuenta y en la que rechazó no hay botón, dice por qué', async () => {
-    const { el } = await abrir({ items: [otra(1, { motivoNoPuedeDecidir: 'TITULAR' }), otra(2, { estado: 'EN_REVISION', motivoNoPuedeDecidir: 'LA_RECHAZO' })] })
+    const { el } = await abrir({ items: [otra(1, { motivoNoPuedeDecidir: Motivo.Titular }), otra(2, { estado: Estado.EnRevision, motivoNoPuedeDecidir: Motivo.LaRechazo })] })
     expect(boton(el, T.decidir)).toBeUndefined()
     expect(el.textContent).toContain(T.noPuede.TITULAR)
     expect(el.textContent).toContain(T.noPuede.LA_RECHAZO)
@@ -86,7 +87,7 @@ describe('PantallaDeCuentasPorVerificar · la cola y la decisión', () => {
     f.detectChanges()
     const primera = pedido()
     expect(primera.request.params.get('limite')).toBe('10')
-    primera.flush({ items: Array.from({ length: 10 }, (_, i) => otra(i, { enEsperaDesde: null })), proximoFecha: null, proximoId: 'id-10' })
+    primera.flush({ items: Array.from({ length: 10 }, (_, i) => otra(i, { enEsperaDesde: undefined })), proximoId: 'id-10' })
     await asentar(f)
     ;(f.nativeElement as HTMLElement).querySelectorAll('button').forEach((b) => (b.textContent ?? '').includes('Siguiente') && b.click())
     f.detectChanges()

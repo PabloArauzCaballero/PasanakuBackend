@@ -177,9 +177,9 @@
       "contrato": {
         "ruta": "servicios/entregas/src/main/resources/openapi/entregas.yaml",
         "titulo": "entregas",
-        "version": "5.2.0",
+        "version": "5.4.0",
         "descripcion": "Servicio entregas. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
-        "rutas": 20
+        "rutas": 21
       },
       "fuentes": {
         "contrato": "openapi info",

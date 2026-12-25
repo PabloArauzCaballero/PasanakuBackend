@@ -1,0 +1,65 @@
+{
+  "servicio": "entregas",
+  "operacion": "listarCuentasPorVerificar",
+  "metodo": "get",
+  "ruta": "/cuentas-bancarias/por-verificar",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "cuentaId": "ea16837e-f2f2-4616-88e4-7568dd097994",
+            "estado": "PENDIENTE",
+            "entidadFinanciera": "entidadFinanciera",
+            "tipoCuenta": "AHORRO",
+            "moneda": "mon",
+            "numeroEnmascarado": "numeroEnmascarado",
+            "titularNombre": "titularNombre",
+            "enEsperaDesde": "2026-01-15T10:30:00Z",
+            "motivoNoPuedeDecidir": "TITULAR"
+          }
+        ],
+        "proximoFecha": "2026-01-15T10:30:00Z",
+        "proximoId": "2ffebd4a-c1e3-4914-8e1d-b45ef1e1c65e"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "proximoFecha": "2026-01-15T10:30:00Z",
+        "proximoId": "2ffebd4a-c1e3-4914-8e1d-b45ef1e1c65e"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "cuentaId": "ea16837e-f2f2-4616-88e4-7568dd097994",
+            "estado": "PENDIENTE",
+            "entidadFinanciera": "entidadFinanciera",
+            "tipoCuenta": "AHORRO",
+            "moneda": "mon",
+            "numeroEnmascarado": "numeroEnmascarado",
+            "titularNombre": "titularNombre",
+            "enEsperaDesde": "2026-01-15T10:30:00Z",
+            "motivoNoPuedeDecidir": "TITULAR"
+          }
+        ],
+        "proximoFecha": "2026-01-15T10:30:00Z",
+        "proximoId": "2ffebd4a-c1e3-4914-8e1d-b45ef1e1c65e"
+      }
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU18-17",
+        "mensaje": "La operación fue rechazada por la regla AP-CU18-17.",
+        "detalle": {},
+        "trazaId": "traza-listarCuentasPorVerificar-rechazo"
+      }
+    }
+  }
+}

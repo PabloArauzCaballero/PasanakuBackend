@@ -90,7 +90,7 @@
    "descripcion": "Entregas de Fondo. Que la bolsa llegue completa, a la persona correcta, una sola vez.",
    "tablas": 20,
    "tablasDeNegocio": 15,
-   "columnas": 211,
+   "columnas": 212,
    "relaciones": 34,
    "appendOnly": 4,
    "conDatosPersonales": 1,
@@ -27574,7 +27574,8 @@
     "ck_cuenta_benef_verificada_ref",
     "uq_cuenta_benef_principal",
     "ck_cuenta_bancaria_sin_claro",
-    "ck_cuenta_bancaria_version_llave"
+    "ck_cuenta_bancaria_version_llave",
+    "ix_cuenta_benef_por_verificar"
    ],
    "columnas": [
     {
@@ -27748,6 +27749,16 @@
      "origenNegocio": "convencion",
      "sistema": "TIMESTAMPTZ, opcional.",
      "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "en_espera_desde",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa en espera desde en el modelo de cuenta_bancaria_beneficiario.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
     }
    ],
    "relaciones": {
@@ -27796,7 +27807,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema entregas; la escribe y la lee solo el servicio entregas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario. La referencian entrega_fondo, orden_desembolso, verificacion_cuenta_destino. Reglas nombradas: uq_cuenta_benef_hash, ck_cuenta_benef_hash_completo, ck_cuenta_benef_verificada, ck_cuenta_benef_verificada_ref, uq_cuenta_benef_principal, ck_cuenta_bancaria_sin_claro, ck_cuenta_bancaria_version_llave.",
+   "sistema": "Vive en el esquema entregas; la escribe y la lee solo el servicio entregas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario. La referencian entrega_fondo, orden_desembolso, verificacion_cuenta_destino. Reglas nombradas: uq_cuenta_benef_hash, ck_cuenta_benef_hash_completo, ck_cuenta_benef_verificada, ck_cuenta_benef_verificada_ref, uq_cuenta_benef_principal, ck_cuenta_bancaria_sin_claro, ck_cuenta_bancaria_version_llave, ix_cuenta_benef_por_verificar.",
    "clasificacion": {
     "personales": 2,
     "financieros": 0,
