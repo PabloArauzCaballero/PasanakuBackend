@@ -533,6 +533,63 @@ reglas:
         group(present_over_time(aportaya_transparencia_control_de_cadenas_ultimo_exito_epoch_segundos[6d] offset 26h))
         unless (max(max_over_time(aportaya_transparencia_control_de_cadenas_ultimo_exito_epoch_segundos[26h])) > time() - 26 * 3600))
 
+  - id: ALR-27
+    nombre: saldos_contables_distintos
+    aviso: "El saldo guardado de alguna cuenta contable no da lo mismo que sus movimientos. Es urgente: no cierres el mes."
+    enlace: /sistemas/servicios
+    descripcion: >-
+      El control diario sumo los movimientos de cada cuenta del plan y en alguna no dio el saldo guardado. Los balances que salgan de
+      ese saldo estan mal.
+    cuenta_casos: true
+    severidad: CRITICA
+    responsable_rol: TESORERIA
+    escalamiento_rol: SYSTEMS_ADMIN
+    evento_notificable: OPERACION_SALDOS_DISTINTOS
+    runbook: docs/operacion/alarmas/ALR-27-saldos-contables-distintos.md
+    detector: |
+      SELECT coalesce(sum(cuantos), 0) FROM aportes.fn_ops_control_de_saldos_contables()
+    evidencia: |
+      SELECT cuantos, ultima_corrida FROM aportes.fn_ops_control_de_saldos_contables()
+
+  - id: ALR-28
+    nombre: control_de_saldos_detenido
+    aviso: "El control diario de los saldos contables dejó de correr: si un saldo está mal, no nos enteramos."
+    enlace: /sistemas/servicios
+    descripcion: >-
+      Pasaron mas de 26 horas desde el ultimo control de saldos, que corre una vez por dia a las 04:10 de La Paz, o nunca corrio.
+    severidad: ALTA
+    responsable_rol: SYSTEMS_ADMIN
+    escalamiento_rol: TESORERIA
+    evento_notificable: OPERACION_CONTROL_DE_SALDOS
+    runbook: docs/operacion/alarmas/ALR-28-control-de-saldos-detenido.md
+    # Sin filas nunca corrio: max() da NULL y tambien suena.
+    detector: |
+      SELECT CASE WHEN max(ultima_corrida) >= now() - make_interval(hours => 26) THEN 0 ELSE 1 END
+        FROM aportes.fn_ops_control_de_saldos_contables()
+    evidencia: |
+      SELECT ultima_corrida FROM aportes.fn_ops_control_de_saldos_contables()
+
+  - id: ALR-29
+    nombre: cuentas_de_cobro_sin_comprobar
+    aviso: "Hay personas que no pueden registrar la cuenta donde cobran: no se está pudiendo comprobar que sea suya."
+    enlace: /sistemas/servicios
+    descripcion: >-
+      entregas le pregunta a kyc si la cuenta es de la persona y no recibe respuesta. Avisa enseguida si es por la credencial entre
+      servicios, que no se arregla sola; por cualquier otra causa, si sigue pasando en dos tramos seguidos de 5 minutos.
+    severidad: ALTA
+    responsable_rol: SYSTEMS_ADMIN
+    escalamiento_rol: ADMIN_PLATAFORMA
+    evento_notificable: OPERACION_CUENTAS_SIN_COMPROBAR
+    runbook: docs/operacion/alarmas/ALR-29-cuentas-de-cobro-sin-comprobar.md
+    fuente: prometheus
+    # Restas con `offset`, como en ALR-17: el contador nace con el primer caso y vuelve a cero al reiniciar.
+    detector: |
+      count(
+        (sum((entregas_titularidad_sin_comprobar_total{causa=~"http_401|http_403|sin_credencial"} - entregas_titularidad_sin_comprobar_total{causa=~"http_401|http_403|sin_credencial"} offset 15m) >= 0 or entregas_titularidad_sin_comprobar_total{causa=~"http_401|http_403|sin_credencial"}) > 0)
+        or
+        (sum((entregas_titularidad_sin_comprobar_total{causa!~"http_401|http_403|sin_credencial"} - entregas_titularidad_sin_comprobar_total{causa!~"http_401|http_403|sin_credencial"} offset 5m) >= 0 or entregas_titularidad_sin_comprobar_total{causa!~"http_401|http_403|sin_credencial"}) > 0
+          and sum((entregas_titularidad_sin_comprobar_total{causa!~"http_401|http_403|sin_credencial"} offset 5m - entregas_titularidad_sin_comprobar_total{causa!~"http_401|http_403|sin_credencial"} offset 10m) >= 0 or entregas_titularidad_sin_comprobar_total{causa!~"http_401|http_403|sin_credencial"} offset 5m) > 0))
+
 # El outbox existe en cada esquema de servicio (ADR-027). Se arma una vez, por esquema, para que
 # un servicio nuevo no tenga que acordarse de entrar a la alarma: la lista sale del contrato de plataforma.
 outbox:

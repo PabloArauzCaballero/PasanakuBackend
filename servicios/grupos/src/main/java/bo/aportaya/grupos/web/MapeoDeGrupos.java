@@ -53,12 +53,12 @@ final class MapeoDeGrupos {
             java.util.UUID participanteId,
             bo.aportaya.grupos.web.generado.modelo.EntradaRetiro cuerpo,
             bo.aportaya.grupos.dominio.puertos.HechosDeOtrosServicios.EstadoDePagos pagos,
-            boolean yaCobroSuTurno) {
+            java.time.OffsetDateTime aportesLeidosEn) {
         var moneda = bo.aportaya.plataforma.dominio.Moneda.valueOf(pagos.moneda());
         return new bo.aportaya.grupos.aplicacion.CU65Retirarse.EntradaRetiro(
                 participanteId,
                 cuerpo.getMotivo(),
-                yaCobroSuTurno,
+                aportesLeidosEn,
                 bo.aportaya.plataforma.dominio.Dinero.de(pagos.totalAportado(), moneda),
                 bo.aportaya.plataforma.dominio.Dinero.de(pagos.deudaVigente(), moneda),
                 bo.aportaya.plataforma.dominio.Dinero.de(pagos.porAportar(), moneda));

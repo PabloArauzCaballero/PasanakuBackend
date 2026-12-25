@@ -4323,6 +4323,7 @@ Guardar cada evaluación con `valorEsperado` y `valorObtenido` responde la pregu
 | `fecha_inicio` | DATE | Marca temporal o fecha de inicio en `periodo_contable`. | DATE, obligatoria. | NINGUNA |
 | `fecha_fin` | DATE | Marca temporal o fecha de fin en `periodo_contable`. | DATE, obligatoria. | NINGUNA |
 | `estado` | VARCHAR(10) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(10), obligatoria, índice b-tree. | NINGUNA |
+| `cierre_en_curso` | UUID | Atributo que representa cierre en curso en el modelo de `periodo_contable`. | UUID, opcional. | NINGUNA |
 
 ### `presupuesto`
 
@@ -8510,7 +8511,7 @@ La diferencia con el opt-out del `CanalVinculado` es importante: la supresión e
 
 **Casos de uso que la nombran.** CU-10 Recargar saldo (`solicitarRecarga`, `acreditarRecarga`, `pagarRecargaDePrueba`) · CU-11 Retirar saldo (`solicitarRetiro`, `solicitarRetiroDeSocio`) · CU-12 Transferir saldo entre billeteras (`resolverAlias`, `resolverAliasPorCuerpo`, `acreditarRescate`, `emitirQr`, `leerQr`, `pagarQr`, `transferirSaldo`) · CU-14 Reversar una transacción (`listarReversos`) · CU-19 Reembolsar un pago y atender una disputa (`aprobarReembolso`, `registrarDisputa`, `solicitarReembolso`) · CU-21 Cobrar el aporte del período (`consultarEstadoDelParticipante`, `consultarCuotasDelPeriodo`, `generarObligacionesDelPeriodo`, `consultarRecaudoDelPeriodo`, `consultarAdmisibilidadDePago`) · CU-23 Cubrir un incumplimiento con el fondo · CU-24 Registrar el asiento contable de una operación · CU-26 Ejecutar el aval y subrogar la deuda · CU-28 Emitir la orden de desembolso y ejecutar el intento (`listarDesembolsos`, `consultarEstadoDeLasFirmas`, `anularOrdenDesembolso`) · CU-29 Devolver los aportes del fondo de garantía · CU-31 Devengar y cobrar la comisión · CU-33 Devolver comisión y emitir nota de crédito (`autorizarDevolucionDeComision`, `solicitarDevolucionDeComision`) · CU-35 Cerrar la liquidación mensual de ingresos (`cerrarLiquidacion`) · CU-51 Ejecutar el cierre diario (`consultarRecaudoDiario`, `listarCierresDiarios`) · CU-65 Retirarse de un grupo (`solicitarRetiro`) · CU-67 Disolver el grupo anticipadamente (`consultarRecibidoPorParticipante`, `cerrarDisolucion`, `iniciarDisolucion`, `consultarMasaDelGrupo`) · CU-100 Abrir y cerrar el período contable (`emitirAvisoDePagoSimulado`, `emitirAvisosSimuladosDelGrupo`, `listarPagosSimuladosDelGrupo`, `consultarMiPagoSimulado`, `simularAvisoDeMiPago`, `listarEjerciciosFiscales`, `abrirEjercicioFiscal`, `listarPeriodosDelEjercicio`, `consultarPeriodoVigente`, `cerrarPeriodoContable`, `consultarSaldosDelPeriodo`) · CU-103 Registrar y pagar una factura de proveedor (`listarFacturasDeProveedor`, `registrarFacturaDeProveedor`, `pagarFacturaDeProveedor`) · CU-104 Cobrar una cuenta por cobrar (`listarCuentasPorCobrar`, `abrirCuentaPorCobrar`, `registrarCobro`) · CU-105 Depreciar un activo fijo (`listarActivosFijos`, `depreciarActivo`, `correrDepreciacionDelPeriodo`) · CU-106 Generar el estado financiero del período (`descargarEstadoFinanciero`, `generarEstadoFinanciero`, `validarPlantillaDeAsiento`, `consultarCuentasContables`) · CU-148 Consultar las ventas y la billetera del socio (`listarVentasDelSocio`)
 
-**Sistema.** Vive en el esquema `nucleo_financiero`; la escribe y la lee solo el servicio `nucleo-financiero` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `asiento_contable`, `erp.periodo_contable`, `grupos.grupo`, `identidad.usuario`. La referencian `asiento_contable`, `erp.cobro_cuenta_por_cobrar`, `erp.depreciacion_activo`, `erp.factura_proveedor`, `erp.pago_a_proveedor`, `garantia.castigo_deuda`, `garantia.cobertura_incumplimiento`, `garantia.movimiento_fondo`, `movimiento_contable`, `tarifas.devengo_comision`, `tarifas.liquidacion_ingresos`, `transaccion_billetera`. Reglas nombradas: `ck_asiento_reversa_distinta`, `ck_asiento_reversado_enlazado`, `uq_asiento_contable_reversa_unica`.
+**Sistema.** Vive en el esquema `nucleo_financiero`; la escribe y la lee solo el servicio `nucleo-financiero` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de `asiento_contable`, `erp.periodo_contable`, `grupos.grupo`, `identidad.usuario`. La referencian `asiento_contable`, `erp.cobro_cuenta_por_cobrar`, `erp.depreciacion_activo`, `erp.factura_proveedor`, `erp.pago_a_proveedor`, `garantia.castigo_deuda`, `garantia.cobertura_incumplimiento`, `garantia.movimiento_fondo`, `movimiento_contable`, `tarifas.devengo_comision`, `tarifas.liquidacion_ingresos`, `transaccion_billetera`. Reglas nombradas: `ck_asiento_reversa_distinta`, `ck_asiento_reversado_enlazado`, `uq_asiento_contable_reversa_unica`, `ix_asiento_contable_sin_periodo`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -8658,6 +8659,26 @@ Cuando el ratio baja de 1, el sistema entra en modo restringido de forma automá
 | `monto_acumulado` | DECIMAL(16,2) | Importe monetario correspondiente a acumulado en `consumo_limite`. | DECIMAL(16,2), obligatoria, sensibilidad financiero. | FINANCIERO |
 | `cantidad_acumulada` | INTEGER | Atributo que representa cantidad acumulada en el modelo de `consumo_limite`. | INTEGER, obligatoria. | NINGUNA |
 | `actualizado_en` | TIMESTAMPTZ | Marca temporal UTC de la última modificación aplicada sobre este registro. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+
+### `control_saldo_contable`
+
+**Qué es.** La constancia de cada comparación entre el saldo guardado de las cuentas contables y la suma del mayor: cuándo corrió, cuántas cuentas miró y cuántas no coinciden.
+
+**Para qué sirve.** El saldo de `cuenta_contable` avanza con cada movimiento para no volver a sumar el libro entero. Este control prueba, todos los días, que ese atajo sigue diciendo lo mismo que el mayor. Una diferencia avisa y frena el cierre de mes (R-CTB-22).
+
+**Por qué existe.** Sin constancia no se distingue «todo coincide» de «el control dejó de correr».
+
+**Casos de uso que la nombran.** CU-24 Registrar el asiento contable de una operación
+
+**Sistema.** Vive en el esquema `nucleo_financiero`; la escribe y la lee solo el servicio `nucleo-financiero` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `corrido_en` | TIMESTAMPTZ | Marca temporal o fecha de corrido en `control_saldo_contable`. | TIMESTAMPTZ, obligatoria, índice b-tree. | NINGUNA |
+| `cuentas_revisadas` | INTEGER | Atributo que representa cuentas revisadas en el modelo de `control_saldo_contable`. | INTEGER, obligatoria. | NINGUNA |
+| `cuentas_distintas` | INTEGER | Atributo que representa cuentas distintas en el modelo de `control_saldo_contable`. | INTEGER, obligatoria. | NINGUNA |
+| `detalle` | JSONB | Atributo que representa detalle en el modelo de `control_saldo_contable`. | JSONB, obligatoria. | NINGUNA |
 
 ### `cuenta_billetera`
 
@@ -9387,6 +9408,7 @@ Que la transacción sea una entidad separada de sus movimientos es lo que permit
 | `iniciada_por` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, opcional, referencia a `usuario`. | NINGUNA |
 | `origen_tipo` | VARCHAR(30) | Atributo que representa origen tipo en el modelo de `transaccion_billetera`. | VARCHAR(30), obligatoria. | NINGUNA |
 | `origen_id` | UUID | Identificador de referencia para el concepto de origen en `transaccion_billetera`. | UUID, obligatoria, índice b-tree. | NINGUNA |
+| `orden_inversion_id` | UUID | Identificador de referencia para el concepto de orden inversion en `transaccion_billetera`. | UUID, opcional, índice b-tree. | NINGUNA |
 | `canal` | VARCHAR(15) | Atributo que representa canal en el modelo de `transaccion_billetera`. | VARCHAR(15), obligatoria. | NINGUNA |
 | `ip_origen` | INET | Dirección IP desde la cual se ejecutó la solicitud, registrada para auditoría de seguridad. | INET, opcional. | NINGUNA |
 | `clave_idempotencia` | VARCHAR(100) | Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). | VARCHAR(100), obligatoria. | NINGUNA |

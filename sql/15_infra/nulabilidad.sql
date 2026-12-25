@@ -382,6 +382,7 @@ ALTER TABLE erp.orden_compra ALTER COLUMN aprobada_por DROP NOT NULL;
 ALTER TABLE erp.orden_compra ALTER COLUMN centro_costo_id DROP NOT NULL;
 ALTER TABLE erp.pago_a_proveedor ALTER COLUMN asiento_contable_id DROP NOT NULL;
 ALTER TABLE erp.pago_a_proveedor ALTER COLUMN clave_idempotencia DROP NOT NULL;
+ALTER TABLE erp.periodo_contable ALTER COLUMN cierre_en_curso DROP NOT NULL;
 ALTER TABLE erp.presupuesto ALTER COLUMN aprobado_en DROP NOT NULL;
 ALTER TABLE erp.presupuesto ALTER COLUMN aprobado_por DROP NOT NULL;
 ALTER TABLE erp.tercero_comercial ALTER COLUMN cuenta_contable_id DROP NOT NULL;
@@ -816,6 +817,7 @@ ALTER TABLE nucleo_financiero.transaccion_billetera ALTER COLUMN grupo_id DROP N
 ALTER TABLE nucleo_financiero.transaccion_billetera ALTER COLUMN hash_anterior DROP NOT NULL;
 ALTER TABLE nucleo_financiero.transaccion_billetera ALTER COLUMN iniciada_por DROP NOT NULL;
 ALTER TABLE nucleo_financiero.transaccion_billetera ALTER COLUMN ip_origen DROP NOT NULL;
+ALTER TABLE nucleo_financiero.transaccion_billetera ALTER COLUMN orden_inversion_id DROP NOT NULL;
 ALTER TABLE nucleo_financiero.transaccion_billetera ALTER COLUMN sesion_id DROP NOT NULL;
 ALTER TABLE nucleo_financiero.transferencia_p2p ALTER COLUMN grupo_id DROP NOT NULL;
 ALTER TABLE nucleo_financiero.transferencia_p2p ALTER COLUMN obligacion_id DROP NOT NULL;

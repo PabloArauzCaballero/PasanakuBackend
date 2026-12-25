@@ -92,9 +92,11 @@ public class InstruccionRepositorio {
                 .fetch(this::instruccion);
     }
 
+    /** Las que se le pueden pedir al libro. Un rendimiento (RENDIR) no: espera al aliado, reintentarlo no lo trae. */
     public List<Instruccion> pendientes(DSLContext dsl, int limite) {
         return dsl.selectFrom(t("instruccion_libro"))
                 .where(f("estado", String.class).eq("PENDIENTE"))
+                .and(f("tipo", String.class).ne("RENDIR"))
                 // Las atascadas (muchos intentos) al final: no le sacan el lugar a las que si se pueden resolver.
                 .orderBy(f("intentos", Integer.class), f("creada_en", OffsetDateTime.class), f("id", UUID.class))
                 .limit(limite)
@@ -107,7 +109,17 @@ public class InstruccionRepositorio {
                 t("instruccion_libro"),
                 f("estado", String.class)
                         .eq("PENDIENTE")
+                        .and(f("tipo", String.class).ne("RENDIR"))
                         .and(f("intentos", Integer.class).ge(desdeIntentos)));
+    }
+
+    /** Cuantos rendimientos ya liquidados siguen sin acreditarse porque no consta que el aliado los haya entregado. */
+    public int contarRendimientosSinRecibir(DSLContext dsl) {
+        return dsl.fetchCount(
+                t("instruccion_libro"),
+                f("estado", String.class)
+                        .eq("PENDIENTE")
+                        .and(f("tipo", String.class).eq("RENDIR")));
     }
 
     public boolean aplicada(DSLContext dsl, UUID id, UUID referenciaLibro, OffsetDateTime ahora) {

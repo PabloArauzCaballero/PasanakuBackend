@@ -86,7 +86,7 @@ ESQUEMA = {
 # misma transaccion ACID. Si estas cuatro tablas quedaran en "aportes", el cuadre
 # de la partida doble pasaria a depender de una saga.
 LIBRO_CONTABLE = {
-    "cuenta_contable", "asiento_contable", "movimiento_contable", "cierre_diario",
+    "cuenta_contable", "asiento_contable", "movimiento_contable", "cierre_diario", "control_saldo_contable",
 }
 
 # ADR-029 · catalogo: parametros que TODO servicio LEE para denegar por omision
@@ -557,6 +557,8 @@ APPEND_ONLY = {
     "devolucion_sin_saldo",
     "historial_estado_incumplimiento", "registro_incumplimiento",
     "asiento_contable", "movimiento_contable",
+    # R-CTB-22 · la constancia de cada control: retocarla esconderia una diferencia.
+    "control_saldo_contable",
     "transaccion_billetera", "movimiento_billetera", "movimiento_custodia",
     "saldo_diario_billetera", "devengo_comision", "discrepancia_proveedor",
     # H2.S2.M2 (carril PR2): el jti de la evidencia step-up se consume una sola vez
@@ -646,6 +648,11 @@ PARTICIONADAS = {
 # idempotente, igual que la evolucion del outbox (ADR-027). Solo se AMPLIA: ninguna
 # fila existente queda invalida.
 CK_AMPLIADOS = {
+    # 2026-12-25 · E14 (R-CTB-17): EN_CIERRE, el mes ya no recibe asientos mientras se leen sus totales. Sin esta
+    # entrada la base ya aplicada no lo acepta.
+    "periodo_contable": ["estado"],
+    # 2026-12-25 · ADR-094: RENDIR acredita la ganancia que el aliado entrego. Sin esta entrada la base ya aplicada la rechaza.
+    "instruccion_libro": ["tipo"],
     # 2026-12-25: el usuario confirma con segundo factor cada pago por QR, transferencia y compra: propositos PAGO_QR,
     # TRANSFERENCIA y COMPRA. Los tres valores anteriores siguen valiendo. Sin estas entradas la base ya aplicada los rechaza.
     "desafio_step_up": ["proposito"],

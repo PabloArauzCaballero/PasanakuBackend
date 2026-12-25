@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "erp.periodo_cerrado",
-  "description": "Carga de aportaya.erp.periodo_cerrado. Extraido de: servicios/erp/src/main/java/bo/aportaya/erp/aplicacion/CU100AbrirCerrarPeriodo.java",
+  "description": "Carga de aportaya.erp.periodo_cerrado. Extraido de: servicios/erp/src/main/java/bo/aportaya/erp/aplicacion/SelloDelPeriodo.java",
   "type": "object",
   "properties": {
     "mes": {},

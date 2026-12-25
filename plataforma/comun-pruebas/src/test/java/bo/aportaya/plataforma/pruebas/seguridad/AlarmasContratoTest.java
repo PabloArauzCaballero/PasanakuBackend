@@ -63,7 +63,10 @@ class AlarmasContratoTest {
             "proveedor_contradice",
             "cuenta_de_negocio_sin_avisar",
             "cotizacion_por_vencer",
-            "control_de_cadenas_detenido");
+            "control_de_cadenas_detenido",
+            "saldos_contables_distintos",
+            "control_de_saldos_detenido",
+            "cuentas_de_cobro_sin_comprobar");
     private static final Pattern ESCRITURA =
             Pattern.compile("(?i)\\b(insert|update|delete|drop|alter|truncate|create|grant|revoke|copy)\\b");
     private static final Pattern PARAMETRO = Pattern.compile("(?<![:\\w]):([a-z_]+)\\b");

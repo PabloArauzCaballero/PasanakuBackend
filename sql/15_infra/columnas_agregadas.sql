@@ -61,6 +61,8 @@ ALTER TABLE entregas.turno_del_grupo ADD COLUMN IF NOT EXISTS titular_usuario_id
 COMMENT ON COLUMN entregas.turno_del_grupo.titular_usuario_id IS 'NULL';
 ALTER TABLE entregas.verificacion_cuenta_destino ADD COLUMN IF NOT EXISTS revisa_a_id UUID;
 COMMENT ON COLUMN entregas.verificacion_cuenta_destino.revisa_a_id IS 'FK, UQ, NULL, P-25b la decision RECHAZADA que esta revision vuelve a decidir';
+ALTER TABLE erp.periodo_contable ADD COLUMN IF NOT EXISTS cierre_en_curso UUID;
+COMMENT ON COLUMN erp.periodo_contable.cierre_en_curso IS 'NULL';
 ALTER TABLE garantia.abono_recuperacion ADD COLUMN IF NOT EXISTS clave_idempotencia VARCHAR(100);
 COMMENT ON COLUMN garantia.abono_recuperacion.clave_idempotencia IS 'Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).';
 ALTER TABLE garantia.movimiento_fondo ADD COLUMN IF NOT EXISTS clave_idempotencia VARCHAR(100);
@@ -110,6 +112,8 @@ COMMENT ON COLUMN nucleo_financiero.instrumento_fondeo.socio_comercial_id IS 'NU
 ALTER TABLE nucleo_financiero.retencion_saldo ADD COLUMN IF NOT EXISTS ejecucion_pendiente BOOLEAN DEFAULT FALSE NOT NULL;
 ALTER TABLE nucleo_financiero.retencion_saldo ADD COLUMN IF NOT EXISTS socio_comercial_id UUID;
 COMMENT ON COLUMN nucleo_financiero.retencion_saldo.socio_comercial_id IS 'NULL, IDX, polimorfica';
+ALTER TABLE nucleo_financiero.transaccion_billetera ADD COLUMN IF NOT EXISTS orden_inversion_id UUID;
+COMMENT ON COLUMN nucleo_financiero.transaccion_billetera.orden_inversion_id IS 'NULL, IDX, polimorfica';
 ALTER TABLE organizador.organizador ADD COLUMN IF NOT EXISTS moneda CHAR(3);
 COMMENT ON COLUMN organizador.organizador.moneda IS 'Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).';
 ALTER TABLE publicidad.anunciante ADD COLUMN IF NOT EXISTS usuario_dueno_id UUID;
