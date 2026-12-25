@@ -170,6 +170,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "false cuando la respuesta viene de un reintento con la misma clave"
+        },
+        {
+          "nombre": "estadoPago",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Valores: EN_PROCESO, ACREDITADO, RECHAZADO, REVERSADO",
+          "descripcion": "3.0.0 · Viene siempre; no figura como obligatorio para no romper a los clientes ya generados. EN_PROCESO: falta el debito, no digas que esta pagada. ACREDITADO: pagada. RECHAZADO: no se cobro nada. Los demas son posteriores a un pago que ya valio."
         }
       ]
     },
@@ -182,7 +189,8 @@
         "monto": {},
         "moneda": {}
       },
-      "esNuevo": true
+      "esNuevo": true,
+      "estadoPago": "EN_PROCESO"
     },
     "decisiones": [
       {
@@ -1427,6 +1435,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo vence de la operación"
+        },
+        {
+          "nombre": "pagoEnProceso",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "3.0.0 · Viene siempre (opcional por la misma razon que `estadoPago`). La persona ya mando a pagarla con su saldo y falta el debito: no se puede pagar otra vez. Se lee junto con `estado`: si es false, `estado` ya es el definitivo."
         }
       ]
     },
@@ -1443,7 +1458,8 @@
         "moneda": {}
       },
       "estado": "ANULADO",
-      "vence": "2026-10-20"
+      "vence": "2026-10-20",
+      "pagoEnProceso": true
     },
     "decisiones": [
       {
@@ -1677,6 +1693,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo activo de la operación"
+        },
+        {
+          "nombre": "disponible",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "2.4.0 · si es false, encenderlo se rechaza con AP-CU21-16 y la app no lo ofrece."
         }
       ]
     },
@@ -1685,7 +1708,8 @@
     },
     "payloadRespuesta": {
       "participanteId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "activo": true
+      "activo": true,
+      "disponible": true
     },
     "decisiones": [
       {
@@ -1794,6 +1818,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo activo de la operación"
+        },
+        {
+          "nombre": "disponible",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "2.4.0 · si es false, encenderlo se rechaza con AP-CU21-16 y la app no lo ofrece."
         }
       ]
     },
@@ -1802,7 +1833,8 @@
     },
     "payloadRespuesta": {
       "participanteId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "activo": true
+      "activo": true,
+      "disponible": true
     },
     "decisiones": [
       {
@@ -2129,6 +2161,30 @@
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
+        "codigo": "AP-CU21-17",
+        "http": null,
+        "condicion": "GRUPO_POSTERIOR_A_LA_CLAVE · RESERVADO para la espera tras recuperar la clave; hoy no se emite",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU21-18",
+        "http": null,
+        "condicion": "PAGO_EN_PROCESO · AP-CU21-19 SALDO_COMPROMETIDO: tampoco",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU21-19",
+        "http": null,
+        "condicion": "SALDO_COMPROMETIDO · el saldo no alcanza para esta y para otra que esta en proceso (3.0.0)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU21-16",
+        "http": null,
+        "condicion": "PAGO_AUTOMATICO_NO_DISPONIBLE · todavia no cobra ninguna cuota: no se deja encender (2.4.0)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
         "codigo": "AP-CU21-04",
         "http": null,
         "condicion": "PERIODO_CERRADO · el periodo del grupo ya no admite cobros",
@@ -2149,7 +2205,7 @@
       {
         "codigo": "AP-CU21-07",
         "http": null,
-        "condicion": "NO_VERIFICABLE · grupos no contesta al verificarla: se deniega",
+        "condicion": "NO_VERIFICABLE · AP-CU21-16 PAGO_AUTOMATICO_NO_DISPONIBLE",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
