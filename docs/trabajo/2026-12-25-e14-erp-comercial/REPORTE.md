@@ -1,6 +1,6 @@
 # Reporte — ERP comercial
 
-> **AVANCE: 36 / 47 — 76,6 %.**
+> **AVANCE: 39 / 48 — 81,2 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e14-erp-comercial-20261225`
 - Peldaño de evidencia alcanzado: `TESTED` en los controles de compra del servidor; `DISCOVERED` en el resto
@@ -38,6 +38,9 @@
 | H2.S2.M24 | Una factura gasta sólo del presupuesto de su centro; sin centro, la pantalla dice «Gasto sin asignar» (R-CTB-51) | `CU103CentroDeCostoTest`, rama -h6 d907a8184 | PASS: [centro-y-cobro.txt](./evidencia/centro-y-cobro.txt) |
 | H2.S2.M25 | Quien abre una cuenta por cobrar no registra su cobro; una de antes, sin autor, se reconfirma primero (R-CTB-52) | `CU104SegregacionTest`, recorrido real | PASS: el mismo archivo |
 | H2.S2.M26 | Abrir y cobrar una cuenta informan al libro en la misma transacción, una vez por documento (R-CTB-53). El libro todavía no los asienta: el consumidor es de E15 | `CU104HechoContableTest`, rama -h8 d6dc2e668 | PASS: suites de erp en verde, humo 168/0 |
+| H2.S2.M27 | Un trabajo diario informa lo aprobado, pagado, abierto y cobrado antes; dos corridas, o dos a la vez, informan una vez. Lo anulado no se informa | `CU104PuestaAlDiaTest`, rama -h8 2ea6d17c2 | PASS (rol svc_erp, base real) |
+| H2.S2.M28 | El mismo trabajo cuenta por hecho lo que sigue sin informar o sin asiento, y vuelve a mandar a los 6 días lo que no tuvo respuesta | `CU104PuestaAlDiaTest` | PASS. No cubierto: contra el consumidor real de núcleo; un pago viejo que sólo quedó sumado en la factura, sin fila propia, no se cuenta; una anulación sin contra-asiento tampoco |
+| H2.S3.M13 | «Sin asentar» en facturas, pagos y cuentas por cobrar; en tablet, «Pagada en parte» y «Cobrada en parte» ya no quedan tapadas por las acciones | `visual-gasto-y-cobro.e2e.ts` (red simulada), 3 anchos × 2 temas | PASS: 29 recorridos visuales; 2017 pruebas de pantalla |
 
 ## A medias
 ninguna
