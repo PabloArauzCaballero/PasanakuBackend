@@ -1,6 +1,6 @@
 # Reporte — ERP comercial
 
-> **AVANCE: 71 / 73 — 97,3 %.**
+> **AVANCE: 72 / 74 — 97,3 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e14-erp-comercial-20261225`
 - Peldaño de evidencia alcanzado: `TESTED` en los controles de compra del servidor; `DISCOVERED` en el resto
@@ -72,6 +72,7 @@
 | H2.S3.M18 | Al anular un pago, la pantalla avisa que su comprobante todavía no se puede volver a usar | `visual-anulaciones.e2e.ts`, misma rama 10aa38612 | PASS, capturas miradas |
 | H2.S2.M47 | Un pago cargado con un dato equivocado se vuelve a cargar una vez, enlazado al anulado (R-CTB-57) | `CU210DatoEquivocadoTest`, `visual-dato-equivocado.e2e.ts`, rama `claude/e14-dato-equivocado-20261225` e2a4d11dd | PASS, [salida](./evidencia/saldo-y-dato-equivocado.txt). Falta la revisión de R7 |
 | H2.S2.M48 | `ALR-59`: avisa a los 30 minutos si una compra, un pago o un cobro de la empresa no entró al libro, con su procedimiento | `AlarmaHechosSinAsentarRepositorioTest`, `AlarmasContratoTest`, rama `claude/e14-alarma-hechos-20261225` 56a63aaeb | PASS, [salida](./evidencia/alarma-hechos.txt). Falta la revisión de R7 y R6 |
+| H2.S3.M21 | Las once pantallas del ERP entran a 360 px en claro y oscuro, con sus estados; Períodos ofrece volver a intentar y una factura anulada ya no figura vencida | `visual-erp-360.e2e.ts`, 22. Rama `claude/e14-control-360-20261225` 3fba12321 | PASS con red simulada, capturas miradas, [salida](./evidencia/control-360.txt) |
 | H2.S3.M17 | El archivo de la factura se sube, se guarda con su huella y se descarga, con la cuenta propia del ERP (CU-212, R-CTB-58) | `CU212ArchivoDeFacturaTest`, `ArchivoDeFacturaWebTest`, `visual-archivos-de-factura.e2e.ts` y un almacén real, rama `claude/e14-archivo-de-factura-20261225` 850a772c6 | PASS, [salida](./evidencia/archivo-de-factura.txt). Falta la revisión de R4 |
 
 ## A medias
@@ -104,7 +105,10 @@ Salida literal en [evidencia/lecturas.txt](./evidencia/lecturas.txt).
 
 - La corrección de un pago mal cargado se probó con el rol real de la base y con red simulada en pantalla; no con el libro levantado.
 
+- A 360 px no se miraron los diálogos ni los cajones: tienen sus capturas a 390.
+
 ## Desvíos del plan
+Se agregó H2.S3.M21: lo pidió D1 para TEST. Mirarlo encontró dos defectos, corregidos en la misma rama.
 El borrador se hizo primero en el almacenamiento del navegador; la orquestadora pidió que quedara sólo en memoria y se cambió.
 `:servicios:erp:testBarrido` no se corría: se usaba el de `comun-pruebas`, que no mira el ERP. R5 encontró el rojo. Se partieron los archivos largos y ahora se corre el de todos los módulos.
 El tope de Bs 5.000 no se cargó: nadie tiene todavía el permiso de segunda aprobación y las compras grandes quedarían trabadas. Lo carga quien lo reciba, con la confirmación de otra persona.
@@ -160,7 +164,10 @@ El historial de topes muestra por qué se canceló uno y con qué importe, no el
 - Mientras Contabilidad no defina la cuenta del banco propio, los pagos y los cobros no se asientan y `ALR-59` queda sonando. Es a propósito.
 - `ALR-59` llega a una persona recién cuando entre #1164, que trae el envío de los avisos.
 
+- El título de la barra superior se abrevia a 360 px («Comp…»). Es del armazón común; el título completo está debajo.
+
 ## Decisiones y ambigüedades
+- Quien registró un pago puede pedir su corrección dejando el motivo, nunca confirmarla. Lo decidió la orquestadora de forma provisoria; lo tiene que confirmar el usuario antes de producción.
 - Firma extra en compras: desde Bs 5.000, provisorio. Lo fijó la orquestadora porque el usuario no contestó; a confirmar con el usuario.
 - Al anular un cobro se dice si el dinero nunca entró o si se devolvió, con el número de la devolución. Es el mismo criterio del pago; a confirmar con Contabilidad.
 - El IVA de una compra se guardará como lo diga la factura, sin calcularlo: lo decidieron E1 y la orquestadora (condición 155).
