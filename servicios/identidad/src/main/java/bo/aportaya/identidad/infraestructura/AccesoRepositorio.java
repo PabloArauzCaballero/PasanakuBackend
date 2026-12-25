@@ -139,6 +139,8 @@ public class AccesoRepositorio {
                 .where(FACTOR_MFA.USUARIO_ID.eq(usuarioId))
                 .and(FACTOR_MFA.ACTIVO.isTrue())
                 .and(FACTOR_MFA.CONFIRMADO_EN.isNotNull())
+                // CU-195: un codigo de respaldo acompana al factor, no es el factor de la cuenta.
+                .and(FACTOR_MFA.TIPO.ne("RESPALDO"))
                 .orderBy(FACTOR_MFA.ES_PRINCIPAL.desc())
                 .limit(1)
                 .fetchOptional(FACTOR_MFA.TIPO);
@@ -152,6 +154,18 @@ public class AccesoRepositorio {
                 .and(SOLICITUD_RECUPERACION_ACCESO.ALCANCE.eq("FACTOR"))
                 .and(SOLICITUD_RECUPERACION_ACCESO.ESTADO.eq("COMPLETADA"))
                 .and(SOLICITUD_RECUPERACION_ACCESO.COMPLETADA_EN.ge(desde)));
+    }
+
+    /** Cuando se completo la ultima: desde ahi corre el plazo que se le informa a la persona. */
+    public Optional<OffsetDateTime> ultimaReinscripcionDelFactor(DSLContext dsl, UUID usuarioId) {
+        return dsl.select(SOLICITUD_RECUPERACION_ACCESO.COMPLETADA_EN)
+                .from(SOLICITUD_RECUPERACION_ACCESO)
+                .where(SOLICITUD_RECUPERACION_ACCESO.USUARIO_ID.eq(usuarioId))
+                .and(SOLICITUD_RECUPERACION_ACCESO.ALCANCE.eq("FACTOR"))
+                .and(SOLICITUD_RECUPERACION_ACCESO.ESTADO.eq("COMPLETADA"))
+                .orderBy(SOLICITUD_RECUPERACION_ACCESO.COMPLETADA_EN.desc())
+                .limit(1)
+                .fetchOptional(SOLICITUD_RECUPERACION_ACCESO.COMPLETADA_EN);
     }
 
     public SesionAbierta abrirSesion(

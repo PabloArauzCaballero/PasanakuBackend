@@ -5,6 +5,7 @@ import { Boton } from '@aportaya/ui/boton/boton'
 import { Esqueleto } from '@aportaya/ui/esqueleto/esqueleto'
 import { EstadoDeError } from '@aportaya/ui/estado-de-error/estado-de-error'
 import type { ErrorTraducido } from '../../../nucleo/errores'
+import { CodigosDeRespaldo } from '../compartido/codigos-de-respaldo'
 import { MarcoDeAcceso } from '../compartido/marco-de-acceso'
 import { crearInvitacion, type AlcanceDeInvitacion, type SalidaCompletarInvitacion, type SalidaConsultaInvitacion, type SalidaInicioEnrolamientoTotp } from '../dominio/cuenta'
 import { errorDeCuenta, MENSAJE_TOKEN_INVALIDO, type ErrorDeCuenta } from '../dominio/errores-de-cuenta'
@@ -19,11 +20,12 @@ const TITULOS: Record<Estado, string> = {
   sinRespuesta: 'No pudimos revisar tu invitación',
   lista: 'Listo, ya podés entrar',
 }
-const CEJAS = { ALTA: 'Alta de operador', CLAVE: 'Clave nueva', FACTOR: 'Autenticador nuevo' } as const
+const CEJAS = { ALTA: 'Alta de operador', CLAVE: 'Clave nueva', FACTOR: 'Autenticador nuevo', ENROLAR: 'Primer autenticador' } as const
 const CIERRE = {
   ALTA: 'Tu cuenta quedó activa.',
   CLAVE: 'Tu clave nueva quedó registrada.',
   FACTOR: 'Tu autenticador nuevo quedó activo.',
+  ENROLAR: 'Tu autenticador quedó activo.',
 } as const
 
 /**
@@ -35,7 +37,7 @@ const CIERRE = {
 @Component({
   selector: 'ap-pantalla-de-invitacion',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, Boton, Esqueleto, EstadoDeError, FormularioDeInvitacion, MarcoDeAcceso, RouterLink],
+  imports: [Alerta, Boton, CodigosDeRespaldo, Esqueleto, EstadoDeError, FormularioDeInvitacion, MarcoDeAcceso, RouterLink],
   template: `
     <ap-marco-de-acceso #marco [ceja]="consulta() ? ceja() : 'Invitación'" [titulo]="titulo()" [bajada]="bajada()">
       @switch (estado()) {
@@ -53,7 +55,11 @@ const CIERRE = {
         @case ('lista') {
           <ap-alerta tono="ok">{{ cierre() }}</ap-alerta>
           <p class="aviso">Para entrar usá tu clave y el código de 6 dígitos de tu aplicación de autenticación.</p>
-          <ap-boton variante="primario" icono="flechaDerecha" [ancho]="true" (pulsado)="irAlIngreso()">Ir al ingreso</ap-boton>
+          @if (respaldos().length) {
+            <ap-codigos-de-respaldo [codigos]="respaldos()" textoDeSeguir="Ir al ingreso" (seguir)="irAlIngreso()" />
+          } @else {
+            <ap-boton variante="primario" icono="flechaDerecha" [ancho]="true" (pulsado)="irAlIngreso()">Ir al ingreso</ap-boton>
+          }
         }
       }
     </ap-marco-de-acceso>
@@ -84,6 +90,7 @@ export class PantallaDeInvitacion {
   protected readonly error = signal<ErrorDeCuenta | null>(null)
   protected readonly trazaId = signal<string | undefined>(undefined)
   private readonly hecho = signal<SalidaCompletarInvitacion | null>(null)
+  protected readonly respaldos = computed(() => this.hecho()?.codigosDeRespaldo ?? [])
   protected readonly titulo = computed(() => TITULOS[this.estado()])
   protected readonly ceja = computed(() => CEJAS[(this.consulta()?.alcance ?? 'ALTA') as AlcanceDeInvitacion])
   protected readonly bajada = computed(() => {
@@ -142,6 +149,7 @@ export class PantallaDeInvitacion {
   }
 
   protected irAlIngreso(): void {
+    this.hecho.set(null)
     void this.router.navigateByUrl('/ingreso')
   }
 
