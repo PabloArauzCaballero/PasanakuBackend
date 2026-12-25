@@ -70,6 +70,7 @@ export const MENU: readonly Grupo[] = [
               { ruta: '/operacion/retiros-pendientes', texto: 'Retiros pendientes', icono: 'reloj', requiere: [OPERACION, p('AUDITORIA_LEER')] }] },
           { ruta: '/operacion/entregas', texto: 'Entregas', icono: 'entrega', grupo: [ // Del pozo al pago (CU-22 + CU-28); agrupadas: máx. ocho pestañas.
               { ruta: '/operacion/entregas', texto: 'Entregas automáticas', icono: 'entrega', requiere: [OPERACION, p('ENTREGA_EJECUTAR', 'ENTREGA_AUTORIZAR')] },
+              { ruta: '/operacion/entregas-detenidas', texto: 'Entregas detenidas', icono: 'advertencia', requiere: [OPERACION, p('ENTREGA_EJECUTAR', 'ENTREGA_AUTORIZAR', 'AUDITORIA_LEER')] },
               { ruta: '/operacion/desembolsos', texto: 'Desembolsos', icono: 'entrega', requiere: [OPERACION, p('ENTREGA_EJECUTAR', 'AUDITORIA_LEER')] }] },
           { ruta: '/operacion/reversos', texto: 'Reversos', icono: 'deshacer', requiere: [OPERACION, p('AUDITORIA_LEER')] },
           { ruta: '/operacion/reclamos', texto: 'Reclamos', icono: 'mensaje', requiere: [OPERACION, p('RECLAMO_VER')] },

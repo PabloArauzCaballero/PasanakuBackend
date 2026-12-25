@@ -502,6 +502,7 @@ ALTER TABLE incidente_operativo ADD CONSTRAINT ck_incidente_operativo_origen_com
 | R-BIL-52 | Un grupo que terminó tiene un solo cierre, y lo que queda en su billetera sin dueño figura con su importe | Ninguna plata se queda en un grupo terminado sin que se vea (CU-215) | [[CU-215 Repartir lo que queda al terminar el grupo]] |
 | R-BIL-41 | Un pago confirmado que no se pudo aplicar deja una sola fila por aviso, no se edita y se resuelve una vez; si lo resuelven personas, quien propone no aprueba | Ningún pago sin registro (regla 91.1, 91.3) · R-SEG-04 | [[CU-173 Resolver un pago por QR sin aplicar]] |
 | R-BIL-42 | Una recarga cobrada que no se pudo acreditar deja una sola fila por cobro del banco, no se edita y se resuelve una vez entre dos personas | Ningún pago sin registro (regla 91.1, 91.3) · R-SEG-04 | [[CU-174 Resolver una recarga sin acreditar]] |
+| R-BIL-53 | Un reverso no se deshace, sea de lo que sea; solo podría si su tipo entra a una lista cerrada, hoy vacía | Billetera, libro y servicio dueño no vuelven atrás juntos: la plata cambiaría de lado y lo demás no (CU-14) | [[CU-14 Reversar una transacción]] |
 
 ```sql
 -- R-BIL-01 · partida doble interna (diferido: se valida al COMMIT)
@@ -4237,6 +4238,24 @@ DO $$ BEGIN
   END IF;
 END $$;
 
+-- R-BIL-53 · un reverso no se deshace. Los que ya existan quedan como estan. Un tipo entra a la lista de permitidos recien cuando
+-- una prueba muestra que billetera, libro y servicio dueño vuelven atras juntos; hoy ninguno la tiene y la lista esta vacia.
+CREATE OR REPLACE FUNCTION nucleo_financiero.fn_bil_reverso_queda() RETURNS trigger AS $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM nucleo_financiero.transaccion_billetera t
+              WHERE t.id = NEW.transaccion_original_id AND t.tipo = 'REVERSO') THEN
+    RAISE EXCEPTION 'R-BIL-53: un reverso no se deshace; se registra la operacion de nuevo';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+
+DROP TRIGGER IF EXISTS tg_reverso_de_cuota_queda ON reverso_transaccion;
+DROP FUNCTION IF EXISTS nucleo_financiero.fn_bil_reverso_de_cuota_queda();
+DROP FUNCTION IF EXISTS nucleo_financiero.fn_bil_cuota_de_un_reverso(UUID);
+CREATE TRIGGER tg_reverso_queda
+  BEFORE INSERT OR UPDATE OF transaccion_original_id ON reverso_transaccion
+  FOR EACH ROW EXECUTE FUNCTION nucleo_financiero.fn_bil_reverso_queda();
+
 -- R-BIL-52 · un solo cierre por grupo (CU-215)
 CREATE UNIQUE INDEX IF NOT EXISTS uq_cierre_de_grupo_grupo
   ON cierre_de_grupo (grupo_id);
@@ -5472,6 +5491,28 @@ RETURNS TABLE (cuantos BIGINT, desde TIMESTAMPTZ) AS $$
      AND r.ejecutada_en < now() - make_interval(hours => p_horas)
 $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
 
+-- ALR-41 · personas con la identidad aprobada y la cuenta todavia en revision. Solo cuantas y desde cuando: no dice quienes.
+CREATE OR REPLACE FUNCTION fn_ops_aprobadas_sin_activar(p_minutos INTEGER)
+RETURNS TABLE (cuantas BIGINT, desde TIMESTAMPTZ) AS $$
+  SELECT count(DISTINCT u.id), min(v.resuelta_en)
+    FROM identidad.usuario u
+    JOIN kyc.verificacion_kyc v ON v.usuario_id = u.id
+   WHERE u.estado IN ('INCOMPLETO_KYC', 'PENDIENTE_VERIFICACION')
+     AND v.estado = 'APROBADA' AND v.resuelta_en < now() - make_interval(mins => p_minutos)
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
+-- ALR-05 · correos que salieron en las ultimas 24 horas, por aviso. Solo cuenta: ni a quien ni que decian. Va por funcion porque
+-- `notificacion` tiene politica de fila, y leida directo le llegaria vacia al rol, sin error.
+CREATE OR REPLACE FUNCTION fn_ops_correos_del_dia()
+RETURNS TABLE (aviso TEXT, correos BIGINT) AS $$
+  SELECT coalesce(v.tipo::text, 'SIN_TIPO'), count(*)
+    FROM notificaciones.envio_notificacion e
+    LEFT JOIN notificaciones.notificacion n ON n.id = e.notificacion_id
+    LEFT JOIN notificaciones.evento_notificable v ON v.id = n.evento_id
+   WHERE e.canal = 'CORREO' AND e.enviado_en > now() - interval '24 hours'
+   GROUP BY 1
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
 -- ALR-16 · avisos de seguridad obligatorios (a los superusuarios) de las ultimas 24 horas que no salieron. ENVIADA quiere decir
 -- que el proveedor lo acepto, no que llego.
 CREATE OR REPLACE FUNCTION fn_ops_avisos_de_seguridad_sin_salir(p_minutos INTEGER)
@@ -5498,6 +5539,10 @@ $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SE
 REVOKE ALL ON FUNCTION fn_ops_pedidos_de_dinero_sin_aplicar(INTEGER) FROM PUBLIC;
 REVOKE ALL ON FUNCTION fn_ops_plata_sin_acreditar(INTEGER) FROM PUBLIC;
 REVOKE ALL ON FUNCTION fn_ops_devoluciones_sin_resolver(INTEGER) FROM PUBLIC;
+REVOKE ALL ON FUNCTION fn_ops_aprobadas_sin_activar(INTEGER) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ops_aprobadas_sin_activar(INTEGER) TO rol_alarmas;
+REVOKE ALL ON FUNCTION fn_ops_correos_del_dia() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ops_correos_del_dia() TO rol_alarmas;
 REVOKE ALL ON FUNCTION fn_ops_avisos_de_seguridad_sin_salir(INTEGER) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION fn_ops_avisos_de_seguridad_sin_salir(INTEGER) TO rol_alarmas;
 REVOKE ALL ON FUNCTION fn_ops_compras_a_medio_pedir(INTEGER) FROM PUBLIC;

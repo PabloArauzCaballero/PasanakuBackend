@@ -18,6 +18,7 @@ parametros:
   conciliacion_horas: 36    # horas sin conciliar una cuenta de custodia activa  (sintetico)
   correo_tope: 500          # correos en 24 h: el mismo valor que NOTIFICACIONES_CORREO_TOPE_DIARIO
   correo_aviso: 70          # por ciento del tope con que se avisa (orquestadora, 2026-12-25)
+  activacion_minutos: 15    # minutos entre la verificacion aprobada y la cuenta activa   (sintetico)
   # E6 (2026-12-25) · reglas por metricas. PROVISORIOS como los de arriba: se fijan con trafico real.
   errores_porcentaje: 5     # % de respuestas 5xx de un servicio en 10 min       (provisorio)
   errores_minimo: 20        # pedidos en 10 min para que el % signifique algo    (provisorio)
@@ -78,7 +79,8 @@ reglas:
        WHERE u.saldo_custodia < u.saldo_dinero_electronico
     evidencia: |
       SELECT left(cuenta_custodia_id::text, 8) AS cuenta, fecha, saldo_custodia, saldo_dinero_electronico, diferencia
-        FROM (SELECT DISTINCT ON (cuenta_custodia_id) * FROM nucleo_financiero.conciliacion_custodia
+        FROM (SELECT DISTINCT ON (cuenta_custodia_id) cuenta_custodia_id, fecha, saldo_custodia, saldo_dinero_electronico, diferencia
+                FROM nucleo_financiero.conciliacion_custodia
                ORDER BY cuenta_custodia_id, fecha DESC, ejecutada_en DESC) u
        WHERE u.saldo_custodia < u.saldo_dinero_electronico LIMIT 5
 
@@ -170,16 +172,10 @@ reglas:
     evento_notificable: OPERACION_CORREO_CERCA_DEL_TOPE
     runbook: docs/operacion/alarmas/ALR-05-correo-cerca-del-tope.md
     detector: |
-      SELECT CASE WHEN count(*) * 100 >= :correo_tope * :correo_aviso THEN count(*) ELSE 0 END
-        FROM notificaciones.envio_notificacion
-       WHERE canal = 'CORREO' AND enviado_en > now() - interval '24 hours'
+      SELECT CASE WHEN sum(correos) * 100 >= :correo_tope * :correo_aviso THEN sum(correos) ELSE 0 END
+        FROM aportes.fn_ops_correos_del_dia()
     evidencia: |
-      SELECT v.tipo AS aviso, count(*) AS correos
-        FROM notificaciones.envio_notificacion e
-        JOIN notificaciones.notificacion n ON n.id = e.notificacion_id
-        JOIN notificaciones.evento_notificable v ON v.id = n.evento_id
-       WHERE e.canal = 'CORREO' AND e.enviado_en > now() - interval '24 hours'
-       GROUP BY v.tipo ORDER BY count(*) DESC LIMIT 5
+      SELECT aviso, correos FROM aportes.fn_ops_correos_del_dia() ORDER BY correos DESC LIMIT 5
 
   # ── E6 · por metricas (Prometheus). `detector` es PromQL y devuelve cuantos casos hay; sin resultado es cero.
   - id: ALR-36
@@ -229,8 +225,8 @@ reglas:
     aviso: "Hay un servicio que no da señales: puede estar caído."
     enlace: /sistemas/servicios
     descripcion: >-
-      Un servicio de los que tienen que estar corriendo lleva mas de 10 minutos sin mandar metricas (o nunca mando), o Prometheus
-      no responde. La lista sale de `outbox.esquemas`: no depende de haberlo visto antes, asi que una caida larga no se «resuelve» sola.
+      Un servicio de los que tienen que estar corriendo dejo de mandar metricas hace unos 15 minutos (o nunca mando), o Prometheus
+      no responde. Son 15 y no 10 porque el colector repite 5 minutos el ultimo dato. La lista sale de `outbox.esquemas`: no depende de haberlo visto antes, asi que una caida larga no se «resuelve» sola.
     cuenta_casos: true
     severidad: CRITICA
     reservada: false
@@ -734,6 +730,25 @@ reglas:
     fuente: prueba
     avisos: {vueltas_positivas: 1, de_las_ultimas: 1, vueltas_en_calma: 1, reapertura_minutos: 0, calma_tras_reapertura: 1}
     detector: prueba
+
+  - id: ALR-41
+    nombre: aprobada_sin_activar
+    aviso: "Hay personas con la identidad aprobada que todavía no pueden usar su cuenta. Hay que activarlas."
+    enlace: /sistemas/outbox
+    descripcion: >-
+      Hay personas con la identidad aprobada hace mas de :activacion_minutos minutos y la cuenta todavia en
+      revision: no pueden operar y nadie les dice por que. El aviso de la aprobacion no se aplico.
+    cuenta_casos: true
+    severidad: ALTA
+    reservada: false
+    responsable_rol: ADMIN_PLATAFORMA
+    escalamiento_rol: RESPONSABLE_SEGURIDAD
+    evento_notificable: OPERACION_COLA_DETENIDA
+    runbook: docs/operacion/alarmas/ALR-41-aprobada-sin-activar.md
+    detector: |
+      SELECT cuantas FROM aportes.fn_ops_aprobadas_sin_activar(:activacion_minutos)
+    evidencia: |
+      SELECT cuantas, desde FROM aportes.fn_ops_aprobadas_sin_activar(:activacion_minutos)
 
 # El outbox existe en cada esquema de servicio (ADR-027). Se arma una vez, por esquema, para que
 # un servicio nuevo no tenga que acordarse de entrar a la alarma: la lista sale del contrato de plataforma.

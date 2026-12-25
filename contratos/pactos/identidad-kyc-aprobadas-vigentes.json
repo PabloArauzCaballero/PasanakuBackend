@@ -1,0 +1,57 @@
+{
+  "consumidor": "identidad",
+  "productor": "kyc",
+  "version": 1,
+  "estado": "VIGENTE. Consumidor: KycPorHttp.aprobadasVigentes (identidad), llamado por PuestaAlDiaDeAprobadas. Productor: consultarAprobadasVigentes en kyc.yaml (KycController). Pruebas: AprobadasVigentesPactoContratoTest (identidad, cliente real contra un servidor HTTP del JDK que responde este archivo) y AprobadasVigentesPactoWebTest (kyc, el controlador real devuelve exactamente el ejemplo). NO existe todavia una prueba contra el proceso real de los dos servicios.",
+  "descripcion": "Identidad pone al dia las cuentas que quedaron en revision aunque kyc ya las aprobo. Pregunta quien esta aprobado y vigente HOY, hasta 100 personas por consulta. Vuelve solo quien lo esta; quien no vuelve no se activa. Sin datos de la persona. Si kyc no responde, identidad corta y no activa a nadie a ciegas.",
+  "identidades": {
+    "SERVICIO_IDENTIDAD": "Authorization: Bearer <credencial de servicio de identidad>; cualquier otro rol recibe 403"
+  },
+  "interacciones": [
+    {
+      "id": "una-de-dos",
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/kyc/verificaciones/aprobadas-vigentes",
+        "identidad": "SERVICIO_IDENTIDAD",
+        "cabeceras": ["Authorization", "X-Request-Id"],
+        "ejemplo": { "usuarioIds": ["f1650000-0000-4000-8000-000000000101", "f1650000-0000-4000-8000-000000000102"] }
+      },
+      "respuesta": {
+        "estado": 200,
+        "ejemplo": {
+          "aprobadas": [
+            {
+              "usuarioId": "f1650000-0000-4000-8000-000000000101",
+              "verificacionId": "f1650000-0000-4000-8000-000000000001",
+              "nivelKyc": "COMPLETO",
+              "revisadaPor": "f1650000-0000-4000-8000-000000000201"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "ninguna",
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/kyc/verificaciones/aprobadas-vigentes",
+        "identidad": "SERVICIO_IDENTIDAD",
+        "cabeceras": ["Authorization", "X-Request-Id"],
+        "ejemplo": { "usuarioIds": ["f1650000-0000-4000-8000-000000000102"] }
+      },
+      "respuesta": { "estado": 200, "ejemplo": { "aprobadas": [] } }
+    },
+    {
+      "id": "otra-identidad",
+      "peticion": {
+        "metodo": "POST",
+        "ruta": "/kyc/verificaciones/aprobadas-vigentes",
+        "identidad": "SERVICIO_ORGANIZADOR",
+        "cabeceras": ["Authorization", "X-Request-Id"],
+        "ejemplo": { "usuarioIds": ["f1650000-0000-4000-8000-000000000101"] }
+      },
+      "respuesta": { "estado": 403, "ejemplo": { "codigo": "AP-SEG-01", "mensaje": "No tenes acceso a este recurso." } }
+    }
+  ]
+}

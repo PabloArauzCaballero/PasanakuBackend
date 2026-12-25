@@ -202,7 +202,7 @@ public class CU19ReembolsarPago {
             var obligacion = obligaciones.bloquear(dsl, pago.obligacionId()).orElseThrow();
             if (!pagos.ejecutarReembolso(dsl, reembolsoId, ctx.usuarioId(), ahora)) {
                 // F1.L1.M09 · el reintento de quien ya lo aprobo recibe la misma respuesta, sin volver a mover nada.
-                if (ctx.usuarioId().equals(pagos.ejecutadoPor(dsl, reembolsoId).orElse(null))) {
+                if (CierreDeAportesRepositorio.sigueAprobadoPor(dsl, reembolsoId, ctx.usuarioId())) {
                     return new SalidaEjecucion(reembolsoId, "EJECUTADO", obligacion.id(), obligacion.estado());
                 }
                 PagoReembolsable.exigir(

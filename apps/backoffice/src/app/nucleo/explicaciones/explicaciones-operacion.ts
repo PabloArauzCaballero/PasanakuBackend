@@ -73,6 +73,12 @@ export const moduloOperacionExplicacion: ExplicacionDeModulo = {
       negocio:
         'El momento en que el pozo del turno se le paga a quien le toca cobrar. Ya no hay pasos manuales: el sistema mide el pozo, autoriza y ordena la transferencia interbancaria a la cuenta verificada del beneficiario, y la entrega queda entregada cuando el banco acredita.',
     },
+    '/operacion/entregas-detenidas': {
+      sistemas:
+        'Entregas automáticas que no avanzan solas (CU-22, `listarEntregasDetenidas`). Las FALLIDAS terminaron en un rechazo definitivo y las reabren dos personas distintas (`ENTREGA_EJECUTAR` pide, `ENTREGA_AUTORIZAR` confirma); las ATASCADAS llevan varios intentos y la saga las sigue probando. Reabrir no paga dos veces: la clave es una por período.',
+      negocio:
+        'Los pagos de turno que se trabaron. Acá se ve qué pasó con cada uno y, si hace falta, una persona pide volver a intentarlo y otra lo confirma. Quien ya cobró no cobra de nuevo.',
+    },
     '/operacion/desembolsos': {
       sistemas:
         'Monitorea la cola de órdenes de pago hacia bancos y pasarelas QR (CU-28). Cada desembolso cuenta con un identificador único que impide transferir dos veces aunque la red bancaria sufra timeouts o microcortes.',

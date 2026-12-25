@@ -70,6 +70,7 @@ public class ConsumidorDeTransaccionesReversadasKafka {
                 reverso.transaccionOriginalId(),
                 salida.resultado());
         if (salida.resultado() == CU14RevertirAporte.Resultado.NO_REVERTIBLE
+                || salida.resultado() == CU14RevertirAporte.Resultado.REVERSO_DE_UN_REVERSO
                 || salida.resultado() == CU14RevertirAporte.Resultado.SIN_PAGO_QUE_COINCIDA
                 || salida.resultado() == CU14RevertirAporte.Resultado.OBLIGACION_INEXISTENTE) {
             BITACORA.warn(

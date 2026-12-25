@@ -27,6 +27,25 @@ class ConflictosDeEntregas {
                 .body(ErrorApi.de(e.codigo().valor(), e.getMessage(), Traza.actual()));
     }
 
+    /** AP-CU22-27 · AP-CU22-28 · AP-CU22-29: retomar una entrega fallida (6.2.0). */
+    @ExceptionHandler(bo.aportaya.entregas.aplicacion.RetomarEntregaFallida.NoFallida.class)
+    ResponseEntity<ErrorApi> noFallida(bo.aportaya.entregas.aplicacion.RetomarEntregaFallida.NoFallida e) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(ErrorApi.de(e.codigo().valor(), e.getMessage(), Traza.actual()));
+    }
+
+    @ExceptionHandler(bo.aportaya.entregas.aplicacion.RetomarEntregaFallida.EnConflicto.class)
+    ResponseEntity<ErrorApi> retomaEnConflicto(bo.aportaya.entregas.aplicacion.RetomarEntregaFallida.EnConflicto e) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(ErrorApi.de(e.codigo().valor(), e.getMessage(), Traza.actual()));
+    }
+
+    @ExceptionHandler(bo.aportaya.entregas.aplicacion.RetomarEntregaFallida.MismaPersona.class)
+    ResponseEntity<ErrorApi> mismaPersona(bo.aportaya.entregas.aplicacion.RetomarEntregaFallida.MismaPersona e) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(ErrorApi.de(e.codigo().valor(), e.getMessage(), Traza.actual()));
+    }
+
     /** AP-CU22-19 · B-34: quien consulta su cobro no integra el grupo. */
     @ExceptionHandler(bo.aportaya.entregas.aplicacion.ConsultarMiCobro.NoEsIntegrante.class)
     ResponseEntity<ErrorApi> noEsIntegrante(bo.aportaya.entregas.aplicacion.ConsultarMiCobro.NoEsIntegrante e) {

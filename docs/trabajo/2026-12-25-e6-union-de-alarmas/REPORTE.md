@@ -1,4 +1,4 @@
-> **AVANCE: 11 / 11 — 100 %.**
+> **AVANCE: 12 / 12 — 100 %.**
 
 # Reporte — La cadena de alarmas, en una sola unión sobre el tramo 2B
 
@@ -19,6 +19,7 @@
 | H1.S2.M5 | Evaluador; ALR-33 y ALR-34 siguen apagadas | `python3 -m unittest` | PASS, 53 |
 | H1.S2.M6 | Contratos y barrido | `contractTest`, `testBarrido` | PASS |
 | H1.S2.M7 | Queda escrito que ALR-12 no vigila hasta #1032 | [guía](../../operacion/alarmas/ALR-12-libro-contable-apagado.md) | PASS |
+| H1.S2.M8 | Las 36 consultas de las alarmas andan entrando como `rol_alarmas` | `python3 despliegue/alertas/probar_con_el_rol.py` | PASS |
 
 ## A medias
 Ninguna.
@@ -32,6 +33,11 @@ Ninguna de este plan. Fuera de él: encender ALR-33 y ALR-34 (R1 revisa el cálc
 **Lo que la unión encontró.** El control diario de saldos contables (ALR-27) llamaba a su función sin decir en qué esquema vive. La prueba pasaba porque veía todos los
 esquemas; el 2B hizo que cada prueba vea solo los de su rol, y ahí falló. Desplegado habría fallado todos los días. Se corrigió nombrando el esquema, y no hay
 otra llamada igual en el código de los servicios.
+
+**Lo que encontró R3 (P1).** ALR-05 llegó del 2B leyendo una tabla que `rol_alarmas` no puede leer. Desplegado, esa regla no vigilaba nunca y además ninguna vuelta
+terminaba completa: el contenedor quedaba «no sano» y ALR-44 sonaba en falso. Nuestras pruebas entraban como el dueño de la base. Ahora ALR-05 lee una función que solo
+cuenta correos, y una prueba nueva entra con el rol real, corre todas las consultas y las compara con las del dueño. Corre en el CI.
+[Antes y después](./evidencia/consultas-con-el-rol-real.txt).
 
 **Seguridad (90.6), dinero (91.6) y entre servicios (98.8).** Los controles y sus pruebas son los de cada PR y corrieron de nuevo dentro de las suites de arriba.
 Lo único nuevo en código de producción es el nombre del esquema: ni mueve plata ni cambia permisos.

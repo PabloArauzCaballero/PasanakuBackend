@@ -181,6 +181,7 @@ public class CU14ReversarTransaccion {
         if (reversos.yaFueReversada(dsl, original.id())) {
             throw noSeReversa("Esa transaccion ya fue reversada.");
         }
+        ReversoDeUnReverso.exigirQueNoLoSea(dsl, reversos, original);
         return original;
     }
 
