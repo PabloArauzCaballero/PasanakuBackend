@@ -34,7 +34,7 @@ final class DespachoDeSocios {
             BanderaDeRetirosDeSocio bandera) {
         return new RetirosConProveedor(
                 transaccional(new CU11InstruirRetiro(
-                        new Datos(BaseDeSocios.dsl), new OrdenRetiroRepositorio(), frenos, new LiberarRetiros(new Datos(BaseDeSocios.dsl), BaseDeSocios.transaccion.getTransactionManager(), new RetirosPendientesRepositorio(), bandera, (negocio, persona) -> Vinculo.NO_SE_SABE), Reloj.delSistema())),
+                        new Datos(BaseDeSocios.dsl), new OrdenRetiroRepositorio(), frenos, new LiberarRetiros(new Datos(BaseDeSocios.dsl), BaseDeSocios.transaccion.getTransactionManager(), new RetirosPendientesRepositorio(), bandera, (negocio, persona) -> Vinculo.NO_SE_SABE, null), Reloj.delSistema())),
                 transaccional(retiros),
                 banco,
                 null,

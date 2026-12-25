@@ -131,7 +131,8 @@ final class FlujosDePrueba {
                                                 false),
                                         (negocio, persona) -> {
                                             throw new IllegalStateException("el retiro de una persona no se libera");
-                                        }),
+                                        },
+                                        null),
                                 Reloj.delSistema()),
                         manager),
                 TransaccionalDePrueba.conTransaccion(BaseDeBilletera.retiroCU, manager),

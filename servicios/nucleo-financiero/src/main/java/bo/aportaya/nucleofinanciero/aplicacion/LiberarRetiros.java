@@ -11,6 +11,8 @@ import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.ServicioNoDisponible;
+import bo.aportaya.plataforma.mensajeria.EventoDominio;
+import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -43,30 +45,42 @@ public class LiberarRetiros {
     private final RetirosPendientesRepositorio retiros;
     private final BanderaDeRetirosDeSocio negocios;
     private final VinculosDelNegocio vinculos;
+    private final Outbox outbox;
 
     public LiberarRetiros(
             Datos datos,
             PlatformTransactionManager transacciones,
             RetirosPendientesRepositorio retiros,
             BanderaDeRetirosDeSocio negocios,
-            VinculosDelNegocio vinculos) {
+            VinculosDelNegocio vinculos,
+            Outbox outbox) {
         this.datos = datos;
         this.transaccion = new TransactionTemplate(transacciones);
         this.retiros = retiros;
         this.negocios = negocios;
         this.vinculos = vinculos;
+        this.outbox = outbox;
     }
 
-    /** La primera firma. @return cuantos quedaron propuestos ahora; los que ya lo estaban no cuentan. */
-    public int proponer(List<UUID> ordenes, ContextoSesion ctx) {
+    /**
+     * La primera firma.
+     *
+     * @param sinParte declara no tener parte en esos negocios. {@code publicidad} no conoce a todos los que la tienen: la
+     *     declaracion cubre lo que ella no sabe, y queda registrada con la firma.
+     * @return cuantos quedaron propuestos ahora; los que ya lo estaban no cuentan.
+     */
+    public int proponer(List<UUID> ordenes, boolean sinParte, ContextoSesion ctx) {
+        exigirDeclaracion(sinParte);
         exigirAjena(ctx.usuarioId(), leer(ordenes, ctx));
         return bloqueados(ordenes, ctx, (dsl, filas) -> {
             int nuevos = 0;
             for (Firmado f : filas) {
                 exigirQueNoLoPidio(f, ctx);
-                nuevos += f.retiro().liberacionPropuesta()
-                        ? 0
-                        : retiros.proponer(dsl, f.retiro().ordenId(), ctx.usuarioId());
+                if (!f.retiro().liberacionPropuesta()
+                        && retiros.proponer(dsl, f.retiro().ordenId(), ctx.usuarioId()) == 1) {
+                    anotar(dsl, f, "PROPUESTA", ctx);
+                    nuevos++;
+                }
             }
             return nuevos;
         });
@@ -77,7 +91,8 @@ public class LiberarRetiros {
      *
      * @return cuantos quedaron liberados ahora.
      */
-    public int autorizar(List<UUID> ordenes, ContextoSesion ctx) {
+    public int autorizar(List<UUID> ordenes, boolean sinParte, ContextoSesion ctx) {
+        exigirDeclaracion(sinParte);
         var antes = leer(ordenes, ctx);
         exigirAjena(ctx.usuarioId(), antes);
         exigirQueQuienPropusoSigaAjena(antes, ctx);
@@ -96,9 +111,11 @@ public class LiberarRetiros {
                     throw new ErrorDeNegocio(OTRA_PERSONA, "La segunda firma tiene que ser de otra persona.");
                 }
                 exigirQueNoLoPidio(f, ctx);
-                nuevos += f.retiro().liberado()
-                        ? 0
-                        : retiros.liberar(dsl, f.retiro().ordenId(), ctx.usuarioId());
+                if (!f.retiro().liberado()
+                        && retiros.liberar(dsl, f.retiro().ordenId(), ctx.usuarioId()) == 1) {
+                    anotar(dsl, f, "LIBERACION", ctx);
+                    nuevos++;
+                }
             }
             return nuevos;
         });
@@ -162,6 +179,24 @@ public class LiberarRetiros {
                     REINTENTAR_EN_SEGUNDOS);
         }
         return vinculo == Vinculo.PARTE;
+    }
+
+    private static void exigirDeclaracion(boolean sinParte) {
+        if (!sinParte) {
+            throw new ErrorDeNegocio(OTRA_PERSONA, "Para firmar hay que declarar que no tenes parte en esos negocios.");
+        }
+    }
+
+    /** La firma y su declaracion, en la misma transaccion. Sin importe ni negocio: la orden los identifica. */
+    private void anotar(DSLContext dsl, Firmado f, String firma, ContextoSesion ctx) {
+        outbox.emitir(
+                dsl,
+                new EventoDominio(
+                        "nucleo_financiero.liberacion_firmada",
+                        "orden_retiro",
+                        f.retiro().ordenId(),
+                        Map.of("firma", firma, "firmadaPor", ctx.usuarioId().toString(), "declaraSinParte", "true"),
+                        UUID.fromString(ctx.traza().id())));
     }
 
     private static void exigirQueNoLoPidio(Firmado f, ContextoSesion ctx) {
