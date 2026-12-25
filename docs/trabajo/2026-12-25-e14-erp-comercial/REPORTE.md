@@ -1,6 +1,6 @@
 # Reporte — ERP comercial
 
-> **AVANCE: 60 / 63 — 95,2 %.**
+> **AVANCE: 62 / 65 — 95,4 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e14-erp-comercial-20261225`
 - Peldaño de evidencia alcanzado: `TESTED` en los controles de compra del servidor; `DISCOVERED` en el resto
@@ -62,6 +62,8 @@
 | H2.S2.M41 | Al ir a cerrar el mes se ven las compras que esperan la firma, y el mes cierra igual | `CU103SegundaAprobacionTest` | PASS, [evidencia/firma-extra.txt](./evidencia/firma-extra.txt) |
 | H2.S2.M42 | Un documento de proveedor sin letras ni números se rechaza | `CU102ProveedoresTest`, c57f09da0 | PASS, [evidencia/firma-extra.txt](./evidencia/firma-extra.txt) |
 | H2.S3.M16 | La pantalla pide la firma, avisa, dice si no hay tope y deja cambiarlo entre dos | `compra-grande.spec`, `visual-compra-grande` | PASS con red simulada, [evidencia/firma-extra.txt](./evidencia/firma-extra.txt) |
+| H2.S2.M43 | El último tope confirmado cancela el programado; las dos personas lo ven antes | `CU211TopeDeCompraTest`, 296fdb6a7 | PASS, [evidencia/firma-extra.txt](./evidencia/firma-extra.txt) |
+| H2.S2.M44 | La liquidación de publicidad, unida con #998 | rama `claude/e14-liquidacion-publicidad-20261225` 1718fdb43, con su propio reporte y evidencia | PASS |
 
 ## A medias
 ninguna
@@ -133,7 +135,7 @@ La rama `-h3` sola falla en `h17-pago-a-proveedor`, que espera la opción de efe
 
 La punta única (a84b32761) necesita #1018: sin su lista de rutas, `verificar_dinero_del_erp.py` falla. F1 pidió sumarla en la unión final.
 
-Si se confirma un tope futuro y después otro desde hoy, el futuro vuelve a regir en su día (P2 de R6). La pantalla lo avisa; si debe ganar la última decisión lo define la orquestadora.
+El historial de topes muestra por qué se canceló uno y con qué importe, no el nombre de quien lo hizo: queda guardado en la base.
 
 - Una factura gasta sólo en su centro desde -h6; Contabilidad todavía tiene que confirmar esa decisión de la orquestadora. Las ya cargadas conservan lo que sumaron.
 - Al unir -h6 con #998, `AP-CU104-05` pasa a `AP-CU104-07`: esos dos números ya los usa la rama de publicidad.

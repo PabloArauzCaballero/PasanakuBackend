@@ -56,6 +56,8 @@ Las entregas 2 a 7 se descomponen en microtareas al aprobarse la propuesta; se a
 | H2.S2.M40 | Avisar a quien aprueba si el mismo proveedor suma el tope en 7 días corridos | Dos facturas de Bs 3.000 → aviso, sin bloquear | prueba dirigida → verde | HECHO |
 | H2.S2.M41 | Listar antes del cierre las facturas del mes que esperan la segunda firma, sin bloquearlo | Una factura esperando → se ve al ir a cerrar, y el mes cierra igual | prueba dirigida → verde | HECHO |
 | H2.S2.M42 | Rechazar un documento de proveedor sin letras ni números (P2 de R6) | «---» o «000» → `AP-CU102-09`, en el servicio y en la base | prueba dirigida → verde | HECHO |
+| H2.S2.M43 | El último tope confirmado cancela el programado (decisión de la orquestadora) | El programado no vuelve en su día, queda en el historial, y si cambió desde que se propuso no se confirma | `CU211TopeDeCompraTest` → verde | HECHO |
+| H2.S2.M44 | Unir la liquidación de publicidad con #998 (condición 104) | Suites y controles de la unión en verde | plan propio, `2026-12-25-e14-liquidacion-publicidad` | HECHO |
 | H2.S3.M16 | La pantalla pide la firma extra, avisa de la compra partida, dice si no hay tope y deja cambiarlo entre dos | Los cuatro estados, 3 anchos × 2 temas | prueba de la pantalla y visual → verde | HECHO |
 | H2.S2.M13 | Cerrar el mes en tres pasos: dejar de recibir asientos, leer los totales y sellarlos | Asiento durante el cierre → rechazado, y lo sellado coincide con el libro | `--tests '*CU100*'` → verde | HECHO |
 | H2.S2.M14 | Aceptar compras solo en bolivianos y con dos decimales, hasta tener tipo de cambio | Orden o factura en USD, o con tres decimales → 422 | mismo comando → verde | HECHO |

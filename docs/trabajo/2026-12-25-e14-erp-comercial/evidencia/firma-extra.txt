@@ -44,3 +44,8 @@ Punta única a84b32761: gradlew testBarrido (todos los módulos) -> BUILD SUCCES
 Segunda aprobación c57f09da0: testBarrido de todos, check y suites del ERP -> BUILD SUCCESSFUL
   yarn ng test -> 2077 passed; portal-socios 153 passed; visual-compra-grande -> 6 passed, capturas miradas
   Sin correr: apps/movil y diseno_flutter, porque acá no hay Flutter. No se tocaron.
+
+Commit 296fdb6a7 (el último tope confirmado cancela el programado):
+testBarrido de todos, check y suites del ERP -> BUILD SUCCESSFUL · humo OK=175 FALLA=0 · esquema dos veces rc=0
+yarn ng test -> 2080 passed · visual-compra-grande -> 6 passed, capturas miradas
+Único control en rojo: verificar_dinero_del_erp.py, hasta unir #1018
