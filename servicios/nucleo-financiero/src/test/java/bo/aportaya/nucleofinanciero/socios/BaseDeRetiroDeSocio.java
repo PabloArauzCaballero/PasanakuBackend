@@ -115,6 +115,7 @@ abstract class BaseDeRetiroDeSocio extends BaseDeSocios {
                 new AccesoDeSocio(representacion),
                 new CuentaBilleteraRepositorio(),
                 new BilleteraDeSocioRepositorio(),
+                new CuentaDelNegocioRepositorio(),
                 new BanderaDeRetirosDeSocio(true),
                 Reloj.delSistema());
         cuentaCU = new CU149CuentaDelNegocioDeSocio(

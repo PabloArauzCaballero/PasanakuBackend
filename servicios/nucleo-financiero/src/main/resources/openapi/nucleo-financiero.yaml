@@ -57,9 +57,14 @@ info:
 
 
     3.5.0 (2026-12-25) · LO QUE QUEDA AL TERMINAR UN GRUPO (CU-215), aditivo. Reversar un aporte ya devuelto en ese cierre, o ese pago,
-    se rechaza con AP-CU14-11. `listarMisRepartos`: lo que la persona va a recibir
+    se rechaza con AP-CU14-01. `listarMisRepartos`: lo que la persona va a recibir
     o recibio de un grupo que termino. `listarRepartosPorRevisar`: lo que no se pudo pagar, para Tesoreria, con su motivo y rastro
     de lectura. Ninguna operacion existente cambia. De 3.2.0 a 3.4.0 son de otros trabajos en curso.
+
+
+    3.1.1 (2026-12-25) · CORRECCION. `SalidaRetiro.estado` suma EN_PROCESO y REVERSADA: repetir con la misma clave un retiro que
+    ya habia avanzado respondia 500, y ahora devuelve su recibo. `BilleteraDeSocio.cuentaBancaria`, prometida desde 1.10.0,
+    llega completa a quien tiene el rol ADMIN en el socio; antes llegaba siempre nula y el portal no dejaba retirar.
 
 
     3.1.0 (2026-12-25) · EL RESCATE DE UNA INVERSION SALE DE SU PROPIO CAPITAL (R-BIL-39, ADR-094). `acreditarRescate` recibe
@@ -1125,7 +1130,7 @@ paths:
           # AP-CU14-01 TRANSACCION_NO_REVERSABLE · AP-CU14-02 FALTA_AUTORIZACION (misma persona)
           # AP-CU14-03 SALDO_INSUFICIENTE_PARA_REVERSO · AP-CU14-05 SOLICITUD_NO_PENDIENTE
           # AP-CU14-06 CONTRA_ASIENTO_NO_INVERSO (el asiento ya tiene un contra-asiento que no es su inverso exacto)
-          # AP-CU14-11 APORTE_YA_REPARTIDO (R-BIL-51: esa plata ya se repartio al terminar el grupo)
+          # AP-CU14-01 tambien si esa plata ya se repartio al terminar el grupo (R-BIL-51)
           # AP-CU14-07 INVERSION_YA_RESCATADA (R-BIL-39: devolverla dos veces saldria del capital de otra persona)
         '401':
           $ref: '#/components/responses/NoAutenticado'
@@ -2328,7 +2333,7 @@ components:
       required: [ordenRetiroId, estado, costoRetiro, montoNeto, retencionId]
       properties:
         ordenRetiroId: { type: string, format: uuid }
-        estado:        { type: string, enum: [PENDIENTE, AUTORIZADA, PAGADA, RECHAZADA] }
+        estado:        { type: string, enum: [PENDIENTE, AUTORIZADA, EN_PROCESO, PAGADA, RECHAZADA, REVERSADA] }
         costoRetiro:   { $ref: '#/components/schemas/Dinero' }
         montoNeto:     { $ref: '#/components/schemas/Dinero' }
         retencionId:   { type: string, format: uuid }
@@ -3138,7 +3143,9 @@ components:
         porLiberar: { $ref: '#/components/schemas/Dinero' }
         enRetiro: { $ref: '#/components/schemas/Dinero' }
         retirosHabilitados: { type: boolean, description: La bandera del entorno (D4); el portal oculta el boton si es false }
-        cuentaBancaria: { oneOf: [ { $ref: '#/components/schemas/CuentaBancariaDeSocio' }, { type: 'null' } ] }
+        cuentaBancaria:
+          description: Donde se paga el retiro. Nula si no hay ninguna, o si quien consulta no es ADMIN del socio.
+          oneOf: [ { $ref: '#/components/schemas/CuentaBancariaDeSocio' }, { type: 'null' } ]
         calculadoEn: { type: string, format: date-time }
     MovimientoDeSocio:
       type: object

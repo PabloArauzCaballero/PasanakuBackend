@@ -55381,7 +55381,7 @@
           "nombre": "estado",
           "tipo": "string",
           "requerido": true,
-          "validacion": "@NotNull / Requerido; Valores: PENDIENTE, AUTORIZADA, PAGADA, RECHAZADA",
+          "validacion": "@NotNull / Requerido; Valores: PENDIENTE, AUTORIZADA, EN_PROCESO, PAGADA",
           "descripcion": "Campo estado de la operación"
         },
         {
@@ -60540,7 +60540,7 @@
           "tipo": "string",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "Campo cuentaBancaria de la operación"
+          "descripcion": "Donde se paga el retiro. Nula si no hay ninguna, o si quien consulta no es ADMIN del socio."
         },
         {
           "nombre": "calculadoEn",
@@ -68145,7 +68145,7 @@
     "modulo": "publicidad",
     "cu": null,
     "proposito": "Anunciantes con su cuenta publicitaria, del mas nuevo al mas viejo",
-    "explicacionNegocio": "Para la pantalla publicidad/anunciantes. Cursor (creadoEn, id) descendente. Trae la razon social de facturacion (dato comercial que la pantalla necesita) y la cuenta publicitaria con su limite; no trae datos personales del organizador ni del socio. Exige PUBLICIDAD_ANUNCIANTES.",
+    "explicacionNegocio": "Para la pantalla publicidad/anunciantes. Cursor (creadoEn, id) descendente. Trae la razon social de facturacion (dato comercial que la pantalla necesita) y la cuenta publicitaria con su limite; no trae datos personales del organizador ni del socio. Exige PUBLICIDAD_ANUNCIANTES o PUBLICIDAD_ADMINISTRAR.",
     "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `listarAnunciantes`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -68467,7 +68467,7 @@
     "modulo": "publicidad",
     "cu": null,
     "proposito": "Campanas, la que empieza antes primero",
-    "explicacionNegocio": "Cola de aprobacion de publicidad/campanas. Sin estados devuelve EN_REVISION. Cursor (fechaInicio, id). Importes como Dinero con su moneda. Exige PUBLICIDAD_APROBAR_CAMPANA: es la vista de Operaciones, no la del anunciante.",
+    "explicacionNegocio": "Cola de aprobacion de publicidad/campanas. Sin estados devuelve EN_REVISION. Cursor (fechaInicio, id). Importes como Dinero con su moneda. Exige PUBLICIDAD_APROBAR_CAMPANA, o PUBLICIDAD_ANUNCIANTES o PUBLICIDAD_ADMINISTRAR para que quien las crea desde backoffice las siga: es la vista de Operaciones, no la del anunciante.",
     "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `listarCampanas`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -68600,7 +68600,7 @@
     "modulo": "publicidad",
     "cu": "CU-111",
     "proposito": "CU-111 · Crea la campana con sus conjuntos y la manda a revision",
-    "explicacionNegocio": "Exige PUBLICIDAD_CAMPANA_GESTIONAR para el anunciante autenticado (el mismo permiso que declara el codigo).",
+    "explicacionNegocio": "Exige PUBLICIDAD_CAMPANA_GESTIONAR para el anunciante autenticado, sobre sus cuentas, o PUBLICIDAD_ANUNCIANTES o PUBLICIDAD_ADMINISTRAR desde backoffice.",
     "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `crearCampana`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -69185,7 +69185,7 @@
     "modulo": "publicidad",
     "cu": "CU-112",
     "proposito": "CU-112 · El anunciante sube una pieza, que nace PENDIENTE",
-    "explicacionNegocio": "Exige PUBLICIDAD_ANUNCIANTES para el anunciante autenticado.",
+    "explicacionNegocio": "Exige PUBLICIDAD_ANUNCIANTES o PUBLICIDAD_ADMINISTRAR desde backoffice, o PUBLICIDAD_CAMPANA_GESTIONAR para el anunciante autenticado.",
     "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `subirPiezaCreativa`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -70053,7 +70053,7 @@
     "modulo": "publicidad",
     "cu": "CU-114",
     "proposito": "CU-114 · Lo consumido en un mes, sin emitir nada",
-    "explicacionNegocio": "Exige PUBLICIDAD_ANUNCIANTES. Sin efecto, asi que no exige clave: es lo que mira Contabilidad antes de correr la liquidacion.",
+    "explicacionNegocio": "Exige PUBLICIDAD_ANUNCIANTES, PUBLICIDAD_ADMINISTRAR o PUBLICIDAD_CAMPANA_GESTIONAR. Sin efecto, asi que no exige clave: es lo que mira Contabilidad antes de correr la liquidacion.",
     "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `consumoDelPeriodo`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "ALTO",

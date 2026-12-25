@@ -258,8 +258,8 @@ desarrollo, con los mismos parámetros que usa identidad (`m=65536, t=3, p=4`).
 
 | Cuenta | Correo | Rol | Para qué |
 | --- | --- | --- | --- |
-| `USR000090` | `a2020115468@estudiantes.upsa.edu.bo` | `PARTICIPANTE` | Entrar a la app móvil |
-| `USR000091` | `pabliarca@gmail.com` | `ADMIN_PLATAFORMA` | Entrar al backoffice |
+| `USR000090` | `participante.dev@example.com` | `PARTICIPANTE` | Entrar a la app móvil |
+| `USR000091` | `operador.dev@example.com` | `ADMIN_PLATAFORMA` | Entrar al backoffice |
 
 Las dos traen canal `CORREO` verificado y canal `IN_APP`, que son los dos canales
 por defecto del proyecto ([[ADR-035 Canales por defecto]]), y `USR000090` trae un

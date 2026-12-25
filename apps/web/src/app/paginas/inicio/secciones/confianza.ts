@@ -64,14 +64,14 @@ import { NombreDeTrazo } from '../../../layout/trazos'
 export class Confianza {
   protected readonly procedimiento = ['Aviso y plazo', 'Descargo', 'Decisión motivada', 'Apelación']
   protected readonly casos = [
-    { insignia: 'Mora', tono: 'aviso', titulo: 'Primero el recordatorio', texto: 'Antes de declarar nada, el sistema avisa y da plazo. Los días son hábiles y se calculan una sola vez, al inicio: no se recalculan para que te queden peor.' },
+    { insignia: 'Mora', tono: 'aviso', titulo: 'Primero el recordatorio', texto: 'Antes de declarar nada, el sistema avisa y da plazo. El plazo se calcula una sola vez, cuando te notifican: nadie te lo puede acortar después.' },
     { insignia: 'Descargo', tono: 'neutral', titulo: 'Tu versión cuenta', texto: 'Un incumplimiento es un expediente, no una banderita roja: causal escrita, notificación probada, descargo con evidencia y decisión motivada. Y una apelación, resuelta por otra persona.' },
-    { insignia: 'Reputación', tono: 'ok', titulo: 'Un historial que se explica', texto: 'Tu puntaje se calcula con criterios publicados y se puede reproducir. Si mejorás, sube; si prescribe, deja de pesar. Nada de castigos por pronóstico.' },
+    { insignia: 'Reputación', tono: 'ok', titulo: 'Un historial que se explica', texto: 'Ves tu puntaje y qué factores lo explican. Tu número lo ves solo vos: el grupo ve el orden, no la nota de cada uno.' },
   ]
   protected readonly seguridad: { icono: NombreDeTrazo; titulo: string; texto: string }[] = [
-    { icono: 'escudoCheck', titulo: 'Doble factor', texto: 'Segundo factor y dispositivo de confianza para entrar y para cada operación sensible. El PIN nunca se guarda en claro.' },
+    { icono: 'escudoCheck', titulo: 'Confirmación con código', texto: 'Para retirar tu plata te pedimos un código, además de tu clave. La clave nunca se guarda en claro.' },
     { icono: 'candadoPunto', titulo: 'Cada dato, su dueño', texto: 'La base decide qué puede ver cada sesión. Si un permiso falla, la consulta no devuelve de más: no devuelve nada.' },
     { icono: 'documento', titulo: 'Contra la norma', texto: 'Diseñado contra el reglamento de ASFI, el instructivo de la UIF, la normativa del BCB y la facturación del SIN, requisito por requisito.' },
-    { icono: 'reloj', titulo: 'Respaldos probados', texto: 'Respaldo cifrado con recuperación a un punto en el tiempo, y ensayo de restauración: un backup que nunca se restauró no es un backup.' },
+    { icono: 'reloj', titulo: 'Nada se borra', texto: 'Un movimiento mal hecho se corrige con otro que lo compensa, y los dos quedan a la vista.' },
   ]
 }
