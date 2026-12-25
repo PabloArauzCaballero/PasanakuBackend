@@ -1,12 +1,14 @@
 /// Los textos de recuperar la clave (CU-09 §4-§5). El pedido nunca afirma que la cuenta
 /// existe ni que el correo salió: el servidor tampoco lo dice.
 abstract final class TextosDeClaveOlvidada {
-  static const cabecera = 'Recuperar mi clave';
+  static const cabecera = 'Recuperar el acceso';
 
   static const quienTitulo = 'Te mandamos un código';
   static const quienExplicacion =
       'Decinos con qué celular o correo abriste tu cuenta. El código llega al '
       'correo que confirmaste al abrirla.';
+  static const usarCorreo = 'Usar mi correo';
+  static const usarCelular = 'Usar mi celular';
   static const pedirCodigo = 'Pedir el código';
   static const pidiendo = 'Pidiendo el código…';
   static const quienBloqueo = 'Completá tu celular o tu correo.';
@@ -20,7 +22,6 @@ abstract final class TextosDeClaveOlvidada {
   static const codigoEjemplo = '12345678';
   static const claveNueva = 'Contraseña nueva';
   static const claveRepetida = 'Repetí la contraseña nueva';
-  static const clavesDistintas = 'Las dos contraseñas no son iguales.';
   static const cambiar = 'Cambiar mi contraseña';
   static const cambiando = 'Cambiando tu contraseña…';
   static const codigoBloqueo =

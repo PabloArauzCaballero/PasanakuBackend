@@ -71,6 +71,8 @@ class PasoQuien extends StatelessWidget {
         child: CampoDelIdentificador(
           identificador: identificador,
           habilitado: !estado.enviando,
+          textoUsarCelular: TextosDeClaveOlvidada.usarCelular,
+          textoUsarCorreo: TextosDeClaveOlvidada.usarCorreo,
           onChanged: onChanged,
         ),
       ),

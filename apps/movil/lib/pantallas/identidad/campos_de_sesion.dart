@@ -70,11 +70,15 @@ class CampoDelIdentificador extends StatelessWidget {
     required this.identificador,
     required this.onChanged,
     this.habilitado = true,
+    this.textoUsarCelular = TextosIdentidad.sesionUsarCelular,
+    this.textoUsarCorreo = TextosIdentidad.sesionUsarCorreo,
   });
 
   final IdentificadorDeIngreso identificador;
   final VoidCallback onChanged;
   final bool habilitado;
+  final String textoUsarCelular;
+  final String textoUsarCorreo;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -114,9 +118,7 @@ class CampoDelIdentificador extends StatelessWidget {
                   onChanged();
                 },
           child: Text(
-            identificador.porCorreo
-                ? TextosIdentidad.sesionUsarCelular
-                : TextosIdentidad.sesionUsarCorreo,
+            identificador.porCorreo ? textoUsarCelular : textoUsarCorreo,
           ),
         ),
       ),

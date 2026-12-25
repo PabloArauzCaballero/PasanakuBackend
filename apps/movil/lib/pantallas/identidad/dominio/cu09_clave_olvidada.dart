@@ -24,7 +24,7 @@ class ClaveOlvidada {
   ClaveOlvidada(this._ref);
   final Ref _ref;
 
-  DefaultApi get _api => DefaultApi(_ref.read(dioProvider));
+  CuentaApi get _api => CuentaApi(_ref.read(dioProvider));
 
   /// [pedidoId] lo genera la app: repetirlo tras un corte de red no manda otro código.
   Future<PedidoDeClave> pedir({
