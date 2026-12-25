@@ -89,7 +89,13 @@ const Map<String, String> _catalogo = {
 };
 
 /// Campos que el contrato permite deducir sin interpretar el `detalle` opaco.
-enum CampoDeErrorApi { contrasena, fechaExpiracion }
+enum CampoDeErrorApi {
+  contrasena,
+  fechaExpiracion,
+  nombres,
+  apellidos,
+  fechaNacimiento,
+}
 
 /// ¿La app tiene un texto propio para este código? Las pantallas lo usan para no tapar un rechazo
 /// explicable con el genérico por estado.
@@ -178,6 +184,10 @@ class ErrorDeApi implements Exception, ErrorPresentable {
     (ContextoErrorApi.general, 'AP-CU01-07') => CampoDeErrorApi.fechaExpiracion,
     (ContextoErrorApi.registro, 'AP-CU01-07') =>
       CampoDeErrorApi.fechaExpiracion,
+    (_, 'AP-CU01-15' || 'AP-CU01-16') => CampoDeErrorApi.fechaNacimiento,
+    (_, 'AP-CU01-17') when campoDelServidor == 'apellidos' =>
+      CampoDeErrorApi.apellidos,
+    (_, 'AP-CU01-17') => CampoDeErrorApi.nombres,
     _ => null,
   };
 

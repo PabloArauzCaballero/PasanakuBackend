@@ -114,6 +114,9 @@ const Map<String, String> claveDeLaCuenta = {
 
 const Map<String, String> catalogadosPorCaso = {
   ...claveDeLaCuenta,
+  'AP-CU01-15': 'Esa fecha de nacimiento no puede ser. Revisala.',
+  'AP-CU01-16': 'Todavía no tenés la edad para abrir una cuenta.',
+  'AP-CU01-17': 'Escribí tu nombre y tu apellido como figuran en tu documento.',
   ...recargaPorQr,
   ...pagoPorQr,
   ...retiroDeSaldo,

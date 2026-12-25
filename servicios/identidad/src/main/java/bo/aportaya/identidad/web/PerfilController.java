@@ -142,7 +142,9 @@ public abstract class PerfilController extends InvitacionesController {
         var leidos = titulares.ejecutar(cuerpo.getUsuarioIds(), ip(), operador.de(tokenDelOperador)).stream()
                 .map(t -> new TitularDeExpediente(t.usuarioId(), t.nombres(), t.apellidos())
                         .telefono(t.telefono())
-                        .correo(t.correo()))
+                        .correo(t.correo())
+                        .fechaNacimiento(t.fechaNacimiento())
+                        .edad(t.edad()))
                 .toList();
         return ResponseEntity.ok(leidos);
     }

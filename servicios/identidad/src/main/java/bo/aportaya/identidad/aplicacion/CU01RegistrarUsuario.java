@@ -2,6 +2,7 @@ package bo.aportaya.identidad.aplicacion;
 
 import bo.aportaya.identidad.dominio.AperturaDeCuenta;
 import bo.aportaya.identidad.dominio.CanalDeVerificacion;
+import bo.aportaya.identidad.dominio.DatosDeLaPersona;
 import bo.aportaya.identidad.dominio.DocumentoDeIdentidad;
 import bo.aportaya.identidad.dominio.puertos.ExpedienteEnKyc;
 import bo.aportaya.identidad.dominio.puertos.HasheadorDeCredencial;
@@ -82,6 +83,7 @@ public class CU01RegistrarUsuario {
     private final ExpedienteEnKyc kyc;
     private final Reloj reloj;
     private final PisoDeRespuesta piso;
+    private final int edadMinima;
 
     @Autowired
     public CU01RegistrarUsuario(
@@ -89,11 +91,18 @@ public class CU01RegistrarUsuario {
             ExpedienteEnKyc kyc,
             Reloj reloj,
             @org.springframework.beans.factory.annotation.Value("${aportaya.identidad.sin-enumeracion.piso-ms:0}")
-                    long pisoMs) {
-        this(apertura, kyc, reloj, new PisoDeRespuesta(pisoMs));
+                    long pisoMs,
+            @org.springframework.beans.factory.annotation.Value("${aportaya.identidad.edad-minima:18}")
+                    int edadMinima) {
+        this(apertura, kyc, reloj, new PisoDeRespuesta(pisoMs), edadMinima);
     }
 
-    CU01RegistrarUsuario(AperturaDelAlta apertura, ExpedienteEnKyc kyc, Reloj reloj, PisoDeRespuesta piso) {
+    CU01RegistrarUsuario(
+            AperturaDelAlta apertura, ExpedienteEnKyc kyc, Reloj reloj, PisoDeRespuesta piso, int edadMinima) {
+        if (edadMinima < DatosDeLaPersona.MAYORIA_DE_EDAD) {
+            throw new IllegalStateException("aportaya.identidad.edad-minima no puede bajar de la mayoria de edad");
+        }
+        this.edadMinima = edadMinima;
         this.apertura = apertura;
         this.kyc = kyc;
         this.reloj = reloj;
@@ -128,7 +137,8 @@ public class CU01RegistrarUsuario {
                         3),
                 kyc,
                 reloj,
-                PisoDeRespuesta.NINGUNO);
+                PisoDeRespuesta.NINGUNO,
+                DatosDeLaPersona.MAYORIA_DE_EDAD);
     }
 
     /**
@@ -147,6 +157,10 @@ public class CU01RegistrarUsuario {
     }
 
     private SalidaRegistro abrirOSenuelo(EntradaRegistro entrada, ContextoSesion ctx) {
+        // Lo primero, y sin mirar ninguna cuenta: asi el rechazo no dice nada de lo que ya esta registrado.
+        DatosDeLaPersona.exigir(
+                entrada.nombres(), entrada.apellidos(), entrada.fechaNacimiento(), reloj.hoy(), edadMinima);
+
         // Sin documento la cuenta se abre igual, para conocer la app: la verificacion se
         // pide cuando la persona quiere operar con dinero (CU02IniciarVerificacion, en kyc).
         boolean conDocumento = entrada.documento() != null;
@@ -229,7 +243,13 @@ public class CU01RegistrarUsuario {
             List<UUID> aceptaContratos,
             boolean licenciaHabilitaBilletera,
             String ip,
-            String agente) {}
+            String agente) {
+        /** El nombre entra limpio a todo el alta: lo que se valida es lo que se guarda. */
+        public EntradaRegistro {
+            nombres = DatosDeLaPersona.limpiar(nombres);
+            apellidos = DatosDeLaPersona.limpiar(apellidos);
+        }
+    }
 
     public record SalidaRegistro(UUID usuarioId, AperturaDeCuenta estado) {}
 

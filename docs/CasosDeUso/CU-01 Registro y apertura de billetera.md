@@ -121,6 +121,11 @@ export const ErroresCU01 = {
   VERIFICACION_YA_INICIADA: 'AP-CU01-12',
   // H4.S3.M4 · el alta cruza identidad y kyc: si el otro no responde, 422 controlado y no un 500
   DEPENDIENTE_NO_DISPONIBLE: 'AP-CU01-13',
+  LIMITE_DEL_PILOTO_DE_PERSONAS: 'AP-CU01-14',
+  // Antes de mirar ninguna cuenta; los tres traen `detalle.campo` (R-SEG-31)
+  FECHA_DE_NACIMIENTO_INVALIDA: 'AP-CU01-15',
+  MENOR_DE_EDAD: 'AP-CU01-16',
+  NOMBRE_INVALIDO: 'AP-CU01-17',
 } as const
 ```
 
@@ -139,6 +144,10 @@ export const ErroresCU01 = {
 | `DOCUMENTO_VENCIDO_AL_APROBAR` | Se intentó aprobar con el documento vencido a la fecha de la decisión |
 | `VERIFICACION_YA_INICIADA` | La cuenta ya tiene su verificación abierta: no se abre una segunda |
 | `DEPENDIENTE_NO_DISPONIBLE` | kyc o identidad no respondieron a tiempo o su circuito está abierto: el alta no se completa y nada queda a medias; se reintenta |
+| `LIMITE_DEL_PILOTO_DE_PERSONAS` | Ya no quedan plazas del piloto, o las altas están en pausa |
+| `FECHA_DE_NACIMIENTO_INVALIDA` | La fecha falta, es futura o de hace más de 120 años |
+| `MENOR_DE_EDAD` | No tiene los años que pide `aportaya.identidad.edad-minima` (18, y nunca menos) |
+| `NOMBRE_INVALIDO` | Nombre o apellido vacío, o sin ninguna letra |
 
 ## Contrato · `openapi/kyc.yaml`
 
