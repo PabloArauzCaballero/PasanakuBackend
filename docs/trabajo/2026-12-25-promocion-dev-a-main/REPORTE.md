@@ -1,6 +1,6 @@
 # Reporte — Promover dev a main
 
-> **AVANCE: 5 / 7 — 71,4 %.** #972 tiene exactamente el árbol de dev (576a385b). Con #973 y #974 en dev, ya pasan OSV, Trivy y bootJar. «Los cinco corredores» falló por un test intermitente del CU-10 que ya está en dev (los planificadores de contextos Spring en caché comparten la base; reproducido localmente). Faltan los jobs de iOS. No se re-ejecuta: se espera que entre #992 (arreglo del aislamiento) para mergear dev en #972 y leer el CI nuevo. No se mergeó nada a main.
+> **AVANCE: 5 / 7 — 71,4 %** (2 DESCARTADO: H1.S1.M4 y H1.S1.M6). La promoción directa dev → main se reemplazó por dev → test → main; según la orquestadora lo decidió el usuario. #972 queda abierto sin cambios hasta que el PR test→main de la orquestadora entre a main. No se mergeó nada a main.
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Ramas: `claude/promocion-dev-a-main-20261225` (PR #972 → main), `claude/promocion-plan-20261225` (este plan → dev)
 - Peldaño de evidencia: promoción en `WRITTEN` (CI pendiente). Arreglo del guard en `TESTED` (7 corridas locales del script real).
@@ -22,6 +22,7 @@
 - Dónde quedó: ramas `claude/promocion-dev-a-main-20261225` (9375d26a) y `claude/sin-capturas-promocion-20261225` (19899620).
 
 ## Pendiente
+| H1.S1.M4, H1.S1.M6 | DESCARTADO | Reemplazadas por la promoción vía test (plan `2026-12-25-promocion-dev-test-main` de la orquestadora). Según la orquestadora lo decidió el usuario; esta sesión no lo recibió directamente |
 | ID | Estado | Qué lo destraba |
 |---|---|---|
 | H1.S1.M4 | TODO — DECISION_REQUIRED | Que el usuario confirme el merge de #972 sabiendo que publica la landing (`pages-landing.yml`) y que saltea test |
@@ -52,4 +53,5 @@ $ git log --no-merges --format="%an" origin/dev..origin/main | sort | uniq -c
 - test queda detrás de main mientras #940 y #961 sigan abiertos.
 
 ## Decisiones y ambigüedades
+- 2026-12-25 04:55 UTC: el camino cambió a dev → test → main. Lo informó la orquestadora como decisión del usuario; esta sesión solo recibió de él «Promover dev a main». Confirmarlo con el usuario.
 - Se saltea test por pedido explícito del usuario («Promover dev a main»). A confirmar al mergear.

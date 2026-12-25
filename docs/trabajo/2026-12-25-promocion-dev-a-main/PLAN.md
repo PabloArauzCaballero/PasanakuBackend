@@ -19,7 +19,7 @@
 ## H1 — PR de promoción listo
 **CA:** Dado main roja, cuando se abre el PR de promoción, entonces su árbol es idéntico al de dev y su CI no tiene rojos de código.
 **DoD:** `git diff --quiet origin/dev HEAD` exit 0 · check-runs del PR pegados.
-**Estado:** EN CURSO
+**Estado:** DESCARTADO — reemplazado por la promoción vía test (ver H1.S1.M4)
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
@@ -27,9 +27,9 @@
 | H1.S1.M2 | Push y PR a main | PR abierto | `gh api pulls/<n>` | HECHO — PR #972 (`evidencia/H1.S1-rama-y-pr.txt`) |
 | H1.S1.M3 | CI del PR leído | check-runs con causa por rojo | `gh api commits/<sha>/check-runs` → `evidencia/` | HECHO — dceb31b4: «Detectar impacto del cambio» failure por `sin_capturas.sh` (328 capturas de dev contadas como nuevas respecto de main) y 15 jobs skipped por depender de él (`evidencia/H1.S1.M3-ci-dceb31b4.txt`) |
 | H1.S1.M5 | (descubierta en CI) `sin_capturas.sh` no cuenta como nuevas las capturas que ya están en `origin/dev` | en #972 el candado da OK; un PR que agrega una captura que dev no tiene sigue fallando; un PR a dev se comporta igual que antes | corridas locales del script: promoción → exit 0 · captura sintética nueva → exit 1 · rama desde dev con captura → exit 1 | HECHO (`evidencia/H1.S1.M5-pruebas-sin-capturas.txt`: promoción 328 → exit 0; + PNG nuevo → exit 1; PR a dev con PNG → exit 1 igual que antes; golden → 0). Commit 19899620, PR #973 a dev |
-| H1.S1.M6 | El arreglo llega a dev (PR) y a #972 (merge de esa rama) | #972 con CI completo, no skipped | check-runs del nuevo HEAD de #972 | EN CURSO — 576a385b (árbol = dev): OSV, Trivy y bootJar en verde gracias a #974; «Los cinco corredores» en rojo por el test intermitente del CU-10 (H1.S1.M7); faltan los jobs de iOS. Pendiente: no se re-ejecuta. Se espera que entre #992 (la orquestadora apaga los trabajos programados en las pruebas de nucleo-financiero), se mergea dev en #972 y se lee el CI nuevo |
+| H1.S1.M6 | El arreglo llega a dev (PR) y a #972 (merge de esa rama) | #972 con CI completo, no skipped | check-runs del nuevo HEAD de #972 | DESCARTADO — mismo motivo que H1.S1.M4: #972 no se sigue. Lo que quedó demostrado: el árbol de 576a385b es el de dev; OSV, Trivy y bootJar en verde; el único rojo de código fue el intermitente del CU-10 (H1.S1.M7), arreglado por la orquestadora en #992. Sin leer: los jobs de iOS de la última corrida |
 | H1.S1.M7 | (descubierta en CI) Fallo de CU10ConsultaConcurrenciaTest en «Los cinco corredores» clasificado con reproducción | causa demostrada o hipótesis con evidencia; clase de fallo | corridas locales de la clase y de la suite + logs de hilos | HECHO — TEST_BUG de aislamiento que ya está en dev: clase 8/8 verde, suite 1/2 roja con el mismo síntoma en CU10SimulacionEscenariosTest; hilos `scheduling-*` de contextos Spring en caché sobre la misma base (`evidencia/H1.S1.M6-cu10-intermitente.txt`). Arreglo fuera del alcance (servicios/nucleo-financiero) |
-| H1.S1.M4 | Merge a main | main = dev | confirmación del usuario + `gh api pulls/<n>/merge` | TODO — DECISION_REQUIRED: el merge publica la landing y saltea test; lo confirma el usuario después de ver el CI |
+| H1.S1.M4 | Merge a main | main = dev | confirmación del usuario + `gh api pulls/<n>/merge` | DESCARTADO — 2026-12-25 04:55 UTC: reemplazado por la promoción vía test (dev → test → main). Según la orquestadora (session_017i5ctAEDt2njtvsXwxvau4), lo decidió el usuario; a esta sesión no le llegó directamente. La lleva el plan `2026-12-25-promocion-dev-test-main` de la orquestadora con un PR test→main propio; #972 queda abierto sin cambios hasta que ese PR entre a main y la orquestadora lo cierre enlazándolo |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
