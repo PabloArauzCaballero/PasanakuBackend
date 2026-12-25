@@ -235,11 +235,12 @@ y no se corrige a mano en la base.
 **Cuentas con datos de registro inválidos** (consulta de E17):
 
 ```bash
-git -C repo fetch -q origin claude/e17-acceso-personas-20261225-h3
-git -C repo show FETCH_HEAD:despliegue/diagnosticos/altas_con_datos_invalidos.sql | sql -X
+git -C repo fetch -q origin dev
+( umask 077; git -C repo show FETCH_HEAD:despliegue/diagnosticos/altas_con_datos_invalidos.sql | sql -X > respaldos/altas-invalidas.txt ); sed '/identificadores internos/,$d' respaldos/altas-invalidas.txt; tail -1 respaldos/altas-invalidas.txt
 ```
 
-Tiene que salir: `ROLLBACK` al final. Si hay cantidades, el pase sigue: avisar **cuántas** y de qué tipo. Los identificadores no se copian.
+Tiene que salir: `ROLLBACK` al final. Muestra solo cantidades; la lista queda en el servidor y no se copia. Si hay cantidades, el pase sigue: avisar a Cumplimiento
+**cuántas** y de qué tipo.
 
 **Grupos terminados, retiros y devoluciones** (consultas de E11):
 
