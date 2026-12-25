@@ -19,3 +19,16 @@ Los pasos y las salidas no se publican: los tienen la orquestadora y las dueñas
 | O3-F · recuperar la clave de una persona | FAIL | La función no existe |
 | Entrada tras reiniciar núcleo | FAIL en 3 de 4 | Que la entrada lo vuelva a encontrar en segundos y no en 50 |
 | Cuadre final | PASS: 0 asientos descuadrados, 0 billeteras de personas en negativo | — |
+
+## Grupo y cuota (ejecutado contra `dev`)
+
+| Celda | Resultado | Control que falta |
+|---|---|---|
+| Ciclo completo: alta, grupo, cuota, sorteo, entrega, reversa, 2.º período, traza | PASS; mayor = contrato = pozo = 300,00 | — |
+| O6-P · inicio simultáneo, iniciar sin ser organizador, grupo ajeno | PASS: un solo inicio, el resto 422 | — |
+| D6-P · cuota pagada 8 veces a la vez | PASS: una sola, con su asiento | — |
+| D6-P · cuota con núcleo caído y reintento con la misma clave | PASS: una sola cuota, saldo bajó 100 | — |
+| Pagar la cuota ajena | PASS: 422 | — |
+| D6-L · pagar una cuota de 100,00 con saldo de 99,99 | A CONFIRMAR (dueña de `aportes`): responde 201 «pagado», pero la cuota queda PENDIENTE y el saldo no baja. **No hay pérdida ni descuadre**; el mayor cuadra y ninguna billetera de persona queda negativa. Respuesta engañosa | Que el saldo insuficiente dé un rechazo claro, no un 201 |
+
+**Cuadre final, tras todas las pruebas de A1:** 0 asientos descuadrados, 0 billeteras de personas en negativo.

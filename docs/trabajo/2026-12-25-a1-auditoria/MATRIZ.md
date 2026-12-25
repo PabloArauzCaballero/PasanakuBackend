@@ -71,14 +71,14 @@ Para no pisarse: cada sesión usa su propio contenedor, sus propias personas y s
 |---|---|---|---|
 | D6-F | `ana` paga 100,00 con saldo; `beto` con QR | Cuota pagada, asiento, el grupo lo ve, aviso | CU21PagoConSaldoTest; guion del ciclo; T2 |
 | D6-P | Doble toque; pagar con saldo y con QR a la vez; aviso de la pasarela repetido, tarde o con firma falsa; tarifas reiniciado y reintento | Un pago. El segundo se devuelve o se rechaza. Firma falsa: 401 | CU21ReintentoConcurrenteTest, CU100WebhookTest; el reinicio, en #991 (rama) |
-| D6-L | Pagar 23:59:59 y 00:00:01 del vencimiento, hora de La Paz · cuota con comisión 12,505 · 1 centavo menos | La hora que vale es la de La Paz. El redondeo se asigna, no se pierde | CU21ZonaHorariaTest |
+| D6-L | Pagar 23:59:59 y 00:00:01 del vencimiento, hora de La Paz · cuota con comisión 12,505 · 1 centavo menos | La hora que vale es la de La Paz. El redondeo se asigna, no se pierde | CU21ZonaHorariaTest; A1: **1 centavo menos da 201 «pagado» sin pagar (a confirmar por aportes)** |
 
 ## D7 · Entrega de la bolsa — daño 1
 | ID | Pasos y datos | Resultado esperado | Prueba |
 |---|---|---|---|
 | D7-F | Los 3 pagan, le toca a `ana` | Recibe 300 menos descuentos, con una línea por descuento y su asiento | CU133EntregaAutomaticaTest; guion del ciclo; T2 |
 | D7-P | Uno no pagó; matar entregas al desembolsar; banco que responde dos veces; consumo de asientos apagado | No se entrega plata que no está. Una entrega. **Sin asiento tiene que sonar una alarma** | CU133PozoCompletoTest, CU28DesenlaceDesconocidoTest |
-| D7-L | Descuentos iguales a la bolsa: neto 0,00 · descuento 1 centavo mayor · 100,00 entre 3 | Neto 0 no manda transferencia. No se pierde el centavo | DeduccionesDeLaEntregaTest |
+| D7-L | Descuentos iguales a la bolsa: neto 0,00 · descuento 1 centavo mayor · 100,00 entre 3 | Neto 0 no manda transferencia. No se pierde el centavo | DeduccionesDeLaEntregaTest; A1: ciclo completo PASS |
 
 ## D8 · Mora y recargo — daño 1
 | ID | Pasos y datos | Resultado esperado | Prueba |
