@@ -1,0 +1,18 @@
+== Antes (codigo de #1040). Prueba temporal, no versionada: Bs 100 de saldo, dos cuotas de Bs 100 seguidas ==
+REPRO | primera=201 PAGADO | segunda=201 PAGADO
+
+== Despues ==
+CU21PagoEnProcesoTest (HTTP y rol real) y CU21PagosSimultaneosTest:
+A-LA-VEZ | cuotas=2 | EN_PROCESO=2 | rechazadas=0 | PAGADO al final=1
+A-LA-VEZ | cuotas=8 | EN_PROCESO=2 | rechazadas=6 | PAGADO al final=1
+Ninguna respuesta dijo ACREDITADO antes del debito.
+
+== Regresion: check webTest integrationTest contractTest sagaTest y cobertura ==
+aportes            unitarias 128 · web 154 · barrido 4 · integracion 371 · contrato 6 -> 0 fallas, 0 omitidas
+nucleo-financiero  unitarias 172 · web 182 · barrido 4 · integracion 889 · contrato 16 -> 0 fallas, 0 omitidas
+BUILD SUCCESSFUL in 7m 30s
+
+== En el camino ==
+La primera corrida dio 102 fallas en aportes: pruebas que usaban un pago con saldo como «cuota ya pagada». Ninguna se borro ni
+se afloja: usan CobroConDebitoInmediato, un doble de nucleo que contesta al instante y pasa por la confirmacion real. Siete
+contaban filas de historial o esperaban PAGADO en la respuesta, y se ajustaron al comportamiento nuevo.

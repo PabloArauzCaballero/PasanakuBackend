@@ -50,6 +50,8 @@ normas: [ASFI conciliación y contabilidad, UIF]
    - **saldo** → [[CU-12 Transferir saldo entre billeteras]] hacia la cuenta del grupo;
    - **QR / pasarela** → se emite [[orden_cobro]] con `clave_idempotencia` y
      [[qr_cobro]]; el pago llega como [[pago]] y se concilia ([[conciliacion]]).
+   Pagar con **saldo** tiene dos pasos: el pago nace `EN_PROCESO` y la cuota no cambia; cuando
+   `nucleo-financiero` debita, el pago pasa a `ACREDITADO` y recién ahí la cuota queda pagada.
 3. **En la misma transacción** que acredita:
    - se actualiza `obligacion_aporte.monto_pagado` y su `estado`;
    - se crea la [[transaccion_billetera]] con crédito a la cuenta del grupo;
@@ -69,7 +71,8 @@ normas: [ASFI conciliación y contabilidad, UIF]
 | 1a | `grupos` no contesta, contesta por otro periodo o informa cupos o importes inutilizables | Rechazo `PERIODO_NO_CONFIRMADO`: no se genera nada |
 | 1b | No hay calendario de feriados cargado para el año del vencimiento | Rechazo `CALENDARIO_NO_DISPONIBLE`: no se calcula, no se cuenta corrido |
 | 1c | El período no está `ABIERTO` | Rechazo `PERIODO_CERRADO` |
-| 3b | El pago salió de la billetera y `nucleo-financiero` no pudo aplicarlo por falta de saldo (`AP-CU12-01`) | `nucleo-financiero` no mueve nada, marca el evento consumido y publica `aporte_no_aplicado`; `aportes` lo consume, el pago pasa a `REVERSADO` y la obligación vuelve a `PENDIENTE` (o `EN_MORA` si ya venció) por ese importe. Una vez por pago, aunque el aviso se repita. Un pago con reembolsos o en disputa no se compensa solo: lo resuelve una persona |
+| 3b | El pago sale de la billetera y `nucleo-financiero` no puede debitarlo: no alcanza el saldo (`AP-CU12-01`) o la billetera está cerrada o congelada (`AP-CU12-03`) | `nucleo-financiero` no mueve nada y publica `aporte_no_aplicado`; el pago pasa de `EN_PROCESO` a `RECHAZADO`. La cuota nunca dejó de estar pendiente. Si ya venció, la mora la decide el trabajo diario, no el rechazo |
+| 3c | `nucleo-financiero` no contesta | El pago sigue `EN_PROCESO`: la persona lee «procesando», no puede pagar esa cuota otra vez y no corren la mora ni el recargo. Al volver, se debita una sola vez |
 | 3a | El pago no concilia con el extracto bancario | [[excepcion_conciliacion]] abierta; **bloquea el cierre diario** (`R-BIL-12`) |
 | 6a | Vence el plazo de gracia | Se genera recargo y, superado el umbral, [[registro_incumplimiento]] |
 | 2c | El cliente manda monto, canal, referencia, recargo o proveedor en `pagarCuotaConSaldo` | 400 por campo no declarado: el monto es el pendiente que lee el servidor, el canal es el saldo (P-06) y la referencia la fija el servidor (F1.L1.M11) |
@@ -128,6 +131,9 @@ export const ErroresCU21 = {
   CONFIRMACION_INVALIDA: 'AP-CU21-14',
   SALDO_NO_VERIFICABLE: 'AP-CU21-15',
   PAGO_AUTOMATICO_NO_DISPONIBLE: 'AP-CU21-16',
+  GRUPO_POSTERIOR_A_LA_CLAVE: 'AP-CU21-17',
+  PAGO_EN_PROCESO: 'AP-CU21-18',
+  SALDO_COMPROMETIDO: 'AP-CU21-19',
 } as const
 ```
 
@@ -149,6 +155,9 @@ export const ErroresCU21 = {
 | `CONFIRMACION_REQUERIDA` | (`AP-CU21-13`) Reservado para la confirmación con segundo factor; todavía no se emite |
 | `CONFIRMACION_INVALIDA` | (`AP-CU21-14`) Reservado para la confirmación con segundo factor; todavía no se emite |
 | `PAGO_AUTOMATICO_NO_DISPONIBLE` | (`AP-CU21-16`) Quiere encender el pago automático y todavía no cobra ninguna cuota |
+| `GRUPO_POSTERIOR_A_LA_CLAVE` | (`AP-CU21-17`) Reservado para la espera tras recuperar la clave; todavía no se emite |
+| `PAGO_EN_PROCESO` | (`AP-CU21-18`) Esa cuota ya tiene un pago con saldo esperando el débito: no se paga dos veces, ni con saldo ni por QR |
+| `SALDO_COMPROMETIDO` | (`AP-CU21-19`) El saldo alcanza para esta cuota pero no también para otra que ya está en proceso |
 
 ## Descomposición atómica
 
@@ -212,6 +221,16 @@ Dada una obligación de Bs 500 pendiente
 Cuando el participante paga con saldo
 Entonces monto_pagado es 500 y estado es PAGADO
 Y la cuenta del grupo aumentó Bs 500
+
+Dada una cuota de Bs 100 y saldo que alcanza
+Cuando se paga
+Entonces responde EN_PROCESO y sigue pendiente
+Y recién con el débito queda PAGADO
+
+Dada una cuota con la gracia vencida y un pago en proceso
+Cuando corre la mora
+Entonces espera
+Y si el débito no ocurre, primero se ve pendiente
 
 Dada una obligación de Bs 100 pendiente
 Cuando el participante paga la cuota con saldo sin decir el monto

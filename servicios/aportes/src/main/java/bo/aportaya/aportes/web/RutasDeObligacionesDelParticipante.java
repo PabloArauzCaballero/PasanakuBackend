@@ -4,9 +4,12 @@ import bo.aportaya.aportes.aplicacion.CU21CobrarAporte;
 import bo.aportaya.aportes.aplicacion.CU21PagarConSaldo;
 import bo.aportaya.aportes.aplicacion.ConsultarObligacionesDelParticipante;
 import bo.aportaya.aportes.aplicacion.HechosDeGrupos;
+import bo.aportaya.aportes.dominio.ObligacionAPagar;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
+import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.http.ResponseEntity;
@@ -45,7 +48,7 @@ abstract class RutasDeObligacionesDelParticipante extends RutasDelCobroDeAportes
         return obligacionesDelParticipante
                 .getObject()
                 .una(obligacionId, sesion.actual())
-                .map(o -> ResponseEntity.ok(aObligacion(o)))
+                .map(o -> ResponseEntity.ok(aObligacion(o, enProceso(List.of(o)))))
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
@@ -69,8 +72,9 @@ abstract class RutasDeObligacionesDelParticipante extends RutasDelCobroDeAportes
                         sesion.actual())
                 .map(p -> {
                     var pagina = new bo.aportaya.aportes.web.generado.modelo.PaginaDeObligaciones();
+                    var esperando = enProceso(p.items());
                     pagina.setItems(p.items().stream()
-                            .map(RutasDeObligacionesDelParticipante::aObligacion)
+                            .map(o -> aObligacion(o, esperando))
                             .toList());
                     p.proximoDespuesDe().ifPresent(pagina::setProximoDespuesDe);
                     p.proximoDespuesDeId().ifPresent(pagina::setProximoDespuesDeId);
@@ -79,8 +83,14 @@ abstract class RutasDeObligacionesDelParticipante extends RutasDelCobroDeAportes
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
+    private Set<UUID> enProceso(List<ObligacionAPagar> propias) {
+        return obligacionesDelParticipante
+                .getObject()
+                .conPagoEnProceso(propias.stream().map(ObligacionAPagar::id).toList(), sesion.actual());
+    }
+
     private static bo.aportaya.aportes.web.generado.modelo.ObligacionDelParticipante aObligacion(
-            bo.aportaya.aportes.dominio.ObligacionAPagar o) {
+            ObligacionAPagar o, Set<UUID> esperando) {
         var salida = new bo.aportaya.aportes.web.generado.modelo.ObligacionDelParticipante();
         salida.setObligacionId(o.id());
         salida.setGrupoId(o.grupoId());
@@ -90,6 +100,7 @@ abstract class RutasDeObligacionesDelParticipante extends RutasDelCobroDeAportes
         salida.setEstado(
                 bo.aportaya.aportes.web.generado.modelo.ObligacionDelParticipante.EstadoEnum.fromValue(o.estado()));
         salida.setVence(o.vence());
+        salida.setPagoEnProceso(esperando.contains(o.id()));
         return salida;
     }
 }

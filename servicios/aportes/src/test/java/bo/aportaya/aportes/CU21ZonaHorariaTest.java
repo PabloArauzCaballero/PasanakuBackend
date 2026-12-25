@@ -37,7 +37,7 @@ class CU21ZonaHorariaTest extends BaseDeAportes {
     }
 
     private CU21CobrarAporte conReloj(Instant instante) {
-        return new CU21CobrarAporte(
+        return new CobroConDebitoInmediato(
                 new Datos(dsl),
                 new ObligacionRepositorio(),
                 new PagoRepositorio(),
