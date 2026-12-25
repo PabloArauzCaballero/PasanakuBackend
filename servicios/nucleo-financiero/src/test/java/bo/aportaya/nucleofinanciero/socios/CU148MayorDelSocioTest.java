@@ -55,7 +55,7 @@ class CU148MayorDelSocioTest extends BaseDeMayorDelSocio {
         // 3. ASIENTO del retiro (CU-149 sobre CU-11, con la puerta del proveedor y la cuenta del negocio verificada).
         cuentaLista();
         UUID orden = retirar("300.00", UUID.randomUUID().toString()).salida().ordenRetiroId();
-        transaccion.execute(t -> EnCaminoAlBanco.dejar(dsl, orden));
+        EnCaminoAlBanco.dejar(dslFixtura, orden);
         UUID retiro =
                 transaccion.execute(t -> retiroCU.confirmarPago(orden, sistema)).transaccionId();
         var delRetiro = consumir(

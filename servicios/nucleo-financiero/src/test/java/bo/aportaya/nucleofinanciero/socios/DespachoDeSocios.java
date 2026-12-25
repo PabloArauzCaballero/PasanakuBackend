@@ -4,14 +4,17 @@ import bo.aportaya.nucleofinanciero.aplicacion.CU11InstruirRetiro;
 import bo.aportaya.nucleofinanciero.aplicacion.CU11RetirarSaldo;
 import bo.aportaya.nucleofinanciero.aplicacion.FrenoDelNegocio;
 import bo.aportaya.nucleofinanciero.aplicacion.LiberarRetiros;
+import bo.aportaya.nucleofinanciero.aplicacion.RegistrarDiscrepancia;
 import bo.aportaya.nucleofinanciero.aplicacion.RetirosConProveedor;
 import bo.aportaya.nucleofinanciero.dominio.puertos.ProveedorDeRetiros;
+import bo.aportaya.nucleofinanciero.infraestructura.DiscrepanciaRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.OrdenRetiroRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.RetirosPendientesRepositorio;
 import bo.aportaya.nucleofinanciero.socios.aplicacion.BanderaDeRetirosDeSocio;
 import bo.aportaya.nucleofinanciero.socios.dominio.VinculosDelNegocio.Vinculo;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.plataforma.mensajeria.Outbox;
 import org.springframework.aop.framework.ProxyFactory;
 import org.springframework.transaction.TransactionManager;
 import org.springframework.transaction.annotation.AnnotationTransactionAttributeSource;
@@ -47,7 +50,11 @@ final class DespachoDeSocios {
                         Reloj.delSistema())),
                 transaccional(retiros),
                 banco,
-                null,
+                transaccional(new RegistrarDiscrepancia(
+                        new Datos(BaseDeSocios.dsl),
+                        new DiscrepanciaRepositorio(),
+                        new Outbox("nucleo_financiero"),
+                        Reloj.delSistema())),
                 frenos);
     }
 

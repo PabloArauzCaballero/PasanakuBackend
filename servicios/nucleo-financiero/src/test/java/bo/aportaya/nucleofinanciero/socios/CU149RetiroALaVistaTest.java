@@ -19,12 +19,11 @@ class CU149RetiroALaVistaTest extends BaseDeRetiroDeSocio {
 
     /** La espera de esa orden: la base la comparten otras pruebas, que dejan sus propios retiros. */
     private List<ConsultarRetirosPendientes.Espera> espera(UUID orden) {
-        var consulta =
-                new ConsultarRetirosPendientes(
-                        new Datos(dsl),
-                        new RetirosPendientesRepositorio(),
-                        Reloj.delSistema(),
-                        new BanderaDeRetirosDeSocio(true));
+        var consulta = new ConsultarRetirosPendientes(
+                new Datos(dsl),
+                new RetirosPendientesRepositorio(),
+                Reloj.delSistema(),
+                new BanderaDeRetirosDeSocio(true));
         return transaccion
                 .execute(t -> consulta.listar(100, Optional.empty(), Optional.empty(), sistema))
                 .items()
