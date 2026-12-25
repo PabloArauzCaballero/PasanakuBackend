@@ -164,7 +164,7 @@ export const textosDelLibro = {
     revisar: 'Revisar',
     periodo: (desde: string, hasta: string) => `Del ${desde} al ${hasta}`,
     demasiadosDias: 'Se revisan hasta 366 días por vez.',
-    todoEnOrden: 'En este período todo movimiento que debe tener asiento lo tiene y coincide, y todos los asientos cuadran.',
+    todoEnOrden: 'En este período todo movimiento de billetera que debe tener asiento lo tiene y coincide, y todos los asientos cuadran. Las entregas se revisan aparte, más abajo.',
     kpi: { faltan: 'Falta el asiento', noCoinciden: 'No coinciden', sinRegla: 'Todavía no generan', noCuadran: 'No cuadran', de: (n: number, que: string) => `de ${n} ${que}` },
     resumen: { titulo: 'Qué hay que revisar, por tipo', tipo: 'Operación', situacion: 'Situación', cantidad: 'Movimientos', importe: 'Importe' },
     porRevisar: {
