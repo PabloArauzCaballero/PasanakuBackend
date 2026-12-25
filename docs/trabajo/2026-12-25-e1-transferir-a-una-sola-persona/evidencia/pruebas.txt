@@ -1,19 +1,38 @@
-$ ./gradlew {check,webTest,integrationTest,contractTest} de servicios/grupos servicios/nucleo-financiero y :plataforma:comun-pruebas:testBarrido --continue
-BUILD SUCCESSFUL in 16m 13s
+$ ./gradlew {check,webTest,integrationTest,contractTest} de grupos, nucleo-financiero y auditoria, y :plataforma:comun-pruebas:testBarrido --continue
+BUILD SUCCESSFUL in 12m 8s
 grupos/build/test-results/test -> 153 pruebas, 0 fallas, 0 omitidas
-grupos/build/test-results/webTest -> 238 pruebas, 0 fallas, 0 omitidas
+grupos/build/test-results/webTest -> 240 pruebas, 0 fallas, 0 omitidas
   AliasDeTransferenciaRepositorioTest: 14 pruebas, 0 fallas
-  HomonimoAlTransferirRepositorioTest: 4 pruebas, 0 fallas
-grupos/build/test-results/integrationTest -> 438 pruebas, 0 fallas, 0 omitidas
+  HomonimoAlTransferirRepositorioTest: 6 pruebas, 0 fallas
+grupos/build/test-results/integrationTest -> 440 pruebas, 0 fallas, 0 omitidas
 grupos/build/test-results/contractTest -> 10 pruebas, 0 fallas, 0 omitidas
-nucleo-financiero/build/test-results/test -> 172 pruebas, 0 fallas, 0 omitidas
-nucleo-financiero/build/test-results/webTest -> 189 pruebas, 0 fallas, 0 omitidas
+nucleo-financiero/build/test-results/test -> 177 pruebas, 0 fallas, 0 omitidas
+nucleo-financiero/build/test-results/webTest -> 190 pruebas, 0 fallas, 0 omitidas
   CU12TransferenciaConfirmadaTest: 6 pruebas, 0 fallas
-nucleo-financiero/build/test-results/integrationTest -> 947 pruebas, 0 fallas, 0 omitidas
+  CU12TransferenciaRepetidaTest: 4 pruebas, 0 fallas
+nucleo-financiero/build/test-results/integrationTest -> 1010 pruebas, 0 fallas, 0 omitidas
 nucleo-financiero/build/test-results/contractTest -> 16 pruebas, 0 fallas, 0 omitidas
+auditoria/build/test-results/test -> 93 pruebas, 0 fallas, 0 omitidas
+auditoria/build/test-results/webTest -> 101 pruebas, 0 fallas, 0 omitidas
+auditoria/build/test-results/integrationTest -> 122 pruebas, 0 fallas, 0 omitidas
+
+$ ./gradlew :servicios:nucleo-financiero:integrationTest --tests "*CU12TransferenciaRepetida*"   (con el caso «grupos tarda, sin transferencia previa» agregado despues)
+BUILD SUCCESSFUL in 32s
 verificar_boveda rc=0
 verificar_seguridad rc=0
 verificar_criterios rc=0
 verificar_matriz_negativa rc=0
 verificar_narrativas rc=0
 verificar_rol_real rc=0
+
+$ yarn turbo run test:front --filter='!@aportaya/diseno-flutter' --filter='!@aportaya/movil' --continue
+@aportaya/dominio-clienteTests  63 passed (63)
+@aportaya/tokensTests  52 passed (52)
+@aportaya/tutorialesTests  9 passed (9)
+@aportaya/simuladoTests  649 passed (649)
+@aportaya/chat-sociosTests  81 passed (81)
+@aportaya/webTests  129 passed (129)
+@aportaya/uiTests  257 passed (257)
+@aportaya/portal-sociosTests  156 passed (156)
+@aportaya/backofficeTests  1893 passed (1893)
+salida=0

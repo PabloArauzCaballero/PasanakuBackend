@@ -22,13 +22,13 @@
 - Ambigüedades: ninguna.
 
 ## H1 — Una sola persona o ninguna
-**CA:** Dado dos personas con el mismo nombre visible, cuando se transfiere por nombre, entonces no se manda nada. **DoD:** los de abajo. **Estado:** EN CURSO
+**CA:** Dado dos personas con el mismo nombre visible, cuando se transfiere por nombre, entonces no se manda nada. **DoD:** los de abajo. **Estado:** HECHO
 
 ### H1.S1 — La búsqueda
-**CA:** ídem. **DoD:** ídem. **Estado:** EN CURSO
+**CA:** ídem. **DoD:** ídem. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Un solo nombre visible | Con o sin alias, parecidos, sin nombre, de un grupo ajeno | `*HomonimoAlTransferir*`, `*AliasDeTransferencia*` | TODO |
-| H1.S1.M2 | Aparece otra entre ver y confirmar | No se mueve saldo ni se gasta el código; app vieja igual | `*CU12TransferenciaConfirmada*` | TODO |
-| H1.S1.M4 | Repetir con la misma clave | Mismo comprobante y un solo débito con `grupos` caído, lento o el nombre repetido, inexistente o de otra persona; también con la primera sin confirmar | `*CU12TransferenciaRepetida*` | TODO |
-| H1.S1.M3 | Regresión | 0 fallas | `grupos`, `nucleo-financiero`, `testBarrido` | TODO |
+| H1.S1.M1 | Un solo nombre visible | Con o sin alias, parecidos, sin nombre, de un grupo ajeno | `*HomonimoAlTransferir*`, `*AliasDeTransferencia*` | HECHO |
+| H1.S1.M2 | Aparece otra entre ver y confirmar | No se mueve saldo ni se gasta el código; app vieja igual | `*CU12TransferenciaConfirmada*` | HECHO |
+| H1.S1.M4 | Repetir con la misma clave | Mismo comprobante y un solo débito con `grupos` caído, lento o el nombre repetido, inexistente o de otra persona; también con la primera sin confirmar | `*CU12TransferenciaRepetida*` | HECHO |
+| H1.S1.M3 | Regresión | 0 fallas | `grupos`, `nucleo-financiero`, `testBarrido` | HECHO |

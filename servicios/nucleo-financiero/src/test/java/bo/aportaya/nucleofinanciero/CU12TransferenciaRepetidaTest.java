@@ -59,11 +59,13 @@ class CU12TransferenciaRepetidaTest extends BaseDeTransferenciaConfirmada {
     @DisplayName(
             "rechaza · grupos no contesta y no habia transferencia: 503 para reintentar, no «ese destino no existe»")
     void gruposNoContesta() {
-        otros.contesta(ALIAS, 500, "{}");
-        var r = transferir("40.00", UUID.randomUUID(), null);
+        for (int grupos : new int[] {500, SIN_RESPUESTA}) {
+            contesta(grupos);
+            var r = transferir("40.00", UUID.randomUUID(), null);
 
-        assertThat(r.estado()).isEqualTo(503);
-        assertThat(r.codigo()).isEqualTo("AP-CU12-21");
+            assertThat(r.estado()).as("grupos " + grupos).isEqualTo(503);
+            assertThat(r.codigo()).as("grupos " + grupos).isEqualTo("AP-CU12-21");
+        }
         assertThat(saldos(billetera)).isEqualTo("1000.00/0.00");
         assertThat(consumidas()).isZero();
     }
