@@ -80,7 +80,11 @@ services:
   garantia:
     environment: *pozo
   grupos:
-    environment: *pozo
+    environment:
+      <<: *pozo
+      # En TEST corren cada hora y cada 15 minutos; aca cada minuto, para no esperar.
+      APORTAYA_GRUPOS_TRABAJOS_CIERRE_DE_CICLO_CRON: '20 * * * * *'
+      APORTAYA_GRUPOS_TRABAJOS_LIQUIDACION_DE_RETIROS_CRON: '40 * * * * *'
   identidad:
     environment: *pozo
   kyc:

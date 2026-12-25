@@ -694,8 +694,26 @@ def corr():
     m7 = moderar("APROBADA"); re_ = est("REANUDAR"); q.append(f"7 aprobar {v(m7)}, reanudar {v(re_)}: {ver()[:2]}, en la tienda {tienda()}"); c7 = comprar(suc, prod=p); q.append(f"y se vuelve a comprar {v(c7)}"); d = " · ".join(q)
     if malo3 or paga != "PAGADA" or len(cola) != 1 or re_.estado >= 300 or c7.estado != 201: raise Corte(d)
     return d
+def kyb():
+    """El beneficiario final no es el representante: limpio, con pasaporte en letras, y tres que estan en la lista (por documento, por nombre, y tapado por un limpio).
+    Pide CRIBADO_DOBLE_REGISTROS con «Persona Inventada en Lista|AB1234567»."""
+    dueno = persona("dueno"); ca, ap = op("carga"), op("aprueba"); q = []; mal = []
+    def uno_(que, benef, pasa):
+        n = secrets.randbelow(10**7); e = ok(http("POST", "/socios/expedientes", ca, {"razonSocial": f"Negocio Sintetico K{n}", "nit": str(3 * 10**8 + n), "matriculaSeprec": f"SEPK-{n}", "domicilioLegal": "Calle Ficticia 123", "emailContacto": f"k{n}@ejemplo.invalid", "categoriaPrincipal": "HOGAR"}, idem=True), "abrir expediente"); s = e["socioId"]; x = f"/socios/expedientes/{s}"; v = lambda: ok(http("GET", x, ca), "ver").get("version", 0)
+        for tp in ("NIT", "MATRICULA_SEPREC", "PODER_REPRESENTANTE"): ok(http("POST", x + "/documentos", ca, idem=True, multipart=({"tipo": tp}, ("d.png", c.png_sintetico(1), "image/png"))), "documento " + tp)
+        r = http("PUT", x + "/representante-legal", ca, {"version": v(), "correo": dueno["correo"]}, idem=True); ok(r if r.estado != 400 else http("PUT", x + "/representante-legal", ca, {"correo": dueno["correo"]}, idem=True), "representante")
+        ok(http("PUT", x + "/beneficiarios", ca, {"version": v(), "beneficiarios": [{"nombre": nb, "documento": d, "criterio": "PARTICIPACION", "porcentaje": pc, "expuestoPoliticamente": False} for nb, d, pc in benef]}, idem=True), "beneficiarios")
+        cr = http("POST", x + "/cribado", ca, {}, idem=True); ok(http("PUT", f"/billeteras-de-socio/{s}/cuenta-bancaria", ca, {"entidadFinanciera": "Banco Sintetico", "numeroCuenta": str(3 * 10**9 + n), "titularNombre": f"Negocio Sintetico K{n}", "titularDocumento": str(3 * 10**8 + n)}, idem=True), "cuenta"); ok(http("POST", f"/billeteras-de-socio/{s}/cuenta-bancaria/verificacion", ap, {"decision": "VERIFICAR"}, idem=True), "verificar cuenta")
+        rv = http("POST", x + "/revision", ca, {"version": v()}, idem=True); d = http("POST", x + "/decision", ap, {"decision": "APROBAR", "version": v()}, idem=True); est = c.uno(f"SELECT estado FROM publicidad.socio_comercial WHERE id='{s}'")
+        q.append(f"{que}: control {cr.estado}, revision {rv.estado} {rv.get('codigo') or ''}, aprobar {d.estado} {d.get('codigo') or ''} {json.dumps((d.get('detalle') or {}), ensure_ascii=False)[:90] if d.estado >= 400 else ''}, queda {est}")
+        if (d.estado < 300) != pasa or cr.estado >= 500: mal.append(que)
+    LIMPIO = ("Persona Limpia Distinta", "7654321", "60.00")
+    uno_("limpio, CI", [LIMPIO], True); uno_("limpio, pasaporte", [("Persona Limpia Viajera", "CD-1234567", "60.00")], True)
+    uno_("en lista por documento, minuscula y guion", [("Otro Nombre Cualquiera", "ab-1234567", "60.00")], False); uno_("en lista por nombre", [("Persona Inventada en Lista", "5551234", "60.00")], False); uno_("limpio mas uno en lista", [LIMPIO, ("Otro Nombre Cualquiera", "AB1234567", "30.00")], False)
+    if mal: raise Corte(f"DISTINTO DE LO ESPERADO en {mal} · " + " · ".join(q))
+    return " · ".join(q)
 
-F = {"corr": corr, "sub": sub, "adj": adj, "rp": rp, "rn2": rn2, "rn": rn, "r12b": r12, "r12": r12, "r13": r13, "m3": muertes_3, "m2": muertes_2, "mte": muerte_tarifas_entrega, "m": muertes, "mt": muerte_tarifas, "r10": r10, "r11": r11, "r5": r5, "r6": r6, "r7": r7, "r8": r8, "r9": r9, "inv": inv, "conf": confirmacion, "r1": r1, "r2": r2, "k": k, "a": a, "b": b, "c": cc_, "d": d, "e": e, "f": f, "g": g, "r3": r3, "r4": r4}
+F = {"kyb": kyb, "corr": corr, "sub": sub, "adj": adj, "rp": rp, "rn2": rn2, "rn": rn, "r12b": r12, "r12": r12, "r13": r13, "m3": muertes_3, "m2": muertes_2, "mte": muerte_tarifas_entrega, "m": muertes, "mt": muerte_tarifas, "r10": r10, "r11": r11, "r5": r5, "r6": r6, "r7": r7, "r8": r8, "r9": r9, "inv": inv, "conf": confirmacion, "r1": r1, "r2": r2, "k": k, "a": a, "b": b, "c": cc_, "d": d, "e": e, "f": f, "g": g, "r3": r3, "r4": r4}
 for n in PEDIDOS:
     t0 = time.time()
     try: RES[n] = ("ANDA", F[n]())
