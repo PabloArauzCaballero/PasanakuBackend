@@ -46,6 +46,7 @@ ninguna
 | H2.S3.M1 y M2 | DESCARTADO | pasaron a E5 y E12 |
 
 ## Evidencia
+- **Con #1114 unido (`21e11fb22`, que trae #977, #1065, #1113, #1120 y #1069):** `publicidad` 764, `erp` 212, `identidad` 1094 y `notificaciones` 642, con `testClasses`, `contractTest` de todos y barrido de plataforma, 0 fallas y 0 salteadas. El control nuevo de esquema sobre base existente pasa contra `test` y contra `dev`; humo, 168 de 168. `yarn test:front`: 16 de 17 tareas en verde (backoffice 1911, app 2273, `diseno_flutter` 465). **La que falla es `packages/simulado`, por el ejemplo `garantia/listarExpedientesSinAviso`: viene de esa punta y lo corrige E4; este PR no lo toca.** Los dos eventos de campañas y política quedan declarados como rastro en `eventos-sin-oyente.json`.
 - Con #998 y la punta definitiva de #977 (`9f85a84bc`) unidos, 0 fallas y 0 salteadas: `publicidad` 763, `erp` 210, `notificaciones` 591, `identidad` 1089; `testClasses` completo, `contractTest` de todos y barrido de plataforma. Con la punta anterior de #977, que no difiere en estas partes: `cumplimiento` 615, backoffice 2000 con tipos y lint, y app 2225 con `analyze`.
 - Esquema y semillas dos veces sobre bases creadas con `dev`, con `test` e74ddb1b6 y una nueva: 0 errores. Humo 167 OK, 0 FALLA en las tres.
 - `evidencia/h1.txt`, `evidencia/h2-avisos.txt`, `evidencia/h3-anuncios-rol-real.txt`. Artifact de capturas: `backoffice-capturas-<sha>` del CI de #978.
