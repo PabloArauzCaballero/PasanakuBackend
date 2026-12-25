@@ -53,7 +53,7 @@ No se genera ningún asiento ni cambia ningún importe: el monto del expediente 
 Las tres ramas juntas, en `evidencia/union.txt`: chocaron solo cifras y las suites pasan. El aviso ya abre «Tus casos».
 
 ## No cubierto
-- El freno con servicios reales no cubrió menos días al volver ni la apelación rechazada: eso está en las pruebas con el reloj corrido.
+- El recorrido real del freno no cubrió dos cortes seguidos ni un caso que quede firme antes de que `garantia` sepa de la suspensión.
 - Si identidad tarda en avisar un bloqueo, en ese lapso una restricción puede entrar; al llegar el mensaje se levanta sola.
 - Mientras la cuenta está suspendida, notificaciones todavía muestra una fecha límite que no corre: siempre a favor de la persona.
 - Que el caso salga de la lista se vio por la API real, no en la pantalla.
