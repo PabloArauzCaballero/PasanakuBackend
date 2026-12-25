@@ -8,9 +8,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../alianzas/rutas_de_la_tienda.dart';
 import 'estado/envios.dart';
 import 'estado/hilo.dart';
+import 'estado/producto_del_hilo.dart';
 import 'presentacion/burbuja_del_hilo.dart';
+import 'presentacion/cinta_de_producto.dart';
 import 'presentacion/hoja_de_acciones.dart';
 import 'presentacion/pagina_siguiente.dart';
 import 'textos.dart';
@@ -57,6 +60,21 @@ class PantallaDeConversacion extends ConsumerWidget {
                 ),
               ),
             ),
+            if (hilo.value?.conversacion case final c?)
+              if (ref.watch(
+                    productoDelHiloProvider((
+                      conversacionId: conversacionId,
+                      origenId: c.publicacionOrigenId,
+                    )),
+                  )
+                  case final p?)
+                // `go` y no `push`: la ficha vive dentro de las pestañas, y apilarla sobre
+                // el chat (que está encima de ellas) duplica las llaves del navegador.
+                CintaDeProducto(
+                  producto: p,
+                  alTocar: () =>
+                      context.go(rutaDeLaPublicacion(p.publicacionId)),
+                ),
             Expanded(
               child: EstadoDePantalla<EstadoDelHilo>(
                 valor: hilo,

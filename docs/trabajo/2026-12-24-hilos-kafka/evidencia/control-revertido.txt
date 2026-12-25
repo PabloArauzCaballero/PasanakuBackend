@@ -1,0 +1,5 @@
+PlataformaBarridoTest > tamano-archivo: ningun archivo de plataforma llega a 300 lineas FAILED
+SinHilosVirtualesBarridoTest > ningun application.yml ni el generador encienden los hilos virtuales FAILED
+    Expecting empty but was: ["servicios/tarifas/src/main/resources/application.yml"]
+> Task :plataforma:comun-pruebas:testBarrido FAILED
+BUILD FAILED in 5s

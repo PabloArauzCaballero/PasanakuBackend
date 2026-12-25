@@ -105,6 +105,33 @@ public class AsientoRepositorio {
                 .fetchOptional(r -> r.value1());
     }
 
+    /** Un asiento de un origen, con el original al que reversa (si es una reversa de CU-24). */
+    public record AsientoDelOrigen(UUID id, long numero, UUID asientoReversaId) {}
+
+    /**
+     * Todos los asientos de un origen, en el orden en que entraron al libro (numero ascendente). Lo usa quien asienta una
+     * correccion parcial de un hecho ya asentado (p. ej. la devolucion de una comision) para ver el original y lo que ya
+     * se corrigio. Solo lectura.
+     */
+    public List<AsientoDelOrigen> delOrigen(DSLContext dsl, String origenTipo, UUID origenId) {
+        return dsl.select(ASIENTO_CONTABLE.ID, ASIENTO_CONTABLE.NUMERO, ASIENTO_CONTABLE.ASIENTO_REVERSA_ID)
+                .from(ASIENTO_CONTABLE)
+                .where(ASIENTO_CONTABLE.ORIGEN_TIPO.eq(origenTipo))
+                .and(ASIENTO_CONTABLE.ORIGEN_ID.eq(origenId))
+                // Las reversas de CU-24 se escriben REVERSADO (R-AUD-11): tambien cuentan como correccion ya hecha.
+                .and(ASIENTO_CONTABLE.ESTADO.in("CONFIRMADO", "REVERSADO"))
+                .orderBy(ASIENTO_CONTABLE.NUMERO.asc())
+                .fetch(r -> new AsientoDelOrigen(r.value1(), r.value2(), r.value3()));
+    }
+
+    /**
+     * Serializa, dentro de la transaccion, a quienes asientan sobre el MISMO origen. Es un candado de aviso y no un
+     * {@code FOR UPDATE}: el rol de la aplicacion no tiene {@code UPDATE} sobre el mayor (append-only, regla 91.2.5).
+     */
+    public void bloquearOrigen(DSLContext dsl, String origenTipo, UUID origenId) {
+        dsl.execute("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))", "mayor:" + origenTipo + ":" + origenId);
+    }
+
     public List<MovimientoExistente> movimientosDe(DSLContext dsl, UUID asientoId) {
         return dsl.select(
                         MOVIMIENTO_CONTABLE.CUENTA_ID,
