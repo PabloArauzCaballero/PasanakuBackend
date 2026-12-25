@@ -1,0 +1,9 @@
+$ ./gradlew spotlessApply :plataforma:comun-pruebas:check testBarrido :servicios:nucleo-financiero:integrationTest --tests '*CU17Listado*' --tests '*CU13BilleteraAjena*'
+BUILD SUCCESSFUL in 2m 8s
+IdsAleatoriosTest 6, CU17ListadoTest 5, CU13BilleteraAjenaTest 7: 0 fallos
+  laViejaDaFalsoPositivo / toleraElUuidYLaHora: la asercion anterior falla con el UUID 8b87777d-... y sin importe
+  detectaElImporteEnCadaCampo: con el importe filtrado en cada uno de seis campos, la asercion nueva falla
+
+$ ./gradlew :servicios:grupos:integrationTest --tests '*CU137Desempate*'
+BUILD SUCCESSFUL in 18s
+CU137DesempateSorteadoTest 7: 0 fallos
