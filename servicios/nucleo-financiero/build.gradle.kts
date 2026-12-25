@@ -48,6 +48,13 @@ dependencies {
     testImplementation(libs.spring.boot.jdbc)  // DriverManagerDataSource, DataSourceTransactionManager
 }
 
+// Los contextos completos que la suite deja abiertos (ArranqueTest y otros) comparten la base con las demas pruebas, y su
+// consulta automatica de recargas corre cada 10 s: si toma la orden de otra prueba (FOR UPDATE SKIP LOCKED), esa prueba
+// ve cero ordenes. Aca no se dispara sola; las pruebas de CU-10 llaman a la consulta ellas mismas.
+tasks.withType<Test>().configureEach {
+    systemProperty("aportaya.recarga.consulta.cadencia-ms", "86400000")
+}
+
 // JPA esta PROHIBIDO (ADR-016): compite con sql/ por la propiedad del esquema y
 // su dirty checking es incompatible con append-only. La convencion falla el build
 // si alguien lo agrega, pero dejarlo escrito acá ahorra la discusion.
