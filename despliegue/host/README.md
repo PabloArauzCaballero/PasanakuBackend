@@ -35,7 +35,7 @@ scp despliegue/host/reconstruir-si-cambio.sh root@161.97.85.216:/tmp/
 ssh root@161.97.85.216 'install -m 755 /tmp/reconstruir-si-cambio.sh /opt/aportaya/bin/'
 ```
 
-No hace falta reiniciar nada: `aportaya-autodespliegue.timer` lo invoca cada dos minutos
+Necesita ademas `imagenes.sh` y `volver-a.sh` (ver abajo). No hace falta reiniciar nada: `aportaya-autodespliegue.timer` lo invoca cada dos minutos
 y toma la version nueva en la corrida siguiente.
 
 ## Que cambia respecto de lo que corre hoy en el host
@@ -60,3 +60,36 @@ Los cinco salen de fallas medidas, no de prolijidad. El detalle de cada una esta
   build falle.
 - Nada vigila que la imagen desplegada corresponda al commit desplegado. Hoy se compara
   a mano: `docker images --filter reference=aportaya/*:test` contra la hora del despliegue.
+
+## Vigía, retención de imágenes e infraestructura versionada (desde 2026-12-24)
+
+Instalación y vuelta atrás, paso a paso: `docs/trabajo/2026-12-24-vigia-host/INSTALAR.md`.
+
+| Archivo | Qué hace |
+| --- | --- |
+| `vigia.sh` + `aportaya-vigia.{service,timer}` | Cada minuto: arranca lo apagado, reinicia lo unhealthy de a uno, repone la política de reinicio, mira Kafka y outbox. `--inventario` no toca nada |
+| `kafka_estado.py` | Grupos sin consumidor y atraso creciente, sin JVM |
+| `imagenes.sh`, `volver-a.sh` | Etiqueta por sha, retención y vuelta atrás |
+| `infra-compose.yml` | PostgreSQL, PgBouncer, MinIO, Redis y Kafka del host, sin secretos |
+| `verificar_infra.py` | Falla si un servicio queda sin reinicio o sin healthcheck |
+
+### Comparar la infraestructura antes de instalarla
+
+El archivo del repo **no se leyó del host**: se reconstruyó desde `despliegue/compose/base.yml` y
+`despliegue/TEST.md`. Antes de instalarlo:
+
+```bash
+comparar-infra.sh /opt/aportaya/infra/docker-compose.yml infra-compose.yml --env-file /opt/aportaya/infra/.env
+```
+
+Muestra el diff de `docker compose config` de los dos, con claves y usuarios tapados. Un volumen con otro nombre
+levanta una base vacía.
+
+### Pruebas (Docker de una máquina descartable, nunca el host)
+
+```bash
+despliegue/host/pruebas/medir_kafka.sh <dir>          # costo del healthcheck y broker colgado
+despliegue/host/pruebas/probar_kafka_estado.sh <dir>  # el mismo <dir>
+despliegue/host/pruebas/probar_vigia.sh <dir-nuevo>
+despliegue/host/pruebas/probar_reconstruir.sh <dir-nuevo>
+```
