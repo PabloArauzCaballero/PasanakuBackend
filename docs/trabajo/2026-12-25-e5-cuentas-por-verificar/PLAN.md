@@ -9,7 +9,8 @@
 - `verificarCuentaPorOperador` (`entregas.yaml`) existe; ninguna operación lista las cuentas `PENDIENTE` / `EN_REVISION`.
 - `cuenta_bancaria_beneficiario` no guarda cuándo se registró: no se puede ordenar por antigüedad.
 - Quién no puede decidir ya lo aplica el servidor: el titular (AP-CU18-10) y quien la rechazó (AP-CU18-15).
-- `entregas.yaml` y `CuentasBancariasController` los cambian #1040 y #1052 (E1): se tocan recién cuando entren.
+- `entregas.yaml` y `CuentasBancariasController` los cambian #1040 y #1052 (E1). Corrección del plan: E1 avisó que no hace falta
+  esperarlos; el choque se resuelve al unir.
 
 ## Alcance
 - IN: columna `en_espera_desde`, lectura paginada con rastro, `GET /cuentas-bancarias/por-verificar`, lista y formulario.
@@ -21,12 +22,12 @@
 **CA:** Dado una cuenta recién registrada, cuando un operador abre Cuentas destino, entonces la ve, la elige y decide; y si es
 su cuenta o él la rechazó, la pantalla le dice por qué no puede.
 **DoD:** suites de entregas y backoffice, E2E completos y controles del CI en verde; capturas miradas.
-**Estado:** TODO
+**Estado:** HECHO
 
 ### H1.S1 — Pantalla contra un doble declarado (regla 65)
 **CA:** los tres niveles del contrato resueltos en pantalla.
 **DoD:** unitarias, axe y E2E de la carpeta en verde.
-**Estado:** TODO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
@@ -38,25 +39,25 @@ su cuenta o él la rechazó, la pantalla le dice por qué no puede.
 ### H1.S2 — Servidor
 **CA:** la cola sale de la base con el rol real, ordenada y con rastro de lectura.
 **DoD:** `:servicios:entregas:check integrationTest` en verde.
-**Estado:** TODO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | Columna `en_espera_desde` en el modelo y su índice | base nueva y base existente quedan iguales | `aplicar.sql` ×2 → EXIT 0 y humo sin fallas | TODO |
-| H1.S2.M2 | Registro y pedido de revisión escriben la fecha | la fila la tiene | prueba de integración → PASS | TODO |
-| H1.S2.M3 | Lectura paginada con rastro y rol real | orden, motivo y rastro correctos con `svc_entregas` | prueba de integración → PASS | TODO |
-| H1.S2.M4 | Contrato y ruta (después de #1040 y #1052) | 403 sin permiso, 200 con página | prueba web → PASS | TODO |
-| H1.S2.M5 | (Encontrada en el camino) la prueba de firma inválida de CU-28 falla 1 de cada 256 veces | la firma mala nunca es igual a la buena | `CU28AvisoFirmadoDelProveedorTest` → PASS | TODO |
+| H1.S2.M1 | Columna `en_espera_desde` en el modelo y su índice | base nueva y base existente quedan iguales | `aplicar.sql` ×2 → EXIT 0 y humo sin fallas | HECHO |
+| H1.S2.M2 | Registro y pedido de revisión escriben la fecha | la fila la tiene | prueba de integración → PASS | HECHO |
+| H1.S2.M3 | Lectura paginada con rastro y rol real | orden, motivo y rastro correctos con `svc_entregas` | prueba de integración → PASS | HECHO |
+| H1.S2.M4 | Contrato y ruta | 403 sin permiso, 200 con página | prueba web → PASS | HECHO |
+| H1.S2.M5 | (Encontrada en el camino) la prueba de firma inválida de CU-28 falla 1 de cada 256 veces | la firma mala nunca es igual a la buena | `CU28AvisoFirmadoDelProveedorTest` → PASS | HECHO |
 
 ### H1.S3 — Cierre
 **CA:** pantalla y servidor hablan el mismo contrato.
 **DoD:** suites y controles en verde.
-**Estado:** TODO
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S3.M1 | Tipos a mano reemplazados por los generados | 0 tipos espejo de la lista | `yarn typecheck` → EXIT 0 | TODO |
-| H1.S3.M2 | Regresión completa | sin rojos | unitarias, E2E, `check integrationTest`, controles → PASS | TODO |
+| H1.S3.M1 | Tipos a mano reemplazados por los generados | 0 tipos espejo de la lista | `yarn typecheck` → EXIT 0 | HECHO |
+| H1.S3.M2 | Regresión completa | sin rojos | unitarias, E2E, `check integrationTest`, controles → PASS | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
