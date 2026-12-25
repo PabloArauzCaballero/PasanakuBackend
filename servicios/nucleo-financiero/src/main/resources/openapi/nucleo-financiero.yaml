@@ -50,13 +50,13 @@
 openapi: 3.1.0
 info:
   title: nucleo-financiero
-  version: 3.2.0
+  version: 3.13.0
   description: >-
     Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
 
-    3.2.0 (2026-12-25) · CU-174, compatible: `listarRecargasSinAcreditar`, `proponerResolucionDeRecarga`,
+    3.13.0 (2026-12-25) · CU-174, compatible: `listarRecargasSinAcreditar`, `proponerResolucionDeRecarga`,
     `aprobarResolucionDeRecarga` y `rechazarResolucionDeRecarga`. Una recarga pagada despues de vencer ahora se acredita:
     `acreditarRecarga` responde 200 donde antes respondia AP-CU10-05. Ningun esquema existente cambia.
 

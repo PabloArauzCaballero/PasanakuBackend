@@ -79,4 +79,4 @@ que no existió; queda en la bitácora y lo detecta la conciliación (f).
 | 72 horas y 15 minutos, configurables | Orquestadora: provisorio hasta elegir pasarela |
 | Un pago por otro importe entra por lo que se cobró, menos el costo del proveedor de esa orden | Contabilidad |
 | Una billetera congelada o bloqueada por autoridad recibe la recarga, como hasta ahora; solo la cerrada o en cierre va a Tesorería | Cumplimiento |
-| Contrato 3.2.0, CU-174 y R-BIL-42 | F1 |
+| Contrato 3.13.0, CU-174 y R-BIL-42 | F1 |
