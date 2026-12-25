@@ -41,9 +41,11 @@ if hasattr(sys.stdout, "reconfigure"):
 
 DECLARACION = R / "docs" / "auditoria-produccion" / "eventos-sin-oyente.json"
 PREFIJO = "aportaya."
-# Decision de la orquestadora (2026-12-25): estos hechos los trabaja Cumplimiento y no salen por ningun canal. Van por
-# prefijo para alcanzar a los que se agreguen despues.
-SIN_AVISO = ("cumplimiento.uif_", "cumplimiento.caso_", "cumplimiento.alerta_")
+# Decision de la orquestadora (2026-12-25): los hechos de Cumplimiento no se le avisan a la persona por ningun canal. Estan
+# prohibidos todos, tambien los que se agreguen despues, salvo los que se aprobaron uno por uno.
+SIN_AVISO = "cumplimiento."
+SE_AVISAN = {"cumplimiento.reclamo_respondido", "cumplimiento.reclamo_prorrogado", "cumplimiento.instancia_resuelta",
+             "cumplimiento.diligencia_observada"}
 LISTAS = ("informativos", "falta_oyente", "sin_revisar", "oyentes_sin_emisor")
 
 
@@ -66,8 +68,8 @@ def medir() -> tuple[set[str], set[str], set[str]]:
 
 
 def prohibidos(por_notificaciones: set[str]) -> list[str]:
-    return [f"`{e}` lo escucha notificaciones, y es un hecho que nunca se le avisa a la persona: saca ese oyente."
-            for e in sorted(por_notificaciones) if e.startswith(SIN_AVISO)]
+    return [f"`{e}` lo escucha notificaciones, y es un hecho que no se le avisa a la persona: saca ese oyente, o pedi que se apruebe y sumalo a SE_AVISAN."
+            for e in sorted(por_notificaciones - SE_AVISAN) if e.startswith(SIN_AVISO)]
 
 
 def comparar(emitidos: set[str], escuchados: set[str], d: dict) -> list[str]:
@@ -132,7 +134,7 @@ def self_test() -> int:
         (len(con(sin_revisar=["a.info"])) == 2, "invalido: declarado dos veces, y el que quedo afuera"),
         (comparar(emitidos, escuchados | {"a.hueco"}, base) == [], "limite: resolver un hueco no rompe el CI de nadie"),
         (resueltos(emitidos, escuchados | {"a.viejo"}, base) == ["a.viejo"], "lo resuelto se avisa"),
-        (len(prohibidos({"cumplimiento.uif_nuevo", "cumplimiento.reclamo_respondido"})) == 1,
+        (len(prohibidos({"cumplimiento.nuevo", "cumplimiento.reclamo_respondido"})) == 1,
          "invalido: notificaciones escucha un hecho que no se avisa"),
         (bajar(base, ["a.viejo"])["tope_sin_revisar"] == 0, "bajar tambien baja el tope"),
     ]

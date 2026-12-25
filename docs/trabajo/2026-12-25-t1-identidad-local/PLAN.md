@@ -17,7 +17,7 @@
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | El control con sus casos | Los 19 casos dan lo esperado | `verificar_identidad_local.py --self-test` → 0 | HECHO |
+| H1.S1.M1 | El control con sus casos | Los 26 casos dan lo esperado | `verificar_identidad_local.py --self-test` → 0 | HECHO |
 | H1.S1.M2 | El paso 6b6 | Verde sobre dev | `verificar_identidad_local.py` → 0 | HECHO |
 
 ## Riesgos y bloqueos previstos

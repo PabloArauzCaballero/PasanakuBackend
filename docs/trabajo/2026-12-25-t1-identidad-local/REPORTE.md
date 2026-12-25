@@ -8,7 +8,7 @@
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
 |---|---|---|---|
-| H1.S1.M1 | Reconoce lo prohibido en Java, configuración y SQL | `python3 -I scripts/verificar_identidad_local.py --self-test` | 19 de 19 |
+| H1.S1.M1 | Reconoce lo prohibido en Java, configuración y SQL | `python3 -I scripts/verificar_identidad_local.py --self-test` | 26 de 26 |
 | H1.S1.M2 | El código de hoy no fija la identidad en la sesión | `python3 -I scripts/verificar_identidad_local.py` | OK, 2347 archivos, 0 lugares |
 
 ## A medias
@@ -22,7 +22,8 @@ Con un `set_config` de sesión partido en dos líneas dentro de un servicio, sal
 - Artifact de capturas: ninguno: sin cambio visual
 
 ## No cubierto
-- Es estático: no ve una sentencia armada entera con variables.
+- Es estático. Lo que no puede leer entero (`set_config` por DSL, `SET` con la clave en una variable) da rojo; una sentencia
+  armada entera en otra variable no se ve. Un `CREATE FUNCTION … SET app.x`, que se restaura solo, daría un rojo de más.
 - No mira si un `set_config` local corre fuera de una transacción: ahí no filtra, pero tampoco tiene efecto.
 - `comun-pruebas` queda afuera: abre la conexión con el rol a propósito y no se despliega.
 

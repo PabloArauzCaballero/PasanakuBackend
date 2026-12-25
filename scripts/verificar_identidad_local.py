@@ -30,10 +30,15 @@ JAVA = re.compile(r'"""(?:\\.|[^\\])*?"""|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n]
 SQL = re.compile(r"'(?:''|[^'])*'|--[^\n]*|/\*.*?\*/", re.S)
 YAML = re.compile(r'"(?:\\.|[^"\\\n])*"|(?:^|(?<=\s))#[^\n]*', re.M)
 REGLAS = (
-    (re.compile(rf"\bSET\s+(?:SESSION\s+)?{CLAVE}", re.I), "se fija en la sesion: usa SET LOCAL o set_config(..., true)"),
+    (re.compile(rf"\bSET\s+(?:SESSION\s+)?\\?\"?{CLAVE}", re.I), "se fija en la sesion: usa SET LOCAL o set_config(..., true)"),
     (re.compile(r"\bSET\s+(?:SESSION\s+)?ROLE\b(?!\s*=\s*\?)", re.I), "cambia el rol de la sesion: usa SET LOCAL ROLE"),
     (re.compile(r"\bSET\s+SESSION\s+AUTHORIZATION\b", re.I), "cambia el usuario de la sesion"),
     (re.compile(rf"-c(?:\s|%20|\+)*(?:{CLAVE}|role)(?:\s|%20)*(?:=|%3D)", re.I), "la fija al abrir la conexion"),
+    # Lo que no se puede leer entero falla: es la unica forma de que nadie lo esconda sin querer.
+    (re.compile(r"\bset_config\b(?!\s*\()|\bsetConfig\s*\(", re.I), "set_config que no es la llamada literal: no se puede leer"),
+    (re.compile(r'"\s*SET\s+(?:SESSION\s+)?"\s*\+', re.I), "SET con la clave en una variable: no se puede leer"),
+    (re.compile(r"'\s*SET\s+(?:SESSION\s+)?%", re.I), "SET armado con format(): no se puede leer"),
+    (re.compile(r'\bname\s*\(\s*"(?:app|aportaya)"'), "la clave armada con name(): usa set_config(..., true)"),
 )
 
 
@@ -81,7 +86,8 @@ def revisar(texto: str, tipo: str) -> list[tuple[int, str]]:
     for regla, motivo in REGLAS:
         mal += [(m.start(), motivo) for m in regla.finditer(limpio)
                 # ALTER DATABASE ... SET app.entorno: la marca de una base de desarrollo.
-                if not re.search(r"\bALTER\s+DATABASE\s+\S+\s+$", limpio[:m.start()], re.I)]
+                if not (re.search(r"\bALTER\s+DATABASE\s+\S+\s+$", limpio[:m.start()], re.I)
+                        and m.group().lower().endswith("app.entorno"))]
     return sorted((limpio.count("\n", 0, i) + 1, motivo) for i, motivo in mal)
 
 
@@ -111,6 +117,13 @@ def self_test() -> int:
         ("sql", "SET SESSION AUTHORIZATION otro;", 1, "SET SESSION AUTHORIZATION"),
         ("sql", "ALTER ROLE svc_x SET app.rol = 'sistema';", 1, "ALTER ROLE"),
         ("sql", "ALTER DATABASE x SET app.entorno = 'dev';", 0, "la marca de desarrollo"),
+        ("sql", "ALTER DATABASE x SET app.rol = 'sistema';", 1, "ALTER DATABASE con otra clave"),
+        ("java", 'dsl.execute("SET \\"app.rol\\" = 1");', 1, "la clave entre comillas"),
+        ("java", 'dsl.execute("SET " + CLAVE + " = 1");', 1, "SET con la clave variable"),
+        ("java", 'DSL.function("set_config", String.class, val("app.rol"), val(x), val(false));', 1, "set_config por DSL"),
+        ("java", 'Routines.setConfig(dsl.configuration(), "app.rol", x, false);', 1, "la rutina generada"),
+        ("java", 'dsl.set(name("app", "rol"), val(x)).execute();', 1, "SET por DSL"),
+        ("sql", "EXECUTE format('SET %I = %L', clave, valor);", 1, "SET armado con format"),
         ("sql", "PERFORM set_config('row_security', previo, true); -- SET app.x = 1", 0, "funcion de la base, local"),
         ("sql", "PERFORM set_config('app.rol', coalesce(a, 'x'), false);", 1, "funcion de la base, de sesion"),
         ("yml", "connection-init-sql: SET app.rol = 'x'", 1, "al abrir la conexion del pool"),

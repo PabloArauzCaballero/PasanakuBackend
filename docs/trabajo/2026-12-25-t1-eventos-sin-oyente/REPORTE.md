@@ -34,6 +34,7 @@ ninguno
 - 63 huecos declarados, 27 de dinero; seis esperan dueña. El control evita que se sumen más; no los arregla.
 
 ## Decisiones y ambigüedades
+- Notificaciones no puede escuchar ningún hecho de Cumplimiento, salvo cuatro aprobados por nombre.
 - Resolver un hueco no pone en rojo a nadie: el control avisa, y `--bajar` limpia la declaración. Así las ramas de cada
   dueña no chocan por esa lista.
 - Los emitidos salen de `registrar_esquemas.py` y los oyentes de `listar_topicos.py`, sin un tercer lector del código.

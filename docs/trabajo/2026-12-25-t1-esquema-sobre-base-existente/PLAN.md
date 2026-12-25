@@ -12,7 +12,7 @@
 ## H1 — La actualización se prueba, no solo la instalación
 **CA:** Dada una base con el esquema y los datos de dev o de test, cuando se aplica dos veces el SQL del PR, entonces
 termina bien, no pierde filas y no le falta nada de lo que tiene una base nueva.
-**DoD:** verde sobre dev y rojo en seis roturas a propósito. **Estado:** HECHO
+**DoD:** verde sobre dev y rojo en ocho roturas a propósito. **Estado:** HECHO
 
 ### H1.S1 — El control
 **CA:** usa el guion real del despliegue. **DoD:** las corridas. **Estado:** HECHO

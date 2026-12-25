@@ -9,7 +9,7 @@
 | ID | Qué se logró | Comando | Resultado |
 |---|---|---|---|
 | H1.S1.M1 | Una base de dev y una de test se actualizan dos veces, con sus datos | `bash scripts/ci/esquema_sobre_base_existente.sh <commit>` | PASS, un minuto cada una |
-| H1.S1.M2 | Seis roturas a propósito dan rojo con el motivo; 2bbc3f7f8 (la punta de #1007 que halló R4) da rojo y 6243b993f, su corrección, verde | lo mismo | ver evidencia |
+| H1.S1.M2 | Ocho roturas a propósito dan rojo con el motivo; 2bbc3f7f8 (la punta de #1007 que halló R4) da rojo y 6243b993f, su corrección, verde | lo mismo | ver evidencia |
 | H1.S1.M3 | Paso en `boveda-y-esquema.yml` | — | YAML válido |
 
 ## A medias
@@ -26,6 +26,7 @@ columna obligatoria sin valor por omisión      falta: columna identidad.usuario
 un DELETE dentro del esquema                   habia 3, quedan 1 · actualizar la base perdio filas
 CHECK ampliado solo en el CREATE TABLE         (directo) base nueva … 'ENSAYO', 'ACEPTADA' · base actualizada … 'ACEPTADA'
 permiso que la base vieja conserva             sobra: permiso identidad.usuario de svc_erp => DELETE
+restricción o disparador retirados del modelo  sobra: … ck_reemplazo_participante_estado · … tg_transaccion_billetera_hash
 2bbc3f7f8 sobre dev                            (directo) column "orden_inversion_id" … does not exist
 ```
 - Artifact de capturas: ninguno: sin cambio visual
@@ -44,6 +45,8 @@ ninguno
   falta, se agrega una excepción con motivo.
 
 ## Decisiones y ambigüedades
+- Que sobre una restricción, un disparador, un índice único, un permiso, una política o una función es falla (R4 en #1069):
+  la base vieja se comportaría distinto. Una columna, un índice común o una tabla retirados pueden quedar.
 - Dos caminos: `despliegue/aplicar-esquema.sh`, que es el del servidor y el que manda, y `aplicar.sql` directo, que
   detecta una columna o un CHECK sin declarar para bases viejas. El caso de R4 solo falla por el segundo.
 - Une el guion de E3 (comparar contra una base nueva) con el de datos y conteo de filas: queda uno solo.

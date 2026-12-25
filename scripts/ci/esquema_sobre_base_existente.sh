@@ -8,8 +8,8 @@
 #   2. le aplica el de este cambio DOS veces por dos caminos: el guion del despliegue (despliegue/aplicar-esquema.sh) y
 #      sql/aplicar.sql directo, que ademas detecta una columna sin declarar en COLUMNAS_AGREGADAS;
 #   3. exige que no se pierda ninguna fila, que la segunda vez no cambie la estructura y que quede igual que una base
-#      nueva, tambien en la definicion de cada pieza y en sus permisos. Una columna de mas
-#      (algo retirado) no es falla; un permiso o una politica de mas, si.
+#      nueva, tambien en la definicion de cada pieza y en sus permisos. Una columna, un
+#      indice comun o una tabla de mas no son falla; una restriccion, un disparador, un permiso o una politica, si.
 # Usa bases propias (ci_vieja, ci_directa y ci_nueva) y las borra al salir. Pide un usuario que pueda crear bases.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
@@ -26,11 +26,8 @@ limpiar() {
 trap limpiar EXIT
 fallo() { echo "::error title=Esquema sobre una base existente::$1"; exit 1; }
 
-# El guion del despliegue lee /sql, que es donde la imagen lo copia.
-if [ "$(readlink -f /sql 2> /dev/null)" != "$(readlink -f sql)" ]; then
-  [ ! -e /sql ] || [ -L /sql ] || fallo "/sql existe y no es un enlace: no lo piso."
-  if [ -w / ]; then ln -sfn "$PWD/sql" /sql; else sudo ln -sfn "$PWD/sql" /sql; fi
-fi
+# El guion del despliegue lee /sql, que es donde la imagen lo copia: se corre tal cual, con esa ruta cambiada por la de aca.
+sed "s#/sql/#$PWD/sql/#g" despliegue/aplicar-esquema.sh > "$tmp/aplicar-esquema.sh"
 
 armar() { # base, carpeta sql
   psql -d postgres -v ON_ERROR_STOP=1 -qc "DROP DATABASE IF EXISTS $1 WITH (FORCE)" -c "CREATE DATABASE $1" \
@@ -114,9 +111,22 @@ psql -d postgres -v ON_ERROR_STOP=1 -qc "DROP DATABASE IF EXISTS ci_directa WITH
 armar ci_nueva sql
 piezas ci_nueva > "$tmp/nueva"
 
-despliegue() { PGDATABASE=ci_vieja PGOPTIONS='' bash despliegue/aplicar-esquema.sh; }
+despliegue() { PGDATABASE=ci_vieja PGOPTIONS='' bash "$tmp/aplicar-esquema.sh"; }
 # Sin la expansion de columnas del despliegue, una columna nueva tiene que estar declarada en COLUMNAS_AGREGADAS.
 directo() { psql -d ci_directa -v ON_ERROR_STOP=1 -q -f sql/aplicar.sql && psql -d ci_directa -v ON_ERROR_STOP=1 -q -f sql/60_semillas/sembrar.sql; }
+
+# Lo que una base nueva ya no tiene y la actualizada si. Una columna, un indice comun o una tabla retirados pueden quedar
+# (se contrae despues, regla 97.3); una restriccion, un disparador, un indice unico, un permiso o una politica, no.
+sobrantes() {
+  awk -F ' => ' '
+    NR == FNR { nueva[$1] = 1; if ($1 ~ /^seguridad por fila /) { sub(/^seguridad por fila /, "", $1); tabla[$1] = 1 }; next }
+    $1 in nueva || $1 ~ /^columna / || ($1 ~ /^indice / && $2 !~ /^CREATE UNIQUE/) { next }
+    $1 ~ /^(restriccion|indice|disparador|politica|permiso|seguridad)/ && $1 !~ /^permiso esquema/ {
+      n = split($1, palabra, " "); objeto = palabra[1] == "seguridad" ? palabra[4] : palabra[2]
+      split(objeto, parte, "."); if (!((parte[1] "." parte[2]) in tabla)) next
+    }
+    { print }' "$tmp/nueva" "$1"
+}
 
 probar() { # nombre del camino, base
   local camino=$1 bd=$2 vez perdidas faltan sobran
@@ -139,12 +149,6 @@ probar() { # nombre del camino, base
     fallo "la segunda aplicacion cambio la estructura: no es repetible ($camino)."
   fi
   faltan=$(comm -23 "$tmp/nueva" "$tmp/piezas2")
-  # Una columna retirada puede quedar; un permiso o una politica que ya no esta en el modelo, no.
-  sobran=$(comm -13 "$tmp/nueva" "$tmp/piezas2" | grep -E '^(permiso|politica|seguridad)' || true)
-  if [ -n "$sobran" ] && [ -z "$faltan" ]; then
-    head -15 <<< "$sobran" | cut -c1-300 | sed 's/^/  sobra: /'
-    fallo "una base actualizada conserva $(wc -l <<< "$sobran") permiso(s) o politica(s) que una nueva no tiene ($camino)."
-  fi
   if [ -n "$faltan" ]; then
     while IFS= read -r linea; do
       echo "  base nueva:       ${linea:0:300}"
@@ -152,6 +156,11 @@ probar() { # nombre del camino, base
       echo "  base actualizada: ${quedo:0:300}"
     done < <(head -15 <<< "$faltan")
     fallo "una base actualizada queda distinta de una nueva en $(wc -l <<< "$faltan") pieza(s) ($camino)."
+  fi
+  sobran=$(sobrantes "$tmp/piezas2")
+  if [ -n "$sobran" ]; then
+    head -15 <<< "$sobran" | cut -c1-300 | sed 's/^/  sobra: /'
+    fallo "una base actualizada conserva $(wc -l <<< "$sobran") pieza(s) que una nueva no tiene, y las dos se comportarian distinto. Hay que retirarlas tambien de la base vieja (DROP ... IF EXISTS) ($camino)."
   fi
 }
 probar despliegue ci_vieja
