@@ -525,7 +525,7 @@ principal del trabajo de gobierno de usuarios.
 | A-1 | **Resuelta por Pablo (2026-11-26)**: si la medida queda firme, la entrega retenida **sigue retenida** hasta resolución humana (operador con segundo factor); nada se libera ni se aplica a deuda solo | Implementado: retención tras la firmeza hasta `liberarEntregaRetenidaPorMedida` (`R-SEG-17`) | — |
 | A-2 | ~~Unidad de la prescripción~~ — **resuelta**: [[politica_medida_cuenta]] guarda `prescribe_en_meses` y `duracion_maxima_suspension_dias` en columnas propias | — | — |
 | A-3 | **Resuelta por Pablo (2026-11-25)**: la segunda instancia dispone de 10 días hábiles desde la recepción acreditada | Si vence el plazo sin resolución, se acepta la apelación y se revierte la medida | — |
-| A-4 | **Resuelta por Pablo (2026-11-26)**: en modo restringido QR, recarga y reclamar quedan **bloqueados** | La lista cerrada queda en ver el expediente, descargo, apelación y `pagarCuotaConSaldo` | — |
+| A-4 | **Resuelta por Pablo (2026-11-26)**: en modo restringido QR, recarga y reclamar quedan **bloqueados** | La lista cerrada queda en ver el expediente, descargo, apelación y `pagarCuotaConSaldo`, con la lectura `consultarAdmisibilidadDePago` que ese pago hace a grupos | — |
 
 ## Ver también
 

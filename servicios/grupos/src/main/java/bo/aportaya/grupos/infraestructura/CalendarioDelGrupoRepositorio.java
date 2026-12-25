@@ -1,5 +1,8 @@
 package bo.aportaya.grupos.infraestructura;
 
+import static bo.aportaya.grupos.generado.Tables.PARTICIPANTE;
+
+import bo.aportaya.grupos.dominio.EstadoDeParticipante;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
@@ -180,39 +183,78 @@ public class CalendarioDelGrupoRepositorio {
      * H3.S7.M3 · cierra el ciclo de los grupos cuyo ULTIMO periodo (el de {@code numero = num_periodos}) ya esta
      * {@code CERRADO} o {@code LIQUIDADO} y que no tienen ningun periodo vivo: el grupo pasa a {@code FINALIZADO}. La
      * precondicion va en la escritura (regla 96.3.2): un grupo que ya no esta en curso no se ve, asi que dos vueltas a la
-     * vez cierran el ciclo una sola vez. Un grupo {@code SUSPENDIDO}, cancelado o disuelto no cierra ciclo.
+     * vez cierran el ciclo una sola vez. Un grupo {@code SUSPENDIDO}, cancelado o disuelto no cierra ciclo. Cuenta
+     * {@code CONFORMADO}: iniciar deja al grupo ahi y nadie lo pasa a {@code EN_CURSO} (los mismos tres de la apertura).
      *
      * @return los grupos cuyo ciclo cerro esta vuelta
      */
-    public List<UUID> cerrarLosCiclosTerminados(DSLContext dsl) {
-        return dsl.fetch(
+    public List<CicloCerrado> cerrarLosCiclosTerminados(DSLContext dsl) {
+        // Toma SOLO los que terminaron: tomarlos a todos frenaba a cualquier grupo en curso mientras dura la vuelta. La
+        // segunda
+        // sentencia vuelve a mirar los periodos con las filas ya tomadas.
+        UUID[] terminados = dsl.fetch(
                         """
-                        UPDATE grupos.grupo g SET estado = 'FINALIZADO'
-                         WHERE g.estado IN ('ACTIVO', 'EN_CURSO')
+                        SELECT g.id FROM grupos.grupo g
+                         WHERE g.estado IN ('CONFORMADO', 'ACTIVO', 'EN_CURSO')
                            AND EXISTS (SELECT 1 FROM grupos.periodo u
                                         WHERE u.grupo_id = g.id AND u.numero = g.num_periodos
                                           AND u.estado IN ('CERRADO', 'LIQUIDADO'))
                            AND NOT EXISTS (SELECT 1 FROM grupos.periodo v
                                             WHERE v.grupo_id = g.id
                                               AND v.estado NOT IN ('CERRADO', 'LIQUIDADO', 'CANCELADO'))
-                        RETURNING g.id
+                         ORDER BY g.id FOR UPDATE OF g
                         """)
-                .map(f -> f.get(0, UUID.class));
+                .map(f -> f.get(0, UUID.class))
+                .toArray(UUID[]::new);
+        return dsl.fetch(
+                        """
+                        UPDATE grupos.grupo g SET estado = 'FINALIZADO'
+                          FROM (SELECT id, estado FROM grupos.grupo
+                                 WHERE id = ANY (?::uuid[])) antes
+                         WHERE g.id = antes.id AND g.estado IN ('CONFORMADO', 'ACTIVO', 'EN_CURSO')
+                           AND EXISTS (SELECT 1 FROM grupos.periodo u
+                                        WHERE u.grupo_id = g.id AND u.numero = g.num_periodos
+                                          AND u.estado IN ('CERRADO', 'LIQUIDADO'))
+                           AND NOT EXISTS (SELECT 1 FROM grupos.periodo v
+                                            WHERE v.grupo_id = g.id
+                                              AND v.estado NOT IN ('CERRADO', 'LIQUIDADO', 'CANCELADO'))
+                        RETURNING g.id, antes.estado
+                        """,
+                        (Object) terminados)
+                .map(f -> new CicloCerrado(f.get(0, UUID.class), f.get(1, String.class)));
     }
 
+    /** Un grupo que termino en esta vuelta y desde que estado. */
+    public record CicloCerrado(UUID grupoId, String estadoAnterior) {}
+
     /** El historial del cierre del ciclo; atribuye al creador (la FK exige un usuario real) y el motivo dice que fue el sistema. */
-    public void registrarCierreDelCiclo(DSLContext dsl, UUID grupoId, String motivo, OffsetDateTime ahora) {
+    public void registrarCierreDelCiclo(DSLContext dsl, CicloCerrado cerrado, String motivo, OffsetDateTime ahora) {
         dsl.execute(
                 """
                 INSERT INTO grupos.historial_estado_grupo
                     (grupo_id, estado_anterior, estado_nuevo, motivo, ejecutado_por, fecha_hora)
-                SELECT ?::uuid, 'EN_CURSO', 'FINALIZADO', ?::text, a.creador_id, ?::timestamptz
+                SELECT ?::uuid, ?::text, 'FINALIZADO', ?::text, a.creador_id, ?::timestamptz
                   FROM grupos.alta_grupo a WHERE a.grupo_id = ?
                 """,
-                grupoId,
+                cerrado.grupoId(),
+                cerrado.estadoAnterior(),
                 motivo,
                 ahora,
-                grupoId);
+                cerrado.grupoId());
+    }
+
+    /**
+     * Los usuarios que siguen en el grupo, cada uno una vez y en orden estable: a quienes se avisa que termino. Los
+     * estados salen del dominio; quien se retiro, fue expulsado o fue reemplazado no esta.
+     */
+    public List<UUID> usuariosVinculados(DSLContext dsl, UUID grupoId) {
+        return dsl.selectDistinct(PARTICIPANTE.USUARIO_ID)
+                .from(PARTICIPANTE)
+                .where(PARTICIPANTE.GRUPO_ID.eq(grupoId))
+                .and(PARTICIPANTE.ESTADO.in(
+                        EstadoDeParticipante.VINCULADOS.stream().map(Enum::name).toList()))
+                .orderBy(PARTICIPANTE.USUARIO_ID)
+                .fetch(PARTICIPANTE.USUARIO_ID);
     }
 
     /** Si el periodo sigue {@code ABIERTO}: se lee con la fila tomada, para que el re-aviso no salga de uno que se cerro. */

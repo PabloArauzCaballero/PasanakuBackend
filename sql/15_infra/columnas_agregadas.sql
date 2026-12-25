@@ -119,13 +119,13 @@ ALTER TABLE nucleo_financiero.estado_cuenta_billetera ADD CONSTRAINT ck_estado_c
 COMMENT ON COLUMN nucleo_financiero.estado_cuenta_billetera.motivo_tercero IS 'CK, NULL';
 ALTER TABLE nucleo_financiero.estado_cuenta_billetera ADD COLUMN IF NOT EXISTS solicitado_por UUID;
 COMMENT ON COLUMN nucleo_financiero.estado_cuenta_billetera.solicitado_por IS 'FK, NULL';
-ALTER TABLE nucleo_financiero.estado_cuenta_billetera ADD COLUMN IF NOT EXISTS titular_nombre VARCHAR(161);
-COMMENT ON COLUMN nucleo_financiero.estado_cuenta_billetera.titular_nombre IS 'NULL';
 ALTER TABLE nucleo_financiero.instrumento_fondeo ADD COLUMN IF NOT EXISTS socio_comercial_id UUID;
 COMMENT ON COLUMN nucleo_financiero.instrumento_fondeo.socio_comercial_id IS 'NULL, IDX, polimorfica';
 ALTER TABLE nucleo_financiero.retencion_saldo ADD COLUMN IF NOT EXISTS ejecucion_pendiente BOOLEAN DEFAULT FALSE NOT NULL;
 ALTER TABLE nucleo_financiero.retencion_saldo ADD COLUMN IF NOT EXISTS socio_comercial_id UUID;
 COMMENT ON COLUMN nucleo_financiero.retencion_saldo.socio_comercial_id IS 'NULL, IDX, polimorfica';
+ALTER TABLE nucleo_financiero.transaccion_billetera ADD COLUMN IF NOT EXISTS orden_inversion_id UUID;
+COMMENT ON COLUMN nucleo_financiero.transaccion_billetera.orden_inversion_id IS 'NULL, IDX, polimorfica';
 ALTER TABLE organizador.organizador ADD COLUMN IF NOT EXISTS moneda CHAR(3);
 COMMENT ON COLUMN organizador.organizador.moneda IS 'Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).';
 ALTER TABLE publicidad.anunciante ADD COLUMN IF NOT EXISTS usuario_dueno_id UUID;

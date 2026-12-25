@@ -34,10 +34,10 @@ class EnmascaradorPiiTest {
     @Test
     @DisplayName("Enmascara correos electrónicos")
     void enmascaraCorreos() {
-        String mensaje = "Notificación enviada a pablo.arauz@aportaya.bo con éxito";
+        String mensaje = "Notificación enviada a persona.prueba@aportaya.bo con éxito";
         String resultado = enmascarador.transform(null, mensaje);
 
-        assertThat(resultado).doesNotContain("pablo.arauz@");
+        assertThat(resultado).doesNotContain("persona.prueba@");
         assertThat(resultado).contains("p***@aportaya.bo");
     }
 

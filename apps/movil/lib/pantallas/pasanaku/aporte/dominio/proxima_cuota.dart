@@ -1,8 +1,8 @@
-import 'package:aportaya_cliente_grupos/aportaya_cliente_grupos.dart' as grupos;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../../dominio/cliente.dart';
+import '../../../../dominio/en_paralelo.dart';
 import '../../../../proveedores/sesion.dart';
+import '../../dominio/mis_grupos.dart';
 import 'obligacion_abierta.dart';
 import 'proveedores_de_obligaciones.dart';
 
@@ -12,34 +12,48 @@ import 'proveedores_de_obligaciones.dart';
 ///
 /// Un 404 de una participación propia es «sin obligaciones de las que grupos pueda dar fe»
 /// (contrato, REV1-R3-02): no hay nada que pagar ahí, no es una falla.
+///
+/// Los grupos salen de [misGruposProvider]: `/grupos/participaciones` se pide UNA vez y la
+/// comparten las tarjetas de Inicio y esta lectura. Se mira solo QUÉ participaciones hay, así que
+/// refrescar los grupos sin cambios no vuelve a pedir las cuotas. Las cuotas se leen de a
+/// [lecturasALaVez] grupos: de a uno, seis grupos eran seis viajes en fila.
 final misCuotasAbiertasProvider =
     FutureProvider.autoDispose<List<ObligacionAbierta>>((ref) async {
       ref.watch(generacionDeSesionProvider);
-      final dio = ref.watch(dioProvider);
       final puerto = ref.watch(puertoDeObligacionesProvider);
-      final List<grupos.Participacion> participaciones;
-      try {
-        final r = await grupos.DefaultApi(dio).listarMisParticipaciones();
-        participaciones = r.data ?? const <grupos.Participacion>[];
-      } catch (e) {
-        throw errorDeDominio(e);
-      }
+      final participantes = await ref.watch(
+        misGruposProvider.selectAsync(
+          (l) => l.map((g) => g.participanteId).join(','),
+        ),
+      );
+      if (participantes.isEmpty) return const [];
       final todas = <ObligacionAbierta>[];
       Object? falla;
-      for (final p in participaciones) {
+      await enParalelo(participantes.split(','), lecturasALaVez, (id) async {
         try {
-          todas.addAll(await puerto.abiertas(p.participanteId));
+          todas.addAll(await puerto.abiertas(id));
         } on CuotaNoEncontrada {
-          continue;
+          return;
         } catch (e) {
           falla ??= e;
         }
-      }
+      });
+      // Llegan en cualquier orden: con el mismo vencimiento desempata el id, para que la
+      // «próxima» sea siempre la misma.
       final abiertas = todas.where((o) => o.admitePago).toList()
-        ..sort((a, b) => a.vence.compareTo(b.vence));
-      if (abiertas.isEmpty && falla != null) throw falla;
+        ..sort((a, b) {
+          final porFecha = a.vence.compareTo(b.vence);
+          return porFecha != 0
+              ? porFecha
+              : a.obligacionId.compareTo(b.obligacionId);
+        });
+      if (abiertas.isEmpty && falla != null) throw falla!;
       return abiertas;
     });
+
+/// Cuántas lecturas de cuotas van a la vez. Con más, un navegador (seis conexiones por
+/// servidor en HTTP/1.1) dejaría esperando al saldo.
+const lecturasALaVez = 4;
 
 /// UX-M-01: la que vence primero de [misCuotasAbiertasProvider].
 final proximaCuotaProvider = FutureProvider.autoDispose<ObligacionAbierta?>(

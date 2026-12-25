@@ -249,7 +249,8 @@ class CU15DescargarExtractoTest extends BaseDeExtracto {
         assertThat(fila.get("saldo_final", BigDecimal.class)).isEqualByComparingTo("12.34");
         assertThat(fila.get("solicitado_por", UUID.class)).isEqualTo(p.id());
         assertThat(fila.get("motivo_tercero")).isNull();
-        assertThat(fila.get("titular_nombre")).isEqualTo(TITULAR);
+        // El nombre va en el archivo y no en la constancia, que no se puede borrar.
+        assertThat(fila.toString()).doesNotContain(TITULAR);
         assertThat(renglones(csv)).contains("Titular;" + TITULAR);
         assertThat(fila.toString()).doesNotContain(codigoDe(csv));
         assertThat(contar(
