@@ -17,13 +17,9 @@ import bo.aportaya.tarifas.dominio.VigenciaDeCotizacion;
 import bo.aportaya.tarifas.infraestructura.CotizacionRepositorio;
 import bo.aportaya.tarifas.infraestructura.TarifarioRepositorio;
 import bo.aportaya.tarifas.infraestructura.TipoDeCambioRepositorio;
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
-import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -178,7 +174,7 @@ public class CU30CotizarComision {
                     ahora,
                     entrada.claveIdempotencia(),
                     ctx.usuarioId(),
-                    entrada.huella());
+                    HuellaDeCotizacion.de(entrada));
 
             outbox.emitir(
                     dsl,
@@ -205,7 +201,7 @@ public class CU30CotizarComision {
 
     /** R-TAR-23: nunca se devuelve el precio de otro importe, otro hecho u otro tarifario porque la clave se repitio. */
     private static void exigirElMismoPedido(CotizacionRepositorio.Cotizacion previa, EntradaCotizacion entrada) {
-        if (!entrada.huella().equals(previa.huellaPedido())) {
+        if (!HuellaDeCotizacion.de(entrada).equals(previa.huellaPedido())) {
             throw new ConflictoDeEstado(
                     CodigoError.de(30, 7), "Esa clave de idempotencia ya cotizo otra operacion o otro importe.");
         }
@@ -218,6 +214,8 @@ public class CU30CotizarComision {
         return datos.conContexto(ctx, dsl -> {
             var cotizacion = cotizaciones
                     .ver(dsl, cotizacionId)
+                    // La de otra cuenta no existe para quien pregunta: ni se acepta ni se cuenta que esta (R-TAR-23).
+                    .filter(c -> ctx.usuarioId().equals(c.cotizadaPor()))
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(30, 2), "Esa cotizacion no existe."));
             // AP-CU30-03: nunca se acepta una cotizacion vencida. El precio que se
             // acepta tiene que ser el que se vio, y el que se vio ya caduco.
@@ -258,29 +256,7 @@ public class CU30CotizarComision {
             String referenciaTipo,
             UUID referenciaId,
             Dinero montoBase,
-            Optional<UUID> grupoId) {
-
-        /** Lo que hace que dos pedidos sean EL MISMO: si algo de esto cambia, es otra cotizacion. */
-        String huella() {
-            String pedido = String.join(
-                    "|",
-                    "cotizacion-v1",
-                    codigoTarifario,
-                    hechoGenerador,
-                    referenciaTipo,
-                    referenciaId.toString(),
-                    montoBase.monto().stripTrailingZeros().toPlainString(),
-                    montoBase.moneda().name(),
-                    grupoId.map(UUID::toString).orElse(""));
-            try {
-                return HexFormat.of()
-                        .formatHex(
-                                MessageDigest.getInstance("SHA-256").digest(pedido.getBytes(StandardCharsets.UTF_8)));
-            } catch (NoSuchAlgorithmException e) {
-                throw new IllegalStateException(e);
-            }
-        }
-    }
+            Optional<UUID> grupoId) {}
 
     public record SalidaCotizacion(
             UUID cotizacionId,

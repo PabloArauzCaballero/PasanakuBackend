@@ -34,7 +34,8 @@ public class CotizacionRepositorio {
                         DSL.field("moneda", String.class),
                         DSL.field("valida_hasta", OffsetDateTime.class),
                         DSL.field("tarifario_id", UUID.class),
-                        DSL.field("huella_pedido", String.class))
+                        DSL.field("huella_pedido", String.class),
+                        DSL.field("cotizada_por", UUID.class))
                 .from(DSL.table(DSL.name("tarifas", "cotizacion_comision")))
                 .where(DSL.field("cotizada_por", UUID.class)
                         .eq(cotizadaPor)
@@ -54,7 +55,8 @@ public class CotizacionRepositorio {
                         DSL.field("moneda", String.class),
                         DSL.field("valida_hasta", OffsetDateTime.class),
                         DSL.field("tarifario_id", UUID.class),
-                        DSL.field("huella_pedido", String.class))
+                        DSL.field("huella_pedido", String.class),
+                        DSL.field("cotizada_por", UUID.class))
                 .from(DSL.table(DSL.name("tarifas", "cotizacion_comision")))
                 .where(DSL.field("id", UUID.class).eq(id))
                 .fetchOptional(this::aCotizacion);
@@ -129,7 +131,8 @@ public class CotizacionRepositorio {
                 Dinero.de(f.get("monto_total", BigDecimal.class), moneda),
                 f.get("valida_hasta", OffsetDateTime.class),
                 f.get("tarifario_id", UUID.class),
-                f.get("huella_pedido", String.class));
+                f.get("huella_pedido", String.class),
+                f.get("cotizada_por", UUID.class));
     }
 
     public record Cotizacion(
@@ -141,5 +144,6 @@ public class CotizacionRepositorio {
             Dinero montoTotal,
             OffsetDateTime validaHasta,
             UUID tarifarioId,
-            String huellaPedido) {}
+            String huellaPedido,
+            UUID cotizadaPor) {}
 }
