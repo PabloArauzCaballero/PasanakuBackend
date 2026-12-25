@@ -12,7 +12,11 @@ import '../comun.dart';
 
 /// H7.S2.M3: «Mi turno llegó» solo aparece con la entrega ya ACREDITADA y con algo que recibir
 /// (regla 91.3: nada se celebra antes de estar cobrado). Datos sintéticos.
-MiCobro _cobro(String estado, {String neto = '2400.00'}) => MiCobro(
+MiCobro _cobro(
+  String estado, {
+  String neto = '2400.00',
+  DateTime? programada,
+}) => MiCobro(
   grupoId: 'c6900000-0000-4000-8000-0000000000f1',
   turnoId: 'c6900000-0000-4000-8000-0000000000a1',
   turnoNumero: 3,
@@ -24,6 +28,7 @@ MiCobro _cobro(String estado, {String neto = '2400.00'}) => MiCobro(
     deducciones: const [],
     totalDeducciones: const Importe(monto: '0.00', moneda: 'BOB'),
     neto: Importe(monto: neto, moneda: 'BOB'),
+    fechaProgramada: programada,
   ),
 );
 
@@ -134,6 +139,28 @@ void main() {
       expect(find.byType(TarjetaMiTurnoLlego), findsNothing);
     },
   );
+
+  group('un depósito que no salió en su fecha se dice, sin la causa', () {
+    final ayer = DateTime.now().subtract(const Duration(days: 1));
+    final aviso = find.text('Tu depósito todavía no salió');
+    for (final estado in ['PROGRAMADA', 'AUTORIZADA']) {
+      testWidgets('correcto: $estado con la fecha pasada', (t) async {
+        await _ver(t, _cobro(estado, programada: ayer));
+        expect(aviso, findsOneWidget);
+        expect(find.textContaining('revis'), findsNothing);
+      });
+    }
+    testWidgets('límite: el mismo día todavía no es demora', (t) async {
+      await _ver(t, _cobro('PROGRAMADA', programada: DateTime.now()));
+      expect(aviso, findsNothing);
+    });
+    testWidgets('inválido: ya en camino o entregada no se dice', (t) async {
+      for (final estado in ['EN_PROCESO_DESEMBOLSO', 'ENTREGADA']) {
+        await _ver(t, _cobro(estado, programada: ayer));
+        expect(aviso, findsNothing, reason: estado);
+      }
+    });
+  });
 
   testWidgets('inválido: un estado desconocido no celebra', (t) async {
     await _ver(t, _cobro('ESTADO_RARO'));

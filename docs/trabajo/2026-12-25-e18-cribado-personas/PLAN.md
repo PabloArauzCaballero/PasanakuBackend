@@ -43,6 +43,7 @@
 | D23 | «Comparte grupo» es estar o haber estado en uno; postularse o estar invitado no cuenta, para que nadie pueda apartar a un oficial creando el vínculo. «Comparte negocio» es representarlo o haberlo representado | E18, a confirmar con Cumplimiento |
 | D24 | Una inversión con el importe ya apartado se completa, como una compra confirmada: va a la custodia propia y el rescate vuelve a la misma billetera. Una nueva se rechaza | E18, a confirmar con Cumplimiento |
 | D25 | Antes de cargar, la app dice si hoy no puede salir dinero de esa billetera. Es el mismo aviso para cualquier causa, y solo lo ve quien cotiza una recarga propia | E18, a revisar por R4 |
+| D26 | Un depósito que no salió en su fecha se le dice a la persona mirando solo la fecha, con un texto único para cualquier causa. A quien opera, «lo está revisando el equipo correspondiente», también cuando es una medida de CU-134 | E18, por lo que pidió la orquestadora |
 | D20 | No entra a `dev` sin las rutas de identidad y kyc. En producción no se enciende sin una causa común funcionando ni sin el plazo detenido (condición 142) | Orquestadora |
 | D21 | A quien está cribado se le contesta que ese cribado no existe: decirle que no puede ya le avisa | E18 |
 | D16 | El plazo detenido se repite a diario, también el reanudado reciente, con el mismo `decididoEn`. La hora de cada decisión es siempre posterior a la anterior de esa persona, aunque los relojes difieran | E4 y E18 |
@@ -102,7 +103,7 @@
 | H3.S1.M9 | Inversiones ante una billetera que no opera | La orden termina rechazada, no se reintenta y no cuenta como caída del libro | `:servicios:inversiones:{integrationTest,contractTest}` → verde | HECHO |
 | H3.S1.M3 | Turno retenido en `entregas` | Queda retenido y visible; al liberar, sale una vez | `integrationTest --tests '*TurnoRetenido*'` → verde | HECHO |
 | H3.S1.M4 | Dos personas | Quien descartó no puede liberar; la base también lo comprueba (R-UIF-22) | `:servicios:cumplimiento:integrationTest --tests '*FrenoDeSalidas*'` → verde | HECHO |
-| H3.S1.M5 | Reserva | Ninguna respuesta, aviso ni pantalla de la persona lo dice | `integrationTest --tests '*ReservaDelCribado*'` → verde | TODO |
+| H3.S1.M5 | Reserva | Ninguna respuesta, aviso ni pantalla de la persona lo dice | `integrationTest --tests '*ReservaDelCribado*'` → verde | HECHO |
 | H3.S1.M6 | De punta a punta | El kill-test, con Kafka real | `integrationTest --tests '*CribadoDePuntaAPunta*'` → verde | HECHO |
 | H3.S1.M7 | Decisión anterior que sigue valiendo | Misma coincidencia y mismos datos: no frena y queda anotado; si cambia algo, vence o sube el riesgo, se revisa | `:servicios:cumplimiento:integrationTest --tests '*DecisionAnterior*'` → verde | HECHO |
 | H3.S1.M8 | Evento neutro del plazo | Sale al frenar y al liberar, sin causa; se repite a diario con la misma hora de decisión | `:servicios:nucleo-financiero:integrationTest --tests '*PlazosDePersonas*'` → verde | HECHO |

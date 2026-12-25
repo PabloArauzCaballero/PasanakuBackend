@@ -53,13 +53,13 @@
 openapi: 3.1.0
 info:
   title: nucleo-financiero
-  version: 3.7.0
+  version: 3.18.0
   description: >-
     Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
 
-    3.7.0 (2026-12-25) · ADITIVO. `SalidaCotizacionOperacion` suma `salidasDisponibles` en la cotizacion de una RECARGA: si de esa
+    3.18.0 (2026-12-25) · ADITIVO. `SalidaCotizacionOperacion` suma `salidasDisponibles` en la cotizacion de una RECARGA: si de esa
     billetera hoy puede salir dinero, para que la persona lo sepa ANTES de cargar. Es uno solo para cualquier causa y no la dice.
     Codigos AP-CU11-22 y AP-CU13-20. ORDEN DE DESPLIEGUE: nucleo-financiero y app.
 

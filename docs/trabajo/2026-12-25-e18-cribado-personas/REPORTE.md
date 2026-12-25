@@ -1,4 +1,4 @@
-> **AVANCE: 26 / 33 — 78,8 %.**
+> **AVANCE: 27 / 33 — 81,8 %.**
 
 # Reporte — Cribado de personas contra listas (condición 125, E18)
 
@@ -20,6 +20,7 @@
 | H3.S1.M1 | El aviso sale de `cumplimiento` y lo aplica `nucleo-financiero`, una vez y en orden; no lleva motivo | `contractTest` de los dos lados; `CU11SalidasDePersonaKafkaTest` | PASS, `evidencia/H3.S1.M2.txt` |
 | H3.S1.M2 | De esa billetera no sale dinero por ningún camino, lo que entra entra, y el rechazo es el de una cuenta que no opera | `:servicios:nucleo-financiero:integrationTest --tests '*SalidasFrenadas*'` | PASS, el mismo |
 | H3.S1.M3 | El pozo que le toca espera, como con cualquier retención, y sale una sola orden por el neto cuando se levanta; la que ya salió no se toca | `:servicios:entregas:integrationTest --tests '*TurnoRetenido*'` | PASS, el mismo |
+| H3.S1.M5 | Un turno que espera se ve igual sin cuenta de cobro, sin proveedor, con una medida o sin salidas; la app avisa por la fecha, sin la causa | `*ReservaDelCribado*`, `mi_turno_llego_test.dart`, capturas miradas | PASS, `evidencia/H3.S1.M5.txt` |
 | H3.S1.M6 | De la identidad aprobada al aviso que leen los otros servicios, con el servicio entero, su rol de base y Kafka reales. Identidad, kyc y listas son dobles | `:servicios:cumplimiento:integrationTest --tests '*CribadoDePuntaAPunta*'`, diez veces seguidas | PASS, `evidencia/H3.S1.M6.txt` |
 | H3.S1.M7 | Una coincidencia ya descartada no frena otra vez si nada cambió; si cambia la lista, la persona, su riesgo o pasan doce meses, se revisa. La base también lo comprueba (R-UIF-23) | `:servicios:cumplimiento:integrationTest --tests '*DecisionAnterior*'` | PASS, `evidencia/H3.S1.M7.txt` |
 | H3.S1.M8 | Quien cuenta plazos recibe si el de una persona está detenido, sin causa, y lo recibe otra vez cada día | `:servicios:nucleo-financiero:integrationTest --tests '*PlazosDePersonas*'` | PASS, el mismo |
@@ -45,7 +46,6 @@ ninguna
 | ID | Estado | Qué lo destraba |
 |---|---|---|
 | H2.S1.M1, M5, M6 | TODO | La base que dé F1 después de #1080 y #1097 |
-| H3.S1.M5 | TODO | Nada: es lo siguiente |
 | H3.S2.M10 | TODO | Acordar con E17 la 107 y la medida de CU-134 |
 | H4 | TODO | Nada: va después de H3 |
 | Fuente de las listas | DECISION_REQUIRED | Cumplimiento, por la orquestadora |
@@ -55,6 +55,7 @@ ninguna
 - `evidencia/H2.S1.txt`
 - `evidencia/H3.S1.txt`
 - `evidencia/H3.S1.M2.txt`
+- `evidencia/H3.S1.M5.txt`
 - `evidencia/H3.S1.M6.txt`
 - `evidencia/H3.S1.M7.txt`
 - `evidencia/H4.S1.M2.txt`
@@ -104,6 +105,9 @@ ninguna
   código. Los permisos propios (H4.S1.M3) se lo dan a dos cargos.
 - `CU-02` le contesta a quien opera que hay una coincidencia sin resolver, también si comparte grupo con esa persona. No se tocó: es de otro caso
   de uso y queda informado a la orquestadora.
+
+- El grupo hoy no tiene ninguna pantalla que muestre si el pago de un turno salió: ve lo mismo en todos los casos porque no ve nada.
+  Si se agrega una, tiene que usar el mismo texto para cualquier causa.
 
 ## Decisiones y ambigüedades
 - Completar la inversión ya apartada (D24). A confirmar con Cumplimiento.

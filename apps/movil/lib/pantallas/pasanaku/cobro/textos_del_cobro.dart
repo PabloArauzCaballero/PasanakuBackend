@@ -136,6 +136,11 @@ abstract final class TextosDelCobro {
       'Si tenés dudas, escribinos desde Ayuda con la referencia de tu entrega.',
   };
 
+  static const demorada = 'Tu depósito todavía no salió';
+  static const demoradaDetalle =
+      'Tu dinero está guardado y tu turno no cambia. Fijate que tu cuenta de cobro esté lista; '
+      'si ya lo está, escribinos desde Ayuda.';
+
   static const netoCero =
       'Los descuentos cubren todo el pozo, así que esta vez no te llega dinero. '
       'Cada descuento está detallado arriba.';

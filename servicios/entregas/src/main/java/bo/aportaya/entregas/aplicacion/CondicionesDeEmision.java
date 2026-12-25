@@ -119,9 +119,7 @@ final class CondicionesDeEmision {
         // el mismo codigo y texto, si la persona no tiene salidas; desde aca no se distingue cual es.
         if (entrada.retenidaPorMedida() || !PagosAPersonaRepositorio.habilitados(dsl, beneficiario.get())) {
             throw new ErrorDeNegocio(
-                    CodigoError.de(28, 8),
-                    "La entrega queda retenida: hay una medida vigente sobre la cuenta del beneficiario,"
-                            + " o no se pudo confirmar que no la haya.");
+                    CodigoError.de(28, 8), "La entrega queda en espera: lo esta revisando el equipo correspondiente.");
         }
         // AP-CU28-04 (R2, EJEC10): sin el saldo retenido, desembolsar seria pagar con plata que todavia puede
         // gastarse en otra cosa. Lo decide el SERVIDOR desde su fuente (el fondeo del pozo de ESTA entrega,

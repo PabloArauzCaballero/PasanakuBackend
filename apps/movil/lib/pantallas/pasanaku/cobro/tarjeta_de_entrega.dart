@@ -90,6 +90,13 @@ class TarjetaDeEntrega extends StatelessWidget {
             detalle: TextosDelCobro.desvioDetalle(desvio),
             tono: Tono.aviso,
           ),
+        ] else if (e.demoradaAl(DateTime.now())) ...[
+          const SizedBox(height: Espacio.s3),
+          const Alerta(
+            titulo: TextosDelCobro.demorada,
+            detalle: TextosDelCobro.demoradaDetalle,
+            tono: Tono.aviso,
+          ),
         ],
         const SizedBox(height: Espacio.s3),
         DesgloseDeCobro(

@@ -109,6 +109,20 @@ class MiEntrega {
 
   EtapaDeEntrega get etapa => etapaDesde(estado);
   DesvioDeEntrega? get desvio => desvioDesde(estado);
+
+  /// Pasó su fecha y el depósito no salió. Mira solo la fecha: es lo mismo si falta la cuenta
+  /// de cobro o por cualquier otra causa, y nunca dice cuál.
+  bool demoradaAl(DateTime hoy) {
+    final f = fechaProgramada;
+    return f != null &&
+        desvio == null &&
+        etapa.index < EtapaDeEntrega.enDesembolso.index &&
+        DateTime(
+          f.year,
+          f.month,
+          f.day,
+        ).isBefore(DateTime(hoy.year, hoy.month, hoy.day));
+  }
 }
 
 /// Todo lo del cobro en un grupo: mi turno, mi cuenta destino y mi entrega (si ya existe).
