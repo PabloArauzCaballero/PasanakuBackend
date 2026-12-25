@@ -1,6 +1,6 @@
 # Reporte — ERP comercial
 
-> **AVANCE: 29 / 37 — 78,4 %.**
+> **AVANCE: 32 / 38 — 84,2 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e14-erp-comercial-20261225`
 - Peldaño de evidencia alcanzado: `TESTED` en los controles de compra del servidor; `DISCOVERED` en el resto
@@ -33,6 +33,7 @@
 | H2.S2.M21 | Anular una factura devuelve su presupuesto, una sola vez y aunque el mes haya cerrado | `:servicios:erp:integrationTest` | PASS, misma evidencia |
 | H2.S2.M22 | No se anula lo que tiene dinero de antes, y una devolución del banco respalda un solo pago | mismo comando | PASS, misma evidencia |
 | H2.S3.M10 | Un control del CI falla si el ERP y Kong no coinciden sobre pagos y cobros | `verificar_dinero_del_erp.py` | PASS con la lista de #1018; sin ella falla, como debe |
+| H2.S3.M2, M3 y M4 | Se da de alta un proveedor, se crea su orden y se carga su factura desde la pantalla | `playwright test -c playwright.erp-real.config.ts altas`, vitest y `visual-altas` | PASS contra el ERP real: [altas.txt](./evidencia/altas.txt) |
 
 ## A medias
 ninguna
@@ -40,13 +41,13 @@ ninguna
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| Resto de H2.S2, H2.S3 y H2.S4 (8 microtareas) | TODO | H2.S2: nada, se sigue programando. H2.S3: el menú, de E5, y que entre el PR del libro de E11. H2.S4: el motor de E15 |
+| Resto de H2.S2, H2.S3 y H2.S4 (6 microtareas) | TODO | H2.S2: nada, se sigue programando. H2.S3: el menú, de E5, y que entre el PR del libro de E11. H2.S4: el motor de E15 |
 | Entregas 2 a 7 | Sin descomponer: no cuentan en el total | Terminar la entrega 1 y las respuestas del usuario |
 
 ## Evidencia
 PR: [#1013](https://github.com/PabloArauzCaballero/PasanakuBackend/pull/1013), con los tres controles de compra. Depende de #989.
 Salida literal en [evidencia/lecturas.txt](./evidencia/lecturas.txt).
-- Rama `claude/e14-erp-comercial-20261225-h3`, congelada en `d28ad8ad3` para revisión, sin PR todavía. Lo nuevo va en `claude/e14-erp-comercial-20261225-h5`.
+- Rama `claude/e14-erp-comercial-20261225-h3`, congelada en `d28ad8ad3` para revisión, sin PR todavía. Va en un solo PR con `claude/e14-erp-comercial-20261225-h5`, congelada en `dd83d2f8d`. Lo nuevo va en `claude/e14-erp-comercial-20261225-h6`.
 - Artifact de capturas: ninguno todavía. Se sacaron en tres anchos y dos temas y se miraron las representativas; se publican con el CI del PR
 
 ## No cubierto
@@ -55,8 +56,8 @@ Salida literal en [evidencia/lecturas.txt](./evidencia/lecturas.txt).
 - No se generaron asientos todavía: faltan las cinco evidencias de la regla 91.6.
 - Las ramas de E1, E7, E8 y E11 se leyeron en parte y siguen cambiando.
 
-- La lista de proveedores todavía no tiene pantalla: la usan las altas de H2.S3.
-- Contra el ERP real se recorrieron las anulaciones de facturas y pagos, y el aviso de ambiente sin pagos. El ingreso lo da un emisor de ensayo: identidad, el gateway y el libro no participan. También el ciclo de cada rol sembrado y la cuenta por cobrar. Cargar facturas todavía no tiene pantalla: el recorrido las carga por el servicio.
+- La factura cargada desde la pantalla no lleva cuenta de gasto, así que no suma al presupuesto: no hay una lista de cuentas ni de centros para elegir (H2.S3.M11).
+- Contra el ERP real se recorrieron las anulaciones de facturas y pagos, y el aviso de ambiente sin pagos. El ingreso lo da un emisor de ensayo: identidad, el gateway y el libro no participan. También el ciclo de cada rol sembrado y la cuenta por cobrar. Y el ciclo completo desde la pantalla, del proveedor nuevo al pago.
 - El cierre espera a los asientos en curso solo con la regla de E15 en la base: probado con las dos ramas unidas en una copia ([cierre-unido-con-e15.txt](./evidencia/cierre-unido-con-e15.txt)). Un asiento cuyo mes no existe hace que el cierre se rechace y lo diga; probado con #1029 y esa rama, repitiendo la consulta del libro en la prueba ([cierre-unido-con-e15-29.txt](./evidencia/cierre-unido-con-e15-29.txt)). Hasta que esa rama entre a `dev`, un asiento sin confirmar al empezar el cierre puede quedar fuera del total.
 - `aportaya.erp.dinero.habilitado` solo informa: quien corta los pagos en producción es el borde. Los dos se encienden a mano, y el control del CI falla si no coinciden.
 
