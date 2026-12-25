@@ -31,6 +31,8 @@ final class LecturaDeMovimientos {
     static final String RETIRO_SOLICITADO = "aportaya.nucleo_financiero.retiro_solicitado";
     static final String RETIRO_PAGADO = "aportaya.nucleo_financiero.retiro_pagado";
     static final String RETIRO_RECHAZADO = "aportaya.nucleo_financiero.retiro_rechazado";
+    static final String RECARGA_RECHAZADA = "aportaya.nucleo_financiero.recarga_rechazada";
+    static final String ENTREGA_RECHAZADA = "aportaya.entregas.desembolso_rechazado";
     static final String CUENTA_REGISTRADA = "aportaya.entregas.cuenta_destino_registrada";
     static final String COMPRA = "aportaya.publicidad.compra_actualizada";
     static final String VENTA_EN_LOCAL = "aportaya.publicidad.venta_en_local";
@@ -57,6 +59,8 @@ final class LecturaDeMovimientos {
                     case RETIRO_PAGADO ->
                         deDinero(deRetiro("EJECUTADO", cuerpo), "usuarioId", "transaccionId", cuerpo, agregado);
                     case RETIRO_RECHAZADO -> deDinero(deRetiro("FALLIDO", cuerpo), "usuarioId", null, cuerpo, agregado);
+                    case RECARGA_RECHAZADA -> LecturaDeRechazos.recarga(cuerpo, agregado);
+                    case ENTREGA_RECHAZADA -> LecturaDeRechazos.entrega(cuerpo, agregado);
                     case CUENTA_REGISTRADA ->
                         List.of(new Aviso(
                                 "CUENTA_DE_RETIRO_REGISTRADA",
@@ -132,8 +136,7 @@ final class LecturaDeMovimientos {
     }
 
     /** Sin persona (evento anterior al pacto, o una transferencia a la billetera de un socio) no hay a quien avisar: lista vacia. */
-    private static List<Aviso> deDinero(
-            String tipo, String titular, String comprobante, JsonNode cuerpo, UUID agregado) {
+    static List<Aviso> deDinero(String tipo, String titular, String comprobante, JsonNode cuerpo, UUID agregado) {
         if (cuerpo.path(titular).asText("").isBlank()) {
             return List.of();
         }
