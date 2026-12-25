@@ -57,3 +57,8 @@ ninguno
 ## Decisiones y ambigüedades
 - "Reciente" = plan con fecha ≥ 2026-12-09. Confirmar con el usuario.
 - No se mergeó a test ni a main sin confirmación (acción sobre entorno compartido).
+
+## Actualización 2026-12-25 00:25 UTC
+- S1 cerró su lote en PR #966 (solo docs/trabajo). Hallazgos: `main` no compila desde #764 (openapi-generator 7.28.0 en `buildSrc/.../aportaya.openapi.gradle.kts:42`), por eso fallan los dependabot a main; los del espejo PasanakuFrontend no arrancan por el límite de gasto de Actions (EXTERNAL).
+- Corrección: el artifact de capturas válido de #960 es 17058429652 (run 49915618003); el 16827426369 citado en el PR #960 es de un run cancelado de otra rama.
+- Respaldo de TEST: el usuario lo pidió antes de #940/#961; este contenedor no tiene acceso SSH al VPS, se le entregaron los comandos de `despliegue/TEST.md` etapa 2. API de TEST en 503 al 00:20 UTC (causa sin determinar).
