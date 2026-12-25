@@ -13,24 +13,26 @@
 
 ## H1 — Las cuotas de quien se fue
 **CA:** Dado quien se retira debiendo una cuota que no venció, cuando `aportes` recibe el aviso, entonces esa cuota se anula sin mora.
-**DoD:** pruebas con PostgreSQL y rol real, y un recorrido con servicios reales. **Estado:** TODO
+**DoD:** pruebas con PostgreSQL y rol real, y un recorrido con servicios reales. **Estado:** HECHO
 
 ### H1.S1 — El oyente
-**CA:** repetido o desordenado, el resultado es el mismo. **DoD:** `*CU65*` de `aportes`. **Estado:** TODO
+**CA:** repetido o desordenado, el resultado es el mismo. **DoD:** `*CU65*` de `aportes`. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H1.S1.M1 | Anular las que vencen desde el día del retiro; las vencidas quedan | Sin mora en las anuladas | `*CU21CuotasDelRetirado*` | TODO |
-| H1.S1.M2 | Con una parte pagada, la cuota queda en lo que se pagó | La plata sigue en el recaudo | ídem | TODO |
-| H1.S1.M3 | Si solo faltaba esa cuota, el período queda recaudado | Un solo aviso | ídem | TODO |
-| H1.S1.M4 | La apertura que llega después no le crea deuda a quien se fue | La cuota nace anulada | ídem | TODO |
-| H1.S1.M5 | Pacto y lectura del aviso | Lo incompleto se rechaza | `*PactoParticipanteRetirado*` | TODO |
+| H1.S1.M1 | Anular las que vencen desde el día del retiro; las vencidas quedan | Sin mora en las anuladas | `*CU21CuotasDelRetirado*` | HECHO |
+| H1.S1.M2 | Con una parte pagada, la cuota queda en lo que se pagó | La plata sigue en el recaudo | ídem | HECHO |
+| H1.S1.M3 | Si solo faltaba esa cuota, el período queda recaudado | Un solo aviso | ídem | HECHO |
+| H1.S1.M4 | La apertura que llega después no le crea deuda a quien se fue | La cuota nace anulada | ídem | HECHO |
+| H1.S1.M5 | Pacto y lectura del aviso | Lo incompleto se rechaza | `*PactoParticipanteRetirado*` | HECHO |
+| H1.S1.M6 | (agregada, pedido de E1) Una cuota con un pago esperando el débito no se toca; se resuelve sola después | Rechazado: ANULADO; confirmado: PAGADO | `*CU21CuotasDelRetirado*` | HECHO |
 
 ### H1.S2 — Entrega
-**CA:** nada se rompe. **DoD:** regresión, recorrido y PR. **Estado:** TODO
+**CA:** nada se rompe. **DoD:** regresión, recorrido y PR. **Estado:** HECHO
 | ID | Microtarea | CA (binario) | DoD (comando) | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | Recorrido con servicios reales: se va debiendo la cuota en curso | ANULADO, sin mora, turno entregado | `ciclo_central_recorrido.py --con-retiro` | TODO |
-| H1.S2.M2 | Regresión, controles y PR | 0 fallos | suites y URL | TODO |
+| H1.S2.M1 | Recorrido con servicios reales: se va debiendo la cuota en curso | ANULADO, sin mora, turno entregado | `ciclo_central_recorrido.py --con-retiro` | HECHO |
+| H1.S2.M2 | Regresión, controles y PR | 0 fallos | suites y URL | HECHO |
+| H1.S2.M3 | (agregada) El recorrido espera la confirmación del pago, que desde #1052 no es inmediata | No se lee la cuota antes de que el saldo se debite | el mismo recorrido | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

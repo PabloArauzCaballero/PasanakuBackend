@@ -166,7 +166,10 @@ class CU21CuotasDelRetiradoTest extends BaseDeMoraAlAbrir {
         return transaccion.execute(t -> {
             dsl.execute("SET LOCAL ROLE svc_aportes");
             return retirados(Reloj.delSistema())
-                    .retomar(100, new bo.aportaya.plataforma.dominio.Traza(UUID.randomUUID().toString()));
+                    .retomar(
+                            100,
+                            new bo.aportaya.plataforma.dominio.Traza(
+                                    UUID.randomUUID().toString()));
         });
     }
 

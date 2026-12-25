@@ -35,7 +35,9 @@ public class CuotasPorAnularDeRetirados {
             }
         } catch (RuntimeException fallo) {
             // La vuelta siguiente las retoma: siguen anotadas y vivas.
-            LOG.warn("CU-65 · la vuelta de cuotas de retirados fallo: {}", fallo.getClass().getSimpleName());
+            LOG.warn(
+                    "CU-65 · la vuelta de cuotas de retirados fallo: {}",
+                    fallo.getClass().getSimpleName());
         }
     }
 }
