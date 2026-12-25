@@ -13,6 +13,7 @@ import bo.aportaya.cumplimiento.web.generado.modelo.EntradaCribado;
 import bo.aportaya.cumplimiento.web.generado.modelo.EntradaLiberacionDeCribado;
 import bo.aportaya.cumplimiento.web.generado.modelo.EntradaPedidoDeDatos;
 import bo.aportaya.cumplimiento.web.generado.modelo.EntradaResolucionDeCribado;
+import bo.aportaya.cumplimiento.web.generado.modelo.FrenoDeContraparte;
 import bo.aportaya.plataforma.web.errores.ErrorApi;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
@@ -60,6 +61,13 @@ public class CribadosController implements CribadosApi {
                 .ejecutar(cribadoId, sesion.actual())
                 .map(ficha -> ResponseEntity.ok(aContrato(ficha)))
                 .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    @Override
+    @Permiso("SERVICIO_PUBLICIDAD")
+    public ResponseEntity<FrenoDeContraparte> consultarFrenoDeContraparte(UUID referenciaId) {
+        return ResponseEntity.ok(
+                new FrenoDeContraparte(referenciaId, consultar.frenada(referenciaId, sesion.actual())));
     }
 
     @Override

@@ -1,0 +1,38 @@
+{
+  "servicio": "cumplimiento",
+  "operacion": "consultarFrenoDeContraparte",
+  "metodo": "get",
+  "ruta": "/cribados/contrapartes/{referenciaId}/freno",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "referenciaId": "db11ebad-174e-454f-8c5f-5ee2f260a0fc",
+        "frenado": true
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "referenciaId": "db11ebad-174e-454f-8c5f-5ee2f260a0fc",
+        "frenado": false
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "referenciaId": "db11ebad-174e-454f-8c5f-5ee2f260a0fc",
+        "frenado": true
+      }
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU143-09",
+        "mensaje": "Solo servicio",
+        "detalle": {},
+        "trazaId": "traza-consultarFrenoDeContraparte-rechazo"
+      }
+    }
+  }
+}

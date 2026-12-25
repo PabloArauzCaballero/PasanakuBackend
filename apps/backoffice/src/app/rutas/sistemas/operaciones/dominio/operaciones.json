@@ -17934,6 +17934,99 @@
     }
   },
   {
+    "id": "cumplimiento-consultarFrenoDeContraparte",
+    "servicio": "cumplimiento",
+    "metodo": "GET",
+    "ruta": "/cribados/contrapartes/{referenciaId}/freno",
+    "operationId": "consultarFrenoDeContraparte",
+    "modulo": "cumplimiento",
+    "cu": null,
+    "proposito": "[CONTRATO · SOLO SERVICIO] Si una contraparte tiene una coincidencia confirmada sin liberar",
+    "explicacionNegocio": "Solo `SERVICIO_PUBLICIDAD`, que lo pregunta antes de contestar si puede salir plata de un negocio. Es lo que vale ahora: no se guarda. No dice cual ni por que (deber de reserva). Una contraparte sin controles no esta frenada.",
+    "explicacionSistema": "Servicio `cumplimiento`; contrato `servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml`, operación `consultarFrenoDeContraparte`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "cumplimiento",
+        "tabla": "matriz_riesgo_lft",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `matriz_riesgo_lft` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarFrenoDeContraparte",
+      "campos": [
+        {
+          "nombre": "referenciaId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro referenciaId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "FrenoDeContraparte",
+      "campos": [
+        {
+          "nombre": "referenciaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo referenciaId de la operación"
+        },
+        {
+          "nombre": "frenado",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo frenado de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "referenciaId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "referenciaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "frenado": true
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "El freno, ahora",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "No es el servicio autorizado",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "reportes-y-cumplimiento-uif",
+      "nombre": "De la operación observada a la alerta, el caso LFT y el reporte mensual a la UIF",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "cumplimiento-resolverCribado",
     "servicio": "cumplimiento",
     "metodo": "POST",
@@ -73453,7 +73546,7 @@
     "modulo": "publicidad",
     "cu": null,
     "proposito": "[CONTRATO · SOLO SERVICIO] Si cumplimiento tiene frenado al negocio",
-    "explicacionNegocio": "Solo `SERVICIO_NUCLEO_FINANCIERO`: para saberlo de un negocio del que no llego ningun aviso, o para cotejar. Los avisos son `publicidad.socio_frenado` y `publicidad.socio_liberado` {socioId, version}; se queda con la `version` mas alta. No dice por que: es reservado y no se le muestra al negocio.",
+    "explicacionNegocio": "Solo `SERVICIO_NUCLEO_FINANCIERO`, justo antes de cada salida de plata. «Libre» se confirma con cumplimiento en el momento. Los avisos son `publicidad.socio_frenado` y `publicidad.socio_liberado` {socioId, version}; se queda con la `version` mas alta. No dice por que: es reservado y no se le muestra al negocio.",
     "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `consultarFrenoDelSocio`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -73539,6 +73632,12 @@
         "codigo": "HTTP_404",
         "http": 404,
         "condicion": "No existe",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "AP-CU143-08 DEPENDENCIA_NO_DISPONIBLE · no se pudo confirmar con cumplimiento. No es «libre»: no se mueve plata y se vuelve a preguntar",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],

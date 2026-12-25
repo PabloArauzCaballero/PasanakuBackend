@@ -4,6 +4,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -160,5 +161,24 @@ class CribadosDecisionWebTest {
         mvc.perform(pedido.apply(cuerpo).with(oficial))
                 .andExpect(status().isForbidden())
                 .andExpect(jsonPath("$.codigo").value("AP-CU143-15"));
+    }
+
+    @Test
+    @DisplayName("freno de una contraparte: lo lee solo publicidad, sin cuál ni por qué; el resto 403 y sin sesión 401")
+    void freno() throws Exception {
+        when(consultar.frenada(eq(SOCIO), any())).thenReturn(true);
+        mvc.perform(get("/cribados/contrapartes/{referenciaId}/freno", SOCIO)
+                        .with(Sesiones.como("SERVICIO_PUBLICIDAD")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$.referenciaId").value(SOCIO.toString()))
+                .andExpect(jsonPath("$.frenado").value(true));
+        for (String otro :
+                new String[] {"OFICIAL_CUMPLIMIENTO", "SERVICIO_NUCLEO_FINANCIERO", "PARTICIPANTE", "PORTAL_SOCIO"}) {
+            mvc.perform(get("/cribados/contrapartes/{referenciaId}/freno", SOCIO)
+                            .with(Sesiones.como(otro)))
+                    .andExpect(status().isForbidden());
+        }
+        mvc.perform(get("/cribados/contrapartes/{referenciaId}/freno", SOCIO)).andExpect(status().isUnauthorized());
     }
 }

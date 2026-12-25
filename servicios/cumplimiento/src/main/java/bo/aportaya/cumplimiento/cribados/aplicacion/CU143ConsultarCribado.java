@@ -42,4 +42,13 @@ public class CU143ConsultarCribado {
             return ficha;
         });
     }
+
+    /**
+     * Si una contraparte esta frenada ahora, sin decir por que ni por cual. Lo pregunta otro servicio antes de mover plata: se lee
+     * siempre de la base y no se guarda la respuesta.
+     */
+    @Transactional(readOnly = true)
+    public boolean frenada(UUID referenciaId, ContextoSesion ctx) {
+        return datos.conContexto(ctx, dsl -> cribados.frenada(dsl, referenciaId));
+    }
 }

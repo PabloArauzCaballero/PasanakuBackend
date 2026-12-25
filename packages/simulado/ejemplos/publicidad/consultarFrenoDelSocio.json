@@ -31,8 +31,8 @@
     "rechazo": {
       "estado": 404,
       "cuerpo": {
-        "codigo": "AP-CU143-09",
-        "mensaje": "Solo servicio",
+        "codigo": "AP-CU143-08",
+        "mensaje": "Dependencia no disponible",
         "detalle": {},
         "trazaId": "traza-consultarFrenoDelSocio-rechazo"
       }

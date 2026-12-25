@@ -128,6 +128,13 @@ public class CribadosRepositorio {
                 == 1;
     }
 
+    /** Si alguna coincidencia confirmada de esa contraparte sigue sin liberar. */
+    public boolean frenada(DSLContext dsl, UUID referenciaId) {
+        return dsl.fetchExists(dsl.selectOne()
+                .from("cumplimiento.cribado_contraparte")
+                .where("referencia_id = ? AND resultado = 'CONFIRMADA' AND liberado_en IS NULL", referenciaId));
+    }
+
     public Optional<UUID> liberadoPor(DSLContext dsl, UUID id) {
         return dsl.fetchOptional(
                         "SELECT liberado_por FROM cumplimiento.cribado_contraparte WHERE id = ? AND liberado_por IS NOT NULL",

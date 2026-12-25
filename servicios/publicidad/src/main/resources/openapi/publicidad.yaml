@@ -1629,7 +1629,7 @@ paths:
       operationId: consultarFrenoDelSocio          # CU-143 / CU-149 (E7, interna)
       summary: "[CONTRATO · SOLO SERVICIO] Si cumplimiento tiene frenado al negocio"
       description: >-
-        Solo `SERVICIO_NUCLEO_FINANCIERO`: para saberlo de un negocio del que no llego ningun aviso, o para cotejar. Los avisos
+        Solo `SERVICIO_NUCLEO_FINANCIERO`, justo antes de cada salida de plata. «Libre» se confirma con cumplimiento en el momento. Los avisos
         son `publicidad.socio_frenado` y `publicidad.socio_liberado` {socioId, version}; se queda con la `version` mas alta. No dice
         por que: es reservado y no se le muestra al negocio.
       parameters:
@@ -1640,6 +1640,11 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/FrenoDelSocio' }
+        '503':
+          description: 'AP-CU143-08 DEPENDENCIA_NO_DISPONIBLE · no se pudo confirmar con cumplimiento. No es «libre»: no se mueve plata y se vuelve a preguntar'
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
         '404': { description: No existe }
         '403': { description: No es el servicio autorizado }
         '401': { description: Sin token }

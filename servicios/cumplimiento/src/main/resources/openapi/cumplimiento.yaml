@@ -116,10 +116,14 @@
 openapi: 3.1.0
 info:
   title: cumplimiento
-  version: 3.0.0   # 3.0.0 = E7 (CU-143): `evidencia` obligatoria en `resolverCribado`, cuatro ojos, `pedirDatosDeCribado`, `liberarCribado` y `listasSimuladas` en `Cribado`. Sin convivencia: ninguna pantalla consumia la resolucion
+  version: 3.1.0   # 3.0.0 = E7 (CU-143): `evidencia` obligatoria en `resolverCribado`, cuatro ojos, `pedirDatosDeCribado`, `liberarCribado` y `listasSimuladas` en `Cribado`. Sin convivencia: ninguna pantalla consumia la resolucion
   description: >-
     Servicio cumplimiento. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    3.1.0 (2026-12-25) · E7 (CU-143), aditivo: `consultarFrenoDeContraparte` (solo `SERVICIO_PUBLICIDAD`), si una contraparte tiene una
+    coincidencia confirmada sin liberar. Ninguna operacion existente cambia.
 
 
     2.0.0 (2026-12-10) · dec6 L4 H1.S3.M2, INCOMPATIBLE: cuatro ojos reales en la diligencia (R-UIF-10). `EntradaDiligencia`
@@ -1257,6 +1261,25 @@ paths:
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
+  /cribados/contrapartes/{referenciaId}/freno:
+    get:
+      operationId: consultarFrenoDeContraparte    # CU-143 (3.1.0, interna)
+      summary: "[CONTRATO · SOLO SERVICIO] Si una contraparte tiene una coincidencia confirmada sin liberar"
+      description: >-
+        Solo `SERVICIO_PUBLICIDAD`, que lo pregunta antes de contestar si puede salir plata de un negocio. Es lo que vale ahora: no se
+        guarda. No dice cual ni por que (deber de reserva). Una contraparte sin controles no esta frenada.
+      parameters:
+        - { name: referenciaId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: El freno, ahora
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FrenoDeContraparte' }
+        '403': { description: No es el servicio autorizado }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
   /cribados/{cribadoId}/resolucion:
     post:
       operationId: resolverCribado                # CU-143 (1.2.0)
@@ -2294,6 +2317,13 @@ components:
         detalle:  { type: object }
         trazaId:  { type: string }
     # ---- MKT Ola 2 · cribado de contrapartes (1.2.0) ---------------------------------------------------
+    FrenoDeContraparte:
+      type: object
+      additionalProperties: false
+      required: [referenciaId, frenado]
+      properties:
+        referenciaId: { type: string, format: uuid }
+        frenado: { type: boolean }
     EntradaCribado:
       type: object
       additionalProperties: false

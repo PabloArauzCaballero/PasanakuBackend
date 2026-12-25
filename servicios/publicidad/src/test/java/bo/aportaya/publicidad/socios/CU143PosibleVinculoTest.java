@@ -33,7 +33,7 @@ class CU143PosibleVinculoTest extends BaseDeSocios {
 
     @BeforeEach
     void unNegocioConDuena() {
-        coincidencias = new CoincidenciasDeSocio(tx, new CoincidenciasRepositorio(), partes, frenoRepo);
+        coincidencias = new CoincidenciasDeSocio(tx, new CoincidenciasRepositorio(), partes, frenoRepo, enCumplimiento);
         vinculos = new PosiblesVinculos(
                 tx,
                 new PosiblesVinculosRepositorio(),

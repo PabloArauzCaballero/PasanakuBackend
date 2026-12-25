@@ -175,4 +175,30 @@ class CU143DecidirCoincidenciaTest extends BaseDeCribados {
         assertThat(liberar(Respuesta.NO_INTERVINO, UUID.randomUUID(), usuario()))
                 .isEmpty();
     }
+
+    @Test
+    @DisplayName(
+            "frena solo una confirmada sin liberar: ni la pendiente, ni la descartada, ni la de otro, ni la ya liberada")
+    void frenada() {
+        UUID negocio = UUID.randomUUID();
+        assertThat(frenada(negocio)).as("sin controles").isFalse();
+        var pendiente = cribarCon(UUID.randomUUID(), negocio, "EMPRESA SINTÉTICA RESTRINGIDA S.R.L.", null);
+        assertThat(frenada(negocio)).as("sin resolver").isFalse();
+        resolverCon(pendiente.cribadoId(), "DESCARTADA", usuario());
+        assertThat(frenada(negocio)).as("descartada").isFalse();
+        var primera = cribarCon(UUID.randomUUID(), negocio, "EMPRESA SINTÉTICA RESTRINGIDA S.R.L.", null);
+        var segunda = cribarCon(UUID.randomUUID(), negocio, "EMPRESA SINTÉTICA RESTRINGIDA S.R.L.", null);
+        resolverCon(primera.cribadoId(), "CONFIRMADA", usuario());
+        resolverCon(segunda.cribadoId(), "CONFIRMADA", usuario());
+        assertThat(frenada(negocio)).isTrue();
+        assertThat(frenada(UUID.randomUUID())).as("otro negocio").isFalse();
+        liberar(Respuesta.NO_INTERVINO, primera.cribadoId(), usuario());
+        assertThat(frenada(negocio)).as("queda la segunda").isTrue();
+        liberar(Respuesta.NO_INTERVINO, segunda.cribadoId(), usuario());
+        assertThat(frenada(negocio)).isFalse();
+    }
+
+    private static boolean frenada(UUID negocio) {
+        return Boolean.TRUE.equals(transaccion.execute(t -> consultar.frenada(negocio, publicidad())));
+    }
 }

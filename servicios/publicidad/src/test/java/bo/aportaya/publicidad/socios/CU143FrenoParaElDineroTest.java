@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.publicidad.socios.aplicacion.CoincidenciasDeSocio;
 import bo.aportaya.publicidad.socios.dominio.ErrorDeSocio;
+import bo.aportaya.publicidad.socios.dominio.FrenoEnCumplimiento.Respuesta;
 import bo.aportaya.publicidad.socios.infraestructura.CoincidenciasRepositorio;
 import bo.aportaya.publicidad.socios.infraestructura.ConsumidorDeCribadosKafka;
 import bo.aportaya.publicidad.socios.infraestructura.ConsumidorDeCribadosLiberadosKafka;
@@ -78,7 +79,7 @@ class CU143FrenoParaElDineroTest extends BaseDeSocios {
     }
 
     private bo.aportaya.publicidad.socios.dominio.Freno freno(UUID negocio) {
-        return new CoincidenciasDeSocio(tx, new CoincidenciasRepositorio(), partes, frenoRepo)
+        return new CoincidenciasDeSocio(tx, new CoincidenciasRepositorio(), partes, frenoRepo, enCumplimiento)
                 .freno(negocio, sesionDe(usuario()));
     }
 
@@ -110,6 +111,32 @@ class CU143FrenoParaElDineroTest extends BaseDeSocios {
         assertThatThrownBy(() -> freno(UUID.randomUUID()))
                 .isInstanceOfSatisfying(
                         ErrorDeSocio.class, e -> assertThat(e.estado()).isEqualTo(404));
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza contestar «libre» si cumplimiento dice otra cosa o no contesta (503 AP-CU143-08); frenado no necesita preguntar")
+    void libreSoloSiCumplimientoLoDice() {
+        try {
+            for (Respuesta r : List.of(Respuesta.FRENADO, Respuesta.SIN_SABER)) {
+                diceCumplimiento = r;
+                assertThatThrownBy(() -> freno(socio)).isInstanceOfSatisfying(ErrorDeSocio.class, e -> {
+                    assertThat(e.estado()).isEqualTo(503);
+                    assertThat(e.codigo()).isEqualTo("AP-CU143-08");
+                    assertThat(e.getMessage()).doesNotContainPattern("(?i)cumplimiento|lista|coincidencia|fren");
+                });
+            }
+            UUID confirmada = resolver("CONFIRMADA");
+            assertThat(freno(socio).frenado()).isTrue();
+            liberar(UUID.randomUUID(), confirmada);
+            assertThatThrownBy(() -> freno(socio)).isInstanceOf(ErrorDeSocio.class);
+            diceCumplimiento = Respuesta.LIBRE;
+            assertThat(freno(socio).frenado())
+                    .as("liberado en los dos lados, vuelve a dejar salir")
+                    .isFalse();
+        } finally {
+            diceCumplimiento = Respuesta.LIBRE;
+        }
     }
 
     @Test

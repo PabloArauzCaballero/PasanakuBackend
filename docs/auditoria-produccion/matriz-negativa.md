@@ -4,14 +4,14 @@ Generada por `scripts/verificar_matriz_negativa.py --escribir`. Estática: dice 
 que pide el endpoint y afirma 401/403/404; no ejecuta nada. El borde sin token y con rol insuficiente lo
 cubre `SeguridadWebTest` para todas las rutas; esta matriz cuenta el recurso ajeno (BOLA).
 
-**363 con prueba negativa · 0 huecos** sobre 363 endpoints con identificador de recurso.
+**364 con prueba negativa · 0 huecos** sobre 364 endpoints con identificador de recurso.
 
 | Servicio | Con prueba negativa | Huecos |
 |---|---|---|
 | aportes | 24 | 0 |
 | auditoria | 14 | 0 |
 | conversaciones | 21 | 0 |
-| cumplimiento | 16 | 0 |
+| cumplimiento | 17 | 0 |
 | entregas | 13 | 0 |
 | erp | 11 | 0 |
 | garantia | 18 | 0 |
@@ -51,7 +51,7 @@ actor ajeno y espera `NoEncontrado`/denegado. Es un vínculo por nombre de méto
 | conversaciones | bloquearConversacion | CU156BloqueoYPreferenciasTest.java#ajena (cu156.bloquear) |
 | conversaciones | desbloquearConversacion | CU155CarpetasAjenasTest.java#reaccionYBloqueoDeConversacionAjena (cu156.desbloquear) |
 | conversaciones | cambiarPreferenciasDeConversacion | CU156BloqueoYPreferenciasTest.java#ajena (cu156.preferencias) |
-| conversaciones | listarBandejaDelSocio | AccesoDelLadoSocioRepositorioTest.java#bandejaYCarpetasPorObjeto (cu155.bandeja) |
+| conversaciones | listarBandejaDelSocio | CU155MiembrosPorEventoTest.java#otroNegocioYBaja (cu155.bandeja) |
 | conversaciones | listarCarpetasDelSocio | AccesoDelLadoSocioRepositorioTest.java#bandejaYCarpetasPorObjeto (cu155.carpetas) |
 | conversaciones | crearCarpeta | CU155CarpetasAjenasTest.java#carpetasDeUnSocioAjeno (cu155.crear) |
 | conversaciones | editarCarpeta | CU155CarpetasAjenasTest.java#carpetasDeUnSocioAjeno (cu155.editar) |

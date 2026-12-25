@@ -96,6 +96,9 @@ aportaya:
     # CU-145: cada cuanto se avisa quien representa a cada negocio. Corto a proposito: quien pierde el acceso deja de leer
     # los chats enseguida. ADR-070 tolera 60 s de desfase.
     difusion-de-miembros-intervalo: PT1S
+    freno:
+      # Conectar y leer, cada uno: juntos entran en los 2 s que nucleo-financiero espera a publicidad.
+      timeout-cumplimiento: PT0.7S
     kyb:
       # CU-143 (A2-1): documentos que el expediente exige para APROBAR. Lista a confirmar con legal; es configuracion,
       # no codigo. Valores admitidos: NIT, MATRICULA_SEPREC, PODER_REPRESENTANTE, OTRO.

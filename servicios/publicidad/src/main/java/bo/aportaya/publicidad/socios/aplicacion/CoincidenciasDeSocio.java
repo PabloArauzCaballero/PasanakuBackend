@@ -5,6 +5,7 @@ import bo.aportaya.publicidad.socios.dominio.CoincidenciaDeSocio;
 import bo.aportaya.publicidad.socios.dominio.Cursor;
 import bo.aportaya.publicidad.socios.dominio.ErrorDeSocio;
 import bo.aportaya.publicidad.socios.dominio.Freno;
+import bo.aportaya.publicidad.socios.dominio.FrenoEnCumplimiento;
 import bo.aportaya.publicidad.socios.infraestructura.CoincidenciasRepositorio;
 import bo.aportaya.publicidad.socios.infraestructura.FrenoDelNegocio;
 import java.util.List;
@@ -23,16 +24,19 @@ public class CoincidenciasDeSocio {
     private final CoincidenciasRepositorio coincidencias;
     private final PartesDelNegocio partes;
     private final FrenoDelNegocio freno;
+    private final FrenoEnCumplimiento cumplimiento;
 
     public CoincidenciasDeSocio(
             TransaccionDeSocios tx,
             CoincidenciasRepositorio coincidencias,
             PartesDelNegocio partes,
-            FrenoDelNegocio freno) {
+            FrenoDelNegocio freno,
+            FrenoEnCumplimiento cumplimiento) {
         this.tx = tx;
         this.coincidencias = coincidencias;
         this.partes = partes;
         this.freno = freno;
+        this.cumplimiento = cumplimiento;
     }
 
     public record Pagina(List<CoincidenciaDeSocio> items, Optional<String> proximoCursor) {}
@@ -70,8 +74,16 @@ public class CoincidenciasDeSocio {
                 || partes.es(socioId, usuarioId, ctx);
     }
 
-    /** Para quien mueve la plata del negocio: si esta frenado y desde que version del freno, sin el motivo. */
+    /**
+     * Para quien mueve la plata del negocio: si esta frenado y desde que version del freno, sin el motivo. «Libre» se contesta solo si
+     * cumplimiento, el dueno del dato, tambien lo dice en este momento; si no, 503 y quien pregunta espera.
+     */
     public Freno freno(UUID socioId, ContextoSesion ctx) {
-        return tx.comoSistema(ctx, dsl -> freno.estado(dsl, socioId)).orElseThrow(ErrorDeSocio::noEncontrado);
+        Freno sabido = tx.comoSistema(ctx, dsl -> freno.estado(dsl, socioId)).orElseThrow(ErrorDeSocio::noEncontrado);
+        if (!sabido.frenado() && cumplimiento.de(socioId) != FrenoEnCumplimiento.Respuesta.LIBRE) {
+            throw ErrorDeSocio.noDisponible(
+                    "AP-CU143-08", "Todavia no se puede confirmar: volve a preguntar en unos segundos.");
+        }
+        return sabido;
     }
 }
