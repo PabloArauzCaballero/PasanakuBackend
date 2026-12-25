@@ -13,7 +13,7 @@
 | ID | Qué se logró | Verificación | Resultado |
 |---|---|---|---|
 | H1.S1.M1 | La falla reproducida con el servicio real | aviso firmado por HTTP | [reproduccion.txt](./evidencia/reproduccion.txt) |
-| H1.S2.M1 | `pago_sin_aplicar` y `resolucion_pago_sin_aplicar`, selladas en la base (R-BIL-41) | `:servicios:aportes:test` | PASS |
+| H1.S2.M1 | `pago_sin_aplicar` y `resolucion_pago_sin_aplicar`, selladas en la base (R-BIL-41) | `:servicios:aportes:integrationTest` | PASS |
 | H1.S2.M2 | Ya pagada, otro monto, sin importe, orden inexistente: una fila cada una | `CU173PagoSinAplicarTest` | PASS |
 | H1.S2.M3 | Orden vencida con cuota pendiente: se acredita | recorrido, paso 1 | PASS |
 | H1.S2.M4 | Diez avisos de dos QR a la vez: un cobro y un pago sin aplicar | recorrido, paso 8 | PASS |
@@ -35,8 +35,8 @@ Ninguna.
 
 ## Evidencia
 ```text
-./gradlew :servicios:aportes:test --rerun             -> BUILD SUCCESSFUL, 139 pruebas, 0 fallas
-./gradlew :servicios:nucleo-financiero:test --rerun   -> 0 fallas
+aportes: test 139, integrationTest 400 (con base), webTest 160, contractTest 7, testBarrido 4 -> 710 casos, 0 fallas; cobertura OK
+nucleo-financiero: las mismas cinco tareas -> 0 fallas (su codigo no cambio desde esa corrida)
 corepack yarn ng test --watch=false                   -> 319 archivos, 1949 pruebas
 Playwright visual-pagos-sin-aplicar                   -> 30 de 30, consola sin errores
 guardias del repositorio                              -> todas en 0
@@ -62,6 +62,8 @@ Seguridad (90.6): amenaza, que una sola persona haga desaparecer o mueva plata a
 - Las pruebas de CU-100 y CU-21 que esperaban `DESCARTADO` cambiaron porque cambió el requisito: ahora esperan que se acredite o que quede sin aplicar.
 - El plan decía «con deuda con el fondo no se aplica solo». Se acredita igual que un QR en término: el reparto de D22 no está conectado para ninguno.
 - En el primer recorrido el núcleo mandó dos cobros a la cola muerta: mi entorno local tenía mal la cuenta puente. Corregido el entorno, se repitió entero.
+
+- **Corrección (después de abrir el PR):** la primera versión de este reporte citaba 139 pruebas de `aportes`. Eran solo las unitarias: `test` no incluye las de base. Se corrieron las cinco tareas completas y pasan, sin cambios de código.
 
 ## Riesgos residuales
 - **D22 sin conectar:** ningún pago por QR descuenta primero la deuda con el fondo de garantía. Ya era así.
