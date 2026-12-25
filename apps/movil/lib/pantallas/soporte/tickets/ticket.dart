@@ -74,6 +74,8 @@ class Ticket {
     required this.ultimoMovimientoEn,
     this.referenciaTipo,
     this.reclamo,
+    this.puntaje,
+    this.sePuedeCalificar = false,
   });
 
   factory Ticket.desde(Json j) => Ticket(
@@ -90,6 +92,11 @@ class Ticket {
       _ => null,
     },
     reclamo: ReclamoDeEntrega.desde(j['reclamoDeEntrega']),
+    puntaje: switch (j['encuesta']) {
+      {'puntaje': final int p} => p,
+      _ => null,
+    },
+    sePuedeCalificar: j['sePuedeCalificar'] == true,
   );
 
   final String id;
@@ -104,6 +111,12 @@ class Ticket {
 
   /// Solo si lo abrió el reclamo de un negocio (CU-162).
   final ReclamoDeEntrega? reclamo;
+
+  /// Cómo calificó la atención, de 1 a 5; nulo si no lo hizo.
+  final int? puntaje;
+
+  /// Lo dice el servidor: cerrado, contestado por soporte y sin calificar.
+  final bool sePuedeCalificar;
 }
 
 class MensajeDeTicket {

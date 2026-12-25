@@ -17,6 +17,9 @@ const _porCodigo = {
       'Mandaste muchos mensajes seguidos. Esperá un momento y probá de nuevo.',
   'AP-CU160-05': 'La foto tiene que ser JPG, PNG o WebP y pesar hasta 10 MB.',
   'AP-CU160-06': 'Esa foto ya no está disponible. Elegila de nuevo.',
+  'AP-CU160-09': 'Ya calificaste esta atención.',
+  'AP-CU160-10':
+      'Vas a poder calificar cuando te hayamos contestado y el ticket esté cerrado.',
   'AP-CU162-04':
       'Este ticket no se puede cerrar todavía: primero resolvemos el reclamo del negocio.',
   'AP-CU160-07':

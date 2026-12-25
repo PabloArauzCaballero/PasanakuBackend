@@ -38,6 +38,8 @@ Ticket ticketDePrueba({
   int ultima = 1,
   String? referencia,
   ReclamoDeEntrega? reclamo,
+  int? puntaje,
+  bool sePuedeCalificar = false,
 }) => Ticket(
   id: id,
   codigo: 'SOP-ABCD2345',
@@ -49,6 +51,8 @@ Ticket ticketDePrueba({
   ultimoMovimientoEn: '2026-12-21T13:00:00Z',
   referenciaTipo: referencia,
   reclamo: reclamo,
+  puntaje: puntaje,
+  sePuedeCalificar: sePuedeCalificar,
 );
 
 ReclamoDeEntrega reclamoDeEntrega({
@@ -217,6 +221,15 @@ class ApiFalsa implements ApiDeSoporte {
   Future<Ticket> cerrar(String id) async {
     await _paso('cerrar');
     return ticket = ticketDePrueba(estado: EstadoDeTicket.cerrado);
+  }
+
+  @override
+  Future<Ticket> calificar(String id, int puntaje, {String? comentario}) async {
+    await _paso('calificar $puntaje ${comentario ?? '-'}');
+    return ticket = ticketDePrueba(
+      estado: EstadoDeTicket.cerrado,
+      puntaje: puntaje,
+    );
   }
 
   @override
