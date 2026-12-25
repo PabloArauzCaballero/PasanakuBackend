@@ -2313,6 +2313,29 @@ El escenario: se filtran los documentos de identidad de 200 usuarios. La bitáco
 | `cerrado_en` | TIMESTAMPTZ | Marca temporal o fecha de cerrado en `reclamo_entrega`. | TIMESTAMPTZ, opcional. | NINGUNA |
 | `abierto_en` | TIMESTAMPTZ | Marca temporal o fecha de abierto en `reclamo_entrega`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 
+### `respuesta_guardada`
+
+**Qué es.** Un texto que el equipo de soporte reutiliza, con un título para encontrarlo.
+
+**Para qué sirve.** Contestar igual y más rápido lo que se pregunta seguido.
+
+**Por qué existe.** Sin una fuente común, cada operador copia de sus propias notas y las respuestas se contradicen.
+
+**Sistema.** Vive en el esquema `conversaciones`; la escribe y la lee solo el servicio `conversaciones` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`. Reglas nombradas: `uq_respuesta_guardada_titulo_activa`.
+
+| Columna | Tipo | Negocio | Sistema | Sensibilidad |
+|---|---|---|---|---|
+| `id` | UUID | Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios. | UUID, obligatoria, clave primaria. | NINGUNA |
+| `titulo` | VARCHAR(80) | Atributo que representa titulo en el modelo de `respuesta_guardada`. | VARCHAR(80), obligatoria. | NINGUNA |
+| `texto` | VARCHAR(4000) | Atributo que representa texto en el modelo de `respuesta_guardada`. | VARCHAR(4000), obligatoria. | NINGUNA |
+| `categoria` | VARCHAR(20) | Atributo que representa categoria en el modelo de `respuesta_guardada`. | VARCHAR(20), opcional. | NINGUNA |
+| `activa` | BOOLEAN | Indicador booleano que determina si la entidad se encuentra actualmente operativa. | BOOLEAN, obligatoria. | NINGUNA |
+| `version` | BIGINT | Número de versión para control de concurrencia optimista y auditoría de modificaciones. | BIGINT, obligatoria. | NINGUNA |
+| `creada_por` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, obligatoria, referencia a `usuario`. | NINGUNA |
+| `actualizada_por` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, obligatoria, referencia a `usuario`. | NINGUNA |
+| `creada_en` | TIMESTAMPTZ | Marca temporal UTC en que la entidad fue creada en la base de datos. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `actualizada_en` | TIMESTAMPTZ | Marca temporal UTC de la última modificación aplicada sobre esta entidad. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+
 ### `shedlock`
 
 **Qué es.** Bloqueo de trabajos programados entre replicas (ADR-018).
@@ -2336,7 +2359,7 @@ El escenario: se filtran los documentos de identidad de 200 usuarios. La bitáco
 
 **Por qué existe.** Es la raíz de autorización: lo ve la persona que lo abrió y quien tiene `TICKET_ATENDER`; nadie más. No es un reclamo formal, que vive en `cumplimiento` (CU-52).
 
-**Sistema.** Vive en el esquema `conversaciones`; la escribe y la lee solo el servicio `conversaciones` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`. La referencian `adjunto_ticket`, `evento_ticket`, `mensaje_ticket`, `nota_ticket`, `reclamo_entrega`. Reglas nombradas: `ck_ticket_atencion_no_a_si_mismo`, `ck_ticket_atencion_coherente`.
+**Sistema.** Vive en el esquema `conversaciones`; la escribe y la lee solo el servicio `conversaciones` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`. La referencian `adjunto_ticket`, `encuesta_ticket`, `evento_ticket`, `mensaje_ticket`, `nota_ticket`, `reclamo_entrega`. Reglas nombradas: `ck_ticket_atencion_no_a_si_mismo`, `ck_ticket_atencion_coherente`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|

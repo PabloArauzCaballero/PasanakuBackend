@@ -17467,6 +17467,163 @@
    "operaciones": []
   },
   {
+   "tabla": "respuesta_guardada",
+   "esquema": "conversaciones",
+   "tipo": "NEGOCIO",
+   "modulo": "17",
+   "nombreModulo": "Conversaciones del marketplace",
+   "servicio": "conversaciones",
+   "appendOnly": false,
+   "negocio": {
+    "queEs": "Un texto que el equipo de soporte reutiliza, con un título para encontrarlo.",
+    "negocio": "Contestar igual y más rápido lo que se pregunta seguido.",
+    "porQue": "Sin una fuente común, cada operador copia de sus propias notas y las respuestas se contradicen."
+   },
+   "notaDeSistema": "Es de todo el equipo: la edita cualquiera con TICKET_ATENDER y queda quién fue el último. version evita pisar el cambio de otra persona; el título no se repite entre las activas (R-TKT-07). Archivar no borra. Nunca se envía sola: se copia al borrador.",
+   "reglas": [
+    "uq_respuesta_guardada_titulo_activa"
+   ],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "titulo",
+     "tipo": "VARCHAR(80)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa titulo en el modelo de respuesta_guardada.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(80), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "texto",
+     "tipo": "VARCHAR(4000)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa texto en el modelo de respuesta_guardada.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(4000), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "categoria",
+     "tipo": "VARCHAR(20)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa categoria en el modelo de respuesta_guardada.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(20), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "activa",
+     "tipo": "BOOLEAN",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Indicador booleano que determina si la entidad se encuentra actualmente operativa.",
+     "origenNegocio": "convencion",
+     "sistema": "BOOLEAN, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "version",
+     "tipo": "BIGINT",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Número de versión para control de concurrencia optimista y auditoría de modificaciones.",
+     "origenNegocio": "convencion",
+     "sistema": "BIGINT, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "creada_por",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "usuario",
+     "negocio": "Referencia por clave foránea a la entidad usuario.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, referencia a usuario.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "identidad"
+    },
+    {
+     "nombre": "actualizada_por",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "usuario",
+     "negocio": "Referencia por clave foránea a la entidad usuario.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, referencia a usuario.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "identidad"
+    },
+    {
+     "nombre": "creada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal UTC en que la entidad fue creada en la base de datos.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "actualizada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal UTC de la última modificación aplicada sobre esta entidad.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "creada_por",
+      "tabla": "usuario",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_respuesta_guardada_creada_por",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "actualizada_por",
+      "tabla": "usuario",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_respuesta_guardada_actualizada_por",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     }
+    ],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema conversaciones; la escribe y la lee solo el servicio conversaciones (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario. Reglas nombradas: uq_respuesta_guardada_titulo_activa.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": []
+  },
+  {
    "tabla": "shedlock",
    "esquema": "conversaciones",
    "tipo": "INFRAESTRUCTURA",
@@ -17887,6 +18044,16 @@
      },
      {
       "columna": "ticket_atencion_id",
+      "tabla": "encuesta_ticket",
+      "esquema": "conversaciones",
+      "columnaDestino": "id",
+      "restriccion": "fk_encuesta_ticket_ticket_atencion_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "1:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "ticket_atencion_id",
       "tabla": "reclamo_entrega",
       "esquema": "conversaciones",
       "columnaDestino": "id",
@@ -17897,7 +18064,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema conversaciones; la escribe y la lee solo el servicio conversaciones (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario. La referencian adjunto_ticket, evento_ticket, mensaje_ticket, nota_ticket, reclamo_entrega. Reglas nombradas: ck_ticket_atencion_no_a_si_mismo, ck_ticket_atencion_coherente.",
+   "sistema": "Vive en el esquema conversaciones; la escribe y la lee solo el servicio conversaciones (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de identidad.usuario. La referencian adjunto_ticket, encuesta_ticket, evento_ticket, mensaje_ticket, nota_ticket, reclamo_entrega. Reglas nombradas: ck_ticket_atencion_no_a_si_mismo, ck_ticket_atencion_coherente.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,
@@ -68588,6 +68755,26 @@
       "esquema": "conversaciones",
       "columnaDestino": "id",
       "restriccion": "fk_adjunto_ticket_subido_por",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "creada_por",
+      "tabla": "respuesta_guardada",
+      "esquema": "conversaciones",
+      "columnaDestino": "id",
+      "restriccion": "fk_respuesta_guardada_creada_por",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     },
+     {
+      "columna": "actualizada_por",
+      "tabla": "respuesta_guardada",
+      "esquema": "conversaciones",
+      "columnaDestino": "id",
+      "restriccion": "fk_respuesta_guardada_actualizada_por",
       "alBorrar": "RESTRICT",
       "cardinalidad": "N:1",
       "obligatoria": true
