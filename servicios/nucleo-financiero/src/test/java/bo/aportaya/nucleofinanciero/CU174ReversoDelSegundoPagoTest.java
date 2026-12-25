@@ -131,7 +131,8 @@ class CU174ReversoDelSegundoPagoTest extends BaseDeRecargaSinAcreditar {
                 transaccion,
                 reversoCU,
                 new EntradaReverso("rev-" + movimiento, movimiento, "CONTRACARGO", "El banco desconocio ese cobro"),
-                titular,
+                // El dueño de la billetera no pide su propio reverso (R-BIL-46).
+                Reversos.otraPersona(titular, fixtura.usuario()),
                 fixtura.usuario());
     }
 
