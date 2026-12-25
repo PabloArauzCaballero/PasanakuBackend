@@ -48,6 +48,9 @@ RE_PROVEEDOR = re.compile(r"\b(?:[a-z]\w*\.)*ObjectProvider<([^<>]+)>")
 RE_VAR = re.compile(r"\bvar (\w+)\s*=\s*new (?:[a-z_]\w*\.)*([A-Z]\w*)\(")
 RE_VAR_DE_METODO = re.compile(r"\bvar (\w+)\s*=\s*(\w+)\(")
 RE_FABRICA = re.compile(r"\b([A-Z]\w*) (\w+)\([^(){};]*\)\s*(?:throws [\w., ]+)?\{")
+RE_LLAMADA_A_FABRICA = re.compile(r"(?<![.\w])([a-z]\w*)\(")
+RE_OPCIONAL = re.compile(r"\bvar (\w+)\s*=\s*[^;]*?\b([a-z]\w*)\s*\.\s*(?:getIfAvailable|getObject)\(\)\s*;")
+RE_ESTATICA = re.compile(r"(?<![.\w])([A-Z]\w*)\s*\.\s*([a-z]\w*)\(")
 RE_CONSTANTE = re.compile(r"^\s*(?:private |public |protected |static |final )*String\s+\w+\s*=\s*\"[^\"]*\"\s*;", re.M)
 RE_LLAMADA = re.compile(r"\b([a-z]\w*)(?:\s*\.\s*getObject\(\))?\s*\.\s*(\w+)\(")
 RE_NUEVO = re.compile(r"new (?:[a-z_]\w*\.)*([A-Z]\w*)\(")
@@ -59,10 +62,12 @@ def sin_comentarios(texto: str) -> str:
     return RE_COMENTARIO.sub(" ", texto)
 
 
-def campos(texto: str) -> dict[str, str]:
+def campos(texto: str, conocidos: dict[str, str] | None = None) -> dict[str, str]:
     """Nombre de variable -> tipo simple, de lo que el archivo declara (campos, parametros y locales)."""
     texto = RE_PROVEEDOR.sub(r"\1", texto)
-    return {n: t.rsplit(".", 1)[-1] for t, n in RE_CAMPO.findall(texto)} | dict(RE_VAR.findall(texto))
+    tipos = (conocidos or {}) | {n: t.rsplit(".", 1)[-1] for t, n in RE_CAMPO.findall(texto)} | dict(RE_VAR.findall(texto))
+    # `var caso = proveedor.getIfAvailable();`: el tipo es el del proveedor.
+    return tipos | {v: tipos[o] for v, o in RE_OPCIONAL.findall(texto) if o in tipos}
 
 
 def cerrar(texto: str, desde: int, abre: str, cierra: str) -> int:
@@ -85,13 +90,28 @@ def llamadas(texto: str, tipos: dict[str, str]) -> set[tuple[str, str]]:
     return salida
 
 
+def llamadas_a_fabrica(texto: str, fabricas: dict[str, str]) -> set[tuple[str, str]]:
+    """`consulta().ejecutar(` y `conReloj(x).vigente(`: el tipo es el que devuelve ese metodo de la prueba."""
+    salida = set()
+    for n in RE_LLAMADA_A_FABRICA.finditer(texto):
+        if n.group(1) in fabricas:
+            m = re.match(r"\s*\.\s*(\w+)\(", texto[cerrar(texto, n.end() - 1, "(", ")"):])
+            if m:
+                salida.add((fabricas[n.group(1)], m.group(1)))
+    return salida
+
+
 def clases_del_servicio(raiz: pathlib.Path, servicio: str) -> set[str]:
-    return {p.stem for p in (raiz / "servicios" / servicio / "src" / "main" / "java").rglob("*.java")}
+    """Las clases con comportamiento. Un `record`, un `enum` o un tipo de `dominio` son datos: leerles un campo en una prueba
+    no prueba la operacion."""
+    return {p.stem for p in (raiz / "servicios" / servicio / "src" / "main" / "java").rglob("*.java")
+            if "dominio" not in p.parts
+            and not re.search(r"^(?:public )?(?:record|enum) " + p.stem + r"\b", p.read_text(encoding="utf-8"), re.M)}
 
 
 RE_METODO = re.compile(
     r"\b(?:public|private|protected|static|final|default)\s+[^;={}()]*?\b(\w+)\s*\([^{};]*\)\s*(?:throws [\w., ]+)?\{"
-    r"|(?<=\n)    (?:<[^>]+> )?[A-Z][\w<>., ?\[\]]* (\w+)\([^{};]*\)\s*\{|(?<=\n)    void (\w+)\([^{};]*\)\s*\{")
+    r"|(?<=\n)    (?:<[^>]+> )?(?:[a-z]\w*\.)*[A-Z][\w<>., ?\[\]]* (\w+)\([^{};]*\)\s*\{|(?<=\n)    void (\w+)\([^{};]*\)\s*\{")
 
 
 def operaciones(raiz: pathlib.Path, servicio: str) -> dict[str, set[tuple[str, str]]]:
@@ -104,7 +124,11 @@ def operaciones(raiz: pathlib.Path, servicio: str) -> dict[str, set[tuple[str, s
         for m in RE_METODO.finditer(texto):
             nombre = m.group(1) or m.group(2) or m.group(3)
             cuerpos[nombre] = cuerpos.get(nombre, "") + texto[m.end() - 1:cerrar(texto, m.end() - 1, "{", "}")]
-        web[p.stem] = (campos(texto), cuerpos)
+        # Una variable local no le cambia el tipo al campo que se llama igual: sus tipos valen solo en su metodo.
+        fuera = texto
+        for cuerpo in cuerpos.values():
+            fuera = fuera.replace(cuerpo, "{}")
+        web[p.stem] = (campos(fuera), cuerpos)
 
     def alcanza(clase: str, metodo: str, vistos: set[tuple[str, str]]) -> set[tuple[str, str]]:
         if (clase, metodo) in vistos or clase not in web or metodo not in web[clase][1]:
@@ -112,6 +136,7 @@ def operaciones(raiz: pathlib.Path, servicio: str) -> dict[str, set[tuple[str, s
         vistos.add((clase, metodo))
         tipos, cuerpos = web[clase]
         cuerpo = cuerpos[metodo]
+        tipos = campos(cuerpo, tipos)
         # Una operacion retirada responde 410 sin tocar la base: no hay permiso que probar.
         salida = {RETIRADA} if "OperacionRetirada(" in cuerpo else set()
         for otro in cuerpos:
@@ -122,6 +147,8 @@ def operaciones(raiz: pathlib.Path, servicio: str) -> dict[str, set[tuple[str, s
                 salida |= alcanza(t, m, vistos)
             elif t in propias:
                 salida.add((t, m))
+        for t, m in RE_ESTATICA.findall(cuerpo):
+            salida |= alcanza(t, m, vistos)
         return salida
 
     resultado: dict[str, set[tuple[str, str]]] = {}
@@ -156,7 +183,7 @@ def pruebas_con_rol(raiz: pathlib.Path, servicio: str) -> tuple[set[tuple[str, s
         # `var cu = cu(doble)`: el tipo es el que devuelve ese metodo de la propia prueba o de su base.
         fabricas = {n: t for c in reversed(cadena) for t, n in RE_FABRICA.findall(textos[c])}
         tipos.update({v: fabricas[m] for v, m in RE_VAR_DE_METODO.findall(textos[k]) if m in fabricas})
-        llamados |= llamadas(textos[k], tipos)
+        llamados |= llamadas(textos[k], tipos) | llamadas_a_fabrica(textos[k], fabricas)
         if "MockMvc" in "".join(textos[c] for c in cadena):
             rutas |= rutas_pedidas("\n".join(RE_CONSTANTE.findall(textos[k])) + "\n" + textos[k])
     sueltas = sorted(k for k, t in textos.items() if RE_CONEXION.search(t) or RE_DUENO_AL_CODIGO.search(t))
@@ -206,7 +233,13 @@ def self_test() -> int:
             " public Object pagar(UUID id) { return interno(id); }\n"
             " private Object interno(UUID id) { return cu1.pagar(id); }\n"
             " public Object anular(UUID id) { return cu1.anular(id); }\n"
-            " public Object ver(UUID id) { return cu1.ver(id); }\n}\n")
+            " public Object ver(UUID id) { return cu1.ver(id); }\n"
+            " public Object listar() { return Vista.de(cu1); }\n"
+            " public Object cerrar() { return Vista.cierre(cu1); }\n"
+            " public Object otro() { Vista cu1 = null; return cu1; }\n}\n")
+        (web / "Vista.java").write_text(
+            "class Vista {\n    static bo.x.Modelo de(CU1Pagar cu1) { return cu1.listar(); }\n"
+            "    static bo.x.Modelo cierre(CU1Pagar cu1) { return cu1.cerrar(); }\n}\n")
         (pru / "BaseReal.java").write_text(
             'abstract class BaseReal { static CU1Pagar pagoCU; void a() { ComoElServicio.conRol("svc_x"); } }')
         (pru / "BaseDueno.java").write_text(
@@ -214,14 +247,21 @@ def self_test() -> int:
         (pru / "PagarTest.java").write_text("class PagarTest extends BaseReal { void t() { pagoCU.pagar(id); } }")
         (pru / "AnularTest.java").write_text(
             "class AnularTest extends BaseDueno { /* SET ROLE svc_x */ void t() { pagoCU.anular(id); } }")
-        eps = [E("x", "POST", "/p/{id}", "pagar"), E("x", "DELETE", "/p/{id}", "anular"), E("x", "GET", "/p/{id}", "ver")]
+        (pru / "ListarTest.java").write_text(
+            "class ListarTest extends BaseReal { CU1Pagar armar(String s) { return null; } CU1Pagar otra() { return null; }"
+            " void t() { armar(f(1)).listar(); otra(); } }")
+        (pru / "CerrarTest.java").write_text(
+            "class CerrarTest extends BaseDueno { CU1Pagar armar() { return null; } void t() { armar().cerrar(); } }")
+        eps = [E("x", "GET", "/p", "listar"), E("x", "POST", "/c", "cerrar"), E("x", "POST", "/p/{id}", "pagar"), E("x", "DELETE", "/p/{id}", "anular"), E("x", "GET", "/p/{id}", "ver")]
         m = medir(raiz, eps)["x"]
         casos = [
             ("pagar" not in m["operaciones"], "correcto: probada con rol real, aunque la variable se llame distinto"),
             ("anular" in m["operaciones"], "limite: probada solo como dueno no cuenta, aunque un comentario nombre el rol"),
             ("ver" in m["operaciones"], "invalido: sin ninguna prueba"),
             (m["conexiones"] == ["BaseDueno"], "conexion propia detectada"),
-            (len(comparar({"x": m}, {})) == 3, "sin tope, todo hueco falla"),
+            ("listar" not in m["operaciones"], "correcto: la prueba arma el caso de uso en un metodo, y el controlador delega"),
+            ("cerrar" in m["operaciones"], "invalido: el mismo patron probado como dueno no cuenta"),
+            (len(comparar({"x": m}, {})) == 4, "sin tope, todo hueco falla"),
             (not comparar({"x": m}, {"x": m}), "igual al tope no falla"),
         ]
         for ok, nombre in casos:

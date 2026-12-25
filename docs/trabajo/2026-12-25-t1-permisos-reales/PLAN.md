@@ -107,6 +107,31 @@ fixturas usan al dueño.
 | H4.S1.M2 | Paso en CI | El paso corre en el job de bóveda | `grep verificar_rol_real .github/workflows/ci.yml` | HECHO |
 | H4.S1.M3 | ADR-093 | La decisión está escrita e indexada | `python3 scripts/verificar_boveda.py` | HECHO |
 
+## H5 — Operaciones que quedaron sin prueba con su rol real (en local; #989 está congelado)
+**CA:** Dada una operación sin prueba con rol real, cuando se la ejercita con `svc_*` y su sesión real, entonces funciona o
+el defecto queda corregido (servicio propio) o en manos de su dueña (servicio ajeno).
+**DoD:** `python3 scripts/verificar_rol_real.py --huecos` sin las operaciones cubiertas. **Estado:** TODO
+
+### H5.S1 — Las 46 de los servicios propios
+**CA:** ninguna queda sin prueba. **DoD:** suites en verde. **Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H5.S1.M1 | Consulta de solo lectura: retiros pedidos cuyo participante sigue activo | Distingue afectados de los que no lo son | probada en local con 6 casos sintéticos: 2 afectados | HECHO |
+| H5.S1.M2 | El control reconoce la operación cuando el controlador delega en un ayudante web | `consultarMisLimites` deja de contarse como hueco | `python3 scripts/verificar_rol_real.py --self-test` | HECHO |
+| H5.S1.M3 | grupos y aportes (16, dos de la persona) | Con prueba y rol real | `./gradlew :servicios:grupos:integrationTest :servicios:aportes:integrationTest` | HECHO |
+| H5.S1.M4 | cumplimiento (12) | Con prueba y rol real | `./gradlew :servicios:cumplimiento:integrationTest` | HECHO |
+| H5.S1.M5 | auditoria (10) | Con prueba y rol real, salvo 2 que leen Prometheus y no tocan la base | `./gradlew :servicios:auditoria:integrationTest` | HECHO |
+| H5.S1.M6 | entregas, garantia, erp y transparencia (8) | Con prueba y rol real | las cuatro suites | HECHO |
+
+### H5.S2 — Servicios ajenos: dinero y datos de una persona, fuera de la rama de otra ejecutora
+**CA:** cada una probada en local, y lo roto avisado a su dueña. **DoD:** `evidencia/ajenos.txt`. **Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H5.S2.M1 | Elegir las operaciones: mueven dinero o muestran datos de una persona, y nadie las tiene en su rama | Hay una lista con su motivo | `evidencia/ajenos.txt` | TODO |
+| H5.S2.M2 | Ejercitarlas con su rol real | Cada una funciona o tiene su caso enviado | suite del servicio | TODO |
+
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
