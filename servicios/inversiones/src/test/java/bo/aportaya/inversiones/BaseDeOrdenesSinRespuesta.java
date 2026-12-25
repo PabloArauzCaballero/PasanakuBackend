@@ -37,7 +37,17 @@ abstract class BaseDeOrdenesSinRespuesta extends BaseDeInversiones {
         dslFixtura.execute("update inversiones.orden_inversion set proxima_consulta = '2999-01-01Z'");
         reloj = consultarCon(true);
         tesoreria = new CU122ResolverSinRespuesta(
-                datos, tx, ordenes, catalogo, consultas, resoluciones, desenlace, cu122, RELOJ, Duration.ofHours(24));
+                datos,
+                tx,
+                ordenes,
+                catalogo,
+                consultas,
+                resoluciones,
+                desenlace,
+                cu122,
+                RELOJ,
+                Duration.ofHours(24),
+                Duration.ofMinutes(1));
         pide = deTesoreria();
         autoriza = deTesoreria();
         conSaldo("5000.00");
@@ -103,7 +113,9 @@ abstract class BaseDeOrdenesSinRespuesta extends BaseDeInversiones {
     }
 
     protected UUID pedir(Pedido p) {
-        return tesoreria.solicitar(p, UUID.randomUUID().toString(), pide).id();
+        UUID cierre = tesoreria.solicitar(p, UUID.randomUUID().toString(), pide).id();
+        pasan(Duration.ofMinutes(1));
+        return cierre;
     }
 
     protected String estado(UUID orden) {

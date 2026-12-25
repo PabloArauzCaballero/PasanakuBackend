@@ -59,6 +59,8 @@ aportaya:
         por-vuelta: 50
       # Desde cuando dos personas de Tesoreria la pueden cerrar a mano (condicion 150, decision del 2026-12-25).
       se-cierran-a-mano-desde: PT24H
+      # Entre el pedido y la autorizacion: mas que lo que tarda una llamada al aliado (su timeout es PT5S).
+      se-autoriza-desde-el-pedido: PT1M
     # SINTETICO: el aliado es un simulador. `deshabilitado` es el unico modo que arranca en un
     # entorno productivo (GuardiaDeProduccion); `simulado` exige loopback y claves de 32 bytes.
     aliado:

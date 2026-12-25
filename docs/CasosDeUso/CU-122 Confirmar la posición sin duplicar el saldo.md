@@ -140,7 +140,7 @@ export const ErroresCU122 = {
 | `IDEMPOTENCIA_CONTENIDO_DISTINTO` | `POST /inversiones/instrucciones/reintento` y `POST /inversiones/ordenes/{ordenId}/cierres`: la clave ya se usó con otro contenido |
 | `OPERACION_EN_CURSO` | `POST /inversiones/instrucciones/reintento`: otra corrida con esa clave sigue en curso |
 | `ORDEN_YA_RESUELTA` | Se quiere cerrar a mano una orden que ya tiene desenlace, o dar por confirmada una que nunca se envió |
-| `TODAVIA_SE_CONSULTA` | No pasaron 24 horas desde que se ordenó |
+| `TODAVIA_SE_CONSULTA` | No pasaron 24 horas desde que se ordenó, o se quiere autorizar antes de un minuto del pedido: una consulta al aliado puede seguir en camino |
 | `CIERRE_YA_PEDIDO` | La orden ya tiene un cierre esperando a la segunda persona |
 | `CIERRE_INEXISTENTE` | No existe ese pedido de cierre |
 | `CIERRE_TERMINADO` | El pedido ya se autorizó o se descartó |

@@ -143,6 +143,9 @@ public class LibroDoble implements LibroDelTitular {
         contar(clave);
         exigirDisponible();
         exigir("debitar");
+        if (fallan.contains("saldo-al-debitar")) {
+            throw new SaldoInsuficiente();
+        }
         if (porClave.containsKey(clave)) {
             return porClave.get(clave);
         }

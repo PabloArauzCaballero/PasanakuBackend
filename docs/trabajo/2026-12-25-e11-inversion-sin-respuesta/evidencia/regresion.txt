@@ -1,7 +1,7 @@
 $ ./gradlew check webTest integrationTest contractTest sagaTest testBarrido (por servicio, de a uno) · servicio, corredor, pruebas, fallos
 inversiones 0
 inversiones contractTest 23 fallos 0 salteadas 0 2026-12-25T20:47:25.504Z
-inversiones integrationTest 184 fallos 0 salteadas 0 2026-12-25T20:50:10.419Z
+inversiones integrationTest 186 fallos 0 salteadas 0 (con los dos arreglos de la revisión de R1)
 inversiones sagaTest 8 fallos 0 salteadas 0 2026-12-25T20:50:23.529Z
 inversiones test 36 fallos 0 salteadas 0 2026-12-25T20:50:30.193Z
 inversiones testBarrido 2 fallos 0 salteadas 0 2026-12-25T20:50:44.960Z

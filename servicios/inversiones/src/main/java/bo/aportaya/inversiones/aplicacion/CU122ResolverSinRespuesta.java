@@ -56,6 +56,7 @@ public class CU122ResolverSinRespuesta {
     private final CU122ConfirmarPosicion confirmacion;
     private final Reloj reloj;
     private final Duration desde;
+    private final Duration esperaDelPedido;
 
     public CU122ResolverSinRespuesta(
             Datos datos,
@@ -67,7 +68,8 @@ public class CU122ResolverSinRespuesta {
             DesenlaceDeOrden desenlace,
             CU122ConfirmarPosicion confirmacion,
             Reloj reloj,
-            @Value("${aportaya.inversiones.ordenes.se-cierran-a-mano-desde:PT24H}") Duration desde) {
+            @Value("${aportaya.inversiones.ordenes.se-cierran-a-mano-desde:PT24H}") Duration desde,
+            @Value("${aportaya.inversiones.ordenes.se-autoriza-desde-el-pedido:PT1M}") Duration esperaDelPedido) {
         this.datos = datos;
         this.tx = tx;
         this.ordenes = ordenes;
@@ -78,6 +80,7 @@ public class CU122ResolverSinRespuesta {
         this.confirmacion = confirmacion;
         this.reloj = reloj;
         this.desde = desde;
+        this.esperaDelPedido = esperaDelPedido;
     }
 
     public record Pedido(
@@ -191,6 +194,11 @@ public class CU122ResolverSinRespuesta {
         }
         if (!r.pendiente()) {
             return VistaDeCierre.de(yaTerminada(r, ctx));
+        }
+        // Un envio al aliado que empezo justo antes del pedido todavia puede estar en camino: se lo deja terminar.
+        if (r.solicitadaEn().plus(esperaDelPedido).isAfter(ahora())) {
+            throw Errores.de(
+                    122, 6, "Se pidio recien: espera un minuto para que termine la ultima consulta al aliado.");
         }
         preguntarUnaVezMas(r, sistema);
         boolean aplicada = tx.en(() -> datos.conContexto(sistema, dsl -> {

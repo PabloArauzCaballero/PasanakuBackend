@@ -65,6 +65,11 @@ Están en «Cambios al plan» del PLAN.
 - Dos corridas del recorrido de navegador fallaron: una porque la sección no se abría con ese permiso (corregido en `secciones.ts`), y otra
   porque la prueba no esperaba a salir de la pantalla (corregida la prueba).
 
+- **Condición nueva, antes de reabrir**: una confirmación tardía se ve pero no se puede cerrar. La anotó la orquestadora; no se hizo acá.
+- Una orden vieja cuya retención ya venció no se puede cobrar: la plata volvió. La consulta
+  [retenciones-vencidas-con-orden-abierta.sql](./evidencia/retenciones-vencidas-con-orden-abierta.sql), de solo lectura, dice si hay alguna.
+  No se corrió en ningún entorno.
+
 ## Decisiones y ambigüedades
 | Qué | Supuesto tomado | Quién confirma |
 |---|---|---|

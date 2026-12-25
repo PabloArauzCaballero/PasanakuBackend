@@ -93,7 +93,7 @@ export const textosSinRespuesta = {
   errores: {
     cambio: 'Esa orden cambió mientras la mirabas. Actualizamos la lista.',
     noCoincide: 'Los datos no coinciden con lo que la persona pidió, o el aliado dice otra cosa. Revisalos contra el comprobante.',
-    todavia: 'Todavía no pasaron 24 horas: se le sigue preguntando al aliado.',
+    todavia: 'Todavía es pronto: se le está preguntando al aliado. Probá de nuevo en un minuto.',
     mismaPersona: 'Lo pediste vos: lo tiene que autorizar otra persona.',
     sinPermiso: 'Tu usuario no puede hacer esto. Pedilo a quien administra los accesos.',
     sinConfirmar: 'No sabemos si llegó. Actualizá la lista antes de repetirlo.',

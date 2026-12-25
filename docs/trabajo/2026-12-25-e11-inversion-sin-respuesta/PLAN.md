@@ -24,6 +24,13 @@
 - `INVERSION_OPERAR` lo tienen los participantes: no sirve para resolver órdenes ajenas. Se usa `TESORERIA_OPERAR`.
 - Se agregó descartar un pedido de cierre: sin eso, uno equivocado trababa la orden para siempre.
 
+- Revisión de R1: se autoriza recién un minuto después del pedido, y un cobro rechazado por saldo no deja trabada la orden.
+
+## Despliegue
+`nucleo-financiero` va **antes** que `inversiones`. Al revés: `inversiones` ya no confirma sin cobrar, pero núcleo todavía deja vencer lo
+apartado a los 30 días; una orden que espere más que eso queda sin plata que cobrar. Con inversiones cerradas no pasa, y no hay que
+reabrirlas hasta que estén los dos. Antes de desplegar se corre `evidencia/retenciones-vencidas-con-orden-abierta.sql`: tiene que dar 0.
+
 ## H1 — La plata apartada espera a la orden
 **CA:** Dada una orden sin respuesta, cuando pasan 29, 30, 31 días o más, entonces el importe sigue apartado y nadie salvo `inversiones`
 lo suelta. **DoD:** pruebas con PostgreSQL y rol real. **Estado:** HECHO

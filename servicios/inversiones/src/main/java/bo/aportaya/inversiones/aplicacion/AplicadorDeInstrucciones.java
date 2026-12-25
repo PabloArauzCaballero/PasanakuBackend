@@ -44,6 +44,8 @@ public class AplicadorDeInstrucciones {
     /** La instruccion por el rendimiento de un rescate; la del capital es ACREDITAR. */
     static final String RENDIR = "RENDIR";
 
+    private static final String RETENER = "RETENER";
+
     static final String RENDIMIENTO_NO_RECIBIDO = "RENDIMIENTO_NO_RECIBIDO";
 
     private final Datos datos;
@@ -106,13 +108,19 @@ public class AplicadorDeInstrucciones {
             referencia = pedirAlLibro(i, previo.retencion(), previo.orden());
         } catch (SaldoInsuficiente sinSaldo) {
             tx.en(() -> datos.conContexto(ctx, dsl -> {
+                if (!RETENER.equals(i.tipo())) {
+                    // La plata ya estaba apartada: que falte es un error de alguien, no un no. Sigue pendiente y a la
+                    // vista.
+                    instrucciones.registrarIntento(dsl, i.id(), "SALDO_INSUFICIENTE");
+                    return null;
+                }
                 instrucciones.fallida(dsl, i.id(), "SALDO_INSUFICIENTE");
                 if (ordenes.rechazar(dsl, i.origenId(), List.of("CREADA"), "SALDO_INSUFICIENTE", ahora())) {
                     evento(dsl, "inversiones.orden_rechazada", "orden_inversion", i.origenId(), ctx);
                 }
                 return null;
             }));
-            return "FALLIDA";
+            return RETENER.equals(i.tipo()) ? "FALLIDA" : "PENDIENTE";
         } catch (SobreElCapital rechazado) {
             tx.en(() -> datos.conContexto(ctx, dsl -> {
                 instrucciones.registrarIntento(dsl, i.id(), "SOBRE_EL_CAPITAL_PROPIO");

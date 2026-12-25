@@ -263,4 +263,17 @@ class CU122ResolverSinRespuestaTest extends BaseDeOrdenesSinRespuesta {
                 .asString()
                 .contains("permission denied");
     }
+
+    @Test
+    @DisplayName("rechaza autorizar apenas se pidio: un envio que ya habia salido termina antes de liberar")
+    void recienPedido() {
+        UUID cierre = tesoreria
+                .solicitar(noInvertida(orden), UUID.randomUUID().toString(), pide)
+                .id();
+        pasan(Duration.ofSeconds(59));
+        assertThat(codigoDe(() -> tesoreria.autorizar(cierre, autoriza))).isEqualTo("AP-CU122-06");
+        assertThat(saldos()).isEqualTo("4000.00/1000.00/5000.00");
+        pasan(Duration.ofSeconds(1));
+        assertThat(tesoreria.autorizar(cierre, autoriza).estado()).isEqualTo("APLICADA");
+    }
 }

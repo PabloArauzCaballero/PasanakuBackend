@@ -159,4 +159,19 @@ class CU122OrdenesSinRespuestaTest extends BaseDeOrdenesSinRespuesta {
                         orden))
                 .contains("uq_instruccion_libro_desenlace_de_orden");
     }
+
+    @Test
+    @DisplayName(
+            "compensa: si el libro dice que falta saldo al cobrar, la orden no queda trabada: se reintenta y se cobra")
+    void cobroRechazadoPorSaldo() {
+        libro.fallarEn("saldo-al-debitar", true);
+        UUID orden = orden(PRODUCTO_DPF, AliadoDoble.Modo.NORMAL);
+        assertThat(estado(orden)).isEqualTo("POR_COBRAR");
+        assertThat(inversiones()).isZero();
+
+        libro.fallarEn("saldo-al-debitar", false);
+        aplicador.reintentarPendientes(500, sistema());
+        assertThat(estado(orden)).isEqualTo("CONFIRMADA");
+        assertThat(saldos()).isEqualTo("4000.00/0.00/4000.00");
+    }
 }
