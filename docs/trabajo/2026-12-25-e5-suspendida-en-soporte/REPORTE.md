@@ -5,7 +5,10 @@
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e5-soporte-20261225-h15`, encima de #983
 - Peldaño de evidencia alcanzado: `TESTED`. El servidor, contra PostgreSQL real; la pantalla, contra un servidor simulado.
 
-Con la cuenta suspendida, la persona abre, lee y contesta sus propios casos. Todo lo demás responde 403. Quien la atiende ve un
+**Está apagado en todos los entornos.** CU-134, decisión A-4 (Pablo, 2026-11-26), deja bloqueado reclamar con la cuenta suspendida, y encenderlo
+cambia esa decisión: le toca al usuario.
+
+Encendido, la persona suspendida abre, lee y contesta sus propios casos. Todo lo demás responde 403. Quien la atiende ve un
 aviso para no hablar del motivo y un texto listo, que no se manda solo.
 
 ## Completado
@@ -54,5 +57,5 @@ esquema desde test y desde dev, dos veces cada uno: igual a una base nueva, salv
 ## Decisiones y ambigüedades
 - El aviso es el mismo para toda suspensión. Separar las de seguridad o cumplimiento ya le contaría el motivo a quien atiende.
 - El tope de 3 casos en 24 horas es un valor de prueba. Lo confirma el usuario.
-- `CUENTA_SUSPENDIDA_PIDE_SOPORTE` nace apagada en el archivo que comparten TEST y producción. TEST la enciende en sus variables.
+- `CUENTA_SUSPENDIDA_PIDE_SOPORTE` nace apagada en desarrollo, TEST y producción por A-4. Los dos estados están probados en `CuentaSuspendidaEnSoporteWebTest`.
 - Subir fotos y cerrar el caso quedan cerrados: el pedido fue crear, leer y contestar.

@@ -13,6 +13,7 @@
 - IN: consultar el horario, abrir, listar, ver, leer el hilo, contestar, marcar leído, ver una foto del propio caso y el boleto del chat de soporte; interruptor; tope de casos por día; aviso al operador.
 - OUT: subir fotos y cerrar el caso con la cuenta suspendida; el chat del marketplace; la pantalla de la app (E4); decirle al operador de qué tipo es la suspensión.
 - Decisiones: el aviso sale con **toda** suspensión, sin distinguir la de seguridad o cumplimiento. Decirle al operador «esta es de cumplimiento» ya sería contar el motivo.
+- Restricción: CU-134, decisión A-4 (Pablo, 2026-11-26), deja bloqueado reclamar con la cuenta suspendida. Por eso el interruptor nace **apagado en todos los entornos**, TEST incluido, y los dos estados se prueban. Encenderlo cambia A-4: lo decide el usuario.
 - Ambigüedades: tope de 3 casos en 24 horas, valor de prueba. Lo confirma el usuario.
 
 ## H1 — Pedir ayuda con la cuenta suspendida

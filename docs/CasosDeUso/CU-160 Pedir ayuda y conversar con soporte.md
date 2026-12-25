@@ -49,7 +49,8 @@ normas: [ADR-075, Regla 90.1.3 (autorización por objeto), Regla 96.3.3 (idempot
 
 ## Con la cuenta suspendida
 
-- La sesión restringida (CU-134) alcanza para pedir, leer y contestar los casos propios: `CUENTA_SUSPENDIDA_PIDE_SOPORTE`. Es provisorio hasta que se confirme.
+- Hoy **no** se puede: la decisión A-4 de CU-134 (Pablo, 2026-11-26) deja bloqueado reclamar con la cuenta suspendida. `CUENTA_SUSPENDIDA_PIDE_SOPORTE` está apagado en todos los entornos.
+- Si se decide encenderlo, la sesión restringida alcanza para pedir, leer y contestar los casos propios.
 - Quien atiende ve que la cuenta está suspendida, nunca por qué, y tiene un texto listo que no habla del motivo. El aviso es el mismo para toda suspensión: distinguir la de seguridad o cumplimiento ya sería contarlo.
 
 ## Postcondiciones

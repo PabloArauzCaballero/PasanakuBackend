@@ -63,7 +63,7 @@ aportaya:
       max-reanudar: 200
       max-eventos-por-reanudacion: 500
       feed-retencion-dias: 30
-    # CU-134 · con la cuenta suspendida se puede pedir ayuda a soporte. Provisorio: lo confirma el usuario.
+    # CU-134 A-4 (Pablo, 2026-11-26) deja bloqueado reclamar con la cuenta suspendida: apagado hasta que el usuario decida otra cosa.
     cuenta-suspendida:
       pedir-soporte: ${CUENTA_SUSPENDIDA_PIDE_SOPORTE:false}
     # ADR-075 · soporte. VALORES DE PRUEBA: el horario y los tiempos los define el negocio (pendiente de Pablo). La app
