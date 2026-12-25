@@ -41,6 +41,7 @@ Map<String, dynamic> _detalle(
   String estado = 'CONFORMADO',
   bool debeFirmar = false,
 }) => {
+  'traspasoDisponible': true,
   'grupoId': _grupo,
   'nombre': 'Pasanaku del barrio',
   'estado': estado,

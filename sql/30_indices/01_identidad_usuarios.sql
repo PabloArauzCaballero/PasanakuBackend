@@ -189,6 +189,18 @@ CREATE INDEX IF NOT EXISTS ix_desafio_step_up_expira_en
 CREATE UNIQUE INDEX IF NOT EXISTS uq_tope_de_consulta_operacion_ventana_desde_usuario_id
   ON identidad.tope_de_consulta (operacion, ventana_desde, usuario_id);
 
+CREATE INDEX IF NOT EXISTS ix_envio_de_correo_usuario_id
+  ON identidad.envio_de_correo (usuario_id);
+
+CREATE INDEX IF NOT EXISTS ix_envio_de_correo_huella_de_red
+  ON identidad.envio_de_correo (huella_de_red);
+
+CREATE INDEX IF NOT EXISTS ix_envio_de_correo_negocio_id
+  ON identidad.envio_de_correo (negocio_id);
+
+CREATE INDEX IF NOT EXISTS ix_envio_de_correo_reservado_en
+  ON identidad.envio_de_correo (reservado_en);
+
 CREATE INDEX IF NOT EXISTS ix_solicitud_recuperacion_acceso_usuario_id
   ON identidad.solicitud_recuperacion_acceso (usuario_id);
 

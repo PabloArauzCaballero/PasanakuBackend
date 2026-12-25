@@ -28,8 +28,7 @@ abstract final class TextosDeTramites {
   static const bajaSaldoDetalle =
       'Retirá o transferí el saldo y volvé a pedir la baja.';
   static const bajaCuposTitulo = 'Todavía tenés cupos activos';
-  static const bajaCuposDetalle =
-      'Terminá tus grupos o traspasá tus cupos y volvé a pedir la baja.';
+  static const bajaCuposDetalle = 'Terminá tus grupos y volvé a pedir la baja.';
   static const bajaNoDisponibleTitulo =
       'La baja todavía no se puede pedir desde la app';
   static const bajaNoDisponibleDetalle =

@@ -66,12 +66,21 @@
 #   AP-CU66-02  SIN_ACUERDO_DE_EXPULSION · aca: el entrante asume mas de lo que hay
 #   AP-CU66-03  CANDIDATO_NO_ELEGIBLE · el entrante es el mismo que sale
 #   AP-CU66-04  MOROSO_REGULARIZADO   · aca: el reemplazo no estaba aprobado
+#   AP-CU66-07  AUN_SIN_FIRMEZA       · reservado
+#   AP-CU66-08  MISMA_PERSONA         · reservado
+#   AP-CU66-09  REEMPLAZO_APAGADO     · interruptor apagado: no se propone, aprueba ni ejecuta
+#   AP-CU66-10  REEMPLAZO_EN_CURSO    · reservado
+#   AP-CU66-11  CUPO_AJENO            · reservado
+#   AP-CU66-12  REEMPLAZO_YA_EJECUTADO · no se puede cancelar
 #
 # CU-67 · Disolver el grupo anticipadamente
 #   AP-CU67-01  SIN_ACUERDO_NI_CAUSAL · sin motivo escrito no se disuelve
 #   AP-CU67-02  ENTREGA_EN_CURSO      · aca: no hay participantes que liquidar
 #   AP-CU67-03  LIQUIDACION_NO_CUADRA · la masa no alcanza para lo que hay que devolver
 #   AP-CU67-04  GRUPO_YA_DISUELTO     · la disolucion no estaba lista para cerrarse
+#   AP-CU67-07  DISOLUCION_APAGADA    · interruptor apagado: no se inicia ni se cierra
+#   AP-CU67-08  TITULAR_SIN_CONFIRMAR · reservado
+#   AP-CU67-09  DISOLUCION_YA_EJECUTADA · no se puede cancelar
 #
 #
 # CU-23 (respaldo empresarial) · Reservar, cubrir y recuperar con la empresa (carril C, H7/H8)
@@ -91,7 +100,7 @@
 openapi: 3.1.0
 info:
   title: garantia
-  version: 5.1.0
+  version: 5.2.0
   description: >-
     Servicio garantia. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -610,6 +619,8 @@ paths:
       operationId: proponerReemplazo            # CU-66
       summary: Proponer el reemplazo de un participante moroso
       description: >-
+        Todavia no esta disponible: apagado por omision (REEMPLAZO_Y_DISOLUCION_HABILITADO), responde 422 AP-CU66-09.
+
         La deuda del saliente NO se le traslada al entrante salvo que este la asuma
         expresamente: nadie entra a un grupo a pagar lo que otro dejo sin decirselo. Lo
         que no asume queda como deuda del saliente — perdonarla se la cobraria a los
@@ -636,6 +647,8 @@ paths:
     post:
       operationId: aprobarReemplazo             # CU-66
       summary: Aprobar el reemplazo — lo decide el grupo
+      description: >-
+        Todavia no esta disponible: apagado por omision (REEMPLAZO_Y_DISOLUCION_HABILITADO), responde 422 AP-CU66-09.
       parameters:
         - name: reemplazoId
           in: path
@@ -672,6 +685,8 @@ paths:
     post:
       operationId: ejecutarReemplazo            # CU-66
       summary: Ejecutar el reemplazo aprobado
+      description: >-
+        Todavia no esta disponible: apagado por omision (REEMPLAZO_Y_DISOLUCION_HABILITADO), responde 422 AP-CU66-09.
       parameters:
         - name: reemplazoId
           in: path
@@ -699,11 +714,72 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
 
+  /garantia/reemplazos/{reemplazoId}/cancelacion:
+    post:
+      operationId: cancelarReemplazo
+      summary: Cancelar un reemplazo que no se ejecuto
+      description: >-
+        Funciona aunque pedir, aprobar y ejecutar todavia no esten disponibles. Repetirla devuelve lo mismo. Si ya se
+        ejecuto, AP-CU66-12.
+      parameters:
+        - name: reemplazoId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Cancelado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaCancelacion' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '404':
+          description: El grupo no lo administra quien llama, o el recurso no existe. La misma respuesta.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503':
+          description: No se pudo confirmar quien administra el grupo. Nada cambio; es reintentable.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /garantia/grupos/{grupoId}/reemplazo-y-disolucion:
+    get:
+      operationId: consultarReemplazoYDisolucion
+      summary: Los reemplazos y la disolucion que el grupo ya inicio
+      description: >-
+        Para quien administra el grupo: que hay iniciado y si se puede cancelar. Sin personas ni importes.
+      parameters:
+        - name: grupoId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Lo iniciado; los reemplazos mas nuevos primero, hasta 50
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReemplazoYDisolucion' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '404':
+          description: El grupo no lo administra quien llama, o el recurso no existe. La misma respuesta.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503':
+          description: No se pudo confirmar quien administra el grupo. Nada cambio; es reintentable.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
   /garantia/grupos/{grupoId}/disolucion:
     post:
       operationId: iniciarDisolucion            # CU-67
       summary: Calcular la disolucion anticipada del grupo
       description: >-
+        Todavia no esta disponible: apagado por omision (REEMPLAZO_Y_DISOLUCION_HABILITADO), responde 422 AP-CU67-07.
+
         Es el peor momento posible: unos ya cobraron y otros no, y todos pusieron. La
         posicion de cada uno es lo aportado menos lo recibido. Repartir sin mirar eso le
         devolveria a quien ya cobro lo mismo que a quien nunca cobro.
@@ -744,6 +820,8 @@ paths:
       operationId: cerrarDisolucion             # CU-67
       summary: Cerrar la disolucion
       description: >-
+        Todavia no esta disponible: apagado por omision (REEMPLAZO_Y_DISOLUCION_HABILITADO), responde 422 AP-CU67-07.
+
         La cuenta del grupo cierra EN CERO (R-GRP-13). Un grupo disuelto con saldo es
         plata de alguien que quedo sin dueno.
       parameters:
@@ -769,6 +847,36 @@ paths:
           description: >-
             `grupos` no respondio y no se pudo confirmar quien administra el grupo (AP-CU67-06). Falla cerrado, nada
             cambio; es reintentable (cabecera Retry-After).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /garantia/disoluciones/{disolucionId}/cancelacion:
+    post:
+      operationId: cancelarDisolucion
+      summary: Cancelar una disolucion que no se cerro
+      description: >-
+        Funciona aunque pedir, aprobar y ejecutar todavia no esten disponibles. Repetirla devuelve lo mismo. Si ya se
+        ejecuto, AP-CU67-09.
+      parameters:
+        - name: disolucionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Cancelado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaCancelacion' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '404':
+          description: El grupo no lo administra quien llama, o el recurso no existe. La misma respuesta.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '503':
+          description: No se pudo confirmar quien administra el grupo. Nada cambio; es reintentable.
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -1307,6 +1415,33 @@ components:
           type: array
           items: { $ref: '#/components/schemas/LiquidacionDeParticipante' }
         esNueva: { type: boolean }
+    SalidaCancelacion:
+      type: object
+      additionalProperties: false
+      required: [id, estado]
+      properties:
+        id:     { type: string, format: uuid }
+        estado: { type: string, enum: [CANCELADA, FALLIDO], description: FALLIDO en un reemplazo; CANCELADA en una disolucion }
+    ReemplazoYDisolucion:
+      type: object
+      additionalProperties: false
+      required: [habilitado, iniciados]
+      properties:
+        habilitado: { type: boolean, description: Si hoy se puede pedir y ejecutar }
+        iniciados:
+          type: array
+          maxItems: 51
+          items: { $ref: '#/components/schemas/GestionIniciada' }
+    GestionIniciada:
+      type: object
+      additionalProperties: false
+      required: [id, tipo, estado, iniciadoEn, sePuedeCancelar]
+      properties:
+        id:              { type: string, format: uuid }
+        tipo:            { type: string, enum: [DISOLUCION, REEMPLAZO] }
+        estado:          { type: string }
+        iniciadoEn:      { type: string, format: date-time }
+        sePuedeCancelar: { type: boolean }
     SalidaCierreDisolucion:
       type: object
       additionalProperties: false

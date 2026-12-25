@@ -22,9 +22,16 @@ import org.springframework.transaction.annotation.Transactional;
 public class ConsultarDetalleDelGrupo {
 
     private final Datos datos;
+    private final InterruptoresDeGrupos interruptores;
 
-    public ConsultarDetalleDelGrupo(Datos datos) {
+    public ConsultarDetalleDelGrupo(Datos datos, InterruptoresDeGrupos interruptores) {
         this.datos = datos;
+        this.interruptores = interruptores;
+    }
+
+    /** Si hoy se puede traspasar un cupo: la app no lo ofrece cuando es que no. */
+    public boolean traspasoDisponible() {
+        return interruptores.traspasoHabilitado();
     }
 
     @Transactional(readOnly = true)

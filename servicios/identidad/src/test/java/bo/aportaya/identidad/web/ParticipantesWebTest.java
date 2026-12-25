@@ -49,6 +49,9 @@ class ParticipantesWebTest {
     private MockMvc mvc;
 
     @MockitoBean
+    private bo.aportaya.identidad.aplicacion.AvisarASuperusuarios avisosASuperusuarios;
+
+    @MockitoBean
     private CU134ConsultarParticipante consulta;
 
     @MockitoBean

@@ -103,6 +103,7 @@ export const ErroresCU64 = {
   ACUERDO_REQUERIDO:      'AP-CU64-05',
   NO_ES_TITULAR:          'AP-CU64-06',
   IDENTIDAD_NO_DISPONIBLE:'AP-CU64-07',
+  TRASPASO_NO_DISPONIBLE: 'AP-CU64-08',  // interruptor TRASPASO_DE_CUPO_HABILITADO apagado, como viene
 } as const
 ```
 
@@ -115,6 +116,7 @@ export const ErroresCU64 = {
 | `ACUERDO_REQUERIDO` | El reglamento exige aprobación del grupo y no hay acuerdo aprobado |
 | `NO_ES_TITULAR` | Quien pide el traspaso no tiene el cupo |
 | `IDENTIDAD_NO_DISPONIBLE` | `identidad` no contestó al verificar el KYC del entrante (D26). Es un **503** con `Retry-After`, no un 422: no se creó nada y se puede reintentar |
+| `TRASPASO_NO_DISPONIBLE` | El interruptor `TRASPASO_DE_CUPO_HABILITADO` está apagado (así viene). No se movió nada; el reintento de un traspaso ya hecho contesta igual |
 
 ## Descomposición atómica
 

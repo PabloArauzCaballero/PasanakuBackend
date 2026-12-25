@@ -23,6 +23,7 @@ import java.time.OffsetDateTime;
 import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -41,6 +42,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class CU04Autenticar {
 
     private static final String FACTOR_CORREO = "CORREO";
+    private static final String NO_HABILITADA = "Tu cuenta no esta habilitada para ingresar. Escribinos a soporte.";
 
     private final Datos datos;
     private final UsuarioRepositorio usuarios;
@@ -54,7 +56,7 @@ public class CU04Autenticar {
     private final CU194AccesoDeOperador operador;
     private final CierreDeIntento cierre;
 
-    private final CredencialSenuelo senuelo;
+    private IngresoDePersona persona;
 
     public CU04Autenticar(
             Datos datos,
@@ -73,12 +75,19 @@ public class CU04Autenticar {
         this.usuarios = usuarios;
         this.accesos = accesos;
         this.hasheador = hasheador;
-        this.senuelo = new CredencialSenuelo(hasheador);
         this.desafio = desafio;
         this.correos = correos;
         this.outbox = outbox;
         this.reloj = reloj;
         this.cierre = new CierreDeIntento(accesos, outbox);
+        this.persona = new IngresoDePersona(
+                FrenoDeIngreso.porOmision(accesos, outbox), Optional.empty(), cierre, hasheador, desafio);
+    }
+
+    /** CU-04 §2a: con los plazos de la configuracion, y el codigo fuera del pedido. */
+    @Autowired
+    void conFreno(FrenoDeIngreso frenoDeIngreso, EnvioDelCodigoDeIngreso envioDelCodigo) {
+        this.persona = new IngresoDePersona(frenoDeIngreso, Optional.of(envioDelCodigo), cierre, hasheador, desafio);
     }
 
     @ConTurno
@@ -104,27 +113,48 @@ public class CU04Autenticar {
         // IDCU-FRAGIL-101: un ingreso a la vez por usuario; el conteo de fallidos tiene que ver los anteriores.
         usuarioId.ifPresent(u -> accesos.serializarPorUsuario(dsl, u));
         UUID intentoId = accesos.registrarIntento(
-                dsl, usuarioId, entrada.identificador(), entrada.ip(), entrada.agente(), entrada.huella(), ahora);
+                dsl,
+                usuarioId,
+                entrada.identificadorQueCuenta(),
+                entrada.ip(),
+                entrada.agente(),
+                entrada.huella(),
+                ahora);
+
+        PerfilDeAcceso perfil = usuarioId.map(u -> usuarios.perfilDe(dsl, u)).orElse(PerfilDeAcceso.participante());
+        // Las personas no se bloquean por claves ajenas (§2a). El personal interno conserva el bloqueo de cuenta.
+        FrenoDeIngreso.Estado estadoDelFreno = persona.freno().mirar(dsl, usuarioId, entrada, ahora);
 
         if (usuarioId.isEmpty()) {
-            // El mismo mensaje que para una credencial mala: decir «ese numero (o ese
-            // correo) no existe» convierte el ingreso en un buscador de usuarios registrados.
-            // Tampoco por el tiempo: se paga el mismo Argon2 que con un usuario real.
-            hasheador.coincide(entrada.credencial(), senuelo.hash());
-            return cierre.cerrar(dsl, intentoId, "CREDENCIAL_INVALIDA", credencialInvalida());
+            return persona.queNoExiste(dsl, intentoId, estadoDelFreno, entrada);
         }
         UUID usuario = usuarioId.get();
 
-        if (usuarios.tieneBloqueoVigente(dsl, usuario, ahora)) {
+        if (!perfil.esOperador()) {
+            var rechazo = persona.mirarLaClave(
+                    dsl,
+                    usuario,
+                    intentoId,
+                    estadoDelFreno,
+                    entrada,
+                    () -> persona.credencialCorrecta(usuarios.hashDeCredencial(dsl, usuario), entrada));
+            if (rechazo.isPresent()) {
+                return rechazo.get();
+            }
+        }
+
+        if (perfil.esOperador()
+                ? usuarios.tieneBloqueoVigente(dsl, usuario, ahora)
+                : persona.otroBloqueo(dsl, usuario, ahora)) {
             return cierre.cerrar(
                     dsl,
                     intentoId,
                     "CUENTA_BLOQUEADA",
-                    ResultadoDeAutenticacion.rechazado(
-                            CodigoError.de(4, 2), "Tu cuenta esta bloqueada temporalmente por seguridad."));
+                    persona.noHabilitada(
+                            estadoDelFreno, entrada, perfil, "Tu cuenta esta bloqueada temporalmente por seguridad."));
         }
 
-        if (!credencialCorrecta(dsl, usuario, entrada)) {
+        if (perfil.esOperador() && !persona.credencialCorrecta(usuarios.hashDeCredencial(dsl, usuario), entrada)) {
             if (cierre.bloquearSiCorresponde(dsl, usuario, entrada, politica, ahora)) {
                 return cierre.cerrar(
                         dsl,
@@ -133,7 +163,7 @@ public class CU04Autenticar {
                         ResultadoDeAutenticacion.rechazado(
                                 CodigoError.de(4, 5), "Demasiados intentos. Volve a probar mas tarde."));
             }
-            return cierre.cerrar(dsl, intentoId, "CREDENCIAL_INVALIDA", credencialInvalida());
+            return cierre.cerrar(dsl, intentoId, "CREDENCIAL_INVALIDA", FrenoDeIngreso.noCoinciden());
         }
 
         // IDCU-SEG-075: una cuenta suspendida, bloqueada o de baja no abre sesion. Se mira
@@ -141,15 +171,13 @@ public class CU04Autenticar {
         // clave contaria el estado de la cuenta de otro. El codigo es el de cuenta
         // bloqueada del contrato; el motivo queda distinto en el intento, para auditar.
         // CU-134 (D-6): el participante suspendido si entra, con alcance restringido (lo pone EmitirAcceso).
-        PerfilDeAcceso perfil = usuarios.perfilDe(dsl, usuario);
         Optional<String> estado = usuarios.estadoDe(dsl, usuario);
         if (!PuedeAutenticarse.segun(estado) && !PuedeAutenticarse.conAlcanceRestringido(estado, perfil.esOperador())) {
             return cierre.cerrar(
                     dsl,
                     intentoId,
                     "CUENTA_NO_HABILITADA",
-                    ResultadoDeAutenticacion.rechazado(
-                            CodigoError.de(4, 2), "Tu cuenta no esta habilitada para ingresar. Escribinos a soporte."));
+                    persona.noHabilitada(estadoDelFreno, entrada, perfil, NO_HABILITADA));
         }
 
         // GU-18 (CU-136): una cuenta de servicio vencida o revocada no abre sesion, aunque su clave sea correcta.
@@ -158,8 +186,7 @@ public class CU04Autenticar {
                     dsl,
                     intentoId,
                     "CUENTA_DE_SERVICIO_NO_VIGENTE",
-                    ResultadoDeAutenticacion.rechazado(
-                            CodigoError.de(4, 2), "Tu cuenta no esta habilitada para ingresar. Escribinos a soporte."));
+                    persona.noHabilitada(estadoDelFreno, entrada, perfil, NO_HABILITADA));
         }
 
         var dispositivo = accesos.dispositivoPorHuella(dsl, usuario, entrada.huella(), entrada.plataforma(), ahora);
@@ -218,7 +245,12 @@ public class CU04Autenticar {
 
         // La cuenta pendiente de aprobacion entra sin confiar el dispositivo ni activarse:
         // abrir la sesion no aprueba nada.
-        if (!superAdmin && ExigeSegundoFactor.decidir(perfil, entrada.operacionSensible())) {
+        if (!perfil.esOperador() && estadoDelFreno.pideCodigo()) {
+            var rechazo = persona.pasoMas(dsl, usuario, intentoId, estadoDelFreno, entrada, factor, correoDeAcceso);
+            if (rechazo.isPresent()) {
+                return rechazo.get();
+            }
+        } else if (!superAdmin && ExigeSegundoFactor.decidir(perfil, entrada.operacionSensible())) {
             if (entrada.factorPresentado().isEmpty()) {
                 factor.ifPresent(tipo -> desafio.emitir(usuario, tipo, correoDeAcceso.orElse(null)));
                 if (desafio.entregaPorCorreoConfirmada(usuario)) {
@@ -234,9 +266,9 @@ public class CU04Autenticar {
                         "FACTOR_REQUERIDO",
                         ResultadoDeAutenticacion.faltaSegundoFactor(dispositivo.confiable()));
             }
-            boolean valido = factor.map(tipo -> desafio.validar(
-                            usuario, tipo, entrada.factorPresentado().get()))
-                    .orElse(false);
+            String valor = entrada.factorPresentado().get();
+            boolean valido = (perfil.esOperador() || !estadoDelFreno.sinMasCodigos())
+                    && factor.map(tipo -> desafio.validar(usuario, tipo, valor)).orElse(false);
             if (!valido) {
                 return cierre.cerrar(
                         dsl,
@@ -263,20 +295,5 @@ public class CU04Autenticar {
 
         return ResultadoDeAutenticacion.sesionAbierta(
                 usuario, sesion.id(), sesion.expiraEn(), dispositivo.confiable(), perfil.esOperador());
-    }
-
-    private boolean credencialCorrecta(DSLContext dsl, UUID usuario, EntradaAutenticacion entrada) {
-        Optional<String> hash = usuarios.hashDeCredencial(dsl, usuario);
-        if (hash.isEmpty()) {
-            // Sin credencial guardada tambien se paga el Argon2 (mismo motivo que el usuario inexistente).
-            hasheador.coincide(entrada.credencial(), senuelo.hash());
-            return false;
-        }
-        return hasheador.coincide(entrada.credencial(), hash.get());
-    }
-
-    private ResultadoDeAutenticacion credencialInvalida() {
-        return ResultadoDeAutenticacion.rechazado(
-                CodigoError.de(4, 1), "El telefono, el correo o la contrasena no coinciden.");
     }
 }

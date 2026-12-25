@@ -15,9 +15,9 @@ class DesafioPorCorreoTest {
 
     private static final String DESTINO = "ana@example.com";
 
+    private java.time.Instant hora = java.time.Instant.parse("2026-12-25T12:00:00Z");
     private final CorreoEnMemoria correo = new CorreoEnMemoria();
-    private final DesafioLocal desafio =
-            new DesafioLocal(correo, new CodigosEnMemoria(), bo.aportaya.plataforma.dominio.Reloj.delSistema());
+    private final DesafioLocal desafio = new DesafioLocal(correo, new CodigosEnMemoria(), new CupoLibre(), () -> hora);
     private final UUID usuario = UUID.randomUUID();
 
     @Test
@@ -38,17 +38,31 @@ class DesafioPorCorreoTest {
     }
 
     @Test
-    @DisplayName("limite: pedirlo de nuevo reemplaza el codigo anterior")
+    @DisplayName("limite: pedirlo de nuevo antes del minuto no manda otro y el que llego sirve")
+    void dentroDelMinutoSirveElMismo() {
+        desafio.emitir(usuario, "CORREO", DESTINO);
+        hora = hora.plusSeconds(59);
+        desafio.emitir(usuario, "CORREO", DESTINO);
+
+        assertThat(correo.enviados).hasSize(1);
+        assertThat(desafio.entregaPorCorreoConfirmada(usuario)).isTrue();
+        assertThat(desafio.validar(usuario, "CORREO", correo.ultimo().codigo())).isTrue();
+    }
+
+    @Test
+    @DisplayName("limite: pasado el minuto, pedirlo de nuevo reemplaza el codigo anterior")
     void segundoPedidoReemplazaAlPrimero() {
         desafio.emitir(usuario, "CORREO", DESTINO);
         String primero = correo.ultimo().codigo();
         String segundo;
         do {
+            hora = hora.plusSeconds(61);
             desafio.emitir(usuario, "CORREO", DESTINO);
             segundo = correo.ultimo().codigo();
         } while (segundo.equals(primero)); // uno en un millon: se pide otro
 
         assertThat(desafio.validar(usuario, "CORREO", primero)).isFalse();
+        hora = hora.plusSeconds(61);
         desafio.emitir(usuario, "CORREO", DESTINO);
         assertThat(desafio.validar(usuario, "CORREO", correo.ultimo().codigo())).isTrue();
     }

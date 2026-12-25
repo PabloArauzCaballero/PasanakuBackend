@@ -3,7 +3,7 @@ import { formatearDia, formatearFecha } from '@aportaya/ui/fecha/fecha'
 import { SeccionClaveValor, type ClaveValor } from '@aportaya/ui/seccion-clave-valor/seccion-clave-valor'
 import type { ExpedienteEnRevision } from 'clientes/angular/kyc'
 import { carpetaDelExpediente, vencimientoDe } from '../dominio/cu02-expedientes'
-import { caraEnPalabras, documentoEnPalabras, estadoEnPalabras, explicacionDelEstado, fotosEnNumeros, fotosFaltantes, tiempoEnCola, vencimientoEnPalabras } from '../dominio/cu02-presentacion'
+import { caraEnPalabras, documentoEnPalabras, edadEnPalabras, esMenor, estadoEnPalabras, explicacionDelEstado, fotosEnNumeros, fotosFaltantes, tiempoEnCola, vencimientoEnPalabras } from '../dominio/cu02-presentacion'
 import { textosVerificaciones } from './textos-verificaciones'
 
 const T = textosVerificaciones.ficha
@@ -42,6 +42,8 @@ export class VistaResumenDelExpediente {
     const e = this.expediente()
     return [
       { etiqueta: R.nombre, valor: e.nombreCompleto },
+      oExplicado(R.nacimiento, e.fechaNacimiento ? formatearDia(e.fechaNacimiento) : null, A.nacimiento),
+      oExplicado(R.edad, edadEnPalabras(e), A.nacimiento, { tono: esMenor(e) ? 'error' : undefined }),
       { etiqueta: R.telefono, valor: e.telefono, mono: true },
       oExplicado(R.correo, e.correo, A.correo, { mono: true }),
       { etiqueta: R.usuarioId, valor: e.usuarioId, mono: true },
