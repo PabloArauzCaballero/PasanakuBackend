@@ -442,6 +442,17 @@
           "vigente_desde": "2025-01-01T00:00:00-04:00"
         },
         {
+          "codigo": "TASA_MORA",
+          "version": "v2",
+          "familia": "RIESGO",
+          "dueno_familia": "Riesgos",
+          "sentido_meta": "MENOR_ES_MEJOR",
+          "formula": "Obligaciones en mora sobre obligaciones exigibles del período, en porcentaje. Cuenta cuotas de todas las monedas; la versión anterior contaba solo las de bolivianos. Rige para todo lo calculado desde que se despliega",
+          "fuente": "aportes.obligacion_aporte",
+          "minimo_casos": 20,
+          "vigente_desde": "2025-01-01T00:00:00-04:00"
+        },
+        {
           "codigo": "PENDIENTES_COBRADOS_PROPIO",
           "version": "v2",
           "familia": "FINANZAS",
