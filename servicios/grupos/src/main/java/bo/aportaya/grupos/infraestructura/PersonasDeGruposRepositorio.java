@@ -58,17 +58,22 @@ public class PersonasDeGruposRepositorio {
         return PersonasDetras.deTasa(volvieron, estaban);
     }
 
-    /** Un saldo: las que empezaron a comprometer en el periodo (entraron, o su grupo arranco) y siguen con cupo. */
+    /**
+     * Un saldo: las que tienen cupo en un grupo que arranco en el periodo. Quien toma el cupo de otro en un grupo que ya andaba no
+     * agrega nada al total, asi que no cuenta. El primer dia tampoco: el valor anterior es una foto tomada esa madrugada, y pudo
+     * incluir lo que arranco en las primeras horas.
+     */
     public PersonasDetras delVolumenComprometido(DSLContext dsl, LocalDate desde, LocalDate hasta, String moneda) {
         return PersonasDetras.contar(
                         dsl,
                         DSL.resultQuery(
                                 """
                                 SELECT p.usuario_id FROM grupos.participante p JOIN grupos.grupo g ON g.id = p.grupo_id
-                                  LEFT JOIN LATERAL (SELECT min(h.fecha_hora) AS cuando FROM grupos.historial_estado_grupo h
-                                                      WHERE h.grupo_id = g.id AND h.estado_nuevo IN ('EN_CURSO', 'ACTIVO')) a ON true
+                                  JOIN LATERAL (SELECT min(h.fecha_hora) AS cuando FROM grupos.historial_estado_grupo h
+                                                 WHERE h.grupo_id = g.id AND h.estado_nuevo IN ('EN_CURSO', 'ACTIVO')) a ON true
                                  WHERE g.estado IN ('EN_CURSO', 'ACTIVO') AND g.moneda = ? AND p.estado IN ('ACTIVO', 'EN_MORA')
-                                   AND (GREATEST(p.fecha_ingreso, a.cuando) AT TIME ZONE 'America/La_Paz')::date BETWEEN ? AND ?
+                                   AND (a.cuando AT TIME ZONE 'America/La_Paz')::date > ?
+                                   AND (a.cuando AT TIME ZONE 'America/La_Paz')::date <= ?
                                 """,
                                 moneda,
                                 desde,
