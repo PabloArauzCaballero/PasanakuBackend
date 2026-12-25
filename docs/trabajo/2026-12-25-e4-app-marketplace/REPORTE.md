@@ -2,7 +2,7 @@
 
 # Reporte — La tienda de la app como un marketplace (E4)
 
-- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e4-app-marketplace-20261225` · PR #975
+- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Ramas: `claude/e4-app-marketplace-20261225` (PR #975, en `dev`) y `…-h2` (parte 2)
 - Peldaño de evidencia: **TESTED**. Las pantallas se probaron contra un **doble declarado** de publicidad 3.0.0 (E3); el código que
   habla con el servidor, además, contra servicios reales levantados en local (S3 es un doble). Nada se probó en un teléfono ni en
   TEST. El diseño está mirado en capturas de prueba, no en un dispositivo.
