@@ -11,11 +11,13 @@ enum RechazoDeAnulacion {
     NO_EXISTE(1, "Ese documento no existe, o ya nacio anulado."),
     YA_PEDIDA(2, "Ese documento ya tiene una anulacion pedida o confirmada."),
     CON_MOVIMIENTOS(3, "Tiene pagos o cobros vigentes: asi no se anula."),
-    MISMA_PERSONA(4, "La confirma otra persona que quien la pidio, hizo el pago o cargo la factura."),
-    FALTAN_DATOS(5, "Falta el motivo; en un pago, tambien el caso y, si el dinero volvio, el numero de la devolucion."),
+    MISMA_PERSONA(4, "La confirma otra persona que quien la pidio o intervino en el documento."),
+    FALTAN_DATOS(
+            5,
+            "Falta el motivo; en un pago o un cobro, tambien el caso y, si el dinero volvio, el numero de la devolucion."),
     ANULADO(7, "El documento esta anulado o tiene una anulacion pedida."),
     CORRECCION(8, "Solo se vuelve a cargar una factura anulada, del mismo proveedor y numero."),
-    DEVOLUCION_REPETIDA(10, "Ese numero de devolucion ya respalda la anulacion de otro pago.");
+    DEVOLUCION_REPETIDA(10, "Ese numero de devolucion ya respalda otra anulacion.");
 
     private final int numero;
     private final String texto;

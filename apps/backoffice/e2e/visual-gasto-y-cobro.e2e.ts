@@ -36,6 +36,21 @@ for (const v of VIEWPORTS) {
       await expect(page.getByText(/^Sin asentar/)).toHaveCount(2)
       await expect(page.getByText('Anulación sin asentar')).toHaveCount(1)
       await mirar('quien-no-cobra')
+      await page.route('**/cuentas-por-cobrar/*/cobros', (r) => r.fulfill({ json: { items: [
+        { cobroId: 'k-1', monto: bob('50.00'), formaCobro: 'TRANSFERENCIA', fechaCobro: '2026-12-18T15:10:00Z', estado: 'VIGENTE', asientoContableId: 'a-1' },
+        { cobroId: 'k-2', monto: bob('80.00'), formaCobro: 'QR', fechaCobro: '2026-12-17T15:10:00Z', estado: 'ANULACION_PENDIENTE' },
+        { cobroId: 'k-3', monto: bob('1250.50'), formaCobro: 'EFECTIVO', fechaCobro: '2026-12-10T13:00:00Z', estado: 'ANULADO', anulacionSinAsentar: true },
+      ] } }))
+      await page.getByRole('button', { name: 'Cobros de la cuenta de Cliente Sintético 3' }).click()
+      const pedir = page.getByRole('button', { name: /Pedir anulación: Cobro de/ })
+      await expect(pedir).toHaveCount(1)
+      await page.screenshot({ path: `../../.playwright/backoffice/visual/e14/cobros-de-cuenta.${v.nombre}.${tema}.png`, animations: 'disabled' })
+      await pedir.click()
+      const pedido = page.getByRole('dialog', { name: /Pedir la anulación/ })
+      await pedido.getByText('Entró y se devolvió').click()
+      await pedido.getByRole('button', { name: 'Pedir anulación' }).click()
+      await expect(pedido.getByText('Escribí el número de la devolución.')).toBeVisible()
+      await page.screenshot({ path: `../../.playwright/backoffice/visual/e14/anular-cobro.${v.nombre}.${tema}.png`, animations: 'disabled' })
       expect(errores).toEqual([])
     })
   }

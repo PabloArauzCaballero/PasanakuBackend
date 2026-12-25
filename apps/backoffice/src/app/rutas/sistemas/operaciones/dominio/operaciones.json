@@ -23008,13 +23008,13 @@
       {
         "codigo": "AP-CU210-04",
         "http": null,
-        "condicion": "MISMA_PERSONA · confirma quien la pidio, hizo el pago o cargo la factura",
+        "condicion": "MISMA_PERSONA · confirma quien la pidio o intervino en el documento",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
         "codigo": "AP-CU210-05",
         "http": null,
-        "condicion": "FALTAN_DATOS · motivo; en un pago, el caso y el numero de la devolucion",
+        "condicion": "FALTAN_DATOS · motivo; en un pago o un cobro, el caso y el numero de la devolucion",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -23044,7 +23044,7 @@
       {
         "codigo": "AP-CU210-10",
         "http": null,
-        "condicion": "DEVOLUCION_REPETIDA · ese numero de devolucion ya respalda otro pago",
+        "condicion": "DEVOLUCION_REPETIDA · ese numero de devolucion ya respalda otra anulacion",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -23158,13 +23158,13 @@
       {
         "codigo": "AP-CU210-04",
         "http": null,
-        "condicion": "MISMA_PERSONA · confirma quien la pidio, hizo el pago o cargo la factura",
+        "condicion": "MISMA_PERSONA · confirma quien la pidio o intervino en el documento",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
         "codigo": "AP-CU210-05",
         "http": null,
-        "condicion": "FALTAN_DATOS · motivo; en un pago, el caso y el numero de la devolucion",
+        "condicion": "FALTAN_DATOS · motivo; en un pago o un cobro, el caso y el numero de la devolucion",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -23194,7 +23194,7 @@
       {
         "codigo": "AP-CU210-10",
         "http": null,
-        "condicion": "DEVOLUCION_REPETIDA · ese numero de devolucion ya respalda otro pago",
+        "condicion": "DEVOLUCION_REPETIDA · ese numero de devolucion ya respalda otra anulacion",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -23337,13 +23337,13 @@
       {
         "codigo": "AP-CU210-04",
         "http": null,
-        "condicion": "MISMA_PERSONA · confirma quien la pidio, hizo el pago o cargo la factura",
+        "condicion": "MISMA_PERSONA · confirma quien la pidio o intervino en el documento",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
         "codigo": "AP-CU210-05",
         "http": null,
-        "condicion": "FALTAN_DATOS · motivo; en un pago, el caso y el numero de la devolucion",
+        "condicion": "FALTAN_DATOS · motivo; en un pago o un cobro, el caso y el numero de la devolucion",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -23373,7 +23373,7 @@
       {
         "codigo": "AP-CU210-10",
         "http": null,
-        "condicion": "DEVOLUCION_REPETIDA · ese numero de devolucion ya respalda otro pago",
+        "condicion": "DEVOLUCION_REPETIDA · ese numero de devolucion ya respalda otra anulacion",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -23487,13 +23487,13 @@
       {
         "codigo": "AP-CU210-04",
         "http": null,
-        "condicion": "MISMA_PERSONA · confirma quien la pidio, hizo el pago o cargo la factura",
+        "condicion": "MISMA_PERSONA · confirma quien la pidio o intervino en el documento",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
         "codigo": "AP-CU210-05",
         "http": null,
-        "condicion": "FALTAN_DATOS · motivo; en un pago, el caso y el numero de la devolucion",
+        "condicion": "FALTAN_DATOS · motivo; en un pago o un cobro, el caso y el numero de la devolucion",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -23523,7 +23523,7 @@
       {
         "codigo": "AP-CU210-10",
         "http": null,
-        "condicion": "DEVOLUCION_REPETIDA · ese numero de devolucion ya respalda otro pago",
+        "condicion": "DEVOLUCION_REPETIDA · ese numero de devolucion ya respalda otra anulacion",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -23545,7 +23545,7 @@
     "modulo": "erp",
     "cu": "CU-210",
     "proposito": "CU-210 · Pide anular una cuenta por cobrar mal abierta, con su motivo",
-    "explicacionNegocio": "Exige CONTABILIDAD_ERP_COBRAR. No la anula todavia: la confirma otra persona. Con cobros, 422 AP-CU210-03. El documento no se borra (R-CTB-18).",
+    "explicacionNegocio": "Exige CONTABILIDAD_ERP_COBRAR. No la anula todavia: la confirma otra persona. Con cobros sin anular, 422 AP-CU210-03. El documento no se borra (R-CTB-18).",
     "explicacionSistema": "Servicio `erp`; contrato `servicios/erp/src/main/resources/openapi/erp.yaml`, operación `pedirAnulacionDeCuentaPorCobrar`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "CRITICO",
@@ -23650,13 +23650,13 @@
       {
         "codigo": "AP-CU210-04",
         "http": null,
-        "condicion": "MISMA_PERSONA · confirma quien la pidio, hizo el pago o cargo la factura",
+        "condicion": "MISMA_PERSONA · confirma quien la pidio o intervino en el documento",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
         "codigo": "AP-CU210-05",
         "http": null,
-        "condicion": "FALTAN_DATOS · motivo; en un pago, el caso y el numero de la devolucion",
+        "condicion": "FALTAN_DATOS · motivo; en un pago o un cobro, el caso y el numero de la devolucion",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -23686,7 +23686,7 @@
       {
         "codigo": "AP-CU210-10",
         "http": null,
-        "condicion": "DEVOLUCION_REPETIDA · ese numero de devolucion ya respalda otro pago",
+        "condicion": "DEVOLUCION_REPETIDA · ese numero de devolucion ya respalda otra anulacion",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -23800,13 +23800,13 @@
       {
         "codigo": "AP-CU210-04",
         "http": null,
-        "condicion": "MISMA_PERSONA · confirma quien la pidio, hizo el pago o cargo la factura",
+        "condicion": "MISMA_PERSONA · confirma quien la pidio o intervino en el documento",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
         "codigo": "AP-CU210-05",
         "http": null,
-        "condicion": "FALTAN_DATOS · motivo; en un pago, el caso y el numero de la devolucion",
+        "condicion": "FALTAN_DATOS · motivo; en un pago o un cobro, el caso y el numero de la devolucion",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -23836,7 +23836,320 @@
       {
         "codigo": "AP-CU210-10",
         "http": null,
-        "condicion": "DEVOLUCION_REPETIDA · ese numero de devolucion ya respalda otro pago",
+        "condicion": "DEVOLUCION_REPETIDA · ese numero de devolucion ya respalda otra anulacion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "contabilidad-y-cierre",
+      "nombre": "Cerrar el día, conciliar la custodia, cerrar el mes y emitir el estado financiero",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "erp-pedirAnulacionDeCobro",
+    "servicio": "erp",
+    "metodo": "POST",
+    "ruta": "/erp/cobros/{cobroId}/anulacion",
+    "operationId": "pedirAnulacionDeCobro",
+    "modulo": "erp",
+    "cu": "CU-210",
+    "proposito": "CU-210 · Pide anular un cobro, con su motivo",
+    "explicacionNegocio": "Exige CONTABILIDAD_ERP_COBRAR. No la anula todavia: la confirma otra persona. Mientras espera, el cobro sigue contando como cobrado. El documento no se borra (R-CTB-18).",
+    "explicacionSistema": "Servicio `erp`; contrato `servicios/erp/src/main/resources/openapi/erp.yaml`, operación `pedirAnulacionDeCobro`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "erp",
+        "tabla": "anulacion_de_documento",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `anulacion_de_documento` al invocar `pedirAnulacionDeCobro`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "resolucion_de_anulacion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `resolucion_de_anulacion` al invocar `pedirAnulacionDeCobro`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaAnulacionDeCobro",
+      "campos": [
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 300",
+          "descripcion": "Campo motivo de la operación"
+        },
+        {
+          "nombre": "caso",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: DINERO_VOLVIO, NUNCA_ENTRO",
+          "descripcion": "DINERO_VOLVIO exige numeroDevolucion; NUNCA_ENTRO no lo admite."
+        },
+        {
+          "nombre": "numeroDevolucion",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 40",
+          "descripcion": "Campo numeroDevolucion de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaAnulacion",
+      "campos": [
+        {
+          "nombre": "anulacionId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo anulacionId de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "motivo": "Ejemplo de texto",
+      "caso": "DINERO_VOLVIO",
+      "numeroDevolucion": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "anulacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 201,
+        "condicion": "Anulacion pedida, a la espera de otra persona",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-01",
+        "http": null,
+        "condicion": "DOCUMENTO_INEXISTENTE · no existe, o ya nacio anulado",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-02",
+        "http": null,
+        "condicion": "ANULACION_YA_PEDIDA · ya tiene una pedida o confirmada",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-03",
+        "http": null,
+        "condicion": "DOCUMENTO_CON_MOVIMIENTOS · tiene pagos o cobros sin anular",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-04",
+        "http": null,
+        "condicion": "MISMA_PERSONA · confirma quien la pidio o intervino en el documento",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-05",
+        "http": null,
+        "condicion": "FALTAN_DATOS · motivo; en un pago o un cobro, el caso y el numero de la devolucion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-06",
+        "http": null,
+        "condicion": "NADA_QUE_RESOLVER · no hay una pedida, u otra persona ya respondio",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-07",
+        "http": null,
+        "condicion": "DOCUMENTO_ANULADO · no se aprueba, no se paga ni se cobra",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-08",
+        "http": null,
+        "condicion": "CORRECCION_NO_ADMITIDA · solo se vuelve a cargar una factura anulada",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-09",
+        "http": null,
+        "condicion": "FILTRO_DE_LISTADO_INVALIDO · cursor a medias",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-10",
+        "http": null,
+        "condicion": "DEVOLUCION_REPETIDA · ese numero de devolucion ya respalda otra anulacion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "contabilidad-y-cierre",
+      "nombre": "Cerrar el día, conciliar la custodia, cerrar el mes y emitir el estado financiero",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "erp-resolverAnulacionDeCobro",
+    "servicio": "erp",
+    "metodo": "POST",
+    "ruta": "/erp/cobros/{cobroId}/anulacion/resolucion",
+    "operationId": "resolverAnulacionDeCobro",
+    "modulo": "erp",
+    "cu": "CU-210",
+    "proposito": "CU-210 · Confirma o descarta la anulacion pedida",
+    "explicacionNegocio": "Exige CONTABILIDAD_ERP_COBRAR. Confirma el sujeto del token, que no puede ser quien la pidio, quien registro el cobro ni quien abrio la cuenta (422 AP-CU210-04).",
+    "explicacionSistema": "Servicio `erp`; contrato `servicios/erp/src/main/resources/openapi/erp.yaml`, operación `resolverAnulacionDeCobro`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "erp",
+        "tabla": "anulacion_de_documento",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `anulacion_de_documento` al invocar `resolverAnulacionDeCobro`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "resolucion_de_anulacion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `resolucion_de_anulacion` al invocar `resolverAnulacionDeCobro`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaResolucion",
+      "campos": [
+        {
+          "nombre": "resultado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: CONFIRMADA, DESCARTADA",
+          "descripcion": "Campo resultado de la operación"
+        }
+      ]
+    },
+    "dtoSalida": null,
+    "payloadEjemplo": {
+      "resultado": "CONFIRMADA"
+    },
+    "payloadRespuesta": null,
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 204,
+        "condicion": "Respondida",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-01",
+        "http": null,
+        "condicion": "DOCUMENTO_INEXISTENTE · no existe, o ya nacio anulado",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-02",
+        "http": null,
+        "condicion": "ANULACION_YA_PEDIDA · ya tiene una pedida o confirmada",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-03",
+        "http": null,
+        "condicion": "DOCUMENTO_CON_MOVIMIENTOS · tiene pagos o cobros sin anular",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-04",
+        "http": null,
+        "condicion": "MISMA_PERSONA · confirma quien la pidio o intervino en el documento",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-05",
+        "http": null,
+        "condicion": "FALTAN_DATOS · motivo; en un pago o un cobro, el caso y el numero de la devolucion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-06",
+        "http": null,
+        "condicion": "NADA_QUE_RESOLVER · no hay una pedida, u otra persona ya respondio",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-07",
+        "http": null,
+        "condicion": "DOCUMENTO_ANULADO · no se aprueba, no se paga ni se cobra",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-08",
+        "http": null,
+        "condicion": "CORRECCION_NO_ADMITIDA · solo se vuelve a cargar una factura anulada",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-09",
+        "http": null,
+        "condicion": "FILTRO_DE_LISTADO_INVALIDO · cursor a medias",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU210-10",
+        "http": null,
+        "condicion": "DEVOLUCION_REPETIDA · ese numero de devolucion ya respalda otra anulacion",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -23965,13 +24278,13 @@
       {
         "codigo": "AP-CU210-04",
         "http": null,
-        "condicion": "MISMA_PERSONA · confirma quien la pidio, hizo el pago o cargo la factura",
+        "condicion": "MISMA_PERSONA · confirma quien la pidio o intervino en el documento",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
         "codigo": "AP-CU210-05",
         "http": null,
-        "condicion": "FALTAN_DATOS · motivo; en un pago, el caso y el numero de la devolucion",
+        "condicion": "FALTAN_DATOS · motivo; en un pago o un cobro, el caso y el numero de la devolucion",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -24001,7 +24314,7 @@
       {
         "codigo": "AP-CU210-10",
         "http": null,
-        "condicion": "DEVOLUCION_REPETIDA · ese numero de devolucion ya respalda otro pago",
+        "condicion": "DEVOLUCION_REPETIDA · ese numero de devolucion ya respalda otra anulacion",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -26162,6 +26475,125 @@
         "http": 422,
         "condicion": "Regla de negocio de la aplicacion (422, no 400)",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU104-01",
+        "http": null,
+        "condicion": "CUENTA_INEXISTENTE · el identificador no corresponde a una cuenta",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU104-02",
+        "http": null,
+        "condicion": "MONTO_MAYOR_AL_SALDO · el cobro excede lo adeudado",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU104-03",
+        "http": null,
+        "condicion": "CUENTA_YA_INCOBRABLE · una cuenta incobrable no se cobra",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU104-04",
+        "http": null,
+        "condicion": "FILTRO_DE_LISTADO_INVALIDO · listado de cuentas: cursor a medias o estado desconocido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU104-05",
+        "http": null,
+        "condicion": "COBRA_QUIEN_ABRIO · R-CTB-52: el cobro lo registra otra persona que quien abrio la cuenta",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU104-06",
+        "http": null,
+        "condicion": "CLAVE_DE_OTRO_COBRO · R-CTB-54: la clave ya se uso para otro cobro de esa cuenta",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "contabilidad-y-cierre",
+      "nombre": "Cerrar el día, conciliar la custodia, cerrar el mes y emitir el estado financiero",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "erp-listarCobrosDeCuenta",
+    "servicio": "erp",
+    "metodo": "GET",
+    "ruta": "/erp/cuentas-por-cobrar/{cuentaId}/cobros",
+    "operationId": "listarCobrosDeCuenta",
+    "modulo": "erp",
+    "cu": "CU-104",
+    "proposito": "CU-104 · Los cobros de una cuenta, con su anulacion si la tienen",
+    "explicacionNegocio": "Exige CONTABILIDAD_ERP_COBRAR o CONTABILIDAD_ERP_REPORTES.",
+    "explicacionSistema": "Servicio `erp`; contrato `servicios/erp/src/main/resources/openapi/erp.yaml`, operación `listarCobrosDeCuenta`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "ALTO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "erp",
+        "tabla": "cuenta_por_cobrar",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `cuenta_por_cobrar` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "cobro_cuenta_por_cobrar",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `cobro_cuenta_por_cobrar` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarCobrosDeCuenta",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "CobrosDeCuenta",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "null": "1"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Los cobros, del mas reciente al mas antiguo",
+        "siguiente": "Respuesta de la operación"
       },
       {
         "codigo": "AP-CU104-01",

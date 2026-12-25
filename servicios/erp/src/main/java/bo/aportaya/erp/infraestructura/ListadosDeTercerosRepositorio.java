@@ -174,12 +174,14 @@ public class ListadosDeTercerosRepositorio {
                   LEFT JOIN erp.tercero_comercial t ON t.id = c.tercero_comercial_id
                  CROSS JOIN LATERAL (SELECT erp.fn_ctb_autor('CUENTA_POR_COBRAR', c.id) AS abrio) q
                  CROSS JOIN LATERAL (SELECT COALESCE(sum(k.monto), 0) AS cobrado FROM erp.cobro_cuenta_por_cobrar k
-                                      WHERE k.cuenta_por_cobrar_id = c.id) x
+                                      WHERE k.cuenta_por_cobrar_id = c.id
+                                        AND NOT erp.fn_ctb_anulado('COBRO', k.id)) x
                  CROSS JOIN LATERAL (SELECT count(*)::int AS faltan
                                        FROM (SELECT 'CUENTA_POR_COBRAR' AS origen, c.id AS id, 'CUENTA_ABIERTA' AS hecho
                                              UNION ALL
                                              SELECT 'COBRO_ERP', k.id, 'COBRO_REGISTRADO' FROM erp.cobro_cuenta_por_cobrar k
-                                              WHERE k.cuenta_por_cobrar_id = c.id AND k.asiento_contable_id IS NULL) m
+                                              WHERE k.cuenta_por_cobrar_id = c.id AND k.asiento_contable_id IS NULL
+                                                AND NOT erp.fn_ctb_anulado('COBRO', k.id)) m
                                       WHERE NOT EXISTS (SELECT 1 FROM erp.enlace_asiento_documento l
                                                          WHERE l.origen_tipo = m.origen AND l.origen_id = m.id
                                                            AND l.hecho = m.hecho)) y

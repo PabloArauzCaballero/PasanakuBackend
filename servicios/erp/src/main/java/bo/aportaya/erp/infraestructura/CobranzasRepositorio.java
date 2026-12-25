@@ -19,6 +19,9 @@ import org.springframework.stereotype.Component;
 @Component
 public class CobranzasRepositorio {
 
+    /** Un cobro anulado sigue en la tabla y deja de contar (R-CTB-18). */
+    private static final org.jooq.Condition VIGENTE = DSL.condition("NOT erp.fn_ctb_anulado('COBRO', id)");
+
     public UUID abrir(
             DSLContext dsl,
             String origenTipo,
@@ -81,7 +84,7 @@ public class CobranzasRepositorio {
         BigDecimal cobrado = dsl.select(DSL.coalesce(DSL.sum(DSL.field("monto", BigDecimal.class)), BigDecimal.ZERO)
                         .as("cobrado"))
                 .from(DSL.table(DSL.name("erp", "cobro_cuenta_por_cobrar")))
-                .where(DSL.field("cuenta_por_cobrar_id", UUID.class).eq(id))
+                .where(DSL.field("cuenta_por_cobrar_id", UUID.class).eq(id).and(VIGENTE))
                 .fetchOne(f -> f.get("cobrado", BigDecimal.class));
 
         return Optional.of(new Cuenta(
@@ -100,9 +103,10 @@ public class CobranzasRepositorio {
     public Optional<Cobro> cobroPorClave(DSLContext dsl, UUID cuentaId, UUID clave) {
         return Optional.ofNullable(dsl.fetchOne(
                         """
-                SELECT k.id, k.monto, k.forma_cobro, k.registrado_por,
+                SELECT k.id, k.monto, k.forma_cobro, k.registrado_por, erp.fn_ctb_anulado('COBRO', k.id) AS anulado,
                        (SELECT sum(o.monto) FROM erp.cobro_cuenta_por_cobrar o
-                         WHERE o.cuenta_por_cobrar_id = k.cuenta_por_cobrar_id AND o.fecha_cobro <= k.fecha_cobro) AS hasta
+                         WHERE o.cuenta_por_cobrar_id = k.cuenta_por_cobrar_id AND o.fecha_cobro <= k.fecha_cobro
+                           AND NOT erp.fn_ctb_anulado('COBRO', o.id)) AS hasta
                   FROM erp.cobro_cuenta_por_cobrar k
                  WHERE k.cuenta_por_cobrar_id = ? AND k.clave_idempotencia = ?
                 """,
@@ -113,10 +117,17 @@ public class CobranzasRepositorio {
                         f.get("monto", BigDecimal.class),
                         f.get("forma_cobro", String.class),
                         f.get("registrado_por", UUID.class),
-                        f.get("hasta", BigDecimal.class)));
+                        f.get("hasta", BigDecimal.class),
+                        f.get("anulado", Boolean.class)));
     }
 
-    public record Cobro(UUID id, BigDecimal monto, String formaCobro, UUID registradoPor, BigDecimal cobradoHasta) {}
+    public record Cobro(
+            UUID id,
+            BigDecimal monto,
+            String formaCobro,
+            UUID registradoPor,
+            BigDecimal cobradoHasta,
+            boolean anulado) {}
 
     public UUID cobrar(
             DSLContext dsl,

@@ -1,7 +1,7 @@
 package bo.aportaya.erp.aplicacion;
 
 import bo.aportaya.erp.infraestructura.AnulacionesRepositorio;
-import bo.aportaya.erp.infraestructura.AnulacionesRepositorio.Pago;
+import bo.aportaya.erp.infraestructura.AnulacionesRepositorio.MovimientoDeDocumento;
 import bo.aportaya.erp.infraestructura.AnulacionesRepositorio.Pedido;
 import bo.aportaya.erp.infraestructura.AnulacionesRepositorio.Pendiente;
 import bo.aportaya.erp.infraestructura.PresupuestoRepositorio;
@@ -24,10 +24,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * CU-210 · Anular una factura, un pago o una cuenta por cobrar (R-CTB-18). El documento no se toca: una persona pide la
+ * CU-210 · Anular una factura, un pago, una cuenta por cobrar o un cobro (R-CTB-18). El documento no se toca: una persona pide la
  * anulacion con su motivo y otra la confirma. Recien ahi deja de contar, y el libro recibe el hecho para su contra-asiento.
  *
- * <p>**Mientras espera, un pago sigue contando como pagado**: si no, se podria pagar de nuevo algo que quizas si salio.
+ * <p>**Mientras espera, un pago sigue contando como pagado y un cobro como cobrado**: si no, se podria pagar o cobrar de
+ * nuevo algo que quizas si se movio.
  */
 @Service
 public class CU210AnularDocumento {
@@ -117,8 +118,15 @@ public class CU210AnularDocumento {
     }
 
     @Transactional(readOnly = true)
-    public List<PagoDeFactura> pagosDe(UUID facturaId, ContextoSesion ctx) {
+    public List<Movimiento> pagosDe(UUID facturaId, ContextoSesion ctx) {
         return datos.conContexto(ctx, dsl -> anulaciones.pagosDe(dsl, facturaId)).stream()
+                .map(CU210AnularDocumento::fila)
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public List<Movimiento> cobrosDe(UUID cuentaId, ContextoSesion ctx) {
+        return datos.conContexto(ctx, dsl -> anulaciones.cobrosDe(dsl, cuentaId)).stream()
                 .map(CU210AnularDocumento::fila)
                 .toList();
     }
@@ -137,11 +145,11 @@ public class CU210AnularDocumento {
                 p.pedidaPorLaSesion());
     }
 
-    private static PagoDeFactura fila(Pago p) {
-        return new PagoDeFactura(
+    private static Movimiento fila(MovimientoDeDocumento p) {
+        return new Movimiento(
                 p.id(),
                 ConsultarListadosDeErp.dinero(p.monto(), p.moneda()),
-                p.formaPago(),
+                p.forma(),
                 Optional.ofNullable(p.numeroComprobante()),
                 p.fecha(),
                 p.estado(),
@@ -164,7 +172,8 @@ public class CU210AnularDocumento {
     public enum Tipo {
         FACTURA("FACTURA_PROVEEDOR"),
         PAGO("PAGO_PROVEEDOR"),
-        CUENTA_POR_COBRAR("CUENTA_POR_COBRAR");
+        CUENTA_POR_COBRAR("CUENTA_POR_COBRAR"),
+        COBRO("COBRO_ERP");
 
         private final String origenTipo;
 
@@ -175,7 +184,8 @@ public class CU210AnularDocumento {
 
     public enum Caso {
         DINERO_VOLVIO,
-        NUNCA_SALIO
+        NUNCA_SALIO,
+        NUNCA_ENTRO
     }
 
     public enum Resultado {
@@ -200,10 +210,11 @@ public class CU210AnularDocumento {
 
     public record Pagina(List<AnulacionPendiente> items, boolean hayMas) {}
 
-    public record PagoDeFactura(
-            UUID pagoId,
+    /** Un pago de una factura o un cobro de una cuenta. {@code numeroComprobante} solo lo lleva el pago. */
+    public record Movimiento(
+            UUID id,
             bo.aportaya.plataforma.dominio.Dinero monto,
-            String formaPago,
+            String forma,
             Optional<String> numeroComprobante,
             OffsetDateTime fecha,
             String estado,

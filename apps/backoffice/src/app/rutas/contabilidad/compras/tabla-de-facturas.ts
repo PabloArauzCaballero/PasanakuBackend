@@ -16,7 +16,7 @@ import { admiteAnulacion, cargadorDeFacturas, crearAprobacionDeFactura, esperaAp
 import { crearListadoPorCursor, filtroInicialDeLaUrl, opcionesDe } from '../listado/listado-por-cursor'
 import { TablaPorCursor } from '../listado/tabla-por-cursor'
 import { AnularDocumento } from '../anulaciones/anular-documento'
-import { PagosDeFactura } from '../anulaciones/pagos-de-factura'
+import { MovimientosDeDocumento } from '../anulaciones/movimientos-de-documento'
 import { FichaDeFactura } from './ficha-de-factura'
 import { textosContabilidad } from '../textos'
 
@@ -54,7 +54,7 @@ const EXPORTABLES = [
 @Component({
   selector: 'ap-tabla-de-facturas',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AccionesDeFila, Alerta, AnularDocumento, PagosDeFactura, ChipEstado, DialogoDeConfirmacion, ErrorDeEnvio, Icono, Monto, TablaPorCursor, FichaDeFactura],
+  imports: [AccionesDeFila, Alerta, AnularDocumento, MovimientosDeDocumento, ChipEstado, DialogoDeConfirmacion, ErrorDeEnvio, Icono, Monto, TablaPorCursor, FichaDeFactura],
   template: `
     @if (pagada(); as numero) { <ap-alerta tono="ok" titulo="Pago registrado">El pago de la factura {{ numero }} quedó registrado. La lista ya muestra el saldo nuevo.</ap-alerta> }
     @if (aprobada(); as numero) { <ap-alerta tono="ok" titulo="Factura aprobada">La factura {{ numero }} {{ pagosHabilitados() ? 'ya se puede pagar. La tiene que pagar otra persona.' : 'quedó aprobada. ' + PAGOS_SIN_HABILITAR }}</ap-alerta> }
@@ -100,7 +100,7 @@ const EXPORTABLES = [
     @if (porAprobar(); as f) {
       <ap-dialogo-de-confirmacion [titulo]="'Aprobar la factura ' + f.numeroFactura" [descripcion]="t.confirmarAprobacion(f.terceroRazonSocial, importe(f))" textoDeConfirmar="Aprobar la factura" [cargando]="enviando()" [(abierto)]="abierto" (confirmar)="aprobar(f)" (cancelar)="porAprobar.set(null)" />
     }
-    @if (conPagos(); as f) { <ap-pagos-de-factura [facturaId]="f.facturaProveedorId" [numeroFactura]="f.numeroFactura" (pedida)="listado.recargar()" (cerrada)="conPagos.set(null)" /> }
+    @if (conPagos(); as f) { <ap-movimientos-de-documento tipo="PAGO" [documentoId]="f.facturaProveedorId" [titulo]="'Pagos de la factura ' + f.numeroFactura" (pedida)="listado.recargar()" (cerrada)="conPagos.set(null)" /> }
     @if (elegida(); as f) {
       <ap-ficha-de-factura [factura]="f" (pagada)="alPagar(f)" (cerrada)="elegida.set(null)" />
     }

@@ -182,6 +182,10 @@ public class CU104CobrarCuenta {
             throw new ErrorDeNegocio(
                     CodigoError.de(104, 6), "Esa clave de idempotencia ya se uso para otro cobro de esta cuenta.");
         }
+        // Responder «cobrado» por un cobro anulado le haria creer al cliente que vale.
+        if (previo.anulado()) {
+            throw RechazoDeAnulacion.ANULADO.error();
+        }
         return salida(previo.id(), cuenta, previo.cobradoHasta());
     }
 

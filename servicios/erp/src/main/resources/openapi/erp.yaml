@@ -59,13 +59,13 @@
 #   AP-CU210-01  DOCUMENTO_INEXISTENTE        · no existe, o ya nacio anulado
 #   AP-CU210-02  ANULACION_YA_PEDIDA          · ya tiene una pedida o confirmada
 #   AP-CU210-03  DOCUMENTO_CON_MOVIMIENTOS    · tiene pagos o cobros sin anular
-#   AP-CU210-04  MISMA_PERSONA                · confirma quien la pidio, hizo el pago o cargo la factura
-#   AP-CU210-05  FALTAN_DATOS                 · motivo; en un pago, el caso y el numero de la devolucion
+#   AP-CU210-04  MISMA_PERSONA                · confirma quien la pidio o intervino en el documento
+#   AP-CU210-05  FALTAN_DATOS                 · motivo; en un pago o un cobro, el caso y el numero de la devolucion
 #   AP-CU210-06  NADA_QUE_RESOLVER            · no hay una pedida, u otra persona ya respondio
 #   AP-CU210-07  DOCUMENTO_ANULADO            · no se aprueba, no se paga ni se cobra
 #   AP-CU210-08  CORRECCION_NO_ADMITIDA       · solo se vuelve a cargar una factura anulada
 #   AP-CU210-09  FILTRO_DE_LISTADO_INVALIDO   · cursor a medias
-#   AP-CU210-10  DEVOLUCION_REPETIDA          · ese numero de devolucion ya respalda otro pago
+#   AP-CU210-10  DEVOLUCION_REPETIDA          · ese numero de devolucion ya respalda otra anulacion
 #
 # CU-104 · Cobrar una cuenta por cobrar
 #   AP-CU104-01  CUENTA_INEXISTENTE           · el identificador no corresponde a una cuenta
@@ -477,7 +477,7 @@ paths:
       operationId: pedirAnulacionDeCuentaPorCobrar
       summary: CU-210 · Pide anular una cuenta por cobrar mal abierta, con su motivo
       description: >-
-        Exige CONTABILIDAD_ERP_COBRAR. No la anula todavia: la confirma otra persona. Con cobros, 422 AP-CU210-03. El documento no se borra (R-CTB-18).
+        Exige CONTABILIDAD_ERP_COBRAR. No la anula todavia: la confirma otra persona. Con cobros sin anular, 422 AP-CU210-03. El documento no se borra (R-CTB-18).
       parameters:
         - { name: cuentaPorCobrarId, in: path, required: true, schema: { type: string, format: uuid } }
         - $ref: '#/components/parameters/ClaveIdempotencia'
@@ -502,6 +502,47 @@ paths:
         Exige CONTABILIDAD_ERP_COBRAR. Confirma el sujeto del token, que no puede ser quien la pidio (422 AP-CU210-04).
       parameters:
         - { name: cuentaPorCobrarId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaResolucion' }
+      responses:
+        '204':
+          description: Respondida
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /erp/cobros/{cobroId}/anulacion:
+    post:
+      operationId: pedirAnulacionDeCobro
+      summary: CU-210 · Pide anular un cobro, con su motivo
+      description: >-
+        Exige CONTABILIDAD_ERP_COBRAR. No la anula todavia: la confirma otra persona. Mientras espera, el cobro sigue contando como cobrado. El documento no se borra (R-CTB-18).
+      parameters:
+        - { name: cobroId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaAnulacionDeCobro' }
+      responses:
+        '201':
+          description: Anulacion pedida, a la espera de otra persona
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaAnulacion' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /erp/cobros/{cobroId}/anulacion/resolucion:
+    post:
+      operationId: resolverAnulacionDeCobro
+      summary: CU-210 · Confirma o descarta la anulacion pedida
+      description: >-
+        Exige CONTABILIDAD_ERP_COBRAR. Confirma el sujeto del token, que no puede ser quien la pidio, quien registro el cobro ni quien abrio la cuenta (422 AP-CU210-04).
+      parameters:
+        - { name: cobroId, in: path, required: true, schema: { type: string, format: uuid } }
         - $ref: '#/components/parameters/ClaveIdempotencia'
       requestBody:
         required: true
@@ -823,6 +864,18 @@ paths:
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
   /erp/cuentas-por-cobrar/{cuentaId}/cobros:
+    get:
+      operationId: listarCobrosDeCuenta
+      summary: CU-104 · Los cobros de una cuenta, con su anulacion si la tienen
+      description: Exige CONTABILIDAD_ERP_COBRAR o CONTABILIDAD_ERP_REPORTES.
+      parameters:
+        - $ref: '#/components/parameters/CuentaId'
+      responses:
+        '200':
+          description: Los cobros, del mas reciente al mas antiguo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CobrosDeCuenta' }
     post:
       operationId: registrarCobro
       summary: CU-104 · Registra un cobro contra la cuenta
@@ -1080,6 +1133,17 @@ components:
           enum: [DINERO_VOLVIO, NUNCA_SALIO]
           description: DINERO_VOLVIO exige numeroDevolucion; NUNCA_SALIO no lo admite.
         numeroDevolucion: { type: string, maxLength: 40 }
+    EntradaAnulacionDeCobro:
+      type: object
+      additionalProperties: false
+      required: [motivo, caso]
+      properties:
+        motivo: { type: string, minLength: 1, maxLength: 300 }
+        caso:
+          type: string
+          enum: [DINERO_VOLVIO, NUNCA_ENTRO]
+          description: DINERO_VOLVIO exige numeroDevolucion; NUNCA_ENTRO no lo admite.
+        numeroDevolucion: { type: string, maxLength: 40 }
     SalidaAnulacion:
       type: object
       additionalProperties: false
@@ -1098,17 +1162,17 @@ components:
       required: [anulacionId, documentoTipo, documentoId, monto, motivo, solicitadaEn, pedidaPorLaSesion]
       properties:
         anulacionId: { type: string, format: uuid }
-        documentoTipo: { type: string, enum: [FACTURA, PAGO, CUENTA_POR_COBRAR] }
+        documentoTipo: { type: string, enum: [FACTURA, PAGO, CUENTA_POR_COBRAR, COBRO] }
         documentoId: { type: string, format: uuid }
         numero:
           type: [string, 'null']
-          description: Numero de la factura (la del pago, si es un pago); null en una cuenta por cobrar.
+          description: Numero de la factura (la del pago, si es un pago); null en una cuenta por cobrar o un cobro.
         terceroRazonSocial: { type: [string, 'null'] }
         monto: { $ref: '#/components/schemas/Dinero' }
         motivo: { type: string }
         caso:
           type: [string, 'null']
-          description: DINERO_VOLVIO o NUNCA_SALIO en un pago; null en lo demas.
+          description: DINERO_VOLVIO o NUNCA_SALIO en un pago; DINERO_VOLVIO o NUNCA_ENTRO en un cobro; null en lo demas.
         solicitadaEn: { type: string, format: date-time }
         pedidaPorLaSesion:
           type: boolean
@@ -1148,6 +1212,31 @@ components:
         items:
           type: array
           items: { $ref: '#/components/schemas/PagoDeFactura' }
+    CobroDeCuenta:
+      type: object
+      additionalProperties: false
+      required: [cobroId, monto, formaCobro, fechaCobro, estado]
+      properties:
+        cobroId: { type: string, format: uuid }
+        monto: { $ref: '#/components/schemas/Dinero' }
+        formaCobro: { type: string }
+        fechaCobro: { type: string, format: date-time }
+        estado: { type: string, enum: [VIGENTE, ANULACION_PENDIENTE, ANULADO] }
+        asientoContableId:
+          type: [string, 'null']
+          format: uuid
+          description: Nulo mientras el libro no asento el cobro; la pantalla dice «sin asentar».
+        anulacionSinAsentar:
+          type: boolean
+          description: Cierto si se anulo y el libro todavia no hizo su contra-asiento.
+    CobrosDeCuenta:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/CobroDeCuenta' }
     TipoDeDocumento:
       type: string
       enum: [PROVEEDOR, ORDEN, FACTURA, PRESUPUESTO, CUENTA_POR_COBRAR]

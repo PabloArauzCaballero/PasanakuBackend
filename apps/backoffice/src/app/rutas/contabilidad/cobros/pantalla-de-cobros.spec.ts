@@ -110,12 +110,18 @@ describe('PantallaDeCobros · CU-104 por cursor', () => {
     expect(notas).toEqual(['Sin asentar', 'Sin asentar: 3 movimientos', '', 'Anulación sin asentar'])
   })
 
-  it('límite · con un cobro registrado dice a quién acudir si está mal; sin cobros, no', async () => {
+  it('límite · con un cobro vigente la cuenta no se anula: se entra a sus cobros; sin cobros, sí', async () => {
     const f = await montarListado(http, PantallaDeCobros, URL, {
       cuerpo: { items: [cuenta({ cobrado: { monto: '50.00', moneda: 'BOB' } }), cuenta({ cuentaPorCobrarId: 'cxc-2', cobrado: { monto: '0.00', moneda: 'BOB' } })] },
     })
     const filas = [...f.nativeElement.querySelectorAll('tbody tr')].map((r) => (r as HTMLElement).textContent ?? '')
-    expect(filas.map((x) => x.includes('avisá a Contabilidad'))).toEqual([true, false])
+    expect(filas.map((x) => x.includes('Pedir anulación'))).toEqual([false, true])
+    ;(f.nativeElement.querySelector('button[aria-label^="Cobros de la cuenta"]') as HTMLButtonElement).click()
+    f.detectChanges()
+    http.expectOne((r) => r.url.endsWith('/cobros')).flush({ items: [] })
+    await f.whenStable()
+    f.detectChanges()
+    expect(textoDe(f)).toContain('Todavía no se cobró')
   })
 
   it('límite · vacío sin datos', async () => {

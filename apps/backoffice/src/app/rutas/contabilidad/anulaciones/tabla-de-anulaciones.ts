@@ -81,7 +81,7 @@ export class TablaDeAnulaciones {
   protected readonly COLUMNAS = COLUMNAS
   protected readonly EXPORTABLES = EXPORTABLES
   protected readonly documento = documento
-  protected readonly caso = (a: AnulacionPendiente) => (a.caso ? t.casos[a.caso] : '')
+  protected readonly caso = (a: AnulacionPendiente) => (a.caso ? t.caso(a.documentoTipo, a.caso) : '')
   protected readonly importe = (a: AnulacionPendiente) => formatearMonto(a.monto)
   protected readonly identidad = (a: AnulacionPendiente) => a.anulacionId
   private readonly sesion = inject(Sesion)

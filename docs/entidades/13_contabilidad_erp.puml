@@ -250,10 +250,10 @@ package "Terceros comerciales, compras y cuentas por pagar" {
 
   class AnulacionDeDocumento {
     - id: UUID
-    - documentoTipo: String <<FACTURA | PAGO | CUENTA_POR_COBRAR>>
+    - documentoTipo: String <<FACTURA | PAGO | CUENTA_POR_COBRAR | COBRO>>
     - documentoId: UUID
     - motivo: String
-    - caso: String <<DINERO_VOLVIO | NUNCA_SALIO>>
+    - caso: String <<DINERO_VOLVIO | NUNCA_SALIO | NUNCA_ENTRO>>
     - numeroDevolucion: String
     - solicitadaPor: UUID
     - solicitadaEn: DateTime

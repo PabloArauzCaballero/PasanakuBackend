@@ -78,14 +78,9 @@ export function motivoParaNoCobrar(cuenta: CuentaPorCobrar, tienePermiso: boolea
   return null
 }
 
-/** Se pide anular una cuenta sin cobros y sin otra anulación en curso (AP-CU210-02 y 03). */
+/** Se pide anular una cuenta sin cobros vigentes y sin otra anulación en curso (AP-CU210-02 y 03). */
 export function admiteAnulacion(cuenta: CuentaPorCobrar): boolean {
   return cuenta.estado !== 'ANULADA' && !cuenta.anulacionPendiente && aCentavos(cuenta.cobrado.monto) === 0
-}
-
-/** Un cobro registrado todavía no se anula: la fila dice a quién acudir si está mal. */
-export function ayudaPorCobroErrado(cuenta: CuentaPorCobrar): string | null {
-  return aCentavos(cuenta.cobrado.monto) > 0 ? '¿Un cobro está mal? No se anula desde acá: avisá a Contabilidad.' : null
 }
 
 /** El cobro no puede exceder el saldo: el excedente no se acredita a otra cuenta (`AP-CU104-02`). */

@@ -5194,6 +5194,7 @@ BEGIN
     CASE p_tipo
       WHEN 'FACTURA' THEN 'factura_proveedor|' || p_id
       WHEN 'PAGO' THEN 'factura_proveedor|' || (SELECT factura_proveedor_id FROM pago_a_proveedor WHERE id = p_id)
+      WHEN 'COBRO' THEN 'cuenta_por_cobrar|' || (SELECT cuenta_por_cobrar_id FROM cobro_cuenta_por_cobrar WHERE id = p_id)
       ELSE 'cuenta_por_cobrar|' || p_id END, 0::bigint));
 END $$ LANGUAGE plpgsql;
 
@@ -5203,6 +5204,7 @@ BEGIN
   IF NOT (CASE NEW.documento_tipo
       WHEN 'FACTURA' THEN EXISTS (SELECT 1 FROM factura_proveedor WHERE id = NEW.documento_id AND estado <> 'ANULADA')
       WHEN 'PAGO' THEN EXISTS (SELECT 1 FROM pago_a_proveedor WHERE id = NEW.documento_id)
+      WHEN 'COBRO' THEN EXISTS (SELECT 1 FROM cobro_cuenta_por_cobrar WHERE id = NEW.documento_id)
       ELSE EXISTS (SELECT 1 FROM cuenta_por_cobrar WHERE id = NEW.documento_id) END) THEN
     RAISE EXCEPTION 'R-CTB-18/NO_EXISTE: no hay un documento % %', NEW.documento_tipo, NEW.documento_id;
   END IF;
@@ -5210,10 +5212,11 @@ BEGIN
      OR erp.fn_ctb_anulacion_pendiente(NEW.documento_tipo, NEW.documento_id) THEN
     RAISE EXCEPTION 'R-CTB-18/YA_PEDIDA: % % ya tiene una anulación', NEW.documento_tipo, NEW.documento_id;
   END IF;
-  IF (NEW.documento_tipo = 'PAGO') <> (NEW.caso IS NOT NULL)
+  IF (NEW.documento_tipo IN ('PAGO', 'COBRO')) <> (NEW.caso IS NOT NULL)
+     OR (NEW.documento_tipo = 'PAGO' AND NEW.caso = 'NUNCA_ENTRO') OR (NEW.documento_tipo = 'COBRO' AND NEW.caso = 'NUNCA_SALIO')
      OR (NEW.caso IS NOT DISTINCT FROM 'DINERO_VOLVIO') <> (coalesce(trim(NEW.numero_devolucion), '') <> '')
      OR trim(NEW.motivo) = '' THEN
-    RAISE EXCEPTION 'R-CTB-18/FALTAN_DATOS: el motivo va siempre; en un pago, el caso y, si el dinero volvió, su número';
+    RAISE EXCEPTION 'R-CTB-18/FALTAN_DATOS: el motivo va siempre; en un pago o un cobro, el caso y, si el dinero volvió, su número';
   END IF;
   IF NEW.documento_tipo = 'FACTURA' AND EXISTS (
        SELECT 1 FROM pago_a_proveedor p
@@ -5224,12 +5227,13 @@ BEGIN
     RAISE EXCEPTION 'R-CTB-18/CON_MOVIMIENTOS: la factura % tiene pagos sin anular', NEW.documento_id;
   END IF;
   IF NEW.documento_tipo = 'CUENTA_POR_COBRAR' AND EXISTS (
-       SELECT 1 FROM cobro_cuenta_por_cobrar WHERE cuenta_por_cobrar_id = NEW.documento_id
+       SELECT 1 FROM cobro_cuenta_por_cobrar k
+        WHERE k.cuenta_por_cobrar_id = NEW.documento_id AND NOT erp.fn_ctb_anulado('COBRO', k.id)
        UNION ALL
        SELECT 1 FROM cuenta_por_cobrar c WHERE c.id = NEW.documento_id AND c.monto_cobrado > 0) THEN
-    RAISE EXCEPTION 'R-CTB-18/CON_MOVIMIENTOS: la cuenta % ya tiene cobros', NEW.documento_id;
+    RAISE EXCEPTION 'R-CTB-18/CON_MOVIMIENTOS: la cuenta % tiene cobros sin anular', NEW.documento_id;
   END IF;
-  -- Cada devolución del banco respalda un solo pago. El candado va por el número: dos pedidos a la vez se ven.
+  -- Cada devolución del banco respalda un solo pago o cobro. El candado va por el número: dos pedidos a la vez se ven.
   IF NEW.numero_devolucion IS NOT NULL THEN
     PERFORM pg_advisory_xact_lock(hashtextextended('devolucion|' || erp.fn_ctb_normalizar(NEW.numero_devolucion), 0::bigint));
     IF EXISTS (SELECT 1 FROM anulacion_de_documento a
@@ -5247,7 +5251,8 @@ CREATE TRIGGER tg_anulacion_de_documento_pedir
   BEFORE INSERT ON anulacion_de_documento
   FOR EACH ROW EXECUTE FUNCTION fn_ctb_pedir_anulacion();
 
--- Confirma otra persona que quien la pidio. La de un pago, tampoco quien lo hizo ni quien cargo la factura. Descartarla
+-- Confirma otra persona que quien la pidio. La de un pago, tampoco quien lo hizo ni quien cargo la factura; la de un cobro,
+-- tampoco quien lo registro ni quien abrio la cuenta. Descartarla
 -- no mueve nada: la puede retirar cualquiera de las dos.
 CREATE OR REPLACE FUNCTION fn_ctb_resolver_anulacion() RETURNS trigger AS $$
 DECLARE
@@ -5258,8 +5263,12 @@ BEGIN
   IF NEW.resultado = 'CONFIRMADA' AND (NEW.resuelta_por = v_pedido.solicitada_por OR EXISTS (
        SELECT 1 FROM pago_a_proveedor p
         WHERE v_pedido.documento_tipo = 'PAGO' AND p.id = v_pedido.documento_id
-          AND NEW.resuelta_por IN (p.autorizado_por, erp.fn_ctb_autor('FACTURA', p.factura_proveedor_id)))) THEN
-    RAISE EXCEPTION 'R-CTB-18/MISMA_PERSONA: % pidió la anulación %, hizo el pago o cargó la factura; no la confirma',
+          AND NEW.resuelta_por IN (p.autorizado_por, erp.fn_ctb_autor('FACTURA', p.factura_proveedor_id))
+       UNION ALL
+       SELECT 1 FROM cobro_cuenta_por_cobrar k
+        WHERE v_pedido.documento_tipo = 'COBRO' AND k.id = v_pedido.documento_id
+          AND NEW.resuelta_por IN (k.registrado_por, erp.fn_ctb_autor('CUENTA_POR_COBRAR', k.cuenta_por_cobrar_id)))) THEN
+    RAISE EXCEPTION 'R-CTB-18/MISMA_PERSONA: % pidió la anulación % o intervino en el documento; no la confirma',
       NEW.resuelta_por, v_pedido.id;
   END IF;
   RETURN NEW;

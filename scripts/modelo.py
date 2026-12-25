@@ -639,6 +639,8 @@ CK_AMPLIADOS = {
     # 2026-12-25 · E14 (R-CTB-50): un presupuesto de antes, sin autor, tambien se reconfirma.
     # R-CTB-52: y una cuenta por cobrar.
     "reconfirmacion_de_autor": ["documento_tipo"],
+    # 2026-12-25 · E14 (R-CTB-18): un cobro tambien se anula. Sin esta entrada la base ya aplicada lo rechaza.
+    "anulacion_de_documento": ["documento_tipo", "caso"],
     # 2026-12-25 · R-CTB-23: los documentos del ERP que faltaban como origen de un asiento: PAGO_PROVEEDOR, CUENTA_POR_COBRAR y
     # COBRO_ERP (COBRO_CXC es de garantia, el pago de una deuda). Sin esta entrada la base ya aplicada los rechaza.
     "asiento_contable": ["origen_tipo"],

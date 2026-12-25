@@ -12,10 +12,11 @@ import type { Columna } from '@aportaya/ui/tabla-de-datos/tabla-de-datos'
 import { ExplicadorDeVista } from '../../../nucleo/explicador-de-vista'
 import { Sesion } from '../../../nucleo/sesion'
 import { textoDeImporte } from '../dominio/contrato-erp'
-import { admiteAnulacion, ayudaPorCobroErrado, cargadorDeCuentas, faltaAsentar, motivoParaNoCobrar, type CuentaPorCobrar } from '../dominio/cu104-cobros'
+import { admiteAnulacion, cargadorDeCuentas, faltaAsentar, motivoParaNoCobrar, type CuentaPorCobrar } from '../dominio/cu104-cobros'
 import { crearListadoPorCursor, filtroInicialDeLaUrl, opcionesDe } from '../listado/listado-por-cursor'
 import { TablaPorCursor } from '../listado/tabla-por-cursor'
 import { AnularDocumento } from '../anulaciones/anular-documento'
+import { MovimientosDeDocumento } from '../anulaciones/movimientos-de-documento'
 import { TablaDeAnulaciones } from '../anulaciones/tabla-de-anulaciones'
 import { FichaDeCobro } from './ficha-de-cobro'
 import { textosContabilidad } from '../textos'
@@ -49,13 +50,13 @@ const EXPORTABLES = [
  * `estados`; el buscador, el origen y el tercero filtran la página cargada.
  *
  * **Acción de fila: «Registrar el cobro»** (`registrarCobro`, con Idempotency-Key), solo con `CONTABILIDAD_ERP_COBRAR`
- * y saldo que cobrar. Una cuenta `INCOBRABLE` no ofrece cobrar: muestra el motivo. Un cobro registrado es append-only:
- * no hay Editar ni Eliminar. Tras el cobro, la lista se recarga y lo dice.
+ * y saldo que cobrar. Una cuenta `INCOBRABLE` no ofrece cobrar: muestra el motivo. Un cobro registrado no se edita ni se borra:
+ * si está mal, se pide anularlo desde «Cobros» y lo confirma otra persona (CU-210). Tras el cobro, la lista se recarga y lo dice.
  */
 @Component({
   selector: 'ap-pantalla-de-cobros',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AccionesDeFila, Alerta, AnularDocumento, Pestanas, TablaDeAnulaciones, CabeceraDePagina, ChipEstado, Icono, Monto, TablaPorCursor, TarjetaKPI, FichaDeCobro],
+  imports: [AccionesDeFila, Alerta, AnularDocumento, MovimientosDeDocumento, Pestanas, TablaDeAnulaciones, CabeceraDePagina, ChipEstado, Icono, Monto, TablaPorCursor, TarjetaKPI, FichaDeCobro],
   template: `
     <section class="pantalla">
       <ap-cabecera-de-pagina eyebrow="Contabilidad" [titulo]="t.titulo" [descripcion]="t.proposito" />
@@ -94,7 +95,7 @@ const EXPORTABLES = [
             </ap-acciones-de-fila>
           }
           @if (anulable(c)) { <ap-anular-documento tipo="CUENTA_POR_COBRAR" [documentoId]="c.cuentaPorCobrarId" [nombre]="'Cuenta de ' + tercero(c)" (pedida)="alPedirAnulacion(c)" /> }
-          @if (ayuda(c); as texto) { <span class="motivo">{{ texto }}</span> }
+          <ap-acciones-de-fila [fila]="'Cuenta de ' + tercero(c)"><button type="button" apAccionDeFila [attr.aria-label]="'Cobros de la cuenta de ' + tercero(c)" (click)="conCobros.set(c)"><ap-icono nombre="lista" tamano="s4" /><span>Cobros</span></button></ap-acciones-de-fila>
           </div>
         </ng-template>
       </ap-tabla-por-cursor>
@@ -104,6 +105,9 @@ const EXPORTABLES = [
 
     @if (elegida(); as c) {
       <ap-ficha-de-cobro [cuenta]="c" (cobrado)="alCobrar(c)" (cerrada)="elegida.set(null)" />
+    }
+    @if (conCobros(); as c) {
+      <ap-movimientos-de-documento tipo="COBRO" [documentoId]="c.cuentaPorCobrarId" [titulo]="'Cobros de la cuenta de ' + tercero(c)" (cerrada)="conCobros.set(null)" (pedida)="alPedirAnulacion(c, 'un cobro de la cuenta')" />
     }
   `,
   styles: `
@@ -135,9 +139,9 @@ export class PantallaDeCobros {
   protected readonly pestana = signal('cuentas')
   protected readonly anulable = admiteAnulacion
   protected readonly falta = faltaAsentar
-  protected readonly ayuda = ayudaPorCobroErrado
   protected readonly porAnular = signal<string | null>(null)
   protected readonly elegida = signal<CuentaPorCobrar | null>(null)
+  protected readonly conCobros = signal<CuentaPorCobrar | null>(null)
   protected readonly cobrada = signal<string | null>(null)
   private readonly sesion = inject(Sesion)
   protected readonly puedeCobrar = computed(() => this.sesion.puede('CONTABILIDAD_ERP_COBRAR'))
@@ -161,8 +165,8 @@ export class PantallaDeCobros {
     if (cual === 'cuentas') this.listado.recargar()
   }
 
-  protected alPedirAnulacion(c: CuentaPorCobrar): void {
-    this.porAnular.set(textosContabilidad.anulaciones.pedida(`la cuenta de ${tercero(c)}`))
+  protected alPedirAnulacion(c: CuentaPorCobrar, que = 'la cuenta'): void {
+    this.porAnular.set(textosContabilidad.anulaciones.pedida(`${que} de ${tercero(c)}`))
     this.listado.recargar()
   }
 
