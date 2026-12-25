@@ -380,6 +380,7 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 232 | PRODUCCIÓN | Una recarga sin respuesta del banco nunca se abandona sin caso, alarma y aviso | E6, R7 |
 | 233 | PRODUCCIÓN | El banco devuelve un pago ya confirmado: asiento, plata de vuelta, turno y aviso (#1064 y #1078) | E15, R1, R7 |
 | 234 | TEST | Simular recargas y retiros se ve en la web y en el menú de TEST, y no existe en producción (#1014 y #1023) | E1, E10, E13, D1 |
+| 235 | Antes de encender los retiros de negocios | La cuenta bancaria de un negocio la verifica una persona sin vínculo con ese negocio | E5, R4 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
