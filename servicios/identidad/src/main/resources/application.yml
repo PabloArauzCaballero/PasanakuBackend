@@ -38,8 +38,10 @@ aportaya:
     sin-enumeracion:
       piso-ms: ${IDENTIDAD_PISO_RESPUESTA_MS:800}
     aviso-superusuarios:
-      # Pedidos de correo por dia del evaluador de alarmas (condicion 173). SINTETICO, a confirmar.
-      tope-por-dia: ${IDENTIDAD_TOPE_AVISOS_SUPERUSUARIOS:48}
+      # Correos por dia (personas por pedido) que puede pedir el evaluador de alarmas (condicion 173). Igual que
+      # NOTIFICACIONES_CORREO_ALARMAS, que es la parte de la casilla con la que salen. SINTETICO, a confirmar.
+      correos-por-dia: ${IDENTIDAD_CORREOS_DE_ALARMAS:40}
+      por-evento: true            # escucha a notificaciones cuando las alarmas dejan de revisarse
     aviso-alta-ajena:
       tope-por-dia: ${IDENTIDAD_TOPE_AVISOS_ALTA_AJENA:3}
     operador:

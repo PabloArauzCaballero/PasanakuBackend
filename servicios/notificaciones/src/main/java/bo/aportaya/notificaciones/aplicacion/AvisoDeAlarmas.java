@@ -19,7 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * Condicion 173 · el correo de las alarmas criticas a los superusuarios de sistemas, que pide identidad con
  * {@code identidad.aviso_a_superusuarios_solicitado}. Un correo por persona con todas las alarmas del pedido. No es de la
- * categoria SEGURIDAD: con el cupo de correo lleno espera, y no usa la parte reservada a los codigos de ingreso.
+ * categoria SEGURIDAD ni compite con los avisos a las personas: tiene su parte del cupo de correo, y con ella llena espera.
  *
  * <p>Como {@link AvisoDeAccesoDeOperador}: el {@code event_id} se registra en la misma transaccion y la segunda entrega no
  * manda nada. A quien no tiene un correo comprobado no le sale, y queda SUPRIMIDA con su motivo.
@@ -33,13 +33,12 @@ public class AvisoDeAlarmas {
     static final String CANAL = "CORREO";
     static final String CONSUMIDOR = "notificaciones.aviso_de_alarmas";
     static final UUID PROCESO = UUID.fromString("00000000-0000-4000-8000-000000000173");
-    /** La alarma que alguien dispara a proposito para ver si el correo llega. */
-    private static final String PRUEBA = "ALR-41";
 
     private static final Map<String, String> SITUACIONES =
             Map.of("DISPARADA", "empezó", "SIGUE", "sigue sin resolverse", "RESUELTA", "se resolvió");
 
-    public record Alarma(String codigo, String situacion) {
+    /** @param prueba la pidio alguien para ver si llega. Lo dice el pedido, no el numero de la alarma. */
+    public record Alarma(String codigo, String situacion, boolean prueba) {
         public Alarma {
             if (codigo == null || !codigo.matches("ALR-[0-9]{1,4}")) {
                 throw new IllegalArgumentException("codigo de alarma invalido");
@@ -113,7 +112,7 @@ public class AvisoDeAlarmas {
     static String legible(List<Alarma> alarmas) {
         return alarmas.stream()
                 .map(a -> a.codigo() + " ("
-                        + (PRUEBA.equals(a.codigo()) ? "es una prueba: no pasó nada" : SITUACIONES.get(a.situacion()))
+                        + (a.prueba() ? "es una prueba: no pasó nada" : SITUACIONES.get(a.situacion()))
                         + ")")
                 .collect(Collectors.joining(", "));
     }

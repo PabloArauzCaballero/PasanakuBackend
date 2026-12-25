@@ -11,7 +11,7 @@
 openapi: 3.1.0
 info:
   title: identidad
-  version: 2.13.0   # 2.13.0 = E13 (aditivo, condicion 173): `avisarASuperusuarios`. 2.8.0 = E12 (aditivo; CU-194 a CU-197): permiso de primer enrolamiento en `autenticar`, codigos de respaldo (`regenerarCodigosDeRespaldo`) y estado y reenvio de la invitacion del operador. 2.7.0 = PAGO_QR, TRANSFERENCIA y COMPRA (ver abajo). 2.6.0 = SUPER_ADMIN: clave, codigoCorreo y TOTP confirmado obligatorios antes de emitir sesion. 2.5.0 = L3 2026-12-12 (aditivo): GET /cuentas-servicio/candidatas (listarCandidatasACuentaDeServicio). 2.4.0 = L2 (aditivo): `consultarFactorTotp` (GET /sesion/factores/totp) y `iniciarRotacionTotp` (POST /sesion/factores/totp/rotacion, step-up con el codigo del TOTP actual); confirmar un enrolamiento de rotacion desactiva el TOTP anterior. 2.3.0 = F1.L4.M13 + F1.L4.M10 (semantica, sin cambio de forma): el alta (`registrarUsuario`) y el codigo de correo (`solicitarVerificacionCorreo`) ya NO responden 422 AP-CU01-03; un dato registrado recibe la misma respuesta que uno libre y se avisa al dueno. 2.2.0 = dec11 lote8 (aditivo): `tipoDeFactor` opcional en la salida de abrirDesafioDeStepUp. 2.1.0 = F1.L4.M17 (aditivo): `ligadura` opcional en abrirDesafioDeStepUp para ligar la evidencia de un retiro a ese retiro. 1.3.0 = H4.S3.M4: las 10 operaciones del expediente se mudaron a kyc.yaml con la MISMA ruta publica (Kong); + 2 internas para kyc
+  version: 2.21.0   # 2.21.0 = E13 (aditivo, condicion 173): `avisarASuperusuarios`. 2.8.0 = E12 (aditivo; CU-194 a CU-197): permiso de primer enrolamiento en `autenticar`, codigos de respaldo (`regenerarCodigosDeRespaldo`) y estado y reenvio de la invitacion del operador. 2.7.0 = PAGO_QR, TRANSFERENCIA y COMPRA (ver abajo). 2.6.0 = SUPER_ADMIN: clave, codigoCorreo y TOTP confirmado obligatorios antes de emitir sesion. 2.5.0 = L3 2026-12-12 (aditivo): GET /cuentas-servicio/candidatas (listarCandidatasACuentaDeServicio). 2.4.0 = L2 (aditivo): `consultarFactorTotp` (GET /sesion/factores/totp) y `iniciarRotacionTotp` (POST /sesion/factores/totp/rotacion, step-up con el codigo del TOTP actual); confirmar un enrolamiento de rotacion desactiva el TOTP anterior. 2.3.0 = F1.L4.M13 + F1.L4.M10 (semantica, sin cambio de forma): el alta (`registrarUsuario`) y el codigo de correo (`solicitarVerificacionCorreo`) ya NO responden 422 AP-CU01-03; un dato registrado recibe la misma respuesta que uno libre y se avisa al dueno. 2.2.0 = dec11 lote8 (aditivo): `tipoDeFactor` opcional en la salida de abrirDesafioDeStepUp. 2.1.0 = F1.L4.M17 (aditivo): `ligadura` opcional en abrirDesafioDeStepUp para ligar la evidencia de un retiro a ese retiro. 1.3.0 = H4.S3.M4: las 10 operaciones del expediente se mudaron a kyc.yaml con la MISMA ruta publica (Kong); + 2 internas para kyc
   description: >-
     Servicio identidad. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -52,8 +52,9 @@ paths:
         La pide el evaluador de alarmas. Exige ALARMA_EMITIR. Un pedido es un solo correo por persona, con todas las alarmas
         juntas. Solo viajan el codigo y la situacion: el texto lo pone la plantilla, sin importes ni datos de personas.
         Destinatarios: quienes tienen hoy SUPER_ADMIN, ADMIN_PLATAFORMA o SYSTEMS_ADMIN con la cuenta activa. 202 quiere decir
-        aceptado, no entregado. Repetir la clave no manda otro correo. Tiene su propio tope por dia y no usa la parte del
-        cupo de correo reservada a los codigos de ingreso.
+        aceptado, no entregado. Repetir la clave no manda otro correo. La misma clave con
+        otras alarmas se rechaza. Tiene su propio tope por dia, contado en correos, y no usa el cupo de los codigos ni el de los
+        avisos a las personas.
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
       requestBody:
@@ -69,9 +70,9 @@ paths:
               schema: { $ref: '#/components/schemas/SalidaAvisoDeAlarmas' }
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
-          # AP-CU08-19 SIN_SUPERUSUARIOS
+          # AP-CU08-19 SIN_SUPERUSUARIOS · AP-CU08-20 CLAVE_DE_OTRAS_ALARMAS
         '429':
-          description: Se llego al tope de avisos del dia (AP-LIM-01), con Retry-After
+          description: Se llego al tope de correos de alarmas del dia (AP-LIM-01), con Retry-After
         '403':
           description: Sin ALARMA_EMITIR
         '401':
@@ -2337,6 +2338,7 @@ components:
       properties:
         codigo: { type: string, pattern: '^ALR-[0-9]{1,4}$', maxLength: 8 }
         situacion: { type: string, enum: [DISPARADA, SIGUE, RESUELTA] }
+        prueba: { type: boolean, default: false, description: La pidio alguien para ver si el correo llega. El correo dice que es una prueba. }
     SalidaAvisoDeAlarmas:
       type: object
       additionalProperties: false

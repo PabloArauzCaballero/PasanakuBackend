@@ -18,6 +18,7 @@ En Coolify → aplicación `aportaya-api` → *Environment Variables*. Cargar **
 | 6 | `NOTIFICACIONES_CORREO_PROVEEDOR` | `gmail_api` (avisos de seguridad al dueño de la cuenta) | Los avisos no salen por correo |
 | 6b | `CONTACTO_LLAVES` 🔒 y `CONTACTO_LLAVE_VIGENTE` | `1:<llave de 32+ caracteres>` y `1`. Las usan identidad y notificaciones | Los avisos no salen por correo; identidad lo dice al arrancar |
 | 6c | `NOTIFICACIONES_CORREO_TOPE_DIARIO` y `NOTIFICACIONES_CORREO_RESERVADO` | `500` y `200` para una casilla `@gmail.com`. En Google Workspace pago Google admite 2.000 | Usa 500 y 200. Un valor mayor que el real de la casilla la deja cortada hasta 24 horas |
+| 6e | `NOTIFICACIONES_CORREO_ALARMAS` e `IDENTIDAD_CORREOS_DE_ALARMAS` | `40` y `40`: los correos de alarmas críticas a los superusuarios en un día, dentro del tope de 6c. Cada aviso gasta uno por superusuario | Usan 40 |
 | 7 | `IDENTIDAD_FACTOR_CORREO_OPERADOR` | `false` | Con `true` el operador entra con el código del correo y no se le pide activar el autenticador |
 | 8 | `IDENTIDAD_SIEMBRA_OPERADORES` | La lista del paso 2 | Vacía: no se siembra a nadie |
 

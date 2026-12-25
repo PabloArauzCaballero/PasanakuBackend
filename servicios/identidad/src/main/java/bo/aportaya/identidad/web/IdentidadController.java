@@ -50,7 +50,7 @@ public class IdentidadController extends RutasDeTutoriales {
         Traza.marcarCasoDeUso("CU-08", idempotencyKey.toString());
         var alarmas = cuerpo.getAlarmas().stream()
                 .map(a -> new AvisarASuperusuarios.Alarma(
-                        a.getCodigo(), a.getSituacion().getValue()))
+                        a.getCodigo(), a.getSituacion().getValue(), Boolean.TRUE.equals(a.getPrueba())))
                 .toList();
         var salida = new SalidaAvisoDeAlarmas();
         salida.setDestinatarios(avisos.avisar(idempotencyKey, alarmas, sesion.actual()));

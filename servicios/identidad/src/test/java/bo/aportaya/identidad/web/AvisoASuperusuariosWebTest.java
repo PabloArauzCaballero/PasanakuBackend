@@ -40,7 +40,7 @@ class AvisoASuperusuariosWebTest {
 
     private static final UUID CLAVE = UUID.fromString("33333333-4444-4555-8666-777777777773");
     private static final String CUERPO =
-            "{\"alarmas\":[{\"codigo\":\"ALR-16\",\"situacion\":\"DISPARADA\"},{\"codigo\":\"ALR-07\",\"situacion\":\"RESUELTA\"}]}";
+            "{\"alarmas\":[{\"codigo\":\"ALR-16\",\"situacion\":\"DISPARADA\"},{\"codigo\":\"ALR-07\",\"situacion\":\"RESUELTA\",\"prueba\":true}]}";
 
     @Autowired
     private MockMvc mvc;
@@ -75,7 +75,7 @@ class AvisoASuperusuariosWebTest {
         verify(avisos)
                 .avisar(
                         eq(CLAVE),
-                        eq(List.of(new Alarma("ALR-16", "DISPARADA"), new Alarma("ALR-07", "RESUELTA"))),
+                        eq(List.of(new Alarma("ALR-16", "DISPARADA", false), new Alarma("ALR-07", "RESUELTA", true))),
                         any());
     }
 
@@ -86,7 +86,8 @@ class AvisoASuperusuariosWebTest {
                 "{\"alarmas\":[]}",
                 "{\"alarmas\":[{\"codigo\":\"Fulano debe Bs 100\",\"situacion\":\"DISPARADA\"}]}",
                 "{\"alarmas\":[{\"codigo\":\"ALR-16\",\"situacion\":\"OTRA\"}]}",
-                "{\"alarmas\":[{\"codigo\":\"ALR-16\",\"situacion\":\"SIGUE\",\"texto\":\"x\"}]}"
+                "{\"alarmas\":[{\"codigo\":\"ALR-16\",\"situacion\":\"SIGUE\",\"texto\":\"x\"}]}",
+                "{\"alarmas\":[{\"codigo\":\"ALR-16\",\"situacion\":\"SIGUE\",\"prueba\":\"quizas\"}]}"
             })
     @DisplayName("CU-08 · 400 si trae algo que no es un código y una situación: ningún texto libre llega al correo")
     void formaMala(String cuerpo) throws Exception {

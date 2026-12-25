@@ -38,7 +38,7 @@ class CU80AvisoDeAlarmasTest extends BaseDeNotificaciones {
 
     private static Aviso aviso(UUID... destinatarios) {
         return new Aviso(
-                List.of(new Alarma("ALR-16", "DISPARADA"), new Alarma("ALR-07", "RESUELTA")),
+                List.of(new Alarma("ALR-16", "DISPARADA", false), new Alarma("ALR-07", "RESUELTA", false)),
                 List.of(destinatarios),
                 UUID.randomUUID());
     }
@@ -99,25 +99,25 @@ class CU80AvisoDeAlarmasTest extends BaseDeNotificaciones {
     void laPruebaSeDicePrueba() {
         enTransaccionQueSeDeshace(() -> {
             UUID uno = conCorreo();
-            var prueba = new Aviso(List.of(new Alarma("ALR-41", "DISPARADA")), List.of(uno), UUID.randomUUID());
+            var prueba = new Aviso(List.of(new Alarma("ALR-99", "DISPARADA", true)), List.of(uno), UUID.randomUUID());
 
             comoServicio(() -> avisos.registrar(UUID.randomUUID(), prueba));
 
             assertThat((String) dsl.fetchValue(
                             "SELECT resumen FROM notificaciones.bandeja_entrada WHERE usuario_id = ?", uno))
-                    .contains("ALR-41 (es una prueba: no pasó nada)");
+                    .contains("ALR-99 (es una prueba: no pasó nada)");
         });
     }
 
     @Test
-    @DisplayName("rechaza que las alarmas usen la parte del cupo reservada a los códigos de ingreso")
+    @DisplayName("rechaza que las alarmas usen el cupo de los códigos de ingreso o el de los avisos a las personas")
     void noGastaElCupoDeLosCodigos() {
         enTransaccionQueSeDeshace(() -> {
             var fila = dsl.fetchSingle(
                     "SELECT tipo, categoria, es_obligatorio FROM notificaciones.evento_notificable WHERE tipo = 'ALARMA_CRITICA_DEL_SISTEMA'");
             assertThat(PrioridadDelCorreo.de(
                             fila.get(0, String.class), fila.get(1, String.class), fila.get(2, Boolean.class)))
-                    .isEqualTo(PrioridadDelCorreo.OBLIGATORIO);
+                    .isEqualTo(PrioridadDelCorreo.ALARMA);
         });
     }
 
@@ -125,9 +125,9 @@ class CU80AvisoDeAlarmasTest extends BaseDeNotificaciones {
     @DisplayName("rechaza un código o una situación que no conoce, y un pedido sin alarmas o sin destinatarios")
     void rechazaLoQueNoConoce() {
         UUID alguien = UUID.randomUUID();
-        assertThatThrownBy(() -> new Alarma("Fulano debe Bs 100", "DISPARADA"))
+        assertThatThrownBy(() -> new Alarma("Fulano debe Bs 100", "DISPARADA", false))
                 .isInstanceOf(IllegalArgumentException.class);
-        assertThatThrownBy(() -> new Alarma("ALR-1", "OTRA")).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> new Alarma("ALR-1", "OTRA", false)).isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> new Aviso(List.of(), List.of(alguien), alguien))
                 .isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> aviso()).isInstanceOf(IllegalArgumentException.class);

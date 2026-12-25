@@ -37,7 +37,20 @@ class ConsumidorDeAvisosDeAlarmasTest {
                 mensaje(TIPO, carga("1", "[\"" + PERSONA + "\",\"" + PERSONA + "\"]", UNA)));
 
         assertThat(aviso.destinatarios()).containsExactly(PERSONA);
-        assertThat(aviso.alarmas()).containsExactly(new Alarma("ALR-16", "SIGUE"));
+        assertThat(aviso.alarmas()).containsExactly(new Alarma("ALR-16", "SIGUE", false));
+    }
+
+    @Test
+    @DisplayName("lee que es una prueba del pedido, con el numero que sea")
+    void leeLaPrueba() {
+        var aviso = ConsumidorDeAvisosDeAlarmasKafka.leer(mensaje(
+                TIPO,
+                carga(
+                        "1",
+                        "[\"" + PERSONA + "\"]",
+                        "[{\"codigo\":\"ALR-16\",\"situacion\":\"DISPARADA\",\"prueba\":true}]")));
+
+        assertThat(aviso.alarmas()).containsExactly(new Alarma("ALR-16", "DISPARADA", true));
     }
 
     @Test

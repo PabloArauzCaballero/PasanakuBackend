@@ -115,7 +115,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"alarmas\": [\n    {\n      \"codigo\": \"ALR-1\",\n      \"situacion\": \"DISPARADA\"\n    }\n  ]\n}",
+              "raw": "{\n  \"alarmas\": [\n    {\n      \"codigo\": \"ALR-1\",\n      \"situacion\": \"DISPARADA\",\n      \"prueba\": true\n    }\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -213,7 +213,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"alarmas\": [\n    {\n      \"codigo\": \"ALR-1\",\n      \"situacion\": \"RESUELTA\"\n    }\n  ]\n}",
+              "raw": "{\n  \"alarmas\": [\n    {\n      \"codigo\": \"ALR-1\",\n      \"situacion\": \"RESUELTA\",\n      \"prueba\": false\n    }\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -277,7 +277,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"alarmas\": [\n    {\n      \"codigo\": \"ALR-1\",\n      \"situacion\": \"DISPARADA\"\n    }\n  ]\n}",
+              "raw": "{\n  \"alarmas\": [\n    {\n      \"codigo\": \"ALR-1\",\n      \"situacion\": \"DISPARADA\",\n      \"prueba\": true\n    }\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"

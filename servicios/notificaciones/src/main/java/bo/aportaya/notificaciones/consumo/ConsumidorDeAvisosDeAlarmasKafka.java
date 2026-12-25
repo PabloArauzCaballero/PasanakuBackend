@@ -56,7 +56,9 @@ public class ConsumidorDeAvisosDeAlarmasKafka {
             List<Alarma> alarmas = new ArrayList<>();
             carga.path("alarmas")
                     .forEach(a -> alarmas.add(new Alarma(
-                            a.path("codigo").asText(), a.path("situacion").asText())));
+                            a.path("codigo").asText(),
+                            a.path("situacion").asText(),
+                            a.path("prueba").asBoolean(false))));
             return new Aviso(alarmas, destinatarios, correlacion);
         } catch (JsonProcessingException ilegible) {
             throw new IllegalArgumentException("El aviso de alarmas no es JSON", ilegible);

@@ -159,6 +159,7 @@ export const ErroresCU08 = {
   INVITACION_YA_USADA:          'AP-CU08-17',
   ESPERAR_PARA_REENVIAR:        'AP-CU08-18',
   SIN_SUPERUSUARIOS:            'AP-CU08-19',
+  CLAVE_DE_OTRAS_ALARMAS:       'AP-CU08-20',
 } as const
 ```
 
@@ -183,6 +184,7 @@ export const ErroresCU08 = {
 | `INVITACION_YA_USADA` | `AP-CU08-17` · la persona ya definió su clave: no hay invitación que reenviar (CU-197) |
 | `ESPERAR_PARA_REENVIAR` | `AP-CU08-18` · se pide otra invitación antes de la espera o pasado el tope del día (CU-197) |
 | `SIN_SUPERUSUARIOS` | `AP-CU08-19` · el evaluador de alarmas pide avisar por correo y nadie tiene hoy un cargo de superusuario de sistemas con la cuenta activa: no se da por entregado (condición 173, [[CU-80 Despachar una notificación]]) |
+| `CLAVE_DE_OTRAS_ALARMAS` | `AP-CU08-20` · el evaluador repite la clave de un aviso con otras alarmas: contestar «aceptado» sería decir que se avisaron |
 
 ### Contrato de eventos (bitácora y aviso) · forma v1
 
@@ -470,6 +472,14 @@ Entonces se asigna y no se rompe lo bueno
 Dadas dos alarmas críticas
 Cuando el evaluador pide avisar
 Entonces sale un solo pedido con las dos, para cada superusuario de sistemas activo y para nadie más
+
+Dado que hay más superusuarios que correos por día
+Cuando el evaluador pide el primer aviso del día
+Entonces sale igual, y el siguiente se rechaza
+
+Dados más de 50 superusuarios
+Cuando el evaluador pide avisar
+Entonces salen varios pedidos de hasta 50, y nadie queda afuera ni repetido
 ```
 
 ## Ver también
