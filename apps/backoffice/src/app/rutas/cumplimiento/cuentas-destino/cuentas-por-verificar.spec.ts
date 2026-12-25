@@ -75,6 +75,23 @@ describe('PantallaDeCuentasPorVerificar · la cola y la decisión', () => {
     expect(el.textContent).toContain(T.explicacionVacio)
   })
 
+  it('correcto: al entrar a decidir y al volver, el foco va al título y no se pierde', async () => {
+    const { f, el } = await abrir({ items: [FILA] })
+    document.body.appendChild(el)
+    boton(el, T.decidir)!.click()
+    await asentar(f)
+    expect(document.activeElement).toBe(el.querySelector('h1'))
+    expect(document.activeElement?.textContent).toContain(F.titulo)
+
+    boton(el, F.volver)!.click()
+    await asentar(f)
+    pedido().flush({ items: [FILA] })
+    await asentar(f)
+    expect(document.activeElement).toBe(el.querySelector('h1'))
+    expect(document.activeElement?.textContent).toContain(T.titulo)
+    el.remove()
+  })
+
   it('límite: en su propia cuenta y en la que rechazó no hay botón, dice por qué', async () => {
     const { el } = await abrir({ items: [otra(1, { motivoNoPuedeDecidir: Motivo.Titular }), otra(2, { estado: Estado.EnRevision, motivoNoPuedeDecidir: Motivo.LaRechazo })] })
     expect(boton(el, T.decidir)).toBeUndefined()

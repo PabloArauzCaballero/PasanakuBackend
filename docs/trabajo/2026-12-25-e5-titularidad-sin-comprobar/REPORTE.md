@@ -1,6 +1,6 @@
 # Reporte — «No pudimos comprobarlo» no es «no coincide» (CU-18)
 
-> **AVANCE: 4 / 4 — 100 %.**
+> **AVANCE: 5 / 5 — 100 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e5-soporte-20261225-h11` (encima de `-h9`, #1086)
 - Peldaño de evidencia alcanzado: `TESTED`. El `kyc` de las pruebas es un servidor HTTP local, doble declarado.
@@ -15,6 +15,7 @@ probá de nuevo más tarde». Antes leía que el titular no coincidía. En los d
 | H1.S1.M2 | La ruta responde 503 y no llama al caso de uso | `CuentasBancariasControllerWebTest` | PASS |
 | H1.S1.M3 | Métrica `entregas_titularidad_sin_comprobar_total`, con su causa y sin datos de la persona | `TitularPorHttpTest` | PASS |
 | H1.S1.M4 | Texto de la app, sin señalar un campo | `cobro_adaptador_test.dart` | PASS |
+| H1.S1.M5 | Cuentas destino: al entrar a decidir y al volver, el foco va al título | `cuentas-por-verificar.spec.ts` | PASS |
 
 ## A medias
 ninguna
@@ -39,9 +40,7 @@ All tests passed!  (17)
 ninguno
 
 ## Riesgos residuales
-- **La alarma todavía no avisa a nadie.** Este cambio deja la métrica; la regla va en `despliegue/alertas`, que está cambiando
-  E6. Propuesta: avisar si la métrica sube en cinco minutos seguidos, y en el acto si la causa es `http_401`, `http_403` o
-  `sin_credencial`, porque esas no se arreglan solas.
+- La alarma que mira esta métrica es ALR-29, en otra rama (`…-h17` de observabilidad): avisa recién cuando entren las dos.
 
 ## Decisiones y ambigüedades
 - Un 429 de `kyc` también es «no pudimos comprobarlo».

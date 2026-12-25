@@ -31,3 +31,4 @@ ninguna cuenta y no se le dice que el titular no coincide.
 | H1.S1.M2 | La ruta responde 503 y no toca la cuenta | caso de uso sin llamar, `Retry-After` presente | `CuentasBancariasControllerWebTest` → PASS | HECHO |
 | H1.S1.M3 | Métrica por causa, sin datos de la persona | el contador sube con su causa | `TitularPorHttpTest` → PASS | HECHO |
 | H1.S1.M4 | Texto de la app, sin señalar un campo | el mensaje no pide corregir nada | prueba de `campos_de_cuenta` → PASS | HECHO |
+| H1.S1.M5 | (Pedida por R3 en #1086) el foco va al título al entrar a decidir una cuenta y al volver | el elemento activo es el `h1` | `cuentas-por-verificar.spec.ts` → PASS | HECHO |
