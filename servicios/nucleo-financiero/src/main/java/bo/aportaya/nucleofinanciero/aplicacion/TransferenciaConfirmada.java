@@ -7,6 +7,7 @@ import bo.aportaya.nucleofinanciero.dominio.LigaduraDeRetiro;
 import bo.aportaya.nucleofinanciero.dominio.Proposito;
 import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera;
 import bo.aportaya.nucleofinanciero.infraestructura.QrRepositorio;
+import bo.aportaya.nucleofinanciero.infraestructura.TransferenciaRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -33,6 +34,7 @@ public class TransferenciaConfirmada {
     private final LibroDeBilletera libro;
     private final QrRepositorio cuentas;
     private final AutorizacionDePago autorizacion;
+    private final TransferenciaRepositorio hechas = new TransferenciaRepositorio();
 
     public TransferenciaConfirmada(
             Datos datos,
@@ -55,6 +57,25 @@ public class TransferenciaConfirmada {
                 transaccion.execute(t -> datos.conContexto(ctx, dsl -> cuentas.numeroDeCuenta(dsl, cuentaDestino)
                         .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(12, 2), "Ese destino no existe."))));
         return new Destino(DestinoDeConfirmacion.deTransferencia(cuentaDestino), QrInterno.enmascarar(numero));
+    }
+
+    /** La cuenta que recibio la transferencia que esta persona hizo con esa clave. La de otra persona no se ve. */
+    public Optional<UUID> destinoDeLaHecha(String clave, ContextoSesion ctx) {
+        return transaccion.execute(t -> datos.conContexto(ctx, dsl -> buscarHecha(dsl, clave, ctx)));
+    }
+
+    /** Lo mismo, esperando a la que se este haciendo ahora con esa clave: antes de contestar un rechazo que la app da por final. */
+    public Optional<UUID> destinoDeLaQueTermina(String clave, ContextoSesion ctx) {
+        return transaccion.execute(t -> datos.conContexto(ctx, dsl -> {
+            libro.bloquearIdempotencia(dsl, Optional.of(ctx.usuarioId()), ORIGEN, clave);
+            return buscarHecha(dsl, clave, ctx);
+        }));
+    }
+
+    private Optional<UUID> buscarHecha(DSLContext dsl, String clave, ContextoSesion ctx) {
+        return libro.porClaveIdempotencia(dsl, ctx.usuarioId(), ORIGEN, clave)
+                .flatMap(hecha -> hechas.porTransaccion(dsl, hecha))
+                .map(TransferenciaRepositorio.Transferencia::destinoId);
     }
 
     public SalidaTransferencia ejecutar(EntradaTransferencia entrada, Optional<String> evidencia, ContextoSesion ctx) {

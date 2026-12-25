@@ -53,7 +53,7 @@ public class Consultas {
 
     @Transactional(readOnly = true)
     public Optional<UUID> usuarioDelAlias(String alias, ContextoSesion ctx) {
-        var usuarios = buscar(Optional.of(alias), Optional.empty(), true, ctx);
+        var usuarios = porNombre(alias, true, ctx);
         return usuarios.size() == 1 ? Optional.of(usuarios.getFirst().usuarioId()) : Optional.empty();
     }
 
@@ -63,7 +63,7 @@ public class Consultas {
      */
     @Transactional(readOnly = true)
     public Optional<UUID> usuarioDelAliasOError(String alias, ContextoSesion ctx) {
-        var usuarios = buscar(Optional.of(alias), Optional.empty(), true, ctx);
+        var usuarios = porNombre(alias, true, ctx);
         if (usuarios.size() > 1) {
             throw new bo.aportaya.plataforma.dominio.ErrorDeNegocio(
                     bo.aportaya.plataforma.dominio.CodigoError.de(12, 20),
@@ -72,12 +72,21 @@ public class Consultas {
         return usuarios.stream().findFirst().map(bo.aportaya.grupos.dominio.Companero::usuarioId);
     }
 
-    private java.util.List<bo.aportaya.grupos.dominio.Companero> buscar(
-            Optional<String> alias, Optional<UUID> participante, boolean conmigo, ContextoSesion ctx) {
-        UUID[] queVe = datos.conContexto(ctx, dsl -> companeros.participacionesQueVe(dsl, ctx.usuarioId(), conmigo));
-        ContextoSesion interno =
-                ContextoSesion.deSistema(ctx.usuarioId(), new Traza(ctx.traza().id()));
-        return datos.conContexto(interno, dsl -> companeros.companeros(dsl, queVe, alias, participante));
+    private java.util.List<bo.aportaya.grupos.dominio.Companero> porNombre(
+            String nombre, boolean conmigo, ContextoSesion ctx) {
+        UUID[] queVe = datos.conContexto(ctx, companeros::participacionesQueVe);
+        var encontrados = datos.conContexto(
+                sistema(ctx), dsl -> companeros.conEseNombre(dsl, queVe, nombre, ctx.usuarioId(), conmigo));
+        // Una sola persona, pero que hoy no puede recibir: no hay destino.
+        return encontrados.size() == 1 && !encontrados.getFirst().recibe()
+                ? java.util.List.of()
+                : encontrados.stream()
+                        .map(CompaneroRepositorio.Encontrado::companero)
+                        .toList();
+    }
+
+    private static ContextoSesion sistema(ContextoSesion ctx) {
+        return ContextoSesion.deSistema(ctx.usuarioId(), new Traza(ctx.traza().id()));
     }
 
     @Transactional(readOnly = true)
