@@ -55,7 +55,8 @@ void main() {
     );
     final desde = DateTime(2026, 12, 26, 9, 5);
     expect(texto('AP-CU01-15', desde), contains('desde el 26/12 a las 09:05'));
-    expect(texto('AP-CU01-15', desde), contains('otra'));
+    expect(texto('AP-CU01-15', desde), contains('compartida'));
+    expect(texto('AP-CU01-15', desde), contains('otra conexión'));
     expect(texto('AP-CU01-16', desde), contains('desde el 26/12 a las 09:05'));
     expect(texto('AP-CU01-16', null), contains('en unas horas'));
     expect(desdeDelDetalle({'desde': 'no es una fecha'}), isNull);

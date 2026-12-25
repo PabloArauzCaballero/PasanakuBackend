@@ -80,5 +80,8 @@ class RepartoDeLaCasillaContratoTest {
                     .as(variable)
                     .isEqualTo(porOmision(configuracionDe(variable), variable));
         }
+        String porRed = "IDENTIDAD_CORREO_ALTA_POR_RED";
+        assertThat(parametros.get("correo_identidad_alta_por_red"))
+                .isEqualTo(porOmision(configuracionDe(porRed), porRed));
     }
 }

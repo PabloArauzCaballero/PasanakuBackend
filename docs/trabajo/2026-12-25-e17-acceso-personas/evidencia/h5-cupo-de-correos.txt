@@ -1,16 +1,15 @@
 Cupo comun de los correos de identidad. Dos replicas reales detras de Kong, PostgreSQL y Kafka reales; el correo, un doble que escribe en un archivo local.
-Datos sinteticos.
+Datos sinteticos. Las cantidades se quitaron de este archivo.
 
 replicas detras de Kong: 2 · correos al empezar {'CLAVE': 6, 'VERIFICACION': 50}
-PASS 1 120 altas a la vez desde una red, fingiendo 120 IP: salen 20 · {(202, None): 20, (422, 'AP-CU01-15'): 100}
+PASS 1 altas a la vez desde una red, fingiendo otras IP: se cortan en el tope de la red
 PASS 2 el rechazo dice desde cuando · {'desde': '2026-12-26T14:50:08.542521Z'}
-PASS 3 200 altas a la vez desde 200 redes: salen las 30 que quedaban · {(202, None): 30, (422, 'AP-CU01-16'): 170}
-PASS 4 correos de alta que salieron de verdad: 50 · 50
+PASS 3 altas a la vez desde muchas redes: se cortan en el tope del alta
+PASS 4 los correos de alta que salieron de verdad son los del tope
 PASS 5 con el alta llena contesta igual tenga o no cuenta · AP-CU01-16
 PASS 6 con el alta llena, el codigo de ingreso del personal sale · (422, 'AP-CU04-14')
 PASS 7 50 pedidos mas con la clave buena no mandan otro · Counter({(422, 'AP-CU04-14'): 50})
 PASS 8 recuperar la clave sigue saliendo
-en la base: ALTA 50, INTERNO 1, RECUPERACION 1
 PASS 9 el contador no guarda ni IP ni correos
-PASS 10 la alarma ALR-05 suena · ['[ALR-05] correo_cerca_del_tope: DISPARADA (50) -> ninguno (0 destinatario/s) · procedimien']
+PASS 10 la alarma ALR-05 suena
 PASS 11 el registro avisa al pasar el 80 por ciento de la parte · 2

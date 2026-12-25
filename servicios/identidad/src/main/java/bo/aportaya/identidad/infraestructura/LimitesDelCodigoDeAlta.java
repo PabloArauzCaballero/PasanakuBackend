@@ -49,8 +49,8 @@ class LimitesDelCodigoDeAlta {
         if (lugar.motivo() == Motivo.RED) {
             throw new ErrorDeNegocio(
                     RED_AL_TOPE,
-                    "Desde esta conexion ya se pidieron muchos codigos. Proba desde otra, o a partir del " + desde
-                            + ".",
+                    "Ahora no podemos mandar el codigo por esta conexion, que pueden compartir muchas personas. Proba a"
+                            + " partir del " + desde + ", o desde otra.",
                     detalle);
         }
         throw new ErrorDeNegocio(

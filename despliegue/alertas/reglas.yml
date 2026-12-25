@@ -22,6 +22,7 @@ parametros:
   correo_identidad_recuperacion: 30
   correo_identidad_ingreso: 40
   correo_identidad_interno: 30
+  correo_identidad_alta_por_red: 20  # altas en 24 h desde una misma red: el mismo valor que IDENTIDAD_CORREO_ALTA_POR_RED
   correo_identidad_aviso: 80         # por ciento de cada parte con que se avisa (orquestadora, 2026-12-25)
 
 reglas:
@@ -115,7 +116,7 @@ reglas:
     descripcion: >-
       En las ultimas 24 horas salieron mas del :correo_aviso por ciento de los :correo_tope correos de
       los avisos, o mas del :correo_identidad_aviso por ciento de una de las partes de identidad (alta,
-      recuperar la clave, ingreso, personal). Las dos cosas salen de la misma casilla. Al llenarse, los
+      recuperar la clave, ingreso, personal) o del tope de altas de una sola red. Las dos cosas salen de la misma casilla. Al llenarse, los
       avisos obligatorios esperan y el alta se frena; si Google corta, tampoco salen los codigos de ingreso.
     severidad: ALTA
     responsable_rol: ADMIN_PLATAFORMA
@@ -134,6 +135,12 @@ reglas:
                              ('INGRESO', :correo_identidad_ingreso), ('INTERNO', :correo_identidad_interno)) t (parte, tope)
                   ON t.parte = u.parte
                WHERE u.correos * 100 >= t.tope * :correo_identidad_aviso)
+           + (SELECT count(*)
+                FROM (SELECT huella_de_red FROM identidad.envio_de_correo
+                       WHERE devuelto_en IS NULL AND reservado_en > now() - interval '24 hours'
+                         AND huella_de_red IS NOT NULL
+                       GROUP BY huella_de_red
+                      HAVING count(*) * 100 >= :correo_identidad_alta_por_red * :correo_identidad_aviso) r)
     evidencia: |
       SELECT aviso, correos FROM (
         SELECT v.tipo AS aviso, count(*) AS correos
@@ -145,7 +152,12 @@ reglas:
         UNION ALL
         SELECT 'identidad ' || parte, count(*) FROM identidad.envio_de_correo
          WHERE devuelto_en IS NULL AND reservado_en > now() - interval '24 hours'
-         GROUP BY parte) t
+         GROUP BY parte
+        UNION ALL
+        SELECT 'identidad ALTA desde la red ' || left(huella_de_red, 8), count(*) FROM identidad.envio_de_correo
+         WHERE devuelto_en IS NULL AND reservado_en > now() - interval '24 hours' AND huella_de_red IS NOT NULL
+         GROUP BY huella_de_red
+        HAVING count(*) * 100 >= :correo_identidad_alta_por_red * :correo_identidad_aviso) t
        ORDER BY correos DESC LIMIT 5
 
 # El outbox existe en cada esquema de servicio (ADR-027). Se arma una vez, por esquema, para que

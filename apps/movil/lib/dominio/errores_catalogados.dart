@@ -43,16 +43,17 @@ DateTime? desdeDelDetalle(Object? detalle) => switch (detalle) {
   _ => null,
 };
 
-/// El tope de códigos del alta: el de la conexión (15) y el de todos (16). No hay
-/// nada que la persona haya hecho mal, y alcanza con esperar o cambiar de conexión.
+/// El tope de códigos del alta: el de la conexión (15) y el de todos (16). Una
+/// conexión de celular la comparten muchas personas: el texto no dice que fue ella.
 String? topeDeCodigosDelAlta(String codigo, DateTime? desde) {
   final cuando = desde == null
       ? 'en unas horas'
       : 'desde el ${_diaYHora(desde.toLocal())}';
   return switch (codigo) {
     'AP-CU01-15' =>
-      'Desde esta conexión ya se pidieron muchos códigos. Probá con otra (por '
-          'ejemplo, tus datos en vez del wifi) o volvé a intentar $cuando.',
+      'Ahora no podemos mandarte el código por esta conexión, que puede ser '
+          'compartida con otras personas. Volvé a intentar $cuando, o probá '
+          'con otra conexión.',
     'AP-CU01-16' =>
       'Por hoy no podemos mandar más códigos. Volvé a intentar $cuando.',
     _ => null,

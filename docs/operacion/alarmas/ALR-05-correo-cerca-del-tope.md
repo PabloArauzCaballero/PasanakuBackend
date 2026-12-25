@@ -10,7 +10,7 @@ casilla hasta 24 horas y **tampoco salen los códigos de ingreso**.
 ## Síntomas
 
 - En las últimas 24 horas los avisos pasaron el `correo_aviso` por ciento de `correo_tope`, o una de las partes de identidad
-  pasó el `correo_identidad_aviso` por ciento de la suya.
+  o una sola red pasó el `correo_identidad_aviso` por ciento de su tope.
 - El registro de `notificaciones` dice `Tope diario de envios: van N de TOPE en 24 horas`. La métrica es
   `aportaya.notificaciones.correo.enviados_24h`.
 - Con el tope lleno, envíos con `codigo_error = 'TOPE_DIARIO_DEL_CORREO'`: están esperando, no se perdieron.
@@ -25,9 +25,11 @@ La evidencia lista los cinco avisos que más correos usaron.
 
 - **Un solo tipo domina y no es normal:** puede ser un aviso repetido por un defecto. Buscar su servicio de origen.
 - **Muchos de seguridad:** puede ser un ataque a las cuentas. Tratarlo como incidente.
-- **`identidad ALTA` arriba:** alguien puede estar pidiendo códigos de más. Cada red tiene su tope y el alta el suyo; los
-  ingresos y las invitaciones siguen saliendo. Mirar cuántas redes distintas hay en `identidad.envio_de_correo`
-  (`huella_de_red`; no se puede volver a la IP).
+- **`identidad ALTA` arriba:** puede haber más personas registrándose, o alguien pidiendo códigos de más. Los ingresos y las
+  invitaciones siguen saliendo.
+- **`identidad ALTA desde la red …`:** muchas altas desde una misma conexión. En Bolivia el celular, una feria o una oficina
+  comparten la misma dirección: antes de pensar en un abuso, mirar si es eso. Si lo es, subir `IDENTIDAD_CORREO_ALTA_POR_RED`.
+  Se guarda una huella de la red; no se puede volver a la IP.
 - **`identidad RECUPERACION` o `INGRESO` arriba:** pueden ser cuentas tomadas. Tratarlo como incidente.
 - **Reparto normal:** hay más personas. El tope quedó chico.
 
