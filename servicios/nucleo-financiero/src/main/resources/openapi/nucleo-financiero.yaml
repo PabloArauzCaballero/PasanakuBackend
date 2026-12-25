@@ -50,11 +50,15 @@
 openapi: 3.1.0
 info:
   title: nucleo-financiero
-  version: 3.1.1
+  version: 3.32.0
   description: >-
     Servicio nucleo-financiero. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
+
+    3.32.0 (2026-12-25) · ADITIVO (condiciones 133 y 188). Tesoreria ve los retiros que esperan (`listarRetirosPendientes`, ahora con
+    `liberacion`) y libera los de negocio acumulados con dos firmas: `proponerLiberacionDeRetiros` y
+    `autorizarLiberacionDeRetiros`. Ninguna es de quien lo pidio ni de alguien con parte en el negocio (AP-CU11-23, 24 y 26).
 
     3.1.1 (2026-12-25) · CORRECCION. `SalidaRetiro.estado` suma EN_PROCESO y REVERSADA: repetir con la misma clave un retiro que
     ya habia avanzado respondia 500, y ahora devuelve su recibo. `BilleteraDeSocio.cuentaBancaria`, prometida desde 1.10.0,
