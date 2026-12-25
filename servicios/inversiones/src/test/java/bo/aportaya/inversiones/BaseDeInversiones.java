@@ -1,5 +1,7 @@
 package bo.aportaya.inversiones;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import bo.aportaya.inversiones.aplicacion.AplicadorDeInstrucciones;
 import bo.aportaya.inversiones.aplicacion.CU120Catalogo;
 import bo.aportaya.inversiones.aplicacion.CU121OrdenarInversion;
@@ -29,7 +31,8 @@ import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Outbox;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
+import java.math.BigDecimal;
 import java.time.DayOfWeek;
 import java.time.Instant;
 import java.util.UUID;
@@ -40,7 +43,6 @@ import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 
 /**
@@ -61,6 +63,7 @@ public abstract class BaseDeInversiones {
     protected static DSLContext dslFixtura;
     protected static Datos datos;
     protected static Transaccionar tx;
+    protected static Transaccionar txDelDueno;
     protected static CatalogoRepositorio catalogo;
     protected static OrdenRepositorio ordenes;
     protected static PosicionRepositorio posiciones;
@@ -96,11 +99,11 @@ public abstract class BaseDeInversiones {
 
     @BeforeEach
     void armar() {
-        var contenedor = BaseDePrueba.contenedor();
-        DataSource fuente = new DriverManagerDataSource(
-                contenedor.getJdbcUrl(), contenedor.getUsername(), contenedor.getPassword());
+        DataSource fuente = ComoElServicio.conRol("svc_inversiones");
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
-        dslFixtura = DSL.using(fuente, SQLDialect.POSTGRES);
+        DataSource dueno = ComoElServicio.dueno();
+        dslFixtura = DSL.using(new TransactionAwareDataSourceProxy(dueno), SQLDialect.POSTGRES);
+        txDelDueno = new Transaccionar(new DataSourceTransactionManager(dueno));
         var gestor = new DataSourceTransactionManager(fuente);
         datos = new Datos(dsl);
         tx = new Transaccionar(gestor);
@@ -133,8 +136,7 @@ public abstract class BaseDeInversiones {
                 aliado,
                 outbox,
                 RELOJ);
-        cu121 = new CU121OrdenarInversion(
-                datos, tx, catalogo, ordenes, instrucciones, libro, cu122, guardia, outbox, RELOJ);
+        cu121 = ordenarCon(true);
         cu123 = new CU123Posiciones(datos, tx, posiciones, catalogo, comprobantes, aliado, RELOJ, 3);
         cu123Devengo = new CU123Devengo(datos, tx, posiciones, catalogo, RELOJ);
         cu126 = new CU126DistribuirIntereses(datos, tx, distribuciones, posiciones, cu123, outbox);
@@ -179,6 +181,22 @@ public abstract class BaseDeInversiones {
                 modelo.sintetico()));
         cu120.sincronizar(ContextoSesion.deSistema(
                 UUID.randomUUID(), new Traza(UUID.randomUUID().toString())));
+    }
+
+    /** CU-121 con el interruptor de inversiones nuevas prendido o apagado. */
+    protected CU121OrdenarInversion ordenarCon(boolean habilitadas) {
+        return new CU121OrdenarInversion(
+                datos,
+                tx,
+                catalogo,
+                ordenes,
+                instrucciones,
+                libro,
+                cu122,
+                new GuardiaDeProduccion(false, "simulado"),
+                new Outbox("inversiones"),
+                RELOJ,
+                habilitadas);
     }
 
     protected ContextoSesion contextoDe(UUID quien) {
@@ -240,8 +258,8 @@ public abstract class BaseDeInversiones {
     /** Devuelve el mensaje con que la BASE rechaza la sentencia, o vacio si la acepto (y la deshace). */
     protected String rechazaLaBase(String sql, Object... parametros) {
         try {
-            tx.en(() -> {
-                dsl.execute(sql, parametros);
+            txDelDueno.en(() -> {
+                dslFixtura.execute(sql, parametros);
                 throw new Deshacer();
             });
             return "";
@@ -258,5 +276,21 @@ public abstract class BaseDeInversiones {
             raiz = raiz.getCause();
         }
         return String.valueOf(raiz.getMessage());
+    }
+
+    /** El rendimiento liquidado que sigue sin acreditarse porque no consta que el aliado lo haya entregado. */
+    protected BigDecimal rendimientoPendiente(UUID rescateId) {
+        var fila = dslFixtura.fetchOne(
+                "select monto, estado, ultimo_error from inversiones.instruccion_libro where tipo = 'RENDIR' and origen_id = ?",
+                rescateId);
+        assertThat(fila.get(1, String.class)).isEqualTo("PENDIENTE");
+        assertThat(fila.get(2, String.class)).isEqualTo("RENDIMIENTO_NO_RECIBIDO");
+        return fila.get(0, BigDecimal.class);
+    }
+
+    protected BigDecimal rendimientoPendienteDe(UUID posicionId) {
+        return rendimientoPendiente(dslFixtura
+                .fetchOne("select id from inversiones.rescate_inversion where posicion_inversion_id = ?", posicionId)
+                .get(0, UUID.class));
     }
 }

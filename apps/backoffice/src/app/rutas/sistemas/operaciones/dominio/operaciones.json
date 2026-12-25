@@ -2107,7 +2107,25 @@
       {
         "codigo": "AP-CU21-03",
         "http": null,
-        "condicion": "SALDO_INSUFICIENTE · lo evalua nucleo-financiero al debitar; aportes",
+        "condicion": "SALDO_INSUFICIENTE · AP-CU21-15 SALDO_NO_VERIFICABLE: no se registro ningun pago",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU21-15",
+        "http": null,
+        "condicion": "SALDO_NO_VERIFICABLE · nucleo-financiero no contesto: no se cobra, se puede reintentar",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU21-13",
+        "http": null,
+        "condicion": "CONFIRMACION_REQUERIDA · RESERVADO para la confirmacion con segundo factor; hoy no se emite",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU21-14",
+        "http": null,
+        "condicion": "CONFIRMACION_INVALIDA · RESERVADO para la confirmacion con segundo factor; hoy no se emite",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -54277,7 +54295,7 @@
     "modulo": "nucleo-financiero",
     "cu": null,
     "proposito": "Acredita al titular un rescate de inversion desde la custodia",
-    "explicacionNegocio": "[CONTRATO · SOLO SERVICIO] Lo pide `inversiones` (DR-INV-05). Acreditar es confirmar que la plata volvio, y eso no lo hace quien la espera (91.3): exige la identidad de servicio `SERVICIO_INVERSIONES`, no la del titular. Mueve el importe de la custodia de inversion a la billetera del titular en una transaccion que cuadra; la custodia no puede quedar en negativo. Idempotente por `Idempotency-Key` y por rescate (R-BIL-24).",
+    "explicacionNegocio": "[CONTRATO · SOLO SERVICIO] Lo pide `inversiones` (DR-INV-05). Acreditar es confirmar que la plata volvio, y eso no lo hace quien la espera (91.3): exige la identidad de servicio `SERVICIO_INVERSIONES`, no la del titular. Mueve el importe de la custodia de inversion a la billetera del titular en una transaccion que cuadra; la custodia no puede quedar en negativo. Idempotente por `Idempotency-Key` y por rescate (R-BIL-24). Acredita solo CAPITAL de la orden que dice `ordenInversionId`, que tiene que ser de esa persona (R-BIL-39): el rendimiento no sale por aca.",
     "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `acreditarRescate`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -54341,6 +54359,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo referenciaId de la operación"
+        },
+        {
+          "nombre": "ordenInversionId",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "La orden de inversion de la que sale el capital (2.3.0). Sin ella, AP-CU12-17."
         }
       ]
     },
@@ -54369,7 +54394,8 @@
         "monto": {},
         "moneda": {}
       },
-      "referenciaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+      "referenciaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "ordenInversionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
     },
     "payloadRespuesta": {
       "transaccionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
@@ -57496,6 +57522,12 @@
         "codigo": "AP-CU12-07",
         "http": null,
         "condicion": "QR_NO_VALIDO · AP-CU12-13 NEGOCIO_NO_HABILITADO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU12-17",
+        "http": null,
+        "condicion": "INVERSION_NO_IDENTIFICADA · AP-CU12-18 EXCEDE_EL_CAPITAL (2.3.0)",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {

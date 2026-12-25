@@ -11,6 +11,7 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.time.Duration;
 import java.util.Optional;
 import java.util.UUID;
@@ -63,7 +64,7 @@ class CU27Test extends BaseDeGarantia {
                         "Vencido y sin pago",
                         null,
                         null),
-                gestor));
+                ComoElServicio.operador(gestor)));
         if (conCobertura) {
             fixturaDeDeudor.cubiertoPorElFondo(expediente.expedienteId(), deuda, gestor.usuarioId(), true);
         }
@@ -82,7 +83,7 @@ class CU27Test extends BaseDeGarantia {
                         "LIMITADO",
                         "Deuda de Bs 800 sin regularizar",
                         Optional.of(Duration.ofDays(180))),
-                c.gestor()));
+                ComoElServicio.operador(c.gestor())));
 
         // HUECO DECLARADO: la tabla se llama `lista_restriccion_interna` y sus niveles
         // son OBSERVACION, LIMITADO y VETADO — no hay un tipo SIN_GRUPOS_NUEVOS ni una
@@ -116,7 +117,7 @@ class CU27Test extends BaseDeGarantia {
         Caso c = caso("800.00", true);
         transaccion.execute(t -> restriccionCU.restringir(
                 new EntradaRestriccion(c.expedienteId(), "LIMITADO", "Deuda sin regularizar", Optional.empty()),
-                c.gestor()));
+                ComoElServicio.operador(c.gestor())));
 
         boolean puedeUnirse = Boolean.TRUE.equals(
                 transaccion.execute(t -> restriccionCU.puede(c.usuario(), "UNIRSE_A_GRUPO", c.gestor())));
@@ -140,10 +141,10 @@ class CU27Test extends BaseDeGarantia {
         Caso c = caso("800.00", true);
         SalidaRestriccion restriccion = transaccion.execute(t -> restriccionCU.restringir(
                 new EntradaRestriccion(c.expedienteId(), "LIMITADO", "Deuda sin regularizar", Optional.empty()),
-                c.gestor()));
+                ComoElServicio.operador(c.gestor())));
 
-        boolean levantada = Boolean.TRUE.equals(transaccion.execute(
-                t -> restriccionCU.levantar(restriccion.restriccionId(), "Deuda pagada en su totalidad", c.gestor())));
+        boolean levantada = Boolean.TRUE.equals(transaccion.execute(t -> restriccionCU.levantar(
+                restriccion.restriccionId(), "Deuda pagada en su totalidad", ComoElServicio.operador(c.gestor()))));
 
         assertThat(levantada).isTrue();
         // El levantamiento SE MOTIVA (R-GAR-05): sin motivo escrito se convierte en un
@@ -168,7 +169,7 @@ class CU27Test extends BaseDeGarantia {
         Caso c = caso("800.00", true);
         SalidaRestriccion restriccion = transaccion.execute(t -> restriccionCU.restringir(
                 new EntradaRestriccion(c.expedienteId(), "VETADO", "Deuda castigada por incobrable", Optional.empty()),
-                c.gestor()));
+                ComoElServicio.operador(c.gestor())));
 
         // Castigar la deuda es una decision contable: la plataforma deja de esperar
         // cobrarla. **No es un perdon**: si levantara la restriccion, castigar seria
@@ -192,9 +193,11 @@ class CU27Test extends BaseDeGarantia {
         Caso c = caso("800.00", true);
 
         SalidaRestriccion a = transaccion.execute(t -> restriccionCU.restringir(
-                new EntradaRestriccion(c.expedienteId(), "LIMITADO", "Deuda", Optional.empty()), c.gestor()));
+                new EntradaRestriccion(c.expedienteId(), "LIMITADO", "Deuda", Optional.empty()),
+                ComoElServicio.operador(c.gestor())));
         SalidaRestriccion b = transaccion.execute(t -> restriccionCU.restringir(
-                new EntradaRestriccion(c.expedienteId(), "VETADO", "Deuda otra vez", Optional.empty()), c.gestor()));
+                new EntradaRestriccion(c.expedienteId(), "VETADO", "Deuda otra vez", Optional.empty()),
+                ComoElServicio.operador(c.gestor())));
 
         assertThat(b.restriccionId()).isEqualTo(a.restriccionId());
         assertThat(b.esNueva()).isFalse();
@@ -212,16 +215,18 @@ class CU27Test extends BaseDeGarantia {
         // es justamente lo que hay que poder auditar.
         Caso c = caso("800.00", true);
         SalidaRestriccion restriccion = transaccion.execute(t -> restriccionCU.restringir(
-                new EntradaRestriccion(c.expedienteId(), "LIMITADO", "Deuda", Optional.empty()), c.gestor()));
+                new EntradaRestriccion(c.expedienteId(), "LIMITADO", "Deuda", Optional.empty()),
+                ComoElServicio.operador(c.gestor())));
 
-        boolean primera = Boolean.TRUE.equals(transaccion.execute(
-                t -> restriccionCU.levantar(restriccion.restriccionId(), "Pago verificado", c.gestor())));
-        boolean segunda = Boolean.TRUE.equals(transaccion.execute(
-                t -> restriccionCU.levantar(restriccion.restriccionId(), "Otro motivo", c.gestor())));
+        boolean primera = Boolean.TRUE.equals(transaccion.execute(t -> restriccionCU.levantar(
+                restriccion.restriccionId(), "Pago verificado", ComoElServicio.operador(c.gestor()))));
+        boolean segunda = Boolean.TRUE.equals(transaccion.execute(t -> restriccionCU.levantar(
+                restriccion.restriccionId(), "Otro motivo", ComoElServicio.operador(c.gestor()))));
 
         assertThat(primera).isTrue();
         assertThat(segunda).isFalse();
-        assertThat(dsl.fetchOne(
+        assertThat(dslFixtura
+                        .fetchOne(
                                 "SELECT motivo_retiro FROM garantia.lista_restriccion_interna WHERE id = ?",
                                 restriccion.restriccionId())
                         .get("motivo_retiro", String.class))
@@ -237,9 +242,10 @@ class CU27Test extends BaseDeGarantia {
         Caso c = caso("847.35", true);
 
         transaccion.execute(t -> restriccionCU.restringir(
-                new EntradaRestriccion(c.expedienteId(), "LIMITADO", "Deuda", Optional.empty()), c.gestor()));
+                new EntradaRestriccion(c.expedienteId(), "LIMITADO", "Deuda", Optional.empty()),
+                ComoElServicio.operador(c.gestor())));
 
-        var fila = dsl.fetchOne(
+        var fila = dslFixtura.fetchOne(
                 """
                 SELECT l.monto_adeudado AS restriccion, d.saldo_actual AS deuda
                   FROM garantia.lista_restriccion_interna l
@@ -272,12 +278,13 @@ class CU27Test extends BaseDeGarantia {
         Caso c = caso("800.00", true);
 
         assertThatThrownBy(() -> transaccion.execute(t -> restriccionCU.restringir(
-                        new EntradaRestriccion(c.expedienteId(), "LIMITADO", "   ", Optional.empty()), c.gestor())))
+                        new EntradaRestriccion(c.expedienteId(), "LIMITADO", "   ", Optional.empty()),
+                        ComoElServicio.operador(c.gestor()))))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("sin motivo escrito");
         assertThatThrownBy(() -> transaccion.execute(t -> restriccionCU.restringir(
                         new EntradaRestriccion(c.expedienteId(), "LIMITADO", "Me restrinjo", Optional.empty()),
-                        c.suyo())))
+                        ComoElServicio.operador(c.suyo()))))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("no puede ser el restringido");
         assertThat(contar(

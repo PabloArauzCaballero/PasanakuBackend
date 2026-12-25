@@ -800,6 +800,96 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_cuenta_obligacion_aliados_moneda
   ON cuenta_billetera (moneda)
   WHERE tipo = 'OBLIGACION_ALIADOS' AND estado <> 'CERRADA';
 
+-- R-BIL-39 · el rescate de una inversion sale del capital de ESA inversion
+--
+-- La custodia es una sola cuenta por moneda (R-BIL-25): su saldo es de todos los que invirtieron. Comparar el rescate
+-- contra ese total deja que la ganancia de una persona, que el aliado todavia no entrego, se pague con el capital de otra.
+-- La orden de inversion es el `origen_id` de la transaccion INVERSION.
+--
+-- Un reverso (CU-14) NO cambia el estado del original: agrega otra transaccion y su fila en `reverso_transaccion`. Por eso se
+-- sigue esa cadena: cada reverso deshace el efecto de lo que reversa, y reversar un reverso lo vuelve a poner. Reversar una
+-- inversion ya rescatada se rechaza (se pagaria dos veces) y reversar un rescate devuelve ese capital a la orden.
+--
+-- El candado consultivo es por orden: rescates y reversos simultaneos se turnan y cada uno ve lo que hizo el otro.
+CREATE OR REPLACE FUNCTION nucleo_financiero.fn_bil_capital_en_custodia(p_orden UUID, p_moneda TEXT) RETURNS NUMERIC AS $$
+  WITH RECURSIVE efecto AS (
+    SELECT t.id, CASE WHEN t.tipo = 'INVERSION' THEN t.monto_total ELSE -t.monto_total END AS monto
+      FROM nucleo_financiero.transaccion_billetera t
+     WHERE t.estado = 'APLICADA' AND t.moneda = p_moneda
+       AND ((t.tipo = 'INVERSION' AND t.origen_id = p_orden)
+         OR (t.tipo = 'RESCATE_INVERSION' AND t.orden_inversion_id = p_orden))
+    UNION ALL
+    SELECT r.transaccion_reverso_id, -e.monto
+      FROM efecto e
+      JOIN nucleo_financiero.reverso_transaccion r ON r.transaccion_original_id = e.id
+     WHERE r.transaccion_reverso_id IS NOT NULL AND r.estado <> 'RECHAZADO'
+  )
+  SELECT COALESCE(SUM(monto), 0) FROM efecto
+$$ LANGUAGE sql SET search_path = pg_catalog, pg_temp;
+
+-- La orden de inversion de una transaccion, aunque sea el reverso (de un reverso...) de una inversion o de un rescate.
+CREATE OR REPLACE FUNCTION nucleo_financiero.fn_bil_orden_de_inversion(p_transaccion UUID) RETURNS UUID AS $$
+  WITH RECURSIVE origen AS (
+    SELECT p_transaccion AS id
+    UNION
+    SELECT r.transaccion_original_id
+      FROM origen o JOIN nucleo_financiero.reverso_transaccion r ON r.transaccion_reverso_id = o.id
+  )
+  SELECT CASE WHEN t.tipo = 'INVERSION' THEN t.origen_id ELSE t.orden_inversion_id END
+    FROM origen o JOIN nucleo_financiero.transaccion_billetera t ON t.id = o.id
+   WHERE t.tipo IN ('INVERSION', 'RESCATE_INVERSION')
+$$ LANGUAGE sql SET search_path = pg_catalog, pg_temp;
+
+CREATE OR REPLACE FUNCTION nucleo_financiero.fn_bil_exigir_capital_propio(p_orden UUID, p_moneda TEXT) RETURNS void AS $$
+DECLARE
+  v_queda NUMERIC;
+BEGIN
+  PERFORM pg_advisory_xact_lock(hashtextextended('orden_inversion:' || p_orden::text, 0));
+  v_queda := nucleo_financiero.fn_bil_capital_en_custodia(p_orden, p_moneda);
+  IF v_queda < 0 THEN
+    RAISE EXCEPTION 'R-BIL-39: la orden de inversion % devolveria % mas que su capital', p_orden, -v_queda;
+  END IF;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+
+CREATE OR REPLACE FUNCTION nucleo_financiero.fn_bil_rescate_dentro_del_capital() RETURNS trigger AS $$
+DECLARE
+  v_orden UUID;
+BEGIN
+  v_orden := CASE WHEN NEW.tipo = 'INVERSION' THEN NEW.origen_id ELSE NEW.orden_inversion_id END;
+  IF v_orden IS NULL THEN
+    -- Los rescates anteriores a esta regla no dicen su orden: se pueden reversar, no crear.
+    IF TG_OP = 'INSERT' THEN
+      RAISE EXCEPTION 'R-BIL-39: el rescate % no dice de que orden de inversion sale', NEW.id;
+    END IF;
+    RETURN NULL;
+  END IF;
+  PERFORM nucleo_financiero.fn_bil_exigir_capital_propio(v_orden, NEW.moneda);
+  RETURN NULL;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+
+DROP TRIGGER IF EXISTS tg_transaccion_rescate_dentro_del_capital ON transaccion_billetera;
+CREATE TRIGGER tg_transaccion_rescate_dentro_del_capital
+  AFTER INSERT OR UPDATE OF estado ON transaccion_billetera
+  FOR EACH ROW WHEN (NEW.tipo IN ('INVERSION', 'RESCATE_INVERSION'))
+  EXECUTE FUNCTION nucleo_financiero.fn_bil_rescate_dentro_del_capital();
+
+CREATE OR REPLACE FUNCTION nucleo_financiero.fn_bil_reverso_dentro_del_capital() RETURNS trigger AS $$
+DECLARE
+  v_orden UUID;
+BEGIN
+  v_orden := nucleo_financiero.fn_bil_orden_de_inversion(NEW.transaccion_original_id);
+  IF v_orden IS NOT NULL THEN
+    PERFORM nucleo_financiero.fn_bil_exigir_capital_propio(v_orden, t.moneda)
+       FROM nucleo_financiero.transaccion_billetera t WHERE t.id = NEW.transaccion_original_id;
+  END IF;
+  RETURN NULL;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+
+DROP TRIGGER IF EXISTS tg_reverso_dentro_del_capital ON reverso_transaccion;
+CREATE TRIGGER tg_reverso_dentro_del_capital
+  AFTER INSERT OR UPDATE OF transaccion_reverso_id, estado ON reverso_transaccion
+  FOR EACH ROW EXECUTE FUNCTION nucleo_financiero.fn_bil_reverso_dentro_del_capital();
+
 -- R-BIL-26 · una retencion de inversion o de compra nombra lo que la motiva
 ALTER TABLE retencion_saldo DROP CONSTRAINT IF EXISTS ck_retencion_referencia_motivo;
 ALTER TABLE retencion_saldo
@@ -2259,10 +2349,21 @@ DECLARE
   -- factor, sus tokens y sus aceptaciones. Con `cond_escritura := cond` (regimen anterior) un participante podia
   -- `UPDATE verificacion_kyc SET estado='APROBADA'` sobre la suya y ponerse un rol: la escritura es del sistema y de los
   -- privilegiados, como la de `organizador`.
+  --
+  -- ADR-093 (inversiones): la persona LEE sus ordenes, posiciones, rescates, comprobantes, intereses y el
+  -- estado en el libro de cada movimiento (su reporte fiscal). Sin esto ninguna podia ver ni ordenar una inversion. No los escribe: fabricarse una posicion o darla por
+  -- liquidada es cosa del servicio como sistema, despues de validar la propiedad.
   lectura_por_titular TEXT[] := ARRAY['organizador','participante','movimiento_billetera','solicitud_ingreso',
                                       'snapshot_reputacion','registro_incumplimiento',
                                       'asignacion_rol','verificacion_kyc','reputacion_usuario','perfil_financiero',
-                                      'factor_mfa','token_verificacion','aceptacion_contrato'];
+                                      'factor_mfa','token_verificacion','aceptacion_contrato',
+                                      'orden_inversion','posicion_inversion','rescate_inversion',
+                                      'comprobante_inversion','distribucion_interes','instruccion_libro',
+                                      -- E3 (F3/F4): quien compra LEE sus compras y quien representa a un negocio LEE
+                                      -- su vinculo. Caian en «denegar por omision» tambien para el titular: con
+                                      -- svc_publicidad nadie podia comprar y el portal no veia ningun negocio. Escribir
+                                      -- sigue siendo del sistema, despues de que el caso de uso autorizo.
+                                      'compra_a_aliado','representante_socio_comercial'];
   cond TEXT;
   cond_escritura TEXT;
 BEGIN
@@ -2300,6 +2401,9 @@ BEGIN
            || 'SELECT 1 FROM identidad.alcance_invitacion a JOIN identidad.usuario u '
            || 'ON u.telefono_e164=a.telefono_destino WHERE a.token_id=token_verificacion.id '
            || 'AND u.id=fn_seg_usuario_actual()))';
+    ELSIF r.esq = 'publicidad' AND r.t = 'compra_a_aliado' THEN
+      -- El titular es quien compro, no la billetera: el duenio de una cuenta se resolveria leyendo nucleo_financiero.
+      cond := 'comprada_por = fn_seg_usuario_actual() OR fn_seg_rol_privilegiado() OR fn_seg_es_sistema()';
     ELSIF NOT (r.t = ANY (visibles_por_titular) OR r.t = ANY (lectura_por_titular)) THEN
       cond := 'fn_seg_rol_privilegiado() OR fn_seg_es_sistema()';  -- denegar por omisión
     ELSIF r.por_usuario THEN
@@ -2475,6 +2579,13 @@ BEGIN
       'USING (fn_seg_rol_privilegiado()) WITH CHECK (fn_seg_rol_privilegiado())',
       nombre, rel);
   END LOOP;
+  -- ADR-093 · el detector de operaciones inusuales corre como sistema (consumidor de Kafka) y LEE las reglas activas. Con
+  -- sólo la política reservada leía cero reglas: no levantaba ninguna alerta y daba el evento por procesado. Sólo SELECT:
+  -- crear o calibrar una regla sigue siendo de cumplimiento.
+  DROP POLICY IF EXISTS pol_regla_monitoreo_lft_sistema ON regla_monitoreo_lft;
+  CREATE POLICY pol_regla_monitoreo_lft_sistema ON regla_monitoreo_lft
+    FOR SELECT TO rol_aplicacion
+    USING (fn_seg_es_sistema());
   -- B-34 (EJEC10, 2026-12-02) · la regla 90.2.7 exige rastro de TODA lectura de
   -- datos financieros, también la de la propia persona (su cobro). Con sólo la
   -- política reservada, el rastro de una lectura propia no se podía escribir y la
@@ -2583,16 +2694,21 @@ ALTER TABLE incidente_seguridad
   );
 
 -- R-SEG-06 · no anonimizar antes de tiempo
+-- SECURITY DEFINER: la retención vive en `cumplimiento.expediente_cliente` y quien dispara el trigger es `svc_auditoria`, que no lee
+-- esa tabla por diseño (invariante 11). Sin esto toda supresión de datos fallaba con 42501 (ADR-093). Solo contesta si la
+-- retención legal sigue vigente: no devuelve la fila.
 CREATE OR REPLACE FUNCTION fn_seg_validar_anonimizacion() RETURNS trigger AS $$
 DECLARE v_retencion DATE;
 BEGIN
-  SELECT retencion_hasta INTO v_retencion
-    FROM expediente_cliente WHERE usuario_id = NEW.usuario_id;
-  IF NEW.estrategia = 'BORRADO_FISICO' AND v_retencion > current_date THEN
+  SELECT max(retencion_hasta) INTO v_retencion
+    FROM cumplimiento.expediente_cliente WHERE usuario_id = NEW.usuario_id;
+  -- Decia 'BORRADO_FISICO', un valor que la tabla no admite: la regla no frenaba nada. Si 'BORRADO_PARCIAL' tambien debe
+  -- frenarse es decision de cumplimiento (pendiente): borra solo lo que el catalogo de retencion ya libero.
+  IF NEW.estrategia = 'BORRADO_TOTAL' AND v_retencion > current_date THEN
     RAISE EXCEPTION 'R-SEG-06: retención legal vigente hasta %; use seudonimización', v_retencion;
   END IF;
   RETURN NEW;
-END $$ LANGUAGE plpgsql;
+END $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
 
 DROP TRIGGER IF EXISTS tg_anonimizacion_retencion ON proceso_anonimizacion;
 CREATE TRIGGER tg_anonimizacion_retencion
@@ -3673,6 +3789,19 @@ BEGIN
       ADD CONSTRAINT ck_abono_recuperacion_clave CHECK (clave_idempotencia IS NOT NULL) NOT VALID;
   END IF;
 END $$;
+
+-- R-GAR-19 · el reverso que llegó antes que su recargo. Solo lo escribe y lo lee el sistema (el consumidor de eventos): ni
+-- una persona ni el backoffice tienen nada que hacer acá. Append-only: ver scripts/modelo.py.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_reverso_sin_recargo_original
+  ON reverso_sin_recargo (transaccion_original_id);
+ALTER TABLE reverso_sin_recargo ENABLE ROW LEVEL SECURITY;
+ALTER TABLE reverso_sin_recargo FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS pol_reverso_sin_recargo_lectura ON reverso_sin_recargo;
+CREATE POLICY pol_reverso_sin_recargo_lectura ON reverso_sin_recargo
+  FOR SELECT TO rol_aplicacion USING (fn_seg_es_sistema());
+DROP POLICY IF EXISTS pol_reverso_sin_recargo_alta ON reverso_sin_recargo;
+CREATE POLICY pol_reverso_sin_recargo_alta ON reverso_sin_recargo
+  FOR INSERT TO rol_aplicacion WITH CHECK (fn_seg_es_sistema());
 
 -- R-GAR-16 · el descargo y su expediente (REV1-R3-03, regla 91.4). Las tres tablas hijas del expediente no tenían RLS:
 -- con svc_garantia y el contexto del imputado se podía `UPDATE descargo_participante SET estado = 'ACEPTADO'` (se

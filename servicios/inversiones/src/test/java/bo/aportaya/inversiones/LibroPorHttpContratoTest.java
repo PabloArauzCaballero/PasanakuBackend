@@ -3,6 +3,7 @@ package bo.aportaya.inversiones;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import bo.aportaya.inversiones.dominio.puertos.LibroDelTitular;
 import bo.aportaya.inversiones.dominio.puertos.LibroDelTitular.LibroNoDisponible;
 import bo.aportaya.inversiones.dominio.puertos.LibroDelTitular.SaldoInsuficiente;
 import java.nio.charset.StandardCharsets;
@@ -84,7 +85,8 @@ class LibroPorHttpContratoTest extends BaseDelLibroHttp {
         conCredencial.liberar(retencion, "LIBERAR:x");
         assertThat(conCredencial.debitarInversion(retencion, bob("1000.00"), "DEBITAR:x"))
                 .isEqualTo(transaccion);
-        assertThat(conCredencial.acreditarRescate(UUID.randomUUID(), bob("407.20"), "ACREDITAR:x", UUID.randomUUID()))
+        assertThat(conCredencial.acreditarRescate(
+                        UUID.randomUUID(), bob("407.20"), "ACREDITAR:x", UUID.randomUUID(), UUID.randomUUID()))
                 .isEqualTo(transaccion);
 
         assertThat(recibidas)
@@ -104,6 +106,15 @@ class LibroPorHttpContratoTest extends BaseDelLibroHttp {
         responder(422, "{\"codigo\":\"AP-CU13-01\",\"mensaje\":\"x\",\"trazaId\":\"t\"}");
         assertThatThrownBy(() -> libro.retener(UUID.randomUUID(), bob("1.00"), "k", UUID.randomUUID()))
                 .isInstanceOf(SaldoInsuficiente.class);
+
+        // Pedir mas que el capital propio es una respuesta sana del libro: se reconoce y no abre el circuito.
+        responder(422, "{\"codigo\":\"AP-CU12-18\",\"mensaje\":\"x\",\"trazaId\":\"t\"}");
+        var firmado = conCredencial(CREDENCIAL);
+        for (int n = 0; n < 25; n++) {
+            assertThatThrownBy(() -> firmado.acreditarRescate(
+                            UUID.randomUUID(), bob("1.00"), "k", UUID.randomUUID(), UUID.randomUUID()))
+                    .isInstanceOf(LibroDelTitular.SobreElCapital.class);
+        }
 
         responder(422, "{\"codigo\":\"AP-CU13-03\",\"mensaje\":\"ya ejecutada\",\"trazaId\":\"t\"}");
         assertThatThrownBy(() -> libro.liberar(UUID.randomUUID(), "k")).isInstanceOf(LibroNoDisponible.class);

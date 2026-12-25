@@ -69,7 +69,7 @@ class CU21RecargosDiariosTest extends BaseDeAportes {
     void unaCuotaCubiertaPorElFondoNoRecibeElRecargoDeAportes() {
         var obligacion = fixtura.obligacion(fixtura.usuario(), "500.00", -10);
         fixtura.politicaDeMora(obligacion.grupoId(), 0, "PORCENTUAL", "3.00", "100.00");
-        dsl.execute(
+        dslFixtura.execute(
                 "UPDATE aportes.obligacion_aporte SET estado = 'CUBIERTO_POR_GARANTIA', monto_cubierto_garantia = monto_esperado WHERE id = ?",
                 obligacion.id());
 
@@ -89,10 +89,10 @@ class CU21RecargosDiariosTest extends BaseDeAportes {
         assertThat(recargosDe(obligacion.id())).isEqualTo(1);
 
         // Limite: exactamente la cuota entra; un centavo mas, no.
-        dsl.execute(
+        dslFixtura.execute(
                 "UPDATE aportes.obligacion_aporte SET monto_esperado = 500.00 WHERE tipo = 'RECARGO_MORA' AND obligacion_origen_id = ?",
                 obligacion.id());
-        org.assertj.core.api.Assertions.assertThatThrownBy(() -> dsl.execute(
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> dslFixtura.execute(
                         "UPDATE aportes.obligacion_aporte SET monto_esperado = 500.01 WHERE tipo = 'RECARGO_MORA' AND obligacion_origen_id = ?",
                         obligacion.id()))
                 .hasMessageContaining("R-GRP-22");
