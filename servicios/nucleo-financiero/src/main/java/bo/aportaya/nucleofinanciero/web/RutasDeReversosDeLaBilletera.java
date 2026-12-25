@@ -60,7 +60,7 @@ abstract class RutasDeReversosDeLaBilletera extends RutasDeConsumoDeLimitesDeLaB
         cuatroOjos.actor();
         var ctx = sesionDelReverso.actual();
         // R-BIL-46: a publicidad y a grupos se les pregunta antes de abrir la transaccion.
-        var ajenos = interes.ajenosAlReverso(cuerpo.getTransaccionOriginalId(), Set.of(ctx.usuarioId()), ctx);
+        var ajenos = interes.antesDePedir(cuerpo.getTransaccionOriginalId(), ctx);
         var salida = cu14.solicitar(
                 new CU14ReversarTransaccion.EntradaReverso(
                         idempotencyKey.toString(),

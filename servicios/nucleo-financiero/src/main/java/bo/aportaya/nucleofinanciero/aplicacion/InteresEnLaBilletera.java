@@ -28,6 +28,7 @@ public class InteresEnLaBilletera {
 
     private final CU14ReversarTransaccion cu14;
     private final CU14RechazarReverso solicitudes;
+    private final ReversaDirecta directa;
     private final CU17BloquearPorAutoridad cu17;
     private final RepresentacionDeSocios representacion;
     private final PertenenciaAGrupos pertenencia;
@@ -35,11 +36,13 @@ public class InteresEnLaBilletera {
     public InteresEnLaBilletera(
             CU14ReversarTransaccion cu14,
             CU14RechazarReverso solicitudes,
+            ReversaDirecta directa,
             CU17BloquearPorAutoridad cu17,
             RepresentacionDeSocios representacion,
             PertenenciaAGrupos pertenencia) {
         this.cu14 = cu14;
         this.solicitudes = solicitudes;
+        this.directa = directa;
         this.cu17 = cu17;
         this.representacion = representacion;
         this.pertenencia = pertenencia;
@@ -50,12 +53,19 @@ public class InteresEnLaBilletera {
         return comprobar(cu14.porComprobar(transaccionId, ctx), personas, SinInteres.EN_EL_REVERSO);
     }
 
+    /** Antes de pedir: que esa transaccion se reverse a mano, y que quien la pide no tenga parte. */
+    public Ajenos antesDePedir(UUID transaccionId, ContextoSesion ctx) {
+        directa.exigirPermitida(transaccionId, ctx);
+        return ajenosAlReverso(transaccionId, Set.of(ctx.usuarioId()), ctx);
+    }
+
     /**
      * Antes de autorizar. Primero quien autoriza: alguien con parte no hace caducar la solicitud de otro. Despues quien la
      * pidio: si tiene parte, la solicitud caduca en su propia transaccion y hay que pedirla de nuevo (AP-CU14-10). Si no se
      * puede saber, no caduca nada: AP-CU14-09, y se reintenta.
      */
     public Ajenos antesDeAutorizar(UUID solicitudId, UUID transaccionId, UUID solicitante, ContextoSesion ctx) {
+        directa.exigirPermitida(transaccionId, ctx);
         if (solicitudes.esTitular(transaccionId, ctx.usuarioId(), ctx)) {
             throw SinInteres.EN_EL_REVERSO.loTiene();
         }

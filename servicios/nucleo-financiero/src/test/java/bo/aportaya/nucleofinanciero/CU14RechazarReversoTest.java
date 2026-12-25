@@ -18,6 +18,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
  * CU-14 · una solicitud de reverso que no se va a autorizar se rechaza y libera la transaccion (R-BIL-27, R-BIL-46). Por HTTP,
  * con el rol REAL del servicio; {@code publicidad} es un doble declarado por HTTP (regla 65).
  */
+@org.springframework.test.context.TestPropertySource(properties = "aportaya.reversos.pago-con-qr.habilitado=true")
 class CU14RechazarReversoTest extends BaseDeNegocioPorQr {
 
     private static final String MOTIVO = "Se cobro dos veces la misma venta en el mostrador del local.";

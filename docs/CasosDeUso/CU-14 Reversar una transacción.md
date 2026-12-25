@@ -66,6 +66,7 @@ normas: [Ley 393 (conservación e integridad), ASFI riesgo operativo]
 | 2g | No se puede comprobar si el negocio o el grupo de la transacción es suyo | `AP-CU14-09`; nada se mueve |
 | 2h | La solicitud no se va a autorizar | La rechaza quien la pidió, u otra persona con el permiso y sin parte, con su motivo: queda `RECHAZADA` con quién, cuándo y por qué, no mueve saldo y se puede pedir de nuevo |
 | 2i | Al autorizarla, quien la pidió tiene parte (o pasó a tenerla) | `AP-CU14-10`: la solicitud queda `CADUCADA`, nada se mueve y otra persona la pide de nuevo |
+| 2j | Se pide o se autoriza a mano la reversa de una compra entregada o de un pago con QR | `AP-CU14-11` o `AP-CU14-12`; nada se mueve. Una solicitud pendiente de esas se puede rechazar |
 | 1a | Se intenta reversar dos veces | Rechazo por unicidad (`R-BIL-15`) |
 | — | Se reversa un débito de inversión, un rescate o el pago de una compra del mercado | Es el mismo espejo: cada pata vuelve en sentido contrario (la custodia de inversión o el vendedor devuelven lo recibido), la original queda íntegra y, si la contraparte ya gastó, se genera la obligación de restitución. Probado en `CU13InversionTest`, `CU13MercadoTest` y `CU12RescateTest` (casos `compensa`) |
 | — | Contracargo del proveedor | Además del reverso, se abre disputa y se evalúa cargo al usuario según contrato |
@@ -107,6 +108,8 @@ export const ErroresCU14 = {
   BENEFICIARIO_NO_DECIDE: 'AP-CU14-08',
   INTERES_NO_VERIFICABLE: 'AP-CU14-09',
   SOLICITUD_CADUCADA: 'AP-CU14-10',
+  COMPRA_VA_POR_RECLAMO: 'AP-CU14-11',
+  PAGO_CON_QR_SIN_REVERSA: 'AP-CU14-12',
 } as const
 ```
 
@@ -122,6 +125,8 @@ export const ErroresCU14 = {
 | `BENEFICIARIO_NO_DECIDE` | Quien pide o quien autoriza tiene una billetera en la transacción: propia, de su negocio o de un grupo que integra, integró o creó (R-BIL-46) |
 | `INTERES_NO_VERIFICABLE` | `publicidad` o `grupos` no contestó si el negocio o el grupo es de esa persona: no se reversa hasta saberlo |
 | `SOLICITUD_CADUCADA` | Al autorizar se vio que quien la pidió tiene parte: la solicitud se cerró sola y se pide de nuevo |
+| `COMPRA_VA_POR_RECLAMO` | La transacción es el pago de una compra ya entregada: se devuelve con un reclamo de la compra |
+| `PAGO_CON_QR_SIN_REVERSA` | Es un pago con QR: no se reversa a mano mientras `REVERSO_DE_PAGO_CON_QR_HABILITADO` esté apagado |
 
 **Listado de reversos (backoffice carril A · H8).** `GET /contabilidad/reversos` (`listarReversos`,
 `AUDITORIA_LEER`) filtra por `estados` (sin filtro: todos) y pagina por `(solicitadaEn, id)` del más
@@ -235,6 +240,14 @@ Entonces se rechaza con AP-CU14-10, la solicitud queda CADUCADA sin mover saldo 
 Dada una solicitud de reverso pendiente
 Cuando quien la pidió, u otra persona sin parte, la rechaza explicando por qué
 Entonces queda RECHAZADA con quién y por qué, no se mueve saldo y el reverso se puede pedir de nuevo
+
+Dada una compra ya entregada y pagada al aliado
+Cuando alguien pide o autoriza a mano su reversa
+Entonces se rechaza con AP-CU14-11 y no se mueve saldo
+
+Dado un pago con QR
+Cuando alguien pide o autoriza a mano su reversa
+Entonces se rechaza con AP-CU14-12 y no se mueve saldo
 
 Dada una solicitud de reverso pendiente
 Cuando la rechaza quien tiene parte en la transacción

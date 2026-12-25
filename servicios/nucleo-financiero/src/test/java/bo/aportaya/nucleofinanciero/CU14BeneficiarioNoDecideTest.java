@@ -17,6 +17,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
  * negocio, ni un integrante del grupo. Por HTTP, con el rol REAL del servicio; {@code publicidad} y {@code grupos} son dobles
  * declarados por HTTP (regla 65) en sus tres niveles: es, no es, no contesta.
  */
+@org.springframework.test.context.TestPropertySource(properties = "aportaya.reversos.pago-con-qr.habilitado=true")
 class CU14BeneficiarioNoDecideTest extends BaseDeNegocioPorQr {
 
     private static final String MOTIVO = "Se cobro dos veces la misma venta en el mostrador del local.";
