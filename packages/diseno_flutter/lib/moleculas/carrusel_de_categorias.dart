@@ -4,6 +4,7 @@ import '../atomos/hundido_al_tocar.dart';
 import '../atomos/icono_de_categoria.dart';
 import '../atomos/iconos_de_marca.dart';
 import '../atomos/movimiento.dart';
+import '../atomos/tinte.dart';
 import '../tokens/tokens.dart';
 
 /// Una categoría del carrusel: el código que se manda al servidor, el nombre que se lee y
@@ -98,6 +99,7 @@ class _BotonDeCategoria extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Tokens.of(context);
     final cambio = duracion(context, Movimiento.cambioDeEstado);
+    final tono = tinteDeCategoria(categoria.codigo).coloresDe(t);
     const lado = CarruselDeCategorias.ladoDelIcono;
     return HundidoAlTocar(
       child: Semantics(
@@ -123,7 +125,7 @@ class _BotonDeCategoria extends StatelessWidget {
                       curve: Movimiento.llega,
                       padding: const EdgeInsets.all(Espacio.s2),
                       decoration: BoxDecoration(
-                        color: elegida ? t.brandBg : t.surface,
+                        color: tono.$1,
                         borderRadius: BorderRadius.circular(Radios.lg),
                         border: Border.all(
                           color: elegida ? t.verdeSolido : t.fieldBorder,
@@ -149,7 +151,7 @@ class _BotonDeCategoria extends StatelessWidget {
                               height: lado,
                               child: Icon(
                                 iconoDeCategoria(categoria.codigo),
-                                color: t.brandTexto,
+                                color: tono.$2,
                                 size: Espacio.s6,
                               ),
                             ),

@@ -3,9 +3,10 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 
 import '../tokens/tokens.dart';
+import 'tinte.dart';
 
 /// Lo que se ve donde iría una foto que no hay o no se pudo bajar: el ícono de lo que es, en
-/// un disco sobre el tono de marca, con contorno. Llena el lugar que le dan (no empuja nada) y
+/// un disco sobre su tono suave, con contorno. Llena el lugar que le dan (no empuja nada) y
 /// no se hace pasar por una foto.
 ///
 /// Es adorno para el lector de pantalla: quien lo usa ya dice qué producto es.
@@ -14,21 +15,24 @@ class RespaldoDeFoto extends StatelessWidget {
     super.key,
     required this.icono,
     this.radio = Radios.md,
+    this.tinte = Tinte.marca,
   });
 
   final IconData icono;
   final double radio;
+  final Tinte tinte;
 
   @override
   Widget build(BuildContext context) {
     final t = Tokens.of(context);
+    final (fondo, tinta) = tinte.coloresDe(t);
     return ExcludeSemantics(
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: t.brandBg,
+          color: fondo,
           borderRadius: BorderRadius.circular(radio),
           border: Border.all(
-            color: t.brandTexto.withValues(alpha: 0.35),
+            color: tinta.withValues(alpha: 0.35),
             width: Borde.fino,
           ),
         ),
@@ -44,7 +48,7 @@ class RespaldoDeFoto extends StatelessWidget {
                   color: t.surface,
                   shape: BoxShape.circle,
                 ),
-                child: Icon(icono, size: disco / 2, color: t.brandTexto),
+                child: Icon(icono, size: disco / 2, color: tinta),
               ),
             );
           },

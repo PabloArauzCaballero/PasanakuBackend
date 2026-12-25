@@ -123,7 +123,7 @@ void main() {
     'correcto: a la cuenta guardada, viendo antes cuánto llega y citando esa cotización',
     (tester) async {
       final cuerpos = await montar(tester, cuentaDeCobroJson);
-      expect(find.text('Banco de prueba · •••• 4321'), findsOneWidget);
+      expect(find.text('Banco de prueba · ••••\u00A04321'), findsOneWidget);
       expect(find.text('Cambiar'), findsOneWidget);
       soloElMonto();
       await teclearMonto(tester, '50');
@@ -249,7 +249,7 @@ void main() {
       await asentar(tester);
       await tester.tap(find.text('guardar y volver'));
       await asentar(tester);
-      expect(find.text('Banco de prueba · •••• 4321'), findsOneWidget);
+      expect(find.text('Banco de prueba · ••••\u00A04321'), findsOneWidget);
       expect(find.text('50'), findsOneWidget);
       expect(apagado(tester, 'Ver cuánto recibís'), isFalse);
     },

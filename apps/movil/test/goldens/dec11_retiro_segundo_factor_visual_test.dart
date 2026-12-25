@@ -101,7 +101,7 @@ void main() {
             switch (estado) {
               case _Estado.formulario:
                 expect(
-                  find.text('Banco de prueba · •••• 4321'),
+                  find.text('Banco de prueba · ••••\u00A04321'),
                   findsOneWidget,
                 );
                 expect(find.byType(CampoOTP), findsNothing);

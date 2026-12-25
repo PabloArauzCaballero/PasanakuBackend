@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../tokens/tokens.dart';
 import 'contorno_de_control.dart';
+import 'tinte.dart';
 import 'tono.dart';
 
 /// Grosor del anillo de estado y del borde que separa avatares apilados (no hay token propio).
@@ -18,6 +19,7 @@ class Avatar extends StatelessWidget {
     this.imagen,
     this.estado,
     this.descripcionDeEstado,
+    this.tinte,
   }) : assert(
          estado == null || descripcionDeEstado != null,
          'Un anillo de estado exige su descripción en palabras.',
@@ -33,6 +35,10 @@ class Avatar extends StatelessWidget {
   /// Qué significa el anillo, dicho con palabras («Al día»).
   final String? descripcionDeEstado;
 
+  /// El tono de las iniciales de un **negocio**, para reconocerlo de un vistazo. Una persona no
+  /// lleva: su avatar es neutro, porque ahí el color dice su estado.
+  final Tinte? tinte;
+
   String get _iniciales {
     final partes = nombre
         .trim()
@@ -47,14 +53,15 @@ class Avatar extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Tokens.of(context);
     final anillo = estado;
+    final (fondo, tinta) = tinte?.coloresDe(t) ?? (t.surface2, t.text);
     final grosor = anillo == null ? 0.0 : _grosorDeAnillo;
     // El anillo se dibuja hacia adentro: el avatar mide siempre `tamano`.
     final hueco = anillo == null ? 0.0 : Espacio.s1 / 2;
     final interior = tamano - 2 * (grosor + hueco);
     final circulo = CircleAvatar(
       radius: interior / 2,
-      backgroundColor: t.surface2,
-      foregroundColor: t.text,
+      backgroundColor: fondo,
+      foregroundColor: tinta,
       // UX-M-25: la foto va ADELANTE de las iniciales y no en su lugar. Si no se puede
       // decodificar (bytes vacíos o que no son imagen), quedan las iniciales a la vista
       // en vez de un círculo vacío.
