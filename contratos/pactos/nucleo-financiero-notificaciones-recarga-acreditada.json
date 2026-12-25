@@ -1,0 +1,41 @@
+{
+ "productor": "nucleo-financiero",
+ "consumidor": "notificaciones",
+ "version": 1,
+ "descripcion": "CU-10: la recarga ya esta en el libro. notificaciones avisa RECARGA_ACREDITADA. Productor: CU10RecargarSaldo.acreditar.",
+ "topico": "aportaya.nucleo_financiero.recarga_acreditada",
+ "tipo": "nucleo_financiero.recarga_acreditada",
+ "agregado": "orden_recarga",
+ "cabeceras": [
+  "event_id",
+  "correlation_id",
+  "occurred_at"
+ ],
+ "campos": {
+  "cuentaBilleteraId": "uuid",
+  "usuarioId": "uuid de la persona a la que se avisa (aditivo)",
+  "transaccionId": "uuid: el comprobante",
+  "asientoId": "uuid",
+  "monto": "importe, cadena decimal con dos decimales",
+  "moneda": "ISO-4217 del importe (regla 91.1.2)"
+ },
+ "consumidorExige": [
+  "usuarioId",
+  "transaccionId",
+  "monto",
+  "moneda"
+ ],
+ "ejemplo": {
+  "cuentaBilleteraId": "ea000000-0000-4000-8000-000000000001",
+  "usuarioId": "ea000000-0000-4000-8000-000000000002",
+  "transaccionId": "ea000000-0000-4000-8000-000000000003",
+  "asientoId": "ea000000-0000-4000-8000-000000000004",
+  "monto": "100.00",
+  "moneda": "BOB"
+ },
+ "garantias": [
+  "un aviso por hecho: el mismo evento dos veces no avisa dos veces",
+  "un hecho de mas de la antiguedad maxima queda en la app y, si no es de seguridad, no sale al telefono ni al correo",
+  "sin titular (evento anterior a este pacto) no se avisa a nadie"
+ ]
+}

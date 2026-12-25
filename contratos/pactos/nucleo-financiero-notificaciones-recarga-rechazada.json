@@ -1,0 +1,38 @@
+{
+ "productor": "nucleo-financiero",
+ "consumidor": "notificaciones",
+ "version": 1,
+ "descripcion": "CU-10: la recarga se cerro sin acreditarse. notificaciones avisa RECARGA_NO_CONFIRMADA solo si la cerro el banco. Productor: CU10RechazarRecarga.",
+ "topico": "aportaya.nucleo_financiero.recarga_rechazada",
+ "tipo": "nucleo_financiero.recarga_rechazada",
+ "agregado": "orden_recarga",
+ "cabeceras": [
+  "event_id",
+  "correlation_id",
+  "occurred_at"
+ ],
+ "campos": {
+  "cuentaBilleteraId": "uuid",
+  "usuarioId": "uuid del titular; vacio en la billetera de un negocio (aditivo)",
+  "monto": "importe, cadena decimal con dos decimales (aditivo)",
+  "moneda": "ISO-4217 del importe (regla 91.1.2) (aditivo)",
+  "cerradaPor": "BANCO | TITULAR (aditivo)"
+ },
+ "consumidorExige": [
+  "usuarioId",
+  "monto",
+  "moneda",
+  "cerradaPor"
+ ],
+ "ejemplo": {
+  "cuentaBilleteraId": "ea000000-0000-4000-8000-000000000421",
+  "usuarioId": "ea000000-0000-4000-8000-000000000422",
+  "monto": "100.00",
+  "moneda": "BOB",
+  "cerradaPor": "BANCO"
+ },
+ "garantias": [
+  "un aviso por orden: el mismo evento dos veces no avisa dos veces",
+  "sin persona no se avisa a nadie: no se adivina"
+ ]
+}

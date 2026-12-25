@@ -181,6 +181,23 @@ public class EnvioRepositorio {
                 .execute();
     }
 
+    /** Vuelve a la cola a esperar lugar. No gasta el intento que conto {@link #reclamar}: no se llego a mandar nada. */
+    public void postergar(DSLContext dsl, UUID colaId, UUID envioId, OffsetDateTime hasta, String motivo) {
+        dsl.execute(
+                """
+                UPDATE notificaciones.cola_envio
+                   SET intentos = greatest(intentos - 1, 0), disponible_en = ?::timestamptz, bloqueada_hasta = NULL
+                 WHERE id = ?
+                """,
+                hasta,
+                colaId);
+        dsl.execute(
+                "UPDATE notificaciones.envio_notificacion SET codigo_error = ?, proximo_reintento_en = ?::timestamptz WHERE id = ?",
+                motivo,
+                hasta,
+                envioId);
+    }
+
     public void marcarEnviado(DSLContext dsl, UUID envioId, String idMensajeProveedor, OffsetDateTime momento) {
         dsl.update(DSL.table(DSL.name("notificaciones", "envio_notificacion")))
                 .set(DSL.field("estado", String.class), "ENVIADO")

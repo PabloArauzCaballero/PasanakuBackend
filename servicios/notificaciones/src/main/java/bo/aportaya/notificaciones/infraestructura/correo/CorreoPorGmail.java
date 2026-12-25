@@ -43,7 +43,7 @@ public class CorreoPorGmail {
     /** Stable error codes that CU-83 stores in {@code envio_notificacion.codigo_error} (VARCHAR(40)). */
     static final String CREDENCIAL_RECHAZADA = "CREDENCIAL_RECHAZADA";
 
-    static final String CUOTA_AGOTADA = "CUOTA_AGOTADA";
+    public static final String CUOTA_AGOTADA = "CUOTA_AGOTADA";
     static final String MENSAJE_RECHAZADO = "MENSAJE_RECHAZADO";
     static final String DESTINATARIO_INVALIDO = "DESTINATARIO_INVALIDO";
     static final String PROVEEDOR_NO_DISPONIBLE = "PROVEEDOR_NO_DISPONIBLE";
