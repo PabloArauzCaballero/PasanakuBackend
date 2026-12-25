@@ -72,6 +72,7 @@ public class CU14RevertirAporte {
     public enum Resultado {
         REVERTIDO,
         REEMBOLSO_DESHECHO,
+        REVERSO_DE_UN_REVERSO,
         DUPLICADO,
         YA_REVERTIDO,
         NO_ES_UN_APORTE,
@@ -134,6 +135,10 @@ public class CU14RevertirAporte {
             if (!consumidos.registrar(dsl, e.eventoId(), CONSUMIDOR)) {
                 return sinEfecto(Resultado.DUPLICADO);
             }
+            if (reversas.originalYaAplicada(dsl, porOriginal(e.origenId()), CONSUMIDOR_POR_ORIGINAL)) {
+                // Deshicieron el reverso de una cuota (nucleo ya no lo permite): aca no se sabe volver atras.
+                return noAplicada(dsl, e, Resultado.REVERSO_DE_UN_REVERSO, Optional.empty(), ahora);
+            }
             if (!ORIGEN_APORTE.equals(e.origenTipo())) {
                 // Casi ningun reverso es de un aporte (recargas, retiros, transferencias): pasan sin escribir nada.
                 return sinEfecto(Resultado.NO_ES_UN_APORTE);
@@ -141,6 +146,7 @@ public class CU14RevertirAporte {
             // El candado de la obligacion serializa contra un cobro, un reembolso, una compensacion u otra reversa.
             var obligacion = obligaciones.bloquear(dsl, e.origenId());
             if (obligacion.isEmpty() && reembolsos.reversado(dsl, e.origenId(), e.correlationId())) {
+                consumidos.registrar(dsl, porOriginal(e.transaccionOriginalId()), CONSUMIDOR_POR_ORIGINAL);
                 return sinEfecto(Resultado.REEMBOLSO_DESHECHO);
             }
             if (obligacion.isEmpty()) {

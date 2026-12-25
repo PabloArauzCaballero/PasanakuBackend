@@ -1,0 +1,11 @@
+# 2026-12-25 16:24 UTC, suites completas con PostgreSQL real
+aportes             contractTest 6 · integrationTest 403 · test 132 · testBarrido 4 · webTest 154    = 699, 0 fallos, 0 salteadas
+nucleo-financiero   contractTest 16 · integrationTest 960 · test 175 · testBarrido 4 · webTest 195   = 1350, 0 fallos, 0 salteadas
+verificar_{criterios,boveda,narrativas,matriz_negativa,seguridad,carriles,rol_real}: OK
+
+# Quien llama a CU-14
+$ git grep -ln "/reversos" 175ac9ab8 -- 'servicios/*/src/main' 'packages/*/src' contratos
+servicios/auditoria/src/main/resources/catalogo/catalogo-datos.json
+servicios/auditoria/src/main/resources/catalogo/catalogo-operaciones.json
+servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml
+Ningun servicio lo llama: solo un operador, por HTTP y con dos personas.

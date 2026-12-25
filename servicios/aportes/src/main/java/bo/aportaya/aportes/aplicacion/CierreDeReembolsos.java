@@ -89,15 +89,18 @@ final class CierreDeReembolsos {
         return true;
     }
 
-    /** Reversaron el reembolso mismo: esa plata volvio a la cuota. {@code false} si no hay un reembolso aprobado con ese id. */
+    /**
+     * Reversaron el reembolso mismo: esa plata volvio a la cuota. Si ya estaba cerrado no hay nada que hacer: tambien se reverso el
+     * pago, y ese aviso llego antes. {@code false} si no hay un reembolso con ese id.
+     */
     boolean reversado(DSLContext dsl, UUID reembolsoId, UUID correlacion) {
-        return pagos.verReembolso(dsl, reembolsoId)
-                .filter(r -> {
-                    var pago = pagos.ver(dsl, r.pagoId()).orElseThrow();
-                    var cuota = obligaciones.bloquear(dsl, pago.obligacionId()).orElseThrow();
-                    return deshacer(dsl, cuota, r, "REEMBOLSO_REVERSADO", correlacion);
-                })
-                .isPresent();
+        var reembolso = pagos.verReembolso(dsl, reembolsoId);
+        reembolso.ifPresent(r -> {
+            var pago = pagos.ver(dsl, r.pagoId()).orElseThrow();
+            var cuota = obligaciones.bloquear(dsl, pago.obligacionId()).orElseThrow();
+            deshacer(dsl, cuota, r, "REEMBOLSO_REVERSADO", correlacion);
+        });
+        return reembolso.isPresent();
     }
 
     /** Uno por reembolso, para avisarle a quien lo esperaba que la plata volvio por la reversa. */

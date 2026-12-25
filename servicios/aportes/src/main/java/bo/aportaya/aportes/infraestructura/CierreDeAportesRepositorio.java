@@ -24,6 +24,21 @@ public class CierreDeAportesRepositorio {
                 .get(0, Boolean.class);
     }
 
+    /** Si esa persona aprobo el reembolso y sigue en pie; no, si despues se deshizo (R-BIL-30). */
+    public static boolean sigueAprobadoPor(DSLContext dsl, UUID reembolsoId, UUID usuarioId) {
+        return dsl.fetchOne(
+                        """
+                        SELECT EXISTS (SELECT 1 FROM aportes.historial_estado_reembolso e
+                                        WHERE e.reembolso_id = ? AND e.estado_nuevo = 'EJECUTADO' AND e.ejecutado_por = ?)
+                           AND NOT EXISTS (SELECT 1 FROM aportes.historial_estado_reembolso d
+                                            WHERE d.reembolso_id = ? AND d.estado_anterior = 'EJECUTADO')
+                        """,
+                        reembolsoId,
+                        usuarioId,
+                        reembolsoId)
+                .get(0, Boolean.class);
+    }
+
     /** Los reembolsos de ese pago que hoy estan en ese estado. Se llama con el candado de la obligacion. */
     public List<UUID> enEstado(DSLContext dsl, UUID pagoId, String estado) {
         return dsl.fetch(
