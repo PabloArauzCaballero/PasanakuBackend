@@ -17,7 +17,7 @@ FILAS = '''
 216 | E7 | R4 y R2 | última | Espera el permiso del usuario en el chat de E7
 218 | E7 | R4 | última | Espera el permiso del usuario en el chat de E7
 58 | E10 | R4 ya dio conforme | 8 y 9, como commit suelto | Que E10 y R4 digan por escrito que la cierra
-209 | E10 y E3 | R3; R4 vio la parte de Kong | 8 y 9, y #1178 | Probarla con servicios reales (E8)
+209 | E10 y T1 | R4 | última | Un segundo arreglo, de T1, después de #1182; y probarla con servicios reales (E8)
 210 | T1 | R4; R2 ya aprobó la app | última (#1179) | R4 en el servidor
 219 | E5 | R5 | última (#1174) | Confirmar que está en c8a576eb2, que R5 ya aprobó
 203 | E6 | R1, R7 y T2 | la rama `-h29` de E6 | Veredictos y el control contra el proveedor
@@ -27,9 +27,11 @@ FILAS = '''
 63 | E8 | R2 | última | Escrita, sin subir (aefee4756, destino `-h5`)
 111 | E9 | R3 | última | Subir la rama de fotos
 127 | E9 | R3 | última | Subir la rama
-217 | E6 y E14 | R3 y R7 | última | No encontré rama; #1177 la pide antes de fusionar
+217 | E6 y E14 | R3 y R7 | última, **obligatoria** | No encontré rama; #1177 la pide antes de fusionar
 225 | E11, E2, E16 | R2 (R7 si toca indicadores de plata) | última, si llega | No encontré rama; no frena el pase (orquestadora)
 202 | V1; E2 (dinero en la app); E10 (webs) | R1, R2 y R6 | última | V1 publicada (dfc28e5fe): sacarle la carpeta de una skill. Extracto de E15 en 5999c53de. E2, local sin subir (280bffac5): falta Pagar la cuota, mirar 412 y 768 y regenerar imágenes de referencia. E10, local sin subir (ca1d5d9bb): faltan sus pantallas de escritorio. El resto, en CONTROL-VISUAL.md. E4: nada pendiente. E8: nada pendiente
+227 | E1 | R1 y R7 | última | Llevar a `dev` el arreglo de #1183
+228 | E1 | R1 | última, si aplica | Que E1 mida: es de TEST solo si la pantalla de saldo tarda más de 1 segundo
 7 | E7 y T2 | R2 | ya en `dev` | Un alta de proveedor completa, de punta a punta
 70 | E17 | R4 | ya en `dev` | Que E17 confirme su parte
 204 | D1 y T1 | orquestadora | la guía, y la 8 | Entrar la 8 (alarmas) y repetir los frenos en el ensayo final

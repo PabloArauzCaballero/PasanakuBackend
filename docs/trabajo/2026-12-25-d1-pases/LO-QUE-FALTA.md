@@ -1,4 +1,4 @@
-# Lo que falta aprobar para TEST: 31
+# Lo que falta aprobar para TEST: 33
 
 Mirado contra GitHub el 25/12, 21:55 UTC, con las correcciones de F1. «Unión» es donde comprobé que está el commit, o donde F1 la espera. Sale de `ensayo/lo-que-falta.py`. Cuenta la aprobación sobre el commit exacto, escrita en el PR o confirmada por F1, que la cita al fusionar.
 
@@ -19,7 +19,7 @@ Mirado contra GitHub el 25/12, 21:55 UTC, con las correcciones de F1. «Unión»
 | 216 | Un control contra listas simuladas se muestra como simulado en el alta y en Cumplimiento, y producción no arranca con ellas | E7 | R4 y R2 | última | Espera el permiso del usuario en el chat de E7 |
 | 218 | Lo que ve un usuario del negocio en la analítica respeta las sucursales que tiene asignadas | E7 | R4 | última | Espera el permiso del usuario en el chat de E7 |
 | 58 | Una dependencia caída no hace que Kong deje afuera a un servicio entero | E10 | R4 ya dio conforme | 8 y 9, como commit suelto | Que E10 y R4 digan por escrito que la cierra |
-| 209 | El borde distingue un servicio caído de una respuesta de error puntual, y un archivo inexistente se contesta como tal | E10 y E3 | R3; R4 vio la parte de Kong | 8 y 9, y #1178 | Probarla con servicios reales (E8) |
+| 209 | El borde distingue un servicio caído de una respuesta de error puntual, y un archivo inexistente se contesta como tal | E10 y T1 | R4 | última | Un segundo arreglo, de T1, después de #1182; y probarla con servicios reales (E8) |
 | 210 | El detalle de un integrante del grupo responde en la app, respetando quién puede ver el contacto y con qué consentimiento | T1 | R4; R2 ya aprobó la app | última (#1179) | R4 en el servidor |
 | 219 | Los reembolsos de cuota cumplen la misma separación de personas que los reversos y las comisiones | E5 | R5 | última (#1174) | Confirmar que está en c8a576eb2, que R5 ya aprobó |
 | 203 | Toda recarga cobrada por el proveedor termina acreditada una sola vez o visible para Tesorería con alarma y aviso, también si se confirma ta | E6 | R1, R7 y T2 | la rama `-h29` de E6 | Veredictos y el control contra el proveedor |
@@ -29,9 +29,11 @@ Mirado contra GitHub el 25/12, 21:55 UTC, con las correcciones de F1. «Unión»
 | 63 | La persona puede leer sus avisos dentro de la app | E8 | R2 | última | Escrita, sin subir (aefee4756, destino `-h5`) |
 | 111 | Las fotos se guardan sin metadatos | E9 | R3 | última | Subir la rama de fotos |
 | 127 | Subir archivos comprueba permiso y peso antes de leer, y mantiene acotada la memoria | E9 | R3 | última | Subir la rama |
-| 217 | Un hecho contable que queda en espera o es rechazado avisa con una alarma a una persona, no solo en el registro | E6 y E14 | R3 y R7 | última | No encontré rama; #1177 la pide antes de fusionar |
+| 217 | Un hecho contable que queda en espera o es rechazado avisa con una alarma a una persona, no solo en el registro | E6 y E14 | R3 y R7 | última, **obligatoria** | No encontré rama; #1177 la pide antes de fusionar |
 | 225 | El detalle de un grupo iniciado dice «En curso» y los indicadores lo cuentan | E11, E2, E16 | R2 (R7 si toca indicadores de plata) | última, si llega | No encontré rama; no frena el pase (orquestadora) |
 | 202 | Decisión del usuario del 2026-12-25 («Visuales antes de TEST»): la tanda visual está en dev, con pantallas miradas en 360/412/768, claro y o | V1; E2 (dinero en la app); E10 (webs) | R1, R2 y R6 | última | V1 publicada (dfc28e5fe): sacarle la carpeta de una skill. Extracto de E15 en 5999c53de. E2, local sin subir (280bffac5): falta Pagar la cuota, mirar 412 y 768 y regenerar imágenes de referencia. E10, local sin subir (ca1d5d9bb): faltan sus pantallas de escritorio. El resto, en CONTROL-VISUAL.md. E4: nada pendiente. E8: nada pendiente |
+| 227 | Pagar la cuota con saldo funciona aunque la persona esté en muchos grupos (arreglo de Pablo en #1183) | E1 | R1 y R7 | última | Llevar a `dev` el arreglo de #1183 |
+| 228 | La pantalla de saldo no hace una llamada por grupo | E1 | R1 | última, si aplica | Que E1 mida: es de TEST solo si la pantalla de saldo tarda más de 1 segundo |
 | 7 | #977 con sucursal validada y alta de proveedor completa | E7 y T2 | R2 | ya en `dev` | Un alta de proveedor completa, de punta a punta |
 | 70 | Quien tiene la cuenta suspendida ve qué pasa, hasta cuándo y cómo responder, y puede pagar sus cuotas y escribir a soporte | E17 | R4 | ya en `dev` | Que E17 confirme su parte |
 | 204 | Pasos previos del pase, con freno si fallan: topics de Kafka declarados creados antes de arrancar, cuentas de servicio resincronizadas y aut | D1 y T1 | orquestadora | la guía, y la 8 | Entrar la 8 (alarmas) y repetir los frenos en el ensayo final |

@@ -30,6 +30,7 @@ Quien opere TEST: **no aprobar reembolsos de cuotas en grupos que ya entregaron*
 - [ ] La comprobación «piezas del segundo factor», abajo, dice `SEGUIR`.
 - [ ] El paquete de E11 (`-h9`, `-h12` y `-h14`, en un solo PR) está en el pase. #1048 ya está en `dev`, y sin ese paquete cada retiro de un integrante deja plata en la billetera del grupo. Si falta, no empezar.
 - [ ] La rama `-h4` de E2 está en el pase (ver el aviso de arriba). #1056 sola no alcanza para #1052.
+- [ ] **#1175 y #1177 van juntos, o ninguno**, y con ellos la condición 217: un asiento que queda en espera avisa a una persona.
 - [ ] **Retiro repetido (condición 205):** #1160 solo va junto con la app de E2 que maneja `AP-CU11-25`, o después de ella. Lo comprueba «piezas del segundo factor».
 - [ ] **Condición 204:** los frenos de canales, cuentas de servicio, eventos y alarmas del paso 7 se ensayaron sobre el commit exacto del pase.
 - [ ] **Tanda visual (condición 202), decisión del usuario: «Visuales antes de TEST».** La base visual (V1), las pantallas de dinero de la app (E2) y las webs (E10) están en `dev`; sus pantallas se miraron en 360, 412 y 768, en claro y en oscuro; las que no se rediseñan dicen «sí» en `CONTROL-VISUAL.md`; y no queda abierto ningún P0 ni P1 visual o de ergonomía. Lo confirman por escrito R1, R2 y R6. Si falta algo, **no empezar**.
@@ -176,6 +177,7 @@ En Coolify → aplicación `aportaya-api` → *Environment Variables*. La lista 
 - **Tope de correos:** `NOTIFICACIONES_CORREO_TOPE_DIARIO` vale 500 y `NOTIFICACIONES_CORREO_RESERVADO` 200 si no se cargan, y son los de una casilla `@gmail.com`. Si se cambia el tope, cambiar también `correo_tope` en `despliegue/alertas/reglas.yml`.
 - **`PUBLICIDAD_ENTREGA_PEPPER`** 🔒: al azar, de 32 caracteres o más. **Sin ella `publicidad` no arranca.** Va antes de desplegar, junto con `SOCIOS_KYB_NIVEL_KYC_MINIMO=BASICO`.
 - **`CRIBADO_PERSONAS_HABILITADO`** no se carga: queda en `false` hasta que lo diga la orquestadora.
+- **`CUENTA_LOGICA_BANCO_PROPIO_BOB=1.1.04`**, solo en TEST, con #1177 (ERP), que es obligatorio en este pase: la pantalla de anulaciones de #1175 depende de él. Va **antes de usar el ERP**; sin ella, los pagos a proveedores y los cobros quedan esperando.
 - **`ALARMAS_BD_CLAVE`** 🔒, con #1164 (E6): 24 caracteres o más, **antes de desplegar**. El paso del esquema la usa para darle clave a la cuenta de base de las alarmas.
 - **`ALARMAS_VIGIA_HABILITADO` no se carga:** por omisión vale `true`. Si está en `false`, borrarla.
 - **`CRIBADO_HUELLA_CLAVE`** 🔒, si el pase trae la condición 125 (E18): propia de cada ambiente y distinta de las demás, de 32 caracteres o más. Más corta, `cumplimiento` no arranca; vacía, arranca y vuelve a revisar todo.
@@ -1735,7 +1737,7 @@ Una persona del área legal valida los textos legales del sitio y la tabla `AFIR
 - **Fondo de garantía:** `MODELO_A_HABILITADO` sigue en `false`, además, hasta que se corrija lo que R3 anotó en #1123.
 - **Devolver un pago hecho con QR** (condición 132): `REVERSO_DE_PAGO_CON_QR_HABILITADO` queda en `false`. Encenderlo lo decide el usuario.
 - **Medidas cautelares:** hasta que se cierre la condición 199, en TEST no se aplica ninguna sobre una cuenta que alguien necesite usar. Avisarle a quien trabaje en Cumplimiento antes de abrir.
-- **Disolución, reemplazo y retiros de negocios:** no se encienden sin las condiciones 195 (los dos primeros) y 196 y 206 (los retiros).
+- **Disolución, reemplazo y retiros de negocios:** no se encienden sin las condiciones 195 (los dos primeros) y 196, 206, 220 y 221 (los retiros).
 - **Alta de proveedores de pago** (condición 129): en TEST no se da de alta ninguno.
 - **Cotización por vencer** (condición 100): hasta que avise sola, se mira a mano cada día con la consulta de tipo de cambio del paso 3.
 - **Condiciones que pueden pasar después del pase a TEST** (decisión de la orquestadora del 25/12; si llegan a tiempo, entran igual):

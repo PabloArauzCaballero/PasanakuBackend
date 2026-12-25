@@ -116,7 +116,7 @@ ENVIADAS = {'7': '#977 ya en `dev`; falta confirmar el alta de proveedor complet
             '120': 'E7 (b9f1ae2f5), la revisa R4',
             '203': 'E6 `-h29`',
             '204': 'los frenos ya están en la guía; falta #1164 y repetirlo en el ensayo final',
-            '209': '#995 y #1178',
+            '209': 'falta un segundo arreglo de T1, después de #1182',
             '210': 'T1, en curso; la revisa R4',
             '214': 'E16; revisan R6 y R4',
             '215': 'E8 y V1; revisa R2',
@@ -124,7 +124,9 @@ ENVIADAS = {'7': '#977 ya en `dev`; falta confirmar el alta de proveedor complet
             '217': 'E6 y E14; revisan R3 y R7',
             '218': 'E7; revisa R4',
             '219': 'E5; revisa R5',
-            '202': 'V1 publicada; E2 a medias y E10 escrita, las dos sin subir'}
+            '202': 'V1 publicada; E2 a medias y E10 escrita, las dos sin subir',
+            '227': 'el arreglo es #1183, de Pablo; E1 lo lleva a `dev`',
+            '228': 'depende de lo que mida E1'}
 SIN.update({k: v for k, v in ENVIADAS.items() if k in SIN})
 USUARIO = {'127': 'E9, `local/e9-subidas`',
             '63': 'E8 `-h5`',
