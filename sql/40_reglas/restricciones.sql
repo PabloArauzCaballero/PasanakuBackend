@@ -1272,6 +1272,75 @@ CREATE TRIGGER tg_resolucion_pago_sin_aplicar_sellada
   BEFORE INSERT OR UPDATE OR DELETE ON resolucion_pago_sin_aplicar
   FOR EACH ROW EXECUTE FUNCTION fn_bil_sellar_resolucion_de_pago();
 
+-- R-BIL-42 · la recarga que el banco cobró y no se pudo sumar al saldo (E6, condición 123). Mismas reglas que R-BIL-41, en
+-- el esquema de la billetera: un servicio no escribe en el de otro.
+ALTER TABLE nucleo_financiero.recarga_sin_acreditar DROP CONSTRAINT IF EXISTS ck_recarga_sin_acreditar_cierre;
+ALTER TABLE nucleo_financiero.recarga_sin_acreditar
+  ADD CONSTRAINT ck_recarga_sin_acreditar_cierre CHECK (
+        (estado = 'PENDIENTE' AND resuelta_en IS NULL AND transaccion_id IS NULL)
+     OR (estado = 'ACREDITADA' AND resuelta_en IS NOT NULL AND transaccion_id IS NOT NULL)
+     OR (estado = 'ANULADA' AND resuelta_en IS NOT NULL AND transaccion_id IS NULL));
+CREATE UNIQUE INDEX IF NOT EXISTS uq_recarga_sin_acreditar_transaccion
+  ON nucleo_financiero.recarga_sin_acreditar (transaccion_id) WHERE transaccion_id IS NOT NULL;
+
+CREATE OR REPLACE FUNCTION fn_bil_sellar_recarga_sin_acreditar() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP = 'DELETE' THEN
+    RAISE EXCEPTION 'R-BIL-42: una recarga sin acreditar no se borra';
+  ELSIF TG_OP = 'INSERT' THEN
+    IF NEW.estado <> 'PENDIENTE' THEN
+      RAISE EXCEPTION 'R-BIL-42: una recarga sin acreditar nace PENDIENTE';
+    END IF;
+  ELSIF OLD.estado <> 'PENDIENTE' THEN
+    RAISE EXCEPTION 'R-BIL-42: la recarga sin acreditar % ya esta resuelta', OLD.id;
+  ELSIF to_jsonb(NEW) - ARRAY['estado', 'transaccion_id', 'resuelta_en']
+        IS DISTINCT FROM to_jsonb(OLD) - ARRAY['estado', 'transaccion_id', 'resuelta_en'] THEN
+    RAISE EXCEPTION 'R-BIL-42: lo recibido no se edita, solo se resuelve';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+DROP TRIGGER IF EXISTS tg_recarga_sin_acreditar_sellada ON nucleo_financiero.recarga_sin_acreditar;
+CREATE TRIGGER tg_recarga_sin_acreditar_sellada
+  BEFORE INSERT OR UPDATE OR DELETE ON nucleo_financiero.recarga_sin_acreditar
+  FOR EACH ROW EXECUTE FUNCTION fn_bil_sellar_recarga_sin_acreditar();
+
+ALTER TABLE nucleo_financiero.resolucion_recarga_sin_acreditar DROP CONSTRAINT IF EXISTS ck_resolucion_recarga_cuatro_ojos;
+ALTER TABLE nucleo_financiero.resolucion_recarga_sin_acreditar DROP CONSTRAINT IF EXISTS ck_resolucion_recarga_revision;
+ALTER TABLE nucleo_financiero.resolucion_recarga_sin_acreditar DROP CONSTRAINT IF EXISTS ck_resolucion_recarga_rechazo;
+ALTER TABLE nucleo_financiero.resolucion_recarga_sin_acreditar
+  ADD CONSTRAINT ck_resolucion_recarga_cuatro_ojos CHECK (revisada_por IS NULL OR revisada_por <> propuesta_por),
+  ADD CONSTRAINT ck_resolucion_recarga_revision CHECK (
+        (estado = 'PENDIENTE' AND revisada_por IS NULL AND revisada_en IS NULL)
+     OR (estado <> 'PENDIENTE' AND revisada_por IS NOT NULL AND revisada_en IS NOT NULL)),
+  ADD CONSTRAINT ck_resolucion_recarga_rechazo CHECK (estado <> 'RECHAZADA' OR motivo_rechazo IS NOT NULL);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_resolucion_recarga_sin_acreditar_viva
+  ON nucleo_financiero.resolucion_recarga_sin_acreditar (recarga_sin_acreditar_id) WHERE estado = 'PENDIENTE';
+
+CREATE OR REPLACE FUNCTION fn_bil_sellar_resolucion_de_recarga() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP = 'DELETE' THEN
+    RAISE EXCEPTION 'R-BIL-42: una resolucion no se borra';
+  ELSIF TG_OP = 'INSERT' THEN
+    IF NEW.estado <> 'PENDIENTE' THEN
+      RAISE EXCEPTION 'R-BIL-42: una resolucion nace PENDIENTE';
+    END IF;
+  ELSIF OLD.estado <> 'PENDIENTE' THEN
+    RAISE EXCEPTION 'R-BIL-42: esa resolucion ya esta revisada';
+  ELSIF to_jsonb(NEW) - ARRAY['estado', 'revisada_por', 'revisada_en', 'motivo_rechazo']
+        IS DISTINCT FROM to_jsonb(OLD) - ARRAY['estado', 'revisada_por', 'revisada_en', 'motivo_rechazo'] THEN
+    RAISE EXCEPTION 'R-BIL-42: de una resolucion solo se escribe su revision';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+DROP TRIGGER IF EXISTS tg_resolucion_recarga_sellada ON nucleo_financiero.resolucion_recarga_sin_acreditar;
+CREATE TRIGGER tg_resolucion_recarga_sellada
+  BEFORE INSERT OR UPDATE OR DELETE ON nucleo_financiero.resolucion_recarga_sin_acreditar
+  FOR EACH ROW EXECUTE FUNCTION fn_bil_sellar_resolucion_de_recarga();
+
+-- Las vencidas que todavía se le preguntan al banco: pocas entre muchas ya cerradas.
+CREATE INDEX IF NOT EXISTS ix_orden_recarga_por_preguntar
+  ON nucleo_financiero.orden_recarga (expira_en) WHERE estado IN ('PENDIENTE', 'EXPIRADA');
+
 -- R-BIL-33 · una transacción, su asiento (R7-14, EJEC-7). El 1:1 entre billetera y mayor no
 -- puede depender de que hoy haya solo dos escritores (ConsumoDeAportes y CU-14): si dos
 -- transacciones apuntaran al mismo asiento, reversar una revertiría el asiento entero

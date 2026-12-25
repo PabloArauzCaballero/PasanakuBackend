@@ -58,7 +58,7 @@ public class CU40EvaluarLimites {
     /** La consulta suelta, para que la app pueda mostrar cuanto queda del mes. */
     @Transactional
     public SalidaLimites ejecutar(EntradaLimites entrada, ContextoSesion ctx) {
-        return datos.conContexto(ctx, dsl -> evaluar(dsl, entrada, ctx, false));
+        return datos.conContexto(ctx, dsl -> evaluar(dsl, entrada, ahora(), ctx, false));
     }
 
     /**
@@ -69,15 +69,30 @@ public class CU40EvaluarLimites {
      * puede fallar.
      */
     public List<LimiteAplicado> exigirDentroDe(DSLContext dsl, EntradaLimites entrada, ContextoSesion ctx) {
-        SalidaLimites salida = evaluar(dsl, entrada, ctx, true);
+        return exigirDentroDe(dsl, entrada, ahora(), ctx);
+    }
+
+    /** Los topes de ese instante, no los de ahora: un pago que se conoce tarde cuenta en el dia en que se hizo. */
+    public List<LimiteAplicado> exigirDentroDe(
+            DSLContext dsl, EntradaLimites entrada, OffsetDateTime instante, ContextoSesion ctx) {
+        SalidaLimites salida = evaluar(dsl, entrada, instante, ctx, true);
         if (!salida.permitido()) {
             throw new ErrorDeNegocio(codigoDe(salida.motivoRechazo()), salida.motivoRechazo());
         }
         return salida.aplicados();
     }
 
-    private SalidaLimites evaluar(DSLContext dsl, EntradaLimites entrada, ContextoSesion ctx, boolean bloqueando) {
-        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
+    /** Igual que {@link #exigirDentroDe}, pero contesta en vez de lanzar: quien llama tiene algo que escribir si no cabe. */
+    public boolean cabeDentroDe(DSLContext dsl, EntradaLimites entrada, OffsetDateTime instante, ContextoSesion ctx) {
+        return evaluar(dsl, entrada, instante, ctx, true).permitido();
+    }
+
+    private OffsetDateTime ahora() {
+        return reloj.ahora().atOffset(ZoneOffset.UTC);
+    }
+
+    private SalidaLimites evaluar(
+            DSLContext dsl, EntradaLimites entrada, OffsetDateTime ahora, ContextoSesion ctx, boolean bloqueando) {
 
         var cuenta = cuentas.ver(dsl, entrada.cuentaBilleteraId())
                 .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(40, 1), "Esa billetera no existe."));
@@ -129,7 +144,7 @@ public class CU40EvaluarLimites {
 
     /** Suma la operacion al acumulado. Se llama DESPUES de escribir el movimiento. */
     public void acumularDentroDe(DSLContext dsl, UUID cuentaId, List<LimiteAplicado> aplicados, Dinero monto) {
-        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
+        OffsetDateTime ahora = ahora();
         for (LimiteAplicado limite : aplicados) {
             limites.acumular(dsl, cuentaId, limite.limiteId(), limite.inicio(), limite.fin(), monto, ahora);
         }

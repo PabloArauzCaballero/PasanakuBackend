@@ -261,18 +261,17 @@ class CU10Test extends BaseDeBilletera {
     @Test
     @DisplayName("compensacion: se fuerza el fallo de cada paso y el sistema queda cuadrado")
     void compensa() {
-        // Una orden vencida no acredita, y no deja media transaccion escrita.
+        // Una orden cerrada no acredita, y no deja media transaccion escrita.
         UUID cuenta = billeteraConLimite();
         ContextoSesion ctx = contextoDe(fixtura.titular(cuenta));
-        SalidaSolicitud orden = solicitar(cuenta, "200.00", "rec-vencida", ctx);
+        SalidaSolicitud orden = solicitar(cuenta, "200.00", "rec-cerrada", ctx);
         dslFixtura.execute(
-                "UPDATE nucleo_financiero.orden_recarga SET expira_en = now() - interval '1 hour' WHERE id = ?",
-                orden.ordenRecargaId());
+                "UPDATE nucleo_financiero.orden_recarga SET estado = 'RECHAZADA' WHERE id = ?", orden.ordenRecargaId());
 
         assertThatThrownBy(() -> transaccion.execute(e -> recargaCU.acreditar(
                         orden.ordenRecargaId(), ConfirmacionesDePrueba.para(dsl, orden.ordenRecargaId()), ctx)))
                 .isInstanceOf(ErrorDeNegocio.class)
-                .hasMessageContaining("vencio");
+                .hasMessageContaining("RECHAZADA");
 
         assertThat(contar(
                         "SELECT count(*)::int FROM nucleo_financiero.transaccion_billetera WHERE origen_id = ?",

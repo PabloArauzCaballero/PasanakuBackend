@@ -22,17 +22,18 @@ import org.springframework.stereotype.Service;
 /**
  * Coordina red y transacciones sin mantener locks mientras espera al proveedor.
  *
- * <p>Tres desenlaces al confirmar, y solo el primero mueve saldo: el proveedor confirma
- * una orden pendiente por el importe esperado (se acredita una vez); el proveedor
- * <b>contradice</b> lo que el libro ya sabe o lo que la orden espera (se registra una
- * discrepancia y el saldo no cambia); el proveedor todavia no sabe o no contesta (la
- * orden sigue pendiente).
+ * <p>Cuatro desenlaces al confirmar, y solo el primero mueve saldo: el proveedor cobro
+ * la orden por el importe esperado, aunque haya vencido (se acredita una vez); la cobro y no
+ * se puede sumar al saldo (queda para Tesoreria, CU-174); el proveedor <b>contradice</b> lo que
+ * el libro ya sabe o lo que la orden espera (se registra una discrepancia y el saldo no
+ * cambia); el proveedor todavia no sabe o no contesta (la orden sigue como estaba).
  */
 @Service
 public class RecargasConProveedor {
     private static final String REFERENCIA = "ORDEN_RECARGA";
 
     private final CU10RecargarSaldo recargas;
+    private final RecibirPagoDeRecarga pagos;
     private final CU10RechazarRecarga rechazos;
     private final ProveedorDeRecargas proveedor;
     private final CotizarOperacion cotizaciones;
@@ -42,6 +43,7 @@ public class RecargasConProveedor {
 
     public RecargasConProveedor(
             CU10RecargarSaldo recargas,
+            RecibirPagoDeRecarga pagos,
             CU10RechazarRecarga rechazos,
             ProveedorDeRecargas proveedor,
             CotizarOperacion cotizaciones,
@@ -49,6 +51,7 @@ public class RecargasConProveedor {
             RegistrarDiscrepancia discrepancias,
             QrDeLaRecarga qrs) {
         this.recargas = recargas;
+        this.pagos = pagos;
         this.rechazos = rechazos;
         this.proveedor = proveedor;
         this.cotizaciones = cotizaciones;
@@ -123,86 +126,66 @@ public class RecargasConProveedor {
                     "El proveedor respondio por otra referencia.",
                     ctx);
         }
-        if (!orden.bruto().equals(confirmacion.monto())) {
-            return discrepancia(
-                    orden,
-                    Tipo.MONTO_DISTINTO,
-                    huellaDe(confirmacion),
-                    Optional.of(confirmacion.monto()),
-                    "El proveedor informa un importe distinto del de la orden.",
-                    ctx);
+        if ("CONFIRMADO".equals(confirmacion.estado())) {
+            return cobrada(orden, confirmacion, ctx);
         }
-        return switch (orden.estado()) {
-            case "ACREDITADA" -> yaAcreditada(orden, confirmacion, ctx);
-            case "PENDIENTE" -> pendiente(orden, confirmacion, ctx);
-            default -> {
-                // Cerrada en el libro (vencida, rechazada, reversada) y el proveedor dice que la cobro:
-                // el dinero esta en otra parte. Es exactamente lo que alguien tiene que mirar.
-                if ("CONFIRMADO".equals(confirmacion.estado())) {
-                    yield discrepancia(
-                            orden,
-                            Tipo.ESTADO_CONTRADICTORIO,
-                            huellaDe(confirmacion),
-                            Optional.empty(),
-                            "El proveedor confirma una orden que el libro ya cerro como " + orden.estado() + ".",
-                            ctx);
-                }
-                throw new ErrorDeNegocio(CodigoError.de(10, 5), "Esa orden ya esta " + orden.estado() + ".");
-            }
+        if (!orden.bruto().equals(confirmacion.monto())) {
+            return montoDistinto(orden, confirmacion, ctx);
+        }
+        if ("ACREDITADA".equals(orden.estado())) {
+            return contradiccion(
+                    orden, confirmacion, "El libro ya acredito esta orden y el proveedor no la da por paga.", ctx);
+        }
+        if (!"PENDIENTE".equals(orden.estado())) {
+            throw new ErrorDeNegocio(CodigoError.de(10, 5), "Esa orden ya esta " + orden.estado() + ".");
+        }
+        if ("RECHAZADO".equals(confirmacion.estado())) {
+            rechazos.rechazar(orden.id(), ctx);
+            throw new ErrorDeNegocio(CodigoError.de(10, 5), "El proveedor rechazo la recarga.");
+        }
+        throw new ErrorDeNegocio(
+                CodigoError.de(10, 5), "La recarga sigue pendiente: el proveedor todavia no la confirma.");
+    }
+
+    /**
+     * El proveedor la cobro: llega al saldo o queda para Tesoreria. Si ademas contradice lo que el libro sabe, se guarda la
+     * evidencia. Vencida no es una contradiccion: la persona pago (CU-174).
+     */
+    private CU10RecargarSaldo.SalidaAcreditacion cobrada(Orden orden, Confirmacion confirmacion, ContextoSesion ctx) {
+        var recibo = pagos.recibir(orden.id(), confirmacion, ctx);
+        if (recibo.acreditada().isPresent()) {
+            return recibo.acreditada().get();
+        }
+        if (recibo.motivo().isEmpty()) {
+            return contradiccion(orden, confirmacion, "Ese cobro del proveedor ya se conto en el libro.", ctx);
+        }
+        return switch (recibo.motivo().get()) {
+            case IMPORTE_DISTINTO -> montoDistinto(orden, confirmacion, ctx);
+            case SEGUNDO_PAGO ->
+                contradiccion(orden, confirmacion, "El libro ya acredito esta orden con otro cobro.", ctx);
+            case ORDEN_CERRADA ->
+                contradiccion(orden, confirmacion, "El proveedor cobro una orden que el libro ya cerro.", ctx);
+            case LIMITE_SUPERADO, BILLETERA_NO_OPERATIVA, SIN_CUENTA_CONTABLE ->
+                throw new ErrorDeNegocio(
+                        CodigoError.de(10, 5),
+                        "Recibimos el pago, pero no se pudo sumar al saldo. Tesoreria lo esta revisando.");
         };
     }
 
-    private CU10RecargarSaldo.SalidaAcreditacion yaAcreditada(
+    private CU10RecargarSaldo.SalidaAcreditacion montoDistinto(
             Orden orden, Confirmacion confirmacion, ContextoSesion ctx) {
-        if (!"CONFIRMADO".equals(confirmacion.estado())
-                || !confirmacion.transaccionProveedor().toString().equals(orden.referenciaExterna())) {
-            return discrepancia(
-                    orden,
-                    Tipo.ESTADO_CONTRADICTORIO,
-                    huellaDe(confirmacion),
-                    Optional.empty(),
-                    "El libro ya acredito esta orden y el proveedor ya no lo respalda.",
-                    ctx);
-        }
-        return recargas.resultadoConfirmado(orden.id(), ctx);
+        return discrepancia(
+                orden,
+                Tipo.MONTO_DISTINTO,
+                huellaDe(confirmacion),
+                Optional.of(confirmacion.monto()),
+                "El proveedor informa un importe distinto del de la orden.",
+                ctx);
     }
 
-    private CU10RecargarSaldo.SalidaAcreditacion pendiente(Orden orden, Confirmacion confirmacion, ContextoSesion ctx) {
-        switch (confirmacion.estado()) {
-            case "CONFIRMADO" -> {
-                // Pagada fuera de plazo (U3): el banco cobro y el libro ya no puede acreditar. Es un problema para
-                // una persona, no un rechazo mudo: queda la evidencia y la alerta, sin mover saldo.
-                if (orden.expiraEn() != null
-                        && confirmacion.liquidadaEn() != null
-                        && !confirmacion.liquidadaEn().isBefore(orden.expiraEn())) {
-                    return discrepancia(
-                            orden,
-                            Tipo.ESTADO_CONTRADICTORIO,
-                            huellaDe(confirmacion),
-                            Optional.empty(),
-                            "El proveedor cobro esta orden despues de su vencimiento.",
-                            ctx);
-                }
-                try {
-                    return recargas.acreditar(orden.id(), confirmacion, ctx);
-                } catch (ErrorDeNegocio conflicto) {
-                    // La primera confirmacion pudo ganar entre la lectura y el lock.
-                    var actual = recargas.consultarPropia(orden.id(), ctx);
-                    if ("ACREDITADA".equals(actual.estado())
-                            && confirmacion.transaccionProveedor().toString().equals(actual.referenciaExterna())) {
-                        return recargas.resultadoConfirmado(orden.id(), ctx);
-                    }
-                    throw conflicto;
-                }
-            }
-            case "RECHAZADO" -> {
-                rechazos.rechazar(orden.id(), ctx);
-                throw new ErrorDeNegocio(CodigoError.de(10, 5), "El proveedor rechazo la recarga.");
-            }
-            default ->
-                throw new ErrorDeNegocio(
-                        CodigoError.de(10, 5), "La recarga sigue pendiente: el proveedor todavia no la confirma.");
-        }
+    private CU10RecargarSaldo.SalidaAcreditacion contradiccion(
+            Orden orden, Confirmacion confirmacion, String detalle, ContextoSesion ctx) {
+        return discrepancia(orden, Tipo.ESTADO_CONTRADICTORIO, huellaDe(confirmacion), Optional.empty(), detalle, ctx);
     }
 
     /** Registra la evidencia (sin tocar saldos) y rechaza la confirmacion. Siempre lanza. */

@@ -74,8 +74,12 @@ public class LibroDeBilletera {
                 ahora);
     }
 
-    /** A que grupo pertenece la transaccion y con que asiento del mayor quedo asentada (ambos opcionales). */
-    public record Vinculos(Optional<UUID> grupoId, Optional<UUID> asientoId) {
+    /** A que grupo pertenece, con que asiento quedo y cuando ocurrio si no es ahora (una recarga pagada antes). Opcionales. */
+    public record Vinculos(Optional<UUID> grupoId, Optional<UUID> asientoId, Optional<OffsetDateTime> ocurridaEn) {
+        public Vinculos(Optional<UUID> grupoId, Optional<UUID> asientoId) {
+            this(grupoId, asientoId, Optional.empty());
+        }
+
         public static Vinculos ninguno() {
             return new Vinculos(Optional.empty(), Optional.empty());
         }
@@ -148,7 +152,9 @@ public class LibroDeBilletera {
                 .set(DSL.field("clave_idempotencia", String.class), claveIdempotencia)
                 .set(DSL.field("hash_registro", String.class), hashDe(id, montoTotal, hashAnterior))
                 .set(DSL.field("hash_anterior", String.class), hashAnterior)
-                .set(DSL.field("ocurrida_en", OffsetDateTime.class), ahora)
+                .set(
+                        DSL.field("ocurrida_en", OffsetDateTime.class),
+                        vinculos.ocurridaEn().orElse(ahora))
                 .set(DSL.field("registrada_en", OffsetDateTime.class), ahora)
                 .execute();
 

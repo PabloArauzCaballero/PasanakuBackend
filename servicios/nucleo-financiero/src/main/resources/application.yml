@@ -43,9 +43,16 @@ aportaya:
     jwks-uri: ${JWKS_URI}           # ADR-024: cada servicio valida la firma el mismo
   zona-horaria: America/La_Paz      # plazos habiles
   recarga:
-    # Lo que vive una orden de recarga antes de expirar. Corta a proposito: una orden
-    # vieja acreditada tarde es plata que entra contra un precio que ya cambio.
+    # Lo que vive una orden de recarga antes de expirar: el plazo para pagar. Si el banco cuenta despues que se pago, se
+    # acredita igual (CU-174).
     vigencia-de-la-orden: PT30M
+    # Cuanto tiempo, y cada cuanto, se le sigue preguntando al banco por una recarga vencida. 72 horas es PROVISORIO: depende de
+    # cuanto tarde en confirmar la pasarela que se elija.
+    vencidas:
+      plazo: ${RECARGA_VENCIDAS_PLAZO:PT72H}
+      cada: ${RECARGA_VENCIDAS_CADA:PT15M}
+      cron: "30 * * * * *"
+      maximo-por-corrida: 50
     # Saldo maximo de una billetera por moneda (decision C de Pablo, 2026-12-10): la recarga que lo excede se rechaza
     # antes de cobrar (AP-CU10-02). El VALOR lo da Pablo y todavia no lo dio: SIN valor por omision a proposito (regla
     # 97.5.4, 90.3.4); sin las dos variables el servicio NO arranca. Importe decimal en la moneda de la clave.

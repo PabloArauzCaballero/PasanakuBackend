@@ -90,6 +90,7 @@ Norma (docs/Cumplimiento.md)  →  Caso de uso (esta carpeta)  →  Restricción
 | [[CU-18 Registrar y verificar una cuenta bancaria de destino]] | Titularidad probada y número cifrado | Usuario | ASFI Seguridad · UIF |
 | [[CU-19 Reembolsar un pago y atender una disputa]] | Devolver con asiento y responder contracargos | Soporte · Supervisor | ASFI · reglas de marca |
 | [[CU-173 Resolver un pago por QR sin aplicar]] | Que ningún pago confirmado quede sin registro | Tesorería | Ley 393 · Ley 453 |
+| [[CU-174 Resolver una recarga sin acreditar]] | Que ninguna recarga cobrada quede sin registro | Tesorería | Ley 393 · Ley 453 |
 
 ### Circuito de dinero del pasanaku
 

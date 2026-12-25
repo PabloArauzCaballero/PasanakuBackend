@@ -783,6 +783,7 @@ ALTER TABLE nucleo_financiero.orden_recarga ALTER COLUMN qr_contenido DROP NOT N
 ALTER TABLE nucleo_financiero.orden_recarga ALTER COLUMN qr_origen DROP NOT NULL;
 ALTER TABLE nucleo_financiero.orden_recarga ALTER COLUMN referencia_externa DROP NOT NULL;
 ALTER TABLE nucleo_financiero.orden_recarga ALTER COLUMN transaccion_id DROP NOT NULL;
+ALTER TABLE nucleo_financiero.orden_recarga ALTER COLUMN ultima_consulta_en DROP NOT NULL;
 ALTER TABLE nucleo_financiero.orden_retiro ALTER COLUMN aprobada_por DROP NOT NULL;
 ALTER TABLE nucleo_financiero.orden_retiro ALTER COLUMN cotizacion_id DROP NOT NULL;
 ALTER TABLE nucleo_financiero.orden_retiro ALTER COLUMN motivo_retencion DROP NOT NULL;
@@ -798,7 +799,13 @@ ALTER TABLE nucleo_financiero.qr_transferencia ALTER COLUMN expira_en DROP NOT N
 ALTER TABLE nucleo_financiero.qr_transferencia ALTER COLUMN monto DROP NOT NULL;
 ALTER TABLE nucleo_financiero.qr_transferencia ALTER COLUMN transaccion_id DROP NOT NULL;
 ALTER TABLE nucleo_financiero.qr_transferencia ALTER COLUMN usado_en DROP NOT NULL;
+ALTER TABLE nucleo_financiero.recarga_sin_acreditar ALTER COLUMN asiento_contable_id DROP NOT NULL;
+ALTER TABLE nucleo_financiero.recarga_sin_acreditar ALTER COLUMN resuelta_en DROP NOT NULL;
+ALTER TABLE nucleo_financiero.recarga_sin_acreditar ALTER COLUMN transaccion_id DROP NOT NULL;
 ALTER TABLE nucleo_financiero.regla_antifraude ALTER COLUMN aprobada_por DROP NOT NULL;
+ALTER TABLE nucleo_financiero.resolucion_recarga_sin_acreditar ALTER COLUMN motivo_rechazo DROP NOT NULL;
+ALTER TABLE nucleo_financiero.resolucion_recarga_sin_acreditar ALTER COLUMN revisada_en DROP NOT NULL;
+ALTER TABLE nucleo_financiero.resolucion_recarga_sin_acreditar ALTER COLUMN revisada_por DROP NOT NULL;
 ALTER TABLE nucleo_financiero.retencion_saldo ALTER COLUMN expira_en DROP NOT NULL;
 ALTER TABLE nucleo_financiero.retencion_saldo ALTER COLUMN liberada_en DROP NOT NULL;
 ALTER TABLE nucleo_financiero.retencion_saldo ALTER COLUMN liberada_por DROP NOT NULL;

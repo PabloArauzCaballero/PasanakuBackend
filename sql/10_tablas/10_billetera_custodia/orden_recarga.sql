@@ -21,6 +21,7 @@ CREATE TABLE IF NOT EXISTS nucleo_financiero.orden_recarga (
   solicitada_en                      TIMESTAMPTZ DEFAULT now() NOT NULL,
   acreditada_en                      TIMESTAMPTZ,
   expira_en                          TIMESTAMPTZ,
+  ultima_consulta_en                 TIMESTAMPTZ,
   qr_contenido                       VARCHAR(512),
   qr_origen                          VARCHAR(10),
   CONSTRAINT pk_orden_recarga PRIMARY KEY (id),

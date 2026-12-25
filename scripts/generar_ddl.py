@@ -92,6 +92,8 @@ COLUMNAS_AGREGADAS_CON_DEFECTO = {
 }
 
 COLUMNAS_AGREGADAS = {
+    # 2026-12-25 · cuando se le pregunto al banco por ultima vez por una recarga vencida. NULL: nunca.
+    ("orden_recarga", "ultima_consulta_en"),
     # 2026-12-25 · quien confirmo el pago automatico con su segundo factor: si la participacion cambia de manos, a la persona
     # nueva no se le cobra. NULL en las de antes (que nunca cobraron): no se cobran hasta que alguien lo encienda de nuevo.
     ("preferencia_pago_automatico", "encendido_por"),

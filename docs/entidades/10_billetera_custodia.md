@@ -620,6 +620,32 @@ costo sea un requisito cumplido y no una sorpresa.
 
 *Fuente: CU-10, CU-11; `servicios/nucleo-financiero/.../DiscrepanciaDelProveedor.java`.*
 
+### `RecargaSinAcreditar` / `recarga_sin_acreditar`
+
+**Qué es.** Un pago de una recarga que el banco cobró y que no se pudo sumar al saldo: el importe es otro, supera un tope, la billetera está cerrada, la orden ya no admite pagos o ya estaba pagada.
+
+**Para qué sirve (negocio).** Que ninguna plata que entró quede sin dueño. La persona pagó y tiene derecho a saber dónde está; Tesorería la ve y la resuelve.
+
+**Por qué debe existir.** Antes quedaba una [[discrepancia_proveedor]] sin importe ni asiento, o nada. La discrepancia es evidencia de que el banco y el libro no coinciden; esto es plata que le debemos a alguien.
+
+**A nivel de sistema.** Una fila por cobro del banco (`transaccion_proveedor` único). `asiento_contable_id` es el asiento que la dejó por aplicar; vacío si esa moneda no tiene cuenta. Lo recibido no se edita:
+solo avanza de `PENDIENTE` a `ACREDITADA` o `ANULADA`, una vez (`R-BIL-42`).
+
+*Fuente: E6 (2026-12-25), condición 123 de producción.*
+
+### `ResolucionRecargaSinAcreditar` / `resolucion_recarga_sin_acreditar`
+
+**Qué es.** La propuesta de una persona de Tesorería para resolver una recarga sin acreditar, y quién la aprobó o la rechazó.
+
+**Para qué sirve (negocio).** Mover plata de alguien sin una segunda mirada es la forma más simple de desviarla o de equivocarse.
+
+**Por qué debe existir.** Sin la propuesta guardada, la segunda persona no sabría qué está aprobando ni quedaría rastro de quién decidió.
+
+**A nivel de sistema.** Una sola propuesta `PENDIENTE` por recarga (`uq_resolucion_recarga_sin_acreditar_viva`). La base impide que quien propone revise. A dónde vuelve la plata que no se puede acreditar no está
+decidido: no hay acción para eso.
+
+*Fuente: E6 (2026-12-25); R-SEG-04.*
+
 ### `EvidenciaMfaConsumida` / `evidencia_mfa_consumida`
 
 **Qué es.** La marca de que una evidencia de segundo factor (el `jti` del JWT de step-up) ya se usó.

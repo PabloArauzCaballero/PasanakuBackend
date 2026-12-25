@@ -4,9 +4,6 @@ import bo.aportaya.nucleofinanciero.aplicacion.CU40EvaluarLimites.EntradaLimites
 import bo.aportaya.nucleofinanciero.dominio.CostoDeOperacion;
 import bo.aportaya.nucleofinanciero.dominio.puertos.ProveedorDeRecargas.Confirmacion;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
-import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera;
-import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera.Pata;
-import bo.aportaya.nucleofinanciero.infraestructura.LibroDeBilletera.Vinculos;
 import bo.aportaya.nucleofinanciero.infraestructura.OrdenRecargaRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -19,9 +16,7 @@ import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
-import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -42,43 +37,36 @@ import org.springframework.transaction.annotation.Transactional;
 public class CU10RecargarSaldo {
 
     private static final org.slf4j.Logger BITACORA = org.slf4j.LoggerFactory.getLogger(CU10RecargarSaldo.class);
-    private static final String CONCEPTO = "RECARGA";
 
     private final Datos datos;
     private final CuentaBilleteraRepositorio cuentas;
     private final OrdenRecargaRepositorio ordenes;
-    private final LibroDeBilletera libro;
-    private final AsientoEspejoDeRecarga espejo;
+    private final AbonoDeRecarga abono;
     private final CU40EvaluarLimites limites;
     private final SaldoMaximoDeBilletera saldoMaximo;
     private final Outbox outbox;
     private final Reloj reloj;
     private final Duration vigenciaDeLaOrden;
-    private final UUID cuentaPuenteDeCustodia;
 
     public CU10RecargarSaldo(
             Datos datos,
             CuentaBilleteraRepositorio cuentas,
             OrdenRecargaRepositorio ordenes,
-            LibroDeBilletera libro,
-            AsientoEspejoDeRecarga espejo,
+            AbonoDeRecarga abono,
             CU40EvaluarLimites limites,
             SaldoMaximoDeBilletera saldoMaximo,
             Outbox outbox,
             Reloj reloj,
-            @Value("${aportaya.recarga.vigencia-de-la-orden}") Duration vigenciaDeLaOrden,
-            @Value("${aportaya.custodia.cuenta-puente}") UUID cuentaPuenteDeCustodia) {
+            @Value("${aportaya.recarga.vigencia-de-la-orden}") Duration vigenciaDeLaOrden) {
         this.datos = datos;
         this.cuentas = cuentas;
         this.ordenes = ordenes;
-        this.libro = libro;
-        this.espejo = espejo;
+        this.abono = abono;
         this.limites = limites;
         this.saldoMaximo = saldoMaximo;
         this.outbox = outbox;
         this.reloj = reloj;
         this.vigenciaDeLaOrden = vigenciaDeLaOrden;
-        this.cuentaPuenteDeCustodia = cuentaPuenteDeCustodia;
     }
 
     @Transactional
@@ -117,7 +105,7 @@ public class CU10RecargarSaldo {
 
             // AP-CU10-01 · R-LIM-01. Se evalua al SOLICITAR y no solo al acreditar,
             // para no mostrarle un QR a alguien cuya recarga va a rebotar despues.
-            limites.exigirDentroDe(dsl, new EntradaLimites(cuenta.id(), CONCEPTO, entrada.monto()), ctx);
+            limites.exigirDentroDe(dsl, new EntradaLimites(cuenta.id(), AbonoDeRecarga.CONCEPTO, entrada.monto()), ctx);
 
             Dinero acreditado = CostoDeOperacion.acreditacion(entrada.monto(), entrada.costoProveedor());
             // AP-CU10-02 · decision C (Pablo, 2026-12-10): antes de cobrar, el saldo no puede pasar el maximo.
@@ -189,15 +177,9 @@ public class CU10RecargarSaldo {
             var orden = ordenes.bloquear(dsl, ordenId)
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(10, 5), "Esa orden no existe."));
 
-            if (confirmacion == null
-                    || !ordenId.equals(confirmacion.referencia())
-                    || !"CONFIRMADO".equals(confirmacion.estado())
-                    || !orden.bruto().equals(confirmacion.monto())
-                    || confirmacion.transaccionProveedor() == null
-                    || confirmacion.liquidadaEn() == null
-                    || confirmacion.liquidadaEn().isAfter(ahora.plusSeconds(30))) {
-                throw new ErrorDeNegocio(
-                        CodigoError.de(10, 5), "Falta la confirmacion autentica del proveedor para esta recarga.");
+            ReglasDeRecarga.exigirConfirmacionAutentica(ordenId, confirmacion, ahora);
+            if (!orden.bruto().equals(confirmacion.monto())) {
+                throw new ErrorDeNegocio(CodigoError.de(10, 5), "El importe confirmado no es el de esta recarga.");
             }
             var cuenta = cuentas.bloquear(dsl, orden.cuentaId()).orElseThrow();
             // Acredita el Sistema (la consulta automatica al banco, U2) o, sobre una orden propia, quien la confirma
@@ -211,71 +193,38 @@ public class CU10RecargarSaldo {
             // que primero compara la confirmacion con la referencia del proveedor que acredito; aqui un
             // segundo abono directo sigue siendo un error, nunca un segundo asiento.
             // AP-CU10-05.
-            if (!"PENDIENTE".equals(orden.estado())) {
+            // Vencida tambien se acredita: la persona pago y la plata entro (CU-174).
+            if (!orden.admitePago()) {
                 throw new ErrorDeNegocio(CodigoError.de(10, 5), "Esa orden ya esta " + orden.estado() + ".");
             }
-            if (orden.expiraEn() != null && !confirmacion.liquidadaEn().isBefore(orden.expiraEn())) {
-                throw new ErrorDeNegocio(CodigoError.de(10, 5), "Esa orden de recarga ya vencio.");
-            }
-
-            // El asiento espejo PRIMERO (apunta a la transaccion que va a existir) y la transaccion nace ya
-            // enlazada: el libro es append-only, enlazarlos despues exigiria un UPDATE (regla 91.1.3).
-            UUID transaccionId = UUID.randomUUID();
-            UUID asientoId =
-                    espejo.asentar(dsl, cuentaPuenteDeCustodia, orden.id(), transaccionId, orden.acreditado(), ctx);
-            libro.registrarVinculada(
+            var abonado = abono.abonar(
                     dsl,
-                    transaccionId,
-                    "RECARGA",
-                    "ORDEN_RECARGA",
-                    orden.id(),
-                    "API",
-                    orden.acreditado(),
-                    "recarga:" + orden.id(),
-                    // El actor Sistema es un proceso, no una fila de identidad.usuario (FK): sin autor humano.
-                    ctx.esSistema() ? Optional.empty() : Optional.of(ctx.usuarioId()),
-                    List.of(
-                            Pata.debito(cuentaPuenteDeCustodia, orden.acreditado(), "Ingreso desde custodia"),
-                            Pata.credito(cuenta.id(), orden.acreditado(), "Recarga acreditada")),
-                    new Vinculos(Optional.empty(), Optional.of(asientoId)),
-                    ahora);
+                    new AbonoDeRecarga.Abono(
+                            cuenta.id(),
+                            orden.id(),
+                            orden.acreditado(),
+                            "recarga:" + orden.id(),
+                            ReglasDeRecarga.fechaDelPago(orden, confirmacion, ahora)),
+                    ctx);
 
             // Si otra confirmacion gano la carrera, la transaccion se revierte entera:
             // el mismo pago no puede sumar saldo dos veces.
             if (!ordenes.acreditar(
                     dsl,
                     orden.id(),
-                    transaccionId,
+                    abonado.transaccionId(),
                     confirmacion.transaccionProveedor().toString(),
                     ahora)) {
                 throw new ErrorDeNegocio(CodigoError.de(10, 5), "Otra confirmacion acredito esa orden primero.");
             }
-
-            var aplicados =
-                    limites.exigirDentroDe(dsl, new EntradaLimites(cuenta.id(), CONCEPTO, orden.acreditado()), ctx);
-            limites.acumularDentroDe(dsl, cuenta.id(), aplicados, orden.acreditado());
-
-            outbox.emitir(
-                    dsl,
-                    new EventoDominio(
-                            "nucleo_financiero.recarga_acreditada",
-                            "orden_recarga",
-                            orden.id(),
-                            Map.of(
-                                    "cuentaBilleteraId", cuenta.id().toString(),
-                                    "transaccionId", transaccionId.toString(),
-                                    "asientoId", asientoId.toString(),
-                                    "monto", orden.acreditado().toString(),
-                                    "moneda", orden.acreditado().moneda().name()),
-                            UUID.fromString(ctx.traza().id())));
 
             var despues = cuentas.ver(dsl, cuenta.id()).orElseThrow();
             BITACORA.info(
                     "CU-10 · Recarga acreditada en libro: orden={}, cuenta={}, transaccion={}",
                     orden.id(),
                     cuenta.id(),
-                    transaccionId);
-            return new SalidaAcreditacion(orden.id(), transaccionId, despues.disponible());
+                    abonado.transaccionId());
+            return new SalidaAcreditacion(orden.id(), abonado.transaccionId(), despues.disponible());
         });
     }
 

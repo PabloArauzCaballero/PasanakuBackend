@@ -749,7 +749,7 @@ OVERRIDES = {
     "postulacion_id": "postulacion_emparejamiento", "propuesta_id": "propuesta_grupo",
     "criterio_id": "criterio_emparejamiento", "reglamento_id": "reglamento_grupo",
     "orden_desembolso_id": "orden_desembolso", "orden_cobro_id": "orden_cobro",
-    "pago_sin_aplicar_id": "pago_sin_aplicar",
+    "pago_sin_aplicar_id": "pago_sin_aplicar", "recarga_sin_acreditar_id": "recarga_sin_acreditar",
     "intento_pago_id": "intento_pago", "movimiento_bancario_id": "movimiento_bancario",
     "movimiento_fondo_id": "movimiento_fondo", "conciliacion_id": "conciliacion",
     "canal_vinculado_id": "canal_vinculado", "grupo_materializado_id": "grupo",
