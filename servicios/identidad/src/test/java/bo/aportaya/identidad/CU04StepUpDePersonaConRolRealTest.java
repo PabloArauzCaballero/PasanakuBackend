@@ -20,6 +20,7 @@ import bo.aportaya.plataforma.mensajeria.Outbox;
 import com.nimbusds.jwt.SignedJWT;
 import java.time.Duration;
 import java.time.OffsetDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 import java.util.function.Supplier;
 import org.jooq.exception.DataAccessException;
@@ -194,12 +195,16 @@ class CU04StepUpDePersonaConRolRealTest extends BaseDeReplicasDeIdentidad {
         reinscribio(persona, OffsetDateTime.now().minusDays(2));
         assertThat(comoServicio(() -> stepUp.abrir("RETIRO", como(persona))).tipoDeFactor())
                 .isEqualTo("TOTP");
-        reinscribio(persona, OffsetDateTime.now().minusHours(1));
+        var haceUnaHora = OffsetDateTime.now().minusHours(1).truncatedTo(ChronoUnit.SECONDS);
+        reinscribio(persona, haceUnaHora);
 
         assertThatThrownBy(() -> comoServicio(() -> stepUp.abrir("RETIRO", como(persona))))
-                .isInstanceOfSatisfying(
-                        ErrorDeNegocio.class,
-                        e -> assertThat(e.codigo().valor()).isEqualTo("AP-CU04-11"));
+                .isInstanceOfSatisfying(ErrorDeNegocio.class, e -> {
+                    assertThat(e.codigo().valor()).isEqualTo("AP-CU04-11");
+                    assertThat(OffsetDateTime.parse(
+                                    e.detalle().get("habilitadoDesde").toString()))
+                            .isEqualTo(haceUnaHora.plusHours(24));
+                });
 
         // La espera es de quien reinscribio: la de otra persona no se le aplica.
         UUID otra = persona();

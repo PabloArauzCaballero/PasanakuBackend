@@ -2,6 +2,7 @@ package bo.aportaya.plataforma.mensajeria;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import bo.aportaya.plataforma.pruebas.KafkaDePrueba;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
@@ -70,7 +71,7 @@ class ColaMuertaSinAutoCreateKafkaTest {
     @BeforeAll
     @Timeout(value = 180, unit = TimeUnit.SECONDS)
     static void arrancar() throws Exception {
-        broker = new KafkaContainer("apache/kafka:3.8.1").withEnv("KAFKA_AUTO_CREATE_TOPICS_ENABLE", "false");
+        broker = new KafkaDePrueba("apache/kafka:3.8.1").withEnv("KAFKA_AUTO_CREATE_TOPICS_ENABLE", "false");
         broker.start();
         // Los topicos de negocio, explicitos como en TEST; la DLT solo para uno de los dos.
         crear(CON_DLT, CON_DLT + ConfiguracionMensajeria.SUFIJO_COLA_MUERTA, SIN_DLT);

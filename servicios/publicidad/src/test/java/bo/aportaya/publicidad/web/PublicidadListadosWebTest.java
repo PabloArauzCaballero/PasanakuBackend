@@ -190,6 +190,18 @@ class PublicidadListadosWebTest {
     }
 
     @Test
+    @DisplayName("200: quien gestiona anunciantes desde backoffice sigue las campanas que crea, sin poder aprobarlas")
+    void quienCreaTambienLasVe() throws Exception {
+        when(listados.campanas(any(), any(), any(), any(Integer.class), any()))
+                .thenReturn(new ConsultarListadosDePublicidad.Pagina<>(List.of(), Optional.empty(), Optional.empty()));
+
+        mvc.perform(get("/publicidad/campanas").with(Sesiones.como("OPERADOR_PUBLICIDAD", "PUBLICIDAD_ANUNCIANTES")))
+                .andExpect(status().isOk());
+        mvc.perform(get("/publicidad/campanas").with(Sesiones.como("MODERADOR_CONTENIDO", "PUBLICIDAD_MODERAR")))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
     @DisplayName("422: filtro invalido con el codigo del CU; 400 si el limite pasa de 100")
     void errores() throws Exception {
         when(listados.piezas(any(), any(), any(), any(Integer.class), any()))

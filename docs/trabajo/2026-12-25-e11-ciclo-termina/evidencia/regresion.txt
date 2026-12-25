@@ -1,0 +1,34 @@
+$ ./gradlew :servicios:{grupos,entregas,aportes}:{check,test,webTest,contractTest,sagaTest,testBarrido,integrationTest} --rerun --no-parallel
+(sagaTest no tiene clases en estos tres servicios)
+grupos contractTest 10 fallos 0 salteadas 0
+grupos integrationTest 432 fallos 0 salteadas 0
+grupos test 153 fallos 0 salteadas 0
+grupos testBarrido 2 fallos 0 salteadas 0
+grupos webTest 234 fallos 0 salteadas 0
+entregas contractTest 8 fallos 0 salteadas 0
+entregas integrationTest 268 fallos 0 salteadas 0
+entregas test 89 fallos 0 salteadas 0
+entregas testBarrido 2 fallos 1 salteadas 0
+entregas webTest 115 fallos 0 salteadas 0
+aportes contractTest 6 fallos 0 salteadas 0
+aportes integrationTest 350 fallos 0 salteadas 0
+aportes test 123 fallos 0 salteadas 0
+aportes testBarrido 4 fallos 0 salteadas 0
+aportes webTest 153 fallos 0 salteadas 0
+
+El fallo de testBarrido: un archivo de prueba de 305 lineas (limite 300). Corregido; despues:
+$ ./gradlew :servicios:entregas:{check,testBarrido,integrationTest}
+BUILD SUCCESSFUL
+
+CI de ba4a1fa64: CU28AvisoFirmadoDelProveedorTest.firmaInvalida dio PROCESADO. Es un error de la prueba, no del producto: la firma
+«mala» era la buena con los dos primeros caracteres en «00», y una de cada 256 veces la buena ya empieza asi. Ahora se cambia
+siempre el primer caracter.
+$ ./gradlew :servicios:entregas:integrationTest --rerun --tests '*AvisoFirmado*'
+BUILD SUCCESSFUL
+
+== Unida a dev 6bbe43ddd, las tres suites completas otra vez ==
+exit 0
+BUILD SUCCESSFUL in 9m 16s
+grupos contractTest 10 · integrationTest 432 · test 153 · testBarrido 2 · webTest 234 · fallos 0 · salteadas 0
+entregas contractTest 8 · integrationTest 269 · test 89 · testBarrido 2 · webTest 117 · fallos 0 · salteadas 0
+aportes contractTest 6 · integrationTest 359 · test 126 · testBarrido 4 · webTest 153 · fallos 0 · salteadas 0

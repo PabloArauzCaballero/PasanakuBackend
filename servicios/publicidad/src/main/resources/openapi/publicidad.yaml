@@ -782,7 +782,7 @@ paths:
       operationId: listarAnunciantes            # CU-110 (backoffice carril A · H7)
       summary: Anunciantes con su cuenta publicitaria, del mas nuevo al mas viejo
       description: >-
-        Para la pantalla publicidad/anunciantes. Cursor (creadoEn, id) descendente. Trae la razon social de facturacion (dato comercial que la pantalla necesita) y la cuenta publicitaria con su limite; no trae datos personales del organizador ni del socio. Exige PUBLICIDAD_ANUNCIANTES.
+        Para la pantalla publicidad/anunciantes. Cursor (creadoEn, id) descendente. Trae la razon social de facturacion (dato comercial que la pantalla necesita) y la cuenta publicitaria con su limite; no trae datos personales del organizador ni del socio. Exige PUBLICIDAD_ANUNCIANTES o PUBLICIDAD_ADMINISTRAR.
       parameters:
         - name: estados
           in: query
@@ -837,7 +837,7 @@ paths:
       operationId: listarCampanas            # CU-111 (backoffice carril A · H7)
       summary: Campanas, la que empieza antes primero
       description: >-
-        Cola de aprobacion de publicidad/campanas. Sin estados devuelve EN_REVISION. Cursor (fechaInicio, id). Importes como Dinero con su moneda. Exige PUBLICIDAD_APROBAR_CAMPANA: es la vista de Operaciones, no la del anunciante.
+        Cola de aprobacion de publicidad/campanas. Sin estados devuelve EN_REVISION. Cursor (fechaInicio, id). Importes como Dinero con su moneda. Exige PUBLICIDAD_APROBAR_CAMPANA, o PUBLICIDAD_ANUNCIANTES o PUBLICIDAD_ADMINISTRAR para que quien las crea desde backoffice las siga: es la vista de Operaciones, no la del anunciante.
       parameters:
         - name: estados
           in: query
@@ -869,7 +869,7 @@ paths:
     post:
       operationId: crearCampana
       summary: CU-111 · Crea la campana con sus conjuntos y la manda a revision
-      description: Exige PUBLICIDAD_CAMPANA_GESTIONAR para el anunciante autenticado (el mismo permiso que declara el codigo).
+      description: Exige PUBLICIDAD_CAMPANA_GESTIONAR para el anunciante autenticado, sobre sus cuentas, o PUBLICIDAD_ANUNCIANTES o PUBLICIDAD_ADMINISTRAR desde backoffice.
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
       requestBody:
@@ -958,7 +958,7 @@ paths:
     post:
       operationId: subirPiezaCreativa
       summary: CU-112 · El anunciante sube una pieza, que nace PENDIENTE
-      description: Exige PUBLICIDAD_ANUNCIANTES para el anunciante autenticado.
+      description: Exige PUBLICIDAD_ANUNCIANTES o PUBLICIDAD_ADMINISTRAR desde backoffice, o PUBLICIDAD_CAMPANA_GESTIONAR para el anunciante autenticado.
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
       requestBody:
@@ -1099,7 +1099,7 @@ paths:
       operationId: consumoDelPeriodo
       summary: CU-114 · Lo consumido en un mes, sin emitir nada
       description: >-
-        Exige PUBLICIDAD_ANUNCIANTES. Sin efecto, asi que no exige clave: es lo que
+        Exige PUBLICIDAD_ANUNCIANTES, PUBLICIDAD_ADMINISTRAR o PUBLICIDAD_CAMPANA_GESTIONAR. Sin efecto, asi que no exige clave: es lo que
         mira Contabilidad antes de correr la liquidacion.
       parameters:
         - $ref: '#/components/parameters/CuentaId'
