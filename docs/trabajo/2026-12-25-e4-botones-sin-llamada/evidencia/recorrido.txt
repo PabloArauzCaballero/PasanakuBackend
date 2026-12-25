@@ -1,0 +1,19 @@
+flutter test --dart-define=PAGOS_DE_PRUEBA=true test/identidad/declarar_cargo_publico_test.dart test/identidad/dispositivos_test.dart
+  00:03 +12: All tests passed!
+flutter test --dart-define=PAGOS_DE_PRUEBA=true
+  07:29 +2918 ~2: All tests passed!
+yarn workspace @aportaya/movil test:goldens   -> +510: All tests passed!
+yarn workspace @aportaya/movil test:a11y      -> +32: All tests passed!
+flutter analyze -> No issues found!
+
+Navegador contra los servicios reales (armado local, cuenta y datos SINTETICOS)
+Verificacion adicional
+  «No», respuesta perdida (servidor 201, la app no la recibe)  -> «No sabemos si tu respuesta quedó registrada»; 1 fila
+  «No», reintento                                              -> 201, «Registramos tu respuesta»; 2 filas, ultima es_pep=false
+  «Sí», cumplimiento apagado                                   -> 503 AP-BOR-02, mismo aviso, lo escrito sigue; 2 filas
+  «Sí», cumplimiento de vuelta                                 -> 201, «Registramos tu respuesta»; 3 filas, ultima es_pep=true
+  «Listo»                                                      -> /billetera/inicio
+Tus dispositivos
+  «Cambiar mi contraseña»                                      -> /identidad/contrasena
+  «Fui yo, ir al inicio»                                       -> /billetera/inicio
+Consola: solo los cortes provocados.

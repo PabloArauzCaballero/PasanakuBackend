@@ -1,26 +1,23 @@
-import 'package:aportaya_diseno/atomos/campo.dart';
 import 'package:aportaya_diseno/atomos/boton.dart';
 import 'package:aportaya_diseno/atomos/boton_variante.dart';
-import 'package:aportaya_diseno/atomos/grupo_radio.dart';
-import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
-import 'package:aportaya_diseno/moleculas/intro_de_pantalla.dart';
-import 'package:aportaya_diseno/moleculas/tarjeta.dart';
+import 'package:aportaya_diseno/atomos/tono.dart';
+import 'package:aportaya_diseno/moleculas/alerta.dart';
 import 'package:aportaya_diseno/moleculas/barra_de_accion.dart';
 import 'package:aportaya_diseno/moleculas/cuerpo_con_pie.dart';
+import 'package:aportaya_diseno/moleculas/intro_de_pantalla.dart';
+import 'package:aportaya_diseno/organismos/pantalla_con_cabecera.dart';
+import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:aportaya_diseno/organismos/pantalla_con_cabecera.dart';
+import 'package:go_router/go_router.dart';
 
-import 'dominio/estado_cuenta.dart';
-import 'textos.dart';
+import 'dominio/cu03_declarar_cargo_publico.dart';
+import 'formulario_de_cargo_publico.dart';
 import 'textos_de_tramites.dart';
 
-/// CU-02 (elevar nivel de debida diligencia) + CU-03 (declaración PEP), una sola
-/// pantalla como marca `docs/planes/12` fila 2.8 de la maqueta: la elevación de nivel
-/// la dispara el servidor cuando corresponde (por ejemplo, un monto declarado alto
-/// en el perfil transaccional); acá solo se recoge la declaración PEP, que es lo
-/// único con forma propia en la bóveda para esta pantalla.
+/// CU-03 — la persona declara si ejerce o ejerció un cargo público. No sube el nivel de
+/// verificación: eso es CU-02 y lo resuelve un analista de Cumplimiento.
 class PantallaDeVerificacionProfunda extends ConsumerStatefulWidget {
   const PantallaDeVerificacionProfunda({super.key});
 
@@ -31,87 +28,144 @@ class PantallaDeVerificacionProfunda extends ConsumerStatefulWidget {
 
 class _PantallaDeVerificacionProfundaState
     extends ConsumerState<PantallaDeVerificacionProfunda> {
+  final _cargo = TextEditingController();
+  final _institucion = TextEditingController();
   bool? _esPep;
-  final _detalle = TextEditingController();
+  bool _enviando = false;
+  bool _otraVez = false;
+  ResultadoDeLaDeclaracion? _resultado;
 
   @override
   void dispose() {
-    _detalle.dispose();
+    _cargo.dispose();
+    _institucion.dispose();
     super.dispose();
+  }
+
+  bool get _completa =>
+      _esPep == false ||
+      (_esPep == true &&
+          _cargo.text.trim().isNotEmpty &&
+          _institucion.text.trim().isNotEmpty);
+
+  Future<void> _confirmar() async {
+    if (_enviando) return;
+    setState(() {
+      _enviando = true;
+      _resultado = null;
+    });
+    final r = await ref.read(declararCargoPublicoProvider)(
+      esPep: _esPep!,
+      cargo: _cargo.text,
+      institucion: _institucion.text,
+    );
+    if (!mounted) return;
+    setState(() {
+      _enviando = false;
+      _resultado = r;
+      if (r is DeclaracionRegistrada) _empezarDeNuevo(otraVez: false);
+    });
+  }
+
+  void _empezarDeNuevo({required bool otraVez}) {
+    _otraVez = otraVez;
+    _esPep = null;
+    _cargo.clear();
+    _institucion.clear();
   }
 
   @override
   Widget build(BuildContext context) {
+    final lista = ref.watch(declaracionRegistradaProvider) && !_otraVez;
     return Scaffold(
       // Cabecera grande que se compacta al desplazar (ADR-053, H4.S2.M6).
-      // La acción, anclada abajo como en pedir cupo: dentro del cuerpo, para que
-      // suba con el teclado mientras se escribe.
       body: PantallaConCabecera(
-        titulo: 'Verificación adicional',
+        titulo: TextosDeTramites.pepCabecera,
         // El pie (`BarraDeAccion`) respeta el área segura de abajo por su cuenta.
         cuerpo: SafeArea(
           top: false,
           bottom: false,
           // UX-M-14: con texto > 1,3× el pie entra al desplazamiento.
           child: CuerpoConPie(
+            // Otra clave al terminar: el resultado se ve desde arriba.
+            key: ValueKey(lista),
             relleno: const EdgeInsets.all(Espacio.s4),
-            cuerpo: [
-              const IntroDePantalla(
-                icono: IconosDeMarca.expediente,
-                titulo: TextosDeTramites.pepTitulo,
-                explicacion: TextosDeTramites.pepExplicacion,
-              ),
-              Tarjeta(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      TextosIdentidad.preguntaPep,
-                      style: Tipo.cuerpoFuerte.copyWith(
-                        color: Tokens.of(context).text,
-                      ),
-                    ),
-                    const SizedBox(height: Espacio.s2),
-                    // El radio del sistema, sin opción marcada de antemano: en una
-                    // declaración de cumplimiento la respuesta la elige la persona.
-                    GrupoRadio<bool>(
-                      opciones: const {
-                        false: TextosDeTramites.pepNo,
-                        true: TextosDeTramites.pepSi,
-                      },
-                      valor: _esPep,
-                      onChanged: (v) => setState(() => _esPep = v),
-                    ),
-                    if (_esPep == true) ...[
-                      const SizedBox(height: Espacio.s3),
-                      Campo(
-                        etiqueta: TextosIdentidad.detallePep,
-                        controlador: _detalle,
-                        lineas: 3,
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ],
+            cuerpo: lista ? _registrada() : _pregunta(),
             pie: BarraDeAccion(
-              hijo: Boton(
-                texto: TextosDeTramites.pepConfirmar,
-                variante: BotonVariante.primario,
-                expandido: true,
-                motivoDeBloqueo: _esPep == null
-                    ? TextosDeTramites.pepBloqueo
-                    : null,
-                onPressed: _esPep == null
-                    ? null
-                    : () => ref
-                          .read(pepProvider.notifier)
-                          .declarar(esPep: _esPep!, detalle: _detalle.text),
-              ),
+              hijo: lista
+                  ? Boton(
+                      texto: TextosDeTramites.pepVolver,
+                      variante: BotonVariante.primario,
+                      expandido: true,
+                      onPressed: () => context.canPop()
+                          ? context.pop()
+                          : context.go('/billetera/inicio'),
+                    )
+                  : Boton(
+                      texto: TextosDeTramites.pepConfirmar,
+                      variante: BotonVariante.primario,
+                      expandido: true,
+                      cargando: _enviando,
+                      motivoDeBloqueo: _completa
+                          ? null
+                          : _esPep == null
+                          ? TextosDeTramites.pepBloqueo
+                          : TextosDeTramites.pepFaltaDetalle,
+                      onPressed: _completa && !_enviando ? _confirmar : null,
+                    ),
             ),
           ),
         ),
       ),
     );
+  }
+
+  List<Widget> _registrada() => [
+    Semantics(
+      liveRegion: true,
+      child: const IntroDePantalla(
+        icono: IconosDeMarca.listo,
+        titulo: TextosDeTramites.pepLista,
+        explicacion: TextosDeTramites.pepListaDetalle,
+      ),
+    ),
+    Boton(
+      texto: TextosDeTramites.pepOtraVez,
+      variante: BotonVariante.secundario,
+      expandido: true,
+      onPressed: () => setState(() => _empezarDeNuevo(otraVez: true)),
+    ),
+  ];
+
+  List<Widget> _pregunta() {
+    final r = _resultado;
+    final rechazo = r is DeclaracionRechazada ? r.mensaje : null;
+    return [
+      const IntroDePantalla(
+        icono: IconosDeMarca.expediente,
+        titulo: TextosDeTramites.pepTitulo,
+        explicacion: TextosDeTramites.pepExplicacion,
+      ),
+      if (r is DeclaracionEnDuda || rechazo != null) ...[
+        Semantics(
+          liveRegion: true,
+          child: Alerta(
+            titulo: rechazo ?? TextosDeTramites.pepEnDuda,
+            detalle: rechazo == null ? TextosDeTramites.pepEnDudaDetalle : null,
+            tono: rechazo == null ? Tono.aviso : Tono.error,
+          ),
+        ),
+        const SizedBox(height: Espacio.s3),
+      ],
+      FormularioDeCargoPublico(
+        esPep: _esPep,
+        cargo: _cargo,
+        institucion: _institucion,
+        habilitado: !_enviando,
+        onRespuesta: (v) => setState(() => _esPep = v),
+        // Al corregir se va lo que el servidor dijo del intento anterior.
+        onChanged: () => setState(() => _resultado = null),
+      ),
+    ];
   }
 }
