@@ -122,6 +122,7 @@ public class NotificacionRepositorio {
     /** El evento notificable y su politica: categoria, prioridad y si es obligatorio. */
     public Optional<Evento> evento(DSLContext dsl, UUID eventoId) {
         Record fila = dsl.select(
+                        DSL.field("tipo", String.class),
                         DSL.field("categoria", String.class),
                         DSL.field("prioridad", String.class),
                         DSL.field("es_obligatorio", Boolean.class),
@@ -134,6 +135,7 @@ public class NotificacionRepositorio {
                 .fetchOne();
         return Optional.ofNullable(fila)
                 .map(f -> new Evento(
+                        f.get("tipo", String.class),
                         f.get("categoria", String.class),
                         f.get("prioridad", String.class),
                         f.get("es_obligatorio", Boolean.class),
@@ -268,6 +270,7 @@ public class NotificacionRepositorio {
      * @param cadenaRespaldo el orden de los canales externos: sale por el primero que se pueda; los demas son respaldo.
      */
     public record Evento(
+            String tipo,
             String categoria,
             String prioridad,
             boolean esObligatorio,

@@ -4,6 +4,7 @@ import bo.aportaya.notificaciones.aplicacion.CU80DespacharNotificacion.EntradaDe
 import bo.aportaya.notificaciones.aplicacion.CU80DespacharNotificacion.SalidaDespacho;
 import bo.aportaya.notificaciones.dominio.Canal;
 import bo.aportaya.notificaciones.dominio.PlantillaRenderizada;
+import bo.aportaya.notificaciones.dominio.PrioridadDelCorreo;
 import bo.aportaya.notificaciones.dominio.VentanaDeEnvio;
 import bo.aportaya.notificaciones.infraestructura.NotificacionRepositorio;
 import bo.aportaya.notificaciones.infraestructura.PlantillaRepositorio;
@@ -67,6 +68,12 @@ public class DespachoDeAviso {
 
         if (!canalesEncendidos.contains(canal)) {
             return Paso.noSale(noSale(dsl, entrada, ctx, "El canal " + canal + " esta apagado en este entorno."));
+        }
+        if (canal == Canal.CORREO
+                && PrioridadDelCorreo.de(evento.tipo(), evento.categoria(), obligatorio)
+                        == PrioridadDelCorreo.SOLO_EN_LA_APP) {
+            return Paso.noSale(
+                    noSale(dsl, entrada, ctx, "Ese aviso queda en la app: por correo sale solo lo obligatorio."));
         }
         var verificado = notificaciones.canalVerificado(dsl, entrada.destinatarioId(), canal);
         if (verificado.isEmpty() && canal != Canal.IN_APP) {
