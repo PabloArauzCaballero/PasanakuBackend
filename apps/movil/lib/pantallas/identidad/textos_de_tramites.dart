@@ -4,11 +4,22 @@
 abstract final class TextosDeTramites {
   static const contrasenaTitulo = 'Elegí una contraseña nueva';
   static const contrasenaExplicacion =
-      'Primero escribí la que usás hoy. La nueva necesita 8 caracteres o más, '
+      'Primero escribí la que usás hoy. La nueva necesita 10 caracteres o más, '
       'al menos un número y ningún espacio.';
   static const contrasenaBloqueo =
       'Escribí tu contraseña actual y una nueva que cumpla las reglas.';
   static const contrasenaGuardar = 'Guardar contraseña nueva';
+  static const contrasenaCorta = 'Diez caracteres como mínimo.';
+  static const contrasenaActualNoCoincide =
+      'No es tu contraseña actual. Si la cambiaste recién, probá con la nueva.';
+  static const contrasenaLista = 'Tu contraseña cambió';
+  static const contrasenaListaDetalle =
+      'Desde ahora entrás con la nueva. En tus otros dispositivos se cerró la sesión.';
+  static const contrasenaVolver = 'Volver a mi perfil';
+  static const contrasenaEnDuda = 'No sabemos si se guardó';
+  static const contrasenaEnDudaDetalle =
+      'No nos llegó la respuesta. Tu contraseña puede ser la de antes o la nueva: '
+      'cuando vuelvas a ingresar, probá las dos.';
 
   // La baja se cuenta sin culpa y sin esconder la salida: qué pasa, qué hace falta
   // antes, y un botón que dice exactamente lo que hace. Se confirma una vez más en la
