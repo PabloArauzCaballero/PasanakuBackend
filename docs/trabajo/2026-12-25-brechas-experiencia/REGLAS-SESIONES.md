@@ -140,3 +140,20 @@ Sigue abierto: vencimiento y devengo de la factura de publicidad, asientos por d
 
 - La pasada final corre sobre `dev` completo, contra servicios reales, y va ANTES del pase a `test`. Ninguna sesión prueba lo que ella misma escribió.
 - Todo P0 y P1 se corrige y se vuelve a probar; el ciclo se repite hasta que una vuelta entera termine sin ninguno.
+
+## Huecos que encontró A1 (05:12 UTC, leídos, sin ejecutar) y su dueño
+
+| Hueco | Dueño |
+|---|---|
+| Avisar cuando la plata se mueve; avisar venta, entrega, cancelación y devolución | E12, con eventos de E1 y E3 |
+| Bandeja de retiros; pago al negocio rechazado; asiento de transferencias entre personas | E11 |
+| Resolver una coincidencia de listas en el alta | E7 |
+| Simular recarga y retiro desde el backoffice; menú completo; respuestas guardadas y encuesta | E5 |
+| Comprobante compartible | E2 |
+| Anuncio visible en la app, imagen, impresiones, clics y toque del push | E8 |
+| Página de enlaces, estadísticas y abrir la app | E9 |
+| Bandeja de fallidos con reproceso; latencia | E10 |
+| Grafana con https e ingreso | E6 prepara, decide el usuario |
+| `PAGOS_DE_PRUEBA` en los guiones de TEST; portal del proveedor en Coolify | D1 |
+
+Condiciones nuevas para `test`: 22, pasada final en tres escenarios sin P0 ni P1; 23, portal del proveedor desplegado con su dominio.
