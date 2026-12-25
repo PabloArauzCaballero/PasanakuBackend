@@ -60,7 +60,6 @@ propios permisos (403 `AP-CU145-11`) y edición simultánea (una entra, la otra 
 |---|---|---|
 | H5.S8.M13 | TODO | Que E1 publique los retiros de un negocio desde una hora |
 | H5.S8.M14 | TODO | Que E5 deje el reverso en espera cuando el negocio está frenado |
-| ninguna | | |
 
 ## Evidencia
 - `evidencia/01-reproduccion.txt`, `02-recorrido-nuevo.txt`, `03-pruebas-y-gates.txt` y `04-pantallas-reales.txt`.
