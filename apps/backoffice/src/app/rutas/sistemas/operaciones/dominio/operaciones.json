@@ -18392,6 +18392,12 @@
         "siguiente": "Respuesta de la operación"
       },
       {
+        "codigo": "HTTP_400",
+        "http": 400,
+        "condicion": "AP-VAL-02 · `limite` fuera de rango, o `despuesDeFecha` sin `despuesDeId`",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
         "codigo": "HTTP_401",
         "http": 401,
         "condicion": "Sin token valido",
@@ -18401,12 +18407,6 @@
         "codigo": "HTTP_403",
         "http": 403,
         "condicion": "Sin VERIFICACION_RESOLVER, o AP-CU18-11 SOLO_OPERADOR (la sesion no es de operador)",
-        "siguiente": "Rechazo: el flujo no avanza"
-      },
-      {
-        "codigo": "HTTP_422",
-        "http": 422,
-        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -18751,12 +18751,6 @@
         "codigo": "AP-CU18-16",
         "http": 409,
         "condicion": "CLAVE_DE_OTRO_PEDIDO · la Idempotency-Key ya se uso con otro operador u otra decision: 409 (R10-30, 2.9.0)",
-        "siguiente": "Rechazo: el flujo no avanza"
-      },
-      {
-        "codigo": "AP-CU18-17",
-        "http": null,
-        "condicion": "CURSOR_A_MEDIAS · la cola por verificar se pidio con despuesDeFecha y sin despuesDeId (5.4.0)",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],

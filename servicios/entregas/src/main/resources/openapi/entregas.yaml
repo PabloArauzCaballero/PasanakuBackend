@@ -26,7 +26,6 @@
 #   AP-CU18-14  CLAVE_DE_OTRA_CUENTA  · la Idempotency-Key ya se uso para decidir otra cuenta: 409 (P-25, 2.8.0)
 #   AP-CU18-15  MISMO_OPERADOR_REVISA · quien tomo la decision revisada no la revisa: 403 (P-25b, R10-27, 2.9.0)
 #   AP-CU18-16  CLAVE_DE_OTRO_PEDIDO  · la Idempotency-Key ya se uso con otro operador u otra decision: 409 (R10-30, 2.9.0)
-#   AP-CU18-17  CURSOR_A_MEDIAS       · la cola por verificar se pidio con despuesDeFecha y sin despuesDeId (5.4.0)
 #
 # CU-22 · Liquidar y entregar el fondo
 #   AP-CU22-01  BOLSA_INCOMPLETA      · se recaudo menos de lo prometido
@@ -374,9 +373,11 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/PaginaDeCuentasPorVerificar' }
-        '422':
-          # AP-CU18-17
-          $ref: '#/components/responses/ReglaDeNegocio'
+        '400':
+          description: AP-VAL-02 · `limite` fuera de rango, o `despuesDeFecha` sin `despuesDeId`
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
         '403':
           description: Sin VERIFICACION_RESOLVER, o AP-CU18-11 SOLO_OPERADOR (la sesion no es de operador)
           content:

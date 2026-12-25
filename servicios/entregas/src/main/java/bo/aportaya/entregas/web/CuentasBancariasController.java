@@ -124,17 +124,16 @@ public class CuentasBancariasController implements CuentasBancariasApi {
                 .getRemoteAddr();
     }
 
-    /**
-     * P-25 · un OPERADOR de backoffice decide la titularidad de una cuenta destino. El permiso lo exige la pagina; que la
-     * sesion sea de operador, que no sea el titular, el segundo factor, la idempotencia y el enfriamiento, el caso de
-     * uso (regla 95.6.1: la pantalla no es la barrera).
-     */
     /** Condicion 78 · la cola del operador. El motivo solo ayuda a la pantalla: al decidir, la regla se aplica de nuevo. */
     @Override
     @Permiso("VERIFICACION_RESOLVER")
     public ResponseEntity<PaginaDeCuentasPorVerificar> listarCuentasPorVerificar(
             Integer limite, OffsetDateTime despuesDeFecha, UUID despuesDeId) {
         Traza.marcarCasoDeUso("CU-18", "por-verificar");
+        // Un cursor a medias es entrada mal formada (400 AP-VAL-02), no una regla del caso de uso.
+        if (despuesDeFecha != null && despuesDeId == null) {
+            throw new jakarta.validation.ConstraintViolationException("cursor a medias", java.util.Set.of());
+        }
         var pagina = porVerificar.pagina(limite, despuesDeFecha, despuesDeId, ip(), sesion.actual());
         var respuesta = new PaginaDeCuentasPorVerificar();
         for (var f : pagina.filas()) {
@@ -158,6 +157,11 @@ public class CuentasBancariasController implements CuentasBancariasApi {
         return ResponseEntity.ok(respuesta);
     }
 
+    /**
+     * P-25 · un OPERADOR de backoffice decide la titularidad de una cuenta destino. El permiso lo exige la pagina; que la
+     * sesion sea de operador, que no sea el titular, el segundo factor, la idempotencia y el enfriamiento, el caso de
+     * uso (regla 95.6.1: la pantalla no es la barrera).
+     */
     @Override
     @Permiso("VERIFICACION_RESOLVER")
     public ResponseEntity<SalidaVerificacionOperador> verificarCuentaPorOperador(

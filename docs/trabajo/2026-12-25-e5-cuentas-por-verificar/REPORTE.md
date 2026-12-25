@@ -51,3 +51,4 @@ Riesgo residual: quien verifica ve a quién pertenece cada cuenta. Es lo mínimo
 ## Decisiones y ambigüedades
 - Las cuentas viejas quedan sin fecha en vez de recibir una inventada (regla 97.4.1). A confirmar: orquestadora.
 - Versión del contrato 5.4.0, dada por F1.
+- Un cursor a medias es 400 AP-VAL-02, como en el catálogo de `publicidad`, y no un código de CU-18: el 17 y el 18 son de #1073.

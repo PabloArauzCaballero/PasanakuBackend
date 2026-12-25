@@ -190,7 +190,7 @@
             }
           ]
         },
-        "description": "## Las cuentas destino que esperan que un operador las verifique\n\nPENDIENTE y EN_REVISION, la que mas espera primero. Las registradas antes de guardar esa fecha no la tienen y salen antes que todas. Cursor (enEsperaDesde, cuentaId): `proximoId` ausente es que no hay mas, y `proximoFecha` puede venir ausente con `proximoId` presente (se pide solo con `despuesDeId`). Respuesta minima (90.1.8): numero enmascarado y titular, sin documento. Incluye las que ESTA sesion no puede decidir, con el motivo; la regla la aplica `verificarCuentaPorOperador`. Cada titular mostrado deja su rastro (90.2.7). Exige VERIFICACION_RESOLVER en una sesion de operador.\n\n| | |\n| --- | --- |\n| **Servicio** | `entregas` |\n| **Operacion** | `listarCuentasPorVerificar` |\n| **Ruta** | `GET /api/v1/cuentas-bancarias/por-verificar` |\n| **Permiso** | `VERIFICACION_RESOLVER` |\n| **Respuestas** | `200`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU18-11` | Solo operador |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+        "description": "## Las cuentas destino que esperan que un operador las verifique\n\nPENDIENTE y EN_REVISION, la que mas espera primero. Las registradas antes de guardar esa fecha no la tienen y salen antes que todas. Cursor (enEsperaDesde, cuentaId): `proximoId` ausente es que no hay mas, y `proximoFecha` puede venir ausente con `proximoId` presente (se pide solo con `despuesDeId`). Respuesta minima (90.1.8): numero enmascarado y titular, sin documento. Incluye las que ESTA sesion no puede decidir, con el motivo; la regla la aplica `verificarCuentaPorOperador`. Cada titular mostrado deja su rastro (90.2.7). Exige VERIFICACION_RESOLVER en una sesion de operador.\n\n| | |\n| --- | --- |\n| **Servicio** | `entregas` |\n| **Operacion** | `listarCuentasPorVerificar` |\n| **Ruta** | `GET /api/v1/cuentas-bancarias/por-verificar` |\n| **Permiso** | `VERIFICACION_RESOLVER` |\n| **Respuestas** | `200`, `400`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU18-11` | Solo operador |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -200,7 +200,7 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [200, 401, 403, 422];",
+              "const esperadas = [200, 400, 401, 403];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",

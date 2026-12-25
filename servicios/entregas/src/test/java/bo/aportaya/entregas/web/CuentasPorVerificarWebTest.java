@@ -115,4 +115,15 @@ class CuentasPorVerificarWebTest {
         }
         verifyNoInteractions(porVerificar);
     }
+
+    @Test
+    @DisplayName("CU-18 · un cursor a medias (fecha sin id) es 400 AP-VAL-02, sin consultar")
+    void cursorAMedias() throws Exception {
+        mvc.perform(get(RUTA)
+                        .param("despuesDeFecha", "2026-01-01T00:00:00Z")
+                        .with(Sesiones.como("BACKOFFICE", "VERIFICACION_RESOLVER")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.codigo").value("AP-VAL-02"));
+        verifyNoInteractions(porVerificar);
+    }
 }
