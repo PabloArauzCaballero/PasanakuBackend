@@ -199,6 +199,7 @@ REVOKE UPDATE, DELETE ON identidad.evidencia_step_up_consumida FROM svc_identida
 REVOKE UPDATE, DELETE ON entregas.evidencia_step_up_entrega FROM svc_entregas;
 REVOKE UPDATE, DELETE ON erp.factura_proveedor FROM svc_erp;
 REVOKE UPDATE, DELETE ON publicidad.factura_publicidad FROM svc_publicidad;
+REVOKE UPDATE, DELETE ON cumplimiento.formulario_medido_de_nuevo_uif FROM svc_cumplimiento;
 REVOKE UPDATE, DELETE ON kyc.foto_expediente FROM svc_kyc;
 REVOKE UPDATE, DELETE ON entregas.historial_estado_entrega FROM svc_entregas;
 REVOKE UPDATE, DELETE ON garantia.historial_estado_incumplimiento FROM svc_garantia;
@@ -211,6 +212,7 @@ REVOKE UPDATE, DELETE ON auditoria.indicador_kpi FROM svc_auditoria;
 REVOKE UPDATE, DELETE ON identidad.intento_validacion_token FROM svc_identidad;
 REVOKE UPDATE, DELETE ON publicidad.linea_factura_publicidad FROM svc_publicidad;
 REVOKE UPDATE, DELETE ON transparencia.logro_de_grupo FROM svc_transparencia;
+REVOKE UPDATE, DELETE ON cumplimiento.medicion_corregida_uif FROM svc_cumplimiento;
 REVOKE UPDATE, DELETE ON nucleo_financiero.movimiento_billetera FROM svc_nucleo_financiero;
 REVOKE UPDATE, DELETE ON nucleo_financiero.movimiento_contable FROM svc_nucleo_financiero;
 REVOKE UPDATE, DELETE ON nucleo_financiero.movimiento_custodia FROM svc_nucleo_financiero;

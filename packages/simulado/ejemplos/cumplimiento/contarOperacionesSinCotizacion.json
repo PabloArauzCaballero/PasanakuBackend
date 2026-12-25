@@ -1,0 +1,48 @@
+{
+  "servicio": "cumplimiento",
+  "operacion": "contarOperacionesSinCotizacion",
+  "metodo": "get",
+  "ruta": "/uif/operaciones/sin-cotizacion",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "total": 0,
+        "dias": [
+          {
+            "fecha": "2026-01-15",
+            "cuantas": 1
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "total": 0,
+        "dias": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "total": 0,
+        "dias": [
+          {
+            "fecha": "2026-01-15",
+            "cuantas": 1
+          }
+        ]
+      }
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU41-01",
+        "mensaje": "Sin tipo de cambio",
+        "detalle": {},
+        "trazaId": "traza-contarOperacionesSinCotizacion-rechazo"
+      }
+    }
+  }
+}

@@ -2,6 +2,7 @@ package bo.aportaya.cumplimiento.aplicacion;
 
 import bo.aportaya.cumplimiento.dominio.OperacionesDelLibro;
 import bo.aportaya.cumplimiento.dominio.OperacionesDelLibro.Operacion;
+import bo.aportaya.cumplimiento.infraestructura.MedicionCorregidaRepositorio;
 import bo.aportaya.cumplimiento.infraestructura.OperacionEvaluadaRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -19,7 +20,8 @@ import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * Que ninguna operacion quede sin evaluar: recorre el libro por secuencia y evalua lo que no haya llegado por aviso (un
- * mensaje perdido, el servicio caido, la cola muerta), y despues reintenta las pendientes.
+ * mensaje perdido, el servicio caido, la cola muerta), y despues reintenta las pendientes. Antes de todo, vuelve a medir lo que se
+ * habia medido con una cotizacion corregida (R-UIF-23).
  *
  * <p>Recuerda hasta donde confirmo en la propia tabla ({@code cotejada_en}) y vuelve a mirar un margen hacia atras, porque
  * dos transacciones pueden confirmarse en un orden distinto al de su secuencia. Repetir no duplica. Cada operacion va en su
@@ -28,7 +30,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 @Service
 public class PonerAlDiaOperacionesUif {
 
-    public record Salida(int cotejadas, int recuperadas, int resueltas, int fallidas) {}
+    public record Salida(int cotejadas, int recuperadas, int resueltas, int corregidas, int fallidas) {}
 
     private static final Logger LOG = LoggerFactory.getLogger(PonerAlDiaOperacionesUif.class);
 
@@ -36,6 +38,7 @@ public class PonerAlDiaOperacionesUif {
     private final TransactionTemplate transaccion;
     private final OperacionesDelLibro libro;
     private final OperacionEvaluadaRepositorio evaluadas;
+    private final MedicionCorregidaRepositorio correcciones;
     private final EvaluarOperacionUif motor;
     private final Reloj reloj;
     private final Duration margen;
@@ -47,6 +50,7 @@ public class PonerAlDiaOperacionesUif {
             TransactionTemplate transaccion,
             OperacionesDelLibro libro,
             OperacionEvaluadaRepositorio evaluadas,
+            MedicionCorregidaRepositorio correcciones,
             EvaluarOperacionUif motor,
             Reloj reloj,
             @Value("${cumplimiento.umbrales-uif.margen}") Duration margen,
@@ -56,6 +60,7 @@ public class PonerAlDiaOperacionesUif {
         this.transaccion = transaccion;
         this.libro = libro;
         this.evaluadas = evaluadas;
+        this.correcciones = correcciones;
         this.motor = motor;
         this.reloj = reloj;
         this.margen = margen;
@@ -66,6 +71,7 @@ public class PonerAlDiaOperacionesUif {
     public Salida ejecutar() {
         ContextoSesion ctx = RecibirOperacionUif.contexto(UUID.randomUUID());
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
+        Correcciones corregidas = volverAMedir(ctx);
         long desde = leer(ctx, dsl -> evaluadas.cursor(dsl, ahora.minus(margen)));
         int cotejadas = 0;
         int recuperadas = 0;
@@ -97,7 +103,31 @@ public class PonerAlDiaOperacionesUif {
             }
             desde = operaciones.getLast().secuencia();
         }
-        return new Salida(cotejadas, recuperadas, resolverPendientes(ctx), fallidas);
+        return new Salida(
+                cotejadas,
+                recuperadas,
+                resolverPendientes(ctx),
+                corregidas.operaciones(),
+                fallidas + corregidas.fallidas());
+    }
+
+    private record Correcciones(int operaciones, int fallidas) {}
+
+    /** Una persona por transaccion: la que falla queda para la proxima corrida y no frena a las demas. */
+    private Correcciones volverAMedir(ContextoSesion ctx) {
+        int operaciones = 0;
+        int fallidas = 0;
+        for (UUID titular : leer(ctx, dsl -> correcciones.titularesPorCorregir(dsl, porPagina * paginasPorCorrida))) {
+            try {
+                operaciones += transaccion.execute(t -> motor.corregir(titular, ctx));
+            } catch (RuntimeException noSePudo) {
+                LOG.warn(
+                        "no se pudo volver a medir a una persona: {}",
+                        noSePudo.getClass().getSimpleName());
+                fallidas++;
+            }
+        }
+        return new Correcciones(operaciones, fallidas);
     }
 
     private int resolverPendientes(ContextoSesion ctx) {

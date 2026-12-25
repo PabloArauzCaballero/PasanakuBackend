@@ -694,8 +694,9 @@ dos años después: cada recálculo daría un número distinto.
 momento del hecho. Esta tabla es de dónde sale ese número, y `fuente` dice si vino
 del banco central, de un proveedor o de una carga manual.
 
-**A nivel de sistema.** `UNIQUE (moneda_origen, moneda_destino, fecha, fuente)`:
-la oficial y una manual del mismo día conviven, y rige la oficial. El
+**A nivel de sistema.** Una sola vigente por
+par, fecha y fuente: la oficial y una manual del mismo día conviven, y rige la
+oficial. Una manual corregida queda con `reemplazado_en` y ya no rige. El
 control de umbrales (CU-41, CU-42) divide por la oficial de dólar a boliviano, la
 más reciente dentro de su vigencia. **Sin una vigente la operación queda pendiente
 de medir**: no se inventa una conversión ni se la da por no alcanzada.

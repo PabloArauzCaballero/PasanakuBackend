@@ -1,46 +1,77 @@
-./gradlew de tarifas, cumplimiento, nucleo-financiero (integracion), auditoria (unidad) y comun-pruebas
+./gradlew de tarifas, cumplimiento, auditoria (test, integrationTest, webTest, contractTest) y comun-pruebas (contractTest, testBarrido)
 
-comun-pruebas      contractTest     pruebas=25 salteadas=0 fallas=0 errores=0
-comun-pruebas      testBarrido      pruebas=10 salteadas=0 fallas=0 errores=0
-auditoria          test             pruebas=93 salteadas=0 fallas=0 errores=0
-cumplimiento       contractTest     pruebas=6 salteadas=0 fallas=0 errores=0
-cumplimiento       integrationTest  pruebas=482 salteadas=0 fallas=0 errores=0
-cumplimiento       test             pruebas=64 salteadas=0 fallas=0 errores=0
-cumplimiento       testBarrido      pruebas=2 salteadas=0 fallas=0 errores=0
-cumplimiento       webTest          pruebas=146 salteadas=0 fallas=0 errores=0
-nucleo-financiero  integrationTest  pruebas=1075 salteadas=0 fallas=0 errores=0
-tarifas            integrationTest  pruebas=237 salteadas=0 fallas=0 errores=0
-tarifas            test             pruebas=83 salteadas=0 fallas=0 errores=0
-tarifas            testBarrido      pruebas=2 salteadas=0 fallas=0 errores=0
-tarifas            webTest          pruebas=120 salteadas=0 fallas=0 errores=0
-TOTAL 2345
+comun-pruebas      contractTest     pruebas=25 fallas=0
+comun-pruebas      testBarrido      pruebas=10 fallas=0
+auditoria          integrationTest  pruebas=122 fallas=0
+auditoria          test             pruebas=93 fallas=0
+auditoria          webTest          pruebas=101 fallas=0
+cumplimiento       contractTest     pruebas=6 fallas=0
+cumplimiento       integrationTest  pruebas=501 fallas=0
+cumplimiento       test             pruebas=64 fallas=0
+cumplimiento       webTest          pruebas=147 fallas=0
+tarifas            integrationTest  pruebas=247 fallas=0
+tarifas            test             pruebas=83 fallas=0
+tarifas            webTest          pruebas=121 fallas=0
+TOTAL 1520
 
-backoffice: test:front 1947, test:a11y 111, visual 42 (7 estados, 3 anchos, 2 temas): 0 fallas
+backoffice: test:front 1953, test:a11y 111, visual 90 (54 de la cotizacion y 36 de formularios de operaciones): 0 fallas
+Con el motor roto a proposito (un formulario que ya no alcanza sigue cerrando la ventana), CotizacionCorregidaRepositorioTest da 5 fallas.
 
 Pruebas de la condicion 102:
+ PASS CotizacionCorregidaRepositorioTest | dos corridas a la vez: cada operacion se corrige una vez y nace un solo formulario
+ PASS CotizacionCorregidaRepositorioTest | el control muestra las dos medidas, deja rastro de quien miro, y las dos tablas no se editan
+ PASS CotizacionCorregidaRepositorioTest | si con la corregida sigue alcanzando, cierra la ventana como antes; corregir dos veces guarda cada paso
+ PASS CotizacionCorregidaRepositorioTest | serie 1
+ PASS CotizacionCorregidaRepositorioTest | serie 2
+ PASS CotizacionCorregidaRepositorioTest | serie 3
+ PASS CotizacionCorregidaRepositorioTest | serie 4
+ PASS CotizacionCorregidaRepositorioTest | serie 5
+ PASS CotizacionCorregidaRepositorioTest | serie 6
+ PASS CotizacionCorregidaRepositorioTest | serie 7
+ PASS CotizacionCorregidaRepositorioTest | serie 8
+ PASS CotizacionCorregidaRepositorioTest | si mientras tanto llego la oficial, se vuelve a medir con la oficial
+ PASS CotizacionCorregidaRepositorioTest | un ROG de una sola operacion tambien se mide de nuevo, y la operacion pasa a sumar en su ventana
+ PASS CotizacionCorregidaRepositorioTest | media de mas: el formulario queda igual, se ve que ya no alcanza, y deja de cortar la cuenta de la persona
+ PASS CotizacionCorregidaRepositorioTest | repetir no duplica nada: ni medidas, ni formularios, ni mediciones nuevas de los formularios
+ PASS CotizacionCorregidaRepositorioTest | el formulario de una operacion en dolares que sumaba una mal medida tambien se mide de nuevo
+ PASS CotizacionCorregidaRepositorioTest | media de menos: al corregirla nace el formulario que faltaba, uno solo, y las dos medidas quedan a la vista
  PASS CotizacionDeUmbralesRepositorioTest | una operacion en dolares no usa cotizacion y se mide aunque no haya ninguna
+ PASS CotizacionDeUmbralesRepositorioTest | una cotizacion cargada a mano mide todas las que esperaban de su dia y de los siguientes, y el conteo baja a cero
  PASS CotizacionDeUmbralesRepositorioTest | limite: a los cinco dias todavia mide; a los seis queda pendiente y se mide sola al llegar una nueva
  PASS CotizacionDeUmbralesRepositorioTest | correcto: divide por la vigente y guarda cual fue; el acumulado usa lo ya medido, no lo recalcula
  PASS CotizacionDeUmbralesRepositorioTest | invalido: ni la inversa, ni otra fuente, ni otra moneda sirven: queda pendiente
  PASS CotizacionDelDolarTest | correcto: divide por la oficial y conserva con cual lo hizo
  PASS CotizacionDelDolarTest | limite: medio centavo exacto va al par, y un centavo de boliviano no se pierde en una excepcion
  PASS CotizacionDelDolarTest | invalido: sin valor, en cero o negativa no hay conversion
+ PASS CU30CotizacionAjenaTest | rechaza · R-TAR-23: nadie acepta la cotizacion de otra cuenta, y la duena si
+ PASS CU30CotizacionAjenaTest | rechaza · R-TAR-23: la clave repetida con otro importe, hecho, tarifario o grupo es AP-CU30-07, sin el filtro HTTP
+ PASS CU30CotizacionManualTest | Dada una cotización manual que se aparta mucho de la última oficial · Cuando otra persona la autoriza sin explicar por qué · Entonces se rechaza y no rige; con el motivo, queda guardado
  PASS CU30CotizacionManualTest | rechaza que la misma persona pida y autorice o rechace, y no carga nada (AP-CU30-10, R-TAR-28)
  PASS CU30CotizacionManualTest | Dada una cotización manual ya cargada · Cuando llega la oficial del mismo día · Entonces entra igual y para cobrar comisiones se usa solo la oficial
  PASS CU30CotizacionManualTest | Dado un día sin cotización oficial · Cuando una persona de Tesorería pide una con su fuente y otra la autoriza · Entonces queda cargada para ese día con las dos firmas
+ PASS CU30CotizacionManualTest | Dada una cotización manual equivocada ya autorizada · Cuando una persona pide corregirla y otra la autoriza · Entonces rige la nueva y la anterior queda guardada como reemplazada
  PASS CotizacionManualRepositorioTest | repetition 1 of 5
  PASS CotizacionManualRepositorioTest | repetition 2 of 5
  PASS CotizacionManualRepositorioTest | repetition 3 of 5
  PASS CotizacionManualRepositorioTest | repetition 4 of 5
  PASS CotizacionManualRepositorioTest | repetition 5 of 5
+ PASS CotizacionManualRepositorioTest | limite del desvio: el 10 por ciento justo no pide motivo, un poco mas si, y sin oficial siempre
  PASS CotizacionManualRepositorioTest | limite: hoy y hace cinco dias se admiten; mañana y hace seis no (AP-CU30-09)
  PASS CotizacionManualRepositorioTest | resuelta no cambia: repetir la misma firma devuelve lo mismo; otra resolucion, u otra persona, se rechaza
+ PASS CotizacionManualRepositorioTest | repetition 1 of 5
+ PASS CotizacionManualRepositorioTest | repetition 2 of 5
+ PASS CotizacionManualRepositorioTest | repetition 3 of 5
+ PASS CotizacionManualRepositorioTest | repetition 4 of 5
+ PASS CotizacionManualRepositorioTest | repetition 5 of 5
+ PASS CotizacionManualRepositorioTest | rechazar una correccion deja rigiendo la que estaba; y se corrige aunque ya haya llegado la oficial
  PASS CotizacionManualRepositorioTest | el panorama trae la oficial con su vigencia y las cargas, la mas nueva primero
  PASS CotizacionManualRepositorioTest | un solo pedido vivo por dia; repetir la clave devuelve el mismo, y la clave de otro pedido se rechaza
  PASS CotizacionManualRepositorioTest | con la oficial de ese dia no se pide ni se autoriza (AP-CU30-08); la de otro dia no estorba
+ PASS CotizacionManualRepositorioTest | solo se corrige la autorizada vigente de ese dia: ni una pedida, ni una reemplazada, ni una inventada
  PASS CotizacionesDelDolarWebTest | Inválido · autorizar sin token es 401 y sin el permiso de Tesoreria 403
  PASS CotizacionesDelDolarWebTest | Correcto · pedir contesta 201 con el valor como cadena decimal
  PASS CotizacionesDelDolarWebTest | Inválido · cero, con coma, sin https, sin fuente o con un campo de mas: 400 y no se pide nada
  PASS CotizacionesDelDolarWebTest | Correcto e inválido · otra persona autoriza y rechaza; quien la pidio recibe AP-CU30-10
  PASS CotizacionesDelDolarWebTest | Correcto · el panorama trae la oficial, hasta cuando sirve, y si la carga la pidio quien mira
+ PASS CotizacionesDelDolarWebTest | Correcto e inválido · la correccion viaja con su motivo; sin motivo, o corto, 400
  PASS CotizacionesDelDolarWebTest | Inválido · rechazar sin token es 401 y sin el permiso de Tesoreria 403

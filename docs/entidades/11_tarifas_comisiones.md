@@ -269,7 +269,7 @@ quede rastro (DECISIONES, tanda 6).
 
 **Por qué debe existir.** Un valor cargado a mano decide qué se informa. Por eso lo pide una persona y lo autoriza otra, y queda quién, cuándo y de dónde salió.
 
-**A nivel de sistema.** `estado` ∈ PEDIDA/AUTORIZADA/RECHAZADA; resuelta no se toca (R-TAR-28). Al autorizarla se escribe en `catalogo.tipo_cambio` con `fuente = 'MANUAL'`, en la misma transacción. Una sola pedida o autorizada por día. No sirve para cobrar comisiones: esas usan solo la oficial (CU-30).
+**A nivel de sistema.** `estado` ∈ PEDIDA/AUTORIZADA/RECHAZADA/REEMPLAZADA; resuelta no se toca (R-TAR-28). Si el valor se aparta de la última oficial, quien autoriza escribe por qué. Una equivocada se corrige con otra (`corrige_id`), también entre dos personas: la anterior queda REEMPLAZADA. Al autorizarla se escribe en `catalogo.tipo_cambio` con `fuente = 'MANUAL'`, en la misma transacción. Una sola autorizada por día, y una sola pedida. No sirve para cobrar comisiones: esas usan solo la oficial (CU-30).
 
 *Fuente: condición 102; `servicios/tarifas/.../CargarCotizacionManual.java`.*
 

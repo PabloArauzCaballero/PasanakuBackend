@@ -23,6 +23,7 @@ export 'package:aportaya_cliente_cumplimiento/src/model/compromiso_de_sesion.dar
 export 'package:aportaya_cliente_cumplimiento/src/model/contrato_vigente.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/control_de_operaciones.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/cribado.dart';
+export 'package:aportaya_cliente_cumplimiento/src/model/dia_sin_cotizar.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/dinero.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/efecto_de_reclamos.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/entrada_aceptacion.dart';
@@ -49,11 +50,14 @@ export 'package:aportaya_cliente_cumplimiento/src/model/evento_de_riesgo_en_list
 export 'package:aportaya_cliente_cumplimiento/src/model/ficha_de_caso_lft.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/ficha_de_reclamo.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/formulario_de_operacion.dart';
+export 'package:aportaya_cliente_cumplimiento/src/model/formulario_medido_de_nuevo.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/freno_de_reclamo.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/incidente_en_lista.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/interesados_de_asunto.dart';
+export 'package:aportaya_cliente_cumplimiento/src/model/medicion_corregida.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/operacion_sin_formulario.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/operacion_sin_medir.dart';
+export 'package:aportaya_cliente_cumplimiento/src/model/operaciones_sin_cotizacion.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/pagina_de_actas.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/pagina_de_alertas.dart';
 export 'package:aportaya_cliente_cumplimiento/src/model/pagina_de_casos.dart';

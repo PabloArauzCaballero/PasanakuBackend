@@ -4633,7 +4633,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"fecha\": \"{{fecha_hoy}}\",\n  \"bolivianosPorDolar\": \"=a1.1\",\n  \"fuenteNombre\": \"fuenteNombre-de-prueba\",\n  \"fuenteUrl\": \"https://a\"\n}",
+              "raw": "{\n  \"fecha\": \"{{fecha_hoy}}\",\n  \"bolivianosPorDolar\": \"=a1.1\",\n  \"fuenteNombre\": \"fuenteNombre-de-prueba\",\n  \"fuenteUrl\": \"https://a\",\n  \"corrige\": {\n    \"cotizacionId\": \"{{cotizacionId}}\",\n    \"motivo\": \"aaaa\"\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -4664,7 +4664,7 @@
                   "pm.test(\"trae los campos que el contrato declara obligatorios\", () => {",
                   "    if (pm.response.code >= 300 || pm.response.code === 204) return;",
                   "    const cuerpo = pm.response.json();",
-                  "    for (const campo of [\"id\", \"fecha\", \"bolivianosPorDolar\", \"fuenteNombre\", \"fuenteUrl\", \"estado\", \"pedidaPor\", \"pedidaEn\", \"laPediVos\"]) {",
+                  "    for (const campo of [\"id\", \"fecha\", \"bolivianosPorDolar\", \"fuenteNombre\", \"fuenteUrl\", \"estado\", \"pedidaPor\", \"pedidaEn\", \"laPediVos\", \"exigeMotivo\"]) {",
                   "        pm.expect(cuerpo, \"falta \" + campo).to.have.property(campo);",
                   "    }",
                   "});",
@@ -4730,7 +4730,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"fecha\": \"{{fecha_hoy}}\",\n  \"bolivianosPorDolar\": \"=a1.1\",\n  \"fuenteNombre\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n  \"fuenteUrl\": \"https://a\"\n}",
+              "raw": "{\n  \"fecha\": \"{{fecha_hoy}}\",\n  \"bolivianosPorDolar\": \"=a1.1\",\n  \"fuenteNombre\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n  \"fuenteUrl\": \"https://a\",\n  \"corrige\": {\n    \"cotizacionId\": \"{{id}}\",\n    \"motivo\": \"aaaa\"\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -4793,7 +4793,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"fecha\": \"{{fecha_hoy}}\",\n  \"bolivianosPorDolar\": \"=a1.1\",\n  \"fuenteNombre\": \"fuenteNombre-de-prueba\",\n  \"fuenteUrl\": \"https://a\"\n}",
+              "raw": "{\n  \"fecha\": \"{{fecha_hoy}}\",\n  \"bolivianosPorDolar\": \"=a1.1\",\n  \"fuenteNombre\": \"fuenteNombre-de-prueba\",\n  \"fuenteUrl\": \"https://a\",\n  \"corrige\": {\n    \"cotizacionId\": \"{{cotizacionId}}\",\n    \"motivo\": \"aaaa\"\n  }\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -4860,7 +4860,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"bolivianosPorDolar\": \"=a1.1\",\n  \"fuenteNombre\": \"fuenteNombre-de-prueba\",\n  \"fuenteUrl\": \"https://a\",\n  \"campoQueNoExiste\": \"additionalProperties: false tiene que rechazarlo\"\n}",
+              "raw": "{\n  \"bolivianosPorDolar\": \"=a1.1\",\n  \"fuenteNombre\": \"fuenteNombre-de-prueba\",\n  \"fuenteUrl\": \"https://a\",\n  \"corrige\": {\n    \"cotizacionId\": \"{{cotizacionId}}\",\n    \"motivo\": \"aaaa\"\n  },\n  \"campoQueNoExiste\": \"additionalProperties: false tiene que rechazarlo\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -4906,6 +4906,10 @@
             "method": "POST",
             "header": [
               {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
                 "key": "Idempotency-Key",
                 "value": "{{$guid}}",
                 "description": "Uno nuevo por intento. Repetir el mismo debe devolver la MISMA respuesta y un solo efecto (invariante 7)."
@@ -4933,6 +4937,15 @@
                   "description": "Identificador; se encadena desde una peticion anterior."
                 }
               ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"motivo\": \"aaaa\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             }
           },
           "response": [],
@@ -4958,7 +4971,7 @@
                   "pm.test(\"trae los campos que el contrato declara obligatorios\", () => {",
                   "    if (pm.response.code >= 300 || pm.response.code === 204) return;",
                   "    const cuerpo = pm.response.json();",
-                  "    for (const campo of [\"id\", \"fecha\", \"bolivianosPorDolar\", \"fuenteNombre\", \"fuenteUrl\", \"estado\", \"pedidaPor\", \"pedidaEn\", \"laPediVos\"]) {",
+                  "    for (const campo of [\"id\", \"fecha\", \"bolivianosPorDolar\", \"fuenteNombre\", \"fuenteUrl\", \"estado\", \"pedidaPor\", \"pedidaEn\", \"laPediVos\", \"exigeMotivo\"]) {",
                   "        pm.expect(cuerpo, \"falta \" + campo).to.have.property(campo);",
                   "    }",
                   "});",
@@ -4998,6 +5011,10 @@
             "method": "POST",
             "header": [
               {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
                 "key": "Idempotency-Key",
                 "value": "{{$guid}}",
                 "description": "Uno nuevo por intento. Repetir el mismo debe devolver la MISMA respuesta y un solo efecto (invariante 7)."
@@ -5025,6 +5042,15 @@
                   "description": "Identificador; se encadena desde una peticion anterior."
                 }
               ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"motivo\": \"aaaa\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             }
           },
           "response": [],
@@ -5060,6 +5086,10 @@
             "method": "POST",
             "header": [
               {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
                 "key": "Idempotency-Key",
                 "value": "{{$guid}}",
                 "description": "Uno nuevo por intento. Repetir el mismo debe devolver la MISMA respuesta y un solo efecto (invariante 7)."
@@ -5083,6 +5113,15 @@
                   "description": "Identificador; se encadena desde una peticion anterior."
                 }
               ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"motivo\": \"aaaa\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             }
           },
           "response": [],
@@ -5105,6 +5144,80 @@
                   "    // Ni el nombre de la clase, ni la consulta, ni si el usuario existe.",
                   "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
                   "    pm.expect(cuerpo.toLowerCase()).to.not.include(\"select \");",
+                  "});",
+                  ""
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "4 · error · cuerpo invalido",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{$guid}}",
+                "description": "Uno nuevo por intento. Repetir el mismo debe devolver la MISMA respuesta y un solo efecto (invariante 7)."
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}{{prefijo_api}}/tarifas/cotizaciones-del-dolar/:cotizacionId/autorizacion",
+              "host": [
+                "{{base_url}}{{prefijo_api}}"
+              ],
+              "path": [
+                "tarifas",
+                "cotizaciones-del-dolar",
+                ":cotizacionId",
+                "autorizacion"
+              ],
+              "variable": [
+                {
+                  "key": "cotizacionId",
+                  "value": "{{cotizacionId}}",
+                  "description": "Identificador; se encadena desde una peticion anterior."
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"motivo\": \"aaaa\",\n  \"campoQueNoExiste\": \"additionalProperties: false tiene que rechazarlo\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "// CASO DE ERROR — cuerpo invalido: falta un campo obligatorio y sobra uno que el",
+                  "// esquema prohibe (`additionalProperties: false`).",
+                  "pm.test(\"rechaza el cuerpo invalido\", () => {",
+                  "    pm.expect(pm.response.code, \"acepto un cuerpo que no valida contra su esquema\")",
+                  "        .to.be.oneOf([400, 422]);",
+                  "});",
+                  "",
+                  "pm.test(\"dice que esta mal sin exponer como esta hecho por dentro\", () => {",
+                  "    const cuerpo = pm.response.text();",
+                  "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+                  "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+                  "    pm.expect(cuerpo).to.not.include(\"org.jooq\");",
                   "});",
                   ""
                 ]
@@ -5189,7 +5302,7 @@
                   "pm.test(\"trae los campos que el contrato declara obligatorios\", () => {",
                   "    if (pm.response.code >= 300 || pm.response.code === 204) return;",
                   "    const cuerpo = pm.response.json();",
-                  "    for (const campo of [\"id\", \"fecha\", \"bolivianosPorDolar\", \"fuenteNombre\", \"fuenteUrl\", \"estado\", \"pedidaPor\", \"pedidaEn\", \"laPediVos\"]) {",
+                  "    for (const campo of [\"id\", \"fecha\", \"bolivianosPorDolar\", \"fuenteNombre\", \"fuenteUrl\", \"estado\", \"pedidaPor\", \"pedidaEn\", \"laPediVos\", \"exigeMotivo\"]) {",
                   "        pm.expect(cuerpo, \"falta \" + campo).to.have.property(campo);",
                   "    }",
                   "});",

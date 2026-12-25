@@ -7,11 +7,13 @@ import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.tarifas.dominio.CotizacionManual;
+import bo.aportaya.tarifas.dominio.CotizacionManual.Correccion;
 import bo.aportaya.tarifas.dominio.TipoDeCambioOficial;
 import bo.aportaya.tarifas.infraestructura.CotizacionManualRepositorio;
 import bo.aportaya.tarifas.infraestructura.TipoDeCambioRepositorio;
 import bo.aportaya.tarifas.infraestructura.TipoDeCambioRepositorio.Guardado;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -29,6 +31,9 @@ import org.springframework.transaction.annotation.Transactional;
  *
  * <p>Sirve para medir operaciones en bolivianos (CU-41, CU-42). Para cobrar comisiones se sigue usando solo la oficial
  * ({@link ConversionConTipoDeCambioOficial}). Si la oficial llega despues, entra igual y es la que rige.
+ *
+ * <p>Una equivocada no se edita: se corrige con otra, tambien entre dos personas. La anterior queda REEMPLAZADA y
+ * {@code cumplimiento} vuelve a medir lo que habia medido con ella.
  */
 @Service
 public class CargarCotizacionManual {
@@ -40,25 +45,41 @@ public class CargarCotizacionManual {
     private static final CodigoError MISMA_PERSONA = CodigoError.de(30, 10);
     private static final CodigoError NO_RESOLUBLE = CodigoError.de(30, 11);
     private static final CodigoError YA_HAY_UN_PEDIDO = CodigoError.de(30, 12);
+    private static final CodigoError FALTA_EL_MOTIVO = CodigoError.de(30, 13);
+    private static final BigDecimal CIEN = new BigDecimal("100");
     private static final int ULTIMAS = 50;
 
-    public record Pedido(LocalDate fecha, BigDecimal bolivianosPorDolar, String fuenteNombre, String fuenteUrl) {}
+    public record Pedido(
+            LocalDate fecha,
+            BigDecimal bolivianosPorDolar,
+            String fuenteNombre,
+            String fuenteUrl,
+            Optional<Correccion> corrige) {}
 
-    public record Panorama(
-            Optional<TipoDeCambioOficial> oficial, int vigenciaEnDias, List<CotizacionManual> cargadas) {}
+    public record Panorama(Optional<TipoDeCambioOficial> oficial, int vigenciaEnDias, List<CargadaAMano> cargadas) {}
+
+    /** Con la oficial contra la que se compara, si hay, y si el valor se aparta tanto que autorizarlo exige un motivo. */
+    public record CargadaAMano(
+            CotizacionManual cotizacion, Optional<BigDecimal> desvioPorciento, boolean exigeMotivo) {}
 
     private final Datos datos;
     private final CotizacionManualRepositorio manuales;
     private final TipoDeCambioRepositorio catalogo;
     private final Reloj reloj;
     private final int vigenciaEnDias;
+    private final BigDecimal desvioMaximo;
 
     public CargarCotizacionManual(
             Datos datos,
             CotizacionManualRepositorio manuales,
             TipoDeCambioRepositorio catalogo,
             Reloj reloj,
-            @Value("${aportaya.tarifas.tipo-cambio.antiguedad-maxima-dias}") int vigenciaEnDias) {
+            @Value("${aportaya.tarifas.tipo-cambio.antiguedad-maxima-dias}") int vigenciaEnDias,
+            @Value("${aportaya.tarifas.tipo-cambio.manual.desvio-maximo-porciento}") BigDecimal desvioMaximo) {
+        if (desvioMaximo.signum() < 0) {
+            throw new IllegalStateException("El desvio maximo de una cotizacion manual no puede ser negativo");
+        }
+        this.desvioMaximo = desvioMaximo;
         this.datos = datos;
         this.manuales = manuales;
         this.catalogo = catalogo;
@@ -70,7 +91,12 @@ public class CargarCotizacionManual {
     public Panorama panorama(ContextoSesion ctx) {
         return datos.conContexto(
                 ctx,
-                dsl -> new Panorama(ultimaOficial(dsl, reloj.hoy()), vigenciaEnDias, manuales.ultimas(dsl, ULTIMAS)));
+                dsl -> new Panorama(
+                        ultimaOficial(dsl, reloj.hoy()),
+                        vigenciaEnDias,
+                        manuales.ultimas(dsl, ULTIMAS).stream()
+                                .map(c -> comparar(dsl, c))
+                                .toList()));
     }
 
     @Transactional
@@ -86,19 +112,20 @@ public class CargarCotizacionManual {
                 ahora(),
                 Optional.empty(),
                 Optional.empty(),
+                Optional.empty(),
+                Optional.empty(),
+                pedido.corrige(),
                 Optional.empty());
         return datos.conContexto(ctx, dsl -> {
             var repetida = manuales.porClave(dsl, clave);
             if (repetida.isPresent()) {
                 return laMisma(repetida.get(), nueva);
             }
-            LocalDate hoy = reloj.hoy();
-            if (nueva.fecha().isAfter(hoy) || nueva.fecha().isBefore(hoy.minusDays(vigenciaEnDias))) {
-                throw new ErrorDeNegocio(
-                        FECHA_NO_ADMITIDA,
-                        "Solo se carga la cotizacion de hoy o de los ultimos " + vigenciaEnDias + " dias.");
+            if (nueva.corrige().isPresent()) {
+                exigirQueCorrijaLaVigente(dsl, nueva);
+            } else {
+                exigirDiaSinCotizacion(dsl, nueva);
             }
-            exigirSinOficial(dsl, nueva.fecha());
             if (manuales.agregar(dsl, nueva, clave)) {
                 return nueva;
             }
@@ -110,22 +137,73 @@ public class CargarCotizacionManual {
         });
     }
 
+    /** Una nueva: un dia reciente y sin oficial. Si ya hay una autorizada, se la corrige; no se carga otra al lado. */
+    private void exigirDiaSinCotizacion(DSLContext dsl, CotizacionManual nueva) {
+        LocalDate hoy = reloj.hoy();
+        if (nueva.fecha().isAfter(hoy) || nueva.fecha().isBefore(hoy.minusDays(vigenciaEnDias))) {
+            throw new ErrorDeNegocio(
+                    FECHA_NO_ADMITIDA,
+                    "Solo se carga la cotizacion de hoy o de los ultimos " + vigenciaEnDias + " dias.");
+        }
+        exigirSinOficial(dsl, nueva.fecha());
+        exigirSinAutorizada(dsl, nueva.fecha());
+    }
+
+    private void exigirSinAutorizada(DSLContext dsl, LocalDate dia) {
+        if (manuales.autorizadaDe(dsl, dia).isPresent()) {
+            throw new ErrorDeNegocio(YA_HAY_UN_PEDIDO, "Ese dia ya tiene una cotizacion autorizada: corregila.");
+        }
+    }
+
+    /**
+     * Una correccion apunta a la autorizada de ese mismo dia. No importa cuantos dias pasaron ni que haya llegado la oficial: lo
+     * medido con la equivocada hay que medirlo de nuevo igual.
+     */
+    private void exigirQueCorrijaLaVigente(DSLContext dsl, CotizacionManual nueva) {
+        UUID corregida = nueva.corrige().orElseThrow().cotizacionId();
+        if (manuales.autorizadaDe(dsl, nueva.fecha())
+                .filter(vigente -> vigente.id().equals(corregida))
+                .isEmpty()) {
+            throw noResoluble();
+        }
+    }
+
+    /**
+     * @param motivo obligatorio si el valor se aparta de la ultima oficial mas de lo configurado, o si no hay ninguna con que
+     *     compararlo (AP-CU30-13)
+     */
     @Transactional
-    public CotizacionManual autorizar(UUID id, ContextoSesion ctx) {
+    public CotizacionManual autorizar(UUID id, Optional<String> motivo, ContextoSesion ctx) {
         return datos.conContexto(ctx, dsl -> {
             var pedida = paraResolver(dsl, id, CotizacionManual.AUTORIZADA, ctx);
             if (!CotizacionManual.PEDIDA.equals(pedida.estado())) {
                 return pedida;
             }
-            exigirSinOficial(dsl, pedida.fecha());
-            var resuelta = resolver(dsl, id, CotizacionManual.AUTORIZADA, null, ctx);
+            if (pedida.corrige().isEmpty()) {
+                exigirSinOficial(dsl, pedida.fecha());
+                exigirSinAutorizada(dsl, pedida.fecha());
+            }
+            Optional<String> explicado = motivo.map(String::strip).filter(m -> m.length() >= 10);
+            if (explicado.isEmpty() && comparar(dsl, pedida).exigeMotivo()) {
+                throw new ErrorDeNegocio(
+                        FALTA_EL_MOTIVO,
+                        "Ese valor se aparta de la ultima oficial, o no hay ninguna: para autorizarlo hay que explicar por que.");
+            }
+            OffsetDateTime ahora = ahora();
+            if (pedida.corrige().isPresent()) {
+                if (!manuales.reemplazar(dsl, pedida.corrige().get().cotizacionId(), ahora)) {
+                    throw noResoluble();
+                }
+                catalogo.reemplazar(dsl, pedida.fecha(), FUENTE, ahora);
+            }
+            var resuelta = resolver(dsl, id, CotizacionManual.AUTORIZADA, explicado.orElse(null), ctx);
             var guardado = catalogo.registrar(
                     dsl,
                     new TipoDeCambioOficial(
                             Moneda.USD, Moneda.BOB, pedida.bolivianosPorDolar(), pedida.fecha(), FUENTE),
                     pedida.fuenteUrl(),
-                    ahora());
-            if (guardado == Guardado.DIVERGE) {
+                    ahora);
+            if (guardado != Guardado.NUEVA) {
                 throw new ErrorDeNegocio(YA_HAY_UN_PEDIDO, "Ese dia ya tiene otra cotizacion cargada a mano.");
             }
             return resuelta;
@@ -170,6 +248,24 @@ public class CargarCotizacionManual {
             throw noResoluble();
         }
         return manuales.ver(dsl, id).orElseThrow();
+    }
+
+    /** La misma cotizacion, con lo que hay que saber para resolverla. */
+    @Transactional(readOnly = true)
+    public CargadaAMano comparada(CotizacionManual c, ContextoSesion ctx) {
+        return datos.conContexto(ctx, dsl -> comparar(dsl, c));
+    }
+
+    /** Contra la ultima oficial hasta ese dia; si ese dia no habia ninguna, contra la mas nueva que haya. */
+    private CargadaAMano comparar(DSLContext dsl, CotizacionManual c) {
+        Optional<BigDecimal> desvio = ultimaOficial(dsl, c.fecha())
+                .or(() -> ultimaOficial(dsl, reloj.hoy()))
+                .map(oficial -> c.bolivianosPorDolar()
+                        .subtract(oficial.tasa())
+                        .multiply(CIEN)
+                        .divide(oficial.tasa(), 2, RoundingMode.HALF_EVEN));
+        return new CargadaAMano(
+                c, desvio, desvio.map(d -> d.abs().compareTo(desvioMaximo) > 0).orElse(true));
     }
 
     private void exigirSinOficial(DSLContext dsl, LocalDate dia) {

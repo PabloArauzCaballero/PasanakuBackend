@@ -10,9 +10,11 @@ import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.tarifas.aplicacion.CargarCotizacionManual;
 import bo.aportaya.tarifas.aplicacion.CargarCotizacionManual.Pedido;
 import bo.aportaya.tarifas.dominio.CotizacionManual;
+import bo.aportaya.tarifas.dominio.CotizacionManual.Correccion;
 import bo.aportaya.tarifas.infraestructura.CotizacionManualRepositorio;
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Supplier;
 import org.junit.jupiter.api.AfterEach;
@@ -22,8 +24,8 @@ import org.junit.jupiter.api.BeforeEach;
 abstract class BaseDeCotizacionManual extends BaseDeTipoDeCambio {
 
     protected static final String FUENTE = "https://ejemplo.invalid/cotizacion";
-    protected final CargarCotizacionManual cotizaciones =
-            new CargarCotizacionManual(new Datos(dsl), new CotizacionManualRepositorio(), REPO, Reloj.delSistema(), 5);
+    protected final CargarCotizacionManual cotizaciones = new CargarCotizacionManual(
+            new Datos(dsl), new CotizacionManualRepositorio(), REPO, Reloj.delSistema(), 5, new BigDecimal("10"));
     protected ContextoSesion una;
     protected ContextoSesion otra;
 
@@ -51,11 +53,29 @@ abstract class BaseDeCotizacionManual extends BaseDeTipoDeCambio {
 
     protected CotizacionManual pedir(LocalDate fecha, String valor, UUID clave, ContextoSesion quien) {
         return comoServicio(() -> cotizaciones.solicitar(
-                new Pedido(fecha, new BigDecimal(valor), "Banco Central, boletin impreso", FUENTE), clave, quien));
+                new Pedido(fecha, new BigDecimal(valor), "Banco Central, boletin impreso", FUENTE, Optional.empty()),
+                clave,
+                quien));
+    }
+
+    protected CotizacionManual corregir(CotizacionManual cual, String valor, ContextoSesion quien) {
+        return comoServicio(() -> cotizaciones.solicitar(
+                new Pedido(
+                        cual.fecha(),
+                        new BigDecimal(valor),
+                        "Banco Central, boletin impreso",
+                        FUENTE,
+                        Optional.of(new Correccion(cual.id(), "Se habia corrido la coma"))),
+                UUID.randomUUID(),
+                quien));
     }
 
     protected CotizacionManual autorizar(UUID id, ContextoSesion quien) {
-        return comoServicio(() -> cotizaciones.autorizar(id, quien));
+        return autorizar(id, "Lo confirme contra el boletin impreso", quien);
+    }
+
+    protected CotizacionManual autorizar(UUID id, String motivo, ContextoSesion quien) {
+        return comoServicio(() -> cotizaciones.autorizar(id, Optional.ofNullable(motivo), quien));
     }
 
     protected CotizacionManual rechazar(UUID id, String motivo, ContextoSesion quien) {
@@ -65,6 +85,25 @@ abstract class BaseDeCotizacionManual extends BaseDeTipoDeCambio {
     protected static String codigoDe(org.assertj.core.api.ThrowableAssert.ThrowingCallable accion) {
         ErrorDeNegocio e = catchThrowableOfType(ErrorDeNegocio.class, accion);
         return e == null ? "sin rechazo" : e.codigo().valor();
+    }
+
+    /** Lo que rige hoy cargado a mano. */
+    protected java.util.List<String> vigentes() {
+        return dslFixtura
+                .fetch(
+                        "SELECT tipo_cambio::text FROM catalogo.tipo_cambio WHERE fecha = ? AND fuente = 'MANUAL' AND reemplazado_en IS NULL",
+                        hoy)
+                .getValues(0, String.class);
+    }
+
+    protected static void cotizacionOficial(LocalDate fecha, String valor) {
+        dslFixtura.execute(
+                """
+                INSERT INTO catalogo.tipo_cambio (moneda_origen, moneda_destino, fecha, tipo_cambio, fuente, fuente_url, cargado_en)
+                VALUES ('USD', 'BOB', ?, ?::numeric, 'BCB', 'https://www.bcb.gob.bo/', now())
+                """,
+                fecha,
+                valor);
     }
 
     protected int enElCatalogo(String fuente) {

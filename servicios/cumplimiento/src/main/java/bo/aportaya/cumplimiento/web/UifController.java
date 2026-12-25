@@ -6,6 +6,7 @@ import bo.aportaya.cumplimiento.web.generado.modelo.EntradaEnvioReporte;
 import bo.aportaya.cumplimiento.web.generado.modelo.EntradaGeneracionReporte;
 import bo.aportaya.cumplimiento.web.generado.modelo.EntradaRequerimientoDeAutoridad;
 import bo.aportaya.cumplimiento.web.generado.modelo.EntradaRespuestaRequerimiento;
+import bo.aportaya.cumplimiento.web.generado.modelo.OperacionesSinCotizacion;
 import bo.aportaya.cumplimiento.web.generado.modelo.PaginaDeFormulariosDeOperacion;
 import bo.aportaya.cumplimiento.web.generado.modelo.PaginaDeReportesRegulatorios;
 import bo.aportaya.cumplimiento.web.generado.modelo.PaginaDeRequerimientos;
@@ -55,6 +56,14 @@ public class UifController implements UifApi {
     @Permiso("OPERACIONES_RELEVANTES_VER")
     public ResponseEntity<ControlDeOperaciones> consultarControlDeOperaciones() {
         return operaciones.control();
+    }
+
+    // Condicion 102: Tesoreria ve cuantas esperan cotizacion y de que dias, nunca cuales.
+    @Override
+    @Permiso("TESORERIA_OPERAR")
+    @PermisoAlternativo({"OPERACIONES_RELEVANTES_VER"})
+    public ResponseEntity<OperacionesSinCotizacion> contarOperacionesSinCotizacion() {
+        return operaciones.sinCotizacion();
     }
 
     @Override

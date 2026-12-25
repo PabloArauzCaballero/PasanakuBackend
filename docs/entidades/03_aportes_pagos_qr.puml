@@ -989,13 +989,14 @@ entity "webhook_clave" as webclave {
 entity "tipo_cambio" as tcambio {
   * id : UUID <<PK>>
   --
-  moneda_origen : CHAR(3) <<UQ+moneda_destino+fecha+fuente>>
+  moneda_origen : CHAR(3)
   moneda_destino : CHAR(3)
   fecha : DATE <<IDX>>
   tipo_cambio : DECIMAL(12,6) <<CK: > 0>>
   fuente : VARCHAR(15) <<CK>>
   fuente_url : VARCHAR(500) <<NULL>>
   cargado_en : TIMESTAMPTZ
+  reemplazado_en : TIMESTAMPTZ <<NULL>>
 }
 
 entity "cuenta_contable" as cta {

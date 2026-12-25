@@ -139,6 +139,11 @@ ALTER TABLE tarifas.cotizacion_comision
   ADD CONSTRAINT fk_cotizacion_comision_tarifario_id
   FOREIGN KEY (tarifario_id) REFERENCES catalogo.tarifario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+ALTER TABLE tarifas.cotizacion_manual DROP CONSTRAINT IF EXISTS fk_cotizacion_manual_corrige_id;
+ALTER TABLE tarifas.cotizacion_manual
+  ADD CONSTRAINT fk_cotizacion_manual_corrige_id
+  FOREIGN KEY (corrige_id) REFERENCES tarifas.cotizacion_manual (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
 ALTER TABLE tarifas.cuenta_por_cobrar_comision DROP CONSTRAINT IF EXISTS fk_cuenta_por_cobrar_comision_devengo_id;
 ALTER TABLE tarifas.cuenta_por_cobrar_comision
   ADD CONSTRAINT fk_cuenta_por_cobrar_comision_devengo_id

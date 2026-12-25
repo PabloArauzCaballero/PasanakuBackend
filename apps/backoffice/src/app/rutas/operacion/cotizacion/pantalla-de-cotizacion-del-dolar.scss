@@ -16,3 +16,6 @@ form { display: grid; gap: var(--s4); }
 .lista .sola { display: block; }
 .que { display: grid; flex: 1 1 16rem; gap: var(--s1); min-width: 0; }
 .estado { display: grid; align-content: start; justify-items: start; gap: var(--s2); }
+.fuerte { color: var(--text); font: var(--t-cuerpo-fuerte); }
+.dias { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s4); margin: var(--s1) 0; padding: 0; color: var(--text); font: var(--t-cuerpo-chico); list-style: none; }
+.contenido { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); }

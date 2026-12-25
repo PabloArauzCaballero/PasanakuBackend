@@ -2,7 +2,16 @@ package bo.aportaya.cumplimiento;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import bo.aportaya.cumplimiento.aplicacion.ConsultarFormulariosDeOperaciones;
 import bo.aportaya.cumplimiento.aplicacion.RecibirOperacionUif.Resultado;
+import bo.aportaya.cumplimiento.dominio.FormulariosDeOperaciones.DiaSinCotizacion;
+import bo.aportaya.cumplimiento.infraestructura.FormulariosDeOperacionesRepositorio;
+import bo.aportaya.cumplimiento.infraestructura.MedicionCorregidaRepositorio;
+import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.plataforma.dominio.Traza;
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -84,5 +93,35 @@ class CotizacionDeUmbralesRepositorioTest extends EscenarioDeUmbrales {
         UUID carga = confirmar("RECARGA", "1000.00", "USD", mediodia(0));
         assertThat(avisar(carga)).isEqualTo(Resultado.EVALUADA);
         assertThat(conQue(carga)).isEqualTo("1000.00 1.000000");
+    }
+
+    @Test
+    @DisplayName(
+            "una cotizacion cargada a mano mide todas las que esperaban de su dia y de los siguientes, y el conteo baja a cero")
+    void unaManualMideLasPendientes() {
+        var consulta = new ConsultarFormulariosDeOperaciones(
+                new Datos(dsl),
+                new FormulariosDeOperacionesRepositorio(),
+                new MedicionCorregidaRepositorio(),
+                Reloj.delSistema(),
+                35);
+        var tesoreria = ContextoSesion.de(
+                fixtura.usuario(), "TESORERIA", new Traza(UUID.randomUUID().toString()));
+        avisar(confirmar("RECARGA", "70.00", "BOB", mediodia(0)));
+        avisar(confirmar("RECARGA", "140.00", "BOB", mediodia(0)));
+        avisar(confirmar("RECARGA", "210.00", "BOB", mediodia(2)));
+        avisar(confirmar("RECARGA", "10.00", "USD", mediodia(0)));
+        List<DiaSinCotizacion> antes = transaccion.execute(t -> consulta.sinCotizacion(tesoreria));
+        assertThat(antes).containsExactly(new DiaSinCotizacion(DIA, 2), new DiaSinCotizacion(DIA.plusDays(2), 1));
+
+        cotizacion(DIA.toString(), "7.00");
+        puestaAlDia().ejecutar();
+
+        List<DiaSinCotizacion> despues = transaccion.execute(t -> consulta.sinCotizacion(tesoreria));
+        assertThat(despues).isEmpty();
+        assertThat(contar(
+                        "SELECT count(*)::int FROM cumplimiento.operacion_evaluada_uif WHERE cotizacion_fuente = 'MANUAL' AND cotizacion_fecha = ?",
+                        DIA))
+                .isEqualTo(3);
     }
 }

@@ -14,6 +14,7 @@ import bo.aportaya.tarifas.web.generado.TarifasApi;
 import bo.aportaya.tarifas.web.generado.modelo.CostoDeProveedor;
 import bo.aportaya.tarifas.web.generado.modelo.CotizacionManual;
 import bo.aportaya.tarifas.web.generado.modelo.CotizacionesDelDolar;
+import bo.aportaya.tarifas.web.generado.modelo.EntradaAutorizacionCotizacionManual;
 import bo.aportaya.tarifas.web.generado.modelo.EntradaCotizacionManual;
 import bo.aportaya.tarifas.web.generado.modelo.EntradaLiquidacion;
 import bo.aportaya.tarifas.web.generado.modelo.EntradaPublicacion;
@@ -283,8 +284,9 @@ public class TarifasController implements TarifasApi {
 
     @Override
     @Permiso("TESORERIA_OPERAR")
-    public ResponseEntity<CotizacionManual> autorizarCotizacionManual(UUID cotizacionId, UUID idempotencyKey) {
-        return ResponseEntity.ok(cotizaciones.autorizar(cotizacionId));
+    public ResponseEntity<CotizacionManual> autorizarCotizacionManual(
+            UUID cotizacionId, UUID idempotencyKey, EntradaAutorizacionCotizacionManual cuerpo) {
+        return ResponseEntity.ok(cotizaciones.autorizar(cotizacionId, cuerpo.getMotivo()));
     }
 
     @Override

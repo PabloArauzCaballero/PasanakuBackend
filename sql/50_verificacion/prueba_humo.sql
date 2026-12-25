@@ -192,9 +192,10 @@ $q$);
 -- 73 → 74 al sellar nucleo_financiero.devolucion_de_movimiento (R-BIL-51, 2026-12-25).
 -- 74 → 75 al sellar publicidad.linea_factura_publicidad (CU-114, 2026-12-25).
 -- 75 → 76 al sellar notificaciones.politica_marketing (ADR-086, 2026-12-25).
-SELECT CASE WHEN count(*) = 76
-            THEN 'OK    · R-AUD-01 las 76 tablas append-only están selladas'
-            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 76 tablas selladas' END
+-- 76 → 78 al sellar la medida corregida y el formulario medido de nuevo (R-UIF-23, 2026-12-25).
+SELECT CASE WHEN count(*) = 78
+            THEN 'OK    · R-AUD-01 las 78 tablas append-only están selladas'
+            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 78 tablas selladas' END
   FROM pg_trigger tg
   JOIN pg_class c ON c.oid = tg.tgrelid
  WHERE NOT tg.tgisinternal AND tg.tgname LIKE '%append\_only'
@@ -287,10 +288,17 @@ $q$);
 
 SELECT pg_temp.debe_pasar('R-UIF-22 medición en bolivianos con su cotización', $q$
   INSERT INTO operacion_evaluada_uif (transaccion_id, secuencia, usuario_id, tipo_transaccion, concepto_operacion, monto,
-      moneda, tipo_cambio_aplicado, cotizacion_fecha, cotizacion_fuente, monto_equivalente_usd, fecha_operacion, ocurrida_en,
-      estado, evaluada_en, registrada_en)
-  VALUES (gen_random_uuid(), 1, gen_random_uuid(), 'RECARGA', 'CARGA_BILLETERA', 696, 'BOB', 6.96, current_date, 'MANUAL', 100,
+      moneda, tipo_cambio_aplicado, cotizacion_id, cotizacion_fecha, cotizacion_fuente, monto_equivalente_usd, fecha_operacion,
+      ocurrida_en, estado, evaluada_en, registrada_en)
+  VALUES (gen_random_uuid(), 1, gen_random_uuid(), 'RECARGA', 'CARGA_BILLETERA', 696, 'BOB', 6.96, gen_random_uuid(), current_date, 'MANUAL', 100,
       current_date, now(), 'EVALUADA', now(), now());
+$q$);
+
+-- --- R-UIF-23 · la medida corregida se guarda una vez, contra otra cotizacion, y no se edita ----
+SELECT pg_temp.debe_fallar('R-UIF-23 corregir con la misma cotización', $q$
+  INSERT INTO medicion_corregida_uif (transaccion_id, cotizacion_anterior_id, usuario_id, cambio_anterior, usd_anterior,
+      medida_anterior_en, cotizacion_nueva_id, cambio_nuevo, usd_nuevo, corregida_en)
+  SELECT gen_random_uuid(), x.id, gen_random_uuid(), 0.7, 1000, now(), x.id, 7, 100, now() FROM (SELECT gen_random_uuid() AS id) x
 $q$);
 
 -- --- R-UIF-06 · el reporte en cero tiene que ser coherente ------------

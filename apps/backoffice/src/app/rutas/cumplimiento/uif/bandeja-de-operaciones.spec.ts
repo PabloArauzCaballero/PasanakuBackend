@@ -26,7 +26,7 @@ const FORMULARIO = {
   registradaEn: '2026-12-01T16:00:05Z',
   declaracion: 'PENDIENTE',
 }
-const AL_DIA = { desde: '2026-11-20', hasta: '2026-12-25', vigenciaDesde: '2026-11-25', totalAnteriores: 3, totalSinFormulario: 0, totalSinMedir: 0, sinFormulario: [], sinMedir: [] }
+const AL_DIA = { porVolverAMedir: 0, totalCorregidas: 0, corregidas: [], totalFormulariosMedidosDeNuevo: 0, formulariosMedidosDeNuevo: [], desde: '2026-11-20', hasta: '2026-12-25', vigenciaDesde: '2026-11-25', totalAnteriores: 3, totalSinFormulario: 0, totalSinMedir: 0, sinFormulario: [], sinMedir: [] }
 const INCOMPLETO = {
   ...AL_DIA,
   totalSinFormulario: 1,
@@ -111,5 +111,15 @@ describe('BandejaDeOperaciones · CU-41 y CU-42', () => {
   it('los meses de remisión se cuentan en La Paz y cruzan el año', () => {
     expect(ultimosPeriodos(new Date('2027-01-01T03:00:00Z'), 2)).toEqual(['2026-12', '2026-11'])
     expect(ultimosPeriodos(new Date('2027-01-01T05:00:00Z'), 2)).toEqual(['2027-01', '2026-12'])
+  })
+
+  it('vuelto a medir: muestra las dos medidas y qué formulario ya no alcanza, sin decir de quién', async () => {
+    const { fixture, http } = abrir()
+    http.expectOne((r) => r.url === `${GW}/uif/operaciones/formularios`).flush({ items: [] })
+    http.expectOne(`${GW}/uif/operaciones/control`).flush({ ...AL_DIA, porVolverAMedir: 1, totalCorregidas: 1, corregidas: [{ transaccionId: 't-9', fechaOperacion: '2026-12-02', antesUsd: { monto: '1000.00', moneda: 'USD' }, ahoraUsd: { monto: '100.00', moneda: 'USD' }, cambioAntes: '0.700000', cambioAhora: '7.000000', medidaAntesEn: '2026-12-02T16:00:00Z', corregidaEn: '2026-12-03T16:00:00Z' }], totalFormulariosMedidosDeNuevo: 60, formulariosMedidosDeNuevo: [{ registroId: 'r-9', formulario: 'PCC-01', periodo: '2026-12', antesUsd: { monto: '1000.00', moneda: 'USD' }, ahoraUsd: { monto: '100.00', moneda: 'USD' }, umbralUsd: { monto: '1000.00', moneda: 'USD' }, alcanza: false, medidoEn: '2026-12-03T16:00:00Z' }] })
+    await asentar(fixture)
+    const texto = (fixture.nativeElement as HTMLElement).textContent!.replace(/\u00a0/g, ' ')
+    for (const t of ['Vuelto a medir', '1 operación espera para volver a medirse', 'Ya no alcanza el umbral', '1.000,00', '100,00', 'a 0,70 bolivianos por dólar', 'a 7,00 bolivianos por dólar', 'Se muestran las primeras 1 de 60']) expect(texto).toContain(t)
+    expect(texto).not.toContain('Al día.')
   })
 })

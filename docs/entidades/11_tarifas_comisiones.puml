@@ -243,10 +243,14 @@ package "Motor de tarifas (parametrizable)" {
     - resueltaPor: UUID <<del token; distinta de pedidaPor>>
     - resueltaEn: DateTime
     - motivoRechazo: String <<obligatorio si RECHAZADA>>
-    - estado: String <<PEDIDA | AUTORIZADA | RECHAZADA>>
+    - motivoAutorizacion: String <<obligatorio si se aparta de la oficial>>
+    - corrigeId: UUID <<la que reemplaza>>
+    - motivoCorreccion: String
+    - reemplazadaEn: DateTime
+    - estado: String <<PEDIDA | AUTORIZADA | RECHAZADA | REEMPLAZADA>>
     - claveIdempotencia: UUID
     --
-    + autorizar(actor): void
+    + autorizar(actor, motivo): void
     + rechazar(actor, motivo): void
   }
 
@@ -831,6 +835,10 @@ entity "cotizacion_manual" as cotman {
   resuelta_por : UUID <<NULL>>
   resuelta_en : TIMESTAMPTZ <<NULL>>
   motivo_rechazo : VARCHAR(500) <<NULL>>
+  motivo_autorizacion : VARCHAR(500) <<NULL>>
+  # corrige_id : UUID <<FK, NULL>>
+  motivo_correccion : VARCHAR(500) <<NULL>>
+  reemplazada_en : TIMESTAMPTZ <<NULL>>
   estado : VARCHAR(12) <<CK, IDX>>
   clave_idempotencia : UUID <<UQ>>
 }

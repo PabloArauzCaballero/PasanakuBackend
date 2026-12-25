@@ -61,6 +61,10 @@ aportaya:
       fuente: ${TIPO_CAMBIO_FUENTE:BCB}
       # PROPUESTO, a confirmar por negocio/cumplimiento (regla 97.5.4): cuantos dias de atraso tolera la cotizacion.
       antiguedad-maxima-dias: ${TIPO_CAMBIO_ANTIGUEDAD_MAXIMA_DIAS:5}
+      manual:
+        # Condicion 102: cuanto puede apartarse una cotizacion cargada a mano de la ultima oficial sin que quien la autoriza tenga
+        # que explicar por que. PROVISORIO hasta que lo fije Cumplimiento; no es un limite legal.
+        desvio-maximo-porciento: ${TIPO_CAMBIO_MANUAL_DESVIO_MAXIMO:10}
       bcb:
         # D29 (Pablo, 2026-12-09): la cotizacion oficial se descarga cada dia de la portada del BCB (formato verificado
         # el 2026-12-09, ver docs/trabajo/2026-12-09-dec2-contratos/evidencia/bcb). Si cambia la pagina, la tarea alerta.

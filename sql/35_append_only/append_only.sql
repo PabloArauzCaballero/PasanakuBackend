@@ -203,6 +203,11 @@ CREATE TRIGGER tg_factura_publicidad_append_only
   BEFORE UPDATE OR DELETE ON publicidad.factura_publicidad
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_formulario_medido_de_nuevo_uif_append_only ON cumplimiento.formulario_medido_de_nuevo_uif;
+CREATE TRIGGER tg_formulario_medido_de_nuevo_uif_append_only
+  BEFORE UPDATE OR DELETE ON cumplimiento.formulario_medido_de_nuevo_uif
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_foto_expediente_append_only ON kyc.foto_expediente;
 CREATE TRIGGER tg_foto_expediente_append_only
   BEFORE UPDATE OR DELETE ON kyc.foto_expediente
@@ -261,6 +266,11 @@ CREATE TRIGGER tg_linea_factura_publicidad_append_only
 DROP TRIGGER IF EXISTS tg_logro_de_grupo_append_only ON transparencia.logro_de_grupo;
 CREATE TRIGGER tg_logro_de_grupo_append_only
   BEFORE UPDATE OR DELETE ON transparencia.logro_de_grupo
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
+DROP TRIGGER IF EXISTS tg_medicion_corregida_uif_append_only ON cumplimiento.medicion_corregida_uif;
+CREATE TRIGGER tg_medicion_corregida_uif_append_only
+  BEFORE UPDATE OR DELETE ON cumplimiento.medicion_corregida_uif
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
 DROP TRIGGER IF EXISTS tg_movimiento_billetera_append_only ON nucleo_financiero.movimiento_billetera;

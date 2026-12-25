@@ -1,17 +1,23 @@
 package bo.aportaya.cumplimiento.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import bo.aportaya.cumplimiento.aplicacion.ConsultarFormulariosDeOperaciones;
 import bo.aportaya.cumplimiento.aplicacion.ConsultarFormulariosDeOperaciones.Control;
 import bo.aportaya.cumplimiento.aplicacion.ConsultarFormulariosDeOperaciones.Pagina;
+import bo.aportaya.cumplimiento.dominio.FormulariosDeOperaciones.Corregida;
+import bo.aportaya.cumplimiento.dominio.FormulariosDeOperaciones.DiaSinCotizacion;
 import bo.aportaya.cumplimiento.dominio.FormulariosDeOperaciones.Formulario;
+import bo.aportaya.cumplimiento.dominio.FormulariosDeOperaciones.MedidoDeNuevo;
 import bo.aportaya.cumplimiento.dominio.FormulariosDeOperaciones.SinMedir;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
@@ -92,9 +98,9 @@ class OperacionesUifWebTest {
     }
 
     @Test
-    @DisplayName("200: el control trae totales y motivos, sin personas ni importes")
+    @DisplayName("200: el control trae totales y motivos, y lo vuelto a medir con las dos medidas; sin personas")
     void control() throws Exception {
-        when(consulta.control(any()))
+        when(consulta.control(any(), any()))
                 .thenReturn(new Control(
                         LocalDate.of(2026, 11, 1),
                         LocalDate.of(2026, 12, 1),
@@ -103,14 +109,45 @@ class OperacionesUifWebTest {
                         0,
                         1,
                         List.of(),
-                        List.of(new SinMedir(ID, "PENDIENTE_TIPO_CAMBIO", "BOB", LocalDate.of(2026, 11, 30), EN, 1))));
+                        List.of(new SinMedir(ID, "PENDIENTE_TIPO_CAMBIO", "BOB", LocalDate.of(2026, 11, 30), EN, 1)),
+                        2,
+                        1,
+                        List.of(new Corregida(
+                                ID,
+                                TITULAR,
+                                LocalDate.of(2026, 11, 30),
+                                new BigDecimal("1000.00"),
+                                new BigDecimal("100.00"),
+                                new BigDecimal("0.700000"),
+                                new BigDecimal("7.000000"),
+                                EN,
+                                EN,
+                                1)),
+                        1,
+                        List.of(new MedidoDeNuevo(
+                                ID,
+                                TITULAR,
+                                "PCC-01",
+                                "2026-11",
+                                new BigDecimal("1000.00"),
+                                new BigDecimal("100.00"),
+                                new BigDecimal("1000.00"),
+                                false,
+                                EN,
+                                1))));
         mvc.perform(get(CONTROL).with(oficial()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.vigenciaDesde").value("2026-11-15"))
                 .andExpect(jsonPath("$.totalAnteriores").value(4))
                 .andExpect(jsonPath("$.totalSinMedir").value(1))
                 .andExpect(jsonPath("$.sinMedir[0].motivo").value("PENDIENTE_TIPO_CAMBIO"))
-                .andExpect(jsonPath("$.sinMedir[0].monto").doesNotExist());
+                .andExpect(jsonPath("$.sinMedir[0].monto").doesNotExist())
+                .andExpect(jsonPath("$.porVolverAMedir").value(2))
+                .andExpect(jsonPath("$.corregidas[0].antesUsd.monto").value("1000.00"))
+                .andExpect(jsonPath("$.corregidas[0].ahoraUsd.monto").value("100.00"))
+                .andExpect(jsonPath("$.corregidas[0].cambioAhora").value("7.000000"))
+                .andExpect(jsonPath("$.formulariosMedidosDeNuevo[0].alcanza").value(false))
+                .andExpect(content().string(not(containsString(TITULAR.toString()))));
     }
 
     @Test
@@ -130,6 +167,31 @@ class OperacionesUifWebTest {
             }
         }
         verifyNoInteractions(consulta);
+    }
+
+    @Test
+    @DisplayName(
+            "Tesoreria ve cuantas esperan cotizacion y de que dias, y nada mas; sin el permiso, 403, y sin token, 401")
+    void sinCotizacion() throws Exception {
+        String ruta = "/uif/operaciones/sin-cotizacion";
+        when(consulta.sinCotizacion(any()))
+                .thenReturn(List.of(
+                        new DiaSinCotizacion(LocalDate.of(2026, 11, 29), 2),
+                        new DiaSinCotizacion(LocalDate.of(2026, 11, 30), 1)));
+        mvc.perform(get(ruta).with(Sesiones.como("TESORERIA", "TESORERIA_OPERAR")))
+                .andExpect(status().isOk())
+                .andExpect(content()
+                        .json(
+                                "{\"total\":3,\"dias\":[{\"fecha\":\"2026-11-29\",\"cuantas\":2},{\"fecha\":\"2026-11-30\",\"cuantas\":1}]}",
+                                org.springframework.test.json.JsonCompareMode.STRICT));
+        mvc.perform(get(ruta).with(Sesiones.como("SOPORTE", "PARTICIPANTES_LEER")))
+                .andExpect(status().isForbidden());
+        mvc.perform(get(ruta)).andExpect(status().isUnauthorized());
+        // Contar no abre lo demas: Tesoreria sigue sin ver formularios ni control.
+        for (String reservada : List.of(FORMULARIOS, CONTROL)) {
+            mvc.perform(get(reservada).with(Sesiones.como("TESORERIA", "TESORERIA_OPERAR")))
+                    .andExpect(status().isForbidden());
+        }
     }
 
     @Test

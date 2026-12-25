@@ -1,5 +1,6 @@
 package bo.aportaya.cumplimiento.infraestructura;
 
+import bo.aportaya.cumplimiento.dominio.FormulariosDeOperaciones.DiaSinCotizacion;
 import bo.aportaya.cumplimiento.dominio.FormulariosDeOperaciones.Formulario;
 import bo.aportaya.cumplimiento.dominio.FormulariosDeOperaciones.SinFormulario;
 import bo.aportaya.cumplimiento.dominio.FormulariosDeOperaciones.SinMedir;
@@ -133,6 +134,17 @@ public class FormulariosDeOperacionesRepositorio {
                         r.get("fecha_operacion", LocalDate.class),
                         r.get("registrada_en", OffsetDateTime.class),
                         r.get("total", Integer.class)));
+    }
+
+    /** Por dia, cuantas esperan una cotizacion (condicion 102), de la mas vieja a la mas nueva. Sin personas ni importes. */
+    public List<DiaSinCotizacion> sinCotizacion(DSLContext dsl) {
+        return dsl.fetch(
+                        """
+                        SELECT fecha_operacion, count(*)::int AS cuantas FROM cumplimiento.operacion_evaluada_uif
+                         WHERE estado = 'PENDIENTE_TIPO_CAMBIO' GROUP BY fecha_operacion ORDER BY fecha_operacion
+                        """)
+                .map(r -> new DiaSinCotizacion(
+                        r.get("fecha_operacion", LocalDate.class), r.get("cuantas", Integer.class)));
     }
 
     public record Filtro(

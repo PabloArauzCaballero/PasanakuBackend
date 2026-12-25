@@ -335,6 +335,8 @@ DE_DESARROLLO = {
     # D14: tipo de cambio oficial del tarifario. La antiguedad maxima es PROPUESTA (confirmar con negocio/cumplimiento).
     "TIPO_CAMBIO_FUENTE": "BCB",
     "TIPO_CAMBIO_ANTIGUEDAD_MAXIMA_DIAS": "5",
+    # Condicion 102: desvio (%) de una cotizacion manual desde el que autorizarla exige motivo. PROVISORIO (Cumplimiento).
+    "TIPO_CAMBIO_MANUAL_DESVIO_MAXIMO": "10",
     # D29: la cotizacion oficial se descarga de la portada del BCB (formato verificado el 2026-12-09) a las 08:00 y 12:00 La Paz.
     "TIPO_CAMBIO_BCB_URL": "https://www.bcb.gob.bo/",
     "TIPO_CAMBIO_BCB_CRON": "0 0 8,12 * * *",
@@ -696,6 +698,7 @@ DE_ENTORNO = {
     "CONGELAMIENTO_CONSUMO_HABILITADO": "${CONGELAMIENTO_CONSUMO_HABILITADO:-true}",
     "TIPO_CAMBIO_FUENTE": "${TIPO_CAMBIO_FUENTE:-BCB}",
     "TIPO_CAMBIO_ANTIGUEDAD_MAXIMA_DIAS": "${TIPO_CAMBIO_ANTIGUEDAD_MAXIMA_DIAS:-5}",
+    "TIPO_CAMBIO_MANUAL_DESVIO_MAXIMO": "${TIPO_CAMBIO_MANUAL_DESVIO_MAXIMO:-10}",
     "TIPO_CAMBIO_BCB_URL": "${TIPO_CAMBIO_BCB_URL:-https://www.bcb.gob.bo/}",
     "TIPO_CAMBIO_BCB_CRON": "${TIPO_CAMBIO_BCB_CRON:-0 0 8,12 * * *}",
     "APERTURA_CONSUMO_HABILITADO": "${APERTURA_CONSUMO_HABILITADO:-true}",

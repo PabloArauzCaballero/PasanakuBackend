@@ -7,7 +7,7 @@ clase: TipoCambio
 modulo: "03 — Aportes, Pagos QR y Conciliación"
 estereotipo: Objeto de valor
 clave_primaria: [id]
-columnas: 8
+columnas: 9
 fk_salientes: 0
 fk_entrantes: 0
 append_only: false
@@ -22,13 +22,14 @@ append_only: false
 | Columna | Tipo | Clave | Nulo | Anotaciones |
 | --- | --- | --- | :-: | --- |
 | `id` | UUID | PK | no | PK |
-| `moneda_origen` | CHAR(3) | UQ | no | UQ+moneda_destino+fecha+fuente |
+| `moneda_origen` | CHAR(3) | — | no | — |
 | `moneda_destino` | CHAR(3) | — | no | — |
 | `fecha` | DATE | IDX | no | IDX |
 | `tipo_cambio` | DECIMAL(12,6) | — | no | CK: > 0 |
 | `fuente` | VARCHAR(15) | — | no | CK |
 | `fuente_url` | VARCHAR(500) | — | sí | NULL |
 | `cargado_en` | TIMESTAMPTZ | — | no | — |
+| `reemplazado_en` | TIMESTAMPTZ | — | sí | NULL |
 
 ## Reglas del catálogo
 
@@ -37,6 +38,7 @@ append_only: false
 | Regla | Tipo | Columnas |
 | --- | :-: | --- |
 | `ck_tipo_cambio_url_del_bcb` | CHECK | `fuente`, `fuente_url` |
+| `uq_tipo_cambio_vigente` | UNIQUE parcial | `moneda_destino`, `fecha`, `moneda_origen`, `fuente` |
 
 ## Notas del modelo
 

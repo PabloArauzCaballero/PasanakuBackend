@@ -342,6 +342,7 @@ package "Monitoreo y reporte de operaciones" {
     - monto: Decimal
     - moneda: String
     - tipoCambioAplicado: Decimal <<bolivianos por dolar>>
+    - cotizacionId: UUID <<la fila del catalogo con que se midio>>
     - cotizacionFecha: Date
     - cotizacionFuente: String <<BCB | MANUAL>>
     - montoEquivalenteUsd: Decimal
@@ -355,7 +356,31 @@ package "Monitoreo y reporte de operaciones" {
     + estaPendiente(): Boolean
   }
 
+  class MedicionCorregidaUif <<E>> {
+    - id: UUID
+    - transaccionId: UUID <<por valor: la transaccion del libro (M10)>>
+    - usuarioId: UUID
+    - cotizacionAnteriorId: UUID
+    - cambioAnterior: Decimal
+    - usdAnterior: Decimal
+    - medidaAnteriorEn: DateTime
+    - cotizacionNuevaId: UUID
+    - cambioNuevo: Decimal
+    - usdNuevo: Decimal
+    - corregidaEn: DateTime
+  }
+
+  class FormularioMedidoDeNuevoUif <<E>> {
+    - id: UUID
+    - registroOperacionId: UUID
+    - ventanaDesde: Date
+    - usdMedido: Decimal
+    - alcanza: Boolean <<si con la medida corregida sigue alcanzando>>
+    - medidoEn: DateTime
+  }
+
   UmbralReporteUif "1" o-- "0..*" RegistroOperacionRelevante
+  RegistroOperacionRelevante "1" o-- "0..*" FormularioMedidoDeNuevoUif
 
   ReglaMonitoreoLft "1" o-- "0..*" AlertaMonitoreoLft
   CasoInvestigacionLft "1" o-- "0..*" AlertaMonitoreoLft
@@ -1334,6 +1359,7 @@ entity "registro_operacion_relevante" as opreleva {
   moneda : CHAR(3)
   monto_acumulado_ventana : DECIMAL(16,2)
   tipo_cambio_aplicado : DECIMAL(12,6)
+  cotizacion_id : UUID <<NULL>>
   monto_equivalente_usd : DECIMAL(16,2) <<IDX>>
   umbral_aplicado_usd : DECIMAL(16,2)
   origen_declarado : VARCHAR(300) <<NULL>>
@@ -1356,6 +1382,7 @@ entity "operacion_evaluada_uif" as opevaluif {
   monto : DECIMAL(16,2) <<CK: > 0>>
   moneda : CHAR(3)
   tipo_cambio_aplicado : DECIMAL(12,6) <<NULL>>
+  cotizacion_id : UUID <<NULL, IDX>>
   cotizacion_fecha : DATE <<NULL>>
   cotizacion_fuente : VARCHAR(15) <<NULL>>
   monto_equivalente_usd : DECIMAL(16,2) <<NULL>>
@@ -1373,6 +1400,37 @@ note bottom of opevaluif
   otra base, repetir sin duplicar y comparar lo que debia
   reportarse con lo reportado (CU-41, CU-42).
   La persona no la ve: cae en la politica reservada.
+end note
+
+entity "medicion_corregida_uif" as medcorr {
+  * id : UUID <<PK>>
+  --
+  transaccion_id : UUID <<UQ+cotizacion_anterior_id>>
+  cotizacion_anterior_id : UUID
+  usuario_id : UUID <<IDX>>
+  cambio_anterior : DECIMAL(12,6) <<CK: > 0>>
+  usd_anterior : DECIMAL(16,2) <<CK: >= 0>>
+  medida_anterior_en : TIMESTAMPTZ
+  cotizacion_nueva_id : UUID
+  cambio_nuevo : DECIMAL(12,6) <<CK: > 0>>
+  usd_nuevo : DECIMAL(16,2) <<CK: >= 0>>
+  corregida_en : TIMESTAMPTZ <<IDX>>
+}
+
+entity "formulario_medido_de_nuevo_uif" as formnuevo {
+  * id : UUID <<PK>>
+  --
+  # registro_operacion_id : UUID <<FK, IDX>>
+  ventana_desde : DATE <<NULL>>
+  usd_medido : DECIMAL(16,2) <<CK: >= 0>>
+  alcanza : BOOLEAN
+  medido_en : TIMESTAMPTZ <<IDX>>
+}
+
+note bottom of medcorr
+  Append-only (R-UIF-23): la medida vieja y la nueva, una al
+  lado de la otra. El formulario ya generado no se toca; lo que
+  da con la medida nueva queda en formulario_medido_de_nuevo_uif.
 end note
 
 entity "catalogo_reporte_regulatorio" as catreg {
@@ -1879,6 +1937,7 @@ tercero ||--o{ evaltercero : "se evalua en"
 tercero ||--o{ activo : "custodia"
 umbraluif ||--o{ opreleva : "clasifica"
 opreleva |o--o{ opreleva : "inicia ventana de"
+opreleva ||--o{ formnuevo : "se midio de nuevo en"
 
 matrizlft ||--o{ factorlft : "evalua"
 matrizlft ||--o{ califriesgo : "puntua"

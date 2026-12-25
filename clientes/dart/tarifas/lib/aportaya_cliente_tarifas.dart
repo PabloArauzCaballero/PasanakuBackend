@@ -13,11 +13,13 @@ export 'package:aportaya_cliente_tarifas/src/api/default_api.dart';
 
 export 'package:aportaya_cliente_tarifas/src/model/aceptar_cotizacion200_response.dart';
 export 'package:aportaya_cliente_tarifas/src/model/cambio_de_tarifario.dart';
+export 'package:aportaya_cliente_tarifas/src/model/correccion_de_cotizacion.dart';
 export 'package:aportaya_cliente_tarifas/src/model/costo_de_proveedor.dart';
 export 'package:aportaya_cliente_tarifas/src/model/cotizacion_manual.dart';
 export 'package:aportaya_cliente_tarifas/src/model/cotizacion_oficial.dart';
 export 'package:aportaya_cliente_tarifas/src/model/cotizaciones_del_dolar.dart';
 export 'package:aportaya_cliente_tarifas/src/model/dinero.dart';
+export 'package:aportaya_cliente_tarifas/src/model/entrada_autorizacion_cotizacion_manual.dart';
 export 'package:aportaya_cliente_tarifas/src/model/entrada_cotizacion.dart';
 export 'package:aportaya_cliente_tarifas/src/model/entrada_cotizacion_manual.dart';
 export 'package:aportaya_cliente_tarifas/src/model/entrada_devolucion.dart';

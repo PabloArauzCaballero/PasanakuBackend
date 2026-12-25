@@ -15995,6 +15995,14 @@
         "impacto": "Consulta de lectura sobre `operacion_evaluada_uif` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
+      },
+      {
+        "esquema": "cumplimiento",
+        "tabla": "medicion_corregida_uif",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `medicion_corregida_uif` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
       }
     ],
     "dtoEntrada": {
@@ -16134,6 +16142,14 @@
         "tabla": "operacion_evaluada_uif",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `operacion_evaluada_uif` al invocar `generarReporteRegulatorio`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "cumplimiento",
+        "tabla": "medicion_corregida_uif",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `medicion_corregida_uif` al invocar `generarReporteRegulatorio`.",
         "principal": true,
         "auditoria": false
       },
@@ -16303,6 +16319,14 @@
         "tabla": "operacion_evaluada_uif",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `operacion_evaluada_uif` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "cumplimiento",
+        "tabla": "medicion_corregida_uif",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `medicion_corregida_uif` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -16495,9 +16519,9 @@
       },
       {
         "esquema": "cumplimiento",
-        "tabla": "control_interno",
+        "tabla": "medicion_corregida_uif",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `control_interno` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `medicion_corregida_uif` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -16561,6 +16585,41 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo sinMedir de la operación"
+        },
+        {
+          "nombre": "porVolverAMedir",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Medidas con una cotizacion que ya se corrigio y todavia no se volvieron a medir. Se resuelven solas."
+        },
+        {
+          "nombre": "totalCorregidas",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo totalCorregidas de la operación"
+        },
+        {
+          "nombre": "corregidas",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Las que se volvieron a medir porque se corrigio la cotizacion, con las dos medidas. De la mas nueva a la mas vieja."
+        },
+        {
+          "nombre": "totalFormulariosMedidosDeNuevo",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo totalFormulariosMedidosDeNuevo de la operación"
+        },
+        {
+          "nombre": "formulariosMedidosDeNuevo",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Los formularios ya generados que toca una correccion. No se modifican; primero los que ya no alcanzan el umbral."
         }
       ]
     },
@@ -16576,6 +16635,15 @@
         {}
       ],
       "sinMedir": [
+        {}
+      ],
+      "porVolverAMedir": 0,
+      "totalCorregidas": 0,
+      "corregidas": [
+        {}
+      ],
+      "totalFormulariosMedidosDeNuevo": 0,
+      "formulariosMedidosDeNuevo": [
         {}
       ]
     },
@@ -16596,6 +16664,104 @@
         "codigo": "HTTP_403",
         "http": 403,
         "condicion": "Sin OPERACIONES_RELEVANTES_VER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "reportes-y-cumplimiento-uif",
+      "nombre": "De la operación observada a la alerta, el caso LFT y el reporte mensual a la UIF",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "cumplimiento-contarOperacionesSinCotizacion",
+    "servicio": "cumplimiento",
+    "metodo": "GET",
+    "ruta": "/uif/operaciones/sin-cotizacion",
+    "operationId": "contarOperacionesSinCotizacion",
+    "modulo": "cumplimiento",
+    "cu": null,
+    "proposito": "Cuantas operaciones esperan una cotizacion del dolar para medirse, por dia",
+    "explicacionNegocio": "Solo numeros: ni operaciones, ni personas, ni importes. Se vacia sola cuando hay una cotizacion que sirva para esos dias. Exige TESORERIA_OPERAR u OPERACIONES_RELEVANTES_VER.",
+    "explicacionSistema": "Servicio `cumplimiento`; contrato `servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml`, operación `contarOperacionesSinCotizacion`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "cumplimiento",
+        "tabla": "umbral_reporte_uif",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `umbral_reporte_uif` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "cumplimiento",
+        "tabla": "operacion_evaluada_uif",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `operacion_evaluada_uif` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "cumplimiento",
+        "tabla": "medicion_corregida_uif",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `medicion_corregida_uif` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": null,
+    "dtoSalida": {
+      "nombre": "OperacionesSinCotizacion",
+      "campos": [
+        {
+          "nombre": "total",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "Campo total de la operación"
+        },
+        {
+          "nombre": "dias",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo dias de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": null,
+    "payloadRespuesta": {
+      "total": 0,
+      "dias": [
+        {}
+      ]
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "El total y su detalle por dia, del mas viejo al mas nuevo",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin TESORERIA_OPERAR ni OPERACIONES_RELEVANTES_VER",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -16638,6 +16804,14 @@
         "tabla": "operacion_evaluada_uif",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `operacion_evaluada_uif` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "cumplimiento",
+        "tabla": "medicion_corregida_uif",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `medicion_corregida_uif` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -16779,6 +16953,14 @@
         "tabla": "operacion_evaluada_uif",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `operacion_evaluada_uif` al invocar `registrarRequerimientoDeAutoridad`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "cumplimiento",
+        "tabla": "medicion_corregida_uif",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `medicion_corregida_uif` al invocar `registrarRequerimientoDeAutoridad`.",
         "principal": true,
         "auditoria": false
       },
@@ -17693,6 +17875,14 @@
       },
       {
         "esquema": "cumplimiento",
+        "tabla": "medicion_corregida_uif",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `medicion_corregida_uif` al invocar `aprobarYEnviarReporte`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "cumplimiento",
         "tabla": "outbox_evento",
         "operacion": "INSERT",
         "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
@@ -17881,6 +18071,14 @@
         "tabla": "operacion_evaluada_uif",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `operacion_evaluada_uif` al invocar `responderRequerimientoDeAutoridad`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "cumplimiento",
+        "tabla": "medicion_corregida_uif",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `medicion_corregida_uif` al invocar `responderRequerimientoDeAutoridad`.",
         "principal": true,
         "auditoria": false
       },
@@ -91379,6 +91577,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido; Patrón: ^https://\\S+$; Máx: 500",
           "descripcion": "Campo fuenteUrl de la operación"
+        },
+        {
+          "nombre": "corrige",
+          "tipo": "CorreccionDeCotizacion",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Solo para corregir una autorizada del mismo dia."
         }
       ]
     },
@@ -91424,7 +91629,7 @@
           "nombre": "estado",
           "tipo": "string",
           "requerido": true,
-          "validacion": "@NotNull / Requerido; Valores: PEDIDA, AUTORIZADA, RECHAZADA",
+          "validacion": "@NotNull / Requerido; Valores: PEDIDA, AUTORIZADA, RECHAZADA, REEMPLAZADA",
           "descripcion": "Campo estado de la operación"
         },
         {
@@ -91471,6 +91676,57 @@
           "requerido": false,
           "validacion": "Validación estándar de tipo",
           "descripcion": "Campo motivoRechazo de la operación"
+        },
+        {
+          "nombre": "desvioPorciento",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Cuanto se aparta de la ultima oficial, con signo. Null si no hay ninguna."
+        },
+        {
+          "nombre": "exigeMotivo",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Para autorizarla hay que explicar por que."
+        },
+        {
+          "nombre": "motivoAutorizacion",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo motivoAutorizacion de la operación"
+        },
+        {
+          "nombre": "corrigeId",
+          "tipo": "['string', 'null'] (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "La cotizacion que viene a reemplazar."
+        },
+        {
+          "nombre": "motivoCorreccion",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo motivoCorreccion de la operación"
+        },
+        {
+          "nombre": "reemplazadaEn",
+          "tipo": "['string', 'null'] (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo reemplazadaEn de la operación"
         }
       ]
     },
@@ -91478,7 +91734,11 @@
       "fecha": "2026-10-20",
       "bolivianosPorDolar": "Ejemplo de texto",
       "fuenteNombre": "Ejemplo de texto",
-      "fuenteUrl": "Ejemplo de texto"
+      "fuenteUrl": "Ejemplo de texto",
+      "corrige": {
+        "cotizacionId": {},
+        "motivo": {}
+      }
     },
     "payloadRespuesta": {
       "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
@@ -91492,7 +91752,13 @@
       "laPediVos": true,
       "resueltaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "resueltaEn": "2026-10-20T14:30:00Z",
-      "motivoRechazo": "valor"
+      "motivoRechazo": "valor",
+      "desvioPorciento": "valor",
+      "exigeMotivo": true,
+      "motivoAutorizacion": "valor",
+      "corrigeId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "motivoCorreccion": "valor",
+      "reemplazadaEn": "2026-10-20T14:30:00Z"
     },
     "decisiones": [
       {
@@ -91538,7 +91804,7 @@
     "modulo": "tarifas",
     "cu": null,
     "proposito": "Autorizar una cotizacion pedida (otra persona, con su propio token)",
-    "explicacionNegocio": "Desde ese momento rige para ese dia mientras no llegue la oficial. Repetir la misma autorizacion no la carga dos veces.",
+    "explicacionNegocio": "Desde ese momento rige para ese dia mientras no llegue la oficial. Si `exigeMotivo`, el cuerpo tiene que traer el motivo. Si es una correccion, la anterior queda REEMPLAZADA. Repetir la misma autorizacion no la carga dos veces.",
     "explicacionSistema": "Servicio `tarifas`; contrato `servicios/tarifas/src/main/resources/openapi/tarifas.yaml`, operación `autorizarCotizacionManual`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -91564,21 +91830,14 @@
       }
     ],
     "dtoEntrada": {
-      "nombre": "Parametros_autorizarCotizacionManual",
+      "nombre": "EntradaAutorizacionCotizacionManual",
       "campos": [
         {
-          "nombre": "cotizacionId",
-          "tipo": "string",
-          "requerido": true,
-          "validacion": "Ubicación: path",
-          "descripcion": "Parámetro cotizacionId"
-        },
-        {
-          "nombre": "param",
+          "nombre": "motivo",
           "tipo": "string",
           "requerido": false,
-          "validacion": "Ubicación: None",
-          "descripcion": "Parámetro None"
+          "validacion": "Patrón: ^\\s*\\S(.*\\S)?\\s*$; Máx: 500",
+          "descripcion": "Campo motivo de la operación"
         }
       ]
     },
@@ -91624,7 +91883,7 @@
           "nombre": "estado",
           "tipo": "string",
           "requerido": true,
-          "validacion": "@NotNull / Requerido; Valores: PEDIDA, AUTORIZADA, RECHAZADA",
+          "validacion": "@NotNull / Requerido; Valores: PEDIDA, AUTORIZADA, RECHAZADA, REEMPLAZADA",
           "descripcion": "Campo estado de la operación"
         },
         {
@@ -91671,12 +91930,62 @@
           "requerido": false,
           "validacion": "Validación estándar de tipo",
           "descripcion": "Campo motivoRechazo de la operación"
+        },
+        {
+          "nombre": "desvioPorciento",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Cuanto se aparta de la ultima oficial, con signo. Null si no hay ninguna."
+        },
+        {
+          "nombre": "exigeMotivo",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Para autorizarla hay que explicar por que."
+        },
+        {
+          "nombre": "motivoAutorizacion",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo motivoAutorizacion de la operación"
+        },
+        {
+          "nombre": "corrigeId",
+          "tipo": "['string', 'null'] (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "La cotizacion que viene a reemplazar."
+        },
+        {
+          "nombre": "motivoCorreccion",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo motivoCorreccion de la operación"
+        },
+        {
+          "nombre": "reemplazadaEn",
+          "tipo": "['string', 'null'] (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo reemplazadaEn de la operación"
         }
       ]
     },
     "payloadEjemplo": {
-      "cotizacionId": "ejemplo-uuid",
-      "null": "1"
+      "motivo": "Ejemplo de texto"
     },
     "payloadRespuesta": {
       "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
@@ -91690,7 +91999,13 @@
       "laPediVos": true,
       "resueltaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "resueltaEn": "2026-10-20T14:30:00Z",
-      "motivoRechazo": "valor"
+      "motivoRechazo": "valor",
+      "desvioPorciento": "valor",
+      "exigeMotivo": true,
+      "motivoAutorizacion": "valor",
+      "corrigeId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "motivoCorreccion": "valor",
+      "reemplazadaEn": "2026-10-20T14:30:00Z"
     },
     "decisiones": [
       {
@@ -91815,7 +92130,7 @@
           "nombre": "estado",
           "tipo": "string",
           "requerido": true,
-          "validacion": "@NotNull / Requerido; Valores: PEDIDA, AUTORIZADA, RECHAZADA",
+          "validacion": "@NotNull / Requerido; Valores: PEDIDA, AUTORIZADA, RECHAZADA, REEMPLAZADA",
           "descripcion": "Campo estado de la operación"
         },
         {
@@ -91862,6 +92177,57 @@
           "requerido": false,
           "validacion": "Validación estándar de tipo",
           "descripcion": "Campo motivoRechazo de la operación"
+        },
+        {
+          "nombre": "desvioPorciento",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Cuanto se aparta de la ultima oficial, con signo. Null si no hay ninguna."
+        },
+        {
+          "nombre": "exigeMotivo",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Para autorizarla hay que explicar por que."
+        },
+        {
+          "nombre": "motivoAutorizacion",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo motivoAutorizacion de la operación"
+        },
+        {
+          "nombre": "corrigeId",
+          "tipo": "['string', 'null'] (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "La cotizacion que viene a reemplazar."
+        },
+        {
+          "nombre": "motivoCorreccion",
+          "tipo": [
+            "string",
+            "null"
+          ],
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo motivoCorreccion de la operación"
+        },
+        {
+          "nombre": "reemplazadaEn",
+          "tipo": "['string', 'null'] (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo reemplazadaEn de la operación"
         }
       ]
     },
@@ -91880,7 +92246,13 @@
       "laPediVos": true,
       "resueltaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "resueltaEn": "2026-10-20T14:30:00Z",
-      "motivoRechazo": "valor"
+      "motivoRechazo": "valor",
+      "desvioPorciento": "valor",
+      "exigeMotivo": true,
+      "motivoAutorizacion": "valor",
+      "corrigeId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "motivoCorreccion": "valor",
+      "reemplazadaEn": "2026-10-20T14:30:00Z"
     },
     "decisiones": [
       {

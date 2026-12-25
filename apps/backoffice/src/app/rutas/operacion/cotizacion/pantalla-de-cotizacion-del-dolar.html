@@ -17,17 +17,33 @@
       @if (vencida()) { <ap-alerta tono="aviso">@if (d.oficial) { {{ t.vencida }} } {{ t.consecuencia }}</ap-alerta> }
     </section>
 
+    <section class="tarjeta" aria-labelledby="sin-medir-titulo">
+      <ap-cabecera-de-seccion idTitulo="sin-medir-titulo" [titulo]="t.sinMedir.titulo" />
+      <div aria-live="polite">
+        @let n = sinMedir();
+        @if (n === 'cargando') { <ap-esqueleto [lineas]="1" [etiqueta]="t.cargando" /> }
+        @else if (n === 'error') { <p class="detalle">{{ t.sinMedir.error }}</p> <ap-boton tamano="sm" (pulsado)="contar()">{{ t.sinMedir.reintentar }}</ap-boton> }
+        @else if (n.total === 0) { <p class="detalle">{{ t.sinMedir.ninguna }}</p> }
+        @else {
+          <p class="fuerte">{{ t.sinMedir.cuantas(n.total) }}</p>
+          <ul class="dias">@for (d of n.dias; track d.fecha) { <li><ap-fecha [iso]="d.fecha" [conHora]="false" />: {{ d.cuantas }}</li> }</ul>
+          <p class="detalle">{{ t.sinMedir.ayuda }}</p>
+        }
+      </div>
+    </section>
+
     @if (abierto()) {
       <section class="tarjeta" aria-labelledby="pedido-titulo">
-        <ap-cabecera-de-seccion idTitulo="pedido-titulo" [titulo]="t.formulario" [descripcion]="t.ayudaFormulario" />
+        <ap-cabecera-de-seccion idTitulo="pedido-titulo" [titulo]="corrige() ? t.corregirTitulo : t.formulario" [descripcion]="descripcionDelFormulario()" />
         @if (errorAlPedir()) { <ap-alerta tono="error" role="alert">{{ errorAlPedir() }}</ap-alerta> }
         <form novalidate (submit)="$event.preventDefault(); pedir()">
           <div class="campos">
-            <ap-campo tipo="date" [etiqueta]="t.campos.fecha" [valor]="pedido().fecha" (valorChange)="editar('fecha', $event)" [error]="errores().fecha" [deshabilitado]="enviando()" />
+            <ap-campo tipo="date" [etiqueta]="t.campos.fecha" [valor]="pedido().fecha" (valorChange)="editar('fecha', $event)" [error]="errores().fecha" [deshabilitado]="enviando() || corrige() !== null" />
             <ap-campo modoDeEntrada="decimal" [etiqueta]="t.campos.valor" [ayuda]="t.ayudas.valor" [valor]="pedido().bolivianosPorDolar" (valorChange)="editar('bolivianosPorDolar', $event)" [error]="errores().bolivianosPorDolar" [deshabilitado]="enviando()" />
             <ap-campo [etiqueta]="t.campos.fuente" [ayuda]="t.ayudas.fuente" [valor]="pedido().fuenteNombre" (valorChange)="editar('fuenteNombre', $event)" [error]="errores().fuenteNombre" [deshabilitado]="enviando()" />
             <ap-campo modoDeEntrada="url" [etiqueta]="t.campos.enlace" [ayuda]="t.ayudas.enlace" [valor]="pedido().fuenteUrl" (valorChange)="editar('fuenteUrl', $event)" [error]="errores().fuenteUrl" [deshabilitado]="enviando()" />
           </div>
+          @if (corrige()) { <ap-area-de-texto [etiqueta]="t.motivoDeCorregir" [ayuda]="t.motivoAyuda" [maximo]="500" [error]="errorDeCorregir()" [deshabilitado]="enviando()" [(valor)]="motivoDeCorregir" /> }
           <div class="acciones">
             <ap-boton variante="primario" tipo="submit" [deshabilitado]="enviando()">{{ enviando() ? t.enviando : t.enviar }}</ap-boton>
             <ap-boton [deshabilitado]="enviando()" (pulsado)="abierto.set(false)">{{ t.cancelar }}</ap-boton>
@@ -45,6 +61,10 @@
               <p class="cifra chica">{{ legible(c.bolivianosPorDolar) }} <span>{{ t.porDolar }}</span></p>
               <p class="detalle">{{ t.deFecha }} <ap-fecha [iso]="c.fecha" [conHora]="false" /> · <a [href]="c.fuenteUrl" target="_blank" rel="noopener noreferrer">{{ c.fuenteNombre }}</a></p>
               <p class="detalle">{{ c.laPediVos ? t.laPediste : t.pidioOtra }} @if (c.resueltaEn) { {{ t.resuelta }} <ap-fecha [iso]="c.resueltaEn" /> }</p>
+              @if (c.desvioPorciento && c.exigeMotivo) { <p class="detalle">{{ t.desvio(desvioLegible(c.desvioPorciento)) }}</p> }
+              @if (c.motivoCorreccion) { <p class="motivo">{{ t.corrige }} «{{ c.motivoCorreccion }}»</p> }
+              @if (c.motivoAutorizacion) { <p class="motivo">{{ t.autorizadaPorque }} «{{ c.motivoAutorizacion }}»</p> }
+              @if (c.reemplazadaEn) { <p class="detalle">{{ t.reemplazada }} <ap-fecha [iso]="c.reemplazadaEn" /></p> }
               @if (c.motivoRechazo) { <p class="motivo">«{{ c.motivoRechazo }}»</p> }
             </div>
             <div class="estado">
@@ -54,6 +74,8 @@
                   <ap-boton variante="primario" tamano="sm" [deshabilitado]="enviando()" (pulsado)="elegir(c, 'autorizar')">{{ t.autorizar }}</ap-boton>
                   <ap-boton tamano="sm" [deshabilitado]="enviando()" (pulsado)="elegir(c, 'rechazar')">{{ t.rechazar }}</ap-boton>
                 </div>
+              } @else if (c.estado === 'AUTORIZADA') {
+                <ap-boton tamano="sm" [deshabilitado]="enviando()" (pulsado)="abrirFormulario(c)">{{ t.corregir }}</ap-boton>
               }
             </div>
           </li>
@@ -64,7 +86,17 @@
 </div>
 
 @if (elegida(); as c) {
-  <ap-dialogo-de-confirmacion [titulo]="t.autorizarTitulo" [descripcion]="t.autorizarDescripcion(legible(c.bolivianosPorDolar), c.fuenteNombre)" [textoDeConfirmar]="t.autorizar" [cargando]="enviando()" [(abierto)]="autorizando" (confirmar)="autorizar(c)" />
+  @if (c.exigeMotivo) {
+    <ap-dialogo [titulo]="t.autorizarTitulo" [textoDeConfirmar]="t.autorizar" [cargando]="enviando()" [confirmarDeshabilitado]="enviando()" [(abierto)]="autorizando" (confirmar)="autorizar(c)">
+      <div class="contenido">
+        <p>{{ t.autorizarDescripcion(legible(c.bolivianosPorDolar), c.fuenteNombre) }}</p>
+        <ap-alerta tono="aviso" [titulo]="t.autorizarDistinta">{{ c.desvioPorciento ? t.autorizarDesvio(desvioLegible(c.desvioPorciento)) : t.autorizarSinOficial }}</ap-alerta>
+        <ap-area-de-texto [etiqueta]="t.motivoDeAutorizar" [ayuda]="t.motivoDeAutorizarAyuda" [maximo]="500" [error]="errorDeMotivo()" [deshabilitado]="enviando()" [(valor)]="motivo" />
+      </div>
+    </ap-dialogo>
+  } @else {
+    <ap-dialogo-de-confirmacion [titulo]="t.autorizarTitulo" [descripcion]="t.autorizarDescripcion(legible(c.bolivianosPorDolar), c.fuenteNombre)" [textoDeConfirmar]="t.autorizar" [cargando]="enviando()" [(abierto)]="autorizando" (confirmar)="autorizar(c)" />
+  }
   <ap-dialogo [titulo]="t.rechazoTitulo" [textoDeConfirmar]="t.rechazar" [destructivo]="true" [cargando]="enviando()" [confirmarDeshabilitado]="enviando()" [(abierto)]="rechazando" (confirmar)="rechazar(c)">
     <ap-area-de-texto [etiqueta]="t.motivo" [ayuda]="t.motivoAyuda" [maximo]="500" [error]="errorDeMotivo()" [deshabilitado]="enviando()" [(valor)]="motivo" />
   </ap-dialogo>

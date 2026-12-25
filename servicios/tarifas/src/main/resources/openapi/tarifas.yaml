@@ -72,6 +72,7 @@
 #   AP-CU30-10  MISMA_PERSONA          · quien pidio la cotizacion no la resuelve (R-TAR-28)
 #   AP-CU30-11  PEDIDO_NO_RESOLUBLE    · no existe o ya lo resolvio otra persona
 #   AP-CU30-12  YA_HAY_UN_PEDIDO       · ese dia ya tiene una pedida o autorizada
+#   AP-CU30-13  FALTA_EL_MOTIVO        · el valor se aparta de la ultima oficial (o no hay ninguna): autorizarlo exige explicar
 #   AP-CU30-07  CLAVE_DE_OTRO_PEDIDO   · 409: la misma cuenta repitio la clave con otro importe, hecho o tarifario
 #   AP-CU36-02  PRIORIDAD_DUPLICADA    · la ambiguedad se resuelve al definir, no al cobrar
 #   AP-CU36-03  SIN_TARIFARIO_VIGENTE  · no hay a que colgar la regla (R-CON-07)
@@ -88,7 +89,8 @@ info:
 
     6.4.0 (2026-12-25) · CARGA MANUAL DE LA COTIZACION DEL DOLAR (condicion 102). ADITIVO: `consultarCotizacionesDelDolar`,
     `pedirCotizacionManual`, `autorizarCotizacionManual` y `rechazarCotizacionManual`. La pide una persona de Tesoreria con su
-    fuente y la autoriza otra; vale para medir operaciones en bolivianos mientras falta la oficial, nunca para cobrar comisiones.
+    fuente y la autoriza otra. Si se aparta de la ultima oficial, quien autoriza explica por que. Una equivocada se corrige con otra
+    entre dos personas (`corrige`): la anterior queda REEMPLAZADA y se vuelve a medir lo medido con ella. Vale para medir operaciones en bolivianos mientras falta la oficial, nunca para cobrar comisiones.
     Ningun consumidor existente cambia. ORDEN DE DESPLIEGUE: base, tarifas, cumplimiento.
 
 
@@ -767,10 +769,17 @@ paths:
     post:
       operationId: autorizarCotizacionManual    # CU-30, condicion 102 · segundo acto
       summary: Autorizar una cotizacion pedida (otra persona, con su propio token)
-      description: Desde ese momento rige para ese dia mientras no llegue la oficial. Repetir la misma autorizacion no la carga dos veces.
+      description: >-
+        Desde ese momento rige para ese dia mientras no llegue la oficial. Si `exigeMotivo`, el cuerpo tiene que traer el motivo. Si es
+        una correccion, la anterior queda REEMPLAZADA. Repetir la misma autorizacion no la carga dos veces.
       parameters:
         - { name: cotizacionId, in: path, required: true, schema: { type: string, format: uuid } }
         - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaAutorizacionCotizacionManual' }
       responses:
         '200':
           description: Autorizada
@@ -780,6 +789,7 @@ paths:
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU30-08 YA_HAY_COTIZACION_OFICIAL · AP-CU30-10 MISMA_PERSONA · AP-CU30-11 PEDIDO_NO_RESOLUBLE
+          # AP-CU30-13 FALTA_EL_MOTIVO
         '403':
           description: Sin TESORERIA_OPERAR
           content:
@@ -1263,20 +1273,26 @@ components:
     CotizacionManual:
       type: object
       additionalProperties: false
-      required: [id, fecha, bolivianosPorDolar, fuenteNombre, fuenteUrl, estado, pedidaPor, pedidaEn, laPediVos]
+      required: [id, fecha, bolivianosPorDolar, fuenteNombre, fuenteUrl, estado, pedidaPor, pedidaEn, laPediVos, exigeMotivo]
       properties:
         id:                 { type: string, format: uuid }
         fecha:              { type: string, format: date }
         bolivianosPorDolar: { type: string }
         fuenteNombre:       { type: string }
         fuenteUrl:          { type: string }
-        estado:             { type: string, enum: [PEDIDA, AUTORIZADA, RECHAZADA] }
+        estado:             { type: string, enum: [PEDIDA, AUTORIZADA, RECHAZADA, REEMPLAZADA] }
         pedidaPor:          { type: string, format: uuid }
         pedidaEn:           { type: string, format: date-time }
         laPediVos:          { type: boolean, description: Quien consulta es quien la pidio y no la puede resolver. }
         resueltaPor:        { type: [string, 'null'], format: uuid }
         resueltaEn:         { type: [string, 'null'], format: date-time }
         motivoRechazo:      { type: [string, 'null'] }
+        desvioPorciento:    { type: [string, 'null'], description: 'Cuanto se aparta de la ultima oficial, con signo. Null si no hay ninguna.' }
+        exigeMotivo:        { type: boolean, description: Para autorizarla hay que explicar por que. }
+        motivoAutorizacion: { type: [string, 'null'] }
+        corrigeId:          { type: [string, 'null'], format: uuid, description: La cotizacion que viene a reemplazar. }
+        motivoCorreccion:   { type: [string, 'null'] }
+        reemplazadaEn:      { type: [string, 'null'], format: date-time }
     EntradaCotizacionManual:
       type: object
       additionalProperties: false
@@ -1289,6 +1305,20 @@ components:
           description: Cuantos bolivianos vale un dolar, como cadena decimal. Mayor que cero.
         fuenteNombre:       { type: string, minLength: 3, maxLength: 120 }
         fuenteUrl:          { type: string, pattern: '^https://\S+$', maxLength: 500 }
+        corrige: { $ref: '#/components/schemas/CorreccionDeCotizacion' }
+    CorreccionDeCotizacion:
+      type: object
+      additionalProperties: false
+      description: Solo para corregir una autorizada del mismo dia.
+      required: [cotizacionId, motivo]
+      properties:
+        cotizacionId: { type: string, format: uuid }
+        motivo: { type: string, minLength: 10, maxLength: 500, pattern: '^\s*\S(.*\S)?\s*$' }
+    EntradaAutorizacionCotizacionManual:
+      type: object
+      additionalProperties: false
+      properties:
+        motivo: { type: string, minLength: 10, maxLength: 500, pattern: '^\s*\S(.*\S)?\s*$' }
     EntradaRechazoCotizacionManual:
       type: object
       additionalProperties: false

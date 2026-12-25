@@ -118,10 +118,15 @@
 openapi: 3.1.0
 info:
   title: cumplimiento
-  version: 2.6.0
+  version: 3.3.0
   description: >-
     Servicio cumplimiento. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    3.3.0 (2026-12-25) · ADITIVO (condicion 102). Lectura `contarOperacionesSinCotizacion`: cuantas operaciones en bolivianos esperan
+    una cotizacion del dolar y de que dias, para Tesoreria. `consultarControlDeOperaciones` suma lo que se volvio a medir porque se
+    corrigio una cotizacion, con las dos medidas (R-UIF-23). Ningun consumidor existente cambia.
 
 
     2.6.0 (2026-12-25) · ADITIVO. Lecturas `listarFormulariosDeOperacion` y `consultarControlDeOperaciones` para
@@ -991,6 +996,24 @@ paths:
               schema: { $ref: '#/components/schemas/ControlDeOperaciones' }
         '403':
           description: Sin OPERACIONES_RELEVANTES_VER
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /uif/operaciones/sin-cotizacion:
+    get:
+      operationId: contarOperacionesSinCotizacion   # CU-41 y CU-42, condicion 102
+      summary: Cuantas operaciones esperan una cotizacion del dolar para medirse, por dia
+      description: >-
+        Solo numeros: ni operaciones, ni personas, ni importes. Se vacia sola cuando hay una cotizacion que sirva para esos dias.
+        Exige TESORERIA_OPERAR u OPERACIONES_RELEVANTES_VER.
+      responses:
+        '200':
+          description: El total y su detalle por dia, del mas viejo al mas nuevo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OperacionesSinCotizacion' }
+        '403':
+          description: Sin TESORERIA_OPERAR ni OPERACIONES_RELEVANTES_VER
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -1980,10 +2003,27 @@ components:
           type: string
           enum: [PENDIENTE, DECLARADA, NO_CORRESPONDE]
           description: Declaracion de origen y destino (art. 52). Los ROG no la exigen.
+    OperacionesSinCotizacion:
+      type: object
+      additionalProperties: false
+      required: [total, dias]
+      properties:
+        total: { type: integer, minimum: 0 }
+        dias:
+          type: array
+          items: { $ref: '#/components/schemas/DiaSinCotizar' }
+    DiaSinCotizar:
+      type: object
+      additionalProperties: false
+      required: [fecha, cuantas]
+      properties:
+        fecha:   { type: string, format: date }
+        cuantas: { type: integer, minimum: 1 }
     ControlDeOperaciones:
       type: object
       additionalProperties: false
-      required: [desde, hasta, vigenciaDesde, totalAnteriores, totalSinFormulario, totalSinMedir, sinFormulario, sinMedir]
+      required: [desde, hasta, vigenciaDesde, totalAnteriores, totalSinFormulario, totalSinMedir, sinFormulario, sinMedir,
+                 porVolverAMedir, totalCorregidas, corregidas, totalFormulariosMedidosDeNuevo, formulariosMedidosDeNuevo]
       properties:
         desde: { type: string, format: date }
         hasta: { type: string, format: date }
@@ -2006,6 +2046,48 @@ components:
           type: array
           maxItems: 50
           items: { $ref: '#/components/schemas/OperacionSinMedir' }
+        porVolverAMedir:
+          type: integer
+          minimum: 0
+          description: Medidas con una cotizacion que ya se corrigio y todavia no se volvieron a medir. Se resuelven solas.
+        totalCorregidas: { type: integer, minimum: 0 }
+        corregidas:
+          type: array
+          maxItems: 50
+          description: Las que se volvieron a medir porque se corrigio la cotizacion, con las dos medidas. De la mas nueva a la mas vieja.
+          items: { $ref: '#/components/schemas/MedicionCorregida' }
+        totalFormulariosMedidosDeNuevo: { type: integer, minimum: 0 }
+        formulariosMedidosDeNuevo:
+          type: array
+          maxItems: 50
+          description: Los formularios ya generados que toca una correccion. No se modifican; primero los que ya no alcanzan el umbral.
+          items: { $ref: '#/components/schemas/FormularioMedidoDeNuevo' }
+    MedicionCorregida:
+      type: object
+      additionalProperties: false
+      required: [transaccionId, fechaOperacion, antesUsd, ahoraUsd, cambioAntes, cambioAhora, medidaAntesEn, corregidaEn]
+      properties:
+        transaccionId: { type: string, format: uuid }
+        fechaOperacion: { type: string, format: date }
+        antesUsd: { $ref: '#/components/schemas/Dinero' }
+        ahoraUsd: { $ref: '#/components/schemas/Dinero' }
+        cambioAntes: { type: string, description: Bolivianos por dolar con que se midio la primera vez. }
+        cambioAhora: { type: string, description: Bolivianos por dolar de la cotizacion corregida. }
+        medidaAntesEn: { type: string, format: date-time }
+        corregidaEn: { type: string, format: date-time }
+    FormularioMedidoDeNuevo:
+      type: object
+      additionalProperties: false
+      required: [registroId, formulario, periodo, antesUsd, ahoraUsd, umbralUsd, alcanza, medidoEn]
+      properties:
+        registroId: { type: string, format: uuid }
+        formulario: { type: string }
+        periodo: { type: string }
+        antesUsd: { $ref: '#/components/schemas/Dinero' }
+        ahoraUsd: { $ref: '#/components/schemas/Dinero' }
+        umbralUsd: { $ref: '#/components/schemas/Dinero' }
+        alcanza: { type: boolean, description: Si con la medida corregida sigue alcanzando el umbral. }
+        medidoEn: { type: string, format: date-time }
     OperacionSinFormulario:
       type: object
       additionalProperties: false

@@ -48,7 +48,7 @@
    "descripcion": "Catálogos compartidos: todos los servicios los consultan y solo su dueño declarado los escribe (ADR-029).",
    "tablas": 8,
    "tablasDeNegocio": 8,
-   "columnas": 82,
+   "columnas": 83,
    "relaciones": 5,
    "appendOnly": 0,
    "conDatosPersonales": 1
@@ -77,11 +77,11 @@
   {
    "nombre": "cumplimiento",
    "descripcion": "Cumplimiento Regulatorio y Consumidor Financiero. Que una inspección se responda con consultas, no armando carpetas.",
-   "tablas": 55,
-   "tablasDeNegocio": 52,
-   "columnas": 644,
-   "relaciones": 112,
-   "appendOnly": 5,
+   "tablas": 57,
+   "tablasDeNegocio": 54,
+   "columnas": 663,
+   "relaciones": 113,
+   "appendOnly": 7,
    "conDatosPersonales": 12,
    "servicio": "cumplimiento"
   },
@@ -211,8 +211,8 @@
    "descripcion": "Tarifas, Comisiones, Impuestos y Facturación. La política de cobro es dato, no código: se cambia con un seeder.",
    "tablas": 33,
    "tablasDeNegocio": 28,
-   "columnas": 368,
-   "relaciones": 61,
+   "columnas": 372,
+   "relaciones": 62,
    "appendOnly": 2,
    "conDatosPersonales": 4,
    "servicio": "tarifas"
@@ -10700,8 +10700,9 @@
     "negocio": "Los umbrales de reporte están expresados en dólares y las operaciones ocurren en bolivianos. Sin el tipo de cambio del día guardado, la pregunta \"¿esta operación superaba el umbral?\" no tiene respuesta reproducible dos años después: cada recálculo daría un número distinto.",
     "porQue": "Porque el registro de la operación relevante ([[registro_operacion_relevante]], M12) copia el tipo_cambio_aplicado al momento del hecho. Esta tabla es de dónde sale ese número, y fuente dice si vino del banco central, de un proveedor o de una carga manual."
    },
-   "notaDeSistema": "UNIQUE (moneda_origen, moneda_destino, fecha, fuente): la oficial y una manual del mismo día conviven, y rige la oficial. El control de umbrales (CU-41, CU-42) divide por la oficial de dólar a boliviano, la más reciente dentro de su vigencia. Sin una vigente la operación queda pendiente de medir: no se inventa una conversión ni se la da por no alcanzada.",
+   "notaDeSistema": "Una sola vigente por par, fecha y fuente: la oficial y una manual del mismo día conviven, y rige la oficial. Una manual corregida queda con reemplazado_en y ya no rige. El control de umbrales (CU-41, CU-42) divide por la oficial de dólar a boliviano, la más reciente dentro de su vigencia. Sin una vigente la operación queda pendiente de medir: no se inventa una conversión ni se la da por no alcanzada.",
    "reglas": [
+    "uq_tipo_cambio_vigente",
     "ck_tipo_cambio_url_del_bcb"
    ],
    "columnas": [
@@ -10722,7 +10723,7 @@
      "pk": false,
      "negocio": "Atributo que representa moneda origen en el modelo de tipo_cambio.",
      "origenNegocio": "convencion",
-     "sistema": "CHAR(3), obligatoria, restricción única.",
+     "sistema": "CHAR(3), obligatoria.",
      "sensibilidad": "NINGUNA"
     },
     {
@@ -10784,13 +10785,23 @@
      "origenNegocio": "convencion",
      "sistema": "TIMESTAMPTZ, obligatoria.",
      "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "reemplazado_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de reemplazado en tipo_cambio.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
     }
    ],
    "relaciones": {
     "salientes": [],
     "entrantes": []
    },
-   "sistema": "Vive en el esquema catalogo: todos los servicios la consultan; solo tarifas la escribe. Reglas nombradas: ck_tipo_cambio_url_del_bcb.",
+   "sistema": "Vive en el esquema catalogo: todos los servicios la consultan; solo tarifas la escribe. Reglas nombradas: uq_tipo_cambio_vigente, ck_tipo_cambio_url_del_bcb.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,
@@ -21953,6 +21964,117 @@
    ]
   },
   {
+   "tabla": "formulario_medido_de_nuevo_uif",
+   "esquema": "cumplimiento",
+   "tipo": "NEGOCIO",
+   "modulo": "12",
+   "nombreModulo": "Cumplimiento Regulatorio y Consumidor Financiero",
+   "servicio": "cumplimiento",
+   "appendOnly": true,
+   "negocio": {
+    "queEs": "Lo que se había medido con una cotización que después se corrigió, al lado de lo que da con la corregida; y, para cada formulario ya generado que esa medida toca, si con la medida nueva sigue alcanzando el umbral.",
+    "negocio": "Corregir una cotización no reescribe lo ya informado. Cumplimiento ve las dos medidas y decide.",
+    "porQue": "[[registro_operacion_relevante]] es append-only. Sin estas dos no quedaría rastro de la primera medida, ni se sabría qué formulario dejó de corresponder."
+   },
+   "notaDeSistema": "- transaccion_id + cotizacion_anterior_id: una sola corrección por operación y cotización; repetir no duplica.\n- cambio_anterior, usd_anterior, medida_anterior_en: la medida vieja. cambio_nuevo, usd_nuevo, corregida_en: la nueva.\n- registro_operacion_id, usd_medido, ventana_desde: el formulario y lo que su ventana suma ahora.\n- alcanza: si es falso, ese formulario deja de cerrar la ventana de acumulación y la cuenta sigue. Vale la última fila.\n\nLas dos son append-only (R-UIF-23) y reservadas: la persona titular no puede leerlas.",
+   "reglas": [
+    "ix_formnuevo_ultima"
+   ],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "registro_operacion_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "referencia": "registro_operacion_relevante",
+     "negocio": "el formulario y lo que su ventana suma ahora.",
+     "origenNegocio": "ficha",
+     "sistema": "UUID, obligatoria, referencia a registro_operacion_relevante, índice b-tree.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "cumplimiento"
+    },
+    {
+     "nombre": "ventana_desde",
+     "tipo": "DATE",
+     "nulable": true,
+     "pk": false,
+     "negocio": "el formulario y lo que su ventana suma ahora.",
+     "origenNegocio": "ficha",
+     "sistema": "DATE, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "usd_medido",
+     "tipo": "DECIMAL(16,2)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "el formulario y lo que su ventana suma ahora.",
+     "origenNegocio": "ficha",
+     "sistema": "DECIMAL(16,2), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "alcanza",
+     "tipo": "BOOLEAN",
+     "nulable": false,
+     "pk": false,
+     "negocio": "si es falso, ese formulario deja de cerrar la ventana de acumulación y la cuenta sigue. Vale la última fila.",
+     "origenNegocio": "ficha",
+     "sistema": "BOOLEAN, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "medido_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de medido en formulario_medido_de_nuevo_uif.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [
+     {
+      "columna": "registro_operacion_id",
+      "tabla": "registro_operacion_relevante",
+      "esquema": "cumplimiento",
+      "columnaDestino": "id",
+      "restriccion": "fk_formulario_medido_de_nuevo_uif_registro_operacion_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
+     }
+    ],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema cumplimiento; la escribe y la lee solo el servicio cumplimiento (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de registro_operacion_relevante. Reglas nombradas: ix_formnuevo_ultima.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": [
+    {
+     "casoDeUso": "CU-41",
+     "titulo": "Detectar umbral y registrar formulario PCC-01",
+     "endpoints": []
+    }
+   ]
+  },
+  {
    "tabla": "hallazgo_auditoria",
    "esquema": "cumplimiento",
    "tipo": "NEGOCIO",
@@ -23261,6 +23383,154 @@
    ]
   },
   {
+   "tabla": "medicion_corregida_uif",
+   "esquema": "cumplimiento",
+   "tipo": "NEGOCIO",
+   "modulo": "12",
+   "nombreModulo": "Cumplimiento Regulatorio y Consumidor Financiero",
+   "servicio": "cumplimiento",
+   "appendOnly": true,
+   "negocio": {
+    "queEs": "Lo que se había medido con una cotización que después se corrigió, al lado de lo que da con la corregida; y, para cada formulario ya generado que esa medida toca, si con la medida nueva sigue alcanzando el umbral.",
+    "negocio": "Corregir una cotización no reescribe lo ya informado. Cumplimiento ve las dos medidas y decide.",
+    "porQue": "[[registro_operacion_relevante]] es append-only. Sin estas dos no quedaría rastro de la primera medida, ni se sabría qué formulario dejó de corresponder."
+   },
+   "notaDeSistema": "- transaccion_id + cotizacion_anterior_id: una sola corrección por operación y cotización; repetir no duplica.\n- cambio_anterior, usd_anterior, medida_anterior_en: la medida vieja. cambio_nuevo, usd_nuevo, corregida_en: la nueva.\n- registro_operacion_id, usd_medido, ventana_desde: el formulario y lo que su ventana suma ahora.\n- alcanza: si es falso, ese formulario deja de cerrar la ventana de acumulación y la cuenta sigue. Vale la última fila.\n\nLas dos son append-only (R-UIF-23) y reservadas: la persona titular no puede leerlas.",
+   "reglas": [
+    "ck_medcorr_otra_cotizacion"
+   ],
+   "columnas": [
+    {
+     "nombre": "id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": true,
+     "negocio": "Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, clave primaria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "transaccion_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "una sola corrección por operación y cotización; repetir no duplica.",
+     "origenNegocio": "ficha",
+     "sistema": "UUID, obligatoria, restricción única.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "cotizacion_anterior_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "una sola corrección por operación y cotización; repetir no duplica.",
+     "origenNegocio": "ficha",
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "usuario_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Referencia al usuario titular de la cuenta o actor principal de la operación.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "cambio_anterior",
+     "tipo": "DECIMAL(12,6)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "la medida vieja. cambio_nuevo, usd_nuevo, corregida_en: la nueva.",
+     "origenNegocio": "ficha",
+     "sistema": "DECIMAL(12,6), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "usd_anterior",
+     "tipo": "DECIMAL(16,2)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "la medida vieja. cambio_nuevo, usd_nuevo, corregida_en: la nueva.",
+     "origenNegocio": "ficha",
+     "sistema": "DECIMAL(16,2), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "medida_anterior_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "la medida vieja. cambio_nuevo, usd_nuevo, corregida_en: la nueva.",
+     "origenNegocio": "ficha",
+     "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "cotizacion_nueva_id",
+     "tipo": "UUID",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Identificador de referencia para el concepto de cotizacion nueva en medicion_corregida_uif.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "cambio_nuevo",
+     "tipo": "DECIMAL(12,6)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa cambio nuevo en el modelo de medicion_corregida_uif.",
+     "origenNegocio": "convencion",
+     "sistema": "DECIMAL(12,6), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "usd_nuevo",
+     "tipo": "DECIMAL(16,2)",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Atributo que representa usd nuevo en el modelo de medicion_corregida_uif.",
+     "origenNegocio": "convencion",
+     "sistema": "DECIMAL(16,2), obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "corregida_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": false,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de corregida en medicion_corregida_uif.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, obligatoria, índice b-tree.",
+     "sensibilidad": "NINGUNA"
+    }
+   ],
+   "relaciones": {
+    "salientes": [],
+    "entrantes": []
+   },
+   "sistema": "Vive en el esquema cumplimiento; la escribe y la lee solo el servicio cumplimiento (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Reglas nombradas: ck_medcorr_otra_cotizacion.",
+   "clasificacion": {
+    "personales": 0,
+    "financieros": 0,
+    "secretos": 0,
+    "derivados": 0
+   },
+   "operaciones": [
+    {
+     "casoDeUso": "CU-41",
+     "titulo": "Detectar umbral y registrar formulario PCC-01",
+     "endpoints": []
+    }
+   ]
+  },
+  {
    "tabla": "observacion_regulatoria",
    "esquema": "cumplimiento",
    "tipo": "NEGOCIO",
@@ -23620,7 +23890,7 @@
     "negocio": "Acumular por persona dentro de la ventana que manda la norma, y poder demostrar que ninguna operación quedó sin evaluar: lo que debía reportarse se compara con lo que se reportó.",
     "porQue": "[[registro_operacion_relevante]] solo guarda lo que alcanzó un umbral. Sin las demás no se puede acumular, ni reconocer un aviso repetido o tardío, ni saber si falta alguna."
    },
-   "notaDeSistema": "- transaccion_id: la transacción del libro, por valor y sin clave foránea entre servicios.\n- secuencia: su orden en el libro; la usa la puesta al día para detectar huecos.\n- usuario_id: el titular. Vacío cuando ninguna de las cuentas es de una persona.\n- tipo_transaccion y concepto_operacion: el tipo del libro y su concepto en el instructivo.\n- monto y moneda: los de la transacción.\n- tipo_cambio_aplicado y monto_equivalente_usd: con qué cotización se midió; vacíos mientras falte.\n- fecha_operacion: el día calendario de La Paz, que es el que cuenta para la ventana y el período.\n- ocurrida_en: el instante en que ocurrió.\n- estado: EVALUADA, PENDIENTE_TIPO_CAMBIO, PENDIENTE_UMBRAL o SIN_TITULAR.\n- evaluada_en: cuándo se midió.\n- cotejada_en: cuándo la puesta al día confirmó que el libro la tiene y cumplimiento también.\n- registrada_en: cuándo se recibió.\n\nLa persona titular no puede leerla: cae en la política reservada, como todo lo que cumplimiento anota sobre alguien.",
+   "notaDeSistema": "- transaccion_id: la transacción del libro, por valor y sin clave foránea entre servicios.\n- secuencia: su orden en el libro; la usa la puesta al día para detectar huecos.\n- usuario_id: el titular. Vacío cuando ninguna de las cuentas es de una persona.\n- tipo_transaccion y concepto_operacion: el tipo del libro y su concepto en el instructivo.\n- monto y moneda: los de la transacción.\n- tipo_cambio_aplicado y monto_equivalente_usd: con qué cotización se midió; vacíos mientras falte.\n- cotizacion_id: la fila del catálogo con que se midió; si se la corrige, por acá se encuentra lo que hay que volver a medir.\n- fecha_operacion: el día calendario de La Paz, que es el que cuenta para la ventana y el período.\n- ocurrida_en: el instante en que ocurrió.\n- estado: EVALUADA, PENDIENTE_TIPO_CAMBIO, PENDIENTE_UMBRAL o SIN_TITULAR.\n- evaluada_en: cuándo se midió.\n- cotejada_en: cuándo la puesta al día confirmó que el libro la tiene y cumplimiento también.\n- registrada_en: cuándo se recibió.\n\nLa persona titular no puede leerla: cae en la política reservada, como todo lo que cumplimiento anota sobre alguien.",
    "reglas": [
     "ck_opevaluif_estado_coherente",
     "ck_opevaluif_con_cotizacion"
@@ -23715,6 +23985,16 @@
      "negocio": "con qué cotización se midió; vacíos mientras falte.",
      "origenNegocio": "ficha",
      "sistema": "DECIMAL(12,6), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "cotizacion_id",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "negocio": "la fila del catálogo con que se midió; si se la corrige, por acá se encuentra lo que hay que volver a medir.",
+     "origenNegocio": "ficha",
+     "sistema": "UUID, opcional, índice b-tree.",
      "sensibilidad": "NINGUNA"
     },
     {
@@ -25929,6 +26209,16 @@
      "sensibilidad": "NINGUNA"
     },
     {
+     "nombre": "cotizacion_id",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Identificador de referencia para el concepto de cotizacion en registro_operacion_relevante.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
      "nombre": "monto_equivalente_usd",
      "tipo": "DECIMAL(16,2)",
      "nulable": false,
@@ -26092,10 +26382,20 @@
       "alBorrar": "SET NULL",
       "cardinalidad": "N:1",
       "obligatoria": false
+     },
+     {
+      "columna": "registro_operacion_id",
+      "tabla": "formulario_medido_de_nuevo_uif",
+      "esquema": "cumplimiento",
+      "columnaDestino": "id",
+      "restriccion": "fk_formulario_medido_de_nuevo_uif_registro_operacion_id",
+      "alBorrar": "RESTRICT",
+      "cardinalidad": "N:1",
+      "obligatoria": true
      }
     ]
    },
-   "sistema": "Vive en el esquema cumplimiento; la escribe y la lee solo el servicio cumplimiento (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de catalogo.umbral_reporte_uif, declaracion_origen_fondos, identidad.usuario, nucleo_financiero.transaccion_billetera, registro_operacion_relevante, reporte_regulatorio. La referencian registro_operacion_relevante. Reglas nombradas: ck_operelev_ventana, ck_operelev_tipo_cambio, ck_operelev_declaracion, ck_operelev_periodo, uq_operelev_tx_umbral, ix_operelev_periodo, ix_operelev_usuario_fecha.",
+   "sistema": "Vive en el esquema cumplimiento; la escribe y la lee solo el servicio cumplimiento (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de catalogo.umbral_reporte_uif, declaracion_origen_fondos, identidad.usuario, nucleo_financiero.transaccion_billetera, registro_operacion_relevante, reporte_regulatorio. La referencian formulario_medido_de_nuevo_uif, registro_operacion_relevante. Reglas nombradas: ck_operelev_ventana, ck_operelev_tipo_cambio, ck_operelev_declaracion, ck_operelev_periodo, uq_operelev_tx_umbral, ix_operelev_periodo, ix_operelev_usuario_fecha.",
    "clasificacion": {
     "personales": 0,
     "financieros": 3,
@@ -94256,12 +94556,13 @@
     "negocio": "Si la página del Banco Central no responde varios días, las operaciones en bolivianos quedan sin medir contra los umbrales. Tesorería puede cargar el valor publicado, con su fuente a la vista.",
     "porQue": "Un valor cargado a mano decide qué se informa. Por eso lo pide una persona y lo autoriza otra, y queda quién, cuándo y de dónde salió."
    },
-   "notaDeSistema": "estado ∈ PEDIDA/AUTORIZADA/RECHAZADA; resuelta no se toca (R-TAR-28). Al autorizarla se escribe en catalogo.tipo_cambio con fuente = 'MANUAL', en la misma transacción. Una sola pedida o autorizada por día. No sirve para cobrar comisiones: esas usan solo la oficial (CU-30).\n\n*Fuente: condición 102; servicios/tarifas/.../CargarCotizacionManual.java.*",
+   "notaDeSistema": "estado ∈ PEDIDA/AUTORIZADA/RECHAZADA/REEMPLAZADA; resuelta no se toca (R-TAR-28). Si el valor se aparta de la última oficial, quien autoriza escribe por qué. Una equivocada se corrige con otra (corrige_id), también entre dos personas: la anterior queda REEMPLAZADA. Al autorizarla se escribe en catalogo.tipo_cambio con fuente = 'MANUAL', en la misma transacción. Una sola autorizada por día, y una sola pedida. No sirve para cobrar comisiones: esas usan solo la oficial (CU-30).\n\n*Fuente: condición 102; servicios/tarifas/.../CargarCotizacionManual.java.*",
    "reglas": [
     "ck_cotizacion_manual_dos_personas",
     "ck_cotizacion_manual_fuente",
     "ck_cotizacion_manual_resuelta",
-    "uq_cotizacion_manual_viva"
+    "uq_cotizacion_manual_autorizada",
+    "uq_cotizacion_manual_pedida"
    ],
    "columnas": [
     {
@@ -94365,6 +94666,48 @@
      "sensibilidad": "NINGUNA"
     },
     {
+     "nombre": "motivo_autorizacion",
+     "tipo": "VARCHAR(500)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa motivo autorizacion en el modelo de cotizacion_manual.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(500), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "corrige_id",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "referencia": "cotizacion_manual",
+     "negocio": "Referencia por clave foránea a la entidad cotizacion_manual.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional, referencia a cotizacion_manual.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "tarifas"
+    },
+    {
+     "nombre": "motivo_correccion",
+     "tipo": "VARCHAR(500)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa motivo correccion en el modelo de cotizacion_manual.",
+     "origenNegocio": "convencion",
+     "sistema": "VARCHAR(500), opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "reemplazada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de reemplazada en cotizacion_manual.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
      "nombre": "estado",
      "tipo": "VARCHAR(12)",
      "nulable": false,
@@ -94387,10 +94730,32 @@
     }
    ],
    "relaciones": {
-    "salientes": [],
-    "entrantes": []
+    "salientes": [
+     {
+      "columna": "corrige_id",
+      "tabla": "cotizacion_manual",
+      "esquema": "tarifas",
+      "columnaDestino": "id",
+      "restriccion": "fk_cotizacion_manual_corrige_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     }
+    ],
+    "entrantes": [
+     {
+      "columna": "corrige_id",
+      "tabla": "cotizacion_manual",
+      "esquema": "tarifas",
+      "columnaDestino": "id",
+      "restriccion": "fk_cotizacion_manual_corrige_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     }
+    ]
    },
-   "sistema": "Vive en el esquema tarifas; la escribe y la lee solo el servicio tarifas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Reglas nombradas: ck_cotizacion_manual_dos_personas, ck_cotizacion_manual_fuente, ck_cotizacion_manual_resuelta, uq_cotizacion_manual_viva.",
+   "sistema": "Vive en el esquema tarifas; la escribe y la lee solo el servicio tarifas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de cotizacion_manual. La referencian cotizacion_manual. Reglas nombradas: ck_cotizacion_manual_dos_personas, ck_cotizacion_manual_fuente, ck_cotizacion_manual_resuelta, uq_cotizacion_manual_autorizada, uq_cotizacion_manual_pedida.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,

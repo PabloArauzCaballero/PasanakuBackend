@@ -18,7 +18,13 @@
         "laPediVos": true,
         "resueltaPor": "d2e036cb-5a7f-4ac9-889f-9c022d5fe194",
         "resueltaEn": "2026-01-15T10:30:00Z",
-        "motivoRechazo": "motivoRechazo"
+        "motivoRechazo": "motivoRechazo",
+        "desvioPorciento": "desvioPorciento",
+        "exigeMotivo": true,
+        "motivoAutorizacion": "motivoAutorizacion",
+        "corrigeId": "9bb1a89f-2d37-4c71-8686-b4eec8e8c510",
+        "motivoCorreccion": "motivoCorreccion",
+        "reemplazadaEn": "2026-01-15T10:30:00Z"
       }
     },
     "vacio": {
@@ -35,7 +41,13 @@
         "laPediVos": false,
         "resueltaPor": "d2e036cb-5a7f-4ac9-889f-9c022d5fe194",
         "resueltaEn": "2026-01-15T10:30:00Z",
-        "motivoRechazo": "motivoRechazo"
+        "motivoRechazo": "motivoRechazo",
+        "desvioPorciento": "desvioPorciento",
+        "exigeMotivo": false,
+        "motivoAutorizacion": "motivoAutorizacion",
+        "corrigeId": "9bb1a89f-2d37-4c71-8686-b4eec8e8c510",
+        "motivoCorreccion": "motivoCorreccion",
+        "reemplazadaEn": "2026-01-15T10:30:00Z"
       }
     },
     "adverso": {
@@ -52,7 +64,13 @@
         "laPediVos": true,
         "resueltaPor": "d2e036cb-5a7f-4ac9-889f-9c022d5fe194",
         "resueltaEn": "2026-01-15T10:30:00Z",
-        "motivoRechazo": "motivoRechazo"
+        "motivoRechazo": "motivoRechazo",
+        "desvioPorciento": "desvioPorciento",
+        "exigeMotivo": true,
+        "motivoAutorizacion": "motivoAutorizacion",
+        "corrigeId": "9bb1a89f-2d37-4c71-8686-b4eec8e8c510",
+        "motivoCorreccion": "motivoCorreccion",
+        "reemplazadaEn": "2026-01-15T10:30:00Z"
       }
     },
     "aceptado": {
@@ -69,7 +87,13 @@
         "laPediVos": true,
         "resueltaPor": "d2e036cb-5a7f-4ac9-889f-9c022d5fe194",
         "resueltaEn": "2026-01-15T10:30:00Z",
-        "motivoRechazo": "motivoRechazo"
+        "motivoRechazo": "motivoRechazo",
+        "desvioPorciento": "desvioPorciento",
+        "exigeMotivo": true,
+        "motivoAutorizacion": "motivoAutorizacion",
+        "corrigeId": "9bb1a89f-2d37-4c71-8686-b4eec8e8c510",
+        "motivoCorreccion": "motivoCorreccion",
+        "reemplazadaEn": "2026-01-15T10:30:00Z"
       }
     },
     "intermitente": {

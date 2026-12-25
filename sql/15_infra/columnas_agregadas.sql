@@ -33,6 +33,8 @@ ALTER TABLE catalogo.tarifario ADD COLUMN IF NOT EXISTS clave_idempotencia VARCH
 COMMENT ON COLUMN catalogo.tarifario.clave_idempotencia IS 'Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).';
 ALTER TABLE catalogo.tipo_cambio ADD COLUMN IF NOT EXISTS fuente_url VARCHAR(500);
 COMMENT ON COLUMN catalogo.tipo_cambio.fuente_url IS 'NULL';
+ALTER TABLE catalogo.tipo_cambio ADD COLUMN IF NOT EXISTS reemplazado_en TIMESTAMPTZ;
+COMMENT ON COLUMN catalogo.tipo_cambio.reemplazado_en IS 'NULL';
 ALTER TABLE cumplimiento.beneficiario_final ADD COLUMN IF NOT EXISTS sustituido_en TIMESTAMPTZ;
 COMMENT ON COLUMN cumplimiento.beneficiario_final.sustituido_en IS 'NULL';
 ALTER TABLE cumplimiento.declaracion_origen_fondos ADD COLUMN IF NOT EXISTS destino VARCHAR(300);
@@ -43,8 +45,12 @@ ALTER TABLE cumplimiento.operacion_evaluada_uif ADD COLUMN IF NOT EXISTS cotizac
 COMMENT ON COLUMN cumplimiento.operacion_evaluada_uif.cotizacion_fecha IS 'NULL';
 ALTER TABLE cumplimiento.operacion_evaluada_uif ADD COLUMN IF NOT EXISTS cotizacion_fuente VARCHAR(15);
 COMMENT ON COLUMN cumplimiento.operacion_evaluada_uif.cotizacion_fuente IS 'NULL';
+ALTER TABLE cumplimiento.operacion_evaluada_uif ADD COLUMN IF NOT EXISTS cotizacion_id UUID;
+COMMENT ON COLUMN cumplimiento.operacion_evaluada_uif.cotizacion_id IS 'la fila del catálogo con que se midió; si se la corrige, por acá se encuentra lo que hay que volver a medir.';
 ALTER TABLE cumplimiento.reclamo_cliente ADD COLUMN IF NOT EXISTS moneda CHAR(3);
 COMMENT ON COLUMN cumplimiento.reclamo_cliente.moneda IS 'Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).';
+ALTER TABLE cumplimiento.registro_operacion_relevante ADD COLUMN IF NOT EXISTS cotizacion_id UUID;
+COMMENT ON COLUMN cumplimiento.registro_operacion_relevante.cotizacion_id IS 'NULL';
 ALTER TABLE cumplimiento.reporte_regulatorio ADD COLUMN IF NOT EXISTS moneda CHAR(3);
 COMMENT ON COLUMN cumplimiento.reporte_regulatorio.moneda IS 'Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).';
 ALTER TABLE entregas.cuenta_bancaria_beneficiario ADD COLUMN IF NOT EXISTS verificacion_ref VARCHAR(120);

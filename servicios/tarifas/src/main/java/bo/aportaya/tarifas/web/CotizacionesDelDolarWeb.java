@@ -7,12 +7,15 @@ import bo.aportaya.plataforma.web.seguridad.CuatroOjos;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import bo.aportaya.tarifas.aplicacion.CargarCotizacionManual;
+import bo.aportaya.tarifas.aplicacion.CargarCotizacionManual.CargadaAMano;
 import bo.aportaya.tarifas.aplicacion.CargarCotizacionManual.Pedido;
 import bo.aportaya.tarifas.dominio.CotizacionManual;
+import bo.aportaya.tarifas.dominio.CotizacionManual.Correccion;
 import bo.aportaya.tarifas.web.generado.modelo.CotizacionOficial;
 import bo.aportaya.tarifas.web.generado.modelo.CotizacionesDelDolar;
 import bo.aportaya.tarifas.web.generado.modelo.EntradaCotizacionManual;
 import java.math.BigDecimal;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
 
@@ -60,18 +63,21 @@ class CotizacionesDelDolarWeb {
                 cuerpo.getFecha(),
                 new BigDecimal(cuerpo.getBolivianosPorDolar()),
                 cuerpo.getFuenteNombre(),
-                cuerpo.getFuenteUrl());
-        return contrato(cargar.solicitar(pedido, clave, ctx), ctx.usuarioId());
+                cuerpo.getFuenteUrl(),
+                Optional.ofNullable(cuerpo.getCorrige())
+                        .map(c -> new Correccion(
+                                c.getCotizacionId(), c.getMotivo().strip())));
+        return contrato(cargar.comparada(cargar.solicitar(pedido, clave, ctx), ctx), ctx.usuarioId());
     }
 
-    bo.aportaya.tarifas.web.generado.modelo.CotizacionManual autorizar(UUID id) {
+    bo.aportaya.tarifas.web.generado.modelo.CotizacionManual autorizar(UUID id, String motivo) {
         var ctx = segundaFirma(id);
-        return contrato(cargar.autorizar(id, ctx), ctx.usuarioId());
+        return contrato(cargar.comparada(cargar.autorizar(id, Optional.ofNullable(motivo), ctx), ctx), ctx.usuarioId());
     }
 
     bo.aportaya.tarifas.web.generado.modelo.CotizacionManual rechazar(UUID id, String motivo) {
         var ctx = segundaFirma(id);
-        return contrato(cargar.rechazar(id, motivo, ctx), ctx.usuarioId());
+        return contrato(cargar.comparada(cargar.rechazar(id, motivo, ctx), ctx), ctx.usuarioId());
     }
 
     private ContextoSesion segundaFirma(UUID id) {
@@ -81,8 +87,8 @@ class CotizacionesDelDolarWeb {
         return ctx;
     }
 
-    private static bo.aportaya.tarifas.web.generado.modelo.CotizacionManual contrato(
-            CotizacionManual c, UUID quienMira) {
+    private static bo.aportaya.tarifas.web.generado.modelo.CotizacionManual contrato(CargadaAMano v, UUID quienMira) {
+        CotizacionManual c = v.cotizacion();
         var r = new bo.aportaya.tarifas.web.generado.modelo.CotizacionManual();
         r.setId(c.id());
         r.setFecha(c.fecha());
@@ -96,6 +102,12 @@ class CotizacionesDelDolarWeb {
         r.setResueltaPor(c.resueltaPor().orElse(null));
         r.setResueltaEn(c.resueltaEn().orElse(null));
         r.setMotivoRechazo(c.motivoRechazo().orElse(null));
+        r.setDesvioPorciento(v.desvioPorciento().map(BigDecimal::toPlainString).orElse(null));
+        r.setExigeMotivo(v.exigeMotivo());
+        r.setMotivoAutorizacion(c.motivoAutorizacion().orElse(null));
+        r.setCorrigeId(c.corrige().map(Correccion::cotizacionId).orElse(null));
+        r.setMotivoCorreccion(c.corrige().map(Correccion::motivo).orElse(null));
+        r.setReemplazadaEn(c.reemplazadaEn().orElse(null));
         return r;
     }
 }

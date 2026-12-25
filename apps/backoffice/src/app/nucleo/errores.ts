@@ -30,6 +30,7 @@ const CATALOGO: Readonly<Record<string, string>> = {
   'AP-CU30-10': 'La pediste vos: la tiene que resolver otra persona de Tesorería.',
   'AP-CU30-11': 'Otra persona ya resolvió ese pedido. Actualizamos la lista.',
   'AP-CU30-12': 'Ese día ya tiene una cotización pedida o autorizada. Mirá la lista.',
+  'AP-CU30-13': 'Ese valor se aparta de la última oficial, o no hay ninguna con qué compararlo. Para autorizarlo, explicá por qué es correcto.',
   'AP-CU34-01': 'Todavía no se cumple el preaviso de este tarifario. Podrás ponerlo en vigencia cuando venza.',
   'AP-CU34-02': 'Este tarifario ya no se puede poner en vigencia: no existe, ya está vigente o fue sustituido. Actualizá la lista.',
   'AP-CU34-03': 'Este tarifario no tiene expediente de cambio aprobado: no se puede poner en vigencia.',

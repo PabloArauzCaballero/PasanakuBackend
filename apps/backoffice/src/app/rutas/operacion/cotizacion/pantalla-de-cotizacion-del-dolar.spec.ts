@@ -1,55 +1,18 @@
-import { provideHttpClient, withInterceptors } from '@angular/common/http'
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing'
-import { provideZonelessChangeDetection } from '@angular/core'
-import { ComponentFixture, TestBed } from '@angular/core/testing'
-import { provideRouter } from '@angular/router'
+import type { HttpTestingController } from '@angular/common/http/testing'
+import { TestBed } from '@angular/core/testing'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { erroresInterceptor } from '../../../nucleo/errores.interceptor'
-import { GATEWAY } from '../../../nucleo/gateway'
-import { idempotenciaInterceptor } from '../../../nucleo/idempotencia.interceptor'
-import { legible, normalizar, validarPedido, type CotizacionManual, type CotizacionesDelDolar } from '../dominio/cu30-cotizacion-del-dolar'
+import { desvioLegible, legible, normalizar, validarPedido, type CotizacionesDelDolar } from '../dominio/cu30-cotizacion-del-dolar'
+import { SIN_MEDIR, URL, boton, datos, escribir, estable, manual, montar, preparar, raiz, texto, tocar } from './apoyo-de-pruebas'
 import { PantallaDeCotizacionDelDolar } from './pantalla-de-cotizacion-del-dolar'
 import { textosCotizacion as T } from './textos-cotizacion'
 
-/** Condición 102 · contra un doble HTTP con la forma de tarifas 6.4.0 (correcto, límite e inválido). Datos sintéticos. */
-const GW = 'http://gw/api/v1'
-const URL = `${GW}/tarifas/cotizaciones-del-dolar`
-const manual = (cambios: object = {}) => ({ id: 'c-1', fecha: '2026-12-24', bolivianosPorDolar: '6.970000', fuenteNombre: 'Boletín impreso', fuenteUrl: 'https://ejemplo.invalid/b', estado: 'PEDIDA', pedidaPor: 'p-1', pedidaEn: '2026-12-24T12:00:00Z', laPediVos: false, ...cambios }) as unknown as CotizacionManual
-const datos = (cargadas: CotizacionManual[], sirveHasta = '2999-01-01') => ({ oficial: { fecha: '2026-12-20', bolivianosPorDolar: '12.10', sirveHasta }, cargadas }) as CotizacionesDelDolar
-
+/** Condición 102 · ver la cotización, pedir una y resolverla. */
 describe('PantallaDeCotizacionDelDolar [UI con API simulada]', () => {
   let http: HttpTestingController
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideZonelessChangeDetection(), provideRouter([]), provideHttpClient(withInterceptors([idempotenciaInterceptor, erroresInterceptor])), provideHttpClientTesting(), { provide: GATEWAY, useValue: GW }] })
-    http = TestBed.inject(HttpTestingController)
+    http = preparar()
   })
-
-  async function estable(f: ComponentFixture<unknown>): Promise<void> {
-    await f.whenStable()
-    f.detectChanges()
-  }
-  async function montar(d: CotizacionesDelDolar): Promise<ComponentFixture<PantallaDeCotizacionDelDolar>> {
-    const f = TestBed.createComponent(PantallaDeCotizacionDelDolar)
-    f.detectChanges()
-    http.expectOne(URL).flush(d)
-    await estable(f)
-    return f
-  }
-  const raiz = (f: ComponentFixture<unknown>) => f.nativeElement as HTMLElement
-  const texto = (f: ComponentFixture<unknown>) => raiz(f).textContent ?? ''
-  const boton = (f: ComponentFixture<unknown>, nombre: string) => [...raiz(f).querySelectorAll('button')].filter((b) => b.textContent?.trim() === nombre)
-  async function tocar(f: ComponentFixture<unknown>, nombre: string, cual = 0): Promise<void> {
-    boton(f, nombre)[cual]!.click()
-    await estable(f)
-  }
-  async function escribir(f: ComponentFixture<unknown>, etiqueta: string, valor: string): Promise<void> {
-    const label = [...raiz(f).querySelectorAll('label')].find((l) => l.textContent?.includes(etiqueta))!
-    const campo = raiz(f).querySelector<HTMLInputElement | HTMLTextAreaElement>(`#${label.htmlFor}`)!
-    campo.value = valor
-    campo.dispatchEvent(new Event('input'))
-    await estable(f)
-  }
 
   it('correcto: muestra la oficial y hasta cuándo sirve; con una vigente no avisa nada', async () => {
     const f = await montar(datos([]))
@@ -107,11 +70,13 @@ describe('PantallaDeCotizacionDelDolar [UI con API simulada]', () => {
     await tocar(f, T.autorizar)
     expect(texto(f)).toContain('Abrí la fuente y compará')
     await tocar(f, T.autorizar, boton(f, T.autorizar).length - 1)
-    http.expectOne({ method: 'POST', url: `${URL}/c-1/autorizacion` }).flush(manual({ estado: 'AUTORIZADA' }))
+    const firma = http.expectOne({ method: 'POST', url: `${URL}/c-1/autorizacion` })
+    expect(firma.request.body).toEqual({})
+    firma.flush(manual({ estado: 'AUTORIZADA' }))
     http.expectOne(URL).flush(datos([manual({ estado: 'AUTORIZADA', resueltaEn: '2026-12-24T13:00:00Z' })]))
     await estable(f)
     expect(texto(f)).toContain(T.autorizada)
-    expect(raiz(f).querySelectorAll('.lista button')).toHaveLength(0)
+    expect([...raiz(f).querySelectorAll('.lista button')].map((b) => b.textContent?.trim())).toEqual([T.corregir])
   })
 
   it('inválido: el rechazo exige motivo; si otra persona resolvió antes, lo dice y actualiza', async () => {
@@ -129,6 +94,27 @@ describe('PantallaDeCotizacionDelDolar [UI con API simulada]', () => {
     expect(texto(f)).toContain('Otra persona ya resolvió ese pedido')
   })
 
+  it('sin medir: dice cuántas y de qué días, y que no hay ninguna cuando no hay', async () => {
+    const f = await montar(datos([]), { total: 3, dias: [{ fecha: '2026-12-23', cuantas: 2 }, { fecha: '2026-12-24', cuantas: 1 }] })
+    expect(texto(f)).toContain('3 operaciones esperan una cotización')
+    expect(raiz(f).querySelectorAll('.dias li')).toHaveLength(2)
+    expect(texto(await montar(datos([])))).toContain(T.sinMedir.ninguna)
+  })
+
+  it('sin medir: si no se puede contar, el resto funciona y se puede volver a contar', async () => {
+    const f = TestBed.createComponent(PantallaDeCotizacionDelDolar)
+    f.detectChanges()
+    http.expectOne(URL).flush(datos([]))
+    http.expectOne(SIN_MEDIR).flush({}, { status: 503, statusText: 'x' })
+    await estable(f)
+    expect(texto(f)).toContain(T.sinMedir.error)
+    expect(boton(f, T.pedir)).toHaveLength(1)
+    await tocar(f, T.sinMedir.reintentar)
+    http.expectOne(SIN_MEDIR).flush({ total: 1, dias: [{ fecha: '2026-12-24', cuantas: 1 }] })
+    await estable(f)
+    expect(texto(f)).toContain('1 operación espera una cotización')
+  })
+
   it('error al cargar: ofrece volver a intentar', async () => {
     const f = TestBed.createComponent(PantallaDeCotizacionDelDolar)
     f.detectChanges()
@@ -143,6 +129,8 @@ describe('PantallaDeCotizacionDelDolar [UI con API simulada]', () => {
   it('dominio: normaliza, valida y muestra el valor sin ceros de relleno', () => {
     expect(legible('6.970000')).toBe('6,97')
     expect(legible('7')).toBe('7,00')
+    expect(desvioLegible('-90.00')).toBe('90 % por debajo')
+    expect(desvioLegible('10.50')).toBe('10,50 % por encima')
     expect(legible('6.912345')).toBe('6,912345')
     const p = normalizar({ fecha: '2026-12-24', bolivianosPorDolar: ' 6,97 ', fuenteNombre: ' abc ', fuenteUrl: 'http://x' })
     expect(validarPedido(p, T.errores)).toEqual({ fuenteUrl: T.errores.fuenteUrl })

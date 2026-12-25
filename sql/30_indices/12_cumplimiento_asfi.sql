@@ -139,11 +139,29 @@ CREATE INDEX IF NOT EXISTS ix_operacion_evaluada_uif_secuencia
 CREATE INDEX IF NOT EXISTS ix_operacion_evaluada_uif_usuario_id
   ON cumplimiento.operacion_evaluada_uif (usuario_id);
 
+CREATE INDEX IF NOT EXISTS ix_operacion_evaluada_uif_cotizacion_id
+  ON cumplimiento.operacion_evaluada_uif (cotizacion_id);
+
 CREATE INDEX IF NOT EXISTS ix_operacion_evaluada_uif_fecha_operacion
   ON cumplimiento.operacion_evaluada_uif (fecha_operacion);
 
 CREATE INDEX IF NOT EXISTS ix_operacion_evaluada_uif_estado
   ON cumplimiento.operacion_evaluada_uif (estado);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_medicion_corregida_uif_cotizacion_anterior_id_transaccion_id
+  ON cumplimiento.medicion_corregida_uif (cotizacion_anterior_id, transaccion_id);
+
+CREATE INDEX IF NOT EXISTS ix_medicion_corregida_uif_usuario_id
+  ON cumplimiento.medicion_corregida_uif (usuario_id);
+
+CREATE INDEX IF NOT EXISTS ix_medicion_corregida_uif_corregida_en
+  ON cumplimiento.medicion_corregida_uif (corregida_en);
+
+CREATE INDEX IF NOT EXISTS ix_formulario_medido_de_nuevo_uif_registro_operacion_id
+  ON cumplimiento.formulario_medido_de_nuevo_uif (registro_operacion_id);
+
+CREATE INDEX IF NOT EXISTS ix_formulario_medido_de_nuevo_uif_medido_en
+  ON cumplimiento.formulario_medido_de_nuevo_uif (medido_en);
 
 CREATE UNIQUE INDEX IF NOT EXISTS uq_catalogo_reporte_regulatorio_codigo
   ON cumplimiento.catalogo_reporte_regulatorio (codigo);

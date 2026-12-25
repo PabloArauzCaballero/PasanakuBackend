@@ -25,7 +25,13 @@
             "laPediVos": true,
             "resueltaPor": "ffe9d7ae-6aef-466c-8506-21c26ad9ce1a",
             "resueltaEn": "2026-01-15T10:30:00Z",
-            "motivoRechazo": "motivoRechazo"
+            "motivoRechazo": "motivoRechazo",
+            "desvioPorciento": "desvioPorciento",
+            "exigeMotivo": true,
+            "motivoAutorizacion": "motivoAutorizacion",
+            "corrigeId": "79954d2a-2ef4-4dac-8761-6086a8897ad6",
+            "motivoCorreccion": "motivoCorreccion",
+            "reemplazadaEn": "2026-01-15T10:30:00Z"
           }
         ]
       }
@@ -62,7 +68,13 @@
             "laPediVos": true,
             "resueltaPor": "ffe9d7ae-6aef-466c-8506-21c26ad9ce1a",
             "resueltaEn": "2026-01-15T10:30:00Z",
-            "motivoRechazo": "motivoRechazo"
+            "motivoRechazo": "motivoRechazo",
+            "desvioPorciento": "desvioPorciento",
+            "exigeMotivo": true,
+            "motivoAutorizacion": "motivoAutorizacion",
+            "corrigeId": "79954d2a-2ef4-4dac-8761-6086a8897ad6",
+            "motivoCorreccion": "motivoCorreccion",
+            "reemplazadaEn": "2026-01-15T10:30:00Z"
           }
         ]
       }

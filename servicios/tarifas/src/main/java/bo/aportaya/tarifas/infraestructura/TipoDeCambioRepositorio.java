@@ -29,6 +29,7 @@ public class TipoDeCambioRepositorio {
                 .and(DSL.field("moneda_destino", String.class).eq(destino.name()))
                 .and(DSL.field("fuente", String.class).eq(fuente))
                 .and(DSL.field("fecha", LocalDate.class).le(hasta))
+                .and(DSL.field("reemplazado_en").isNull())
                 .orderBy(DSL.field("fecha").desc())
                 .limit(1)
                 .fetchOptional(f -> new TipoDeCambioOficial(
@@ -56,7 +57,7 @@ public class TipoDeCambioRepositorio {
      */
     public Guardado registrar(DSLContext dsl, TipoDeCambioOficial cotizacion, String url, OffsetDateTime cargadoEn) {
         int insertadas = dsl.execute(
-                "insert into catalogo.tipo_cambio (id, moneda_origen, moneda_destino, fecha, tipo_cambio, fuente, fuente_url, cargado_en) values (gen_random_uuid(), ?, ?, cast(? as date), cast(? as numeric), ?, ?, cast(? as timestamptz)) on conflict (moneda_destino, fecha, moneda_origen, fuente) do nothing",
+                "insert into catalogo.tipo_cambio (id, moneda_origen, moneda_destino, fecha, tipo_cambio, fuente, fuente_url, cargado_en) values (gen_random_uuid(), ?, ?, cast(? as date), cast(? as numeric), ?, ?, cast(? as timestamptz)) on conflict (moneda_destino, fecha, moneda_origen, fuente) where reemplazado_en is null do nothing",
                 cotizacion.origen().name(),
                 cotizacion.destino().name(),
                 cotizacion.fecha(),
@@ -75,11 +76,25 @@ public class TipoDeCambioRepositorio {
                         .eq(cotizacion.destino().name()))
                 .and(DSL.field("fecha", LocalDate.class).eq(cotizacion.fecha()))
                 .and(DSL.field("fuente", String.class).eq(cotizacion.fuente()))
+                .and(DSL.field("reemplazado_en").isNull())
                 .fetchOne();
         boolean igual = existente != null
                 && existente.value2().equals(cotizacion.fuente())
                 && existente.value1().compareTo(cotizacion.tasa()) == 0;
         return igual ? Guardado.YA_ESTABA : Guardado.DIVERGE;
+    }
+
+    /** Una cotizacion corregida deja de regir; la fila queda, con su valor y su fuente (R-TAR-28). */
+    public void reemplazar(DSLContext dsl, LocalDate fecha, String fuente, OffsetDateTime ahora) {
+        dsl.execute(
+                """
+                UPDATE catalogo.tipo_cambio SET reemplazado_en = ?::timestamptz
+                 WHERE moneda_origen = 'USD' AND moneda_destino = 'BOB' AND fecha = ?::date AND fuente = ?
+                   AND reemplazado_en IS NULL
+                """,
+                ahora,
+                fecha,
+                fuente);
     }
 
     /** El puerto atado a una transaccion en curso y a la fuente configurada. */

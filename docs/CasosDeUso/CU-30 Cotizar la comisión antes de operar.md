@@ -152,6 +152,14 @@ Entonces queda cargada para ese día con las dos firmas
 Dada una cotización manual ya cargada
 Cuando llega la oficial del mismo día
 Entonces entra igual y para cobrar comisiones se usa solo la oficial
+
+Dada una cotización manual que se aparta mucho de la última oficial
+Cuando otra persona la autoriza sin explicar por qué
+Entonces se rechaza y no rige; con el motivo, queda guardado
+
+Dada una cotización manual equivocada ya autorizada
+Cuando una persona pide corregirla y otra la autoriza
+Entonces rige la nueva y la anterior queda guardada como reemplazada
 ```
 
 ### Tipo de cambio oficial (D29)
@@ -170,7 +178,12 @@ se deriva.
 ([[cotizacion_manual]]) con su fuente a la vista y otra lo autoriza o lo rechaza con motivo. Autorizado, queda en el catálogo con fuente `MANUAL` y sirve para
 medir operaciones en bolivianos ([[CU-41 Detectar umbral y registrar formulario PCC-01]]). No sirve para cobrar comisiones. Si la
 oficial llega después, conviven y rige la oficial. Rechazos: `AP-CU30-08` (ese día ya tiene la oficial), `AP-CU30-09` (fecha futura o
-muy vieja), `AP-CU30-10` (la misma persona), `AP-CU30-11` (no existe o ya se resolvió) y `AP-CU30-12` (ese día ya tiene un pedido).
+muy vieja), `AP-CU30-10` (la misma persona), `AP-CU30-11` (no existe o ya se resolvió), `AP-CU30-12` (ese día ya tiene un pedido) y `AP-CU30-13` (falta el motivo).
+
+Si el valor se aparta de la última oficial más de lo configurado (`aportaya.tarifas.tipo-cambio.manual.desvio-maximo-porciento`, 10 %,
+**provisorio** hasta que lo fije Cumplimiento), o si no hay ninguna oficial, quien autoriza tiene que escribir por qué es correcto. Una
+manual equivocada **se corrige con otra**, también entre dos personas y con motivo: la anterior queda `REEMPLAZADA`, no se borra, y lo que
+se midió con ella se vuelve a medir ([[CU-41 Detectar umbral y registrar formulario PCC-01]]). Se puede corregir aunque hayan pasado los días o haya llegado la oficial.
 
 **De quién es la cotización (R-TAR-23, 2026-12-25).** Es de la cuenta que la pide. Con la misma referencia y la misma
 clave, otra cuenta obtiene la suya: no recibe la ajena ni la traba. La misma cuenta que repite la clave con otro importe,

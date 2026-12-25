@@ -6,9 +6,9 @@ tabla: cotizacion_manual
 clase: CotizacionManual
 modulo: "11 — Tarifas, Comisiones, Impuestos y Facturación"
 clave_primaria: [id]
-columnas: 12
-fk_salientes: 0
-fk_entrantes: 0
+columnas: 16
+fk_salientes: 1
+fk_entrantes: 1
 append_only: false
 ---
 
@@ -30,6 +30,10 @@ append_only: false
 | `resuelta_por` | UUID | — | sí | NULL |
 | `resuelta_en` | TIMESTAMPTZ | — | sí | NULL |
 | `motivo_rechazo` | VARCHAR(500) | — | sí | NULL |
+| `motivo_autorizacion` | VARCHAR(500) | — | sí | NULL |
+| `corrige_id` | UUID | FK | sí | FK, NULL |
+| `motivo_correccion` | VARCHAR(500) | — | sí | NULL |
+| `reemplazada_en` | TIMESTAMPTZ | — | sí | NULL |
 | `estado` | VARCHAR(12) | IDX | no | CK, IDX |
 | `clave_idempotencia` | UUID | UQ | no | UQ |
 
@@ -41,8 +45,25 @@ append_only: false
 | --- | :-: | --- |
 | `ck_cotizacion_manual_dos_personas` | CHECK | `pedida_por`, `resuelta_por` |
 | `ck_cotizacion_manual_fuente` | CHECK | `fuente_nombre`, `fuente_url` |
-| `ck_cotizacion_manual_resuelta` | CHECK | `estado`, `motivo_rechazo`, `resuelta_en`, `resuelta_por` |
-| `uq_cotizacion_manual_viva` | UNIQUE parcial | `fecha` |
+| `ck_cotizacion_manual_resuelta` | CHECK | `corrige_id`, `estado`, `id`, `motivo_autorizacion`, `motivo_correccion`, `motivo_rechazo`, `reemplazada_en`, `resuelta_en`, `resuelta_por` |
+| `uq_cotizacion_manual_autorizada` | UNIQUE parcial | `fecha` |
+| `uq_cotizacion_manual_pedida` | UNIQUE parcial | `fecha` |
+
+## Claves foráneas salientes
+
+| Columna | Referencia a | Módulo | Opcional | Relación |
+| --- | --- | :-: | :-: | --- |
+| `corrige_id` | [[cotizacion_manual]] | 11 | sí | [[cotizacion_manual.corrige_id → cotizacion_manual]] |
+
+## Referenciada por
+
+| Entidad | Columna | Módulo | Relación |
+| --- | --- | :-: | --- |
+| [[cotizacion_manual]] | `corrige_id` | 11 | [[cotizacion_manual.corrige_id → cotizacion_manual]] |
+
+## Entidades vecinas
+
+[[cotizacion_manual]]
 
 ## Ver también
 
