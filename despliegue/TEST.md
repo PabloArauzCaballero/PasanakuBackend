@@ -805,7 +805,7 @@ Plan y evidencia: `docs/trabajo/2026-12-12-l4-config-despliegue/`.
 | `EXIGIR_CUENTA_DE_SERVICIO` | los mismos once | no | no cargarla: por omisión es `true` | `false`: arrancan sin cuenta, como antes, y fallan recién al consultar a otro servicio. Solo para una emergencia en TEST: cada servicio sin cuenta lo advierte al arrancar. Con cualquier perfil que no sea `local` o `test` no tiene efecto |
 | `METRICAS_OTLP_HABILITADAS` | los 17 servicios (`DefaultsDeObservabilidad`) | no | `true` (por omisión desde L4) | `false`: Prometheus queda vacío y los indicadores de outbox dan cero/sin fuente |
 
-**Todo interruptor vale exactamente `true` o `false`.** Con un espacio de más, mayúsculas, `1`, `si` o vacío, el servicio **no
+**Todo interruptor de sí o no que declara un `application.yml` vale exactamente `true` o `false`** (hoy, todos los del compose). Con un espacio de más, mayúsculas, `1`, `si` o vacío, el servicio **no
 arranca** y nombra la variable (`InterruptoresEstrictos`). Antes, según quién lo leyera, la misma variable quedaba encendida o
 apagada en silencio. Al arrancar, cada servicio deja en su log el valor efectivo: `interruptor <propiedad>=<valor>`.
 

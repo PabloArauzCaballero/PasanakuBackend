@@ -55,6 +55,15 @@ class InterruptoresEstrictosTest {
     }
 
     @Test
+    @DisplayName("un valor con un marcador sin resolver no se repite en el error")
+    void marcador() {
+        assertThatThrownBy(() -> valorCon("x", "--REGISTRO_HABILITADO=clave-pegada${no-existe}"))
+                .hasMessageContaining("REGISTRO_HABILITADO")
+                .hasMessageNotContaining("clave-pegada")
+                .hasNoCause();
+    }
+
+    @Test
     @DisplayName("una variable mal cargada se ve aunque otra fuente la tape")
     void tapada() {
         assertThatThrownBy(() -> valorCon("x", "--REGISTRO_HABILITADO=si", "--aportaya.registro.habilitado=true"))

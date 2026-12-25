@@ -71,13 +71,22 @@ public class InterruptoresEstrictos implements EnvironmentPostProcessor {
             return;
         }
         String variable = obligada ? conOmision.group(1) : sinOmision.group(1);
-        String efectivo = entorno.getProperty(propiedad, "");
+        String efectivo = leer(entorno, propiedad, "");
         // La variable se mira aparte: otra fuente puede taparla en este perfil y dejarla mal cargada sin que se note.
-        String cargada = variable == null ? null : entorno.getProperty(variable);
+        String cargada = variable == null ? null : leer(entorno, variable, null);
         if (valido(efectivo, !obligada) && (cargada == null || valido(cargada, !obligada))) {
             efectivos.put(propiedad, efectivo.isEmpty() ? "(sin valor)" : efectivo);
         } else {
             malos.add(variable == null ? propiedad : variable + " (" + propiedad + ")");
+        }
+    }
+
+    /** Un valor con un marcador sin resolver («abc${x}») haria que Spring lo repita entero en su error: aca es solo «malo». */
+    private static String leer(ConfigurableEnvironment entorno, String nombre, String siFalta) {
+        try {
+            return entorno.getProperty(nombre, String.class, siFalta);
+        } catch (IllegalArgumentException sinResolver) {
+            return "(sin resolver)";
         }
     }
 
