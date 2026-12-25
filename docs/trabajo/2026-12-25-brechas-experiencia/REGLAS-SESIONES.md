@@ -247,7 +247,17 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 99 | TEST y PRODUCCIÓN | Corrida de CI completa y forzada sobre el commit exacto que pasa | F1, D1 |
 | 100 | TEST | Hay tipo de cambio vigente y se avisa antes de que venza | D1, E18 |
 | 101 | TEST | Los hallazgos viejos del escaneo de secretos están clasificados uno por uno | R4 |
+| 102 | PRODUCCIÓN | El control de umbrales usa una cotización vigente, cargada cada día | E18 |
+| 103 | TEST | Los correos se reparten por prioridad, con cupo reservado para los de seguridad | E12 |
+| 104 | TEST | Los anuncios se liquidan por mes terminado y todo consumo queda facturado o pendiente, conciliado cada día | E14, E8 |
+| 105 | TEST | Quien participa en una operación no pide ni autoriza su reverso, devolución o desbloqueo | E5 |
+| 106 | TEST | El aumento de diligencia aprobado llega al tope de la cuenta | E1 |
+| 107 | PRODUCCIÓN | Una diligencia vencida deja la cuenta limitada, con avisos previos | E17 |
+| 108 | PRODUCCIÓN | El código que confirma un retiro queda atado al importe y al destino | E1 |
+| 109 | TEST | El chat en vivo está probado con el rol real de la base | T1 |
+| 110 | TEST | Solo un pago confirmado acredita una cuota, también con avisos repetidos o en desorden | E6 |
+| 111 | TEST | Las fotos de usuarios y negocios se guardan sin metadatos | E9, E3 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
-Códigos de restricción repartidos: R-CTB-12 a 18 E14, 19 a 29 E15, 30 a 34 E8, 40 a 49 E11; R-PUB-17 a 34 E3 y E7, 40 a 49 E8; R-NOT-05 a 09 E6, 10 a 19 E8.
+Códigos de restricción repartidos: R-CTB-12 a 18 E14, 19 a 29 E15, 30 a 34 E8, 40 a 49 E11, 50 a 54 E14; R-PUB-17 a 34 E3 y E7, 40 a 49 E8, 50 a 54 E14; R-NOT-05 a 09 E6, 10 a 19 E8.
