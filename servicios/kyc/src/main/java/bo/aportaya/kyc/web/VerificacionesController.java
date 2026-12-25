@@ -2,6 +2,8 @@ package bo.aportaya.kyc.web;
 
 import bo.aportaya.kyc.aplicacion.CU02RevisarExpediente;
 import bo.aportaya.kyc.dominio.ExpedienteDeIdentidad;
+import bo.aportaya.kyc.dominio.MotivoDeLectura;
+import bo.aportaya.kyc.dominio.TitularOfuscado;
 import bo.aportaya.kyc.web.generado.IdentidadApi;
 import bo.aportaya.kyc.web.generado.modelo.CaraDelExpediente;
 import bo.aportaya.kyc.web.generado.modelo.DecisionDeVerificacion;
@@ -39,11 +41,12 @@ public class VerificacionesController implements IdentidadApi {
         this.sesion = sesion;
     }
 
+    /** Ver las fotos del documento y al titular sin ofuscar. Lo tienen los cargos de Cumplimiento (condicion 116). */
+    private static final String VER_DOCUMENTO = "DOCUMENTO_IDENTIDAD_VER";
+
     /**
-     * El mismo permiso que decidir, y no `DATOS_SENSIBLES_LEER`. Separarlos dejaba a
-     * quien tiene que resolver sin poder abrir el expediente: podia decidir sin
-     * mirar, que es lo contrario de lo que se busca. Mirar el expediente y resolverlo
-     * son una sola capacidad — trabajar la cola de verificacion.
+     * El mismo permiso que decidir: trabajar la cola. Quien ademas no tiene {@link #VER_DOCUMENTO} (la administracion
+     * de la plataforma) recibe el expediente con el titular ofuscado, y las fotos no se las sirve nadie.
      */
     @Override
     @Permiso("VERIFICACION_RESOLVER")
@@ -59,15 +62,15 @@ public class VerificacionesController implements IdentidadApi {
             Set.of("ANVERSO", "REVERSO", "SELFIE", "PERFIL_IZQUIERDO", "PERFIL_DERECHO");
 
     @Override
-    @Permiso("VERIFICACION_RESOLVER")
-    public ResponseEntity<EnlaceDeFoto> verFotoDelExpediente(UUID verificacionId, String cara) {
+    @Permiso("DOCUMENTO_IDENTIDAD_VER")
+    public ResponseEntity<EnlaceDeFoto> verFotoDelExpediente(UUID verificacionId, String cara, String motivo) {
         // El contrato declara el enum, pero la interfaz generada lo entrega como texto: sin
         // esta guarda una cara inventada llegaba hasta la consulta y salia un 500 —un dato
         // que el borde tenia que rechazar, convertido en error del servidor—.
         if (!CARAS.contains(cara)) {
             throw new ErrorDeDominio("La cara del documento no existe: " + cara);
         }
-        var enlace = revision.foto(verificacionId, cara, ip(), sesion.actual());
+        var enlace = revision.foto(verificacionId, cara, motivoDe(motivo), ip(), sesion.actual());
         return ResponseEntity.ok(new EnlaceDeFoto().url(enlace.url()).vigenteHasta(enlace.vigenteHasta()));
     }
 
@@ -78,12 +81,13 @@ public class VerificacionesController implements IdentidadApi {
      * sesion y permiso, que es lo que manda el ADR-034.
      */
     @Override
-    @Permiso("VERIFICACION_RESOLVER")
-    public ResponseEntity<org.springframework.core.io.Resource> verContenidoDeFoto(UUID verificacionId, String cara) {
+    @Permiso("DOCUMENTO_IDENTIDAD_VER")
+    public ResponseEntity<org.springframework.core.io.Resource> verContenidoDeFoto(
+            UUID verificacionId, String cara, String motivo) {
         if (!CARAS.contains(cara)) {
             throw new ErrorDeDominio("La cara del documento no existe: " + cara);
         }
-        var contenido = revision.contenido(verificacionId, cara, ip(), sesion.actual());
+        var contenido = revision.contenido(verificacionId, cara, motivoDe(motivo), ip(), sesion.actual());
         return ResponseEntity.ok()
                 .contentType(org.springframework.http.MediaType.parseMediaType(
                         contenido.tipoMime() == null ? "application/octet-stream" : contenido.tipoMime()))
@@ -102,13 +106,23 @@ public class VerificacionesController implements IdentidadApi {
         return ResponseEntity.ok(aSalida(revision.expediente(verificacionId, ip(), sesion.actual())));
     }
 
+    /** Como la cara: el contrato declara la lista, pero la interfaz generada la entrega como texto. */
+    private static MotivoDeLectura motivoDe(String motivo) {
+        try {
+            return MotivoDeLectura.valueOf(motivo);
+        } catch (IllegalArgumentException e) {
+            throw new ErrorDeDominio("El motivo de lectura no existe");
+        }
+    }
+
     private ExpedienteEnRevision aSalida(ExpedienteDeIdentidad e) {
+        boolean completo = sesion.permisos().contains(VER_DOCUMENTO);
         var salida = new ExpedienteEnRevision()
                 .verificacionId(e.verificacionId())
                 .usuarioId(e.usuarioId())
-                .nombreCompleto(e.nombreCompleto())
-                .telefono(e.telefono())
-                .correo(e.correo())
+                .nombreCompleto(completo ? e.nombreCompleto() : TitularOfuscado.nombre(e.nombreCompleto()))
+                .telefono(completo ? e.telefono() : TitularOfuscado.telefono(e.telefono()))
+                .correo(completo ? e.correo() : TitularOfuscado.correo(e.correo()))
                 .documento(e.documento())
                 .estado(ExpedienteEnRevision.EstadoEnum.fromValue(e.estado()))
                 .iniciadaEn(e.iniciadaEn())

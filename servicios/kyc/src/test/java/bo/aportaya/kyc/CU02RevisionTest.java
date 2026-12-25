@@ -16,6 +16,7 @@ import static org.mockito.Mockito.when;
 import bo.aportaya.kyc.aplicacion.AvisoDeVerificacionResuelta;
 import bo.aportaya.kyc.aplicacion.CU02RevisarExpediente;
 import bo.aportaya.kyc.aplicacion.LecturasDelExpediente;
+import bo.aportaya.kyc.dominio.MotivoDeLectura;
 import bo.aportaya.kyc.infraestructura.RegistroDeAccesoRepositorio;
 import bo.aportaya.kyc.infraestructura.RegistroRepositorio;
 import bo.aportaya.kyc.infraestructura.ResolucionRepositorio;
@@ -179,13 +180,16 @@ class CU02RevisionTest {
         var caso = caso(dsl, new TitularesEnMemoria(), almacen, Reloj.fijo(Instant.parse("2026-09-24T12:00:00Z")));
         ContextoSesion contexto = contexto(persona());
 
-        var enlace = transaccion.execute(estado -> caso.foto(verificacion, "ANVERSO", IP, contexto));
+        var enlace = transaccion.execute(
+                estado -> caso.foto(verificacion, "ANVERSO", MotivoDeLectura.REVISION_DEL_ALTA, IP, contexto));
         assertThat(enlace.url()).isEqualTo("https://foto-temporal");
         assertThat(enlace.vigenteHasta().toInstant()).isEqualTo(Instant.parse("2026-09-24T12:10:00Z"));
-        var contenido = transaccion.execute(estado -> caso.contenido(verificacion, "ANVERSO", IP, contexto));
+        var contenido = transaccion.execute(
+                estado -> caso.contenido(verificacion, "ANVERSO", MotivoDeLectura.REVISION_DEL_ALTA, IP, contexto));
         assertThat(contenido.bytes()).isEqualTo(1);
         verify(almacen).leer(objeto);
-        assertThatThrownBy(() -> transaccion.execute(estado -> caso.foto(verificacion, "REVERSO", IP, contexto)))
+        assertThatThrownBy(() -> transaccion.execute(
+                        estado -> caso.foto(verificacion, "REVERSO", MotivoDeLectura.REVISION_DEL_ALTA, IP, contexto)))
                 .isInstanceOf(ErrorDeDominio.class)
                 .hasMessageContaining("no esta cargada");
     }

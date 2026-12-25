@@ -19,7 +19,7 @@ const EXPEDIENTES = [
   { verificacionId: '0f6199ea-0000-4000-8000-000000000004', usuarioId: '0f6199ea-0000-4000-8000-0000000000a4', nombreCompleto: 'Pedro Ficticio Rojas', telefono: '+59170000104', correo: 'pedro@ejemplo.invalid', documento: 'CI CB', estado: 'APROBADA', iniciadaEn: '2026-10-10T10:00:00Z', resueltaEn: '2026-10-11T15:20:00Z', fechaExpiracionDocumento: '2029-02-01', documentoVigente: true, fotos: CINCO },
   { verificacionId: '0f6199ea-0000-4000-8000-000000000005', usuarioId: '0f6199ea-0000-4000-8000-0000000000a5', nombreCompleto: 'Ana Inventada Flores', telefono: '+59170000105', documento: 'CI OR', estado: 'RECHAZADA', iniciadaEn: '2026-10-09T10:00:00Z', resueltaEn: '2026-10-09T16:00:00Z', motivoRechazo: 'La selfie no coincide con la foto del anverso.', fechaExpiracionDocumento: '2030-06-15', documentoVigente: true, fotos: CINCO },
 ]
-const PERMISOS = ['ver:cumplimiento', 'VERIFICACION_RESOLVER', 'exportar:expedientes-de-identidad', 'ver:sistemas', 'ver:configuracion', 'AUDITORIA_LEER']
+const PERMISOS = ['ver:cumplimiento', 'VERIFICACION_RESOLVER', 'DOCUMENTO_IDENTIDAD_VER', 'exportar:expedientes-de-identidad', 'ver:sistemas', 'ver:configuracion', 'AUDITORIA_LEER']
 const DIR = '../../docs/trabajo/2026-10-28-verificacion-tabla-ficha-y-menu/evidencia/capturas'
 
 function foto(cara: string): string {
@@ -84,6 +84,29 @@ test('límite e inválido: el menú fija «Plataforma»; un expediente sin fotos
   await expect(page.getByRole('button', { name: 'Aprobar' })).toBeDisabled()
   await navegarSinRecargar(page, '/cumplimiento/verificaciones/no-existe')
   await expect(page.getByText('Este expediente no está en la cola de verificación.')).toBeVisible()
+  expect(problemas).toEqual([])
+})
+
+test('un expediente resuelto pregunta para qué se abren las fotos y lo manda en cada pedido', async ({ page }) => {
+  const { problemas } = await prepararDoble(page)
+  const pedidas: string[] = []
+  page.on('request', (r) => { if (r.url().includes('/fotos/')) pedidas.push(new URL(r.url()).searchParams.get('motivo') ?? 'sin motivo') })
+  await iniciarSesionDePrueba(page, PERMISOS, 'PLATAFORMA')
+  await navegarSinRecargar(page, '/cumplimiento/verificaciones/0f6199ea-0000-4000-8000-000000000004?vista=fotos')
+  await expect(page.getByRole('button', { name: 'Ver las fotos' })).toBeDisabled()
+  await page.getByText('Reclamo del titular').click()
+  await page.getByRole('button', { name: 'Ver las fotos' }).click()
+  await expect(page.locator('ap-tira-de-fotos img')).toHaveCount(5)
+  expect(new Set(pedidas)).toEqual(new Set(['RECLAMO_DEL_TITULAR']))
+  expect(problemas).toEqual([])
+})
+
+test('sin el permiso del documento la ficha lo dice y no pide ninguna foto', async ({ page }) => {
+  const { problemas } = await prepararDoble(page)
+  await iniciarSesionDePrueba(page, PERMISOS.filter((p) => p !== 'DOCUMENTO_IDENTIDAD_VER'), 'PLATAFORMA')
+  await navegarSinRecargar(page, '/cumplimiento/verificaciones/0f6199ea-0000-4000-8000-000000000001?vista=fotos')
+  await expect(page.getByText('El documento lo abre alguien de Cumplimiento')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Ver las fotos' })).toHaveCount(0)
   expect(problemas).toEqual([])
 })
 

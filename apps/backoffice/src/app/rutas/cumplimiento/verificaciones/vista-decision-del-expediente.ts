@@ -1,8 +1,9 @@
-import { ChangeDetectionStrategy, Component, computed, input, output, signal } from '@angular/core'
+import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core'
 import { Alerta } from '@aportaya/ui/alerta/alerta'
 import { ErrorDeEnvio } from '@aportaya/ui/error-de-envio/error-de-envio'
 import type { ExpedienteEnRevision } from 'clientes/angular/kyc'
 import type { ErrorTraducido } from '../../../nucleo/errores'
+import { Sesion } from '../../../nucleo/sesion'
 import { crearResolver, esPendiente, vencimientoDe } from '../dominio/cu02-expedientes'
 import { estadoEnPalabras, fotosCompletas, impedimentosParaAprobar } from '../dominio/cu02-presentacion'
 import { textosCumplimiento } from '../textos'
@@ -25,6 +26,7 @@ import { textosVerificaciones } from './textos-verificaciones'
     @if (hecha()) { <ap-alerta tono="ok">{{ t.hecha }}</ap-alerta> }
     @if (pendiente()) {
       <p class="lead">{{ t.pendiente }}</p>
+      @if (!puedeVer()) { <ap-alerta tono="aviso">{{ sinDocumento }}</ap-alerta> }
       @if (impedimentos().length) {
         <ap-alerta tono="aviso" [titulo]="t.impedimentos">
           <ul>@for (m of impedimentos(); track m) { <li>{{ m }}</li> }</ul>
@@ -56,6 +58,9 @@ export class VistaDecisionDelExpediente {
   protected readonly t = textosVerificaciones.ficha.decision
   protected readonly motivo = textosCumplimiento.verificaciones.motivo
   protected readonly estado = estadoEnPalabras
+  protected readonly sinDocumento = textosCumplimiento.verificaciones.decideCumplimiento
+  private readonly sesion = inject(Sesion)
+  protected readonly puedeVer = computed(() => this.sesion.puede('DOCUMENTO_IDENTIDAD_VER'))
   protected readonly pendiente = computed(() => esPendiente(this.expediente()))
   protected readonly completo = computed(() => fotosCompletas(this.expediente()))
   protected readonly vencimiento = computed(() => vencimientoDe(this.expediente()))

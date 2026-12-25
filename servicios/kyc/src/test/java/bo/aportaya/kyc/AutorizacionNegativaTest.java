@@ -36,8 +36,10 @@ class AutorizacionNegativaTest extends BaseDeAutorizacionNegativa {
     private MockHttpServletRequestBuilder[] rutasDelPortal() {
         return new MockHttpServletRequestBuilder[] {
             get("/identidad/verificaciones").param("estado", "EN_REVISION"),
-            get("/identidad/verificaciones/{v}/fotos/{cara}", verificacion, "ANVERSO"),
-            get("/identidad/verificaciones/{v}/fotos/{cara}/contenido", verificacion, "ANVERSO"),
+            get("/identidad/verificaciones/{v}/fotos/{cara}", verificacion, "ANVERSO")
+                    .param("motivo", "REVISION_DEL_ALTA"),
+            get("/identidad/verificaciones/{v}/fotos/{cara}/contenido", verificacion, "ANVERSO")
+                    .param("motivo", "REVISION_DEL_ALTA"),
             post("/identidad/verificaciones/{v}/decision", verificacion)
                     .header("Idempotency-Key", UUID.randomUUID())
                     .contentType(MediaType.APPLICATION_JSON)
@@ -71,9 +73,11 @@ class AutorizacionNegativaTest extends BaseDeAutorizacionNegativa {
                         .with(operadorDe(operador)))
                 .andExpect(status().isOk());
         mvc.perform(get("/identidad/verificaciones/{v}/fotos/{cara}", verificacion, "ANVERSO")
+                        .param("motivo", "REVISION_DEL_ALTA")
                         .with(operadorDe(operador)))
                 .andExpect(status().isOk());
         mvc.perform(get("/identidad/verificaciones/{v}/fotos/{cara}/contenido", verificacion, "SELFIE")
+                        .param("motivo", "REVISION_DEL_ALTA")
                         .with(operadorDe(operador)))
                 .andExpect(status().isOk());
         mvc.perform(post("/identidad/verificaciones/{v}/decision", verificacion)
@@ -98,6 +102,7 @@ class AutorizacionNegativaTest extends BaseDeAutorizacionNegativa {
     @DisplayName("portal de riesgo: una foto de un expediente que no existe no deja rastro de nadie")
     void fotoInexistenteNoDejaRastro() throws Exception {
         mvc.perform(get("/identidad/verificaciones/{v}/fotos/{cara}", UUID.randomUUID(), "ANVERSO")
+                        .param("motivo", "REVISION_DEL_ALTA")
                         .with(operadorDe(operador)))
                 .andExpect(status().is4xxClientError());
         assertThat(lecturasHechasPor(operador)).isZero();
