@@ -59,7 +59,8 @@ class ResolverDestinoTest {
     @DisplayName(
             "inválido · grupos caído: pasa el «no se sabe» (503, AP-CU12-19), no dice que no existe; un GRUPO que no se encuentra manda a pagar la cuota (AP-CU12-24)")
     void gruposCaidoYGrupoIlegible() {
-        when(grupos.usuarioDelAlias("ana.qr")).thenThrow(new bo.aportaya.plataforma.dominio.ServicioNoDisponible(
+        when(grupos.usuarioDelAlias("ana.qr"))
+                .thenThrow(new bo.aportaya.plataforma.dominio.ServicioNoDisponible(
                         bo.aportaya.plataforma.dominio.CodigoError.de(12, 19), "grupos no responde", 5));
         assertThatThrownBy(() -> destinos.cuenta("ALIAS", "ana.qr", CTX))
                 .isInstanceOf(bo.aportaya.plataforma.dominio.ServicioNoDisponible.class);

@@ -109,6 +109,8 @@ export 'package:aportaya_cliente_nucleofinanciero/src/model/salida_qr_emitido.da
 export 'package:aportaya_cliente_nucleofinanciero/src/model/salida_qr_leido.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/salida_recarga.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/salida_retencion.dart';
+export 'package:aportaya_cliente_nucleofinanciero/src/model/salida_retencion_de_compra.dart';
+export 'package:aportaya_cliente_nucleofinanciero/src/model/salida_retencion_de_compra_retencion.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/salida_retiro.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/salida_reverso.dart';
 export 'package:aportaya_cliente_nucleofinanciero/src/model/salida_solicitud_reverso.dart';
