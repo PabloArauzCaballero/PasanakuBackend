@@ -488,7 +488,7 @@ CREATE TRIGGER tg_beneficiario_sustituido_inmutable
 | R-BIL-38 | La retención de un retiro la cierra solo su orden: liberada únicamente si la orden está RECHAZADA, ejecutada únicamente si está PAGADA, y no vence mientras la orden esté viva | Nada del retiro se libera ni se gasta dos veces (F1.L4.M21, regla 91.1.5) | [[CU-13 Retener y liberar saldo]] |
 | R-BIL-39 | Un rescate de inversión dice de qué orden sale y nunca acredita más que el capital de esa orden que todavía está en la custodia, contando los reversos | El rescate de una persona no se paga con capital de otra | [[CU-125 Liquidar el rescate y acreditar al titular]] |
 | R-BIL-46 | Quien tiene una billetera en una transacción no pide ni autoriza su reverso, ni rechaza el que pidió otra persona; el titular de una billetera bloqueada no levanta el bloqueo. Lo del negocio y lo del grupo (sus miembros viven en `publicidad` y `grupos`) lo exige el servicio, que sin respuesta no opera | Nadie decide sobre su propia plata (R-SEG-04, regla 91.4; condición 105) | [[CU-14 Reversar una transacción]] · [[CU-17 Bloquear saldo por orden de autoridad]] |
-| R-BIL-55 | Un reembolso que rechaza una persona dice por qué, y de ese estado no sale | Rechazo con rastro y sin vuelta atrás (condición 160) | [[CU-19 Reembolsar un pago y atender una disputa]] |
+| R-BIL-56 | Un reembolso que rechaza una persona dice por qué, y de ese estado no sale | Rechazo con rastro y sin vuelta atrás (condición 160) | [[CU-19 Reembolsar un pago y atender una disputa]] |
 
 ```sql
 -- R-BIL-01 · partida doble interna (diferido: se valida al COMMIT)
@@ -1328,7 +1328,7 @@ CREATE UNIQUE INDEX uq_historial_estado_pago_salida
 CREATE UNIQUE INDEX uq_historial_estado_reembolso_salida
   ON historial_estado_reembolso (reembolso_id, estado_anterior);
 
--- R-BIL-55 · un reembolso rechazado dice por qué, y de ese estado no sale (condición 160). Que lo ejecuten y lo rechacen a la
+-- R-BIL-56 · un reembolso rechazado dice por qué, y de ese estado no sale (condición 160). Que lo ejecuten y lo rechacen a la
 -- vez lo resuelve uq_historial_estado_reembolso_salida: de SOLICITADO se sale una sola vez. El motivo se le pide a la persona: el
 -- cierre automatico (la cuota se reverso, o termino el grupo) no tiene quien, y su causa queda en la bitacora.
 ALTER TABLE historial_estado_reembolso DROP CONSTRAINT IF EXISTS ck_historial_estado_reembolso_rechazo;
