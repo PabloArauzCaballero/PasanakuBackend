@@ -24,6 +24,11 @@ public interface DesafioDeFactor {
         return emitir(usuarioId, tipoDeFactor);
     }
 
+    /** Lo mismo, sabiendo desde donde se pide: {@code ip} cuenta para el tope de correos de una red, y puede faltar. */
+    default UUID emitir(UUID usuarioId, String tipoDeFactor, String destino, String ip) {
+        return emitir(usuarioId, tipoDeFactor, destino);
+    }
+
     /**
      * El codigo por correo para algo que la persona pidio con su sesion abierta: a ella se le puede decir si no salio y desde
      * cuando volver a pedirlo. {@code deDinero}: confirma una operacion, y gasta de la parte de correos que es solo para eso.

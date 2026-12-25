@@ -58,13 +58,12 @@ public final class PiezasDeOperador {
             int porNegocio) {
         return new RepartoDeCorreos(
                 Map.of(
-                        Parte.ALTA, new Tope(alta, alta),
-                        Parte.RECUPERACION, new Tope(recuperacion, porPersona),
-                        Parte.INGRESO, new Tope(ingreso, porPersona),
+                        Parte.ALTA, new Tope(alta, alta, porRed),
+                        Parte.RECUPERACION, new Tope(recuperacion, porPersona, porRed),
+                        Parte.INGRESO, new Tope(ingreso, porPersona, porRed),
                         Parte.DINERO, new Tope(dinero, porPersona),
                         Parte.SOCIO, socio,
                         Parte.INTERNO, new Tope(interno, porPersona)),
-                porRed,
                 porNegocio,
                 80);
     }

@@ -169,7 +169,7 @@ public class CU145UsuariosDelSocio {
         if (!v.activo()) {
             throw ErrorDeSocio.noEncontrado();
         }
-        var reenvio = identidad.reenviar(v.usuarioId(), clave);
+        var reenvio = identidad.reenviar(v.usuarioId(), socioId, clave);
         if (reenvio.desenlace() == AccesosDeIdentidad.Desenlace.RECHAZADO && reenvio.codigo() == null) {
             throw ErrorDeSocio.noEncontrado();
         }

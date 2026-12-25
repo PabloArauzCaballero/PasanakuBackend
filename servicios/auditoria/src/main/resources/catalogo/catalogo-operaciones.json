@@ -48137,21 +48137,14 @@
       }
     ],
     "dtoEntrada": {
-      "nombre": "Parametros_reenviarInvitacionDeSocio",
+      "nombre": "EntradaReenvioDeSocio",
       "campos": [
         {
-          "nombre": "usuarioId",
-          "tipo": "string",
-          "requerido": true,
-          "validacion": "Ubicación: path",
-          "descripcion": "Parámetro usuarioId"
-        },
-        {
-          "nombre": "param",
-          "tipo": "string",
+          "nombre": "socioComercialId",
+          "tipo": "string (uuid)",
           "requerido": false,
-          "validacion": "Ubicación: None",
-          "descripcion": "Parámetro None"
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "El negocio que lo pide: cuenta contra su tope de invitaciones por dia (2.32.0)"
         }
       ]
     },
@@ -48182,8 +48175,7 @@
       ]
     },
     "payloadEjemplo": {
-      "usuarioId": "ejemplo-uuid",
-      "null": "1"
+      "socioComercialId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
     },
     "payloadRespuesta": {
       "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",

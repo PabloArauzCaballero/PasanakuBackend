@@ -47,9 +47,11 @@ public class CupoDeCorreosEnBase implements CupoDeCorreos {
                    (count(*) FILTER (WHERE parte = ?))::int, min(reservado_en) FILTER (WHERE parte = ?),
                    (count(*) FILTER (WHERE parte = ? AND usuario_id = ?::uuid))::int,
                    min(reservado_en) FILTER (WHERE parte = ? AND usuario_id = ?::uuid),
-                   (count(*) FILTER (WHERE huella_de_red = ?))::int, min(reservado_en) FILTER (WHERE huella_de_red = ?),
+                   (count(*) FILTER (WHERE parte = ? AND huella_de_red = ?))::int,
+                   min(reservado_en) FILTER (WHERE parte = ? AND huella_de_red = ?),
                    (count(*) FILTER (WHERE parte = ANY (?)))::int, min(reservado_en) FILTER (WHERE parte = ANY (?)),
-                   (count(*) FILTER (WHERE negocio_id = ?::uuid))::int, min(reservado_en) FILTER (WHERE negocio_id = ?::uuid)
+                   (count(*) FILTER (WHERE parte = 'SOCIO' AND negocio_id IS NOT DISTINCT FROM ?::uuid))::int,
+                   min(reservado_en) FILTER (WHERE parte = 'SOCIO' AND negocio_id IS NOT DISTINCT FROM ?::uuid)
               FROM identidad.envio_de_correo
              WHERE reservado_en > ?::timestamptz AND devuelto_en IS NULL
             """;
@@ -100,7 +102,9 @@ public class CupoDeCorreosEnBase implements CupoDeCorreos {
                     usuarioId,
                     parte.name(),
                     usuarioId,
+                    parte.name(),
                     red,
+                    parte.name(),
                     red,
                     EN_COMUN,
                     EN_COMUN,
@@ -132,11 +136,12 @@ public class CupoDeCorreosEnBase implements CupoDeCorreos {
     }
 
     @Override
-    public Lugar paraIngresar(UUID usuarioId) {
+    public Lugar paraIngresar(UUID usuarioId, String ip) {
         return enPropia(dsl -> {
             boolean interno = Datos.comoSistema(
                     dsl, () -> usuarios.perfilDe(dsl, usuarioId).esOperador());
-            return pedir(dsl, interno ? Parte.INTERNO : Parte.INGRESO, usuarioId, null);
+            return pedir(
+                    dsl, interno ? Parte.INTERNO : Parte.INGRESO, usuarioId, interno ? null : red(dsl, usuarioId, ip));
         });
     }
 
@@ -147,7 +152,11 @@ public class CupoDeCorreosEnBase implements CupoDeCorreos {
             boolean aprobada = Datos.comoSistema(dsl, () -> usuarios.estadoDe(dsl, usuarioId))
                     .filter(APROBADAS::contains)
                     .isPresent();
-            return pedir(dsl, aprobada ? Parte.DINERO : Parte.INGRESO, usuarioId, null);
+            return pedir(
+                    dsl,
+                    aprobada ? Parte.DINERO : Parte.INGRESO,
+                    usuarioId,
+                    aprobada ? null : red(dsl, usuarioId, null));
         });
     }
 
@@ -164,6 +173,20 @@ public class CupoDeCorreosEnBase implements CupoDeCorreos {
                 usuarioId,
                 null,
                 negocioId != null ? negocioId : Datos.comoSistema(dsl, () -> ultimoNegocioDe(dsl, usuarioId))));
+    }
+
+    /** La red del pedido o, con la sesion ya abierta, la del ultimo ingreso que salio bien. */
+    private static String red(DSLContext dsl, UUID usuarioId, String ip) {
+        return ip != null
+                ? ip
+                : Datos.comoSistema(dsl, () -> dsl.fetchOptional(
+                                """
+                                SELECT host(ip_origen) FROM identidad.intento_autenticacion
+                                 WHERE usuario_id = ? AND exitoso ORDER BY fecha_hora DESC, id LIMIT 1
+                                """,
+                                usuarioId)
+                        .map(f -> f.get(0, String.class))
+                        .orElse(null));
     }
 
     private static UUID ultimoNegocioDe(DSLContext dsl, UUID usuarioId) {

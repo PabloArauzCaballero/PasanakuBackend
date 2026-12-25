@@ -71,11 +71,16 @@ public class DesafioLocal implements DesafioDeFactor {
 
     @Override
     public UUID emitir(UUID usuarioId, String tipoDeFactor, String destino) {
+        return emitir(usuarioId, tipoDeFactor, destino, null);
+    }
+
+    @Override
+    public UUID emitir(UUID usuarioId, String tipoDeFactor, String destino, String ip) {
         if (!CORREO.equals(tipoDeFactor)) {
             return emitir(usuarioId, tipoDeFactor);
         }
         // El ingreso no dice si el codigo salio: lo pregunta aparte (entregaPorCorreoConfirmada).
-        return Optional.ofNullable(mandar(usuarioId, destino, () -> cupo.paraIngresar(usuarioId))
+        return Optional.ofNullable(mandar(usuarioId, destino, () -> cupo.paraIngresar(usuarioId, ip))
                         .id())
                 .orElseGet(UUID::randomUUID);
     }
@@ -85,7 +90,7 @@ public class DesafioLocal implements DesafioDeFactor {
         return mandar(
                 usuarioId,
                 destino,
-                () -> deDinero ? cupo.paraConfirmarDinero(usuarioId) : cupo.paraIngresar(usuarioId));
+                () -> deDinero ? cupo.paraConfirmarDinero(usuarioId) : cupo.paraIngresar(usuarioId, null));
     }
 
     private Emision mandar(UUID usuarioId, String destino, Supplier<Lugar> pedirLugar) {

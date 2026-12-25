@@ -185,9 +185,11 @@ aportaya:
       recuperacion:
         total: ${IDENTIDAD_CORREO_RECUPERACION:15}
         por-persona: ${IDENTIDAD_CORREO_RECUPERACION_POR_PERSONA:3}
+        por-red: ${IDENTIDAD_CORREO_RECUPERACION_POR_RED:6}
       ingreso:
         total: ${IDENTIDAD_CORREO_INGRESO:20}
         por-persona: ${IDENTIDAD_CORREO_INGRESO_POR_PERSONA:4}
+        por-red: ${IDENTIDAD_CORREO_INGRESO_POR_RED:8}
       dinero:                          # el codigo que confirma una operacion; quien tiene autenticador no lo usa
         total: ${IDENTIDAD_CORREO_DINERO:200}
         por-persona: ${IDENTIDAD_CORREO_DINERO_POR_PERSONA:10}

@@ -252,7 +252,7 @@ public class CU04Autenticar {
             }
         } else if (!superAdmin && ExigeSegundoFactor.decidir(perfil, entrada.operacionSensible())) {
             if (entrada.factorPresentado().isEmpty()) {
-                factor.ifPresent(tipo -> desafio.emitir(usuario, tipo, correoDeAcceso.orElse(null)));
+                factor.ifPresent(tipo -> desafio.emitir(usuario, tipo, correoDeAcceso.orElse(null), entrada.ip()));
                 if (desafio.entregaPorCorreoConfirmada(usuario)) {
                     return cierre.cerrar(
                             dsl,

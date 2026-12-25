@@ -112,10 +112,11 @@ class CU04FrenoDeIngresoTest extends BaseDelFrenoDeIngreso {
             entrar(ana.telefono(), MALA, "ajeno-" + i, red(i), null);
         }
         entrar(ana.telefono(), MALA, "ajeno-x", red(21), null);
-        Mockito.verify(factor, Mockito.never()).emitir(Mockito.any(), Mockito.any(), Mockito.any());
+        Mockito.verify(factor, Mockito.never()).emitir(Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any());
         assertThat(loQueSeVe(entrar(ana.telefono(), CLAVE_VIEJA, "tel-nuevo", "203.0.113.5", null)))
                 .startsWith("AP-CU04-03");
-        Mockito.verify(factor).emitir(ana.id(), "CORREO", ana.correo());
+        Mockito.verify(factor)
+                .emitir(Mockito.eq(ana.id()), Mockito.eq("CORREO"), Mockito.eq(ana.correo()), Mockito.anyString());
 
         // Clave mala con cualquier codigo, y clave buena con codigo malo: la misma respuesta.
         var claveMala = entrar(ana.telefono(), MALA, "ajeno-y", red(22), "000000");

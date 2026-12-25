@@ -141,7 +141,7 @@ public class InvitacionesDeSocio {
      * Quien ya activo su acceso no recibe otra credencial: {@code invitacionEnviada = false}.
      */
     @Transactional
-    public Optional<Invitado> reenviar(UUID clave, UUID usuarioId, ContextoSesion servicio) {
+    public Optional<Invitado> reenviar(UUID clave, UUID usuarioId, UUID negocioId, ContextoSesion servicio) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         return datos.conContexto(deSistema(servicio), dsl -> {
             dsl.execute("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))", "invitacion-socio:" + clave);
@@ -162,7 +162,7 @@ public class InvitacionesDeSocio {
             }
             emitir(
                     dsl,
-                    new EmisorDeInvitaciones.Invitado(usuarioId, null),
+                    new EmisorDeInvitaciones.Invitado(usuarioId, negocioId),
                     correo,
                     clave,
                     ahora,

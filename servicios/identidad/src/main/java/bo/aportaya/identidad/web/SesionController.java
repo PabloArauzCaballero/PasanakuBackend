@@ -84,7 +84,7 @@ public class SesionController implements SesionApi {
                 cookiePresentada.orElseGet(() -> entradaRenovacion == null ? null : entradaRenovacion.getRefresco());
         var renovacion = refresco.renovar(
                 token,
-                Optional.ofNullable(peticion.getRemoteAddr()).orElse("0.0.0.0"),
+                OrigenDeLaPeticion.real(peticion),
                 Optional.ofNullable(peticion.getHeader("User-Agent")).orElse("desconocido"),
                 Traza.actual());
 
@@ -159,7 +159,7 @@ public class SesionController implements SesionApi {
         return creado(rotarTotp.iniciar(
                 cuerpo.getCodigoActual(),
                 sesion.actual(),
-                Optional.ofNullable(peticion.getRemoteAddr()).orElse("0.0.0.0"),
+                OrigenDeLaPeticion.real(peticion),
                 Optional.ofNullable(peticion.getHeader("User-Agent")).orElse("desconocido")));
     }
 
@@ -173,7 +173,7 @@ public class SesionController implements SesionApi {
         salida.setCodigos(regenerarRespaldos.ejecutar(
                 cuerpo.getCodigo(),
                 sesion.actual(),
-                Optional.ofNullable(peticion.getRemoteAddr()).orElse("0.0.0.0"),
+                OrigenDeLaPeticion.real(peticion),
                 Optional.ofNullable(peticion.getHeader("User-Agent")).orElse("desconocido")));
         return ResponseEntity.status(org.springframework.http.HttpStatus.CREATED)
                 .header(HttpHeaders.CACHE_CONTROL, "no-store")

@@ -74,7 +74,7 @@ class CupoDeCorreosRepositorioTest extends BaseDeAccesoDeOperador {
         for (int i = 0; i < 40; i++) {
             alta(replica(), "198.51.100." + i);
             recuperar(persona());
-            replica().paraIngresar(persona());
+            replica().paraIngresar(persona(), null);
             replica().paraConfirmarDinero(persona());
         }
         assertThat(contar("SELECT count(*) FROM identidad.envio_de_correo")).isEqualTo(10 + 2 + 8 + 6);
@@ -116,11 +116,11 @@ class CupoDeCorreosRepositorioTest extends BaseDeAccesoDeOperador {
         UUID otro = operadorSinAutenticador(TelefonosDePrueba.unico());
         int suyos = 0;
         for (int i = 0; i < 20; i++) {
-            suyos += replica().paraIngresar(uno).hay() ? 1 : 0;
+            suyos += replica().paraIngresar(uno, null).hay() ? 1 : 0;
         }
         assertThat(suyos).isEqualTo(POR_PERSONA);
-        assertThat(replica().paraIngresar(uno).motivo()).isEqualTo(Motivo.PERSONA);
-        assertThat(replica().paraIngresar(otro).hay()).isTrue();
+        assertThat(replica().paraIngresar(uno, null).motivo()).isEqualTo(Motivo.PERSONA);
+        assertThat(replica().paraIngresar(otro, null).hay()).isTrue();
     }
 
     @Test
@@ -136,7 +136,7 @@ class CupoDeCorreosRepositorioTest extends BaseDeAccesoDeOperador {
         for (int i = 0; i < 40; i++) {
             int n = i;
             pedidos.add(() -> alta(replicas.get(n % 2), "198.51.100." + n));
-            pedidos.add(() -> replicas.get(n % 2).paraIngresar(personal.get(n)));
+            pedidos.add(() -> replicas.get(n % 2).paraIngresar(personal.get(n), null));
         }
         int salieron = 0;
         try (var hilos = Executors.newFixedThreadPool(8)) {
@@ -172,7 +172,7 @@ class CupoDeCorreosRepositorioTest extends BaseDeAccesoDeOperador {
     @Test
     @DisplayName("limite · la red es la IP en IPv4 y el /64 en IPv6; ninguna queda escrita")
     void laRed() {
-        for (int i = 0; i < CHICO.porRed(); i++) {
+        for (int i = 0; i < CHICO.partes().get(Parte.ALTA).porRed(); i++) {
             assertThat(alta(replica(), "2001:db8:1:2::" + (i + 1)).hay()).isTrue();
         }
         assertThat(alta(replica(), "2001:db8:1:2:ffff::9").motivo()).isEqualTo(Motivo.RED);
@@ -189,18 +189,18 @@ class CupoDeCorreosRepositorioTest extends BaseDeAccesoDeOperador {
     void loQueNoSalioVuelve() {
         UUID ana = persona();
         for (int i = 0; i < 30; i++) {
-            replica().devolver(replica().paraIngresar(ana).reserva(), new IllegalStateException("rechazado"));
+            replica().devolver(replica().paraIngresar(ana, null).reserva(), new IllegalStateException("rechazado"));
         }
-        assertThat(replica().paraIngresar(ana).hay()).isTrue();
+        assertThat(replica().paraIngresar(ana, null).hay()).isTrue();
 
         UUID beto = persona();
         for (int i = 0; i < POR_PERSONA; i++) {
             replica()
                     .devolver(
-                            replica().paraIngresar(beto).reserva(),
+                            replica().paraIngresar(beto, null).reserva(),
                             new ResourceAccessException("sin respuesta", new SocketTimeoutException("lectura")));
         }
-        assertThat(replica().paraIngresar(beto).motivo()).isEqualTo(Motivo.PERSONA);
+        assertThat(replica().paraIngresar(beto, null).motivo()).isEqualTo(Motivo.PERSONA);
     }
 
     @Test

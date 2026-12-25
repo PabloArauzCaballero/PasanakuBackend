@@ -155,7 +155,7 @@ final class DoblesDeSocios {
         }
 
         @Override
-        public Invitacion reenviar(UUID usuarioId, String clave) {
+        public Invitacion reenviar(UUID usuarioId, UUID socioId, String clave) {
             if (caida) {
                 return Invitacion.noDisponible();
             }

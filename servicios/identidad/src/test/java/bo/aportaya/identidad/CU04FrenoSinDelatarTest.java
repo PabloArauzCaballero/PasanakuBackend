@@ -53,7 +53,8 @@ class CU04FrenoSinDelatarTest extends BaseDelFrenoDeIngreso {
         // Con la clave buena el codigo se exige igual, y a la duena se le dice.
         assertThat(loQueSeVe(entrar(ana.correo(), CLAVE_VIEJA, "tel-nuevo", "203.0.113.5", null)))
                 .startsWith("AP-CU04-03");
-        Mockito.verify(factor).emitir(ana.id(), "CORREO", ana.correo());
+        Mockito.verify(factor)
+                .emitir(Mockito.eq(ana.id()), Mockito.eq("CORREO"), Mockito.eq(ana.correo()), Mockito.anyString());
     }
 
     @Test

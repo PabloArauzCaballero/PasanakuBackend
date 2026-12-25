@@ -5247,6 +5247,7 @@ RETURNS TABLE (parte TEXT, correos BIGINT) AS $$
   SELECT 'ALTA_DE_UNA_RED', count(*)
     FROM identidad.envio_de_correo c
    WHERE c.devuelto_en IS NULL AND c.reservado_en > now() - interval '24 hours' AND c.huella_de_red IS NOT NULL
+     AND c.parte = 'ALTA'
    GROUP BY c.huella_de_red
 $$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
 

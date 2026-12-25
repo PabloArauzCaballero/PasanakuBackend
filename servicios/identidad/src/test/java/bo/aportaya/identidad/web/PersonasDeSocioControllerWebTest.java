@@ -89,7 +89,7 @@ class PersonasDeSocioControllerWebTest {
                 .thenReturn(Optional.of(persona))
                 .thenReturn(Optional.empty());
         when(personas.consultar(any(), any())).thenReturn(List.of(persona));
-        when(invitaciones.reenviar(any(), eq(USUARIO), any())).thenReturn(Optional.empty());
+        when(invitaciones.reenviar(any(), eq(USUARIO), any(), any())).thenReturn(Optional.empty());
         var pedidos = nuevas().toList();
         var servicio = Sesiones.como("SERVICIO_PUBLICIDAD");
         mvc.perform(pedidos.get(1).with(servicio))
@@ -107,7 +107,7 @@ class PersonasDeSocioControllerWebTest {
     @DisplayName(
             "reenviar a quien no es usuario de ningún negocio: 404, sin contar si la cuenta existe; sin sesión 401")
     void reenviarAAjeno() throws Exception {
-        when(invitaciones.reenviar(any(), eq(USUARIO), any())).thenReturn(Optional.empty());
+        when(invitaciones.reenviar(any(), eq(USUARIO), any(), any())).thenReturn(Optional.empty());
         mvc.perform(post("/usuarios-de-socio/" + USUARIO + "/reenvio")
                         .header("Idempotency-Key", CLAVE)
                         .with(Sesiones.como("SERVICIO_PUBLICIDAD")))

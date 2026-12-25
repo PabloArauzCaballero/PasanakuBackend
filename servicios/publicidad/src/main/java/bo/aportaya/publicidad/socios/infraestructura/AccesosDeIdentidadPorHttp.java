@@ -62,8 +62,9 @@ public class AccesosDeIdentidadPorHttp implements AccesosDeIdentidad {
     }
 
     @Override
-    public Invitacion reenviar(UUID usuarioId, String clave) {
-        return invitacion("/usuarios-de-socio/" + usuarioId + "/reenvio", Map.of(), clave);
+    public Invitacion reenviar(UUID usuarioId, UUID socioId, String clave) {
+        return invitacion(
+                "/usuarios-de-socio/" + usuarioId + "/reenvio", Map.of("socioComercialId", socioId.toString()), clave);
     }
 
     private Invitacion invitacion(String ruta, Map<String, Object> cuerpo, String clave) {

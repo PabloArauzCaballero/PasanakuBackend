@@ -10,8 +10,9 @@ import java.util.UUID;
  */
 public interface CupoDeCorreos {
 
-    /** El codigo del segundo factor. El del personal interno sale de la parte reservada. */
-    Lugar paraIngresar(UUID usuarioId);
+    /** El codigo del segundo factor. El del personal interno sale de la parte reservada. Si falta {@code ip} (ya tiene la sesion
+     * abierta), cuenta la red desde la que entro. */
+    Lugar paraIngresar(UUID usuarioId, String ip);
 
     /** El codigo con que una persona confirma una operacion de dinero. Su parte es la mas grande y no la usa nada mas. */
     Lugar paraConfirmarDinero(UUID usuarioId);
@@ -21,7 +22,7 @@ public interface CupoDeCorreos {
 
     /**
      * La invitacion o el aviso a quien va a usar el portal de un negocio. Va contra el negocio que lo pide; si {@code negocioId}
-     * es nulo (un reenvio), contra el ultimo que le escribio a esa persona.
+     * es nulo, contra el ultimo que le escribio a esa persona. Los que no se sabe de quien son comparten un solo tope.
      */
     Lugar paraInvitarDeSocio(UUID usuarioId, UUID negocioId);
 

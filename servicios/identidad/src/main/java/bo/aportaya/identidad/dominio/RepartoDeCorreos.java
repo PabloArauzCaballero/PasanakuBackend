@@ -13,7 +13,7 @@ import java.util.Set;
  * que nadie mas usa. {@link Parte#INTERNO} usa los suyos y ademas los que no usaron las que comparten con ella ({@link
  * #EN_COMUN}); como esas nunca pasan de su tope, lo del personal siempre queda.
  */
-public record RepartoDeCorreos(Map<Parte, Tope> partes, int porRed, int porNegocio, int avisoPorCiento) {
+public record RepartoDeCorreos(Map<Parte, Tope> partes, int porNegocio, int avisoPorCiento) {
 
     /** Las que se prestan lugares: lo del personal, y lo que puede pedir alguien de afuera. */
     public static final Set<Parte> EN_COMUN = Set.of(Parte.ALTA, Parte.SOCIO, Parte.INTERNO);
@@ -41,7 +41,12 @@ public record RepartoDeCorreos(Map<Parte, Tope> partes, int porRed, int porNegoc
         COMUN
     }
 
-    public record Tope(int total, int porPersona) {}
+    /** {@code porRed}: cuantos se pueden pedir desde una misma red. Lo llevan las que se piden sin una cuenta aprobada. */
+    public record Tope(int total, int porPersona, int porRed) {
+        public Tope(int total, int porPersona) {
+            this(total, porPersona, total);
+        }
+    }
 
     /** Lo ya mandado en la ventana, contado para el pedido que se esta resolviendo. */
     public record Uso(int enComun, int deLaParte, int deLaPersona, int deLaRed, int delNegocio) {}
@@ -50,14 +55,14 @@ public record RepartoDeCorreos(Map<Parte, Tope> partes, int porRed, int porNegoc
         partes = new EnumMap<>(partes);
         for (Parte parte : Parte.values()) {
             Tope tope = partes.get(parte);
-            if (tope == null || tope.total() < 1 || tope.porPersona() < 1) {
+            if (tope == null || tope.total() < 1 || tope.porPersona() < 1 || tope.porRed() < 1) {
                 throw new IllegalStateException(
                         "aportaya.correo.cupo: el tope de " + parte + " tiene que ser mayor que cero");
             }
         }
-        if (porRed < 1 || porNegocio < 1 || avisoPorCiento < 1 || avisoPorCiento > 100) {
-            throw new IllegalStateException("aportaya.correo.cupo: alta.por-red y socio.por-negocio mayores que cero, y"
-                    + " aviso-por-ciento entre 1 y 100");
+        if (porNegocio < 1 || avisoPorCiento < 1 || avisoPorCiento > 100) {
+            throw new IllegalStateException(
+                    "aportaya.correo.cupo: socio.por-negocio mayor que cero, y" + " aviso-por-ciento entre 1 y 100");
         }
     }
 
@@ -79,10 +84,10 @@ public record RepartoDeCorreos(Map<Parte, Tope> partes, int porRed, int porNegoc
         if (uso.deLaPersona() >= partes.get(parte).porPersona()) {
             return Optional.of(Motivo.PERSONA);
         }
-        if (uso.deLaRed() >= porRed) {
+        if (uso.deLaRed() >= partes.get(parte).porRed()) {
             return Optional.of(Motivo.RED);
         }
-        if (uso.delNegocio() >= porNegocio) {
+        if (parte == Parte.SOCIO && uso.delNegocio() >= porNegocio) {
             return Optional.of(Motivo.NEGOCIO);
         }
         if (parte != Parte.INTERNO && uso.deLaParte() >= de(parte)) {

@@ -29,7 +29,7 @@ public abstract class InvitacionesController implements UsuariosApi {
     public ResponseEntity<ConsumoInvitacion> consumirInvitacion(
             UUID tokenId, UUID idempotencyKey, CanjeInvitacion cuerpo) {
         var origen = new ConsumirInvitacion.Origen(
-                Optional.ofNullable(peticion.getRemoteAddr()).orElse("0.0.0.0"),
+                OrigenDeLaPeticion.real(peticion),
                 Optional.ofNullable(peticion.getHeader("User-Agent")).orElse("desconocido"));
         var resultado = consumo.ejecutar(
                         tokenId, cuerpo.getGrupoId(), idempotencyKey, cuerpo.getToken(), origen, sesion.actual())
@@ -50,7 +50,7 @@ public abstract class InvitacionesController implements UsuariosApi {
     }
 
     protected String ip() {
-        return Optional.ofNullable(peticion.getRemoteAddr()).orElse("0.0.0.0");
+        return OrigenDeLaPeticion.real(peticion);
     }
 
     protected String agente() {

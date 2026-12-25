@@ -173,7 +173,7 @@ public class CuentaController extends RutasDeClaveOlvidada {
 
     private InvitacionesDeCuenta.Origen origen() {
         return new InvitacionesDeCuenta.Origen(
-                Optional.ofNullable(peticion.getRemoteAddr()).orElse("0.0.0.0"),
+                OrigenDeLaPeticion.real(peticion),
                 Optional.ofNullable(peticion.getHeader("User-Agent")).orElse("desconocido"),
                 new Traza(bo.aportaya.plataforma.web.traza.Traza.actual()));
     }

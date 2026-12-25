@@ -172,7 +172,7 @@ public class CU09PedirClaveOlvidada {
         if (!emitido) {
             return Optional.empty();
         }
-        var lugar = cupo.pedir(dsl, Parte.RECUPERACION, usuario, null);
+        var lugar = cupo.pedir(dsl, Parte.RECUPERACION, usuario, origen.ip());
         if (!lugar.hay()) {
             // La respuesta es la de siempre: contestar otra cosa diria que la cuenta existe. Un codigo anterior sigue
             // sirviendo.
