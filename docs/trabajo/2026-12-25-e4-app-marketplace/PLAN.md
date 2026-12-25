@@ -153,6 +153,7 @@ Mientras faltan las piezas de otros se trabaja contra dobles del contrato en tre
 | H6.S1.M5 | «Guardados» solo si el servidor lo ofrece; sin sucursales cargadas no se compra (R2, P2) | Sin botón contra 2.0.0; con 500 en sucursales no sale el pedido | `flutter test test/alianzas` | HECHO |
 | H6.S1.M6 | La clave de la compra sobrevive a cerrar la app (R2, P2) | Reabrir y comprar lo mismo retoma la compra | prueba con el almacén seguro | HECHO |
 | H6.S1.M7 | Los botones de dos renglones no tocan el borde con letra al doble (R2, P3) | Mirado a 320 px, letra 2× | capturas | HECHO |
+| H6.S1.M8 | Las fotos y audios del chat se bajan por el servidor, no por un enlace al almacén (pedido de E5) | Se ven con el almacén inaccesible desde el teléfono | `flutter test test/conversaciones` | TODO |
 
 Dependen de: E2 (componente), E1 (contrato de la confirmación para la compra) y E3 (4.0.0 con la numeración nueva).
 

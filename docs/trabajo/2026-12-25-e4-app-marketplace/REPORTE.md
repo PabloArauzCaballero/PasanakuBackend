@@ -1,4 +1,4 @@
-> **AVANCE: 30 / 31 — 96,8 %.**
+> **AVANCE: 30 / 32 — 93,8 %.**
 
 # Reporte — La tienda de la app como un marketplace (E4)
 
@@ -34,7 +34,11 @@
 - **Dónde quedó:** en la rama de la parte 2; compila y sus pruebas pasan. **No se puede publicar sin ese componente.**
 
 ## Pendiente
-Ninguna microtarea sin empezar. El #975, que entra antes, compra sin segunda confirmación, igual que `dev`: tiene que cerrarse
+| ID | Estado | Qué lo destraba |
+|---|---|---|
+| H6.S1.M8 Fotos y audios del chat por el servidor | TODO | Que E5 publique `verContenidoDeAdjunto`. Hoy el enlace apunta al almacén interno y un teléfono no puede abrirlo |
+
+El #975, que entra antes, compra sin segunda confirmación, igual que `dev`: tiene que cerrarse
 antes de TEST. El 409 «en proceso» que soltaba la clave ya lo corrigió E2 en su rama.
 
 ## Hallazgo confirmado
