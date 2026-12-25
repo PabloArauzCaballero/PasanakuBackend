@@ -3251,6 +3251,17 @@ DROP TRIGGER IF EXISTS tg_retiro_no_grupo ON orden_retiro;
 CREATE TRIGGER tg_retiro_no_grupo
   BEFORE INSERT ON orden_retiro
   FOR EACH ROW EXECUTE FUNCTION fn_grp_validar_retiro_grupo();
+
+-- Condicion 133 · liberar un retiro acumulado son dos firmas de dos personas, ninguna la que lo pidio, y la segunda despues de la primera
+ALTER TABLE orden_retiro DROP CONSTRAINT IF EXISTS ck_orden_retiro_liberacion;
+ALTER TABLE orden_retiro
+  ADD CONSTRAINT ck_orden_retiro_liberacion CHECK (
+        (liberacion_propuesta_por IS NULL) = (liberacion_propuesta_en IS NULL)
+    AND (liberada_por IS NULL) = (liberada_en IS NULL)
+    AND (liberada_por IS NULL
+         OR (liberacion_propuesta_por IS NOT NULL AND liberada_por <> liberacion_propuesta_por))
+    AND (liberacion_propuesta_por IS NULL OR liberacion_propuesta_por <> solicitada_por)
+    AND (liberada_por IS NULL OR liberada_por <> solicitada_por));
 -- R-GRP-14 · una postulación pendiente por usuario y grupo
 CREATE UNIQUE INDEX IF NOT EXISTS uq_solicitud_ingreso_pendiente
   ON solicitud_ingreso (grupo_id, usuario_id)

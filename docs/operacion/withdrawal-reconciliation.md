@@ -1,31 +1,25 @@
-# Runbook — Reconciliación de retiros (`ReconciliacionDeRetiros`)
+# Runbook — Retiros en camino al banco (`DespachoDeRetiros`)
 
 > Carril PR2 (`nucleo-financiero`), H4.S2.M3. El job que resuelve lo que
 > [[provider-timeout|un timeout del proveedor]] deja a medias.
 
 ## Qué hace este job
 
-`bo.aportaya.nucleofinanciero.trabajos.ReconciliacionDeRetiros`, disparado por
-`@Scheduled(cron = "${aportaya.retiro.reconciliacion.cron:0 */5 * * * *}")`
-(cada 5 minutos por defecto, zona `America/La_Paz`):
+`bo.aportaya.nucleofinanciero.trabajos.DespachoDeRetiros`, cada 30 segundos
+(`aportaya.retiro.despacho.cron`, zona `America/La_Paz`), sobre las órdenes
+`AUTORIZADA` que ya pueden salir y las `EN_PROCESO`:
 
-1. Lee todas las órdenes en estado `EN_PROCESO` (`CU11RetirarSaldo.ordenesEnProceso`,
-   una transacción de solo lectura).
-2. Para cada una, le pregunta al proveedor por su `referencia_proveedor`
-   (`ProveedorDeRetiro.consultar`) — la misma llamada que un *webhook* del
-   proveedor hubiera disparado si hubiera llegado a tiempo.
-3. Según la respuesta, aplica **exactamente** el mismo camino que cualquier
-   otra confirmación o rechazo:
-   - `ACEPTADO` → `CU11RetirarSaldo.confirmarPago` (pasa a `PAGADA`, registra
-     el movimiento contable).
-   - `RECHAZADO` → `CU11RetirarSaldo.rechazar` (pasa a `RECHAZADA`, libera la
-     retención, el saldo vuelve a disponible).
-   - `TIMEOUT` de nuevo → no toca la orden. Sigue `EN_PROCESO`; la próxima
-     corrida vuelve a preguntar.
-4. Cada orden se resuelve en **su propia** transacción — una que falle (por
-   ejemplo, porque un *webhook* real ya la resolvió entre el paso 1 y este
-   punto) no tumba la reconciliación de las demás; queda registrada en el
-   log y sigue con la siguiente.
+1. Guarda la orden `EN_PROCESO` y confirma esa transacción **antes** de hablarle
+   al banco (condición 175).
+2. Le pregunta al banco por la orden. Solo si no la conoce, se la pide. La clave
+   es siempre el id de la orden: insistir no paga dos veces.
+3. Según lo que el banco diga: pagada, se ejecuta la retención y sale en el
+   libro; rechazada, vuelve el saldo; sin respuesta o en curso, la orden queda
+   `EN_PROCESO` y la corrida siguiente vuelve a preguntar.
+4. Si el banco se contradice (otro importe, o pagada después de rechazada) no se
+   cambia nada: queda en `discrepancia_proveedor` y la ve una persona.
+
+Una orden que falle no frena a las demás.
 
 El actor de estas transacciones es `ContextoSesion.deSistema(...)` (rol
 `sistema`, sin usuario humano): el movimiento contable que genera
@@ -38,18 +32,13 @@ lo hizo el sistema y no una persona (mismo patrón que
 
 - El conteo de órdenes `EN_PROCESO` no baja entre corridas, aunque el
   proveedor esté respondiendo con normalidad para pedidos nuevos.
-- Logs con `CU-11 reconciliacion · <n> orden(es) resuelta(s), <n> siguen
-  EN_PROCESO` mostrando el segundo número creciendo corrida tras corrida.
-- Logs de `WARN` con `orden ... esta EN_PROCESO sin referencia_proveedor`
-  (no debería pasar nunca — `pasarAEnProceso` siempre guarda la referencia;
-  si aparece, es una orden corrupta que necesita revisión manual, no
-  automática).
+- Logs con `CU-11 despacho · <n> resuelta(s), <n> en proceso, <n> con fallo` mostrando el segundo número creciendo corrida tras corrida.
 
 ## Dashboards y consultas
 
 ```bash
-# Las EN_PROCESO mas viejas: si el job corre cada 5 minutos y una tiene mas
-# de un par de corridas de antiguedad, algo la esta trabando especificamente
+# Las EN_PROCESO mas viejas: el job corre cada 30 segundos; si una tiene
+# muchos minutos de antiguedad, algo la esta trabando especificamente
 # a ELLA (no es un problema general del proveedor)
 docker exec aportaya-postgres psql -U pasanaku -d pasanaku -c \
   "SELECT id, referencia_proveedor, solicitada_en, now() - solicitada_en AS antiguedad
@@ -65,7 +54,7 @@ docker exec aportaya-postgres psql -U pasanaku -d pasanaku -c \
    Spring está bloqueado (otro `@Scheduled` de larga duración monopolizando
    el único hilo del *pool* por defecto), esta corrida simplemente no pasa.
    Confirmar con los logs de arranque y la ausencia total de la línea
-   `CU-11 reconciliacion · ...` en la ventana esperada.
+   `CU-11 despacho · ...` en la ventana esperada.
 2. **¿Es una orden puntual atascada, o todas?** Si es una sola orden con
    antigüedad fuera de lo normal mientras las demás se resuelven, sospechar
    de esa referencia específica del lado del proveedor (puede necesitar
@@ -75,7 +64,7 @@ docker exec aportaya-postgres psql -U pasanaku -d pasanaku -c \
    haciendo su trabajo (preguntar), la respuesta simplemente sigue siendo
    "no sé".
 4. **¿Hay ordenes con `referencia_proveedor IS NULL`?** Señal de un bug en
-   `instruirPago`/`pasarAEnProceso`, no del job de reconciliación — escalar
+   `CU11InstruirRetiro`, no del job de reconciliación — escalar
    como defecto de código, no como incidente operativo.
 
 ## Acciones seguras
@@ -88,7 +77,7 @@ docker exec aportaya-postgres psql -U pasanaku -d pasanaku -c \
   diseño — corre sobre lo que encuentra `EN_PROCESO` en cada ejecución, no
   sobre una cola propia).
 - Si se necesita reconciliar fuera de horario por urgencia operativa, es
-  preferible **esperar a la próxima corrida** (cada 5 minutos) antes que
+  preferible **esperar a la próxima corrida** (cada 30 segundos) antes que
   intervenir manualmente — la ventana es corta.
 
 ## Recuperación

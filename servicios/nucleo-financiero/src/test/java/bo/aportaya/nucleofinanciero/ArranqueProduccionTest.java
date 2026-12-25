@@ -3,7 +3,7 @@ package bo.aportaya.nucleofinanciero;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import bo.aportaya.nucleofinanciero.dominio.puertos.ProveedorDeRetiro;
+import bo.aportaya.nucleofinanciero.dominio.puertos.ProveedorDeRetiros;
 import bo.aportaya.nucleofinanciero.dominio.puertos.SegundoFactor;
 import bo.aportaya.nucleofinanciero.infraestructura.SegundoFactorStepUp;
 import bo.aportaya.plataforma.pruebas.BaseDePrueba;
@@ -28,8 +28,7 @@ import org.springframework.test.context.DynamicPropertySource;
  * documentado en el historial de este carril: era la prueba de que la guardia hacia
  * lo que tenia que hacer antes de que el reemplazo apareciera.
  *
- * <p>F1.L1.M04: ya no hace falta un doble de {@link ProveedorDeRetiro} para arrancar. Con perfil
- * productivo el bean es {@code ProveedorDeRetiroNoConfigurado}, que falla cerrado al instruir.
+ * <p>F1.L1.M04: no hace falta un doble de {@link ProveedorDeRetiros} para arrancar: sin banco contratado queda deshabilitado.
  */
 class ArranqueProduccionTest {
 
@@ -60,9 +59,9 @@ class ArranqueProduccionTest {
     @ActiveProfiles("production")
     class ConAdaptadorReal {
 
-        // F1.L1.M04: sin @MockitoBean del puerto. Arranca con el adaptador que falla cerrado.
+        // Sin @MockitoBean del puerto: arranca con el adaptador deshabilitado.
         @Autowired
-        private ProveedorDeRetiro proveedorDeRetiro;
+        private ProveedorDeRetiros banco;
 
         @Autowired
         private SegundoFactor segundoFactor;
@@ -70,8 +69,9 @@ class ArranqueProduccionTest {
         @Test
         void arrancaConSegundoFactorStepUp() {
             assertThat(segundoFactor).isInstanceOf(SegundoFactorStepUp.class);
-            assertThat(proveedorDeRetiro)
-                    .isInstanceOf(bo.aportaya.nucleofinanciero.infraestructura.ProveedorDeRetiroNoConfigurado.class);
+            assertThat(banco.habilitado())
+                    .as("sin banco contratado no se acepta ni se manda un retiro")
+                    .isFalse();
         }
     }
 

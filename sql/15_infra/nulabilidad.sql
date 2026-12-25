@@ -759,6 +759,8 @@ ALTER TABLE nucleo_financiero.conciliacion_custodia ALTER COLUMN cierre_diario_i
 ALTER TABLE nucleo_financiero.conciliacion_custodia ALTER COLUMN ejecutada_por DROP NOT NULL;
 ALTER TABLE nucleo_financiero.cuenta_billetera ALTER COLUMN cuenta_contable_id DROP NOT NULL;
 ALTER TABLE nucleo_financiero.cuenta_billetera ALTER COLUMN fecha_cierre DROP NOT NULL;
+ALTER TABLE nucleo_financiero.cuenta_billetera ALTER COLUMN frenada_en DROP NOT NULL;
+ALTER TABLE nucleo_financiero.cuenta_billetera ALTER COLUMN freno_version DROP NOT NULL;
 ALTER TABLE nucleo_financiero.cuenta_billetera ALTER COLUMN grupo_id DROP NOT NULL;
 ALTER TABLE nucleo_financiero.cuenta_billetera ALTER COLUMN nivel_desde DROP NOT NULL;
 ALTER TABLE nucleo_financiero.cuenta_billetera ALTER COLUMN politica_billetera_id DROP NOT NULL;
@@ -801,6 +803,11 @@ ALTER TABLE nucleo_financiero.orden_recarga ALTER COLUMN referencia_externa DROP
 ALTER TABLE nucleo_financiero.orden_recarga ALTER COLUMN transaccion_id DROP NOT NULL;
 ALTER TABLE nucleo_financiero.orden_retiro ALTER COLUMN aprobada_por DROP NOT NULL;
 ALTER TABLE nucleo_financiero.orden_retiro ALTER COLUMN cotizacion_id DROP NOT NULL;
+ALTER TABLE nucleo_financiero.orden_retiro ALTER COLUMN enviada_en DROP NOT NULL;
+ALTER TABLE nucleo_financiero.orden_retiro ALTER COLUMN liberacion_propuesta_en DROP NOT NULL;
+ALTER TABLE nucleo_financiero.orden_retiro ALTER COLUMN liberacion_propuesta_por DROP NOT NULL;
+ALTER TABLE nucleo_financiero.orden_retiro ALTER COLUMN liberada_en DROP NOT NULL;
+ALTER TABLE nucleo_financiero.orden_retiro ALTER COLUMN liberada_por DROP NOT NULL;
 ALTER TABLE nucleo_financiero.orden_retiro ALTER COLUMN motivo_retencion DROP NOT NULL;
 ALTER TABLE nucleo_financiero.orden_retiro ALTER COLUMN pagada_en DROP NOT NULL;
 ALTER TABLE nucleo_financiero.orden_retiro ALTER COLUMN proveedor_id DROP NOT NULL;

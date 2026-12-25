@@ -107,7 +107,7 @@ class CU11CostoDelRetiroTest extends BaseDeBilletera {
         BigDecimal ingresosAntes = saldoDelLibro(ingresos());
         BigDecimal puenteAntes = saldoDelLibro(puente);
         SalidaRetiro s = pedir(e, "m23-pago", "400.00", "5.00");
-        transaccion.execute(t -> retiroCU.instruirPago(s.ordenRetiroId(), e.ctx()));
+        transaccion.execute(t -> EnCaminoAlBanco.dejar(dsl, s.ordenRetiroId()));
 
         var pago = transaccion.execute(t -> retiroCU.confirmarPago(s.ordenRetiroId(), e.ctx()));
 
@@ -136,7 +136,7 @@ class CU11CostoDelRetiroTest extends BaseDeBilletera {
     void repetirElPagoNoDuplica() {
         Escenario e = escenario();
         SalidaRetiro s = pedir(e, "m23-idem", "400.00", "5.00");
-        transaccion.execute(t -> retiroCU.instruirPago(s.ordenRetiroId(), e.ctx()));
+        transaccion.execute(t -> EnCaminoAlBanco.dejar(dsl, s.ordenRetiroId()));
         transaccion.execute(t -> retiroCU.confirmarPago(s.ordenRetiroId(), e.ctx()));
         BigDecimal ingresosTrasElPrimero = saldoDelLibro(ingresos());
 
@@ -166,7 +166,7 @@ class CU11CostoDelRetiroTest extends BaseDeBilletera {
     void sinCostoNoHayTerceraPata() {
         Escenario e = escenario();
         SalidaRetiro s = pedir(e, "m23-cero", "100.00", "0.00");
-        transaccion.execute(t -> retiroCU.instruirPago(s.ordenRetiroId(), e.ctx()));
+        transaccion.execute(t -> EnCaminoAlBanco.dejar(dsl, s.ordenRetiroId()));
 
         var pago = transaccion.execute(t -> retiroCU.confirmarPago(s.ordenRetiroId(), e.ctx()));
 
@@ -184,7 +184,7 @@ class CU11CostoDelRetiroTest extends BaseDeBilletera {
         Escenario e = escenario();
         BigDecimal ingresosAntes = saldoDelLibro(ingresos());
         SalidaRetiro s = pedir(e, "m23-reversa", "400.00", "5.00");
-        transaccion.execute(t -> retiroCU.instruirPago(s.ordenRetiroId(), e.ctx()));
+        transaccion.execute(t -> EnCaminoAlBanco.dejar(dsl, s.ordenRetiroId()));
         var pago = transaccion.execute(t -> retiroCU.confirmarPago(s.ordenRetiroId(), e.ctx()));
         UUID solicitud = transaccion
                 .execute(x -> reversoCU.solicitar(

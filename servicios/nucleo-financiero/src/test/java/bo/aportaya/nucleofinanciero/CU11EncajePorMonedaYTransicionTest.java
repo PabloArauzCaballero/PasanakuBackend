@@ -58,7 +58,7 @@ class CU11EncajePorMonedaYTransicionTest extends BaseDeBilletera {
     void enProcesoSePagaConElEncajeRoto() {
         Escenario e = escenario();
         SalidaRetiro s = pedir(e, "m22-pagar");
-        transaccion.execute(t -> retiroCU.instruirPago(s.ordenRetiroId(), e.ctx()));
+        transaccion.execute(t -> EnCaminoAlBanco.dejar(dsl, s.ordenRetiroId()));
         custodia.noCumpleEncaje("BOB");
 
         transaccion.execute(t -> retiroCU.confirmarPago(s.ordenRetiroId(), e.ctx()));

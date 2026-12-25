@@ -61,7 +61,7 @@ class CUFlujoRecargaYRetiroTest extends BaseDeBilletera {
         var solicitud = transaccion.execute(
                 t -> retiroCU.solicitar(new EntradaRetiro(clave, cuenta, monto, COSTO, instrumento, true, true), ctx));
         assertThat(solicitud.estado()).isEqualTo("AUTORIZADA");
-        transaccion.execute(t -> retiroCU.instruirPago(solicitud.ordenRetiroId(), ctx));
+        transaccion.execute(t -> EnCaminoAlBanco.dejar(dsl, solicitud.ordenRetiroId()));
         var pago = transaccion.execute(t -> retiroCU.confirmarPago(solicitud.ordenRetiroId(), ctx));
         assertThat(patasSumanCero(pago.transaccionId())).isTrue();
         return pago.saldoDespues();

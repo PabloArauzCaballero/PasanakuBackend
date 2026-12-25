@@ -178,7 +178,7 @@
    "descripcion": "Billetera, Custodia y Dinero Electrónico. El saldo no se guarda: se deriva, y todos los días cuadra contra el banco.",
    "tablas": 37,
    "tablasDeNegocio": 34,
-   "columnas": 434,
+   "columnas": 441,
    "relaciones": 82,
    "appendOnly": 9,
    "conDatosPersonales": 5,
@@ -74082,6 +74082,26 @@
      "sensibilidad": "NINGUNA"
     },
     {
+     "nombre": "freno_version",
+     "tipo": "BIGINT",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa freno version en el modelo de cuenta_billetera.",
+     "origenNegocio": "convencion",
+     "sistema": "BIGINT, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "frenada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de frenada en cuenta_billetera.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
      "nombre": "nivel_desde",
      "tipo": "TIMESTAMPTZ",
      "nulable": true,
@@ -78126,7 +78146,8 @@
    "notaDeSistema": "UNIQUE (clave_idempotencia) en ambas; UNIQUE (referencia_externa) para que el mismo depósito bancario no se acredite dos veces. En retiro, UNIQUE (retencion_id): una retención respalda un solo retiro.",
    "reglas": [
     "uq_retiro_idem",
-    "ck_retiro_mfa"
+    "ck_retiro_mfa",
+    "ck_orden_retiro_liberacion"
    ],
    "columnas": [
     {
@@ -78354,6 +78375,56 @@
      "origenNegocio": "convencion",
      "sistema": "TIMESTAMPTZ, opcional.",
      "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "liberacion_propuesta_por",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa liberacion propuesta por en el modelo de orden_retiro.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "liberacion_propuesta_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de liberacion propuesta en orden_retiro.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "liberada_por",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa liberada por en el modelo de orden_retiro.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "liberada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de liberada en orden_retiro.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "enviada_en",
+     "tipo": "TIMESTAMPTZ",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Marca temporal o fecha de enviada en orden_retiro.",
+     "origenNegocio": "convencion",
+     "sistema": "TIMESTAMPTZ, opcional.",
+     "sensibilidad": "NINGUNA"
     }
    ],
    "relaciones": {
@@ -78442,7 +78513,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema nucleo_financiero; la escribe y la lee solo el servicio nucleo-financiero (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de aportes.proveedor_pago, cuenta_billetera, identidad.usuario, instrumento_fondeo, retencion_saldo, transaccion_billetera. La referencian solicitud_cierre_billetera. Reglas nombradas: uq_retiro_idem, ck_retiro_mfa.",
+   "sistema": "Vive en el esquema nucleo_financiero; la escribe y la lee solo el servicio nucleo-financiero (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de aportes.proveedor_pago, cuenta_billetera, identidad.usuario, instrumento_fondeo, retencion_saldo, transaccion_billetera. La referencian solicitud_cierre_billetera. Reglas nombradas: uq_retiro_idem, ck_retiro_mfa, ck_orden_retiro_liberacion.",
    "clasificacion": {
     "personales": 0,
     "financieros": 2,

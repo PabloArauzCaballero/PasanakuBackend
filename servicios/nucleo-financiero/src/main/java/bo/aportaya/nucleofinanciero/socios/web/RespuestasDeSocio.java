@@ -1,11 +1,14 @@
 package bo.aportaya.nucleofinanciero.socios.web;
 
 import bo.aportaya.nucleofinanciero.socios.aplicacion.CU148ConsultarBilleteraDeSocio;
+import bo.aportaya.nucleofinanciero.socios.aplicacion.ConsultarRetirosEnviados;
 import bo.aportaya.nucleofinanciero.socios.dominio.MovimientoDeSocio;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.BilleteraDeSocio;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.Dinero;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.PaginaDeMovimientosDeSocio;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.PaginaDeRetirosDeSocio;
+import bo.aportaya.nucleofinanciero.web.generado.modelo.PaginaDeRetirosEnviados;
+import bo.aportaya.nucleofinanciero.web.generado.modelo.RetiroEnviado;
 import bo.aportaya.plataforma.dominio.Moneda;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -40,6 +43,7 @@ public final class RespuestasDeSocio {
         r.setEnRetiro(dinero(b.saldo().enRetiro()));
         r.setRetirosHabilitados(b.retirosHabilitados());
         r.setCalculadoEn(b.calculadoEn());
+        r.setEnRevision(b.enRevision().map(RespuestasDeSocio::dinero).orElse(null));
         r.setCuentaBancaria(b.cuentaBancaria().map(RespuestasDeSocio::cuenta).orElse(null));
         return r;
     }
@@ -114,6 +118,24 @@ public final class RespuestasDeSocio {
         var r = new PaginaDeRetirosDeSocio();
         r.setItems(p.items().stream().map(RespuestasDeSocio::retiro).toList());
         r.setProximoCursor(p.proximoCursor().orElse(null));
+        return r;
+    }
+
+    public static PaginaDeRetirosEnviados enviados(ConsultarRetirosEnviados.Pagina p) {
+        var r = new PaginaDeRetirosEnviados();
+        r.setItems(p.items().stream().map(RespuestasDeSocio::enviado).toList());
+        r.setProximoCursor(p.proximoCursor().orElse(null));
+        return r;
+    }
+
+    private static RetiroEnviado enviado(bo.aportaya.nucleofinanciero.socios.dominio.RetiroEnviado e) {
+        var r = new RetiroEnviado();
+        r.setOrdenId(e.ordenId());
+        r.setEstado(RetiroEnviado.EstadoEnum.fromValue(e.estado()));
+        r.setNeto(dinero(e.neto()));
+        r.setPedidoEn(e.pedidoEn());
+        r.setEnviadoEn(e.enviadoEn().orElse(null));
+        r.setPagadoEn(e.pagadoEn().orElse(null));
         return r;
     }
 

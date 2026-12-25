@@ -57,7 +57,6 @@ class RetiroMonitoreoResilienciaTest extends BaseDeBilletera {
                 new Outbox("nucleo_financiero"),
                 Reloj.delSistema(),
                 puente,
-                proveedorDeRetiro,
                 new io.micrometer.core.instrument.simple.SimpleMeterRegistry(),
                 monitoreo,
                 FixturaDeEspejo.actual().salida());
