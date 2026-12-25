@@ -1,0 +1,6 @@
+$ python3 mut20.py  (se rompe el código a propósito; ROJO = la prueba lo detecta)
+ROJO un reverso con solicitud sale dos veces ['7 tests completed, 1 failed']
+ROJO quien solo pide puede autorizar ['7 tests completed, 1 failed']
+ROJO se ofrece pedir lo ya pedido ['7 tests completed, 1 failed']
+ROJO el estado sale de la fila y no del historial ['2 tests completed, 1 failed']
+ROJO la consulta vacia no deja rastro ['2 tests completed, 1 failed']

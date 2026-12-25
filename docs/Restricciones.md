@@ -489,7 +489,7 @@ ALTER TABLE incidente_operativo ADD CONSTRAINT ck_incidente_operativo_origen_com
 | R-BIL-24 | Una orden de inversión se debita una sola vez, un rescate se acredita una sola vez y una compra del mercado o a un aliado se paga una sola vez | Integridad del dinero · idempotencia | [[CU-13 Retener y liberar saldo]] |
 | R-BIL-25 | Hay una sola cuenta de custodia de inversión, y una sola de obligación con aliados, activa por moneda | Integridad del dinero | [[CU-13 Retener y liberar saldo]] |
 | R-BIL-26 | Una retención de inversión, de compra del mercado o de compra a un aliado nombra la orden, oferta o compra que la motiva | Trazabilidad | [[CU-13 Retener y liberar saldo]] |
-| R-BIL-27 | El reverso lo pide una persona y lo autoriza otra, cada una desde su token; una sola solicitud viva por transacción | Cuatro ojos reales (R-SEG-04, P-13) | [[CU-14 Reversar una transacción]] |
+| R-BIL-27 | El reverso lo pide una persona y lo autoriza otra, cada una desde su token; una sola solicitud viva por transacción, que se ejecuta, se rechaza con quién y por qué, o caduca si quien la pidió tiene parte | Cuatro ojos reales (R-SEG-04, P-13) | [[CU-14 Reversar una transacción]] |
 | R-BIL-28 | Un reembolso por pago y clave de idempotencia: reintentar la solicitud no crea otra | Idempotencia de dinero (regla 91.1.4, 91.2.4) | [[CU-19 Reembolsar un pago y atender una disputa]] |
 | R-BIL-29 | Reembolso, disputa, conciliación, excepción de conciliación, extracto bancario, cierre diario, liquidación de ingresos, entorno de prueba regulado, reclamo de cliente, reporte regulatorio y límite de monto del organizador llevan su moneda ISO-4217 al lado del importe; y toda columna de moneda que la aplicación convierte a su enumerado está en el dominio BOB/USD (R7-26) | Ningún importe sin moneda (regla 91.1.2) | [[CU-19 Reembolsar un pago y atender una disputa]] |
 | R-BIL-30 | El pago y el reembolso no se editan: su estado vigente es la última fila de su historial append-only, y desde cada estado se sale una sola vez | Hechos de dinero inmutables (regla 91.1.3, R-AUD-01) | [[CU-19 Reembolsar un pago y atender una disputa]] |
@@ -501,10 +501,12 @@ ALTER TABLE incidente_operativo ADD CONSTRAINT ck_incidente_operativo_origen_com
 | R-BIL-37 | La comisión de Pasanaku en una orden de cobro es una línea aparte dentro del mismo QR: nunca negativa, nunca toda la orden (la cuota al pozo, `monto_exacto - monto_comision`, queda positiva: no sale del pozo) y, si es mayor que cero, trae la cotización de `tarifas` que la fijó | RN-18 · D21 (comisión única, sin descuentos ni exenciones, nunca del pozo) · regla 91.1 | [[CU-21 Cobrar el aporte del período]] |
 | R-BIL-38 | La retención de un retiro la cierra solo su orden: liberada únicamente si la orden está RECHAZADA, ejecutada únicamente si está PAGADA, y no vence mientras la orden esté viva | Nada del retiro se libera ni se gasta dos veces (F1.L4.M21, regla 91.1.5) | [[CU-13 Retener y liberar saldo]] |
 | R-BIL-39 | Un rescate de inversión dice de qué orden sale y nunca acredita más que el capital de esa orden que todavía está en la custodia, contando los reversos | El rescate de una persona no se paga con capital de otra | [[CU-125 Liquidar el rescate y acreditar al titular]] |
+| R-BIL-46 | Quien tiene una billetera en una transacción no pide ni autoriza su reverso, ni rechaza el que pidió otra persona; el titular de una billetera bloqueada no levanta el bloqueo. Lo del negocio y lo del grupo (sus miembros viven en `publicidad` y `grupos`) lo exige el servicio, que sin respuesta no opera | Nadie decide sobre su propia plata (R-SEG-04, regla 91.4; condición 105) | [[CU-14 Reversar una transacción]] · [[CU-17 Bloquear saldo por orden de autoridad]] |
 | R-BIL-50 | Al terminar un grupo hay un solo pago por turno y uno por retiro; figura pagado únicamente con su transacción, y cada persona ve solo los suyos | Nadie cobra dos veces ni figura pagado sin estarlo (CU-215) | [[CU-215 Repartir lo que queda al terminar el grupo]] |
 | R-BIL-51 | Por cada movimiento original, lo devuelto por todas las vías juntas (reembolso, reverso, cierre del grupo y las que se agreguen) nunca supera su importe; lo que se devolvió al cierre no admite ninguna otra devolución | Lo devuelto de más saldría de la plata de otra persona (CU-14, CU-19, CU-215) | [[CU-14 Reversar una transacción]] |
 | R-BIL-52 | Un grupo que terminó tiene un solo cierre, y lo que queda en su billetera sin dueño figura con su importe | Ninguna plata se queda en un grupo terminado sin que se vea (CU-215) | [[CU-215 Repartir lo que queda al terminar el grupo]] |
 | R-BIL-53 | Un reverso no se deshace, sea de lo que sea; solo podría si su tipo entra a una lista cerrada, hoy vacía | Billetera, libro y servicio dueño no vuelven atrás juntos: la plata cambiaría de lado y lo demás no (CU-14) | [[CU-14 Reversar una transacción]] |
+| R-BIL-56 | Un reembolso que rechaza una persona dice por qué, y de ese estado no sale | Rechazo con rastro y sin vuelta atrás (condición 160) | [[CU-19 Reembolsar un pago y atender una disputa]] |
 
 ```sql
 -- R-BIL-01 · partida doble interna (diferido: se valida al COMMIT)
@@ -1185,7 +1187,13 @@ CREATE UNIQUE INDEX uq_cuenta_benef_principal
   WHERE (es_principal);
 
 -- R-BIL-27 · cuatro ojos reales en el reverso (P-13): la solicitud guarda a quien
--- la pidio; la autorizacion, a otra persona. Ejecutada exige autorizador y reverso.
+-- la pidio; la autorizacion, a otra persona. Ejecutada exige autorizador y reverso; rechazada, quien y por que; caducada,
+-- por que (la cierra el sistema al querer autorizarla, si quien la pidio tiene parte en la transaccion).
+-- Los estados se declaran también acá porque una base existente no vuelve a crear la tabla.
+ALTER TABLE solicitud_reverso DROP CONSTRAINT IF EXISTS ck_solicitud_reverso_estado;
+ALTER TABLE solicitud_reverso
+  ADD CONSTRAINT ck_solicitud_reverso_estado
+    CHECK (estado IN ('CADUCADA', 'EJECUTADA', 'RECHAZADA', 'SOLICITADA'));
 ALTER TABLE solicitud_reverso
   ADD CONSTRAINT ck_solicitud_reverso_cuatro_ojos CHECK (
       autorizada_por IS NULL OR autorizada_por <> solicitada_por
@@ -1195,6 +1203,12 @@ ALTER TABLE solicitud_reverso
          AND reverso_transaccion_id IS NULL AND resuelta_en IS NULL)
    OR (estado = 'EJECUTADA' AND autorizada_por IS NOT NULL
          AND reverso_transaccion_id IS NOT NULL AND resuelta_en IS NOT NULL)
+   OR (estado IN ('RECHAZADA', 'CADUCADA') AND autorizada_por IS NULL
+         AND reverso_transaccion_id IS NULL AND resuelta_en IS NOT NULL)
+  ),
+  ADD CONSTRAINT ck_solicitud_reverso_rechazo CHECK (
+      (estado = 'RECHAZADA') = (rechazada_por IS NOT NULL)
+      AND (estado IN ('RECHAZADA', 'CADUCADA')) = (motivo_rechazo IS NOT NULL)
   );
 
 CREATE UNIQUE INDEX uq_solicitud_reverso_viva
@@ -1333,6 +1347,16 @@ CREATE UNIQUE INDEX uq_historial_estado_pago_salida
   ON historial_estado_pago (pago_id, estado_anterior);
 CREATE UNIQUE INDEX uq_historial_estado_reembolso_salida
   ON historial_estado_reembolso (reembolso_id, estado_anterior);
+
+-- R-BIL-56 · un reembolso rechazado dice por qué, y de ese estado no sale (condición 160). Que lo ejecuten y lo rechacen a la
+-- vez lo resuelve uq_historial_estado_reembolso_salida: de SOLICITADO se sale una sola vez. El motivo se le pide a la persona: el
+-- cierre automatico (la cuota se reverso, o termino el grupo) no tiene quien, y su causa queda en la bitacora.
+ALTER TABLE historial_estado_reembolso DROP CONSTRAINT IF EXISTS ck_historial_estado_reembolso_rechazo;
+ALTER TABLE historial_estado_reembolso
+  ADD CONSTRAINT ck_historial_estado_reembolso_rechazo CHECK (
+      estado_anterior <> 'RECHAZADO'
+      AND (estado_nuevo <> 'RECHAZADO' OR ejecutado_por IS NULL OR motivo IS NOT NULL)
+  );
 -- R-BIL-36 · el aviso de la pasarela se cierra una sola vez (F1.L1.M08, parte webhook): se sale de RECIBIDO por un
 -- solo estado, y dos procesamientos simultaneos del mismo aviso chocan aca, no en un if previo.
 CREATE UNIQUE INDEX uq_historial_estado_webhook_salida
@@ -1423,6 +1447,74 @@ DROP TRIGGER IF EXISTS tg_retencion_de_retiro ON retencion_saldo;
 CREATE TRIGGER tg_retencion_de_retiro
   BEFORE UPDATE OF estado ON retencion_saldo
   FOR EACH ROW EXECUTE FUNCTION fn_bil_retencion_de_retiro();
+
+-- R-BIL-46 · quien tiene una billetera en la transacción no decide su reverso (condición 105). Se suma a los cuatro ojos
+-- (R-BIL-27) y vale para quien pide y para quien autoriza, sea quien sea el que escribe. SECURITY DEFINER de alcance mínimo:
+-- contesta una sola pregunta, sin depender de las políticas de fila de la sesión. Los miembros de un negocio y de un grupo no
+-- están en esta base (98.1): los comprueba el servicio.
+CREATE OR REPLACE FUNCTION nucleo_financiero.fn_bil_tiene_billetera_en(p_transaccion UUID, p_persona UUID)
+RETURNS BOOLEAN AS $$
+  SELECT EXISTS (
+    SELECT 1 FROM nucleo_financiero.movimiento_billetera m
+      JOIN nucleo_financiero.cuenta_billetera c ON c.id = m.cuenta_billetera_id
+     WHERE m.transaccion_id = p_transaccion AND c.usuario_id = p_persona);
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
+REVOKE ALL ON FUNCTION nucleo_financiero.fn_bil_tiene_billetera_en(UUID, UUID) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION nucleo_financiero.fn_bil_tiene_billetera_en(UUID, UUID) TO svc_nucleo_financiero;
+
+-- Cerrar una solicitud sin ejecutarla no reversa nada: solo se mira a quien la rechaza, salvo que retire la propia. Quien la
+-- pidió puede haber pasado a tener parte después, y esa solicitud tiene que poder cerrarse para que otra persona la pida.
+CREATE OR REPLACE FUNCTION nucleo_financiero.fn_bil_solicitud_sin_interes() RETURNS trigger AS $$
+BEGIN
+  IF NEW.estado IN ('RECHAZADA', 'CADUCADA') THEN
+    IF NEW.rechazada_por <> NEW.solicitada_por
+       AND nucleo_financiero.fn_bil_tiene_billetera_en(NEW.transaccion_original_id, NEW.rechazada_por) THEN
+      RAISE EXCEPTION 'R-BIL-46: quien tiene una billetera en la transaccion % no rechaza su reverso',
+        NEW.transaccion_original_id;
+    END IF;
+    RETURN NEW;
+  END IF;
+  IF nucleo_financiero.fn_bil_tiene_billetera_en(NEW.transaccion_original_id, NEW.solicitada_por)
+     OR nucleo_financiero.fn_bil_tiene_billetera_en(NEW.transaccion_original_id, NEW.autorizada_por) THEN
+    RAISE EXCEPTION 'R-BIL-46: quien tiene una billetera en la transaccion % no pide ni autoriza su reverso',
+      NEW.transaccion_original_id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+
+DROP TRIGGER IF EXISTS tg_solicitud_reverso_sin_interes ON solicitud_reverso;
+CREATE TRIGGER tg_solicitud_reverso_sin_interes
+  BEFORE INSERT OR UPDATE ON solicitud_reverso
+  FOR EACH ROW EXECUTE FUNCTION nucleo_financiero.fn_bil_solicitud_sin_interes();
+
+CREATE OR REPLACE FUNCTION nucleo_financiero.fn_bil_reverso_sin_interes() RETURNS trigger AS $$
+BEGIN
+  IF nucleo_financiero.fn_bil_tiene_billetera_en(NEW.transaccion_original_id, NEW.autorizada_por) THEN
+    RAISE EXCEPTION 'R-BIL-46: quien tiene una billetera en la transaccion % no autoriza su reverso',
+      NEW.transaccion_original_id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+
+DROP TRIGGER IF EXISTS tg_reverso_transaccion_sin_interes ON reverso_transaccion;
+CREATE TRIGGER tg_reverso_transaccion_sin_interes
+  BEFORE INSERT ON reverso_transaccion
+  FOR EACH ROW EXECUTE FUNCTION nucleo_financiero.fn_bil_reverso_sin_interes();
+
+CREATE OR REPLACE FUNCTION nucleo_financiero.fn_bil_levanta_otra_persona() RETURNS trigger AS $$
+BEGIN
+  IF NEW.levantada_por IS NOT NULL AND EXISTS (
+       SELECT 1 FROM nucleo_financiero.cuenta_billetera
+        WHERE id = NEW.cuenta_billetera_id AND usuario_id = NEW.levantada_por) THEN
+    RAISE EXCEPTION 'R-BIL-46: el titular de la billetera no levanta su propio bloqueo %', NEW.id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
+
+DROP TRIGGER IF EXISTS tg_bloqueo_saldo_levanta_otra ON bloqueo_saldo;
+CREATE TRIGGER tg_bloqueo_saldo_levanta_otra
+  BEFORE INSERT OR UPDATE ON bloqueo_saldo
+  FOR EACH ROW EXECUTE FUNCTION nucleo_financiero.fn_bil_levanta_otra_persona();
 ```
 
 ---
@@ -1521,6 +1613,8 @@ ALTER TABLE limite_operativo_billetera
 | R-TAR-21 | Una versión de tarifario por clave de idempotencia: reintentar la publicación no clona otra versión ni emite otro evento | Idempotencia (regla 91.1.4, 91.2.4) · dec7 H1.S1.M4 | [[CU-34 Publicar un tarifario nuevo con preaviso]] |
 | R-TAR-22 | Quien solicita la devolución de una comisión no la autoriza: dos personas, dos peticiones | Cuatro ojos reales (P-13) · dec7 H1.S1.M3 | [[CU-33 Devolver comisión y emitir nota de crédito]] |
 | R-TAR-23 | Una cotización es de quien la pidió: con la misma clave, otra cuenta obtiene la suya, y la misma cuenta con otro importe, hecho o tarifario se rechaza | Idempotencia (regla 91.1.4) · revisión de #991, 2026-12-25 | [[CU-30 Cotizar la comisión antes de operar]] |
+| R-TAR-24 | Quien pagó una comisión no pide ni autoriza su devolución | Nadie decide sobre su propia plata (R-SEG-04, regla 91.4; condición 105) | [[CU-33 Devolver comisión y emitir nota de crédito]] |
+| R-TAR-25 | Una devolución de comisión rechazada dice quién y por qué, no tiene quien la autorice y no cambia más | Rechazo con rastro y sin vuelta atrás (condición 160) | [[CU-33 Devolver comisión y emitir nota de crédito]] |
 
 ```sql
 -- R-TAR-01 · un solo tarifario vigente por código y rango
@@ -1663,6 +1757,43 @@ END $$ LANGUAGE plpgsql;
 CREATE TRIGGER tg_devolucion_maxima
   BEFORE INSERT OR UPDATE ON devolucion_comision
   FOR EACH ROW EXECUTE FUNCTION fn_tar_validar_devolucion();
+
+-- R-TAR-24 · quien pagó la comisión no decide su devolución (condición 105). Se suma a R-TAR-22. SECURITY DEFINER de alcance
+-- mínimo: contesta sin depender de las políticas de fila de la sesión.
+CREATE OR REPLACE FUNCTION tarifas.fn_tar_devolucion_ajena() RETURNS trigger AS $$
+DECLARE v_obligado UUID;
+BEGIN
+  SELECT usuario_obligado_id INTO v_obligado FROM tarifas.devengo_comision WHERE id = NEW.devengo_id;
+  -- Rechazar no devuelve nada: la solicitud tiene que poder cerrarse.
+  IF NEW.estado <> 'RECHAZADA' AND v_obligado IN (NEW.solicitada_por, NEW.autorizada_por) THEN
+    RAISE EXCEPTION 'R-TAR-24: quien pago la comision % no pide ni autoriza su devolucion', NEW.devengo_id;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
+
+DROP TRIGGER IF EXISTS tg_devolucion_ajena ON devolucion_comision;
+CREATE TRIGGER tg_devolucion_ajena
+  BEFORE INSERT OR UPDATE ON devolucion_comision
+  FOR EACH ROW EXECUTE FUNCTION tarifas.fn_tar_devolucion_ajena();
+
+-- R-TAR-25 · una devolución rechazada dice quién y por qué, y no cambia más (condición 160). Se puede pedir otra.
+ALTER TABLE devolucion_comision DROP CONSTRAINT IF EXISTS ck_devolucion_comision_rechazo;
+ALTER TABLE devolucion_comision
+  ADD CONSTRAINT ck_devolucion_comision_rechazo CHECK (
+      (estado = 'RECHAZADA') = (rechazada_por IS NOT NULL)
+      AND (estado <> 'RECHAZADA'
+           OR (motivo_rechazo IS NOT NULL AND rechazada_en IS NOT NULL AND autorizada_por IS NULL))
+  );
+CREATE OR REPLACE FUNCTION tarifas.fn_tar_devolucion_rechazada_final() RETURNS trigger AS $$
+BEGIN
+  RAISE EXCEPTION 'R-TAR-25: la devolucion % esta rechazada y no cambia', OLD.id;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+
+DROP TRIGGER IF EXISTS tg_devolucion_rechazada_final ON devolucion_comision;
+CREATE TRIGGER tg_devolucion_rechazada_final
+  BEFORE UPDATE ON devolucion_comision
+  FOR EACH ROW WHEN (OLD.estado = 'RECHAZADA')
+  EXECUTE FUNCTION tarifas.fn_tar_devolucion_rechazada_final();
 
 -- R-TAR-12 · consumidor final: precio con impuestos incluidos
 ALTER TABLE concepto_tarifa
@@ -4717,7 +4848,7 @@ END $r_gar_18$;
 | R-DES-04 | Una oferta viva por turno | Integridad del mercado | [[CU-22 Liquidar y entregar el fondo]] |
 | R-DES-05 | Una cesión viva por turno, entre partes distintas, con retención antes del título | Integridad del mercado | [[CU-22 Liquidar y entregar el fondo]] |
 | R-DES-06 | Una incidencia de entrega sin autor solo si la abrió el sistema; la de una persona siempre lo lleva | Trazabilidad · debido proceso | [[CU-22 Liquidar y entregar el fondo]] |
-| R-DES-07 | Una orden en vuelo cuya cuenta destino dejó de estar apta no se acredita ni se reintenta: queda RETENIDA; solo una RETENIDA se anula, y no la anula quien la emitió (R10-18); si llegó al proveedor, solo con su cancelación confirmada (R10-23); y con un intento de desenlace desconocido no pasa a RECHAZADA aunque se agoten los intentos: queda RETENIDA hasta conciliar (R10-33) | Antifraude · R-SEG-04 | [[CU-28 Emitir la orden de desembolso y ejecutar el intento]] |
+| R-DES-07 | Una orden en vuelo cuya cuenta destino dejó de estar apta no se acredita ni se reintenta: queda RETENIDA; solo una RETENIDA se anula, y no la anula ni quien la emitió (R10-18) ni quien cobra la entrega (condición 105); si llegó al proveedor, solo con su cancelación confirmada (R10-23); y con un intento de desenlace desconocido no pasa a RECHAZADA aunque se agoten los intentos: queda RETENIDA hasta conciliar (R10-33) | Antifraude · R-SEG-04 | [[CU-28 Emitir la orden de desembolso y ejecutar el intento]] |
 | R-DES-08 | La titularidad de una cuenta destino la decide un operador que no es su titular, una vez de primera mano y solo sobre una PENDIENTE (P-25); una RECHAZADA con revision pedida (EN_REVISION) la vuelve a decidir un segundo operador distinto del que rechazo, en otra fila append-only (P-25b) | Antifraude · R-SEG-04 · UIF titularidad | [[CU-18 Registrar y verificar una cuenta bancaria de destino]] |
 | R-DES-09 | Una deducción por entrega y clave de idempotencia | Idempotencia de dinero (regla 91.1.4, 91.2.4) | [[CU-22 Liquidar y entregar el fondo]] |
 
@@ -4801,7 +4932,7 @@ BEGIN
 END $$ LANGUAGE plpgsql STABLE SET search_path = entregas;
 
 -- R-DES-02 en la base: al crear la orden y en cada paso hacia la plata (enviar, reintentar, acreditar). Y R-SEG-04
--- en la anulacion (R10-18): solo se anula una orden RETENIDA, y no la anula quien la emitio. R10-23: una orden que
+-- en la anulacion (R10-18): solo se anula una orden RETENIDA, y no la anula quien la emitio ni quien cobra la entrega. R10-23: una orden que
 -- llego al proveedor (intento PENDIENTE o TIMEOUT) no pasa a CANCELADA sin la referencia de la cancelacion que el
 -- proveedor confirmo, ni con un pago informado: nunca dos pagos. R10-33: tampoco pasa a RECHAZADA (que libera la
 -- entrega y deja emitir otra orden): con un intento PENDIENTE o TIMEOUT la orden queda RETENIDA hasta conciliar.
@@ -4824,6 +4955,10 @@ BEGIN
     SELECT ejecutada_por INTO v_ejecutor FROM entrega_fondo WHERE id = NEW.entrega_id;
     IF NEW.anulada_por IS NOT DISTINCT FROM v_ejecutor THEN
       RAISE EXCEPTION 'R-SEG-04: quien emitio la orden % no la anula', NEW.id;
+    END IF;
+    -- Condicion 105: tampoco quien cobra la entrega.
+    IF NEW.anulada_por = entregas.fn_ent_usuario_beneficiario(NEW.entrega_id) THEN
+      RAISE EXCEPTION 'R-DES-07: quien cobra la entrega no anula su orden %', NEW.id;
     END IF;
     IF NEW.estado = 'CANCELADA' AND NEW.referencia_proveedor IS NOT NULL THEN
       RAISE EXCEPTION 'R-DES-07: el proveedor informo el pago de la orden %: no se anula', NEW.id;

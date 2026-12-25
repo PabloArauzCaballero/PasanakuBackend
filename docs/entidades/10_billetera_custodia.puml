@@ -252,7 +252,7 @@ package "Libro de movimientos (append-only)" {
     - claveIdempotencia: String
     - tipo: String <<ANULACION | CONTRACARGO | ERROR_OPERATIVO | ORDEN_AUTORIDAD>>
     - motivo: String
-    - estado: String <<SOLICITADA | EJECUTADA>>
+    - estado: String <<SOLICITADA | EJECUTADA | RECHAZADA | CADUCADA>>
     --
     + autorizar(otraPersona): ReversoTransaccion
   }
@@ -754,6 +754,8 @@ entity "solicitud_reverso" as solrev {
   estado : VARCHAR(15) <<CK>>
   solicitada_en : TIMESTAMPTZ
   resuelta_en : TIMESTAMPTZ <<NULL>>
+  # rechazada_por : UUID <<FK, NULL>>
+  motivo_rechazo : VARCHAR(300) <<NULL>>
 }
 
 entity "instrumento_fondeo" as instr {

@@ -4,7 +4,6 @@ import bo.aportaya.aportes.aplicacion.CU100RecibirWebhookPasarela;
 import bo.aportaya.aportes.aplicacion.CU19ReembolsarPago;
 import bo.aportaya.aportes.aplicacion.CU99EnrutarProveedor;
 import bo.aportaya.aportes.aplicacion.ConsultarPlataformaDePagos;
-import bo.aportaya.aportes.web.generado.PagosApi;
 import bo.aportaya.aportes.web.generado.modelo.EntradaDisputa;
 import bo.aportaya.aportes.web.generado.modelo.EntradaEnrutamiento;
 import bo.aportaya.aportes.web.generado.modelo.EntradaProveedor;
@@ -31,7 +30,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 /** Las paginas de {@code /pagos}: reembolsos, disputas, enrutado de proveedores y el webhook. */
 @RestController
-public class PagosController implements PagosApi {
+public class PagosController extends RutasDeReembolsos {
 
     private final CU19ReembolsarPago cu19;
     private final CU99EnrutarProveedor cu99;

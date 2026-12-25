@@ -315,6 +315,7 @@ package "Ejecucion del Pago" {
     - estadoNuevo: String
     - ejecutadoPor: UUID
     - fechaHora: DateTime
+    - motivo: String
   }
 
   class Reembolso {

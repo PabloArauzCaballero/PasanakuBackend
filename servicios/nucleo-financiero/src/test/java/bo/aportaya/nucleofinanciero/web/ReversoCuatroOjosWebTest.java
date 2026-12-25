@@ -6,6 +6,7 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -41,7 +42,8 @@ class ReversoCuatroOjosWebTest extends BaseDeOperacionesWeb {
             """;
 
     private void pendienteDe(UUID solicitante) {
-        when(cu14.solicitadaPor(eq(SOLICITUD), any())).thenReturn(solicitante);
+        when(cu14.verSolicitud(eq(SOLICITUD), any()))
+                .thenReturn(new CU14ReversarTransaccion.PorAutorizar(solicitante, UUID.randomUUID()));
     }
 
     private org.springframework.test.web.servlet.ResultActions autorizar(
@@ -66,13 +68,13 @@ class ReversoCuatroOjosWebTest extends BaseDeOperacionesWeb {
     @DisplayName("correcto: otra persona, con su token, autoriza la solicitud y el reverso se ejecuta (201)")
     void otraPersonaAutoriza() throws Exception {
         pendienteDe(PIDE);
-        when(cu14.autorizar(eq(SOLICITUD), any()))
+        when(cu14.autorizar(eq(SOLICITUD), any(), any()))
                 .thenReturn(new CU14ReversarTransaccion.SalidaReverso(UUID.randomUUID(), UUID.randomUUID(), false));
 
         autorizar(Sesiones.enSesion(AUTORIZA, UUID.randomUUID(), "RESPONSABLE_RIESGOS", "REVERSO_AUTORIZAR"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.generaObligacionDeRestitucion").value(false));
-        verify(cu14).autorizar(eq(SOLICITUD), any());
+        verify(cu14).autorizar(eq(SOLICITUD), any(), any());
     }
 
     @Test
@@ -82,7 +84,7 @@ class ReversoCuatroOjosWebTest extends BaseDeOperacionesWeb {
         autorizar(Sesiones.enSesion(PIDE, UUID.randomUUID(), "RESPONSABLE_RIESGOS", "REVERSO_AUTORIZAR"))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.codigo").value("AP-CU14-02"));
-        verify(cu14, never()).autorizar(any(), any());
+        verify(cu14, never()).autorizar(any(), any(), any());
     }
 
     @Test
@@ -106,17 +108,120 @@ class ReversoCuatroOjosWebTest extends BaseDeOperacionesWeb {
         pendienteDe(PIDE);
         autorizar(Sesiones.de(AUTORIZA, "RESPONSABLE_RIESGOS", "REVERSO_AUTORIZAR"))
                 .andExpect(status().isUnauthorized());
-        verify(cu14, never()).autorizar(any(), any());
+        verify(cu14, never()).autorizar(any(), any(), any());
     }
 
     @Test
     @DisplayName("limite: autorizar de nuevo una solicitud ya ejecutada responde 422 y no ejecuta otra vez")
     void segundaAutorizacion() throws Exception {
         pendienteDe(PIDE);
-        when(cu14.autorizar(eq(SOLICITUD), any()))
+        when(cu14.autorizar(eq(SOLICITUD), any(), any()))
                 .thenThrow(new ErrorDeNegocio(CodigoError.de(14, 5), "Esa solicitud de reverso ya fue resuelta."));
         autorizar(Sesiones.enSesion(AUTORIZA, UUID.randomUUID(), "RESPONSABLE_RIESGOS", "REVERSO_AUTORIZAR"))
                 .andExpect(status().isUnprocessableEntity())
                 .andExpect(jsonPath("$.codigo").value("AP-CU14-05"));
+    }
+
+    @Test
+    @DisplayName("rechazar: con el permiso 200 y RECHAZADA; sin permiso 403, sin token 401 y sin motivo suficiente 400")
+    void rechazar() throws Exception {
+        String cuerpo = "{\"motivo\":\"No corresponde: el cobro estaba bien hecho.\"}";
+        var conPermiso = Sesiones.enSesion(AUTORIZA, UUID.randomUUID(), "RESPONSABLE_RIESGOS", "REVERSO_AUTORIZAR");
+        pendienteDe(PIDE);
+
+        mvc.perform(post("/billetera/reversos/{id}/rechazo", SOLICITUD)
+                        .contentType("application/json")
+                        .content(cuerpo))
+                .andExpect(status().isUnauthorized());
+        mvc.perform(post("/billetera/reversos/{id}/rechazo", SOLICITUD)
+                        .contentType("application/json")
+                        .content(cuerpo)
+                        .with(Sesiones.enSesion(AUTORIZA, UUID.randomUUID(), "PARTICIPANTE", "BILLETERA_OPERAR")))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/billetera/reversos/{id}/rechazo", SOLICITUD)
+                        .contentType("application/json")
+                        .content("{\"motivo\":\"no va\"}")
+                        .with(conPermiso))
+                .andExpect(status().isBadRequest());
+        org.mockito.Mockito.verifyNoInteractions(rechazarReverso);
+
+        mvc.perform(post("/billetera/reversos/{id}/rechazo", SOLICITUD)
+                        .contentType("application/json")
+                        .content(cuerpo)
+                        .with(conPermiso))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.estado").value("RECHAZADA"));
+        verify(rechazarReverso).rechazar(eq(SOLICITUD), any(), any(), any());
+    }
+
+    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    private bo.aportaya.nucleofinanciero.aplicacion.ReversosPendientes pendientes;
+
+    @Test
+    @DisplayName("pendientes: con el permiso 200; sin permiso 403, sin token 401 y con un limite fuera de rango 400")
+    void pendientes() throws Exception {
+        var ruta = "/billetera/reversos/pendientes";
+        var conPermiso = Sesiones.enSesion(AUTORIZA, UUID.randomUUID(), "RESPONSABLE_RIESGOS", "REVERSO_AUTORIZAR");
+        mvc.perform(get(ruta)).andExpect(status().isUnauthorized());
+        mvc.perform(get(ruta).with(Sesiones.enSesion(AUTORIZA, UUID.randomUUID(), "AUDITOR", "AUDITORIA_LEER")))
+                .andExpect(status().isForbidden());
+        mvc.perform(get(ruta + "?limite=101").with(conPermiso)).andExpect(status().isBadRequest());
+        verifyNoInteractions(pendientes);
+
+        when(pendientes.listar(any(), any(), eq(25), any()))
+                .thenReturn(new bo.aportaya.nucleofinanciero.aplicacion.ReversosPendientes.Pagina(
+                        java.util.List.of(), false));
+        mvc.perform(get(ruta).with(conPermiso))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items").isEmpty());
+    }
+
+    @Test
+    @DisplayName(
+            "pedir: con REVERSO_SOLICITAR 201; ese permiso no autoriza (403), y sin ninguno de los dos no se pide (403)")
+    void pedirSinPoderAutorizar() throws Exception {
+        when(cu14.solicitar(any(), any(), any()))
+                .thenReturn(new CU14ReversarTransaccion.SalidaSolicitud(SOLICITUD, "SOLICITADA"));
+        var contador = Sesiones.enSesion(PIDE, UUID.randomUUID(), "BACKOFFICE", "REVERSO_SOLICITAR");
+        var pedido = post("/billetera/reversos")
+                .header("Idempotency-Key", CLAVE)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(CUERPO);
+
+        mvc.perform(pedido.with(contador)).andExpect(status().isCreated());
+
+        autorizar(Sesiones.enSesion(AUTORIZA, UUID.randomUUID(), "BACKOFFICE", "REVERSO_SOLICITAR"))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/billetera/reversos")
+                        .header("Idempotency-Key", CLAVE)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(CUERPO)
+                        .with(Sesiones.enSesion(PIDE, UUID.randomUUID(), "BACKOFFICE", "CONTABILIDAD_LIBRO_LEER")))
+                .andExpect(status().isForbidden());
+        verify(cu14, never()).autorizar(any(), any(), any());
+        verify(cu14).solicitar(any(), any(), any());
+    }
+
+    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    private bo.aportaya.nucleofinanciero.aplicacion.SolicitudesDeReverso solicitudes;
+
+    @Test
+    @DisplayName(
+            "solicitudes: con el permiso del libro 200; sin permiso 403, sin token 401 y con un limite fuera de rango 400")
+    void solicitudes() throws Exception {
+        var ruta = "/billetera/reversos";
+        var contador = Sesiones.enSesion(PIDE, UUID.randomUUID(), "BACKOFFICE", "CONTABILIDAD_LIBRO_LEER");
+        mvc.perform(get(ruta)).andExpect(status().isUnauthorized());
+        mvc.perform(get(ruta).with(Sesiones.enSesion(PIDE, UUID.randomUUID(), "BACKOFFICE", "REVERSO_AUTORIZAR")))
+                .andExpect(status().isForbidden());
+        mvc.perform(get(ruta + "?limite=101").with(contador)).andExpect(status().isBadRequest());
+        verifyNoInteractions(solicitudes);
+
+        when(solicitudes.listar(any(), any(), any(), eq(25), any(), any()))
+                .thenReturn(new bo.aportaya.nucleofinanciero.aplicacion.SolicitudesDeReverso.Pagina(
+                        java.util.List.of(), false));
+        mvc.perform(get(ruta).with(contador))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.items").isEmpty());
     }
 }

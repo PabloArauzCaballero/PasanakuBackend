@@ -1,0 +1,85 @@
+{
+  "servicio": "nucleo-financiero",
+  "operacion": "listarSolicitudesDeReverso",
+  "metodo": "get",
+  "ruta": "/billetera/reversos",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "id": "4be4f8a6-c5df-4504-8e3b-9da211c45daa",
+            "transaccionOriginalId": "d5b33ef8-1abf-4aae-8f0c-5456f072a9a6",
+            "tipoDeTransaccion": "RECARGA",
+            "obligacionId": "1e8ee0bd-110c-4501-8f82-d5bc2f9b15be",
+            "tipo": "ANULACION",
+            "motivo": "motivo",
+            "importe": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "estado": "SOLICITADA",
+            "solicitadaPor": "740e709b-e880-4df3-8c8e-0d685c8eee8e",
+            "solicitadaEn": "2026-01-15T10:30:00Z",
+            "resueltaPor": "96b06ca9-d01a-4e0b-86aa-e2a266cafab4",
+            "resueltaEn": "2026-01-15T10:30:00Z",
+            "motivoRechazo": "motivoRechazo",
+            "transaccionReversoId": "4ac6ec0b-cd91-4ddf-8757-e1d41857f9ea",
+            "restitucionPendiente": true,
+            "impedimento": "COMPRA_ENTREGADA"
+          }
+        ],
+        "proximoAntesDe": "2026-01-15T10:30:00Z",
+        "proximoAntesDeId": "c515a526-823c-410a-8729-942c4751d630"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "proximoAntesDe": "2026-01-15T10:30:00Z",
+        "proximoAntesDeId": "c515a526-823c-410a-8729-942c4751d630"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "id": "4be4f8a6-c5df-4504-8e3b-9da211c45daa",
+            "transaccionOriginalId": "d5b33ef8-1abf-4aae-8f0c-5456f072a9a6",
+            "tipoDeTransaccion": "RECARGA",
+            "obligacionId": "1e8ee0bd-110c-4501-8f82-d5bc2f9b15be",
+            "tipo": "ANULACION",
+            "motivo": "motivo",
+            "importe": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "estado": "SOLICITADA",
+            "solicitadaPor": "740e709b-e880-4df3-8c8e-0d685c8eee8e",
+            "solicitadaEn": "2026-01-15T10:30:00Z",
+            "resueltaPor": "96b06ca9-d01a-4e0b-86aa-e2a266cafab4",
+            "resueltaEn": "2026-01-15T10:30:00Z",
+            "motivoRechazo": "motivoRechazo",
+            "transaccionReversoId": "4ac6ec0b-cd91-4ddf-8757-e1d41857f9ea",
+            "restitucionPendiente": true,
+            "impedimento": "COMPRA_ENTREGADA"
+          }
+        ],
+        "proximoAntesDe": "2026-01-15T10:30:00Z",
+        "proximoAntesDeId": "c515a526-823c-410a-8729-942c4751d630"
+      }
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU14-04",
+        "mensaje": "Filtro de listado invalido",
+        "detalle": {},
+        "trazaId": "traza-listarSolicitudesDeReverso-rechazo"
+      }
+    }
+  }
+}

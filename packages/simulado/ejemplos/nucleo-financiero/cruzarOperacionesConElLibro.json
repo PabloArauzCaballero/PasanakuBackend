@@ -1,0 +1,53 @@
+{
+  "servicio": "nucleo-financiero",
+  "operacion": "cruzarOperacionesConElLibro",
+  "metodo": "get",
+  "ruta": "/contabilidad/operaciones/{clase}",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "operacionId": "78d280d6-a8eb-4b5e-8039-4b8821be4c34",
+            "situacion": "ASENTADA",
+            "asiento": {
+              "asientoId": "9f77a342-ff19-4cf6-806e-4fb49e919038",
+              "numero": 1
+            }
+          }
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": []
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "operacionId": "78d280d6-a8eb-4b5e-8039-4b8821be4c34",
+            "situacion": "ASENTADA",
+            "asiento": {
+              "asientoId": "9f77a342-ff19-4cf6-806e-4fb49e919038",
+              "numero": 1
+            }
+          }
+        ]
+      }
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU192-01",
+        "mensaje": "Periodo no valido",
+        "detalle": {},
+        "trazaId": "traza-cruzarOperacionesConElLibro-rechazo"
+      }
+    }
+  }
+}

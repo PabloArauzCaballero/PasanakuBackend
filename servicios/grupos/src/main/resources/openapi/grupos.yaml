@@ -13,6 +13,9 @@ info:
     Servicio grupos. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
 
+    3.6.0 (2026-12-25, compatible): se AGREGA consultarPertenencia, solo servicio (SERVICIO_NUCLEO_FINANCIERO): si una persona es
+    o fue de un grupo (condicion 105).
+
     3.5.0 (2026-12-25, compatible): solicitarRetiro suma AP-CU65-06 CUOTA_VENCIDA, con `monto` y `moneda` en `detalle`, y 503
     AP-CU65-07 si `aportes` no contesta; antes, sin respuesta, el retiro pasaba como si no debiera nada. traspasarCupo cuenta
     tambien la cuota vencida que esta en gracia. Se AGREGA consultarPreviaDeRetiro: lo que se le devolveria y desde cuando,
@@ -1365,6 +1368,28 @@ paths:
         '404':
           description: El participante no existe; sin cuerpo
 
+  /grupos/{grupoId}/personas/{usuarioId}/pertenencia:
+    get:
+      operationId: consultarPertenencia
+      summary: Si una persona participa u organiza un grupo, o lo hizo · SOLO SERVICIO
+      description: >-
+        [CONTRATO · SOLO SERVICIO] La usa `nucleo-financiero` para que nadie pida ni autorice un reverso, ni levante un
+        bloqueo, sobre la billetera de un grupo propio (condicion 105). Exige la identidad de servicio
+        `SERVICIO_NUCLEO_FINANCIERO`; una persona recibe 403. Cuenta quien esta o estuvo adentro, en cualquier estado; no
+        cuenta quien solo postulo o fue invitado. Respuesta minima (96.5.3). Un grupo inexistente es 404 sin cuerpo: quien
+        pregunta no lo toma por «no pertenece».
+      parameters:
+        - { name: grupoId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: usuarioId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Si pertenece o pertenecio
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PertenenciaAlGrupo' }
+        '404':
+          description: El grupo no existe; sin cuerpo
+
   /grupos/turnos/{turnoId}/titular:
     get:
       operationId: consultarTitularDelTurno
@@ -2086,6 +2111,14 @@ components:
       properties:
         participanteId: { type: string, format: uuid }
         usuarioId:      { type: string, format: uuid }
+    PertenenciaAlGrupo:
+      type: object
+      additionalProperties: false
+      required: [grupoId, usuarioId, pertenece]
+      properties:
+        grupoId:   { type: string, format: uuid }
+        usuarioId: { type: string, format: uuid }
+        pertenece: { type: boolean }
     TitularDelTurno:
       type: object
       additionalProperties: false

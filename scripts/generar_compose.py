@@ -197,6 +197,9 @@ DE_DESARROLLO = {
     "COMPLETAR_BILLETERAS_HABILITADO": "false",
     # conversaciones · con la cuenta suspendida se pide ayuda a soporte. Apagado: CU-134 A-4 (Pablo, 2026-11-26) no lo permite.
     "CUENTA_SUSPENDIDA_PIDE_SOPORTE": "false",
+    # nucleo-financiero · reversar a mano un pago con QR: apagado hasta que se decida como se hace.
+    "REVERSO_DE_PAGO_CON_QR_HABILITADO": "false",
+    "REVERSO_DE_CUOTA_CON_QR_HABILITADO": "false",
     # nucleo-financiero · consumo de socios (MKT Ola 2 L2, decision B): asienta en el mayor el pago al socio, su retiro y la
     # reversa. ENCENDIDO en desarrollo (igual que application-local.yml); sin el, esos eventos no llegan al mayor.
     "CONSUMO_DE_SOCIOS_HABILITADO": "true",
@@ -636,6 +639,9 @@ DE_ENTORNO = {
     # conversaciones · con la cuenta suspendida se pide ayuda a soporte . Apagado en TEST y en produccion: CU-134 A-4
     # (Pablo, 2026-11-26) deja bloqueado reclamar. Encenderlo lo decide el usuario.
     "CUENTA_SUSPENDIDA_PIDE_SOPORTE": "${CUENTA_SUSPENDIDA_PIDE_SOPORTE:-false}",
+    # nucleo-financiero · reversar a mano un pago con QR: apagado hasta que se decida como se hace.
+    "REVERSO_DE_PAGO_CON_QR_HABILITADO": "${REVERSO_DE_PAGO_CON_QR_HABILITADO:-false}",
+    "REVERSO_DE_CUOTA_CON_QR_HABILITADO": "${REVERSO_DE_CUOTA_CON_QR_HABILITADO:-false}",
     # nucleo-financiero · consumo de socios (MKT Ola 2 L2): APAGADO por omision en todo entorno del compose de Coolify (TEST y
     # produccion lo comparten; igual que SOCIOS_RETIROS_HABILITADOS, un `:-true` pisaria el false del application.yml en
     # produccion). TEST lo enciende cargando CONSUMO_DE_SOCIOS_HABILITADO=true; en produccion solo cuando el mapeo

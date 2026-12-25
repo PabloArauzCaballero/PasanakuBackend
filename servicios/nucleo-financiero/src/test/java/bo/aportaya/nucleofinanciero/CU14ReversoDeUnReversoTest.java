@@ -13,20 +13,26 @@ import org.junit.jupiter.api.Test;
 class CU14ReversoDeUnReversoTest extends BaseDeReparto {
 
     private UUID pedir(UUID transaccion) {
+        var quien = operadorDe(fixtura.usuario());
         return conRolReal(() -> reversoCU.solicitar(
                         new EntradaReverso(
                                 UUID.randomUUID().toString(),
                                 transaccion,
                                 "ERROR_OPERATIVO",
                                 "se reverso por error la cuota"),
-                        operadorDe(fixtura.usuario())))
+                        Reversos.ajenos(reversoCU, transaccion, quien),
+                        quien))
                 .solicitudId();
     }
 
+    private bo.aportaya.nucleofinanciero.aplicacion.CU14ReversarTransaccion.SalidaReverso autorizar(
+            UUID solicitud, UUID transaccion) {
+        var quien = operadorDe(fixtura.usuario());
+        return conRolReal(() -> reversoCU.autorizar(solicitud, Reversos.ajenos(reversoCU, transaccion, quien), quien));
+    }
+
     private UUID reversar(UUID transaccion) {
-        UUID pedida = pedir(transaccion);
-        return conRolReal(() -> reversoCU.autorizar(pedida, operadorDe(fixtura.usuario())))
-                .transaccionReversoId();
+        return autorizar(pedir(transaccion), transaccion).transaccionReversoId();
     }
 
     private static UUID transaccion(String clave) {
@@ -60,14 +66,11 @@ class CU14ReversoDeUnReversoTest extends BaseDeReparto {
                 reverso,
                 fixtura.usuario(),
                 "vieja-" + vieja);
-        assertThat(catchThrowableOfType(
-                        ErrorDeNegocio.class,
-                        () -> conRolReal(() -> reversoCU.autorizar(vieja, operadorDe(fixtura.usuario())))))
+        assertThat(catchThrowableOfType(ErrorDeNegocio.class, () -> autorizar(vieja, reverso)))
                 .hasMessageContaining(queHacer);
         // Dos autorizaciones a la vez: ninguna entra.
         var hilos = java.util.stream.Stream.generate(() -> java.util.concurrent.CompletableFuture.supplyAsync(
-                        () -> org.assertj.core.api.Assertions.catchThrowable(
-                                () -> conRolReal(() -> reversoCU.autorizar(vieja, operadorDe(fixtura.usuario()))))))
+                        () -> org.assertj.core.api.Assertions.catchThrowable(() -> autorizar(vieja, reverso))))
                 .limit(2)
                 .toList();
         assertThat(hilos).allSatisfy(h -> assertThat(h.join()).hasMessageContaining(queHacer));

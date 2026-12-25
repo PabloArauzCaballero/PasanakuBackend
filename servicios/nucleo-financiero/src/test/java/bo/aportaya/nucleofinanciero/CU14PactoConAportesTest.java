@@ -28,8 +28,16 @@ class CU14PactoConAportesTest extends BaseDeReparto {
         var pedido = conRolReal(() -> reversoCU.solicitar(
                 new EntradaReverso(
                         UUID.randomUUID().toString(), original, "ERROR_OPERATIVO", "se cobro a quien no correspondia"),
+                reversoCU.porComprobar(original, operadorDe(fixtura.usuario())),
                 operadorDe(fixtura.usuario())));
-        conRolReal(() -> reversoCU.autorizar(pedido.solicitudId(), operadorDe(fixtura.usuario())));
+        conRolReal(() -> reversoCU.autorizar(
+                pedido.solicitudId(),
+                reversoCU.porComprobar(
+                        reversoCU
+                                .verSolicitud(pedido.solicitudId(), operadorDe(fixtura.usuario()))
+                                .transaccionOriginalId(),
+                        operadorDe(fixtura.usuario())),
+                operadorDe(fixtura.usuario())));
         return new ObjectMapper().readTree((String) dslFixtura.fetchValue(
                 """
                         SELECT payload::text FROM nucleo_financiero.evento_dominio

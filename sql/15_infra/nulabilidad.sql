@@ -875,6 +875,8 @@ ALTER TABLE nucleo_financiero.solicitud_cierre_billetera ALTER COLUMN aprobada_p
 ALTER TABLE nucleo_financiero.solicitud_cierre_billetera ALTER COLUMN ejecutada_en DROP NOT NULL;
 ALTER TABLE nucleo_financiero.solicitud_cierre_billetera ALTER COLUMN orden_retiro_id DROP NOT NULL;
 ALTER TABLE nucleo_financiero.solicitud_reverso ALTER COLUMN autorizada_por DROP NOT NULL;
+ALTER TABLE nucleo_financiero.solicitud_reverso ALTER COLUMN motivo_rechazo DROP NOT NULL;
+ALTER TABLE nucleo_financiero.solicitud_reverso ALTER COLUMN rechazada_por DROP NOT NULL;
 ALTER TABLE nucleo_financiero.solicitud_reverso ALTER COLUMN resuelta_en DROP NOT NULL;
 ALTER TABLE nucleo_financiero.solicitud_reverso ALTER COLUMN reverso_transaccion_id DROP NOT NULL;
 ALTER TABLE nucleo_financiero.transaccion_billetera ALTER COLUMN asiento_contable_id DROP NOT NULL;
@@ -1024,6 +1026,9 @@ ALTER TABLE tarifas.devengo_comision ALTER COLUMN participante_id DROP NOT NULL;
 ALTER TABLE tarifas.devolucion_comision ALTER COLUMN autorizada_por DROP NOT NULL;
 ALTER TABLE tarifas.devolucion_comision ALTER COLUMN clave_idempotencia DROP NOT NULL;
 ALTER TABLE tarifas.devolucion_comision ALTER COLUMN ejecutada_en DROP NOT NULL;
+ALTER TABLE tarifas.devolucion_comision ALTER COLUMN motivo_rechazo DROP NOT NULL;
+ALTER TABLE tarifas.devolucion_comision ALTER COLUMN rechazada_en DROP NOT NULL;
+ALTER TABLE tarifas.devolucion_comision ALTER COLUMN rechazada_por DROP NOT NULL;
 ALTER TABLE tarifas.devolucion_comision ALTER COLUMN reclamo_id DROP NOT NULL;
 ALTER TABLE tarifas.devolucion_comision ALTER COLUMN solicitada_por DROP NOT NULL;
 ALTER TABLE tarifas.devolucion_comision ALTER COLUMN transaccion_id DROP NOT NULL;

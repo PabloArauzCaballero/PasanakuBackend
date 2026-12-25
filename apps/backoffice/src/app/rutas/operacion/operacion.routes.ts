@@ -113,6 +113,13 @@ export const rutasOperacion: Routes = [
     canMatch: [requierePermiso('AUDITORIA_LEER')],
   },
   {
+    // CU-14, CU-19 y CU-33 · lo que espera la segunda firma: las tres lecturas y sus firmas exigen REVERSO_AUTORIZAR.
+    path: 'por-autorizar',
+    loadComponent: () => import('./por-autorizar/pantalla-por-autorizar').then((m) => m.PantallaPorAutorizar),
+    title: 'Devoluciones por autorizar · AportaYa',
+    canMatch: [requierePermiso('REVERSO_AUTORIZAR')],
+  },
+  {
     // CU-14 · `listarReversos` (solo lectura) exige AUDITORIA_LEER.
     path: 'reversos',
     loadComponent: () => import('./reversos/listado-de-reversos').then((m) => m.ListadoDeReversos),

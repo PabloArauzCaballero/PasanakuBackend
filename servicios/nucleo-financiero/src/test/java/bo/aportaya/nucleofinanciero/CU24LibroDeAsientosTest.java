@@ -20,7 +20,7 @@ class CU24LibroDeAsientosTest extends BaseConRolReal {
     }
 
     private Http libro(String consulta) {
-        return pedirComo(auditor, "AUDITOR", "/contabilidad/asientos" + consulta, "AUDITORIA_LEER");
+        return pedirComo(auditor, "AUDITOR", "/contabilidad/asientos" + consulta, "CONTABILIDAD_LIBRO_LEER");
     }
 
     private UUID retiroPagado(String monto) {
@@ -169,12 +169,14 @@ class CU24LibroDeAsientosTest extends BaseConRolReal {
     }
 
     @Test
-    @DisplayName("rechaza · quien no tiene AUDITORIA_LEER: 403 y sin rastro; el nombre del cargo solo no alcanza")
+    @DisplayName("rechaza · quien no tiene el permiso del libro, aunque lea la bitácora: 403 y sin rastro")
     void soloOperadores() {
-        assertThat(pedirComo(auditor, "CONTADOR", "/contabilidad/asientos?limite=1", "AUDITORIA_LEER")
-                        .estado())
-                .isEqualTo(200);
-        assertThat(pedirComo(persona, "CONTADOR", "/contabilidad/asientos?limite=1", "CONTABILIDAD")
+        assertThat(pedirComo(
+                                auditor,
+                                "BACKOFFICE",
+                                "/contabilidad/asientos?limite=1",
+                                "SYSTEMS_ADMIN",
+                                "AUDITORIA_LEER")
                         .estado())
                 .isEqualTo(403);
         for (String ruta : new String[] {"/contabilidad/asientos", "/contabilidad/asientos/" + UUID.randomUUID()}) {
@@ -191,6 +193,10 @@ class CU24LibroDeAsientosTest extends BaseConRolReal {
         assertThat(contar(
                         "SELECT count(*)::int FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?",
                         persona))
+                .isZero();
+        assertThat(contar(
+                        "SELECT count(*)::int FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?",
+                        auditor))
                 .isZero();
         assertThat(libro("?limite=101").estado()).isEqualTo(400);
         assertThat(libro("?origenTipo=INVENTADO").estado()).isEqualTo(400);

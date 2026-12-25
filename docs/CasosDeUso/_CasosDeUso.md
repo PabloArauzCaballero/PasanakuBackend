@@ -3,7 +3,7 @@ tags:
   - moc
   - caso-uso
 titulo: "Casos de uso — AportaYa"
-total_casos: 150
+total_casos: 152
 fecha: 2026-08-14
 ---
 
@@ -210,6 +210,8 @@ Norma (docs/Cumplimiento.md)  →  Caso de uso (esta carpeta)  →  Restricción
 | [[CU-105 Depreciar un activo fijo]] | El gasto se reconoce a lo largo de la vida útil | Sistema · Contabilidad | NIIF |
 | [[CU-106 Generar el estado financiero del período]] | Un balance reproducible, no recalculado cada vez | Sistema · Contabilidad | NIIF · Ley 393 |
 | [[CU-210 Anular un documento de compra o de cobro]] | Corregir sin borrar: motivo, dos personas y contra-asiento | Contabilidad · Tesorería | Código de Comercio · NIIF |
+| [[CU-192 Controlar que toda operación con plata tenga su asiento]] | De la operación a su asiento y vuelta; lo que falta y lo que no cuadra | Contabilidad · Auditoría · Tesorería | Ley 393 · Regla 91.1.5 |
+| [[CU-193 Exportar el libro de asientos]] | Lo filtrado, con tope, totales y rastro | Contabilidad · Auditoría | Ley 393 · Regla 90.2.7 |
 
 ### Publicidad y campañas
 

@@ -1,0 +1,52 @@
+package bo.aportaya.nucleofinanciero.aplicacion;
+
+import bo.aportaya.nucleofinanciero.infraestructura.DevolucionRepositorio;
+import bo.aportaya.nucleofinanciero.infraestructura.ReversoRepositorio;
+import bo.aportaya.plataforma.dominio.CodigoError;
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import java.util.UUID;
+import org.jooq.DSLContext;
+
+/** CU-14 · si una transaccion admite un reverso. Se mira al pedirlo y otra vez al autorizarlo ({@link CU14ReversarTransaccion}). */
+final class LoQueSePuedeReversar {
+
+    private final ReversoRepositorio reversos;
+    private final DevolucionRepositorio devoluciones;
+
+    LoQueSePuedeReversar(ReversoRepositorio reversos, DevolucionRepositorio devoluciones) {
+        this.reversos = reversos;
+        this.devoluciones = devoluciones;
+    }
+
+    ReversoRepositorio.Original exigir(DSLContext dsl, UUID transaccionId) {
+        var original =
+                reversos.original(dsl, transaccionId).orElseThrow(() -> noSeReversa("Esa transaccion no existe."));
+        // AP-CU14-01 · R-BIL-15.
+        if (!original.esReversable()) {
+            throw noSeReversa("Esa transaccion esta " + original.estado() + ": no se reversa.");
+        }
+        // Aportes sabe deshacer un reembolso (CU-19); garantia no sabe volver a sumar al fondo el de un recargo.
+        if (original.esReembolsoDeUnAporte() && reversos.salioDelFondo(dsl, original.id())) {
+            throw noSeReversa("Un recargo devuelto no se reversa: la plata ya salio del fondo de garantia.");
+        }
+        if (reversos.yaFueReversada(dsl, original.id())) {
+            throw noSeReversa("Esa transaccion ya fue reversada.");
+        }
+        ReversoDeUnReverso.exigirQueNoLoSea(dsl, reversos, original);
+        return original;
+    }
+
+    /** AP-CU14-01 · R-BIL-51: lo que ya volvio por otra via no se devuelve otra vez. Saldria de la plata de otra persona. */
+    void exigirSinDevolver(DSLContext dsl, ReversoRepositorio.Original original) {
+        if (devoluciones.yaSeCerro(dsl, original.id())) {
+            throw noSeReversa("Esa plata ya se repartio al terminar el grupo: no se puede reversar.");
+        }
+        if (original.montoTotal().monto().compareTo(devoluciones.devolvible(dsl, original.id())) > 0) {
+            throw noSeReversa("Esa plata ya se devolvio, entera o en parte, por otro camino: no se puede reversar.");
+        }
+    }
+
+    static ErrorDeNegocio noSeReversa(String motivo) {
+        return new ErrorDeNegocio(CodigoError.de(14, 1), motivo);
+    }
+}

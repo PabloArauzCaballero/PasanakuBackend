@@ -1,5 +1,13 @@
-import { Routes } from '@angular/router'
+import { inject } from '@angular/core'
+import { Router, type CanMatchFn, type Routes } from '@angular/router'
 import { requierePermiso } from '../../nucleo/permisos'
+import { Sesion } from '../../nucleo/sesion'
+
+/** CU-192 · el libro lo lee `CONTABILIDAD_LIBRO_LEER`, como lo exige el servidor en cada ruta del libro. */
+const leeElLibro: CanMatchFn = () => {
+  const sesion = inject(Sesion)
+  return sesion.puede('CONTABILIDAD_LIBRO_LEER') || inject(Router).parseUrl('/tablero')
+}
 
 /**
  * Las rutas del dominio contabilidad (ERP, CU-100 a CU-106). **Este archivo lo posee el
@@ -38,6 +46,39 @@ export const rutasContabilidad: Routes = [
     path: 'periodo/:ejercicioId',
     loadComponent: () => import('./periodo/pantalla-de-periodo').then((m) => m.PantallaDePeriodo),
     title: 'Períodos contables · AportaYa',
+  },
+  {
+    path: 'asientos',
+    pathMatch: 'full',
+    loadComponent: () => import('./asientos/pantalla-libro-de-asientos').then((m) => m.PantallaLibroDeAsientos),
+    title: 'Libro de asientos · AportaYa',
+    canMatch: [leeElLibro],
+  },
+  {
+    path: 'asientos/:asientoId',
+    loadComponent: () => import('./asientos/pantalla-de-asiento').then((m) => m.PantallaDeAsiento),
+    title: 'Asiento · AportaYa',
+    canMatch: [leeElLibro],
+  },
+  {
+    // De cualquier operación a su asiento, con el identificador que la operación ya tiene (`ClaseDeOperacion` del contrato).
+    path: 'operaciones/:clase/:operacionId',
+    loadComponent: () => import('./operaciones/pantalla-de-operacion-contable').then((m) => m.PantallaDeOperacionContable),
+    title: 'Operación en el libro · AportaYa',
+    canMatch: [leeElLibro],
+  },
+  {
+    path: 'control',
+    loadComponent: () => import('./control/pantalla-de-control-contable').then((m) => m.PantallaDeControlContable),
+    title: 'Control de asientos · AportaYa',
+    canMatch: [leeElLibro],
+  },
+  {
+    // CU-14 · CU-19: lo pedido, lo hecho y lo rechazado. Autorizar está en `/operacion/por-autorizar`.
+    path: 'devoluciones',
+    loadComponent: () => import('./devoluciones/pantalla-de-devoluciones').then((m) => m.PantallaDeDevoluciones),
+    title: 'Devoluciones · AportaYa',
+    canMatch: [leeElLibro],
   },
   {
     path: 'presupuesto',
