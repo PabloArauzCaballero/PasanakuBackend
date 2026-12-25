@@ -4281,6 +4281,7 @@ ALTER TABLE ejecucion_tarea
 | R-CTB-09 | El saldo de una cuenta contable se deriva del libro, no lo escribe la aplicación | NIIF · partida doble | [[CU-24 Registrar el asiento contable de una operación]] |
 | R-CTB-10 | Un movimiento contable es de la misma moneda que su cuenta, y la cuenta no cambia de moneda con movimientos | NIIF · partida doble | [[CU-24 Registrar el asiento contable de una operación]] |
 | R-CTB-11 | Un pago a proveedor por factura y clave de idempotencia: reintentar el mismo pago no lo duplica | Control interno · idempotencia de dinero (regla 91.1.4) | [[CU-103 Registrar y pagar una factura de proveedor]] |
+| R-CTB-21 | Cada extracto emitido dice quién lo pidió, en qué moneda y formato, y guarda la huella de su código de comprobación; no se edita | ASFI Consumidor Financiero · Control interno | [[CU-15 Emitir extracto y certificado de saldo]] |
 
 ```sql
 -- R-CTB-01 · un período por ejercicio y mes, y nada se asienta en uno cerrado
@@ -4531,6 +4532,22 @@ CREATE TRIGGER tg_cuenta_contable_moneda_inmutable
 -- INSERT entra el duplicado: el UNIQUE es lo que lo corta.
 CREATE UNIQUE INDEX IF NOT EXISTS uq_pago_a_proveedor_clave
   ON pago_a_proveedor (factura_proveedor_id, clave_idempotencia);
+
+-- R-CTB-21 · la constancia de cada extracto entregado (ADR-097)
+-- El mismo periodo se puede pedir muchas veces, en PDF y en CSV, y el del mes en curso cambia
+-- cada dia: el indice que admitia uno solo por periodo se retira. Los datos de la emision van
+-- todos o ninguno; ninguno es el de las filas anteriores a esta regla, que apuntan a un archivo.
+DROP INDEX IF EXISTS nucleo_financiero.uq_estado_cuenta_billetera_cuenta_billetera_id_periodo_33629d;
+ALTER TABLE estado_cuenta_billetera DROP CONSTRAINT IF EXISTS ck_extracto_emision_completa;
+ALTER TABLE estado_cuenta_billetera
+  ADD CONSTRAINT ck_extracto_emision_completa CHECK (
+      (huella_codigo IS NULL AND formato IS NULL AND moneda IS NULL
+       AND solicitado_por IS NULL AND motivo_tercero IS NULL AND url_archivo IS NOT NULL)
+   OR (huella_codigo IS NOT NULL AND huella_codigo ~ '^[0-9a-f]{64}$'
+       AND formato IS NOT NULL AND moneda IN ('BOB', 'USD') AND moneda IS NOT NULL
+       AND solicitado_por IS NOT NULL AND entregado_en IS NOT NULL
+       AND periodo_desde <= periodo_hasta)
+  );
 ```
 
 ---

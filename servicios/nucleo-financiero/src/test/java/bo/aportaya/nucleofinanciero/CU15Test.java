@@ -13,8 +13,6 @@ import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
@@ -35,7 +33,7 @@ class CU15Test extends BaseDeBilletera {
     }
 
     private LocalDate hoy() {
-        return OffsetDateTime.now(ZoneOffset.UTC).toLocalDate();
+        return bo.aportaya.plataforma.dominio.Reloj.delSistema().hoy();
     }
 
     private record Caso(UUID usuario, UUID cuenta, ContextoSesion ctx) {}
@@ -167,20 +165,40 @@ class CU15Test extends BaseDeBilletera {
     }
 
     @Test
-    @DisplayName("compensacion: se fuerza el fallo de cada paso y el sistema queda cuadrado")
-    void compensa() {
-        // Sin cierre del dia no se emite, y no queda ningun rastro de un extracto a
-        // medias.
+    @DisplayName(
+            "Dado un período sin cierre diario · Cuando se emite el extracto · Entonces sale con el saldo que la persona ve en la app")
+    void sinCierreSaleIgual() {
+        // ADR-097: el cierre lo corre una persona. Exigirlo dejaba a todos sin extracto el dia que nadie lo corria.
         fixtura.tipoDeCambioDeHoy();
         UUID usuario = fixtura.usuario();
         UUID cuenta = fixtura.billetera(usuario, ESTANDAR, BigDecimal.ZERO);
         fixtura.acreditar(cuenta, new BigDecimal("100.00"));
         ContextoSesion ctx = contextoDe(usuario);
 
-        assertThatThrownBy(() -> transaccion.execute(
-                        t -> extractoCU.emitir(new EntradaExtracto(cuenta, hoy().minusDays(1), hoy(), false), ctx)))
+        SalidaExtracto salida = transaccion.execute(
+                t -> extractoCU.emitir(new EntradaExtracto(cuenta, hoy().minusDays(1), hoy(), false), ctx));
+
+        assertThat(salida.emitido()).isTrue();
+        assertThat(salida.saldoFinal()).isEqualByComparingTo(bob("100.00"));
+    }
+
+    @Test
+    @DisplayName("compensacion: se fuerza el fallo de cada paso y el sistema queda cuadrado")
+    void compensa() {
+        // El certificado si exige el cierre de su fecha: sin el no se emite, y no queda ninguno a medias.
+        fixtura.tipoDeCambioDeHoy();
+        UUID usuario = fixtura.usuario();
+        UUID cuenta = fixtura.billetera(usuario, ESTANDAR, BigDecimal.ZERO);
+        ContextoSesion ctx = contextoDe(usuario);
+
+        assertThatThrownBy(() -> transaccion.execute(t -> extractoCU.certificar(
+                        new EntradaCertificado(cuenta, hoy(), "TRAMITE_BANCARIO", "https://c/1.pdf"), ctx)))
                 .isInstanceOf(ErrorDeNegocio.class)
-                .hasMessageContaining("periodo esta incompleto");
+                .hasMessageContaining("No hay cierre");
+        assertThat(contar(
+                        "SELECT count(*)::int FROM nucleo_financiero.certificado_saldo WHERE cuenta_billetera_id = ?",
+                        cuenta))
+                .isZero();
     }
 
     @Test

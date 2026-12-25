@@ -96,6 +96,14 @@ COLUMNAS_AGREGADAS = {
     # cuenta y por el mismo pedido. NULL en las de antes, que vencen a los 15 minutos y ya no se devuelven a nadie.
     ("cotizacion_comision", "cotizada_por"),
     ("cotizacion_comision", "huella_pedido"),
+    # 2026-12-25 · ADR-097 (CU-15): quien pidio cada extracto, en que formato, la huella de su codigo de comprobacion y,
+    # si lo bajo un operador, el motivo. NULL en las filas de antes (sembradas); R-CTB-21
+    # los exige todos juntos.
+    ("estado_cuenta_billetera", "solicitado_por"),
+    ("estado_cuenta_billetera", "moneda"),
+    ("estado_cuenta_billetera", "formato"),
+    ("estado_cuenta_billetera", "huella_codigo"),
+    ("estado_cuenta_billetera", "motivo_tercero"),
     # 2026-12-12 · L10 (cuatro ojos visibles): quien rechaza una version de parametro, cuando y por que. NULL en las
     # filas de antes: no existia flujo de rechazo, ninguna quedo RECHAZADA.
     ("version_parametro", "rechazado_por"),
@@ -299,6 +307,11 @@ FRECUENCIA = ["CONTINUA", "DIARIA", "SEMANAL", "QUINCENAL", "MENSUAL",
 ESTADO_FISCAL = ["PENDIENTE", "VALIDADA", "RECHAZADA", "ANULADA", "EMITIDA_OFFLINE"]
 
 VALORES = {
+    # --- extracto de la billetera (CU-15, ADR-097) ---
+    ("estado_cuenta_billetera", "formato"): ["PDF", "CSV"],
+    ("estado_cuenta_billetera", "motivo_tercero"):
+        ["RECLAMO", "REQUERIMIENTO_AUTORIDAD", "PEDIDO_DEL_TITULAR", "CONTROL_INTERNO"],
+
     # --- severidades, niveles y prioridades ---
     ("activo_informacion", "criticidad"): SEVERIDAD,
     ("alerta_cumplimiento", "severidad"): SEVERIDAD,

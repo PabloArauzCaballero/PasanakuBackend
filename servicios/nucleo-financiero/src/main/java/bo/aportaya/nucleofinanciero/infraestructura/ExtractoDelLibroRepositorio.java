@@ -1,0 +1,142 @@
+package bo.aportaya.nucleofinanciero.infraestructura;
+
+import bo.aportaya.nucleofinanciero.dominio.Extracto.Asentado;
+import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.dominio.Dinero;
+import bo.aportaya.plataforma.dominio.Moneda;
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.OffsetDateTime;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import org.jooq.DSLContext;
+import org.springframework.stereotype.Component;
+
+/**
+ * Lo que el extracto lee del libro (CU-15). Se lee como sistema: quien llama ya comprobo que la cuenta es de quien pregunta, y
+ * el origen de una recarga vive en una tabla que la persona no ve entera.
+ */
+@Component
+public class ExtractoDelLibroRepositorio {
+
+    /** Una recarga que el proveedor de prueba dio por pagada: el QR guarda ese origen. */
+    private static final String ORIGEN_DE_PRUEBA = "PRUEBA";
+
+    /** Lo que tarda en correr el cierre: un movimiento de ese rato pudo entrar en la foto o quedar afuera. */
+    private static final int MINUTOS_DEL_CIERRE = 5;
+
+    public Dinero saldoAntesDe(DSLContext dsl, UUID cuentaId, OffsetDateTime inicio, Moneda moneda) {
+        return Datos.comoSistema(
+                dsl,
+                () -> Dinero.de(
+                        dsl.fetchOne(
+                                        """
+                                        SELECT COALESCE(SUM(CASE WHEN sentido = 'CREDITO' THEN monto ELSE -monto END), 0)
+                                          FROM nucleo_financiero.movimiento_billetera
+                                         WHERE cuenta_billetera_id = ? AND registrado_en < CAST(? AS timestamptz)
+                                        """,
+                                        cuentaId,
+                                        inicio)
+                                .get(0, BigDecimal.class),
+                        moneda));
+    }
+
+    /** Los del periodo, del mas viejo al mas nuevo; {@code fin} no entra. */
+    public List<Asentado> entre(
+            DSLContext dsl, UUID cuentaId, OffsetDateTime inicio, OffsetDateTime fin, Moneda moneda, int tope) {
+        return Datos.comoSistema(dsl, () -> dsl.fetch(
+                        """
+                                SELECT m.transaccion_id, t.tipo, m.sentido, m.monto, m.glosa, m.registrado_en,
+                                       COALESCE(r.qr_origen = ?, FALSE) AS simulado
+                                  FROM nucleo_financiero.movimiento_billetera m
+                                  JOIN nucleo_financiero.transaccion_billetera t ON t.id = m.transaccion_id
+                                  LEFT JOIN nucleo_financiero.orden_recarga r
+                                    ON t.origen_tipo = 'ORDEN_RECARGA' AND r.id = t.origen_id
+                                 WHERE m.cuenta_billetera_id = ? AND m.registrado_en >= CAST(? AS timestamptz)
+                                   AND m.registrado_en < CAST(? AS timestamptz)
+                                 ORDER BY m.registrado_en, t.secuencia, m.orden, m.id
+                                 LIMIT ?
+                                """,
+                        ORIGEN_DE_PRUEBA,
+                        cuentaId,
+                        inicio,
+                        fin,
+                        tope)
+                .map(f -> new Asentado(
+                        f.get("transaccion_id", UUID.class),
+                        f.get("tipo", String.class),
+                        "CREDITO".equals(f.get("sentido", String.class)),
+                        Dinero.de(f.get("monto", BigDecimal.class), moneda),
+                        f.get("glosa", String.class),
+                        f.get("simulado", Boolean.class),
+                        f.get("registrado_en", OffsetDateTime.class))));
+    }
+
+    /** La cuenta como la ve la app: lo guardado en su fila, no lo que da sumar el libro. */
+    public Cuenta cuenta(DSLContext dsl, UUID cuentaId, Moneda moneda) {
+        return Datos.comoSistema(dsl, () -> dsl.fetchOne(
+                        """
+                                SELECT numero_cuenta, saldo_disponible, saldo_retenido
+                                  FROM nucleo_financiero.cuenta_billetera WHERE id = ?
+                                """,
+                        cuentaId)
+                .map(f -> new Cuenta(
+                        f.get(0, String.class),
+                        Dinero.de(f.get(1, BigDecimal.class), moneda),
+                        Dinero.de(f.get(2, BigDecimal.class), moneda))));
+    }
+
+    /**
+     * Lo que dice el cierre sellado de ese dia, si contradice al libro. Sin cierre no hay contra que comparar.
+     *
+     * <p>El cierre guarda el saldo del momento en que corrio, que puede ser antes de medianoche o el dia siguiente: se
+     * compara contra el libro de ese momento, no contra el del fin del dia.
+     */
+    public Optional<Dinero> cierreQueContradice(DSLContext dsl, UUID cuentaId, LocalDate fecha, Moneda moneda) {
+        return Datos.comoSistema(dsl, () -> dsl.fetchOptional(
+                        """
+                                WITH cierre AS (
+                                    SELECT saldo_disponible + saldo_retenido AS total, cerrado_en
+                                      FROM nucleo_financiero.saldo_diario_billetera
+                                     WHERE cuenta_billetera_id = ? AND fecha = CAST(? AS date)
+                                ), libro AS (
+                                    SELECT m.registrado_en,
+                                           CASE WHEN m.sentido = 'CREDITO' THEN m.monto ELSE -m.monto END AS monto,
+                                           SUM(CASE WHEN m.sentido = 'CREDITO' THEN m.monto ELSE -m.monto END)
+                                               OVER (ORDER BY m.registrado_en, t.secuencia, m.orden, m.id) AS saldo
+                                      FROM nucleo_financiero.movimiento_billetera m
+                                      JOIN nucleo_financiero.transaccion_billetera t ON t.id = m.transaccion_id
+                                     WHERE m.cuenta_billetera_id = ?
+                                )
+                                SELECT c.total FROM cierre c
+                                 WHERE c.total <> COALESCE((
+                                           SELECT SUM(l.monto) FROM libro l
+                                            WHERE l.registrado_en < c.cerrado_en - make_interval(mins => ?)), 0)
+                                   AND NOT EXISTS (
+                                           SELECT 1 FROM libro l
+                                            WHERE l.saldo = c.total
+                                              AND l.registrado_en BETWEEN c.cerrado_en - make_interval(mins => ?)
+                                                                      AND c.cerrado_en + make_interval(mins => ?))
+                                """,
+                        cuentaId,
+                        fecha,
+                        cuentaId,
+                        MINUTOS_DEL_CIERRE,
+                        MINUTOS_DEL_CIERRE,
+                        MINUTOS_DEL_CIERRE)
+                .map(f -> Dinero.de(f.get(0, BigDecimal.class), moneda)));
+    }
+
+    public record Cuenta(String numero, Dinero disponible, Dinero retenido) {
+
+        public Dinero total() {
+            return disponible.mas(retenido);
+        }
+
+        /** Solo las cuatro ultimas: alcanza para que el dueño la reconozca y no para usarla. */
+        public String enmascarada() {
+            return "****" + numero.substring(Math.max(0, numero.length() - 4));
+        }
+    }
+}

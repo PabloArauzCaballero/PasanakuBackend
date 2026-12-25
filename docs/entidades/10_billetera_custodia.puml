@@ -509,6 +509,11 @@ package "Servicio al titular" {
     - totalDebitos: Decimal
     - saldoFinal: Decimal
     - cantidadMovimientos: Integer
+    - moneda: String
+    - formato: FormatoExtracto
+    - huellaCodigo: String
+    - solicitadoPor: UUID
+    - motivoTercero: MotivoLecturaAjena
     - urlArchivo: String
     - hashArchivo: String
     - emitidoEn: DateTime
@@ -1007,14 +1012,19 @@ entity "estado_cuenta_billetera" as extracto {
   * id : UUID <<PK>>
   --
   # cuenta_billetera_id : UUID <<FK, IDX>>
-  periodo_desde : DATE <<UQ+cuenta_billetera_id+periodo_hasta>>
+  # solicitado_por : UUID <<FK, NULL>>
+  periodo_desde : DATE
   periodo_hasta : DATE
+  moneda : CHAR(3) <<NULL>>
+  formato : VARCHAR(3) <<CK, NULL>>
+  huella_codigo : VARCHAR(64) <<UQ, NULL>>
+  motivo_tercero : VARCHAR(25) <<CK, NULL>>
   saldo_inicial : DECIMAL(16,2)
   total_creditos : DECIMAL(16,2)
   total_debitos : DECIMAL(16,2)
   saldo_final : DECIMAL(16,2)
   cantidad_movimientos : INTEGER
-  url_archivo : VARCHAR(255)
+  url_archivo : VARCHAR(255) <<NULL>>
   hash_archivo : VARCHAR(64)
   emitido_en : TIMESTAMPTZ
   entregado_en : TIMESTAMPTZ <<NULL>>
