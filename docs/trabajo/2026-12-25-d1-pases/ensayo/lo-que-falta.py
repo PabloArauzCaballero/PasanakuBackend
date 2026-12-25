@@ -6,11 +6,10 @@ FILAS = '''
 65 | E2 | R1 | 9 | Subir la app (`-h7`)
 205 | E2 | R1 | 9 | Subir la app (`-h4`)
 208 | E2, con E4 | R1 | 9 | Subir la app (`-h7`); los textos de E4, aprobados. E8 la repite con servicios reales
-181 | E1, E6, E2 | R1 y R4 | 5 y 6 en `dev`, y 9 | La app `-h4` de E2, y el visto escrito de #1151
+181 | E2; lo de E1 y E6, listo | R1 | 5 y 6 en `dev`, y 9 | Solo la app `-h4` de E2: espera el permiso del usuario
 120 | E7 | R4 | última | Escrita en dc28cc37d, sin subir: espera el permiso del usuario
 216 | E7 | R4 y R2 | última | Escrita en ff485599b, sin subir: espera el permiso del usuario
 218 | E7 | R4 | última | Escrita en 873594312, sin subir: espera el permiso del usuario
-58 | E10 | R4 ya dio conforme | 9 (4452dfc2a), copiado en f0d2fa3be, mismo cambio | Que E10 y R4 digan por escrito que la cierra
 209 | E10 y T1 | R4 | #1182, dentro de la 9 (4452dfc2a); el resto, última | Un segundo arreglo, de T1, después de #1182; y probarla con servicios reales (E8)
 38 | E5 | R5, R7 y R1 | última (d430fcbb1, contiene la 219); **frena** | Los tres vistos, y T2 en ejecución. La función completa va después de TEST
 238 | E15 | R7 y R1; E4 repite | última; **frena** | Los dos arreglos juntos (E15), los vistos, y el detalle para cerrar los días atrasados

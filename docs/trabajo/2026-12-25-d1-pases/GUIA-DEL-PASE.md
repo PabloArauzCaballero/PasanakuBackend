@@ -1252,7 +1252,7 @@ for i in $(seq 30); do V=$(gateway_ve "$(docker ps --format '{{.Names}}' | grep 
 
 Tiene que decir `SEGUIR`. Si a los cinco minutos dice `ESPERAR`, nombra a quién no encuentra: mirar ese servicio. El minuto del final es a propósito: si un servicio se reinició varias veces seguidas, el gateway puede contestar `503` unos 30 segundos más, ya con todo sano.
 
-**En cualquier comprobación de este paso, ante un `503`: esperar un minuto y repetirla una vez.** Si se repite, es una falla.
+**En cualquier comprobación de este paso, ante un `503`: esperar un minuto y repetirla una vez.** Si se repite, es una falla. Vale también antes y durante el pase, mientras corre el Kong anterior (R4).
 
 **Crear un grupo de prueba**, con una persona de prueba, antes de abrir. Si falla, los circuitos de `grupos` pueden haber quedado abiertos mientras arrancaban los demás (R4, #1165): cargar `GRUPOS_PRECALENTAMIENTO_HABILITADO=false`, redesplegar `grupos` y repetir.
 
