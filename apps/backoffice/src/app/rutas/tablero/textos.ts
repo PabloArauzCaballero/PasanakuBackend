@@ -74,6 +74,8 @@ export const textosTablero = {
       TODAVIA_NO: () => 'Se publica una semana después del cierre, y desde ahí no cambia.',
       FUERA_DE_PLAZO: () => 'No estaba listo cuando se publicó el mes. Lo publicado no cambia después.',
     },
+    verLista: (pantalla: string) => `Ver ${pantalla.charAt(0).toLowerCase()}${pantalla.slice(1)}`,
+    listasSinPeriodo: 'Las listas muestran todo lo registrado, no solo el período elegido.',
     datosDesde: (periodo: string) => `Hay datos desde ${periodo}`,
     haceUnAnio: (valor: string) => `Mismo mes del año pasado: ${valor}`,
     casos: (n: number) => (n === 1 ? 'Sobre 1 caso' : `Sobre ${n} casos`),

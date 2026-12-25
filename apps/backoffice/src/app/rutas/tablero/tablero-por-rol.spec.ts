@@ -2,6 +2,7 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http'
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing'
 import { ApplicationRef, provideZonelessChangeDetection } from '@angular/core'
 import { TestBed } from '@angular/core/testing'
+import { provideRouter } from '@angular/router'
 import { IndicadorFamiliaEnum, SalidaTableroDimensionEnum, type Indicador, type SalidaTablero, IndicadorMotivoOcultoEnum } from 'clientes/angular/auditoria'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { GATEWAY } from '../../nucleo/gateway'
@@ -43,6 +44,7 @@ describe('TableroPorRol · los cuatro estados y null no es cero', () => {
         provideHttpClient(withInterceptors([trazaInterceptor, erroresInterceptor])),
         provideHttpClientTesting(),
         { provide: GATEWAY, useValue: 'http://gw/api/v1' },
+        provideRouter([]),
       ],
     })
     http = TestBed.inject(HttpTestingController)

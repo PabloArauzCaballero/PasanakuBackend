@@ -1,11 +1,14 @@
-import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core'
+import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core'
+import { RouterLink } from '@angular/router'
 import { ChipEstado } from '@aportaya/ui/chip-estado/chip-estado'
 import { GraficoDeEvolucion } from '@aportaya/ui/grafico-de-evolucion/grafico-de-evolucion'
 import { Icono } from '@aportaya/ui/icono/icono'
 import { TarjetaKPI } from '@aportaya/ui/tarjeta-kpi/tarjeta-kpi'
 import { ICONO_DE_GRUPO } from './dominio/catalogo-de-tableros'
+import { Sesion } from '../../nucleo/sesion'
 import { seDibuja } from './dominio/evolucion'
 import type { Tarjeta } from './dominio/indicadores'
+import { listaDe } from './dominio/listas'
 import { textosTablero } from './textos'
 
 /**
@@ -16,7 +19,7 @@ import { textosTablero } from './textos'
 @Component({
   selector: 'ap-grupo-de-indicadores',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ChipEstado, GraficoDeEvolucion, Icono, TarjetaKPI],
+  imports: [ChipEstado, GraficoDeEvolucion, Icono, RouterLink, TarjetaKPI],
   template: `
     <section class="bloque" [attr.aria-label]="nombre()">
       <h2><ap-icono [nombre]="icono()" tamano="s5" />{{ nombre() }}</h2>
@@ -31,6 +34,7 @@ import { textosTablero } from './textos'
                 @if (k.evolucion?.haceUnAnio) { <p class="casos">{{ t.haceUnAnio(k.evolucion!.haceUnAnio!) }}</p> }
                 @if (k.evolucion?.desde) { <p class="casos">{{ t.datosDesde(k.evolucion!.desde!) }}</p> }
                 @if (seDibuja(k.evolucion)) { <ap-grafico-de-evolucion [etiqueta]="conMoneda(k)" [puntos]="k.evolucion!.puntos" /> }
+                @if (lista(k); as l) { <a class="lista" [routerLink]="l.ruta">{{ t.verLista(l.texto) }}</a> }
               }
               @case ('suprimido') {
                 <div class="sin-valor" role="group" [attr.aria-label]="conMoneda(k)">
@@ -61,6 +65,8 @@ import { textosTablero } from './textos'
     .sin-valor p, .casos { margin: 0; }
     .rotulo { display: flex; align-items: center; gap: var(--s1); color: var(--text-2); font-weight: 600; font-size: .9em; }
     .explicacion, .casos { color: var(--text-2); }
+    .lista { display: inline-flex; align-items: center; min-height: var(--area-tactil); color: var(--text); font-weight: 600; }
+    .lista:focus-visible { outline: var(--borde-foco) solid var(--g300); outline-offset: var(--borde-desfase); }
     ap-grafico-de-evolucion { margin-top: var(--s2); }
     .casos { margin-top: var(--s1); font-size: .85em; }
   `,
@@ -69,8 +75,14 @@ export class GrupoDeIndicadores {
   protected readonly t = textosTablero.porRol
   readonly nombre = input.required<string>()
   readonly tarjetas = input.required<readonly Tarjeta[]>()
+  private readonly sesion = inject(Sesion)
   protected readonly seDibuja = seDibuja
   protected readonly icono = computed(() => ICONO_DE_GRUPO[this.nombre()] ?? 'grafico')
+
+  /** Solo si esta sesión puede abrirla: ver el número no da permiso para ver el detalle. */
+  protected lista(k: Tarjeta) {
+    return listaDe(k.codigo, this.sesion)
+  }
 
   /** Dos monedas ocultas del mismo indicador serían dos tarjetas iguales. */
   protected conMoneda(k: Tarjeta): string {

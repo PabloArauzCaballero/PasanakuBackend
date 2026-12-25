@@ -87,7 +87,7 @@ export type TipoDeTablero = 'financiero' | 'comercial' | 'sistemas'
         @for (g of grupos(); track g.nombre) {
           <ap-grupo-de-indicadores [nombre]="g.nombre" [tarjetas]="g.tarjetas" />
         }
-        <p class="explicacion pie">{{ t.calculo }}</p>
+        <p class="explicacion pie">{{ t.calculo }} {{ t.listasSinPeriodo }}</p>
       </ap-estado-de-pantalla>
       @if (tipo() === 'sistemas') { <ap-tabla-endpoints-del-dia /> }
     </section>

@@ -114,6 +114,30 @@ test.describe('catálogo de datos', () => {
   })
 })
 
+test.describe('del número a su lista', () => {
+  const tarjeta = (page: Page) => page.locator('[data-indicador="SALDO_CARGADO"]').first()
+
+  test('con permiso, el enlace abre la lista real', async ({ page }) => {
+    await servir(page, '/indicadores', { cuerpo: FINANCIERO })
+    await iniciarSesionDePrueba(page, ['TABLERO_FINANCIERO_VER', 'ver:operacion', 'RECARGA_VER'])
+    await navegarSinRecargar(page, '/tablero/financiero')
+    const enlace = tarjeta(page).getByRole('link', { name: 'Ver recargas de saldo' })
+    await capturar(page, P, 'financiero-listas', 'movil', 'light')
+    await capturar(page, P, 'financiero-listas', 'escritorio', 'dark')
+    await enlace.focus()
+    await page.keyboard.press('Enter')
+    await expect(page).toHaveURL(/\/operacion\/recargas$/)
+  })
+
+  test('sin permiso no hay enlace, y escribir la dirección no abre la lista', async ({ page }) => {
+    await abrir(page, 'TABLERO_FINANCIERO_VER', '/tablero/financiero', { '/indicadores': { cuerpo: FINANCIERO } })
+    await expect(tarjeta(page).getByText('184.500,00').first()).toBeVisible()
+    await expect(page.locator('[data-indicador]').getByRole('link')).toHaveCount(0)
+    await navegarSinRecargar(page, '/operacion/recargas')
+    await expect(page).toHaveURL(/\/tablero$/)
+  })
+})
+
 test('acceso: la tarjeta del tablero financiero lleva a su ruta real (no a %2F)', async ({ page }) => {
   await abrir(page, 'TABLERO_FINANCIERO_VER', '/tablero', { '/indicadores': { cuerpo: FINANCIERO } })
   await page.locator('[data-tutorial-id="tablero-tablero/financiero"]').click()
