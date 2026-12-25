@@ -220,8 +220,8 @@ class CU25Test extends BaseDeGarantia {
                 "SELECT notificado_en, fecha_limite_subsanacion FROM garantia.registro_incumplimiento WHERE id = ?",
                 expediente.expedienteId());
         assertThat(fila.get("fecha_limite_subsanacion", java.time.OffsetDateTime.class))
-                .isEqualTo(fila.get("notificado_en", java.time.OffsetDateTime.class)
-                        .plus(PLAZO_DE_DESCARGO));
+                .isEqualTo(bo.aportaya.garantia.dominio.PlazoDelExpediente.limite(
+                        fila.get("notificado_en", java.time.OffsetDateTime.class), 5, SIN_FERIADOS));
     }
 
     @Test

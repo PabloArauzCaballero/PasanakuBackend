@@ -54,7 +54,17 @@ public class CU10RechazarRecarga {
                                 "nucleo_financiero.recarga_rechazada",
                                 "orden_recarga",
                                 ordenId,
-                                Map.of("cuentaBilleteraId", orden.cuentaId().toString()),
+                                Map.of(
+                                        "cuentaBilleteraId", orden.cuentaId().toString(),
+                                        // La billetera de un negocio no tiene persona: viaja vacio y no se avisa.
+                                        "usuarioId",
+                                                cuenta.usuarioId() == null
+                                                        ? ""
+                                                        : cuenta.usuarioId().toString(),
+                                        "monto", orden.bruto().toString(),
+                                        "moneda", orden.bruto().moneda().name(),
+                                        // A quien cerro su propia recarga no hace falta contarle que la cerro.
+                                        "cerradaPor", ctx.esSistema() ? "BANCO" : "TITULAR"),
                                 UUID.fromString(ctx.traza().id())));
             }
             return null;

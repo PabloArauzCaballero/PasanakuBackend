@@ -1,0 +1,42 @@
+{
+ "productor": "nucleo-financiero",
+ "consumidor": "aportes",
+ "version": 1,
+ "descripcion": "El debito de una cuota pagada con saldo ya ocurrio: recien ahi aportes la da por pagada. aportes registra el pago EN_PROCESO, lo pide con aportes.aporte_cobrado y espera este aviso o aporte_no_aplicado (pacto aportes-nucleo-financiero.json). Productor: ConsumoDeAportes, por su outbox y en la misma transaccion que el asiento. Consumidor: CU21ConfirmarAporte via ConsumidorDeAportesAplicadosKafka. Lo prueban CUPactoDelDebitoConAportesTest (productor) y ConsumidorDeAportesAplicadosKafkaTest (consumidor).",
+ "topico": "aportaya.nucleo_financiero.aporte_aplicado",
+ "tipo": "nucleo_financiero.aporte_aplicado",
+ "agregado": "obligacion_aporte",
+ "cabeceras": [
+  "event_id",
+  "correlation_id"
+ ],
+ "campos": {
+  "pagoId": "uuid",
+  "obligacionId": "uuid",
+  "grupoId": "uuid",
+  "transaccionId": "uuid de la transacción de billetera",
+  "asientoId": "uuid del asiento del mayor",
+  "monto": "cadena decimal con dos decimales",
+  "moneda": "ISO-4217",
+  "destino": "FONDO_GARANTIA | GRUPO; sin él (eventos anteriores) el consumidor entiende GRUPO"
+ },
+ "consumidorExige": [
+  "pagoId",
+  "obligacionId"
+ ],
+ "ejemplo": {
+  "pagoId": "e0000000-0000-4000-8000-000000000001",
+  "obligacionId": "e0000000-0000-4000-8000-000000000002",
+  "grupoId": "e0000000-0000-4000-8000-000000000003",
+  "transaccionId": "e0000000-0000-4000-8000-000000000004",
+  "asientoId": "e0000000-0000-4000-8000-000000000005",
+  "monto": "25.00",
+  "moneda": "BOB",
+  "destino": "GRUPO"
+ },
+ "garantias": [
+  "la entrega es al menos una vez: aportes acredita UNA vez por pago, aunque el aviso se repita",
+  "un pago al que nucleo le contesto que no (aporte_no_aplicado) no se debita nunca, aunque despues alcance el saldo o se desbloquee la cuenta",
+  "si falta la billetera del grupo no hay respuesta: el pedido se reintenta y termina en la cola muerta (docs/operacion/pago-en-proceso-trabado.md)"
+ ]
+}

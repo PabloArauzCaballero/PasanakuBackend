@@ -5,8 +5,10 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.nucleofinanciero.aplicacion.CU13RetenerSaldo.EntradaRetencion;
 import bo.aportaya.nucleofinanciero.infraestructura.RetencionRepositorio;
+import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
@@ -29,8 +31,10 @@ class CU148RetencionConSocioTest extends BaseDeSocios {
                 .fetchOne("SELECT socio_comercial_id FROM nucleo_financiero.retencion_saldo WHERE id = ?", retencion)
                 .get(0, UUID.class);
         assertThat(guardado).isEqualTo(socio);
-        var leida = transaccion.execute(
-                t -> new RetencionRepositorio().ver(dsl, retencion).orElseThrow());
+        var leida = transaccion.execute(t -> new Datos(dsl)
+                .conContexto(
+                        ComoElServicio.operador(contextoDe(persona)),
+                        d -> new RetencionRepositorio().ver(d, retencion).orElseThrow()));
         assertThat(leida.socioComercialId()).contains(socio);
         assertThat(saldoDelLibro(cuenta)).isEqualByComparingTo("180.00");
     }

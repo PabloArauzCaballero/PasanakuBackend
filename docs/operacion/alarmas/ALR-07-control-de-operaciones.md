@@ -1,7 +1,7 @@
 # ALR-07 · Control de operaciones incompleto
 
 Regla: `despliegue/alertas/reglas.yml` (`ALR-07`, severidad CRITICA). Responsable: rol `OFICIAL_CUMPLIMIENTO`.
-Escala a: `ADMIN_PLATAFORMA`. Evento de aviso: `OPERACION_CONTROL_INCOMPLETO`.
+Escala a: `COMPLIANCE_MANAGER` (es reservada: no sale de Cumplimiento). Evento de aviso: `OPERACION_CONTROL_INCOMPLETO`.
 
 **Reserva.** El aviso dice cuántas y por qué motivo, nunca de quién ni cuáles. El detalle se mira en cumplimiento, con su
 permiso. No se copia a un chat, un ticket ni un correo, y no se habla del tema con la persona.

@@ -52,10 +52,13 @@ final class AvisoDePeriodoRecaudado {
             // Un recargo o un concepto aparte no es parte del pozo: no completa ni descompleta el periodo.
             return true;
         }
-        dsl.execute(
-                "SELECT pg_advisory_xact_lock(hashtextextended(?, 0))",
-                "aportes.periodo_recaudado:" + obligacion.periodoId());
-        return completo(dsl, obligacion.periodoId());
+        return completoConCandado(dsl, obligacion.periodoId());
+    }
+
+    /** Toma el candado del periodo y mira si su recaudo esta completo. */
+    boolean completoConCandado(DSLContext dsl, UUID periodoId) {
+        dsl.execute("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))", "aportes.periodo_recaudado:" + periodoId);
+        return completo(dsl, periodoId);
     }
 
     /** Con el pago ya escrito: emite el aviso si este pago fue el que completo el periodo. */

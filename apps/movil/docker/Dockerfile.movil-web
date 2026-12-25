@@ -52,9 +52,19 @@ RUN flutter pub get --enforce-lockfile
 # quedaba en «AportaYa no puede arrancar». Por omisión, el origen de TEST.
 ARG ORIGEN=https://app.aportaya.161.97.85.216.sslip.io
 ARG HOSTS_PERMITIDOS=app.aportaya.161.97.85.216.sslip.io
+# «Simular» (acreditar saldo sin plata real) va APAGADO salvo que quien construye lo pida:
+# `--build-arg PAGOS_DE_PRUEBA=true`, solo para TEST (despliegue/TEST.md). Apagado, el texto y
+# la ruta no quedan en el paquete. Encendido contra un host de producción, la app no arranca
+# (`validarGateway`). Un valor que no sea `true` o `false` corta la construcción: `True` o `1`
+# se leerían como apagado y nadie se enteraría.
+ARG PAGOS_DE_PRUEBA=false
+RUN case "${PAGOS_DE_PRUEBA}" in true|false) ;; \
+      *) echo "PAGOS_DE_PRUEBA tiene que ser true o false, no '${PAGOS_DE_PRUEBA}'" >&2; exit 1 ;; esac
 RUN flutter build web --release \
       --dart-define=API=${ORIGEN}/api/v1 \
-      --dart-define=HOSTS_PERMITIDOS=${HOSTS_PERMITIDOS}
+      --dart-define=HOSTS_PERMITIDOS=${HOSTS_PERMITIDOS} \
+      --dart-define=PAGOS_DE_PRUEBA=${PAGOS_DE_PRUEBA} \
+    && bash docker/huella-web.sh build/web
 
 # ---------------------------------------------------------------- ejecucion ---
 FROM nginxinc/nginx-unprivileged:1.27-alpine AS ejecucion

@@ -39,7 +39,12 @@ class AlarmasContratoTest {
             List.of("sintomas", "diagnostico", "acciones seguras", "recuperacion", "validacion", "escalamiento");
     private static final Set<String> SEVERIDADES = Set.of("CRITICA", "ALTA", "NORMAL");
     private static final Set<String> TIPOS_ESPERADOS = Set.of(
-            "brecha_de_caja", "atraso_de_aportes", "cola_detenida", "conciliacion_vencida", "control_de_operaciones");
+            "brecha_de_caja",
+            "atraso_de_aportes",
+            "cola_detenida",
+            "conciliacion_vencida",
+            "correo_cerca_del_tope",
+            "control_de_operaciones");
     private static final Pattern ESCRITURA =
             Pattern.compile("(?i)\\b(insert|update|delete|drop|alter|truncate|create|grant|revoke|copy)\\b");
     private static final Pattern PARAMETRO = Pattern.compile("(?<![:\\w]):([a-z_]+)\\b");
@@ -65,7 +70,7 @@ class AlarmasContratoTest {
 
     @Test
     @DisplayName(
-            "estan las cinco alarmas: brecha de caja, atraso, cola detenida, conciliacion vencida y control de operaciones")
+            "estan todas: brecha de caja, atraso, cola detenida, conciliacion vencida, correo cerca del tope y las de Cumplimiento")
     void estanTodas() {
         assertThat(reglas().stream().map(r -> (String) r.get("nombre")).collect(Collectors.toSet()))
                 .isEqualTo(TIPOS_ESPERADOS);
@@ -175,6 +180,9 @@ class AlarmasContratoTest {
                 .filter(r -> "ALR-07".equals(r.get("id")))
                 .findFirst()
                 .orElseThrow();
+        assertThat(List.of(regla.get("responsable_rol"), regla.get("escalamiento_rol")))
+                .as("no sale de Cumplimiento")
+                .containsExactly("OFICIAL_CUMPLIMIENTO", "COMPLIANCE_MANAGER");
         String evidencia = String.valueOf(regla.get("evidencia"));
         assertThat(evidencia).doesNotContain("usuario_id", "monto", "left(", "formulario AS", "r.formulario");
         assertThat(evidencia.lines().filter(l -> l.startsWith("SELECT")))

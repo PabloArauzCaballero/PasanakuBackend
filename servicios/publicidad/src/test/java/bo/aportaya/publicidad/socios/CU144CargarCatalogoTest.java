@@ -23,7 +23,7 @@ import org.junit.jupiter.api.Test;
  */
 class CU144CargarCatalogoTest extends BaseDeSocios {
 
-    static final byte[] JPEG = {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF, (byte) 0xE0, 0, 0x10, 'J', 'F', 'I', 'F'};
+    static final byte[] JPEG = ImagenSinMetadatosTest.jpeg(false);
 
     static byte[] tresImagenes() {
         return zip(Map.of("a.jpg", JPEG, "b.jpg", JPEG, "c.png", png()));

@@ -1,13 +1,23 @@
-import { Routes } from '@angular/router'
+import { inject } from '@angular/core'
+import { type CanMatchFn, Router, Routes } from '@angular/router'
 import { aterrizaje, requierePermiso } from '../../nucleo/permisos'
+import { Sesion } from '../../nucleo/sesion'
+
+/** Alcanza con uno: los mismos permisos alternativos que acepta el servidor en esas operaciones. */
+const requiereAlguno =
+  (...permisos: string[]): CanMatchFn =>
+  () => {
+    const sesion = inject(Sesion)
+    return permisos.some((x) => sesion.puede(x)) || inject(Router).parseUrl('/tablero')
+  }
 
 /**
  * Las rutas del dominio publicidad. **Este archivo lo posee el carril B4** (CU-110–114);
  * el shell solo lo carga por `loadChildren` (`app.routes.ts`, sin tocar).
  *
  * Segregación de funciones en campañas (gate del carril, mismo patrón que
- * desembolsos/compras del resto del backoffice): `campanas` (gestión, crear) exige
- * `PUBLICIDAD_ANUNCIANTES`; `campanas/:campanaId/aprobacion` (aprobar/rechazar) exige
+ * desembolsos/compras del resto del backoffice): `campanas` (gestión, crear y seguir) la abren
+ * `PUBLICIDAD_ANUNCIANTES`, `PUBLICIDAD_ADMINISTRAR` y quien aprueba; `campanas/:campanaId/aprobacion` (aprobar/rechazar) exige
  * `PUBLICIDAD_APROBAR_CAMPANA`. El `canMatch` decide **antes** de montar el componente
  * — quien no tiene el permiso de aprobar nunca ve ni carga el panel de aprobación.
  */
@@ -16,13 +26,13 @@ export const rutasPublicidad: Routes = [
   { path: '', pathMatch: 'full', redirectTo: aterrizaje('publicidad', 'anunciantes') },
   {
     path: 'anunciantes',
-    canMatch: [requierePermiso('PUBLICIDAD_ANUNCIANTES')],
+    canMatch: [requiereAlguno('PUBLICIDAD_ANUNCIANTES', 'PUBLICIDAD_ADMINISTRAR')],
     loadComponent: () => import('./anunciantes/pantalla-de-anunciantes').then((m) => m.PantallaDeAnunciantes),
     title: 'Anunciantes · AportaYa',
   },
   {
     path: 'campanas',
-    canMatch: [requierePermiso('PUBLICIDAD_ANUNCIANTES')],
+    canMatch: [requiereAlguno('PUBLICIDAD_ANUNCIANTES', 'PUBLICIDAD_APROBAR_CAMPANA', 'PUBLICIDAD_ADMINISTRAR')],
     loadComponent: () => import('./campanas/pantalla-de-campanas').then((m) => m.PantallaDeCampanas),
     title: 'Campañas · AportaYa',
   },
@@ -47,7 +57,7 @@ export const rutasPublicidad: Routes = [
   },
   {
     path: 'desempeno',
-    canMatch: [requierePermiso('PUBLICIDAD_ANUNCIANTES')],
+    canMatch: [requiereAlguno('PUBLICIDAD_ANUNCIANTES', 'PUBLICIDAD_ADMINISTRAR')],
     loadComponent: () => import('./desempeno/pantalla-de-desempeno').then((m) => m.PantallaDeDesempeno),
     title: 'Desempeño publicitario · AportaYa',
   },
@@ -58,6 +68,19 @@ export const rutasPublicidad: Routes = [
     canMatch: [requierePermiso('PUBLICIDAD_ANUNCIANTES')],
     loadComponent: () => import('./socios/bandeja-de-socios').then((m) => m.BandejaDeSocios),
     title: 'Socios comerciales · AportaYa',
+  },
+  // E7 (CU-143, CU-175): van ANTES de `:socioId`, que si no se las lleva.
+  {
+    path: 'socios/nuevo',
+    canMatch: [requierePermiso('PUBLICIDAD_ANUNCIANTES')],
+    loadComponent: () => import('./socios/alta-de-socio').then((m) => m.AltaDeSocio),
+    title: 'Nuevo socio comercial · AportaYa',
+  },
+  {
+    path: 'socios/paquetes',
+    canMatch: [requierePermiso('PUBLICIDAD_ANUNCIANTES')],
+    loadComponent: () => import('./socios/pantalla-de-paquetes').then((m) => m.PantallaDePaquetes),
+    title: 'Paquetes de socios · AportaYa',
   },
   {
     path: 'socios/:socioId',

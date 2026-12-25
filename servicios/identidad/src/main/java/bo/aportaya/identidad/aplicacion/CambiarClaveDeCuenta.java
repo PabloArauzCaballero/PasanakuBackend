@@ -12,6 +12,7 @@ import java.time.ZoneOffset;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -49,6 +50,14 @@ public class CambiarClaveDeCuenta {
         this.politica = new PoliticaDeClave(largoMinimoDeClave, clavesQueNoSeRepiten);
     }
 
+    private RastroDeClaveOlvidada rastro;
+
+    /** El aviso a la persona por los canales que ya tenia (CU-09 §3). El operador tiene el suyo, en la bitacora. */
+    @Autowired
+    void conRastro(RastroDeClaveOlvidada rastroDeLaPersona) {
+        this.rastro = rastroDeLaPersona;
+    }
+
     public record Salida(int sesionesCerradas, boolean cierraLaSesionActual) {}
 
     @Transactional
@@ -80,6 +89,12 @@ public class CambiarClaveDeCuenta {
                         Map.of("sesionesCerradas", salida.sesionesCerradas()),
                         UUID.fromString(ctx.traza().id()),
                         ahora);
+            } else if (rastro != null) {
+                Datos.comoSistema(dsl, () -> {
+                    rastro.avisarCambioPropio(
+                            dsl, ctx.usuarioId(), UUID.fromString(ctx.traza().id()));
+                    return null;
+                });
             }
             return null;
         });

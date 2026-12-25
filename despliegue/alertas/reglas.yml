@@ -19,6 +19,8 @@ parametros:
   uif_dias: 35              # dias hacia atras que revisa el control de operaciones (sintetico)
   uif_pendiente_horas: 4    # horas que una operacion puede seguir sin medir: se mira el mismo dia (sintetico)
   uif_sin_recibir_minutos: 5 # minutos que una operacion confirmada puede tardar en llegar (orquestadora, 2026-12-25)
+  correo_tope: 500          # correos en 24 h: el mismo valor que NOTIFICACIONES_CORREO_TOPE_DIARIO
+  correo_aviso: 70          # por ciento del tope con que se avisa (orquestadora, 2026-12-25)
 
 reglas:
   - id: ALR-01
@@ -116,7 +118,7 @@ reglas:
       detalle solo se ve en cumplimiento, con su permiso.
     severidad: CRITICA
     responsable_rol: OFICIAL_CUMPLIMIENTO
-    escalamiento_rol: ADMIN_PLATAFORMA
+    escalamiento_rol: COMPLIANCE_MANAGER
     evento_notificable: OPERACION_CONTROL_INCOMPLETO
     runbook: docs/operacion/alarmas/ALR-07-control-de-operaciones.md
     detector: |
@@ -146,6 +148,29 @@ reglas:
       SELECT 'anteriores_informativo', (SELECT count(*) FROM cumplimiento.operacion_evaluada_uif
              WHERE estado IN ('PENDIENTE_TIPO_CAMBIO', 'PENDIENTE_UMBRAL')
                AND fecha_operacion < (SELECT min(vigente_desde) FROM catalogo.umbral_reporte_uif WHERE activo)), (SELECT min(vigente_desde) FROM catalogo.umbral_reporte_uif WHERE activo)
+
+  - id: ALR-05
+    nombre: correo_cerca_del_tope
+    descripcion: >-
+      En las ultimas 24 horas salieron mas del :correo_aviso por ciento de los :correo_tope correos que
+      admite la casilla. Al llenarse, los avisos obligatorios esperan; si Google corta, tampoco salen
+      los codigos de ingreso.
+    severidad: ALTA
+    responsable_rol: ADMIN_PLATAFORMA
+    escalamiento_rol: RESPONSABLE_SEGURIDAD
+    evento_notificable: OPERACION_CORREO_CERCA_DEL_TOPE
+    runbook: docs/operacion/alarmas/ALR-05-correo-cerca-del-tope.md
+    detector: |
+      SELECT CASE WHEN count(*) * 100 >= :correo_tope * :correo_aviso THEN count(*) ELSE 0 END
+        FROM notificaciones.envio_notificacion
+       WHERE canal = 'CORREO' AND enviado_en > now() - interval '24 hours'
+    evidencia: |
+      SELECT v.tipo AS aviso, count(*) AS correos
+        FROM notificaciones.envio_notificacion e
+        JOIN notificaciones.notificacion n ON n.id = e.notificacion_id
+        JOIN notificaciones.evento_notificable v ON v.id = n.evento_id
+       WHERE e.canal = 'CORREO' AND e.enviado_en > now() - interval '24 hours'
+       GROUP BY v.tipo ORDER BY count(*) DESC LIMIT 5
 
 # El outbox existe en cada esquema de servicio (ADR-027). Se arma una vez, por esquema, para que
 # un servicio nuevo no tenga que acordarse de entrar a la alarma: la lista sale del contrato de plataforma.

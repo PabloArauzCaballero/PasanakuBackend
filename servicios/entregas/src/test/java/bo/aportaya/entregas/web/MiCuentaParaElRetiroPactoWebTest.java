@@ -39,6 +39,7 @@ import org.springframework.test.web.servlet.MockMvc;
         types = {
             VerificacionDeCuentaDePrueba.class,
             CU18RegistrarCuentaDestino.class,
+            bo.aportaya.entregas.aplicacion.CuentaDestinoConfirmada.class,
             CU18VerificarPorOperador.class,
             TitularDeLaBilletera.class
         })

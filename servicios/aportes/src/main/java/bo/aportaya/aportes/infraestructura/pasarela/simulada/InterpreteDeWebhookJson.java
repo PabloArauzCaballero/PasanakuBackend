@@ -21,6 +21,9 @@ import org.springframework.stereotype.Component;
 @ConditionalOnProperty(name = "aportaya.aportes.pasarela.modo", havingValue = "simulada", matchIfMissing = true)
 public class InterpreteDeWebhookJson implements InterpreteDeWebhook {
 
+    /** El unico tipo de aviso con el que este contrato dice que la plata entro. */
+    static final String PAGO_ACREDITADO = "pago.acreditado";
+
     private final ObjectMapper json;
 
     public InterpreteDeWebhookJson(ObjectMapper json) {
@@ -41,6 +44,7 @@ public class InterpreteDeWebhookJson implements InterpreteDeWebhook {
         return new EventoDePago(
                 textoDe(nodo, "idEvento"),
                 textoDe(nodo, "evento"),
+                PAGO_ACREDITADO.equals(textoDe(nodo, "evento")),
                 textoDe(nodo, "referenciaProveedor"),
                 montoDe(nodo));
     }

@@ -1,13 +1,31 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "garantia.incumplimiento_declarado",
-  "description": "Carga de aportaya.garantia.incumplimiento_declarado. Extraido de: servicios/garantia/src/main/java/bo/aportaya/garantia/aplicacion/CU25DeclararIncumplimiento.java",
+  "description": "Carga de aportaya.garantia.incumplimiento_declarado. Escrito a mano: EventosDelExpediente arma mas de diez campos con Map.ofEntries, que el extractor no lee.",
   "type": "object",
   "properties": {
+    "accesoDesde": {
+      "type": "string"
+    },
+    "codigoExpediente": {
+      "type": "string"
+    },
+    "diasHabilesDeDescargo": {
+      "type": "string"
+    },
+    "expedienteId": {
+      "type": "string"
+    },
     "grupoId": {
       "type": "string"
     },
+    "moneda": {
+      "type": "string"
+    },
     "monto": {
+      "type": "string"
+    },
+    "motivoDelAviso": {
       "type": "string"
     },
     "puedeDescargarHasta": {
@@ -21,7 +39,11 @@
     }
   },
   "required": [
+    "codigoExpediente",
+    "diasHabilesDeDescargo",
+    "expedienteId",
     "grupoId",
+    "moneda",
     "monto",
     "puedeDescargarHasta",
     "reincidencia",

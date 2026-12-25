@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "AportaYa · cumplimiento",
-    "description": "# AportaYa · cumplimiento\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**37 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
+    "description": "# AportaYa · cumplimiento\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**38 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -971,6 +971,80 @@
           ]
         },
         "description": "## Si algun reclamo de la persona frena una sancion firme o una deuda ejecutable\n\nLa consulta que `garantia` (cobranza, restricciones) y `organizador` (sanciones) hacen ANTES de volver ejecutable una deuda o firme una sancion (debido proceso, regla 91.4). Devuelve el rastro entero —cada caso con su estado, resultado, fechas y el motivo por el que frena o no— y los dos indicadores agregados. No devuelve el texto del reclamo ni de la respuesta.\nQue ningun reclamo frene es condicion NECESARIA, no suficiente: la causal, la notificacion probada, el descargo y la apelacion siguen siendo del proceso que aplica el efecto.\nSe deriva del estado cada vez (no hay columna que quede vieja). Ante un caso que no se puede interpretar, FRENA (denegar por omision). Con `producto` solo cuentan los reclamos de ese producto. No lleva `Idempotency-Key`: solo lee.\nExige `RECLAMO_VER` (personal de reclamos, cumplimiento y administracion). Un participante o el token de otro servicio sin ese permiso reciben 403, exista o no la persona.\n\n| | |\n| --- | --- |\n| **Servicio** | `cumplimiento` |\n| **Operacion** | `consultarEfectoDeReclamos` |\n| **Ruta** | `GET /api/v1/reclamos/usuarios/{usuarioId}/efecto` |\n| **Permiso** | `RECLAMO_VER` |\n| **Respuestas** | `200`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 401, 403];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "consultarSiUnReclamoFrenaLaDeuda · Si algun reclamo de la persona frena restringirla por su deuda (servicio a servicio)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/reclamos/usuarios/:usuarioId/frena-deuda",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "reclamos",
+            "usuarios",
+            ":usuarioId",
+            "frena-deuda"
+          ],
+          "variable": [
+            {
+              "key": "usuarioId",
+              "value": "{{usuarioId}}",
+              "description": "Identificador; se encadena desde una peticion anterior."
+            }
+          ]
+        },
+        "description": "## Si algun reclamo de la persona frena restringirla por su deuda (servicio a servicio)\n\nLa consulta `garantia` ANTES de restringir a un deudor (debido proceso, regla 91.4). Contesta SOLO si o no: ni cuantos reclamos hay, ni cuales, ni por que. La regla es la de `/efecto` (`bloqueaDeudaEjecutable`). Ante un caso que no se puede interpretar, frena.\nPermiso propio `RECLAMO_FRENO_LEER`, que solo tiene la credencial de `garantia`: no abre `/efecto`, la bandeja ni la ficha. Cada consulta queda en el registro de acceso a datos. Una persona que no existe no se distingue de una sin reclamos.\n\n| | |\n| --- | --- |\n| **Servicio** | `cumplimiento` |\n| **Operacion** | `consultarSiUnReclamoFrenaLaDeuda` |\n| **Ruta** | `GET /api/v1/reclamos/usuarios/{usuarioId}/frena-deuda` |\n| **Permiso** | `RECLAMO_FRENO_LEER` |\n| **Respuestas** | `200`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
       },
       "response": [],
       "event": [
@@ -2940,10 +3014,10 @@
           ],
           "variable": []
         },
-        "description": "## [CONTRATO · SOLO SERVICIO] Coteja una empresa (y su representante) contra las listas vigentes\n\nNombres normalizados (sin acentos ni mayusculas) y NIT contra cada lista vigente. Idempotente por `Idempotency-Key` (R-UIF-14 UNIQUE): la repetida devuelve el mismo cribado sin volver a cotejar. Con representante legal (`representanteUsuarioId`) coteja tambien su nombre y documento en el mismo cribado y suma las coincidencias. Con coincidencias → COINCIDENCIA_POTENCIAL: esa fila ES el pendiente del oficial (no se levanta una alerta CU-44: brecha L3-A3, hoy no existe tal alerta); sin → SIN_COINCIDENCIA. Las listas sin respuesta → 503 con `Retry-After`, sin fila (falla cerrado). Los nombres viajan en el cuerpo (nunca en la URL, regla 90.2.2) y no se persisten.\n\n| | |\n| --- | --- |\n| **Servicio** | `cumplimiento` |\n| **Operacion** | `cribarContraparte` |\n| **Ruta** | `POST /api/v1/cribados` |\n| **Permiso** | `SERVICIO_PUBLICIDAD` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422`, `403`, `503`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU143-09` | Solo servicio |\n| `AP-CU143-08` | Dependencia no disponible |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## [CONTRATO · SOLO SERVICIO] Coteja una empresa (y su representante) contra las listas vigentes\n\nNombres normalizados (sin acentos ni mayusculas) y NIT contra cada lista vigente. Idempotente por `Idempotency-Key` (R-UIF-14 UNIQUE): la repetida devuelve el mismo cribado sin volver a cotejar. Con representante legal (`representanteUsuarioId`) coteja tambien su nombre y documento en el mismo cribado y suma las coincidencias. Con `beneficiario` coteja solo a esa persona. Con coincidencias → COINCIDENCIA_POTENCIAL: esa fila ES el pendiente del oficial (no se levanta una alerta CU-44: brecha L3-A3, hoy no existe tal alerta); sin → SIN_COINCIDENCIA. Las listas sin respuesta → 503 con `Retry-After`, sin fila (falla cerrado). Los nombres viajan en el cuerpo (nunca en la URL, regla 90.2.2) y no se persisten.\n\n| | |\n| --- | --- |\n| **Servicio** | `cumplimiento` |\n| **Operacion** | `cribarContraparte` |\n| **Ruta** | `POST /api/v1/cribados` |\n| **Permiso** | `SERVICIO_PUBLICIDAD` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422`, `403`, `503`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU143-09` | Solo servicio |\n| `AP-CU143-08` | Dependencia no disponible |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"tipoContraparte\": \"PERSONA_JURIDICA\",\n  \"referenciaId\": \"{{referenciaId}}\",\n  \"razonSocial\": \"razonSocial-de-prueba\",\n  \"nit\": \"11111\",\n  \"representanteUsuarioId\": \"{{representanteUsuarioId}}\",\n  \"representanteNombre\": \"representanteNombre-de-prueba\",\n  \"representanteDocumento\": \"1111\"\n}",
+          "raw": "{\n  \"tipoContraparte\": \"PERSONA_JURIDICA\",\n  \"referenciaId\": \"{{referenciaId}}\",\n  \"razonSocial\": \"razonSocial-de-prueba\",\n  \"nit\": \"11111\",\n  \"representanteUsuarioId\": \"{{representanteUsuarioId}}\",\n  \"representanteNombre\": \"representanteNombre-de-prueba\",\n  \"representanteDocumento\": \"1111\",\n  \"beneficiario\": \"beneficiario-de-prueba\"\n}",
           "options": {
             "raw": {
               "language": "json"

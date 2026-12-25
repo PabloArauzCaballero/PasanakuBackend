@@ -56,6 +56,13 @@ export const rutasCumplimiento: Routes = [
     title: 'Descargos por resolver · AportaYa',
   },
   {
+    // R-GAR-21 · antes que `:expedienteId`, que si no la tomaría como un identificador.
+    path: 'descargos/sin-aviso',
+    canMatch: [guardiaDe('descargos/sin-aviso')],
+    loadComponent: () => import('./descargos/expedientes-sin-aviso').then((m) => m.ExpedientesSinAviso),
+    title: 'Expedientes sin aviso · AportaYa',
+  },
+  {
     path: 'descargos/:expedienteId',
     canMatch: [guardiaDe('descargos')],
     loadComponent: () => import('./descargos/pantalla-de-descargo').then((m) => m.PantallaDeDescargo),
