@@ -1,0 +1,19 @@
+Salida literal de integrationTest (rol svc_nucleo_financiero salvo CU11Despacho, que corre como dueno). Datos sinteticos.
+
+E1 ASIENTO pago a negocio 150.00 [PASIVO debe=150.00 haber=0.00 BOB, PASIVO debe=0.00 haber=150.00 BOB]
+E1 ASIENTO retiro 300.00 [PASIVO debe=300.00 haber=0.00 BOB, ACTIVO debe=0.00 haber=300.00 BOB]
+E1 ASIENTO retiro con costo [PASIVO 100.00/0.00, ACTIVO 0.00/98.00, INGRESO 0.00/2.00]
+E1 CONTRA-ASIENTO pago a negocio 80.00 [PASIVO debe=80.00 haber=0.00 BOB, PASIVO debe=0.00 haber=80.00 BOB]
+E1 CONTRA-ASIENTO retiro 300.00 [ACTIVO debe=300.00 haber=0.00 BOB, PASIVO debe=0.00 haber=300.00 BOB]
+E1 CUADRE retiro+reversa por cuenta [0.00, 0.00]
+E1 IDEMPOTENCIA pago a negocio misma clave x2 -> tx true, total cobrado 20.00/0.00 con 2 claves de 10.00
+E1 IDEMPOTENCIA retiro transacciones=1 asientos=1 saldo=700.00/0.00
+
+Consulta del cuadre (retiro + reversa, por cuenta del mayor):
+  SELECT m.cuenta_id, SUM(m.debe) - SUM(m.haber) AS saldo
+    FROM nucleo_financiero.movimiento_contable m
+    JOIN nucleo_financiero.asiento_contable a ON a.id = m.asiento_id
+   WHERE a.origen_id = <transaccion del retiro> GROUP BY m.cuenta_id;
+
+Redondeo: ningun importe se divide. Entran con dos decimales y la comision la entrega tarifas con dos decimales; el negocio recibe
+importe - comision (100.00 = 97.50 + 2.50) y la custodia del retiro, importe - costo (100.00 = 98.00 + 2.00). No hay residuo.

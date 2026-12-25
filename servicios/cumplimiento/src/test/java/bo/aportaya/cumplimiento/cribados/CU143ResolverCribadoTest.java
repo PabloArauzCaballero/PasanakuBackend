@@ -167,7 +167,7 @@ class CU143ResolverCribadoTest extends BaseDeCribados {
                 ficha.cribadoId());
         assertThat(fila).isNotNull();
         assertThat(fila.get("actor_usuario_id", UUID.class)).isEqualTo(oficial);
-        assertThat(fila.get("actor_rol", String.class)).isEqualTo("OFICIAL_CUMPLIMIENTO");
+        assertThat(fila.get("actor_rol", String.class)).isEqualTo("BACKOFFICE");
         assertThat(fila.get("origen", String.class)).isEqualTo("PANEL_ADMIN");
         assertThat(fila.get("fundamento", String.class)).isEqualTo(marca);
         assertThat(fila.get("resultado", String.class)).isEqualTo("DESCARTADA");

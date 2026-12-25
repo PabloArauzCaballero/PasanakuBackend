@@ -17,8 +17,8 @@ class CU69LimiteDeParticipacionesTest extends BaseDeCU60 {
 
     private UUID participarEn(UUID usuario, String estadoDelGrupo, boolean organiza, String estado) {
         UUID grupo = fixtura.grupoConformado(4);
-        dsl.execute("UPDATE grupos.grupo SET estado = ? WHERE id = ?", estadoDelGrupo, grupo);
-        dsl.execute(
+        dslFixtura.execute("UPDATE grupos.grupo SET estado = ? WHERE id = ?", estadoDelGrupo, grupo);
+        dslFixtura.execute(
                 """
                 INSERT INTO grupos.participante
                   (id, grupo_id, usuario_id, estado, es_organizador, fecha_ingreso,
@@ -41,8 +41,12 @@ class CU69LimiteDeParticipacionesTest extends BaseDeCU60 {
         participarEn(persona, "EN_CURSO", false, "ACTIVO");
         var conTopeDeDos = new EmparejamientoRepositorio(2);
 
-        assertThat(conTopeDeDos.participacionesVivas(dsl, persona)).isEqualTo(2);
-        assertThatThrownBy(() -> conTopeDeDos.exigirLugarParaParticipar(dsl, persona, "tope"))
+        assertThat(BaseDeCU60.<Integer>comoSistema(d -> conTopeDeDos.participacionesVivas(d, persona)))
+                .isEqualTo(2);
+        assertThatThrownBy(() -> comoSistema(d -> {
+                    conTopeDeDos.exigirLugarParaParticipar(d, persona, "tope");
+                    return null;
+                }))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .satisfies(
                         e -> assertThat(((ErrorDeNegocio) e).codigo().valor()).isEqualTo("AP-CU69-15"));
@@ -59,7 +63,11 @@ class CU69LimiteDeParticipacionesTest extends BaseDeCU60 {
         participarEn(persona, "EN_CURSO", false, "ACTIVO");
         var conTopeDeDos = new EmparejamientoRepositorio(2);
 
-        assertThat(conTopeDeDos.participacionesVivas(dsl, persona)).isEqualTo(1);
-        conTopeDeDos.exigirLugarParaParticipar(dsl, persona, "tope");
+        assertThat(BaseDeCU60.<Integer>comoSistema(d -> conTopeDeDos.participacionesVivas(d, persona)))
+                .isEqualTo(1);
+        comoSistema(d -> {
+            conTopeDeDos.exigirLugarParaParticipar(d, persona, "tope");
+            return null;
+        });
     }
 }

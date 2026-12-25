@@ -10,6 +10,7 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.Reloj;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.UUID;
@@ -57,7 +58,7 @@ class CU27ConsultarRestriccionTest extends BaseDeGarantia {
                                 "Vencido y sin pago",
                                 null,
                                 null),
-                        gestor))
+                        ComoElServicio.operador(gestor)))
                 .expedienteId();
     }
 
@@ -184,7 +185,7 @@ class CU27ConsultarRestriccionTest extends BaseDeGarantia {
             return consulta.ejecutar(usuario, contextoDe(organizador), "10.0.0.8");
         });
 
-        assertThat(((Number) dsl.fetchValue(
+        assertThat(((Number) dslFixtura.fetchValue(
                                 "SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ? AND usuario_afectado_id = ?",
                                 organizador,
                                 usuario))
@@ -197,7 +198,7 @@ class CU27ConsultarRestriccionTest extends BaseDeGarantia {
                     return consulta.ejecutar(usuario, contextoDe(otro), null);
                 }))
                 .isInstanceOf(IllegalArgumentException.class);
-        assertThat(((Number) dsl.fetchValue(
+        assertThat(((Number) dslFixtura.fetchValue(
                                 "SELECT count(*) FROM comun.registro_acceso_datos WHERE usuario_consultor_id = ?",
                                 otro))
                         .longValue())

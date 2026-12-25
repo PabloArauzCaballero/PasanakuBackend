@@ -607,8 +607,11 @@ END $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
 
 REVOKE ALL ON FUNCTION aportes.fn_webhook_mantener_particiones(DATE, INT, INT, BOOLEAN) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION aportes.fn_webhook_mantener_particiones(DATE, INT, INT, BOOLEAN) TO svc_aportes;
-CREATE UNIQUE INDEX IF NOT EXISTS uq_cotizacion_idem
-  ON cotizacion_comision (referencia_id, clave_idempotencia);
+-- R-TAR-23 · la clave es de quien cotiza: otra cuenta con la misma referencia y la misma clave tiene SU cotizacion, no
+-- recibe la ajena ni la traba. El indice anterior no miraba la cuenta.
+DROP INDEX IF EXISTS tarifas.uq_cotizacion_idem;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_cotizacion_idem_por_cuenta
+  ON cotizacion_comision (cotizada_por, referencia_id, clave_idempotencia) NULLS NOT DISTINCT;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_token_verificacion_idem ON token_verificacion (
     COALESCE(usuario_id, '00000000-0000-0000-0000-000000000000'::uuid),
     clave_idempotencia);
@@ -783,6 +786,12 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_tx_compra_mercado_origen
 -- CORR-C H5 · una compra a un aliado (su retencion) se paga una sola vez.
 CREATE UNIQUE INDEX IF NOT EXISTS uq_tx_compra_aliado_origen
   ON transaccion_billetera (origen_id) WHERE tipo = 'COMPRA_A_ALIADO';
+-- Una entrega sale de la billetera del grupo una sola vez, llegue el aviso que llegue.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_tx_entrega_origen
+  ON transaccion_billetera (origen_id) WHERE tipo = 'ENTREGA_DE_FONDO';
+-- Y una cobertura sale del fondo hacia el grupo una sola vez.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_tx_cobertura_origen
+  ON transaccion_billetera (origen_id) WHERE tipo = 'COBERTURA_GARANTIA';
 
 -- R-BIL-25 · una custodia de inversion activa por moneda
 --
@@ -2256,10 +2265,21 @@ DECLARE
   -- factor, sus tokens y sus aceptaciones. Con `cond_escritura := cond` (regimen anterior) un participante podia
   -- `UPDATE verificacion_kyc SET estado='APROBADA'` sobre la suya y ponerse un rol: la escritura es del sistema y de los
   -- privilegiados, como la de `organizador`.
+  --
+  -- ADR-093 (inversiones): la persona LEE sus ordenes, posiciones, rescates, comprobantes, intereses y el
+  -- estado en el libro de cada movimiento (su reporte fiscal). Sin esto ninguna podia ver ni ordenar una inversion. No los escribe: fabricarse una posicion o darla por
+  -- liquidada es cosa del servicio como sistema, despues de validar la propiedad.
   lectura_por_titular TEXT[] := ARRAY['organizador','participante','movimiento_billetera','solicitud_ingreso',
                                       'snapshot_reputacion','registro_incumplimiento',
                                       'asignacion_rol','verificacion_kyc','reputacion_usuario','perfil_financiero',
-                                      'factor_mfa','token_verificacion','aceptacion_contrato'];
+                                      'factor_mfa','token_verificacion','aceptacion_contrato',
+                                      'orden_inversion','posicion_inversion','rescate_inversion',
+                                      'comprobante_inversion','distribucion_interes','instruccion_libro',
+                                      -- E3 (F3/F4): quien compra LEE sus compras y quien representa a un negocio LEE
+                                      -- su vinculo. Caian en «denegar por omision» tambien para el titular: con
+                                      -- svc_publicidad nadie podia comprar y el portal no veia ningun negocio. Escribir
+                                      -- sigue siendo del sistema, despues de que el caso de uso autorizo.
+                                      'compra_a_aliado','representante_socio_comercial'];
   cond TEXT;
   cond_escritura TEXT;
 BEGIN
@@ -2297,6 +2317,9 @@ BEGIN
            || 'SELECT 1 FROM identidad.alcance_invitacion a JOIN identidad.usuario u '
            || 'ON u.telefono_e164=a.telefono_destino WHERE a.token_id=token_verificacion.id '
            || 'AND u.id=fn_seg_usuario_actual()))';
+    ELSIF r.esq = 'publicidad' AND r.t = 'compra_a_aliado' THEN
+      -- El titular es quien compro, no la billetera: el duenio de una cuenta se resolveria leyendo nucleo_financiero.
+      cond := 'comprada_por = fn_seg_usuario_actual() OR fn_seg_rol_privilegiado() OR fn_seg_es_sistema()';
     ELSIF NOT (r.t = ANY (visibles_por_titular) OR r.t = ANY (lectura_por_titular)) THEN
       cond := 'fn_seg_rol_privilegiado() OR fn_seg_es_sistema()';  -- denegar por omisión
     ELSIF r.por_usuario THEN
@@ -2472,6 +2495,13 @@ BEGIN
       'USING (fn_seg_rol_privilegiado()) WITH CHECK (fn_seg_rol_privilegiado())',
       nombre, rel);
   END LOOP;
+  -- ADR-093 · el detector de operaciones inusuales corre como sistema (consumidor de Kafka) y LEE las reglas activas. Con
+  -- sólo la política reservada leía cero reglas: no levantaba ninguna alerta y daba el evento por procesado. Sólo SELECT:
+  -- crear o calibrar una regla sigue siendo de cumplimiento.
+  DROP POLICY IF EXISTS pol_regla_monitoreo_lft_sistema ON regla_monitoreo_lft;
+  CREATE POLICY pol_regla_monitoreo_lft_sistema ON regla_monitoreo_lft
+    FOR SELECT TO rol_aplicacion
+    USING (fn_seg_es_sistema());
   -- B-34 (EJEC10, 2026-12-02) · la regla 90.2.7 exige rastro de TODA lectura de
   -- datos financieros, también la de la propia persona (su cobro). Con sólo la
   -- política reservada, el rastro de una lectura propia no se podía escribir y la
@@ -2580,16 +2610,21 @@ ALTER TABLE incidente_seguridad
   );
 
 -- R-SEG-06 · no anonimizar antes de tiempo
+-- SECURITY DEFINER: la retención vive en `cumplimiento.expediente_cliente` y quien dispara el trigger es `svc_auditoria`, que no lee
+-- esa tabla por diseño (invariante 11). Sin esto toda supresión de datos fallaba con 42501 (ADR-093). Solo contesta si la
+-- retención legal sigue vigente: no devuelve la fila.
 CREATE OR REPLACE FUNCTION fn_seg_validar_anonimizacion() RETURNS trigger AS $$
 DECLARE v_retencion DATE;
 BEGIN
-  SELECT retencion_hasta INTO v_retencion
-    FROM expediente_cliente WHERE usuario_id = NEW.usuario_id;
-  IF NEW.estrategia = 'BORRADO_FISICO' AND v_retencion > current_date THEN
+  SELECT max(retencion_hasta) INTO v_retencion
+    FROM cumplimiento.expediente_cliente WHERE usuario_id = NEW.usuario_id;
+  -- Decia 'BORRADO_FISICO', un valor que la tabla no admite: la regla no frenaba nada. Si 'BORRADO_PARCIAL' tambien debe
+  -- frenarse es decision de cumplimiento (pendiente): borra solo lo que el catalogo de retencion ya libero.
+  IF NEW.estrategia = 'BORRADO_TOTAL' AND v_retencion > current_date THEN
     RAISE EXCEPTION 'R-SEG-06: retención legal vigente hasta %; use seudonimización', v_retencion;
   END IF;
   RETURN NEW;
-END $$ LANGUAGE plpgsql;
+END $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
 
 DROP TRIGGER IF EXISTS tg_anonimizacion_retencion ON proceso_anonimizacion;
 CREATE TRIGGER tg_anonimizacion_retencion
@@ -3820,6 +3855,19 @@ BEGIN
       ADD CONSTRAINT ck_abono_recuperacion_clave CHECK (clave_idempotencia IS NOT NULL) NOT VALID;
   END IF;
 END $$;
+
+-- R-GAR-19 · el reverso que llegó antes que su recargo. Solo lo escribe y lo lee el sistema (el consumidor de eventos): ni
+-- una persona ni el backoffice tienen nada que hacer acá. Append-only: ver scripts/modelo.py.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_reverso_sin_recargo_original
+  ON reverso_sin_recargo (transaccion_original_id);
+ALTER TABLE reverso_sin_recargo ENABLE ROW LEVEL SECURITY;
+ALTER TABLE reverso_sin_recargo FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS pol_reverso_sin_recargo_lectura ON reverso_sin_recargo;
+CREATE POLICY pol_reverso_sin_recargo_lectura ON reverso_sin_recargo
+  FOR SELECT TO rol_aplicacion USING (fn_seg_es_sistema());
+DROP POLICY IF EXISTS pol_reverso_sin_recargo_alta ON reverso_sin_recargo;
+CREATE POLICY pol_reverso_sin_recargo_alta ON reverso_sin_recargo
+  FOR INSERT TO rol_aplicacion WITH CHECK (fn_seg_es_sistema());
 
 -- R-GAR-16 · el descargo y su expediente (REV1-R3-03, regla 91.4). Las tres tablas hijas del expediente no tenían RLS:
 -- con svc_garantia y el contexto del imputado se podía `UPDATE descargo_participante SET estado = 'ACEPTADO'` (se

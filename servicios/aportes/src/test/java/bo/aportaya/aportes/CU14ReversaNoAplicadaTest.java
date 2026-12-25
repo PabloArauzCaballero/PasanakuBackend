@@ -205,7 +205,8 @@ class CU14ReversaNoAplicadaTest extends BaseDeReversaDeAporte {
     }
 
     private String valorNuevo(UUID original) {
-        return dsl.fetchOne(
+        return dslFixtura
+                .fetchOne(
                         """
                         SELECT valor_nuevo::text FROM comun.bitacora_evento
                          WHERE entidad = 'transaccion_reversada' AND entidad_id = ? AND accion = 'RECHAZO'
@@ -215,7 +216,8 @@ class CU14ReversaNoAplicadaTest extends BaseDeReversaDeAporte {
     }
 
     private String campo(UUID original, String nombre) {
-        return dsl.fetchOne(
+        return dslFixtura
+                .fetchOne(
                         """
                         SELECT valor_nuevo ->> ? FROM comun.bitacora_evento
                          WHERE entidad = 'transaccion_reversada' AND entidad_id = ? AND accion = 'RECHAZO'
