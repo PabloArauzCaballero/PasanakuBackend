@@ -62,6 +62,11 @@ public class CU102AltaDeTercero {
 
     @Transactional
     public AltaDeTercero darDeAlta(EntradaTercero entrada, ContextoSesion ctx) {
+        // AP-CU102-09 · R-CTB-04. «---» no identifica a nadie: sin esto recibiria la ficha del primero asi cargado.
+        if (entrada.numeroDocumento().chars().noneMatch(c -> Character.isLetterOrDigit(c) && c != '0')) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(102, 9), "Ese documento no tiene letras ni numeros que digan de quien es.");
+        }
         return datos.conContexto(ctx, dsl -> {
             var existente = compras.terceroPorDocumento(dsl, entrada.numeroDocumento());
             if (existente.isPresent()) {

@@ -40,6 +40,7 @@
 #   AP-CU102-06  IMPORTE_NO_ADMITIDO          · por ahora solo BOB, y hasta dos decimales
 #   AP-CU102-07  RECONFIRMACION_NO_ADMITIDA   · R-CTB-15: ya tiene autor, no existe, o esa persona ya aprobo o pago
 #   AP-CU102-08  ORDEN_REPETIDA               · ya hay una orden con ese numero
+#   AP-CU102-09  DOCUMENTO_SIN_IDENTIFICAR    · el documento no tiene letras ni numeros, o son todos ceros
 #
 # CU-103 · Registrar y pagar una factura de proveedor
 #   AP-CU103-01  PERIODO_CERRADO              · retirado: la factura de un mes cerrado se carga en el mes abierto
@@ -325,7 +326,8 @@ paths:
       summary: CU-102 · Da de alta un tercero comercial
       description: >-
         Exige CONTABILIDAD_ERP_COMPRAS. Reintentar con el mismo documento devuelve el
-        tercero que ya hay; con otro tipo devuelve AP-CU102-02.
+        tercero que ya hay; con otro tipo devuelve AP-CU102-02. Un documento sin letras ni numeros
+        devuelve AP-CU102-09.
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
       requestBody:

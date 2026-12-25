@@ -22353,7 +22353,7 @@
     "modulo": "erp",
     "cu": "CU-102",
     "proposito": "CU-102 · Da de alta un tercero comercial",
-    "explicacionNegocio": "Exige CONTABILIDAD_ERP_COMPRAS. Reintentar con el mismo documento devuelve el tercero que ya hay; con otro tipo devuelve AP-CU102-02.",
+    "explicacionNegocio": "Exige CONTABILIDAD_ERP_COMPRAS. Reintentar con el mismo documento devuelve el tercero que ya hay; con otro tipo devuelve AP-CU102-02. Un documento sin letras ni numeros devuelve AP-CU102-09.",
     "explicacionSistema": "Servicio `erp`; contrato `servicios/erp/src/main/resources/openapi/erp.yaml`, operación `darDeAltaTercero`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -22515,6 +22515,12 @@
         "codigo": "AP-CU102-08",
         "http": null,
         "condicion": "ORDEN_REPETIDA · ya hay una orden con ese numero",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-09",
+        "http": null,
+        "condicion": "DOCUMENTO_SIN_IDENTIFICAR · el documento no tiene letras ni numeros, o son todos ceros",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -22710,6 +22716,12 @@
         "codigo": "AP-CU102-08",
         "http": null,
         "condicion": "ORDEN_REPETIDA · ya hay una orden con ese numero",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-09",
+        "http": null,
+        "condicion": "DOCUMENTO_SIN_IDENTIFICAR · el documento no tiene letras ni numeros, o son todos ceros",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -24557,6 +24569,12 @@
         "http": null,
         "condicion": "ORDEN_REPETIDA · ya hay una orden con ese numero",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-09",
+        "http": null,
+        "condicion": "DOCUMENTO_SIN_IDENTIFICAR · el documento no tiene letras ni numeros, o son todos ceros",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -24678,6 +24696,12 @@
         "codigo": "AP-CU102-08",
         "http": null,
         "condicion": "ORDEN_REPETIDA · ya hay una orden con ese numero",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-09",
+        "http": null,
+        "condicion": "DOCUMENTO_SIN_IDENTIFICAR · el documento no tiene letras ni numeros, o son todos ceros",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -25041,6 +25065,12 @@
         "http": null,
         "condicion": "ORDEN_REPETIDA · ya hay una orden con ese numero",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-09",
+        "http": null,
+        "condicion": "DOCUMENTO_SIN_IDENTIFICAR · el documento no tiene letras ni numeros, o son todos ceros",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -25214,6 +25244,12 @@
         "codigo": "AP-CU102-08",
         "http": null,
         "condicion": "ORDEN_REPETIDA · ya hay una orden con ese numero",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-09",
+        "http": null,
+        "condicion": "DOCUMENTO_SIN_IDENTIFICAR · el documento no tiene letras ni numeros, o son todos ceros",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],

@@ -78,6 +78,7 @@ const CATALOGO: Readonly<Record<string, string>> = {
   'AP-CU102-01': 'A ese proveedor no se le puede comprar: está bloqueado, inactivo o es solo cliente.',
   'AP-CU102-02': 'Ese documento ya está registrado como cliente. Pedile a Contabilidad que lo revise.',
   'AP-CU102-08': 'Ya hay una orden de compra con ese número.',
+  'AP-CU102-09': 'Escribí el documento con sus letras y números: así no dice de quién es.',
   'AP-CU102-04': 'El filtro de la lista no es válido. Quitá el filtro y volvé a intentar.',
   'AP-CU102-05': 'La orden la aprueba otra persona que quien la creó. Si es una orden vieja, antes alguien la tiene que reconfirmar en «Por reconfirmar».',
   'AP-CU102-06': 'Por ahora las compras se cargan solo en bolivianos, con hasta dos decimales.',

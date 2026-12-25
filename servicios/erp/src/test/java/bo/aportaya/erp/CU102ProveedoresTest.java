@@ -33,6 +33,16 @@ class CU102ProveedoresTest extends BaseDeErp {
         return transaccion.execute(t -> terceroCU.darDeAlta(entrada, compras).id());
     }
 
+    private String enLaBase(String documento) {
+        return rechazaLaBase(
+                """
+                INSERT INTO erp.tercero_comercial (tipo, razon_social, numero_documento, estado, creado_por)
+                VALUES ('PROVEEDOR', 'Sin documento', ?, 'ACTIVO', ?)
+                """,
+                documento,
+                compras.usuarioId());
+    }
+
     private Pagina<Proveedor, OffsetDateTime> buscar(String texto, Pagina<Proveedor, OffsetDateTime> anterior) {
         var filtro = new Filtro<>(
                 List.<String>of(),
@@ -90,6 +100,19 @@ class CU102ProveedoresTest extends BaseDeErp {
         assertThat(pagina.items().get(0).documentoFinal()).isEmpty();
         assertThat(buscar("%" + marca, null).items()).isEmpty();
         assertThat(buscar("\\" + marca, null).items()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("rechaza por R-CTB-04 un documento sin letras ni numeros, en el servicio y en la base: AP-CU102-09")
+    void documentoVacio() {
+        for (String documento : List.of("---", "...", "000", "0-0")) {
+            assertThatThrownBy(() -> alta("PROVEEDOR", "Sin documento " + marca, documento))
+                    .isInstanceOf(ErrorDeNegocio.class)
+                    .satisfies(e ->
+                            assertThat(((ErrorDeNegocio) e).codigo().valor()).isEqualTo("AP-CU102-09"));
+            assertThat(enLaBase(documento)).contains("lleva letras o números");
+        }
+        assertThat(alta("PROVEEDOR", "Con documento " + marca, "0-" + marca)).isNotNull();
     }
 
     @Test

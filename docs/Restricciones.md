@@ -4980,6 +4980,9 @@ BEGIN
       RAISE EXCEPTION 'R-CTB-04: uq_factura_proveedor_numero, ese proveedor ya tiene una factura con ese número'
         USING ERRCODE = 'unique_violation';
     END IF;
+  ELSIF coalesce(erp.fn_ctb_normalizar(NEW.numero_documento), '') IN ('', '0') THEN
+    -- Sin letras ni números no identifica a nadie, y todos los así escritos pasarían por el mismo tercero.
+    RAISE EXCEPTION 'R-CTB-04: el documento del tercero lleva letras o números' USING ERRCODE = 'check_violation';
   ELSIF EXISTS (SELECT 1 FROM tercero_comercial t
                  WHERE t.id <> NEW.id
                    AND erp.fn_ctb_normalizar(t.numero_documento) = erp.fn_ctb_normalizar(NEW.numero_documento)) THEN
