@@ -1,0 +1,7 @@
+$ ./gradlew :servicios:identidad:integrationTest --tests *CU136GobernarCuentasDeServicioTest --tests *CU09RechazosTest   # operador() forzado a +59175000003 la primera vez
+CU136GobernarCuentasDeServicioTest > Rechaza un vencimiento pasado o mas alla del tope, y la falta de step-up, sin escribir nada FAILED
+    ]; ERROR: duplicate key value violates unique constraint "uq_usuario_telefono_e164"
+        org.postgresql.util.PSQLException: ERROR: duplicate key value violates unique constraint "uq_usuario_telefono_e164"
+16 tests completed, 1 failed
+> Task :servicios:identidad:integrationTest FAILED
+BUILD FAILED in 17s

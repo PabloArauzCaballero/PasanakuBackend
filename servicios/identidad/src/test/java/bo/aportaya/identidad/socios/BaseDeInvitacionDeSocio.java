@@ -32,7 +32,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.UUID;
-import java.util.concurrent.ThreadLocalRandom;
 import javax.sql.DataSource;
 import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
@@ -163,7 +162,7 @@ abstract class BaseDeInvitacionDeSocio extends LecturasDeSocio {
     /** Un participante con correo (o sin correo si {@code correo} es null) y su credencial de CU-01. */
     protected static UUID usuario(String correoDeLaPersona) {
         UUID id = UUID.randomUUID();
-        String telefono = "+5917" + ThreadLocalRandom.current().nextInt(1_000_000, 10_000_000);
+        String telefono = bo.aportaya.identidad.TelefonosDePrueba.unico();
         dsl.execute(
                 """
                 INSERT INTO identidad.usuario

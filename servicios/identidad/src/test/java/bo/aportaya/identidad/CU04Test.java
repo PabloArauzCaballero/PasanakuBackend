@@ -8,7 +8,6 @@ import bo.aportaya.identidad.dominio.ResultadoDeAutenticacion;
 import java.time.Duration;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.concurrent.ThreadLocalRandom;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -24,7 +23,7 @@ class CU04Test extends BaseDeCU04 {
     @DisplayName(
             "Dado un participante con MFA activo · Cuando inicia sesión desde un teléfono nuevo · Entonces obtiene su sesión sin que se le pida código · Y queda registrado el dispositivo con es_confiable = false")
     void criterio1() {
-        String telefono = "+59171" + ThreadLocalRandom.current().nextInt(100_000, 1_000_000);
+        String telefono = TelefonosDePrueba.unico();
         UUID usuario = participanteConCredencial(telefono);
         fixtura.factor(usuario, "TOTP", true, true);
 
@@ -42,7 +41,7 @@ class CU04Test extends BaseDeCU04 {
     @DisplayName(
             "Dado una cuenta pendiente de aprobacion manual · Cuando inicia sesion con credenciales correctas · Entonces inicia sesion y su estado sigue pendiente")
     void cuentaPendientePuedeIniciarSesionSinAutoaprobarse() {
-        String telefono = "+59173" + ThreadLocalRandom.current().nextInt(100_000, 1_000_000);
+        String telefono = TelefonosDePrueba.unico();
         UUID usuario = participanteConCredencial(telefono);
         dsl.execute(
                 "UPDATE identidad.usuario SET estado = 'PENDIENTE_VERIFICACION', nivel_kyc = 'NINGUNO' WHERE id = ?",
@@ -63,7 +62,7 @@ class CU04Test extends BaseDeCU04 {
     @DisplayName(
             "Dado un participante activo sin factor · Cuando inicia sesion desde un teléfono nuevo · Entonces obtiene su sesión sin que se le pida código")
     void cuentaActivaSinFactorEntraEnTelefonoNuevo() {
-        String telefono = "+59174" + ThreadLocalRandom.current().nextInt(100_000, 1_000_000);
+        String telefono = TelefonosDePrueba.unico();
         UUID usuario = participanteConCredencial(telefono);
 
         ResultadoDeAutenticacion resultado = autenticar(entrada(telefono, "clave-correcta", "huella-activa-nueva"));
