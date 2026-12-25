@@ -18,6 +18,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -87,7 +88,10 @@ public class CU106DescargarEstadoFinanciero {
                         r.path("concepto").asText(),
                         new BigDecimal(r.path("monto").asText())));
             }
-            return DocumentoDeEstadoFinanciero.canonico(nodo.path("tipo").asText(), renglones);
+            return DocumentoDeEstadoFinanciero.canonico(
+                    nodo.path("tipo").asText(),
+                    Optional.ofNullable(nodo.get("situacion")).map(JsonNode::asText),
+                    renglones);
         } catch (IOException | NumberFormatException ilegible) {
             throw new ErrorDeNegocio(
                     CodigoError.de(106, 4), "El documento guardado no se puede reconstruir: no se entrega.");

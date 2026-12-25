@@ -2981,7 +2981,7 @@
             }
           ]
         },
-        "description": "## CU-106 · Genera el balance o el estado de resultados del mes\n\nExige CONTABILIDAD_ERP_REPORTES.\n\n| | |\n| --- | --- |\n| **Servicio** | `erp` |\n| **Operacion** | `generarEstadoFinanciero` |\n| **Ruta** | `POST /api/v1/erp/periodos/{periodoId}/estados-financieros` |\n| **Permiso** | `CONTABILIDAD_ERP_REPORTES` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## CU-106 · Genera el balance o el estado de resultados del mes\n\nExige CONTABILIDAD_ERP_REPORTES. Con el mes abierto sale provisorio; cerrado, el definitivo, que es uno solo. El provisorio no se toca ni impide el definitivo, y el documento sellado dice cual es.\n\n| | |\n| --- | --- |\n| **Servicio** | `erp` |\n| **Operacion** | `generarEstadoFinanciero` |\n| **Ruta** | `POST /api/v1/erp/periodos/{periodoId}/estados-financieros` |\n| **Permiso** | `CONTABILIDAD_ERP_REPORTES` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"tipo\": \"BALANCE_GENERAL\"\n}",

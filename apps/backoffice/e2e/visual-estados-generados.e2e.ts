@@ -3,6 +3,7 @@ import { iniciarSesionDePrueba, navegarSinRecargar } from './apoyo/sesion-e2e'
 
 /** CU-106 · los estados financieros generados, con los permisos de Auditoría, en 3 viewports × 2 temas y sus estados. Red simulada declarada (regla 80.3.10). */
 const VIEWPORTS = [{ nombre: 'movil', width: 390, height: 844 }, { nombre: 'tablet', width: 768, height: 1024 }, { nombre: 'escritorio', width: 1440, height: 900 }] as const
+const PERIODO = '2f1c0000-0000-4000-8000-000000000001'
 const estado = (n: number, extra: object = {}) => ({ estadoFinancieroId: `ef-${n}`, tipo: n % 2 ? 'BALANCE_GENERAL' : 'ESTADO_RESULTADOS', anio: 2026, mes: 12 - n, generadoEn: '2026-12-02T14:00:00Z', hashContenido: `${n}a1b2c3d`.repeat(8), provisorio: false, ...extra })
 
 for (const v of VIEWPORTS) {
@@ -37,6 +38,12 @@ for (const v of VIEWPORTS) {
       await expect(page.getByRole('button', { name: /Generar/ })).toHaveCount(0)
       expect(await page.locator('.desplazable').evaluate((m) => m.scrollWidth - m.clientWidth), 'las acciones no tapan columnas').toBeLessThanOrEqual(0)
       await mirar('datos')
+      await page.route('**/erp/periodos/vigente', (r) => r.fulfill({ json: { periodoId: PERIODO, anio: 2026, mes: 12, estado: 'ABIERTO', fechaInicio: '2026-12-01', fechaFin: '2026-12-31' } }))
+      await page.route('**/erp/periodos/*/estados-financieros', (r) => r.fulfill({ status: 201, json: { ...estado(1, { provisorio: true }), cuadra: true } }))
+      await navegarSinRecargar(page, `/contabilidad/estados/${PERIODO}`)
+      await page.getByRole('button', { name: 'Generar el estado financiero' }).first().click()
+      await expect(page.locator('ap-seccion-de-expediente').getByText('Provisorio', { exact: true })).toBeVisible()
+      await mirar('generado')
       await abrir('vacio')
       await expect(page.getByText('Todavía no se generó ninguno')).toBeVisible()
       await mirar('vacio')

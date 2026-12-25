@@ -4279,7 +4279,7 @@ ALTER TABLE ejecucion_tarea
 | R-CTB-05 | Quien carga o aprueba una factura de proveedor, o dio de alta al proveedor, no autoriza su pago; si no consta quién fue, no se paga | Control interno · segregación | [[CU-103 Registrar y pagar una factura de proveedor]] |
 | R-CTB-06 | Una cuenta por cobrar no se cobra por encima de su saldo | NIIF | [[CU-104 Cobrar una cuenta por cobrar]] |
 | R-CTB-07 | Una depreciación por activo y período | NIIF | [[CU-105 Depreciar un activo fijo]] |
-| R-CTB-08 | Un estado financiero por período y tipo | NIIF · Ley 393 | [[CU-106 Generar el estado financiero del período]] |
+| R-CTB-08 | Un solo estado financiero definitivo por período y tipo, posterior al cierre; antes, a lo sumo un provisorio | NIIF · Ley 393 | [[CU-106 Generar el estado financiero del período]] |
 | R-CTB-09 | El saldo de una cuenta contable se deriva del libro, no lo escribe la aplicación | NIIF · partida doble | [[CU-24 Registrar el asiento contable de una operación]] |
 | R-CTB-10 | Un movimiento contable es de la misma moneda que su cuenta, y la cuenta no cambia de moneda con movimientos | NIIF · partida doble | [[CU-24 Registrar el asiento contable de una operación]] |
 | R-CTB-11 | Un pago a proveedor por factura y clave de idempotencia: reintentar el mismo pago no lo duplica | Control interno · idempotencia de dinero (regla 91.1.4) | [[CU-103 Registrar y pagar una factura de proveedor]] |
@@ -4580,10 +4580,37 @@ ALTER TABLE activo_fijo
   ADD CONSTRAINT ck_activo_fijo_residual CHECK (
         valor_residual >= 0 AND valor_residual <= costo_adquisicion);
 
--- R-CTB-08 · un estado financiero por período y tipo
-ALTER TABLE estado_financiero_generado
-  ADD CONSTRAINT uq_estado_financiero_periodo_tipo
-    UNIQUE (periodo_contable_id, tipo);
+-- R-CTB-08 · un solo estado financiero definitivo por período y tipo; antes del cierre, a lo sumo un provisorio
+--
+-- La situación va adentro de lo sellado (`datos`), así que el documento descargado también la dice. Los guardados antes de
+-- esta regla no la traen y no se tocan (R-AUD-01): cuentan según si se generaron antes o después del cierre.
+ALTER TABLE estado_financiero_generado DROP CONSTRAINT IF EXISTS uq_estado_financiero_periodo_tipo;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_estado_financiero_periodo_tipo_situacion
+  ON estado_financiero_generado (periodo_contable_id, tipo, (datos ->> 'situacion'));
+
+CREATE OR REPLACE FUNCTION fn_ctb_situacion_del_estado() RETURNS trigger AS $$
+DECLARE v_situacion TEXT;
+BEGIN
+  SELECT CASE WHEN estado = 'CERRADO' THEN 'DEFINITIVO' ELSE 'PROVISORIO' END INTO v_situacion
+    FROM periodo_contable WHERE id = NEW.periodo_contable_id FOR SHARE;
+  IF NEW.datos ->> 'situacion' IS DISTINCT FROM v_situacion THEN
+    RAISE EXCEPTION 'R-CTB-08: el estado del período % tiene que decir %', NEW.periodo_contable_id, v_situacion;
+  END IF;
+  IF EXISTS (
+      SELECT 1 FROM estado_financiero_generado g
+       WHERE g.periodo_contable_id = NEW.periodo_contable_id AND g.tipo = NEW.tipo AND g.datos ->> 'situacion' IS NULL
+         AND v_situacion = CASE WHEN EXISTS (
+               SELECT 1 FROM cierre_periodo_contable c
+                WHERE c.periodo_contable_id = g.periodo_contable_id AND c.cerrado_en <= g.generado_en)
+             THEN 'DEFINITIVO' ELSE 'PROVISORIO' END) THEN
+    RAISE EXCEPTION 'R-CTB-08: el período % ya tiene su % %', NEW.periodo_contable_id, NEW.tipo, v_situacion;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_estado_financiero_situacion
+  BEFORE INSERT ON estado_financiero_generado
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_situacion_del_estado();
 
 ALTER TABLE linea_plantilla_asiento
   ADD CONSTRAINT uq_linea_plantilla_orden UNIQUE (plantilla_id, orden);

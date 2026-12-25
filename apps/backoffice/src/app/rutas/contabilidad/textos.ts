@@ -179,8 +179,8 @@ export const textosContabilidad = {
     hashExplicacion: 'El hash viene del backend junto con el estado financiero. El cliente no lo recalcula: solo lo muestra y lo compara con el del documento descargado.',
     cuadra: 'El estado cuadra',
     noCuadra: 'El estado NO cuadra: hay un descuadre que resolver antes de usarlo.',
-    provisorio: 'Provisorio: el período todavía está abierto. No reemplaza al definitivo posterior al cierre.',
-    definitivo: 'Definitivo: el período está cerrado.',
+    provisorio: 'Provisorio: el período todavía está abierto. No reemplaza al definitivo, que se genera después del cierre.',
+    definitivo: 'Definitivo: el período está cerrado. Es uno solo por tipo.',
     hashDiscrepante: 'El documento descargado no corresponde al estado financiero generado: el hash del archivo no coincide con el que devolvió el backend. No se entrega el archivo.',
     tipos: { BALANCE_GENERAL: 'Balance general', ESTADO_RESULTADOS: 'Estado de resultados' } as const,
     generados: {

@@ -71,6 +71,8 @@ class CU106ListadoTest extends BaseDeErp {
                 auditor.usuarioId(),
                 cerradoAntes ? momento.minusDays(1) : momento.plusDays(1));
         dslFixtura.execute("ALTER TABLE erp.cierre_periodo_contable ENABLE TRIGGER USER");
+        // Como los guardados antes de sellar la situacion: no la traen y la dice la fecha del cierre.
+        dslFixtura.execute("ALTER TABLE erp.estado_financiero_generado DISABLE TRIGGER tg_estado_financiero_situacion");
         dslFixtura.execute(
                 """
                 INSERT INTO erp.estado_financiero_generado
@@ -81,6 +83,7 @@ class CU106ListadoTest extends BaseDeErp {
                 periodo,
                 momento,
                 auditor.usuarioId());
+        dslFixtura.execute("ALTER TABLE erp.estado_financiero_generado ENABLE TRIGGER tg_estado_financiero_situacion");
         return estado;
     }
 

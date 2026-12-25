@@ -31594,7 +31594,7 @@
     "queEs": "Una plantilla de asiento recurrente (alquiler, planilla mensual) para no recapturar el mismo asiento a mano cada mes.",
     "porQue": "sin plantilla, un asiento recurrente se recaptura manualmente cada mes — fuente típica de error de tipeo en montos que después no cuadran. Sin estado_financiero_generado, cada vez que alguien pide \"el balance de marzo\" hay que recalcularlo desde cero contra la tabla completa de movimientos, lo cual es lento y — peor — puede dar un resultado distinto si se corre dos veces sobre datos que cambiaron entre medio (algo que no debería poder pasar en un período cerrado, pero la fotografía lo hace verificable)."
    },
-   "notaDeSistema": "estado_financiero_generado es append-only, con hash_contenido para poder demostrar que el balance que se mostró en una auditoría es exactamente el que se generó ese día — mismo patrón que registro_sellado (módulo 09).",
+   "notaDeSistema": "estado_financiero_generado es append-only, con hash_contenido para poder demostrar que el balance que se mostró en una auditoría es exactamente el que se generó ese día — mismo patrón que registro_sellado (módulo 09). Lo guardado en datos dice su situación: PROVISORIO si el mes estaba abierto, DEFINITIVO si ya había cerrado. Hay a lo sumo uno de cada uno por período y tipo, y el provisorio no se toca ni ocupa el lugar del definitivo (R-CTB-08).",
    "reglas": [],
    "columnas": [
     {
@@ -33385,9 +33385,9 @@
     "queEs": "Una fotografía de balance general o estado de resultados de un período, ya calculada y guardada.",
     "porQue": "sin plantilla, un asiento recurrente se recaptura manualmente cada mes — fuente típica de error de tipeo en montos que después no cuadran. Sin estado_financiero_generado, cada vez que alguien pide \"el balance de marzo\" hay que recalcularlo desde cero contra la tabla completa de movimientos, lo cual es lento y — peor — puede dar un resultado distinto si se corre dos veces sobre datos que cambiaron entre medio (algo que no debería poder pasar en un período cerrado, pero la fotografía lo hace verificable)."
    },
-   "notaDeSistema": "estado_financiero_generado es append-only, con hash_contenido para poder demostrar que el balance que se mostró en una auditoría es exactamente el que se generó ese día — mismo patrón que registro_sellado (módulo 09).",
+   "notaDeSistema": "estado_financiero_generado es append-only, con hash_contenido para poder demostrar que el balance que se mostró en una auditoría es exactamente el que se generó ese día — mismo patrón que registro_sellado (módulo 09). Lo guardado en datos dice su situación: PROVISORIO si el mes estaba abierto, DEFINITIVO si ya había cerrado. Hay a lo sumo uno de cada uno por período y tipo, y el provisorio no se toca ni ocupa el lugar del definitivo (R-CTB-08).",
    "reglas": [
-    "uq_estado_financiero_periodo_tipo"
+    "uq_estado_financiero_periodo_tipo_situacion"
    ],
    "columnas": [
     {
@@ -33490,7 +33490,7 @@
     ],
     "entrantes": []
    },
-   "sistema": "Vive en el esquema erp; la escribe y la lee solo el servicio erp (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de identidad.usuario, periodo_contable. Reglas nombradas: uq_estado_financiero_periodo_tipo.",
+   "sistema": "Vive en el esquema erp; la escribe y la lee solo el servicio erp (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Es append-only: UPDATE y DELETE revocados al rol del servicio; se corrige con una fila nueva. Depende de identidad.usuario, periodo_contable. Reglas nombradas: uq_estado_financiero_periodo_tipo_situacion.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,
@@ -34198,7 +34198,7 @@
     "queEs": "Una plantilla de asiento recurrente (alquiler, planilla mensual) para no recapturar el mismo asiento a mano cada mes.",
     "porQue": "sin plantilla, un asiento recurrente se recaptura manualmente cada mes — fuente típica de error de tipeo en montos que después no cuadran. Sin estado_financiero_generado, cada vez que alguien pide \"el balance de marzo\" hay que recalcularlo desde cero contra la tabla completa de movimientos, lo cual es lento y — peor — puede dar un resultado distinto si se corre dos veces sobre datos que cambiaron entre medio (algo que no debería poder pasar en un período cerrado, pero la fotografía lo hace verificable)."
    },
-   "notaDeSistema": "estado_financiero_generado es append-only, con hash_contenido para poder demostrar que el balance que se mostró en una auditoría es exactamente el que se generó ese día — mismo patrón que registro_sellado (módulo 09).",
+   "notaDeSistema": "estado_financiero_generado es append-only, con hash_contenido para poder demostrar que el balance que se mostró en una auditoría es exactamente el que se generó ese día — mismo patrón que registro_sellado (módulo 09). Lo guardado en datos dice su situación: PROVISORIO si el mes estaba abierto, DEFINITIVO si ya había cerrado. Hay a lo sumo uno de cada uno por período y tipo, y el provisorio no se toca ni ocupa el lugar del definitivo (R-CTB-08).",
    "reglas": [
     "uq_linea_plantilla_orden"
    ],

@@ -4588,11 +4588,38 @@ ALTER TABLE activo_fijo
   ADD CONSTRAINT ck_activo_fijo_residual CHECK (
         valor_residual >= 0 AND valor_residual <= costo_adquisicion);
 
--- R-CTB-08 · un estado financiero por período y tipo
+-- R-CTB-08 · un solo estado financiero definitivo por período y tipo; antes del cierre, a lo sumo un provisorio
+--
+-- La situación va adentro de lo sellado (`datos`), así que el documento descargado también la dice. Los guardados antes de
+-- esta regla no la traen y no se tocan (R-AUD-01): cuentan según si se generaron antes o después del cierre.
 ALTER TABLE estado_financiero_generado DROP CONSTRAINT IF EXISTS uq_estado_financiero_periodo_tipo;
-ALTER TABLE estado_financiero_generado
-  ADD CONSTRAINT uq_estado_financiero_periodo_tipo
-    UNIQUE (periodo_contable_id, tipo);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_estado_financiero_periodo_tipo_situacion
+  ON estado_financiero_generado (periodo_contable_id, tipo, (datos ->> 'situacion'));
+
+CREATE OR REPLACE FUNCTION fn_ctb_situacion_del_estado() RETURNS trigger AS $$
+DECLARE v_situacion TEXT;
+BEGIN
+  SELECT CASE WHEN estado = 'CERRADO' THEN 'DEFINITIVO' ELSE 'PROVISORIO' END INTO v_situacion
+    FROM periodo_contable WHERE id = NEW.periodo_contable_id FOR SHARE;
+  IF NEW.datos ->> 'situacion' IS DISTINCT FROM v_situacion THEN
+    RAISE EXCEPTION 'R-CTB-08: el estado del período % tiene que decir %', NEW.periodo_contable_id, v_situacion;
+  END IF;
+  IF EXISTS (
+      SELECT 1 FROM estado_financiero_generado g
+       WHERE g.periodo_contable_id = NEW.periodo_contable_id AND g.tipo = NEW.tipo AND g.datos ->> 'situacion' IS NULL
+         AND v_situacion = CASE WHEN EXISTS (
+               SELECT 1 FROM cierre_periodo_contable c
+                WHERE c.periodo_contable_id = g.periodo_contable_id AND c.cerrado_en <= g.generado_en)
+             THEN 'DEFINITIVO' ELSE 'PROVISORIO' END) THEN
+    RAISE EXCEPTION 'R-CTB-08: el período % ya tiene su % %', NEW.periodo_contable_id, NEW.tipo, v_situacion;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_estado_financiero_situacion ON estado_financiero_generado;
+CREATE TRIGGER tg_estado_financiero_situacion
+  BEFORE INSERT ON estado_financiero_generado
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_situacion_del_estado();
 
 ALTER TABLE linea_plantilla_asiento DROP CONSTRAINT IF EXISTS uq_linea_plantilla_orden;
 ALTER TABLE linea_plantilla_asiento

@@ -5,6 +5,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * El texto sellado de un estado financiero y su huella (CU-106).
@@ -19,15 +20,29 @@ public final class DocumentoDeEstadoFinanciero {
 
     private DocumentoDeEstadoFinanciero() {}
 
+    /** Antes del cierre del mes es provisorio; el definitivo es posterior y uno solo (R-CTB-08). */
+    public enum Situacion {
+        PROVISORIO,
+        DEFINITIVO;
+
+        public static Situacion segun(boolean mesCerrado) {
+            return mesCerrado ? DEFINITIVO : PROVISORIO;
+        }
+    }
+
     /** Un renglon del estado: el concepto y su importe exacto. */
     public record Renglon(String concepto, BigDecimal monto) {}
 
     /**
      * El JSON del estado, en forma canonica: los renglones en el orden en que se calcularon y los
      * importes como cadena (un {@code double} daria otro hash en otra maquina).
+     *
+     * @param situacion vacia solo en los guardados antes de que se sellara: sin ella su hash sigue dando
      */
-    public static String canonico(String tipo, List<Renglon> renglones) {
-        var sb = new StringBuilder("{\"tipo\":\"").append(tipo).append("\",\"renglones\":[");
+    public static String canonico(String tipo, Optional<String> situacion, List<Renglon> renglones) {
+        var sb = new StringBuilder("{\"tipo\":\"").append(tipo).append("\",");
+        situacion.ifPresent(s -> sb.append("\"situacion\":\"").append(s).append("\","));
+        sb.append("\"renglones\":[");
         for (int i = 0; i < renglones.size(); i++) {
             var r = renglones.get(i);
             if (i > 0) {

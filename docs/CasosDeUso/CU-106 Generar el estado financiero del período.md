@@ -44,8 +44,9 @@ normas: [NIIF, Código de Comercio, Ley 393]
 
 | # | Situación | Resultado |
 | :-: | --- | --- |
-| 2a | El período todavía está `ABIERTO` | Se puede generar un estado financiero **provisorio**, marcado como tal en `datos`, pero no reemplaza el definitivo post-cierre |
-| — | Ya existe un estado financiero de ese tipo para ese período | `UQ(periodo_contable_id, tipo)`: no se regenera silenciosamente; una corrección explícita crea un registro nuevo con nota, nunca edita el existente (`R-AUD-01`) |
+| 2a | El período todavía está `ABIERTO` | Se puede generar un estado financiero **provisorio**, marcado `PROVISORIO` en `datos` y en el documento que se descarga. Tras el cierre se genera el `DEFINITIVO`; el provisorio queda como estaba |
+| — | Ya existe un estado financiero de ese tipo, período y situación | No se regenera ni se edita (`R-CTB-08`, `R-AUD-01`): hay un solo definitivo y a lo sumo un provisorio. Un error posterior al cierre se corrige con un asiento en un mes abierto |
+| 2b | El período cierra mientras se lee el libro | Se vuelve a leer y sale el definitivo: lo leído antes puede no ser lo del cierre |
 | 1a | La plantilla referencia una cuenta contable inactiva o `es_cuenta_de_movimiento = false` | El asiento recurrente se rechaza antes de crearse |
 | — | Se pide comparar dos estados financieros de períodos distintos | Se leen ambos snapshots ya guardados; no se recalculan |
 
@@ -64,6 +65,7 @@ export const EntradaCU106 = z.object({
 
 export const SalidaCU106 = z.object({
   estadoFinancieroId: z.string().uuid(),
+  provisorio: z.boolean(),
   hashContenido: z.string(),
   generadoEn: z.string().datetime(),
 }).strict()
@@ -81,7 +83,7 @@ export const ErroresCU106 = {
 
 | Error | Cuándo se devuelve |
 | --- | --- |
-| `YA_GENERADO_PARA_ESE_PERIODO` | Ya existe un `estado_financiero_generado` de ese `tipo` para ese período |
+| `YA_GENERADO_PARA_ESE_PERIODO` | Ya existe un `estado_financiero_generado` de ese `tipo` y esa situación para ese período |
 | `CUENTA_PLANTILLA_INVALIDA` | Una `linea_plantilla_asiento` apunta a una cuenta inactiva o sumarizadora |
 | `ESTADO_FINANCIERO_INEXISTENTE` | Se pide el documento de un estado financiero que no existe |
 | `INTEGRIDAD_DEL_DOCUMENTO` | Lo guardado ya no da el hash sellado al generarlo: el documento no se entrega |
@@ -137,6 +139,10 @@ dejan su fila en [[bitacora_evento]], en la misma transacción.
 Dado un período contable cerrado sin estado financiero previo
 Cuando Contabilidad solicita el BALANCE_GENERAL de ese período
 Entonces se crea estado_financiero_generado con su hash_contenido
+
+Dado un balance provisorio de un mes abierto
+Cuando el mes cierra y se lo vuelve a pedir
+Entonces se crea el definitivo, el provisorio queda intacto y cada documento dice cuál es
 
 Dado un estado financiero ya generado para un período y tipo
 Cuando se solicita generarlo de nuevo

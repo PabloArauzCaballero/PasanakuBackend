@@ -227,7 +227,9 @@ poder pasar en un período cerrado, pero la fotografía lo hace verificable).
 **A nivel de sistema**: `estado_financiero_generado` es append-only, con
 `hash_contenido` para poder demostrar que el balance que se mostró en una
 auditoría es exactamente el que se generó ese día — mismo patrón que
-`registro_sellado` (módulo 09).
+`registro_sellado` (módulo 09). Lo guardado en `datos` dice su situación: `PROVISORIO`
+si el mes estaba abierto, `DEFINITIVO` si ya había cerrado. Hay a lo sumo uno de cada uno
+por período y tipo, y el provisorio no se toca ni ocupa el lugar del definitivo (`R-CTB-08`).
 
 ## Qué decisiones de diseño se descartaron
 

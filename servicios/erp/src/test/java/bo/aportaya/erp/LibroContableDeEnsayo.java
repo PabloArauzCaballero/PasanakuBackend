@@ -17,7 +17,7 @@ import org.jooq.DSLContext;
  * lee el esquema ajeno (H4.S5.M1). Replica las sumas del productor (por moneda; saldo con el signo de la naturaleza);
  * lo que el productor real hace esta probado en {@code LibroDelPeriodoRepositorioTest} de nucleo-financiero.
  */
-final class LibroContableDeEnsayo implements LibroContable {
+class LibroContableDeEnsayo implements LibroContable {
 
     private final DSLContext dsl;
 

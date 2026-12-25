@@ -1,5 +1,6 @@
 package bo.aportaya.erp.infraestructura;
 
+import bo.aportaya.erp.dominio.DocumentoDeEstadoFinanciero.Situacion;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -185,13 +186,22 @@ public class PresupuestoRepositorio {
                         f.get("monto_ejecutado", BigDecimal.class)));
     }
 
-    public Optional<UUID> estadoDe(DSLContext dsl, UUID periodoId, String tipo) {
-        return dsl.select(DSL.field("id", UUID.class))
-                .from(DSL.table(DSL.name("erp", "estado_financiero_generado")))
-                .where(DSL.field("periodo_contable_id", UUID.class)
-                        .eq(periodoId)
-                        .and(DSL.field("tipo", String.class).eq(tipo)))
-                .fetchOptional(f -> f.get("id", UUID.class));
+    /** El ya generado de ese mes, tipo y situacion. Los de antes de sellar la situacion cuentan por la fecha del cierre. */
+    public Optional<UUID> estadoDe(DSLContext dsl, UUID periodoId, String tipo, Situacion situacion) {
+        return Optional.ofNullable(dsl.fetchOne(
+                        """
+                SELECT g.id FROM erp.estado_financiero_generado g
+                 WHERE g.periodo_contable_id = ? AND g.tipo = ?
+                   AND COALESCE(g.datos ->> 'situacion',
+                                CASE WHEN EXISTS (SELECT 1 FROM erp.cierre_periodo_contable c
+                                                   WHERE c.periodo_contable_id = g.periodo_contable_id
+                                                     AND c.cerrado_en <= g.generado_en)
+                                     THEN 'DEFINITIVO' ELSE 'PROVISORIO' END) = ?
+                """,
+                        periodoId,
+                        tipo,
+                        situacion.name()))
+                .map(f -> f.get("id", UUID.class));
     }
 
     public UUID guardarEstado(

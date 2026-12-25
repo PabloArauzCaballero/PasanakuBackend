@@ -81,7 +81,7 @@ class CU106DescargaTest extends BaseDeErp {
         assertThat(doc.hashContenido()).isEqualTo(generado.hashContenido());
         String texto = new String(doc.contenido(), StandardCharsets.UTF_8);
         assertThat(DocumentoDeEstadoFinanciero.sha256(texto)).isEqualTo(generado.hashContenido());
-        assertThat(texto).startsWith("{\"tipo\":\"BALANCE_GENERAL\",\"renglones\":[");
+        assertThat(texto).startsWith("{\"tipo\":\"BALANCE_GENERAL\",\"situacion\":\"DEFINITIVO\",\"renglones\":[");
     }
 
     @Test
@@ -99,7 +99,7 @@ class CU106DescargaTest extends BaseDeErp {
                 febrero,
                 ctx.usuarioId(),
                 DocumentoDeEstadoFinanciero.sha256("otro contenido"),
-                "{\"tipo\":\"BALANCE_GENERAL\",\"renglones\":[{\"concepto\":\"Caja\",\"monto\":\"10.00\"}]}");
+                "{\"tipo\":\"BALANCE_GENERAL\",\"situacion\":\"PROVISORIO\",\"renglones\":[{\"concepto\":\"Caja\",\"monto\":\"10.00\"}]}");
 
         assertThatThrownBy(() -> transaccion.execute(t -> descargaCU.descargar(id, ctx)))
                 .isInstanceOf(ErrorDeNegocio.class)

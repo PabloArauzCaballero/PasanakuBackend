@@ -82,7 +82,7 @@
 #   AP-CU105-04  FILTRO_DE_LISTADO_INVALIDO   · listado de activos: cursor a medias o estado desconocido
 #
 # CU-106 · Generar el estado financiero del periodo
-#   AP-CU106-01  YA_GENERADO_PARA_ESE_PERIODO · un estado por periodo y tipo (R-CTB-08)
+#   AP-CU106-01  YA_GENERADO_PARA_ESE_PERIODO · uno definitivo y uno provisorio por periodo y tipo (R-CTB-08)
 #   AP-CU106-02  CUENTA_PLANTILLA_INVALIDA    · la plantilla apunta a una sumarizadora
 #   AP-CU106-03  ESTADO_FINANCIERO_INEXISTENTE · ese estado financiero no existe
 #   AP-CU106-04  INTEGRIDAD_DEL_DOCUMENTO     · lo guardado ya no da el hash sellado: no se entrega
@@ -926,7 +926,9 @@ paths:
     post:
       operationId: generarEstadoFinanciero
       summary: CU-106 · Genera el balance o el estado de resultados del mes
-      description: Exige CONTABILIDAD_ERP_REPORTES.
+      description: >-
+        Exige CONTABILIDAD_ERP_REPORTES. Con el mes abierto sale provisorio; cerrado, el definitivo, que es uno solo. El
+        provisorio no se toca ni impide el definitivo, y el documento sellado dice cual es.
       parameters:
         - $ref: '#/components/parameters/PeriodoId'
         - $ref: '#/components/parameters/ClaveIdempotencia'
@@ -1722,10 +1724,11 @@ components:
     SalidaEstadoFinanciero:
       type: object
       additionalProperties: false
-      required: [estadoFinancieroId, tipo, cuadra, hashContenido, generadoEn]
+      required: [estadoFinancieroId, tipo, provisorio, cuadra, hashContenido, generadoEn]
       properties:
         estadoFinancieroId: { type: string, format: uuid }
         tipo: { type: string, enum: [BALANCE_GENERAL, ESTADO_RESULTADOS] }
+        provisorio: { type: boolean, description: Se genero antes del cierre del mes }
         cuadra: { type: boolean }
         hashContenido: { type: string }
         generadoEn: { type: string, format: date-time }

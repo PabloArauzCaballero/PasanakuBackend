@@ -26847,7 +26847,7 @@
     "modulo": "erp",
     "cu": "CU-106",
     "proposito": "CU-106 · Genera el balance o el estado de resultados del mes",
-    "explicacionNegocio": "Exige CONTABILIDAD_ERP_REPORTES.",
+    "explicacionNegocio": "Exige CONTABILIDAD_ERP_REPORTES. Con el mes abierto sale provisorio; cerrado, el definitivo, que es uno solo. El provisorio no se toca ni impide el definitivo, y el documento sellado dice cual es.",
     "explicacionSistema": "Servicio `erp`; contrato `servicios/erp/src/main/resources/openapi/erp.yaml`, operación `generarEstadoFinanciero`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -26902,6 +26902,13 @@
           "descripcion": "Campo tipo de la operación"
         },
         {
+          "nombre": "provisorio",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Se genero antes del cierre del mes"
+        },
+        {
           "nombre": "cuadra",
           "tipo": "boolean",
           "requerido": true,
@@ -26930,6 +26937,7 @@
     "payloadRespuesta": {
       "estadoFinancieroId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "tipo": "BALANCE_GENERAL",
+      "provisorio": true,
       "cuadra": true,
       "hashContenido": "Ejemplo de texto",
       "generadoEn": "2026-10-20T14:30:00Z"
@@ -26950,7 +26958,7 @@
       {
         "codigo": "AP-CU106-01",
         "http": null,
-        "condicion": "YA_GENERADO_PARA_ESE_PERIODO · un estado por periodo y tipo (R-CTB-08)",
+        "condicion": "YA_GENERADO_PARA_ESE_PERIODO · uno definitivo y uno provisorio por periodo y tipo (R-CTB-08)",
         "siguiente": "FIN"
       },
       {
@@ -26995,7 +27003,7 @@
       "nombre": "Cerrar el día, conciliar la custodia, cerrar el mes y emitir el estado financiero",
       "asignacion": "por-paso",
       "paso": "generar-estado",
-      "precondicion": "Sin estado previo del mismo período y tipo; nucleo-financiero entrega saldos en una sola moneda.",
+      "precondicion": "Sin estado previo del mismo período, tipo y situación (con el mes abierto es provisorio; cerrado, definitivo); nucleo-financiero entrega saldos en una sola moneda.",
       "exito": "descargar-estado"
     }
   },
@@ -27123,7 +27131,7 @@
       {
         "codigo": "AP-CU106-01",
         "http": null,
-        "condicion": "YA_GENERADO_PARA_ESE_PERIODO · un estado por periodo y tipo (R-CTB-08)",
+        "condicion": "YA_GENERADO_PARA_ESE_PERIODO · uno definitivo y uno provisorio por periodo y tipo (R-CTB-08)",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -27373,7 +27381,7 @@
       {
         "codigo": "AP-CU106-01",
         "http": null,
-        "condicion": "YA_GENERADO_PARA_ESE_PERIODO · un estado por periodo y tipo (R-CTB-08)",
+        "condicion": "YA_GENERADO_PARA_ESE_PERIODO · uno definitivo y uno provisorio por periodo y tipo (R-CTB-08)",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
