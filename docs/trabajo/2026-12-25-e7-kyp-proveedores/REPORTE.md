@@ -12,7 +12,7 @@
 | H1 | Catorce cortes del flujo original identificados y reproducidos | `recorrido/reproduccion_original.py` | PASS · `evidencia/01-reproduccion.txt` |
 | H2 | Esquema, reglas R-PUB-30 a R-PUB-34 y contratos; nadie pierde acceso al migrar | `aplicar.sql` + semillas ×2 sobre base vacía y sobre la de `dev` | PASS · `evidencia/03-pruebas-y-gates.txt` |
 | H3.S1 | Expediente: editar con versión, representante por correo, beneficiarios finales y su control en listas; quien carga no aprueba | recorrido real, pasos 1 a 6 | PASS · `evidencia/02-recorrido-nuevo.txt` |
-| H3.S2 | Paquetes exigidos en el servidor y en la base, también con dos altas a la vez | `*CU165*` y recorrido, paso 7 | PASS |
+| H3.S2 | Paquetes exigidos en el servidor y en la base, también con dos altas a la vez | `*CU175*` y recorrido, paso 7 | PASS |
 | H3.S3 | Invitación de un solo uso con segundo factor, reenvío, revocación inmediata, permisos por acción y sucursal | `*CU145*` y recorrido, pasos 8 a 13 | PASS |
 | H3.S4 | Suben documentos y se registra la cuenta bancaria | recorrido, pasos 2 y 5 | PASS |
 | H4.S1.M2–M4 | Paquetes en el backoffice, usuarios en el portal, capturas miradas y corregidas | E2E de `e2e/socios` y `e2e/capturas` | PASS |
@@ -46,7 +46,7 @@ Ninguna.
 | Ver o tocar otro negocio | `RolesDelSocio.exigir` contra el vínculo en cada pedido; 404 | recorrido 10 |
 | Escalar permisos o invitar a alguien que puede más | `ApoyoDeUsuariosDelSocio`, `AP-CU145-11` | `CU145PermisosDelUsuarioTest`, recorrido 10 |
 | Quien carga se aprueba a sí mismo | servicio y R-PUB-30 en la base | `CU143CargarExpedienteTest`, recorrido 6 |
-| Pasar el tope con dos altas a la vez | candado sobre la asignación, R-PUB-32 | `CU165PaquetesDeSocioTest` |
+| Pasar el tope con dos altas a la vez | candado sobre la asignación, R-PUB-32 | `CU175PaquetesDeSocioTest` |
 | Revocado con sesión viva | el permiso se lee de la base en cada pedido y se cierra la sesión | recorrido 12 |
 
 Riesgo residual: el control en listas compara nombre y número del documento. Un documento sin cinco dígitos seguidos se

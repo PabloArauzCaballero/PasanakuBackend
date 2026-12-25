@@ -228,8 +228,8 @@ class ExpedienteDeSocioWebTest {
             "designar representante: 200; sin KYC 409 AP-CU143-04; identidad caída 503 AP-CU143-08; desde el portal 403")
     void designar() throws Exception {
         UUID usuario = UUID.randomUUID();
-        String cuerpo = "{\"usuarioId\":\"" + usuario + "\"}";
-        when(cargar.designarRepresentante(eq(SOCIO), eq(usuario), isNull(), any()))
+        String cuerpo = "{\"usuarioId\":\"" + usuario + "\",\"version\":3}";
+        when(cargar.designarRepresentante(eq(SOCIO), eq(usuario), isNull(), eq(3), any()))
                 .thenReturn(vista())
                 .thenThrow(ErrorDeSocio.conflicto("AP-CU143-04", "sin kyc"))
                 .thenThrow(ErrorDeSocio.noDisponible("AP-CU143-08", "caido"));
@@ -280,7 +280,7 @@ class ExpedienteDeSocioWebTest {
     @Test
     @DisplayName("resolver: 200; quien abrió 403 AP-CU143-06; con faltantes 409 AP-CU143-05; decisión desconocida 400")
     void resolver() throws Exception {
-        when(cu143.resolver(eq(SOCIO), eq("APROBAR"), isNull(), any(), any()))
+        when(cu143.resolver(eq(SOCIO), eq("APROBAR"), isNull(), eq(3), any()))
                 .thenReturn(vista())
                 .thenThrow(ErrorDeSocio.rolInsuficiente("AP-CU143-06"))
                 .thenThrow(new ErrorDeSocio(
@@ -289,7 +289,7 @@ class ExpedienteDeSocioWebTest {
             var r = mvc.perform(post("/socios/expedientes/" + SOCIO + "/decision")
                     .header("Idempotency-Key", UUID.randomUUID())
                     .contentType(MediaType.APPLICATION_JSON)
-                    .content("{\"decision\":\"APROBAR\"}")
+                    .content("{\"version\":3,\"decision\":\"APROBAR\"}")
                     .with(Sesiones.como(OPERADOR, "PUBLICIDAD_ANUNCIANTES")));
             switch (i) {
                 case 0 -> r.andExpect(status().isOk());
@@ -304,7 +304,7 @@ class ExpedienteDeSocioWebTest {
         mvc.perform(post("/socios/expedientes/" + SOCIO + "/decision")
                         .header("Idempotency-Key", UUID.randomUUID())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"decision\":\"QUIZAS\"}")
+                        .content("{\"version\":3,\"decision\":\"QUIZAS\"}")
                         .with(Sesiones.como(OPERADOR, "PUBLICIDAD_ANUNCIANTES")))
                 .andExpect(status().isBadRequest());
     }

@@ -105,6 +105,7 @@ class SociosControllerWebTest {
                         java.util.UUID.fromString("00000000-0000-4000-8000-0000000000aa"),
                         java.util.UUID.fromString("aaaaaaaa-0000-4000-8000-000000000001"),
                         "ADMIN",
+                        java.util.Set.of(),
                         "ACTIVO"));
         mvc.perform(
                         get("/socios/interno/00000000-0000-4000-8000-0000000000aa/representantes/aaaaaaaa-0000-4000-8000-000000000001")

@@ -22,7 +22,7 @@ describe('SeccionDeRepresentante · CU-143', () => {
       boton(f.nativeElement, 'Designar representante')!.click()
       await esperar(f)
       const p = http.expectOne(`${EXP}/representante-legal`)
-      expect(p.request.body).toEqual({ correo: 'rep@ejemplo.invalid' })
+      expect(p.request.body).toEqual({ version: 3, correo: 'rep@ejemplo.invalid' })
       p.flush(errorApi(codigo), { status: estado, statusText: 'x' })
       await esperar(f)
       expect(f.nativeElement.querySelector('ap-campo')!.textContent).toContain(dice)
@@ -70,7 +70,7 @@ describe('SeccionDeBeneficiarios · CU-143', () => {
   })
 })
 
-describe('SeccionDePaquete · CU-165', () => {
+describe('SeccionDePaquete · CU-175', () => {
   it('sin aprobar no pide ni ofrece nada que habilitar', async () => {
     configurar(['PUBLICIDAD_ANUNCIANTES'])
     const f = await montarCon(SeccionDePaquete, { expediente: expediente() })
@@ -90,7 +90,7 @@ describe('SeccionDePaquete · CU-165', () => {
     await esperar(f)
     const p = http.expectOne(`${GW}/socios/${SOCIO}/paquete`)
     expect(p.request.body).toEqual({ paqueteId: 'p-1' })
-    p.flush(errorApi('AP-CU165-04'), { status: 409, statusText: 'x' })
+    p.flush(errorApi('AP-CU175-04'), { status: 409, statusText: 'x' })
     await esperar(f)
     expect(texto(f)).toContain('todavía no está aprobado')
   })
@@ -135,7 +135,7 @@ describe('SeccionDeAccesos · CU-145', () => {
   })
 })
 
-describe('PantallaDePaquetes · CU-165', () => {
+describe('PantallaDePaquetes · CU-175', () => {
   const URL = `${GW}/socios/paquetes`
   const montada = async () => {
     const http = configurar(['PUBLICIDAD_ANUNCIANTES'])
@@ -178,7 +178,7 @@ describe('PantallaDePaquetes · CU-165', () => {
     await esperar(f)
     const p = http.expectOne(`${URL}/p-1`)
     expect(p.request.body).toMatchObject({ version: 2, estado: 'ACTIVO', maxSucursales: 1 })
-    p.flush(errorApi('AP-CU165-02'), { status: 409, statusText: 'x' })
+    p.flush(errorApi('AP-CU175-02'), { status: 409, statusText: 'x' })
     await esperar(f)
     expect(texto(f)).toContain('Otra persona editó este paquete')
   })

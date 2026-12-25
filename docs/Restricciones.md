@@ -4913,6 +4913,16 @@ CREATE TRIGGER tg_compra_a_aliado_entrega_con_codigo
 
 -- R-PUB-30 · quien cargo no aprueba (E7, CU-143): R-PUB-12 solo miraba a quien ABRIO el expediente; quien subio los
 -- documentos o designo al representante podia aprobarlo. Y un beneficiario final con el cribado sin limpiar no deja aprobar.
+-- Migracion: lo cargado antes de E7 tambien cuenta. El documento ya decia quien lo subio.
+INSERT INTO publicidad.actuacion_expediente_kyb (socio_comercial_id, realizada_por, tipo, realizada_en)
+SELECT d.socio_comercial_id, d.subido_por, 'DOCUMENTO', min(d.creado_en)
+  FROM publicidad.documento_socio_comercial d
+ WHERE NOT EXISTS (SELECT 1 FROM publicidad.actuacion_expediente_kyb a
+                    WHERE a.socio_comercial_id = d.socio_comercial_id AND a.realizada_por = d.subido_por
+                      AND a.tipo = 'DOCUMENTO')
+ GROUP BY d.socio_comercial_id, d.subido_por
+ON CONFLICT DO NOTHING;
+
 CREATE OR REPLACE FUNCTION publicidad.fn_pub_expediente_carga_no_aprueba() RETURNS trigger AS $$
 BEGIN
   IF NEW.estado = 'APROBADO' AND OLD.estado IS DISTINCT FROM 'APROBADO' THEN
@@ -4989,6 +4999,8 @@ DECLARE
   v_paquete UUID;
   v publicidad.paquete_socio;
 BEGIN
+  -- Primero el negocio: si alguien le esta cambiando el paquete, se espera y se lee el nuevo, no ninguno.
+  PERFORM 1 FROM publicidad.socio_comercial WHERE id = p_socio FOR SHARE;
   SELECT a.paquete_socio_id INTO v_paquete FROM publicidad.paquete_asignado_socio a
    WHERE a.socio_comercial_id = p_socio AND a.vigente_hasta IS NULL FOR UPDATE;
   IF v_paquete IS NOT NULL THEN

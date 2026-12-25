@@ -71403,6 +71403,13 @@
       "nombre": "EntradaRepresentanteLegal",
       "campos": [
         {
+          "nombre": "version",
+          "tipo": "integer",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Mín: 0",
+          "descripcion": "La del expediente que se estaba mirando: si otra persona lo cambio, 409 AP-CU143-13"
+        },
+        {
           "nombre": "usuarioId",
           "tipo": "['string', 'null'] (uuid)",
           "requerido": false,
@@ -71633,6 +71640,7 @@
       ]
     },
     "payloadEjemplo": {
+      "version": 0,
       "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "correo": "valor"
     },
@@ -72114,10 +72122,7 @@
         },
         {
           "nombre": "version",
-          "tipo": [
-            "integer",
-            "null"
-          ],
+          "tipo": "integer",
           "requerido": false,
           "validacion": "Mín: 0",
           "descripcion": "La del expediente que se estaba mirando: si otra persona lo cambio, 409 AP-CU143-13"
@@ -72350,7 +72355,7 @@
     },
     "payloadEjemplo": {
       "decision": "APROBAR",
-      "version": "valor",
+      "version": 0,
       "motivo": "valor"
     },
     "payloadRespuesta": {
@@ -72821,13 +72826,13 @@
       {
         "codigo": "HTTP_409",
         "http": 409,
-        "condicion": "AP-CU165-03 CODIGO_REPETIDO",
+        "condicion": "AP-CU175-03 CODIGO_REPETIDO",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
         "codigo": "HTTP_422",
         "http": 422,
-        "condicion": "AP-CU165-06 NO_INCLUIDO · una categoria no existe",
+        "condicion": "AP-CU175-06 NO_INCLUIDO · una categoria no existe",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -73154,7 +73159,7 @@
       {
         "codigo": "HTTP_409",
         "http": 409,
-        "condicion": "AP-CU165-02 VERSION_DESACTUALIZADA",
+        "condicion": "AP-CU175-02 VERSION_DESACTUALIZADA",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -73469,7 +73474,7 @@
       {
         "codigo": "HTTP_409",
         "http": 409,
-        "condicion": "AP-CU165-01 PAQUETE_NO_DISPONIBLE · AP-CU165-04 SOCIO_NO_APROBADO",
+        "condicion": "AP-CU175-01 PAQUETE_NO_DISPONIBLE · AP-CU175-04 SOCIO_NO_APROBADO",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -79423,6 +79428,13 @@
           "descripcion": "El rol de 1.4.0. Para un usuario A_MEDIDA es el mas cercano por debajo de lo que puede; quien decide que mostrar tiene que leer `permisos`."
         },
         {
+          "nombre": "permisosDeDinero",
+          "tipo": "array",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Lo que puede con la billetera del negocio: BILLETERA_VER, BILLETERA_RETIRAR, CUENTA_BANCARIA_GESTIONAR. Manda sobre `rol`, que solo es ADMIN con los tres"
+        },
+        {
           "nombre": "estadoSocio",
           "tipo": "string",
           "requerido": true,
@@ -79439,6 +79451,9 @@
       "socioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "rol": "ADMIN",
+      "permisosDeDinero": [
+        {}
+      ],
       "estadoSocio": "POSTULADO"
     },
     "decisiones": [

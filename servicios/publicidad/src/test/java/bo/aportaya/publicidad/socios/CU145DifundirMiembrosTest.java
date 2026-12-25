@@ -83,7 +83,7 @@ class CU145DifundirMiembrosTest extends BaseDeSocios {
                 """,
                 paquete,
                 "SIN_CHAT_" + SECUENCIA.incrementAndGet());
-        cu165.habilitar(socio, paquete, "Prueba", UUID.randomUUID().toString(), sesionDe(usuario()));
+        cu175.habilitar(socio, paquete, "Prueba", UUID.randomUUID().toString(), sesionDe(usuario()));
         todos();
         assertThat(avisos(admin)).isEqualTo("ADMIN:true:1,VENTAS:true:2");
         assertThat(avisos(aMedida)).isEqualTo("VENTAS:true:1,ATENCION:true:2,VENTAS:true:3");

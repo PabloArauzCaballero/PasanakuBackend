@@ -15,7 +15,7 @@ import bo.aportaya.publicidad.socios.aplicacion.CU145UsuariosDelSocio;
 import bo.aportaya.publicidad.socios.aplicacion.CU146PerfilDelSocio;
 import bo.aportaya.publicidad.socios.aplicacion.CU147ProductosDelSocio;
 import bo.aportaya.publicidad.socios.aplicacion.CU150AnaliticaDelSocio;
-import bo.aportaya.publicidad.socios.aplicacion.CU165PaquetesDeSocio;
+import bo.aportaya.publicidad.socios.aplicacion.CU175PaquetesDeSocio;
 import bo.aportaya.publicidad.socios.aplicacion.CambiarAccesoDelUsuario;
 import bo.aportaya.publicidad.socios.aplicacion.CargarExpediente;
 import bo.aportaya.publicidad.socios.aplicacion.ConfiguracionDeSocios;
@@ -85,7 +85,7 @@ abstract class BaseDeSocios {
     CambiarAccesoDelUsuario cambios;
     CargarExpediente cargar;
     CribarExpediente cribar;
-    CU165PaquetesDeSocio cu165;
+    CU175PaquetesDeSocio cu175;
     CU146PerfilDelSocio cu146;
     CU147ProductosDelSocio cu147;
     CU150AnaliticaDelSocio cu150;
@@ -135,7 +135,7 @@ abstract class BaseDeSocios {
         cargar = new CargarExpediente(tx, expedientesRepo, cargaRepo, expedientes, accesos, config, Reloj.delSistema());
         cribar = new CribarExpediente(
                 tx, expedientesRepo, cargaRepo, expedientes, accesos, cumplimiento, Reloj.delSistema());
-        cu165 = new CU165PaquetesDeSocio(
+        cu175 = new CU175PaquetesDeSocio(
                 tx,
                 roles,
                 paquetesRepo,
@@ -243,7 +243,7 @@ abstract class BaseDeSocios {
     }
 
     ExpedientesDeSocio.Vista designar(UUID socio, UUID usuario, ContextoSesion ctx) {
-        return cargar.designarRepresentante(socio, usuario, null, ctx);
+        return cargar.designarRepresentante(socio, usuario, null, version(socio), ctx);
     }
 
     ExpedientesDeSocio.Vista cribar(UUID socio, String clave, ContextoSesion ctx) {
@@ -251,7 +251,7 @@ abstract class BaseDeSocios {
     }
 
     ExpedientesDeSocio.Vista resolver(UUID socio, String decision, String motivo, ContextoSesion ctx) {
-        return cu143.resolver(socio, decision, motivo, null, ctx);
+        return cu143.resolver(socio, decision, motivo, version(socio), ctx);
     }
 
     /** Un beneficiario final sintetico con el 100 %, declarado por ese operador. */
@@ -277,7 +277,7 @@ abstract class BaseDeSocios {
     }
 
     void habilitarGeneral(UUID socio) {
-        cu165.habilitar(socio, GENERAL, null, UUID.randomUUID().toString(), sesionDe(usuario()));
+        cu175.habilitar(socio, GENERAL, null, UUID.randomUUID().toString(), sesionDe(usuario()));
     }
 
     static boolean existe(UUID usuario) {

@@ -5,7 +5,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * Un paquete de productos: que puede vender y usar un negocio (E7, CU-165). Un tope nulo es «sin tope». No lleva precio:
+ * Un paquete de productos: que puede vender y usar un negocio (E7, CU-175). Un tope nulo es «sin tope». No lleva precio:
  * es una decision de negocio pendiente y no se inventa (regla 97.5.4).
  *
  * @param categorias codigos admitidos; vacio con {@code todasLasCategorias}

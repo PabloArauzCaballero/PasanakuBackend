@@ -2,13 +2,13 @@
 tags:
   - caso-uso
   - modulo/14-publicidad-campanas
-codigo: CU-165
+codigo: CU-175
 criticidad: alta
 actores: [Operaciones, Socio comercial]
 normas: [Regla 96.3 (precondición en la escritura), Regla 97.6 (sin tarifas inventadas)]
 ---
 
-# CU-165 — Definir paquetes y habilitárselos a un socio
+# CU-175 — Definir paquetes y habilitárselos a un socio
 
 > **Objetivo.** Que un negocio aprobado venda y use solo lo que se le habilitó —categorías, cantidad de
 > productos, sucursales y usuarios, chat, publicidad e importación— y que lo haga cumplir el servidor.
@@ -37,13 +37,13 @@ normas: [Regla 96.3 (precondición en la escritura), Regla 97.6 (sin tarifas inv
 
 | # | Situación | Resultado |
 | :-: | --- | --- |
-| 1a | Código ya usado por otro paquete | 409 `AP-CU165-03` |
-| 1b | Otra persona editó el paquete mientras tanto | 409 `AP-CU165-02` |
-| 1c | Una categoría no existe | 422 `AP-CU165-06` |
-| 2a | El paquete no existe o está retirado | 409 `AP-CU165-01` |
-| 2b | El negocio no está aprobado | 409 `AP-CU165-04` |
-| 4a | Ya usó todos los lugares | 409 `AP-CU165-05` con el máximo (usuarios: `AP-CU145-13`) |
-| 4b | El paquete no incluye esa capacidad o categoría | 409 `AP-CU165-06` |
+| 1a | Código ya usado por otro paquete | 409 `AP-CU175-03` |
+| 1b | Otra persona editó el paquete mientras tanto | 409 `AP-CU175-02` |
+| 1c | Una categoría no existe | 422 `AP-CU175-06` |
+| 2a | El paquete no existe o está retirado | 409 `AP-CU175-01` |
+| 2b | El negocio no está aprobado | 409 `AP-CU175-04` |
+| 4a | Ya usó todos los lugares | 409 `AP-CU175-05` con el máximo (usuarios: `AP-CU145-13`) |
+| 4b | El paquete no incluye esa capacidad o categoría | 409 `AP-CU175-06` |
 
 ## Postcondiciones
 
@@ -57,7 +57,7 @@ Publicidad 3.0.0: `listarPaquetesDeSocio`, `crearPaqueteDeSocio`, `editarPaquete
 usuario del negocio).
 
 ```ts
-export const EntradaCU165 = z.object({
+export const EntradaCU175 = z.object({
   codigo: z.string().regex(/^[A-Z][A-Z0-9_]{1,39}$/),
   nombre: z.string().min(2).max(60),
   descripcion: z.string().min(2).max(300),
@@ -71,13 +71,13 @@ export const EntradaCU165 = z.object({
   categorias: z.array(z.string()),
 }).strict()
 
-export const ErroresCU165 = {
-  PAQUETE_NO_DISPONIBLE: 'AP-CU165-01',
-  VERSION_DESACTUALIZADA: 'AP-CU165-02',
-  CODIGO_REPETIDO: 'AP-CU165-03',
-  SOCIO_NO_APROBADO: 'AP-CU165-04',
-  TOPE_ALCANZADO: 'AP-CU165-05',
-  NO_INCLUIDO: 'AP-CU165-06',
+export const ErroresCU175 = {
+  PAQUETE_NO_DISPONIBLE: 'AP-CU175-01',
+  VERSION_DESACTUALIZADA: 'AP-CU175-02',
+  CODIGO_REPETIDO: 'AP-CU175-03',
+  SOCIO_NO_APROBADO: 'AP-CU175-04',
+  TOPE_ALCANZADO: 'AP-CU175-05',
+  NO_INCLUIDO: 'AP-CU175-06',
 } as const
 ```
 
@@ -97,7 +97,7 @@ export const ErroresCU165 = {
 | Átomo | `PaqueteDeSocio` | Topes, capacidades y categorías |
 | Molécula | `PaquetesDeSocioRepositorio` | Paquetes y asignaciones, con la versión en la escritura |
 | Molécula | `LimitesDelPaquete` | `exigirCupo`, `exigirIncluido`, `exigirCategoria` para cualquier caso de uso |
-| Organismo | `CU165PaquetesDeSocio` | Crear, editar, habilitar y mostrar lo usado |
+| Organismo | `CU175PaquetesDeSocio` | Crear, editar, habilitar y mostrar lo usado |
 | Página | Backoffice «Paquetes» y paso «Paquete» del alta | Definirlos y habilitarlos |
 
 ## Eventos, trabajos y permisos
@@ -125,7 +125,7 @@ export const ErroresCU165 = {
 ```gherkin
 Dado un negocio con su expediente sin aprobar
 Cuando el operador intenta habilitarle un paquete
-Entonces recibe 409 AP-CU165-04
+Entonces recibe 409 AP-CU175-04
 
 Dado un negocio con un solo lugar libre para productos
 Cuando dos personas cargan uno cada una al mismo tiempo

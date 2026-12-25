@@ -155,4 +155,4 @@ Entonces quedan en ese orden, y una lista que ya no coincide recibe 409 AP-CU147
 ## Ver también
 
 [[CU-144 Cargar el catálogo de un socio]] · [[CU-146 Editar el perfil del socio]] ·
-[[CU-165 Definir paquetes y habilitárselos a un socio]]
+[[CU-175 Definir paquetes y habilitárselos a un socio]]

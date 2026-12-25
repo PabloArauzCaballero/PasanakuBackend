@@ -185,11 +185,11 @@ class CU168SucursalesTest extends BaseDeSocios {
                 """,
                 socio, // el mismo id sirve: es otra tabla
                 "UNA_" + SECUENCIA.incrementAndGet());
-        cu165.habilitar(socio, socio, "Prueba", clave(), sesionDe(usuario()));
+        cu175.habilitar(socio, socio, "Prueba", clave(), sesionDe(usuario()));
         cu168.crear(socio, datos("Centro", PARTIDO), clave(), portal(admin));
         assertThatThrownBy(() -> cu168.crear(socio, datos("Norte", PARTIDO), clave(), portal(admin)))
                 .isInstanceOfSatisfying(
-                        ErrorDeSocio.class, e -> assertThat(e.codigo()).isEqualTo("AP-CU165-05"));
+                        ErrorDeSocio.class, e -> assertThat(e.codigo()).isEqualTo("AP-CU175-05"));
         assertThatThrownBy(() -> sucursal(socio)).hasMessageContaining("R-PUB-32");
     }
 

@@ -18,6 +18,8 @@ public enum PermisoDelSocio {
     VENTAS_ENTREGAR(VENTAS_VER),
     BILLETERA_VER(null),
     BILLETERA_RETIRAR(BILLETERA_VER),
+    /** Cambiar a que cuenta va el dinero: aparte de retirar, para que nadie de uno creyendo que da el otro. */
+    CUENTA_BANCARIA_GESTIONAR(BILLETERA_VER),
     RESENAS_VER(null),
     RESENAS_RESPONDER(RESENAS_VER),
     SUGERENCIAS_VER(null),

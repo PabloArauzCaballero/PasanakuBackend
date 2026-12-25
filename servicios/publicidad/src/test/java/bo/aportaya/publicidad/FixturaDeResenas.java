@@ -41,8 +41,11 @@ abstract class FixturaDeResenas extends BaseDeCompras {
         var resenas = new ResenaDeCompraRepositorio();
         var sugerencias = new SugerenciaAlSocioRepositorio();
         var compras = new CompraAAliadoRepositorio();
-        cu141 = new CU141CalificarCompra(datos, resenas, sugerencias, compras, transacciones, Reloj.delSistema());
-        cu142 = new CU142SugerirAlSocio(datos, sugerencias, resenas, compras, transacciones, Reloj.delSistema());
+        var roles = new bo.aportaya.publicidad.socios.aplicacion.RolesDelSocio(
+                new bo.aportaya.publicidad.socios.infraestructura.VinculosDelSocioRepositorio());
+        cu141 = new CU141CalificarCompra(
+                datos, resenas, sugerencias, compras, transacciones, roles, Reloj.delSistema());
+        cu142 = new CU142SugerirAlSocio(datos, sugerencias, resenas, compras, transacciones, roles, Reloj.delSistema());
         misCompras = new ConsultarMisCompras(
                 datos,
                 new MisComprasRepositorio(),

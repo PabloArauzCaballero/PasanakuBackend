@@ -108,8 +108,8 @@ export function accionesDeExpediente() {
       return firstValueFrom(http.patch<ExpedienteDeSocio>(`${base}/${socioId}`, { version, ...datos }, idem()))
     },
     /** El correo viaja en el cuerpo, nunca en la URL (regla 90.2.2). */
-    designarRepresentante(socioId: string, correo: string): Promise<ExpedienteDeSocio> {
-      return firstValueFrom(http.put<ExpedienteDeSocio>(`${base}/${socioId}/representante-legal`, { correo }, idem()))
+    designarRepresentante(socioId: string, version: number, correo: string): Promise<ExpedienteDeSocio> {
+      return firstValueFrom(http.put<ExpedienteDeSocio>(`${base}/${socioId}/representante-legal`, { version, correo }, idem()))
     },
     declararBeneficiarios(socioId: string, version: number, beneficiarios: EntradaBeneficiario[]): Promise<ExpedienteDeSocio> {
       return firstValueFrom(http.put<ExpedienteDeSocio>(`${base}/${socioId}/beneficiarios`, { version, beneficiarios }, idem()))
@@ -144,10 +144,9 @@ export function accionesDeExpediente() {
     solicitarCribado(socioId: string): Promise<ExpedienteDeSocio> {
       return firstValueFrom(http.post<ExpedienteDeSocio>(`${base}/${socioId}/cribado`, {}, { context: contextoIdempotente() }))
     },
-    resolver(socioId: string, decision: DecisionDeExpediente, motivo: string | null, version?: number): Promise<ExpedienteDeSocio> {
+    resolver(socioId: string, decision: DecisionDeExpediente, motivo: string | null, version: number): Promise<ExpedienteDeSocio> {
       // La versión que se está mirando: si alguien cambió algo en el medio, no se decide a ciegas (409 AP-CU143-13).
-      const mirada = version === undefined ? {} : { version }
-      const cuerpo = decision === 'APROBAR' ? { decision, ...mirada } : { decision, motivo, ...mirada }
+      const cuerpo = decision === 'APROBAR' ? { decision, version } : { decision, motivo, version }
       return firstValueFrom(http.post<ExpedienteDeSocio>(`${base}/${socioId}/decision`, cuerpo, { context: contextoIdempotente() }))
     },
   }

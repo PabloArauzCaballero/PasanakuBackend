@@ -21,7 +21,7 @@ PASS  5 la verifica otra persona -> 200
 PASS  5 control en listas (empresa, representante y beneficiarios) -> 200 
 PASS  5 no falta nada []
 PASS  6 quien cargo no aprueba -> 403 AP-CU143-06
-PASS  6 paquete antes de aprobar -> 409 AP-CU165-04
+PASS  6 paquete antes de aprobar -> 409 AP-CU175-04
 PASS  6 acceso antes de aprobar -> 409 AP-CU145-02
 PASS  6 aprueba otra persona -> 200 
 PASS  6 el paso siguiente es el paquete 
@@ -118,7 +118,7 @@ PASS  5 la verifica otra persona -> 200
 PASS  5 control en listas (empresa, representante y beneficiarios) -> 200 
 PASS  5 no falta nada []
 PASS  6 quien cargo no aprueba -> 403 AP-CU143-06
-PASS  6 paquete antes de aprobar -> 409 AP-CU165-04
+PASS  6 paquete antes de aprobar -> 409 AP-CU175-04
 PASS  6 acceso antes de aprobar -> 409 AP-CU145-02
 PASS  6 aprueba otra persona -> 200 
 PASS  6 el paso siguiente es el paquete 

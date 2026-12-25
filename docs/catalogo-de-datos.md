@@ -10268,7 +10268,7 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 - `vigente_desde`: desde cuándo vale.
 - `vigente_hasta`: hasta cuándo valió; vacío en el vigente (uno por negocio).
 
-**Casos de uso que la nombran.** CU-165 Definir paquetes y habilitárselos a un socio
+**Casos de uso que la nombran.** CU-175 Definir paquetes y habilitárselos a un socio
 
 **Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`, `paquete_socio`, `socio_comercial`. Reglas nombradas: `uq_paquete_asignado_socio_vigente`, `ck_paquete_asignado_socio_vigencia`.
 
@@ -10308,7 +10308,7 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 - `actualizado_por`: el operador de la última edición.
 - `actualizado_en`: cuándo.
 
-**Casos de uso que la nombran.** CU-165 Definir paquetes y habilitárselos a un socio
+**Casos de uso que la nombran.** CU-175 Definir paquetes y habilitárselos a un socio
 
 **Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `identidad.usuario`. La referencian `paquete_asignado_socio`, `paquete_socio_categoria`. Reglas nombradas: `ck_paquete_socio_topes`.
 
@@ -10345,7 +10345,7 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 - `agregada_en`: cuándo se incluyó.
 - `retirada_en`: cuándo se sacó; vacío mientras está incluida.
 
-**Casos de uso que la nombran.** CU-165 Definir paquetes y habilitárselos a un socio
+**Casos de uso que la nombran.** CU-175 Definir paquetes y habilitárselos a un socio
 
 **Sistema.** Vive en el esquema `publicidad`; la escribe y la lee solo el servicio `publicidad` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `categoria_comercial`, `paquete_socio`. Reglas nombradas: `uq_paquete_socio_categoria_vigente`.
 

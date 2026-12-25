@@ -20,11 +20,11 @@ import org.jooq.DSLContext;
 import org.springframework.stereotype.Service;
 
 /**
- * CU-165 · Definir los paquetes de productos y habilitarle uno a un negocio aprobado (E7). El contenido y el precio de
+ * CU-175 · Definir los paquetes de productos y habilitarle uno a un negocio aprobado (E7). El contenido y el precio de
  * cada paquete son decisiones de negocio: aca se definen como dato, y se siembra solo GENERAL, sin topes.
  */
 @Service
-public class CU165PaquetesDeSocio {
+public class CU175PaquetesDeSocio {
 
     private final TransaccionDeSocios tx;
     private final RolesDelSocio roles;
@@ -33,7 +33,7 @@ public class CU165PaquetesDeSocio {
     private final DifusionDeMiembrosRepositorio difusion;
     private final Reloj reloj;
 
-    public CU165PaquetesDeSocio(
+    public CU175PaquetesDeSocio(
             TransaccionDeSocios tx,
             RolesDelSocio roles,
             PaquetesDeSocioRepositorio paquetes,
@@ -69,13 +69,13 @@ public class CU165PaquetesDeSocio {
                 paquetes.crear(dsl, p, ctx.usuarioId(), ahora());
                 categorias(dsl, p);
                 bitacora.anotar(
-                        dsl, "paquete_socio", id, "CREACION", true, resumen(p), "CU-165: paquete nuevo", ctx, ahora());
+                        dsl, "paquete_socio", id, "CREACION", true, resumen(p), "CU-175: paquete nuevo", ctx, ahora());
                 return paquetes.porId(dsl, id).orElseThrow();
             });
         } catch (RuntimeException falla) {
             if (TransaccionDeSocios.violo(falla, "uq_paquete_socio_codigo")) {
                 throw new ErrorDeSocio(
-                        409, "AP-CU165-03", "Ya hay un paquete con ese codigo.", Map.of("campo", "codigo"));
+                        409, "AP-CU175-03", "Ya hay un paquete con ese codigo.", Map.of("campo", "codigo"));
             }
             throw falla;
         }
@@ -85,7 +85,7 @@ public class CU165PaquetesDeSocio {
         return tx.en(ctx, dsl -> {
             PaqueteDeSocio antes = paquetes.porId(dsl, pedido.id()).orElseThrow(ErrorDeSocio::noEncontrado);
             if (paquetes.editar(dsl, pedido, ctx.usuarioId(), ahora()) != 1) {
-                throw ErrorDeSocio.versionVieja("AP-CU165-02");
+                throw ErrorDeSocio.versionVieja("AP-CU175-02");
             }
             if (antes.incluyeChat() != pedido.incluyeChat()) {
                 difusion.redifundirPaquete(dsl, pedido.id());
@@ -98,7 +98,7 @@ public class CU165PaquetesDeSocio {
                     "CAMBIO_CONFIGURACION",
                     true,
                     resumen(pedido),
-                    "CU-165: paquete editado",
+                    "CU-175: paquete editado",
                     ctx,
                     ahora());
             return paquetes.porId(dsl, pedido.id()).orElseThrow();
@@ -126,12 +126,12 @@ public class CU165PaquetesDeSocio {
             }
             if (!"ACTIVO".equals(estado) && !"SUSPENDIDO".equals(estado)) {
                 throw ErrorDeSocio.conflicto(
-                        "AP-CU165-04",
+                        "AP-CU175-04",
                         "Primero hay que aprobar el expediente: recien entonces se habilita un paquete.");
             }
             PaqueteDeSocio p = paquetes.porId(dsl, paqueteId)
                     .filter(x -> "ACTIVO".equals(x.estado()))
-                    .orElseThrow(() -> ErrorDeSocio.conflicto("AP-CU165-01", "Ese paquete ya no esta disponible."));
+                    .orElseThrow(() -> ErrorDeSocio.conflicto("AP-CU175-01", "Ese paquete ya no esta disponible."));
             var vigente = paquetes.vigente(dsl, socioId);
             if (vigente.isPresent() && vigente.get().paquete().id().equals(paqueteId)) {
                 return vigente.get(); // ya lo tiene: nada cambia
@@ -147,7 +147,7 @@ public class CU165PaquetesDeSocio {
                     "CAMBIO_CONFIGURACION",
                     true,
                     Map.of("paquete", p.codigo(), "paqueteId", paqueteId.toString()),
-                    "CU-165: paquete habilitado",
+                    "CU-175: paquete habilitado",
                     ctx,
                     ahora());
             return paquetes.vigente(dsl, socioId).orElseThrow();
@@ -158,13 +158,13 @@ public class CU165PaquetesDeSocio {
         Set<String> codigos = p.todasLasCategorias() ? Set.of() : p.categorias();
         if (!p.todasLasCategorias() && codigos.isEmpty()) {
             throw new ErrorDeNegocio(
-                    CodigoError.de(165, 6),
+                    CodigoError.de(175, 6),
                     "Elegi al menos una categoria, o habilita todas.",
                     Map.of("campo", "categorias"));
         }
         if (paquetes.fijarCategorias(dsl, p.id(), codigos, ahora()) != codigos.size()) {
             throw new ErrorDeNegocio(
-                    CodigoError.de(165, 6), "Una de las categorias no existe.", Map.of("campo", "categorias"));
+                    CodigoError.de(175, 6), "Una de las categorias no existe.", Map.of("campo", "categorias"));
         }
     }
 

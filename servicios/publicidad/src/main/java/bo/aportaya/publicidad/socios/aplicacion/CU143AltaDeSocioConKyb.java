@@ -115,7 +115,7 @@ public class CU143AltaDeSocioConKyb {
 
     /** {@code version}: la que se estaba mirando; si alguien cambio el expediente en el medio, no se decide a ciegas. */
     public ExpedientesDeSocio.Vista resolver(
-            UUID socioId, String decision, String motivo, Integer version, ContextoSesion ctx) {
+            UUID socioId, String decision, String motivo, int version, ContextoSesion ctx) {
         Ficha f = tx.en(ctx, dsl -> expedientes.ficha(dsl, socioId).orElseThrow(ErrorDeSocio::noEncontrado));
         String destino =
                 switch (decision) {
@@ -143,7 +143,7 @@ public class CU143AltaDeSocioConKyb {
         }
         tx.en(ctx, dsl -> {
             Ficha actual = expedientes.fichaParaDecidir(dsl, socioId).orElseThrow(ErrorDeSocio::noEncontrado);
-            if (version != null && version != actual.version()) {
+            if (version != actual.version()) {
                 throw ErrorDeSocio.versionVieja("AP-CU143-13");
             }
             if ("APROBADO".equals(destino)) {

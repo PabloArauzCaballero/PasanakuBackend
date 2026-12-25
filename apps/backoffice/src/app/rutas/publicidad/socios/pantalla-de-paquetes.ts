@@ -18,7 +18,7 @@ import { textosSocios } from './textos'
 
 const t = textosSocios.paquetes
 
-/** CU-165 · Los paquetes: qué incluye cada uno, en frases, cuántos negocios lo tienen, y crear, editar, retirar o reactivar. */
+/** CU-175 · Los paquetes: qué incluye cada uno, en frases, cuántos negocios lo tienen, y crear, editar, retirar o reactivar. */
 @Component({
   selector: 'ap-pantalla-de-paquetes',
   changeDetection: ChangeDetectionStrategy.OnPush,

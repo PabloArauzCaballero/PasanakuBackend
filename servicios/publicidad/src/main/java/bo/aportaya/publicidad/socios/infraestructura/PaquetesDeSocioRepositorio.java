@@ -13,7 +13,7 @@ import org.jooq.Record;
 import org.springframework.stereotype.Component;
 
 /**
- * {@code paquete_socio}, sus categorias y {@code paquete_asignado_socio} (CU-165). Sin DELETE: una categoria que sale y una
+ * {@code paquete_socio}, sus categorias y {@code paquete_asignado_socio} (CU-175). Sin DELETE: una categoria que sale y una
  * asignacion que termina se marcan. La edicion lleva la version en el {@code WHERE} (R-PUB-31/32 las cumple la base).
  */
 @Component
@@ -140,8 +140,12 @@ public class PaquetesDeSocioRepositorio {
                         f.get("usuarios", Integer.class))));
     }
 
-    /** Bloquea la asignacion vigente: quien cuenta para sumar uno mas se ordena con los otros (R-PUB-32). */
+    /**
+     * Bloquea la asignacion vigente: quien cuenta para sumar uno mas se ordena con los otros (R-PUB-32). Primero el
+     * negocio, en el mismo orden que quien cambia el paquete: si no, un cambio en el medio dejaria la cuenta sin tope.
+     */
     public void bloquearVigente(DSLContext dsl, UUID socioId) {
+        dsl.fetch("SELECT id FROM publicidad.socio_comercial WHERE id = ?::uuid FOR SHARE", socioId);
         dsl.fetch(
                 """
                 SELECT id FROM publicidad.paquete_asignado_socio

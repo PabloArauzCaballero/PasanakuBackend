@@ -55,7 +55,7 @@ normas: [UIF debida diligencia (KYB/KYP), Regla 90.5 (identidad y listas), Regla
    cuenta `VERIFICADO`; el expediente pasa a `APROBADO` y el socio a `ACTIVO` en la misma transacción.
    La base lo vuelve a exigir (R-PUB-12, R-PUB-30).
 9. Se publica `publicidad.socio_comercial_activado` por outbox y sigue el paso de paquete
-   ([[CU-165 Definir paquetes y habilitárselos a un socio]]).
+   ([[CU-175 Definir paquetes y habilitárselos a un socio]]).
 
 En cualquier momento antes de resolver se corrigen los datos (`editarExpedienteDeSocio`). Cambiar la
 razón social o el NIT anula los cribados: cubrían a otra empresa.
@@ -218,4 +218,4 @@ Entonces queda designado con su KYC, y si nadie tiene ese correo recibe 404
 
 [[CU-144 Cargar el catálogo de un socio]] · [[CU-145 Invitar y administrar a los usuarios del socio]] ·
 [[CU-149 Retirar el saldo del socio]] ·
-[[CU-165 Definir paquetes y habilitárselos a un socio]]
+[[CU-175 Definir paquetes y habilitárselos a un socio]]

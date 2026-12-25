@@ -66,13 +66,14 @@ export class SeccionDeRepresentante {
     this.enviando.set(true)
     this.rechazo.set(null)
     try {
-      const e = await this.acciones.designarRepresentante(this.expediente().socioId, this.correo().trim())
+      const e = await this.acciones.designarRepresentante(this.expediente().socioId, this.expediente().version ?? 0, this.correo().trim())
       this.correo.set('')
       this.intento.set(false)
       this.cambio.emit(e)
     } catch (x) {
       const r = traducirRechazo(x)
       this.rechazo.set(r.estado === 404 ? { ...r, mensaje: t.noExiste, campo: 'representante' } : r)
+      if (r.codigo === 'AP-CU143-13') this.cambio.emit(this.expediente()) // otra persona cambió algo: se trae lo último
     } finally {
       this.enviando.set(false)
     }

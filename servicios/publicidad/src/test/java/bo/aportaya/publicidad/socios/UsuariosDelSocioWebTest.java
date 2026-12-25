@@ -191,7 +191,8 @@ class UsuariosDelSocioWebTest {
         UUID usuario = UUID.randomUUID();
         String ruta = "/socios/interno/" + SOCIO + "/representantes/" + usuario;
         when(cu145.representacion(eq(SOCIO), eq(usuario), any()))
-                .thenReturn(new CU145UsuariosDelSocio.Representacion(SOCIO, usuario, "ADMIN", "ACTIVO"))
+                .thenReturn(
+                        new CU145UsuariosDelSocio.Representacion(SOCIO, usuario, "ADMIN", java.util.Set.of(), "ACTIVO"))
                 .thenThrow(ErrorDeSocio.noEncontrado());
         mvc.perform(get(ruta).with(Sesiones.como("SERVICIO_NUCLEO_FINANCIERO", "SERVICIO_NUCLEO_FINANCIERO")))
                 .andExpect(status().isOk())

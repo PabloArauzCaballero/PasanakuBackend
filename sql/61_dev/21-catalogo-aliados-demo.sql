@@ -14,7 +14,7 @@ BEGIN
   END IF;
 END $siembra$;
 
--- SINTETICO · E7 (CU-165): los aliados de demostración ya operan, así que llevan el paquete GENERAL (sin topes). Con uno vigente no escribe nada.
+-- SINTETICO · E7 (CU-175): los aliados de demostración ya operan, así que llevan el paquete GENERAL (sin topes). Con uno vigente no escribe nada.
 INSERT INTO paquete_asignado_socio (socio_comercial_id, paquete_socio_id, clave_idempotencia, vigente_desde)
 SELECT s.id, 'e7000000-0000-4000-8000-000000000001', 'demo:paquete:' || s.id, now()
   FROM socio_comercial s

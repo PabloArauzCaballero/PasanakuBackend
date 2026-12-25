@@ -41,7 +41,7 @@ normas: [Política comercial interna, RFC 7946 (coordenadas), Regla 90.1.3 (obje
 | 1d | La misma clave repetida | La misma sucursal, sin otra fila |
 | 2a | Quien no tiene el permiso `SUCURSALES_GESTIONAR` (`VENTAS` o `ATENCION`) intenta crear o editar | 403 `AP-CU168-01` |
 | 2b | Quien trabaja solo en algunas sucursales (CU-145) mira, edita otra o abre una nueva | Ve solo las suyas · 404 · 403 `AP-CU168-01` |
-| 2c | El paquete del negocio ya no admite otra sucursal (CU-165) | 409 `AP-CU165-05` y `R-PUB-32` en la base |
+| 2c | El paquete del negocio ya no admite otra sucursal (CU-175) | 409 `AP-CU175-05` y `R-PUB-32` en la base |
 | 2b | La sucursal es de otro negocio | 404 |
 | 2c | Se desactiva una con compras pendientes | Deja de ofrecerse; esas compras la conservan |
 | 3a | El negocio no está `ACTIVO` | 404 igual que si no existiera |

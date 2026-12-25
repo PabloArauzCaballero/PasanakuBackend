@@ -21,9 +21,11 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import org.jooq.DSLContext;
 import org.springframework.stereotype.Service;
 
 /**
@@ -88,7 +90,7 @@ public class CU145UsuariosDelSocio {
         var invitacion = identidad.invitar(invitado, socioId, clave);
         ApoyoDeUsuariosDelSocio.exigirHecha(invitacion);
         UUID usuarioId = invitacion.usuarioId();
-        VinculoDelSocio v = tx.en(ctx, dsl -> {
+        VinculoDelSocio v = vincular(ctx, dsl -> {
             // De nuevo: mientras identidad respondia, a quien invita le pudieron quitar el permiso.
             AccesoDelSocio acceso =
                     pedido.validar(dsl, socioId, apoyo.quienInvita(dsl, socioId, ctx, operador), sucursales);
@@ -98,13 +100,17 @@ public class CU145UsuariosDelSocio {
                     return existente.get(); // la misma operacion
                 }
                 if (existente.get().activo() && existente.get().rol() != null) {
-                    throw ErrorDeSocio.conflicto("AP-CU145-01", "Esa persona ya es usuaria de este socio.");
+                    throw yaEsUsuaria();
                 }
                 apoyo.exigirCupo(dsl, socioId);
-                usuarios.reactivar(dsl, socioId, usuarioId, acceso);
+                if (usuarios.reactivar(dsl, socioId, usuarioId, acceso) != 1) {
+                    throw yaEsUsuaria(); // otra persona la reinvito mientras tanto: vale lo que dio ella
+                }
             } else {
                 apoyo.exigirCupo(dsl, socioId);
-                usuarios.vincular(dsl, id, socioId, usuarioId, acceso, ctx.usuarioId(), apoyo.ahora());
+                if (usuarios.vincular(dsl, id, socioId, usuarioId, acceso, ctx.usuarioId(), apoyo.ahora()) != 1) {
+                    return usuarios.porId(dsl, id).orElseThrow(); // la misma operacion, enviada dos veces a la vez
+                }
             }
             VinculoDelSocio nuevo = usuarios.deUsuario(dsl, socioId, usuarioId).orElseThrow();
             usuarios.fijarAcceso(dsl, nuevo.id(), acceso, ctx.usuarioId(), apoyo.ahora());
@@ -112,6 +118,22 @@ public class CU145UsuariosDelSocio {
             return usuarios.porId(dsl, nuevo.id()).orElseThrow();
         });
         return apoyo.conPersona(v, Optional.of(invitacion.enviada()), ctx);
+    }
+
+    /** Dos invitaciones a la vez a una persona nueva: entra una y la otra se entera (409), sin mezclar lo pedido. */
+    private VinculoDelSocio vincular(ContextoSesion ctx, Function<DSLContext, VinculoDelSocio> alta) {
+        try {
+            return tx.en(ctx, alta);
+        } catch (RuntimeException falla) {
+            if (TransaccionDeSocios.violo(falla, "uq_representante_socio_usuario")) {
+                throw yaEsUsuaria();
+            }
+            throw falla;
+        }
+    }
+
+    private static ErrorDeSocio yaEsUsuaria() {
+        return ErrorDeSocio.conflicto("AP-CU145-01", "Esa persona ya es usuaria de este socio.");
     }
 
     /**
@@ -189,7 +211,13 @@ public class CU145UsuariosDelSocio {
     }
 
     /** {@code consultarRepresentacion}: el vinculo ACTIVO con rol y el estado del socio; si no, 404. */
-    public record Representacion(UUID socioId, UUID usuarioId, String rol, String estadoSocio) {}
+    public record Representacion(
+            UUID socioId, UUID usuarioId, String rol, Set<PermisoDelSocio> permisosDeDinero, String estadoSocio) {}
+
+    private static final Set<PermisoDelSocio> DE_DINERO = Set.of(
+            PermisoDelSocio.BILLETERA_VER,
+            PermisoDelSocio.BILLETERA_RETIRAR,
+            PermisoDelSocio.CUENTA_BANCARIA_GESTIONAR);
 
     public Representacion representacion(UUID socioId, UUID usuarioId, ContextoSesion ctx) {
         return tx.comoSistema(ctx, dsl -> {
@@ -200,17 +228,18 @@ public class CU145UsuariosDelSocio {
                     socioId,
                     usuarioId,
                     rolParaLaBilletera(v.acceso()),
+                    DE_DINERO.stream().filter(v.acceso()::puede).collect(Collectors.toSet()),
                     usuarios.estadoDelSocio(dsl, socioId).orElseThrow());
         });
     }
 
     /**
-     * nucleo-financiero es el unico que consulta y solo conoce tres roles: ADMIN retira y maneja la cuenta, VENTAS mira la
-     * billetera y ATENCION no ve dinero. Se le dice el que corresponde a los permisos de BILLETERA, nunca uno que
-     * habilite mas.
+     * El rol para un nucleo-financiero que todavia no lee {@code permisosDeDinero}: su ADMIN retira Y cambia la cuenta
+     * bancaria, asi que solo lo recibe quien tiene los dos permisos. Con uno solo puede mirar (VENTAS) hasta que nucleo
+     * los distinga: nunca un rol que habilite mas. ATENCION no ve dinero.
      */
     static String rolParaLaBilletera(AccesoDelSocio a) {
-        if (a.puede(PermisoDelSocio.BILLETERA_RETIRAR)) {
+        if (a.puede(PermisoDelSocio.BILLETERA_RETIRAR) && a.puede(PermisoDelSocio.CUENTA_BANCARIA_GESTIONAR)) {
             return RolDelSocio.ADMIN.name();
         }
         return (a.puede(PermisoDelSocio.BILLETERA_VER) ? RolDelSocio.VENTAS : RolDelSocio.ATENCION).name();

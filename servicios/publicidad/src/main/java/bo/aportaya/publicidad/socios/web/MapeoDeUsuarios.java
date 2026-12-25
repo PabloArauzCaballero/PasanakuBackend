@@ -77,10 +77,14 @@ public final class MapeoDeUsuarios {
 
     public static Representacion representacion(CU145UsuariosDelSocio.Representacion r) {
         return new Representacion(
-                r.socioId(),
-                r.usuarioId(),
-                RolDelSocio.fromValue(r.rol()),
-                Representacion.EstadoSocioEnum.fromValue(r.estadoSocio()));
+                        r.socioId(),
+                        r.usuarioId(),
+                        RolDelSocio.fromValue(r.rol()),
+                        Representacion.EstadoSocioEnum.fromValue(r.estadoSocio()))
+                .permisosDeDinero(r.permisosDeDinero().stream()
+                        .sorted()
+                        .map(p -> PermisoDelSocio.fromValue(p.name()))
+                        .toList());
     }
 
     /** {@code todas} nulo es «todas»: el valor por omision del contrato. */

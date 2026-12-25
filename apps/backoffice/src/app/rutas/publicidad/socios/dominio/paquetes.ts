@@ -6,8 +6,8 @@ import { contextoIdempotente } from '../../../../nucleo/idempotencia.interceptor
 import type { ContenidoDePaquete, ListaDePaquetes, Paquete, PaqueteDelSocio } from './tipos'
 
 /**
- * CU-165 · Los paquetes: qué puede vender y usar un negocio (`publicidad.yaml` 3.0.0). Definirlos y habilitarlos es del
- * operador; los topes los hace cumplir el servidor. Editar exige la versión leída (409 AP-CU165-02).
+ * CU-175 · Los paquetes: qué puede vender y usar un negocio (`publicidad.yaml` 3.0.0). Definirlos y habilitarlos es del
+ * operador; los topes los hace cumplir el servidor. Editar exige la versión leída (409 AP-CU175-02).
  */
 export function recursoDePaquetes() {
   const gateway = inject(GATEWAY)

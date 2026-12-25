@@ -13590,7 +13590,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"usuarioId\": \"{{usuarioId}}\",\n  \"correo\": \"correo-de-prueba\"\n}",
+              "raw": "{\n  \"version\": 0,\n  \"usuarioId\": \"{{usuarioId}}\",\n  \"correo\": \"correo-de-prueba\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -13695,7 +13695,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"usuarioId\": \"{{id}}\",\n  \"correo\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\"\n}",
+              "raw": "{\n  \"version\": 0,\n  \"usuarioId\": \"{{id}}\",\n  \"correo\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -13766,7 +13766,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"usuarioId\": \"{{usuarioId}}\",\n  \"correo\": \"correo-de-prueba\"\n}",
+              "raw": "{\n  \"version\": 0,\n  \"usuarioId\": \"{{usuarioId}}\",\n  \"correo\": \"correo-de-prueba\"\n}",
               "options": {
                 "raw": {
                   "language": "json"

@@ -78,7 +78,7 @@ export class SeccionDeDecision {
     this.enviando.set(true)
     this.rechazo.set(null)
     try {
-      await this.acciones.resolver(this.expediente().socioId, decision, decision === 'APROBAR' ? null : this.motivo().trim(), this.expediente().version)
+      await this.acciones.resolver(this.expediente().socioId, decision, decision === 'APROBAR' ? null : this.motivo().trim(), this.expediente().version ?? 0)
       this.confirmando.set(false)
       this.cambio.emit()
     } catch (e) {

@@ -69,6 +69,82 @@ class CU145PermisosDelUsuarioTest extends BaseDeSocios {
     }
 
     @Test
+    @DisplayName(
+            "rechaza que retirar dé permiso para cambiar la cuenta bancaria: son dos permisos y ADMIN tiene los dos")
+    void retirarNoEsCambiarLaCuenta() {
+        UUID socio = socioActivoConProducto();
+        UUID admin = vinculado(socio, "ADMIN");
+        var retira = cu145.representacion(
+                socio, aMedidaEn(socio, admin, PermisoDelSocio.BILLETERA_RETIRAR), sesionDe(usuario()));
+        assertThat(retira.permisosDeDinero())
+                .containsExactlyInAnyOrder(PermisoDelSocio.BILLETERA_VER, PermisoDelSocio.BILLETERA_RETIRAR);
+        assertThat(retira.rol())
+                .as("el ADMIN de nucleo tambien cambia la cuenta: no se le dice")
+                .isEqualTo("VENTAS");
+        var delAdmin = cu145.representacion(socio, admin, sesionDe(usuario()));
+        assertThat(delAdmin.rol()).isEqualTo("ADMIN");
+        assertThat(delAdmin.permisosDeDinero()).contains(PermisoDelSocio.CUENTA_BANCARIA_GESTIONAR);
+    }
+
+    @Test
+    @DisplayName(
+            "concurrencia: dos invitaciones a la vez a la misma persona, nueva o revocada, dejan un solo acceso entero")
+    void dosInvitaciones() throws Exception {
+        for (boolean revocada : List.of(false, true)) {
+            UUID socio = socioActivoConProducto();
+            UUID a = vinculado(socio, "ADMIN");
+            UUID b = vinculado(socio, "ADMIN");
+            var persona = new Invitado("u" + SECUENCIA.incrementAndGet() + "@ejemplo.bo", "Persona Prueba", null, null);
+            if (revocada) {
+                var u = cu145.invitar(
+                        socio, persona, rol("VENTAS"), UUID.randomUUID().toString(), portal(a), false);
+                cambios.revocar(socio, u.vinculo().id(), UUID.randomUUID().toString(), portal(a), false);
+            }
+            var largada = new java.util.concurrent.CyclicBarrier(2);
+            var hilos = Executors.newFixedThreadPool(2);
+            java.util.function.BiFunction<UUID, AsignacionDeAcceso, java.util.concurrent.Future<String>> invita =
+                    (quien, acceso) -> hilos.submit(() -> {
+                        largada.await();
+                        try {
+                            return cu145.invitar(
+                                            socio,
+                                            persona,
+                                            acceso,
+                                            UUID.randomUUID().toString(),
+                                            portal(quien),
+                                            false)
+                                    .vinculo()
+                                    .rol();
+                        } catch (ErrorDeSocio e) {
+                            return e.codigo();
+                        }
+                    });
+            var una = invita.apply(a, aMedida(PermisoDelSocio.PRODUCTOS_VER));
+            var otra = invita.apply(b, rol("ADMIN"));
+            List<String> salidas = List.of(una.get(), otra.get());
+            hilos.shutdown();
+            assertThat(salidas).contains("AP-CU145-01");
+            String gano = salidas.stream()
+                    .filter(x -> !x.startsWith("AP-"))
+                    .findFirst()
+                    .orElseThrow();
+            String quedo = uno(
+                    """
+                    SELECT r.rol || ':' || coalesce((SELECT string_agg(p.permiso, ',') FROM publicidad.permiso_usuario_socio p
+                                                      WHERE p.representante_socio_comercial_id = r.id AND p.revocado_en IS NULL), '')
+                      FROM publicidad.representante_socio_comercial r
+                     WHERE r.socio_comercial_id = ? AND r.estado = 'ACTIVO' AND r.usuario_id NOT IN (?, ?)
+                    """,
+                    socio,
+                    a,
+                    b);
+            assertThat(quedo).isEqualTo("A_MEDIDA".equals(gano) ? "A_MEDIDA:PRODUCTOS_VER" : "ADMIN:");
+            System.out.println(
+                    "CONCURRENCIA | dos invitaciones, revocada=" + revocada + " -> " + salidas + " queda " + quedo);
+        }
+    }
+
+    @Test
     @DisplayName("rechaza con 404 cada operación sobre otro negocio, aunque en el suyo pueda todo")
     void otroNegocio() {
         UUID propio = socioActivoConProducto();
@@ -78,7 +154,7 @@ class CU145PermisosDelUsuarioTest extends BaseDeSocios {
         var ctx = portal(admin);
         rechaza(404, "AP-VAL-05", () -> cu145.listar(ajeno, ctx, false, "10.0.0.8"));
         rechaza(404, "AP-VAL-05", () -> cu150.ver(ajeno, null, null, ctx));
-        rechaza(404, "AP-VAL-05", () -> cu165.ver(ajeno, ctx, false));
+        rechaza(404, "AP-VAL-05", () -> cu175.ver(ajeno, ctx, false));
         rechaza(404, "AP-VAL-05", () -> invitar(ajeno, admin, rol("ADMIN")));
         // El vinculo ajeno pedido por la ruta del negocio PROPIO: tampoco existe.
         UUID rep = vinculo(ajeno, victima);

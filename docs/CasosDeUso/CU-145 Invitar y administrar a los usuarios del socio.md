@@ -215,4 +215,4 @@ Entonces sale un solo aviso con el estado vigente y su versión
 
 [[CU-143 Dar de alta un socio comercial con su expediente KYB]] ·
 [[CU-146 Editar el perfil del socio]] · [[CU-149 Retirar el saldo del socio]] ·
-[[CU-165 Definir paquetes y habilitárselos a un socio]]
+[[CU-175 Definir paquetes y habilitárselos a un socio]]

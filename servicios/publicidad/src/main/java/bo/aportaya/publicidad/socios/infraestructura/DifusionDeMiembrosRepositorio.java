@@ -9,7 +9,7 @@ import org.springframework.stereotype.Component;
 /**
  * Los vinculos cuyo ultimo cambio todavia no se aviso (R-PUB-22). El contrato del evento solo conoce las tres plantillas:
  * quien tiene permisos a medida viaja como ATENCION si atiende el chat y como VENTAS (que no lo atiende) si no; y nadie lo
- * atiende si el paquete del negocio no incluye el chat (CU-165).
+ * atiende si el paquete del negocio no incluye el chat (CU-175).
  */
 @Component
 public class DifusionDeMiembrosRepositorio {

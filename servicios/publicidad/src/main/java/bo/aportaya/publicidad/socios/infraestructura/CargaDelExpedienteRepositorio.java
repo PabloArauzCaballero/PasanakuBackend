@@ -54,6 +54,18 @@ public class CargaDelExpedienteRepositorio {
                 version);
     }
 
+    /** Cambio algo de lo que se decide sin que quien lo hace edite sobre una version leida (un documento). */
+    public void subirVersion(DSLContext dsl, UUID socioId, OffsetDateTime ahora) {
+        dsl.execute(
+                """
+                UPDATE publicidad.expediente_kyb_socio
+                   SET version = COALESCE(version, 0) + 1, actualizado_en = ?::timestamptz
+                 WHERE socio_comercial_id = ?::uuid
+                """,
+                ahora,
+                socioId);
+    }
+
     public void editar(DSLContext dsl, UUID socioId, DatosDelNegocio d) {
         dsl.execute(
                 """

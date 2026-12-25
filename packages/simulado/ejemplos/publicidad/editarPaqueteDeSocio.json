@@ -102,7 +102,7 @@
     "rechazo": {
       "estado": 404,
       "cuerpo": {
-        "codigo": "AP-CU165-02",
+        "codigo": "AP-CU175-02",
         "mensaje": "Version desactualizada",
         "detalle": {},
         "trazaId": "traza-editarPaqueteDeSocio-rechazo"

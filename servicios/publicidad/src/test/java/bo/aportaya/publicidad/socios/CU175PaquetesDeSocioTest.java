@@ -19,10 +19,10 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * E7 · CU-165: los paquetes contra PostgreSQL real. R-PUB-31 (uno vigente, solo con el negocio aprobado, y sin paquete no
+ * E7 · CU-175: los paquetes contra PostgreSQL real. R-PUB-31 (uno vigente, solo con el negocio aprobado, y sin paquete no
  * se publica) y R-PUB-32 (los topes, tambien con dos altas a la vez y sin pasar por Java). Datos SINTETICOS.
  */
-class CU165PaquetesDeSocioTest extends BaseDeSocios {
+class CU175PaquetesDeSocioTest extends BaseDeSocios {
 
     static PaqueteDeSocio pedido(Integer productos, Integer usuarios, boolean importacion, String... categorias) {
         return new PaqueteDeSocio(
@@ -44,11 +44,11 @@ class CU165PaquetesDeSocioTest extends BaseDeSocios {
     }
 
     PaqueteDeSocio crear(PaqueteDeSocio p) {
-        return cu165.crear(p, UUID.randomUUID().toString(), sesionDe(usuario()));
+        return cu175.crear(p, UUID.randomUUID().toString(), sesionDe(usuario()));
     }
 
     void habilitar(UUID socio, UUID paquete) {
-        cu165.habilitar(socio, paquete, null, UUID.randomUUID().toString(), sesionDe(usuario()));
+        cu175.habilitar(socio, paquete, null, UUID.randomUUID().toString(), sesionDe(usuario()));
     }
 
     static void rechaza(int estado, String codigo, org.assertj.core.api.ThrowableAssert.ThrowingCallable accion) {
@@ -76,10 +76,10 @@ class CU165PaquetesDeSocioTest extends BaseDeSocios {
 
     @Test
     @DisplayName(
-            "Dado un negocio con su expediente sin aprobar · Cuando el operador intenta habilitarle un paquete · Entonces recibe 409 AP-CU165-04")
+            "Dado un negocio con su expediente sin aprobar · Cuando el operador intenta habilitarle un paquete · Entonces recibe 409 AP-CU175-04")
     void soloAprobado() {
         UUID socio = socioNuevo();
-        rechaza(409, "AP-CU165-04", () -> habilitar(socio, GENERAL));
+        rechaza(409, "AP-CU175-04", () -> habilitar(socio, GENERAL));
         assertThatThrownBy(() -> fixtura.execute(
                         """
                         INSERT INTO publicidad.paquete_asignado_socio (socio_comercial_id, paquete_socio_id, clave_idempotencia, vigente_desde)
@@ -98,8 +98,8 @@ class CU165PaquetesDeSocioTest extends BaseDeSocios {
         UUID socio = socioActivoConProducto();
         var chico = crear(pedido(5, 5, true));
         String clave = UUID.randomUUID().toString();
-        cu165.habilitar(socio, chico.id(), "Cambio de prueba", clave, sesionDe(usuario()));
-        var v = cu165.habilitar(socio, chico.id(), "Cambio de prueba", clave, sesionDe(usuario()));
+        cu175.habilitar(socio, chico.id(), "Cambio de prueba", clave, sesionDe(usuario()));
+        var v = cu175.habilitar(socio, chico.id(), "Cambio de prueba", clave, sesionDe(usuario()));
         assertThat(v.paquete().codigo()).isEqualTo(chico.codigo());
         assertThat(v.productos()).isEqualTo(1);
         assertThat(contar("SELECT count(*) FROM publicidad.paquete_asignado_socio WHERE socio_comercial_id = ?", socio))
@@ -112,17 +112,17 @@ class CU165PaquetesDeSocioTest extends BaseDeSocios {
 
     @Test
     @DisplayName(
-            "rechaza editar sobre una versión vieja (AP-CU165-02), habilitar uno retirado (01) y repetir el código (03)")
+            "rechaza editar sobre una versión vieja (AP-CU175-02), habilitar uno retirado (01) y repetir el código (03)")
     void editar() {
         var p = crear(pedido(5, 5, true));
-        var editado = cu165.editar(con(p, "ACTIVO", 7), sesionDe(usuario()));
+        var editado = cu175.editar(con(p, "ACTIVO", 7), sesionDe(usuario()));
         assertThat(editado.maxProductos()).isEqualTo(7);
         assertThat(editado.version()).isEqualTo(1);
-        rechaza(409, "AP-CU165-02", () -> cu165.editar(con(p, "ACTIVO", 9), sesionDe(usuario())));
-        cu165.editar(con(editado, "RETIRADO", 7), sesionDe(usuario()));
+        rechaza(409, "AP-CU175-02", () -> cu175.editar(con(p, "ACTIVO", 9), sesionDe(usuario())));
+        cu175.editar(con(editado, "RETIRADO", 7), sesionDe(usuario()));
         UUID socio = socioActivoConProducto();
-        rechaza(409, "AP-CU165-01", () -> habilitar(socio, p.id()));
-        rechaza(409, "AP-CU165-03", () -> crear(p));
+        rechaza(409, "AP-CU175-01", () -> habilitar(socio, p.id()));
+        rechaza(409, "AP-CU175-03", () -> crear(p));
         assertThatThrownBy(() -> crear(pedido(1, 1, true, "NO_EXISTE"))).isInstanceOf(ErrorDeNegocio.class);
     }
 
@@ -204,21 +204,21 @@ class CU165PaquetesDeSocioTest extends BaseDeSocios {
         });
         rechaza(
                 409,
-                "AP-CU165-05",
+                "AP-CU175-05",
                 () -> tx.en(ctx, d -> {
                     limites.exigirCupo(d, socio, Tope.SUCURSALES, () -> 2);
                     return null;
                 }));
         rechaza(
                 409,
-                "AP-CU165-06",
+                "AP-CU175-06",
                 () -> tx.en(ctx, d -> {
                     limites.exigirCategoria(d, socio, "MODA");
                     return null;
                 }));
         rechaza(
                 409,
-                "AP-CU165-06",
+                "AP-CU175-06",
                 () -> tx.en(ctx, d -> {
                     limites.exigirIncluido(d, socio, Capacidad.PUBLICIDAD);
                     return null;
@@ -259,7 +259,7 @@ class CU165PaquetesDeSocioTest extends BaseDeSocios {
         UUID nuevo = expedienteCompleto(usuario());
         resolver(nuevo, "APROBAR", null, sesionDe(usuario()));
         assertThat(fixtura.execute(migracion)).isZero();
-        assertThat(cu165.ver(viejo, sesionDe(usuario()), true).paquete().codigo())
+        assertThat(cu175.ver(viejo, sesionDe(usuario()), true).paquete().codigo())
                 .isEqualTo("GENERAL");
     }
 
