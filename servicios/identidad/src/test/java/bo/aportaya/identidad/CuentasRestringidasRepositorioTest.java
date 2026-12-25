@@ -75,7 +75,7 @@ class CuentasRestringidasRepositorioTest extends EscenarioDeCU134 {
         decidir(persona(), expediente, "DESESTIMADA");
         var cargas = dsl.fetch(
                 """
-                SELECT s.payload::text, s.payload->>'habilitadas', s.agregado_tipo, s.payload->>'decididaEn' = r.payload->>'desde'
+                SELECT s.payload::text, s.payload->>'habilitadas', s.agregado, s.payload->>'decididaEn' = r.payload->>'desde'
                   FROM identidad.evento_dominio s
                   JOIN identidad.evento_dominio r ON r.agregado_id = s.agregado_id AND r.tipo = 'identidad.cuenta_restringida'
                    AND r.payload->>'desde' = s.payload->>'decididaEn'
