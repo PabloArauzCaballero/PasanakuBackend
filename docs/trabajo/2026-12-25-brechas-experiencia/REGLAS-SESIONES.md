@@ -346,6 +346,7 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 198 | TEST | La persona titular consulta, responde y apela una medida sobre su propia cuenta, probado con su rol real de base | E17 |
 | 199 | PRODUCCIÓN | Toda medida sobre una cuenta se avisa, la entrega queda registrada y sin aviso no queda abierta en silencio | E17, con E12 |
 | 200 | PRODUCCIÓN | Tesorería cierra una restitución pendiente como recuperada, acordada en pagos o asumida por la empresa (aprobado por el usuario), entre dos personas, con constancia y asiento; nunca se descuenta sola del saldo | E11, con E6 |
+| 201 | TEST si llega con la corrida 10; obligatoria en PRODUCCIÓN | Toda reversa de una cuota pagada por QR registra lo que corresponde devolver, con antigüedad y causa, en la lista de Tesorería; las excepciones llevan motivo, evidencia y dos personas. Mientras no esté, en TEST no se reversan cuotas pagadas por QR | E15 (R1, R7) |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
