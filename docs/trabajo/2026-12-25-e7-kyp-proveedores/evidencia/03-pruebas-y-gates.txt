@@ -35,3 +35,10 @@ $ portal: 157 passed
 $ aplicar.sql sobre la base del stack, que tenia el esquema y los datos anteriores -> salida 0, sin errores
 $ recorrido_nuevo.py contra servicios, PostgreSQL y Kafka reales (conversaciones incluido) -> 155 de 155
 $ pantallas-reales.cjs -> 14 de 14 (evidencia/04)
+
+--- union local con #977 (d6e7bb5c2) y #993 (c5aa4103e) ---
+$ :servicios:publicidad:{test,webTest,integrationTest}  -> 5 fallas por no declarar SOCIOS_KYB_NIVEL_KYC_MINIMO en dos pruebas nuevas; declarado, esas dos clases: BUILD SUCCESSFUL
+$ :servicios:identidad:{test,webTest,integrationTest} :servicios:cumplimiento:{test,webTest} -> BUILD SUCCESSFUL in 3m 54s
+$ :servicios:cumplimiento '*Cribad*' y :servicios:conversaciones '*Miembro*' -> BUILD SUCCESSFUL
+$ portal: 160 passed; verificar_rol_real.py -> salida 0
+$ recorrido_nuevo.py -> 162 de 162; pantallas-reales.cjs -> 14 de 14, sin parches locales

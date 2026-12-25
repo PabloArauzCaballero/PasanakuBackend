@@ -43,7 +43,7 @@ const t = textosSocios.pasos
     .hecho .marca { border-color: var(--ok-texto); color: var(--ok-texto); }
     .detenido .marca { border-color: var(--err-texto); color: var(--err-texto); }
     .texto { display: grid; min-width: 0; }
-    .nombre { font-weight: 600; overflow-wrap: anywhere; }
+    .nombre { font-weight: 600; overflow-wrap: break-word; hyphens: auto; }
     small { color: var(--text-2); font: var(--t-cuerpo-chico); }
     /* Angosto: dos columnas para que los siete pasos entren sin empujar el contenido fuera de la primera pantalla. */
     @container (min-width: 20rem) and (max-width: 47.99rem) { ol { grid-template-columns: repeat(2, minmax(0, 1fr)); } button { padding-inline: var(--s2); gap: var(--s2); } }

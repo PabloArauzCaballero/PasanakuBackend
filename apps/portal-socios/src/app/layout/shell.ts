@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core'
+import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject, signal } from '@angular/core'
 import { Router, RouterOutlet } from '@angular/router'
 import { finalize } from 'rxjs'
 import { CajonLateral } from '@aportaya/ui/cajon-lateral/cajon-lateral'
@@ -37,6 +37,10 @@ export class Shell {
   protected readonly sinNegocios = (l: { items: unknown[] }): boolean => l.items.length === 0
 
   constructor() {
+    // Vencida o sin acceso: se va al ingreso, que dice qué pasó. Quedarse mostraba «no representás a ningún negocio».
+    effect(() => {
+      if (this.sesion.terminada()) void this.router.navigateByUrl('/ingreso')
+    })
     if (typeof matchMedia !== 'function') return
     const consulta = matchMedia(ANGOSTO)
     const alCambiar = (e: MediaQueryListEvent): void => {

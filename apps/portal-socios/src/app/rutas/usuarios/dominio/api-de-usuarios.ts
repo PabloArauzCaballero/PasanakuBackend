@@ -46,6 +46,7 @@ const TEXTOS: Readonly<Record<string, string>> = {
   'AP-CU145-12': 'Otra persona cambió este acceso mientras lo editabas. No guardamos nada para no pisar su cambio.',
   'AP-CU145-13': 'Tu paquete no admite más usuarios. Quitale el acceso a alguien o pedí un paquete más grande.',
   'AP-CU145-14': 'Esa sucursal no es de tu negocio. Actualizá la pantalla y elegí de nuevo.',
+  'AP-CU145-16': 'La billetera y la cuenta bancaria son de todo el negocio: solo las puede manejar quien trabaja en todas las sucursales.',
   'AP-CU145-15': 'Ya le mandamos varias invitaciones hoy a esa persona. Probá de nuevo mañana.',
 }
 export const enPalabras = (e: ErrorTraducido): ErrorTraducido => (e.codigo && TEXTOS[e.codigo] ? { ...e, mensaje: TEXTOS[e.codigo]! } : e)

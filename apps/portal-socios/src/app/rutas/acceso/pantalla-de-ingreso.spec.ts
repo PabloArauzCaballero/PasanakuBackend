@@ -25,6 +25,21 @@ async function montar() {
 }
 
 describe('PantallaDeIngreso (CU-04 para el socio)', () => {
+  it('límite · si la sesión se cortó estando adentro, lo dice; al salir uno mismo, no', async () => {
+    const { el } = await montar()
+    expect(el.textContent).not.toContain('Tu sesión terminó')
+    const sesion = TestBed.inject(Sesion)
+    sesion.abrir('token-sintetico')
+    sesion.terminar()
+    sesion.terminar() // dos pedidos rechazados a la vez
+    await estabilizar()
+    expect(el.textContent).toContain('Tu sesión terminó')
+    sesion.abrir('token-sintetico')
+    sesion.cerrar()
+    await estabilizar()
+    expect(el.textContent).not.toContain('Tu sesión terminó')
+  })
+
   it('sin datos no envía y marca el campo correo', async () => {
     const { ctrl, el, enviar } = await montar()
     await enviar()

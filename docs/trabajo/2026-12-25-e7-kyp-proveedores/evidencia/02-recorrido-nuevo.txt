@@ -36,7 +36,7 @@ PASS  6 aprueba otra persona -> 200
 PASS  6 el paso siguiente es el paquete 
 
 ### Paquete con topes
-PASS  7 crear un paquete -> 201 E7_4289671
+PASS  7 crear un paquete -> 201 E7_7188802
 PASS  7 habilitarlo -> 200 
 
 ### Accesos
@@ -100,6 +100,10 @@ PASS    ingreso al portal con clave y TOTP -> 200
 PASS  12 mira las sucursales -> 200 
 PASS  12 ve solo la suya 
 PASS  12 no toca la ajena -> 403 AP-CU168-01
+PASS  12 limitado a una sucursal no ve la billetera, aunque Ventas la incluya -> 403 AP-CU148-01
+PASS  12 no se le puede dar BILLETERA_VER -> 422 AP-CU145-16
+PASS  12 no se le puede dar BILLETERA_RETIRAR -> 422 AP-CU145-16
+PASS  12 no se le puede dar CUENTA_BANCARIA_GESTIONAR -> 422 AP-CU145-16
 PASS  12 no confirma la entrega de otra sucursal -> 404 AP-VAL-05
 PASS  12 la ruta anterior no admite la sesion del portal -> 403 AP-SEG-01
 PASS  12 ni la ve -> 404 AP-VAL-05
@@ -164,6 +168,9 @@ PASS  15 pasar a A_MEDIDA -> 200
 PASS  15 sin el permiso de chat deja de verla -> 404 AP-VAL-05
 PASS  15 pasar a A_MEDIDA -> 200 
 PASS  15 a medida con el permiso de chat la ve -> 200 
+PASS  15 pasar a VENTAS -> 200 
+PASS  15 con todas las sucursales, Ventas si ve la billetera -> 200 
+PASS  15 pasar a ATENCION -> 200 
 PASS  15 paquete sin chat -> 200 
 PASS  15 con un paquete sin chat, atencion deja de verla -> 404 AP-VAL-05
 PASS  15 con un paquete sin chat, la administradora tambien -> 404 AP-VAL-05
@@ -172,4 +179,4 @@ PASS  15 vuelve a verla -> 200
 PASS  15 revocar a quien atiende -> 200 
 PASS  15 revocado: ya no la ve -> 401 
 
-155 de 155 PASS · fallas: ninguna
+162 de 162 PASS · fallas: ninguna

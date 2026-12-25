@@ -209,10 +209,6 @@ public class CU145UsuariosDelSocio {
         return apoyo.conPersona(v, Optional.of(true), ctx);
     }
 
-    private static ErrorDeSocio yaEsUsuaria() {
-        return ErrorDeSocio.conflicto("AP-CU145-01", "Esa persona ya es usuaria de este socio.");
-    }
-
     public List<MiSocio> misSocios(ContextoSesion ctx) {
         return tx.comoSistema(ctx, dsl -> usuarios.misSocios(dsl, ctx.usuarioId()));
     }
@@ -220,11 +216,6 @@ public class CU145UsuariosDelSocio {
     /** {@code consultarRepresentacion}: el vinculo ACTIVO con rol y el estado del socio; si no, 404. */
     public record Representacion(
             UUID socioId, UUID usuarioId, String rol, Set<PermisoDelSocio> permisosDeDinero, String estadoSocio) {}
-
-    private static final Set<PermisoDelSocio> DE_DINERO = Set.of(
-            PermisoDelSocio.BILLETERA_VER,
-            PermisoDelSocio.BILLETERA_RETIRAR,
-            PermisoDelSocio.CUENTA_BANCARIA_GESTIONAR);
 
     public Representacion representacion(UUID socioId, UUID usuarioId, ContextoSesion ctx) {
         return tx.comoSistema(ctx, dsl -> {
@@ -235,7 +226,7 @@ public class CU145UsuariosDelSocio {
                     socioId,
                     usuarioId,
                     rolParaLaBilletera(v.acceso()),
-                    DE_DINERO.stream().filter(v.acceso()::puede).collect(Collectors.toSet()),
+                    PermisoDelSocio.DE_DINERO.stream().filter(v.acceso()::puede).collect(Collectors.toSet()),
                     usuarios.estadoDelSocio(dsl, socioId).orElseThrow());
         });
     }

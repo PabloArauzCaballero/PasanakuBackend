@@ -128,7 +128,7 @@ public class CU141CalificarCompra {
             }
             exigirClaveLibre(dsl, clave);
             Resena aResponder = resenas.ver(dsl, resenaId).orElseThrow(NoEncontrado::new);
-            roles.exigir(dsl, aResponder.socioId(), ctx, false, PermisoDelSocio.RESENAS_RESPONDER, "AP-CU150-02");
+            roles.exigirEnRutaPrevia(dsl, aResponder.socioId(), ctx, PermisoDelSocio.RESENAS_RESPONDER, "AP-CU150-02");
             String filtrado = ConsultarMisCompras.publicable(texto, 141).texto();
             if (resenas.responder(dsl, resenaId, filtrado, ctx.usuarioId(), clave, ahora())) {
                 return resenas.ver(dsl, resenaId).orElseThrow();

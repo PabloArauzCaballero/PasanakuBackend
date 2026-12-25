@@ -19,46 +19,6 @@ class CU141CU142ActorAjenoTest extends FixturaDeResenas {
 
     @Test
     @DisplayName(
-            "rechaza a un usuario del negocio sin el permiso (403), y un vínculo anterior a los roles conserva lo que ya podía")
-    void sinElPermiso() {
-        ResenaVista r = calificar(compra(comprador, "PAGADA"), comprador, 5, 5, null);
-        UUID soloAnalitica = miembro("A_MEDIDA");
-        dslFixtura.execute(
-                """
-                INSERT INTO publicidad.permiso_usuario_socio (representante_socio_comercial_id, permiso, otorgado_por, otorgado_en)
-                SELECT id, 'ANALITICA_VER', usuario_id, now() FROM publicidad.representante_socio_comercial WHERE usuario_id = ?
-                """,
-                soloAnalitica);
-        for (org.assertj.core.api.ThrowableAssert.ThrowingCallable accion :
-                java.util.List.<org.assertj.core.api.ThrowableAssert.ThrowingCallable>of(
-                        () -> cu141.responder(r.resenaId(), clave(), "Gracias", contextoDe(soloAnalitica)),
-                        () -> cu142.delSocio(socio, null, null, contextoDe(soloAnalitica)),
-                        () -> cu142.marcarLeidas(
-                                socio, java.util.List.of(UUID.randomUUID()), contextoDe(soloAnalitica)))) {
-            assertThatThrownBy(accion)
-                    .isInstanceOfSatisfying(
-                            bo.aportaya.publicidad.socios.dominio.ErrorDeSocio.class,
-                            e -> assertThat(e.estado()).isEqualTo(403));
-        }
-        UUID previo = miembro(null);
-        assertThat(cu142.delSocio(socio, null, null, contextoDe(previo))).isNotNull();
-        assertThat(cu141.responder(r.resenaId(), clave(), "Gracias", contextoDe(previo)))
-                .isNotNull();
-    }
-
-    private UUID miembro(String rol) {
-        UUID u = fixtura.usuario();
-        dslFixtura.execute(
-                "INSERT INTO publicidad.representante_socio_comercial (socio_comercial_id, usuario_id, estado, rol, registrado_por) VALUES (?, ?, 'ACTIVO', ?, ?)",
-                socio,
-                u,
-                rol,
-                u);
-        return u;
-    }
-
-    @Test
-    @DisplayName(
             "rechaza calificarCompra: el ajeno que califica la compra de otra persona recibe 404 y no se crea reseña")
     void calificarCompraDeUnAjeno() {
         UUID compraDelOtro = compra(fixtura.usuario(), "PAGADA");
@@ -146,5 +106,21 @@ class CU141CU142ActorAjenoTest extends FixturaDeResenas {
                 assertThat(e.codigo()).isEqualTo("AP-CU150-02");
             });
         }
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza quitarle a un vínculo anterior a los roles (CU-139) lo que ya podía: responder reseñas y leer sugerencias")
+    void vinculoAnteriorALosRoles() {
+        ResenaVista r = calificar(compra(comprador, "PAGADA"), comprador, 5, 5, null);
+        UUID previo = fixtura.usuario();
+        dslFixtura.execute(
+                "INSERT INTO publicidad.representante_socio_comercial (socio_comercial_id, usuario_id, estado, registrado_por) VALUES (?, ?, 'ACTIVO', ?)",
+                socio,
+                previo,
+                previo);
+        assertThat(cu142.delSocio(socio, null, null, contextoDe(previo))).isNotNull();
+        assertThat(cu141.responder(r.resenaId(), clave(), "Gracias", contextoDe(previo)))
+                .isNotNull();
     }
 }

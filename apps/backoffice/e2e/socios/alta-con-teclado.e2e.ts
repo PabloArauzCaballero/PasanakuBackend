@@ -92,7 +92,6 @@ test('el alta entera, de los datos a los accesos, solo con teclado', async ({ pa
   await expect(page.getByText('Sin coincidencias').first()).toBeVisible()
   await pulsar('Siguiente')
 
-  await pulsar('Enviar a revisión')
   const decision = page.getByRole('combobox', { name: 'Decisión' })
   await llegar(page, decision, 'Decisión')
   await page.keyboard.type('Aprobar')

@@ -16,18 +16,30 @@ export class Sesion {
   readonly estado = this.estadoInterno.asReadonly()
   readonly abierta = computed(() => this.estadoInterno() === 'ABIERTA')
 
+  /** Se cortó estando adentro (venció o le quitaron el acceso), no porque la persona haya salido. */
+  private readonly cortada = signal(false)
+  readonly terminada = this.cortada.asReadonly()
+
   token(): string | null {
     return this.acceso()
   }
 
   abrir(acceso: string): void {
     this.acceso.set(acceso)
+    this.cortada.set(false)
     this.estadoInterno.set('ABIERTA')
   }
 
   cerrar(): void {
     this.acceso.set(null)
     this.estadoInterno.set('ANONIMA')
+  }
+
+  /** Dos pedidos pueden rechazarse a la vez: el segundo encuentra la sesión ya cerrada y no borra el aviso. */
+  terminar(): void {
+    const estaba = this.abierta() || this.cortada()
+    this.cerrar()
+    this.cortada.set(estaba)
   }
 
   restaurando(): void {

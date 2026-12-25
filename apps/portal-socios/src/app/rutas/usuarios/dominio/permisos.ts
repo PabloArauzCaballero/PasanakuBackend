@@ -40,6 +40,10 @@ export const AREAS: readonly { area: string; filas: readonly Fila[] }[] = [
     { permiso: 'USUARIOS_ADMINISTRAR', texto: 'Administrar a los usuarios' },
   ] },
 ]
+/** El dinero es de todo el negocio: solo para quien trabaja en todas las sucursales (AP-CU145-16). */
+export const DE_DINERO: ReadonlySet<Permiso> = new Set<Permiso>(['BILLETERA_VER', 'BILLETERA_RETIRAR', 'CUENTA_BANCARIA_GESTIONAR'])
+export const sinDinero = (p: ReadonlySet<Permiso>): ReadonlySet<Permiso> => new Set([...p].filter((x) => !DE_DINERO.has(x)))
+
 const REQUIERE = new Map(AREAS.flatMap((a) => a.filas).flatMap((f) => (f.requiere ? [[f.permiso, f.requiere] as const] : [])))
 
 /** Marcar «editar» marca «ver»; desmarcar «ver» desmarca lo que lo necesita: lo mismo que completa el servidor. */

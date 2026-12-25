@@ -154,6 +154,18 @@ Las tres últimas ya traen un valor: no hace falta cargarlas. Para probar cada c
   aprobar. Cada resultado guarda que fue simulado, y la base no deja cambiarlo.
 - Con `PERFIL_SPRING=production` o `staging`, cumplimiento **no arranca** si la variable está en `true`; y publicidad no deja
   aprobar un negocio cuyo control fue simulado.
+- Si una base con altas de prueba llegara a otro entorno, esos negocios se encuentran así. Tiene que dar cero filas antes de
+  usar una base en producción:
+
+  ```sql
+  SELECT s.id, s.estado
+    FROM publicidad.expediente_kyb_socio e JOIN publicidad.socio_comercial s ON s.id = e.socio_comercial_id
+   WHERE e.estado = 'APROBADO'
+     AND (e.listas_simuladas IS NOT FALSE
+          OR EXISTS (SELECT 1 FROM publicidad.beneficiario_final_socio b
+                      WHERE b.socio_comercial_id = s.id AND b.sustituido_en IS NULL AND b.listas_simuladas IS NOT FALSE));
+  ```
+
 - **Producción queda bloqueada para altas** hasta que Cumplimiento elija la fuente real y se conecte.
 
 ## Operador de TEST con código por correo (D39, 2026-12-11)
@@ -812,6 +824,13 @@ Antes de cada pase, listar las obligatorias (las que no tienen `:-`) que el pase
 diff <(git show origin/test:docker-compose.coolify.yml | grep -oE '\$\{[A-Z_0-9]+\}' | sort -u) \
      <(git show origin/<rama-del-pase>:docker-compose.coolify.yml | grep -oE '\$\{[A-Z_0-9]+\}' | sort -u)
 ```
+
+## Primer ingreso al backoffice y siembra de operadores (ADR-092, 2026-12-25)
+
+Variables, orden y pasos para entrar: `docs/operacion/ingreso-al-backoffice.md`. Variables nuevas de identidad, opcionales y
+vacías por omisión: `IDENTIDAD_SIEMBRA_OPERADORES` y `IDENTIDAD_SIEMBRA_ARCHIVO`. Antes de redesplegar hay que correr
+`politica_invitacion_test.sh`: agrega la política `ENROLAMIENTO_FACTOR`. Con `IDENTIDAD_FACTOR_CORREO_OPERADOR=true` (D39) no
+se pide activar el autenticador.
 
 ## Correo real, URL del backoffice y métricas: variables del carril L4 (2026-12-12)
 

@@ -1,0 +1,12 @@
+Con dev integrado (#982 incluido).
+test webTest contractTest testBarrido → BUILD SUCCESSFUL in 1m 16s
+integrationTest → BUILD SUCCESSFUL in 3m 39s
+
+test: 267 pruebas, 0 fallos
+webTest: 234 pruebas, 0 fallos
+contractTest: 22 pruebas, 0 fallos
+testBarrido: 3 pruebas, 0 fallos
+integrationTest: 489 pruebas, 0 fallos
+
+Espera de 24 h en el step-up con sesion OPERADOR y rol svc_identidad (CU196RecuperacionTest): PASS.
+La misma prueba con el CU04StepUp anterior a #982: FAILED.

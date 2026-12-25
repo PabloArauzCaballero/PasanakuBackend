@@ -1,13 +1,13 @@
-> **AVANCE: 42 / 44 — 95.5 %.**
+> **AVANCE: 47 / 48 — 97.9 %.**
 
 Describe toda la rama de E7, no solo lo que entró en #977.
 
 # Reporte — E7 · KYP del proveedor: alta, paquetes, accesos y subusuarios
 
-- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e7-kyp-proveedores-20261225` (sobre #977 de E3, `3b9c6bf41`)
+- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e7-kyp-proveedores-20261225` (unida en local con #977 `d6e7bb5c2` y #993 `c5aa4103e`)
 - Peldaño alcanzado: servidor y contratos `REGRESSION_VERIFIED` en publicidad, identidad y cumplimiento · pantallas `VERIFIED`
   contra los servicios reales, con capturas miradas. El peldaño del trabajo es el más bajo: **`VERIFIED`**.
-- **Dependencia: #993 (E12).** Sin él, un operador que solo tiene Publicidad no pasa del ingreso al backoffice (ver «Riesgos»).
+- **Orden: #977 y #993 entran antes.** Sin #993, un operador que solo tiene Publicidad no pasa del ingreso al backoffice.
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
@@ -25,7 +25,9 @@ Describe toda la rama de E7, no solo lo que entró en #977.
 | H5.S4.M5 | Alta, aprobación, invitación y subusuario por las pantallas, contra los servicios reales | `recorrido/pantallas-reales.cjs` | **14 de 14 PASS** · `evidencia/04-pantallas-reales.txt` |
 | H5.S4.M6 | El chat se entera por Kafka real de permisos, paquete y revocación | recorrido, paso 15 | PASS |
 | H5.S4.M7–M8 | Observaciones menores de R4 y propuesta de paquetes | specs · `PROPUESTA-PAQUETES.md` | PASS |
-| H5 | Recorrido real con matriz negativa, gates e integración con E3 | `recorrido/recorrido_nuevo.py` | **155 de 155 PASS** |
+| H5 | Recorrido real con matriz negativa, gates e integración con E3 | `recorrido/recorrido_nuevo.py` | **162 de 162 PASS** |
+| H5.S5 | Unión con #977 y #993; dinero solo con todas las sucursales; sesión cortada bien explicada | suites, recorrido y pantallas sobre la unión | PASS |
+| H5.S3.M8 | Control de rol real de T1 | `verificar_rol_real.py` | salida 0 |
 
 La matriz negativa del encargo, contra los servicios reales: otro negocio (403/404), subusuario sin permiso (403), sucursal
 ajena (403/404/422), usuario revocado con la sesión abierta (el mismo token deja de entrar), sin sesión (401), escalar los
@@ -33,12 +35,12 @@ propios permisos (403 `AP-CU145-11`) y edición simultánea (una entra, la otra 
 
 ## A medias
 ### H5.S1.M3 — Reporte y PR
-- Qué anda: reporte y evidencia. Qué no anda: el PR no está abierto. Qué falta: que se fusione #977. Dónde quedó: esta rama.
+- Qué anda: reporte y evidencia. Qué no anda: el PR no está abierto. Qué falta: que se fusionen #977 y #993. Dónde quedó: esta rama.
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H5.S3.M8 | TODO | Que se fusione el PR de T1 con `verificar_rol_real.py` |
+| ninguna | | |
 
 ## Evidencia
 - `evidencia/01-reproduccion.txt`, `02-recorrido-nuevo.txt`, `03-pruebas-y-gates.txt` y `04-pantallas-reales.txt`.
@@ -50,6 +52,7 @@ propios permisos (403 `AP-CU145-11`) y edición simultánea (una entra, la otra 
 ## Seguridad (regla 90.6)
 | Amenaza | Control | Prueba |
 |---|---|---|
+| Mover dinero del negocio desde una sola sucursal | `AccesoDelSocio` quita los permisos de dinero; `AP-CU145-16` al darlos | `CU145PermisosDelUsuarioTest`, recorrido 12 |
 | Ver o tocar otro negocio | `RolesDelSocio.exigir` contra el vínculo en cada pedido; 404 | recorrido 10 |
 | Escalar permisos o invitar a alguien que puede más | `ApoyoDeUsuariosDelSocio`, `AP-CU145-11` | `CU145PermisosDelUsuarioTest`, recorrido 10 |
 | Quien carga se aprueba a sí mismo | servicio y R-PUB-30 en la base | `CU143CargarExpedienteTest`, recorrido 6 |
@@ -79,7 +82,8 @@ ver la billetera, retirar y confirmar entregas; eso está en la matriz negativa.
 ## Desvíos del plan
 - Por las pantallas reales apareció un defecto propio: guardar dos cosas seguidas mostraba «Otra persona cambió este
   expediente» sin que hubiera nadie más. La ficha usaba la versión vieja hasta volver a consultar. Corregido, con prueba.
-- Se integró la rama de E3 dos veces: la segunda, por orden de la orquestadora, partiendo de su commit final.
+- Se integró la rama de E3 tres veces; la última, `d6e7bb5c2`. Donde las dos resolvían lo mismo quedó lo de E3. De esta rama se
+  repuso un caso que lo suyo no cubría: un vínculo anterior a los roles conserva lo que ya podía en reseñas y sugerencias.
 - Se tocaron archivos del resto del portal (`nucleo/roles.ts`, `socio-activo.ts`, `guardas.ts` y los botones de productos,
   ventas, reseñas, sugerencias, perfil y sucursales). En la unión quedó la versión de E3; de esta rama, solo sugerencias y la
   regla de analítica.
@@ -91,9 +95,8 @@ ver la billetera, retirar y confirmar entregas; eso está en la matriz negativa.
 - **Producción queda bloqueada para altas** hasta que Cumplimiento elija la fuente real de listas y se conecte. Es a propósito:
   sin fuente el control responde 503, y con las simuladas prendidas el servicio no arranca.
 - En TEST las altas terminan solo si se carga `CRIBADO_LISTAS_SIMULADAS=true` (`despliegue/TEST.md`).
-- **El ingreso de un operador de Publicidad se corta en `dev`**: su sesión lleva el rol `OPERADOR` y las rutas del autenticador
-  solo admiten `BACKOFFICE`, así que recibe 403. Lo corrige #993 de E12. Las pantallas reales se probaron con ese cambio
-  aplicado solo en la imagen local.
+- `consultarPermisosDeDinero` y el rol que recibe `nucleo-financiero` ya excluyen a quien trabaja en algunas sucursales. Usuarios
+  de hoy afectados: ninguno, porque en `dev` todavía no se puede limitar a nadie por sucursal.
 - Sin `SOCIOS_CUENTAS_PIMIENTA` cargada en TEST, la cuenta bancaria vuelve a responder 503 (`despliegue/TEST.md`).
 
 ## Decisiones y ambigüedades
@@ -106,6 +109,7 @@ ver la billetera, retirar y confirmar entregas; eso está en la matriz negativa.
 | D5 | Umbral de 20 % y nivel de KYC exigido | Configuración | Cumplimiento |
 | D6 | «Quien carga no aprueba» | Nadie que haya cargado algo del expediente | Usuario |
 | D10 | Nivel de identidad del representante | **Decidido**: BASICO (documento, cinco fotos y revisión humana), declarado en la configuración | Usuario, trasladado por la orquestadora |
+| D11 | Dinero y sucursales | **Provisorio, de la orquestadora:** ver el saldo, retirar y cambiar la cuenta, solo con todas las sucursales. Ventas limitada a una pierde el saldo | Usuario |
 | D7 | ¿Atención confirma entregas? | No, como decidió E3; se puede dar a medida | Usuario |
 | D8 | Analítica para quien trabaja en algunas sucursales | No la ve: son números de todo el negocio | Usuario |
 | D9 | Quitar el último acceso de una persona | Cierra también su sesión abierta en la app; su cuenta sigue | Usuario |

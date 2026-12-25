@@ -144,6 +144,7 @@ export async function instalarDoble(page: Page, fallas: Fallas = {}, estado: Est
       }
       estado.beneficiarios = estado.beneficiarios.map((b) => ({ ...b, resultadoCribado: 'SIN_COINCIDENCIA' }))
       estado.cribado = { cribadoId: '00000000-0000-4000-8000-0000000000cc', resultado: 'SIN_COINCIDENCIA' }
+      estado.estado = 'EN_REVISION' // como el servidor: un control limpio ya lo deja en revisión
       return json(route, 200, expediente(estado))
     }
     if (metodo === 'POST' && ruta === `/socios/expedientes/${SOCIO}/decision`) {

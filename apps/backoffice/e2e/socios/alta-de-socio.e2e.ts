@@ -97,6 +97,11 @@ test.describe('socios — alta completa (backend simulado)', () => {
     await expect(page.getByText('Dueña Sintética')).toBeVisible()
     await expect(page.getByText('7654321')).toHaveCount(0) // el documento vuelve enmascarado
 
+    // la carga terminó: se puede avisar antes de la cuenta y las listas
+    await paso(page, 'Decisión')
+    await page.getByRole('button', { name: 'Enviar a revisión' }).click()
+    await expect(page.locator('ap-cabecera-de-pagina ap-chip-estado')).toHaveText('En revisión')
+
     // 4 · cuenta y listas. Inválido → reintento: cribado con la dependencia caída
     await paso(page, 'Cuenta y listas')
     await page.getByRole('button', { name: 'Pedir cribado' }).click()
@@ -122,7 +127,6 @@ test.describe('socios — alta completa (backend simulado)', () => {
 
     // 5 · decisión
     await paso(page, 'Decisión')
-    await page.getByRole('button', { name: 'Enviar a revisión' }).click()
     await expect(page.getByText('No falta nada: el expediente se puede aprobar.')).toBeVisible()
     await page.getByRole('combobox', { name: 'Decisión' }).selectOption('APROBAR')
     await page.getByRole('button', { name: 'Aprobar', exact: true }).click()

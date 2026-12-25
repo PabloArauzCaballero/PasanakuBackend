@@ -1,9 +1,11 @@
 import { TestBed } from '@angular/core/testing'
-import { describe, expect, it } from 'vitest'
+import { Router } from '@angular/router'
+import { describe, expect, it, vi } from 'vitest'
 import { configurar, estabilizar, fallar, pedido } from '../../../pruebas/entorno'
 import { billetera } from '../../../pruebas/doble/nucleo'
 import { conRol, misSocios } from '../../../pruebas/doble/publicidad'
 import { SOCIO_A } from '../../../pruebas/doble/comunes'
+import { Sesion } from '../nucleo/sesion'
 import { Shell } from './shell'
 
 async function montar() {
@@ -80,6 +82,16 @@ describe('Shell del portal · menú lateral fijo y negocio activo', () => {
     await estabilizar()
     expect(el.textContent).toContain('Todavía no representás a ningún negocio')
     expect(el.textContent).toContain('abrí el enlace del correo')
+  })
+
+  it('si la sesión se corta estando adentro (venció o le quitaron el acceso), va al ingreso', async () => {
+    const { ctrl } = await montar()
+    const ir = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true)
+    pedido(ctrl, 'GET', '/socios/mios').flush(misSocios.dos)
+    await estabilizar()
+    TestBed.inject(Sesion).terminar()
+    await estabilizar()
+    expect(ir).toHaveBeenCalledWith('/ingreso')
   })
 
   it('con error, mensaje accionable y reintento', async () => {

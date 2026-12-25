@@ -35,6 +35,13 @@ public record AsignacionDeAcceso(
         if (plantilla == RolDelSocio.ADMIN && !todasLasSucursales) {
             throw invalido("sucursales", "Quien administra el negocio lo hace en todas las sucursales.");
         }
+        if (!todasLasSucursales && permisos.stream().anyMatch(PermisoDelSocio.DE_DINERO::contains)) {
+            throw new ErrorDeSocio(
+                    422,
+                    "AP-CU145-16",
+                    "La billetera y la cuenta bancaria son de todo el negocio: solo las maneja quien trabaja en todas las sucursales.",
+                    Map.of("campo", "permisos"));
+        }
         if (!todasLasSucursales
                 && !delNegocio.delSocio(dsl, socioId, sucursales).containsAll(sucursales)) {
             throw new ErrorDeSocio(

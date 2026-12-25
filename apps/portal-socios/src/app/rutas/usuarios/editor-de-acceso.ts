@@ -4,7 +4,7 @@ import { Casilla } from '@aportaya/ui/casilla/casilla'
 import { Esqueleto } from '@aportaya/ui/esqueleto/esqueleto'
 import { GrupoRadio } from '@aportaya/ui/grupo-radio/grupo-radio'
 import { recursoDeSucursales } from './dominio/api-de-usuarios'
-import { AREAS, conPermiso, faltaDe, type Acceso, type MiAlcance, type Permiso, type Plantilla } from './dominio/permisos'
+import { AREAS, conPermiso, DE_DINERO, faltaDe, sinDinero, type Acceso, type MiAlcance, type Permiso, type Plantilla } from './dominio/permisos'
 import { OPCIONES_DE_PLANTILLA } from './dominio/usuarios'
 
 /**
@@ -19,12 +19,13 @@ import { OPCIONES_DE_PLANTILLA } from './dominio/usuarios'
     <ap-grupo-radio etiqueta="Qué puede hacer" variante="tarjetas" [opciones]="opciones()" [elegido]="acceso().plantilla" (elegidoChange)="elegir($event)" />
     @if (acceso().plantilla === 'A_MEDIDA') {
       @if (limitado()) { <p class="nota">Lo que aparece apagado es lo que vos no tenés: no se lo podés dar a otra persona.</p> }
+      @if (!acceso().todas) { <p class="nota">La billetera y la cuenta bancaria son de todo el negocio: no se dan a quien trabaja en algunas sucursales.</p> }
       <div class="areas">
         @for (a of areas; track a.area) {
           <fieldset>
             <legend>{{ a.area }}</legend>
             @for (f of a.filas; track f.permiso) {
-              <ap-casilla [marcada]="acceso().permisos.has(f.permiso)" [deshabilitada]="!tengo(f.permiso)" (marcadaChange)="permiso(f.permiso, $event)">{{ f.texto }}</ap-casilla>
+              <ap-casilla [marcada]="acceso().permisos.has(f.permiso)" [deshabilitada]="!sePuedeDar(f.permiso)" (marcadaChange)="permiso(f.permiso, $event)">{{ f.texto }}</ap-casilla>
             }
           </fieldset>
         }
@@ -33,9 +34,9 @@ import { OPCIONES_DE_PLANTILLA } from './dominio/usuarios'
     }
     @if (acceso().plantilla === 'ADMIN') { <p class="nota">Quien administra trabaja en todas las sucursales.</p> }
     @else {
-      <ap-grupo-radio etiqueta="Dónde" [opciones]="donde()" [elegido]="acceso().todas ? 'todas' : 'algunas'" (elegidoChange)="poner({ todas: $event === 'todas' })" />
+      <ap-grupo-radio etiqueta="Dónde" [opciones]="donde()" [elegido]="acceso().todas ? 'todas' : 'algunas'" (elegidoChange)="alcance($event === 'todas')" />
       @if (!acceso().todas) {
-        <p class="nota">Ve solo las ventas de esas sucursales. La analítica no, porque es de todo el negocio.</p>
+        <p class="nota">Ve solo las ventas de esas sucursales. La billetera y la analítica no, porque son de todo el negocio.</p>
         @if (sucursales.isLoading()) { <ap-esqueleto forma="filas" [lineas]="2" etiqueta="Cargando las sucursales" /> }
         @else if (activas().length) {
           <fieldset>
@@ -71,6 +72,7 @@ export class EditorDeAcceso {
   protected readonly falta = computed(() => faltaDe(this.acceso()))
   /** Sin el dato de mis permisos (servidor anterior), no se apaga nada: decide el servidor. */
   protected readonly tengo = (p: Permiso) => !this.miAlcance().permisos.size || this.miAlcance().permisos.has(p)
+  protected readonly sePuedeDar = (p: Permiso) => this.tengo(p) && (this.acceso().todas || !DE_DINERO.has(p))
   protected readonly enMiSucursal = (id: string) => this.miAlcance().todas || this.miAlcance().sucursales.has(id)
   protected readonly limitado = computed(() => AREAS.some((a) => a.filas.some((f) => !this.tengo(f.permiso))))
   /** Una plantilla que incluye algo que no tengo no se ofrece: solo quien administra todo reparte Administración. */
@@ -88,6 +90,10 @@ export class EditorDeAcceso {
     const plantilla = v as Plantilla
     const mios = new Set([...this.acceso().permisos].filter(this.tengo))
     this.poner({ plantilla, ...(plantilla === 'A_MEDIDA' ? { permisos: mios } : {}), ...(plantilla === 'ADMIN' ? { todas: true } : {}) })
+  }
+  /** Al limitar a algunas sucursales, el dinero se desmarca a la vista: no se quita recién al guardar. */
+  protected alcance(todas: boolean): void {
+    this.poner({ todas, ...(todas ? {} : { permisos: sinDinero(this.acceso().permisos) }) })
   }
   protected permiso(p: Permiso, si: boolean): void {
     this.poner({ permisos: conPermiso(this.acceso().permisos, p, si) })

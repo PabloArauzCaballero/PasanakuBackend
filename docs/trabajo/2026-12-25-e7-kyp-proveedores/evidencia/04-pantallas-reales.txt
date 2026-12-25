@@ -1,4 +1,4 @@
-$ node recorrido/pantallas-reales.cjs   (backoffice y portal contra gateway, servicios, PostgreSQL y Kafka reales; datos sinteticos; identidad con el cambio de #993)
+$ node recorrido/pantallas-reales.cjs   (backoffice y portal contra gateway, servicios, PostgreSQL y Kafka reales, con #977 y #993 unidos; datos sinteticos)
 PASS  la operadora que carga ingresa por la pantalla, con segundo factor 
 PASS  1 datos: el expediente se abre y sigue en documentos 
 PASS  2 documentos: suben los tres 
@@ -12,7 +12,7 @@ PASS  7 invitación a una persona sin cuenta: pide dos datos más y la manda
 PASS  8 la administradora activa su acceso e ingresa al portal 
 PASS  9 crea a una persona con permisos a medida 
 PASS  10 a medida: el menú muestra solo lo suyo ["Productos","Importar catálogo"]
-PASS  11 revocado con la sesión abierta: no ve más productos /productos
+PASS  11 revocado con la sesión abierta: va al ingreso y le dice qué pasó 
 
 respuestas 4xx/5xx vistas por el navegador:
   carga 401 POST /api/v1/sesion/refrescar
@@ -29,4 +29,4 @@ respuestas 4xx/5xx vistas por el navegador:
   beto 401 GET /api/v1/socios/{id}/productos
   beto 401 GET /api/v1/publicidad/categorias
 
-14 de 14 PASS · fallas: ninguna · negocio 7d54542a…
+14 de 14 PASS · fallas: ninguna · negocio 80137e76…

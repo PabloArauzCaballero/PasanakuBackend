@@ -31,6 +31,13 @@ public enum PermisoDelSocio {
     PUBLICIDAD_GESTIONAR(null),
     USUARIOS_ADMINISTRAR(null);
 
+    /**
+     * El dinero es de TODO el negocio: no hay saldo por sucursal. Quien trabaja solo en algunas no lo ve, no lo retira ni
+     * cambia a que cuenta va ({@link AccesoDelSocio}).
+     */
+    public static final Set<PermisoDelSocio> DE_DINERO =
+            Set.copyOf(EnumSet.of(BILLETERA_VER, BILLETERA_RETIRAR, CUENTA_BANCARIA_GESTIONAR));
+
     private final PermisoDelSocio requiere;
 
     PermisoDelSocio(PermisoDelSocio requiere) {

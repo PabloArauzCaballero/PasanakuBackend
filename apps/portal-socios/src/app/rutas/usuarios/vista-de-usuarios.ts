@@ -120,7 +120,7 @@ export class VistaDeUsuarios {
     if (esUltimoAdmin(u, this.filas())) return 'Única persona con Administración que puede entrar'
     const n = u.sucursales?.length ?? 0
     const donde = u.todasLasSucursales === false ? (n === 1 ? 'En 1 sucursal' : `En ${n} sucursales`) : 'En todo el negocio'
-    return plantillaDe(u) === 'A_MEDIDA' ? `${u.permisos?.length ?? 0} permisos · ${donde}` : donde
+    return plantillaDe(u) === 'A_MEDIDA' ? `${u.permisos?.length === 1 ? '1 permiso' : `${u.permisos?.length ?? 0} permisos`} · ${donde}` : donde
   }
 
   /** Por qué no se lo puede tocar, o `null`. */

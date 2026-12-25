@@ -1370,6 +1370,7 @@ paths:
   #   AP-CU145-13  TOPE_DE_USUARIOS               · el paquete no admite mas usuarios (R-PUB-32, E7)
   #   AP-CU145-14  SUCURSAL_DESCONOCIDA           · la sucursal no es de este negocio (E7)
   #   AP-CU145-15  DEMASIADOS_ENVIOS          · ya se le mandaron hoy las invitaciones que permite la politica (E7)
+  #   AP-CU145-16  DINERO_SIN_TODAS_LAS_SUCURSALES · la billetera y la cuenta son de todo el negocio: no se dan a quien trabaja en algunas (E7)
   #
   # CU-175 · Definir los paquetes y habilitarle uno a un negocio (E7)
   #   AP-CU175-01  PAQUETE_NO_DISPONIBLE          · no existe o esta retirado

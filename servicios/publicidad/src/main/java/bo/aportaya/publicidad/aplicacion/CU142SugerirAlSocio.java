@@ -128,7 +128,7 @@ public class CU142SugerirAlSocio {
         if (!sugerencias.socioActivo(dsl, socioId)) {
             throw new NoEncontrado();
         }
-        roles.exigir(dsl, socioId, ctx, false, permiso, "AP-CU150-02");
+        roles.exigirEnRutaPrevia(dsl, socioId, ctx, permiso, "AP-CU150-02");
     }
 
     public Pagina<SugerenciaVista> mias(Integer limite, String cursor, ContextoSesion ctx) {

@@ -69,7 +69,7 @@ normas: [ASFI Seguridad de la Información, ISO/IEC 27001 A.5.15-A.5.18, ISO/IEC
 | 3a | Dispositivo nuevo + retiro inmediato | [[evaluacion_antifraude]] eleva el puntaje y puede exigir revisión manual (`R-BIL-09`) |
 | 5a | Sesión expirada o revocada | Toda operación en curso se rechaza; no hay continuidad silenciosa |
 | 3b | **Operador** en un dispositivo ya marcado confiable | Se le exige el factor igual; `es_confiable` no habilita ningún atajo (`R-SEG-10`) |
-| 4c | **Operador sin TOTP enrolado** | No entra: `FACTOR_NO_ENROLADO`. Se lo deriva a la **invitación de un solo uso** que recibió en su correo institucional al darse de alta, donde elige su clave y enrola su TOTP sin necesitar una sesión previa ([[CU-09 Cambiar credenciales y solicitar la baja]] §10); si perdió el teléfono, pide la reinscripción del factor, que otra persona de seguridad aprueba (§11). Una asignación de rol sin factor deja al operador afuera, y eso es lo correcto |
+| 4c | **Operador sin TOTP enrolado** | No entra. Si nunca tuvo uno, lo activa desde el ingreso con un código a su correo ([[CU-194 Activar el primer autenticador desde el ingreso]]); si no, `FACTOR_NO_ENROLADO`. También se lo deriva a la **invitación de un solo uso** que recibió en su correo institucional al darse de alta, donde elige su clave y enrola su TOTP sin necesitar una sesión previa ([[CU-09 Cambiar credenciales y solicitar la baja]] §10); si perdió el teléfono, pide la reinscripción del factor, que otra persona de seguridad aprueba (§11). Una asignación de rol sin factor deja al operador afuera, y eso es lo correcto |
 | 4d | Alguien intenta enrolar `SMS` o `WHATSAPP` como factor de un operador | Rechazo `FACTOR_NO_ADMISIBLE`: canales apagados ([[ADR-035 Canales por defecto]]) y expuestos al intercambio de SIM (`R-SEG-10`) |
 | 1b | **Cuenta de servicio** (CU-136) vencida o revocada, con la clave correcta | No entra: `AP-CU04-02` y el intento queda con motivo `CUENTA_DE_SERVICIO_NO_VIGENTE`; quien no es cuenta de servicio no se ve afectado |
 | 6b | Acción con `permiso.requiere_mfa` sin desafío vigente | Se pide reautenticación por paso; la vigencia del desafío es corta y está atada a la operación, no a la sesión |
@@ -119,6 +119,8 @@ export const ErroresCU04 = {
 | `FACTOR_NO_ENROLADO` | El usuario tiene rol operativo y no tiene TOTP confirmado (`R-SEG-10`) |
 | `FACTOR_NO_ADMISIBLE` | Se intentó usar `SMS` o `WHATSAPP` como factor de un operador (`R-SEG-10`) |
 | `ATADURA_INVALIDA` (`AP-CU04-12`) | Step-up v2: la firma de operador pide atadura a medias, un acto de otra audiencia, un propósito que no es `ADMIN`, o un recurso, monto o moneda mal formados (`step-up-jwt.md §v2`) |
+| `ENROLAMIENTO_REQUERIDO` (`AP-CU04-14`) | Operador sin autenticador, clave correcta: el código para activarlo ya salió a su correo (CU-194) |
+| `CORREO_NO_ENVIADO` (`AP-CU04-15`) | El proveedor no aceptó el correo con el código; no cuenta para el bloqueo |
 
 ## Descomposición atómica
 
@@ -285,7 +287,7 @@ Entonces se le pide su factor enrolado y no se envia correo
 
 Dado un operador sin factor y con correo confirmado
 Cuando entra
-Entonces sigue rechazado con AP-CU04-06 y no se envia correo (R-SEG-10)
+Entonces el codigo del correo solo le sirve para activar su autenticador (AP-CU04-14) y no se abre sesion (R-SEG-10)
 
 Dado el interruptor ENCENDIDO y un operador con correo verificado y sin TOTP
 Cuando ingresa
@@ -309,7 +311,7 @@ Entonces nada cambia para el: AP-CU04-10
 
 Dado el interruptor APAGADO (como en produccion) y un operador con correo verificado y sin TOTP
 Cuando ingresa
-Entonces AP-CU04-06 y no se manda correo, igual que hoy
+Entonces solo puede activar su autenticador (AP-CU04-14) y no se abre sesion
 
 Dado el interruptor APAGADO
 Cuando un operador sin TOTP abre un step-up
@@ -501,7 +503,7 @@ Sus criterios están en el bloque gherkin de arriba (el que lee `scripts/verific
 
 ## Ver también
 
-[[CU-08 Asignar y revocar roles de operador]] · [[CU-09 Cambiar credenciales y solicitar la baja]] · [[CU-11 Retirar saldo]] · [[CU-55 Gestionar un incidente de seguridad]] · [[ADR-038 Acceso administrativo · segundo factor y recuperación asistida]] · [[Seguridad]] · [[Restricciones]] · [[CU-135 Crear, editar y retirar roles personalizados con step-up y cuatro ojos]]
+[[CU-08 Asignar y revocar roles de operador]] · [[CU-09 Cambiar credenciales y solicitar la baja]] · [[CU-11 Retirar saldo]] · [[CU-55 Gestionar un incidente de seguridad]] · [[ADR-038 Acceso administrativo · segundo factor y recuperación asistida]] · [[Seguridad]] · [[Restricciones]] · [[CU-135 Crear, editar y retirar roles personalizados con step-up y cuatro ojos]] · [[CU-194 Activar el primer autenticador desde el ingreso]] · [[CU-195 Usar y regenerar códigos de respaldo]] · [[CU-196 Recuperar el autenticador sin abrir un atajo]]
 
 El avance de los tutoriales de quien ya ingresó (backoffice y app) se guarda en [[progreso_tutorial]]; no es evidencia de autenticación, es el estado de ayuda de la sesión (ADR-045, supuesto a confirmar con Pablo).
 
