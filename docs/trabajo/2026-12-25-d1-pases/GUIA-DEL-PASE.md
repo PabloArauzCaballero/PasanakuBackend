@@ -136,6 +136,7 @@ piezas() {
   for s in garantia grupos; do mira "reemplazo y disolucion, interruptor en $s (E12 -h24)" servicios/$s/src/main/resources/application.yml 'REEMPLAZO_Y_DISOLUCION_HABILITADO:false'; done
   git -C "$r" grep -qE 'TRASPASO_DE_CUPO_HABILITADO:false' "$c" -- 'servicios/*/src/main/resources/application.yml' && echo "bien   traspaso de cupo, interruptor (E12)" || { echo "FALTA  traspaso de cupo, interruptor (E12)"; f=1; }
   mira "comision al mayor (E15, condicion 28)" servicios/tarifas/src/main/java/bo/aportaya/tarifas/dominio/AsientoDeComision.java 'INGRESO_COMISIONES\("4\.1\.[0-9]+"\)'
+  mira "comisiones viejas al mayor (E15, condicion 28)" servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/aplicacion/ConsumoDeAsientos.java 'esMadreDe'
   mira "aviso de version nueva (#1049)" apps/movil/lib/dominio/verificacion_contrato.dart "versionDeContratoCompilada = '2'"
   [ $f = 0 ] && echo SEGUIR || echo "PARAR: no empezar el pase y avisar a la orquestadora"
 }
@@ -428,7 +429,13 @@ Tiene que salir: `0` en todas (las entregas sin asiento solo se anotan, y se avi
 | Representantes sin rol | Seguir y anotar la cantidad: **dejan de entrar** hasta que alguien les asigne un rol desde Accesos. Hacerlo apenas termine el pase |
 | Tarifas cargadas | **Parar** y avisar: no se carga ninguna antes del arreglo de comisiones. La de la entrega de turno no cuenta: viene de fábrica |
 
-- `asientos=false`: **ponerla en `true` en Coolify, después de correr la consulta de devoluciones de acá abajo. Es obligatorio en TEST** (condición 19). Con `false`, las entregas, las coberturas y las comisiones no llegan al mayor. Al encenderla:
+- **El registro en el mayor, en este orden y sin saltear ninguno** (condiciones 19 y 28):
+  1. La condición 28 está en el pase: lo dice «piezas del segundo factor». Sin ella, las comisiones se rechazan aunque el interruptor esté encendido.
+  2. El conteo: «entregas sin asiento», arriba, y la consulta de devoluciones, abajo.
+  3. El interruptor: cargarlo en `true` en Coolify, **sin redesplegar**. Empieza a regir con el despliegue del paso 6, ya con la 28 adentro.
+  4. La comprobación, en el paso 7. Si había comisiones apartadas, antes se reprocesan en el paso 6-C.
+- **Avisar a Contabilidad, y hacer el pase antes del 31 de diciembre si se puede:** lo de diciembre que se asiente en enero queda en enero.
+- `asientos=false`: **ponerla en `true` en Coolify, en ese orden. Es obligatorio en TEST** (condición 19). Con `false`, las entregas, las coberturas y las comisiones no llegan al mayor. Al encenderla:
   - Se asientan solas, una sola vez, también las atrasadas. **Aparecen de golpe y con la fecha de ese día**, no con la del hecho: algo de noviembre asentado en enero queda en enero. El total es correcto; el mes, no.
     Avisar antes a Contabilidad (confirmado por E15; #1075 no lo cambia).
   - **No cerrar ningún mes** hasta que terminen de entrar y Contabilidad los haya mirado.
@@ -725,10 +732,10 @@ de nadie. No es un error.
 kaf() { docker exec aportaya-kafka "$@" --bootstrap-server kafka:9092 2>/dev/null; }
 colas() { kaf kafka-get-offsets --topic 'aportaya\..*\.DLT' | awk -F: '{s[$1]+=$3} END {for (t in s) print t, s[t]}' | sort; }
 sin_reprocesar() { local fin leido; fin=$(kaf kafka-get-offsets --topic "$1.DLT" | awk -F: 'NF==3 {s+=$3; n++} END {if (n) print s}'); leido=$(kaf kafka-consumer-groups --describe --group "reproceso-$1" | awk -v t="$1.DLT" '$2==t {s+=$4} END {print s+0}'); [ -n "$fin" ] && echo $((fin - leido)) || echo "PARAR: no pude leer la cola"; }
-colas > respaldos/colas-antes.txt; wc -l < respaldos/colas-antes.txt; awk '$2 > 0' respaldos/colas-antes.txt; sin_reprocesar aportaya.aportes.reembolso_ejecutado
+colas > respaldos/colas-antes.txt; wc -l < respaldos/colas-antes.txt; awk '$2 > 0' respaldos/colas-antes.txt; sin_reprocesar aportaya.aportes.reembolso_ejecutado; sin_reprocesar aportaya.tarifas.comision_devengada
 ```
 
-La última línea son los reembolsos apartados que nadie reprocesó. Si no es `0`, avisar a E11 antes de seguir.
+Las dos últimas líneas son los reembolsos y las comisiones apartados que nadie reprocesó. Si la primera no es `0`, avisar a E11 antes de seguir. La segunda se anota: se reprocesa en el paso 6-C.
 
 **Cuotas pagadas cuya plata ya volvió** (condición 172, de E11). Solo lee, y corre sobre lo que hoy tiene TEST. Repetirla después del pase:
 
@@ -1060,7 +1067,15 @@ SERVICIO=CAMBIAR CANAL=aportaya.CAMBIAR.CAMBIAR
 sin_reprocesar "$CANAL"; reprocesar "$SERVICIO" "$CANAL"; sleep 15; sin_reprocesar "$CANAL"
 ```
 
-Si la primera línea no es `0`, esa cola no está vacía: avisar antes de reprocesar. Con `salida 3` quedaron mensajes que ya se intentaron tres veces y los mira una persona. Usa hasta 768 MB mientras corre, y deja un contenedor detenido llamado `reproceso-…`
+Después, si en el paso 3 había comisiones apartadas (rechazadas antes de la condición 28):
+
+```bash
+sin_reprocesar aportaya.tarifas.comision_devengada; reprocesar nucleo-financiero aportaya.tarifas.comision_devengada; sleep 15; sin_reprocesar aportaya.tarifas.comision_devengada
+```
+
+Tiene que terminar en `salida 0` y `0`. Si vuelve a subir, **no insistir**: cada mensaje tiene tres intentos. Avisar a E15.
+
+Si la primera línea de los sellos no es `0`, esa cola no está vacía: avisar antes de reprocesar. Con `salida 3` quedaron mensajes que ya se intentaron tres veces y los mira una persona. Usa hasta 768 MB mientras corre, y deja un contenedor detenido llamado `reproceso-…`
 con las variables del servicio: borrarlo al terminar el pase. Lo ensayé así con `nucleo-financiero`; con otros servicios, no. El guion de E10 (#995) lo reemplaza cuando entre y se ensaye.
 
 ## Paso 7 · Comprobar
