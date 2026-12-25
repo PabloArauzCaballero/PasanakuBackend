@@ -1,0 +1,9 @@
+Commit fc7a05dd8
+
+nucleo-financiero integrationTest: TOTAL 759 mal 0
+Sin restar 1.2.02: "recargo, cobertura, entrega y pago del moroso..." FAILED, AssertionFailedError: [recargo]
+backoffice: 1840 passed (1840); typecheck y lint con salida 0
+tableros-por-rol.e2e.ts -g "financiero con datos": 1 passed; capturas miradas en escritorio claro y celular oscuro
+(antes de cambiar dos frases del veredicto; las capturas no se repitieron)
+aplicar.sql dos veces en base nueva: salida 0. sembrar.sql dos veces: 56 indicadores en ambas
+verificar_seguridad, verificar_criterios, verificar_boveda: salida 0
