@@ -15,7 +15,7 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 4 | Abrir el segundo factor con `svc_identidad` | **Cerrada en código** | #982 está en `dev` (`c0f5aae63`). En mi ensayo, el código de `test` responde 500 y el de `dev`, 201, con el rol real | — | TEST |
 | 5 | La app conserva la clave ante un 409 en proceso | Preparada | #996 está en `dev`. No lo reproduje | F1 | TEST |
 | 6 | El comercio cobra con `tarifas` real | Preparada | #1034 está en `dev`. Probé que su cambio de base no toca cotizaciones viejas; el cobro no lo reproduje | E1, R1 | TEST |
-| 7 | #977 con sucursal validada y alta de proveedor completa | Abierta | #977 sin aprobar, P1 nuevo a las 04:11, 3 checks en rojo, conflicto con `dev` | E3, E7, R2 | TEST |
+| 7 | #977 con sucursal validada y alta de proveedor completa | Abierta | E9 recorrió el alta entera en local (25/12): pasa; el correo de invitación no se probó. #977 sin aprobar, P1 nuevo a las 04:11, 3 checks en rojo, conflicto con `dev` | E3, E7, R2 | TEST |
 | 8 | #976 y el libro de asientos de E11 juntos | Abierta | #1036 está en `dev`. El libro de asientos de E11 es #1076, sin aprobar | E1, E11, R1 | TEST |
 | 9 | Rescate de inversión, o inversiones apagadas | Preparada | #1007 está en `dev` (`9046448f5`, dentro de #1063). Falta mirar en el servidor: los rescates viejos y los créditos pendientes tienen que dar 0 (guía, paso 3) | E11, R1, operador | TEST y producción |
 | 10 | #991 antes que #976; sin tarifas cargadas | Preparada | #1034 y #1036 están en `dev`, en ese orden. Falta mirar en el servidor que no haya tarifas cargadas (guía, paso 3) | E1, F1, operador | TEST y producción |
