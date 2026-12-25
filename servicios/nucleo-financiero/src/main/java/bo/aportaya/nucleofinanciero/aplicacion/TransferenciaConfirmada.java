@@ -51,23 +51,36 @@ public class TransferenciaConfirmada {
 
     /** Lo que se muestra y se confirma antes de transferir. {@code cuentaDestino} ya viene resuelta. */
     public Destino destino(UUID cuentaDestino, ContextoSesion ctx) {
-        String numero =
-                transaccion.execute(t -> datos.conContexto(ctx, dsl -> cuentas.numeroDeCuenta(dsl, cuentaDestino)
-                        .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(12, 2), "Ese destino no existe."))));
+        String numero = transaccion.execute(t -> datos.conContexto(ctx, dsl -> {
+            rechazarGrupo(dsl, cuentaDestino);
+            return cuentas.numeroDeCuenta(dsl, cuentaDestino)
+                    .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(12, 2), "Ese destino no existe."));
+        }));
         return new Destino(DestinoDeConfirmacion.deTransferencia(cuentaDestino), QrInterno.enmascarar(numero));
     }
 
     public SalidaTransferencia ejecutar(EntradaTransferencia entrada, Optional<String> evidencia, ContextoSesion ctx) {
+        if (entrada.monto().esCero()) {
+            throw new ErrorDeNegocio(CodigoError.de(12, 22), "El importe tiene que ser mayor que cero.");
+        }
         var acto = new LigaduraDeRetiro(
                 Proposito.TRANSFERENCIA,
                 entrada.cuentaOrigenId(),
                 DestinoDeConfirmacion.deTransferencia(entrada.destinoId()),
                 entrada.monto(),
                 entrada.claveIdempotencia());
-        boolean hecha = Boolean.TRUE.equals(
-                transaccion.execute(t -> datos.conContexto(ctx, dsl -> yaExiste(dsl, entrada, ctx))));
+        boolean hecha = Boolean.TRUE.equals(transaccion.execute(t -> datos.conContexto(ctx, dsl -> {
+            boolean existe = yaExiste(dsl, entrada, ctx);
+            if (!existe) {
+                rechazarGrupo(dsl, entrada.destinoId());
+            }
+            return existe;
+        })));
         // Ya hecha: el caso de uso compara y devuelve la original, o rechaza la clave que identifica otra. No mueve
         // nada.
+        if (!hecha) {
+            CU12TransferirSaldo.rechazarSiDicePagarUnaCuota(entrada);
+        }
         var permiso = hecha ? null : autorizacion.exigir(acto, evidencia, ctx);
         return transaccion.execute(t -> datos.conContexto(ctx, dsl -> {
             libro.bloquearIdempotencia(dsl, Optional.of(ctx.usuarioId()), ORIGEN, entrada.claveIdempotencia());
@@ -76,6 +89,12 @@ public class TransferenciaConfirmada {
             }
             return transferencias.ejecutar(entrada, ctx);
         }));
+    }
+
+    private void rechazarGrupo(DSLContext dsl, UUID cuentaDestino) {
+        if (cuentas.esDeGrupo(dsl, cuentaDestino)) {
+            throw CU12TransferirSaldo.aUnGrupoNo();
+        }
     }
 
     private boolean yaExiste(DSLContext dsl, EntradaTransferencia entrada, ContextoSesion ctx) {

@@ -4,13 +4,18 @@ import bo.aportaya.nucleofinanciero.dominio.puertos.HechosDeOtrosServicios;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.web.clientes.ClienteDeServicio;
+import java.net.http.HttpClient;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientResponseException;
 
 /**
  * Le pregunta a {@code grupos} y a {@code aportes}, por sus contratos.
@@ -34,24 +39,53 @@ import org.springframework.web.client.RestClient;
 @Component
 public class HechosPorHttp implements HechosDeOtrosServicios {
 
+    private static final Duration ESPERA = Duration.ofSeconds(3);
+
     private final ClienteDeServicio grupos;
     private final ClienteDeServicio aportes;
+    private final RestClient rutasDeGrupos;
 
     public HechosPorHttp(
             RestClient.Builder constructor,
             @Value("${aportaya.servicios.grupos}") String urlGrupos,
             @Value("${aportaya.servicios.aportes}") String urlAportes) {
+        var fabrica = new JdkClientHttpRequestFactory(
+                HttpClient.newBuilder().connectTimeout(ESPERA).build());
+        fabrica.setReadTimeout(ESPERA);
+        this.rutasDeGrupos =
+                constructor.clone().baseUrl(urlGrupos).requestFactory(fabrica).build();
         this.grupos = new ClienteDeServicio(constructor, urlGrupos, "grupos");
         this.aportes = new ClienteDeServicio(constructor, urlAportes, "aportes");
     }
 
     @Override
     public Optional<UUID> usuarioDelAlias(String alias) {
-        // v2 (tanda2-l3l5 H1.S1.M5): el alias viaja en el cuerpo, no en el path. Un alias de varias personas es 422 en
-        // `grupos`; ClienteDeServicio lo devuelve vacio y el destino queda sin resolver (falla cerrado, no se adivina).
-        return grupos.pedir("/grupos/participantes/resolver-alias", java.util.Map.of("alias", alias), Alias.class)
-                .filter(Alias::existe)
-                .map(Alias::usuarioId);
+        // v2 (tanda2-l3l5 H1.S1.M5): el alias viaja en el cuerpo, no en el path. No usa ClienteDeServicio porque ese
+        // devuelve
+        // vacio tambien cuando no hubo respuesta, y aca hay que distinguirlo.
+        try {
+            var respuesta = alias(alias);
+            if (respuesta == null) {
+                throw new IllegalStateException("grupos respondio sin cuerpo");
+            }
+            return Optional.of(respuesta).filter(Alias::existe).map(Alias::usuarioId);
+        } catch (RestClientResponseException respondio) {
+            // 400: no tiene forma de alias. 404: no existe. 422: es de varias personas (no se adivina).
+            if (Set.of(400, 404, 422).contains(respondio.getStatusCode().value())) {
+                return Optional.empty();
+            }
+            throw respondio;
+        }
+    }
+
+    private Alias alias(String alias) {
+        return rutasDeGrupos
+                .post()
+                .uri("/grupos/participantes/resolver-alias")
+                .headers(ClienteDeServicio::propagarElToken)
+                .body(java.util.Map.of("alias", alias))
+                .retrieve()
+                .body(Alias.class);
     }
 
     @Override
@@ -128,6 +162,7 @@ public class HechosPorHttp implements HechosDeOtrosServicios {
                 .orElse(true);
     }
 
+    @com.fasterxml.jackson.annotation.JsonIgnoreProperties(ignoreUnknown = true)
     private record Alias(boolean existe, UUID usuarioId) {}
 
     /** Lo unico que se lee de una participacion de {@code grupos}: el identificador con el que {@code aportes} la conoce. */

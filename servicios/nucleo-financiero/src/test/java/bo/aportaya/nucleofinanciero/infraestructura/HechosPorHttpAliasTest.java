@@ -98,5 +98,11 @@ class HechosPorHttpAliasTest {
         respuesta = "{}";
 
         assertThatThrownBy(() -> hechos.usuarioDelAlias("ana.p")).isInstanceOf(RuntimeException.class);
+        estado = 503;
+        assertThatThrownBy(() -> hechos.usuarioDelAlias("ana.p")).isInstanceOf(RuntimeException.class);
+        server.stop(0);
+        assertThatThrownBy(() -> hechos.usuarioDelAlias("ana.p"))
+                .as("apagado: no se sabe, que no es «no existe»")
+                .isInstanceOf(RuntimeException.class);
     }
 }
