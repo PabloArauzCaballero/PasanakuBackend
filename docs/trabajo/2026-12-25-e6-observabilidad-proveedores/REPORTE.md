@@ -84,7 +84,8 @@ Riesgo residual: la evidencia se ata al proveedor o al cambio, no a la acción (
 segunda persona, que la ve antes de firmar.
 
 ## No cubierto
-- Los 17 servicios a la vez: se midió con cinco. Los topes nuevos suman 608 MiB. La memoria con todos hay que volver a mirarla en TEST.
+- Memoria: la sesión T2 la midió 30 minutos con los 17 servicios y esta configuración, sin reinicios (cifras en `despliegue/TEST.md`). Faltan el
+  techo de Prometheus, que seguía subiendo (243 MiB de 512), varios días de retención y la máquina de TEST.
 - El servidor de TEST (no se tocó) y un arranque por Coolify.
 - Un envío real por Gmail, Firebase o SMS: Gmail se ejercitó con credenciales falsas, para verlo fallar.
 - ALR-01, 02 y 04 no se inyectaron en este trabajo; su ensayo es el de `despliegue/ensayos/alarmas/`, que no se volvió a correr.
