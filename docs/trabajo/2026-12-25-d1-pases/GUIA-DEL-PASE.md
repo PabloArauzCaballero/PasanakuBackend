@@ -1777,6 +1777,7 @@ Una persona del área legal valida los textos legales del sitio y la tabla `AFIR
   el campo `avisar` (E12); hay una alarma en `despliegue/alertas/reglas.yml` para `aportes.debitos{resultado="CONTRADICCION"}`; y se probó con los servicios reales la espera de 24 horas (E17 y T2). El interruptor va último. Se
   apaga con `false`, y dejan de pedirse débitos.
 - **Fondo de garantía:** `MODELO_A_HABILITADO` sigue en `false`, además, hasta que se corrija lo que R3 anotó en #1123.
+- **Pedir o aprobar un cambio de proveedor de mensajería** (#986, después de TEST): la pantalla de Proveedores es solo para mirar y lo dice. Está apagado en el código de la pantalla: no hay nada que cargar en Coolify.
 - **Devolver un pago o una cuota hechos con QR** (condiciones 132, 38 y 201): `REVERSO_DE_PAGO_CON_QR_HABILITADO` y `REVERSO_DE_CUOTA_CON_QR_HABILITADO` no se cargan, y valen `false`. Es condición de R7 para #1174. Se comprueba en el paso 7.
 - **Medidas cautelares:** hasta que se cierre la condición 199, en TEST no se aplica ninguna sobre una cuenta que alguien necesite usar. Avisarle a quien trabaje en Cumplimiento antes de abrir.
 - **Disolución, reemplazo y retiros de negocios:** no se encienden sin las condiciones 195 (los dos primeros) y 196, 206, 220 y 221 (los retiros).
