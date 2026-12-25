@@ -153,7 +153,7 @@ public class AccionesDeCumplimiento {
 
     /** CU-45 · lo que hace falta leer para aprobar. Lleva informacion reservada: cada lectura queda en la bitacora. */
     @Transactional
-    public OficioGuardado respuestaPreparada(UUID requerimientoId, ContextoSesion ctx) {
+    public OficioConRespuesta respuestaPreparada(UUID requerimientoId, ContextoSesion ctx) {
         var oficio = oficio(requerimientoId, ctx);
         if (oficio.preparadaPor() == null) {
             throw new ErrorDeNegocio(CodigoError.de(45, 7), "Todavia no hay una respuesta preparada que aprobar.");
@@ -162,7 +162,16 @@ public class AccionesDeCumplimiento {
             guardado.anotarLectura(dsl, requerimientoId, ctx);
             return null;
         });
-        return oficio;
+        return new OficioConRespuesta(
+                oficio.id(),
+                oficio.autoridad(),
+                oficio.numeroOficio(),
+                oficio.plazoRespuesta(),
+                oficio.alcance(),
+                oficio.documentoUrl(),
+                oficio.respuestaUrl(),
+                oficio.preparadaPor(),
+                oficio.preparadaEn());
     }
 
     private OficioGuardado oficio(UUID requerimientoId, ContextoSesion ctx) {

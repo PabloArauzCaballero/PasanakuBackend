@@ -8,6 +8,7 @@ import bo.aportaya.cumplimiento.aplicacion.CU55GestionarIncidente;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Traza;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.time.OffsetDateTime;
 import java.util.Optional;
 import java.util.UUID;
@@ -57,7 +58,7 @@ class CU55Test extends BaseDeCumplimiento {
         assertThat(incidentes.reportadoEn(salida.incidenteId())).isEmpty();
 
         transaccion.execute(estado -> {
-            incidenteCU.reportarAlOrganismo(salida.incidenteId(), contexto());
+            incidenteCU.reportarAlOrganismo(salida.incidenteId(), ComoElServicio.operador(contexto()));
             return null;
         });
 
@@ -121,7 +122,7 @@ class CU55Test extends BaseDeCumplimiento {
         // Asustar a gente sin motivo gasta la credibilidad del canal para cuando de
         // verdad haga falta.
         assertThatThrownBy(() -> transaccion.execute(estado -> {
-                    incidenteCU.notificarTitulares(salida.incidenteId(), contexto());
+                    incidenteCU.notificarTitulares(salida.incidenteId(), ComoElServicio.operador(contexto()));
                     return null;
                 }))
                 .isInstanceOf(ErrorDeNegocio.class)
@@ -135,7 +136,7 @@ class CU55Test extends BaseDeCumplimiento {
         var salida = registrarViejo("FRAUDE_TECNOLOGICO", "MEDIA", 10);
 
         transaccion.execute(estado -> {
-            incidenteCU.reportarAlOrganismo(salida.incidenteId(), contexto());
+            incidenteCU.reportarAlOrganismo(salida.incidenteId(), ComoElServicio.operador(contexto()));
             return null;
         });
 
@@ -182,7 +183,7 @@ class CU55Test extends BaseDeCumplimiento {
                         afectados,
                         OffsetDateTime.now(),
                         Optional.empty()),
-                contexto()));
+                ComoElServicio.operador(contexto())));
     }
 
     /**
@@ -201,7 +202,7 @@ class CU55Test extends BaseDeCumplimiento {
         return transaccion.execute(estado -> incidenteCU.registrar(
                 new CU55GestionarIncidente.EntradaIncidente(
                         tipo, severidad, activo, false, 0, detectadoEn, Optional.empty()),
-                contexto()));
+                ComoElServicio.operador(contexto())));
     }
 
     private static String corto() {

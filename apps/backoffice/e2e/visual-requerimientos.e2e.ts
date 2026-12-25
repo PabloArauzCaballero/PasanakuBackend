@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { iniciarSesionDePrueba, navegarSinRecargar } from './sesion-de-prueba'
+import { iniciarSesionDePrueba, navegarSinRecargar } from './apoyo/sesion-e2e'
 
 /** CU-45 · prueba visual de la bandeja de oficios y de la segunda firma. Servidor simulado y datos sintéticos, declarados. */
 const VIEWPORTS = [

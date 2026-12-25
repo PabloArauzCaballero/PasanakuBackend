@@ -58,11 +58,16 @@ public class CU66ReemplazarParticipante {
         this.reloj = reloj;
     }
 
+    /**
+     * Quien llama ya fue validado como administrador del grupo del expediente ({@code AdministradorDelGrupo}). El
+     * expediente y la deuda son de OTRA persona y la politica de fila se los oculta: se leen como sistema (ADR-093). Con
+     * la sesion de quien administra respondia «ese expediente no existe» sobre el de su propio grupo.
+     */
     @Transactional
     public SalidaReemplazo proponer(EntradaReemplazo entrada, ContextoSesion ctx) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
 
-        return datos.conContexto(ctx, dsl -> {
+        return datos.conContexto(ctx.comoSistema(), dsl -> {
             var expediente = expedientes
                     .ver(dsl, entrada.expedienteId())
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(66, 1), "Ese expediente no existe."));

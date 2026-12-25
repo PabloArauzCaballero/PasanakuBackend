@@ -1,7 +1,7 @@
 # Catálogo de flujos · recarga y retiro de billetera (CU-10, CU-11). Lo valida scripts/validar_flujos.py.
 # Fuentes: nucleo-financiero.yaml (operaciones y códigos AP-CU10-*/AP-CU11-*), ADR-055 E9 (F2.L4.M01: se retiró la
 # doble aprobación humana de ADR-049; un retiro que pasa los controles automáticos nace AUTORIZADA y avanza solo),
-# ReconciliacionDeRetiros (TIMEOUT del proveedor) y las pruebas citadas en cada caso.
+# DespacharRetiros (instruye las AUTORIZADA y pregunta por las EN_PROCESO; cierra H8-01) y las pruebas citadas en cada caso.
 id: recarga-y-retiro
 nombre: Recargar saldo y retirarlo a una cuenta propia
 objetivo: >-
@@ -44,18 +44,16 @@ pasos:
       - { codigo: AP-CU11-01, http: 422, significa: El disponible no cubre el retiro, siguiente: FIN }
       - { codigo: AP-CU11-02, http: 422, significa: Falta el segundo factor, siguiente: FIN }
       - { codigo: AP-CU11-03, http: 422, significa: La cuenta de destino está en enfriamiento, siguiente: FIN }
+      - { codigo: AP-CU11-04, http: 422, significa: El destino no es la cuenta de cobro propia, siguiente: FIN }
       - { codigo: AP-CU11-13, http: 422, significa: La clave de idempotencia ya identifica otro retiro, siguiente: FIN }
+      - { codigo: AP-CU11-15, http: 422, significa: No hay proveedor de desembolso habilitado; no se retiene nada, siguiente: FIN }
+      - { codigo: AP-CU11-18, http: 422, significa: entregas no confirmó la cuenta de cobro; no se retiene nada, siguiente: FIN }
 
   - id: instruir-pago
     actor: SISTEMA
     servicio: nucleo-financiero
-    disparador: sin-cablear
-    componente: RetirosConProveedor
-    hallazgo: >-
-      H8-01 · Ningún trabajo, endpoint ni consumidor llama a RetirosConProveedor.despachar ni a
-      CU11RetirarSaldo.instruirPago en producción; el evento nucleo_financiero.retiro_autorizado se publica y nadie
-      lo consume. Una orden AUTORIZADA queda retenida sin instruirse. Decisión tomada (P-09, ADR-055 E9):
-      instrucción automática con controles; falta el código (F3.S5.M2).
+    disparador: programado
+    componente: DespachoDeRetiros
     precondicion: Orden AUTORIZADA con su retención VIGENTE.
     exito: FIN   # PAGADA: la retención se ejecuta y la transacción tiene dos patas que suman cero
     condiciones:
@@ -68,7 +66,7 @@ pasos:
     actor: SISTEMA
     servicio: nucleo-financiero
     disparador: programado
-    componente: ReconciliacionDeRetiros
+    componente: DespachoDeRetiros
     precondicion: Orden EN_PROCESO sin respuesta firme del proveedor.
     exito: FIN   # confirma o rechaza con el mismo camino que una respuesta a tiempo; si sigue TIMEOUT, no toca nada
 

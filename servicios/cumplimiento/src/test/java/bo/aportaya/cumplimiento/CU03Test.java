@@ -12,6 +12,7 @@ import bo.aportaya.cumplimiento.dominio.ClasificacionPep.NivelRiesgo;
 import bo.aportaya.cumplimiento.dominio.ClasificacionPep.TipoPep;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -64,8 +65,8 @@ class CU03Test extends BaseDeCumplimiento {
 
         // La confirmacion de la coincidencia llega por evento, no por consulta a
         // cumplimiento.coincidencia_lista (esquema propio desde H4.S5.M6).
-        Optional<UUID> caso = transaccion.execute(
-                e -> pepCU.alConfirmarseCoincidencia(ctx.usuarioId(), UUID.randomUUID(), "Juan Perez", ctx));
+        Optional<UUID> caso = transaccion.execute(e -> pepCU.alConfirmarseCoincidencia(
+                ctx.usuarioId(), UUID.randomUUID(), "Juan Perez", ComoElServicio.operador(ctx)));
 
         assertThat(caso).isPresent();
         assertThat(contar(
@@ -195,10 +196,10 @@ class CU03Test extends BaseDeCumplimiento {
         ContextoSesion ctx = contexto();
         declarar(EntradaDeclaracion.noPep(ctx.usuarioId()), ctx);
 
-        Optional<UUID> primero = transaccion.execute(
-                e -> pepCU.alConfirmarseCoincidencia(ctx.usuarioId(), UUID.randomUUID(), "Juan Perez", ctx));
-        Optional<UUID> segundo = transaccion.execute(
-                e -> pepCU.alConfirmarseCoincidencia(ctx.usuarioId(), UUID.randomUUID(), "Juan Perez", ctx));
+        Optional<UUID> primero = transaccion.execute(e -> pepCU.alConfirmarseCoincidencia(
+                ctx.usuarioId(), UUID.randomUUID(), "Juan Perez", ComoElServicio.operador(ctx)));
+        Optional<UUID> segundo = transaccion.execute(e -> pepCU.alConfirmarseCoincidencia(
+                ctx.usuarioId(), UUID.randomUUID(), "Juan Perez", ComoElServicio.operador(ctx)));
 
         assertThat(primero).isPresent();
         assertThat(segundo).isEmpty();

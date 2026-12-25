@@ -8,7 +8,7 @@ import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Consumidos;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.time.LocalDate;
 import java.util.Optional;
 import java.util.UUID;
@@ -18,7 +18,6 @@ import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -26,22 +25,25 @@ import org.springframework.transaction.support.TransactionTemplate;
 abstract class BaseDeCU59 {
 
     protected static DSLContext dsl;
+    protected static DSLContext dslFixtura;
     protected static TransactionTemplate transaccion;
+    protected static TransactionTemplate transaccionDelDueno;
     protected static CU59CalcularPlazo calcularPlazo;
     protected static Consumidos consumidos;
     protected static FixturaDeGrupos fixtura;
 
     @BeforeAll
     static void armar() {
-        var contenedor = BaseDePrueba.contenedor();
-        DataSource fuente = new DriverManagerDataSource(
-                contenedor.getJdbcUrl(), contenedor.getUsername(), contenedor.getPassword());
+        DataSource fuente = ComoElServicio.conRol("svc_grupos");
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
+        DataSource dueno = ComoElServicio.dueno();
+        dslFixtura = DSL.using(new TransactionAwareDataSourceProxy(dueno), SQLDialect.POSTGRES);
+        transaccionDelDueno = new TransactionTemplate(new DataSourceTransactionManager(dueno));
         transaccion = new TransactionTemplate(new DataSourceTransactionManager(fuente));
         calcularPlazo = new CU59CalcularPlazo(new Datos(dsl), new CalendarioRepositorio());
         consumidos = new Consumidos("grupos");
         // Por su propia conexion, fuera de la transaccion que se prueba (igual que BaseDeCU60).
-        fixtura = new FixturaDeGrupos(DSL.using(fuente, SQLDialect.POSTGRES));
+        fixtura = new FixturaDeGrupos(dslFixtura);
     }
 
     protected ContextoSesion contexto() {
@@ -56,8 +58,8 @@ abstract class BaseDeCU59 {
 
     /** Un dia no habil sembrado, con su descripcion — que es donde va la fuente. */
     protected void feriado(LocalDate fecha, String alcance, String descripcion) {
-        transaccion.execute(estado -> {
-            dsl.execute(
+        transaccionDelDueno.execute(estado -> {
+            dslFixtura.execute(
                     """
                     INSERT INTO catalogo.dia_no_habil (id, fecha, descripcion, alcance)
                     VALUES (gen_random_uuid(), ?, ?, ?)
@@ -72,8 +74,8 @@ abstract class BaseDeCU59 {
 
     /** Un dia no habil que vale SOLO para ese grupo (alcance GRUPO). */
     protected void feriadoDeGrupo(UUID grupoId, LocalDate fecha, String descripcion) {
-        transaccion.execute(estado -> {
-            dsl.execute(
+        transaccionDelDueno.execute(estado -> {
+            dslFixtura.execute(
                     """
                     INSERT INTO catalogo.dia_no_habil (id, fecha, descripcion, alcance, grupo_id)
                     VALUES (gen_random_uuid(), ?, ?, 'GRUPO', ?)
@@ -87,8 +89,8 @@ abstract class BaseDeCU59 {
     }
 
     protected void dejarUnaFilaEnLaBitacora() {
-        transaccion.execute(estado -> {
-            dsl.execute(
+        transaccionDelDueno.execute(estado -> {
+            dslFixtura.execute(
                     """
                     INSERT INTO comun.bitacora_evento
                         (id, secuencia, entidad, entidad_id, accion, origen, correlation_id,
@@ -104,8 +106,8 @@ abstract class BaseDeCU59 {
 
     protected String rechazaLaBase(String sql) {
         try {
-            transaccion.execute(estado -> {
-                dsl.execute(sql);
+            transaccionDelDueno.execute(estado -> {
+                dslFixtura.execute(sql);
                 estado.setRollbackOnly();
                 return null;
             });

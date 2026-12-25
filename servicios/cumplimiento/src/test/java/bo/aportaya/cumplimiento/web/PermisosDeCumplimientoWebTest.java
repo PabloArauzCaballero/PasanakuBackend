@@ -18,10 +18,10 @@ import bo.aportaya.cumplimiento.aplicacion.CU05ConsultarContratosVigentes;
 import bo.aportaya.cumplimiento.aplicacion.CU54RegistrarRiesgoOperativo;
 import bo.aportaya.cumplimiento.aplicacion.CU55GestionarIncidente;
 import bo.aportaya.cumplimiento.aplicacion.ConsultarBandejasLft;
+import bo.aportaya.cumplimiento.aplicacion.OficioConRespuesta;
 import bo.aportaya.cumplimiento.cribados.aplicacion.CU143ConsultarCribado;
 import bo.aportaya.cumplimiento.cribados.aplicacion.CU143CribarContraparte;
 import bo.aportaya.cumplimiento.cribados.aplicacion.CU143ResolverCribado;
-import bo.aportaya.cumplimiento.infraestructura.AccionesDeCumplimientoRepositorio.OficioGuardado;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
 import java.time.OffsetDateTime;
@@ -164,20 +164,7 @@ class PermisosDeCumplimientoWebTest {
     void apruebaLaRespuesta() throws Exception {
         var ahora = OffsetDateTime.of(2026, 12, 25, 10, 0, 0, 0, ZoneOffset.UTC);
         when(acciones.respuestaPreparada(eq(ID), any()))
-                .thenReturn(new OficioGuardado(
-                        ID,
-                        "UIF",
-                        "SINT-1",
-                        ahora,
-                        "alcance",
-                        "https://o/1",
-                        "EN_PROCESO",
-                        "a".repeat(64),
-                        ID,
-                        ID,
-                        ahora,
-                        null,
-                        "https://o/r"));
+                .thenReturn(new OficioConRespuesta(ID, "UIF", "SINT-1", ahora, "alcance", "https://o/1", "https://o/r", ID, ahora));
         when(acciones.aprobarRespuesta(eq(ID), eq("https://o/r"), any()))
                 .thenReturn(new AccionesDeCumplimiento.Resultado<>(ID, true));
         String ruta = "/uif/requerimientos/" + ID + "/respuesta";

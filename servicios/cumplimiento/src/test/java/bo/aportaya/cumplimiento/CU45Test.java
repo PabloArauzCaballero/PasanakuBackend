@@ -32,7 +32,7 @@ class CU45Test extends BaseDeCumplimiento {
         afectado = fixtura.usuario();
         oficio = "FIS-" + UUID.randomUUID().toString().substring(0, 10);
         ctx = ContextoSesion.de(
-                fixtura.usuario(), "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
+                fixtura.usuario(), "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
     }
 
     private EntradaRequerimiento oficio(OffsetDateTime plazo) {
@@ -50,7 +50,8 @@ class CU45Test extends BaseDeCumplimiento {
 
         // Guardado, no derivado: un oficio con cinco dias tiene cinco dias desde que
         // llego, no desde que alguien lo abrio.
-        var guardado = dsl.fetchOne(
+        var guardado = dslFixtura
+                .fetchOne(
                         "SELECT plazo_respuesta FROM cumplimiento.requerimiento_autoridad WHERE id = ?",
                         salida.requerimientoId())
                 .get(0, OffsetDateTime.class);
