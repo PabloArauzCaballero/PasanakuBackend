@@ -383,6 +383,7 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 235 | Antes de encender los retiros de negocios | La cuenta bancaria de un negocio la verifica una persona sin vínculo con ese negocio | E5, R4 |
 | 236 | PRODUCCIÓN | La bitácora general respeta la reserva de Cumplimiento | E16, R4 |
 | 237 | Antes de encender reemplazo o disolución | El resto de la 64-A: expediente firme, personas distintas y lista de grupos trabados | E7, R4 |
+| 238 | TEST | El cierre diario se completa con los servicios reales y la persona obtiene su extracto | E15, E4, T1, R7 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
