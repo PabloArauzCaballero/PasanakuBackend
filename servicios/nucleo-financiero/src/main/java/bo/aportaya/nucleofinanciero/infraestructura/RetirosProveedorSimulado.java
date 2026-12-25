@@ -7,10 +7,12 @@ import java.time.Duration;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 /** El pago de retiros contra el proveedor ficticio local; mismas guardas que las recargas. */
 @Component
+@ConditionalOnProperty(name = "aportaya.retiro.desembolso.modo", havingValue = "proveedor", matchIfMissing = true)
 public class RetirosProveedorSimulado implements ProveedorDeRetiros {
 
     private final ClienteProveedorSimulado cliente;
@@ -23,6 +25,11 @@ public class RetirosProveedorSimulado implements ProveedorDeRetiros {
             @Value("${aportaya.proveedor.firma-secreto:}") String secreto,
             @Value("${aportaya.proveedor.timeout:PT5S}") Duration timeout) {
         this.cliente = new ClienteProveedorSimulado("RETIRO", modo, ambiente, base, apiKey, secreto, timeout);
+    }
+
+    @Override
+    public boolean habilitado() {
+        return cliente.habilitado();
     }
 
     @Override
