@@ -14,5 +14,5 @@ export const LUGARES: Lugar[] = [
   { codigo: 'INICIO', nombre: 'Pantalla de inicio', descripcion: 'Una tarjeta debajo del resumen, al abrir la app.', capacidad: 3, ocupados: 1 },
   { codigo: 'GRUPOS', nombre: 'Lista de grupos', descripcion: 'Una tarjeta entre los grupos para sumarse.', capacidad: 5, ocupados: 5 },
 ]
-export const PUBLICOS: Publico[] = [{ codigo: 'TODAS', nombre: 'Todas las personas' }, { codigo: 'ANDROID', nombre: 'Quienes usan un teléfono Android' }]
+export const PUBLICOS: Publico[] = [{ codigo: 'TODAS', nombre: 'Todas las personas', personasAproximadas: 1200 }, { codigo: 'ANDROID', nombre: 'Quienes usan un teléfono Android' }]
 export const enLaRuta = (anuncioId: string | null) => ({ provide: ActivatedRoute, useValue: { snapshot: { paramMap: convertToParamMap(anuncioId ? { anuncioId } : {}) } } })

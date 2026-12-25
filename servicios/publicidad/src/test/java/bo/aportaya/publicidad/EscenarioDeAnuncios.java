@@ -91,6 +91,10 @@ abstract class EscenarioDeAnuncios extends BaseDePublicidad {
     }
 
     protected CU183GestionarAnuncio gestion(boolean publicosPorCompras) {
+        return gestion(publicosPorCompras, Reloj.delSistema());
+    }
+
+    protected CU183GestionarAnuncio gestion(boolean publicosPorCompras, Reloj reloj) {
         var datos = new Datos(dsl);
         var anuncios = new AnunciosRepositorio();
         imagenes = new ImagenesDeAnuncio(datos, anuncios, moderacionCU, almacen);
@@ -103,8 +107,10 @@ abstract class EscenarioDeAnuncios extends BaseDePublicidad {
                 campanaCU,
                 entregaCU,
                 new Outbox("publicidad"),
-                Reloj.delSistema(),
-                publicosPorCompras);
+                reloj,
+                publicosPorCompras,
+                20,
+                30);
     }
 
     protected <T> T comoServicio(Supplier<T> accion) {

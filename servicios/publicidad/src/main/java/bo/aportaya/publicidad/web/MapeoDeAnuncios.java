@@ -38,7 +38,8 @@ final class MapeoDeAnuncios {
     static PublicoDeAnuncio publico(PublicoElegible p) {
         return new PublicoDeAnuncio()
                 .codigo(PublicoDeAnuncio.CodigoEnum.fromValue(p.publico().name()))
-                .nombre(p.nombre());
+                .nombre(p.nombre())
+                .personasAproximadas(p.personasAproximadas().orElse(null));
     }
 
     static ImagenDeAnuncio imagen(ImagenSubida i) {

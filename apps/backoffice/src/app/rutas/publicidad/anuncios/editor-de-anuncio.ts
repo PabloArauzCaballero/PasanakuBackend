@@ -15,7 +15,7 @@ import { lotesDeAnunciantes } from '../dominio/cu110-anunciantes'
 import { accionesDeAnuncios, errorDeAnuncio, type Imagen, type Lugar, type Publico } from '../dominio/cu183-anuncios'
 import { armarEntrada, hoyEnLaPaz, problemasDe, type Borrador } from './borrador-de-anuncio'
 import { ElegirImagen } from './elegir-imagen'
-import { textosAnuncios as t } from './textos-de-anuncios'
+import { tamanoEnPalabras, textosAnuncios as t } from './textos-de-anuncios'
 import { VistaPreviaDeAnuncio } from './vista-previa-de-anuncio'
 
 /**
@@ -31,7 +31,7 @@ import { VistaPreviaDeAnuncio } from './vista-previa-de-anuncio'
       <ap-cabecera-de-pagina eyebrow="Publicidad · anuncios" [titulo]="t.nuevo" descripcion="Al terminar lo revisa otra persona. Hasta entonces no lo ve nadie." />
       <a class="volver" routerLink="/publicidad/anuncios"><ap-icono nombre="flechaIzquierda" tamano="s4" />{{ t.volver }}</a>
       <div class="columnas">
-        <form (submit)="$event.preventDefault(); mandar()" novalidate>
+        <form data-tutorial-id="publicidad-formulario-anuncio" (submit)="$event.preventDefault(); mandar()" novalidate>
           <fieldset>
             <legend>1. Qué se ve</legend>
             <ap-lista-de-opciones etiqueta="Quién anuncia" [opciones]="cuentas()" [(valor)]="cuenta" [textoVacio]="anunciantes.carga().tipo === 'cargando' ? 'Trayendo anunciantes…' : 'Elegí un anunciante'" [error]="mal('cuenta')" />
@@ -124,8 +124,8 @@ export class EditorDeAnuncio {
   private readonly moneda = computed(() => this.anunciante()?.limiteGastoMensual?.moneda ?? 'BOB')
   protected readonly enMoneda = computed(() => ` (${this.moneda() === 'USD' ? 'USD' : 'Bs'})`)
   protected readonly fallaDeAnunciantes = computed(() => { const c = this.anunciantes.carga(); return c.tipo === 'error' ? c.mensaje : null })
-  protected readonly opcionesDeLugar = computed(() => this.lugares().map((l) => ({ valor: l.codigo, texto: l.nombre, detalle: `${l.descripcion} Hoy: ${l.ocupados} de ${l.capacidad} anuncios.` })))
-  protected readonly opcionesDePublico = computed(() => this.publicos().map((p) => ({ valor: p.codigo, texto: p.nombre, detalle: t.detalleDePublico[p.codigo] })))
+  protected readonly opcionesDeLugar = computed(() => this.lugares().map((l) => ({ valor: l.codigo, texto: l.nombre, detalle: `${l.descripcion} ${t.ejemploDeLugar[l.codigo]} Hoy: ${l.ocupados} de ${l.capacidad} anuncios.` })))
+  protected readonly opcionesDePublico = computed(() => this.publicos().map((p) => ({ valor: p.codigo, texto: p.nombre, detalle: `${t.detalleDePublico[p.codigo]} ${tamanoEnPalabras(p)}` })))
   protected readonly lleno = computed(() => this.lugares().some((l) => l.codigo === this.lugar() && l.ocupados >= l.capacidad))
   private readonly borrador = computed<Borrador>(() => ({
     cuenta: this.cuenta(), imagen: this.imagen() ?? '', nombre: this.nombre(), lugar: this.lugar(), publico: this.publico(), desde: this.desde(), hasta: this.hasta(),

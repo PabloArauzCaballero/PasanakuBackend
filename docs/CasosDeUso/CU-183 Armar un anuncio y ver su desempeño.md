@@ -137,6 +137,14 @@ Entonces deja de verse y vuelve a verse
 Dada una imagen JPG o PNG
 Cuando se la sube
 Entonces queda pendiente de revisión y se la puede volver a ver
+
+Dado un público que se puede medir
+Cuando se lo elige
+Entonces dice cuántas personas distintas son, aproximado y de los últimos 30 días
+
+Dado un público que no se mide, o de menos de 20 personas
+Cuando se lo elige
+Entonces no dice un tamaño
 ```
 
 ## Ver también

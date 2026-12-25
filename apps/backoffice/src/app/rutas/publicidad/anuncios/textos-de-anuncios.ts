@@ -1,5 +1,5 @@
 import type { Tono } from '@aportaya/ui/tono/tono'
-import type { Anuncio, Desempeno, Imagen, Publico } from '../dominio/cu183-anuncios'
+import type { Anuncio, Desempeno, Imagen, Lugar, Publico } from '../dominio/cu183-anuncios'
 
 /** Los textos de los anuncios (CU-183), para quien no es de sistemas: sin «CPM», «puja», «segmento» ni identificadores. */
 export const textosAnuncios = {
@@ -26,12 +26,16 @@ export const textosAnuncios = {
   tonosDeRevision: { PENDIENTE: 'aviso', APROBADA: 'ok', RECHAZADA: 'error' } satisfies Record<Imagen['estadoModeracion'], Tono>,
   cobros: { POR_MIL_VISTAS: 'Cada mil vistas', POR_TOQUE: 'Cada toque' } satisfies Record<Anuncio['cobro'], string>,
   detalleDePublico: {
-    TODAS: 'Cualquier persona que use la app.',
-    ANDROID: 'Solo en teléfonos Android.',
-    IPHONE: 'Solo en iPhone.',
-    COMPRO_EN_LA_TIENDA: 'Personas con al menos una compra pagada.',
-    SIN_COMPRAS: 'Personas que todavía no hicieron una compra.',
+    TODAS: 'Cualquier persona que use la app. Por ejemplo, para que se conozca un negocio nuevo.',
+    ANDROID: 'Solo en teléfonos Android. Por ejemplo, un cargador que solo sirve para esos teléfonos.',
+    IPHONE: 'Solo en iPhone. Por ejemplo, un accesorio que solo sirve para esos teléfonos.',
+    COMPRO_EN_LA_TIENDA: 'Personas con al menos una compra pagada. Por ejemplo, un descuento para que vuelvan.',
+    SIN_COMPRAS: 'Personas que todavía no hicieron una compra. Por ejemplo, una oferta para la primera.',
   } satisfies Record<Publico['codigo'], string>,
+  ejemploDeLugar: {
+    INICIO: 'Por ejemplo, una oferta para que la vea la mayoría.',
+    GRUPOS: 'Por ejemplo, algo para quien ya está ahorrando en un pasanaku.',
+  } satisfies Record<Lugar['codigo'], string>,
   /** El mensaje del servidor nunca llega a la pantalla (`errores.interceptor`): cada código dice acá qué revisar. */
   errores: {
     'AP-CU183-01': 'Esa imagen no se puede usar. Tiene que ser JPG o PNG, pesar hasta 2 MB y tener entre 600 y 4096 píxeles de lado.',
@@ -46,6 +50,9 @@ export const textosAnuncios = {
 } as const
 
 const conMiles = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.')
+/** Cuánta gente es, o que no se sabe: nunca un cero que nadie midió. */
+export const tamanoEnPalabras = (p: Pick<Publico, 'personasAproximadas'>) =>
+  p.personasAproximadas ? `Unas ${conMiles(p.personasAproximadas)} personas en los últimos 30 días.` : 'Todavía no sabemos cuántas personas son.'
 export const vistasEnPalabras = (d: Desempeno) => (d.medicion === 'SIN_MEDICION' ? textosAnuncios.sinMedicion : `${conMiles(d.vistas)} ${d.vistas === 1 ? 'vista' : 'vistas'}`)
 /** El porcentaje viene calculado del servidor; acá solo se lo escribe como se lee. */
 export const porcentajeEnPalabras = (d: Desempeno) => (d.porcentajeDeToques ? `${d.porcentajeDeToques.replace('.', ',')} %` : null)

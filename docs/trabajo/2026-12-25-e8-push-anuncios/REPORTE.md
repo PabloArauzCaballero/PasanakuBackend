@@ -1,4 +1,4 @@
-> **AVANCE: 43 / 47 — 91.5 %.** Los anuncios (CU-183) están en commits locales; el resto, en #978, #998 y #999.
+> **AVANCE: 44 / 48 — 91.7 %.** Los anuncios (CU-183) están en commits locales; el resto, en #978, #998 y #999.
 
 # Reporte — E8: push que dice lo que pasó, campañas con medición y anuncios
 
@@ -34,6 +34,7 @@
 | H3.S1.M1 y M2 | Lugares y públicos en palabras; imagen validada por contenido | `--tests '*CU183*'` | PASS · `evidencia/h3-anuncios-gestion.txt` |
 | H3.S1.M3 | Vistas, personas, toques y porcentaje; sin vistas dice «sin medición» | `--tests '*CU183*' '*Desempeno*'` | PASS |
 | H3.S1.M4 | Lista, armado con vista previa y ficha en el backoffice | specs + `visual-anuncios.e2e.ts` | PASS, capturas miradas |
+| H3.S1.M13 | El alta de campaña ya no pide identificadores: «Crear campaña» abre el armado en palabras, con ejemplo y tamaño aproximado por público | `--tests '*TamanoAproximado*' '*CU183TamanoDePublico*'` + specs + `visual-anuncios.e2e.ts` | PASS, capturas miradas · `evidencia/h3-anuncios-gestion.txt` |
 | H3.S1.M5, M6 y M8 | Entrega y liquidación con el rol real, factura con líneas y cuenta por cobrar en `erp` | `publicidad` y `erp` completos | PASS · #998 |
 | H3.S1.M9 a M12 | Arreglos de la revisión de R5: una sola moneda por cuenta, solo meses terminados, una cuenta por cobrar por factura y líneas que suman el total. Los tres primeros cobraban mal; las pruebas se vieron en rojo antes | `integrationTest` de `publicidad` y `erp` + `prueba_humo.sql` | PASS · `evidencia/h3-revision-r5.txt` |
 | H2.S1.M9 a M14 | Arreglos de la revisión de R5: vencimiento, tope que cuenta la duda, `identidad` confirma el permiso, dos personas para el horario y el tope, y lo menor | `check` + `integrationTest` de `notificaciones` e `identidad` + `prueba_humo.sql` | PASS · `evidencia/h2-revision-r5.txt` |
@@ -56,6 +57,7 @@ ninguna
 - Fuentes para H2 y H3: [entrega en FCM](https://firebase.google.com/docs/cloud-messaging/understand-delivery) («recibido» solo en Android), [App Review 4.5.4](https://developer.apple.com/app-store/review/guidelines/) (consentimiento y baja dentro de la app) y [norma MRC móvil](https://mediaratingcouncil.org/sites/default/files/Standards/062816%20Mobile%20Viewable%20Guidelines%20Final.pdf) (50 % visible durante 1 s).
 
 ## No cubierto
+- El tamaño aproximado de un público con datos se probó en el servidor y en las specs; en las capturas solo se ve el caso «Todavía no sabemos cuántas personas son».
 - La app con anuncios se probó contra `publicidad` de verdad, salvo la imagen (sin almacén de archivos). No se probó a través del gateway, con un token de `identidad` ni en un teléfono; tampoco el toque de un aviso con Firebase de verdad.
 - El recorrido completo de un aviso (pantalla, API, base y proveedor juntos): las pantallas se probaron contra un doble.
 - FCM y APNs reales y un teléfono: no hay credenciales.
@@ -64,6 +66,8 @@ ninguna
 - El orden entre el push y la bandeja en la app: la app todavía no lee la bandeja del servidor (H4.S1.M4).
 
 ## Desvíos del plan
+- Se retiraron el formulario viejo de «Crear campaña», que pedía identificadores, y las pruebas que lo cubrían: la pantalla ya no existe. Las reemplazan las del armado de anuncios.
+- Las rutas de los avisos (revisar, pausar, reanudar, cancelar) se escribieron una por una en `cu180-avisos.ts`: antes el control de rutas fallaba en local porque no podía leerlas. Ese archivo también está en #999, donde falta el mismo cambio.
 - Los clientes generados y `packages/simulado` se construyeron en el contenedor; no se versionan.
 
 ## Riesgos residuales

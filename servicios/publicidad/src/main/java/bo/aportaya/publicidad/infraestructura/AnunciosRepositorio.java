@@ -12,6 +12,7 @@ import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
@@ -122,6 +123,29 @@ public class AnunciosRepositorio {
                         f.get("id", UUID.class),
                         f.get("capacidad", Integer.class),
                         f.get("ocupados", Integer.class)));
+    }
+
+    /**
+     * Cuantas personas de cada publico vieron algun anuncio desde esa fecha. Por telefono no hay cuenta: la vista no guarda
+     * de que sistema era.
+     */
+    public Map<PublicoDeAnuncio, Integer> personasPorPublico(DSLContext dsl, OffsetDateTime desde) {
+        var f = dsl.fetchOne(
+                """
+                SELECT count(*)::int AS todas, count(*) FILTER (WHERE compro)::int AS compraron
+                  FROM (SELECT v.usuario_id, EXISTS (SELECT 1 FROM publicidad.compra_a_aliado c
+                                                      WHERE c.comprada_por = v.usuario_id
+                                                        AND c.estado IN ('ENTREGA_CONFIRMADA', 'PAGADA')) AS compro
+                          FROM (SELECT DISTINCT usuario_id FROM publicidad.impresion_anuncio
+                                 WHERE mostrada_en >= ?::timestamptz AND usuario_id IS NOT NULL) v) p
+                """,
+                desde);
+        int todas = f.get("todas", Integer.class);
+        int compraron = f.get("compraron", Integer.class);
+        return Map.of(
+                PublicoDeAnuncio.TODAS, todas,
+                PublicoDeAnuncio.COMPRO_EN_LA_TIENDA, compraron,
+                PublicoDeAnuncio.SIN_COMPRAS, todas - compraron);
     }
 
     /** Los publicos sembrados que el servicio sabe comprobar, con el nombre que lee la persona. */

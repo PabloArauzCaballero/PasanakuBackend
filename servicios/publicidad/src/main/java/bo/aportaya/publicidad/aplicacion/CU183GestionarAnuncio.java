@@ -47,6 +47,8 @@ public class CU183GestionarAnuncio {
     private final Outbox outbox;
     private final Reloj reloj;
     private final boolean publicosPorCompras;
+    private final int personasMinimas;
+    private final int diasDelTamano;
 
     public CU183GestionarAnuncio(
             Datos datos,
@@ -57,7 +59,9 @@ public class CU183GestionarAnuncio {
             CU113EntregarAnuncio entrega,
             Outbox outbox,
             Reloj reloj,
-            @Value("${aportaya.publicidad.publicos-por-compras:false}") boolean publicosPorCompras) {
+            @Value("${aportaya.publicidad.publicos-por-compras:false}") boolean publicosPorCompras,
+            @Value("${aportaya.publicidad.tamano-de-publico.personas-minimas}") int personasMinimas,
+            @Value("${aportaya.publicidad.tamano-de-publico.dias}") int diasDelTamano) {
         this.datos = datos;
         this.anuncios = anuncios;
         this.campanas = campanas;
@@ -67,6 +71,8 @@ public class CU183GestionarAnuncio {
         this.outbox = outbox;
         this.reloj = reloj;
         this.publicosPorCompras = publicosPorCompras;
+        this.personasMinimas = personasMinimas;
+        this.diasDelTamano = diasDelTamano;
     }
 
     @Transactional(readOnly = true)
@@ -74,6 +80,18 @@ public class CU183GestionarAnuncio {
         return datos.conContexto(ctx, dsl -> Arrays.stream(LugarDeAnuncio.values())
                 .flatMap(l -> anuncios.lugar(dsl, l, ahora()).stream())
                 .toList());
+    }
+
+    /** Los publicos con su tamano, para quien los elige. Los que no se miden (por telefono) van sin el. */
+    @Transactional(readOnly = true)
+    public List<PublicoElegible> publicosConTamano(ContextoSesion ctx) {
+        // Como proceso del sistema: la politica de fila deja ver cada vista solo a su espectador. Sale una suma.
+        var tamanos = datos.conContexto(
+                ContextoSesion.deSistema(PROCESO, ctx.traza()),
+                dsl -> anuncios.personasPorPublico(dsl, ahora().minusDays(diasDelTamano)));
+        return publicos(ctx).stream()
+                .map(p -> p.con(tamanos.getOrDefault(p.publico(), 0), personasMinimas))
+                .toList();
     }
 
     @Transactional(readOnly = true)

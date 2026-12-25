@@ -14,3 +14,10 @@ Rojos que encontraron un error de verdad:
 Con #998 y #999 unidos:
 publicidad: integrationTest 271 (fallas 0, salteadas 0) · test 118 (fallas 0, salteadas 0) · testBarrido 2 (fallas 0, salteadas 0) · webTest 192 (fallas 0, salteadas 0)
 Backoffice: 593 specs, typecheck y lint 0, 9 E2E (3 anchos, 2 temas). Humo: 159 OK, 0 FALLA.
+
+Alta de campaña sin identificadores (H3.S1.M13):
+publicidad: integrationTest 290 (fallas 0) · test 124 (fallas 0) · testBarrido 2 (fallas 0) · webTest 192 (fallas 0)
+Backoffice: publicidad y nucleo 599 specs; ayuda y sistemas 375 specs; typecheck 0; lint 0; E2E de anuncios y campañas 9 passed; de avisos y anunciantes 13 passed.
+$ python3 scripts/verificar_rutas_frontend.py --app backoffice
+rutas distintas que usa el frontend: 174 · con contrato: 174 · sin contrato: 0
+TODO OK

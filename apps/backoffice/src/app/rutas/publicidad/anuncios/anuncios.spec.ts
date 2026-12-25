@@ -89,6 +89,14 @@ describe('anuncios · lista', () => {
 })
 
 describe('anuncios · armar', () => {
+  it('cada lugar y cada público dice su nombre, cuánta gente es y un ejemplo; ningún identificador a la vista', async () => {
+    const { f } = await editor()
+    expect(texto(f)).toContain('Unas 1.200 personas en los últimos 30 días.')
+    expect(texto(f)).toContain('Todavía no sabemos cuántas personas son.')
+    expect(texto(f).match(/Por ejemplo, /g)?.length).toBeGreaterThanOrEqual(LUGARES.length + PUBLICOS.length)
+    expect(texto(f)).not.toMatch(/[0-9a-f]{8}-[0-9a-f]{4}-/)
+  })
+
   it('no pide identificadores, avisa si el lugar está lleno y manda lo elegido', async () => {
     const p = await editor()
     expect(texto(p.f)).not.toMatch(/identificador|UUID|segmento|CPM|puja/i)

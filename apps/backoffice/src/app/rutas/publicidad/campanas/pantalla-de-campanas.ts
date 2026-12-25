@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal, viewChild } from '@angular/core'
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core'
 import { Router } from '@angular/router'
 import { AccionesDeFila } from '@aportaya/ui/acciones-de-fila/acciones-de-fila'
 import { Alerta } from '@aportaya/ui/alerta/alerta'
@@ -20,7 +20,6 @@ import { BarraDeLotes } from '../barra-de-lotes'
 import { ESTADOS_DE_CAMPANA, lotesDeCampanas, type Campana } from '../dominio/cu111-campanas'
 import { filtroEnElServidor } from '../dominio/lotes-por-cursor'
 import { textosPublicidad } from '../textos'
-import { FormularioDeCampana } from './formulario-de-campana'
 
 const t = textosPublicidad.campanas
 const TONOS: Record<Campana['estado'], Tono> = { BORRADOR: 'apagado', EN_REVISION: 'aviso', ACTIVA: 'ok', PAUSADA: 'neutro', RECHAZADA: 'error', FINALIZADA: 'info' }
@@ -36,15 +35,14 @@ const dinero = (d: { monto: string; moneda: string }) => `${d.monto} ${d.moneda}
 @Component({
   selector: 'ap-pantalla-de-campanas',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AccionesDeFila, Alerta, BarraDeLotes, Boton, CabeceraDePagina, ChipEstado, Fecha, FormularioDeCampana, Icono, ListadoDeDatos, Monto, TarjetaKPI],
+  imports: [AccionesDeFila, Alerta, BarraDeLotes, Boton, CabeceraDePagina, ChipEstado, Fecha, Icono, ListadoDeDatos, Monto, TarjetaKPI],
   template: `
     <section class="pantalla">
       <ap-cabecera-de-pagina data-tutorial-id="publicidad-campanas" eyebrow="Publicidad" [titulo]="t.tituloGestion" [descripcion]="t.propositoGestion">
         @if (puedeGestionar()) {
-          <ap-boton acciones data-tutorial-id="publicidad-nueva-campana" icono="mas" variante="primario" (pulsado)="formulario().abrir()">{{ t.nuevaCampana }}</ap-boton>
+          <ap-boton acciones data-tutorial-id="publicidad-nueva-campana" icono="mas" variante="primario" (pulsado)="armar()">{{ t.nuevaCampana }}</ap-boton>
         }
       </ap-cabecera-de-pagina>
-      @if (creada()) { <ap-alerta tono="ok">{{ t.creada }}</ap-alerta> }
       @if (puedeVerLaCola()) {
         <!-- Las cifras cuentan lo cargado: sin carga (error o cargando) no se muestran, un «0» afirmaría algo que no se midió. -->
         @if (lotes.carga().tipo === 'lista') {
@@ -80,7 +78,6 @@ const dinero = (d: { monto: string; moneda: string }) => `${d.monto} ${d.moneda}
         <ap-alerta tono="info">{{ t.soloOperaciones }}</ap-alerta>
       }
     </section>
-    <ap-formulario-de-campana (creada)="alCrear()" />
   `,
   styles: `
     /* El host de ap-listado es una grilla de columna automática: sin esto, una tabla ancha lo ensancha (pedido al dueño del kit). */
@@ -95,9 +92,7 @@ export class PantallaDeCampanas {
   private readonly sesion = inject(Sesion)
   private readonly router = inject(Router)
   protected readonly t = t
-  protected readonly formulario = viewChild.required(FormularioDeCampana)
   protected readonly lotes = lotesDeCampanas()
-  protected readonly creada = signal(false)
   protected readonly porId = (c: Campana) => c.campanaId
   protected readonly puedeGestionar = () => this.sesion.puede('PUBLICIDAD_ANUNCIANTES') || this.sesion.puede('PUBLICIDAD_ADMINISTRAR')
   protected readonly puedeAprobar = () => this.sesion.puede('PUBLICIDAD_APROBAR_CAMPANA')
@@ -150,8 +145,8 @@ export class PantallaDeCampanas {
     void this.router.navigate(['/publicidad/campanas', c.campanaId, 'aprobacion'], { state: { campana: c } })
   }
 
-  protected alCrear(): void {
-    this.creada.set(true)
-    if (this.puedeVerLaCola()) this.lotes.recargar()
+  /** Una sola forma de crear: el editor en palabras. El formulario anterior pedía escribir identificadores a mano. */
+  protected armar(): void {
+    void this.router.navigate(['/publicidad/anuncios/nuevo'])
   }
 }

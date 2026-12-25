@@ -2438,6 +2438,12 @@ components:
       properties:
         codigo: { type: string, enum: [TODAS, ANDROID, IPHONE, COMPRO_EN_LA_TIENDA, SIN_COMPRAS] }
         nombre: { type: string }
+        personasAproximadas:
+          type: integer
+          description: >-
+            Personas distintas de ese publico que vieron algun anuncio en la app en los ultimos 30 dias, redondeado hacia
+            abajo a dos cifras. Ausente si no se mide (por tipo de telefono) o si son menos de 20: no se afirma un tamano
+            que no se conoce, ni se describe a un grupo tan chico.
     ListaDeImagenes:
       type: object
       required: [items]

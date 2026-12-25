@@ -118,6 +118,7 @@
 | H3.S1.M10 | Solo se liquida un mes terminado y existente (R5 P1-2) | el mes en curso se rechaza y nada queda sin cobrar | `integrationTest --tests '*CU114CierreYMoneda*'` | HECHO (`evidencia/h3-revision-r5.txt`) |
 | H3.S1.M11 | Una cuenta por cobrar por factura, decidida por la base (R5 P1-3 y P1-4) | a mano y por evento a la vez, 20 veces, queda una | `:servicios:erp:integrationTest --tests '*CU114CuentaPorFactura*'` | HECHO (`evidencia/h3-revision-r5.txt`) |
 | H3.S1.M12 | Las líneas suman el total y van en su moneda, controlado en la base (R5 P2) | una línea de más se rechaza al confirmar | `prueba_humo.sql` + `--tests '*CU114CierreYMoneda*'` | HECHO (`evidencia/h3-revision-r5.txt`) |
+| H3.S1.M13 | El alta de campaña no pide identificadores: lugar y público se eligen de una lista con nombre, ejemplo y tamaño aproximado (pedido de la orquestadora) | ningún campo pide un identificador; con pocos datos dice «Todavía no sabemos cuántas personas son» | `test --tests '*TamanoAproximado*'` + `integrationTest --tests '*CU183TamanoDePublico*'` + specs + `visual-anuncios.e2e.ts` | HECHO (`evidencia/h3-anuncios-gestion.txt`, commit local) |
 
 ## H4 — La app (PR 5)
 **CA:** Dada una persona con sesión, cuando abre Inicio, entonces ve a lo sumo un anuncio marcado «Publicidad», y nunca en pagar, retirar o confirmar; y puede prender o apagar los avisos comerciales.

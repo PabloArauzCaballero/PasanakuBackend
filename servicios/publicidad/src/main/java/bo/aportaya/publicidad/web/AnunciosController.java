@@ -80,7 +80,7 @@ public class AnunciosController implements AnunciosApi {
     public ResponseEntity<ListaDePublicosDeAnuncio> listarPublicosDeAnuncio() {
         Traza.marcarCasoDeUso("CU-183", "publicos");
         return ResponseEntity.ok(new ListaDePublicosDeAnuncio()
-                .items(gestion.publicos(sesion.actual()).stream()
+                .items(gestion.publicosConTamano(sesion.actual()).stream()
                         .map(MapeoDeAnuncios::publico)
                         .toList()));
     }
