@@ -23,9 +23,9 @@ class CU49RechazosTest extends BaseDeCumplimiento {
 
     @BeforeEach
     void escenario() {
-        dsl.execute("DELETE FROM cumplimiento.oficial_cumplimiento");
+        dslFixtura.execute("DELETE FROM cumplimiento.oficial_cumplimiento");
         ctx = ContextoSesion.de(
-                fixtura.usuario(), "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
+                fixtura.usuario(), "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
         hoy = LocalDate.now(ZoneOffset.UTC);
     }
 

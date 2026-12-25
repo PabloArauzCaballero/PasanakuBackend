@@ -105,6 +105,40 @@ public class FondoRepositorio {
 
     public record RecargoAnotado(UUID fondoId, BigDecimal monto) {}
 
+    /**
+     * El recargo y su reverso llegan por dos temas y pueden procesarse a la vez. Sin esto, cada uno lee antes de que el
+     * otro confirme, ninguno lo ve y el reverso se pierde. Se toma ANTES de leer y se suelta con la transaccion.
+     */
+    public void serializarPorTransaccion(DSLContext dsl, UUID transaccionOriginalId) {
+        dsl.execute(
+                "SELECT pg_advisory_xact_lock(hashtextextended(?, 0))",
+                "garantia:recargo-y-reverso:" + transaccionOriginalId);
+    }
+
+    /** R-GAR-19 · deja constancia del reverso que llego sin recargo. Repetido, no escribe nada. */
+    public void guardarReversoSinRecargo(
+            DSLContext dsl, UUID originalId, UUID reversoId, UUID correlationId, OffsetDateTime ahora) {
+        dsl.execute(
+                """
+                INSERT INTO garantia.reverso_sin_recargo
+                       (transaccion_original_id, transaccion_reverso_id, correlation_id, recibido_en)
+                VALUES (?::uuid, ?::uuid, ?::uuid, ?::timestamptz)
+                ON CONFLICT (transaccion_original_id) DO NOTHING
+                """,
+                originalId,
+                reversoId,
+                correlationId,
+                ahora);
+    }
+
+    /** La transaccion espejo del reverso que ya habia llegado para esta original, si llego. */
+    public Optional<UUID> reversoSinRecargo(DSLContext dsl, UUID originalId) {
+        return Optional.ofNullable(dsl.fetchOne(
+                        "SELECT transaccion_reverso_id FROM garantia.reverso_sin_recargo WHERE transaccion_original_id = ?",
+                        originalId))
+                .map(f -> f.get(0, UUID.class));
+    }
+
     /** Mueve el saldo del fondo. La cabecera es cache; la verdad son los movimientos. */
     public boolean moverSaldo(DSLContext dsl, UUID fondoId, Dinero delta, Dinero cubiertoDelta, int versionLeida) {
         return dsl.update(DSL.table(DSL.name("garantia", "fondo_garantia")))

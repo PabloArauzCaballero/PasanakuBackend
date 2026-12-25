@@ -31,7 +31,7 @@ class CU47RechazosTest extends BaseDeCumplimiento {
         gobiernoFixtura.actaNumerada("ACTA-SIN-QUORUM", false);
         ctx = ContextoSesion.de(
                 fixtura.usuario(), "PARTICIPANTE", new Traza(UUID.randomUUID().toString()));
-        dsl.execute("DELETE FROM catalogo.licencia_regulatoria");
+        dslFixtura.execute("DELETE FROM catalogo.licencia_regulatoria");
         fixtura.licencia("OTORGADA", "[\"RETIRO\"]", LocalDate.now().plusYears(2));
     }
 
@@ -116,7 +116,7 @@ class CU47RechazosTest extends BaseDeCumplimiento {
                 .hasMessageContaining("excede el alcance");
 
         // Y con la licencia revocada, ni siquiera lo autorizado pasa.
-        dsl.execute("UPDATE catalogo.licencia_regulatoria SET estado = 'REVOCADA'");
+        dslFixtura.execute("UPDATE catalogo.licencia_regulatoria SET estado = 'REVOCADA'");
         assertThatThrownBy(() -> transaccion.execute(t -> productoCU.evaluar(entrada(false), ctx)))
                 .hasMessageContaining("excede el alcance");
     }

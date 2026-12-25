@@ -45,7 +45,7 @@ class CU08RlsPorOperacionTest {
     private static final java.util.List<String> TELEFONOS = new java.util.concurrent.CopyOnWriteArrayList<>();
 
     private static String telefono() {
-        String t = "+5917" + ThreadLocalRandom.current().nextInt(1_000_000, 9_999_999);
+        String t = TelefonosDePrueba.unico();
         TELEFONOS.add(t);
         return t;
     }

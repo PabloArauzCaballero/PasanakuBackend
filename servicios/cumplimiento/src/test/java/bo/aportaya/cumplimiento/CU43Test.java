@@ -47,7 +47,7 @@ class CU43Test extends BaseDeCU43 {
 
         // EJEC-7b (B-10): monto_total suma registro_operacion_relevante.monto_equivalente_usd, que es USD
         // por definicion; la moneda se guarda al generar, no se deduce al leer.
-        var fila = dsl.fetchOne(
+        var fila = dslFixtura.fetchOne(
                 "SELECT monto_total, moneda FROM cumplimiento.reporte_regulatorio WHERE id = ?", salida.reporteId());
         assertThat(fila.get("monto_total", BigDecimal.class)).isPositive();
         assertThat(fila.get("moneda", String.class)).isEqualTo("USD");
@@ -78,7 +78,7 @@ class CU43Test extends BaseDeCU43 {
         var reporte =
                 transaccion.execute(t -> reporteCU.generar(new EntradaReporte(periodo, codigo, "PCC-01"), generador));
         // Se envejece la fecha limite: es lo que hace el paso del tiempo.
-        dsl.execute(
+        dslFixtura.execute(
                 "UPDATE cumplimiento.reporte_regulatorio SET fecha_limite = current_date - 1 WHERE id = ?",
                 reporte.reporteId());
 
@@ -150,7 +150,8 @@ class CU43Test extends BaseDeCU43 {
 
         // El monto total del reporte tiene que ser la suma de lo que lleva, al centavo:
         // si no, el regulador recibe un total que no cuadra con su propio detalle.
-        var suma = dsl.fetchOne(
+        var suma = dslFixtura
+                .fetchOne(
                         """
                         SELECT COALESCE(SUM(monto_equivalente_usd), 0)
                           FROM cumplimiento.registro_operacion_relevante
@@ -158,8 +159,8 @@ class CU43Test extends BaseDeCU43 {
                         """,
                         periodo)
                 .get(0, BigDecimal.class);
-        var total = dsl.fetchOne(
-                        "SELECT monto_total FROM cumplimiento.reporte_regulatorio WHERE id = ?", salida.reporteId())
+        var total = dslFixtura
+                .fetchOne("SELECT monto_total FROM cumplimiento.reporte_regulatorio WHERE id = ?", salida.reporteId())
                 .get(0, BigDecimal.class);
         assertThat(total).isEqualByComparingTo(suma);
         assertThat(salida.cantidadRegistros()).isEqualTo(4);

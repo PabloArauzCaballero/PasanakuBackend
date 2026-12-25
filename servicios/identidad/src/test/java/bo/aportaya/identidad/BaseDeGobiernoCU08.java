@@ -26,7 +26,6 @@ import bo.aportaya.plataforma.pruebas.BaseDePrueba;
 import java.time.Duration;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.concurrent.ThreadLocalRandom;
 import javax.sql.DataSource;
 import org.jooq.DSLContext;
 import org.jooq.SQLDialect;
@@ -136,7 +135,7 @@ abstract class BaseDeGobiernoCU08 {
 
     /** Un operador sintetico: usuario ACTIVO con perfil interno. */
     protected static UUID operador() {
-        UUID usuario = fixtura.usuario("+5917" + ThreadLocalRandom.current().nextInt(1_000_000, 9_999_999));
+        UUID usuario = fixtura.usuario(TelefonosDePrueba.unico());
         semilla.execute(
                 """
                 INSERT INTO identidad.usuario_interno (id, usuario_id, departamento, cargo)

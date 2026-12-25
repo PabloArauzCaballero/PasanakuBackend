@@ -100,10 +100,11 @@ class AppendOnlyTest extends BaseDeAportes {
     void rechazaElDisparador() {
         UUID pago = pagoAcreditado(fixtura.usuario());
 
-        assertThatThrownBy(() -> transaccion.execute(
-                        t -> dsl.execute("UPDATE aportes.pago SET estado = 'REVERSADO' WHERE id = ?", pago)))
+        assertThatThrownBy(() -> transaccionDelDueno.execute(
+                        t -> dslFixtura.execute("UPDATE aportes.pago SET estado = 'REVERSADO' WHERE id = ?", pago)))
                 .hasMessageContaining("R-AUD-01");
-        assertThatThrownBy(() -> transaccion.execute(t -> dsl.execute("DELETE FROM aportes.pago WHERE id = ?", pago)))
+        assertThatThrownBy(() -> transaccionDelDueno.execute(
+                        t -> dslFixtura.execute("DELETE FROM aportes.pago WHERE id = ?", pago)))
                 .hasMessageContaining("R-AUD-01");
     }
 

@@ -109,7 +109,8 @@ class CU25TitularContraGruposRealTest extends BaseDeGarantia {
         assertThat(procesar(cuota(c, UUID.randomUUID()), titulares)).isEqualTo(Resultado.ABIERTO);
 
         assertThat(expedientes(c.escenario().obligacionId())).isEqualTo(1);
-        assertThat(dsl.fetchOne(
+        assertThat(dslFixtura
+                        .fetchOne(
                                 "SELECT usuario_id FROM garantia.registro_incumplimiento WHERE obligacion_id = ?",
                                 c.escenario().obligacionId())
                         .get(0, UUID.class))

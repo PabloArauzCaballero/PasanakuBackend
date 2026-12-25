@@ -40,7 +40,8 @@ class CUIndicadoresDeMoraTest extends BaseDeAportes {
     }
 
     private LocalDate finDeGracia(UUID obligacion) {
-        return dsl.fetchOne("SELECT fecha_fin_gracia FROM aportes.obligacion_aporte WHERE id = ?", obligacion)
+        return dslFixtura
+                .fetchOne("SELECT fecha_fin_gracia FROM aportes.obligacion_aporte WHERE id = ?", obligacion)
                 .get(0, LocalDate.class);
     }
 

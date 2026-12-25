@@ -1,4 +1,4 @@
-> **AVANCE: 29 / 31 — 93,5 %.**
+> **AVANCE: 30 / 31 — 96,8 %.**
 
 # Reporte — Autenticador del backoffice y usuarios por correo (E12)
 
@@ -23,14 +23,11 @@ nunca activó un autenticador, lo activa desde el ingreso. Qué cargar y en qué
 | H3.S1.M1–M4 | Aprobar cierra sesiones; el dueño cancela entrando; clave y autenticador no se encadenan; tras el cambio, 24 h sin firmar | `CU196RecuperacionTest`, `CU194SesionDeEnrolamientoTest` | PASS |
 | H4.S1.M1–M5 | `URL_BACKOFFICE` obligatoria; estado real del envío; reenvío con límite | `UrlDelBackofficeTest`, `CU197InvitacionTest`, `InvitacionDeOperadorWebTest` | PASS |
 | H5.S1.M1–M4 | Una persona por rol, sin duplicar ni reenviar, sin contraseñas | `ListaDeSiembraTest`, `CU197SiembraTest` y recorrido real | PASS: 35 roles, 35 correos, 0 repetidos |
+| H6.S1.M4 | Capturas en móvil, tablet y escritorio, en claro y oscuro, miradas y publicadas por el CI | artifact de la corrida de #993 | PASS |
 | H6.S1.M1–M3, M5, M6 | ADR-092, CU-194 a 197, guía, regresión y recorrido real | `evidencia/gates.txt`, `identidad.txt`, `recorrido-real.txt` | PASS |
 
 ## A medias
-### H6.S1.M4 — Capturas
-- Qué anda: se tomaron en móvil, tablet y escritorio, en claro y oscuro, y se miraron muestras de cada pantalla.
-- Qué no anda: falta confirmar que el CI las publicó.
-- Qué falta exactamente: ver el artifact `backoffice-capturas-<sha>` del CI del PR y enlazarlo acá. Se regeneran con `playwright test e2e/primer-autenticador.e2e.ts`.
-- Dónde quedó: `.playwright/backoffice/visual/e12-autenticador`, ignorado por git. La rama compila.
+ninguna
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |
@@ -47,7 +44,7 @@ siembra: {CORREO_NO_SALIO=35} → {REINTENTADO=35} → {YA_EXISTIA=35}
 - Seguridad (regla 90.6). **Amenazas:** clave robada, correo tomado, hoja de códigos encontrada, recuperación usada como
   atajo. **Controles:** `CU194AccesoDeOperador`, `CodigosDeRespaldo`, `RecuperacionesDeAcceso`. **Pruebas negativas:** CU-194 a
   CU-196. **Riesgo residual:** más abajo.
-- Artifact de capturas: `backoffice-capturas-<sha>` del CI del PR (sin confirmar, ver A medias).
+- Artifact de capturas: `backoffice-capturas-058a72ac7851e9a46dd76263f709ec9c6b98dff3` — [corrida de #993](https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/51721097925).
 
 ## No cubierto
 - **Gmail real y el servidor de TEST.** El recorrido usó un doble; ningún correo real salió.
@@ -58,6 +55,8 @@ siembra: {CORREO_NO_SALIO=35} → {REINTENTADO=35} → {YA_EXISTIA=35}
   commit de partida.
 
 ## Desvíos del plan
+- Al integrar `dev` (#989 y #990), la siembra de operadores pasó de un hilo virtual a uno de plataforma, como exige ADR-076.
+  Identidad completa sobre el árbol integrado: 1017 pruebas, 0 fallos.
 - **Revisión de R4 (P1-1).** La primera versión dejaba cambiar el autenticador con un código de respaldo: quien tuviera la clave y
   la hoja ponía su teléfono y firmaba en el acto. Ahora el respaldo solo sirve para entrar y el cambio pasa por otra persona.
 - **Condición de R4.** Prueba de la espera de 24 horas con sesión `OPERADOR`; sin #982 esa prueba falla.

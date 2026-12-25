@@ -93,7 +93,7 @@ class DisolucionCerradaPactoContratoTest extends BaseDeGarantia {
 
         transaccion.execute(t -> disolucionCU.cerrar(salida.disolucionId(), c.gestor()));
 
-        var fila = dsl.fetchOne(
+        var fila = dslFixtura.fetchOne(
                 """
                 SELECT tipo, agregado, agregado_id, payload::text AS cuerpo
                   FROM garantia.evento_dominio WHERE tipo = 'garantia.disolucion_cerrada' AND agregado_id = ?""",
