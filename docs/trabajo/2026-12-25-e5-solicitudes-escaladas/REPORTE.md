@@ -1,4 +1,4 @@
-> **AVANCE: 5 / 7 — 71,4 %.**
+> **AVANCE: 7 / 7 — 100 %.**
 
 # Reporte — «Solicitudes escaladas» muestra la cola real
 
@@ -12,20 +12,12 @@
 | H1.S1.M2 | Quien no entra a Admisiones ve la cola sin enlaces que lo reboten, y a quién le toca | `ng test` | PASS |
 | H1.S1.M3 | La explicación cuenta la regla de 48 h (antes hablaba de un puntaje de riesgo que no existe) | `ng test` | PASS |
 | H1.S2.M3 | 24 capturas miradas: 4 casos × 3 anchos × 2 temas, consola limpia | `playwright test visual-solicitudes-escaladas` | PASS |
+| H1.S2.M1 | Unitarias, tipos, lint y controles del CI | `ng test`, `yarn lint`, scripts de `scripts/` | PASS |
+| H1.S2.M2 | Todos los E2E del backoffice | `playwright test --trace off` | PASS |
 | H1.S2.M4 | Lista de pantallas que dicen «no disponible» (abajo) | búsqueda en `src/app` contra los contratos | hecha |
 
 ## A medias
-### H1.S2.M1 — Regresión del backoffice
-- Qué anda: unitarias, tipos y lint.
-- Qué no anda: nada en rojo.
-- Qué falta exactamente: los controles del CI sobre el árbol commiteado.
-- Dónde quedó: compila.
-
-### H1.S2.M2 — E2E completos
-- Qué anda: los 24 nuevos.
-- Qué no anda: nada en rojo.
-- Qué falta exactamente: que termine la corrida completa.
-- Dónde quedó: compila.
+ninguna
 
 ## Pendiente
 ninguna
@@ -51,10 +43,16 @@ TODO OK
 
 playwright test visual-solicitudes-escaladas --trace off
   24 passed (1.5m)
+
+playwright test --trace off
+  675 passed (26.5m)
+
+12 verificadores y 6 generadores del CI: salida 0, sin archivos cambiados
 ```
 - Capturas: no se versionan. Las genera `e2e/visual-solicitudes-escaladas.e2e.ts` en `.playwright/backoffice/visual/escaladas/`.
 
 ## No cubierto
+- Los E2E corrieron antes de unir el `dev` del 25/12 a las 09:02; esa unión no trajo cambios de `apps/backoffice`.
 - Contra un servidor real: la cola se probó con respuestas simuladas con la forma del contrato.
 - La lista salió de buscar textos y contratos, no de entrar con cada cargo.
 - La cola trae como mucho 200 filas (límite del contrato); la pantalla no avisa si hay más.

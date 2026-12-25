@@ -19,7 +19,7 @@
 ## H1 — La cola real en el menú
 **CA:** Dado una solicitud escalada, cuando una persona de operación abre la pantalla, entonces la ve con su grupo y fecha.
 **DoD:** unitarias, axe, lint, build y E2E del backoffice en verde; capturas en tres anchos y dos temas, miradas.
-**Estado:** A MEDIAS
+**Estado:** HECHO
 
 ### H1.S1 — Pantalla
 **CA:** cargando, con datos, vacío y error resueltos, y sin enlace a Admisiones para quien no puede entrar.
@@ -35,12 +35,12 @@
 ### H1.S2 — Cierre
 **CA:** nada más se rompió.
 **DoD:** suites completas en verde.
-**Estado:** A MEDIAS
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H1.S2.M1 | Regresión del backoffice | sin rojos | unitarias, lint, build → EXIT 0 | A MEDIAS: falta terminar la corrida completa |
-| H1.S2.M2 | E2E completos | sin rojos | `playwright test --trace off` → 0 failed | A MEDIAS: falta terminar la corrida completa |
+| H1.S2.M1 | Regresión del backoffice | sin rojos | unitarias, lint, build → EXIT 0 | HECHO |
+| H1.S2.M2 | E2E completos | sin rojos | `playwright test --trace off` → 0 failed | HECHO |
 | H1.S2.M3 | Prueba visual | sin recortes ni consola en rojo | capturas en 3 anchos × 2 temas, miradas | HECHO |
 | H1.S2.M4 | Lista de pantallas del menú que dicen «no disponible» | cada una con su operación o su ausencia | tabla en `REPORTE.md` | HECHO |
 
