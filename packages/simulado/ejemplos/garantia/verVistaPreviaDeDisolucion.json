@@ -19,6 +19,10 @@
           "monto": "4.44",
           "moneda": "BOB"
         },
+        "diferencia": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
         "liquidaciones": [
           {
             "participanteId": "f6ac8be9-1b54-4b09-8df8-00e0120116f2",
@@ -59,6 +63,10 @@
           "monto": "0.00",
           "moneda": "BOB"
         },
+        "diferencia": {
+          "monto": "0.00",
+          "moneda": "BOB"
+        },
         "liquidaciones": [],
         "alcanza": false,
         "alcanzaConLoQueHay": false
@@ -76,6 +84,10 @@
           "moneda": "BOB"
         },
         "totalACobrar": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "diferencia": {
           "monto": "4.44",
           "moneda": "BOB"
         },

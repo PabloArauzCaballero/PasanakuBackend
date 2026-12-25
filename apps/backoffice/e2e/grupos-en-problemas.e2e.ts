@@ -17,7 +17,7 @@ const LISTA = {
   ],
 }
 const persona = (id: string, aportado: string, recibido: string, aDevolver: string, aCobrarle: string) => ({ participanteId: id, aportado: dinero(aportado), recibido: dinero(recibido), aDevolver: dinero(aDevolver), aCobrarle: dinero(aCobrarle) })
-const PREVIA = { masaARepartir: dinero('200.00'), totalADevolver: dinero('1400.00'), totalACobrar: dinero('1200.00'), alcanza: true, alcanzaConLoQueHay: false, liquidaciones: [persona('1', '700.00', '1900.00', '0.00', '1200.00'), persona('2', '700.00', '0.00', '700.00', '0.00'), persona('3', '700.00', '0.00', '700.00', '0.00')] }
+const PREVIA = { masaARepartir: dinero('200.00'), totalADevolver: dinero('1400.00'), totalACobrar: dinero('1200.00'), diferencia: dinero('0.00'), alcanza: true, alcanzaConLoQueHay: false, liquidaciones: [persona('1', '700.00', '1900.00', '0.00', '1200.00'), persona('2', '700.00', '0.00', '700.00', '0.00'), persona('3', '700.00', '0.00', '700.00', '0.00')] }
 
 async function preparar(page: Page): Promise<string[]> {
   const escrituras: string[] = []
@@ -44,6 +44,12 @@ for (const [nombre, width, height] of [['movil', 360, 800], ['tablet', 768, 1024
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), 'sin desborde').toBe(true)
       await page.evaluate(() => window.scrollTo(0, 0))
       await page.screenshot({ path: `${DIR}/lista.${nombre}.${tema}.png`, fullPage: true, animations: 'disabled' })
+      await page.getByRole('button', { name: 'Ocultar la vista previa' }).click()
+      await page.route('**/api/v1/garantia/grupos/*/disolucion/vista-previa', (r) => r.fulfill({ json: { ...PREVIA, masaARepartir: dinero('170.00'), diferencia: dinero('-30.00'), alcanza: false } }))
+      await page.getByRole('button', { name: 'Ver cuánto recibiría cada uno' }).first().click()
+      await expect(page.getByText('Hay menos plata')).toBeVisible()
+      await page.evaluate(() => window.scrollTo(0, 0))
+      await page.screenshot({ path: `${DIR}/no-cuadra.${nombre}.${tema}.png`, fullPage: true, animations: 'disabled' })
       expect(escrituras, 'solo lee').toEqual([])
     })
   }

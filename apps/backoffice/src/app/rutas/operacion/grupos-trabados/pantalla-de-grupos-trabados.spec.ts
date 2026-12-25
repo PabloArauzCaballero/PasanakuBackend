@@ -9,7 +9,7 @@ const dinero = (monto: string) => ({ monto, moneda: 'BOB' })
 const atraso = (p = {}) => ({ expedienteId: 'e-1', codigo: 'EXP-1', estado: 'NOTIFICADO', situacion: 'FIRME', diasDeAtraso: 36, monto: dinero('300.00'), frenaLaEntrega: true, ...p })
 const pagina = (p = {}) => ({ items: [{ grupoId: GRUPO, desde: '2026-11-01T12:00:00Z', atrasos: [atraso()] }], pagina: 1, limite: 20, total: 1, accionesHabilitadas: false, ...p })
 const previa = (p = {}) => ({
-  masaARepartir: dinero('200.00'), totalADevolver: dinero('400.00'), totalACobrar: dinero('200.00'), alcanza: true, alcanzaConLoQueHay: false,
+  masaARepartir: dinero('200.00'), totalADevolver: dinero('400.00'), totalACobrar: dinero('200.00'), diferencia: dinero('0.00'), alcanza: true, alcanzaConLoQueHay: false,
   liquidaciones: [
     { participanteId: 'p-1', aportado: dinero('100.00'), recibido: dinero('300.00'), aDevolver: dinero('0.00'), aCobrarle: dinero('200.00') },
     { participanteId: 'p-2', aportado: dinero('400.00'), recibido: dinero('0.00'), aDevolver: dinero('400.00'), aCobrarle: dinero('0.00') },
@@ -39,6 +39,22 @@ describe('PantallaDeGruposTrabados', () => {
     http.verify()
   })
 
+  it.each([
+    ['30.00', 'Hay más plata'],
+    ['-0.01', 'Hay menos plata'],
+  ])('si el libro no coincide (%s) lo dice con su cifra; si coincide, no aparece', async (diferencia, aviso) => {
+    http = configurar(['PARTICIPANTES_LEER', 'BILLETERA_VER_TERCEROS'])
+    const f = await montar(PantallaDeGruposTrabados)
+    lista().flush(pagina())
+    await esperar(f)
+    boton(f.nativeElement, 'Ver cuánto recibiría cada uno')!.click()
+    await esperar(f)
+    cifras().flush({ ...previa(), diferencia: dinero(diferencia) })
+    await esperar(f)
+    expect(texto(f)).toContain(aviso)
+    expect(texto(f)).toContain('No coincide con el libro')
+  })
+
   it('la vista previa se pide recién al abrirla y distingue a quien recibiría de quien debería', async () => {
     http = configurar(['PARTICIPANTES_LEER', 'BILLETERA_VER_TERCEROS', 'INCUMPLIMIENTO_RESOLVER'])
     const f = await montar(PantallaDeGruposTrabados)
@@ -52,6 +68,7 @@ describe('PantallaDeGruposTrabados', () => {
     await esperar(f)
     expect(texto(f)).toContain('primero hay que cobrarles a quienes ya recibieron de más')
     const filas = [...f.nativeElement.querySelectorAll('ap-vista-previa-de-disolucion li')].map((l) => (l as HTMLElement).textContent)
+    expect(texto(f)).not.toContain('No coincide con el libro')
     expect(filas[0]).toContain('Debería')
     expect(filas[1]).toContain('Recibiría')
     expect(await axe(f.nativeElement)).toHaveNoViolations()

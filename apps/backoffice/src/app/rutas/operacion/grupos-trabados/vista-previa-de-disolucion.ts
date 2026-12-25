@@ -19,10 +19,12 @@ const t = textosGruposTrabados.previa
       @if (previa.hasValue() && previa.value(); as p) {
         <div class="cuerpo">
           <ap-alerta [tono]="p.alcanzaConLoQueHay ? 'ok' : 'aviso'">{{ veredicto() }}</ap-alerta>
+          @if (debe(p.diferencia.monto)) { <ap-alerta tono="error">{{ p.diferencia.monto.startsWith('-') ? t.falta : t.sobra }}</ap-alerta> }
           <dl>
             <div><dt>{{ t.hay }}</dt><dd><ap-monto [monto]="p.masaARepartir.monto" [moneda]="p.masaARepartir.moneda" /></dd></div>
             <div><dt>{{ t.cobrar }}</dt><dd><ap-monto [monto]="p.totalACobrar.monto" [moneda]="p.totalACobrar.moneda" /></dd></div>
             <div><dt>{{ t.devolver }}</dt><dd><ap-monto [monto]="p.totalADevolver.monto" [moneda]="p.totalADevolver.moneda" /></dd></div>
+            @if (debe(p.diferencia.monto)) { <div><dt>{{ t.diferencia }}</dt><dd><ap-monto [monto]="p.diferencia.monto" [moneda]="p.diferencia.moneda" /></dd></div> }
           </dl>
           <ul>
             @for (l of p.liquidaciones; track l.participanteId; let i = $index) {

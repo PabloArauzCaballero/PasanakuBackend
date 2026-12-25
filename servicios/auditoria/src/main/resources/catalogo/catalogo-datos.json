@@ -112,8 +112,8 @@
    "descripcion": "Garantía, Incumplimiento, Cobranza y Sanciones. El grupo no se detiene, pero la deuda no se perdona sola.",
    "tablas": 35,
    "tablasDeNegocio": 30,
-   "columnas": 388,
-   "relaciones": 90,
+   "columnas": 389,
+   "relaciones": 91,
    "appendOnly": 5,
    "conDatosPersonales": 1,
    "servicio": "garantia"
@@ -40925,7 +40925,9 @@
     "porQue": "Sin reemplazo formal, la salida de una persona obliga a recalcular el calendario de todos, que es inaceptable para once personas que no hicieron nada mal."
    },
    "notaDeSistema": "Ejecuta un TraspasoCupo en M2.",
-   "reglas": [],
+   "reglas": [
+    "uq_reemplazo_en_curso_por_expediente"
+   ],
    "columnas": [
     {
      "nombre": "id",
@@ -40996,6 +40998,18 @@
      "sistema": "UUID, opcional, referencia a participante.",
      "sensibilidad": "NINGUNA",
      "esquemaReferencia": "grupos"
+    },
+    {
+     "nombre": "titular_entrante_id",
+     "tipo": "UUID",
+     "nulable": true,
+     "pk": false,
+     "referencia": "usuario",
+     "negocio": "Referencia por clave foránea a la entidad usuario.",
+     "origenNegocio": "convencion",
+     "sistema": "UUID, opcional, referencia a usuario.",
+     "sensibilidad": "NINGUNA",
+     "esquemaReferencia": "identidad"
     },
     {
      "nombre": "acuerdo_grupo_id",
@@ -41159,6 +41173,16 @@
       "obligatoria": false
      },
      {
+      "columna": "titular_entrante_id",
+      "tabla": "usuario",
+      "esquema": "identidad",
+      "columnaDestino": "id",
+      "restriccion": "fk_reemplazo_participante_titular_entrante_id",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
       "columna": "acuerdo_grupo_id",
       "tabla": "acuerdo",
       "esquema": "grupos",
@@ -41212,7 +41236,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema garantia; la escribe y la lee solo el servicio garantia (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de grupos.acuerdo, grupos.cupo, grupos.grupo, grupos.participante, identidad.usuario, registro_incumplimiento. La referencian candidato_reemplazo.",
+   "sistema": "Vive en el esquema garantia; la escribe y la lee solo el servicio garantia (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de grupos.acuerdo, grupos.cupo, grupos.grupo, grupos.participante, identidad.usuario, registro_incumplimiento. La referencian candidato_reemplazo. Reglas nombradas: uq_reemplazo_en_curso_por_expediente.",
    "clasificacion": {
     "personales": 0,
     "financieros": 2,
@@ -60497,6 +60521,16 @@
       "esquema": "garantia",
       "columnaDestino": "id",
       "restriccion": "fk_apelacion_sancion_resuelta_por",
+      "alBorrar": "SET NULL",
+      "cardinalidad": "N:1",
+      "obligatoria": false
+     },
+     {
+      "columna": "titular_entrante_id",
+      "tabla": "reemplazo_participante",
+      "esquema": "garantia",
+      "columnaDestino": "id",
+      "restriccion": "fk_reemplazo_participante_titular_entrante_id",
       "alBorrar": "SET NULL",
       "cardinalidad": "N:1",
       "obligatoria": false

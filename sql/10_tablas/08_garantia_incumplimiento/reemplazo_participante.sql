@@ -9,6 +9,7 @@ CREATE TABLE IF NOT EXISTS garantia.reemplazo_participante (
   registro_id                        UUID,
   participante_saliente_id           UUID NOT NULL,
   participante_entrante_id           UUID,
+  titular_entrante_id                UUID,
   acuerdo_grupo_id                   UUID,
   deuda_asumida_por_entrante         NUMERIC(14,2) NOT NULL,
   deuda_retenida_por_saliente        NUMERIC(14,2) NOT NULL,

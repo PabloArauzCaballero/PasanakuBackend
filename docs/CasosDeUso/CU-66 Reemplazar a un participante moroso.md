@@ -53,7 +53,8 @@ normas: [Debido proceso, gobernanza del grupo]
 5. El grupo recibe el aviso con el nuevo integrante y su turno.
 
 > **Estado (2026-12-25, garantia 6.0.0).** El reemplazo exige el incumplimiento firme, y proponer, aprobar y ejecutar lo hacen
-> personas distintas (`R-GAR-22`), con registro de cada una. **Ejecutar está apagado** (`AP-CU66-09`): el paso 4 todavía no cambia el
+> personas distintas, y ninguna es la que sale ni la que entra (`R-GAR-22`), con registro de cada una. El cupo es el del
+> expediente, quien entra es de ese grupo y está al día, y hay uno en curso por expediente (`R-GAR-23`): el que no va se descarta. **Ejecutar está apagado** (`AP-CU66-09`): el paso 4 todavía no cambia el
 > titular del cupo. El acuerdo de expulsión no se comprueba: falta decidir si el grupo vota.
 
 ## Flujos alternativos
@@ -99,6 +100,8 @@ export const ErroresCU66 = {
   AUN_SIN_FIRMEZA:         'AP-CU66-07',  // descargo o apelacion en curso, o expediente cerrado
   MISMA_PERSONA:           'AP-CU66-08',
   REEMPLAZO_APAGADO:       'AP-CU66-09',
+  REEMPLAZO_EN_CURSO:      'AP-CU66-10',  // uno por expediente: se descarta antes de proponer otro
+  CUPO_AJENO:              'AP-CU66-11',
 } as const
 ```
 
@@ -114,6 +117,8 @@ export const ErroresCU66 = {
 | `AUN_SIN_FIRMEZA` | La persona todavía puede defenderse, o el expediente ya se cerró. Se comprueba al proponer, aprobar y ejecutar |
 | `MISMA_PERSONA` | Lo hace quien ya intervino, o la persona a la que se reemplaza |
 | `REEMPLAZO_APAGADO` | Ejecutar está apagado: no se cambia nada |
+| `REEMPLAZO_EN_CURSO` | Ya hay un reemplazo para ese expediente: se descarta antes de proponer otro |
+| `CUPO_AJENO` | El cupo no es el de la persona a la que se quiere reemplazar |
 
 ## Descomposición atómica
 
@@ -144,7 +149,7 @@ export const ErroresCU66 = {
 
 ## Restricciones aplicables
 
-`R-GRP-10` · `R-GRP-11` · `R-AUD-01` · `R-AUD-04` · `R-GAR-22` (personas distintas)
+`R-GRP-10` · `R-GRP-11` · `R-AUD-01` · `R-AUD-04` · `R-GAR-22` (personas distintas) · `R-GAR-23` (del expediente, y uno en curso)
 
 ## Evidencia que deja
 

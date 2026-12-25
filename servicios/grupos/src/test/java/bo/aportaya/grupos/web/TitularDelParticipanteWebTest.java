@@ -37,7 +37,7 @@ import org.springframework.test.web.servlet.MockMvc;
  * {@code TitularDelParticipantePorHttp} en `garantia`. Solo con la identidad de servicio {@code SERVICIO_GARANTIA}
  * (regla 98.6): cualquier otra sesion recibe 403 y sin token 401, sin llegar a la consulta.
  *
- * <p>Tres niveles: correcto (200 con solo los dos ids), limite (participante inexistente: 404 sin cuerpo) e invalido
+ * <p>Tres niveles: correcto (200 con ids y vigencia), limite (participante inexistente: 404 sin cuerpo) e invalido
  * (otras identidades, sin token, id mal formado).
  */
 @PruebaWeb(
@@ -54,6 +54,7 @@ class TitularDelParticipanteWebTest {
 
     private static final UUID PARTICIPANTE = UUID.fromString("e19d0000-0000-4000-8000-000000000001");
     private static final UUID USUARIO = UUID.fromString("e19d0000-0000-4000-8000-000000000002");
+    private static final UUID GRUPO = UUID.fromString("e19d0000-0000-4000-8000-000000000003");
     private static final String RUTA = "/grupos/participantes/{id}/titular";
 
     @Autowired
@@ -103,21 +104,24 @@ class TitularDelParticipanteWebTest {
 
     @Test
     @DisplayName(
-            "correcto · garantia con su identidad recibe 200 con solo participanteId y usuarioId (respuesta minima)")
+            "correcto · garantia con su identidad recibe 200 con solo identificadores y si esta al dia (respuesta minima)")
     void garantia() throws Exception {
-        when(consultas.usuarioDelParticipante(eq(PARTICIPANTE), any())).thenReturn(Optional.of(USUARIO));
+        when(consultas.titularDelParticipante(eq(PARTICIPANTE), any()))
+                .thenReturn(Optional.of(new bo.aportaya.grupos.dominio.TitularDelCupo(USUARIO, GRUPO, true)));
 
         mvc.perform(get(RUTA, PARTICIPANTE).with(Sesiones.como("PARTICIPANTE", "SERVICIO_GARANTIA")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.participanteId").value(PARTICIPANTE.toString()))
                 .andExpect(jsonPath("$.usuarioId").value(USUARIO.toString()))
-                .andExpect(jsonPath("$.length()").value(2));
+                .andExpect(jsonPath("$.grupoId").value(GRUPO.toString()))
+                .andExpect(jsonPath("$.vigente").value(true))
+                .andExpect(jsonPath("$.length()").value(4));
     }
 
     @Test
     @DisplayName("limite · un participante que no existe es 404 sin cuerpo: no se inventa un titular")
     void inexistente() throws Exception {
-        when(consultas.usuarioDelParticipante(eq(PARTICIPANTE), any())).thenReturn(Optional.empty());
+        when(consultas.titularDelParticipante(eq(PARTICIPANTE), any())).thenReturn(Optional.empty());
 
         mvc.perform(get(RUTA, PARTICIPANTE).with(Sesiones.como("PARTICIPANTE", "SERVICIO_GARANTIA")))
                 .andExpect(status().isNotFound())

@@ -5236,7 +5236,7 @@ Eso resuelve tres problemas de golpe:
 
 **Casos de uso que la nombran.** CU-66 Reemplazar a un participante moroso (`aprobarReemplazo`, `ejecutarReemplazo`, `proponerReemplazo`)
 
-**Sistema.** Vive en el esquema `garantia`; la escribe y la lee solo el servicio `garantia` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `grupos.acuerdo`, `grupos.cupo`, `grupos.grupo`, `grupos.participante`, `identidad.usuario`, `registro_incumplimiento`. La referencian `candidato_reemplazo`.
+**Sistema.** Vive en el esquema `garantia`; la escribe y la lee solo el servicio `garantia` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `grupos.acuerdo`, `grupos.cupo`, `grupos.grupo`, `grupos.participante`, `identidad.usuario`, `registro_incumplimiento`. La referencian `candidato_reemplazo`. Reglas nombradas: `uq_reemplazo_en_curso_por_expediente`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -5246,6 +5246,7 @@ Eso resuelve tres problemas de golpe:
 | `registro_id` | UUID | Referencia por clave foránea a la entidad `registro_incumplimiento`. | UUID, opcional, referencia a `registro_incumplimiento`. | NINGUNA |
 | `participante_saliente_id` | UUID | Referencia por clave foránea a la entidad `participante`. | UUID, obligatoria, referencia a `participante`. | NINGUNA |
 | `participante_entrante_id` | UUID | Referencia por clave foránea a la entidad `participante`. | UUID, opcional, referencia a `participante`. | NINGUNA |
+| `titular_entrante_id` | UUID | Referencia por clave foránea a la entidad `usuario`. | UUID, opcional, referencia a `usuario`. | NINGUNA |
 | `acuerdo_grupo_id` | UUID | Referencia por clave foránea a la entidad `acuerdo`. | UUID, opcional, referencia a `acuerdo`. | NINGUNA |
 | `deuda_asumida_por_entrante` | DECIMAL(14,2) | **normalmente el entrante no asume la deuda vieja**, porque si la asumiera nadie querría entrar a reemplazar a un moroso. La deuda queda con el saliente y se persigue por M8. | DECIMAL(14,2), obligatoria, sensibilidad financiero. | FINANCIERO |
 | `deuda_retenida_por_saliente` | DECIMAL(14,2) | **normalmente el entrante no asume la deuda vieja**, porque si la asumiera nadie querría entrar a reemplazar a un moroso. La deuda queda con el saliente y se persigue por M8. | DECIMAL(14,2), obligatoria, sensibilidad financiero. | FINANCIERO |

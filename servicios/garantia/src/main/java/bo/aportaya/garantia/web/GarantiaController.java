@@ -7,6 +7,8 @@ import bo.aportaya.garantia.aplicacion.CU67DisolverGrupo;
 import bo.aportaya.garantia.aplicacion.ConsultarGruposTrabados;
 import bo.aportaya.garantia.web.generado.GarantiaApi;
 import bo.aportaya.garantia.web.generado.modelo.AprobarReemplazo200Response;
+import bo.aportaya.garantia.web.generado.modelo.DescartarReemplazo200Response;
+import bo.aportaya.garantia.web.generado.modelo.EntradaDescarteDeReemplazo;
 import bo.aportaya.garantia.web.generado.modelo.EntradaDevolucionFondo;
 import bo.aportaya.garantia.web.generado.modelo.EntradaDisolucion;
 import bo.aportaya.garantia.web.generado.modelo.PaginaDeGruposTrabados;
@@ -98,6 +100,15 @@ public class GarantiaController implements GarantiaApi {
         var respuesta = new AprobarReemplazo200Response();
         respuesta.setAprobado(cu66.aprobar(reemplazoId, sesion.actual()));
         return ResponseEntity.ok(respuesta);
+    }
+
+    @Override
+    @Permiso("RIESGOS_GESTIONAR")
+    public ResponseEntity<DescartarReemplazo200Response> descartarReemplazo(
+            UUID reemplazoId, EntradaDescarteDeReemplazo cuerpo) {
+        Traza.marcarCasoDeUso("CU-66", reemplazoId.toString());
+        return ResponseEntity.ok(new DescartarReemplazo200Response()
+                .descartado(cu66.descartar(reemplazoId, cuerpo.getMotivo(), sesion.actual())));
     }
 
     @Override

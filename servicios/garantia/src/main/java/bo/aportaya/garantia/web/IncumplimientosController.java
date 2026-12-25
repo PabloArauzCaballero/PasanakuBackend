@@ -4,6 +4,7 @@ import bo.aportaya.garantia.aplicacion.AdministradorDelGrupo;
 import bo.aportaya.garantia.aplicacion.ApelacionDelDescargo;
 import bo.aportaya.garantia.aplicacion.CU25DeclararIncumplimiento;
 import bo.aportaya.garantia.aplicacion.CU27RestringirDeudor;
+import bo.aportaya.garantia.aplicacion.CU66ProponerReemplazo;
 import bo.aportaya.garantia.aplicacion.CU66ReemplazarParticipante;
 import bo.aportaya.garantia.aplicacion.ConsultarAtrasosDelGrupo;
 import bo.aportaya.garantia.aplicacion.ConsultarExpediente;
@@ -52,7 +53,7 @@ public class IncumplimientosController implements IncumplimientosApi {
     private final ConsultarExpediente lectura;
     private final ApelacionDelDescargo apelacion;
     private final CU27RestringirDeudor cu27;
-    private final CU66ReemplazarParticipante cu66;
+    private final CU66ProponerReemplazo cu66;
     private final ReclamosEnCurso reclamos;
     private final DeclararConLaObligacionDeSuDueno declarador;
     private final SesionDeLaPeticion sesion;
@@ -64,7 +65,7 @@ public class IncumplimientosController implements IncumplimientosApi {
             ConsultarExpediente lectura,
             ApelacionDelDescargo apelacion,
             CU27RestringirDeudor cu27,
-            CU66ReemplazarParticipante cu66,
+            CU66ProponerReemplazo cu66,
             ReclamosEnCurso reclamos,
             SesionDeLaPeticion sesion,
             ObjectProvider<ConsultarAtrasosDelGrupo> atrasos,

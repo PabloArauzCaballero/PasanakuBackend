@@ -61,11 +61,13 @@
 # CU-66 · Reemplazar a un participante moroso
 #   AP-CU66-01  INCUMPLIMIENTO_NO_FIRME · el expediente no existe
 #   AP-CU66-02  SIN_ACUERDO_DE_EXPULSION · aca: el entrante asume mas de lo que hay
-#   AP-CU66-03  CANDIDATO_NO_ELEGIBLE · el entrante es el mismo que sale
+#   AP-CU66-03  CANDIDATO_NO_ELEGIBLE · el entrante es el que sale, no existe, no es de ese grupo o no esta al dia
 #   AP-CU66-04  MOROSO_REGULARIZADO   · aca: el reemplazo no estaba aprobado
 #   AP-CU66-07  AUN_SIN_FIRMEZA       · descargo o apelacion en curso, o el expediente ya se cerro (regla 91.4)
-#   AP-CU66-08  MISMA_PERSONA         · proponer, aprobar y ejecutar lo hacen personas distintas (R-GAR-22)
+#   AP-CU66-08  MISMA_PERSONA         · proponer, aprobar y ejecutar lo hacen personas distintas, y ninguna es la que sale o entra (R-GAR-22)
 #   AP-CU66-09  REEMPLAZO_APAGADO     · ejecutar esta apagado: el cupo todavia no cambiaria de titular
+#   AP-CU66-10  REEMPLAZO_EN_CURSO    · ya hay uno para ese expediente; se descarta antes de proponer otro (R-GAR-23)
+#   AP-CU66-11  CUPO_AJENO            · el cupo no es el de quien se quiere reemplazar (R-GAR-23)
 #
 # CU-67 · Disolver el grupo anticipadamente
 #   AP-CU67-01  SIN_ACUERDO_NI_CAUSAL · sin motivo escrito no se disuelve
@@ -514,7 +516,8 @@ paths:
         La deuda del saliente NO se le traslada al entrante salvo que este la asuma
         expresamente: nadie entra a un grupo a pagar lo que otro dejo sin decirselo. Lo
         que no asume queda como deuda del saliente — perdonarla se la cobraria a los
-        demas.
+        demas. El cupo es el del expediente (AP-CU66-11), quien entra es de ese grupo y esta al dia (AP-CU66-03), y hay uno en
+        curso por expediente (AP-CU66-10). No lo propone quien sale ni quien entra (AP-CU66-08).
       parameters:
         - name: expedienteId
           in: path
@@ -532,6 +535,11 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaReemplazo' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '503':
+          description: AP-CU66-06 · `grupos` no contesto quien es la persona que entra; nada cambio
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
 
   /garantia/reemplazos/{reemplazoId}/aprobacion:
     post:
@@ -556,6 +564,40 @@ paths:
                 required: [aprobado]
                 properties:
                   aprobado: { type: boolean }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '404':
+          description: El reemplazo no existe (AP-CU66-05)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /garantia/reemplazos/{reemplazoId}/descarte:
+    post:
+      operationId: descartarReemplazo           # CU-66 (6.0.0)
+      summary: Descartar un reemplazo en curso, para poder proponer otro
+      description: >-
+        Exige RIESGOS_GESTIONAR, y no ser quien sale ni quien entra (AP-CU66-08). El motivo queda en la bitacora.
+      parameters:
+        - name: reemplazoId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaDescarteDeReemplazo' }
+      responses:
+        '200':
+          description: 'Si lo descarto esta llamada; false: ya habia terminado'
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [descartado]
+                properties:
+                  descartado: { type: boolean }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
         '404':
           description: El reemplazo no existe (AP-CU66-05)
@@ -1063,6 +1105,12 @@ components:
         devoluciones:
           type: array
           items: { $ref: '#/components/schemas/DevolucionDeParticipante' }
+    EntradaDescarteDeReemplazo:
+      type: object
+      additionalProperties: false
+      required: [motivo]
+      properties:
+        motivo: { type: string, minLength: 10, maxLength: 180, description: Por que; sin datos de la persona }
     EntradaReemplazo:
       type: object
       additionalProperties: false
@@ -1187,11 +1235,16 @@ components:
     VistaPreviaDeDisolucion:
       type: object
       additionalProperties: false
-      required: [masaARepartir, totalADevolver, totalACobrar, liquidaciones, alcanza, alcanzaConLoQueHay]
+      required: [masaARepartir, totalADevolver, totalACobrar, diferencia, liquidaciones, alcanza, alcanzaConLoQueHay]
       properties:
         masaARepartir:  { $ref: '#/components/schemas/Dinero' }
         totalADevolver: { $ref: '#/components/schemas/Dinero' }
         totalACobrar:   { $ref: '#/components/schemas/Dinero' }
+        diferencia:
+          allOf: [{ $ref: '#/components/schemas/Dinero' }]
+          description: >-
+            Lo que hay, mas lo que falta cobrar, menos lo que hay que devolver. Cero si los aportes y las entregas cuadran con el
+            libro; si no, sobra (positiva) o falta (negativa) plata que nadie explico
         liquidaciones:
           type: array
           items: { $ref: '#/components/schemas/LiquidacionDeParticipante' }

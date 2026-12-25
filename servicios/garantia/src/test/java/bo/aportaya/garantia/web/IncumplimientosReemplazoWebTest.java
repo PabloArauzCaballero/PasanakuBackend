@@ -12,6 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import bo.aportaya.garantia.aplicacion.ApelacionDelDescargo;
 import bo.aportaya.garantia.aplicacion.CU25DeclararIncumplimiento;
 import bo.aportaya.garantia.aplicacion.CU27RestringirDeudor;
+import bo.aportaya.garantia.aplicacion.CU66ProponerReemplazo;
 import bo.aportaya.garantia.aplicacion.CU66ReemplazarParticipante;
 import bo.aportaya.garantia.aplicacion.ConsultarExpediente;
 import bo.aportaya.garantia.aplicacion.ReclamosEnCurso;
@@ -57,7 +58,7 @@ class IncumplimientosReemplazoWebTest {
     private CU27RestringirDeudor cu27;
 
     @MockitoBean
-    private CU66ReemplazarParticipante cu66;
+    private CU66ProponerReemplazo cu66;
 
     @MockitoBean
     private ReclamosEnCurso reclamosEnCurso;
@@ -110,6 +111,20 @@ class IncumplimientosReemplazoWebTest {
                         .content(SIN_CANDIDATO.replace(",\n \"conservaOrdenDeTurno\":true", "")))
                 .andExpect(status().isBadRequest());
         verifyNoInteractions(cu66);
+    }
+
+    @Test
+    @DisplayName("reemplazo · 503 AP-CU66-06 si grupos no contesta quién entra")
+    void gruposNoContesta() throws Exception {
+        when(cu66.proponer(any(), any()))
+                .thenThrow(new bo.aportaya.plataforma.dominio.ServicioNoDisponible(
+                        bo.aportaya.plataforma.dominio.CodigoError.de(66, 6), "No pudimos confirmar quien entra.", 30));
+        mvc.perform(post("/incumplimientos/{id}/reemplazo", EXPEDIENTE)
+                        .with(Sesiones.como("ORGANIZADOR", "GRUPO_ADMINISTRAR"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(SIN_CANDIDATO))
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(jsonPath("$.codigo").value("AP-CU66-06"));
     }
 
     @Test

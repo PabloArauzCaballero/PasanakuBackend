@@ -15,7 +15,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * EJEC-19d · {@code Consultas.usuarioDelParticipante} sobre PostgreSQL real y con el ROL de produccion
+ * EJEC-19d · {@code Consultas.titularDelParticipante} sobre PostgreSQL real y con el ROL de produccion
  * ({@code svc_grupos}, con sus politicas de fila): lado productor del contrato que consume
  * {@code TitularDelParticipantePorHttp} en `garantia`. Datos sinteticos.
  *
@@ -57,7 +57,9 @@ class TitularDelParticipanteRepositorioTest extends BaseDeCU60 {
     private Optional<UUID> titularDe(UUID participante) {
         return transaccion.execute(s -> {
             dsl.execute("SET LOCAL ROLE svc_grupos");
-            return consultas.usuarioDelParticipante(participante, garantia());
+            return consultas
+                    .titularDelParticipante(participante, garantia())
+                    .map(bo.aportaya.grupos.dominio.TitularDelCupo::usuarioId);
         });
     }
 

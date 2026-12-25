@@ -47,6 +47,9 @@ class SeguridadWebTest extends SabanaDeSeguridadWeb {
     private AdministradorDelGrupo administradorDelGrupo;
 
     @MockitoBean
+    private bo.aportaya.garantia.aplicacion.CU66ProponerReemplazo propuesta;
+
+    @MockitoBean
     private CU66ReemplazarParticipante cu66ReemplazarParticipante;
 
     @MockitoBean

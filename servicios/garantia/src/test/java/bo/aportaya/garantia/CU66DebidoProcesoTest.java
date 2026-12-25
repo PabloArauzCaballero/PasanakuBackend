@@ -76,12 +76,12 @@ class CU66DebidoProcesoTest extends BaseDeGarantia {
     @DisplayName("rechaza proponer, aprobar o ejecutar mientras la persona puede defenderse (AP-CU66-07)")
     void sinFirmeza() {
         RELOJ.desplazar(Duration.ZERO);
-        rechaza("AP-CU66-07", () -> proponer(reemplazoCU));
+        rechaza("AP-CU66-07", () -> proponer());
         assertThat(contar("SELECT count(*) FROM garantia.reemplazo_participante WHERE registro_id = ?", expediente))
                 .isZero();
 
         RELOJ.desplazar(PLAZO_DE_DESCARGO.plusDays(1));
-        UUID reemplazo = proponer(reemplazoCU);
+        UUID reemplazo = proponer();
         RELOJ.desplazar(Duration.ZERO); // como si el plazo se hubiera reabierto
         rechaza("AP-CU66-07", () -> aprobar(reemplazo, operador()));
         assertThat(estado(reemplazo)).isEqualTo("PROPUESTO");
@@ -97,7 +97,7 @@ class CU66DebidoProcesoTest extends BaseDeGarantia {
     @DisplayName(
             "rechaza que lo apruebe quien lo propuso o a quien se reemplaza, y que lo ejecute quien ya intervino (AP-CU66-08); queda registrado quién hizo cada paso")
     void personasDistintas() {
-        UUID reemplazo = proponer(reemplazoCU);
+        UUID reemplazo = proponer();
         rechaza("AP-CU66-08", () -> aprobar(reemplazo, organizador));
         rechaza("AP-CU66-08", () -> aprobar(reemplazo, contextoDe(imputado)));
         ContextoSesion riesgos = operador();
@@ -126,7 +126,7 @@ class CU66DebidoProcesoTest extends BaseDeGarantia {
     @Test
     @DisplayName("rechaza por R-GAR-22 en la base, y por no saber quién lo propuso si es de antes de guardarlo")
     void laBaseTambien() {
-        UUID reemplazo = proponer(reemplazoCU);
+        UUID reemplazo = proponer();
         assertThat(rechazaLaBase(
                         "UPDATE garantia.reemplazo_participante SET estado = 'APROBADO', aprobado_por = propuesto_por WHERE id = ?",
                         reemplazo))
@@ -134,7 +134,15 @@ class CU66DebidoProcesoTest extends BaseDeGarantia {
         assertThat(rechazaLaBase(
                         "UPDATE garantia.reemplazo_participante SET estado = 'APROBADO' WHERE id = ?", reemplazo))
                 .contains("R-GAR-22");
-        dslFixtura.execute("UPDATE garantia.reemplazo_participante SET propuesto_por = NULL WHERE id = ?", reemplazo);
+        assertThat(rechazaLaBase(
+                        "UPDATE garantia.reemplazo_participante SET propuesto_por = NULL WHERE id = ?", reemplazo))
+                .contains("R-GAR-23");
+        // Una fila de antes de guardarlo: se la fabrica sin el disparador, solo en la base de pruebas.
+        transaccionDelDueno.execute(t -> {
+            dslFixtura.execute("SET LOCAL session_replication_role = replica");
+            return dslFixtura.execute(
+                    "UPDATE garantia.reemplazo_participante SET propuesto_por = NULL WHERE id = ?", reemplazo);
+        });
         rechaza("AP-CU66-08", () -> aprobar(reemplazo, operador()));
         assertThat(estado(reemplazo)).isEqualTo("PROPUESTO");
     }
@@ -142,7 +150,7 @@ class CU66DebidoProcesoTest extends BaseDeGarantia {
     @Test
     @DisplayName("rechaza ejecutar con el interruptor apagado (AP-CU66-09): sigue aprobado y no sale ningún aviso")
     void apagado() {
-        UUID reemplazo = proponer(reemplazoCU);
+        UUID reemplazo = proponer();
         aprobar(reemplazo, operador());
         var datos = new Datos(dsl);
         var expedientes = new ExpedienteRepositorio();
@@ -165,10 +173,10 @@ class CU66DebidoProcesoTest extends BaseDeGarantia {
                 .isZero();
     }
 
-    private UUID proponer(CU66ReemplazarParticipante cu) {
+    private UUID proponer() {
         UUID entrante = fixtura.otroParticipante(escenario.grupoId());
         return transaccion
-                .execute(t -> cu.proponer(
+                .execute(t -> propuestaCU.proponer(
                         new EntradaReemplazo(
                                 expediente, escenario.cupoId(), entrante, Dinero.de("0.00", Moneda.BOB), true),
                         organizador))

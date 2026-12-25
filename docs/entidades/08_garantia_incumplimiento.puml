@@ -674,6 +674,7 @@ package "Continuidad del Grupo" {
     - registroId: UUID
     - participanteSalienteId: UUID
     - participanteEntranteId: UUID
+    - titularEntranteId: UUID
     - deudaAsumidaPorEntrante: Decimal
     - deudaRetenidaPorSaliente: Decimal
     - conservaOrdenDeTurno: Boolean
@@ -1271,6 +1272,7 @@ entity "reemplazo_participante" as reemp {
   # registro_id : UUID <<FK, NULL>>
   # participante_saliente_id : UUID <<FK>>
   # participante_entrante_id : UUID <<FK, NULL>>
+  # titular_entrante_id : UUID <<FK, NULL, M1>>
   # acuerdo_grupo_id : UUID <<FK, NULL, M2>>
   deuda_asumida_por_entrante : DECIMAL(14,2)
   deuda_retenida_por_saliente : DECIMAL(14,2)

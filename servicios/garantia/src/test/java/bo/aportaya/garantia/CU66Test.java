@@ -79,7 +79,7 @@ class CU66Test extends BaseDeGarantia {
         ContextoSesion ejecutor = otraPersona();
         UUID entrante = fixtura.otroParticipante(c.escenario().grupoId());
 
-        SalidaReemplazo salida = transaccion.execute(t -> reemplazoCU.proponer(
+        SalidaReemplazo salida = transaccion.execute(t -> propuestaCU.proponer(
                 new EntradaReemplazo(c.expedienteId(), c.escenario().cupoId(), entrante, bob("0.00"), true),
                 c.gestor()));
         transaccion.execute(t -> reemplazoCU.aprobar(salida.reemplazoId(), riesgos));
@@ -111,7 +111,7 @@ class CU66Test extends BaseDeGarantia {
         ContextoSesion ejecutor = otraPersona();
 
         // Sin candidato todavia: el reemplazo queda BUSCANDO.
-        SalidaReemplazo salida = transaccion.execute(t -> reemplazoCU.proponer(
+        SalidaReemplazo salida = transaccion.execute(t -> propuestaCU.proponer(
                 new EntradaReemplazo(c.expedienteId(), c.escenario().cupoId(), null, bob("0.00"), true), c.gestor()));
 
         assertThat(salida.estado()).isEqualTo("BUSCANDO");
@@ -132,7 +132,7 @@ class CU66Test extends BaseDeGarantia {
             "Dado que vence el plazo sin candidatos · Cuando corre el trabajo de vencimiento · Entonces se activa el plan de contingencia del grupo")
     void criterio3() {
         Caso c = caso("1000.00");
-        SalidaReemplazo salida = transaccion.execute(t -> reemplazoCU.proponer(
+        SalidaReemplazo salida = transaccion.execute(t -> propuestaCU.proponer(
                 new EntradaReemplazo(c.expedienteId(), c.escenario().cupoId(), null, bob("0.00"), true), c.gestor()));
 
         // `plan_contingencia` se retiro del modelo (F2.M3). Lo que queda es la senal: un
@@ -161,7 +161,7 @@ class CU66Test extends BaseDeGarantia {
         ContextoSesion riesgos = otraPersona();
         ContextoSesion ejecutor = otraPersona();
         UUID entrante = fixtura.otroParticipante(c.escenario().grupoId());
-        SalidaReemplazo salida = transaccion.execute(t -> reemplazoCU.proponer(
+        SalidaReemplazo salida = transaccion.execute(t -> propuestaCU.proponer(
                 new EntradaReemplazo(c.expedienteId(), c.escenario().cupoId(), entrante, bob("0.00"), true),
                 c.gestor()));
         transaccion.execute(t -> reemplazoCU.aprobar(salida.reemplazoId(), riesgos));
@@ -184,7 +184,7 @@ class CU66Test extends BaseDeGarantia {
         Caso c = caso("1000.00");
         ContextoSesion riesgos = otraPersona();
         UUID entrante = fixtura.otroParticipante(c.escenario().grupoId());
-        SalidaReemplazo salida = transaccion.execute(t -> reemplazoCU.proponer(
+        SalidaReemplazo salida = transaccion.execute(t -> propuestaCU.proponer(
                 new EntradaReemplazo(c.expedienteId(), c.escenario().cupoId(), entrante, bob("0.00"), true),
                 c.gestor()));
 
@@ -206,7 +206,7 @@ class CU66Test extends BaseDeGarantia {
         Caso c = caso("1000.00");
         UUID entrante = fixtura.otroParticipante(c.escenario().grupoId());
 
-        SalidaReemplazo salida = transaccion.execute(t -> reemplazoCU.proponer(
+        SalidaReemplazo salida = transaccion.execute(t -> propuestaCU.proponer(
                 new EntradaReemplazo(c.expedienteId(), c.escenario().cupoId(), entrante, bob("400.00"), true),
                 c.gestor()));
 
@@ -235,7 +235,7 @@ class CU66Test extends BaseDeGarantia {
         // no existe— ni puede ser el mismo que sale. Ninguna de las dos deja fila.
         Caso c = caso("1000.00");
 
-        assertThatThrownBy(() -> transaccion.execute(t -> reemplazoCU.proponer(
+        assertThatThrownBy(() -> transaccion.execute(t -> propuestaCU.proponer(
                         new EntradaReemplazo(
                                 c.expedienteId(),
                                 c.escenario().cupoId(),
@@ -245,7 +245,7 @@ class CU66Test extends BaseDeGarantia {
                         c.gestor())))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("no puede asumir");
-        assertThatThrownBy(() -> transaccion.execute(t -> reemplazoCU.proponer(
+        assertThatThrownBy(() -> transaccion.execute(t -> propuestaCU.proponer(
                         new EntradaReemplazo(
                                 c.expedienteId(),
                                 c.escenario().cupoId(),

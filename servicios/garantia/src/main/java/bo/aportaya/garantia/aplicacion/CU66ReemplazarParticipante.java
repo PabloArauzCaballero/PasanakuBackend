@@ -1,5 +1,7 @@
 package bo.aportaya.garantia.aplicacion;
 
+import bo.aportaya.garantia.dominio.ReglasDelReemplazo;
+import bo.aportaya.garantia.dominio.puertos.CandidatosDelGrupo.Candidato;
 import bo.aportaya.garantia.infraestructura.BitacoraDeGarantia;
 import bo.aportaya.garantia.infraestructura.DeudaRepositorio;
 import bo.aportaya.garantia.infraestructura.ExpedienteRepositorio;
@@ -74,16 +76,25 @@ public class CU66ReemplazarParticipante {
      * Quien llama ya fue validado como administrador del grupo del expediente ({@code AdministradorDelGrupo}). El
      * expediente y la deuda son de OTRA persona y la politica de fila se los oculta: se leen como sistema (ADR-093). Con
      * la sesion de quien administra respondia «ese expediente no existe» sobre el de su propio grupo.
+     *
+     * @param candidato quien entra, segun {@code grupos}; vacio solo mientras se busca ({@link CU66ProponerReemplazo})
      */
     @Transactional
-    public SalidaReemplazo proponer(EntradaReemplazo entrada, ContextoSesion ctx) {
+    public SalidaReemplazo proponer(EntradaReemplazo entrada, Optional<Candidato> candidato, ContextoSesion ctx) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
 
         return datos.conContexto(ctx.comoSistema(), dsl -> {
             var expediente = expedientes
                     .bloquear(dsl, entrada.expedienteId())
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(66, 1), "Ese expediente no existe."));
+            ReglasDelReemplazo.exigirAjeno(
+                    ctx.usuarioId(),
+                    expediente.usuarioId(),
+                    candidato.map(Candidato::usuarioId).orElse(null));
             exigirFirme(dsl, expediente, ahora);
+            exigirQueSeaDelExpediente(dsl, entrada, expediente);
+            candidato.ifPresent(c -> ReglasDelReemplazo.exigirElegible(
+                    c, expediente.grupoId(), expediente.participanteId(), expediente.usuarioId()));
 
             Dinero deudaTotal = deudas.deudaDe(dsl, expediente.id())
                     .map(DeudaRepositorio.Deuda::saldoActual)
@@ -97,15 +108,9 @@ public class CU66ReemplazarParticipante {
                         "El entrante no puede asumir " + entrada.deudaQueAsumeElEntrante() + ": la deuda es de "
                                 + deudaTotal + ".");
             }
-            // AP-CU66-03: el entrante no es el saliente. Un reemplazo consigo mismo no
-            // resuelve nada y borra el rastro del incumplimiento.
-            if (entrada.entranteId() != null && entrada.entranteId().equals(expediente.participanteId())) {
-                throw new ErrorDeNegocio(
-                        CodigoError.de(66, 3), "El entrante no puede ser el mismo participante que sale.");
-            }
-
             Dinero retenida = deudaTotal.menos(entrada.deudaQueAsumeElEntrante());
-            String estado = entrada.entranteId() == null ? "BUSCANDO" : "PROPUESTO";
+            String estado = candidato.isEmpty() ? "BUSCANDO" : "PROPUESTO";
+            exigirUnoSolo(dsl, expediente.id(), candidato.isPresent(), ctx, ahora);
 
             UUID reemplazoId = gestion.proponerReemplazo(
                     dsl,
@@ -113,7 +118,8 @@ public class CU66ReemplazarParticipante {
                     entrada.cupoId(),
                     expediente.id(),
                     expediente.participanteId(),
-                    entrada.entranteId(),
+                    candidato.map(Candidato::participanteId).orElse(null),
+                    candidato.map(Candidato::usuarioId).orElse(null),
                     entrada.deudaQueAsumeElEntrante(),
                     retenida,
                     entrada.conservaOrdenDeTurno(),
@@ -157,9 +163,14 @@ public class CU66ReemplazarParticipante {
                     .filter(r -> "APROBADO".equals(r.estado()))
                     .orElseThrow(() -> new ErrorDeNegocio(
                             CodigoError.de(66, 4), "Ese reemplazo no estaba aprobado: no se ejecuta."));
-            exigirOtraPersona(ctx, reemplazo.propuestoPor(), reemplazo.aprobadoPor());
+            ReglasDelReemplazo.exigirOtraPersona(ctx.usuarioId(), reemplazo.propuestoPor(), reemplazo.aprobadoPor());
+            var expediente = expedienteDe(dsl, reemplazo);
+            ReglasDelReemplazo.exigirAjeno(
+                    ctx.usuarioId(),
+                    expediente.usuarioId(),
+                    ReglasDelReemplazo.identificado(reemplazo.titularEntranteId()));
             // De nuevo: despues de aprobarlo pudo ponerse al dia o ganar su apelacion.
-            exigirFirme(dsl, expedienteDe(dsl, reemplazo), ahora);
+            exigirFirme(dsl, expediente, ahora);
             if (!gestion.ejecutarReemplazo(dsl, reemplazoId, ctx.usuarioId())) {
                 throw new ErrorDeNegocio(CodigoError.de(66, 4), "Ese reemplazo no estaba aprobado: no se ejecuta.");
             }
@@ -190,7 +201,11 @@ public class CU66ReemplazarParticipante {
                 return false;
             }
             var expediente = expedienteDe(dsl, reemplazo);
-            exigirOtraPersona(ctx, reemplazo.propuestoPor(), expediente.usuarioId());
+            ReglasDelReemplazo.exigirOtraPersona(ctx.usuarioId(), reemplazo.propuestoPor());
+            ReglasDelReemplazo.exigirAjeno(
+                    ctx.usuarioId(),
+                    expediente.usuarioId(),
+                    ReglasDelReemplazo.identificado(reemplazo.titularEntranteId()));
             exigirFirme(dsl, expediente, ahora);
             if (!gestion.aprobarReemplazo(dsl, reemplazoId, ctx.usuarioId(), ahora)) {
                 return false;
@@ -198,6 +213,52 @@ public class CU66ReemplazarParticipante {
             bitacora.anotar(dsl, reemplazoId, "CAMBIO_ESTADO", "CU-66: reemplazo aprobado", ctx, ahora);
             return true;
         });
+    }
+
+    /**
+     * Descarta un reemplazo en curso: quien lo revisa no esta de acuerdo, o el candidato ya no va. Sin esto, uno mal propuesto
+     * no dejaria proponer otro. El motivo queda en la bitacora. {@code false}: ya habia terminado.
+     */
+    @Transactional
+    public boolean descartar(UUID reemplazoId, String motivo, ContextoSesion ctx) {
+        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
+        return datos.conContexto(ctx.comoSistema(), dsl -> {
+            var reemplazo =
+                    gestion.reemplazo(dsl, reemplazoId).orElseThrow(() -> new AdministradorDelGrupo.NoEsDelGrupo(66));
+            ReglasDelReemplazo.exigirAjeno(
+                    ctx.usuarioId(), expedienteDe(dsl, reemplazo).usuarioId(), reemplazo.titularEntranteId());
+            if (!gestion.descartarReemplazo(dsl, reemplazoId)) {
+                return false;
+            }
+            bitacora.anotar(dsl, reemplazoId, "ANULACION", "CU-66: " + motivo.trim(), ctx, ahora);
+            return true;
+        });
+    }
+
+    private void exigirQueSeaDelExpediente(
+            DSLContext dsl, EntradaReemplazo entrada, ExpedienteRepositorio.Expediente expediente) {
+        if (!gestion.cupoDelExpediente(dsl, expediente.id())
+                .filter(entrada.cupoId()::equals)
+                .isPresent()) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(66, 11), "Ese cupo no es el de la persona a la que se quiere reemplazar.");
+        }
+    }
+
+    /** Con el expediente tomado: uno en curso por expediente. Aparecio un candidato: la busqueda termina ahi. */
+    private void exigirUnoSolo(
+            DSLContext dsl, UUID expedienteId, boolean conCandidato, ContextoSesion ctx, OffsetDateTime ahora) {
+        var otro = gestion.ultimoReemplazo(dsl, expedienteId);
+        if (otro.isEmpty()) {
+            return;
+        }
+        if (!conCandidato || !"BUSCANDO".equals(otro.get().estado())) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(66, 10),
+                    "Ya hay un reemplazo para esta persona. Descartalo antes de proponer otro.");
+        }
+        gestion.descartarReemplazo(dsl, otro.get().id());
+        bitacora.anotar(dsl, otro.get().id(), "CAMBIO_ESTADO", "CU-66: aparecio un candidato", ctx, ahora);
     }
 
     private ExpedienteRepositorio.Expediente expedienteDe(DSLContext dsl, GestionRepositorio.Reemplazo r) {
@@ -212,17 +273,6 @@ public class CU66ReemplazarParticipante {
             throw new ErrorDeNegocio(
                     CodigoError.de(66, 7),
                     "El incumplimiento no esta firme: la persona todavia puede defenderse, o el expediente ya se cerro.");
-        }
-    }
-
-    private static void exigirOtraPersona(ContextoSesion ctx, UUID... anteriores) {
-        // Sin saber quien lo propuso (de antes de guardarlo) no se puede asegurar que sea otra persona.
-        for (UUID anterior : anteriores) {
-            if (anterior == null || anterior.equals(ctx.usuarioId())) {
-                throw new ErrorDeNegocio(
-                        CodigoError.de(66, 8),
-                        "Esto lo tiene que hacer otra persona: ni quien intervino antes ni a quien se reemplaza.");
-            }
         }
     }
 

@@ -15,12 +15,14 @@ export 'package:aportaya_cliente_garantia/src/model/aprobar_reemplazo200_respons
 export 'package:aportaya_cliente_garantia/src/model/atraso_de_una_obligacion.dart';
 export 'package:aportaya_cliente_garantia/src/model/atraso_del_grupo_trabado.dart';
 export 'package:aportaya_cliente_garantia/src/model/atrasos_del_grupo.dart';
+export 'package:aportaya_cliente_garantia/src/model/descartar_reemplazo200_response.dart';
 export 'package:aportaya_cliente_garantia/src/model/devolucion_de_participante.dart';
 export 'package:aportaya_cliente_garantia/src/model/dinero.dart';
 export 'package:aportaya_cliente_garantia/src/model/dinero_entrada.dart';
 export 'package:aportaya_cliente_garantia/src/model/entrada_apelacion.dart';
 export 'package:aportaya_cliente_garantia/src/model/entrada_declaracion.dart';
 export 'package:aportaya_cliente_garantia/src/model/entrada_descargo.dart';
+export 'package:aportaya_cliente_garantia/src/model/entrada_descarte_de_reemplazo.dart';
 export 'package:aportaya_cliente_garantia/src/model/entrada_devolucion_fondo.dart';
 export 'package:aportaya_cliente_garantia/src/model/entrada_disolucion.dart';
 export 'package:aportaya_cliente_garantia/src/model/entrada_reemplazo.dart';

@@ -35,6 +35,11 @@ public final class CuadreDeDisolucion {
     public record Resultado(
             Dinero masaARepartir, Dinero totalADevolver, Dinero totalACobrar, List<Liquidacion> liquidaciones) {
 
+        /** Cero si los aportes y las entregas cuadran con el libro; si no, plata que sobra o falta y nadie explico. */
+        public Dinero diferencia() {
+            return masaARepartir.mas(totalACobrar).menos(totalADevolver);
+        }
+
         /** Lo que hay mas lo que deben cubre lo que hay que devolver. */
         public boolean alcanza() {
             return !totalADevolver.esMayorQue(masaARepartir.mas(totalACobrar));

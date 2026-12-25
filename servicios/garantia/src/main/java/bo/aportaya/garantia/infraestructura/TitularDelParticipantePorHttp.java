@@ -1,15 +1,18 @@
 package bo.aportaya.garantia.infraestructura;
 
+import bo.aportaya.garantia.dominio.puertos.CandidatosDelGrupo;
 import bo.aportaya.garantia.dominio.puertos.TitularDelParticipante;
 import bo.aportaya.plataforma.web.clientes.ClienteConCircuito;
 import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
 import bo.aportaya.plataforma.web.clientes.CredencialDeServicio;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Component;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 
 /**
@@ -31,7 +34,7 @@ import org.springframework.web.client.RestClient;
  * necesita el usuario de cada beneficiario para acreditar su billetera.
  */
 @Component
-public class TitularDelParticipantePorHttp implements TitularDelParticipante {
+public class TitularDelParticipantePorHttp implements TitularDelParticipante, CandidatosDelGrupo {
 
     private final ClienteConCircuito cliente;
     private final CredencialDeServicio servicio;
@@ -63,18 +66,36 @@ public class TitularDelParticipantePorHttp implements TitularDelParticipante {
             return Optional.empty();
         }
         try {
-            return Optional.ofNullable(cliente.ejecutar(rest -> rest.get()
-                            .uri("/grupos/participantes/{id}/titular", participanteId)
-                            .header(HttpHeaders.AUTHORIZATION, "Bearer " + token.get())
-                            .retrieve()
-                            .body(Respuesta.class)))
-                    // Defensa del borde: la respuesta tiene que ser de ESTE participante y traer su usuario.
-                    .filter(r -> participanteId.equals(r.participanteId()) && r.usuarioId() != null)
-                    .map(Respuesta::usuarioId);
+            return consultar(participanteId, token.get()).map(Respuesta::usuarioId);
         } catch (RuntimeException noSePudo) {
             return Optional.empty();
         }
     }
 
-    private record Respuesta(UUID participanteId, UUID usuarioId) {}
+    /** CU-66 · aca un 404 es «no existe» y cualquier otra falla se propaga: quien pregunta contesta 503 y no propone nada. */
+    @Override
+    public Optional<Candidato> candidato(UUID participanteId) {
+        var token = servicio.vigente().orElseThrow(() -> new IllegalStateException("sin credencial de servicio"));
+        try {
+            Respuesta r = consultar(participanteId, token)
+                    .filter(x -> x.grupoId() != null && x.vigente() != null)
+                    .orElseThrow(() -> new IllegalStateException("respuesta de grupos incompleta"));
+            return Optional.of(new Candidato(participanteId, r.usuarioId(), r.grupoId(), r.vigente()));
+        } catch (HttpClientErrorException.NotFound noExiste) {
+            return Optional.empty();
+        }
+    }
+
+    /** Defensa del borde: la respuesta tiene que ser de ESTE participante y traer su usuario. */
+    private Optional<Respuesta> consultar(UUID participanteId, String token) {
+        return Optional.ofNullable(cliente.ejecutar(rest -> rest.get()
+                        .uri("/grupos/participantes/{id}/titular", participanteId)
+                        .header(HttpHeaders.AUTHORIZATION, "Bearer " + token)
+                        .retrieve()
+                        .body(Respuesta.class)))
+                .filter(r -> participanteId.equals(r.participanteId()) && r.usuarioId() != null);
+    }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    private record Respuesta(UUID participanteId, UUID usuarioId, UUID grupoId, Boolean vigente) {}
 }

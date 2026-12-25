@@ -449,6 +449,7 @@ ALTER TABLE garantia.reemplazo_participante ALTER COLUMN ejecutado_por DROP NOT 
 ALTER TABLE garantia.reemplazo_participante ALTER COLUMN participante_entrante_id DROP NOT NULL;
 ALTER TABLE garantia.reemplazo_participante ALTER COLUMN propuesto_por DROP NOT NULL;
 ALTER TABLE garantia.reemplazo_participante ALTER COLUMN registro_id DROP NOT NULL;
+ALTER TABLE garantia.reemplazo_participante ALTER COLUMN titular_entrante_id DROP NOT NULL;
 ALTER TABLE garantia.registro_incumplimiento ALTER COLUMN cerrado_en DROP NOT NULL;
 ALTER TABLE garantia.registro_incumplimiento ALTER COLUMN cupo_id DROP NOT NULL;
 ALTER TABLE garantia.registro_incumplimiento ALTER COLUMN entrega_afectada_id DROP NOT NULL;

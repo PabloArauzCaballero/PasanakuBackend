@@ -50,6 +50,7 @@ final class MapeoDeGruposTrabados {
                 MapeoDeGarantia.dinero(r.masaARepartir()),
                 MapeoDeGarantia.dinero(r.totalADevolver()),
                 MapeoDeGarantia.dinero(r.totalACobrar()),
+                MapeoDeGarantia.dinero(r.diferencia()),
                 r.liquidaciones().stream().map(MapeoDeGarantia::liquidacion).toList(),
                 r.alcanza(),
                 r.alcanzaConLoQueHay());

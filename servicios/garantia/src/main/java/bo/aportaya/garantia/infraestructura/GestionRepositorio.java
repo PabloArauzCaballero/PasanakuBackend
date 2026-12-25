@@ -119,6 +119,7 @@ public class GestionRepositorio {
             UUID registroId,
             UUID salienteId,
             UUID entranteId,
+            UUID titularEntranteId,
             Dinero deudaAsumida,
             Dinero deudaRetenida,
             boolean conservaTurno,
@@ -134,6 +135,7 @@ public class GestionRepositorio {
                 .set(DSL.field("registro_id", UUID.class), registroId)
                 .set(DSL.field("participante_saliente_id", UUID.class), salienteId)
                 .set(DSL.field("participante_entrante_id", UUID.class), entranteId)
+                .set(DSL.field("titular_entrante_id", UUID.class), titularEntranteId)
                 .set(DSL.field("deuda_asumida_por_entrante", BigDecimal.class), deudaAsumida.monto())
                 .set(DSL.field("deuda_retenida_por_saliente", BigDecimal.class), deudaRetenida.monto())
                 .set(DSL.field("conserva_orden_de_turno", Boolean.class), conservaTurno)
@@ -161,22 +163,55 @@ public class GestionRepositorio {
                 .fetchOptional(0, UUID.class);
     }
 
-    /** {@code propuestoPor} nulo: de antes de que se guardara. */
-    public record Reemplazo(UUID id, UUID expedienteId, String estado, UUID propuestoPor, UUID aprobadoPor) {}
+    /** El cupo de quien no pago, segun su expediente. Vacio: el expediente no lo dice, y entonces no se reemplaza. */
+    public java.util.Optional<UUID> cupoDelExpediente(DSLContext dsl, UUID expedienteId) {
+        return dsl.fetchOptional(
+                        "SELECT cupo_id FROM garantia.registro_incumplimiento WHERE id = ?::uuid AND cupo_id IS NOT NULL",
+                        expedienteId)
+                .map(f -> f.get("cupo_id", UUID.class));
+    }
+
+    /** {@code propuestoPor} o {@code titularEntranteId} nulos: de antes de que se guardaran, o todavia sin candidato. */
+    public record Reemplazo(
+            UUID id, UUID expedienteId, String estado, UUID propuestoPor, UUID aprobadoPor, UUID titularEntranteId) {}
+
+    private static final String REEMPLAZO =
+            """
+            SELECT id, registro_id, estado, propuesto_por, aprobado_por, titular_entrante_id
+              FROM garantia.reemplazo_participante
+            """;
 
     public java.util.Optional<Reemplazo> reemplazo(DSLContext dsl, UUID id) {
+        return dsl.fetchOptional(REEMPLAZO + " WHERE id = ?::uuid", id).map(GestionRepositorio::aReemplazo);
+    }
+
+    /** El que esta en curso o ya se ejecuto; los fallidos no cuentan. */
+    public java.util.Optional<Reemplazo> ultimoReemplazo(DSLContext dsl, UUID expedienteId) {
         return dsl.fetchOptional(
+                        REEMPLAZO
+                                + " WHERE registro_id = ?::uuid AND estado <> 'FALLIDO' ORDER BY fecha DESC, id DESC LIMIT 1",
+                        expedienteId)
+                .map(GestionRepositorio::aReemplazo);
+    }
+
+    private static Reemplazo aReemplazo(org.jooq.Record f) {
+        return new Reemplazo(
+                f.get("id", UUID.class),
+                f.get("registro_id", UUID.class),
+                f.get("estado", String.class),
+                f.get("propuesto_por", UUID.class),
+                f.get("aprobado_por", UUID.class),
+                f.get("titular_entrante_id", UUID.class));
+    }
+
+    public boolean descartarReemplazo(DSLContext dsl, UUID id) {
+        return dsl.execute(
                         """
-                        SELECT id, registro_id, estado, propuesto_por, aprobado_por
-                          FROM garantia.reemplazo_participante WHERE id = ?::uuid
+                        UPDATE garantia.reemplazo_participante SET estado = 'FALLIDO'
+                         WHERE id = ?::uuid AND estado IN ('BUSCANDO', 'PROPUESTO', 'APROBADO')
                         """,
                         id)
-                .map(f -> new Reemplazo(
-                        f.get("id", UUID.class),
-                        f.get("registro_id", UUID.class),
-                        f.get("estado", String.class),
-                        f.get("propuesto_por", UUID.class),
-                        f.get("aprobado_por", UUID.class)));
+                == 1;
     }
 
     /** La precondicion va en la escritura (y la base la repite, R-GAR-22): propuesto, y por otra persona. */

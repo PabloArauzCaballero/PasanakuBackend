@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "AportaYa · garantia",
-    "description": "# AportaYa · garantia\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**20 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
+    "description": "# AportaYa · garantia\n\nGenerado por `scripts/generar_postman.py` desde `servicios/*/src/main/resources/openapi/`.\n**No se edita a mano**: la proxima generacion lo pisa, y una coleccion editada a mano\nprueba una API que ya no existe.\n\n**21 operaciones.** Cada peticion trae su cuerpo de ejemplo derivado del\nesquema, la clave de idempotencia donde el contrato la exige, el permiso que pide\n—leido de los `@Permiso` del codigo— y los rechazos `AP-CU` que declara.\n\nElegi un entorno de `postman/entornos/` antes de disparar nada.\n",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -1027,7 +1027,7 @@
             }
           ]
         },
-        "description": "## Proponer el reemplazo de un participante moroso\n\nLa deuda del saliente NO se le traslada al entrante salvo que este la asuma expresamente: nadie entra a un grupo a pagar lo que otro dejo sin decirselo. Lo que no asume queda como deuda del saliente — perdonarla se la cobraria a los demas.\n\n| | |\n| --- | --- |\n| **Servicio** | `garantia` |\n| **Operacion** | `proponerReemplazo` |\n| **Ruta** | `POST /api/v1/incumplimientos/{expedienteId}/reemplazo` |\n| **Permiso** | `GRUPO_ADMINISTRAR` |\n| **Respuestas** | `201`, `422` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "description": "## Proponer el reemplazo de un participante moroso\n\nLa deuda del saliente NO se le traslada al entrante salvo que este la asuma expresamente: nadie entra a un grupo a pagar lo que otro dejo sin decirselo. Lo que no asume queda como deuda del saliente — perdonarla se la cobraria a los demas. El cupo es el del expediente (AP-CU66-11), quien entra es de ese grupo y esta al dia (AP-CU66-03), y hay uno en curso por expediente (AP-CU66-10). No lo propone quien sale ni quien entra (AP-CU66-08).\n\n| | |\n| --- | --- |\n| **Servicio** | `garantia` |\n| **Operacion** | `proponerReemplazo` |\n| **Ruta** | `POST /api/v1/incumplimientos/{expedienteId}/reemplazo` |\n| **Permiso** | `GRUPO_ADMINISTRAR` |\n| **Respuestas** | `201`, `422`, `503` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
           "raw": "{\n  \"cupoId\": \"{{cupoId}}\",\n  \"entranteId\": \"{{entranteId}}\",\n  \"deudaQueAsumeElEntrante\": \"deudaQueAsumeElEntrante-de-prueba\",\n  \"conservaOrdenDeTurno\": true\n}",
@@ -1046,7 +1046,7 @@
             "type": "text/javascript",
             "exec": [
               "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
-              "const esperadas = [201, 422];",
+              "const esperadas = [201, 422, 503];",
               "",
               "pm.test(\"responde con un codigo que el contrato declara\", () => {",
               "    pm.expect(esperadas).to.include(pm.response.code);",
@@ -1111,6 +1111,93 @@
           ]
         },
         "description": "## Aprobar el reemplazo — otra persona, de la plataforma\n\n6.0.0 (INCOMPATIBLE): exige RIESGOS_GESTIONAR; quien organiza el grupo ya no puede aprobar. Tiene que ser alguien que no lo propuso (AP-CU66-08), y el incumplimiento seguir firme (AP-CU66-07). Queda quien aprobo y cuando.\n\n| | |\n| --- | --- |\n| **Servicio** | `garantia` |\n| **Operacion** | `aprobarReemplazo` |\n| **Ruta** | `POST /api/v1/garantia/reemplazos/{reemplazoId}/aprobacion` |\n| **Permiso** | `RIESGOS_GESTIONAR` |\n| **Respuestas** | `200`, `422`, `404` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos."
+      },
+      "response": [],
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "// Lo que se le exige a TODA respuesta del sistema, sin excepcion.",
+              "const esperadas = [200, 404, 422];",
+              "",
+              "pm.test(\"responde con un codigo que el contrato declara\", () => {",
+              "    pm.expect(esperadas).to.include(pm.response.code);",
+              "});",
+              "",
+              "pm.test(\"no filtra la traza al cliente\", () => {",
+              "    const cuerpo = pm.response.text();",
+              "    // Un stack trace en la respuesta le cuenta al atacante como esta hecho el",
+              "    // servidor. Es una de las dieciocho prohibiciones del contrato.",
+              "    pm.expect(cuerpo).to.not.match(/at bo\\.aportaya\\./);",
+              "    pm.expect(cuerpo).to.not.include(\"java.lang.\");",
+              "});",
+              "",
+              "if (pm.response.code === 422) {",
+              "    pm.test(\"el rechazo trae su codigo AP-CU\", () => {",
+              "        pm.expect(pm.response.json()).to.have.property(\"codigo\").that.matches(/^AP-CU\\d+-\\d+$/);",
+              "    });",
+              "}",
+              "",
+              "// Encadena: lo que devuelve esta peticion queda disponible para la siguiente.",
+              "if (pm.response.code < 300) {",
+              "    const cuerpo = pm.response.json();",
+              "    for (const [clave, valor] of Object.entries(cuerpo || {})) {",
+              "        if (typeof valor === \"string\" && /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(valor)) {",
+              "            pm.collectionVariables.set(clave, valor);",
+              "        }",
+              "    }",
+              "}",
+              ""
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "descartarReemplazo · Descartar un reemplazo en curso, para poder proponer otro",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}{{prefijo_api}}/garantia/reemplazos/:reemplazoId/descarte",
+          "host": [
+            "{{base_url}}{{prefijo_api}}"
+          ],
+          "path": [
+            "garantia",
+            "reemplazos",
+            ":reemplazoId",
+            "descarte"
+          ],
+          "variable": [
+            {
+              "key": "reemplazoId",
+              "value": "{{reemplazoId}}",
+              "description": "Identificador; se encadena desde una peticion anterior."
+            }
+          ]
+        },
+        "description": "## Descartar un reemplazo en curso, para poder proponer otro\n\nExige RIESGOS_GESTIONAR, y no ser quien sale ni quien entra (AP-CU66-08). El motivo queda en la bitacora.\n\n| | |\n| --- | --- |\n| **Servicio** | `garantia` |\n| **Operacion** | `descartarReemplazo` |\n| **Ruta** | `POST /api/v1/garantia/reemplazos/{reemplazoId}/descarte` |\n| **Permiso** | `RIESGOS_GESTIONAR` |\n| **Respuestas** | `200`, `422`, `404` |\n\n### Rechazos que declara el contrato\n\n_El contrato no declara rechazos de negocio para esta operacion._\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"motivo\": \"motivo-de-prueba\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
       },
       "response": [],
       "event": [

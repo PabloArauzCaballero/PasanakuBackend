@@ -81,6 +81,8 @@ ALTER TABLE garantia.reemplazo_participante ADD COLUMN IF NOT EXISTS ejecutado_p
 COMMENT ON COLUMN garantia.reemplazo_participante.ejecutado_por IS 'FK, NULL, M1';
 ALTER TABLE garantia.reemplazo_participante ADD COLUMN IF NOT EXISTS propuesto_por UUID;
 COMMENT ON COLUMN garantia.reemplazo_participante.propuesto_por IS 'FK, NULL, M1';
+ALTER TABLE garantia.reemplazo_participante ADD COLUMN IF NOT EXISTS titular_entrante_id UUID;
+COMMENT ON COLUMN garantia.reemplazo_participante.titular_entrante_id IS 'FK, NULL, M1';
 ALTER TABLE grupos.acuerdo ADD COLUMN IF NOT EXISTS entrante_participante_id UUID;
 COMMENT ON COLUMN grupos.acuerdo.entrante_participante_id IS 'NULL';
 ALTER TABLE grupos.periodo ADD COLUMN IF NOT EXISTS cuotas_confirmadas SMALLINT;

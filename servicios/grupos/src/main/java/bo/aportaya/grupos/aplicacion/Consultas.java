@@ -4,6 +4,7 @@ import bo.aportaya.grupos.dominio.CalendarioDeAportes;
 import bo.aportaya.grupos.dominio.CondicionesDeIngreso;
 import bo.aportaya.grupos.dominio.PaqueteDeSorteo;
 import bo.aportaya.grupos.dominio.PoliticaDelGrupo;
+import bo.aportaya.grupos.dominio.TitularDelCupo;
 import bo.aportaya.grupos.infraestructura.CalendarioDeAportesRepositorio;
 import bo.aportaya.grupos.infraestructura.ConsultasRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -83,10 +84,10 @@ public class Consultas {
      * politica de fila deja ver solo lo propio) y la autorizacion de quien pregunta ya la hizo el permiso del endpoint.
      */
     @Transactional(readOnly = true)
-    public Optional<UUID> usuarioDelParticipante(UUID participanteId, ContextoSesion ctx) {
+    public Optional<TitularDelCupo> titularDelParticipante(UUID participanteId, ContextoSesion ctx) {
         ContextoSesion interno =
                 ContextoSesion.deSistema(ctx.usuarioId(), new Traza(ctx.traza().id()));
-        return datos.conContexto(interno, dsl -> consultas.usuarioDelParticipante(dsl, participanteId));
+        return datos.conContexto(interno, dsl -> consultas.titularDelParticipante(dsl, participanteId));
     }
 
     @Transactional(readOnly = true)

@@ -136,7 +136,7 @@ class CUAdministradorDelGrupoTest extends BaseDeGarantia {
                 ComoElServicio.operador(gestor)));
         fixturaDeDeudor.cubiertoPorElFondo(expediente.expedienteId(), "1000.00", gestor.usuarioId(), true);
         UUID entrante = fixtura.otroParticipante(escenario.grupoId());
-        var salida = transaccion.execute(t -> reemplazoCU.proponer(
+        var salida = transaccion.execute(t -> propuestaCU.proponer(
                 new EntradaReemplazo(expediente.expedienteId(), escenario.cupoId(), entrante, bob("0.00"), true),
                 gestor));
         return new ConReemplazo(escenario.grupoId(), salida.reemplazoId());

@@ -23,7 +23,8 @@ export const textosGruposTrabados = {
     BUSCANDO: 'Reemplazo: buscando a alguien',
     PROPUESTO: 'Reemplazo propuesto: falta aprobarlo',
     APROBADO: 'Reemplazo aprobado: falta ejecutarlo',
-    EJECUTADO: 'Reemplazo ejecutado',
+    // Ejecutarlo todavía no cambia el cupo (64-B): decir «ejecutado» sería contar algo que no pasó.
+    EJECUTADO: 'Reemplazo registrado: el cupo no cambió de persona',
   } as Record<string, string>,
   verExpediente: (codigo: string) => `Ver expediente ${codigo}`,
   verPrevia: 'Ver cuánto recibiría cada uno',
@@ -43,5 +44,8 @@ export const textosGruposTrabados = {
     noAlcanza: 'No alcanza: ni cobrando todo lo que se debe se le devuelve a cada uno lo suyo.',
     faltaCobrar: 'Hoy no alcanza: primero hay que cobrarles a quienes ya recibieron de más.',
     alcanza: 'Alcanza con lo que hay hoy.',
+    diferencia: 'No coincide con el libro',
+    sobra: 'Hay más plata de la que explican los aportes y las entregas. Pedí que lo revise Contabilidad antes de decidir.',
+    falta: 'Hay menos plata de la que explican los aportes y las entregas. Pedí que lo revise Contabilidad antes de decidir.',
   },
 }

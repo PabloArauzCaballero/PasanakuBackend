@@ -3700,7 +3700,8 @@ CREATE TRIGGER tg_notificacion_supresion
 | R-GAR-16 | El descargo, su historial y su evidencia los lee solo el titular del expediente o quien lo gestiona; el imputado presenta su descargo pero no lo resuelve: el estado lo cambia un rol privilegiado o el sistema, y nunca queda el imputado como quien resolvió | Debido proceso (regla 91.4, 91.2.5) | [[CU-25 Declarar el incumplimiento con descargo y evidencia]] |
 | R-GAR-17 | La apelación de un descargo rechazado no la resuelve el imputado ni quien resolvió ese descargo (cuatro ojos reales) | Debido proceso (regla 91.4, 91.2.5; F1.S2.M1) | [[CU-25 Declarar el incumplimiento con descargo y evidencia]] |
 | R-GAR-18 | Todo importe de las tablas de garantía que sobreviven al modelo A (deuda, subrogación, abono de recuperación, movimiento del fondo, castigo y quita) es mayor o igual que cero: el signo lo da el tipo o la cuenta, no el número | Dinero (regla 91.2.2; F1.L2.M11) | [[CU-29 Devolver los aportes del fondo de garantía]] |
-| R-GAR-22 | Un reemplazo lo propone, lo aprueba y lo ejecuta gente distinta, y queda quién fue cada una | Debido proceso (regla 91.4) | [[CU-66 Reemplazar a un participante moroso]] |
+| R-GAR-22 | Un reemplazo lo propone, lo aprueba y lo ejecuta gente distinta, ninguna es quien sale ni quien entra, y queda quién fue cada una | Debido proceso (regla 91.4) | [[CU-66 Reemplazar a un participante moroso]] |
+| R-GAR-23 | Un reemplazo es del cupo, el grupo y la persona de su expediente, hay uno en curso por expediente, y lo escrito no cambia | Debido proceso (regla 91.4) | [[CU-66 Reemplazar a un participante moroso]] |
 | R-GAR-19 | El reverso que llega antes que su recargo queda registrado una sola vez por transacción original, y solo lo ve el sistema | Exactitud del dinero (regla 91.1.4, 98.3.4) | [[CU-29 Devolver los aportes del fondo de garantía]] |
 
 ```sql
@@ -3950,27 +3951,93 @@ BEGIN
   END LOOP;
 END $r_gar_18$;
 
--- R-GAR-22 · personas distintas en un reemplazo (regla 91.4). Por disparador y no por CHECK: las filas de antes no guardaban
--- quien las aprobo y no se inventa.
-CREATE OR REPLACE FUNCTION fn_gar_reemplazo_personas_distintas() RETURNS trigger AS $$
+-- R-GAR-22 y R-GAR-23 · un reemplazo (regla 91.4). Por disparador y no por CHECK: las filas de antes no guardaban quien
+-- intervino y no se inventa. Las que quedaron a medio camino sin saberlo terminan como FALLIDO: se proponen de nuevo.
+DROP TRIGGER IF EXISTS tg_reemplazo_personas_distintas ON garantia.reemplazo_participante;
+DO $r_gar_23$ BEGIN
+UPDATE garantia.reemplazo_participante SET estado = 'FALLIDO'
+ WHERE (estado IN ('PROPUESTO', 'APROBADO')
+        AND (propuesto_por IS NULL OR titular_entrante_id IS NULL OR (estado = 'APROBADO' AND aprobado_por IS NULL)))
+    OR (estado = 'BUSCANDO' AND propuesto_por IS NULL);
+-- De antes del indice podia haber mas de uno en curso por expediente: queda el ultimo.
+UPDATE garantia.reemplazo_participante r SET estado = 'FALLIDO'
+ WHERE r.estado IN ('BUSCANDO', 'PROPUESTO', 'APROBADO')
+   AND EXISTS (SELECT 1 FROM garantia.reemplazo_participante o
+                WHERE o.registro_id = r.registro_id AND o.estado IN ('BUSCANDO', 'PROPUESTO', 'APROBADO')
+                  AND (o.fecha, o.id) > (r.fecha, r.id));
+END $r_gar_23$;
+CREATE UNIQUE INDEX uq_reemplazo_en_curso_por_expediente
+  ON garantia.reemplazo_participante (registro_id) WHERE estado IN ('BUSCANDO', 'PROPUESTO', 'APROBADO');
+
+CREATE OR REPLACE FUNCTION fn_gar_reemplazo() RETURNS trigger AS $$
+DECLARE
+  v garantia.registro_incumplimiento;
+  v_quien UUID;
 BEGIN
-  IF NEW.estado = OLD.estado OR NEW.estado NOT IN ('APROBADO', 'EJECUTADO') THEN
-    RETURN NEW;
+  IF TG_OP = 'INSERT' THEN
+    IF NEW.estado NOT IN ('BUSCANDO', 'PROPUESTO') OR NEW.aprobado_por IS NOT NULL OR NEW.ejecutado_por IS NOT NULL THEN
+      RAISE EXCEPTION 'R-GAR-22: un reemplazo nace buscando o propuesto, sin aprobar' USING ERRCODE = 'check_violation';
+    END IF;
+  ELSE
+    IF OLD.estado IN ('EJECUTADO', 'FALLIDO') AND NEW IS DISTINCT FROM OLD THEN
+      RAISE EXCEPTION 'R-GAR-23: el reemplazo % ya termino y no cambia', OLD.id USING ERRCODE = 'check_violation';
+    END IF;
+    IF (to_jsonb(NEW) - 'estado' - 'aprobado_por' - 'aprobado_en' - 'ejecutado_por')
+         <> (to_jsonb(OLD) - 'estado' - 'aprobado_por' - 'aprobado_en' - 'ejecutado_por')
+       OR (OLD.aprobado_por IS NOT NULL
+           AND (NEW.aprobado_por, NEW.aprobado_en) IS DISTINCT FROM (OLD.aprobado_por, OLD.aprobado_en)) THEN
+      RAISE EXCEPTION 'R-GAR-23: lo escrito en el reemplazo % no cambia', OLD.id USING ERRCODE = 'check_violation';
+    END IF;
+    IF NEW.estado = OLD.estado THEN
+      IF NEW IS DISTINCT FROM OLD THEN
+        RAISE EXCEPTION 'R-GAR-22: el reemplazo % no cambia de personas sin cambiar de estado', OLD.id
+          USING ERRCODE = 'check_violation';
+      END IF;
+      RETURN NEW;
+    END IF;
+    IF NEW.estado IN ('BUSCANDO', 'PROPUESTO', 'APROBADO', 'EJECUTADO')
+       AND (OLD.estado, NEW.estado) NOT IN (('PROPUESTO', 'APROBADO'), ('APROBADO', 'EJECUTADO')) THEN
+      RAISE EXCEPTION 'R-GAR-23: el reemplazo % no pasa de % a %', OLD.id, OLD.estado, NEW.estado
+        USING ERRCODE = 'check_violation';
+    END IF;
+    IF NEW.estado = 'FALLIDO' THEN
+      RETURN NEW;
+    END IF;
   END IF;
-  IF NEW.propuesto_por IS NULL OR NEW.aprobado_por IS NULL OR NEW.aprobado_por = NEW.propuesto_por THEN
-    RAISE EXCEPTION 'R-GAR-22: el reemplazo % lo aprueba una persona distinta de quien lo propuso', NEW.id;
+
+  SELECT * INTO v FROM garantia.registro_incumplimiento WHERE id = NEW.registro_id;
+  IF v.id IS NULL OR v.cupo_id IS NULL
+     OR (NEW.grupo_id, NEW.cupo_id, NEW.participante_saliente_id) IS DISTINCT FROM (v.grupo_id, v.cupo_id, v.participante_id) THEN
+    RAISE EXCEPTION 'R-GAR-23: el reemplazo no es del cupo, el grupo y la persona de su expediente'
+      USING ERRCODE = 'check_violation';
   END IF;
-  IF NEW.estado = 'EJECUTADO'
-     AND (NEW.ejecutado_por IS NULL OR NEW.ejecutado_por IN (NEW.propuesto_por, NEW.aprobado_por)) THEN
-    RAISE EXCEPTION 'R-GAR-22: el reemplazo % lo ejecuta una persona distinta de quien lo propuso y lo aprobo', NEW.id;
+  IF NEW.estado = 'BUSCANDO' AND (NEW.participante_entrante_id IS NOT NULL OR NEW.titular_entrante_id IS NOT NULL)
+     OR NEW.estado <> 'BUSCANDO'
+        AND (NEW.participante_entrante_id IS NULL OR NEW.titular_entrante_id IS NULL
+             OR NEW.participante_entrante_id = v.participante_id OR NEW.titular_entrante_id = v.usuario_id) THEN
+    RAISE EXCEPTION 'R-GAR-23: quien entra tiene que estar identificado y ser otra persona que quien sale'
+      USING ERRCODE = 'check_violation';
   END IF;
+  IF NEW.propuesto_por IS NULL
+     OR (NEW.estado IN ('APROBADO', 'EJECUTADO') AND (NEW.aprobado_por IS NULL OR NEW.aprobado_por = NEW.propuesto_por))
+     OR (NEW.estado = 'EJECUTADO'
+         AND (NEW.ejecutado_por IS NULL OR NEW.ejecutado_por IN (NEW.propuesto_por, NEW.aprobado_por))) THEN
+    RAISE EXCEPTION 'R-GAR-22: el reemplazo % lo propone, lo aprueba y lo ejecuta gente distinta', NEW.id
+      USING ERRCODE = 'check_violation';
+  END IF;
+  FOREACH v_quien IN ARRAY ARRAY[NEW.propuesto_por, NEW.aprobado_por, NEW.ejecutado_por] LOOP
+    IF v_quien = v.usuario_id OR v_quien = NEW.titular_entrante_id THEN
+      RAISE EXCEPTION 'R-GAR-22: en el reemplazo % no interviene quien sale ni quien entra', NEW.id
+        USING ERRCODE = 'check_violation';
+    END IF;
+  END LOOP;
   RETURN NEW;
 END $$ LANGUAGE plpgsql;
 
-DROP TRIGGER IF EXISTS tg_reemplazo_personas_distintas ON garantia.reemplazo_participante;
+DROP FUNCTION IF EXISTS fn_gar_reemplazo_personas_distintas();
 CREATE TRIGGER tg_reemplazo_personas_distintas
-  BEFORE UPDATE OF estado ON garantia.reemplazo_participante
-  FOR EACH ROW EXECUTE FUNCTION fn_gar_reemplazo_personas_distintas();
+  BEFORE INSERT OR UPDATE ON garantia.reemplazo_participante
+  FOR EACH ROW EXECUTE FUNCTION fn_gar_reemplazo();
 ```
 
 ---

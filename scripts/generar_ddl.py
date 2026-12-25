@@ -229,6 +229,8 @@ COLUMNAS_AGREGADAS = {
     ("reemplazo_participante", "aprobado_por"),
     ("reemplazo_participante", "aprobado_en"),
     ("reemplazo_participante", "ejecutado_por"),
+    # 2026-12-25 · CU-66 (R-GAR-23): de quien es el participante que entra. NULL = de antes de preguntarlo: no se aprueba.
+    ("reemplazo_participante", "titular_entrante_id"),
     ("cuenta_billetera", "socio_comercial_id"),
     ("retencion_saldo", "socio_comercial_id"),
     ("instrumento_fondeo", "socio_comercial_id"),

@@ -8,21 +8,27 @@
       "estado": 200,
       "cuerpo": {
         "participanteId": "6bfe365f-4e0f-4687-85f1-b0d8ba0dbce6",
-        "usuarioId": "35221e93-e0ab-455b-8589-8bc815cdb3ee"
+        "usuarioId": "35221e93-e0ab-455b-8589-8bc815cdb3ee",
+        "grupoId": "cf3534ce-794d-4b98-8678-2f5648825066",
+        "vigente": true
       }
     },
     "vacio": {
       "estado": 200,
       "cuerpo": {
         "participanteId": "6bfe365f-4e0f-4687-85f1-b0d8ba0dbce6",
-        "usuarioId": "35221e93-e0ab-455b-8589-8bc815cdb3ee"
+        "usuarioId": "35221e93-e0ab-455b-8589-8bc815cdb3ee",
+        "grupoId": "cf3534ce-794d-4b98-8678-2f5648825066",
+        "vigente": false
       }
     },
     "adverso": {
       "estado": 200,
       "cuerpo": {
         "participanteId": "6bfe365f-4e0f-4687-85f1-b0d8ba0dbce6",
-        "usuarioId": "35221e93-e0ab-455b-8589-8bc815cdb3ee"
+        "usuarioId": "35221e93-e0ab-455b-8589-8bc815cdb3ee",
+        "grupoId": "cf3534ce-794d-4b98-8678-2f5648825066",
+        "vigente": true
       }
     },
     "rechazo": {

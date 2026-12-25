@@ -104,6 +104,7 @@ class GruposTrabadosWebTest {
         mvc.perform(get("/garantia/grupos/{id}/disolucion/vista-previa", GRUPO).with(riesgos))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.alcanzaConLoQueHay").value(true))
+                .andExpect(jsonPath("$.diferencia.monto").value("0.00"))
                 .andExpect(jsonPath("$.liquidaciones[0].aDevolver.monto").value("100.00"));
         mvc.perform(get("/garantia/grupos/{id}/disolucion/vista-previa", GRUPO).with(riesgos))
                 .andExpect(status().isServiceUnavailable())

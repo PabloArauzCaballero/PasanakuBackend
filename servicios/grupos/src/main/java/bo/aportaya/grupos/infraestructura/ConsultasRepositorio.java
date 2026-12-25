@@ -8,6 +8,7 @@ import bo.aportaya.grupos.dominio.EstadoDeGrupo;
 import bo.aportaya.grupos.dominio.EstadoDeParticipante;
 import bo.aportaya.grupos.dominio.PaqueteDeSorteo;
 import bo.aportaya.grupos.dominio.PoliticaDelGrupo;
+import bo.aportaya.grupos.dominio.TitularDelCupo;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -25,6 +26,8 @@ import org.springframework.stereotype.Component;
  */
 @Component
 public class ConsultasRepositorio {
+
+    private static final java.util.Set<String> VIGENTES = java.util.Set.of("ACTIVO", "ACEPTADO_PENDIENTE_FIRMA");
 
     /**
      * La cuenta de billetera detras de un alias.
@@ -74,12 +77,12 @@ public class ConsultasRepositorio {
                 .and(GRUPO.ESTADO.notIn(nombres(EstadoDeGrupo.TERMINALES))));
     }
 
-    /** El usuario de un participante, sea cual sea su estado: la pertenencia no cambia con el estado. Solo el id. */
-    public Optional<UUID> usuarioDelParticipante(DSLContext dsl, UUID participanteId) {
-        return dsl.select(PARTICIPANTE.USUARIO_ID)
+    /** De quien y de que grupo es un participante, sea cual sea su estado, y si hoy lo integra al dia. Solo ids. */
+    public Optional<TitularDelCupo> titularDelParticipante(DSLContext dsl, UUID participanteId) {
+        return dsl.select(PARTICIPANTE.USUARIO_ID, PARTICIPANTE.GRUPO_ID, PARTICIPANTE.ESTADO)
                 .from(PARTICIPANTE)
                 .where(PARTICIPANTE.ID.eq(participanteId))
-                .fetchOptional(PARTICIPANTE.USUARIO_ID);
+                .fetchOptional(f -> new TitularDelCupo(f.value1(), f.value2(), VIGENTES.contains(f.value3())));
     }
 
     private static List<String> nombres(java.util.Set<? extends Enum<?>> estados) {

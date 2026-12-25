@@ -220,5 +220,34 @@ class GarantiaControllerWebTest {
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.aprobado").value(true));
         }
+
+        @Test
+        @DisplayName("CU-66 · descartar exige RIESGOS_GESTIONAR y un motivo: 200, 403, 401 y 400")
+        void descartar() throws Exception {
+            when(cu66.descartar(eq(REEMPLAZO), any(), any())).thenReturn(true);
+            var riesgos = Sesiones.como("RESPONSABLE_RIESGOS", "RIESGOS_GESTIONAR");
+            String cuerpo = "{\"motivo\":\"La persona ya no quiere entrar\"}";
+
+            mvc.perform(post("/garantia/reemplazos/{reemplazoId}/descarte", REEMPLAZO)
+                            .contentType("application/json")
+                            .content(cuerpo)
+                            .with(riesgos))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$.descartado").value(true));
+            mvc.perform(post("/garantia/reemplazos/{reemplazoId}/descarte", REEMPLAZO)
+                            .contentType("application/json")
+                            .content(cuerpo)
+                            .with(Sesiones.como("ORGANIZADOR", "GRUPO_ADMINISTRAR")))
+                    .andExpect(status().isForbidden());
+            mvc.perform(post("/garantia/reemplazos/{reemplazoId}/descarte", REEMPLAZO)
+                            .contentType("application/json")
+                            .content(cuerpo))
+                    .andExpect(status().isUnauthorized());
+            mvc.perform(post("/garantia/reemplazos/{reemplazoId}/descarte", REEMPLAZO)
+                            .contentType("application/json")
+                            .content("{\"motivo\":\"no\"}")
+                            .with(riesgos))
+                    .andExpect(status().isBadRequest());
+        }
     }
 }

@@ -109,6 +109,27 @@ class TitularDelParticipantePorHttpTest {
     }
 
     @Test
+    @DisplayName(
+            "CU-66 · el candidato sale con su grupo y si esta al dia; un 404 es que no existe; caido, sin permiso o sin esos datos lanza")
+    void candidato() throws Exception {
+        assertThat(contra(200, ejemplo("existe"), 0).candidato(PARTICIPANTE)).hasValueSatisfying(c -> {
+            assertThat(c.usuarioId()).isEqualTo(USUARIO);
+            assertThat(c.grupoId()).isEqualTo(UUID.fromString("d1900000-0000-4000-8000-000000000003"));
+            assertThat(c.vigente()).isTrue();
+        });
+        apagar();
+        assertThat(contra(404, "", 0).candidato(PARTICIPANTE)).isEmpty();
+        apagar();
+        String deAntes = "{\"participanteId\":\"%s\",\"usuarioId\":\"%s\"}".formatted(PARTICIPANTE, USUARIO);
+        for (var falla : java.util.Map.of(500, "{}", 403, "{}", 200, deAntes).entrySet()) {
+            var adaptador = contra(falla.getKey(), falla.getValue(), 0);
+            org.assertj.core.api.Assertions.assertThatThrownBy(() -> adaptador.candidato(PARTICIPANTE))
+                    .isInstanceOf(RuntimeException.class);
+            apagar();
+        }
+    }
+
+    @Test
     @DisplayName("CORRECTO · la pregunta viaja con el token de la identidad de servicio de garantia (regla 98.6)")
     void conIdentidadDeServicio() throws Exception {
         assertThat(contra(200, ejemplo("existe"), 0).usuarioDe(PARTICIPANTE)).isPresent();
@@ -202,6 +223,8 @@ class TitularDelParticipantePorHttpTest {
         for (JsonNode campo : interaccion("existe").get("respuesta").get("campos")) {
             assertThat(esquema).as("TitularDelParticipante.%s", campo.asText()).contains(campo.asText() + ":");
         }
-        assertThat(esquema).contains("required: [participanteId, usuarioId]").contains("additionalProperties: false");
+        assertThat(esquema)
+                .contains("required: [participanteId, usuarioId, grupoId, vigente]")
+                .contains("additionalProperties: false");
     }
 }

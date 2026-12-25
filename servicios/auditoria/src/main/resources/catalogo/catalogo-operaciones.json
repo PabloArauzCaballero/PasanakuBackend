@@ -26852,7 +26852,7 @@
     "modulo": "garantia",
     "cu": null,
     "proposito": "Proponer el reemplazo de un participante moroso",
-    "explicacionNegocio": "La deuda del saliente NO se le traslada al entrante salvo que este la asuma expresamente: nadie entra a un grupo a pagar lo que otro dejo sin decirselo. Lo que no asume queda como deuda del saliente — perdonarla se la cobraria a los demas.",
+    "explicacionNegocio": "La deuda del saliente NO se le traslada al entrante salvo que este la asuma expresamente: nadie entra a un grupo a pagar lo que otro dejo sin decirselo. Lo que no asume queda como deuda del saliente — perdonarla se la cobraria a los demas. El cupo es el del expediente (AP-CU66-11), quien entra es de ese grupo y esta al dia (AP-CU66-03), y hay uno en curso por expediente (AP-CU66-10). No lo propone quien sale ni quien entra (AP-CU66-08).",
     "explicacionSistema": "Servicio `garantia`; contrato `servicios/garantia/src/main/resources/openapi/garantia.yaml`, operación `proponerReemplazo`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -26989,6 +26989,12 @@
         "http": 422,
         "condicion": "Regla de negocio de la aplicacion (422, no 400)",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_503",
+        "http": 503,
+        "condicion": "AP-CU66-06 · `grupos` no contesto quien es la persona que entra; nada cambio",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -27069,6 +27075,99 @@
         "codigo": "EXITO",
         "http": 200,
         "condicion": "Reemplazo aprobado",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "El reemplazo no existe (AP-CU66-05)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "garantia-incumplimiento-cobranza",
+      "nombre": "Debido proceso del incumplimiento, restricción y levantamiento",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "garantia-descartarReemplazo",
+    "servicio": "garantia",
+    "metodo": "POST",
+    "ruta": "/garantia/reemplazos/{reemplazoId}/descarte",
+    "operationId": "descartarReemplazo",
+    "modulo": "garantia",
+    "cu": null,
+    "proposito": "Descartar un reemplazo en curso, para poder proponer otro",
+    "explicacionNegocio": "Exige RIESGOS_GESTIONAR, y no ser quien sale ni quien entra (AP-CU66-08). El motivo queda en la bitacora.",
+    "explicacionSistema": "Servicio `garantia`; contrato `servicios/garantia/src/main/resources/openapi/garantia.yaml`, operación `descartarReemplazo`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "garantia",
+        "tabla": "fondo_garantia",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `fondo_garantia` al invocar `descartarReemplazo`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "garantia",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaDescarteDeReemplazo",
+      "campos": [
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 180",
+          "descripcion": "Por que; sin datos de la persona"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ResponsePayload",
+      "campos": [
+        {
+          "nombre": "descartado",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo descartado de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "motivo": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "descartado": true
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Si lo descarto esta llamada; false: ya habia terminado",
         "siguiente": "Respuesta de la operación"
       },
       {
@@ -27434,6 +27533,13 @@
           "descripcion": "Campo totalACobrar de la operación"
         },
         {
+          "nombre": "diferencia",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Lo que hay, mas lo que falta cobrar, menos lo que hay que devolver. Cero si los aportes y las entregas cuadran con el libro; si no, sobra (positiva) o falta (negativa) plata que nadie explico"
+        },
+        {
           "nombre": "liquidaciones",
           "tipo": "array",
           "requerido": true,
@@ -27472,6 +27578,7 @@
         "monto": {},
         "moneda": {}
       },
+      "diferencia": "Ejemplo de texto",
       "liquidaciones": [
         {}
       ],
@@ -32927,7 +33034,7 @@
     "modulo": "grupos",
     "cu": "CU-25",
     "proposito": "De que usuario es un participante (CU-25, expediente automatico)",
-    "explicacionNegocio": "[CONTRATO · SOLO SERVICIO] La usa `garantia` para abrir el expediente automatico de CU-25 contra la PERSONA de una cuota en mora: el hecho que llega de `aportes` solo trae el `participanteId`. Exige la identidad de servicio `SERVICIO_GARANTIA`; una persona recibe 403. Respuesta minima (96.5.3): solo el id del participante y el del usuario, sin nombre, alias ni estado. Un participante inexistente es 404 sin cuerpo. No es un directorio: no se busca por usuario ni se lista.",
+    "explicacionNegocio": "[CONTRATO · SOLO SERVICIO] La usa `garantia` para abrir el expediente automatico de CU-25 contra la PERSONA de una cuota en mora: el hecho que llega de `aportes` solo trae el `participanteId`. Exige la identidad de servicio `SERVICIO_GARANTIA`; una persona recibe 403. Respuesta minima (96.5.3): identificadores, sin nombre ni alias. `grupoId` y `vigente` son para el candidato de un reemplazo (CU-66): tiene que ser de ese grupo y estar al dia. Un participante inexistente es 404 sin cuerpo. No es un directorio: no se busca por usuario ni se lista.",
     "explicacionSistema": "Servicio `grupos`; contrato `servicios/grupos/src/main/resources/openapi/grupos.yaml`, operación `consultarTitularDelParticipante`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -32980,6 +33087,20 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo usuarioId de la operación"
+        },
+        {
+          "nombre": "grupoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo grupoId de la operación"
+        },
+        {
+          "nombre": "vigente",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Integra el grupo hoy y esta al dia (ACTIVO, o aceptado a falta de firmar)"
         }
       ]
     },
@@ -32988,7 +33109,9 @@
     },
     "payloadRespuesta": {
       "participanteId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+      "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "grupoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "vigente": true
     },
     "decisiones": [
       {

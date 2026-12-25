@@ -24,13 +24,15 @@ PASS  organizadora paga su cuota -> 201
 PASS  participante 2 paga su cuota -> 201  
 PASS  los dos aportes estan en el mayor 
 PASS  vista previa con cifras de aportes, entregas y nucleo -> 200  
-      {'masaARepartir': {'monto': '200.00', 'moneda': 'BOB'}, 'totalADevolver': {'monto': '200.00', 'moneda': 'BOB'}, 'totalACobrar': {'monto': '0.00', 'moneda': 'BOB'}, 'liquidaciones': [{'participanteId': '…', 'aportado': {'monto': '100.00', 'moneda': 'BOB'}, 'recibido': {'monto': '0.00', 'moneda': 'BOB'}, 'aDevolver': {'monto': '100.00', 'moneda': 'BOB'}, 'aCobrarle': {'monto': '0.00', 'moneda': 'BOB'}}, {'participanteId': '…', '
 PASS  cuadra: lo de cada uno suma los totales 
 PASS  no guarda nada 
 PASS  un participante no la ve -> 403 AP-SEG-01 
 
 ### Lo que no se puede
 PASS  quien creo el grupo no propone un reemplazo -> 403 AP-SEG-01 
+PASS  la base no acepta otro cupo del grupo R-GAR-23
+PASS  ni que lo proponga quien entra R-GAR-22
+PASS  ni dos en curso para el mismo expediente uq_reemplazo_en_curso_por_expediente
 PASS  aprobar mientras la persona puede defenderse -> 422 AP-CU66-07 
 PASS  vencido el plazo, la lista lo dice FIRME
 PASS  quien creo el grupo no aprueba -> 403 AP-SEG-01 
@@ -38,7 +40,11 @@ PASS  quien lo propuso no lo aprueba -> 422 AP-CU66-08
 PASS  otra persona si -> 200  
 PASS  ejecutarlo no pasa -> 403 AP-SEG-01 
 PASS  sigue aprobado, sin aviso de que ocurrio 
+PASS  quien creo el grupo no lo descarta -> 403 AP-SEG-01 
+PASS  descartarlo pide un motivo -> 400 AP-VAL-01 
+PASS  quien opera lo descarta -> 200  
+PASS  y termina ahi 
 PASS  disolver no pasa -> 403 AP-SEG-01 
 PASS  y no queda ninguna disolucion 
 
-34 de 34 PASS · fallas: ninguna
+41 de 41 PASS · fallas: ninguna

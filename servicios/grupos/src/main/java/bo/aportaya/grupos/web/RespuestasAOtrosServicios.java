@@ -58,13 +58,15 @@ class RespuestasAOtrosServicios {
         return ResponseEntity.ok(respuesta);
     }
 
-    /** De que usuario es un participante, y nada mas (EJEC-19d). Inexistente: 404 sin cuerpo. */
+    /** De que usuario y de que grupo es un participante, y si esta al dia (EJEC-19d, CU-66). Inexistente: 404 sin cuerpo. */
     ResponseEntity<TitularDelParticipante> consultarTitularDelParticipante(UUID participanteId, ContextoSesion ctx) {
         return consultas
-                .usuarioDelParticipante(participanteId, ctx)
-                .map(usuario -> new TitularDelParticipante()
+                .titularDelParticipante(participanteId, ctx)
+                .map(t -> new TitularDelParticipante()
                         .participanteId(participanteId)
-                        .usuarioId(usuario))
+                        .usuarioId(t.usuarioId())
+                        .grupoId(t.grupoId())
+                        .vigente(t.vigente()))
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }

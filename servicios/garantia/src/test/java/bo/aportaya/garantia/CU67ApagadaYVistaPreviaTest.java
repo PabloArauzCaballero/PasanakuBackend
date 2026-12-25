@@ -90,11 +90,27 @@ class CU67ApagadaYVistaPreviaTest extends BaseDeGarantia {
         assertThat(r.totalADevolver()).isEqualTo(bob("400.00"));
         assertThat(r.totalACobrar()).isEqualTo(bob("200.00"));
         assertThat(r.masaARepartir().mas(r.totalACobrar())).isEqualTo(r.totalADevolver());
+        assertThat(r.diferencia()).isEqualTo(bob("0.00"));
         assertThat(r.alcanza()).isTrue();
         assertThat(r.alcanzaConLoQueHay()).as("hoy solo hay la mitad").isFalse();
         assertThat(r.liquidaciones()).hasSize(3);
         assertThat(disoluciones(escenario.grupoId())).isZero();
         assertThat(rastros(quien)).isEqualTo(3);
+    }
+
+    @Test
+    @DisplayName("cuadre: si el libro no coincide con los aportes, la vista previa dice cuánto sobra o cuánto falta")
+    void noCuadraConElLibro() {
+        var escenario = fixtura.escenario(fixtura.usuario());
+        UUID p = escenario.participanteId();
+        registrarUsuario(TitularesDeEnsayo.usuarioEsperadoDe(p));
+        var sobra = consulta(cifras(Map.of(p, new String[] {"100.00", "0.00"}), "130.00"))
+                .vistaPrevia(escenario.grupoId(), operador(), IP);
+        assertThat(sobra.diferencia()).isEqualTo(bob("30.00"));
+        var falta = consulta(cifras(Map.of(p, new String[] {"100.00", "0.00"}), "99.99"))
+                .vistaPrevia(escenario.grupoId(), operador(), IP);
+        assertThat(falta.diferencia()).isEqualTo(bob("-0.01"));
+        assertThat(falta.alcanza()).isFalse();
     }
 
     @Test

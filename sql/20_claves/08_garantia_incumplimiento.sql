@@ -364,6 +364,11 @@ ALTER TABLE garantia.reemplazo_participante
   ADD CONSTRAINT fk_reemplazo_participante_registro_id
   FOREIGN KEY (registro_id) REFERENCES garantia.registro_incumplimiento (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
+ALTER TABLE garantia.reemplazo_participante DROP CONSTRAINT IF EXISTS fk_reemplazo_participante_titular_entrante_id;
+ALTER TABLE garantia.reemplazo_participante
+  ADD CONSTRAINT fk_reemplazo_participante_titular_entrante_id
+  FOREIGN KEY (titular_entrante_id) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
 ALTER TABLE garantia.registro_incumplimiento DROP CONSTRAINT IF EXISTS fk_registro_incumplimiento_cupo_id;
 ALTER TABLE garantia.registro_incumplimiento
   ADD CONSTRAINT fk_registro_incumplimiento_cupo_id

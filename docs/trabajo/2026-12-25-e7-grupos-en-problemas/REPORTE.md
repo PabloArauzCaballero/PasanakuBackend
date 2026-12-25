@@ -1,4 +1,4 @@
-> **AVANCE: 11 / 12 — 91,7 %.**
+> **AVANCE: 17 / 17 — 100,0 %.**
 
 # Reporte — Grupos en problemas (64-A)
 
@@ -13,8 +13,11 @@
 | H2 | Ejecutar un reemplazo y disolver están apagados, por HTTP y por acuerdo del grupo, sin tocar nada | igual | PASS |
 | H3.S1.M1–M2 | Lista de grupos trabados y vista previa que cuadra al centavo y no guarda | igual | PASS |
 | H3.S1.M3 | Pantalla de solo lectura en Operación | specs y `e2e/grupos-en-problemas.e2e.ts` | PASS, 6 de 6 |
-| H3.S1.M4 | Un grupo creado de verdad, alguien que no paga y dos que sí: se ve el problema, la vista previa da 200,00 y cuadra, y nada se reemplaza ni se disuelve | `recorrido/recorrido_grupos.py` con los 17 servicios | PASS, 34 de 34 · `evidencia/01-servicios-reales.txt` |
-| H4.S1.M1 | Contrato de eventos para 64-B | PLAN | escrito |
+| H3.S1.M4 | Un grupo creado de verdad, alguien que no paga y dos que sí: se ve el problema, la vista previa da 200,00 y cuadra, y nada se reemplaza ni se disuelve | `recorrido/recorrido_grupos.py` con los 17 servicios | PASS, 41 de 41 · `evidencia/01-servicios-reales.txt` |
+| H4.S1 | Contrato de eventos para 64-B, con lo que pidieron E11 y E1 | PLAN, H4 | revisado; sin programar |
+| H5.S1.M1–M3 | Ni quien sale ni quien entra interviene; cupo, grupo y persona son los del expediente; uno en curso, y el que no va se descarta | `CU66DelExpedienteTest`, servidor y base | PASS |
+| H5.S1.M4 | Los reemplazos viejos a medio camino terminan en `FALLIDO` y lo escrito no cambia | base con el esquema de `dev` y seis filas viejas, actualizada dos veces | PASS |
+| H5.S1.M5–M6 | La pantalla no cuenta algo que no pasó y muestra la diferencia con el libro; todo contra los 17 servicios | specs, `e2e/grupos-en-problemas.e2e.ts`, recorrido | PASS |
 
 ## A medias
 ninguna.
@@ -22,7 +25,7 @@ ninguna.
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H4.S1.M2 | TODO | Que E11 y E1 revisen el contrato |
+| — | — | ninguna. 64-B se planifica aparte, cuando se decida la prorrata |
 
 ## Evidencia
 ```text
@@ -38,6 +41,8 @@ $ gates python -> todos con salida 0
 | Amenaza | Control | Prueba |
 |---|---|---|
 | Sacar a alguien que todavía puede defenderse | `exigirFirme` en los tres pasos | `CU66DebidoProcesoTest.sinFirmeza` |
+| Quien sale o quien entra decide su propio reemplazo | `ReglasDelReemplazo` en los tres pasos y R-GAR-22; si `grupos` no dice quién es, 503 | `nadieDecideLoSuyo`, `gruposNoContesta` |
+| Reemplazar en el cupo de otro, o meter a alguien de otro grupo | `exigirQueSeaDelExpediente`, `exigirElegible` y R-GAR-23 | `elCupoYQuienEntra` |
 | Una sola persona lo hace todo | servicio, `UPDATE` con precondición y R-GAR-22 en la base | `personasDistintas`, `laBaseTambien` |
 | Mirar los atrasos o la plata de otros | permisos de backoffice y rastro por persona; sin rastro no se lee | `GruposTrabadosWebTest.nadieMas`, `vistaPreviaSinDuenos` |
 
@@ -50,7 +55,8 @@ importes desparejos y suma igual. No hay división, así que no hay redondeo ni 
 - El rechazo por interruptor apagado (`AP-CU66-09`, `AP-CU67-07`) no se alcanza por HTTP: hoy nadie tiene `GRUPO_ADMINISTRAR` y todos reciben 403 antes. Está probado en `CU66DebidoProcesoTest` y `CU67ApagadaYVistaPreviaTest`.
 - En el recorrido se escribieron a mano la propuesta de reemplazo y el paso del tiempo.
 - Con un acuerdo de disolución votado, que el mensaje quede en la cola muerta: se probó el rechazo, no con Kafka.
-- La aplicación del esquema sobre una base de `dev` con reemplazos ya aprobados.
+- Proponer por HTTP con un candidato: nadie tiene `GRUPO_ADMINISTRAR`. Está probado contra PostgreSQL y con el cliente real frente a un servidor local.
+- La actualización sobre `dev` se probó agregando antes a mano `transaccion_billetera.orden_inversion_id`, que falta declarar (lo corrige E11).
 
 ## Desvíos del plan
 - El recorrido real encontró un defecto: si nadie había aportado, la vista previa respondía 422 y la pantalla mostraba un error. Ahora sale vacía y lo explica.
@@ -59,14 +65,15 @@ importes desparejos y suma igual. No hay división, así que no hay redondeo ni 
 - Se agregó una entrada en `nucleo/menu.ts`, que es de E5.
 
 ## Riesgos residuales
-- **Los reemplazos de antes no se pueden aprobar**: no guardaban quién los propuso. Hay que proponerlos de nuevo.
+- **Los reemplazos de antes que estaban a medio camino pasan a `FALLIDO`** al actualizar: no guardaban quién los propuso ni quién entraba. Hay que proponerlos de nuevo.
 - La vista previa dice «Integrante 1, 2…»: `grupos` no informa qué participante ocupa cada cupo.
-- Proponer dos veces crea dos propuestas; ya pasaba. Va en 64-B.
 - Los días de atraso se cuentan desde que se detectó: `dias_mora_actuales` no se actualiza en ningún lado.
 
 ## Decisiones y ambigüedades
 | Pregunta | Supuesto | Confirma |
 |---|---|---|
 | ¿El grupo vota el reemplazo? | No se comprueba todavía; ejecutar está apagado | Usuario |
+| ¿Quién puede entrar? | Alguien de ese grupo, activo o aceptado a falta de firmar | Usuario |
+| ¿Quién descarta uno mal propuesto? | `RIESGOS_GESTIONAR`, con motivo | Usuario |
 | ¿Quién propone y quién aprueba? | Propone quien organiza; aprueba `RIESGOS_GESTIONAR` | Usuario |
 | Si no alcanza, ¿se espera o se prorratea? | Hoy se rechaza | Usuario |

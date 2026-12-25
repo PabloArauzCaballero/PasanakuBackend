@@ -4,6 +4,7 @@ import bo.aportaya.garantia.aplicacion.ApelacionDelDescargo;
 import bo.aportaya.garantia.aplicacion.CU25DeclararIncumplimiento;
 import bo.aportaya.garantia.aplicacion.CU27RestringirDeudor;
 import bo.aportaya.garantia.aplicacion.CU29DevolverFondo;
+import bo.aportaya.garantia.aplicacion.CU66ProponerReemplazo;
 import bo.aportaya.garantia.aplicacion.CU66ReemplazarParticipante;
 import bo.aportaya.garantia.aplicacion.CU67DisolverGrupo;
 import bo.aportaya.garantia.aplicacion.FirmezaDelExpediente;
@@ -87,7 +88,26 @@ abstract class BaseDeGarantia {
     protected static final InterruptorDeReemplazoYDisolucion PRENDIDO = new InterruptorDeReemplazoYDisolucion(true);
 
     protected static CU66ReemplazarParticipante reemplazoCU;
+    protected static CU66ProponerReemplazo propuestaCU;
     protected static CU67DisolverGrupo disolucionCU;
+
+    /** DOBLE de `grupos` (regla 65) sobre sus filas de prueba: contesta lo que contestaria su operacion, o cae. */
+    protected static volatile boolean gruposCaido;
+
+    private static java.util.Optional<bo.aportaya.garantia.dominio.puertos.CandidatosDelGrupo.Candidato> candidato(
+            UUID participanteId) {
+        if (gruposCaido) {
+            throw new IllegalStateException("grupos caido (doble)");
+        }
+        return dslFixtura
+                .fetchOptional(
+                        "SELECT usuario_id, grupo_id, estado FROM grupos.participante WHERE id = ?", participanteId)
+                .map(f -> new bo.aportaya.garantia.dominio.puertos.CandidatosDelGrupo.Candidato(
+                        participanteId,
+                        f.get("usuario_id", UUID.class),
+                        f.get("grupo_id", UUID.class),
+                        "ACTIVO".equals(f.get("estado", String.class))));
+    }
 
     @BeforeAll
     static void armar() {
@@ -127,6 +147,7 @@ abstract class BaseDeGarantia {
                 firmeza,
                 new BitacoraDeGarantia(),
                 PRENDIDO);
+        propuestaCU = new CU66ProponerReemplazo(reemplazoCU, BaseDeGarantia::candidato);
         disolucionCU = new CU67DisolverGrupo(datos, new DisolucionRepositorio(), outbox, Reloj.delSistema(), PRENDIDO);
     }
 

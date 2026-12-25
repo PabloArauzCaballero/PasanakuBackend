@@ -66,7 +66,7 @@ class CU66RechazosTest extends BaseDeGarantia {
     }
 
     private SalidaReemplazo proponer(Caso c, UUID entrante, String asume) {
-        return transaccion.execute(t -> reemplazoCU.proponer(
+        return transaccion.execute(t -> propuestaCU.proponer(
                 new EntradaReemplazo(c.expedienteId(), c.escenario().cupoId(), entrante, bob(asume), true),
                 c.gestor()));
     }
