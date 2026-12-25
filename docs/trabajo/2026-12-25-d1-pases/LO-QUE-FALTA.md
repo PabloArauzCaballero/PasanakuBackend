@@ -16,8 +16,8 @@ Mirado contra GitHub el 25/12, 21:55 UTC, con las correcciones de F1. «Unión»
 | 176 | En las listas del backoffice, abrir una ficha justo después de buscar siempre funciona | E16 | R6 | 6, adentro | Veredicto escrito de R6 sobre #1145 |
 | 64-A | Reemplazar a un integrante y disolver un grupo quedan apagados hasta estar completos | E7 | R4 | última | Partir la rama grande en PR; puede pasar a después si entra la 185 |
 | 120 | Solo quien atiende hoy un negocio lee sus chats | E7 | R4 | última | Partir la rama grande en PR |
-| 216 | Un control contra listas simuladas se muestra como simulado en el alta y en Cumplimiento, y producción no arranca con ellas | E7 | R4 y R2 | última | Primer PR de la rama grande |
-| 218 | Lo que ve un usuario del negocio en la analítica respeta las sucursales que tiene asignadas | E7 | R4 | última | Partir la rama grande en PR |
+| 216 | Un control contra listas simuladas se muestra como simulado en el alta y en Cumplimiento, y producción no arranca con ellas | E7 | R4 y R2 | última | Espera el permiso del usuario en el chat de E7 |
+| 218 | Lo que ve un usuario del negocio en la analítica respeta las sucursales que tiene asignadas | E7 | R4 | última | Espera el permiso del usuario en el chat de E7 |
 | 58 | Una dependencia caída no hace que Kong deje afuera a un servicio entero | E10 | R4 ya dio conforme | 8 y 9, como commit suelto | Que E10 y R4 digan por escrito que la cierra |
 | 209 | El borde distingue un servicio caído de una respuesta de error puntual, y un archivo inexistente se contesta como tal | E10 y E3 | R3; R4 vio la parte de Kong | 8 y 9, y #1178 | Probarla con servicios reales (E8) |
 | 210 | El detalle de un integrante del grupo responde en la app, respetando quién puede ver el contacto y con qué consentimiento | T1 | R4; R2 ya aprobó la app | última (#1179) | R4 en el servidor |
@@ -35,3 +35,5 @@ Mirado contra GitHub el 25/12, 21:55 UTC, con las correcciones de F1. «Unión»
 | 7 | #977 con sucursal validada y alta de proveedor completa | E7 y T2 | R2 | ya en `dev` | Un alta de proveedor completa, de punta a punta |
 | 70 | Quien tiene la cuenta suspendida ve qué pasa, hasta cuándo y cómo responder, y puede pagar sus cuotas y escribir a soporte | E17 | R4 | ya en `dev` | Que E17 confirme su parte |
 | 204 | Pasos previos del pase, con freno si fallan: topics de Kafka declarados creados antes de arrancar, cuentas de servicio resincronizadas y aut | D1 y T1 | orquestadora | la guía, y la 8 | Entrar la 8 (alarmas) y repetir los frenos en el ensayo final |
+
+**Pueden entrar, sin frenar** (orquestadora): los tableros propios de E16 (`-h25`), con el visto de R6 y el de lo nuevo; y los anuncios de E8 (7bf190961), con revisión. Si no llegan a la última unión, van inmediatamente después de TEST.

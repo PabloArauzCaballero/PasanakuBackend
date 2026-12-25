@@ -14,8 +14,8 @@ FILAS = '''
 176 | E16 | R6 | 6, adentro | Veredicto escrito de R6 sobre #1145
 64-A | E7 | R4 | última | Partir la rama grande en PR; puede pasar a después si entra la 185
 120 | E7 | R4 | última | Partir la rama grande en PR
-216 | E7 | R4 y R2 | última | Primer PR de la rama grande
-218 | E7 | R4 | última | Partir la rama grande en PR
+216 | E7 | R4 y R2 | última | Espera el permiso del usuario en el chat de E7
+218 | E7 | R4 | última | Espera el permiso del usuario en el chat de E7
 58 | E10 | R4 ya dio conforme | 8 y 9, como commit suelto | Que E10 y R4 digan por escrito que la cierra
 209 | E10 y E3 | R3; R4 vio la parte de Kong | 8 y 9, y #1178 | Probarla con servicios reales (E8)
 210 | T1 | R4; R2 ya aprobó la app | última (#1179) | R4 en el servidor
@@ -40,4 +40,5 @@ tex = dict(re.findall(r'^- \*\*([\dAB-]+)\*\* · (.*?)(?: \([^()]*(?:\([^()]*\)[
 assert set(tex) == {f[0] for f in F}, (set(tex) ^ {f[0] for f in F}); assert len(F) == len(tex)
 o = [f'# Lo que falta aprobar para TEST: {len(F)}', '', 'Mirado contra GitHub el 25/12, 21:55 UTC, con las correcciones de F1. «Unión» es donde comprobé que está el commit, o donde F1 la espera. Sale de `ensayo/lo-que-falta.py`. Cuenta la aprobación sobre el commit exacto, escrita en el PR o confirmada por F1, que la cita al fusionar.', '', '| # | Condición | Dueña | Revisora | Unión | Qué falta |', '|---|---|---|---|---|---|']
 o += [f'| {n} | {tex[n].split(";")[0][:140]} | {d} | {r} | {u} | {q} |' for n, d, r, u, q in F]
+o += ['', '**Pueden entrar, sin frenar** (orquestadora): los tableros propios de E16 (`-h25`), con el visto de R6 y el de lo nuevo; y los anuncios de E8 (7bf190961), con revisión. Si no llegan a la última unión, van inmediatamente después de TEST.']
 (D / 'LO-QUE-FALTA.md').write_text('\n'.join(o) + '\n'); print(len(F))
