@@ -18161,7 +18161,7 @@
     "modulo": "entregas",
     "cu": null,
     "proposito": "Registrar una cuenta bancaria de destino",
-    "explicacionNegocio": "El numero NUNCA se guarda en claro (R-SEG-01): la fila lleva el cifrado, un hash con pimienta para buscar, y una version enmascarada. Y la cuenta esta a nombre de quien la registra (R-SEG-02): una cuenta de destino ajena es la forma mas simple de sacar plata de un grupo hacia afuera.",
+    "explicacionNegocio": "El numero NUNCA se guarda en claro (R-SEG-01): la fila lleva el cifrado, un hash con pimienta para buscar, y una version enmascarada. Y la cuenta esta a nombre de quien la registra (R-SEG-02): una cuenta de destino ajena es la forma mas simple de sacar plata de un grupo hacia afuera. Exige `evidenciaMfa` (6.0.0), salvo que la cuenta ya este.",
     "explicacionSistema": "Servicio `entregas`; contrato `servicios/entregas/src/main/resources/openapi/entregas.yaml`, operación `registrarCuentaDestino`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "CRITICO",
@@ -18230,6 +18230,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido; Valores: BOB, USD",
           "descripcion": "Campo moneda de la operación"
+        },
+        {
+          "nombre": "evidenciaMfa",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 4096",
+          "descripcion": "El JWT de step-up de identidad (`proposito: CUENTA_DESTINO`) ligado a ESTA cuenta (6.0.0). Sin el, 422 AP-CU18-17, salvo que la cuenta ya este registrada."
         }
       ]
     },
@@ -18272,7 +18279,8 @@
       "numeroCuenta": "Ejemplo de texto",
       "titularNombre": "Ejemplo de texto",
       "titularDocumento": "Ejemplo de texto",
-      "moneda": "BOB"
+      "moneda": "BOB",
+      "evidenciaMfa": "Ejemplo de texto"
     },
     "payloadRespuesta": {
       "cuentaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
@@ -18291,6 +18299,288 @@
         "codigo": "EXITO",
         "http": 201,
         "condicion": "Cuenta registrada, en estado PENDIENTE",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "entrega-del-turno",
+      "nombre": "Entregar el pozo del turno",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "entregas-prepararCuentaDestino",
+    "servicio": "entregas",
+    "metodo": "POST",
+    "ruta": "/cuentas-bancarias/confirmacion",
+    "operationId": "prepararCuentaDestino",
+    "modulo": "entregas",
+    "cu": null,
+    "proposito": "Que cuenta se va a confirmar, antes de registrarla",
+    "explicacionNegocio": "No guarda nada. Con los mismos datos del registro devuelve la cuenta enmascarada, para mostrarla, y lo que se copia en el desafio de segundo factor de identidad. `evidenciaMfa` se ignora aca.",
+    "explicacionSistema": "Servicio `entregas`; contrato `servicios/entregas/src/main/resources/openapi/entregas.yaml`, operación `prepararCuentaDestino`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "entregas",
+        "tabla": "confirmacion_recepcion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `confirmacion_recepcion` al invocar `prepararCuentaDestino`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "entregas",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaRegistroCuenta",
+      "campos": [
+        {
+          "nombre": "tipoCuenta",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: AHORRO, CORRIENTE, BILLETERA",
+          "descripcion": "Campo tipoCuenta de la operación"
+        },
+        {
+          "nombre": "entidadFinanciera",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 60",
+          "descripcion": "Campo entidadFinanciera de la operación"
+        },
+        {
+          "nombre": "numeroCuenta",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 34",
+          "descripcion": "El numero en claro, y **nunca se persiste asi** (CU-18, R-SEG-01). Entra solo para derivar el enmascarado que se muestra y el hash con el que se detecta la cuenta repetida; las dos derivaciones ocurren ANTES de tocar la base, asi que el numero no llega a ninguna consulta. El cifrado que se guarda tambien sale de este numero, en el servidor (SEG-007): el cliente no manda ningun cifrado."
+        },
+        {
+          "nombre": "titularNombre",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 120",
+          "descripcion": "Campo titularNombre de la operación"
+        },
+        {
+          "nombre": "titularDocumento",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 30",
+          "descripcion": "Campo titularDocumento de la operación"
+        },
+        {
+          "nombre": "moneda",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: BOB, USD",
+          "descripcion": "Campo moneda de la operación"
+        },
+        {
+          "nombre": "evidenciaMfa",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Máx: 4096",
+          "descripcion": "El JWT de step-up de identidad (`proposito: CUENTA_DESTINO`) ligado a ESTA cuenta (6.0.0). Sin el, 422 AP-CU18-17, salvo que la cuenta ya este registrada."
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "CuentaPorConfirmar",
+      "campos": [
+        {
+          "nombre": "numeroEnmascarado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Para mostrarla antes de confirmar."
+        },
+        {
+          "nombre": "hayQueConfirmar",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "`false`: no hay nada que cambiar, se puede llamar a la operacion sin evidencia."
+        },
+        {
+          "nombre": "proposito",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Va tal cual en el desafio de identidad."
+        },
+        {
+          "nombre": "ligadura",
+          "tipo": "LigaduraDeCuentaDestino",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Los cinco campos de la `ligadura` de `abrirDesafioDeStepUp` (identidad), con los mismos nombres. Se copian sin interpretarlos. `instrumentoDestinoId` resume la cuenta sin decir su numero."
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "tipoCuenta": "AHORRO",
+      "entidadFinanciera": "Ejemplo de texto",
+      "numeroCuenta": "Ejemplo de texto",
+      "titularNombre": "Ejemplo de texto",
+      "titularDocumento": "Ejemplo de texto",
+      "moneda": "BOB",
+      "evidenciaMfa": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "numeroEnmascarado": "Ejemplo de texto",
+      "hayQueConfirmar": true,
+      "proposito": "Ejemplo de texto",
+      "ligadura": {
+        "cuentaBilleteraId": {},
+        "instrumentoDestinoId": {},
+        "monto": {},
+        "moneda": {},
+        "claveIdempotencia": {}
+      }
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Lo que hay que confirmar",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "entrega-del-turno",
+      "nombre": "Entregar el pozo del turno",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "entregas-prepararCuentaPrincipal",
+    "servicio": "entregas",
+    "metodo": "POST",
+    "ruta": "/cuentas-bancarias/{cuentaId}/principal/confirmacion",
+    "operationId": "prepararCuentaPrincipal",
+    "modulo": "entregas",
+    "cu": null,
+    "proposito": "Que cuenta se va a confirmar, antes de elegirla como principal",
+    "explicacionNegocio": "No cambia nada. Devuelve la cuenta enmascarada y lo que se copia en el desafio de segundo factor de identidad. La ajena responde igual que la inexistente.",
+    "explicacionSistema": "Servicio `entregas`; contrato `servicios/entregas/src/main/resources/openapi/entregas.yaml`, operación `prepararCuentaPrincipal`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "entregas",
+        "tabla": "confirmacion_recepcion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `confirmacion_recepcion` al invocar `prepararCuentaPrincipal`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "entregas",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_prepararCuentaPrincipal",
+      "campos": [
+        {
+          "nombre": "cuentaId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro cuentaId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "CuentaPorConfirmar",
+      "campos": [
+        {
+          "nombre": "numeroEnmascarado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Para mostrarla antes de confirmar."
+        },
+        {
+          "nombre": "hayQueConfirmar",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "`false`: no hay nada que cambiar, se puede llamar a la operacion sin evidencia."
+        },
+        {
+          "nombre": "proposito",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Va tal cual en el desafio de identidad."
+        },
+        {
+          "nombre": "ligadura",
+          "tipo": "LigaduraDeCuentaDestino",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Los cinco campos de la `ligadura` de `abrirDesafioDeStepUp` (identidad), con los mismos nombres. Se copian sin interpretarlos. `instrumentoDestinoId` resume la cuenta sin decir su numero."
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "cuentaId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "numeroEnmascarado": "Ejemplo de texto",
+      "hayQueConfirmar": true,
+      "proposito": "Ejemplo de texto",
+      "ligadura": {
+        "cuentaBilleteraId": {},
+        "instrumentoDestinoId": {},
+        "monto": {},
+        "moneda": {},
+        "claveIdempotencia": {}
+      }
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Lo que hay que confirmar",
         "siguiente": "Respuesta de la operación"
       },
       {
@@ -18717,6 +19007,18 @@
         "http": 409,
         "condicion": "CLAVE_DE_OTRO_PEDIDO · la Idempotency-Key ya se uso con otro operador u otra decision: 409 (R10-30, 2.9.0)",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU18-17",
+        "http": null,
+        "condicion": "SEGUNDO_FACTOR_REQUERIDO · AP-CU18-18 SEGUNDO_FACTOR_INVALIDO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU18-18",
+        "http": null,
+        "condicion": "SEGUNDO_FACTOR_INVALIDO · evidenciaMfa vencida, ajena, de otra cuenta o de otro acto: no se cambio nada (6.0.0)",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -18997,7 +19299,7 @@
     "modulo": "entregas",
     "cu": null,
     "proposito": "Designar la cuenta principal",
-    "explicacionNegocio": "Una sola principal por usuario (R-BIL-17). Dos harian que el destino de un retiro dependiera del orden en que la base devuelve las filas.",
+    "explicacionNegocio": "Una sola principal por usuario (R-BIL-17). Dos harian que el destino de un retiro dependiera del orden en que la base devuelve las filas. Exige `evidenciaMfa` (6.0.0), salvo que ya lo sea.",
     "explicacionSistema": "Servicio `entregas`; contrato `servicios/entregas/src/main/resources/openapi/entregas.yaml`, operación `designarCuentaPrincipal`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "CRITICO",
@@ -19023,14 +19325,14 @@
       }
     ],
     "dtoEntrada": {
-      "nombre": "Parametros_designarCuentaPrincipal",
+      "nombre": "EntradaCuentaPrincipal",
       "campos": [
         {
-          "nombre": "cuentaId",
+          "nombre": "evidenciaMfa",
           "tipo": "string",
-          "requerido": true,
-          "validacion": "Ubicación: path",
-          "descripcion": "Parámetro cuentaId"
+          "requerido": false,
+          "validacion": "Máx: 4096",
+          "descripcion": "El JWT de step-up de identidad (`proposito: CUENTA_DESTINO`) ligado a ESTA cuenta y a la que era principal (6.0.0). Sin el, 422 AP-CU18-17, salvo que ya sea la principal."
         }
       ]
     },
@@ -19047,7 +19349,7 @@
       ]
     },
     "payloadEjemplo": {
-      "cuentaId": "ejemplo-uuid"
+      "evidenciaMfa": "Ejemplo de texto"
     },
     "payloadRespuesta": {
       "designada": true
@@ -32399,6 +32701,117 @@
     }
   },
   {
+    "id": "grupos-consultarTitularDelTurno",
+    "servicio": "grupos",
+    "metodo": "GET",
+    "ruta": "/grupos/turnos/{turnoId}/titular",
+    "operationId": "consultarTitularDelTurno",
+    "modulo": "grupos",
+    "cu": "CU-22",
+    "proposito": "Quien es hoy el dueño de un turno, antes de pagarlo (CU-22, CU-28)",
+    "explicacionNegocio": "[CONTRATO · SOLO SERVICIO] La usa `entregas` al fondear el pozo y otra vez justo antes de ordenar el pago: su copia de los turnos conserva a quien se retiro, y pagarle seria darle la bolsa y ademas la devolucion de lo que aporto. Exige la identidad de servicio `SERVICIO_ENTREGAS`; una persona recibe 403. Respuesta minima (96.5.3): el participante, sin nombre, alias ni motivo. `tieneTitular` falso es una respuesta («nadie»), no una falla. Un turno inexistente es 404 sin cuerpo.",
+    "explicacionSistema": "Servicio `grupos`; contrato `servicios/grupos/src/main/resources/openapi/grupos.yaml`, operación `consultarTitularDelTurno`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "grupos",
+        "tabla": "grupo",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `grupo` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "grupos",
+        "tabla": "turno",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `turno` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "grupos",
+        "tabla": "sorteo_turnos",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `sorteo_turnos` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarTitularDelTurno",
+      "campos": [
+        {
+          "nombre": "turnoId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro turnoId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "TitularDelTurno",
+      "campos": [
+        {
+          "nombre": "turnoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo turnoId de la operación"
+        },
+        {
+          "nombre": "tieneTitular",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Falso si se retiro"
+        },
+        {
+          "nombre": "participanteId",
+          "tipo": "['string', 'null'] (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Solo si `tieneTitular`"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "turnoId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "turnoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "tieneTitular": true,
+      "participanteId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "El dueño del turno, o que no lo tiene",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_404",
+        "http": 404,
+        "condicion": "El turno no existe; sin cuerpo",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "creacion-y-sorteo-grupo",
+      "nombre": "Crear el grupo, llenarlo y fijar el orden de cobro",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "grupos-consultarPaqueteDelSorteo",
     "servicio": "grupos",
     "metodo": "GET",
@@ -35290,7 +35703,7 @@
           "tipo": "LigaduraDeRetiro",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "F1.L4.M17 (desde 2.1.0, aditivo): con `proposito: RETIRO` y, desde 2.7.0, con PAGO_QR, TRANSFERENCIA y COMPRA (ahi es obligatoria e `instrumentoDestinoId` es el `destinoDeConfirmacion` de nucleo-financiero), PAGO_CUOTA (la obligacion), PAGO_AUTOMATICO (el participante) y COMPRA_EN_MERCADO (la oferta). Liga la evidencia a UN retiro: la cuenta de la billetera, el instrumento de destino, el monto exacto con su moneda y la clave de idempotencia con que se va a enviar. Identidad firma la huella SHA-256 de esos cinco valores en el claim `ligadura` y `nucleo-financiero` la recalcula con el retiro que ejecuta (contratos/pactos/nucleo-financiero-identidad-step-up-ligado-al-retiro.json): la evidencia obtenida para un retiro de 10 BOB no sirve para uno de 1000 BOB ni para otro destino. Sin `ligadura`, la evidencia v1 de siempre. Los cinco campos juntos o ninguno; con CAMBIO_CUENTA o ADMIN responde 422 AP-CU04-12."
+          "descripcion": "F1.L4.M17 (desde 2.1.0, aditivo): con `proposito: RETIRO` y, desde 2.7.0, con PAGO_QR, TRANSFERENCIA y COMPRA (ahi es obligatoria e `instrumentoDestinoId` es el `destinoDeConfirmacion` de nucleo-financiero), PAGO_CUOTA (la obligacion), PAGO_AUTOMATICO (el participante), COMPRA_EN_MERCADO (la oferta) y CUENTA_DESTINO (los cinco los entrega entregas). Liga la evidencia a UN retiro: la cuenta de la billetera, el instrumento de destino, el monto exacto con su moneda y la clave de idempotencia con que se va a enviar. Identidad firma la huella SHA-256 de esos cinco valores en el claim `ligadura` y `nucleo-financiero` la recalcula con el retiro que ejecuta (contratos/pactos/nucleo-financiero-identidad-step-up-ligado-al-retiro.json): la evidencia obtenida para un retiro de 10 BOB no sirve para uno de 1000 BOB ni para otro destino. Sin `ligadura`, la evidencia v1 de siempre. Los cinco campos juntos o ninguno; con CAMBIO_CUENTA o ADMIN responde 422 AP-CU04-12."
         }
       ]
     },
@@ -55068,7 +55481,7 @@
     "modulo": "nucleo-financiero",
     "cu": null,
     "proposito": "Acredita al titular un rescate de inversion desde la custodia",
-    "explicacionNegocio": "[CONTRATO · SOLO SERVICIO] Lo pide `inversiones` (DR-INV-05). Acreditar es confirmar que la plata volvio, y eso no lo hace quien la espera (91.3): exige la identidad de servicio `SERVICIO_INVERSIONES`, no la del titular. Mueve el importe de la custodia de inversion a la billetera del titular en una transaccion que cuadra; la custodia no puede quedar en negativo. Idempotente por `Idempotency-Key` y por rescate (R-BIL-24).",
+    "explicacionNegocio": "[CONTRATO · SOLO SERVICIO] Lo pide `inversiones` (DR-INV-05). Acreditar es confirmar que la plata volvio, y eso no lo hace quien la espera (91.3): exige la identidad de servicio `SERVICIO_INVERSIONES`, no la del titular. Mueve el importe de la custodia de inversion a la billetera del titular en una transaccion que cuadra; la custodia no puede quedar en negativo. Idempotente por `Idempotency-Key` y por rescate (R-BIL-24). Acredita solo CAPITAL de la orden que dice `ordenInversionId`, que tiene que ser de esa persona (R-BIL-39): el rendimiento no sale por aca.",
     "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `acreditarRescate`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -55132,6 +55545,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo referenciaId de la operación"
+        },
+        {
+          "nombre": "ordenInversionId",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "La orden de inversion de la que sale el capital (2.3.0). Sin ella, AP-CU12-17."
         }
       ]
     },
@@ -55160,7 +55580,8 @@
         "monto": {},
         "moneda": {}
       },
-      "referenciaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+      "referenciaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "ordenInversionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
     },
     "payloadRespuesta": {
       "transaccionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
@@ -55315,7 +55736,7 @@
           "nombre": "estado",
           "tipo": "string",
           "requerido": true,
-          "validacion": "@NotNull / Requerido; Valores: PENDIENTE, AUTORIZADA, PAGADA, RECHAZADA",
+          "validacion": "@NotNull / Requerido; Valores: PENDIENTE, AUTORIZADA, EN_PROCESO, PAGADA",
           "descripcion": "Campo estado de la operación"
         },
         {
@@ -58290,6 +58711,12 @@
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
+        "codigo": "AP-CU12-17",
+        "http": null,
+        "condicion": "INVERSION_NO_IDENTIFICADA · AP-CU12-18 EXCEDE_EL_CAPITAL (2.3.0)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
         "codigo": "AP-CU12-01",
         "http": null,
         "condicion": "SALDO_INSUFICIENTE · AP-CU12-02 destino o titular · AP-CU12-07..10 del QR",
@@ -60238,7 +60665,7 @@
           "tipo": "string",
           "requerido": false,
           "validacion": "Validación estándar de tipo",
-          "descripcion": "Campo cuentaBancaria de la operación"
+          "descripcion": "Donde se paga el retiro. Nula si no hay ninguna, o si quien consulta no es ADMIN del socio."
         },
         {
           "nombre": "calculadoEn",
@@ -67835,7 +68262,7 @@
     "modulo": "publicidad",
     "cu": null,
     "proposito": "Anunciantes con su cuenta publicitaria, del mas nuevo al mas viejo",
-    "explicacionNegocio": "Para la pantalla publicidad/anunciantes. Cursor (creadoEn, id) descendente. Trae la razon social de facturacion (dato comercial que la pantalla necesita) y la cuenta publicitaria con su limite; no trae datos personales del organizador ni del socio. Exige PUBLICIDAD_ANUNCIANTES.",
+    "explicacionNegocio": "Para la pantalla publicidad/anunciantes. Cursor (creadoEn, id) descendente. Trae la razon social de facturacion (dato comercial que la pantalla necesita) y la cuenta publicitaria con su limite; no trae datos personales del organizador ni del socio. Exige PUBLICIDAD_ANUNCIANTES o PUBLICIDAD_ADMINISTRAR.",
     "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `listarAnunciantes`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -68157,7 +68584,7 @@
     "modulo": "publicidad",
     "cu": null,
     "proposito": "Campanas, la que empieza antes primero",
-    "explicacionNegocio": "Cola de aprobacion de publicidad/campanas. Sin estados devuelve EN_REVISION. Cursor (fechaInicio, id). Importes como Dinero con su moneda. Exige PUBLICIDAD_APROBAR_CAMPANA: es la vista de Operaciones, no la del anunciante.",
+    "explicacionNegocio": "Cola de aprobacion de publicidad/campanas. Sin estados devuelve EN_REVISION. Cursor (fechaInicio, id). Importes como Dinero con su moneda. Exige PUBLICIDAD_APROBAR_CAMPANA, o PUBLICIDAD_ANUNCIANTES o PUBLICIDAD_ADMINISTRAR para que quien las crea desde backoffice las siga: es la vista de Operaciones, no la del anunciante.",
     "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `listarCampanas`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "BAJO",
@@ -68290,7 +68717,7 @@
     "modulo": "publicidad",
     "cu": "CU-111",
     "proposito": "CU-111 · Crea la campana con sus conjuntos y la manda a revision",
-    "explicacionNegocio": "Exige PUBLICIDAD_CAMPANA_GESTIONAR para el anunciante autenticado (el mismo permiso que declara el codigo).",
+    "explicacionNegocio": "Exige PUBLICIDAD_CAMPANA_GESTIONAR para el anunciante autenticado, sobre sus cuentas, o PUBLICIDAD_ANUNCIANTES o PUBLICIDAD_ADMINISTRAR desde backoffice.",
     "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `crearCampana`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -68875,7 +69302,7 @@
     "modulo": "publicidad",
     "cu": "CU-112",
     "proposito": "CU-112 · El anunciante sube una pieza, que nace PENDIENTE",
-    "explicacionNegocio": "Exige PUBLICIDAD_ANUNCIANTES para el anunciante autenticado.",
+    "explicacionNegocio": "Exige PUBLICIDAD_ANUNCIANTES o PUBLICIDAD_ADMINISTRAR desde backoffice, o PUBLICIDAD_CAMPANA_GESTIONAR para el anunciante autenticado.",
     "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `subirPiezaCreativa`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -69743,7 +70170,7 @@
     "modulo": "publicidad",
     "cu": "CU-114",
     "proposito": "CU-114 · Lo consumido en un mes, sin emitir nada",
-    "explicacionNegocio": "Exige PUBLICIDAD_ANUNCIANTES. Sin efecto, asi que no exige clave: es lo que mira Contabilidad antes de correr la liquidacion.",
+    "explicacionNegocio": "Exige PUBLICIDAD_ANUNCIANTES, PUBLICIDAD_ADMINISTRAR o PUBLICIDAD_CAMPANA_GESTIONAR. Sin efecto, asi que no exige clave: es lo que mira Contabilidad antes de correr la liquidacion.",
     "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `consumoDelPeriodo`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "ALTO",

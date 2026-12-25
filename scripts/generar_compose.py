@@ -111,7 +111,10 @@ DE_DESARROLLO = {
     "ENTREGAS_PROVEEDOR_DESEMBOLSO_HABILITADO": "true",
     "ENTREGAS_PROVEEDOR_DESEMBOLSO_SECRETO": "ach-simulado-local-no-es-el-de-produccion-0001",
     "ENTREGAS_ACH_SIMULADO_HABILITADO": "true",
+    "ENTREGAS_COMPLETAR_TURNOS_HABILITADO": "false",
     "INVERSIONES_ALIADO_MODO": "deshabilitado",
+    # Inversiones NUEVAS apagadas en todos los ambientes (decision del usuario 2026-12-25, ADR-094). No frena rescates.
+    "INVERSIONES_ORDENES_HABILITADAS": "${INVERSIONES_ORDENES_HABILITADAS:-false}",
     "INVERSIONES_ALIADO_URL": "http://127.0.0.1:4030",
     "INVERSIONES_ALIADO_API_KEY": "",
     "INVERSIONES_ALIADO_FIRMA_SECRETO": "",
@@ -198,6 +201,7 @@ DE_DESARROLLO = {
     "COMPRA_EXIGIR_SEGUNDO_FACTOR": "true",
     "CUOTA_EXIGIR_SEGUNDO_FACTOR": "true",
     "QR_COMISION_EN_EL_LOCAL": "CERO",
+    "CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR": "true",
     "QR_NEGOCIO_DE_PRUEBA_SOCIO": "5a5d0000-0000-4000-8000-0000000000a1",
     "PORTAL_SOCIOS_URL": "http://localhost:4300",
     # Cumplimiento · doble declarado de listas (R0 #639 H2): solo el perfil local lo habilita (`habilitado`); estos dos
@@ -311,6 +315,7 @@ DE_DESARROLLO = {
     "TIPO_CAMBIO_BCB_URL": "https://www.bcb.gob.bo/",
     "TIPO_CAMBIO_BCB_CRON": "0 0 8,12 * * *",
     "APERTURA_CONSUMO_HABILITADO": "true",
+    "TURNOS_ENTREGADOS_CONSUMO_HABILITADO": "true",
     # nucleo-financiero · consumo de aportes.aporte_cobrado (debita al participante, acredita al grupo, asienta en el mayor):
     # ENCENDIDO. Sin el, el aporte queda PAGADO en `aportes` y no mueve billetera ni mayor.
     "CONSUMO_DE_APORTES_HABILITADO": "true",
@@ -397,6 +402,7 @@ COMUNES_DESPLEGADO = {
     "ENTREGAS_PROVEEDOR_DESEMBOLSO_HABILITADO": "${ENTREGAS_PROVEEDOR_DESEMBOLSO_HABILITADO:-false}",
     "ENTREGAS_PROVEEDOR_DESEMBOLSO_SECRETO": "${ENTREGAS_PROVEEDOR_DESEMBOLSO_SECRETO:-}",
     "ENTREGAS_ACH_SIMULADO_HABILITADO": "${ENTREGAS_ACH_SIMULADO_HABILITADO:-false}",
+    "ENTREGAS_COMPLETAR_TURNOS_HABILITADO": "${ENTREGAS_COMPLETAR_TURNOS_HABILITADO:-false}",
 }
 
 DE_ENTORNO = {
@@ -453,6 +459,8 @@ DE_ENTORNO = {
     "QR_INTERNO_CLAVE": "${QR_INTERNO_CLAVE}",
     # Inversiones queda con el aliado DESHABILITADO hasta que exista uno contratado (DR-INV-01).
     "INVERSIONES_ALIADO_MODO": "deshabilitado",
+    # Inversiones NUEVAS apagadas en todos los ambientes (decision del usuario 2026-12-25, ADR-094). No frena rescates.
+    "INVERSIONES_ORDENES_HABILITADAS": "${INVERSIONES_ORDENES_HABILITADAS:-false}",
     "INVERSIONES_ALIADO_URL": "http://127.0.0.1:4030",
     "INVERSIONES_ALIADO_API_KEY": "${INVERSIONES_ALIADO_API_KEY:-}",
     "INVERSIONES_ALIADO_FIRMA_SECRETO": "${INVERSIONES_ALIADO_FIRMA_SECRETO:-}",
@@ -553,6 +561,8 @@ DE_ENTORNO = {
     "CUOTA_EXIGIR_SEGUNDO_FACTOR": "${CUOTA_EXIGIR_SEGUNDO_FACTOR:-false}",
     # El pago con QR en el local no le cobra comision al negocio (decision del usuario, 2026-12-25). TARIFARIO la tomaria de tarifas.
     "QR_COMISION_EN_EL_LOCAL": "${QR_COMISION_EN_EL_LOCAL:-CERO}",
+    # entregas 6.0.0 · sin valor en Coolify, EXIGE el codigo. Solo TEST puede ponerlo en false mientras la app (E2) no lo mande.
+    "CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR": "${CUENTA_DESTINO_EXIGIR_SEGUNDO_FACTOR:-true}",
     "QR_NEGOCIO_DE_PRUEBA_SOCIO": "${QR_NEGOCIO_DE_PRUEBA_SOCIO:-}",
     # CU-145: la URL publica del portal del socio en TEST (la pone quien opera el entorno).
     "PORTAL_SOCIOS_URL": "${PORTAL_SOCIOS_URL:-}",
@@ -637,6 +647,7 @@ DE_ENTORNO = {
     "TIPO_CAMBIO_BCB_URL": "${TIPO_CAMBIO_BCB_URL:-https://www.bcb.gob.bo/}",
     "TIPO_CAMBIO_BCB_CRON": "${TIPO_CAMBIO_BCB_CRON:-0 0 8,12 * * *}",
     "APERTURA_CONSUMO_HABILITADO": "${APERTURA_CONSUMO_HABILITADO:-true}",
+    "TURNOS_ENTREGADOS_CONSUMO_HABILITADO": "${TURNOS_ENTREGADOS_CONSUMO_HABILITADO:-true}",
     "CONSUMO_DE_APORTES_HABILITADO": "${CONSUMO_DE_APORTES_HABILITADO:-true}",
     "COMPENSACION_CONSUMO_HABILITADO": "${COMPENSACION_CONSUMO_HABILITADO:-true}",
     "APORTES_PASARELA_MODO": "${APORTES_PASARELA_MODO:-simulada}",

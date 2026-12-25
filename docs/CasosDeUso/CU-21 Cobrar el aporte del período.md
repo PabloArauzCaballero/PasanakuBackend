@@ -476,6 +476,9 @@ Cuando la persona confirma el pago con su segundo factor
 Entonces se cobra una vez
 Y repetir la misma clave, sin confirmacion o con una nueva, devuelve el mismo pago
 
+Dada una cuota de Bs 500 con Bs 200 pagados
+Cuando otro servicio pregunta cuánto le falta aportar a esa persona
+Entonces la respuesta es Bs 300, y no figura como deuda vencida
 ```
 
 ## Ver también

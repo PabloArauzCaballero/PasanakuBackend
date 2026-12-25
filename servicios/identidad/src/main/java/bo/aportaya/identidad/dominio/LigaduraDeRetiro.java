@@ -21,8 +21,10 @@ import java.util.regex.Pattern;
  * <p>Desde 2.7.0 la misma forma sirve a los otros actos de una persona que mueven plata: PAGO_QR, TRANSFERENCIA y COMPRA. En
  * ellos {@code destinoId} es el {@code destinoDeConfirmacion} que entrega nucleo-financiero. El nombre de la clase se conserva.
  *
- * <p>Desde 2.8.0, tambien PAGO_CUOTA ({@code destinoId} = la obligacion; la verifica {@code aportes}), PAGO_AUTOMATICO (la participacion) y COMPRA_EN_MERCADO
- * ({@code destinoId} = la oferta).
+ * <p>Desde 2.9.0, CUENTA_DESTINO: la persona dice en que cuenta cobra. No mueve plata (monto 0.00); los cinco campos los arma y
+ * los verifica {@code entregas}.
+ * <p>Desde 2.11.0, tambien PAGO_CUOTA ({@code destinoId} = la obligacion; la verifica {@code aportes}), PAGO_AUTOMATICO (la
+ * participacion) y COMPRA_EN_MERCADO ({@code destinoId} = la oferta).
  *
  * <p>El texto canonico y el algoritmo son un contrato entre los dos servicios, con el mismo vector de prueba fijo de los dos
  * lados: {@code retiro-v1|cuenta|destino|monto|moneda|clave}, SHA-256 en hexadecimal minuscula. El importe viaja como cadena
@@ -42,9 +44,10 @@ public record LigaduraDeRetiro(
             "COMPRA", "compra-v1",
             "PAGO_CUOTA", "cuota-v1",
             "PAGO_AUTOMATICO", "pago-automatico-v1",
-            "COMPRA_EN_MERCADO", "mercado-v1");
+            "COMPRA_EN_MERCADO", "mercado-v1",
+            "CUENTA_DESTINO", "cuenta-destino-v1");
 
-    /** Los propositos de una persona que mueven plata y se ligan a cuenta, destino, monto, moneda y clave. */
+    /** Los propositos de una persona que mueven plata, o deciden adonde va, y se ligan a cuenta, destino, monto, moneda y clave. */
     public static final Set<String> PROPOSITOS = VERSION_POR_PROPOSITO.keySet();
 
     /** Nacieron ligados: sin ligadura no se abren. Solo RETIRO conserva la convivencia con la evidencia v1. */
@@ -52,14 +55,17 @@ public record LigaduraDeRetiro(
         return PROPOSITOS.contains(proposito) && !"RETIRO".equals(proposito);
     }
 
-    private static final Set<String> DE_APORTES = Set.of("PAGO_CUOTA", "PAGO_AUTOMATICO");
+    private static final Map<String, String> AUDIENCIA_POR_PROPOSITO = Map.of(
+            "PAGO_CUOTA", "aportaya-aportes",
+            "PAGO_AUTOMATICO", "aportaya-aportes",
+            "CUENTA_DESTINO", "aportaya-entregas");
 
     /**
-     * A que servicio va dirigida la evidencia: al que ejecuta el acto. La cuota la cobra {@code aportes}, tambien la automatica; lo demas, el que diga
-     * la configuracion (nucleo-financiero).
+     * A que servicio va dirigida la evidencia: al que ejecuta el acto. La cuota, tambien la automatica, es de {@code aportes}; la
+     * cuenta donde se cobra, de {@code entregas}; lo demas, el que diga la configuracion (nucleo-financiero).
      */
     public static String audienciaDe(String proposito, String deLosDemas) {
-        return DE_APORTES.contains(proposito) ? "aportaya-aportes" : deLosDemas;
+        return AUDIENCIA_POR_PROPOSITO.getOrDefault(proposito, deLosDemas);
     }
 
     private static final Pattern MONTO = Pattern.compile("^\\d{1,12}\\.\\d{2}$");

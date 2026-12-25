@@ -20,6 +20,10 @@ import org.junit.jupiter.api.Test;
  */
 class FondeoSinObligacionesTest {
 
+    private static final bo.aportaya.entregas.dominio.puertos.TitularDelTurno CON_DUENO =
+            turno -> java.util.Optional.of(
+                    new bo.aportaya.entregas.dominio.puertos.TitularDelTurno.Respuesta(java.util.Optional.of(turno)));
+
     private static final ContextoSesion CTX = ContextoSesion.de(
             UUID.randomUUID(), "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
 
@@ -30,7 +34,7 @@ class FondeoSinObligacionesTest {
     }
 
     private static String codigoAl(RecaudoDelPozo aportes) {
-        var cu = new CU22EntregarPozoCompleto(aportes, null);
+        var cu = new CU22EntregarPozoCompleto(aportes, null, CON_DUENO);
         try {
             cu.fondear(entrada(), CTX);
             return "sin error";
@@ -61,7 +65,8 @@ class FondeoSinObligacionesTest {
                                 p -> {
                                     throw new RecaudoDelPozo.PeriodoSinObligaciones(p);
                                 },
-                                null)
+                                null,
+                                CON_DUENO)
                         .fondear(entrada(), CTX))
                 .hasMessageContaining("no tiene obligaciones")
                 .hasMessageNotContaining("no respondi");

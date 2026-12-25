@@ -1,6 +1,7 @@
 package bo.aportaya.grupos.aplicacion;
 
 import bo.aportaya.grupos.infraestructura.CalendarioDelGrupoRepositorio;
+import bo.aportaya.grupos.infraestructura.TurnoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
@@ -25,7 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
  * {@code num_periodos} periodos) y despues queda {@code FINALIZADO}; no se reinicia. Por eso {@link #NUMERO_DEL_CICLO} es
  * 1. Si el producto admite que un grupo repita ciclo, el numero tendra que salir de una columna del modelo, no de aca.
  *
- * <p>Idempotente: la precondicion del {@code UPDATE} (estado {@code ACTIVO}/{@code EN_CURSO}) deja pasar a cada grupo una
+ * <p>Idempotente: la precondicion del {@code UPDATE} (estado en curso) deja pasar a cada grupo una
  * sola vez; una segunda vuelta no emite nada.
  */
 @Service
@@ -43,12 +44,19 @@ public class CierreDelCicloDelGrupo {
 
     private final Datos datos;
     private final CalendarioDelGrupoRepositorio calendario;
+    private final TurnoRepositorio turnos;
     private final Reloj reloj;
     private final Outbox outbox;
 
-    public CierreDelCicloDelGrupo(Datos datos, CalendarioDelGrupoRepositorio calendario, Reloj reloj, Outbox outbox) {
+    public CierreDelCicloDelGrupo(
+            Datos datos,
+            CalendarioDelGrupoRepositorio calendario,
+            TurnoRepositorio turnos,
+            Reloj reloj,
+            Outbox outbox) {
         this.datos = datos;
         this.calendario = calendario;
+        this.turnos = turnos;
         this.reloj = reloj;
         this.outbox = outbox;
     }
@@ -60,9 +68,12 @@ public class CierreDelCicloDelGrupo {
         UUID correlacion = UUID.fromString(traza.id());
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         return datos.conContexto(ctx, dsl -> {
-            List<UUID> cerrados = calendario.cerrarLosCiclosTerminados(dsl);
-            for (UUID grupo : cerrados) {
-                calendario.registrarCierreDelCiclo(dsl, grupo, MOTIVO, ahora);
+            // Primero los periodos que nadie va a cobrar (su dueno se retiro): sin esto el grupo no terminaria.
+            turnos.cerrarLosQueNoTienenDueno(dsl, reloj.hoy());
+            var cerrados = calendario.cerrarLosCiclosTerminados(dsl);
+            for (var cerrado : cerrados) {
+                UUID grupo = cerrado.grupoId();
+                calendario.registrarCierreDelCiclo(dsl, cerrado, MOTIVO, ahora);
                 outbox.emitir(
                         dsl,
                         new EventoDominio(
@@ -75,7 +86,7 @@ public class CierreDelCicloDelGrupo {
                                         "cerradoEn", ahora.toString()),
                                 correlacion));
             }
-            return List.copyOf(cerrados);
+            return cerrados.stream().map(c -> c.grupoId()).toList();
         });
     }
 }
