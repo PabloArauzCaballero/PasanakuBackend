@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core'
+import { CabeceraDeSeccion } from '@aportaya/ui/cabecera-de-seccion/cabecera-de-seccion'
 import { historialDibujable } from '../dominio/historial-de-despliegues'
 import type { Despliegue } from '../dominio/puertos'
 import { BarrasPorServicio } from './barras-por-servicio'
@@ -12,11 +13,11 @@ import { LineaDeTiempoDeDespliegues } from './linea-de-tiempo'
 @Component({
   selector: 'ap-historial-de-despliegues',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [BarrasPorServicio, LineaDeTiempoDeDespliegues],
+  imports: [BarrasPorServicio, CabeceraDeSeccion, LineaDeTiempoDeDespliegues],
   template: `
     @if (historial(); as h) {
       <section class="historial" aria-labelledby="titulo-historial">
-        <h2 id="titulo-historial">Historial de {{ h.dias.length }} días</h2>
+        <ap-cabecera-de-seccion idTitulo="titulo-historial" icono="historial" [titulo]="'Historial de ' + h.dias.length + ' días'" />
         <ul class="leyenda" aria-label="Leyenda">
           <li><span class="muestra exitoso"></span>Exitoso</li>
           <li><span class="muestra fallido"></span>Fallido</li>
@@ -44,7 +45,6 @@ import { LineaDeTiempoDeDespliegues } from './linea-de-tiempo'
   styles: `
     :host { display: block; min-width: 0; }
     .historial { display: grid; gap: var(--s3); min-width: 0; padding: var(--s4); border: var(--borde-fino) solid var(--border); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--sombra-1); }
-    h2 { margin: 0; font: var(--t-titulo-3); color: var(--text); }
     h3 { margin: var(--s2) 0 0; font: var(--t-etiqueta); color: var(--text-2); }
     .leyenda { display: flex; flex-wrap: wrap; gap: var(--s4); margin: 0; padding: 0; list-style: none; font: var(--t-cuerpo-chico); color: var(--text); }
     .leyenda li { display: inline-flex; align-items: center; gap: var(--s2); }
