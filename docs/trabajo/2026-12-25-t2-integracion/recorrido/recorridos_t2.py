@@ -674,8 +674,28 @@ def sub():
     pz = c.uno(f"SELECT pieza_creativa_id FROM publicidad.publicacion_comercial WHERE id='{E['prod']}'")  # cambiar la imagen la manda de nuevo a moderar
     m = http("POST", f"/publicidad/piezas-creativas/{pz}/revision", op("modera"), {"decision": "APROBADA"}, idem=True); pu = http("POST", R + "/estado", td, {"accion": "PUBLICAR"}, idem=True); q.append(f"cambiar la imagen la pausa: moderar {v(m)}, publicar {v(pu)}")
     return " · ".join(q)
+def corr():
+    """Corregir un producto aprobado (condicion 118, #1101): sale de la tienda, se modera otra vez y vuelve a venderse. Las compras ya hechas siguen."""
+    s = E["socio"]["id"]; td, ta = tok("dueno"), tok("ana"); suc = E["socio"]["suc"][0]; q = []; v = lambda z: f"{z.estado} {z.get('codigo') or z.get('estado') or ''}".strip(); tit = f"Mesa sintetica {secrets.randbelow(10**5)}"
+    p = ok(http("POST", f"/socios/{s}/productos", td, {"titulo": tit, "texto": "De prueba", "precio": "80.00", "stock": 5, "entregaEstimadaDias": 2, "categoria": "HOGAR"}, idem=True), "crear producto")["publicacionId"]; R = f"/socios/{s}/productos/{p}"
+    pieza = lambda: c.uno(f"SELECT pieza_creativa_id FROM publicidad.publicacion_comercial WHERE id='{p}'"); img = lambda n: http("POST", R + "/imagen", td, idem=True, multipart=({}, ("f.png", c.png_sintetico(n), "image/png")))
+    moderar = lambda d, **k: http("POST", f"/publicidad/piezas-creativas/{pieza()}/revision", op("modera"), {"decision": d, **k}, idem=True); est = lambda a: http("POST", R + "/estado", td, {"accion": a}, idem=True)
+    def ver():
+        x = next(i for i in ok(http("GET", f"/socios/{s}/productos?limite=50", td), "mis productos")["items"] if i["publicacionId"] == p); return x["estado"], x["estadoModeracion"], x.get("motivoRechazo")
+    tienda = lambda: any(i["publicacionId"] == p for i in ok(http("GET", "/publicidad/catalogo?q=sintetica", ta), "tienda")["items"])
+    ok(img(5), "imagen"); ok(moderar("APROBADA"), "moderar"); ok(est("PUBLICAR"), "publicar")
+    if float(saldo("ana")[0]) < 200: recargar("ana", "300.00")
+    i = ok(comprar(suc, prod=p), "comprar")["compraId"]; q.append(f"1 compra RETENIDA, en la tienda {tienda()}")
+    z = http("PATCH", R, td, {"titulo": tit + " corregida"}, idem=True); q.append(f"2 cambia el titulo {v(z)}: {ver()[:2]}, en la tienda {tienda()}")
+    a0 = saldo("ana"); d3 = http("POST", "/billetera/compras/destino", ta, {"publicacionId": p, "socioComercialId": s}); z = comprar(suc, prod=p); q.append(f"3 comprar desde una pantalla vieja {v(z)}, saldo igual {saldo('ana') == a0}"); malo3 = z.estado < 400 or saldo("ana") != a0
+    cod = ok(http("POST", f"/publicidad/compras/{i}/codigo-de-entrega", ta), "codigo")["codigo"]; e4 = http("POST", f"/socios/{s}/ventas/{i}/entrega", td, {"codigo": cod}, idem=True); paga = c.esperar(f"SELECT estado FROM publicidad.compra_a_aliado WHERE id='{i}'", lambda x: x == "PAGADA", 45); q.append(f"4 entregar la compra anterior {v(e4)} -> {paga}")
+    r5_ = moderar("RECHAZADA", motivo="Falta la medida (prueba sintetica)"); q.append(f"5 moderacion rechaza {v(r5_)}: el negocio ve {ver()}")
+    e6 = http("PATCH", R, td, {"texto": "Mide un metro"}, idem=True); f6 = img(6); cola = [x for x in ok(http("GET", "/publicidad/piezas-creativas?estado=PENDIENTE&limite=100", op("modera")), "cola")["items"] if tit in json.dumps(x, ensure_ascii=False)]; q.append(f"6 corrige texto {v(e6)} e imagen {v(f6)}: {len(cola)} pieza en la cola")
+    m7 = moderar("APROBADA"); re_ = est("REANUDAR"); q.append(f"7 aprobar {v(m7)}, reanudar {v(re_)}: {ver()[:2]}, en la tienda {tienda()}"); c7 = comprar(suc, prod=p); q.append(f"y se vuelve a comprar {v(c7)}"); d = " · ".join(q)
+    if malo3 or paga != "PAGADA" or len(cola) != 1 or re_.estado >= 300 or c7.estado != 201: raise Corte(d)
+    return d
 
-F = {"sub": sub, "adj": adj, "rp": rp, "rn2": rn2, "rn": rn, "r12b": r12, "r12": r12, "r13": r13, "m3": muertes_3, "m2": muertes_2, "mte": muerte_tarifas_entrega, "m": muertes, "mt": muerte_tarifas, "r10": r10, "r11": r11, "r5": r5, "r6": r6, "r7": r7, "r8": r8, "r9": r9, "inv": inv, "conf": confirmacion, "r1": r1, "r2": r2, "k": k, "a": a, "b": b, "c": cc_, "d": d, "e": e, "f": f, "g": g, "r3": r3, "r4": r4}
+F = {"corr": corr, "sub": sub, "adj": adj, "rp": rp, "rn2": rn2, "rn": rn, "r12b": r12, "r12": r12, "r13": r13, "m3": muertes_3, "m2": muertes_2, "mte": muerte_tarifas_entrega, "m": muertes, "mt": muerte_tarifas, "r10": r10, "r11": r11, "r5": r5, "r6": r6, "r7": r7, "r8": r8, "r9": r9, "inv": inv, "conf": confirmacion, "r1": r1, "r2": r2, "k": k, "a": a, "b": b, "c": cc_, "d": d, "e": e, "f": f, "g": g, "r3": r3, "r4": r4}
 for n in PEDIDOS:
     t0 = time.time()
     try: RES[n] = ("ANDA", F[n]())

@@ -22,7 +22,7 @@
 | Prioridad | Hallazgo | Avisada |
 |---|---|---|
 | P1 | #977 unida: ningún negocio nuevo se puede aprobar; el control del beneficiario final manda un id que no es de un usuario | E3 lo arregla; F1 la frenó |
-| P1 | Corregir la imagen de un producto aprobado lo deja sin venta para siempre (código de `dev`) | E16 |
+| P1 | Corregir un producto aprobado lo deja sin venta (código de `dev`): CORREGIDO en #1101 y confirmado con el recorrido `corr`; falta fusionarlo | E16 |
 | P1 | Con la cuenta de servicio exigida, aportes no arranca: nadie se la crea (ramas de D1, no en `dev`) | D1 |
 | P1 | Cobro del negocio trabado si muere tarifas al cotizar | E3, arreglo local |
 | P1 | Ningún grupo nuevo se sella en transparencia; el arreglo de E10 no se repitió todavía | E10 |

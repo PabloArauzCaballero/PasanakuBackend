@@ -69,3 +69,8 @@ aportes no arranco: exige su cuenta de servicio y el guion que las crea no la co
 asientos descuadrados: [['0']]
 [r3] ANDA (85s) compra x6 [201, 409, 409, 409, 409, 409] -> 1 cobro; QR x6 [201, 201, 201, 201, 201, 201] -> 1 cobro
 asientos descuadrados: [['0']]
+
+== Producto corregido (condicion 118): antes de #1101 y con #1101 (9383baed7), todas las ramas juntas
+Antes: [corr] FALLA; aprobar 422 AP-CU112-01, reanudar 409 AP-CU147-02, fuera de la tienda.
+[corr] ANDA (66s) 1 compra RETENIDA, en la tienda True · 2 cambia el titulo 200 PAUSADA: ('PAUSADA', 'EN_REVISION'), en la tienda False · 3 comprar desde una pantalla vieja 422 AP-CU139-02, saldo igual True · 4 entregar la compra anterior 200 PAGADA -> PAGADA · 5 moderacion rechaza 201: el negocio ve ('PAUSADA', 'RECHAZADA', 'Falta la medida (prueba sintetica)') · 6 corrige texto 200 PAUSADA e imagen 200 PAUSADA: 1 pieza en la cola · 7 aprobar 201, reanudar 200 PUBLICADA: ('PUBLICADA', 'APROBADA'), en la tienda True · y se vuelve a comprar 201 RETENIDA
+asientos descuadrados: [['0']]
