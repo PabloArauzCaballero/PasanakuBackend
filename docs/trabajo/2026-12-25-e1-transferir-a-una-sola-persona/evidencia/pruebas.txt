@@ -21,3 +21,24 @@ verificar_criterios rc=0
 verificar_matriz_negativa rc=0
 verificar_narrativas rc=0
 verificar_rol_real rc=0
+
+Despues, el 503 paso de AP-CU12-21 a AP-CU12-19 (el 21 ya es «el destino sos vos» en #1057). Corrido otra vez sobre ese cambio:
+$ ./gradlew :servicios:nucleo-financiero:{check,contractTest} :servicios:nucleo-financiero:integrationTest --tests "*CU12*"
+nucleo-financiero/build/test-results/test -> 172 pruebas, 0 fallas, 0 omitidas
+  CU12TransferenciaConfirmadaTest: 6 pruebas, 0 fallas
+  CU12TransferenciaRepetidaTest: 4 pruebas, 0 fallas
+nucleo-financiero/build/test-results/integrationTest -> 134 pruebas, 0 fallas, 0 omitidas
+nucleo-financiero/build/test-results/contractTest -> 16 pruebas, 0 fallas, 0 omitidas
+La unica tarea en rojo es jacocoTestCoverageVerification: mide cobertura y necesita la integracion entera, que aca se filtro.
+
+$ yarn turbo run test:front (sin los dos paquetes de Flutter), sobre d404e85a1; clientes y simulado regenerados sin diferencias
+@aportaya/tokensTests  52 passed (52)
+@aportaya/dominio-clienteTests  63 passed (63)
+@aportaya/simuladoTests  649 passed (649)
+@aportaya/uiTests  257 passed (257)
+@aportaya/chat-sociosTests  81 passed (81)
+@aportaya/tutorialesTests  9 passed (9)
+@aportaya/webTests  129 passed (129)
+@aportaya/portal-sociosTests  156 passed (156)
+@aportaya/backofficeTests  1893 passed (1893)
+salida=0

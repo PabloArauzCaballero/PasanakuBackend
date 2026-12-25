@@ -56179,6 +56179,118 @@
     }
   },
   {
+    "id": "nucleo-financiero-consultarRetencionDeCompra",
+    "servicio": "nucleo-financiero",
+    "metodo": "GET",
+    "ruta": "/billetera/retenciones-de-compra/{compraId}",
+    "operationId": "consultarRetencionDeCompra",
+    "modulo": "nucleo-financiero",
+    "cu": null,
+    "proposito": "Si quedo saldo apartado para una compra",
+    "explicacionNegocio": "[CONTRATO · SOLO SERVICIO] Lo pregunta `publicidad` (`SERVICIO_PUBLICIDAD`; cualquier otra identidad recibe 403) cuando se perdio la respuesta al apartar el saldo. Sin ninguna contesta 200 con `retencion: null`, nunca 404: dice que AHORA no hay, y un pedido en vuelo todavia puede apartarlo. Con mas de una, la ultima. No cambia nada.",
+    "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `consultarRetencionDeCompra`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "politica_billetera",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `politica_billetera` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "cuenta_billetera",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `cuenta_billetera` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "nucleo_financiero",
+        "tabla": "saldo_diario_billetera",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `saldo_diario_billetera` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarRetencionDeCompra",
+      "campos": [
+        {
+          "nombre": "compraId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro compraId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaRetencionDeCompra",
+      "campos": [
+        {
+          "nombre": "compraId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo compraId de la operación"
+        },
+        {
+          "nombre": "retencion",
+          "tipo": [
+            "object",
+            "null"
+          ],
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "La ultima; nula si nunca quedo saldo apartado para esa compra. Viene siempre."
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "compraId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "compraId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "retencion": "valor"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "El saldo apartado, o nulo",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "recarga-y-retiro",
+      "nombre": "Recargar saldo y retirarlo a una cuenta propia",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
     "id": "nucleo-financiero-liberarRetencionDelMercado",
     "servicio": "nucleo-financiero",
     "metodo": "POST",
@@ -56734,6 +56846,13 @@
           "requerido": false,
           "validacion": "Validación estándar de tipo",
           "descripcion": "La cotizacion que la persona vio y acepto (POST /billetera/cotizaciones, con la MISMA Idempotency-Key). Obligatoria mientras `aportaya.cotizacion.exigir-previa` este activa."
+        },
+        {
+          "nombre": "esOtro",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "La persona ya vio que hay un retiro igual y reciente (AP-CU11-25) y confirma que este es otro. Ausente, se avisa."
         }
       ]
     },
@@ -56786,7 +56905,8 @@
       "instrumentoDestinoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "evidenciaMfa": "Ejemplo de texto",
       "factorMfa": "Ejemplo de texto",
-      "cotizacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+      "cotizacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "esOtro": true
     },
     "payloadRespuesta": {
       "ordenRetiroId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
@@ -62877,6 +62997,12 @@
         "codigo": "AP-CU11-20",
         "http": null,
         "condicion": "CURSOR_NO_VALIDO · listarMisRetiros: el cursor no se puede leer (2.2.0)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU11-25",
+        "http": null,
+        "condicion": "RETIRO_IGUAL_RECIENTE · ya hay uno igual en camino o de hace minutos: si es otro, `esOtro: true` (3.22.0)",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
