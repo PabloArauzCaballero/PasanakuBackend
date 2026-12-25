@@ -1,4 +1,4 @@
-> **AVANCE: 5 / 23 — 21,7 %.**
+> **AVANCE: 6 / 24 — 25,0 %.**
 
 # Reporte — Detección de umbral UIF y eventos sin datos sensibles (E18)
 
@@ -17,6 +17,7 @@ Cumplimiento. El formulario que exige declaración nace con el motivo «declarac
 | H0.S1.M3 | Por HTTP, la respuesta no se distingue de la de una operación común | `integrationTest --tests '*CU41EnElUmbralPorHttp*'` | PASS |
 | H0.S1.M4 | Se aplica sobre una base con el esquema de dev y datos, dos veces | `psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql` | PASS, `evidencia/H0.S1.M4-migracion.txt` |
 | H0.S1.M5 | Regresión y verificadores | ver «Evidencia» | PASS |
+| H0.S1.M6 | La ventana siguiente empieza en la operación posterior a la que alcanzó el umbral, por la secuencia del libro | `integrationTest --tests '*CU41OperacionesEnElUmbral*'` | PASS, `evidencia/H0.S1.M6-ventana.txt` |
 
 ## A medias
 ninguna
@@ -28,9 +29,9 @@ ninguna
 
 ## Evidencia
 ```text
-./gradlew :servicios:nucleo-financiero:integrationTest      -> BUILD SUCCESSFUL, 924 pruebas, 0 fallos (con dev integrado)
-./gradlew :servicios:cumplimiento:integrationTest           -> BUILD SUCCESSFUL, 423 pruebas, 0 fallos (antes de integrar dev)
-./gradlew :servicios:nucleo-financiero:test                 -> 172 pruebas, 0 fallos (antes de integrar dev)
+./gradlew :servicios:nucleo-financiero:integrationTest      -> BUILD SUCCESSFUL, 934 pruebas, 0 fallos
+./gradlew :servicios:cumplimiento:integrationTest           -> BUILD SUCCESSFUL, 423 pruebas, 0 fallos
+./gradlew :servicios:nucleo-financiero:test                 -> 172 pruebas, 0 fallos
 ./gradlew :plataforma:comun-pruebas:testBarrido, contractTest y testBarrido de nucleo-financiero -> BUILD SUCCESSFUL
 verificar_boveda.py, verificar_seguridad.py -> TODO OK
 verificar_criterios.py, verificar_rol_real.py, verificar_matriz_negativa.py -> salida 0
@@ -65,5 +66,7 @@ No cambia ningún importe, asiento ni redondeo: cambia lo que se escribe en el r
 - La evaluación depende del tipo de cambio cargado, como antes de este cambio. La entrega 2 la separa de la operación.
 
 ## Decisiones y ambigüedades
+- La ventana siguiente cuenta desde la operación posterior a la que alcanzó el umbral. Supuesto conservador hasta que
+  Cumplimiento lo confirme; el corte está en un único lugar, `fn_uif_acumulado`.
 - «Declaración pendiente» usa el motivo del registro (CU-41 5a, art. 52 par. II). A confirmar con Cumplimiento.
 - El resto, en la tabla de ambigüedades del plan; las lleva la orquestadora a Cumplimiento.

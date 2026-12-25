@@ -1,0 +1,12 @@
+# La ventana siguiente empieza en la operacion posterior a la que alcanzo el umbral. Rol svc_nucleo_financiero.
+./gradlew :servicios:nucleo-financiero:integrationTest --tests '*CU41*'   -> BUILD SUCCESSFUL
+  mismo dia y mismo instante: 1.000 y 5.000 -> 2 registros; 1.000 y 400 -> 1; 1.000 y 999,99 -> 1; 1.000 y 1.000 -> 2
+  600, 400, 700, 299,99, 0,01, 900 -> dos registros de 1.000,00 exactos; con 100 mas, el tercero
+  con fecha anterior y confirmada despues -> entra en la ventana siguiente
+  dos a la vez en la ventana siguiente -> un registro mas
+# Regresion
+nucleo-financiero integrationTest 934 pruebas, 0 fallos · test 172, 0 fallos
+cumplimiento integrationTest 423, 0 fallos
+comun-pruebas testBarrido 10, contractTest 22, 0 fallos
+verificar_boveda, seguridad, criterios, rol_real y matriz_negativa -> salida 0
+# Base existente, dos veces: psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql -> salida 0 y 0

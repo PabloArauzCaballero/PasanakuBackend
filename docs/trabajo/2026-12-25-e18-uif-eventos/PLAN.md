@@ -59,6 +59,7 @@ queda un registro para Cumplimiento.
 | H0.S1.M3 | Por HTTP | La respuesta no se distingue de la de una operación común | `./gradlew :servicios:nucleo-financiero:integrationTest --tests '*CU41EnElUmbralPorHttp*'` → verde | HECHO |
 | H0.S1.M4 | Base con el esquema de dev y datos | Aplicar `sql/` encima dos veces termina en 0 y la operación se registra | `psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql` dos veces → 0 | HECHO |
 | H0.S1.M5 | Regresión y verificadores | nucleo-financiero y cumplimiento en verde | `integrationTest` de los dos, `testBarrido`, `verificar_*.py` | HECHO |
+| H0.S1.M6 | La ventana siguiente empieza en la operación posterior a la que alcanzó el umbral | El mismo día y en el mismo instante: 1.000 y 5.000 → 2 registros; 1.000 y 400 → 1; ninguna operación queda sin contar ni cuenta dos veces | `integrationTest --tests '*CU41OperacionesEnElUmbral*'` → verde | HECHO |
 
 ## H1 — Las operaciones reales generan su registro
 **CA:** Dado un umbral vigente, cuando las operaciones confirmadas de una persona lo alcanzan, entonces existe un registro por

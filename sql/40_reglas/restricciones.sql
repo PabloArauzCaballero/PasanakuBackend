@@ -1759,15 +1759,18 @@ END $$ LANGUAGE plpgsql STABLE;
 CREATE OR REPLACE FUNCTION fn_uif_acumulado(
     p_usuario UUID, p_umbral UUID, p_fecha DATE,
     OUT monto NUMERIC, OUT desde DATE, OUT inicio_id UUID) AS $$
-DECLARE v_u RECORD; v_ultimo TIMESTAMPTZ;
+DECLARE v_u RECORD; v_ultima BIGINT; v_dia DATE;
 BEGIN
   SELECT * INTO v_u FROM umbral_reporte_uif WHERE id = p_umbral;
-  -- la ventana arranca después de la última operación que superó el umbral
-  SELECT max(r.fecha_operacion) INTO v_ultimo
+  -- El corte de la ventana, en este único lugar: cuenta toda operación posterior a la última que alcanzó el umbral,
+  -- aunque sea del mismo día o del mismo instante. La secuencia del libro es el orden de las operaciones: cada una entra
+  -- en una sola acumulación y ninguna queda afuera.
+  SELECT t.secuencia, t.ocurrida_en::date INTO v_ultima, v_dia
     FROM registro_operacion_relevante r
-   WHERE r.usuario_id = p_usuario AND r.umbral_reporte_id = p_umbral;
-  desde := greatest(COALESCE(v_ultimo::date + 1, p_fecha - (v_u.ventana_dias_calendario - 1)),
-                    p_fecha - (v_u.ventana_dias_calendario - 1));
+    JOIN transaccion_billetera t ON t.id = r.transaccion_id
+   WHERE r.usuario_id = p_usuario AND r.umbral_reporte_id = p_umbral
+   ORDER BY t.secuencia DESC LIMIT 1;
+  desde := greatest(v_dia, p_fecha - (v_u.ventana_dias_calendario - 1));
   -- `inicio_id` es la PRIMERA operación de la ventana en el tiempo, que es lo
   -- que el formulario tiene que citar. No se puede resolver con un agregado
   -- sobre el UUID: PostgreSQL no define min() para uuid —el error delató el
@@ -1781,6 +1784,7 @@ BEGIN
            WHERE t.estado = 'APLICADA'
              AND fn_uif_concepto(t.tipo) = v_u.concepto_operacion
              AND fn_uif_titular(t.id) = p_usuario
+             AND t.secuencia > COALESCE(v_ultima, 0)
              AND t.ocurrida_en::date BETWEEN desde AND p_fecha) x;
 END $$ LANGUAGE plpgsql STABLE;
 
@@ -1824,7 +1828,7 @@ BEGIN
     IF v_u.es_acumulado THEN
       SELECT r.id INTO v_inicio FROM registro_operacion_relevante r
        WHERE r.usuario_id = v_usuario AND r.umbral_reporte_id = v_u.id
-       ORDER BY r.fecha_operacion DESC, r.registrada_en DESC LIMIT 1;
+       ORDER BY (SELECT t.secuencia FROM transaccion_billetera t WHERE t.id = r.transaccion_id) DESC LIMIT 1;
     END IF;
 
     -- La operación no se frena por alcanzar un umbral (CU-10 5a, CU-12 4a). El formulario que exige declaración nace
