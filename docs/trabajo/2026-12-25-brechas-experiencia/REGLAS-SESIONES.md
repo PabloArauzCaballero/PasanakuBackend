@@ -405,6 +405,8 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 257 | PRODUCCIÓN | A los 15 días de mora el caso llega a la bandeja de una persona de cobranza | E6, R1, R4 |
 | 258 | TEST | El cambio de contraseña tiene los mismos controles que el ingreso | E17, E4, R5, R4 |
 | 259 | PRODUCCIÓN | Auditoría interna no se combina con roles que operan, aprueban o administran accesos | E13, R6, R4 |
+| 260 | PRODUCCIÓN | Los plazos de las inversiones se cumplen solos, antes de reabrirlas | E11, R1 |
+| 261 | por confirmar | Efectos de un descargo aceptado, comprobados en ejecución | E6, R1, R4 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
