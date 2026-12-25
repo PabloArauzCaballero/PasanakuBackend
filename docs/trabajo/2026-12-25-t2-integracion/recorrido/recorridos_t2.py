@@ -591,8 +591,43 @@ def muertes_3():
         except Exception as x: o.append(f"{a[0]}: NO SE PUDO PROBAR {type(x).__name__} {str(x)[:260]}")
         print("   ", o[-1], flush=True)
     return f"{len(o)} resultados"
+def evidencia_suelta(n):
+    """Como el portal: el desafio de RETIRO sin ligadura (el contrato del retiro del negocio no la pide)."""
+    p = persona(n); t = tok(n); d = ok(http("POST", "/sesiones/desafios", t, {"proposito": "RETIRO"}, idem=True), "desafio del negocio")
+    return ok(http("POST", f"/sesiones/desafios/{d['desafioId']}/verificacion", t, {"factor": {"tipo": "TOTP", "valor": paso_libre(p["sem"])}}), "verificar desafio")["evidencia"]
+def rn():
+    """Retiro del negocio: el feliz, y nucleo muere a mitad (tabla trabada). Repetir igual, y con otro codigo y la misma clave. Pide SOCIOS_RETIROS_HABILITADOS."""
+    s = E["socio"]["id"]; td = tok("dueno"); R = f"/billeteras-de-socio/{s}/retiros"; ver = lambda: ok(http("GET", f"/billeteras-de-socio/{s}", td), "billetera del negocio")
+    m = lambda: tuple(ver()[x]["monto"] for x in ("disponible", "enRetiro")); filas = lambda: int(c.uno(f"SELECT count(*) FROM nucleo_financiero.orden_retiro o JOIN nucleo_financiero.cuenta_billetera b ON b.id=o.cuenta_billetera_id WHERE b.socio_comercial_id='{s}'"))
+    v = ver(); q = [f"antes {m()}, cuenta {(v.get('cuentaBancaria') or {}).get('estadoVerificacion')}"]
+    n = str(10**9 + secrets.randbelow(10**8)); fila = c.sql(f"SELECT razon_social, 1 FROM publicidad.socio_comercial WHERE id='{s}'")[0]; B = f"/billeteras-de-socio/{s}/cuenta-bancaria"  # la cuenta de d() nacio con la espera de 72 h
+    ok(http("PUT", B, op("carga"), {"entidadFinanciera": "Banco Sintetico", "numeroCuenta": n, "titularNombre": fila[0], "titularDocumento": str(10**8 + int(fila[0].split()[-1]))}, idem=True), "cuenta nueva"); ok(http("POST", B + "/verificacion", op("aprueba"), {"decision": "VERIFICAR"}, idem=True), "verificar cuenta")
+    pr = http("POST", R, td, {"monto": bob("10.00"), "evidenciaMfa": evidencia_suelta("dueno")}, idem=True); q.append(f"dentro de la espera {pr.estado} {pr.get('codigo')}"); time.sleep(22)
+    sin = http("POST", R, td, {"monto": bob("10.00"), "evidenciaMfa": "x" * 24}, idem=True); q.append(f"codigo inventado {sin.estado} {sin.get('codigo')}")
+    k = str(uuid.uuid4()); f0 = filas(); bu = ok(http("POST", R, td, {"monto": bob("10.00"), "evidenciaMfa": evidencia_suelta("dueno")}, idem=k), "retiro del negocio"); q.append(f"feliz {bu['estado']} {m()} filas +{filas() - f0}")
+    f0 = filas(); m0 = m(); k = str(uuid.uuid4()); ev = evidencia_suelta("dueno"); cu = {"monto": bob("15.00"), "evidenciaMfa": ev}
+    b = subprocess.Popen(["docker", "exec", "aportaya-postgres", "psql", "-U", "pasanaku", "-d", "pasanaku", "-c", "BEGIN; LOCK TABLE nucleo_financiero.orden_retiro IN SHARE ROW EXCLUSIVE MODE; SELECT pg_sleep(7); ROLLBACK"], stdout=subprocess.DEVNULL)
+    time.sleep(1); h, r = en_hilo(lambda: intento(lambda: http("POST", R, td, cu, idem=k))); time.sleep(2.5); trab = c.uno("SELECT count(*) FROM pg_stat_activity WHERE wait_event_type='Lock' AND usename LIKE 'svc%'")
+    docker("kill", NF); b.wait(); h.join(60); levantar("nucleo-financiero", tok("ana")); medio = filas() - f0
+    z = http("POST", R, td, cu, idem=k); q.append(f"al morir {dicho(r)} (en el candado {trab}, filas {medio}); repetir igual {z.estado} {z.get('codigo') or z.get('estado')}")
+    y = http("POST", R, td, {**cu, "evidenciaMfa": evidencia_suelta("dueno")}, idem=k); w = http("POST", R, td, {**cu, "evidenciaMfa": evidencia_suelta("dueno")}, idem=k)
+    q.append(f"misma clave y codigo nuevo {y.estado} {y.get('codigo') or y.get('estado')}; otra vez {w.estado} misma={w.get('ordenRetiroId') == y.get('ordenRetiroId')}; filas +{filas() - f0}; saldo {m0} -> {m()}")
+    d = " · ".join(q)
+    if filas() - f0 != 1 or y.estado not in (200, 201): raise Corte(d)
+    return d
+def rn2():
+    """Retiro del negocio: repetir identico tras el exito (respuesta perdida), seis toques a la vez, y el codigo pedido para un monto usado con otro."""
+    s = E["socio"]["id"]; td = tok("dueno"); R = f"/billeteras-de-socio/{s}/retiros"; q = []; filas = lambda: int(c.uno(f"SELECT count(*) FROM nucleo_financiero.orden_retiro o JOIN nucleo_financiero.cuenta_billetera b ON b.id=o.cuenta_billetera_id WHERE b.socio_comercial_id='{s}'"))
+    q.append("cuenta en la billetera: " + str(http("GET", f"/billeteras-de-socio/{s}", td).get("cuentaBancaria"))[:60] + "; por su ruta " + str(http("GET", f"/billeteras-de-socio/{s}/cuenta-bancaria", td).get("estadoVerificacion")))
+    k = str(uuid.uuid4()); cu = {"monto": bob("5.00"), "evidenciaMfa": evidencia_suelta("dueno")}; f0 = filas(); x = http("POST", R, td, cu, idem=k); y = http("POST", R, td, cu, idem=k)
+    q.append(f"primero {x.estado}, identico {y.estado} {y.get('codigo')} misma={x.get('ordenRetiroId') == y.get('ordenRetiroId')} filas +{filas() - f0}")
+    k = str(uuid.uuid4()); cu = {"monto": bob("6.00"), "evidenciaMfa": evidencia_suelta("dueno")}; f0 = filas(); hs = [en_hilo(lambda: intento(lambda: http("POST", R, td, cu, idem=k))) for _ in range(6)]; [h.join(60) for h, _ in hs]; q.append(f"seis a la vez {[dicho(r) for _, r in hs]} filas +{filas() - f0}")
+    b = http("GET", f"/billeteras-de-socio/{s}", td)["disponible"]["monto"]; d = http("POST", "/sesiones/desafios", td, {"proposito": "RETIRO", "ligadura": {"cuentaBilleteraId": E["dueno"]["cta"], "instrumentoDestinoId": str(uuid.uuid4()), "monto": "1.00", "moneda": "BOB", "claveIdempotencia": str(uuid.uuid4())}}, idem=True)
+    if d.estado < 300:
+        ev = ok(http("POST", f"/sesiones/desafios/{d['desafioId']}/verificacion", td, {"factor": {"tipo": "TOTP", "valor": paso_libre(persona("dueno")["sem"])}}), "verificar")["evidencia"]; z = http("POST", R, td, {"monto": bob("7.00"), "evidenciaMfa": ev}, idem=True); q.append(f"codigo atado a 1.00 usado para 7.00: {z.estado} {z.get('codigo') or z.get('estado')}")
+    q.append(f"disponible {b}"); return " · ".join(q)
 
-F = {"r12b": r12, "r12": r12, "r13": r13, "m3": muertes_3, "m2": muertes_2, "mte": muerte_tarifas_entrega, "m": muertes, "mt": muerte_tarifas, "r10": r10, "r11": r11, "r5": r5, "r6": r6, "r7": r7, "r8": r8, "r9": r9, "inv": inv, "conf": confirmacion, "r1": r1, "r2": r2, "k": k, "a": a, "b": b, "c": cc_, "d": d, "e": e, "f": f, "g": g, "r3": r3, "r4": r4}
+F = {"rn2": rn2, "rn": rn, "r12b": r12, "r12": r12, "r13": r13, "m3": muertes_3, "m2": muertes_2, "mte": muerte_tarifas_entrega, "m": muertes, "mt": muerte_tarifas, "r10": r10, "r11": r11, "r5": r5, "r6": r6, "r7": r7, "r8": r8, "r9": r9, "inv": inv, "conf": confirmacion, "r1": r1, "r2": r2, "k": k, "a": a, "b": b, "c": cc_, "d": d, "e": e, "f": f, "g": g, "r3": r3, "r4": r4}
 for n in PEDIDOS:
     t0 = time.time()
     try: RES[n] = ("ANDA", F[n]())
