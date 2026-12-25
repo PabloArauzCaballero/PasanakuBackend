@@ -1,0 +1,126 @@
+# E13 — Inventario de accesos, roles raíz y matriz de incompatibilidades
+
+- Fecha: 2026-12-25 · Leído en `dev` `d3d7f9ca5` y en #993 (sin fusionar) · Peldaño: `DISCOVERED`: se leyó código y catálogo, no se ejecutó nada
+- Evidencia: [`roles-y-permisos.txt`](evidencia/roles-y-permisos.txt) · [`conflictos-y-puertas.txt`](evidencia/conflictos-y-puertas.txt)
+
+## 1. Lo que ya existe y se reusa
+
+| Pieza | Dónde |
+|---|---|
+| 51 roles, 84 permisos, 278 concesiones; 35 roles son de personal interno | `infra/seeders/minimos/10-roles-y-permisos.json` |
+| Pares incompatibles como dato, 6 filas | `identidad.par_incompatible`, `SegregacionDeFunciones` |
+| Asignar y revocar rol con segundo factor, motivo y vencimiento; nadie se asigna a sí mismo | `GobiernoDeAccesos`, `ck_asignacion_no_autoasignada` |
+| Dos personas para crear o cambiar un rol de riesgo alto | `CU135GobernarRoles`, `solicitud_cambio_rol` |
+| Nunca queda la plataforma sin administrador de accesos | `ContinuidadDeAdministracion` |
+| Baja, suspensión y vencimiento cierran las sesiones; el corte se publica a los servicios | `RetiroDeAccesos`, `CU08VencerAccesos`, `VigiaDeRevocaciones` |
+| Informe de accesos vivos, por vencer y sin autenticador | `CU08InformeDeAccesos` |
+| Directorio de participantes con justificación, contacto enmascarado y rastro; revelar un dato pide segundo factor | `CU134ConsultarParticipante` |
+| Invitación por correo, autenticador, códigos de respaldo y siembra de una persona por rol | #993, `IDENTIDAD_SIEMBRA_OPERADORES` |
+
+## 2. Lo que está mal o falta
+
+| ID | Hallazgo | Prio |
+|---|---|---|
+| B-1 | **Los pares no ven todas las puertas.** Identidad agrega el código del rol a los permisos (`EmitirAcceso.java:93`) y hay rutas que piden el rol, no un permiso: 41 piden `ADMIN_PLATAFORMA`. Los pares solo comparan permisos | P0 |
+| B-2 | **Quien concilia también acredita.** `conciliarCustodia` y `acreditarRecarga` piden las dos el rol `TESORERIA` | P0 |
+| B-3 | **La base no valida los pares.** Solo el servicio los mira al asignar. Una escritura directa, o dos asignaciones a la vez, pueden dejar a alguien con las dos funciones | P0 |
+| B-4 | **`SUPER_ADMIN` y `ADMIN_PLATAFORMA` juntan lo incompatible:** administran accesos, restablecen credenciales, proponen y publican tarifas y tienen permisos de fondos. Ningún par lo prohíbe | P0 |
+| B-5 | **El correo y el teléfono del personal viajan completos** en el listado y la ficha (`UsuarioInternoMapeador`) | P0 |
+| B-6 | **Buscar sirve para adivinar.** El personal se busca por un pedazo del correo. El directorio de participantes confirma a quién pertenece un teléfono, y una búsqueda sin resultados no deja rastro | P0 |
+| B-7 | **Los avisos de seguridad no salen por correo.** Nadie registra el correo como canal verificado y `notificaciones` los suprime (lo halló E12). Hoy además solo se avisa al afectado y a `OFICIAL_CUMPLIMIENTO`; Sistemas no figura | P0 |
+| B-8 | En compras y presupuesto, la misma persona puede crear y aprobar: el servicio no lo compara y las tablas no guardan quién creó. Es de E14 | P1 |
+| B-9 | 21 de los 84 permisos no los menciona el código de ningún servicio (entre ellos `TESORERIA_OPERAR`, `PAGO_REEMBOLSAR`, `FONDO_ADMINISTRAR`). Prohibir juntarlos no protege nada hasta que una ruta los pida | P1 |
+| B-10 | `SUPER_ADMIN` no llega a unas 35 de las 107 lecturas del personal interno (conteo aproximado). Las pantallas de Contabilidad, Cumplimiento y Publicidad le quedan cerradas | P1 |
+| B-11 | Revelar un dato no vence ni avisa a nadie | P1 |
+| B-12 | Al revocar un rol se puede pedir que la sesión siga abierta (`cerrarSesiones=false`) | P1 |
+| B-13 | No hay listado de accesos sin uso ni revisión periódica con constancia | P1 |
+| B-14 | Siete roles duplican los permisos de otro, pero no abren las rutas que piden el código del original. `COMPLIANCE_ANALYST` parece igual a `ANALISTA_CUMPLIMIENTO` y no lo es | P1 |
+
+## 3. Roles raíz
+
+Se usan los códigos que ya existen. No se crea ningún rol. «Datos» dice cómo ve los de otras personas.
+
+| Área | Rol raíz | Para qué | Datos | No puede |
+|---|---|---|---|---|
+| Administración general | `SUPER_ADMIN` | Ver todas las pantallas y administrar accesos | Enmascarados | Mover dinero, publicar tarifas, revelar datos, restablecer credenciales |
+| Dirección | `EXECUTIVE_READONLY` | Tableros | Solo totales | Ejecutar cualquier acto |
+| Sistemas | `SYSTEMS_ADMIN` | Servicios, incidentes, automatizaciones | Enmascarados | Mover dinero, administrar accesos, revelar datos |
+| Seguridad de la información | `RESPONSABLE_SEGURIDAD` | Restablecer accesos, aprobar excepciones | Enmascarados | Asignar roles, mover dinero |
+| Administración de accesos y RR. HH. | `INTERNAL_IDENTITY_ADMIN` | Altas, bajas y roles | Enmascarados | Mover dinero, restablecer credenciales, aprobar sus excepciones |
+| Riesgos | `RESPONSABLE_RIESGOS` | Autorizar entregas y reversos | Enmascarados | Ejecutar lo que autoriza |
+| Cumplimiento | `OFICIAL_CUMPLIMIENTO` | Casos, reportes, bloqueos por autoridad | Revela con motivo | Mover dinero, levantar el bloqueo que registró |
+| Tesorería | `TESORERIA` | Ejecutar entregas, pagos y recargas | Enmascarados | Autorizar, conciliar, cerrar períodos |
+| Contabilidad | `CONTABILIDAD` | Facturas, conciliación y cierres | Enmascarados | Pagar o ejecutar entregas |
+| Operaciones | `OPERATIONS_MANAGER` | Grupos, organizadores y admisiones | Enmascarados | Mover dinero |
+| Soporte | `SOPORTE` | Reclamos y tickets | Enmascarados | Revelar datos, mover dinero |
+| Marketing | `OPERADOR_PUBLICIDAD` | Anunciantes y campañas | Datos del negocio | Aprobar o moderar sus campañas |
+| Comercial | `COMERCIAL` | Alianzas y propuesta de tarifas | Solo totales | Publicar la tarifa que propuso |
+| Auditoría interna | `AUDITOR_INTERNO` | Leer todo y su rastro | Enmascarados | Ejecutar cualquier acto, tener otro rol |
+
+Los demás roles internos quedan como especialidades de su área (analistas, supervisor de cumplimiento, aprobador y moderador de
+publicidad, cobranza). Los siete duplicados dejan de ofrecerse para asignaciones nuevas; las vigentes siguen valiendo.
+
+## 4. Matriz de incompatibilidades
+
+Se conservan los 6 pares actuales. Los grupos se expanden a pares de permisos:
+
+- **Accesos:** `ACCESOS_ADMINISTRAR`, `USUARIOS_INTERNOS_GESTIONAR`, `ROLES_INTERNOS_GESTIONAR`
+- **Credenciales:** `SEGURIDAD_ACCESO_RESTABLECER`, `SEGURIDAD_FACTOR_REINSCRIBIR`
+- **Dinero:** `ENTREGA_AUTORIZAR`, `ENTREGA_EJECUTAR`, `REVERSO_AUTORIZAR`, `PAGO_REEMBOLSAR`, `CONTABILIDAD_ERP_PAGAR`, `TESORERIA_OPERAR`, `FONDO_ADMINISTRAR`, `INVERSION_OPERAR`
+- **Técnicos:** `AUTOMATIZACION_ADMINISTRAR`, `CATALOGO_EDITAR`, `CATALOGO_DATOS_EDITAR`, `CADENA_SELLAR`
+
+| Nº | No se juntan | Por qué | ¿Excepción temporal? | Qué rol choca hoy |
+|---|---|---|---|---|
+| 1 | Accesos × Dinero | Quien reparte permisos podría darse el camino al dinero | Nunca | `SUPER_ADMIN`, `ADMIN_PLATAFORMA` |
+| 2 | Credenciales × Dinero | Podría entrar como otra persona y pagar | Nunca | Los mismos dos |
+| 3 | Accesos × Credenciales | Crea la cuenta y además se apropia de ella | Sí | Los mismos dos |
+| 4 | Técnicos × Dinero | Quien opera los sistemas no opera el negocio | Nunca | Los mismos dos |
+| 5 | `TARIFARIO_ADMINISTRAR` × `TARIFARIO_PUBLICAR` | Quien propone no publica | Sí | Los mismos dos |
+| 6 | Conciliar × ejecutar entregas, pagar, reembolsar o acreditar recargas | Quien concilia no paga | Nunca | `TESORERIA`: hay que separar la conciliación |
+| 7 | `CONTABILIDAD_ERP_CERRAR` × `ENTREGA_EJECUTAR` y `CONTABILIDAD_ERP_PAGAR` | Quien paga no cierra los libros | Sí | Ninguno |
+| 8 | `REVERSO_AUTORIZAR` × `ENTREGA_EJECUTAR` | Quien ejecuta no autoriza deshacerlo | Sí | Ninguno |
+| 9 | Proponer × decidir × resolver la apelación de una medida | Tres personas en el debido proceso | Nunca | Ninguno |
+| 10 | `DATOS_SENSIBLES_LEER` × Accesos y Técnicos | Quien administra no ve datos completos | Sí | Ninguno |
+| 11 | `AUDITOR_INTERNO` × cualquier otro rol interno | Quien audita no opera | Nunca | Se controla por rol |
+
+Los cuatro ojos por acto (otra persona aprueba esta operación puntual) siguen aparte y no se reemplazan.
+
+## 5. Decisiones técnicas tomadas
+
+1. **B-1:** las rutas internas pasan a pedir un permiso. Donde hoy piden un rol se agrega el permiso, conviven los dos y después se
+   saca el rol. Una prueba de barrido rechaza rutas nuevas que pidan un código de rol interno. Cada cambio en un servicio ajeno se
+   pide a su dueña. Mientras tanto, los pares se evalúan sobre permisos **y** roles.
+2. **B-2:** permisos nuevos `CUSTODIA_CONCILIAR`, para Contabilidad, y `RECARGA_ACREDITAR`, para Tesorería.
+3. **B-3:** disparador en la base sobre `asignacion_rol` y `rol_permiso`, con candado por persona para el caso simultáneo. Antes de
+   activarlo, una consulta de solo lectura lista a quienes ya están en conflicto. No se revoca nada en silencio.
+4. **Excepción:** tabla propia con pedido, motivo, quién aprueba y vencimiento obligatorio. La aprueba alguien que no la pidió ni la
+   recibe. Vence sola y cierra la sesión.
+5. **B-10:** un permiso de solo lectura, `LECTURA_GENERAL`, como alternativa en las lecturas del personal interno. No abre ninguna
+   escritura. Una lectura solo lo acepta si su respuesta ya sale enmascarada.
+6. **B-5, B-6:** enmascarado en el servidor. Por contacto se busca solo por valor exacto, con límite por persona, rastro también sin
+   resultados y la misma respuesta enmascarada.
+7. **B-7:** se registra como verificado el correo de quien aceptó la invitación, porque ese acto prueba que controla la casilla. Hay
+   que acordarlo con E12. El aviso lleva qué pasó, cuándo y un enlace al backoffice; ningún nombre ni dato.
+8. **B-12:** revocar cierra siempre la sesión.
+
+## 6. Dudas para el usuario
+
+| Nº | Pregunta | Recomendación |
+|---|---|---|
+| D-1 | ¿El administrador general puede ejecutar algo o solo mirar? | Que vea todo y administre accesos, sin mover dinero, publicar tarifas, revelar datos ni restablecer credenciales. «Todos los permisos» en una sola persona anula la segregación que se pidió |
+| D-2 | ¿Quién publica una tarifa? Hoy solo pueden los dos superadministradores | Comercial propone y Contabilidad publica |
+| D-3 | ¿Quién puede ver un dato completo y por cuánto tiempo? Hoy pueden siete roles | Cumplimiento, Riesgos (fraude) y Punto de Reclamo; un dato por vez, 15 minutos, con aviso a Seguridad |
+| D-4 | ¿Cuánto dura como máximo una excepción y quién la aprueba? | 24 horas; la aprueba Seguridad de la información |
+| D-5 | ¿A qué roles les llegan sí o sí los correos de Sistemas? | `SUPER_ADMIN`, `SYSTEMS_ADMIN` y `RESPONSABLE_SEGURIDAD`; además Cumplimiento, que ya los recibe |
+| D-6 | ¿Cuándo un acceso se considera sin uso y cada cuánto se revisan todos? | Aviso a los 30 días, suspensión a los 60 y revisión cada tres meses |
+| D-7 | En producción, ¿habrá una persona distinta por rol? | Sí. Una sola casilla con alias sirve solo para TEST: si una persona tiene todas las cuentas, la segregación no existe. Mínimo, dos personas en Seguridad y dos que administren accesos |
+
+Los plazos de D-3, D-4 y D-6 son propuestas, no exigencias de una norma. Tiene que confirmarlos Cumplimiento.
+
+## 7. Fuentes
+
+- [NIST, propuesta de estándar RBAC](https://csrc.nist.gov/csrc/media/projects/role-based-access-control/documents/rbac-std-draft.pdf): separación estática (al asignar) y dinámica (en la sesión). Se elige la estática.
+- [NIST SP 800-53 rev. 5](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-53r5.pdf): AC-5, separación de funciones; AC-6, menor privilegio; AC-6(7), revisión periódica con plazo que fija cada organización.
+- Consultadas en resultados de búsqueda, sin leer los documentos completos.
+- **Sin verificar:** COSO e ISO 27001 no se consultaron en su fuente. ASFI tiene un Reglamento para la Gestión de Seguridad de la
+  Información, con cambios en 2026, y no se encontró su texto sobre accesos. Lo tiene que contrastar Cumplimiento.
