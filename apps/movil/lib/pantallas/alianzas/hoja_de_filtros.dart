@@ -14,15 +14,23 @@ import 'textos_de_filtros.dart';
 /// nada. Un precio mal escrito o un mínimo mayor que el máximo se marca en su campo y no se
 /// manda (el servidor respondería AP-CU140-02). Sube con el teclado.
 class HojaDeFiltros extends StatefulWidget {
-  const HojaDeFiltros({super.key, required this.actuales});
+  const HojaDeFiltros({
+    super.key,
+    required this.actuales,
+    this.soloPrecio = false,
+  });
   final FiltrosDeLaTienda actuales;
+
+  /// El atajo «Precio»: la misma hoja sin lo demás, que queda como estaba.
+  final bool soloPrecio;
 
   static Future<FiltrosDeLaTienda?> mostrar(
     BuildContext context,
-    FiltrosDeLaTienda actuales,
-  ) => mostrarHojaDeLaTienda<FiltrosDeLaTienda>(
+    FiltrosDeLaTienda actuales, {
+    bool soloPrecio = false,
+  }) => mostrarHojaDeLaTienda<FiltrosDeLaTienda>(
     context,
-    HojaDeFiltros(actuales: actuales),
+    HojaDeFiltros(actuales: actuales, soloPrecio: soloPrecio),
   );
 
   @override
@@ -112,13 +120,15 @@ class _HojaDeFiltrosState extends State<HojaDeFiltros> {
       padding: EdgeInsets.only(bottom: teclado),
       child: SingleChildScrollView(
         child: HojaDeConfirmacion(
-          titulo: TextosDeFiltros.tituloHoja,
+          titulo: widget.soloPrecio
+              ? TextosDeFiltros.precio
+              : TextosDeFiltros.tituloHoja,
           textoConfirmar: TextosDeFiltros.aplicar,
           onConfirmar: _aplicar,
           detalle: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _titulo(TextosDeFiltros.precio),
+              if (!widget.soloPrecio) _titulo(TextosDeFiltros.precio),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -141,24 +151,28 @@ class _HojaDeFiltrosState extends State<HojaDeFiltros> {
                   ),
                 ],
               ),
-              _titulo(TextosDeFiltros.entrega),
-              ChipsDeFiltro<int?>(
-                opciones: OpcionesDeFiltros.entrega(),
-                valor: _entrega,
-                onChanged: (v) => setState(() => _entrega = v),
-              ),
-              _titulo(TextosDeFiltros.calificacion),
-              ChipsDeFiltro<int?>(
-                opciones: OpcionesDeFiltros.calificacion(),
-                valor: _estrellas,
-                onChanged: (v) => setState(() => _estrellas = v),
-              ),
-              _titulo(TextosDeFiltros.orden),
-              ChipsDeFiltro<OrdenDeLaTienda>(
-                opciones: OpcionesDeFiltros.orden(),
-                valor: _orden,
-                onChanged: (v) => setState(() => _orden = v),
-              ),
+              if (!widget.soloPrecio) ...[
+                _titulo(TextosDeFiltros.entrega),
+                ChipsDeFiltro<int?>(
+                  opciones: OpcionesDeFiltros.entrega(),
+                  valor: _entrega,
+                  onChanged: (v) => setState(() => _entrega = v),
+                ),
+                _titulo(TextosDeFiltros.calificacion),
+                ChipsDeFiltro<int?>(
+                  opciones: OpcionesDeFiltros.calificacion(),
+                  valor: _estrellas,
+                  onChanged: (v) => setState(() => _estrellas = v),
+                ),
+                _titulo(TextosDeFiltros.orden),
+                ChipsDeFiltro<OrdenDeLaTienda>(
+                  opciones: OpcionesDeFiltros.orden(
+                    conZona: widget.actuales.zona != null,
+                  ),
+                  valor: _orden,
+                  onChanged: (v) => setState(() => _orden = v),
+                ),
+              ],
             ],
           ),
         ),

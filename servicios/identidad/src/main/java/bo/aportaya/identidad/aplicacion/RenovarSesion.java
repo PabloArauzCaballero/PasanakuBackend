@@ -62,6 +62,7 @@ public class RenovarSesion {
     private final Ids ids;
     private final Duration inactividadDelOperador;
     private final HuellaDeRefresco huellas;
+    private final ElevacionASuperAdmin elevacion;
     private final SecureRandom azar = new SecureRandom();
 
     public RenovarSesion(Datos datos, UsuarioRepositorio usuarios, Reloj reloj, Ids ids, SecretoDeInvitacion pepper) {
@@ -80,6 +81,7 @@ public class RenovarSesion {
         this.huellas = new HuellaDeRefresco(pepper);
         this.datos = datos;
         this.usuarios = usuarios;
+        this.elevacion = new ElevacionASuperAdmin(usuarios);
         this.reloj = reloj;
         this.ids = ids;
         this.inactividadDelOperador = inactividadDelOperador;
@@ -180,6 +182,9 @@ public class RenovarSesion {
                         .where(SESION.ID.eq(fila.get("sesion_id", UUID.class)).and(SESION.REVOCADA_EN.isNull()))
                         .execute();
                 return Renovacion.rechazada();
+            }
+            if (elevacion.revocarSiFalta(dsl, titular, fila.get("sesion_id", UUID.class), ahora)) {
+                return Renovacion.rechazada(); // H1: sesion previa al SUPER_ADMIN, sin triple factor
             }
 
             // La precondicion va en la escritura: si otro lo consumio entre el SELECT y

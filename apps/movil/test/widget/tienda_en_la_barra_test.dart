@@ -3,6 +3,7 @@ import 'package:aportaya_diseno/tema.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:aportaya_movil/dominio/cliente.dart';
 import 'package:aportaya_movil/navegacion/rutas.dart';
+import 'package:aportaya_movil/pantallas/alianzas/encabezado_de_la_tienda.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -65,7 +66,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(router.state.uri.toString(), '/alianzas/tienda');
-    expect(find.text('Tienda de aliados'), findsWidgets);
+    expect(find.byType(EncabezadoDeLaTienda), findsOneWidget);
     expect(find.text('Todavía no hay ofertas de aliados'), findsOneWidget);
     // La barra sigue a la vista: es una pestaña, no una pantalla encima.
     expect(barra, findsOneWidget);
@@ -103,7 +104,7 @@ void main() {
     await tester.pumpWidget(appCon(router));
     await tester.pumpAndSettle();
     expect(router.state.uri.toString(), isNot(startsWith('/alianzas/')));
-    expect(find.text('Tienda de aliados'), findsNothing);
+    expect(find.byType(EncabezadoDeLaTienda), findsNothing);
   });
 
   testWidgets(
