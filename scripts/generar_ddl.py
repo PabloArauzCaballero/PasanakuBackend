@@ -100,6 +100,8 @@ COLUMNAS_AGREGADAS = {
     ("tercero_comercial", "creado_por"),
     ("factura_proveedor", "registrada_por"),
     ("pago_a_proveedor", "numero_comprobante"),
+    # 2026-12-25 · E14 (R-CTB-17): el intento de cierre que tiene tomado el mes. NULL salvo mientras se cierra.
+    ("periodo_contable", "cierre_en_curso"),
     # 2026-12-12 · L10 (cuatro ojos visibles): quien rechaza una version de parametro, cuando y por que. NULL en las
     # filas de antes: no existia flujo de rechazo, ninguna quedo RECHAZADA.
     ("version_parametro", "rechazado_por"),

@@ -61,7 +61,7 @@ fn_<dominio>_<accion>  función
 | `R-GAR` | Garantía, incumplimiento y cobranza | 13 |
 | `R-DES` | Desembolsos y entregas | 6 |
 | `R-ORG` | Organizador y automatización | 7 |
-| `R-CTB` | Contabilidad financiera y ERP | 16 |
+| `R-CTB` | Contabilidad financiera y ERP | 17 |
 | `R-PUB` | Publicidad y campañas | 6 |
 | `R-INV` | Inversiones voluntarias | 10 |
 | `R-CHT` | Conversaciones del marketplace | 7 |
@@ -4175,6 +4175,7 @@ ALTER TABLE ejecucion_tarea
 | R-CTB-14 | Quien crea una orden de compra no la aprueba, su autor no se cambia y, una vez aprobada, tampoco su monto, su moneda ni su proveedor | Control interno · segregación | [[CU-102 Dar de alta un tercero comercial y su orden de compra]] |
 | R-CTB-15 | Una factura de proveedor la aprueba otra persona que quien la cargó, pidió su orden o dio de alta al proveedor; una sola vez | Control interno · segregación | [[CU-103 Registrar y pagar una factura de proveedor]] |
 | R-CTB-16 | Todo pago a proveedor lleva el número de su comprobante, que no se repite, y no se hace en efectivo | Control interno | [[CU-103 Registrar y pagar una factura de proveedor]] |
+| R-CTB-17 | Un período pasa de abierto a en cierre y de ahí a cerrado, después de su último día; cerrado, no cambia más | Ley 393 · Código de Comercio | [[CU-100 Abrir y cerrar el período contable]] |
 
 ```sql
 -- R-CTB-01 · un período por ejercicio y mes, y nada se asienta en uno cerrado
@@ -4583,6 +4584,37 @@ END $$ LANGUAGE plpgsql;
 CREATE TRIGGER tg_pago_proveedor_comprobante
   BEFORE INSERT ON pago_a_proveedor
   FOR EACH ROW EXECUTE FUNCTION fn_ctb_comprobante_del_pago();
+
+-- R-CTB-17 · el mes deja de recibir asientos antes de leer sus totales
+-- EN_CIERRE no es ABIERTO: tg_asiento_periodo_abierto ya rechaza el asiento, así que lo que se suma es lo que se sella.
+CREATE OR REPLACE FUNCTION fn_ctb_cierre_del_periodo() RETURNS trigger AS $$
+DECLARE
+  v_cerrado_en TIMESTAMPTZ;
+BEGIN
+  IF OLD.estado = 'CERRADO' THEN
+    RAISE EXCEPTION 'R-CTB-17: el período contable % está CERRADO; no cambia más', OLD.id;
+  END IF;
+  IF (NEW.estado = 'EN_CIERRE') <> (NEW.cierre_en_curso IS NOT NULL) THEN
+    RAISE EXCEPTION 'R-CTB-17: solo un período en cierre lleva su intento de cierre';
+  END IF;
+  IF NEW.estado = 'CERRADO' THEN
+    IF OLD.estado <> 'EN_CIERRE' THEN
+      RAISE EXCEPTION 'R-CTB-17: el período contable % pasa por EN_CIERRE antes de cerrarse', OLD.id;
+    END IF;
+    SELECT cerrado_en INTO v_cerrado_en FROM cierre_periodo_contable WHERE periodo_contable_id = OLD.id;
+    IF v_cerrado_en IS NULL THEN
+      RAISE EXCEPTION 'R-CTB-17: el período contable % no tiene la constancia de su cierre', OLD.id;
+    END IF;
+    IF (v_cerrado_en AT TIME ZONE 'America/La_Paz')::date <= OLD.fecha_fin THEN
+      RAISE EXCEPTION 'R-CTB-17: el período contable % todavía no terminó', OLD.id;
+    END IF;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_periodo_contable_cierre
+  BEFORE UPDATE ON periodo_contable
+  FOR EACH ROW EXECUTE FUNCTION fn_ctb_cierre_del_periodo();
 ```
 
 ---

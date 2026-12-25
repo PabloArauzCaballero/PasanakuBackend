@@ -412,6 +412,12 @@ SELECT pg_temp.debe_pasar('R-CTB-01 asiento contra período abierto aceptado', $
           'aa000000-0000-0000-0000-000000000010', 'BORRADOR')
 $q$);
 
+-- R-CTB-17 · un período cerrado no cambia más, y ninguno se cierra sin pasar por EN_CIERRE
+SELECT pg_temp.debe_fallar('R-CTB-17 reabrir un período cerrado', $q$
+  UPDATE periodo_contable SET estado = 'ABIERTO' WHERE estado = 'CERRADO' $q$);
+SELECT pg_temp.debe_fallar('R-CTB-17 cerrar un período sin pasar por EN_CIERRE', $q$
+  UPDATE periodo_contable SET estado = 'CERRADO' WHERE estado = 'ABIERTO' $q$);
+
 -- R-CTB-02 · una cuenta sumarizadora no recibe movimientos
 SELECT pg_temp.debe_pasar('alta de cuenta contable sumarizadora', $q$
   INSERT INTO cuenta_contable (id, codigo, nombre, tipo, naturaleza,

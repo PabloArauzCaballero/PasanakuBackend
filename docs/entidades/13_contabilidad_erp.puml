@@ -51,6 +51,12 @@ package "Ejercicio y periodos" {
     CERRADO
   }
 
+  enum EstadoPeriodoContable {
+    ABIERTO
+    EN_CIERRE
+    CERRADO
+  }
+
   class EjercicioFiscal <<AR>> {
     - id: UUID
     - anio: Integer
@@ -70,7 +76,8 @@ package "Ejercicio y periodos" {
     - mes: Integer
     - fechaInicio: Date
     - fechaFin: Date
-    - estado: EstadoPeriodo
+    - estado: EstadoPeriodoContable
+    - cierreEnCurso: UUID
     --
     + cerrar(usuarioId): CierrePeriodoContable
     + estaAbierto(): Boolean
@@ -376,7 +383,7 @@ TerceroComercial --> TipoTercero
 TerceroComercial --> EstadoTercero
 CentroCosto --> TipoCentroCosto
 EjercicioFiscal --> EstadoPeriodo
-PeriodoContable --> EstadoPeriodo
+PeriodoContable --> EstadoPeriodoContable
 
 note right of PeriodoContable
   <b>Regla dura: nada se asienta en un periodo
@@ -468,6 +475,7 @@ entity "periodo_contable" as perctb {
   fecha_inicio : DATE
   fecha_fin : DATE
   estado : VARCHAR(10) <<CK, IDX>>
+  cierre_en_curso : UUID <<NULL>>
 }
 
 entity "cierre_periodo_contable" as cierreper {

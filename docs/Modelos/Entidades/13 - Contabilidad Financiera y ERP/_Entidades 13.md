@@ -15,7 +15,7 @@ Las **20 tablas** de este módulo. Justificación de negocio en [[13_contabilida
 | Tabla | Columnas | FK sal. | FK ent. |
 | --- | --: | --: | --: |
 | [[ejercicio_fiscal]] | 7 | 1 | 2 |
-| [[periodo_contable]] | 6 | 1 | 5 |
+| [[periodo_contable]] | 7 | 1 | 5 |
 | [[cierre_periodo_contable]] | 8 | 2 | 0 |
 | [[centro_costo]] | 5 | 0 | 4 |
 | [[presupuesto]] | 7 | 3 | 1 |

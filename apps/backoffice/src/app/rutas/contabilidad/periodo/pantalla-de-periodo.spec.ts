@@ -2,7 +2,8 @@ import { HttpTestingController } from '@angular/common/http/testing'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { configurar, esperar, mes, montar, periodos, textosDeBotones, urlPeriodos, vigente } from './periodo.apoyo'
 
-const HOY = vigente(1)
+/** Hoy cae después de los meses de estas pruebas: un mes se cierra cuando ya terminó (AP-CU100-08). */
+const HOY = vigente(12)
 
 /**
  * **El gate propio del carril B3, punto 1.** Un período cerrado se ve cerrado: la pantalla NO ofrece la acción de
@@ -34,6 +35,12 @@ describe('PantallaDePeriodo · un período CERRADO no ofrece asentar', () => {
   it('solo el período más antiguo abierto ofrece cerrarse: los períodos se cierran en orden', async () => {
     const fixture = await montar(http, { vigente: HOY, periodos: periodos('e-2026', [mes(3, 'ABIERTO'), mes(2, 'ABIERTO')]) })
     expect(textosDeBotones(fixture).filter((texto) => texto.includes('Cerrar el período'))).toHaveLength(1)
+  })
+
+  it('el mes de hoy no ofrece cerrarse, y dice desde cuándo se puede', async () => {
+    const fixture = await montar(http, { vigente: vigente(2), periodos: periodos('e-2026', [mes(1, 'CERRADO'), mes(2, 'ABIERTO')]) })
+    expect(textosDeBotones(fixture).some((texto) => texto.includes('Cerrar el período'))).toBe(false)
+    expect(fixture.nativeElement.textContent).toContain('El mes todavía no terminó')
   })
 
   it('sin CONTABILIDAD_ERP_CERRAR no aparece el botón de cerrar, aunque el mes sea el más antiguo', async () => {
