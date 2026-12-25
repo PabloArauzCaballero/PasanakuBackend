@@ -262,6 +262,18 @@ SELECT 'roles svc_* con credencial: ' || count(*) FILTER (WHERE rolcanlogin AND 
 SQL
 fi
 
+# E6 (2026-12-25): la clave del rol que solo LEE lo que usan las alarmas (`rol_alarmas`: SELECT por columna, sin escritura).
+# Se fija en cada corrida: cambiarla en el entorno y redesplegar la rota. Sin la variable, el rol sigue sin poder entrar.
+if [ -n "${ALARMAS_BD_CLAVE:-}" ]; then
+  psql -v ON_ERROR_STOP=1 -q -v clave="${ALARMAS_BD_CLAVE}" <<'SQL'
+SELECT format('ALTER ROLE rol_alarmas LOGIN CONNECTION LIMIT 3 PASSWORD %L', :'clave')
+\gexec
+ALTER ROLE rol_alarmas SET default_transaction_read_only = on;
+ALTER ROLE rol_alarmas SET statement_timeout = '30s';
+SQL
+  echo "esquema: rol_alarmas con credencial (solo lectura)"
+fi
+
 # Lo que se afirma se mide: un conteo de cero significa que algo se aplico contra
 # otra base, y sin esto el trabajo terminaria en verde igual.
 tablas=$(psql -tAc "select count(*) from information_schema.tables where table_schema not in ('pg_catalog','information_schema')")

@@ -61,6 +61,7 @@ public class AvisoInternoRepositorio {
         Condition suyo = AVISO_INTERNO.ID.eq(id).and(condicionDestinatario(usuarioId, roles));
         dsl.update(AVISO_INTERNO)
                 .set(AVISO_INTERNO.LEIDO_EN, ahora)
+                .set(AVISO_INTERNO.LEIDO_POR, usuarioId)
                 .where(suyo)
                 .and(AVISO_INTERNO.LEIDO_EN.isNull())
                 .execute();
@@ -71,6 +72,7 @@ public class AvisoInternoRepositorio {
         Condition filtro = condicionDestinatario(usuarioId, roles).and(AVISO_INTERNO.LEIDO_EN.isNull());
         return dsl.update(AVISO_INTERNO)
                 .set(AVISO_INTERNO.LEIDO_EN, ahora)
+                .set(AVISO_INTERNO.LEIDO_POR, usuarioId)
                 .where(filtro)
                 .execute();
     }
@@ -134,5 +136,9 @@ public class AvisoInternoRepositorio {
         return dsl.selectFrom(AVISO_INTERNO)
                 .where(AVISO_INTERNO.CLAVE_IDEMPOTENCIA.eq(clave))
                 .fetchOne();
+    }
+
+    public boolean existe(DSLContext dsl, String clave) {
+        return dsl.fetchExists(AVISO_INTERNO, AVISO_INTERNO.CLAVE_IDEMPOTENCIA.eq(clave));
     }
 }

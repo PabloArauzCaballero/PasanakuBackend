@@ -86,6 +86,7 @@ export const ErroresCU100 = {
   CIERRE_DESPLAZADO: 'AP-CU100-09',
   ASIENTOS_SIN_PERIODO: 'AP-CU100-10',
   PERIODO_SIN_TERMINAR: 'AP-CU100-11',
+  SALDOS_DISTINTOS_DEL_MAYOR: 'AP-CU100-12',
 } as const
 ```
 
@@ -102,6 +103,7 @@ export const ErroresCU100 = {
 | `CIERRE_DESPLAZADO` | Otro cierre del mismo período se adelantó mientras se leían los totales |
 | `ASIENTOS_SIN_PERIODO` | El libro tiene asientos del ejercicio que ningún período contiene; el mes vuelve a `ABIERTO` |
 | `PERIODO_SIN_TERMINAR` | Todavía no pasó el último día del período |
+| `SALDOS_DISTINTOS_DEL_MAYOR` | Una cuenta del plan tiene guardado un saldo distinto del que da el libro (`R-CTB-22`); el mes vuelve a `ABIERTO` |
 
 **Lecturas para elegir período (backoffice carril A).** `GET /erp/ejercicios`
 (`listarEjerciciosFiscales`) devuelve los ejercicios del más reciente al más antiguo, con sus

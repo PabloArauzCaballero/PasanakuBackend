@@ -1,0 +1,8 @@
+Hallazgo de R1 sobre e60620a01, reproducido antes de corregir:
+CUReembolsoDeRecargoTest > limite: el recargo de quien espero salio de la billetera del grupo; reembolsado entero o en parte, avisa destino GRUPO y no FONDO_GARANTIA FAILED
+    expected: "GRUPO"
+     but was: "FONDO_GARANTIA"
+CUReembolsoDeRecargoTest > rechaza: AP-CU14-01, un reembolso ya aplicado no se reversa; la plata y el aviso quedan como estaban FAILED
+    Expecting code to raise a throwable.
+BUILD FAILED in 56s
+Corregido: RC=0

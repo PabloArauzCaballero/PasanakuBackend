@@ -59,6 +59,15 @@ class AlarmasOperativasWebTest {
     private bo.aportaya.notificaciones.aplicacion.DarDeAltaProveedorDeMensajeria altaDeProveedor;
 
     @MockitoBean
+    private bo.aportaya.notificaciones.aplicacion.ConsultarOperacionDeProveedores operacionDeProveedores;
+
+    @MockitoBean
+    private bo.aportaya.notificaciones.aplicacion.GobernarProveedores gobernarProveedores;
+
+    @MockitoBean
+    private bo.aportaya.notificaciones.aplicacion.VigilarAlarmas vigilarAlarmas;
+
+    @MockitoBean
     private bo.aportaya.notificaciones.aplicacion.GestionarCanalPush gestionarCanalPush;
 
     @MockitoBean
@@ -155,5 +164,18 @@ class AlarmasOperativasWebTest {
         emitir(null, alarma("OPERACION_BRECHA_DE_CAJA", "{}")).andExpect(status().isUnauthorized());
 
         verifyNoInteractions(avisos);
+    }
+
+    @Test
+    @DisplayName("condición 173: la señal de vida la deja solo la cuenta de las alarmas")
+    void soloLasAlarmasDejanSenal() throws Exception {
+        String ruta = "/notificaciones/alarmas/senal";
+        mvc.perform(post(ruta)).andExpect(status().isUnauthorized());
+        mvc.perform(post(ruta).with(Sesiones.como("ADMIN_PLATAFORMA"))).andExpect(status().isForbidden());
+        mvc.perform(post(ruta).with(Sesiones.como("SOPORTE"))).andExpect(status().isForbidden());
+        verifyNoInteractions(vigilarAlarmas);
+
+        mvc.perform(post(ruta).with(Sesiones.como("ALARMA_EMITIR"))).andExpect(status().isNoContent());
+        verify(vigilarAlarmas).recibirSenal(any());
     }
 }

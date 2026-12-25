@@ -386,6 +386,15 @@ CREATE TRIGGER tg_beneficiario_sustituido_inmutable
   BEFORE UPDATE ON beneficiario_final
   FOR EACH ROW EXECUTE FUNCTION fn_aud_beneficiario_sustituido_inmutable();
 
+-- R-AUD-17 · un solo incidente sin resolver por hecho detectado
+CREATE UNIQUE INDEX IF NOT EXISTS uq_incidente_operativo_origen_abierto
+  ON incidente_operativo (origen_evento, origen_id)
+  WHERE origen_evento IS NOT NULL AND estado <> 'RESUELTO';
+
+ALTER TABLE incidente_operativo DROP CONSTRAINT IF EXISTS ck_incidente_operativo_origen_completo;
+ALTER TABLE incidente_operativo ADD CONSTRAINT ck_incidente_operativo_origen_completo
+  CHECK ((origen_evento IS NULL) = (origen_id IS NULL));
+
 
 -- ---------------------------------------------------------------------
 -- R-BIL — Billetera, saldo y custodia
@@ -3658,6 +3667,47 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_aviso_interno_clave
   ON aviso_interno (clave_idempotencia)
   WHERE clave_idempotencia IS NOT NULL;
 
+-- R-NOT-05 · cuatro ojos sobre los proveedores de mensajería: quien propone no resuelve; resolver deja quién y cuándo.
+ALTER TABLE cambio_proveedor DROP CONSTRAINT IF EXISTS ck_cambio_proveedor_cuatro_ojos;
+ALTER TABLE cambio_proveedor DROP CONSTRAINT IF EXISTS ck_cambio_proveedor_resolucion;
+ALTER TABLE cambio_proveedor DROP CONSTRAINT IF EXISTS ck_cambio_proveedor_rechazo_motivado;
+ALTER TABLE cambio_proveedor DROP CONSTRAINT IF EXISTS ck_cambio_proveedor_prioridad;
+ALTER TABLE cambio_proveedor
+  ADD CONSTRAINT ck_cambio_proveedor_cuatro_ojos CHECK (revisado_por IS NULL OR revisado_por <> propuesto_por),
+  ADD CONSTRAINT ck_cambio_proveedor_resolucion CHECK (
+        (estado = 'PENDIENTE' AND revisado_por IS NULL AND revisado_en IS NULL)
+     OR (estado <> 'PENDIENTE' AND revisado_por IS NOT NULL AND revisado_en IS NOT NULL)),
+  ADD CONSTRAINT ck_cambio_proveedor_rechazo_motivado CHECK (estado <> 'RECHAZADO' OR motivo_rechazo IS NOT NULL),
+  ADD CONSTRAINT ck_cambio_proveedor_prioridad CHECK (
+        (accion = 'PRIORIDAD' AND prioridad_nueva BETWEEN 1 AND 100 AND prioridad_anterior IS NOT NULL)
+     OR (accion <> 'PRIORIDAD' AND prioridad_nueva IS NULL));
+CREATE UNIQUE INDEX IF NOT EXISTS uq_cambio_proveedor_pendiente
+  ON cambio_proveedor (proveedor_id)
+  WHERE estado = 'PENDIENTE';
+-- El registro es la prueba de quién pidió qué: nace pendiente, de él solo se escribe la resolución, una vez, y no se borra.
+-- Sin esto, cambiar propuesto_por esquivaría el CHECK de cuatro ojos.
+CREATE OR REPLACE FUNCTION fn_not_sellar_cambio_proveedor() RETURNS trigger AS $$
+BEGIN
+  IF TG_OP = 'DELETE' THEN
+    RAISE EXCEPTION 'R-NOT-05: un cambio de proveedor no se borra';
+  ELSIF TG_OP = 'INSERT' THEN
+    IF NEW.estado <> 'PENDIENTE' THEN
+      RAISE EXCEPTION 'R-NOT-05: un cambio de proveedor nace PENDIENTE';
+    END IF;
+  ELSIF OLD.estado <> 'PENDIENTE' THEN
+    RAISE EXCEPTION 'R-NOT-05: un cambio de proveedor resuelto esta sellado';
+  ELSIF to_jsonb(NEW) - ARRAY['estado', 'revisado_por', 'revisado_en', 'motivo_rechazo']
+        IS DISTINCT FROM to_jsonb(OLD) - ARRAY['estado', 'revisado_por', 'revisado_en', 'motivo_rechazo'] THEN
+    RAISE EXCEPTION 'R-NOT-05: de un cambio de proveedor solo se escribe su resolucion';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+DROP TRIGGER IF EXISTS tg_cambio_proveedor_sellado ON notificaciones.cambio_proveedor;
+DROP TRIGGER IF EXISTS tg_cambio_proveedor_sellado ON notificaciones.cambio_proveedor;
+CREATE TRIGGER tg_cambio_proveedor_sellado
+  BEFORE INSERT OR UPDATE OR DELETE ON notificaciones.cambio_proveedor
+  FOR EACH ROW EXECUTE FUNCTION fn_not_sellar_cambio_proveedor();
+
 -- R-NOT-02 · tope diario configurable, denegando por omisión
 CREATE OR REPLACE FUNCTION fn_not_puede_enviar(
     p_destinatario UUID, p_es_obligatorio BOOLEAN) RETURNS VOID AS $$
@@ -4079,6 +4129,22 @@ DROP TRIGGER IF EXISTS tg_restriccion_exige_firmeza ON lista_restriccion_interna
 CREATE TRIGGER tg_restriccion_exige_firmeza
   AFTER INSERT ON lista_restriccion_interna
   FOR EACH ROW EXECUTE FUNCTION fn_gar_restriccion_exige_firmeza();
+
+-- R-GAR-20 · la devolución que el fondo no pudo descontar porque ya había gastado esa plata. La escribe el sistema; la leen
+-- el sistema y los roles privilegiados (Tesorería decide quién cubre la diferencia). Append-only: ver scripts/modelo.py.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_devolucion_sin_saldo_hecho
+  ON devolucion_sin_saldo (camino, transaccion_devolucion_id);
+ALTER TABLE devolucion_sin_saldo DROP CONSTRAINT IF EXISTS ck_devolucion_sin_saldo_falta;
+ALTER TABLE devolucion_sin_saldo
+  ADD CONSTRAINT ck_devolucion_sin_saldo_falta CHECK (monto > 0 AND saldo_del_fondo < monto);
+ALTER TABLE devolucion_sin_saldo ENABLE ROW LEVEL SECURITY;
+ALTER TABLE devolucion_sin_saldo FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS pol_devolucion_sin_saldo_lectura ON devolucion_sin_saldo;
+CREATE POLICY pol_devolucion_sin_saldo_lectura ON devolucion_sin_saldo
+  FOR SELECT TO rol_aplicacion USING (fn_seg_es_sistema() OR fn_seg_rol_privilegiado());
+DROP POLICY IF EXISTS pol_devolucion_sin_saldo_alta ON devolucion_sin_saldo;
+CREATE POLICY pol_devolucion_sin_saldo_alta ON devolucion_sin_saldo
+  FOR INSERT TO rol_aplicacion WITH CHECK (fn_seg_es_sistema());
 
 -- R-GAR-16 · el descargo y su expediente (REV1-R3-03, regla 91.4). Las tres tablas hijas del expediente no tenían RLS:
 -- con svc_garantia y el contexto del imputado se podía `UPDATE descargo_participante SET estado = 'ACEPTADO'` (se
@@ -4811,6 +4877,25 @@ ALTER TABLE linea_plantilla_asiento
 -- procesos insertando el movimiento de la MISMA cuenta, los dos dentro de este
 -- `FOR UPDATE`. Con `FOR NO KEY UPDATE` el `UPDATE` no tiene que subir de nivel, se
 -- bloquea una sola vez, y la segunda transacción simplemente espera su turno.
+--
+-- Cada movimiento suma lo suyo (R-CTB-22) en vez de volver a sumar la cuenta entera: con un millón de líneas eran 400 ms
+-- por asiento, con la cuenta bloqueada, y ahora menos de 2. Lo que se pierde es que un saldo mal puesto se corregía solo en
+-- el movimiento siguiente; por eso nadie más lo escribe, y todos los días se lo compara con el mayor.
+CREATE OR REPLACE FUNCTION fn_ctb_saldos_distintos()
+RETURNS TABLE (cuenta_id UUID, guardado NUMERIC, segun_el_mayor NUMERIC) AS $$
+  -- Una sola sentencia, una sola foto: un asiento en curso no se ve ni en el saldo ni en sus líneas.
+  SELECT c.id, c.saldo, CASE WHEN c.naturaleza = 'DEUDORA' THEN COALESCE(m.neto, 0) ELSE -COALESCE(m.neto, 0) END
+    FROM cuenta_contable c
+    LEFT JOIN (SELECT x.cuenta_id, SUM(x.debe - x.haber) AS neto FROM movimiento_contable x GROUP BY x.cuenta_id) m
+      ON m.cuenta_id = c.id
+   WHERE c.saldo <> CASE WHEN c.naturaleza = 'DEUDORA' THEN COALESCE(m.neto, 0) ELSE -COALESCE(m.neto, 0) END
+$$ LANGUAGE sql STABLE;
+
+-- Dice saldos: solo la corre el servicio que lleva el libro, para su control diario.
+REVOKE ALL ON FUNCTION fn_ctb_saldos_distintos() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ctb_saldos_distintos() TO svc_nucleo_financiero;
+
+-- La reparación, cuenta por cuenta y con el dueño de la base. La usa el ensayo de restauración; ningún servicio puede.
 CREATE OR REPLACE FUNCTION fn_ctb_recalcular_saldo(p_cuenta UUID) RETURNS VOID AS $$
 DECLARE v_saldo NUMERIC(16,2); v_naturaleza TEXT;
 BEGIN
@@ -4825,10 +4910,30 @@ BEGIN
 
   UPDATE cuenta_contable SET saldo = v_saldo WHERE id = p_cuenta;
 END $$ LANGUAGE plpgsql;
+REVOKE ALL ON FUNCTION fn_ctb_recalcular_saldo(UUID) FROM PUBLIC;
 
+-- Antes de encender la suma por movimiento, una sola vez: con el mayor quieto, todo saldo tiene que ser el del mayor. Si uno
+-- no lo es, el esquema no se aplica: la suma arrastraría esa diferencia para siempre. Contabilidad mira por qué
+-- (SELECT * FROM fn_ctb_saldos_distintos()) y recién entonces se recalcula esa cuenta.
+DO $$
+DECLARE v_distintos BIGINT;
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_proc WHERE proname = 'fn_ctb_sincronizar_saldo' AND prosrc LIKE '%fn_ctb_recalcular_saldo%') THEN
+    LOCK TABLE movimiento_contable IN SHARE ROW EXCLUSIVE MODE;
+    SELECT count(*) INTO v_distintos FROM fn_ctb_saldos_distintos();
+    IF v_distintos > 0 THEN
+      RAISE EXCEPTION 'R-CTB-22: % cuenta(s) contable(s) con un saldo distinto del mayor; se revisan antes de aplicar', v_distintos;
+    END IF;
+  END IF;
+END $$;
+
+-- El UPDATE bloquea la fila y suma sobre lo último confirmado: dos asientos a la vez no se pisan. El orden entre cuentas lo
+-- pone CU-24, que las bloquea todas por id antes de escribir.
 CREATE OR REPLACE FUNCTION fn_ctb_sincronizar_saldo() RETURNS trigger AS $$
 BEGIN
-  PERFORM fn_ctb_recalcular_saldo(NEW.cuenta_id);
+  UPDATE cuenta_contable
+     SET saldo = saldo + CASE WHEN naturaleza = 'DEUDORA' THEN NEW.debe - NEW.haber ELSE NEW.haber - NEW.debe END
+   WHERE id = NEW.cuenta_id;
   RETURN NULL;
 END $$ LANGUAGE plpgsql;
 
@@ -4836,6 +4941,82 @@ DROP TRIGGER IF EXISTS tg_movimiento_contable_sincroniza_saldo ON movimiento_con
 CREATE TRIGGER tg_movimiento_contable_sincroniza_saldo
   AFTER INSERT ON movimiento_contable
   FOR EACH ROW EXECUTE FUNCTION fn_ctb_sincronizar_saldo();
+
+-- Un mes no se cierra con un saldo distinto del mayor. Se mira en el momento, no la constancia de la noche anterior.
+CREATE OR REPLACE FUNCTION fn_ctb_cierre_con_saldos_del_mayor() RETURNS trigger AS $$
+DECLARE v_distintos BIGINT;
+BEGIN
+  SELECT count(*) INTO v_distintos FROM fn_ctb_saldos_distintos();
+  IF v_distintos > 0 THEN
+    RAISE EXCEPTION 'R-CTB-22: % cuenta(s) contable(s) con un saldo distinto del mayor; se revisan antes de cerrar', v_distintos;
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_periodo_cierre_saldos_del_mayor ON periodo_contable;
+CREATE TRIGGER tg_periodo_cierre_saldos_del_mayor
+  BEFORE UPDATE OF estado ON periodo_contable
+  FOR EACH ROW WHEN (NEW.estado = 'CERRADO' AND OLD.estado <> 'CERRADO')
+  EXECUTE FUNCTION fn_ctb_cierre_con_saldos_del_mayor();
+
+-- Lo que lee la alarma: cuántas cuentas difieren y cuándo corrió el control por última vez. Sin filas, nunca corrió. No dice
+-- qué cuentas ni cuánto.
+CREATE OR REPLACE FUNCTION fn_ops_control_de_saldos_contables()
+RETURNS TABLE (cuantos INTEGER, ultima_corrida TIMESTAMPTZ) AS $$
+  SELECT c.cuentas_distintas, c.corrido_en
+    FROM nucleo_financiero.control_saldo_contable c ORDER BY c.corrido_en DESC, c.id DESC LIMIT 1
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+REVOKE ALL ON FUNCTION fn_ops_control_de_saldos_contables() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ops_control_de_saldos_contables() TO rol_alarmas;
+
+-- ¿Lo que hay en custodia es lo que tiene que haber? Lo lee la alarma cada minuto: sale del saldo guardado de cada cuenta
+-- (R-CTB-22), no de recorrer el mayor. Dice en cuántas monedas falta o sobra sin explicación, nunca cuánto.
+-- Tiene que haber lo AJENO (personas, grupos, fondo de garantía, sin identificar y negocios) más lo RETENIDO: comisiones e
+-- impuestos ya cobrados, que siguen en custodia. Sin lo retenido, una comisión acumulada taparía un faltante del mismo tamaño.
+-- Lo que todavía no entró no se espera: las comisiones devengadas sin cobrar (1.2.01) se restan de lo retenido, y lo que el moroso
+-- le debe al fondo de garantía (1.2.02) se resta SOLO del fondo. Garantía la anota contra 2.1.03 en cada recargo y en cada cobertura,
+-- así que explica plata que le falta al fondo y a nadie más. Cualquier otra cuenta queda sin explicar, a propósito.
+-- Cada cuenta ajena cuenta como mínimo cero: un fondo de garantía sobregirado no paga lo que se les debe a las personas, y restarlo
+-- taparía un faltante. Lo retenido tampoco baja de cero. Es por cuenta, y cada cuenta es de una moneda (R-CTB-10). La custodia no lleva mínimo: en negativo, falta más.
+-- `en_negativo` dice cuántas quedaron así y `cuentas_en_negativo` cuáles; por cuánto se ve en el tablero de Tesorería.
+-- Provisorio hasta Contabilidad. Cuando exista el traspaso de lo retenido a la empresa, su cuenta de destino se resta acá: el
+-- ingreso no baja con el traspaso, y mientras no se la sume la alarma lo va a decir.
+-- Las columnas `en_camino` suman 1.1.02, lo cobrado que todavía no llegó a la custodia. La alarma mira esas: ningún asiento pasa
+-- hoy 1.1.02 a 1.1.01, así que sin sumarlo faltaría siempre lo que pagó un moroso.
+DROP FUNCTION IF EXISTS fn_ops_diferencia_de_custodia();
+CREATE FUNCTION fn_ops_diferencia_de_custodia()
+RETURNS TABLE (faltan INTEGER, sobran INTEGER, faltan_con_en_camino INTEGER, sobran_con_en_camino INTEGER,
+               en_negativo INTEGER, cuentas_en_negativo TEXT, calculada_en TIMESTAMPTZ) AS $$
+  WITH ajena AS (
+    SELECT c.codigo, c.moneda, c.saldo FROM nucleo_financiero.cuenta_contable c
+     WHERE c.codigo IN ('2.1.01', '2.1.02', '2.1.04', '2.3.02')
+    UNION ALL
+    SELECT '2.1.03', c.moneda, SUM(CASE c.codigo WHEN '2.1.03' THEN c.saldo ELSE -c.saldo END)
+      FROM nucleo_financiero.cuenta_contable c
+     WHERE c.codigo IN ('2.1.03', '1.2.02')
+     GROUP BY c.moneda
+  ), por_moneda AS (
+    SELECT COALESCE(SUM(c.saldo) FILTER (WHERE c.codigo = '1.1.01'), 0) AS custodia,
+           COALESCE(SUM(c.saldo) FILTER (WHERE c.codigo = '1.1.02'), 0) AS en_camino,
+           COALESCE((SELECT SUM(GREATEST(a.saldo, 0)) FROM ajena a WHERE a.moneda = c.moneda), 0)
+             + GREATEST(COALESCE(SUM(CASE c.codigo WHEN '1.2.01' THEN -c.saldo ELSE c.saldo END) FILTER (
+                 WHERE c.codigo IN ('4.1.01', '4.1.02', '2.2.01', '2.2.02', '1.2.01')), 0), 0) AS esperada
+      FROM nucleo_financiero.cuenta_contable c
+     WHERE c.codigo IN ('1.1.01', '1.1.02', '2.1.01', '2.1.02', '2.1.03', '2.1.04', '2.3.02',
+                        '4.1.01', '4.1.02', '2.2.01', '2.2.02', '1.2.01', '1.2.02')
+     GROUP BY c.moneda
+  )
+  SELECT (count(*) FILTER (WHERE custodia < esperada))::integer,
+         (count(*) FILTER (WHERE custodia > esperada))::integer,
+         (count(*) FILTER (WHERE custodia + en_camino < esperada))::integer,
+         (count(*) FILTER (WHERE custodia + en_camino > esperada))::integer,
+         (SELECT count(*) FROM ajena WHERE saldo < 0)::integer,
+         (SELECT string_agg(codigo || ' ' || moneda, ', ' ORDER BY codigo, moneda) FROM ajena WHERE saldo < 0),
+         clock_timestamp()
+    FROM por_moneda
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+REVOKE ALL ON FUNCTION fn_ops_diferencia_de_custodia() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ops_diferencia_de_custodia() TO rol_alarmas;
 
 -- R-CTB-10 · el movimiento y su cuenta hablan la misma moneda
 --
@@ -4929,6 +5110,172 @@ CREATE TRIGGER tg_periodo_contable_cierre
 CREATE UNIQUE INDEX IF NOT EXISTS uq_cuenta_por_cobrar_factura_publicidad
   ON cuenta_por_cobrar (origen_id)
   WHERE origen_tipo = 'FACTURA_PUBLICIDAD';
+
+-- ALR-11 · plata que un servicio ya movio o cobro y nucleo-financiero todavia no aplico o no asento. La marca de consumo es la
+-- prueba: se escribe en la misma transaccion que el asiento (ConsumoDeAsientos y sus hermanos). Se mira cada par evento y
+-- consumidor: la devolucion del fondo tiene dos (el asiento y la billetera de cada persona) y puede fallar uno solo. Un evento sin
+-- partidas (devengo exonerado) no pide nada, y del consumo de socios cuentan solo las transacciones donde interviene un socio. Los
+-- pares los compara con los oyentes de nucleo AlarmasDeDineroContratoTest.
+CREATE OR REPLACE FUNCTION fn_ops_pedidos_de_dinero_sin_aplicar(p_minutos INTEGER)
+RETURNS TABLE (tipo TEXT, consumidor TEXT, cuantos BIGINT, desde TIMESTAMPTZ) AS $$
+  WITH pedidos AS (
+    SELECT e.id, e.tipo, e.ocurrido_en, e.estado, 'nucleo-financiero.asientos-de-eventos' AS consumidor
+      FROM entregas.evento_dominio e WHERE e.tipo = 'entregas.desembolso_acreditado' AND jsonb_array_length(COALESCE(e.payload #> '{asiento,partidas}', '[]'::jsonb)) > 0
+    UNION ALL
+    SELECT e.id, e.tipo, e.ocurrido_en, e.estado, 'nucleo-financiero.asientos-de-eventos'
+      FROM tarifas.evento_dominio e WHERE e.tipo = 'tarifas.comision_devengada' AND jsonb_array_length(COALESCE(e.payload #> '{asiento,partidas}', '[]'::jsonb)) > 0
+    UNION ALL
+    SELECT e.id, e.tipo, e.ocurrido_en, e.estado, 'nucleo-financiero.asientos-de-eventos'
+      FROM garantia.evento_dominio e
+     WHERE e.tipo IN ('garantia.fondo_devuelto', 'garantia.cobertura_aplicada', 'garantia.deuda_abonada',
+                      'garantia.recargo_aplicado', 'garantia.recargo_anulado', 'garantia.fondo_cerrado')
+       AND jsonb_array_length(COALESCE(e.payload #> '{asiento,partidas}', '[]'::jsonb)) > 0
+    UNION ALL
+    SELECT e.id, e.tipo, e.ocurrido_en, e.estado, 'nucleo-financiero.comision-devuelta'
+      FROM tarifas.evento_dominio e WHERE e.tipo = 'tarifas.comision_devuelta'
+    UNION ALL
+    SELECT e.id, e.tipo, e.ocurrido_en, e.estado, 'nucleo-financiero.aportes-cobrados'
+      FROM aportes.evento_dominio e WHERE e.tipo = 'aportes.aporte_cobrado'
+    UNION ALL
+    SELECT e.id, e.tipo, e.ocurrido_en, e.estado, 'nucleo-financiero.reembolsos-ejecutados'
+      FROM aportes.evento_dominio e WHERE e.tipo = 'aportes.reembolso_ejecutado'
+    UNION ALL
+    SELECT e.id, e.tipo, e.ocurrido_en, e.estado, 'nucleo-financiero.fondo-devuelto-billeteras'
+      FROM garantia.evento_dominio e WHERE e.tipo = 'garantia.fondo_devuelto'
+    UNION ALL
+    SELECT e.id, e.tipo, e.ocurrido_en, e.estado, 'nucleo-financiero.mayor-de-socios'
+      FROM nucleo_financiero.evento_dominio e
+     WHERE e.tipo IN ('nucleo_financiero.pago_a_aliado_asentado', 'nucleo_financiero.retiro_pagado',
+                      'nucleo_financiero.transaccion_reversada')
+       AND EXISTS (SELECT 1 FROM nucleo_financiero.movimiento_billetera m
+                     JOIN nucleo_financiero.cuenta_billetera b ON b.id = m.cuenta_billetera_id
+                    WHERE b.tipo = 'SOCIO_COMERCIAL'
+                      AND m.transaccion_id = COALESCE(e.payload ->> 'transaccionOriginalId', e.payload ->> 'transaccionId')::uuid)
+  )
+  SELECT p.tipo::text, p.consumidor, count(*), min(p.ocurrido_en)
+    FROM pedidos p
+   WHERE p.ocurrido_en < now() - make_interval(mins => p_minutos)
+     AND NOT EXISTS (SELECT 1 FROM nucleo_financiero.evento_consumido c
+                      WHERE c.id_evento = p.id AND c.consumidor = p.consumidor)
+   GROUP BY p.tipo, p.consumidor
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
+-- ALR-13 · devoluciones que un fondo de garantia no pudo descontar (R-GAR-20) y siguen sin resolver.
+CREATE OR REPLACE FUNCTION fn_ops_devoluciones_sin_resolver(p_horas INTEGER)
+RETURNS TABLE (cuantos BIGINT, desde TIMESTAMPTZ) AS $$
+  SELECT count(*), min(d.detectado_en)
+    FROM garantia.devolucion_sin_saldo d
+   WHERE d.detectado_en < now() - make_interval(hours => p_horas)
+     AND NOT EXISTS (SELECT 1 FROM garantia.movimiento_fondo m
+                      WHERE m.fondo_id = d.fondo_id AND m.tipo = 'AJUSTE_CONTABLE'
+                        AND m.referencia_tipo = d.camino AND m.referencia_id = d.transaccion_devolucion_id)
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
+-- ALR-19 · reversos autorizados que no se pudieron hacer porque la plata ya se habia gastado (AP-CU14-03): quedan sin transaccion de
+-- reverso. No hay todavia una operacion que los cierre: siguen contando hasta que exista (decision de negocio).
+CREATE OR REPLACE FUNCTION fn_ops_restituciones_pendientes(p_horas INTEGER)
+RETURNS TABLE (cuantos BIGINT, desde TIMESTAMPTZ) AS $$
+  SELECT count(*), min(r.ejecutada_en)
+    FROM nucleo_financiero.reverso_transaccion r
+   WHERE r.estado = 'EJECUTADO' AND r.transaccion_reverso_id IS NULL
+     AND r.ejecutada_en < now() - make_interval(hours => p_horas)
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
+-- ALR-05 · correos que salieron en las ultimas 24 horas, por aviso. Solo cuenta: ni a quien ni que decian. Va por funcion porque
+-- `notificacion` tiene politica de fila, y leida directo le llegaria vacia al rol, sin error.
+CREATE OR REPLACE FUNCTION fn_ops_correos_del_dia()
+RETURNS TABLE (aviso TEXT, correos BIGINT) AS $$
+  SELECT coalesce(v.tipo::text, 'SIN_TIPO'), count(*)
+    FROM notificaciones.envio_notificacion e
+    LEFT JOIN notificaciones.notificacion n ON n.id = e.notificacion_id
+    LEFT JOIN notificaciones.evento_notificable v ON v.id = n.evento_id
+   WHERE e.canal = 'CORREO' AND e.enviado_en > now() - interval '24 hours'
+   GROUP BY 1
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
+-- ALR-05 (sigue) · los correos que mando identidad en las ultimas 24 horas, por parte del cupo, y los de alta que pidio cada red,
+-- sin decir cual. Solo cuenta: ni de quien son ni la huella de la red.
+CREATE OR REPLACE FUNCTION fn_ops_correos_de_identidad()
+RETURNS TABLE (parte TEXT, correos BIGINT) AS $$
+  SELECT c.parte::text, count(*)
+    FROM identidad.envio_de_correo c
+   WHERE c.devuelto_en IS NULL AND c.reservado_en > now() - interval '24 hours'
+   GROUP BY c.parte
+  UNION ALL
+  SELECT 'ALTA_DE_UNA_RED', count(*)
+    FROM identidad.envio_de_correo c
+   WHERE c.devuelto_en IS NULL AND c.reservado_en > now() - interval '24 hours' AND c.huella_de_red IS NOT NULL
+   GROUP BY c.huella_de_red
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
+-- ALR-16 · avisos de seguridad obligatorios (a los superusuarios) de las ultimas 24 horas que no salieron. ENVIADA quiere decir
+-- que el proveedor lo acepto, no que llego.
+CREATE OR REPLACE FUNCTION fn_ops_avisos_de_seguridad_sin_salir(p_minutos INTEGER)
+RETURNS TABLE (estado TEXT, cuantos BIGINT, desde TIMESTAMPTZ) AS $$
+  SELECT n.estado::text, count(*), min(n.creada_en)
+    FROM notificaciones.notificacion n
+    JOIN notificaciones.evento_notificable e ON e.id = n.evento_id
+   WHERE e.tipo = 'ACCESO_DE_OPERADOR_CAMBIADO'
+     AND n.creada_en > now() - interval '24 hours'
+     AND (n.estado IN ('SUPRIMIDA', 'FALLIDA')
+          OR (n.estado IN ('CREADA', 'PROGRAMADA', 'EN_COLA') AND n.programada_para < now() - make_interval(mins => p_minutos)))
+   GROUP BY n.estado
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
+-- ALR-18 · compras del marketplace que quedaron a medio pedir: publicidad se cayo entre apartar la plata y anotarlo. No tienen
+-- intentos, asi que la medida de compras trabadas (ALR-09) no las cuenta: aca se cuentan por antiguedad.
+CREATE OR REPLACE FUNCTION fn_ops_compras_a_medio_pedir(p_minutos INTEGER)
+RETURNS TABLE (cuantos BIGINT, desde TIMESTAMPTZ) AS $$
+  SELECT count(*), min(c.creada_en)
+    FROM publicidad.compra_a_aliado c
+   WHERE c.estado = 'PENDIENTE_RETENCION' AND c.creada_en < now() - make_interval(mins => p_minutos)
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
+REVOKE ALL ON FUNCTION fn_ops_pedidos_de_dinero_sin_aplicar(INTEGER) FROM PUBLIC;
+REVOKE ALL ON FUNCTION fn_ops_devoluciones_sin_resolver(INTEGER) FROM PUBLIC;
+REVOKE ALL ON FUNCTION fn_ops_correos_del_dia() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ops_correos_del_dia() TO rol_alarmas;
+REVOKE ALL ON FUNCTION fn_ops_correos_de_identidad() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ops_correos_de_identidad() TO rol_alarmas;
+REVOKE ALL ON FUNCTION fn_ops_avisos_de_seguridad_sin_salir(INTEGER) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ops_avisos_de_seguridad_sin_salir(INTEGER) TO rol_alarmas;
+REVOKE ALL ON FUNCTION fn_ops_compras_a_medio_pedir(INTEGER) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ops_compras_a_medio_pedir(INTEGER) TO rol_alarmas;
+GRANT EXECUTE ON FUNCTION fn_ops_pedidos_de_dinero_sin_aplicar(INTEGER) TO rol_alarmas;
+GRANT EXECUTE ON FUNCTION fn_ops_devoluciones_sin_resolver(INTEGER) TO rol_alarmas;
+-- ALR-21, 22 y 23 · incidentes que abrio el sistema (R-AUD-17) y nadie resolvio todavia, por el hecho que los abrio.
+CREATE OR REPLACE FUNCTION fn_ops_incidentes_detectados()
+RETURNS TABLE (origen TEXT, cuantos BIGINT, desde TIMESTAMPTZ) AS $$
+  SELECT i.origen_evento::text, count(*), min(i.detectado_en)
+    FROM auditoria.incidente_operativo i
+   WHERE i.origen_evento IS NOT NULL AND i.estado <> 'RESUELTO'
+   GROUP BY i.origen_evento
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
+-- ALR-25 · 1 si la ultima cotizacion del Banco Central es mas vieja que p_dias, o si nunca se cargo ninguna.
+CREATE OR REPLACE FUNCTION fn_ops_cotizacion_vieja(p_dias INTEGER)
+RETURNS TABLE (cuantos BIGINT, ultima DATE) AS $$
+  SELECT (CASE WHEN max(t.fecha) >= (now() AT TIME ZONE 'America/La_Paz')::date - p_dias THEN 0 ELSE 1 END)::bigint, max(t.fecha)
+    FROM catalogo.tipo_cambio t
+   WHERE t.fuente = 'BCB'
+$$ LANGUAGE sql STABLE SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET row_security = off;
+
+REVOKE ALL ON FUNCTION fn_ops_cotizacion_vieja(INTEGER) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ops_cotizacion_vieja(INTEGER) TO rol_alarmas;
+REVOKE ALL ON FUNCTION fn_ops_incidentes_detectados() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ops_incidentes_detectados() TO rol_alarmas;
+REVOKE ALL ON FUNCTION fn_ops_restituciones_pendientes(INTEGER) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION fn_ops_restituciones_pendientes(INTEGER) TO rol_alarmas;
+
+-- El evaluador pregunta una vez por minuto: sin esto recorreria el outbox entero de cada servicio.
+CREATE INDEX IF NOT EXISTS ix_aportes_evtdom_dinero ON aportes.evento_dominio (ocurrido_en)
+  WHERE tipo IN ('aportes.aporte_cobrado', 'aportes.reembolso_ejecutado');
+CREATE INDEX IF NOT EXISTS ix_tarifas_evtdom_dinero ON tarifas.evento_dominio (ocurrido_en)
+  WHERE tipo IN ('tarifas.comision_devengada', 'tarifas.comision_devuelta');
+CREATE INDEX IF NOT EXISTS ix_entregas_evtdom_dinero ON entregas.evento_dominio (ocurrido_en)
+  WHERE tipo = 'entregas.desembolso_acreditado';
+CREATE INDEX IF NOT EXISTS ix_nucleo_evtdom_dinero_socios ON nucleo_financiero.evento_dominio (ocurrido_en)
+  WHERE tipo IN ('nucleo_financiero.pago_a_aliado_asentado', 'nucleo_financiero.retiro_pagado', 'nucleo_financiero.transaccion_reversada');
 
 
 -- ---------------------------------------------------------------------

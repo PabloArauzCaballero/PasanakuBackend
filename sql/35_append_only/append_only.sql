@@ -98,6 +98,11 @@ CREATE TRIGGER tg_constancia_aviso_expediente_append_only
   BEFORE UPDATE OR DELETE ON garantia.constancia_aviso_expediente
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_control_saldo_contable_append_only ON nucleo_financiero.control_saldo_contable;
+CREATE TRIGGER tg_control_saldo_contable_append_only
+  BEFORE UPDATE OR DELETE ON nucleo_financiero.control_saldo_contable
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_conversion_anuncio_append_only ON publicidad.conversion_anuncio;
 CREATE TRIGGER tg_conversion_anuncio_append_only
   BEFORE UPDATE OR DELETE ON publicidad.conversion_anuncio
@@ -131,6 +136,11 @@ CREATE TRIGGER tg_devengo_comision_append_only
 DROP TRIGGER IF EXISTS tg_devengo_dpf_append_only ON inversiones.devengo_dpf;
 CREATE TRIGGER tg_devengo_dpf_append_only
   BEFORE UPDATE OR DELETE ON inversiones.devengo_dpf
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
+DROP TRIGGER IF EXISTS tg_devolucion_sin_saldo_append_only ON garantia.devolucion_sin_saldo;
+CREATE TRIGGER tg_devolucion_sin_saldo_append_only
+  BEFORE UPDATE OR DELETE ON garantia.devolucion_sin_saldo
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
 DROP TRIGGER IF EXISTS tg_discrepancia_proveedor_append_only ON nucleo_financiero.discrepancia_proveedor;
@@ -186,6 +196,11 @@ CREATE TRIGGER tg_evidencia_step_up_consumida_append_only
 DROP TRIGGER IF EXISTS tg_evidencia_step_up_entrega_append_only ON entregas.evidencia_step_up_entrega;
 CREATE TRIGGER tg_evidencia_step_up_entrega_append_only
   BEFORE UPDATE OR DELETE ON entregas.evidencia_step_up_entrega
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
+DROP TRIGGER IF EXISTS tg_evidencia_step_up_mensajeria_append_only ON notificaciones.evidencia_step_up_mensajeria;
+CREATE TRIGGER tg_evidencia_step_up_mensajeria_append_only
+  BEFORE UPDATE OR DELETE ON notificaciones.evidencia_step_up_mensajeria
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
 DROP TRIGGER IF EXISTS tg_factura_proveedor_append_only ON erp.factura_proveedor;
