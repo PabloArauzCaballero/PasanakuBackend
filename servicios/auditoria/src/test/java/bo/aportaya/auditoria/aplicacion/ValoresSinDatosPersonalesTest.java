@@ -28,13 +28,17 @@ class ValoresSinDatosPersonalesTest {
                 "{\"montoCuenta\":\"71234567\"}",
                 "{\"montoCuenta\":71234567}",
                 "{\"documentoId\":1234567}",
+                "{\"montoDocumento\":1234567}",
+                "{\"tel\":71234567}",
+                "{\"telefono\":{\"antes\":71234567,\"despues\":\"71234567\"}}",
+                "{\"fechaNacimiento\":\"1990-03-04\",\"nombres\":\"Ana\"}",
                 "{\"numero\":1234567.0}",
                 "[1234567, [\"71234567\"]]",
                 "1234567"
             })
     @DisplayName("rechaza dejar pasar un documento, telefono o cuenta, venga como numero, texto, lista u objeto")
     void tapa(String json) throws Exception {
-        assertThat(limpio(json)).contains("•••").doesNotContain("234567", "2345678", "345");
+        assertThat(limpio(json)).contains("•••").doesNotContain("234567", "2345678", "345", "1990", "Ana");
     }
 
     @ParameterizedTest

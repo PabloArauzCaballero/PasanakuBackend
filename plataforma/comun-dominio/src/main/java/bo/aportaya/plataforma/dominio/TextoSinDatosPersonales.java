@@ -15,13 +15,13 @@ public final class TextoSinDatosPersonales {
 
     public static final String TAPADO = "•••";
 
-    private static final Pattern PIEZAS =
-            Pattern.compile("(?<correo>[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\\.[A-Za-z0-9-]+)+)"
+    private static final Pattern PIEZAS = Pattern.compile(
+            "(?<correo>[\\p{L}\\p{M}\\p{N}._%+-]++@[\\p{L}\\p{M}\\p{N}-]++(?:\\.[\\p{L}\\p{M}\\p{N}-]++)++)"
                     + "|(?<id>[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}\\b|\\b[0-9a-f]{40,}\\b)"
                     + "|(?<fecha>\\b(?:19|20)\\d{2}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\\d|3[01])"
                     + "(?:T[0-9:.]+(?:Z|[+-]\\d{2}:?\\d{2})?)?(?![0-9/.-]?\\d))"
-                    + "|(?<importe>\\b(?:\\d{1,3}(?:\\.\\d{3})+,\\d{2}|\\d{1,3}(?:,\\d{3})+\\.\\d{2}|\\d+[.,]\\d{2})(?![ ./,-]?\\d))"
-                    + "|(?<numero>\\+?\\d(?:[ ./,-]?\\d){4,}(?:-?[0-9A-Z]{1,2}\\b)?)");
+                    + "|(?<importe>\\b(?:\\d{1,3}(?:\\.\\d{3})+,\\d{2}|\\d{1,3}(?:,\\d{3})+\\.\\d{2}|\\d+[.,]\\d{2})(?![\\s\\u00A0\\u202F./,-]{0,2}\\d))"
+                    + "|(?<numero>\\+?\\d(?:[\\s\\u00A0\\u202F./,-]{0,2}+\\d){4,}+(?:-?[0-9A-Z]{1,2}\\b)?)");
 
     private TextoSinDatosPersonales() {}
 

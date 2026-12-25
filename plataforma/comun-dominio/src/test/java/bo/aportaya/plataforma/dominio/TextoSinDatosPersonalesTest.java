@@ -19,6 +19,13 @@ class TextoSinDatosPersonalesTest {
                 "CI:1234567-1A vencido|CI:••• vencido",
                 "carnet 1.234.567|carnet •••",
                 "cuenta 1000-2345 6789 del banco|cuenta ••• del banco",
+                "llamar al 7123.4567|llamar al •••",
+                "llamar al 712.34.567|llamar al •••",
+                "llamar al 7123/4567|llamar al •••",
+                "llamar al 7123  4567|llamar al •••",
+                "llamar al 7123\u00A04567|llamar al •••",
+                "cuenta 4021.5678.9012|cuenta •••",
+                "a josé.peña@correo.example.test|a •••",
                 "llamar al 7123-45-67|llamar al •••",
                 "llamar al 71.23.45.67|llamar al •••",
                 "llamar al 712/345/67|llamar al •••",
@@ -56,5 +63,14 @@ class TextoSinDatosPersonalesTest {
         assertThat(TextoSinDatosPersonales.de("")).isEmpty();
         String una = TextoSinDatosPersonales.de("CI 1234567");
         assertThat(TextoSinDatosPersonales.de(una)).isEqualTo(una);
+    }
+
+    @Test
+    @DisplayName("limite: un texto larguisimo no desborda la pila")
+    void larguisimo() {
+        assertThat(TextoSinDatosPersonales.de("1 ".repeat(50_000)))
+                .startsWith("•••")
+                .doesNotContain("1");
+        assertThat(TextoSinDatosPersonales.de("a@" + "b.".repeat(50_000) + "c")).isEqualTo("•••");
     }
 }

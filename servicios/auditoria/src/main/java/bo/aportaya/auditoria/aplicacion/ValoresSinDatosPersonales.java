@@ -23,6 +23,12 @@ public final class ValoresSinDatosPersonales {
             "documento",
             "carnet",
             "identificacion",
+            "nacimiento",
+            "apellido",
+            "nombres",
+            "nombrecompleto",
+            "direccion",
+            "domicilio",
             "numerocuenta",
             "cuentabancaria",
             "clave",
@@ -30,7 +36,7 @@ public final class ValoresSinDatosPersonales {
             "token",
             "secreto");
 
-    private static final Set<String> EXACTOS = Set.of("nit", "ci", "dni", "cuenta", "cuentas");
+    private static final Set<String> EXACTOS = Set.of("nit", "ci", "dni", "tel", "cuenta", "cuentas");
 
     private ValoresSinDatosPersonales() {}
 
