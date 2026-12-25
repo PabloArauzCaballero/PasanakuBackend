@@ -16,7 +16,7 @@
 7. **Permiso:** área por cargo, comprobada en el servidor al leer el indicador. Compartir un tablero no da permiso: quien no puede ver un indicador recibe «sin permiso» en esa tarjeta.
 8. **Gráficos:** componentes propios en `packages/ui` sobre SVG (línea, barras, cifra, tabla), sin librería nueva. Cada uno con su tabla equivalente.
 
-9. **Privacidad:** el mínimo cuenta personas distintas y el ocultamiento se decide una vez, al guardar. Detalle en el ADR-098.
+9. **Privacidad:** el mínimo cuenta personas distintas y las áreas ven una sola publicación por mes, que no cambia. Detalle en el ADR-098.
 
 ## Alcance
 - IN: `auditoria` (CU-98 y lo nuevo), los calculadores de cada servicio, `comun-mensajeria` y `comun-dominio` en lo de indicadores, `rutas/tablero`, componentes de gráfico, semillas 19 y 23.
@@ -71,11 +71,12 @@
 | H1.S2.M4 | Motivo de sin dato (`-h6`) | La API dice el motivo y nunca 0 | pacto `indicador-sin-valor` en los dos lados y `visual` del tablero | HECHO |
 | H1.S2.M5 | Corrección de un valor ya guardado | Quedan las dos filas y se lee la última | `:servicios:auditoria:integrationTest --tests '*CURegistroDeIndicadores*'` | HECHO |
 | H1.S2.M6 | Valor en curso, solo cantidades no sensibles | Un importe en curso no se publica | prueba de integración | TODO |
-| H1.S2.M8 | Ocultamiento decidido al guardar, contando personas, con la regla día contra mes | Restando lo visible no se obtiene un valor oculto (`-h7`) | `:servicios:auditoria:integrationTest --tests '*CUOcultamiento*'` → `evidencia/h7-ocultamiento.txt` | HECHO |
+| H1.S2.M8 | Las áreas ven una publicación por mes, congelada (cambio de regla pedido tras los hallazgos de R5) | Un atacante con todo lo visible no llega a menos de cinco personas (`-h7`) | `:servicios:auditoria:integrationTest --tests '*CUAtaque*' --tests '*CUOcultamiento*'` → `evidencia/h7-ocultamiento.txt` | HECHO |
 | H1.S2.M12 | Un importe con todas sus operaciones reversadas deja de publicarse (P1 de R6, `-h6`) | El tablero dice «sin datos» y «corregido», y la fila queda | `:servicios:auditoria:integrationTest --tests '*CUIndicadoresRetirados*'` | HECHO |
 | H1.S2.M13 | `grupos` manda el usuario de cada cupo en el evento de período abierto, como campo opcional, y `aportes` lo guarda | La persona se cuenta aunque nunca haya emitido una orden, y un evento sin el campo se sigue leyendo | pacto en los dos lados y `:servicios:aportes:integrationTest --tests '*CUIndicadoresDeMora*'` | TODO |
 | H1.S2.M9 | Retención corregida con versión nueva (C7) y fórmula de comisiones (C8) | Lo ya publicado no cambia y dice desde cuándo rige | pruebas de `grupos` y `nucleo-financiero` | TODO |
 | H1.S2.M10 | El reporte no muestra la variación guardada (P2 de R6, `-h5`) | La columna ya no sale | `:servicios:auditoria:integrationTest --tests '*CU58Semillas*'` | HECHO |
+| H1.S2.M14 | Un reverso resta en el mes en que ocurre, en seis importes con versión 2 (`-h7`) | El mes de la operación no cambia | `*CUReversoEnSuFecha*`, `*CUReversosDeGarantia*`, `*CUIndicadoresDeMora*` → `evidencia/h7-ocultamiento.txt` | HECHO |
 | H1.S2.M7 | Mismo mensaje dos veces y consumidor caído | Un solo valor, y lo enviado con el servicio apagado llega al volver | `:servicios:auditoria:integrationTest --tests '*CUIndicadoresPorKafka*'` | HECHO |
 | H1.S2.M11 | Las personas activas de un día no se recalculan después (P2 de R6, `-h6`) | Dos noches después sale «sin historia» y no un número mayor | `:servicios:identidad:integrationTest --tests '*CUIndicadoresDeIdentidad*'` | HECHO |
 
@@ -83,7 +84,7 @@
 **CA:** el tablero coincide con el mayor. **DoD:** cuadre pegado y capturas. **Estado:** TODO
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H1.S3.M1 | Indicadores de Finanzas desde el mayor, por moneda | Cada total coincide con la consulta directa | `:servicios:nucleo-financiero:test --tests '*Indicadores*'` | TODO |
+| H1.S3.M1 | Indicadores de Finanzas desde el mayor, por moneda | Cada total coincide con la consulta directa | `:servicios:nucleo-financiero:test --tests '*Indicadores*'` | A MEDIAS |
 | H1.S3.M2 | Gráficos accesibles en `packages/ui` | Tabla equivalente, teclado y dos temas | pruebas de accesibilidad | TODO |
 | H1.S3.M3 | Pantalla de Finanzas con evolución y comparación | Los cuatro estados resueltos | prueba y capturas en tres anchos | TODO |
 | H1.S3.M4 | Clic que lleva a la lista, según permiso | Sin permiso no hay enlace ni acceso | prueba de extremo a extremo | TODO |
@@ -123,6 +124,7 @@
 | H3.S1.M9 | CU-58 genera y entrega el archivo, con permiso, rastro y vencimiento | El archivo trae lo mismo que la pantalla y vence | prueba de integración | TODO |
 | H3.S1.M10 | Pieza común de documentos, modelo y CSV, en `comun-documentos` (`-h3`) | Ningún texto se ejecuta, con cuatro separadores | `:plataforma:comun-documentos:check` y LibreOffice real → `evidencia/h3-csv-libreoffice.txt` | HECHO |
 | H3.S1.M11 | La misma pieza en PDF (`-h4`) | Cada página repite el encabezado, los totales van al final, 98 páginas entran en 32 MB y no hay más de dos a la vez | `:plataforma:comun-documentos:check`, páginas miradas → `evidencia/h4-pdf.txt` | HECHO |
+| H3.S1.M13 | Tope de descargas vivas por persona (P2 de R6, rama nueva sobre `-h4`) | La descarga que pasa el tope se rechaza sin afectar a otros | `:plataforma:comun-documentos:test` | TODO |
 | H3.S1.M12 | Una descarga lenta no deja sin PDF a los demás (P1 de R6, `-h4`) | Con dos descargas trabadas, un tercero recibe el suyo; una persona no junta dos | `:plataforma:comun-documentos:test --tests '*TurnosDePdf*'` → `evidencia/h4-pdf.txt` | HECHO |
 
 ## Riesgos y bloqueos previstos

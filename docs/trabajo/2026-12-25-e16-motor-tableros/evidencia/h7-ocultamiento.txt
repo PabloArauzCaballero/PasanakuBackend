@@ -1,29 +1,32 @@
-Rama -h7, commit a931f0bdc (datos sinteticos). Incluye -h6 en 92e907baa
+Rama -h7, commit fc3f12fc8 (datos sinteticos). Incluye -h6 en cbcdcc825
 
-ATAQUES, con SET ROLE svc_auditoria (CUOcultamientoDeIndicadoresTest)
-40 operaciones de 2 personas                                  -> oculto
-importe de un dia, para las areas                             -> oculto; Tesoreria, Contabilidad y Auditoria lo ven
-mes menos sus dias visibles, con un dia de una persona        -> se retiene el mes
-dos dias ocultos con las mismas personas                      -> se retiene hasta que el duenio cuenta 5 distintas
-un dia que no llego                                           -> se retiene el mes; sale cuando llega
-el dia llega despues de publicado su mes                      -> no se muestra
-un mes retenido                                               -> se retiene el anio
-saldo cuyo ultimo dia quedo oculto                            -> se retiene el mes
-importe ya visto y corregido                                  -> las areas no ven el nuevo; el libro si
-importe dentro de la semana en que se recalcula               -> las areas esperan al septimo dia
-serie y variacion                                             -> no traen el dia oculto
-servicio que no cuenta personas                               -> oculto
-borrar un permiso de mostrar                                  -> permission denied
+ATACANTE (CUAtaqueALosTablerosTest), con SET ROLE svc_auditoria y el registro y el tablero reales
+Tres anios inventados (tres semillas): importes de 12 personas, saldos, una tasa y una razon entre importes, con reversos
+meses despues, operaciones que aparecen tarde y meses vacios. Con todo lo visible para un area:
+ninguna operacion, persona ni periodo con menos de cinco se despeja               -> PASS en las tres
+ninguna combinacion de valores habla de cuatro personas o menos (los 495 grupos)  -> PASS en las tres
+control: anio calculado aparte de sus meses                                      -> lo detecta en las tres
+control: el minimo de cada valor por separado, sin publicacion                    -> lo detecta en las tres
+mutacion: contar tambien a quien solo tuvo un reverso                             -> falla en 2 de 3 semillas
 
-REVERSO TOTAL (CUIndicadoresRetiradosTest)
-100,00 publicado y despues SIN_DATOS reconstruible            -> sin valor, "corregido", la fila queda
-en una de dos monedas                                         -> la otra sigue
-calculo atrasado que llega tarde                              -> no pisa al nuevo
+Fugas que encontro en la primera version de esta regla, ya corregidas:
+"personas 0, 2, 5 y 9": sumando un mes con otro que lo reversa casi entero quedaban cuatro personas
+"operacion 257": un mes publicado semanas tarde, comparado con lo que ya se veia
 
-SUITES (test / webTest / integrationTest), 0 fallas, con cobertura y limites de tamano
-auditoria 95/107/145 · nucleo-financiero 161/166/749 · grupos 155/226/412 · aportes 123/153/348
-entregas 85/115/265 · garantia 127/89/210 · inversiones 36/38/158
-backoffice, tableros: 16 archivos, 98 pruebas; tipos y lint. Visual 16 de 16 antes de sumar el texto de "todavia cambia"
+REGLA (CUOcultamientoDeIndicadoresTest, CUOcultamientoDeTotalesTest)
+dia -> SOLO_POR_MES | mes con 4 personas -> POCAS_PERSONAS | dentro de la semana -> TODAVIA_NO
+pasada la semana con pocas y despues 50 -> FUERA_DE_PLAZO | anio con un mes oculto -> FALTAN_MESES | saldos -> SOLO_LIBRO
+mes corregido o reversado despues de publicado -> las areas ven el mismo numero, sin aviso; el libro ve el corregido
+UPDATE o DELETE de lo publicado con svc_auditoria -> permission denied
 
-ESQUEMA. Base con el esquema y las semillas de dev y 240 valores, aplicar.sql nuevo dos veces: 0 errores, 240 filas, misma suma;
-visibles 120 por publico, las que ya se mostraban
+REVERSO EN SU FECHA
+nucleo-financiero: aporte de 137,50 reversado en otro mes -> -137,50 en ese mes, igual el de la operacion, 0 personas nuevas
+garantia: abono de 120,00 -> 120,00 en mayo, -120,00 en julio, 0 personas en el anio | aportes: pago tarde de 500,00, lo mismo
+
+SUITES (test / webTest / integrationTest), 0 fallas
+auditoria 95/107/152 · nucleo-financiero 161/166/751 · grupos 155/226/412 · aportes 123/153/349
+entregas 85/115/265 · garantia 127/89/212 · inversiones 36/38/158 · comun-mensajeria: check
+backoffice 1.936 pruebas, tipos y lint; tableros visual 16 de 16, capturas de Finanzas miradas
+
+ESQUEMA. Base con el esquema y las semillas de dev y 240 valores; aplicar.sql nuevo dos veces: 0 errores, 240 filas, misma
+suma, 0 publicadas a las areas (lo viejo se oculta). Prueba de humo: todas OK

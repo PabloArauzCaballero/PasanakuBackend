@@ -1,9 +1,9 @@
 # Reporte — Motor de tableros del negocio (E16)
 
-> **AVANCE: 20 / 44 — 45,5 %.**
+> **AVANCE: 21 / 46 — 45,7 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md)
-- Ramas: `claude/e16-motor-tableros-20261225` (documentos), y de código, sin PR: `-h2` `a3e3e6940`, `-h3` `00ed94ab0` y `-h5` `39c8d65c7`, aprobadas por R6; `-h4` `734fc2559`, `-h6` `92e907baa` y `-h7` `a931f0bdc`, sin aprobar todavía
+- Ramas: `claude/e16-motor-tableros-20261225` (documentos), y de código, sin PR: `-h2` `a3e3e6940`, `-h3` `00ed94ab0`, `-h5` `39c8d65c7` y `-h4` `734fc2559`, aprobadas por R6; `-h6` `cbcdcc825` y `-h7` `fc3f12fc8`, esperan a R5; `-h8` (Finanzas), empezada y sin subir
 - Peldaño de evidencia: `TESTED` en H1.S1, en lo cerrado de H1.S2 y en las descargas; el resto, sin código
 
 ## Completado
@@ -26,12 +26,17 @@
 | H1.S2.M5 | Un valor que cambió se agrega como corrección; el anterior queda | `integrationTest` de `auditoria` | ídem |
 | H1.S2.M7 | Un mensaje repetido, o llegado con el servicio apagado, deja un solo valor | `*CUIndicadoresPorKafka*`, con Kafka y rol reales | ídem |
 | H1.S2.M11 | Las personas activas de un día ya no aumentan al recalcularse | `*CUIndicadoresDeIdentidad*` | falla sin el arreglo (daba 2), pasa con él |
-| H1.S2.M8 | Nadie deduce lo que hizo una persona restando valores visibles (`-h7`) | `*CUOcultamiento*`, con el rol real | `evidencia/h7-ocultamiento.txt` |
+| H1.S2.M14 | Un reverso resta en el mes en que ocurre; el de la operación no cambia (`-h7`) | `*CUReversoEnSuFecha*`, `*CUReversosDeGarantia*` | `evidencia/h7-ocultamiento.txt` |
+| H1.S2.M8 | Con todo lo que ve un área, ninguna cuenta deja a menos de cinco personas (`-h7`) | `*CUAtaque*` y `*CUOcultamiento*`, con el rol real | `evidencia/h7-ocultamiento.txt` |
 | H1.S2.M12 | Un importe con todas sus operaciones reversadas deja de publicarse | `*CUIndicadoresRetirados*` | `evidencia/h7-ocultamiento.txt` |
 | H3.S1.M12 | Una descarga lenta no deja sin PDF a los demás | `*TurnosDePdf*` | `evidencia/h4-pdf.txt` |
 
 ## A medias
-ninguna
+### H1.S3.M1 — Indicadores de Finanzas desde el mayor
+- Qué anda: dinero de clientes y en custodia, cobertura, retiros pendientes, diferencias con el proveedor y aportes cobrados, calculados del mayor; sus pruebas de `nucleo-financiero` pasaron antes del cambio de regla.
+- Qué no anda: la rama todavía usa la forma vieja de contar personas, y seis pruebas del tablero eligen el primer indicador de la lista, que cambió.
+- Qué falta exactamente: integrar `-h7`, marcar los saldos como solo para el libro, arreglar esas pruebas y volver a correr todo. Lo entregado a participantes espera a que `nucleo-financiero` registre esa entrega.
+- Dónde quedó: `-h8`, local, sin subir.
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |
@@ -49,7 +54,7 @@ Artifact de capturas: ninguno. Se generan con el comando de arriba en `.playwrig
 - La suite completa de `auditoria` corrió antes de sumar las dos pruebas de rol real; después se corrieron las dirigidas.
 - El CI no corrió. Del backoffice se corrieron las pruebas de configuración, explicaciones y tableros, no todas.
 - Las pruebas visuales usan respuestas simuladas. La del tablero se corrió para Finanzas; Comercial y Sistemas no se repitieron.
-- Ningún indicador de hoy se compone de otros ni tiene desgloses: esas dos defensas del ADR-098 se escriben con los primeros que los tengan (H1.S3.M5).
+- Ningún indicador que vean las áreas se compone de otros ni tiene desgloses: esas defensas del ADR-098 se escriben con los primeros que los tengan (H1.S3.M5).
 - El orden de llegada de mensajes de distintos períodos no se probó con varias particiones de Kafka; las decisiones de un indicador se toman de a una.
 - Si la base se cae mientras `auditoria` lee la cola: no se probó.
 - El límite de 60 segundos del PDF se mira en cada fila: una consulta trabada antes de dar la primera la corta el tope de la base, y ningún servicio usa todavía esta pieza.
@@ -58,12 +63,16 @@ Artifact de capturas: ninguno. Se generan con el comando de arriba en `.playwrig
 
 ## Desvíos del plan
 - El cambio C1 quedó sin el filtro por área: va con H1.S1.M4.
-- Se sumaron cinco microtareas por hallazgos y por pedidos de la orquestadora y de R6.
+- La primera regla de ocultamiento, que decidía valor por valor, se reemplazó entera: R5 dedujo un dato por tres caminos.
+- Se sumaron siete microtareas por hallazgos y por pedidos de la orquestadora y de R6.
 
 ## Riesgos residuales
 - Una foto del momento (dinero en mora, personas con cupo activo) no se puede recuperar: ese día queda como hueco.
-- Un reverso hecho más de siete días después del cierre no corrige el tablero. La cifra oficial es la del libro.
-- Si el trabajo no corre justo el séptimo día, las áreas no ven ese importe hasta que se vuelva a publicar ese período a mano.
+- Una persona puede ser casi todo el importe de un mes con cinco. El mínimo cuenta personas, no su peso.
+- Una cobertura del fondo reversada no guarda la fecha: si pasa después de publicado el mes, ningún mes la resta. Hoy ningún código escribe ese estado.
+- Las áreas empiezan de cero: ven desde el primer mes que cierre después del despliegue. Rellenar meses viejos no los publica, y el primer año completo es 2027.
+- Un mes que no llega al mínimo en su semana no se publica nunca, y ese año queda sin total. Con pocos clientes, las áreas van a ver mucho «oculto».
+- Los porcentajes y promedios de un día no se ven, tampoco para Tesorería, Contabilidad y Auditoría: los ven por mes.
 - En `aportes` solo se cuentan las personas que alguna vez emitieron una orden de cobro. La tasa de mora, que pide 20, puede quedar oculta más de lo necesario.
 - `-h7` se despliega con todos los servicios: mientras uno no cuente personas, sus indicadores con mínimo quedan ocultos para las áreas.
 - Si alguien importa el CSV eligiendo «:» como separador, «a:+ 1+1» queda sin marcar. En LibreOffice es texto; en Excel no se probó.

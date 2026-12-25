@@ -56,35 +56,56 @@ cantidad de operaciones, así que las series siguen con la misma versión. Quien
 ocultar de más. Pasa en `aportes`, que conoce a la persona recién cuando emitió una orden de cobro.
 
 **A quién se le oculta** (provisorio, falta que lo confirme el usuario; configurable). Tesorería, Contabilidad y Auditoría
-ven los importes del día cerrado aunque haya una sola persona detrás: ya ven cada movimiento en el libro, y ocultarles el
-total no protege a nadie. Dirección queda afuera hasta que responda el usuario. Las demás áreas no reciben importes diarios: solo del mes cerrado, con el mínimo.
+ven los importes de cualquier período aunque haya una sola persona detrás: ya ven cada movimiento en el libro, y ocultarles el
+total no protege a nadie. Las demás áreas, Dirección incluida hasta que responda el usuario, ven lo publicado.
 
-**Dónde se decide.** Una sola vez, en `auditoria`, al guardar el valor, para cada uno de esos dos públicos. Pantalla,
-serie, descarga, reporte y aviso leen esa decisión. Ninguna salida decide por su cuenta.
+**La regla de fondo: una publicación por mes, congelada.** Lo que ven las áreas de un indicador con mínimo sale de una sola
+tabla, `indicador_publicado`, que solo agrega y admite una fila por indicador, moneda y período.
 
-**Lo que ya se mostró no se vuelve a ocultar.** Quien lo vio lo puede haber bajado. Cada valor guarda desde cuándo es
-visible, y lo que se retiene es siempre lo que todavía no salió: si un día quedó oculto y publicar el mes lo delata, el
-que no se publica es el mes.
+1. El mes se decide una vez, la noche siguiente al séptimo día del cierre, con lo calculado hasta ese día. Si no llegó al
+   mínimo, no sale nunca: publicado más tarde, se podría comparar con lo que ya se veía.
+2. El día no se muestra. Dice que se publica por mes.
+3. El año es la cuenta de sus meses publicados, nunca otro cálculo: la suma si es un importe, el cierre de diciembre si es un
+   saldo, el promedio con el peso de cada mes si es una tasa. Si falta un mes, no hay año.
+4. Un reverso, y todo lo que aparece tarde, entra en el mes en que ocurre. Lo publicado no cambia, y a las áreas no se les
+   dice que hubo una corrección.
+5. Una tasa se muestra si llegan al mínimo los que sí **y** los que no: 24 de 25 habla de una persona tanto como 1 de 25.
+6. Lo que compara saldos (cobertura del fondo, recuperación de lo cubierto, dinero de clientes y en custodia) es solo para
+   los tres cargos del libro. Un indicador compuesto nuevo se calcula de lo ya publicado, o es solo para el libro.
 
-**Personas distintas de un conjunto las cuenta el servicio dueño.** Tres personas del lunes y tres del martes pueden ser
-las mismas tres, así que `auditoria` no suma cantidades de personas. El servicio manda, con el mes, cuántas personas
-distintas hubo en los días que quedaron ocultos; sin ese dato, el mes no se publica.
+**A quién cuenta el mínimo de un mes.** A quien operó **ese** mes y no se le deshizo dentro de él. Quien solo tuvo un reverso
+de otro mes no cuenta: sumando los dos meses su operación se cancela, y quedarían a la vista los pocos que no se cancelan. En
+un saldo cuentan quienes entraron en el mes y siguen al cierre.
+
+*Por qué alcanza.* En cualquier cuenta con varios meses, el último que se usa tiene cinco personas o más con operaciones
+propias que ningún mes anterior contiene y que ningún mes posterior, porque no se usa, puede cancelar. Por eso ninguna suma o
+resta deja a menos de cinco. Lo comprueba `CUAtaqueALosTablerosTest`: pasa un año de operaciones inventadas por el registro y
+el tablero reales, junta todo lo que ve un área y resuelve el sistema de ecuaciones. Falla si alguna combinación habla de
+cuatro personas o menos. Encontró dos fugas que la primera versión de esta regla todavía tenía: el reverso que cancela y el
+mes publicado fuera de plazo.
+
+**Personas distintas las cuenta el servicio dueño.** `auditoria` recibe cuántas, nunca quiénes.
 
 | Cómo se podría deducir | Defensa |
 |---|---|
-| Total menos los desgloses visibles | Si se oculta una sola parte, se oculta también la siguiente más chica, hasta que lo oculto sume el mínimo |
-| Mes menos los días visibles | Fuera de los tres cargos no hay importes diarios. Para cantidades y porcentajes, el mes se retiene si delata un día oculto |
-| Un indicador menos otro | El catálogo declara qué indicadores componen a cuál (ingresos = comisiones + publicidad; resultado = ingresos − gastos). El grupo se decide junto: si se oculta una parte sola, se oculta también otra parte o el total |
-| Un saldo menos el del día anterior | En un saldo cuenta el menor entre quienes lo **movieron** y quienes lo tienen: muchos lo pueden haber movido y quedar uno solo |
-| El saldo de cierre del mes | Es el del último día: si ese día quedó oculto, el mes se retiene |
-| Un día que llega después de publicado su mes | No se muestra: achicaría lo que falta |
+| Mes menos sus días | Las áreas no ven días |
+| Año menos sus meses | El año es la suma de lo que ya se ve |
+| Valor viejo contra corregido | Lo publicado no cambia ni avisa que cambió |
+| Un mes sumado a otro que lo reversa | El mínimo no cuenta a quien solo tuvo un reverso |
+| Un saldo menos el del mes anterior | El mínimo cuenta a quienes entraron y siguen |
+| Un importe por una razón que lo contiene | Lo que combina saldos es solo del libro; un compuesto sale de lo publicado |
+| Total menos los desgloses visibles | Todavía no hay desgloses. Al sumarlos: si se oculta una parte, se oculta también la siguiente más chica |
 | Una foto en vivo menos la anterior | En vivo no hay importes ni temas sensibles |
-| Dos filtros parecidos | No hay filtros libres ni combinados: un corte por vez, de una lista cerrada, ya calculado y con partes que no se superponen |
-| La moneda | Es un desglose como cualquier otro: en dólares puede haber una sola persona. «Las cantidades totales se muestran siempre» no vale por moneda |
-| Un aviso que se va probando | No se admite umbral sobre un valor oculto o sin permiso, y no se avisa por un valor que quedó oculto. El permiso se vuelve a mirar al enviar. El correo no lleva la cifra |
-| El valor viejo contra el corregido | Las áreas ven un importe una semana después del cierre, cuando ya no se recalcula. Si aun así se corrige, no ven el valor nuevo. Quien ve el libro ve los dos |
-| Un importe cuyas operaciones se reversaron todas | Manda lo calculado más tarde: deja de publicarse y dice que se corrigió |
-| La meta, el color o el orden | Con el valor oculto no salen cantidad de casos, variación, cumplimiento de meta ni color. Las tarjetas van en el orden del tablero, nunca por valor |
+| Dos filtros parecidos | No hay filtros libres ni combinados: un corte por vez, de una lista cerrada |
+| La moneda | Es otra publicación, con su propio mínimo |
+| Un aviso que se va probando | No se admite umbral sobre un valor oculto o sin permiso. El permiso se vuelve a mirar al enviar. El correo no lleva la cifra |
+| La meta, el color o el orden | Con el valor oculto no salen cantidad de casos, variación, cumplimiento de meta ni color. Las tarjetas van en el orden del tablero |
+
+**Lo que esta regla no cubre.**
+- Una persona puede ser casi todo el importe de un mes en el que hay cinco. El mínimo cuenta personas, no su peso.
+- Una cobertura del fondo reversada no guarda cuándo se reversó: si pasa después de publicar el mes, las áreas siguen viendo el
+  importe de ese mes y ningún mes lo resta. Hoy ningún código escribe ese estado.
+- El atacante conoce solo los tableros. Quien además sabe por otro lado el importe de cuatro de las cinco deduce el quinto.
 
 Una cantidad de toda la plataforma se muestra aunque sea chica, salvo en temas sensibles: mora, sanciones, fraude y
 cumplimiento.
@@ -151,7 +172,11 @@ en su consulta y en el texto de su fórmula, y una prueba siembra uno y comprueb
 ## Consecuencias
 
 - Cambia el esquema de `auditoria`: moneda, corrección, motivo, valor en curso, tableros, metas y avisos.
-- Un mes puede quedar sin publicar para las áreas que no son las tres de dinero. La tarjeta dice el motivo.
+- Un mes puede quedar sin publicar para las áreas que no son las tres de dinero, y ese año queda sin total. La tarjeta dice el
+  motivo.
+- Las áreas empiezan de cero: ven desde el primer mes que cierre después del despliegue, y el primer año completo es el
+  siguiente.
+- Seis indicadores de importe pasan a la versión 2, porque un reverso ahora resta el día en que ocurre.
 - El dinero del día no se ve hasta el cierre. Quien opera Tesorería lo sigue en sus bandejas, no en el tablero.
 - Contar personas obliga a revisar los 35 indicadores actuales.
 
