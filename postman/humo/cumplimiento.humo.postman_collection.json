@@ -8290,7 +8290,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"tipoContraparte\": \"PERSONA_JURIDICA\",\n  \"referenciaId\": \"{{referenciaId}}\",\n  \"razonSocial\": \"razonSocial-de-prueba\",\n  \"nit\": \"1111\",\n  \"representanteUsuarioId\": \"{{representanteUsuarioId}}\",\n  \"representanteNombre\": \"representanteNombre-de-prueba\",\n  \"representanteDocumento\": \"1111\"\n}",
+              "raw": "{\n  \"tipoContraparte\": \"PERSONA_JURIDICA\",\n  \"referenciaId\": \"{{referenciaId}}\",\n  \"razonSocial\": \"razonSocial-de-prueba\",\n  \"nit\": \"11111\",\n  \"representanteUsuarioId\": \"{{representanteUsuarioId}}\",\n  \"representanteNombre\": \"representanteNombre-de-prueba\",\n  \"representanteDocumento\": \"1111\",\n  \"beneficiario\": \"beneficiario-de-prueba\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -8386,7 +8386,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"tipoContraparte\": \"PERSONA_JURIDICA\",\n  \"referenciaId\": \"{{id}}\",\n  \"razonSocial\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n  \"nit\": \"1111\",\n  \"representanteUsuarioId\": \"{{id}}\",\n  \"representanteNombre\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n  \"representanteDocumento\": \"1111\"\n}",
+              "raw": "{\n  \"tipoContraparte\": \"PERSONA_JURIDICA\",\n  \"referenciaId\": \"{{id}}\",\n  \"razonSocial\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n  \"nit\": \"11111\",\n  \"representanteUsuarioId\": \"{{id}}\",\n  \"representanteNombre\": \"LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL\",\n  \"representanteDocumento\": \"1111\",\n  \"beneficiario\": \"x\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -8448,7 +8448,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"tipoContraparte\": \"PERSONA_JURIDICA\",\n  \"referenciaId\": \"{{referenciaId}}\",\n  \"razonSocial\": \"razonSocial-de-prueba\",\n  \"nit\": \"1111\",\n  \"representanteUsuarioId\": \"{{representanteUsuarioId}}\",\n  \"representanteNombre\": \"representanteNombre-de-prueba\",\n  \"representanteDocumento\": \"1111\"\n}",
+              "raw": "{\n  \"tipoContraparte\": \"PERSONA_JURIDICA\",\n  \"referenciaId\": \"{{referenciaId}}\",\n  \"razonSocial\": \"razonSocial-de-prueba\",\n  \"nit\": \"11111\",\n  \"representanteUsuarioId\": \"{{representanteUsuarioId}}\",\n  \"representanteNombre\": \"representanteNombre-de-prueba\",\n  \"representanteDocumento\": \"1111\",\n  \"beneficiario\": \"beneficiario-de-prueba\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -8514,7 +8514,7 @@
             },
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"referenciaId\": \"{{referenciaId}}\",\n  \"razonSocial\": \"razonSocial-de-prueba\",\n  \"nit\": \"1111\",\n  \"representanteUsuarioId\": \"{{representanteUsuarioId}}\",\n  \"representanteNombre\": \"representanteNombre-de-prueba\",\n  \"representanteDocumento\": \"1111\",\n  \"campoQueNoExiste\": \"additionalProperties: false tiene que rechazarlo\"\n}",
+              "raw": "{\n  \"referenciaId\": \"{{referenciaId}}\",\n  \"razonSocial\": \"razonSocial-de-prueba\",\n  \"nit\": \"11111\",\n  \"representanteUsuarioId\": \"{{representanteUsuarioId}}\",\n  \"representanteNombre\": \"representanteNombre-de-prueba\",\n  \"representanteDocumento\": \"1111\",\n  \"beneficiario\": \"beneficiario-de-prueba\",\n  \"campoQueNoExiste\": \"additionalProperties: false tiene que rechazarlo\"\n}",
               "options": {
                 "raw": {
                   "language": "json"

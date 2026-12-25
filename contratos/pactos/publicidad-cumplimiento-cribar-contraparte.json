@@ -2,7 +2,7 @@
   "consumidor": "publicidad",
   "productor": "cumplimiento",
   "version": 1,
-  "descripcion": "CU-143, paso 5. publicidad pide a cumplimiento el cotejo en listas del negocio con su representante legal, y de cada beneficiario final. `representanteUsuarioId` solo lleva a quien tiene cuenta: cumplimiento lo guarda con clave foranea a identidad.usuario. Un beneficiario final no tiene cuenta: va como la contraparte misma, con SU nombre en `razonSocial` y SU documento, tal como se declaro, en `nit`, y sin representante. Consumidor: CribadoPorHttp y CribarExpediente. Pruebas: CU143PactoDeCribadoTest de publicidad y CU143PactoDeCribadoTest de cumplimiento (contra PostgreSQL real). Los nombres y documentos son SINTETICOS.",
+  "descripcion": "CU-143, paso 5. publicidad pide a cumplimiento el cotejo en listas del negocio con su representante legal, y de cada beneficiario final. `representanteUsuarioId` solo lleva a quien tiene cuenta: cumplimiento lo guarda con clave foranea a identidad.usuario. Un beneficiario final no tiene cuenta: va en `beneficiario`, con su nombre y su documento tal como se declaro, y sin representante; `razonSocial` y `nit` siguen siendo los del negocio. Consumidor: CribadoPorHttp y CribarExpediente. Pruebas: CU143PactoDeCribadoTest de publicidad y CU143PactoDeCribadoTest de cumplimiento (contra PostgreSQL real). Los nombres y documentos son SINTETICOS.",
   "identidades": {
     "SERVICIO_PUBLICIDAD": "Authorization: Bearer <credencial de servicio de publicidad>; cualquier otra identidad recibe 403"
   },
@@ -35,8 +35,9 @@
         "cuerpo": {
           "tipoContraparte": "PERSONA_JURIDICA",
           "referenciaId": "5a000000-0000-4000-8000-0000000000e2",
-          "razonSocial": "Persona Duena",
-          "nit": "1000001"
+          "razonSocial": "Comercio de Prueba SRL",
+          "nit": "1234567",
+          "beneficiario": { "nombre": "Persona Duena", "documento": "1000001" }
         }
       },
       "respuesta": { "estado": 201, "campos": ["cribadoId", "referenciaId", "resultado"] }
@@ -51,8 +52,9 @@
         "cuerpo": {
           "tipoContraparte": "PERSONA_JURIDICA",
           "referenciaId": "5a000000-0000-4000-8000-0000000000e2",
-          "razonSocial": "Persona Extranjera",
-          "nit": "AB-1234"
+          "razonSocial": "Comercio de Prueba SRL",
+          "nit": "1234567",
+          "beneficiario": { "nombre": "Persona Extranjera", "documento": "AB-1234" }
         }
       },
       "respuesta": { "estado": 201, "campos": ["cribadoId", "referenciaId", "resultado"] }

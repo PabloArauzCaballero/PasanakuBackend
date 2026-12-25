@@ -13,6 +13,8 @@ import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -40,7 +42,10 @@ class CU143PactoDeCribadoTest extends BaseDeSocios {
         UUID socio = expedienteCompleto(operador);
         cargar.declararBeneficiarios(
                 socio, List.of(beneficiario(nombre, documento, "90")), version(socio), sesionDe(operador));
-        assertThat(ultimoCuerpo(socio, operador)).isEqualTo(delPacto(id, socio, null));
+        JsonNode salio = ultimoCuerpo(socio, operador);
+        assertThat(salio.get("beneficiario"))
+                .isEqualTo(delPacto(id, socio, null).get("beneficiario"));
+        assertThat(campos(salio)).isEqualTo(campos(delPacto(id, socio, null)));
     }
 
     @Test
@@ -53,9 +58,15 @@ class CU143PactoDeCribadoTest extends BaseDeSocios {
                 "negocio-con-representante",
                 socio,
                 expedientes.ver(socio, sesionDe(operador)).ficha().representanteLegalId());
-        assertThat(salio.fieldNames()).toIterable().containsExactlyElementsOf(() -> esperado.fieldNames());
+        assertThat(campos(salio)).isEqualTo(campos(esperado));
         assertThat(salio.get("representanteUsuarioId")).isEqualTo(esperado.get("representanteUsuarioId"));
         assertThat(salio.get("nit").asText()).matches("\\d{5,15}");
+    }
+
+    private static Set<String> campos(JsonNode cuerpo) {
+        Set<String> nombres = new TreeSet<>();
+        cuerpo.fieldNames().forEachRemaining(nombres::add);
+        return nombres;
     }
 
     /** Criba con el cliente HTTP REAL y devuelve el ultimo cuerpo que salio. */

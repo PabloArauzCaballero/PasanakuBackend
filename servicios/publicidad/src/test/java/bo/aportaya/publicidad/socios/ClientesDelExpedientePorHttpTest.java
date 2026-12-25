@@ -105,7 +105,8 @@ class ClientesDelExpedientePorHttpTest {
                                     SOCIO,
                                     "Comercio de prueba",
                                     "1234567",
-                                    new CribadoDeCumplimiento.Representante(USUARIO, "Persona Sintetica")),
+                                    new CribadoDeCumplimiento.Representante(USUARIO, "Persona Sintetica"),
+                                    null),
                             "clave-1");
             assertThat(c).contains(new CribadoDeCumplimiento.Cribado(CRIBADO, "COINCIDENCIA_POTENCIAL"));
             assertThat(s.clave.get()).isEqualTo("clave-1");
@@ -122,7 +123,12 @@ class ClientesDelExpedientePorHttpTest {
     @DisplayName(
             "cribado límite: DESCARTADA es un resultado válido; inválido: otro socio, resultado desconocido, 500 o timeout → vacío")
     void cribadoBordes() throws Exception {
-        var pedido = new CribadoDeCumplimiento.Pedido(SOCIO, "Persona Sintetica", "1000001", null);
+        var pedido = new CribadoDeCumplimiento.Pedido(
+                SOCIO,
+                "Comercio de prueba",
+                "1234567",
+                null,
+                new CribadoDeCumplimiento.Beneficiario("Persona Sintetica", "1000001"));
         try (var s = new ServidorHttpDePrueba(
                 200,
                 "{\"cribadoId\":\"" + CRIBADO + "\",\"referenciaId\":\"" + SOCIO + "\",\"resultado\":\"DESCARTADA\"}",

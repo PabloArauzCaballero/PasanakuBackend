@@ -69,9 +69,9 @@ final class DoblesDeSocios {
             if (representante != null && !esUnaCuenta.test(representante.usuarioId())) {
                 return Optional.empty();
             }
-            String r = representante != null
+            String r = pedido.beneficiario() == null
                     ? resultado
-                    : porDocumento.getOrDefault(pedido.documento(), "SIN_COINCIDENCIA");
+                    : porDocumento.getOrDefault(pedido.beneficiario().documento(), "SIN_COINCIDENCIA");
             return Optional.of(porClave.computeIfAbsent(clave, c -> new Cribado(UUID.randomUUID(), r)));
         }
     }

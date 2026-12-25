@@ -9,14 +9,15 @@ import java.util.UUID;
  * respondio (falla cerrado: 503 AP-CU143-08 y nada cambia).
  *
  * <p>Con {@code representante} se coteja tambien a esa persona: cumplimiento guarda su id, que tiene que ser el de una
- * cuenta, y exige su nombre (AP-CU143-12; E7, C3). Un beneficiario final no tiene cuenta: va como la contraparte misma,
- * con SU nombre y SU documento, y sin representante. El pacto es
+ * cuenta, y exige su nombre (AP-CU143-12; E7, C3). Un beneficiario final no tiene cuenta: va en su propio campo, con su
+ * nombre y su documento tal como se declaro, y sin representante. El pacto es
  * {@code contratos/pactos/publicidad-cumplimiento-cribar-contraparte.json}.
  */
 public interface CribadoDeCumplimiento {
 
-    /** {@code documento}: el NIT del negocio, o el documento del beneficiario tal como se declaro. */
-    record Pedido(UUID socioId, String nombre, String documento, Representante representante) {
+    /** O {@code representante} (se coteja al negocio y a esa persona) o {@code beneficiario} (solo a esa persona). */
+    record Pedido(
+            UUID socioId, String razonSocial, String nit, Representante representante, Beneficiario beneficiario) {
         @Override
         public String toString() {
             return "Pedido[" + socioId + "]";
@@ -27,6 +28,13 @@ public interface CribadoDeCumplimiento {
         @Override
         public String toString() {
             return "Representante[" + usuarioId + "]";
+        }
+    }
+
+    record Beneficiario(String nombre, String documento) {
+        @Override
+        public String toString() {
+            return "Beneficiario[REDACTADO]";
         }
     }
 

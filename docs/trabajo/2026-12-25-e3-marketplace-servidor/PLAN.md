@@ -213,7 +213,7 @@
 - Se agregaron H6 y H7 por la revisión de R2, la decisión del usuario sobre el segundo factor y el modelo de permisos de E7.
 - ATENCION perdió `VENTAS_ENTREGAR` en la plantilla de E7: confirmaba, cobraba y recién entonces recibía 403.
 - Se agregaron H8.S1.M8 a M18 por los rojos del CI, las pruebas de T2 y E4, y la revisión de R4.
-- Se agregaron H8.S1.M22 y M23 por el P1 de T2: ningún negocio nuevo podía aprobarse. Toca cumplimiento (2.1.0): acepta el documento tal como se declaró.
+- Se agregaron H8.S1.M22 y M23 por el P1 de T2: ningún negocio nuevo podía aprobarse. Toca cumplimiento (2.1.0): agrega el campo `beneficiario`. La primera versión ampliaba el patrón de `nit`; una prueba existente mostró que así entraba un NIT con letras, y se cambió.
 - Se agregó H8.S1.M24, pedido por la orquestadora. El producto aprobado que no vuelve a la venta (T2, ya estaba en `dev`) va en un PR aparte de E16.
 - El reclamo de entrega (D4) no entra acá: el usuario lo definió y va en un trabajo aparte, después de este PR.
 - Los nombres de algunas pruebas cambiaron para seguir `verificar_criterios.py`; los filtros reales están en `REPORTE.md`.

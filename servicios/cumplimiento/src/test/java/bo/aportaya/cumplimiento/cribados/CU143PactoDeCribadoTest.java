@@ -47,7 +47,7 @@ class CU143PactoDeCribadoTest extends BaseDeCribados {
     }
 
     @Test
-    @DisplayName("rechaza un representante que no es una cuenta: por eso el beneficiario final va como la contraparte")
+    @DisplayName("rechaza un representante que no es una cuenta: por eso el beneficiario final va en su propio campo")
     void unRepresentanteSinCuentaNoSeGuarda() throws Exception {
         ObjectNode cuerpo = pedido("negocio-con-representante");
         cuerpo.put("representanteUsuarioId", UUID.randomUUID().toString());
@@ -60,8 +60,11 @@ class CU143PactoDeCribadoTest extends BaseDeCribados {
             "Dado un beneficiario con pasaporte que esta en una lista con otro nombre · Entonces COINCIDENCIA_POTENCIAL")
     void elPasaporteDelBeneficiarioSeCoteja() throws Exception {
         ObjectNode cuerpo = pedido("beneficiario-con-pasaporte");
-        cuerpo.put("nit", "xz-9871");
-        assertThat(cribarSegunElContrato(cuerpo).resultado()).isEqualTo("COINCIDENCIA_POTENCIAL");
+        ((ObjectNode) cuerpo.get("beneficiario")).put("documento", "xz-9871");
+        FichaDeCribado ficha = cribarSegunElContrato(cuerpo);
+        assertThat(ficha.resultado()).isEqualTo("COINCIDENCIA_POTENCIAL");
+        cuerpo.put("nit", "9990001"); // el negocio tambien esta en la lista: eso va en su propio cribado
+        assertThat(cribarSegunElContrato(cuerpo).coincidencias()).isEqualTo(1);
     }
 
     private static FichaDeCribado cribarSegunElContrato(ObjectNode cuerpo) throws Exception {
@@ -75,7 +78,12 @@ class CU143PactoDeCribadoTest extends BaseDeCribados {
                         e.getNit(),
                         e.getRepresentanteUsuarioId(),
                         e.getRepresentanteNombre(),
-                        e.getRepresentanteDocumento()),
+                        e.getRepresentanteDocumento(),
+                        e.getBeneficiario() == null
+                                ? null
+                                : new CU143CribarContraparte.Beneficiario(
+                                        e.getBeneficiario().getNombre(),
+                                        e.getBeneficiario().getDocumento())),
                 publicidad()));
     }
 

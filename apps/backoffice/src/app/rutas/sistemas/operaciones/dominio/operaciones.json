@@ -17516,7 +17516,7 @@
     "modulo": "cumplimiento",
     "cu": "CU-44",
     "proposito": "[CONTRATO · SOLO SERVICIO] Coteja una empresa (y su representante) contra las listas vigentes",
-    "explicacionNegocio": "Nombres normalizados (sin acentos ni mayusculas) y NIT contra cada lista vigente. Idempotente por `Idempotency-Key` (R-UIF-14 UNIQUE): la repetida devuelve el mismo cribado sin volver a cotejar. Con representante legal (`representanteUsuarioId`) coteja tambien su nombre y documento en el mismo cribado y suma las coincidencias. Con coincidencias → COINCIDENCIA_POTENCIAL: esa fila ES el pendiente del oficial (no se levanta una alerta CU-44: brecha L3-A3, hoy no existe tal alerta); sin → SIN_COINCIDENCIA. Las listas sin respuesta → 503 con `Retry-After`, sin fila (falla cerrado). Los nombres viajan en el cuerpo (nunca en la URL, regla 90.2.2) y no se persisten.",
+    "explicacionNegocio": "Nombres normalizados (sin acentos ni mayusculas) y NIT contra cada lista vigente. Idempotente por `Idempotency-Key` (R-UIF-14 UNIQUE): la repetida devuelve el mismo cribado sin volver a cotejar. Con representante legal (`representanteUsuarioId`) coteja tambien su nombre y documento en el mismo cribado y suma las coincidencias. Con `beneficiario` coteja solo a esa persona. Con coincidencias → COINCIDENCIA_POTENCIAL: esa fila ES el pendiente del oficial (no se levanta una alerta CU-44: brecha L3-A3, hoy no existe tal alerta); sin → SIN_COINCIDENCIA. Las listas sin respuesta → 503 con `Retry-After`, sin fila (falla cerrado). Los nombres viajan en el cuerpo (nunca en la URL, regla 90.2.2) y no se persisten.",
     "explicacionSistema": "Servicio `cumplimiento`; contrato `servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml`, operación `cribarContraparte`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -17569,8 +17569,8 @@
           "nombre": "nit",
           "tipo": "string",
           "requerido": true,
-          "validacion": "@NotNull / Requerido; Patrón: ^[A-Za-z0-9-]{4,20}$",
-          "descripcion": "El NIT de la empresa. Cuando la contraparte es un beneficiario final (2.1.0), su documento tal como se declaro, tambien si es un pasaporte: `razonSocial` lleva su nombre y no va representante. No se persiste"
+          "validacion": "@NotNull / Requerido; Patrón: ^\\d{5,15}$",
+          "descripcion": "Campo nit de la operación"
         },
         {
           "nombre": "representanteUsuarioId",
@@ -17598,6 +17598,13 @@
           "requerido": false,
           "validacion": "Patrón: ^[A-Za-z0-9-]{4,20}$",
           "descripcion": "Documento del representante (se coteja contra el identificador de cada registro). Opcional. No se persiste"
+        },
+        {
+          "nombre": "beneficiario",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Un beneficiario final del negocio (2.1.0). Si viene, se coteja a esa persona y no a la empresa, que tiene su propio cribado. No necesita cuenta en AportaYa. No se persiste"
         }
       ]
     },
@@ -17662,7 +17669,8 @@
       "nit": "Ejemplo de texto",
       "representanteUsuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "representanteNombre": "valor",
-      "representanteDocumento": "valor"
+      "representanteDocumento": "valor",
+      "beneficiario": "Ejemplo de texto"
     },
     "payloadRespuesta": {
       "cribadoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
