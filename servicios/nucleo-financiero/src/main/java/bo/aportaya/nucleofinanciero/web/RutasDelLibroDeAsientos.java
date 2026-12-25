@@ -2,10 +2,12 @@ package bo.aportaya.nucleofinanciero.web;
 
 import bo.aportaya.nucleofinanciero.aplicacion.ConsultarLibroDeAsientos;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsultarLibroDeAsientos.AsientoConLineas;
+import bo.aportaya.nucleofinanciero.aplicacion.ConsultarRepartos;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.AsientoDelMayor;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.LineaDelMayor;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.OrigenDeAsiento;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.PaginaDeAsientos;
+import bo.aportaya.nucleofinanciero.web.generado.modelo.PaginaDeRepartos;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
@@ -23,11 +25,16 @@ abstract class RutasDelLibroDeAsientos extends RutasDelPozoParaAportes {
 
     private SesionDeLaPeticion sesionDeAsientos;
     private ObjectProvider<ConsultarLibroDeAsientos> asientos;
+    private ObjectProvider<ConsultarRepartos> repartos;
 
     @Autowired
-    void conLibroDeAsientos(SesionDeLaPeticion sesion, ObjectProvider<ConsultarLibroDeAsientos> asientos) {
+    void conLibroDeAsientos(
+            SesionDeLaPeticion sesion,
+            ObjectProvider<ConsultarLibroDeAsientos> asientos,
+            ObjectProvider<ConsultarRepartos> repartos) {
         this.sesionDeAsientos = sesion;
         this.asientos = asientos;
+        this.repartos = repartos;
     }
 
     @Override
@@ -66,6 +73,34 @@ abstract class RutasDelLibroDeAsientos extends RutasDelPozoParaAportes {
         Traza.marcarCasoDeUso("CU-24", asientoId.toString());
         return ResponseEntity.ok(
                 asiento(asientos.getObject().ver(asientoId, OrigenDeLaPeticion.ip(), sesionDeAsientos.actual())));
+    }
+
+    /** CU-215 · lo que no se pudo pagar de los grupos que terminaron. */
+    @Override
+    @Permiso("TESORERIA_OPERAR")
+    public ResponseEntity<PaginaDeRepartos> listarRepartosPorRevisar(Integer limite, UUID despuesDe) {
+        Traza.marcarCasoDeUso("CU-215", "por-revisar");
+        var pagina = repartos.getObject()
+                .porRevisar(
+                        Optional.ofNullable(despuesDe),
+                        limite == null ? 20 : limite,
+                        OrigenDeLaPeticion.ip(),
+                        sesionDeAsientos.actual());
+        return ResponseEntity.ok(MapeoDeRepartos.pagina(pagina, true));
+    }
+
+    /** CU-215 · los grupos que terminaron y no quedaron en cero, o que esperan el asiento de una entrega. */
+    @Override
+    @Permiso("TESORERIA_OPERAR")
+    public ResponseEntity<bo.aportaya.nucleofinanciero.web.generado.modelo.PaginaDeCierresPorRevisar>
+            listarCierresPorRevisar(Integer limite, UUID despuesDe) {
+        Traza.marcarCasoDeUso("CU-215", "cierres-por-revisar");
+        return ResponseEntity.ok(MapeoDeRepartos.cierres(repartos.getObject()
+                .cierresPorRevisar(
+                        Optional.ofNullable(despuesDe),
+                        limite == null ? 20 : limite,
+                        OrigenDeLaPeticion.ip(),
+                        sesionDeAsientos.actual())));
     }
 
     private static AsientoDelMayor asiento(AsientoConLineas x) {

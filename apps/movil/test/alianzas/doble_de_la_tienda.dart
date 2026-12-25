@@ -310,9 +310,11 @@ Future<GoRouter> montarTienda(
   Brightness brillo = Brightness.light,
   double letra = 1,
   List<Override> extra = const [],
+  AlmacenEnMemoria? almacen,
+  Sesion? sesionAbierta,
 }) async {
-  final sesion = await sesionActivaDePrueba();
-  addTearDown(sesion.dispose);
+  final sesion = sesionAbierta ?? await sesionActivaDePrueba();
+  if (sesionAbierta == null) addTearDown(sesion.dispose);
   t.view.physicalSize = tamano;
   t.view.devicePixelRatio = 1;
   addTearDown(t.view.reset);
@@ -343,7 +345,9 @@ Future<GoRouter> montarTienda(
       child: ProviderScope(
         retry: (_, _) => null,
         overrides: [
-          almacenSeguroProvider.overrideWithValue(AlmacenEnMemoria()),
+          almacenSeguroProvider.overrideWithValue(
+            almacen ?? AlmacenEnMemoria(),
+          ),
           dioProvider.overrideWithValue(dio),
           sesionProvider.overrideWithValue(sesion),
           teselasDelMapaProvider.overrideWithValue(false),

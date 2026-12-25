@@ -1,0 +1,36 @@
+{
+  "productor": "cumplimiento",
+  "consumidor": "nucleo-financiero",
+  "version": 1,
+  "estado": "VIGENTE. Productor: CU02ElevarDiligencia y CU02ConfirmarSegundaRevision (al aprobar) y RepublicarDiligencias (puesta al dia), por outbox. Consumidor: AplicarNivelDeDiligencia, oyente ConsumidorDeDiligenciasElevadasKafka. Las dos mitades se prueban en DiligenciaElevadaPactoContratoTest de cada servicio.",
+  "descripcion": "CU-02, paso 5: cumplimiento aprobo la debida diligencia de una persona y su billetera pasa a ese nivel, con los topes del nivel. El nivel se copia tal cual, sin traducirlo ni ordenarlo: REFORZADA no es «mas confianza», tiene sus propios topes. Sin datos de la persona.",
+  "topico": "aportaya.cumplimiento.diligencia_elevada",
+  "tipo": "cumplimiento.diligencia_elevada",
+  "agregado": "debida_diligencia",
+  "cabeceras": [
+    "event_id",
+    "correlation_id",
+    "occurred_at"
+  ],
+  "campos": {
+    "usuarioId": "uuid de identidad.usuario (referencia logica, 98.1.1)",
+    "nivel": "SIMPLIFICADA | ESTANDAR | AMPLIADA | REFORZADA",
+    "nivelRiesgo": "BAJO | MEDIO | ALTO (nucleo-financiero no lo usa)",
+    "elevadaEn": "ISO-8601 con zona, UTC: cuando se DECIDIO, no cuando se publico. Los eventos anteriores al campo no lo traen: se usa la cabecera occurred_at"
+  },
+  "consumidorExige": [
+    "usuarioId",
+    "nivel"
+  ],
+  "ejemplo": {
+    "usuarioId": "f1000000-0000-4000-8000-000000000002",
+    "nivel": "ESTANDAR",
+    "nivelRiesgo": "MEDIO",
+    "elevadaEn": "2026-12-25T12:00:00Z"
+  },
+  "garantias": [
+    "el evento sale en la misma transaccion que completa la diligencia (outbox)",
+    "el mismo evento puede llegar mas de una vez, y dos de la misma persona pueden llegar cruzados (la clave es la diligencia): nucleo-financiero aplica una vez por event_id y descarta el que no es posterior al ultimo aplicado",
+    "volver a publicar una diligencia vieja lleva su fecha original: no pisa una mas nueva"
+  ]
+}

@@ -193,9 +193,10 @@ $q$);
 -- 74 → 75 al sellar notificaciones.politica_marketing (ADR-086, 2026-12-25).
 -- 75 → 81 al sellar erp.enlace_asiento_documento, erp.aprobacion_factura_proveedor, erp.reconfirmacion_de_autor,
 -- erp.anulacion_de_documento, erp.resolucion_de_anulacion y erp.ejecucion_presupuestaria (ADR-096, 2026-12-25).
-SELECT CASE WHEN count(*) = 81
-            THEN 'OK    · R-AUD-01 las 81 tablas append-only están selladas'
-            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 81 tablas selladas' END
+-- 81 → 82 al sellar nucleo_financiero.devolucion_de_movimiento (R-BIL-51, 2026-12-25).
+SELECT CASE WHEN count(*) = 82
+            THEN 'OK    · R-AUD-01 las 82 tablas append-only están selladas'
+            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 82 tablas selladas' END
   FROM pg_trigger tg
   JOIN pg_class c ON c.oid = tg.tgrelid
  WHERE NOT tg.tgisinternal AND tg.tgname LIKE '%append\_only'
@@ -601,7 +602,8 @@ $q$);
 -- R-NOT-10 · el descanso y el tope de los avisos comerciales se cambian entre dos personas
 SELECT pg_temp.debe_pasar('alta de la primera política de avisos comerciales', $q$
   INSERT INTO politica_marketing (descanso_desde, descanso_hasta, maximo_envios, ventana_dias, provisoria, vigente_desde)
-  SELECT '20:00', '09:00', 2, 7, FALSE, '2026-01-01'
+  -- Misma fecha que la semilla 36: esta fila queda, y con otra fecha R-NOT-10 rechazaría sembrar después.
+  SELECT '20:00', '09:00', 2, 7, FALSE, '2026-12-25T00:00:00-04:00'
    WHERE NOT EXISTS (SELECT 1 FROM politica_marketing)  -- con la semilla puesta ya hay una, y otra se rechaza
 $q$);
 
