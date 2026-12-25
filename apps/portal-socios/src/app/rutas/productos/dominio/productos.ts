@@ -23,13 +23,14 @@ export const TOPE_DE_IMAGEN = 5 * 1024 * 1024
  */
 export function accionesDe(p: Producto): AccionPosible[] {
   const retirar: AccionPosible = { accion: 'RETIRAR', texto: 'Retirar', icono: 'eliminar', destructiva: true }
+  // Corregir un producto publicado lo pausa y lo manda otra vez a revisión: tampoco se reanuda hasta que lo aprueben.
+  const bloqueo = p.estadoModeracion === 'APROBADA' ? undefined : p.estadoModeracion === 'RECHAZADA' ? 'Moderación lo rechazó: corregilo y volverá a revisión.' : 'Moderación todavía lo está revisando.'
   switch (p.estado) {
     case 'BORRADOR': {
-      const bloqueo = p.estadoModeracion === 'APROBADA' ? undefined : p.estadoModeracion === 'RECHAZADA' ? 'Moderación lo rechazó: corregilo y volverá a revisión.' : 'Moderación todavía lo está revisando.'
       return [{ accion: 'PUBLICAR', texto: 'Publicar', icono: 'megafono', destructiva: false, bloqueo }, retirar]
     }
     case 'PUBLICADA': return [{ accion: 'PAUSAR', texto: 'Pausar', icono: 'pausa', destructiva: false }, retirar]
-    case 'PAUSADA': return [{ accion: 'REANUDAR', texto: 'Reanudar', icono: 'reproducir', destructiva: false }, retirar]
+    case 'PAUSADA': return [{ accion: 'REANUDAR', texto: 'Reanudar', icono: 'reproducir', destructiva: false, bloqueo }, retirar]
     default: return []
   }
 }

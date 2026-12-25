@@ -187,11 +187,11 @@ abstract class BaseDelPactoRestriccionVigente extends BaseDeGarantia {
                 .expedienteId();
     }
 
-    protected void restringir(UUID usuario, UUID expediente, Dinero adeudado) {
+    protected void restringir(UUID usuario, Dinero adeudado) {
         gestion.restringir(
                 dslFixtura,
                 usuario,
-                expediente,
+                null, // sin expediente de origen: la base no deja restringir por uno que no esta firme (R-GAR-21)
                 "Deuda sin regularizar",
                 "LIMITADO",
                 adeudado,

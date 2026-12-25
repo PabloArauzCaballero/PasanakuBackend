@@ -5,6 +5,8 @@ import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.traza.Traza;
 import bo.aportaya.publicidad.socios.aplicacion.CU145UsuariosDelSocio;
 import bo.aportaya.publicidad.socios.aplicacion.CU146PerfilDelSocio;
+import bo.aportaya.publicidad.socios.aplicacion.CambiarAccesoDelUsuario;
+import bo.aportaya.publicidad.socios.dominio.AccesosDeIdentidad.Invitado;
 import bo.aportaya.publicidad.socios.web.MapeoDePerfil;
 import bo.aportaya.publicidad.socios.web.MapeoDeUsuarios;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaInvitacionAlPortal;
@@ -15,7 +17,6 @@ import bo.aportaya.publicidad.web.generado.modelo.ListaDeUsuariosDelSocio;
 import bo.aportaya.publicidad.web.generado.modelo.PerfilDelPortal;
 import bo.aportaya.publicidad.web.generado.modelo.Representacion;
 import bo.aportaya.publicidad.web.generado.modelo.UsuarioDelSocio;
-import java.util.Optional;
 import java.util.UUID;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,10 +35,15 @@ public class SociosController extends RutasDelExpedienteDeSocio {
 
     private ObjectProvider<CU145UsuariosDelSocio> cu145;
     private ObjectProvider<CU146PerfilDelSocio> cu146;
+    private ObjectProvider<CambiarAccesoDelUsuario> accesos;
 
     /** Por setter y {@link ObjectProvider}: los cortes web que no ejercitan estas rutas no declaran sus dobles. */
     @Autowired
-    void conUsuarios(ObjectProvider<CU145UsuariosDelSocio> cu145, ObjectProvider<CU146PerfilDelSocio> cu146) {
+    void conUsuarios(
+            ObjectProvider<CU145UsuariosDelSocio> cu145,
+            ObjectProvider<CU146PerfilDelSocio> cu146,
+            ObjectProvider<CambiarAccesoDelUsuario> accesos) {
+        this.accesos = accesos;
         this.cu145 = cu145;
         this.cu146 = cu146;
     }
@@ -48,10 +54,28 @@ public class SociosController extends RutasDelExpedienteDeSocio {
     public ResponseEntity<UsuarioDelSocio> cambiarRolDeUsuarioDelSocio(
             UUID socioId, UUID representanteId, UUID idempotencyKey, EntradaRolDelSocio entradaRolDelSocio) {
         Traza.marcarCasoDeUso("CU-145", "rol");
-        var v = cu145.getObject()
-                .cambiarRol(
-                        socioId, representanteId, entradaRolDelSocio.getRol().getValue(), sesion.actual(), operador());
-        return ResponseEntity.ok(MapeoDeUsuarios.usuario(v, Optional.empty()));
+        return ResponseEntity.ok(MapeoDeUsuarios.usuario(accesos.getObject()
+                .editar(
+                        socioId,
+                        representanteId,
+                        MapeoDeUsuarios.asignacion(
+                                entradaRolDelSocio.getRol(),
+                                entradaRolDelSocio.getPermisos(),
+                                entradaRolDelSocio.getTodasLasSucursales(),
+                                entradaRolDelSocio.getSucursales()),
+                        entradaRolDelSocio.getVersion(),
+                        sesion.actual(),
+                        operador())));
+    }
+
+    @Override
+    @Permiso("PORTAL_SOCIO")
+    @PermisoAlternativo("PUBLICIDAD_ANUNCIANTES")
+    public ResponseEntity<UsuarioDelSocio> reenviarInvitacionDelSocio(
+            UUID socioId, UUID representanteId, UUID idempotencyKey) {
+        Traza.marcarCasoDeUso("CU-145", "reenviar");
+        return ResponseEntity.ok(MapeoDeUsuarios.usuario(cu145.getObject()
+                .reenviar(socioId, representanteId, idempotencyKey.toString(), sesion.actual(), operador())));
     }
 
     @Override
@@ -80,9 +104,16 @@ public class SociosController extends RutasDelExpedienteDeSocio {
         var u = cu145.getObject()
                 .invitar(
                         socioId,
-                        entradaInvitacionAlPortal.getCorreo(),
-                        entradaInvitacionAlPortal.getNombre(),
-                        entradaInvitacionAlPortal.getRol().getValue(),
+                        new Invitado(
+                                entradaInvitacionAlPortal.getCorreo(),
+                                entradaInvitacionAlPortal.getNombre(),
+                                entradaInvitacionAlPortal.getTelefono(),
+                                entradaInvitacionAlPortal.getFechaNacimiento()),
+                        MapeoDeUsuarios.asignacion(
+                                entradaInvitacionAlPortal.getRol(),
+                                entradaInvitacionAlPortal.getPermisos(),
+                                entradaInvitacionAlPortal.getTodasLasSucursales(),
+                                entradaInvitacionAlPortal.getSucursales()),
                         idempotencyKey.toString(),
                         sesion.actual(),
                         operador());
@@ -111,9 +142,8 @@ public class SociosController extends RutasDelExpedienteDeSocio {
     public ResponseEntity<UsuarioDelSocio> revocarUsuarioDelSocio(
             UUID socioId, UUID representanteId, UUID idempotencyKey) {
         Traza.marcarCasoDeUso("CU-145", "revocar");
-        var v = cu145.getObject()
-                .revocar(socioId, representanteId, idempotencyKey.toString(), sesion.actual(), operador());
-        return ResponseEntity.ok(MapeoDeUsuarios.usuario(v, Optional.empty()));
+        return ResponseEntity.ok(MapeoDeUsuarios.usuario(accesos.getObject()
+                .revocar(socioId, representanteId, idempotencyKey.toString(), sesion.actual(), operador())));
     }
 
     @Override

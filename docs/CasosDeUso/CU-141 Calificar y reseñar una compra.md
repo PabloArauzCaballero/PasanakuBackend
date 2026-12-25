@@ -60,6 +60,7 @@ normas: [Política comercial interna, Regla 90.1.3 (objeto), Regla 90.2.1 (datos
 | 2e | La clave ya identifica otra operación o otra compra | 422 `AP-CU141-06` |
 | 3a | El texto queda vacío después de filtrar | 422 `AP-CU141-03`; la persona reescribe (las estrellas no se pierden en la app) |
 | 5a | Responde alguien que no es representante activo del socio | 404 (BOLA) |
+| 5d | Lo representa sin el permiso `RESENAS_RESPONDER` | 403 `AP-CU150-02` |
 | 5b | La reseña ya tiene respuesta | 409 `AP-CU141-04` |
 | 6a | La misma persona denuncia otra vez | 409 `AP-CU141-05` |
 | 6b | El autor denuncia su propia reseña | 422 `AP-CU141-07` |

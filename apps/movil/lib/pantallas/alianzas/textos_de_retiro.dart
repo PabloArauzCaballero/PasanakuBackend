@@ -19,10 +19,13 @@ abstract final class TextosDeRetiro {
   static const elegir = '¿Dónde lo retirás?';
   static String mapaDe(String nombre) => 'Mapa de la sucursal $nombre';
 
-  static String direccion(Sucursal s) =>
+  static String direccion(SucursalDeRetiro s) =>
       [s.direccion, ?s.referencia, s.ciudad].join(' · ');
 
-  static ({bool abierta, String texto})? ahora(Sucursal s, DateTime ahora) {
+  static ({bool abierta, String texto})? ahora(
+    SucursalDeRetiro s,
+    DateTime ahora,
+  ) {
     final a = atiendeAhora(s, ahora);
     if (a == null) return null;
     final hasta = a.hasta;
@@ -35,7 +38,7 @@ abstract final class TextosDeRetiro {
   static const _dias = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'];
 
   /// El horario por renglones, juntando los días seguidos iguales: «Lun a Vie: 09:00 a 18:30».
-  static List<String> horarios(Sucursal s) {
+  static List<String> horarios(SucursalDeRetiro s) {
     if (s.horario.isEmpty) return const [horarioAConsultar];
     String delDia(int dia) => [
       for (final h in s.horario)

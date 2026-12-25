@@ -47,6 +47,11 @@ class ArranqueSimulacionesTest {
             con(perfiles, "aportaya." + acto + ".exigir-segundo-factor=false")
                     .run(c -> assertThat(c).getFailure().rootCause().hasMessageContaining("segundo factor"));
         }
+        for (String retiro :
+                new String[] {"retiro.exigir-step-up-ligado", "socios.retiros.exigir-confirmacion-ligada"}) {
+            con(perfiles, "aportaya." + retiro + "=false")
+                    .run(c -> assertThat(c).getFailure().rootCause().hasMessageContaining("su importe y su destino"));
+        }
         con(perfiles).run(c -> assertThat(c)
                 .hasNotFailed()
                 .hasSingleBean(RetirosProveedorSimulado.class)

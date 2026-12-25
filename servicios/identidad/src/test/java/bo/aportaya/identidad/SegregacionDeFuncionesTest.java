@@ -34,7 +34,10 @@ class SegregacionDeFuncionesTest {
             new Par("BLOQUEO_AUTORIDAD_REGISTRAR", "BLOQUEO_AUTORIDAD_LEVANTAR"),
             new Par("PUBLICIDAD_ANUNCIANTES", "PUBLICIDAD_APROBAR_CAMPANA"),
             new Par("PUBLICIDAD_ANUNCIANTES", "PUBLICIDAD_MODERAR"),
-            new Par("PUBLICIDAD_APROBAR_CAMPANA", "PUBLICIDAD_MODERAR"));
+            new Par("PUBLICIDAD_ADMINISTRAR", "PUBLICIDAD_APROBAR_CAMPANA"),
+            new Par("PUBLICIDAD_ADMINISTRAR", "PUBLICIDAD_MODERAR"),
+            new Par("PUBLICIDAD_APROBAR_CAMPANA", "PUBLICIDAD_MODERAR"),
+            new Par("PUSH_CAMPANA_GESTIONAR", "PUSH_CAMPANA_APROBAR"));
 
     private static final Path SEMILLA = Path.of("infra", "seeders", "minimos", "10-roles-y-permisos.json");
 
@@ -45,7 +48,10 @@ class SegregacionDeFuncionesTest {
         "BLOQUEO_AUTORIDAD_REGISTRAR, BLOQUEO_AUTORIDAD_LEVANTAR",
         "PUBLICIDAD_ANUNCIANTES, PUBLICIDAD_APROBAR_CAMPANA",
         "PUBLICIDAD_ANUNCIANTES, PUBLICIDAD_MODERAR",
-        "PUBLICIDAD_APROBAR_CAMPANA, PUBLICIDAD_MODERAR"
+        "PUBLICIDAD_ADMINISTRAR, PUBLICIDAD_APROBAR_CAMPANA",
+        "PUBLICIDAD_ADMINISTRAR, PUBLICIDAD_MODERAR",
+        "PUBLICIDAD_APROBAR_CAMPANA, PUBLICIDAD_MODERAR",
+        "PUSH_CAMPANA_GESTIONAR, PUSH_CAMPANA_APROBAR"
     })
     void cadaParDecididoSeDetecta(String uno, String otro) {
         assertThat(SegregacionDeFunciones.viola(Set.of(uno, otro, "AUDITORIA_LEER"), PARES))
@@ -124,6 +130,12 @@ class SegregacionDeFuncionesTest {
                 .contains("PUBLICIDAD_APROBAR_CAMPANA")
                 .doesNotContain("PUBLICIDAD_ANUNCIANTES", "PUBLICIDAD_MODERAR");
         assertThat(roles.get("MODERADOR_CONTENIDO")).contains("PUBLICIDAD_MODERAR");
+        // D-2: el administrador ve y administra publicidad; el alta de anunciantes y socios no es suya.
+        for (String admin : java.util.List.of("ADMIN_PLATAFORMA", "SUPER_ADMIN")) {
+            assertThat(roles.get(admin))
+                    .contains("PUBLICIDAD_ADMINISTRAR")
+                    .doesNotContain("PUBLICIDAD_ANUNCIANTES", "PUBLICIDAD_APROBAR_CAMPANA", "PUBLICIDAD_MODERAR");
+        }
     }
 
     @ParameterizedTest(name = "D6 · {0} hereda los permisos de {1}")

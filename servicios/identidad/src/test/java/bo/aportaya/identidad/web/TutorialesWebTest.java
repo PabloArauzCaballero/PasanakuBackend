@@ -39,7 +39,8 @@ import org.springframework.test.web.servlet.MockMvc;
             bo.aportaya.identidad.aplicacion.CU134ConsultarParticipante.class,
             bo.aportaya.identidad.aplicacion.CU134GestionarMedida.class,
             bo.aportaya.identidad.aplicacion.CU134LiberarEntrega.class,
-            bo.aportaya.identidad.aplicacion.ConsultarContactoEnGrupo.class
+            bo.aportaya.identidad.aplicacion.ConsultarContactoEnGrupo.class,
+            bo.aportaya.identidad.aplicacion.CU181PermitirAvisosComerciales.class
         })
 class TutorialesWebTest {
 
@@ -79,6 +80,13 @@ class TutorialesWebTest {
                 .andExpect(jsonPath("$[0].estado").value("en-progreso"))
                 .andExpect(jsonPath("$[0].indice").value(2))
                 .andExpect(jsonPath("$[0].usuarioId").doesNotExist());
+    }
+
+    @Test
+    @DisplayName("listar · 200: tambien el personal sin datos ajenos (sesion OPERADOR), y solo su propio avance")
+    void elPersonalComercialTambien() throws Exception {
+        when(progreso.listar(any())).thenReturn(List.of(fila()));
+        mvc.perform(get(BASE).with(Sesiones.como("OPERADOR"))).andExpect(status().isOk());
     }
 
     @Test

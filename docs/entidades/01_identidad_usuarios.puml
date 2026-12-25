@@ -1172,6 +1172,7 @@ entity "consentimiento" as cons {
   --
   # usuario_id : UUID <<FK, IDX>>
   tipo : VARCHAR(30) <<CK>>
+  canal : VARCHAR(15) <<CK, NULL>>
   version_documento : VARCHAR(20)
   hash_documento : VARCHAR(64)
   otorgado : BOOLEAN
@@ -1342,7 +1343,7 @@ entity "desafio_step_up" as desstep {
   * id : UUID <<PK>>
   --
   # usuario_id : UUID <<FK, IDX>>
-  proposito : VARCHAR(20) <<CK: RETIRO|PAGO_QR|TRANSFERENCIA|COMPRA|CAMBIO_CUENTA|ADMIN>>
+  proposito : VARCHAR(20) <<CK: RETIRO|PAGO_QR|TRANSFERENCIA|COMPRA|CUENTA_DESTINO|CAMBIO_CUENTA|ADMIN>>
   tipo_factor : VARCHAR(20)
   emitido_en : TIMESTAMPTZ
   expira_en : TIMESTAMPTZ <<IDX>>

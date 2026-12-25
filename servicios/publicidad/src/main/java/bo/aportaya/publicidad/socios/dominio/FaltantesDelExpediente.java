@@ -19,7 +19,9 @@ public final class FaltantesDelExpediente {
             boolean conRepresentante,
             boolean kycAprobado,
             String resultadoCribado,
-            String verificacionDeCuenta) {}
+            String verificacionDeCuenta,
+            int beneficiarios,
+            boolean beneficiariosCribados) {}
 
     public static List<String> de(Estado e, List<String> documentosObligatorios) {
         List<String> faltan = new ArrayList<>();
@@ -36,6 +38,11 @@ public final class FaltantesDelExpediente {
         }
         if (!"SIN_COINCIDENCIA".equals(e.resultadoCribado()) && !"DESCARTADA".equals(e.resultadoCribado())) {
             faltan.add("CRIBADO");
+        }
+        if (e.beneficiarios() == 0) {
+            faltan.add("BENEFICIARIOS_FINALES");
+        } else if (!e.beneficiariosCribados()) {
+            faltan.add("CRIBADO_BENEFICIARIOS");
         }
         if (!"VERIFICADO".equals(e.verificacionDeCuenta())) {
             faltan.add("CUENTA_BANCARIA_VERIFICADA");

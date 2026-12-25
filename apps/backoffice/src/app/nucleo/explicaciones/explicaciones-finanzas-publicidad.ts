@@ -119,6 +119,30 @@ export const moduloPublicidadExplicacion: ExplicacionDeModulo = {
       negocio:
         'La protección de la comunidad contra contenido inadecuado. Bloquea de raíz cualquier anuncio dudoso, préstamos informales o contenido que no respete los valores de respeto y protección familiar de AportaYa.',
     },
+    '/publicidad/avisos': {
+      sistemas:
+        'Campañas push (CU-180 a CU-182), `/campanas-push` de notificaciones: escribe `PUSH_CAMPANA_GESTIONAR` y aprueba otra persona con `PUSH_CAMPANA_APROBAR`. Solo sale a quien tiene permiso de marketing vigente, fuera del horario de descanso y dentro del tope por persona.',
+      negocio:
+        'Los avisos con novedades que mandamos al teléfono. Se escriben acá, se prueban en el teléfono propio y salen cuando otra persona los aprueba. Solo le llegan a quien dijo que los quiere recibir.',
+    },
+    '/publicidad/avisos/nuevo': {
+      sistemas:
+        'Alta de una campaña push en borrador (CU-180). El texto es igual para todos y el destino sale de una lista cerrada de pantallas que no mueven dinero.',
+      negocio:
+        'Acá se escribe el aviso: qué dice, a quién y cuándo. Guardarlo no envía nada.',
+    },
+    '/publicidad/avisos/[avisoId]': {
+      sistemas:
+        'Ficha de la campaña push: aprobación entre dos personas sobre la edición leída, pausa y reanudación sin duplicados, y resultados con su definición (CU-182).',
+      negocio:
+        'Cómo se ve el aviso, en qué está y qué pasó con él. Lo que nadie puede medir dice «Sin medición», nunca cero.',
+    },
+    '/publicidad/avisos/[avisoId]/corregir': {
+      sistemas:
+        'Edición de una campaña push todavía no aprobada: sube la edición y vuelve a borrador (CU-180).',
+      negocio:
+        'Acá se corrige un aviso que todavía no salió. Después hay que volver a pedir que lo aprueben.',
+    },
     '/publicidad/desempeno': {
       sistemas:
         'Métricas de rendimiento publicitario (CU-113): total de impresiones servidas, clics efectivos, tasa de interacción (CTR) y conversiones verificadas, garantizando la privacidad absoluta de los identificadores de usuario.',

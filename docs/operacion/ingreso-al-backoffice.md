@@ -15,7 +15,9 @@ En Coolify → aplicación `aportaya-api` → *Environment Variables*. Cargar **
 | 3 | `MFA_LLAVES` 🔒 y `MFA_LLAVE_VIGENTE` | `1:<llave de 32+ caracteres>` y `1`. **Si ya tienen valor, no cambiarlas** | Identidad no arranca |
 | 4 | `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET` 🔒, `GMAIL_REFRESH_TOKEN` 🔒, `GMAIL_FROM_EMAIL` | El cliente OAuth con permiso `gmail.send` y la cuenta que envía | No sale ningún correo |
 | 5 | `NOTIFICATION_EMAIL_PROVIDER` | `gmail_api` (códigos e invitaciones, los manda identidad) | Con `local` la siembra se ignora |
-| 6 | `NOTIFICACIONES_CORREO_PROVEEDOR` | `gmail_api` (avisos de seguridad al dueño de la cuenta) | Los avisos no salen por correo. **Hoy tampoco salen con `gmail_api`**: falta que el correo quede registrado como canal verificado |
+| 6 | `NOTIFICACIONES_CORREO_PROVEEDOR` | `gmail_api` (avisos de seguridad al dueño de la cuenta) | Los avisos no salen por correo |
+| 6b | `CONTACTO_LLAVES` 🔒 y `CONTACTO_LLAVE_VIGENTE` | `1:<llave de 32+ caracteres>` y `1`. Las usan identidad y notificaciones | Los avisos no salen por correo; identidad lo dice al arrancar |
+| 6c | `NOTIFICACIONES_CORREO_TOPE_DIARIO` y `NOTIFICACIONES_CORREO_RESERVADO` | `500` y `200` para una casilla `@gmail.com`. En Google Workspace pago Google admite 2.000 | Usa 500 y 200. Un valor mayor que el real de la casilla la deja cortada hasta 24 horas |
 | 7 | `IDENTIDAD_FACTOR_CORREO_OPERADOR` | `false` | Con `true` el operador entra con el código del correo y no se le pide activar el autenticador |
 | 8 | `IDENTIDAD_SIEMBRA_OPERADORES` | La lista del paso 2 | Vacía: no se siembra a nadie |
 
@@ -45,8 +47,9 @@ Si se prefiere un archivo, `IDENTIDAD_SIEMBRA_ARCHIVO` lleva su ruta dentro del 
 1. Aplicar las políticas de token, **antes** de redesplegar, con `despliegue/ensayos/politica_invitacion_test.sh` (cómo
    correrlo: `despliegue/TEST.md`). Agrega la política `ENROLAMIENTO_FACTOR`; sin ella no se puede activar el primer
    autenticador desde el ingreso. No cambia ninguna tabla y se puede repetir.
-2. Redesplegar. Identidad siembra sola unos segundos después de quedar lista.
-3. Buscar en el registro de identidad la línea `siembra de operadores:`. `INVITADO=n` es la cantidad de personas
+2. Crear los temas de Kafka con `despliegue/host/crear-topicos.sh`: hay uno nuevo para los correos confirmados.
+3. Redesplegar. Identidad siembra sola unos segundos después de quedar lista.
+4. Buscar en el registro de identidad la línea `siembra de operadores:`. `INVITADO=n` es la cantidad de personas
    nuevas cuya invitación aceptó Gmail; `CORREO_NO_SALIO=n`, las que Gmail rechazó. El registro nunca muestra correos.
 
 Volver a desplegar no duplica personas ni repite correos: solo reintenta lo que nunca salió.
@@ -74,6 +77,7 @@ Conviene empezar por el rol `SUPER_ADMIN`.
 | `CORREO_NO_SALIO=n` | Gmail rechazó el envío: credencial vencida o tope diario. Corregir y reiniciar identidad **pasados cinco minutos**: reintenta solo esas |
 | La cuenta ya tenía contraseña y nunca activó un autenticador | Ingresar con correo y contraseña: llega un código al correo y de ahí se activa |
 | Perdió el teléfono | «Usar un código de respaldo» en el ingreso. Después, pedir el cambio en «No puedo entrar»: lo aprueba otra persona y tarda 24 horas. Mientras tanto se entra con los códigos |
+| No llegan los avisos de seguridad | Falta `CONTACTO_LLAVES` o el tema de Kafka. Al corregirlo se registran también los correos confirmados antes; los avisos ya descartados no se reenvían |
 | Perdió el teléfono y los códigos | «No puedo entrar». Lo aprueba otra persona y el enlace sale a las 24 horas |
 
 ### Si la única persona que puede aprobar perdió su teléfono

@@ -13,8 +13,8 @@ typedef TramoDeHorario = ({int dia, String abre, String cierra});
 
 /// Una sucursal ACTIVA del comercio, donde se retira. Si el punto no es una coordenada válida
 /// queda sin mapa: no se dibuja un lugar inventado.
-class Sucursal {
-  const Sucursal({
+class SucursalDeRetiro {
+  const SucursalDeRetiro({
     required this.id,
     required this.nombre,
     required this.direccion,
@@ -40,7 +40,10 @@ const _bolivia = Duration(hours: 4);
 
 /// Si atiende en este momento y hasta cuándo. `null` si el horario es a consultar: no se afirma
 /// «cerrado» sin saberlo.
-({bool abierta, String? hasta})? atiendeAhora(Sucursal s, DateTime ahora) {
+({bool abierta, String? hasta})? atiendeAhora(
+  SucursalDeRetiro s,
+  DateTime ahora,
+) {
   if (s.horario.isEmpty) return null;
   final local = ahora.toUtc().subtract(_bolivia);
   final hora =
@@ -59,7 +62,7 @@ const _bolivia = Duration(hours: 4);
 /// Vacía = no cargó ninguna; también si el servidor todavía no tiene la operación (404/501): en
 /// los dos casos la entrega se acuerda por mensaje.
 final sucursalesDelSocioProvider = FutureProvider.autoDispose
-    .family<List<Sucursal>, String>((ref, socioId) async {
+    .family<List<SucursalDeRetiro>, String>((ref, socioId) async {
       ref.watch(generacionDeSesionProvider);
       try {
         final r = await ref

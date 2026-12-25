@@ -8,6 +8,7 @@ import 'package:aportaya_diseno/tema.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/aporte/dominio/proveedores_de_obligaciones.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/dominio/estado_de_mora.dart';
+import 'package:aportaya_movil/pantallas/pasanaku/expediente/dominio/mis_expedientes.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/pantalla_mi_estado.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/textos.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/textos_invitacion.dart';
@@ -43,6 +44,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          misExpedientesProvider.overrideWith((ref) => const []),
           estadoDelParticipanteProvider(_participante).overrideWith(
             (ref) async => aportes.EstadoDelParticipante(
               alDia: false,
@@ -154,6 +156,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          misExpedientesProvider.overrideWith((ref) => const []),
           estadoDelParticipanteProvider(_participante).overrideWith(
             (ref) async => aportes.EstadoDelParticipante(
               alDia: true,
@@ -227,6 +230,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
+          misExpedientesProvider.overrideWith((ref) => const []),
           estadoDelParticipanteProvider(
             _participante,
           ).overrideWith((ref) => estadoPendiente.future),
@@ -282,6 +286,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            misExpedientesProvider.overrideWith((ref) => const []),
             estadoDelParticipanteProvider(_participante).overrideWith((
               ref,
             ) async {

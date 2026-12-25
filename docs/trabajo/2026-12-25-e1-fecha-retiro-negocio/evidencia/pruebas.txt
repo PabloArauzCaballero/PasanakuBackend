@@ -1,0 +1,17 @@
+$ ./gradlew :servicios:nucleo-financiero:{check,webTest,integrationTest,contractTest,sagaTest} --continue
+BUILD SUCCESSFUL in 7m 6s
+nucleo-financiero/build/test-results/test -> 172 pruebas, 0 fallas, 0 omitidas
+nucleo-financiero/build/test-results/webTest -> 182 pruebas, 0 fallas, 0 omitidas
+  CU148MayorDelSocioTest: 1 pruebas, 0 fallas
+  CU148RetencionConSocioTest: 4 pruebas, 0 fallas
+  CU149RetiroDelSocioTest: 5 pruebas, 0 fallas
+  CU149RetiroRechazosTest: 10 pruebas, 0 fallas
+  CU149ReversaDeRetiroPagadoTest: 1 pruebas, 0 fallas
+nucleo-financiero/build/test-results/integrationTest -> 903 pruebas, 0 fallas, 0 omitidas
+nucleo-financiero/build/test-results/contractTest -> 16 pruebas, 0 fallas, 0 omitidas
+
+Con el rol real y SIN el arreglo (66 pruebas de socios, 4 fallas):
+CU149RetiroDelSocioTest > reintento ...        AssertionError: [B4: el instante de la orden, no el de la respuesta]
+CU148RetencionConSocioTest > cuadre de la fila NoSuchElementException: No value present
+CU148MayorDelSocioTest > venta y retiro ...    R-BIL-01: transaccion <id> sin movimientos
+CU149ReversaDeRetiroPagadoTest > compensa ...  R-BIL-01: transaccion <id> sin movimientos
