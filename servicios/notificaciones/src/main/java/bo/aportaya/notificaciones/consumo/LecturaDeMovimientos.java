@@ -31,7 +31,11 @@ final class LecturaDeMovimientos {
     static final String RETIRO_SOLICITADO = "aportaya.nucleo_financiero.retiro_solicitado";
     static final String RETIRO_PAGADO = "aportaya.nucleo_financiero.retiro_pagado";
     static final String RETIRO_RECHAZADO = "aportaya.nucleo_financiero.retiro_rechazado";
+    static final String RECARGA_RECHAZADA = "aportaya.nucleo_financiero.recarga_rechazada";
+    static final String ENTREGA_RECHAZADA = "aportaya.entregas.desembolso_rechazado";
     static final String CUENTA_REGISTRADA = "aportaya.entregas.cuenta_destino_registrada";
+    static final String ENTREGA_EN_ESPERA = "aportaya.entregas.entrega_en_espera";
+    static final String PAGO_PEDIDO = "aportaya.entregas.desembolso_ordenado";
     static final String COMPRA = "aportaya.publicidad.compra_actualizada";
     static final String VENTA_EN_LOCAL = "aportaya.publicidad.venta_en_local";
     static final String CUENTA_DEL_NEGOCIO = "aportaya.publicidad.cuenta_de_negocio_cambiada";
@@ -57,6 +61,8 @@ final class LecturaDeMovimientos {
                     case RETIRO_PAGADO ->
                         deDinero(deRetiro("EJECUTADO", cuerpo), "usuarioId", "transaccionId", cuerpo, agregado);
                     case RETIRO_RECHAZADO -> deDinero(deRetiro("FALLIDO", cuerpo), "usuarioId", null, cuerpo, agregado);
+                    case RECARGA_RECHAZADA -> LecturaDeRechazos.recarga(cuerpo, agregado);
+                    case ENTREGA_RECHAZADA -> LecturaDeRechazos.entrega(cuerpo, agregado);
                     case CUENTA_REGISTRADA ->
                         List.of(new Aviso(
                                 "CUENTA_DE_RETIRO_REGISTRADA",
@@ -71,8 +77,15 @@ final class LecturaDeMovimientos {
                         alNegocio(alNegocio, "CUENTA_DE_NEGOCIO_CAMBIADA", destinatariosDelNegocio(cuerpo), Map.of());
                         yield alNegocio;
                     }
-                    case APORTE_COMPENSADO -> deDinero("APORTE_RECHAZADO", "usuarioId", "pagoId", cuerpo, agregado);
+                    // El pago automatico reintenta cada dia y solo avisa el primer fallo y el ultimo: lo decide
+                    // aportes.
+                    case APORTE_COMPENSADO ->
+                        cuerpo.path("avisar").asBoolean(true)
+                                ? deDinero("APORTE_RECHAZADO", "usuarioId", "pagoId", cuerpo, agregado)
+                                : List.of();
                     case APORTE_REVERTIDO -> deDinero(deReversa(cuerpo), "usuarioId", "pagoId", cuerpo, agregado);
+                    case ENTREGA_EN_ESPERA -> deLaEntrega("ENTREGA_EN_ESPERA", cuerpo);
+                    case PAGO_PEDIDO -> deLaEntrega("ENTREGA_DESTRABADA", cuerpo);
                     case TURNOS -> deTurnos(cuerpo);
                     default -> throw new IllegalArgumentException("Topico sin aviso: " + registro.topic());
                 };
@@ -85,14 +98,16 @@ final class LecturaDeMovimientos {
     }
 
     /**
-     * Lo que identifica al hecho para no avisarlo dos veces. Casi siempre es el agregado del evento, salvo dos: volver a
+     * Lo que identifica al hecho para no avisarlo dos veces. Casi siempre es el agregado del evento, salvo tres: volver a
      * registrar la misma cuenta del negocio avisa OTRA vez (acordado con publicidad), y una cuota puede fallar con mas de
-     * un pago.
+     * un pago. La entrega se sigue por su periodo: antes del pago todavia no hay orden.
      */
     private static UUID hecho(ConsumerRecord<String, String> registro, JsonNode cuerpo, UUID evento) {
         return switch (registro.topic()) {
             case CUENTA_DEL_NEGOCIO -> evento;
             case APORTE_COMPENSADO, APORTE_REVERTIDO -> uuid(cuerpo, "pagoId");
+            case PAGO_PEDIDO ->
+                cuerpo.hasNonNull("periodoId") ? uuid(cuerpo, "periodoId") : UUID.fromString(registro.key());
             default -> UUID.fromString(registro.key());
         };
     }
@@ -132,13 +147,19 @@ final class LecturaDeMovimientos {
     }
 
     /** Sin persona (evento anterior al pacto, o una transferencia a la billetera de un socio) no hay a quien avisar: lista vacia. */
-    private static List<Aviso> deDinero(
-            String tipo, String titular, String comprobante, JsonNode cuerpo, UUID agregado) {
+    static List<Aviso> deDinero(String tipo, String titular, String comprobante, JsonNode cuerpo, UUID agregado) {
         if (cuerpo.path(titular).asText("").isBlank()) {
             return List.of();
         }
         UUID referencia = comprobante == null ? agregado : uuid(cuerpo, comprobante);
         return List.of(new Aviso(tipo, uuid(cuerpo, titular), importeYComprobante(cuerpo, referencia)));
+    }
+
+    /** Lo que pasa con la entrega de un turno: sin importe, sin fecha y sin decir quien falta. */
+    private static List<Aviso> deLaEntrega(String tipo, JsonNode cuerpo) {
+        return cuerpo.hasNonNull("usuarioId")
+                ? List.of(new Aviso(tipo, uuid(cuerpo, "usuarioId"), Map.of()))
+                : List.of(); // anterior al pacto: no dice a quien avisar
     }
 
     /** El contrato de {@code publicidad.compra_actualizada}: sin importes. Un hecho que no se conoce no avisa a nadie. */

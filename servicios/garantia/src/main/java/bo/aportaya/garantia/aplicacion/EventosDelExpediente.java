@@ -112,7 +112,7 @@ final class EventosDelExpediente {
                 correlacion(ctx));
     }
 
-    static EventoDominio firme(Expediente e, ContextoSesion ctx) {
+    static EventoDominio firme(Expediente e, OffsetDateTime limite, ContextoSesion ctx) {
         return new EventoDominio(
                 "garantia.expediente_firme",
                 "registro_incumplimiento",
@@ -120,7 +120,9 @@ final class EventosDelExpediente {
                 Map.of(
                         "expedienteId", e.id().toString(),
                         "codigoExpediente", e.codigoExpediente(),
-                        "usuarioId", e.usuarioId().toString()),
+                        "usuarioId", e.usuarioId().toString(),
+                        // El plazo que se cumplio: distingue un aviso de otro si el plazo empezo de nuevo.
+                        "fechaLimite", limite.toInstant().toString()),
                 correlacion(ctx));
     }
 

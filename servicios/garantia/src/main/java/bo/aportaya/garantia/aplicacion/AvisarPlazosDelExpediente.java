@@ -109,7 +109,10 @@ public class AvisarPlazosDelExpediente {
                 || firmeza.hechosDe(dsl, e).estadoDeLaApelacion() != null) {
             return false;
         }
-        outbox.emitir(dsl, EventosDelExpediente.firme(e, ctx));
+        var limite = firmeza.limiteDeApelacion(dsl, e.id())
+                .or(() -> firmeza.limiteDeDescargo(dsl, e.id()))
+                .orElseThrow(); // firme sin apelacion es siempre un plazo cumplido
+        outbox.emitir(dsl, EventosDelExpediente.firme(e, limite, ctx));
         return true;
     }
 
