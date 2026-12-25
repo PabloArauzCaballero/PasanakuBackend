@@ -76,8 +76,20 @@ Conviene empezar por el rol `SUPER_ADMIN`.
 | Perdió el teléfono | «Usar un código de respaldo» en el ingreso. Después, pedir el cambio en «No puedo entrar»: lo aprueba otra persona y tarda 24 horas. Mientras tanto se entra con los códigos |
 | Perdió el teléfono y los códigos | «No puedo entrar». Lo aprueba otra persona y el enlace sale a las 24 horas |
 
-Si la única persona con acceso pierde el teléfono y los códigos, nadie puede aprobar su pedido. Por eso conviene dejar por lo
-menos **dos** personas con `SEGURIDAD_ACCESO_RESTABLECER` activas.
+### Si la única persona que puede aprobar perdió su teléfono
+
+Nadie aprueba su propio pedido: lo impiden el servicio y la base. Entonces:
+
+- **Todavía tiene códigos de respaldo.** Puede entrar, una vez por código. No puede confirmar operaciones sensibles, y dar el
+  permiso de aprobar a otra persona es una de ellas.
+- **No le quedan códigos.** Queda afuera.
+
+En los dos casos la única salida es sumar a otra persona que apruebe. En un entorno de prueba se agrega en
+`IDENTIDAD_SIEMBRA_OPERADORES` un rol con `SEGURIDAD_ACCESO_RESTABLECER` y un correo nuevo, y se redespliega. **En producción no
+hay salida desde el sistema**, y no se toca la base a mano.
+
+Por eso, antes de operar, tiene que haber **por lo menos dos personas activas** con `SEGURIDAD_ACCESO_RESTABLECER`, cada una con
+su teléfono y sus códigos guardados. Lo tienen `SUPER_ADMIN`, `ADMIN_PLATAFORMA` y `RESPONSABLE_SEGURIDAD`.
 
 ## 6. Apagar la siembra
 
