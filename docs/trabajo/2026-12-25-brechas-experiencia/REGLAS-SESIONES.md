@@ -402,6 +402,7 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 254 | PRODUCCIÓN | El negocio puede reclamar antes de los 7 días y el dinero queda frenado hasta que se resuelve | E3, E1, E4, E5, R1, R2 |
 | 255 | PRODUCCIÓN | La declaración de cargo público no se duplica y se puede ver la ya hecha | E4, R4 |
 | 256 | PRODUCCIÓN | Los filtros por estado de reportes, alarmas y trabajos usan estados que existen, con prueba | E6, R6 |
+| 257 | PRODUCCIÓN | A los 15 días de mora el caso llega a la bandeja de una persona de cobranza | E6, R1, R4 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
