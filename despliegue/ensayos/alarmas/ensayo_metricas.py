@@ -3,7 +3,8 @@
 
     python3 despliegue/ensayos/alarmas/ensayo_metricas.py            (usa promtool dentro de prom/prometheus, con Docker)
 
-No necesita servicios. Cada caso dice que se ve en Prometheus y si la alarma tiene que sonar, callar o quedar sin medida.
+No necesita servicios. Cada caso dice que se ve en Prometheus y si la alarma tiene que sonar, callar o quedar sin medida; un numero es la
+cantidad exacta de casos que tiene que contar.
 """
 import pathlib
 import re
@@ -76,6 +77,12 @@ CASOS = [
      {ERP + 'control_total{hallazgo="sin_asiento",hecho="PAGO_REGISTRADO"}': f"_x20 1x{DIA * 2}"}, {90: CALLA, 110: SUENA, 1500: SUENA, 1700: CALLA}),
     ("ALR-31", "sigue faltando todos los dias: no deja de sonar entre corridas", "5m",
      {ERP + 'control_total{hallazgo="sin_asiento",hecho="PAGO_REGISTRADO"}': f"1x{DIA} 2x{DIA} 3x{DIA}"}, {1430: SUENA, 1450: SUENA, 2900: SUENA}),
+    ("ALR-31", "los mismos 3 cada dia son 3, tambien en la hora en que se ven dos corridas", "5m",
+     {ERP + 'control_total{hallazgo="sin_asiento",hecho="PAGO_REGISTRADO"}': f"_x20 2x{DIA - 1} 4x{DIA - 1} 6x{DIA}",
+      ERP + 'control_total{hallazgo="sin_informar",hecho="COBRO_REGISTRADO"}': f"_x20 1x{DIA - 1} 2x{DIA - 1} 3x{DIA}"},
+     {115: 3, 1500: 3, 1550: 3, 1590: 3, 2000: 3, 3000: 3, 3030: 3}),
+    ("ALR-31", "al dia siguiente hay uno mas; y un reinicio no inventa casos", "5m",
+     {ERP + 'control_total{hallazgo="sin_asiento",hecho="PAGO_REGISTRADO"}': f"_x20 3x{DIA - 1} 7x100 _x5 4x{DIA}"}, {1500: 3, 1560: 4, 2030: 4, 2200: 4}),
     ("ALR-31", "que el control falle no es un documento sin asiento", "5m", {ERP + 'control_total{hallazgo="fallos"}': f"1x{DIA}"}, {60: CALLA}),
     ("ALR-32", "corre todos los dias", "5m",
      {ERP + "control_ultimo_exito_epoch_segundos": f"0x{DIA} 86400x{DIA} 172800x{DIA} 259200x{DIA}"}, {1700: CALLA, 3000: CALLA, 5000: CALLA}),
@@ -99,6 +106,10 @@ def main():
         regla = REGLAS[rid]
         chequeos = []
         for minuto, quiero in esperado.items():
+            if isinstance(quiero, int):  # la cantidad exacta que cuenta la regla
+                chequeos.append({"expr": f"sum({consulta(regla, 'detector')})", "eval_time": f"{minuto}m",
+                                 "exp_samples": [{"labels": "{}", "value": quiero}]})
+                continue
             # Con «> bool 0» el resultado es siempre 0 o 1, sin atarse a cuantos casos cuenta la regla.
             hay = lambda e: f"count(({e}) != 0) or vector(0)"  # noqa: E731
             suena = f"clamp_max({hay(consulta(regla, 'detector'))}, 1)"

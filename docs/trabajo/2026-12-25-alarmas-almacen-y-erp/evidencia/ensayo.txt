@@ -1,9 +1,40 @@
+OK · ALR-09 · publicidad se cae con 2 compras trabadas: no se da por resuelta
+OK · ALR-09 · se arreglan de verdad
+OK · ALR-10 · un solo cliente en bucle no quita lugar a nadie
+OK · ALR-10 · la replica llega a su tope total
+OK · ALR-10 · demasiados errores distintos, y despues para
+OK · ALR-12 · todo encendido
+OK · ALR-12 · una de dos replicas lo tiene apagado
+OK · ALR-12 · nucleo todavia no informa la medida
+OK · ALR-14 · hay 3 sin sellar; un reinicio pone NaN y no la calla; la corrida siguiente da 0
+OK · ALR-14 · recien desplegado: solo NaN
+OK · ALR-14 · transparencia sin esta version
+OK · ALR-15 · corre todos los dias (la ultima buena se mueve)
+OK · ALR-15 · dejo de correr despues del primer dia
+OK · ALR-15 · nunca corrio: NaN desde el despliegue
+OK · ALR-15 · un reinicio pone NaN despues de una corrida buena
+OK · ALR-15 · transparencia sin esta version
+OK · ALR-17 · nunca falto: el contador no existe
+OK · ALR-17 · falto una vez: suena un dia y se apaga
+OK · ALR-17 · un reinicio vuelve el contador a cero y falta otra vez
+OK · ALR-24 · nadie cambio nada: el contador no existe
+OK · ALR-24 · suena un dia desde el caso y se apaga
+OK · ALR-24 · un reinicio vuelve el contador a cero y pasa otra vez
+OK · ALR-26 · corre todos los dias
+OK · ALR-26 · dejo de correr despues del primer dia
+OK · ALR-29 · nunca fallo
+OK · ALR-29 · la credencial no sirve: suena al primer caso
+OK · ALR-29 · un corte de un minuto no despierta a nadie
+OK · ALR-29 · sigue sin contestar: suena, y calla cuando se arregla
+OK · ALR-26 · siempre falla algun grupo: NaN desde el despliegue
 OK · ALR-30 · nunca fallo
 OK · ALR-30 · cinco fallas sueltas no avisan
 OK · ALR-30 · seis entre dos servicios avisan, y calla cuando para
 OK · ALR-31 · todo asentado: el contador no existe
 OK · ALR-31 · un pago sin asiento: suena un dia y calla si la corrida siguiente no encuentra nada
 OK · ALR-31 · sigue faltando todos los dias: no deja de sonar entre corridas
+OK · ALR-31 · los mismos 3 cada dia son 3, tambien en la hora en que se ven dos corridas
+OK · ALR-31 · al dia siguiente hay uno mas; y un reinicio no inventa casos
 OK · ALR-31 · que el control falle no es un documento sin asiento
 OK · ALR-32 · corre todos los dias
 OK · ALR-32 · una corrida falla: suena sin esperar las 26 horas

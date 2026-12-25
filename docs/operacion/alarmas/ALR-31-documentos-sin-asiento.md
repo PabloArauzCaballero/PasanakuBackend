@@ -13,6 +13,7 @@ En Grafana, `aportaya_erp_libro_control_total` por `hallazgo` y `hecho`:
 
 1. `sin_asiento`: el libro recibió el aviso y no lo asentó. Lo más común es que falte definir una cuenta contable. **Mientras no se defina la cuenta del banco de la empresa, va a aparecer todos los días por pagos y cobros.**
 2. `sin_informar` o `no_informado`: el aviso no salió. El control del día siguiente lo intenta de nuevo.
+3. `revertido_en_libro`: alguien revirtió a mano el asiento de un documento que en el ERP sigue vigente. Hay que anular el documento o volver a asentarlo.
 
 ## Acciones seguras
 

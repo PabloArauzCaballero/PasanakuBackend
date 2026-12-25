@@ -12,6 +12,9 @@
 | H1.S1.M2 | ALR-31: documentos de la empresa sin asiento. ALR-32: el control falló o lleva 26 horas sin una corrida buena | [ensayo.txt](./evidencia/ensayo.txt) | PASS |
 | H1.S1.M3 | Tres procedimientos y los contratos de alarmas | `comun-pruebas`: 128 casos, 0 fallas | PASS |
 
+Corrección tras la revisión de R3: ALR-31 cuenta lo que encontró la última corrida. Antes restaba 25 horas y, durante una hora por día, juntaba dos
+corridas y avisaba casos nuevos que no había. El ensayo ahora comprueba la cantidad.
+
 ## A medias
 Ninguna.
 
@@ -31,6 +34,7 @@ Ninguna.
 Ninguno.
 
 ## Riesgos residuales
+- **Todavía nadie emite `aportaya_almacen_fallas_total`** en ninguna rama publicada (revisado el 2026-12-25): hasta que lo haga E10, ALR-30 no puede sonar.
 - ALR-31 va a sonar todos los días por pagos y cobros hasta que Contabilidad defina la cuenta del banco de la empresa. Es cierto y está dicho en el procedimiento.
 - Si el nombre de una medida cambia, la alarma calla. Se comprueba al unir.
 

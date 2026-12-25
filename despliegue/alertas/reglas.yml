@@ -620,9 +620,10 @@ reglas:
     evento_notificable: OPERACION_DOCUMENTOS_SIN_ASIENTO
     runbook: docs/operacion/alarmas/ALR-31-documentos-sin-asiento.md
     fuente: prometheus
-    # Corre una vez por dia y cada corrida suma lo que encontro: 25 horas alcanzan una corrida sin dejar huecos entre dos.
+    # Corre una vez por dia y suma lo que encontro a un contador: se toma el ultimo salto de las ultimas 25 horas, que es lo que
+    # encontro la ultima corrida. Restar 25 horas juntaria dos corridas durante una hora y avisaria «casos nuevos» que no hay.
     detector: |
-      ceil(sum((aportaya_erp_libro_control_total{hallazgo=~"sin_asiento|sin_informar|no_informado"} - aportaya_erp_libro_control_total{hallazgo=~"sin_asiento|sin_informar|no_informado"} offset 25h) >= 0 or aportaya_erp_libro_control_total{hallazgo=~"sin_asiento|sin_informar|no_informado"}) > 0)
+      ceil(last_over_time((sum((aportaya_erp_libro_control_total{hallazgo=~"sin_asiento|sin_informar|no_informado|revertido_en_libro"} - aportaya_erp_libro_control_total{hallazgo=~"sin_asiento|sin_informar|no_informado|revertido_en_libro"} offset 5m) >= 0 or aportaya_erp_libro_control_total{hallazgo=~"sin_asiento|sin_informar|no_informado|revertido_en_libro"}) > 0)[25h:5m]))
 
   - id: ALR-32
     nombre: control_del_erp_detenido
