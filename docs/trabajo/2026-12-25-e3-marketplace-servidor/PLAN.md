@@ -145,7 +145,7 @@
 | H6.S1.M13 | Compras entregadas y trabadas en `PAGO_FALLIDO` | se pagan una sola vez aunque las retomen varios a la vez; un rechazo definitivo no se reintenta | `--tests '*ComprasAMedias*'` → verde | HECHO |
 | H6.S1.M14 | Cuentas de demostración del portal con su rol | en una base nueva, las tres cuentas traen `ANUNCIANTE` | siembra en base nueva → 3 cuentas | HECHO |
 | H6.S1.M15 | Métrica de compras trabadas para la alarma de Operaciones | cuenta las que ya no se arreglan solas | `--tests '*ComprasAMedias*'` → verde | HECHO |
-| H6.S1.M16 | Unión con #978 (`77d790a5e`), que trae #993, #1007, #1063 y #1048 | esquema y semillas dos veces sobre bases de `dev` y de `test`, sin deriva contra una base nueva; suites en verde | comparación de esquemas y suites de publicidad, identidad, núcleo, contratos y portal → 0 fallos | HECHO |
+| H6.S1.M16 | Unión con #978 (`77d790a5e`), que trae #993, #1007, #1063 y #1048, y con #1070 (`8730d28ad`) | esquema y semillas dos veces sobre bases de `dev` y de `test`, sin deriva contra una base nueva; suites en verde | comparación de esquemas y suites de publicidad, identidad, núcleo, contratos y portal → 0 fallos | HECHO |
 
 ## H7 — Permisos por acción y sucursal, sobre el trabajo de E7
 **CA:** quien está limitado a una sucursal no ve ni confirma ventas de otra. **DoD:** los comandos de la tabla. **Estado:** HECHO
