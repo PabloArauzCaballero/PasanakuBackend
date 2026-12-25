@@ -3,32 +3,18 @@ package bo.aportaya.entregas.aplicacion;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyInt;
-import static org.mockito.ArgumentMatchers.eq;
-import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import bo.aportaya.entregas.aplicacion.EntregaAutomatica.PeriodoRecaudado;
 import bo.aportaya.entregas.aplicacion.EntregaAutomatica.Resultado;
-import bo.aportaya.entregas.aplicacion.PasosDeEntregaAutomatica.Pendiente;
-import bo.aportaya.entregas.dominio.FondeoDelPozo;
-import bo.aportaya.entregas.dominio.puertos.MetodoDeDesembolso;
 import bo.aportaya.entregas.dominio.puertos.RecaudoDelPozo;
-import bo.aportaya.entregas.dominio.puertos.TitularDelTurno;
-import bo.aportaya.entregas.dominio.puertos.TitularDelTurno.Respuesta;
-import bo.aportaya.entregas.infraestructura.SagaDeEntregaAutomaticaRepositorio.Saga;
-import bo.aportaya.entregas.infraestructura.TurnoDelGrupoRepositorio.Turno;
-import bo.aportaya.plataforma.dominio.Dinero;
-import bo.aportaya.plataforma.dominio.Moneda;
-import bo.aportaya.plataforma.dominio.Reloj;
 import java.time.Duration;
-import java.time.Instant;
-import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.mockito.ArgumentCaptor;
@@ -38,71 +24,7 @@ import org.mockito.ArgumentCaptor;
  * puerto {@link RecaudoDelPozo}; el registro, los pasos locales y el desembolso son mocks. La persistencia real esta en
  * {@code CU133EntregaAutomaticaTest} y {@code CU133DesembolsoAutomatico*Test}.
  */
-class EntregaAutomaticaTest {
-
-    private static final UUID TITULAR = UUID.randomUUID();
-
-    private static final TitularDelTurno CON_DUENO = turno -> Optional.of(new Respuesta(Optional.of(TITULAR)));
-
-    private static final UUID GRUPO = UUID.randomUUID();
-    private static final UUID PERIODO = UUID.randomUUID();
-    private static final UUID TURNO = UUID.randomUUID();
-    private static final String CORRELACION = UUID.randomUUID().toString();
-    private static final Reloj RELOJ = Reloj.fijo(Instant.parse("2026-11-21T15:00:00Z"));
-
-    /** DOBLE de aportes: responde lo cargado; vacio = caido. */
-    private static final class Aportes implements RecaudoDelPozo {
-        Optional<Recaudo> respuesta = Optional.empty();
-        final AtomicInteger consultas = new AtomicInteger();
-
-        @Override
-        public Optional<Recaudo> consultar(UUID periodoId) {
-            consultas.incrementAndGet();
-            return respuesta;
-        }
-    }
-
-    /** DOBLE del puerto {@link MetodoDeDesembolso} con la PROPUESTA del diseño (DECISION_REQUIRED). */
-    private Optional<String> metodoElegido = Optional.of("BILLETERA_MOVIL");
-
-    private final MetodoDeDesembolso metodo = beneficiario -> metodoElegido;
-    private final PasosDeEntregaAutomatica pasos = mock(PasosDeEntregaAutomatica.class);
-    private final RegistroDelFondeo registro = mock(RegistroDelFondeo.class);
-    private final Aportes aportes = new Aportes();
-    /** DOBLE del paso que sigue al fondeo (se prueba en CU133DesembolsoAutomatico*Test). */
-    private final DesembolsoAutomatico desembolso = mock(DesembolsoAutomatico.class);
-
-    private final EntregaAutomatica automatica = new EntregaAutomatica(
-            pasos, new CU22EntregarPozoCompleto(aportes, registro, CON_DUENO), RELOJ, metodo, desembolso);
-
-    private void elDesembolsoDa(DesembolsoAutomatico.Resultado resultado) {
-        when(desembolso.avanzar(any(), eq(PERIODO), eq("BILLETERA_MOVIL"), eq(CORRELACION)))
-                .thenReturn(resultado);
-    }
-
-    private static Dinero bob(String monto) {
-        return Dinero.de(monto, Moneda.BOB);
-    }
-
-    private void hayAviso(Optional<Turno> turno) {
-        when(pasos.pendiente(PERIODO))
-                .thenReturn(Optional.of(new Pendiente(new Saga(PERIODO, GRUPO, "INICIADA", CORRELACION), turno)));
-    }
-
-    private static Optional<Turno> turnoDe(UUID grupo) {
-        return Optional.of(new Turno(TURNO, grupo, PERIODO, UUID.randomUUID(), TITULAR, 1));
-    }
-
-    private void aportesConfirma(UUID grupo, String confirmado) {
-        aportes.respuesta = Optional.of(new RecaudoDelPozo.Recaudo(
-                PERIODO, grupo, OffsetDateTime.now(), bob("6000.00"), bob(confirmado), bob("0.00")));
-    }
-
-    private void elRegistroDeja(String estado) {
-        var cifras = new FondeoDelPozo.Resultado(bob("6000.00"), bob("6000.00"), bob("0.00"), bob("0.00"), bob("0.00"));
-        when(registro.refondear(any(), any(), any(), any(), org.mockito.ArgumentMatchers.eq(false)))
-                .thenReturn(new RegistroDelFondeo.Salida(UUID.randomUUID(), UUID.randomUUID(), estado, cifras, true));
-    }
+class EntregaAutomaticaTest extends BaseDeLaDecisionDeLaSaga {
 
     @Test
     @DisplayName(
@@ -156,21 +78,6 @@ class EntregaAutomaticaTest {
     }
 
     @Test
-    @DisplayName("invalido: aportes no contesta al emitir: la saga espera; y un rechazo de dinero la cierra FALLIDA")
-    void aportesCaidoAlEmitirYRechazo() {
-        hayAviso(turnoDe(GRUPO));
-        aportesConfirma(GRUPO, "6000.00");
-        elRegistroDeja("FONDEADO");
-        elDesembolsoDa(DesembolsoAutomatico.Resultado.ESPERA_APORTES);
-        assertThat(automatica.avanzar(PERIODO)).isEqualTo(Resultado.ESPERA_APORTES);
-        verify(pasos).postergar(PERIODO, CORRELACION);
-
-        elDesembolsoDa(DesembolsoAutomatico.Resultado.RECHAZADO);
-        assertThat(automatica.avanzar(PERIODO)).isEqualTo(Resultado.RECHAZADO);
-        verify(pasos).cerrar(PERIODO, "FALLIDA", 9, CORRELACION);
-    }
-
-    @Test
     @DisplayName("correcto: el aviso nuevo se registra y fondea en el mismo paso")
     void avisoNuevoFondea() {
         var aviso = new PeriodoRecaudado(UUID.randomUUID(), UUID.randomUUID(), PERIODO, GRUPO, "COMPLETO");
@@ -202,8 +109,7 @@ class EntregaAutomaticaTest {
 
         assertThat(automatica.avanzar(PERIODO)).isEqualTo(Resultado.ESPERA_TURNO);
         assertThat(aportes.consultas).hasValue(0);
-        verify(pasos).postergar(PERIODO, CORRELACION);
-        verify(pasos, never()).cerrar(any(), any(), anyInt(), any());
+        seReintenta("TURNO_DESCONOCIDO");
     }
 
     @Test
@@ -227,38 +133,6 @@ class EntregaAutomaticaTest {
     }
 
     @Test
-    @DisplayName("invalido: aportes caido no escribe nada y la saga se reintenta")
-    void aportesCaido() {
-        hayAviso(turnoDe(GRUPO));
-
-        assertThat(automatica.avanzar(PERIODO)).isEqualTo(Resultado.ESPERA_APORTES);
-        verify(registro, never()).refondear(any(), any(), any(), any(), org.mockito.ArgumentMatchers.anyBoolean());
-        verify(pasos).postergar(PERIODO, CORRELACION);
-        verify(pasos, never()).cerrar(any(), any(), anyInt(), any());
-    }
-
-    @Test
-    @DisplayName("invalido: un recaudo de otro grupo rechaza la saga y no fondea")
-    void recaudoDeOtroGrupo() {
-        hayAviso(turnoDe(GRUPO));
-        aportesConfirma(UUID.randomUUID(), "6000.00");
-
-        assertThat(automatica.avanzar(PERIODO)).isEqualTo(Resultado.RECHAZADO);
-        verify(registro, never()).refondear(any(), any(), any(), any(), org.mockito.ArgumentMatchers.anyBoolean());
-        verify(pasos).cerrar(PERIODO, "FALLIDA", 9, CORRELACION);
-    }
-
-    @Test
-    @DisplayName("invalido: un turno de otro grupo rechaza la saga sin preguntar a aportes")
-    void turnoDeOtroGrupo() {
-        hayAviso(turnoDe(UUID.randomUUID()));
-
-        assertThat(automatica.avanzar(PERIODO)).isEqualTo(Resultado.RECHAZADO);
-        assertThat(aportes.consultas).hasValue(0);
-        verify(pasos).cerrar(PERIODO, "FALLIDA", 9, CORRELACION);
-    }
-
-    @Test
     @DisplayName("limite: sin cuenta verificada todavia no hay metodo: la saga espera y no se fondea")
     void sinMetodoEspera() {
         hayAviso(turnoDe(GRUPO));
@@ -271,22 +145,11 @@ class EntregaAutomaticaTest {
     }
 
     @Test
-    @DisplayName("invalido: un metodo fuera del contrato del puerto rechaza la saga y no fondea")
-    void metodoFueraDelContrato() {
-        hayAviso(turnoDe(GRUPO));
-        metodoElegido = Optional.of("EFECTIVO_ORGANIZADOR");
-
-        assertThat(automatica.avanzar(PERIODO)).isEqualTo(Resultado.RECHAZADO);
-        verify(registro, never()).refondear(any(), any(), any(), any(), org.mockito.ArgumentMatchers.anyBoolean());
-        verify(pasos).cerrar(PERIODO, "FALLIDA", 9, CORRELACION);
-    }
-
-    @Test
     @DisplayName("limite: el barrido sigue con las demas sagas aunque una falle")
     void barridoSigueTrasUnFallo() {
         UUID roto = UUID.randomUUID();
-        when(pasos.iniciadas(eq(RELOJ.ahora().minus(Duration.ofMinutes(5)).atOffset(java.time.ZoneOffset.UTC)), eq(10)))
-                .thenReturn(List.of(roto, PERIODO));
+        var ahora = RELOJ.ahora().atOffset(ZoneOffset.UTC);
+        when(pasos.iniciadas(ahora.minus(Duration.ofMinutes(5)), ahora, 10)).thenReturn(List.of(roto, PERIODO));
         when(pasos.pendiente(roto)).thenThrow(new IllegalStateException("base caida"));
         hayAviso(turnoDe(GRUPO));
         aportesConfirma(GRUPO, "6000.00");

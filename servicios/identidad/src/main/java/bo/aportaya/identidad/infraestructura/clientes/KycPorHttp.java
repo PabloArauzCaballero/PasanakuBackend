@@ -2,6 +2,7 @@ package bo.aportaya.identidad.infraestructura.clientes;
 
 import bo.aportaya.identidad.dominio.BorradorOnboardingDatos;
 import bo.aportaya.identidad.dominio.DocumentoDeIdentidad;
+import bo.aportaya.identidad.dominio.puertos.AprobadasEnKyc;
 import bo.aportaya.identidad.dominio.puertos.ExpedienteEnKyc;
 import bo.aportaya.identidad.infraestructura.EmisorParaKyc;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -12,7 +13,9 @@ import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import java.time.Duration;
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -38,7 +41,7 @@ import org.springframework.web.client.RestClientResponseException;
  * del negocio (documento de otra persona = {@code AP-CU01-03}, campo documento). Ningun dato de la llamada va al log.
  */
 @Component
-public class KycPorHttp implements ExpedienteEnKyc {
+public class KycPorHttp implements ExpedienteEnKyc, AprobadasEnKyc {
 
     private static final Logger BITACORA = LoggerFactory.getLogger(KycPorHttp.class);
 
@@ -138,6 +141,20 @@ public class KycPorHttp implements ExpedienteEnKyc {
                 .toBodilessEntity());
     }
 
+    @Override
+    public List<Aprobada> aprobadasVigentes(Collection<UUID> usuarioIds) {
+        var respuesta = llamar("consultar las aprobadas vigentes", rest -> rest.post()
+                .uri("/kyc/verificaciones/aprobadas-vigentes")
+                .headers(this::firmado)
+                .body(Map.of("usuarioIds", usuarioIds))
+                .retrieve()
+                .body(AprobadasVigentes.class));
+        if (respuesta == null || respuesta.aprobadas() == null) {
+            throw noDisponible();
+        }
+        return respuesta.aprobadas();
+    }
+
     private void firmado(HttpHeaders cabeceras) {
         ClienteDeServicio.propagarElToken(cabeceras);
         cabeceras.setBearerAuth(
@@ -189,6 +206,9 @@ public class KycPorHttp implements ExpedienteEnKyc {
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     private record Disponibilidad(Boolean disponible, UUID titularId) {}
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    private record AprobadasVigentes(List<Aprobada> aprobadas) {}
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     private record Abierta(UUID verificacionId) {}

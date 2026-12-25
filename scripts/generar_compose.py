@@ -358,6 +358,8 @@ DE_DESARROLLO = {
     # D30 · interruptor de servidor del dinero real: apagado en desarrollo (aportes no arranca fuera de local/test sin declararlo).
     "DINERO_REAL_HABILITADO": "false",
     # D31 · tope del piloto: en desarrollo sin tope practico (los recorridos y el volumen crean muchos grupos y personas).
+    # grupos · en desarrollo no se precalienta el alta: los demas servicios suelen estar apagados.
+    "GRUPOS_PRECALENTAMIENTO_HABILITADO": "false",
     "PILOTO_MAX_GRUPOS": "100000",
     "PILOTO_MAX_PERSONAS": "100000",
     "APORTES_PASARELA_PROVEEDOR": "QR_INTEROP",
@@ -721,6 +723,8 @@ DE_ENTORNO = {
     "DINERO_REAL_HABILITADO": "${DINERO_REAL_HABILITADO:-false}",
     # D31 (Pablo, 2026-12-09) · tamano del piloto: 10 grupos vivos y 100 personas. El TEST que necesite mas lo sube con
     # la variable de entorno; 0 = pausa de altas.
+    # grupos · recorre al arrancar las lecturas de crear un grupo: sin esto la primera alta tras un despliegue da 504.
+    "GRUPOS_PRECALENTAMIENTO_HABILITADO": "${GRUPOS_PRECALENTAMIENTO_HABILITADO:-true}",
     "PILOTO_MAX_GRUPOS": "${PILOTO_MAX_GRUPOS:-10}",
     "PILOTO_MAX_PERSONAS": "${PILOTO_MAX_PERSONAS:-100}",
     "APORTES_PASARELA_PROVEEDOR": "${APORTES_PASARELA_PROVEEDOR:-QR_INTEROP}",
