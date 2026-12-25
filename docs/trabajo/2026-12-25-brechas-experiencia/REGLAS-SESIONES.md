@@ -317,6 +317,7 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 169 | PRODUCCIÓN | No se avisa «en espera» una entrega cuyo período ya se completó | E4 |
 | 170 | PRODUCCIÓN (a TEST si llega) | A quien le toca el turno y no tiene cuenta de cobro apta se le avisa antes y cuando queda en espera | E12 |
 | 171 | TEST | Identidad tiene margen de memoria y un tope de cálculos simultáneos, probado con muchos ingresos a la vez | D1, E17 |
+| 172 | TEST | Una cuota reversada con un reembolso apenas pedido queda pendiente, y la plata vuelve una sola vez | E11 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
