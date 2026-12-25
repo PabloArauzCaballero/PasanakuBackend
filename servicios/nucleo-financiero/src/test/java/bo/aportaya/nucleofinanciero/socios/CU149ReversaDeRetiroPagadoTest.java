@@ -54,7 +54,8 @@ class CU149ReversaDeRetiroPagadoTest extends BaseDeRetiroDeSocio {
                                 new CuentaContableRepositorio(),
                                 new AsientoRepositorio(),
                                 new Outbox("nucleo_financiero"),
-                                Reloj.delSistema())));
+                                Reloj.delSistema())),
+                bo.aportaya.nucleofinanciero.ReversosDePrueba.cuotaPorQr());
         var quienPide = contextoDe(usuario());
         var quienAutoriza = contextoDe(usuario());
         var solicitud = transaccion.execute(t -> reversoCU.solicitar(

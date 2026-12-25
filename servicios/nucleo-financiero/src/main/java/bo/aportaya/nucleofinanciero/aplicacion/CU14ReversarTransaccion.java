@@ -19,6 +19,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Stream;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -59,6 +60,7 @@ public class CU14ReversarTransaccion {
     private final Reloj reloj;
     private final CargoDelReverso cargo;
     private final ContraAsientoDelReverso contra;
+    private final DevolucionDeCuotaPorQr cuotaPorQr;
 
     public CU14ReversarTransaccion(
             Datos datos,
@@ -69,7 +71,8 @@ public class CU14ReversarTransaccion {
             Outbox outbox,
             Reloj reloj,
             CargoDelReverso cargo,
-            ContraAsientoDelReverso contra) {
+            ContraAsientoDelReverso contra,
+            DevolucionDeCuotaPorQr cuotaPorQr) {
         this.datos = datos;
         this.reversos = reversos;
         this.solicitudes = solicitudes;
@@ -79,6 +82,7 @@ public class CU14ReversarTransaccion {
         this.reloj = reloj;
         this.cargo = cargo;
         this.contra = contra;
+        this.cuotaPorQr = cuotaPorQr;
     }
 
     /** Primer acto: registra la solicitud, con quien la pide tomado de la sesion. No mueve saldo. */
@@ -185,8 +189,8 @@ public class CU14ReversarTransaccion {
 
         // Se bloquean las cuentas que el reverso va a tocar, en orden de
         // identificador: es el mismo cuidado que en la transferencia.
-        original.patas().stream()
-                .map(ReversoRepositorio.Movimiento::cuentaId)
+        Optional<UUID> persona = cuotaPorQr.quienRecibe(dsl, original);
+        Stream.concat(original.patas().stream().map(ReversoRepositorio.Movimiento::cuentaId), persona.stream())
                 .distinct()
                 .sorted()
                 .forEach(cuenta -> cuentas.bloquear(dsl, cuenta));
@@ -251,6 +255,7 @@ public class CU14ReversarTransaccion {
                 original.montoTotal(),
                 ahora);
         cargo.revertir(dsl, original, transaccionReverso, ctx);
+        persona.ifPresent(billetera -> cuotaPorQr.aplicar(dsl, original, billetera, ctx, ahora));
 
         // B-47 / R5-17: la tercera fuente (aportes) converge por este evento; ver EventosDelReverso.
         outbox.emitir(

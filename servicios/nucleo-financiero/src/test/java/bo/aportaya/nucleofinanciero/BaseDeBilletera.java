@@ -155,7 +155,8 @@ abstract class BaseDeBilletera {
                                 new bo.aportaya.nucleofinanciero.infraestructura.CuentaContableRepositorio(),
                                 new bo.aportaya.nucleofinanciero.infraestructura.AsientoRepositorio(),
                                 new Outbox("nucleo_financiero"),
-                                Reloj.delSistema())));
+                                Reloj.delSistema())),
+                ReversosDePrueba.cuotaPorQr());
         conciliaciones = new ConciliacionRepositorio();
         extractoCU = new CU15EmitirExtracto(
                 new Datos(dsl),
