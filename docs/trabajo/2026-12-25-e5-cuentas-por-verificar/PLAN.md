@@ -46,6 +46,7 @@ su cuenta o él la rechazó, la pantalla le dice por qué no puede.
 | H1.S2.M2 | Registro y pedido de revisión escriben la fecha | la fila la tiene | prueba de integración → PASS | TODO |
 | H1.S2.M3 | Lectura paginada con rastro y rol real | orden, motivo y rastro correctos con `svc_entregas` | prueba de integración → PASS | TODO |
 | H1.S2.M4 | Contrato y ruta (después de #1040 y #1052) | 403 sin permiso, 200 con página | prueba web → PASS | TODO |
+| H1.S2.M5 | (Encontrada en el camino) la prueba de firma inválida de CU-28 falla 1 de cada 256 veces | la firma mala nunca es igual a la buena | `CU28AvisoFirmadoDelProveedorTest` → PASS | TODO |
 
 ### H1.S3 — Cierre
 **CA:** pantalla y servidor hablan el mismo contrato.

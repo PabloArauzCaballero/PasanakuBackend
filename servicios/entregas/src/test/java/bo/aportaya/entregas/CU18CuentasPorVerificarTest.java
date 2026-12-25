@@ -125,7 +125,7 @@ class CU18CuentasPorVerificarTest extends BaseDeVerificacionPorOperador {
 
     @Test
     @DisplayName("Dada una cuenta por verificar · Cuando un operador abre la cola · Entonces queda una fila de lectura"
-            + " por titular mostrado, sin el numero ni el nombre")
+            + " por titular mostrado, sin el número ni el nombre")
     void dejaRastroDeLaLectura() {
         Cuenta c = pendiente();
         ContextoSesion op = operador();
