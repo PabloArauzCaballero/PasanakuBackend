@@ -162,7 +162,15 @@ c = cargar(); glob(c, "post-function")["service"] = "aportes"; v["m8-post-functi
 # generador, salidas fuera de global, marca decodificada) para que cada mutante tenga un caso que lo delate.
 import copy
 UUID = "7d1c2e4a-0000-4000-8000-00000000abcd"
-def up(c, n): return next(u for u in c["upstreams"] if u["name"] == n)
+# Produccion no lleva balanceador (una sola replica): se agrega como lo emite el generador para varias, que es kong.yml.
+MODELO = yaml.safe_load(open(base.rsplit("/", 1)[0] + "/kong.yml"))["upstreams"][0]
+def up(c, n):
+    u = next((u for u in c["upstreams"] if u["name"] == n), None)
+    if u is None:
+        svc = n.removesuffix(".upstream")
+        u = {**copy.deepcopy(MODELO), "name": n, "targets": [{"target": f"{svc}:8080", "weight": 100}]}
+        c["upstreams"].append(u); next(s for s in c["services"] if s["name"] == svc)["host"] = n
+    return u
 def activo(c, n):  # el YAML comparte healthchecks por ancla: cada upstream con su copia
     u = up(c, n); u["healthchecks"] = copy.deepcopy(u["healthchecks"]); return u["healthchecks"]["active"]
 def otel(c): return glob(c, "opentelemetry")["config"]
