@@ -57,6 +57,20 @@ class CU153BoletoTest extends BaseDeTiempoReal {
     }
 
     @Test
+    @DisplayName("con el rol REAL del servicio, un participante emite su boleto y el socket lo canjea (RLS del boleto)")
+    void conElRolDelServicio() {
+        boolean canjeado = enTransaccion(() -> {
+            dsl.execute("SET LOCAL ROLE svc_conversaciones");
+            String boleto = emision.emitir(contextoDe(usuario), sesion).boleto();
+            return autenticacion
+                    .autenticar(boleto, UUID.randomUUID().toString())
+                    .isPresent();
+        });
+
+        assertThat(canjeado).isTrue();
+    }
+
+    @Test
     @DisplayName("Rechaza: guardar el boleto en claro — es de 256 bits y la base guarda solo su SHA-256")
     void laBaseGuardaSoloElHash() {
         String boleto = emitir();

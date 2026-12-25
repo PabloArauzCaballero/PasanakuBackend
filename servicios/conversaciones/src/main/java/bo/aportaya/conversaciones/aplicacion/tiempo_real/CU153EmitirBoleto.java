@@ -56,15 +56,19 @@ public class CU153EmitirBoleto {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC).truncatedTo(ChronoUnit.MICROS);
         Boleto boleto = Boleto.nuevo();
         OffsetDateTime vence = ahora.plus(vigencia);
-        datos.conContexto(ctx, dsl -> {
-            // Una app que reconecta en bucle pide un boleto por intento: el tope corta el bucle, no al usuario.
-            boletos.bloquearEmision(dsl, ctx.usuarioId());
-            if (boletos.emitidosDesde(dsl, ctx.usuarioId(), ahora.minusMinutes(1)) >= maximoPorMinuto) {
-                throw new LimiteDeUsoExcedido(Duration.ofMinutes(1));
-            }
-            boletos.emitir(dsl, ctx.usuarioId(), sesionId, ambito, boleto.hash(), ahora, vence);
-            return null;
-        });
+        // El RLS del boleto solo deja al sistema (R-SEG): nadie lee ni escribe boletos en nombre propio. El actor del
+        // pedido sigue siendo la persona, y todo lo que se consulta y escribe lleva SU id.
+        datos.conContexto(
+                ctx,
+                dsl -> Datos.comoSistema(dsl, () -> {
+                    // Una app que reconecta en bucle pide un boleto por intento: el tope corta el bucle, no al usuario.
+                    boletos.bloquearEmision(dsl, ctx.usuarioId());
+                    if (boletos.emitidosDesde(dsl, ctx.usuarioId(), ahora.minusMinutes(1)) >= maximoPorMinuto) {
+                        throw new LimiteDeUsoExcedido(Duration.ofMinutes(1));
+                    }
+                    boletos.emitir(dsl, ctx.usuarioId(), sesionId, ambito, boleto.hash(), ahora, vence);
+                    return null;
+                }));
         return new BoletoEmitido(boleto.valor(), vence);
     }
 

@@ -17,6 +17,7 @@ import 'resumen_de_avance.dart';
 import 'temas_de_ayuda.dart';
 import 'tarjeta_de_tutorial_en_lista.dart';
 import 'textos.dart';
+import 'tickets/accesos_a_soporte.dart';
 import 'vista_de_tutoriales.dart';
 
 /// **El centro de tutoriales.** Lista lo que esta persona puede aprender, con su
@@ -97,6 +98,8 @@ class _PantallaCentroDeAyudaState extends ConsumerState<PantallaCentroDeAyuda> {
               style: Tipo.cuerpoChico.copyWith(color: t.text2),
             ),
             const SizedBox(height: Espacio.s4),
+            const AccesosASoporte(),
+            const SizedBox(height: Espacio.s5),
             MarcaDeTutorial(
               id: 'ayuda.avance',
               hijo: ResumenDeAvance(
