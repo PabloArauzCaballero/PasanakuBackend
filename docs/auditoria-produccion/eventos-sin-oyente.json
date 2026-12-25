@@ -12,7 +12,8 @@
   "plan.vencido": "El mismo control deja abierto un hallazgo de auditoría.",
   "seguridad.plazo_reporte_vencido": "El mismo control deja abierto un hallazgo de auditoría.",
   "cumplimiento.reporte_vencido": "El mismo control deja abierto un hallazgo de auditoría.",
-  "nucleo_financiero.limite_rechazo": "La persona recibe el rechazo en la misma respuesta."
+  "nucleo_financiero.limite_rechazo": "La persona recibe el rechazo en la misma respuesta.",
+  "cumplimiento.requerimiento_respuesta_preparada": "Rastro de quién dejó lista la respuesta a una autoridad (CU-45). Quien aprueba la ve en su pantalla, y si falta una firma avisa la alarma ALR-20; nadie tiene que actuar por el evento."
  },
  "falta_oyente": {
   "grupos.retiro_liquidado": {
@@ -214,6 +215,14 @@
   "nucleo_financiero.cuenta_de_negocio_registrada": {
    "duena": "E3 · publicidad",
    "que_falta": "SEGURIDAD. Lo escucha publicidad y avisa por publicidad.cuenta_de_negocio_cambiada; entra con la rama de E3. Avisarle al negocio que cambio la cuenta donde cobra, para que lo note si no fue el. Hasta entonces lo frena la espera de 72 horas y la verificacion."
+  },
+  "erp.hecho_contable": {
+   "duena": "E14 · erp",
+   "que_falta": "DINERO. El oyente que lo asienta viene en #1177. Al unirlo, sacar de acá."
+  },
+  "erp.hecho_contable_anulado": {
+   "duena": "E14 · erp",
+   "que_falta": "DINERO. El oyente que lo asienta viene en #1177. Al unirlo, sacar de acá."
   }
  },
  "oyentes_sin_emisor": {
@@ -250,7 +259,7 @@
    "que_falta": "Falta que E3 lo publique, en su PR siguiente a #977. Hasta entonces el negocio no recibe el aviso de la venta en el local."
   }
  },
- "tope_sin_revisar": 141,
+ "tope_sin_revisar": 140,
  "sin_revisar": [
   "aportes.conciliacion_ejecutada",
   "aportes.obligaciones_generadas",
@@ -334,7 +343,6 @@
   "notificaciones.notificacion_suprimida",
   "notificaciones.remitente_desconocido",
   "notificaciones.respuesta_procesada",
-  "nucleo_financiero.asiento_registrado",
   "nucleo_financiero.asiento_reversado",
   "nucleo_financiero.billetera_abierta",
   "nucleo_financiero.billetera_cerrada",
