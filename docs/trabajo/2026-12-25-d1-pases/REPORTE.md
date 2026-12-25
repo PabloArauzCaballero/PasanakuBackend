@@ -83,7 +83,7 @@ La primera ida **falló** por dos errores de mis guiones, no del producto: `iden
 
 ### `test` cambió a las 21:28 UTC
 
-#1167 llevó a `test` el tramo 1 (`fc3963287`). No se sabe desde acá si se desplegó. La guía reconoce las dos situaciones. T1 ensayó los datos con `dev` 9c52b00de desde las dos versiones: ninguna fila perdida, sin deriva, el mayor cuadra, la vuelta atrás deja la base igual, y los dos caminos terminan en el mismo esquema y las mismas filas en 546 tablas (`evidencia/ensayo-datos-desde-fc3963287-t1.txt`). Son datos sintéticos: no dicen nada de filas raras que pueda haber en TEST. Con los servicios, T1 confirmó que `fc3963287` no levanta sin la cuenta de `aportes`: caen 14 de 17 (`evidencia/servicios-fc3963287-t1.txt`). Falta ver el retiro y la cuenta de cobro.
+#1167 llevó a `test` el tramo 1 (`fc3963287`). No se sabe desde acá si se desplegó. La guía reconoce las dos situaciones. T1 ensayó los datos con `dev` 9c52b00de desde las dos versiones: ninguna fila perdida, sin deriva, el mayor cuadra, la vuelta atrás deja la base igual, y los dos caminos terminan en el mismo esquema y las mismas filas en 546 tablas (`evidencia/ensayo-datos-desde-fc3963287-t1.txt`). Son datos sintéticos: no dicen nada de filas raras que pueda haber en TEST. Con los servicios, T1 confirmó que `fc3963287` no levanta sin la cuenta de `aportes`: caen 14 de 17 (`evidencia/servicios-fc3963287-t1.txt`). Con las cuentas, levantan los 18. Sin `RETIRO_DESEMBOLSO_MODO`, todo retiro se rechaza sin apartar plata, y registrar la cuenta de cobro pide un código que esa app no manda: los dos hallazgos que había hecho leyendo, confirmados.
 
 ### Ensayo de datos con `dev` 7dffa87c8, corrido por T1
 

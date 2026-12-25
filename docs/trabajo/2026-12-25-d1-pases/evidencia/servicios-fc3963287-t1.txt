@@ -10,3 +10,13 @@ fc3963287 SIN APORTES_SERVICIO_*, con las otras diez cuentas: NO LEVANTA
   (levanto el compose directo: no paso por el freno de reconstruir-si-cambio.sh)
 
 gateway_ve con el codigo viejo: SEGUIR a los 130 s; el ejercicio, 0 mal a la primera. stack.sh, sin la copia de T1: anda.
+
+SEGUNDA PARTE (22:09 UTC): con las cuentas cargadas y sin RETIRO_DESEMBOLSO_MODO (queda en «proveedor»): 18 de 18 sanos
+  RETIRO, dos veces: 422 AP-CU11-15 «Los retiros todavia no estan disponibles. Tu saldo no se toco.»
+    antes y despues: saldo 600.00, retenido 0, 1 orden de retiro (la sembrada)
+  CUENTA DE COBRO sin segundo factor: 422 AP-CU18-17; cuentas antes y despues: 3 y 3
+  mayor: 0.00, 0 descuadradas
+  Variables cargadas pero cuentas sin dar de alta en la base: 18 sanos, y registrar la cuenta de cobro da AP-CU18-01
+    («El titular de la cuenta no coincide…»); en el registro de entregas: «verificar titularidad sin credencial de servicio:
+    no coincide». Con aprovisionar_cuentas_servicio_test.sh (creadas: 12) y las variables de sus archivos, desaparece.
+  (para llegar a AP-CU18-17 se le puso a la persona sembrada un documento sintetico en kyc)

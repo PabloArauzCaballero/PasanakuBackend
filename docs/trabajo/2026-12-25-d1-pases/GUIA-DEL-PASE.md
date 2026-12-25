@@ -1240,7 +1240,13 @@ docker exec aportaya-kafka kafka-topics --bootstrap-server kafka:9092 --list | s
 
 Con `PARAR`, repetir `crear-topicos.sh`.
 
-**2 · Las cuentas de servicio entran.** Es «Un token por cada cuenta de servicio», más abajo: hacerlo ahora. Si alguna falla, se resincroniza como dice el paso 1.
+**2 · Las cuentas de servicio entran.** Es «Un token por cada cuenta de servicio», más abajo: hacerlo ahora. Si alguna falla, se resincroniza como dice el paso 1. **Que todo esté sano no prueba nada:** con las variables cargadas y la cuenta sin crear en la base, los 18 quedan sanos y la persona lee un error que manda a buscar por otro lado (T1 lo ensayó). Además:
+
+```bash
+for c in $(docker ps --format '{{.Names}}'); do n=$(docker logs "$c" 2>&1 | grep -c 'sin credencial de servicio'); [ "$n" = 0 ] || echo "$c: $n"; done; echo fin
+```
+
+Tiene que salir solo `fin`. Si nombra a alguien, su cuenta no está creada o tiene otra clave: **`PARAR`**.
 
 **3 · Los eventos salen.** Con las funciones del paso 3:
 
