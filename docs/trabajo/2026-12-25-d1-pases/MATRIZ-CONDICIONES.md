@@ -1,9 +1,9 @@
 # Las condiciones del pase, con evidencia comprobada
 
-Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 121-B se sumaron después. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8` (desde las 08:09 UTC, `e74ddb1b6`, por #1001), `main` = `38e5fe977`.
+Foto del 2026-12-25, cerca de las 05:30 UTC. Las 22 a 121-B se sumaron después. `dev` = `d3d7f9ca5`, `test` = `5b391ffd8` (desde las 08:09 UTC, `e74ddb1b6`, por #1001; desde las 16:51 UTC, `e0e600dbc`, por #1132), `main` = `38e5fe977`.
 Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-tvzma3`.
 
-**Resumen de 152: 1 cerrada, 25 preparadas, 126 abiertas. Hoy no se puede fusionar a `test`.**
+**Resumen de 153: 1 cerrada, 25 preparadas, 127 abiertas. Hoy no se puede fusionar a `test`.**
 «Preparada» = el código está aprobado y falta su CI o su fusión, o ya está en `dev` y falta mirarlo en el servidor.
 «Leído» = lo dice el PR o su revisión y no lo reproduje.
 
@@ -161,6 +161,7 @@ Fuente de las condiciones: `REGLAS-SESIONES.md` de la rama `claude/happy-hopper-
 | 182 | Un servicio que no contesta se distingue siempre de un «no» en mensajes, alarmas y bandejas | Abierta | No lo reproduje | E6 y dueñas de cada servicio | Producción |
 | 183 | Un servicio que falla da un mensaje propio y 503, también en los registros | Abierta | No lo reproduje | E6 | TEST |
 | 184 | Un reclamo con devolución se cierra solo con la devolución de ese reclamo ya autorizada | Abierta | No lo reproduje | E5 | Producción |
+| 186 | La app tiene versión mínima y, ante un código desconocido en una operación de plata, vuelve a consultar la versión y pide actualizar sin ofrecer reintentar | Abierta | El aviso previo a los usuarios y la respuesta de Soporte están en `RIESGOS-MAIN.md`, sección 11 | E2 | Producción |
 
 ## Fuera de la lista, y también frena
 

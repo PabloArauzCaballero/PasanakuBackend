@@ -3,7 +3,7 @@
 Para la persona que tiene acceso al servidor y a Coolify. Se sigue de arriba abajo. **Si un paso no da lo que dice «Tiene que
 salir», no seguir**: ir a «Si algo sale mal».
 
-- `test` ya recibió el PR #1001 el 25/12. **Esta guía es para el pase siguiente**, con lo que `dev` sumó después. Para desplegar #1001 vale su propia
+- `test` ya recibió #1001 y #1132 el 25/12, y está en `e0e600dbc`. **Esta guía es para el pase siguiente**, con lo que `dev` sumó después. Para desplegar #1001 vale su propia
   guía (`docs/trabajo/2026-12-24-pase-test/GUIA-PASE.md`); las diferencias entre las dos están al final.
 - Se ensayó en Docker, no en el servidor. Lo no ensayado está dicho al final.
 - El respaldo contiene datos personales: no sacarlo del servidor.
@@ -34,7 +34,7 @@ Quien opere TEST: **no aprobar reembolsos de cuotas en grupos que ya entregaron*
 - [ ] **Bloque de la cuota, las tres juntas o ninguna:** #1052, la rama `-h7` de E17 (trae #1059 y #1060) y la app `-h4` de E2. Con solo una parte, nadie puede pagar su cuota desde la app.
 - [ ] `python3 -I scripts/test_listar_topicos.py`, sobre el commit exacto del pase, termina en `OK` (condición 144). Si no, **no empezar**.
 - [ ] **Memoria de `identidad` (condición 171):** #1136 y el cambio de E17 están **los dos** en el pase. Si falta uno, no empezar.
-- [ ] #1058 y #1128 están en el pase (ya están en `dev`). Son los topes de CPU que Pablo aplicó en vivo; sin ellos se pierden al desplegar.
+- [ ] #1058 y #1128 están en el pase (ya están en `dev`, y en `test` por #1132). Son los topes de CPU y el plazo de la credencial de servicio; sin ellos se pierden al desplegar.
 - [ ] #1114 y la condición 162 de E12 están **las dos**, o ninguna: `notificaciones` tiene que poder leer el aviso cuando #1052 apague los pagos automáticos.
 - [ ] #1037 (código para transferir y comprar), #1033 (la app pide el código al comprar) y #1049 (aviso de versión nueva) están **los tres** en el pase, y el APK nuevo se puede descargar. Si falta uno, no empezar.
 - [ ] La orquestadora confirmó que las condiciones de TEST están cerradas y que el PR del pase tiene el CI en verde.
@@ -95,7 +95,7 @@ Si dice `PARAR`, bajar en este orden y volver a medir. **Nunca `identidad` ni la
 2. Detener la web pública (`aportaya-web`) hasta terminar.
 3. Si no alcanza, **no empezar** y avisar: hace falta más memoria en el servidor. No bajar el tope de ningún servicio que mueve dinero.
 
-**Qué versión corre hoy TEST.** Puede ser la de antes de #1001 o la de #1001. Hay que anotarla, porque es a la que se vuelve si algo falla:
+**Qué versión corre hoy TEST.** Puede ser la de antes de #1001, la de #1001 o la de #1132. Hay que anotarla, porque es a la que se vuelve si algo falla:
 
 ```bash
 { cut -c1-9 ultimo-construido; grep 'listo en' logs/autodespliegue.log | tail -1; cat ultimo-fallido esquema-adelantado 2>/dev/null; } | tee respaldos/version-antes-del-pase.txt
@@ -105,7 +105,8 @@ sql -tAc "SELECT 'base con #1001: '||(to_regclass('auditoria.despliegue_registra
 | Sale | Qué es | Qué hacer |
 |---|---|---|
 | `5b391ffd8` y las dos en `false` | Antes de #1001 | **Desplegar primero #1001**, con su guía. En esta versión no existe el rol de servicio de `aportes`, así que su cuenta no se puede crear antes del pase, y sin ella nadie podría pagar una cuota |
-| `e74ddb1b6`, y `true` / `false` | #1001 desplegado | Seguir |
+| `e74ddb1b6`, y `true` / `false` | #1001 desplegado, y #1132 todavía no | Seguir. #1132 no cambia la base |
+| `e0e600dbc`, y `true` / `false` | #1001 y #1132 desplegados | Seguir |
 | Cualquier otra combinación | Un despliegue quedó a medias | **Parar** y avisar: la base y el código no son de la misma versión |
 
 **Que #1001 esté desplegado de verdad.** Solo lee:
@@ -885,7 +886,7 @@ app_lista() { curl -sf "https://api.github.com/repos/PabloArauzCaballero/Pasanak
 git -C repo fetch -q origin test && app_lista "$(git -C repo rev-parse FETCH_HEAD)"
 ```
 
-Con `PARAR`, repetir a los 5 minutos. Si pasó una hora, o la compilación falló, **no construir**: avisar a la orquestadora, con TEST todavía cerrado. Con `SEGUIR`, bajar esa app en el teléfono de prueba.
+Con `PARAR`, repetir a los 5 minutos. Si alguien fusionó otra cosa en `test` después del pase, tampoco va a dar `SEGUIR`: avisar. Si pasó una hora, o la compilación falló, **no construir**: avisar a la orquestadora, con TEST todavía cerrado. Con `SEGUIR`, bajar esa app en el teléfono de prueba.
 
 ## Paso 5-B · Crear los canales de mensajes nuevos
 
@@ -1430,7 +1431,7 @@ hacer que PostgreSQL se reinicie. La guía lo evita de dos formas: detiene PgBou
 
 | Tema | #1001 | Esta |
 |---|---|---|
-| De dónde parte | `5b391ffd8` | `e74ddb1b6`, o sea #1001 ya desplegado. El esquema se ensayó desde las dos versiones, pero desde la vieja falta la cuenta de `aportes` |
+| De dónde parte | `5b391ffd8` | `e0e600dbc` o `e74ddb1b6`, o sea #1001 ya desplegado. El esquema se ensayó desde las dos versiones, pero desde la vieja falta la cuenta de `aportes` |
 | Variables nuevas | `URL_BACKOFFICE` | Además las cuentas de servicio, el segundo factor y las de retiros. Si TEST ya tiene #1001, las suyas ya están |
 | `APORTES_SERVICIO_*` | No se carga | **Obligatoria**, como las otras diez cuentas |
 | Permiso `BYPASSRLS` | No lo pide | Se comprueba antes del corte |

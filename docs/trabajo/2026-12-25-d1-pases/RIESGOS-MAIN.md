@@ -147,3 +147,16 @@ Va después de TEST, y solo si #1150 (T1) está aprobado:
 - El esquema suma una tabla, `transparencia.logro_pendiente`. No toca filas existentes.
 - Un trabajo revisa cada hora los grupos con el reconocimiento pendiente.
 - Los grupos cerrados antes del cambio necesitan un reproceso, **después** de desplegar `transparencia`. Los pasos están en el `REPORTE.md` de ese PR.
+
+## 11. La app vieja y el aviso previo (condición 186)
+
+Al pasar a producción, quien tenga una app anterior no va a poder transferir, comprar, pagar la cuota ni cambiar la cuenta donde cobra. No se mueve plata, pero esa app dice «Algo salió mal de nuestro
+lado. Probá de nuevo en un momento». La condición 186 (E2) lo corrige para la próxima vez; **la primera vez el mensaje sale igual**. Por eso el aviso es parte del pase:
+
+- [ ] La app nueva está publicada y se puede instalar antes de abrir.
+- [ ] **El día antes**, aviso por la campana y por push: hay una versión nueva, y hace falta actualizar la app para seguir operando.
+- [ ] **Al reabrir**, el mismo aviso otra vez.
+- [ ] Soporte tiene la respuesta lista antes de abrir: «Tu plata está bien y no se te cobró nada. Actualizá la app y volvé a intentar».
+- [ ] Los dos avisos se probaron antes en TEST, con cuentas de prueba. Hoy el envío real por push figura como pendiente en la guía de TEST.
+
+Sin estos puntos no se abre producción.
