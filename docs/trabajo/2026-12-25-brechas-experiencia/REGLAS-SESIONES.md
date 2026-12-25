@@ -319,6 +319,7 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 171 | TEST | Identidad tiene margen de memoria y un tope de cálculos simultáneos, probado con muchos ingresos a la vez | D1, E17 |
 | 172 | TEST | Una cuota reversada con un reembolso apenas pedido queda pendiente, y la plata vuelve una sola vez | E11 |
 | 173 | TEST | Las alarmas las recibe una persona por la campana y por correo, y se avisa si el evaluador deja de correr | E6, E13 |
+| 174 | TEST | Cada control que decide si algo pasa da rojo con una falla puesta a propósito | T1, F1 |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
