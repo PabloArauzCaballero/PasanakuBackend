@@ -232,12 +232,11 @@ class IncumplimientosControllerWebTest {
     class ReclamoEnCurso {
         private ResultActions restringirSiendo(RuntimeException loQuePasa, String codigo) throws Exception {
             doThrow(loQuePasa).when(reclamosEnCurso).exigirQueNoFrene(any(), eq(27), any());
-            var respuesta = mvc.perform(post("/incumplimientos/{id}/restriccion", EXPEDIENTE)
-                    .with(Sesiones.como("SERVICIO_GARANTIA", "SERVICIO_GARANTIA"))
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .content("{\"nivel\":\"LIMITADO\",\"motivo\":\"Deuda sin regularizar\"}"));
-            verifyNoInteractions(cu27);
-            return respuesta.andExpect(jsonPath("$.codigo").value(codigo));
+            return mvc.perform(post("/incumplimientos/{id}/restriccion", EXPEDIENTE)
+                            .with(Sesiones.como("SERVICIO_GARANTIA", "SERVICIO_GARANTIA"))
+                            .contentType(MediaType.APPLICATION_JSON)
+                            .content("{\"nivel\":\"LIMITADO\",\"motivo\":\"Deuda sin regularizar\"}"))
+                    .andExpectAll(jsonPath("$.codigo").value(codigo), r -> verifyNoInteractions(cu27));
         }
 
         @Test
