@@ -3162,9 +3162,20 @@ components:
     ListaDePaquetes:
       type: object
       additionalProperties: false
-      required: [items]
+      required: [items, categoriasDisponibles]
       properties:
         items: { type: array, maxItems: 200, items: { $ref: '#/components/schemas/Paquete' } }
+        categoriasDisponibles:
+          type: array
+          maxItems: 200
+          description: Las categorias activas de la tienda, para armar un paquete
+          items:
+            type: object
+            additionalProperties: false
+            required: [codigo, nombre]
+            properties:
+              codigo: { type: string }
+              nombre: { type: string }
     EntradaPaqueteDelSocio:
       type: object
       additionalProperties: false

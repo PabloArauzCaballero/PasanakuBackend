@@ -168,12 +168,14 @@ class KypDelSocioWebTest {
     @DisplayName("paquetes: el operador los lista, crea y edita; el portal no los administra (403); sin sesión 401")
     void administrarPaquetes() throws Exception {
         when(paquetes.listar(any())).thenReturn(List.of(paquete()));
+        when(paquetes.categorias(any())).thenReturn(List.of(new PaqueteDeSocio.Categoria("HOGAR", "Hogar")));
         when(paquetes.crear(any(), anyString(), any())).thenReturn(paquete());
         when(paquetes.editar(any(), any())).thenThrow(ErrorDeSocio.versionVieja("AP-CU165-02"));
         mvc.perform(operador(get("/socios/paquetes")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.items[0].codigo").value("PRUEBA"))
-                .andExpect(jsonPath("$.items[0].negocios").value(2));
+                .andExpect(jsonPath("$.items[0].negocios").value(2))
+                .andExpect(jsonPath("$.categoriasDisponibles[0].nombre").value("Hogar"));
         mvc.perform(operador(con(post("/socios/paquetes"), PAQUETE_NUEVO))).andExpect(status().isCreated());
         mvc.perform(operador(con(post("/socios/paquetes"), PAQUETE_NUEVO.replace(":5,", ":0,"))))
                 .andExpect(status().isBadRequest());

@@ -5,10 +5,10 @@ import type { CargaDeListado } from '@aportaya/ui/listado/listado'
 import { GATEWAY } from '../../../../nucleo/gateway'
 import { CLAVE_IDEMPOTENCIA, contextoIdempotente } from '../../../../nucleo/idempotencia.interceptor'
 import { traducirRechazo } from './rechazos'
-import type { DecisionDeExpediente, DocumentoDeSocio, ExpedienteDeSocio, ExpedienteEnLista, PaginaDeExpedientes, TipoDeDocumento } from './tipos'
+import type { DatosDelNegocio, DecisionDeExpediente, DocumentoDeSocio, EntradaBeneficiario, ExpedienteDeSocio, ExpedienteEnLista, PaginaDeExpedientes, TipoDeDocumento } from './tipos'
 
 /**
- * CU-143 · El expediente KYB del socio, del lado del operador (`PUBLICIDAD_ANUNCIANTES`), contra `publicidad.yaml` 1.4.0:
+ * CU-143 · El expediente KYB del socio, del lado del operador (`PUBLICIDAD_ANUNCIANTES`), contra `publicidad.yaml` 3.0.0:
  * `listarExpedientesDeSocio` (cursor OPACO `proximoCursor`, `limite` ≤ 50, filtro `estado`), `verExpedienteDeSocio`,
  * `subirDocumentoDeSocio` (multipart, ≤ 10 MB, tipo real por los primeros bytes), `solicitarCribadoDeSocio` y
  * `resolverExpedienteDeSocio`. Ninguna vista inyecta `HttpClient`: todo pasa por acá (gate «sin red en vista»).
@@ -98,7 +98,25 @@ export function recursoDeExpediente(socioId: () => string | undefined) {
 export function accionesDeExpediente() {
   const http = inject(HttpClient)
   const base = `${inject(GATEWAY)}/socios/expedientes`
+  const idem = () => ({ context: contextoIdempotente() })
   return {
+    abrir(datos: DatosDelNegocio): Promise<ExpedienteDeSocio> {
+      return firstValueFrom(http.post<ExpedienteDeSocio>(base, datos, idem()))
+    },
+    /** Con la versión que se leyó: si otra persona guardó antes, 409 AP-CU143-13 y no se pisa nada. */
+    editar(socioId: string, version: number, datos: DatosDelNegocio): Promise<ExpedienteDeSocio> {
+      return firstValueFrom(http.patch<ExpedienteDeSocio>(`${base}/${socioId}`, { version, ...datos }, idem()))
+    },
+    /** El correo viaja en el cuerpo, nunca en la URL (regla 90.2.2). */
+    designarRepresentante(socioId: string, correo: string): Promise<ExpedienteDeSocio> {
+      return firstValueFrom(http.put<ExpedienteDeSocio>(`${base}/${socioId}/representante-legal`, { correo }, idem()))
+    },
+    declararBeneficiarios(socioId: string, version: number, beneficiarios: EntradaBeneficiario[]): Promise<ExpedienteDeSocio> {
+      return firstValueFrom(http.put<ExpedienteDeSocio>(`${base}/${socioId}/beneficiarios`, { version, beneficiarios }, idem()))
+    },
+    enviarARevision(socioId: string, version: number): Promise<ExpedienteDeSocio> {
+      return firstValueFrom(http.post<ExpedienteDeSocio>(`${base}/${socioId}/revision`, { version }, idem()))
+    },
     /**
      * Sube un documento informando el avance (0–100). El cuerpo multipart no sirve de huella para la clave por
      * contenido (dos archivos distintos se verían iguales): la clave la genera la vista al ELEGIR el archivo y se
@@ -126,8 +144,10 @@ export function accionesDeExpediente() {
     solicitarCribado(socioId: string): Promise<ExpedienteDeSocio> {
       return firstValueFrom(http.post<ExpedienteDeSocio>(`${base}/${socioId}/cribado`, {}, { context: contextoIdempotente() }))
     },
-    resolver(socioId: string, decision: DecisionDeExpediente, motivo: string | null): Promise<ExpedienteDeSocio> {
-      const cuerpo = decision === 'APROBAR' ? { decision } : { decision, motivo }
+    resolver(socioId: string, decision: DecisionDeExpediente, motivo: string | null, version?: number): Promise<ExpedienteDeSocio> {
+      // La versión que se está mirando: si alguien cambió algo en el medio, no se decide a ciegas (409 AP-CU143-13).
+      const mirada = version === undefined ? {} : { version }
+      const cuerpo = decision === 'APROBAR' ? { decision, ...mirada } : { decision, motivo, ...mirada }
       return firstValueFrom(http.post<ExpedienteDeSocio>(`${base}/${socioId}/decision`, cuerpo, { context: contextoIdempotente() }))
     },
   }

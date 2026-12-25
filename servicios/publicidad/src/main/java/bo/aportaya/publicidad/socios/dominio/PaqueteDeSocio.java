@@ -67,4 +67,7 @@ public record PaqueteDeSocio(
 
     /** El paquete vigente de un negocio, desde cuando y cuanto lleva usado. */
     public record Vigente(PaqueteDeSocio paquete, OffsetDateTime desde, int productos, int usuarios) {}
+
+    /** Una categoria de la tienda que se puede incluir. */
+    public record Categoria(String codigo, String nombre) {}
 }

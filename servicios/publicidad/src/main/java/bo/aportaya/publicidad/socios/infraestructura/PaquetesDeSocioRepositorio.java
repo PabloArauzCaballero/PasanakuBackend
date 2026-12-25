@@ -213,4 +213,12 @@ public class PaquetesDeSocioRepositorio {
                 f.get("version", Integer.class),
                 f.get("negocios", Integer.class));
     }
+
+    public List<PaqueteDeSocio.Categoria> categorias(DSLContext dsl) {
+        return dsl.fetch(
+                        """
+                        SELECT codigo, nombre FROM publicidad.categoria_comercial WHERE activa ORDER BY orden, codigo LIMIT 200
+                        """)
+                .map(f -> new PaqueteDeSocio.Categoria(f.get("codigo", String.class), f.get("nombre", String.class)));
+    }
 }

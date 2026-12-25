@@ -59,6 +59,19 @@ export const rutasPublicidad: Routes = [
     loadComponent: () => import('./socios/bandeja-de-socios').then((m) => m.BandejaDeSocios),
     title: 'Socios comerciales · AportaYa',
   },
+  // E7 (CU-143, CU-165): van ANTES de `:socioId`, que si no se las lleva.
+  {
+    path: 'socios/nuevo',
+    canMatch: [requierePermiso('PUBLICIDAD_ANUNCIANTES')],
+    loadComponent: () => import('./socios/alta-de-socio').then((m) => m.AltaDeSocio),
+    title: 'Nuevo socio comercial · AportaYa',
+  },
+  {
+    path: 'socios/paquetes',
+    canMatch: [requierePermiso('PUBLICIDAD_ANUNCIANTES')],
+    loadComponent: () => import('./socios/pantalla-de-paquetes').then((m) => m.PantallaDePaquetes),
+    title: 'Paquetes de socios · AportaYa',
+  },
   {
     path: 'socios/:socioId',
     canMatch: [requierePermiso('PUBLICIDAD_ANUNCIANTES')],

@@ -4,6 +4,7 @@ import bo.aportaya.publicidad.socios.dominio.PaqueteDeSocio;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaEdicionDePaquete;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaPaquete;
 import bo.aportaya.publicidad.web.generado.modelo.ListaDePaquetes;
+import bo.aportaya.publicidad.web.generado.modelo.ListaDePaquetesCategoriasDisponiblesInner;
 import bo.aportaya.publicidad.web.generado.modelo.Paquete;
 import bo.aportaya.publicidad.web.generado.modelo.PaqueteDelSocio;
 import bo.aportaya.publicidad.web.generado.modelo.PaqueteDelSocioUso;
@@ -73,8 +74,12 @@ public final class MapeoDePaquetes {
                 .maxUsuarios(p.maxUsuarios());
     }
 
-    public static ListaDePaquetes lista(List<PaqueteDeSocio> ps) {
-        return new ListaDePaquetes(ps.stream().map(MapeoDePaquetes::paquete).toList());
+    public static ListaDePaquetes lista(List<PaqueteDeSocio> ps, List<PaqueteDeSocio.Categoria> categorias) {
+        return new ListaDePaquetes(
+                ps.stream().map(MapeoDePaquetes::paquete).toList(),
+                categorias.stream()
+                        .map(c -> new ListaDePaquetesCategoriasDisponiblesInner(c.codigo(), c.nombre()))
+                        .toList());
     }
 
     public static PaqueteDelSocio delSocio(PaqueteDeSocio.Vigente v) {
