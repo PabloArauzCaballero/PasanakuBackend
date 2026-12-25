@@ -92,7 +92,8 @@ class CU100PeriodosTest extends BaseDeErp {
             + " estado CERRADO: el estado se informa, no se salta al mes siguiente")
     void vigenteCerradoSeInforma() {
         var ejercicio = transaccion.execute(t -> periodoCU.abrirEjercicio(2820, contador()));
-        var enero = dsl.fetchOne(
+        var enero = dslFixtura
+                .fetchOne(
                         "SELECT id FROM erp.periodo_contable WHERE ejercicio_fiscal_id = ? AND mes = 1",
                         ejercicio.ejercicioId())
                 .get(0, java.util.UUID.class);
@@ -110,7 +111,8 @@ class CU100PeriodosTest extends BaseDeErp {
             + " orden, enero con su cierre y totales sellados, y los abiertos sin totales")
     void periodosDelEjercicio() {
         var ejercicio = transaccion.execute(t -> periodoCU.abrirEjercicio(2830, contador()));
-        var enero = dsl.fetchOne(
+        var enero = dslFixtura
+                .fetchOne(
                         "SELECT id FROM erp.periodo_contable WHERE ejercicio_fiscal_id = ? AND mes = 1",
                         ejercicio.ejercicioId())
                 .get(0, java.util.UUID.class);

@@ -164,12 +164,14 @@ public class ComprasRepositorio {
      * en cero para siempre. Lo pagado es la suma de {@code pago_a_proveedor}, que es
      * donde esta el hecho.
      *
-     * <p>{@code FOR UPDATE} sobre la factura —que es una lectura, no una mutacion, asi
-     * que el append-only la admite— porque el saldo se decide leyendo esa suma: sin
-     * bloquear, dos pagos simultaneos leen el mismo total y **los dos pasan**. El error
-     * saldria del sistema como dos transferencias antes de que nadie lo note.
+     * <p>El saldo se decide leyendo esa suma: sin bloquear, dos pagos simultaneos leen el
+     * mismo total y **los dos pasan**. El error saldria del sistema como dos transferencias
+     * antes de que nadie lo note. El candado es consultivo por factura y no {@code FOR UPDATE},
+     * porque PostgreSQL exige UPDATE para bloquear la fila y {@code svc_erp} no lo tiene sobre
+     * una tabla append-only: respondia 42501 (ADR-093). La lectura va DESPUES del candado.
      */
     public Optional<Factura> facturaBloqueada(DSLContext dsl, UUID id) {
+        dsl.execute("SELECT pg_advisory_xact_lock(hashtextextended(?, 0::bigint))", "factura_proveedor|" + id);
         var factura = dsl.select(
                         DSL.field("id", UUID.class),
                         DSL.field("tercero_comercial_id", UUID.class),
@@ -178,7 +180,6 @@ public class ComprasRepositorio {
                         DSL.field("aprobada_por", UUID.class))
                 .from(DSL.table(DSL.name("erp", "factura_proveedor")))
                 .where(DSL.field("id", UUID.class).eq(id))
-                .forUpdate()
                 .fetchOne();
         if (factura == null) {
             return Optional.empty();
@@ -224,7 +225,7 @@ public class ComprasRepositorio {
     /**
      * Lo pagado de la factura hasta un pago inclusive, para devolver en el reintento lo
      * que devolvio el original aunque despues hayan entrado otros pagos. Se mide por
-     * {@code fecha_pago}: los pagos de una factura se escriben bajo su {@code FOR UPDATE},
+     * {@code fecha_pago}: los pagos de una factura se escriben bajo su candado,
      * uno detras de otro.
      */
     public BigDecimal pagadoHasta(DSLContext dsl, UUID facturaId, OffsetDateTime hasta) {

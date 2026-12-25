@@ -167,7 +167,8 @@ class CU52RechazosTest extends BaseDeCumplimiento {
         // Los reclamos se conservan diez años, y el codigo es unico: dos con el mismo
         // codigo harian imposible seguir uno de los dos.
         var salida = transaccion.execute(t -> reclamoCU.ingresar(reclamo(null), ctx));
-        String codigo = dsl.fetchOne("SELECT codigo FROM cumplimiento.reclamo_cliente WHERE id = ?", salida.reclamoId())
+        String codigo = dslFixtura
+                .fetchOne("SELECT codigo FROM cumplimiento.reclamo_cliente WHERE id = ?", salida.reclamoId())
                 .get(0, String.class);
 
         assertThat(rechazaLaBase(

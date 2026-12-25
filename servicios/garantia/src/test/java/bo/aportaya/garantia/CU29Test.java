@@ -116,13 +116,15 @@ class CU29Test extends BaseDeGarantia {
                 t -> devolucionCU.devolver(new EntradaDevolucion(c.grupoId(), true, 0), c.gestor()));
 
         assertThat(salida.totalDevuelto()).isEqualByComparingTo(bob("100.00"));
-        var suma = dsl.fetchOne(
+        var suma = dslFixtura
+                .fetchOne(
                         "SELECT sum(monto_a_devolver) AS total FROM garantia.devolucion_fondo WHERE fondo_id = ?",
                         c.fondoId())
                 .get("total", java.math.BigDecimal.class);
         assertThat(suma).isEqualByComparingTo(new java.math.BigDecimal("100.00"));
         // Y el saldo del fondo queda en cero: no sobra ni falta un centavo.
-        assertThat(dsl.fetchOne("SELECT saldo_disponible FROM garantia.fondo_garantia WHERE id = ?", c.fondoId())
+        assertThat(dslFixtura
+                        .fetchOne("SELECT saldo_disponible FROM garantia.fondo_garantia WHERE id = ?", c.fondoId())
                         .get("saldo_disponible", java.math.BigDecimal.class))
                 .isEqualByComparingTo(java.math.BigDecimal.ZERO);
     }
@@ -156,7 +158,8 @@ class CU29Test extends BaseDeGarantia {
 
         assertThat(a.totalDevuelto()).isEqualByComparingTo(bob("200.00"));
         assertThat(b.totalDevuelto()).isEqualByComparingTo(bob("0.00"));
-        assertThat(dsl.fetchOne("SELECT saldo_disponible FROM garantia.fondo_garantia WHERE id = ?", c.fondoId())
+        assertThat(dslFixtura
+                        .fetchOne("SELECT saldo_disponible FROM garantia.fondo_garantia WHERE id = ?", c.fondoId())
                         .get("saldo_disponible", java.math.BigDecimal.class))
                 .isEqualByComparingTo(java.math.BigDecimal.ZERO);
     }
@@ -222,7 +225,8 @@ class CU29Test extends BaseDeGarantia {
                 .hasMessageContaining("todavia no termino");
         assertThat(contar("SELECT count(*)::int FROM garantia.devolucion_fondo WHERE fondo_id = ?", c.fondoId()))
                 .isZero();
-        assertThat(dsl.fetchOne("SELECT saldo_disponible FROM garantia.fondo_garantia WHERE id = ?", c.fondoId())
+        assertThat(dslFixtura
+                        .fetchOne("SELECT saldo_disponible FROM garantia.fondo_garantia WHERE id = ?", c.fondoId())
                         .get("saldo_disponible", java.math.BigDecimal.class))
                 .isEqualByComparingTo(new java.math.BigDecimal("500.00"));
     }

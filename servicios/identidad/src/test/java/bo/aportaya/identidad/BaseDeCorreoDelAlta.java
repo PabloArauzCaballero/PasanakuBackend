@@ -32,6 +32,8 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 @SpringBootTest
 abstract class BaseDeCorreoDelAlta {
 
+    private static final java.util.Map<String, String> TELEFONOS = new java.util.concurrent.ConcurrentHashMap<>();
+
     protected static final UUID PROCESO = UUID.fromString("00000000-0000-4000-8000-000000000001");
 
     @DynamicPropertySource
@@ -123,11 +125,11 @@ abstract class BaseDeCorreoDelAlta {
     }
 
     protected CU01RegistrarUsuario.EntradaRegistro entrada(String correo, UUID verificacion, String sufijo) {
-        String digitos = Integer.toUnsignedString(sufijo.hashCode());
-        digitos = (digitos + "00000000").substring(0, 8);
-        String documento = ("12345" + digitos).substring(0, 10);
+        // El mismo sufijo es la misma persona (los reintentos la repiten); otro sufijo, otro telefono y otro documento.
+        String telefono = TELEFONOS.computeIfAbsent(sufijo, s -> TelefonosDePrueba.unico());
+        String documento = "123" + telefono.substring(TelefonosDePrueba.PREFIJO.length());
         return new CU01RegistrarUsuario.EntradaRegistro(
-                "+5917" + digitos.substring(0, 7),
+                telefono,
                 "Ana",
                 "Quispe",
                 LocalDate.of(1990, 1, 1),

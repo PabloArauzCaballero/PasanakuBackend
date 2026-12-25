@@ -175,7 +175,9 @@ public class CU27RestringirDeudor {
     public boolean puede(UUID usuarioId, String accion, ContextoSesion ctx) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
         return datos.conContexto(ctx, dsl -> {
-            var vigente = gestion.restriccionVigente(dsl, usuarioId, ahora);
+            // Como sistema: con la sesion de la persona la fila no se ve y contestaria «puede» a quien no puede
+            // (ADR-093).
+            var vigente = Datos.comoSistema(dsl, () -> gestion.restriccionVigente(dsl, usuarioId, ahora));
             if (vigente.isEmpty()) {
                 return true;
             }

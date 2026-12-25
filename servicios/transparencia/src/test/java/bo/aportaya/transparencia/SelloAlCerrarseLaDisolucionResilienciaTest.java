@@ -46,7 +46,7 @@ class SelloAlCerrarseLaDisolucionResilienciaTest extends BaseDeSelloDesdeElMayor
                 .isEqualTo(hastaDelBloque(grupo, 0).toInstant());
         assertThat(hastaDelBloque(grupo, 1).toInstant())
                 .isEqualTo(T0.plusDays(2).toInstant());
-        assertThat(dsl.fetchValue(
+        assertThat(dslFixtura.fetchValue(
                         "SELECT count(*)::int FROM transparencia.evento_dominio WHERE payload->>'motivo' = ? AND payload->>'grupoId' = ?",
                         "DISOLUCION",
                         grupo.toString()))

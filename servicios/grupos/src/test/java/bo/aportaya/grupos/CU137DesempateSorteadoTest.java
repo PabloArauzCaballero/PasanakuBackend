@@ -154,7 +154,8 @@ class CU137DesempateSorteadoTest extends BaseDeCU137 {
         UUID grupo = grupoAbierto(4, del1Al(4), Set.of());
         listoParaIniciar(grupo);
         iniciarConRolReal(grupo, UUID.randomUUID());
-        UUID sorteo = dsl.fetchOne("SELECT id FROM grupos.sorteo_turnos WHERE grupo_id = ?", grupo)
+        UUID sorteo = dslFixtura
+                .fetchOne("SELECT id FROM grupos.sorteo_turnos WHERE grupo_id = ?", grupo)
                 .get(0, UUID.class);
 
         assertThat(rechazaLaBase("UPDATE grupos.snapshot_sorteo SET roster = 'otro' WHERE sorteo_id = ?", sorteo))
@@ -174,7 +175,8 @@ class CU137DesempateSorteadoTest extends BaseDeCU137 {
         List<UUID> u = listoParaIniciar(grupo);
         calificaciones.conPuntaje(u.get(2), "512.75");
         iniciarConRolReal(grupo, UUID.randomUUID());
-        UUID sorteo = dsl.fetchOne("SELECT id FROM grupos.sorteo_turnos WHERE grupo_id = ?", grupo)
+        UUID sorteo = dslFixtura
+                .fetchOne("SELECT id FROM grupos.sorteo_turnos WHERE grupo_id = ?", grupo)
                 .get(0, UUID.class);
 
         var paquete = new bo.aportaya.grupos.infraestructura.ConsultasRepositorio()
@@ -218,7 +220,7 @@ class CU137DesempateSorteadoTest extends BaseDeCU137 {
     }
 
     private Publicado publicado(UUID grupo) {
-        var s = dsl.fetchOne(
+        var s = dslFixtura.fetchOne(
                 """
                 SELECT st.id, st.estado, st.algoritmo, st.semilla_publica, st.hash_semilla_previo,
                        ss.roster, ss.periodos, ss.reglas, ss.hash_snapshot, ss.semilla_sellada
@@ -227,7 +229,8 @@ class CU137DesempateSorteadoTest extends BaseDeCU137 {
                 """,
                 grupo);
         UUID sorteo = s.get("id", UUID.class);
-        List<String> entropias = dsl.fetch(
+        List<String> entropias = dslFixtura
+                .fetch(
                         """
                         SELECT e FROM grupos.sorteo_turnos st,
                                jsonb_array_elements_text(st.aportes_entropia) WITH ORDINALITY AS x(e, i)
@@ -235,7 +238,8 @@ class CU137DesempateSorteadoTest extends BaseDeCU137 {
                         """,
                         sorteo)
                 .map(r -> r.get(0, String.class));
-        List<UUID> resultado = dsl.fetch(
+        List<UUID> resultado = dslFixtura
+                .fetch(
                         """
                         SELECT c FROM grupos.sorteo_turnos st,
                                jsonb_array_elements_text(st.resultado) WITH ORDINALITY AS x(c, i)
@@ -258,13 +262,15 @@ class CU137DesempateSorteadoTest extends BaseDeCU137 {
     }
 
     private UUID cupoDe(UUID grupo, int numero) {
-        return dsl.fetchOne("SELECT id FROM grupos.cupo WHERE grupo_id = ? AND numero = ?", grupo, (short) numero)
+        return dslFixtura
+                .fetchOne("SELECT id FROM grupos.cupo WHERE grupo_id = ? AND numero = ?", grupo, (short) numero)
                 .get(0, UUID.class);
     }
 
     private List<String> usuariosEn(List<UUID> cupos) {
         return cupos.stream()
-                .map(c -> dsl.fetchOne(
+                .map(c -> dslFixtura
+                                .fetchOne(
                                         """
                                 SELECT p.usuario_id FROM grupos.cupo c JOIN grupos.participante p ON p.id = c.participante_id
                                  WHERE c.id = ?

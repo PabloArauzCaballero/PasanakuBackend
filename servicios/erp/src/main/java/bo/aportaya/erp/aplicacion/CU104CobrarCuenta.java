@@ -25,7 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
  * contable menor: es plata que el cliente va a reclamar y que ya no figura como deuda,
  * asi que nadie la ve hasta que llama.
  *
- * <p>La cuenta se lee con {@code FOR UPDATE} por lo mismo que la factura: dos cobros
+ * <p>La cuenta se lee bajo candado por lo mismo que la factura: dos cobros
  * simultaneos leen el mismo saldo y los dos pasan.
  */
 @Service

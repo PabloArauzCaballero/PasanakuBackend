@@ -1,6 +1,6 @@
 # Reporte — Mergear lo pendiente y relanzar los planes recientes
 
-> **AVANCE: 10 / 10 — 100 %.**
+> **AVANCE: 11 / 11 — 100 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: claude/nice-cerf-mgl6z8
 - Peldaño de evidencia alcanzado: VERIFIED (los estados de los PRs se observaron en GitHub). Los trabajos repartidos siguen en `UNKNOWN` hasta que cada sesión reporte.
@@ -17,6 +17,7 @@
 | H2.S1.M1 | Tomcat 10.1.60 → 10.1.62 (CVE-2026-118028) en `buildSrc/.../aportaya.servicio.gradle.kts:44` y 16 lockfiles | grep de lockfiles + OSV | PASS, `evidencia/aplicabilidad-cves.txt` §2 y §6 |
 | H2.S1.M2 | El barrido `SpringSinSuperficieVulnerableBarridoTest` prohíbe data binding (`@ModelAttribute`, `@InitBinder`, `DataBinder`, `BeanWrapper`) y `EndpointRequest`/`PathRequest`/`ELRequestMatcher` | `./gradlew :plataforma:comun-pruebas:testBarrido --rerun --tests '*SpringSinSuperficie*'` | PASS: 2/2 en limpio; con `@ModelAttribute` sembrado, 1 falla (kill-test) |
 | H2.S1.M3 | Excepciones de Trivy/OSV con motivo y vencimiento 2027-01-24; arreglado lo que tiene parche (login/passwd en el Dockerfile; domutils 4.1.0, parse5 8.1.1, probe-image-size 7.5.0, hono 4.13.26) | diff + CI | PASS |
+| H3.S1.M1 | Test intermitente del CU-10 (lo encontró S1 en #972): los tres trabajos programados quedan apagados en el classpath de pruebas de nucleo-financiero (`src/test/resources/config/application.yml`) | `./gradlew :servicios:nucleo-financiero:integrationTest test --rerun`, dos veces | PASS: 747+161 en verde, 0 hilos `scheduling-*`; sin el arreglo, 3 archivos con actividad del planificador. `evidencia/h3-cu10-planificadores.txt` |
 | H2.S1.M4 | #974 con CI completo en verde y mergeado a dev (a113bf50c) | check-runs de 466a9cfee | PASS: 13 success, 7 skipped, 0 failure |
 
 ### Reparto
