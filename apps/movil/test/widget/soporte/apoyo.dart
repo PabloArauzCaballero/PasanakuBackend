@@ -14,6 +14,7 @@ import 'package:aportaya_movil/pantallas/soporte/tickets/api_de_soporte.dart';
 import 'package:aportaya_movil/pantallas/soporte/tickets/avisos_de_soporte.dart';
 import 'package:aportaya_movil/pantallas/soporte/tickets/fallo_de_soporte.dart';
 import 'package:aportaya_movil/pantallas/soporte/tickets/proveedores.dart';
+import 'package:aportaya_movil/pantallas/soporte/tickets/reclamo_de_entrega.dart';
 import 'package:aportaya_movil/pantallas/soporte/tickets/ticket.dart';
 import 'package:aportaya_movil/proveedores/sesion.dart';
 import 'package:dio/dio.dart';
@@ -36,6 +37,7 @@ Ticket ticketDePrueba({
   int noLeidos = 0,
   int ultima = 1,
   String? referencia,
+  ReclamoDeEntrega? reclamo,
 }) => Ticket(
   id: id,
   codigo: 'SOP-ABCD2345',
@@ -46,6 +48,21 @@ Ticket ticketDePrueba({
   noLeidos: noLeidos,
   ultimoMovimientoEn: '2026-12-21T13:00:00Z',
   referenciaTipo: referencia,
+  reclamo: reclamo,
+);
+
+ReclamoDeEntrega reclamoDeEntrega({
+  String estado = 'ESPERANDO_CLIENTE',
+  String? resolucion,
+}) => ReclamoDeEntrega(
+  motivo:
+      'Le entregué el pedido en la puerta de su casa y no me mostró el código.',
+  monto: '150.00',
+  moneda: 'BOB',
+  estado: estado,
+  // 03:59:59 UTC es el último segundo del día anterior en La Paz.
+  venceRespuestaEn: '2026-12-29T03:59:59Z',
+  resolucion: resolucion,
 );
 
 MensajeDeTicket mensajeDePrueba(

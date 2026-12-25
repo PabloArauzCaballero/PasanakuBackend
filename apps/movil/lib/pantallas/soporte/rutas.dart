@@ -28,6 +28,7 @@ final List<RouteBase> rutasSoporte = [
     name: 'soporte.ticketNuevo',
     builder: (context, state) => PantallaNuevoTicket(
       referencia: ReferenciaDeTicket.deLaUrl(state.uri.queryParameters),
+      tema: CategoriaDeTicket.deLaUrl(state.uri.queryParameters['tema']),
     ),
   ),
   GoRoute(

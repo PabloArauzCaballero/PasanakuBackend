@@ -77,6 +77,25 @@ abstract final class TextosDeTickets {
   static const cerrarConfirmar = 'Cerrar ticket';
   static const abrirOtro = 'Pedir ayuda de nuevo';
 
+  // Reclamo de entrega de un negocio (CU-162)
+  static const reclamoDice = 'Lo que dice el negocio';
+  static const reclamoImporte = 'Dinero retenido de tu compra';
+  static const reclamoContesta = 'Contanos qué pasó con tu compra';
+  static String reclamoHasta(String cuando) =>
+      'Escribinos acá hasta el $cuando. Mientras tanto el dinero sigue retenido y no podés cancelar la compra. Si la recibiste, mostrale el código al negocio.';
+  static const reclamoRevision = 'Estamos revisando lo que dijeron los dos';
+  static const reclamoRetenido =
+      'Lo decide una persona del equipo. Hasta entonces el dinero sigue retenido y no podés cancelar la compra.';
+  static const reclamoNegocio = 'Lo resolvimos a favor del negocio';
+  static const reclamoNegocioDetalle =
+      'El dinero de la compra se le paga al negocio. En la conversación te contamos por qué.';
+  static const reclamoCliente = 'Lo resolvimos a tu favor';
+  static const reclamoClienteDetalle =
+      'El dinero de la compra vuelve a estar disponible en tu billetera.';
+  static const reclamoCerrado = 'La entrega se confirmó con tu código';
+  static const reclamoCerradoDetalle =
+      'El reclamo del negocio quedó cerrado: no tenés que hacer nada.';
+
   static ({String titulo, String detalle}) aviso(
     EstadoDeTicket e,
     AtencionDeSoporte? atencion,

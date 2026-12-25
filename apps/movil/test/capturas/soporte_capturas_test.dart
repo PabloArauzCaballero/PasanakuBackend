@@ -145,6 +145,40 @@ void main() {
           _api,
           (t) => t.tap(find.text(TextosDeTickets.cerrar)),
         ),
+        '18-entrega-contestar': (
+          '/soporte/tickets/$idTicket',
+          () => ApiFalsa()
+            ..ticket = ticketDePrueba(
+              asunto: 'Un negocio dice que ya te entregó tu compra',
+              ultima: 0,
+              referencia: 'COMPRA',
+              reclamo: reclamoDeEntrega(),
+            )
+            ..mensajes = [],
+          null,
+        ),
+        '19-entrega-resuelta': (
+          '/soporte/tickets/$idTicket',
+          () => ApiFalsa()
+            ..ticket = ticketDePrueba(
+              asunto: 'Un negocio dice que ya te entregó tu compra',
+              estado: EstadoDeTicket.resuelto,
+              referencia: 'COMPRA',
+              reclamo: reclamoDeEntrega(
+                estado: 'RESUELTO',
+                resolucion: 'CLIENTE',
+              ),
+            )
+            ..mensajes = [
+              mensajeDePrueba(1, texto: 'Nunca vino. Lo esperé todo el martes.'),
+              mensajeDePrueba(
+                2,
+                mio: false,
+                texto: 'El negocio no mandó ninguna prueba de la entrega.',
+              ),
+            ],
+          null,
+        ),
         '12-reclamo': ('/pasanaku/reclamos/nuevo', _api, null),
       };
 
