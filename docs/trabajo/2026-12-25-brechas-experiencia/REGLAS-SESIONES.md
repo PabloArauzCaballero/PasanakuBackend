@@ -182,3 +182,5 @@ La matriz con su estado la lleva D1. Kafka actualizado es la 37 de D1 y es condi
 | 42 | TEST | La devolución a quien deja un grupo se paga | E11 |
 
 Decisiones de la orquestadora: el rol del representante de un negocio se exige siempre; la reserva corta de idempotencia se declara por operación y solo donde el reintento retoma sin duplicar; un código de error publicado no cambia de significado.
+
+43 (TEST): `crear-topicos.sh` crea las colas de error de todos los oyentes. Dueño: T1.
