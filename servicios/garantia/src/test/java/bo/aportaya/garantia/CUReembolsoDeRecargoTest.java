@@ -152,6 +152,26 @@ class CUReembolsoDeRecargoTest extends BaseDeRecargoYReverso {
     }
 
     @Test
+    @DisplayName(
+            "compatibilidad: un recargo de quien espero (fue al grupo), reembolsado entero o en parte, no toca el fondo")
+    void deQuienEspero() {
+        for (String monto : List.of("10.00", "25.00")) {
+            var c = caso();
+            var r = c.recargo();
+            anotar(new bo.aportaya.garantia.aplicacion.IngresoAlFondo.AporteAplicado(
+                    r.eventoId(), r.correlationId(), r.transaccionId(), r.grupoId(), r.monto(), "QUIEN_ESPERO"));
+            reembolsar(reembolso(c, monto, Moneda.BOB, "GRUPO"));
+            assertThat((BigDecimal) dslFixtura.fetchValue(
+                            "SELECT saldo_disponible FROM garantia.fondo_garantia WHERE id = ?", c.fondo()))
+                    .isEqualByComparingTo("200.00");
+            assertThat(dslFixtura.fetchCount(dslFixtura
+                            .selectFrom("garantia.movimiento_fondo")
+                            .where("fondo_id = ? AND tipo IN ('RECARGO_MORA', 'AJUSTE_CONTABLE')", c.fondo())))
+                    .isZero();
+        }
+    }
+
+    @Test
     @DisplayName("rechaza un reembolso en otra moneda que la del fondo: no mueve nada ni marca el evento")
     void otraMoneda() {
         var c = caso();

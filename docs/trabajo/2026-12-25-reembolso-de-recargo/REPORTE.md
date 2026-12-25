@@ -1,4 +1,4 @@
-> **AVANCE: 7 / 7 — 100 %.**
+> **AVANCE: 9 / 9 — 100 %.**
 
 # Reporte — Reembolsar un recargo por mora también descuenta el fondo de garantía
 
@@ -18,6 +18,8 @@
 | H1.S1.M5 | La consulta de fondos afectados ve también los reembolsos | `CUFondosConRecargoYaDevueltoTest`, y el caso real de M1 | PASS |
 | H1.S1.M6 | El recorrido, ya arreglado | recorrido con servicios reales | `evidencia/H1-despues-servicios-reales.txt` |
 | H1.S1.M7 | Suites y guardias | `evidencia/H1-suites.txt`, `H1-guardias.txt` | PASS |
+| H1.S1.M8 | El destino sale de la billetera que recibió el cobro (hallazgo P1 de R1) | `limite: el recargo de quien espero…` en los dos servicios; recorrido 4 | PASS · `evidencia/H1-hallazgos-de-R1.txt` |
+| H1.S1.M9 | Un reembolso ya aplicado no se reversa con CU-14 (hallazgo P2 de R1) | `rechaza: AP-CU14-01…` | PASS |
 
 ## A medias
 ninguna
@@ -57,16 +59,18 @@ consulta señala.
 
 ## No cubierto
 - El servidor de TEST. Crear los dos temas nuevos de Kafka lo hace `despliegue/host/crear-topicos.sh`; lo corrí en local.
-- Revertir con CU-14 una devolución ya hecha: núcleo lo permite por estado y `garantia` no volvería a sumarla. No lo ejercité.
 
 ## Desvíos del plan
-ninguno
+- La primera versión deducía «es del fondo» del tipo de la transacción. R1 mostró que el recargo de quien esperó usa el mismo tipo y va al grupo:
+  `garantia` habría anotado plata que nunca recibió. Se sumaron M8 y M9 al plan.
 
 ## Riesgos residuales
 - **Si el fondo ya gastó el recargo**, el descuento choca con `saldo >= 0` y el evento se reintenta hasta la cola muerta. Ya pasaba con el reverso (R1, P2).
 - `test_listar_topicos.py` falla en `dev` por tres archivos ajenos a este cambio.
 
 ## Decisiones y ambigüedades
+- **Un reembolso no se reversa:** deshacerlo solo en núcleo dejaba la cuota pendiente en `aportes` y el fondo descuadrado. Si fue un error, la persona
+  vuelve a pagar la cuota. A confirmar con Pablo.
 - **Falta una decisión de negocio:** quién cubre la diferencia cuando el fondo ya gastó un recargo que hay que devolver. A confirmar con Pablo.
 - **Desplegar primero `garantia` o `nucleo-financiero` da igual:** el aviso espera en Kafka. Los reembolsos anteriores al despliegue no se avisan: los
   encuentra la consulta.

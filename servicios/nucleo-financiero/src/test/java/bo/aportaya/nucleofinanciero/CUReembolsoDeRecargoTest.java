@@ -116,6 +116,65 @@ class CUReembolsoDeRecargoTest extends BaseDeRecargo {
                 .satisfies(a -> assertThat(a.path("destino").asText()).isEqualTo("GRUPO"));
     }
 
+    /** El recargo de una cuota que el fondo no cubrio: es de quien espero y va a la billetera del GRUPO, no a la del fondo. */
+    private AporteCobrado recargoDeQuienEspero(Aporte a, String monto) {
+        var base = recargo(a, monto);
+        return new AporteCobrado(
+                base.eventoId(),
+                base.correlationId(),
+                base.pagoId(),
+                base.obligacionId(),
+                base.grupoId(),
+                base.usuarioId(),
+                base.monto(),
+                base.canal(),
+                base.tipo(),
+                java.util.Optional.of(true));
+    }
+
+    @Test
+    @DisplayName(
+            "limite: el recargo de quien espero salio de la billetera del grupo; reembolsado entero o en parte, avisa"
+                    + " destino GRUPO y no FONDO_GARANTIA")
+    void deQuienEspero() {
+        for (String monto : List.of("10.00", "25.00")) {
+            var a = aporte("100.00");
+            var cobro = recargoDeQuienEspero(a, "25.00");
+            procesar(cobro);
+            var r = reembolso(cobro, monto);
+            reembolsar(r);
+            assertThat(saldoDelLibro(a.billeteraDelGrupo()))
+                    .isEqualByComparingTo(new java.math.BigDecimal("25.00").subtract(new java.math.BigDecimal(monto)));
+            assertThat(avisos(r.reembolsoId()))
+                    .singleElement()
+                    .satisfies(x -> assertThat(x.path("destino").asText()).isEqualTo("GRUPO"));
+        }
+    }
+
+    @Test
+    @DisplayName("rechaza: AP-CU14-01, un reembolso ya aplicado no se reversa; la plata y el aviso quedan como estaban")
+    void unReembolsoNoSeReversa() {
+        var a = aporte("100.00");
+        UUID fondo = fondoDe(a.grupo());
+        var cobro = recargo(a, "25.00");
+        procesar(cobro);
+        UUID devolucion = reembolsar(reembolso(cobro, "10.00")).transaccionId().orElseThrow();
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> Reversos.pedirYAutorizar(
+                        transaccion,
+                        reversoCU,
+                        new bo.aportaya.nucleofinanciero.aplicacion.CU14ReversarTransaccion.EntradaReverso(
+                                "rev-" + devolucion,
+                                devolucion,
+                                "ERROR_OPERATIVO",
+                                "Se reembolso por error un recargo que correspondia cobrar"),
+                        contextoDe(a.usuario()),
+                        fixtura.usuario()))
+                .satisfies(x -> assertThat(codigo(x)).isEqualTo("AP-CU14-01"));
+
+        assertThat(saldoDelLibro(fondo)).isEqualByComparingTo("15.00");
+    }
+
     private static JsonNode pacto() throws IOException {
         String archivo = "contratos/pactos/nucleo-financiero-garantia-reembolso-aplicado.json";
         Path raiz = Path.of("").toAbsolutePath();

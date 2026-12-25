@@ -5,6 +5,7 @@ import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import java.math.BigDecimal;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -17,12 +18,17 @@ final class AvisoDeReembolsoAplicado {
 
     static final String TIPO = "nucleo_financiero.reembolso_aplicado";
 
+    /**
+     * De que billetera sale ahora la plata: la que la recibio al cobrar. No se deduce del tipo de la transaccion: el recargo de
+     * quien espero tambien es RECARGO_MORA y fue a la del grupo. {@code FONDO_GARANTIA} es la de sistema, anterior a D34.
+     */
+    private static final Set<String> BILLETERAS_DEL_FONDO = Set.of("FONDO_GRUPO", "FONDO_GARANTIA");
+
     private AvisoDeReembolsoAplicado() {}
 
     static EventoDominio de(
             ReembolsoEjecutado r, AporteAplicado cobro, BigDecimal montoOriginal, UUID transaccionDevolucionId) {
-        // El tipo con que se cobro dice de que billetera salio ahora: solo el recargo que fue al fondo es RECARGO_MORA.
-        var destino = DestinoDelCobro.FONDO_GARANTIA.tipoTransaccion.equals(cobro.tipo())
+        var destino = BILLETERAS_DEL_FONDO.contains(cobro.tipoDeCuentaDestino())
                 ? DestinoDelCobro.FONDO_GARANTIA
                 : DestinoDelCobro.GRUPO;
         return new EventoDominio(

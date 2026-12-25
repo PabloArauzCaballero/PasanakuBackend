@@ -19,7 +19,7 @@
   "montoOriginal": "lo cobrado, cadena decimal con dos decimales",
   "monto": "lo devuelto en este reembolso, cadena decimal con dos decimales",
   "moneda": "ISO-4217, la misma para los dos importes",
-  "destino": "FONDO_GARANTIA | GRUPO: de qué billetera salió la devolución"
+  "destino": "FONDO_GARANTIA | GRUPO: de qué billetera salió la devolución, que es la que recibió el cobro. El recargo de quien esperó (aporte_aplicado con destino QUIEN_ESPERO) fue a la del grupo: acá es GRUPO"
  },
  "consumidorExige": [
   "transaccionOriginalId",
