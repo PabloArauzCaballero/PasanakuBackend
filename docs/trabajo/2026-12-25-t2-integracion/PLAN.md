@@ -31,7 +31,7 @@
 | H1.S2.M1 | Base desde cero | aplica sin errores | `sql/aplicar.sql` y semillas dos veces → 0 | HECHO |
 | H1.S2.M2 | Deriva y humo | sin FALLA | `verificaciones.sql` y `prueba_humo.sql` | HECHO |
 | H1.S2.M3 | Backend compila | código 0 | `./gradlew testClasses` | HECHO |
-| H1.S2.M4 | Suites de módulos tocados | verde | `./gradlew test` por módulo | A MEDIAS: publicidad en rojo por E3/E7 |
+| H1.S2.M4 | Suites de módulos tocados | verde | `./gradlew test` por módulo | A MEDIAS: 4616 pruebas, 2 fallas (E8 y E9) |
 | H1.S2.M5 | Webs compilan y prueban | verde | `yarn typecheck`, `yarn test:front` | HECHO |
 | H1.S2.M6 | App compila y prueba | verde | `flutter analyze`, `flutter test` | A MEDIAS: compila solo con un destrabe de T2; 2718 pruebas pasan y 4 fallan por juntar ramas (E2, E4, E5) |
 | H1.S2.M7 | Guardias del repositorio | verde | guardias de `ci.yml` | A MEDIAS: fallan bóveda y seguridad por índices y cifras citadas |

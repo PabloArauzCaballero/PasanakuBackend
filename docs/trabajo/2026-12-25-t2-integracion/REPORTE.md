@@ -1,6 +1,6 @@
 # Reporte — T2 · Integración de todas las ramas
 
-> **AVANCE: @@AV@@.** No está listo para fusionar: hay fallas abiertas en inversiones, en el reintento de cobros y en el chat del negocio.
+> **AVANCE: 17 / 23 — 73,9 %.** No está listo para fusionar: hay fallas abiertas en inversiones, en el reintento de cobros y en el chat del negocio.
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/t2-integracion-20261225` (descartable: sin PR)
 - Peldaño de evidencia alcanzado: `WRITTEN` como trabajo completo, porque hay suites en rojo; por recorrido, ver la tabla.
@@ -11,7 +11,7 @@
 |---|---|---|---|
 | a · cargar saldo | ANDA, con asiento | — | — |
 | b · pagar por QR a un negocio | ANDA con parche de T2 | la clave de la comisión no era un UUID; E1 ya publicó el arreglo, sin probar todavía | E1 |
-| c · retirar | ANDA, con asiento | falta el valor de negocio del enfriamiento | E1 |
+| c · retirar | ANDA, con asiento | corrió con un enfriamiento sintético | E1 |
 | d · alta de proveedor y subusuario | ANDA con un destrabe | KYC mínimo en BASICO | E7 |
 | e · comprar, chatear, entregar, cobrar | ANDA | el negocio no puede abrir su bandeja de chat (404) | E5, E7 |
 | f · ticket con operador | ANDA | — | — |
@@ -44,14 +44,16 @@ Asientos descuadrados al final: 0.
 ## Hallazgos abiertos de la vuelta 4
 | Prioridad | Hallazgo | Evidencia | Avisada |
 |---|---|---|---|
-| P0 | El rescate de inversiones deja la custodia corta | `evidencia/rescate-inversiones.txt` | orquestadora |
+| P0 | El rescate de inversiones deja la custodia corta | `evidencia/rescate-inversiones.txt` | lo toma E11 |
 | P1 | El cuerpo de la cotización cambia de orden en cada arranque y la idempotencia lo rechaza | `evidencia/clave-y-orden-del-cuerpo.txt` | E1, E3 |
-| P1 | Ningún grupo nuevo se sella en transparencia: 7 de 7 pedidos fallan; es código de `dev` | `evidencia/sello-de-transparencia.txt` | orquestadora |
-| P1 | La app no compila con E4 y E3/E7 juntas: `Sucursal` repetida | `dart analyze`, 4 errores | E4 |
-| P1 | La app no manda la segunda confirmación en la compra (leído) | — | E4 |
+| P1 | Ningún grupo nuevo se sella en transparencia: 7 de 7 pedidos fallan; es código de `dev` | `evidencia/sello-de-transparencia.txt` | lo toma E10 |
+| P1 | La app no compila con E4 y E3/E7 juntas: `Sucursal` repetida | `dart analyze`, 4 errores | E4: corregido en su -h2, sin probar |
+| P1 | La app no manda la segunda confirmación en la compra (leído) | — | E4: escrito en su -h2, espera la pantalla de E2 |
 | P1 | La bandeja del chat del negocio responde 404 | recorrido e y portal | E5, E7 |
 | P1 | La punta de E7 no se une con la de E3: 22 archivos | unión manual | F1 |
-| P2 | `esRechazoDefinitivo` de E2 deja afuera códigos de E4 y E5 | 2 pruebas en rojo | E2, E4, E5 |
+| P2 | La ruta pública `abrirEnlace` no está en la política de acceso de mi unión | `contractTest` | E9: corregido en 22ad463b9, sin probar |
+| P2 | La semilla de E8 trae 8 pares incompatibles y la prueba espera 6 | `integrationTest` | E8 |
+| P2 | `esRechazoDefinitivo` de E2 deja afuera códigos de E4 y E5 | 2 pruebas en rojo | E2: códigos sumados en sus ramas, sin probar |
 | P2 | El Control de asientos muestra verde arriba y «falta el asiento» abajo | navegador | E11 |
 | P2 | «Por liberar» dice «ventas entregadas» y suma ventas sin entregar | navegador y base | E3 |
 | P2 | Una compra con pago rechazado «requiere Operaciones» y no encontré pantalla | leído | E3 |
@@ -82,14 +84,14 @@ Sin reinicios. Prometheus seguía subiendo: su techo no está demostrado.
 | H1.S1.M2 | Derivados regenerados | generadores dos veces | PASS |
 | H1.S2.M1 y M2 | Base desde cero, semillas dos veces, humo | `aplicar.sql`, `probar_humo.py` | PASS, 159 OK y 0 FALLA |
 | H1.S2.M3 | El backend compila | `./gradlew testClasses` | PASS |
-| H1.S2.M5 | Webs: tipos y pruebas | `yarn typecheck`, `yarn test` | @@WEB@@ |
+| H1.S2.M5 | Webs: tipos y pruebas | `yarn typecheck`, `yarn test` | PASS: tipos en las tres; backoffice 2066 y portal 157 pruebas |
 | H2.S1.M1, M2, M4, M6 y M7 | Stack y recorridos a, c, e, f | `recorridos_t2.py a c e f` | PASS |
 | H3.S1.M1 a M5 | Roturas y latencia | `recorridos_t2.py r1 r2 r3 r4` | PASS |
 
 ## A medias
 ### H1.S2.M4 — Suites de los módulos tocados
-- Qué anda: @@SI@@
-- Qué no anda: @@NO@@
+- Qué anda: integración de núcleo (855), identidad (499 de 500), publicidad (349), entregas (265), notificaciones (229) y conversaciones (166); todas las web de los servicios; contrato 32 de 33 en plataforma. Las unitarias pasan salvo dos de identidad, que E6 ya corrigió en su punta nueva.
+- Qué no anda: `CU08ParesIncompatiblesTest` espera 6 pares y E8 agregó dos; `MatrizDeAutorizacionContratoTest` no conoce la ruta pública `abrirEnlace` de E9.
 - Qué falta exactamente: repetir con las puntas nuevas.
 - Dónde quedó: en la rama; compila.
 
@@ -132,4 +134,5 @@ ninguna microtarea sin empezar.
 Las uniones son mías y provisorias: un verde acá no aprueba la fusión de esas ramas.
 
 ## Decisiones y ambigüedades
-- Nivel de KYC del representante, enfriamiento de la cuenta y quién resuelve una compra con pago rechazado: a confirmar por el usuario.
+- El usuario fijó 24 horas de enfriamiento, según E1; mi stack sigue con un valor sintético.
+- Nivel de KYC del representante y quién resuelve una compra con pago rechazado: a confirmar por el usuario.
