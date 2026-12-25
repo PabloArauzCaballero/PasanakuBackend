@@ -32,7 +32,7 @@ Commits: **U** = unión local de `e49283b03` (#1162) con #1161 y #1155, 17 servi
 | Negocio (ficha) | SIMULADO | SIN PROBAR | SIN PROBAR |
 | Mis compras: comprar, recibir, deshacer | REAL U `e`. P: comprar, cancelar y entregar con el código de la pantalla PASA (sin fotos) | REAL U `compra-limite`. P: varios toques y sin saldo PASA | REAL U `r1`, `r5` a `r8`: núcleo o publicidad mueren, respuesta perdida. P: respuesta perdida y app cerrada PASA. **NO PASA** con `tarifas` apagado (arreglo de E3 sin publicar) |
 | Calificar | P: PASA, y tapa un teléfono escrito en la reseña | P: dos veces PASA (no se ofrece). SIN PROBAR sin haber comprado | SIN PROBAR |
-| Chat | REAL (anterior) U6 `e`, `adj`. P: la persona escribe PASA; **el negocio contesta NO PASA** (404: a su bandeja no llega quiénes son sus miembros; también por HTTP en U) | REAL (anterior) U6 `adj`: foto repetida, archivo disfrazado | REAL (anterior) U6 `adj`. P: respuesta perdida, un solo mensaje PASA |
+| Chat | REAL (anterior) U6 `e`, `adj`. P: la persona escribe PASA; **ver fotos y audios NO PASA en 4452dfc2a** (en U6 sí andaba); **el negocio contesta NO PASA** (404: a su bandeja no llega quiénes son sus miembros; también por HTTP en U) | REAL (anterior) U6 `adj`: foto repetida, archivo disfrazado | REAL (anterior) U6 `adj`. P: respuesta perdida, un solo mensaje PASA |
 | Avisos y sus preferencias | P: **NO PASA**: seis avisos en el servidor y la campana vacía. Preferencias: SIMULADO | SIN PROBAR | SIN PROBAR |
 
 ## Portal del negocio
@@ -61,6 +61,7 @@ Además del pedido, probado hoy en E, con el segundo factor encendido y cuadre: 
 | Registrar la cuenta donde se cobra; la cuota queda «en proceso» | E2, condición 208 |
 | La campana de avisos, vacía | E8, condición 215 |
 | El negocio no puede contestar el chat | E7, condición 120 |
+| Las fotos y audios del chat no se ven en `dev` (404 a todos, `adj` sobre 4452dfc2a): la app ya pide la ruta nueva y falta la parte del servidor (c481a129b) | E5; avisadas E4 y F1 |
 | Extracto de hoy o de un día sin cierre | E15, #1168 (a confirmar) |
 | Tope del paquete y título largo en Productos | E3 |
 | Dos guardados casi juntos en el alta | E7 |
