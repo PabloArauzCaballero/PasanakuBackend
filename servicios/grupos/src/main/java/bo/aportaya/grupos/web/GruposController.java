@@ -173,12 +173,10 @@ public class GruposController extends RutasAOtrosServicios {
             throw new AccessDeniedException("El retiro solo lo pide su titular");
         }
 
+        var aportesLeidosEn = java.time.OffsetDateTime.now(java.time.ZoneOffset.UTC);
         var salida = cu65.solicitar(
                 MapeoDeGrupos.entradaDeRetiro(
-                        participanteId,
-                        cuerpo,
-                        afuera.estadoDePagos(participanteId),
-                        consultas.yaCobroSuTurno(participanteId, ctx)),
+                        participanteId, cuerpo, afuera.estadoDePagos(participanteId), aportesLeidosEn),
                 ctx);
 
         var respuesta = new SalidaRetiro();

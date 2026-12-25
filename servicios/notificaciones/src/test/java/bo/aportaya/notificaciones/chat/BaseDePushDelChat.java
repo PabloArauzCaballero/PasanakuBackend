@@ -20,6 +20,7 @@ import bo.aportaya.notificaciones.infraestructura.ProveedorRepositorio;
 import bo.aportaya.notificaciones.infraestructura.SupresionRepositorio;
 import bo.aportaya.notificaciones.infraestructura.push.CanalesDePush;
 import bo.aportaya.notificaciones.infraestructura.push.EnrutadorDePush;
+import bo.aportaya.notificaciones.infraestructura.push.HechoDelEnvio;
 import bo.aportaya.notificaciones.infraestructura.simulado.MensajeriaSimulada;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -139,6 +140,7 @@ abstract class BaseDePushDelChat {
                 new MensajeriaSimulada(),
                 PROVEEDOR,
                 new CanalesDePush(datos, transacciones),
+                new HechoDelEnvio(datos, transacciones),
                 "AportaYa",
                 "Tenés una novedad en la app.");
         lote = new CU83DespacharLote(

@@ -27,6 +27,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 /**
@@ -63,6 +64,7 @@ public class CU121OrdenarInversion {
     private final GuardiaDeProduccion guardia;
     private final Outbox outbox;
     private final Reloj reloj;
+    private final boolean habilitadas;
 
     public CU121OrdenarInversion(
             Datos datos,
@@ -74,7 +76,8 @@ public class CU121OrdenarInversion {
             CU122ConfirmarPosicion confirmacion,
             GuardiaDeProduccion guardia,
             Outbox outbox,
-            Reloj reloj) {
+            Reloj reloj,
+            @Value("${aportaya.inversiones.ordenes.habilitadas:false}") boolean habilitadas) {
         this.datos = datos;
         this.tx = tx;
         this.catalogo = catalogo;
@@ -85,6 +88,7 @@ public class CU121OrdenarInversion {
         this.guardia = guardia;
         this.outbox = outbox;
         this.reloj = reloj;
+        this.habilitadas = habilitadas;
     }
 
     public record EntradaOrden(
@@ -109,6 +113,13 @@ public class CU121OrdenarInversion {
         Evaluacion previa = tx.en(() -> datos.conContexto(ctx, dsl -> evaluar(dsl, e, hash, ctx)));
         if (previa.existente().isPresent()) {
             return confirmacion.avanzar(previa.existente().get().id(), ctx.comoSistema());
+        }
+        // Solo frena ordenes NUEVAS: repetir una que ya existe la hace avanzar, y los rescates no pasan por aca.
+        if (!habilitadas) {
+            throw Errores.de(
+                    121,
+                    9,
+                    "Por ahora no se pueden hacer inversiones nuevas. Tus inversiones y rescates siguen igual.");
         }
         verificarSaldo(e, ctx);
         UUID ordenId =
