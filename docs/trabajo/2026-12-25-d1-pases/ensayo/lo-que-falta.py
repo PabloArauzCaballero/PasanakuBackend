@@ -21,7 +21,7 @@ FILAS = '''
 270 | E15 | por definir | última, o la corrida chica; **frena** | El arreglo, los vistos, y las dos piezas de E15 para la guía (pasos 3 y 7-I)
 275 | D1 | orquestadora | última | Repetir la comparación sobre la última unión armada, y otra vez sobre la corrida chica; es condición del pase
 276 | E13 | R5 y R4 | última, o la corrida chica | Pasar el cambio desde la `-h32`, con su prueba
-277 | E7, con E3 | R2; T2 la prueba | última, o la corrida chica; **frena** | Según E7, es dc28cc37d (la de la 120), sin subir: espera el permiso del usuario. Falta confirmarlo, y que E3 pruebe contestar y bloquear
+277 | E7, con E3 | R2; T2 la prueba | última, o la corrida chica; **frena** | Se cierra con dc28cc37d (E7, la de la 120), sin subir: espera el permiso del usuario. Después, E3 prueba contestar desde el negocio, que el mensaje llegue a la app de quien compra, y que un negocio ajeno no pueda leer ni contestar
 279 | E14 | R6 y R1 | última, o la corrida chica | No tengo el commit
 215 | E8, con V1 | R2 | última | En el mismo commit que la 63
 224 | E8, con V1 | R2 | última | En el mismo commit que la 63
