@@ -52,6 +52,14 @@ describe('ConversacionAbierta · cuatro estados contra el doble', () => {
     expect(doble.backend.llamadas.filter((l) => l.endsWith('/lectura'))).toHaveLength(1)
   })
 
+  it('correcto · un aviso del sistema se anuncia como «Aviso», no como mensaje de la persona', async () => {
+    const { raiz } = await abrir('correcto', (d) => {
+      const id = d.backend.conversaciones[0]!.conversacionId
+      d.backend.mensajes.set(id, [{ ...d.backend.mensajes.get(id)![0]!, tipo: 'SISTEMA', esMio: false }])
+    })
+    expect(raiz.querySelector('article')?.getAttribute('aria-label')).toMatch(/^Aviso, /)
+  })
+
   it('límite · conversación sin mensajes orienta a escribir el primero', async () => {
     const { raiz } = await abrir('correcto', (d) => d.backend.mensajes.set(d.backend.conversaciones[0]!.conversacionId, []))
     expect(texto(raiz)).toContain('Todavía no hay mensajes')

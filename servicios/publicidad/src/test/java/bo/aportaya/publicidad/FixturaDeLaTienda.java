@@ -1,11 +1,9 @@
 package bo.aportaya.publicidad;
 
-import bo.aportaya.publicidad.aplicacion.CU140ExplorarLaTienda.Consulta;
 import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.util.ArrayDeque;
 import java.util.Deque;
-import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.jooq.DSLContext;
@@ -65,6 +63,15 @@ final class FixturaDeLaTienda {
                 "contacto-" + n + "@ejemplo.invalid",
                 estado);
         creadas.push(new String[] {"DELETE FROM publicidad.socio_comercial WHERE id = ?", id.toString()});
+        if ("ACTIVO".equals(estado)) {
+            base.verificar(id);
+            creadas.push(new String[] {
+                "DELETE FROM publicidad.expediente_kyb_socio WHERE socio_comercial_id = ?", id.toString()
+            });
+            creadas.push(new String[] {
+                "DELETE FROM publicidad.paquete_asignado_socio WHERE socio_comercial_id = ?", id.toString()
+            });
+        }
         UUID anunciante = UUID.randomUUID();
         dsl.execute(
                 """
@@ -202,90 +209,6 @@ final class FixturaDeLaTienda {
         while (!creadas.isEmpty()) {
             String[] fila = creadas.pop();
             dsl.execute(fila[0], UUID.fromString(fila[1]));
-        }
-    }
-
-    /** Arma la consulta de CU-140 de a un filtro, para que cada caso diga solo lo que cambia. */
-    static final class Pedido {
-        private String q;
-        private String categoria;
-        private UUID socio;
-        private String precioMin;
-        private String precioMax;
-        private String orden = "RECIENTES";
-        private String cursor;
-        private OffsetDateTime fecha;
-        private UUID id;
-        private Integer entrega;
-        private Integer calificacion;
-        private int limite = 20;
-
-        Pedido q(String valor) {
-            q = valor;
-            return this;
-        }
-
-        Pedido categoria(String valor) {
-            categoria = valor;
-            return this;
-        }
-
-        Pedido socio(UUID valor) {
-            socio = valor;
-            return this;
-        }
-
-        Pedido precios(String min, String max) {
-            precioMin = min;
-            precioMax = max;
-            return this;
-        }
-
-        Pedido orden(String valor) {
-            orden = valor;
-            return this;
-        }
-
-        Pedido cursor(String valor) {
-            cursor = valor;
-            return this;
-        }
-
-        Pedido despues(OffsetDateTime f, UUID i) {
-            fecha = f;
-            id = i;
-            return this;
-        }
-
-        Pedido entrega(Integer valor) {
-            entrega = valor;
-            return this;
-        }
-
-        Pedido calificacion(Integer valor) {
-            calificacion = valor;
-            return this;
-        }
-
-        Pedido limite(int valor) {
-            limite = valor;
-            return this;
-        }
-
-        Consulta armar() {
-            return new Consulta(
-                    Optional.ofNullable(q),
-                    Optional.ofNullable(categoria),
-                    Optional.ofNullable(socio),
-                    Optional.ofNullable(precioMin),
-                    Optional.ofNullable(precioMax),
-                    Optional.ofNullable(entrega),
-                    Optional.ofNullable(calificacion),
-                    Optional.ofNullable(orden),
-                    Optional.ofNullable(cursor),
-                    Optional.ofNullable(fecha),
-                    Optional.ofNullable(id),
-                    limite);
         }
     }
 }

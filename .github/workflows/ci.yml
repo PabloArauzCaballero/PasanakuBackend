@@ -586,7 +586,7 @@ jobs:
           if [ -z "$BASE_SHA" ]; then
             echo "correr=true" >> "$GITHUB_OUTPUT"; exit 0
           fi
-          if git diff --name-only "$BASE_SHA" "$GITHUB_SHA" | grep -qE '^(apps/portal-socios/|packages/(ui|tokens|simulado|dominio-cliente)/|servicios/(publicidad|nucleo-financiero|identidad)/src/main/resources/openapi/|yarn\.lock|\.github/workflows/ci\.yml)'; then
+          if git diff --name-only "$BASE_SHA" "$GITHUB_SHA" | grep -qE '^(apps/portal-socios/|packages/(ui|tokens|simulado|dominio-cliente|chat-socios)/|servicios/(publicidad|nucleo-financiero|identidad)/src/main/resources/openapi/|yarn\.lock|\.github/workflows/ci\.yml)'; then
             echo "correr=true" >> "$GITHUB_OUTPUT"
           else
             echo "correr=false" >> "$GITHUB_OUTPUT"; echo "Nada que alimente al portal cambió."

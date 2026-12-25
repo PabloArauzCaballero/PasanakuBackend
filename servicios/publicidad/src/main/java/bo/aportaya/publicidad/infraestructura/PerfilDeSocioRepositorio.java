@@ -57,7 +57,7 @@ public class PerfilDeSocioRepositorio {
                         """
                         SELECT id, razon_social, logo_url, descripcion
                           FROM publicidad.socio_comercial
-                         WHERE id = ?::uuid AND estado = 'ACTIVO'""",
+                         WHERE id = ?::uuid AND estado = 'ACTIVO' AND publicidad.socio_verificado(id)""",
                         socioId))
                 .map(f -> new Socio(
                         f.get("id", UUID.class),

@@ -31,6 +31,12 @@ aportaya:
   # F1.L5.M09: Idempotency-Key persistida en respuesta_idempotente (filtro de plataforma). Sin esto la clave se descarta.
   idempotencia:
     persistida: true
+    # Autoriza la compra, no la identifica: volver a confirmarla con la misma clave devuelve la compra, no un 409.
+    campos-que-autorizan: evidenciaMfa
+    # La compra ya es idempotente por su clave (unica en la base) y le pide a nucleo siempre lo mismo: si publicidad muere a
+    # mitad, el reintento la retoma pasado este plazo. Mayor que los tiempos maximos hacia nucleo.
+    operaciones-retomables: POST /publicidad/compras
+    en-proceso: PT1M
   esquema: publicidad
   servicios:
     # true = no arranca sin su cuenta de servicio completa. Asi se despliega; apagado solo en desarrollo.
@@ -57,6 +63,23 @@ aportaya:
       # CU-139: cuantos dias queda retenido el saldo de una compra hasta que el aliado confirme la entrega.
       # Fuente: decision de Pablo del 2026-12-04 (CORR-C H5). Politica de producto, no constante del codigo.
       dias-de-retencion: 7
+    # Topes de abuso de la tienda (CU-168, CU-169): configuracion operativa, no regla de negocio.
+    tienda:
+      sucursales-por-negocio: 100
+      guardados-por-persona: 500
+    # CU-167: el codigo de un solo uso con el que quien compro autoriza la entrega.
+    entrega:
+      # Secreto con el que se protege la huella del codigo (regla 90.2.9), de 32 caracteres o mas. Vacio = en production no arranca;
+      # fuera de ella no se emiten ni se confirman entregas (503, falla cerrado). Sin valor por omision (regla 90.3.4): el compose lo carga siempre.
+      pepper: ${PUBLICIDAD_ENTREGA_PEPPER}
+      vigencia: PT10M               # tope de NIST SP 800-63B-4 para un secreto corto entregado por otro medio
+      intentos: 5
+      # Pagos de entregas confirmadas con nucleo caido: cada cuanto se miran y desde que antiguedad.
+      reintento-intervalo: PT1M
+      reintento-antiguedad: PT1M
+      # Cada fallo duplica la espera de ESA compra hasta este tope; desde tantos intentos se avisa como error.
+      reintento-espera-maxima: PT30M
+      reintento-avisar-desde: 8
     # Credencial de SERVICIO de publicidad (rol SERVICIO_PUBLICIDAD, regla 98.6), la que usa hacia la billetera. D25
     # (2026-12-10): ya no pregunta por organizadores; la propiedad `organizadores` se renombro a `servicio`.
     # Vacia = sin credencial: la compra a un aliado falla cerrado. A medias el servicio NO arranca. El vacio es la
@@ -83,14 +106,15 @@ aportaya:
       # CU-143 (L1-A1): nivel de identidad.consultarNivelKyc que cuenta como «KYC aprobado» del representante.
       # INTERMEDIO = CI + selfie de CU-02. Supuesto a confirmar con legal / cumplimiento.
       nivel-kyc-minimo: ${SOCIOS_KYB_NIVEL_KYC_MINIMO:INTERMEDIO}
+      # CU-143 (E7): porcentaje desde el que un socio de la empresa es beneficiario final. Fuente: D.S. 4904 (Bolivia),
+      # art. 17, par. II, inc. a): «igual o mayor al veinte por ciento (20%)», leido el 2026-12-25. A confirmar con
+      # cumplimiento si la reglamentacion de la UIF aplicable pide uno menor.
+      umbral-participacion: ${SOCIOS_KYB_UMBRAL_PARTICIPACION:20}
     almacen:
       # R0-641 #10 (regla 98.2.1): timeouts EXPLICITOS del cliente S3/MinIO de los archivos del socio (el de la libreria
       # es de minutos). Valores SINTETICOS: un documento es <= 10 MB y una planilla <= 50 MB; no salen de medir trafico.
       timeout-conexion: PT3S
       timeout-lectura: PT30S        # lectura y escritura de un objeto
-    productos:
-      # CU-147 (L1-B5): base desde la que se sirve una imagen de producto; vacia = imagenUrl null (no hay ruta todavia).
-      url-imagenes: ${SOCIOS_URL_IMAGENES:}
   outbox:
     intervalo: PT1S                 # relevo: lee el outbox y publica DESPUES del commit
   jwt:

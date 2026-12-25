@@ -34,7 +34,7 @@ class Compra {
   final bool puedeRetirar;
 
   /// Dónde se retira; `null` si se acuerda por mensaje.
-  final Sucursal? sucursal;
+  final SucursalDeRetiro? sucursal;
 
   String get id => base.compraId;
   MiCompraEstadoEnum get estado => base.estado;
