@@ -174,7 +174,6 @@ public class CU103FacturaDeProveedor {
      */
     @Transactional
     public SalidaFactura pagar(EntradaPago entrada, ContextoSesion ctx) {
-        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
 
         return datos.conContexto(ctx, dsl -> {
             var factura = compras.facturaBloqueada(dsl, entrada.facturaId())
@@ -185,6 +184,9 @@ public class CU103FacturaDeProveedor {
                 return ReintentoDePago.responder(compras, dsl, previo.get(), entrada, factura, ctx);
             }
 
+            // Despues del candado: el orden de las fechas es el orden en que entraron, y el reintento contesta lo
+            // mismo.
+            OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
             UUID autorizadoPor = ctx.usuarioId();
             ControlesDelPago.comprobar(compras, dsl, factura, entrada, autorizadoPor);
             BigDecimal pagadoNuevo = factura.montoPagado().add(entrada.monto());

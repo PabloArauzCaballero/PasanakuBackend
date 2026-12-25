@@ -1728,6 +1728,31 @@ paths:
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
+  /contabilidad/cuentas-de-gasto:
+    get:
+      operationId: listarCuentasDeGasto   # CU-103 de erp · lectura de servicio
+      summary: Las cuentas de gasto a las que se puede asentar una compra del ERP
+      description: >-
+        Lectura de SOLO servicio para `erp`: lo que ofrece elegir al cargar una factura. Son las de EGRESO, de movimiento y
+        en esa moneda: las mismas que el asiento de la factura acepta (R-CTB-23). Por codigo. Exige SERVICIO_ERP.
+      parameters:
+        - { name: moneda, in: query, required: true, schema: { type: string, pattern: '^(BOB|USD)$' } }
+      responses:
+        '200':
+          description: Las cuentas (vacia si no hay ninguna en esa moneda)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CuentasDeGasto' }
+        '400':
+          description: Moneda ausente o desconocida
+        '403':
+          description: Sin la identidad de servicio SERVICIO_ERP
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU100-08 SOLO_SERVICIO
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
   /contabilidad/cuentas-contables:
     get:
       operationId: consultarCuentasContables   # CU-106 de erp · lectura de servicio (H4.S5.M1, lote I)
@@ -3044,6 +3069,23 @@ components:
           description: >-
             numero, asientoId, estado, y por cada moneda `debe.<MONEDA>` y `haber.<MONEDA>` como cadena
             decimal con dos decimales. El importe va siempre pegado a su moneda (regla 91.1.2).
+    CuentasDeGasto:
+      type: object
+      additionalProperties: false
+      required: [cuentas]
+      properties:
+        cuentas:
+          type: array
+          maxItems: 200
+          items: { $ref: '#/components/schemas/CuentaDeGasto' }
+    CuentaDeGasto:
+      type: object
+      additionalProperties: false
+      required: [id, codigo, nombre]
+      properties:
+        id: { type: string, format: uuid }
+        codigo: { type: string, maxLength: 20 }
+        nombre: { type: string, maxLength: 80 }
     CuentasContables:
       type: object
       additionalProperties: false

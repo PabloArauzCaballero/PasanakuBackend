@@ -9,12 +9,8 @@ import org.springframework.stereotype.Component;
 @Component
 public class CentrosDeCostoRepositorio {
 
-    private static final int TOPE = 200;
-
     public List<Centro> activos(DSLContext dsl) {
-        return dsl.fetch(
-                        "SELECT id, codigo, nombre FROM erp.centro_costo WHERE activo ORDER BY nombre, id LIMIT ?",
-                        TOPE)
+        return dsl.fetch("SELECT id, codigo, nombre FROM erp.centro_costo WHERE activo ORDER BY nombre, id LIMIT 200")
                 .map(f -> new Centro(
                         f.get("id", UUID.class), f.get("codigo", String.class), f.get("nombre", String.class)));
     }
