@@ -1,4 +1,4 @@
-> **AVANCE: 72 / 73 — 98,6 %.**
+> **AVANCE: 73 / 74 — 98,6 %.**
 
 Describe toda la rama de E7, no solo lo que entró en #977.
 
@@ -43,6 +43,7 @@ Describe toda la rama de E7, no solo lo que entró en #977.
 | H5.S8.M8 | Un aviso de Cumplimiento que llega antes de que el control esté anotado se reintenta y no se pierde; lo mismo un pedido de datos | `CU143AvisoAntesDelControlTest` | PASS, 5 casos; uno con Kafka real y la cola de fallos |
 | H5.S8.M9 | Una coincidencia confirmada sin control anotado frena al negocio en el acto, sin fabricar un control; Cumplimiento la ve «Por aclarar» | `CU143CoincidenciaPorAclararTest`, spec y `e2e/coincidencias.e2e.ts` | PASS, 6 casos; capturas miradas en tres anchos y dos temas (pantalla contra doble) |
 | H5.S8.M10 | Cumplimiento recibe un aviso (ALR-50) cuando un negocio queda «por aclarar»; solo cuenta, sin nombre ni motivo | `ensayo_alarmas.sh`, `AlarmasContratoTest` | PASS: suena, no se repite y se apaga al liberarlo |
+| H5.S8.M11 | «Por aclarar» con cumplimiento, publicidad, PostgreSQL y Kafka reales; frena en 1,4 s, y si publicidad se cae después de la confirmación, al volver | `recorrido/recorrido_por_aclarar.py` | PASS, 30 de 30 · `evidencia/recorrido-por-aclarar.txt` |
 | H5.S3.M8 | Control de rol real de T1 | `verificar_rol_real.py` | salida 0 |
 
 La matriz negativa del encargo, contra los servicios reales: otro negocio (403/404), subusuario sin permiso (403), sucursal
@@ -129,6 +130,8 @@ ver la billetera, retirar y confirmar entregas; eso está en la matriz negativa.
 - **Una coincidencia «por aclarar» no sabe de quién es** (negocio, representante o beneficiario): se muestra a nombre del negocio. Si el control
   nunca aparece, el negocio sigue frenado hasta que otra persona de Cumplimiento lo libere. El aviso queda además en la cola de fallos, con un
   error en el registro: `docs/operacion/reproceso-cola-muerta.md`.
+- **Mientras publicidad está caída, una confirmación nueva no se puede hacer** (503, nada cambia) y una recién hecha frena cuando vuelve: en el
+  ensayo, 106 s desde la caída, con el arranque incluido. Hasta entonces quien mueve la plata no se entera del freno.
 - **Un aviso sin `resueltoPor` frena igual, pero la base de `publicidad` no sabe quién confirmó** (P3 de R2). El contrato lo exige; solo
   puede faltar en uno emitido antes de cumplimiento 1.8.0. No se rechaza porque dejaría al negocio sin frenar. Que no la libere la misma
   persona lo sigue impidiendo cumplimiento, con su propio registro (`CU143LiberarCribado`); se pierde la segunda barrera.

@@ -1,0 +1,31 @@
+PASS  1 publicidad arriba: cumplimiento encuentra la coincidencia y publicidad no tiene ese control 
+PASS  1 publicidad arriba: el oficial la confirma 200
+PASS  1 publicidad arriba: queda frenado por aclarar en 1.4 s
+PASS  1 publicidad arriba: sin fabricar un control, y sabe quien la confirmo 
+PASS  1 publicidad arriba: Cumplimiento la ve por aclarar 200
+PASS  1 publicidad arriba: y entre las que frenan 
+PASS  1 publicidad arriba: el alta no se puede aprobar 
+PASS  1 publicidad arriba: a quien mueve la plata le sale un solo freno publicidad.socio_frenado-PUBLICADO
+PASS  1 publicidad arriba: quien la confirmo no la libera 403 AP-CU143-15
+PASS  1 publicidad arriba: quien carga el alta tampoco 
+PASS  1 publicidad arriba: otro oficial la libera, y repetirlo no hace nada nuevo 
+PASS  1 publicidad arriba: deja de frenar, con un solo aviso publicidad.socio_frenado-PUBLICADO,publicidad.socio_liberado-PUBLICADO
+PASS  1 publicidad arriba: la marca queda liberada por esa otra persona 
+PASS  1 publicidad arriba: y el alta ya no la cuenta 
+PASS  2 publicidad se cae: cumplimiento encuentra la coincidencia y publicidad no tiene ese control 
+PASS  2 publicidad se cae: sin publicidad no se puede confirmar, y no cambia nada 503 AP-CU143-08
+PASS  2 publicidad se cae: se cae justo despues de confirmar, antes de recibir el aviso 
+PASS  2 publicidad se cae: el oficial la confirma 200
+PASS  2 publicidad se cae: queda frenado por aclarar en 105.9 s
+PASS  2 publicidad se cae: sin fabricar un control, y sabe quien la confirmo 
+PASS  2 publicidad se cae: Cumplimiento la ve por aclarar 200
+PASS  2 publicidad se cae: y entre las que frenan 
+PASS  2 publicidad se cae: el alta no se puede aprobar 
+PASS  2 publicidad se cae: a quien mueve la plata le sale un solo freno publicidad.socio_frenado-PUBLICADO
+PASS  2 publicidad se cae: quien la confirmo no la libera 403 AP-CU143-15
+PASS  2 publicidad se cae: quien carga el alta tampoco 
+PASS  2 publicidad se cae: otro oficial la libera, y repetirlo no hace nada nuevo 
+PASS  2 publicidad se cae: deja de frenar, con un solo aviso publicidad.socio_frenado-PUBLICADO,publicidad.socio_liberado-PUBLICADO
+PASS  2 publicidad se cae: la marca queda liberada por esa otra persona 
+PASS  2 publicidad se cae: y el alta ya no la cuenta 
+{"fallas": []}
