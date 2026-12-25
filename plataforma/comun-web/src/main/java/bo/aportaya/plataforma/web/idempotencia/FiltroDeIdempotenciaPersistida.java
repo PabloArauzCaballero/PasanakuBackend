@@ -7,18 +7,11 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.SinContextoDeSesion;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import jakarta.servlet.FilterChain;
-import jakarta.servlet.ReadListener;
 import jakarta.servlet.ServletException;
-import jakarta.servlet.ServletInputStream;
 import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpServletRequestWrapper;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.Part;
-import java.io.BufferedReader;
-import java.io.ByteArrayInputStream;
 import java.io.IOException;
-import java.io.InputStreamReader;
-import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -40,7 +33,8 @@ import org.springframework.web.util.ContentCachingResponseWrapper;
  *   <li>La reserva se hace en una transaccion APARTE y se confirma antes de ejecutar nada: dos peticiones
  *       simultaneas con la misma clave se separan por el indice unico, y la segunda recibe {@code 409} (en
  *       proceso), nunca un segundo efecto.
- *   <li>La misma clave con OTRO cuerpo (o otra ruta) es {@code 409 AP-CU00-01}, no una reejecucion silenciosa.
+ *   <li>La misma clave con OTRO cuerpo (o otra ruta) es {@code 409 AP-CU00-01}, no una reejecucion silenciosa. Lo que
+ *       solo autoriza el pedido no cuenta como otro cuerpo ({@link CuerpoQueIdentifica}).
  *   <li>Solo una respuesta {@code 2xx} se guarda para repetirse. Un rechazo (4xx) o un fallo (5xx) LIBERA la
  *       reserva: el cliente corrige y reintenta con la misma clave sin quedar atado a un error de ayer.
  *   <li>El reintento recibe el mismo codigo y el mismo cuerpo, con {@code Idempotency-Replayed: true}.
@@ -74,18 +68,21 @@ public class FiltroDeIdempotenciaPersistida extends OncePerRequestFilter {
     private final TransaccionAparte aparte;
     private final SesionDeLaPeticion sesion;
     private final HandlerExceptionResolver errores;
+    private final CuerpoQueIdentifica identifica;
 
     public FiltroDeIdempotenciaPersistida(
             Idempotencia idempotencia,
             Datos datos,
             TransaccionAparte aparte,
             SesionDeLaPeticion sesion,
-            HandlerExceptionResolver errores) {
+            HandlerExceptionResolver errores,
+            Set<String> camposQueAutorizan) {
         this.idempotencia = idempotencia;
         this.datos = datos;
         this.aparte = aparte;
         this.sesion = sesion;
         this.errores = errores;
+        this.identifica = new CuerpoQueIdentifica(camposQueAutorizan);
     }
 
     @Override
@@ -122,7 +119,7 @@ public class FiltroDeIdempotenciaPersistida extends OncePerRequestFilter {
         } else {
             byte[] cuerpo = peticion.getInputStream().readAllBytes();
             repetible = new PeticionRepetible(peticion, cuerpo);
-            huella = huellaDe(peticion, cuerpo);
+            huella = huellaDe(peticion, identifica.de(cuerpo));
         }
         String operacion = operacionDe(peticion);
         ClaveIdempotencia clave = claveDe(claveCruda.strip());
@@ -252,50 +249,6 @@ public class FiltroDeIdempotenciaPersistida extends OncePerRequestFilter {
             return MessageDigest.getInstance("SHA-256");
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException("SHA-256 no disponible", e);
-        }
-    }
-
-    /** El cuerpo ya se leyo para calcular la huella: se lo vuelve a ofrecer al controlador. */
-    private static final class PeticionRepetible extends HttpServletRequestWrapper {
-
-        private final byte[] cuerpo;
-
-        PeticionRepetible(HttpServletRequest peticion, byte[] cuerpo) {
-            super(peticion);
-            this.cuerpo = cuerpo;
-        }
-
-        @Override
-        public ServletInputStream getInputStream() {
-            ByteArrayInputStream origen = new ByteArrayInputStream(cuerpo);
-            return new ServletInputStream() {
-                @Override
-                public boolean isFinished() {
-                    return origen.available() == 0;
-                }
-
-                @Override
-                public boolean isReady() {
-                    return true;
-                }
-
-                @Override
-                public void setReadListener(ReadListener oyente) {
-                    throw new UnsupportedOperationException("lectura asincrona no soportada");
-                }
-
-                @Override
-                public int read() {
-                    return origen.read();
-                }
-            };
-        }
-
-        @Override
-        public BufferedReader getReader() {
-            String codificacion = getCharacterEncoding();
-            Charset juego = codificacion == null ? StandardCharsets.UTF_8 : Charset.forName(codificacion);
-            return new BufferedReader(new InputStreamReader(getInputStream(), juego));
         }
     }
 }

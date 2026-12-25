@@ -114,7 +114,7 @@ public class DocumentosDelExpediente {
                         ctx.usuarioId(),
                         clave,
                         ahora());
-                carga.subirVersion(dsl, socioId, ahora()); // quien ya miraba el expediente no decide sobre otro papel
+                carga.subirVersion(dsl, socioId, ahora());
                 carga.anotar(dsl, socioId, ctx.usuarioId(), Actuacion.DOCUMENTO, ahora());
                 return null;
             });

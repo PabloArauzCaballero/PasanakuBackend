@@ -78,7 +78,7 @@ razón social o el NIT anula los cribados: cubrían a otra empresa.
 | 8a | Falta un documento, el KYC, los beneficiarios, un cribado limpio o la cuenta verificada | 409 `AP-CU143-05` con la lista de faltantes |
 | 8b | Resuelve quien abrió el expediente o cargó algo en él | 403 `AP-CU143-06` (R-PUB-12, R-PUB-30) |
 | 8c | El expediente ya está `APROBADO` o `RECHAZADO` | 409 `AP-CU143-07` |
-| 8d | Otra persona cambió el expediente mientras se editaba o se decidía | 409 `AP-CU143-13`; nada se pisa y la pantalla ofrece ver lo nuevo |
+| 8d | Otra persona cambió el expediente, o reemplazó un documento, mientras se editaba o se decidía | 409 `AP-CU143-13`; nada se pisa y la pantalla ofrece ver lo nuevo |
 
 ## Postcondiciones
 

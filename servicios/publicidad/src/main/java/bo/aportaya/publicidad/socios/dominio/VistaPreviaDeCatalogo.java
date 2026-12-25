@@ -38,10 +38,12 @@ public final class VistaPreviaDeCatalogo {
         List<Map<String, String>> leidas = PlanillaDeCatalogo.leer(planilla, formato);
         Map<String, byte[]> imagenes = new HashMap<>();
         Map<String, String> tipos = new HashMap<>();
-        // Cada imagen se guarda sin sus metadatos (CU-147); una que no se puede limpiar no es una imagen admitida.
+        // Cada imagen se guarda sin sus metadatos (CU-147).
+        // La que no se limpia, no se abre o declara demasiados pixeles se rechaza, igual que al subirla de a una.
         (zip == null || zip.length == 0 ? Map.<String, byte[]>of() : imagenesDelZip(zip)).forEach((n, b) -> {
             String tipo = TipoRealDeArchivo.de(b).filter(IMAGENES::contains).orElse(null);
-            var limpia = Optional.ofNullable(tipo).flatMap(t -> ImagenSinMetadatos.de(b, t));
+            var limpia = Optional.ofNullable(tipo)
+                    .flatMap(t -> ImagenSinMetadatos.de(b, t).filter(i -> MedidasDeImagen.admite(i, t)));
             imagenes.put(n, limpia.orElse(b));
             tipos.put(n, limpia.isPresent() ? tipo : null);
         });

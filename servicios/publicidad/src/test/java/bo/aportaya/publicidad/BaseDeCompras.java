@@ -67,7 +67,7 @@ abstract class BaseDeCompras extends BaseDeLaTienda {
         representante = fixtura.usuario();
         dslFixtura.execute(
                 """
-                INSERT INTO publicidad.representante_socio_comercial (id, socio_comercial_id, usuario_id, estado, rol, registrado_por, creado_en) VALUES (gen_random_uuid(), ?, ?, 'ACTIVO', 'VENTAS', ?, now())
+                INSERT INTO publicidad.representante_socio_comercial (id, socio_comercial_id, usuario_id, estado, rol, registrado_por, creado_en) VALUES (gen_random_uuid(), ?, ?, 'ACTIVO', 'ADMIN', ?, now())
                 """,
                 socio,
                 representante,
@@ -80,7 +80,12 @@ abstract class BaseDeCompras extends BaseDeLaTienda {
     Vista comprar(String clave, UUID publicacion, String monto) {
         return cu139.comprar(
                 new EntradaCompra(
-                        publicacion, billetera, new BigDecimal(monto), "BOB", Optional.empty(), Optional.empty()),
+                        publicacion,
+                        billetera,
+                        new BigDecimal(monto),
+                        "BOB",
+                        Optional.empty(),
+                        Optional.of("evidencia-sintetica")),
                 clave,
                 contextoDe(comprador));
     }
@@ -159,7 +164,7 @@ abstract class BaseDeCompras extends BaseDeLaTienda {
                         new BigDecimal("120.00"),
                         "BOB",
                         Optional.of(sucursal),
-                        Optional.empty()),
+                        Optional.of("evidencia-sintetica")),
                 UUID.randomUUID().toString(),
                 contextoDe(comprador));
     }

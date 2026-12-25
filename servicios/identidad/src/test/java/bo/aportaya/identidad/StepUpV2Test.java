@@ -21,7 +21,6 @@ import com.nimbusds.jwt.SignedJWT;
 import java.time.Duration;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.function.Function;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -56,14 +55,11 @@ class StepUpV2Test {
 
     @BeforeEach
     @Timeout(60)
-    @SuppressWarnings("unchecked")
     void armar() {
         factor = mock(DesafioDeFactor.class);
         when(factor.emitir(eq(operador), any())).thenReturn(UUID.randomUUID());
         when(factor.validar(eq(operador), any(), eq(CODIGO))).thenReturn(true);
-        datos = mock(Datos.class);
-        when(datos.conContexto(any(), any()))
-                .thenAnswer(i -> ((Function<Object, Object>) i.getArgument(1)).apply(null));
+        datos = ContextoSinBase.datos();
         accesos = mock(AccesoRepositorio.class);
         when(accesos.factorActivo(any(), eq(operador))).thenReturn(Optional.of("TOTP"));
         stepUp = conVigencia(Duration.ofMinutes(5));

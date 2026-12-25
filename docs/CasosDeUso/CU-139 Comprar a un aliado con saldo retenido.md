@@ -55,8 +55,9 @@ normas: [Política comercial interna, Regla 91 (dinero)]
 | 1c | La sucursal no está activa o es de otro negocio | 422 `SUCURSAL_NO_DISPONIBLE`, nada se reserva |
 | 2a | Sin stock | 422 `SIN_STOCK` |
 | 3a | Saldo insuficiente | 422 `SALDO_INSUFICIENTE`; la compra queda `RECHAZADA` y el stock vuelve |
-| 3c | Falta la confirmación, o venció, ya se usó o es de otra compra o importe | 422 `AP-CU13-12` o `AP-CU13-13`, de núcleo; `RECHAZADA`, sin saldo apartado y con el stock devuelto. Se intenta de nuevo con otra clave |
-| 3d | Se repite la clave de una compra `RECHAZADA` | El mismo 422 que la primera vez |
+| 3c | Falta la confirmación, o venció, ya se usó o es de otra compra o importe | 422 `AP-CU13-12` o `AP-CU13-13`, de núcleo; `RECHAZADA`, sin saldo apartado y con el stock devuelto. Con `AP-CU13-12` se confirma y se repite con la **misma** clave; con `AP-CU13-13`, otra clave y otra confirmación |
+| 3f | Repite la compra ya hecha con la misma clave y otra confirmación (cerró la app sin ver la respuesta) | La compra original, sin gastar otra confirmación. Si cambia producto, importe, sucursal o persona, se rechaza |
+| 3d | Se repite la clave de una compra `RECHAZADA` | El mismo 422 que la primera vez, salvo que solo le faltara la confirmación y ahora la traiga (3c) |
 | 3e | Nunca se supo si el saldo se apartó | Un día después de cuando se habría liberado solo, el trabajo la cierra `RECHAZADA` y el stock vuelve |
 | 3b | Núcleo no responde | 503; la compra queda `PENDIENTE_RETENCION` y el reintento con la misma clave la retoma |
 | 4a | Confirma otro aliado u otra persona | 404, sin contar por qué (BOLA) |
@@ -85,7 +86,7 @@ export const EntradaCU139 = z.object({
   cuentaBilleteraId: z.string().uuid(),
   montoEsperado: z.object({ monto: z.string().regex(/^\d+\.\d{2}$/), moneda: z.literal('BOB') }),
   sucursalId: z.string().uuid().nullable().optional(),
-  evidenciaMfa: z.string().max(4096).nullable().optional(), // sin ella, núcleo responde AP-CU13-12
+  evidenciaMfa: z.string().max(4096).nullable().optional(), // sin ella decide núcleo: AP-CU13-12 si la exige
 }).strict()
 
 export const ErroresCU139 = {
@@ -172,6 +173,10 @@ Entonces la compra queda LIBERADA y el stock vuelve una sola vez
 Dada una compra de otra persona o de otro aliado
 Cuando alguien ajeno intenta confirmarla o cancelarla
 Entonces recibe 404 y nada cambia
+
+Dada una compra sin la confirmación con segundo factor
+Cuando llega a núcleo, que es quien sabe si la exige
+Entonces publicidad pasa su respuesta
 
 Dada una sucursal inactiva o de otro negocio
 Cuando alguien compra para retirar ahí

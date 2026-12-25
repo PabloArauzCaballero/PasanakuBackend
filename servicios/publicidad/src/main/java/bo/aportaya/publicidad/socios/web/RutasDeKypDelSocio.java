@@ -91,9 +91,9 @@ public abstract class RutasDeKypDelSocio extends RutasDelPortalDelSocio {
     @Permiso("PUBLICIDAD_ANUNCIANTES")
     public ResponseEntity<ListaDePaquetes> listarPaquetesDeSocio() {
         Traza.marcarCasoDeUso("CU-175", "listar");
-        var cu175 = paquetes.getObject();
-        return ResponseEntity.ok(
-                MapeoDePaquetes.lista(cu175.listar(sesion.actual()), cu175.categorias(sesion.actual())));
+        return ResponseEntity.ok(MapeoDePaquetes.lista(
+                paquetes.getObject().listar(sesion.actual()),
+                paquetes.getObject().categorias(sesion.actual())));
     }
 
     @Override

@@ -35,7 +35,8 @@ class CU105Test extends BaseDeErp {
     }
 
     private UUID periodo(int mes) {
-        return dsl.fetchOne(
+        return dslFixtura
+                .fetchOne(
                         "SELECT id FROM erp.periodo_contable WHERE ejercicio_fiscal_id = ? AND mes = ?",
                         ejercicioId,
                         (short) mes)
@@ -150,7 +151,8 @@ class CU105Test extends BaseDeErp {
         assertThat(corrida.totalmenteDepreciado()).isTrue();
         assertThat(corrida.valorEnLibros()).isEqualByComparingTo("1000.00");
         // Acumulada + valor en libros = costo, al centavo.
-        var acumulada = dsl.fetchOne("SELECT depreciacion_acumulada FROM erp.activo_fijo WHERE id = ?", activo)
+        var acumulada = dslFixtura
+                .fetchOne("SELECT depreciacion_acumulada FROM erp.activo_fijo WHERE id = ?", activo)
                 .get(0, BigDecimal.class);
         assertThat(acumulada.add(corrida.valorEnLibros())).isEqualByComparingTo("10000.00");
     }

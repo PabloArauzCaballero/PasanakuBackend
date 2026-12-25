@@ -1364,7 +1364,7 @@ paths:
   #   (AP-CU145-06 SOLO_SERVICIO · AP-CU145-07 CORREO_DE_PERSONAL_INTERNO · AP-CU145-08 CLAVE_DE_OTRA_OPERACION los
   #    devuelve identidad en `invitarUsuarioDeSocio`; publicidad traduce el 07 al cliente como 422 con ese mismo codigo)
   #   AP-CU145-09  FALTAN_DATOS_DE_LA_PERSONA     · el correo no tiene cuenta: hacen falta telefono y nacimiento (E7)
-  #   AP-CU145-10  TELEFONO_DE_OTRA_CUENTA        · ese telefono ya es de otra cuenta (E7)
+  #   AP-CU145-10  DATOS_NO_ACEPTADOS             · no se abrio la cuenta con esos datos (no dice cual) (E7)
   #   AP-CU145-11  PERMISO_NO_OTORGABLE           · nadie da lo que no tiene, ni toca a quien tiene mas (E7)
   #   AP-CU145-12  VERSION_DESACTUALIZADA         · otra persona cambio a ese usuario mientras se editaba (E7)
   #   AP-CU145-13  TOPE_DE_USUARIOS               · el paquete no admite mas usuarios (R-PUB-32, E7)
@@ -3195,6 +3195,7 @@ components:
             4.0.0 · la confirmacion con segundo factor de ESTA compra: la entrega `identidad` al resolver el reto que se
             abre con `POST /billetera/compras/destino` y la misma `Idempotency-Key` que lleva este pedido. Toda compra la
             necesita. Publicidad la pasa a nucleo-financiero, que la verifica y la consume; no se guarda ni se registra.
+            Autoriza la compra, no la identifica: repetir con la misma clave y otra evidencia devuelve la compra original.
     SalidaCompra:
       type: object
       additionalProperties: false
@@ -4000,7 +4001,7 @@ components:
       required: [decision, version]
       properties:
         decision: { type: string, enum: [APROBAR, OBSERVAR, RECHAZAR] }
-        version: { type: integer, minimum: 0, description: 'La del expediente que se estaba mirando: si otra persona lo cambio, 409 AP-CU143-13' }
+        version: { type: integer, minimum: 0, description: 'La del expediente que se estaba mirando, documentos incluidos: si algo cambio desde entonces, 409 AP-CU143-13' }
         motivo: { type: [string, 'null'], minLength: 5, maxLength: 500, description: Obligatorio en OBSERVAR y RECHAZAR; sin datos personales }
     ErrorDeCelda:
       type: object

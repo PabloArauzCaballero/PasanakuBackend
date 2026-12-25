@@ -191,4 +191,19 @@ class PlanillaHostilTest {
         }
         return b.toByteArray();
     }
+
+    @Test
+    @DisplayName("rechaza por ZIP la misma imagen bomba que se rechaza al subirla de a una")
+    void imagenBombaPorZip() {
+        byte[] bomba = MedidasDeImagenTest.pngQueDice(50_000, 50_000);
+        var preparada = VistaPreviaDeCatalogo.preparar(
+                BaseDeSocios.csv("Taza de prueba,Ceramica,45.00,10,3,HOGAR,a.png,"),
+                BaseDeSocios.zip(java.util.Map.of("a.png", bomba)),
+                java.util.Set.of("HOGAR"),
+                java.time.LocalDate.of(2026, 12, 25));
+        org.assertj.core.api.Assertions.assertThat(preparada.conError()).isEqualTo(1);
+        org.assertj.core.api.Assertions.assertThat(
+                        preparada.filas().get(0).errores().toString())
+                .contains("IMAGEN_NO_ADMITIDA");
+    }
 }

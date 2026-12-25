@@ -38,7 +38,7 @@ class CU31ComisionDeOrdenCobradaTest extends BaseDeComisionDeOrdenCobrada {
 
         assertThat(procesar(evento)).isEqualTo(Resultado.DEVENGADA);
 
-        var devengo = dsl.fetchOne(
+        var devengo = dslFixtura.fetchOne(
                 """
                 SELECT id, estado, monto_base, monto_comision, monto_descuento, monto_impuesto, monto_total, moneda,
                        referencia_tipo, referencia_id, usuario_obligado_id, grupo_id, clave_idempotencia
@@ -57,7 +57,7 @@ class CU31ComisionDeOrdenCobradaTest extends BaseDeComisionDeOrdenCobrada {
         assertThat(devengo.get("usuario_obligado_id", UUID.class)).isEqualTo(c.usuario());
         assertThat(devengo.get("clave_idempotencia")).isEqualTo("orden:" + orden + ":comision");
         // El cobro ya entro con el QR: un cargo COBRADO por el total, via OBLIGACION_DE_APORTE.
-        var cargo = dsl.fetchOne(
+        var cargo = dslFixtura.fetchOne(
                 "SELECT forma_cobro, estado, monto_cobrado FROM tarifas.cargo_comision WHERE devengo_id = ?",
                 devengo.get("id", UUID.class));
         assertThat(cargo.get("forma_cobro")).isEqualTo("OBLIGACION_DE_APORTE");
@@ -66,7 +66,7 @@ class CU31ComisionDeOrdenCobradaTest extends BaseDeComisionDeOrdenCobrada {
                 .isEqualByComparingTo(cot.montoTotal().monto());
 
         // El asiento propuesto (lo registra nucleo-financiero una sola vez): D por cobrar = H ingreso + H impuesto.
-        var partidas = dsl.fetch(
+        var partidas = dslFixtura.fetch(
                 """
                 SELECT p->>'cuenta' AS cuenta, p->>'cuentaCodigo' AS codigo, (p->>'debe')::numeric AS debe, (p->>'haber')::numeric AS haber
                   FROM tarifas.evento_dominio e, jsonb_array_elements(e.payload #> '{asiento,partidas}') p
@@ -133,7 +133,7 @@ class CU31ComisionDeOrdenCobradaTest extends BaseDeComisionDeOrdenCobrada {
         SalidaCotizacion cot = cotizarComoAportes(c, "500.00", "orden-comision:k-3");
         // La cotizacion vencio hace una hora (el evento tardo en llegar): se fija su vigencia en el pasado.
         OffsetDateTime vence = OffsetDateTime.now().minusHours(1).truncatedTo(java.time.temporal.ChronoUnit.MICROS);
-        dsl.execute(
+        dslFixtura.execute(
                 "UPDATE tarifas.cotizacion_comision SET valida_hasta = CAST(? AS timestamptz) WHERE id = ?",
                 vence.toString(),
                 cot.cotizacionId());
@@ -148,7 +148,8 @@ class CU31ComisionDeOrdenCobradaTest extends BaseDeComisionDeOrdenCobrada {
                 .isEqualTo(Resultado.DEVENGADA);
         assertThat(devengosDe(cot.cotizacionId())).isEqualTo(1);
         // El periodo contable es el del hecho (cuando se pago), no el de hoy.
-        assertThat(dsl.fetchOne(
+        assertThat(dslFixtura
+                        .fetchOne(
                                 "SELECT periodo_contable FROM tarifas.devengo_comision WHERE cotizacion_id = ?",
                                 cot.cotizacionId())
                         .get(0, String.class))

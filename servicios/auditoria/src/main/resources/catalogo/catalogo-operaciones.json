@@ -17622,13 +17622,6 @@
           "descripcion": "Campo versionesListas de la operación"
         },
         {
-          "nombre": "listasSimuladas",
-          "tipo": "boolean",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "true = se cotejo contra registros inventados (TEST): no vale como control real"
-        },
-        {
           "nombre": "resueltoEn",
           "tipo": "['string', 'null'] (date-time)",
           "requerido": false,
@@ -17659,7 +17652,6 @@
       "resultado": "SIN_COINCIDENCIA",
       "coincidencias": 0,
       "versionesListas": "Ejemplo de texto",
-      "listasSimuladas": true,
       "resueltoEn": "2026-10-20T14:30:00Z",
       "creadoEn": "2026-10-20T14:30:00Z"
     },
@@ -17829,13 +17821,6 @@
           "descripcion": "Campo versionesListas de la operación"
         },
         {
-          "nombre": "listasSimuladas",
-          "tipo": "boolean",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "true = se cotejo contra registros inventados (TEST): no vale como control real"
-        },
-        {
           "nombre": "resueltoEn",
           "tipo": "['string', 'null'] (date-time)",
           "requerido": false,
@@ -17860,7 +17845,6 @@
       "resultado": "SIN_COINCIDENCIA",
       "coincidencias": 0,
       "versionesListas": "Ejemplo de texto",
-      "listasSimuladas": true,
       "resueltoEn": "2026-10-20T14:30:00Z",
       "creadoEn": "2026-10-20T14:30:00Z"
     },
@@ -17991,13 +17975,6 @@
           "descripcion": "Campo versionesListas de la operación"
         },
         {
-          "nombre": "listasSimuladas",
-          "tipo": "boolean",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "true = se cotejo contra registros inventados (TEST): no vale como control real"
-        },
-        {
           "nombre": "resueltoEn",
           "tipo": "['string', 'null'] (date-time)",
           "requerido": false,
@@ -18023,7 +18000,6 @@
       "resultado": "SIN_COINCIDENCIA",
       "coincidencias": 0,
       "versionesListas": "Ejemplo de texto",
-      "listasSimuladas": true,
       "resueltoEn": "2026-10-20T14:30:00Z",
       "creadoEn": "2026-10-20T14:30:00Z"
     },
@@ -63245,7 +63221,7 @@
           "tipo": "['string', 'null'] (password)",
           "requerido": false,
           "validacion": "Máx: 4096",
-          "descripcion": "4.0.0 · la confirmacion con segundo factor de ESTA compra: la entrega `identidad` al resolver el reto que se abre con `POST /billetera/compras/destino` y la misma `Idempotency-Key` que lleva este pedido. Toda compra la necesita. Publicidad la pasa a nucleo-financiero, que la verifica y la consume; no se guarda ni se registra."
+          "descripcion": "4.0.0 · la confirmacion con segundo factor de ESTA compra: la entrega `identidad` al resolver el reto que se abre con `POST /billetera/compras/destino` y la misma `Idempotency-Key` que lleva este pedido. Toda compra la necesita. Publicidad la pasa a nucleo-financiero, que la verifica y la consume; no se guarda ni se registra. Autoriza la compra, no la identifica: repetir con la misma clave y otra evidencia devuelve la compra original."
         }
       ]
     },
@@ -69516,13 +69492,6 @@
           "descripcion": "Campo usuariosActivos de la operación"
         },
         {
-          "nombre": "listasSimuladas",
-          "tipo": "boolean",
-          "requerido": false,
-          "validacion": "Validación estándar de tipo",
-          "descripcion": "true = algun control en listas se hizo contra registros inventados (TEST): no vale como control real. La pantalla lo avisa"
-        },
-        {
           "nombre": "pasoActual",
           "tipo": "string",
           "requerido": false,
@@ -69585,7 +69554,6 @@
       "umbralDeParticipacion": "Ejemplo de texto",
       "paquete": "valor",
       "usuariosActivos": 0,
-      "listasSimuladas": true,
       "pasoActual": "DATOS",
       "resueltoEn": "2026-10-20T14:30:00Z",
       "creadoEn": "2026-10-20T14:30:00Z"
@@ -69987,13 +69955,6 @@
           "descripcion": "Campo usuariosActivos de la operación"
         },
         {
-          "nombre": "listasSimuladas",
-          "tipo": "boolean",
-          "requerido": false,
-          "validacion": "Validación estándar de tipo",
-          "descripcion": "true = algun control en listas se hizo contra registros inventados (TEST): no vale como control real. La pantalla lo avisa"
-        },
-        {
           "nombre": "pasoActual",
           "tipo": "string",
           "requerido": false,
@@ -70049,7 +70010,6 @@
       "umbralDeParticipacion": "Ejemplo de texto",
       "paquete": "valor",
       "usuariosActivos": 0,
-      "listasSimuladas": true,
       "pasoActual": "DATOS",
       "resueltoEn": "2026-10-20T14:30:00Z",
       "creadoEn": "2026-10-20T14:30:00Z"
@@ -70382,13 +70342,6 @@
           "descripcion": "Campo usuariosActivos de la operación"
         },
         {
-          "nombre": "listasSimuladas",
-          "tipo": "boolean",
-          "requerido": false,
-          "validacion": "Validación estándar de tipo",
-          "descripcion": "true = algun control en listas se hizo contra registros inventados (TEST): no vale como control real. La pantalla lo avisa"
-        },
-        {
           "nombre": "pasoActual",
           "tipo": "string",
           "requerido": false,
@@ -70451,7 +70404,6 @@
       "umbralDeParticipacion": "Ejemplo de texto",
       "paquete": "valor",
       "usuariosActivos": 0,
-      "listasSimuladas": true,
       "pasoActual": "DATOS",
       "resueltoEn": "2026-10-20T14:30:00Z",
       "creadoEn": "2026-10-20T14:30:00Z"
@@ -70742,13 +70694,6 @@
           "descripcion": "Campo usuariosActivos de la operación"
         },
         {
-          "nombre": "listasSimuladas",
-          "tipo": "boolean",
-          "requerido": false,
-          "validacion": "Validación estándar de tipo",
-          "descripcion": "true = algun control en listas se hizo contra registros inventados (TEST): no vale como control real. La pantalla lo avisa"
-        },
-        {
           "nombre": "pasoActual",
           "tipo": "string",
           "requerido": false,
@@ -70807,7 +70752,6 @@
       "umbralDeParticipacion": "Ejemplo de texto",
       "paquete": "valor",
       "usuariosActivos": 0,
-      "listasSimuladas": true,
       "pasoActual": "DATOS",
       "resueltoEn": "2026-10-20T14:30:00Z",
       "creadoEn": "2026-10-20T14:30:00Z"
@@ -71097,13 +71041,6 @@
           "descripcion": "Campo usuariosActivos de la operación"
         },
         {
-          "nombre": "listasSimuladas",
-          "tipo": "boolean",
-          "requerido": false,
-          "validacion": "Validación estándar de tipo",
-          "descripcion": "true = algun control en listas se hizo contra registros inventados (TEST): no vale como control real. La pantalla lo avisa"
-        },
-        {
           "nombre": "pasoActual",
           "tipo": "string",
           "requerido": false,
@@ -71159,7 +71096,6 @@
       "umbralDeParticipacion": "Ejemplo de texto",
       "paquete": "valor",
       "usuariosActivos": 0,
-      "listasSimuladas": true,
       "pasoActual": "DATOS",
       "resueltoEn": "2026-10-20T14:30:00Z",
       "creadoEn": "2026-10-20T14:30:00Z"
@@ -71481,13 +71417,6 @@
       "nombre": "EntradaRepresentanteLegal",
       "campos": [
         {
-          "nombre": "version",
-          "tipo": "integer",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido; Mín: 0",
-          "descripcion": "La del expediente que se estaba mirando: si otra persona lo cambio, 409 AP-CU143-13"
-        },
-        {
           "nombre": "usuarioId",
           "tipo": "['string', 'null'] (uuid)",
           "requerido": false,
@@ -71695,13 +71624,6 @@
           "descripcion": "Campo usuariosActivos de la operación"
         },
         {
-          "nombre": "listasSimuladas",
-          "tipo": "boolean",
-          "requerido": false,
-          "validacion": "Validación estándar de tipo",
-          "descripcion": "true = algun control en listas se hizo contra registros inventados (TEST): no vale como control real. La pantalla lo avisa"
-        },
-        {
           "nombre": "pasoActual",
           "tipo": "string",
           "requerido": false,
@@ -71725,7 +71647,6 @@
       ]
     },
     "payloadEjemplo": {
-      "version": 0,
       "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
       "correo": "valor"
     },
@@ -71759,7 +71680,6 @@
       "umbralDeParticipacion": "Ejemplo de texto",
       "paquete": "valor",
       "usuariosActivos": 0,
-      "listasSimuladas": true,
       "pasoActual": "DATOS",
       "resueltoEn": "2026-10-20T14:30:00Z",
       "creadoEn": "2026-10-20T14:30:00Z"
@@ -72056,13 +71976,6 @@
           "descripcion": "Campo usuariosActivos de la operación"
         },
         {
-          "nombre": "listasSimuladas",
-          "tipo": "boolean",
-          "requerido": false,
-          "validacion": "Validación estándar de tipo",
-          "descripcion": "true = algun control en listas se hizo contra registros inventados (TEST): no vale como control real. La pantalla lo avisa"
-        },
-        {
           "nombre": "pasoActual",
           "tipo": "string",
           "requerido": false,
@@ -72118,7 +72031,6 @@
       "umbralDeParticipacion": "Ejemplo de texto",
       "paquete": "valor",
       "usuariosActivos": 0,
-      "listasSimuladas": true,
       "pasoActual": "DATOS",
       "resueltoEn": "2026-10-20T14:30:00Z",
       "creadoEn": "2026-10-20T14:30:00Z"
@@ -72219,7 +72131,7 @@
           "tipo": "integer",
           "requerido": true,
           "validacion": "@NotNull / Requerido; Mín: 0",
-          "descripcion": "La del expediente que se estaba mirando: si otra persona lo cambio, 409 AP-CU143-13"
+          "descripcion": "La del expediente que se estaba mirando, documentos incluidos: si algo cambio desde entonces, 409 AP-CU143-13"
         },
         {
           "nombre": "motivo",
@@ -72425,13 +72337,6 @@
           "descripcion": "Campo usuariosActivos de la operación"
         },
         {
-          "nombre": "listasSimuladas",
-          "tipo": "boolean",
-          "requerido": false,
-          "validacion": "Validación estándar de tipo",
-          "descripcion": "true = algun control en listas se hizo contra registros inventados (TEST): no vale como control real. La pantalla lo avisa"
-        },
-        {
           "nombre": "pasoActual",
           "tipo": "string",
           "requerido": false,
@@ -72489,7 +72394,6 @@
       "umbralDeParticipacion": "Ejemplo de texto",
       "paquete": "valor",
       "usuariosActivos": 0,
-      "listasSimuladas": true,
       "pasoActual": "DATOS",
       "resueltoEn": "2026-10-20T14:30:00Z",
       "creadoEn": "2026-10-20T14:30:00Z"
@@ -79553,131 +79457,6 @@
         "codigo": "EXITO",
         "http": 200,
         "condicion": "Representa al socio con ese rol",
-        "siguiente": "Respuesta de la operación"
-      },
-      {
-        "codigo": "HTTP_401",
-        "http": 401,
-        "condicion": "Sin token",
-        "siguiente": "Rechazo: el flujo no avanza"
-      },
-      {
-        "codigo": "HTTP_403",
-        "http": 403,
-        "condicion": "No es el servicio autorizado",
-        "siguiente": "Rechazo: el flujo no avanza"
-      },
-      {
-        "codigo": "HTTP_404",
-        "http": 404,
-        "condicion": "No lo representa (o el socio no existe)",
-        "siguiente": "Rechazo: el flujo no avanza"
-      }
-    ],
-    "flujo": {
-      "id": "publicidad-y-campanas",
-      "nombre": "Campaña publicitaria, de la creación a la liquidación del mes",
-      "asignacion": "por-servicio",
-      "paso": null,
-      "precondicion": null,
-      "exito": null
-    }
-  },
-  {
-    "id": "publicidad-consultarPermisosDeDinero",
-    "servicio": "publicidad",
-    "metodo": "GET",
-    "ruta": "/socios/interno/{socioId}/usuarios/{usuarioId}/permisos-de-dinero",
-    "operationId": "consultarPermisosDeDinero",
-    "modulo": "publicidad",
-    "cu": null,
-    "proposito": "[CONTRATO · SOLO SERVICIO] Que puede hacer el usuario con el dinero del socio",
-    "explicacionNegocio": "Solo `SERVICIO_NUCLEO_FINANCIERO`. Reemplaza a `consultarRepresentacion` para autorizar por permiso: retirar y cambiar la cuenta bancaria son dos permisos distintos. Mientras nucleo-financiero use la anterior, `rol` es ADMIN solo para quien tiene los dos. Sin vinculo ACTIVO con rol → 404.",
-    "explicacionSistema": "Servicio `publicidad`; contrato `servicios/publicidad/src/main/resources/openapi/publicidad.yaml`, operación `consultarPermisosDeDinero`.",
-    "permiso": "REQUIERE_SESION",
-    "riesgo": "ALTO",
-    "sensible": true,
-    "pideSesion": true,
-    "idempotencia": false,
-    "tablasImpactadas": [
-      {
-        "esquema": "publicidad",
-        "tabla": "codigo_de_entrega",
-        "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `codigo_de_entrega` para obtener datos vigentes.",
-        "principal": true,
-        "auditoria": false
-      }
-    ],
-    "dtoEntrada": {
-      "nombre": "Parametros_consultarPermisosDeDinero",
-      "campos": [
-        {
-          "nombre": "param",
-          "tipo": "string",
-          "requerido": false,
-          "validacion": "Ubicación: None",
-          "descripcion": "Parámetro None"
-        },
-        {
-          "nombre": "usuarioId",
-          "tipo": "string",
-          "requerido": true,
-          "validacion": "Ubicación: path",
-          "descripcion": "Parámetro usuarioId"
-        }
-      ]
-    },
-    "dtoSalida": {
-      "nombre": "PermisosDeDinero",
-      "campos": [
-        {
-          "nombre": "socioId",
-          "tipo": "string (uuid)",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo socioId de la operación"
-        },
-        {
-          "nombre": "usuarioId",
-          "tipo": "string (uuid)",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo usuarioId de la operación"
-        },
-        {
-          "nombre": "permisos",
-          "tipo": "array",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "De BILLETERA_VER, BILLETERA_RETIRAR y CUENTA_BANCARIA_GESTIONAR, los que tiene. Vacio: no ve dinero"
-        },
-        {
-          "nombre": "estadoSocio",
-          "tipo": "string",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido; Valores: POSTULADO, ACTIVO, SUSPENDIDO, DADO_DE_BAJA",
-          "descripcion": "Campo estadoSocio de la operación"
-        }
-      ]
-    },
-    "payloadEjemplo": {
-      "null": "1",
-      "usuarioId": "ejemplo-uuid"
-    },
-    "payloadRespuesta": {
-      "socioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "usuarioId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
-      "permisos": [
-        {}
-      ],
-      "estadoSocio": "POSTULADO"
-    },
-    "decisiones": [
-      {
-        "codigo": "EXITO",
-        "http": 200,
-        "condicion": "Lo que puede",
         "siguiente": "Respuesta de la operación"
       },
       {

@@ -1,0 +1,3 @@
+nucleo-financiero test clases= 35 {'tests': 161, 'skipped': 0, 'failures': 0, 'errors': 0}
+nucleo-financiero integrationTest clases= 30 {'tests': 135, 'skipped': 0, 'failures': 0, 'errors': 0}
+tarifas integrationTest clases= 13 {'tests': 57, 'skipped': 0, 'failures': 0, 'errors': 0}

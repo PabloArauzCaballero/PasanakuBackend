@@ -70,7 +70,7 @@ const FILTROS: Segmento[] = [
     </ap-estado-de-pantalla>
     <ap-confirmacion-de-entrega [venta]="elegida()" [(abierto)]="confirmando" (confirmada)="alConfirmar($event)" />
   `,
-  styles: `:host { display: grid; gap: var(--s4); }
+  styles: `:host { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s4); }
     /* Un título válido sin espacios (hasta 120 caracteres) se parte en la celda en vez de ensanchar la página (R0-637 H3). */
     .ajusta { overflow-wrap: anywhere; min-width: 0; }
     .pila { display: grid; justify-items: start; gap: var(--s1); min-width: 0; }

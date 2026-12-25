@@ -119,7 +119,7 @@ class CU30Test extends BaseDeTarifas {
         SalidaCotizacion salida = cotizar(e, "6000.00", "cot-3");
 
         // Se vence a mano: esperar quince minutos en una prueba no prueba nada.
-        dsl.execute(
+        dslFixtura.execute(
                 "UPDATE tarifas.cotizacion_comision SET valida_hasta = now() - interval '1 minute' WHERE id = ?",
                 salida.cotizacionId());
 

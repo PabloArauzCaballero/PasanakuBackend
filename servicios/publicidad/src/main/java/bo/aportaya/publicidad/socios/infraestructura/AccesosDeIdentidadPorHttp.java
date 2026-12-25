@@ -9,7 +9,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -22,7 +22,7 @@ import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 
 /**
- * {@link AccesosDeIdentidad} por identidad 2.7.0 (prefijo {@code /usuarios-de-socio}) con la identidad de SERVICIO de publicidad (regla 98.6), la
+ * {@link AccesosDeIdentidad} por identidad 2.9.0 (prefijo {@code /usuarios-de-socio}) con la identidad de SERVICIO de publicidad (regla 98.6), la
  * MISMA {@code Idempotency-Key}, tiempo maximo y circuit breaker. FALLBACK (falla cerrado): sin credencial, red, timeout,
  * circuito abierto, 401/403, 5xx o cuerpo ilegible → NO_DISPONIBLE. Un 422 de identidad es un rechazo con su codigo
  * (solo un AP-…, nunca el mensaje). El correo va en el cuerpo, jamas en la URL ni en la bitacora (regla 90.2).
@@ -47,7 +47,8 @@ public class AccesosDeIdentidadPorHttp implements AccesosDeIdentidad {
 
     @Override
     public Invitacion invitar(Invitado invitado, UUID socioId, String clave) {
-        Map<String, Object> cuerpo = new HashMap<>();
+        // En orden fijo: un reintento con la misma clave tiene que mandar los mismos bytes.
+        Map<String, Object> cuerpo = new LinkedHashMap<>();
         cuerpo.put("correo", invitado.correo());
         cuerpo.put("nombre", invitado.nombre());
         cuerpo.put("socioComercialId", socioId.toString());

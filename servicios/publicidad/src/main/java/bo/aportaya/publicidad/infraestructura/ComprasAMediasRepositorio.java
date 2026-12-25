@@ -1,6 +1,7 @@
 package bo.aportaya.publicidad.infraestructura;
 
 import bo.aportaya.publicidad.infraestructura.CompraAAliadoRepositorio.Compra;
+import java.math.BigDecimal;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.UUID;
@@ -54,6 +55,22 @@ public final class ComprasAMediasRepositorio {
                         """,
                         fallidos,
                         proximo,
+                        compraId)
+                == 1;
+    }
+
+    /** La que se rechazo solo por falta de confirmacion vuelve a empezar; el plazo corre desde ahora. */
+    public boolean reabrir(DSLContext dsl, UUID compraId, BigDecimal precio, OffsetDateTime ahora) {
+        return dsl.execute(
+                        """
+                        UPDATE publicidad.compra_a_aliado
+                           SET estado = 'PENDIENTE_RETENCION', motivo_cierre = NULL, monto = ?::numeric,
+                               creada_en = ?::timestamptz, actualizada_en = ?::timestamptz
+                         WHERE id = ?::uuid AND estado = 'RECHAZADA' AND motivo_cierre = 'SIN_CONFIRMACION'
+                        """,
+                        precio,
+                        ahora,
+                        ahora,
                         compraId)
                 == 1;
     }

@@ -11,7 +11,7 @@
 openapi: 3.1.0
 info:
   title: identidad
-  version: 2.7.0   # 2.7.0 = E7 (CU-145, aditivo): cuenta nueva en `invitarUsuarioDeSocio` (telefono y fechaNacimiento; el 501 pasa a 422 AP-CU145-09), `buscarPersonaParaSocio`, `consultarAccesosDeSocio` y `reenviarInvitacionDeSocio`. 2.6.0 = SUPER_ADMIN: clave, codigoCorreo y TOTP confirmado obligatorios antes de emitir sesion. 2.5.0 = L3 2026-12-12 (aditivo): GET /cuentas-servicio/candidatas (listarCandidatasACuentaDeServicio). 2.4.0 = L2 (aditivo): `consultarFactorTotp` (GET /sesion/factores/totp) y `iniciarRotacionTotp` (POST /sesion/factores/totp/rotacion, step-up con el codigo del TOTP actual); confirmar un enrolamiento de rotacion desactiva el TOTP anterior. 2.3.0 = F1.L4.M13 + F1.L4.M10 (semantica, sin cambio de forma): el alta (`registrarUsuario`) y el codigo de correo (`solicitarVerificacionCorreo`) ya NO responden 422 AP-CU01-03; un dato registrado recibe la misma respuesta que uno libre y se avisa al dueno. 2.2.0 = dec11 lote8 (aditivo): `tipoDeFactor` opcional en la salida de abrirDesafioDeStepUp. 2.1.0 = F1.L4.M17 (aditivo): `ligadura` opcional en abrirDesafioDeStepUp para ligar la evidencia de un retiro a ese retiro. 1.3.0 = H4.S3.M4: las 10 operaciones del expediente se mudaron a kyc.yaml con la MISMA ruta publica (Kong); + 2 internas para kyc
+  version: 2.9.0   # 2.9.0 = E7 (CU-145, aditivo; 2.7.0 es de E1 y 2.8.0 de E6): cuenta nueva en `invitarUsuarioDeSocio` (telefono y fechaNacimiento; el 501 pasa a 422 AP-CU145-09), `buscarPersonaParaSocio`, `consultarAccesosDeSocio` y `reenviarInvitacionDeSocio`. 2.6.0 = SUPER_ADMIN: clave, codigoCorreo y TOTP confirmado obligatorios antes de emitir sesion. 2.5.0 = L3 2026-12-12 (aditivo): GET /cuentas-servicio/candidatas (listarCandidatasACuentaDeServicio). 2.4.0 = L2 (aditivo): `consultarFactorTotp` (GET /sesion/factores/totp) y `iniciarRotacionTotp` (POST /sesion/factores/totp/rotacion, step-up con el codigo del TOTP actual); confirmar un enrolamiento de rotacion desactiva el TOTP anterior. 2.3.0 = F1.L4.M13 + F1.L4.M10 (semantica, sin cambio de forma): el alta (`registrarUsuario`) y el codigo de correo (`solicitarVerificacionCorreo`) ya NO responden 422 AP-CU01-03; un dato registrado recibe la misma respuesta que uno libre y se avisa al dueno. 2.2.0 = dec11 lote8 (aditivo): `tipoDeFactor` opcional en la salida de abrirDesafioDeStepUp. 2.1.0 = F1.L4.M17 (aditivo): `ligadura` opcional en abrirDesafioDeStepUp para ligar la evidencia de un retiro a ese retiro. 1.3.0 = H4.S3.M4: las 10 operaciones del expediente se mudaron a kyc.yaml con la MISMA ruta publica (Kong); + 2 internas para kyc
   description: >-
     Servicio identidad. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -200,6 +200,9 @@ paths:
         revoca la familia y la sesion (R-SEG-09); dos usos casi simultaneos del mismo
         refresh (ventana de gracia corta) responden 401 sin revocar. Sin credencial,
         vencida, revocada o reusada -> 401.
+      # Triple factor (2026-12-25, sin cambio de forma ni de codigo): si el titular tiene una asignacion SUPER_ADMIN
+      # vigente otorgada despues de iniciada la sesion, la sesion nunca acredito clave + codigo de correo + TOTP como
+      # SUPER_ADMIN; se revoca (motivo TRIPLE_FACTOR_REQUERIDO) y responde el mismo 401 AP-SES-01. Ver CU-04.
       requestBody:
         required: false
         content:
@@ -213,7 +216,7 @@ paths:
               schema: { $ref: '#/components/schemas/SalidaRenovacion' }
         '401':
           $ref: '#/components/responses/NoAutenticado'
-          # AP-SES-01 sin refresh valido (ausente, vencido, revocado o reusado)
+          # AP-SES-01 sin refresh valido (ausente, vencido, revocado o reusado) o sesion previa al SUPER_ADMIN
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU04-08 POLITICA_FALTANTE: no hay fila REFRESCO_SESION en politica_token
@@ -2136,7 +2139,7 @@ paths:
   #   AP-CU145-07  CORREO_DE_PERSONAL_INTERNO · el correo es de un operador interno: no recibe el rol ANUNCIANTE
   #   AP-CU145-08  CLAVE_DE_OTRA_OPERACION    · la Idempotency-Key ya identifica otra invitacion
   #   AP-CU145-09  FALTAN_DATOS_DE_LA_PERSONA · el correo no tiene cuenta y no llegaron telefono y fecha de nacimiento
-  #   AP-CU145-10  DATOS_NO_ADMITIDOS         · el telefono es de otra cuenta; el mensaje no lo dice, para no revelar quien tiene cuenta
+  #   AP-CU145-10  DATOS_NO_ACEPTADOS         · no se abrio la cuenta con esos datos (no dice cual: no confirma telefonos ajenos)
   #   AP-CU145-15  DEMASIADOS_ENVIOS          · ya se le mandaron hoy las invitaciones que permite la politica (E7)
   # =====================================================================================================
 
@@ -2175,7 +2178,7 @@ paths:
 
   /usuarios-de-socio/busqueda:
     post:
-      operationId: buscarPersonaParaSocio          # CU-143 (2.7.0)
+      operationId: buscarPersonaParaSocio          # CU-143 (2.9.0)
       summary: "[CONTRATO · SOLO SERVICIO] La persona de ese correo, con su nivel de KYC, para designarla representante legal"
       description: El correo viaja en el cuerpo. publicidad la pide a nombre de un operador y deja ella el rastro de lectura.
       requestBody:
@@ -2197,7 +2200,7 @@ paths:
 
   /usuarios-de-socio/consulta:
     post:
-      operationId: consultarAccesosDeSocio         # CU-143, CU-145 (2.7.0)
+      operationId: consultarAccesosDeSocio         # CU-143, CU-145 (2.9.0)
       summary: "[CONTRATO · SOLO SERVICIO] Nombre, KYC y estado del acceso de unas personas; un id sin cuenta no aparece"
       requestBody:
         required: true
@@ -2219,7 +2222,7 @@ paths:
 
   /usuarios-de-socio/{usuarioId}/reenvio:
     post:
-      operationId: reenviarInvitacionDeSocio       # CU-145 (2.7.0)
+      operationId: reenviarInvitacionDeSocio       # CU-145 (2.9.0)
       summary: "[CONTRATO · SOLO SERVICIO] Emite un enlace nuevo e invalida el anterior"
       parameters:
         - { name: usuarioId, in: path, required: true, schema: { type: string, format: uuid } }

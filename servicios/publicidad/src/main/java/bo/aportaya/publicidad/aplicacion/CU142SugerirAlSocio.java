@@ -11,7 +11,6 @@ import bo.aportaya.publicidad.aplicacion.ConsultarMisCompras.Cursor;
 import bo.aportaya.publicidad.aplicacion.ConsultarMisCompras.NoEncontrado;
 import bo.aportaya.publicidad.aplicacion.ConsultarMisCompras.Pagina;
 import bo.aportaya.publicidad.aplicacion.ConsultarMisCompras.RechazosDeLaBase;
-import bo.aportaya.publicidad.infraestructura.CompraAAliadoRepositorio;
 import bo.aportaya.publicidad.infraestructura.ResenaDeCompraRepositorio;
 import bo.aportaya.publicidad.infraestructura.ResenaDeCompraRepositorio.Resena;
 import bo.aportaya.publicidad.infraestructura.SugerenciaAlSocioRepositorio;
@@ -43,27 +42,24 @@ public class CU142SugerirAlSocio {
     private final Datos datos;
     private final SugerenciaAlSocioRepositorio sugerencias;
     private final ResenaDeCompraRepositorio resenas;
+    private final RolesDelSocio roles;
     private final TransactionTemplate escritura;
     private final TransactionTemplate lectura;
-    private final CompraAAliadoRepositorio compras;
-    private final RolesDelSocio roles;
     private final Reloj reloj;
 
     public CU142SugerirAlSocio(
             Datos datos,
             SugerenciaAlSocioRepositorio sugerencias,
             ResenaDeCompraRepositorio resenas,
-            CompraAAliadoRepositorio compras,
-            PlatformTransactionManager transacciones,
             RolesDelSocio roles,
+            PlatformTransactionManager transacciones,
             Reloj reloj) {
         this.datos = datos;
         this.sugerencias = sugerencias;
         this.resenas = resenas;
+        this.roles = roles;
         this.escritura = new TransactionTemplate(transacciones);
         this.lectura = ConsultarMisCompras.soloLectura(transacciones);
-        this.compras = compras;
-        this.roles = roles;
         this.reloj = reloj;
     }
 
@@ -129,10 +125,10 @@ public class CU142SugerirAlSocio {
     }
 
     private void exigir(DSLContext dsl, UUID socioId, ContextoSesion ctx, PermisoDelSocio permiso) {
-        if (!sugerencias.socioActivo(dsl, socioId) || !compras.representa(dsl, ctx.usuarioId(), socioId)) {
+        if (!sugerencias.socioActivo(dsl, socioId)) {
             throw new NoEncontrado();
         }
-        roles.exigirEnRutaPrevia(dsl, socioId, ctx, permiso, "AP-CU150-02");
+        roles.exigir(dsl, socioId, ctx, false, permiso, "AP-CU150-02");
     }
 
     public Pagina<SugerenciaVista> mias(Integer limite, String cursor, ContextoSesion ctx) {

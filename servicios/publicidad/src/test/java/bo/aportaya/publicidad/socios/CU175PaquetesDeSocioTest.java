@@ -287,4 +287,13 @@ class CU175PaquetesDeSocioTest extends BaseDeSocios {
         vinculado(socio, "ATENCION");
         assertThat(cu175.ver(socio, portal(admin), false).usuarios()).isEqualTo(3);
     }
+
+    @Test
+    @DisplayName("rls: el operador ve el catálogo de paquetes con el rol real del servicio")
+    void catalogoDePaquetes() {
+        assertThat(cu175.listar(sesionDe(usuario())))
+                .extracting(PaqueteDeSocio::id)
+                .contains(GENERAL);
+        assertThat(cu175.categorias(sesionDe(usuario()))).isNotEmpty();
+    }
 }

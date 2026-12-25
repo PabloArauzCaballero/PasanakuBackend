@@ -18,6 +18,7 @@ import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -198,8 +199,9 @@ public class CU139ComprarAAliado {
                 .toString();
     }
 
+    /** Con la precision de la base: el vencimiento sale de aca, y el reintento lo lee de ahi y tiene que pedir lo mismo. */
     OffsetDateTime ahora() {
-        return OffsetDateTime.ofInstant(reloj.ahora(), ZoneOffset.UTC);
+        return OffsetDateTime.ofInstant(reloj.ahora().truncatedTo(ChronoUnit.MICROS), ZoneOffset.UTC);
     }
 
     static ErrorDeNegocio otraOperacion() {

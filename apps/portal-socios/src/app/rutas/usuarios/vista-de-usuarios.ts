@@ -113,7 +113,7 @@ export class VistaDeUsuarios {
   protected readonly sinCambios = computed(() => !!this.elegido() && mismoAcceso(this.acceso(), accesoDelUsuario(this.elegido()!)))
   protected readonly columnas: Columna<Usuario>[] = [
     { clave: 'nombre', titulo: 'Persona' }, { clave: 'rol', titulo: 'Qué puede hacer' }, { clave: 'estado', titulo: 'Acceso' },
-    { clave: 'creadoEn', titulo: 'Desde' }, { clave: 'representanteId', titulo: 'Acciones' },
+    { clave: 'creadoEn', titulo: 'Desde' }, { clave: 'representanteId', titulo: 'Acciones', fijaDerecha: true },
   ]
 
   protected detalle(u: Usuario): string {

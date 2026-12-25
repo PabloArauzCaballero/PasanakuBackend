@@ -82,7 +82,7 @@ describe('SeccionDeCredenciales · CU-145', () => {
     p.flush(errorApi('AP-CU145-10'), { status: 422, statusText: 'x' })
     await esperar(f)
     // Sin señalar el teléfono: decirlo revelaría que esa persona ya tiene cuenta.
-    expect(texto(f)).toContain('No pudimos crear la cuenta con esos datos')
+    expect(texto(f)).toContain('No pudimos abrir la cuenta con esos datos')
     const telefono = [...(f.nativeElement as HTMLElement).querySelectorAll('ap-campo')].find((c) => c.textContent?.includes('Teléfono'))!
     expect(telefono.textContent).not.toContain('No pudimos')
   })

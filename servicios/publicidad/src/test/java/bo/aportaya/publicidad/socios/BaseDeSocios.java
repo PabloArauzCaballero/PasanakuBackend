@@ -4,7 +4,7 @@ import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.Outbox;
-import bo.aportaya.publicidad.ComoElServicio;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import bo.aportaya.publicidad.socios.aplicacion.ApoyoDeUsuariosDelSocio;
 import bo.aportaya.publicidad.socios.aplicacion.AsignacionDeAcceso;
 import bo.aportaya.publicidad.socios.aplicacion.CU143AltaDeSocioConKyb;
@@ -88,7 +88,7 @@ abstract class BaseDeSocios extends FixturaDeSocios {
 
     @BeforeAll
     static void armarBase() {
-        DataSource fuente = ComoElServicio.servicio();
+        DataSource fuente = ComoElServicio.conRol("svc_publicidad");
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
         fixtura = DSL.using(ComoElServicio.dueno(), SQLDialect.POSTGRES);
         transacciones = new DataSourceTransactionManager(fuente);

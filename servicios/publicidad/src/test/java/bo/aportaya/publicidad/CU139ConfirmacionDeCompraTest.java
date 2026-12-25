@@ -3,14 +3,18 @@ package bo.aportaya.publicidad;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.publicidad.DobleDeNucleo.Ligada;
 import bo.aportaya.publicidad.aplicacion.CU139ComprarAAliado.BilleteraNoDisponible;
 import bo.aportaya.publicidad.aplicacion.CU139ComprarAAliado.EntradaCompra;
 import bo.aportaya.publicidad.aplicacion.CU139ComprarAAliado.Vista;
 import bo.aportaya.publicidad.dominio.BilleteraDeCompras.Resultado;
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.Executors;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -53,7 +57,55 @@ class CU139ConfirmacionDeCompraTest extends BaseDeCompras {
     @DisplayName(
             "rechaza una compra sin la confirmación con segundo factor: AP-CU13-12, sin saldo apartado ni stock tomado")
     void sinEvidencia() {
-        rechazada(UUID.randomUUID().toString(), null, "AP-CU13-12");
+        String clave = UUID.randomUUID().toString();
+        rechazada(clave, null, "AP-CU13-12");
+        rechazada(clave, " ", "AP-CU13-12");
+        nucleo.evidencias.put(EVIDENCIA, new Ligada(oferta, clave, "120.00"));
+        assertThat(comprarCon(clave, EVIDENCIA).estado())
+                .as("la misma clave sirve al confirmar")
+                .isEqualTo("RETENIDA");
+        assertThat(stockReservado(oferta)).isEqualTo(1);
+        assertThat(nucleo.retenciones).hasSize(1);
+    }
+
+    @Test
+    @DisplayName(
+            "Dada una compra sin la confirmación con segundo factor · Cuando llega a núcleo, que es quien sabe si la exige · Entonces publicidad pasa su respuesta")
+    void convivencia() {
+        nucleo.exigeConfirmacion = false;
+        assertThat(comprarCon(UUID.randomUUID().toString(), null).estado()).isEqualTo("RETENIDA");
+    }
+
+    @Test
+    @DisplayName("concurrencia: confirmar dos veces a la vez la compra que faltaba confirmar toma una sola unidad")
+    void reabrirALaVez() throws Exception {
+        String clave = UUID.randomUUID().toString();
+        rechazada(clave, null, "AP-CU13-12");
+        nucleo.evidencias.put(EVIDENCIA, new Ligada(oferta, clave, "120.00"));
+        try (var hilos = Executors.newFixedThreadPool(2)) {
+            var a = hilos.submit(() -> comprarCon(clave, EVIDENCIA));
+            var b = hilos.submit(() -> comprarCon(clave, EVIDENCIA));
+            for (var envio : List.of(a, b)) {
+                try {
+                    envio.get();
+                } catch (ExecutionException perdio) {
+                    assertThat(perdio.getCause()).isInstanceOf(ErrorDeNegocio.class);
+                }
+            }
+        }
+        assertThat(comprarCon(clave, null).estado()).isEqualTo("RETENIDA");
+        assertThat(stockReservado(oferta)).isEqualTo(1);
+        assertThat(nucleo.retenciones).hasSize(1);
+    }
+
+    @Test
+    @DisplayName("rechaza reabrir la compra sin confirmar si la oferta se agotó: AP-CU139-03 y no toma stock")
+    void reabrirAgotada() {
+        String clave = UUID.randomUUID().toString();
+        rechazada(clave, null, "AP-CU13-12");
+        dslFixtura.execute("UPDATE publicidad.publicacion_comercial SET stock_total = 0 WHERE id = ?", oferta);
+        nucleo.evidencias.put(EVIDENCIA, new Ligada(oferta, clave, "120.00"));
+        rechazada(clave, EVIDENCIA, "AP-CU139-03");
     }
 
     @Test
@@ -103,6 +155,10 @@ class CU139ConfirmacionDeCompraTest extends BaseDeCompras {
         nucleo.exigeConfirmacion = true;
         nucleo.alRetener = Resultado.HECHO;
         assertThat(comprarCon(clave, EVIDENCIA).estado()).isEqualTo("RETENIDA");
+        assertThat(nucleo.apartados).hasSize(2);
+        assertThat(nucleo.apartados.get(1))
+                .as("el reintento pide lo mismo, vencimiento incluido: con otro cuerpo nucleo lo rechaza")
+                .isEqualTo(nucleo.apartados.get(0));
     }
 
     @Test
@@ -129,7 +185,7 @@ class CU139ConfirmacionDeCompraTest extends BaseDeCompras {
         nucleo.alRetener = Resultado.SALDO_INSUFICIENTE;
         String clave = UUID.randomUUID().toString();
         for (int vez = 0; vez < 2; vez++) {
-            assertThatThrownBy(() -> comprarCon(clave, null))
+            assertThatThrownBy(() -> comprarCon(clave, EVIDENCIA))
                     .satisfies(e -> assertThat(codigo(e)).isEqualTo("AP-CU139-04"));
         }
         assertThat(nucleo.clavesDeRetencion)

@@ -141,7 +141,7 @@
 | H6.S1.M9 | P2-11 · código y claves solo para el sistema | con la sesión de la persona se leen 0 filas | `--tests '*CU140SoloVerificados*'` → verde | HECHO |
 | H6.S1.M10 | P2-12 · solo vende un negocio verificado | sin expediente aprobado no se muestra ni se le compra | mismo comando → verde | HECHO |
 | H6.S1.M11 | En producción no arranca sin `PUBLICIDAD_ENTREGA_PEPPER` | el proceso termina con error que nombra la variable | arranque del jar con `production` → salida 1 | HECHO |
-| H6.S1.M12 | La compra contra el núcleo real de E1 | el 201 y los dos 422 salen de núcleo, no del doble | compra con los dos servicios levantados → 201, AP-CU13-12, AP-CU13-13 | A MEDIAS: probado contra un doble en los tres niveles; falta que E1 suba su código |
+| H6.S1.M12 | La compra contra el núcleo real de E1 | el 201 y los dos 422 salen de núcleo, no del doble | compra con los dos servicios levantados → 201, AP-CU13-12, AP-CU13-13 | A MEDIAS: T2 y E4 lo recorrieron sobre 3b9c6bf41; falta repetirlo sobre el commit final |
 | H6.S1.M13 | Compras entregadas y trabadas en `PAGO_FALLIDO` | se pagan una sola vez aunque las retomen varios a la vez; un rechazo definitivo no se reintenta | `--tests '*ComprasAMedias*'` → verde | HECHO |
 | H6.S1.M14 | Cuentas de demostración del portal con su rol | en una base nueva, las tres cuentas traen `ANUNCIANTE` | siembra en base nueva → 3 cuentas | HECHO |
 | H6.S1.M15 | Métrica de compras trabadas para la alarma de Operaciones | cuenta las que ya no se arreglan solas | `--tests '*ComprasAMedias*'` → verde | HECHO |
@@ -161,6 +161,33 @@
 | H7.S1.M5 | El portal decide por permisos y abre `/acceso/invitacion` | un acceso a medida entra a lo suyo; sin permisos no abre nada | `yarn test` + `playwright test` → verde | HECHO |
 | H7.S1.M6 | Dividir el PR: servidor primero, portal después | dos PR, cada uno con su commit revisado | `gh api .../pulls` → dos abiertos | DESCARTADO: la orquestadora decidió un PR único, con lo de E7 adentro |
 
+## H8 — Segunda revisión (R2, R4) y rol real de la base (T1)
+**CA:** ningún P1 abierto de R2 ni R4, y toda operación nueva probada con el rol de su servicio. **DoD:** los comandos de la tabla. **Estado:** HECHO
+
+### H8.S1 — Correcciones
+**CA:** ver H8. **DoD:** los comandos de la tabla. **Estado:** HECHO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H8.S1.M1 | WebP con largos imposibles o animado | se rechaza en menos de 2 segundos | `test --tests '*MedidasDeImagen*'` → verde | HECHO |
+| H8.S1.M2 | La importación por ZIP mide las imágenes | la bomba da `IMAGEN_NO_ADMITIDA` | `test --tests '*PlanillaHostil*'` → verde | HECHO |
+| H8.S1.M3 | Dos invitaciones a la vez a la misma persona | queda el acceso de una y la otra recibe 409 | `integrationTest --tests '*CU145EdicionDeAcceso*'` → verde | HECHO |
+| H8.S1.M4 | Aprobar exige la versión, y reemplazar un documento la cambia | con la versión vieja, 409; sin versión, 400 | `--tests '*CU143Documentos*'` y `webTest --tests '*ExpedienteDeSocio*'` → verde | HECHO |
+| H8.S1.M5 | Reseñas y sugerencias piden su permiso por las rutas viejas | 403 sin el permiso | `--tests '*CU141CU142ActorAjeno*'` → verde | HECHO |
+| H8.S1.M6 | Integrar la rama de T1 y su control de rol real | sin operaciones nuevas sin probar | `python3 scripts/verificar_rol_real.py` → salida 0 | HECHO |
+| H8.S1.M7 | CU-165 pasa a CU-175 | bóveda coherente | `python3 scripts/verificar_boveda.py` → `TODO OK` | HECHO |
+| H8.S1.M8 | Comprar sin confirmar: decide núcleo | se acepta con la convivencia prendida; si no, AP-CU13-12 sin saldo apartado, y la misma clave sirve al confirmar | `--tests '*CU139Confirmacion*'` y los cuatro casos contra el código de E1 → verde | HECHO |
+| H8.S1.M9 | Las tres subidas de archivos por HTTP real | entran, repetidas no se duplican, otro archivo da 409 | `--tests '*SubidasPorHttpReal*'` → verde | HECHO |
+| H8.S1.M10 | El portal no desborda en tablet con la fuente del CI | 0 px de sobra en las doce vistas | `playwright test` con DejaVu Sans → verde | HECHO |
+| H8.S1.M11 | Barridos del CI: 300 líneas y salidas sensibles | sin excepciones nuevas | `./gradlew testBarrido` de los cuatro módulos → verde | HECHO |
+| H8.S1.M12 | Invitar con un teléfono ajeno no lo delata | aviso neutro, sin señalar el campo | `:servicios:identidad:integrationTest --tests '*CU145Invitar*'` → verde | HECHO |
+| H8.S1.M13 | La prueba del almacén colgado no depende de la carga | baja de 3,5 s a 2,0 s con las mismas aserciones | `test --tests '*AlmacenDelSocioPorMinio*'` → verde | HECHO |
+| H8.S1.M14 | Una falta de configuración no deja al negocio sin cobrar, y la métrica no nace en 0 | AP-CU13-06 y 07 se reintentan; la métrica aparece con la primera medición | `test --tests '*BilleteraPorHttp*'` y `integrationTest --tests '*ComprasAMedias*'` → verde | HECHO |
+| H8.S1.M16 | El reintento de una compra pide exactamente lo mismo | mismos bytes, también desde otro proceso; un 409 no la cierra | `test --tests '*CuerpoDeLaRetencion*'` → verde | HECHO |
+| H8.S1.M17 | Volver a confirmar una compra hecha la devuelve | la original; con otro importe, producto o sucursal, 409 | `integrationTest --tests '*CompraPorHttpReal*'` → verde | HECHO |
+| H8.S1.M18 | Dos avisos de liberación a la vez durante la compra | el stock vuelve una vez | `--tests '*ComprasAMedias*'` → verde | HECHO |
+| H8.S1.M15 | La app móvil compila con el contrato 4.0.0 | análisis y pruebas de la app en verde con el renombre de E4 | `flutter analyze` y `yarn workspace @aportaya/movil test:suite` → verde | HECHO |
+
 ## H5 — Cierre
 **CA:** el PR a `dev` queda abierto con los gates en verde. **DoD:** los comandos de la tabla. **Estado:** HECHO
 
@@ -178,6 +205,8 @@
 - El aviso de miembros (F9) y R-PUB-22 salieron de esta rama: los hacen E7 y E5.
 - Se agregaron H6 y H7 por la revisión de R2, la decisión del usuario sobre el segundo factor y el modelo de permisos de E7.
 - ATENCION perdió `VENTAS_ENTREGAR` en la plantilla de E7: confirmaba, cobraba y recién entonces recibía 403.
+- Se agregaron H8.S1.M8 a M18 por los rojos del CI, las pruebas de T2 y E4, y la revisión de R4.
+- El reclamo de entrega (D4) no entra acá: el usuario lo definió y va en un trabajo aparte, después de este PR.
 - Los nombres de algunas pruebas cambiaron para seguir `verificar_criterios.py`; los filtros reales están en `REPORTE.md`.
 
 ## Riesgos y bloqueos previstos

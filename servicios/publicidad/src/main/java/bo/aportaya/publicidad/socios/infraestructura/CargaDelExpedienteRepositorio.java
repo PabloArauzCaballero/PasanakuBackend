@@ -54,7 +54,7 @@ public class CargaDelExpedienteRepositorio {
                 version);
     }
 
-    /** Cambio algo de lo que se decide sin que quien lo hace edite sobre una version leida (un documento). */
+    /** Sube la version de un expediente ya bloqueado: cambio algo de lo que alguien puede estar mirando para decidir. */
     public void subirVersion(DSLContext dsl, UUID socioId, OffsetDateTime ahora) {
         dsl.execute(
                 """

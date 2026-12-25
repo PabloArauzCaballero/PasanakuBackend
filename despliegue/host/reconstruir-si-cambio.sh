@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# shellcheck source-path=SCRIPTDIR
 # Autodespliegue REAL de TEST: si `origin/test` avanzo, reconstruye SOLO las imagenes
 # que ese commit toca —de a una— y recien entonces dispara el despliegue en Coolify.
 #
@@ -14,6 +15,9 @@
 # 2026-09-21 estaban en este archivo y nadie podia verlas en revision. Instalar con:
 #   install -m 755 despliegue/host/reconstruir-si-cambio.sh /opt/aportaya/bin/
 set -uo pipefail
+# Raiz del host. Solo se cambia en las pruebas (despliegue/host/pruebas/probar_reconstruir.sh).
+RAIZ_HOST=${APORTAYA_RAIZ:-/opt/aportaya}
+BIN=$RAIZ_HOST/bin
 
 # Kong no arranca sin origenes de CORS en NINGUN entorno (despliegue/kong/inyectar.lua, bloque
 # CORS): ni con la variable vacia ni con '*'. El 2026-12-05 APORTAYA_CORS_ORIGENES existia VACIA en
@@ -52,37 +56,63 @@ fi
 # se pisan: la segunda hace `git checkout` de otro commit debajo de la primera. El flock
 # es no bloqueante a proposito: si ya hay una corriendo, esta se va y el temporizador la
 # vuelve a llamar en dos minutos.
-exec 9>/opt/aportaya/reconstruir.lock
+exec 9>"$RAIZ_HOST/reconstruir.lock"
 if ! flock -n 9; then
-  echo "[$(date +%FT%T)] ya hay una reconstruccion en curso; salgo" >> /opt/aportaya/logs/autodespliegue.log
+  echo "[$(date +%FT%T)] ya hay una reconstruccion en curso; salgo" >> "$RAIZ_HOST/logs/autodespliegue.log"
   exit 0
 fi
 
-cd /opt/aportaya/repo
-REG=/opt/aportaya/logs/autodespliegue.log
+cd "$RAIZ_HOST/repo" || exit 1
+REG=$RAIZ_HOST/logs/autodespliegue.log
 marca() { echo "[$(date +%FT%T)] $*" >> "$REG"; }
 # Avisa, NO instala: este guion corre como root en el host, y `test` no exige revision.
 # Instalarse solo desde la rama le daria una consola root a cualquiera que empuje a
 # `test` (revision de seguridad, 2026-10-28). La instalacion sigue siendo a mano; lo que
 # ya no puede pasar es que la copia del host quede distinta sin que el log lo diga.
 actualizar_guion() {
-  local nuevo=/opt/aportaya/repo/despliegue/host/reconstruir-si-cambio.sh
-  local actual=/opt/aportaya/bin/reconstruir-si-cambio.sh
-  if [ -f "$nuevo" ] && ! cmp -s "$nuevo" "$actual"; then
-    marca "AVISO: el guion del host difiere del de test; instalar a mano (despliegue/host/README.md)"
-  fi
+  local g nuevo actual
+  for g in reconstruir-si-cambio.sh imagenes.sh volver-a.sh vigia.sh kafka_estado.py registrar-operacion.sh; do
+    nuevo=$RAIZ_HOST/repo/despliegue/host/$g
+    actual=$BIN/$g
+    if [ -f "$nuevo" ] && [ -f "$actual" ] && ! cmp -s "$nuevo" "$actual"; then
+      marca "AVISO: el guion del host difiere del de test ($g); instalar a mano (despliegue/host/README.md)"
+    fi
+  done
 }
 
-REMOTO=$(git ls-remote https://github.com/PabloArauzCaballero/PasanakuBackend.git refs/heads/test | cut -f1)
+# Retencion por sha. Sin la biblioteca instalada se despliega igual, sin retencion, y el log lo dice.
+if [ -r "$BIN/imagenes.sh" ]; then
+  # shellcheck source=imagenes.sh
+  . "$BIN/imagenes.sh"
+else
+  marca "AVISO: falta $BIN/imagenes.sh; no habra etiquetas por sha ni vuelta atras"
+  etiquetar_sha() { :; }
+  etiquetar_corriendo() { :; }
+  restaurar_test() { :; }
+  registrar_desplegado() { :; }
+  retener() { :; }
+fi
+
+REPO_URL=${APORTAYA_REPO_URL:-https://github.com/PabloArauzCaballero/PasanakuBackend.git}
+REMOTO=$(git ls-remote "$REPO_URL" refs/heads/test | cut -f1)
 [ -n "$REMOTO" ] || { marca "no se pudo leer la rama test"; exit 0; }
-ANTERIOR=$(cat /opt/aportaya/ultimo-construido 2>/dev/null || echo "")
+ANTERIOR=$(cat "$RAIZ_HOST/ultimo-construido" 2>/dev/null || echo "")
 [ "$REMOTO" = "$ANTERIOR" ] && exit 0
-# Un sha que ya fallo no se reintenta cada dos minutos, pero tampoco pasa a ser el ANTERIOR:
-# el 30/10 c3fd625 fallo en `grupos`, se marco como construido, test avanzo a d77dd21 (que no
-# toca `grupos`) y se desplego la imagen VIEJA de `grupos` con «listo». El proximo commit se
-# compara contra el ultimo que SI se desplego, y lo que fallo se vuelve a construir.
-FALLIDO=$(cut -d: -f1 /opt/aportaya/ultimo-fallido 2>/dev/null || echo "")
-[ -n "$FALLIDO" ] && [ "${REMOTO:0:7}" = "$FALLIDO" ] && exit 0
+# Un sha que fallo no pasa a ser el ANTERIOR: el 30/10 c3fd625 fallo en `grupos`, se marco como
+# construido, test avanzo a d77dd21 (que no toca `grupos`) y se desplego la imagen VIEJA con «listo».
+# Tampoco queda marcado para siempre (5b391ff: un lock de Gradle, 13 dias sin desplegar): se reintenta
+# con tope y espera creciente. `ultimo-fallido.reintento` = «sha7 intentos proximo_epoch»; proximo 0 =
+# agotado. Sin ese archivo (marca de una version anterior del guion) se reintenta una vez ya.
+FALLIDO=$(cut -d: -f1 "$RAIZ_HOST/ultimo-fallido" 2>/dev/null || echo "")
+INTENTOS=0
+if [ -n "$FALLIDO" ] && [ "${REMOTO:0:7}" = "$FALLIDO" ]; then
+  R_SHA="" R_N=1 R_PROXIMO=1
+  [ -r "$RAIZ_HOST/ultimo-fallido.reintento" ] && read -r R_SHA R_N R_PROXIMO < "$RAIZ_HOST/ultimo-fallido.reintento"
+  [ -z "$R_SHA" ] || [ "$R_SHA" = "$FALLIDO" ] || { R_N=1; R_PROXIMO=1; }
+  { [ "$R_PROXIMO" != 0 ] && [ "$(date +%s)" -ge "$R_PROXIMO" ]; } || exit 0
+  INTENTOS=$R_N
+  marca "reintento $((INTENTOS + 1)) de ${REMOTO:0:7}"
+fi
 
 marca "test avanzo: ${ANTERIOR:0:7} -> ${REMOTO:0:7}"
 # Antes de construir nada y sin marcar el sha como fallido: lo que falta es una variable de
@@ -97,6 +127,16 @@ if [ -n "$CORS_ERROR" ]; then
   marca "SIN DESPLEGAR ${REMOTO:0:7} — $CORS_ERROR; el gateway en marcha no se toca (despliegue/TEST.md)"
   exit 1
 fi
+# Lo que corre ahora queda con etiqueta propia ANTES de que una construccion le quite `:test`.
+EN_MARCHA=$ANTERIOR
+VUELTA_ATRAS=""
+if [ -s "$RAIZ_HOST/vuelta-atras" ]; then
+  read -r VUELTA_ATRAS _ < "$RAIZ_HOST/vuelta-atras"
+  EN_MARCHA=$VUELTA_ATRAS
+fi
+etiquetar_corriendo "$EN_MARCHA"
+# El primer despliegue con este guion: lo que ya corria entra al historial, para poder volver a el.
+[ -s "$RAIZ_HOST/desplegados" ] || [ -z "$EN_MARCHA" ] || registrar_desplegado "$EN_MARCHA"
 git fetch -q --depth 50 origin test || { marca "fetch fallo"; exit 1; }
 # El diff entre dos commits solo necesita los dos arboles, no la historia entre ellos. Con
 # `--depth 50` el commit anterior puede quedar afuera si el salto es grande: el diff falla y
@@ -106,6 +146,9 @@ if [ -n "$ANTERIOR" ] && ! git cat-file -e "${ANTERIOR}^{commit}" 2>/dev/null; t
 fi
 CAMBIOS=$(git diff --name-only "${ANTERIOR:-HEAD}" "$REMOTO" 2>/dev/null || echo TODO)
 [ -n "$CAMBIOS" ] || CAMBIOS=TODO
+# Despues de una vuelta atras las imagenes no son las de ANTERIOR: construir solo lo que cambio
+# mezclaria versiones.
+[ -n "$VUELTA_ATRAS" ] && { marca "hubo una vuelta atras a ${VUELTA_ATRAS:0:7}: se reconstruye todo"; CAMBIOS=TODO; }
 # `-f`: la generacion de clientes reescribe archivos versionados de `clientes/dart`, y con
 # ellos modificados el checkout fallaba en silencio (sin `set -e`): se desplegaba el HEAD
 # viejo y el log decia «listo en <sha nuevo>». Del 29 al 30/10 TEST quedo asi en 9f642eb.
@@ -117,8 +160,8 @@ fi
 # L6 (2026-12-12): registro del despliegue y del respaldo en auditoria (/plataforma). Registrar es evidencia, no un
 # paso del despliegue: registrar-operacion.sh nunca falla, y sin configurar no envia nada (despliegue/host/README.md).
 INICIO=$(date -u +%FT%TZ)
-REGISTRAR=/opt/aportaya/bin/registrar-operacion.sh
-[ -x "$REGISTRAR" ] || REGISTRAR=/opt/aportaya/repo/despliegue/host/registrar-operacion.sh
+REGISTRAR=$BIN/registrar-operacion.sh
+[ -x "$REGISTRAR" ] || REGISTRAR=$RAIZ_HOST/repo/despliegue/host/registrar-operacion.sh
 AUTOR=$(git log -1 --format=%an "$REMOTO" 2>/dev/null | tr -cd '[:alnum:] ._-' | cut -c1-80)
 registrar_despliegues() {
   local resultado="$1" servicios="$2" fin s
@@ -133,14 +176,14 @@ registrar_despliegues() {
 # automatico y frenarlo es una decision pendiente (docs/trabajo/2026-12-12-l6-despliegues-respaldos-incidentes/).
 respaldar() {
   local job env archivo tamano sha resultado=EXITOSO ahora
-  mkdir -p /opt/aportaya/respaldos
-  archivo="/opt/aportaya/respaldos/aportaya-${REMOTO:0:7}-$(date -u +%Y%m%dT%H%M%SZ).dump"
+  mkdir -p "$RAIZ_HOST/respaldos"
+  archivo="$RAIZ_HOST/respaldos/aportaya-${REMOTO:0:7}-$(date -u +%Y%m%dT%H%M%SZ).dump"
   job=$(docker ps -a --format '{{.Names}}' | grep '^esquema-' | head -n1)
   env=$(mktemp); chmod 600 "$env"
   if [ -n "$job" ]; then
     docker inspect "$job" --format '{{range .Config.Env}}{{println .}}{{end}}' \
       | grep -E '^(PGHOST|PGUSER|PGPASSWORD|PGDATABASE|PGPORT)=' > "$env"
-    docker run --rm --network aportaya-interna --env-file "$env" -v /opt/aportaya/respaldos:/respaldos \
+    docker run --rm --network aportaya-interna --env-file "$env" -v "$RAIZ_HOST/respaldos:/respaldos" \
       postgres:16 sh -c "pg_dump -Fc -f /respaldos/$(basename "$archivo")" || resultado=FALLIDO
   else
     marca "respaldo: no hay job de esquema del que tomar el entorno"; resultado=FALLIDO
@@ -170,6 +213,7 @@ TODO_O() { [ "$CAMBIOS" = "TODO" ] || grep -qE "$1" <<< "$CAMBIOS"; }
 # despliegue. El 2026-10-29 la limpieza de Coolify borro backoffice y web entre el build y el
 # despliegue; nada las reponia y el despliegue fallo con «No such image».
 falta() { ! docker image inspect "$1" >/dev/null 2>&1; }
+lista_servicios() { local d; for d in servicios/*/; do basename "$d"; done; }
 
 # Una falla de construccion NO puede pasar inadvertida: antes se marcaba y el script
 # seguia igual hasta `desplegando`, asi que el log decia «listo en <sha>» mientras
@@ -177,15 +221,31 @@ falta() { ! docker image inspect "$1" >/dev/null 2>&1; }
 # cuatro superficies contestaron 200 con codigo de dias atras.
 FALLAS=0
 FALLIDAS=""
+NO_PASAJERAS=0
+# Fallos que se arreglan solos: el lock de la cache de Gradle (otra construccion o un daemon colgado)
+# y la red. Se esperan y reintentan aca mismo; un error de compilacion no.
+PASAJERO='Timeout waiting to lock|Could not (GET|HEAD)|Connection (reset|timed out)|Read timed out|TLS handshake timeout|toomanyrequests|429 Too Many Requests|Temporary failure in name resolution|i/o timeout'
+TOPE_CONSTRUCCION=${APORTAYA_TOPE_CONSTRUCCION:-3}
+ESPERA_CONSTRUCCION=${APORTAYA_ESPERA_CONSTRUCCION:-60}
 construir() {
-  local que="$1"
-  marca "construyendo $que"
-  "$@" >> "$REG" 2>&1 || {
-    marca "FALLA construyendo $que"
-    FALLAS=$((FALLAS + 1))
-    FALLIDAS="$FALLIDAS $que"
-    return 1
-  }
+  local que="$*" n desde
+  for ((n = 1; n <= TOPE_CONSTRUCCION; n++)); do
+    marca "construyendo $que"
+    desde=$(($(stat -c %s "$REG") + 1))
+    "$@" >> "$REG" 2>&1 && return 0
+    # `< <(...)` y no tuberia: con `pipefail`, `grep -q` rompe la tuberia y da «no» con coincidencia.
+    if ! grep -qE "$PASAJERO" < <(tail -c "+$desde" "$REG"); then
+      NO_PASAJERAS=$((NO_PASAJERAS + 1))
+      break
+    fi
+    [ "$n" -lt "$TOPE_CONSTRUCCION" ] || break
+    marca "fallo pasajero en $que: espero $((ESPERA_CONSTRUCCION * n))s y reintento"
+    sleep $((ESPERA_CONSTRUCCION * n))
+  done
+  marca "FALLA construyendo $que"
+  FALLAS=$((FALLAS + 1))
+  FALLIDAS="$FALLIDAS $que"
+  return 1
 }
 
 # El esquema se aplica ANTES de compilar los servicios: la construccion genera las clases de
@@ -213,34 +273,18 @@ aplicar_esquema() {
 # no esta en el host Coolify para los contenedores viejos, falla al crear los nuevos
 # («No such image») y el backend queda en CERO. Reconstruirla solo cuando el commit toca
 # sql/ hacia que no se recuperara sola nunca. Medido dos veces: 2026-09-17 y 2026-09-21.
-# El respaldo va antes de cualquier cambio de esquema (regla 97.3.6).
-respaldar
-if TODO_O '^(sql/|despliegue/aplicar-esquema.sh|despliegue/Dockerfile.esquema)' \
-   || ! docker image inspect aportaya/esquema:test >/dev/null 2>&1; then
-  construir docker build -f despliegue/Dockerfile.esquema -t aportaya/esquema:test . \
-    && TODO_O '^(sql/|despliegue/aplicar-esquema.sh)' && construir aplicar_esquema
+ESQUEMA_LISTO=1
+if TODO_O '^(sql/|despliegue/aplicar-esquema.sh|despliegue/Dockerfile.esquema)' || falta aportaya/esquema:test; then
+  construir docker build -f despliegue/Dockerfile.esquema --label coolify.managed=true -t aportaya/esquema:test . \
+    || ESQUEMA_LISTO=0
 fi
 
-# Lo troncal (plataforma, esquema, gradle) obliga a rehacer los quince servicios.
-TRONCAL='^(plataforma/(comun-|$)|buildSrc/|gradle|settings.gradle|build.gradle|despliegue/Dockerfile$)'
-if [ "$CAMBIOS" = "TODO" ] || grep -qE "$TRONCAL" <<< "$CAMBIOS"; then
-  SERVICIOS=$(ls -d servicios/*/ | xargs -n1 basename)
-else
-  SERVICIOS=$(echo "$CAMBIOS" | grep -oE '^servicios/[^/]+' | cut -d/ -f2 | sort -u)
-fi
 # El gateway es Kong (ADR-060), sin modulo Gradle: su imagen es la config GENERADA de despliegue/kong/
 # sobre kong:3.9.1. Se rehace cuando cambia esa carpeta o cuando falta en el host.
 if TODO_O '^despliegue/kong/' || falta aportaya/kong:test; then
-  construir docker build -f despliegue/kong/Dockerfile --build-arg CONFIG=kong.test.yml \
+  construir docker build -f despliegue/kong/Dockerfile --build-arg CONFIG=kong.test.yml --label coolify.managed=true \
     -t aportaya/kong:test despliegue/kong
 fi
-for s in $(ls -d servicios/*/ | xargs -n1 basename); do
-  falta "aportaya/$s:test" && SERVICIOS="${SERVICIOS:-} $s"
-done
-SERVICIOS=$(echo ${SERVICIOS:-} | tr ' ' '\n' | sort -u)
-for s in ${SERVICIOS:-}; do construir /opt/aportaya/bin/construir.sh "$s" servicios; done
-
-
 # Todo workspace nuevo del monorepo se agrega ACA y en los dos Dockerfile: si falta en
 # el Dockerfile, `yarn install --immutable` se cae en getWorkspaceByDescriptor; si falta
 # aca, un commit que toque solo ese paquete no reconstruye ningun front.
@@ -255,14 +299,14 @@ FALTA_PORTAL=0; falta aportaya/portal-socios:test && FALTA_PORTAL=1
 # El portal suma el paquete del chat, que ningun otro front usa.
 PORTAL="^apps/portal-socios/|^packages/chat-socios/|$FRONT_ANGULAR|$CONTRATO"
 if TODO_O "^apps/backoffice/|^apps/web/|$PORTAL" || [ $FALTA_BACKOFFICE = 1 ] || [ $FALTA_WEB = 1 ] || [ $FALTA_PORTAL = 1 ]; then
-  construir /opt/aportaya/bin/generar-clientes.sh
+  construir "$BIN/generar-clientes.sh"
 fi
 { TODO_O "^apps/backoffice/|$FRONT_ANGULAR|$CONTRATO" || [ $FALTA_BACKOFFICE = 1 ]; } && \
-  construir docker build -f apps/backoffice/docker/Dockerfile.backoffice --build-arg CONF_NGINX=apps/backoffice/docker/nginx.desplegado.conf --label "aportaya.commit=$REMOTO" -t aportaya/backoffice:test .
+  construir docker build -f apps/backoffice/docker/Dockerfile.backoffice --build-arg CONF_NGINX=apps/backoffice/docker/nginx.desplegado.conf --label "aportaya.commit=$REMOTO" --label coolify.managed=true -t aportaya/backoffice:test .
 { TODO_O "^apps/web/|$FRONT_ANGULAR|$CONTRATO" || [ $FALTA_WEB = 1 ]; } && \
-  construir docker build -f apps/web/docker/Dockerfile.web --label "aportaya.commit=$REMOTO" -t aportaya/web:test .
+  construir docker build -f apps/web/docker/Dockerfile.web --label "aportaya.commit=$REMOTO" --label coolify.managed=true -t aportaya/web:test .
 { TODO_O "$PORTAL" || [ $FALTA_PORTAL = 1 ]; } && \
-  construir docker build -f apps/portal-socios/docker/Dockerfile.portal-socios --build-arg CONF_NGINX=apps/portal-socios/docker/nginx.desplegado.conf --label "aportaya.commit=$REMOTO" -t aportaya/portal-socios:test .
+  construir docker build -f apps/portal-socios/docker/Dockerfile.portal-socios --build-arg CONF_NGINX=apps/portal-socios/docker/nginx.desplegado.conf --label "aportaya.commit=$REMOTO" --label coolify.managed=true -t aportaya/portal-socios:test .
 
 # El movil va por su guion, NO por `docker build` pelado: el Dockerfile trae los clientes
 # con `COPY clientes/dart clientes/dart` desde el clon, y esa carpeta no esta versionada
@@ -273,11 +317,41 @@ fi
 # Tambien lo dispara un cambio de contrato, que es lo que deja viejo al cliente generado.
 { TODO_O '^(apps/movil/|packages/diseno_flutter/|packages/tokens/|servicios/[^/]+/src/main/resources/openapi/)' \
     || falta aportaya/movil-web:test; } && \
-  construir /opt/aportaya/bin/construir-movil-web.sh
+  construir "$BIN/construir-movil-web.sh"
+
+# Lo troncal (plataforma, esquema, gradle) obliga a rehacer los quince servicios.
+TRONCAL='^(plataforma/(comun-|$)|buildSrc/|gradle|settings.gradle|build.gradle|despliegue/Dockerfile$)'
+if [ "$CAMBIOS" = "TODO" ] || grep -qE "$TRONCAL" <<< "$CAMBIOS"; then
+  SERVICIOS=$(lista_servicios)
+else
+  SERVICIOS=$(echo "$CAMBIOS" | grep -oE '^servicios/[^/]+' | cut -d/ -f2 | sort -u)
+fi
+for s in $(lista_servicios); do
+  falta "aportaya/$s:test" && SERVICIOS="${SERVICIOS:-} $s"
+done
+SERVICIOS=$(tr -s ' ' '\n' <<< "${SERVICIOS:-}" | grep . | sort -u)
+
+# El esquema se toca RECIEN cuando todo lo que no depende de el ya construyo (esquema, kong, clientes,
+# fronts y movil): el 5b391ff fallo en los clientes con el esquema ya aplicado. Los servicios van
+# despues porque jOOQ introspecciona la base viva. Si aun asi uno falla, queda `esquema-adelantado`
+# (el vigia lo avisa a los 30 min) y el reintento; el esquema solo expande, asi que el codigo viejo
+# sigue funcionando. APORTAYA_ESQUEMA_PRIMERO=1 vuelve al orden anterior (si generar-clientes.sh del
+# host llegara a necesitar el esquema nuevo).
+if [ "$FALLAS" -eq 0 ] && [ "$ESQUEMA_LISTO" = 1 ]; then
+  # El respaldo va antes de cualquier cambio de esquema (regla 97.3.6).
+  respaldar
+  if TODO_O '^(sql/|despliegue/aplicar-esquema.sh)'; then
+    construir aplicar_esquema && echo "${REMOTO:0:7} $(date +%s)" > "$RAIZ_HOST/esquema-adelantado"
+  fi
+fi
+if [ "$FALLAS" -eq 0 ]; then
+  for s in ${SERVICIOS:-}; do construir "$BIN/construir.sh" "$s" servicios; done
+else
+  marca "no se aplica el esquema ni se construyen servicios: ya hay $FALLAS falla(s)"
+fi
 
 # No se despliega un sha cuyas imagenes no construyeron todas: desplegar igual es lo que
-# hacia que el log dijera «listo» sobre imagenes viejas. Se marca el sha como visto para
-# no reconstruirlo cada dos minutos para siempre; el arreglo va en un commit nuevo.
+# hacia que el log dijera «listo» sobre imagenes viejas.
 # Una construccion «exitosa» no prueba que la imagen sea la de este commit: el
 # 2026-10-27 el log dijo «listo en 608cdf1» con aportaya/backoffice:test de dos dias
 # antes. Cada front construido aca lleva la etiqueta aportaya.commit; si se pidio
@@ -297,7 +371,7 @@ verificar_imagen() {
 # Y antes de desplegar, que esten TODAS: una que falta tira su servicio aunque el resto este bien.
 for imagen in aportaya/kong:test aportaya/esquema:test aportaya/backoffice:test aportaya/web:test \
               aportaya/portal-socios:test \
-              aportaya/movil-web:test $(ls -d servicios/*/ | xargs -n1 basename | sed 's|.*|aportaya/&:test|'); do
+              aportaya/movil-web:test $(lista_servicios | sed 's|.*|aportaya/&:test|'); do
   if falta "$imagen"; then
     marca "FALLA $imagen no esta en el host"
     FALLAS=$((FALLAS + 1))
@@ -305,23 +379,50 @@ for imagen in aportaya/kong:test aportaya/esquema:test aportaya/backoffice:test 
   fi
 done
 
-if [ "$FALLAS" -gt 0 ]; then
-  echo "${REMOTO:0:7}:$FALLIDAS" > /opt/aportaya/ultimo-fallido
-  marca "SIN DESPLEGAR — $FALLAS construccion(es) fallaron:$FALLIDAS"
-  marca "el sha ${REMOTO:0:7} queda marcado; corregir y empujar un commit nuevo"
+# Marca el sha como fallido y programa el reintento: 3 intentos en total si el fallo fue pasajero
+# (10 y 20 min), 2 si no lo parecio (30 min). El aviso: registrar_despliegues y el vigia.
+marcar_fallido() { # pasajero(0|1)
+  local n=$((INTENTOS + 1)) tope=2 proximo=0
+  [ "$1" = 1 ] && tope=3
+  if [ "$n" -lt "$tope" ]; then
+    if [ "$1" = 1 ]; then proximo=$(($(date +%s) + 600 * n)); else proximo=$(($(date +%s) + 1800)); fi
+  fi
+  echo "${REMOTO:0:7}:$FALLIDAS" > "$RAIZ_HOST/ultimo-fallido"
+  echo "${REMOTO:0:7} $n $proximo" > "$RAIZ_HOST/ultimo-fallido.reintento"
+  if [ "$proximo" = 0 ]; then
+    marca "ALERTA ${REMOTO:0:7} fallo $n veces y no se reintenta mas: corregir y empujar un commit nuevo"
+  else
+    marca "el sha ${REMOTO:0:7} se reintenta despues de $(date -d "@$proximo" +%T) (intento $n de $tope)"
+  fi
   registrar_despliegues FALLIDO "${SERVICIOS:-}"
+}
+
+if [ "$FALLAS" -gt 0 ]; then
+  marca "SIN DESPLEGAR — $FALLAS construccion(es) fallaron:$FALLIDAS"
+  # `:test` vuelve a ser lo que esta corriendo: un redespliegue a mano no mezcla versiones.
+  restaurar_test "$EN_MARCHA"
+  marcar_fallido "$([ "$NO_PASAJERAS" = 0 ] && echo 1 || echo 0)"
   actualizar_guion
   exit 1
 fi
 
 marca "desplegando"
-/opt/aportaya/bin/disparar-despliegue.sh >> "$REG" 2>&1
-RC_DESPLIEGUE=$?
-echo "$REMOTO" > /opt/aportaya/ultimo-construido
-rm -f /opt/aportaya/ultimo-fallido
+if ! "$BIN/disparar-despliegue.sh" >> "$REG" 2>&1; then
+  FALLIDAS=" disparar-despliegue"
+  marca "FALLA el disparo del despliegue de ${REMOTO:0:7}"
+  marcar_fallido 1
+  actualizar_guion
+  exit 1
+fi
+echo "$REMOTO" > "$RAIZ_HOST/ultimo-construido"
+rm -f "$RAIZ_HOST/ultimo-fallido" "$RAIZ_HOST/ultimo-fallido.reintento"
+: > "$RAIZ_HOST/esquema-adelantado"
+: > "$RAIZ_HOST/vuelta-atras"
+etiquetar_sha "$REMOTO"
+registrar_desplegado "$REMOTO"
+retener
 marca "listo en ${REMOTO:0:7}"
-# El resultado es el de disparar-despliegue.sh: hasta hoy se ignoraba; ahora queda registrado.
-if [ "$RC_DESPLIEGUE" = 0 ]; then registrar_despliegues EXITOSO "${SERVICIOS:-}"; else registrar_despliegues FALLIDO "${SERVICIOS:-}"; fi
+registrar_despliegues EXITOSO "${SERVICIOS:-}"
 
 # Si la copia del host quedo distinta de la versionada, el log lo dice (el 2026-10-27
 # corria otra version y nadie lo sabia).

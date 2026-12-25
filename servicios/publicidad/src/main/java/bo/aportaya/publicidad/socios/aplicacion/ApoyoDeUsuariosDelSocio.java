@@ -92,7 +92,8 @@ public class ApoyoDeUsuariosDelSocio {
                         switch (i.codigo()) {
                             case "AP-CU145-09" ->
                                 "Ese correo todavia no tiene cuenta: completa el telefono y la fecha de nacimiento.";
-                            case "AP-CU145-10" -> "Ese telefono ya es de otra cuenta.";
+                            case "AP-CU145-10" ->
+                                "No pudimos abrir la cuenta con esos datos. Revisalos con la persona.";
                             case "AP-CU145-15" ->
                                 "Ya le mandamos varias invitaciones a esa persona hoy. Proba de nuevo mañana.";
                             default -> "Ese correo no se puede invitar al portal.";

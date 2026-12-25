@@ -1,6 +1,6 @@
 # Reporte — E3 · Marketplace: servidor y portal del proveedor
 
-> **AVANCE: 43 / 46 — 93.5 %.**
+> **AVANCE: 61 / 64 — 95,3 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e3-marketplace-servidor-20261225`
 - Peldaño de evidencia alcanzado: `TESTED`. El pago se probó contra un doble declarado de núcleo y el portal contra un
@@ -41,15 +41,34 @@
 | H7.S1.M1 a M4 | Permisos por acción y sucursal en ventas, entregas, sucursales, productos y fotos | `integrationTest` completo | PASS |
 | H7.S1.M5 | El portal decide por permisos | `yarn test`, `playwright test` | PASS |
 | H6.S1.M15 | Métrica `aportaya.publicidad.compras.trabadas` para la alarma de Operaciones | `--tests '*ComprasAMedias*'` | PASS |
+| H8.S1.M1 y M2 | WebP imposible o animado y bomba por ZIP, rechazados en el acto | `test --tests '*MedidasDeImagen*' --tests '*PlanillaHostil*'` | PASS |
+| H8.S1.M3 | Dos invitaciones a la vez: queda el acceso de una sola | `--tests '*CU145EdicionDeAcceso*'` | PASS, 6 vueltas |
+| H8.S1.M4 | Aprobar un expediente exige la versión mirada, documentos incluidos | `--tests '*CU143Documentos*'` | PASS |
+| H8.S1.M5 | Reseñas y sugerencias piden su permiso también por las rutas viejas | `--tests '*CU141CU142ActorAjeno*'` | PASS |
+| H8.S1.M6 | Rama de T1 integrada; identidad y publicidad se prueban con su rol real | `verificar_rol_real.py` | PASS |
+| H8.S1.M7 | CU-165 pasó a CU-175 | `verificar_boveda.py` | PASS |
+| H8.S1.M8 | Comprar sin confirmar lo decide núcleo: se acepta en convivencia, o AP-CU13-12 y la misma clave sirve al confirmar | `--tests '*CU139Confirmacion*'` | PASS; también contra el código de E1, `evidencia/confirmacion-nucleo-real.txt` |
+| H8.S1.M9 | Las tres subidas de archivos, por HTTP real y con el rol de base | `--tests '*SubidasPorHttpReal*'` | PASS; sin el arreglo del filtro dan 400, 500 y 500 |
+| H8.S1.M10 | El portal no desborda en tablet con la fuente del CI | `playwright test` con DejaVu Sans | PASS, 60 de 60; antes sobraban 9 px |
+| H8.S1.M11 | Los barridos del CI pasan sin excepciones nuevas | `testBarrido` | PASS |
+| H8.S1.M12 | Invitar con un teléfono ajeno no confirma que tiene cuenta | `--tests '*CU145Invitar*'` | PASS |
+| H8.S1.M13 | La prueba del almacén colgado ya no depende de la carga | `--tests '*AlmacenDelSocioPorMinio*'` | PASS, de 3,5 s a 2,0 s |
+| H8.S1.M14 | Una comisión o una cuenta mal cargada se reintenta, y la métrica no nace en 0 | `--tests '*BilleteraPorHttp*' --tests '*ComprasAMedias*'` | PASS |
+| H8.S1.M15 | La app móvil compila con el contrato 4.0.0 y el renombre de E4 | `flutter analyze`, `flutter test --dart-define=PAGOS_DE_PRUEBA=true` | PASS, 2534 pruebas |
+| H8.S1.M16 | El reintento de una compra manda los mismos bytes; un 409 de núcleo ya no la cierra | `--tests '*CuerpoDeLaRetencion*'` | PASS en tres procesos distintos |
+| H8.S1.M17 | Volver a confirmar una compra ya hecha devuelve la compra | `--tests '*CompraPorHttpReal*'` | PASS; sin el arreglo, 409 AP-CU00-01 |
+| H8.S1.M18 | Dos avisos de liberación a la vez durante la compra devuelven el stock una vez | `--tests '*ComprasAMedias*'` | PASS |
 | H5.S1.M1 | Regresión, barrido y verificadores | ver Evidencia | PASS |
 | H5.S1.M2 | Este reporte y el PR a `dev` | `gh api …/pulls` | PASS |
 
 ## A medias
 ### H6.S1.M12 — La compra contra el núcleo real de E1
-- Qué anda: publicidad manda `confirmacionDeCompra` y distingue AP-CU13-12 y AP-CU13-13, contra un doble del contrato de E1
-  en los tres niveles (correcta, repetida y caída; vencida, ajena o con otro importe).
-- Qué no anda: no se comprobó contra núcleo. La versión de núcleo que está en `dev` no conoce ese campo.
-- Qué falta exactamente: que E1 suba su código, y una compra con los dos servicios levantados. **Núcleo se despliega antes que publicidad.**
+- Qué anda: T2 y E4 compraron con los servicios reales sobre `3b9c6bf41` y la rama de E1: compra confirmada, código, entrega
+  y pago al negocio, con su asiento cuadrado (80 = 80). Repetir devuelve la misma compra, y un cajero de otra sucursal no la ve.
+- Qué no anda: en esa prueba, comprar sin confirmar daba AP-CU139-10. Ya se corrigió y se probó contra
+  el código de núcleo de E1, sin levantar los dos servicios juntos.
+- Qué falta exactamente: repetir el recorrido sobre el commit final, con una confirmación vencida y reiniciando publicidad
+  entre el pedido de retención y su respuesta. Lo hacen T2 y R2. **Núcleo se despliega antes que publicidad.**
 - Dónde quedó: en la rama; compila y pasa sus pruebas.
 
 ## Pendiente
@@ -60,13 +79,15 @@
 
 ## Evidencia
 ```text
-$ ./gradlew :servicios:publicidad:{check,webTest,integrationTest,testBarrido} --continue
-BUILD SUCCESSFUL in 3m 33s
-integrationTest tests 332 fallos 0 omitidos 0
-test tests 124 fallos 0 omitidos 0
+$ ./gradlew :servicios:publicidad:{check,integrationTest,webTest} :plataforma:comun-web:{check,integrationTest}
+BUILD SUCCESSFUL in 4m 18s
+integrationTest tests 356 fallos 0 omitidos 0
+test tests 128 fallos 0 omitidos 0
 testBarrido tests 2 fallos 0 omitidos 0
-webTest tests 178 fallos 0 omitidos 0
-verificar_boveda, criterios, seguridad, matriz_negativa, narrativas: salida 0
+webTest tests 179 fallos 0 omitidos 0
+identidad: integrationTest 468 · test 260 · webTest 230 · testBarrido 3, fallos 0
+flutter test: +2534 ~1: All tests passed!   (~1: una prueba que el proyecto ya omite)
+verificar_boveda, criterios, seguridad, matriz_negativa, narrativas, rol_real: salida 0
 ```
 
 Contraprueba: con diez arreglos deshechos a propósito fallaron 11 pruebas de integración y 2 unitarias, las que
@@ -149,10 +170,13 @@ Riesgo residual: la imagen pública queda hasta una hora en cachés después de 
 - **F8 · importante, fuera de alcance**: la entrega de anuncios falla con el rol real de base. Va en la tanda siguiente.
 - **F10 · de E5**: las fotos del chat no cargan en un entorno desplegado, porque su enlace apunta a una dirección interna.
 - El backoffice muestra la clave del objeto al moderar. Ya existe `GET /publicidad/piezas-creativas/{id}/contenido` para mostrar la foto.
-- La alarma sobre `aportaya.publicidad.compras.trabadas` todavía no está conectada: es de E6.
-- `docs/trabajo/2026-12-25-e7-kyp-proveedores/` viaja en esta rama sin su `REPORTE.md`, que tiene que escribir E7.
+- La alarma sobre `aportaya.publicidad.compras.trabadas` está lista en la rama de E6 (ALR-09) y entra después de este PR.
+- No hay pantalla ni operación para volver a intentar una compra en `PAGO_FALLIDO` por un rechazo definitivo: el dinero queda apartado hasta que intervenga el equipo.
+- El reporte de E7 se tomó de su rama en 03f8d5450 y describe su rama completa; parte de lo que cuenta entra en su PR siguiente.
 - Una compra que nunca supo si su saldo se apartó conserva su unidad hasta 8 días. Cerrarla antes exige que núcleo deje consultar una retención por compra; hoy no existe esa operación.
-- Las rutas viejas de reseñas y sugerencias (CU-141, CU-142) dejan actuar a cualquier representante, sin mirar su permiso. Es del modelo de E7: se le informa.
+- `designarRepresentante` no pide la versión: si dos personas designan a la vez, queda la última. Quien aprueba se entera, porque la versión cambia (P2 de R4).
+- **Orden con E1**: si esta rama llega a un entorno antes que el núcleo de E1, comprar falla. Núcleo rechaza los campos que no conoce, y `confirmacionDeCompra` es nuevo.
+- Al desplegar, un reintento que cruce el cambio de versión puede recibir un 409 una vez: la huella de idempotencia se calcula distinto. No se cobra dos veces.
 - WebP no se decodifica (Java no trae decodificador): solo se verifican sus medidas y su estructura.
 - El CI va a mostrar en rojo el escaneo de Trivy de las imágenes Java: es externo y ya conocido.
 - Si núcleo sigue caído hasta que vence la retención, una entrega confirmada puede terminar liberada al cliente.
@@ -165,4 +189,4 @@ Riesgo residual: la imagen pública queda hasta una hora en cachés después de 
 | D1 | ¿El stock es por sucursal? | No, es del negocio |
 | D2 | ¿Es obligatorio elegir sucursal al comprar? | No |
 | D3 | ¿Quién confirma entregas? | Quien tenga ese permiso en la sucursal: Administración y Ventas |
-| D4 | ¿Qué pasa si el negocio entregó y el cliente no muestra el código? | Sin definir: a los 7 días el dinero vuelve al cliente |
+| D4 | ¿Qué pasa si el negocio entregó y el cliente no muestra el código? | Según la orquestadora, el usuario ya lo definió: el negocio reclama antes de los 7 días y el dinero queda retenido hasta que resuelva soporte. Va en un trabajo aparte; en este PR, a los 7 días el dinero vuelve al cliente |

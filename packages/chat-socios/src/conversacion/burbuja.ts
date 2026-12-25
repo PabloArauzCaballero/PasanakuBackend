@@ -20,7 +20,7 @@ import { SelectorDeReacciones } from './selector-de-reacciones'
   host: { '[class.mia]': 'mensaje().esMio', '[class.sistema]': "mensaje().tipo === 'SISTEMA'" },
   template: `
     @let m = mensaje();
-    <article class="globo" [attr.aria-label]="(m.esMio ? 'Tu mensaje' : 'Mensaje de ' + autor()) + ', ' + hora()">
+    <article class="globo" [attr.aria-label]="(m.tipo === 'SISTEMA' ? 'Aviso' : m.esMio ? 'Tu mensaje' : 'Mensaje de ' + autor()) + ', ' + hora()">
       @if (ausente(); as a) {
         <p class="ausente">{{ a }}</p>
       } @else {
