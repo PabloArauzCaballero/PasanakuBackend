@@ -38,7 +38,7 @@ Del plan, ninguna. Fuera de él, y de otros:
 | El tutorial todavía dice «Tres cosas para hacer» y «Recargar» | E5, dueña de `pantallas/soporte`; avisada |
 
 ## PR
-@@PR@@
+https://github.com/PabloArauzCaballero/PasanakuBackend/pull/980, a `dev`.
 
 ## Evidencia
 ```text
