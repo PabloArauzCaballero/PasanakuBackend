@@ -73,7 +73,7 @@ en 4 tablas (permisos, roles y un proveedor de mensajes). Los PR que faltan van 
 - La comprobación de cuentas de #1051 no se corrió contra un Coolify de verdad.
 - El límite de tiempo de `e2e` en el CI (#1050) no sale de una medición: ese trabajo nunca corrió.
 - El botón «Actualizar» de #1049 no se probó en un teléfono, y el paso cambiado de `apk-de-prueba.yml` corre recién al fusionar en `test`.
-- Tutorial de la calculadora de plazos: dice «el número que ves acá es el que vale». Se corrige en #1010, cuando #1039 esté en `dev`.
+- En oscuro, los nombres de los movimientos dentro del teléfono del sitio casi no se leen. Ya estaba así; no lo toqué.
 - Servidor, Coolify, Traefik, certificados, portal y datos reales de TEST; los guiones del servidor que no están en el repositorio.
 - El tiempo de construcción de imágenes en el servidor, que también es corte.
 - Movimientos de plata sobre el stack: se probó ingreso, perfil, desafío de retiro y billetera. Los recorridos son de T2 y A1.
