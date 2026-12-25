@@ -53,7 +53,7 @@ export const calcularUnPlazo: TutorialDefinicion = {
     {
       id: 'por-que',
       titulo: 'Los feriados no cuentan',
-      descripcion: 'Un plazo de cinco días hábiles no vence en cinco días corridos. La calculadora usa el mismo calendario que la plataforma, así que el número que ves acá es el que vale.',
+      descripcion: 'Un plazo de cinco días hábiles no vence en cinco días corridos. La calculadora te muestra la diferencia con el calendario de feriados. Es una guía: la fecha que vale es la que figura en tu trámite.',
       objetivo: 'plazos-por-que',
       ruta: '/plazos',
       posicion: 'abajo',
