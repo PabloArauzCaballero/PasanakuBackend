@@ -33,6 +33,9 @@ TextStyle estiloSinPartir(
 }
 
 /// Un título que no parte palabras. Ver [estiloSinPartir].
+///
+/// Con la letra agrandada mide con un [LayoutBuilder]: no puede ir dentro de un
+/// `IntrinsicHeight` ni de un `IntrinsicWidth`, que no lo admiten.
 class TituloEntero extends StatelessWidget {
   const TituloEntero(
     this.texto, {
