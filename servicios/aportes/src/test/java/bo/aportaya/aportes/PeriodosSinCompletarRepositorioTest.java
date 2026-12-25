@@ -34,14 +34,15 @@ class PeriodosSinCompletarRepositorioTest extends BaseDePeriodoRecaudado {
     private void correr() {
         var avisar = new AvisarPeriodosSinCompletar(
                 new Datos(dsl),
+                transaccion.getTransactionManager(),
                 new PeriodosSinCompletarRepositorio(),
                 new RecaudoRepositorio(),
                 consumidos,
                 new Outbox("aportes"),
                 Reloj.delSistema(),
                 500);
-        transaccion.execute(t -> avisar.correr(ContextoSesion.deSistema(
-                UUID.randomUUID(), new Traza(UUID.randomUUID().toString()))));
+        avisar.correr(ContextoSesion.deSistema(
+                UUID.randomUUID(), new Traza(UUID.randomUUID().toString())));
     }
 
     private Periodo vencidoEl(LocalDate dia, int cuotas) {
@@ -83,6 +84,23 @@ class PeriodosSinCompletarRepositorioTest extends BaseDePeriodoRecaudado {
         assertThat(carga.fieldNames()).toIterable().containsExactlyInAnyOrderElementsOf(() -> pacto.path("campos")
                 .fieldNames());
         assertThat(carga.path("grupoId").asText()).isEqualTo(p.grupoId().toString());
+    }
+
+    @Test
+    @DisplayName("limite: un periodo con datos rotos no deja sin aviso a los demas")
+    void unoRotoNoFrenaAlResto() {
+        var roto = vencidoEl(hoy.minusDays(5), 2);
+        // Un periodo con cuotas de dos grupos: el recaudo no se puede calcular (AP-CU21-05).
+        dslFixtura.execute(
+                "UPDATE aportes.obligacion_aporte SET grupo_id = ? WHERE id = ?",
+                periodoCon(1).grupoId(),
+                roto.obligaciones().get(1));
+        var sano = vencidoEl(hoy.minusDays(1), 2);
+
+        correr();
+
+        assertThat(avisados(roto)).isZero();
+        assertThat(avisados(sano)).isEqualTo(1);
     }
 
     @Test

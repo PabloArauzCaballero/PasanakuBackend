@@ -13,13 +13,11 @@ import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Reloj;
-import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -229,18 +227,11 @@ public class CU28EmitirDesembolso {
                 // beneficiario tiene que poder corregir su cuenta y volver a intentar.
                 outbox.emitir(
                         dsl,
-                        new EventoDominio(
-                                "entregas.desembolso_rechazado",
-                                "orden_desembolso",
-                                orden.id(),
-                                Map.of(
-                                        "entregaId", orden.entregaId().toString(),
-                                        "codigoError", String.valueOf(entrada.codigoError()),
-                                        "definitivo",
-                                                Boolean.toString(
-                                                        ReintentoDeDesembolso.esDefinitivo(entrada.codigoError())),
-                                        "monto", orden.monto().toString()),
-                                UUID.fromString(ctx.traza().id())));
+                        DesembolsoRechazado.evento(
+                                orden,
+                                entrada.codigoError(),
+                                entregas.usuarioBeneficiario(dsl, orden.entregaId()),
+                                ctx));
                 return new SalidaIntento(orden.id(), "RECHAZADA", numero, null, true);
             }
 

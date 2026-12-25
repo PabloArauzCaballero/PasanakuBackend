@@ -32,6 +32,8 @@ public class ConsumidorDeMovimientosKafka {
                 "aportaya.nucleo_financiero.retiro_solicitado",
                 "aportaya.nucleo_financiero.retiro_pagado",
                 "aportaya.nucleo_financiero.retiro_rechazado",
+                "aportaya.nucleo_financiero.recarga_rechazada",
+                "aportaya.entregas.desembolso_rechazado",
                 "aportaya.entregas.cuenta_destino_registrada",
                 "aportaya.entregas.entrega_en_espera",
                 "aportaya.entregas.desembolso_ordenado",

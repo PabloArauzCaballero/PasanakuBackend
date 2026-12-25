@@ -97,7 +97,9 @@ class LecturaDeMovimientosTest {
         "aportes-notificaciones-aporte-compensado, usuarioId",
         "aportes-notificaciones-aporte-revertido, usuarioId",
         "entregas-notificaciones-entrega-en-espera, usuarioId",
-        "entregas-notificaciones-desembolso-ordenado, usuarioId"
+        "entregas-notificaciones-desembolso-ordenado, usuarioId",
+        "entregas-notificaciones-desembolso-rechazado, usuarioId",
+        "nucleo-financiero-notificaciones-recarga-rechazada, usuarioId"
     })
     @DisplayName("pacto · consumidor: el ejemplo avisa a su titular con plantillas que se pueden escribir")
     void pactoDeDinero(String nombre, String titular) throws IOException {
@@ -133,6 +135,18 @@ class LecturaDeMovimientosTest {
         assertThat(movimiento.avisos()).hasSize(2).allSatisfy(a -> assertThat(a.variables())
                 .containsOnlyKeys("comprobante", "fecha"));
         sePuedenEscribir(movimiento);
+    }
+
+    @Test
+    @DisplayName("aporte rechazado: si aportes pide no avisar no se avisa; sin ese campo (evento anterior) se avisa")
+    void aporteRechazadoSinAviso() throws IOException {
+        JsonNode pacto = pacto("aportes-notificaciones-aporte-compensado");
+        String tema = pacto.path("topico").asText();
+        ObjectNode cuerpo = pacto.path("ejemplo").deepCopy();
+
+        assertThat(leer(tema, cuerpo).avisos()).hasSize(1);
+        assertThat(leer(tema, cuerpo.put("avisar", true)).avisos()).hasSize(1);
+        assertThat(leer(tema, cuerpo.put("avisar", false)).avisos()).isEmpty();
     }
 
     @Test
