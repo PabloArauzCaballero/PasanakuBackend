@@ -57,6 +57,22 @@ class FixturaDeFacturacion {
         return id;
     }
 
+    /** Una version con su vigencia: el metodo del IVA cambia por ley y las facturas de antes no. */
+    void impuesto(String codigo, String alicuota, String tipoCalculo, String desde, String hasta) {
+        dsl.execute(
+                """
+                INSERT INTO catalogo.impuesto
+                    (id, codigo, nombre, alicuota, tipo_calculo, base_legal, vigente_desde, vigente_hasta)
+                VALUES (gen_random_uuid(), ?, ?, ?, ?, 'sintetica', ?::date, ?::date)
+                """,
+                codigo,
+                codigo,
+                new BigDecimal(alicuota),
+                tipoCalculo,
+                desde,
+                hasta);
+    }
+
     UUID datosDeFacturacion(UUID usuarioId) {
         UUID id = UUID.randomUUID();
         dsl.execute(

@@ -246,8 +246,9 @@ class CotizarComisionDeNucleoPactoWebTest {
     }
 
     @Test
-    @DisplayName("autorizacion: en todo tarifas, cotizarComision es la unica ruta que nombra a SERVICIO_PUBLICIDAD")
-    void ningunaOtraRutaLoNombra() {
+    @DisplayName(
+            "autorizacion: SERVICIO_PUBLICIDAD solo cotiza y consulta impuestos (condicion 155); ninguna otra ruta de tarifas lo nombra")
+    void soloEsasDosRutasLoNombran() {
         var abiertas = new ClassFileImporter()
                 .importPackagesOf(ComisionesController.class).stream()
                         .flatMap(c -> c.getMethods().stream())
@@ -259,6 +260,8 @@ class CotizarComisionDeNucleoPactoWebTest {
                                         .orElse(false))
                         .map(m -> m.getOwner().getSimpleName() + "." + m.getName())
                         .toList();
-        assertThat(abiertas).containsExactly("ComisionesController.cotizarComision");
+        assertThat(abiertas)
+                .containsExactlyInAnyOrder(
+                        "ComisionesController.cotizarComision", "FacturasController.calcularImpuestos");
     }
 }

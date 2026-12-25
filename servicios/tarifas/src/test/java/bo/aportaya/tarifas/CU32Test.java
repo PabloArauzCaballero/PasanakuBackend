@@ -57,6 +57,7 @@ class CU32Test extends BaseDeTarifas {
         if (conDatosDeFacturacion) {
             facturacion.datosDeFacturacion(usuario);
         }
+        facturacion.impuesto("IVA", "0.13");
         UUID devengo = facturacion.devengoCobrado(concepto, tarifario, usuario, "30.00", "2026-08");
         return new Caso(devengo, usuario, contextoDe(usuario));
     }
