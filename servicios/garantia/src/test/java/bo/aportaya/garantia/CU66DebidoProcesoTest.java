@@ -28,7 +28,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * CU-66 · debido proceso (regla 91.4, R-GAR-19): nadie sale de un grupo mientras puede defenderse, y proponer, aprobar y
+ * CU-66 · debido proceso (regla 91.4, R-GAR-22): nadie sale de un grupo mientras puede defenderse, y proponer, aprobar y
  * ejecutar lo hace gente distinta. Contra PostgreSQL con el rol real del servicio. Datos sinteticos.
  */
 class CU66DebidoProcesoTest extends BaseDeGarantia {
@@ -124,16 +124,16 @@ class CU66DebidoProcesoTest extends BaseDeGarantia {
     }
 
     @Test
-    @DisplayName("rechaza por R-GAR-19 en la base, y por no saber quién lo propuso si es de antes de guardarlo")
+    @DisplayName("rechaza por R-GAR-22 en la base, y por no saber quién lo propuso si es de antes de guardarlo")
     void laBaseTambien() {
         UUID reemplazo = proponer(reemplazoCU);
         assertThat(rechazaLaBase(
                         "UPDATE garantia.reemplazo_participante SET estado = 'APROBADO', aprobado_por = propuesto_por WHERE id = ?",
                         reemplazo))
-                .contains("R-GAR-19");
+                .contains("R-GAR-22");
         assertThat(rechazaLaBase(
                         "UPDATE garantia.reemplazo_participante SET estado = 'APROBADO' WHERE id = ?", reemplazo))
-                .contains("R-GAR-19");
+                .contains("R-GAR-22");
         dslFixtura.execute("UPDATE garantia.reemplazo_participante SET propuesto_por = NULL WHERE id = ?", reemplazo);
         rechaza("AP-CU66-08", () -> aprobar(reemplazo, operador()));
         assertThat(estado(reemplazo)).isEqualTo("PROPUESTO");

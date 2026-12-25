@@ -102,8 +102,8 @@ abstract class BaseDeInvitacionDeSocio extends LecturasDeSocio {
                 new VerificadorTotp(datos, factores, llaves, Reloj.delSistema(), transaccion.getTransactionManager());
         var bitacora = new BitacoraDeCuenta(new Outbox("identidad"));
         correo = new CorreoEnMemoria();
-        personas = new PersonasDeSocio(datos, new PersonasDeSocioRepositorio(), Reloj.delSistema());
         var emisor = PiezasDeOperador.emisor(tokens, correo, datos, transaccion.getTransactionManager());
+        personas = new PersonasDeSocio(datos, new PersonasDeSocioRepositorio(), Reloj.delSistema());
         socios = new InvitacionesDeSocio(
                 datos,
                 tokensDeSocio,

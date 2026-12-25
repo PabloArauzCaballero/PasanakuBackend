@@ -179,7 +179,7 @@ public class GestionRepositorio {
                         f.get("aprobado_por", UUID.class)));
     }
 
-    /** La precondicion va en la escritura (y la base la repite, R-GAR-19): propuesto, y por otra persona. */
+    /** La precondicion va en la escritura (y la base la repite, R-GAR-22): propuesto, y por otra persona. */
     public boolean aprobarReemplazo(DSLContext dsl, UUID id, UUID quien, OffsetDateTime ahora) {
         return dsl.execute(
                         """

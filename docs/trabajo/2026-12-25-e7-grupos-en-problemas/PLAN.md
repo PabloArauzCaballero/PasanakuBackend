@@ -40,7 +40,7 @@ Mostrar «reemplazo ejecutado» o «disuelto» sobre esto sería informar algo q
 | ID | Microtarea | CA | DoD | Estado |
 |---|---|---|---|---|
 | H1.S1.M1 | Firmeza al proponer, aprobar y ejecutar | `AP-CU66-07` | `CU66DebidoProcesoTest` → verde | HECHO |
-| H1.S1.M2 | Tres personas distintas, con quién y cuándo | `AP-CU66-08`, R-GAR-19 y bitácora | `CU66DebidoProcesoTest` → verde | HECHO |
+| H1.S1.M2 | Tres personas distintas, con quién y cuándo | `AP-CU66-08`, R-GAR-22 y bitácora | `CU66DebidoProcesoTest` → verde | HECHO |
 | H1.S1.M3 | Quien organiza no aprueba | 403 | `AdministracionDelGrupoWebTest` → verde | HECHO |
 
 ## H2 — Nada informa lo que no pasó

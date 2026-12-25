@@ -14,6 +14,9 @@ import java.util.UUID;
  */
 public interface ProveedorDeRetiros {
 
+    /** Si hay alguien que pueda pagar. En falso no se acepta un retiro nuevo: retener sin quien pague no tiene salida. */
+    boolean habilitado();
+
     /** Instruye el pago del neto. Idempotente por referencia del lado del proveedor. */
     void instruir(UUID referencia, Dinero neto);
 

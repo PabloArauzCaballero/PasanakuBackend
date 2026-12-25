@@ -5830,6 +5830,7 @@
     {
       "tabla": "cotizacion_comision",
       "conflicto": [
+        "cotizada_por",
         "referencia_id",
         "clave_idempotencia"
       ],

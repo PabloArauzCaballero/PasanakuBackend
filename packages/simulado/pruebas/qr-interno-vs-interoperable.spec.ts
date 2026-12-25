@@ -8,7 +8,8 @@ import { describe, expect, it } from 'vitest'
  * Qué se comprueba, en tres capas (tipos, rutas, mensajes), sin red y sin backend:
  *  1. TIPOS: el contrato de `nucleo-financiero` solo conoce la clase `INTERNO`; no existe un tipo de respuesta
  *     «interoperable» que un cliente pueda llegar a pintar. El rechazo `AP-CU12-10` está declarado en `leerQr` y `pagarQr`.
- *  2. RUTAS: el único recurso de QR que hay en el contrato es `/billetera/qr*`; el contenido viaja en el cuerpo, nunca en la URL.
+ *  2. RUTAS: el QR se lee y se paga solo por `/billetera/qr*`; las otras dos rutas solo EMITEN el QR interno de un negocio
+ *     (la del portal y la de prueba). El contenido viaja en el cuerpo, nunca en la URL.
  *  3. MENSAJES: el cliente móvil (Dart) y el simulado traducen `AP-CU12-10` con un texto que dice que NO está habilitado,
  *     distinto del de «QR inválido» (`AP-CU12-07`), y que no promete que se pueda pagar.
  *
@@ -51,12 +52,19 @@ describe('QR interno vs interoperable · tipos', () => {
 describe('QR interno vs interoperable · rutas', () => {
   const rutasQr = Object.keys(contrato.paths).filter((r) => /qr/i.test(r)).sort()
 
-  it('las únicas rutas de QR son emisión, lectura y pago, bajo /billetera/qr', () => {
-    expect(rutasQr).toEqual(['/billetera/qr', '/billetera/qr/lecturas', '/billetera/qr/pagos'])
+  it('las únicas rutas de QR son emisión, lectura y pago; un negocio solo suma la suya de emisión y la de prueba', () => {
+    expect(rutasQr).toEqual([
+      '/billetera/qr',
+      '/billetera/qr/lecturas',
+      '/billetera/qr/pagos',
+      '/billeteras-de-socio/{socioId}/qr',
+      '/pagos-de-prueba/qr-de-negocio',
+    ])
   })
 
-  it('el contenido del QR viaja en el cuerpo: ninguna ruta de QR lleva el contenido como parámetro de la URL', () => {
-    expect(rutasQr.filter((r) => /\{/.test(r))).toEqual([])
+  it('el contenido del QR viaja en el cuerpo: la única variable de una ruta de QR es el socio que lo emite', () => {
+    const variables = rutasQr.flatMap((r) => r.match(/\{[^}]+\}/g) ?? [])
+    expect(variables).toEqual(['{socioId}'])
   })
 
   it('leerQr y pagarQr declaran el rechazo AP-CU12-10 (QR_INTEROPERABLE_NO_HABILITADO)', () => {

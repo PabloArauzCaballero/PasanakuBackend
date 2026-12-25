@@ -66,7 +66,7 @@ class IdempotenciaMultipartRepositorioTest extends BaseIdempotenciaRepositorioTe
                     r.setStatus(rechazo instanceof OperacionRepetida ? 200 : 409);
                     return new org.springframework.web.servlet.ModelAndView();
                 },
-                java.util.Set.of());
+                AjustesDeIdempotencia.ninguno());
         tomcat = new Tomcat();
         tomcat.setBaseDir(java.nio.file.Files.createTempDirectory("tomcat-e7").toString());
         tomcat.setPort(0);

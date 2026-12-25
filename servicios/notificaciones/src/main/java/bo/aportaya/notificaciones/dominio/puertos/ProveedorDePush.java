@@ -10,7 +10,8 @@ import java.util.Map;
  * sirve: se marca el canal y no se reintenta sin fin); {@code NO_DISPONIBLE} (el proveedor no respondio o pidio
  * esperar: CU-83 reintenta con backoff y tope, y al agotarlo va a cola muerta).
  *
- * <p>El aviso no lleva contenido de nadie (C4): titulo y cuerpo fijos, y en {@code datos} solo identificadores.
+ * <p>El aviso no lleva contenido de nadie (C4): titulo y cuerpo fijos por hecho, y en {@code datos} solo
+ * identificadores y la pantalla a abrir.
  */
 public interface ProveedorDePush {
 

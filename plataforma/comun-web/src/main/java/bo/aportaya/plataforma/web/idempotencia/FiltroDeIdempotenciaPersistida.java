@@ -17,7 +17,10 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
 import java.util.Set;
+import java.util.UUID;
+import java.util.function.Function;
 import java.util.regex.Pattern;
+import org.jooq.DSLContext;
 import org.springframework.web.filter.OncePerRequestFilter;
 import org.springframework.web.servlet.HandlerExceptionResolver;
 import org.springframework.web.util.ContentCachingResponseWrapper;
@@ -42,7 +45,8 @@ import org.springframework.web.util.ContentCachingResponseWrapper;
  *
  * <p>Lo que NO hace, a proposito: no hace atomico el efecto con el guardado de la respuesta (son dos
  * transacciones). Si el proceso muere entre ambos, la clave queda reservada hasta que expire
- * ({@code aportaya.idempotencia.vigencia}) y el reintento recibe {@code 409}: es preferible a repetir dinero.
+ * ({@code aportaya.idempotencia.vigencia}) y el reintento recibe {@code 409}: es preferible a repetir dinero. Una
+ * operacion que ya es idempotente por si sola se declara retomable ({@link AjustesDeIdempotencia}).
  * Tampoco repite cabeceras de la respuesta original (p. ej. {@code Location}); repite codigo y cuerpo JSON.
  *
  * <p>No se anota {@code @Component}: lo declara {@code ConfiguracionComunWeb} solo si el servicio lo prende con
@@ -69,6 +73,7 @@ public class FiltroDeIdempotenciaPersistida extends OncePerRequestFilter {
     private final SesionDeLaPeticion sesion;
     private final HandlerExceptionResolver errores;
     private final CuerpoQueIdentifica identifica;
+    private final AjustesDeIdempotencia ajustes;
 
     public FiltroDeIdempotenciaPersistida(
             Idempotencia idempotencia,
@@ -76,13 +81,14 @@ public class FiltroDeIdempotenciaPersistida extends OncePerRequestFilter {
             TransaccionAparte aparte,
             SesionDeLaPeticion sesion,
             HandlerExceptionResolver errores,
-            Set<String> camposQueAutorizan) {
+            AjustesDeIdempotencia ajustes) {
         this.idempotencia = idempotencia;
         this.datos = datos;
         this.aparte = aparte;
         this.sesion = sesion;
         this.errores = errores;
-        this.identifica = new CuerpoQueIdentifica(camposQueAutorizan);
+        this.identifica = new CuerpoQueIdentifica(ajustes.camposQueAutorizan());
+        this.ajustes = ajustes;
     }
 
     @Override
@@ -121,54 +127,69 @@ public class FiltroDeIdempotenciaPersistida extends OncePerRequestFilter {
             repetible = new PeticionRepetible(peticion, cuerpo);
             huella = huellaDe(peticion, identifica.de(cuerpo));
         }
-        String operacion = operacionDe(peticion);
+        String operacion = operacionDe(peticion.getMethod(), peticion.getRequestURI());
         ClaveIdempotencia clave = claveDe(claveCruda.strip());
 
+        UUID testigo;
         try {
-            aparte.en(() -> datos.conContexto(ctx, dsl -> {
-                idempotencia.exigirNueva(dsl, ctx, operacion, clave, huella);
-                return null;
-            }));
+            testigo = aparte.en(() -> datos.conContexto(
+                    ctx,
+                    dsl -> ajustes.operacionesRetomables().contains(operacion)
+                            ? idempotencia.exigirRetomable(dsl, ctx, operacion, clave, huella, ajustes.enProceso())
+                            : idempotencia.exigirNueva(dsl, ctx, operacion, clave, huella)));
         } catch (RuntimeException rechazo) {
-            // OperacionRepetida / IdempotenciaEnProceso / IdempotenciaConflicto: el manejador global ya sabe
-            // como responder cada una (200 con la original, 409, 409). Se reutiliza, no se duplica.
-            if (rechazo instanceof OperacionRepetida) {
-                respuesta.setHeader(CABECERA_REPETIDA, "true");
-            }
-            if (errores.resolveException(peticion, respuesta, null, rechazo) == null) {
-                throw rechazo;
-            }
+            responder(peticion, respuesta, rechazo);
             return;
         }
 
         ContentCachingResponseWrapper envuelta = new ContentCachingResponseWrapper(respuesta);
+        boolean propia;
         try {
             cadena.doFilter(repetible, envuelta);
         } catch (IOException | ServletException | RuntimeException fallo) {
-            soltar(ctx, operacion, clave);
-            throw fallo;
+            if (enSuTransaccion(ctx, dsl -> idempotencia.liberar(dsl, testigo))) {
+                throw fallo;
+            }
+            responder(peticion, respuesta, loQueQuedo(ctx, operacion, clave));
+            return;
         }
 
         int estado = envuelta.getStatus();
         byte[] salida = envuelta.getContentAsByteArray();
         if (estado >= 200 && estado < 300 && esJson(envuelta, salida)) {
             String json = salida.length == 0 ? "null" : new String(salida, StandardCharsets.UTF_8);
-            aparte.en(() -> datos.conContexto(ctx, dsl -> {
-                idempotencia.guardarRespuesta(dsl, ctx, operacion, clave, estado, json);
-                return null;
-            }));
+            propia = enSuTransaccion(ctx, dsl -> idempotencia.guardarRespuesta(dsl, testigo, estado, json));
         } else {
-            soltar(ctx, operacion, clave);
+            // Un rechazo o un fallo no se repite: libera la reserva para que el reintento se ejecute.
+            propia = enSuTransaccion(ctx, dsl -> idempotencia.liberar(dsl, testigo));
         }
-        envuelta.copyBodyToResponse();
+        if (propia) {
+            envuelta.copyBodyToResponse();
+            return;
+        }
+        // Tardo tanto que otro reintento la retomo: no contesta lo suyo, que podria no ser lo que quedo guardado.
+        responder(peticion, respuesta, loQueQuedo(ctx, operacion, clave));
     }
 
-    /** Un rechazo o un fallo no se repite: libera la reserva para que el reintento se ejecute. */
-    private void soltar(ContextoSesion ctx, String operacion, ClaveIdempotencia clave) {
-        aparte.en(() -> datos.conContexto(ctx, dsl -> {
-            idempotencia.liberar(dsl, ctx, operacion, clave);
-            return null;
-        }));
+    private RuntimeException loQueQuedo(ContextoSesion ctx, String operacion, ClaveIdempotencia clave) {
+        return enSuTransaccion(ctx, dsl -> idempotencia.loQueQuedo(dsl, ctx, operacion, clave));
+    }
+
+    private <T> T enSuTransaccion(ContextoSesion ctx, Function<DSLContext, T> trabajo) {
+        return aparte.en(() -> datos.conContexto(ctx, trabajo));
+    }
+
+    /**
+     * OperacionRepetida / IdempotenciaEnProceso / IdempotenciaConflicto: el manejador global ya sabe
+     * como responder cada una (200 con la original, 409, 409). Se reutiliza, no se duplica.
+     */
+    private void responder(HttpServletRequest peticion, HttpServletResponse respuesta, RuntimeException rechazo) {
+        if (rechazo instanceof OperacionRepetida) {
+            respuesta.setHeader(CABECERA_REPETIDA, "true");
+        }
+        if (errores.resolveException(peticion, respuesta, null, rechazo) == null) {
+            throw rechazo;
+        }
     }
 
     private static boolean esJson(HttpServletResponse respuesta, byte[] salida) {
@@ -180,15 +201,15 @@ public class FiltroDeIdempotenciaPersistida extends OncePerRequestFilter {
     }
 
     /** {@code POST /grupos/{id}/x}: los segmentos que son un UUID o un numero pasan a {@code {id}}. */
-    static String operacionDe(HttpServletRequest peticion) {
+    static String operacionDe(String metodo, String uri) {
         StringBuilder ruta = new StringBuilder();
-        for (String segmento : peticion.getRequestURI().split("/")) {
+        for (String segmento : uri.split("/")) {
             if (segmento.isEmpty()) {
                 continue;
             }
             ruta.append('/').append(SEGMENTO_VARIABLE.matcher(segmento).matches() ? "{id}" : segmento);
         }
-        String completa = peticion.getMethod() + " " + ruta;
+        String completa = metodo + " " + ruta;
         if (completa.length() <= LARGO_OPERACION) {
             return completa;
         }

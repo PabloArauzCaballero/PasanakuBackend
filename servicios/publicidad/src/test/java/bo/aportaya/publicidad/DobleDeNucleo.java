@@ -20,6 +20,8 @@ final class DobleDeNucleo implements BilleteraDeCompras {
     volatile boolean pagaYSePierdeLaRespuesta;
     /** Lo que corre mientras nucleo aparta o libera: para meter otra operacion justo en el medio. */
     volatile Runnable enElMedio = () -> {};
+    /** Lo que corre con el saldo ya apartado y antes de que publicidad lo sepa. */
+    volatile Runnable yaApartado = () -> {};
 
     /** A que quedo ligada una evidencia (contrato de E1): publicacion, clave de la persona e importe. */
     record Ligada(UUID publicacionId, String claveDeCompra, String monto) {}
@@ -57,7 +59,9 @@ final class DobleDeNucleo implements BilleteraDeCompras {
         }
         orden.add("retener");
         enElMedio.run();
-        return Respuesta.hecho(retenciones.computeIfAbsent(clave, k -> UUID.randomUUID()), a.expiraEn());
+        UUID retencion = retenciones.computeIfAbsent(clave, k -> UUID.randomUUID());
+        yaApartado.run();
+        return Respuesta.hecho(retencion, a.expiraEn());
     }
 
     @Override

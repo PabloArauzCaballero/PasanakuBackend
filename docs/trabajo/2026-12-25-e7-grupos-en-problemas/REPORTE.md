@@ -38,7 +38,7 @@ $ gates python -> todos con salida 0
 | Amenaza | Control | Prueba |
 |---|---|---|
 | Sacar a alguien que todavía puede defenderse | `exigirFirme` en los tres pasos | `CU66DebidoProcesoTest.sinFirmeza` |
-| Una sola persona lo hace todo | servicio, `UPDATE` con precondición y R-GAR-19 en la base | `personasDistintas`, `laBaseTambien` |
+| Una sola persona lo hace todo | servicio, `UPDATE` con precondición y R-GAR-22 en la base | `personasDistintas`, `laBaseTambien` |
 | Mirar los atrasos o la plata de otros | permisos de backoffice y rastro por persona; sin rastro no se lee | `GruposTrabadosWebTest.nadieMas`, `vistaPreviaSinDuenos` |
 
 ## Dinero (regla 91.6)

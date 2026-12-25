@@ -3,6 +3,7 @@ package bo.aportaya.identidad.socios;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import bo.aportaya.identidad.TelefonosDePrueba;
 import bo.aportaya.identidad.socios.aplicacion.InvitacionesDeSocio;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import java.time.LocalDate;
@@ -170,17 +171,13 @@ class CU145InvitarUsuarioDeSocioTest extends BaseDeInvitacionDeSocio {
         }
     }
 
-    private static String telefonoNuevo() {
-        return bo.aportaya.identidad.TelefonosDePrueba.unico();
-    }
-
     @Test
     @DisplayName(
             "E7 · Dado un correo sin cuenta con telefono y nacimiento · Entonces abre la cuenta en PRE_REGISTRO, le da"
                     + " ANUNCIANTE y manda UN enlace; la misma clave no abre otra; un telefono ajeno es 422 AP-CU145-10")
     void cuentaNueva() {
         String nuevo = correoNuevo();
-        String telefono = telefonoNuevo();
+        String telefono = TelefonosDePrueba.unico();
         UUID clave = UUID.randomUUID();
 
         var primera = invitar(clave, nuevo, telefono, LocalDate.of(1990, 1, 1));

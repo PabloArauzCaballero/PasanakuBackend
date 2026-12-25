@@ -29,6 +29,10 @@ aportaya:
     persistida: true
     # Autoriza la compra, no la identifica: volver a confirmarla con la misma clave devuelve la compra, no un 409.
     campos-que-autorizan: evidenciaMfa
+    # La compra ya es idempotente por su clave (unica en la base) y le pide a nucleo siempre lo mismo: si publicidad muere a
+    # mitad, el reintento la retoma pasado este plazo. Mayor que los tiempos maximos hacia nucleo.
+    operaciones-retomables: POST /publicidad/compras
+    en-proceso: PT1M
   esquema: publicidad
   servicios:
     # CORR-C H5: la compra a un aliado retiene y paga por el contrato de la billetera (regla 98.1.1).

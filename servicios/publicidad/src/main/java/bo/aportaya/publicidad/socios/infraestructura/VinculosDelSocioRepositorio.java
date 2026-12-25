@@ -20,6 +20,18 @@ import org.springframework.stereotype.Component;
 @Component
 public class VinculosDelSocioRepositorio {
 
+    /** Un vinculo ACTIVO de antes de los roles (CU-139 previo a la Ola 2). */
+    public boolean activoSinRol(DSLContext dsl, UUID socioId, UUID usuarioId) {
+        return dsl.fetchOne(
+                        """
+                SELECT 1 FROM publicidad.representante_socio_comercial
+                 WHERE socio_comercial_id = ?::uuid AND usuario_id = ?::uuid AND estado = 'ACTIVO' AND rol IS NULL
+                """,
+                        socioId,
+                        usuarioId)
+                != null;
+    }
+
     /** Vacio si no hay vinculo activo, el socio no existe o el vinculo no tiene rol (anterior al portal). */
     public Optional<AccesoDelSocio> acceso(DSLContext dsl, UUID socioId, UUID usuarioId) {
         return Datos.comoSistema(dsl, () -> Optional.ofNullable(dsl.fetchOne(
