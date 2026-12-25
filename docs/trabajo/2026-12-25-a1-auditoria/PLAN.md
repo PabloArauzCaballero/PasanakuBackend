@@ -58,7 +58,8 @@
 **CA:** Dada cada operación de dinero sobre `dev 6bbe43ddd` + pila aprobada (#993 95a4a1553, #1053 386df0122, #1007 2bbc3f7f8), cuando se ejerce en los tres escenarios, entonces el saldo iguala al libro, nada se cobra dos veces y queda escrito qué ve la persona.
 **DoD:** cada celda del lote de A1 con salida literal en `evidencia/p1-dinero/`; fallos a su dueña y a la orquestadora; conteo final.
 **Estado:** EN CURSO
-- Nota: NO es la pasada final (así lo dijo la orquestadora). Reparto con T2 — A1 toma retirar, pagar a negocio, pagar cuota (propuesto, a confirmar por T2).
+- Nota: NO es la pasada final. **Reparto final con T2 (confirmado 09:15):** T2 toma retirar (con 2.ª confirmación) y pagar a negocio (compra); **A1 toma pagar cuota (hecho) y el umbral acumulado.** El guion del alta de aliado reutilizable para E9 (portal): la orquestadora me lo pidió, pero T2 ya lo tiene armado → a coordinar para no duplicar (regla 70.4.9).
+- **Banco rebasado a #977 (ae0f18540)** por orden de la orquestadora (ya contiene 6bbe43ddd + la pila 2bbc3f7f8; es superconjunto). Reconstruyendo el stack (marketplace integrado). La orquestadora habilitó arrancar sin esperar a E18/E3 (nivel de cuenta en el flujo de kyc; alta de aliado en openapi/publicidad.yaml).
 
 ### H4.S1 — Banco de pruebas
 **CA:** stack local = `dev 6bbe43ddd` + los 3 commits de la pila, 17 servicios UP.
