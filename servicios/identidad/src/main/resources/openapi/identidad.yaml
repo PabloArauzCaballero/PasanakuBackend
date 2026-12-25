@@ -2336,9 +2336,9 @@ components:
       additionalProperties: false
       required: [codigo, situacion]
       properties:
-        codigo: { type: string, pattern: '^ALR-[0-9]{1,4}$', maxLength: 8 }
+        codigo: { type: string, pattern: '^ALR-[0-9]{1,4}$', maxLength: 8, description: 'ALR-00 dice que hay alarmas reservadas de Cumplimiento, sin cual ni cuantas. RESUELTA con ALR-00 se manda solo cuando no queda NINGUNA reservada sin resolver: lo asegura quien llama, aca no se puede saber.' }
         situacion: { type: string, enum: [DISPARADA, SIGUE, RESUELTA] }
-        prueba: { type: boolean, default: false, description: La pidio alguien para ver si el correo llega. El correo dice que es una prueba. }
+        prueba: { type: boolean, default: false, description: 'La pidio alguien para ver si el correo llega. El correo dice que es una prueba, tambien con ALR-00. Junto con una reservada de verdad, vale la de verdad.' }
     SalidaAvisoDeAlarmas:
       type: object
       additionalProperties: false

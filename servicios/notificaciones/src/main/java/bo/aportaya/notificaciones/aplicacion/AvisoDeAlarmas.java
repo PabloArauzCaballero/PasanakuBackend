@@ -125,7 +125,12 @@ public class AvisoDeAlarmas {
     }
 
     /** Fuera de Cumplimiento no se dice cual es ni cuantas hay. */
-    static String sinRevelar(List<Alarma> reservadas) {
+    static String sinRevelar(List<Alarma> todas) {
+        // Una prueba junto con una de verdad no la tapa ni la cambia.
+        var reservadas = todas.stream().filter(a -> !a.prueba()).toList();
+        if (reservadas.isEmpty()) {
+            return "Es una prueba del aviso reservado de Cumplimiento: no pasó nada.";
+        }
         boolean resueltas = reservadas.stream().allMatch(a -> "RESUELTA".equals(a.situacion()));
         return resueltas
                 ? "Ya no hay alarmas reservadas de Cumplimiento sin atender."
