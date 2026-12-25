@@ -9,6 +9,7 @@ import { CodigoCopiable } from '@aportaya/ui/codigo-copiable/codigo-copiable'
 import { Esqueleto } from '@aportaya/ui/esqueleto/esqueleto'
 import { EstadoDeError } from '@aportaya/ui/estado-de-error/estado-de-error'
 import { Fecha } from '@aportaya/ui/fecha/fecha'
+import { Icono } from '@aportaya/ui/icono/icono'
 import { Tarjeta } from '@aportaya/ui/tarjeta/tarjeta'
 import { Sesion } from '../../../nucleo/sesion'
 import { Vencimiento } from '../bandeja/vencimiento'
@@ -32,7 +33,7 @@ const MINUTO = 60_000
 @Component({
   selector: 'ap-pantalla-de-ticket',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Alerta, AvisoDeSuspension, Boton, CabeceraDePagina, ChipEstado, CodigoCopiable, DialogoDeActo, Esqueleto, EstadoDeError, Fecha, HiloDelTicket, PanelInterno, Redactor, RouterLink, Tarjeta, Vencimiento],
+  imports: [Alerta, AvisoDeSuspension, Boton, CabeceraDePagina, ChipEstado, CodigoCopiable, DialogoDeActo, Esqueleto, EstadoDeError, Fecha, HiloDelTicket, Icono, PanelInterno, Redactor, RouterLink, Tarjeta, Vencimiento],
   providers: [AvisosDeSoporte],
   templateUrl: './pantalla-de-ticket.html',
   styleUrl: './pantalla-de-ticket.css',

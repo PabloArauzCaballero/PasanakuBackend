@@ -12,13 +12,13 @@
     @for (s of selectores(); track s.nombre) {
       <ap-lista-de-opciones [compacta]="true" [etiqueta]="s.etiqueta" [opciones]="s.opciones" [valor]="s.valor" [textoVacio]="s.textoTodos ?? 'Todos'" [tooltip]="s.ayuda" (valorChange)="cambiar(s.nombre, $event)" />
     }
-    @if (conFiltros()) { <ap-boton variante="fantasma" tamano="sm" (pulsado)="limpiar()">Limpiar filtros</ap-boton> }
+    @if (conFiltros()) { <ap-boton variante="fantasma" tamano="sm" icono="limpiar" (pulsado)="limpiar()">Limpiar filtros</ap-boton> }
   </div>
 
   <div class="novedades" role="status">
     @if (hayNovedades()) {
       <span>{{ t.hayNovedades }}</span>
-      <ap-boton tamano="sm" (pulsado)="actualizar()">{{ t.actualizar }}</ap-boton>
+      <ap-boton tamano="sm" icono="recarga" (pulsado)="actualizar()">{{ t.actualizar }}</ap-boton>
     }
   </div>
 
