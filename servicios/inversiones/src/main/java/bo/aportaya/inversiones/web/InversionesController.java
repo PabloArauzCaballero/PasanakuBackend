@@ -7,6 +7,7 @@ import bo.aportaya.inversiones.aplicacion.CU123Posiciones;
 import bo.aportaya.inversiones.aplicacion.CU124SolicitarRescate;
 import bo.aportaya.inversiones.aplicacion.CU125LiquidarRescate;
 import bo.aportaya.inversiones.web.generado.InversionesApi;
+import bo.aportaya.inversiones.web.generado.modelo.Corrida;
 import bo.aportaya.inversiones.web.generado.modelo.EntradaDevengo;
 import bo.aportaya.inversiones.web.generado.modelo.EntradaOrden;
 import bo.aportaya.inversiones.web.generado.modelo.EntradaReintento;
@@ -20,10 +21,8 @@ import bo.aportaya.inversiones.web.generado.modelo.ListaDeProductos;
 import bo.aportaya.inversiones.web.generado.modelo.ProductoInversion;
 import bo.aportaya.inversiones.web.generado.modelo.ReporteFiscal;
 import bo.aportaya.inversiones.web.generado.modelo.SalidaComision;
-import bo.aportaya.inversiones.web.generado.modelo.SalidaDevengo;
 import bo.aportaya.inversiones.web.generado.modelo.SalidaOrden;
 import bo.aportaya.inversiones.web.generado.modelo.SalidaPosicion;
-import bo.aportaya.inversiones.web.generado.modelo.SalidaReintento;
 import bo.aportaya.inversiones.web.generado.modelo.SalidaRescate;
 import bo.aportaya.inversiones.web.generado.modelo.SalidaSimulacion;
 import bo.aportaya.inversiones.web.generado.modelo.SalidaSincronizacion;
@@ -170,9 +169,9 @@ public class InversionesController implements InversionesApi {
 
     @Override
     @Permiso("INVERSIONES_PROCESAR")
-    public ResponseEntity<SalidaDevengo> correrDevengoDeDpf(UUID idempotencyKey, EntradaDevengo cuerpo) {
+    public ResponseEntity<Corrida> correrDevengoDeDpf(UUID idempotencyKey, EntradaDevengo cuerpo) {
         Traza.marcarCasoDeUso("CU-123", cuerpo.getFecha().toString());
-        return ResponseEntity.ok(operaciones.devengo(idempotencyKey, cuerpo.getFecha(), sesion.actual()));
+        return ResponseEntity.accepted().body(operaciones.devengo(idempotencyKey, cuerpo.getFecha(), sesion.actual()));
     }
 
     @Override
@@ -216,10 +215,17 @@ public class InversionesController implements InversionesApi {
     // ------------------------------------------------------------------ CU-122 / 126 / 127 / 129 --
     @Override
     @Permiso("INVERSIONES_PROCESAR")
-    public ResponseEntity<SalidaReintento> reintentarInstruccionesAlLibro(
-            UUID idempotencyKey, EntradaReintento cuerpo) {
+    public ResponseEntity<Corrida> reintentarInstruccionesAlLibro(UUID idempotencyKey, EntradaReintento cuerpo) {
         Traza.marcarCasoDeUso("CU-122", "reintento");
-        return ResponseEntity.ok(operaciones.reintento(idempotencyKey, cuerpo.getLimite(), sesion.actual()));
+        return ResponseEntity.accepted()
+                .body(operaciones.reintento(idempotencyKey, cuerpo.getLimite(), sesion.actual()));
+    }
+
+    @Override
+    @Permiso("INVERSIONES_APROBAR")
+    public ResponseEntity<Corrida> aprobarCorridaDeInversiones(UUID idempotencyKey, UUID corridaId) {
+        Traza.marcarCasoDeUso("CU-123", corridaId.toString());
+        return ResponseEntity.ok(operaciones.aprobar(corridaId, sesion.actual()));
     }
 
     @Override

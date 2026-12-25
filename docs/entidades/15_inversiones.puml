@@ -359,11 +359,15 @@ entity "corrida_trabajo" as corrida {
   clave_idempotencia : VARCHAR(80) <<UQ+operacion>>
   hash_solicitud : CHAR(64)
   origen : VARCHAR(10) <<CK: API | PROGRAMADO>>
-  estado : VARCHAR(10) <<CK: EN_CURSO | OK | PARCIAL | FALLIDA, IDX>>
+  estado : VARCHAR(10) <<CK: PEDIDA | EN_CURSO | OK | PARCIAL | FALLIDA, IDX>>
   resultado : VARCHAR(400) <<NULL>>
   error : VARCHAR(120) <<NULL>>
   iniciada_en : TIMESTAMPTZ
   terminada_en : TIMESTAMPTZ <<NULL>>
+  parametro : VARCHAR(20) <<NULL>>
+  # pedida_por : UUID <<FK, NULL>>
+  # aprobada_por : UUID <<FK, NULL>>
+  aprobada_en : TIMESTAMPTZ <<NULL>>
 }
 
 prodinv ||--|{ vercond : "publica"

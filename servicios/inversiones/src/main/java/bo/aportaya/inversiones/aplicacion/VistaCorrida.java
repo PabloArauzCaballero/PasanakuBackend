@@ -15,7 +15,9 @@ public record VistaCorrida(
         Map<String, String> resultado,
         String error,
         OffsetDateTime iniciadaEn,
-        OffsetDateTime terminadaEn) {
+        OffsetDateTime terminadaEn,
+        String parametro,
+        UUID pedidaPor) {
 
     static VistaCorrida de(Corrida c) {
         return new VistaCorrida(
@@ -27,6 +29,8 @@ public record VistaCorrida(
                 OperacionesProgramables.leerResultado(c.resultado()),
                 c.error(),
                 c.iniciadaEn(),
-                c.terminadaEn());
+                c.terminadaEn(),
+                c.parametro(),
+                c.pedidaPor());
     }
 }

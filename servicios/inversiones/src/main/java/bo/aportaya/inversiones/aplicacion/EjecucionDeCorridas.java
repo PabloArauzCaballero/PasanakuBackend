@@ -93,6 +93,12 @@ final class EjecucionDeCorridas {
                 // sigue abajo
             }
         }
+        return correr(operacion, clave, origen, ctx, trabajo);
+    }
+
+    /** Corre algo ya reservado —por la clave o por la aprobacion de otra persona— y deja escrito como termino. */
+    Map<String, String> correr(
+            String operacion, String clave, String origen, ContextoSesion ctx, Supplier<Map<String, String>> trabajo) {
         Map<String, String> resultado;
         try {
             resultado = trabajo.get();
@@ -131,7 +137,7 @@ final class EjecucionDeCorridas {
         return reloj.ahora().atOffset(ZoneOffset.UTC);
     }
 
-    private static String hash(String texto) {
+    static String hash(String texto) {
         try {
             return HexFormat.of()
                     .formatHex(MessageDigest.getInstance("SHA-256").digest(texto.getBytes(StandardCharsets.UTF_8)));

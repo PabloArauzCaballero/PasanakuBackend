@@ -154,15 +154,18 @@ public class OperacionesProgramables {
     }
 
     public Map<String, String> devengar(LocalDate fecha, String clave, String origen, ContextoSesion ctx) {
-        return ejecucion.ejecutar(DEVENGAR, 123, 3, clave, fecha.toString(), origen, ctx, () -> {
-            var r = devengo.devengar(fecha, ctx);
-            Map<String, String> m = new LinkedHashMap<>();
-            m.put("fecha", r.fecha().toString());
-            m.put("devengadas", String.valueOf(r.devengadas()));
-            m.put("yaDevengadas", String.valueOf(r.yaDevengadas()));
-            m.put("total", r.total().toPlainString());
-            return m;
-        });
+        return ejecucion.ejecutar(
+                DEVENGAR, 123, 3, clave, fecha.toString(), origen, ctx, () -> trabajoDeDevengar(fecha, ctx));
+    }
+
+    private Map<String, String> trabajoDeDevengar(LocalDate fecha, ContextoSesion ctx) {
+        var r = devengo.devengar(fecha, ctx);
+        Map<String, String> m = new LinkedHashMap<>();
+        m.put("fecha", r.fecha().toString());
+        m.put("devengadas", String.valueOf(r.devengadas()));
+        m.put("yaDevengadas", String.valueOf(r.yaDevengadas()));
+        m.put("total", r.total().toPlainString());
+        return m;
     }
 
     /**
@@ -172,16 +175,37 @@ public class OperacionesProgramables {
     public Map<String, String> reintentarInstrucciones(
             int limite, boolean forzar, String clave, String origen, ContextoSesion ctx) {
         int tope = limite > 0 ? limite : porVuelta;
-        return ejecucion.ejecutar(REINTENTO, 122, 3, clave, limite + "|" + forzar, origen, ctx, () -> {
-            var b = aplicador.reintentarPendientes(tope, Math.max(lectura, tope), politica, forzar, plazoMaximo, ctx);
-            Map<String, String> m = new LinkedHashMap<>();
-            m.put("aplicadas", String.valueOf(b.aplicadas()));
-            m.put("rechazadas", String.valueOf(b.rechazadas()));
-            m.put("siguenPendientes", String.valueOf(b.siguenPendientes()));
-            m.put("esperando", String.valueOf(b.esperando()));
-            m.put("atascadas", String.valueOf(b.atascadas()));
-            m.put("cortada", String.valueOf(b.cortado()));
-            return m;
+        return ejecucion.ejecutar(
+                REINTENTO,
+                122,
+                3,
+                clave,
+                limite + "|" + forzar,
+                origen,
+                ctx,
+                () -> trabajoDeReintentar(tope, forzar, ctx));
+    }
+
+    private Map<String, String> trabajoDeReintentar(int tope, boolean forzar, ContextoSesion ctx) {
+        var b = aplicador.reintentarPendientes(tope, Math.max(lectura, tope), politica, forzar, plazoMaximo, ctx);
+        Map<String, String> m = new LinkedHashMap<>();
+        m.put("aplicadas", String.valueOf(b.aplicadas()));
+        m.put("rechazadas", String.valueOf(b.rechazadas()));
+        m.put("siguenPendientes", String.valueOf(b.siguenPendientes()));
+        m.put("esperando", String.valueOf(b.esperando()));
+        m.put("atascadas", String.valueOf(b.atascadas()));
+        m.put("cortada", String.valueOf(b.cortado()));
+        return m;
+    }
+
+    /** Lo que pidio una persona y aprobo otra ({@link CorridasDeDosPersonas}); a mano siempre fuerza el reintento. */
+    Map<String, String> correrAprobada(String operacion, String parametro, String clave, ContextoSesion ctx) {
+        return ejecucion.correr(operacion, clave, API, ctx, () -> {
+            if (DEVENGAR.equals(operacion)) {
+                return trabajoDeDevengar(LocalDate.parse(parametro), ctx);
+            }
+            int limite = Integer.parseInt(parametro);
+            return trabajoDeReintentar(limite > 0 ? limite : porVuelta, true, ctx);
         });
     }
 

@@ -39,6 +39,16 @@ ALTER TABLE inversiones.consentimiento_inversion
   ADD CONSTRAINT fk_consentimiento_inversion_version_condiciones_id
   FOREIGN KEY (version_condiciones_id) REFERENCES inversiones.version_condiciones (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+ALTER TABLE inversiones.corrida_trabajo DROP CONSTRAINT IF EXISTS fk_corrida_trabajo_aprobada_por;
+ALTER TABLE inversiones.corrida_trabajo
+  ADD CONSTRAINT fk_corrida_trabajo_aprobada_por
+  FOREIGN KEY (aprobada_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE inversiones.corrida_trabajo DROP CONSTRAINT IF EXISTS fk_corrida_trabajo_pedida_por;
+ALTER TABLE inversiones.corrida_trabajo
+  ADD CONSTRAINT fk_corrida_trabajo_pedida_por
+  FOREIGN KEY (pedida_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
+
 ALTER TABLE inversiones.devengo_dpf DROP CONSTRAINT IF EXISTS fk_devengo_dpf_posicion_inversion_id;
 ALTER TABLE inversiones.devengo_dpf
   ADD CONSTRAINT fk_devengo_dpf_posicion_inversion_id

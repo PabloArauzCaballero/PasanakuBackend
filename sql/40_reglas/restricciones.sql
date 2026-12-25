@@ -6416,9 +6416,55 @@ ALTER TABLE corrida_trabajo DROP CONSTRAINT IF EXISTS ck_corrida_trabajo_fin;
 ALTER TABLE corrida_trabajo DROP CONSTRAINT IF EXISTS ck_corrida_trabajo_error;
 ALTER TABLE corrida_trabajo
   ADD CONSTRAINT ck_corrida_trabajo_fin CHECK (
-        (estado = 'EN_CURSO') = (terminada_en IS NULL)),
+        (estado IN ('PEDIDA', 'EN_CURSO')) = (terminada_en IS NULL)),
   ADD CONSTRAINT ck_corrida_trabajo_error CHECK (
         estado <> 'FALLIDA' OR error IS NOT NULL);
+
+-- R-INV-20 · dos personas: devengar y reintentar instrucciones mueven plata de las personas. Si lo pide una persona (API)
+-- y no el reloj, la corrida nace PEDIDA y otra la aprueba. Lo que solo se le prohibe a un servicio va en el WHEN: la
+-- funcion corre como su dueno y adentro no se ve quien escribe.
+CREATE OR REPLACE FUNCTION fn_inv_segunda_persona_de_corrida() RETURNS trigger AS $$
+BEGIN
+  IF TG_NARGS > 0 THEN RAISE EXCEPTION 'R-INV-20: %', TG_ARGV[0]; END IF;
+  IF NEW.pedida_por IS DISTINCT FROM OLD.pedida_por AND NEW.pedida_por IS NOT NULL THEN
+    RAISE EXCEPTION 'R-INV-20: quien pidió la corrida no se cambia';
+  END IF;
+  IF OLD.estado = 'PEDIDA' THEN
+    IF (NEW.operacion, NEW.origen, NEW.parametro, NEW.hash_solicitud)
+         IS DISTINCT FROM (OLD.operacion, OLD.origen, OLD.parametro, OLD.hash_solicitud) THEN
+      RAISE EXCEPTION 'R-INV-20: lo que se pidió no se cambia al aprobarlo';
+    END IF;
+    IF NEW.estado <> 'PEDIDA'
+       AND (OLD.pedida_por IS NULL OR NEW.aprobada_por IS NULL OR NEW.aprobada_por = OLD.pedida_por) THEN
+      RAISE EXCEPTION 'R-INV-20: la corrida la aprueba otra persona que quien la pidió';
+    END IF;
+  ELSIF NEW.aprobada_por IS DISTINCT FROM OLD.aprobada_por AND NEW.aprobada_por IS NOT NULL THEN
+    RAISE EXCEPTION 'R-INV-20: quién aprobó la corrida se escribe al aprobarla, y no se cambia';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_corrida_trabajo_segunda_persona ON corrida_trabajo;
+CREATE TRIGGER tg_corrida_trabajo_segunda_persona
+  BEFORE UPDATE ON corrida_trabajo
+  FOR EACH ROW EXECUTE FUNCTION fn_inv_segunda_persona_de_corrida();
+
+DROP TRIGGER IF EXISTS tg_corrida_trabajo_nace_pedida ON corrida_trabajo;
+CREATE TRIGGER tg_corrida_trabajo_nace_pedida
+  BEFORE INSERT ON corrida_trabajo
+  FOR EACH ROW WHEN (current_user LIKE 'svc\_%' AND NEW.origen = 'API'
+        AND NEW.operacion IN ('DEVENGAR', 'REINTENTAR_INSTRUCCIONES')
+        AND (NEW.estado <> 'PEDIDA' OR NEW.pedida_por IS NULL))
+  EXECUTE FUNCTION fn_inv_segunda_persona_de_corrida('lo que pide una persona nace pedido y con quien lo pidió');
+
+DROP TRIGGER IF EXISTS tg_corrida_trabajo_personas_no_se_borran ON corrida_trabajo;
+CREATE TRIGGER tg_corrida_trabajo_personas_no_se_borran
+  BEFORE UPDATE ON corrida_trabajo
+  FOR EACH ROW WHEN (current_user LIKE 'svc\_%' AND (
+        (OLD.pedida_por IS NOT NULL AND NEW.pedida_por IS NULL)
+     OR (OLD.aprobada_por IS NOT NULL AND NEW.aprobada_por IS NULL)
+     OR (OLD.origen <> 'API' AND NEW.origen = 'API')))
+  EXECUTE FUNCTION fn_inv_segunda_persona_de_corrida('quién pidió y quién aprobó no se borran, y el origen no se cambia');
 
 
 -- ---------------------------------------------------------------------

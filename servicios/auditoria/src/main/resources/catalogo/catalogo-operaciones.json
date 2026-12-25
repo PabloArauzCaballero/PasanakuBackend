@@ -48890,8 +48890,8 @@
     "operationId": "correrDevengoDeDpf",
     "modulo": "inversiones",
     "cu": null,
-    "proposito": "Devengo diario de los DPF abiertos (idempotente por posicion y fecha)",
-    "explicacionNegocio": "Devengo diario de los DPF abiertos (idempotente por posicion y fecha)",
+    "proposito": "Pide el devengo diario de los DPF abiertos (idempotente por posicion y fecha)",
+    "explicacionNegocio": "Pide el devengo diario de los DPF abiertos (idempotente por posicion y fecha)",
     "explicacionSistema": "Servicio `inversiones`; contrato `servicios/inversiones/src/main/resources/openapi/inversiones.yaml`, operación `correrDevengoDeDpf`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -48928,56 +48928,16 @@
         }
       ]
     },
-    "dtoSalida": {
-      "nombre": "SalidaDevengo",
-      "campos": [
-        {
-          "nombre": "fecha",
-          "tipo": "string (date)",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo fecha de la operación"
-        },
-        {
-          "nombre": "devengadas",
-          "tipo": "integer",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo devengadas de la operación"
-        },
-        {
-          "nombre": "yaDevengadas",
-          "tipo": "integer",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo yaDevengadas de la operación"
-        },
-        {
-          "nombre": "total",
-          "tipo": "Dinero",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo total de la operación"
-        }
-      ]
-    },
+    "dtoSalida": null,
     "payloadEjemplo": {
       "fecha": "2026-10-20"
     },
-    "payloadRespuesta": {
-      "fecha": "2026-10-20",
-      "devengadas": 1,
-      "yaDevengadas": 1,
-      "total": {
-        "monto": {},
-        "moneda": {}
-      }
-    },
+    "payloadRespuesta": null,
     "decisiones": [
       {
         "codigo": "EXITO",
-        "http": 200,
-        "condicion": "Resultado de la corrida",
+        "http": 202,
+        "condicion": "La corrida queda PEDIDA hasta que otra persona la apruebe (R-INV-20)",
         "siguiente": "Respuesta de la operación"
       },
       {
@@ -49871,8 +49831,8 @@
     "operationId": "reintentarInstruccionesAlLibro",
     "modulo": "Operaciones",
     "cu": null,
-    "proposito": "Reintenta ahora las instrucciones pendientes al libro, sin esperas ni tope de intentos",
-    "explicacionNegocio": "Lo que el reloj hace cada minuto con espera exponencial y un maximo de intentos, hecho a mano por una persona de plataforma. La clave de idempotencia se reserva: repetirla con el mismo contenido devuelve el resultado guardado.",
+    "proposito": "Pide reintentar ya las instrucciones pendientes al libro, sin esperas ni tope de intentos",
+    "explicacionNegocio": "Lo que el reloj hace cada minuto con espera exponencial y un maximo de intentos, hecho a mano: una persona lo pide y otra lo aprueba. Repetir la clave con el mismo contenido devuelve la misma corrida.",
     "explicacionSistema": "Servicio `inversiones`; contrato `servicios/inversiones/src/main/resources/openapi/inversiones.yaml`, operación `reintentarInstruccionesAlLibro`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -49909,69 +49869,16 @@
         }
       ]
     },
-    "dtoSalida": {
-      "nombre": "SalidaReintento",
-      "campos": [
-        {
-          "nombre": "aplicadas",
-          "tipo": "integer",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo aplicadas de la operación"
-        },
-        {
-          "nombre": "rechazadas",
-          "tipo": "integer",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo rechazadas de la operación"
-        },
-        {
-          "nombre": "siguenPendientes",
-          "tipo": "integer",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo siguenPendientes de la operación"
-        },
-        {
-          "nombre": "esperando",
-          "tipo": "integer",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo esperando de la operación"
-        },
-        {
-          "nombre": "atascadas",
-          "tipo": "integer",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "Campo atascadas de la operación"
-        },
-        {
-          "nombre": "cortada",
-          "tipo": "boolean",
-          "requerido": true,
-          "validacion": "@NotNull / Requerido",
-          "descripcion": "El barrido paso su plazo maximo y el resto queda para la proxima vuelta."
-        }
-      ]
-    },
+    "dtoSalida": null,
     "payloadEjemplo": {
       "limite": 1
     },
-    "payloadRespuesta": {
-      "aplicadas": 1,
-      "rechazadas": 1,
-      "siguenPendientes": 1,
-      "esperando": 1,
-      "atascadas": 1,
-      "cortada": true
-    },
+    "payloadRespuesta": null,
     "decisiones": [
       {
         "codigo": "EXITO",
-        "http": 200,
-        "condicion": "Lo que dejo el barrido",
+        "http": 202,
+        "condicion": "La corrida queda PEDIDA hasta que otra persona la apruebe (R-INV-20)",
         "siguiente": "Respuesta de la operación"
       },
       {
@@ -50073,6 +49980,187 @@
         "codigo": "HTTP_401",
         "http": 401,
         "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "inversiones-reserva-custodia",
+      "nombre": "Invertir el saldo libre con un aliado, devengar y rescatar",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "inversiones-aprobarCorridaDeInversiones",
+    "servicio": "inversiones",
+    "metodo": "POST",
+    "ruta": "/inversiones/corridas/{corridaId}/aprobacion",
+    "operationId": "aprobarCorridaDeInversiones",
+    "modulo": "Operaciones",
+    "cu": null,
+    "proposito": "Aprueba y corre lo que pidio otra persona",
+    "explicacionNegocio": "Exige INVERSIONES_APROBAR. Quien la pidio recibe AP-CU123-05; una que no existe o que corrio el reloj, AP-CU123-06. Aprobar una ya terminada devuelve lo que dejo; una fallida se vuelve a correr.",
+    "explicacionSistema": "Servicio `inversiones`; contrato `servicios/inversiones/src/main/resources/openapi/inversiones.yaml`, operación `aprobarCorridaDeInversiones`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "inversiones",
+        "tabla": "producto_inversion",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `producto_inversion` al invocar `aprobarCorridaDeInversiones`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "inversiones",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_aprobarCorridaDeInversiones",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "corridaId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro corridaId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "Corrida",
+      "campos": [
+        {
+          "nombre": "corridaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo corridaId de la operación"
+        },
+        {
+          "nombre": "operacion",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: SINCRONIZAR_CATALOGO, SINCRONIZAR_VALORES, DEVENGAR, REINTENTAR_INSTRUCCIONES",
+          "descripcion": "Campo operacion de la operación"
+        },
+        {
+          "nombre": "clave",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo clave de la operación"
+        },
+        {
+          "nombre": "origen",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: API, PROGRAMADO",
+          "descripcion": "Campo origen de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: PEDIDA, EN_CURSO, OK, PARCIAL",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "parametro",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "La fecha del devengo o cuantas instrucciones; solo si la pidio una persona."
+        },
+        {
+          "nombre": "pedidaPor",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Solo si la pidio una persona."
+        },
+        {
+          "nombre": "resultado",
+          "tipo": "object",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo resultado de la operación"
+        },
+        {
+          "nombre": "error",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo error de la operación"
+        },
+        {
+          "nombre": "iniciadaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo iniciadaEn de la operación"
+        },
+        {
+          "nombre": "terminadaEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Campo terminadaEn de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "null": "1",
+      "corridaId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "corridaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "operacion": "SINCRONIZAR_CATALOGO",
+      "clave": "Ejemplo de texto",
+      "origen": "API",
+      "estado": "PEDIDA",
+      "parametro": "Ejemplo de texto",
+      "pedidaPor": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "resultado": {},
+      "error": "Ejemplo de texto",
+      "iniciadaEn": "2026-10-20T14:30:00Z",
+      "terminadaEn": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "La corrida con su resultado",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],

@@ -3,6 +3,7 @@ package bo.aportaya.inversiones;
 import bo.aportaya.inversiones.aplicacion.CU127ComisionPorResultado;
 import bo.aportaya.inversiones.aplicacion.CU128ReporteFiscal;
 import bo.aportaya.inversiones.aplicacion.CU129SimularCaja;
+import bo.aportaya.inversiones.aplicacion.CorridasDeDosPersonas;
 import bo.aportaya.inversiones.aplicacion.OperacionesProgramables;
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.math.BigDecimal;
@@ -27,6 +28,7 @@ public abstract class BaseDeAnalisis extends BaseDeLiquidacion {
     protected CU128ReporteFiscal cu128;
     protected CU129SimularCaja cu129;
     protected OperacionesProgramables operaciones;
+    protected CorridasDeDosPersonas aMano;
     protected SimpleMeterRegistry metricas;
 
     @BeforeEach
@@ -59,6 +61,7 @@ public abstract class BaseDeAnalisis extends BaseDeLiquidacion {
                 Duration.ofMinutes(10),
                 POR_VUELTA,
                 LECTURA);
+        aMano = new CorridasDeDosPersonas(datos, tx, corridas, operaciones, RELOJ, Duration.ofMinutes(10));
     }
 
     /** Una clave de idempotencia nueva, como la que manda un cliente. */

@@ -36,7 +36,10 @@ public class CorridaRepositorio {
             String resultado,
             String error,
             OffsetDateTime iniciadaEn,
-            OffsetDateTime terminadaEn) {}
+            OffsetDateTime terminadaEn,
+            String parametro,
+            UUID pedidaPor,
+            UUID aprobadaPor) {}
 
     /** Que paso al reservar: quien llama decide segun esto. */
     public enum Reserva {
@@ -88,6 +91,59 @@ public class CorridaRepositorio {
                         ? retomar(dsl, previa, origen, ahora)
                         : Reserva.EN_PROCESO;
         };
+    }
+
+    /** Una persona pide correr un trabajo a mano: queda PEDIDA. Si la clave ya se uso, no escribe nada. */
+    public void guardarPedida(
+            DSLContext dsl,
+            String operacion,
+            String clave,
+            String hash,
+            String parametro,
+            UUID quien,
+            OffsetDateTime ahora) {
+        dsl.insertInto(t("corrida_trabajo"))
+                .set(f("id", UUID.class), UUID.randomUUID())
+                .set(f("operacion", String.class), operacion)
+                .set(f("clave_idempotencia", String.class), clave)
+                .set(f("hash_solicitud", String.class), hash)
+                .set(f("origen", String.class), "API")
+                .set(f("estado", String.class), "PEDIDA")
+                .set(f("iniciada_en", OffsetDateTime.class), ahora)
+                .set(f("parametro", String.class), parametro)
+                .set(f("pedida_por", UUID.class), quien)
+                .onConflictDoNothing()
+                .execute();
+    }
+
+    /** La corrida, tomada hasta el fin de la transaccion: dos aprobaciones a la vez se ven una a la otra. */
+    public Optional<Corrida> bloquear(DSLContext dsl, UUID id) {
+        return dsl.selectFrom(t("corrida_trabajo"))
+                .where(f("id", UUID.class).eq(id))
+                .forUpdate()
+                .fetchOptional(this::corrida);
+    }
+
+    public void aprobar(DSLContext dsl, UUID id, UUID quien, OffsetDateTime ahora) {
+        dsl.update(t("corrida_trabajo"))
+                .set(f("estado", String.class), "EN_CURSO")
+                .set(f("iniciada_en", OffsetDateTime.class), ahora)
+                .set(f("aprobada_por", UUID.class), quien)
+                .set(f("aprobada_en", OffsetDateTime.class), ahora)
+                .where(f("id", UUID.class).eq(id))
+                .and(f("estado", String.class).eq("PEDIDA"))
+                .execute();
+    }
+
+    /** Vuelve a poner en curso una que fallo o se cayo, sin tocar quien la pidio ni quien la aprobo. */
+    public void retomar(DSLContext dsl, UUID id, OffsetDateTime ahora) {
+        dsl.update(t("corrida_trabajo"))
+                .set(f("estado", String.class), "EN_CURSO")
+                .set(f("iniciada_en", OffsetDateTime.class), ahora)
+                .set(f("terminada_en", OffsetDateTime.class), (OffsetDateTime) null)
+                .set(f("error", String.class), (String) null)
+                .where(f("id", UUID.class).eq(id))
+                .execute();
     }
 
     private Reserva retomar(DSLContext dsl, Corrida previa, String origen, OffsetDateTime ahora) {
@@ -150,6 +206,9 @@ public class CorridaRepositorio {
                 r.get("resultado", String.class),
                 r.get("error", String.class),
                 r.get("iniciada_en", OffsetDateTime.class),
-                r.get("terminada_en", OffsetDateTime.class));
+                r.get("terminada_en", OffsetDateTime.class),
+                r.get("parametro", String.class),
+                r.get("pedida_por", UUID.class),
+                r.get("aprobada_por", UUID.class));
     }
 }

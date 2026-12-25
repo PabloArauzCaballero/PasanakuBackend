@@ -1,15 +1,12 @@
 package bo.aportaya.inversiones.web;
 
-import static bo.aportaya.inversiones.web.MapeoDeInversiones.bob;
-
+import bo.aportaya.inversiones.aplicacion.CorridasDeDosPersonas;
 import bo.aportaya.inversiones.aplicacion.OperacionesProgramables;
+import bo.aportaya.inversiones.aplicacion.VistaCorrida;
 import bo.aportaya.inversiones.web.generado.modelo.Corrida;
 import bo.aportaya.inversiones.web.generado.modelo.ListaDeCorridas;
-import bo.aportaya.inversiones.web.generado.modelo.SalidaDevengo;
-import bo.aportaya.inversiones.web.generado.modelo.SalidaReintento;
 import bo.aportaya.inversiones.web.generado.modelo.SalidaSincronizacion;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
-import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.Map;
@@ -25,9 +22,11 @@ import org.springframework.stereotype.Component;
 class OperacionesDeLaInversion {
 
     private final OperacionesProgramables operaciones;
+    private final CorridasDeDosPersonas aMano;
 
-    OperacionesDeLaInversion(OperacionesProgramables operaciones) {
+    OperacionesDeLaInversion(OperacionesProgramables operaciones, CorridasDeDosPersonas aMano) {
         this.operaciones = operaciones;
+        this.aMano = aMano;
     }
 
     SalidaSincronizacion catalogo(UUID clave, ContextoSesion ctx) {
@@ -38,46 +37,41 @@ class OperacionesDeLaInversion {
         return sincronizacion(operaciones.sincronizarValores(clave.toString(), OperacionesProgramables.API, ctx));
     }
 
-    SalidaDevengo devengo(UUID clave, LocalDate fecha, ContextoSesion ctx) {
-        Map<String, String> r = operaciones.devengar(fecha, clave.toString(), OperacionesProgramables.API, ctx);
-        var s = new SalidaDevengo();
-        s.setFecha(LocalDate.parse(r.get("fecha")));
-        s.setDevengadas(Integer.parseInt(r.get("devengadas")));
-        s.setYaDevengadas(Integer.parseInt(r.get("yaDevengadas")));
-        s.setTotal(bob(new BigDecimal(r.get("total"))));
-        return s;
+    Corrida devengo(UUID clave, LocalDate fecha, ContextoSesion ctx) {
+        return corrida(aMano.pedirDevengo(fecha, clave.toString(), ctx));
     }
 
-    SalidaReintento reintento(UUID clave, Integer limite, ContextoSesion ctx) {
+    Corrida reintento(UUID clave, Integer limite, ContextoSesion ctx) {
         int tope = limite == null ? 0 : limite; // cero = el de una vuelta del reloj
-        Map<String, String> r =
-                operaciones.reintentarInstrucciones(tope, true, clave.toString(), OperacionesProgramables.API, ctx);
-        var s = new SalidaReintento();
-        s.setAplicadas(Integer.parseInt(r.get("aplicadas")));
-        s.setRechazadas(Integer.parseInt(r.get("rechazadas")));
-        s.setSiguenPendientes(Integer.parseInt(r.get("siguenPendientes")));
-        s.setEsperando(Integer.parseInt(r.get("esperando")));
-        s.setAtascadas(Integer.parseInt(r.get("atascadas")));
-        s.setCortada(Boolean.parseBoolean(r.get("cortada")));
-        return s;
+        return corrida(aMano.pedirReintento(tope, clave.toString(), ctx));
+    }
+
+    Corrida aprobar(UUID corridaId, ContextoSesion ctx) {
+        return corrida(aMano.aprobar(corridaId, ctx));
     }
 
     ListaDeCorridas corridas(String operacion, Integer limite, ContextoSesion ctx) {
         var lista = new ListaDeCorridas();
-        operaciones.corridas(operacion, limite == null ? 50 : limite, ctx).forEach(c -> {
-            var s = new Corrida();
-            s.setCorridaId(c.id());
-            s.setOperacion(Corrida.OperacionEnum.fromValue(c.operacion()));
-            s.setClave(c.clave());
-            s.setOrigen(Corrida.OrigenEnum.fromValue(c.origen()));
-            s.setEstado(Corrida.EstadoEnum.fromValue(c.estado()));
-            s.setResultado(c.resultado());
-            s.setError(c.error());
-            s.setIniciadaEn(c.iniciadaEn());
-            s.setTerminadaEn(c.terminadaEn() == null ? null : c.terminadaEn().withOffsetSameInstant(ZoneOffset.UTC));
-            lista.addCorridasItem(s);
-        });
+        operaciones
+                .corridas(operacion, limite == null ? 50 : limite, ctx)
+                .forEach(c -> lista.addCorridasItem(corrida(c)));
         return lista;
+    }
+
+    private static Corrida corrida(VistaCorrida c) {
+        var s = new Corrida();
+        s.setCorridaId(c.id());
+        s.setOperacion(Corrida.OperacionEnum.fromValue(c.operacion()));
+        s.setClave(c.clave());
+        s.setOrigen(Corrida.OrigenEnum.fromValue(c.origen()));
+        s.setEstado(Corrida.EstadoEnum.fromValue(c.estado()));
+        s.setResultado(c.resultado());
+        s.setError(c.error());
+        s.setIniciadaEn(c.iniciadaEn());
+        s.setTerminadaEn(c.terminadaEn() == null ? null : c.terminadaEn().withOffsetSameInstant(ZoneOffset.UTC));
+        s.setParametro(c.parametro());
+        s.setPedidaPor(c.pedidaPor());
+        return s;
     }
 
     private static SalidaSincronizacion sincronizacion(Map<String, String> r) {

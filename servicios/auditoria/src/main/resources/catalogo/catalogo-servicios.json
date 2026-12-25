@@ -364,9 +364,9 @@
       "contrato": {
         "ruta": "servicios/inversiones/src/main/resources/openapi/inversiones.yaml",
         "titulo": "inversiones",
-        "version": "1.3.0",
+        "version": "2.0.0",
         "descripcion": "Servicio inversiones. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
-        "rutas": 20
+        "rutas": 21
       },
       "fuentes": {
         "contrato": "openapi info",

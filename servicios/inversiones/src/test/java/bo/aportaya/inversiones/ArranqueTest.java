@@ -73,7 +73,7 @@ class ArranqueTest {
 
     @Test
     @DisplayName(
-            "arranque: el contexto levanta, las veinte rutas del contrato quedan mapeadas y el aliado esta deshabilitado por omision")
+            "arranque: el contexto levanta, las veintiuna rutas del contrato quedan mapeadas y el aliado esta deshabilitado por omision")
     void elContextoLevanta() {
         long delContrato = rutas.getHandlerMethods().keySet().stream()
                 .filter(info -> info.getPathPatternsCondition() != null)
@@ -81,7 +81,7 @@ class ArranqueTest {
                         .anyMatch(p -> p.startsWith("/inversiones")))
                 .count();
 
-        assertThat(delContrato).isEqualTo(20);
+        assertThat(delContrato).isEqualTo(21);
         assertThat(libro).isNotNull();
         // Sin configuracion el aliado no confirma nada: pedirle el catalogo es «no disponible».
         assertThatThrownBy(aliado::catalogo).isInstanceOf(AliadoDeInversion.AliadoNoDisponible.class);

@@ -631,6 +631,8 @@ PARTICIONADAS = {
 # idempotente, igual que la evolucion del outbox (ADR-027). Solo se AMPLIA: ninguna
 # fila existente queda invalida.
 CK_AMPLIADOS = {
+    # 2026-12-25 · R-INV-20 (E13): PEDIDA, un trabajo pedido a mano espera a una segunda persona.
+    "corrida_trabajo": ["estado"],
     # 2026-12-25: ADR-095 (E13) — ASIGNAR: dar un rol de riesgo ALTO o CRITICO espera a una segunda persona.
     # VENCIDA: nadie la resolvio a tiempo y un pedido nuevo la reemplazo.
     "solicitud_cambio_rol": ["tipo", "estado"],

@@ -1645,6 +1645,15 @@
           "requiere_mfa": true,
           "nivel_riesgo": "CRITICO",
           "exige_motivo": false
+        },
+        {
+          "codigo": "INVERSIONES_APROBAR",
+          "descripcion": "Aprobar un devengo o un reintento de inversiones que pidió otra persona (CU-123, R-INV-20)",
+          "recurso": "corrida_inversion",
+          "accion": "APROBAR",
+          "requiere_mfa": true,
+          "nivel_riesgo": "CRITICO",
+          "exige_motivo": false
         }
       ],
       "comentario": "`requiere_mfa` marca los permisos que exigen segundo factor en el momento de usarlos, no solo al iniciar sesión: todo lo que mueve dinero, publica precios, edita catálogos o lee datos de terceros."
@@ -5245,6 +5254,16 @@
           "permiso_id": {
             "$ref": "permiso",
             "codigo": "PROVEEDOR_PAGO_ACTIVAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "ADMIN_PLATAFORMA"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "INVERSIONES_APROBAR"
           }
         }
       ]

@@ -5435,6 +5435,10 @@ COMMENT ON COLUMN inversiones.corrida_trabajo.resultado IS '[NEGOCIO] Desenlace,
 COMMENT ON COLUMN inversiones.corrida_trabajo.error IS '[NEGOCIO] Atributo que representa error en el modelo de `corrida_trabajo`. [SISTEMA] varchar(120), opcional.';
 COMMENT ON COLUMN inversiones.corrida_trabajo.iniciada_en IS '[NEGOCIO] Marca temporal o fecha de iniciada en `corrida_trabajo`. [SISTEMA] timestamptz, obligatoria (NOT NULL).';
 COMMENT ON COLUMN inversiones.corrida_trabajo.terminada_en IS '[NEGOCIO] Marca temporal o fecha de terminada en `corrida_trabajo`. [SISTEMA] timestamptz, opcional.';
+COMMENT ON COLUMN inversiones.corrida_trabajo.parametro IS '[NEGOCIO] Atributo que representa parametro en el modelo de `corrida_trabajo`. [SISTEMA] varchar(20), opcional.';
+COMMENT ON COLUMN inversiones.corrida_trabajo.pedida_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
+COMMENT ON COLUMN inversiones.corrida_trabajo.aprobada_por IS '[NEGOCIO] Referencia por clave foránea a la entidad `usuario`. [SISTEMA] uuid, opcional, clave foránea (FK) hacia `usuario`.';
+COMMENT ON COLUMN inversiones.corrida_trabajo.aprobada_en IS '[NEGOCIO] Marca temporal o fecha de aprobada en `corrida_trabajo`. [SISTEMA] timestamptz, opcional.';
 
 -- ===========================================================================
 -- MÓDULO 16 — KYC Y EXPEDIENTE DE IDENTIDAD

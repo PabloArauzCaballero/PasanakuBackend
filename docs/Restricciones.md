@@ -6126,6 +6126,7 @@ ALTER TABLE conversaciones.boleto_tiempo_real
 | R-INV-08 | El interés pagado por el emisor se concilia contra el devengo propio: o coincide o queda como discrepancia | Conciliación | `evidencia/carril-D/ADR-inversiones.md` |
 | R-INV-09 | El interés que se reparte al titular coincide con su posición, su período y la retención del comprobante, y se concilia contra el devengo propio: o coincide o queda como discrepancia con su motivo | Conciliación, trazabilidad del dinero | `evidencia/carril-I2/H11-S1-M3-distribucion-de-intereses.md` |
 | R-INV-10 | Una corrida de una operación de inversiones es única por operación y clave de idempotencia, nace en curso y solo termina con su fecha de fin y, si falló, su error | Idempotencia de operaciones | `evidencia/carril-I2/H10-S1-trabajos-idempotencia.md` |
+| R-INV-20 | Un devengo o un reintento pedido a mano lo aprueba otra persona que quien lo pidió, y recién ahí corre | Segregación de funciones · control interno | [[CU-123 Devengar y valorar una posición de inversión]] |
 
 ```sql
 -- R-INV-01 · sintético => no apto para producción ; condiciones coherentes con el tipo
@@ -6340,9 +6341,52 @@ CREATE TRIGGER tg_distribucion_interes_coherente
 -- R-INV-10 · una corrida por operación y clave; terminada solo con su fin
 ALTER TABLE corrida_trabajo
   ADD CONSTRAINT ck_corrida_trabajo_fin CHECK (
-        (estado = 'EN_CURSO') = (terminada_en IS NULL)),
+        (estado IN ('PEDIDA', 'EN_CURSO')) = (terminada_en IS NULL)),
   ADD CONSTRAINT ck_corrida_trabajo_error CHECK (
         estado <> 'FALLIDA' OR error IS NOT NULL);
+
+-- R-INV-20 · dos personas: devengar y reintentar instrucciones mueven plata de las personas. Si lo pide una persona (API)
+-- y no el reloj, la corrida nace PEDIDA y otra la aprueba. Lo que solo se le prohibe a un servicio va en el WHEN: la
+-- funcion corre como su dueno y adentro no se ve quien escribe.
+CREATE OR REPLACE FUNCTION fn_inv_segunda_persona_de_corrida() RETURNS trigger AS $$
+BEGIN
+  IF TG_NARGS > 0 THEN RAISE EXCEPTION 'R-INV-20: %', TG_ARGV[0]; END IF;
+  IF NEW.pedida_por IS DISTINCT FROM OLD.pedida_por AND NEW.pedida_por IS NOT NULL THEN
+    RAISE EXCEPTION 'R-INV-20: quien pidió la corrida no se cambia';
+  END IF;
+  IF OLD.estado = 'PEDIDA' THEN
+    IF (NEW.operacion, NEW.origen, NEW.parametro, NEW.hash_solicitud)
+         IS DISTINCT FROM (OLD.operacion, OLD.origen, OLD.parametro, OLD.hash_solicitud) THEN
+      RAISE EXCEPTION 'R-INV-20: lo que se pidió no se cambia al aprobarlo';
+    END IF;
+    IF NEW.estado <> 'PEDIDA'
+       AND (OLD.pedida_por IS NULL OR NEW.aprobada_por IS NULL OR NEW.aprobada_por = OLD.pedida_por) THEN
+      RAISE EXCEPTION 'R-INV-20: la corrida la aprueba otra persona que quien la pidió';
+    END IF;
+  ELSIF NEW.aprobada_por IS DISTINCT FROM OLD.aprobada_por AND NEW.aprobada_por IS NOT NULL THEN
+    RAISE EXCEPTION 'R-INV-20: quién aprobó la corrida se escribe al aprobarla, y no se cambia';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_corrida_trabajo_segunda_persona
+  BEFORE UPDATE ON corrida_trabajo
+  FOR EACH ROW EXECUTE FUNCTION fn_inv_segunda_persona_de_corrida();
+
+CREATE TRIGGER tg_corrida_trabajo_nace_pedida
+  BEFORE INSERT ON corrida_trabajo
+  FOR EACH ROW WHEN (current_user LIKE 'svc\_%' AND NEW.origen = 'API'
+        AND NEW.operacion IN ('DEVENGAR', 'REINTENTAR_INSTRUCCIONES')
+        AND (NEW.estado <> 'PEDIDA' OR NEW.pedida_por IS NULL))
+  EXECUTE FUNCTION fn_inv_segunda_persona_de_corrida('lo que pide una persona nace pedido y con quien lo pidió');
+
+CREATE TRIGGER tg_corrida_trabajo_personas_no_se_borran
+  BEFORE UPDATE ON corrida_trabajo
+  FOR EACH ROW WHEN (current_user LIKE 'svc\_%' AND (
+        (OLD.pedida_por IS NOT NULL AND NEW.pedida_por IS NULL)
+     OR (OLD.aprobada_por IS NOT NULL AND NEW.aprobada_por IS NULL)
+     OR (OLD.origen <> 'API' AND NEW.origen = 'API')))
+  EXECUTE FUNCTION fn_inv_segunda_persona_de_corrida('quién pidió y quién aprobó no se borran, y el origen no se cambia');
 ```
 
 ---
