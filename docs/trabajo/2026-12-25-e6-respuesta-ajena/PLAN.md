@@ -32,12 +32,12 @@ Ninguno mueve plata. Los que sí (`publicidad/BilleteraPorHttp`, `inversiones/Li
 ## H1 — La respuesta ajena se queda adentro
 **CA:** Dado un dependido que contesta 4xx o 5xx con cualquier cuerpo, cuando la persona pide algo, entonces ni su respuesta ni el log contienen ese cuerpo.
 **DoD:** pruebas de `comun-web`, `testClasses`, `contractTest`, `testBarrido` y suites de los servicios que lo usan.
-**Estado:** A MEDIAS
+**Estado:** HECHO
 
 ### H1.S1 — Clientes comunes
 **CA:** los dos clientes responden igual ante un 5xx.
 **DoD:** `./gradlew :plataforma:comun-web:test`
-**Estado:** A MEDIAS
+**Estado:** HECHO
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
@@ -46,7 +46,7 @@ Ninguno mueve plata. Los que sí (`publicidad/BilleteraPorHttp`, `inversiones/Li
 | H1.S1.M3 | Cuatro cuerpos: dato inventado, vacío, HTML y muy largo | Todos en 4xx y 5xx | la misma → verde | HECHO |
 | H1.S1.M5 | Un 200 ilegible sale igual que un 5xx (pedido de R4) | nada de lo recibido en la salida ni en el log | la misma → verde | HECHO |
 | H1.S1.M6 | El circuito se recupera solo (pedido de R4) | la ruta sana vuelve pasada la espera | la misma → verde | HECHO |
-| H1.S1.M4 | Lo que usa el cliente sigue verde | Sin fallas nuevas | `testClasses`, `contractTest`, `testBarrido`, suites → verde | A MEDIAS |
+| H1.S1.M4 | Lo que usa el cliente sigue verde | Sin fallas nuevas | `testClasses`, `contractTest`, `testBarrido`, suites → verde | HECHO |
 
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |

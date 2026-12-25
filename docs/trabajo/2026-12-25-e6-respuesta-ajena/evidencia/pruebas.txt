@@ -23,3 +23,21 @@ RespuestaAjenaTest > 5xx: la persona recibe 503 con texto fijo; la bitacora, des
 12 tests completed, 11 failed
 > Task :plataforma:comun-web:test FAILED
 BUILD FAILED in 6s
+
+$ suites de los 13 servicios que usan el cliente (test · webTest · sagaTest · integrationTest)
+aportes 128 casos 0 fallas 154 casos 0 fallas 0 casos 0 fallas 383 casos 0 fallas 
+cumplimiento 49 casos 0 fallas 142 casos 0 fallas 0 casos 0 fallas 431 casos 0 fallas 
+entregas 97 casos 0 fallas 121 casos 0 fallas 0 casos 0 fallas 286 casos 0 fallas 
+erp 5 casos 0 fallas 52 casos 0 fallas 0 casos 0 fallas 127 casos 0 fallas 
+garantia 168 casos 0 fallas 98 casos 0 fallas 0 casos 0 fallas 278 casos 0 fallas 
+grupos 153 casos 0 fallas 238 casos 0 fallas 0 casos 0 fallas 434 casos 0 fallas 
+identidad 284 casos 0 fallas 243 casos 0 fallas 0 casos 0 fallas 543 casos 0 fallas 
+inversiones 36 casos 0 fallas 38 casos 0 fallas 8 casos 0 fallas 163 casos 0 fallas 
+kyc 25 casos 0 fallas 99 casos 0 fallas 0 casos 0 fallas 75 casos 0 fallas 
+nucleo-financiero 172 casos 0 fallas 189 casos 0 fallas 0 casos 0 fallas 977 casos 0 fallas 
+organizador 20 casos 0 fallas 67 casos 0 fallas 0 casos 0 fallas 60 casos 0 fallas 
+publicidad 129 casos 0 fallas 202 casos 0 fallas 0 casos 0 fallas 374 casos 0 fallas 
+transparencia 61 casos 0 fallas 76 casos 0 fallas 0 casos 0 fallas 207 casos 0 fallas 
+
+En la primera corrida TokenDeAltaFirmadoTest (kyc) paso los 5 s al generar una clave RSA, con la maquina cargada.
+$ ./gradlew :servicios:kyc:test --rerun   -> 25 casos, 0 fallas; esa clase, 0,7 s

@@ -1,9 +1,9 @@
-> **AVANCE: 5 / 6 — 83,3 %.** Faltan las suites de los servicios que usan el cliente: están corriendo.
+> **AVANCE: 6 / 6 — 100 %.**
 
 # Reporte — Lo que contesta otro servicio no le llega a la persona ni al log
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e6-observabilidad-proveedores-20261225-h26`, desde `0c49d7c31`
-- Peldaño de evidencia alcanzado: `TESTED` en `plataforma/comun-web`; `RUNS` en el resto (compila)
+- Peldaño de evidencia alcanzado: `TESTED` en `plataforma/comun-web` y en los 13 servicios que usan el cliente
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
@@ -13,13 +13,10 @@
 | H1.S1.M3 | Dato inventado, vacío, HTML, muy largo y código ajeno, en 4xx y 5xx, con los dos clientes | la misma | PASS |
 | H1.S1.M5 | Un 200 ilegible (JSON roto, texto, HTML) sale como 503 con texto fijo; antes viajaba la excepción del lector, con un trozo de lo recibido | la misma | PASS |
 | H1.S1.M6 | Con la mitad de las llamadas fallando el circuito corta también las rutas sanas del mismo servicio, y se cierra solo | la misma | PASS |
+| H1.S1.M4 | Lo que usa el cliente sigue verde | `testClasses`, `testBarrido`, `contractTest` y las suites de 13 servicios | PASS; una prueba de `kyc` falló por tiempo en la primera corrida y pasó al repetirla sola (ver evidencia) |
 
 ## A medias
-### H1.S1.M4 — Lo que usa el cliente sigue verde
-- Qué anda: `testClasses`, `testBarrido` y `contractTest` de todo el repositorio, en verde.
-- Qué no anda: nada en rojo hasta ahora; sin resultado todavía.
-- Qué falta exactamente: `test`, `webTest`, `sagaTest` e `integrationTest` de los 13 servicios que usan el cliente.
-- Dónde quedó: en esta rama; compila.
+ninguna
 
 ## Pendiente
 - Que «no contestó», circuito abierto y 4xx dejen de ser el mismo vacío: PRODUCCIÓN, con diseño previo a R1 y R4.
@@ -38,7 +35,7 @@
 Sin saltos ni contratos nuevos. La caída del dependido se ejercitó contra un servidor HTTP local, no apagando un contenedor real.
 
 ## No cubierto
-- Los servicios reales, hasta que terminen las suites.
+- El recorrido con los contenedores levantados y uno apagado a propósito.
 - Adaptadores con cliente propio (`ClienteDelDueno`, `LibroPorHttp`, `AliadoSimuladoHttp`).
 
 ## Desvíos del plan
