@@ -4,10 +4,11 @@ import type { CriterioDeBeneficiario } from './dominio/tipos'
 export const textosDelAlta = {
   pasos: {
     navegacion: 'Pasos del alta',
+    posicion: (n: number, total: number) => `Paso ${n} de ${total}`,
     datos: 'Datos del negocio',
     documentos: 'Documentos',
-    personas: 'Representante y beneficiarios',
-    cuenta: 'Cuenta y control en listas',
+    personas: 'Personas',
+    cuenta: 'Cuenta y listas',
     decision: 'Decisión',
     paquete: 'Paquete',
     accesos: 'Accesos',
@@ -18,7 +19,7 @@ export const textosDelAlta = {
     bloqueado: 'Después de aprobar',
     bloqueadoPorPaquete: 'Después del paquete',
     anterior: 'Anterior',
-    seguir: (paso: string) => `Seguir: ${paso}`,
+    seguir: 'Siguiente',
     terminado: 'El alta está completa: el negocio ya puede entrar y vender lo que incluye su paquete.',
     sinAprobar: 'El paquete se habilita cuando el expediente está aprobado.',
   },

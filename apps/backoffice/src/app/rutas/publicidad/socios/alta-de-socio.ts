@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core'
 import { Router, RouterLink } from '@angular/router'
-import { BarraDePasos } from '@aportaya/ui/barra-de-pasos/barra-de-pasos'
 import { CabeceraDePagina } from '@aportaya/ui/cabecera-de-pagina/cabecera-de-pagina'
 import { PASOS } from './dominio/pasos'
 import type { ExpedienteDeSocio } from './dominio/tipos'
@@ -11,12 +10,11 @@ import { textosSocios } from './textos'
 @Component({
   selector: 'ap-alta-de-socio',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [BarraDePasos, CabeceraDePagina, FormularioDeDatos, RouterLink],
+  imports: [CabeceraDePagina, FormularioDeDatos, RouterLink],
   template: `
     <section class="pantalla">
       <a class="volver" routerLink="/publicidad/socios">← {{ t.ficha.volver }}</a>
-      <ap-cabecera-de-pagina eyebrow="Socio comercial" [titulo]="t.datos.tituloNuevo" [descripcion]="t.datos.propositoNuevo" />
-      <ap-barra-de-pasos [pasos]="nombres" [actual]="1" />
+      <ap-cabecera-de-pagina [eyebrow]="donde" [titulo]="t.datos.tituloNuevo" [descripcion]="t.datos.propositoNuevo" />
       <ap-formulario-de-datos class="tarjeta" (listo)="seguir($event)" />
     </section>
   `,
@@ -30,7 +28,7 @@ import { textosSocios } from './textos'
 export class AltaDeSocio {
   private readonly router = inject(Router)
   protected readonly t = textosSocios
-  protected readonly nombres = PASOS.map((p) => textosSocios.pasos[p])
+  protected readonly donde = textosSocios.pasos.posicion(1, PASOS.length)
 
   protected seguir(e: ExpedienteDeSocio): void {
     void this.router.navigate(['/publicidad', 'socios', e.socioId], { queryParams: { paso: 'documentos' }, replaceUrl: true })
