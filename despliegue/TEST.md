@@ -624,7 +624,7 @@ paso a paso está en `docs/trabajo/2026-11-21-plan-correcciones/SERVIDOR-TEST.md
 
 **Si una cuenta de servicio deja de entrar** (`sin credencial de servicio` en su registro), la base puede tener otra clave que Coolify.
 Que el guion diga `clave=si` no lo descarta. `aprovisionar_cuentas_servicio_test.sh --comprobar` pide un token por cada cuenta;
-`--resincronizar <servicio>` deja en la base la clave y la semilla del archivo, sin borrar nada, y levanta el bloqueo de 30 minutos por
+`--resincronizar <servicio>` dice qué cambiaría, y con `--confirmar --por <código público> --motivo "…"` deja en la base la clave y la semilla del archivo, sin borrar nada y con su evento de auditoría, y levanta el bloqueo de 30 minutos por
 intentos fallidos. Después, las tres variables de ese archivo tienen que ser las de Coolify.
 
 Ninguna de las dos tiene valor por omision a proposito (regla 90.3.4). **`INVITACIONES_CLAVE`

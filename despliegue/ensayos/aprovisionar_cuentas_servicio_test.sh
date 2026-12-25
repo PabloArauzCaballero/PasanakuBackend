@@ -23,6 +23,9 @@
 #     anterior queda inactivo y las sesiones de esa cuenta se cierran. Sin archivo genera valores nuevos, y por eso ahi exige
 #     nombrar el servicio: hasta cargarlos en Coolify y redesplegar, ese servicio no entra. Levanta tambien el bloqueo por
 #     intentos fallidos (30 minutos): un servicio con la clave vieja reintenta solo y llega siempre a el.
+#     Sin --confirmar solo dice que cambiaria. Con --confirmar exige --por <codigo publico de quien lo corre> y --motivo, y deja
+#     el mismo evento que el panel (identidad.cuenta_servicio_credencial_rotada), que auditoria guarda en su bitacora. El actor es
+#     SVCAPROVISIO: el guion no autentica a nadie, asi que quien lo corrio va como declarado, no como probado.
 #   · --comprobar: pide un token de verdad por cada cuenta, como lo pide el servicio, y termina mal si falta uno. Que la
 #     base diga clave=si no alcanza: puede ser OTRA clave. Por omision usa lo que recibio cada contenedor; con «coolify»
 #     lee por la entrada lineas NOMBRE=<valor en base64>, para probar lo cargado antes de redesplegar.
@@ -105,7 +108,8 @@ OTORGANTE_TELEFONO=+59100009000
 uso() {
   echo "uso: ssh <host> 'bash -s [-- SERVICIO ...]' < aprovisionar_cuentas_servicio_test.sh   crea o completa (idempotente)"
   echo "     ssh <host> 'bash -s -- --estado'      < aprovisionar_cuentas_servicio_test.sh   informa, no escribe"
-  echo "     ... --resincronizar [SERVICIO ...]   deja en la base la clave y la semilla del archivo, si son otras"
+  echo "     ... --resincronizar [SERVICIO ...]   dice que cuentas tienen otra clave o semilla que el archivo; no escribe"
+  echo "     ... --resincronizar --confirmar --por CODIGO --motivo 'TEXTO' [SERVICIO ...]   deja en la base las del archivo"
   echo "     ... --comprobar [coolify] [SERVICIO ...]   pide un token por cada cuenta; termina mal si falta uno"
   echo "     SERVICIO: grupos | entregas | inversiones | garantia | kyc | organizador | nucleo-financiero | erp | cumplimiento | publicidad | transparencia | aportes"
 }
@@ -192,12 +196,15 @@ PYEOF
 main() {
   set -uo pipefail
   export MSYS_NO_PATHCONV=1 MSYS2_ARG_CONV_EXCL='*'
-  local modo=aprovisionar fuente=contenedor
+  local modo=aprovisionar fuente=contenedor confirmado=no por="" motivo="" errores=0
   local -a servicios=()
   while [ "$#" -gt 0 ]; do
     case "$1" in
       --estado) modo=estado ;;
       --resincronizar) modo=resincronizar ;;
+      --confirmar) confirmado=si ;;
+      --por) por="${2:-}"; shift ;;
+      --motivo) motivo="${2:-}"; shift ;;
       --comprobar) modo=comprobar; [ "${2:-}" = coolify ] && { fuente=coolify; shift; } ;;
       -h|--help) uso; return 0 ;;
       -*) echo "argumento desconocido: $1" >&2; return 2 ;;
@@ -206,6 +213,11 @@ main() {
     esac
     shift
   done
+  if [ "$confirmado" = si ]; then
+    [ "$modo" = resincronizar ] || { echo "--confirmar va con --resincronizar" >&2; return 2; }
+    [[ "$por" =~ ^[A-Z0-9-]{3,12}$ ]] || { echo "ERROR: falta --por con el codigo publico de quien lo corre" >&2; return 2; }
+    [[ "$motivo" =~ ^[[:alnum:]\ .,:\;/#()áéíóúñÁÉÍÓÚÑ-]{5,200}$ ]] || { echo "ERROR: falta --motivo, de 5 a 200 letras, numeros o puntuacion simple" >&2; return 2; }
+  fi
   # Antes que nada: el primer «docker exec -i» se lleva la entrada.
   local entrada=""; [ "$fuente" = coolify ] && entrada="$(cat)"
   local nombrados="${#servicios[@]}"
@@ -307,9 +319,14 @@ SQL
 
   if ! ( umask 077; mkdir -p "$DIR" ) || ! chmod 700 "$DIR"; then echo "ERROR: no pude preparar $DIR" >&2; return 4; fi
 
+  if [ "$confirmado" = si ] && [ "$(psql_pg -tA -c "SELECT count(*) FROM identidad.usuario u WHERE u.codigo_publico = '$por' AND u.estado = 'ACTIVO' AND u.eliminado_en IS NULL
+       AND EXISTS (SELECT 1 FROM identidad.usuario_interno i WHERE i.usuario_id = u.id)")" != 1 ]; then
+    llave=""; llaves=""; pimienta=""; echo "ERROR: «$por» no es una persona activa del personal" >&2; return 5
+  fi
+
   echo "[cuentas] antes:"; local s; for s in "${servicios[@]}"; do estado_de "$s" | sed 's/^/[cuentas]   /'; done
   local creadas=0 completadas=0 registradas=0 resincronizadas=0
-  sumar_registro() { local n; n="$(registrar_en_gobierno "$1")" || { echo "ERROR: $1: la base rechazo el registro en cuenta_servicio" >&2; return 0; }
+  sumar_registro() { local n; n="$(registrar_en_gobierno "$1")" || { echo "ERROR: $1: la base rechazo el registro en cuenta_servicio" >&2; errores=$((errores + 1)); return 0; }
                      [ "$n" = 1 ] && { registradas=$((registradas + 1)); echo "[cuentas] $1: registrada en cuenta_servicio"; }; return 0; }
   for s in "${servicios[@]}"; do
     local cod tel pre rol archivo
@@ -319,14 +336,22 @@ SQL
       echo "[cuentas] $s: el rol $rol no existe todavia en identidad.rol; se salta"; continue
     fi
     local existe; existe="$(psql_pg -tA -c "SELECT count(*) FROM identidad.usuario WHERE codigo_publico = '$cod'")"
+    # El codigo publico solo no prueba que la cuenta sea la de servicio: tambien el telefono sintetico y su rol o su registro.
+    if [ "$existe" != 0 ] && [ "$(es_de_servicio "$cod" "$tel" "$rol")" != 1 ]; then
+      echo "ERROR: $s: $cod existe pero no es la cuenta de servicio (otro telefono, o sin su rol ni su registro). No se toca" >&2
+      errores=$((errores + 1)); continue
+    fi
     local clave_ant="" semilla_ant=""
     if [ -f "$archivo" ]; then
       clave_ant="$(sed -n "s/^${pre}_SERVICIO_CLAVE=//p" "$archivo")"
       semilla_ant="$(sed -n "s/^${pre}_SERVICIO_TOTP_SEMILLA=//p" "$archivo")"
-      [ -n "$clave_ant" ] && [ -n "$semilla_ant" ] || { echo "ERROR: $s: $archivo esta incompleto; no se toca" >&2; continue; }
+      [ -n "$clave_ant" ] && [ -n "$semilla_ant" ] || { echo "ERROR: $s: $archivo esta incompleto; no se toca" >&2; errores=$((errores + 1)); continue; }
+    elif [ "$existe" != 0 ] && [ "$modo" = resincronizar ] && [ "$nombrados" -gt 0 ] && [ "$confirmado" = no ]; then
+      echo "[cuentas] $s: no hay $archivo; con --confirmar recibiria clave y semilla nuevas"; continue
     elif [ "$existe" != 0 ] && ! { [ "$modo" = resincronizar ] && [ "$nombrados" -gt 0 ]; }; then
       echo "ERROR: $s: la cuenta $cod existe pero no hay $archivo: la clave no se puede recuperar. No se toca;" \
            "para darle valores nuevos: --resincronizar $s, cargarlos en Coolify y redesplegar." >&2
+      errores=$((errores + 1))
       sumar_registro "$s"   # registrarla no necesita la clave: el panel la puede rotar
       continue
     fi
@@ -343,20 +368,27 @@ SQL
     for par in "${pares[@]}"; do par="${par#"${par%%[![:space:]]*}"}"; [ "${par%%:*}" = "$version_actual" ] && llave_actual="${par#*:}"; done
     salida="$(ENTRADA_HASH_ACTUAL="$hash_actual" ENTRADA_SEMILLA_ACTUAL="$semilla_actual" ENTRADA_LLAVE_ACTUAL="$llave_actual" \
               calcular "$tmp" "$PY" "$llave" "$pimienta" "$clave_ant" "$semilla_ant")" \
-      || { echo "ERROR: $s: no pude calcular hash y cifrado (falta python3 con cryptography y argon2-cffi, y docker)" >&2; continue; }
+      || { echo "ERROR: $s: no pude calcular hash y cifrado (falta python3 con cryptography y argon2-cffi, y docker)" >&2; errores=$((errores + 1)); continue; }
     IFS=$'\t' read -r clave semilla hash cifrado misma_clave misma_semilla <<<"$salida"; salida=""; llave_actual=""
     [ -n "$hash_actual" ] || misma_clave=falta          # sin credencial o sin TOTP lo completa la transaccion de abajo
     [ -n "$semilla_actual" ] || misma_semilla=falta
+    if [ "$modo" = resincronizar ] && [ "$confirmado" = no ]; then   # solo mirar: de aca para abajo se escribe
+      clave=""; semilla=""; hash=""; cifrado=""
+      if [ "$misma_clave" = si ] && [ "$misma_semilla" = si ]; then echo "[cuentas] $s: igual que el archivo"
+      else echo "[cuentas] $s: se resincronizaria (misma clave: $misma_clave · misma semilla: $misma_semilla). Para hacerlo: --confirmar"; fi
+      continue
+    fi
     if [ "$modo" != resincronizar ] && { [ "$misma_clave" = no ] || [ "$misma_semilla" = no ]; }; then
       echo "ERROR: $s: la base tiene otros valores que $archivo (misma clave: $misma_clave · misma semilla: $misma_semilla)." \
            "No se toca; para dejar los del archivo: --resincronizar $s" >&2
+      errores=$((errores + 1))
     fi
     if [ ! -f "$archivo" ]; then
       # Archivo nuevo, sin pisar nada: noclobber + umask 077 en un subshell.
       if ! ( set -o noclobber; umask 077
              printf '# Cuenta de servicio de %s en TEST (aprovisionar_cuentas_servicio_test.sh). NO copiar fuera del VPS.\n%s_SERVICIO_TELEFONO=%s\n%s_SERVICIO_CLAVE=%s\n%s_SERVICIO_TOTP_SEMILLA=%s\n' \
                "$s" "$pre" "$tel" "$pre" "$clave" "$pre" "$semilla" > "$archivo" ) 2>/dev/null; then
-        clave=""; semilla=""; echo "ERROR: $s: no pude escribir $archivo (¿lo creo otro a la vez?); no se toca la base" >&2; continue
+        clave=""; semilla=""; echo "ERROR: $s: no pude escribir $archivo (¿lo creo otro a la vez?); no se toca la base" >&2; errores=$((errores + 1)); continue
       fi
       chmod 600 "$archivo"
     fi
@@ -364,17 +396,17 @@ SQL
     if [ "$modo" = resincronizar ] && { [ "$misma_clave" = no ] || [ "$misma_semilla" = no ]; }; then
       if [ "$(psql_pg -tA -c "SELECT count(*) FROM identidad.usuario u WHERE u.codigo_publico = '$cod' AND (u.estado <> 'ACTIVO' OR u.eliminado_en IS NOT NULL
                 OR EXISTS (SELECT 1 FROM identidad.cuenta_servicio c WHERE c.usuario_id = u.id AND c.estado <> 'ACTIVA'))")" != 0 ]; then
-        hash=""; cifrado=""; echo "ERROR: $s: la cuenta esta suspendida, revocada o dada de baja; no se resincroniza" >&2; continue
+        hash=""; cifrado=""; echo "ERROR: $s: la cuenta esta suspendida, revocada o dada de baja; no se resincroniza" >&2; errores=$((errores + 1)); continue
       fi
-      resincronizar_en_la_base "$cod" "$vigente" "$hash" "$cifrado" "$misma_clave" "$misma_semilla" \
-        || { hash=""; cifrado=""; echo "ERROR: $s: la base rechazo la resincronizacion; no quedo nada a medias (una transaccion)" >&2; continue; }
+      resincronizar_en_la_base "$cod" "$vigente" "$hash" "$cifrado" "$misma_clave" "$misma_semilla" "$por" "$motivo" \
+        || { hash=""; cifrado=""; echo "ERROR: $s: la base rechazo la resincronizacion; no quedo nada a medias (una transaccion)" >&2; errores=$((errores + 1)); continue; }
       resincronizadas=$((resincronizadas + 1))
       echo "[cuentas] $s: resincronizada (cambio la clave: $([ "$misma_clave" = no ] && echo si || echo no) · cambio la semilla: $([ "$misma_semilla" = no ] && echo si || echo no))"
     fi
-    if [ "$modo" = resincronizar ] && [ "$(levantar_bloqueo "$cod")" = 1 ]; then echo "[cuentas] $s: levantado el bloqueo por intentos fallidos"; fi
+    if [ "$confirmado" = si ] && [ "$(levantar_bloqueo "$cod" "$por" "$motivo")" = 1 ]; then echo "[cuentas] $s: levantado el bloqueo por intentos fallidos"; fi
     local antes despues
     antes="$(estado_de "$s")"
-    psql_pg -tA >/dev/null <<SQL || { hash=""; cifrado=""; echo "ERROR: $s: la base rechazo el aprovisionamiento; no quedo nada a medias (una transaccion)" >&2; continue; }
+    psql_pg -tA >/dev/null <<SQL || { hash=""; cifrado=""; echo "ERROR: $s: la base rechazo el aprovisionamiento; no quedo nada a medias (una transaccion)" >&2; errores=$((errores + 1)); continue; }
 BEGIN;
 INSERT INTO identidad.usuario (codigo_publico, nombres, apellidos, telefono_e164, fecha_nacimiento, estado, nivel_kyc, idioma, zona_horaria, fecha_registro)
 VALUES ('$OTORGANTE_CODIGO', 'Aprovisionamiento', 'Cuentas de servicio', '$OTORGANTE_TELEFONO', '2000-01-01', 'SUSPENDIDO', 'NINGUNO', 'es', 'America/La_Paz', now())
@@ -408,11 +440,13 @@ SQL
   echo "[cuentas] En Coolify, por servicio: cargar las 3 variables de $DIR/<servicio>-cuenta-servicio-test.env"
   echo "[cuentas]   (<PREFIJO>_SERVICIO_TELEFONO, _CLAVE y _TOTP_SEMILLA)."
   avisar_compose "$PG"
+  [ "$errores" = 0 ] || { echo "PARAR: $errores con error" >&2; return 6; }
 }
 
 # Los valores del archivo reemplazan a los de la base, en una transaccion y sin borrar nada: lo mismo que hace identidad al
 # rotar (CU-136: archiva el hash, reemplaza, cierra sesiones; RotarTotp: el factor nuevo queda activo y los otros inactivos).
-resincronizar_en_la_base() { # codigo · version de llave · hash · cifrado · misma clave · misma semilla
+resincronizar_en_la_base() { # codigo · version de llave · hash · cifrado · misma clave · misma semilla · por · motivo
+  local cambio="clave y semilla"; [ "$5" = no ] || cambio=semilla; [ "$6" = no ] || cambio=clave
   psql_pg -tA >/dev/null <<SQL
 BEGIN;
 SELECT id FROM identidad.usuario WHERE codigo_publico = '$1' FOR UPDATE;
@@ -430,13 +464,43 @@ UPDATE identidad.sesion s SET revocada_en = now(), motivo_revocacion = 'Credenci
   FROM identidad.usuario u WHERE u.id = s.usuario_id AND u.codigo_publico = '$1' AND s.revocada_en IS NULL;
 UPDATE identidad.cuenta_servicio c SET credencial_rotada_en = now()
   FROM identidad.usuario u WHERE u.id = c.usuario_id AND u.codigo_publico = '$1' AND c.estado = 'ACTIVA';
+$(evento_de_rotacion "$1" "$7" "$8" "$cambio")
 COMMIT;
 SQL
 }
 
+# El mismo hecho que emite el panel al rotar (CU-136), en la misma transaccion y sin ningun valor. Una cuenta que todavia no esta
+# en cuenta_servicio usa el usuario como agregado: el rastro no se pierde por eso.
+evento_de_rotacion() { # codigo · por · motivo · que cambio
+  cat <<SQL
+WITH hecho AS (SELECT gen_random_uuid() AS correlacion)
+INSERT INTO identidad.evento_dominio (tipo, version, agregado, agregado_id, payload, metadatos, correlation_id)
+SELECT 'identidad.cuenta_servicio_credencial_rotada', '1', 'cuenta_servicio', coalesce(c.id, u.id),
+       jsonb_build_object('version', '1', 'actorId', o.id, 'actorRol', 'APROVISIONAMIENTO', 'origen', 'SOPORTE_INTERNO',
+                          'motivo', '$3', 'ocurridoEn', now(), 'declaradoPor', '$2', 'cambio', '$4', 'codigoPublico', '$1'),
+       jsonb_build_object('tema', 'aportaya.identidad.cuenta_servicio_credencial_rotada', 'trace_id', hecho.correlacion), hecho.correlacion
+  FROM hecho, identidad.usuario o, identidad.usuario u LEFT JOIN identidad.cuenta_servicio c ON c.usuario_id = u.id
+ WHERE u.codigo_publico = '$1' AND o.codigo_publico = '$OTORGANTE_CODIGO';
+SQL
+}
+
+es_de_servicio() { # codigo · telefono · rol -> 1 si es la cuenta de servicio
+  psql_pg -tA <<SQL
+SELECT count(*) FROM identidad.usuario u WHERE u.codigo_publico = '$1' AND u.telefono_e164 = '$2'
+   AND (EXISTS (SELECT 1 FROM identidad.cuenta_servicio c JOIN identidad.rol r ON r.id = c.rol_id WHERE c.usuario_id = u.id AND r.codigo = '$3')
+     OR EXISTS (SELECT 1 FROM identidad.asignacion_rol a JOIN identidad.rol r ON r.id = a.rol_id WHERE a.usuario_id = u.id AND r.codigo = '$3'));
+SQL
+}
+
 # Solo el bloqueo automatico: uno puesto por una persona o por seguridad no se toca. Imprime 1 si habia.
-levantar_bloqueo() {
+levantar_bloqueo() { # codigo · por · motivo
+  local habia
+  habia="$(psql_pg -tA -c "SELECT least(count(*), 1) FROM identidad.bloqueo_cuenta b JOIN identidad.usuario u ON u.id = b.usuario_id
+    WHERE u.codigo_publico = '$1' AND b.motivo = 'INTENTOS_FALLIDOS' AND b.liberada_en IS NULL AND b.desbloquea_en > now()")"
+  [ "$habia" = 1 ] || { echo 0; return; }
   psql_pg -tA <<SQL | tail -1
+BEGIN;
+$(evento_de_rotacion "$1" "$2" "$3" "bloqueo por intentos levantado")
 WITH libre AS (
   UPDATE identidad.bloqueo_cuenta b SET liberada_en = now(), liberada_por = o.id
     FROM identidad.usuario u, identidad.usuario o
@@ -444,6 +508,7 @@ WITH libre AS (
      AND b.motivo = 'INTENTOS_FALLIDOS' AND b.liberada_en IS NULL AND b.desbloquea_en > now()
   RETURNING 1)
 SELECT least(count(*), 1) FROM libre;
+COMMIT;
 SQL
 }
 
