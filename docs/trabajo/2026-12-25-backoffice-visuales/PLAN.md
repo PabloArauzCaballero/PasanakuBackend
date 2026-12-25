@@ -66,7 +66,7 @@ claro y oscuro.
 |---|---|---|---|---|
 | H2.S1.M1 | Columna «Activa» sin recorte a 1280 px | sin desplazar, «Activa» termina antes de «Acciones» a 1280 px | E2E `columnaActivaEntera` + captura 1280 claro/oscuro | HECHO |
 | H2.S1.M2 | Capturas 3 viewports × 2 temas de las cuatro vistas, versionado el script (no las imágenes) | 24 capturas miradas; consola sin errores | `playwright test` del script | HECHO |
-| H2.S1.M3 | Artifact de CI con las capturas | job sube artifact `backoffice-capturas` que incluye L11 | revisión del workflow + run | EN CURSO — el paso f6b ya sube `docs/trabajo/**/evidencia/**/*.png`, donde escribe `capturar`; falta ver el run del PR #969 |
+| H2.S1.M3 | Artifact de CI con las capturas | job sube artifact `backoffice-capturas` que incluye L11 | revisión del workflow + run | A MEDIAS — anda: el paso f6b sube `docs/trabajo/**/evidencia/**/*.png`, donde escribe `capturar`. No anda todavía: el artifact no se observó. Falta: run 51694695534 terminado → abrir `backoffice-capturas-<sha>`, comprobar `l11-*.png` y anotar la URL. No hay contrato que simular: es observar el CI real |
 | H2.S1.M4 | Cerrar la fila en el PLAN/REPORTE de L11 | estado y evidencia actualizados | lectura del archivo | HECHO |
 
 ## Riesgos y bloqueos previstos
