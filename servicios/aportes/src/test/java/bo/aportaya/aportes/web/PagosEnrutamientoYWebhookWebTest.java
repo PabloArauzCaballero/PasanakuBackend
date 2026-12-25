@@ -51,6 +51,9 @@ class PagosEnrutamientoYWebhookWebTest {
     private CU99EnrutarProveedor cu99;
 
     @MockitoBean
+    private bo.aportaya.aportes.aplicacion.CU99ActivarProveedor activacion;
+
+    @MockitoBean
     private CU100RecibirWebhookPasarela cu100;
 
     private org.springframework.test.web.servlet.ResultActions webhook(String firma) throws Exception {

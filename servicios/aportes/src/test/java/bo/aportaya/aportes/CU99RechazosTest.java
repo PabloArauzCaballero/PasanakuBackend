@@ -57,16 +57,16 @@ class CU99RechazosTest extends BaseDeAportes {
         // Un pago acreditado no se borra para tapar un problema con el proveedor: la
         // correccion es una fila nueva, y el rastro del cobro queda.
         ContextoSesion ctx = contextoDe(fixtura.usuario());
-        transaccion.execute(t -> proveedorCU.darDeAlta(alta("auditable", "vault://pagos/auditable"), ctx));
+        altaActiva(alta("auditable", "vault://pagos/auditable"), ctx);
 
         assertThat(contar(
                         "SELECT count(*)::int FROM aportes.evento_dominio WHERE tipo = ?",
                         "aportes.proveedor_activado"))
                 .isEqualTo(1);
         // El evento del alta no se puede reescribir para decir otra cosa: la fila del
-        // outbox ya salio publicada y su carga es la que se mando.
+        // outbox ya salio publicada y su carga es la que se mando. Son dos: el alta y la activacion.
         assertThat(contar("SELECT count(*)::int FROM aportes.evento_dominio WHERE payload->>'codigo' = ?", "auditable"))
-                .isEqualTo(1);
+                .isEqualTo(2);
     }
 
     @Test
@@ -75,7 +75,7 @@ class CU99RechazosTest extends BaseDeAportes {
         // La base no admite un evento con estado inventado: si el outbox pudiera
         // escribir cualquier estado, un evento nunca publicado pareceria publicado.
         ContextoSesion ctx = contextoDe(fixtura.usuario());
-        transaccion.execute(t -> proveedorCU.darDeAlta(alta("conevento", "vault://pagos/conevento"), ctx));
+        altaActiva(alta("conevento", "vault://pagos/conevento"), ctx);
 
         assertThat(
                         rechazaLaBase(
@@ -89,8 +89,8 @@ class CU99RechazosTest extends BaseDeAportes {
         // Conmutar de proveedor NO cambia la clave: si el primero cobro y no alcanzo a
         // responder, cambiarla es exactamente como se cobra dos veces.
         ContextoSesion ctx = contextoDe(fixtura.usuario());
-        transaccion.execute(t -> proveedorCU.darDeAlta(alta("uno", "vault://pagos/uno"), ctx));
-        transaccion.execute(t -> proveedorCU.darDeAlta(alta("dos", "vault://pagos/dos"), ctx));
+        altaActiva(alta("uno", "vault://pagos/uno"), ctx);
+        altaActiva(alta("dos", "vault://pagos/dos"), ctx);
 
         var primera = transaccion.execute(t -> proveedorCU.enrutar(EntradaEnrutamiento.primera("clave-fija"), ctx));
         var conmutada = transaccion.execute(t -> proveedorCU.enrutar(
@@ -130,7 +130,7 @@ class CU99RechazosTest extends BaseDeAportes {
         // Un proveedor que no consulta estado deja ordenes EN_VERIFICACION: si esas se
         // acreditaran igual, el dia cerraria con un descuadre que nadie puede explicar.
         ContextoSesion ctx = contextoDe(fixtura.usuario());
-        transaccion.execute(t -> proveedorCU.darDeAlta(
+        altaActiva(
                 new EntradaAlta(
                         "ciegoal",
                         "Ciego",
@@ -145,7 +145,7 @@ class CU99RechazosTest extends BaseDeAportes {
                         true,
                         true,
                         "alta-" + java.util.UUID.randomUUID()),
-                ctx));
+                ctx);
 
         var ruta = transaccion.execute(t -> proveedorCU.enrutar(EntradaEnrutamiento.primera("idem-c"), ctx));
 
@@ -205,7 +205,7 @@ class CU99RechazosTest extends BaseDeAportes {
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("pruebas de integracion");
 
-        transaccion.execute(t -> proveedorCU.darDeAlta(alta("solouno", "vault://pagos/solouno"), ctx));
+        altaActiva(alta("solouno", "vault://pagos/solouno"), ctx);
         assertThatThrownBy(() -> transaccion.execute(
                         t -> proveedorCU.enrutar(new EntradaEnrutamiento("idem-x", List.of("solouno"), Map.of()), ctx)))
                 .isInstanceOf(ErrorDeNegocio.class)

@@ -1574,6 +1574,44 @@ CREATE TRIGGER tg_tarifario_personas_no_se_borran
      OR (OLD.puesto_vigente_por IS NOT NULL AND NEW.puesto_vigente_por IS NULL)))
   EXECUTE FUNCTION fn_tar_segunda_persona('quién publicó y quién puso en vigencia no se borran');
 
+-- R-TAR-31 · dos personas: quien da de alta un proveedor de pago no lo activa, porque por ahi pasa la plata. Los de la
+-- semilla nacen activos y sin autor; un servicio no puede insertar uno activo ni sin autor. Uno apagado sin autor (de
+-- antes de esta columna) no se activa: se da de alta de nuevo.
+CREATE OR REPLACE FUNCTION fn_tar_segunda_persona_de_proveedor() RETURNS trigger AS $$
+BEGIN
+  IF TG_NARGS > 0 THEN RAISE EXCEPTION 'R-TAR-31: %', TG_ARGV[0]; END IF;
+  IF NEW.creado_por IS DISTINCT FROM OLD.creado_por AND NEW.creado_por IS NOT NULL THEN
+    RAISE EXCEPTION 'R-TAR-31: quien dio de alta al proveedor no se cambia';
+  END IF;
+  IF NEW.activo AND NOT OLD.activo THEN
+    IF NEW.creado_por IS NULL OR NEW.activado_por IS NULL OR NEW.activado_por = NEW.creado_por THEN
+      RAISE EXCEPTION 'R-TAR-31: al proveedor lo activa otra persona que quien lo dio de alta';
+    END IF;
+  ELSIF NEW.activado_por IS DISTINCT FROM OLD.activado_por AND NEW.activado_por IS NOT NULL THEN
+    RAISE EXCEPTION 'R-TAR-31: quién activó al proveedor se escribe al activarlo, y no se cambia';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS tg_proveedor_pago_segunda_persona ON proveedor_pago;
+CREATE TRIGGER tg_proveedor_pago_segunda_persona
+  BEFORE UPDATE OF activo, creado_por, activado_por ON proveedor_pago
+  FOR EACH ROW EXECUTE FUNCTION fn_tar_segunda_persona_de_proveedor();
+
+DROP TRIGGER IF EXISTS tg_proveedor_pago_no_nace_activo ON proveedor_pago;
+CREATE TRIGGER tg_proveedor_pago_no_nace_activo
+  BEFORE INSERT ON proveedor_pago
+  FOR EACH ROW WHEN ((NEW.activo OR NEW.creado_por IS NULL) AND current_user LIKE 'svc\_%')
+  EXECUTE FUNCTION fn_tar_segunda_persona_de_proveedor('un proveedor nace apagado y con quien lo dio de alta');
+
+DROP TRIGGER IF EXISTS tg_proveedor_pago_personas_no_se_borran ON proveedor_pago;
+CREATE TRIGGER tg_proveedor_pago_personas_no_se_borran
+  BEFORE UPDATE OF creado_por, activado_por ON proveedor_pago
+  FOR EACH ROW WHEN (current_user LIKE 'svc\_%' AND (
+        (OLD.creado_por IS NOT NULL AND NEW.creado_por IS NULL)
+     OR (OLD.activado_por IS NOT NULL AND NEW.activado_por IS NULL)))
+  EXECUTE FUNCTION fn_tar_segunda_persona_de_proveedor('quién dio de alta y quién activó no se borran');
+
 -- R-TAR-09 · unicidad fiscal
 ALTER TABLE factura_electronica DROP CONSTRAINT IF EXISTS uq_factura_cuf;
 ALTER TABLE factura_electronica DROP CONSTRAINT IF EXISTS uq_factura_correlativo;

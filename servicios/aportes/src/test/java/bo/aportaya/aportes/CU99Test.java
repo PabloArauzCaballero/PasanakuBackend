@@ -56,9 +56,9 @@ class CU99Test extends BaseDeAportes {
             "Dado un proveedor con contrato y pruebas completas · Cuando se lo activa · Entonces recibe tráfico según su prioridad y su salud se empieza a medir")
     void criterio1() {
         ContextoSesion ctx = contextoDe(fixtura.usuario());
-        transaccion.execute(t -> proveedorCU.darDeAlta(alta("segundo", true, 9), ctx));
+        altaActiva(alta("segundo", true, 9), ctx);
 
-        SalidaAlta salida = transaccion.execute(t -> proveedorCU.darDeAlta(alta("primero", true, 1), ctx));
+        SalidaAlta salida = altaActiva(alta("primero", true, 1), ctx);
         SalidaEnrutamiento ruta =
                 transaccion.execute(t -> proveedorCU.enrutar(EntradaEnrutamiento.primera("idem-1"), ctx));
 
@@ -76,7 +76,7 @@ class CU99Test extends BaseDeAportes {
             "Dado un proveedor sin soporte de consulta de estado · Cuando una orden sufre timeout · Entonces queda EN_VERIFICACION y no se acredita hasta conciliar")
     void criterio2() {
         ContextoSesion ctx = contextoDe(fixtura.usuario());
-        transaccion.execute(t -> proveedorCU.darDeAlta(alta("ciego", false, 1), ctx));
+        altaActiva(alta("ciego", false, 1), ctx);
 
         SalidaEnrutamiento ruta =
                 transaccion.execute(t -> proveedorCU.enrutar(EntradaEnrutamiento.primera("idem-2"), ctx));
@@ -92,8 +92,8 @@ class CU99Test extends BaseDeAportes {
             "Dada una orden ya intentada con un proveedor caído · Cuando se conmuta a otro proveedor · Entonces se usa la misma clave de idempotencia y no se cobra dos veces")
     void criterio3() {
         ContextoSesion ctx = contextoDe(fixtura.usuario());
-        transaccion.execute(t -> proveedorCU.darDeAlta(alta("caido", true, 1), ctx));
-        transaccion.execute(t -> proveedorCU.darDeAlta(alta("suplente", true, 2), ctx));
+        altaActiva(alta("caido", true, 1), ctx);
+        altaActiva(alta("suplente", true, 2), ctx);
 
         SalidaEnrutamiento conmutada = transaccion.execute(
                 t -> proveedorCU.enrutar(new EntradaEnrutamiento("idem-3", List.of("caido"), Map.of("caido", 0)), ctx));
@@ -136,7 +136,7 @@ class CU99Test extends BaseDeAportes {
     @DisplayName("reintento: la misma clave de idempotencia dos veces devuelve la misma respuesta y un solo efecto")
     void reintento() {
         ContextoSesion ctx = contextoDe(fixtura.usuario());
-        transaccion.execute(t -> proveedorCU.darDeAlta(alta("estable", true, 1), ctx));
+        altaActiva(alta("estable", true, 1), ctx);
 
         SalidaEnrutamiento a =
                 transaccion.execute(t -> proveedorCU.enrutar(EntradaEnrutamiento.primera("idem-r"), ctx));
@@ -233,7 +233,7 @@ class CU99Test extends BaseDeAportes {
         assertThat(contar("SELECT count(*)::int FROM aportes.proveedor_pago")).isZero();
         assertThat(contar(
                         "SELECT count(*)::int FROM aportes.evento_dominio WHERE tipo = ?",
-                        "aportes.proveedor_activado"))
+                        "aportes.proveedor_dado_de_alta"))
                 .isZero();
     }
 }

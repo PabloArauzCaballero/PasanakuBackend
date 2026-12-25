@@ -66,7 +66,7 @@
 openapi: 3.1.0
 info:
   title: aportes
-  version: 2.3.1
+  version: 4.0.0
   description: >-
     Servicio aportes. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
@@ -267,7 +267,8 @@ paths:
       description: >-
         La columna referencia_credenciales guarda una REFERENCIA al almacen de
         secretos, nunca el secreto. Se comprueba antes de tocar la base: una clave que
-        llega a la fila ya se filtro aunque la transaccion se revierta.
+        llega a la fila ya se filtro aunque la transaccion se revierta. Desde 4.0.0 nace apagado (`activo: false`):
+        lo activa otra persona con activarProveedorDePago (R-TAR-31).
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
       requestBody:
@@ -277,10 +278,32 @@ paths:
             schema: { $ref: '#/components/schemas/EntradaProveedor' }
       responses:
         '201':
+          description: Proveedor dado de alta, sin recibir cobros hasta que otra persona lo active
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaProveedor' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /pagos/proveedores/{proveedorId}/activacion:
+    post:
+      operationId: activarProveedorDePago       # CU-99 · R-TAR-31
+      summary: Activar un proveedor de pago que dio de alta otra persona
+      description: >-
+        Exige PROVEEDOR_PAGO_ACTIVAR. Quien lo dio de alta recibe AP-CU99-07; uno que no existe o sin autor conocido,
+        AP-CU99-08. Activar uno ya activo responde lo mismo y no cambia nada.
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+        - { name: proveedorId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
           description: Proveedor activo
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaProveedor' }
+        '401':
+          description: Sin sesion
+        '403':
+          description: Sin PROVEEDOR_PAGO_ACTIVAR
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
   /pagos/webhooks-recibidos:

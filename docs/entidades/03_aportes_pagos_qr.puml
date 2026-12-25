@@ -752,6 +752,9 @@ entity "proveedor_pago" as prov {
   activo : BOOLEAN
   prioridad : SMALLINT
   clave_idempotencia : VARCHAR(100) <<NULL>>
+  # creado_por : UUID <<FK, NULL>>
+  # activado_por : UUID <<FK, NULL>>
+  activado_en : TIMESTAMPTZ <<NULL>>
 }
 
 entity "orden_cobro" as orden {

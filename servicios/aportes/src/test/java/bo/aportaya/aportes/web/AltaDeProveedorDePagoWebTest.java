@@ -2,6 +2,7 @@ package bo.aportaya.aportes.web;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
@@ -13,6 +14,8 @@ import bo.aportaya.aportes.aplicacion.CU100RecibirWebhookPasarela;
 import bo.aportaya.aportes.aplicacion.CU19ReembolsarPago;
 import bo.aportaya.aportes.aplicacion.CU99EnrutarProveedor;
 import bo.aportaya.aportes.aplicacion.ConsultarPlataformaDePagos;
+import bo.aportaya.plataforma.dominio.CodigoError;
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.SesionDeCargo;
 import java.util.UUID;
@@ -55,6 +58,9 @@ class AltaDeProveedorDePagoWebTest {
     private CU99EnrutarProveedor cu99;
 
     @MockitoBean
+    private bo.aportaya.aportes.aplicacion.CU99ActivarProveedor activacion;
+
+    @MockitoBean
     private CU100RecibirWebhookPasarela cu100;
 
     private ResultActions alta(String cuerpo) throws Exception {
@@ -69,16 +75,43 @@ class AltaDeProveedorDePagoWebTest {
     @DisplayName("un pedido válido crea el proveedor: 201 y la dirección llega entera al caso de uso")
     void pedidoValido() throws Exception {
         var id = UUID.randomUUID();
-        when(cu99.darDeAlta(any(), any())).thenReturn(new CU99EnrutarProveedor.SalidaAlta(id, "PASARELA_X", true));
+        when(cu99.darDeAlta(any(), any())).thenReturn(new CU99EnrutarProveedor.SalidaAlta(id, "PASARELA_X", false));
 
         alta(PEDIDO)
                 .andExpect(status().isCreated())
-                .andExpect(jsonPath("$.proveedorId").value(id.toString()));
+                .andExpect(jsonPath("$.proveedorId").value(id.toString()))
+                .andExpect(jsonPath("$.activo").value(false));
 
         var entrada = ArgumentCaptor.forClass(CU99EnrutarProveedor.EntradaAlta.class);
         verify(cu99).darDeAlta(entrada.capture(), any());
         assertThat(entrada.getValue().urlBase()).isEqualTo("https://pasarela.ejemplo.invalid/v1");
         assertThat(entrada.getValue().comisionPorcentual()).isEqualByComparingTo("1.25");
+    }
+
+    @Test
+    @DisplayName("activar: 200 con el permiso; quien lo dio de alta recibe 422 AP-CU99-07; los demas cargos, 403")
+    void activar() throws Exception {
+        var id = UUID.randomUUID();
+        when(activacion.activar(any(), any()))
+                .thenReturn(new CU99EnrutarProveedor.SalidaAlta(id, "PASARELA_X", true))
+                .thenThrow(new ErrorDeNegocio(CodigoError.de(99, 7), "Lo tiene que activar otra persona."));
+
+        activarComo("ADMIN_PLATAFORMA", id)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.activo").value(true));
+        activarComo("ADMIN_PLATAFORMA", id)
+                .andExpect(status().isUnprocessableEntity())
+                .andExpect(jsonPath("$.codigo").value("AP-CU99-07"));
+        for (String cargo : new String[] {"TESORERIA", "CONTABILIDAD", "SOPORTE", "AUDITOR_INTERNO"}) {
+            activarComo(cargo, id).andExpect(status().isForbidden());
+        }
+        verify(activacion, times(2)).activar(any(), any());
+    }
+
+    private ResultActions activarComo(String cargo, UUID id) throws Exception {
+        return mvc.perform(post("/pagos/proveedores/{id}/activacion", id)
+                .with(SesionDeCargo.de(cargo))
+                .header("Idempotency-Key", UUID.randomUUID()));
     }
 
     @ParameterizedTest(name = "{0} de {2} caracteres")

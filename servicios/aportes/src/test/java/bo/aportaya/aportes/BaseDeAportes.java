@@ -3,6 +3,7 @@ package bo.aportaya.aportes;
 import bo.aportaya.aportes.aplicacion.CU100RecibirWebhookPasarela;
 import bo.aportaya.aportes.aplicacion.CU19ReembolsarPago;
 import bo.aportaya.aportes.aplicacion.CU21CobrarAporte;
+import bo.aportaya.aportes.aplicacion.CU99ActivarProveedor;
 import bo.aportaya.aportes.aplicacion.CU99EnrutarProveedor;
 import bo.aportaya.aportes.aplicacion.DevolucionDeUnPago;
 import bo.aportaya.aportes.dominio.ProveedorDeSecretoWebhook;
@@ -49,6 +50,7 @@ abstract class BaseDeAportes {
     protected static bo.aportaya.aportes.aplicacion.AcreditacionDeOrdenDeCobro acreditacionDeOrden;
     protected static CU19ReembolsarPago reembolsoCU;
     protected static CU99EnrutarProveedor proveedorCU;
+    protected static CU99ActivarProveedor activarProveedorCU;
     protected static CU100RecibirWebhookPasarela webhookCU;
 
     /** El mismo secreto que firma el doble de la pasarela en los tests (Q-02). */
@@ -87,6 +89,8 @@ abstract class BaseDeAportes {
                 Duration.ofDays(7));
         proveedorCU = new CU99EnrutarProveedor(
                 datos, new ProveedorPagoRepositorio(), outbox, Reloj.delSistema(), UMBRAL_DE_SALUD);
+        activarProveedorCU =
+                new CU99ActivarProveedor(datos, new ProveedorPagoRepositorio(), outbox, Reloj.delSistema());
 
         ProveedorDeSecretoWebhook secretoFijo = codigo -> Optional.of(SECRETO_DE_PRUEBA);
         webhookCU = new CU100RecibirWebhookPasarela(
@@ -128,5 +132,12 @@ abstract class BaseDeAportes {
         } catch (RuntimeException e) {
             return raizDe(e);
         }
+    }
+
+    /** El alta de un proveedor hasta recibir cobros: uno lo da de alta y otra persona lo activa (R-TAR-31). */
+    protected CU99EnrutarProveedor.SalidaAlta altaActiva(CU99EnrutarProveedor.EntradaAlta entrada, ContextoSesion ctx) {
+        var alta = transaccion.execute(t -> proveedorCU.darDeAlta(entrada, ctx));
+        var otra = contextoDe(fixtura.usuario());
+        return transaccion.execute(t -> activarProveedorCU.activar(alta.proveedorId(), otra));
     }
 }

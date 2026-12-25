@@ -71,6 +71,9 @@ class PagosControllerWebTest {
     private CU99EnrutarProveedor cu99;
 
     @MockitoBean
+    private bo.aportaya.aportes.aplicacion.CU99ActivarProveedor activacion;
+
+    @MockitoBean
     private CU100RecibirWebhookPasarela cu100;
 
     private static Dinero bob(String monto) {

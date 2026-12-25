@@ -115,6 +115,11 @@ COLUMNAS_AGREGADAS = {
     ("regla_automatizacion", "definida_por"),
     ("regla_automatizacion", "activada_por"),
     ("regla_automatizacion", "activada_en"),
+    # 2026-12-25 · R-TAR-31 (E13): quien dio de alta un proveedor de pago y quien lo activo. NULL en los de antes: nadie lo
+    # sabe, y uno apagado de antes no se activa; se da de alta de nuevo.
+    ("proveedor_pago", "creado_por"),
+    ("proveedor_pago", "activado_por"),
+    ("proveedor_pago", "activado_en"),
     # 2026-12-25 · R-UIF-15 (E13): quien registro un oficio y quien preparo su respuesta. NULL en los de antes: nadie lo sabe.
     ("requerimiento_autoridad", "registrado_por"),
     ("requerimiento_autoridad", "preparada_por"),

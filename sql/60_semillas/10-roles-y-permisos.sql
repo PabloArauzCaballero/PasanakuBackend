@@ -190,7 +190,8 @@ INSERT INTO permiso (codigo, descripcion, recurso, accion, requiere_mfa, nivel_r
   ('RESENA_MODERAR', 'Sin asignar a propósito: las personas ya no escriben reseñas sobre otras; no hay qué moderar (CU-76)', 'resena', 'MODERAR_UNA', FALSE, 'MEDIO', TRUE),
   ('RECARGA_CONFIRMAR', 'Sin asignar a propósito: confirmar una recarga acreditada a mano; falta decidir qué cargo confirma', 'recarga', 'CONFIRMAR', TRUE, 'CRITICO', TRUE),
   ('DESEMBOLSO_RESPUESTA_CONFIRMAR', 'Sin asignar a propósito: confirmar la respuesta de un desembolso; falta decidir qué cargo confirma', 'orden_desembolso', 'CONFIRMAR', TRUE, 'CRITICO', TRUE),
-  ('COBRO_CONFIRMAR', 'Sin asignar a propósito: confirmar un cobro registrado a mano; falta decidir qué cargo confirma', 'cobro', 'CONFIRMAR', TRUE, 'CRITICO', TRUE)
+  ('COBRO_CONFIRMAR', 'Sin asignar a propósito: confirmar un cobro registrado a mano; falta decidir qué cargo confirma', 'cobro', 'CONFIRMAR', TRUE, 'CRITICO', TRUE),
+  ('PROVEEDOR_PAGO_ACTIVAR', 'Activar un proveedor de pago que dio de alta otra persona (CU-99, R-TAR-31)', 'proveedor_pago', 'ACTIVAR', TRUE, 'CRITICO', FALSE)
 ON CONFLICT (codigo) DO UPDATE SET nivel_riesgo = EXCLUDED.nivel_riesgo, exige_motivo = EXCLUDED.exige_motivo
   WHERE permiso.nivel_riesgo IS NULL;
 
@@ -553,7 +554,8 @@ INSERT INTO rol_permiso (rol_id, permiso_id) VALUES
   ((SELECT id FROM rol WHERE codigo = 'ANALISTA_CUMPLIMIENTO'), (SELECT id FROM permiso WHERE codigo = 'PARTICIPANTES_LEER')),
   ((SELECT id FROM rol WHERE codigo = 'COMPLIANCE_ANALYST'), (SELECT id FROM permiso WHERE codigo = 'PARTICIPANTES_LEER')),
   ((SELECT id FROM rol WHERE codigo = 'PUNTO_RECLAMO'), (SELECT id FROM permiso WHERE codigo = 'PARTICIPANTES_LEER')),
-  ((SELECT id FROM rol WHERE codigo = 'RISK_ANALYST'), (SELECT id FROM permiso WHERE codigo = 'PARTICIPANTES_LEER'))
+  ((SELECT id FROM rol WHERE codigo = 'RISK_ANALYST'), (SELECT id FROM permiso WHERE codigo = 'PARTICIPANTES_LEER')),
+  ((SELECT id FROM rol WHERE codigo = 'ADMIN_PLATAFORMA'), (SELECT id FROM permiso WHERE codigo = 'PROVEEDOR_PAGO_ACTIVAR'))
 ON CONFLICT (rol_id, permiso_id) DO NOTHING;
 
 -- P-3 (decisión de Pablo, 2026-11-24): nadie reúne funciones incompatibles. El oficial de cumplimiento registra los bloqueos por autoridad y el supervisor los levanta; el operador de publicidad da de alta anunciantes y liquida, y el aprobador de publicidad aprueba campañas. La siembra es DO NOTHING, así que una base ya sembrada conservaría las concesiones viejas: estos DELETE las retiran y son re-ejecutables (la segunda corrida no borra nada).

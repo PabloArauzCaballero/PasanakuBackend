@@ -1502,6 +1502,7 @@ ALTER TABLE limite_operativo_billetera
 | R-TAR-22 | Quien solicita la devolución de una comisión no la autoriza: dos personas, dos peticiones | Cuatro ojos reales (P-13) · dec7 H1.S1.M3 | [[CU-33 Devolver comisión y emitir nota de crédito]] |
 | R-TAR-23 | Una cotización es de quien la pidió: con la misma clave, otra cuenta obtiene la suya, y la misma cuenta con otro importe, hecho o tarifario se rechaza | Idempotencia (regla 91.1.4) · revisión de #991, 2026-12-25 | [[CU-30 Cotizar la comisión antes de operar]] |
 | R-TAR-30 | Un tarifario lo pone en vigencia otra persona que quien lo publicó; queda escrito quién fue, y quién lo publicó no se cambia después | Segregación de funciones · control interno | [[CU-34 Publicar un tarifario nuevo con preaviso]] |
+| R-TAR-31 | Un proveedor de pago lo activa otra persona que quien lo dio de alta; queda escrito quién fue, y ninguno de los dos se cambia después | Segregación de funciones · control interno | [[CU-99 Dar de alta un proveedor de pago y enrutar el cobro]] |
 
 ```sql
 -- R-TAR-01 · un solo tarifario vigente por código y rango
@@ -1631,6 +1632,41 @@ CREATE TRIGGER tg_tarifario_personas_no_se_borran
         (OLD.aprobado_por IS NOT NULL AND NEW.aprobado_por IS NULL)
      OR (OLD.puesto_vigente_por IS NOT NULL AND NEW.puesto_vigente_por IS NULL)))
   EXECUTE FUNCTION fn_tar_segunda_persona('quién publicó y quién puso en vigencia no se borran');
+
+-- R-TAR-31 · dos personas: quien da de alta un proveedor de pago no lo activa, porque por ahi pasa la plata. Los de la
+-- semilla nacen activos y sin autor; un servicio no puede insertar uno activo ni sin autor. Uno apagado sin autor (de
+-- antes de esta columna) no se activa: se da de alta de nuevo.
+CREATE OR REPLACE FUNCTION fn_tar_segunda_persona_de_proveedor() RETURNS trigger AS $$
+BEGIN
+  IF TG_NARGS > 0 THEN RAISE EXCEPTION 'R-TAR-31: %', TG_ARGV[0]; END IF;
+  IF NEW.creado_por IS DISTINCT FROM OLD.creado_por AND NEW.creado_por IS NOT NULL THEN
+    RAISE EXCEPTION 'R-TAR-31: quien dio de alta al proveedor no se cambia';
+  END IF;
+  IF NEW.activo AND NOT OLD.activo THEN
+    IF NEW.creado_por IS NULL OR NEW.activado_por IS NULL OR NEW.activado_por = NEW.creado_por THEN
+      RAISE EXCEPTION 'R-TAR-31: al proveedor lo activa otra persona que quien lo dio de alta';
+    END IF;
+  ELSIF NEW.activado_por IS DISTINCT FROM OLD.activado_por AND NEW.activado_por IS NOT NULL THEN
+    RAISE EXCEPTION 'R-TAR-31: quién activó al proveedor se escribe al activarlo, y no se cambia';
+  END IF;
+  RETURN NEW;
+END $$ LANGUAGE plpgsql;
+
+CREATE TRIGGER tg_proveedor_pago_segunda_persona
+  BEFORE UPDATE OF activo, creado_por, activado_por ON proveedor_pago
+  FOR EACH ROW EXECUTE FUNCTION fn_tar_segunda_persona_de_proveedor();
+
+CREATE TRIGGER tg_proveedor_pago_no_nace_activo
+  BEFORE INSERT ON proveedor_pago
+  FOR EACH ROW WHEN ((NEW.activo OR NEW.creado_por IS NULL) AND current_user LIKE 'svc\_%')
+  EXECUTE FUNCTION fn_tar_segunda_persona_de_proveedor('un proveedor nace apagado y con quien lo dio de alta');
+
+CREATE TRIGGER tg_proveedor_pago_personas_no_se_borran
+  BEFORE UPDATE OF creado_por, activado_por ON proveedor_pago
+  FOR EACH ROW WHEN (current_user LIKE 'svc\_%' AND (
+        (OLD.creado_por IS NOT NULL AND NEW.creado_por IS NULL)
+     OR (OLD.activado_por IS NOT NULL AND NEW.activado_por IS NULL)))
+  EXECUTE FUNCTION fn_tar_segunda_persona_de_proveedor('quién dio de alta y quién activó no se borran');
 
 -- R-TAR-09 · unicidad fiscal
 ALTER TABLE factura_electronica

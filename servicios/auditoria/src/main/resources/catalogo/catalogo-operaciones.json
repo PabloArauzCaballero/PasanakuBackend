@@ -688,7 +688,7 @@
     "modulo": "aportes",
     "cu": null,
     "proposito": "Dar de alta un proveedor de pago",
-    "explicacionNegocio": "La columna referencia_credenciales guarda una REFERENCIA al almacen de secretos, nunca el secreto. Se comprueba antes de tocar la base: una clave que llega a la fila ya se filtro aunque la transaccion se revierta.",
+    "explicacionNegocio": "La columna referencia_credenciales guarda una REFERENCIA al almacen de secretos, nunca el secreto. Se comprueba antes de tocar la base: una clave que llega a la fila ya se filtro aunque la transaccion se revierta. Desde 4.0.0 nace apagado (`activo: false`): lo activa otra persona con activarProveedorDePago (R-TAR-31).",
     "explicacionSistema": "Servicio `aportes`; contrato `servicios/aportes/src/main/resources/openapi/aportes.yaml`, operación `darDeAltaProveedor`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "CRITICO",
@@ -851,8 +851,131 @@
       {
         "codigo": "EXITO",
         "http": 201,
+        "condicion": "Proveedor dado de alta, sin recibir cobros hasta que otra persona lo active",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "aporte-mora-cobertura",
+      "nombre": "Del aporte del período a la mora, el recargo y la declaración de incumplimiento",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "aportes-activarProveedorDePago",
+    "servicio": "aportes",
+    "metodo": "POST",
+    "ruta": "/pagos/proveedores/{proveedorId}/activacion",
+    "operationId": "activarProveedorDePago",
+    "modulo": "aportes",
+    "cu": null,
+    "proposito": "Activar un proveedor de pago que dio de alta otra persona",
+    "explicacionNegocio": "Exige PROVEEDOR_PAGO_ACTIVAR. Quien lo dio de alta recibe AP-CU99-07; uno que no existe o sin autor conocido, AP-CU99-08. Activar uno ya activo responde lo mismo y no cambia nada.",
+    "explicacionSistema": "Servicio `aportes`; contrato `servicios/aportes/src/main/resources/openapi/aportes.yaml`, operación `activarProveedorDePago`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "aportes",
+        "tabla": "pago",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `pago` al invocar `activarProveedorDePago`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "aportes",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_activarProveedorDePago",
+      "campos": [
+        {
+          "nombre": "param",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: None",
+          "descripcion": "Parámetro None"
+        },
+        {
+          "nombre": "proveedorId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro proveedorId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "SalidaProveedor",
+      "campos": [
+        {
+          "nombre": "proveedorId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo proveedorId de la operación"
+        },
+        {
+          "nombre": "codigo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo codigo de la operación"
+        },
+        {
+          "nombre": "activo",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo activo de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "null": "1",
+      "proveedorId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "proveedorId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "codigo": "Ejemplo de texto",
+      "activo": true
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
         "condicion": "Proveedor activo",
         "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin PROVEEDOR_PAGO_ACTIVAR",
+        "siguiente": "Rechazo: el flujo no avanza"
       },
       {
         "codigo": "HTTP_422",

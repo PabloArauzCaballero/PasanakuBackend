@@ -16,6 +16,9 @@ CREATE TABLE IF NOT EXISTS aportes.proveedor_pago (
   activo                             BOOLEAN DEFAULT FALSE NOT NULL,
   prioridad                          SMALLINT NOT NULL,
   clave_idempotencia                 VARCHAR(100),
+  creado_por                         UUID,
+  activado_por                       UUID,
+  activado_en                        TIMESTAMPTZ,
   CONSTRAINT pk_proveedor_pago PRIMARY KEY (id),
   CONSTRAINT ck_proveedor_pago_tipo CHECK (tipo IN ('BANCO', 'BILLETERA', 'PASARELA'))
 );

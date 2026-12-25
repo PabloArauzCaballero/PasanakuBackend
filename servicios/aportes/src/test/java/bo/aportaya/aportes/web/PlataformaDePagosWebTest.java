@@ -43,6 +43,9 @@ class PlataformaDePagosWebTest {
     private CU99EnrutarProveedor cu99;
 
     @MockitoBean
+    private bo.aportaya.aportes.aplicacion.CU99ActivarProveedor activacion;
+
+    @MockitoBean
     private CU100RecibirWebhookPasarela cu100;
 
     private static final UUID ID = UUID.fromString("00000000-0000-4000-8000-000000000001");

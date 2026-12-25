@@ -64,7 +64,7 @@ class CU99IdempotenciaTest extends BaseDeAportes {
         assertThat(segunda.proveedorId()).isEqualTo(primera.proveedorId());
         assertThat(filasDe(codigo)).isEqualTo(1);
         assertThat(contar(
-                        "SELECT count(*)::int FROM aportes.evento_dominio WHERE tipo = 'aportes.proveedor_activado' AND agregado_id = ?",
+                        "SELECT count(*)::int FROM aportes.evento_dominio WHERE tipo = 'aportes.proveedor_dado_de_alta' AND agregado_id = ?",
                         primera.proveedorId()))
                 .isEqualTo(1);
     }

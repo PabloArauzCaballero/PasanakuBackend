@@ -21,8 +21,14 @@ ALTER TABLE aportes.orden_cobro ADD CONSTRAINT ck_orden_cobro_monto_comision CHE
 COMMENT ON COLUMN aportes.orden_cobro.monto_comision IS 'CK: >= 0';
 ALTER TABLE aportes.orden_cobro ADD COLUMN IF NOT EXISTS usuario_pagador_id UUID;
 COMMENT ON COLUMN aportes.orden_cobro.usuario_pagador_id IS 'NULL';
+ALTER TABLE aportes.proveedor_pago ADD COLUMN IF NOT EXISTS activado_en TIMESTAMPTZ;
+COMMENT ON COLUMN aportes.proveedor_pago.activado_en IS 'NULL';
+ALTER TABLE aportes.proveedor_pago ADD COLUMN IF NOT EXISTS activado_por UUID;
+COMMENT ON COLUMN aportes.proveedor_pago.activado_por IS 'FK, NULL';
 ALTER TABLE aportes.proveedor_pago ADD COLUMN IF NOT EXISTS clave_idempotencia VARCHAR(100);
 COMMENT ON COLUMN aportes.proveedor_pago.clave_idempotencia IS 'Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).';
+ALTER TABLE aportes.proveedor_pago ADD COLUMN IF NOT EXISTS creado_por UUID;
+COMMENT ON COLUMN aportes.proveedor_pago.creado_por IS 'FK, NULL';
 ALTER TABLE aportes.reembolso ADD COLUMN IF NOT EXISTS clave_idempotencia VARCHAR(100);
 COMMENT ON COLUMN aportes.reembolso.clave_idempotencia IS 'Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).';
 ALTER TABLE aportes.reembolso ADD COLUMN IF NOT EXISTS moneda CHAR(3);

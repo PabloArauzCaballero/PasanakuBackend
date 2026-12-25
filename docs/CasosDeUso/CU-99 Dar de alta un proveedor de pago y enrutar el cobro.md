@@ -34,6 +34,8 @@ normas: [ASFI tercerización, BCB pagos, continuidad operativa, ASFI Res. 540/20
 1. Se crea [[proveedor_pago]] con `codigo`, `nombre`, `tipo`, `url_base`,
    `referencia_credenciales`, `comision_fija`, `comision_porcentual`,
    `soporta_webhook`, `soporta_consulta_estado`, `activo` y `prioridad`.
+   **Nace apagado.** Lo activa otra persona que quien lo dio de alta (`R-TAR-31`): hasta
+   entonces no recibe ningún cobro.
 2. Se implementa el adaptador contra la **misma interfaz** que los existentes: crear
    orden, consultar estado, reembolsar, desembolsar. Si el proveedor no soporta una
    operación, el adaptador lo declara y el enrutador no se lo pide.
@@ -111,6 +113,8 @@ export const ErroresCU99 = {
   SIN_COBERTURA:           'AP-CU99-04',
   CREDENCIAL_EN_TABLA:     'AP-CU99-05',
   PROVEEDOR_DEGRADADO:     'AP-CU99-06',
+  MISMA_PERSONA:           'AP-CU99-07',
+  PROVEEDOR_NO_ACTIVABLE:  'AP-CU99-08',
 } as const
 ```
 
@@ -122,6 +126,8 @@ export const ErroresCU99 = {
 | `SIN_COBERTURA` | Ningún proveedor activo cubre esa entidad, moneda y operación |
 | `CREDENCIAL_EN_TABLA` | Se intentó guardar una credencial en vez de su referencia (`R-SEG-01`) |
 | `PROVEEDOR_DEGRADADO` | El elegido está bajo el umbral de salud; se conmuta |
+| `MISMA_PERSONA` | Lo quiere activar quien lo dio de alta (`R-TAR-31`) |
+| `PROVEEDOR_NO_ACTIVABLE` | No existe, o es anterior a la regla y no se sabe quién lo dio de alta |
 
 ## Descomposición atómica
 
@@ -139,7 +145,8 @@ export const ErroresCU99 = {
 
 | Emite | Dispara | Exige |
 | --- | --- | --- |
-| `proveedor.activado` | Ingreso gradual de tráfico y medición de salud | `PROVEEDORES_ADMINISTRAR` |
+| `proveedor.dado_de_alta` | Espera a la segunda persona | `PROVEEDOR_PAGO_REGISTRAR` |
+| `proveedor.activado` | Ingreso gradual de tráfico y medición de salud | `PROVEEDOR_PAGO_ACTIVAR` |
 | `proveedor.degradado` | Conmutación y aviso a operaciones | — |
 | `cobro.enrutado` | Emisión del QR o del enlace y registro del intento | `BILLETERA_OPERAR` |
 | — | Trabajo que consulta estado de órdenes sin acuse y alimenta la conciliación | — |
@@ -154,7 +161,7 @@ export const ErroresCU99 = {
 ## Restricciones aplicables
 
 `R-SEG-01` · `R-BIL-06` · `R-BIL-31` · `R-BIL-10` · `R-BIL-12` · `R-LIC-01` · `R-AUD-01` ·
-`R-AUD-04` · `R-RIS-03`
+`R-AUD-04` · `R-RIS-03` · `R-TAR-31`
 
 ## Evidencia que deja
 
@@ -168,6 +175,14 @@ export const ErroresCU99 = {
 Dado un proveedor con contrato y pruebas completas
 Cuando se lo activa
 Entonces recibe tráfico según su prioridad y su salud se empieza a medir
+
+Dado un proveedor recién dado de alta
+Cuando lo quiere activar quien lo dio de alta
+Entonces AP-CU99-07, sigue apagado y no recibe ningún cobro
+
+Dado un proveedor recién dado de alta
+Cuando lo activa otra persona
+Entonces recibe cobros y queda escrito quién hizo cada cosa
 
 Dado un proveedor sin soporte de consulta de estado
 Cuando una orden sufre timeout

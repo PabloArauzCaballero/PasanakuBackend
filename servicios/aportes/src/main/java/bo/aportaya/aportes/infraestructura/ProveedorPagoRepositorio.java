@@ -52,7 +52,8 @@ public class ProveedorPagoRepositorio {
             boolean soportaWebhook,
             boolean soportaConsultaEstado,
             int prioridad,
-            String claveIdempotencia) {
+            String claveIdempotencia,
+            UUID creadoPor) {
 
         UUID id = UUID.randomUUID();
         dsl.insertInto(DSL.table(DSL.name("aportes", "proveedor_pago")))
@@ -66,11 +67,44 @@ public class ProveedorPagoRepositorio {
                 .set(DSL.field("comision_porcentual", BigDecimal.class), comisionPorcentual)
                 .set(DSL.field("soporta_webhook", Boolean.class), soportaWebhook)
                 .set(DSL.field("soporta_consulta_estado", Boolean.class), soportaConsultaEstado)
-                .set(DSL.field("activo", Boolean.class), true)
+                .set(DSL.field("activo", Boolean.class), false)
+                .set(DSL.field("creado_por", UUID.class), creadoPor)
                 .set(DSL.field("prioridad", Short.class), (short) prioridad)
                 .set(DSL.field("clave_idempotencia", String.class), claveIdempotencia)
                 .execute();
         return id;
+    }
+
+    public record ParaActivar(
+            UUID id, String codigo, int prioridad, boolean activo, java.util.Optional<UUID> creadoPor) {}
+
+    /** El proveedor, tomado hasta el fin de la transaccion: dos activaciones a la vez se ven una a la otra. */
+    public java.util.Optional<ParaActivar> bloquear(DSLContext dsl, UUID id) {
+        return dsl.select(
+                        DSL.field("id", UUID.class),
+                        DSL.field("codigo", String.class),
+                        DSL.field("prioridad", Short.class),
+                        DSL.field("activo", Boolean.class),
+                        DSL.field("creado_por", UUID.class))
+                .from(DSL.table(DSL.name("aportes", "proveedor_pago")))
+                .where(DSL.field("id", UUID.class).eq(id))
+                .forUpdate()
+                .fetchOptional(f -> new ParaActivar(
+                        f.get("id", UUID.class),
+                        f.get("codigo", String.class),
+                        f.get("prioridad", Short.class),
+                        f.get("activo", Boolean.class),
+                        java.util.Optional.ofNullable(f.get("creado_por", UUID.class))));
+    }
+
+    public void activar(DSLContext dsl, UUID id, UUID quien, java.time.OffsetDateTime ahora) {
+        dsl.update(DSL.table(DSL.name("aportes", "proveedor_pago")))
+                .set(DSL.field("activo", Boolean.class), true)
+                .set(DSL.field("activado_por", UUID.class), quien)
+                .set(DSL.field("activado_en", java.time.OffsetDateTime.class), ahora)
+                .where(DSL.field("id", UUID.class).eq(id))
+                .and(DSL.field("activo", Boolean.class).isFalse())
+                .execute();
     }
 
     /** F1.L1.M09 · la clave hasta el fin de la transaccion: dos reintentos del alta no corren a la vez. */

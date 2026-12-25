@@ -2,6 +2,7 @@ package bo.aportaya.aportes.web;
 
 import bo.aportaya.aportes.aplicacion.CU100RecibirWebhookPasarela;
 import bo.aportaya.aportes.aplicacion.CU19ReembolsarPago;
+import bo.aportaya.aportes.aplicacion.CU99ActivarProveedor;
 import bo.aportaya.aportes.aplicacion.CU99EnrutarProveedor;
 import bo.aportaya.aportes.aplicacion.ConsultarPlataformaDePagos;
 import bo.aportaya.aportes.web.generado.PagosApi;
@@ -35,6 +36,7 @@ public class PagosController implements PagosApi {
 
     private final CU19ReembolsarPago cu19;
     private final CU99EnrutarProveedor cu99;
+    private final CU99ActivarProveedor activacion;
     private final CU100RecibirWebhookPasarela cu100;
     private final ConsultarPlataformaDePagos plataforma;
     private final SesionDeLaPeticion sesion;
@@ -42,11 +44,13 @@ public class PagosController implements PagosApi {
     public PagosController(
             CU19ReembolsarPago cu19,
             CU99EnrutarProveedor cu99,
+            CU99ActivarProveedor activacion,
             CU100RecibirWebhookPasarela cu100,
             ConsultarPlataformaDePagos plataforma,
             SesionDeLaPeticion sesion) {
         this.cu19 = cu19;
         this.cu99 = cu99;
+        this.activacion = activacion;
         this.cu100 = cu100;
         this.plataforma = plataforma;
         this.sesion = sesion;
@@ -138,11 +142,22 @@ public class PagosController implements PagosApi {
                         idempotencyKey.toString()),
                 sesion.actual());
 
+        return ResponseEntity.status(HttpStatus.CREATED).body(proveedor(salida));
+    }
+
+    @Override
+    @Permiso("PROVEEDOR_PAGO_ACTIVAR")
+    public ResponseEntity<SalidaProveedor> activarProveedorDePago(UUID idempotencyKey, UUID proveedorId) {
+        Traza.marcarCasoDeUso("CU-99", proveedorId.toString());
+        return ResponseEntity.ok(proveedor(activacion.activar(proveedorId, sesion.actual())));
+    }
+
+    private static SalidaProveedor proveedor(CU99EnrutarProveedor.SalidaAlta salida) {
         var respuesta = new SalidaProveedor();
         respuesta.setProveedorId(salida.proveedorId());
         respuesta.setCodigo(salida.codigo());
         respuesta.setActivo(salida.activo());
-        return ResponseEntity.status(HttpStatus.CREATED).body(respuesta);
+        return respuesta;
     }
 
     @Override
