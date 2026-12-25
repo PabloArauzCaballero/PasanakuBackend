@@ -23,6 +23,8 @@ abstract final class TextosDeMisCompras {
   static String compradaEl(String fecha) => 'Comprada el $fecha';
   static const verOferta = 'Ver la oferta';
   static const pasoAPagar = 'Apartando tu plata';
+  static const pasoAPagarDetalle =
+      'Todavía no está confirmada. Deslizá hacia abajo para ver cómo sigue.';
   static const pasoApartada = 'Plata apartada';
   static const pasoApartadaDetalle =
       'Salió de tu saldo disponible, pero el comercio todavía no la cobró.';
@@ -32,7 +34,8 @@ abstract final class TextosDeMisCompras {
   static const pasoRetiroPorMensaje =
       'Escribile al comercio para acordar dónde y cuándo te la entrega.';
   static const pasoEntrega = 'Entrega confirmada';
-  static String entregadaEl(String fecha) => 'El $fecha. El comercio ya cobra.';
+  static String entregadaEl(String fecha, {required bool pagada}) =>
+      pagada ? 'El $fecha. El comercio ya cobró.' : 'El $fecha.';
   static String vuelve(String fecha) =>
       'Si no hay entrega antes del $fecha, la plata vuelve sola a tu saldo.';
   static const rechazadaDetalle =

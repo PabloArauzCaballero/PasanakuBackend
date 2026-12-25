@@ -8,8 +8,10 @@ abstract final class TextosDeRetiro {
       'Este comercio no publicó sucursales. Escribile antes de comprar para acordar dónde y '
       'cuándo te lo entrega.';
   static const fallo =
-      'No pudimos traer las sucursales. Podés acordar la entrega por mensaje o probar de nuevo.';
+      'No pudimos traer las sucursales. Probá de nuevo en un momento.';
   static const reintentar = 'Probar de nuevo';
+  static const faltanSucursales =
+      'Antes de comprar tenemos que saber dónde se retira. Tocá «Probar de nuevo».';
   static const faltaElegir = 'Elegí en qué sucursal lo retirás.';
   static const horarioAConsultar = 'Horario a consultar';
   static String verTodas(int n) => 'Ver las $n sucursales';

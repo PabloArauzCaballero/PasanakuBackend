@@ -1,3 +1,5 @@
+import 'package:aportaya_cliente_publicidad/aportaya_cliente_publicidad.dart';
+
 /// Los textos de la tienda de aliados (CORR-C H4 y H5). El catálogo viene del servidor
 /// (`GET /publicidad/catalogo`); la compra (`POST /publicidad/compras`, CU-139) retiene el
 /// saldo 7 días y se le paga al aliado solo cuando confirma la entrega.
@@ -75,6 +77,13 @@ abstract final class TextosDeLaTienda {
   static const confirmarTitulo = 'Confirmá tu compra';
   static String confirmar(String importe) => 'Comprar por $importe';
   static const comprando = 'Comprando…';
+  static String avisoDe(SalidaCompraEstadoEnum estado, String aliado) =>
+      switch (estado) {
+        SalidaCompraEstadoEnum.RETENIDA => listo(aliado),
+        SalidaCompraEstadoEnum.PENDIENTE_RETENCION =>
+          'Estamos procesando tu compra. Acá vas a ver cuando esté lista.',
+        _ => 'Ya habías hecho esta compra. Así está ahora.',
+      };
   static String listo(String aliado) =>
       'Compra hecha. $aliado cobra recién cuando te la entregue.';
   static const yaNoEsta = 'Esta oferta ya no está disponible';

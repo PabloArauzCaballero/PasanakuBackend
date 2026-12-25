@@ -133,19 +133,26 @@ primero, y buscador, categorías y filtros sin tener que desplazar.
 ## H6 — Compra confirmada y servidor real (agregado el 2026-12-25, después de abrir el PR #975)
 **CA:** Dada una compra, cuando toco «Comprar», entonces la app pide siempre una segunda confirmación; y el recorrido completo
 anda contra el servidor de E3.
-**DoD:** pruebas dirigidas y el recorrido con su salida en `evidencia/`. **Estado:** TODO
+**DoD:** pruebas dirigidas y el recorrido con su salida en `evidencia/`. **Estado:** A MEDIAS
 
 Origen: decisión del usuario del 2026-12-25 (toda compra pide segunda confirmación, sin importar el monto), transmitida por la
-orquestadora, y la renumeración del contrato de E3. Va en un PR aparte.
+orquestadora; la renumeración del contrato de E3; y la revisión de R2 sobre el PR #975. M4 y M5 entran en el #975; el resto, en
+un PR aparte.
 
 ### H6.S1 — Cierre
-**CA:** ídem hito. **DoD:** ídem. **Estado:** TODO
+**CA:** ídem hito. **DoD:** ídem. **Estado:** A MEDIAS
+
+Mientras faltan las piezas de otros se trabaja contra dobles del contrato en tres niveles (regla 65): correcto, límite e inválido.
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
 | H6.S1.M1 | Segunda confirmación al comprar, con el componente común de E2 | Cancelar, equivocarse o que venza no compra ni pierde lo elegido | `flutter test test/alianzas/compra_test.dart` | TODO |
-| H6.S1.M2 | Adaptar a publicidad 4.0.0 (CU-167/168/169 y sus errores) | Ningún `AP-CU167/161/162` en la app; campos comparados con el YAML | `git grep AP-CU16` + `evidencia/contrato-e3.txt` | TODO |
-| H6.S1.M3 | Recorrido de compra, chat y entrega contra el servidor real | La compra llega a PAGADA con el código | recorrido con su salida en `evidencia/` | TODO |
+| H6.S1.M2 | Adaptar a publicidad 4.0.0 (CU-167/168/169 y sus errores) | Ningún `AP-CU160/161/162` en la app; campos comparados con el YAML 4.0.0 | `git grep AP-CU16` + `evidencia/contrato-e3.txt` | A MEDIAS: números cambiados; falta que E3 suba 4.0.0 |
+| H6.S1.M3 | Recorrido de compra, chat y entrega contra el servidor real | La compra llega a PAGADA con el código | recorrido con su salida en `evidencia/` | A MEDIAS: llega solo con dos arreglos del servidor en una copia descartable |
+| H6.S1.M4 | Un 201 no es una compra hecha: se mira su estado (R2, P1) | Solo RETENIDA dice «Compra hecha»; una prueba por estado | `flutter test test/alianzas/compra_test.dart` | HECHO |
+| H6.S1.M5 | «Guardados» solo si el servidor lo ofrece; sin sucursales cargadas no se compra (R2, P2) | Sin botón contra 2.0.0; con 500 en sucursales no sale el pedido | `flutter test test/alianzas` | HECHO |
+| H6.S1.M6 | La clave de la compra sobrevive a cerrar la app (R2, P2) | Reabrir y comprar lo mismo retoma la compra | prueba con el almacén seguro | TODO |
+| H6.S1.M7 | Los botones de dos renglones no tocan el borde con letra al doble (R2, P3) | Mirado a 320 px, letra 2× | capturas | TODO |
 
 Dependen de: E2 (componente), E1 (contrato de la confirmación para la compra) y E3 (4.0.0 con la numeración nueva).
 

@@ -92,6 +92,9 @@ void main() {
           await montar(t);
           expect(find.text(texto), findsOneWidget);
           expect(find.byKey(const ValueKey('compra-codigo')), findsNothing);
+          if (estado == 'PENDIENTE_RETENCION') {
+            expect(find.textContaining('Salió de tu saldo'), findsNothing);
+          }
           expect(find.byKey(const ValueKey('compra-cancelar')), findsNothing);
         },
       );
