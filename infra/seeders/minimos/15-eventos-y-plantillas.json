@@ -930,6 +930,123 @@
           "canales_permitidos": "IN_APP,PUSH,CORREO",
           "cadena_respaldo": "PUSH>CORREO",
           "activo": true
+        },
+        {
+          "tipo": "PASANAKU_TERMINADO",
+          "descripcion": "Terminó el ciclo del grupo",
+          "categoria": "TRANSACCIONAL",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "PUSH>CORREO",
+          "activo": true
+        },
+        {
+          "tipo": "PAGO_AUTOMATICO_APAGADO",
+          "descripcion": "Se apagó el pago automático de las cuotas; no se puede desactivar y espera al horario de envío",
+          "categoria": "TRANSACCIONAL",
+          "es_obligatorio": true,
+          "prioridad": "BAJA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "PUSH>CORREO",
+          "activo": true
+        },
+        {
+          "tipo": "RECLAMO_DE_ENTREGA_ABIERTO",
+          "descripcion": "El negocio dice que entregó una compra y falta la respuesta del cliente",
+          "categoria": "TRANSACCIONAL",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "PUSH>CORREO",
+          "activo": true
+        },
+        {
+          "tipo": "RECLAMO_DE_ENTREGA_RESUELTO",
+          "descripcion": "Se resolvió el reclamo de una entrega",
+          "categoria": "TRANSACCIONAL",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "PUSH>CORREO",
+          "activo": true
+        },
+        {
+          "tipo": "PAGO_SIN_APLICAR",
+          "descripcion": "Entró un pago que todavía no se pudo aplicar a la cuota",
+          "categoria": "TRANSACCIONAL",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "PUSH>CORREO",
+          "activo": true
+        },
+        {
+          "tipo": "PAGO_APLICADO_DESPUES",
+          "descripcion": "El pago que estaba sin aplicar quedó en la cuota",
+          "categoria": "TRANSACCIONAL",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "PUSH>CORREO",
+          "activo": true
+        },
+        {
+          "tipo": "PAGO_DEVUELTO",
+          "descripcion": "El pago que no se pudo aplicar se devolvió",
+          "categoria": "TRANSACCIONAL",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "PUSH>CORREO",
+          "activo": true
+        },
+        {
+          "tipo": "REPARTO_COMPLETA_BOLSA",
+          "descripcion": "Al terminar el pasanaku se acreditó en el saldo plata que faltaba de una bolsa",
+          "categoria": "TRANSACCIONAL",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "PUSH>CORREO",
+          "activo": true
+        },
+        {
+          "tipo": "REPARTO_DEVOLUCION",
+          "descripcion": "Se devolvió al saldo lo que aportó quien se retiró de un pasanaku",
+          "categoria": "TRANSACCIONAL",
+          "es_obligatorio": true,
+          "prioridad": "ALTA",
+          "es_transaccional": true,
+          "permite_agrupacion": false,
+          "ventana_deduplicacion_min": 0,
+          "canales_permitidos": "IN_APP,PUSH,CORREO",
+          "cadena_respaldo": "PUSH>CORREO",
+          "activo": true
         }
       ]
     },
@@ -3704,6 +3821,357 @@
           },
           "canal": "CORREO",
           "descripcion": "Tenés plazo para contarnos qué pasó",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "PASANAKU_TERMINADO_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "PASANAKU_TERMINADO"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Tu pasanaku terminó",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "PASANAKU_TERMINADO_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "PASANAKU_TERMINADO"
+          },
+          "canal": "PUSH",
+          "descripcion": "Tu pasanaku terminó",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "PASANAKU_TERMINADO_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "PASANAKU_TERMINADO"
+          },
+          "canal": "CORREO",
+          "descripcion": "Tu pasanaku terminó",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "PAGO_AUTOMATICO_APAGADO_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "PAGO_AUTOMATICO_APAGADO"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Apagamos el pago automático",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "PAGO_AUTOMATICO_APAGADO_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "PAGO_AUTOMATICO_APAGADO"
+          },
+          "canal": "PUSH",
+          "descripcion": "Apagamos el pago automático",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "PAGO_AUTOMATICO_APAGADO_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "PAGO_AUTOMATICO_APAGADO"
+          },
+          "canal": "CORREO",
+          "descripcion": "Apagamos el pago automático",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "RECLAMO_DE_ENTREGA_ABIERTO_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RECLAMO_DE_ENTREGA_ABIERTO"
+          },
+          "canal": "IN_APP",
+          "descripcion": "¿Recibiste tu compra?",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "RECLAMO_DE_ENTREGA_ABIERTO_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RECLAMO_DE_ENTREGA_ABIERTO"
+          },
+          "canal": "PUSH",
+          "descripcion": "¿Recibiste tu compra?",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "RECLAMO_DE_ENTREGA_ABIERTO_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RECLAMO_DE_ENTREGA_ABIERTO"
+          },
+          "canal": "CORREO",
+          "descripcion": "¿Recibiste tu compra?",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "RECLAMO_DE_ENTREGA_RESUELTO_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RECLAMO_DE_ENTREGA_RESUELTO"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Se resolvió el reclamo de una compra",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "RECLAMO_DE_ENTREGA_RESUELTO_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RECLAMO_DE_ENTREGA_RESUELTO"
+          },
+          "canal": "PUSH",
+          "descripcion": "Se resolvió el reclamo de una compra",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "RECLAMO_DE_ENTREGA_RESUELTO_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "RECLAMO_DE_ENTREGA_RESUELTO"
+          },
+          "canal": "CORREO",
+          "descripcion": "Se resolvió el reclamo de una compra",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "PAGO_SIN_APLICAR_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "PAGO_SIN_APLICAR"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Recibimos tu pago",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "PAGO_SIN_APLICAR_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "PAGO_SIN_APLICAR"
+          },
+          "canal": "PUSH",
+          "descripcion": "Recibimos tu pago",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "PAGO_SIN_APLICAR_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "PAGO_SIN_APLICAR"
+          },
+          "canal": "CORREO",
+          "descripcion": "Recibimos tu pago",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "PAGO_APLICADO_DESPUES_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "PAGO_APLICADO_DESPUES"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Tu pago ya figura en tu cuota",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "PAGO_APLICADO_DESPUES_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "PAGO_APLICADO_DESPUES"
+          },
+          "canal": "PUSH",
+          "descripcion": "Tu pago ya figura en tu cuota",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "PAGO_APLICADO_DESPUES_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "PAGO_APLICADO_DESPUES"
+          },
+          "canal": "CORREO",
+          "descripcion": "Tu pago ya figura en tu cuota",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "PAGO_DEVUELTO_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "PAGO_DEVUELTO"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Te devolvimos un pago",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "PAGO_DEVUELTO_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "PAGO_DEVUELTO"
+          },
+          "canal": "PUSH",
+          "descripcion": "Te devolvimos un pago",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "PAGO_DEVUELTO_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "PAGO_DEVUELTO"
+          },
+          "canal": "CORREO",
+          "descripcion": "Te devolvimos un pago",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "REPARTO_COMPLETA_BOLSA_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "REPARTO_COMPLETA_BOLSA"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Te llegó plata que faltaba de tu bolsa",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "REPARTO_COMPLETA_BOLSA_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "REPARTO_COMPLETA_BOLSA"
+          },
+          "canal": "PUSH",
+          "descripcion": "Te llegó plata que faltaba de tu bolsa",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "REPARTO_COMPLETA_BOLSA_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "REPARTO_COMPLETA_BOLSA"
+          },
+          "canal": "CORREO",
+          "descripcion": "Te llegó plata que faltaba de tu bolsa",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "REPARTO_DEVOLUCION_IN_APP",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "REPARTO_DEVOLUCION"
+          },
+          "canal": "IN_APP",
+          "descripcion": "Te devolvimos plata que aportaste",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "REPARTO_DEVOLUCION_PUSH",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "REPARTO_DEVOLUCION"
+          },
+          "canal": "PUSH",
+          "descripcion": "Te devolvimos plata que aportaste",
+          "categoria_proveedor": "UTILITY",
+          "estado_aprobacion": "APROBADA",
+          "id_plantilla_proveedor": null,
+          "activa": true
+        },
+        {
+          "codigo": "REPARTO_DEVOLUCION_CORREO",
+          "evento_id": {
+            "$ref": "evento_notificable",
+            "tipo": "REPARTO_DEVOLUCION"
+          },
+          "canal": "CORREO",
+          "descripcion": "Te devolvimos plata que aportaste",
           "categoria_proveedor": "UTILITY",
           "estado_aprobacion": "APROBADA",
           "id_plantilla_proveedor": null,
@@ -8749,6 +9217,636 @@
             "monto": "money",
             "comprobante": "string",
             "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "PASANAKU_TERMINADO_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Tu pasanaku terminó",
+          "cuerpo": "{{fecha}} · Tu pasanaku terminó. Mirá cómo quedó en la app.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "PASANAKU_TERMINADO_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Tu pasanaku terminó",
+          "cuerpo": "{{fecha}} · Tu pasanaku terminó. Mirá cómo quedó en la app.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "PASANAKU_TERMINADO_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Tu pasanaku terminó",
+          "cuerpo": "{{fecha}} · Tu pasanaku terminó. Mirá cómo quedó en la app.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "PAGO_AUTOMATICO_APAGADO_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Apagamos el pago automático",
+          "cuerpo": "{{fecha}} · Apagamos el pago automático de tus cuotas porque todavía no está disponible. No se te cobró nada con él. Pagá cada cuota desde la app antes de su fecha.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "PAGO_AUTOMATICO_APAGADO_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Apagamos el pago automático",
+          "cuerpo": "{{fecha}} · Apagamos el pago automático de tus cuotas porque todavía no está disponible. No se te cobró nada con él. Pagá cada cuota desde la app antes de su fecha.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "PAGO_AUTOMATICO_APAGADO_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Apagamos el pago automático",
+          "cuerpo": "{{fecha}} · Apagamos el pago automático de tus cuotas porque todavía no está disponible. No se te cobró nada con él. Pagá cada cuota desde la app antes de su fecha.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RECLAMO_DE_ENTREGA_ABIERTO_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "¿Recibiste tu compra?",
+          "cuerpo": "{{fecha}} · El negocio dice que te entregó una compra, pero no mostraste el código. Contanos si la recibiste hasta el {{fecha_limite}}, en la app, en Mis compras. Compra {{comprobante}}.",
+          "variables": {
+            "fecha": "string",
+            "comprobante": "string",
+            "fecha_limite": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RECLAMO_DE_ENTREGA_ABIERTO_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "¿Recibiste tu compra?",
+          "cuerpo": "{{fecha}} · El negocio dice que te entregó una compra, pero no mostraste el código. Contanos si la recibiste hasta el {{fecha_limite}}, en la app, en Mis compras. Compra {{comprobante}}.",
+          "variables": {
+            "fecha": "string",
+            "comprobante": "string",
+            "fecha_limite": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RECLAMO_DE_ENTREGA_ABIERTO_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "¿Recibiste tu compra?",
+          "cuerpo": "{{fecha}} · El negocio dice que te entregó una compra, pero no mostraste el código. Contanos si la recibiste hasta el {{fecha_limite}}, en la app, en Mis compras. Compra {{comprobante}}.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha": "string",
+            "comprobante": "string",
+            "fecha_limite": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RECLAMO_DE_ENTREGA_RESUELTO_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Se resolvió el reclamo de una compra",
+          "cuerpo": "{{fecha}} · {{respuesta}} Mirá el detalle en la app. Compra {{comprobante}}.",
+          "variables": {
+            "fecha": "string",
+            "comprobante": "string",
+            "respuesta": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RECLAMO_DE_ENTREGA_RESUELTO_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Se resolvió el reclamo de una compra",
+          "cuerpo": "{{fecha}} · {{respuesta}} Mirá el detalle en la app. Compra {{comprobante}}.",
+          "variables": {
+            "fecha": "string",
+            "comprobante": "string",
+            "respuesta": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "RECLAMO_DE_ENTREGA_RESUELTO_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Se resolvió el reclamo de una compra",
+          "cuerpo": "{{fecha}} · {{respuesta}} Mirá el detalle en la app. Compra {{comprobante}}.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha": "string",
+            "comprobante": "string",
+            "respuesta": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "PAGO_SIN_APLICAR_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Recibimos tu pago",
+          "cuerpo": "{{fecha}} · Recibimos tu pago de {{monto}} y todavía no figura en tu cuota. Lo estamos resolviendo: no pagues de nuevo. Comprobante {{comprobante}}.",
+          "variables": {
+            "fecha": "string",
+            "monto": "money",
+            "comprobante": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "PAGO_SIN_APLICAR_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Recibimos tu pago",
+          "cuerpo": "{{fecha}} · Recibimos tu pago de {{monto}} y todavía no figura en tu cuota. Lo estamos resolviendo: no pagues de nuevo. Comprobante {{comprobante}}.",
+          "variables": {
+            "fecha": "string",
+            "monto": "money",
+            "comprobante": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "PAGO_SIN_APLICAR_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Recibimos tu pago",
+          "cuerpo": "{{fecha}} · Recibimos tu pago de {{monto}} y todavía no figura en tu cuota. Lo estamos resolviendo: no pagues de nuevo. Comprobante {{comprobante}}.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha": "string",
+            "monto": "money",
+            "comprobante": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "PAGO_APLICADO_DESPUES_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Tu pago ya figura en tu cuota",
+          "cuerpo": "{{fecha}} · El pago que estábamos resolviendo ya figura en tu cuota. No tenés que hacer nada más.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "PAGO_APLICADO_DESPUES_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Tu pago ya figura en tu cuota",
+          "cuerpo": "{{fecha}} · El pago que estábamos resolviendo ya figura en tu cuota. No tenés que hacer nada más.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "PAGO_APLICADO_DESPUES_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Tu pago ya figura en tu cuota",
+          "cuerpo": "{{fecha}} · El pago que estábamos resolviendo ya figura en tu cuota. No tenés que hacer nada más.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "PAGO_DEVUELTO_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Te devolvimos un pago",
+          "cuerpo": "{{fecha}} · No pudimos aplicar a tu cuota el pago que estábamos resolviendo y te lo devolvimos. Revisá en la app si tu cuota sigue pendiente.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "PAGO_DEVUELTO_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Te devolvimos un pago",
+          "cuerpo": "{{fecha}} · No pudimos aplicar a tu cuota el pago que estábamos resolviendo y te lo devolvimos. Revisá en la app si tu cuota sigue pendiente.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "PAGO_DEVUELTO_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Te devolvimos un pago",
+          "cuerpo": "{{fecha}} · No pudimos aplicar a tu cuota el pago que estábamos resolviendo y te lo devolvimos. Revisá en la app si tu cuota sigue pendiente.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "ENTREGA_ACREDITADA_IN_APP"
+          },
+          "version": 2,
+          "idioma": "es-BO",
+          "asunto": "¡Te tocó la bolsa!",
+          "cuerpo": "{{fecha}} · Te acreditamos {{monto}} en tu cuenta de cobro: es la entrega de tu turno en el pasanaku. Si no lo esperabas, escribinos por la app. Comprobante {{comprobante}}.",
+          "variables": {
+            "fecha": "string",
+            "monto": "money",
+            "comprobante": "string"
+          },
+          "botones": [
+            {
+              "tipo": "APP",
+              "texto": "Ver en la app",
+              "ruta": "/grupos/entregas"
+            }
+          ],
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "ENTREGA_ACREDITADA_PUSH"
+          },
+          "version": 2,
+          "idioma": "es-BO",
+          "asunto": "¡Te tocó la bolsa!",
+          "cuerpo": "{{fecha}} · Te acreditamos {{monto}} en tu cuenta de cobro: es la entrega de tu turno en el pasanaku. Si no lo esperabas, escribinos por la app. Comprobante {{comprobante}}.",
+          "variables": {
+            "fecha": "string",
+            "monto": "money",
+            "comprobante": "string"
+          },
+          "botones": [
+            {
+              "tipo": "APP",
+              "texto": "Ver en la app",
+              "ruta": "/grupos/entregas"
+            }
+          ],
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "ENTREGA_ACREDITADA_CORREO"
+          },
+          "version": 2,
+          "idioma": "es-BO",
+          "asunto": "¡Te tocó la bolsa!",
+          "cuerpo": "{{fecha}} · Te acreditamos {{monto}} en tu cuenta de cobro: es la entrega de tu turno en el pasanaku. Si no lo esperabas, escribinos por la app. Comprobante {{comprobante}}.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha": "string",
+            "monto": "money",
+            "comprobante": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "GRUPO_COMPLETO_IN_APP"
+          },
+          "version": 2,
+          "idioma": "es-BO",
+          "asunto": "El grupo se completó",
+          "cuerpo": "{{fecha}} · El grupo {{grupo}} llenó sus {{cupos}} cupos y arranca el {{fecha_inicio}}. Mirá el calendario en la app.",
+          "variables": {
+            "fecha": "string",
+            "grupo": "string",
+            "cupos": "number",
+            "fecha_inicio": "string"
+          },
+          "botones": [
+            {
+              "tipo": "APP",
+              "texto": "Ver en la app",
+              "ruta": "/grupos"
+            }
+          ],
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "GRUPO_COMPLETO_PUSH"
+          },
+          "version": 2,
+          "idioma": "es-BO",
+          "asunto": "El grupo se completó",
+          "cuerpo": "{{fecha}} · El grupo {{grupo}} llenó sus {{cupos}} cupos y arranca el {{fecha_inicio}}. Mirá el calendario en la app.",
+          "variables": {
+            "fecha": "string",
+            "grupo": "string",
+            "cupos": "number",
+            "fecha_inicio": "string"
+          },
+          "botones": [
+            {
+              "tipo": "APP",
+              "texto": "Ver en la app",
+              "ruta": "/grupos"
+            }
+          ],
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "GRUPO_COMPLETO_CORREO"
+          },
+          "version": 2,
+          "idioma": "es-BO",
+          "asunto": "El grupo se completó",
+          "cuerpo": "{{fecha}} · El grupo {{grupo}} llenó sus {{cupos}} cupos y arranca el {{fecha_inicio}}. Mirá el calendario en la app.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha": "string",
+            "grupo": "string",
+            "cupos": "number",
+            "fecha_inicio": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "REPARTO_COMPLETA_BOLSA_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Te llegó plata que faltaba de tu bolsa",
+          "cuerpo": "{{fecha}} · Tu pasanaku terminó y acreditamos {{monto}} en tu saldo de la app: es plata que faltaba de tu bolsa. Comprobante {{comprobante}}.",
+          "variables": {
+            "fecha": "string",
+            "monto": "money",
+            "comprobante": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "REPARTO_COMPLETA_BOLSA_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Te llegó plata que faltaba de tu bolsa",
+          "cuerpo": "{{fecha}} · Tu pasanaku terminó y acreditamos {{monto}} en tu saldo de la app: es plata que faltaba de tu bolsa. Comprobante {{comprobante}}.",
+          "variables": {
+            "fecha": "string",
+            "monto": "money",
+            "comprobante": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "REPARTO_COMPLETA_BOLSA_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Te llegó plata que faltaba de tu bolsa",
+          "cuerpo": "{{fecha}} · Tu pasanaku terminó y acreditamos {{monto}} en tu saldo de la app: es plata que faltaba de tu bolsa. Comprobante {{comprobante}}.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha": "string",
+            "monto": "money",
+            "comprobante": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "REPARTO_DEVOLUCION_IN_APP"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Te devolvimos plata que aportaste",
+          "cuerpo": "{{fecha}} · Acreditamos {{monto}} en tu saldo de la app: es una devolución de lo que aportaste al pasanaku del que te retiraste. Comprobante {{comprobante}}.",
+          "variables": {
+            "fecha": "string",
+            "monto": "money",
+            "comprobante": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "REPARTO_DEVOLUCION_PUSH"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Te devolvimos plata que aportaste",
+          "cuerpo": "{{fecha}} · Acreditamos {{monto}} en tu saldo de la app: es una devolución de lo que aportaste al pasanaku del que te retiraste. Comprobante {{comprobante}}.",
+          "variables": {
+            "fecha": "string",
+            "monto": "money",
+            "comprobante": "string"
+          },
+          "botones": null,
+          "url_encabezado_media": null,
+          "vigente_desde": "2026-01-01T00:00:00-04:00",
+          "vigente_hasta": null
+        },
+        {
+          "plantilla_id": {
+            "$ref": "plantilla_mensaje",
+            "codigo": "REPARTO_DEVOLUCION_CORREO"
+          },
+          "version": 1,
+          "idioma": "es-BO",
+          "asunto": "Te devolvimos plata que aportaste",
+          "cuerpo": "{{fecha}} · Acreditamos {{monto}} en tu saldo de la app: es una devolución de lo que aportaste al pasanaku del que te retiraste. Comprobante {{comprobante}}.\n\nAportaYa · Este es un mensaje automático; no respondas a esta dirección.",
+          "variables": {
+            "fecha": "string",
+            "monto": "money",
+            "comprobante": "string"
           },
           "botones": null,
           "url_encabezado_media": null,

@@ -10,8 +10,7 @@
         "facturaPublicidadId": "d601644d-2264-44c3-8b9a-3f72f8660910",
         "montoTotal": "4.44",
         "moneda": "BOB",
-        "estado": "GENERADA",
-        "cuentaPorCobrarId": "ab0652ec-555d-4d3a-81a4-c02a0063c026"
+        "estado": "GENERADA"
       }
     },
     "vacio": {
@@ -20,8 +19,7 @@
         "facturaPublicidadId": "d601644d-2264-44c3-8b9a-3f72f8660910",
         "montoTotal": "0.00",
         "moneda": "BOB",
-        "estado": "GENERADA",
-        "cuentaPorCobrarId": "ab0652ec-555d-4d3a-81a4-c02a0063c026"
+        "estado": "GENERADA"
       }
     },
     "adverso": {
@@ -30,8 +28,7 @@
         "facturaPublicidadId": "d601644d-2264-44c3-8b9a-3f72f8660910",
         "montoTotal": "4.44",
         "moneda": "BOB",
-        "estado": "GENERADA",
-        "cuentaPorCobrarId": "ab0652ec-555d-4d3a-81a4-c02a0063c026"
+        "estado": "GENERADA"
       }
     },
     "aceptado": {
@@ -40,8 +37,7 @@
         "facturaPublicidadId": "d601644d-2264-44c3-8b9a-3f72f8660910",
         "montoTotal": "4.44",
         "moneda": "BOB",
-        "estado": "GENERADA",
-        "cuentaPorCobrarId": "ab0652ec-555d-4d3a-81a4-c02a0063c026"
+        "estado": "GENERADA"
       }
     },
     "intermitente": {

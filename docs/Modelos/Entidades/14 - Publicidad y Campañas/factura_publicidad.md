@@ -10,7 +10,7 @@ estereotipo: Raíz de agregado
 clave_primaria: [id]
 columnas: 9
 fk_salientes: 3
-fk_entrantes: 0
+fk_entrantes: 1
 append_only: true
 ---
 
@@ -48,9 +48,15 @@ append_only: true
 | `cuenta_publicitaria_id` | [[cuenta_publicitaria]] | 14 | no | [[factura_publicidad.cuenta_publicitaria_id → cuenta_publicitaria]] |
 | `factura_electronica_id` | [[factura_electronica]] | ↗ 11 | sí | [[factura_publicidad.factura_electronica_id → factura_electronica]] |
 
+## Referenciada por
+
+| Entidad | Columna | Módulo | Relación |
+| --- | --- | :-: | --- |
+| [[linea_factura_publicidad]] | `factura_publicidad_id` | 14 | [[linea_factura_publicidad.factura_publicidad_id → factura_publicidad]] |
+
 ## Entidades vecinas
 
-[[cuenta_por_cobrar]] · [[cuenta_publicitaria]] · [[factura_electronica]]
+[[cuenta_por_cobrar]] · [[cuenta_publicitaria]] · [[factura_electronica]] · [[linea_factura_publicidad]]
 
 ## Notas del modelo
 

@@ -181,15 +181,11 @@ class PublicidadControllerWebTest {
         }
 
         @Test
-        @DisplayName("CU-114 · 201 con la factura, el monto y la cuenta por cobrar que quedó abierta")
+        @DisplayName("CU-114 · 201 con la factura y el monto; la cuenta por cobrar no viaja: la abre erp")
         void liquidar() throws Exception {
             when(cu114.liquidar(any(), any()))
-                    .thenReturn(new CU114LiquidarPublicidad.Salida(
-                            FACTURA,
-                            new BigDecimal("1250.75"),
-                            "BOB",
-                            "GENERADA",
-                            UUID.fromString("a2000000-0000-4000-8000-00000000000d")));
+                    .thenReturn(
+                            new CU114LiquidarPublicidad.Salida(FACTURA, new BigDecimal("1250.75"), "BOB", "GENERADA"));
 
             mvc.perform(post("/publicidad/cuentas/{id}/liquidaciones", CUENTA)
                             .with(Sesiones.como("CONTABILIDAD", "PUBLICIDAD_LIQUIDAR"))
@@ -201,9 +197,7 @@ class PublicidadControllerWebTest {
                     .andExpect(jsonPath("$.montoTotal").value("1250.75"))
                     .andExpect(jsonPath("$.moneda").value("BOB"))
                     .andExpect(jsonPath("$.estado").value("GENERADA"))
-                    // Sin la cuenta por cobrar, la liquidacion no queda enganchada a la
-                    // contabilidad y el ingreso no se sigue.
-                    .andExpect(jsonPath("$.cuentaPorCobrarId").exists());
+                    .andExpect(jsonPath("$.cuentaPorCobrarId").doesNotExist());
 
             var capturada = ArgumentCaptor.forClass(CU114LiquidarPublicidad.Entrada.class);
             verify(cu114).liquidar(capturada.capture(), any());

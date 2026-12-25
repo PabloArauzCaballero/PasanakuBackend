@@ -64,6 +64,7 @@ const ESPERADO: Record<string, string[]> = {
   SERVICIO_INVERSIONES: [],
   SERVICIO_KYC: [],
   // MKT Ola 2 (ADR-065): identidad de servicio de nucleo-financiero para consultarRepresentacion; no es una persona.
+  SERVICIO_NOTIFICACIONES: [],
   SERVICIO_NUCLEO_FINANCIERO: [],
   SERVICIO_ORGANIZADOR: [],
   SERVICIO_PUBLICIDAD: [],
@@ -84,8 +85,8 @@ const ESPERADO: Record<string, string[]> = {
 }
 
 describe('matriz de roles · qué secciones abre cada rol del catálogo', () => {
-  it('el catálogo parseado tiene los cincuenta y un roles y la prueba cubre cada uno (si se agrega un rol, hay que decidir qué ve)', () => {
-    expect(CATALOGO.roles.size).toBe(51)
+  it('el catálogo parseado tiene los cincuenta y dos roles y la prueba cubre cada uno (si se agrega un rol, hay que decidir qué ve)', () => {
+    expect(CATALOGO.roles.size).toBe(52)
     expect([...CATALOGO.roles].sort()).toEqual(Object.keys(ESPERADO).sort())
   })
 
