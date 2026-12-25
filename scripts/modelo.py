@@ -634,6 +634,8 @@ CK_AMPLIADOS = {
     # 2026-12-25 · E14 (R-CTB-17): EN_CIERRE, el mes ya no recibe asientos mientras se leen sus totales. Sin esta
     # entrada la base ya aplicada no lo acepta.
     "periodo_contable": ["estado"],
+    # 2026-12-25 · ADR-094: RENDIR acredita la ganancia que el aliado entrego. Sin esta entrada la base ya aplicada la rechaza.
+    "instruccion_libro": ["tipo"],
     # 2026-12-25: el usuario confirma con segundo factor cada pago por QR, transferencia y compra: propositos PAGO_QR,
     # TRANSFERENCIA y COMPRA. Los tres valores anteriores siguen valiendo. Sin estas entradas la base ya aplicada los rechaza.
     "desafio_step_up": ["proposito"],

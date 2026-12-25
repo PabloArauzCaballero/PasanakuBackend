@@ -22,7 +22,7 @@ import org.junit.jupiter.api.Test;
  */
 class CU24PeriodoAbiertoTest extends BaseDeCU24 {
 
-    private static final AtomicInteger ANIO = new AtomicInteger(2700);
+    private static final AtomicInteger ANIO = new AtomicInteger(2900);
 
     private int anio;
     private UUID ejercicio;
