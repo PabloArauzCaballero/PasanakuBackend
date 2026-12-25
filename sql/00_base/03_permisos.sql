@@ -216,6 +216,7 @@ REVOKE UPDATE, DELETE ON aportes.pago FROM svc_aportes;
 REVOKE UPDATE, DELETE ON erp.pago_a_proveedor FROM svc_erp;
 REVOKE UPDATE, DELETE ON tarifas.parametro_congelado_grupo FROM svc_tarifas;
 REVOKE UPDATE, DELETE ON entregas.pedido_refondeo FROM svc_entregas;
+REVOKE UPDATE, DELETE ON erp.reconfirmacion_de_autor FROM svc_erp;
 REVOKE UPDATE, DELETE ON aportes.reembolso FROM svc_aportes;
 REVOKE UPDATE, DELETE ON comun.registro_acceso_datos FROM svc_aportes;
 REVOKE UPDATE, DELETE ON comun.registro_acceso_datos FROM svc_auditoria;

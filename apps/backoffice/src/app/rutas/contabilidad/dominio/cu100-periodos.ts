@@ -64,6 +64,8 @@ export type PeriodoConCierre = {
   cerradoEn?: string | null
   totalDebe?: string | null
   totalHaber?: string | null
+  /** Facturas de proveedor emitidas en el mes y sin aprobar. No frenan el cierre: se asientan en el mes abierto. */
+  facturasSinAprobar?: number
 }
 
 /** `PeriodosDelEjercicio`. */

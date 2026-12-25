@@ -288,6 +288,11 @@ CREATE TRIGGER tg_pedido_refondeo_append_only
   BEFORE UPDATE OR DELETE ON entregas.pedido_refondeo
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_reconfirmacion_de_autor_append_only ON erp.reconfirmacion_de_autor;
+CREATE TRIGGER tg_reconfirmacion_de_autor_append_only
+  BEFORE UPDATE OR DELETE ON erp.reconfirmacion_de_autor
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_reembolso_append_only ON aportes.reembolso;
 CREATE TRIGGER tg_reembolso_append_only
   BEFORE UPDATE OR DELETE ON aportes.reembolso

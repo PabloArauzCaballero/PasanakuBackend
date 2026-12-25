@@ -3,12 +3,12 @@ tags:
   - moc
   - modulo/13-contabilidad-financiera-y-erp
 modulo: "13 — Contabilidad Financiera y ERP"
-relaciones_fk: 45
+relaciones_fk: 46
 ---
 
 # 13 — Contabilidad Financiera y ERP · relaciones
 
-Las **45 claves foráneas** que salen de las tablas de este módulo.
+Las **46 claves foráneas** que salen de las tablas de este módulo.
 
 [[_Relaciones|← Todas las relaciones]] · [[Index]]
 
@@ -57,5 +57,6 @@ Las **45 claves foráneas** que salen de las tablas de este módulo.
 | [[presupuesto.aprobado_por → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[presupuesto.centro_costo_id → centro_costo]] | [[centro_costo]] | — | no |
 | [[presupuesto.ejercicio_fiscal_id → ejercicio_fiscal]] | [[ejercicio_fiscal]] | — | no |
+| [[reconfirmacion_de_autor.reconfirmada_por → usuario]] | [[usuario]] | ↗ 01 | no |
 | [[tercero_comercial.creado_por → usuario]] | [[usuario]] | ↗ 01 | sí |
 | [[tercero_comercial.cuenta_contable_id → cuenta_contable]] | [[cuenta_contable]] | ↗ 03 | sí |

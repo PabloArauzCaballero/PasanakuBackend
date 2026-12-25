@@ -14,6 +14,16 @@ final class ControlesDelPago {
 
     private ControlesDelPago() {}
 
+    /** AP-CU103-11 · R-CTB-05 y 15: sin saber quien cargo, pidio o dio de alta, no se aprueba ni se paga. */
+    static void exigirQueConsten(ComprasRepositorio.Personas personas) {
+        if (!personas.constan()) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(103, 11),
+                    "No consta quien cargo la factura, pidio la compra o dio de alta al proveedor: antes lo tiene que"
+                            + " reconfirmar otra persona.");
+        }
+    }
+
     static void comprobar(
             ComprasRepositorio compras, DSLContext dsl, Factura factura, EntradaPago entrada, UUID autorizadoPor) {
         // AP-CU103-02 · R-CTB-05. Se comprueba aca para poder explicarlo; la base lo
@@ -26,6 +36,7 @@ final class ControlesDelPago {
                     CodigoError.de(103, 2), "Quien aprobo la factura no puede ademas autorizar su pago (R-CTB-05).");
         }
 
+        exigirQueConsten(factura.personas());
         if (autorizadoPor.equals(factura.personas().cargo())
                 || autorizadoPor.equals(factura.personas().dioDeAltaAlProveedor())) {
             throw new ErrorDeNegocio(

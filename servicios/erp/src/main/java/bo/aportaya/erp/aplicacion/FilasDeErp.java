@@ -57,6 +57,7 @@ public final class FilasDeErp {
             boolean aprobadaPorLaSesion,
             boolean cargadaPorLaSesion,
             boolean pedidaPorLaSesion,
+            boolean sinAutor,
             Optional<UUID> asientoContableId) {}
 
     public record CuentaPorCobrar(

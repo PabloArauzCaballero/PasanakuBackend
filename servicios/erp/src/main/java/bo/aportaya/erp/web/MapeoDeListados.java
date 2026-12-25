@@ -62,6 +62,7 @@ final class MapeoDeListados {
                 .aprobadaPorLaSesion(f.aprobadaPorLaSesion())
                 .cargadaPorLaSesion(f.cargadaPorLaSesion())
                 .pedidaPorLaSesion(f.pedidaPorLaSesion())
+                .sinAutor(f.sinAutor())
                 .asientoContableId(f.asientoContableId().orElse(null));
     }
 

@@ -118,11 +118,12 @@ public class ComprasRepositorio {
         var factura = dsl.fetchOne(
                 """
                 SELECT f.id, f.tercero_comercial_id, f.numero_factura, f.fecha_emision, f.centro_costo_id, f.monto,
-                       f.moneda, f.estado, f.registrada_por, coalesce(a.aprobada_por, f.aprobada_por) AS aprobada_por,
-                       o.creada_por AS solicitada_por, t.creado_por AS proveedor_creado_por
+                       f.moneda, f.estado, f.orden_compra_id IS NOT NULL AS con_orden,
+                       coalesce(a.aprobada_por, f.aprobada_por) AS aprobada_por,
+                       erp.fn_ctb_autor('FACTURA', f.id) AS registrada_por,
+                       erp.fn_ctb_autor('ORDEN', f.orden_compra_id) AS solicitada_por,
+                       erp.fn_ctb_autor('PROVEEDOR', f.tercero_comercial_id) AS proveedor_creado_por
                   FROM erp.factura_proveedor f
-                  JOIN erp.tercero_comercial t ON t.id = f.tercero_comercial_id
-                  LEFT JOIN erp.orden_compra o ON o.id = f.orden_compra_id
                   LEFT JOIN erp.aprobacion_factura_proveedor a ON a.factura_proveedor_id = f.id
                  WHERE f.id = ?
                 """,
@@ -148,7 +149,8 @@ public class ComprasRepositorio {
                         factura.get("registrada_por", UUID.class),
                         factura.get("solicitada_por", UUID.class),
                         factura.get("proveedor_creado_por", UUID.class),
-                        factura.get("aprobada_por", UUID.class))));
+                        factura.get("aprobada_por", UUID.class),
+                        factura.get("con_orden", Boolean.class))));
     }
 
     public void aprobar(DSLContext dsl, UUID facturaId, UUID aprobadaPor, OffsetDateTime ahora) {
@@ -166,7 +168,7 @@ public class ComprasRepositorio {
                         """
                         SELECT EXISTS (SELECT 1 FROM erp.pago_a_proveedor
                                         WHERE forma_pago = ?
-                                          AND fn_ctb_normalizar(numero_comprobante) = fn_ctb_normalizar(?))
+                                          AND erp.fn_ctb_normalizar(numero_comprobante) = erp.fn_ctb_normalizar(?))
                         """,
                         formaPago,
                         numeroComprobante)
@@ -253,8 +255,14 @@ public class ComprasRepositorio {
 
     public record Tercero(UUID id, String tipo, String estado) {}
 
-    /** Quien hizo cada paso. Nulo: no consta (documentos de antes, o una factura sin orden). */
-    public record Personas(UUID cargo, UUID pidioLaOrden, UUID dioDeAltaAlProveedor, UUID aprobo) {}
+    /** Quien hizo cada paso. Nulo: no consta. */
+    public record Personas(UUID cargo, UUID pidioLaOrden, UUID dioDeAltaAlProveedor, UUID aprobo, boolean tieneOrden) {
+
+        /** Si falta alguna, no hay como probar que sean personas distintas: comparar con un nulo da siempre que si. */
+        public boolean constan() {
+            return cargo != null && dioDeAltaAlProveedor != null && (!tieneOrden || pidioLaOrden != null);
+        }
+    }
 
     public record Factura(
             UUID id,

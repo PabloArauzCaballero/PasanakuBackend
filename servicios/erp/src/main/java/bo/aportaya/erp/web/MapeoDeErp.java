@@ -229,6 +229,7 @@ final class MapeoDeErp {
                     r.setCerradoEn(p.cerradoEn().orElse(null));
                     r.setTotalDebe(p.totalDebe().map(MapeoDeErp::monto).orElse(null));
                     r.setTotalHaber(p.totalHaber().map(MapeoDeErp::monto).orElse(null));
+                    r.setFacturasSinAprobar(p.facturasSinAprobar());
                     return r;
                 })
                 .toList());

@@ -108,6 +108,7 @@ de operar publicidad, no solo el ingreso que genera.
 | `orden_compra` | Una compra autorizada, previa a recibir la factura. |
 | `factura_proveedor` | La cuenta por pagar: una factura recibida. |
 | `aprobacion_factura_proveedor` | Quién aprobó la factura y cuándo. Una sola por factura. |
+| `reconfirmacion_de_autor` | Quién responde por un proveedor, una orden o una factura de antes, que no decía quién la cargó. |
 | `pago_a_proveedor` | El egreso que la cancela, total o parcial, con el número de su comprobante. |
 
 **Por qué debe existir, y por qué no es lo mismo que lo que ya existe**:
@@ -134,6 +135,9 @@ no superan lo aprobado (`R-CTB-13`).
 `aprobacion_factura_proveedor` es una fila aparte porque la factura no se edita: quien la
 carga no la aprueba (`R-CTB-15`). `factura_proveedor.aprobada_por` queda solo para las
 facturas anteriores a esa tabla.
+
+`reconfirmacion_de_autor` es la salida para lo que se cargó antes de guardar quién lo cargaba:
+una persona lo revisa, dice qué revisó y responde por él. Nada se da por bueno por antiguo.
 
 `factura_proveedor` es **append-only** (mueve dinero): se anula con un
 registro de anulación, nunca se borra ni se edita el monto.

@@ -1,14 +1,23 @@
 package bo.aportaya.erp.web;
 
+import static bo.aportaya.erp.web.PermisosDeContabilidad.CUENTAS_POR_PAGAR;
+import static bo.aportaya.erp.web.PermisosDeContabilidad.REPORTES;
+
+import bo.aportaya.erp.aplicacion.CU102ReconfirmarAutor;
 import bo.aportaya.erp.aplicacion.CU103AprobarFactura;
 import bo.aportaya.erp.aplicacion.CU103FacturaDeProveedor;
 import bo.aportaya.erp.aplicacion.ConsultarListadosDeErp;
 import bo.aportaya.erp.web.generado.modelo.EntradaFactura;
 import bo.aportaya.erp.web.generado.modelo.EntradaPago;
+import bo.aportaya.erp.web.generado.modelo.EntradaReconfirmacion;
+import bo.aportaya.erp.web.generado.modelo.PaginaDeDocumentosSinAutor;
 import bo.aportaya.erp.web.generado.modelo.SalidaFactura;
+import bo.aportaya.erp.web.generado.modelo.TipoDeDocumento;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
+import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -18,16 +27,19 @@ abstract class FacturasDeProveedorController extends ListadosDeErpController {
 
     private final CU103FacturaDeProveedor cu103;
     private final CU103AprobarFactura aprobarFactura;
+    private final CU102ReconfirmarAutor autores;
     private final SesionDeLaPeticion sesion;
 
     protected FacturasDeProveedorController(
             CU103FacturaDeProveedor cu103,
             CU103AprobarFactura aprobarFactura,
+            CU102ReconfirmarAutor autores,
             ConsultarListadosDeErp listados,
             SesionDeLaPeticion sesion) {
         super(listados, sesion);
         this.cu103 = cu103;
         this.aprobarFactura = aprobarFactura;
+        this.autores = autores;
         this.sesion = sesion;
     }
 
@@ -58,5 +70,29 @@ abstract class FacturasDeProveedorController extends ListadosDeErpController {
         var salida = cu103.pagar(MapeoDeFacturas.pago(facturaId, idempotencyKey, cuerpo), sesion.actual());
 
         return ResponseEntity.status(HttpStatus.CREATED).body(MapeoDeFacturas.factura(salida));
+    }
+
+    @Override
+    @Permiso("CONTABILIDAD_ERP_COMPRAS")
+    @PermisoAlternativo({CUENTAS_POR_PAGAR, REPORTES})
+    public ResponseEntity<PaginaDeDocumentosSinAutor> listarDocumentosSinAutor(
+            Integer limite, TipoDeDocumento despuesDe, UUID despuesDeId) {
+        Traza.marcarCasoDeUso("CU-102", "sin-autor");
+        return ResponseEntity.ok(MapeoDeFacturas.sinAutor(autores.pendientes(
+                Optional.ofNullable(despuesDe).map(MapeoDeFacturas::tipo),
+                Optional.ofNullable(despuesDeId),
+                limite,
+                sesion.actual())));
+    }
+
+    /** Reconfirma el sujeto del token, que pasa a responder por el documento. */
+    @Override
+    @Permiso("CONTABILIDAD_ERP_COMPRAS")
+    @PermisoAlternativo({CUENTAS_POR_PAGAR})
+    public ResponseEntity<Void> reconfirmarAutor(
+            TipoDeDocumento documentoTipo, UUID documentoId, UUID idempotencyKey, EntradaReconfirmacion cuerpo) {
+        Traza.marcarCasoDeUso("CU-102", documentoId.toString());
+        autores.reconfirmar(MapeoDeFacturas.tipo(documentoTipo), documentoId, cuerpo.getMotivo(), sesion.actual());
+        return ResponseEntity.noContent().build();
     }
 }

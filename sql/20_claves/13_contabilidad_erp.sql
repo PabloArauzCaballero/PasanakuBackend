@@ -224,6 +224,11 @@ ALTER TABLE erp.presupuesto
   ADD CONSTRAINT fk_presupuesto_ejercicio_fiscal_id
   FOREIGN KEY (ejercicio_fiscal_id) REFERENCES erp.ejercicio_fiscal (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
+ALTER TABLE erp.reconfirmacion_de_autor DROP CONSTRAINT IF EXISTS fk_reconfirmacion_de_autor_reconfirmada_por;
+ALTER TABLE erp.reconfirmacion_de_autor
+  ADD CONSTRAINT fk_reconfirmacion_de_autor_reconfirmada_por
+  FOREIGN KEY (reconfirmada_por) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
+
 ALTER TABLE erp.tercero_comercial DROP CONSTRAINT IF EXISTS fk_tercero_comercial_creado_por;
 ALTER TABLE erp.tercero_comercial
   ADD CONSTRAINT fk_tercero_comercial_creado_por

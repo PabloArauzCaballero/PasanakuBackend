@@ -76,7 +76,7 @@ class CU103ControlesDeCompraRolRealTest extends EscenarioDeFactura {
     @Test
     @DisplayName("rechaza por R-CTB-12: el pago va en la moneda de la factura")
     void rechazaPagoEnOtraMoneda() {
-        UUID enDolares = facturaVieja("USD", null, aprobador.usuarioId());
+        UUID enDolares = facturaVieja("USD", cargador.usuarioId(), aprobador.usuarioId());
         var enBolivianos = new EntradaPago(
                 enDolares, new BigDecimal("100.00"), "BOB", "TRANSFERENCIA", comprobante(), UUID.randomUUID());
 

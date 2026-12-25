@@ -177,21 +177,6 @@ class CU103AprobacionYComprobanteTest extends EscenarioDeFactura {
     }
 
     @Test
-    @DisplayName(
-            "rechaza por R-CTB-15: una factura de antes, sin quien la cargo, no se aprueba; la ya aprobada se paga")
-    void facturasDeAntes() {
-        UUID sinAutor = facturaVieja("BOB", null, null);
-        assertThatThrownBy(() -> aprobar(sinAutor, aprobador)).hasMessageContaining("cargarla de nuevo");
-        assertThat(rechazaLaBase(APROBACION, sinAutor, aprobador.usuarioId())).contains("R-CTB-15");
-
-        UUID yaAprobada = facturaVieja("BOB", null, aprobador.usuarioId());
-        assertThatThrownBy(() -> pagar(yaAprobada, "CHEQUE", comprobante(), aprobador))
-                .hasMessageContaining("R-CTB-05");
-        assertThat(pagar(yaAprobada, "CHEQUE", comprobante(), tesoreria).estado())
-                .isEqualTo("PAGADA_PARCIAL");
-    }
-
-    @Test
     @DisplayName("rechaza por R-CTB-16: el pago en efectivo, y el que no trae comprobante")
     void sinEfectivoNiPagosSinComprobante() {
         var factura = aprobada(factura("100.00", enPeriodo(1)));

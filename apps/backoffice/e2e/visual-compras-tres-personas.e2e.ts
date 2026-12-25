@@ -92,3 +92,32 @@ for (const tema of TEMAS) {
     }
   })
 }
+
+const SIN_AUTOR = [
+  { documentoTipo: 'FACTURA', documentoId: 'e1400000-0000-4000-8000-0000000000d1', referencia: 'F-0123', terceroRazonSocial: 'Imprenta Sintética SRL' },
+  { documentoTipo: 'ORDEN', documentoId: 'e1400000-0000-4000-8000-0000000000d2', referencia: 'OC-0045', terceroRazonSocial: 'Imprenta Sintética SRL' },
+  { documentoTipo: 'PROVEEDOR', documentoId: 'e1400000-0000-4000-8000-0000000000d3', referencia: null, terceroRazonSocial: 'Limpieza Sintética del Sur SRL' },
+]
+
+for (const viewport of VIEWPORTS) {
+  for (const tema of TEMAS) {
+    test(`compras — por reconfirmar ${viewport.nombre} × ${tema}`, async ({ page }) => {
+      const errores: string[] = []
+      page.on('console', (m) => { if (m.type() === 'error') errores.push(m.text()) })
+      await page.setViewportSize({ width: viewport.width, height: viewport.height })
+      await page.emulateMedia({ colorScheme: tema })
+      await page.route('**/erp/documentos-sin-autor?**', (route) => route.fulfill({ status: 200, json: { items: SIN_AUTOR, hayMas: false } }))
+      await abrir(page)
+      await page.getByRole('tab', { name: 'Por reconfirmar' }).click()
+      await expect(page.getByText('Limpieza Sintética del Sur SRL')).toBeVisible()
+      expect(await desborde(page), 'sin desborde horizontal').toBeLessThanOrEqual(0)
+      expect(await tapada(page), 'la columna de acciones no tapa nada').toBeLessThanOrEqual(0)
+      await page.screenshot({ path: `${CAPTURAS}/reconfirmar.${viewport.nombre}.${tema}.png`, fullPage: true, animations: 'disabled' })
+      await page.getByRole('button', { name: 'Reconfirmar: Factura F-0123' }).click()
+      await page.getByRole('dialog').getByRole('button', { name: 'Reconfirmar' }).click()
+      await expect(page.getByRole('dialog').getByText('Escribí qué revisaste')).toBeVisible()
+      await page.screenshot({ path: `${CAPTURAS}/reconfirmar-dialogo.${viewport.nombre}.${tema}.png`, animations: 'disabled' })
+      expect(errores, 'consola sin errores').toEqual([])
+    })
+  }
+}

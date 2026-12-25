@@ -235,6 +235,15 @@ package "Terceros comerciales, compras y cuentas por pagar" {
     - aprobadaEn: DateTime
   }
 
+  class ReconfirmacionDeAutor {
+    - id: UUID
+    - documentoTipo: String <<PROVEEDOR | ORDEN | FACTURA>>
+    - documentoId: UUID
+    - reconfirmadaPor: UUID
+    - reconfirmadaEn: DateTime
+    - motivo: String
+  }
+
   class EnlaceDeAsiento {
     - id: UUID
     - origenTipo: String
@@ -686,6 +695,16 @@ entity "aprobacion_factura_proveedor" as aprfac {
   # factura_proveedor_id : UUID <<FK, UQ>>
   # aprobada_por : UUID <<FK, IDX>>
   aprobada_en : TIMESTAMPTZ
+}
+
+entity "reconfirmacion_de_autor" as reconf {
+  * id : UUID <<PK>>
+  --
+  documento_tipo : VARCHAR(10) <<CK, UQ+documento_id>>
+  documento_id : UUID
+  # reconfirmada_por : UUID <<FK, IDX>>
+  reconfirmada_en : TIMESTAMPTZ
+  motivo : VARCHAR(300)
 }
 
 entity "enlace_asiento_documento" as enlasi {

@@ -1,9 +1,13 @@
 package bo.aportaya.erp.web;
 
+import bo.aportaya.erp.aplicacion.CU102ReconfirmarAutor;
 import bo.aportaya.erp.aplicacion.CU103FacturaDeProveedor;
+import bo.aportaya.erp.web.generado.modelo.DocumentoSinAutor;
 import bo.aportaya.erp.web.generado.modelo.EntradaFactura;
 import bo.aportaya.erp.web.generado.modelo.EntradaPago;
+import bo.aportaya.erp.web.generado.modelo.PaginaDeDocumentosSinAutor;
 import bo.aportaya.erp.web.generado.modelo.SalidaFactura;
+import bo.aportaya.erp.web.generado.modelo.TipoDeDocumento;
 import java.math.BigDecimal;
 
 /** Entre el contrato y CU-103. */
@@ -51,5 +55,22 @@ final class MapeoDeFacturas {
         respuesta.setMontoPagado(MapeoDeErp.monto(salida.montoPagado()));
         respuesta.setSaldoPendiente(MapeoDeErp.monto(salida.saldoPendiente()));
         return respuesta;
+    }
+
+    static CU102ReconfirmarAutor.Tipo tipo(TipoDeDocumento tipo) {
+        return CU102ReconfirmarAutor.Tipo.valueOf(tipo.getValue());
+    }
+
+    static PaginaDeDocumentosSinAutor sinAutor(CU102ReconfirmarAutor.Pagina pagina) {
+        return new PaginaDeDocumentosSinAutor()
+                .items(pagina.items().stream()
+                        .map(d -> new DocumentoSinAutor()
+                                .documentoTipo(
+                                        TipoDeDocumento.fromValue(d.tipo().name()))
+                                .documentoId(d.id())
+                                .referencia(d.referencia().orElse(null))
+                                .terceroRazonSocial(d.razonSocial()))
+                        .toList())
+                .hayMas(pagina.hayMas());
     }
 }

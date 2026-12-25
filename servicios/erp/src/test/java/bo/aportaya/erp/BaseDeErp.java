@@ -31,6 +31,7 @@ import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
+import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -60,7 +61,9 @@ abstract class BaseDeErp {
 
     @BeforeAll
     static void armar() {
-        DataSource fuente = ComoElServicio.conRol("svc_erp");
+        // Con la ruta de esquemas del rol desplegado: una funcion de otro esquema, sin calificar, aca tampoco se ve.
+        var fuente = (DriverManagerDataSource) ComoElServicio.conRol("svc_erp");
+        fuente.setUrl(fuente.getUrl() + "%20-c%20search_path=erp,catalogo,comun");
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
         DataSource dueno = ComoElServicio.dueno();
         dslFixtura = DSL.using(new TransactionAwareDataSourceProxy(dueno), SQLDialect.POSTGRES);
@@ -88,7 +91,7 @@ abstract class BaseDeErp {
         terceroCU = new CU102AltaDeTercero(datos, compras, new OrdenesDeCompraRepositorio(), outbox);
         facturaCU = new CU103FacturaDeProveedor(
                 datos, compras, new OrdenesDeCompraRepositorio(), periodos, presupuestos, outbox, Reloj.delSistema());
-        aprobacionCU = new CU103AprobarFactura(datos, compras, outbox, Reloj.delSistema());
+        aprobacionCU = new CU103AprobarFactura(datos, compras, periodos, outbox, Reloj.delSistema());
         cobroCU = new CU104CobrarCuenta(datos, cobranzas, outbox, Reloj.delSistema());
         depreciacionCU = new CU105DepreciarActivo(datos, activos, periodos, outbox, Reloj.delSistema());
         estadoCU = new CU106GenerarEstadoFinanciero(

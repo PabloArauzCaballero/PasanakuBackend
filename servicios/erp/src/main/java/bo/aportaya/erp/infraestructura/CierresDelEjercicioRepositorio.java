@@ -30,7 +30,11 @@ public class CierresDelEjercicioRepositorio {
     public List<PeriodoConCierre> periodos(DSLContext dsl, UUID ejercicioId) {
         return dsl.fetch(
                         """
-                SELECT p.id, p.mes, p.estado, p.fecha_inicio, p.fecha_fin, c.cerrado_en, c.total_debe, c.total_haber
+                SELECT p.id, p.mes, p.estado, p.fecha_inicio, p.fecha_fin, c.cerrado_en, c.total_debe, c.total_haber,
+                       (SELECT count(*) FROM erp.factura_proveedor f
+                         WHERE f.fecha_emision BETWEEN p.fecha_inicio AND p.fecha_fin AND f.estado = 'REGISTRADA'
+                           AND NOT EXISTS (SELECT 1 FROM erp.aprobacion_factura_proveedor a
+                                            WHERE a.factura_proveedor_id = f.id)) AS facturas_sin_aprobar
                   FROM erp.periodo_contable p
                   LEFT JOIN erp.cierre_periodo_contable c ON c.periodo_contable_id = p.id
                  WHERE p.ejercicio_fiscal_id = ?
@@ -45,7 +49,8 @@ public class CierresDelEjercicioRepositorio {
                         f.get("fecha_fin", LocalDate.class),
                         f.get("cerrado_en", OffsetDateTime.class),
                         f.get("total_debe", BigDecimal.class),
-                        f.get("total_haber", BigDecimal.class)));
+                        f.get("total_haber", BigDecimal.class),
+                        f.get("facturas_sin_aprobar", Integer.class)));
     }
 
     public record Ejercicio(UUID id, int anio, String estado) {}
@@ -58,5 +63,6 @@ public class CierresDelEjercicioRepositorio {
             LocalDate hasta,
             OffsetDateTime cerradoEn,
             BigDecimal totalDebe,
-            BigDecimal totalHaber) {}
+            BigDecimal totalHaber,
+            int facturasSinAprobar) {}
 }

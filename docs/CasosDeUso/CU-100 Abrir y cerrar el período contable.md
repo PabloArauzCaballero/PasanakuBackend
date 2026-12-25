@@ -109,7 +109,8 @@ cualquiera de los permisos que abren la sección Contabilidad (`CONTABILIDAD_ERP
 siete `CONTABILIDAD_ERP_*`): elegir período lo necesita toda pantalla de la sección.
 `GET /erp/ejercicios/{ejercicioId}/periodos` (`listarPeriodosDelEjercicio`) devuelve los doce
 períodos con su cierre; los totales son los **sellados** en `cierre_periodo_contable` y un período
-abierto los trae vacíos (no se suma el libro en vivo para listar).
+abierto los trae vacíos (no se suma el libro en vivo para listar). Cada período dice además cuántas
+facturas de proveedor emitidas en él siguen sin aprobar: no frenan el cierre, pero se ven antes de cerrar.
 
 ## Descomposición atómica
 

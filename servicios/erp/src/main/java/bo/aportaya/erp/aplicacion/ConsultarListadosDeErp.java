@@ -131,6 +131,7 @@ public class ConsultarListadosDeErp {
                         f.aprobadaPorLaSesion(),
                         f.cargadaPorLaSesion(),
                         f.pedidaPorLaSesion(),
+                        f.sinAutor(),
                         Optional.ofNullable(f.asientoContableId())))
                 .toList();
         return pagina(items, filtro.limite(), Factura::fechaEmision, Factura::facturaProveedorId);

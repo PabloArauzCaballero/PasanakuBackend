@@ -71,6 +71,9 @@ class ListadosDeErpWebTest {
     private bo.aportaya.erp.aplicacion.CU103AprobarFactura aprobarFactura;
 
     @MockitoBean
+    private bo.aportaya.erp.aplicacion.CU102ReconfirmarAutor autores;
+
+    @MockitoBean
     private CU104CobrarCuenta cu104;
 
     @MockitoBean
@@ -171,6 +174,7 @@ class ListadosDeErpWebTest {
                 false,
                 true,
                 false,
+                true,
                 Optional.empty());
         when(listados.facturas(any(), any()))
                 .thenReturn(new Pagina<>(List.of(fila), Optional.empty(), Optional.empty()));
@@ -179,6 +183,7 @@ class ListadosDeErpWebTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.items[0].saldoPendiente.monto").value("599.75"))
                 .andExpect(jsonPath("$.items[0].estado").value("PAGADA_PARCIAL"))
+                .andExpect(jsonPath("$.items[0].sinAutor").value(true))
                 .andExpect(jsonPath("$.items[0].aprobadaPorLaSesion").value(false))
                 .andExpect(jsonPath("$.items[0].cargadaPorLaSesion").value(true))
                 .andExpect(jsonPath("$.items[0].pedidaPorLaSesion").value(false));

@@ -3,12 +3,12 @@ tags:
   - moc
   - modulo/13-contabilidad-financiera-y-erp
 modulo: "13 — Contabilidad Financiera y ERP"
-entidades: 20
+entidades: 21
 ---
 
 # 13 — Contabilidad Financiera y ERP · entidades
 
-Las **20 tablas** de este módulo. Justificación de negocio en [[13_contabilidad_erp]].
+Las **21 tablas** de este módulo. Justificación de negocio en [[13_contabilidad_erp]].
 
 [[_Entidades|← Todas las entidades]] · [[Index]]
 
@@ -33,4 +33,5 @@ Las **20 tablas** de este módulo. Justificación de negocio en [[13_contabilida
 | [[linea_plantilla_asiento]] | 6 | 2 | 0 |
 | [[estado_financiero_generado]] | 7 | 2 | 0 |
 | [[aprobacion_factura_proveedor]] | 4 | 2 | 0 |
+| [[reconfirmacion_de_autor]] | 6 | 1 | 0 |
 | [[enlace_asiento_documento]] | 6 | 1 | 0 |

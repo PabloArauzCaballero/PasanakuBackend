@@ -180,10 +180,11 @@ $q$);
 -- 63 → 66 al sellar aceptacion_contrato, intento_validacion_token y envio_regulatorio (F1.L4.M24, R-AUD-16).
 -- 66 → 67 al sellar kyc.foto_expediente (F1.L4.M20).
 -- 67 → 69 al sellar auditoria.despliegue_registrado y auditoria.respaldo_registrado (L6, 2026-12-12).
--- 69 → 71 al sellar erp.enlace_asiento_documento y erp.aprobacion_factura_proveedor (ADR-096, 2026-12-25).
-SELECT CASE WHEN count(*) = 71
-            THEN 'OK    · R-AUD-01 las 71 tablas append-only están selladas'
-            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 71 tablas selladas' END
+-- 69 → 72 al sellar erp.enlace_asiento_documento, erp.aprobacion_factura_proveedor y erp.reconfirmacion_de_autor
+-- (ADR-096, 2026-12-25).
+SELECT CASE WHEN count(*) = 72
+            THEN 'OK    · R-AUD-01 las 72 tablas append-only están selladas'
+            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 72 tablas selladas' END
   FROM pg_trigger tg
   JOIN pg_class c ON c.oid = tg.tgrelid
  WHERE NOT tg.tgisinternal AND tg.tgname LIKE '%append\_only'
@@ -485,6 +486,20 @@ $q$);
 SELECT pg_temp.debe_fallar('R-CTB-15 quien carga la factura la aprueba', $q$
   INSERT INTO aprobacion_factura_proveedor (factura_proveedor_id, aprobada_por, aprobada_en)
   VALUES ('aa000000-0000-0000-0000-000000000050', 'cc000000-0000-0000-0000-00000000000c', now())
+$q$);
+
+-- El proveedor de prueba nació sin autor, como los de antes: primero alguien responde por él.
+SELECT pg_temp.debe_fallar('R-CTB-15 aprobar sin saber quién dio de alta al proveedor', $q$
+  INSERT INTO aprobacion_factura_proveedor (factura_proveedor_id, aprobada_por, aprobada_en)
+  VALUES ('aa000000-0000-0000-0000-000000000050', 'cc000000-0000-0000-0000-00000000000a', now())
+$q$);
+SELECT pg_temp.debe_pasar('R-CTB-15 una persona reconfirma al proveedor', $q$
+  INSERT INTO reconfirmacion_de_autor (documento_tipo, documento_id, reconfirmada_por, reconfirmada_en, motivo)
+  VALUES ('PROVEEDOR', 'aa000000-0000-0000-0000-000000000040', 'cc000000-0000-0000-0000-00000000000c', now(), 'Prueba')
+$q$);
+SELECT pg_temp.debe_fallar('R-CTB-15 reconfirmar dos veces', $q$
+  INSERT INTO reconfirmacion_de_autor (documento_tipo, documento_id, reconfirmada_por, reconfirmada_en, motivo)
+  VALUES ('PROVEEDOR', 'aa000000-0000-0000-0000-000000000040', 'cc000000-0000-0000-0000-00000000000b', now(), 'Prueba')
 $q$);
 
 SELECT pg_temp.debe_pasar('R-CTB-15 otra persona la aprueba', $q$

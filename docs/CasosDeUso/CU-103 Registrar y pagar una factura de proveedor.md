@@ -34,7 +34,12 @@ normas: [Ley 393 (libros y conservación), Código de Comercio, SIN]
 2. **Otra persona** la aprueba (`aprobarFacturaDeProveedor`): queda una fila en
    [[aprobacion_factura_proveedor]]. No puede ser quien la cargó, quien pidió su orden
    ni quien dio de alta al proveedor (`R-CTB-15`). El aprobador es el sujeto autenticado
-   (el token), nunca un dato del cuerpo.
+   (el token), nunca un dato del cuerpo. Si no consta quién la cargó, pidió la orden o dio
+   de alta al proveedor, no se aprueba ni se paga hasta que alguien lo reconfirme
+   (`AP-CU103-11`, ver [[CU-102 Dar de alta un tercero comercial y su orden de compra]]).
+   Si el mes de la emisión ya cerró, se aprueba igual: el hecho cita la fecha original y el
+   libro lo asienta en el primer mes abierto, sin tocar lo sellado. Si no hay ninguno
+   abierto, `AP-CU103-12`.
 3. **En la misma transacción** que la aprobación se informa el hecho contable
    (`erp.hecho_contable`: qué pasó, importes y moneda, sin cuentas). El
    [[asiento_contable]] lo escribe `nucleo-financiero` y vuelve enlazado en
@@ -107,6 +112,8 @@ export const ErroresCU103 = {
   APROBACION_NO_ADMITIDA: 'AP-CU103-08',
   COMPROBANTE_NO_ADMITIDO: 'AP-CU103-09',
   IMPORTE_NO_ADMITIDO: 'AP-CU103-10',
+  SIN_AUTOR_CONOCIDO: 'AP-CU103-11',
+  SIN_PERIODO_DONDE_ASENTAR: 'AP-CU103-12',
 } as const
 ```
 
@@ -122,6 +129,8 @@ export const ErroresCU103 = {
 | `APROBACION_NO_ADMITIDA` | Aprueba quien la cargó, pidió la orden o dio de alta al proveedor; ya no espera aprobación; o es anterior a guardar quién la cargó (`R-CTB-15`) |
 | `COMPROBANTE_NO_ADMITIDO` | Falta el número, ya respalda otro pago, o el pago es en efectivo (`R-CTB-16`) |
 | `IMPORTE_NO_ADMITIDO` | La factura no es en bolivianos, o su importe no es positivo con hasta dos decimales |
+| `SIN_AUTOR_CONOCIDO` | No consta quién cargó la factura, pidió su orden o dio de alta al proveedor |
+| `SIN_PERIODO_DONDE_ASENTAR` | El mes de la factura cerró y no hay otro abierto después |
 
 **Listado del backoffice (carril A).** `GET /erp/facturas-de-proveedor` (`listarFacturasDeProveedor`) es la cola de cuentas por pagar, de la emisión más reciente a la más antigua (cursor `(fechaEmision, id)`). Lo pagado, el saldo y el estado se **derivan de `pago_a_proveedor`**, igual que al pagar: la factura es append-only y sus columnas `monto_pagado` y `estado` se quedan como nacieron. `aprobadaPorLaSesion` la resuelve el servidor contra el sujeto del token (R-CTB-05): el cliente no compara identidades. Tesorería la lee con `CONTABILIDAD_ERP_PAGAR` porque paga desde ella. Exige `CONTABILIDAD_ERP_CUENTAS_POR_PAGAR`, `CONTABILIDAD_ERP_PAGAR` o `CONTABILIDAD_ERP_REPORTES`. Pagina por cursor keyset con desempate por id (`limite` 1..100, 25 por omisión); un filtro inválido es `AP-CU103-06` y no una lista vacía.
 

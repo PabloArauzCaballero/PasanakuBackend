@@ -22424,6 +22424,275 @@
         "http": null,
         "condicion": "IMPORTE_NO_ADMITIDO · por ahora solo BOB, y hasta dos decimales",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-07",
+        "http": null,
+        "condicion": "RECONFIRMACION_NO_ADMITIDA · R-CTB-15: ya tiene autor, no existe, o esa persona ya aprobo o pago",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "contabilidad-y-cierre",
+      "nombre": "Cerrar el día, conciliar la custodia, cerrar el mes y emitir el estado financiero",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "erp-listarDocumentosSinAutor",
+    "servicio": "erp",
+    "metodo": "GET",
+    "ruta": "/erp/documentos-sin-autor",
+    "operationId": "listarDocumentosSinAutor",
+    "modulo": "erp",
+    "cu": "CU-102",
+    "proposito": "CU-102 · Proveedores, ordenes y facturas de antes que no dicen quien los cargo",
+    "explicacionNegocio": "Exige CONTABILIDAD_ERP_COMPRAS, CONTABILIDAD_ERP_CUENTAS_POR_PAGAR o CONTABILIDAD_ERP_REPORTES. Mientras esten en esta lista, sus facturas no se aprueban ni se pagan (R-CTB-15). Cursor (documentoTipo, documentoId).",
+    "explicacionSistema": "Servicio `erp`; contrato `servicios/erp/src/main/resources/openapi/erp.yaml`, operación `listarDocumentosSinAutor`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "ALTO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "erp",
+        "tabla": "reconfirmacion_de_autor",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `reconfirmacion_de_autor` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarDocumentosSinAutor",
+      "campos": [
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        },
+        {
+          "nombre": "despuesDe",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro despuesDe"
+        },
+        {
+          "nombre": "despuesDeId",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro despuesDeId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeDocumentosSinAutor",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "hayMas",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo hayMas de la operación"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "limite": "1",
+      "despuesDe": "1",
+      "despuesDeId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ],
+      "hayMas": true
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Pagina (vacia si no hay nada)",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-01",
+        "http": null,
+        "condicion": "TERCERO_BLOQUEADO · el tercero existe pero no esta ACTIVO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-02",
+        "http": null,
+        "condicion": "DOCUMENTO_YA_REGISTRADO_A_OTRO_TERCERO · el NIT ya es de otro tercero",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-03",
+        "http": null,
+        "condicion": "ORDEN_SIN_APROBACION · la orden sigue en BORRADOR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-04",
+        "http": null,
+        "condicion": "FILTRO_DE_LISTADO_INVALIDO · listado de ordenes: cursor a medias o estado desconocido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-05",
+        "http": null,
+        "condicion": "MISMO_CREADOR_Y_APROBADOR · R-CTB-14: la orden la aprueba otra persona que quien la creo",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-06",
+        "http": null,
+        "condicion": "IMPORTE_NO_ADMITIDO · por ahora solo BOB, y hasta dos decimales",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-07",
+        "http": null,
+        "condicion": "RECONFIRMACION_NO_ADMITIDA · R-CTB-15: ya tiene autor, no existe, o esa persona ya aprobo o pago",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "contabilidad-y-cierre",
+      "nombre": "Cerrar el día, conciliar la custodia, cerrar el mes y emitir el estado financiero",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "erp-reconfirmarAutor",
+    "servicio": "erp",
+    "metodo": "POST",
+    "ruta": "/erp/documentos-sin-autor/{documentoTipo}/{documentoId}/reconfirmacion",
+    "operationId": "reconfirmarAutor",
+    "modulo": "erp",
+    "cu": "CU-102",
+    "proposito": "CU-102 · Una persona revisa el documento y responde por el",
+    "explicacionNegocio": "Exige CONTABILIDAD_ERP_COMPRAS o CONTABILIDAD_ERP_CUENTAS_POR_PAGAR. Quien reconfirma es el sujeto del token y queda como autor: ya no puede aprobar ni pagar con ese documento. 422 AP-CU102-07 si ya tiene autor, no existe o esa persona ya lo aprobo o lo pago.",
+    "explicacionSistema": "Servicio `erp`; contrato `servicios/erp/src/main/resources/openapi/erp.yaml`, operación `reconfirmarAutor`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "CRITICO",
+    "sensible": true,
+    "pideSesion": true,
+    "idempotencia": true,
+    "tablasImpactadas": [
+      {
+        "esquema": "erp",
+        "tabla": "reconfirmacion_de_autor",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `reconfirmacion_de_autor` al invocar `reconfirmarAutor`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaReconfirmacion",
+      "campos": [
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 300",
+          "descripcion": "Que se reviso para responder por el documento."
+        }
+      ]
+    },
+    "dtoSalida": null,
+    "payloadEjemplo": {
+      "motivo": "Ejemplo de texto"
+    },
+    "payloadRespuesta": null,
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 204,
+        "condicion": "Reconfirmado",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-01",
+        "http": null,
+        "condicion": "TERCERO_BLOQUEADO · el tercero existe pero no esta ACTIVO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-02",
+        "http": null,
+        "condicion": "DOCUMENTO_YA_REGISTRADO_A_OTRO_TERCERO · el NIT ya es de otro tercero",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-03",
+        "http": null,
+        "condicion": "ORDEN_SIN_APROBACION · la orden sigue en BORRADOR",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-04",
+        "http": null,
+        "condicion": "FILTRO_DE_LISTADO_INVALIDO · listado de ordenes: cursor a medias o estado desconocido",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-05",
+        "http": null,
+        "condicion": "MISMO_CREADOR_Y_APROBADOR · R-CTB-14: la orden la aprueba otra persona que quien la creo",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-06",
+        "http": null,
+        "condicion": "IMPORTE_NO_ADMITIDO · por ahora solo BOB, y hasta dos decimales",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-07",
+        "http": null,
+        "condicion": "RECONFIRMACION_NO_ADMITIDA · R-CTB-15: ya tiene autor, no existe, o esa persona ya aprobo o pago",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -22457,6 +22726,14 @@
         "tabla": "orden_compra",
         "operacion": "SELECT",
         "impacto": "Consulta de lectura sobre `orden_compra` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "reconfirmacion_de_autor",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `reconfirmacion_de_autor` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }
@@ -22596,6 +22873,14 @@
         "tabla": "orden_compra",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `orden_compra` al invocar `crearOrdenDeCompra`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "reconfirmacion_de_autor",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `reconfirmacion_de_autor` al invocar `crearOrdenDeCompra`.",
         "principal": true,
         "auditoria": false
       },
@@ -22742,6 +23027,12 @@
         "http": null,
         "condicion": "IMPORTE_NO_ADMITIDO · por ahora solo BOB, y hasta dos decimales",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-07",
+        "http": null,
+        "condicion": "RECONFIRMACION_NO_ADMITIDA · R-CTB-15: ya tiene autor, no existe, o esa persona ya aprobo o pago",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -22783,6 +23074,14 @@
         "tabla": "aprobacion_factura_proveedor",
         "operacion": "INSERT / UPDATE",
         "impacto": "Afecta el estado de negocio de `aprobacion_factura_proveedor` al invocar `aprobarOrdenDeCompra`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "erp",
+        "tabla": "reconfirmacion_de_autor",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `reconfirmacion_de_autor` al invocar `aprobarOrdenDeCompra`.",
         "principal": true,
         "auditoria": false
       },
@@ -22895,6 +23194,12 @@
         "codigo": "AP-CU102-06",
         "http": null,
         "condicion": "IMPORTE_NO_ADMITIDO · por ahora solo BOB, y hasta dos decimales",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU102-07",
+        "http": null,
+        "condicion": "RECONFIRMACION_NO_ADMITIDA · R-CTB-15: ya tiene autor, no existe, o esa persona ya aprobo o pago",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -23326,6 +23631,18 @@
         "http": null,
         "condicion": "IMPORTE_NO_ADMITIDO · por ahora solo BOB, y hasta dos decimales",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-11",
+        "http": null,
+        "condicion": "SIN_AUTOR_CONOCIDO · R-CTB-05 y 15: no consta quien cargo, pidio o dio de alta",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-12",
+        "http": null,
+        "condicion": "SIN_PERIODO_DONDE_ASENTAR · el mes de la factura cerro y no hay otro abierto",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -23535,6 +23852,18 @@
         "codigo": "AP-CU103-10",
         "http": null,
         "condicion": "IMPORTE_NO_ADMITIDO · por ahora solo BOB, y hasta dos decimales",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-11",
+        "http": null,
+        "condicion": "SIN_AUTOR_CONOCIDO · R-CTB-05 y 15: no consta quien cargo, pidio o dio de alta",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-12",
+        "http": null,
+        "condicion": "SIN_PERIODO_DONDE_ASENTAR · el mes de la factura cerro y no hay otro abierto",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -23762,6 +24091,18 @@
         "codigo": "AP-CU103-10",
         "http": null,
         "condicion": "IMPORTE_NO_ADMITIDO · por ahora solo BOB, y hasta dos decimales",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-11",
+        "http": null,
+        "condicion": "SIN_AUTOR_CONOCIDO · R-CTB-05 y 15: no consta quien cargo, pidio o dio de alta",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU103-12",
+        "http": null,
+        "condicion": "SIN_PERIODO_DONDE_ASENTAR · el mes de la factura cerro y no hay otro abierto",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -24968,9 +25309,9 @@
       },
       {
         "esquema": "erp",
-        "tabla": "enlace_asiento_documento",
+        "tabla": "reconfirmacion_de_autor",
         "operacion": "SELECT",
-        "impacto": "Consulta de lectura sobre `enlace_asiento_documento` para obtener datos vigentes.",
+        "impacto": "Consulta de lectura sobre `reconfirmacion_de_autor` para obtener datos vigentes.",
         "principal": true,
         "auditoria": false
       }

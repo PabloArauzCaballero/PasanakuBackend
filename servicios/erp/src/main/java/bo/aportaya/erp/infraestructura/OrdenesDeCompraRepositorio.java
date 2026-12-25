@@ -59,7 +59,7 @@ public class OrdenesDeCompraRepositorio {
                         DSL.field("monto_total", BigDecimal.class),
                         DSL.field("moneda", String.class),
                         DSL.field("estado", String.class),
-                        DSL.field("creada_por", UUID.class),
+                        DSL.field("erp.fn_ctb_autor('ORDEN', id)", UUID.class).as("creada_por"),
                         DSL.field("aprobada_por", UUID.class))
                 .from(DSL.table(DSL.name("erp", "orden_compra")))
                 .where(DSL.field("id", UUID.class).eq(id))
