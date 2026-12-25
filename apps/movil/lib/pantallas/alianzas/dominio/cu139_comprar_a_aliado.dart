@@ -7,6 +7,7 @@ import '../../../dominio/cu13_cuenta_propia.dart';
 import '../../../dominio/cu13_consultar_saldo.dart';
 import '../../../proveedores/idempotencia.dart';
 import '../../../proveedores/sesion.dart';
+import 'compra_en_duda.dart';
 import 'confirmacion_de_compra.dart';
 import 'errores_de_la_tienda.dart';
 import 'mis_compras.dart';
@@ -47,17 +48,26 @@ class ComprarAAliado extends AsyncNotifier<SalidaCompra?> {
     if (state.isLoading) return;
     state = const AsyncLoading<SalidaCompra?>();
     final claves = ref.read(idempotenciaProvider.notifier);
+    final enDuda = ref.read(comprasEnDudaProvider);
     final formulario = formularioDe(publicacionId);
+    final contenido = '$monto|${sucursalId ?? ''}';
     try {
       final cuenta = await ref.read(cuentaPropiaProvider.future);
       if (cuenta == null) {
         state = AsyncError(const SinBilleteraActiva(), StackTrace.current);
         return;
       }
-      final clave = claves.claveDe(
-        formulario,
-        contenido: '$monto|${sucursalId ?? ''}',
-      );
+      if (!ref.read(idempotenciaProvider).containsKey(formulario)) {
+        // La app se cerró sin saber si la compra se hizo: se retoma esa, no se hace otra.
+        if (await enDuda.leer(publicacionId) case final previa?) {
+          claves.restaurar(
+            formulario,
+            previa.clave,
+            contenido: previa.contenido,
+          );
+        }
+      }
+      final clave = claves.claveDe(formulario, contenido: contenido);
       final previa = _confirmada;
       final evidencia = previa != null && previa.clave == clave
           ? previa.evidencia
@@ -75,6 +85,7 @@ class ComprarAAliado extends AsyncNotifier<SalidaCompra?> {
         return;
       }
       _confirmada = (clave: clave, evidencia: evidencia);
+      await enDuda.guardar(publicacionId, (clave: clave, contenido: contenido));
       final entrada = EntradaCompra(
         publicacionId: publicacionId,
         cuentaBilleteraId: cuenta.cuentaId,
@@ -98,6 +109,7 @@ class ComprarAAliado extends AsyncNotifier<SalidaCompra?> {
       // Mientras se procesa, la clave se conserva: comprar de nuevo retoma esta misma compra.
       if (compra.estado != SalidaCompraEstadoEnum.PENDIENTE_RETENCION) {
         claves.cerrar(formulario);
+        await enDuda.borrar(publicacionId);
         _confirmada = null;
       }
       // Repetir una clave devuelve la compra anterior con 201, sea cual sea su estado: un 201 no
@@ -116,7 +128,10 @@ class ComprarAAliado extends AsyncNotifier<SalidaCompra?> {
     } catch (e) {
       claves.trasElFallo(formulario, e);
       // Un rechazo cierra el intento: el próximo lleva otra clave y otra confirmación.
-      if (esRechazoDefinitivo(e)) _confirmada = null;
+      if (esRechazoDefinitivo(e)) {
+        _confirmada = null;
+        await enDuda.borrar(publicacionId);
+      }
       state = AsyncError(errorDeLaTienda(e), StackTrace.current);
     }
   }

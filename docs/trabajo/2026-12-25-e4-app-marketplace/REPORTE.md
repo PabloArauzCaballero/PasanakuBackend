@@ -1,4 +1,4 @@
-> **AVANCE: 26 / 31 — 83,9 %.**
+> **AVANCE: 29 / 31 — 93,5 %.**
 
 # Reporte — La tienda de la app como un marketplace (E4)
 
@@ -20,6 +20,9 @@
 
 | H6.S1.M4 | Un 201 no es una compra hecha: solo RETENIDA dice «Compra hecha»; los otros seis estados se explican | `flutter test test/alianzas/compra_test.dart` | PASS |
 | H6.S1.M5 | «Guardados» aparece solo si el servidor lo ofrece; si las sucursales no cargaron, no se compra | `flutter test test/alianzas` | PASS |
+| H6.S1.M2 | La app habla publicidad 4.0.0, nucleo 3.0.0 e identidad 2.7.0, comparados campo por campo | [evidencia/contrato-e3.txt](./evidencia/contrato-e3.txt) | 0 fallas |
+| H6.S1.M6 | Si la app se cierra sin saber si se compró, comprar lo mismo retoma esa compra (7 días, misma persona) | `flutter test test/alianzas/compra_en_duda_test.dart` | PASS |
+| H6.S1.M7 | Los botones de dos renglones tienen aire arriba y abajo | `flutter test test/goldens` y capturas a 320 px, letra 2× | PASS |
 
 ## A medias
 ### H6.S1.M3 — Recorrido contra el servidor real
@@ -33,24 +36,16 @@
 - **Dónde quedó:** [servidor-real-dev.txt](./evidencia/servidor-real-dev.txt), [servidor-real-e3.txt](./evidencia/servidor-real-e3.txt)
   y los pasos para repetirlo en [servidor-real/LEEME.md](./evidencia/servidor-real/LEEME.md).
 
-### H6.S1.M2 — Adaptar a publicidad 4.0.0
-- **Qué anda:** los casos de uso y códigos ya son CU-167/168/169, como en la rama de E3.
-- **Qué no anda:** la compra todavía no manda la evidencia de la segunda confirmación, que 4.0.0 va a exigir.
-- **Qué falta exactamente:** que E3 suba 4.0.0 y comparar los campos otra vez.
-- **Dónde quedó:** en esta rama; compila y sus pruebas pasan.
+### H6.S1.M1 — Segunda confirmación al comprar
+- **Qué anda:** toda compra pide el destino a nucleo, la confirmación, y viaja con su evidencia y la misma clave. Arrepentirse no
+  compra ni pierde lo elegido. Probado contra un doble del componente (regla 65: correcto, límite e inválido).
+- **Qué no anda:** no hay componente real enchufado: sin él, `confirmacionDeCompraProvider` falla cerrado y no se compra.
+- **Qué falta exactamente:** que E2 publique `confirmarOperacion`, enchufarlo y repetir el recorrido con un código real.
+- **Dónde quedó:** en la rama de la parte 2; compila y sus pruebas pasan. **No se puede publicar sin ese componente.**
 
 ## Pendiente
-Van en un PR aparte. **Hasta que esté H6.S1.M1, la app compra sin la segunda confirmación que decidió el usuario** (igual que hoy en
-`dev`): tiene que cerrarse antes de TEST.
-
-| ID | Estado | Qué lo destraba |
-|---|---|---|
-| H6.S1.M1 Segunda confirmación al comprar | TODO | Componente común de E2 y contrato de E1 para la compra |
-| H6.S1.M6 La clave de la compra sobrevive a cerrar la app | TODO | Nada: es trabajo propio |
-| H6.S1.M7 Botones de dos renglones a 320 px con letra al doble | TODO | Nada: el relleno es del `Boton` compartido y hay que mirar toda la app |
-
-Pedido a E2, dueña del dinero en la app: que un 409 `AP-CU00-02` («en proceso») no suelte la clave (`proveedores/idempotencia.dart`).
-Hoy el toque siguiente manda otra operación. Es previo a este trabajo y tiene que cerrarse antes de TEST.
+Ninguna microtarea sin empezar. El #975, que entra antes, compra sin segunda confirmación, igual que `dev`: tiene que cerrarse
+antes de TEST. El 409 «en proceso» que soltaba la clave ya lo corrigió E2 en su rama.
 
 ## Hallazgo confirmado
 `BotonEscribirAlSocio` no se usaba en ninguna pantalla y nada llevaba a la bandeja, aunque las rutas del chat ya estaban
@@ -111,6 +106,9 @@ Riesgo residual: una captura de pantalla del código sigue siendo posible; vence
 Están en «Cambios al plan» del PLAN: dos cambios chicos en `packages/diseno_flutter`, y no se ofrece elegir ciudad.
 
 ## Riesgos residuales y deuda
+- Orden de despliegue: base, identidad 2.7.0, nucleo 3.0.0, publicidad 4.0.0 y recién entonces la app. Con un servidor anterior no se compra.
+- Si una compra quedó en duda y la persona elige otra sucursal, es otra compra: puede terminar con las dos.
+- El relleno del `Boton` es compartido: cambió cuatro imágenes de referencia de Grupos y Perfil con letra grande; se miraron las cuatro.
 - Con un servidor sin 3.0.0 la app funciona: no ofrece guardar ni código, y la entrega se acuerda por mensaje. El
   filtro de ubicación detecta que el servidor lo ignoró y dice que todavía no está disponible (`guardados_test`); la
   entrada a «Guardados» no aparece. Conviene desplegar primero el servidor.
