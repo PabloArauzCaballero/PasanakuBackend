@@ -17,7 +17,7 @@ normas: [ASFI conciliación y contabilidad, UIF]
 ## Actores y disparador
 
 - **Actor principal:** participante.
-- **Disparadores:** apertura del período; recordatorio; débito programado
+- **Disparadores:** apertura del período; recordatorio; débito programado (todavía no disponible)
   autorizado.
 
 ## Precondiciones
@@ -56,7 +56,7 @@ normas: [ASFI conciliación y contabilidad, UIF]
    - se actualiza `obligacion_aporte.monto_pagado` y su `estado`;
    - se crea la [[transaccion_billetera]] con crédito a la cuenta del grupo;
    - se registra el [[asiento_contable]].
-4. Si hay débito programado, la [[retencion_saldo]] creada el día de la
+4. Si hay débito programado (todavía no disponible: ninguna cuota se cobra sola), la [[retencion_saldo]] creada el día de la
    autorización se ejecuta en la fecha ([[CU-13 Retener y liberar saldo]]).
 5. Se evalúan umbrales UIF sobre la operación.
 6. Si vence sin pagar, se aplica recargo como **obligación nueva** que apunta a la
