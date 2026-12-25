@@ -1444,22 +1444,22 @@ CREATE TRIGGER tg_tarifario_preaviso
   BEFORE UPDATE OF estado ON tarifario
   FOR EACH ROW EXECUTE FUNCTION fn_tar_validar_preaviso();
 
--- R-TAR-24 · dos personas: quien publica un tarifario no lo pone en vigencia. La semilla inserta el primero ya VIGENTE
+-- R-TAR-30 · dos personas: quien publica un tarifario no lo pone en vigencia. La semilla inserta el primero ya VIGENTE
 -- (no hay a quien cobrarle antes); un servicio no puede insertar uno vigente. Quien lo publico queda fijo al salir de
 -- BORRADOR: cambiarlo despues haria que la comparacion no dijera nada. Solo la clave foranea lo vacia, si la cuenta se
 -- borra (ON DELETE SET NULL, que corre como el dueno de la tabla).
 CREATE OR REPLACE FUNCTION fn_tar_segunda_persona() RETURNS trigger AS $$
 BEGIN
-  IF TG_NARGS > 0 THEN RAISE EXCEPTION 'R-TAR-24: %', TG_ARGV[0]; END IF;
+  IF TG_NARGS > 0 THEN RAISE EXCEPTION 'R-TAR-30: %', TG_ARGV[0]; END IF;
   IF OLD.estado <> 'BORRADOR' AND NEW.aprobado_por IS DISTINCT FROM OLD.aprobado_por AND NEW.aprobado_por IS NOT NULL THEN
-    RAISE EXCEPTION 'R-TAR-24: quien publicó el tarifario no se cambia después de publicarlo';
+    RAISE EXCEPTION 'R-TAR-30: quien publicó el tarifario no se cambia después de publicarlo';
   END IF;
   IF NEW.estado = 'VIGENTE' AND OLD.estado <> 'VIGENTE' THEN
     IF NEW.aprobado_por IS NULL OR NEW.puesto_vigente_por IS NULL OR NEW.puesto_vigente_por = NEW.aprobado_por THEN
-      RAISE EXCEPTION 'R-TAR-24: el tarifario lo pone en vigencia otra persona que quien lo publicó';
+      RAISE EXCEPTION 'R-TAR-30: el tarifario lo pone en vigencia otra persona que quien lo publicó';
     END IF;
   ELSIF NEW.puesto_vigente_por IS DISTINCT FROM OLD.puesto_vigente_por AND NEW.puesto_vigente_por IS NOT NULL THEN
-    RAISE EXCEPTION 'R-TAR-24: quién puso en vigencia el tarifario se escribe al ponerlo, y no se cambia';
+    RAISE EXCEPTION 'R-TAR-30: quién puso en vigencia el tarifario se escribe al ponerlo, y no se cambia';
   END IF;
   RETURN NEW;
 END $$ LANGUAGE plpgsql;
@@ -4486,6 +4486,20 @@ CREATE TRIGGER tg_regla_automatizacion_personas_no_se_borran
         (OLD.definida_por IS NOT NULL AND NEW.definida_por IS NULL)
      OR (OLD.activada_por IS NOT NULL AND NEW.activada_por IS NULL)))
   EXECUTE FUNCTION fn_org_segunda_persona_de_regla('quién definió y quién encendió la regla no se borran');
+
+-- Lo que la regla hace queda fijo desde que se define: si pudiera cambiar despues, quien la enciende aprobaria otra cosa.
+-- Para cambiarla se define otra.
+DROP TRIGGER IF EXISTS tg_regla_automatizacion_contenido_fijo ON regla_automatizacion;
+CREATE TRIGGER tg_regla_automatizacion_contenido_fijo
+  BEFORE UPDATE OF codigo, disparador, expresion_disparo, condicion, accion, requiere_confirmacion_humana, prioridad
+  ON regla_automatizacion
+  FOR EACH ROW WHEN (current_user LIKE 'svc\_%' AND
+        (NEW.codigo, NEW.disparador, NEW.expresion_disparo, NEW.condicion, NEW.accion,
+         NEW.requiere_confirmacion_humana, NEW.prioridad)
+        IS DISTINCT FROM
+        (OLD.codigo, OLD.disparador, OLD.expresion_disparo, OLD.condicion, OLD.accion,
+         OLD.requiere_confirmacion_humana, OLD.prioridad))
+  EXECUTE FUNCTION fn_org_segunda_persona_de_regla('lo que hace una regla no se cambia después de definirla; se define otra');
 
 -- R-ORG-07 · una tarea por hecho disparador
 -- La clave se ampara en la regla y el grupo, no es global (R-BIL-06).

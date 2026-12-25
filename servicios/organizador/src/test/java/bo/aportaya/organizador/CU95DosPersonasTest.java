@@ -119,6 +119,16 @@ class CU95DosPersonasTest extends BaseDeOrganizador {
                 .contains("R-ORG-09");
         assertThat(comoServicio("UPDATE organizador.regla_automatizacion SET definida_por = NULL WHERE id = ?", regla))
                 .contains("R-ORG-09");
+        for (String cambio : new String[] {
+            "condicion = 'siempre'",
+            "accion = 'GENERAR_COBROS'",
+            "requiere_confirmacion_humana = true",
+            "prioridad = 82"
+        }) {
+            assertThat(comoServicio("UPDATE organizador.regla_automatizacion SET " + cambio + " WHERE id = ?", regla))
+                    .as(cambio)
+                    .contains("R-ORG-09");
+        }
         assertThat(comoServicio(ALTA, UUID.randomUUID(), "NACE-ENCENDIDA", true))
                 .contains("R-ORG-09");
         assertThat(comoServicio(encenderPor, otra, regla)).isEmpty();

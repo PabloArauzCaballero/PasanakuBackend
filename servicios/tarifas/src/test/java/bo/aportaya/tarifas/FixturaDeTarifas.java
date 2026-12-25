@@ -57,7 +57,7 @@ class FixturaDeTarifas {
         return tarifarioBorrador(codigo, monedaBase);
     }
 
-    /** Pasa el tarifario a VIGENTE, con lo que ck_tarifario_publicado y R-TAR-24 exigen. */
+    /** Pasa el tarifario a VIGENTE, con lo que ck_tarifario_publicado y R-TAR-30 exigen. */
     void activar(UUID tarifarioId) {
         dsl.execute(
                 """

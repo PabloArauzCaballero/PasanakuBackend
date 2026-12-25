@@ -50,6 +50,7 @@ class CU49FuncionesOperativasTest {
         for (String cargo : List.of(
                 "TESORERIA",
                 "CONTABILIDAD",
+                "RISK_MANAGER",
                 "COMERCIAL",
                 "OPERATIONS_MANAGER",
                 "ADMIN_PLATAFORMA",

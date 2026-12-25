@@ -53,7 +53,7 @@
 #                                        GET /tarifas/tarifarios (backoffice carril A · A6)
 #   AP-CU34-07  VERSION_SIGUIENTE_EXISTENTE · la base ya tiene una version posterior (5.2.0,
 #                                        carril L9): se publica desde la ultima
-#   AP-CU34-08  MISMA_PERSONA          · quien publico el tarifario no lo pone en vigencia (R-TAR-24)
+#   AP-CU34-08  MISMA_PERSONA          · quien publico el tarifario no lo pone en vigencia (R-TAR-30)
 #
 # CU-35 · Cerrar la liquidacion mensual de ingresos
 #   AP-CU35-01  DIAS_SIN_CERRAR        · el mes se apoya en dias cuadrados
@@ -397,7 +397,7 @@ paths:
       operationId: ponerTarifarioVigente       # CU-34
       summary: Poner en vigencia un tarifario cuyo preaviso ya se cumplio
       description: >-
-        Lo hace otra persona que quien lo publico (R-TAR-24): si es la misma, 422 AP-CU34-08 y nada cambia.
+        Lo hace otra persona que quien lo publico (R-TAR-30): si es la misma, 422 AP-CU34-08 y nada cambia.
       parameters:
         - name: tarifarioId
           in: path

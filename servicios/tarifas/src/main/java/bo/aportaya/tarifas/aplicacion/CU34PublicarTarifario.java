@@ -183,7 +183,7 @@ public class CU34PublicarTarifario {
                         CodigoError.de(34, 2),
                         "Un tarifario " + nuevo.estado() + " es inmutable: hay que crear una version nueva.");
             }
-            // AP-CU34-08 · R-TAR-24: quien lo publico no lo pone en vigencia. La base lo vuelve a exigir.
+            // AP-CU34-08 · R-TAR-30: quien lo publico no lo pone en vigencia. La base lo vuelve a exigir.
             UUID publicadoPor = tarifarios.publicadoPor(dsl, tarifarioNuevoId);
             if (publicadoPor == null || publicadoPor.equals(ctx.usuarioId())) {
                 throw new ErrorDeNegocio(
