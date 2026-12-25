@@ -9,6 +9,7 @@ import bo.aportaya.publicidad.socios.dominio.SocioDeLaCompra;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.OffsetDateTime;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -74,27 +75,6 @@ public class BilleteraPorHttp implements BilleteraDeCompras {
 
     @Override
     public Respuesta retener(Apartado a, String clave) {
-        Map<String, Object> cuerpo = new java.util.LinkedHashMap<>(Map.of(
-                "cuentaBilleteraId", a.cuentaBilleteraId().toString(),
-                "monto", Map.of("monto", a.monto().toPlainString(), "moneda", a.moneda()),
-                "motivo", "COMPRA_A_ALIADO",
-                "referenciaTipo", "COMPRA_A_ALIADO",
-                "referenciaId", a.compraId().toString(),
-                "expiraEn", a.expiraEn().toString()));
-        // Sin evidencia no va el campo: vacio es un 400 de esquema. Si se admite o falta confirmar (AP-CU13-12) lo
-        // decide
-        // nucleo, que es quien tiene la exigencia.
-        a.evidenciaMfa()
-                .filter(e -> !e.isBlank())
-                .ifPresent(e -> cuerpo.put(
-                        "confirmacionDeCompra",
-                        Map.of(
-                                "publicacionId",
-                                a.publicacionId().toString(),
-                                "claveDeCompra",
-                                a.claveDeCompra(),
-                                "evidenciaMfa",
-                                e)));
         Optional<UUID> socio;
         try {
             socio = socioDeLaCompra.de(a.compraId());
@@ -104,7 +84,7 @@ public class BilleteraPorHttp implements BilleteraDeCompras {
             BITACORA.warn("retencion no pedida: no se pudo leer el socio de la compra {}", a.compraId());
             return Respuesta.de(Resultado.NO_DISPONIBLE);
         }
-        socio.ifPresent(s -> cuerpo.put("socioComercialId", s.toString()));
+        Map<String, Object> cuerpo = cuerpoDeRetencion(a, socio);
         return llamar(
                 rest -> rest.post()
                         .uri("/billetera/retenciones")
@@ -116,6 +96,36 @@ public class BilleteraPorHttp implements BilleteraDeCompras {
                 r -> Respuesta.hecho(
                         UUID.fromString(r.path("retencionId").asText()),
                         OffsetDateTime.parse(r.path("expiraEn").asText())));
+    }
+
+    /**
+     * Siempre los mismos bytes para la misma compra: nucleo guarda la huella del cuerpo, y un reintento distinto es un
+     * conflicto aunque diga lo mismo. Por eso el orden es fijo ({@code Map.of} cambia el suyo en cada arranque) y la
+     * fecha va en UTC.
+     */
+    private static Map<String, Object> cuerpoDeRetencion(Apartado a, Optional<UUID> socio) {
+        var cuerpo = new LinkedHashMap<String, Object>();
+        cuerpo.put("cuentaBilleteraId", a.cuentaBilleteraId().toString());
+        var monto = new LinkedHashMap<String, Object>();
+        monto.put("monto", a.monto().toPlainString());
+        monto.put("moneda", a.moneda());
+        cuerpo.put("monto", monto);
+        cuerpo.put("motivo", "COMPRA_A_ALIADO");
+        cuerpo.put("referenciaTipo", "COMPRA_A_ALIADO");
+        cuerpo.put("referenciaId", a.compraId().toString());
+        cuerpo.put("expiraEn", a.expiraEn().toInstant().toString());
+        socio.ifPresent(s -> cuerpo.put("socioComercialId", s.toString()));
+        // Sin evidencia no va el campo: vacio es un 400 de esquema. Si se admite o falta confirmar (AP-CU13-12) lo
+        // decide
+        // nucleo, que es quien tiene la exigencia.
+        a.evidenciaMfa().filter(e -> !e.isBlank()).ifPresent(e -> {
+            var confirmacion = new LinkedHashMap<String, Object>();
+            confirmacion.put("publicacionId", a.publicacionId().toString());
+            confirmacion.put("claveDeCompra", a.claveDeCompra());
+            confirmacion.put("evidenciaMfa", e);
+            cuerpo.put("confirmacionDeCompra", confirmacion);
+        });
+        return cuerpo;
     }
 
     @Override
@@ -194,9 +204,13 @@ public class BilleteraPorHttp implements BilleteraDeCompras {
         }
     }
 
+    /**
+     * No se sabe si se hizo. El 409 es la clave de idempotencia, en curso o con otra huella: la primera llamada pudo
+     * haber apartado el saldo, asi que nunca se cierra como rechazo (los de negocio de nucleo son 422).
+     */
     private static boolean pasajero(RestClientResponseException respondio) {
         int estado = respondio.getStatusCode().value();
-        return estado == 401 || estado == 408 || estado == 429;
+        return estado == 401 || estado == 408 || estado == 409 || estado == 429;
     }
 
     /** El codigo del contrato de errores de nucleo (AP-CU13-NN) decide; el texto nunca. */

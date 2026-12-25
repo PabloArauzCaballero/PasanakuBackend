@@ -2,26 +2,12 @@ package bo.aportaya.publicidad.infraestructura;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
 import bo.aportaya.plataforma.web.clientes.CredencialDeServicio;
-import bo.aportaya.publicidad.dominio.BilleteraDeCompras.Apartado;
 import bo.aportaya.publicidad.dominio.BilleteraDeCompras.Resultado;
-import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
 import java.math.BigDecimal;
-import java.net.InetAddress;
-import java.net.InetSocketAddress;
-import java.nio.charset.StandardCharsets;
-import java.time.Duration;
-import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
-import java.util.UUID;
-import java.util.concurrent.atomic.AtomicReference;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.http.client.SimpleClientHttpRequestFactory;
-import org.springframework.web.client.RestClient;
 
 /**
  * CORR-C H5 · el adaptador real hacia {@code nucleo-financiero} 1.9.0 contra un servidor HTTP de verdad, en los tres
@@ -29,73 +15,7 @@ import org.springframework.web.client.RestClient;
  * ({@code SalidaRetencion}, {@code SalidaPagoAlAliado}, {@code Error}); el lado productor lo prueba
  * {@code CU13PagoAlAliadoTest}. Todo lo que no es una respuesta valida es NO_DISPONIBLE (falla cerrado).
  */
-class BilleteraPorHttpTest {
-
-    private static final UUID RETENCION = UUID.fromString("b9000000-0000-4000-8000-0000000000a1");
-    private static final UUID TRANSACCION = UUID.fromString("b9000000-0000-4000-8000-0000000000a2");
-    private static final CredencialDeServicio SERVICIO = CredencialDeServicio.fija("token-de-servicio-publicidad");
-    private static final OffsetDateTime VENCE = OffsetDateTime.of(2026, 12, 11, 12, 0, 0, 0, ZoneOffset.UTC);
-
-    private HttpServer servidor;
-    private final AtomicReference<String> autorizacion = new AtomicReference<>();
-    private final AtomicReference<String> cuerpoRecibido = new AtomicReference<>();
-    private final AtomicReference<String> clave = new AtomicReference<>();
-    private final AtomicReference<String> ruta = new AtomicReference<>();
-
-    @AfterEach
-    void apagar() {
-        if (servidor != null) {
-            servidor.stop(0);
-            servidor = null;
-        }
-    }
-
-    private BilleteraPorHttp contra(int estado, String cuerpo, CredencialDeServicio credencial) throws IOException {
-        apagar();
-        servidor = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
-        servidor.createContext("/billetera/", intercambio -> {
-            ruta.set(intercambio.getRequestURI().getPath());
-            cuerpoRecibido.set(new String(intercambio.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
-            autorizacion.set(intercambio.getRequestHeaders().getFirst("Authorization"));
-            clave.set(intercambio.getRequestHeaders().getFirst("Idempotency-Key"));
-            byte[] bytes = cuerpo.getBytes(StandardCharsets.UTF_8);
-            intercambio.getResponseHeaders().add("Content-Type", "application/json");
-            intercambio.sendResponseHeaders(estado, bytes.length == 0 ? -1 : bytes.length);
-            if (bytes.length > 0) {
-                intercambio.getResponseBody().write(bytes);
-            }
-            intercambio.close();
-        });
-        servidor.start();
-        return adaptador("http://127.0.0.1:" + servidor.getAddress().getPort(), credencial);
-    }
-
-    private static BilleteraPorHttp adaptador(String url, CredencialDeServicio credencial) {
-        var fabrica = new SimpleClientHttpRequestFactory();
-        fabrica.setConnectTimeout(500);
-        fabrica.setReadTimeout(400);
-        return new BilleteraPorHttp(
-                RestClient.builder().requestFactory(fabrica),
-                url,
-                new ConfiguracionDeCircuito(10, 50, Duration.ofSeconds(30), 1),
-                credencial);
-    }
-
-    private static String error(String codigo) {
-        return "{\"codigo\":\"" + codigo + "\",\"mensaje\":\"x\",\"trazaId\":\"t\"}";
-    }
-
-    static Apartado apartado(BigDecimal monto) {
-        return new Apartado(
-                UUID.randomUUID(),
-                UUID.randomUUID(),
-                monto,
-                "BOB",
-                VENCE,
-                UUID.fromString("00000000-0000-4000-8000-00000000000a"),
-                "clave-de-la-persona",
-                java.util.Optional.of("evidencia-sintetica"));
-    }
+class BilleteraPorHttpTest extends BaseDeBilleteraPorHttp {
 
     @Test
     @DisplayName("correcto: retener 201 → HECHO con la retención y su vencimiento; la clave viaja tal cual")
@@ -119,32 +39,8 @@ class BilleteraPorHttpTest {
     }
 
     @Test
-    @DisplayName("límite: sin confirmación no viaja el campo entero (vacío sería un 400 de esquema); decide núcleo")
-    void retenerSinConfirmacion() throws IOException {
-        for (String falta : new String[] {null, " "}) {
-            var a = apartado(BigDecimal.TEN);
-            contra(422, error("AP-CU13-12"), SERVICIO)
-                    .retener(
-                            new Apartado(
-                                    a.compraId(),
-                                    a.cuentaBilleteraId(),
-                                    a.monto(),
-                                    a.moneda(),
-                                    a.expiraEn(),
-                                    a.publicacionId(),
-                                    a.claveDeCompra(),
-                                    java.util.Optional.ofNullable(falta)),
-                            "k");
-            assertThat(cuerpoRecibido.get())
-                    .contains("COMPRA_A_ALIADO")
-                    .doesNotContain("confirmacionDeCompra")
-                    .doesNotContain("evidenciaMfa");
-        }
-    }
-
-    @Test
     @DisplayName(
-            "límite: lo que se arregla del otro lado (tarifas sin contestar o mal cargada, servicio sin permiso, 429) se reintenta")
+            "límite: lo que se arregla del otro lado (tarifas sin contestar o mal cargada, servicio sin permiso, 429, la misma clave en curso o con otra huella) se reintenta")
     void pasajeros() throws IOException {
         for (var caso : java.util.Map.of(
                         "AP-CU13-06",
@@ -158,7 +54,11 @@ class BilleteraPorHttpTest {
                         "AP-SEG-01",
                         403,
                         "OTRO",
-                        429)
+                        429,
+                        "AP-CU00-01",
+                        409,
+                        "EN_PROCESO",
+                        409)
                 .entrySet()) {
             assertThat(contra(caso.getValue(), error(caso.getKey()), SERVICIO)
                             .pagar(RETENCION, "k")

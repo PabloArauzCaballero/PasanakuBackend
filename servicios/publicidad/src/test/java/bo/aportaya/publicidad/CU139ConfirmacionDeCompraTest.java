@@ -154,6 +154,10 @@ class CU139ConfirmacionDeCompraTest extends BaseDeCompras {
         nucleo.exigeConfirmacion = true;
         nucleo.alRetener = Resultado.HECHO;
         assertThat(comprarCon(clave, EVIDENCIA).estado()).isEqualTo("RETENIDA");
+        assertThat(nucleo.apartados).hasSize(2);
+        assertThat(nucleo.apartados.get(1))
+                .as("el reintento pide lo mismo, vencimiento incluido: con otro cuerpo nucleo lo rechaza")
+                .isEqualTo(nucleo.apartados.get(0));
     }
 
     @Test
