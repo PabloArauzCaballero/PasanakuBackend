@@ -451,6 +451,8 @@ RUTAS_SENSIBLES = {
     "kyc":               ["/usuarios/{usuarioId}/documentos", "/usuarios/{usuarioId}/documento/fecha-expiracion",
                           "/usuarios/{usuarioId}/verificacion", "/usuarios/{usuarioId}/titularidad/verificacion",
                           "/usuarios/verificaciones/correo/{verificacionId}/borrador"],
+    # Condicion 146: la simulacion publica de costos no tiene sesion; la corta la tasa.
+    "tarifas":           ["/comisiones/costo"],
     # L6 (2026-12-12): los dos receptores firmados de /plataforma no tienen sesion; los corta la tasa ademas de la firma.
     "auditoria":         ["/plataforma/despliegues/registros", "/plataforma/respaldos/registros"],
 }

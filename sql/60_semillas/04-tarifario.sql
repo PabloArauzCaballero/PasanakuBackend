@@ -8,6 +8,7 @@ INSERT INTO catalogo_hecho_generador (codigo, descripcion, entidad_evento, campo
   ('RECARGA_ACREDITADA', 'El usuario cargó saldo en su billetera', 'orden_recarga', 'monto_bruto', 'RECARGA', '10', TRUE),
   ('RETIRO_EJECUTADO', 'El usuario retiró saldo de su billetera', 'orden_retiro', 'monto_solicitado', 'RETIRO', '10', TRUE),
   ('TRANSFERENCIA_EJECUTADA', 'Transferencia entre billeteras', 'transferencia_p2p', 'monto', 'TRANSFERENCIA', '10', TRUE),
+  ('COMPRA_A_ALIADO', 'Una compra en la tienda se entregó y se le paga al negocio', 'retencion_saldo', 'monto', 'COMPRA', '10', TRUE),
   ('CICLO_INICIADO', 'Arrancó un ciclo del grupo', 'periodo', NULL, 'CICLO', '02', TRUE),
   ('PARTICIPANTE_INSCRITO', 'Un participante tomó un cupo', 'participante', NULL, 'PARTICIPANTE', '02', TRUE)
 ON CONFLICT (codigo) DO NOTHING;
@@ -27,7 +28,8 @@ INSERT INTO concepto_tarifa (tarifario_id, hecho_generador_id, codigo, nombre_co
   ((SELECT id FROM tarifario WHERE codigo = 'GENERAL' AND version = 1), (SELECT id FROM catalogo_hecho_generador WHERE codigo = 'RECARGA_ACREDITADA'), 'COM_RECARGA', 'Carga de saldo', 'Cargar saldo no tiene costo.', 'GRATUITO', 'SIN_BASE', 'PAGADOR_DE_LA_OPERACION', 'DEBITO_DE_BILLETERA', 'AL_DEVENGAR', FALSE, FALSE, TRUE, 11, TRUE),
   ((SELECT id FROM tarifario WHERE codigo = 'GENERAL' AND version = 1), (SELECT id FROM catalogo_hecho_generador WHERE codigo = 'RETIRO_EJECUTADO'), 'COM_RETIRO', 'Retiro de saldo', 'Retirar tu saldo no tiene costo.', 'GRATUITO', 'SIN_BASE', 'PAGADOR_DE_LA_OPERACION', 'DEBITO_DE_BILLETERA', 'AL_DEVENGAR', FALSE, FALSE, TRUE, 12, TRUE),
   ((SELECT id FROM tarifario WHERE codigo = 'GENERAL' AND version = 1), (SELECT id FROM catalogo_hecho_generador WHERE codigo = 'TRANSFERENCIA_EJECUTADA'), 'COM_TRANSF', 'Transferencia', 'Enviar saldo a otra persona no tiene costo.', 'GRATUITO', 'SIN_BASE', 'PAGADOR_DE_LA_OPERACION', 'DEBITO_DE_BILLETERA', 'AL_DEVENGAR', FALSE, FALSE, TRUE, 13, TRUE),
-  ((SELECT id FROM tarifario WHERE codigo = 'GENERAL' AND version = 1), (SELECT id FROM catalogo_hecho_generador WHERE codigo = 'PARTICIPANTE_INSCRITO'), 'COM_INSCRIP', 'Inscripción al grupo', 'Entrar a un grupo no tiene costo.', 'GRATUITO', 'SIN_BASE', 'PAGADOR_DE_LA_OPERACION', 'DEBITO_DE_BILLETERA', 'AL_DEVENGAR', FALSE, FALSE, TRUE, 14, TRUE)
+  ((SELECT id FROM tarifario WHERE codigo = 'GENERAL' AND version = 1), (SELECT id FROM catalogo_hecho_generador WHERE codigo = 'PARTICIPANTE_INSCRITO'), 'COM_INSCRIP', 'Inscripción al grupo', 'Entrar a un grupo no tiene costo.', 'GRATUITO', 'SIN_BASE', 'PAGADOR_DE_LA_OPERACION', 'DEBITO_DE_BILLETERA', 'AL_DEVENGAR', FALSE, FALSE, TRUE, 14, TRUE),
+  ((SELECT id FROM tarifario WHERE codigo = 'GENERAL' AND version = 1), (SELECT id FROM catalogo_hecho_generador WHERE codigo = 'COMPRA_A_ALIADO'), 'COM_COMPRA', 'Venta en la tienda', 'Vender en la tienda no tiene comisión.', 'GRATUITO', 'SIN_BASE', 'PAGADOR_DE_LA_OPERACION', 'DEBITO_DE_BILLETERA', 'AL_DEVENGAR', FALSE, FALSE, TRUE, 15, TRUE)
 ON CONFLICT (tarifario_id, codigo) DO NOTHING;
 
 -- Segmentos a los que se puede asignar un tarifario distinto. Existen desde el día uno para que una decisión comercial futura sea una fila, no una migración.

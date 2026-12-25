@@ -6,17 +6,13 @@ import bo.aportaya.plataforma.dominio.ConflictoDeEstado;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
-import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import bo.aportaya.tarifas.dominio.CalculoDeComision;
-import bo.aportaya.tarifas.dominio.MetodoDeCalculo;
-import bo.aportaya.tarifas.dominio.PoliticaDeRedondeo;
 import bo.aportaya.tarifas.dominio.VigenciaDeCotizacion;
 import bo.aportaya.tarifas.infraestructura.CotizacionRepositorio;
 import bo.aportaya.tarifas.infraestructura.TarifarioRepositorio;
-import bo.aportaya.tarifas.infraestructura.TipoDeCambioRepositorio;
 import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -35,12 +31,8 @@ import org.springframework.transaction.annotation.Transactional;
  * guardado con su desglose. El reclamo tipico no es «me cobraron de mas»: es «nadie me
  * aviso».
  *
- * <p><b>Hueco declarado.</b> El CU pide que, cuando no hay concepto para el hecho, se
- * registre una cotizacion en cero «y no se omita». No se puede:
- * {@code cotizacion_comision.concepto_tarifa_id} es NOT NULL y sin concepto no hay
- * fila que guardar. Manda la DDL. Se responde AP-CU30-01 diciendo que la operacion es
- * gratuita, y no se inventa un concepto solo para poder escribir la fila — un concepto
- * inventado despues cobra.
+ * <p>Una operacion sin concepto NO es gratuita: le falta su tarifa. Se rechaza (AP-CU30-01) en vez de regalarla; lo gratuito se
+ * escribe en el tarifario con metodo GRATUITO, y {@code scripts/verificar_tarifas.py} comprueba que no falte ninguna.
  */
 @Service
 public class CU30CotizarComision {
@@ -51,9 +43,7 @@ public class CU30CotizarComision {
     private final Outbox outbox;
     private final Reloj reloj;
     private final Duration vigenciaDeLaCotizacion;
-    private final ConversionConTipoDeCambioOficial conversion;
-    private final TipoDeCambioRepositorio tiposDeCambio;
-    private final String fuenteDelTipoDeCambio;
+    private final PrecioDeUnaOperacion precios;
 
     public CU30CotizarComision(
             Datos datos,
@@ -62,18 +52,14 @@ public class CU30CotizarComision {
             Outbox outbox,
             Reloj reloj,
             @Value("${aportaya.comisiones.vigencia-de-cotizacion}") Duration vigenciaDeLaCotizacion,
-            ConversionConTipoDeCambioOficial conversion,
-            TipoDeCambioRepositorio tiposDeCambio,
-            @Value("${aportaya.tarifas.tipo-cambio.fuente}") String fuenteDelTipoDeCambio) {
+            PrecioDeUnaOperacion precios) {
         this.datos = datos;
         this.tarifarios = tarifarios;
         this.cotizaciones = cotizaciones;
         this.outbox = outbox;
         this.reloj = reloj;
         this.vigenciaDeLaCotizacion = vigenciaDeLaCotizacion;
-        this.conversion = conversion;
-        this.tiposDeCambio = tiposDeCambio;
-        this.fuenteDelTipoDeCambio = fuenteDelTipoDeCambio;
+        this.precios = precios;
     }
 
     @Transactional
@@ -108,68 +94,18 @@ public class CU30CotizarComision {
                     .orElseThrow(() -> new ErrorDeNegocio(
                             CodigoError.de(30, 2), "No hay tarifario vigente para " + entrada.codigoTarifario() + "."));
 
-            // AP-CU30-01. El CU pide registrar una cotizacion en cero «y no omitirla»,
-            // pero `cotizacion_comision.concepto_tarifa_id` es NOT NULL: sin concepto
-            // la fila no se puede guardar. Manda la DDL; el hueco esta declarado en
-            // docs/planes/informes/carril-2B.md. Se responde que es gratuita, sin inventar
-            // un concepto para poder escribir la fila.
-            var elegido = tarifarios
-                    .concepto(dsl, tarifarioId, entrada.hechoGenerador())
-                    .orElseThrow(() -> new ErrorDeNegocio(
-                            CodigoError.de(30, 1),
-                            "No hay concepto para el hecho «" + entrada.hechoGenerador()
-                                    + "»: esa operacion no tiene comision.",
-                            Map.of("tarifarioId", tarifarioId.toString(), "gratuita", "true")));
-            MetodoDeCalculo.exigirCoherencia(elegido.metodoCalculo(), elegido.valorFijo(), elegido.valorPorcentual());
-
-            // D14 (Pablo, 2026-12-08): si el importe viene en otra moneda que la del tarifario, se convierte con el
-            // tipo de
-            // cambio OFICIAL (BCB) y la fecha y la fuente usadas quedan en el desglose. Sin cotizacion valida no se
-            // cobra
-            // (AP-CU30-05): antes el numero se leia como si ya estuviera en la moneda del tarifario. Misma moneda: el
-            // camino de siempre, sin linea de conversion.
-            Dinero montoBase = entrada.montoBase();
-            Optional<CalculoDeComision.LineaDesglose> lineaDeConversion = Optional.empty();
-            Moneda monedaDelTarifario =
-                    tarifarios.monedaBase(dsl, tarifarioId).map(Moneda::valueOf).orElse(montoBase.moneda());
-            if (monedaDelTarifario != montoBase.moneda()) {
-                var convertido = conversion.convertir(
-                        montoBase,
-                        monedaDelTarifario,
-                        // La fecha de la cotizacion oficial es la de Bolivia (D29): con la fecha UTC, de 20:00 a 24:00
-                        // en
-                        // La Paz «hoy» ya seria manana y una cotizacion vigente envejeceria un dia antes de tiempo.
-                        reloj.hoy(),
-                        tiposDeCambio.fuente(dsl, fuenteDelTipoDeCambio));
-                montoBase = convertido.convertido();
-                lineaDeConversion = Optional.of(new CalculoDeComision.LineaDesglose(
-                        "TIPO_DE_CAMBIO", convertido.tipoDeCambio().detalle(), convertido.convertido()));
-            }
-
-            var regla = tarifarios
-                    .regla(dsl, elegido.id(), montoBase.monto(), ahora)
-                    .orElse(null);
-            PoliticaDeRedondeo redondeo =
-                    tarifarios.redondeo(dsl, elegido.politicaRedondeoId()).orElseGet(PoliticaDeRedondeo::alCentavo);
-
-            var calculo = CalculoDeComision.calcular(
-                    montoBase,
-                    elegido.paraCalculo(regla),
-                    tarifarios.impuestosVigentes(dsl, ahora.toLocalDate()),
-                    redondeo);
-
-            var desglose = new java.util.ArrayList<>(calculo.desglose());
-            lineaDeConversion.ifPresent(desglose::add);
+            var precio = precios.calcular(dsl, tarifarioId, entrada.hechoGenerador(), entrada.montoBase(), ahora);
+            var calculo = precio.calculo();
 
             var vigencia = VigenciaDeCotizacion.desde(ahora, vigenciaDeLaCotizacion);
             UUID cotizacionId = cotizaciones.guardar(
                     dsl,
-                    elegido.id(),
+                    precio.conceptoId(),
                     tarifarioId,
                     entrada.referenciaTipo(),
                     entrada.referenciaId(),
                     calculo,
-                    aJson(desglose),
+                    aJson(precio.desglose()),
                     vigencia.validaHasta(),
                     ahora,
                     entrada.claveIdempotencia(),
@@ -183,7 +119,7 @@ public class CU30CotizarComision {
                             "cotizacion_comision",
                             cotizacionId,
                             Map.of(
-                                    "conceptoCodigo", elegido.codigo(),
+                                    "conceptoCodigo", precio.conceptoCodigo(),
                                     "montoTotal", calculo.montoTotal().toString(),
                                     "validaHasta", vigencia.validaHasta().toString()),
                             UUID.fromString(ctx.traza().id())));
@@ -193,7 +129,7 @@ public class CU30CotizarComision {
                     calculo.montoComision(),
                     calculo.montoImpuesto(),
                     calculo.montoTotal(),
-                    List.copyOf(desglose),
+                    precio.desglose(),
                     vigencia.validaHasta(),
                     true);
         });
