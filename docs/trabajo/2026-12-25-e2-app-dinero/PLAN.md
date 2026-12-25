@@ -146,7 +146,7 @@ Simulación del contrato de E1 (regla 65), en tres niveles:
 | H6.S1.M5 | Goldens que cambian, regenerados en Linux y mirados | Pasan sin `--update-goldens`; los no tocados ya pasaban | `flutter test test/goldens` → PASS | HECHO |
 | H6.S1.M6 | Prueba intermitente `nota_de_custodia_visible_test` (ajena, hacía fallar la regresión) | Causa demostrada; estable en repetición sin tocar aserciones | la prueba repetida 3 veces y la regresión → PASS | HECHO |
 | H6.S1.M7 | P1 de R1 y de la orquestadora: la clave de idempotencia se soltaba sin saber si la operación se hizo | Solo un código de una lista cerrada la suelta; en duda, 401, 403, 409, 429 o un código desconocido la mantienen | `flutter test test/unidad/clave_en_la_duda_test.dart test/billetera/pagar_con_qr_test.dart` → PASS (antes: 35 fallas) | HECHO |
-| H6.S1.M8 | gitleaks en rojo: la prueba de nginx usaba la clave de ejemplo del RFC 6455 | Se genera al azar; el commit viejo, por huella exacta | `bash apps/movil/docker/probar-nginx.sh` → TODO PASS y el job de CI | HECHO |
+| H6.S1.M8 | gitleaks en rojo: la prueba de nginx usaba la clave de ejemplo del RFC 6455 | Se genera al azar y sin excepción al escaneo; el commit viejo queda afuera en la rama que reemplaza a #980 | job «Dependencias, secretos e imagen» en verde | BLOQUEADO |
 | H6.S1.M4 | REPORTE.md, PR a `dev` y aviso a la orquestadora | PR abierto | enlace del PR | HECHO |
 
 ## Riesgos y bloqueos previstos
