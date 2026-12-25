@@ -104,8 +104,9 @@
 | H4.S1.M5 | Registro inmutable de cada emisión (R-CTB-21) | La base rechaza una emisión sin formato, moneda o solicitante, y su edición | `integrationTest --tests '*CU15Rechazos*'` | HECHO |
 | H4.S1.M6 | El nombre del titular, pedido a identidad; sin él no se emite | Con identidad apagada, 503 y ninguna constancia | `*NombreDelTitularPacto*`, `*CUConsultarNombreConRolReal*` y recorrido real | HECHO |
 | H4.S1.M7 | Leyenda si el período incluye días sin cerrar | Falta un cierre, la dice; están todos, no | `integrationTest --tests '*CU15ComprobarExtracto*'` | HECHO |
-| H4.S1.M8 | Camino completo con los 17 servicios | Cargar, pagar cuota, transferir, retirar, bajar y comprobar en la página pública | recorrido real por el gateway | A MEDIAS |
-| H4.S1.M9 | Los seis P3 de R2 | Cada uno con su prueba | pruebas de la app, la web y el servidor | TODO |
+| H4.S1.M8 | Camino completo con los 17 servicios | Cargar, pagar cuota, transferir, retirar, bajar y comprobar en la página pública | recorrido real por el gateway | HECHO |
+| H4.S1.M9 | Los seis P3 de R2 y el de R1 | Cada uno con su prueba | pruebas de la app, la web y el servidor | TODO |
+| H4.S1.M10 | `-h12` · Una cuenta suspendida baja su propio extracto, sin decir por qué hay plata retenida | Sesión restringida, 200; por orden de autoridad, sin motivo | `webTest --tests '*Extractos*'` y `*CU15DescargarExtracto*` | BLOQUEADO |
 
 ### H4.S2 — App y web
 **CA:** descargar y compartir desde la app y la web. **DoD:** pruebas y capturas en tres anchos y dos temas. **Estado:** A MEDIAS

@@ -1,4 +1,4 @@
-> **AVANCE: 16 / 40 — 40,0 %.**
+> **AVANCE: 17 / 41 — 41,5 %.**
 
 # Reporte — Contabilidad automática completa y extracto bancario (E15)
 
@@ -21,6 +21,7 @@
 | H4.S1.M5 | Constancia inmutable y completa (R-CTB-21) | `rechaza por R-CTB-21` | PASS |
 | H4.S1.M6 | El extracto lleva el nombre del titular; sin él no sale | pruebas y recorrido real | PASS · `evidencia/recorrido-extracto.txt` |
 | H4.S1.M7 | Dice cuándo incluye días sin cerrar | `*CU15ComprobarExtractoTest` | PASS |
+| H4.S1.M8 | Una persona carga, paga su cuota, transfiere, retira y baja su extracto; el saldo es el de la app y el del libro, y la página pública lo comprueba | recorrido real con los 17 servicios | PASS · `evidencia/recorrido-17-servicios.txt` |
 | H4.S2.M3 | Descarga desde el backoffice, con motivo | `yarn test:front` 1.828 · `test:a11y` 107 | PASS |
 | H4.S2.M2 | Página web que comprueba un extracto | `yarn test:front` · `test:a11y` | PASS |
 
@@ -57,19 +58,14 @@ Todas están subidas, con pruebas dirigidas en verde. Ninguna está en dev.
 - Qué falta exactamente: compilar Android e iOS (el código nativo no se compiló acá) y probar en un teléfono.
 - Dónde quedó: subida, apilada sobre `-h8` y `-h10`.
 
-### H4.S1.M8 — Camino completo
-- Qué anda: con identidad, núcleo, tarifas, Kafka y el gateway: cargar, bajar los dos formatos, comprobar el código, los rechazos y la caída de identidad.
-- Qué no anda: nada conocido.
-- Qué falta exactamente: con los 17 servicios, pagar cuota, transferir y retirar antes de bajar; y la página pública en el navegador contra el servidor real.
-- Dónde quedó: `-h8`, 75197db70. R1 y R2 lo leyeron; falta R4.
-
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
 | H2.S1.M8 | TODO | Nada: `aportes` marca EJECUTADO al aprobar; tiene que esperar el aviso `reembolso_aplicado` de E6 |
 | H2b.S1 | TODO | Nada para el motor. Las cuentas, D1 a D10 de la matriz: Contabilidad |
 | H3.S1 | TODO | El PR del libro de E11 |
-| H4.S1.M9 | TODO | Nada: los seis P3 de R2 van después del pase |
+| H4.S1.M10 | BLOQUEADO | La respuesta del usuario (decisión de negocio). El cambio está escrito y probado en `-h12`, 22c36cbff |
+| H4.S1.M9 | TODO | Nada: los P3 de R1 y R2 van después del pase |
 | H3.S1.M4 | TODO | Diseño aprobado por la orquestadora; medición en `evidencia/condicion-68-medicion.txt`. Va después del extracto |
 | H3.S1.M5 y M6 | TODO | Nada |
 | H5.S1 | TODO | El PR del libro de E11 |
@@ -84,7 +80,7 @@ dev hoy: cuota 500, entrega 500, reembolso 200 -> la billetera del grupo quedo e
 - Capturas del backoffice, tres anchos y dos temas: miradas, sin publicar todavía; van como adjunto del PR.
 
 ## No cubierto
-- La cola muerta. Kafka real y servicios juntos: solo el extracto, con tres servicios.
+- La cola muerta. Con los servicios juntos se recorrió el extracto, no los demás arreglos.
 - Android e iOS: el código que guarda el archivo no se compiló.
 - El extracto abierto en Excel.
 - TEST: nadie corrió ahí las consultas ni confirmó `CONSUMO_DE_SOCIOS_HABILITADO`.
