@@ -10,7 +10,6 @@ import bo.aportaya.identidad.dominio.PoliticaDeIntentos;
 import bo.aportaya.identidad.dominio.ResultadoDeAutenticacion;
 import bo.aportaya.identidad.infraestructura.AccesoRepositorio;
 import bo.aportaya.identidad.infraestructura.Argon2Hasheador;
-import bo.aportaya.identidad.infraestructura.CorreoDeAccesoRepositorio;
 import bo.aportaya.identidad.infraestructura.DesafioLocal;
 import bo.aportaya.identidad.infraestructura.DesafioPorTipo;
 import bo.aportaya.identidad.infraestructura.FactorTotpRepositorio;
@@ -54,7 +53,14 @@ class CU04TotpTest extends BaseDeCU04 {
         var llaves = new LlavesDeFactor("1:" + LLAVE, "1");
         var verificador =
                 new VerificadorTotp(datos, factores, llaves, Reloj.delSistema(), transaccion.getTransactionManager());
-        enrolar = new EnrolarTotp(datos, factores, llaves, verificador, new Outbox("identidad"), Reloj.delSistema());
+        enrolar = new EnrolarTotp(
+                datos,
+                factores,
+                llaves,
+                verificador,
+                new Outbox("identidad"),
+                Reloj.delSistema(),
+                PiezasDeOperador.respaldos());
         desafio = new DesafioPorTipo(
                 new DesafioLocal(
                         correo,
@@ -70,10 +76,11 @@ class CU04TotpTest extends BaseDeCU04 {
                 new AccesoRepositorio(),
                 new Argon2Hasheador("pimienta-de-prueba"),
                 desafio,
-                new CorreoDeAccesoRepositorio(proteccion),
+                PiezasDeOperador.correos(),
                 new Outbox("identidad"),
                 Reloj.delSistema(),
-                bo.aportaya.identidad.dominio.FactorPorCorreoDeOperador.APAGADO);
+                bo.aportaya.identidad.dominio.FactorPorCorreoDeOperador.APAGADO,
+                PiezasDeOperador.acceso());
     }
 
     @Test

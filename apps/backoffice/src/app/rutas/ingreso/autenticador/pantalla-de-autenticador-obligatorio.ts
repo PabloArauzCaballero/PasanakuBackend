@@ -7,12 +7,13 @@ import { EstadoDeError } from '@aportaya/ui/estado-de-error/estado-de-error'
 import type { ErrorTraducido } from '../../../nucleo/errores'
 import { Sesion } from '../../../nucleo/sesion'
 import { crearCerrarSesion } from '../../../layout/dominio/cerrar-sesion'
+import { CodigosDeRespaldo } from '../../acceso/compartido/codigos-de-respaldo'
 import { MarcoDeAcceso } from '../../acceso/compartido/marco-de-acceso'
 import { AltaDeAutenticador } from './alta-de-autenticador'
 import { errorDelAutenticador, type ErrorDelAutenticador } from './dominio/errores-de-autenticador'
 import { crearFactorTotp, EstadoDelAutenticador, type SalidaInicioEnrolamientoTotp } from './dominio/factor-totp'
 
-type Estado = 'consultando' | 'enrolando' | 'sinRespuesta'
+type Estado = 'consultando' | 'enrolando' | 'respaldos' | 'sinRespuesta'
 
 /**
  * L2 · `/ingreso/autenticador`: where `requiereAutenticador()` sends an operator without a confirmed TOTP. Outside the
@@ -22,7 +23,7 @@ type Estado = 'consultando' | 'enrolando' | 'sinRespuesta'
 @Component({
   selector: 'ap-pantalla-de-autenticador-obligatorio',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AltaDeAutenticador, Boton, Esqueleto, EstadoDeError, MarcoDeAcceso],
+  imports: [AltaDeAutenticador, Boton, CodigosDeRespaldo, Esqueleto, EstadoDeError, MarcoDeAcceso],
   template: `
     <ap-marco-de-acceso #marco ceja="Seguridad de tu cuenta" titulo="Activá tu autenticador para seguir" [bajada]="bajada" [conVolver]="false">
       @switch (estado()) {
@@ -30,11 +31,12 @@ type Estado = 'consultando' | 'enrolando' | 'sinRespuesta'
         @case ('sinRespuesta') {
           <ap-estado-de-error titulo="No pudimos revisar tu autenticador." mensaje="Necesitamos saber si ya lo activaste antes de dejarte seguir. Probá de nuevo cuando tengas conexión." [trazaId]="trazaId()" (reintentar)="consultar()" />
         }
+        @case ('respaldos') { <ap-codigos-de-respaldo [codigos]="respaldos()" textoDeSeguir="Entrar al backoffice" (seguir)="seguir()" /> }
         @case ('enrolando') {
           <ap-alta-de-autenticador #alta [factor]="factor()" [generando]="generando()" [enviando]="enviando()" [error]="error()" (generar)="generar()" (confirmar)="confirmar($event)" />
         }
       }
-      <ap-boton variante="enlace" icono="flechaDerecha" [cargando]="saliendo()" [deshabilitado]="saliendo()" (pulsado)="salir()">Salir y hacerlo después</ap-boton>
+      @if (estado() !== 'respaldos') { <ap-boton variante="enlace" icono="flechaDerecha" [cargando]="saliendo()" [deshabilitado]="saliendo()" (pulsado)="salir()">Salir y hacerlo después</ap-boton> }
     </ap-marco-de-acceso>
   `,
   styles: `:host { display: block; }`,
@@ -52,6 +54,7 @@ export class PantallaDeAutenticadorObligatorio {
 
   protected readonly bajada = 'Para entrar al backoffice tu cuenta necesita una aplicación de autenticación confirmada. Es un paso único: después, cada ingreso te va a pedir su código.'
   protected readonly estado = signal<Estado>('consultando')
+  protected readonly respaldos = signal<readonly string[]>([])
   protected readonly factor = signal<SalidaInicioEnrolamientoTotp | null>(null)
   protected readonly generando = signal(false)
   protected readonly enviando = signal(false)
@@ -93,7 +96,11 @@ export class PantallaDeAutenticadorObligatorio {
     this.enviando.set(true)
     this.error.set(null)
     this.api.confirmar(factor.factorId, codigo).pipe(finalize(() => this.enviando.set(false))).subscribe({
-      next: () => this.seguir(),
+      next: (r) => {
+        if (!r.codigosDeRespaldo?.length) return this.seguir()
+        this.respaldos.set(r.codigosDeRespaldo)
+        this.pasarA('respaldos')
+      },
       error: (e: ErrorTraducido) => this.alFallar(e),
     })
   }
@@ -106,7 +113,8 @@ export class PantallaDeAutenticadorObligatorio {
       .subscribe({ error: () => undefined })
   }
 
-  private seguir(): void {
+  protected seguir(): void {
+    this.respaldos.set([])
     this.autenticador.marcarConfirmado()
     this.factor.set(null)
     void this.router.navigateByUrl(this.destino(), { replaceUrl: true })

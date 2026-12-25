@@ -2,6 +2,7 @@ package bo.aportaya.identidad.aplicacion;
 
 import bo.aportaya.identidad.dominio.ActoDeGobierno;
 import bo.aportaya.identidad.dominio.AlcanceDeCuenta;
+import bo.aportaya.identidad.infraestructura.CredencialRepositorio;
 import bo.aportaya.identidad.infraestructura.RecuperacionesRepositorio;
 import bo.aportaya.identidad.web.generado.modelo.SalidaRecuperaciones;
 import bo.aportaya.identidad.web.generado.modelo.SolicitudDeRecuperacion;
@@ -17,7 +18,9 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
+import org.jooq.DSLContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -43,6 +46,8 @@ public class RecuperacionesDeAcceso {
     private final BitacoraDeCuenta bitacora;
     private final ReglasDeGobierno reglas;
     private final Reloj reloj;
+    private final CredencialRepositorio credenciales;
+    private final Duration esperaEntreRecuperaciones;
     private final Duration enfriamiento;
     private final Duration vigenciaDelPedido;
     private final int limitePorOmision;
@@ -56,6 +61,9 @@ public class RecuperacionesDeAcceso {
             BitacoraDeCuenta bitacora,
             ReglasDeGobierno reglas,
             Reloj reloj,
+            CredencialRepositorio credenciales,
+            @Value("${aportaya.acceso.recuperacion.espera-entre-clave-y-factor:PT72H}")
+                    Duration esperaEntreRecuperaciones,
             @Value("${aportaya.acceso.recuperacion.enfriamiento:PT24H}") Duration enfriamiento,
             @Value("${aportaya.acceso.recuperacion.vigencia-del-pedido:P7D}") Duration vigenciaDelPedido,
             @Value("${aportaya.acceso.recuperacion.limite-por-omision:25}") int limitePorOmision,
@@ -67,6 +75,8 @@ public class RecuperacionesDeAcceso {
         this.bitacora = bitacora;
         this.reglas = reglas;
         this.reloj = reloj;
+        this.credenciales = credenciales;
+        this.esperaEntreRecuperaciones = esperaEntreRecuperaciones;
         this.enfriamiento = enfriamiento;
         this.vigenciaDelPedido = vigenciaDelPedido;
         this.limitePorOmision = limitePorOmision;
@@ -177,12 +187,22 @@ public class RecuperacionesDeAcceso {
             if (!"PENDIENTE".equals(estado)) {
                 throw new ErrorDeNegocio(CodigoError.de(9, 12), "Esa solicitud ya fue decidida o venció.");
             }
+            String alcance = fila.get("alcance", String.class);
+            if (aprobar && solicitudes.seEncadena(dsl, titular, alcance, ahora.minus(esperaEntreRecuperaciones))) {
+                throw new ErrorDeNegocio(
+                        CodigoError.de(9, 13),
+                        "Esa persona tiene otra recuperacion en curso o reciente. Clave y autenticador no se"
+                                + " restablecen juntos: espera a que pase el plazo.");
+            }
             boolean escrito = aprobar
                     ? solicitudes.aprobar(dsl, id, ctx.usuarioId(), motivo, ahora, ahora.plus(enfriamiento))
                     : solicitudes.rechazar(dsl, id, ctx.usuarioId(), motivo, ahora);
             if (!escrito) {
                 throw new ErrorDeNegocio(CodigoError.de(9, 12), "Esa solicitud ya fue decidida o venció.");
             }
+            int cerradas = aprobar && AlcanceDeCuenta.FACTOR.name().equals(alcance)
+                    ? cerrarSesionesDelTitular(dsl, titular, ahora)
+                    : 0;
             SolicitudDeRecuperacion actualizada = solicitudes.porId(dsl, id).orElseThrow();
             bitacora.registrar(
                     dsl,
@@ -192,10 +212,22 @@ public class RecuperacionesDeAcceso {
                     titular,
                     new BitacoraDeCuenta.Actor(ctx.usuarioId(), ctx.rol(), BitacoraDeCuenta.ORIGEN_PANEL),
                     motivo,
-                    Map.of("alcance", actualizada.getAlcance(), "solicitudId", id.toString()),
+                    Map.of(
+                            "alcance", actualizada.getAlcance(),
+                            "solicitudId", id.toString(),
+                            "sesionesCerradas", cerradas),
                     UUID.fromString(ctx.traza().id()),
                     ahora);
             return actualizada;
+        });
+    }
+
+    /** CU-196: un telefono perdido puede tener la sesion abierta; no se espera las 24 h del enfriamiento para cortarla. */
+    private int cerrarSesionesDelTitular(DSLContext dsl, UUID titular, OffsetDateTime ahora) {
+        return Datos.comoSistema(dsl, () -> {
+            credenciales.quitarConfianza(dsl, titular);
+            return credenciales.cerrarSesiones(
+                    dsl, titular, Optional.empty(), "Cambio de autenticador aprobado", ahora);
         });
     }
 

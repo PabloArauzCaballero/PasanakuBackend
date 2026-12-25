@@ -1,0 +1,56 @@
+{
+  "servicio": "identidad",
+  "operacion": "regenerarCodigosDeRespaldo",
+  "metodo": "post",
+  "ruta": "/sesion/factores/respaldo",
+  "escenarios": {
+    "ok": {
+      "estado": 201,
+      "cuerpo": {
+        "codigos": [
+          "codigos[0]"
+        ]
+      }
+    },
+    "vacio": {
+      "estado": 201,
+      "cuerpo": {
+        "codigos": []
+      }
+    },
+    "adverso": {
+      "estado": 201,
+      "cuerpo": {
+        "codigos": [
+          "codigos[0]"
+        ]
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "codigos": [
+          "codigos[0]"
+        ]
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU04-04",
+        "mensaje": "Codigo invalido",
+        "detalle": {},
+        "trazaId": "traza-regenerarCodigosDeRespaldo-rechazo"
+      }
+    }
+  }
+}
