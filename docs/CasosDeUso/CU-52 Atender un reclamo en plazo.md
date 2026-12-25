@@ -93,6 +93,10 @@ export const ErroresCU52 = {
   MONTO_SIN_MONEDA: 'AP-CU52-09',
   DEVOLUCION_NO_CORRESPONDE: 'AP-CU52-10',
   DEVOLUCION_SIN_COMPROBAR: 'AP-CU52-11',
+  TAREA_INEXISTENTE: 'AP-CU52-12',
+  TAREA_DE_OTRA_PERSONA: 'AP-CU52-13',
+  QUIEN_RECHAZO_NO_ATIENDE: 'AP-CU52-14',
+  NOTA_INSUFICIENTE: 'AP-CU52-15',
 } as const
 ```
 
@@ -105,6 +109,10 @@ export const ErroresCU52 = {
 | `MONTO_SIN_MONEDA` | Un importe se reclama con su moneda |
 | `DEVOLUCION_NO_CORRESPONDE` | La devolución no es la de ese reclamo, o nadie la autorizó (R-CON-10) |
 | `DEVOLUCION_SIN_COMPROBAR` | No se pudo comprobar: el reclamo sigue abierto (R-CON-10) |
+| `TAREA_INEXISTENTE` | La tarea no existe, o es del reclamo de quien mira |
+| `TAREA_DE_OTRA_PERSONA` | La tiene otra persona, nadie la tomó o ya está resuelta |
+| `QUIEN_RECHAZO_NO_ATIENDE` | Quien rechazó la devolución no atiende su tarea (R-CON-09) |
+| `NOTA_INSUFICIENTE` | La nota no explica qué se decidió |
 | `PLAZO_VENCIDO` | Se responde igual y escala a hallazgo |
 | `RECLAMO_INEXISTENTE` | El reclamo que se consulta, prorroga o responde no existe |
 | `RECLAMO_YA_CERRADO` | El reclamo ya tiene otra respuesta (un reintento idéntico del mismo responsable devuelve el recibo, no este error) |
@@ -178,6 +186,14 @@ Entonces el cierre se rechaza
 Dado un reclamo con monto y su devolución ya autorizada por el mismo monto
 Cuando se responde a favor con esa devolución
 Entonces el reclamo queda cerrado
+
+Dada una tarea de un reclamo ya contestado y otra que vence antes
+Cuando se listan
+Entonces la urgente va primero
+
+Dado un reclamo que espera su devolución
+Cuando quien la autoriza pregunta la fecha límite
+Entonces recibe solo la fecha
 
 # Bandeja y ficha del Punto de Reclamo (backoffice carril A)
 Dados tres reclamos abiertos, uno con prorroga

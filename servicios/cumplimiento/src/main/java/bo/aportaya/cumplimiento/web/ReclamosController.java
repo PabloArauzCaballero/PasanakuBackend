@@ -1,5 +1,6 @@
 package bo.aportaya.cumplimiento.web;
 
+import bo.aportaya.cumplimiento.aplicacion.AtenderTareasDeReclamo;
 import bo.aportaya.cumplimiento.aplicacion.CU52AtenderReclamo;
 import bo.aportaya.cumplimiento.aplicacion.CU52ResponderReclamo;
 import bo.aportaya.cumplimiento.aplicacion.ConsultarBandejaDeReclamos;
@@ -8,15 +9,20 @@ import bo.aportaya.cumplimiento.web.generado.ReclamosApi;
 import bo.aportaya.cumplimiento.web.generado.modelo.CasoDeReclamo;
 import bo.aportaya.cumplimiento.web.generado.modelo.EfectoDeReclamos;
 import bo.aportaya.cumplimiento.web.generado.modelo.EntradaReclamoPropio;
+import bo.aportaya.cumplimiento.web.generado.modelo.EntradaResolucionDeTarea;
 import bo.aportaya.cumplimiento.web.generado.modelo.EntradaRespuestaReclamo;
 import bo.aportaya.cumplimiento.web.generado.modelo.FichaDeReclamo;
 import bo.aportaya.cumplimiento.web.generado.modelo.FrenoDeReclamo;
+import bo.aportaya.cumplimiento.web.generado.modelo.LimiteDeReclamo;
 import bo.aportaya.cumplimiento.web.generado.modelo.PaginaDeReclamos;
+import bo.aportaya.cumplimiento.web.generado.modelo.PaginaDeTareasDeReclamo;
 import bo.aportaya.cumplimiento.web.generado.modelo.SalidaReclamoPropio;
 import bo.aportaya.cumplimiento.web.generado.modelo.SalidaRespuestaReclamo;
+import bo.aportaya.cumplimiento.web.generado.modelo.TareaDeReclamo;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
+import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import java.math.BigDecimal;
@@ -24,6 +30,8 @@ import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -177,5 +185,55 @@ public class ReclamosController implements ReclamosApi {
             salida.addCasosItem(c);
         }
         return ResponseEntity.ok(salida);
+    }
+
+    private ObjectProvider<AtenderTareasDeReclamo> tareas;
+
+    /** Por setter: el constructor no cambia. */
+    @Autowired
+    void conTareas(ObjectProvider<AtenderTareasDeReclamo> tareas) {
+        this.tareas = tareas;
+    }
+
+    @Override
+    @Permiso("REVERSO_AUTORIZAR")
+    @PermisoAlternativo("RECLAMO_VER")
+    public ResponseEntity<List<LimiteDeReclamo>> consultarLimitesDeReclamos(List<UUID> reclamos) {
+        Traza.marcarCasoDeUso("CU-52", "limites");
+        return ResponseEntity.ok(MapeoDeTareas.limites(tareas.getObject().limites(reclamos, sesion.actual())));
+    }
+
+    @Override
+    @Permiso("RECLAMO_ATENDER")
+    public ResponseEntity<PaginaDeTareasDeReclamo> listarTareasDeReclamo(
+            UUID reclamoId, Integer limite, Boolean despuesDeUrgente, OffsetDateTime despuesDeVence, UUID despuesDeId) {
+        Traza.marcarCasoDeUso("CU-52", "tareas");
+        var ctx = sesion.actual();
+        return ResponseEntity.ok(MapeoDeTareas.pagina(
+                tareas.getObject()
+                        .abiertas(
+                                reclamoId,
+                                MapeoDeTareas.desde(despuesDeUrgente, despuesDeVence, despuesDeId),
+                                limite,
+                                ctx,
+                                OrigenDeLaPeticion.ip()),
+                ctx.usuarioId()));
+    }
+
+    @Override
+    @Permiso("RECLAMO_ATENDER")
+    public ResponseEntity<TareaDeReclamo> tomarTareaDeReclamo(UUID tareaId) {
+        Traza.marcarCasoDeUso("CU-52", tareaId.toString());
+        var ctx = sesion.actual();
+        return ResponseEntity.ok(MapeoDeTareas.tarea(tareas.getObject().tomar(tareaId, ctx), ctx.usuarioId()));
+    }
+
+    @Override
+    @Permiso("RECLAMO_ATENDER")
+    public ResponseEntity<TareaDeReclamo> resolverTareaDeReclamo(UUID tareaId, EntradaResolucionDeTarea cuerpo) {
+        Traza.marcarCasoDeUso("CU-52", tareaId.toString());
+        var ctx = sesion.actual();
+        var resuelta = tareas.getObject().resolver(tareaId, cuerpo.getDecision().getValue(), cuerpo.getNota(), ctx);
+        return ResponseEntity.ok(MapeoDeTareas.tarea(resuelta, ctx.usuarioId()));
     }
 }

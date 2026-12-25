@@ -59,8 +59,10 @@ class CU52DevolucionQueCorrespondeTest extends BaseDeCumplimiento {
         DEVOLUCIONES.caido = false;
         for (UUID id : creadas) {
             sinReferencias(
-                    "UPDATE cumplimiento.reclamo_cliente SET devolucion_comision_id = NULL, resultado = 'PARCIAL'"
-                            + " WHERE devolucion_comision_id = ?",
+                    """
+                    UPDATE cumplimiento.reclamo_cliente SET devolucion_comision_id = NULL, resultado = 'PARCIAL'
+                     WHERE devolucion_comision_id = ?
+                    """,
                     id);
             sinReferencias("DELETE FROM tarifas.devolucion_comision WHERE id = ?", id);
         }

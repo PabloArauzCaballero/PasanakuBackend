@@ -1,0 +1,98 @@
+{
+  "servicio": "cumplimiento",
+  "operacion": "resolverTareaDeReclamo",
+  "metodo": "post",
+  "ruta": "/reclamos/tareas/{tareaId}/resolucion",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "tareaId": "de3110da-0427-49e6-8a16-f93ce258fac0",
+        "reclamoId": "e4a2680a-28cd-4338-8c6f-9b320d705b42",
+        "codigo": "codigo",
+        "devolucionId": "302bec39-176f-403f-8744-1c06479bdc78",
+        "motivo": "ENTREGA_ANULADA",
+        "retirada": true,
+        "rechazadaEn": "2026-01-15T10:30:00Z",
+        "venceEn": "2026-01-15T10:30:00Z",
+        "estado": "PENDIENTE",
+        "urgente": true,
+        "laRechazaste": true,
+        "laTenes": true,
+        "tomadaEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "tareaId": "de3110da-0427-49e6-8a16-f93ce258fac0",
+        "reclamoId": "e4a2680a-28cd-4338-8c6f-9b320d705b42",
+        "codigo": "codigo",
+        "devolucionId": "302bec39-176f-403f-8744-1c06479bdc78",
+        "motivo": "ENTREGA_ANULADA",
+        "retirada": false,
+        "rechazadaEn": "2026-01-15T10:30:00Z",
+        "venceEn": "2026-01-15T10:30:00Z",
+        "estado": "PENDIENTE",
+        "urgente": false,
+        "laRechazaste": false,
+        "laTenes": false,
+        "tomadaEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "tareaId": "de3110da-0427-49e6-8a16-f93ce258fac0",
+        "reclamoId": "e4a2680a-28cd-4338-8c6f-9b320d705b42",
+        "codigo": "codigo",
+        "devolucionId": "302bec39-176f-403f-8744-1c06479bdc78",
+        "motivo": "ENTREGA_ANULADA",
+        "retirada": true,
+        "rechazadaEn": "2026-01-15T10:30:00Z",
+        "venceEn": "2026-01-15T10:30:00Z",
+        "estado": "PENDIENTE",
+        "urgente": true,
+        "laRechazaste": true,
+        "laTenes": true,
+        "tomadaEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "tareaId": "de3110da-0427-49e6-8a16-f93ce258fac0",
+        "reclamoId": "e4a2680a-28cd-4338-8c6f-9b320d705b42",
+        "codigo": "codigo",
+        "devolucionId": "302bec39-176f-403f-8744-1c06479bdc78",
+        "motivo": "ENTREGA_ANULADA",
+        "retirada": true,
+        "rechazadaEn": "2026-01-15T10:30:00Z",
+        "venceEn": "2026-01-15T10:30:00Z",
+        "estado": "PENDIENTE",
+        "urgente": true,
+        "laRechazaste": true,
+        "laTenes": true,
+        "tomadaEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU52-12",
+        "mensaje": "Tarea inexistente",
+        "detalle": {},
+        "trazaId": "traza-resolverTareaDeReclamo-rechazo"
+      }
+    }
+  }
+}

@@ -141,7 +141,7 @@
         "titulo": "cumplimiento",
         "version": "2.4.0",
         "descripcion": "Servicio cumplimiento. Un caso de uso = una operacion, con el codigo CU en el operationId. Los importes viajan como CADENA decimal, nunca como number.",
-        "rutas": 30
+        "rutas": 34
       },
       "fuentes": {
         "contrato": "openapi info",

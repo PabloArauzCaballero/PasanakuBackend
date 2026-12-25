@@ -82,6 +82,9 @@ aportaya:
     dias-para-elevar: 30
     # VALOR DE PRUEBA, sin sustento legal: cuanto tiene Cumplimiento para tomar un reclamo cuya devolucion se rechazo. Lo fija Legal.
     dias-habiles-de-tarea: 2
+    # VALOR DE PRUEBA: con cuanta anticipacion se avisa que un reclamo sin contestar esta por vencer.
+    aviso-antes-de-vencer: P1D
+    cron-de-vigilancia: "0 */15 * * * *"
   continuidad:
     dias-para-regularizar: 30
   desvio:

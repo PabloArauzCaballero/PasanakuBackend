@@ -14681,6 +14681,30 @@
         "http": null,
         "condicion": "DEVOLUCION_SIN_COMPROBAR · tarifas no contesto: el reclamo sigue abierto y se vuelve a probar",
         "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU52-12",
+        "http": null,
+        "condicion": "TAREA_INEXISTENTE · AP-CU52-13 TAREA_DE_OTRA_PERSONA · AP-CU52-14 QUIEN_RECHAZO_NO_ATIENDE",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU52-13",
+        "http": null,
+        "condicion": "TAREA_DE_OTRA_PERSONA · la tiene otra persona, nadie la tomo o ya esta resuelta",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU52-14",
+        "http": null,
+        "condicion": "QUIEN_RECHAZO_NO_ATIENDE · la devolucion la rechazo la misma persona (R-CON-09)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU52-15",
+        "http": null,
+        "condicion": "NOTA_INSUFICIENTE · la nota no explica que se decidio",
+        "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
     "flujo": {
@@ -14911,6 +14935,642 @@
         "codigo": "AP-CU52-11",
         "http": null,
         "condicion": "DEVOLUCION_SIN_COMPROBAR · tarifas no contesto: el reclamo sigue abierto y se vuelve a probar",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU52-12",
+        "http": null,
+        "condicion": "TAREA_INEXISTENTE · AP-CU52-13 TAREA_DE_OTRA_PERSONA · AP-CU52-14 QUIEN_RECHAZO_NO_ATIENDE",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU52-13",
+        "http": null,
+        "condicion": "TAREA_DE_OTRA_PERSONA · la tiene otra persona, nadie la tomo o ya esta resuelta",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU52-14",
+        "http": null,
+        "condicion": "QUIEN_RECHAZO_NO_ATIENDE · la devolucion la rechazo la misma persona (R-CON-09)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU52-15",
+        "http": null,
+        "condicion": "NOTA_INSUFICIENTE · la nota no explica que se decidio",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "reportes-y-cumplimiento-uif",
+      "nombre": "De la operación observada a la alerta, el caso LFT y el reporte mensual a la UIF",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "cumplimiento-consultarLimitesDeReclamos",
+    "servicio": "cumplimiento",
+    "metodo": "GET",
+    "ruta": "/reclamos/limites",
+    "operationId": "consultarLimitesDeReclamos",
+    "modulo": "cumplimiento",
+    "cu": null,
+    "proposito": "Hasta cuando hay para contestar unos reclamos",
+    "explicacionNegocio": "Para quien autoriza la devolucion que esperan (REVERSO_AUTORIZAR) y para quien ve reclamos (RECLAMO_VER). Solo la fecha: ni el texto, ni la persona, ni el monto. Los que no existen no vienen.",
+    "explicacionSistema": "Servicio `cumplimiento`; contrato `servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml`, operación `consultarLimitesDeReclamos`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "cumplimiento",
+        "tabla": "matriz_riesgo_lft",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `matriz_riesgo_lft` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_consultarLimitesDeReclamos",
+      "campos": [
+        {
+          "nombre": "reclamos",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro reclamos"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "ResponsePayload",
+      "campos": []
+    },
+    "payloadEjemplo": {
+      "reclamos": "1"
+    },
+    "payloadRespuesta": [
+      {
+        "reclamoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+        "limiteVigente": "2026-10-20T14:30:00Z",
+        "abierto": true
+      }
+    ],
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Los que se encontraron",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin permiso",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "reportes-y-cumplimiento-uif",
+      "nombre": "De la operación observada a la alerta, el caso LFT y el reporte mensual a la UIF",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "cumplimiento-listarTareasDeReclamo",
+    "servicio": "cumplimiento",
+    "metodo": "GET",
+    "ruta": "/reclamos/tareas",
+    "operationId": "listarTareasDeReclamo",
+    "modulo": "cumplimiento",
+    "cu": null,
+    "proposito": "Lo que dejo pendiente en un reclamo su devolucion rechazada",
+    "explicacionNegocio": "Las que nadie resolvio: primero las urgentes (a la persona ya se le contesto) y despues por fecha limite. No viaja el texto del reclamo, la persona ni el importe. Quien reclamo no ve la suya. Cursor (urgente, venceEn, tareaId). Exige RECLAMO_ATENDER.",
+    "explicacionSistema": "Servicio `cumplimiento`; contrato `servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml`, operación `listarTareasDeReclamo`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "BAJO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "cumplimiento",
+        "tabla": "matriz_riesgo_lft",
+        "operacion": "SELECT",
+        "impacto": "Consulta de lectura sobre `matriz_riesgo_lft` para obtener datos vigentes.",
+        "principal": true,
+        "auditoria": false
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_listarTareasDeReclamo",
+      "campos": [
+        {
+          "nombre": "reclamoId",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro reclamoId"
+        },
+        {
+          "nombre": "limite",
+          "tipo": "integer",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro limite"
+        },
+        {
+          "nombre": "despuesDeUrgente",
+          "tipo": "boolean",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro despuesDeUrgente"
+        },
+        {
+          "nombre": "despuesDeVence",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro despuesDeVence"
+        },
+        {
+          "nombre": "despuesDeId",
+          "tipo": "string",
+          "requerido": false,
+          "validacion": "Ubicación: query",
+          "descripcion": "Parámetro despuesDeId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "PaginaDeTareasDeReclamo",
+      "campos": [
+        {
+          "nombre": "items",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "hayMas",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Se sigue con los datos de la ultima fila"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "reclamoId": "ejemplo-uuid",
+      "limite": "1",
+      "despuesDeUrgente": "1",
+      "despuesDeVence": "1",
+      "despuesDeId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "items": [
+        {}
+      ],
+      "hayMas": true
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Pagina (vacia si no hay ninguna)",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin RECLAMO_ATENDER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "reportes-y-cumplimiento-uif",
+      "nombre": "De la operación observada a la alerta, el caso LFT y el reporte mensual a la UIF",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "cumplimiento-tomarTareaDeReclamo",
+    "servicio": "cumplimiento",
+    "metodo": "POST",
+    "ruta": "/reclamos/tareas/{tareaId}/toma",
+    "operationId": "tomarTareaDeReclamo",
+    "modulo": "cumplimiento",
+    "cu": null,
+    "proposito": "Tomar una tarea de reclamo",
+    "explicacionNegocio": "La toma una sola persona, que no sea quien rechazo la devolucion. Repetirlo la misma persona responde lo mismo, por eso no lleva Idempotency-Key. Una vencida la puede tomar otra. Exige RECLAMO_ATENDER.",
+    "explicacionSistema": "Servicio `cumplimiento`; contrato `servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml`, operación `tomarTareaDeReclamo`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "cumplimiento",
+        "tabla": "matriz_riesgo_lft",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `matriz_riesgo_lft` al invocar `tomarTareaDeReclamo`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "cumplimiento",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "Parametros_tomarTareaDeReclamo",
+      "campos": [
+        {
+          "nombre": "tareaId",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "Ubicación: path",
+          "descripcion": "Parámetro tareaId"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "TareaDeReclamo",
+      "campos": [
+        {
+          "nombre": "tareaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo tareaId de la operación"
+        },
+        {
+          "nombre": "reclamoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo reclamoId de la operación"
+        },
+        {
+          "nombre": "codigo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "El del reclamo"
+        },
+        {
+          "nombre": "devolucionId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo devolucionId de la operación"
+        },
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ENTREGA_ANULADA, ERROR_DE_TARIFA, FALLA_DE_SERVICIO, RECLAMO_PROCEDENTE",
+          "descripcion": "Por que se habia pedido la devolucion"
+        },
+        {
+          "nombre": "retirada",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "La retiro quien la habia pedido"
+        },
+        {
+          "nombre": "rechazadaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo rechazadaEn de la operación"
+        },
+        {
+          "nombre": "venceEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo venceEn de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: PENDIENTE, TOMADA, RESUELTA",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "urgente",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "A la persona ya se le contesto el reclamo"
+        },
+        {
+          "nombre": "laRechazaste",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Quien mira rechazo la devolucion y no puede atenderla"
+        },
+        {
+          "nombre": "laTenes",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "La tomo quien mira"
+        },
+        {
+          "nombre": "tomadaEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Ausente si nadie la tomo"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "tareaId": "ejemplo-uuid"
+    },
+    "payloadRespuesta": {
+      "tareaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "reclamoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "codigo": "Ejemplo de texto",
+      "devolucionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "motivo": "ENTREGA_ANULADA",
+      "retirada": true,
+      "rechazadaEn": "2026-10-20T14:30:00Z",
+      "venceEn": "2026-10-20T14:30:00Z",
+      "estado": "PENDIENTE",
+      "urgente": true,
+      "laRechazaste": true,
+      "laTenes": true,
+      "tomadaEn": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Tomada",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin RECLAMO_ATENDER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      }
+    ],
+    "flujo": {
+      "id": "reportes-y-cumplimiento-uif",
+      "nombre": "De la operación observada a la alerta, el caso LFT y el reporte mensual a la UIF",
+      "asignacion": "por-servicio",
+      "paso": null,
+      "precondicion": null,
+      "exito": null
+    }
+  },
+  {
+    "id": "cumplimiento-resolverTareaDeReclamo",
+    "servicio": "cumplimiento",
+    "metodo": "POST",
+    "ruta": "/reclamos/tareas/{tareaId}/resolucion",
+    "operationId": "resolverTareaDeReclamo",
+    "modulo": "cumplimiento",
+    "cu": null,
+    "proposito": "Cerrar una tarea de reclamo con lo que se decidio",
+    "explicacionNegocio": "La cierra quien la tomo. Deja escrita la decision; no reabre el reclamo ni le contesta a la persona. Es final. Repetir la misma decision y nota responde lo mismo, por eso no lleva Idempotency-Key. Exige RECLAMO_ATENDER.",
+    "explicacionSistema": "Servicio `cumplimiento`; contrato `servicios/cumplimiento/src/main/resources/openapi/cumplimiento.yaml`, operación `resolverTareaDeReclamo`.",
+    "permiso": "REQUIERE_SESION",
+    "riesgo": "MEDIO",
+    "sensible": false,
+    "pideSesion": true,
+    "idempotencia": false,
+    "tablasImpactadas": [
+      {
+        "esquema": "cumplimiento",
+        "tabla": "matriz_riesgo_lft",
+        "operacion": "INSERT / UPDATE",
+        "impacto": "Afecta el estado de negocio de `matriz_riesgo_lft` al invocar `resolverTareaDeReclamo`.",
+        "principal": true,
+        "auditoria": false
+      },
+      {
+        "esquema": "cumplimiento",
+        "tabla": "outbox_evento",
+        "operacion": "INSERT",
+        "impacto": "Registra el evento transaccional correspondiente para mensajería asíncrona hacia Kafka.",
+        "principal": false,
+        "auditoria": true
+      }
+    ],
+    "dtoEntrada": {
+      "nombre": "EntradaResolucionDeTarea",
+      "campos": [
+        {
+          "nombre": "decision",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: NO_CORRESPONDE, SE_PIDIO_OTRA, SE_VOLVIO_A_RESPONDER",
+          "descripcion": "Campo decision de la operación"
+        },
+        {
+          "nombre": "nota",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Máx: 500",
+          "descripcion": "Campo nota de la operación"
+        }
+      ]
+    },
+    "dtoSalida": {
+      "nombre": "TareaDeReclamo",
+      "campos": [
+        {
+          "nombre": "tareaId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo tareaId de la operación"
+        },
+        {
+          "nombre": "reclamoId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo reclamoId de la operación"
+        },
+        {
+          "nombre": "codigo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "El del reclamo"
+        },
+        {
+          "nombre": "devolucionId",
+          "tipo": "string (uuid)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo devolucionId de la operación"
+        },
+        {
+          "nombre": "motivo",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: ENTREGA_ANULADA, ERROR_DE_TARIFA, FALLA_DE_SERVICIO, RECLAMO_PROCEDENTE",
+          "descripcion": "Por que se habia pedido la devolucion"
+        },
+        {
+          "nombre": "retirada",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "La retiro quien la habia pedido"
+        },
+        {
+          "nombre": "rechazadaEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo rechazadaEn de la operación"
+        },
+        {
+          "nombre": "venceEn",
+          "tipo": "string (date-time)",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo venceEn de la operación"
+        },
+        {
+          "nombre": "estado",
+          "tipo": "string",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido; Valores: PENDIENTE, TOMADA, RESUELTA",
+          "descripcion": "Campo estado de la operación"
+        },
+        {
+          "nombre": "urgente",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "A la persona ya se le contesto el reclamo"
+        },
+        {
+          "nombre": "laRechazaste",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Quien mira rechazo la devolucion y no puede atenderla"
+        },
+        {
+          "nombre": "laTenes",
+          "tipo": "boolean",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "La tomo quien mira"
+        },
+        {
+          "nombre": "tomadaEn",
+          "tipo": "string (date-time)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "Ausente si nadie la tomo"
+        }
+      ]
+    },
+    "payloadEjemplo": {
+      "decision": "NO_CORRESPONDE",
+      "nota": "Ejemplo de texto"
+    },
+    "payloadRespuesta": {
+      "tareaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "reclamoId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "codigo": "Ejemplo de texto",
+      "devolucionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "motivo": "ENTREGA_ANULADA",
+      "retirada": true,
+      "rechazadaEn": "2026-10-20T14:30:00Z",
+      "venceEn": "2026-10-20T14:30:00Z",
+      "estado": "PENDIENTE",
+      "urgente": true,
+      "laRechazaste": true,
+      "laTenes": true,
+      "tomadaEn": "2026-10-20T14:30:00Z"
+    },
+    "decisiones": [
+      {
+        "codigo": "EXITO",
+        "http": 200,
+        "condicion": "Resuelta",
+        "siguiente": "Respuesta de la operación"
+      },
+      {
+        "codigo": "HTTP_401",
+        "http": 401,
+        "condicion": "Sin sesion valida",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin RECLAMO_ATENDER",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_422",
+        "http": 422,
+        "condicion": "Regla de negocio de la aplicacion (422, no 400)",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],
@@ -15257,6 +15917,30 @@
         "codigo": "AP-CU52-11",
         "http": null,
         "condicion": "DEVOLUCION_SIN_COMPROBAR · tarifas no contesto: el reclamo sigue abierto y se vuelve a probar",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU52-12",
+        "http": null,
+        "condicion": "TAREA_INEXISTENTE · AP-CU52-13 TAREA_DE_OTRA_PERSONA · AP-CU52-14 QUIEN_RECHAZO_NO_ATIENDE",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU52-13",
+        "http": null,
+        "condicion": "TAREA_DE_OTRA_PERSONA · la tiene otra persona, nadie la tomo o ya esta resuelta",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU52-14",
+        "http": null,
+        "condicion": "QUIEN_RECHAZO_NO_ATIENDE · la devolucion la rechazo la misma persona (R-CON-09)",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU52-15",
+        "http": null,
+        "condicion": "NOTA_INSUFICIENTE · la nota no explica que se decidio",
         "siguiente": "Rechazo: el flujo no avanza"
       }
     ],

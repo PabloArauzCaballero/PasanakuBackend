@@ -1,0 +1,41 @@
+{
+  "servicio": "cumplimiento",
+  "operacion": "consultarLimitesDeReclamos",
+  "metodo": "get",
+  "ruta": "/reclamos/limites",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": [
+        {
+          "reclamoId": "1fbc7ece-fc7f-479e-83c3-29501c3bd66c",
+          "limiteVigente": "2026-01-15T10:30:00Z",
+          "abierto": true
+        }
+      ]
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": []
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": [
+        {
+          "reclamoId": "1fbc7ece-fc7f-479e-83c3-29501c3bd66c",
+          "limiteVigente": "2026-01-15T10:30:00Z",
+          "abierto": true
+        }
+      ]
+    },
+    "rechazo": {
+      "estado": 401,
+      "cuerpo": {
+        "codigo": "AP-CU52-01",
+        "mensaje": "Punto no habilitado",
+        "detalle": {},
+        "trazaId": "traza-consultarLimitesDeReclamos-rechazo"
+      }
+    }
+  }
+}
