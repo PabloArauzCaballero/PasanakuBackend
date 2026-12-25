@@ -7,7 +7,9 @@ import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
 import com.fasterxml.jackson.databind.JsonNode;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -39,9 +41,13 @@ class ComisionDePasanakuPorHttpTest extends BaseDeComisionPorHttp {
 
             // Lo que salio: la peticion del pacto, con la cuota como base y SIN descuento ni segmento (D21).
             assertThat(tarifas.rutas).containsExactly("POST /comisiones/cotizaciones");
-            assertThat(tarifas.claves).containsExactly("orden-comision:k-1");
+            assertThat(tarifas.claves)
+                    .containsExactly(UUID.nameUUIDFromBytes("orden-comision:k-1".getBytes(StandardCharsets.UTF_8))
+                            .toString());
             JsonNode enviado = JSON.readTree(tarifas.cuerpos.get(0));
             assertThat(enviado).isEqualTo(i.at("/peticion/cuerpo"));
+            // tarifas resume los bytes: el orden no puede depender del arranque, o el reintento recibe 409.
+            assertThat(tarifas.cuerpos.get(0)).contains("\"montoBase\":{\"monto\":\"500.00\",\"moneda\":\"BOB\"}");
             assertThat(enviado.has("descuento")).isFalse();
             assertThat(enviado.has("segmentoCodigo")).isFalse();
         }

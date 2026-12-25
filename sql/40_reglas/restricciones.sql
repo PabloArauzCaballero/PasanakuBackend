@@ -607,8 +607,11 @@ END $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
 
 REVOKE ALL ON FUNCTION aportes.fn_webhook_mantener_particiones(DATE, INT, INT, BOOLEAN) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION aportes.fn_webhook_mantener_particiones(DATE, INT, INT, BOOLEAN) TO svc_aportes;
-CREATE UNIQUE INDEX IF NOT EXISTS uq_cotizacion_idem
-  ON cotizacion_comision (referencia_id, clave_idempotencia);
+-- R-TAR-23 · la clave es de quien cotiza: otra cuenta con la misma referencia y la misma clave tiene SU cotizacion, no
+-- recibe la ajena ni la traba. El indice anterior no miraba la cuenta.
+DROP INDEX IF EXISTS tarifas.uq_cotizacion_idem;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_cotizacion_idem_por_cuenta
+  ON cotizacion_comision (cotizada_por, referencia_id, clave_idempotencia) NULLS NOT DISTINCT;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_token_verificacion_idem ON token_verificacion (
     COALESCE(usuario_id, '00000000-0000-0000-0000-000000000000'::uuid),
     clave_idempotencia);
@@ -783,6 +786,12 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_tx_compra_mercado_origen
 -- CORR-C H5 · una compra a un aliado (su retencion) se paga una sola vez.
 CREATE UNIQUE INDEX IF NOT EXISTS uq_tx_compra_aliado_origen
   ON transaccion_billetera (origen_id) WHERE tipo = 'COMPRA_A_ALIADO';
+-- Una entrega sale de la billetera del grupo una sola vez, llegue el aviso que llegue.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_tx_entrega_origen
+  ON transaccion_billetera (origen_id) WHERE tipo = 'ENTREGA_DE_FONDO';
+-- Y una cobertura sale del fondo hacia el grupo una sola vez.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_tx_cobertura_origen
+  ON transaccion_billetera (origen_id) WHERE tipo = 'COBERTURA_GARANTIA';
 
 -- R-BIL-25 · una custodia de inversion activa por moneda
 --
@@ -3696,6 +3705,19 @@ BEGIN
       ADD CONSTRAINT ck_abono_recuperacion_clave CHECK (clave_idempotencia IS NOT NULL) NOT VALID;
   END IF;
 END $$;
+
+-- R-GAR-19 · el reverso que llegó antes que su recargo. Solo lo escribe y lo lee el sistema (el consumidor de eventos): ni
+-- una persona ni el backoffice tienen nada que hacer acá. Append-only: ver scripts/modelo.py.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_reverso_sin_recargo_original
+  ON reverso_sin_recargo (transaccion_original_id);
+ALTER TABLE reverso_sin_recargo ENABLE ROW LEVEL SECURITY;
+ALTER TABLE reverso_sin_recargo FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS pol_reverso_sin_recargo_lectura ON reverso_sin_recargo;
+CREATE POLICY pol_reverso_sin_recargo_lectura ON reverso_sin_recargo
+  FOR SELECT TO rol_aplicacion USING (fn_seg_es_sistema());
+DROP POLICY IF EXISTS pol_reverso_sin_recargo_alta ON reverso_sin_recargo;
+CREATE POLICY pol_reverso_sin_recargo_alta ON reverso_sin_recargo
+  FOR INSERT TO rol_aplicacion WITH CHECK (fn_seg_es_sistema());
 
 -- R-GAR-16 · el descargo y su expediente (REV1-R3-03, regla 91.4). Las tres tablas hijas del expediente no tenían RLS:
 -- con svc_garantia y el contexto del imputado se podía `UPDATE descargo_participante SET estado = 'ACEPTADO'` (se
