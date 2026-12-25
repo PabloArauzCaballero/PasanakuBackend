@@ -226,6 +226,12 @@ class AlarmasContratoTest {
     private static Set<String> tablasDelEsquema() throws IOException {
         Pattern crear = Pattern.compile("CREATE TABLE IF NOT EXISTS ([a-z_]+\\.[a-z_]+)");
         Set<String> tablas = new HashSet<>();
+        // Las funciones de conteo de rol_alarmas (fn_ops_*) viven en el esquema de las funciones de regla.
+        Matcher f = Pattern.compile("CREATE OR REPLACE FUNCTION (fn_ops_[a-z_]+)")
+                .matcher(Files.readString(raiz.resolve("sql/40_reglas/restricciones.sql")));
+        while (f.find()) {
+            tablas.add("aportes." + f.group(1));
+        }
         try (Stream<Path> sql = Files.walk(raiz.resolve("sql"))) {
             for (Path archivo : sql.filter(p -> p.toString().endsWith(".sql"))
                     .filter(p -> {

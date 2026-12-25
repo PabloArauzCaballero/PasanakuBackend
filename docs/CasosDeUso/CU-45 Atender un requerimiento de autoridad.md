@@ -45,7 +45,7 @@ normas: [UIF, requerimientos judiciales y fiscales, secreto financiero]
 | :-: | --- | --- |
 | 2a | El alcance es ambiguo o excesivo | Se pide aclaración por escrito y se registra; el plazo se gestiona con la autoridad |
 | 6a | Cambiaron la respuesta después de que la vio quien aprueba | `AP-CU45-08`: se vuelve a abrir antes de aprobar |
-| — | El plazo está por vencer y falta una firma | Avisa la alarma ALR-19 al oficial de cumplimiento |
+| — | El plazo está por vencer y falta una firma | Avisa la alarma ALR-20 al oficial de cumplimiento |
 | 5a | El plazo vence sin responder | Queda vencido y visible; escala a [[hallazgo_auditoria]] y potencialmente a [[observacion_regulatoria]] |
 | 3a | Se solicita información de un no cliente | Se responde formalmente que no existe relación, sin exponer datos de terceros |
 | — | El oficio impone reserva | No se notifica al titular; el sistema no dispara comunicación en este flujo |
