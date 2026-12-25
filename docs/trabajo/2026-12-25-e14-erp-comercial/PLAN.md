@@ -34,7 +34,7 @@ Las entregas 2 a 7 se descomponen en microtareas al aprobarse la propuesta; se a
 
 | ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
 |---|---|---|---|---|
-| H2.S1.M1 | ADR-096: dónde vive cada parte y cómo se enlaza el asiento | Justifica no crear servicio con la regla 98.7 | `ls docs/Arquitectura/ADR-096*` → un archivo | TODO |
+| H2.S1.M1 | ADR-096: dónde vive cada parte y cómo se enlaza el asiento | Justifica no crear servicio con la regla 98.7 | `python3 scripts/verificar_boveda.py` → sin errores | HECHO |
 | H2.S1.M2 | Pacto del hecho contable con E15 | Esquema y pacto validan los tres niveles: correcto, límite e inválido | prueba de contrato de `erp` → verde | TODO |
 
 ### H2.S2 — Servidor y base
@@ -47,8 +47,10 @@ Las entregas 2 a 7 se descomponen en microtareas al aprobarse la propuesta; se a
 | H2.S2.M3 | Aprobar una factura en un paso propio, por otra persona | Quien la cargó no la aprueba; la base también lo frena | mismo comando → verde | TODO |
 | H2.S2.M4 | Impedir que quien crea una orden la apruebe | Mismo usuario → 422 | `--tests '*CU102*'` → verde | TODO |
 | H2.S2.M5 | Listar y buscar proveedores con paginación | Página con cursor; sin permiso → 403 | `:servicios:erp:webTest` → verde | TODO |
-| H2.S2.M6 | Guardar el número de operación bancaria del pago | Transferencia sin número → 422 | `--tests '*CU103*'` → verde | TODO |
+| H2.S2.M6 | Guardar el número de operación bancaria del pago | Transferencia sin número → 422; número repetido con otra clave → rechazo | `--tests '*CU103*'` → verde | TODO |
 | H2.S2.M7 | Anular una factura con un documento de anulación | Factura con pagos → rechazo; sin pagos → anulada, sin editar la original | mismo comando → verde | TODO |
+| H2.S2.M9 | Anular un pago con un documento de anulación | Dos anulaciones simultáneas → entra una; la factura recupera su saldo | mismo comando → verde | TODO |
+| H2.S2.M10 | Volver a cargar una factura anulada con el mismo número | Con la anterior vigente → rechazo; anulada → corrección | mismo comando → verde | TODO |
 | H2.S2.M8 | Enlazar documento y asiento en los dos sentidos | El mismo aviso dos veces deja un enlace | prueba del consumidor → verde | TODO |
 
 ### H2.S3 — Pantallas

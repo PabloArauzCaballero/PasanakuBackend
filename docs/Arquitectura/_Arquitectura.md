@@ -102,6 +102,7 @@ está en [[Stack]]. El motivo por el que son catorce y no uno está en
 | [[ADR-065 Socios · saldo por socio, roles y portal\|065]] | Dónde viven el saldo, el retiro, los roles y el portal de los socios del marketplace | **cuenta `SOCIO_COMERCIAL` por socio** (del mayor) · **retiro = retiro de billetera de CU-11** en nucleo-financiero, bandera apagada en producción (L-11) · rol global `ANUNCIANTE` + **rol por socio en el vínculo** (ADMIN/VENTAS/ATENCION) · KYB en publicidad, cribado en cumplimiento · `apps/portal-socios` · *pendiente de confirmación de Pablo en las ambigüedades A2* | — |
 | [[ADR-072 Retiro del organizador profesional\|072]] | Qué hace el servicio `organizador` tras D25 | **Se queda reducido** (automatización, estado para `publicidad`, CU-93 a confirmar); el creador con KYC administra sin custodia. Propuesta, pendiente de Pablo |
 | [[ADR-076 Sin hilos virtuales y arranque sin broker\|076]] | Qué hilos usan HTTP, consumidores y tareas en Java 21, y qué pasa sin Kafka | **Hilos de plataforma**; los oyentes arrancan cuando el broker contesta; readiness no depende de Kafka (enmienda a ADR-015) | — |
+| [[ADR-096 ERP comercial sobre los servicios existentes\|096]] | Dónde vive el ERP comercial y cómo llega cada documento al libro | **Sin servicio nuevo**; cada paso es una fila nueva, `erp` informa el hecho y el libro decide el asiento. Propuesta | — |
 
 ## Decisiones superadas
 
