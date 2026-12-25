@@ -1,6 +1,6 @@
 # Reporte — Función para la alarma de custodia
 
-> **AVANCE: 6 / 6 — 100 %.**
+> **AVANCE: 7 / 7 — 100 %.**
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e16-alarma-custodia-20261225`, sobre `-h17` de E6 (`7d859e4dc`)
 - Peldaño de evidencia alcanzado: `TESTED`
@@ -14,6 +14,7 @@
 | H1.S1.M4 | Una cuenta del plan, una cuenta lógica o un hecho contable nuevos hacen fallar la prueba hasta que se clasifiquen | `test --tests '*CustodiaClasificada*'` | PASS; probado agregando un hecho y una cuenta |
 | H1.S1.M5 | Un recargo por mora o una cobertura ya no avisan que falta plata | `integrationTest --tests '*HechosEnCustodia*'` | PASS, 19 hechos y la secuencia de R1; sin restar 1.2.02 fallan 6 |
 | H1.S1.M6 | El fondo de garantía sobregirado ya no tapa lo que les falta a las personas, y la función dice qué cuenta quedó en negativo | `integrationTest --tests '*Custodia*'` | PASS; sin el mínimo cero fallan 2 |
+| H1.S1.M7 | Lo que el moroso debe ya no tapa plata que les falta a las personas o a los grupos; y la función nueva se aplica sobre una base que tenía la anterior | `integrationTest --tests '*Custodia*'` | PASS, los dos casos de R1 y el de lo retenido |
 
 ## A medias
 Ninguna.
@@ -37,7 +38,7 @@ Ninguna. Las reglas ALR-33 y ALR-34 las escribe E6.
 
 ## Riesgos residuales
 - El aporte y la entrega llegan al mayor por temas distintos y su orden no está garantizado. Si la entrega llega primero, 2.1.02 queda en negativo y avisa que falta hasta que entre el aporte. Las reglas de E6 esperan 15 vueltas seguidas, una por minuto: cubre un cruce breve, no un aporte trabado más tiempo. En ese caso el aviso nombra 2.1.02. No se ejercitó con mensajes reales.
-- Un castigo que deja al fondo sin saldo ahora avisa: el fondo absorbió más de lo que tenía.
+- Un fondo que cubre sin tener la plata avisa en el acto, no recién al castigar la deuda.
 - Las columnas sin «en camino» quedan en falta después de que un moroso paga: ningún asiento pasa 1.1.02 a 1.1.01. La alarma mira las otras.
 - Las líneas de cada hecho están copiadas en la prueba: si un servicio cambia su asiento sin cambiar de cuenta u origen, esta prueba no se entera.
 - Una cuenta en dólares mapeada por entorno tendría otro código y quedaría fuera (P3 de R1). Hoy no hay ninguna.
@@ -48,4 +49,4 @@ Ninguna. Las reglas ALR-33 y ALR-34 las escribe E6.
 
 ## Decisiones y ambigüedades
 - Si lo que va en camino respalda: a confirmar con Contabilidad.
-- Lo retenido es 4.1.01, 4.1.02, 2.2.01 y 2.2.02, menos lo devengado sin cobrar (1.2.01); y se resta lo que el moroso le debe al fondo (1.2.02). Decisión provisoria de la orquestadora; a confirmar con Contabilidad.
+- Lo retenido es 4.1.01, 4.1.02, 2.2.01 y 2.2.02, menos lo devengado sin cobrar (1.2.01); y lo que el moroso le debe al fondo (1.2.02) se resta solo del fondo (2.1.03): en `garantia` no hay asiento que la use contra otra cuenta ajena. Decisión provisoria de la orquestadora; a confirmar con Contabilidad.

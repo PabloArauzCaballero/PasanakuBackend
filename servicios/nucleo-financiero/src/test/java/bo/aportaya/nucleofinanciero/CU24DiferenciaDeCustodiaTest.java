@@ -74,6 +74,19 @@ class CU24DiferenciaDeCustodiaTest extends BaseDeCustodia {
     }
 
     @Test
+    @DisplayName("cuadre: comisiones sin cobrar cuyo ingreso ya se llevó a otra cuenta no tapan un faltante")
+    void loRetenidoNoBajaDeCero() {
+        desdeCero(d -> {
+            asiento(d, "1.1.01", "2.1.01", "1000.00");
+            asiento(d, "1.2.01", "4.1.01", "100.00");
+            asiento(d, "4.1.01", "4.9.99", "100.00");
+            assertThat(alarma(d)).containsExactly(0, 0, 0, 0);
+            asiento(d, "4.9.99", "1.1.01", "50.00");
+            assertThat(alarma(d)).as("se deben 1.000 y hay 950").containsExactly(1, 0, 1, 0);
+        });
+    }
+
+    @Test
     @DisplayName("cuadre: lo que sale por una cuenta sin clasificar queda sin explicar")
     void cuentaSinClasificar() {
         desdeCero(d -> {

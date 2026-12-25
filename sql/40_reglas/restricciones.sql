@@ -4702,28 +4702,34 @@ GRANT EXECUTE ON FUNCTION fn_ops_control_de_saldos_contables() TO rol_alarmas;
 -- (R-CTB-22), no de recorrer el mayor. Dice en cuántas monedas falta o sobra sin explicación, nunca cuánto.
 -- Tiene que haber lo AJENO (personas, grupos, fondo de garantía, sin identificar y negocios) más lo RETENIDO: comisiones e
 -- impuestos ya cobrados, que siguen en custodia. Sin lo retenido, una comisión acumulada taparía un faltante del mismo tamaño.
--- Lo que todavía no entró se resta: comisiones devengadas sin cobrar (1.2.01) y lo que el moroso le debe al fondo de garantía
--- (1.2.02), que garantía anota contra 2.1.03 en cada recargo y en cada cobertura. Cualquier otra cuenta queda sin explicar, a
--- propósito.
+-- Lo que todavía no entró no se espera: las comisiones devengadas sin cobrar (1.2.01) se restan de lo retenido, y lo que el moroso
+-- le debe al fondo de garantía (1.2.02) se resta SOLO del fondo. Garantía la anota contra 2.1.03 en cada recargo y en cada cobertura,
+-- así que explica plata que le falta al fondo y a nadie más. Cualquier otra cuenta queda sin explicar, a propósito.
 -- Cada cuenta ajena cuenta como mínimo cero: un fondo de garantía sobregirado no paga lo que se les debe a las personas, y restarlo
--- taparía un faltante. Es por cuenta, y cada cuenta es de una moneda (R-CTB-10). La custodia no lleva mínimo: en negativo, falta más.
+-- taparía un faltante. Lo retenido tampoco baja de cero. Es por cuenta, y cada cuenta es de una moneda (R-CTB-10). La custodia no lleva mínimo: en negativo, falta más.
 -- `en_negativo` dice cuántas quedaron así y `cuentas_en_negativo` cuáles; por cuánto se ve en el tablero de Tesorería.
 -- Provisorio hasta Contabilidad. Cuando exista el traspaso de lo retenido a la empresa, su cuenta de destino se resta acá: el
 -- ingreso no baja con el traspaso, y mientras no se la sume la alarma lo va a decir.
 -- Las columnas `en_camino` suman 1.1.02, lo cobrado que todavía no llegó a la custodia. La alarma mira esas: ningún asiento pasa
 -- hoy 1.1.02 a 1.1.01, así que sin sumarlo faltaría siempre lo que pagó un moroso.
-CREATE OR REPLACE FUNCTION fn_ops_diferencia_de_custodia()
+DROP FUNCTION IF EXISTS fn_ops_diferencia_de_custodia();
+CREATE FUNCTION fn_ops_diferencia_de_custodia()
 RETURNS TABLE (faltan INTEGER, sobran INTEGER, faltan_con_en_camino INTEGER, sobran_con_en_camino INTEGER,
                en_negativo INTEGER, cuentas_en_negativo TEXT, calculada_en TIMESTAMPTZ) AS $$
   WITH ajena AS (
     SELECT c.codigo, c.moneda, c.saldo FROM nucleo_financiero.cuenta_contable c
-     WHERE c.codigo IN ('2.1.01', '2.1.02', '2.1.03', '2.1.04', '2.3.02')
+     WHERE c.codigo IN ('2.1.01', '2.1.02', '2.1.04', '2.3.02')
+    UNION ALL
+    SELECT '2.1.03', c.moneda, SUM(CASE c.codigo WHEN '2.1.03' THEN c.saldo ELSE -c.saldo END)
+      FROM nucleo_financiero.cuenta_contable c
+     WHERE c.codigo IN ('2.1.03', '1.2.02')
+     GROUP BY c.moneda
   ), por_moneda AS (
     SELECT COALESCE(SUM(c.saldo) FILTER (WHERE c.codigo = '1.1.01'), 0) AS custodia,
            COALESCE(SUM(c.saldo) FILTER (WHERE c.codigo = '1.1.02'), 0) AS en_camino,
-           COALESCE(SUM(GREATEST(c.saldo, 0)) FILTER (WHERE c.codigo IN ('2.1.01', '2.1.02', '2.1.03', '2.1.04', '2.3.02')), 0)
-             + COALESCE(SUM(c.saldo) FILTER (WHERE c.codigo IN ('4.1.01', '4.1.02', '2.2.01', '2.2.02')), 0)
-             - COALESCE(SUM(c.saldo) FILTER (WHERE c.codigo IN ('1.2.01', '1.2.02')), 0) AS esperada
+           COALESCE((SELECT SUM(GREATEST(a.saldo, 0)) FROM ajena a WHERE a.moneda = c.moneda), 0)
+             + GREATEST(COALESCE(SUM(CASE c.codigo WHEN '1.2.01' THEN -c.saldo ELSE c.saldo END) FILTER (
+                 WHERE c.codigo IN ('4.1.01', '4.1.02', '2.2.01', '2.2.02', '1.2.01')), 0), 0) AS esperada
       FROM nucleo_financiero.cuenta_contable c
      WHERE c.codigo IN ('1.1.01', '1.1.02', '2.1.01', '2.1.02', '2.1.03', '2.1.04', '2.3.02',
                         '4.1.01', '4.1.02', '2.2.01', '2.2.02', '1.2.01', '1.2.02')
