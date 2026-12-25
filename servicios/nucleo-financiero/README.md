@@ -72,9 +72,10 @@ asiento inverso enlazado por `asiento_reversa_id` (R-AUD-06).
 
 `consumo/ConsumidorDeMayorDeSociosKafka` → `socios/aplicacion/AsentarEnElMayorLoDelSocio`. La cuenta `SOCIO_COMERCIAL` hereda la cuenta
 **2.3.02** «Cuentas por pagar — socios comerciales» (PASIVO, ACREEDORA; decision de Pablo, 2026-12-06), sembrada en el plan MINIMO y declarada por la
-billetera de sistema `OBLIGACION_ALIADOS` BOB (`SYS-OBLIGALIADOS-BOB`). `CONSUMO_DE_SOCIOS_HABILITADO`: **true** en los perfiles `local` y `test`;
-**false** por omision (produccion/staging) hasta que el mapeo `SALDO_USUARIOS` (cuentas-logicas) sea real; si se enciende sin el, cada evento se
-rechaza sin marcarse y nada se asienta mal.
+billetera de sistema `OBLIGACION_ALIADOS` BOB (`SYS-OBLIGALIADOS-BOB`). `CONSUMO_DE_SOCIOS_HABILITADO`: **true** en los perfiles
+`local` y `test` y en el compose de Coolify; **false** en el `application.yml`. Con el consumo de asientos encendido y este apagado el servicio
+**no arranca** (`GuardiaDeAsientosDeSocios`): las compras y los retiros de negocios quedarian sin asiento. En produccion ademas hace falta el mapeo
+confirmado (`CUENTAS_LOGICAS_APTO_PRODUCCION`).
 
 ### Aporte cobrado (carril I)
 
