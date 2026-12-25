@@ -8,3 +8,4 @@
 # docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-S2/H13-S1-M3-barrido-de-datos-sensibles.md
 
 servicios/notificaciones/src/main/java/bo/aportaya/notificaciones/infraestructura/push/ProveedorDePushApns.java|URL|token   # token del dispositivo en la ruta de APNs v3 (/3/device/{token}, lo exige Apple; TLS directo a api.push.apple.com, sin proxy ni gateway propio); nunca se loguea (90.2.1) · duenio: notificaciones · arreglo: ninguno posible mientras exista el adaptador APNs directo; desaparece si A4 elige solo FCM HTTP v1 (R0 de #642, hallazgo 2)
+servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/CorreoDeContacto.java|EVENTO|clave:correoCifrado   # correo confirmado, CIFRADO con la llave de contacto y atado a su usuario (ADR-092 punto 8): notificaciones lo necesita para escribirle a la persona; nunca viaja ni se loguea en claro · duenio: identidad · arreglo: que notificaciones lo pida a identidad por API de servicio en vez de guardarlo

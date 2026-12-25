@@ -45,6 +45,30 @@ class CU21CompensaTest extends BaseDeCompensacion {
 
     @Test
     @DisplayName(
+            "compensa y dice QUIEN pago, como exige el pacto con notificaciones; el pago automatico va sin persona")
+    void diceQuienPago() throws Exception {
+        Caso c = pagado("500.00", 10);
+        compensar(aviso(c));
+        assertThat(cargaDelPacto("aporte_compensado", c.obligacion())
+                        .path("usuarioId")
+                        .asText())
+                .isEqualTo(c.usuario().toString());
+
+        // Como el trabajo diario: paga el sistema y el pago no guarda persona.
+        var cuota = fixtura.obligacion(fixtura.usuario(), "500.00", 10).id();
+        var sistema = ContextoSesion.deSistema(
+                UUID.randomUUID(),
+                new bo.aportaya.plataforma.dominio.Traza(UUID.randomUUID().toString()));
+        Caso automatico = new Caso(null, cuota, pagar(cuota, sistema, "500.00").pagoId(), sistema);
+        compensar(aviso(automatico));
+        assertThat(cargaDelPacto("aporte_compensado", automatico.obligacion())
+                        .path("usuarioId")
+                        .asText())
+                .isEmpty();
+    }
+
+    @Test
+    @DisplayName(
             "evento duplicado: el mismo aporte_no_aplicado dos veces compensa UNA vez y publica UN aporte_compensado")
     void eventoDuplicado() {
         Caso c = pagado("500.00", 10);

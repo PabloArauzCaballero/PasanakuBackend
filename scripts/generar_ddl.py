@@ -1155,6 +1155,8 @@ BORRABLES = {
     # tabla: (esquema, quién la borra, por qué no hay nada que conservar)
     "cola_envio": ("notificaciones", "EnvioRepositorio.sacarDeLaCola/aColaMuerta (CU-83)",
                    "cola técnica: el envío queda en envio_notificacion y el agotado en cola_muerta"),
+    "reaccion_chat": ("conversaciones", "ReaccionRepositorio.quitar (CU-154)",
+                      "quien reaccionó quita la suya; que la puso y la quitó queda en evento_conversacion"),
 }
 
 

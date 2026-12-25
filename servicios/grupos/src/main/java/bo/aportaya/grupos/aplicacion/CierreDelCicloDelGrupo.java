@@ -74,6 +74,10 @@ public class CierreDelCicloDelGrupo {
             for (var cerrado : cerrados) {
                 UUID grupo = cerrado.grupoId();
                 calendario.registrarCierreDelCiclo(dsl, cerrado, MOTIVO, ahora);
+                // Solo identificadores: a quienes avisar que termino. El texto es de notificaciones.
+                List<String> avisar = calendario.usuariosVinculados(dsl, grupo).stream()
+                        .map(UUID::toString)
+                        .toList();
                 outbox.emitir(
                         dsl,
                         new EventoDominio(
@@ -83,7 +87,8 @@ public class CierreDelCicloDelGrupo {
                                 Map.of(
                                         "grupoId", grupo.toString(),
                                         "ciclo", String.valueOf(NUMERO_DEL_CICLO),
-                                        "cerradoEn", ahora.toString()),
+                                        "cerradoEn", ahora.toString(),
+                                        "usuarioIds", avisar),
                                 correlacion));
             }
             return cerrados.stream().map(c -> c.grupoId()).toList();
