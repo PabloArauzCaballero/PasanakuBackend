@@ -26,7 +26,8 @@ class CU113EnLaAppTest extends EscenarioDeAnuncios {
     }
 
     @Test
-    @DisplayName("correcto: ve el anuncio con el nombre del socio, su imagen y a donde lleva")
+    @DisplayName(
+            "Dado un anuncio aprobado de un socio · Cuando una persona mira ese lugar de la app · Entonces ve su título, su imagen, el nombre del socio y a dónde lleva")
     void correcto() {
         enElAire(pedido());
 
@@ -41,7 +42,7 @@ class CU113EnLaAppTest extends EscenarioDeAnuncios {
 
     @Test
     @DisplayName(
-            "el reintento con la misma clave es la misma vista y se cobra una vez; con la clave de otro, no se ve la suya")
+            "reintento: con la misma clave es la misma vista y se cobra una vez; con la clave de otro no se ve la suya")
     void reintento() {
         UUID id = enElAire(pedido());
         UUID clave = UUID.randomUUID();
@@ -63,7 +64,8 @@ class CU113EnLaAppTest extends EscenarioDeAnuncios {
     }
 
     @Test
-    @DisplayName("limite: el tope por persona corta a quien ya lo vio y no a los demas")
+    @DisplayName(
+            "Dado un tope de veces por persona y por día · Cuando una persona ya lo vio esa cantidad · Entonces no lo ve más ese día y las demás sí")
     void topePorPersona() {
         var pedido = pedido();
         pedido.tope = 2;
@@ -76,7 +78,7 @@ class CU113EnLaAppTest extends EscenarioDeAnuncios {
     }
 
     @Test
-    @DisplayName("limite: antes de empezar y despues de terminar no sale")
+    @DisplayName("Dada una campaña con fechas · Cuando todavía no empezó o ya terminó · Entonces no se muestra")
     void fechas() {
         var futuro = pedido();
         futuro.inicio = OffsetDateTime.now().plusHours(1);
@@ -94,7 +96,8 @@ class CU113EnLaAppTest extends EscenarioDeAnuncios {
     }
 
     @Test
-    @DisplayName("el publico elegido se respeta; un criterio que no se sabe comprobar no se muestra a nadie")
+    @DisplayName(
+            "Dado un anuncio con un público elegido · Cuando mira alguien que no es de ese público · Entonces no se le muestra")
     void publico() {
         var paraAndroid = pedido();
         paraAndroid.publico = PublicoDeAnuncio.ANDROID;
@@ -117,7 +120,8 @@ class CU113EnLaAppTest extends EscenarioDeAnuncios {
     }
 
     @Test
-    @DisplayName("lo que se agoto ayer vuelve hoy, sin que nadie toque nada")
+    @DisplayName(
+            "Dado un conjunto_anuncios que se agotó ayer · Cuando alguien mira el lugar hoy · Entonces se muestra otra vez sin que nadie lo reactive")
     void seRenuevaCadaDia() {
         var pedido = pedido();
         pedido.diario = "0.02";
@@ -145,7 +149,7 @@ class CU113EnLaAppTest extends EscenarioDeAnuncios {
     }
 
     @Test
-    @DisplayName("un toque por vista: dos toques son un clic y un solo cobro")
+    @DisplayName("reintento: dos toques sobre una vista son un clic y un solo cobro")
     void unToquePorVista() {
         var pedido = pedido();
         pedido.porToque = true;

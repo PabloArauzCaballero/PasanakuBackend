@@ -11,7 +11,8 @@ import org.junit.jupiter.api.Test;
 class CU113CupoTest extends EscenarioDeCampana {
 
     @Test
-    @DisplayName("limite: con el espacio lleno, el anuncio que ya se turna se sigue mostrando")
+    @DisplayName(
+            "Dado un espacio con su cupo de anuncios completo · Cuando se lo vuelve a pedir · Entonces se sigue mostrando uno de los que ya se turnan")
     void elQueYaOcupaLugarSigue() {
         UUID deUno =
                 fixtura.espacio("ESP-UNO-" + UUID.randomUUID().toString().substring(0, 6), "PUSH_PATROCINADO", 1, true);

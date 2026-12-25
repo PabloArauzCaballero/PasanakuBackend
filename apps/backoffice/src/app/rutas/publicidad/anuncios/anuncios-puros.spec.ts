@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { armarEntrada, hoyEnLaPaz, problemasDe, type Borrador } from './borrador-de-anuncio'
 import { CON_VISTAS, SIN_VISTAS } from './anuncios.apoyo'
-import { porcentajeEnPalabras, resultadosDe, vistasEnPalabras } from './textos-de-anuncios'
+import { gastoEnPalabras, porcentajeEnPalabras, resultadosDe, vistasEnPalabras } from './textos-de-anuncios'
 
 const HOY = '2026-12-25'
 const borrador = (p: Partial<Borrador> = {}): Borrador => ({ cuenta: 'cp-1', imagen: 'p-1', nombre: 'Enero', lugar: 'INICIO', publico: 'TODAS', desde: '2026-12-26', hasta: '2026-12-31', moneda: 'BOB', total: '500', diario: '50', cobro: 'POR_MIL_VISTAS', precio: '20,10', tope: '3', ...p })
@@ -39,11 +39,15 @@ describe('anuncios · lo que se cuenta', () => {
   it('sin vistas dice «Sin medición» y nunca un cero por ciento', () => {
     expect(vistasEnPalabras(SIN_VISTAS)).toBe('Sin medición')
     expect(porcentajeEnPalabras(SIN_VISTAS)).toBeNull()
-    expect(resultadosDe(SIN_VISTAS, 'BOB').map((r) => r.valor)).toEqual(['Sin medición', 'Sin medición', 'Sin medición', 'Sin medición', '0,0000 BOB'])
+    expect(resultadosDe(SIN_VISTAS, 'BOB').map((r) => r.valor)).toEqual(['Sin medición', 'Sin medición', 'Sin medición', 'Sin medición', '0,00 BOB'])
+  })
+
+  it('el gasto no muestra ceros de más ni pierde fracciones de centavo', () => {
+    expect(['0.0200', '0.0025', '12.3450', '7.0000'].map(gastoEnPalabras)).toEqual(['0,02', '0,0025', '12,345', '7,00'])
   })
 
   it('con vistas, los números del servidor; si no se puede tocar, lo dice', () => {
-    expect(resultadosDe(CON_VISTAS, 'BOB').map((r) => r.valor)).toEqual(['1.250', '900', '50', '4,00 %', '25,0000 BOB'])
+    expect(resultadosDe(CON_VISTAS, 'BOB').map((r) => r.valor)).toEqual(['1.250', '900', '50', '4,00 %', '25,00 BOB'])
     const mudo = resultadosDe({ ...CON_VISTAS, admiteToques: false, toques: 0, porcentajeDeToques: null }, 'BOB')
     expect(mudo[2]?.valor).toBe('No se puede tocar')
     expect(mudo[3]?.valor).toBe('No corresponde')

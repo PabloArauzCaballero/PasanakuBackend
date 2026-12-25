@@ -128,7 +128,7 @@ class CU113CU114RolRealTest extends EscenarioDeCampana {
 
     @Test
     @DisplayName(
-            "CU-114 · con tres campanas hay una linea por cada una, la suma es el total al centavo y el evento lleva la moneda")
+            "rls · CU-114 · con tres campanas hay una linea por cada una, la suma es el total al centavo y el evento lleva la moneda")
     void lineasPorCampana() {
         // 0.0250 cada una: 0.0750 → 0.08. Por piso da 0.02 a cada una y sobran dos centavos.
         for (int i = 0; i < 3; i++) {

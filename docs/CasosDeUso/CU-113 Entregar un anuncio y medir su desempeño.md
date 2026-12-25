@@ -139,6 +139,30 @@ Entonces se crea clic_anuncio enlazado a esa impresión
 Dado un conjunto_anuncios cuyo presupuesto_diario ya se agotó
 Cuando se solicita un anuncio para su espacio
 Entonces el sistema no entrega ningún anuncio de ese conjunto
+
+Dado un anuncio aprobado de un socio
+Cuando una persona mira ese lugar de la app
+Entonces ve su título, su imagen, el nombre del socio y a dónde lleva
+
+Dado un tope de veces por persona y por día
+Cuando una persona ya lo vio esa cantidad
+Entonces no lo ve más ese día y las demás sí
+
+Dada una campaña con fechas
+Cuando todavía no empezó o ya terminó
+Entonces no se muestra
+
+Dado un anuncio con un público elegido
+Cuando mira alguien que no es de ese público
+Entonces no se le muestra
+
+Dado un conjunto_anuncios que se agotó ayer
+Cuando alguien mira el lugar hoy
+Entonces se muestra otra vez sin que nadie lo reactive
+
+Dado un espacio con su cupo de anuncios completo
+Cuando se lo vuelve a pedir
+Entonces se sigue mostrando uno de los que ya se turnan
 ```
 
 ## Ver también

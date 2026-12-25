@@ -15,7 +15,8 @@ import org.junit.jupiter.api.Test;
 class CU183AnuncioTest extends EscenarioDeAnuncios {
 
     @Test
-    @DisplayName("los lugares y los publicos se listan en palabras; los de compras, solo con el interruptor encendido")
+    @DisplayName(
+            "Dado los lugares y públicos de la app · Cuando se arma un anuncio · Entonces se eligen por su nombre, y los de compras solo si están habilitados")
     void catalogos() {
         var lugares = comoServicio(() -> gestion.lugares(operadora));
         assertThat(lugares).anySatisfy(l -> {
@@ -33,7 +34,7 @@ class CU183AnuncioTest extends EscenarioDeAnuncios {
     }
 
     @Test
-    @DisplayName("crear dos veces con la misma clave deja un solo anuncio; con otro contenido, 409")
+    @DisplayName("reintento: crear dos veces con la misma clave deja un solo anuncio; con otro contenido, 409")
     void idempotencia() {
         UUID clave = UUID.randomUUID();
         var pedido = pedido();
@@ -74,7 +75,8 @@ class CU183AnuncioTest extends EscenarioDeAnuncios {
     }
 
     @Test
-    @DisplayName("rechaza: una imagen sin aprobar no sale, y no queda una campana a medio armar")
+    @DisplayName(
+            "Dada una imagen que nadie aprobó · Cuando se arma un anuncio con ella · Entonces responde 422 IMAGEN_SIN_APROBAR y no se crea la campaña")
     void imagenSinAprobar() {
         var pedido = new Pedido(imagenSubida());
         assertThatThrownBy(() -> comoServicio(() -> gestion.crear(pedido.armar(), UUID.randomUUID(), operadora)))
@@ -82,12 +84,10 @@ class CU183AnuncioTest extends EscenarioDeAnuncios {
     }
 
     @Test
-    @DisplayName("sin vistas es «sin medicion»; con dos vistas y un toque, 50 % y lo gastado al centavo")
+    @DisplayName(
+            "Dado un anuncio que vieron dos personas y tocó una · Cuando se mira su desempeño · Entonces dice 50 % y lo gastado al centavo")
     void desempeno() {
         UUID id = enElAire(pedido());
-        assertThat(comoServicio(() -> gestion.ver(id, operadora)).desempeno().sinMedicion())
-                .isTrue();
-
         var ana = contextoDe(fixtura.usuario());
         var vista = comoServicio(() -> app.mostrar(LugarDeAnuncio.INICIO, null, UUID.randomUUID(), ana))
                 .orElseThrow();
@@ -112,7 +112,8 @@ class CU183AnuncioTest extends EscenarioDeAnuncios {
     }
 
     @Test
-    @DisplayName("pausado no se muestra; reanudado vuelve; repetir el boton no cambia nada")
+    @DisplayName(
+            "Dado un anuncio que está saliendo · Cuando se lo pausa y después se lo reanuda · Entonces deja de verse y vuelve a verse")
     void pausa() {
         UUID id = enElAire(pedido());
         var ana = contextoDe(fixtura.usuario());
@@ -132,13 +133,23 @@ class CU183AnuncioTest extends EscenarioDeAnuncios {
     }
 
     @Test
-    @DisplayName("rechaza: un anuncio en revision no se reanuda a escondidas de quien aprueba")
+    @DisplayName("rechaza · R-PUB-04 · R-PUB-05 · un anuncio en revision no se reanuda a escondidas de quien aprueba")
     void reanudarNoAprueba() {
         var pedido = pedido();
         UUID id = comoServicio(() -> gestion.crear(pedido.armar(), UUID.randomUUID(), operadora))
                 .campanaId();
         assertThatThrownBy(() -> comoServicio(() -> gestion.reanudar(id, operadora)))
                 .isInstanceOf(ConflictoDeEstado.class);
+    }
+
+    @Test
+    @DisplayName(
+            "Dado un anuncio aprobado que nadie vio · Cuando se mira su desempeño · Entonces dice «sin medición» y no muestra ningún porcentaje")
+    void sinVistas() {
+        UUID id = enElAire(pedido());
+        var medido = comoServicio(() -> gestion.ver(id, operadora)).desempeno();
+        assertThat(medido.sinMedicion()).isTrue();
+        assertThat(medido.porcentajeDeToques()).isEmpty();
     }
 
     private void rechaza(Consumer<Pedido> cambio, String porque) {

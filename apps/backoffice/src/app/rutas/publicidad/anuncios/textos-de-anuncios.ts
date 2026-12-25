@@ -50,6 +50,9 @@ export const vistasEnPalabras = (d: Desempeno) => (d.medicion === 'SIN_MEDICION'
 /** El porcentaje viene calculado del servidor; acá solo se lo escribe como se lee. */
 export const porcentajeEnPalabras = (d: Desempeno) => (d.porcentajeDeToques ? `${d.porcentajeDeToques.replace('.', ',')} %` : null)
 
+/** El costo viene con cuatro decimales porque una vista cuesta menos de un centavo; los ceros de más no se muestran. */
+export const gastoEnPalabras = (gastado: string) => gastado.replace(/(\.\d{2}\d*?)0+$/, '$1').replace('.', ',')
+
 export type Resultado = { nombre: string; valor: string; definicion: string }
 export function resultadosDe(d: Desempeno, moneda: string): Resultado[] {
   const medido = d.medicion === 'CON_DATOS'
@@ -59,6 +62,6 @@ export function resultadosDe(d: Desempeno, moneda: string): Resultado[] {
     { nombre: 'Personas', valor: medido ? conMiles(d.personas) : textosAnuncios.sinMedicion, definicion: 'Personas distintas que lo vieron.' },
     { nombre: 'Toques', valor: !d.admiteToques ? 'No se puede tocar' : medido ? conMiles(d.toques) : textosAnuncios.sinMedicion, definicion: d.admiteToques ? 'Cada vista cuenta un solo toque, aunque toquen varias veces.' : 'El anunciante no tiene página en la tienda a donde llevar.' },
     { nombre: 'Porcentaje de toques', valor: porcentaje ?? (d.admiteToques ? textosAnuncios.sinMedicion : 'No corresponde'), definicion: 'Toques sobre vistas.' },
-    { nombre: 'Gastado', valor: `${d.gastado.replace('.', ',')} ${moneda}`, definicion: 'Lo que se le va a facturar por estas vistas y toques.' },
+    { nombre: 'Gastado', valor: `${gastoEnPalabras(d.gastado)} ${moneda}`, definicion: 'Lo que se le va a facturar por estas vistas y toques.' },
   ]
 }

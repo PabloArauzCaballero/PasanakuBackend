@@ -71628,7 +71628,7 @@
       {
         "codigo": "HTTP_503",
         "http": 503,
-        "condicion": "El almacen de archivos no responde; no se guardo nada",
+        "condicion": "AP-CU183-07 · el almacen de archivos no responde; no se guardo nada",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {

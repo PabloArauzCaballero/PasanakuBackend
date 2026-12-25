@@ -76,8 +76,8 @@ export function accionesDeAnuncios() {
 /** La imagen como `blob`: un `<img src>` no manda la sesión y este archivo la exige. */
 export function pedirImagenDeAnuncio(): (piezaId: string) => Promise<Blob> {
   const http = inject(HttpClient)
-  const base = `${inject(GATEWAY)}/anuncios/imagenes`
-  return (piezaId) => firstValueFrom(http.get(`${base}/${piezaId}/contenido`, { responseType: 'blob' }))
+  const base = `${inject(GATEWAY)}/anuncios`
+  return (piezaId) => firstValueFrom(http.get(`${base}/imagenes/${piezaId}/contenido`, { responseType: 'blob' }))
 }
 
 /** El error en palabras: los códigos de anuncios ganan; el resto lo traduce el catálogo común. */

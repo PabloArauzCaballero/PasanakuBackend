@@ -1203,7 +1203,7 @@ paths:
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU183-01 IMAGEN_NO_ADMITIDA
-        '503': { description: El almacen de archivos no responde; no se guardo nada }
+        '503': { description: 'AP-CU183-07 · el almacen de archivos no responde; no se guardo nada' }
         '403': { description: Sin permiso o el anunciante no es suyo }
         '401': { description: Sin sesion }
 
@@ -1264,7 +1264,9 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/AnuncioCompleto' }
-        '409': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '409':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU183-06 CLAVE_DE_OTRO_ANUNCIO
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU183-02 IMAGEN_SIN_APROBAR · AP-CU183-03 DATOS_INVALIDOS
@@ -1283,7 +1285,9 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/AnuncioCompleto' }
-        '404': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '404':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU183-04 ANUNCIO_INEXISTENTE
         '403': { description: Sin permiso o la campana no es suya }
         '401': { description: Sin sesion }
 
@@ -1379,7 +1383,9 @@ paths:
       responses:
         '204': { description: Registrado }
         '404': { description: No existe o la vista es de otra persona }
-        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU113-04 ANUNCIO_SIN_DESTINO
         '403': { description: Sin el permiso de la operacion }
         '401': { description: Sin sesion }
 

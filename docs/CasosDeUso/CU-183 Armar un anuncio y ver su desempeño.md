@@ -101,7 +101,7 @@ export const ErroresCU183 = {
 
 ## Restricciones aplicables
 
-`R-PUB-04` · `R-PUB-05` · `R-PUB-15` · `R-PUB-16`
+`R-PUB-04` · `R-PUB-05`
 
 ## Evidencia que deja
 
@@ -121,6 +121,22 @@ Entonces responde 422 IMAGEN_SIN_APROBAR y no se crea la campaña
 Dado un anuncio aprobado que nadie vio
 Cuando se mira su desempeño
 Entonces dice «sin medición» y no muestra ningún porcentaje
+
+Dado los lugares y públicos de la app
+Cuando se arma un anuncio
+Entonces se eligen por su nombre, y los de compras solo si están habilitados
+
+Dado un anuncio que vieron dos personas y tocó una
+Cuando se mira su desempeño
+Entonces dice 50 % y lo gastado al centavo
+
+Dado un anuncio que está saliendo
+Cuando se lo pausa y después se lo reanuda
+Entonces deja de verse y vuelve a verse
+
+Dada una imagen JPG o PNG
+Cuando se la sube
+Entonces queda pendiente de revisión y se la puede volver a ver
 ```
 
 ## Ver también

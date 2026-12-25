@@ -100,14 +100,14 @@
 
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H3.S1.M1 | ADR-087, CU-183 y catálogo de espacios y públicos en palabras | listables por API | `verificar_boveda.py` + prueba web | TODO |
-| H3.S1.M2 | Subida de imagen validada por contenido | tipo falso y exceso de tamaño rechazados | `--tests '*ImagenDePieza*'` | TODO |
-| H3.S1.M3 | Desempeño con impresiones, clics y porcentaje | cero impresiones da «sin medición» | `--tests '*Desempeno*'` | TODO |
-| H3.S1.M5 | Entregar, medir y liquidar anuncios con el rol real de la base (P0) | impresión registrada, tope diario y consumo correctos con `svc_publicidad` | `integrationTest --tests '*CU113CU114RolReal*'` | HECHO (`evidencia/h3-anuncios-rol-real.txt`) |
-| H3.S1.M6 | La factura mensual tiene líneas y el residuo se asigna a una, de forma determinista (patrón `ResiduoDeRedondeo` de `garantia`) | la suma de líneas es igual al total, también con residuo | `test --tests '*LineasDeFactura*'` | HECHO (`evidencia/h3-factura-publicidad.txt`) |
+| H3.S1.M1 | ADR-087, CU-183 y catálogo de espacios y públicos en palabras | listables por API | `verificar_boveda.py` + prueba web | HECHO (`evidencia/h3-anuncios-gestion.txt`, commit local) |
+| H3.S1.M2 | Subida de imagen validada por contenido | tipo falso y exceso de tamaño rechazados | `--tests '*ImagenDePieza*'` | HECHO (`evidencia/h3-anuncios-gestion.txt`, commit local) |
+| H3.S1.M3 | Desempeño con impresiones, clics y porcentaje | cero impresiones da «sin medición» | `--tests '*Desempeno*'` | HECHO (`evidencia/h3-anuncios-gestion.txt`, commit local) |
+| H3.S1.M5 | Entregar, medir y liquidar anuncios con el rol real de la base (P0) | impresión registrada, tope diario y consumo correctos con `svc_publicidad` | `integrationTest --tests '*CU113CU114RolReal*'` | HECHO (`evidencia/h3-anuncios-rol-real.txt`, #998) |
+| H3.S1.M6 | La factura mensual tiene líneas y el residuo se asigna a una, de forma determinista (patrón `ResiduoDeRedondeo` de `garantia`) | la suma de líneas es igual al total, también con residuo | `test --tests '*LineasDeFactura*'` | HECHO (`evidencia/h3-factura-publicidad.txt`, #998) |
 | H3.S1.M7 | Corregir una factura NO cobrada con un documento inverso (patrón `nota_credito_debito`), con dos personas | la original no cambia; repetir no duplica; quien la pide no la aprueba; una ya cobrada se rechaza con motivo claro | `integrationTest --tests '*CorreccionDeFactura*'` | TODO |
-| H3.S1.M8 | `erp` crea la cuenta por cobrar al consumir `publicidad.factura_publicidad_generada`; CU-114 corregido a evento con outbox | el mismo mensaje, o la misma factura en otro mensaje, deja una sola cuenta por cobrar | `:servicios:erp:integrationTest --tests '*FacturaDePublicidad*'` + prueba de contrato | HECHO (`evidencia/h3-factura-publicidad.txt`) |
-| H3.S1.M4 | Pantallas del backoffice con vista previa | sin identificadores técnicos | spec + capturas | TODO |
+| H3.S1.M8 | `erp` crea la cuenta por cobrar al consumir `publicidad.factura_publicidad_generada`; CU-114 corregido a evento con outbox | el mismo mensaje, o la misma factura en otro mensaje, deja una sola cuenta por cobrar | `:servicios:erp:integrationTest --tests '*FacturaDePublicidad*'` + prueba de contrato | HECHO (`evidencia/h3-factura-publicidad.txt`, #998) |
+| H3.S1.M4 | Pantallas del backoffice con vista previa | sin identificadores técnicos | spec + capturas | HECHO (`evidencia/h3-anuncios-gestion.txt`, capturas miradas, commit local) |
 
 ## H4 — La app (PR 5)
 **CA:** Dada una persona con sesión, cuando abre Inicio, entonces ve a lo sumo un anuncio marcado «Publicidad», y nunca en pagar, retirar o confirmar; y puede prender o apagar los avisos comerciales.

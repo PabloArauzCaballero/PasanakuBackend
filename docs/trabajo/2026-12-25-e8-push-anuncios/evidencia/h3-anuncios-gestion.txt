@@ -10,3 +10,7 @@ Rojos que encontraron un error de verdad:
 - La semilla de publicos exigia una persona real en creado_por: habria cortado la siembra de una base nueva. Ahora es opcional.
 - El tope por persona no se guardaba: "el tope por persona corta a quien ya lo vio" fallaba siempre.
 - Un lugar fuera de la lista respondia 500; ahora 404.
+
+Con #998 y #999 unidos:
+publicidad: integrationTest 271 (fallas 0, salteadas 0) · test 118 (fallas 0, salteadas 0) · testBarrido 2 (fallas 0, salteadas 0) · webTest 192 (fallas 0, salteadas 0)
+Backoffice: 593 specs, typecheck y lint 0, 9 E2E (3 anchos, 2 temas). Humo: 159 OK, 0 FALLA.

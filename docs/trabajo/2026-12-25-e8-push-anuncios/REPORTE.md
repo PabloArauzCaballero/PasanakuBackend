@@ -1,8 +1,8 @@
-> **AVANCE: 24 / 37 — 64,9 %.** Once están en #978; las otras trece, en este PR (`-h2`).
+> **AVANCE: 31 / 37 — 83,8 %.** Los anuncios (CU-183) están en commits locales; el resto, en #978, #998 y #999.
 
 # Reporte — E8: push que dice lo que pasó, campañas con medición y anuncios
 
-- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e8-push-anuncios-20261225-h2`, con `dev` unido
+- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e8-push-anuncios-20261225` y sus partes `-h2` y `-h3`; anuncios en local
 - Peldaño alcanzado: H1 en `TESTED`, con capturas miradas, contra un proveedor de push doble. Nada llegó a un teléfono. H2 en `TESTED`: backend con PostgreSQL real, pantallas contra un doble de la API. De H3 hay un arreglo local; H4 está sin empezar.
 
 ## Completado
@@ -29,18 +29,19 @@
 | H2.S2.M1 a M4 | Lista, editor con vista previa, prueba, aprobación, resultados, menú y capturas | specs + `visual-avisos.e2e.ts` | PASS |
 | H2.S1.M3 | La persona da y retira el permiso; queda versión, huella, fecha y origen, y `notificaciones` se entera por evento | `--tests '*CU181*'` | PASS · `evidencia/h2-permiso.txt` |
 | H4.S1.M2 | La app permite y retira el permiso con un interruptor, apagado por omisión | `flutter test test/identidad/permiso_de_avisos_test.dart` | PASS |
+| H3.S1.M1 y M2 | Lugares y públicos en palabras; imagen validada por contenido | `--tests '*CU183*'` | PASS · `evidencia/h3-anuncios-gestion.txt` |
+| H3.S1.M3 | Vistas, personas, toques y porcentaje; sin vistas dice «sin medición» | `--tests '*CU183*' '*Desempeno*'` | PASS |
+| H3.S1.M4 | Lista, armado con vista previa y ficha en el backoffice | specs + `visual-anuncios.e2e.ts` | PASS, capturas miradas |
+| H3.S1.M5, M6 y M8 | Entrega y liquidación con el rol real, factura con líneas y cuenta por cobrar en `erp` | `publicidad` y `erp` completos | PASS · #998 |
 
 ## A medias
-### H3.S1.M5 — P0: la entrega y la liquidación de anuncios fallan con el rol real de la base
-- Qué anda: con `svc_publicidad`, impresión, clic, conversión, tope diario y consumo dan lo correcto. Las 4 pruebas fallan sin el arreglo y la suite de `publicidad` pasa (537).
-- Qué no anda: en `dev` sigue roto. La base rechaza la impresión y el consumo del mes se lee en 0,00, así que la liquidación facturaría de menos.
-- Qué falta exactamente: fusionar #998, que trae el arreglo.
-- Dónde quedó: rama `claude/e8-push-anuncios-20261225-h3`, compila. No está en este PR.
+ninguna
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H3.S1.M1 a M4, H3.S1.M6 a M8, H4.S1.M1, M3 y M4 (10 microtareas) | TODO | nada externo; van en PR separados |
+| H4.S1.M1, M3 y M4 (la app) | TODO | nada externo |
+| H3.S1.M7 (corregir una factura) | TODO | #989 y Contabilidad |
 | H2.S3.M1 y M2 | DESCARTADO | pasaron a E5 y E12 |
 
 ## Evidencia
@@ -49,6 +50,7 @@
 - Fuentes para H2 y H3: [entrega en FCM](https://firebase.google.com/docs/cloud-messaging/understand-delivery) («recibido» solo en Android), [App Review 4.5.4](https://developer.apple.com/app-store/review/guidelines/) (consentimiento y baja dentro de la app) y [norma MRC móvil](https://mediaratingcouncil.org/sites/default/files/Standards/062816%20Mobile%20Viewable%20Guidelines%20Final.pdf) (50 % visible durante 1 s).
 
 ## No cubierto
+- La app todavía no muestra anuncios (H4.S1.M1): el servidor está probado, la tarjeta no existe.
 - El recorrido completo de un aviso (pantalla, API, base y proveedor juntos): las pantallas se probaron contra un doble.
 - El toque desde la app: el servidor lo acepta, la app todavía no lo informa (H4.S1.M3).
 - FCM y APNs reales y un teléfono: no hay credenciales.
@@ -65,6 +67,10 @@
 - Con el horario corregido, los avisos no obligatorios entre las 17:00 y las 21:00 salen en el día y los de 4:00 a 8:00 esperan. Es lo que la configuración ya decía.
 
 ## Decisiones y ambigüedades
+- **Falta que Legal confirme** elegir el público de un anuncio por historial de compras: está hecho y apagado (`PUBLICIDAD_PUBLICOS_POR_COMPRAS`).
+- Un anuncio abre la página del socio en la tienda, nunca un enlace externo (ADR-087).
+- La pestaña Desempeño salió del menú: el resultado se ve en cada anuncio. La pantalla sigue en Anunciantes y Liquidación.
+- Quien arma una campaña y tiene además el permiso de aprobar podría aprobar la suya: `campana_publicitaria` no guarda quién la creó.
 - **Falta que Legal confirme** el texto del permiso (versión 1). Cambiarlo es una versión nueva.
 - Del retiro queda la fecha, no el origen (IP y equipo): la base solo deja escribir la fecha.
 - **Falta confirmar expresamente** el descanso (20:00 a 09:00) y el tope (2 cada 7 días). Se informaron al usuario, que no los objetó. La pantalla los muestra como provisorios.

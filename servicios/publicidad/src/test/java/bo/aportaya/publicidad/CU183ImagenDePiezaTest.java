@@ -14,7 +14,8 @@ import org.junit.jupiter.api.Test;
 class CU183ImagenDePiezaTest extends EscenarioDeAnuncios {
 
     @Test
-    @DisplayName("correcto: nace PENDIENTE, en la columna queda la clave del objeto y se la puede volver a ver")
+    @DisplayName(
+            "Dada una imagen JPG o PNG · Cuando se la sube · Entonces queda pendiente de revisión y se la puede volver a ver")
     void correcto() {
         byte[] original = png(1200, 600);
         var subida = comoServicio(
@@ -31,7 +32,7 @@ class CU183ImagenDePiezaTest extends EscenarioDeAnuncios {
     }
 
     @Test
-    @DisplayName("limite: la misma clave dos veces deja una sola imagen y un solo archivo")
+    @DisplayName("reintento: la misma clave dos veces deja una sola imagen y un solo archivo")
     void reintento() {
         UUID clave = UUID.randomUUID();
         var subida = new Subida(anuncianteId, "Oferta", null, png(1200, 600));
@@ -44,12 +45,20 @@ class CU183ImagenDePiezaTest extends EscenarioDeAnuncios {
     }
 
     @Test
-    @DisplayName("rechaza: un tipo falso no llega al almacen ni a la base, y con el almacen caido no queda pieza (503)")
+    @DisplayName(
+            "Dado un archivo que no es una imagen aunque se llame «foto.png» · Cuando se lo sube · Entonces responde 422 IMAGEN_NO_ADMITIDA y no queda nada guardado")
     void invalido() {
         var falsa = new Subida(anuncianteId, "foto.png", null, "no soy una foto".getBytes(StandardCharsets.UTF_8));
         assertThatThrownBy(() -> comoServicio(() -> imagenes.subir(falsa, UUID.randomUUID(), operadora)))
                 .hasMessageContaining("no es una imagen JPG o PNG");
+        assertThat(almacen.objetos).isEmpty();
+        assertThat(contar("SELECT count(*)::int FROM publicidad.pieza_creativa WHERE anunciante_id = ?", anuncianteId))
+                .isZero();
+    }
 
+    @Test
+    @DisplayName("rechaza · con el almacen caido responde 503 y no queda una pieza sin imagen")
+    void almacenCaido() {
         almacen.caido = true;
         var buena = new Subida(anuncianteId, "Oferta", null, png(1200, 600));
         assertThatThrownBy(() -> comoServicio(() -> imagenes.subir(buena, UUID.randomUUID(), operadora)))

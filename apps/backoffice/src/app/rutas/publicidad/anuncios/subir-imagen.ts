@@ -23,7 +23,11 @@ const TIPOS = ['image/jpeg', 'image/png']
         <p>La revisa otra persona. Cuando esté aprobada, la vas a poder usar en un anuncio.</p>
         <div class="archivo">
           <label for="imagen-del-anuncio">Imagen</label>
-          <input id="imagen-del-anuncio" type="file" accept="image/jpeg,image/png" [attr.aria-invalid]="!!errorDeArchivo()" aria-describedby="imagen-ayuda imagen-error" (change)="elegir($event)" />
+          <div class="selector">
+            <input class="nativo" id="imagen-del-anuncio" type="file" accept="image/jpeg,image/png" [attr.aria-invalid]="!!errorDeArchivo()" aria-describedby="imagen-nombre imagen-ayuda imagen-error" (change)="elegir($event)" />
+            <span class="boton-archivo" aria-hidden="true">Elegir archivo</span>
+            <span id="imagen-nombre" class="nombre-archivo">{{ archivo()?.name ?? 'Ninguno elegido' }}</span>
+          </div>
           <small id="imagen-ayuda">JPG o PNG, hasta 2 MB. Queda mejor el doble de ancha que de alta, por ejemplo 1200 × 600.</small>
           <span id="imagen-error" class="error" role="alert">{{ errorDeArchivo() }}</span>
         </div>
@@ -34,12 +38,15 @@ const TIPOS = ['image/jpeg', 'image/png']
     </ap-dialogo>
   `,
   styles: `
-    .formulario, .archivo { display: grid; gap: var(--s3); min-width: 0; }
+    .formulario, .archivo { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); min-width: 0; }
     .archivo { gap: var(--s1); }
     p { margin: 0; color: var(--text-2); }
     label { font-weight: 600; color: var(--text); }
-    input[type='file'] { min-height: var(--area-tactil); max-width: 100%; color: var(--text); font: inherit; }
-    input[type='file']:focus-visible { outline: var(--borde-foco) solid var(--g300); outline-offset: var(--borde-desfase); }
+    .selector { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); min-height: var(--area-tactil); }
+    .nativo { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+    .boton-archivo { display: inline-flex; align-items: center; min-height: var(--area-tactil); padding: 0 var(--s3); border: var(--borde-fino) solid var(--borde-control); border-radius: var(--r-md); color: var(--text); font-weight: 600; }
+    .nativo:focus-visible ~ .boton-archivo { outline: var(--borde-foco) solid var(--g300); outline-offset: var(--borde-desfase); }
+    .nombre-archivo { min-width: 0; color: var(--text-2); overflow-wrap: anywhere; }
     small { color: var(--text-2); }
     .error { color: var(--err-texto); font: var(--t-cuerpo-chico); }
     .error:empty { display: none; }

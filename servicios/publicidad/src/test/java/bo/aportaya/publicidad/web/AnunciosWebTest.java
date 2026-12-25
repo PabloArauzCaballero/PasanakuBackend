@@ -182,6 +182,30 @@ class AnunciosWebTest {
                 .andExpect(header().string("X-Content-Type-Options", "nosniff"));
     }
 
+    @Test
+    @DisplayName(
+            "recurso ajeno: un anunciante no ve, no pausa ni reanuda lo de otro, y nadie abre la imagen de otra vista")
+    void recursoAjeno() throws Exception {
+        var otro = Sesiones.como("ANUNCIANTE", "PUBLICIDAD_CAMPANA_GESTIONAR");
+        doThrow(new AccessDeniedException("ajeno")).when(propiedad).exigirCampana(any(), any(), any());
+        doThrow(new AccessDeniedException("ajeno")).when(propiedad).exigirPieza(any(), any(), any());
+        when(app.imagen(any(), any())).thenThrow(new AnuncioNoEncontrado("Ese anuncio no existe."));
+
+        mvc.perform(get("/anuncios/campanas/{campanaId}", ID).with(otro)).andExpect(status().isForbidden());
+        mvc.perform(post("/anuncios/campanas/{campanaId}/pausa", ID).with(otro).header("Idempotency-Key", CLAVE))
+                .andExpect(status().isForbidden());
+        mvc.perform(post("/anuncios/campanas/{campanaId}/reanudacion", ID)
+                        .with(otro)
+                        .header("Idempotency-Key", CLAVE))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/anuncios/imagenes/{piezaId}/contenido", ID).with(otro))
+                .andExpect(status().isForbidden());
+        mvc.perform(get("/anuncios/vistas/{impresionId}/imagen", ID)
+                        .with(Sesiones.como("PARTICIPANTE", "PARTICIPANTE")))
+                .andExpect(status().isNotFound());
+        verifyNoInteractions(gestion, imagenes);
+    }
+
     private static Anuncio anuncio() {
         var cien = new BigDecimal("100.00");
         return new Anuncio(
