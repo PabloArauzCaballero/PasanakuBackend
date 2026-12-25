@@ -6,7 +6,9 @@ import bo.aportaya.publicidad.socios.dominio.AccesosDeIdentidad;
 import bo.aportaya.publicidad.socios.dominio.AccesosDeIdentidad.Persona;
 import bo.aportaya.publicidad.socios.dominio.BeneficiarioFinal;
 import bo.aportaya.publicidad.socios.dominio.CribadoDeCumplimiento;
+import bo.aportaya.publicidad.socios.dominio.CribadoDeCumplimiento.Beneficiario;
 import bo.aportaya.publicidad.socios.dominio.CribadoDeCumplimiento.Pedido;
+import bo.aportaya.publicidad.socios.dominio.CribadoDeCumplimiento.Representante;
 import bo.aportaya.publicidad.socios.dominio.ErrorDeSocio;
 import bo.aportaya.publicidad.socios.dominio.ExpedienteKyb.Actuacion;
 import bo.aportaya.publicidad.socios.dominio.ExpedienteKyb.Ficha;
@@ -80,8 +82,7 @@ public class CribarExpediente {
                                 socioId,
                                 f.razonSocial(),
                                 f.nit(),
-                                f.representanteLegalId(),
-                                representante.nombreCompleto(),
+                                new Representante(f.representanteLegalId(), representante.nombreCompleto()),
                                 null),
                         clave)
                 .orElseThrow(CU143AltaDeSocioConKyb::dependenciaCaida);
@@ -125,7 +126,13 @@ public class CribarExpediente {
         String propia = UUID.nameUUIDFromBytes((clave + ":" + b.id()).getBytes(StandardCharsets.UTF_8))
                 .toString();
         var r = cribado.cribar(
-                        new Pedido(f.socioId(), f.razonSocial(), f.nit(), b.id(), b.nombre(), b.documento()), propia)
+                        new Pedido(
+                                f.socioId(),
+                                f.razonSocial(),
+                                f.nit(),
+                                null,
+                                new Beneficiario(b.nombre(), b.documento())),
+                        propia)
                 .orElseThrow(CU143AltaDeSocioConKyb::dependenciaCaida);
         tx.en(ctx, dsl -> {
             Ficha actual = expedientes.fichaParaDecidir(dsl, f.socioId()).orElseThrow(ErrorDeSocio::noEncontrado);

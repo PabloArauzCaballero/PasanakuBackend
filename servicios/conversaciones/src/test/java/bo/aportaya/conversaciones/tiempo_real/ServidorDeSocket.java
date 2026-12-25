@@ -36,6 +36,7 @@ import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.annotation.EnableTransactionManagement;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * Una replica del canal en vivo levantada de verdad (Tomcat en puerto aleatorio, PostgreSQL real) con las piezas de
@@ -148,8 +149,8 @@ final class ServidorDeSocket implements AutoCloseable {
         }
 
         @Bean
-        DoblesDeL1.Envio envio() {
-            return new DoblesDeL1.Envio();
+        DoblesDeL1.Envio envio(DSLContext dsl, PlatformTransactionManager transacciones) {
+            return new DoblesDeL1.Envio(dsl, new TransactionTemplate(transacciones));
         }
     }
 }

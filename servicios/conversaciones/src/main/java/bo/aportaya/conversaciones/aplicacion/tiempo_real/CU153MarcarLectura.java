@@ -23,6 +23,9 @@ import org.springframework.transaction.annotation.Transactional;
  * con {@code GREATEST} en la escritura (R-CHT-04) y deja en el feed, en la misma transaccion y con su outbox
  * {@code conversaciones.evento_publicado}, un {@code ENTREGADO} si avanzo la entrega y un {@code VISTO} si avanzo la
  * lectura y nadie apago el visto (C3). Sin contenido de mensajes en los eventos.
+ *
+ * <p>Las politicas de fila de {@code participante_conversacion} y {@code preferencia_chat} solo dejan pasar al sistema:
+ * primero se comprueba que quien marca es parte de esa conversacion y recien despues se escribe como sistema, solo su fila.
  */
 @Service
 public class CU153MarcarLectura implements LecturaEnVivo {
@@ -59,9 +62,6 @@ public class CU153MarcarLectura implements LecturaEnVivo {
 
     private Resultado aplicar(ContextoSesion ctx, UUID conversacionId, long hasta) {
         Lado lado = autorizacion.ladoDe(ctx.usuarioId(), conversacionId).orElseThrow(ConversacionNoVisible::new);
-        // La politica de fila de la posicion y de las preferencias solo deja al sistema, y aca hay que mirar tambien el
-        // visto
-        // del otro lado. El acceso ya se comprobo arriba, por conversacion, y todo se escribe con el id de quien lee.
         return datos.conContexto(
                 ctx,
                 dsl -> Datos.comoSistema(dsl, () -> {

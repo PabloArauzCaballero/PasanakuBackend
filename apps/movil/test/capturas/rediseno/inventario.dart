@@ -78,6 +78,12 @@ const pantallasDeCaptura = <PantallaDeCaptura>[
   PantallaDeCaptura('entrada', 'portada', '/portada', sesion: _anonima),
   PantallaDeCaptura('entrada', 'tour', '/tour', sesion: _anonima),
   PantallaDeCaptura('entrada', 'ingreso', '/ingreso', sesion: _anonima),
+  PantallaDeCaptura(
+    'entrada',
+    'clave-olvidada',
+    '/ingreso/clave-olvidada',
+    sesion: _anonima,
+  ),
   PantallaDeCaptura('entrada', 'mfa', '/identidad/mfa', sesion: _anonima),
   // Alta y KYC
   PantallaDeCaptura(
@@ -142,7 +148,19 @@ const pantallasDeCaptura = <PantallaDeCaptura>[
     '/billetera/recargas/fbc1eb07-437b-4eeb-88ba-f5ec3f3d09f2',
     patron: '/billetera/recargas/:ordenId',
   ),
+  PantallaDeCaptura('billetera', 'pagar', '/billetera/pagar'),
+  PantallaDeCaptura(
+    'billetera',
+    'pagar-confirmar',
+    '/billetera/pagar/confirmar',
+  ),
   PantallaDeCaptura('billetera', 'retirar', '/billetera/retirar'),
+  PantallaDeCaptura(
+    'billetera',
+    'retiro-seguimiento',
+    '/billetera/retiros/fbc1eb07-437b-4eeb-88ba-f5ec3f3d09f2',
+    patron: '/billetera/retiros/:ordenId',
+  ),
   PantallaDeCaptura('billetera', 'transferir', '/billetera/transferir'),
   PantallaDeCaptura('billetera', 'extracto', '/billetera/extracto'),
   // Grupos

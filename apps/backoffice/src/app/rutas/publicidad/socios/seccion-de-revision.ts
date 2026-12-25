@@ -24,7 +24,7 @@ const t = textosSocios.revision
     }
   `,
   styles: `
-    :host { display: grid; gap: var(--s3); }
+    :host { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); }
     p { margin: 0; color: var(--text-2); }
     ap-boton { justify-self: start; }
   `,

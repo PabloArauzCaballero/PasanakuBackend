@@ -1174,7 +1174,7 @@ BORRABLES = {
     "cola_envio": ("notificaciones", "EnvioRepositorio.sacarDeLaCola/aColaMuerta (CU-83)",
                    "cola técnica: el envío queda en envio_notificacion y el agotado en cola_muerta"),
     "reaccion_chat": ("conversaciones", "ReaccionRepositorio.quitar (CU-154)",
-                      "la reacción vigente: ponerla y quitarla queda en evento_conversacion, que es append-only"),
+                      "quien reaccionó quita la suya; que la puso y la quitó queda en evento_conversacion"),
 }
 
 

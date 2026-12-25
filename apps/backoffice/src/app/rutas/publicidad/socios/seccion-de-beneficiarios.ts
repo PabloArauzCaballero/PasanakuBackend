@@ -62,7 +62,7 @@ const t = textosSocios.beneficiarios
     }
   `,
   styles: `
-    :host { display: grid; gap: var(--s3); min-width: 0; justify-items: start; }
+    :host { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s3); min-width: 0; justify-items: start; }
     .titulo { font: var(--t-titulo-3); margin: 0; }
     .nota { color: var(--text-2); margin: 0; font: var(--t-cuerpo-chico); max-width: 70ch; }
     .lista { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s2); width: 100%; }

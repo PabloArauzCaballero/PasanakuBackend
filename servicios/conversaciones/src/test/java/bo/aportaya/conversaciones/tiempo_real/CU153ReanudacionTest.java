@@ -45,7 +45,7 @@ class CU153ReanudacionTest extends BaseDeTiempoReal {
     @BeforeEach
     void preparar() {
         acceso = new DoblesDeL1.Acceso();
-        envio = new DoblesDeL1.Envio();
+        envio = new DoblesDeL1.Envio(dsl, transaccion);
         feed = nuevoFeed(500);
         cliente = fixtura.usuario();
         miembro = fixtura.usuario();

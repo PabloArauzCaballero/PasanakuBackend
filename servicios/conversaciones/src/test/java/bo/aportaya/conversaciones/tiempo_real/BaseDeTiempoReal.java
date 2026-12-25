@@ -15,7 +15,10 @@ import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
 
-/** Armado de las pruebas de CU-153 contra PostgreSQL real, con las piezas construidas a mano (patron de publicidad). */
+/**
+ * Armado de las pruebas de CU-153 contra PostgreSQL real, con las piezas construidas a mano (patron de publicidad). El codigo
+ * bajo prueba corre con {@code svc_conversaciones} (ADR-093); el dueno solo siembra y mira.
+ */
 abstract class BaseDeTiempoReal {
 
     static DSLContext dsl;

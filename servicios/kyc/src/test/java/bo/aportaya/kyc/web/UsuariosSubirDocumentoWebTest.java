@@ -201,7 +201,7 @@ class UsuariosSubirDocumentoWebTest {
         mvc.perform(post("/usuarios/{id}/titularidad/verificacion", TITULAR)
                         .header("Token-De-Alta", tokenDeAltaDe(TITULAR))
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"nombreCompleto\":\"Pablo Arauz\",\"documento\":\"1234567\"}"))
+                        .content("{\"nombreCompleto\":\"Bruno Prueba\",\"documento\":\"1234567\"}"))
                 .andExpect(status().isUnauthorized());
         verifyNoInteractions(titularidad);
     }

@@ -36,6 +36,7 @@ const _deArribaConMenu = [
   rutaDeVerificarIdentidad,
   rutaDeVerificacionDeSesion,
   '/pasanaku/escanear',
+  rutaDePagarConQr,
 ];
 
 /// La cámara del alta: vista y juez de pose pensados en vertical (AD6).
