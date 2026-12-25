@@ -1,4 +1,4 @@
-> **AVANCE: 16 / 32 — 50,0 %.**
+> **AVANCE: 16 / 34 — 47,1 %.**
 
 # Reporte — Roles raíz y segregación de funciones (E13)
 
@@ -10,12 +10,12 @@
 | `-h2` | 4cdd55acf | La base rechaza funciones incompatibles; el despliegue y el arranque comprueban al dueño del control | Aprobada en f073f3cb3; lo nuevo, en espera |
 | `-h3` | d32d9e38f | Contacto enmascarado, tope de búsquedas, avisos | Aprobada; entra dentro de `-h6` |
 | `-h4` | 9f6095c51 | Permisos nuevos y control de rutas por rol | Aprobada; entra dentro de `-h6` |
-| `-h6` | 079f2cddc | Unión de `-h4`, `-h3` y lo nuevo de `-h2` | Aprobada en 727121b83; lo nuevo, en espera |
-| `-h5` (sobre `-h6`) | badd06cff | Segunda persona para roles de riesgo alto, también en el alta | Corregida, espera |
-| `-h7` (sobre `-h5`) | 273f1cc80 | Cuatro rutas de `organizador` piden permiso | En espera |
-| `-h8` (sobre `-h7`) | d989af34a | Ocho rutas de `cumplimiento` piden permiso | En espera |
+| `-h6` | 9e6462d82 | Unión de `-h4`, `-h3` y `-h2`; medir un aviso no frena el hecho | R6 retiró la aprobación por la métrica; corregida, en espera |
+| `-h5` (sobre `-h6`) | 86f5a577f | Segunda persona para roles de riesgo alto, también en el alta | Corregida, espera |
+| `-h9` (sobre `-h5`) | f5978bd1a | Quien aprueba ve quiénes reciben un permiso | Enviada, en espera |
+| `-h7` y `-h8` | c0a4eb7ac y bb9fe9647 | Doce rutas piden permiso en vez de rol | Frenadas: chocan con la decisión D6 |
 
-Orden de entrada: `-h2`, `-h6`, `-h5`, `-h7`, `-h8`.
+Orden de entrada: `-h2`, `-h6`, `-h5`, `-h9`.
 
 ## Completado
 | ID | Qué se logró | Comando | Resultado |
@@ -26,7 +26,8 @@ Orden de entrada: `-h2`, `-h6`, `-h5`, `-h7`, `-h8`.
 | H1.S2.M1, M2, M3 | La base rechaza conflictos por los dos caminos y con cambios simultáneos | `integrationTest --tests '*Segregacion*'` | PASS, 12 pruebas |
 | H1.S2.M6 | Un rol ALTO o CRITICO espera a otra persona | `CU08DosPersonasTest`, `CU08SegundaPersonaTest`, `EscritoresDeAccesosBarridoTest` | PASS, 8 + 6 + 1 |
 | H1.S2.M7 | Sin `BYPASSRLS` el guion no escribe nada e identidad no levanta | `probar_duenio_del_esquema.sh`, `ArranqueControlDeAccesosTest` | PASS, 9 comprobaciones y 4 pruebas |
-| H1.S3.M4, M5 | Doce rutas piden permiso y entran los mismos roles | `RutasConvertidasContratoTest`, `webTest`, consulta en la base | PASS |
+| H1.S2.M8 | Quien aprueba ve quiénes reciben un permiso; si cambian, se rechaza | `CU135QuienesRecibenTest`; sin el freno fallan 4 de 6 | PASS, 6 |
+| H1.S2.M9 | Con la métrica rota el acto ocurre igual | suite completa forzada, tres veces | PASS, 0 fallas en las tres |
 | H1.S3.M1 | Una ruta nueva que pida un rol hace fallar el build | `RutasPorRolContratoTest` | PASS |
 | H2.S1.M1, M2, M6 | Contacto enmascarado, búsqueda con rastro y tope | `CU134ControlesDeLecturaTest` | PASS |
 | H3.S1.M2 | Sistemas y Seguridad entre los destinatarios | `CU134ControlesDeLecturaTest` | PASS |
@@ -41,10 +42,11 @@ Salidas en [`evidencia/parte-a.txt`](evidencia/parte-a.txt) y [`evidencia/h1s2-r
 - Dónde quedó: `-h4`, compila y pasa.
 
 ### H1.S3.M3 — Las 75 rutas que piden un rol
-- Qué anda: 12 convertidas, en `organizador` y `cumplimiento`.
-- Qué no anda: 27 de las que van antes de producción todavía piden un rol. Las otras 36 van después.
-- Qué falta exactamente: `nucleo-financiero`, `tarifas`, `aportes`, `inversiones`, `grupos`, `transparencia` y `notificaciones`, cuando no tengan otro PR en la fila.
-- Dónde quedó: `-h7` y `-h8`, compilan y pasan. Lista en `RUTAS-POR-ROL.md`.
+- Qué anda: 12 convertidas, en `organizador` y `cumplimiento`. En esos dos servicios pasan todas las pruebas y entran los mismos roles que antes.
+- Qué no anda: con ellas fallan 3 casos de `SegregacionDeFuncionesTest` de identidad. D6 pide que `SUPER_ADMIN`, `COMPLIANCE_MANAGER` y
+  `COMPLIANCE_ANALYST` tengan los permisos de su rol equivalente, y hoy no entran a esas rutas. Además, 27 de las que van antes de producción todavía piden un rol. Las otras 36 van después.
+- Qué falta exactamente: que la orquestadora decida si esos roles ganan el acceso o se anota una excepción a D6 (`DECISION_REQUIRED`). Después, `nucleo-financiero`, `tarifas`, `aportes`, `inversiones`, `grupos`, `transparencia` y `notificaciones`, cuando no tengan otro PR en la fila.
+- Dónde quedó: `-h7` y `-h8`, compilan. Lista en `RUTAS-POR-ROL.md`.
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |
@@ -73,6 +75,7 @@ R-SEG-21: conflicto; el usuario … reuniría ENTREGA_EJECUTAR con ENTREGA_AUTOR
 - R6 encontró seis P1 en el código de E13, ya corregidos: el control aprobaba si su dueño no veía las filas, el aviso se perdía sin
   destinatarios, Gradle no volvía a correr el control de rutas, y tres en la segunda persona (alta, titular y pedido repetido).
   Los tres últimos esperan su nueva revisión.
+- Las 12 conversiones se dieron por hechas sin correr las pruebas de identidad, que leen la misma siembra. Volvieron a `BLOQUEADO`.
 - La primera clasificación de rutas decía 50 urgentes. Eran 39: 11 están retiradas y no hacen nada.
 
 ## Riesgos residuales

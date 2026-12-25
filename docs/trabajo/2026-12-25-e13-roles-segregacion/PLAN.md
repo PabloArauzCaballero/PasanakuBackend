@@ -52,6 +52,8 @@ superadministradores sin el sí del usuario.
 | H1.S2.M4 | Excepción temporal con segunda persona | Sin aprobación o vencida, se rechaza | `integrationTest` | TODO |
 | H1.S2.M6 | Dos personas para dar un rol `ALTO` o `CRITICO` | Con una sola persona queda pendiente | `integrationTest` | HECHO |
 | H1.S2.M7 | El despliegue y el arranque comprueban al dueño del control | Sin `BYPASSRLS`, el guion no escribe nada e identidad no levanta | `probar_duenio_del_esquema.sh` y `ArranqueControlDeAccesosTest` | HECHO |
+| H1.S2.M8 | Quien aprueba ve quiénes reciben un permiso y aprueba para esos | Si cambian los titulares, se rechaza, también con cambios simultáneos | `CU135QuienesRecibenTest` y capturas miradas | HECHO |
+| H1.S2.M9 | Medir un aviso no frena el hecho | Con la métrica rota, el acto ocurre | `CU134ControlesDeLecturaTest` y `MetricasPorInstanciaBarridoTest` | HECHO |
 | H1.S2.M5 | Pantalla de asignación y excepciones | Muestra el conflicto antes de enviar | prueba de pantalla y capturas miradas | TODO |
 
 ### H1.S3 — Puertas por permiso
@@ -62,8 +64,8 @@ superadministradores sin el sí del usuario.
 | H1.S3.M1 | Barrido que detecta rutas que piden un rol | Falla con una ruta nueva de ese tipo | `RutasPorRolContratoTest` | HECHO |
 | H1.S3.M2 | Conciliar separado de acreditar | Tesorería recibe 403 al conciliar; Contabilidad, al acreditar | `webTest` de núcleo, acordado con su dueña | TODO |
 | H1.S3.M3 | Resto de las rutas, por servicio y con su dueña | La lista del barrido queda vacía | `testBarrido` | A MEDIAS |
-| H1.S3.M4 | Cuatro rutas de `organizador` piden permiso | Entran los mismos roles que antes | `RutasConvertidasContratoTest` y `webTest` | HECHO |
-| H1.S3.M5 | Ocho rutas de `cumplimiento` piden permiso | Entran los mismos roles que antes | `RutasConvertidasContratoTest` y `webTest` | HECHO |
+| H1.S3.M4 | Cuatro rutas de `organizador` piden permiso | Entran los mismos roles que antes | `RutasConvertidasContratoTest` y `webTest` | BLOQUEADO |
+| H1.S3.M5 | Ocho rutas de `cumplimiento` piden permiso | Entran los mismos roles que antes | `RutasConvertidasContratoTest` y `webTest` | BLOQUEADO |
 
 ## H2 — Se ve todo, enmascarado
 **CA:** Dado el administrador general, cuando abre cualquier pantalla, entonces carga y ningún dato personal o financiero viaja completo.

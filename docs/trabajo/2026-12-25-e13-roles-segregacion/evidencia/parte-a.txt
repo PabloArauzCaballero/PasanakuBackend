@@ -27,3 +27,15 @@ semilla dos veces: 107 permisos, 318 concesiones, 11 pares; la segunda corrida n
 los 11 permisos nuevos, consultados en la base: los mismos roles que antes en los 11
 organizador (pruebas, fallas): integrationTest 59 0 | webTest 68 0
 cumplimiento: integrationTest 423 0 | test 48 0 | webTest 141 0 | testBarrido 2 0
+
+== Metrica por instancia (-h6 9e6462d82, -h5 86f5a577f), suite completa con --rerun ==
+-h5, tres veces, igual en las tres: integrationTest 527 0 | test 267 0 | webTest 235 0 | contractTest 22 0 | testBarrido 4 0
+-h6, una vez: integrationTest 513 0 | test 267 0 | webTest 235 0 | contractTest 22 0 | testBarrido 3 0
+
+== Quien aprueba ve quienes reciben (-h9) ==
+CU135QuienesRecibenTest: 6 0. Sin los dos frenos: 6 tests completed, 4 failed (incluye las dos carreras reales)
+suite completa de identidad con --rerun: BUILD SUCCESSFUL, 0 fallas
+backoffice rutas/sistemas: 73 archivos, 339 pruebas; lint y tipos sin errores; e2e visual 30 passed (servidor simulado), capturas miradas
+
+== -h7 y -h8: frenadas ==
+SegregacionDeFuncionesTest > D6 · SUPER_ADMIN | COMPLIANCE_MANAGER | COMPLIANCE_ANALYST hereda los permisos de su equivalente FAILED
