@@ -125,6 +125,9 @@ public class ReversoRepositorio {
     /**
      * El cargo que esa transaccion llevaba: la orden que la origino, con su costo y la cotizacion que lo
      * respaldo. Solo las recargas y los retiros cobran; para cualquier otro origen no hay cargo.
+     *
+     * <p>Una orden de recarga puede tener mas de un pago sumado (CU-174). El estado y la comision son del que la acredito:
+     * reversar otro no los toca.
      */
     public Optional<Cargo> cargoDe(DSLContext dsl, Original original) {
         boolean recarga = "ORDEN_RECARGA".equals(original.origenTipo());
@@ -139,6 +142,7 @@ public class ReversoRepositorio {
                         DSL.field("cotizacion_id", UUID.class))
                 .from(DSL.table(DSL.name("nucleo_financiero", tabla)))
                 .where(DSL.field("id", UUID.class).eq(original.origenId()))
+                .and(recarga ? DSL.field("transaccion_id", UUID.class).eq(original.id()) : DSL.noCondition())
                 .fetchOne();
         if (fila == null) {
             return Optional.empty();
