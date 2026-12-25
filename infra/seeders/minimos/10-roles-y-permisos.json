@@ -4584,6 +4584,56 @@
             "$ref": "permiso",
             "codigo": "INCIDENTE_TITULARES_NOTIFICAR"
           }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "COMPLIANCE_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "CRIBADO_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "COMPLIANCE_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "CRIBADO_RESOLVER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "COMPLIANCE_MANAGER"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "REQUERIMIENTO_AUTORIDAD_VER"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "COMPLIANCE_ANALYST"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "DILIGENCIA_ELEVAR"
+          }
+        },
+        {
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "COMPLIANCE_ANALYST"
+          },
+          "permiso_id": {
+            "$ref": "permiso",
+            "codigo": "DILIGENCIA_CONFIRMAR"
+          }
         }
       ]
     },

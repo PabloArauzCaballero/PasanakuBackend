@@ -50,6 +50,7 @@ heredan. `SegregacionDeFuncionesTest` los nombra uno por uno.
 | Rol | Permiso que no hereda | Motivo |
 |---|---|---|
 | `SUPER_ADMIN` | `ORGANIZADOR_SANCION_APLICAR`, `ORGANIZADOR_APELACION_RESOLVER`, `AUTOMATIZACION_REGLA_DEFINIR`, `AUTOMATIZACION_REGLA_ACTIVAR` | Hoy no entra a esas rutas. Falta decidir qué permisos conservan los superadministradores |
+| `COMPLIANCE_MANAGER` | `REQUERIMIENTO_AUTORIDAD_GESTIONAR` | Quien registra un requerimiento también puede responderlo: no se suma a nadie más hasta separarlo |
 
 ## Motivo
 
