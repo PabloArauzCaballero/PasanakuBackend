@@ -1,0 +1,165 @@
+CAMBIA | anunciante | CHECK | ck_anunciante_tipo_exclusivo | 40_reglas | ( (tipo = 'ORGANIZADOR' AND usuario_creador_id IS NOT NULL AND socio_comercial_id IS NULL) OR (tipo = 'SOCIO_COMERCIAL' AND socio_comercial_id IS NOT NULL AND usuario_creador_id IS NULL))
+CAMBIA | aportes.excepcion_conciliacion | CHECK | ck_excepcion_conciliacion_tipo | en la tabla | (tipo IN ('FUERA_DE_PLAZO', 'MONEDA_DISTINTA', 'MONTO_DISTINTO', 'OBLIGACION_SIN_PAGO', 'PAGO_DUPLICADO', 'PAGO_SIN_OBLIGACION', 'REFERENCIA_AUSENTE', 'SIN_CONFIRMACION_PROVEEDOR', 'SIN_MOVIMIENTO_BANCARIO'))
+CAMBIA | aportes.obligacion_aporte | CHECK | ck_obligacion_aporte_estado | en la tabla | (estado IN ('ANULADO', 'CONDONADO', 'CUBIERTO_POR_GARANTIA', 'EN_MORA', 'EXONERADO', 'PAGADO', 'PAGADO_PARCIAL', 'PENDIENTE', 'PROGRAMADO', 'REPROGRAMADO', 'VENCIDO'))
+CAMBIA | aportes.politica_mora | CHECK | ck_politica_mora_tipo_recargo | en la tabla | (tipo_recargo IN ('FIJO', 'PORCENTUAL'))
+CAMBIA | comun.registro_acceso_datos | CHECK | ck_registro_acceso_datos_tipo_dato | 10_tablas | (tipo_dato IN ('CORREO', 'CUENTA_BANCARIA', 'DOCUMENTO_IDENTIDAD', 'FICHA_PARTICIPANTE', 'HISTORIAL_PAGOS', 'TELEFONO'))
+CAMBIA | cuenta_billetera | CHECK | ck_cuenta_titularidad | 40_reglas | ( (tipo = 'USUARIO' AND usuario_id IS NOT NULL AND grupo_id IS NULL) OR (tipo IN ('GRUPO','FONDO_GRUPO') AND grupo_id IS NOT NULL AND usuario_id IS NULL) OR (tipo NOT IN ('USUARIO','GRUPO','FONDO_GRUPO') AND usuario_id IS NULL AND
+CAMBIA | cumplimiento.alerta_cumplimiento | FOREIGN KEY | fk_alerta_cumplimiento_regla_id | 20_claves | (regla_id) REFERENCES cumplimiento.regla_cumplimiento (id) ON DELETE RESTRICT ON UPDATE CASCADE
+CAMBIA | cumplimiento.alerta_cumplimiento | FOREIGN KEY | fk_alerta_cumplimiento_reporte_sospechoso_id | 20_claves | (reporte_sospechoso_id) REFERENCES cumplimiento.reporte_operacion_sospechosa (id) ON DELETE SET NULL ON UPDATE CASCADE
+CAMBIA | cumplimiento.caso_investigacion_lft | FOREIGN KEY | fk_caso_investigacion_lft_reporte_operacion_sospechosa_id | 20_claves | (reporte_operacion_sospechosa_id) REFERENCES cumplimiento.reporte_operacion_sospechosa (id) ON DELETE SET NULL ON UPDATE CASCADE
+CAMBIA | cumplimiento.coincidencia_lista | FOREIGN KEY | fk_coincidencia_lista_lista_id | 20_claves | (lista_id) REFERENCES cumplimiento.lista_restrictiva_externa (id) ON DELETE RESTRICT ON UPDATE CASCADE
+CAMBIA | cumplimiento.debida_diligencia | CHECK | ck_debida_diligencia_estado | 10_tablas | (estado IN ('COMPLETA', 'EN_PROCESO', 'OBSERVADA', 'PENDIENTE', 'PENDIENTE_2DA', 'RECHAZADA', 'VENCIDA'))
+CAMBIA | entregas.cuenta_bancaria_beneficiario | CHECK | ck_cuenta_bancaria_beneficiario_estado_verificacion | 10_tablas | (estado_verificacion IN ('EN_REVISION', 'PENDIENTE', 'RECHAZADA', 'VERIFICADA'))
+CAMBIA | entregas.entrega_fondo | CHECK | ck_entrega_fondo_metodo_desembolso | en la tabla | (metodo_desembolso IN ('ACH_INTERBANCARIA', 'BILLETERA_MOVIL', 'COMPENSACION_INTERNA', 'QR_ENVIO', 'TRANSFERENCIA_BANCARIA'))
+CAMBIA | entregas.incidencia_entrega | CHECK | ck_incidencia_entrega_tipo | 10_tablas | (tipo IN ('BENEFICIARIO_NO_RECIBIO', 'CUENTA_DESTINO_NO_VERIFICADA', 'DATOS_BANCARIOS_ERRONEOS', 'DESEMBOLSO_RECHAZADO', 'ENTREGA_DUPLICADA', 'FONDO_INCOMPLETO', 'MONTO_NO_COINCIDE', 'RECLAMO_DE_TERCERO', 'SOSPECHA_FRAUDE'))
+CAMBIA | entregas.incidencia_entrega | FOREIGN KEY | fk_incidencia_entrega_reportada_por | 20_claves | (reportada_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE
+CAMBIA | entregas.orden_desembolso | CHECK | ck_orden_desembolso_estado | 10_tablas | (estado IN ('ACREDITADA', 'ANULACION_PENDIENTE', 'CANCELADA', 'CREADA', 'DEVUELTA_POR_BANCO', 'ENVIADA_A_PROVEEDOR', 'EN_PROCESO', 'RECHAZADA', 'RETENIDA'))
+CAMBIA | garantia.cobertura_incumplimiento | CHECK | ck_cobertura_incumplimiento_estado | en la tabla | (estado IN ('APLICADA', 'APROBADA', 'EN_RECUPERACION', 'INCOBRABLE', 'RECHAZADA', 'RECUPERADA_PARCIAL', 'RECUPERADA_TOTAL', 'REVERSADA'))
+CAMBIA | garantia.movimiento_fondo | CHECK | ck_movimiento_fondo_tipo | 10_tablas | (tipo IN ('AJUSTE_CONTABLE', 'APORTE_PERIODICO', 'CASTIGO_INCOBRABLE', 'COBERTURA_APLICADA', 'CONSTITUCION', 'DEVOLUCION_A_PARTICIPANTES', 'EJECUCION_AVAL', 'RECARGO_MORA', 'RECUPERACION_ACREDITADA', 'RENDIMIENTO'))
+CAMBIA | grupos.acuerdo | CHECK | ck_acuerdo_tipo | en la tabla | (tipo IN ('ADMISION_REEMPLAZO', 'DISOLUCION_ANTICIPADA'))
+CAMBIA | grupos.turno | CHECK | ck_turno_estado | en la tabla | (estado IN ('ANULADO', 'COBRADO', 'CONFIRMADO', 'DIFERIDO', 'EN_CURSO', 'PROGRAMADO'))
+CAMBIA | identidad.bloqueo_cuenta | CHECK | ck_bloqueo_cuenta_motivo | 10_tablas | (motivo IN ('CUENTA_COMPROMETIDA', 'FRAUDE', 'INTENTOS_FALLIDOS', 'ORDEN_ADMIN', 'SOLICITUD_USUARIO'))
+CAMBIA | identidad.factor_mfa | CHECK | ck_factor_mfa_tipo | 10_tablas | (tipo IN ('CORREO', 'RESPALDO', 'SMS', 'TOTP', 'WHATSAPP'))
+CAMBIA | identidad.usuario | CHECK | ck_usuario_estado | 10_tablas | (estado IN ('ACTIVO', 'BAJA_LABORAL', 'BAJA_VOLUNTARIA', 'BLOQUEADO_SEGURIDAD', 'ELIMINADO', 'INCOMPLETO_KYC', 'PENDIENTE_VERIFICACION', 'PRE_REGISTRO', 'SUSPENDIDO'))
+CAMBIA | kyc.verificacion_kyc | FOREIGN KEY | fk_verificacion_kyc_documento_id | 20_claves | (documento_id) REFERENCES kyc.documento_identidad (id) ON DELETE SET NULL ON UPDATE CASCADE
+CAMBIA | nucleo_financiero.cuenta_billetera | CHECK | ck_cuenta_billetera_tipo | 10_tablas | (tipo IN ('CUSTODIA_INVERSION', 'FONDO_GARANTIA', 'FONDO_GRUPO', 'GRUPO', 'LIQUIDACION_PROVEEDOR', 'OBLIGACION_ALIADOS', 'PLATAFORMA_IMPUESTOS_POR_PAGAR', 'PLATAFORMA_INGRESOS', 'PUENTE_CUSTODIA', 'SOCIO_COMERCIAL', 'SUSPENSO_NO_I
+CAMBIA | nucleo_financiero.evidencia_mfa_consumida | CHECK | ck_evidencia_mfa_consumida_proposito | 10_tablas | (proposito IN ('ADMIN', 'CAMBIO_CUENTA', 'COMPRA', 'PAGO_QR', 'RETIRO', 'TRANSFERENCIA'))
+CAMBIA | nucleo_financiero.instrumento_fondeo | FOREIGN KEY | fk_instrumento_fondeo_usuario_id | 20_claves | (usuario_id) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE
+CAMBIA | nucleo_financiero.instrumento_fondeo | INDICE UNICO | uq_instrumento_fondeo_usuario_id_hash_identificador | 30_indices | (usuario_id, hash_identificador) NULLS NOT DISTINCT
+CAMBIA | nucleo_financiero.orden_retiro | CHECK | ck_orden_retiro_estado | en la tabla | (estado IN ('AUTORIZADA', 'BORRADOR', 'EN_PROCESO', 'PAGADA', 'PENDIENTE', 'RECHAZADA', 'REVERSADA'))
+CAMBIA | nucleo_financiero.retencion_saldo | CHECK | ck_retencion_saldo_motivo | 10_tablas | (motivo IN ('ANTIFRAUDE', 'APORTE_PROGRAMADO', 'COMISION_PENDIENTE', 'COMPRA_A_ALIADO', 'COMPRA_EN_MERCADO', 'DISPUTA', 'ENTREGA_EN_CURSO', 'INVERSION_VOLUNTARIA', 'ORDEN_AUTORIDAD'))
+CAMBIA | nucleo_financiero.transaccion_billetera | CHECK | ck_transaccion_billetera_origen_tipo | 10_tablas | (origen_tipo IN ('AJUSTE', 'COBERTURA_INCUMPLIMIENTO', 'COMPRA_A_ALIADO', 'DEVENGO_COMISION', 'ENTREGA_FONDO', 'OBLIGACION_APORTE', 'OFERTA_MERCADO', 'ORDEN_INVERSION', 'ORDEN_RECARGA', 'ORDEN_RETIRO', 'RESCATE_INVERSION', 'TRANSF
+CAMBIA | nucleo_financiero.transaccion_billetera | CHECK | ck_transaccion_billetera_tipo | 10_tablas | (tipo IN ('AJUSTE_OPERATIVO', 'APORTE_A_GRUPO', 'COBERTURA_GARANTIA', 'COBRO_COMISION', 'COBRO_IMPUESTO', 'COMPRA_A_ALIADO', 'COMPRA_EN_MERCADO', 'DEVOLUCION', 'ENTREGA_DE_FONDO', 'INVERSION', 'RECARGA', 'RECARGO_MORA', 'REPOSICIO
+CAMBIA | regla_automatizacion | CHECK | ck_regla_confirmacion_humana | 40_reglas | ( accion <> 'ESCALAR_COBRANZA' OR requiere_confirmacion_humana), ADD CONSTRAINT ck_regla_prioridad CHECK (prioridad BETWEEN 1 AND 99)
+CAMBIA | retencion_saldo | CHECK | ck_retencion_expira | 40_reglas | ( motivo = 'ORDEN_AUTORIDAD' OR expira_en IS NOT NULL OR COALESCE(referencia_tipo = 'ORDEN_RETIRO', FALSE) )
+CAMBIA | tarifas.devengo_comision | CHECK | ck_devengo_comision_estado | en la tabla | (estado IN ('COBRADO', 'COBRADO_PARCIAL', 'DEVENGADO', 'DEVUELTO', 'INCOBRABLE', 'REVERSADO'))
+CAMBIA | tarifas.devolucion_comision | FOREIGN KEY | fk_devolucion_comision_autorizada_por | 20_claves | (autorizada_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE
+NUEVA | abono_recuperacion | CHECK | ck_abono_recuperacion_clave | 40_reglas | (clave_idempotencia IS NOT NULL) NOT VALID
+NUEVA | abono_recuperacion | INDICE UNICO | uq_abono_recuperacion_clave | 40_reglas | (deuda_id, clave_idempotencia) WHERE clave_idempotencia IS NOT NULL
+NUEVA | aportes.disputa_pago | CHECK | ck_disputa_pago_monto_disputado | 10_tablas | (monto_disputado >= 0)
+NUEVA | aportes.obligacion_aporte | CHECK | ck_obligacion_aporte_monto_condonado | 10_tablas | (monto_condonado >= 0)
+NUEVA | aportes.obligacion_aporte | CHECK | ck_obligacion_aporte_monto_cubierto_garantia | 10_tablas | (monto_cubierto_garantia >= 0)
+NUEVA | aportes.obligacion_aporte | CHECK | ck_obligacion_aporte_monto_pagado | 10_tablas | (monto_pagado >= 0)
+NUEVA | aportes.obligacion_aporte | CHECK | ck_obligacion_aporte_monto_recargo | 10_tablas | (monto_recargo >= 0)
+NUEVA | aportes.orden_cobro | CHECK | ck_orden_cobro_comision_aparte | 40_reglas | (monto_comision = 0 OR (monto_comision < monto_exacto AND cotizacion_comision_id IS NOT NULL))
+NUEVA | aportes.orden_cobro | CHECK | ck_orden_cobro_monto_comision | 15_infra | (monto_comision >= 0)
+NUEVA | aportes.orden_cobro | CHECK | ck_orden_cobro_monto_exacto | 10_tablas | (monto_exacto >= 0)
+NUEVA | aportes.pago | CHECK | ck_pago_monto_comision_proveedor | 10_tablas | (monto_comision_proveedor >= 0)
+NUEVA | aportes.pago | CHECK | ck_pago_monto_neto_acreditado | 10_tablas | (monto_neto_acreditado >= 0)
+NUEVA | aportes.reembolso | CHECK | ck_reembolso_monto | 10_tablas | (monto > 0)
+NUEVA | asiento_contable | INDICE UNICO | uq_asiento_contable_reversa_unica | 40_reglas | (asiento_reversa_id) WHERE asiento_reversa_id IS NOT NULL
+NUEVA | auditoria.respuesta_idempotente | CHECK | ck_auditoria_respidem_expira | en la tabla | (expira_en > registrada_en)
+NUEVA | auditoria.respuesta_idempotente | CHECK | ck_auditoria_respidem_hash | en la tabla | (length(hash_solicitud) = 64)
+NUEVA | auditoria.respuesta_idempotente | CHECK | ck_auditoria_respidem_http | en la tabla | (codigo_http BETWEEN 100 AND 599)
+NUEVA | auditoria.respuesta_idempotente | INDICE UNICO | uq_auditoria_respidem_identidad | 15_infra | (usuario_id, clave_idempotencia, operacion)
+NUEVA | beneficiario_final | CHECK | ck_beneficiario_final_sustitucion | 40_reglas | (sustituido_en IS NULL OR sustituido_en >= registrado_en)
+NUEVA | bloqueo_saldo | CHECK | ck_bloqueo_saldo_cuatro_ojos | 40_reglas | (levantada_por IS NULL OR registrado_por IS NULL OR levantada_por <> registrado_por)
+NUEVA | cargo_comision | INDICE UNICO | uq_cargo_comision_cobrado | 40_reglas | (devengo_id) WHERE estado = 'COBRADO'
+NUEVA | catalogo.limite_operativo_billetera | CHECK | ck_limite_operativo_billetera_moneda | 40_reglas | (moneda IN ('BOB', 'USD'))
+NUEVA | catalogo.tarifario | CHECK | ck_tarifario_moneda_base | 40_reglas | (moneda_base IN ('BOB', 'USD'))
+NUEVA | cierre_diario | CHECK | ck_cierre_diario_moneda | 40_reglas | (moneda IS NULL OR moneda IN ('BOB', 'USD'))
+NUEVA | clic_anuncio | INDICE UNICO | uq_clic_clave | 40_reglas | (clave_idempotencia) WHERE clave_idempotencia IS NOT NULL
+NUEVA | conciliacion | CHECK | ck_conciliacion_moneda | 40_reglas | (moneda IS NULL OR moneda IN ('BOB', 'USD'))
+NUEVA | cotizacion_comision | INDICE UNICO | uq_cotizacion_idem_por_cuenta | 40_reglas | (cotizada_por, referencia_id, clave_idempotencia) NULLS NOT DISTINCT
+NUEVA | cuenta_bancaria_beneficiario | CHECK | ck_cuenta_benef_verificada_ref | 40_reglas | ( estado_verificacion <> 'VERIFICADA' OR verificacion_ref IS NOT NULL)
+NUEVA | cuenta_billetera | INDICE UNICO | uq_cuenta_custodia_inversion_moneda | 40_reglas | (moneda) WHERE tipo = 'CUSTODIA_INVERSION' AND estado <> 'CERRADA'
+NUEVA | cuenta_billetera | INDICE UNICO | uq_cuenta_fondo_grupo_moneda | 40_reglas | (grupo_id, moneda) WHERE tipo = 'FONDO_GRUPO' AND estado <> 'CERRADA'
+NUEVA | cuenta_billetera | INDICE UNICO | uq_cuenta_obligacion_aliados_moneda | 40_reglas | (moneda) WHERE tipo = 'OBLIGACION_ALIADOS' AND estado <> 'CERRADA'
+NUEVA | cumplimiento.reclamo_cliente | INDICE UNICO | uq_reclamo_cliente_clave_idempotencia | 30_indices | (clave_idempotencia)
+NUEVA | debida_diligencia | CHECK | ck_ddd_cuatro_ojos | 40_reglas | ( segunda_revision_por IS NULL OR segunda_revision_por <> aprobada_por ), ADD CONSTRAINT ck_ddd_pendiente_2da CHECK ( estado <> 'PENDIENTE_2DA' OR (aprobada_por IS NOT NULL AND segunda_revision_por IS NULL AND completada_en IS NUL
+NUEVA | deduccion_entrega | CHECK | ck_deduccion_entrega_clave | 40_reglas | (clave_idempotencia IS NOT NULL) NOT VALID
+NUEVA | deduccion_entrega | INDICE UNICO | uq_deduccion_entrega_clave | 40_reglas | (entrega_id, clave_idempotencia) WHERE clave_idempotencia IS NOT NULL
+NUEVA | devolucion_comision | CHECK | ck_devolucion_comision_autorizante | 40_reglas | ( estado NOT IN ('AUTORIZADA','EJECUTADA') OR autorizada_por IS NOT NULL )
+NUEVA | devolucion_comision | CHECK | ck_devolucion_comision_clave | 40_reglas | (clave_idempotencia IS NOT NULL) NOT VALID
+NUEVA | devolucion_comision | CHECK | ck_devolucion_comision_cuatro_ojos | 40_reglas | ( solicitada_por IS NULL OR autorizada_por IS NULL OR autorizada_por <> solicitada_por )
+NUEVA | devolucion_comision | INDICE UNICO | uq_devolucion_comision_clave | 40_reglas | (devengo_id, clave_idempotencia) WHERE clave_idempotencia IS NOT NULL
+NUEVA | disputa_pago | CHECK | ck_disputa_pago_moneda | 40_reglas | (moneda IS NULL OR moneda IN ('BOB', 'USD'))
+NUEVA | entorno_prueba_regulado | CHECK | ck_entorno_prueba_regulado_moneda | 40_reglas | (moneda IS NULL OR moneda IN ('BOB', 'USD'))
+NUEVA | entregas.incidencia_entrega | CHECK | ck_incidencia_entrega_origen | 15_infra | (origen IN ('PERSONA', 'SISTEMA'))
+NUEVA | entregas.respuesta_idempotente | CHECK | ck_entregas_respidem_expira | en la tabla | (expira_en > registrada_en)
+NUEVA | entregas.respuesta_idempotente | CHECK | ck_entregas_respidem_hash | en la tabla | (length(hash_solicitud) = 64)
+NUEVA | entregas.respuesta_idempotente | CHECK | ck_entregas_respidem_http | en la tabla | (codigo_http BETWEEN 100 AND 599)
+NUEVA | entregas.respuesta_idempotente | INDICE UNICO | uq_entregas_respidem_identidad | 15_infra | (usuario_id, clave_idempotencia, operacion)
+NUEVA | erp.respuesta_idempotente | CHECK | ck_erp_respidem_expira | en la tabla | (expira_en > registrada_en)
+NUEVA | erp.respuesta_idempotente | CHECK | ck_erp_respidem_hash | en la tabla | (length(hash_solicitud) = 64)
+NUEVA | erp.respuesta_idempotente | CHECK | ck_erp_respidem_http | en la tabla | (codigo_http BETWEEN 100 AND 599)
+NUEVA | erp.respuesta_idempotente | INDICE UNICO | uq_erp_respidem_identidad | 15_infra | (usuario_id, clave_idempotencia, operacion)
+NUEVA | excepcion_conciliacion | CHECK | ck_excepcion_conciliacion_moneda | 40_reglas | (moneda IS NULL OR moneda IN ('BOB', 'USD'))
+NUEVA | extracto_bancario | CHECK | ck_extracto_bancario_moneda | 40_reglas | (moneda IS NULL OR moneda IN ('BOB', 'USD'))
+NUEVA | garantia.deuda_participante | CHECK | ck_deuda_participante_moneda | 40_reglas | (moneda IN ('BOB', 'USD'))
+NUEVA | garantia.respuesta_idempotente | CHECK | ck_garantia_respidem_expira | en la tabla | (expira_en > registrada_en)
+NUEVA | garantia.respuesta_idempotente | CHECK | ck_garantia_respidem_hash | en la tabla | (length(hash_solicitud) = 64)
+NUEVA | garantia.respuesta_idempotente | CHECK | ck_garantia_respidem_http | en la tabla | (codigo_http BETWEEN 100 AND 599)
+NUEVA | garantia.respuesta_idempotente | INDICE UNICO | uq_garantia_respidem_identidad | 15_infra | (usuario_id, clave_idempotencia, operacion)
+NUEVA | grupos.invitacion | INDICE UNICO | uq_invitacion_token_id | 30_indices | (token_id)
+NUEVA | grupos.periodo | CHECK | ck_periodo_moneda | 40_reglas | (moneda IS NULL OR moneda IN ('BOB', 'USD'))
+NUEVA | grupos.periodo | CHECK | ck_periodo_monto_objetivo | 10_tablas | (monto_objetivo >= 0)
+NUEVA | grupos.postulacion_emparejamiento | CHECK | ck_postulacion_emparejamiento_monto_deseado | 10_tablas | (monto_deseado >= 0)
+NUEVA | grupos.postulacion_emparejamiento | CHECK | ck_postulacion_emparejamiento_rango_monto_max | 10_tablas | (rango_monto_max >= 0)
+NUEVA | grupos.postulacion_emparejamiento | CHECK | ck_postulacion_emparejamiento_rango_monto_min | 10_tablas | (rango_monto_min >= 0)
+NUEVA | grupos.propuesta_grupo | CHECK | ck_propuesta_grupo_monto_aporte | 10_tablas | (monto_aporte >= 0)
+NUEVA | grupos.solicitud_ingreso | FOREIGN KEY | fk_solicitud_ingreso_enlace_grupo_id | 20_claves | (enlace_grupo_id) REFERENCES grupos.enlace_grupo (id) ON DELETE SET NULL ON UPDATE CASCADE
+NUEVA | grupos.solicitud_retiro | CHECK | ck_solicitud_retiro_moneda | 40_reglas | (moneda IS NULL OR moneda IN ('BOB', 'USD'))
+NUEVA | grupos.traspaso_cupo | CHECK | ck_traspaso_cupo_deuda_transferida | 10_tablas | (deuda_transferida >= 0)
+NUEVA | grupos.traspaso_cupo | CHECK | ck_traspaso_cupo_moneda | 40_reglas | (moneda IS NULL OR moneda IN ('BOB', 'USD'))
+NUEVA | grupos.turno | CHECK | ck_turno_moneda | 40_reglas | (moneda IS NULL OR moneda IN ('BOB', 'USD'))
+NUEVA | grupos.turno | CHECK | ck_turno_monto_estimado_cobro | 10_tablas | (monto_estimado_cobro >= 0)
+NUEVA | identidad.permiso | CHECK | ck_permiso_nivel_riesgo | en la tabla | (nivel_riesgo IN ('BAJO', 'MEDIO', 'ALTO', 'CRITICO'))
+NUEVA | identidad.rol | FOREIGN KEY | fk_rol_creado_por | 20_claves | (creado_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE
+NUEVA | impresion_anuncio | INDICE UNICO | uq_impresion_clave | 40_reglas | (clave_idempotencia) WHERE clave_idempotencia IS NOT NULL
+NUEVA | incidencia_entrega | CHECK | ck_incidencia_entrega_autor | 40_reglas | ( (COALESCE(origen, 'PERSONA') = 'SISTEMA' AND reportada_por IS NULL) OR (COALESCE(origen, 'PERSONA') = 'PERSONA' AND reportada_por IS NOT NULL))
+NUEVA | liquidacion_ingresos | CHECK | ck_liquidacion_ingresos_moneda | 40_reglas | (moneda IS NULL OR moneda IN ('BOB', 'USD'))
+NUEVA | movimiento_contable | CHECK | ck_movimiento_contable_un_lado | 40_reglas | ( debe >= 0 AND haber >= 0 AND (debe = 0) <> (haber = 0))
+NUEVA | movimiento_fondo | CHECK | ck_movimiento_fondo_clave | 40_reglas | (clave_idempotencia IS NOT NULL) NOT VALID
+NUEVA | movimiento_fondo | INDICE UNICO | uq_movimiento_fondo_clave | 40_reglas | (fondo_id, clave_idempotencia) WHERE clave_idempotencia IS NOT NULL
+NUEVA | notificaciones.canal_vinculado | CHECK | ck_canal_vinculado_plataforma | en la tabla | (plataforma IN ('ANDROID', 'IOS'))
+NUEVA | notificaciones.respuesta_idempotente | CHECK | ck_notificaciones_respidem_expira | en la tabla | (expira_en > registrada_en)
+NUEVA | notificaciones.respuesta_idempotente | CHECK | ck_notificaciones_respidem_hash | en la tabla | (length(hash_solicitud) = 64)
+NUEVA | notificaciones.respuesta_idempotente | CHECK | ck_notificaciones_respidem_http | en la tabla | (codigo_http BETWEEN 100 AND 599)
+NUEVA | notificaciones.respuesta_idempotente | INDICE UNICO | uq_notificaciones_respidem_identidad | 15_infra | (usuario_id, clave_idempotencia, operacion)
+NUEVA | notificaciones.version_plantilla | CHECK | ck_version_plantilla_estado_revision | 15_infra | (estado_revision IN ('APROBADA', 'PENDIENTE', 'RECHAZADA'))
+NUEVA | notificaciones.version_plantilla | INDICE UNICO | uq_version_plantilla_clave_idempotencia | 30_indices | (clave_idempotencia)
+NUEVA | nucleo_financiero.bloqueo_saldo | FOREIGN KEY | fk_bloqueo_saldo_registrado_por | 20_claves | (registrado_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE
+NUEVA | nucleo_financiero.cuenta_billetera | CHECK | ck_cuenta_billetera_socio_coherente | 40_reglas | ( (tipo = 'SOCIO_COMERCIAL') = (socio_comercial_id IS NOT NULL))
+NUEVA | nucleo_financiero.cuenta_billetera | INDICE UNICO | uq_cuenta_billetera_socio_moneda | 40_reglas | (socio_comercial_id, moneda) WHERE tipo = 'SOCIO_COMERCIAL' AND estado <> 'CERRADA'
+NUEVA | nucleo_financiero.instrumento_fondeo | CHECK | ck_instrumento_fondeo_un_titular | 40_reglas | (num_nonnulls(usuario_id, socio_comercial_id) = 1)
+NUEVA | nucleo_financiero.orden_recarga | CHECK | ck_orden_recarga_qr_origen | en la tabla | (qr_origen IN ('BANCO', 'PRUEBA'))
+NUEVA | nucleo_financiero.transaccion_billetera | CHECK | ck_transaccion_billetera_moneda | 40_reglas | (moneda IN ('BOB', 'USD'))
+NUEVA | orden_desembolso | CHECK | ck_orden_desembolso_anulada | 40_reglas | ( (estado IN ('CANCELADA', 'ANULACION_PENDIENTE') AND anulada_por IS NOT NULL AND anulada_en IS NOT NULL AND motivo_anulacion IS NOT NULL) OR (estado NOT IN ('CANCELADA', 'ANULACION_PENDIENTE') AND anulada_por IS NULL AND anulada_
+NUEVA | orden_desembolso | INDICE UNICO | uq_orden_desembolso_viva_por_entrega | 40_reglas | (entrega_id) WHERE (estado NOT IN ('RECHAZADA', 'FALLIDA', 'REVERSADA', 'CANCELADA'))
+NUEVA | organizador.organizador | CHECK | ck_organizador_moneda | 40_reglas | (moneda IS NULL OR moneda IN ('BOB', 'USD'))
+NUEVA | pago_a_proveedor | INDICE UNICO | uq_pago_a_proveedor_clave | 40_reglas | (factura_proveedor_id, clave_idempotencia)
+NUEVA | politica_mora | CHECK | ck_politica_mora_tasa_legal | 40_reglas | ( tipo_recargo <> 'PORCENTUAL' OR valor_recargo <= 3 )
+NUEVA | proveedor_pago | INDICE UNICO | uq_proveedor_pago_clave | 40_reglas | (clave_idempotencia) WHERE clave_idempotencia IS NOT NULL
+NUEVA | publicidad.respuesta_idempotente | CHECK | ck_publicidad_respidem_expira | en la tabla | (expira_en > registrada_en)
+NUEVA | publicidad.respuesta_idempotente | CHECK | ck_publicidad_respidem_hash | en la tabla | (length(hash_solicitud) = 64)
+NUEVA | publicidad.respuesta_idempotente | CHECK | ck_publicidad_respidem_http | en la tabla | (codigo_http BETWEEN 100 AND 599)
+NUEVA | publicidad.respuesta_idempotente | INDICE UNICO | uq_publicidad_respidem_identidad | 15_infra | (usuario_id, clave_idempotencia, operacion)
+NUEVA | publicidad.socio_comercial | FOREIGN KEY | fk_socio_comercial_representante_legal_id | 20_claves | (representante_legal_id) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE
+NUEVA | publicidad.socio_comercial | INDICE UNICO | uq_socio_comercial_matricula_seprec | 30_indices | (matricula_seprec)
+NUEVA | puntaje_reputacion | INDICE UNICO | uq_puntaje_reputacion_vigente | 40_reglas | (usuario_id) WHERE vigente_hasta IS NULL
+NUEVA | reclamo_cliente | CHECK | ck_reclamo_cliente_moneda | 40_reglas | (moneda IS NULL OR moneda IN ('BOB', 'USD'))
+NUEVA | reembolso | CHECK | ck_reembolso_moneda | 40_reglas | (moneda IS NULL OR moneda IN ('BOB', 'USD'))
+NUEVA | reembolso | INDICE UNICO | uq_reembolso_clave | 40_reglas | (pago_id, clave_idempotencia) WHERE clave_idempotencia IS NOT NULL
+NUEVA | reporte_regulatorio | CHECK | ck_reporte_regulatorio_moneda | 40_reglas | (moneda IS NULL OR moneda IN ('BOB', 'USD'))
+NUEVA | retencion_saldo | CHECK | ck_retencion_referencia_motivo | 40_reglas | ( motivo NOT IN ('INVERSION_VOLUNTARIA', 'COMPRA_EN_MERCADO', 'COMPRA_A_ALIADO') OR (referencia_tipo IS NOT NULL AND referencia_id IS NOT NULL) )
+NUEVA | tarifario | INDICE UNICO | uq_tarifario_clave | 40_reglas | (clave_idempotencia) WHERE clave_idempotencia IS NOT NULL
+NUEVA | tarifas.devolucion_comision | FOREIGN KEY | fk_devolucion_comision_solicitada_por | 20_claves | (solicitada_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE
+NUEVA | tarifas.liquidacion_ingresos | INDICE UNICO | uq_liquidacion_ingresos_moneda_periodo | 30_indices | (moneda, periodo) NULLS NOT DISTINCT
+NUEVA | tarifas.respuesta_idempotente | CHECK | ck_tarifas_respidem_expira | en la tabla | (expira_en > registrada_en)
+NUEVA | tarifas.respuesta_idempotente | CHECK | ck_tarifas_respidem_hash | en la tabla | (length(hash_solicitud) = 64)
+NUEVA | tarifas.respuesta_idempotente | CHECK | ck_tarifas_respidem_http | en la tabla | (codigo_http BETWEEN 100 AND 599)
+NUEVA | tarifas.respuesta_idempotente | INDICE UNICO | uq_tarifas_respidem_identidad | 15_infra | (usuario_id, clave_idempotencia, operacion)
+NUEVA | tipo_cambio | CHECK | ck_tipo_cambio_url_del_bcb | 40_reglas | (fuente <> 'BCB' OR (fuente_url IS NOT NULL AND length(btrim(fuente_url)) > 0))
+NUEVA | transaccion_billetera | INDICE UNICO | uq_transaccion_billetera_asiento | 40_reglas | (asiento_contable_id) WHERE asiento_contable_id IS NOT NULL
+NUEVA | transaccion_billetera | INDICE UNICO | uq_tx_cobertura_origen | 40_reglas | (origen_id) WHERE tipo = 'COBERTURA_GARANTIA'
+NUEVA | transaccion_billetera | INDICE UNICO | uq_tx_compra_aliado_origen | 40_reglas | (origen_id) WHERE tipo = 'COMPRA_A_ALIADO'
+NUEVA | transaccion_billetera | INDICE UNICO | uq_tx_compra_mercado_origen | 40_reglas | (origen_id) WHERE tipo = 'COMPRA_EN_MERCADO'
+NUEVA | transaccion_billetera | INDICE UNICO | uq_tx_entrega_origen | 40_reglas | (origen_id) WHERE tipo = 'ENTREGA_DE_FONDO'
+NUEVA | transaccion_billetera | INDICE UNICO | uq_tx_inversion_origen | 40_reglas | (origen_id) WHERE tipo = 'INVERSION'
+NUEVA | transaccion_billetera | INDICE UNICO | uq_tx_rescate_origen | 40_reglas | (origen_id) WHERE tipo = 'RESCATE_INVERSION'
+NUEVA | transparencia.respuesta_idempotente | CHECK | ck_transparencia_respidem_expira | en la tabla | (expira_en > registrada_en)
+NUEVA | transparencia.respuesta_idempotente | CHECK | ck_transparencia_respidem_hash | en la tabla | (length(hash_solicitud) = 64)
+NUEVA | transparencia.respuesta_idempotente | CHECK | ck_transparencia_respidem_http | en la tabla | (codigo_http BETWEEN 100 AND 599)
+NUEVA | transparencia.respuesta_idempotente | INDICE UNICO | uq_transparencia_respidem_identidad | 15_infra | (usuario_id, clave_idempotencia, operacion)
+164 en total

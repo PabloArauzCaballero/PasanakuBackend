@@ -1,6 +1,6 @@
 # Reporte — Preparar los pases a `test` y a `main` (D1)
 
-> **AVANCE: 45 / 52 — 86,5 %.** Hoy no se puede fusionar: 79 de las 90 condiciones siguen abiertas.
+> **AVANCE: 45 / 54 — 83,3 %.** Hoy no se puede fusionar: 80 de las 91 condiciones siguen abiertas.
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Ramas: `claude/d1-pases-20261225` (esto), `-h2` (#1010), `-h3` (#1014), `-h4` (#1018), `-h5` (#1021), `-h7` (#1024), `-h8` (#1027), `-h9` (#1028), `-h10` (#1030), `-h11` (#1038), `-h12` (#1039), `-h16` (#1054), `-h13` (#1049), `-h14` (#1050), `-h15` (#1051)
 - Peldaño: `VERIFIED` en Docker para `test` 5b391ffd8 → `dev` d3d7f9ca5. **Nada se comprobó en un servidor.** Se repite con el `dev` final.
@@ -46,6 +46,12 @@
 en 4 tablas (permisos, roles y un proveedor de mensajes). Los PR que faltan van a cambiar más: por eso se repite.
 
 ## A medias
+### H3.S2.M34 — Una base de `main` se actualiza a `dev` (condición 89)
+- Qué anda: el arreglo está escrito: las restricciones nuevas se agregan después de las correcciones de datos.
+- Qué no anda: con el guion actual, una cuenta verificada sin referencia corta la actualización (lo reprodujo T1).
+- Qué falta exactamente: correr `ensayo/base-de-main.sh` con el guion actual, que tiene que fallar, y con el arreglo; abrir el PR; revisión de R4.
+- Dónde quedó: rama local `-h17`, sin subir.
+
 ### H3.S2.M33 — #1038 deja rojas tres pruebas de arranque de `nucleo-financiero`
 - Qué anda: las tres pasan con una cuenta sintética, y una nueva comprueba que sin cuenta no arranca.
 - Qué no anda: #1038, #1051 y #1054 todavía no tienen el arreglo subido.
