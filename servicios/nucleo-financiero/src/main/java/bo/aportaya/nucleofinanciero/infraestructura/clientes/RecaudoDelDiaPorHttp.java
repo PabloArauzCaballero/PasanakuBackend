@@ -8,6 +8,8 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
@@ -24,6 +26,8 @@ import org.springframework.web.client.RestClient;
 @Component
 public class RecaudoDelDiaPorHttp implements RecaudoDelDia {
 
+    private static final Logger BITACORA = LoggerFactory.getLogger(RecaudoDelDiaPorHttp.class);
+
     private final ClienteDeServicio aportes;
 
     public RecaudoDelDiaPorHttp(RestClient.Builder constructor, @Value("${aportaya.servicios.aportes}") String url) {
@@ -37,7 +41,13 @@ public class RecaudoDelDiaPorHttp implements RecaudoDelDia {
                     .filter(r -> fecha.equals(r.fecha()))
                     .map(Respuesta::aResumen);
         } catch (RuntimeException fueraDeContrato) {
-            // 5xx, cuerpo ilegible, moneda desconocida o importe negativo: no se sabe. Nunca un cero inventado.
+            // 5xx, cuerpo ilegible, moneda desconocida o importe negativo: no se sabe. Nunca un cero inventado. La
+            // clase del
+            // fallo alcanza para buscarlo; el mensaje puede traer un importe.
+            BITACORA.warn(
+                    "no se pudo usar el recaudo del {} que informo aportes causa={}",
+                    fecha,
+                    fueraDeContrato.getClass().getSimpleName());
             return Optional.empty();
         }
     }

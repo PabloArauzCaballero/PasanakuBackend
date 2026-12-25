@@ -136,6 +136,29 @@ class CU51SaldoDelDiaTest extends BaseDeCierreDelLibro {
         assertThat(bajar(p, "2023-06-10", "2023-06-10", Formato.CSV)).isNotNull();
     }
 
+    @Test
+    @DisplayName(
+            "Dada una compra retenida después de ese día · Cuando la persona baja su extracto de ese día · Entonces no lo cambia ni lo traba, esté cerrado o no")
+    void unaRetencionPosterior() {
+        var p = personaDesde("2023-07-01T08:00:00");
+        entra(p.cuenta(), "100.00", enLaPaz("2023-07-03T10:00:00"));
+        sale(p.cuenta(), "100.00", enLaPaz("2023-07-10T10:00:00"));
+        entra(p.cuenta(), "160.00", enLaPaz("2023-07-11T10:00:00"));
+        // Hoy tiene 160 retenidos: el saldo del 10 fue cero, no -160.
+        retencion(p, "160.00", "VIGENTE", "2023-07-12T10:00:00", null);
+        var dia = LocalDate.parse("2023-07-10");
+
+        assertThat(armar.armar(p.cuenta(), dia, dia, false, p.ctx())).satisfies(CU51SaldoDelDiaTest::terminaEnCero);
+        cerrar("2023-07-10");
+        assertThat(armar.armar(p.cuenta(), dia, dia, false, p.ctx())).satisfies(CU51SaldoDelDiaTest::terminaEnCero);
+        assertThat(sellado(p.cuenta(), "2023-07-10")).containsExactly("0.00|0.00|1");
+    }
+
+    private static void terminaEnCero(bo.aportaya.nucleofinanciero.aplicacion.ArmarExtracto.Armado extracto) {
+        assertThat(extracto.contradiccion()).isEmpty();
+        assertThat(extracto.extracto().saldoFinal().monto()).isEqualByComparingTo("0");
+    }
+
     private static void retencion(Persona p, String monto, String estado, String creada, String liberada) {
         dueno.execute(
                 """
