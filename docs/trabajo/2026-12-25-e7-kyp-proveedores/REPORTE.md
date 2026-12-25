@@ -129,6 +129,9 @@ ver la billetera, retirar y confirmar entregas; eso está en la matriz negativa.
 - **Una coincidencia «por aclarar» no sabe de quién es** (negocio, representante o beneficiario): se muestra a nombre del negocio. Si el control
   nunca aparece, el negocio sigue frenado hasta que otra persona de Cumplimiento lo libere. El aviso queda además en la cola de fallos, con un
   error en el registro: `docs/operacion/reproceso-cola-muerta.md`.
+- **Un aviso sin `resueltoPor` frena igual, pero la base de `publicidad` no sabe quién confirmó** (P3 de R2). El contrato lo exige; solo
+  puede faltar en uno emitido antes de cumplimiento 1.8.0. No se rechaza porque dejaría al negocio sin frenar. Que no la libere la misma
+  persona lo sigue impidiendo cumplimiento, con su propio registro (`CU143LiberarCribado`); se pierde la segunda barrera.
 - **ALR-50 queda apagada hasta que E6 tenga el aviso reservado** (decisión de la orquestadora) y avisa recién al unirse con la rama de E6, que trae el proceso que revisa las alarmas cada minuto y el rol que solo cuenta. Falta probar ahí la entrega en la campana. Además, ese proceso manda el código de toda alarma crítica por correo a los superusuarios: E6 tiene que exceptuar esta, para que fuera de Cumplimiento no se sepa de qué tipo es.
 - **El esquema de #977 no se aplica sobre una base de `dev` existente**: falta declarar `transaccion_billetera.orden_inversion_id` como columna agregada (viene de #1007, avisado). Con ese arreglo en una copia, la migración de este trabajo pasó dos veces sobre `dev` con cuatro altas: recupera una confirmada ya borrada, frena a un negocio aprobado que la tenía y deja vendiendo al limpio.
 - **Al migrar, un negocio que hoy vende puede quedar frenado** si tuvo una coincidencia confirmada que un cambio borró. Contarlos antes: `SELECT count(DISTINCT referencia_id) FROM cumplimiento.cribado_contraparte WHERE resultado = 'CONFIRMADA';`
