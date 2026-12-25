@@ -45,6 +45,7 @@ class CobroLeido {
     required this.qrId,
     required this.contenido,
     required this.cuentaEnmascarada,
+    required this.destinoDeConfirmacion,
     this.nombreDelNegocio,
     this.concepto,
     this.monto,
@@ -60,6 +61,7 @@ class CobroLeido {
       qrId: q.qrId,
       contenido: contenido,
       cuentaEnmascarada: q.destinatario,
+      destinoDeConfirmacion: json['destinoDeConfirmacion'] as String,
       nombreDelNegocio: nombreDelNegocioDe(json),
       concepto: textoONada(q.concepto),
       monto: q.monto?.monto,
@@ -71,6 +73,9 @@ class CobroLeido {
   final String qrId;
   final String contenido;
   final String cuentaEnmascarada;
+
+  /// Este QR y quien cobra, para ligar el código a ESTE pago (nucleo-financiero 3.0.0).
+  final String destinoDeConfirmacion;
   final String? nombreDelNegocio;
   final String? concepto;
 

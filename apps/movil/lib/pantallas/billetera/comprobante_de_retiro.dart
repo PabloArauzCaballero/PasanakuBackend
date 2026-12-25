@@ -73,7 +73,7 @@ presentacionDe(EtapaDeRetiro etapa) => switch (etapa) {
 };
 
 /// Un retiro y en qué está: solicitado, en proceso o acreditado; o por qué no llegó. Muestra el
-/// neto y el costo tal como los devolvió el servidor: nada se calcula acá.
+/// importe y el costo tal como los devolvió el servidor: nada se calcula acá.
 class ComprobanteDeRetiro extends StatelessWidget {
   const ComprobanteDeRetiro({super.key, required this.retiro, this.accion});
   final RetiroPropio retiro;
@@ -102,9 +102,13 @@ class ComprobanteDeRetiro extends StatelessWidget {
             extra: FittedBox(
               fit: BoxFit.scaleDown,
               child: Monto(
-                monto: retiro.neto,
+                monto: retiro.cifraPrincipal,
                 moneda: retiro.moneda,
-                etiqueta: TextosDeRetiro.recibis,
+                etiqueta: switch (retiro.etapa) {
+                  EtapaDeRetiro.rechazado => TextosDeRetiro.volvio,
+                  EtapaDeRetiro.devuelto => TextosDeRetiro.montoDelRetiro,
+                  _ => TextosDeRetiro.recibis,
+                },
                 estilo: Tipo.cifraGrande.copyWith(color: t.text),
               ),
             ),
@@ -128,13 +132,15 @@ class ComprobanteDeRetiro extends StatelessWidget {
             children: [
               if (cuenta.isNotEmpty)
                 FilaDeDato(etiqueta: TextosDeRetiro.cuenta, valor: cuenta),
-              FilaDeDato(
-                etiqueta: TextosDeRetiro.costo,
-                valor: formatearMonto(
-                  monto: retiro.costo,
-                  moneda: retiro.moneda,
+              // Un retiro que no salió no costó nada: mostrar el costo haría creer que se cobró.
+              if (retiro.etapa != EtapaDeRetiro.rechazado)
+                FilaDeDato(
+                  etiqueta: TextosDeRetiro.costo,
+                  valor: formatearMonto(
+                    monto: retiro.costo,
+                    moneda: retiro.moneda,
+                  ),
                 ),
-              ),
               if (retiro.solicitadoEn case final d?)
                 FilaDeDato(
                   etiqueta: TextosDeRetiro.fecha,

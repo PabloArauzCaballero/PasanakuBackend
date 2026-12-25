@@ -5,7 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../proveedores/idempotencia.dart';
 import '../proveedores/sesion.dart';
 import 'cliente.dart';
-import 'cu10_seguimiento_de_recarga.dart' show ahoraProvider;
+import 'cu11_estado_del_segundo_factor.dart' show montoConDosDecimales;
+import 'cu11_retirar_saldo.dart' show RetirarSaldo;
 import 'cu12_cobro_por_qr.dart';
 import 'cu13_consultar_saldo.dart';
 
@@ -17,7 +18,7 @@ class ComprobanteDePago {
     required this.moneda,
     required this.cuentaEnmascarada,
     required this.saldoDespues,
-    required this.recibidoEn,
+    this.pagadoEn,
     this.nombreDelNegocio,
     this.concepto,
   });
@@ -28,8 +29,8 @@ class ComprobanteDePago {
   final String cuentaEnmascarada;
   final String saldoDespues;
 
-  /// Cuándo recibió la confirmación este teléfono: el contrato no trae la hora del servidor.
-  final DateTime recibidoEn;
+  /// Cuándo se pagó, según el servidor.
+  final DateTime? pagadoEn;
   final String? nombreDelNegocio;
   final String? concepto;
 }
@@ -38,8 +39,12 @@ class ComprobanteDePago {
 /// idempotencia es por QR + billetera + importe, así que un doble toque o un reintento tras
 /// quedarse sin señal —aunque se salga y se vuelva a escanear— llevan la MISMA clave y el
 /// servidor devuelve el mismo comprobante. Un 4xx la libera (no se movió nada).
+///
+/// Siempre lleva la evidencia del segundo factor, ligada a ESTE pago (nucleo-financiero 3.0.0).
+/// El cliente generado de esta rama todavía no trae `evidenciaMfa` ni `pagadoEn`: van a mano.
 class PagarQr extends AsyncNotifier<ComprobanteDePago?> {
-  static String formularioId(String qrId) => 'cu12-pago-qr-$qrId';
+  static String formularioId(String qrId, String cuentaId) =>
+      'cu12-pago-qr-$qrId-$cuentaId';
 
   @override
   Future<ComprobanteDePago?> build() async {
@@ -51,29 +56,34 @@ class PagarQr extends AsyncNotifier<ComprobanteDePago?> {
     required CobroLeido cobro,
     required String cuentaId,
     required String monto,
+    required String evidenciaMfa,
   }) async {
     if (state.isLoading || state.value != null) return;
     state = const AsyncLoading<ComprobanteDePago?>();
     final dio = ref.read(dioProvider);
-    final ahora = ref.read(ahoraProvider);
     // La clave vive en un proveedor global: se cierra aunque la pantalla ya no esté.
     final idempotencia = ref.read(idempotenciaProvider.notifier);
-    final formulario = formularioId(cobro.qrId);
+    // El mismo texto que se ligó al código: dos decimales.
+    final exacto = montoConDosDecimales(monto) ?? monto;
+    final formulario = formularioId(cobro.qrId, cuentaId);
     final clave = idempotencia.claveDe(
       formulario,
-      contenido: '$cuentaId|$monto|${cobro.moneda}',
+      contenido: RetirarSaldo.contenidoDe(exacto, cobro.destinoDeConfirmacion),
     );
     try {
       final r = await dio.post<Map<String, dynamic>>(
         '/billetera/qr/pagos',
-        data: EntradaPagoQr(
-          contenido: cobro.contenido,
-          cuentaOrigenId: cuentaId,
-          monto: Importe(
-            monto: monto,
-            moneda: ImporteMonedaEnum.values.byName(cobro.moneda),
-          ),
-        ).toJson(),
+        data: {
+          ...EntradaPagoQr(
+            contenido: cobro.contenido,
+            cuentaOrigenId: cuentaId,
+            monto: Importe(
+              monto: exacto,
+              moneda: ImporteMonedaEnum.values.byName(cobro.moneda),
+            ),
+          ).toJson(),
+          'evidenciaMfa': evidenciaMfa,
+        },
         options: Options(headers: {'Idempotency-Key': clave}),
       );
       final p = SalidaPagoQr.fromJson(r.data!);
@@ -86,7 +96,7 @@ class PagarQr extends AsyncNotifier<ComprobanteDePago?> {
           moneda: p.monto.moneda.value,
           cuentaEnmascarada: p.destinatario,
           saldoDespues: p.saldoDespues.monto,
-          recibidoEn: ahora(),
+          pagadoEn: DateTime.tryParse('${r.data!['pagadoEn']}'),
           nombreDelNegocio:
               nombreDelNegocioDe(r.data!) ?? cobro.nombreDelNegocio,
           concepto: textoONada(p.concepto),

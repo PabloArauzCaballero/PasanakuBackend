@@ -81,7 +81,7 @@ class _Fila extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Monto(
-                  monto: retiro.neto,
+                  monto: retiro.cifraPrincipal,
                   moneda: retiro.moneda,
                   etiqueta: TextosDeRetiro.seguimiento,
                   estilo: Tipo.cuerpoFuerte.copyWith(color: t.text),

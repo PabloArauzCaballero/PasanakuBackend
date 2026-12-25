@@ -1,7 +1,6 @@
 import 'package:aportaya_diseno/atomos/boton.dart';
 import 'package:aportaya_diseno/atomos/boton_variante.dart';
 import 'package:aportaya_diseno/atomos/campo_monto_grande.dart';
-import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:aportaya_diseno/dinero/formatear.dart';
 import 'package:aportaya_diseno/moleculas/cuerpo_con_pie.dart';
 import 'package:aportaya_diseno/organismos/estado_vacio.dart';
@@ -12,11 +11,15 @@ import 'package:go_router/go_router.dart';
 
 import '../../dominio/cu12_cobro_por_qr.dart';
 import '../../dominio/cu12_pagar_qr.dart';
+import '../../dominio/cu12_segundo_factor_de_pago.dart';
 import '../../dominio/cu13_consultar_saldo.dart';
 import '../../dominio/cu13_cuenta_propia.dart';
 import '../pasanaku/aporte/dominio/saldo_para_la_cuota.dart';
 import '../pasanaku/cobro/dominio/mi_cobro.dart' show Importe;
+import 'codigo_del_pago.dart';
 import 'fallo_del_pago.dart';
+import 'notas_del_pago.dart';
+import 'pie_del_pago.dart';
 import 'saldo_para_pagar.dart';
 import 'tarjeta_del_cobro.dart';
 import 'textos_de_pago.dart';
@@ -48,6 +51,25 @@ class _ConfirmarPagoState extends ConsumerState<ConfirmarPago> {
     return m == null || centavosDe(m) <= 0 ? null : m;
   }
 
+  PagoAConfirmar get _pago => (qrId: _cobro.qrId, moneda: _cobro.moneda);
+
+  void _pagar(String cuentaId, String evidencia) => ref
+      .read(pagarQrProvider.notifier)
+      .pagar(
+        cobro: _cobro,
+        cuentaId: cuentaId,
+        monto: _monto!,
+        evidenciaMfa: evidencia,
+      );
+
+  Future<void> _pedirCodigo(String cuentaId) => ref
+      .read(segundoFactorDePagoProvider(_pago).notifier)
+      .abrir(
+        cuentaId: cuentaId,
+        monto: _monto!,
+        instrumentoDestinoId: _cobro.destinoDeConfirmacion,
+      );
+
   Future<void> _cargar(String cuentaId) async {
     await context.pushNamed(
       'billetera.recargar',
@@ -57,11 +79,9 @@ class _ConfirmarPagoState extends ConsumerState<ConfirmarPago> {
   }
 
   void _releerSaldo(String? cuentaId) {
-    if (cuentaId == null) {
-      ref.invalidate(cuentaPropiaProvider);
-    } else {
-      ref.invalidate(saldoProvider(cuentaId));
-    }
+    ref.invalidate(
+      cuentaId == null ? cuentaPropiaProvider : saldoProvider(cuentaId),
+    );
     ref.invalidate(billeteraParaPagarProvider);
   }
 
@@ -82,6 +102,7 @@ class _ConfirmarPagoState extends ConsumerState<ConfirmarPago> {
         ),
       );
     }
+    final factor = ref.watch(segundoFactorDePagoProvider(_pago));
     final monto = _monto;
     final billetera = ref.watch(billeteraParaPagarProvider);
     final saldo = saldoParaLaCuota(
@@ -93,17 +114,26 @@ class _ConfirmarPagoState extends ConsumerState<ConfirmarPago> {
         ? null
         : monto == null
         ? TextosDePago.motivoSinImporte
-        : switch (saldo) {
-            SaldoAlcanza() => null,
-            SaldoLeyendo() => TextosDePago.motivoLeyendoSaldo,
-            SaldoNoLeido() || BilleteraInactiva() => TextosDePago.motivoSinLeer,
-            SaldoEnOtraMoneda() => TextosDePago.motivoOtraMoneda,
-            SaldoNoAlcanza() => TextosDePago.motivoSinSaldo,
-          };
+        : motivoDeSaldo(saldo);
     final cuentaId =
         billetera.value?.cuentaId ??
         ref.watch(cuentaPropiaProvider).value?.cuentaId;
-    return CuerpoConPie(
+    // Verificado el código, se paga. Un rechazo gasta la evidencia; un corte la conserva, para
+    // comprobar el MISMO pago.
+    ref
+      ..listen(segundoFactorDePagoProvider(_pago), (antes, ahora) {
+        final evidencia = ahora.evidencia;
+        if (evidencia != null && antes?.evidencia == null && cuentaId != null) {
+          _pagar(cuentaId, evidencia);
+        }
+      })
+      ..listen(pagarQrProvider, (_, p) {
+        if (p.hasError && !p.isLoading && !pagoEnDuda(p.error!)) {
+          ref.read(segundoFactorDePagoProvider(_pago).notifier).reiniciar();
+        }
+      });
+    final conCodigo = pidiendoCodigo(factor) && cuentaId != null;
+    final revision = CuerpoConPie(
       relleno: const EdgeInsets.symmetric(vertical: Espacio.s2),
       cuerpo: [
         TarjetaDelCobro(
@@ -136,60 +166,35 @@ class _ConfirmarPagoState extends ConsumerState<ConfirmarPago> {
         // dígito deja la tecla «0» tapada.
         if (_cobro.monto == null) ...[
           const SizedBox(height: Espacio.s3),
-          const _AlInstante(),
+          const SePagaAlInstante(),
         ],
       ],
-      pie: Padding(
-        padding: const EdgeInsets.symmetric(vertical: Espacio.s3),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (pago.hasError) ...[
-              FalloDelPago(error: pago.error!, enDuda: enDuda),
-              const SizedBox(height: Espacio.s3),
-            ] else if (_cobro.monto != null) ...[
-              const _AlInstante(),
-              const SizedBox(height: Espacio.s2),
-            ],
-            Boton(
-              key: const ValueKey('pagar-qr'),
-              texto: enDuda
-                  ? TextosDePago.comprobar
-                  : monto == null
-                  ? TextosDePago.pagar
-                  : TextosDePago.pagarImporte(
-                      formatearMonto(monto: monto, moneda: _cobro.moneda),
-                    ),
-              icono: enDuda ? IconosDeMarca.reintentar : null,
-              variante: BotonVariante.primario,
-              expandido: true,
-              cargando: pago.isLoading,
-              motivoDeBloqueo: motivo,
-              onPressed: motivo != null || cuentaId == null
-                  ? null
-                  : () => ref
-                        .read(pagarQrProvider.notifier)
-                        .pagar(
-                          cobro: _cobro,
-                          cuentaId: cuentaId,
-                          monto: monto!,
-                        ),
-            ),
-          ],
-        ),
+      pie: PieDelPago(
+        cobro: _cobro,
+        monto: monto,
+        pago: pago,
+        motivoDeBloqueo: motivo,
+        alPagar: motivo != null || cuentaId == null
+            ? null
+            : () => enDuda && factor.evidencia != null
+                  ? _pagar(cuentaId, factor.evidencia!)
+                  : _pedirCodigo(cuentaId),
       ),
     );
+    // La revisión sigue montada detrás del código: al volver, el importe escrito no se pierde.
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Offstage(offstage: conCodigo, child: revision),
+        if (conCodigo)
+          CodigoDelPago(
+            cobro: _cobro,
+            monto: monto ?? '0.00',
+            cuentaId: cuentaId,
+            pago: _pago,
+            alPedirOtro: () => _pedirCodigo(cuentaId),
+          ),
+      ],
+    );
   }
-}
-
-class _AlInstante extends StatelessWidget {
-  const _AlInstante();
-
-  @override
-  Widget build(BuildContext context) => Text(
-    TextosDePago.seDebitaAlInstante,
-    textAlign: TextAlign.center,
-    style: Tipo.ayuda.copyWith(color: Tokens.of(context).text2),
-  );
 }

@@ -1,0 +1,12 @@
+$ dart format --output=none --set-exit-if-changed lib test        → rc 0
+$ dart analyze --fatal-infos lib test                             → No issues found!
+$ python3 scripts/verificar_frontend.py movil                     → TODO OK
+$ flutter test test/{unidad,widget,contrato,identidad,pasanaku,billetera,navegacion,alianzas,a11y,
+    dominio,conversaciones,notificaciones,rendimiento} --dart-define=PAGOS_DE_PRUEBA=true
+2003 ok 0 fallas
+$ flutter test test/goldens --dart-define=PAGOS_DE_PRUEBA=true     (Linux, sin --update-goldens)
+492 ok 0 fallas
+$ flutter test test/capturas/e2_dinero_capturas_test.dart --update-goldens
+126 ok 0 fallas   (sin desbordes)
+$ bash apps/movil/docker/probar-nginx.sh                          → TODO PASS (17 comprobaciones)
+$ bash scripts/ci/sin_capturas.sh                                 → OK, ninguna captura nueva

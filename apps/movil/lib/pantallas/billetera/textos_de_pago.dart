@@ -19,7 +19,10 @@ abstract final class TextosDePago {
   static const vencidoDetalle =
       'No se pagó nada. Pedile a quien cobra un QR nuevo.';
   static const seDebitaAlInstante =
-      'Se paga al instante con tu saldo y no se puede deshacer desde la app.';
+      'Te pedimos un código y se paga al instante. No se puede deshacer desde la app.';
+  static String pagasA(String? quien, String cuenta) => quien == null
+      ? 'Le pagás a la cuenta $cuenta'
+      : 'Le pagás a $quien · $cuenta';
   static String pagarImporte(String importe) => 'Pagar $importe';
 
   static const tuSaldo = 'Tu saldo';

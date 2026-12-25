@@ -126,7 +126,11 @@ void main() {
       }),
     );
     await tester.pumpWidget(
-      conApp(const PantallaDeSaldo(cuentaId: _cuenta), dio: dio),
+      conApp(
+        const PantallaDeSaldo(cuentaId: _cuenta),
+        dio: dio,
+        pagosDePrueba: false,
+      ),
     );
     await asentar(tester);
 

@@ -93,6 +93,13 @@ class RetiroPropio {
   final DateTime? resueltoEn;
   final String? entidadFinanciera;
   final String? enmascarado;
+
+  /// La cifra que importa según cómo terminó: lo que llega a la cuenta; o, si no llegó, el monto
+  /// entero, que es lo que se había separado del saldo. Las dos vienen del servidor.
+  String get cifraPrincipal =>
+      etapa == EtapaDeRetiro.rechazado || etapa == EtapaDeRetiro.devuelto
+      ? monto ?? neto
+      : neto;
 }
 
 /// Cuántos retiros se muestran en «Retirar»: los que pueden seguir en camino.

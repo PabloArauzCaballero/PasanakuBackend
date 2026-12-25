@@ -9,11 +9,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http_mock_adapter/http_mock_adapter.dart';
 
 import '../comun.dart';
+import '../comun_retiro.dart';
 
-/// CU-12 · pagar el QR de un negocio, contra un DOBLE declarado de `nucleo-financiero` 2.2.0
-/// (regla 65). Lo que más importa: se ve a quién y cuánto antes de autorizar, y nunca se paga
+/// CU-12 · pagar el QR de un negocio, contra un DOBLE declarado de `nucleo-financiero` 3.0.0
+/// y del segundo factor de `identidad` (regla 65). Lo que más importa: se ve a quién y cuánto antes de autorizar, y nunca se paga
 /// dos veces. Datos SINTÉTICOS.
 const _cuenta = '334cc0fa-e284-49fa-82e3-7570015d12af';
+const _destino = '7d7d7d7d-1111-4111-8111-7d7d7d7d7d7d';
 const _qr = '51759af8-db57-446a-875d-dc16e2ccd3f6';
 final _contenido = 'PSNK1.${'a' * 22}.${'B' * 22}';
 
@@ -28,6 +30,7 @@ Map<String, dynamic> _leido({
   'clase': 'INTERNO',
   'modalidad': monto == null ? 'ESTATICO' : 'DINAMICO',
   'destinatario': '****4321',
+  'destinoDeConfirmacion': _destino,
   'monto': ?(monto == null ? null : _bs(monto)),
   'negocio': ?(negocio == null ? null : {'socioId': _qr, 'nombre': negocio}),
   'concepto': 'Almuerzo',
@@ -42,6 +45,7 @@ Map<String, dynamic> _pagado({String monto = '45.00'}) => {
   'negocio': {'socioId': _qr, 'nombre': 'Pollos Doña Rosa'},
   'concepto': 'Almuerzo',
   'saldoDespues': _bs('305.00'),
+  'pagadoEn': '2026-12-25T14:05:00Z',
 };
 
 class _Banco {
@@ -49,6 +53,7 @@ class _Banco {
   final WidgetTester tester;
   final pagos = <({Map<String, dynamic> cuerpo, String? clave})>[];
   final lecturas = <Map<String, dynamic>>[];
+  final desafios = <({Map<String, dynamic> ligadura, String? clave})>[];
   int saldosLeidos = 0;
 
   /// Cuántos pagos se corta la red antes de responder.
@@ -61,6 +66,7 @@ class _Banco {
     (int, Map<String, dynamic>)? rechazoAlLeer,
     (int, Map<String, dynamic>)? respuesta,
     bool conQr = true,
+    List<String> rechazosDelCodigo = const [],
   }) async {
     tester.view.physicalSize = const Size(412, 1600);
     tester.view.devicePixelRatio = 1;
@@ -75,6 +81,14 @@ class _Banco {
         onRequest: (o, h) {
           if (o.path.endsWith('/saldo')) saldosLeidos++;
           if (o.path == '/billetera/qr/lecturas') lecturas.add(json(o.data));
+          if (o.path == '/sesiones/desafios') {
+            final cuerpo = json(o.data);
+            expect(cuerpo['proposito'], 'RETIRO');
+            desafios.add((
+              ligadura: json(cuerpo['ligadura']),
+              clave: o.headers['Idempotency-Key'] as String?,
+            ));
+          }
           if (o.path == '/billetera/qr/pagos') {
             pagos.add((
               cuerpo: json(o.data),
@@ -95,6 +109,7 @@ class _Banco {
         },
       ),
     );
+    conSegundoFactor(adaptador, rechazos: rechazosDelCodigo);
     adaptador
       ..onGet(
         '/billetera/cuentas/propia',
@@ -139,6 +154,13 @@ class _Banco {
     await asentar(tester);
   }
 
+  /// Tocar «Pagar» y confirmar con el código.
+  Future<void> pagar() async {
+    await tester.tap(boton);
+    await asentar(tester);
+    await escribirCodigo(tester);
+  }
+
   Finder get boton => find.byKey(const ValueKey('pagar-qr'));
   bool get apagado =>
       tester
@@ -171,14 +193,33 @@ void main() {
       await t.tap(b.boton);
       await t.tap(b.boton, warnIfMissed: false);
       await asentar(t);
+      expect(b.desafios, hasLength(1), reason: 'doble toque');
+      expect(b.pagos, isEmpty, reason: 'sin el código no se paga');
+      // A quién y cuánto siguen a la vista donde se autoriza.
+      expect(find.text('Confirmá este pago'), findsOneWidget);
+      expect(
+        find.text('Le pagás a Pollos Doña Rosa · ****4321'),
+        findsOneWidget,
+      );
+      expect(find.text('Bs 45,00'), findsOneWidget);
+      await escribirCodigo(t);
 
-      expect(b.pagos, hasLength(1), reason: 'doble toque');
+      expect(b.pagos, hasLength(1));
       expect(b.pagos.single.cuerpo, {
         'contenido': _contenido,
         'cuentaOrigenId': _cuenta,
         'monto': _bs('45.00'),
+        'evidenciaMfa': evidenciaDePrueba,
       });
+      // El código se ligó a ESTE pago: billetera, QR, importe y la misma clave con que se envió.
       expect(b.pagos.single.clave, isNotNull);
+      expect(b.desafios.single.ligadura, {
+        'cuentaBilleteraId': _cuenta,
+        'instrumentoDestinoId': _destino,
+        'monto': '45.00',
+        'moneda': 'BOB',
+        'claveIdempotencia': b.pagos.single.clave,
+      });
       expect(find.text('Pago hecho'), findsOneWidget);
       expect(find.text('Le pagaste a Pollos Doña Rosa'), findsOneWidget);
       expect(find.text('Bs 305,00'), findsOneWidget);
@@ -197,11 +238,13 @@ void main() {
         respuesta: (201, _pagado(monto: '12.50')),
       );
       expect(b.apagado, isTrue);
+      // A quién, junto al botón: la tarjeta de arriba puede haber quedado fuera de la vista.
+      expect(find.textContaining('Le pagás a '), findsOneWidget);
       await teclearMonto(t, '12,50');
       await t.pump();
       expect(find.text('Pagar Bs 12,50'), findsOneWidget);
-      await t.tap(b.boton);
-      await asentar(t);
+      await b.pagar();
+      expect(b.desafios.single.ligadura['monto'], '12.50');
       expect(b.pagos.single.cuerpo['monto'], _bs('12.50'));
     },
   );
@@ -260,8 +303,7 @@ void main() {
     (t) async {
       final b = _Banco(t)..cortes = 1;
       await b.montar();
-      await t.tap(b.boton);
-      await asentar(t);
+      await b.pagar();
       expect(find.text('No sabemos si el pago salió'), findsOneWidget);
       expect(find.text('Pago hecho'), findsNothing);
       // El primer intento pudo haber salido: aunque el saldo ya no alcance, se puede comprobar.
@@ -271,6 +313,7 @@ void main() {
       expect(b.pagos, hasLength(2));
       expect(b.pagos[1].clave, b.pagos[0].clave);
       expect(b.pagos[1].cuerpo, b.pagos[0].cuerpo);
+      expect(b.desafios, hasLength(1), reason: 'comprobar no pide otro código');
       expect(find.text('Pago hecho'), findsOneWidget);
     },
   );
@@ -280,8 +323,7 @@ void main() {
     (t) async {
       final b = _Banco(t);
       await b.montar(respuesta: (422, _error('AP-CU12-13')));
-      await t.tap(b.boton);
-      await asentar(t);
+      await b.pagar();
       expect(find.text('El pago no se hizo'), findsOneWidget);
       expect(
         find.textContaining('no está habilitado para cobrar'),
@@ -289,8 +331,12 @@ void main() {
       );
       expect(find.textContaining('texto crudo'), findsNothing);
       // Un rechazo no movió nada: otro intento es otra operación.
-      await t.tap(b.boton);
-      await asentar(t);
+      await b.pagar();
+      expect(
+        b.desafios,
+        hasLength(2),
+        reason: 'la evidencia anterior se gastó',
+      );
       expect(b.pagos[1].clave, isNot(b.pagos[0].clave));
     },
   );
@@ -314,4 +360,63 @@ void main() {
     expect(find.text('Escaneá el QR del negocio'), findsOneWidget);
     expect(b.lecturas, isEmpty);
   });
+
+  testWidgets(
+    'límite: volver sin pagar conserva el importe; con otro importe, otro código y otra clave',
+    (t) async {
+      final b = _Banco(t);
+      await b.montar(
+        leido: _leido(monto: null),
+        respuesta: (201, _pagado(monto: '12.50')),
+      );
+      await teclearMonto(t, '12');
+      await t.pump();
+      await t.tap(b.boton);
+      await asentar(t);
+      await t.tap(find.text('Volver sin pagar'));
+      await asentar(t);
+      expect(b.pagos, isEmpty);
+      expect(find.text('Pagar Bs 12,00'), findsOneWidget);
+      await teclearMonto(t, ',5');
+      await t.pump();
+      expect(find.text('Pagar Bs 12,50'), findsOneWidget);
+      await b.pagar();
+      expect(
+        [for (final d in b.desafios) d.ligadura['monto']],
+        ['12.00', '12.50'],
+      );
+      expect(
+        b.desafios[1].ligadura['claveIdempotencia'],
+        isNot(b.desafios[0].ligadura['claveIdempotencia']),
+      );
+      expect(b.pagos.single.clave, b.desafios[1].ligadura['claveIdempotencia']);
+    },
+  );
+
+  testWidgets('inválido: código incorrecto → no se paga y se pide otro', (
+    t,
+  ) async {
+    final b = _Banco(t);
+    await b.montar(rechazosDelCodigo: ['AP-CU04-04']);
+    await b.pagar();
+    expect(b.pagos, isEmpty);
+    expect(find.text('Ese código no es el correcto'), findsOneWidget);
+    expect(find.textContaining('texto crudo'), findsNothing);
+    await t.tap(find.text('Pedir otro código'));
+    await asentar(t);
+    expect(b.desafios, hasLength(2));
+    expect(b.desafios[1].clave, isNot(b.desafios[0].clave));
+  });
+
+  testWidgets(
+    'inválido: el servidor no acepta la evidencia → no se pagó, y se puede pedir otro código',
+    (t) async {
+      final b = _Banco(t);
+      await b.montar(respuesta: (422, _error('AP-CU12-16')));
+      await b.pagar();
+      expect(find.text('El pago no se hizo'), findsOneWidget);
+      expect(find.textContaining('El código ya no vale'), findsOneWidget);
+      expect(find.text('Pagar Bs 45,00'), findsOneWidget);
+    },
+  );
 }
