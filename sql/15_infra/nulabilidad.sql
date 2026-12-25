@@ -859,6 +859,7 @@ ALTER TABLE publicidad.conversion_anuncio ALTER COLUMN clic_id DROP NOT NULL;
 ALTER TABLE publicidad.conversion_anuncio ALTER COLUMN impresion_id DROP NOT NULL;
 ALTER TABLE publicidad.conversion_anuncio ALTER COLUMN referencia_id DROP NOT NULL;
 ALTER TABLE publicidad.cuenta_publicitaria ALTER COLUMN limite_gasto_mensual DROP NOT NULL;
+ALTER TABLE publicidad.cuenta_publicitaria ALTER COLUMN mes_consumido DROP NOT NULL;
 ALTER TABLE publicidad.denuncia_resena ALTER COLUMN detalle DROP NOT NULL;
 ALTER TABLE publicidad.expediente_kyb_socio ALTER COLUMN cribado_id DROP NOT NULL;
 ALTER TABLE publicidad.expediente_kyb_socio ALTER COLUMN motivo_decision DROP NOT NULL;

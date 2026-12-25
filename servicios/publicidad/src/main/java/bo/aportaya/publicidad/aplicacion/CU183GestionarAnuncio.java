@@ -162,7 +162,7 @@ public class CU183GestionarAnuncio {
         if ((antesDe == null) != (antesDeId == null)) {
             throw invalido("Falta la mitad del cursor.");
         }
-        return datos.conContexto(comoProceso(ctx), dsl -> anuncios.pagina(dsl, antesDe, antesDeId, limite));
+        return datos.conContexto(comoProceso(ctx), dsl -> anuncios.pagina(dsl, antesDe, antesDeId, limite, ahora()));
     }
 
     @Transactional
@@ -235,7 +235,7 @@ public class CU183GestionarAnuncio {
     }
 
     private java.util.Optional<Anuncio> buscar(UUID campanaId, ContextoSesion ctx) {
-        return datos.conContexto(comoProceso(ctx), dsl -> anuncios.uno(dsl, campanaId));
+        return datos.conContexto(comoProceso(ctx), dsl -> anuncios.uno(dsl, campanaId, ahora()));
     }
 
     private static ContextoSesion comoProceso(ContextoSesion ctx) {

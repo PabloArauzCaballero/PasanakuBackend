@@ -1,5 +1,6 @@
 package bo.aportaya.publicidad.infraestructura;
 
+import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.publicidad.dominio.Desempeno;
 import bo.aportaya.publicidad.dominio.LugarDeAnuncio;
 import bo.aportaya.publicidad.dominio.PublicoDeAnuncio;
@@ -10,6 +11,7 @@ import bo.aportaya.publicidad.dominio.anuncios.LugarConCupo;
 import bo.aportaya.publicidad.dominio.anuncios.PublicoElegible;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
+import java.time.YearMonth;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -30,8 +32,25 @@ public class AnunciosRepositorio {
                    c.presupuesto_total, c.moneda, cj.presupuesto_diario, cj.modelo_puja, cj.puja_maxima,
                    cj.tope_por_persona_dia, e.tipo AS tipo_de_espacio, s.nombre AS publico,
                    p.id AS pieza_id, p.titulo, p.texto, (an.socio_comercial_id IS NOT NULL) AS admite_toques,
-                   v.vistas, v.personas, v.gastado_en_vistas, t.toques, t.gastado_en_toques
+                   v.vistas, v.personas, v.gastado_en_vistas, t.toques, t.gastado_en_toques,
+                   CASE WHEN c.estado <> 'ACTIVA' THEN NULL
+                        WHEN c.fecha_fin <= k.ahora THEN 'TERMINO'
+                        WHEN c.fecha_inicio > k.ahora THEN 'EMPIEZA_DESPUES'
+                        WHEN cu.limite_gasto_mensual
+                               - CASE WHEN cu.mes_consumido = k.mes THEN cu.saldo_consumido_mes ELSE 0 END
+                               < CASE WHEN cj.modelo_puja = 'CPC' THEN cj.puja_maxima ELSE cj.puja_maxima / 1000 END
+                             THEN 'LIMITE_DEL_MES'
+                        WHEN a.estado = 'PROGRAMADO' AND e.capacidad_maxima_simultanea <= (
+                             SELECT count(*) FROM publicidad.anuncio o
+                               JOIN publicidad.conjunto_anuncios oj ON oj.id = o.conjunto_anuncios_id
+                               JOIN publicidad.campana_publicitaria oc ON oc.id = oj.campana_publicitaria_id
+                              WHERE oj.espacio_publicitario_id = e.id AND o.estado = 'EN_ENTREGA'
+                                AND oj.estado IN ('ACTIVO', 'AGOTADO') AND oc.estado = 'ACTIVA'
+                                AND oc.fecha_inicio <= k.ahora AND (oc.fecha_fin IS NULL OR oc.fecha_fin > k.ahora))
+                             THEN 'SIN_LUGAR'
+                   END AS no_sale_por
               FROM publicidad.campana_publicitaria c
+              CROSS JOIN (SELECT ?::timestamptz AS ahora, ?::text AS mes) k
               JOIN publicidad.cuenta_publicitaria cu ON cu.id = c.cuenta_publicitaria_id
               JOIN publicidad.anunciante an ON an.id = cu.anunciante_id
               JOIN LATERAL (SELECT * FROM publicidad.conjunto_anuncios
@@ -62,13 +81,20 @@ public class AnunciosRepositorio {
              LIMIT ?
             """;
 
-    public Optional<Anuncio> uno(DSLContext dsl, UUID campanaId) {
-        return dsl.fetchOptional(VISTA, campanaId, campanaId, null, null, null, 1)
+    public Optional<Anuncio> uno(DSLContext dsl, UUID campanaId, OffsetDateTime ahora) {
+        return dsl.fetchOptional(VISTA, ahora, mesDe(ahora), campanaId, campanaId, null, null, null, 1)
                 .map(AnunciosRepositorio::anuncio);
     }
 
-    public List<Anuncio> pagina(DSLContext dsl, OffsetDateTime antesDe, UUID antesDeId, int limite) {
-        return dsl.fetch(VISTA, null, null, antesDe, antesDe, antesDeId, limite).map(AnunciosRepositorio::anuncio);
+    /** El mes de La Paz, como lo guarda la cuenta. */
+    private static String mesDe(OffsetDateTime ahora) {
+        return YearMonth.from(ahora.atZoneSameInstant(Reloj.ZONA)).toString();
+    }
+
+    public List<Anuncio> pagina(
+            DSLContext dsl, OffsetDateTime antesDe, UUID antesDeId, int limite, OffsetDateTime ahora) {
+        return dsl.fetch(VISTA, ahora, mesDe(ahora), null, null, antesDe, antesDe, antesDeId, limite)
+                .map(AnunciosRepositorio::anuncio);
     }
 
     private static Anuncio anuncio(Record f) {
@@ -77,6 +103,7 @@ public class AnunciosRepositorio {
                 f.get("nombre", String.class),
                 f.get("anunciante", String.class),
                 f.get("estado", String.class),
+                Optional.ofNullable(f.get("no_sale_por", String.class)),
                 f.get("fecha_inicio", OffsetDateTime.class),
                 Optional.ofNullable(f.get("fecha_fin", OffsetDateTime.class)),
                 f.get("presupuesto_total", BigDecimal.class),

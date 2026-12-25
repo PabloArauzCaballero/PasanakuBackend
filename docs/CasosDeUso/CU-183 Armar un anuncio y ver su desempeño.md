@@ -145,6 +145,10 @@ Entonces dice cuántas personas distintas son, aproximado y de los últimos 30 d
 Dado un público que no se mide, o de menos de 20 personas
 Cuando se lo elige
 Entonces no dice un tamaño
+
+Dado un lugar con todos sus anuncios
+Cuando se aprueba uno más
+Entonces su ficha dice que espera lugar, y deja de decirlo cuando se libera uno
 ```
 
 ## Ver también

@@ -126,6 +126,8 @@ ALTER TABLE publicidad.conjunto_anuncios ADD COLUMN IF NOT EXISTS tope_por_perso
 ALTER TABLE publicidad.conjunto_anuncios DROP CONSTRAINT IF EXISTS ck_conjunto_anuncios_tope_por_persona_dia;
 ALTER TABLE publicidad.conjunto_anuncios ADD CONSTRAINT ck_conjunto_anuncios_tope_por_persona_dia CHECK (tope_por_persona_dia > 0);
 COMMENT ON COLUMN publicidad.conjunto_anuncios.tope_por_persona_dia IS 'NULL, CK: > 0';
+ALTER TABLE publicidad.cuenta_publicitaria ADD COLUMN IF NOT EXISTS mes_consumido CHAR(7);
+COMMENT ON COLUMN publicidad.cuenta_publicitaria.mes_consumido IS 'NULL';
 ALTER TABLE publicidad.impresion_anuncio ADD COLUMN IF NOT EXISTS clave_idempotencia VARCHAR(100);
 COMMENT ON COLUMN publicidad.impresion_anuncio.clave_idempotencia IS 'Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4).';
 ALTER TABLE publicidad.pieza_creativa ADD COLUMN IF NOT EXISTS subida_por UUID;

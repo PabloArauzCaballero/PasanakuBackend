@@ -100,3 +100,11 @@ test('quien solo aprueba decide y no llega al armado', async ({ page }) => {
   await page.goto('/publicidad/anuncios/nuevo')
   await expect(page).not.toHaveURL(/anuncios\/nuevo/)
 })
+
+test('ficha: aprobado pero sin lugar, no dice que está saliendo', async ({ page }) => {
+  const errores = await abrir(page, ['PUBLICIDAD_ANUNCIANTES'], `/publicidad/anuncios/${ID}`, { uno: anuncio({ noSalePor: 'SIN_LUGAR', desempeno: nada }) })
+  await expect(page.getByText('Espera lugar')).toBeVisible()
+  await expect(page.getByText('Saliendo')).toHaveCount(0)
+  await recorrer(page, 'espera-lugar')
+  expect(errores, 'consola sin errores').toEqual([])
+})

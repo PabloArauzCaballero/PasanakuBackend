@@ -37,6 +37,7 @@
 #                                              de cliente: viaja con 200 y anuncioId nulo
 #   AP-CU113-02  ESPACIO_SIN_CUPO            · el espacio esta en su capacidad maxima
 #   AP-CU113-03  PRESUPUESTO_AGOTADO         · el cargo supera el presupuesto restante de la campana (422)
+#   AP-CU113-05  LIMITE_MENSUAL_ALCANZADO    · R-PUB-02: el cargo pasa el limite mensual de la cuenta (422)
 #
 # CU-114 · Liquidar y facturar el gasto publicitario
 #   AP-CU114-01  SIN_CONSUMO_EN_EL_PERIODO   · no hay obligacion de facturar cero
@@ -2499,6 +2500,10 @@ components:
         nombreDelLugar: { type: string }
         nombreDelPublico: { type: string }
         estado: { type: string, enum: [BORRADOR, EN_REVISION, ACTIVA, PAUSADA, RECHAZADA, FINALIZADA] }
+        noSalePor:
+          type: string
+          enum: [EMPIEZA_DESPUES, TERMINO, LIMITE_DEL_MES, SIN_LUGAR]
+          description: Por que un anuncio ACTIVO no esta saliendo ahora. Ausente si puede salir, o si el estado ya lo dice.
         fechaInicio: { type: string, format: date-time }
         fechaFin: { type: [string, 'null'], format: date-time }
         presupuestoTotal: { $ref: '#/components/schemas/Dinero' }

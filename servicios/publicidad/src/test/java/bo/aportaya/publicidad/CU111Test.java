@@ -66,7 +66,9 @@ class CU111Test extends EscenarioDeCampana {
             "Dada una campaña cuyo presupuesto_total excede el límite disponible de la cuenta · Cuando Operaciones intenta aprobarla · Entonces el sistema devuelve LIMITE_DE_GASTO_EXCEDIDO")
     void criterio3() {
         // La cuenta tiene limite de 9.000 y ya consumio 8.500: quedan 500.
-        dsl.execute("UPDATE publicidad.cuenta_publicitaria SET saldo_consumido_mes = 8500.00 WHERE id = ?", cuentaId);
+        dsl.execute(
+                "UPDATE publicidad.cuenta_publicitaria SET saldo_consumido_mes = 8500.00, mes_consumido = to_char(now() AT TIME ZONE 'America/La_Paz', 'YYYY-MM') WHERE id = ?",
+                cuentaId);
         var creada =
                 transaccion.execute(t -> campanaCU.crear(campana("4000.00", "200.00", "10.00", "CPM"), operaciones));
 
@@ -105,7 +107,9 @@ class CU111Test extends EscenarioDeCampana {
     @DisplayName("concurrencia: dos transacciones sobre el mismo agregado, una gana y nunca hay doble efecto")
     void concurrencia() throws Exception {
         // Quedan 1.000 del mes y dos campanas de 600 esperando aprobacion: entra una.
-        dsl.execute("UPDATE publicidad.cuenta_publicitaria SET saldo_consumido_mes = 8000.00 WHERE id = ?", cuentaId);
+        dsl.execute(
+                "UPDATE publicidad.cuenta_publicitaria SET saldo_consumido_mes = 8000.00, mes_consumido = to_char(now() AT TIME ZONE 'America/La_Paz', 'YYYY-MM') WHERE id = ?",
+                cuentaId);
         var una = transaccion.execute(t -> campanaCU.crear(campana("600.00", "60.00", "10.00", "CPM"), operaciones));
         var otra = transaccion.execute(t -> campanaCU.crear(campana("600.00", "60.00", "10.00", "CPM"), operaciones));
 

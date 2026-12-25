@@ -200,7 +200,7 @@
    "descripcion": "Publicidad y Campañas. Que un partner se anuncie dentro de la app sin inventar un segundo cobro.",
    "tablas": 32,
    "tablasDeNegocio": 28,
-   "columnas": 288,
+   "columnas": 289,
    "relaciones": 56,
    "appendOnly": 5,
    "conDatosPersonales": 1,
@@ -83074,12 +83074,12 @@
     },
     {
      "nombre": "presupuesto_consumido",
-     "tipo": "DECIMAL(14,2)",
+     "tipo": "DECIMAL(16,4)",
      "nulable": false,
      "pk": false,
      "negocio": "Atributo que representa presupuesto consumido en el modelo de campana_publicitaria.",
      "origenNegocio": "convencion",
-     "sistema": "DECIMAL(14,2), obligatoria.",
+     "sistema": "DECIMAL(16,4), obligatoria.",
      "sensibilidad": "NINGUNA"
     },
     {
@@ -84487,12 +84487,12 @@
     },
     {
      "nombre": "saldo_consumido_mes",
-     "tipo": "DECIMAL(14,2)",
+     "tipo": "DECIMAL(16,4)",
      "nulable": false,
      "pk": false,
      "negocio": "Atributo que representa saldo consumido mes en el modelo de cuenta_publicitaria.",
      "origenNegocio": "convencion",
-     "sistema": "DECIMAL(14,2), obligatoria, sensibilidad financiero.",
+     "sistema": "DECIMAL(16,4), obligatoria, sensibilidad financiero.",
      "sensibilidad": "FINANCIERO"
     },
     {
@@ -84513,6 +84513,16 @@
      "negocio": "Marca temporal UTC en que la entidad fue creada en la base de datos.",
      "origenNegocio": "convencion",
      "sistema": "TIMESTAMPTZ, obligatoria.",
+     "sensibilidad": "NINGUNA"
+    },
+    {
+     "nombre": "mes_consumido",
+     "tipo": "CHAR(7)",
+     "nulable": true,
+     "pk": false,
+     "negocio": "Atributo que representa mes consumido en el modelo de cuenta_publicitaria.",
+     "origenNegocio": "convencion",
+     "sistema": "CHAR(7), opcional.",
      "sensibilidad": "NINGUNA"
     }
    ],

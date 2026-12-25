@@ -1,0 +1,16 @@
+# H3 · Topes de gasto y «por qué no sale». Rama local, 2026-12-25.
+
+$ integrationTest --tests '*TopesDeGasto*'   antes de corregir: 5 de 6 en rojo
+- tres vistas de 0,0040 sumaban 0,00: la columna tenía 2 decimales y el costo 4
+- con un resto menor a una vista, la campaña seguía ACTIVA, ganaba el lugar y cada pedido respondía 422
+- el límite mensual no se aplicaba: nada escribía saldo_consumido_mes (ni al mostrar, ni al tocar, ni al aprobar)
+Después: 6 de 6.
+
+publicidad: integrationTest 306 · test 124 · testBarrido 2 · webTest 192 · contractTest y auditoria test.
+  5 fallas, todas de IdempotenciaPersistidaEnSubidasTest: necesitan el filtro de #977, que no está en esta rama. 0 en lo demás.
+Esquema y semillas dos veces sobre una base creada con dev 971a29d0a: 0 errores; las dos columnas quedan en NUMERIC(16,4).
+Humo: 167 OK, 0 FALLA sobre base nueva sembrada. Sobre la de dev, 166 y 1 FALLA (72 de 71 tablas selladas): dev tiene una más que esta rama.
+Backoffice: 604 specs, tipos, lint y 10 E2E; capturas de «Espera lugar» miradas en móvil y escritorio.
+
+Cuadre: consumido de la campaña 0,0120 = consumido del mes de la cuenta 0,0120 = tres vistas de 0,0040.
+Redondeo: no hay. Los cargos tienen 4 decimales y se guardan con 4; al mostrar un disponible se trunca a 2, a favor de no prometer de más.

@@ -39,7 +39,10 @@ public class EleccionDeAnuncio {
      */
     Eleccion elegir(DSLContext dsl, Espacio espacio, CU113EntregarAnuncio.Entrada entrada, OffsetDateTime ahora) {
         var vivos = candidatos.vivos(dsl, espacio.id(), ahora, reloj.hoy());
-        var suyos = vivos.stream().filter(c -> lePuedeTocar(dsl, c, entrada)).toList();
+        var suyos = vivos.stream()
+                .filter(EnCarrera::loPuedePagar)
+                .filter(c -> lePuedeTocar(dsl, c, entrada))
+                .toList();
         boolean lleno = vivos.stream().filter(EnCarrera::ocupaLugar).count() >= espacio.capacidadMaximaSimultanea();
         var ganador = SubastaDelEspacio.ganador(suyos.stream()
                 .filter(c -> !lleno || c.ocupaLugar())

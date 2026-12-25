@@ -11,7 +11,7 @@ import { ExplicadorDeVista } from '../../../nucleo/explicador-de-vista'
 import { Sesion } from '../../../nucleo/sesion'
 import { BarraDeLotes } from '../barra-de-lotes'
 import { ARMAR_ANUNCIOS, lotesDeAnuncios, type Anuncio } from '../dominio/cu183-anuncios'
-import { porcentajeEnPalabras, textosAnuncios as t, vistasEnPalabras } from './textos-de-anuncios'
+import { estadoEnPalabras, porcentajeEnPalabras, textosAnuncios as t, tonoDelEstado, vistasEnPalabras } from './textos-de-anuncios'
 
 /** CU-183 · los anuncios con su resultado a la vista. Quien arma crea desde acá; quien aprueba entra a cada uno a decidir. */
 @Component({
@@ -53,8 +53,8 @@ export class PantallaDeAnuncios {
   protected readonly lotes = lotesDeAnuncios()
   protected readonly porId = (a: Anuncio) => a.campanaId
   protected readonly puedeArmar = () => ARMAR_ANUNCIOS.some((p) => this.sesion.puede(p))
-  protected readonly tonoDe = (a: Anuncio) => t.tonos[a.estado]
-  protected readonly estadoDe = (a: Anuncio) => t.estados[a.estado]
+  protected readonly tonoDe = tonoDelEstado
+  protected readonly estadoDe = estadoEnPalabras
   protected readonly resultadoDe = (a: Anuncio) => {
     const porcentaje = porcentajeEnPalabras(a.desempeno)
     return vistasEnPalabras(a.desempeno) + (porcentaje ? ` · ${porcentaje} lo tocó` : '')

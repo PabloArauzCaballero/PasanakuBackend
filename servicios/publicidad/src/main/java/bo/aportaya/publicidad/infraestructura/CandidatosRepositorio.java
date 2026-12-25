@@ -2,10 +2,12 @@ package bo.aportaya.publicidad.infraestructura;
 
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.publicidad.dominio.PublicoDeAnuncio;
+import bo.aportaya.publicidad.dominio.SubastaDelEspacio;
 import bo.aportaya.publicidad.dominio.SubastaDelEspacio.Candidato;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.time.YearMonth;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -43,7 +45,10 @@ public class CandidatosRepositorio {
                                cj.presupuesto_diario AS presupuesto_diario,
                                cj.tope_por_persona_dia AS tope,
                                s.criterios->>'publico' AS publico,
-                               p.url_recurso   AS recurso
+                               p.url_recurso   AS recurso,
+                               c.presupuesto_total - c.presupuesto_consumido AS queda_del_total,
+                               cu.limite_gasto_mensual
+                                 - CASE WHEN cu.mes_consumido = ? THEN cu.saldo_consumido_mes ELSE 0 END AS queda_del_mes
                           FROM publicidad.anuncio a
                           JOIN publicidad.conjunto_anuncios cj ON cj.id = a.conjunto_anuncios_id
                           JOIN publicidad.campana_publicitaria c ON c.id = cj.campana_publicitaria_id
@@ -62,6 +67,7 @@ public class CandidatosRepositorio {
                          ORDER BY cj.id, a.id
                          FOR UPDATE OF cj
                         """,
+                        YearMonth.from(dia).toString(),
                         espacioId,
                         ahora,
                         ahora)
@@ -78,7 +84,9 @@ public class CandidatosRepositorio {
                 "EN_ENTREGA".equals(f.get("estado_anuncio", String.class)),
                 PublicoDeAnuncio.de(f.get("publico", String.class)),
                 Optional.ofNullable(f.get("tope", Integer.class)),
-                f.get("recurso", String.class)));
+                f.get("recurso", String.class),
+                f.get("queda_del_total", BigDecimal.class),
+                Optional.ofNullable(f.get("queda_del_mes", BigDecimal.class))));
     }
 
     /**
@@ -161,6 +169,7 @@ public class CandidatosRepositorio {
 
     /**
      * @param ocupaLugar ya se esta turnando: cuenta para la capacidad del espacio
+     * @param quedaDelMes vacio si la cuenta no tiene limite
      * @param publico vacio si el criterio guardado no es uno que el servicio sepa comprobar
      */
     public record EnCarrera(
@@ -168,5 +177,15 @@ public class CandidatosRepositorio {
             boolean ocupaLugar,
             Optional<PublicoDeAnuncio> publico,
             Optional<Integer> topePorPersonaDia,
-            String recurso) {}
+            String recurso,
+            BigDecimal quedaDelTotal,
+            Optional<BigDecimal> quedaDelMes) {
+
+        /** Lo que puede costar mostrarlo cabe en el total de la campana y en el limite mensual de la cuenta (R-PUB-02). */
+        public boolean loPuedePagar() {
+            var costo = SubastaDelEspacio.costoPosible(candidato.modeloPuja(), candidato.pujaMaxima());
+            return costo.compareTo(quedaDelTotal) <= 0
+                    && quedaDelMes.map(queda -> costo.compareTo(queda) <= 0).orElse(true);
+        }
+    }
 }

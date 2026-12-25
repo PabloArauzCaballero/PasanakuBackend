@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { armarEntrada, hoyEnLaPaz, problemasDe, type Borrador } from './borrador-de-anuncio'
 import { CON_VISTAS, SIN_VISTAS } from './anuncios.apoyo'
-import { gastoEnPalabras, porcentajeEnPalabras, resultadosDe, vistasEnPalabras } from './textos-de-anuncios'
+import { estadoEnPalabras, gastoEnPalabras, porcentajeEnPalabras, queSigueCon, resultadosDe, tonoDelEstado, vistasEnPalabras } from './textos-de-anuncios'
 
 const HOY = '2026-12-25'
 const borrador = (p: Partial<Borrador> = {}): Borrador => ({ cuenta: 'cp-1', imagen: 'p-1', nombre: 'Enero', lugar: 'INICIO', publico: 'TODAS', desde: '2026-12-26', hasta: '2026-12-31', moneda: 'BOB', total: '500', diario: '50', cobro: 'POR_MIL_VISTAS', precio: '20,10', tope: '3', ...p })
@@ -51,5 +51,20 @@ describe('anuncios · lo que se cuenta', () => {
     const mudo = resultadosDe({ ...CON_VISTAS, admiteToques: false, toques: 0, porcentajeDeToques: null }, 'BOB')
     expect(mudo[2]?.valor).toBe('No se puede tocar')
     expect(mudo[3]?.valor).toBe('No corresponde')
+  })
+})
+
+describe('anuncios · aprobado no es lo mismo que saliendo', () => {
+  it.each([
+    [undefined, 'Saliendo', 'mientras le quede presupuesto', 'ok'],
+    ['SIN_LUGAR', 'Espera lugar', 'ya tiene todos sus anuncios', 'aviso'],
+    ['EMPIEZA_DESPUES', 'Aprobado, todavía no empieza', 'en la fecha elegida', 'aviso'],
+    ['LIMITE_DEL_MES', 'Sin saldo este mes', 'el mes que viene', 'aviso'],
+    ['TERMINO', 'Terminado', 'último día', 'apagado'],
+  ] as const)('%s se lee «%s» y dice qué sigue', (noSalePor, estado, sigue, tono) => {
+    const a = { estado: 'ACTIVA', noSalePor } as const
+    expect(estadoEnPalabras(a)).toBe(estado)
+    expect(queSigueCon(a)).toContain(sigue)
+    expect(tonoDelEstado(a)).toBe(tono)
   })
 })

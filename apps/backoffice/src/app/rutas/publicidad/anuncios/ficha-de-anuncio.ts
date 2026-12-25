@@ -16,7 +16,7 @@ import { ExplicadorDeVista } from '../../../nucleo/explicador-de-vista'
 import { Sesion } from '../../../nucleo/sesion'
 import { accionesDeCampana } from '../dominio/cu111-campanas'
 import { accionesDeAnuncios, APROBAR_ANUNCIOS, ARMAR_ANUNCIOS, errorDeAnuncio, type Anuncio } from '../dominio/cu183-anuncios'
-import { resultadosDe, textosAnuncios as t } from './textos-de-anuncios'
+import { estadoEnPalabras, queSigueCon, resultadosDe, textosAnuncios as t, tonoDelEstado } from './textos-de-anuncios'
 import { VistaPreviaDeAnuncio } from './vista-previa-de-anuncio'
 
 type Accion = 'APROBAR' | 'RECHAZAR' | 'PAUSAR' | 'REANUDAR'
@@ -42,7 +42,7 @@ const importe = (d: { monto: string; moneda: string }) => `${d.monto.replace('.'
       @if (falla(); as f) {
         <ap-estado-de-error titulo="No pudimos abrir el anuncio." [mensaje]="f.mensaje" [trazaId]="f.trazaId" (reintentar)="cargar()" />
       } @else if (anuncio(); as a) {
-        <div class="fila"><ap-chip-estado [tono]="t.tonos[a.estado]">{{ t.estados[a.estado] }}</ap-chip-estado><p>{{ t.queSigue[a.estado] }}</p></div>
+        <div class="fila"><ap-chip-estado [tono]="tono(a)">{{ estado(a) }}</ap-chip-estado><p>{{ sigue(a) }}</p></div>
         @if (hecho()) { <ap-alerta tono="ok">{{ hecho() }}</ap-alerta> }
         <div class="fila">
           @if (aprueba() && a.estado === 'EN_REVISION') {
@@ -97,6 +97,9 @@ export class FichaDeAnuncio {
   private readonly sesion = inject(Sesion)
   private readonly id = inject(ActivatedRoute).snapshot.paramMap.get('anuncioId') ?? ''
   protected readonly t = t
+  protected readonly tono = tonoDelEstado
+  protected readonly estado = estadoEnPalabras
+  protected readonly sigue = queSigueCon
   protected readonly arma = () => ARMAR_ANUNCIOS.some((p) => this.sesion.puede(p))
   protected readonly aprueba = () => this.sesion.puede(APROBAR_ANUNCIOS)
 

@@ -1,4 +1,4 @@
-> **AVANCE: 47 / 51 — 92.2 %.** Los anuncios (CU-183) están en commits locales; el resto, en #978, #998 y #999.
+> **AVANCE: 49 / 53 — 92.5 %.** Los anuncios (CU-183) están en commits locales; el resto, en #978, #998 y #999.
 
 # Reporte — E8: push que dice lo que pasó, campañas con medición y anuncios
 
@@ -38,6 +38,8 @@
 | H3.S1.M14 | Las imágenes de un anuncio se suben, se listan y se ven contra el servicio real. Antes fallaban siempre: ninguna prueba lo veía porque abrían ellas la transacción | recorrido por HTTP | PASS junto con el filtro de #977 · `evidencia/h3-recorrido-de-roles.txt` |
 | H3.S1.M15 | Quien crea una campaña no la aprueba, y quien sube una imagen no la modera. Antes una persona con los dos roles podía aprobar lo suyo | `--tests '*CU111*' '*CU112*'` + `prueba_humo.sql` | PASS, primero visto fallar |
 | H3.S1.M16 | MARKETING crea, MODERADOR_CONTENIDO revisa la imagen y MARKETING_MANAGER aprueba, por API y por pantalla | recorrido contra `publicidad` real | PASS, capturas miradas · `evidencia/h3-recorrido-de-roles.txt` |
+| H3.S1.M17 | Los topes de gasto se cumplen. Antes lo gastado se redondeaba a centavos, el límite mensual no se aplicaba y un resto chico trababa el lugar | `--tests '*TopesDeGasto*'` | PASS, 5 de 6 vistas fallar antes · `evidencia/h3-topes-de-gasto.txt` |
+| H3.S1.M18 | La ficha y la lista dicen «Espera lugar», «Todavía no empieza», «Sin saldo este mes» o «Terminado» en vez de «Saliendo» | `--tests '*PorQueNoSale*'` + specs + E2E | PASS, capturas miradas |
 | H3.S1.M5, M6 y M8 | Entrega y liquidación con el rol real, factura con líneas y cuenta por cobrar en `erp` | `publicidad` y `erp` completos | PASS · #998 |
 | H3.S1.M9 a M12 | Arreglos de la revisión de R5: una sola moneda por cuenta, solo meses terminados, una cuenta por cobrar por factura y líneas que suman el total. Los tres primeros cobraban mal; las pruebas se vieron en rojo antes | `integrationTest` de `publicidad` y `erp` + `prueba_humo.sql` | PASS · `evidencia/h3-revision-r5.txt` |
 | H2.S1.M9 a M14 | Arreglos de la revisión de R5: vencimiento, tope que cuenta la duda, `identidad` confirma el permiso, dos personas para el horario y el tope, y lo menor | `check` + `integrationTest` de `notificaciones` e `identidad` + `prueba_humo.sql` | PASS · `evidencia/h2-revision-r5.txt` |
@@ -75,7 +77,9 @@ ninguna
 - Los clientes generados y `packages/simulado` se construyeron en el contenedor; no se versionan.
 
 ## Riesgos residuales
-- Si el lugar ya está lleno, el armado avisa que el anuncio va a esperar, pero la ficha de un anuncio aprobado dice «Saliendo» sin aclararlo. Falta decirlo también ahí.
+- La ficha no dice desde cuándo espera un anuncio: no se guarda la hora de la aprobación.
+- Con cobro por toque, el tope del día decide si se muestra; los toques sobre vistas ya mostradas pueden pasarlo. El total y el límite mensual no se pasan nunca.
+- Lo gastado antes de este cambio quedó guardado con dos decimales y no se recalcula.
 - **Los anuncios tienen que entrar después de #977.** En `dev`, el filtro de idempotencia consume el cuerpo de toda subida de archivos con `Idempotency-Key`: no se pueden subir imágenes de anuncios, y tampoco documentos del socio, imágenes de producto ni catálogos. Lo corrigió E7 y viaja en #977. Sin eso, `IdempotenciaPersistidaEnSubidasTest` falla.
 - Las campañas e imágenes anteriores no guardaron quién las creó: para esas, la regla de dos personas no se puede comprobar.
 - Si el proveedor no contesta o el proceso muere en el medio, el aviso no se repite: alguien puede quedarse sin recibirlo. Se informa como «sin confirmar».

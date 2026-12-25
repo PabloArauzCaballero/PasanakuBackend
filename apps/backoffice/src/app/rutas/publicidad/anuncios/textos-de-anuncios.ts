@@ -22,6 +22,13 @@ export const textosAnuncios = {
     RECHAZADA: 'No se aprobó. Armá uno nuevo con lo que haya que corregir.',
     FINALIZADA: 'Se gastó todo el presupuesto y no sale más.',
   } satisfies Record<Anuncio['estado'], string>,
+  /** Aprobado, pero hoy no lo ve nadie: decir «Saliendo» sería mentir. */
+  noSale: {
+    EMPIEZA_DESPUES: { estado: 'Aprobado, todavía no empieza', sigue: 'Está aprobado. Empieza a salir en la fecha elegida.' },
+    SIN_LUGAR: { estado: 'Espera lugar', sigue: 'Está aprobado, pero ese lugar ya tiene todos sus anuncios. Sale cuando termine o se pause alguno.' },
+    LIMITE_DEL_MES: { estado: 'Sin saldo este mes', sigue: 'El anunciante llegó a su límite de gasto del mes. Vuelve a salir el mes que viene, si sigue dentro de sus fechas.' },
+    TERMINO: { estado: 'Terminado', sigue: 'Ya pasó su último día. No sale más.' },
+  } satisfies Record<NonNullable<Anuncio['noSalePor']>, { estado: string; sigue: string }>,
   revision: { PENDIENTE: 'Espera revisión', APROBADA: 'Lista para usar', RECHAZADA: 'No se aprobó' } satisfies Record<Imagen['estadoModeracion'], string>,
   tonosDeRevision: { PENDIENTE: 'aviso', APROBADA: 'ok', RECHAZADA: 'error' } satisfies Record<Imagen['estadoModeracion'], Tono>,
   cobros: { POR_MIL_VISTAS: 'Cada mil vistas', POR_TOQUE: 'Cada toque' } satisfies Record<Anuncio['cobro'], string>,
@@ -48,6 +55,10 @@ export const textosAnuncios = {
     'AP-CU111-01': 'El presupuesto es mayor que lo que le queda al anunciante este mes.',
   } as Readonly<Record<string, string>>,
 } as const
+
+export const estadoEnPalabras = (a: Pick<Anuncio, 'estado' | 'noSalePor'>) => (a.noSalePor ? textosAnuncios.noSale[a.noSalePor].estado : textosAnuncios.estados[a.estado])
+export const queSigueCon = (a: Pick<Anuncio, 'estado' | 'noSalePor'>) => (a.noSalePor ? textosAnuncios.noSale[a.noSalePor].sigue : textosAnuncios.queSigue[a.estado])
+export const tonoDelEstado = (a: Pick<Anuncio, 'estado' | 'noSalePor'>): Tono => (!a.noSalePor ? textosAnuncios.tonos[a.estado] : a.noSalePor === 'TERMINO' ? 'apagado' : 'aviso')
 
 const conMiles = (n: number) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.')
 /** Cuánta gente es, o que no se sabe: nunca un cero que nadie midió. */

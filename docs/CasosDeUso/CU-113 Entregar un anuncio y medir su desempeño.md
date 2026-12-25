@@ -83,6 +83,7 @@ export const ErroresCU113 = {
   ESPACIO_SIN_CUPO: 'AP-CU113-02',
   PRESUPUESTO_AGOTADO: 'AP-CU113-03',
   ANUNCIO_SIN_DESTINO: 'AP-CU113-04',
+  LIMITE_MENSUAL_ALCANZADO: 'AP-CU113-05',
 } as const
 ```
 
@@ -92,6 +93,7 @@ export const ErroresCU113 = {
 | `ESPACIO_SIN_CUPO` | Los anuncios que se turnan llenan la `capacidad_maxima_simultanea`, ninguno puede salir ahora y hay otro esperando. A la app se le responde sin anuncio |
 | `PRESUPUESTO_AGOTADO` | El cargo de una impresión o de un clic supera el presupuesto restante de la `campana_publicitaria` (422; el tope se aplica en la escritura, no con el CHECK) |
 | `ANUNCIO_SIN_DESTINO` | Se toca un anuncio cuyo anunciante no tiene página en la tienda |
+| `LIMITE_MENSUAL_ALCANZADO` | El cargo pasa el límite mensual de la cuenta, que comparten todas sus campañas (R-PUB-02) |
 
 ## Descomposición atómica
 

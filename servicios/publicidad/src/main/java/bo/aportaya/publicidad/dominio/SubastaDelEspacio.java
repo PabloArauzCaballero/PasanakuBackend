@@ -58,9 +58,13 @@ public final class SubastaDelEspacio {
          * un toque que si se cobra: sin plata para ese toque no se muestra, o el tope del dia no seria un tope.
          */
         public boolean puedeEntregar() {
-            BigDecimal posible = costoDeLaImpresion().max(costoDeClic(modeloPuja, pujaMaxima));
-            return posible.compareTo(disponibleHoy()) <= 0;
+            return costoPosible(modeloPuja, pujaMaxima).compareTo(disponibleHoy()) <= 0;
         }
+    }
+
+    /** Lo que puede costar mostrarlo una vez: la vista, o el toque que traiga. */
+    public static BigDecimal costoPosible(String modeloPuja, BigDecimal pujaMaxima) {
+        return costoDeImpresion(modeloPuja, pujaMaxima).max(costoDeClic(modeloPuja, pujaMaxima));
     }
 
     /** Lo que cuesta una impresion segun el modelo de puja. */

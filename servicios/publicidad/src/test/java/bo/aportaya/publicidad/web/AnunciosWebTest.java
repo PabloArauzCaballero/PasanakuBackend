@@ -213,6 +213,7 @@ class AnunciosWebTest {
                 "Campaña",
                 "Socio SRL",
                 "ACTIVA",
+                Optional.of("SIN_LUGAR"),
                 OffsetDateTime.now(),
                 Optional.empty(),
                 cien,

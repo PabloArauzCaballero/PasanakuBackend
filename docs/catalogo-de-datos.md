@@ -9810,7 +9810,7 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 | `nombre` | VARCHAR(120) | Nombre descriptivo de la entidad para visualización y referencia en el sistema. | VARCHAR(120), obligatoria. | NINGUNA |
 | `objetivo` | VARCHAR(25) | Atributo que representa objetivo en el modelo de `campana_publicitaria`. | VARCHAR(25), obligatoria. | NINGUNA |
 | `presupuesto_total` | DECIMAL(14,2) | Atributo que representa presupuesto total en el modelo de `campana_publicitaria`. | DECIMAL(14,2), obligatoria. | NINGUNA |
-| `presupuesto_consumido` | DECIMAL(14,2) | Atributo que representa presupuesto consumido en el modelo de `campana_publicitaria`. | DECIMAL(14,2), obligatoria. | NINGUNA |
+| `presupuesto_consumido` | DECIMAL(16,4) | Atributo que representa presupuesto consumido en el modelo de `campana_publicitaria`. | DECIMAL(16,4), obligatoria. | NINGUNA |
 | `moneda` | CHAR(3) | Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). | CHAR(3), obligatoria. | NINGUNA |
 | `fecha_inicio` | TIMESTAMPTZ | Marca temporal o fecha de inicio en `campana_publicitaria`. | TIMESTAMPTZ, obligatoria. | NINGUNA |
 | `fecha_fin` | TIMESTAMPTZ | Marca temporal o fecha de fin en `campana_publicitaria`. | TIMESTAMPTZ, opcional. | NINGUNA |
@@ -9988,9 +9988,10 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 | `anunciante_id` | UUID | Referencia por clave foránea a la entidad `anunciante`. | UUID, obligatoria, referencia a `anunciante`. | NINGUNA |
 | `limite_gasto_mensual` | DECIMAL(14,2) | Atributo que representa limite gasto mensual en el modelo de `cuenta_publicitaria`. | DECIMAL(14,2), opcional. | NINGUNA |
 | `moneda` | CHAR(3) | Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2). | CHAR(3), obligatoria. | NINGUNA |
-| `saldo_consumido_mes` | DECIMAL(14,2) | Atributo que representa saldo consumido mes en el modelo de `cuenta_publicitaria`. | DECIMAL(14,2), obligatoria, sensibilidad financiero. | FINANCIERO |
+| `saldo_consumido_mes` | DECIMAL(16,4) | Atributo que representa saldo consumido mes en el modelo de `cuenta_publicitaria`. | DECIMAL(16,4), obligatoria, sensibilidad financiero. | FINANCIERO |
 | `estado` | VARCHAR(15) | Estado operativo o fase del ciclo de vida en que se encuentra el registro. | VARCHAR(15), obligatoria, índice b-tree. | NINGUNA |
 | `creada_en` | TIMESTAMPTZ | Marca temporal UTC en que la entidad fue creada en la base de datos. | TIMESTAMPTZ, obligatoria. | NINGUNA |
+| `mes_consumido` | CHAR(7) | Atributo que representa mes consumido en el modelo de `cuenta_publicitaria`. | CHAR(7), opcional. | NINGUNA |
 
 ### `denuncia_resena`
 

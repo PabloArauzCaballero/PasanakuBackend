@@ -122,6 +122,8 @@
 | H3.S1.M14 | Listar, subir y ver imágenes abren su transacción: contra el servicio real respondían 422 | la imagen se sube, se lista y la persona la descarga | recorrido por HTTP + `integrationTest --tests '*EnSubidas*'` | HECHO (`evidencia/h3-recorrido-de-roles.txt`, commit local; la subida necesita #977) |
 | H3.S1.M15 | Quien crea una campaña no la aprueba y quien sube una imagen no la modera, aunque tenga los dos roles (R-PUB-43, R-PUB-05) | el servicio responde 422 y la base lo rechaza | `integrationTest --tests '*CU111*' --tests '*CU112*'` + `prueba_humo.sql` | HECHO (`evidencia/h3-recorrido-de-roles.txt`, commit local) |
 | H3.S1.M16 | Repetir el recorrido con los roles MARKETING y MARKETING_MANAGER de E13 | crear → revisar imagen → aprobar → publicada, con sus permisos leídos de la semilla | recorrido por HTTP | HECHO (`evidencia/h3-recorrido-de-roles.txt`, con la semilla de E13 en 6fa88d77b) |
+| H3.S1.M17 | Los tres topes de quien anuncia se cumplen al centavo: total, día y límite mensual de la cuenta | ninguna vista ni toque pasa un tope; un resto que no alcanza termina la campaña | `integrationTest --tests '*TopesDeGasto*'` | HECHO (`evidencia/h3-topes-de-gasto.txt`, commit local) |
+| H3.S1.M18 | La ficha dice por qué un anuncio aprobado no está saliendo | lleno, sin empezar, sin saldo del mes o terminado no se leen «Saliendo» | `integrationTest --tests '*PorQueNoSale*'` + specs + `visual-anuncios.e2e.ts` | HECHO (`evidencia/h3-topes-de-gasto.txt`, commit local) |
 
 ## H4 — La app (PR 5)
 **CA:** Dada una persona con sesión, cuando abre Inicio, entonces ve a lo sumo un anuncio marcado «Publicidad», y nunca en pagar, retirar o confirmar; y puede prender o apagar los avisos comerciales.
