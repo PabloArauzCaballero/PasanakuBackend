@@ -133,7 +133,7 @@
 | H3.S1.M9 | CU-58 genera y entrega el archivo, con permiso, rastro y vencimiento | El archivo trae lo mismo que la pantalla y vence | prueba de integración | TODO |
 | H3.S1.M10 | Pieza común de documentos, modelo y CSV, en `comun-documentos` (`-h3`) | Ningún texto se ejecuta, con cuatro separadores | `:plataforma:comun-documentos:check` y LibreOffice real → `evidencia/h3-csv-libreoffice.txt` | HECHO |
 | H3.S1.M11 | La misma pieza en PDF (`-h4`) | Cada página repite el encabezado, los totales van al final, 98 páginas entran en 32 MB y no hay más de dos a la vez | `:plataforma:comun-documentos:check`, páginas miradas → `evidencia/h4-pdf.txt` | HECHO |
-| H3.S1.M13 | Tope de descargas vivas por persona (P2 de R6, rama nueva sobre `-h4`) | La descarga que pasa el tope se rechaza sin afectar a otros | `:plataforma:comun-documentos:test` | TODO |
+| H3.S1.M13 | Tope de tres descargas vivas por persona (P2 de R6, `claude/e16-descargas-por-persona-20261225`, desde `dev`) | La descarga que pasa el tope se rechaza sin afectar a otros | `:plataforma:comun-documentos:test` → 76, 0 fallas; sin el tope, falla | HECHO |
 | H3.S1.M12 | Una descarga lenta no deja sin PDF a los demás (P1 de R6, `-h4`) | Con dos descargas trabadas, un tercero recibe el suyo; una persona no junta dos | `:plataforma:comun-documentos:test --tests '*TurnosDePdf*'` → `evidencia/h4-pdf.txt` | HECHO |
 
 ## Riesgos y bloqueos previstos
