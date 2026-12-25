@@ -1,22 +1,28 @@
 import 'package:aportaya_cliente_publicidad/aportaya_cliente_publicidad.dart';
 import 'package:aportaya_diseno/atomos/avatar.dart';
-import 'package:aportaya_diseno/atomos/chip_estado.dart';
+import 'package:aportaya_diseno/moleculas/estrellas.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// La cabecera de la página del socio: logo (o sus iniciales si no hay o no carga), nombre
-/// verificado, categoría principal y descripción. Solo lo que el contrato da (respuesta mínima:
+import 'dominio/lectura_de_la_tienda.dart';
+import 'foto_de_la_oferta.dart';
+import 'textos_del_socio.dart';
+
+/// La cabecera de la página del socio: logo (o sus iniciales si no hay o no carga), nombre,
+/// que es un negocio verificado, su categoría, cómo lo calificaron, sus ventas y su descripción. Solo lo que el contrato da (respuesta mínima:
 /// nunca documento ni contacto).
-class CabeceraDelSocio extends StatelessWidget {
+class CabeceraDelSocio extends ConsumerWidget {
   const CabeceraDelSocio({super.key, required this.perfil});
   final PerfilPublicoDeSocio perfil;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final t = Tokens.of(context);
     final p = perfil;
-    final logo = p.logoUrl;
+    final logo = direccionDeImagen(p.logoUrl);
     final categoria = p.categoriaPrincipal;
+    final chico = Tipo.cuerpoChico.copyWith(color: t.text2);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -25,7 +31,9 @@ class CabeceraDelSocio extends StatelessWidget {
             Avatar(
               nombre: p.nombre,
               tamano: Espacio.s7 + Espacio.s4,
-              imagen: logo == null ? null : NetworkImage(logo),
+              imagen: logo == null
+                  ? null
+                  : ref.watch(imagenDeLaTiendaProvider)(logo),
             ),
             const SizedBox(width: Espacio.s3),
             Expanded(
@@ -41,8 +49,22 @@ class CabeceraDelSocio extends StatelessWidget {
                   ),
                   if (categoria != null) ...[
                     const SizedBox(height: Espacio.s1),
-                    ChipEstado(texto: categoria.nombre),
-                  ],
+                    Text(
+                      '${TextosDelSocio.verificado} · ${categoria.nombre}',
+                      style: chico,
+                    ),
+                  ] else
+                    Text(TextosDelSocio.verificado, style: chico),
+                  Estrellas(
+                    promedio: p.calificacion.promedio,
+                    cantidad: p.calificacion.cantidad,
+                    compacta: true,
+                  ),
+                  if (p.ventasConfirmadas > 0)
+                    Text(
+                      TextosDelSocio.ventasHechas(p.ventasConfirmadas),
+                      style: chico,
+                    ),
                 ],
               ),
             ),

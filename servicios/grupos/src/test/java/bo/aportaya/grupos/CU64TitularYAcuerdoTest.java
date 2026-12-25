@@ -140,8 +140,8 @@ class CU64TitularYAcuerdoTest extends BaseDeCU64 {
                 Optional.of(escenario.cupo()),
                 contexto()));
 
-        UUID usuarioEntrante = dsl.fetchOne(
-                        "SELECT usuario_id FROM grupos.participante WHERE id = ?", escenario.entrante())
+        UUID usuarioEntrante = dslFixtura
+                .fetchOne("SELECT usuario_id FROM grupos.participante WHERE id = ?", escenario.entrante())
                 .get(0, UUID.class);
         assertThat(filas).singleElement().satisfies(f -> {
             assertThat(f.id()).isEqualTo(acuerdo);
@@ -171,7 +171,7 @@ class CU64TitularYAcuerdoTest extends BaseDeCU64 {
         UUID segundo = ejecutar(escenario, Optional.of(acuerdo), escenario.grupo(), escenario.saliente());
 
         assertThat(segundo).isEqualTo(primero);
-        assertThat(dsl.fetchCount(
+        assertThat(dslFixtura.fetchCount(
                         DSL.table("grupos.traspaso_cupo"), DSL.field("cupo_id").eq(escenario.cupo())))
                 .isEqualTo(1);
         assertThat(titularDelCupo(escenario.cupo())).isEqualTo(escenario.entrante());
@@ -202,7 +202,7 @@ class CU64TitularYAcuerdoTest extends BaseDeCU64 {
         } finally {
             hilos.shutdownNow();
         }
-        assertThat(dsl.fetchCount(
+        assertThat(dslFixtura.fetchCount(
                         DSL.table("grupos.traspaso_cupo"), DSL.field("cupo_id").eq(escenario.cupo())))
                 .isEqualTo(1);
         assertThat(titularDelCupo(escenario.cupo())).isEqualTo(escenario.entrante());
@@ -269,7 +269,8 @@ class CU64TitularYAcuerdoTest extends BaseDeCU64 {
     }
 
     private String estadoDelAcuerdo(UUID acuerdo) {
-        return dsl.fetchOne("SELECT estado FROM grupos.acuerdo WHERE id = ?", acuerdo)
+        return dslFixtura
+                .fetchOne("SELECT estado FROM grupos.acuerdo WHERE id = ?", acuerdo)
                 .get(0, String.class);
     }
 }

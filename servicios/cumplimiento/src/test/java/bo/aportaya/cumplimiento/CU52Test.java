@@ -55,7 +55,7 @@ class CU52Test extends BaseDeCumplimiento {
         assertThat(salida.diasHabilesPlazo()).isEqualTo(5);
         // Guardado, no derivado: si se recalculara, un feriado nuevo movería el plazo
         // que ya se le prometio al cliente.
-        var guardado = dsl.fetchOne(
+        var guardado = dslFixtura.fetchOne(
                 "SELECT plazo_respuesta, dias_habiles_plazo FROM cumplimiento.reclamo_cliente WHERE id = ?",
                 salida.reclamoId());
         assertThat(guardado.get("plazo_respuesta", OffsetDateTime.class)).isEqualTo(salida.plazoRespuesta());

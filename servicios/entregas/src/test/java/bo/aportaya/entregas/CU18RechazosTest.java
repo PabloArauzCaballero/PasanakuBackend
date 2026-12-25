@@ -103,7 +103,8 @@ class CU18RechazosTest extends BaseDeEntregas {
         UUID usuario = fixtura.usuario();
         ContextoSesion ctx = contextoDe(usuario);
         SalidaRegistro cuenta = registrar(ctx);
-        String hash = dsl.fetchOne(
+        String hash = dslFixtura
+                .fetchOne(
                         "SELECT hash_numero_cuenta FROM entregas.cuenta_bancaria_beneficiario WHERE id = ?",
                         cuenta.cuentaId())
                 .get("hash_numero_cuenta", String.class);

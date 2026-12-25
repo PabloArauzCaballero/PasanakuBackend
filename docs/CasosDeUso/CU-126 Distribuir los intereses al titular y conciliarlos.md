@@ -137,7 +137,7 @@ Entonces se reparte al titular de la posicion, por su periodo y con su retencion
 
 Dado un devengo propio que no corrio hasta el corte
 Cuando se acredita el interes
-Entonces queda una discrepancia con su motivo a la vista y el titular cobra igual lo que pago el emisor
+Entonces queda una discrepancia con su motivo a la vista y el titular recupera igual su capital
 
 Dado un DPF cancelado antes del vencimiento
 Cuando se acredita el interes

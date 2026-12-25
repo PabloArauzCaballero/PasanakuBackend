@@ -30,8 +30,8 @@ import org.springframework.stereotype.Component;
  * <p>Degradacion declarada (regla 98.2.4): con el libro caido NO se invierte. Cada
  * operacion falla cerrada con {@link LibroNoDisponible}; las que ya tienen intencion
  * persistida ({@code instruccion_libro}) quedan pendientes y se reintentan con la MISMA
- * clave, de modo que repetirlas no mueva plata dos veces. Un 422 por saldo insuficiente es
- * el unico rechazo que se traduce a una decision; cualquier otra respuesta que no sea un
+ * clave, de modo que repetirlas no mueva plata dos veces. Un 422 por saldo insuficiente o
+ * por pedir mas que el capital propio son los unicos rechazos que se traducen a una decision; cualquier otra respuesta que no sea un
  * exito se trata como «no se sabe» y queda para revision.
  *
  * <p>El contrato de retencion y de saldo existe en {@code nucleo-financiero}; el debito
@@ -45,6 +45,7 @@ public class LibroPorHttp implements LibroDelTitular {
 
     private static final ObjectMapper JSON = new ObjectMapper();
     private static final String SALDO_INSUFICIENTE = "AP-CU13-01";
+    private static final String SOBRE_EL_CAPITAL = "AP-CU12-18";
 
     private final URI base;
     private final Duration timeout;
@@ -60,7 +61,7 @@ public class LibroPorHttp implements LibroDelTitular {
                     .failureRateThreshold(50)
                     .waitDurationInOpenState(Duration.ofSeconds(30))
                     .permittedNumberOfCallsInHalfOpenState(3)
-                    .ignoreExceptions(SaldoInsuficiente.class)
+                    .ignoreExceptions(SaldoInsuficiente.class, SobreElCapital.class)
                     .recordExceptions(LibroNoDisponible.class)
                     .build());
 
@@ -146,7 +147,8 @@ public class LibroPorHttp implements LibroDelTitular {
     }
 
     @Override
-    public UUID acreditarRescate(UUID cuentaId, Dinero monto, String clave, UUID referenciaRescate) {
+    public UUID acreditarRescate(
+            UUID cuentaId, Dinero monto, String clave, UUID referenciaRescate, UUID ordenInversionId) {
         Map<String, Object> cuerpo = Map.of(
                 "cuentaBilleteraId", cuentaId.toString(),
                 "monto",
@@ -155,7 +157,8 @@ public class LibroPorHttp implements LibroDelTitular {
                                 monto.monto().toPlainString(),
                                 "moneda",
                                 monto.moneda().name()),
-                "referenciaId", referenciaRescate.toString());
+                "referenciaId", referenciaRescate.toString(),
+                "ordenInversionId", ordenInversionId.toString());
         return UUID.fromString(enviar(post("/billetera/inversiones/acreditaciones", clave, cuerpo, true))
                 .path("transaccionId")
                 .asText());
@@ -230,10 +233,14 @@ public class LibroPorHttp implements LibroDelTitular {
             if (s >= 200 && s < 300) {
                 return JSON.readTree(r.body());
             }
-            if (s == 422
-                    && SALDO_INSUFICIENTE.equals(
-                            JSON.readTree(r.body()).path("codigo").asText())) {
-                throw new SaldoInsuficiente();
+            if (s == 422) {
+                String codigo = JSON.readTree(r.body()).path("codigo").asText();
+                if (SALDO_INSUFICIENTE.equals(codigo)) {
+                    throw new SaldoInsuficiente();
+                }
+                if (SOBRE_EL_CAPITAL.equals(codigo)) {
+                    throw new SobreElCapital();
+                }
             }
             throw new LibroNoDisponible("El libro respondio " + s);
         } catch (InterruptedException e) {

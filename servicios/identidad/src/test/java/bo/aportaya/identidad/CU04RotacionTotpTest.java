@@ -44,7 +44,14 @@ class CU04RotacionTotpTest extends BaseDeCU04 {
         var llaves = new LlavesDeFactor("1:" + LLAVE, "1");
         var verificador =
                 new VerificadorTotp(datos, factores, llaves, Reloj.delSistema(), transaccion.getTransactionManager());
-        enrolar = new EnrolarTotp(datos, factores, llaves, verificador, new Outbox("identidad"), Reloj.delSistema());
+        enrolar = new EnrolarTotp(
+                datos,
+                factores,
+                llaves,
+                verificador,
+                new Outbox("identidad"),
+                Reloj.delSistema(),
+                PiezasDeOperador.respaldos());
         rotar = new RotarTotp(
                 datos,
                 factores,
@@ -222,6 +229,6 @@ class CU04RotacionTotpTest extends BaseDeCU04 {
     }
 
     private static String telefonoUnico() {
-        return "+5917%07d".formatted(Math.floorMod(UUID.randomUUID().getMostSignificantBits(), 10_000_000L));
+        return TelefonosDePrueba.unico();
     }
 }

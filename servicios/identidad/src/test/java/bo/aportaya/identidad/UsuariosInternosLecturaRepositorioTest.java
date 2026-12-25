@@ -176,6 +176,6 @@ class UsuariosInternosLecturaRepositorioTest {
 
     /** E.164 boliviano de ocho digitos, distinto en cada llamada: la base de pruebas es compartida. */
     private static String telefonoUnico() {
-        return "+5917%07d".formatted(Math.floorMod(UUID.randomUUID().getMostSignificantBits(), 10_000_000L));
+        return TelefonosDePrueba.unico();
     }
 }

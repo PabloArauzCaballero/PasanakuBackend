@@ -1,0 +1,19 @@
+#1007, job 159936581614: Wait strategy failed. Container exited with code 126 (la salida del contenedor no quedo en el registro)
+
+Contenedor apache/kafka:3.8.1, Docker 29.10.2, Testcontainers 1.21.4
+Orden de la biblioteca: while [ ! -f /tmp/testcontainers_start.sh ]; do sleep 0.1; done; /tmp/testcontainers_start.sh
+
+Solo Docker, guion de tres lineas copiado con `docker cp`:
+  orden de la biblioteca, uno por vez                     150 bien ·  0 con 126
+  orden de la biblioteca, cuatro a la vez, CPU ocupada    400 bien ·  0 con 126
+  misma orden sin la pausa de 0,1 s                         1 bien · 99 con 126  «sh: /tmp/testcontainers_start.sh: Text file busy»
+  esperando la marca, tambien sin pausa                   100 bien ·  0 con 126
+
+Con las clases reales, broker completo:
+  KafkaContainer sin pausa   0 bien · 3 con 126  «sh: /tmp/testcontainers_start.sh: Text file busy»
+  KafkaDePrueba sin pausa   15 bien · 0
+  KafkaDePrueba tal cual    10 bien · 0
+
+La orden es identica en testcontainers-kafka 2.0.5, la ultima publicada (leida de su .jar).
+
+Suites: comun-mensajeria:test 38, 0 fallas · notificaciones Kafka 3, 0 fallas · conversaciones CU153DosReplicas 3, 0 fallas

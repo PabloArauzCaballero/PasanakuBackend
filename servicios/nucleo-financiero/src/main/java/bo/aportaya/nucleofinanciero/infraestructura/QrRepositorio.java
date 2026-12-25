@@ -1,5 +1,6 @@
 package bo.aportaya.nucleofinanciero.infraestructura;
 
+import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
 import java.math.BigDecimal;
@@ -18,6 +19,10 @@ import org.springframework.stereotype.Component;
  * vencimiento y estado viven aca, de modo que alterar el QR no puede cambiar a quien se paga ni
  * cuanto. El estado cambia con un UPDATE condicionado a que siga vigente: la carrera la decide la
  * base, no un {@code if}.
+ *
+ * <p><b>Todo corre con el rol de sistema.</b> La politica de fila de esta tabla no deja pasar a ninguna persona: quien paga
+ * no es el dueno del cobro, y abrirla al titular tampoco alcanzaria. Quien llama ya comprobo de quien es la billetera (al
+ * emitir) o tiene el contenido firmado (al leer y pagar), que es lo que autoriza a ver ESE cobro.
  */
 @Component
 public class QrRepositorio {
@@ -32,7 +37,7 @@ public class QrRepositorio {
             Optional<OffsetDateTime> expiraEn,
             OffsetDateTime ahora) {
         UUID id = UUID.randomUUID();
-        dsl.insertInto(DSL.table(DSL.name("nucleo_financiero", "qr_transferencia")))
+        Datos.comoSistema(dsl, () -> dsl.insertInto(DSL.table(DSL.name("nucleo_financiero", "qr_transferencia")))
                 .set(DSL.field("id", UUID.class), id)
                 .set(DSL.field("cuenta_billetera_id", UUID.class), cuentaId)
                 .set(DSL.field("modalidad", String.class), modalidad)
@@ -44,7 +49,7 @@ public class QrRepositorio {
                 .set(DSL.field("estado", String.class), "VIGENTE")
                 .set(DSL.field("expira_en", OffsetDateTime.class), expiraEn.orElse(null))
                 .set(DSL.field("creado_en", OffsetDateTime.class), ahora)
-                .execute();
+                .execute());
         return id;
     }
 
@@ -71,7 +76,8 @@ public class QrRepositorio {
                         DSL.field("transaccion_id", UUID.class))
                 .from(DSL.table(DSL.name("nucleo_financiero", "qr_transferencia")))
                 .where(DSL.field("id", UUID.class).eq(qrId));
-        Record fila = bloquear ? consulta.forUpdate().fetchOne() : consulta.fetchOne();
+        Record fila =
+                Datos.comoSistema(dsl, () -> bloquear ? consulta.forUpdate().fetchOne() : consulta.fetchOne());
         return Optional.ofNullable(fila).map(QrRepositorio::mapear);
     }
 
@@ -93,23 +99,36 @@ public class QrRepositorio {
 
     /** Consume el QR dinamico, solo si sigue vigente. */
     public boolean usar(DSLContext dsl, UUID qrId, UUID transaccionId, OffsetDateTime ahora) {
-        return dsl.update(DSL.table(DSL.name("nucleo_financiero", "qr_transferencia")))
+        return Datos.comoSistema(dsl, () -> dsl.update(DSL.table(DSL.name("nucleo_financiero", "qr_transferencia")))
                         .set(DSL.field("estado", String.class), "USADO")
                         .set(DSL.field("transaccion_id", UUID.class), transaccionId)
                         .set(DSL.field("usado_en", OffsetDateTime.class), ahora)
                         .where(DSL.field("id", UUID.class).eq(qrId))
                         .and(DSL.field("estado").eq("VIGENTE"))
                         .and(DSL.field("modalidad").eq("DINAMICO"))
-                        .execute()
+                        .execute())
                 > 0;
     }
 
     /** El numero de cuenta enmascarado: lo unico de la cuenta destino que ve quien paga. */
     public Optional<String> numeroDeCuenta(DSLContext dsl, UUID cuentaId) {
-        return Optional.ofNullable(dsl.select(DSL.field("numero_cuenta", String.class))
-                .from(DSL.table(DSL.name("nucleo_financiero", "cuenta_billetera")))
-                .where(DSL.field("id", UUID.class).eq(cuentaId))
-                .fetchOne(DSL.field("numero_cuenta", String.class)));
+        return Datos.comoSistema(
+                dsl,
+                () -> Optional.ofNullable(dsl.select(DSL.field("numero_cuenta", String.class))
+                        .from(DSL.table(DSL.name("nucleo_financiero", "cuenta_billetera")))
+                        .where(DSL.field("id", UUID.class).eq(cuentaId))
+                        .fetchOne(DSL.field("numero_cuenta", String.class))));
+    }
+
+    /** El negocio duenio de la cuenta que cobra, o vacio si es la billetera de una persona. */
+    public Optional<UUID> negocioDe(DSLContext dsl, UUID cuentaId) {
+        return Datos.comoSistema(
+                dsl,
+                () -> Optional.ofNullable(dsl.select(DSL.field("socio_comercial_id", UUID.class))
+                        .from(DSL.table(DSL.name("nucleo_financiero", "cuenta_billetera")))
+                        .where(DSL.field("id", UUID.class).eq(cuentaId))
+                        .and(DSL.field("tipo", String.class).eq("SOCIO_COMERCIAL"))
+                        .fetchOne(DSL.field("socio_comercial_id", UUID.class))));
     }
 
     public record Qr(
@@ -126,5 +145,13 @@ public class QrRepositorio {
         public boolean esDinamico() {
             return "DINAMICO".equals(modalidad);
         }
+    }
+    /** Cuando ocurrio el pago, segun el libro: el reintento muestra la hora del original. */
+    public OffsetDateTime pagadoEn(DSLContext dsl, UUID transaccionId) {
+        return Datos.comoSistema(dsl, () -> dsl.select(DSL.field("ocurrida_en", OffsetDateTime.class))
+                .from(DSL.table(DSL.name("nucleo_financiero", "transaccion_billetera")))
+                .where(DSL.field("id", UUID.class).eq(transaccionId))
+                .fetchSingle()
+                .value1());
     }
 }

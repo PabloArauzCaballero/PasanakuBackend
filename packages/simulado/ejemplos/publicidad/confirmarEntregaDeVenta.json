@@ -1,0 +1,98 @@
+{
+  "servicio": "publicidad",
+  "operacion": "confirmarEntregaDeVenta",
+  "metodo": "post",
+  "ruta": "/socios/{socioId}/ventas/{compraId}/entrega",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "compraId": "5e7a0000-0000-4000-8000-000000000503",
+        "publicacionId": "5e7a0000-0000-4000-8000-000000000001",
+        "titulo": "Café de altura en grano 500 g",
+        "comprador": "Cliente de AportaYa",
+        "monto": {
+          "monto": "120.00",
+          "moneda": "BOB"
+        },
+        "estado": "PAGADA",
+        "creadaEn": "2026-12-20T14:20:00Z",
+        "entregadaEn": "2026-12-22T16:05:00Z",
+        "venceEn": "2026-12-27T14:20:00Z",
+        "sucursal": "Centro"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "compraId": "5e7a0000-0000-4000-8000-000000000503",
+        "publicacionId": "5e7a0000-0000-4000-8000-000000000001",
+        "titulo": "Café de altura en grano 500 g",
+        "comprador": "Cliente de AportaYa",
+        "monto": {
+          "monto": "120.00",
+          "moneda": "BOB"
+        },
+        "estado": "PAGADA",
+        "creadaEn": "2026-12-20T14:20:00Z",
+        "entregadaEn": "2026-12-22T16:05:00Z",
+        "venceEn": "2026-12-27T14:20:00Z",
+        "sucursal": "Centro"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "compraId": "5e7a0000-0000-4000-8000-000000000503",
+        "publicacionId": "5e7a0000-0000-4000-8000-000000000001",
+        "titulo": "Café de altura en grano 500 g",
+        "comprador": "Cliente de AportaYa",
+        "monto": {
+          "monto": "120.00",
+          "moneda": "BOB"
+        },
+        "estado": "ENTREGA_CONFIRMADA",
+        "creadaEn": "2026-12-20T14:20:00Z",
+        "entregadaEn": "2026-12-22T16:05:00Z",
+        "venceEn": "2026-12-27T14:20:00Z",
+        "sucursal": "Centro"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "compraId": "5e7a0000-0000-4000-8000-000000000503",
+        "publicacionId": "5e7a0000-0000-4000-8000-000000000001",
+        "titulo": "Café de altura en grano 500 g",
+        "comprador": "Cliente de AportaYa",
+        "monto": {
+          "monto": "120.00",
+          "moneda": "BOB"
+        },
+        "estado": "PAGADA",
+        "creadaEn": "2026-12-20T14:20:00Z",
+        "entregadaEn": "2026-12-22T16:05:00Z",
+        "venceEn": "2026-12-27T14:20:00Z",
+        "sucursal": "Centro"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU167-06",
+        "mensaje": "Rol insuficiente",
+        "detalle": {},
+        "trazaId": "traza-confirmarEntregaDeVenta-rechazo"
+      }
+    }
+  }
+}

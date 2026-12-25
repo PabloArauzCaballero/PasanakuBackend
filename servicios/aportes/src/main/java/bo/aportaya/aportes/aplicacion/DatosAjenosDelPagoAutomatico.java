@@ -16,6 +16,13 @@ import java.util.UUID;
  */
 public interface DatosAjenosDelPagoAutomatico {
 
+    /**
+     * {@code false} si no hay nadie del otro lado: ninguna cuota se cobraria nunca. Entonces no se deja encender, y lo
+     * encendido se apaga avisando ({@link ApagarPagosAutomaticos}). No es una bandera: lo dice el propio adaptador, asi que
+     * nadie puede ofrecer el pago automatico sin haberlo conectado.
+     */
+    boolean conectado();
+
     /** Saldo disponible de la billetera del participante, o vacio si el mayor no respondio. */
     Optional<Dinero> saldoDeBilletera(UUID participanteId, Moneda moneda);
 

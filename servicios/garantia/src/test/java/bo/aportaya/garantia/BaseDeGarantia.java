@@ -7,6 +7,7 @@ import bo.aportaya.garantia.aplicacion.CU29DevolverFondo;
 import bo.aportaya.garantia.aplicacion.CU66ReemplazarParticipante;
 import bo.aportaya.garantia.aplicacion.CU67DisolverGrupo;
 import bo.aportaya.garantia.aplicacion.FirmezaDelExpediente;
+import bo.aportaya.garantia.aplicacion.RegistrarAvisoGuardado;
 import bo.aportaya.garantia.infraestructura.ApelacionRepositorio;
 import bo.aportaya.garantia.infraestructura.DeudaRepositorio;
 import bo.aportaya.garantia.infraestructura.DisolucionRepositorio;
@@ -19,7 +20,7 @@ import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
 import bo.aportaya.plataforma.mensajeria.Consumidos;
 import bo.aportaya.plataforma.mensajeria.Outbox;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.UUID;
@@ -30,7 +31,6 @@ import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -46,6 +46,7 @@ abstract class BaseDeGarantia {
     protected static DSLContext dsl;
     protected static DSLContext dslFixtura;
     protected static TransactionTemplate transaccion;
+    protected static TransactionTemplate transaccionDelDueno;
     protected static FixturaDeGarantia fixtura;
     protected static FixturaDeDeudor fixturaDeDeudor;
     protected static Consumidos consumidos;
@@ -59,6 +60,9 @@ abstract class BaseDeGarantia {
      * pruebas de firmeza fijan su propio desplazamiento.
      */
     protected static final RelojAjustable RELOJ = new RelojAjustable();
+
+    /** Todos los dias cuentan: estas pruebas no dependen de en que dia de la semana corren. */
+    protected static final bo.aportaya.plataforma.dominio.CalendarioHabil SIN_FERIADOS = fecha -> false;
 
     protected static final class RelojAjustable implements Reloj {
         private volatile Duration desplazamiento = Duration.ZERO;
@@ -75,7 +79,12 @@ abstract class BaseDeGarantia {
 
     protected static ApelacionDelDescargo apelacionCU;
     protected static FirmezaDelExpediente firmeza;
+    /** CU-25 con {@code notificaciones} confirmando el aviso en el acto (doble, regla 65): ver {@link ConElAvisoGuardado}. */
     protected static CU25DeclararIncumplimiento expedienteCU;
+    /** CU-25 a secas: nadie confirma el aviso. */
+    protected static CU25DeclararIncumplimiento expedienteSinAvisoCU;
+
+    protected static RegistrarAvisoGuardado avisosCU;
     protected static CU27RestringirDeudor restriccionCU;
     protected static CU29DevolverFondo devolucionCU;
     /** DOBLE de `grupos` (regla 65): responde el titular, o «no se sabe», o cae. No es el colaborador real. */
@@ -86,11 +95,11 @@ abstract class BaseDeGarantia {
 
     @BeforeAll
     static void armar() {
-        var contenedor = BaseDePrueba.contenedor();
-        DataSource fuente = new DriverManagerDataSource(
-                contenedor.getJdbcUrl(), contenedor.getUsername(), contenedor.getPassword());
+        DataSource fuente = ComoElServicio.conRol("svc_garantia");
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
-        dslFixtura = DSL.using(fuente, SQLDialect.POSTGRES);
+        DataSource dueno = ComoElServicio.dueno();
+        dslFixtura = DSL.using(new TransactionAwareDataSourceProxy(dueno), SQLDialect.POSTGRES);
+        transaccionDelDueno = new TransactionTemplate(new DataSourceTransactionManager(dueno));
         transaccion = new TransactionTemplate(new DataSourceTransactionManager(fuente));
         fixtura = new FixturaDeGarantia(dslFixtura);
         fixturaDeDeudor = new FixturaDeDeudor(dslFixtura);
@@ -103,10 +112,13 @@ abstract class BaseDeGarantia {
         var deudas = new DeudaRepositorio();
         var gestion = new GestionRepositorio();
 
-        expedienteCU =
-                new CU25DeclararIncumplimiento(datos, expedientes, outbox, Reloj.delSistema(), PLAZO_DE_DESCARGO);
         var apelaciones = new ApelacionRepositorio();
-        firmeza = new FirmezaDelExpediente(expedientes, apelaciones, PLAZO_DE_APELACION);
+        avisosCU = new RegistrarAvisoGuardado(
+                datos, expedientes, apelaciones, outbox, Reloj.delSistema(), SIN_FERIADOS, 5, 5);
+        expedienteSinAvisoCU =
+                new CU25DeclararIncumplimiento(datos, expedientes, outbox, Reloj.delSistema(), SIN_FERIADOS, 5, 5);
+        expedienteCU = new ConElAvisoGuardado(datos, expedientes, outbox, avisosCU);
+        firmeza = new FirmezaDelExpediente(expedientes, apelaciones);
         apelacionCU =
                 new ApelacionDelDescargo(datos, expedientes, apelaciones, firmeza, outbox, RELOJ, Duration.ofDays(5));
         restriccionCU = new CU27RestringirDeudor(datos, gestion, fondos, deudas, expedientes, outbox, RELOJ, firmeza);
@@ -127,7 +139,7 @@ abstract class BaseDeGarantia {
     }
 
     protected int contar(String consulta, Object... parametros) {
-        return ((Number) dsl.fetchOne(consulta, parametros).get(0)).intValue();
+        return ((Number) dslFixtura.fetchOne(consulta, parametros).get(0)).intValue();
     }
 
     protected String raizDe(Throwable e) {
@@ -138,10 +150,23 @@ abstract class BaseDeGarantia {
         return String.valueOf(raiz.getMessage());
     }
 
+    /** Quien anota las constancias, con ese reloj. */
+    protected static RegistrarAvisoGuardado avisosCon(Reloj reloj) {
+        return new RegistrarAvisoGuardado(
+                new bo.aportaya.plataforma.datos.Datos(dsl),
+                new ExpedienteRepositorio(),
+                new ApelacionRepositorio(),
+                new Outbox("garantia"),
+                reloj,
+                SIN_FERIADOS,
+                5,
+                5);
+    }
+
     protected String rechazaLaBase(String sql, Object... parametros) {
         try {
-            transaccion.execute(estado -> {
-                dsl.execute(sql, parametros);
+            transaccionDelDueno.execute(estado -> {
+                dslFixtura.execute(sql, parametros);
                 estado.setRollbackOnly();
                 return null;
             });

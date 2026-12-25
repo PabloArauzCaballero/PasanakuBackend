@@ -2,12 +2,12 @@ import type { TutorialDefinicion } from '@aportaya/tutoriales/tipos'
 
 export const HERRAMIENTAS = 'Herramientas públicas'
 
-/** El cotizador: lo que AportaYa cobra, antes de operar y sin cuenta. */
+/** Dónde se ve lo que cuesta cada operación. El cotizador público vuelve con la condición 146. */
 export const cotizarUnaComision: TutorialDefinicion = {
   id: 'sitio-cotizar',
-  version: '1.0.0',
+  version: '1.1.0',
   titulo: 'Saber cuánto te van a cobrar',
-  descripcion: 'Cotizar una comisión con impuestos incluidos, antes de hacer la operación.',
+  descripcion: 'Dónde ves el costo de cada operación, con impuestos incluidos, antes de hacerla.',
   categoria: HERRAMIENTAS,
   ruta: '/tarifas',
   minutos: 3,
@@ -25,15 +25,11 @@ export const cotizarUnaComision: TutorialDefinicion = {
       accion: { tipo: 'navegar', ruta: '/tarifas' },
     },
     {
-      id: 'cotizador',
-      titulo: 'Probá el cotizador',
-      descripcion: 'Elegís la operación y el monto, y te dice cuánto se cobra por ella. Es la misma cuenta que hace la app; no es una estimación.',
-      objetivo: 'tarifas-cotizador',
+      id: 'en-la-app',
+      titulo: 'El costo lo ves en la app',
+      descripcion: 'Al cargar o retirar saldo, antes de confirmar. Cuando llega tu turno, ves cada descuento y cuánto te llega.',
+      objetivo: 'tarifas-en-la-app',
       posicion: 'arriba',
-      esperaMs: 6000,
-      bloquea: false,
-      accion: { tipo: 'clic', objetivo: 'tarifas-cotizador' },
-      ayudaSiFalla: 'Pulsá el cotizador para que se abra y seguimos.',
     },
   ],
 }
@@ -53,7 +49,7 @@ export const calcularUnPlazo: TutorialDefinicion = {
     {
       id: 'por-que',
       titulo: 'Los feriados no cuentan',
-      descripcion: 'Un plazo de cinco días hábiles no vence en cinco días corridos. La calculadora usa el mismo calendario que la plataforma, así que el número que ves acá es el que vale.',
+      descripcion: 'Un plazo de cinco días hábiles no vence en cinco días corridos. La calculadora te muestra la diferencia con el calendario de feriados. Es una guía: la fecha que vale es la que figura en tu trámite.',
       objetivo: 'plazos-por-que',
       ruta: '/plazos',
       posicion: 'abajo',
@@ -77,7 +73,7 @@ export const calcularUnPlazo: TutorialDefinicion = {
 export const verificarSinCuenta: TutorialDefinicion = {
   id: 'sitio-verificar',
   version: '1.0.0',
-  titulo: 'Comprobar que el sorteo no está arreglado',
+  titulo: 'Comprobar cómo se decidió el orden',
   descripcion: 'Qué se puede verificar desde afuera, sin cuenta y sin pedirle permiso a nadie.',
   categoria: HERRAMIENTAS,
   ruta: '/transparencia',
@@ -88,7 +84,7 @@ export const verificarSinCuenta: TutorialDefinicion = {
     {
       id: 'que-se-verifica',
       titulo: 'Se publica la semilla, no la promesa',
-      descripcion: 'Antes del sorteo se publica un compromiso; después, la semilla. Con las dos, cualquiera repite el sorteo y comprueba que el orden es el que salió.',
+      descripcion: 'El orden sale de la calificación. Entre quienes no tienen historial se sortea: se publica un compromiso y después la semilla, y con las dos cualquiera repite ese sorteo.',
       objetivo: 'transparencia-titulo',
       ruta: '/transparencia',
       posicion: 'abajo',

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core'
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core'
 import { RouterLink } from '@angular/router'
 import { Boton } from '@aportaya/ui/boton/boton'
 import { ChipEstado } from '@aportaya/ui/chip-estado/chip-estado'
@@ -16,8 +16,8 @@ type FilaAdmision = SolicitudDeAdmision & { acciones?: string }
   imports: [Boton, ChipEstado, RouterLink, TablaDeDatos],
   template: `
     <ap-tabla-de-datos
-      [titulo]="t.bandejaTitulo"
-      [columnas]="columnas"
+      [titulo]="titulo()"
+      [columnas]="columnas()"
       [filas]="filas()"
       [identidad]="identidad"
       densidad="compacta"
@@ -28,9 +28,11 @@ type FilaAdmision = SolicitudDeAdmision & { acciones?: string }
       <ng-template #celda let-fila let-columna="columna">
         @switch (columna.clave) {
           @case ('solicitudId') {
+            @if (conExpediente()) {
             <a [routerLink]="['/admisiones', fila.solicitudId]" class="enlace-mono" [title]="fila.solicitudId" [attr.aria-label]="'Abrir solicitud ' + fila.solicitudId">
               <code>{{ acortarUuid(fila.solicitudId) }}</code>
             </a>
+            } @else { <code [title]="fila.solicitudId">{{ acortarUuid(fila.solicitudId) }}</code> }
           }
           @case ('postulante') { <strong>{{ fila.postulante }}</strong> }
           @case ('grupoCodigo') { <span class="chip-grupo">{{ fila.grupoCodigo }}</span> }
@@ -60,11 +62,15 @@ type FilaAdmision = SolicitudDeAdmision & { acciones?: string }
 export class TablaDeAdmisiones {
   readonly filas = input.required<SolicitudDeAdmision[]>()
   readonly total = input.required<number>()
+  readonly titulo = input<string>(textosAdmisiones.bandejaTitulo)
+  /** `false`: sin enlaces al expediente, para quien puede ver la cola pero no entrar a Admisiones. */
+  readonly conExpediente = input(true)
 
   protected readonly t = textosAdmisiones
   protected readonly identidad = (s: SolicitudDeAdmision) => s.solicitudId
 
-  protected readonly columnas: Columna<FilaAdmision>[] = [
+  protected readonly columnas = computed(() => (this.conExpediente() ? this.todas : this.todas.filter((c) => c.clave !== 'acciones')))
+  private readonly todas: Columna<FilaAdmision>[] = [
     { clave: 'solicitudId', titulo: 'Identificador', mono: true },
     { clave: 'postulante', titulo: 'Postulante', ordenable: true },
     { clave: 'grupoCodigo', titulo: 'Grupo', mono: true },

@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import bo.aportaya.transparencia.aplicacion.CU74EvaluarInsignias.EntradaEvaluacion;
 import bo.aportaya.transparencia.dominio.CriterioDeInsignia;
 import java.math.BigDecimal;
@@ -38,7 +39,8 @@ class CU74Test extends BaseDeTransparencia {
         Caso c = caso();
 
         var otorgadas = transaccion.execute(t -> insigniaCU.evaluar(
-                new EntradaEvaluacion(c.usuario(), "CICLO_COMPLETADO", List.of(), primerCicloLimpio()), c.ctx()));
+                new EntradaEvaluacion(c.usuario(), "CICLO_COMPLETADO", List.of(), primerCicloLimpio()),
+                ComoElServicio.operador(c.ctx())));
 
         assertThat(otorgadas).extracting("insigniaCodigo").contains("PRIMER_PASANAKU");
         assertThat(otorgadas.get(0).motivoLegible()).isNotBlank();
@@ -68,8 +70,8 @@ class CU74Test extends BaseDeTransparencia {
         Caso c = caso();
         var entrada = new EntradaEvaluacion(c.usuario(), "CICLO_COMPLETADO", List.of(), primerCicloLimpio());
 
-        var primera = transaccion.execute(t -> insigniaCU.evaluar(entrada, c.ctx()));
-        var segunda = transaccion.execute(t -> insigniaCU.evaluar(entrada, c.ctx()));
+        var primera = transaccion.execute(t -> insigniaCU.evaluar(entrada, ComoElServicio.operador(c.ctx())));
+        var segunda = transaccion.execute(t -> insigniaCU.evaluar(entrada, ComoElServicio.operador(c.ctx())));
 
         assertThat(primera).anyMatch(o -> o.esNueva());
         assertThat(segunda).noneMatch(o -> o.esNueva());
@@ -84,10 +86,12 @@ class CU74Test extends BaseDeTransparencia {
     void criterio3() {
         Caso c = caso();
         var otorgadas = transaccion.execute(t -> insigniaCU.evaluar(
-                new EntradaEvaluacion(c.usuario(), "CICLO_COMPLETADO", List.of(), primerCicloLimpio()), c.ctx()));
+                new EntradaEvaluacion(c.usuario(), "CICLO_COMPLETADO", List.of(), primerCicloLimpio()),
+                ComoElServicio.operador(c.ctx())));
         UUID otorgadaId = otorgadas.get(0).otorgadaId();
 
-        transaccion.execute(t -> insigniaCU.revocar(otorgadaId, "El ciclo se anulo por fraude confirmado", c.ctx()));
+        transaccion.execute(t -> insigniaCU.revocar(
+                otorgadaId, "El ciclo se anulo por fraude confirmado", ComoElServicio.operador(c.ctx())));
 
         // R-REP-05: la fila sigue. Borrarla dejaria a la persona sin poder saber por
         // que perdio algo que tenia, y a nosotros sin poder explicarlo.
@@ -106,16 +110,18 @@ class CU74Test extends BaseDeTransparencia {
     void criterio4() {
         Caso c = caso();
         transaccion.execute(t -> insigniaCU.evaluar(
-                new EntradaEvaluacion(c.usuario(), "CICLO_COMPLETADO", List.of(), primerCicloLimpio()), c.ctx()));
+                new EntradaEvaluacion(c.usuario(), "CICLO_COMPLETADO", List.of(), primerCicloLimpio()),
+                ComoElServicio.operador(c.ctx())));
 
         // Se endurece el criterio publicado y se reevalua con hechos que ya no lo
         // cumplen: quien la tenia la conserva. Quitarle a alguien un logro porque
         // movimos la vara es reescribirle el pasado.
-        dsl.execute(
+        dslFixtura.execute(
                 "UPDATE transparencia.insignia_logro SET criterio = ? WHERE codigo = 'PRIMER_PASANAKU'",
                 "Tres ciclos con todos los aportes acreditados y sin cobertura del fondo.");
         var reevaluada = transaccion.execute(t -> insigniaCU.evaluar(
-                new EntradaEvaluacion(c.usuario(), "CICLO_COMPLETADO", List.of(), sinNada()), c.ctx()));
+                new EntradaEvaluacion(c.usuario(), "CICLO_COMPLETADO", List.of(), sinNada()),
+                ComoElServicio.operador(c.ctx())));
 
         assertThat(reevaluada).noneMatch(o -> o.esNueva());
         assertThat(contar(
@@ -134,9 +140,9 @@ class CU74Test extends BaseDeTransparencia {
         Caso c = caso();
         var entrada = new EntradaEvaluacion(c.usuario(), "CICLO_COMPLETADO", List.of(), primerCicloLimpio());
 
-        var a = transaccion.execute(t -> insigniaCU.evaluar(entrada, c.ctx()));
-        var b = transaccion.execute(t -> insigniaCU.evaluar(entrada, c.ctx()));
-        var d = transaccion.execute(t -> insigniaCU.evaluar(entrada, c.ctx()));
+        var a = transaccion.execute(t -> insigniaCU.evaluar(entrada, ComoElServicio.operador(c.ctx())));
+        var b = transaccion.execute(t -> insigniaCU.evaluar(entrada, ComoElServicio.operador(c.ctx())));
+        var d = transaccion.execute(t -> insigniaCU.evaluar(entrada, ComoElServicio.operador(c.ctx())));
 
         assertThat(b)
                 .extracting("otorgadaId")
@@ -160,7 +166,7 @@ class CU74Test extends BaseDeTransparencia {
         Runnable intento = () -> {
             try {
                 barrera.await();
-                transaccion.execute(t -> insigniaCU.evaluar(entrada, c.ctx()));
+                transaccion.execute(t -> insigniaCU.evaluar(entrada, ComoElServicio.operador(c.ctx())));
             } catch (Exception e) {
                 errores.add(e);
             }
@@ -197,11 +203,13 @@ class CU74Test extends BaseDeTransparencia {
                 new CriterioDeInsignia.Hechos(2, 2, 24, 700, 1, 2, 0, 0, new BigDecimal("95"), 0, 30, true, false);
 
         var conSancionOtorgadas = transaccion.execute(t -> insigniaCU.evaluar(
-                new EntradaEvaluacion(c.usuario(), null, List.of("ORGANIZADOR_CONFIABLE"), conSancion), c.ctx()));
+                new EntradaEvaluacion(c.usuario(), null, List.of("ORGANIZADOR_CONFIABLE"), conSancion),
+                ComoElServicio.operador(c.ctx())));
         assertThat(conSancionOtorgadas).isEmpty();
 
         var sinSancionOtorgadas = transaccion.execute(t -> insigniaCU.evaluar(
-                new EntradaEvaluacion(c.usuario(), null, List.of("ORGANIZADOR_CONFIABLE"), sinSancion), c.ctx()));
+                new EntradaEvaluacion(c.usuario(), null, List.of("ORGANIZADOR_CONFIABLE"), sinSancion),
+                ComoElServicio.operador(c.ctx())));
         assertThat(sinSancionOtorgadas).hasSize(1);
     }
 
@@ -212,9 +220,9 @@ class CU74Test extends BaseDeTransparencia {
         var alDia = new EntradaEvaluacion(c.usuario(), "CICLO_COMPLETADO", List.of(), primerCicloLimpio());
         var atrasado = new EntradaEvaluacion(c.usuario(), "CICLO_COMPLETADO", List.of(), sinNada());
 
-        transaccion.execute(t -> insigniaCU.evaluar(alDia, c.ctx()));
+        transaccion.execute(t -> insigniaCU.evaluar(alDia, ComoElServicio.operador(c.ctx())));
         // El evento viejo llega despues: no otorga nada nuevo ni quita lo otorgado.
-        var tardio = transaccion.execute(t -> insigniaCU.evaluar(atrasado, c.ctx()));
+        var tardio = transaccion.execute(t -> insigniaCU.evaluar(atrasado, ComoElServicio.operador(c.ctx())));
 
         assertThat(tardio).noneMatch(o -> o.esNueva());
         assertThat(contar(
@@ -228,17 +236,20 @@ class CU74Test extends BaseDeTransparencia {
     void compensacion() {
         Caso c = caso();
         var otorgadas = transaccion.execute(t -> insigniaCU.evaluar(
-                new EntradaEvaluacion(c.usuario(), "CICLO_COMPLETADO", List.of(), primerCicloLimpio()), c.ctx()));
+                new EntradaEvaluacion(c.usuario(), "CICLO_COMPLETADO", List.of(), primerCicloLimpio()),
+                ComoElServicio.operador(c.ctx())));
         UUID otorgadaId = otorgadas.get(0).otorgadaId();
 
-        transaccion.execute(t -> insigniaCU.revocar(otorgadaId, "El ciclo se anulo por fraude", c.ctx()));
+        transaccion.execute(
+                t -> insigniaCU.revocar(otorgadaId, "El ciclo se anulo por fraude", ComoElServicio.operador(c.ctx())));
 
         // Paso fallido: revocar dos veces. La segunda no reescribe el motivo de la
         // primera —el motivo original es la explicacion que le queda a la persona—.
-        assertThatThrownBy(
-                        () -> transaccion.execute(t -> insigniaCU.revocar(otorgadaId, "Otro motivo distinto", c.ctx())))
+        assertThatThrownBy(() -> transaccion.execute(
+                        t -> insigniaCU.revocar(otorgadaId, "Otro motivo distinto", ComoElServicio.operador(c.ctx()))))
                 .hasMessageContaining("no esta vigente");
-        assertThat(dsl.fetchOne(
+        assertThat(dslFixtura
+                        .fetchOne(
                                 "SELECT motivo_revocacion FROM transparencia.insignia_otorgada WHERE id = ?",
                                 otorgadaId)
                         .get(0, String.class))

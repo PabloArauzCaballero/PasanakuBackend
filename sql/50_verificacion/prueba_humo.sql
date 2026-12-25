@@ -180,9 +180,13 @@ $q$);
 -- 63 → 66 al sellar aceptacion_contrato, intento_validacion_token y envio_regulatorio (F1.L4.M24, R-AUD-16).
 -- 66 → 67 al sellar kyc.foto_expediente (F1.L4.M20).
 -- 67 → 69 al sellar auditoria.despliegue_registrado y auditoria.respaldo_registrado (L6, 2026-12-12).
-SELECT CASE WHEN count(*) = 69
-            THEN 'OK    · R-AUD-01 las 69 tablas append-only están selladas'
-            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 69 tablas selladas' END
+-- 69 → 70 al sellar garantia.reverso_sin_recargo (R-GAR-19, 2026-12-25).
+-- 70 → 71 al sellar garantia.constancia_aviso_expediente (R-GAR-21, 2026-12-25).
+-- 71 → 72 al sellar garantia.acceso_de_persona (R-GAR-22, 2026-12-25).
+-- 72 → 73 al sellar publicidad.actuacion_expediente_kyb (E7, 2026-12-25).
+SELECT CASE WHEN count(*) = 73
+            THEN 'OK    · R-AUD-01 las 73 tablas append-only están selladas'
+            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 73 tablas selladas' END
   FROM pg_trigger tg
   JOIN pg_class c ON c.oid = tg.tgrelid
  WHERE NOT tg.tgisinternal AND tg.tgname LIKE '%append\_only'
@@ -806,6 +810,8 @@ WITH esperadas(codigo, objeto) AS (VALUES
       ('R-GAR-05 uq_restriccion_usuario_vigente','uq_restriccion_usuario_vigente'),
       ('R-GAR-06 ck_devolucion_cuadra',          'ck_devolucion_cuadra'),
       ('R-GAR-07 uq_alerta_temprana_abierta',    'uq_alerta_temprana_abierta'),
+      ('R-GAR-21 tg_restriccion_exige_firmeza',  'tg_restriccion_exige_firmeza'),
+      ('R-GAR-22 uq_acceso_de_persona_cambio',   'uq_acceso_de_persona_cambio'),
       ('R-DES-01 uq_orden_desembolso_clave',     'uq_orden_desembolso_clave'),
       ('R-DES-01 uq_orden_desembolso_viva_por_entrega','uq_orden_desembolso_viva_por_entrega'),
       ('R-DES-02 tg_orden_desembolso_cuenta_verificada','tg_orden_desembolso_cuenta_verificada'),

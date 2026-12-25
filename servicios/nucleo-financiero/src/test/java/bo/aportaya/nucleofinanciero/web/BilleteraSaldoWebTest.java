@@ -214,4 +214,28 @@ class BilleteraSaldoWebTest {
         verifyNoInteractions(saldos);
         verifyNoInteractions(consultasDeMovimientos);
     }
+
+    @Test
+    @DisplayName(
+            "CU-134 · una cuenta suspendida (sesion restringida) ve su saldo: lo necesita para pagar lo que debe; mover plata, no")
+    void sesionRestringida() throws Exception {
+        when(saldos.ejecutar(any(), any(), org.mockito.ArgumentMatchers.anyBoolean(), any()))
+                .thenReturn(new ConsultarSaldo.Salida(
+                        CUENTA,
+                        bob("100.00"),
+                        bob("0.00"),
+                        OffsetDateTime.of(2026, 3, 15, 14, 30, 0, 0, ZoneOffset.UTC)));
+
+        mvc.perform(get("/billetera/{id}/saldo", CUENTA)
+                        .with(Sesiones.restringida("PARTICIPANTE", "BILLETERA_VER", "BILLETERA_OPERAR")))
+                .andExpect(status().isOk());
+        // Suspendido, un operador no conserva la vista de billeteras ajenas: se pide como quien ve solo lo suyo.
+        mvc.perform(get("/billetera/{id}/saldo", CUENTA)
+                .with(Sesiones.restringida("PARTICIPANTE", "BILLETERA_VER", "BILLETERA_VER_TERCEROS")));
+        org.mockito.Mockito.verify(saldos, org.mockito.Mockito.never())
+                .ejecutar(any(), any(), org.mockito.ArgumentMatchers.eq(true), any());
+        mvc.perform(get("/billetera/{id}/movimientos", CUENTA)
+                        .with(Sesiones.restringida("PARTICIPANTE", "BILLETERA_VER", "BILLETERA_OPERAR")))
+                .andExpect(status().isForbidden());
+    }
 }

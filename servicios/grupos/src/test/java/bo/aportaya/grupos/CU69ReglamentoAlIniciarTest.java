@@ -27,7 +27,7 @@ class CU69ReglamentoAlIniciarTest extends BaseDeReglamentoAlIniciar {
 
         iniciarConElRolDelServicio(grupo, UUID.randomUUID());
 
-        var v2 = dsl.fetchOne(
+        var v2 = dslFixtura.fetchOne(
                 """
                 SELECT contenido, hash_contenido, vigente_hasta, redactado_por, clausulas_mora
                   FROM grupos.reglamento_grupo WHERE grupo_id = ? AND version = 2

@@ -16,6 +16,8 @@ parametros:
   atraso_dias: 3            # dias despues del fin de gracia para alertar        (sintetico)
   cola_minutos: 15          # minutos que un evento puede estar sin publicar     (sintetico)
   conciliacion_horas: 36    # horas sin conciliar una cuenta de custodia activa  (sintetico)
+  correo_tope: 500          # correos en 24 h: el mismo valor que NOTIFICACIONES_CORREO_TOPE_DIARIO
+  correo_aviso: 70          # por ciento del tope con que se avisa (orquestadora, 2026-12-25)
 
 reglas:
   - id: ALR-01
@@ -102,6 +104,29 @@ reglas:
          AND NOT EXISTS (SELECT 1 FROM nucleo_financiero.conciliacion_custodia k
                           WHERE k.cuenta_custodia_id = c.id
                             AND k.ejecutada_en > now() - make_interval(hours => :conciliacion_horas)) LIMIT 5
+
+  - id: ALR-05
+    nombre: correo_cerca_del_tope
+    descripcion: >-
+      En las ultimas 24 horas salieron mas del :correo_aviso por ciento de los :correo_tope correos que
+      admite la casilla. Al llenarse, los avisos obligatorios esperan; si Google corta, tampoco salen
+      los codigos de ingreso.
+    severidad: ALTA
+    responsable_rol: ADMIN_PLATAFORMA
+    escalamiento_rol: RESPONSABLE_SEGURIDAD
+    evento_notificable: OPERACION_CORREO_CERCA_DEL_TOPE
+    runbook: docs/operacion/alarmas/ALR-05-correo-cerca-del-tope.md
+    detector: |
+      SELECT CASE WHEN count(*) * 100 >= :correo_tope * :correo_aviso THEN count(*) ELSE 0 END
+        FROM notificaciones.envio_notificacion
+       WHERE canal = 'CORREO' AND enviado_en > now() - interval '24 hours'
+    evidencia: |
+      SELECT v.tipo AS aviso, count(*) AS correos
+        FROM notificaciones.envio_notificacion e
+        JOIN notificaciones.notificacion n ON n.id = e.notificacion_id
+        JOIN notificaciones.evento_notificable v ON v.id = n.evento_id
+       WHERE e.canal = 'CORREO' AND e.enviado_en > now() - interval '24 hours'
+       GROUP BY v.tipo ORDER BY count(*) DESC LIMIT 5
 
 # El outbox existe en cada esquema de servicio (ADR-027). Se arma una vez, por esquema, para que
 # un servicio nuevo no tenga que acordarse de entrar a la alarma: la lista sale del contrato de plataforma.

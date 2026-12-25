@@ -2,6 +2,7 @@ package bo.aportaya.aportes.aplicacion;
 
 import bo.aportaya.aportes.dominio.SaldoDeLaObligacion;
 import bo.aportaya.aportes.infraestructura.ObligacionRepositorio;
+import bo.aportaya.aportes.infraestructura.PagoEnProcesoRepositorio;
 import bo.aportaya.aportes.infraestructura.PagoRepositorio;
 import bo.aportaya.aportes.infraestructura.RecaudoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
@@ -44,6 +45,8 @@ public class CU21CobrarAporte {
     private final Reloj reloj;
     private final AvisoDePeriodoRecaudado periodoRecaudado;
     private final RecargoDeLasVencidas recargos;
+    private final PagoEnProcesoRepositorio enProceso = new PagoEnProcesoRepositorio();
+    private final RegistroDelPago registro;
 
     public CU21CobrarAporte(
             Datos datos,
@@ -60,6 +63,7 @@ public class CU21CobrarAporte {
         this.reloj = reloj;
         this.periodoRecaudado = new AvisoDePeriodoRecaudado(new RecaudoRepositorio(), outbox);
         this.recargos = new RecargoDeLasVencidas(obligaciones, outbox);
+        this.registro = new RegistroDelPago(pagos, obligaciones, outbox);
     }
 
     @Transactional
@@ -99,6 +103,12 @@ public class CU21CobrarAporte {
             if (!entrada.periodoAbierto()) {
                 throw new ErrorDeNegocio(CodigoError.de(21, 4), "El periodo ya se cerro.");
             }
+            // AP-CU21-18: con un pago esperando el debito, otro cobraria la misma cuota dos veces.
+            if (enProceso.hayEn(dsl, obligacion.id())) {
+                throw new ErrorDeNegocio(
+                        CodigoError.de(21, 18),
+                        "Ya hay un pago de esta cuota en proceso. Espera a que se confirme: no se te cobro de nuevo.");
+            }
             // AP-CU21-02: pagar de mas no es un favor, es un descuadre. El excedente
             // se devuelve por su propio camino, no se mete en la cuota.
             if (entrada.monto().esMayorQue(obligacion.saldo().pendiente())) {
@@ -107,23 +117,14 @@ public class CU21CobrarAporte {
                         "El monto no coincide: falta " + obligacion.saldo().pendiente() + ".");
             }
 
+            if (CU21PagarConSaldo.CANAL_SALDO.equals(entrada.canal())) {
+                return registro.pedirElDebito(dsl, entrada, obligacion, ahora, ctx);
+            }
+
             // EJEC-20 · candado del periodo y faltante ANTES del pago, para avisar solo en la transicion.
             boolean periodoYaCompleto = periodoRecaudado.antes(dsl, obligacion);
 
-            UUID pagoId = pagos.registrar(
-                    dsl,
-                    obligacion.id(),
-                    entrada.proveedorId(),
-                    entrada.monto(),
-                    entrada.comision(),
-                    entrada.monto().menos(entrada.comision()),
-                    entrada.canal(),
-                    entrada.referenciaProveedor(),
-                    entrada.claveIdempotencia(),
-                    // El actor de sistema (pago automatico, H3.S1.M4) no es una fila de identidad.usuario: la FK exige
-                    // NULL.
-                    ctx.esSistema() ? Optional.empty() : Optional.of(ctx.usuarioId()),
-                    ahora);
+            UUID pagoId = registro.registrar(dsl, entrada, obligacion, PagoEnProcesoRepositorio.ACREDITADO, ahora, ctx);
 
             var saldoDespues = new SaldoDeLaObligacion.Estado(
                     obligacion.saldo().esperado(),
@@ -149,17 +150,7 @@ public class CU21CobrarAporte {
                     UUID.fromString(ctx.traza().id()));
 
             // El movimiento de dinero lo hace nucleo-financiero, no este servicio.
-            outbox.emitir(
-                    dsl,
-                    AvisoDeAporteCobrado.de(
-                            pagoId,
-                            obligacion,
-                            entrada,
-                            estadoNuevo,
-                            "RECARGO_MORA".equals(obligacion.tipo())
-                                    ? obligaciones.fondoNoAlcanzo(dsl, obligacion.id())
-                                    : java.util.Optional.empty(),
-                            ctx));
+            registro.avisar(dsl, pagoId, obligacion, entrada, estadoNuevo, ctx);
             periodoRecaudado.siSeCompleto(
                     dsl,
                     periodoYaCompleto,
@@ -173,7 +164,13 @@ public class CU21CobrarAporte {
                     pagoId,
                     obligacion.id(),
                     estadoNuevo);
-            return new SalidaCobro(pagoId, obligacion.id(), estadoNuevo, saldoDespues.pendiente(), true);
+            return new SalidaCobro(
+                    pagoId,
+                    obligacion.id(),
+                    estadoNuevo,
+                    saldoDespues.pendiente(),
+                    true,
+                    PagoEnProcesoRepositorio.ACREDITADO);
         });
     }
 
@@ -193,7 +190,8 @@ public class CU21CobrarAporte {
                             obligacion.id(),
                             obligacion.estado(),
                             obligacion.saldo().pendiente(),
-                            false);
+                            false,
+                            pago.estado());
                 });
     }
 
@@ -260,7 +258,12 @@ public class CU21CobrarAporte {
     }
 
     public record SalidaCobro(
-            UUID pagoId, UUID obligacionId, String estadoObligacion, Dinero pendiente, boolean esNuevo) {}
+            UUID pagoId,
+            UUID obligacionId,
+            String estadoObligacion,
+            Dinero pendiente,
+            boolean esNuevo,
+            String estadoPago) {}
 
     public record SalidaRecargos(int generados, List<UUID> obligacionesDeRecargo) {}
 }

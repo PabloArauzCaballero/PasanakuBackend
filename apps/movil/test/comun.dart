@@ -163,12 +163,14 @@ Widget conApp(
   bool pagosDePrueba = true,
   // Los goldens de evidencia no llevan la cinta roja «DEBUG» de la esquina.
   bool sinCintaDeDepuracion = false,
+  // Para probar qué sobrevive a cerrar la app: el mismo almacén en dos montajes.
+  AlmacenEnMemoria? almacen,
   List<Override> extra = const [],
 }) => ProviderScope(
   // Igual que en main.dart: sin reintentos automáticos.
   retry: (retryCount, error) => null,
   overrides: [
-    almacenSeguroProvider.overrideWithValue(AlmacenEnMemoria()),
+    almacenSeguroProvider.overrideWithValue(almacen ?? AlmacenEnMemoria()),
     dioProvider.overrideWithValue(dio),
     if (haptica != null) hapticaProvider.overrideWithValue(haptica),
     pagosDePruebaProvider.overrideWithValue(pagosDePrueba),

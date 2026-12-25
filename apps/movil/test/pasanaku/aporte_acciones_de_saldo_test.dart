@@ -3,10 +3,13 @@ import 'dart:async';
 import 'package:aportaya_diseno/tema.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:aportaya_movil/dominio/cliente.dart';
-import 'package:aportaya_movil/pantallas/billetera/acciones_de_saldo.dart';
+import 'package:aportaya_movil/pantallas/billetera/tarjeta_de_proximo_aporte.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/aporte/dominio/obligacion_abierta.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/aporte/dominio/obligaciones_por_api.dart';
+import 'package:aportaya_movil/pantallas/pasanaku/aporte/dominio/proveedores_de_obligaciones.dart';
 import 'package:aportaya_movil/pantallas/pasanaku/aporte/dominio/proxima_cuota.dart';
+import 'package:aportaya_movil/pantallas/pasanaku/aporte/textos_de_compromisos.dart';
+import 'package:aportaya_movil/pantallas/pasanaku/dominio/mis_grupos.dart';
 import 'package:aportaya_movil/proveedores/sesion.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
@@ -17,11 +20,10 @@ import 'package:go_router/go_router.dart';
 
 import '../comun.dart';
 
-/// R3-15: «Aportar» de la billetera. Indicador «Buscando tu cuota», un solo pedido aunque se
-/// toque dos veces, y aviso cuando no se pudo leer (no cae en silencio a la lista). Y la
+/// R3-15: «Aportar» de la billetera: un solo pedido, abre la cuota que vence primero, y aviso
+/// cuando no se pudo leer. Y la
 /// búsqueda de la próxima cuota sobre el cliente generado contra `dioSimulado` (DOBLE
 /// declarado del gateway). Datos SINTÉTICOS.
-const _cuenta = '11111111-1111-4111-8111-111111111111';
 const _o = '00000000-0000-4000-8000-0000000000b1';
 
 Map<String, dynamic> _cuota({String vence = '2026-12-05', String id = _o}) => {
@@ -52,8 +54,7 @@ Future<List<String>> _montar(
     routes: [
       GoRoute(
         path: '/',
-        builder: (c, s) =>
-            const Scaffold(body: AccionesDeSaldo(cuentaId: _cuenta)),
+        builder: (c, s) => const Scaffold(body: TarjetaDeProximoAporte()),
       ),
       destino('/pasanaku/obligaciones/:id/aportar'),
       destino('/pasanaku/mi-estado', name: 'pasanaku.miEstado'),
@@ -65,6 +66,15 @@ Future<List<String>> _montar(
       overrides: [
         almacenSeguroProvider.overrideWithValue(AlmacenEnMemoria()),
         if (dio != null) dioProvider.overrideWithValue(dio),
+        misGruposProvider.overrideWith(
+          (ref) async => [
+            GrupoMio.desdeJson(const {
+              'grupoId': '00000000-0000-4000-8000-0000000000f1',
+              'participanteId': 'p1',
+              'estado': 'ACTIVO',
+            }),
+          ],
+        ),
         ...extra,
       ],
       child: MaterialApp.router(
@@ -74,15 +84,16 @@ Future<List<String>> _montar(
     ),
   );
   await tester.pump();
-  // Los accesos entran escalonados (H4.S2.M3): hasta que llegan no reciben toques.
-  await tester.pump(const Duration(milliseconds: 500));
   return visitadas;
 }
 
 void main() {
+  // «Aportar» dejó las acciones rápidas (2026-12-25): los mismos tres casos, en su tarjeta.
   group('R3-15 · Aportar desde la billetera', () {
+    final aportar = find.byKey(const ValueKey('inicio-aportar'));
+
     testWidgets(
-      'correcto: muestra «Buscando tu cuota», ignora el doble toque y abre la cuota',
+      'correcto: mientras busca no hay botón; con la cuota, un pedido y abre esa cuota',
       (tester) async {
         final listo = Completer<ObligacionAbierta?>();
         var pedidos = 0;
@@ -95,32 +106,28 @@ void main() {
             }),
           ],
         );
-        await tester.tap(find.text('Aportar'));
-        await tester.pump();
-        expect(find.text('Buscando tu cuota'), findsOneWidget);
-        await tester.tap(find.text('Buscando tu cuota'));
-        await tester.pump();
-        expect(pedidos, 1);
+        expect(aportar, findsNothing);
         listo.complete(obligacionDesdeJson(_cuota()));
         await tester.pumpAndSettle();
+        await tester.tap(aportar);
+        await tester.pumpAndSettle();
+        expect(pedidos, 1);
         expect(visitadas, ['/pasanaku/obligaciones/$_o/aportar']);
       },
     );
 
-    testWidgets('límite: sin cuotas lo avisa y abre mis grupos', (
-      tester,
-    ) async {
+    testWidgets('límite: sin cuotas lo dice, sin botón', (tester) async {
       final visitadas = await _montar(
         tester,
         extra: [proximaCuotaProvider.overrideWith((ref) async => null)],
       );
-      await tester.tap(find.text('Aportar'));
       await tester.pumpAndSettle();
-      expect(find.text('No tenés cuotas para pagar ahora'), findsOneWidget);
-      expect(visitadas, ['/pasanaku/mi-estado']);
+      expect(find.text(TextosDeCompromisos.alDiaTitulo), findsOneWidget);
+      expect(aportar, findsNothing);
+      expect(visitadas, isEmpty);
     });
 
-    testWidgets('inválido: si no se pudo leer, avisa y NO cae a la lista', (
+    testWidgets('inválido: si no se pudo leer, avisa y deja reintentar', (
       tester,
     ) async {
       final visitadas = await _montar(
@@ -131,12 +138,11 @@ void main() {
           ),
         ],
       );
-      await tester.tap(find.text('Aportar'));
       await tester.pumpAndSettle();
-      expect(find.text('No pudimos leer tu cuota'), findsOneWidget);
-      expect(find.text('Ver mis grupos'), findsOneWidget);
+      expect(find.text(TextosDeCompromisos.noSeLeyo), findsOneWidget);
+      expect(find.text(TextosDeCompromisos.reintentar), findsOneWidget);
+      expect(aportar, findsNothing);
       expect(visitadas, isEmpty);
-      expect(find.text('Aportar'), findsOneWidget);
     });
   });
 
@@ -225,5 +231,96 @@ void main() {
         await expectLater(leer(dio), throwsA(isA<CuotaIlegible>()));
       },
     );
+
+    test(
+      'límite: seis grupos, de a cuatro a la vez, y uno que falla no tapa a los otros',
+      () async {
+        final puerto = _PuertoLento(falla: {'p3'});
+        final c = ProviderContainer(
+          retry: (_, _) => null,
+          overrides: [
+            almacenSeguroProvider.overrideWithValue(AlmacenEnMemoria()),
+            puertoDeObligacionesProvider.overrideWithValue(puerto),
+            misGruposProvider.overrideWith(
+              (ref) async => [
+                for (var i = 1; i <= 6; i++) GrupoMio.desdeJson(part('p$i')),
+              ],
+            ),
+          ],
+        );
+        addTearDown(c.dispose);
+        addTearDown(c.listen(misCuotasAbiertasProvider, (_, _) {}).close);
+        final cuotas = await c.read(misCuotasAbiertasProvider.future);
+        expect(puerto.maximoALaVez, lecturasALaVez);
+        // Mismo vencimiento en todas: el orden no depende de quién contestó primero.
+        expect(cuotas.map((o) => o.obligacionId), [
+          for (final i in [1, 2, 4, 5, 6]) 'p$i',
+        ]);
+        // Refrescar los grupos sin cambios no vuelve a pedir las cuotas.
+        final pedidas = puerto.pedidas;
+        c.invalidate(misGruposProvider);
+        await c.read(misGruposProvider.future);
+        await c.read(misCuotasAbiertasProvider.future);
+        expect(puerto.pedidas, pedidas);
+      },
+    );
+
+    testWidgets(
+      'inválido: «Volver a intentar» de la tarjeta vuelve a leer de verdad',
+      (tester) async {
+        final puerto = _PuertoLento(falla: {'p1'});
+        await tester.pumpWidget(
+          ProviderScope(
+            retry: (_, _) => null,
+            overrides: [
+              almacenSeguroProvider.overrideWithValue(AlmacenEnMemoria()),
+              puertoDeObligacionesProvider.overrideWithValue(puerto),
+              misGruposProvider.overrideWith(
+                (ref) async => [GrupoMio.desdeJson(part('p1'))],
+              ),
+            ],
+            child: MaterialApp(
+              theme: temaDesde(Tokens.claro, Brightness.light),
+              home: const Scaffold(body: TarjetaDeProximoAporte()),
+            ),
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 50));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey('inicio-aportar')), findsNothing);
+        puerto.falla.clear();
+        await tester.tap(find.text('Volver a intentar'));
+        await tester.pump(const Duration(milliseconds: 50));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey('inicio-aportar')), findsOneWidget);
+      },
+    );
   });
+}
+
+/// Un puerto que tarda y cuenta cuántas lecturas tuvo a la vez. DOBLE declarado.
+class _PuertoLento implements PuertoDeObligaciones {
+  _PuertoLento({required this.falla});
+  final Set<String> falla;
+  int pedidas = 0;
+  int maximoALaVez = 0;
+  int _ahora = 0;
+
+  @override
+  Future<List<ObligacionAbierta>> abiertas(String participanteId) async {
+    pedidas++;
+    _ahora++;
+    if (_ahora > maximoALaVez) maximoALaVez = _ahora;
+    // Los primeros tardan más: llegan al revés de como se pidieron.
+    await Future<void>.delayed(
+      Duration(milliseconds: 20 - int.parse(participanteId.substring(1))),
+    );
+    _ahora--;
+    if (falla.contains(participanteId)) throw const CuotaIlegible();
+    return [obligacionDesdeJson(_cuota(id: participanteId))];
+  }
+
+  @override
+  Future<ObligacionAbierta> obligacion(String obligacionId) =>
+      throw UnimplementedError();
 }

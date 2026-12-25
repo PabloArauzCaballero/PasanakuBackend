@@ -18,6 +18,7 @@ import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.time.Duration;
 import java.util.List;
 import java.util.UUID;
@@ -39,8 +40,7 @@ class CU74AtrasosDelGrupoTest extends BaseDeGarantia {
     }
 
     private static ConsultarAtrasosDelGrupo consulta(Reloj reloj) {
-        var firmeza =
-                new FirmezaDelExpediente(new ExpedienteRepositorio(), new ApelacionRepositorio(), PLAZO_DE_APELACION);
+        var firmeza = new FirmezaDelExpediente(new ExpedienteRepositorio(), new ApelacionRepositorio());
         return new ConsultarAtrasosDelGrupo(
                 new Datos(dsl), new ExpedientesDeAtrasoRepositorio(new ExpedienteRepositorio()), firmeza, reloj);
     }
@@ -74,7 +74,7 @@ class CU74AtrasosDelGrupoTest extends BaseDeGarantia {
                         "Vencido y sin pago",
                         null,
                         null),
-                contextoDe(fixtura.usuario())));
+                ComoElServicio.operador(contextoDe(fixtura.usuario()))));
         return new Caso(e.grupoId(), e.obligacionId());
     }
 

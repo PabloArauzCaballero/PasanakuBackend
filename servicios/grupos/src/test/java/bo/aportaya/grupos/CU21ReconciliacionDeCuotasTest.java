@@ -98,7 +98,8 @@ class CU21ReconciliacionDeCuotasTest extends BaseDeInicio {
     }
 
     private Integer marca(UUID periodo) {
-        return dsl.fetchOne("SELECT cuotas_confirmadas FROM grupos.periodo WHERE id = ?", periodo)
+        return dslFixtura
+                .fetchOne("SELECT cuotas_confirmadas FROM grupos.periodo WHERE id = ?", periodo)
                 .get(0, Integer.class);
     }
 
@@ -108,7 +109,7 @@ class CU21ReconciliacionDeCuotasTest extends BaseDeInicio {
 
     private UUID iniciado() {
         UUID grupo = grupoAbierto(4, del1Al(3), Set.of());
-        dsl.execute("UPDATE grupos.grupo SET fecha_inicio = ? WHERE id = ?", LocalDate.now(), grupo);
+        dslFixtura.execute("UPDATE grupos.grupo SET fecha_inicio = ? WHERE id = ?", LocalDate.now(), grupo);
         transaccion.execute(t -> {
             dsl.execute("SET LOCAL ROLE svc_grupos");
             return inicio.iniciar(grupo, UUID.randomUUID(), de(organizador));
@@ -117,7 +118,8 @@ class CU21ReconciliacionDeCuotasTest extends BaseDeInicio {
     }
 
     private UUID periodo(UUID grupo, int numero) {
-        return dsl.fetchOne("SELECT id FROM grupos.periodo WHERE grupo_id = ? AND numero = ?", grupo, (short) numero)
+        return dslFixtura
+                .fetchOne("SELECT id FROM grupos.periodo WHERE grupo_id = ? AND numero = ?", grupo, (short) numero)
                 .get(0, UUID.class);
     }
 
@@ -191,7 +193,7 @@ class CU21ReconciliacionDeCuotasTest extends BaseDeInicio {
         UUID programado = periodo(gb, 2);
         UUID gc = iniciado();
         UUID suspendido = periodo(gc, 1);
-        dsl.execute("UPDATE grupos.grupo SET estado = 'SUSPENDIDO' WHERE id = ?", gc);
+        dslFixtura.execute("UPDATE grupos.grupo SET estado = 'SUSPENDIDO' WHERE id = ?", gc);
         for (UUID p : List.of(a, b, programado, suspendido)) aportes.generadas.put(p, 0);
 
         reconciliacion(1, Duration.ZERO).reconciliar(traza());
@@ -234,7 +236,7 @@ class CU21ReconciliacionDeCuotasTest extends BaseDeInicio {
         assertThat(aportes.llamadas.get(uno)).isEqualTo(1);
         assertThat(segunda.consultas()).isZero();
 
-        dsl.execute(
+        dslFixtura.execute(
                 """
                 UPDATE grupos.cupo SET estado = 'EN_TRASPASO'
                  WHERE id = (SELECT id FROM grupos.cupo WHERE grupo_id = ? AND estado = 'OCUPADO' ORDER BY numero LIMIT 1)

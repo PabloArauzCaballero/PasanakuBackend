@@ -78,6 +78,12 @@ const pantallasDeCaptura = <PantallaDeCaptura>[
   PantallaDeCaptura('entrada', 'portada', '/portada', sesion: _anonima),
   PantallaDeCaptura('entrada', 'tour', '/tour', sesion: _anonima),
   PantallaDeCaptura('entrada', 'ingreso', '/ingreso', sesion: _anonima),
+  PantallaDeCaptura(
+    'entrada',
+    'clave-olvidada',
+    '/ingreso/clave-olvidada',
+    sesion: _anonima,
+  ),
   PantallaDeCaptura('entrada', 'mfa', '/identidad/mfa', sesion: _anonima),
   // Alta y KYC
   PantallaDeCaptura(
@@ -142,7 +148,19 @@ const pantallasDeCaptura = <PantallaDeCaptura>[
     '/billetera/recargas/fbc1eb07-437b-4eeb-88ba-f5ec3f3d09f2',
     patron: '/billetera/recargas/:ordenId',
   ),
+  PantallaDeCaptura('billetera', 'pagar', '/billetera/pagar'),
+  PantallaDeCaptura(
+    'billetera',
+    'pagar-confirmar',
+    '/billetera/pagar/confirmar',
+  ),
   PantallaDeCaptura('billetera', 'retirar', '/billetera/retirar'),
+  PantallaDeCaptura(
+    'billetera',
+    'retiro-seguimiento',
+    '/billetera/retiros/fbc1eb07-437b-4eeb-88ba-f5ec3f3d09f2',
+    patron: '/billetera/retiros/:ordenId',
+  ),
   PantallaDeCaptura('billetera', 'transferir', '/billetera/transferir'),
   PantallaDeCaptura('billetera', 'extracto', '/billetera/extracto'),
   // Grupos
@@ -303,6 +321,18 @@ const pantallasDeCaptura = <PantallaDeCaptura>[
   ),
   PantallaDeCaptura(
     'tienda',
+    'mi-compra',
+    '/alianzas/tienda/mis-compras/$_publicacion',
+    patron: ':compraId',
+  ),
+  PantallaDeCaptura(
+    'tienda',
+    'guardados',
+    '/alianzas/tienda/guardados',
+    patron: 'guardados',
+  ),
+  PantallaDeCaptura(
+    'tienda',
     'socio',
     '/alianzas/tienda/socios/$_socio',
     patron: 'socios/:socioId',
@@ -322,6 +352,12 @@ const pantallasDeCaptura = <PantallaDeCaptura>[
 
 /// Rutas registradas que NO se fotografían, con su motivo.
 const rutasExcluidas = <String, String>{
+  '/pasanaku/expedientes':
+      'Tiene sus propias capturas, con cada situación del caso: expediente_capturas_test.dart.',
+  r'$rutaDeMisExpedientes/:expedienteId':
+      'Tiene sus propias capturas, con cada situación del caso: expediente_capturas_test.dart.',
+  r'$rutaDeMisExpedientes/:expedienteId/${tipo.name}':
+      'Tiene sus propias capturas, con cada situación del caso: expediente_capturas_test.dart.',
   '/identidad':
       'Marcador del shell (rutas.dart): redirige, no tiene pantalla propia',
   '/pasanaku':

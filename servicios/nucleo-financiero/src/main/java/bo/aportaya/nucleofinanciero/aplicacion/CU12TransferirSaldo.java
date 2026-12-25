@@ -179,7 +179,13 @@ public class CU12TransferirSaldo {
                             Map.of(
                                     "origen", origen.id().toString(),
                                     "destino", destino.id().toString(),
-                                    "monto", entrada.monto().toString()),
+                                    // Vacio si el destino es la billetera de un socio: no es de una persona.
+                                    "destinoUsuarioId",
+                                            destino.usuarioId() == null
+                                                    ? ""
+                                                    : destino.usuarioId().toString(),
+                                    "monto", entrada.monto().toString(),
+                                    "moneda", entrada.monto().moneda().name()),
                             UUID.fromString(ctx.traza().id())));
 
             var despues = cuentas.ver(dsl, origen.id()).orElseThrow();

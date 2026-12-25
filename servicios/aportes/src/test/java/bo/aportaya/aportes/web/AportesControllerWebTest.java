@@ -58,6 +58,9 @@ class AportesControllerWebTest {
     private bo.aportaya.aportes.aplicacion.CU21PagarConSaldo conSaldo;
 
     @MockitoBean
+    private bo.aportaya.aportes.aplicacion.SaldoParaLaCuota saldos;
+
+    @MockitoBean
     private ConsultarEstadoDelParticipante estados;
 
     @MockitoBean
@@ -88,7 +91,7 @@ class AportesControllerWebTest {
     }
 
     private static CU21CobrarAporte.SalidaCobro salida(boolean esNuevo) {
-        return new CU21CobrarAporte.SalidaCobro(PAGO, OBLIGACION, "PAGADO", bob("0.00"), esNuevo);
+        return new CU21CobrarAporte.SalidaCobro(PAGO, OBLIGACION, "PAGADO", bob("0.00"), esNuevo, "ACREDITADO");
     }
 
     private org.springframework.test.web.servlet.ResultActions cobrar() throws Exception {

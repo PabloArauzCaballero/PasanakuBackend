@@ -4,6 +4,7 @@ import static bo.aportaya.plataforma.dominio.Moneda.BOB;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import bo.aportaya.grupos.aplicacion.CU65Retirarse.EntradaRetiro;
 import bo.aportaya.grupos.aplicacion.CU65Retirarse.SalidaRetiro;
 import bo.aportaya.grupos.dominio.PosicionAlRetirarse;
 import bo.aportaya.grupos.dominio.PosicionAlRetirarse.Momento;
@@ -173,5 +174,47 @@ class CU65Test extends BaseDeCU65 {
 
         assertThat(primera).isTrue();
         assertThat(segunda).isFalse();
+    }
+
+    @Test
+    @DisplayName("rls: con svc_grupos y su propia sesion el participante queda RETIRADO; un segundo pedido no vuelve a"
+            + " liquidar (ADR-093)")
+    void retirarseDeVerdadConElRolReal() {
+        UUID participante = participanteActivo("ABIERTO_A_INSCRIPCION");
+
+        SalidaRetiro salida = solicitar(participante, false, "500.00", "0.00", "0.00");
+
+        assertThat(estadoDelParticipante(participante)).isEqualTo("RETIRADO");
+        assertThat(eventosDeLiquidacion(salida.solicitudId())).isEqualTo(1);
+        assertThatThrownBy(() -> solicitar(participante, false, "500.00", "0.00", "0.00"))
+                .hasMessageContaining("ya no esta activo");
+        assertThat(solicitudesDe(participante)).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("rls: un companero de grupo, que si ve la fila, no puede retirar a otra persona (ADR-093)")
+    void unCompaneroNoRetiraAOtro() {
+        UUID participante = participanteActivo("ABIERTO_A_INSCRIPCION");
+        UUID companero = dslFixtura
+                .fetchOne(
+                        """
+                        SELECT c.id FROM grupos.participante c JOIN grupos.participante p ON p.grupo_id = c.grupo_id
+                         WHERE p.id = ? AND c.id <> p.id LIMIT 1
+                        """,
+                        participante)
+                .get(0, UUID.class);
+
+        assertThatThrownBy(() -> transaccion.execute(e -> retirarse.solicitar(
+                        new EntradaRetiro(
+                                participante,
+                                "lo saco yo",
+                                java.time.OffsetDateTime.now(),
+                                Dinero.de("500.00", BOB),
+                                Dinero.de("0.00", BOB),
+                                Dinero.de("0.00", BOB)),
+                        sesionDe(companero))))
+                .hasMessageContaining("no existe");
+        assertThat(estadoDelParticipante(participante)).isEqualTo("ACTIVO");
+        assertThat(solicitudesDe(participante)).isZero();
     }
 }

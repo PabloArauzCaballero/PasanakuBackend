@@ -32,7 +32,7 @@ class PertenenciaCompartidaRepositorioTest extends BaseDeCU60 {
 
     private UUID integrante(UUID grupo, String estado) {
         UUID usuario = fixtura.usuario();
-        dsl.execute(
+        dslFixtura.execute(
                 """
                 INSERT INTO grupos.participante
                   (id, grupo_id, usuario_id, alias, estado, es_organizador, fecha_ingreso,

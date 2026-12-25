@@ -77,8 +77,13 @@ class ApiFalsa implements ApiDeConversaciones {
   }
 
   @override
-  Future<Conversacion> iniciarConversacion(String s, {String? publicacionId}) =>
-      _r('iniciarConversacion', () => _conversacion);
+  Future<Conversacion> iniciarConversacion(String s, {String? publicacionId}) {
+    publicacionesDeInicio.add(publicacionId);
+    return _r('iniciarConversacion', () => _conversacion);
+  }
+
+  /// La publicación con la que se inició cada conversación.
+  final publicacionesDeInicio = <String?>[];
 
   /// Páginas de la lista por `cursor` (`null` = la primera). Si está vacío se
   /// usa [lista] o el ejemplo del simulado.

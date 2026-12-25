@@ -1,6 +1,7 @@
 package bo.aportaya.nucleofinanciero.aplicacion;
 
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
+import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio.Cuenta;
 import bo.aportaya.nucleofinanciero.infraestructura.ExtractoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -17,6 +18,7 @@ import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Map;
 import java.util.UUID;
+import org.jooq.DSLContext;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -76,67 +78,74 @@ public class CU15EmitirExtracto {
                 extractos.registrarLecturaAjena(dsl, ctx.usuarioId(), cuenta.usuarioId(), entrada.ipOrigen(), ahora);
             }
 
-            // AP-CU15-01.
-            var cierreFinal = extractos
-                    .cierreDelDia(dsl, cuenta.id(), entrada.hasta())
-                    .orElseThrow(() -> new ErrorDeNegocio(
-                            CodigoError.de(15, 1),
-                            "No hay cierre diario del " + entrada.hasta() + ": el periodo esta incompleto."));
+            // Autorizado y con su rastro: recien aca se lee como sistema. Con la sesion del titular el cierre diario y
+            // lo
+            // retenido no se ven, y el extracto respondia siempre «no hay cierre».
+            return Datos.comoSistema(dsl, () -> emitirAutorizado(dsl, cuenta, entrada, ctx));
+        });
+    }
 
-            Dinero calculado = extractos.saldoCalculadoHasta(dsl, cuenta.id(), entrada.hasta());
+    private SalidaExtracto emitirAutorizado(
+            DSLContext dsl, Cuenta cuenta, EntradaExtracto entrada, ContextoSesion ctx) {
+        // AP-CU15-01.
+        var cierreFinal = extractos
+                .cierreDelDia(dsl, cuenta.id(), entrada.hasta())
+                .orElseThrow(() -> new ErrorDeNegocio(
+                        CodigoError.de(15, 1),
+                        "No hay cierre diario del " + entrada.hasta() + ": el periodo esta incompleto."));
 
-            // AP-CU15-02. El cierre diario es la referencia: si el recalculo no le da
-            // igual, algo se movio despues de cerrar y hay que averiguar que.
-            if (!calculado.equals(cierreFinal.disponible())) {
-                outbox.emitir(
-                        dsl,
-                        new EventoDominio(
-                                "nucleo_financiero.extracto_descuadrado",
-                                "saldo_diario_billetera",
-                                cuenta.id(),
-                                Map.of(
-                                        "fecha", entrada.hasta().toString(),
-                                        "segunElCierre",
-                                                cierreFinal.disponible().toString(),
-                                        "segunElLibro", calculado.toString()),
-                                UUID.fromString(ctx.traza().id())));
-                // Se DEVUELVE en vez de lanzar, y no es un descuido: lanzar revierte
-                // la transaccion y con ella el evento que acaba de registrar el
-                // descuadre. El criterio pide las dos cosas —bloquear la emision y
-                // dejar constancia—, y una excepcion solo consigue la primera. Quien
-                // llama traduce esto a AP-CU15-02 en la frontera HTTP, donde ya no
-                // hay nada que revertir.
-                return new SalidaExtracto(
-                        cuenta.id(),
-                        entrada.desde(),
-                        entrada.hasta(),
-                        cierreFinal.disponible(),
-                        0,
-                        null,
-                        false,
-                        "El extracto no cuadra con el cierre del dia: segun el cierre " + cierreFinal.disponible()
-                                + " y segun el libro " + calculado + ".");
-            }
+        Dinero calculado = extractos.saldoCalculadoHasta(dsl, cuenta.id(), entrada.hasta());
 
-            int movimientos = extractos.contarMovimientos(dsl, cuenta.id(), entrada.desde(), entrada.hasta());
-            String hash = sellar(cuenta.id(), entrada.desde(), entrada.hasta(), calculado, movimientos);
-
+        // AP-CU15-02. El cierre diario es la referencia: si el recalculo no le da
+        // igual, algo se movio despues de cerrar y hay que averiguar que.
+        if (!calculado.equals(cierreFinal.disponible())) {
             outbox.emitir(
                     dsl,
                     new EventoDominio(
-                            "nucleo_financiero.extracto_emitido",
-                            "cuenta_billetera",
+                            "nucleo_financiero.extracto_descuadrado",
+                            "saldo_diario_billetera",
                             cuenta.id(),
                             Map.of(
-                                    "desde",
-                                    entrada.desde().toString(),
-                                    "hasta",
-                                    entrada.hasta().toString()),
+                                    "fecha", entrada.hasta().toString(),
+                                    "segunElCierre", cierreFinal.disponible().toString(),
+                                    "segunElLibro", calculado.toString()),
                             UUID.fromString(ctx.traza().id())));
-
+            // Se DEVUELVE en vez de lanzar, y no es un descuido: lanzar revierte
+            // la transaccion y con ella el evento que acaba de registrar el
+            // descuadre. El criterio pide las dos cosas —bloquear la emision y
+            // dejar constancia—, y una excepcion solo consigue la primera. Quien
+            // llama traduce esto a AP-CU15-02 en la frontera HTTP, donde ya no
+            // hay nada que revertir.
             return new SalidaExtracto(
-                    cuenta.id(), entrada.desde(), entrada.hasta(), calculado, movimientos, hash, true, null);
-        });
+                    cuenta.id(),
+                    entrada.desde(),
+                    entrada.hasta(),
+                    cierreFinal.disponible(),
+                    0,
+                    null,
+                    false,
+                    "El extracto no cuadra con el cierre del dia: segun el cierre " + cierreFinal.disponible()
+                            + " y segun el libro " + calculado + ".");
+        }
+
+        int movimientos = extractos.contarMovimientos(dsl, cuenta.id(), entrada.desde(), entrada.hasta());
+        String hash = sellar(cuenta.id(), entrada.desde(), entrada.hasta(), calculado, movimientos);
+
+        outbox.emitir(
+                dsl,
+                new EventoDominio(
+                        "nucleo_financiero.extracto_emitido",
+                        "cuenta_billetera",
+                        cuenta.id(),
+                        Map.of(
+                                "desde",
+                                entrada.desde().toString(),
+                                "hasta",
+                                entrada.hasta().toString()),
+                        UUID.fromString(ctx.traza().id())));
+
+        return new SalidaExtracto(
+                cuenta.id(), entrada.desde(), entrada.hasta(), calculado, movimientos, hash, true, null);
     }
 
     /** El certificado: un papel con folio y hash que un tercero puede verificar. */

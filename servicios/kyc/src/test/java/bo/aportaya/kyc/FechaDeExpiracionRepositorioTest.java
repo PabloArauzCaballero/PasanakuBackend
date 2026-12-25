@@ -6,9 +6,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.kyc.infraestructura.FechaDeExpiracionRepositorio;
+import bo.aportaya.plataforma.datos.Datos;
+import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeDominio;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
-import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import bo.aportaya.plataforma.dominio.Traza;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.time.LocalDate;
 import java.util.UUID;
 import javax.sql.DataSource;
@@ -18,7 +21,6 @@ import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -33,30 +35,38 @@ class FechaDeExpiracionRepositorioTest {
     private static final LocalDate VENCE = LocalDate.of(2031, 5, 20);
 
     private static DSLContext dsl;
+    private static DSLContext dslFixtura;
     private static TransactionTemplate transaccion;
     private static FechaDeExpiracionRepositorio repositorio;
 
     @BeforeAll
     static void armar() {
-        var contenedor = BaseDePrueba.contenedor();
-        DataSource fuente = new DriverManagerDataSource(
-                contenedor.getJdbcUrl(), contenedor.getUsername(), contenedor.getPassword());
+        DataSource fuente = ComoElServicio.conRol("svc_kyc");
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
+        dslFixtura = DSL.using(ComoElServicio.dueno(), SQLDialect.POSTGRES);
         transaccion = new TransactionTemplate(TransaccionesDePrueba.gestor(fuente));
         repositorio = new FechaDeExpiracionRepositorio();
-        ExpedientesDePrueba.usar(dsl);
+        ExpedientesDePrueba.usar(dslFixtura);
     }
 
     private static void actualizar(UUID usuario) {
-        transaccion.execute(s -> {
-            repositorio.actualizarFechaExpiracion(dsl, usuario, VENCE);
+        comoOperador(contexto -> {
+            repositorio.actualizarFechaExpiracion(contexto, usuario, VENCE);
             return null;
         });
     }
 
     private static LocalDate fechaGuardada(UUID usuario) {
-        return dsl.fetchOne("SELECT fecha_expiracion FROM kyc.documento_identidad WHERE usuario_id = ?", usuario)
+        return dslFixtura
+                .fetchOne("SELECT fecha_expiracion FROM kyc.documento_identidad WHERE usuario_id = ?", usuario)
                 .get(0, LocalDate.class);
+    }
+
+    /** Un repositorio suelto, con la sesion del portal de riesgo: sin sesion la politica de fila no deja ver nada. */
+    private static <T> T comoOperador(java.util.function.Function<DSLContext, T> consulta) {
+        var operador = ContextoSesion.de(
+                UUID.randomUUID(), "BACKOFFICE", new Traza(UUID.randomUUID().toString()));
+        return transaccion.execute(t -> new Datos(dsl).conContexto(operador, consulta));
     }
 
     @Test

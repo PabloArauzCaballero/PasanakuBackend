@@ -9,7 +9,6 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.concurrent.ThreadLocalRandom;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -101,7 +100,7 @@ class CU04CodigoPorCorreoTest extends BaseDeCU04 {
 
     @Test
     @DisplayName(
-            "Dado un operador sin factor y con correo confirmado · Cuando entra · Entonces sigue rechazado con AP-CU04-06 y no se envia correo (R-SEG-10)")
+            "Dado un operador sin factor y con correo confirmado · Cuando entra · Entonces el codigo del correo solo le sirve para activar su autenticador (AP-CU04-14) y no se abre sesion (R-SEG-10)")
     void operadorNoUsaCorreo() {
         String telefono = telefono();
         String destino = destino();
@@ -111,8 +110,14 @@ class CU04CodigoPorCorreoTest extends BaseDeCU04 {
 
         ResultadoDeAutenticacion resultado = autenticar(entrada(telefono, "huella-nueva", Optional.empty()));
 
-        assertThat(resultado.codigo()).map(c -> c.valor()).contains("AP-CU04-06");
-        assertThat(enviadosA(destino)).isEmpty();
+        assertThat(resultado.codigo()).map(c -> c.valor()).contains("AP-CU04-14");
+        assertThat(enviadosA(destino)).hasSize(1);
+        // Presentado como segundo factor, ese codigo no abre nada: el operador entra con TOTP o no entra.
+        String codigo = enviadosA(destino).get(0).codigo();
+        assertThat(autenticar(entrada(telefono, "huella-nueva", Optional.of(codigo)))
+                        .exitoso())
+                .isFalse();
+        assertThat(sesionesDe(operador)).isZero();
     }
 
     private static List<CorreoEnMemoria.Enviado> enviadosA(String destino) {
@@ -120,7 +125,7 @@ class CU04CodigoPorCorreoTest extends BaseDeCU04 {
     }
 
     private static String telefono() {
-        return "+5917" + ThreadLocalRandom.current().nextInt(1_000_000, 9_999_999);
+        return TelefonosDePrueba.unico();
     }
 
     private static String destino() {
