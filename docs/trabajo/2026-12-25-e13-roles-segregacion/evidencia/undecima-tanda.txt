@@ -17,3 +17,9 @@ Boveda: pasos 26 rojos 1 (verificar_dinero_del_erp.py; el mismo rojo sale en -h3
 Prueba de humo con el caso que pidio R4 (b61a68ece), base nueva cada vez:
 vacia ok=169 falla=0 · sembrada y dev ok=169 falla=0
 con un permiso creado despues de sembrar: ok=168 falla=1 -> FALLA · R-SEG-32 sin par con el auditor: E13_TARDE
+
+Control previo (f510c6af5), sobre una base con la siembra vieja, ANTES de aplicar:
+S5: ...a1|CONTABILIDAD|9|revocar este rol o el de auditor, desde Personal y accesos y con motivo
+(una segunda persona, con AUDITOR_INTERNO y EXECUTIVE_READONLY, no sale)
+Si no se resuelve y una siembra futura suma un permiso que opera:
+ERROR: R-SEG-21: conflicto; ese permiso es incompatible con AUDITORIA_INTERNA_EJERCER, que llega por el rol AUDITOR_INTERNO

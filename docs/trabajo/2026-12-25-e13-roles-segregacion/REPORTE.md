@@ -35,7 +35,7 @@
 | `-h31` (`-h30` y `-h16` de E5) | 243671f1e | La bandeja única, y las observaciones de R6 sobre `-h29`, que había rechazado | **Aprobada** |
 | `-h32` (sobre `-h31`, con el `-h16` nuevo de E5) | 6dba41eb8 | Revocar o quitar un permiso cierra las sesiones; rechazo de reembolsos y comisiones en la bandeja | Pedida |
 | `-h33` (sobre `-h32`, con E5 en b224b895e) | 7d98c8e87 | Vencimiento de los pedidos, antigüedad en la bandeja y siembra de TEST corregida | Pedida |
-| `-h34` (sobre `-h33`) | b61a68ece | Quien audita solo se combina con roles que leen (condición 259) | Pedida; R4 aprobó 3351966b3, sujeto al CI y a que el usuario confirme la regla |
+| `-h34` (sobre `-h33`) | f510c6af5 | Quien audita solo se combina con roles que leen (condición 259) | Pedida; R4 aprobó 3351966b3, sujeto al CI y a que el usuario confirme la regla |
 | `claude/e13-roles-test-20261225` (`-h23` y `-h13`, sobre #1162) | 644fd0352 | **La unión para TEST.** Probada entera en el servidor y en el frente; falta Flutter. `evidencia/decima-tanda.txt` | Pedida |
 | `claude/e13-aviso-superusuarios-20261225` (sobre `dev`, para TEST) | 3fec37e42 | Las alarmas críticas llegan por correo a los superusuarios (condición 173) | **Aprobada** por R4; falta la unión que dé F1 |
 | `-h19` (sobre `-h18`) | 18b1c09a4 | Preparada: no decide una identidad quien no ve el documento | No se integra hasta que decida el usuario |
@@ -180,7 +180,7 @@ R-SEG-21: conflicto; el usuario … reuniría ENTREGA_EJECUTAR con ENTREGA_AUTOR
   retiró porque D1 hizo uno equivalente.
 
 ## Riesgos residuales
-- Si una persona ya audita y opera, una siembra que le sume un permiso que opera a uno de sus roles se rechaza. Antes de desplegar se corre el diagnóstico y se resuelve cada caso.
+- Si una persona ya audita y opera, una siembra que le sume un permiso que opera a uno de sus roles se rechaza. La parte S5 del diagnóstico, que es un paso obligatorio antes de cada pase, los muestra y dice qué resolver.
 
 - **Kafka detenido:** cerrar una sesión tarda hasta 15 minutos en valer en los demás servicios (con Kafka sano, menos de un segundo). Aceptado por la coordinación, a confirmar por el usuario. Paso para Operaciones: `docs/operacion/kafka-down.md`, «Cerrar una sesión mientras Kafka está detenido».
 - **En TEST nadie puede contestar la apelación de un incumplimiento** desde una pantalla: `QUE-BLOQUEA-TEST.md`.
@@ -202,7 +202,7 @@ R-SEG-21: conflicto; el usuario … reuniría ENTREGA_EJECUTAR con ENTREGA_AUTOR
 - Un backoffice viejo contra el servidor nuevo de `-h10` dice «Respuesta registrada» cuando solo quedó preparada: se despliegan juntos.
 
 ## Decisiones y ambigüedades
-- R-SEG-32 es provisoria: la fijó la orquestadora y la confirma el usuario. Supuestos: compartir y exportar cuentan como lectura, una acción nueva cuenta como operar, y quien audita puede, como persona, participar en un grupo, organizarlo e invertir.
+- R-SEG-32 es provisoria: la fijó la orquestadora y la confirma el usuario. Supuestos: compartir y exportar cuentan como lectura, una acción nueva cuenta como operar, y quien audita puede, como persona, participar en un grupo, organizarlo e invertir. No audita sus propios grupos, pero eso es una norma de trabajo: el sistema no lo impide.
 - Los 7 días del vencimiento son provisionales y configurables (`GRUPOS_VIGENCIA_DEL_PEDIDO`): los fijó la orquestadora y los confirma el usuario.
 - `FONDO_ADMINISTRAR` y `PROVEEDORES_ADMINISTRAR` siguen en los superadministradores, aunque ninguna operación los pide: quitarlos es parte de D-1 y D-2, sin respuesta.
 - Los tres permisos de aprobar no los hereda `SUPER_ADMIN`, igual que los de pedir, por la misma razón.
