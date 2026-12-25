@@ -54271,7 +54271,7 @@
     "modulo": "nucleo-financiero",
     "cu": null,
     "proposito": "Acredita al titular un rescate de inversion desde la custodia",
-    "explicacionNegocio": "[CONTRATO · SOLO SERVICIO] Lo pide `inversiones` (DR-INV-05). Acreditar es confirmar que la plata volvio, y eso no lo hace quien la espera (91.3): exige la identidad de servicio `SERVICIO_INVERSIONES`, no la del titular. Mueve el importe de la custodia de inversion a la billetera del titular en una transaccion que cuadra; la custodia no puede quedar en negativo. Idempotente por `Idempotency-Key` y por rescate (R-BIL-24).",
+    "explicacionNegocio": "[CONTRATO · SOLO SERVICIO] Lo pide `inversiones` (DR-INV-05). Acreditar es confirmar que la plata volvio, y eso no lo hace quien la espera (91.3): exige la identidad de servicio `SERVICIO_INVERSIONES`, no la del titular. Mueve el importe de la custodia de inversion a la billetera del titular en una transaccion que cuadra; la custodia no puede quedar en negativo. Idempotente por `Idempotency-Key` y por rescate (R-BIL-24). Acredita solo CAPITAL de la orden que dice `ordenInversionId`, que tiene que ser de esa persona (R-BIL-39): el rendimiento no sale por aca.",
     "explicacionSistema": "Servicio `nucleo-financiero`; contrato `servicios/nucleo-financiero/src/main/resources/openapi/nucleo-financiero.yaml`, operación `acreditarRescate`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -54335,6 +54335,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo referenciaId de la operación"
+        },
+        {
+          "nombre": "ordenInversionId",
+          "tipo": "string (uuid)",
+          "requerido": false,
+          "validacion": "Validación estándar de tipo",
+          "descripcion": "La orden de inversion de la que sale el capital (2.3.0). Sin ella, AP-CU12-17."
         }
       ]
     },
@@ -54363,7 +54370,8 @@
         "monto": {},
         "moneda": {}
       },
-      "referenciaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
+      "referenciaId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "ordenInversionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
     },
     "payloadRespuesta": {
       "transaccionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
@@ -56540,6 +56548,12 @@
         "codigo": "AP-CU12-07",
         "http": null,
         "condicion": "QR_NO_VALIDO · AP-CU12-08 QR_VENCIDO · AP-CU12-09 QR_YA_USADO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "AP-CU12-17",
+        "http": null,
+        "condicion": "INVERSION_NO_IDENTIFICADA · AP-CU12-18 EXCEDE_EL_CAPITAL (2.3.0)",
         "siguiente": "Rechazo: el flujo no avanza"
       },
       {
@@ -73735,7 +73749,7 @@
     "modulo": "tarifas",
     "cu": null,
     "proposito": "Calcular y guardar la comision de una operacion",
-    "explicacionNegocio": "Que el usuario vea el numero final ANTES de aceptar, y que ese numero quede guardado con su desglose. El reclamo tipico no es «me cobraron de mas»: es «nadie me aviso». Si la operacion pertenece a un grupo con tarifa congelada, manda el snapshot (R-TAR-07).",
+    "explicacionNegocio": "Que el usuario vea el numero final ANTES de aceptar, y que ese numero quede guardado con su desglose. El reclamo tipico no es «me cobraron de mas»: es «nadie me aviso». Si la operacion pertenece a un grupo con tarifa congelada, manda el snapshot (R-TAR-07). La pide quien opera su billetera (`BILLETERA_OPERAR`) o el servicio `publicidad` (`SERVICIO_PUBLICIDAD`), y ese servicio solo para el hecho `COMPRA_A_ALIADO`.",
     "explicacionSistema": "Servicio `tarifas`; contrato `servicios/tarifas/src/main/resources/openapi/tarifas.yaml`, operación `cotizarComision`.",
     "permiso": "REQUIERE_SESION",
     "riesgo": "MEDIO",
@@ -73818,6 +73832,13 @@
           "descripcion": "Campo cotizacionId de la operación"
         },
         {
+          "nombre": "montoBase",
+          "tipo": "Dinero",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Campo montoBase de la operación"
+        },
+        {
           "nombre": "montoComision",
           "tipo": "Dinero",
           "requerido": true,
@@ -73874,6 +73895,10 @@
     },
     "payloadRespuesta": {
       "cotizacionId": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "montoBase": {
+        "monto": {},
+        "moneda": {}
+      },
       "montoComision": {
         "monto": {},
         "moneda": {}
@@ -73898,6 +73923,18 @@
         "http": 200,
         "condicion": "Cotizacion con su desglose y su vigencia",
         "siguiente": "devengar-comision"
+      },
+      {
+        "codigo": "HTTP_403",
+        "http": 403,
+        "condicion": "Sin BILLETERA_OPERAR, o el servicio publicidad con un hecho que no es COMPRA_A_ALIADO",
+        "siguiente": "Rechazo: el flujo no avanza"
+      },
+      {
+        "codigo": "HTTP_409",
+        "http": 409,
+        "condicion": "AP-CU00-02 la misma peticion esta en proceso (reintentar con la misma clave) · AP-CU00-01 o AP-CU30-07 la clave ya identifica otro pedido de esta cuenta",
+        "siguiente": "Rechazo: el flujo no avanza"
       },
       {
         "codigo": "HTTP_422",

@@ -103,6 +103,10 @@ export const ErroresCU12 = {
 | `CUSTODIA_NO_CONFIGURADA` | No hay custodia de inversión activa en esa moneda |
 | `SOLO_SERVICIO` | Acreditar un rescate lo hace la identidad de servicio de inversiones, nunca el titular que lo espera |
 
+El rescate de una inversión tiene además dos rechazos: `AP-CU12-17`, si no dice de qué orden sale o esa orden no es del titular
+que cobra, y `AP-CU12-18`, si el importe supera el capital de **esa** orden que queda en la custodia (`R-BIL-39`). Entran a la
+tabla con #976, que trae los códigos 12 a 16.
+
 ## Descomposición atómica
 
 | Nivel | Pieza | Responsabilidad |
@@ -191,6 +195,12 @@ Cuando se intenta transferir Bs 500
 Entonces se rechaza con AP-CU12-01 porque manda el libro
 
 # Rescate de una inversión (lo pide el servicio de inversiones)
+
+Dadas dos personas con 1000 invertidos cada una
+Cuando se rescatan 1005,63 de la primera
+Entonces se rechaza con AP-CU12-18
+Y cada una cobra sus 1000
+
 Dada una custodia de inversión con fondos suficientes
 Cuando el servicio de inversiones acredita un rescate de Bs 300 al titular
 Entonces el titular recibe Bs 300 y la custodia baja Bs 300
