@@ -31,7 +31,7 @@
 | H1.S2.M1 | Base desde cero | aplica sin errores | `sql/aplicar.sql` y semillas dos veces → 0 | HECHO |
 | H1.S2.M2 | Deriva y humo | sin FALLA | `verificaciones.sql` y `prueba_humo.sql` | HECHO |
 | H1.S2.M3 | Backend compila | código 0 | `./gradlew testClasses` | HECHO |
-| H1.S2.M4 | Suites de módulos tocados | verde | `./gradlew test` por módulo | A MEDIAS: 4616 pruebas, 2 fallas (E8 y E9) |
+| H1.S2.M4 | Suites de módulos tocados | verde | `./gradlew test` por módulo | A MEDIAS: 29 fallas: 27 por choques entre ramas y 2 por una ruta pública sin declarar (E10) |
 | H1.S2.M5 | Webs compilan y prueban | verde | `yarn typecheck`, `yarn test:front` | HECHO |
 | H1.S2.M6 | App compila y prueba | verde | `flutter analyze`, `flutter test` | A MEDIAS: compila con todas las ramas sin destrabes; 2870 pruebas pasan y 1 falla (E8) |
 | H1.S2.M7 | Guardias del repositorio | verde | guardias de `ci.yml` | A MEDIAS: fallan bóveda y seguridad por índices y cifras citadas |
@@ -78,7 +78,7 @@
 |---|---|---|---|---|
 | H3.S2.M1 | Matar el servicio en cada operación de dinero | se sabe qué ve la persona en cada una | recorridos `m`, `m2`, `mt`, `mte`, `r5`, `r6`, `r8` | HECHO |
 | H3.S2.M2 | Kafka ausente al arrancar | los oyentes activos consumen al aparecer | `kafka-consumer-groups --describe` | HECHO |
-| H3.S2.M3 | Alarma de compras trabadas | dispara y se resuelve sola | log de `alarmas` | A MEDIAS: disparó y avisó; falta ver la resolución |
+| H3.S2.M3 | Alarma de compras trabadas | dispara y se resuelve sola | log de `alarmas` | HECHO |
 | H3.S2.M4 | Rescate de inversiones | nadie cobra capital ajeno | recorrido `inv` | HECHO |
 | H3.S2.M5 | Reversa, recargo y reverso | saldos y mayor cuadran | recorridos `r10`, `r11` | HECHO |
 
