@@ -181,10 +181,13 @@ $q$);
 -- 66 → 67 al sellar kyc.foto_expediente (F1.L4.M20).
 -- 67 → 69 al sellar auditoria.despliegue_registrado y auditoria.respaldo_registrado (L6, 2026-12-12).
 -- 69 → 70 al sellar garantia.reverso_sin_recargo (R-GAR-19, 2026-12-25).
--- 70 → 71 al sellar nucleo_financiero.devolucion_de_movimiento (R-BIL-51, 2026-12-25).
-SELECT CASE WHEN count(*) = 71
-            THEN 'OK    · R-AUD-01 las 71 tablas append-only están selladas'
-            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 71 tablas selladas' END
+-- 70 → 71 al sellar garantia.constancia_aviso_expediente (R-GAR-21, 2026-12-25).
+-- 71 → 72 al sellar garantia.acceso_de_persona (R-GAR-22, 2026-12-25).
+-- 72 → 73 al sellar publicidad.actuacion_expediente_kyb (E7, 2026-12-25).
+-- 73 → 74 al sellar nucleo_financiero.devolucion_de_movimiento (R-BIL-51, 2026-12-25).
+SELECT CASE WHEN count(*) = 74
+            THEN 'OK    · R-AUD-01 las 74 tablas append-only están selladas'
+            ELSE 'FALLA · R-AUD-01 ' || count(*) || ' de 74 tablas selladas' END
   FROM pg_trigger tg
   JOIN pg_class c ON c.oid = tg.tgrelid
  WHERE NOT tg.tgisinternal AND tg.tgname LIKE '%append\_only'
@@ -808,6 +811,8 @@ WITH esperadas(codigo, objeto) AS (VALUES
       ('R-GAR-05 uq_restriccion_usuario_vigente','uq_restriccion_usuario_vigente'),
       ('R-GAR-06 ck_devolucion_cuadra',          'ck_devolucion_cuadra'),
       ('R-GAR-07 uq_alerta_temprana_abierta',    'uq_alerta_temprana_abierta'),
+      ('R-GAR-21 tg_restriccion_exige_firmeza',  'tg_restriccion_exige_firmeza'),
+      ('R-GAR-22 uq_acceso_de_persona_cambio',   'uq_acceso_de_persona_cambio'),
       ('R-DES-01 uq_orden_desembolso_clave',     'uq_orden_desembolso_clave'),
       ('R-DES-01 uq_orden_desembolso_viva_por_entrega','uq_orden_desembolso_viva_por_entrega'),
       ('R-DES-02 tg_orden_desembolso_cuenta_verificada','tg_orden_desembolso_cuenta_verificada'),
@@ -837,6 +842,28 @@ SELECT CASE WHEN EXISTS (SELECT 1 FROM pg_constraint WHERE conname = objeto)
             THEN 'OK    · ' || codigo || ' presente'
             ELSE 'FALLA · ' || codigo || ' NO existe en la base' END
   FROM esperadas ORDER BY codigo;
+
+-- ---------------------------------------------------------------------
+-- R-SEG · Funciones con los privilegios del dueño, y roles de servicio
+-- ---------------------------------------------------------------------
+-- Se leen del catálogo y no de una lista: una función nueva entra sola en el control. También las que traen su propio orden
+-- sin ser SECURITY DEFINER: una de aquellas las puede llamar.
+WITH fijas AS (
+  SELECT p.oid::regprocedure::text AS fn, (SELECT substr(c, 13) FROM unnest(p.proconfig) c WHERE c LIKE 'search_path=%') AS ruta
+    FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+   WHERE (p.prosecdef OR EXISTS (SELECT 1 FROM unnest(p.proconfig) c WHERE c LIKE 'search_path=%')) AND n.nspname !~ '^pg_' AND n.nspname <> 'information_schema'
+     AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.objid = p.oid AND d.deptype = 'e'))
+SELECT CASE WHEN count(*) > 0 AND count(*) FILTER (WHERE ruta IS NULL OR ruta !~ '(^|, )pg_temp$') = 0
+            THEN 'OK    · orden de búsqueda fijo y completo en todas las funciones que lo necesitan'
+            ELSE 'FALLA · funciones sin el orden de búsqueda fijo y completo: '
+                 || coalesce(string_agg(fn, ', ' ORDER BY fn) FILTER (WHERE ruta IS NULL OR ruta !~ '(^|, )pg_temp$'), 'no hay ninguna') END
+  FROM fijas;
+SELECT CASE WHEN count(*) > 0 AND count(*) FILTER (WHERE puede) = 0
+            THEN 'OK    · ningún rol de servicio crea objetos en la base'
+            ELSE 'FALLA · roles de servicio que crean objetos en la base: ' || coalesce(string_agg(rolname, ', ' ORDER BY rolname) FILTER (WHERE puede), 'no hay roles') END
+  FROM (SELECT rolname, has_database_privilege(rolname, current_database(), 'TEMP') OR has_database_privilege(rolname, current_database(), 'CREATE')
+               OR EXISTS (SELECT 1 FROM pg_namespace n WHERE n.nspname !~ '^pg_' AND n.nspname <> 'information_schema' AND has_schema_privilege(rolname, n.oid, 'CREATE')) AS puede
+          FROM pg_roles WHERE rolname LIKE 'svc\_%') s;
 
 \echo ''
 \echo 'Prueba de humo terminada: toda línea debe empezar con OK.'

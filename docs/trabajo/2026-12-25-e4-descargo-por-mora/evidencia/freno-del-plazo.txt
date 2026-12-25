@@ -1,0 +1,23 @@
+R-GAR-22 · con identidad, garantia y notificaciones reales (union local con 55e8e750f de E12), Kafka y PostgreSQL reales.
+Datos sinteticos de la semilla de desarrollo. aportes no participo: su mensaje se publico a mano. Para no esperar meses, la fecha de
+prescripcion de la medida se adelanto en la base local y la reversion la hizo la tarea real de identidad.
+
+1. Medida real por la API (201 y 201): bloqueo por seguridad a USR000002, suspension a USR000003
+   USR000002 BLOQUEADO_SEGURIDAD | AVISO 06:32:33 no vale | SIN_ACCESO 06:32:51-sigue
+   USR000003 SUSPENDIDO          | AVISO 06:32:34 no vale | SUSPENDIDA 06:32:51-sigue
+   La repeticion de identidad llego con otra hora y no corto el periodo ni sumo avisos.
+2. De vuelta: un aviso por persona, constancia nueva
+   ACCESO_RECUPERADO | accesoDesde 10:34:20.009427Z | constancia 06:34:21 vale | SIN_ACCESO 06:32:51-06:34:20
+3. Con notificaciones apagado durante la vuelta: al prender, un aviso y su constancia (06:35:57 vale). Nada quedo sin avisar.
+4. Lista de Cumplimiento
+   con aviso vigente: total 0
+   frenados:          MORA-...41E SUSPENDIDA 3 · MORA-...430 SIN_ACCESO 4
+   de vuelta:         total 0
+   «Avisar de nuevo» con el plazo frenado: 422 AP-CU25-15
+
+Esquema (P1-1 de R5)
+   #1065 (16e743d5c) con una constancia adentro rc=0 · -h5 rc=0 · -h5 otra vez rc=0 · la fila vieja quedo AVISO y vale
+   -h5 rc=0 · #1065 despues rc=0 · -h5 otra vez rc=0
+   En los dos ordenes el esquema final de garantia es identico al de una base nueva (diff sin comentarios: vacio)
+   Humo en base nueva: 161 OK, 0 FALLA
+Suites: garantia 544 pruebas, 0 fallas. Backoffice 1837, a11y 107, E2E 1 contra doble.

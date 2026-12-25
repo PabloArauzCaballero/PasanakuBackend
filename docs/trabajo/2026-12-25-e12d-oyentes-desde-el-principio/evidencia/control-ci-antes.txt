@@ -1,0 +1,17 @@
+$ python3 -I scripts/test_listar_topicos.py   # antes
+@KafkaListener: 44 · consumidos: 82 · DLT: 82 · total: 385
+FALLA · servicios/transparencia/src/main/java/bo/aportaya/transparencia/consumo/ConsumidorDeCicloCerradoKafka.java: lee ['aportaya.grupos.ciclo_cerrado'] y su application.yml dice nada (se espera spr
+FALLA · servicios/transparencia/src/main/java/bo/aportaya/transparencia/consumo/ConsumidorDeEntregaAcreditadaKafka.java: lee ['aportaya.entregas.desembolso_acreditado'] y su application.yml dice nada
+FALLA · servicios/transparencia/src/main/java/bo/aportaya/transparencia/consumo/ConsumidorDePeriodoRecaudadoKafka.java: lee ['aportaya.aportes.periodo_recaudado'] y su application.yml dice nada (se e
+FALLA · servicios/transparencia/src/main/java/bo/aportaya/transparencia/consumo/ConsumidorDeDisolucionCerradaKafka.java: lee ['aportaya.garantia.disolucion_cerrada'] y su application.yml dice nada (s
+FALLA · servicios/entregas/src/main/java/bo/aportaya/entregas/consumo/ConsumidorDePeriodoRecaudadoKafka.java: lee ['aportaya.aportes.periodo_recaudado'] y su application.yml dice nada (se espera spri
+FALLA · servicios/entregas/src/main/java/bo/aportaya/entregas/consumo/ConsumidorDeTurnosAsignadosKafka.java: lee ['aportaya.grupos.turnos_asignados'] y su application.yml dice nada (se espera spring.
+FALLA · servicios/publicidad/src/main/java/bo/aportaya/publicidad/consumo/ConsumidorDeLiberacionesKafka.java: lee ['aportaya.nucleo_financiero.retencion_liberada'] y su application.yml dice nada (se 
+FALLA · servicios/publicidad/src/main/java/bo/aportaya/publicidad/socios/infraestructura/ConsumidorDeCribadosKafka.java: lee ['aportaya.cumplimiento.cribado_resuelto'] y su application.yml dice nada 
+FALLA · servicios/auditoria/src/main/java/bo/aportaya/auditoria/consumo/ConsumidorDeCambiosDeAccesoKafka.java: lee ['aportaya\\.identidad\\.(usuario_interno|rol|asignacion_rol|cuenta_servicio)_[a-z_]
+FALLA · servicios/auditoria/src/main/java/bo/aportaya/auditoria/consumo/ConsumidorDeIndicadoresKafka.java: lee ['aportaya\\.[a-z_]+\\.indicador_calculado'] y su application.yml dice nada (se espera s
+FALLA · servicios/garantia/src/main/java/bo/aportaya/garantia/consumo/ConsumidorDeAcuerdosKafka.java: lee ['aportaya.grupos.acuerdo_resuelto'] y su application.yml dice nada (se espera spring.kafka.c
+FALLA · servicios/garantia/src/main/java/bo/aportaya/garantia/consumo/ConsumidorDeReversosKafka.java: lee ['aportaya.nucleo_financiero.transaccion_reversada'] y su application.yml dice nada (se esper
+FALLA · servicios/garantia/src/main/java/bo/aportaya/garantia/consumo/ConsumidorDeAportesAplicadosKafka.java: lee ['aportaya.nucleo_financiero.aporte_aplicado'] y su application.yml dice nada (se esp
+FALLA · servicios/garantia/src/main/java/bo/aportaya/garantia/consumo/ConsumidorDeGrupoPerfectoKafka.java: lee ['aportaya.transparencia.grupo_perfecto_otorgado'] y su application.yml dice nada (se es
+14 FALLAS

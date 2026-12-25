@@ -34,13 +34,13 @@
 | H4.S1.M4 | La cuota reversada de quien ya se fue queda anulada; antes volvía a deberse | `*CU19ReversaDelPago*` | PASS |
 | H4.S1.M5 | Consulta de solo lectura con las cuotas que figuran pagadas y cuya plata ya volvió | `evidencia/cuotas-pagadas-con-la-plata-devuelta.sql` | PASS sobre el esquema de TEST y el de ahora |
 | H4.S1.M7 | Si se reversa el reembolso mismo, la cuota vuelve a figurar pagada, una sola vez | `*CU19ReversaDelPago*` | PASS |
-| H4.S1.M6 | Regresión de los dos servicios que cambian | suites completas | PASS: 696 y 1349, 0 fallos |
+| H4.S1.M6 | Regresión de los dos servicios que cambian | suites completas | PASS: 712 y 1424, 0 fallos |
 
 ## A medias
 ### H1.S1.M6 — Regresión, controles y PR
-- Qué anda: `grupos` 851, `aportes` 696, `nucleo-financiero` 1349 y `entregas` 485 pruebas, 0 fallos y 0 salteadas; los controles de documentación, seguridad y roles.
+- Qué anda: `grupos` 857, `aportes` 712, `nucleo-financiero` 1424 y `entregas` 514 pruebas, 0 fallos y 0 salteadas; los controles de documentación, seguridad y roles.
 - Qué no anda: no hay PR.
-- Qué falta exactamente: que F1 dé el turno y confirme las versiones de contrato (`aportes` 3.1.0, `grupos` 3.5.0), y abrir el PR.
+- Qué falta exactamente: que F1 dé el turno y confirme las versiones de contrato (`aportes` 3.1.0, `nucleo-financiero` 3.19.0, `grupos` 3.5.0), y abrir el PR.
 - Dónde quedó: rama subida, compila.
 
 ## Pendiente
@@ -56,9 +56,8 @@
 - Artifact de capturas: ninguno, sin cambio visual.
 
 ## No cubierto
-- H4 está probado en cada servicio con PostgreSQL, y entre los dos con el pacto del evento. No se corrió con los servicios y Kafka juntos:
-  T2 tiene ese recorrido y lo repite sobre esta punta.
-- `grupos` y `entregas` no se volvieron a correr después de H4: no cambió nada de ellos.
+- El recorrido con los servicios juntos lo corrió T2 sobre `da2b271b9`, antes de unir con la rama de integración: pedido y reversa, a la
+  vez, con `aportes` apagado y contra el cierre del grupo, todo PASA. Sobre esta unión no se repitió todavía.
 - En el recorrido, `transparencia` no pudo leer el mayor para sellar el período y su aviso quedó en la cola de fallidos. Pasa en todas las
   corridas de hoy en este entorno, también en las anteriores a H3. No se investigó la causa.
 - En el recorrido no se combinaron reembolso y reverso: eso está probado con PostgreSQL y los roles reales, no con todos los servicios.
@@ -90,7 +89,8 @@
 - **Entre que se aprueba un reembolso y el libro lo recibe** una reversa todavía puede ganar. En ese caso vale la reversa y el reembolso se
   cierra solo. Una vez que el libro lo hizo, la reversa se rechaza y dice por qué. Nunca salen los dos.
 - **Las cuotas que ya quedaron mal** no se corrigen solas: la consulta las lista y las resuelve Tesorería.
-- **El aviso a la persona** ya se publica, pero `notificaciones` todavía no lo consume. Hasta que lo haga, no le llega.
+- **El aviso a la persona** ya se publica, pero `notificaciones` todavía no lo consume (lo hace E12). Mientras tanto le llega el de la cuota
+  que volvió a estar pendiente, no el del reembolso cerrado.
 - **Aportes anteriores a esta versión** no dicen con qué participación se hicieron. Si esa persona tuvo una sola en el grupo, se le
   atribuyen; si tuvo dos, no se adivina: la plata queda a la vista de Tesorería.
 - **Reverso sin saldo:** cuando la billetera de donde sale no alcanza, queda una obligación de restitución y no se mueve plata. Un reembolso

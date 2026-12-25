@@ -887,6 +887,7 @@ entity "historial_estado_reembolso" as histreemb {
   estado_nuevo : VARCHAR(15)
   # ejecutado_por : UUID <<FK, NULL>>
   fecha_hora : TIMESTAMPTZ
+  motivo : VARCHAR(300) <<NULL>>
 }
 
 entity "disputa_pago" as disp {

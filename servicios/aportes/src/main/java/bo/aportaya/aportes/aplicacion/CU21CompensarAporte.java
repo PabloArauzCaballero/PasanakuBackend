@@ -202,6 +202,11 @@ public class CU21CompensarAporte {
                                 "monto", pago.monto().toString(),
                                 "moneda", pago.monto().moneda().name(),
                                 "motivo", e.motivo(),
+                                // A quien avisarle que su aporte no quedo. Vacio: no se sabe, y no se adivina.
+                                "usuarioId",
+                                        pagos.quienPago(dsl, pago.id())
+                                                .map(UUID::toString)
+                                                .orElse(""),
                                 "estadoDeLaObligacion", estadoDeLaCuota),
                         e.correlationId()));
     }

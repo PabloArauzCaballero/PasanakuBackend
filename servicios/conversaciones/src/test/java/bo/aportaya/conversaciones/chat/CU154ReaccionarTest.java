@@ -97,6 +97,51 @@ class CU154ReaccionarTest extends BaseDelChat {
     }
 
     @Test
+    @DisplayName("rechaza quitar la reaccion de otra persona de la misma conversacion: cada quien quita solo la suya")
+    void nadieQuitaLaAjena() {
+        UUID cliente = usuario();
+        UUID atencion = usuario();
+        UUID c = conversacion(cliente, atencion);
+        UUID m = enviarTexto(c, atencion, "hola");
+        String deQuien =
+                "SELECT count(*) FROM conversaciones.reaccion_chat WHERE mensaje_chat_id = ? AND usuario_id = ?";
+        cu154.reaccionar(c, m, "ME_GUSTA", como(cliente));
+
+        cu154.quitar(c, m, como(atencion));
+        assertThat(contar(deQuien, m, cliente))
+                .as("sin reaccion propia no toca la ajena")
+                .isEqualTo(1);
+        assertThat(eventos(c, "REACCION")).isEqualTo(1);
+
+        cu154.reaccionar(c, m, "GRACIAS", como(atencion));
+        cu154.quitar(c, m, como(atencion));
+        assertThat(contar(deQuien, m, cliente)).as("con las dos puestas").isEqualTo(1);
+        assertThat(contar(deQuien, m, atencion)).isZero();
+        assertThat(eventos(c, "REACCION"))
+                .as("poner y quitar quedan en el feed")
+                .isEqualTo(3);
+
+        assertThatThrownBy(() -> cu154.quitar(c, m, como(usuario()))).isInstanceOf(ErroresDelChat.NoEncontrado.class);
+        assertThat(contar(deQuien, m, cliente)).as("un extrano").isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("rechaza que crezca lo que el servicio puede borrar: hoy, solo la reaccion")
+    void loUnicoQueSePuedeBorrar() {
+        assertThat(dslFixtura
+                        .fetch(
+                                """
+                                SELECT n.nspname || '.' || c.relname
+                                FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+                                WHERE c.relkind IN ('r', 'p') AND n.nspname NOT IN ('pg_catalog', 'information_schema')
+                                  AND has_table_privilege('svc_conversaciones', c.oid, 'DELETE, TRUNCATE')
+                                """)
+                        .map(r -> r.get(0, String.class)))
+                .as("sumar una tabla se decide en BORRABLES (scripts/generar_ddl.py)")
+                .containsExactly("conversaciones.reaccion_chat");
+    }
+
+    @Test
     @DisplayName("rechaza una segunda reaccion de la misma persona en la base (R-CHT-03) y la de un extrano con 404")
     void unicidadEnLaBase() {
         UUID cliente = usuario();

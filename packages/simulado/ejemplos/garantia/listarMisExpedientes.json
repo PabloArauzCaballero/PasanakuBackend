@@ -1,0 +1,122 @@
+{
+  "servicio": "garantia",
+  "operacion": "listarMisExpedientes",
+  "metodo": "get",
+  "ruta": "/incumplimientos/mios",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "expedienteId": "d9c5aea3-511f-4c95-88da-f2362ae50b38",
+            "codigoExpediente": "codigoExpediente",
+            "tipo": "tipo",
+            "montoInvolucrado": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "abiertoEn": "2026-01-15T10:30:00Z",
+            "obligacionId": "40bf6629-0174-4fed-81cb-49c442339616",
+            "situacion": "EN_PLAZO_DE_DESCARGO",
+            "descargoHasta": "2026-01-15T10:30:00Z",
+            "apelarHasta": "2026-01-15T10:30:00Z",
+            "evidencias": [
+              {
+                "tipo": "tipo",
+                "descripcion": "descripcion",
+                "fechaHora": "2026-01-15T10:30:00Z"
+              }
+            ],
+            "descargo": {
+              "descargoId": "b4123f26-be1f-4f50-8a0d-007672317e76",
+              "estado": "PRESENTADO",
+              "argumento": "argumento",
+              "evidenciasJson": "evidenciasJson",
+              "presentadoEn": "2026-01-15T10:30:00Z",
+              "resolucion": "resolucion",
+              "resueltoEn": "2026-01-15T10:30:00Z"
+            },
+            "apelacion": {
+              "estado": "PRESENTADA",
+              "argumento": "argumento",
+              "presentadaEn": "2026-01-15T10:30:00Z",
+              "resolverAntesDe": "2026-01-15T10:30:00Z",
+              "resolucion": "resolucion",
+              "resueltaEn": "2026-01-15T10:30:00Z"
+            }
+          }
+        ],
+        "pagina": 1,
+        "limite": 1,
+        "total": 1
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "pagina": 0,
+        "limite": 0,
+        "total": 0
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "expedienteId": "d9c5aea3-511f-4c95-88da-f2362ae50b38",
+            "codigoExpediente": "codigoExpediente",
+            "tipo": "tipo",
+            "montoInvolucrado": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "abiertoEn": "2026-01-15T10:30:00Z",
+            "obligacionId": "40bf6629-0174-4fed-81cb-49c442339616",
+            "situacion": "EN_PLAZO_DE_DESCARGO",
+            "descargoHasta": "2026-01-15T10:30:00Z",
+            "apelarHasta": "2026-01-15T10:30:00Z",
+            "evidencias": [
+              {
+                "tipo": "tipo",
+                "descripcion": "descripcion",
+                "fechaHora": "2026-01-15T10:30:00Z"
+              }
+            ],
+            "descargo": {
+              "descargoId": "b4123f26-be1f-4f50-8a0d-007672317e76",
+              "estado": "PRESENTADO",
+              "argumento": "argumento",
+              "evidenciasJson": "evidenciasJson",
+              "presentadoEn": "2026-01-15T10:30:00Z",
+              "resolucion": "resolucion",
+              "resueltoEn": "2026-01-15T10:30:00Z"
+            },
+            "apelacion": {
+              "estado": "PRESENTADA",
+              "argumento": "argumento",
+              "presentadaEn": "2026-01-15T10:30:00Z",
+              "resolverAntesDe": "2026-01-15T10:30:00Z",
+              "resolucion": "resolucion",
+              "resueltaEn": "2026-01-15T10:30:00Z"
+            }
+          }
+        ],
+        "pagina": 1,
+        "limite": 1,
+        "total": 1
+      }
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU23-01",
+        "mensaje": "Fondo insuficiente",
+        "detalle": {},
+        "trazaId": "traza-listarMisExpedientes-rechazo"
+      }
+    }
+  }
+}

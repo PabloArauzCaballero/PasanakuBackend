@@ -1,0 +1,134 @@
+{
+  "servicio": "garantia",
+  "operacion": "consultarMiExpediente",
+  "metodo": "get",
+  "ruta": "/incumplimientos/mios/{expedienteId}",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "expedienteId": "0a722abf-a16b-4b5b-8b19-01e4abdd561a",
+        "codigoExpediente": "codigoExpediente",
+        "tipo": "tipo",
+        "montoInvolucrado": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "abiertoEn": "2026-01-15T10:30:00Z",
+        "obligacionId": "13d28085-51bf-4eb3-826d-7e3665927f38",
+        "situacion": "EN_PLAZO_DE_DESCARGO",
+        "descargoHasta": "2026-01-15T10:30:00Z",
+        "apelarHasta": "2026-01-15T10:30:00Z",
+        "evidencias": [
+          {
+            "tipo": "tipo",
+            "descripcion": "descripcion",
+            "fechaHora": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "descargo": {
+          "descargoId": "223cfb7a-52ed-4fe2-80d1-c498752a3b5c",
+          "estado": "PRESENTADO",
+          "argumento": "argumento",
+          "evidenciasJson": "evidenciasJson",
+          "presentadoEn": "2026-01-15T10:30:00Z",
+          "resolucion": "resolucion",
+          "resueltoEn": "2026-01-15T10:30:00Z"
+        },
+        "apelacion": {
+          "estado": "PRESENTADA",
+          "argumento": "argumento",
+          "presentadaEn": "2026-01-15T10:30:00Z",
+          "resolverAntesDe": "2026-01-15T10:30:00Z",
+          "resolucion": "resolucion",
+          "resueltaEn": "2026-01-15T10:30:00Z"
+        }
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "expedienteId": "0a722abf-a16b-4b5b-8b19-01e4abdd561a",
+        "codigoExpediente": "codigoExpediente",
+        "tipo": "tipo",
+        "montoInvolucrado": {
+          "monto": "0.00",
+          "moneda": "BOB"
+        },
+        "abiertoEn": "2026-01-15T10:30:00Z",
+        "obligacionId": "13d28085-51bf-4eb3-826d-7e3665927f38",
+        "situacion": "EN_PLAZO_DE_DESCARGO",
+        "descargoHasta": "2026-01-15T10:30:00Z",
+        "apelarHasta": "2026-01-15T10:30:00Z",
+        "evidencias": [],
+        "descargo": {
+          "descargoId": "223cfb7a-52ed-4fe2-80d1-c498752a3b5c",
+          "estado": "PRESENTADO",
+          "argumento": "argumento",
+          "evidenciasJson": "evidenciasJson",
+          "presentadoEn": "2026-01-15T10:30:00Z",
+          "resolucion": "resolucion",
+          "resueltoEn": "2026-01-15T10:30:00Z"
+        },
+        "apelacion": {
+          "estado": "PRESENTADA",
+          "argumento": "argumento",
+          "presentadaEn": "2026-01-15T10:30:00Z",
+          "resolverAntesDe": "2026-01-15T10:30:00Z",
+          "resolucion": "resolucion",
+          "resueltaEn": "2026-01-15T10:30:00Z"
+        }
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "expedienteId": "0a722abf-a16b-4b5b-8b19-01e4abdd561a",
+        "codigoExpediente": "codigoExpediente",
+        "tipo": "tipo",
+        "montoInvolucrado": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "abiertoEn": "2026-01-15T10:30:00Z",
+        "obligacionId": "13d28085-51bf-4eb3-826d-7e3665927f38",
+        "situacion": "EN_PLAZO_DE_DESCARGO",
+        "descargoHasta": "2026-01-15T10:30:00Z",
+        "apelarHasta": "2026-01-15T10:30:00Z",
+        "evidencias": [
+          {
+            "tipo": "tipo",
+            "descripcion": "descripcion",
+            "fechaHora": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "descargo": {
+          "descargoId": "223cfb7a-52ed-4fe2-80d1-c498752a3b5c",
+          "estado": "PRESENTADO",
+          "argumento": "argumento",
+          "evidenciasJson": "evidenciasJson",
+          "presentadoEn": "2026-01-15T10:30:00Z",
+          "resolucion": "resolucion",
+          "resueltoEn": "2026-01-15T10:30:00Z"
+        },
+        "apelacion": {
+          "estado": "PRESENTADA",
+          "argumento": "argumento",
+          "presentadaEn": "2026-01-15T10:30:00Z",
+          "resolverAntesDe": "2026-01-15T10:30:00Z",
+          "resolucion": "resolucion",
+          "resueltaEn": "2026-01-15T10:30:00Z"
+        }
+      }
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU25-02",
+        "mensaje": "Sin aviso probado",
+        "detalle": {},
+        "trazaId": "traza-consultarMiExpediente-rechazo"
+      }
+    }
+  }
+}
