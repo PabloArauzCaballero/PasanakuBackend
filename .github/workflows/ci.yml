@@ -847,7 +847,9 @@ jobs:
         with:
           flutter-version: 3.44.8
           channel: stable
-          cache: true
+          # La Mac ya tiene Flutter y sus paquetes: con cache, cada corrida bajaba 2,1 GB y volvia a subir
+          # la carpeta de paquetes entera (4 minutos en el job 160244557298, mas de 9 en el 160265077458).
+          cache: false
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
