@@ -1,5 +1,6 @@
 import 'package:aportaya_diseno/atomos/boton.dart';
 import 'package:aportaya_diseno/atomos/boton_variante.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:aportaya_diseno/moviles/mostrar_snackbar.dart';
 import 'package:aportaya_diseno/errores.dart' show ErrorPresentable;
 import 'package:aportaya_diseno/tokens/tokens.dart';
@@ -73,6 +74,7 @@ class _DescargaDelExtractoState extends ConsumerState<DescargaDelExtracto> {
   Widget _boton(FormatoDeExtracto formato, String texto, BotonVariante v) =>
       Boton(
         texto: texto,
+        icono: IconosDeMarca.bajar,
         variante: v,
         expandido: true,
         cargando: _bajando == formato,

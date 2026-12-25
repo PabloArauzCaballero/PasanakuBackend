@@ -55,7 +55,9 @@ class _PantallaExtractoState extends ConsumerState<PantallaExtracto>
     id: 'billetera.extracto',
     hijo: Boton(
       texto: texto ?? TextosBilletera.elegirOtroPeriodo,
-      variante: BotonVariante.secundario,
+      icono: IconosDeMarca.periodo,
+      // Con un extracto a la vista, cambiar de fechas no compite con descargarlo.
+      variante: texto == null ? BotonVariante.enlace : BotonVariante.secundario,
       expandido: true,
       onPressed: _elegirPeriodo,
     ),

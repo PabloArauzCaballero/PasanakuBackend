@@ -1,6 +1,8 @@
 import 'package:aportaya_diseno/atomos/fecha.dart';
+import 'package:aportaya_diseno/atomos/icono_en_disco.dart';
 import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:aportaya_diseno/atomos/monto.dart';
+import 'package:aportaya_diseno/moleculas/dato_con_icono.dart';
 import 'package:aportaya_diseno/moleculas/tarjeta.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
@@ -41,12 +43,12 @@ class TarjetaDeExtracto extends StatelessWidget {
           MergeSemantics(
             child: Row(
               children: [
-                Icon(IconosDeMarca.periodo, size: Espacio.s5, color: t.text2),
-                const SizedBox(width: Espacio.s2),
+                const IconoEnDisco(icono: IconosDeMarca.periodo),
+                const SizedBox(width: Espacio.s3),
                 Expanded(
                   child: Text(
                     '${TextosBilletera.periodo}: $periodo',
-                    style: Tipo.cuerpoChico.copyWith(color: t.text2),
+                    style: Tipo.cuerpo.copyWith(color: t.text),
                   ),
                 ),
               ],
@@ -75,10 +77,10 @@ class TarjetaDeExtracto extends StatelessWidget {
             MergeSemantics(
               child: Row(
                 children: [
-                  Expanded(
-                    child: Text(
-                      TextosBilletera.movimientosDelPeriodo,
-                      style: Tipo.cuerpo.copyWith(color: t.text2),
+                  const Expanded(
+                    child: DatoConIcono(
+                      icono: IconosDeMarca.movimientos,
+                      texto: TextosBilletera.movimientosDelPeriodo,
                     ),
                   ),
                   Text(
