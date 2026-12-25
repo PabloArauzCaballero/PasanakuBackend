@@ -44,7 +44,8 @@ record EscenarioDeRetiro(UUID usuario, UUID cuenta, UUID instrumento, ContextoSe
 
     /** Dice que es otro: estas pruebas piden varios iguales a proposito. El aviso se prueba en {@link CU11RetiroIgualTest}. */
     EntradaRetiro pedido(String clave, String monto, String costo) {
-        return new EntradaRetiro(clave, cuenta, bob(monto), bob(costo), instrumento, true, true, java.util.Optional.empty(), true);
+        return new EntradaRetiro(
+                clave, cuenta, bob(monto), bob(costo), instrumento, true, true, java.util.Optional.empty(), true);
     }
 
     SalidaRetiro solicitar(String clave, String monto, String costo) {
