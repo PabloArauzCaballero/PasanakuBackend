@@ -12,7 +12,7 @@ import { PantallaDeIngreso } from './pantalla-de-ingreso'
 const GW = 'https://gateway.test/api/v1'
 const PERMISO = 'permiso-sintetico-de-enrolamiento-0001'
 // Semilla SINTÉTICA (vector de RFC 6238), no un secreto.
-const FACTOR = { factorId: 'f1000000-0000-4000-8000-0000000000f1', semilla: 'GEZDGNBVGY3TQOJQ', uriOtpauth: 'otpauth://totp/AportaYa:SINT?secret=GEZDGNBVGY3TQOJQ' }
+const FACTOR = { factorId: 'f1000000-0000-4000-8000-0000000000f1', semilla: 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ', uriOtpauth: 'otpauth://totp/AportaYa:SINT?secret=GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ&issuer=AportaYa' }
 const CODIGOS = ['0000-1111-2222-3333-4444-5555', '6666-7777-8888-9999-AAAA-BBBB']
 const RECHAZO = { status: 422, statusText: 'Unprocessable Entity' }
 
