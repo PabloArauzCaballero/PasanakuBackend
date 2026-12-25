@@ -9527,6 +9527,7 @@ Que la transacción sea una entidad separada de sus movimientos es lo que permit
 | `origen_tipo` | VARCHAR(30) | Atributo que representa origen tipo en el modelo de `transaccion_billetera`. | VARCHAR(30), obligatoria. | NINGUNA |
 | `origen_id` | UUID | Identificador de referencia para el concepto de origen en `transaccion_billetera`. | UUID, obligatoria, índice b-tree. | NINGUNA |
 | `orden_inversion_id` | UUID | Identificador de referencia para el concepto de orden inversion en `transaccion_billetera`. | UUID, opcional, índice b-tree. | NINGUNA |
+| `participante_id` | UUID | Referencia al miembro participante en el círculo de ahorro pasanaku. | UUID, opcional. | NINGUNA |
 | `canal` | VARCHAR(15) | Atributo que representa canal en el modelo de `transaccion_billetera`. | VARCHAR(15), obligatoria. | NINGUNA |
 | `ip_origen` | INET | Dirección IP desde la cual se ejecutó la solicitud, registrada para auditoría de seguridad. | INET, opcional. | NINGUNA |
 | `clave_idempotencia` | VARCHAR(100) | Clave que vuelve idempotente la operación: un reintento con la misma clave no repite el efecto (regla 91.1.4). | VARCHAR(100), obligatoria. | NINGUNA |

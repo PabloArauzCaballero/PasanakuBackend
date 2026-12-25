@@ -184,8 +184,7 @@ public class CU215RepartirAlCierre {
      * reverso (R-BIL-51). Se cierran todos, tambien los que quedaron en cero o cubrieron su deuda.
      */
     private int devolver(DSLContext dsl, GrupoTerminado g, Retirado r, int orden, ContextoSesion ctx) {
-        var aportes = devoluciones.abiertosDe(
-                dsl, g.grupoId(), r.usuarioId(), g.bolsa().moneda());
+        var aportes = abiertos(dsl, g, r);
         Dinero cero = Dinero.cero(g.bolsa().moneda());
         Dinero total = aportes.stream().map(AporteVigente::queda).reduce(cero, Dinero::mas);
         Dinero tope = r.deuda().map(total::menos).orElse(r.maximo());
@@ -203,14 +202,33 @@ public class CU215RepartirAlCierre {
     /** Una cuota que quien se fue habia mandado a pagar y se debito con el grupo ya repartido: vuelve entera. */
     private int devolverLoTardio(DSLContext dsl, GrupoTerminado g, Retirado r, ContextoSesion ctx) {
         int anotados = 0;
-        for (var aporte : devoluciones.abiertosDe(
-                dsl, g.grupoId(), r.usuarioId(), g.bolsa().moneda())) {
+        for (var aporte : abiertos(dsl, g, r)) {
             cerrar(dsl, g, r, aporte, aporte.queda(), ctx);
             if (!aporte.queda().esCero()) {
                 anotados += anotarDevolucion(dsl, g, r, aporte.aporteId(), TARDIAS, aporte.queda());
             }
         }
         return anotados;
+    }
+
+    /** Los aportes de ESA participacion: quien se fue y volvio al grupo tiene otra, y con ella pudo cobrar. */
+    private List<AporteVigente> abiertos(DSLContext dsl, GrupoTerminado g, Retirado r) {
+        long participaciones = Stream.concat(
+                        g.turnos().stream()
+                                .filter(t -> t.usuarioId().equals(r.usuarioId()))
+                                .map(TurnoCobrado::participanteId),
+                        g.retirados().stream()
+                                .filter(o -> o.usuarioId().equals(r.usuarioId()))
+                                .map(Retirado::participanteId))
+                .distinct()
+                .count();
+        return devoluciones.abiertosDe(
+                dsl,
+                g.grupoId(),
+                r.usuarioId(),
+                r.participanteId(),
+                participaciones == 1,
+                g.bolsa().moneda());
     }
 
     private int anotarDevolucion(

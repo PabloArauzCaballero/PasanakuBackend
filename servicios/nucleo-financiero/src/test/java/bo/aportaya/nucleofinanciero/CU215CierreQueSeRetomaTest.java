@@ -2,7 +2,11 @@ package bo.aportaya.nucleofinanciero;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import bo.aportaya.nucleofinanciero.aplicacion.AporteCobrado;
+import bo.aportaya.nucleofinanciero.aplicacion.CU215RepartirAlCierre.GrupoTerminado;
+import bo.aportaya.nucleofinanciero.aplicacion.CU215RepartirAlCierre.Retirado;
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
@@ -79,5 +83,82 @@ class CU215CierreQueSeRetomaTest extends BaseDeReparto {
             desde = pagina.proximo();
         } while (desde.isPresent());
         return vistos;
+    }
+
+    @Test
+    @DisplayName(
+            "Dado quien se fue de un grupo, volvió a entrar y cobró su turno · Cuando el grupo termina · Entonces no se le devuelve lo que puso al volver, y a quien se fue sin cobrar sí")
+    void seFueVolvioYCobro() {
+        var c = cicloConRetiro();
+        var deB = saldoDelLibro(c.b().billetera());
+        var deC = saldoDelLibro(c.c().billetera());
+        var base = aviso(c, "100.00");
+        // B ya habia estado: su primera participacion se fue sin poner nada, y sale primera.
+        repartir(conOtroRetirado(base, c.b().deVuelta(), true));
+
+        assertThat(saldoDelLibro(c.b().billetera()).subtract(deB)).isEqualByComparingTo("100.00");
+        assertThat(saldoDelLibro(c.c().billetera()).subtract(deC)).isEqualByComparingTo("100.00");
+        assertThat(saldoDelLibro(c.a().billeteraDelGrupo())).isEqualByComparingTo("0.00");
+        assertThat(contar(
+                        "SELECT count(*) FROM nucleo_financiero.reparto_del_cierre WHERE grupo_id = ?", c.a().grupo()))
+                .isEqualTo(2);
+    }
+
+    @Test
+    @DisplayName(
+            "Dado quien se fue de un grupo dos veces, y puso plata las dos · Cuando el grupo termina · Entonces se le devuelve lo de cada vez, una sola vez")
+    void seFueDosVeces() {
+        var c = cicloConRetiro();
+        var deC = saldoDelLibro(c.c().billetera());
+        var segunda = c.c().deVuelta();
+        procesar(cobrado(segunda, "50.00"));
+        var g = conOtroRetirado(aviso(c, "100.00"), segunda, false);
+
+        repartir(g);
+        reintentar(c.a().grupo());
+
+        assertThat(saldoDelLibro(c.c().billetera()).subtract(deC)).isEqualByComparingTo("100.00");
+        assertThat(saldoDelLibro(c.a().billeteraDelGrupo())).isEqualByComparingTo("0.00");
+    }
+
+    @Test
+    @DisplayName(
+            "compensa: un aporte de antes, que no dice su participación, se devuelve si esa persona tuvo una sola; con dos queda a la vista de Tesorería")
+    void aporteDeAntes() {
+        for (boolean dosVeces : new boolean[] {false, true}) {
+            var c = cicloConRetiro();
+            procesar(sinParticipacion(cobrado(c.c(), "30.00")));
+            var deC = saldoDelLibro(c.c().billetera());
+            var base = aviso(c, "130.00");
+            repartir(dosVeces ? conOtroRetirado(base, c.c().deVuelta(), false) : base);
+
+            assertThat(saldoDelLibro(c.c().billetera()).subtract(deC))
+                    .isEqualByComparingTo(dosVeces ? "100.00" : "130.00");
+            assertThat(cierresEn(c.a().grupo())).hasSize(dosVeces ? 1 : 0).allSatisfy(x -> assertThat(x)
+                    .contains("QUEDA_PLATA_SIN_DUENO"));
+        }
+    }
+
+    private static AporteCobrado sinParticipacion(AporteCobrado a) {
+        return new AporteCobrado(
+                a.eventoId(),
+                a.correlationId(),
+                a.pagoId(),
+                a.obligacionId(),
+                a.grupoId(),
+                a.usuarioId(),
+                a.monto(),
+                a.canal(),
+                a.tipo());
+    }
+
+    private static GrupoTerminado conOtroRetirado(GrupoTerminado g, Aporte quien, boolean primero) {
+        var retirados = new java.util.ArrayList<>(g.retirados());
+        retirados.add(
+                primero ? 0 : retirados.size(),
+                new Retirado(
+                        UUID.randomUUID(), quien.participante(), quien.usuario(), bs("0.00"), Optional.of(bs("0.00"))));
+        return new GrupoTerminado(
+                g.eventoId(), g.correlationId(), g.grupoId(), g.bolsa(), g.turnos(), List.copyOf(retirados));
     }
 }

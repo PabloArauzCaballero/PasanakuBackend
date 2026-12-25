@@ -19,8 +19,13 @@ public class DevolucionRepositorio {
     /** Un aporte de una persona a un grupo y lo que queda de el despues de sus reembolsos y reversos. */
     public record AporteVigente(UUID aporteId, UUID pagoId, Dinero queda) {}
 
-    /** Los aportes de esa persona al grupo que todavia no se cerraron. Se llama con la billetera del grupo tomada. */
-    public List<AporteVigente> abiertosDe(DSLContext dsl, UUID grupoId, UUID usuarioId, Moneda moneda) {
+    /**
+     * Los aportes que todavia no se cerraron de esa participacion en el grupo. Va por participacion y no por persona: quien se va y
+     * vuelve tiene dos, y con la segunda pudo cobrar. Los aportes de antes no dicen cual es: entran solo si {@code esLaUnica}.
+     * Se llama con la billetera del grupo tomada.
+     */
+    public List<AporteVigente> abiertosDe(
+            DSLContext dsl, UUID grupoId, UUID usuarioId, UUID participanteId, boolean esLaUnica, Moneda moneda) {
         return dsl.fetch(
                         """
                         SELECT t.id, replace(t.clave_idempotencia, 'aporte-cobrado:', '')::uuid AS pago_id,
@@ -28,13 +33,16 @@ public class DevolucionRepositorio {
                           FROM nucleo_financiero.transaccion_billetera t
                          WHERE t.grupo_id = ? AND t.tipo = 'APORTE_A_GRUPO' AND t.estado = 'APLICADA'
                            AND t.iniciada_por = ? AND t.moneda = ?
+                           AND (t.participante_id = ? OR (t.participante_id IS NULL AND ?))
                            AND NOT EXISTS (SELECT 1 FROM nucleo_financiero.devolucion_de_movimiento d
                                             WHERE d.transaccion_original_id = t.id AND d.via = 'CIERRE')
                          ORDER BY t.registrada_en, t.id
                         """,
                         grupoId,
                         usuarioId,
-                        moneda.name())
+                        moneda.name(),
+                        participanteId,
+                        esLaUnica)
                 .map(f -> new AporteVigente(
                         f.get("id", UUID.class),
                         f.get("pago_id", UUID.class),

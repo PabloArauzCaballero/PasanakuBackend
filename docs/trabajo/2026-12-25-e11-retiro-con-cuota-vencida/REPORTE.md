@@ -1,4 +1,4 @@
-> **AVANCE: 20 / 21 — 95,2 %.**
+> **AVANCE: 21 / 22 — 95,5 %.**
 
 # Reporte — Con una cuota vencida nadie sale del grupo sin pagarla (E11)
 
@@ -27,10 +27,11 @@
 | H3.S1.M7 | `fn_ops_devoluciones_de_mas()`: cuántos movimientos volvieron de más, sin decir cuáles ni cuánto; se calcula al consultarla | `*CU14UnaSolaDevolucion*` | PASS |
 | H3.S1.M8 | Repetir el retiro con la misma clave después de irse devuelve el mismo 201; antes daba 403 | `*GruposRetiroWeb*` | PASS |
 | H3.S1.M9 | La cuota reembolsada de quien ya se fue queda anulada; antes volvía a deberse y podía ir a mora | `*CU19CierreDelGrupo*` | PASS |
+| H3.S1.M10 | Quien se va de un grupo y vuelve tiene dos participaciones, y cada una va por separado: no se le devuelve lo que puso con la que cobró | `*CU215CierreQueSeRetoma*`, `*CU215InvarianteDelCierre*` | PASS |
 
 ## A medias
 ### H1.S1.M6 — Regresión, controles y PR
-- Qué anda: `grupos` 851, `aportes` 680, `nucleo-financiero` 1345 y `entregas` 485 pruebas, 0 fallos y 0 salteadas; los controles de documentación, seguridad y roles.
+- Qué anda: `grupos` 851, `aportes` 680, `nucleo-financiero` 1348 y `entregas` 485 pruebas, 0 fallos y 0 salteadas; los controles de documentación, seguridad y roles.
 - Qué no anda: no hay PR.
 - Qué falta exactamente: que F1 dé el turno y confirme las versiones de contrato (`aportes` 3.1.0, `grupos` 3.5.0), y abrir el PR.
 - Dónde quedó: rama subida, compila.
@@ -51,8 +52,7 @@
 - En el recorrido, `transparencia` no pudo leer el mayor para sellar el período y su aviso quedó en la cola de fallidos. Pasa en todas las
   corridas de hoy en este entorno, también en las anteriores a H3. No se investigó la causa.
 - En el recorrido no se combinaron reembolso y reverso: eso está probado con PostgreSQL y los roles reales, no con todos los servicios.
-- Una base donde se aplicó una punta anterior de esta rama: tiene la tabla `devolucion_de_aporte` y su disparador, que rechazaría los
-  reembolsos nuevos. Se parte de `dev` o de `test`, nunca de una punta intermedia.
+- El alta completa de quien vuelve a entrar al grupo: el reingreso está probado en `nucleo-financiero`, no recorriendo las pantallas.
 - En el recorrido, el paso «paga la cuota y entonces puede irse»: ahí la fecha se mueve con un doble. Está probado con PostgreSQL.
 - La medianoche exacta: si cambió el día entre la consulta y la escritura se pide de nuevo (AP-CU65-05). Un período que abre en ese mismo
   instante lo cubre el control que ya existía de cuotas sin confirmar.
@@ -74,6 +74,10 @@
 - **Quien no se fue:** reembolsarle una cuota le vuelve a generar la deuda, como hoy.
 
 ## Riesgos residuales
+- **Aportes anteriores a esta versión** no dicen con qué participación se hicieron. Si esa persona tuvo una sola en el grupo, se le
+  atribuyen; si tuvo dos, no se adivina: la plata queda a la vista de Tesorería.
+- **Reverso sin saldo:** cuando la billetera de donde sale no alcanza, queda una obligación de restitución y no se mueve plata. Un reembolso
+  posterior de esa cuota sí paga. Si además alguien salda la obligación a mano, la persona cobra dos veces: va en la guía de Tesorería.
 - Pedir un reembolso responde 201 y el contrato de `aportes` dice 200. Viene de antes y no se cambió acá.
 - Un reverso no se hace por lo que queda: si ya se reembolsó una parte, se rechaza entero. Lo que falte se devuelve con otro reembolso.
 - El rescate de una inversión no pasa por este registro: devuelve capital y ganancia, y lo cuida R-BIL-39.

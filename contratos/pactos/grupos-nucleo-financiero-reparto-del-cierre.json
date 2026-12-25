@@ -58,6 +58,7 @@
   "garantias": [
     "puede llegar mas de una vez: hay un solo pago por entrega y uno por retiro",
     "puede llegar antes que el asiento de una entrega: se rechaza sin marcarlo y el reintento lo aplica; contarla como cero pagaria la bolsa dos veces",
+    "la misma persona puede venir en turnos y en retirados, o dos veces en retirados, con otro participanteId: se fue y volvio. Lo suyo se mira por participacion",
     "con deuda, se paga lo que dice el libro menos la deuda; maximo es tope solo si no viene deuda"
   ]
 }

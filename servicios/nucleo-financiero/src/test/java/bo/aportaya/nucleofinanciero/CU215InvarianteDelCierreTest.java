@@ -25,6 +25,8 @@ import org.junit.jupiter.params.provider.ValueSource;
  * cualquier orden, y tambien a la vez— el asiento de la ultima entrega, el aviso (y su repetido, y otro con otro id), cuotas que se
  * debitan tarde, reembolsos y reversos de quien se fue. Un hecho rechazado se reintenta, como lo hace Kafka.
  *
+ * <p>Quien se va puede ser la misma persona que otra participacion del grupo: se fue y volvio.
+ *
  * <p>Pase lo que pase: quien se fue queda como empezo, cada bolsa sale completa, el grupo queda en cero y nada espera. Con que una
  * sola persona recibiera de mas, a otra o al grupo le faltaria.
  */
@@ -85,6 +87,16 @@ class CU215InvarianteDelCierreTest extends BaseDeReparto {
             gente.forEach(p -> alEmpezar.add(saldoDelLibro(p.billetera())));
             // Se va gente que cobra despues del turno 2: hasta que cuota pago cada una.
             int seVan = azar.nextInt(Math.min(2, n - 2) + 1);
+            // A veces quien se va habia vuelto al grupo, o vuelve: es la misma persona que otra participacion, que
+            // cobra o que
+            // tambien se fue.
+            for (int i = n - seVan; i < n; i++) {
+                if (azar.nextInt(2) == 0) {
+                    int otra = azar.nextInt(i);
+                    gente.set(i, gente.get(otra).deVuelta());
+                    alEmpezar.set(i, alEmpezar.get(otra));
+                }
+            }
             for (int i = 0; i < n; i++) {
                 boolean seVa = i >= n - seVan;
                 pagoHasta.add(seVa ? azar.nextInt(i) + 1 : n);
@@ -113,7 +125,7 @@ class CU215InvarianteDelCierreTest extends BaseDeReparto {
                     var turno = new TurnoCobrado(
                             periodo,
                             UUID.randomUUID(),
-                            UUID.randomUUID(),
+                            gente.get(cobra).participante(),
                             gente.get(cobra).usuario());
                     turnos.add(turno);
                     entregado.add(entro);
@@ -162,7 +174,7 @@ class CU215InvarianteDelCierreTest extends BaseDeReparto {
                     // El tope no alcanza a proposito: manda la deuda, que es cero.
                     retirados.add(new Retirado(
                             UUID.randomUUID(),
-                            UUID.randomUUID(),
+                            gente.get(i).participante(),
                             gente.get(i).usuario(),
                             bs("0.00"),
                             Optional.of(bs("0.00"))));
@@ -224,13 +236,22 @@ class CU215InvarianteDelCierreTest extends BaseDeReparto {
         private void comprobar() {
             int n = gente.size();
             UUID grupo = gente.get(0).grupo();
-            for (int i = 0; i < n; i++) {
-                BigDecimal cambio = saldoDelLibro(gente.get(i).billetera()).subtract(alEmpezar.get(i));
-                if (seFue(i)) {
-                    assertThat(cambio).as(nombre + ": quien se fue").isEqualByComparingTo("0.00");
-                }
-            }
             BigDecimal bolsa = new BigDecimal(n + "00.00");
+            // Cada billetera: lo que puso quien cobro se compensa con su bolsa, que sale afuera salvo lo que se le
+            // completo aca;
+            // quien se fue no pierde ni gana.
+            for (int i = 0; i < n; i++) {
+                UUID suya = gente.get(i).billetera();
+                BigDecimal esperado = BigDecimal.ZERO;
+                for (int t = 0; t < turnos.size(); t++) {
+                    if (turnos.get(t).usuarioId().equals(gente.get(i).usuario())) {
+                        esperado = esperado.subtract(entregado.get(t));
+                    }
+                }
+                assertThat(saldoDelLibro(suya).subtract(alEmpezar.get(i)))
+                        .as(nombre + ": lo que le quedo a cada persona")
+                        .isEqualByComparingTo(esperado);
+            }
             assertThat(contar(
                             "SELECT count(*) FROM nucleo_financiero.transaccion_billetera WHERE grupo_id = ? AND nucleo_financiero.fn_bil_vigente(id) < 0",
                             grupo))
