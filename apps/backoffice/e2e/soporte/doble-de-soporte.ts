@@ -38,6 +38,23 @@ export function estadoInicial() {
     urlDelSocket: '',
   }
 }
+/** El ticket que abre un reclamo de entrega (CU-162): el cliente ya contestó y el dinero sigue retenido. */
+export const T4 = '00000000-0000-4000-8000-0000000000a4'
+export function conReclamo(e: Estado): void {
+  e.tickets.push(
+    ticket(T4, 'Un negocio dice que ya te entregó tu compra', {
+      proximoVencimientoEn: dentroDe(60), categoria: 'TIENDA', referencia: { tipo: 'COMPRA', id: '00000000-0000-4000-8000-0000000000c4' }, referenciaVerificada: true,
+      reclamoDeEntrega: {
+        reclamoId: '00000000-0000-4000-8000-0000000000d1', socioId: '00000000-0000-4000-8000-0000000000d2', monto: '150.00', moneda: 'BOB', estado: 'ESPERANDO_CLIENTE', venceRespuestaEn: dentroDe(60),
+        motivo: 'Le entregué el pedido en la puerta de su casa el martes. Lo recibió, pero me dijo que no encontraba el código y después no contestó más.',
+      },
+    }),
+  )
+  e.mensajes.set(T4, [])
+  // El historial y las notas del doble son de un ticket por vez.
+  e.historial = [{ version: 1, tipo: 'ABIERTO', porLaPersona: false, ocurridoEn: dentroDe(-3) }]
+  e.notas = []
+}
 export type Estado = ReturnType<typeof estadoInicial>
 
 /** La persona escribe desde la app: el servidor guarda y avisa por el canal, sin contenido. */
@@ -110,6 +127,13 @@ export async function instalarDoble(page: Page, e: Estado = estadoInicial()): Pr
         Object.assign(t, { operador: YO, asignadoAMi: true })
         cambio('TOMADO', { a: 'Ana' })
         t.estado = 'EN_ATENCION'
+        return json(route, 200, t)
+      case 'POST /tickets/:id/reclamo-de-entrega/resolucion':
+        t['reclamoDeEntrega'] = { ...(t['reclamoDeEntrega'] as object), estado: 'RESUELTO', resolucion: cuerpo['resolucion'], terminadoEn: new Date().toISOString() }
+        e.mensajes.get(t.ticketId)!.push(mensaje(++t.ultimaSecuencia, 'SOPORTE', cuerpo['motivo']!, t.ticketId))
+        cambio('ESTADO', { de: t.estado, a: 'RESUELTO' })
+        t.estado = 'RESUELTO'
+        delete t.proximoVencimientoEn
         return json(route, 200, t)
       case 'POST /tickets/:id/mensajes': {
         const m = mensaje(++t.ultimaSecuencia, 'SOPORTE', cuerpo['texto']!, t.ticketId)
