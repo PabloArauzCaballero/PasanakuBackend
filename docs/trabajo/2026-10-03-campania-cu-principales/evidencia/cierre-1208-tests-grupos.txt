@@ -1,0 +1,6 @@
+> Task :plataforma:comun-web:testFixturesClasses
+> Task :plataforma:comun-web:testFixturesJar
+> Task :servicios:grupos:testClasses
+> Task :servicios:grupos:test
+> Task :servicios:grupos:webTest
+BUILD SUCCESSFUL in 1m 5s

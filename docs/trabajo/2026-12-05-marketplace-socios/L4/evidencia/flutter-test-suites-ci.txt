@@ -1,0 +1,5 @@
+$ cd packages/diseno_flutter && flutter test test/unidad test/widget test/goldens test/a11y --timeout 60s   # las suites de la CI (test:front, test:goldens, test:a11y)
+00:34 +229: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/catalogo_golden_test.dart: Reputación · etapas · claro
+00:34 +230: /home/user/PasanakuBackend/packages/diseno_flutter/test/goldens/catalogo_golden_test.dart: Reputación · etapas · oscuro
+00:34 +231: All tests passed!
+exit 0

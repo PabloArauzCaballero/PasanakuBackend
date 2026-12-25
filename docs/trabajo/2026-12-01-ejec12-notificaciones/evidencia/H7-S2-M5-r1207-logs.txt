@@ -1,0 +1,11 @@
+# H7.S2.M5 · R12-07: excepcion por %maskPii, documento rotulado, JSON valido
+$ ./gradlew :plataforma:comun-web:test --tests "*PatronDeLogTest*"   (ANTES del fix)
+tests="6" failures="3"
+elJsonEsValido: JsonParseException: Unexpected character (c) ... was expecting comma
+laExcepcionSeEnmascara #0 y #1: la linea contenia ana.perez@example.com / tok-abc-999 / 10000123456789 / 9999999 en la excepcion
+
+$ ./gradlew :plataforma:comun-web:test --tests "*PatronDeLogTest*" --tests "*EnmascaradorPii*"   (DESPUES)
+exit=0
+PatronDeLogTest tests="6" failures="0" errors="0"
+EnmascaradorPiiTest tests="4" failures="0" errors="0"
+# No cubierto: un numero de documento SIN rotulo (ci/carnet/cedula/documento/nit/dni) no se enmascara: no se distingue de un offset o un conteo.

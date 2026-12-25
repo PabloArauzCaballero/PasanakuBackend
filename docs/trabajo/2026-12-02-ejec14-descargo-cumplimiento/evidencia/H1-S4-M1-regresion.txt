@@ -1,0 +1,23 @@
+$ TESTCONTAINERS_RYUK_DISABLED=true ./gradlew :servicios:garantia:test :servicios:garantia:webTest :servicios:garantia:integrationTest :servicios:garantia:testBarrido :servicios:garantia:spotlessCheck --continue
+exit=1
+test            tests=41  failures=0 errors=0 skipped=0
+webTest         tests=55  failures=0 errors=0 skipped=0
+integrationTest tests=108 failures=0 errors=0 skipped=0
+testBarrido     tests=2   failures=1
+Expecting empty but was: [&quot;test/java/bo/aportaya/garantia/CU25RolRealTest.java  366 lineas (limite 300)&quot;]" type="java.lang.AssertionError">java.lang.AssertionError: [tamano-archivo: 300 lineas o mas bloquean — son varias piezas que nadie separo] 
+spotlessJavaCheck FAILED — archivos con violaciones:
+      src/main/java/bo/aportaya/garantia/aplicacion/CU29DevolverFondo.java
+      src/main/java/bo/aportaya/garantia/infraestructura/FondoRepositorio.java
+      src/test/java/bo/aportaya/garantia/CU25RolRealTest.java
+      src/test/java/bo/aportaya/garantia/CUIngresoAlFondoTest.java
+      src/test/java/bo/aportaya/garantia/FondoRepositorioTest.java
+
+$ git diff --stat $(git merge-base HEAD origin/claude/nice-mayer-29szbv) HEAD -- servicios/ contratos/   # archivos que toca esta rama
+   .../garantia/web/IncumplimientosController.java    |   8 +-
+   .../src/main/resources/openapi/garantia.yaml       |  11 +-
+   .../CU25ResolucionPorCumplimientoTest.java         | 164 +++++++++++++++++++++
+   .../web/IncumplimientosControllerWebTest.java      |  11 +-
+   .../garantia/web/ResolucionDeDescargoWebTest.java  | 121 +++++++++++++++
+   5 files changed, 308 insertions(+), 7 deletions(-)
+  (+ formato spotless de CU25ResolucionPorCumplimientoTest y ResolucionDeDescargoWebTest en este commit)
+=> ninguno de los 5 archivos en rojo ni CU25RolRealTest los toca esta rama: deuda previa de la base e9bc3a367.

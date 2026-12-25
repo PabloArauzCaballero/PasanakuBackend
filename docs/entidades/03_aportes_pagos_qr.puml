@@ -48,8 +48,6 @@ package "Obligacion de Aporte" {
   enum EstadoAporte {
     PROGRAMADO
     PENDIENTE
-    REPORTADO_POR_USUARIO
-    EN_VERIFICACION
     PAGADO_PARCIAL
     PAGADO
     VENCIDO
@@ -116,7 +114,7 @@ package "Obligacion de Aporte" {
     - id: UUID
     - grupoId: UUID <<null = politica global>>
     - diasGracia: Integer
-    - tipoRecargo: String <<FIJO | PORCENTUAL | DIARIO_COMPUESTO>>
+    - tipoRecargo: String <<FIJO | PORCENTUAL>>
     - valorRecargo: Decimal
     - topeRecargo: Decimal
     - diasParaMoraGrave: Integer
@@ -177,6 +175,9 @@ package "Cobro: QR y ordenes" {
     - emitidaEn: DateTime
     - expiraEn: DateTime
     - claveIdempotencia: String
+    - usuarioPagadorId: UUID <<quien paga la orden; lo fija el servidor desde el token, nunca el cliente (H3.S1.M3)>>
+    - montoComision: Decimal <<la linea de comision de Pasanaku dentro del mismo QR; la cuota que va al pozo es montoExacto - montoComision (H3.S8.M3)>>
+    - cotizacionComisionId: UUID <<referencia logica a la cotizacion de tarifas>>
     --
     + generar(): QRCobro
     + regenerarPorExpiracion(): OrdenCobro
@@ -213,6 +214,7 @@ package "Cobro: QR y ordenes" {
     - soportaConsultaEstado: Boolean
     - activo: Boolean
     - prioridad: Integer
+    - claveIdempotencia: String
     --
     + generarQR(orden): QRCobro
     + consultarEstado(referencia): EstadoTransaccion
@@ -297,6 +299,24 @@ package "Ejecucion del Pago" {
     + aplicarAObligacion()
   }
 
+  class HistorialEstadoPago {
+    - id: UUID
+    - pagoId: UUID
+    - estadoAnterior: EstadoPago
+    - estadoNuevo: EstadoPago
+    - motivo: String
+    - fechaHora: DateTime
+  }
+
+  class HistorialEstadoReembolso {
+    - id: UUID
+    - reembolsoId: UUID
+    - estadoAnterior: String
+    - estadoNuevo: String
+    - ejecutadoPor: UUID
+    - fechaHora: DateTime
+  }
+
   class Reembolso {
     - id: UUID
     - pagoId: UUID
@@ -363,6 +383,8 @@ package "Conciliacion" {
     OBLIGACION_SIN_PAGO
     FUERA_DE_PLAZO
     MONEDA_DISTINTA
+    SIN_CONFIRMACION_PROVEEDOR
+    SIN_MOVIMIENTO_BANCARIO
   }
 
   class MovimientoBancario {
@@ -458,6 +480,7 @@ package "Contabilidad de doble partida" {
     - fecha: Date
     - tipoCambio: Decimal
     - fuente: String <<BCB | PROVEEDOR | MANUAL>>
+    - fuenteUrl: String <<URL de la que se descargo; obligatoria si fuente = BCB (D29)>>
     - cargadoEn: DateTime
     --
     + convertir(monto): Decimal {static}
@@ -475,6 +498,7 @@ package "Contabilidad de doble partida" {
     - nombre: String
     - tipo: String <<ACTIVO | PASIVO | PATRIMONIO | INGRESO | EGRESO>>
     - naturaleza: String <<DEUDORA | ACREEDORA>>
+    - moneda: String <<ISO-4217; la cuenta es de UNA moneda: el saldo no mezcla monedas>>
     - cuentaPadreId: UUID <<null si es cuenta de primer nivel; plan de cuentas jerarquico, M13>>
     - nivel: Integer <<profundidad en el plan de cuentas>>
     - esCuentaDeMovimiento: Boolean <<false = cuenta sumarizadora, no recibe movimientos directos>>
@@ -511,6 +535,7 @@ package "Contabilidad de doble partida" {
     - cuentaId: UUID
     - debe: Decimal
     - haber: Decimal
+    - moneda: String <<ISO-4217; igual a la de la cuenta, y una sola por asiento>>
     - descripcion: String
     --
     + importe(): Decimal
@@ -555,6 +580,8 @@ OrdenCobro "*" --> "1" ProveedorPago
 IntentoPago "1" *-- "0..1" Pago
 Pago "1" *-- "0..1" ConstanciaPago
 Pago "1" *-- "0..*" Reembolso
+Pago "1" *-- "0..*" HistorialEstadoPago
+Reembolso "1" *-- "0..*" HistorialEstadoReembolso
 Pago "1" *-- "0..*" DisputaPago
 Pago "1" *-- "0..1" Conciliacion
 
@@ -678,10 +705,10 @@ entity "obligacion_aporte" as oblig {
   tipo : VARCHAR(30) <<CK>>
   monto_esperado : DECIMAL(14,2) <<CK: > 0>>
   moneda : CHAR(3)
-  monto_pagado : DECIMAL(14,2)
-  monto_recargo : DECIMAL(14,2)
-  monto_condonado : DECIMAL(14,2)
-  monto_cubierto_garantia : DECIMAL(14,2)
+  monto_pagado : DECIMAL(14,2) <<CK: >= 0>>
+  monto_recargo : DECIMAL(14,2) <<CK: >= 0>>
+  monto_condonado : DECIMAL(14,2) <<CK: >= 0>>
+  monto_cubierto_garantia : DECIMAL(14,2) <<CK: >= 0>>
   saldo_pendiente : DECIMAL(14,2) <<GENERATED>>
   estado : VARCHAR(30) <<CK, IDX>>
   fecha_vencimiento : DATE <<IDX>>
@@ -689,6 +716,14 @@ entity "obligacion_aporte" as oblig {
   fecha_pago_efectivo : TIMESTAMPTZ <<NULL>>
   dias_mora : SMALLINT
   version : INTEGER
+}
+
+entity "preferencia_pago_automatico" as prefpa {
+  * id : UUID <<PK>>
+  --
+  # participante_id : UUID <<FK, UQ>>
+  activo : BOOLEAN
+  actualizado_en : TIMESTAMPTZ
 }
 
 entity "plan_regularizacion" as plan {
@@ -716,6 +751,7 @@ entity "proveedor_pago" as prov {
   soporta_consulta_estado : BOOLEAN
   activo : BOOLEAN
   prioridad : SMALLINT
+  clave_idempotencia : VARCHAR(100) <<NULL>>
 }
 
 entity "orden_cobro" as orden {
@@ -723,7 +759,7 @@ entity "orden_cobro" as orden {
   --
   # obligacion_id : UUID <<FK, IDX>>
   # proveedor_id : UUID <<FK>>
-  monto_exacto : DECIMAL(14,2)
+  monto_exacto : DECIMAL(14,2) <<CK: >= 0>>
   moneda : CHAR(3)
   permite_monto_abierto : BOOLEAN
   referencia_unica : VARCHAR(60) <<UQ>>
@@ -731,6 +767,9 @@ entity "orden_cobro" as orden {
   emitida_en : TIMESTAMPTZ
   expira_en : TIMESTAMPTZ <<IDX>>
   clave_idempotencia : VARCHAR(80)
+  usuario_pagador_id : UUID <<NULL>>
+  monto_comision : DECIMAL(14,2) <<CK: >= 0>>
+  cotizacion_comision_id : UUID <<NULL>>
 }
 
 entity "qr_cobro" as qr {
@@ -778,8 +817,8 @@ entity "pago" as pago {
   # proveedor_id : UUID <<FK, NULL, IDX>>
   monto : DECIMAL(14,2) <<CK: > 0>>
   moneda : CHAR(3)
-  monto_comision_proveedor : DECIMAL(10,2)
-  monto_neto_acreditado : DECIMAL(14,2)
+  monto_comision_proveedor : DECIMAL(10,2) <<CK: >= 0>>
+  monto_neto_acreditado : DECIMAL(14,2) <<CK: >= 0>>
   canal : VARCHAR(30) <<CK>>
   estado : VARCHAR(15) <<CK, IDX>>
   fecha_hora_pago : TIMESTAMPTZ <<IDX>>
@@ -789,21 +828,7 @@ entity "pago" as pago {
   pagador_documento : VARCHAR(30) <<NULL>>
   cuenta_origen_enmascarada : VARCHAR(40) <<NULL>>
   # registrado_por : UUID <<FK, NULL>>
-  es_manual : BOOLEAN
   clave_idempotencia : VARCHAR(80)
-}
-
-entity "comprobante_manual" as comp {
-  * id : UUID <<PK>>
-  --
-  # pago_id : UUID <<FK, UQ>>
-  archivo_url : VARCHAR(255)
-  hash_archivo : VARCHAR(64)
-  estado_revision : VARCHAR(15) <<CK>>
-  # revisado_por : UUID <<FK, NULL>>
-  # segunda_revision_por : UUID <<FK, NULL>>
-  motivo_rechazo : VARCHAR(200) <<NULL>>
-  fecha_revision : TIMESTAMPTZ <<NULL>>
 }
 
 entity "constancia_pago" as constancia {
@@ -821,14 +846,47 @@ entity "reembolso" as reemb {
   * id : UUID <<PK>>
   --
   # pago_id : UUID <<FK, IDX>>
-  monto : DECIMAL(14,2)
+  monto : DECIMAL(14,2) <<CK: > 0>>
+  moneda : CHAR(3) <<NULL>>
   motivo : VARCHAR(30) <<CK>>
   estado : VARCHAR(15) <<CK>>
   referencia_proveedor : VARCHAR(80) <<NULL>>
   # solicitado_por : UUID <<FK>>
   # aprobado_por : UUID <<FK, NULL>>
+  clave_idempotencia : VARCHAR(100) <<NULL>>
   fecha_solicitud : TIMESTAMPTZ
   fecha_ejecucion : TIMESTAMPTZ <<NULL>>
+}
+
+entity "historial_estado_pago" as histpago {
+  * id : UUID <<PK>>
+  --
+  # pago_id : UUID <<FK, IDX>>
+  estado_anterior : VARCHAR(15)
+  estado_nuevo : VARCHAR(15)
+  motivo : VARCHAR(200)
+  fecha_hora : TIMESTAMPTZ
+}
+
+entity "historial_estado_webhook" as histwebh {
+  * id : UUID <<PK>>
+  --
+  webhook_id : UUID <<IDX>>
+  estado_anterior : VARCHAR(15)
+  estado_nuevo : VARCHAR(15)
+  error_procesamiento : TEXT <<NULL>>
+  # pago_id : UUID <<FK, NULL>>
+  fecha_hora : TIMESTAMPTZ
+}
+
+entity "historial_estado_reembolso" as histreemb {
+  * id : UUID <<PK>>
+  --
+  # reembolso_id : UUID <<FK, IDX>>
+  estado_anterior : VARCHAR(15)
+  estado_nuevo : VARCHAR(15)
+  # ejecutado_por : UUID <<FK>>
+  fecha_hora : TIMESTAMPTZ
 }
 
 entity "disputa_pago" as disp {
@@ -837,7 +895,8 @@ entity "disputa_pago" as disp {
   # pago_id : UUID <<FK, IDX>>
   tipo : VARCHAR(25) <<CK>>
   descripcion : TEXT
-  monto_disputado : DECIMAL(14,2)
+  monto_disputado : DECIMAL(14,2) <<CK: >= 0>>
+  moneda : CHAR(3) <<NULL>>
   estado : VARCHAR(25) <<CK>>
   evidencias : JSONB
   abierta_en : TIMESTAMPTZ
@@ -854,6 +913,7 @@ entity "extracto_bancario" as extracto {
   fecha_hasta : DATE
   saldo_inicial : DECIMAL(14,2)
   saldo_final : DECIMAL(14,2)
+  moneda : CHAR(3) <<NULL>>
   archivo_url : VARCHAR(255)
   importado_en : TIMESTAMPTZ
   # importado_por : UUID <<FK>>
@@ -880,6 +940,7 @@ entity "conciliacion" as conc {
   estado : VARCHAR(25) <<CK, IDX>>
   metodo : VARCHAR(20) <<CK>>
   diferencia_monto : DECIMAL(14,2)
+  moneda : CHAR(3) <<NULL>>
   # conciliado_por : UUID <<FK, NULL>>
   fecha_conciliacion : TIMESTAMPTZ <<NULL>>
 }
@@ -891,6 +952,7 @@ entity "excepcion_conciliacion" as excep {
   tipo : VARCHAR(30) <<CK>>
   descripcion : VARCHAR(300)
   monto_diferencia : DECIMAL(14,2)
+  moneda : CHAR(3) <<NULL>>
   estado : VARCHAR(15) <<CK, IDX>>
   # asignada_a : UUID <<FK, NULL>>
   resolucion : VARCHAR(300) <<NULL>>
@@ -915,6 +977,14 @@ entity "webhook_pasarela" as webh {
   # pago_id : UUID <<FK, NULL>>
 }
 
+entity "webhook_clave" as webclave {
+  * proveedor_id : UUID <<PK>>
+  * clave_idempotencia : VARCHAR(120) <<PK>>
+  --
+  webhook_id : UUID <<IDX>>
+  recibido_en : TIMESTAMPTZ <<IDX>>
+}
+
 entity "tipo_cambio" as tcambio {
   * id : UUID <<PK>>
   --
@@ -923,6 +993,7 @@ entity "tipo_cambio" as tcambio {
   fecha : DATE <<IDX>>
   tipo_cambio : DECIMAL(12,6) <<CK: > 0>>
   fuente : VARCHAR(15) <<CK>>
+  fuente_url : VARCHAR(500) <<NULL>>
   cargado_en : TIMESTAMPTZ
 }
 
@@ -933,6 +1004,7 @@ entity "cuenta_contable" as cta {
   nombre : VARCHAR(80)
   tipo : VARCHAR(15) <<CK>>
   naturaleza : VARCHAR(12) <<CK>>
+  moneda : CHAR(3)
   # cuenta_padre_id : UUID <<FK, NULL, IDX>>
   nivel : SMALLINT
   es_cuenta_de_movimiento : BOOLEAN
@@ -963,6 +1035,7 @@ entity "movimiento_contable" as movcta {
   # cuenta_id : UUID <<FK, IDX>>
   debe : DECIMAL(16,2)
   haber : DECIMAL(16,2)
+  moneda : CHAR(3)
   descripcion : VARCHAR(160)
 }
 
@@ -973,6 +1046,7 @@ entity "cierre_diario" as cierre {
   total_recaudado : DECIMAL(16,2)
   total_conciliado : DECIMAL(16,2)
   total_excepciones : DECIMAL(16,2)
+  moneda : CHAR(3) <<NULL>>
   cantidad_pagos : INTEGER
   cuadrado : BOOLEAN
   # cerrado_por : UUID <<FK>>
@@ -992,15 +1066,17 @@ orden ||--o| qr : "materializa"
 orden ||--o| enlace : "difunde"
 orden ||--o{ intento : "acumula"
 intento ||--o| pago : "produce"
-pago ||--o| comp : "respalda (manual)"
 pago ||--o| constancia : "certifica"
 pago ||--o{ reemb : "devuelve"
+pago ||--o{ histpago : "transiciona"
+reemb ||--o{ histreemb : "transiciona"
 pago ||--o{ disp : "disputa"
 pago ||--o| conc : "concilia"
 conc }o--o| movban : "cruza con"
 conc ||--o{ excep : "levanta"
 extracto ||--o{ movban : "contiene"
 webh }o--o| pago : "genera"
+webh ||--o{ histwebh : "transiciona"
 asiento ||--|{ movcta : "detalla"
 cta ||--o{ movcta : "afecta"
 cta |o--o{ cta : "agrupa (plan de cuentas)"

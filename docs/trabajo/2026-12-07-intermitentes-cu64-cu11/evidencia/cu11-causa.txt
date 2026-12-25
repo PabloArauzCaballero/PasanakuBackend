@@ -1,0 +1,15 @@
+CU11 corteAntesDeLlegar — 'header parser received no bytes'
+Hallazgo: la causa ya esta demostrada y corregida en dev por a80f53c7b (H6.S1.M5, 2026-12-05, evidencia en
+docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H6.S1.M5.txt): servidor.py (HTTP/1.0) cerraba tras cada
+respuesta sin 'Connection: close'; java.net.http devolvia la conexion al pool y el POST siguiente salia por un socket
+cerrado. Los dos avistamientos del PLAN (integraciones 27 y 32, 2026-12-03) son anteriores a ese arreglo. Es la misma
+causa que #629/CU10 (mismo punto: ProveedorPythonLocal.control).
+Esta sesion (dev @ 93d52a905, que ya contiene el arreglo):
+ - taskset -c 0 (1 CPU), CU11ServidorRealTest.corteAntesDeLlegar x100 seguidas: 100/100 verdes (cu11-verde-x100-sin-parche.xml)
+ - taskset -c 0, CU11ServidorRealTest completo con corteAntesDeLlegar x100: 104 tests, 0 fallos (cu11-verde-x100.xml)
+ - kill-test temporal (NO commiteado): servidor.py sin 'Connection: close' y cierre demorado 50 ms -> 20/20 rojos, pero
+   con otra firma: 'expected: 1 but was: 0' (el segundo despacho del ADAPTADOR sale por el socket muerto del pool y no
+   crea la operacion). Misma causa raiz, distinta manifestacion; la firma exacta del avistamiento NO se reprodujo.
+ - nucleo-financiero integrationTest completo: 642 tests, 0 fallos, rc=0 (cu11-integrationTest.txt)
+ - python -m unittest herramientas.proveedor_simulado.test_servidor_adverso: 16 OK (incluye el guardia del encabezado)
+Sin cambios de codigo: ni reintentos ni timeouts.

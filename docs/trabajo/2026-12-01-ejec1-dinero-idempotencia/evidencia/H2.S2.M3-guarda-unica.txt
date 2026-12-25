@@ -1,0 +1,45 @@
+$ psql -h 127.0.0.1 -p 5433 -U pasanaku -d pasanaku -f evidencia/H2.S2.M3-guarda-unica.sql
+BEGIN
+SET
+INSERT 0 1
+psql:docs/trabajo/2026-12-01-ejec1-dinero-idempotencia/evidencia/H2.S2.M3-guarda-unica.sql:10: ERROR:  23505: duplicate key value violates unique constraint "uq_devolucion_comision_clave"
+DETAIL:  Key (devengo_id, clave_idempotencia)=(00000000-0000-4000-8000-00000000d001, k-1) already exists.
+SCHEMA NAME:  tarifas
+TABLE NAME:  devolucion_comision
+CONSTRAINT NAME:  uq_devolucion_comision_clave
+LOCATION:  _bt_check_unique, nbtinsert.c:666
+ROLLBACK
+BEGIN
+SET
+INSERT 0 1
+psql:docs/trabajo/2026-12-01-ejec1-dinero-idempotencia/evidencia/H2.S2.M3-guarda-unica.sql:16: ERROR:  23505: duplicate key value violates unique constraint "uq_movimiento_fondo_clave"
+DETAIL:  Key (fondo_id, clave_idempotencia)=(00000000-0000-4000-8000-00000000f001, k-1) already exists.
+SCHEMA NAME:  garantia
+TABLE NAME:  movimiento_fondo
+CONSTRAINT NAME:  uq_movimiento_fondo_clave
+LOCATION:  _bt_check_unique, nbtinsert.c:666
+ROLLBACK
+BEGIN
+SET
+INSERT 0 1
+psql:docs/trabajo/2026-12-01-ejec1-dinero-idempotencia/evidencia/H2.S2.M3-guarda-unica.sql:24: ERROR:  23505: duplicate key value violates unique constraint "uq_abono_recuperacion_clave"
+DETAIL:  Key (deuda_id, clave_idempotencia)=(00000000-0000-4000-8000-00000000a001, k-1) already exists.
+SCHEMA NAME:  garantia
+TABLE NAME:  abono_recuperacion
+CONSTRAINT NAME:  uq_abono_recuperacion_clave
+LOCATION:  _bt_check_unique, nbtinsert.c:666
+ROLLBACK
+BEGIN
+SET
+INSERT 0 1
+psql:docs/trabajo/2026-12-01-ejec1-dinero-idempotencia/evidencia/H2.S2.M3-guarda-unica.sql:30: ERROR:  23505: duplicate key value violates unique constraint "uq_deduccion_entrega_clave"
+DETAIL:  Key (entrega_id, clave_idempotencia)=(00000000-0000-4000-8000-00000000e001, k-1) already exists.
+SCHEMA NAME:  entregas
+TABLE NAME:  deduccion_entrega
+CONSTRAINT NAME:  uq_deduccion_entrega_clave
+LOCATION:  _bt_check_unique, nbtinsert.c:666
+ROLLBACK
+BEGIN
+SET
+INSERT 0 2
+ROLLBACK

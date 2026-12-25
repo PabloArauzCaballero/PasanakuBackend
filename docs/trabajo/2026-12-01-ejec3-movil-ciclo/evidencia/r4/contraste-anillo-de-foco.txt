@@ -1,0 +1,8 @@
+$ python3 (cálculo WCAG 2.x de luminancia relativa sobre packages/tokens/tokens.json, roles.claro/oscuro.accent)
+claro accent #B85B13 vs bg #F0F4F1 4.16
+claro accent #B85B13 vs surface #FFFFFF 4.62
+claro accent #B85B13 vs brandBg #E7F2EB 4.03
+oscuro accent #EF9E4E vs bg #07130D 8.73
+oscuro accent #EF9E4E vs surface #10221A 7.64
+oscuro accent #EF9E4E vs brandBg #164A30 4.7
+Mínimo para un indicador de foco (WCAG 2.4.11 / 1.4.11): 3:1 → PASS en los seis pares.

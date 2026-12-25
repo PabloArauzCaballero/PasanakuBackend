@@ -1,0 +1,37 @@
+H10.S2.M3 · réplica de CI (ci_pasos.sh de EJEC-7, origin/claude/mvp-ejec7-importe-con-moneda:docs/trabajo/2026-12-01-ejec7-importe-con-moneda/evidencia/ci_pasos.sh, 15 pasos) — nube 2026-12-03, árbol 4f12dbed7 sin cambios locales
+$ bash ci_pasos.sh
+=== 5 · generar_ddl.py deja diff vacio
+exit=0
+=== 6 · verificar_boveda.py
+exit=0
+=== 6b · verificar_seguridad.py
+exit=0
+=== 6c · verificar_carriles.py
+exit=0
+=== 6g · verificar_maqueta.py
+exit=0
+=== 6d · verificar_criterios.py
+exit=0
+=== 6i · verificar_narrativas + catalogo de datos al dia
+exit=0
+=== 6f · verificar_pruebas_web.py
+exit=0
+=== 6j · validar_flujos.py
+exit=0
+=== 6e · generar_k8s.py
+exit=0
+=== 6h · limites Compose
+exit=0
+=== contratos · Postman sin divergencia
+exit=0
+=== contratos · Catalogo de operaciones sin divergencia
+exit=0
+=== workflow boveda-y-esquema · inventario_endpoints --check
+exit=0
+=== workflow boveda-y-esquema · verificar_contratos_limites
+exit=0
+
+Pasos: 15/15 · exit=0 en todos (la línea «=== 4 · SIN RESTOS DEL STACK ANTERIOR ===» es salida interna de verificar_maqueta, no un paso)
+FALLOS: ninguno
+$ git status -s   (tras correr: generar_ddl/catalogo/postman/k8s/compose no dejaron diff → sin deriva del esquema generado)
+(vacío)

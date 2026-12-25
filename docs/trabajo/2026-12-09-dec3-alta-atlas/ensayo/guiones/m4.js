@@ -1,0 +1,15 @@
+const {abrir,texto,entrar,resumen}=require('./lib2'); const fs=require('fs');
+const E='/home/user/PasanakuBackend/docs/trabajo/2026-12-09-dec3-alta-atlas/evidencia/';
+const clave=JSON.parse(fs.readFileSync('/tmp/ensayo-ejec4/operadores.json')).clave; const out=[];
+const vis=(p,h)=>p.evaluate(h=>{Object.defineProperty(document,'visibilityState',{value:h?'hidden':'visible',configurable:true});Object.defineProperty(document,'hidden',{value:h,configurable:true});document.dispatchEvent(new Event('visibilitychange'));},h);
+const estado=async p=>{const t=await texto(p); return /Ocultar saldo|Tu billetera/.test(t)&&!/Desbloque|Confirmá|candado/i.test(t)?'SIN candado (billetera visible)':'CANDADO: '+(await resumen(p)).slice(0,110);};
+const log=s=>{out.push(s);console.log(s);fs.writeFileSync(E+'h10-s2-m4.md',out.join('\n')+'\n');};
+(async()=>{ const {b,c,p}=await abrir(); await c.tracing.start({screenshots:true,snapshots:true}); await entrar(p,'71000001',clave);
+ log('| inicio | '+await estado(p)+' |');
+ await vis(p,true); await p.waitForTimeout(30000); await vis(p,false); await p.waitForTimeout(2500); log('| salir 30 s y volver | '+await estado(p)+' |'); await p.screenshot({path:E+'h10-s2-m4-30s.png'});
+ await vis(p,true); await p.waitForTimeout(70000); await vis(p,false); await p.waitForTimeout(2500); log('| salir 70 s y volver | '+await estado(p)+' |'); await p.screenshot({path:E+'h10-s2-m4-70s.png'});
+ log('| botones del candado | '+(await texto(p)).split('\n').filter(l=>/^button/.test(l)).map(l=>l.split('|')[1]).join(' / ')+' |');
+ await c.tracing.stop({path:E+'trace-h10-s2-m4-fuera.zip'}); await b.close();
+ const o=await abrir(); await o.c.tracing.start({screenshots:true,snapshots:true}); await entrar(o.p,'71000001',clave);
+ await o.p.waitForTimeout(330000); log('| quieta 5 min 30 s | '+await estado(o.p)+' |'); await o.p.screenshot({path:E+'h10-s2-m4-5min.png'});
+ await o.c.tracing.stop({path:E+'trace-h10-s2-m4-quieta.zip'}); await o.b.close(); })();

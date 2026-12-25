@@ -1,0 +1,11 @@
+CU10AsientoEspejoTest > duplicado a nivel base: la misma clave de idempotencia choca con el indice unico, sin segundo asiento STANDARD_OUT
+CU10AsientoEspejoTest > limite: el importe de dos decimales y el minimo (0.01) cuadran sin perder un centavo STANDARD_OUT
+CU10AsientoEspejoTest > reversa: reversar la recarga genera el contra-asiento inverso exacto y el mayor vuelve a cero STANDARD_OUT
+    ASIENTO 294b69ae-a741-4686-9d51-52192008f09c | contra-asiento d1798dd6-7303-44fe-9c90-4093e36f9f42 | lineas=[RC-1-72380191|500.00|0.00|BOB, RC-2-72380191|0.00|500.00|BOB] -> [RC-1-72380191|0.00|500.00|BOB, RC-2-72380191|500.00|0.00|BOB]
+CU10AsientoEspejoTest > correcto: una recarga acreditada deja UN asiento con debe = haber, enlazado a su transaccion STANDARD_OUT
+CU10AsientoEspejoTest > invalido: sin cuenta del plan para la custodia o para el saldo, NO se acredita ni se asienta STANDARD_OUT
+CU10AsientoEspejoTest > duplicado: acreditar dos veces la misma orden no repite asiento, transaccion ni saldo STANDARD_OUT
+BUILD SUCCESSFUL in 36s
+
+RESULTADO XML: <testsuite name="bo.aportaya.nucleofinanciero.CU10AsientoEspejoTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-08T16:09:34.023Z
+Regresion nucleo (CU10*,CU14*,CU24*,CUConsumo*): 44 clases, 246 tests, 0 fallos, 0 errores, 0 saltados (h3s1m3-regresion-integracion.txt). spotlessCheck + Arch: rc=0.

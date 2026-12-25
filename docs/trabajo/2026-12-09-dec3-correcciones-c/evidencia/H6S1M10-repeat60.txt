@@ -1,0 +1,5 @@
+$ yarn playwright test pruebas/e2e/invitacion.e2e.ts --workers=1 --repeat-each=60 -g "con secreto en el fragmento"
+[58/60] [chromium] › pruebas/e2e/invitacion.e2e.ts:35:7 › invitación por enlace (sitio público) › con secreto en el fragmento: se retira de la URL, no queda en storage ni en peticiones, y no promete membresía
+[59/60] [chromium] › pruebas/e2e/invitacion.e2e.ts:35:7 › invitación por enlace (sitio público) › con secreto en el fragmento: se retira de la URL, no queda en storage ni en peticiones, y no promete membresía
+[60/60] [chromium] › pruebas/e2e/invitacion.e2e.ts:35:7 › invitación por enlace (sitio público) › con secreto en el fragmento: se retira de la URL, no queda en storage ni en peticiones, y no promete membresía
+  60 passed (1.6m)

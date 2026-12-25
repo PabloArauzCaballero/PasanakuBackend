@@ -60,10 +60,10 @@
     "rechazo": {
       "estado": 422,
       "cuerpo": {
-        "codigo": "AP-CU4-44",
-        "mensaje": "mensaje",
+        "codigo": "AP-CU103-05",
+        "mensaje": "Clave de idempotencia reutilizada",
         "detalle": {},
-        "trazaId": "trazaId"
+        "trazaId": "traza-pagarFacturaDeProveedor-rechazo"
       }
     }
   }

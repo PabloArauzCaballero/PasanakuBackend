@@ -32,8 +32,7 @@ class CU29RechazosTest extends BaseDeGarantia {
     private Caso caso(String saldo, String aporte) {
         UUID usuario = fixtura.usuario();
         var escenario = fixtura.escenario(usuario);
-        UUID politica = fixtura.politica(escenario.grupoId(), "100.00", "50000.00", "50000.00", 3, "100000.00", 15);
-        UUID fondo = fixtura.fondo(escenario.grupoId(), politica, saldo);
+        UUID fondo = fixtura.fondo(escenario.grupoId(), saldo);
         fixtura.aportarAlFondo(fondo, escenario.participanteId(), aporte, saldo);
         return new Caso(escenario.grupoId(), fondo, escenario.participanteId(), contextoDe(fixtura.usuario()));
     }
@@ -156,5 +155,47 @@ class CU29RechazosTest extends BaseDeGarantia {
         assertThat(dsl.fetchOne("SELECT saldo_disponible FROM garantia.fondo_garantia WHERE id = ?", c.fondoId())
                         .get("saldo_disponible", java.math.BigDecimal.class))
                 .isEqualByComparingTo(java.math.BigDecimal.ZERO);
+    }
+
+    @Test
+    @DisplayName("rechaza por R-GAR-14: un segundo movimiento del fondo con la misma clave de idempotencia")
+    void rechazaRGAR14() {
+        // CU-29 escribe el movimiento de devolucion con la clave del hecho (DEVOLUCION_A_PARTICIPANTES|DEVOLUCION|
+        // fondoId). Una segunda fila con esa clave sobre el mismo fondo es repartir el fondo dos veces.
+        Caso c = caso("200.00", "200.00");
+        transaccion.execute(t -> devolucionCU.devolver(new EntradaDevolucion(c.grupoId(), true, 0), c.gestor()));
+        String clave = "DEVOLUCION_A_PARTICIPANTES|DEVOLUCION|" + c.fondoId();
+        assertThat(contar(
+                        "SELECT count(*)::int FROM garantia.movimiento_fondo WHERE fondo_id = ? AND clave_idempotencia = ?",
+                        c.fondoId(),
+                        clave))
+                .isEqualTo(1);
+
+        assertThat(rechazaLaBase(
+                        """
+                        INSERT INTO garantia.movimiento_fondo (fondo_id, tipo, monto, saldo_resultante, referencia_tipo,
+                               referencia_id, descripcion, fecha, clave_idempotencia)
+                        VALUES ('%s', 'DEVOLUCION_A_PARTICIPANTES', 1.00, 0, 'DEVOLUCION', '%s', 'x', now(), '%s')
+                        """
+                                .formatted(c.fondoId(), c.fondoId(), clave)))
+                .contains("uq_movimiento_fondo_clave");
+    }
+
+    @Test
+    @DisplayName("rechaza por R-GAR-15: un segundo abono de recuperacion con la misma clave sobre la misma deuda")
+    void rechazaRGAR15() {
+        // Hoy ningun caso de uso escribe abono_recuperacion: se prueba el indice en la base, aislado. Las FK se apagan
+        // con session_replication_role (solo en esta transaccion, que se deshace): lo que se ejercita es el UNIQUE.
+        UUID deuda = UUID.randomUUID();
+        String fila = "('%s', 1.00, 'PAGO_VOLUNTARIO', 1.00, 0, 0, now(), 'abono-1')".formatted(deuda);
+        assertThat(rechazaLaBase(
+                        """
+                        SET LOCAL session_replication_role = replica;
+                        INSERT INTO garantia.abono_recuperacion (deuda_id, monto, origen, aplicado_a_capital,
+                               aplicado_a_recargos, saldo_resultante, fecha, clave_idempotencia)
+                        VALUES %s, %s
+                        """
+                                .formatted(fila, fila)))
+                .contains("uq_abono_recuperacion_clave");
     }
 }

@@ -59,6 +59,7 @@ normas: [Consumidor financiero, protección de datos, deber de reserva]
 | 6a | El proveedor falla | Reintento con espera exponencial hasta el máximo; agotado, va a [[cola_muerta]] y se avisa al equipo |
 | 6b | El proveedor responde éxito y después reporta fallo | El estado se actualiza con el acuse: manda el último evento, no el primero |
 | 1a | El evento ya fue notificado | La clave de idempotencia lo corta antes de gastar un envío |
+| — | Identidad pide el aviso de un cambio de acceso de operador (`identidad.aviso_de_acceso_solicitado`, forma v1 de [[CU-08 Asignar y revocar roles de operador]]) | Se despacha `ACCESO_DE_OPERADOR_CAMBIADO` por CORREO a cada destinatario de la carga (el afectado y los oficiales de cumplimiento vigentes), con la plantilla `ACCESO_DE_OPERADOR_CAMBIADO_CORREO`. El `event_id` se registra en `evento_consumido` en la misma transacción: el mismo aviso entregado dos veces no crea una segunda notificación. Una carga que no es la v1 (otra versión, otro canal, sin destinatarios) o sin `event_id` se rechaza sin darla por consumida. Un destinatario sin correo verificado no recibe nada y queda el rastro `notificacion_suprimida` |
 | — | Mensaje regulatorio obligatorio (vencimiento de plazo, cambio de tarifario) | **Ignora la preferencia comercial** pero respeta la supresión legal; se marca `es_obligatorio` |
 
 ## Postcondiciones
@@ -91,6 +92,9 @@ export const ErroresCU80 = {
   CANAL_NO_VERIFICADO:    'AP-CU80-02',
   DESTINATARIO_SUPRIMIDO: 'AP-CU80-03',
   EVENTO_RESERVADO:       'AP-CU80-04',
+  FILTRO_DE_LISTADO_INVALIDO: 'AP-CU80-05',
+  TOKEN_DE_DISPOSITIVO_INVALIDO: 'AP-CU80-06',
+  CANAL_PUSH_BLOQUEADO_POR_USUARIO: 'AP-CU80-07',
 } as const
 ```
 
@@ -100,6 +104,19 @@ export const ErroresCU80 = {
 | `CANAL_NO_VERIFICADO` | El teléfono o el correo del destinatario no está verificado |
 | `DESTINATARIO_SUPRIMIDO` | Está en [[lista_supresion]] para esa categoría; **nunca se fuerza el envío** |
 | `EVENTO_RESERVADO` | Otra réplica lo tomó con `SKIP LOCKED`; no es falla, es concurrencia sana |
+| `FILTRO_DE_LISTADO_INVALIDO` | El listado de plantillas recibió un estado de aprobación desconocido, o `antesDe` sin `antesDeId` (o al revés) |
+| `TOKEN_DE_DISPOSITIVO_INVALIDO` | El alta del canal push trajo un token fuera de `^[A-Za-z0-9:_.-]{20,255}$` o una plataforma que no es `ANDROID`/`IOS` |
+| `CANAL_PUSH_BLOQUEADO_POR_USUARIO` | La persona pidió no recibir push (`BLOQUEADO_POR_USUARIO`): registrar otro token no lo revierte |
+
+**Plantillas para Auditoría (backoffice carril A · A6).** `GET /notificaciones/plantillas`
+(`listarPlantillas`, `AUDITORIA_LEER`) lista una fila por versión de plantilla con su código, evento,
+canal, categoría y estado de aprobación del proveedor, si está activa, idioma y vigencia. Sin filtro trae
+todos los estados de aprobación. **No devuelve asunto, cuerpo, botones ni media**: dice qué plantilla rige,
+no lo que dice. Pagina por `(vigenteDesde, versionId)` de la más reciente a la más antigua. No hay permiso de
+mensajería sembrado; `AUDITORIA_LEER` es el único que aplica.
+
+**Avisos internos para operadores (campana del backoffice).** `GET /avisos-internos`, `POST /avisos-internos/{id}/leido`, `POST /avisos-internos/marcar-todos-leidos`, `POST /avisos-internos`.
+Gestiona los avisos persistentes en [[aviso_interno]] dirigidos a un operador o a su rol (ej. alertas de cumplimiento, revisiones de catálogo pendientes o fallas de despliegue).
 
 ## Descomposición atómica
 
@@ -107,10 +124,10 @@ export const ErroresCU80 = {
 | --- | --- | --- |
 | Átomo | `renderizarPlantilla(version, variables)` | Interpolación pura, con escape; falla si falta una variable |
 | Átomo | `ventanaDeEnvio(preferencia, ahora)` | Devuelve enviar ahora o cuándo; puro |
-| Molécula | `NotificacionRepositorio` · `SupresionRepositorio` | |
+| Molécula | `NotificacionRepositorio` · `SupresionRepositorio` · `AvisoInternoRepositorio` | |
 | Molécula | `AdaptadorWhatsApp` · `AdaptadorPush` | Un adaptador por proveedor, detrás de la misma interfaz |
-| Organismo | `CU80DespacharNotificacion` | Consumidor idempotente del outbox |
-| Página | — | Sin endpoint: **solo por evento de dominio** |
+| Organismo | `CU80DespacharNotificacion` · `GestionarAvisosInternos` | Consumidor del outbox y gestor de avisos internos |
+| Página | `AvisosInternosController` | Campana y bandeja de avisos en backoffice |
 
 ## Eventos, trabajos y permisos
 
@@ -122,17 +139,18 @@ export const ErroresCU80 = {
 
 ## Interfaz
 
-- **App:** [[bandeja_entrada]] con el histórico y el detalle de cada aviso.
-- **Backoffice:** monitor de envíos con tasa de entrega por canal y la cola muerta.
+- **App:** [[bandeja_entrada]] con el histórico y el detalle de cada aviso. **D-15 (Pablo, 2026-12-03, «siempre en bandeja»):**
+  todo aviso que sale —por correo, push o ambos— deja también su fila en la bandeja, una sola por hecho y destinatario.
+- **Backoffice:** campana de avisos en el shell y monitor de envíos con tasa de entrega por canal y la cola muerta.
 
 ## Restricciones aplicables
 
-`R-NOT-01` · `R-NOT-02` · `R-SEG-02` · `R-AUD-04`
+`R-NOT-01` · `R-NOT-02` · `R-NOT-04` · `R-SEG-02` · `R-AUD-04`
 
 ## Evidencia que deja
 
 [[notificacion]] · [[envio_notificacion]] · [[evento_entrega_mensaje]] ·
-[[cola_muerta]] si agota reintentos · [[lista_supresion]] consultada
+[[cola_muerta]] si agota reintentos · [[lista_supresion]] consultada · [[aviso_interno]]
 
 ## Criterios de aceptación
 
@@ -153,8 +171,150 @@ Entonces el estado es SUPRIMIDA con su motivo y no hay envío
 Dado un evento fuera del horario permitido
 Cuando se procesa
 Entonces queda REPROGRAMADA para la primera hora hábil
+
+# Aviso de cambio de acceso de operador (CU-08 → CU-80)
+Dado un aviso de acceso de operador pedido por identidad para un destinatario con correo verificado
+Cuando notificaciones lo consume
+Entonces el destinatario tiene en su bandeja una notificación ACCESO_DE_OPERADOR_CAMBIADO con la acción legible
+
+Dado el mismo aviso de acceso entregado dos veces
+Cuando notificaciones lo consume otra vez
+Entonces no se crea una segunda notificación
+
+Dado un aviso de acceso para un destinatario sin correo verificado
+Cuando notificaciones lo consume
+Entonces no se crea la notificación y queda el rastro de que no salió
+
+# Siempre en bandeja (D-15, decisión de Pablo del 2026-12-03): todo aviso que sale deja su fila en la bandeja, una por hecho
+Dado un hecho por IN_APP y PUSH (cadena PUSH>CORREO)
+Cuando se confirma
+Entonces salen la bandeja y el PUSH, y el usuario tiene UNA fila en su bandeja
+
+Dado un hecho cuyo IN_APP no tiene plantilla aprobada
+Cuando sale solo por CORREO
+Entonces el correo igual deja su fila en la bandeja, con el texto aprobado
+
+Dado un hecho SIN IN_APP cuyo PUSH va a la cola muerta
+Cuando sale el CORREO de respaldo
+Entonces sigue habiendo UNA fila en la bandeja (la del PUSH)
+
+# Cadena de respaldo en los avisos de D-16 (R12-22, REV-12 final): el hecho sale por la bandeja y por el PRIMER externo
+# viable de `cadena_respaldo`; el siguiente es respaldo, no un segundo mensaje (igual que los avisos del ciclo)
+Dado un integrante con PUSH y CORREO verificados y proveedores activos
+Cuando llega GRUPO_COMPLETO, otra vez el mismo evento y una re-publicación del hecho
+Entonces sale UN externo (PUSH, primero de la cadena), el CORREO queda de respaldo en CREADA y hay UNA fila de bandeja, la del IN_APP
+
+Dado un integrante SIN push verificado y con CORREO verificado
+Cuando llega GRUPO_COMPLETO
+Entonces el hecho cae al siguiente de la cadena y sale por CORREO (un solo externo)
+
+Dado un GRUPO_COMPLETO que salió por PUSH con el CORREO de respaldo
+Cuando el envío PUSH va a la cola muerta
+Entonces sale el CORREO y la bandeja sigue con UNA fila
+
+Dado un integrante sin ningún canal externo verificado
+Cuando llega GRUPO_COMPLETO
+Entonces sale solo por la bandeja (IN_APP) y ningún externo
+
+Dado un titular con PUSH y CORREO verificados y una obligación que vence hoy
+Cuando el trabajo de recordatorios corre dos veces
+Entonces sale UN externo (PUSH) y UNA fila de bandeja, la del IN_APP
+
+# Plantillas para Auditoría (backoffice carril A)
+Dada una plantilla aprobada y otra en borrador, cada una con su versión
+Cuando Auditoría abre las plantillas
+Entonces ve las dos con su estado de aprobación y su versión, sin cuerpo ni asunto
+
+Dadas dos versiones de plantilla
+Cuando Auditoría recorre las plantillas de a una
+Entonces ve cada versión una sola vez, de la más reciente a la más antigua, y la última página cierra sin cursor
+
+# Avisos cuyo evento no trae al destinatario (D-16, decisión técnica de la orquestadora confirmada por Pablo el 2026-12-03):
+# notificaciones consulta al servicio dueño (grupos, entregas, nucleo-financiero) por su API con credencial de servicio.
+Dado un grupo iniciado cuyo evento solo trae a los participantes
+Cuando notificaciones lo consume y grupos da los titulares y la fecha del sorteo
+Entonces cada titular tiene un aviso GRUPO_COMPLETO y el mismo evento otra vez no suma ni vuelve a consultar
+
+Dado un grupo iniciado que grupos no tiene o que todavía no tiene fecha de sorteo
+Cuando notificaciones lo consume
+Entonces no sale ningún aviso y el evento queda consumido
+
+Dado un sorteo revelado
+Cuando grupos da los turnos
+Entonces cada titular recibe SORTEO_REALIZADO con su turno, el total y la fecha de su entrega
+
+Dado un desembolso acreditado
+Cuando entregas da el beneficiario y un neto igual al monto del evento y el mayor da el saldo
+Entonces el beneficiario recibe ENTREGA_ACREDITADA una sola vez
+
+Dado un desembolso acreditado sin saldo en el mayor o cuya entrega no existe
+Cuando notificaciones lo consume
+Entonces no sale ningún aviso y el evento queda consumido
+
+Dado un desembolso acreditado de neto cero con saldo cero
+Cuando notificaciones lo consume
+Entonces el aviso sale con los importes en cero y su moneda
+
+# Alta del token del dispositivo (push): el emisor lee el canal PUSH de canal_vinculado, y este es el único camino que lo escribe
+Dado un participante autenticado con un token de dispositivo nuevo
+Cuando registra su canal push
+Entonces queda un canal PUSH activo y verificado suyo y el emisor lo ve
+
+Dado un participante que ya registró su token
+Cuando repite el mismo alta
+Entonces es la misma fila y no se duplica nada
+
+Dado tokens de 20 y de 255 caracteres, los extremos válidos
+Cuando se registran
+Entonces entran enteros y el emisor ve el último
+
+Dado un participante con un token ya registrado
+Cuando FCM lo rota y registra el token nuevo
+Entonces el anterior queda dado de baja y el emisor ve solo el nuevo
+
+Dado un participante con canal push activo
+Cuando cierra sesión y se da de baja el canal
+Entonces el emisor ya no ve canal, repetir la baja no hace nada y volver a registrar reactiva la misma fila
+
+Dado un dispositivo cuya persona anterior no cerró sesión
+Cuando otra persona registra el mismo token
+Entonces el canal pasa a la persona nueva y la anterior queda sin push
+
+Dado un canal push registrado
+Cuando el emisor consulta el canal verificado de la persona
+Entonces ve el token y, tras la baja, ninguno
+
+Dado el aviso «alguien intentó abrir una cuenta con tus datos» para su dueño con correo verificado
+Cuando notificaciones lo consume
+Entonces el dueño recibe UNA notificación sin variables sin resolver, y la segunda entrega del mismo evento no crea otra
+
+Dado un aviso con un tipo notificable fuera de los dos conocidos
+Cuando se construye
+Entonces se rechaza sin consumir
+
+# L11 (2026-12-12) · plantillas con revisión de cuatro ojos: crear o editar deja una versión PENDIENTE que otro operador aprueba
+Dado una plantilla nueva propuesta por un operador
+Cuando otro operador aprueba su versión
+Entonces la plantilla se activa y CU-80 usa ese texto, que mientras estaba PENDIENTE no se usaba
+
+Dado una plantilla vigente con una versión nueva PENDIENTE
+Cuando otro operador la aprueba
+Entonces la nueva rige y la anterior queda cerrada
+
+Dado una versión nueva PENDIENTE
+Cuando otro operador la rechaza con motivo
+Entonces queda RECHAZADA con su motivo y la vigente sigue rigiendo
 ```
 
 ## Ver también
 
 [[CU-69 Invitar a un contacto y registrar sus referencias]] · [[CU-70 Registrar un evento de reputación]] · [[CU-81 Programar recordatorios de aporte]] · [[CU-82 Procesar una respuesta entrante]] · [[CU-83 Enrutar el envío por proveedor de mensajería]]
+
+**Alta del token del dispositivo (push).** `PUT /notificaciones/canal-push` (`registrarCanalPush`, `PARTICIPANTE`)
+registra o renueva el token FCM del dispositivo de la persona **de la sesión** (nunca del cuerpo) como su canal `PUSH`
+en [[canal_vinculado]]: la misma fila que lee el emisor al despachar. El token va en el cuerpo, nunca en la URL, y no
+se devuelve ni se registra en logs. Es idempotente (misma llamada, misma fila). Hoy hay **un** canal `PUSH` activo por
+persona: un token nuevo da de baja el anterior; si el token ya estaba en la fila de otra persona que no cerró sesión,
+pasa a la persona autenticada. `DELETE /notificaciones/canal-push` (`darDeBajaCanalPush`) da de baja los canales de la
+persona al cerrar sesión. Multi-dispositivo (varios `PUSH` activos a la vez) exige fan-out en el emisor y es una decisión
+de producto pendiente.

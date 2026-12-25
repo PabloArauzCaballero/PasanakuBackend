@@ -1,23 +1,30 @@
+import 'dart:async';
+
 import 'package:aportaya_diseno/atomos/boton.dart';
 import 'package:aportaya_diseno/atomos/boton_variante.dart';
-import 'package:aportaya_diseno/atomos/campo.dart';
-import 'package:aportaya_diseno/atomos/campo_contrasena.dart';
-import 'package:aportaya_diseno/atomos/marca.dart';
-import 'package:aportaya_diseno/atomos/tono.dart';
-import 'package:aportaya_diseno/moleculas/alerta.dart';
 import 'package:aportaya_diseno/moleculas/aparicion_escalonada.dart';
 import 'package:aportaya_diseno/moleculas/barra_de_accion.dart';
-import 'package:aportaya_diseno/moleculas/cabecera.dart';
+import 'package:aportaya_diseno/moleculas/cuerpo_con_pie.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'dominio/estado_sesion.dart';
-import 'dominio/validaciones.dart';
+import 'avisos_de_sesion.dart';
+import 'banda_de_ingreso.dart';
+import 'continuar_alta.dart';
 import 'sesion_pie.dart';
+import 'sacudida_de_credenciales.dart';
+import 'campos_de_sesion.dart';
+import 'dominio/validaciones.dart';
 import 'textos.dart';
+import '../../navegacion/acceso_a_rutas.dart';
 import '../../navegacion/retorno_de_invitacion.dart';
+import '../../dominio/proteccion_de_pantalla_dinero.dart';
+import '../../proveedores/sesion.dart';
+import '../../proveedores/haptica.dart';
 
 /// CU-04, paso 1: teléfono y contraseña. El servidor decide si además pide MFA —
 /// esta pantalla nunca asume que no hace falta (invariante 7).
@@ -31,160 +38,144 @@ class PantallaDeSesion extends ConsumerStatefulWidget {
 
   /// Se llega acá desde el último paso del alta. Sin decirlo, el salto del contrato
   /// aceptado a un formulario de acceso se lee como que algo falló: se completaron
-  /// ocho pasos y la app pide entrar de nuevo, sin explicar que la cuenta quedó hecha.
+  /// seis pasos y la app pide entrar de nuevo, sin explicar que la cuenta quedó hecha.
   final bool cuentaRecienCreada;
 
   @override
   ConsumerState<PantallaDeSesion> createState() => _PantallaDeSesionState();
 }
 
-class _PantallaDeSesionState extends ConsumerState<PantallaDeSesion> {
-  final _telefono = TextEditingController();
+class _PantallaDeSesionState extends ConsumerState<PantallaDeSesion>
+    with ConProteccionDePantalla<PantallaDeSesion> {
+  final _identificador = IdentificadorDeIngreso();
   final _contrasena = TextEditingController();
+  MotivoDeSalida? _motivoDeSalida;
+  final _sacudida = GlobalKey<SacudidaDeCredencialesState>();
+
+  @override
+  void initState() {
+    super.initState();
+    // El motivo pertenece a esta entrada al login: se toma una vez y no se vuelve
+    // a mostrar al reconstruir el formulario.
+    _motivoDeSalida = ref.read(sesionProvider).tomarMotivoDeSalida();
+  }
 
   @override
   void dispose() {
-    _telefono.dispose();
+    _identificador.dispose();
     _contrasena.dispose();
     super.dispose();
   }
 
   /// El formato mínimo que el contrato acepta: la contraseña no baja de ocho. Es
   /// ayuda para no gastar un viaje al servidor, no la decisión — la de verdad la
-  /// toma el servidor.
+  /// toma el servidor. El `+591` del celular ya está puesto en el campo.
   bool get _valido =>
-      errorTelefono(_telefono.text) == null && _contrasena.text.length >= 8;
+      _identificador.valido && contrasenaDeIngresoValida(_contrasena.text);
 
   Future<void> _ingresar() async {
     final n = ref.read(sesionIdentidadProvider.notifier);
     n.actualizarCredenciales(
-      telefono: _telefono.text.trim(),
+      identificador: _identificador.valor,
       contrasena: _contrasena.text,
     );
     final avanzo = await n.enviarCredenciales();
     if (!avanzo || !mounted) return;
     // A dónde ir lo dijo el servidor, no esta pantalla.
     final paso = ref.read(sesionIdentidadProvider).paso;
-    final retorno = retornoDeInvitacion(
-      GoRouterState.of(context).uri.queryParameters['volver'],
-    );
+    final volver = GoRouterState.of(context).uri.queryParameters['volver'];
+    final retornoInvitacion = retornoDeInvitacion(volver);
+    final destino = destinoTrasIngresar(volver);
     if (paso == PasoSesion.mfa) {
       context.push(
-        retorno == null
+        retornoInvitacion == null
             ? '/identidad/mfa'
-            : '/identidad/mfa?volver=${Uri.encodeComponent(retorno)}',
+            : '/identidad/mfa?volver=${Uri.encodeComponent(retornoInvitacion)}',
       );
     } else {
-      context.go(retorno ?? '/billetera/inicio');
+      context.go(retornoInvitacion ?? destino);
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final estado = ref.watch(sesionIdentidadProvider);
-    final t = Tokens.of(context);
+    ref.listen(sesionIdentidadProvider, (anterior, siguiente) {
+      if (!siguiente.credencialesRechazadas ||
+          anterior?.credencialesRechazadas == true) {
+        return;
+      }
+      _sacudida.currentState?.ejecutar();
+      unawaited(
+        ref
+            .read(hapticaProvider)
+            .avisoDeCredencialesIncorrectas()
+            .catchError((Object _) {}),
+      );
+    });
     return Scaffold(
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          children: [
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: Espacio.s4),
-              child: CabeceraDeSeccion(titulo: ''),
-            ),
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(
-                  Espacio.s4,
-                  0,
-                  Espacio.s4,
-                  Espacio.s4,
+      key: const Key('pantalla-de-ingreso'),
+      // Sin `SafeArea` arriba: la banda verde se extiende detrás de la barra de estado.
+      // UX-M-14: con texto > 1,3× el pie entra al desplazamiento.
+      body: CuerpoConPie(
+        cuerpo: [
+          const BandaDeIngreso(
+            saludo: TextosIdentidad.sesionSaludo,
+            titular: TextosIdentidad.sesionTitular,
+          ),
+          Padding(
+            padding: const EdgeInsets.all(Espacio.s4),
+            child: AparicionEscalonada(
+              children: [
+                const SizedBox(height: Espacio.s2),
+                ...avisosDeSesion(
+                  cuentaRecienCreada: widget.cuentaRecienCreada,
+                  motivoDeSalida: _motivoDeSalida,
+                  error: estado.error,
+                  trazaId: estado.trazaId,
                 ),
-                children: [
-                  AparicionEscalonada(
-                    children: [
-                      const Marca(tamano: 52),
-                      const SizedBox(height: Espacio.s4),
-                      Text(
-                        TextosIdentidad.sesionSaludo,
-                        style: Tipo.cuerpo.copyWith(color: t.text2),
-                      ),
-                      Semantics(
-                        header: true,
-                        child: Text(
-                          TextosIdentidad.sesionTitular,
-                          style: Tipo.titulo1.copyWith(color: t.text),
-                        ),
-                      ),
-                      const SizedBox(height: Espacio.s5),
-                      if (widget.cuentaRecienCreada &&
-                          estado.error == null) ...[
-                        const Alerta(
-                          tono: Tono.ok,
-                          titulo: TextosIdentidad.altaListaTitulo,
-                          detalle: TextosIdentidad.altaListaDetalle,
-                        ),
-                        const SizedBox(height: Espacio.s4),
-                      ],
-                      if (estado.error != null) ...[
-                        Alerta(tono: Tono.error, titulo: estado.error!),
-                        const SizedBox(height: Espacio.s4),
-                      ],
-                      Campo(
-                        etiqueta: TextosIdentidad.telefono,
-                        icono: Icons.phone_iphone,
-                        ayuda: TextosIdentidad.sesionCelularAyuda,
-                        controlador: _telefono,
-                        tipoDeTeclado: TextInputType.phone,
-                        onChanged: (_) => setState(() {}),
-                      ),
-                      const SizedBox(height: Espacio.s4),
-                      CampoContrasena(
-                        etiqueta: TextosIdentidad.contrasena,
-                        controlador: _contrasena,
-                        onChanged: (_) => setState(() {}),
-                      ),
-                      const SizedBox(height: Espacio.s2),
-                      const SesionOlvide(),
-                      const SizedBox(height: Espacio.s6),
-                      // La custodia va acá, no en un pie de página: este es el momento
-                      // exacto en que alguien duda antes de entregar su contraseña, y
-                      // lo que responde esa duda es dónde está su plata.
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Icon(Icons.lock_outline, size: 16, color: t.text3),
-                          const SizedBox(width: Espacio.s2),
-                          Expanded(
-                            child: Text(
-                              TextosIdentidad.sesionCustodia,
-                              style: Tipo.ayuda.copyWith(color: t.text3),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
+                SacudidaDeCredenciales(
+                  key: _sacudida,
+                  child: CamposDeSesion(
+                    identificador: _identificador,
+                    contrasena: _contrasena,
+                    onChanged: () => setState(() {}),
                   ),
-                ],
-              ),
+                ),
+                const SizedBox(height: Espacio.s2),
+                const SesionOlvide(),
+                const SizedBox(height: Espacio.s6),
+                notaDeCustodia(context),
+              ],
             ),
-            BarraDeAccion(
-              hijo: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Boton(
-                    texto: TextosIdentidad.ingresar,
-                    icono: Icons.login,
-                    variante: BotonVariante.primario,
-                    expandido: true,
-                    cargando: estado.enviando,
-                    onPressed: _valido ? _ingresar : null,
+          ),
+        ],
+        pie: BarraDeAccion(
+          hijo: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Boton(
+                texto: TextosIdentidad.ingresar,
+                icono: IconosDeMarca.ingresar,
+                variante: BotonVariante.primario,
+                expandido: true,
+                cargando: estado.enviando,
+                onPressed: _valido ? _ingresar : null,
+              ),
+              // Un botón apagado dice por qué (`pasanaku-diseno` §4).
+              if (!_valido)
+                Padding(
+                  padding: const EdgeInsets.only(top: Espacio.s2),
+                  child: Text(
+                    TextosIdentidad.ingresarFaltaDato,
+                    textAlign: TextAlign.center,
+                    style: Tipo.ayuda.copyWith(color: Tokens.of(context).text2),
                   ),
-                  const SesionSinCuenta(),
-                ],
-              ),
-            ),
-          ],
+                ),
+              const SesionSinCuenta(),
+              const SesionContinuarAlta(),
+            ],
+          ),
         ),
       ),
     );

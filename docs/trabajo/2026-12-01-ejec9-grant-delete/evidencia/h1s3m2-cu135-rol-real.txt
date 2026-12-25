@@ -1,0 +1,17 @@
+## ANTES — sql/00_base/03_permisos.sql de dev (da44e755), sin GRANT DELETE
+$ ./gradlew :servicios:identidad:integrationTest --tests '*CU135QuitarPermisoRolRealTest'   -> EXIT=1
+2 tests completed, 2 failed
+BUILD FAILED in 44s
+suite bo.aportaya.identidad.CU135QuitarPermisoRolRealTest: tests=2 skipped=0 failures=2 errors=0
+  FAILED  El rol real sigue sin poder borrar un rol ni una asignación: el permiso es solo sobre el enlace
+          org.opentest4j.AssertionFailedError: / expected: true / but was: false
+  FAILED  Dado un rol personalizado con dos permisos de riesgo bajo · Cuando un operador con step-up lo edita dejándole uno, con el rol real del servicio · Entonces el permiso quitado ya no está en rol_permiso, el que queda sigue, y queda identidad.rol_editado
+          ERROR: permission denied for table rol_permiso
+
+## DESPUÉS — sql/ de esta rama (4 GRANT DELETE en 03_permisos.sql)
+$ ./gradlew :servicios:identidad:integrationTest --tests '*CU135QuitarPermisoRolRealTest'   -> EXIT=0
+BUILD SUCCESSFUL in 21s
+suite bo.aportaya.identidad.CU135QuitarPermisoRolRealTest: tests=2 skipped=0 failures=0 errors=0
+  PASSED  El rol real sigue sin poder borrar un rol ni una asignación: el permiso es solo sobre el enlace
+  PASSED  Dado un rol personalizado con dos permisos de riesgo bajo · Cuando un operador con step-up lo edita dejándole uno, con el rol real del servicio · Entonces el permiso quitado ya no está en rol_permiso, el que queda sigue, y queda identidad.rol_editado
+

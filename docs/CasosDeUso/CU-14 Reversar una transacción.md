@@ -32,12 +32,19 @@ normas: [Ley 393 (conservación e integridad), ASFI riesgo operativo]
 
 1. Se crea [[reverso_transaccion]] con `tipo` (`ANULACION`, `CONTRACARGO`,
    `ERROR_OPERATIVO`, `ORDEN_AUTORIDAD`), `motivo` y `monto_reversado`.
-2. Un supervisor autoriza (`autorizada_por` ≠ quien lo solicitó, `R-SEG-04`).
+2. Otra persona autoriza, en otra petición y con su propio token (`autorizada_por` ≠
+   `solicitada_por`, `R-SEG-04`, `R-BIL-27`, P-13). La solicitud se registra primero en
+   [[solicitud_reverso]] (`POST /billetera/reversos`) y no mueve saldo; la autorización
+   (`POST /billetera/reversos/{solicitudId}/autorizacion`) la ejecuta una sola vez.
 3. **En una sola transacción**:
    - se crea una nueva [[transaccion_billetera]] `tipo='REVERSO'` con los
      [[movimiento_billetera]] espejados (débito donde hubo crédito y viceversa);
    - la original **no se modifica**: solo se enlaza por `transaccion_original_id`;
-   - se genera el [[asiento_contable]] de reversa con `asiento_reversa_id`;
+   - se genera el [[asiento_contable]] de reversa con `asiento_reversa_id` (CU-24 `reversar`: inverso exacto,
+     `REVERSADO`), **si la original tenía asiento**, y la transacción `REVERSO` nace apuntándolo
+     (`asiento_contable_id`); una original sin asiento no lo tiene y su reverso tampoco (B-47). Un asiento se
+     reversa una sola vez (`R-AUD-15`): si otro camino ya lo reversó, se adopta ese contra-asiento (R7-15). Una
+     transacción y su asiento van 1:1 (`R-BIL-33`);
    - si el reverso afecta un devengo, se dispara
      [[CU-33 Devolver comisión y emitir nota de crédito]];
    - se emite `evento_dominio` `TRANSACCION_REVERSADA`.
@@ -50,8 +57,12 @@ normas: [Ley 393 (conservación e integridad), ASFI riesgo operativo]
 | # | Situación | Resultado |
 | :-: | --- | --- |
 | 3a | El saldo ya se gastó y quedaría negativo | El reverso genera una obligación de restitución en lugar de saldo negativo: **nunca se permite descubierto** (`R-BIL-02`) |
-| 2a | No hay segundo aprobador | La reversa no se ejecuta |
+| 2a | No hay segundo aprobador | La reversa no se ejecuta: la solicitud queda `SOLICITADA` |
+| 2b | Quien pidió intenta autorizar su propia solicitud | `AP-CU14-02`; nada se mueve (`R-BIL-27`) |
+| 2c | Se autoriza dos veces la misma solicitud | `AP-CU14-05`; el reverso existe una sola vez |
+| 2d | El asiento ya tiene un contra-asiento que no es su inverso exacto | `AP-CU14-06`; nada se escribe |
 | 1a | Se intenta reversar dos veces | Rechazo por unicidad (`R-BIL-15`) |
+| — | Se reversa un débito de inversión, un rescate o el pago de una compra del mercado | Es el mismo espejo: cada pata vuelve en sentido contrario (la custodia de inversión o el vendedor devuelven lo recibido), la original queda íntegra y, si la contraparte ya gastó, se genera la obligación de restitución. Probado en `CU13InversionTest`, `CU13MercadoTest` y `CU12RescateTest` (casos `compensa`) |
 | — | Contracargo del proveedor | Además del reverso, se abre disputa y se evalúa cargo al usuario según contrato |
 
 ## Postcondiciones
@@ -67,7 +78,11 @@ export const EntradaCU14 = z.object({
   transaccionOriginalId: z.string().uuid(),
   tipo:   z.enum(['ANULACION','CONTRACARGO','ERROR_OPERATIVO','ORDEN_AUTORIDAD']),
   motivo: z.string().min(20).max(300),
-  autorizadaPor: z.string().uuid(),
+}).strict()   // sin autorizador: lo da el token de la segunda petición (P-13)
+
+export const SalidaSolicitudCU14 = z.object({
+  solicitudId: z.string().uuid(),
+  estado: z.enum(['SOLICITADA','EJECUTADA']),
 }).strict()
 
 export const SalidaCU14 = z.object({
@@ -80,14 +95,25 @@ export const ErroresCU14 = {
   TRANSACCION_NO_REVERSABLE: 'AP-CU14-01',
   FALTA_AUTORIZACION: 'AP-CU14-02',
   SALDO_INSUFICIENTE_PARA_REVERSO: 'AP-CU14-03',
+  FILTRO_DE_LISTADO_INVALIDO: 'AP-CU14-04',
+  SOLICITUD_NO_PENDIENTE: 'AP-CU14-05',
+  CONTRA_ASIENTO_NO_INVERSO: 'AP-CU14-06',
 } as const
 ```
 
 | Error | Cuándo se devuelve |
 | --- | --- |
 | `TRANSACCION_NO_REVERSABLE` | No está aplicada o ya fue reversada (R-BIL-15) |
-| `FALTA_AUTORIZACION` | Quien autoriza no puede ser quien solicita (R-SEG-04) |
+| `FALTA_AUTORIZACION` | Quien autoriza no puede ser quien solicita (R-SEG-04, R-BIL-27) |
 | `SALDO_INSUFICIENTE_PARA_REVERSO` | Se generó obligación de restitución en su lugar |
+| `FILTRO_DE_LISTADO_INVALIDO` | El listado recibió un estado desconocido, o `antesDe` sin `antesDeId` (o al revés) |
+| `SOLICITUD_NO_PENDIENTE` | La solicitud no existe o ya fue resuelta: autorizarla de nuevo no ejecuta otra vez |
+| `CONTRA_ASIENTO_NO_INVERSO` | El asiento ya tiene un contra-asiento (escrito por otro camino) que no es su inverso exacto: no se adopta, nada se escribe y la solicitud sigue pendiente hasta que se corrija el mayor (R7-18) |
+
+**Listado de reversos (backoffice carril A · H8).** `GET /contabilidad/reversos` (`listarReversos`,
+`AUDITORIA_LEER`) filtra por `estados` (sin filtro: todos) y pagina por `(solicitadaEn, id)` del más
+reciente al más antiguo. El monto viaja como cadena **sin moneda** (la tabla no la modela; ambigüedad
+A-7 del carril).
 
 ## Descomposición atómica
 
@@ -113,7 +139,7 @@ export const ErroresCU14 = {
 
 ## Restricciones aplicables
 
-`R-AUD-01` · `R-AUD-03` · `R-AUD-06` · `R-BIL-02` · `R-BIL-15` · `R-SEG-04`
+`R-AUD-01` · `R-AUD-03` · `R-AUD-06` · `R-AUD-15` · `R-BIL-33` · `R-BIL-02` · `R-BIL-15` · `R-BIL-27` · `R-SEG-04`
 
 ## Evidencia que deja
 
@@ -136,8 +162,96 @@ Dado un reverso que dejaría el saldo negativo
 Cuando se ejecuta
 Entonces se genera una obligación de restitución
 Y el saldo_disponible no baja de cero
+
+# Reverso de una recarga con cargo
+Dada una recarga acreditada con un cargo cotizado
+Cuando se reversa
+Entonces existe un contra-asiento nuevo que cuadra, el original queda intacto y la orden queda REVERSADA
+Y se avisa el cargo una sola vez citando su cotización
+
+Dada una recarga acreditada sin costo
+Cuando se reversa
+Entonces no hay cargo que avisar
+Y la recarga igual queda REVERSADA
+
+Dada una recarga con cargo cuyo saldo acreditado ya se gastó
+Cuando se reversa
+Entonces el reverso se convierte en obligación de restitución
+Y el cargo no se avisa y la orden sigue ACREDITADA
+
+Dada una solicitud de reverso creada por la persona A
+Cuando la persona B, con su propio token, la autoriza
+Entonces el reverso se ejecuta
+Y la base guarda a A como solicitante y a B como autorizador
+
+Dada una solicitud de reverso creada por la persona A
+Cuando A intenta autorizarla
+Entonces se rechaza con AP-CU14-02
+Y no se mueve saldo
+
+# Listado de reversos (backoffice carril A)
+Dados reversos en estado SOLICITADO y EJECUTADO
+Cuando Auditoría lista los reversos filtrando por EJECUTADO
+Entonces solo recibe los ejecutados, con el monto y quien lo autorizó
+
+# Moneda del monto (EJEC-7, regla 91.1.2): la de la transacción original del mayor, nunca un BOB supuesto
+Dado un reverso de una transaccion en USD
+Cuando Auditoría lista los reversos
+Entonces el monto viaja con moneda USD, la de la transacción original del mayor
+
+# Contra-asiento en el mayor (B-47, reglas 91.1.3 y 91.1.5)
+Dado un aporte con su asiento en el mayor
+Cuando otra persona autoriza su reverso
+Entonces el espejo en billetera y el contra-asiento en el mayor se escriben juntos y los dos libros cuadran
+
+Dado un reverso ya ejecutado
+Cuando se autoriza otra vez o se pide de nuevo
+Entonces se rechaza y el mayor sigue con un solo contra-asiento
+
+Dadas dos personas que autorizan el mismo reverso a la vez
+Cuando las dos autorizaciones llegan juntas
+Entonces una lo ejecuta, la otra se rechaza y queda un solo contra-asiento
+
+Dada una transferencia entre billeteras sin asiento en el mayor
+Cuando se reversa
+Entonces el espejo se escribe y no se inventa ningún asiento
+
+# Tres fuentes (R5-17): billetera y mayor aquí; la obligación es de aportes y se le publica el hecho (98.1, 98.3)
+Dado un aporte reversado
+Cuando se publica el reverso
+Entonces billetera y mayor cuadran y el evento lleva a aportes la obligación, el importe y el contra-asiento
+
+# Bordes del contra-asiento (REV-7, R7-15 y R7-17)
+Dado un asiento que ya fue reversado por otro camino
+Cuando se autoriza el reverso de su transacción
+Entonces se adopta ese contra-asiento, el reverso queda ejecutado y el mayor sigue con uno solo
+
+Dado un asiento con un contra-asiento escrito por fuera que no es su inverso
+Cuando se autoriza el reverso
+Entonces se rechaza con AP-CU14-06 y no se escribe nada
+
+# R7-27 (EJEC-7c, 2026-12-02): las formas de «casi inverso» que tampoco se adoptan
+Dado un asiento con un contra-asiento escrito por fuera que cuadra pero difiere del inverso en la moneda, en una cuenta o en una línea de más
+Cuando se autoriza el reverso
+Entonces se rechaza con AP-CU14-06, no se escribe nada y la solicitud sigue pendiente
+
+Dado un asiento de dos líneas
+Cuando por fuera se escribe un contra-asiento con una línea de menos
+Entonces la base lo rechaza por descuadrado y el reverso autorizado escribe su propio inverso exacto
+
+Dado un aporte en dólares con su asiento
+Cuando se reversa
+Entonces el contra-asiento y el evento van en USD
+
+Dado un aporte cuyo grupo ya gastó el dinero
+Cuando se reversa
+Entonces se genera la restitución y ni la billetera ni el mayor se mueven
+
+Dado un reverso ya ejecutado
+Cuando se reversa el reverso
+Entonces el mayor y la billetera vuelven al efecto de la operación original
 ```
 
 ## Ver también
 
-[[CU-19 Reembolsar un pago y atender una disputa]] · [[CU-33 Devolver comisión y emitir nota de crédito]] · [[CU-54 Registrar un evento de riesgo operativo]] · [[Restricciones]]
+[[CU-13 Retener y liberar saldo]] (reversa lo que ejecuta una retención con destino) · [[CU-19 Reembolsar un pago y atender una disputa]] · [[CU-33 Devolver comisión y emitir nota de crédito]] · [[CU-54 Registrar un evento de riesgo operativo]] · [[Restricciones]]

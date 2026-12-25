@@ -62,8 +62,8 @@ class CU03Test extends BaseDeCumplimiento {
         ContextoSesion ctx = contexto();
         declarar(EntradaDeclaracion.noPep(ctx.usuarioId()), ctx);
 
-        // La coincidencia la confirma auditoria y llega por evento: cumplimiento no
-        // lee auditoria.coincidencia_lista (invariante 11).
+        // La confirmacion de la coincidencia llega por evento, no por consulta a
+        // cumplimiento.coincidencia_lista (esquema propio desde H4.S5.M6).
         Optional<UUID> caso = transaccion.execute(
                 e -> pepCU.alConfirmarseCoincidencia(ctx.usuarioId(), UUID.randomUUID(), "Juan Perez", ctx));
 

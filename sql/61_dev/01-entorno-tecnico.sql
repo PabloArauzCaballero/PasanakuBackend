@@ -1,5 +1,5 @@
 -- Entorno técnico local: tipo de cambio, cuentas de sistema y cuenta de custodia.
--- GENERADO desde seeders/dev/01-entorno-tecnico.json — no editar a mano.
+-- GENERADO desde infra/seeders/dev/01-entorno-tecnico.json — no editar a mano.
 
 -- Serie diaria de 60 días hacia atrás y 30 hacia adelante. Sin tipo de cambio del día de la operación, fn_fx_a_usd() falla y R-UIF-04 rechaza la transacción: una operación no se puede registrar si no se puede expresar en dólares para evaluar el umbral. Los datos de prueba tienen fechas históricas, así que necesitan la serie completa, no solo el día de hoy.
 INSERT INTO tipo_cambio (moneda_origen, moneda_destino, fecha, tipo_cambio, fuente, cargado_en)
@@ -12,9 +12,7 @@ DO $siembra$
 BEGIN
   IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
     INSERT INTO cuenta_billetera (numero_cuenta, tipo, moneda, estado, nivel_debida_diligencia, fecha_apertura, cuenta_contable_id, permite_saldo_negativo) VALUES
-      ('SYS-INGRESOS', 'PLATAFORMA_INGRESOS', 'BOB', 'ACTIVA', 'REFORZADA', now(), (SELECT id FROM cuenta_contable WHERE codigo = '4.1.01'), TRUE),
       ('SYS-IMPUESTOS', 'PLATAFORMA_IMPUESTOS_POR_PAGAR', 'BOB', 'ACTIVA', 'REFORZADA', now(), (SELECT id FROM cuenta_contable WHERE codigo = '2.2.01'), TRUE),
-      ('SYS-CUSTODIA', 'PUENTE_CUSTODIA', 'BOB', 'ACTIVA', 'REFORZADA', now(), (SELECT id FROM cuenta_contable WHERE codigo = '1.1.01'), TRUE),
       ('SYS-SUSPENSO', 'SUSPENSO_NO_IDENTIFICADO', 'BOB', 'ACTIVA', 'REFORZADA', now(), (SELECT id FROM cuenta_contable WHERE codigo = '2.1.04'), TRUE)
     ON CONFLICT (numero_cuenta) DO NOTHING;
   END IF;

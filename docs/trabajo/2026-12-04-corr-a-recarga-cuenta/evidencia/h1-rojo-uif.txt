@@ -1,0 +1,35 @@
+# H1.S1.M3 · causa raiz reproducida contra PostgreSQL 16 real (base desechable armada como TEST: aplicar.sql + 60_semillas/sembrar.sql)
+# Datos: los sinteticos del repo (seeders/dev 01-06). Sin PII.
+
+$ psql -d repro_uif -f evidencia/h1-repro-uif.sql      # SIN tipo de cambio (como TEST)
+ filas_tipo_cambio_antes 
+-------------------------
+                       0
+(1 row)
+
+ movimientos_de_billetera_en_la_transaccion 
+--------------------------------------------
+                                         12
+(1 row)
+
+psql:docs/trabajo/2026-12-04-corr-a-recarga-cuenta/evidencia/h1-repro-uif.sql:22: ERROR:  R-UIF-04: no hay tipo de cambio BOB -> USD al 2026-10-20
+CONTEXT:  PL/pgSQL function fn_fx_a_usd(numeric,character,date) line 12 at RAISE
+SQL statement "SELECT monto_usd, tipo_cambio                      FROM fn_fx_a_usd(v_tx.monto_total, v_tx.moneda, v_tx.ocurrida_en::date)"
+PL/pgSQL function fn_uif_registrar_operacion(uuid) line 13 at SQL statement
+SQL statement "SELECT fn_uif_registrar_operacion(NEW.transaccion_id)"
+PL/pgSQL function fn_uif_disparar_registro() line 3 at PERFORM
+exit=3 (COMMIT rechazado)
+
+$ psql -d repro_uif -f evidencia/h1-control-uif.sql    # CONTROL: mismo guion, con el tipo de cambio de dev
+ filas_tipo_cambio_antes 
+-------------------------
+                       0
+(1 row)
+
+ movimientos_de_billetera_en_la_transaccion 
+--------------------------------------------
+                                         12
+(1 row)
+
+COMMIT
+exit=0

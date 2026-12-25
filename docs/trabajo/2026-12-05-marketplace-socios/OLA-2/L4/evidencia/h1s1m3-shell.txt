@@ -1,0 +1,12 @@
+$ yarn workspace @aportaya/portal-socios test --include='src/app/layout/*.spec.ts' --reporters=verbose
+ ✓  portal-socios  src/app/layout/shell.spec.ts > Shell del portal · menú lateral fijo y negocio activo > cargando → esqueleto con nombre accesible 134ms
+ ✓  portal-socios  src/app/layout/shell.spec.ts > Shell del portal · menú lateral fijo y negocio activo > ADMIN con retiros habilitados ve todas las secciones, cada una con ícono, y no hay «Inicio» 87ms
+ ✓  portal-socios  src/app/layout/shell.spec.ts > Shell del portal · menú lateral fijo y negocio activo > ADMIN con retirosHabilitados = false no ve «Retirar» 52ms
+ ✓  portal-socios  src/app/layout/shell.spec.ts > Shell del portal · menú lateral fijo y negocio activo > VENTAS no ve Usuarios ni Retirar (y no se pide la billetera para decidirlo) 47ms
+ ✓  portal-socios  src/app/layout/shell.spec.ts > Shell del portal · menú lateral fijo y negocio activo > ATENCIÓN no ve Billetera, Productos, Importar ni Ventas 33ms
+ ✓  portal-socios  src/app/layout/shell.spec.ts > Shell del portal · menú lateral fijo y negocio activo > con dos negocios pide elegir antes de mostrar nada, y el selector tiene etiqueta 35ms
+ ✓  portal-socios  src/app/layout/shell.spec.ts > Shell del portal · menú lateral fijo y negocio activo > sin negocios, el vacío orienta (qué hacer) 25ms
+ ✓  portal-socios  src/app/layout/shell.spec.ts > Shell del portal · menú lateral fijo y negocio activo > con error, mensaje accionable y reintento 40ms
+ Test Files  1 passed (1)
+      Tests  8 passed (8)
+EXIT=0

@@ -1,0 +1,6 @@
+$ yarn install --immutable
+➤ YN0000: └ Completed in 0s 778ms
+➤ YN0000: ┌ Link step
+➤ YN0000: └ Completed in 0s 264ms
+➤ YN0000: · Done with warnings in 1s 302ms
+exit=0

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="es-BO">
+<html lang="es-BO" data-producto="backoffice">
   <head>
     <meta charset="utf-8" />
     <title>AportaYa · Backoffice</title>
@@ -8,6 +8,8 @@
     <!-- Detrás de login y con datos personales: nunca indexable. NGINX repite X-Robots-Tag. -->
     <meta name="robots" content="noindex, nofollow, noarchive" />
     <link rel="icon" type="image/x-icon" href="favicon.ico" />
+    <!-- Gateway transversal hacia la API pública unificada -->
+    <meta name="aportaya-gateway" content="/api/v1" />
   </head>
   <body>
     <app-root></app-root>

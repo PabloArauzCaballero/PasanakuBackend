@@ -136,9 +136,7 @@ class CU34Test extends BaseDeTarifas {
                         "ENTREGA_FONDO",
                         UUID.randomUUID(),
                         bob("10000.00"),
-                        Optional.of(grupo),
-                        Optional.empty(),
-                        Optional.empty()),
+                        Optional.of(grupo)),
                 b.ctx()));
 
         // Manda el snapshot, no el tarifario nuevo: perder el precio pactado a mitad
@@ -245,5 +243,44 @@ class CU34Test extends BaseDeTarifas {
                 .hasMessageContaining("acta de aprobacion");
         assertThat(contar("SELECT count(*)::int FROM catalogo.tarifario WHERE codigo = ?", b.codigo()))
                 .isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName(
+            "reintento: dec7 M4 · la misma Idempotency-Key publica una sola version: el reintento devuelve la misma y no emite otro evento")
+    void publicarConLaMismaClave() {
+        Base b = base();
+        UUID clave = UUID.randomUUID();
+        var entrada = publicacion(b, "REDUCCION", 0);
+
+        SalidaPublicacion primera = transaccion.execute(t -> tarifarioCU.publicar(entrada, clave, b.ctx()));
+        SalidaPublicacion segunda = transaccion.execute(t -> tarifarioCU.publicar(entrada, clave, b.ctx()));
+
+        assertThat(segunda.tarifarioNuevoId()).isEqualTo(primera.tarifarioNuevoId());
+        assertThat(segunda.cambioId()).isEqualTo(primera.cambioId());
+        assertThat(segunda.version()).isEqualTo(primera.version());
+        assertThat(contar("SELECT count(*)::int FROM catalogo.tarifario WHERE codigo = ?", b.codigo()))
+                .isEqualTo(2);
+        assertThat(contar(
+                        "SELECT count(*)::int FROM tarifas.cambio_tarifario WHERE tarifario_nuevo_id = ?",
+                        primera.tarifarioNuevoId()))
+                .isEqualTo(1);
+        assertThat(contar(
+                        "SELECT count(*)::int FROM catalogo.tarifario WHERE clave_idempotencia = ?", clave.toString()))
+                .isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza (R-TAR-21): dec7 M4 · otra clave (o ninguna) no es un reintento: la base rechaza la segunda version del mismo base")
+    void otraClaveNoEsReintento() {
+        Base b = base();
+        var entrada = publicacion(b, "REDUCCION", 0);
+        transaccion.execute(t -> tarifarioCU.publicar(entrada, UUID.randomUUID(), b.ctx()));
+
+        assertThatThrownBy(() -> transaccion.execute(t -> tarifarioCU.publicar(entrada, UUID.randomUUID(), b.ctx())))
+                .isInstanceOf(RuntimeException.class);
+        assertThat(contar("SELECT count(*)::int FROM catalogo.tarifario WHERE codigo = ?", b.codigo()))
+                .isEqualTo(2);
     }
 }

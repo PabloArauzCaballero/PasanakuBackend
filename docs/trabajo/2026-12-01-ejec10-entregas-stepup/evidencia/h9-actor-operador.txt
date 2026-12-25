@@ -1,0 +1,9 @@
+## H9 ROJO (2d8b04b9: sin chequeo del actor en el servicio)
+tests="2" skipped="0" failures="2" errors="0"
+  FAIL java.lang.AssertionError:  Expecting actual throwable to be an instance of:   bo.aportaya.plataforma.dominio.ErrorDeNegocio but was:   org.jooq.exception.DataAccessException: SQL [insert into "entregas"."evidencia_step_up_entrega | rls · INVALIDO · un PARTICIPANTE con evidencia ADMIN v2 valida no autoriza: AP-CU22-22 y nada se gasta
+  FAIL java.lang.AssertionError:  Expecting actual throwable to be an instance of:   bo.aportaya.plataforma.dominio.ErrorDeNegocio but was:   org.jooq.exception.DataAccessException: SQL [insert into "entregas"."evidencia_step_up_entrega | rls · INVALIDO · un PARTICIPANTE con evidencia ADMIN v2 valida no emite: AP-CU28-14 y ninguna orden
+## H9 VERDE · integrationTest entregas 135/135 (CU22ActorOperadorTest 2/2) · webTest:
+  PASS | H9 · una sesion que no es de operador (aunque traiga el permiso) recibe 403 AP-CU28-14, no un 500
+  PASS | H9 · una sesion PARTICIPANTE con ENTREGA_AUTORIZAR recibe 403 AP-CU22-22 del servicio, no un 500
+{'tests': 91, 'fallos': 0}
+## Pruebas heredadas corregidas (TEST_BUG): 32 autorizaban o emitian con una sesion PARTICIPANTE (el beneficiario o un usuario cualquiera); ahora firma un operador (BaseDeEntregas.deOperador) y Tesoreria es otra persona que Riesgos (R1).

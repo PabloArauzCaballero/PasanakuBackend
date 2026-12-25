@@ -15,7 +15,8 @@
         "limitesNuevos": [
           {
             "concepto": "concepto",
-            "monto": "\\d\\O\\dd",
+            "monto": "15000.00",
+            "moneda": "BOB",
             "ventana": "ventana"
           }
         ]
@@ -41,7 +42,8 @@
         "limitesNuevos": [
           {
             "concepto": "concepto",
-            "monto": "\\d\\O\\dd",
+            "monto": "15000.00",
+            "moneda": "BOB",
             "ventana": "ventana"
           }
         ]
@@ -58,7 +60,8 @@
         "limitesNuevos": [
           {
             "concepto": "concepto",
-            "monto": "\\d\\O\\dd",
+            "monto": "15000.00",
+            "moneda": "BOB",
             "ventana": "ventana"
           }
         ]
@@ -76,10 +79,10 @@
     "rechazo": {
       "estado": 422,
       "cuerpo": {
-        "codigo": "AP-CU4-44",
-        "mensaje": "mensaje",
+        "codigo": "AP-CU02-01",
+        "mensaje": "Documentacion insuficiente",
         "detalle": {},
-        "trazaId": "trazaId"
+        "trazaId": "traza-elevarDiligencia-rechazo"
       }
     }
   }

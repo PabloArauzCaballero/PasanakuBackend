@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../atomos/hundido_al_tocar.dart';
 import '../tokens/tokens.dart';
 
 /// La cabecera de una pantalla de nivel superior: un saludo chico y el título grande,
@@ -26,7 +27,7 @@ class CabeceraDeInicio extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(top: Espacio.s2, bottom: Espacio.s1),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Expanded(
             child: MergeSemantics(
@@ -38,9 +39,19 @@ class CabeceraDeInicio extends StatelessWidget {
                     if (saludo != null)
                       Text(
                         saludo!,
-                        style: Tipo.cuerpoChico.copyWith(color: t.text2),
+                        style: Tipo.cuerpoChico.copyWith(
+                          color: t.text3,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
-                    Text(titulo, style: Tipo.titulo1.copyWith(color: t.text)),
+                    Text(
+                      titulo,
+                      style: Tipo.titulo1.copyWith(
+                        color: t.text,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -0.5,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -121,42 +132,53 @@ class BotonDeCabecera extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Tokens.of(context);
-    return Semantics(
-      button: true,
-      label: etiqueta,
-      child: Material(
-        color: t.surface,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(Radios.md),
-          side: BorderSide(color: t.border, width: Borde.fino),
-        ),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(Radios.md),
-          child: SizedBox.square(
-            dimension: Tactil.minimo,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                Icon(icono, size: 20, color: t.text),
-                if (conAviso)
-                  Positioned(
-                    top: Espacio.s2 + 1,
-                    right: Espacio.s2 + 1,
-                    child: Container(
-                      width: Espacio.s2,
-                      height: Espacio.s2,
-                      decoration: BoxDecoration(
-                        color: t.accent,
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: t.surface,
-                          width: Borde.desfase,
+    return HundidoAlTocar(
+      child: Semantics(
+        button: true,
+        label: etiqueta,
+        // Círculo, de la misma familia que las acciones del saldo (ADR-053): antes eran
+        // baldosas cuadradas pegadas.
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            boxShadow: Elevacion.fila(t),
+          ),
+          child: Material(
+            color: t.surface,
+            shape: CircleBorder(
+              side: Theme.of(context).brightness == Brightness.dark
+                  ? BorderSide(color: t.border, width: Borde.fino)
+                  : BorderSide.none,
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: onTap,
+              child: SizedBox.square(
+                dimension: Tactil.minimo,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Icon(icono, size: Espacio.s5, color: t.text),
+                    if (conAviso)
+                      Positioned(
+                        top: Espacio.s2 + 1,
+                        right: Espacio.s2 + 1,
+                        child: Container(
+                          width: Espacio.s2,
+                          height: Espacio.s2,
+                          decoration: BoxDecoration(
+                            color: t.accent,
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: t.surface,
+                              width: Borde.desfase,
+                            ),
+                          ),
                         ),
                       ),
-                    ),
-                  ),
-              ],
+                  ],
+                ),
+              ),
             ),
           ),
         ),

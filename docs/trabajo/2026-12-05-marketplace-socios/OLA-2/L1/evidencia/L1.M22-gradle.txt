@@ -1,0 +1,21 @@
+$ export BD_URL_ADMIN=jdbc:postgresql://127.0.0.1:5432/pasanaku TESTCONTAINERS_RYUK_DISABLED=true
+$ ./gradlew :servicios:publicidad:spotlessApply :servicios:publicidad:test :servicios:publicidad:webTest :servicios:publicidad:integrationTest :servicios:publicidad:testBarrido --no-daemon
+> Task :servicios:publicidad:test
+> Task :servicios:publicidad:webTest
+> Task :servicios:publicidad:integrationTest
+> Task :servicios:publicidad:testBarrido
+BUILD SUCCESSFUL in 1m 25s
+GRADLE_EXIT=0
+  test: clases=12 pruebas=55 fallas=0 errores=0 omitidas=0
+  webTest: clases=17 pruebas=86 fallas=0 errores=0 omitidas=0
+  integrationTest: clases=29 pruebas=140 fallas=0 errores=0 omitidas=0
+  testBarrido: clases=1 pruebas=2 fallas=0 errores=0 omitidas=0
+
+Historial de esta corrida de gates (fallos reales corregidos antes, clase PRODUCT_BUG):
+  1) ArquitecturaTest.elDominioEsPuro: el puerto RespuestaDeResena (dominio) recibia org.jooq.DSLContext -> movido a socios/aplicacion.
+  2) BarridoTest tamano-archivo: CU144CargarCatalogo 377 y PlanillaDeCatalogo 390 lineas -> separados LibroXlsx y VistaPreviaDeCatalogo; ImportacionesRepositorio llevado a 296.
+
+$ python3 scripts/verificar_criterios.py --servicio publicidad
+casos de uso implementados y verificados: 13
+pendientes de implementar (3): CU-140 (publicidad), CU-141 (publicidad), CU-142 (publicidad)
+Sin divergencias entre la boveda y el codigo.

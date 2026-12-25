@@ -1,0 +1,44 @@
+$ export BD_URL_ADMIN=jdbc:postgresql://127.0.0.1:5432/pasanaku TESTCONTAINERS_RYUK_DISABLED=true
+$ ./gradlew :servicios:conversaciones:spotlessApply :servicios:conversaciones:webTest --tests '*TiempoReal*' :servicios:conversaciones:integrationTest --tests '*CU153*' --no-daemon
+> Task :servicios:conversaciones:testClasses
+> Task :servicios:conversaciones:webTest
+> Task :servicios:conversaciones:integrationTest
+BUILD SUCCESSFUL in 48s
+EXIT=0
+
+# Resultados JUnit
+testsuite name="bo.aportaya.conversaciones.web.EsqueletoDeTiempoRealWebTest" tests="3" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.conversaciones.web.TiempoRealWebTest" tests="10" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.conversaciones.tiempo_real.CU153BoletoTest" tests="8" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.conversaciones.tiempo_real.CU153ReanudacionTest" tests="8" skipped="0" failures="0" errors="0"
+
+# Casos
+testcase name="marcarLectura"
+testcase name="emitirBoletoDeTiempoReal"
+testcase name="marcarLectura"
+testcase name="401: sin sesion no se emite boleto"
+testcase name="409 AP-CU153-02: la version ya no esta en el feed"
+testcase name="429: una app que reconecta en bucle choca con el tope de boletos por minuto"
+testcase name="Escenario: reanudar por version — 200 con los eventos en orden y ultimaVersion"
+testcase name="Escenario: emitir un boleto — 201 con boleto, vencimiento, ruta por Kong y subprotocolo"
+testcase name="403: sin el permiso de participante no se emite boleto"
+testcase name="401: un token sin sesion_id no canjea boleto (no habria sesion que revocar)"
+testcase name="400: limite fuera de 1..500 o desdeVersion negativo no llega al caso de uso"
+testcase name="404: conversacion ajena o inexistente, la misma respuesta (BOLA)"
+testcase name="403: sin permiso de participante no se leen eventos"
+testcase name="Escenario: un boleto de una sesion revocada no autentica"
+testcase name="Escenario: el boleto es de 256 bits y la base guarda solo su SHA-256"
+testcase name="Escenario: un boleto vencido no autentica"
+testcase name="Limite: un boleto inexistente o sin forma no llega a la base y no autentica"
+testcase name="Escenario: un boleto vale una sola vez — el segundo autenticar con el mismo boleto se rechaza (4401)"
+testcase name="Limite: mas boletos por minuto que el tope → 429 (la app en bucle no llena la tabla)"
+testcase name="Invalido: la base no deja re-armar un boleto consumido (R-CHT-07)"
+testcase name="Escenario: dos conexiones con el mismo boleto a la vez — solo una autentica (precondicion en el UPDATE)"
+testcase name="Escenario: corte a mitad de una rafaga de 100 — la reanudacion entrega 100, 0 perdidos, 0 duplicados, en orden"
+testcase name="Escenario: version fuera del feed (faltan mas que el tope) → AP-CU153-02"
+testcase name="Invalido: miembro pasado a VENTAS ya no lee el feed; el acceso caido falla cerrado"
+testcase name="Escenario: el mensaje del evento depende de quien mira — idCliente solo para el autor"
+testcase name="Escenario: el primer evento que falta es mas viejo que la ventana de 30 dias → AP-CU153-02"
+testcase name="Invalido: conversacion ajena o inexistente → 404 igual (BOLA)"
+testcase name="Limite: version igual a la ultima → pagina vacia con ultimaVersion (nada que reanudar)"
+testcase name="Limite: carpetaId viaja solo hacia el lado del socio"

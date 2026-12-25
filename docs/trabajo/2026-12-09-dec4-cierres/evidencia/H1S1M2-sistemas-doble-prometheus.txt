@@ -1,0 +1,22 @@
+auditoria readiness UP con PROMETHEUS_URL=http://127.0.0.1:9099 (DOBLE)
+
+## CORRECTO
+[correcto] modo=CORRECTO limite=25 -> 200 (0.3s) {"fuenteDisponible": true, "endpoints": [["grupos", "GET", "/grupos/{id}", 120, 9, 0, "84.50"], ["identidad", "POST", "/sesiones", 75, 0, 3, null], ["aportes", "POST", "/aportes/obligaciones/{obligacionId}/pago-con-saldo", 40, 0, 0, "84.50"]]}
+
+## LÍMITE
+[límite: lista vacía (nadie llamó) ≠ fuente caída] modo=VACIO limite=25 -> 200 (0.0s) {"fuenteDisponible": true, "endpoints": []}
+[límite: NaN descartado y serie en 0 filtrada] modo=NAN_Y_CERO limite=25 -> 200 (0.0s) {"fuenteDisponible": true, "endpoints": [["identidad", "GET", "/yo", 7, 0, 0, null]]}
+[límite: empate de solicitudes, desempate servicio/método/ruta] modo=EMPATE limite=25 -> 200 (0.0s) {"fuenteDisponible": true, "endpoints": [["aportes", "GET", "/aportes", 50, 0, 0, "84.50"], ["aportes", "GET", "/aportes/a", 50, 0, 0, null], ["grupos", "GET", "/grupos", 50, 0, 0, "84.50"]]}
+[límite: tope limite=1] modo=CORRECTO limite=1 -> 200 (0.0s) {"fuenteDisponible": true, "endpoints": [["grupos", "GET", "/grupos/{id}", 120, 9, 0, "84.50"]]}
+
+## INVÁLIDO (la fuente falla: tiene que decir «sin fuente», nunca lista vacía como si no hubiera tráfico)
+[inválido] modo=ERROR_500 limite=25 -> 200 (0.0s) {"fuenteDisponible": false, "endpoints": []}
+[inválido] modo=NO_JSON limite=25 -> 200 (0.0s) {"fuenteDisponible": false, "endpoints": []}
+[inválido] modo=STATUS_ERROR limite=25 -> 200 (0.0s) {"fuenteDisponible": false, "endpoints": []}
+[inválido] modo=LENTO limite=25 -> 200 (3.0s) {"fuenteDisponible": false, "endpoints": []}
+
+## AUTORIZACIÓN NEGATIVA
+[participante sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER] modo=CORRECTO limite=25 -> 403 (0.0s) {"codigo": "AP-SEG-01", "mensaje": "No tenes acceso a este recurso."}
+[sin token] -> 401 
+
+auditoria relanzada SIN el doble (PROMETHEUS_URL por defecto) y doble apagado

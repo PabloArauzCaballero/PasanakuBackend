@@ -1,0 +1,22 @@
+$ gh pr checks 588   (merge d3e236d3e; gh pr view → MERGEABLE)
+Release iOS (macOS)	fail
+App — goldens (Linux)	pass
+App — navegación en simulador iOS (macOS)	pass
+Base efimera, semillas y permisos	pass
+Bóveda, seguridad, carriles y despliegue coherentes	pass
+Contratos y clientes generados	pass
+Dependencias vulnerables (OSV-Scanner) / osv-scan	pass
+Dependencias, secretos e imagen	pass
+Detectar impacto del cambio	pass
+Esquema, semillas y prueba de humo sobre PostgreSQL real	pass
+Formato, reglas propias y compilacion	pass
+Frontend — Flutter y Angular (ADR-044)	pass
+osv-scanner	pass
+Punta a punta financiero — nucleo-financiero y outbox	skipping
+La boveda y el esquema no divergen	pass
+Los cinco corredores	pass
+Trivy	pass
+bootJar y docker build, multietapa y sin root	pass
+Punta a punta — solo en main	skipping
+
+Único rojo: «Release iOS (macOS)» = BR-22, preexistente en dev (no cuenta, por indicación de la orquestadora).

@@ -1,0 +1,96 @@
+Integración 26 @ df6e9a058 · front como ci.yml (Flutter 3.44.8, yarn 4.18.0 vía corepack)
+=== $ yarn install --immutable
+➤ YN0000: └ Completed
+➤ YN0000: ┌ Fetch step
+➤ YN0000: └ Completed in 0s 873ms
+➤ YN0000: ┌ Link step
+➤ YN0000: └ Completed in 0s 268ms
+➤ YN0000: · Done with warnings in 1s 428ms
+exit=0
+
+=== $ ./gradlew --no-daemon generateOpenApiClients --no-parallel --no-build-cache
+> Task :servicios:transparencia:generarClientes UP-TO-DATE
+> Task :generateOpenApiClients
+
+BUILD SUCCESSFUL in 16s
+39 actionable tasks: 6 executed, 33 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.1/userguide/configuration_cache_enabling.html
+exit=0
+
+=== $ yarn workspace @aportaya/tokens build
+generado/tokens.css · 464 lineas
+generado/tokens.dart · 549 lineas
+vectores/monto.json · 5006 casos
+exit=0
+
+=== $ yarn workspace @aportaya/simulado build
+contratos convertidos desde /home/user/wt-integ: aportes (19 rutas) · auditoria (22 rutas) · cumplimiento (23 rutas) · entregas (18 rutas) · erp (20 rutas) · garantia (20 rutas) · grupos (37 rutas) · identidad (68 rutas) · inversiones (20 rutas) · notificaciones (10 rutas) · nucleo-financiero (28 rutas) · organizador (23 rutas) · publicidad (14 rutas) · tarifas (16 rutas) · transparencia (22 rutas)
+ejemplos: 4 creados · 0 borrados (operacion quitada del contrato) · 1 reescritos por retiro (410) · 389 conservados (editados a mano, no se pisan) · 0 rechazos alineados al catalogo de errores
+simulado: 1945 ejemplos inyectados · 360 rutas en generado/prism/todos.yaml
+exit=0
+
+=== $ yarn workspace @aportaya/diseno-flutter build
+  vector_math 2.2.0 (2.4.4 available)
+  vm_service 15.3.0 (15.4.0 available)
+  web 1.1.1 (1.1.2 available)
+Got dependencies!
+17 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+exit=0
+
+=== $ yarn workspace @aportaya/movil build
+W These options have been removed and were ignored: --delete-conflicting-outputs
+  0s json_serializable on 120 inputs; lib/aportaya_cliente_cumplimiento.dart
+  0s json_serializable on 120 inputs: 120 skipped
+  0s source_gen:combining_builder on 120 inputs; lib/aportaya_cliente_cumplimiento.dart
+  0s source_gen:combining_builder on 120 inputs: 120 skipped
+  Built with build_runner/aot in 0s; wrote 0 outputs.
+exit=0
+
+=== $ yarn lint
+@aportaya/movil:lint: TODO OK
+
+ Tasks:    10 successful, 10 total
+Cached:    10 cached, 10 total
+  Time:    119ms >>> FULL TURBO
+
+exit=0
+
+=== $ yarn typecheck
+@aportaya/web:typecheck: cache hit, replaying logs fa9d6e574450ab92
+
+ Tasks:    14 successful, 14 total
+Cached:    14 cached, 14 total
+  Time:    127ms >>> FULL TURBO
+
+exit=0
+
+=== $ yarn test:front
+@aportaya/movil:test:front: 03:12 +941: /home/user/wt-integ/apps/movil/test/navegacion/vigilante_de_aprobacion_test.dart: correcto: cuando aprueban la identidad, activa la cuenta sola y lo avisa
+@aportaya/movil:test:front: 03:12 +942: /home/user/wt-integ/apps/movil/test/navegacion/vigilante_de_aprobacion_test.dart: correcto: cuando aprueban la identidad, activa la cuenta sola y lo avisa
+@aportaya/movil:test:front: 03:12 +943: /home/user/wt-integ/apps/movil/test/navegacion/vigilante_de_aprobacion_test.dart: correcto: cuando aprueban la identidad, activa la cuenta sola y lo avisa
+@aportaya/movil:test:front: 03:12 +944: /home/user/wt-integ/apps/movil/test/navegacion/vigilante_de_aprobacion_test.dart: correcto: cuando aprueban la identidad, activa la cuenta sola y lo avisa
+@aportaya/movil:test:front: 03:12 +945: /home/user/wt-integ/apps/movil/test/navegacion/vigilante_de_aprobacion_test.dart: límite: mientras sigue en revisión, consulta en cada vuelta y no renueva
+@aportaya/movil:test:front: 03:12 +946: /home/user/wt-integ/apps/movil/test/navegacion/vigilante_de_aprobacion_test.dart: inválido: sin red no rompe nada y no renueva
+@aportaya/movil:test:front: API rechazo GET <ruta-omitida> HTTP 500 codigo=AP-X traza=t
+@aportaya/movil:test:front: 03:12 +947: /home/user/wt-integ/apps/movil/test/navegacion/vigilante_de_aprobacion_test.dart: inválido: un error de programación no se traga, se informa (PARCHE-001)
+@aportaya/movil:test:front: 03:12 +948: /home/user/wt-integ/apps/movil/test/navegacion/vigilante_de_aprobacion_test.dart: con la cuenta ya habilitada no consulta nada
+@aportaya/movil:test:front: 03:12 +949: /home/user/wt-integ/apps/movil/test/navegacion/exige_identidad_test.dart: correcto: lo que compromete a la persona pide identidad antes /pasanaku/grupos/g1/retiro
+@aportaya/movil:test:front: 03:12 +950: /home/user/wt-integ/apps/movil/test/navegacion/exige_identidad_test.dart: correcto: lo que compromete a la persona pide identidad antes /pasanaku/grupos/g1/cupos/c1/traspaso
+@aportaya/movil:test:front: 03:12 +951: /home/user/wt-integ/apps/movil/test/navegacion/exige_identidad_test.dart: correcto: lo que compromete a la persona pide identidad antes /billetera/retirar
+@aportaya/movil:test:front: 03:12 +952: /home/user/wt-integ/apps/movil/test/navegacion/exige_identidad_test.dart: correcto: lo que compromete a la persona pide identidad antes /pasanaku/obligaciones/o1/aportar
+@aportaya/movil:test:front: 03:12 +953: /home/user/wt-integ/apps/movil/test/navegacion/exige_identidad_test.dart: límite con query sigue exigiendo
+@aportaya/movil:test:front: 03:12 +954: /home/user/wt-integ/apps/movil/test/navegacion/exige_identidad_test.dart: límite ver el grupo no exige
+@aportaya/movil:test:front: 03:12 +955: /home/user/wt-integ/apps/movil/test/navegacion/exige_identidad_test.dart: inválido: rutas parecidas no se confunden /pasanaku/grupos/g1/retiro/extra
+@aportaya/movil:test:front: 03:12 +956: /home/user/wt-integ/apps/movil/test/navegacion/exige_identidad_test.dart: inválido: rutas parecidas no se confunden /pasanaku/grupos//retiro
+@aportaya/movil:test:front: 03:12 +957: /home/user/wt-integ/apps/movil/test/navegacion/exige_identidad_test.dart: inválido: rutas parecidas no se confunden /pasanaku/turnos/permutas
+@aportaya/movil:test:front: 03:12 +958: /home/user/wt-integ/apps/movil/test/navegacion/exige_identidad_test.dart: inválido: rutas parecidas no se confunden /pasanaku/turnos/permuta
+@aportaya/movil:test:front: 03:12 +959: All tests passed!
+
+ Tasks:    14 successful, 14 total
+Cached:    14 cached, 14 total
+  Time:    82ms >>> FULL TURBO
+
+exit=0
+
+FRONT: VERDE

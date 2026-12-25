@@ -1,0 +1,20 @@
+$ export BD_URL_ADMIN=jdbc:postgresql://127.0.0.1:5432/pasanaku TESTCONTAINERS_RYUK_DISABLED=true
+$ ./gradlew :servicios:cumplimiento:spotlessApply :servicios:cumplimiento:test --tests '*CotejoDeCribados*' --no-daemon -q
+EXIT=0
+
+$ resumen de build/test-results/test/TEST-*CotejoDeCribados*.xml
+<testsuite name="bo.aportaya.cumplimiento.cribados.CotejoDeCribadosTest" tests="14" skipped="0" failures="0" errors="0"
+testcase name="aceptado: una contraparte que no esta en las listas → SIN_COINCIDENCIA con 0"
+testcase name="limite: el umbral es inclusivo (similitud igual al umbral coincide) y 1,0 exige igualdad"
+testcase name="limite: el mismo NIT con otro nombre coincide; NIT en blanco no cuenta"
+testcase name="invalido: lista no disponible → ListasNoDisponibles (falla cerrado)"
+testcase name="limite: cuenta todas las coincidencias, no solo la primera"
+testcase name="acentos, enie, mayusculas y puntos: «Ñandú S.R.L.» es «nandu srl»"
+testcase name="solo puntuacion: el nombre queda vacio y no coincide con nada"
+testcase name="limite: el mismo nombre con otra grafia (acentos, mayusculas, puntos) → COINCIDENCIA_POTENCIAL"
+testcase name="el valor nunca se filtra por toString (regla 90.2.1)"
+testcase name="invalido: un umbral fuera de (0, 1] es un error de configuracion"
+testcase name="el resto de la puntuacion se vuelve un solo espacio y se recortan los bordes"
+testcase name="similitud: identico 1, una letra en nueve ~0,89, ambos vacios 1"
+testcase name="limite: una letra de diferencia supera el umbral 0,9 → coincidencia difusa"
+testcase name="limite: el doble sin registros configurados nunca coincide y deja su version"

@@ -1,0 +1,30 @@
+$ ./gradlew :servicios:conversaciones:integrationTest :servicios:conversaciones:testBarrido --no-daemon
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.7.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :buildSrc:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :buildSrc:compileJava NO-SOURCE
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :plataforma:comun-web:processTestFixturesResources NO-SOURCE
+> Task :plataforma:comun-dominio:processResources NO-SOURCE
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+
+> Task :servicios:conversaciones:integrationTest
+
+2026-12-05 05:47:43.440 [SpringApplicationShutdownHook] INFO  o.s.b.w.e.tomcat.GracefulShutdown [app=conversaciones traza=sin-traza cu= usr=] - Commencing graceful shutdown. Waiting for active requests to complete
+2026-12-05 05:47:43.447 [tomcat-shutdown] INFO  o.s.b.w.e.tomcat.GracefulShutdown [app=conversaciones traza=sin-traza cu= usr=] - Graceful shutdown complete
+2026-12-05 05:47:43.502 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource [app=conversaciones traza=sin-traza cu= usr=] - HikariPool-1 - Shutdown initiated...
+2026-12-05 05:47:43.526 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource [app=conversaciones traza=sin-traza cu= usr=] - HikariPool-1 - Shutdown completed.
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+
+> Task :servicios:conversaciones:testBarrido
+
+BUILD SUCCESSFUL in 41s
+37 actionable tasks: 2 executed, 35 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.1/userguide/configuration_cache_enabling.html
+EXIT=0
+bo.aportaya.conversaciones.ArranqueTest tests 2 f 0 e 0 s 0
+    sondas: liveness y readiness responden 200 UP sin sesion, las que declara el descriptor
+    arranque: el contexto levanta y todas las rutas de negocio caen bajo /conversaciones
+bo.aportaya.conversaciones.BarridoTest tests 2 f 0 e 0 s 0
+    sin-umbral-literal: ninguna cifra regulatoria dentro del codigo
+    tamano-archivo: ningun archivo llega a 300 lineas

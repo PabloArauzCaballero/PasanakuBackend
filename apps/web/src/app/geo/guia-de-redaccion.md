@@ -2,7 +2,7 @@
 
 Esta guía es para quien escribe o edita `apps/web/contenido/**/*.md`. No es código:
 es el criterio editorial que hace que un motor generativo pueda extraer y citar
-correctamente lo que ya está publicado. Fuente: `planes/14 Fases F9 a F11 · Sitio
+correctamente lo que ya está publicado. Fuente: `docs/planes/14 Fases F9 a F11 · Sitio
 público, SEO y GEO.md` §F11.4-F11.5.
 
 ## Las nueve técnicas
@@ -45,7 +45,7 @@ en la primera oración:
 10. ¿Cómo sé que el sorteo de turnos no está arreglado?
 
 **Estado al cierre de este carril:** seis de las diez tienen un encabezado que es
-exactamente la pregunta (ver el hueco declarado en `planes/informes/carril-W2.md`
+exactamente la pregunta (ver el hueco declarado en `docs/planes/informes/carril-W2.md`
 §Huecos — `contenido/**` es de F9 y este carril no lo edita).
 
 ## Cómo se agrega una página nueva a `llms.txt`

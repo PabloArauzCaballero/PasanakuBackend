@@ -1,0 +1,14 @@
+POST enlace-del-grupo -> 201 ['codigo', 'enlaceId', 'expiraEn']
+cuenta 3: POST enlace-del-grupo/solicitudes -> 201 PENDIENTE None
+cuenta 4: POST enlace-del-grupo/solicitudes -> 201 PENDIENTE None
+cuenta 5: POST enlace-del-grupo/solicitudes -> 201 PENDIENTE None
+GET solicitudes -> 200 list
+  decision ACEPTAR -> 200 APROBADA None
+  decision ACEPTAR -> 200 APROBADA None
+  decision ACEPTAR -> 200 APROBADA None
+cuenta 2: firma -> 200 None
+cuenta 4: firma -> 200 None
+cuenta 5: firma -> 200 None
+detalle (org): estado CONFORMADO puedoIniciar False ocupados 4 / 4
+POST inicio intento 1 -> 422 {'codigo': 'AP-CU69-17', 'mensaje': 'Este grupo ya inicio y no recibe a nadie mas.', 'detalle': {}, 'trazaId': 'db604814-d7a4-d52e-7db2-e4d43e5a6721'}
+POST inicio intento 2 -> 422 {'codigo': 'AP-CU69-17', 'mensaje': 'Este grupo ya inicio y no recibe a nadie mas.', 'detalle': {}, 'trazaId': 'be761e2f-d13e-48de-9882-ac423c05e727'}

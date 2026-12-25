@@ -1,0 +1,55 @@
+No authorization data found. Please use the `postman login` command.
+Refer:https://learning.postman.com/docs/postman-cli/postman-cli-options/#postman-login
+
+Running your collection...
+postman
+
+AportaYa · recorrido completo
+
+Root 01 · identidad · autenticar
+
+  POST http://127.0.0.1:8080/api/v1/sesiones [200 OK, 1.46 KB, 182 ms]
+  Pass  la sesion devuelve un token de acceso
+  Pass  el token es RS256 firmado por identidad, no un opaco cualquiera
+
+Root 02 · nucleo-financiero · consultarCuentaPropia
+
+  GET http://127.0.0.1:8080/api/v1/billetera/cuentas/propia?moneda=BOB [200 OK, 488 B, 252 ms]
+  Pass  la cuenta propia en BOB existe y esta activa
+
+Root 03 · nucleo-financiero · solicitarRecarga
+
+  POST http://127.0.0.1:8080/api/v1/billetera/recargas [201 Created, 703 B, 758 ms]
+  Pass  la recarga queda pendiente y con vencimiento
+
+Root 04 · nucleo-financiero · pagarRecargaDePrueba
+
+  POST http://127.0.0.1:8080/api/v1/recargas-de-prueba/1c93633f-459c-4d52-bed0-5a7b4c5ccfe1/pago [200 OK, 566 B, 205 ms]
+  Pass  pagar el QR de prueba acredita: mueve el saldo y devuelve la transaccion
+
+Root 05 · nucleo-financiero · pagarRecargaDePrueba · REPETIDA
+
+  POST http://127.0.0.1:8080/api/v1/recargas-de-prueba/1c93633f-459c-4d52-bed0-5a7b4c5ccfe1/pago [200 OK, 566 B, 59 ms]
+  Pass  el reintento no acredita dos veces
+
+-------------------------------------------------------------------------
+|                         |             executed |               failed |
+--------------------------+----------------------+-----------------------
+|              iterations |                    1 |                    0 |
+--------------------------+----------------------+-----------------------
+|                requests |                    5 |                    0 |
+--------------------------+----------------------+-----------------------
+|            test-scripts |                    5 |                    0 |
+--------------------------+----------------------+-----------------------
+|      prerequest-scripts |                    5 |                    0 |
+--------------------------+----------------------+-----------------------
+|              assertions |                    6 |                    0 |
+-------------------------------------------------------------------------
+| total run duration: 1602 ms                                           |
+-------------------------------------------------------------------------
+| total data received: 1.75 KB (approx)                                 |
+-------------------------------------------------------------------------
+| average response time: 291 ms [min: 59 ms, max: 758 ms, s.d.: 241 ms] |
+-------------------------------------------------------------------------
+Postman credentials are required for publishing run details to Postman cloud.
+Please specify it by using the `postman login` command

@@ -86,8 +86,8 @@ no tiene está **equivocado**: gana el `.puml`, y reportás el error del flujo.
   ([[ADR-035 Canales por defecto]]).
 - **No poner una URL pública en una columna de archivo.** Va la **clave de objeto**
   (`local://…`), y el binario lo sirve el servicio dueño ([[ADR-034 Almacenamiento de archivos]]).
-- **No mezclar semillas.** Un dato de personas jamás va a `seeders/minimos/`; un catálogo
-  que producción necesita jamás va a `seeders/dev/`. El generador rechaza las dos cosas.
+- **No mezclar semillas.** Un dato de personas jamás va a `infra/seeders/minimos/`; un catálogo
+  que producción necesita jamás va a `infra/seeders/dev/`. El generador rechaza las dos cosas.
 - **No escribir código de iOS antes que el de Android.** El orden es Android, ficha de
   paridad, pase de iOS ([[ADR-036 Android primero]]). Y `Platform.OS` no entra en una vista.
 - **No editar `despliegue/k8s/generado/`.** Son derivados de `descriptor.yml` e
@@ -119,7 +119,7 @@ que lo saltee, y tampoco hace falta que la recuerdes — la base la rechaza.
 ## 4 · Cuando falta algo (hueco)
 
 Los huecos **ya declarados** viven en la sección "Notas de modelo" de cada flujo y en
-`planes/20`. Si encontrás uno **nuevo**: parás, lo escribís como hueco (qué falta, en qué
+`docs/planes/20`. Si encontrás uno **nuevo**: parás, lo escribís como hueco (qué falta, en qué
 `.puml`/CU, y por qué), y **no lo completás con una suposición**. Un hueco declarado es correcto;
 una suposición silenciosa es un defecto.
 
@@ -162,8 +162,8 @@ implementación:
 | Archivos | Adaptador **local** en disco, clave `local://…` | S3 / MinIO |
 | Pagos y facturación | Simulador de dev | Pasarelas y servicio de impuestos reales |
 | Móvil | **Android**, después pase de iOS | — |
-| Datos de arranque | `seeders/minimos/` (producción) + `seeders/dev/` (con guarda) | — |
-| Cuentas de desarrollo | Las dos de `seeders/dev/15-usuarios-dev.json` | — |
+| Datos de arranque | `infra/seeders/minimos/` (producción) + `infra/seeders/dev/` (con guarda) | — |
+| Cuentas de desarrollo | Las dos de `infra/seeders/dev/15-usuarios-dev.json` | — |
 | Disponibilidad | Nivel **N1/N2/N3** en `descriptor.yml`; **nunca 1 réplica** | Escalado por encima del tope del nivel |
 
 ## Ver también
@@ -171,5 +171,5 @@ implementación:
 [[Flujo funcional · recorrido del usuario]] · [[Flujo de pantallas · app del participante]] ·
 [[Flujo funcional · usuario administrador]] · [[Flujo de pantallas · backoffice administrador]] ·
 [[Seguridad]] · [[ADR-038 Acceso administrativo · segundo factor y recuperación asistida]] ·
-`planes/20 · Saneamiento del plan` · `errores-api` · `dinero-decimal` ·
+`docs/planes/20 · Saneamiento del plan` · `errores-api` · `dinero-decimal` ·
 `seguridad-aplicacion` · `definicion-de-terminado`

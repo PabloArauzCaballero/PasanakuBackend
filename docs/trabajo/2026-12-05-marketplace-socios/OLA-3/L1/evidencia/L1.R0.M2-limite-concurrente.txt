@@ -1,0 +1,23 @@
+R0 H-2 · el límite de envío por persona no se evade con concurrencia (PostgreSQL 16 real, Testcontainers)
+
+# ANTES (código de 40cbca4b1 + merge; solo la prueba nueva)
+$ TESTCONTAINERS_RYUK_DISABLED=true ./gradlew :servicios:conversaciones:integrationTest --tests '*CU152LimiteConcurrenteTest' --no-daemon -q
+EXIT=1
+('bo.aportaya.conversaciones.chat.CU152LimiteConcurrenteTest', tests=2, skipped=0, failures=2, errors=0)
+  FAIL 25 subidas concurrentes de la misma persona: exactamente 10 aceptadas y 15 con 429 AP-CU152-05 | expected: 10L but was: 25L
+  FAIL 31 mensajes concurrentes de la misma persona en 31 conversaciones: 30 guardados y 1 con 429 | expected: 30L but was: 31L
+
+# ARREGLO
+- LimiteDeEnvio.exigirMensaje/exigirAdjunto toman pg_advisory_xact_lock(hashtextextended('chat-mensajes:'|'chat-adjuntos:'||persona, 0))
+  antes de contar (patrón de identidad/EmitirTokenDeInvitacion.java:83). Orden de candados: conversación → persona.
+- CU152Adjuntos.subir: el segundo conteo y el INSERT de la fila PENDIENTE van en la MISMA transacción, bajo el candado;
+  si ese conteo rechaza, el objeto ya subido se da de baja en el almacén (compensación) y no hay fila.
+
+# DESPUES
+$ TESTCONTAINERS_RYUK_DISABLED=true ./gradlew :servicios:conversaciones:integrationTest --tests '*CU152*' --no-daemon -q
+EXIT=0
+integrationTest ('bo.aportaya.conversaciones.chat.CU152AdjuntoGrandePorHttpTest', '2', '0', '0', '0')
+integrationTest ('bo.aportaya.conversaciones.chat.CU152AdjuntosTest', '5', '0', '0', '0')
+integrationTest ('bo.aportaya.conversaciones.chat.CU152EnviarMensajeTest', '7', '0', '0', '0')
+integrationTest ('bo.aportaya.conversaciones.chat.CU152LimiteConcurrenteTest', '2', '0', '0', '0')
+integrationTest ('bo.aportaya.conversaciones.chat.CU152LimiteDeEnvioTest', '2', '0', '0', '0')

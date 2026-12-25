@@ -1,0 +1,16 @@
+# H2.M3/M4 — CU-134 revelar y decidir con el rol real svc_identidad
+
+## ANTES (dev + solo la prueba nueva)
+$ ./gradlew :servicios:identidad:integrationTest --tests "*CU134StepUpConRolRealTest"
+EXIT=1
+clases=1 tests=3 failures=3 errors=0 skipped=0
+9 x  ERROR: new row violates row-level security policy for table "evidencia_step_up_consumida"
+
+## DESPUÉS (consumo dentro de datos.conContexto) — dentro de la suite completa como superusuario
+$ ./gradlew :servicios:identidad:spotlessApply :servicios:identidad:integrationTest --continue
+EXIT=0
+clases=61 tests=316 failures=0 errors=0 skipped=0
+(lista de casos tomada del XML del barrido 3, donde tampoco fallan)
+  PASS "rls: con el rol real, decidir una medida gasta la evidencia del responsable y la medida queda firme"
+  PASS "rls: con el rol real, revelar el telefono gasta la evidencia y deja la lectura en el rastro (sin 42501)"
+  PASS "rls: con el rol real, la misma evidencia no revela un segundo dato (AP-CU134-03)"

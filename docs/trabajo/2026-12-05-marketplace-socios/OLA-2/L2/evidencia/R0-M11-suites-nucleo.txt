@@ -1,0 +1,8 @@
+> Task :spotlessInternalRegisterDependencies UP-TO-DATE
+> Task :servicios:nucleo-financiero:spotlessJava
+> Task :servicios:nucleo-financiero:spotlessJavaCheck
+> Task :servicios:nucleo-financiero:spotlessKotlinGradle UP-TO-DATE
+> Task :servicios:nucleo-financiero:spotlessKotlinGradleCheck UP-TO-DATE
+> Task :servicios:nucleo-financiero:spotlessCheck
+BUILD SUCCESSFUL in 4m 45s
+EXIT 0

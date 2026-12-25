@@ -3,7 +3,7 @@ import type { MotivoVacio } from './estado-de-pantalla'
 
 /**
  * H1.S2.M3 — Test de exhaustividad del contrato real (no del enum heredado de 10 variantes,
- * que no existe en este repo: ver entregables/contrato-view-state.md).
+ * que no existe en este repo: ver docs/entregables/contrato-view-state.md).
  *
  * `MotivoVacio` es la única unión cerrada real que el contrato expone hoy
  * (`estado-de-pantalla.ts`). Este test falla en TYPECHECK — no en runtime — si se agrega una
@@ -46,7 +46,7 @@ describe('contrato de MotivoVacio — exhaustividad', () => {
   it('caso negativo documentado: si se quita una variante de esta lista, el conteo deja de cerrar contra las 3 reales', () => {
     // Este test documenta el contrato, no lo relaja: 3 es el número real hoy
     // (sinDatos, porFiltro, porPermiso — estado-de-pantalla.ts). Si el tipo real
-    // cambia, este número se actualiza junto con entregables/contrato-view-state.md,
+    // cambia, este número se actualiza junto con docs/entregables/contrato-view-state.md,
     // nunca al revés.
     expect(TODAS_LAS_VARIANTES.length).toBe(3)
   })

@@ -18,15 +18,28 @@ void main() {
     'doble toque en la recarga: una sola petición, la misma clave de idempotencia',
     (tester) async {
       final (:dio, :adaptador) = dioSimulado();
+      adaptador.onPost(
+        '/billetera/cotizaciones',
+        (s) => s.reply(
+          200,
+          ejemplo('nucleo-financiero', 'cotizarOperacion', 'ok')['cuerpo'],
+        ),
+      );
 
       var llamadas = 0;
       final claves = <String?>[];
+      final clavesDeCotizar = <String?>[];
       dio.interceptors.add(
         InterceptorsWrapper(
           onRequest: (options, handler) {
             if (options.method == 'POST' && options.path == ruta) {
               llamadas++;
               claves.add(options.headers['Idempotency-Key'] as String?);
+            }
+            if (options.path == '/billetera/cotizaciones') {
+              clavesDeCotizar.add(
+                options.headers['Idempotency-Key'] as String?,
+              );
             }
             handler.next(options);
           },
@@ -48,9 +61,13 @@ void main() {
       await tester.pump();
 
       // Un importe válido: sin él el botón queda deshabilitado.
-      await tester.enterText(find.byType(TextField).first, '1.240,00');
+      await teclearMonto(tester, '1.240,00');
       await tester.pump();
 
+      await tester.tap(
+        find.widgetWithText(FilledButton, 'Ver cuánto se acredita'),
+      );
+      await asentar(tester);
       final boton = find.widgetWithText(FilledButton, 'Recargar');
       await tester.tap(boton);
       await tester
@@ -67,12 +84,131 @@ void main() {
       );
       expect(claves, hasLength(1));
       expect(claves.single, isNotNull);
+      // H5.S1.M5: cotizar y solicitar son el mismo intento, con la misma clave.
+      expect(clavesDeCotizar, hasLength(1));
+      expect(clavesDeCotizar.single, claves.single);
+      expect(find.text('Tu recarga quedó en camino.'), findsOneWidget);
       expect(
-        find.text(
-          'Tu recarga quedó en camino. Te avisamos cuando el banco la confirme.',
-        ),
+        find.text('Te avisamos cuando el banco la confirme.'),
         findsOneWidget,
       );
     },
+  );
+
+  testWidgets(
+    'con QR en la orden, la pantalla muestra el QR en vez del reloj de arena',
+    (tester) async {
+      final (:dio, :adaptador) = dioSimulado();
+      adaptador.onPost(
+        '/billetera/cotizaciones',
+        (s) => s.reply(
+          200,
+          ejemplo('nucleo-financiero', 'cotizarOperacion', 'ok')['cuerpo'],
+        ),
+      );
+      adaptador.onPost(ruta, (s) => s.reply(201, recargaConQrVigente()));
+      adaptador.onGet(
+        '/billetera/$cuenta/saldo',
+        (s) => s.reply(
+          200,
+          ejemplo('nucleo-financiero', 'consultarSaldo', 'ok')['cuerpo'],
+        ),
+      );
+
+      await tester.pumpWidget(
+        conApp(const PantallaRecargar(cuentaId: cuenta), dio: dio),
+      );
+      await tester.pump();
+      await teclearMonto(tester, '150,00');
+      await tester.pump();
+      await tester.tap(
+        find.widgetWithText(FilledButton, 'Ver cuánto se acredita'),
+      );
+      await asentar(tester);
+      await tester.tap(find.widgetWithText(FilledButton, 'Recargar'));
+      await asentar(tester);
+
+      expect(
+        find.bySemanticsLabel('Código QR para pagar tu recarga'),
+        findsOneWidget,
+      );
+      expect(find.text('QR de prueba'), findsOneWidget);
+      expect(find.text('Simular pago'), findsOneWidget);
+      expect(find.text('Tu recarga quedó en camino.'), findsNothing);
+    },
+  );
+
+  // CORR-A H1 (2026-12-04): la orden vivía en un proveedor global que no se liberaba. Al
+  // volver a «Recargar» reaparecía el QR de la recarga anterior —ya pagada o vencida— con
+  // «Simular pago» otra vez, y no había forma de empezar una recarga nueva.
+  testWidgets(
+    'volver a entrar a Recargar empieza una recarga nueva, no muestra la orden anterior',
+    (tester) async {
+      final (:dio, :adaptador) = dioSimulado();
+      adaptador.onPost(
+        '/billetera/cotizaciones',
+        (s) => s.reply(
+          200,
+          ejemplo('nucleo-financiero', 'cotizarOperacion', 'ok')['cuerpo'],
+        ),
+      );
+      adaptador.onPost(ruta, (s) => s.reply(201, recargaConQrVigente()));
+      adaptador.onGet(
+        '/billetera/$cuenta/saldo',
+        (s) => s.reply(
+          200,
+          ejemplo('nucleo-financiero', 'consultarSaldo', 'ok')['cuerpo'],
+        ),
+      );
+
+      await tester.pumpWidget(conApp(const _Billetera(), dio: dio));
+      await tester.tap(find.text('Ir a recargar'));
+      await asentar(tester);
+      await teclearMonto(tester, '150,00');
+      await tester.pump();
+      await tester.tap(
+        find.widgetWithText(FilledButton, 'Ver cuánto se acredita'),
+      );
+      await asentar(tester);
+      await tester.tap(find.widgetWithText(FilledButton, 'Recargar'));
+      await asentar(tester);
+      expect(find.text('Simular pago'), findsOneWidget);
+
+      // Sale de la pantalla y vuelve a entrar.
+      Navigator.of(tester.element(find.text('Simular pago'))).pop();
+      await asentar(tester);
+      await tester.tap(find.text('Ir a recargar'));
+      await asentar(tester);
+
+      expect(
+        find.text('Simular pago'),
+        findsNothing,
+        reason: 'la orden anterior no puede reaparecer al volver',
+      );
+      expect(
+        find.widgetWithText(FilledButton, 'Ver cuánto se acredita'),
+        findsOneWidget,
+      );
+      expect(find.text('Monto a recargar'), findsOneWidget);
+    },
+  );
+}
+
+/// La billetera mínima desde la que se abre «Recargar», como hace la ruta real.
+class _Billetera extends StatelessWidget {
+  const _Billetera();
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: Center(
+      child: TextButton(
+        onPressed: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => const PantallaRecargar(cuentaId: cuenta),
+          ),
+        ),
+        child: const Text('Ir a recargar'),
+      ),
+    ),
   );
 }

@@ -1,0 +1,44 @@
+# R0 #630 · hallazgo 9: cada archivo:línea de seguridad.md impreso con sed (la línea tiene que ser el control citado)
+## aplicacion/CU141CalificarCompra.java:169
+CodigoError.de(141, 8), "No podes denunciar las resenas del socio que representas.");
+## aplicacion/CU141CalificarCompra.java:232
+void exigirClaveLibre(DSLContext dsl, String clave) {
+## aplicacion/CU141CalificarCompra.java:75-79
+Optional<Resena> previa = resenas.porClave(dsl, clave);
+if (previa.isPresent()) {
+return mismaCalificacion(previa.get(), compraId, ctx);
+}
+exigirClaveLibre(dsl, clave);
+## aplicacion/CU141CalificarCompra.java:80-82
+var compra = compras.ver(dsl, compraId)
+.filter(c -> c.compradaPor().equals(ctx.usuarioId()))
+.orElseThrow(NoEncontrado::new);
+## aplicacion/CU142SugerirAlSocio.java:126
+private void exigirRepresentante(DSLContext dsl, UUID socioId, ContextoSesion ctx) {
+## aplicacion/CU142SugerirAlSocio.java:173
+public static final String COMPRADOR_VERIFICADO = "Comprador verificado";
+## aplicacion/ConsultarMisCompras.java:141
+public static RuntimeException traducir(RuntimeException e) {
+## dominio/FiltroDeTexto.java:85
+public static Resultado filtrar(String texto) {
+## infraestructura/MisComprasRepositorio.java:31
+WHERE c.comprada_por = ?::uuid
+## infraestructura/ResenaDeCompraRepositorio.java:162
+public enum Ambito {
+## infraestructura/ResenaDeCompraRepositorio.java:65
+WHERE c.id = ?::uuid AND c.comprada_por = ?::uuid
+## infraestructura/ResenaDeCompraRepositorio.java:65-66
+WHERE c.id = ?::uuid AND c.comprada_por = ?::uuid
+AND c.estado IN ('ENTREGA_CONFIRMADA', 'PAGADA')
+## infraestructura/ResenaDeCompraRepositorio.java:67
+ON CONFLICT DO NOTHING
+## infraestructura/ResenaDeCompraRepositorio.java:90
+WHERE id = ?::uuid AND respuesta_socio IS NULL
+## infraestructura/SugerenciaAlSocioRepositorio.java:52-55
+WHERE c.socio_comercial_id = ?::uuid AND c.comprada_por = ?::uuid
+AND c.estado IN ('ENTREGA_CONFIRMADA', 'PAGADA')
+ORDER BY c.creada_en DESC, c.id DESC
+LIMIT 1
+## infraestructura/SugerenciaAlSocioRepositorio.java:93-94
+UPDATE publicidad.sugerencia_socio SET estado = 'LEIDA'
+WHERE socio_comercial_id = ?::uuid AND id = ANY (?::uuid[]) AND estado = 'RECIBIDA'

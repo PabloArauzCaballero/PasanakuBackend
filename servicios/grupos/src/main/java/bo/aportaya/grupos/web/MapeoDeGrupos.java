@@ -50,12 +50,13 @@ final class MapeoDeGrupos {
      * del servicio que lleva los pagos.
      */
     static bo.aportaya.grupos.aplicacion.CU65Retirarse.EntradaRetiro entradaDeRetiro(
+            java.util.UUID participanteId,
             bo.aportaya.grupos.web.generado.modelo.EntradaRetiro cuerpo,
             bo.aportaya.grupos.dominio.puertos.HechosDeOtrosServicios.EstadoDePagos pagos,
             boolean yaCobroSuTurno) {
         var moneda = bo.aportaya.plataforma.dominio.Moneda.valueOf(pagos.moneda());
         return new bo.aportaya.grupos.aplicacion.CU65Retirarse.EntradaRetiro(
-                cuerpo.getParticipanteId(),
+                participanteId,
                 cuerpo.getMotivo(),
                 yaCobroSuTurno,
                 bo.aportaya.plataforma.dominio.Dinero.de(pagos.totalAportado(), moneda),
@@ -63,11 +64,39 @@ final class MapeoDeGrupos {
                 bo.aportaya.plataforma.dominio.Dinero.de(pagos.porAportar(), moneda));
     }
 
+    /** Lee el campo deprecado solo para rechazarlo si nombra a otro; se borra con el campo (2027-02-28). */
+    @SuppressWarnings("deprecation")
+    static boolean otroTitularEnElCuerpo(
+            bo.aportaya.grupos.web.generado.modelo.EntradaRetiro cuerpo, java.util.UUID participanteId) {
+        return cuerpo.getParticipanteId() != null && !cuerpo.getParticipanteId().equals(participanteId);
+    }
+
     /** El plazo habil, con los dias que salteo y por que los salteo. */
     static bo.aportaya.grupos.web.generado.modelo.SalidaPlazoHabil plazo(
             bo.aportaya.grupos.aplicacion.CU59CalcularPlazo.SalidaPlazo salida) {
         var respuesta = new bo.aportaya.grupos.web.generado.modelo.SalidaPlazoHabil();
         respuesta.setFechaLimite(salida.fechaLimite());
+        respuesta.setDiasSalteados(salida.diasSalteados().stream()
+                .map(d -> {
+                    var salteado = new bo.aportaya.grupos.web.generado.modelo.DiaSalteado();
+                    salteado.setFecha(d.fecha());
+                    salteado.setDescripcion(d.descripcion());
+                    return salteado;
+                })
+                .toList());
+        return respuesta;
+    }
+
+    /** Las tres fechas y los dias que no contaron, tal cual las calculo el dominio. */
+    static bo.aportaya.grupos.web.generado.modelo.SalidaVencimientoLocal vencimiento(
+            bo.aportaya.grupos.aplicacion.CU59CalcularPlazo.SalidaVencimiento salida) {
+        var respuesta = new bo.aportaya.grupos.web.generado.modelo.SalidaVencimientoLocal();
+        respuesta.setInstanteUtc(salida.instanteUtc().atOffset(java.time.ZoneOffset.UTC));
+        respuesta.setZonaHoraria(salida.zonaHoraria());
+        respuesta.setFechaEnUtc(salida.fechaEnUtc());
+        respuesta.setFechaContractual(salida.fechaContractual());
+        respuesta.setFechaDeLiquidacion(salida.fechaDeLiquidacion());
+        respuesta.setCorridaPorNoHabil(salida.corridaPorNoHabil());
         respuesta.setDiasSalteados(salida.diasSalteados().stream()
                 .map(d -> {
                     var salteado = new bo.aportaya.grupos.web.generado.modelo.DiaSalteado();

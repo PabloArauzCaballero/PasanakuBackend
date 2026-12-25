@@ -1,0 +1,186 @@
+{
+  "servicio": "publicidad",
+  "operacion": "designarRepresentanteLegal",
+  "metodo": "put",
+  "ruta": "/socios/expedientes/{socioId}/representante-legal",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "socioId": "0f49334d-1f67-47b7-802e-f4fa2eb0fb04",
+        "razonSocial": "razonSocial",
+        "nit": "nit",
+        "matriculaSeprec": "matriculaSeprec",
+        "domicilioLegal": "domicilioLegal",
+        "estadoSocio": "POSTULADO",
+        "estado": "BORRADOR",
+        "documentos": [
+          {
+            "documentoId": "f62e1ccd-f204-4c79-842a-a0b4e832d946",
+            "tipo": "NIT",
+            "tipoContenido": "application/pdf",
+            "tamanoBytes": 1,
+            "huellaSha256": "7777777777777777777777777777777777777777777777777777777777777777",
+            "estado": "VIGENTE",
+            "creadoEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "representanteLegal": {
+          "usuarioId": "b1b88ae7-9ed9-4c0f-8f61-36e8509246f6",
+          "nombre": "nombre",
+          "kycAprobado": true
+        },
+        "cribado": {
+          "cribadoId": "9894b13c-b312-4ece-8b86-3ff24ba7400a",
+          "resultado": "SIN_COINCIDENCIA"
+        },
+        "cuentaBancaria": {
+          "enmascarado": "enmascarado",
+          "estadoVerificacion": "PENDIENTE"
+        },
+        "faltantes": [
+          "DOCUMENTO_NIT"
+        ],
+        "motivoDecision": "motivoDecision",
+        "abiertoPorMi": true,
+        "resueltoEn": "2026-01-15T10:30:00Z",
+        "creadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "socioId": "0f49334d-1f67-47b7-802e-f4fa2eb0fb04",
+        "razonSocial": "razonSocial",
+        "nit": "nit",
+        "matriculaSeprec": "matriculaSeprec",
+        "domicilioLegal": "domicilioLegal",
+        "estadoSocio": "POSTULADO",
+        "estado": "BORRADOR",
+        "documentos": [],
+        "representanteLegal": {
+          "usuarioId": "b1b88ae7-9ed9-4c0f-8f61-36e8509246f6",
+          "nombre": "nombre",
+          "kycAprobado": false
+        },
+        "cribado": {
+          "cribadoId": "9894b13c-b312-4ece-8b86-3ff24ba7400a",
+          "resultado": "SIN_COINCIDENCIA"
+        },
+        "cuentaBancaria": {
+          "enmascarado": "enmascarado",
+          "estadoVerificacion": "PENDIENTE"
+        },
+        "faltantes": [],
+        "motivoDecision": "motivoDecision",
+        "abiertoPorMi": false,
+        "resueltoEn": "2026-01-15T10:30:00Z",
+        "creadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "socioId": "0f49334d-1f67-47b7-802e-f4fa2eb0fb04",
+        "razonSocial": "razonSocial",
+        "nit": "nit",
+        "matriculaSeprec": "matriculaSeprec",
+        "domicilioLegal": "domicilioLegal",
+        "estadoSocio": "POSTULADO",
+        "estado": "BORRADOR",
+        "documentos": [
+          {
+            "documentoId": "f62e1ccd-f204-4c79-842a-a0b4e832d946",
+            "tipo": "NIT",
+            "tipoContenido": "application/pdf",
+            "tamanoBytes": 1,
+            "huellaSha256": "7777777777777777777777777777777777777777777777777777777777777777",
+            "estado": "VIGENTE",
+            "creadoEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "representanteLegal": {
+          "usuarioId": "b1b88ae7-9ed9-4c0f-8f61-36e8509246f6",
+          "nombre": "nombre",
+          "kycAprobado": true
+        },
+        "cribado": {
+          "cribadoId": "9894b13c-b312-4ece-8b86-3ff24ba7400a",
+          "resultado": "SIN_COINCIDENCIA"
+        },
+        "cuentaBancaria": {
+          "enmascarado": "enmascarado",
+          "estadoVerificacion": "PENDIENTE"
+        },
+        "faltantes": [
+          "DOCUMENTO_NIT"
+        ],
+        "motivoDecision": "motivoDecision",
+        "abiertoPorMi": true,
+        "resueltoEn": "2026-01-15T10:30:00Z",
+        "creadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "socioId": "0f49334d-1f67-47b7-802e-f4fa2eb0fb04",
+        "razonSocial": "razonSocial",
+        "nit": "nit",
+        "matriculaSeprec": "matriculaSeprec",
+        "domicilioLegal": "domicilioLegal",
+        "estadoSocio": "POSTULADO",
+        "estado": "BORRADOR",
+        "documentos": [
+          {
+            "documentoId": "f62e1ccd-f204-4c79-842a-a0b4e832d946",
+            "tipo": "NIT",
+            "tipoContenido": "application/pdf",
+            "tamanoBytes": 1,
+            "huellaSha256": "7777777777777777777777777777777777777777777777777777777777777777",
+            "estado": "VIGENTE",
+            "creadoEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "representanteLegal": {
+          "usuarioId": "b1b88ae7-9ed9-4c0f-8f61-36e8509246f6",
+          "nombre": "nombre",
+          "kycAprobado": true
+        },
+        "cribado": {
+          "cribadoId": "9894b13c-b312-4ece-8b86-3ff24ba7400a",
+          "resultado": "SIN_COINCIDENCIA"
+        },
+        "cuentaBancaria": {
+          "enmascarado": "enmascarado",
+          "estadoVerificacion": "PENDIENTE"
+        },
+        "faltantes": [
+          "DOCUMENTO_NIT"
+        ],
+        "motivoDecision": "motivoDecision",
+        "abiertoPorMi": true,
+        "resueltoEn": "2026-01-15T10:30:00Z",
+        "creadoEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU143-08",
+        "mensaje": "Dependencia no disponible",
+        "detalle": {},
+        "trazaId": "traza-designarRepresentanteLegal-rechazo"
+      }
+    }
+  }
+}

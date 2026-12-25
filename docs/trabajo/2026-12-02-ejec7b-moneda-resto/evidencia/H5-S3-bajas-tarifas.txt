@@ -1,0 +1,68 @@
+# H5.S3 — bajas REV-7 en tarifas (R7-32, R7-33, R7-34) — 2026-12-03, nube
+Rojo previo: R7-33 lo reprodujo REV-7 (INFORME §R7-33: 2.º cierre -> 23505 -> 409 AP-BD-01). R7-32 rojo en esta sesion antes del trigger:
+  FAIL R7-32 · ... -> java.lang.AssertionError: Expecting actual: "" to contain: "R-TAR-20"   (la base ACEPTABA el cargo USD)
+
+== Esquema: generar_ddl.py x2 (mismo sha) y aplicar.sql x2 sobre PG16 :5433 con el esquema previo
+4e99efcd37193371c94482f74e5913f1fa6c459be987ad3b1a53aa209467d9ce  sql/40_reglas/restricciones.sql (corrida 1)
+4e99efcd37193371c94482f74e5913f1fa6c459be987ad3b1a53aa209467d9ce  sql/40_reglas/restricciones.sql (corrida 2)
+aplicar #2 exit=0 ERROR=0 ; aplicar #3 exit=0 ERROR=0 ; pg_trigger: tg_cargo_comision_moneda_del_devengo
+
+== Verde
+$ ./gradlew :servicios:tarifas:integrationTest --tests '*CU35CarreraMismaMonedaTest*'
+exit=0
+bo.aportaya.tarifas.CU35CarreraMismaMonedaTest tests 5 failures 0 errors 0 skipped 0
+  PASS R7-33 límite · Dado un mes con BOB y USD · Cuando se cierran las dos monedas a la vez · Entonces dos liquidaci 
+  PASS R7-32 · Dado un devengo en BOB · Cuando se escribe un cargo cobrado en USD sobre él · Entonces la base lo rech 
+  PASS R7-34 · el agregado del descuadre distingue BOB de USD del mismo mes; sin moneda, el del periodo 
+  PASS R7-33 inválido · Dado un mes ya cerrado sin movimientos (moneda NULL) · Cuando se cierra en BOB · Entonces se  
+  PASS R7-33 · Dado un mes en BOB · Cuando dos cierres de (mes, BOB) leen «no existe» a la vez · Entonces una fila, u 
+
+== MUTANTE-R7-33: sin onConflictDoNothing (vuelve el 23505 del segundo cierre)
+$ ./gradlew :servicios:tarifas:integrationTest --tests '*CU35CarreraMismaMonedaTest*'
+exit=1
+bo.aportaya.tarifas.CU35CarreraMismaMonedaTest tests 5 failures 1 errors 0 skipped 0
+  PASS R7-33 límite · Dado un mes con BOB y USD · Cuando se cierran las dos monedas a la vez · Entonces dos liquidaci 
+  PASS R7-32 · Dado un devengo en BOB · Cuando se escribe un cargo cobrado en USD sobre él · Entonces la base lo rech 
+  PASS R7-34 · el agregado del descuadre distingue BOB de USD del mismo mes; sin moneda, el del periodo 
+  PASS R7-33 inválido · Dado un mes ya cerrado sin movimientos (moneda NULL) · Cuando se cierra en BOB · Entonces se  
+  FAIL R7-33 · Dado un mes en BOB · Cuando dos cierres de (mes, BOB) leen «no existe» a la vez · Entonces una fila, u -> java.lang.AssertionError:  Expecting all elements of:   [SalidaLiquidacion[liquidacionId=c6cd78d9-1002-4157-802b-b18a6bdef2b0, periodo=2241-01, totalCobrado=18.00, ingresoNeto=18.00, moneda=BOB, cuadraContraMayor=true, y
+
+== MUTANTE-R7-34: el agregado ignora la moneda
+sed: -e expression #1, char 69: unknown option to `s'
+0
+$ ./gradlew :servicios:tarifas:integrationTest --tests '*CU35CarreraMismaMonedaTest*'
+exit=0
+bo.aportaya.tarifas.CU35CarreraMismaMonedaTest tests 5 failures 0 errors 0 skipped 0
+  PASS R7-33 límite · Dado un mes con BOB y USD · Cuando se cierran las dos monedas a la vez · Entonces dos liquidaci 
+  PASS R7-32 · Dado un devengo en BOB · Cuando se escribe un cargo cobrado en USD sobre él · Entonces la base lo rech 
+  PASS R7-34 · el agregado del descuadre distingue BOB de USD del mismo mes; sin moneda, el del periodo 
+  PASS R7-33 inválido · Dado un mes ya cerrado sin movimientos (moneda NULL) · Cuando se cierra en BOB · Entonces se  
+  PASS R7-33 · Dado un mes en BOB · Cuando dos cierres de (mes, BOB) leen «no existe» a la vez · Entonces una fila, u 
+
+== Verde de nuevo
+ 2 files changed, 40 insertions(+), 6 deletions(-)
+$ ./gradlew :servicios:tarifas:integrationTest --tests '*CU35CarreraMismaMonedaTest*'
+exit=0
+bo.aportaya.tarifas.CU35CarreraMismaMonedaTest tests 5 failures 0 errors 0 skipped 0
+  PASS R7-33 límite · Dado un mes con BOB y USD · Cuando se cierran las dos monedas a la vez · Entonces dos liquidaci 
+  PASS R7-32 · Dado un devengo en BOB · Cuando se escribe un cargo cobrado en USD sobre él · Entonces la base lo rech 
+  PASS R7-34 · el agregado del descuadre distingue BOB de USD del mismo mes; sin moneda, el del periodo 
+  PASS R7-33 inválido · Dado un mes ya cerrado sin movimientos (moneda NULL) · Cuando se cierra en BOB · Entonces se  
+  PASS R7-33 · Dado un mes en BOB · Cuando dos cierres de (mes, BOB) leen «no existe» a la vez · Entonces una fila, u 
+== MUTANTE-R7-34 (repetido con python; el sed de arriba no aplico): el agregado ignora la moneda
+1
+$ ./gradlew :servicios:tarifas:integrationTest --tests '*CU35CarreraMismaMonedaTest*'
+exit=1
+bo.aportaya.tarifas.CU35CarreraMismaMonedaTest tests 5 failures 1 errors 0
+  FAIL R7-34 · el agregado del descuadre distingue BOB de USD del mismo mes; sin moneda, el del periodo -> java.lang.AssertionError:  Expecting actual:   08da5698-1faf-3484-83f7-a1821611fdfd not to be equal to:   08da5698-1faf-3484-83f7-a1821611fdfd
+
+== Tras mover R7-32 a CU31CargoEnOtraMonedaTest y prefijar los nombres (verificar_criterios), sin cambio de codigo de produccion
+$ ./gradlew :servicios:tarifas:integrationTest --tests '*CU35CarreraMismaMonedaTest*' --tests '*CU31CargoEnOtraMonedaTest*'
+exit=0
+bo.aportaya.tarifas.CU31CargoEnOtraMonedaTest tests 1 failures 0 errors 0 skipped 0
+  PASS rechaza · R7-32 · R-TAR-20 · Dado un devengo en BOB · Cuando se escribe un cargo cobrado en USD sobre él · Entonces la b 
+bo.aportaya.tarifas.CU35CarreraMismaMonedaTest tests 4 failures 0 errors 0 skipped 0
+  PASS concurrencia · R7-33 límite · Dado un mes con BOB y USD · Cuando se cierran las dos monedas a la vez · Entonces dos liqu 
+  PASS cuadre · R7-34 · el agregado del descuadre distingue BOB de USD del mismo mes; sin moneda, el del periodo 
+  PASS reintento · R7-33 inválido · Dado un mes ya cerrado sin movimientos (moneda NULL) · Cuando se cierra en BOB · Entonces s 
+  PASS concurrencia · R7-33 · Dado un mes en BOB · Cuando dos cierres de (mes, BOB) leen «no existe» a la vez · Entonces una fi 

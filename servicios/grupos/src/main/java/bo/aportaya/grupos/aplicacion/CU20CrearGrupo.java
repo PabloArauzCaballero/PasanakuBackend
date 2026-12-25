@@ -11,9 +11,6 @@ import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.math.BigDecimal;
-import java.nio.charset.StandardCharsets;
-import java.security.MessageDigest;
-import java.security.NoSuchAlgorithmException;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Map;
@@ -33,7 +30,8 @@ import org.springframework.transaction.annotation.Transactional;
  * <p>Misma respuesta que en CU-01, por la misma razon: <b>coreografia</b>. El grupo
  * nace {@code BORRADOR} y emite {@code grupos.grupo_creado}; {@code tarifas} congela
  * el precio y {@code nucleo-financiero} abre la cuenta al consumirlo. El grupo pasa a
- * {@code ABIERTO_A_INSCRIPCION} cuando los dos respondieron.
+ * {@code ABIERTO_A_INSCRIPCION} cuando {@code tarifas} responde ({@link AbrirInscripcionDelGrupo}; la apertura no
+ * espera a la cuenta del grupo: supuesto A1, a confirmar con producto y con ese servicio).
  *
  * <p>Que nazca en borrador no es un rodeo: <b>un grupo sin precio congelado no puede
  * recibir a nadie</b>, porque el precio es justamente lo que cada participante acepta
@@ -57,6 +55,9 @@ public class CU20CrearGrupo {
      */
     private final BigDecimal quorumPorOmision;
 
+    /** Tope del piloto (D31): grupos vivos en toda la plataforma. 0 = pausa de altas. */
+    private final int maximoDeGruposDelPiloto;
+
     public CU20CrearGrupo(
             Datos datos,
             CreacionRepositorio creacion,
@@ -64,7 +65,13 @@ public class CU20CrearGrupo {
             Reloj reloj,
             Ids ids,
             @org.springframework.beans.factory.annotation.Value("${aportaya.grupos.quorum-por-omision}")
-                    BigDecimal quorumPorOmision) {
+                    BigDecimal quorumPorOmision,
+            @org.springframework.beans.factory.annotation.Value("${aportaya.piloto.max-grupos-vivos}")
+                    int maximoDeGruposDelPiloto) {
+        if (maximoDeGruposDelPiloto < 0) {
+            throw new IllegalStateException("aportaya.piloto.max-grupos-vivos no puede ser negativo");
+        }
+        this.maximoDeGruposDelPiloto = maximoDeGruposDelPiloto;
         this.datos = datos;
         this.creacion = creacion;
         this.outbox = outbox;
@@ -76,27 +83,50 @@ public class CU20CrearGrupo {
     @Transactional
     public SalidaCreacion ejecutar(EntradaCreacion entrada, ContextoSesion ctx) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
+        if (entrada.claveIdempotencia() == null) {
+            throw new ErrorDeNegocio(CodigoError.de(20, 2), "Falta la clave de idempotencia del alta.");
+        }
 
         // El precio no puede quedar indefinido: sin tarifario vigente no hay grupo.
         if (entrada.tarifarioVigenteId().isEmpty()) {
             throw new ErrorDeNegocio(
                     CodigoError.de(20, 1), "No hay un tarifario vigente, asi que todavia no se puede crear el grupo.");
         }
-        if (entrada.organizador().isPresent() && !entrada.organizadorHabilitado()) {
-            throw new ErrorDeNegocio(CodigoError.de(20, 2), "Ese organizador no esta habilitado.");
-        }
         if (!entrada.licenciaHabilitaElServicio()) {
             throw new ErrorDeNegocio(CodigoError.de(20, 4), "El servicio no esta habilitado en este momento.");
         }
 
         return datos.conContexto(ctx, dsl -> {
+            // En la huella entra la etapa PEDIDA, no la minima derivada: omitida, la minima sale de la etapa actual del
+            // organizador, que puede cambiar entre el alta y su reintento; y las altas de antes conservan su huella.
+            String huella = TextoDelReglamento.hash(entrada.datos().toString()
+                    + (entrada.etapaMinimaPedida() != null ? "|" + entrada.etapaMinimaPedida() : ""));
+            var anterior = creacion.altaAnterior(dsl, ctx.usuarioId(), entrada.claveIdempotencia());
+            if (anterior.isPresent()) {
+                var alta = anterior.get();
+                if (!alta.creadorId().equals(ctx.usuarioId()) || !alta.huella().equals(huella)) {
+                    throw new ErrorDeNegocio(
+                            CodigoError.de(20, 2), "La clave de idempotencia pertenece a otra creación.");
+                }
+                return new SalidaCreacion(alta.grupoId(), alta.fondo());
+            }
+            LimiteDelPilotoDeGrupos.exigirCupo(dsl, maximoDeGruposDelPiloto);
             UUID grupo = creacion.crear(
-                    dsl, entrada.datos(), codigoPublico(), entrada.organizador(), quorumPorOmision, ahora);
-            creacion.configurar(dsl, grupo, entrada.permitePermutaDeTurnos());
+                    dsl, entrada.datos(), codigoPublico(), quorumPorOmision, entrada.reputacionMinima(), ahora);
+            creacion.configurar(dsl, grupo);
 
-            String reglamento = textoDelReglamento(entrada.datos());
-            creacion.redactarReglamento(dsl, grupo, reglamento, hash(reglamento), ctx.usuarioId(), ahora);
+            String reglamento = TextoDelReglamento.de(entrada.datos());
+            creacion.redactarReglamento(
+                    dsl, grupo, reglamento, TextoDelReglamento.hash(reglamento), ctx.usuarioId(), ahora);
             creacion.abrirCupos(dsl, grupo, entrada.datos().cupos(), ahora);
+            creacion.guardarAlta(
+                    dsl,
+                    grupo,
+                    ctx.usuarioId(),
+                    entrada.claveIdempotencia(),
+                    huella,
+                    entrada.datos().fondoPorPeriodo().toString(),
+                    entrada.nombreDelCreador());
 
             outbox.emitir(
                     dsl,
@@ -117,51 +147,51 @@ public class CU20CrearGrupo {
     }
 
     /**
-     * El texto que cada participante firma. Se guarda con su hash porque lo que se
-     * acepta es un texto EXACTO: sin el hash, «acepte el reglamento» no dice cual.
+     * Si esta clave ya creo un grupo de quien llama. Se pregunta ANTES de pedirle la etapa a {@code transparencia}:
+     * el reintento de un alta hecha devuelve el grupo original aunque transparencia no conteste o la etapa haya
+     * cambiado (regla 96.3.3). La huella la sigue comparando {@link #ejecutar}.
      */
-    private String textoDelReglamento(GrupoNuevo datos) {
-        return """
-               Reglamento de %s.
-               Aporte: %s %s por periodo, %s, dia %d.
-               Participantes: %d. Cada uno cobra una vez.
-               Fondo de cada periodo: %s %s.
-               """
-                .formatted(
-                        datos.nombre(),
-                        datos.montoDelAporte().moneda(),
-                        datos.montoDelAporte(),
-                        datos.periodicidad().toLowerCase(java.util.Locale.ROOT),
-                        datos.diaDeCobro(),
-                        datos.cupos(),
-                        datos.montoDelAporte().moneda(),
-                        datos.fondoPorPeriodo());
+    @Transactional(readOnly = true)
+    public boolean yaCreado(UUID claveIdempotencia, ContextoSesion ctx) {
+        if (claveIdempotencia == null) return false;
+        return datos.conContexto(ctx, dsl -> creacion.altaAnterior(dsl, ctx.usuarioId(), claveIdempotencia)
+                .isPresent());
     }
 
     private String codigoPublico() {
         return "GR-" + ids.nuevo().toString().substring(0, 8).toUpperCase(java.util.Locale.ROOT);
     }
 
-    private String hash(String texto) {
-        try {
-            byte[] digestion = MessageDigest.getInstance("SHA-256").digest(texto.getBytes(StandardCharsets.UTF_8));
-            StringBuilder hexadecimal = new StringBuilder(digestion.length * 2);
-            for (byte b : digestion) {
-                hexadecimal.append("%02x".formatted(b));
-            }
-            return hexadecimal.toString();
-        } catch (NoSuchAlgorithmException e) {
-            throw new IllegalStateException("SHA-256 tiene que existir en cualquier JVM", e);
-        }
-    }
-
+    /**
+     * D25 (2026-12-09): ya no hay organizador profesional. Quien crea el grupo —participante con KYC suficiente,
+     * verificado antes por el mapeo web— queda como su administrador, sin custodia (regla 91.5).
+     */
     public record EntradaCreacion(
             GrupoNuevo datos,
-            Optional<UUID> organizador,
-            boolean organizadorHabilitado,
             Optional<UUID> tarifarioVigenteId,
             boolean licenciaHabilitaElServicio,
-            boolean permitePermutaDeTurnos) {}
+            UUID claveIdempotencia,
+            String nombreDelCreador,
+            BigDecimal reputacionMinima,
+            String etapaMinimaPedida) {
+
+        /** Sin etapa minima (reputacion_minima 0): la forma de antes de las etapas. */
+        public EntradaCreacion(
+                GrupoNuevo datos,
+                Optional<UUID> tarifarioVigenteId,
+                boolean licenciaHabilitaElServicio,
+                UUID claveIdempotencia,
+                String nombreDelCreador) {
+            this(
+                    datos,
+                    tarifarioVigenteId,
+                    licenciaHabilitaElServicio,
+                    claveIdempotencia,
+                    nombreDelCreador,
+                    BigDecimal.ZERO,
+                    null);
+        }
+    }
 
     public record SalidaCreacion(UUID grupoId, String fondoPorPeriodo) {}
 }

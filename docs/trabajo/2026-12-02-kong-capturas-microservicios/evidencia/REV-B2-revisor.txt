@@ -1,0 +1,194 @@
+# Evidencia del REVISOR independiente (REV-B2) — RONDA 2 del lote B (Kong), PR #574
+# Rama claude/kong-b-gateway @ e00f5589. Fecha 2026-12-03 (UTC). Sesión de nube nueva: dockerd 29.9.3
+# levantado en la sesión; Docker Hub dio 429 → kong:3.9.1, python:3.12-alpine, redis:7-alpine y postgres:16
+# bajados de mirror.gcr.io y re-etiquetados localmente (ningún Dockerfile cambió).
+# kong:3.9.1 de mirror.gcr.io: sha256:76c14b93e989f7f4418039f7f9789ca32564016211c86ac1a18022f4788e7b9c
+# DOBLES DECLARADOS (regla 65): identidad (JWKS con clave RSA SINTÉTICA generada con openssl en el scratchpad,
+# no versionada) y las réplicas aportes / aportes-2 (python:3.12-alpine con un servidor HTTP del revisor que
+# responde 200 con su nombre). Kong, Redis y los `docker stop/start` son reales. Tokens firmados en la sesión:
+# no se pegan. Sin PII. IPs de la red docker enmascaradas como <ip>.
+
+## 1. DoD de P-B8 (M9): grep de retiro
+$ git grep -nE 'plataforma/gateway|MODULO=plataforma|aportaya/gateway|spring-cloud-gateway' -- . ':!docs/trabajo' ':!evidencia'
+exit=0 · 59 líneas · TODAS en .md/.txt de documentación; 0 en código, guiones, compose, Dockerfile, CI, catálogo
+Fuera de docs/auditoria-*:
+docs/Arquitectura/ADR-050 Rate limiting distribuido en el borde.md:16:> pasó a ser Kong y `plataforma/gateway` se retiró. El **qué** se mantiene (cortar por tasa las rutas
+docs/Arquitectura/ADR-050 Rate limiting distribuido en el borde.md:78:`LimitadorDeTasa.ipYUsuarioKeyResolver` (`plataforma/gateway`) resuelve por
+docs/Arquitectura/ADR-050 Rate limiting distribuido en el borde.md:97:(`spring-cloud-gateway-server-webflux`, catch final de `isAllowed()`): ante
+docs/Arquitectura/ADR-050 Rate limiting distribuido en el borde.md:105:(`plataforma/gateway`): corre después de `RequestRateLimiter` (que ya puso
+docs/Arquitectura/ADR-050 Rate limiting distribuido en el borde.md:147:- [x] `ArranqueRateLimitGatewayTest` (`plataforma/gateway`, `integrationTest`)
+docs/Arquitectura/ADR-059 Kong OSS DB-less reemplaza a Spring Cloud Gateway.md:15:> La entrada pública deja de ser una aplicación Spring (`plataforma/gateway`) más un NGINX
+docs/Arquitectura/ADR-059 Kong OSS DB-less reemplaza a Spring Cloud Gateway.md:22:- `plataforma/gateway` (Spring Cloud Gateway) enruta por prefijo (`rutas.yml`, generado desde
+docs/Arquitectura/ADR-059 Kong OSS DB-less reemplaza a Spring Cloud Gateway.md:106:### Rutas de `plataforma/gateway/src/main/resources/rutas.yml`
+docs/Arquitectura/ADR-059 Kong OSS DB-less reemplaza a Spring Cloud Gateway.md:158:### Código Java de `plataforma/gateway`
+docs/Arquitectura/ADR-059 Kong OSS DB-less reemplaza a Spring Cloud Gateway.md:194:- Se borra `plataforma/gateway` y su test (`ArranqueRateLimitGatewayTest`); las pruebas del
+"planes/01 Fase 0 \302\267 Cimientos del repositorio.md":322:plataforma/gateway/         enrutado por prefijo · TLS · límite de tasa · x-request-id
+planes/07 Carriles de trabajo concurrente.md:193:| …
+planes/07 Carriles de trabajo concurrente.md:204:| …
+"planes/19 Contrato de carril \302\267 conflicto cero, skills y calidad verificada.md":419:| …
+"planes/20 Saneamiento del plan \302\267 huecos de la migraci\303\263n a microservicios.md":261:  `plataforma/gateway/src/main/resources/rutas/<servicio>.yml`.
+docs/auditoria-* (auditorías fechadas 2026-09, registros de evidencia; sin marca explícita «histórico»):
+      3 docs/auditoria-produccion/PLAN.md
+      1 docs/auditoria-produccion/baseline.md
+      2 docs/auditoria-produccion/carriles/PR5-ci-operacion.md
+     11 docs/auditoria-produccion/evidencia/H2-S2-M1-write-locks.txt
+      5 docs/auditoria-produccion/evidencia/H2-S4-M1-trivy-gateway-table.txt
+      1 docs/auditoria-produccion/evidencia/H3-S1-M4-redis-caido-fail-closed.txt
+      2 docs/auditoria-produccion/evidencia/H3-S2-cors.txt
+      5 docs/auditoria-produccion/evidencia/H5-gitleaks.txt
+      1 docs/auditoria-produccion/limites-de-recursos.md
+     13 docs/auditoria-recursos/01-comparacion-archivos.md
+Clasificación del revisor:
+- ADR-050 (5): HISTÓRICO MARCADO — frontmatter `estado: superada por ADR-059` + callout l.16.
+- ADR-059 (5): el ADR que documenta el retiro; describe lo que había. Histórico por naturaleza.
+- docs/auditoria-* (44): auditorías y evidencias fechadas (2026-09-21); son registro, no norma. Sin marca explícita.
+- planes/01 l.322, planes/07 l.193 y 204, planes/19 l.419, planes/20 l.261 (5): TEXTO NORMATIVO VIGENTE sin marca
+  de histórico. planes/19 chequeo 16 describe un control sobre `plataforma/gateway/**/rutas/<servicio>.yml`, que
+  ya no existe. No está en la lista autorizada de P-B8 ni en los archivos del lote → pedido P-B11 (dueño orquestador).
+→ El DoD literal («vacío o solo texto histórico marcado») NO se cumple: quedan 5 líneas normativas sin marca.
+
+## 2. construir_imagenes.sh construye la imagen de Kong de verdad
+$ D3_DIR=<scratch> D3_EVIDENCIA=<scratch> bash despliegue/ensayos/arranque/construir_imagenes.sh kong
+[d3 06:37:58] construyendo aportaya/kong:test (despliegue/kong, CONFIG=kong.desplegado.yml)
+[d3 06:38:02] OK kong
+aportaya/kong:test 528MB
+exit=0
+$ docker image inspect aportaya/kong:test → sha256:ff73e7c047cb… Entrypoint [/opt/aportaya/arrancar.sh]
+$ docker run --rm --entrypoint sh aportaya/kong:test -c 'kong version; kong config parse /opt/aportaya/kong.yml'
+3.9.1 · parse successful
+$ docker run … cat /opt/aportaya/kong.yml | diff -q - despliegue/kong/kong.desplegado.yml → idénticos
+Default sin argumentos: QUE=(esquema kong <15 servicios>); `gateway` es alias de `kong`; ya no pasa MODULO=plataforma.
+Guarda CORS de la imagen (README nuevo):
+  APORTAYA_ENTORNO=test sin APORTAYA_CORS_ORIGENES → "[aportaya-kong] sin origenes de CORS en el entorno 'test'" rc=2
+  APORTAYA_CORS_ORIGENES='*'                       → "APORTAYA_CORS_ORIGENES con '*': no se arranca con CORS abierto" rc=2
+
+## 3. Generador y kong.yml (regresión de ronda 1)
+$ python3 scripts/generar_gateway.py ; git status --porcelain ; git diff --exit-code   → gen=0 · vacío · diff=0
+$ python3 scripts/generar_gateway.py --verificar                                       → exit 0
+$ python3 -I scripts/test_generar_gateway.py                                           → Ran 16 tests … OK
+$ docker run --rm -v $PWD/despliegue/kong:/k:ro -e KONG_DATABASE=off kong:3.9.1 kong config parse /k/kong.yml            → parse successful, 0
+$ … kong config parse /k/kong.desplegado.yml                                                                             → parse successful, 0
+
+## 4. Compose
+$ docker compose --env-file <entorno sintético del ensayo> -f docker-compose.coolify.yml config -q                       → 0
+$ … -f docker-compose.coolify.yml -f despliegue/ensayos/arranque/servicios.override.yml config -q (ensayo D3, app)        → 0
+$ … -f despliegue/ensayos/arranque/infra.yml config -q (ensayo D3, infra)                                                → 0
+$ docker compose -f despliegue/compose/base.yml config -q                                                                → 0
+  gateway del ensayo: image aportaya/kong:test, sin JAVA_TOOL_OPTIONS
+$ python3 scripts/generar_compose.py --coolify ; git diff --exit-code                                                   → 0 · 0
+(avisos de compose: MFA_LLAVES, MFA_LLAVE_VIGENTE, APORTES_WEBHOOK_SECRETO, ENTREGAS_LLAVE_CIFRADO_CUENTAS sin valor en el
+ entorno sintético de generar_entorno; no son del lote)
+
+## 5. Gradle (una build a la vez)
+$ ./gradlew -q projects → exit 0 · 24 proyectos · sin `gateway`
+$ ./gradlew build -x test --continue  (sin base) → generateJooq FAILED ×15: "Connection to 127.0.0.1:5433 refused" (ENVIRONMENT)
+Base de jOOQ como el paso 0 del CI: postgres:16 efímero en 127.0.0.1:5433 + `psql -f sql/aplicar.sql` → aplicar=0 · 463 tablas
+$ ./gradlew build -x test --continue → exit 1 · BUILD FAILED in 3m 32s · 320 actionable tasks
+  tareas FAILED: 15, TODAS `jacocoTestCoverageVerification` (comun-web y los 14 servicios); 0 de otra clase.
+  [ant:jacocoReport] Rule violated for bundle comun-web: lines covered ratio is 0.39, but expected minimum is 0.57
+  [ant:jacocoReport] Rule violated for bundle aportes: lines covered ratio is 0.13, but expected minimum is 0.88   (…)
+  Clasificación: ENVIRONMENT/config de build PREEXISTENTE. `-x test` quita la tarea que produce la cobertura y deja la
+  que la verifica. Falla en los 14 servicios, y el lote no toca servicios/, buildSrc/, comun-web/ ni gradle.properties
+  (`git diff --name-only $(git merge-base HEAD origin/dev)..HEAD`). El catálogo de versiones no participa.
+$ ./gradlew build -x test -x jacocoTestCoverageVerification → exit 0 · BUILD SUCCESSFUL · 305 actionable tasks · 15 bootJar
+
+## 6. Regresión de runtime (ronda 1): Kong real con kong.yml (2 réplicas de aportes) montado sobre aportaya/kong:test
+$ docker run -d --name rev-kong --network rev-net -v $PWD/despliegue/kong/kong.yml:/opt/aportaya/kong.yml:ro \
+    -e APORTAYA_ENTORNO=local -e JWKS_URI=http://identidad:8080/.well-known/jwks.json … aportaya/kong:test
+Kong is healthy · GET /api/v1/version → 200
+### 6.1 JWT (H3.S2.M3)
+sin token        401
+invalido(basura) 401
+vencido          401
+firma ajena      401
+kid ajeno        401
+token en query   401
+valido           200 {"replica": "aportes-2", "path": "/pagos/proveedores", "rid": "<uuid>"}
+### 6.2 Balanceo (H3.S3.M1/M2)
+/health → aportes:8080=HEALTHY aportes-2:8080=HEALTHY · 20 GET autenticados → 10 aportes / 10 aportes-2
+### 6.3 Failover con `docker stop` REAL (H3.S3.M3) — 3 corridas
+Corrida 1 (150 GET en curso + docker stop aportes-2, 06:42:53 → 06:43:03; el doble ignora SIGTERM → SIGKILL a los 10 s):
+  DURANTE: 150 × 200 · t+3 s /health: ambos HEALTHY · 50 GET DESPUÉS → 49 × 200 (aportes) + **1 × 500**
+  Log de Kong (worker 1447, request *3377, 06:43:10):
+    [error] upstream timed out (110: Connection timed out) while connecting to upstream, upstream: "http://<ip>:8080/pagos/proveedores"
+    [warn]  [healthcheck] (…:aportes.upstream) trying to increment a target that is not in the list: (aportes-2) <ip>:8080
+    [error] failed to run balancer_by_lua*: /usr/local/share/lua/5.1/binaryheap.lua:119: attempt to compare nil with number
+    [error] failed to run log_by_lua*: /usr/local/share/lua/5.1/binaryheap.lua:119: attempt to compare nil with number
+  Después: /health → aportes:8080=HEALTHY aportes-2:8080=DNS_ERROR
+Corrida 2 (docker start → HEALTHY a t+36 s; carga continua 2 s antes + stop + 20 s): 2911 × 200 · 82 × 429 · 0 × 5xx
+Corrida 3 (docker start → HEALTHY a t+41 s; misma carga):                            3300 × 200 · 2269 × 429 · 0 × 5xx
+  (los 429 son el rate-limiting global por IP, policy local, disparado por el bucle sin pausa del revisor; no son fallo)
+Total en el log de Kong: 1 incidente binaryheap (1 respuesta 500) en 3 corridas.
+Clasificación (regla 80.4), con reproducción parcial (1 de 3): PRODUCT_BUG intermitente en el camino de failover.
+Causa observada: cuando la réplica sale del DNS (DNS_ERROR) el balanceador `least-connections` la quita de su heap; un
+worker que ya tenía la dirección vieja agota el connect timeout, el reintento llama a `binaryheap:update` sobre un target
+que ya no está y la fase balancer de Kong 3.9.1 revienta → 500 al cliente. No depende del doble (lo que lo dispara es la
+IP que desaparece del DNS, que pasa igual con un servicio Spring real). Es el mismo síntoma que la 1.ª corrida del ejecutor
+(«1×500», corregido entonces con tcp_failures 3→1) y que la ronda 1 no reprodujo. `despliegue/kong/` y el generador NO
+cambiaron entre la ronda 1 y la 2 (`git diff e9eba890..HEAD --stat` no los lista): no es regresión de P-B8, es un defecto
+preexistente del lote que la ronda 1 no vio.
+Corridas 4–8 (carga pausada: 4 clientes, 1 GET cada ~80 ms, por debajo del rate-limit; 3 s de carga, luego
+`docker kill` (pares) o `docker stop` (impares) de aportes-2, 25 s más de carga; docker start y espera a HEALTHY entre corridas):
+  ronda 4 (kill, HEALTHY tras 35s):  1240 × 200
+  ronda 5 (stop, HEALTHY tras 38s):  1545 × 200 · **3 × 500**
+  ronda 6 (kill, HEALTHY tras 37s):  1135 × 200 · **2 × 500**
+  ronda 7 (stop, HEALTHY tras 38s):  1587 × 200 · **2 × 500**
+  ronda 8 (kill, HEALTHY tras 37s):  1152 × 200 · **2 × 500**
+  Errores del log de Kong en esas corridas (agrupados):
+    13 upstream timed out (110: Connection timed out) while connecting to upstream
+     6 lua entry thread aborted: runtime error: /usr/local/share/lua/5.1/binaryheap.lua:119: attempt to compare nil with number
+     3 failed to run balancer_by_lua*: /usr/local/share/lua/5.1/binaryheap.lua:119: attempt to compare nil with number
+     3 failed to run log_by_lua*: …binaryheap.lua:119 …
+     1 connect() failed (111: Connection refused)
+TOTAL con la config versionada (least-connections): 5 de 8 corridas con 5xx, 10 × 500.
+### 6.4 Experimento de causa (config del revisor en el scratchpad, NO versionada): mismo kong.yml con
+`sed 's/algorithm: least-connections/algorithm: round-robin/'` (15 upstreams), misma carga pausada:
+  rr1 (kill): 1067 × 200 · rr2 (stop): 1684 × 200 · rr3 (kill): 1038 × 200 · rr4 (stop): 1696 × 200 · rr5 (stop): 1486 × 200
+  (una 1.ª rr4 dio 1736 × 401: el token sintético del revisor venció a los 900 s; se descartó y se repitió con token nuevo)
+  Log: 11 connect timed out + 2 connection refused (el reintento los absorbe) · binaryheap: 0
+→ Con round-robin, 0 × 5xx en 5 corridas; con least-connections, 500 en 5 de 8. El defecto está en el balanceador
+  least-connections de Kong 3.9.1 (binaryheap) al quitar un target que tenía conexiones/reintentos en curso.
+### 6.5 Recuperación (H3.S3.M4), config versionada
+antes: aportes:8080=HEALTHY aportes-2:8080=DNS_ERROR
+docker start → HEALTHY a t+56s · 90 requests mientras volvía, 0 no-200 · después 20 GET → 10 aportes / 10 aportes-2
+
+## 7. Ensayo D3 completo
+$ construir_imagenes.sh identidad (camino Gradle, una sola build)
+[d3 07:02:49] construyendo aportaya/identidad:test
+[d3 07:03:06] FALLA construyendo identidad (rc=1, 17s)
+#23 0.405 Exception in thread "main" javax.net.ssl.SSLHandshakeException: (certificate_unknown) PKIX path building failed: …
+→ ENVIRONMENT reproducido: el JDK de la imagen de construcción no confía en la CA del proxy de la sesión de nube.
+  aportaya/esquema:test SÍ se construyó (669MB).
+$ bash despliegue/ensayos/arranque_completo.sh   (por defecto)
+[d3 07:03:16] escenario=limpia perfil=local roles=todos modo=completo …
+[d3 07:03:17] ERROR: falta la imagen aportaya/identidad:test (…construir_imagenes.sh)
+exit=11  → el paso 0 (override cubre todos los servicios del compose; si no, exit 10) y el chequeo de las imágenes
+           esquema y kong pasan; se detiene en la primera imagen de servicio, que no se puede construir en la sesión.
+
+## 8. Otros DoD de P-B8
+M2  test -f despliegue/kong/inyectar.lua → existe; README l.74-80 apunta ahí y a [[ADR-059]].
+    Observación: el README dice «fail closed con CORS en todos los entornos: sin APORTAYA_CORS_ORIGENES se niega a levantar»;
+    en `local` la imagen arranca sin la variable porque kong.yml ya trae http://localhost:4200 (inyectar.lua l.53-55). Impreciso, no falso.
+M3  python3 yaml.safe_load(despliegue/infra.yml) → OK · l.75 `imagen: aportaya/kong`.
+    generar_k8s.py (salida ignorada por git, borrada después) → 01-gateway.yaml: image aportaya/kong:${VERSION} + readinessProbe
+    /actuator/health/readiness → confirma el riesgo P-B10 (k8s qa/prod, no TEST), ya declarado como pedido.
+M4  git grep spring-webflux en los 15 gradle.lockfile → ninguno · la excepción GHSA-9qf2-26p9-2q2q quitada · trivyignore con
+    nota de histórico. OSV-Scanner/Trivy no corridos por el revisor.
+M5  git grep de los alias quitados en *.kts/*.gradle/*.toml → sin consumidores (y §5).
+M6  despliegue/TEST.md: `aportaya/kong:test` + comando de build de Kong.
+M7  python3 scripts/verificar_boveda.py → "57 ADR … TODO OK", exit 0 · ADR-050 `estado: superada por ADR-059`.
+M8  ls despliegue/nginx → no existe · git grep 'nginx/aportaya.conf' fuera de docs/trabajo y auditorías → solo ADR-059 (histórico).
+
+## 9. Chequeos de rechazo automático (commits de la ronda 2, e9eba890..e00f5589, y rama contra merge-base con origin/dev)
+- Binarios de captura agregados: ninguno.
+- Tests tocados en la ronda 2: ninguno (`git diff e9eba890..HEAD -- '*Test*' '*test*'` vacío).
+- Archivos fuera de lote: todos dentro del lote, de las ampliaciones (P-B1, P-B6, P-B7, PED-D3, P-B8) o de desvíos
+  declarados (servicios.override.yml y arranque_completo.sh del ensayo D3; _Arquitectura.md y planes/00 por el ADR).
+- PII / secretos: ninguno en los diffs de la ronda 2; esta evidencia no trae tokens ni IPs.
+
+## No cubierto por el revisor en la ronda 2
+- Rate limit con Redis (H3.S2.M2), correlation-id/OTel (H3.S2.M4), preflight CORS (H3.S2.M5) y newman (H3.S4.M2): no se
+  re-ejecutaron; despliegue/kong/ y el generador no cambiaron desde la ronda 1 (diff vacío), así que su evidencia de la
+  ronda 1 sigue valiendo para ese código (regla 30.4).
+- Ensayo D3 con los 15 servicios (PKIX en la sesión). OSV-Scanner y Trivy. Workflow de CI en GitHub. Despliegue en TEST.
+- Servicios reales detrás de Kong (se usaron dobles). Failover de un servicio Spring real (el doble no hace apagado ordenado).

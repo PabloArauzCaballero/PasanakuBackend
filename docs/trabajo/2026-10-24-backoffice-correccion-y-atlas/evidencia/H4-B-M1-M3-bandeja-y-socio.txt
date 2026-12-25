@@ -1,0 +1,9 @@
+2026-12-08 · con Postgres de esquema en :5433 (compose base, solo `postgres`; sql/aplicar.sql aplicado) el bloqueo ENVIRONMENT de H4.B.M1/M3 desaparece.
+H4.B.M1  $ ./gradlew :servicios:grupos:webTest --tests '*GruposBandejaWebTest*'  -> BUILD SUCCESSFUL, GruposBandejaWebTest tests=7 failures=0 errors=0
+H4.B.M3  GET /publicidad/socios-comerciales/{socioId} (operationId consultarSocioComercial, @Permiso PUBLICIDAD_ANUNCIANTES, 200 {socioComercialId, estado} | 404 sin cuerpo)
+  $ ./gradlew :servicios:publicidad:spotlessCheck test webTest integrationTest testBarrido contractTest --no-build-cache --continue -> BUILD SUCCESSFUL
+    test=107 webTest=130 integrationTest=215 testBarrido=2 (0 fallas, 0 errores, 0 omitidos)
+  ConsultaDeSocioWebTest 4/4: 200 (solo id y estado, sin documento ni correo), 404 vacío, 403 (participante / rol inexistente) + 401 sin sesión, 400 por id no UUID
+  CU110Test.consultaDeSocio (base real): POSTULADO -> verificar -> ACTIVO; id inexistente = vacío
+  Regenerado: postman (publicidad), catalogo-operaciones.json; kong sin cambios
+No cubierto: H4.B.M4 (progreso de tutoriales, ADR-045) sigue sin implementar: exige tabla nueva por el modelo (regla 97) y decisión sobre qué se guarda.

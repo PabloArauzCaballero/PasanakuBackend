@@ -1,0 +1,14 @@
+$ ./gradlew :plataforma:comun-web:test --tests "*PatronDeLogTest*"   (ANTES del fix)
+tests="3" failures="1"
+Expecting actual: "2026-12-02 02:01:02.126 [Test worker] INFO  prueba [app=prueba traza=sin-traza cu= usr=] - aporte cobrado 1234 -> APLICADO%n" not to contain: "%n"
+
+# experimento de causa (variantes del patron, <LF> = salto real)
+EXP [%maskPii(%msg)%n] => [m%n]
+EXP [%maskPii(%msg)X%n] => [mX<LF>]
+EXP [%msg%n] => [m<LF>]
+EXP [%maskPii(%msg)%nopex%n] => [m%nopex<LF>]
+EXP [%maskPii(%msg)%level] => [m%level]
+
+$ ./gradlew :plataforma:comun-web:test --tests "*PatronDeLogTest*"   (DESPUES del fix)
+exit=0
+tests="3" skipped="0" failures="0" errors="0"

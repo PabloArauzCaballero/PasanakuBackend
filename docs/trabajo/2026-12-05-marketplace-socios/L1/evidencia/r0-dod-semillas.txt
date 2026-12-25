@@ -1,0 +1,10 @@
+# R0 #616 · semillas base + dev, dos corridas, sobre el head integrado (sin la semilla 27: salio a #622). Base DESECHABLE pg-l1.
+$ (cd sql/60_semillas && psql -f sembrar.sql) && (cd sql/61_dev && psql -f sembrar_dev.sql)   # corrida 1
+sembrar.sql EXIT=0
+sembrar_dev.sql EXIT=0
+$ (cd sql/60_semillas && psql -f sembrar.sql) && (cd sql/61_dev && psql -f sembrar_dev.sql)   # corrida 2
+sembrar.sql EXIT=0
+sembrar_dev.sql EXIT=0
+$ SELECT categorias, ofertas demo sin categoria
+categoria_comercial=0 demo_sin_categoria=5
+(psql -q no imprime etiquetas de comando: la idempotencia de la demo con «cambios: 0» está en r0-semilla-demo-sin-27.txt. Sin la 27, las 5 ofertas demo quedan sin categoría, DECLARADO.)

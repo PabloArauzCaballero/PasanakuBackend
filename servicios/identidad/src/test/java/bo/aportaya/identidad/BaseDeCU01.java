@@ -24,7 +24,6 @@ import org.jooq.DSLContext;
 import org.jooq.SQLDialect;
 import org.jooq.impl.DSL;
 import org.junit.jupiter.api.BeforeAll;
-import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -38,6 +37,8 @@ abstract class BaseDeCU01 {
     protected static DoblesDeLaCoreografia dobles;
     protected static Consumidos consumidos;
     protected static long eventosAlEmpezar;
+    /** H4.S3.M4: kyc, el dueno del documento, como DOBLE declarado (regla 65). Uno nuevo por clase de prueba. */
+    protected static KycEnMemoria kyc;
 
     @BeforeAll
     static void armar() {
@@ -45,7 +46,7 @@ abstract class BaseDeCU01 {
         DataSource fuente = new DriverManagerDataSource(
                 contenedor.getJdbcUrl(), contenedor.getUsername(), contenedor.getPassword());
         dsl = DSL.using(new TransactionAwareDataSourceProxy(fuente), SQLDialect.POSTGRES);
-        transaccion = new TransactionTemplate(new DataSourceTransactionManager(fuente));
+        transaccion = new TransactionTemplate(TransaccionesDePrueba.gestor(fuente));
         registrarUsuario = new CU01RegistrarUsuario(
                 new Datos(dsl),
                 new RegistroRepositorio(),
@@ -56,11 +57,31 @@ abstract class BaseDeCU01 {
                 // hay que poder afirmar es que quedo guardada con el mismo hasheador con
                 // el que despues la verifica el ingreso.
                 new Argon2Hasheador("pimienta-de-prueba"),
+                org.mockito.Mockito.mock(bo.aportaya.identidad.infraestructura.VerificacionCorreoRepositorio.class),
                 8,
-                5);
+                5,
+                // D31: sin tope en las pruebas del alta; el tope se prueba en CU01LimiteDelPilotoTest.
+                Integer.MAX_VALUE,
+                kyc = new KycEnMemoria());
         dobles = new DoblesDeLaCoreografia(DSL.using(fuente, SQLDialect.POSTGRES));
         consumidos = new Consumidos("identidad");
         eventosAlEmpezar = contarEventos("identidad.usuario_registrado");
+    }
+
+    /** El alta armada con otro tope del piloto, sobre la misma base y el mismo doble de kyc. */
+    protected static CU01RegistrarUsuario registrarConTope(int tope) {
+        return new CU01RegistrarUsuario(
+                new Datos(dsl),
+                new RegistroRepositorio(),
+                new Outbox("identidad"),
+                Reloj.delSistema(),
+                Ids.seguros(),
+                new Argon2Hasheador("pimienta-de-prueba"),
+                org.mockito.Mockito.mock(bo.aportaya.identidad.infraestructura.VerificacionCorreoRepositorio.class),
+                8,
+                5,
+                tope,
+                kyc);
     }
 
     /** El alta corre SIN sesion previa: es el unico momento en que todavia no hay usuario. */
@@ -81,6 +102,7 @@ abstract class BaseDeCU01 {
                 // de identidad se caia antes de correr una sola prueba.
                 null,
                 CanalDeVerificacion.SMS,
+                null,
                 DocumentoDeIdentidad.de(DocumentoDeIdentidad.Tipo.CI, documento, "pimienta-de-prueba", "BO", "LP"),
                 "cifrado:" + documento,
                 // Ni el telefono ni el documento adentro: la politica rechaza las claves
@@ -103,6 +125,7 @@ abstract class BaseDeCU01 {
                 base.fechaNacimiento(),
                 base.correo(),
                 base.canalVerificacion(),
+                base.verificacionCorreoId(),
                 base.documento(),
                 base.numeroCifrado(),
                 clave,
@@ -128,6 +151,28 @@ abstract class BaseDeCU01 {
         return (String)
                 dsl.fetchOne("SELECT algoritmo FROM identidad.credencial_acceso WHERE usuario_id = ?", usuarioId)
                         .get(0);
+    }
+
+    /** La misma entrada, con la fecha de vencimiento del documento que escribe la persona. */
+    protected SalidaRegistro registrarConVencimiento(String telefono, String documento, LocalDate vence) {
+        var base = entrada(telefono, documento, true, true);
+        var conFecha = new EntradaRegistro(
+                base.telefonoE164(),
+                base.nombres(),
+                base.apellidos(),
+                base.fechaNacimiento(),
+                base.correo(),
+                base.canalVerificacion(),
+                base.verificacionCorreoId(),
+                DocumentoDeIdentidad.de(
+                        DocumentoDeIdentidad.Tipo.CI, documento, "pimienta-de-prueba", "BO", "LP", vence),
+                base.numeroCifrado(),
+                base.contrasena(),
+                base.aceptaContratos(),
+                base.licenciaHabilitaBilletera(),
+                base.ip(),
+                base.agente());
+        return transaccion.execute(e -> registrarUsuario.ejecutar(conFecha, contexto()));
     }
 
     protected SalidaRegistro registrar(String telefono, String documento) {

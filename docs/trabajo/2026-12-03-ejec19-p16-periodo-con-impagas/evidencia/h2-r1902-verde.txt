@@ -1,0 +1,12 @@
+$ ./gradlew :servicios:garantia:integrationTest --tests '*CU25*' :servicios:garantia:test --tests '*ConsumidorDeCuotasEnMora*'
+BUILD SUCCESSFUL in 31s
+testsuite name="bo.aportaya.garantia.CU25DescargoRolRealTest" tests="6" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.garantia.CU25ExpedienteAutomaticoTest" tests="6" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.garantia.CU25RechazosTest" tests="5" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.garantia.CU25ResolucionPorCumplimientoTest" tests="4" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.garantia.CU25RolRealTest" tests="3" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.garantia.CU25Test" tests="9" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.garantia.consumo.ConsumidorDeCuotasEnMoraKafkaTest" tests="12" skipped="0" failures="0" errors="0"
+
+$ python3 -I scripts/verificar_criterios.py --servicio garantia
+Sin divergencias entre la boveda y el codigo.

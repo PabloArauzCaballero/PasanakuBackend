@@ -1,0 +1,7 @@
+H14.S2.M1 · R12-24 y R12-25 (Bajas) — nube 2026-12-03 (relevo i). R12-23 se cerró con R12-22 (H14.S1.M2: la fila de bandeja es la del IN_APP).
+$ grep -n "a confirmar por Pablo" servicios/notificaciones/src/main/resources/application.yml; echo exit=$?
+exit=1
+$ grep -n "CONFIRMADA por Pablo" servicios/notificaciones/src/main/resources/application.yml
+43:    # D-16 (decisión TÉCNICA de la orquestadora, CONFIRMADA por Pablo el 2026-12-03; R12-25): GRUPO_COMPLETO, SORTEO_REALIZADO y
+$ grep -c "candado de transacción por hecho" PLAN.md   (solo queda la cita en la fila H14.S2.M1)
+1

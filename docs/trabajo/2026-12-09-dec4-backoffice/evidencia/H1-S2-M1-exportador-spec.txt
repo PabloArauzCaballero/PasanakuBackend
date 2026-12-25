@@ -1,0 +1,4 @@
+ RUN  v4.1.11 /home/user/PasanakuBackend/apps/backoffice
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+Mutación: con la ruta cambiada a /extraccion/exportacionesX -> Tests 3 failed | 0 passed; restaurada (git diff vacío) -> 3 passed.

@@ -85,7 +85,7 @@ EXT_CODIGO = {".java", ".kt", ".kts", ".ts", ".tsx", ".js", ".jsx", ".py", ".sh"
 # hubiera compilado la app en local — un rojo que en el CI no existia.
 EXCLUIDOS = {".git", "node_modules", "build", "dist", "__pycache__", ".gradle",
              ".dart_tool", ".angular", ".playwright-mcp",
-             "docs", "planes", ".claude", "landing"}
+             "docs", ".claude", "landing"}
 
 
 def archivos(extensiones=None, incluir_todo=False):
@@ -183,10 +183,10 @@ def bloque_2():
 
     # Las semillas tienen que cumplir la misma regla que el CHECK, en la fuente.
     import json
-    roles = RAIZ / "seeders" / "minimos" / "10-roles-y-permisos.json"
+    roles = RAIZ / "infra/seeders" / "minimos" / "10-roles-y-permisos.json"
     if roles.exists():
         d = json.loads(roles.read_text(encoding="utf-8"))
-        permisos = [f for b in d["bloques"] if b["tabla"] == "permiso" for f in b["filas"]]
+        permisos = [f for b in d["bloques"] if b.get("tabla") == "permiso" for f in b["filas"]]
         irreversibles = {"AUTORIZAR", "APROBAR", "EJECUTAR", "REVERSAR",
                          "PUBLICAR", "ENVIAR", "CERRAR", "LEER_TERCEROS"}
         malos = [p["codigo"] for p in permisos
@@ -200,10 +200,10 @@ def bloque_2():
 
     # Un operador de dev sin TOTP no puede entrar (R-SEG-10). Eso es correcto en
     # produccion y deja el entorno de desarrollo inservible si nadie lo previó.
-    dev = RAIZ / "seeders" / "dev"
+    dev = RAIZ / "infra/seeders" / "dev"
     if dev.exists() and roles.exists():
         globales = {r["codigo"] for b in json.loads(roles.read_text(encoding="utf-8"))["bloques"]
-                    if b["tabla"] == "rol" for r in b["filas"] if r["ambito"] == "GLOBAL"}
+                    if b.get("tabla") == "rol" for r in b["filas"] if r["ambito"] == "GLOBAL"}
         operadores, con_totp = set(), set()
         for archivo in sorted(dev.glob("*.json")):
             datos = json.loads(archivo.read_text(encoding="utf-8"))
@@ -411,20 +411,24 @@ def bloque_5():
 def bloque_6():
     print("\n=== 6 · CATÁLOGO COHERENTE CON LA ESPECIFICACIÓN ===")
     import json
-    roles_json = RAIZ / "seeders" / "minimos" / "10-roles-y-permisos.json"
+    roles_json = RAIZ / "infra/seeders" / "minimos" / "10-roles-y-permisos.json"
     cu_dir = RAIZ / "docs" / "CasosDeUso"
     if not roles_json.exists() or not cu_dir.exists():
         return
 
     d = json.loads(roles_json.read_text(encoding="utf-8"))
-    permisos = {f["codigo"] for b in d["bloques"] if b["tabla"] == "permiso" for f in b["filas"]}
-    roles = {f["codigo"] for b in d["bloques"] if b["tabla"] == "rol" for f in b["filas"]}
+    permisos = {f["codigo"] for b in d["bloques"] if b.get("tabla") == "permiso" for f in b["filas"]}
+    roles = {f["codigo"] for b in d["bloques"] if b.get("tabla") == "rol" for f in b["filas"]}
 
     citados = set()
     for cu in sorted(cu_dir.glob("CU-*.md")):
         m = re.search(r"## Eventos, trabajos y permisos(.*?)(\n## )", cu.read_text(encoding="utf-8"), re.S)
         if m:
-            citados |= set(re.findall(r"`([A-Z][A-Z0-9_]{5,})`", m.group(1)))
+            for linea in m.group(1).splitlines():
+                partes = [p.strip() for p in linea.split("|")]
+                if len(partes) >= 4 and partes[1] not in ("Emite", "---", ""):
+                    exige = partes[3]
+                    citados |= set(re.findall(r"`([A-Z][A-Z0-9_]{4,})`", exige))
     # Un rol en la columna «Exige» es uso legítimo: dice quién, no qué permiso.
     huerfanos = sorted(citados - permisos - roles)
     if huerfanos:
@@ -437,7 +441,7 @@ def bloque_6():
 
     # ADR-035: los únicos canales con adaptador encendido por defecto.
     activos = {"CORREO", "PUSH_APP", "APP_AUTENTICADORA"}
-    tokens = RAIZ / "seeders" / "minimos" / "13-politicas-de-token.json"
+    tokens = RAIZ / "infra/seeders" / "minimos" / "13-politicas-de-token.json"
     if tokens.exists():
         dt = json.loads(tokens.read_text(encoding="utf-8"))
         sin_canal = [f["proposito"] for b in dt["bloques"] for f in b["filas"]

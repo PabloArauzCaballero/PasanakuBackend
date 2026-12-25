@@ -1,0 +1,46 @@
+--- ANTES (topes por defecto)
+grupos|3
+cupos|12
+obligaciones|19
+obligaciones_PAGADO|18
+pagos|12
+asientos|26
+usuarios|23
+mayor_SUM_debe|17500.00
+mayor_SUM_haber|17500.00
+asientos_descuadrados|0
+obligacion en marcha: ninguna
+identidad readiness UP con ('PILOTO_MAX_PERSONAS=0',)
+grupos readiness UP con ('PILOTO_MAX_GRUPOS=0', 'GRUPOS_SERVICIO_TELEFONO=+59172100002', 'GRUPOS_SERVICIO_CLAVE=<enmascarado>', 'GRUPOS_SERVICIO_TOTP_SEMILLA=<enmascarado>')
+
+=== PAUSA (PILOTO_MAX_PERSONAS=0, PILOTO_MAX_GRUPOS=0) ===
+alta nueva  POST /usuarios      -> (422, ('AP-CU01-14', {'maximo': 0}))
+grupo nuevo POST /grupos        -> 422 ('AP-CU20-09', {'maximo': 0})
+sin obligacion PENDIENTE (ya pagada en la corrida A): se omite el pago
+--- DESPUES (aun en pausa)
+grupos|3
+cupos|12
+obligaciones|19
+obligaciones_PAGADO|18
+pagos|12
+asientos|26
+usuarios|23
+mayor_SUM_debe|17500.00
+mayor_SUM_haber|17500.00
+asientos_descuadrados|0
+identidad readiness UP con topes por defecto
+grupos readiness UP con ('GRUPOS_SERVICIO_TELEFONO=+59172100002', 'GRUPOS_SERVICIO_CLAVE=<enmascarado>', 'GRUPOS_SERVICIO_TOTP_SEMILLA=<enmascarado>')
+
+=== CONTROL: topes por defecto, el MISMO alta ya no es AP-CU01-14 ===
+alta nueva  POST /usuarios      -> (422, ('AP-CU01-11', {}))
+--- FINAL (topes restaurados)
+grupos|3
+cupos|12
+obligaciones|19
+obligaciones_PAGADO|18
+pagos|12
+asientos|26
+usuarios|23
+mayor_SUM_debe|17500.00
+mayor_SUM_haber|17500.00
+asientos_descuadrados|0

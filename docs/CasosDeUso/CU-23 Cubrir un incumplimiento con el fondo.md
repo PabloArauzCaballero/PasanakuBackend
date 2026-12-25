@@ -12,129 +12,125 @@ normas: [Contabilidad, debido proceso, ASFI riesgo]
 # CU-23 — Cubrir un incumplimiento con el fondo de garantía
 
 > **Objetivo.** Que el grupo no se detenga cuando alguien no aporta, y que esa
-> cobertura **no sea un regalo**: genera deuda exigible, subrogación y expediente.
+> cobertura **no sea un regalo**: la deuda de quien incumplió se conserva, con expediente.
+
+> [!warning] **Pendiente de implementar** ([[ADR-055 Sin aprobaciones en el circuito|ADR-055]] E7 y ADR-056, modelo A)
+> Los dos caminos anteriores se retiraron:
+> - la **cobertura manual** del fondo mutual, con monto, mora y aprobador del pedido (F1.L2.M02):
+>   `POST /incumplimientos/{id}/cobertura` **dejó de existir** (404; salió del contrato en `garantia` 2.0.0, D27);
+> - el **respaldo empresarial** por ciclo (F2.L2.M02, ADR-051 reemplazado): las seis rutas
+>   `/garantia/respaldo/*` responden **410 `AP-CU23-15`**. La empresa no reserva ni cubre nada.
+>
+> Lo que sigue describe el **objetivo** (F3.L2.M05): todavía no tiene código. Hasta que llegue, un turno con
+> faltante queda BLOQUEADO con la deuda conservada ([[CU-22 Liquidar y entregar el fondo]]). Las tablas del
+> respaldo y del modelo anterior siguen en el esquema hasta su contracción (F2.L2.M03).
 
 ## Actores y disparador
 
-- **Actor principal:** el sistema, al detectar bolsa incompleta antes de una entrega.
-- **Actor secundario:** comité o acuerdo del grupo, cuando la política lo exige.
+- **Actor principal:** el sistema, al vencer el plazo de gracia de una cuota impaga.
+- **Sin actor humano:** nadie pide ni aprueba una cobertura (ADR-055).
 
 ## Precondiciones
 
-1. Existe [[obligacion_aporte]] vencida y sin pagar, con plazo de gracia superado.
-2. El [[fondo_garantia]] tiene saldo suficiente y la [[politica_cobertura]] lo permite.
-3. Existe [[registro_incumplimiento]] abierto con su evidencia.
+1. Existe una [[obligacion_aporte]] impaga con el plazo de gracia vencido (parámetro obligatorio, F3.L2.M14).
+2. El grupo tiene su [[fondo_garantia]].
 
-## Flujo principal
+## Flujo principal (objetivo, F3.L2.M05)
 
-1. Se evalúa la política: monto máximo por evento, tope por participante, número de
-   coberturas previas.
-2. **En la misma transacción**:
-   - se crea [[cobertura_incumplimiento]] por el importe faltante;
-   - se crea [[movimiento_fondo]] (append-only) que debita el fondo;
-   - se crea la [[transaccion_billetera]] `tipo='COBERTURA_GARANTIA'`: débito a la
-     cuenta del fondo, crédito a la cuenta del grupo;
-   - se crea [[deuda_participante]] por el mismo importe, con su
-     [[subrogacion]] a favor del fondo;
-   - se registra el [[asiento_contable]].
-3. La entrega del turno continúa normalmente ([[CU-22 Liquidar y entregar el fondo]]).
-4. Se inicia la [[gestion_cobranza]] según la [[estrategia_cobranza]] vigente.
-5. Cuando el deudor cobre su propio turno, la deuda se descuenta como
-   `REPOSICION_FONDO_GARANTIA` en su entrega.
+1. Al vencer la gracia, el sistema lee de `aportes` el importe y la moneda de la cuota impaga.
+2. **En la misma transacción**, una sola vez por (grupo, periodo, participante):
+   - cubre la cuota con el fondo del grupo ([[movimiento_fondo]], append-only) y propone su
+     [[asiento_contable]] (F3.L2.M04);
+   - crea la [[deuda_participante]] por ese importe con acreedor «fondo del grupo» ([[subrogacion]]).
+3. Publica el evento que destraba la entrega del turno (F3.L2.M01).
+4. Lo que el deudor pague después vuelve al fondo.
 
 ## Flujos alternativos
 
 | # | Situación | Resultado |
 | :-: | --- | --- |
-| 1a | El fondo no alcanza | No hay cobertura: la entrega queda `BLOQUEADA_POR_FONDO_INCOMPLETO` y se activa el [[plan_contingencia]] |
-| 1b | La política exige acuerdo del grupo | Se crea [[acuerdo]] y se vota antes de cubrir |
-| 2a | El participante presenta descargo | [[descargo_participante]] dentro del plazo; la sanción no queda firme hasta resolverlo |
-| 5a | El deudor abandona el grupo | La deuda sigue viva: [[abono_recuperacion]], [[acuerdo_quita]] o [[castigo_deuda]] con autorización |
+| 2a | El fondo del grupo no alcanza | No se cubre: la entrega queda en espera explícita y visible, sin dinero de la empresa |
+| 2b | El vencimiento se procesa dos veces | No cubre dos veces: unicidad por (grupo, periodo, participante) y clave por `message_id` |
+| 2c | Alguien pide la cobertura a mano | 404: la ruta ya no existe (F1.L2.M02, `garantia` 2.0.0) |
+| 2d | Alguien llama una ruta del respaldo empresarial | 410 `AP-CU23-15`, sin efecto (F2.L2.M02) |
 
 ## Postcondiciones
 
-- La bolsa quedó completa sin que nadie pusiera plata de su bolsillo fuera del fondo.
-- Existe deuda exigible con expediente, no una pérdida silenciosa.
+- O la cuota quedó cubierta una sola vez por el fondo del grupo, con su deuda, o no se cubrió nada.
+- Cubrir no perdona: la deuda del incumplidor existe y es recuperable.
 
 ## Contrato · `openapi/garantia.yaml`
 
 ```ts
-export const EntradaCU23 = z.object({
-  claveIdempotencia: z.string().uuid(),
-  obligacionId: z.string().uuid(),
-  acuerdoId: z.string().uuid().optional(),
-}).strict()
-
-export const SalidaCU23 = z.object({
-  coberturaId: z.string().uuid(),
-  montoCubierto: MontoSchema,
-  deudaId: z.string().uuid(),
-  saldoFondoDespues: MontoSchema,
-}).strict()
-
 export const ErroresCU23 = {
-  FONDO_INSUFICIENTE: 'AP-CU23-01',
-  TOPE_POR_PARTICIPANTE: 'AP-CU23-02',
-  REQUIERE_ACUERDO: 'AP-CU23-03',
-  OBLIGACION_NO_VENCIDA: 'AP-CU23-04',
+  FONDO_INSUFICIENTE: 'AP-CU23-01',      // retirado con la cobertura manual (F1.L2.M02)
+  TOPE_POR_PARTICIPANTE: 'AP-CU23-02',   // retirado con la cobertura manual
+  REQUIERE_ACUERDO: 'AP-CU23-03',        // retirado con la cobertura manual
+  OBLIGACION_NO_VENCIDA: 'AP-CU23-04',   // retirado con la cobertura manual
+  CAPACIDAD_INSUFICIENTE: 'AP-CU23-05',  // retirado con el respaldo (F2.L2.M02)
+  CLAVE_REUTILIZADA: 'AP-CU23-06',       // retirado con el respaldo
+  RESERVA_NO_DISPONIBLE: 'AP-CU23-07',   // retirado con el respaldo
 } as const
 ```
 
 | Error | Cuándo se devuelve |
 | --- | --- |
-| `FONDO_INSUFICIENTE` | El fondo no alcanza para cubrir |
-| `TOPE_POR_PARTICIPANTE` | Superó su tope de coberturas |
-| `REQUIERE_ACUERDO` | El monto exige aprobación del grupo |
-| `OBLIGACION_NO_VENCIDA` | Todavía está en plazo de gracia |
+| `FONDO_INSUFICIENTE` | Retirado: era de la cobertura manual |
+| `TOPE_POR_PARTICIPANTE` | Retirado: era de la cobertura manual |
+| `REQUIERE_ACUERDO` | Retirado: era de la cobertura manual |
+| `OBLIGACION_NO_VENCIDA` | Retirado: era de la cobertura manual |
+| `CAPACIDAD_INSUFICIENTE` | Retirado: era del respaldo empresarial |
+| `CLAVE_REUTILIZADA` | Retirado: era del respaldo empresarial |
+| `RESERVA_NO_DISPONIBLE` | Retirado: era del respaldo empresarial |
 
-## Descomposición atómica
+Declarados en `openapi/garantia.yaml`: `AP-CU23-09` a `AP-CU23-13` eran del respaldo y quedan retirados con él;
+`AP-CU23-14` (cobertura manual) quedó reservado: su ruta salió del contrato; `AP-CU23-15` (410, respaldo) es el que responde hoy. Los códigos de la
+cobertura del modelo A se declaran con F3.L2.M05.
+
+## Descomposición atómica (objetivo)
 
 | Nivel | Pieza | Responsabilidad |
 | --- | --- | --- |
-| Átomo | `evaluarPoliticaCobertura` | Aplica topes y devuelve cuánto se puede cubrir; puro |
-| Molécula | `FondoGarantiaRepositorio` | Movimiento del fondo, append-only |
-| Molécula | `DeudaRepositorio` | Deuda del participante y su subrogación |
-| Organismo | `CU23CubrirIncumplimiento` | Transacción: cobertura, deuda, subrogación y asiento |
-| Página | `POST /fondo/coberturas` | Traduce y delega, sin lógica |
+| Puerto | `RecaudoDelPeriodo` (`RecaudoPorHttp`) | Lee de `aportes` la cuota impaga; hoy sin uso |
+| Organismo | Cobertura del fondo del grupo (F3.L2.M05) | Transacción: movimiento del fondo, deuda y asiento propuesto |
+| Consumidor | Vencimiento de la gracia | Dispara la cobertura, idempotente por `message_id` |
 
 ## Eventos, trabajos y permisos
 
 | Emite | Dispara | Exige |
 | --- | --- | --- |
-| `incumplimiento.cubierto` | Gestión de cobranza y evento de reputación | `GRUPO_ADMINISTRAR` |
-| `fondo.consumido` | Aviso al grupo del saldo restante del fondo | — |
+| Cobertura aplicada (F3.L2.M05) | Destraba la entrega del turno | Sistema |
 
 ## Interfaz
 
-- **App:** El grupo ve que la bolsa se completó con el fondo y quién la debe reponer.
-- **Backoffice:** Panel del fondo por grupo: saldo, cubierto, recuperado y en gestión.
+- **App:** El grupo ve si la cuota quedó cubierta por el fondo y quién la debe reponer.
+- **Backoffice:** Fondo por grupo: saldo, cubierto, recuperado.
 
 ## Restricciones aplicables
 
-`R-BIL-01` · `R-AUD-01` · `R-AUD-05` · `R-GRP-02`
+Ninguna restricción propia del respaldo empresarial: se retiró del esquema con sus tablas (F2.S1.M3). Las restricciones de la cobertura del modelo A se declaran con F3.L2.M05.
 
 ## Evidencia que deja
 
-[[registro_incumplimiento]] · [[cobertura_incumplimiento]] · [[movimiento_fondo]] ·
-[[deuda_participante]] · [[subrogacion]] · [[transaccion_billetera]] ·
-[[asiento_contable]] · [[gestion_cobranza]]
+[[registro_incumplimiento]] · [[movimiento_fondo]] · [[deuda_participante]] · [[subrogacion]] ·
+[[asiento_contable]]
+
+Del modelo anterior, sin escritor: [[cobertura_incumplimiento]] · [[gestion_cobranza]] · [[estrategia_cobranza]] · [[acuerdo_quita]]. Retiradas del modelo (`CONTRAER_F2M3`): `politica_cobertura`, `capacidad_respaldo`, `reserva_respaldo`, `movimiento_reserva`, `cobertura_respaldo`, `cobertura_respaldo_linea`, `recuperacion_respaldo` y `plan_contingencia`.
 
 ## Criterios de aceptación
 
 ```gherkin
-Dada una obligación vencida de Bs 500 y fondo con saldo suficiente
-Cuando se ejecuta la cobertura
-Entonces existe cobertura_incumplimiento por 500
-Y existe deuda_participante por 500 con subrogación al fondo
-Y la cuenta del grupo aumentó 500
+Dado un participante que no pagó al vencer la gracia
+Cuando corre el vencimiento
+Entonces la entrega del turno sale completa con dinero del fondo del grupo y existe una deuda a su nombre por ese importe
 
-Dado un fondo sin saldo suficiente
-Cuando se evalúa la cobertura
-Entonces la entrega queda BLOQUEADA_POR_FONDO_INCOMPLETO
+Dado un vencimiento ya procesado
+Cuando se procesa otra vez
+Entonces no se cubre dos veces
 
-Dado un deudor que cobra su turno
-Cuando se liquida su entrega
-Entonces existe una deducción REPOSICION_FONDO_GARANTIA por el saldo de su deuda
+Dado un fondo del grupo que no alcanza
+Cuando corre el vencimiento
+Entonces la entrega queda en espera visible y no se escribe ningún asiento de la empresa
 ```
 
 ## Ver también

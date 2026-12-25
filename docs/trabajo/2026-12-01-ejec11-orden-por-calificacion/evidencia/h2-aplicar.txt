@@ -1,0 +1,37 @@
+aplicar.sql rc=0
+0
+1
+                           Table "grupos.calificacion_turno"
+     Column      |           Type           | Collation | Nullable |      Default      
+-----------------+--------------------------+-----------+----------+-------------------
+ id              | uuid                     |           | not null | gen_random_uuid()
+ grupo_id        | uuid                     |           | not null | 
+ cupo_id         | uuid                     |           | not null | 
+ participante_id | uuid                     |           | not null | 
+ orden_asignado  | smallint                 |           | not null | 
+ tiene_historial | boolean                  |           | not null | false
+ puntaje         | numeric(6,2)             |           |          | 
+ modelo_version  | character varying(20)    |           |          | 
+ calculado_en    | timestamp with time zone |           |          | 
+ factores        | jsonb                    |           | not null | 
+ fecha_ingreso   | timestamp with time zone |           | not null | now()
+ congelado_en    | timestamp with time zone |           | not null | 
+ correlacion_id  | uuid                     |           | not null | 
+Indexes:
+    "pk_calificacion_turno" PRIMARY KEY, btree (id)
+    "ix_calificacion_turno_grupo_id" btree (grupo_id)
+    "uq_calificacion_turno_grupo_cupo" UNIQUE, btree (grupo_id, cupo_id)
+    "uq_calificacion_turno_grupo_orden" UNIQUE, btree (grupo_id, orden_asignado)
+Check constraints:
+    "ck_calificacion_turno_factores" CHECK (jsonb_typeof(factores) = 'array'::text)
+    "ck_calificacion_turno_historial" CHECK (tiene_historial AND puntaje IS NOT NULL AND modelo_version IS NOT NULL AND calculado_en IS NOT NULL OR NOT tiene_historial AND puntaje IS NULL)
+    "ck_calificacion_turno_orden" CHECK (orden_asignado >= 1)
+    "ck_calificacion_turno_puntaje" CHECK (puntaje IS NULL OR puntaje >= 0::numeric)
+Foreign-key constraints:
+    "fk_calificacion_turno_cupo_id" FOREIGN KEY (cupo_id) REFERENCES grupos.cupo(id) ON UPDATE CASCADE ON DELETE RESTRICT
+    "fk_calificacion_turno_grupo_id" FOREIGN KEY (grupo_id) REFERENCES grupos.grupo(id) ON UPDATE CASCADE ON DELETE RESTRICT
+    "fk_calificacion_turno_participante_id" FOREIGN KEY (participante_id) REFERENCES grupos.participante(id) ON UPDATE CASCADE ON DELETE RESTRICT
+Triggers:
+    tg_calificacion_turno_append_only BEFORE DELETE OR UPDATE ON grupos.calificacion_turno FOR EACH ROW EXECUTE FUNCTION aportes.fn_aud_bloquear_mutacion()
+
+t|f|f|f

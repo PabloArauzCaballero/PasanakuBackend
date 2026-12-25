@@ -100,7 +100,6 @@ Estos son cambios reales que el negocio va a pedir, y lo que cuesta cada uno:
 | "Escalonado: 0,4 % hasta Bs 5.000 y 0,2 % arriba" | dos filas en `regla_tarifa` | nada |
 | "Grupos de más de 20 personas pagan menos" | `regla_tarifa.condicion = {"tamanio_grupo": {">=": 20}}` | nada |
 | "El primer ciclo es gratis" | `campana_promocional` + `aplicacion_promocion` | nada |
-| "Los grupos de la campaña de El Alto no pagan" | `exencion_comision` con alcance `SEGMENTO` | nada |
 | "Cobrar comisión sobre un evento que hoy no existe" | fila nueva en `catalogo_hecho_generador` | **sí**: emitir el evento desde el módulo de origen |
 
 Solo la última fila toca código, y es razonable: si el hecho no existe, hay que
@@ -248,6 +247,46 @@ confianza, un reclamo con razón y un incumplimiento contractual.
 
 ---
 
+### `ParametroFinanciero` / `parametro_financiero`
+
+**Qué es.** El catálogo cerrado de los parámetros financieros del modelo A + D: su código, su unidad y si llevan un
+valor por nivel de puntualidad. No guarda valores.
+
+**Para qué sirve (negocio).** Para que «el aporte al fondo», «los días de gracia» o «el tope del recargo» sean una
+sola cosa con un solo nombre en todos los servicios. Una unidad todavía no decidida queda vacía y el parámetro no
+admite valores aprobados hasta que Pablo la decida.
+
+**Por qué debe existir.** Porque un parámetro escrito en un `.yml` o en el código cambia sin que nadie lo apruebe ni
+quede rastro (DECISIONES, tanda 6).
+
+---
+
+### `VersionParametro` / `version_parametro`
+
+**Qué es.** Un valor de un parámetro, con su vigencia, su procedencia, quién lo propuso y quién —otra persona— lo
+aprobó.
+
+**Para qué sirve (negocio).** Para cambiar un parámetro sin desplegar y con cuatro ojos reales: una persona propone,
+otra aprueba, las dos tomadas de su token (`R-TAR-14`). Lo aprobado no se edita: se corrige con una versión nueva
+(`R-TAR-16`).
+
+**Por qué debe existir.** Porque un parámetro financiero decide cuánto paga cada participante; sin versión ni
+aprobación, nadie podría reconstruir con qué valor se calculó un recargo o una devolución.
+
+---
+
+### `ParametroCongeladoGrupo` / `parametro_congelado_grupo`
+
+**Qué es.** La versión de cada parámetro (y de cada nivel) que un grupo congeló al iniciar.
+
+**Para qué sirve (negocio).** Para que un cambio de parámetro rija solo para grupos nuevos (ADR-056 §6): los que ya
+empezaron siguen con lo que aceptaron, como con la tarifa congelada. `garantia` lee de acá lo que aplica a cada grupo.
+
+**Por qué debe existir.** Porque sin congelamiento, cambiar el aporte al fondo cambiaría retroactivamente las reglas
+de un ciclo en curso. Es append-only para el rol de la aplicación.
+
+---
+
 ### `SimulacionTarifa` / `simulacion_tarifa` y `CambioTarifario` / `cambio_tarifario`
 
 **Qué son.** El ensayo previo y el expediente del cambio.
@@ -289,7 +328,7 @@ operación, en esta fecha.
 importa: se puede haber devengado y no cobrado (el usuario no tenía saldo), o
 haber devengado y devuelto (la entrega se anuló). Contablemente son situaciones
 distintas y el estado las distingue: `DEVENGADO`, `COBRADO_PARCIAL`, `COBRADO`,
-`EXONERADO`, `DEVUELTO`, `INCOBRABLE`, `REVERSADO`.
+`DEVUELTO`, `INCOBRABLE`, `REVERSADO`.
 
 `periodo_contable` permite cerrar meses; `asiento_contable_id` conecta con la
 doble partida de M3, donde el ingreso impacta contra la cuenta configurada en el
@@ -328,14 +367,17 @@ cobranza de M8 en lugar de reintentar indefinidamente.
 
 ---
 
-### `ExencionComision` / `exencion_comision`, `CampanaPromocional` / `campana_promocional`, `AplicacionPromocion` / `aplicacion_promocion`
+### `CampanaPromocional` / `campana_promocional` y `AplicacionPromocion` / `aplicacion_promocion`
 
 **Qué son.** No cobrar, con nombre y apellido.
 
 **Para qué sirven (negocio).** Toda plataforma termina regalando comisiones: por
-campaña, por cortesía tras un error, por convenio institucional. La diferencia
-entre hacerlo bien y hacerlo mal es si queda registro de **quién lo autorizó, por
-qué motivo, con qué tope y hasta cuándo**.
+campaña o por cortesía tras un error. La diferencia entre hacerlo bien y hacerlo
+mal es si queda registro de **por qué motivo, con qué tope y hasta cuándo**.
+
+> **Retirada (D21, H3.S8.M3).** La comisión de Pasanaku es un porcentaje único sobre la
+> cuota, sin descuentos ni exenciones: la tabla `exencion_comision` y el estado de devengo
+> `EXONERADO` salieron del modelo (expandir, migrar, contraer; regla 97.3.5).
 
 `campana_promocional` agrega presupuesto: una promoción con `presupuesto_maximo`
 se apaga sola cuando lo consume, en vez de descubrirse a fin de mes.
@@ -466,5 +508,25 @@ ganar, y por eso no tiene motivo para inflar el grupo ni para apurar una entrega
 1. *"¿Por qué me descontaron Bs 18?"* → [[cotizacion_comision]] + [[devengo_comision]] + el concepto del tarifario vigente al momento.
 2. *"¿Cuánto cobraba la plataforma en marzo del año pasado?"* → el tarifario versión N, intacto.
 3. *"¿Avisaron antes de subir la comisión?"* → [[cambio_tarifario]] con fecha, canal y cantidad de notificados.
-4. *"¿Cuánto ganó realmente la plataforma este mes?"* → [[liquidacion_ingresos]], neta de devoluciones, exenciones y costos de proveedor.
-5. *"¿Quién autorizó no cobrarle a este grupo?"* → [[exencion_comision]], con autorizante, motivo y vigencia.
+4. *"¿Cuánto ganó realmente la plataforma este mes?"* → [[liquidacion_ingresos]], neta de devoluciones y costos de proveedor.
+5. *"¿Cuánto de lo que pagué por el QR fue la comisión de Pasanaku?"* → [[orden_cobro]] (`monto_comision`, línea aparte del mismo QR) + [[cotizacion_comision]] + el devengo que la asienta aparte del pozo.
+
+
+---
+
+## Tablas incorporadas después de la redacción original
+
+> Fichas escritas para el catálogo de datos (trabajo `docs/trabajo/2026-10-16-tableros-por-rol`, H7). Cada
+> afirmación sale de la fuente que se cita al pie de la ficha: no agregan reglas, las explican.
+
+### `EventoSignificativoSin` / `evento_significativo_sin`
+
+**Qué es.** Un período en que la facturación electrónica no pudo enviarse al SIN (por ejemplo, porque el servicio no respondió), declarado como evento significativo.
+
+**Para qué sirve (negocio).** Que las facturas emitidas sin conexión sigan siendo válidas: se registra el evento y después se envían en lote dentro del plazo que fija el SIN.
+
+**Por qué debe existir.** Sin el evento, las facturas emitidas fuera de línea quedarían sin respaldo ante el SIN y la plataforma incumpliría su obligación tributaria.
+
+**A nivel de sistema.** `codigo_evento` y `cufd_evento` identifican el evento ante el SIN. `fecha_inicio`, `fecha_fin` y `cantidad_documentos_offline` delimitan lo emitido sin conexión. `plazo_registro` es el límite para registrarlo. `codigo_recepcion_evento` es único cuando el SIN lo acepta.
+
+*Fuente: CU-32 (flujo 3a); `servicios/tarifas/.../CU32EmitirFactura.java`.*

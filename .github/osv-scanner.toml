@@ -14,3 +14,81 @@
 # id = "GHSA-xxxx-xxxx-xxxx"
 # ignoreUntil = 2026-10-21   # <= 30 dias desde que se registra (AMB-9)
 # reason = "MEDIUM, sin ruta de explotacion en este monorepo: <detalle>. Revisar antes de la fecha."
+
+# H17 (2026-10-12): excepciones con fecha de revision, mientras se planifica la migracion
+# de Spring Boot 3.5 a 4.x (Spring Framework 7). El parche de Spring Framework esta solo en 7.0.9
+# (verificado: no existe 6.2.20 en Maven Central). Cada advisory exige un mecanismo concreto que el
+# codigo NO usa, y la prueba SpringSinSuperficieVulnerableBarridoTest falla si empieza a usarlo.
+# Detalle de cada advisory leido en github.com/advisories el 2026-10-12.
+# 2026-11-21 · Renovadas por decision de Pablo (DECISIONES.md, tanda 10) tras re-verificar las cuatro al
+# vencer: sin spring-webmvc/webflux 6.2.20 ni Spring Boot 3.5.17 (unico arreglo: 7.0.x); barrido
+# SpringSinSuperficieVulnerableBarridoTest en verde; braces sigue en 3.0.3 sin fix. Migracion a Spring Boot 4
+# en el plan, antes de este vencimiento.
+# 2026-12-25 · Renovadas por decision del usuario de la sesion orquestadora («Renovar excepciones»,
+# docs/trabajo/2026-12-25-merge-y-relanzamiento/) tras vencer el 2026-12-21. Re-verificado: sin Spring Boot 3.5.17
+# ni spring 6.2.20; braces sigue con last_affected 3.0.3 y sin fix (api.osv.dev, 2026-12-25); barrido en verde.
+[[IgnoredVulns]]
+id = "GHSA-j9f9-w8pj-32f8"
+ignoreUntil = 2027-01-24
+reason = "CVE-2026-47890: corrupcion de streams SSE al renderizar fragmentos de vistas (webmvc y webflux 6.2.0-6.2.19). El backend no usa SSE ni renderiza vistas (barrido SpringSinSuperficieVulnerableBarridoTest). Se quita al migrar a Spring 7."
+
+[[IgnoredVulns]]
+id = "GHSA-pc63-qcmh-9cmg"
+ignoreUntil = 2027-01-24
+reason = "CVE-2026-47884: path traversal en XsltView con un mapeo /** que renderiza vistas (webmvc 6.2.0-6.2.19). El backend no usa XsltView ni resolvers de vistas (barrido). Se quita al migrar a Spring 7."
+
+# 2026-12-03 · Quitada la excepcion GHSA-9qf2-26p9-2q2q (CVE-2026-47892, solo spring-webflux): el unico
+# modulo con webflux era el gateway Spring, retirado por ADR-060 (Kong). Verificado: ningun gradle.lockfile
+# del repo trae org.springframework:spring-webflux, asi que la excepcion ya no tapa nada y sobra.
+
+# 2026-12-25 · Quitada GHSA-vfj7-8cjw-p6xm (braces): el advisory fue retirado (withdrawn 2026-10-23 en
+# api.osv.dev) y OSV-Scanner la marca como «unused ignore».
+
+# 2026-12-04 · GHSA-549f-4rpc-3rw9 (CVE-2026-59281), MEDIUM 6.1. Leido en github.com/advisories el 2026-12-04.
+[[IgnoredVulns]]
+id = "GHSA-549f-4rpc-3rw9"
+ignoreUntil = 2027-01-24
+reason = "CVE-2026-59281: XSS al renderizar errores de binding con escape HTML (EscapedErrors / Errors.getFieldErrors() en vistas MVC o WebFlux), spring-web 6.2.0-6.2.19; arreglo open source solo en 7.0.9. El backend es API JSON: no usa EscapedErrors, escape HTML ni motores de vistas (docs/trabajo/2026-12-04-osv-ghsa-549f/evidencia/aplicabilidad.txt); ManejadorGlobalDeErrores lee BindingResult y responde JSON. El barrido SpringSinSuperficieVulnerableBarridoTest falla si aparecen. Misma fecha que las H17: se quita al migrar a Spring 7."
+
+# 2026-12-25 · Nuevas, misma decision y vencimiento (detalle en .github/.trivyignore y
+# docs/trabajo/2026-12-25-merge-y-relanzamiento/evidencia/aplicabilidad-cves.txt).
+[[IgnoredVulns]]
+id = "GHSA-96vf-qc2m-7q49"
+ignoreUntil = 2027-01-24
+reason = "CVE-2026-59282: DoS por data binding con rutas de propiedad del usuario (spring-beans 6.2.19, arreglo solo en 7.0.9). Sin @ModelAttribute/@InitBinder/DataBinder/BeanWrapper ni objetos ligados desde query o form en los 548 contratos; el barrido falla si aparecen."
+
+[[IgnoredVulns]]
+id = "GHSA-53cv-4frm-9p27"
+ignoreUntil = 2027-01-24
+reason = "CVE-2026-47889: cookies sin SameSite en WebFlux sobre Jetty 12 (spring-web 6.2.19). El backend es servlet sobre Tomcat; ningun lockfile trae spring-webflux ni jetty."
+
+[[IgnoredVulns]]
+id = "GHSA-cqhh-73qg-8434"
+ignoreUntil = 2027-01-24
+reason = "CVE-2026-59313: corrupcion SSE en el framework funcional de Spring MVC (6.2.19). Sin RouterFunction ni SSE (barridos de SpringSinSuperficieVulnerableBarridoTest)."
+
+[[IgnoredVulns]]
+id = "GHSA-ppj6-m59w-vr92"
+ignoreUntil = 2027-01-24
+reason = "CVE-2026-111108 (CRITICAL, kafka-clients 3.9.2, arreglo solo en 4.2.2+): memoria desmedida al leer arrays del protocolo Kafka. El unico par que envia protocolo Kafka a los servicios es el broker propio en la red interna, sin puerto publico. Riesgo residual: broker comprometido; el broker se revisa aparte."
+
+[[IgnoredVulns]]
+id = "GHSA-7xcv-9qfj-9q57"
+ignoreUntil = 2027-01-24
+reason = "CVE-2026-111115 (kafka-clients 3.9.2, arreglo solo en 4.2.2+): memoria desmedida por campos etiquetados del protocolo flexible. Mismo motivo que GHSA-ppj6-m59w-vr92."
+
+# 2026-12-25 · Spring Boot 3.5.16 y Spring Security 6.5.11, sin parche en la linea (arreglo solo en Boot 4 / Security 7).
+[[IgnoredVulns]]
+id = "GHSA-qrf8-rpgm-gx6r"
+ignoreUntil = 2027-01-24
+reason = "CVE-2026-59414 (CRITICAL): matchers de EndpointRequest y PathRequest que no normalizan la barra final. El backend no usa ninguno de los dos: ConfiguracionDeSeguridad (plataforma/comun-web) declara requestMatchers con patrones de texto y todo lo demas exige JWT. El barrido falla si aparecen EndpointRequest o PathRequest."
+
+[[IgnoredVulns]]
+id = "GHSA-jvvm-h938-83p5"
+ignoreUntil = 2027-01-24
+reason = "CVE-2026-59273: SpEL sin restricciones en ELRequestMatcher al ligar entrada a una propiedad de ese tipo. El backend no usa ELRequestMatcher ni data binding sobre beans (barrido: ELRequestMatcher, @ModelAttribute, @InitBinder, DataBinder, BeanWrapper)."
+
+[[IgnoredVulns]]
+id = "GHSA-vj7f-9q44-g5xv"
+ignoreUntil = 2027-01-24
+reason = "CVE-2026-59276 (MODERATE): comparaciones de tiempo no constante en componentes de Spring Security. El backend es resource server JWT sin estado: CSRF deshabilitado, sin formLogin, httpBasic, rememberMe ni oauth2Login; la firma del JWT la verifica Nimbus. La lista exacta de componentes afectados no se pudo leer completa (riesgo residual declarado en el reporte)."

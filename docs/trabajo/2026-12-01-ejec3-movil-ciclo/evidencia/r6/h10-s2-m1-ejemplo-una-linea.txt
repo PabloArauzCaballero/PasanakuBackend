@@ -1,0 +1,13 @@
+$ (apps/movil, sin --update-goldens) flutter test test/goldens/h10_texto_200_test.dart
+00:02 +3: All tests passed!
+rc=0
+$ (diseno_flutter) flutter test test/widget/semantica_de_campos_test.dart
+00:01 +12: All tests passed!
+$ (apps/movil) flutter test test/identidad test/widget
+01:53 +431: All tests passed!
+$ (diseno_flutter) flutter test test/unidad test/widget
+00:30 +174: All tests passed!
+$ flutter test test/a11y
+00:02 +16: All tests passed!
+$ flutter test test/goldens
+00:03 +20: All tests passed!

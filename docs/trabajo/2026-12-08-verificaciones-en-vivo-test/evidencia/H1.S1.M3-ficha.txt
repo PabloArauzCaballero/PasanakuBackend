@@ -1,0 +1,21 @@
+# Catálogo de datos en TEST: aportes.evento_consumido — cambio, recarga, base y reversión
+$ node vivo/m3.mjs (Revisión = Necesita revisión)
+guardado -> PUT /api/v1/indicadores/catalogo-de-datos/aportes/evento_consumido/gobierno 200
+alertas: 
+tras recargar: Estado = Activa | Revisión = Necesita revisión
+ esquema |      tabla       | estado |  estado_revision  |                     nota                      |        actualizado_en         | version 
+---------+------------------+--------+-------------------+-----------------------------------------------+-------------------------------+---------
+ aportes | evento_consumido | ACTIVA | NECESITA_REVISION | Verificación en vivo 2026-12-08 (sesión de pr | 2026-12-08 10:25:39.196631-04 |       1
+(1 row)
+
+
+$ node vivo/m3.mjs (reversión: Revisión = Detectada)
+guardado -> PUT /api/v1/indicadores/catalogo-de-datos/aportes/evento_consumido/gobierno 200
+alertas: 
+tras recargar: Estado = Activa | Revisión = Detectada
+ esquema |      tabla       | estado | estado_revision |                     nota                      | version 
+---------+------------------+--------+-----------------+-----------------------------------------------+---------
+ aportes | evento_consumido | ACTIVA | DETECTADA       | Revertido tras la verificación en vivo 2026-1 |       2
+(1 row)
+
+Veredicto: PUT .../gobierno 200, el estado nuevo persiste al recargar y en auditoria.ficha_gobierno_tabla (version 1). Revertido a DETECTADA (version 2), que es el valor que la pantalla mostraba antes.

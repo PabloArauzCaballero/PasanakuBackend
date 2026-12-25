@@ -1,5 +1,5 @@
 -- Catálogos mínimos de contabilidad ERP (M13) y publicidad (M14): categorías de activo fijo con sus cuentas contables, centros de costo y el inventario de espacios publicitarios de la app.
--- GENERADO desde seeders/minimos/21-contabilidad-y-publicidad.json — no editar a mano.
+-- GENERADO desde infra/seeders/minimos/21-contabilidad-y-publicidad.json — no editar a mano.
 
 INSERT INTO centro_costo (codigo, nombre, tipo, activo) VALUES
   ('CC-PLATAFORMA', 'Plataforma y tecnología', 'AREA', TRUE),

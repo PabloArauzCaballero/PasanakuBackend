@@ -1,0 +1,189 @@
+##### psql -f repro_tya_dinero_001.sql
+SET
+BEGIN
+INSERT 0 1
+INSERT 0 2
+COMMIT
+psql:docs/trabajo/2026-11-21-f1-integridad-mayor/evidencia/repro_tya_dinero_001.sql:13: ERROR:  R-AUD-14: el asiento 00000000-0000-0000-0000-0000000000a1 ya esta en firme; una linea nueva no entra (corrija con un contra-asiento)
+psql:docs/trabajo/2026-11-21-f1-integridad-mayor/evidencia/repro_tya_dinero_001.sql:17: ERROR:  R-AUD-14: el asiento 00000000-0000-0000-0000-0000000000a1 ya esta en firme; una linea nueva no entra (corrija con un contra-asiento)
+BEGIN
+INSERT 0 1
+psql:docs/trabajo/2026-11-21-f1-integridad-mayor/evidencia/repro_tya_dinero_001.sql:24: ERROR:  new row for relation "movimiento_contable" violates check constraint "ck_movimiento_contable_un_lado"
+ROLLBACK
+BEGIN
+INSERT 0 1
+psql:docs/trabajo/2026-11-21-f1-integridad-mayor/evidencia/repro_tya_dinero_001.sql:31: ERROR:  new row for relation "movimiento_contable" violates check constraint "ck_movimiento_contable_un_lado"
+ROLLBACK
+BEGIN
+INSERT 0 1
+psql:docs/trabajo/2026-11-21-f1-integridad-mayor/evidencia/repro_tya_dinero_001.sql:37: ERROR:  R-AUD-05: asiento 00000000-0000-0000-0000-0000000000a4 en firme con 0 lineas; necesita al menos dos
+RESET
+                  id                  |   estado   | lineas |  debe  | haber  
+--------------------------------------+------------+--------+--------+--------
+ 00000000-0000-0000-0000-0000000000a1 | CONFIRMADO |      2 | 100.00 | 100.00
+(1 row)
+
+##### psql -f repro_set_constraints.sql
+SET
+BEGIN
+INSERT 0 1
+INSERT 0 2
+SET CONSTRAINTS
+psql:docs/trabajo/2026-11-21-f1-integridad-mayor/evidencia/repro_set_constraints.sql:12: ERROR:  R-AUD-05: asiento 00000000-0000-0000-0000-0000000000b1 descuadrado (debe=1099.00, haber=100.00)
+ROLLBACK
+RESET
+ id | lineas | debe | haber 
+----+--------+------+-------
+(0 rows)
+
+##### psql -f verificar_append_only.sql
+--- resumen por resultado (esperado: solo permission denied)
+     resultado     |   op   | intentos | tablas 
+-------------------+--------+----------+--------
+ permission denied | DELETE |      945 |    113
+ permission denied | UPDATE |      945 |    113
+(2 rows)
+
+--- combinaciones PERMITIDAS (esperado: 0 filas)
+ tabla | rol | op | resultado 
+-------+-----+----+-----------
+(0 rows)
+
+--- detalle por tabla (rol dueño)
+                   tabla                   |          rol          |                      resultado                      
+-------------------------------------------+-----------------------+-----------------------------------------------------
+(113 rows)
+
+--- regla 91.1.3: categorias que deben estar selladas (esperado: todas true)
+          cat          |                 tabla                 | sellada 
+-----------------------+---------------------------------------+---------
+ asiento               | nucleo_financiero.asiento_contable    | t
+ movimiento contable   | nucleo_financiero.movimiento_contable | t
+ bitacora              | comun.bitacora_evento                 | t
+ evento de reputacion  | transparencia.evento_reputacion       | t
+ movimiento de fondo   | garantia.movimiento_fondo             | t
+ abono de recuperacion | garantia.abono_recuperacion           | t
+(6 rows)
+
+##### psql -f verificar_idempotencia.sql
+ organizador.decision_habilitacion       | false)
+ organizador.tarea_automatizada          | true)
+ publicidad.compra_a_aliado              | false)
+ publicidad.compra_a_aliado_operacion    | false)
+ publicidad.denuncia_resena              | false)
+ publicidad.documento_socio_comercial    | false)
+ publicidad.expediente_kyb_socio         | false)
+ publicidad.importacion_catalogo         | false)
+ publicidad.resena_compra                | false)
+ publicidad.sugerencia_socio             | false)
+ tarifas.cotizacion_comision             | true)
+ tarifas.devengo_comision                | true)
+ tarifas.devolucion_comision             | true)
+ tarifas.version_parametro               | false)
+(54 rows)
+
+--- (1b) esperado 0
+ columnas_sin_unique 
+---------------------
+                   0
+(1 row)
+
+psql:docs/trabajo/2026-11-21-f1-integridad-mayor/evidencia/verificar_idempotencia.sql:101: NOTICE:  table "origen" does not exist, skipping
+--- (2) segundo INSERT con la misma clave, con el rol de la aplicacion (esperado: RECHAZADO 23505 por el indice de la clave)
+                  tabla                  | filas_con_clave |                      obtenido                       
+-----------------------------------------+-----------------+-----------------------------------------------------
+ aportes.intento_pago                    |               6 | RECHAZADO 23505 uq_intento_pago_idem
+ aportes.orden_cobro                     |               6 | RECHAZADO 23505 uq_orden_cobro_idem
+ aportes.pago                            |              11 | RECHAZADO 23505 uq_pago_idem
+ aportes.webhook_pasarela                |               5 | RECHAZADO 23505 uq_webhook_idem
+ entregas.fondeo_entrega                 |               0 | SIN FILAS CON CLAVE EN LAS SEMILLAS: no se ejercita
+ entregas.orden_desembolso               |               1 | RECHAZADO 23505 uq_orden_desembolso_clave
+ erp.pago_a_proveedor                    |               0 | SIN FILAS CON CLAVE EN LAS SEMILLAS: no se ejercita
+ nucleo_financiero.orden_recarga         |               6 | RECHAZADO 23505 uq_recarga_idem
+ nucleo_financiero.orden_retiro          |               1 | RECHAZADO 23505 uq_retiro_idem
+ nucleo_financiero.transaccion_billetera |              26 | RECHAZADO 23505 uq_tx_idem
+ tarifas.cotizacion_comision             |               1 | RECHAZADO 23505 uq_cotizacion_idem
+ tarifas.devengo_comision                |               1 | RECHAZADO 23505 uq_devengo_idem
+(12 rows)
+
+##### psql -f verificar_importes.sql
+ n  |       tabla       |         columna          | valor  | esperado  |                        obtenido                        | veredicto 
+----+-------------------+--------------------------+--------+-----------+--------------------------------------------------------+-----------
+  1 | obligacion_aporte | monto_pagado             | -0.01  | RECHAZADO | RECHAZADO ck_obligacion_aporte_monto_pagado            | PASS
+  2 | obligacion_aporte | monto_pagado             | 0.00   | ACEPTADO  | ACEPTADO                                               | PASS
+  3 | obligacion_aporte | monto_pagado             | 0.01   | ACEPTADO  | ACEPTADO                                               | PASS
+  4 | obligacion_aporte | monto_recargo            | -0.01  | RECHAZADO | RECHAZADO ck_obligacion_aporte_monto_recargo           | PASS
+  5 | obligacion_aporte | monto_recargo            | 0.00   | ACEPTADO  | ACEPTADO                                               | PASS
+  6 | obligacion_aporte | monto_recargo            | 0.01   | ACEPTADO  | ACEPTADO                                               | PASS
+  7 | obligacion_aporte | monto_condonado          | -0.01  | RECHAZADO | RECHAZADO ck_obligacion_aporte_monto_condonado         | PASS
+  8 | obligacion_aporte | monto_condonado          | 0.00   | ACEPTADO  | ACEPTADO                                               | PASS
+  9 | obligacion_aporte | monto_condonado          | 0.01   | ACEPTADO  | ACEPTADO                                               | PASS
+ 10 | obligacion_aporte | monto_cubierto_garantia  | -0.01  | RECHAZADO | RECHAZADO ck_obligacion_aporte_monto_cubierto_garantia | PASS
+ 11 | obligacion_aporte | monto_cubierto_garantia  | 0.00   | ACEPTADO  | ACEPTADO                                               | PASS
+ 12 | obligacion_aporte | monto_cubierto_garantia  | 0.01   | ACEPTADO  | ACEPTADO                                               | PASS
+ 13 | orden_cobro       | monto_exacto             | -0.01  | RECHAZADO | RECHAZADO ck_orden_cobro_monto_exacto                  | PASS
+ 14 | orden_cobro       | monto_exacto             | 0.00   | ACEPTADO  | ACEPTADO                                               | PASS
+ 15 | orden_cobro       | monto_exacto             | 0.01   | ACEPTADO  | ACEPTADO                                               | PASS
+ 16 | pago              | monto_comision_proveedor | -0.01  | RECHAZADO | ERROR 42501 permission denied for table pago           | FAIL
+ 17 | pago              | monto_comision_proveedor | 0.00   | ACEPTADO  | ERROR 42501 permission denied for table pago           | FAIL
+ 18 | pago              | monto_comision_proveedor | 0.01   | ACEPTADO  | ERROR 42501 permission denied for table pago           | FAIL
+ 19 | pago              | monto_neto_acreditado    | -0.01  | RECHAZADO | ERROR 42501 permission denied for table pago           | FAIL
+ 20 | pago              | monto_neto_acreditado    | 0.00   | ACEPTADO  | ERROR 42501 permission denied for table pago           | FAIL
+ 21 | pago              | monto_neto_acreditado    | 0.01   | ACEPTADO  | ERROR 42501 permission denied for table pago           | FAIL
+ 22 | reembolso         | monto                    | -50.00 | RECHAZADO | RECHAZADO ck_reembolso_monto                           | PASS
+ 23 | reembolso         | monto                    | -0.01  | RECHAZADO | RECHAZADO ck_reembolso_monto                           | PASS
+ 24 | reembolso         | monto                    | 0.00   | RECHAZADO | RECHAZADO ck_reembolso_monto                           | PASS
+ 25 | reembolso         | monto                    | 0.01   | ACEPTADO  | ACEPTADO                                               | PASS
+ 26 | reembolso         | monto                    | 100.00 | ACEPTADO  | ACEPTADO                                               | PASS
+ 27 | disputa_pago      | monto_disputado          | -0.01  | RECHAZADO | RECHAZADO ck_disputa_pago_monto_disputado              | PASS
+ 28 | disputa_pago      | monto_disputado          | 0.00   | ACEPTADO  | ACEPTADO                                               | PASS
+ 29 | disputa_pago      | monto_disputado          | 10.00  | ACEPTADO  | ACEPTADO                                               | PASS
+(29 rows)
+
+ pass | fail 
+------+------
+   23 |    6
+(1 row)
+
+##### psql -f verificar_mayor_valido.sql
+SET
+BEGIN
+INSERT 0 1
+INSERT 0 2
+COMMIT
+BEGIN
+INSERT 0 1
+INSERT 0 2
+COMMIT
+BEGIN
+SAVEPOINT
+INSERT 0 1
+RELEASE
+SAVEPOINT
+INSERT 0 2
+RELEASE
+COMMIT
+RESET
+                  id                  |   estado   | lineas |  debe  | haber  
+--------------------------------------+------------+--------+--------+--------
+ 00000000-0000-0000-0000-0000000000c1 | CONFIRMADO |      2 | 100.00 | 100.00
+ 00000000-0000-0000-0000-0000000000c2 | REVERSADO  |      2 | 100.00 | 100.00
+ 00000000-0000-0000-0000-0000000000c3 | CONFIRMADO |      2 |   5.00 |   5.00
+(3 rows)
+
+-- nota: casos 16-21 de verificar_importes.sql hacen UPDATE sobre pago con svc_aportes; hoy ese rol NO tiene UPDATE sobre pago (endurecimiento posterior, tabla sellada), por eso el guion da 42501. Se comprueba el CHECK directamente y el rechazo con el rol dueño:
+ conrelid  |             conname              |                pg_get_constraintdef                
+-----------+----------------------------------+----------------------------------------------------
+ pago      | ck_pago_monto_comision_proveedor | CHECK ((monto_comision_proveedor >= (0)::numeric))
+ pago      | ck_pago_monto_neto_acreditado    | CHECK ((monto_neto_acreditado >= (0)::numeric))
+ reembolso | ck_reembolso_monto               | CHECK ((monto > (0)::numeric))
+(3 rows)
+
+BEGIN
+ERROR:  R-AUD-01: pago es append-only; corrija con el movimiento inverso
+CONTEXT:  PL/pgSQL function fn_aud_bloquear_mutacion() line 3 at RAISE
+ filas_seed_pago 
+-----------------
+              11
+(1 row)
+

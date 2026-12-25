@@ -1,0 +1,43 @@
+{
+  "productor": "identidad",
+  "consumidor": "entregas",
+  "version": 1,
+  "estado": "PROPUESTA DEL CONSUMIDOR (EJEC10 H15, R10-26, 2026-12-02): identidad todavia no emite este acto; lo implementa EJEC-13 en claude/mvp-ejec13-stepup-v2. Entregas lo valida hoy contra un doble declarado (regla 65).",
+  "descripcion": "La evidencia step-up v2 (JWT RS256 firmado con el JWKS de identidad) con la que un OPERADOR de backoffice confirma con segundo factor la decision sobre la titularidad de una cuenta destino (P-25) y su revision por un segundo operador (P-25b, R10-27). Es un acto SIN plata: no lleva monto ni moneda. La revision P-25b usa el MISMO acto y el MISMO recurso: no hay un acto REVISAR aparte. Consumidor: entregas, POST /cuentas-bancarias/{cuentaId}/verificacion-operador (CU18VerificarPorOperador, EvidenciaDeStepUpJwt).",
+  "transporte": "campo evidenciaMfa del cuerpo del pedido (nunca en la URL ni en un log)",
+  "claims": {
+    "iss": "aportaya-identidad",
+    "aud": "contiene aportaya-entregas (la audiencia propia de entregas; la de nucleo-financiero no sirve)",
+    "sub": "uuid del operador que actua (= el usuario de la sesion BACKOFFICE)",
+    "jti": "uuid, se consume una sola vez (uq_verificacion_cuenta_destino_jti)",
+    "exp": "vigente, sin margen de reloj",
+    "proposito": "ADMIN",
+    "acr": "mfa",
+    "acto": "VERIFICAR_CUENTA_DESTINO",
+    "recurso": "uuid de entregas.cuenta_bancaria_beneficiario (la cuenta destino que se decide o se revisa)"
+  },
+  "consumidorExige": ["iss", "aud", "sub", "jti", "exp", "proposito", "acr", "acto", "recurso"],
+  "consumidorRechaza": [
+    "monto presente (un acto sin plata firmado con monto se firmo para otra cosa)",
+    "moneda presente",
+    "acto distinto de VERIFICAR_CUENTA_DESTINO",
+    "recurso distinto de la cuenta del pedido (otra cuenta, la entrega o la orden)",
+    "aud sin aportaya-entregas"
+  ],
+  "ejemplo": {
+    "iss": "aportaya-identidad",
+    "aud": ["aportaya-entregas"],
+    "sub": "e3000000-0000-4000-8000-000000000001",
+    "jti": "e3000000-0000-4000-8000-000000000002",
+    "proposito": "ADMIN",
+    "acr": "mfa",
+    "amr": ["totp"],
+    "acto": "VERIFICAR_CUENTA_DESTINO",
+    "recurso": "e3000000-0000-4000-8000-000000000003"
+  },
+  "garantias": [
+    "identidad agrega VERIFICAR_CUENTA_DESTINO -> aportaya-entregas a AUDIENCIA_DEL_ACTO y permite recurso SIN monto ni moneda para este acto (hoy AtaduraDeEvidencia exige monto para toda audiencia que no sea la de gobierno: R10-26)",
+    "sin datos personales en los claims: solo identificadores (regla 90.2)",
+    "prueba del lado consumidor: servicios/entregas/src/test/java/bo/aportaya/entregas/ContratoVerificarCuentaDestinoTest.java; falta la del lado productor en identidad (regla 98.1.4)"
+  ]
+}

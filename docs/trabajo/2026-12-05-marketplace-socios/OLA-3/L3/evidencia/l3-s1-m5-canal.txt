@@ -1,0 +1,45 @@
+$ (cd apps/movil && dart analyze --fatal-infos lib/pantallas/conversaciones lib/infraestructura/canal_en_vivo_websocket.dart lib/dominio/puertos/canal_en_vivo.dart test/conversaciones)
+Analyzing conversaciones, canal_en_vivo_websocket.dart, canal_en_vivo.dart, conversaciones...
+No issues found!
+EXIT=0
+$ (cd apps/movil && flutter test test/conversaciones/unidad/canal_test.dart test/conversaciones/unidad/automata_test.dart)
+Resolving dependencies...
+Downloading packages...
+! google_mlkit_commons 0.13.0 from path terceros/google_mlkit_commons (overridden)
+! google_mlkit_face_detection 0.15.1 from path terceros/google_mlkit_face_detection (overridden)
+Got dependencies!
+59 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+00:00 +0: loading /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/canal_test.dart
+00:00 +0: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/canal_test.dart: correcto primer marco: autenticar con boleto y reanudar; la URL no lleva boleto
+00:00 +1: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/canal_test.dart: correcto ping → pong con el mismo n; evento y ack se publican
+00:00 +2: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/canal_test.dart: correcto codificar: solo los campos del protocolo
+00:00 +3: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/canal_test.dart: límite reanudar se corta en 200 conversaciones
+00:00 +4: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/canal_test.dart: límite marco de tipo desconocido no rompe el canal
+00:00 +5: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/canal_test.dart: límite 1001 (despliegue): reconecta ya con boleto nuevo y reanuda
+00:00 +6: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/canal_test.dart: límite 4429 con 7 s indicados espera eso
+00:00 +7: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/automata_test.dart: correcto iniciar → boleto → socket → autenticando → listo
+00:00 +8: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/automata_test.dart: correcto iniciar → boleto → socket → autenticando → listo
+00:00 +9: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/canal_test.dart: inválido 4401: pide otro boleto y reabre
+00:00 +10: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/canal_test.dart: inválido 4401: pide otro boleto y reabre
+00:00 +11: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/canal_test.dart: inválido 4401: pide otro boleto y reabre
+00:00 +12: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/automata_test.dart: límite backoff crece y se acota a 30 s, con jitter dentro del rango
+00:00 +13: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/canal_test.dart: inválido boleto con 401 → requiere sesión, sin socket
+00:00 +14: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/automata_test.dart: límite red caída repetida: cada intento espera más y pide boleto nuevo
+00:00 +15: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/canal_test.dart: inválido 1009 (marco grande) → espera y reconecta
+00:00 +16: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/canal_test.dart: inválido 1009 (marco grande) → espera y reconecta
+00:00 +17: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/canal_test.dart: inválido 1009 (marco grande) → espera y reconecta
+00:00 +18: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/canal_test.dart: inválido 1009 (marco grande) → espera y reconecta
+00:00 +19: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/canal_test.dart: inválido 1009 (marco grande) → espera y reconecta
+00:00 +20: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/canal_test.dart: inválido 1009 (marco grande) → espera y reconecta
+00:00 +21: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/canal_test.dart: inválido 1009 (marco grande) → espera y reconecta
+00:00 +22: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/automata_test.dart: inválido 1008 reconecta con backoff
+00:00 +23: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/canal_test.dart: inválido 4403 → sin acceso y no reconecta
+00:00 +24: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/canal_test.dart: inválido 4403 → sin acceso y no reconecta
+00:00 +25: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/canal_test.dart: inválido 4403 → sin acceso y no reconecta
+00:00 +26: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/canal_test.dart: inválido 4403 → sin acceso y no reconecta
+00:00 +27: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/automata_test.dart: inválido transiciones fuera de orden se ignoran
+00:00 +28: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/canal_test.dart: inválido subprotocolo distinto → no se usa el socket
+00:00 +29: /home/user/PasanakuBackend/apps/movil/test/conversaciones/unidad/canal_test.dart: inválido red caída (puerto cerrado) → esperando reintento
+00:00 +30: All tests passed!
+EXIT=0

@@ -1,0 +1,53 @@
+# H4.S5.M1 — linea base de erp ANTES del cambio
+# commit b04e0183f · 2026-12-03 · PostgreSQL 16 real (Testcontainers)
+$ ./gradlew :servicios:erp:test :servicios:erp:webTest :servicios:erp:integrationTest --console=plain
+BUILD SUCCESSFUL in 54s
+exit=0
+test 5/5 · webTest 52/52 · integrationTest 117/117 (23 clases), 0 fallos, 0 skipped
+ name="bo.aportaya.erp.CU100PeriodosTest"  tests="6"  failures="0"  errors="0" 
+  PASS "Dado un ejercicio con enero cerrado · Cuando Contabilidad pide sus periodos · Entonces ve los doce en orden, enero con su cierre y totales sellados, y los abiertos sin totales"
+  PASS "Dados tres ejercicios · Cuando Contabilidad los recorre de a dos · Entonces van del mas reciente al mas antiguo, cada uno con sus doce periodos, sin repetir ninguno"
+  PASS "Dado un dia que ningun periodo contiene · Cuando se consulta el periodo vigente · Entonces responde SIN_PERIODO_VIGENTE y no elige uno cualquiera"
+  PASS "rechaza los periodos de un ejercicio inexistente: AP-CU100-05, no una lista vacia"
+  PASS "Dado un periodo vigente ya cerrado · Cuando se consulta el periodo vigente · Entonces vuelve con estado CERRADO: el estado se informa, no se salta al mes siguiente"
+  PASS "Dado un ejercicio abierto y el reloj en la noche del 31 de marzo en La Paz · Cuando se consulta el periodo vigente · Entonces es marzo, aunque en UTC ya sea primero de abril"
+ name="bo.aportaya.erp.CU100RechazosTest"  tests="4"  failures="0"  errors="0" 
+  PASS "rechaza por R-AUD-01"
+  PASS "rechaza por R-AUD-05"
+  PASS "rechaza por R-AUD-06"
+  PASS "rechaza por R-CTB-01"
+ name="bo.aportaya.erp.CU100Test"  tests="8"  failures="0"  errors="0" 
+  PASS "concurrencia: dos transacciones sobre el mismo agregado, una gana y nunca hay doble efecto"
+  PASS "cuadre: la suma de debitos iguala la de creditos, al centavo"
+  PASS "evento duplicado y fuera de orden: un solo efecto"
+  PASS "compensacion: se fuerza el fallo de cada paso y el sistema queda cuadrado"
+  PASS "Dado un período contable abierto con todos sus asientos cuadrados · Cuando Contabilidad solicita el cierre · Entonces se crea cierre_periodo_contable con total_debe = total_haber y el período pasa a CERRADO"
+  PASS "Dado un período contable ya cerrado · Cuando se intenta registrar un asiento_contable nuevo contra ese período · Entonces el sistema lo rechaza"
+  PASS "Dados dos períodos abiertos consecutivos del mismo ejercicio · Cuando se intenta cerrar el segundo antes que el primero · Entonces el sistema devuelve PERIODO_NO_ES_EL_MAS_ANTIGUO"
+  PASS "reintento: la misma clave de idempotencia dos veces devuelve la misma respuesta y un solo efecto"
+ name="bo.aportaya.erp.CU106DescargaTest"  tests="3"  failures="0"  errors="0" 
+  PASS "rechaza entregar un documento cuyo contenido ya no da su hash sellado: AP-CU106-04"
+  PASS "rechaza descargar un estado financiero inexistente: AP-CU106-03"
+  PASS "Dado un balance general generado sobre un mes cerrado · Cuando Contabilidad descarga su documento · Entonces el contenido entregado hashea al hash sellado al generarlo"
+ name="bo.aportaya.erp.CU106RechazosTest"  tests="4"  failures="0"  errors="0" 
+  PASS "rechaza por R-AUD-01"
+  PASS "rechaza por R-AUD-05"
+  PASS "rechaza por R-CTB-02"
+  PASS "rechaza por R-CTB-08"
+ name="bo.aportaya.erp.CU106Test"  tests="8"  failures="0"  errors="0" 
+  PASS "concurrencia: dos transacciones sobre el mismo agregado, una gana y nunca hay doble efecto"
+  PASS "cuadre: la suma de debitos iguala la de creditos, al centavo"
+  PASS "evento duplicado y fuera de orden: un solo efecto"
+  PASS "compensacion: se fuerza el fallo de cada paso y el sistema queda cuadrado"
+  PASS "Dado un período contable cerrado sin estado financiero previo · Cuando Contabilidad solicita el BALANCE_GENERAL de ese período · Entonces se crea estado_financiero_generado con su hash_contenido"
+  PASS "Dado un estado financiero ya generado para un período y tipo · Cuando se solicita generarlo de nuevo · Entonces el sistema devuelve YA_GENERADO_PARA_ESE_PERIODO"
+  PASS "Dada una asiento_plantilla activa con dos líneas balanceadas · Cuando se aplica antes del cierre del período · Entonces se crea un asiento_contable cuadrado con esas partidas"
+  PASS "reintento: la misma clave de idempotencia dos veces devuelve la misma respuesta y un solo efecto"
+
+$ grep -rn 'nucleo_financiero\.\|DSL.name("nucleo_financiero"' servicios/erp/src/main
+servicios/erp/src/main/java/bo/aportaya/erp/infraestructura/PeriodoRepositorio.java:162:        var a = DSL.table(DSL.name("nucleo_financiero", "asiento_contable")).as("a");
+servicios/erp/src/main/java/bo/aportaya/erp/infraestructura/PeriodoRepositorio.java:163:        var m = DSL.table(DSL.name("nucleo_financiero", "movimiento_contable")).as("m");
+servicios/erp/src/main/java/bo/aportaya/erp/infraestructura/PresupuestoRepositorio.java:134:        var a = DSL.table(DSL.name("nucleo_financiero", "asiento_contable")).as("a");
+servicios/erp/src/main/java/bo/aportaya/erp/infraestructura/PresupuestoRepositorio.java:135:        var m = DSL.table(DSL.name("nucleo_financiero", "movimiento_contable")).as("m");
+servicios/erp/src/main/java/bo/aportaya/erp/infraestructura/PresupuestoRepositorio.java:136:        var c = DSL.table(DSL.name("nucleo_financiero", "cuenta_contable")).as("c");
+servicios/erp/src/main/java/bo/aportaya/erp/infraestructura/PresupuestoRepositorio.java:193:        var c = DSL.table(DSL.name("nucleo_financiero", "cuenta_contable")).as("c");

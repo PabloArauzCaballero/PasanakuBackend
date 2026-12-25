@@ -1,35 +1,33 @@
 package bo.aportaya.publicidad.web;
 
 import bo.aportaya.plataforma.web.seguridad.Permiso;
+import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import bo.aportaya.publicidad.aplicacion.CU110AltaDeAnunciante;
 import bo.aportaya.publicidad.aplicacion.CU111CrearCampana;
 import bo.aportaya.publicidad.aplicacion.CU112ModerarPieza;
-import bo.aportaya.publicidad.aplicacion.CU113EntregarAnuncio;
-import bo.aportaya.publicidad.aplicacion.CU114LiquidarPublicidad;
+import bo.aportaya.publicidad.aplicacion.CU138ConsultarCatalogoDeAliados;
+import bo.aportaya.publicidad.aplicacion.ConsultarListadosDePublicidad;
+import bo.aportaya.publicidad.aplicacion.PropiedadDeAnunciante;
 import bo.aportaya.publicidad.web.generado.PublicidadApi;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaAnunciante;
-import bo.aportaya.publicidad.web.generado.modelo.EntradaAnuncio;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaCampana;
-import bo.aportaya.publicidad.web.generado.modelo.EntradaConversion;
-import bo.aportaya.publicidad.web.generado.modelo.EntradaEntrega;
-import bo.aportaya.publicidad.web.generado.modelo.EntradaLiquidacion;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaPieza;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaRechazo;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaRevision;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaSocio;
+import bo.aportaya.publicidad.web.generado.modelo.PaginaDeAnunciantes;
+import bo.aportaya.publicidad.web.generado.modelo.PaginaDeCampanas;
+import bo.aportaya.publicidad.web.generado.modelo.PaginaDePiezas;
+import bo.aportaya.publicidad.web.generado.modelo.PublicacionDelCatalogo;
 import bo.aportaya.publicidad.web.generado.modelo.SalidaAnunciante;
-import bo.aportaya.publicidad.web.generado.modelo.SalidaAnuncio;
 import bo.aportaya.publicidad.web.generado.modelo.SalidaCampana;
-import bo.aportaya.publicidad.web.generado.modelo.SalidaClic;
-import bo.aportaya.publicidad.web.generado.modelo.SalidaConsumo;
-import bo.aportaya.publicidad.web.generado.modelo.SalidaConversion;
-import bo.aportaya.publicidad.web.generado.modelo.SalidaEntrega;
-import bo.aportaya.publicidad.web.generado.modelo.SalidaLiquidacion;
 import bo.aportaya.publicidad.web.generado.modelo.SalidaPieza;
 import bo.aportaya.publicidad.web.generado.modelo.SalidaRevision;
 import bo.aportaya.publicidad.web.generado.modelo.SalidaSocio;
+import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -44,28 +42,59 @@ import org.springframework.web.bind.annotation.RestController;
  * comportamiento correcto, no un error del cliente.
  */
 @RestController
-public class PublicidadController implements PublicidadApi {
+public class PublicidadController extends RutasDeLaEntregaYLaLiquidacion implements PublicidadApi {
 
     private final CU110AltaDeAnunciante cu110;
     private final CU111CrearCampana cu111;
     private final CU112ModerarPieza cu112;
-    private final CU113EntregarAnuncio cu113;
-    private final CU114LiquidarPublicidad cu114;
     private final SesionDeLaPeticion sesion;
+    private final PropiedadDeAnunciante propiedad;
+    private final ListadosDePublicidadWeb listados;
+    private final CatalogoDeAliadosWeb catalogo;
 
     public PublicidadController(
             CU110AltaDeAnunciante cu110,
             CU111CrearCampana cu111,
             CU112ModerarPieza cu112,
-            CU113EntregarAnuncio cu113,
-            CU114LiquidarPublicidad cu114,
+            ConsultarListadosDePublicidad listados,
+            CU138ConsultarCatalogoDeAliados catalogo,
+            PropiedadDeAnunciante propiedad,
             SesionDeLaPeticion sesion) {
         this.cu110 = cu110;
         this.cu111 = cu111;
         this.cu112 = cu112;
-        this.cu113 = cu113;
-        this.cu114 = cu114;
         this.sesion = sesion;
+        this.propiedad = propiedad;
+        this.listados = new ListadosDePublicidadWeb(listados);
+        this.catalogo = new CatalogoDeAliadosWeb(catalogo);
+    }
+
+    @Override
+    @Permiso("PARTICIPANTE")
+    public ResponseEntity<PublicacionDelCatalogo> verPublicacionDeAliado(UUID publicacionId) {
+        return ResponseEntity.of(catalogo.una(publicacionId, sesion.actual()));
+    }
+
+    @Override
+    @Permiso("PUBLICIDAD_ANUNCIANTES")
+    public ResponseEntity<PaginaDeAnunciantes> listarAnunciantes(
+            List<String> estados, Integer limite, OffsetDateTime despuesDeFecha, UUID despuesDeId) {
+        return ResponseEntity.ok(listados.anunciantes(estados, limite, despuesDeFecha, despuesDeId, sesion.actual()));
+    }
+
+    @Override
+    @Permiso("PUBLICIDAD_APROBAR_CAMPANA")
+    public ResponseEntity<PaginaDeCampanas> listarCampanas(
+            List<String> estados, Integer limite, OffsetDateTime despuesDeFecha, UUID despuesDeId) {
+        return ResponseEntity.ok(listados.campanas(estados, limite, despuesDeFecha, despuesDeId, sesion.actual()));
+    }
+
+    @Override
+    @Permiso("PUBLICIDAD_MODERAR")
+    public ResponseEntity<PaginaDePiezas> listarPiezasCreativas(
+            String estadoModeracion, Integer limite, OffsetDateTime despuesDeFecha, UUID despuesDeId) {
+        return ResponseEntity.ok(
+                listados.piezas(estadoModeracion, limite, despuesDeFecha, despuesDeId, sesion.actual()));
     }
 
     // ------------------------------------------------------------------ CU-110 --
@@ -73,10 +102,19 @@ public class PublicidadController implements PublicidadApi {
     @Override
     @Permiso("PUBLICIDAD_ANUNCIANTES")
     public ResponseEntity<SalidaSocio> postularSocioComercial(UUID idempotencyKey, EntradaSocio cuerpo) {
-        Traza.marcarCasoDeUso("CU-110", cuerpo.getNumeroDocumento());
+        // Nunca el documento en la traza: los logs llevan identificadores, no contenidos (regla 90.2.1).
+        Traza.marcarCasoDeUso("CU-110", "postulacion-socio");
 
         UUID id = cu110.postularSocio(MapeoDePublicidad.socio(cuerpo), sesion.actual());
-        return ResponseEntity.status(HttpStatus.CREATED).body(socio(id, SalidaSocio.EstadoEnum.POSTULADO));
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(MapeoDePublicidad.socio(id, SalidaSocio.EstadoEnum.POSTULADO));
+    }
+
+    @Override
+    @Permiso("PUBLICIDAD_ANUNCIANTES")
+    public ResponseEntity<SalidaSocio> consultarSocioComercial(UUID socioId) {
+        Traza.marcarCasoDeUso("CU-110", socioId.toString());
+        return MapeoDePublicidad.consultaDeSocio(socioId, cu110.estadoDelSocio(socioId, sesion.actual()));
     }
 
     @Override
@@ -85,7 +123,7 @@ public class PublicidadController implements PublicidadApi {
         Traza.marcarCasoDeUso("CU-110", socioId.toString());
 
         cu110.verificarSocio(socioId, sesion.actual());
-        return ResponseEntity.ok(socio(socioId, SalidaSocio.EstadoEnum.ACTIVO));
+        return ResponseEntity.ok(MapeoDePublicidad.socio(socioId, SalidaSocio.EstadoEnum.ACTIVO));
     }
 
     @Override
@@ -107,6 +145,7 @@ public class PublicidadController implements PublicidadApi {
     @Permiso("PUBLICIDAD_CAMPANA_GESTIONAR")
     public ResponseEntity<SalidaCampana> crearCampana(UUID idempotencyKey, EntradaCampana cuerpo) {
         Traza.marcarCasoDeUso("CU-111", cuerpo.getNombre());
+        propiedad.exigirCuenta(cuerpo.getCuentaPublicitariaId(), sesion.actual(), sesion.permisos());
 
         var salida = cu111.crear(MapeoDePublicidad.campana(cuerpo), sesion.actual());
         return ResponseEntity.status(HttpStatus.CREATED).body(MapeoDePublicidad.campana(salida));
@@ -132,8 +171,10 @@ public class PublicidadController implements PublicidadApi {
 
     @Override
     @Permiso("PUBLICIDAD_ANUNCIANTES")
+    @PermisoAlternativo("PUBLICIDAD_CAMPANA_GESTIONAR")
     public ResponseEntity<SalidaPieza> subirPiezaCreativa(UUID idempotencyKey, EntradaPieza cuerpo) {
         Traza.marcarCasoDeUso("CU-112", cuerpo.getTitulo());
+        propiedad.exigirAnunciante(cuerpo.getAnuncianteId(), sesion.actual(), sesion.permisos());
 
         UUID id = cu112.subir(MapeoDePublicidad.pieza(cuerpo), sesion.actual());
 
@@ -158,109 +199,5 @@ public class PublicidadController implements PublicidadApi {
         respuesta.setRevisionId(salida.revisionId());
         respuesta.setEstadoModeracion(SalidaRevision.EstadoModeracionEnum.fromValue(salida.estadoModeracion()));
         return ResponseEntity.status(HttpStatus.CREATED).body(respuesta);
-    }
-
-    // ------------------------------------------------------------------ CU-113 --
-
-    @Override
-    @Permiso("PUBLICIDAD_CAMPANA_GESTIONAR")
-    public ResponseEntity<SalidaAnuncio> programarAnuncio(UUID idempotencyKey, EntradaAnuncio cuerpo) {
-        Traza.marcarCasoDeUso("CU-113", cuerpo.getConjuntoAnunciosId().toString());
-
-        UUID id = cu113.programar(cuerpo.getConjuntoAnunciosId(), cuerpo.getPiezaCreativaId(), sesion.actual());
-
-        var respuesta = new SalidaAnuncio();
-        respuesta.setAnuncioId(id);
-        respuesta.setEstado(SalidaAnuncio.EstadoEnum.PROGRAMADO);
-        return ResponseEntity.status(HttpStatus.CREATED).body(respuesta);
-    }
-
-    @Override
-    @Permiso("PUBLICIDAD_CAMPANA_GESTIONAR")
-    public ResponseEntity<SalidaEntrega> entregarAnuncio(UUID espacioId, UUID idempotencyKey, EntradaEntrega cuerpo) {
-        Traza.marcarCasoDeUso("CU-113", espacioId.toString());
-
-        var salida = cu113.entregar(
-                new CU113EntregarAnuncio.Entrada(espacioId, cuerpo == null ? null : cuerpo.getUsuarioId()),
-                sesion.actual());
-
-        var respuesta = new SalidaEntrega();
-        respuesta.setAnuncioId(salida.anuncioId());
-        respuesta.setImpresionId(salida.impresionId());
-        respuesta.setCosto(MapeoDePublicidad.costo(salida.costo()));
-        if (salida.motivo() != null) {
-            respuesta.setMotivo(SalidaEntrega.MotivoEnum.fromValue(salida.motivo()));
-        }
-        return ResponseEntity.ok(respuesta);
-    }
-
-    @Override
-    @Permiso("PUBLICIDAD_CAMPANA_GESTIONAR")
-    public ResponseEntity<SalidaClic> registrarClic(UUID impresionId, UUID idempotencyKey) {
-        Traza.marcarCasoDeUso("CU-113", impresionId.toString());
-
-        var salida = cu113.registrarClic(impresionId, sesion.actual());
-
-        var respuesta = new SalidaClic();
-        respuesta.setClicId(salida.clicId());
-        respuesta.setCosto(MapeoDePublicidad.costo(salida.costo()));
-        return ResponseEntity.status(HttpStatus.CREATED).body(respuesta);
-    }
-
-    @Override
-    @Permiso("PUBLICIDAD_CAMPANA_GESTIONAR")
-    public ResponseEntity<SalidaConversion> registrarConversion(UUID idempotencyKey, EntradaConversion cuerpo) {
-        Traza.marcarCasoDeUso("CU-113", cuerpo.getTipo().getValue());
-
-        UUID id = cu113.registrarConversion(
-                cuerpo.getClicId(),
-                cuerpo.getImpresionId(),
-                cuerpo.getTipo().getValue(),
-                cuerpo.getReferenciaId(),
-                sesion.actual());
-
-        var respuesta = new SalidaConversion();
-        respuesta.setConversionId(id);
-        return ResponseEntity.status(HttpStatus.CREATED).body(respuesta);
-    }
-
-    // ------------------------------------------------------------------ CU-114 --
-
-    @Override
-    @Permiso("PUBLICIDAD_ANUNCIANTES")
-    public ResponseEntity<SalidaConsumo> consumoDelPeriodo(UUID cuentaId, String periodo) {
-        Traza.marcarCasoDeUso("CU-114", periodo);
-
-        var total = cu114.consumoDelPeriodo(cuentaId, periodo, sesion.actual());
-
-        var respuesta = new SalidaConsumo();
-        respuesta.setCuentaPublicitariaId(cuentaId);
-        respuesta.setPeriodo(periodo);
-        respuesta.setTotal(MapeoDePublicidad.monto(total));
-        return ResponseEntity.ok(respuesta);
-    }
-
-    @Override
-    @Permiso("PUBLICIDAD_LIQUIDAR")
-    public ResponseEntity<SalidaLiquidacion> liquidarPeriodo(
-            UUID cuentaId, UUID idempotencyKey, EntradaLiquidacion cuerpo) {
-        Traza.marcarCasoDeUso("CU-114", cuerpo.getPeriodo());
-
-        var salida = cu114.liquidar(MapeoDePublicidad.liquidacion(cuentaId, cuerpo), sesion.actual());
-
-        var respuesta = new SalidaLiquidacion();
-        respuesta.setFacturaPublicidadId(salida.facturaPublicidadId());
-        respuesta.setMontoTotal(MapeoDePublicidad.monto(salida.montoTotal()));
-        respuesta.setMoneda(SalidaLiquidacion.MonedaEnum.fromValue(salida.moneda()));
-        respuesta.setEstado(SalidaLiquidacion.EstadoEnum.fromValue(salida.estado()));
-        respuesta.setCuentaPorCobrarId(salida.cuentaPorCobrarId());
-        return ResponseEntity.status(HttpStatus.CREATED).body(respuesta);
-    }
-
-    private SalidaSocio socio(UUID id, SalidaSocio.EstadoEnum estado) {
-        var respuesta = new SalidaSocio();
-        respuesta.setSocioComercialId(id);
-        respuesta.setEstado(estado);
-        return respuesta;
     }
 }

@@ -1,0 +1,130 @@
+Integración 24 (INTEG-T2b, 2026-12-03) — EJEC-7 (origin/claude/mvp-ejec7-importe-con-moneda @ 2ee5ba7ff) NO integrada: ROJO.
+Merge local 1b1b8b488 (+ d3c4f0e1d, cifras 204 restricciones) sobre b54455d7e, DESCARTADO con git reset --hard b54455d7e. Nunca se empujó.
+Los demás integracion-24-*.txt son de ese árbol descartado (citan 1b1b8b488 / d3c4f0e1d).
+
+--- Conflictos y resolución (merge-tree previsto: 3)
+- CU14ContraAsientoTest.java: HEAD tiene la partición de pre-pr; EJEC-7 agregó 197 líneas (R7-18, R7-27) sin borrar nada → nueva
+  partición CU14ContraAsientoAdopcionTest (217 líneas, 3 tests). Total CU14ContraAsiento* = 11 + 3 = 14 = @Test de EJEC-7.
+- scripts/metadata_enriquecida.json: regenerado (generar_ddl.py → generar_semillas.py → inyectar_metadata). sql/ sin diff.
+- planes/00 Plan maestro.md: conteos de verificar_boveda.py (116 CU, 204 restricciones, 57 ADR).
+- Además: verificar_boveda/verificar_seguridad marcaban 203 vs 204 en planes 00/05/06 y Seguridad.md → corregido (d3c4f0e1d).
+
+--- Gates en verde sobre el árbol integrado
+ci_pasos 15/15 (tras d3c4f0e1d) · esquema ×2 + semillas ×2 + humo 166 OK / 0 FALLA.
+
+--- Gates en ROJO (causa demostrada; clase PRODUCT_BUG de integración, no ENVIRONMENT)
+1) :servicios:nucleo-financiero:compileJava FAILED
+   CU14ReversarTransaccion.java:293: error: cannot find symbol · variable Map (Map.of de R7-18 de EJEC-7).
+   EJEC-7 tiene «import java.util.Map;» (línea 22 en 2ee5ba7ff); la resolución automática del merge lo perdió (nice-mayer lo
+   había quitado al quedar sin uso). Conflicto semántico silencioso: git no lo marca.
+2) testBarrido «tamano-archivo: 300 lineas o mas bloquean» en 5 servicios (la regla existe también en la rama EJEC-7):
+   cumplimiento: main CU52AtenderReclamo.java 301 · test CU43Test.java 301 · CumplimientoControllerWebTest.java 315
+   garantia:     test RestriccionVigenteProductorContratoTest.java 359 (nuevo de EJEC-7)
+   organizador:  main OrganizadorRepositorio.java 302 (282 en nice-mayer)
+   inversiones:  test CU123Test.java 318 · InversionesAnalisisWebTest.java 380 · InversionesControllerWebTest.java 316
+   tarifas:      test CU35MonedaTest.java 398 (nuevo de EJEC-7)
+3) :servicios:tarifas:spotlessJavaCheck FAILED.
+   Resolverlo exige partir clases de producción y tests de EJEC-7 en 5 servicios: es trabajo del dueño de la rama, no de la
+   integración (regla 00 §3). Por consigna: no se empuja, se descarta el merge local y se sigue.
+
+--- Suites que SÍ pasaron en el árbol integrado (--rerun-tasks), fallos 0:
+cumplimiento integrationTest: clases=64 tests=366 skipped=0 failures=0 errors=0
+cumplimiento test: clases=3 tests=16 skipped=0 failures=0 errors=0
+cumplimiento webTest: clases=12 tests=99 skipped=0 failures=0 errors=0
+garantia contractTest: clases=1 tests=6 skipped=0 failures=0 errors=0
+garantia integrationTest: clases=20 tests=116 skipped=0 failures=0 errors=0
+garantia test: clases=7 tests=41 skipped=0 failures=0 errors=0
+garantia webTest: clases=12 tests=58 skipped=0 failures=0 errors=0
+inversiones contractTest: clases=5 tests=23 skipped=0 failures=0 errors=0
+inversiones integrationTest: clases=22 tests=157 skipped=0 failures=0 errors=0
+inversiones sagaTest: clases=2 tests=8 skipped=0 failures=0 errors=0
+inversiones test: clases=4 tests=36 skipped=0 failures=0 errors=0
+inversiones webTest: clases=3 tests=38 skipped=0 failures=0 errors=0
+nucleo-financiero test: clases=24 tests=109 skipped=0 failures=0 errors=0
+nucleo-financiero webTest: clases=19 tests=113 skipped=0 failures=0 errors=0
+organizador integrationTest: clases=20 tests=125 skipped=0 failures=0 errors=0
+organizador test: clases=2 tests=15 skipped=0 failures=0 errors=0
+organizador webTest: clases=10 tests=51 skipped=0 failures=0 errors=0
+tarifas integrationTest: clases=29 tests=158 skipped=0 failures=0 errors=0
+tarifas test: clases=4 tests=23 skipped=0 failures=0 errors=0
+tarifas webTest: clases=12 tests=66 skipped=0 failures=0 errors=0
+auditoria integrationTest: clases=17 tests=81 skipped=0 failures=0 errors=0
+auditoria test: clases=14 tests=66 skipped=0 failures=0 errors=0
+auditoria webTest: clases=15 tests=82 skipped=0 failures=0 errors=0
+grupos contractTest: clases=2 tests=10 skipped=0 failures=0 errors=0
+grupos integrationTest: clases=60 tests=366 skipped=0 failures=0 errors=0
+grupos test: clases=24 tests=141 skipped=0 failures=0 errors=0
+grupos webTest: clases=31 tests=180 skipped=0 failures=0 errors=0
+
+--- R7-31 en el árbol integrado (aunque la integración quedó en rojo)
+Mismo payload: sha256 c4b566ee…a969 de servicios/garantia/src/test/resources/contratos/garantia-1.5.0-restriccion-vigente.json
+               == sha256 de servicios/grupos/src/test/resources/contratos/garantia-1.5.0-restriccion-vigente.json (ejemplos idénticos).
+Productor garantia RestriccionVigenteProductorContratoTest [contractTest] 6/6 PASS (con monto: conMontoUnaMoneda, sinRestriccion; sin monto: nullConVariasMonedas).
+Consumidor grupos HechosRestriccionGarantiaContratoTest [contractTest] 7/7 PASS (con monto 450.00 / 0.00 / 1.4; montoQueLaLevanta null → restringido SIN monto, sin NPE; inválidos fallan cerrado sin 500).
+→ R7-31 queda CERRADO en el árbol integrado EJEC-11 + EJEC-7; R7-35 (orden) respetado. Bloquea la integración solo lo de arriba.
+
+--- Destraba: relevo de EJEC-7 sobre origin/claude/nice-mayer-29szbv (merge --no-ff, sin force): restituir import java.util.Map en
+CU14ReversarTransaccion, partir los 10 archivos ≥300 líneas, spotlessApply de tarifas; cerrar con testBarrido + regresión de los 5
+servicios; luego reintentar esta integración (los 3 conflictos ya están resueltos arriba de forma reproducible).
+
+--- Extracto literal de fallos (reg.log)
+> Task :servicios:garantia:classes
+
+> Task :servicios:nucleo-financiero:compileJava
+/home/user/wt-integ/servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/aplicacion/CU14ReversarTransaccion.java:293: error: cannot find symbol
+                    Map.of("asientoId", asientoOriginal.toString(), "contraAsientoId", contraPrevio.toString()));
+                    ^
+  symbol:   variable Map
+  location: class CU14ReversarTransaccion
+1 error
+
+> Task :servicios:nucleo-financiero:compileJava FAILED
+> Task :servicios:nucleo-financiero:processResources
+> Task :servicios:nucleo-financiero:processTestResources
+> Task :servicios:nucleo-financiero:sinJpa
+
+> Task :servicios:inversiones:contractTest
+--
+
+> Task :servicios:tarifas:sinJpa
+> Task :servicios:tarifas:spotlessJava
+> Task :servicios:tarifas:spotlessJavaCheck FAILED
+> Task :servicios:tarifas:spotlessKotlinGradle
+> Task :servicios:tarifas:spotlessKotlinGradleCheck
+
+> Task :servicios:grupos:generarServidorOpenApi
+OpenAPI 3.1 support is still in beta. To report an issue related to 3.1 spec, please kindly open an issue in the Github repo: https://github.com/openAPITools/openapi-generator.
+Failed to get the schema name: null
+--
+[ant:jacocoReport] |api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=
+
+BarridoTest > tamano-archivo: ningun archivo llega a 300 lineas FAILED
+    java.lang.AssertionError: [tamano-archivo: 300 lineas o mas bloquean — son varias piezas que nadie separo] 
+    Expecting empty but was: ["main/java/bo/aportaya/cumplimiento/aplicacion/CU52AtenderReclamo.java  301 lineas (limite 300)",
+        "test/java/bo/aportaya/cumplimiento/CU43Test.java  301 lineas (limite 300)",
+        "test/java/bo/aportaya/cumplimiento/web/CumplimientoControllerWebTest.java  315 lineas (limite 300)"]
+        at bo.aportaya.plataforma.pruebas.barrido.Barrido.ningunArchivoBloquea(Barrido.java:46)
+        at bo.aportaya.cumplimiento.BarridoTest.ningunArchivoBloquea(BarridoTest.java:20)
+
+2 tests completed, 1 failed
+
+> Task :servicios:cumplimiento:testBarrido FAILED
+
+> Task :servicios:garantia:testBarrido
+
+BarridoTest > tamano-archivo: ningun archivo llega a 300 lineas FAILED
+    java.lang.AssertionError: [tamano-archivo: 300 lineas o mas bloquean — son varias piezas que nadie separo] 
+    Expecting empty but was: ["test/java/bo/aportaya/garantia/RestriccionVigenteProductorContratoTest.java  359 lineas (limite 300)"]
+        at bo.aportaya.plataforma.pruebas.barrido.Barrido.ningunArchivoBloquea(Barrido.java:46)
+        at bo.aportaya.garantia.BarridoTest.ningunArchivoBloquea(BarridoTest.java:20)
+
+2 tests completed, 1 failed
+
+> Task :servicios:garantia:testBarrido FAILED
+> Task :servicios:organizador:contractTest NO-SOURCE
+
+> Task :servicios:organizador:integrationTest
+--
+
+BarridoTest > tamano-archivo: ningun archivo llega a 300 lineas FAILED
+    java.lang.AssertionError: [tamano-archivo: 300 lineas o mas bloquean — son varias piezas que nadie separo] 

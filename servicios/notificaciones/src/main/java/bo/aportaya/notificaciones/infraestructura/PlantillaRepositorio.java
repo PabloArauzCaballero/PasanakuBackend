@@ -33,12 +33,25 @@ public class PlantillaRepositorio {
                 .and(DSL.field("p.canal").eq(canal.name()))
                 .and(DSL.field("p.activa", Boolean.class).isTrue())
                 .and(DSL.field("p.estado_aprobacion").eq("APROBADA"))
-                .and(DSL.field("v.idioma").eq(idioma))
+                // B-42 / H1.S1.M1: el idioma pedido es el BASE ("es") y las semillas guardan la variante regional
+                // ("es-BO"). Con igualdad estricta CU-80 no encontraba NINGUNA plantilla real. Se acepta la exacta o
+                // cualquier variante de ese idioma, y la exacta gana.
+                .and(DSL.field("v.idioma", String.class)
+                        .eq(idioma)
+                        .or(DSL.field("v.idioma", String.class).like(idioma + "-%")))
+                // L11: a PENDIENTE or RECHAZADA version never rules; seeded ones (NULL) predate the review.
+                .and(DSL.field("v.estado_revision")
+                        .isNull()
+                        .or(DSL.field("v.estado_revision").eq("APROBADA")))
                 .and(DSL.field("v.vigente_desde", OffsetDateTime.class).le(ahora))
                 .and(DSL.field("v.vigente_hasta")
                         .isNull()
                         .or(DSL.field("v.vigente_hasta", OffsetDateTime.class).gt(ahora)))
-                .orderBy(DSL.field("v.version").desc())
+                .orderBy(
+                        DSL.when(DSL.field("v.idioma", String.class).eq(idioma), 0)
+                                .otherwise(1)
+                                .asc(),
+                        DSL.field("v.version").desc())
                 .limit(1)
                 .fetchOne();
 

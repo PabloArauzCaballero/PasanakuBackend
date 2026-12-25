@@ -1,0 +1,40 @@
+# Línea base: mismos archivos sobre d77952805 (commit previo a la vuelta 4), Flutter 3.44.8
+  ... and 97 more
+rc=1
+fallos base: 101 · fallos con la vuelta 4 (sin perfil_foto): 122
+## Fallos por archivo en la base
+      4 test/capturas/continuar_alta_captura_test.dart
+      6 test/capturas/h17_billetera_acciones_test.dart
+     24 test/capturas/h17_capturas_test.dart
+      4 test/capturas/movimiento/barra_de_pestanas_test.dart
+     30 test/capturas/rediseno/capturas_test.dart
+      1 test/capturas/rediseno/inventario_test.dart
+     20 test/goldens/h10_grupos_mi_estado_visual_test.dart
+      1 test/goldens/h10_texto_200_test.dart
+      6 test/goldens/h10_tour_visual_test.dart
+      4 test/goldens/h8_grupos_mi_estado_oscuro_test.dart
+      1 test/goldens/h8_tour_oscuro_test.dart
+## Solo con la vuelta 4
+test/capturas/ejec3_capturas_test.dart: grupo datos 1280 dark [E]
+test/capturas/ejec3_capturas_test.dart: grupo datos 1280 light [E]
+test/capturas/ejec3_capturas_test.dart: grupo datos 360 dark [E]
+test/capturas/ejec3_capturas_test.dart: grupo datos 360 light [E]
+test/capturas/ejec3_capturas_test.dart: grupo datos 768 dark [E]
+test/capturas/ejec3_capturas_test.dart: grupo datos 768 light [E]
+test/capturas/ejec3_capturas_test.dart: mi-calificacion-sin-historial 1280 dark [E]
+test/capturas/ejec3_capturas_test.dart: mi-calificacion-sin-historial 1280 light [E]
+test/capturas/ejec3_capturas_test.dart: mi-calificacion-sin-historial 360 dark [E]
+test/capturas/ejec3_capturas_test.dart: mi-calificacion-sin-historial 360 light [E]
+test/capturas/ejec3_capturas_test.dart: orden-de-cobro 1280 dark [E]
+test/capturas/ejec3_capturas_test.dart: orden-de-cobro 1280 light [E]
+test/capturas/ejec3_capturas_test.dart: orden-de-cobro 360 dark [E]
+test/capturas/ejec3_capturas_test.dart: orden-de-cobro 360 light [E]
+test/goldens/h10_alta_cuenta_visual_test.dart: alta cuenta vacía · claro · 412 dp · texto 130 % [E]
+test/goldens/h10_alta_cuenta_visual_test.dart: alta cuenta vacía · claro · 600 dp · texto 130 % [E]
+test/goldens/h10_alta_cuenta_visual_test.dart: alta cuenta vacía · oscuro · 412 dp · texto 130 % [E]
+test/goldens/h10_alta_cuenta_visual_test.dart: alta cuenta vacía · oscuro · 600 dp · texto 130 % [E]
+test/goldens/h8_alta_oscura_test.dart: seis pasos del alta en oscuro · 360 px · texto 130 % [E]
+test/goldens/pantalla_de_saldo_golden_test.dart: pantalla de saldo · éxito · claro [E]
+test/goldens/pantalla_de_saldo_golden_test.dart: pantalla de saldo · éxito · oscuro [E]
+## Solo en la base
+(ninguno)

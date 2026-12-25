@@ -1,0 +1,13 @@
+$ ./gradlew :servicios:tarifas:test --tests "*ConversionConTipoDeCambioOficialTest*" -> BUILD SUCCESSFUL
+tests="11" skipped="0" failures="0" errors="0"
+testcase name="invalido · la fuente falla o devuelve una tasa que no cumple el contrato: falla cerrado, no 500"
+testcase name="invalido · fecha futura y fecha vencida (un dia mas que la antiguedad maxima)"
+testcase name="limite · redondeo HALF_EVEN a 2 decimales: 0,25 → 0,2 y 0,35 → 0,4 (el medio va al par)"
+testcase name="invalido · el par de monedas equivocado (la fuente devuelve BOB→USD cuando se pidio USD→BOB)"
+testcase name="invalido · una cotizacion de otra fuente (MANUAL no es el oficial) se rechaza"
+testcase name="correcto · convierte con la tasa de la fuente y devuelve la fecha y la fuente usadas"
+testcase name="limite · el ultimo dia tolerado de antiguedad todavia sirve"
+testcase name="limite · el importe cero convierte a cero y conserva la fecha y la fuente"
+testcase name="invalido · sin fuente configurada el servicio no se construye: no hay valor por omision"
+testcase name="invalido · sin cotizacion cargada: AP-CU30-05 y nada inventado"
+testcase name="invalido · el valor del tipo no puede ser cero, negativo, con mas de 6 decimales ni sin fuente"

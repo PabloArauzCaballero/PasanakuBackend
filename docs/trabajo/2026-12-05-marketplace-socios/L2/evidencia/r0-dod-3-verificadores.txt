@@ -1,0 +1,23 @@
+$ python3 scripts/verificar_pruebas_web.py
+controladores: 47 · con matriz propia: 47 · en deuda: 0
+operaciones con el estado HTTP fuera de su contrato: 23
+servicios con sabana de seguridad: 16
+La capa web esta cubierta segun ADR-043.
+EXIT=0
+$ python3 scripts/verificar_criterios.py --servicio publicidad
+casos de uso implementados y verificados: 9
+pendientes de implementar (1): CU-140 (publicidad)
+Sin divergencias entre la boveda y el codigo.
+EXIT=0
+$ python3 -I scripts/verificar_boveda.py
+  OK    · ninguna cifra desfasada en los planes 
+          cifras vigentes: 121 casos de uso · 375 tablas · 349 entidades · 211 restricciones · 62 ADR
+
+TODO OK
+EXIT=0
+$ python3 scripts/verificar_seguridad.py
+  AVISO · servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/UsuarioRepositorio.java:57 — DSL.field(variable) — nombre de columna dinámico (fuera del alcance de este carril; dueño del servicio)
+  (1359 archivos revisados; 0 bloquean, 10 son aviso)
+
+TODO OK · 12 aviso(s)
+EXIT=0

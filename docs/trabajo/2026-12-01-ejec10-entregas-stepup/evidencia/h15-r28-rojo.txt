@@ -1,0 +1,12 @@
+$ ./gradlew :servicios:entregas:integrationTest --tests "*CU28DesenlaceDesconocidoTest*"   (codigo f72f4580 + test nuevo, ANTES de la correccion)
+CU28DesenlaceDesconocidoTest > Dada una orden RETENIDA cuyo proveedor contesto exitoso=false SIN codigo · Cuando se anula con el proveedor en «no se» · Entonces el intento es TIMEOUT y queda ANULACION_PENDIENTE (no CANCELADA) FAILED
+    expected: "TIMEOUT"
+     but was: "FALLIDO"
+CU28DesenlaceDesconocidoTest > Dado un codigo que no esta en la lista de «no ejecutada» (SIN_RESPUESTA) · Cuando se anula · Entonces TIMEOUT y ANULACION_PENDIENTE FAILED
+    expected: "TIMEOUT"
+     but was: "FALLIDO"
+CU28DesenlaceDesconocidoTest > Limite: un codigo de «no ejecutada» escrito distinto (minusculas, espacios) no cuenta como tal · Entonces TIMEOUT: ante la duda, no se anula sin el proveedor FAILED
+    expected: "TIMEOUT"
+     but was: "FALLIDO"
+5 tests completed, 3 failed
+BUILD FAILED in 2m 32s

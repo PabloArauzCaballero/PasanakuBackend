@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.grupos.CU69InicioAutomaticoTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-10T17:51:02.461Z" hostname="vm" time="1.466">
+  <properties/>
+  <testcase name="Dado un grupo completo y transparencia sin responder · Cuando corre el trabajo de inicio automático · Entonces el grupo no cambia, queda para reintento y los demás grupos no se frenan" classname="bo.aportaya.grupos.CU69InicioAutomaticoTest" time="0.356"/>
+  <testcase name="Dado un grupo con cupos libres o con un integrante pendiente de firma · Cuando corre el trabajo de inicio automático · Entonces el grupo sigue abierto a inscripción" classname="bo.aportaya.grupos.CU69InicioAutomaticoTest" time="0.643"/>
+  <testcase name="Dado un grupo que el trabajo de inicio automático ya inició · Cuando el trabajo corre otra vez · Entonces no vuelve a iniciarlo ni duplica el renglón del historial" classname="bo.aportaya.grupos.CU69InicioAutomaticoTest" time="0.222"/>
+  <testcase name="Dado un grupo abierto a inscripción con todos sus cupos ocupados y ninguno reservado · Cuando corre el trabajo de inicio automático · Entonces el grupo queda CONFORMADO con su calendario y su orden de cobro, sin que nadie lo inicie" classname="bo.aportaya.grupos.CU69InicioAutomaticoTest" time="0.228"/>
+  <system-out><![CDATA[17:51:02.802 [Test worker] WARN bo.aportaya.grupos.aplicacion.InicioAutomaticoDeGrupos -- F3.S4.M2 · el grupo 321b46b5-60bb-497e-b9f0-cc84dbee6a67 no se inicio (ErrorDeNegocio); se reintenta en la vuelta siguiente
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

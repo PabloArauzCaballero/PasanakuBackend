@@ -1,0 +1,9 @@
+rol | tabla | sitio | DELETE hoy | append-only
+svc_cumplimiento|cumplimiento.beneficiario_final|servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/infraestructura/DeclaracionPepRepositorio.java:47|false | no
+svc_identidad|identidad.borrador_onboarding|servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/BorradorOnboardingRepositorio.java:79|true | no
+svc_identidad|identidad.factor_mfa|servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/FactorTotpRepositorio.java:60|false | no
+svc_identidad|identidad.rol_permiso|servicios/identidad/src/main/java/bo/aportaya/identidad/infraestructura/RolesPersonalizadosRepositorio.java:143|true | no
+svc_notificaciones|notificaciones.cola_envio|servicios/notificaciones/src/main/java/bo/aportaya/notificaciones/infraestructura/EnvioRepositorio.java:177|true | no
+svc_notificaciones|notificaciones.cola_envio|servicios/notificaciones/src/main/java/bo/aportaya/notificaciones/infraestructura/EnvioRepositorio.java:205|true | no
+
+6 sitios de DELETE en codigo de produccion

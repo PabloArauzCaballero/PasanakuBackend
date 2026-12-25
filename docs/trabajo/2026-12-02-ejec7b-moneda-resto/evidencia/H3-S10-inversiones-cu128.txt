@@ -1,0 +1,34 @@
+# H3.S10.M1 · lote 1 tanda 7b · inversiones CU-128: el reporte fiscal deja de sumar comprobantes de monedas distintas
+# Hallazgo del barrido: CU128ReporteFiscal.armar sumaba todos los comprobantes del titular; AnalisisDeLaInversion y ExportacionFiscal los etiquetaban BOB fijo.
+
+## ROJO (test nuevo CU128Test.dosMonedasNoSeSuman, codigo sin cambiar)
+$ ./gradlew :servicios:inversiones:integrationTest --tests '*CU128Test'
+CU128Test > Dados comprobantes en BOB y en USD en el periodo · Cuando se informa · Entonces ningun total suma monedas distintas: el CSV trae una fila TOTAL por moneda FAILED
+11 tests completed, 1 failed
+> Task :servicios:inversiones:integrationTest FAILED
+AssertionFailedError: [con dos monedas no hay un total honesto en una sola (regla 91.1.2)] expected: null but was: Totales[principalSuscrito=20000.00, principalDevuelto=10000.00, interes=197.26, impuesto=19.73, comision=0.00, perdidaRealizada=0.00, netoAcreditado=10177.53]
+  (principalSuscrito 20000 BOB y principalDevuelto 10000 USD en el mismo total)
+
+## VERDE: totalesPorMoneda (TreeMap por moneda); totales y 4 montos de conciliacion null con >1 moneda; CSV una fila TOTAL por moneda; contrato 1.2.0
+$ ./gradlew :servicios:inversiones:webTest --tests '*InversionesAnalisisWebTest' :servicios:inversiones:integrationTest --tests '*CU128Test'
+CU128Test tests=11 failures=0 · InversionesAnalisisWebTest tests=12 failures=0 (nuevo: reporteFiscalDosMonedas, JSON con totales:null presente)
+
+## MUTANTES
+M1 ExportacionFiscal con ',BOB,' fijo en TOTAL:
+CU128Test > Dados comprobantes en BOB y en USD en el periodo · Cuando se informa · Entonces ningun total suma monedas distintas: el CSV trae una fila TOTAL por moneda FAILED
+11 tests completed, 1 failed
+> Task :servicios:inversiones:integrationTest FAILED
+M2 armar toma el primer renglon con >=1 moneda:
+CU128Test > Dados comprobantes en BOB y en USD en el periodo · Cuando se informa · Entonces ningun total suma monedas distintas: el CSV trae una fila TOTAL por moneda FAILED
+11 tests completed, 1 failed
+> Task :servicios:inversiones:integrationTest FAILED
+=> ambos muertos; codigo restaurado
+
+## REGRESION inversiones --rerun-tasks (+ spotlessJavaCheck)
+BUILD SUCCESSFUL in 3m 20s
+test 36/0 · webTest 38/0 · integrationTest 157/0 (0 skipped)
+
+## DERIVADOS / VERIFICADORES
+generar_postman (humo: campo totalesPorMoneda) · generar_catalogo_operaciones · catalogo_de_datos --escribir: exit 0
+verificar_contratos_limites OK · inventario_endpoints --check OK · verificar_criterios 'Sin divergencias' (criterio gherkin agregado a CU-128) · verificar_boveda 'TODO OK'
+NOTA: generar_boveda.py regenera ~70 archivos de docs/Modelos con deriva AJENA preexistente; se deshizo esa salida (fuera de alcance).

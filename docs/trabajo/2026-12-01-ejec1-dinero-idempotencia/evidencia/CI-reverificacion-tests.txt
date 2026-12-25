@@ -1,0 +1,18 @@
+# Re-verificacion tras quitar la concatenacion de SQL en tests (aportes, tarifas, garantia) con --rerun
+=== aportes 01:48:35
+aportes exit=0 01:49:56
+=== tarifas 01:49:56
+tarifas exit=0 01:50:57
+=== garantia 01:50:57
+garantia exit=0 01:51:59
+FIN
+## aportes
+66:BUILD SUCCESSFUL in 1m 20s
+TOTAL: 378 · PASS 378 · FAIL 0 · SKIP 0
+## tarifas
+66:BUILD SUCCESSFUL in 1m 1s
+TOTAL: 206 · PASS 206 · FAIL 0 · SKIP 0
+## garantia
+66:BUILD SUCCESSFUL in 1m 1s
+TOTAL: 191 · PASS 191 · FAIL 0 · SKIP 0
+FROM-CACHE: 0

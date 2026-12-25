@@ -189,24 +189,39 @@ class CU01Test extends BaseDeCU01 {
     @Test
     @DisplayName("reintento: la misma clave de idempotencia dos veces devuelve la misma respuesta y un solo efecto")
     void reintento() {
-        // El telefono es unico: registrar dos veces el mismo no crea dos cuentas, y
-        // el mensaje ofrece el camino de vuelta en vez de dejar a alguien trabado.
-        registrar("+59177000008", "8888888");
+        // El telefono es unico: registrar dos veces el mismo no crea dos cuentas. F1.L4.M13: ya no se le dice a quien
+        // escribe que ese telefono tenia cuenta (respuesta de un alta libre) y al dueno se le avisa; el efecto sigue
+        // siendo UNO solo.
+        var primera = registrar("+59177000008", "8888888");
+        long antes = usuariosTotales();
 
-        assertThatThrownBy(() -> registrar("+59177000008", "9999999"))
-                .isInstanceOf(ErrorDeNegocio.class)
-                .hasMessageContaining("recuperar el acceso");
+        var segunda = registrar("+59177000008", "9999999");
+
+        assertThat(usuariosTotales()).isEqualTo(antes);
+        assertThat(segunda.usuarioId()).isNotEqualTo(primera.usuarioId());
+        assertThat(org.jooq
+                        .impl
+                        .DSL
+                        .using(dsl.configuration())
+                        .fetchCount(
+                                org.jooq.impl.DSL.table("identidad.usuario"),
+                                org.jooq.impl.DSL.field("telefono_e164").eq("+59177000008")))
+                .isEqualTo(1);
     }
 
     @Test
     @DisplayName("concurrencia: dos transacciones sobre el mismo agregado, una gana y nunca hay doble efecto")
     void concurrencia() {
-        // El documento tambien: dos personas no pueden registrar el mismo numero.
-        registrar("+59177000010", "1010101");
+        // El documento tambien: dos personas no pueden registrar el mismo numero. La segunda recibe la respuesta de un
+        // alta libre (F1.L4.M13) y no queda una segunda cuenta con ese documento: sin doble efecto.
+        var primera = registrar("+59177000010", "1010101");
+        long antes = usuariosTotales();
 
-        assertThatThrownBy(() -> registrar("+59177000011", "1010101"))
-                .isInstanceOf(ErrorDeNegocio.class)
-                .hasMessageContaining("ese documento");
+        var segunda = registrar("+59177000011", "1010101");
+
+        assertThat(usuariosTotales()).isEqualTo(antes);
+        assertThat(segunda.usuarioId()).isNotEqualTo(primera.usuarioId());
+        assertThat(kyc.tieneDocumentoDe(segunda.usuarioId())).isFalse();
     }
 
     @Test
@@ -254,5 +269,30 @@ class CU01Test extends BaseDeCU01 {
 
         assertThat(usuariosTotales()).isEqualTo(usuariosAntes);
         assertThat(eventosDeTipo("identidad.usuario_registrado")).isEqualTo(eventosAntes);
+    }
+
+    @Test
+    @DisplayName(
+            "Dado un documento con fecha de vencimiento futura · Cuando se registra · Entonces la fecha queda guardada")
+    void guardaElVencimientoDelDocumento() {
+        var salida = registrarConVencimiento(
+                "+59171000851", "8510851", java.time.LocalDate.now().plusYears(5));
+
+        // H4.S3.M4: la fecha viaja a kyc, el dueno del documento (doble declarado KycEnMemoria).
+        assertThat(kyc.documentoDe(salida.usuarioId()).fechaExpiracion())
+                .isEqualTo(java.time.LocalDate.now().plusYears(5));
+    }
+
+    @Test
+    @DisplayName("Dado un documento vencido · Cuando se registra · Entonces AP-CU01-07 y no se crea nada")
+    void documentoVencidoNoAbreCuenta() {
+        long usuariosAntes = usuariosTotales();
+
+        assertThatThrownBy(() -> registrarConVencimiento(
+                        "+59171000852", "8520852", java.time.LocalDate.now().minusDays(2)))
+                .isInstanceOf(ErrorDeNegocio.class)
+                .satisfies(
+                        e -> assertThat(((ErrorDeNegocio) e).codigo().valor()).isEqualTo("AP-CU01-07"));
+        assertThat(usuariosTotales()).isEqualTo(usuariosAntes);
     }
 }

@@ -1,6 +1,5 @@
 package bo.aportaya.organizador;
 
-import java.math.BigDecimal;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.jooq.DSLContext;
@@ -33,14 +32,15 @@ class FixturaDeOrganizador {
     }
 
     /**
-     * Una verificacion de identidad aprobada: lo que la postulacion exige por clave
-     * foranea, y lo que la norma exige antes de dejar administrar plata ajena.
+     * Una verificacion de identidad aprobada en kyc: lo que la norma exige antes de dejar administrar plata ajena
+     * (R-UIF-09). Desde el corte la postulacion no la ve por clave foranea: se la pregunta a kyc (aca, al doble
+     * {@link KycDePrueba}, que lee esta fila).
      */
     UUID kycAprobado(UUID usuarioId) {
         UUID id = UUID.randomUUID();
         dsl.execute(
                 """
-                INSERT INTO identidad.verificacion_kyc
+                INSERT INTO kyc.verificacion_kyc
                     (id, usuario_id, nivel_solicitado, estado, proveedor, iniciada_en, resuelta_en,
                      vigente_hasta)
                 VALUES (?, ?, 'AVANZADO', 'APROBADA', 'simulador', now() - interval '5 days', now(),
@@ -86,24 +86,6 @@ class FixturaDeOrganizador {
         return id;
     }
 
-    /** Un requisito del catalogo. Es catalogo, no una constante en el codigo. */
-    UUID requisito(String codigo, String tipo, String valorMinimo, boolean obligatorio, String nivel) {
-        UUID id = UUID.randomUUID();
-        dsl.execute(
-                """
-                INSERT INTO organizador.requisito_habilitacion
-                    (id, codigo, descripcion, tipo, valor_minimo, es_obligatorio, nivel_requerido, activo)
-                VALUES (?, ?, 'Requisito de prueba', ?, ?, ?, ?, true)
-                """,
-                id,
-                codigo,
-                tipo,
-                new BigDecimal(valorMinimo),
-                obligatorio,
-                nivel);
-        return id;
-    }
-
     /** Un organizador ya habilitado: el punto de partida de casi todo lo demas. */
     UUID organizadorHabilitado(UUID usuarioId) {
         UUID id = UUID.randomUUID();
@@ -127,39 +109,9 @@ class FixturaDeOrganizador {
                 "UPDATE organizador.organizador SET grupos_activos = ? WHERE id = ?", (short) cuantos, organizadorId);
     }
 
-    /** Una capacitacion aprobada y vigente: sin ella no se habilita. */
-    UUID capacitacion(UUID organizadorId, boolean aprobada, boolean vigente) {
-        UUID id = UUID.randomUUID();
-        dsl.execute(
-                """
-                INSERT INTO organizador.capacitacion_organizador
-                    (id, organizador_id, modulo, completada_en, puntaje_evaluacion, aprobada, vigente_hasta)
-                VALUES (?, ?, 'Administracion de un pasanaku', now() - interval '10 days', 90.00, ?, ?)
-                """,
-                id,
-                organizadorId,
-                aprobada,
-                vigente
-                        ? java.time.LocalDate.now().plusYears(1)
-                        : java.time.LocalDate.now().minusDays(1));
-        return id;
-    }
-
-    /** Un contrato ya firmado y vigente. */
-    UUID contratoFirmado(UUID organizadorId) {
-        UUID id = UUID.randomUUID();
-        dsl.execute(
-                """
-                INSERT INTO organizador.contrato_organizador
-                    (id, organizador_id, version, contenido_hash, obligaciones, causales_rescision,
-                     firmado_en, vigente_desde)
-                VALUES (?, ?, ?, repeat('a', 64), 'Administrar con diligencia', 'Fraude, abandono',
-                        now() - interval '30 days', current_date - 30)
-                """,
-                id,
-                organizadorId,
-                "v" + SECUENCIA.incrementAndGet());
-        return id;
+    /** Con la moneda del limite ya declarada por una evaluacion anterior (CU-92, contrato 1.1.0). */
+    void conMoneda(UUID organizadorId, String moneda) {
+        dsl.execute("UPDATE organizador.organizador SET moneda = ? WHERE id = ?", moneda, organizadorId);
     }
 
     UUID grupo() {
@@ -191,17 +143,13 @@ class FixturaDeOrganizador {
             {"organizador", "sancion_organizador"},
             {"organizador", "metrica_organizador"},
             {"organizador", "evaluacion_desempeno"},
-            {"organizador", "contrato_organizador"},
-            {"organizador", "capacitacion_organizador"},
             {"organizador", "organizador"},
-            {"organizador", "solicitud_organizador"},
-            {"organizador", "requisito_habilitacion"},
             {"organizador", "evento_dominio"},
             {"organizador", "evento_consumido"},
             {"grupos", "grupo"},
             {"identidad", "token_verificacion"},
             {"identidad", "politica_token"},
-            {"identidad", "verificacion_kyc"}
+            {"kyc", "verificacion_kyc"}
         }) {
             dsl.deleteFrom(org.jooq.impl.DSL.table(org.jooq.impl.DSL.name(tabla[0], tabla[1])))
                     .execute();

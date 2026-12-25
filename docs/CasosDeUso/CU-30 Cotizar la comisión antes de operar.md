@@ -33,8 +33,8 @@ normas: [ASFI transparencia y consumidor financiero]
    `monto_minimo` y `monto_maximo`, y se redondea con [[politica_redondeo]].
 4. Se calculan impuestos con [[impuesto]] vigente; si
    `precio_incluye_impuesto=true`, el importe mostrado ya es el final (`R-TAR-12`).
-5. Se aplican [[exencion_comision]] y [[campana_promocional]] vigentes con
-   presupuesto disponible.
+5. Se aplican [[campana_promocional]] vigentes con presupuesto disponible (la
+   comisión no admite exenciones ni descuentos, D21).
 6. Se crea [[cotizacion_comision]] con `monto_base`, `monto_comision`,
    `monto_impuesto`, `monto_total`, `desglose` JSON, `valida_hasta` y
    `clave_idempotencia`.
@@ -112,7 +112,7 @@ export const ErroresCU30 = {
 
 ## Restricciones aplicables
 
-`R-TAR-01` · `R-TAR-03` · `R-TAR-07` · `R-TAR-12` · `R-CON-07`
+`R-TAR-01` · `R-TAR-03` · `R-TAR-07` · `R-TAR-12` · `R-TAR-21` · `R-CON-07`
 
 ## Evidencia que deja
 
@@ -133,7 +133,28 @@ Entonces monto_comision es 10,00 (piso aplicado)
 Dada una cotización vencida
 Cuando se intenta devengar con ella
 Entonces se rechaza y se recalcula
+
+# D29 · tipo de cambio oficial del BCB
+Dada la cotización oficial del BCB descargada con su URL, fecha y hora
+Cuando se cotiza un importe en dólares en un tarifario en bolivianos
+Entonces se convierte con ese tipo de cambio y el desglose lo registra con su fecha y su fuente
+
+Dada una cotización oficial vencida
+Cuando se cotiza un importe en dólares
+Entonces se rechaza con AP-CU30-05 y no se inventa un valor
 ```
+
+### Tipo de cambio oficial (D29)
+
+Cuando el importe viene en otra moneda que la del tarifario se convierte con la cotización **oficial del BCB**
+guardada en `catalogo.tipo_cambio` (`fuente = 'BCB'`), con su `fuente_url`, su `fecha` y la hora de la descarga
+(`cargado_en`). La carga no es de este caso de uso: la hace la tarea diaria `CotizacionOficialDiaria` (08:00 y 12:00,
+hora de La Paz) descargando la portada del BCB. Si la página no responde, cambia de forma o trae un valor que no es un
+decimal simple, **no se inventa nada**: la tarea alerta (`ALERTA D29` en el log y
+`aportaya.tarifas.tipo_cambio_bcb.alertas`) y la cotización anterior sigue valiendo hasta vencer
+(`aportaya.tarifas.tipo-cambio.antiguedad-maxima-dias`, valor propuesto, a confirmar). Sin cotización vigente la
+conversión responde `AP-CU30-05`. Solo se carga el par que el BCB publica, USD → BOB: el inverso no es oficial y no
+se deriva.
 
 ## Ver también
 

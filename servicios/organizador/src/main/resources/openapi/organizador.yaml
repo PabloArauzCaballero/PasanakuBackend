@@ -16,6 +16,7 @@
 #   AP-CU90-04  SOLICITUD_DUPLICADA    · quien aprueba no puede ser quien postulo (R-SEG-04)
 #   AP-CU90-05  CAPACITACION_PENDIENTE · no cumple requisitos, o falta capacitacion vigente
 #   AP-CU90-06  CONTRATO_SIN_FIRMAR    · aca: falta la diligencia reforzada (R-UIF-09)
+#   AP-CU90-07  DEPENDIENTE_NO_DISPONIBLE · kyc no respondio: la diligencia reforzada no se pudo comprobar (falla cerrado)
 #
 # CU-91 · Firmar y rescindir el contrato de organizador
 #   AP-CU91-01  TOKEN_INVALIDO         · el contrato o el organizador no existen
@@ -39,6 +40,7 @@
 #   AP-CU93-04  MISMO_RESOLUTOR        · apela quien recibio la sancion, no un tercero
 #   AP-CU93-05  GRUPOS_SIN_DESTINO     · aca: sancion sin motivo escrito
 #   AP-CU93-06  SANCION_PRESCRITA      · nadie se sanciona a si mismo
+#   AP-CU93-07  RECLAMO_EN_CURSO       · la persona tiene un reclamo que frena la sancion firme (o cumplimiento no contesto): H13.S1.M6
 #
 # CU-95 · Definir una regla de automatizacion
 #   AP-CU95-01  ACCION_NO_AUTOMATIZABLE · codigo de regla duplicado
@@ -63,213 +65,51 @@
 openapi: 3.1.0
 info:
   title: organizador
-  version: 1.0.0
+  version: 2.1.0
   description: >-
     Servicio organizador. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    1.1.0 (2026-12-02) · EJEC-7b (B-10, regla 91.1.2): `moneda` al lado de los limites de monto que
+    viajaban sin ella (ADITIVO: no se quita ni renombra nada). `Habilitacion.moneda` (requerida y
+    nullable) es la moneda de `limiteDeMonto`: null mientras ninguna evaluacion la haya declarado, porque
+    el limite inicial del aprendiz es un parametro sin moneda con procedencia (DECISION_REQUIRED).
+    `EntradaEvaluacion.moneda` es OPCIONAL: si llega, es la moneda de `limiteDeMontoDelNivel` y se guarda
+    con el limite cuando la evaluacion lo aplica; si contradice la moneda ya guardada del organizador,
+    400 AP-VAL-01 con el error en el campo `moneda` y no se escribe nada. Ausente, nada cambia. No se
+    supone BOB.
+
+
+    1.2.0 (2026-12-02) · EJEC-7 (R7-19, regla 91.1.2): un limite sin moneda ya NO hereda la moneda guardada.
+    `EntradaEvaluacion.moneda` sigue OPCIONAL en el esquema (convivencia con los clientes 1.0.0/1.1.0 que no
+    la mandan), pero solo se acepta ausente si el organizador tampoco tiene moneda guardada (limite inicial
+    del aprendiz, DECISION_REQUIRED): el limite queda con moneda null, nunca supuesta. Si el organizador ya
+    tiene moneda y la entrada no la trae, 400 AP-VAL-01 con el error en el campo `moneda` y no se escribe
+    nada (ni evaluacion, ni nivel, ni limite). Sin codigos nuevos. Los clientes que evaluan a un
+    organizador con moneda declarada deben mandar `moneda`.
+
+
+    2.0.0 (2026-12-10) · D25 (Pablo, 2026-12-09), INCOMPATIBLE: se retiran del contrato la postulacion, la
+    habilitacion (basica y profesional), el contrato de organizador y la evaluacion de desempeno (CU-90, CU-91,
+    CU-92): 17 operaciones (15 rutas) y sus esquemas. Esas rutas dejaron de existir (2.1.0 las declara de nuevo solo para el 410) (nadie las llamaba: las pantallas de
+    backoffice y app ya se habian retirado). Siguen CU-93 (sancion y apelacion: la regla 91.4.3 exige que la
+    ruta de apelacion exista), CU-95/96 (automatizacion) y `consultarEstadoDeOrganizador` (lectura de
+    servicio que usa `publicidad`). Las tablas y el rol `ORGANIZADOR` se contraen en otra tanda, con respaldo
+    verificado (regla 97.3.6).
+
+
+    2.1.0 (2026-12-10) · D25 confirmada por Pablo el 2026-12-10: las 17 operaciones retiradas en 2.0.0 vuelven
+    DECLARADAS solo para responder `410 Gone` (AP-CU90-08, AP-CU91-07, AP-CU92-06 `OPERACION_RETIRADA`), sin efecto,
+    sin lectura y sin llamar a ningun caso de uso: «ya no existe» se distingue de «no encontrado» y el cliente no
+    reintenta (regla 98.1.3). Conservan el permiso que tenian (sin permiso, 403; sin sesion, 401). Ninguna lleva
+    cuerpo de peticion ni esquema de respuesta: los esquemas de 1.x no vuelven. CU-93 sigue; `publicidad` dejo de
+    consumir `consultarEstadoDeOrganizador` (la operacion se conserva en este contrato, sin consumidores).
 
 servers:
   - url: /api/v1
 
 paths:
-  /organizadores/postulaciones:
-    post:
-      operationId: postularOrganizador          # CU-90
-      summary: Postular para administrar grupos
-      description: >-
-        Un organizador administra la plata de otros: la habilitacion es la ultima
-        puerta antes de que alguien tenga acceso al fondo de un grupo entero. Los
-        requisitos son catalogo, y un obligatorio SIN DATO no se da por cumplido.
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/EntradaPostulacion' }
-      responses:
-        '201':
-          description: Postulacion recibida, con lo que le falta si algo falta
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/SalidaPostulacion' }
-        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
-
-  /organizadores/postulaciones/{solicitudId}/aprobacion:
-    post:
-      operationId: aprobarPostulacion           # CU-90
-      summary: Aprobar la postulacion y crear al organizador
-      description: >-
-        Quien aprueba no puede ser quien postulo (R-SEG-04). El organizador nace en
-        CAPACITACION_PENDIENTE: aprobar y entregar el acceso al fondo en el mismo acto
-        saltaria el paso donde se le explica que responsabilidad esta tomando.
-      parameters:
-        - name: solicitudId
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/EntradaAprobacion' }
-      responses:
-        '200':
-          description: Organizador creado
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/SalidaHabilitacion' }
-        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
-
-  /organizadores/{organizadorId}/habilitacion:
-    get:
-      operationId: consultarHabilitacion
-      summary: Si el organizador esta habilitado, y hasta donde
-      description: >-
-        La pregunta CU-20 antes de dejar crear un grupo: un organizador suspendido no
-        abre pasanakus nuevos. `grupos` no puede leer este esquema (invariante 11).
-
-        Devuelve tambien los limites del nivel porque quien crea el grupo los necesita
-        en el mismo momento, y dos viajes para dos datos del mismo renglon es un viaje
-        de mas.
-      parameters:
-        - name: organizadorId
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
-      responses:
-        '200':
-          description: El estado de habilitacion y los limites de su nivel
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/Habilitacion' }
-
-    post:
-      operationId: habilitarOrganizador         # CU-90
-      summary: Habilitar tras completar la capacitacion
-      parameters:
-        - name: organizadorId
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
-      responses:
-        '200':
-          description: Organizador habilitado
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/SalidaHabilitacion' }
-        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
-
-  /organizadores/{organizadorId}/contratos:
-    post:
-      operationId: emitirContrato               # CU-91
-      summary: Emitir el contrato de organizador
-      description: >-
-        Un solo contrato vigente por organizador (R-ORG-02). Dos permiten invocar el
-        texto que mas convenga ante un incumplimiento.
-      parameters:
-        - name: organizadorId
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/EntradaContrato' }
-      responses:
-        '201':
-          description: Contrato emitido, sin firmar
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/SalidaContrato' }
-        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
-
-  /organizadores/contratos/{contratoId}/firma:
-    post:
-      operationId: firmarContrato               # CU-91
-      summary: Firmar el contrato
-      description: >-
-        Lo firma el propio organizador: una firma puesta por otro no obliga a nadie.
-        Firmar dos veces no sobrescribe la evidencia de cuando y con que token se firmo.
-      parameters:
-        - name: contratoId
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              additionalProperties: false
-              required: [tokenFirmaId]
-              properties:
-                tokenFirmaId: { type: string, format: uuid }
-      responses:
-        '200':
-          description: Contrato firmado, o el que ya estaba
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/SalidaFirma' }
-        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
-
-  /organizadores/contratos/{contratoId}/rescision:
-    post:
-      operationId: rescindirContrato            # CU-91
-      summary: Rescindir el contrato
-      description: >-
-        No se rescinde con grupos en curso: irse dejando participantes a mitad del
-        ciclo es lo que el contrato existe para que no pase sin consecuencias.
-      parameters:
-        - name: contratoId
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              additionalProperties: false
-              required: [motivo]
-              properties:
-                motivo: { type: string, maxLength: 300 }
-      responses:
-        '200':
-          description: Contrato rescindido y organizador retirado
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/SalidaRescision' }
-        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
-
-  /organizadores/{organizadorId}/evaluaciones:
-    post:
-      operationId: evaluarDesempeno             # CU-92
-      summary: Evaluar el desempeno de un periodo
-      description: >-
-        Una evaluacion por organizador y periodo (R-ORG-04). El puntaje sale de
-        metricas con su peso, y las metricas se guardan: si alguien va a perder su
-        habilitacion por un numero, ese numero tiene que poder abrirse. El descenso se
-        aplica; el ascenso queda SUGERIDO.
-      parameters:
-        - name: organizadorId
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/EntradaEvaluacion' }
-      responses:
-        '200':
-          description: Evaluacion registrada, o la que ya existia
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/SalidaEvaluacion' }
-        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
-
   /organizadores/{organizadorId}/sanciones:
     post:
       operationId: sancionarOrganizador         # CU-93
@@ -453,6 +293,210 @@ paths:
               schema: { $ref: '#/components/schemas/SalidaEjecucion' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
+  /organizadores/{organizadorId}/estado:
+    get:
+      operationId: consultarEstadoDeOrganizador   # CU-110 / CU-112 de publicidad · lectura de servicio (H4.S5.M3, lote I)
+      summary: Estado y usuario titular de un organizador, para otro servicio
+      description: >-
+        Lectura de SOLO servicio para `publicidad`, que antes leia `organizador.organizador` de esta base (regla
+        98.1.1): CU-110 necesita saber si el organizador esta HABILITADO para darlo de alta como anunciante, y CU-112
+        necesita su usuario titular para que nadie modere su propia pieza (R-PUB-05). Devuelve solo eso: id, usuario
+        titular y estado (respuesta minima, 96.5.3). Exige la identidad de servicio SERVICIO_PUBLICIDAD (ADR-024):
+        un usuario final o backoffice recibe 403. Aditiva: ningun consumidor existente cambia.
+      parameters:
+        - name: organizadorId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: El estado del organizador y su usuario titular
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EstadoDeOrganizador' }
+        '404':
+          description: Ese organizador no existe
+        '403':
+          description: Sin la identidad de servicio SERVICIO_PUBLICIDAD
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU90-20 SOLO_SERVICIO · defensa en profundidad: el caso de uso repite el chequeo de la ruta
+
+  # --- Operaciones retiradas por D25 (2.1.0): responden 410, sin efecto ni lectura (regla 98.1.3) ---
+  /organizadores/usuarios/{usuarioId}/habilitacion:
+    get:
+      operationId: consultarHabilitacionPersonal
+      summary: RETIRADA (D25) · Resolver la habilitación y el identificador de organizador del usuario autenticado
+      deprecated: true
+      description: >-
+        CU-90 salió del producto (D25, Pablo 2026-12-09): responde 410 AP-CU90-08 sin efecto ni lectura.
+      parameters:
+        - { name: usuarioId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '410': { $ref: '#/components/responses/Retirada' }
+  /organizadores/yo/habilitacion-basica:
+    get:
+      operationId: consultarHabilitacionBasica
+      summary: RETIRADA (D25) · El contrato de organizador Aprendiz y si la persona ya lo acepto
+      deprecated: true
+      description: >-
+        CU-90 salió del producto (D25, Pablo 2026-12-09): responde 410 AP-CU90-08 sin efecto ni lectura.
+      responses:
+        '410': { $ref: '#/components/responses/Retirada' }
+    post:
+      operationId: aceptarHabilitacionBasica
+      summary: RETIRADA (D25) · Aceptar el contrato y quedar habilitado como organizador Aprendiz
+      deprecated: true
+      description: >-
+        CU-90 salió del producto (D25, Pablo 2026-12-09): responde 410 AP-CU90-08 sin efecto ni lectura.
+      responses:
+        '410': { $ref: '#/components/responses/Retirada' }
+  /organizadores/yo/habilitacion-basica/firma:
+    post:
+      operationId: firmarHabilitacionBasica
+      summary: RETIRADA (D25) · Firmar el contrato Aprendiz con el token FIRMA_CONTRATO emitido por identidad
+      deprecated: true
+      description: >-
+        CU-90 salió del producto (D25, Pablo 2026-12-09): responde 410 AP-CU90-08 sin efecto ni lectura.
+      responses:
+        '410': { $ref: '#/components/responses/Retirada' }
+  /organizadores/postulaciones:
+    post:
+      operationId: postularOrganizador
+      summary: RETIRADA (D25) · Postular para administrar grupos
+      deprecated: true
+      description: >-
+        CU-90 salió del producto (D25, Pablo 2026-12-09): responde 410 AP-CU90-08 sin efecto ni lectura.
+      responses:
+        '410': { $ref: '#/components/responses/Retirada' }
+  /organizadores/postulaciones/bandeja:
+    get:
+      operationId: listarBandejaDeHabilitaciones
+      summary: RETIRADA (D25) · Bandeja del backoffice con las solicitudes de habilitación, de la más antigua a la más nueva
+      deprecated: true
+      description: >-
+        CU-90 salió del producto (D25, Pablo 2026-12-09): responde 410 AP-CU90-08 sin efecto ni lectura.
+      responses:
+        '410': { $ref: '#/components/responses/Retirada' }
+  /organizadores/postulaciones/mia:
+    get:
+      operationId: consultarMiExpedienteDeHabilitacion
+      summary: RETIRADA (D25) · El expediente de la última postulación de quien consulta, con sus resoluciones y motivos
+      deprecated: true
+      description: >-
+        CU-90 salió del producto (D25, Pablo 2026-12-09): responde 410 AP-CU90-08 sin efecto ni lectura.
+      responses:
+        '410': { $ref: '#/components/responses/Retirada' }
+  /organizadores/postulaciones/{solicitudId}/expediente:
+    get:
+      operationId: consultarExpedienteDeHabilitacion
+      summary: RETIRADA (D25) · Expediente completo de una solicitud (backoffice)
+      deprecated: true
+      description: >-
+        CU-90 salió del producto (D25, Pablo 2026-12-09): responde 410 AP-CU90-08 sin efecto ni lectura.
+      parameters:
+        - { name: solicitudId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '410': { $ref: '#/components/responses/Retirada' }
+  /organizadores/postulaciones/{solicitudId}/resolucion:
+    post:
+      operationId: resolverHabilitacion
+      summary: RETIRADA (D25) · Backoffice aprueba o rechaza con motivo; la resolución es idempotente y se conserva
+      deprecated: true
+      description: >-
+        CU-90 salió del producto (D25, Pablo 2026-12-09): responde 410 AP-CU90-08 sin efecto ni lectura.
+      parameters:
+        - { name: solicitudId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '410': { $ref: '#/components/responses/Retirada' }
+  /organizadores/postulaciones/{solicitudId}/revision:
+    post:
+      operationId: revisarHabilitacion
+      summary: RETIRADA (D25) · Backoffice confirma o revoca una habilitación ya aprobada, con una decisión nueva
+      deprecated: true
+      description: >-
+        CU-90 salió del producto (D25, Pablo 2026-12-09): responde 410 AP-CU90-08 sin efecto ni lectura.
+      parameters:
+        - { name: solicitudId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '410': { $ref: '#/components/responses/Retirada' }
+  /organizadores/postulaciones/{solicitudId}/aprobacion:
+    post:
+      operationId: aprobarPostulacion
+      summary: RETIRADA (D25) · Aprobar la postulacion y crear al organizador
+      deprecated: true
+      description: >-
+        CU-90 salió del producto (D25, Pablo 2026-12-09): responde 410 AP-CU90-08 sin efecto ni lectura.
+      parameters:
+        - { name: solicitudId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '410': { $ref: '#/components/responses/Retirada' }
+  /organizadores/{organizadorId}/habilitacion:
+    get:
+      operationId: consultarHabilitacion
+      summary: RETIRADA (D25) · Si el organizador esta habilitado, y hasta donde
+      deprecated: true
+      description: >-
+        CU-90 salió del producto (D25, Pablo 2026-12-09): responde 410 AP-CU90-08 sin efecto ni lectura.
+      parameters:
+        - { name: organizadorId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '410': { $ref: '#/components/responses/Retirada' }
+    post:
+      operationId: habilitarOrganizador
+      summary: RETIRADA (D25) · Habilitar tras completar la capacitacion
+      deprecated: true
+      description: >-
+        CU-90 salió del producto (D25, Pablo 2026-12-09): responde 410 AP-CU90-08 sin efecto ni lectura.
+      parameters:
+        - { name: organizadorId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '410': { $ref: '#/components/responses/Retirada' }
+  /organizadores/{organizadorId}/contratos:
+    post:
+      operationId: emitirContrato
+      summary: RETIRADA (D25) · Emitir el contrato de organizador
+      deprecated: true
+      description: >-
+        CU-91 salió del producto (D25, Pablo 2026-12-09): responde 410 AP-CU91-07 sin efecto ni lectura.
+      parameters:
+        - { name: organizadorId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '410': { $ref: '#/components/responses/Retirada' }
+  /organizadores/contratos/{contratoId}/firma:
+    post:
+      operationId: firmarContrato
+      summary: RETIRADA (D25) · Firmar el contrato
+      deprecated: true
+      description: >-
+        CU-91 salió del producto (D25, Pablo 2026-12-09): responde 410 AP-CU91-07 sin efecto ni lectura.
+      parameters:
+        - { name: contratoId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '410': { $ref: '#/components/responses/Retirada' }
+  /organizadores/contratos/{contratoId}/rescision:
+    post:
+      operationId: rescindirContrato
+      summary: RETIRADA (D25) · Rescindir el contrato
+      deprecated: true
+      description: >-
+        CU-91 salió del producto (D25, Pablo 2026-12-09): responde 410 AP-CU91-07 sin efecto ni lectura.
+      parameters:
+        - { name: contratoId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '410': { $ref: '#/components/responses/Retirada' }
+  /organizadores/{organizadorId}/evaluaciones:
+    post:
+      operationId: evaluarDesempeno
+      summary: RETIRADA (D25) · Evaluar el desempeno de un periodo
+      deprecated: true
+      description: >-
+        CU-92 salió del producto (D25, Pablo 2026-12-09): responde 410 AP-CU92-06 sin efecto ni lectura.
+      parameters:
+        - { name: organizadorId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '410': { $ref: '#/components/responses/Retirada' }
+
 components:
   parameters:
     ClaveIdempotencia:
@@ -464,155 +508,6 @@ components:
         seguro, y la clave se valida ANTES de escribir (invariante 7).
       schema: { type: string, format: uuid }
   schemas:
-    Habilitacion:
-      type: object
-      additionalProperties: false
-      required: [habilitado, nivel, limiteDeGrupos, limiteDeMonto, gruposActivos]
-      properties:
-        habilitado:     { type: boolean }
-        nivel:          { type: string }
-        limiteDeGrupos: { type: integer }
-        limiteDeMonto:  { type: string, pattern: '^-?\d+\.\d{2}$' }
-        gruposActivos:  { type: integer }
-    Faltante:
-      type: object
-      additionalProperties: false
-      required: [codigo, motivo]
-      properties:
-        codigo: { type: string }
-        motivo:
-          type: string
-          description: en texto; el postulante lo lee y tiene derecho a saber que le falta
-    EntradaPostulacion:
-      type: object
-      additionalProperties: false
-      required: [motivacion, experienciaDeclarada, kycReforzadoId, reputacion]
-      properties:
-        motivacion:           { type: string, maxLength: 2000 }
-        experienciaDeclarada: { type: string, maxLength: 2000 }
-        kycReforzadoId:
-          type: string
-          format: uuid
-          description: sin diligencia reforzada no se administra plata ajena (R-UIF-09)
-        reputacion: { type: string, pattern: '^\d+\.\d{2}$' }
-        medidos:
-          type: object
-          additionalProperties: { type: string, pattern: '^\d+(\.\d{1,2})?$' }
-          description: >-
-            lo que se sabe del postulante por codigo de requisito. Un requisito
-            obligatorio SIN dato no se da por cumplido (invariante 9)
-    SalidaPostulacion:
-      type: object
-      additionalProperties: false
-      required: [solicitudId, estado, esNueva, faltantes]
-      properties:
-        solicitudId: { type: string, format: uuid }
-        estado:      { type: string, enum: [PENDIENTE, EN_REVISION, APROBADA, RECHAZADA] }
-        esNueva:     { type: boolean }
-        faltantes:
-          type: array
-          items: { $ref: '#/components/schemas/Faltante' }
-    EntradaAprobacion:
-      type: object
-      additionalProperties: false
-      properties:
-        medidos:
-          type: object
-          additionalProperties: { type: string, pattern: '^\d+(\.\d{1,2})?$' }
-    SalidaHabilitacion:
-      type: object
-      additionalProperties: false
-      required: [organizadorId, estado, faltantes]
-      properties:
-        organizadorId: { type: string, format: uuid }
-        estado:
-          type: string
-          enum: [POSTULADO, CAPACITACION_PENDIENTE, HABILITADO, LIMITADO, SUSPENDIDO,
-                 EN_EVALUACION, DESHABILITADO, RETIRADO]
-        faltantes:
-          type: array
-          items: { $ref: '#/components/schemas/Faltante' }
-    EntradaContrato:
-      type: object
-      additionalProperties: false
-      required: [version, contenidoHash, obligaciones, causalesRescision]
-      properties:
-        version:       { type: string, maxLength: 20 }
-        contenidoHash: { type: string, minLength: 64, maxLength: 64 }
-        obligaciones:  { type: string }
-        causalesRescision:
-          type: string
-          description: >-
-            obligatorias. Un contrato que no dice por que se puede terminar deja al
-            organizador sin saber que lo expone a perder el vinculo
-    SalidaContrato:
-      type: object
-      additionalProperties: false
-      required: [contratoId, version, yaExistia]
-      properties:
-        contratoId: { type: string, format: uuid }
-        version:    { type: string }
-        yaExistia:  { type: boolean }
-    SalidaFirma:
-      type: object
-      additionalProperties: false
-      required: [contratoId, esNueva]
-      properties:
-        contratoId: { type: string, format: uuid }
-        firmadoEn:  { type: [string, 'null'], format: date-time }
-        esNueva:    { type: boolean }
-    SalidaRescision:
-      type: object
-      additionalProperties: false
-      required: [contratoId, rescindidoEn, estadoDelOrganizador]
-      properties:
-        contratoId:   { type: string, format: uuid }
-        rescindidoEn: { type: string, format: date-time }
-        estadoDelOrganizador: { type: string }
-    Metrica:
-      type: object
-      additionalProperties: false
-      required: [codigo, valor, meta, peso, mayorEsMejor]
-      properties:
-        codigo: { type: string, maxLength: 40 }
-        valor:  { type: string, pattern: '^-?\d+(\.\d{1,4})?$' }
-        meta:   { type: string, pattern: '^-?\d+(\.\d{1,4})?$' }
-        peso:   { type: string, pattern: '^\d\.\d{1,3}$' }
-        mayorEsMejor:
-          type: boolean
-          description: >-
-            false para morosidad y tiempo de respuesta. Sin esto, la cartera sana
-            puntuaria igual que la rota
-    EntradaEvaluacion:
-      type: object
-      additionalProperties: false
-      required: [periodo, metricas, morosidad, tasaFinalizacion, satisfaccion,
-                 tiempoRespuestaHoras, incidenciasAbiertas, coberturasConsumidas,
-                 limiteDeGruposDelNivel, limiteDeMontoDelNivel]
-      properties:
-        periodo: { type: string, maxLength: 10 }
-        metricas:
-          type: array
-          minItems: 1
-          items: { $ref: '#/components/schemas/Metrica' }
-        morosidad:            { type: string, pattern: '^\d+\.\d{2}$' }
-        tasaFinalizacion:     { type: string, pattern: '^\d+\.\d{2}$' }
-        satisfaccion:         { type: string, pattern: '^\d\.\d{2}$' }
-        tiempoRespuestaHoras: { type: string, pattern: '^\d+\.\d{2}$' }
-        incidenciasAbiertas:   { type: integer, minimum: 0 }
-        coberturasConsumidas:  { type: integer, minimum: 0 }
-        limiteDeGruposDelNivel: { type: integer, minimum: 1 }
-        limiteDeMontoDelNivel:  { type: string, pattern: '^\d+\.\d{2}$' }
-    SalidaEvaluacion:
-      type: object
-      additionalProperties: false
-      required: [evaluacionId, nivelActual, nivelSugerido, esNueva]
-      properties:
-        evaluacionId:  { type: string, format: uuid }
-        nivelActual:   { type: string, enum: [APRENDIZ, ESTANDAR, SENIOR, MAESTRO] }
-        nivelSugerido: { type: string, enum: [APRENDIZ, ESTANDAR, SENIOR, MAESTRO] }
-        puntaje:       { type: [string, 'null'], pattern: '^\d+\.\d{2}$' }
-        esNueva:       { type: boolean }
     EntradaSancion:
       type: object
       additionalProperties: false
@@ -758,17 +653,6 @@ components:
         estadoDeLaTarea: { type: string }
         intentos:        { type: integer, minimum: 0 }
         esNueva:         { type: boolean }
-    Dinero:
-      type: object
-      additionalProperties: false
-      required: [monto, moneda]
-      properties:
-        monto:
-          type: string
-          pattern: '^-?\d+\.\d{2}$'     # CADENA: un number JSON es un doble
-        moneda:
-          type: string
-          enum: [BOB, USD]
     Error:
       type: object
       additionalProperties: false
@@ -778,7 +662,25 @@ components:
         mensaje:  { type: string }
         detalle:  { type: object }
         trazaId:  { type: string }
+    EstadoDeOrganizador:
+      type: object
+      additionalProperties: false
+      required: [organizadorId, usuarioId, estado]
+      properties:
+        organizadorId: { type: string, format: uuid }
+        usuarioId: { type: string, format: uuid }
+        estado:
+          type: string
+          enum: [POSTULADO, CAPACITACION_PENDIENTE, HABILITADO, LIMITADO, SUSPENDIDO,
+                 EN_EVALUACION, DESHABILITADO, RETIRADO]
   responses:
+    Retirada:
+      description: >-
+        La operacion fue retirada del producto y ya no tiene efecto (410, no 404: existio y no hay que
+        reintentar). El codigo dice cual.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
     ReglaDeNegocio:
       description: Regla de negocio de la aplicacion (422, no 400)
       content:

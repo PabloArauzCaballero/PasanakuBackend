@@ -19,13 +19,17 @@ CREATE TABLE IF NOT EXISTS cumplimiento.debida_diligencia (
   vence_en                           TIMESTAMPTZ,
   CONSTRAINT pk_debida_diligencia PRIMARY KEY (id),
   CONSTRAINT ck_debida_diligencia_tipo CHECK (tipo IN ('AMPLIADA', 'CONTINUA', 'ESTANDAR', 'REFORZADA', 'SIMPLIFICADA')),
-  CONSTRAINT ck_debida_diligencia_estado CHECK (estado IN ('COMPLETA', 'EN_PROCESO', 'OBSERVADA', 'PENDIENTE', 'RECHAZADA', 'VENCIDA'))
+  CONSTRAINT ck_debida_diligencia_estado CHECK (estado IN ('COMPLETA', 'EN_PROCESO', 'OBSERVADA', 'PENDIENTE', 'PENDIENTE_2DA', 'RECHAZADA', 'VENCIDA'))
 );
 
-COMMENT ON TABLE cumplimiento.debida_diligencia IS 'Módulo 12 — Cumplimiento Regulatorio y Consumidor Financiero. Que una inspección se responda con consultas, no armando carpetas';
-COMMENT ON COLUMN cumplimiento.debida_diligencia.id IS 'PK';
+-- Evolucion: CHECK ampliado (ver CK_AMPLIADOS en modelo.py).
+ALTER TABLE cumplimiento.debida_diligencia DROP CONSTRAINT IF EXISTS ck_debida_diligencia_estado;
+ALTER TABLE cumplimiento.debida_diligencia ADD CONSTRAINT ck_debida_diligencia_estado CHECK (estado IN ('COMPLETA', 'EN_PROCESO', 'OBSERVADA', 'PENDIENTE', 'PENDIENTE_2DA', 'RECHAZADA', 'VENCIDA'));
+
+COMMENT ON TABLE cumplimiento.debida_diligencia IS 'Módulo 12 — Cumplimiento Regulatorio y Consumidor Financiero. El expediente de conocimiento del cliente, por nivel.';
+COMMENT ON COLUMN cumplimiento.debida_diligencia.id IS 'Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.';
 COMMENT ON COLUMN cumplimiento.debida_diligencia.usuario_id IS 'FK, IDX, M1';
-COMMENT ON COLUMN cumplimiento.debida_diligencia.verificacion_kyc_id IS 'FK, NULL, M1';
+COMMENT ON COLUMN cumplimiento.debida_diligencia.verificacion_kyc_id IS 'NULL, M1, ref. logica a kyc.verificacion_kyc (98.1.1)';
 COMMENT ON COLUMN cumplimiento.debida_diligencia.calificacion_riesgo_id IS 'FK, NULL';
 COMMENT ON COLUMN cumplimiento.debida_diligencia.aprobada_por IS 'FK, NULL';
 COMMENT ON COLUMN cumplimiento.debida_diligencia.segunda_revision_por IS 'FK, NULL';

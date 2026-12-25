@@ -1,0 +1,15 @@
+H10.S2.M4 · esquema ×2 — nube 2026-12-02, árbol del merge (nice-mayer f398b8eb7.. fusionada en EJEC-12), Postgres 16 (mirror.gcr.io) en 127.0.0.1:5433
+$ psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql   (1.ª)
+psql:sql/40_reglas/restricciones.sql:4028: NOTICE:  constraint "ck_distribucion_interes_neto" of relation "distribucion_interes" does not exist, skipping
+psql:sql/40_reglas/restricciones.sql:4066: NOTICE:  trigger "tg_distribucion_interes_coherente" for relation "distribucion_interes" does not exist, skipping
+psql:sql/40_reglas/restricciones.sql:4072: NOTICE:  constraint "ck_corrida_trabajo_fin" of relation "corrida_trabajo" does not exist, skipping
+psql:sql/40_reglas/restricciones.sql:4073: NOTICE:  constraint "ck_corrida_trabajo_error" of relation "corrida_trabajo" does not exist, skipping
+exit=0
+$ psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql   (2.ª)
+psql:sql/40_reglas/restricciones.sql:2193: NOTICE:  constraint "ck_recuperacion_no_autoaprobada" of relation "solicitud_recuperacion_acceso" does not exist, skipping
+psql:sql/40_reglas/restricciones.sql:2194: NOTICE:  constraint "ck_recuperacion_decision_completa" of relation "solicitud_recuperacion_acceso" does not exist, skipping
+psql:sql/40_reglas/restricciones.sql:2223: NOTICE:  trigger "tg_fecha_nacimiento_obligatoria" for relation "usuario" does not exist, skipping
+psql:sql/40_reglas/restricciones.sql:2584: NOTICE:  index "uq_puntaje_reputacion_usuario_id" does not exist, skipping
+exit=0
+$ tablas
+463

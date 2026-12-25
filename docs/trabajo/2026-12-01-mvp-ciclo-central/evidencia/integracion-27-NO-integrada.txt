@@ -1,0 +1,49 @@
+Integración 27 — origin/claude/mvp-ejec7-importe-con-moneda @ 872c7211c — ROJO, NO integrada (merge local 53360fe92 descartado, nada empujado). INTEG-T2d, 2026-12-03.
+
+Verdes: ci_pasos 15/15 (integracion-27-ci-pasos.txt), esquema ×2 + semillas ×2 + humo 0 FALLA (integracion-27-esquema-x2.txt), spotlessCheck/check/testBarrido exit 0 (integracion-27-gradle-codigo.txt), regresión --rerun-tasks cumplimiento+tarifas+inversiones+organizador+garantia+nucleo-financiero+auditoria 2414 pruebas / 0 fallos (integracion-27-regresion.txt; CU11ServidorRealTest.corteAntesDeLlegar pasó: el intermitente de INTEG-T2c no se reprodujo), yarn lint exit 0.
+Rojos (integracion-27-front.txt), reproducidos dos veces (corrida del gate y corrida manual):
+
+1) yarn typecheck exit 3 — @aportaya/movil contra el cliente Dart regenerado por generateOpenApiClients (como en ci.yml):
+@aportaya/movil:typecheck:   error - lib/pantallas/pasanaku/pantalla_mi_estado.dart:93:51 - The argument type 'String?' can't be assigned to the parameter type 'String'.  - argument_type_not_assignable
+@aportaya/movil:typecheck:   error - test/goldens/h10_grupos_mi_estado_visual_test.dart:167:5 - The named parameter 'moneda' is required, but there's no corresponding argument. Try adding the required argument. - missing_required_argument
+@aportaya/movil:typecheck:   error - test/goldens/h10_grupos_mi_estado_visual_test.dart:167:5 - The named parameter 'porMoneda' is required, but there's no corresponding argument. Try adding the required argument. - missing_required_argument
+@aportaya/movil:typecheck:   error - test/goldens/h8_grupos_mi_estado_oscuro_test.dart:55:28 - The named parameter 'moneda' is required, but there's no corresponding argument. Try adding the required argument. - missing_required_argument
+@aportaya/movil:typecheck:   error - test/goldens/h8_grupos_mi_estado_oscuro_test.dart:55:28 - The named parameter 'porMoneda' is required, but there's no corresponding argument. Try adding the required argument. - missing_required_argument
+@aportaya/movil:typecheck:   error - test/goldens/h8_grupos_mi_estado_oscuro_test.dart:157:28 - The named parameter 'moneda' is required, but there's no corresponding argument. Try adding the required argument. - missing_required_argument
+@aportaya/movil:typecheck:   error - test/goldens/h8_grupos_mi_estado_oscuro_test.dart:157:28 - The named parameter 'porMoneda' is required, but there's no corresponding argument. Try adding the required argument. - missing_required_argument
+@aportaya/movil:typecheck:   error - test/goldens/h8_grupos_mi_estado_oscuro_test.dart:281:30 - The named parameter 'moneda' is required, but there's no corresponding argument. Try adding the required argument. - missing_required_argument
+@aportaya/movil:typecheck:   error - test/goldens/h8_grupos_mi_estado_oscuro_test.dart:281:30 - The named parameter 'porMoneda' is required, but there's no corresponding argument. Try adding the required argument. - missing_required_argument
+@aportaya/movil:typecheck:   error - test/pasanaku/pantalla_mi_estado_montos_test.dart:35:28 - The named parameter 'moneda' is required, but there's no corresponding argument. Try adding the required argument. - missing_required_argument
+@aportaya/movil:typecheck:   error - test/pasanaku/pantalla_mi_estado_montos_test.dart:35:28 - The named parameter 'porMoneda' is required, but there's no corresponding argument. Try adding the required argument. - missing_required_argument
+
+2) yarn test:front exit 1 — @aportaya/simulado pruebas/ejemplos-contra-esquema.spec.ts 11/395 fallan:
+ FAIL  pruebas/ejemplos-contra-esquema.spec.ts > cada ejemplo valida contra su esquema > cumplimiento/elevarDiligencia
+AssertionError: ok (200): data/limitesNuevos/0 must have required property 'moneda': expected false to be true // Object.is equality
+ FAIL  pruebas/ejemplos-contra-esquema.spec.ts > cada ejemplo valida contra su esquema > cumplimiento/listarReportesRegulatorios
+AssertionError: ok (200): data/items/0 must have required property 'moneda': expected false to be true // Object.is equality
+ FAIL  pruebas/ejemplos-contra-esquema.spec.ts > cada ejemplo valida contra su esquema > cumplimiento/verificarAlcance
+AssertionError: ok (200): data/limitesSandbox must have required property 'moneda': expected false to be true // Object.is equality
+ FAIL  pruebas/ejemplos-contra-esquema.spec.ts > cada ejemplo valida contra su esquema > garantia/consultarRestriccion
+AssertionError: ok (200): data must have required property 'moneda', data must have required property 'porMoneda': expected false to be true // Object.is equality
+ FAIL  pruebas/ejemplos-contra-esquema.spec.ts > cada ejemplo valida contra su esquema > inversiones/estimarComisionDeExito
+ FAIL  pruebas/ejemplos-contra-esquema.spec.ts > cada ejemplo valida contra su esquema > organizador/consultarHabilitacion
+ FAIL  pruebas/ejemplos-contra-esquema.spec.ts > cada ejemplo valida contra su esquema > tarifas/cerrarLiquidacion
+AssertionError: ok (200): data must have required property 'moneda': expected false to be true // Object.is equality
+ FAIL  pruebas/ejemplos-contra-esquema.spec.ts > cada ejemplo valida contra su esquema > inversiones/listarPosicionesDeInversion
+AssertionError: ok (200): data/posiciones/0/valoracion must have required property 'moneda': expected false to be true // Object.is equality
+ FAIL  pruebas/ejemplos-contra-esquema.spec.ts > cada ejemplo valida contra su esquema > inversiones/reporteFiscalDeInversiones
+AssertionError: ok (200): data must have required property 'totalesPorMoneda': expected false to be true // Object.is equality
+ FAIL  pruebas/ejemplos-contra-esquema.spec.ts > cada ejemplo valida contra su esquema > inversiones/verPosicionDeInversion
+AssertionError: ok (200): data/valoracion must have required property 'moneda': expected false to be true // Object.is equality
+ FAIL  pruebas/ejemplos-contra-esquema.spec.ts > cada ejemplo valida contra su esquema > tarifas/listarTarifarios
+AssertionError: ok (200): data/items/0/simulacion must have required property 'moneda': expected false to be true // Object.is equality
+@aportaya/simulado:test:front:       Tests  11 failed | 414 passed (425)
+Failed:    @aportaya/simulado#test:front
+
+Clase: PRODUCT_BUG (contrato) introducido por la rama. Causa raíz: EJEC-7 agrega propiedades requeridas de moneda a los contratos OpenAPI
+(garantia.yaml RestriccionVigente 1.5.0: required moneda + porMoneda; tarifas/inversiones/cumplimiento/organizador: 'moneda' requerida en objetos de respuesta)
+sin actualizar a los consumidores del front: (a) apps/movil sigue construyendo garantia.RestriccionVigente sin moneda/porMoneda y pasa String? donde ahora va String
+(lib/pantallas/pasanaku/pantalla_mi_estado.dart:93 y 4 archivos de test); (b) los ejemplos de packages/simulado/ejemplos/* de esas 11 operaciones están editados a mano
+('conservados, no se pisan') y no traen los campos nuevos. En la base 66e4043a3 ambos pasos estaban verdes (integracion-26-front.txt).
+Destraba: relevo de EJEC-7 sobre nice-mayer @ 66e4043a3 que actualice apps/movil (pantalla_mi_estado + goldens h8/h10 + pantalla_mi_estado_montos_test) y los 11 ejemplos de simulado
+a los esquemas nuevos, y corra generateOpenApiClients → yarn typecheck → yarn test:front antes de volver a la cola. Sin debilitar tests.

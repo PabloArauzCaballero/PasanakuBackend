@@ -1,0 +1,2 @@
+$ (apps/movil) flutter test (grupo, traspaso, tienda, pestañas, enlaces, tutorial)
+exit=137

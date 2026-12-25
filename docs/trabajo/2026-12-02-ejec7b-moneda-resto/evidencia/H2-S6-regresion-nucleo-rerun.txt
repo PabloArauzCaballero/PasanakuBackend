@@ -1,0 +1,9 @@
+$ ./gradlew :servicios:nucleo-financiero:test webTest integrationTest --continue --rerun-tasks   (codigo con R7-18)
+BUILD SUCCESSFUL in 3m 41s
+exit=0
+== test
+TOTAL tests=109 fallidos=0
+== webTest
+TOTAL tests=113 fallidos=0
+== integrationTest
+TOTAL tests=529 fallidos=0

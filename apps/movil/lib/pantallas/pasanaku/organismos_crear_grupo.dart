@@ -1,40 +1,21 @@
-import 'package:aportaya_diseno/atomos/boton.dart';
-import 'package:aportaya_diseno/atomos/boton_variante.dart';
-import 'package:aportaya_diseno/atomos/campo.dart';
-import 'package:aportaya_diseno/atomos/campo_monto.dart';
-import 'package:aportaya_diseno/atomos/casilla.dart';
-import 'package:aportaya_diseno/dinero/formatear.dart';
-import 'package:aportaya_diseno/moleculas/barra_de_accion.dart';
-import 'package:aportaya_diseno/moleculas/pregunta.dart';
+import 'package:aportaya_diseno/atomos/iconos_de_marca.dart';
+import 'package:aportaya_diseno/atomos/tono.dart';
+import 'package:aportaya_diseno/moleculas/barra_de_pasos.dart';
+import 'package:aportaya_diseno/moleculas/cuerpo_con_pie.dart';
+import 'package:aportaya_diseno/moleculas/intro_de_pantalla.dart';
+import 'package:aportaya_diseno/moleculas/item_pasanaku.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'grilla_de_opciones.dart';
+import 'acciones_de_crear_grupo.dart';
+import 'crear_grupo_rechazo_por_campo.dart';
+import 'crear_grupo_resumen.dart';
+import 'crear_grupo_textos.dart';
+import 'grupo_creado.dart';
 import 'pantalla_crear_grupo.dart';
-import 'textos.dart';
-
-const periodicidades = {
-  'SEMANAL': (nombre: 'Semanal', alAno: '52 turnos al año'),
-  'QUINCENAL': (nombre: 'Quincenal', alAno: '24 al año'),
-  'MENSUAL': (nombre: 'Mensual', alAno: '12 al año'),
-  'BIMENSUAL': (nombre: 'Bimensual', alAno: '6 al año'),
-};
-
-const modalidades = {
-  'SORTEO_ALEATORIO': (
-    nombre: 'Sorteo al azar',
-    detalle: 'Nadie elige: el orden sale sorteado y verificable',
-  ),
-  'ORDEN_DE_INGRESO': (
-    nombre: 'Orden de ingreso',
-    detalle: 'Cobra primero quien entró primero',
-  ),
-  'ACUERDO_MANUAL': (
-    nombre: 'Lo acuerda el grupo',
-    detalle: 'Ustedes fijan el orden entre todos',
-  ),
-};
+import 'pasos_crear_grupo.dart';
+import 'textos_de_conversion.dart';
 
 /// El formulario, como conversación: una pregunta por bloque, las opciones
 /// excluyentes como tarjetas elegibles, y la acción anclada abajo para que no haya
@@ -54,136 +35,82 @@ class FormularioCrearGrupo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = Tokens.of(context);
     if (resultado != null) {
-      return Padding(
-        padding: const EdgeInsets.all(Espacio.s4),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              TextosPasanaku.grupoCreado,
-              style: Tipo.titulo2.copyWith(color: t.text),
-            ),
-            const SizedBox(height: Espacio.s2),
-            Text(
-              'Fondo por período: ${resultado.fondoPorPeriodo}',
-              style: Tipo.cuerpo.copyWith(color: t.text2),
-            ),
-          ],
-        ),
+      return GrupoCreado(
+        grupoId: '${resultado.grupoId}',
+        fondoPorPeriodo: resultado.fondoPorPeriodo as String,
       );
     }
     return StatefulBuilder(
       builder: (context, setState) {
-        return Column(
-          children: [
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(
-                  Espacio.s4,
-                  Espacio.s3,
-                  Espacio.s4,
-                  Espacio.s5,
-                ),
-                children: [
-                  Pregunta(
-                    etiqueta: TextosPasanaku.nombreDelGrupo,
-                    control: Campo(
-                      etiqueta: '',
-                      controlador: controles.nombre,
-                      onChanged: (_) => setState(() {}),
-                    ),
-                  ),
-                  const SizedBox(height: Espacio.s5),
-                  Pregunta(
-                    etiqueta: TextosPasanaku.montoAporte,
-                    ayuda: _ayudaDelFondo(controles.monto),
-                    control: CampoMonto(
-                      etiqueta: '',
-                      onChanged: (v) => setState(() => controles.monto = v),
-                    ),
-                  ),
-                  const SizedBox(height: Espacio.s5),
-                  Pregunta(
-                    etiqueta: TextosPasanaku.periodicidad,
-                    control: GrillaDeOpciones(
-                      opciones: [
-                        for (final e in periodicidades.entries)
-                          (
-                            clave: e.key,
-                            titulo: e.value.nombre,
-                            detalle: e.value.alAno,
-                          ),
-                      ],
-                      elegida: controles.periodicidad,
-                      onElegir: (v) =>
-                          setState(() => controles.periodicidad = v),
-                    ),
-                  ),
-                  const SizedBox(height: Espacio.s5),
-                  Pregunta(
-                    etiqueta: TextosPasanaku.modalidadTurnos,
-                    control: GrillaDeOpciones(
-                      columnas: 1,
-                      opciones: [
-                        for (final e in modalidades.entries)
-                          (
-                            clave: e.key,
-                            titulo: e.value.nombre,
-                            detalle: e.value.detalle,
-                          ),
-                      ],
-                      elegida: controles.modalidad,
-                      onElegir: (v) => setState(() => controles.modalidad = v),
-                    ),
-                  ),
-                  const SizedBox(height: Espacio.s5),
-                  Casilla(
-                    etiqueta: TextosPasanaku.permitePermutas,
-                    valor: controles.permitePermutas,
-                    onChanged: (v) =>
-                        setState(() => controles.permitePermutas = v),
-                  ),
-                ],
-              ),
+        final rechazo = estado.hasError && !estado.isLoading
+            ? estado.error
+            : null;
+        final enCampo = erroresDeCampo(
+          rechazo,
+          monto: controles.monto,
+          cupos: controles.cupos,
+        );
+        final resumen = resumenDelGrupo(
+          cupos: controles.cupos,
+          monto: controles.monto,
+          periodicidad: controles.periodicidad,
+          inicio: controles.fechaDeInicio,
+        );
+        final paso = controles.paso;
+        final ultimo = paso == TextosCrearGrupo.pasos.length - 1;
+        // UX-M-14: con texto > 1,3× el pie (rechazo + acción) entra al desplazamiento.
+        return CuerpoConPie(
+          relleno: const EdgeInsets.fromLTRB(
+            Espacio.s4,
+            Espacio.s3,
+            Espacio.s4,
+            Espacio.s5,
+          ),
+          cuerpo: [
+            BarraDePasos(
+              total: TextosCrearGrupo.pasos.length,
+              actual: paso + 1,
+              nombre: TextosCrearGrupo.pasos[paso],
             ),
-            BarraDeAccion(
-              hijo: Boton(
-                texto: TextosPasanaku.crearGrupoBoton,
-                variante: BotonVariante.primario,
-                expandido: true,
-                cargando: estado.isLoading,
-                onPressed: controles.completo
-                    ? () {
-                        controles.fechaDeInicio ??= DateTime.now().add(
-                          const Duration(days: 7),
-                        );
-                        onEnviar();
-                      }
-                    : null,
+            const SizedBox(height: Espacio.s4),
+            // Qué se arma acá y qué pasa después, antes de la primera pregunta.
+            if (paso == 0)
+              const IntroDePantalla(
+                icono: IconosDeMarca.grupos,
+                titulo: TextosDeConversion.crearTitulo,
+                explicacion: TextosDeConversion.crearExplicacion,
               ),
+            // Vista previa: así se va a ver el grupo en «Mis grupos» (rueda de tantos turnos
+            // como cupos). Solo refleja lo que se escribe; no calcula nada.
+            ItemPasanaku(
+              nombre: controles.nombre.text.trim().isEmpty
+                  ? TextosDeConversion.vistaPreviaSinNombre
+                  : controles.nombre.text.trim(),
+              rol: TextosDeConversion.vistaPreviaRol,
+              avance: 0,
+              estado: TextosDeConversion.vistaPreviaEstado,
+              tono: Tono.info,
+              turnos: controles.cupos,
             ),
+            const SizedBox(height: Espacio.s5),
+            if (paso == 0)
+              ...pasoNombreYAporte(controles, enCampo, () => setState(() {}))
+            else if (paso == 1)
+              ...pasoPlan(controles, enCampo, () => setState(() {}))
+            else
+              ...pasoRevision(context, controles, resumen),
           ],
+          pie: AccionesDeCrearGrupo(
+            paso: paso,
+            ultimo: ultimo,
+            controles: controles,
+            enviando: estado.isLoading,
+            rechazo: rechazo,
+            onEnviar: onEnviar,
+          ),
         );
       },
     );
-  }
-
-  /// La ayuda calcula la consecuencia en vez de repetir el formato: es lo que la
-  /// persona está tratando de averiguar cuando escribe el monto.
-  String? _ayudaDelFondo(String? monto) {
-    if (monto == null || monto.isEmpty) return null;
-    try {
-      final fondo = formatearMonto(
-        monto: multiplicarMonto(monto: monto, veces: cuposPorDefecto),
-        moneda: 'BOB',
-      );
-      return 'Con $cuposPorDefecto personas, cada turno junta $fondo';
-    } on FormatException {
-      // Todavía está escribiendo: no hay consecuencia que adelantar.
-      return null;
-    }
   }
 }

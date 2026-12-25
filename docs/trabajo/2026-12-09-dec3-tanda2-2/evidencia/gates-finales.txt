@@ -1,0 +1,4 @@
+BUILD SUCCESSFUL in 2m 43s
+"bo.aportaya.transparencia.SelloDesdeElMayorResilienciaTest" tests="3" skipped="0" failures="0"
+"bo.aportaya.garantia.DisolucionConCifrasDeDuenosResilienciaTest" tests="3" skipped="0" failures="0"
+"bo.aportaya.publicidad.ImpresionYClicIdempotentesRepositorioTest" tests="2" skipped="0" failures="0"

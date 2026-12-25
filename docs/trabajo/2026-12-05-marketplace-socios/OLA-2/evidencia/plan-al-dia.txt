@@ -1,0 +1,20 @@
+=== ANTES (origin/dev) ===
+
+/tmp/claude-0/antes/docs/trabajo/2026-12-05-marketplace-socios/OLA-2/PLAN.md
+  Avance: 22/60 microtareas HECHO  (36.7%)
+  Estados: TODO=38  HECHO=22
+  REPORTE.md: completo
+
+TOTAL: 22/60 microtareas HECHO (36.7%)
+
+=== DESPUÉS (este PR) ===
+
+docs/trabajo/2026-12-05-marketplace-socios/OLA-2/PLAN.md
+  Avance: 44/60 microtareas HECHO  (73.3%)
+  Estados: TODO=14  HECHO=44  A MEDIAS=2
+  Sin cerrar:
+    - H2.S4.M5: A MEDIAS
+    - H2.S6.M6: A MEDIAS
+  REPORTE.md: completo
+
+TOTAL: 44/60 microtareas HECHO (73.3%)

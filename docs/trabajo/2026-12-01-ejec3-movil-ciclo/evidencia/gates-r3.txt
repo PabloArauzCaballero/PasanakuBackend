@@ -1,0 +1,11 @@
+$ dart analyze --fatal-infos
+Analyzing movil...
+No issues found!
+$ dart format --output=none --set-exit-if-changed lib test
+Formatted 705 files (0 changed) in 1.56 seconds.
+$ python3 ../../scripts/verificar_frontend.py movil
+TODO OK
+$ flutter test test/unidad test/widget test/contrato test/identidad test/pasanaku test/billetera test/navegacion
+02:11 +1053: All tests passed!
+$ grep -rni sorteo lib | grep -v ArteSorteoALaVista|arte_sorteo_a_la_vista | wc -l
+0

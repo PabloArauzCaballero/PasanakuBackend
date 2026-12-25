@@ -8,6 +8,7 @@ import bo.aportaya.identidad.dominio.ResultadoDeAutenticacion;
 import java.time.Duration;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.ThreadLocalRandom;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -21,17 +22,57 @@ class CU04Test extends BaseDeCU04 {
 
     @Test
     @DisplayName(
-            "Dado un usuario con MFA activo · Cuando inicia sesión desde un dispositivo desconocido · Entonces se le exige un factor adicional · Y queda registrado el dispositivo con es_confiable = false")
+            "Dado un participante con MFA activo · Cuando inicia sesión desde un teléfono nuevo · Entonces obtiene su sesión sin que se le pida código · Y queda registrado el dispositivo con es_confiable = false")
     void criterio1() {
-        UUID usuario = participanteConCredencial("+59171000001");
+        String telefono = "+59171" + ThreadLocalRandom.current().nextInt(100_000, 1_000_000);
+        UUID usuario = participanteConCredencial(telefono);
         fixtura.factor(usuario, "TOTP", true, true);
 
-        ResultadoDeAutenticacion resultado = autenticar(entrada("+59171000001", "clave-correcta", "huella-nueva"));
+        ResultadoDeAutenticacion resultado = autenticar(entrada(telefono, "clave-correcta", "huella-nueva"));
 
-        assertThat(resultado.exitoso()).isFalse();
-        assertThat(resultado.requiereFactorAdicional()).isTrue();
-        assertThat(resultado.codigo()).map(c -> c.valor()).contains("AP-CU04-03");
+        assertThat(resultado.exitoso())
+                .as("rechazo: %s (%s)", resultado.codigo(), resultado.mensaje())
+                .isTrue();
+        assertThat(resultado.requiereFactorAdicional()).isFalse();
+        assertThat(sesionesDe(usuario)).isEqualTo(1);
         assertThat(dispositivoConfiable(usuario, "huella-nueva")).isFalse();
+    }
+
+    @Test
+    @DisplayName(
+            "Dado una cuenta pendiente de aprobacion manual · Cuando inicia sesion con credenciales correctas · Entonces inicia sesion y su estado sigue pendiente")
+    void cuentaPendientePuedeIniciarSesionSinAutoaprobarse() {
+        String telefono = "+59173" + ThreadLocalRandom.current().nextInt(100_000, 1_000_000);
+        UUID usuario = participanteConCredencial(telefono);
+        dsl.execute(
+                "UPDATE identidad.usuario SET estado = 'PENDIENTE_VERIFICACION', nivel_kyc = 'NINGUNO' WHERE id = ?",
+                usuario);
+        ResultadoDeAutenticacion resultado = autenticar(entrada(telefono, "clave-correcta", "huella-pendiente"));
+
+        assertThat(resultado.exitoso())
+                .as("rechazo: %s (%s)", resultado.codigo(), resultado.mensaje())
+                .isTrue();
+        assertThat(sesionesDe(usuario)).isEqualTo(1);
+        assertThat(dispositivoConfiable(usuario, "huella-pendiente")).isFalse();
+        assertThat(dsl.fetchOne("SELECT estado FROM identidad.usuario WHERE id = ?", usuario)
+                        .get("estado", String.class))
+                .isEqualTo("PENDIENTE_VERIFICACION");
+    }
+
+    @Test
+    @DisplayName(
+            "Dado un participante activo sin factor · Cuando inicia sesion desde un teléfono nuevo · Entonces obtiene su sesión sin que se le pida código")
+    void cuentaActivaSinFactorEntraEnTelefonoNuevo() {
+        String telefono = "+59174" + ThreadLocalRandom.current().nextInt(100_000, 1_000_000);
+        UUID usuario = participanteConCredencial(telefono);
+
+        ResultadoDeAutenticacion resultado = autenticar(entrada(telefono, "clave-correcta", "huella-activa-nueva"));
+
+        assertThat(resultado.exitoso())
+                .as("rechazo: %s (%s)", resultado.codigo(), resultado.mensaje())
+                .isTrue();
+        assertThat(resultado.requiereFactorAdicional()).isFalse();
+        assertThat(sesionesDe(usuario)).isEqualTo(1);
     }
 
     @Test
@@ -46,9 +87,9 @@ class CU04Test extends BaseDeCU04 {
                         INSERT INTO nucleo_financiero.orden_retiro
                             (id, cuenta_billetera_id, instrumento_destino_id, solicitada_por,
                              monto_solicitado, costo_retiro, monto_neto, moneda, estado,
-                             mfa_verificado, requiere_doble_aprobacion, clave_idempotencia, solicitada_en)
+                             mfa_verificado, clave_idempotencia, solicitada_en)
                         VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), gen_random_uuid(),
-                                100.00, 0.00, 100.00, 'BOB', 'PENDIENTE', false, false,
+                                100.00, 0.00, 100.00, 'BOB', 'PENDIENTE', false,
                                 gen_random_uuid()::text, now())
                         """))
                 .contains("R-BIL-09");
@@ -65,6 +106,37 @@ class CU04Test extends BaseDeCU04 {
 
         assertThat(resultado.codigo()).map(c -> c.valor()).contains("AP-CU04-05");
         assertThat(tieneBloqueoVigente(usuario)).isTrue();
+    }
+
+    @Test
+    @DisplayName(
+            "Dado un operador que ya entró cinco veces con su segundo factor · Cuando se equivoca una vez de contraseña · Entonces se le dice que no coincide y NO queda bloqueado")
+    void ingresosNormalesNoSumanAlBloqueo() {
+        // Cada ingreso con segundo factor deja un FACTOR_REQUERIDO no exitoso antes del
+        // exitoso. Contarlos como fallos bloqueaba 30 min al operador que entraba seguido
+        // y después tipeaba mal una sola vez (observado en el backoffice, H9.S3.M6).
+        UUID usuario = participanteConCredencial("+59171000011");
+        fixtura.ingresosConSegundoFactor(usuario, 5);
+
+        ResultadoDeAutenticacion resultado = autenticar(entrada("+59171000011", "clave-equivocada", "huella-11"));
+
+        assertThat(resultado.codigo()).map(c -> c.valor()).contains("AP-CU04-01");
+        assertThat(tieneBloqueoVigente(usuario)).isFalse();
+    }
+
+    @Test
+    @DisplayName(
+            "Dado cuatro fallos, un ingreso correcto y otro fallo · Cuando se cuenta para bloquear · Entonces solo cuenta lo posterior al ingreso correcto")
+    void unIngresoCorrectoReiniciaLaCuenta() {
+        UUID usuario = participanteConCredencial("+59171000012");
+        fixtura.intentosFallidos(usuario, 4);
+        fixtura.ingresosConSegundoFactor(usuario, 1);
+        fixtura.intentosFallidos(usuario, 1);
+
+        ResultadoDeAutenticacion resultado = autenticar(entrada("+59171000012", "clave-equivocada", "huella-12"));
+
+        assertThat(resultado.codigo()).map(c -> c.valor()).contains("AP-CU04-01");
+        assertThat(tieneBloqueoVigente(usuario)).isFalse();
     }
 
     @Test
@@ -115,8 +187,8 @@ class CU04Test extends BaseDeCU04 {
         assertThat(
                         rechazaLaBase(
                                 """
-                        INSERT INTO identidad.permiso (id, codigo, recurso, accion, descripcion, requiere_mfa)
-                        VALUES (gen_random_uuid(), 'PRUEBA_APROBAR', 'prueba', 'APROBAR', 'prueba', false)
+                        INSERT INTO identidad.permiso (id, codigo, recurso, accion, descripcion, nivel_riesgo, requiere_mfa)
+                        VALUES (gen_random_uuid(), 'PRUEBA_APROBAR', 'prueba', 'APROBAR', 'prueba', 'ALTO', false)
                         """))
                 .contains("ck_permiso_decision_exige_mfa");
     }

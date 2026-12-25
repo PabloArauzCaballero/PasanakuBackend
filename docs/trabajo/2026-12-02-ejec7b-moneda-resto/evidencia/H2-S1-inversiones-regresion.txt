@@ -1,0 +1,9 @@
+$ ./gradlew :servicios:inversiones:test :servicios:inversiones:webTest :servicios:inversiones:integrationTest --continue --rerun-tasks
+BUILD SUCCESSFUL in 3m 11s
+35 actionable tasks: 35 executed
+EXIT=0
+
+# Resumen por tarea (XML de build/test-results): tests failures errors skipped
+test: clases=4 tests=36 failures=0 errors=0 skipped=0
+webTest: clases=3 tests=37 failures=0 errors=0 skipped=0
+integrationTest: clases=22 tests=152 failures=0 errors=0 skipped=0

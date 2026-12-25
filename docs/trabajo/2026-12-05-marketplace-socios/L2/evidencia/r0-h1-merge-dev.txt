@@ -1,0 +1,11 @@
+$ git merge origin/dev --no-edit
+685f54b8a9454c070ffc19b8a6226e77c8a8dbe6 Merge remote-tracking branch 'origin/dev' into claude/mkt-ola1-L2-resenas
+$ git rev-list --count HEAD..origin/dev
+0
+$ python3 scripts/generar_ddl.py; python3 scripts/catalogo_de_datos.py --escribir; python3 scripts/inyectar_metadata.py
+gen=0 cat=0 iny=0
+$ git status --short (tras los generadores, antes de tocar nada más)
+(vacío)
+$ gh api repos/…/pulls/630 --jq .base.ref
+dev
+$ git push → 2eccc0c16..685f54b8a  claude/mkt-ola1-L2-resenas

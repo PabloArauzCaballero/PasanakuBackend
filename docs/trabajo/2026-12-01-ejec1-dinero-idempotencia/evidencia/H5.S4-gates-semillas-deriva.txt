@@ -1,0 +1,34 @@
+# H5.S4.M1 · gates, regeneracion, semillas y deriva tras EJ1-N1 (R-TAR-19 nueva)
+generar_ddl exit=0
+extraer_sql exit=0
+generar_semillas exit=0
+catalogo (1a) exit=0
+2a pasada de los 4 generadores: diff identico (sin residuo)
+$ python3 -I scripts/verificar_boveda.py
+TODO OK
+exit=0
+$ python3 -I scripts/verificar_criterios.py
+Sin divergencias entre la boveda y el codigo.
+exit=0
+$ python3 -I scripts/verificar_narrativas.py
+Sin fallas.
+exit=0
+$ python3 -I scripts/test_catalogo_de_datos.py
+OK
+exit=0
+$ python3 -I scripts/verificar_pruebas_web.py
+La capa web esta cubierta segun ADR-043.
+exit=0
+$ python3 -I scripts/validar_flujos.py
+Sin fallas.
+exit=0
+aplicar (base limpia) exit=0
+minimos exit=0
+dev 1a exit=0
+volumen 1a exit=0
+dev 2a exit=0
+volumen 2a exit=0
+cargos COBRADO por devengo, maximo: 1
+$ verificar_deriva.py (dev migrada / base limpia con semillas)
+DERIVA: 0
+DERIVA: 0

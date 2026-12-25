@@ -1,0 +1,17 @@
+$ flutter test test/widget/pantalla_recargar_test.dart test/widget/cobro_de_recarga_test.dart test/unidad/idempotencia_por_intento_test.dart
+00:01 +5: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ac8c2c3e10cbea300/apps/movil/test/widget/cobro_de_recarga_test.dart: muestra el QR de la orden, el sello de prueba y el saldo actual
+00:01 +6: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ac8c2c3e10cbea300/apps/movil/test/widget/cobro_de_recarga_test.dart: muestra el QR de la orden, el sello de prueba y el saldo actual
+00:01 +7: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ac8c2c3e10cbea300/apps/movil/test/widget/cobro_de_recarga_test.dart: muestra el QR de la orden, el sello de prueba y el saldo actual
+00:01 +8: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ac8c2c3e10cbea300/apps/movil/test/widget/cobro_de_recarga_test.dart: muestra el QR de la orden, el sello de prueba y el saldo actual
+00:01 +9: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ac8c2c3e10cbea300/apps/movil/test/widget/cobro_de_recarga_test.dart: muestra el QR de la orden, el sello de prueba y el saldo actual
+00:01 +10: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ac8c2c3e10cbea300/apps/movil/test/widget/cobro_de_recarga_test.dart: muestra el QR de la orden, el sello de prueba y el saldo actual
+00:01 +11: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ac8c2c3e10cbea300/apps/movil/test/widget/cobro_de_recarga_test.dart: simular el pago sube el saldo DESDE el anterior, no desde cero, y termina exacto
+00:01 +12: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ac8c2c3e10cbea300/apps/movil/test/widget/cobro_de_recarga_test.dart: si el pago falla, lo dice con su texto, el saldo no cambia y el reintento usa la misma clave
+API rechazo POST <ruta-omitida> HTTP 422 codigo=AP-CU10-05 traza=traza-pago-de-prueba
+API rechazo POST <ruta-omitida> HTTP 422 codigo=AP-CU10-05 traza=traza-pago-de-prueba
+00:01 +13: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ac8c2c3e10cbea300/apps/movil/test/widget/cobro_de_recarga_test.dart: FLUJO-QR-001: una build sin PAGOS_DE_PRUEBA no ofrece simular aunque el QR sea de PRUEBA
+00:01 +14: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ac8c2c3e10cbea300/apps/movil/test/widget/cobro_de_recarga_test.dart: CORR-A H1.S2.M4 · doble toque en «Simular pago»: un solo pedido y una sola acreditación
+00:01 +15: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ac8c2c3e10cbea300/apps/movil/test/widget/cobro_de_recarga_test.dart: un QR del banco no ofrece simular el pago ni lleva sello
+00:02 +16: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ac8c2c3e10cbea300/apps/movil/test/widget/cobro_de_recarga_test.dart: con movimiento reducido, el saldo nuevo aparece entero de una
+00:02 +17: All tests passed!
+exit=0

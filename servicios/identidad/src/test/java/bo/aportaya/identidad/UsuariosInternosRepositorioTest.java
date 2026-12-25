@@ -1,0 +1,145 @@
+package bo.aportaya.identidad;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import bo.aportaya.identidad.dominio.puertos.HasheadorDeCredencial;
+import bo.aportaya.identidad.infraestructura.AccesosRepositorio;
+import bo.aportaya.identidad.infraestructura.Argon2Hasheador;
+import bo.aportaya.identidad.infraestructura.FiltroDeUsuariosInternos;
+import bo.aportaya.identidad.infraestructura.NombresDeUsuariosInternosRepositorio;
+import bo.aportaya.identidad.infraestructura.RolesYPermisosRepositorio;
+import bo.aportaya.identidad.infraestructura.UsuariosInternosRepositorio;
+import bo.aportaya.identidad.web.generado.modelo.EntradaAltaUsuarioInterno;
+import bo.aportaya.identidad.web.generado.modelo.UsuarioInternoDetalle;
+import bo.aportaya.plataforma.pruebas.BaseDePrueba;
+import java.time.OffsetDateTime;
+import java.util.List;
+import java.util.UUID;
+import org.jooq.DSLContext;
+import org.jooq.SQLDialect;
+import org.jooq.impl.DSL;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.springframework.jdbc.datasource.DriverManagerDataSource;
+import org.springframework.jdbc.datasource.TransactionAwareDataSourceProxy;
+import org.springframework.transaction.support.TransactionTemplate;
+
+/**
+ * El alta de personal interno contra la base real (Testcontainers): cubre
+ * {@link UsuariosInternosRepositorio#crear}.
+ *
+ * <p>Existe porque el alta devolvia 422 {@code AP-BD-03} en toda base real: insertaba
+ * {@code nivel_kyc = 'ESTANDAR'} (la restriccion admite BASICO, COMPLETO, INTERMEDIO y NINGUNO)
+ * y dejaba sin {@code parametros_kdf} una columna obligatoria. Ninguna prueba con el repositorio
+ * simulado lo podia ver: hace falta la restriccion de la base.
+ */
+class UsuariosInternosRepositorioTest {
+
+    private static final OffsetDateTime AHORA = OffsetDateTime.parse("2026-10-24T12:00:00Z");
+
+    private static DSLContext dsl;
+    private static TransactionTemplate tx;
+    private static FixturaDeIdentidad fixtura;
+    private static UsuariosInternosRepositorio repositorio;
+    private static HasheadorDeCredencial hasheador;
+
+    @BeforeAll
+    static void preparar() {
+        var pg = BaseDePrueba.contenedor();
+        var ds = new DriverManagerDataSource(pg.getJdbcUrl(), pg.getUsername(), pg.getPassword());
+        dsl = DSL.using(new TransactionAwareDataSourceProxy(ds), SQLDialect.POSTGRES);
+        tx = new TransactionTemplate(TransaccionesDePrueba.gestor(ds));
+        fixtura = new FixturaDeIdentidad(dsl);
+        var accesos = new AccesosRepositorio();
+        hasheador = new Argon2Hasheador("pimienta-de-prueba");
+        repositorio = new UsuariosInternosRepositorio(accesos, new RolesYPermisosRepositorio(accesos));
+    }
+
+    /** E.164 boliviano de ocho digitos, distinto en cada llamada: la base de pruebas es compartida. */
+    private static String telefonoUnico() {
+        return "+5917%07d".formatted(Math.floorMod(UUID.randomUUID().getMostSignificantBits(), 10_000_000L));
+    }
+
+    private static EntradaAltaUsuarioInterno entrada(String sufijo, String rolCodigo) {
+        return new EntradaAltaUsuarioInterno(
+                "Prueba",
+                "Contable",
+                "prueba." + sufijo + "@ejemplo.test",
+                telefonoUnico(),
+                java.time.LocalDate.of(1985, 6, 15),
+                "Finanzas",
+                "Analista de pruebas",
+                rolCodigo);
+    }
+
+    @Test
+    @DisplayName("crear · el alta de un operador con un rol existente termina, empieza sin KYC y con KDF informado")
+    void crearDejaAlOperadorConNivelKycNingunoYParametrosKdf() {
+        UUID otorgante = fixtura.usuario(telefonoUnico());
+        String sufijo = UUID.randomUUID().toString().substring(0, 8);
+        String rol = "ROL_" + sufijo.toUpperCase();
+        fixtura.rolGlobal(rol);
+
+        UsuarioInternoDetalle detalle = tx.execute(s -> repositorio.crear(dsl, entrada(sufijo, rol), otorgante, AHORA));
+
+        assertThat(detalle).isNotNull();
+        assertThat(detalle.getRoles()).containsExactly(rol);
+        assertThat(detalle.getEstado()).isEqualTo("ACTIVO");
+        assertThat(detalle.getDebeCambiarContrasena()).isTrue();
+
+        String nivelKyc = dsl.resultQuery(
+                        "SELECT nivel_kyc FROM identidad.usuario WHERE id = ?", detalle.getUsuarioId())
+                .fetchOne(0, String.class);
+        assertThat(nivelKyc)
+                .as("un operador nuevo no verifico nada: parte de NINGUNO, igual que el registro")
+                .isEqualTo("NINGUNO");
+
+        // F1.L4.M04: el alta no deja NINGUNA credencial (ni una clave provisional que se hashea y se tira): la fija la
+        // persona al abrir su invitacion de un solo uso.
+        assertThat(dsl.fetchValue(
+                        "SELECT count(*) FROM identidad.credencial_acceso WHERE usuario_id = ?",
+                        detalle.getUsuarioId()))
+                .isEqualTo(0L);
+    }
+
+    @Test
+    @DisplayName("listar · el operador recien dado de alta aparece en la lista de personal interno")
+    void elOperadorDeAltaApareceEnLaLista() {
+        UUID otorgante = fixtura.usuario(telefonoUnico());
+        String sufijo = UUID.randomUUID().toString().substring(0, 8);
+        String rol = "ROL_" + sufijo.toUpperCase();
+        fixtura.rolGlobal(rol);
+        UsuarioInternoDetalle detalle = tx.execute(s -> repositorio.crear(dsl, entrada(sufijo, rol), otorgante, AHORA));
+
+        var lista = tx.execute(s -> repositorio.listar(
+                dsl, new FiltroDeUsuariosInternos(null, null, "prueba." + sufijo, 50, null, null), AHORA));
+
+        assertThat(lista).hasSize(1);
+        assertThat(lista.get(0).getUsuarioId()).isEqualTo(detalle.getUsuarioId());
+    }
+
+    @Test
+    @DisplayName("nombres · solo un operador interno ACTIVO sale; un cliente, un suspendido y un id inventado no")
+    void losNombresSoloSonDeOperadoresActivos() {
+        UUID otorgante = fixtura.usuario(telefonoUnico());
+        String rol = "ROL_" + UUID.randomUUID().toString().substring(0, 8).toUpperCase();
+        fixtura.rolGlobal(rol);
+        String sufijoActivo = UUID.randomUUID().toString().substring(0, 8);
+        String sufijoSuspendido = UUID.randomUUID().toString().substring(0, 8);
+        UUID activo = tx.execute(s -> repositorio.crear(dsl, entrada(sufijoActivo, rol), otorgante, AHORA))
+                .getUsuarioId();
+        UUID suspendido = tx.execute(s -> repositorio.crear(dsl, entrada(sufijoSuspendido, rol), otorgante, AHORA))
+                .getUsuarioId();
+        dsl.execute("UPDATE identidad.usuario SET estado = 'SUSPENDIDO' WHERE id = ?", suspendido);
+        UUID cliente = fixtura.usuario(telefonoUnico());
+        UUID inventado = UUID.randomUUID();
+
+        var nombres = tx.execute(s -> new NombresDeUsuariosInternosRepositorio()
+                .activos(dsl, List.of(activo, suspendido, cliente, inventado)));
+
+        assertThat(nombres).containsOnlyKeys(activo);
+        assertThat(nombres.get(activo).nombres()).isEqualTo("Prueba");
+        assertThat(nombres.get(activo).apellidos()).isEqualTo("Contable");
+    }
+}

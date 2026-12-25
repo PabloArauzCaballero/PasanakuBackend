@@ -1,5 +1,5 @@
 -- La capa de identidad completa de los seis clientes: dirección, perfil financiero, consentimientos con hash, segundo factor, sesiones activas y revocadas, intentos de autenticación fallidos, reputación calculada y una restricción vigente por incumplimiento.
--- GENERADO desde seeders/dev/14-identidad-y-sesiones.json — no editar a mano.
+-- GENERADO desde infra/seeders/dev/14-identidad-y-sesiones.json — no editar a mano.
 
 DO $siembra$
 BEGIN
@@ -135,14 +135,14 @@ BEGIN
   END IF;
 END $siembra$;
 
--- Referencias verificadas por llamada. `acepta_ser_avalista` es lo que habilita a la persona a respaldar un cupo, y pesa en el emparejamiento cuando alguien no tiene historial en la plataforma.
+-- Referencias verificadas por llamada.
 DO $siembra$
 BEGIN
   IF current_setting('app.dev_sembrado', true) IS DISTINCT FROM 'si' THEN
-    INSERT INTO referencia_personal (usuario_id, nombre, telefono, relacion, verificada, verificada_en, acepta_ser_avalista) VALUES
-      ((SELECT id FROM usuario WHERE codigo_publico = 'USR000004'), 'Teresa Gutiérrez Soto', '+59171000404', 'FAMILIAR', TRUE, now() - interval '94 days', TRUE),
-      ((SELECT id FROM usuario WHERE codigo_publico = 'USR000006'), 'Carlos Mendoza Paz', '+59171000606', 'FAMILIAR', TRUE, now() - interval '84 days', FALSE),
-      ((SELECT id FROM usuario WHERE codigo_publico = 'USR000002'), 'Marta Rojas Vargas', '+59171000202', 'LABORAL', FALSE, NULL, FALSE)
+    INSERT INTO referencia_personal (usuario_id, nombre, telefono, relacion, verificada, verificada_en) VALUES
+      ((SELECT id FROM usuario WHERE codigo_publico = 'USR000004'), 'Teresa Gutiérrez Soto', '+59171000404', 'FAMILIAR', TRUE, now() - interval '94 days'),
+      ((SELECT id FROM usuario WHERE codigo_publico = 'USR000006'), 'Carlos Mendoza Paz', '+59171000606', 'FAMILIAR', TRUE, now() - interval '84 days'),
+      ((SELECT id FROM usuario WHERE codigo_publico = 'USR000002'), 'Marta Rojas Vargas', '+59171000202', 'LABORAL', FALSE, NULL)
     ON CONFLICT DO NOTHING;
   END IF;
 END $siembra$;

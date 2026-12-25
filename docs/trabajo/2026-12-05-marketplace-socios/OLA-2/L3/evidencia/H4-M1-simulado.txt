@@ -1,0 +1,22 @@
+# L3.H4.M1 — ejemplos del simulado de identidad y cumplimiento (5 archivos), validados contra su esquema
+# Fecha: 2026-12-05 · Datos: SINTÉTICOS (UUID fijos inventados, versiones de listas como rótulos sintéticos ONU/OFAC/UIF-BO con fecha, no datasets reales)
+# Escenarios: ok / vacio / adverso / rechazo (+ aceptado 202 e intermitente 503 que agrega el simulado). Rechazos con códigos del contrato:
+#   invitarUsuarioDeSocio 422 AP-CU145-07 · revocarAccesoDeSocio 404 · cribarContraparte 422 · consultarCribado 404 · resolverCribado 409 AP-CU143-10
+# Nota: la corrida incluyó también ejemplos que el generador creó localmente para otras operaciones (no commiteados, fuera de la lista del lote).
+
+$ yarn workspace @aportaya/simulado contratos && yarn workspace @aportaya/simulado ejemplos
+ejemplos: 73 creados · 0 borrados (operacion quitada del contrato) · 1 reescritos por retiro (410) · 402 conservados (editados a mano, no se pisan) · 1 rechazos alineados al catalogo de errores
+
+$ yarn workspace @aportaya/simulado test:front --reporter=verbose   (líneas de las 5 operaciones + catálogo de errores + resumen)
+ ✓ pruebas/catalogo-de-errores.spec.ts > el catálogo de errores > se construye desde los contratos y no está vacío 1ms
+ ✓ pruebas/catalogo-de-errores.spec.ts > el catálogo de errores > cada rechazo simulado usa un código que existe en el catálogo 1ms
+ ✓ pruebas/catalogo-de-errores.spec.ts > el catálogo de errores > cuando el contrato menciona códigos junto a la operación, el rechazo usa uno de ellos 1ms
+ ✓ pruebas/catalogo-de-errores.spec.ts > el catálogo de errores > los rechazos de negocio responden 4xx, nunca 2xx con cuerpo de error 0ms
+ ✓ pruebas/ejemplos-contra-esquema.spec.ts > cada ejemplo valida contra su esquema > cumplimiento/consultarCribado 6ms
+ ✓ pruebas/ejemplos-contra-esquema.spec.ts > cada ejemplo valida contra su esquema > cumplimiento/cribarContraparte 7ms
+ ✓ pruebas/ejemplos-contra-esquema.spec.ts > cada ejemplo valida contra su esquema > cumplimiento/resolverCribado 7ms
+ ✓ pruebas/ejemplos-contra-esquema.spec.ts > cada ejemplo valida contra su esquema > identidad/invitarUsuarioDeSocio 5ms
+ ✓ pruebas/ejemplos-contra-esquema.spec.ts > cada ejemplo valida contra su esquema > identidad/revocarAccesoDeSocio 0ms
+ Test Files  6 passed (6)
+      Tests  516 passed (516)
+EXIT=0

@@ -1,0 +1,10 @@
+$ ./gradlew --no-daemon -q --continue :servicios:grupos:integrationTest --tests "*CU68EscalamientoDeSolicitudesTest*" :servicios:grupos:webTest --tests "*GruposBandejaWebTest*" :servicios:identidad:integrationTest --tests "*CU134*" :servicios:nucleo-financiero:integrationTest --tests "*CU15Test*"   (origin/dev + #792, 2026-12-09, Docker/Testcontainers)
+rc=0
+<testsuite name="bo.aportaya.grupos.CU68EscalamientoDeSolicitudesTest" tests="4" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.grupos.web.GruposBandejaWebTest" tests="10" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.identidad.CU134ApelacionTest" tests="8" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.identidad.CU134BitacoraDeLecturaTest" tests="3" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.identidad.CU134EntregaRetenidaTest" tests="3" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.identidad.CU134StepUpConRolRealTest" tests="3" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.identidad.CU134Test" tests="8" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.nucleofinanciero.CU15Test" tests="11" skipped="0" failures="0" errors="0"

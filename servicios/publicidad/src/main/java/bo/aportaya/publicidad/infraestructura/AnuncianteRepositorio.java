@@ -67,8 +67,9 @@ public class AnuncianteRepositorio {
     public UUID altaDeAnunciante(
             DSLContext dsl,
             String tipo,
-            UUID organizadorId,
+            UUID usuarioCreadorId,
             UUID socioComercialId,
+            UUID usuarioId,
             String razonSocialFacturacion,
             OffsetDateTime ahora) {
 
@@ -76,8 +77,9 @@ public class AnuncianteRepositorio {
         dsl.insertInto(DSL.table(DSL.name(ESQUEMA, "anunciante")))
                 .set(DSL.field("id", UUID.class), id)
                 .set(DSL.field("tipo", String.class), tipo)
-                .set(DSL.field("organizador_id", UUID.class), organizadorId)
+                .set(DSL.field("usuario_creador_id", UUID.class), usuarioCreadorId)
                 .set(DSL.field("socio_comercial_id", UUID.class), socioComercialId)
+                .set(DSL.field("usuario_dueno_id", UUID.class), usuarioId)
                 .set(DSL.field("razon_social_facturacion", String.class), razonSocialFacturacion)
                 .set(DSL.field("estado", String.class), "ACTIVO")
                 .set(DSL.field("creado_en", OffsetDateTime.class), ahora)
@@ -127,14 +129,19 @@ public class AnuncianteRepositorio {
                         f.get("estado", String.class)));
     }
 
-    /** Suma al consumido del mes. Lo acota {@code ck_cuenta_publicitaria_consumo}. */
-    public void sumarConsumo(DSLContext dsl, UUID cuentaId, BigDecimal monto) {
-        dsl.update(DSL.table(DSL.name(ESQUEMA, "cuenta_publicitaria")))
-                .set(
-                        DSL.field("saldo_consumido_mes", BigDecimal.class),
-                        DSL.field("saldo_consumido_mes", BigDecimal.class).plus(monto))
-                .where(DSL.field("id", UUID.class).eq(cuentaId))
-                .execute();
+    /**
+     * Suma al consumido del mes con la precondicion en la escritura (F1.L5.M29): sin limite mensual siempre suma; con
+     * limite, solo si {@code consumido + monto <= limite}. Devuelve {@code false} si el tope no alcanza.
+     */
+    public boolean sumarConsumo(DSLContext dsl, UUID cuentaId, BigDecimal monto) {
+        var consumido = DSL.field("saldo_consumido_mes", BigDecimal.class);
+        var limite = DSL.field("limite_gasto_mensual", BigDecimal.class);
+        return dsl.update(DSL.table(DSL.name(ESQUEMA, "cuenta_publicitaria")))
+                        .set(consumido, consumido.plus(monto))
+                        .where(DSL.field("id", UUID.class).eq(cuentaId))
+                        .and(limite.isNull().or(consumido.plus(monto).le(limite)))
+                        .execute()
+                == 1;
     }
 
     public record Socio(UUID id, String razonSocial, String estado) {}

@@ -5,7 +5,7 @@
 '  Cubre: nucleo v1 + RF-19 (conformacion / emparejamiento automatico)
 '  Contexto pasanaku: un grupo es un contrato colectivo rotativo;
 '  el orden de cobro es el activo mas disputado, por eso se modela
-'  sorteo verificable, permutas y decisiones por votacion.
+'  orden de cobro por calificacion (con sorteo verificable de desempate) y decisiones por votacion.
 ' ============================================================
 skinparam backgroundColor #FFFFFF
 skinparam shadowing false
@@ -129,8 +129,6 @@ package "Definicion del Grupo" {
     - grupoId: UUID
     - permiteCuposMultiples: Boolean
     - maxCuposPorPersona: Integer
-    - permitePermutaTurnos: Boolean
-    - requiereAvalista: Boolean
     - permiteIngresoTardio: Boolean
     - horaLimitePago: Time
     - toleranciaMontoParcial: Decimal
@@ -222,7 +220,6 @@ package "Membresia: Participantes y Cupos" {
     + marcarEnMora(registroIncumplimientoId)
     + regularizar()
     + suspender(motivo)
-    + expulsar(acuerdoId)
     + solicitarRetiro(): SolicitudRetiro
     + saldoNetoEnGrupo(): Decimal
     + yaCobro(): Boolean
@@ -279,9 +276,12 @@ package "Membresia: Participantes y Cupos" {
     - mensaje: String
     - estado: String <<PENDIENTE | APROBADA | RECHAZADA | EXPIRADA>>
     - puntajeCompatibilidad: Decimal
+    - enlaceGrupoId: UUID
+    - nombreVisible: String
     - revisadaPor: UUID
     - fechaSolicitud: DateTime
     - fechaResolucion: DateTime
+    - escaladaEn: DateTime <<NULL>>
     --
     + evaluarAutomaticamente(): Decimal
     + aprobar(revisorId): Participante
@@ -307,6 +307,20 @@ package "Membresia: Participantes y Cupos" {
     + aceptar(usuarioId): Participante
     + revocar(motivo)
   }
+
+  class EnlaceGrupo {
+    - id: UUID
+    - grupoId: UUID
+    - emisorId: UUID
+    - tokenHash: String
+    - estado: String <<ACTIVO | ANULADO>>
+    - fechaCreacion: DateTime
+    - fechaExpiracion: DateTime
+    - fechaAnulacion: DateTime
+    --
+    + solicitarIngreso(usuarioId): SolicitudIngreso
+    + anular()
+  }
 }
 
 ' ============================================================
@@ -327,7 +341,6 @@ package "Calendario y Turnos" {
     EN_CURSO
     COBRADO
     DIFERIDO
-    PERMUTADO
     ANULADO
   }
 
@@ -341,7 +354,6 @@ package "Calendario y Turnos" {
     - fechaEntregaPrevista: Date
     - estado: EstadoPeriodo
     - montoObjetivo: Decimal
-    - montoRecaudado: Decimal
     - cuposMorosos: Integer
     --
     + abrir()
@@ -360,8 +372,6 @@ package "Calendario y Turnos" {
     - estado: EstadoTurno
     - criterioAsignacion: ModalidadAsignacionTurno
     - montoEstimadoCobro: Decimal
-    - descuentoSubasta: Decimal
-    - permutadoConTurnoId: UUID
     - confirmadoEn: DateTime
     --
     + confirmar()
@@ -386,24 +396,6 @@ package "Calendario y Turnos" {
     + ejecutar(): List<Turno>
     + verificar(semilla, hash): Boolean
     + repetirPorAnulacion(motivo)
-  }
-
-  class SolicitudPermuta {
-    - id: UUID
-    - turnoOrigenId: UUID
-    - turnoDestinoId: UUID
-    - solicitanteId: UUID
-    - contraparteId: UUID
-    - motivo: String
-    - compensacionOfrecida: Decimal
-    - estado: String <<PENDIENTE | ACEPTADA | RECHAZADA | APROBADA_ORG | EJECUTADA>>
-    - aprobadaPorOrganizador: Boolean
-    - fechaSolicitud: DateTime
-    - fechaEjecucion: DateTime
-    --
-    + aceptarContraparte()
-    + aprobarOrganizador()
-    + ejecutar()
   }
 
   class DiaNoHabil {
@@ -479,14 +471,8 @@ package "Conformacion Automatica (RF-19)" {
 package "Gobernanza del Grupo" {
 
   enum TipoAcuerdo {
-    EXPULSION_PARTICIPANTE
-    CAMBIO_FECHA_COBRO
-    CAMBIO_MONTO
     ADMISION_REEMPLAZO
-    PERMUTA_TURNOS
     DISOLUCION_ANTICIPADA
-    CONDONACION_MORA
-    CAMBIO_REGLAMENTO
   }
 
   class Acuerdo {
@@ -531,6 +517,8 @@ Grupo "1" *-- "0..*" HistorialEstadoGrupo
 Grupo "1" *-- "3..*" Participante
 Grupo "1" *-- "3..*" Cupo
 Grupo "1" *-- "0..*" Invitacion
+Grupo "1" *-- "0..*" EnlaceGrupo
+EnlaceGrupo "1" o-- "0..*" SolicitudIngreso
 Grupo "1" *-- "0..*" SolicitudIngreso
 Grupo "1" *-- "1..*" Periodo
 Grupo "1" *-- "0..1" SorteoTurnos
@@ -544,11 +532,9 @@ Participante "1" -- "0..*" VotoParticipante
 Cupo "1" *-- "0..*" TraspasoCupo
 Periodo "1" *-- "1..*" Turno
 Cupo "1" -- "0..1" Turno : cobra en >
-Turno "1" -- "0..*" SolicitudPermuta
 SorteoTurnos ..> Turno : produce >
 Acuerdo "1" *-- "0..*" VotoParticipante
 Acuerdo ..> TraspasoCupo : puede autorizar >
-Acuerdo ..> SolicitudPermuta : puede autorizar >
 
 MotorEmparejamiento ..> PostulacionEmparejamiento : consume >
 MotorEmparejamiento ..> CriterioEmparejamiento : aplica >
@@ -663,13 +649,22 @@ entity "grupo" as grupo {
   cancelado_en : TIMESTAMPTZ <<NULL>>
 }
 
+entity "alta_grupo" as altagr {
+  * id : UUID <<PK>>
+  --
+  grupo_id : UUID <<UQ>>
+  creador_id : UUID <<IDX>>
+  clave_idempotencia : UUID <<UQ>>
+  huella_solicitud : VARCHAR(64)
+  fondo_por_periodo : VARCHAR(60)
+  creada_en : TIMESTAMPTZ
+}
+
 entity "configuracion_grupo" as cfg {
   * # grupo_id : UUID <<PK, FK>>
   --
   permite_cupos_multiples : BOOLEAN
   max_cupos_por_persona : SMALLINT
-  permite_permuta_turnos : BOOLEAN
-  requiere_avalista : BOOLEAN
   permite_ingreso_tardio : BOOLEAN
   hora_limite_pago : TIME
   tolerancia_monto_parcial : DECIMAL(5,2)
@@ -749,7 +744,8 @@ entity "traspaso_cupo" as trasp {
   # participante_origen_id : UUID <<FK>>
   # participante_destino_id : UUID <<FK>>
   motivo : VARCHAR(30) <<CK>>
-  deuda_transferida : DECIMAL(14,2)
+  deuda_transferida : DECIMAL(14,2) <<CK: >= 0>>
+  moneda : CHAR(3) <<NULL>>
   derecho_cobro_transferido : BOOLEAN
   # aprobado_por_acuerdo_id : UUID <<FK, NULL>>
   fecha : TIMESTAMPTZ
@@ -767,6 +763,7 @@ entity "solicitud_retiro" as retiro {
   # plan_regularizacion_id : UUID <<FK, NULL>>
   requiere_reemplazo : BOOLEAN
   liquidacion_calculada : DECIMAL(14,2)
+  moneda : CHAR(3) <<NULL>>
 }
 
 entity "solicitud_ingreso" as soling {
@@ -778,9 +775,60 @@ entity "solicitud_ingreso" as soling {
   mensaje : VARCHAR(300) <<NULL>>
   estado : VARCHAR(15) <<CK>>
   puntaje_compatibilidad : DECIMAL(5,2) <<NULL>>
+  # enlace_grupo_id : UUID <<FK, NULL, IDX>>
+  nombre_visible : VARCHAR(60) <<NULL>>
+  telefono_contacto : VARCHAR(20) <<NULL>>
+  correo_contacto : VARCHAR(150) <<NULL>>
   # revisada_por : UUID <<FK, NULL>>
   fecha_solicitud : TIMESTAMPTZ
   fecha_resolucion : TIMESTAMPTZ <<NULL>>
+  escalada_en : TIMESTAMPTZ <<NULL>>
+}
+
+entity "decision_ingreso" as decing {
+  * id : UUID <<PK>>
+  --
+  solicitud_id : UUID <<IDX>>
+  clave_idempotencia : UUID <<UQ>>
+  fase : VARCHAR(15)
+  decision : VARCHAR(15)
+  actor_id : UUID
+  motivo : VARCHAR(1000)
+  propuesta_id : UUID <<NULL>>
+  participante_id : UUID <<NULL>>
+  revision : INTEGER <<UQ+solicitud_id>>
+  evidencia_algoritmo : TEXT
+  version_motor : VARCHAR(60)
+  recomendacion_algoritmo : VARCHAR(20)
+  apartamiento : BOOLEAN
+  ocurrida_en : TIMESTAMPTZ
+  correlacion_id : UUID
+}
+
+entity "sustitucion_administrador" as sustadm {
+  * id : UUID <<PK>>
+  --
+  grupo_id : UUID <<IDX>>
+  saliente_participante_id : UUID
+  entrante_participante_id : UUID
+  clave_idempotencia : UUID <<UQ>>
+  motivo : VARCHAR(1000)
+  actor_id : UUID
+  obligaciones_conservadas : TEXT
+  ocurrida_en : TIMESTAMPTZ
+  correlacion_id : UUID
+}
+
+entity "enlace_grupo" as enlgrp {
+  * id : UUID <<PK>>
+  --
+  # grupo_id : UUID <<FK, IDX>>
+  # emisor_id : UUID <<FK>>
+  token_hash : VARCHAR(64) <<UQ>>
+  estado : VARCHAR(15) <<CK>>
+  fecha_creacion : TIMESTAMPTZ
+  fecha_expiracion : TIMESTAMPTZ
+  fecha_anulacion : TIMESTAMPTZ <<NULL>>
 }
 
 entity "invitacion" as inv {
@@ -790,7 +838,11 @@ entity "invitacion" as inv {
   telefono_invitado : VARCHAR(20) <<IDX>>
   nombre_sugerido : VARCHAR(80) <<NULL>>
   # emisor_id : UUID <<FK>>
-  # token_id : UUID <<FK, M1>>
+  # token_id : UUID <<FK, UQ, M1>>
+  consumidor_id : UUID <<NULL>>
+  clave_consumo : UUID <<NULL>>
+  solicitud_ingreso_id : UUID <<NULL>>
+  huella_canje : VARCHAR(64) <<NULL>>
   canal : VARCHAR(15) <<CK>>
   estado : VARCHAR(15) <<CK>>
   envios_realizados : SMALLINT
@@ -809,9 +861,11 @@ entity "periodo" as periodo {
   fecha_fin_gracia : DATE
   fecha_entrega_prevista : DATE
   estado : VARCHAR(15) <<CK, IDX>>
-  monto_objetivo : DECIMAL(14,2)
-  monto_recaudado : DECIMAL(14,2)
+  monto_objetivo : DECIMAL(14,2) <<CK: >= 0>>
+  moneda : CHAR(3) <<NULL>>
   cupos_morosos : SMALLINT
+  cuotas_confirmadas : SMALLINT <<NULL>>
+  cuotas_confirmadas_en : TIMESTAMPTZ <<NULL>>
 }
 
 entity "turno" as turno {
@@ -823,9 +877,8 @@ entity "turno" as turno {
   orden_asignado : SMALLINT
   estado : VARCHAR(15) <<CK>>
   criterio_asignacion : VARCHAR(25)
-  monto_estimado_cobro : DECIMAL(14,2)
-  descuento_subasta : DECIMAL(14,2) <<NULL>>
-  # permutado_con_turno_id : UUID <<FK, NULL>>
+  monto_estimado_cobro : DECIMAL(14,2) <<CK: >= 0>>
+  moneda : CHAR(3) <<NULL>>
   confirmado_en : TIMESTAMPTZ <<NULL>>
 }
 
@@ -847,19 +900,35 @@ entity "sorteo_turnos" as sorteo {
   anulado_en : TIMESTAMPTZ <<NULL>>
 }
 
-entity "solicitud_permuta" as permuta {
+entity "snapshot_sorteo" as snapsor {
   * id : UUID <<PK>>
   --
-  # turno_origen_id : UUID <<FK, IDX>>
-  # turno_destino_id : UUID <<FK>>
-  # solicitante_id : UUID <<FK>>
-  # contraparte_id : UUID <<FK>>
-  motivo : VARCHAR(200)
-  compensacion_ofrecida : DECIMAL(14,2) <<NULL>>
-  estado : VARCHAR(20) <<CK>>
-  aprobada_por_organizador : BOOLEAN
-  fecha_solicitud : TIMESTAMPTZ
-  fecha_ejecucion : TIMESTAMPTZ <<NULL>>
+  sorteo_id : UUID <<UQ>>
+  grupo_id : UUID <<IDX>>
+  roster : TEXT
+  periodos : TEXT
+  reglas : TEXT
+  hash_snapshot : VARCHAR(64)
+  semilla_sellada : VARCHAR(128)
+  congelado_en : TIMESTAMPTZ
+  correlacion_id : UUID
+}
+
+entity "calificacion_turno" as caltur {
+  * id : UUID <<PK>>
+  --
+  # grupo_id : UUID <<FK, IDX>>
+  # cupo_id : UUID <<FK>>
+  # participante_id : UUID <<FK>>
+  orden_asignado : SMALLINT
+  tiene_historial : BOOLEAN
+  puntaje : DECIMAL(6,2) <<NULL>>
+  modelo_version : VARCHAR(20) <<NULL>>
+  calculado_en : TIMESTAMPTZ <<NULL>>
+  factores : JSONB
+  fecha_ingreso : TIMESTAMPTZ
+  congelado_en : TIMESTAMPTZ
+  correlacion_id : UUID
 }
 
 entity "dia_no_habil" as feriado {
@@ -875,9 +944,9 @@ entity "postulacion_emparejamiento" as postul {
   * id : UUID <<PK>>
   --
   # usuario_id : UUID <<FK, IDX>>
-  monto_deseado : DECIMAL(14,2)
-  rango_monto_min : DECIMAL(14,2)
-  rango_monto_max : DECIMAL(14,2)
+  monto_deseado : DECIMAL(14,2) <<CK: >= 0>>
+  rango_monto_min : DECIMAL(14,2) <<CK: >= 0>>
+  rango_monto_max : DECIMAL(14,2) <<CK: >= 0>>
   periodicidad_deseada : VARCHAR(15)
   fecha_inicio_deseada : DATE
   preferencia_turno : VARCHAR(15) <<CK>>
@@ -902,7 +971,7 @@ entity "propuesta_grupo" as propu {
   * id : UUID <<PK>>
   --
   # criterio_id : UUID <<FK>>
-  monto_aporte : DECIMAL(14,2)
+  monto_aporte : DECIMAL(14,2) <<CK: >= 0>>
   periodicidad : VARCHAR(15)
   puntaje_cohesion : DECIMAL(5,2)
   riesgo_estimado : DECIMAL(5,2)
@@ -933,6 +1002,7 @@ entity "acuerdo" as acuerdo {
   abstenciones : SMALLINT
   estado : VARCHAR(15) <<CK>>
   referencia_afectada_id : UUID <<NULL, polimorfica>>
+  entrante_participante_id : UUID <<NULL>>
   abierto_en : TIMESTAMPTZ
   cierra_en : TIMESTAMPTZ
   resuelto_en : TIMESTAMPTZ <<NULL>>
@@ -957,6 +1027,8 @@ grupo ||--o{ part : "agrupa"
 grupo ||--o{ cupo : "divide en"
 grupo ||--o{ inv : "envia"
 grupo ||--o{ soling : "recibe"
+grupo ||--o{ enlgrp : "comparte"
+enlgrp |o--o{ soling : "origina"
 grupo ||--o{ periodo : "programa"
 grupo ||--o| sorteo : "ordena por"
 grupo ||--o{ acuerdo : "decide"
@@ -968,7 +1040,7 @@ part ||--o{ voto : "emite"
 cupo ||--o{ trasp : "cambia de mano"
 periodo ||--o{ turno : "define"
 cupo ||--o{ turno : "cobra en"
-turno ||--o{ permuta : "negocia"
+grupo ||--o{ caltur : "congela la calificacion al iniciar"
 acuerdo ||--o{ voto : "recibe"
 propu ||--o{ propost : ""
 postul ||--o{ propost : ""
@@ -1003,6 +1075,9 @@ note bottom of acuerdo
   referencia_afectada_id es polimorfica segun
   "tipo": participante.id, turno.id o
   registro_incumplimiento.id (M8).
+  entrante_participante_id: en un traspaso
+  (ADMISION_REEMPLAZO), quien entra al cupo;
+  NULL en los demas tipos.
 end note
 
 @enduml

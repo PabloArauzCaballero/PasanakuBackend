@@ -1,7 +1,7 @@
 // F12.1 — Dos toques rápidos en cada operación de dinero ⇒ UN efecto, misma
 // Idempotency-Key. Estado de ejecución: integration_test/LEEME.md.
 //
-// Ver el invariante 6 del frontend (planes/15, gate de salida): "doble envío
+// Ver el invariante 6 del frontend (docs/planes/15, gate de salida): "doble envío
 // bloqueado en TODA operación de dinero". Este archivo lo ejercita para recarga y
 // aporte; agregar el resto de operaciones de dinero (retiro, pago de mora) es
 // extender esta misma tabla, no un archivo nuevo.

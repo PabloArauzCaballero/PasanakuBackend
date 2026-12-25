@@ -1,0 +1,20 @@
+H2.S1.M7 (D28, 2026-12-09) — cobrarAporte retirado: 410 AP-CU21-11 sin efecto
+Peldaño: TESTED (web y unitarios con colaboradores mockeados; sin E2E ni app real)
+
+Comando: ./gradlew :servicios:aportes:spotlessApply :servicios:aportes:webTest :servicios:aportes:test
+Salida: BUILD SUCCESSFUL, exit=0
+Conteo (XML de resultados): test 97 pruebas, 0 fallos, 0 errores · webTest 116 pruebas, 0 fallos, 0 errores
+
+Pruebas dirigidas (AportesControllerWebTest.CobrarRetirado):
+- correcto: POST /aportes/obligaciones/{id}/pagos con el cuerpo viejo -> 410, codigo AP-CU21-11,
+  verifyNoInteractions(cu21, conSaldo, grupos): no se cobra ni se consulta nada.
+- limite: canal EFECTIVO_AL_ORGANIZADOR (manual retirado) -> 410 igual.
+- invalido: cuerpo fuera del esquema -> 400 y sin efecto; sin sesion -> 401; sin BILLETERA_OPERAR -> 403.
+Clasificacion de un rojo intermedio: una primera version esperaba 410 con canal "TRUEQUE"; la validacion del
+esquema responde 400 antes que el 410. TEST_BUG (mi expectativa), corregido sin debilitar el requisito.
+
+Generadores corridos sin error: generar_postman.py, generar_catalogo_operaciones.py, catalogo_de_datos.py --escribir,
+inyectar_metadata.py; verificar_pruebas_web.py: "La capa web esta cubierta segun ADR-043."
+
+No cubierto: es_manual y los estados REPORTADO_POR_USUARIO/EN_VERIFICACION siguen en el esquema; la pantalla
+«declarar aporte» de app/backoffice no se tocó; clientes generados (Dart/Angular) no regenerados en esta sesión.

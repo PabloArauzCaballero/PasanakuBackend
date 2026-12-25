@@ -1,0 +1,17 @@
+R0.M1 / R0.M4 / R0.M5 — expediente KYB (hallazgos 1, 4 y 5 de R0-641). PG16 real (Testcontainers).
+
+ANTES del arreglo (tests nuevos, codigo sin cambiar):
+$ ./gradlew :servicios:publicidad:integrationTest --tests '*CU143RepresentanteYCribadoTest' --tests '*CU143ResolverExpedienteTest' -> EXIT=1, 16 tests completed, 4 failed
+CU143RepresentanteYCribadoTest: tests=8 failures=2 errors=0 skipped=0
+  FAIL Dado un expediente OBSERVADO por el operador con su motivo · -> org.opentest4j.AssertionFailedError:  expected: "OBSERVADO|Falta aclarar el domicilio|SIN_COINCIDENCIA"  but was: "EN_REVISION|Falta aclarar el domicilio|SIN_COINCIDENCIA"
+  FAIL Dado un expediente con el cribado limpio del representante A -> org.opentest4j.AssertionFailedError:  expected: "-|-|EN_REVISION"  but was: "<uuid>|SIN_COINCIDENCIA|EN_REVISION"
+CU143ResolverExpedienteTest: tests=8 failures=2 errors=0 skipped=0
+  FAIL Dado un expediente completo · Cuando un usuario con vínculo  -> java.lang.AssertionError:  Expecting code to raise a throwable.
+  FAIL Dado un expediente completo · Cuando su representante legal  -> java.lang.AssertionError:  Expecting code to raise a throwable.
+
+DESPUES:
+$ ./gradlew :servicios:publicidad:spotlessApply :servicios:publicidad:integrationTest --tests '*CU143*' -> EXIT=0
+CU143AbrirExpedienteTest: tests=4 failures=0 errors=0 skipped=0
+CU143DocumentosDelExpedienteTest: tests=5 failures=0 errors=0 skipped=0
+CU143RepresentanteYCribadoTest: tests=8 failures=0 errors=0 skipped=0
+CU143ResolverExpedienteTest: tests=8 failures=0 errors=0 skipped=0

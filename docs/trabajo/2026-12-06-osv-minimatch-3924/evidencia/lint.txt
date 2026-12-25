@@ -1,0 +1,23 @@
+@aportaya/backoffice:lint: 
+@aportaya/backoffice:lint: All files pass linting.
+@aportaya/backoffice:lint: 
+@aportaya/backoffice:lint: === apps/backoffice (Angular) ===
+@aportaya/backoffice:lint:   OK    · sin red en vista 
+@aportaya/backoffice:lint:   OK    · sin literal de diseño 
+@aportaya/backoffice:lint:   OK    · sin formato de dinero 
+@aportaya/backoffice:lint:   OK    · sin console 
+@aportaya/backoffice:lint:   OK    · ningún archivo de más de 200 líneas 
+@aportaya/backoffice:lint: === packages/tutoriales (Angular) ===
+@aportaya/backoffice:lint:   OK    · sin red fuera del puerto 
+@aportaya/backoffice:lint:   OK    · sin literal de diseño 
+@aportaya/backoffice:lint:   OK    · sin console 
+@aportaya/backoffice:lint:   OK    · ningún archivo de más de 200 líneas 
+@aportaya/backoffice:lint:   OK    · sin literal de diseño en @aportaya/ui 
+@aportaya/backoffice:lint: 
+@aportaya/backoffice:lint: TODO OK
+
+ Tasks:    8 successful, 8 total
+Cached:    1 cached, 8 total
+  Time:    9.842s 
+
+exit=0

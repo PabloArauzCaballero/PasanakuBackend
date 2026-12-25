@@ -1,0 +1,67 @@
+# H6.S1.M2 — regresion FINAL backend, grupo C · REG-H6d-C · 2026-12-06
+# SHA verificado: 73928c4f8dd3007b4c887759d034e7ab5bdf7712 (origin/dev), rama claude/kong-reg-h6d-c
+# Entorno: Linux (sandbox cloud), dockerd propio, Postgres 16 propio (--network host, :5432, base pasanaku),
+#   sql/aplicar.sql + 60_semillas/sembrar.sql + 61_dev/sembrar_dev.sql exit 0 (app.entorno='dev'),
+#   BD_URL_ADMIN=jdbc:postgresql://localhost:5432/pasanaku BD_USUARIO_ADMIN=pasanaku BD_CLAVE_ADMIN=pasanaku. 'python' presente en PATH.
+# Rol: solo verificar; no se toco codigo de producto, PLAN.md ni REPORTE.md.
+
+## VEREDICTO: PASS
+Un solo comando, 1.a corrida, exit=0, sin rojos, sin re-corridas (tampoco hizo falta repetir por clases OpenAPI).
+Total grupo C: 1582 tests, 0 fallos, 0 errores, 0 salteados. Peldaño: TESTED (backend, grupo C).
+
+## Comando
+./gradlew  :servicios:erp:build :servicios:erp:webTest :servicios:erp:integrationTest :servicios:erp:contractTest :servicios:erp:sagaTest :servicios:erp:testBarrido :servicios:inversiones:build :servicios:inversiones:webTest :servicios:inversiones:integrationTest :servicios:inversiones:contractTest :servicios:inversiones:sagaTest :servicios:inversiones:testBarrido :servicios:notificaciones:build :servicios:notificaciones:webTest :servicios:notificaciones:integrationTest :servicios:notificaciones:contractTest :servicios:notificaciones:sagaTest :servicios:notificaciones:testBarrido :servicios:organizador:build :servicios:organizador:webTest :servicios:organizador:integrationTest :servicios:organizador:contractTest :servicios:organizador:sagaTest :servicios:organizador:testBarrido :servicios:publicidad:build :servicios:publicidad:webTest :servicios:publicidad:integrationTest :servicios:publicidad:contractTest :servicios:publicidad:sagaTest :servicios:publicidad:testBarrido :servicios:tarifas:build :servicios:tarifas:webTest :servicios:tarifas:integrationTest :servicios:tarifas:contractTest :servicios:tarifas:sagaTest :servicios:tarifas:testBarrido :servicios:transparencia:build :servicios:transparencia:webTest :servicios:transparencia:integrationTest :servicios:transparencia:contractTest :servicios:transparencia:sagaTest :servicios:transparencia:testBarrido --continue
+exit=0 · duracion total 447s (Gradle: BUILD SUCCESSFUL in 7m 27s, 163 actionable tasks: 154 executed, 9 up-to-date)
+Tareas verificadas con 'gradlew :servicios:<m>:tasks --all': los 7 modulos tienen build contractTest integrationTest sagaTest testBarrido webTest.
+
+## Conteo desde servicios/<m>/build/test-results/<tarea>/*.xml  ('test' = tarea que ejecuta build)
+modulo           tarea            tests fail err skip
+erp              integrationTest    123    0   0    0
+erp              test                 5    0   0    0
+erp              testBarrido          2    0   0    0
+erp              webTest             52    0   0    0
+inversiones      contractTest        23    0   0    0
+inversiones      integrationTest    157    0   0    0
+inversiones      sagaTest             8    0   0    0
+inversiones      test                36    0   0    0
+inversiones      testBarrido          2    0   0    0
+inversiones      webTest             38    0   0    0
+notificaciones   integrationTest    140    0   0    0
+notificaciones   test                89    0   0    0
+notificaciones   testBarrido          2    0   0    0
+notificaciones   webTest             47    0   0    0
+organizador      contractTest         4    0   0    0
+organizador      integrationTest    134    0   0    0
+organizador      test                15    0   0    0
+organizador      testBarrido          2    0   0    0
+organizador      webTest             55    0   0    0
+publicidad       integrationTest     81    0   0    0
+publicidad       test                19    0   0    0
+publicidad       testBarrido          2    0   0    0
+publicidad       webTest             37    0   0    0
+tarifas          integrationTest    158    0   0    0
+tarifas          test                23    0   0    0
+tarifas          testBarrido          2    0   0    0
+tarifas          webTest             66    0   0    0
+transparencia    contractTest         4    0   0    0
+transparencia    integrationTest    172    0   0    0
+transparencia    test                27    0   0    0
+transparencia    testBarrido          2    0   0    0
+transparencia    webTest             55    0   0    0
+TOTAL                             1582    0   0    0
+
+## Comparacion con REG-H6c (8a2643b8b, 6351 tests en todo el repo; filas de este grupo)
+Identicos en todas las filas salvo:
+- inversiones contractTest: H6c 23 tests / 9 fallos (ENVIRONMENT: sin 'python' en la Mac) -> aqui 23/0 (python presente).
+- transparencia integrationTest: H6c 166 tests / 1 fallo (CU71RechazosTest R-REP-03, intermitente) -> aqui 172/0.
+  Entre ambos SHAs entro #654 (H6.S1.M8: CU-71 cierra vigencia con max(reloj, vigente_desde), test con relojes de replica
+  desfasados): explica +6 tests y el rojo ya no aparece. Un solo PASS no demuestra ausencia de intermitencia; no se repitio.
+Suma de las filas de H6c del grupo C: 1576 tests con 10 fallos (9 + 1); aqui 1582 con 0.
+
+## Clasificacion de rojos
+Ninguno. No hubo PRODUCT_BUG, TEST_BUG, ENVIRONMENT, DATA ni EXTERNAL en esta corrida.
+
+## No cubierto
+Modulos fuera del grupo C, gates Python, Kong, web y app Flutter (otras sesiones/grupos). Unica corrida: sin repeticion para medir
+intermitencia. Dineros/asientos (regla 91.6) no se re-ejercitan aqui: es regresion, no cambio.
+Procesos: al terminar se baja el contenedor pgregc; dockerd del sandbox queda corriendo (efimero).

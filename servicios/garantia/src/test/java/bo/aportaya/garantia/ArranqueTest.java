@@ -40,12 +40,30 @@ class ArranqueTest {
         registro.add("spring.datasource.password", contenedor::getPassword);
         registro.add("spring.kafka.bootstrap-servers", () -> "localhost:9092");
         registro.add("aportaya.jwt.jwks-uri", () -> "http://identidad:8080/.well-known/jwks.json");
+        // F1.L1.M07: la clave de la cuenta de servicio no tiene valor por omision; vacia = sin cuenta de servicio.
+        registro.add("GARANTIA_SERVICIO_CLAVE", () -> "");
         registro.add("SEGURIDAD_PIMIENTA", () -> "pimienta-de-prueba");
     }
 
     @Autowired
     @org.springframework.beans.factory.annotation.Qualifier("requestMappingHandlerMapping")
     private RequestMappingHandlerMapping rutas;
+
+    @Autowired
+    private org.springframework.context.ApplicationContext contexto;
+
+    @Test
+    @DisplayName(
+            "arranque (EJEC-19d): con el expediente automatico encendido por omision el contexto trae el consumidor y el "
+                    + "titular REAL por HTTP (ya no hace falta un doble)")
+    void expedienteAutomaticoEncendido() {
+        assertThat(contexto.getBeansOfType(bo.aportaya.garantia.aplicacion.ExpedientePorCuotaEnMora.class))
+                .hasSize(1);
+        assertThat(contexto.getBean(bo.aportaya.garantia.dominio.puertos.TitularDelParticipante.class))
+                .isInstanceOf(bo.aportaya.garantia.infraestructura.TitularDelParticipantePorHttp.class);
+        assertThat(contexto.getBeansOfType(bo.aportaya.garantia.consumo.ConsumidorDeCuotasEnMoraKafka.class))
+                .hasSize(1);
+    }
 
     @Test
     @DisplayName("arranque: el contexto levanta y toda ruta del producto cae en un prefijo reservado")

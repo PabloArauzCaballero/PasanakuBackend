@@ -56,6 +56,23 @@ tasks.withType<Test>().configureEach {
     systemProperty("api.version", apiDeDocker)
     environment("DOCKER_API_VERSION", apiDeDocker)
 
+    // Mockito entra como agente al ARRANCAR la JVM de prueba, no en el primer `mock()`.
+    // Sin esto Mockito se auto-adjunta (attach dinamico de byte-buddy-agent) dentro de la
+    // primera prueba que mockea, y ese costo cae en un `@BeforeEach` con el limite de 5s de
+    // los atomos: con la CPU del runner repartida fallaba de forma intermitente (grupos,
+    // identidad; causa demostrada en docs/trabajo/2026-11-21-tanda2-l3l5/evidencia/). Es la
+    // configuracion que pide Mockito 5 para JDK 21. El resto del arranque (ByteBuddy,
+    // Objenesis) lo paga `MockitoAlAbrirLaSesion` de comun-pruebas. Ningun limite cambia.
+    val clasesDePrueba = this
+    jvmArgumentProviders.add(
+        CommandLineArgumentProvider {
+            clasesDePrueba.classpath.files
+                .firstOrNull { it.name.startsWith("mockito-core-") && it.name.endsWith(".jar") }
+                ?.let { listOf("-javaagent:${it.absolutePath}") }
+                ?: emptyList()
+        },
+    )
+
     // Ninguna prueba saltada. No es celo: jqwik reporta una propiedad como SALTADA
     // cuando no puede correrla, y el build queda verde con mil casos de cuadre que
     // nunca se ejecutaron. Una prueba saltada miente mejor que una que falta.
@@ -124,6 +141,9 @@ tasks.named<Test>("test") {
         "**/Reconciliacion*Test.class",
         "**/*ResilienciaTest.class",
         "**/AutorizacionNegativaTest.class",
+        // Carril I: extiende BaseDeCU08 (contenedor); corre en `integrationTest`.
+        "**/VerificarTitularidad*Test.class",
+        "**/IdempotenciaPersistida*Test.class", // contra PostgreSQL real: corre en integrationTest
     )
     systemProperty("junit.jupiter.execution.timeout.default", "5s")
     testLogging {
@@ -229,6 +249,13 @@ corredor(
         // (RLS) — mismo motivo, generalizable a cualquier AutorizacionNegativaTest
         // futuro de cualquier servicio.
         "**/AutorizacionNegativaTest.class",
+        // Carril I (CU-18 → CU-01): VerificarTitularidadTest extiende BaseDeCU08 y corre contra PostgreSQL real con el
+        // rol del servicio; sin este patron caia en `test` (5s por metodo) y su @BeforeAll, que arma el contenedor,
+        // moria por «timeout» sin que nada estuviera mal.
+        "**/VerificarTitularidad*Test.class",
+        // F1.L5.M09: IdempotenciaPersistidaTest levanta el servicio entero contra PostgreSQL real y recorre todas sus
+        // mutaciones con `Idempotency-Key`; mismo motivo que Arranque*Test (contexto + contenedor).
+        "**/IdempotenciaPersistida*Test.class",
     ),
     "120s",
 )
@@ -394,7 +421,7 @@ tasks.named("check") { dependsOn(cobertura) }
 
 // Barrido: las reglas propias que no son de arquitectura viven en
 // plataforma/comun-pruebas como pruebas, no como convencion de revision — y cada
-// servicio las aplica sobre sus propias fuentes (planes/00 §6).
+// servicio las aplica sobre sus propias fuentes (docs/planes/00 §6).
 corredor("testBarrido", "Las reglas propias sobre las fuentes de este modulo", listOf("**/*BarridoTest.class"), "60s")
 
 tasks.named("check") { dependsOn("testBarrido") }

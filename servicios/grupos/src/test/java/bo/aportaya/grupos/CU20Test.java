@@ -17,6 +17,83 @@ import org.junit.jupiter.api.Test;
 class CU20Test extends BaseDeCU20 {
 
     @Test
+    void reintentoConLaMismaClaveConservaGrupoYAdministrador() {
+        UUID tarifa = UUID.randomUUID();
+        dobles.publicarTarifario(tarifa);
+        var pedido = entrada(tarifa, true, true);
+        var primero = transaccion.execute(tx -> crearGrupo.ejecutar(pedido, contexto()));
+        var repetido = transaccion.execute(tx -> crearGrupo.ejecutar(pedido, contexto()));
+        assertThat(repetido).isEqualTo(primero);
+        assertThat(dsl.fetchOne(
+                                "SELECT count(*)::int FROM grupos.participante WHERE grupo_id=? AND usuario_id=? AND es_organizador",
+                                primero.grupoId(),
+                                creador)
+                        .get(0))
+                .isEqualTo(1);
+        assertThat(dsl.fetchOne(
+                                "SELECT count(*)::int FROM grupos.evento_dominio WHERE agregado_id=? AND tipo='grupos.grupo_creado'",
+                                primero.grupoId())
+                        .get(0))
+                .isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName(
+            "Dado un participante sin ninguna fila de organizador · Cuando crea un grupo con un tarifario vigente y KYC aprobado · "
+                    + "Entonces el grupo se crea sin organizador habilitado y el creador queda como su administrador")
+    void elCreadorSinFilaDeOrganizadorCreaElGrupoYQuedaComoAdministrador() {
+        UUID tarifa = UUID.randomUUID();
+        dobles.publicarTarifario(tarifa);
+        assertThat(dsl.fetchOne("SELECT count(*)::int FROM organizador.organizador WHERE usuario_id = ?", creador)
+                        .get(0, Integer.class))
+                .isZero();
+        var alta = transaccion.execute(tx -> crearGrupo.ejecutar(entrada(tarifa, true, true), contexto()));
+        assertThat(dsl.fetchOne(
+                                "SELECT organizador_id IS NULL AND NOT es_autogestionado FROM grupos.grupo WHERE id = ?",
+                                alta.grupoId())
+                        .get(0, Boolean.class))
+                .isTrue();
+        assertThat(dsl.fetchOne(
+                                "SELECT count(*)::int FROM grupos.participante WHERE grupo_id=? AND usuario_id=? AND es_organizador",
+                                alta.grupoId(),
+                                creador)
+                        .get(0, Integer.class))
+                .isEqualTo(1);
+    }
+
+    @Test
+    void creadorPuedeDarAltaConElRolRealDelServicio() {
+        UUID tarifa = UUID.randomUUID();
+        dobles.publicarTarifario(tarifa);
+        var pedido = entrada(tarifa, true, true);
+        var alta = transaccion.execute(tx -> {
+            dsl.execute("SET LOCAL ROLE svc_grupos");
+            return crearGrupo.ejecutar(pedido, contexto());
+        });
+        assertThat(alta.grupoId()).isNotNull();
+    }
+
+    @Test
+    void claveReutilizadaConOtroGrupoNoCreaSegundoEfecto() {
+        UUID tarifa = UUID.randomUUID();
+        dobles.publicarTarifario(tarifa);
+        var pedido = entrada(tarifa, true, true);
+        transaccion.execute(tx -> crearGrupo.ejecutar(pedido, contexto()));
+        var otroGrupo = new bo.aportaya.grupos.dominio.GrupoNuevo(
+                pedido.datos().nombre() + " (otro)",
+                pedido.datos().montoDelAporte(),
+                pedido.datos().periodicidad(),
+                pedido.datos().diaDeCobro(),
+                pedido.datos().cupos(),
+                pedido.datos().fechaDeInicio());
+        var diferente = new bo.aportaya.grupos.aplicacion.CU20CrearGrupo.EntradaCreacion(
+                otroGrupo, pedido.tarifarioVigenteId(), true, pedido.claveIdempotencia(), null);
+        assertThatThrownBy(() -> transaccion.execute(tx -> crearGrupo.ejecutar(diferente, contexto())))
+                .isInstanceOf(ErrorDeNegocio.class)
+                .hasMessageContaining("idempotencia");
+    }
+
+    @Test
     @DisplayName(
             "Dado un tarifario vigente versión 3 · Cuando se crea un grupo · Entonces existe tarifa_congelada_grupo con tarifario_id de la versión 3 y hash_snapshot")
     void criterio1() {
@@ -132,12 +209,12 @@ class CU20Test extends BaseDeCU20 {
     @Test
     @DisplayName("concurrencia: dos transacciones sobre el mismo agregado, una gana y nunca hay doble efecto")
     void concurrencia() {
-        // Un grupo nace BORRADOR y con todos sus cupos LIBRES: no recibe a nadie
-        // hasta que el precio este congelado.
+        // Un grupo nace BORRADOR: no recibe a nadie hasta que el precio este congelado. El
+        // organizador ya ocupa el cupo 1 (decision del dueño 2026-10-20); los demas siguen LIBRES.
         SalidaCreacion salida = crear(UUID.randomUUID());
 
         assertThat(estadoDelGrupo(salida.grupoId())).isEqualTo("BORRADOR");
-        assertThat(cuposLibres(salida.grupoId())).isEqualTo(4);
+        assertThat(cuposLibres(salida.grupoId())).isEqualTo(3);
     }
 
     @Test

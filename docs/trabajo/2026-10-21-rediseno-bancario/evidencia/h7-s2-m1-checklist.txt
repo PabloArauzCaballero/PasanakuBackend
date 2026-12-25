@@ -1,0 +1,22 @@
+$ flutter test test/widget/checklist_de_activacion_test.dart
+00:00 +0: ChecklistDeActivacion (H7.S2.M1) correcto: con un paso hecho muestra 1 de 3 y los tres textos
+00:00 +1: ChecklistDeActivacion (H7.S2.M1) correcto: tocar un paso pendiente avisa cuál
+00:00 +2: ChecklistDeActivacion (H7.S2.M1) correcto: el estado se dice con palabras, no solo con color
+00:00 +3: ChecklistDeActivacion (H7.S2.M1) límite: con todos los pasos hechos se oculta
+00:00 +4: ChecklistDeActivacion (H7.S2.M1) límite: un paso hecho no responde al toque
+00:00 +5: ChecklistDeActivacion (H7.S2.M1) límite: cada fila toca 48 dp o más, también en oscuro
+00:00 +6: ChecklistDeActivacion (H7.S2.M1) inválido: sin pasos no dibuja nada ni falla
+00:00 +7: All tests passed!
+$ dart analyze --fatal-infos lib test
+No issues found!
+$ dart format --set-exit-if-changed lib test
+Formatted 255 files (0 changed) in 0.73 seconds.
+$ python3 scripts/verificar_frontend.py diseno
+  OK    · sin red en el sistema de diseño 
+  OK    · sin literal de diseño 
+  OK    · sin formato de dinero 
+  OK    · sin plataforma 
+  OK    · sin print 
+  OK    · ningún archivo de más de 200 líneas (catalogo/ es datos y queda fuera) 
+
+TODO OK

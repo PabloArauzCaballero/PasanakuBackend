@@ -1,0 +1,23 @@
+# H5.S4.M1 — cierre (2026-12-03, nube) sobre HEAD c438c312a
+$ TESTCONTAINERS_RYUK_DISABLED=true ./gradlew --no-parallel --continue --rerun-tasks :servicios:{garantia,nucleo-financiero,tarifas}:{test,webTest,integrationTest} :servicios:garantia:contractTest
+BUILD SUCCESSFUL in 6m 20s · 54 actionable tasks: 54 executed · exit=0
+garantia           test             tests=41 failures=0 errors=0 skipped=0
+garantia           webTest          tests=58 failures=0 errors=0 skipped=0
+garantia           integrationTest  tests=116 failures=0 errors=0 skipped=0
+garantia           contractTest     tests=6 failures=0 errors=0 skipped=0
+nucleo-financiero  test             tests=109 failures=0 errors=0 skipped=0
+nucleo-financiero  webTest          tests=113 failures=0 errors=0 skipped=0
+nucleo-financiero  integrationTest  tests=533 failures=0 errors=0 skipped=0
+tarifas            test             tests=23 failures=0 errors=0 skipped=0
+tarifas            webTest          tests=66 failures=0 errors=0 skipped=0
+tarifas            integrationTest  tests=158 failures=0 errors=0 skipped=0
+TOTAL 1223 tests, 0 failures, 0 errors, 0 skipped
+
+== Esquema
+generar_ddl.py x2: mismo sha (H5-S3) y paso 5 de ci_pasos diff vacio (H5-S4-ci-pasos.txt)
+aplicar.sql x2 sobre base con el esquema previo: #2 exit=0 ERROR=0 · #3 exit=0 ERROR=0
+aplicar.sql x2 sobre base LIMPIA (create database limpia):
+limpia #1 exit=0 ERROR=0
+limpia #2 exit=0 ERROR=0
+
+== ci_pasos.sh: 15/15 exit=0, FALLOS: ninguno (H5-S4-ci-pasos.txt)

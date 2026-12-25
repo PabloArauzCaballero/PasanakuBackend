@@ -79,9 +79,9 @@ class FixturaDeGrupo {
                 """
                 INSERT INTO grupos.periodo
                     (id, grupo_id, numero, fecha_inicio, fecha_limite_pago, fecha_fin_gracia,
-                     fecha_entrega_prevista, estado, monto_objetivo, monto_recaudado, cupos_morosos)
+                     fecha_entrega_prevista, estado, monto_objetivo, cupos_morosos)
                 VALUES (?, ?, 1, current_date - 30, current_date + 10, current_date + 13,
-                        current_date + 40, 'ABIERTO', 1500.00, 0, 0)
+                        current_date + 40, 'ABIERTO', 1500.00, 0)
                 """,
                 periodo,
                 grupoId);
@@ -121,8 +121,9 @@ class FixturaDeGrupo {
         dsl.execute(
                 """
                 INSERT INTO entregas.deduccion_entrega
-                    (id, entrega_id, tipo, descripcion, monto, es_obligatoria, aplicada_en)
-                VALUES (?, ?, 'COMISION_PLATAFORMA', 'Comision de la plataforma', 18.00, true, now())
+                    (id, entrega_id, tipo, descripcion, monto, es_obligatoria, aplicada_en, clave_idempotencia)
+                VALUES (?, ?, 'COMISION_PLATAFORMA', 'Comision de la plataforma', 18.00, true, now(),
+                        'fixtura-deduccion-' || gen_random_uuid())
                 """,
                 deduccion,
                 entrega);

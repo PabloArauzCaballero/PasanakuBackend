@@ -54,6 +54,8 @@ normas: [Protección de datos, transparencia, no discriminación arbitraria]
 
 ## Flujos alternativos
 
+- **Revocar es solo del titular (2026-12-10, BOLA).** El código de verificación es público (va en la URL que el titular comparte), así que saberlo no autoriza a revocar: quien no es el titular recibe `AP-CU75-05` «no está vigente», la misma respuesta que un código inexistente.
+
 | # | Situación | Resultado |
 | :-: | --- | --- |
 | 2a | El usuario no tiene historial suficiente | Se emite igual, marcando `SIN_HISTORIAL`: no es cero, es "todavía no sabemos", y esa distinción importa |

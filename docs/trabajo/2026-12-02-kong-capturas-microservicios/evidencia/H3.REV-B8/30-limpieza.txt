@@ -1,0 +1,6 @@
+contenedores revb8/r6: 0
+redes r6/revb8: 0
+volumenes revb8: 0
+imagenes revb8/r6: 0
+eco.py: 0 · gradle: 0
+/dev/disk3s5   460Gi   406Gi   6.0Gi    99%    5.1M   62M    8%   /System/Volumes/Data

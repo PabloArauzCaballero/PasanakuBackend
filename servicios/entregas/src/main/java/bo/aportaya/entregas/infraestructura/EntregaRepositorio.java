@@ -1,6 +1,5 @@
 package bo.aportaya.entregas.infraestructura;
 
-import bo.aportaya.entregas.dominio.LiquidacionDeEntrega;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
 import java.math.BigDecimal;
@@ -40,6 +39,21 @@ public class EntregaRepositorio {
                 .fetchOptional(this::aEntrega);
     }
 
+    /**
+     * Las deducciones VIGENTES de la entrega (las no revertidas), por tipo, en la moneda de la entrega: lo que el asiento del
+     * desembolso tiene que explicar linea por linea (regla 91.3.4).
+     */
+    public List<bo.aportaya.entregas.dominio.AsientoDeEntrega.Deduccion> deduccionesVigentes(
+            DSLContext dsl, UUID entregaId, Moneda moneda) {
+        return dsl.select(DSL.field("tipo", String.class), DSL.field("monto", BigDecimal.class))
+                .from(DSL.table(DSL.name("entregas", "deduccion_entrega")))
+                .where(DSL.field("entrega_id", UUID.class).eq(entregaId))
+                .and(DSL.field("revertida_en").isNull())
+                .orderBy(DSL.field("aplicada_en"), DSL.field("id"))
+                .fetch(r -> new bo.aportaya.entregas.dominio.AsientoDeEntrega.Deduccion(
+                        r.get(0, String.class), Dinero.de(r.get(1, BigDecimal.class), moneda)));
+    }
+
     public UUID crear(
             DSLContext dsl,
             UUID grupoId,
@@ -72,36 +86,64 @@ public class EntregaRepositorio {
         return id;
     }
 
-    /** Las deducciones las escribe una a una; el trigger recalcula la cabecera. */
-    public UUID agregarDeduccion(DSLContext dsl, UUID entregaId, LiquidacionDeEntrega.Deduccion deduccion) {
-        UUID id = UUID.randomUUID();
-        dsl.insertInto(DSL.table(DSL.name("entregas", "deduccion_entrega")))
-                .set(DSL.field("id", UUID.class), id)
-                .set(DSL.field("entrega_id", UUID.class), entregaId)
-                .set(DSL.field("tipo", String.class), deduccion.tipo())
-                .set(DSL.field("descripcion", String.class), deduccion.descripcion())
-                .set(DSL.field("monto", BigDecimal.class), deduccion.monto().monto())
-                .set(DSL.field("referencia_origen_id", UUID.class), deduccion.referenciaOrigenId())
-                .set(DSL.field("es_obligatoria", Boolean.class), deduccion.esObligatoria())
-                .execute();
-        return id;
-    }
-
-    /** Mueve el estado desde el que se espera. Version optimista encima. */
-    public boolean cambiarEstado(DSLContext dsl, UUID id, List<String> desde, String hacia, int versionLeida) {
-        return dsl.update(DSL.table(DSL.name("entregas", "entrega_fondo")))
+    /**
+     * Mueve el estado desde el que se espera, con version optimista encima, y deja la fila de historial en la misma
+     * transaccion (B3, EJEC10): una transicion sin su fila es una transicion que nadie puede reconstruir despues.
+     *
+     * @param estadoLeido el estado de la entrega cuando se leyo con esa version: es el {@code estado_anterior}
+     * @param ejecutadoPor quien la mueve; {@code null} cuando la mueve el sistema
+     */
+    public boolean cambiarEstado(
+            DSLContext dsl,
+            UUID id,
+            String estadoLeido,
+            List<String> desde,
+            String hacia,
+            int versionLeida,
+            String motivo,
+            UUID ejecutadoPor,
+            OffsetDateTime ahora) {
+        boolean movida = dsl.update(DSL.table(DSL.name("entregas", "entrega_fondo")))
                         .set(DSL.field("estado", String.class), hacia)
                         .set(DSL.field("version", Integer.class), versionLeida + 1)
                         .where(DSL.field("id", UUID.class)
                                 .eq(id)
                                 .and(DSL.field("estado", String.class).in(desde))
+                                .and(DSL.field("estado", String.class).eq(estadoLeido))
                                 .and(DSL.field("version", Integer.class).eq(versionLeida)))
                         .execute()
                 == 1;
+        if (movida) {
+            registrarTransicion(dsl, id, estadoLeido, hacia, motivo, ejecutadoPor, ahora);
+        }
+        return movida;
     }
 
-    public boolean autorizar(DSLContext dsl, UUID id, UUID autorizadaPor, OffsetDateTime ahora, int versionLeida) {
-        return dsl.update(DSL.table(DSL.name("entregas", "entrega_fondo")))
+    public boolean autorizar(
+            DSLContext dsl, UUID id, String estadoLeido, UUID autorizadaPor, OffsetDateTime ahora, int versionLeida) {
+        return autorizar(
+                dsl,
+                id,
+                estadoLeido,
+                autorizadaPor,
+                ahora,
+                versionLeida,
+                "Autorizada con ENTREGA_AUTORIZAR: la firma de que corresponde pagarle al beneficiario");
+    }
+
+    /**
+     * H3.S2.M1 · {@code autorizadaPor} nulo es el actor SISTEMA (no es una persona, y la columna es FK a un usuario):
+     * el historial dice en {@code motivo} que la autorizo el sistema y por que.
+     */
+    public boolean autorizar(
+            DSLContext dsl,
+            UUID id,
+            String estadoLeido,
+            UUID autorizadaPor,
+            OffsetDateTime ahora,
+            int versionLeida,
+            String motivo) {
+        boolean autorizada = dsl.update(DSL.table(DSL.name("entregas", "entrega_fondo")))
                         .set(DSL.field("estado", String.class), "AUTORIZADA")
                         .set(DSL.field("autorizada_por", UUID.class), autorizadaPor)
                         .set(DSL.field("fecha_autorizacion", OffsetDateTime.class), ahora)
@@ -109,25 +151,50 @@ public class EntregaRepositorio {
                         .where(DSL.field("id", UUID.class)
                                 .eq(id)
                                 .and(DSL.field("estado", String.class).in("PROGRAMADA", "LISTA_PARA_ENTREGA"))
+                                .and(DSL.field("estado", String.class).eq(estadoLeido))
+                                .and(DSL.field("version", Integer.class).eq(versionLeida)))
+                        .execute()
+                == 1;
+        if (autorizada) {
+            registrarTransicion(dsl, id, estadoLeido, "AUTORIZADA", motivo, autorizadaPor, ahora);
+        }
+        return autorizada;
+    }
+
+    /**
+     * Anota quien emite la orden de desembolso (R1, EJEC10). La base lo respalda con {@code ck_entrega_segregacion}:
+     * {@code ejecutada_por} nunca puede ser {@code autorizada_por}, aunque la aplicacion se equivoque.
+     */
+    public boolean marcarEjecutor(DSLContext dsl, UUID id, UUID ejecutadaPor, int versionLeida) {
+        return dsl.update(DSL.table(DSL.name("entregas", "entrega_fondo")))
+                        .set(DSL.field("ejecutada_por", UUID.class), ejecutadaPor)
+                        .set(DSL.field("version", Integer.class), versionLeida + 1)
+                        .where(DSL.field("id", UUID.class)
+                                .eq(id)
+                                .and(DSL.field("estado", String.class).eq("AUTORIZADA"))
                                 .and(DSL.field("version", Integer.class).eq(versionLeida)))
                         .execute()
                 == 1;
     }
 
-    public boolean marcarEntregada(
-            DSLContext dsl, UUID id, UUID ejecutadaPor, Dinero entregado, OffsetDateTime ahora, int versionLeida) {
-        return dsl.update(DSL.table(DSL.name("entregas", "entrega_fondo")))
-                        .set(DSL.field("estado", String.class), "ENTREGADA")
-                        .set(DSL.field("ejecutada_por", UUID.class), ejecutadaPor)
-                        .set(DSL.field("monto_efectivamente_entregado", BigDecimal.class), entregado.monto())
-                        .set(DSL.field("fecha_entrega", OffsetDateTime.class), ahora)
-                        .set(DSL.field("version", Integer.class), versionLeida + 1)
-                        .where(DSL.field("id", UUID.class)
-                                .eq(id)
-                                .and(DSL.field("estado", String.class).in("AUTORIZADA", "EN_PROCESO_DESEMBOLSO"))
-                                .and(DSL.field("version", Integer.class).eq(versionLeida)))
-                        .execute()
-                == 1;
+    /** {@code historial_estado_entrega} es append-only (R-AUD-01): esta es la unica escritura que admite. */
+    private static void registrarTransicion(
+            DSLContext dsl,
+            UUID entregaId,
+            String anterior,
+            String nuevo,
+            String motivo,
+            UUID ejecutadoPor,
+            OffsetDateTime ahora) {
+        dsl.insertInto(DSL.table(DSL.name("entregas", "historial_estado_entrega")))
+                .set(DSL.field("id", UUID.class), UUID.randomUUID())
+                .set(DSL.field("entrega_id", UUID.class), entregaId)
+                .set(DSL.field("estado_anterior", String.class), anterior)
+                .set(DSL.field("estado_nuevo", String.class), nuevo)
+                .set(DSL.field("motivo", String.class), motivo.length() > 200 ? motivo.substring(0, 200) : motivo)
+                .set(DSL.field("ejecutado_por", UUID.class), ejecutadoPor)
+                .set(DSL.field("fecha_hora", OffsetDateTime.class), ahora)
+                .execute();
     }
 
     /** Las validaciones bloqueantes que no pasaron. Sin esto la entrega no sale. */
@@ -209,4 +276,14 @@ public class EntregaRepositorio {
             String estado,
             UUID autorizadaPor,
             int version) {}
+
+    /**
+     * R10-01 · el usuario al que le pertenece el cobro de la entrega, con la misma funcion que usa el trigger R-DES-02
+     * (vive en el esquema de entregas, R10-17, y solo lee tablas de entregas):
+     * el comprador del titulo si hubo cesion, si no el titular del turno que publico grupos. Vacio si no se sabe.
+     */
+    public Optional<UUID> usuarioBeneficiario(DSLContext dsl, UUID entregaId) {
+        return Optional.ofNullable(dsl.fetchOne("SELECT entregas.fn_ent_usuario_beneficiario(?)", entregaId)
+                .get(0, UUID.class));
+    }
 }

@@ -1,0 +1,109 @@
+$ for c in almacen ... servicios; do for d in "" 2.0x/ 3.0x/; do identify -format "%f %wx%h %b\n" packages/diseno_flutter/assets/categorias/${d}$c.webp; done; done
+almacen.webp 96x96 4078B
+almacen.webp 192x192 9444B
+almacen.webp 288x288 15638B
+tecnologia.webp 96x96 2806B
+tecnologia.webp 192x192 5860B
+tecnologia.webp 288x288 9256B
+hogar.webp 96x96 3802B
+hogar.webp 192x192 7920B
+hogar.webp 288x288 12726B
+salud_farmacia.webp 96x96 3262B
+salud_farmacia.webp 192x192 6920B
+salud_farmacia.webp 288x288 10936B
+belleza_cuidado.webp 96x96 4226B
+belleza_cuidado.webp 192x192 8796B
+belleza_cuidado.webp 288x288 14266B
+moda_calzado.webp 96x96 3272B
+moda_calzado.webp 192x192 6942B
+moda_calzado.webp 288x288 11310B
+educacion_libreria.webp 96x96 3454B
+educacion_libreria.webp 192x192 7772B
+educacion_libreria.webp 288x288 12752B
+bebes_ninos.webp 96x96 2690B
+bebes_ninos.webp 192x192 5556B
+bebes_ninos.webp 288x288 8990B
+mascotas.webp 96x96 3796B
+mascotas.webp 192x192 8542B
+mascotas.webp 288x288 13718B
+deportes.webp 96x96 4016B
+deportes.webp 192x192 9078B
+deportes.webp 288x288 14606B
+ferreteria_construccion.webp 96x96 4216B
+ferreteria_construccion.webp 192x192 9094B
+ferreteria_construccion.webp 288x288 14860B
+restaurantes_comida.webp 96x96 3974B
+restaurantes_comida.webp 192x192 8836B
+restaurantes_comida.webp 288x288 14286B
+movilidad_repuestos.webp 96x96 3780B
+movilidad_repuestos.webp 192x192 8386B
+movilidad_repuestos.webp 288x288 13418B
+servicios.webp 96x96 3886B
+servicios.webp 192x192 8412B
+servicios.webp 288x288 14014B
+exit 0
+
+$ chequeo: lado esperado por densidad y tope 61440 B (bytes reales, stat -c %s)
+PASS almacen 96x96 4078B
+PASS 2.0x/almacen 192x192 9444B
+PASS 3.0x/almacen 288x288 15638B
+PASS tecnologia 96x96 2806B
+PASS 2.0x/tecnologia 192x192 5860B
+PASS 3.0x/tecnologia 288x288 9256B
+PASS hogar 96x96 3802B
+PASS 2.0x/hogar 192x192 7920B
+PASS 3.0x/hogar 288x288 12726B
+PASS salud_farmacia 96x96 3262B
+PASS 2.0x/salud_farmacia 192x192 6920B
+PASS 3.0x/salud_farmacia 288x288 10936B
+PASS belleza_cuidado 96x96 4226B
+PASS 2.0x/belleza_cuidado 192x192 8796B
+PASS 3.0x/belleza_cuidado 288x288 14266B
+PASS moda_calzado 96x96 3272B
+PASS 2.0x/moda_calzado 192x192 6942B
+PASS 3.0x/moda_calzado 288x288 11310B
+PASS educacion_libreria 96x96 3454B
+PASS 2.0x/educacion_libreria 192x192 7772B
+PASS 3.0x/educacion_libreria 288x288 12752B
+PASS bebes_ninos 96x96 2690B
+PASS 2.0x/bebes_ninos 192x192 5556B
+PASS 3.0x/bebes_ninos 288x288 8990B
+PASS mascotas 96x96 3796B
+PASS 2.0x/mascotas 192x192 8542B
+PASS 3.0x/mascotas 288x288 13718B
+PASS deportes 96x96 4016B
+PASS 2.0x/deportes 192x192 9078B
+PASS 3.0x/deportes 288x288 14606B
+PASS ferreteria_construccion 96x96 4216B
+PASS 2.0x/ferreteria_construccion 192x192 9094B
+PASS 3.0x/ferreteria_construccion 288x288 14860B
+PASS restaurantes_comida 96x96 3974B
+PASS 2.0x/restaurantes_comida 192x192 8836B
+PASS 3.0x/restaurantes_comida 288x288 14286B
+PASS movilidad_repuestos 96x96 3780B
+PASS 2.0x/movilidad_repuestos 192x192 8386B
+PASS 3.0x/movilidad_repuestos 288x288 13418B
+PASS servicios 96x96 3886B
+PASS 2.0x/servicios 192x192 8412B
+PASS 3.0x/servicios 288x288 14014B
+FAIL: 0
+
+$ find packages/diseno_flutter/assets/categorias -type f | wc -l
+42
+$ identify -format "%f %wx%h %[channels]\n" herramientas/iconos-3d/maestros/*.png
+almacen.png 1080x1080 srgba
+bebes_ninos.png 1080x1080 srgba
+belleza_cuidado.png 1080x1080 srgba
+deportes.png 1080x1080 srgba
+educacion_libreria.png 1080x1080 srgba
+ferreteria_construccion.png 1080x1080 srgba
+hogar.png 1080x1080 srgba
+mascotas.png 1080x1080 srgba
+moda_calzado.png 1080x1080 srgba
+movilidad_repuestos.png 1080x1080 srgba
+restaurantes_comida.png 1080x1080 srgba
+salud_farmacia.png 1080x1080 srgba
+servicios.png 1080x1080 srgba
+tecnologia.png 1080x1080 srgba
+$ sha256 de los maestros movidos vs los fuente/icono_1080.png de 40dd7e555
+idénticos 14/14 (diff de listas ordenadas vacío)

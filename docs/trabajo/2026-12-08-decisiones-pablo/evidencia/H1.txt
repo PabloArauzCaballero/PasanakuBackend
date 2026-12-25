@@ -1,0 +1,4 @@
+$ grep -c "^| D" DECISIONES.md
+20
+$ gh api repos/…/branches/dev/protection --jq ".required_status_checks.contexts|length"
+10

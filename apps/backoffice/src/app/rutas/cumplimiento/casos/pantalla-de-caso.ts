@@ -1,33 +1,47 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, OnInit, signal } from '@angular/core'
-import { BandaDeProposito } from '@aportaya/ui/banda-de-proposito/banda-de-proposito'
+import { RouterLink } from '@angular/router'
+import { Alerta } from '@aportaya/ui/alerta/alerta'
+import { Icono } from '@aportaya/ui/icono/icono'
+import type { CasoEnBandeja, FichaDeCasoLft, SalidaDecisionCasoLft } from 'clientes/angular/cumplimiento'
+import { CabeceraDePagina } from '@aportaya/ui/cabecera-de-pagina/cabecera-de-pagina'
+import { ExplicadorDeVista } from '../../../nucleo/explicador-de-vista'
 import { ServicioBorrador } from '../../../nucleo/borrador'
+import type { ErrorTraducido } from '../../../nucleo/errores'
+import { crearConsultarCaso } from '../dominio/cu44-bandejas'
 import { CATALOGO_DE_CAUSALES, etapasDelCaso, puedeConfirmar, type CasoDeCumplimiento } from '../dominio/cu44-caso'
 import { textosCumplimiento } from '../textos'
+import { textosLft } from '../textos-lft'
+import { DecidirCaso } from './decidir-caso'
 import { FormularioDeCaso } from './formulario-de-caso'
+import { ResumenDeCaso, type EstadoDeFicha } from './resumen-de-caso'
 
 /**
  * CU-44 · De alerta de monitoreo a reporte de operación sospechosa, con el patrón de
  * `debido-proceso` completo.
  *
- * **Contenedor**: conecta ruta, `ServicioBorrador` (persistencia del borrador) y las dos
- * garantías del gate del carril — que `FormularioDeCaso` (presentación pura) no puede
- * romper porque no tiene cómo llegar a ellas:
- *
- * 1. Rechazar u observar SIN CAUSAL DEL CATÁLOGO es imposible: `puedeConfirmarComputado`
- *    deshabilita el botón hasta que se elija una causal de `CATALOGO_DE_CAUSALES` — nunca
- *    texto libre — derivada UNA vez (H2 del carril, antes se evaluaba dos veces en el
- *    propio template).
- * 2. La narrativa larga del ROS se guarda con `ServicioBorrador` y se recupera tras una
- *    sesión caída: se guarda en cada cambio y se lee al abrir la pantalla.
+ * «Confirmar decisión» antes solo borraba el borrador local: era un botón que no hacía nada
+ * (2026-10-26). Ahora abre la decisión real del caso (`decidirCasoLft`, `DecidirCaso`) con la
+ * causal y la narrativa como punto de partida de la conclusión; el borrador se borra recién
+ * cuando el servidor registró la decisión. Quién puede decidir lo resuelve el servidor (403).
  */
 @Component({
   selector: 'ap-pantalla-de-caso',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [BandaDeProposito, FormularioDeCaso],
+  imports: [CabeceraDePagina, ResumenDeCaso, FormularioDeCaso, DecidirCaso, Alerta, Icono, RouterLink],
   template: `
-    <ap-banda-de-proposito [texto]="t.proposito" />
-    <main>
-      <h1>{{ t.titulo }}</h1>
+    <section class="pantalla">
+      <a class="volver" routerLink="/cumplimiento/casos"><ap-icono nombre="flechaIzquierda" tamano="s4" />Volver a los casos</a>
+      <ap-cabecera-de-pagina eyebrow="Cumplimiento" [titulo]="t.titulo" [descripcion]="t.proposito" />
+      @if (recibo()) { <ap-alerta tono="ok">{{ recibo() }}</ap-alerta> }
+      <ap-resumen-de-caso
+        [codigo]="ficha()?.codigo ?? casoId()"
+        [etapas]="nombresDeEtapas()"
+        [actual]="progreso().actual"
+        [causal]="textoDeCausal()"
+        [notificadoEn]="casoResuelto().notificadoEn"
+        [plazoVenceEn]="casoResuelto().plazoVenceEn"
+        [ficha]="estadoDeFicha()"
+      />
       <ap-formulario-de-caso
         [etapas]="progreso().etapas"
         [etapaActual]="progreso().actual"
@@ -40,17 +54,26 @@ import { FormularioDeCaso } from './formulario-de-caso'
         [textoSinCausal]="t.sinCausal"
         [textoBorradorRecuperado]="t.borradorRecuperado"
         [textoConfirmar]="t.confirmar"
+        [textoNarrativaAyuda]="t.narrativaAyuda"
+        [textoDebidoProceso]="t.debidoProceso"
+        [textoVerEtapas]="t.verEtapas(progreso().etapas.length)"
         (seEligioCausal)="alEscribirCausal($event)"
         (seEscribioNarrativa)="alEscribirNarrativa($event)"
         (seQuiereConfirmar)="confirmar()"
       />
-    </main>
+      <ap-decidir-caso [(abierto)]="decidiendo" [caso]="casoParaDecidir()" [conclusionInicial]="conclusionInicial()" (decidio)="alDecidir($event)" />
+    </section>
   `,
   styles: `
-    main { padding: var(--s5); max-width: 40rem; display: flex; flex-direction: column; gap: var(--s4); }
+    .pantalla { display: flex; flex-direction: column; gap: var(--s4); min-width: 0; }
+    .volver { display: inline-flex; align-items: center; gap: var(--s1); align-self: flex-start; min-height: var(--area-tactil); color: var(--brand-texto); font: var(--t-cuerpo-chico); font-weight: 600; text-decoration: none; }
+    .volver:focus-visible { outline: var(--borde-foco) solid var(--g300); outline-offset: var(--borde-desfase); }
   `,
 })
 export class PantallaDeCaso implements OnInit {
+  constructor() {
+    inject(ExplicadorDeVista).fijar(this.t.proposito)
+  }
   private readonly servicioBorrador = inject(ServicioBorrador)
   protected readonly t = textosCumplimiento.casos
   protected readonly CATALOGO_DE_CAUSALES = CATALOGO_DE_CAUSALES
@@ -66,7 +89,7 @@ export class PantallaDeCaso implements OnInit {
    * argumento de `input()`, que demostró no ser confiable contra el router real.
    */
   readonly caso = input<CasoDeCumplimiento | undefined>(undefined)
-  private readonly casoResuelto = computed<CasoDeCumplimiento>(
+  protected readonly casoResuelto = computed<CasoDeCumplimiento>(
     () =>
       this.caso() ?? {
         id: 'demo',
@@ -80,6 +103,12 @@ export class PantallaDeCaso implements OnInit {
   )
 
   protected readonly progreso = computed(() => etapasDelCaso(this.casoResuelto()))
+  protected readonly nombresDeEtapas = computed(() => this.progreso().etapas.map((e) => e.nombre))
+  /** La causal elegida en la ficha manda sobre la guardada: es lo que el oficial está por firmar. */
+  protected readonly textoDeCausal = computed(() => {
+    const valor = this.causal() ?? this.casoResuelto().causal
+    return CATALOGO_DE_CAUSALES.find((c) => c.valor === valor)?.texto ?? null
+  })
   protected readonly causal = signal<string | null>(null)
   protected readonly narrativa = signal('')
   protected readonly borradorRecuperado = signal(false)
@@ -91,7 +120,20 @@ export class PantallaDeCaso implements OnInit {
     return `cumplimiento:caso:${this.casoId()}:narrativa`
   }
 
+  /** La ficha del servidor (`obtenerCasoLft`): alerta de origen y titular enmascarado. El resto del caso sigue local. */
+  private readonly consultarCaso = crearConsultarCaso()
+  protected readonly ficha = signal<FichaDeCasoLft | null>(null)
+  private readonly fichaError = signal<ErrorTraducido | null>(null)
+  protected readonly estadoDeFicha = computed<EstadoDeFicha>(() => {
+    const e = this.fichaError()
+    if (e) return { tipo: 'error', mensaje: e.estado === 403 ? this.t.resumen.fichaSinAcceso : this.t.resumen.fichaError }
+    const f = this.ficha()
+    if (!f) return { tipo: 'cargando' }
+    return { tipo: 'lista', alerta: f.alertaDeOrigen ?? null, alertasEnlazadas: f.alertasEnlazadas, titularEnmascarado: f.titularEnmascarado }
+  })
+
   async ngOnInit(): Promise<void> {
+    this.consultarCaso(this.casoId()).subscribe({ next: (f) => this.ficha.set(f), error: (e: ErrorTraducido) => this.fichaError.set(e) })
     const guardado = await this.servicioBorrador.leer<string>(this.claveBorrador())
     if (guardado) {
       this.narrativa.set(guardado)
@@ -108,8 +150,24 @@ export class PantallaDeCaso implements OnInit {
     void this.servicioBorrador.guardar(this.claveBorrador(), valor)
   }
 
+  protected readonly decidiendo = signal(false)
+  protected readonly recibo = signal<string | null>(null)
+  /** La bandeja no viaja hasta acá: el diálogo solo necesita el id y cómo nombrar el caso. */
+  protected readonly casoParaDecidir = computed(() => ({ casoId: this.casoId(), codigo: this.casoId() }) as CasoEnBandeja)
+  protected readonly conclusionInicial = computed(() => {
+    const causal = CATALOGO_DE_CAUSALES.find((c) => c.valor === this.causal())?.texto
+    return [causal ? `Causal: ${causal}.` : '', this.narrativa().trim()].filter(Boolean).join(' ')
+  })
+
   protected confirmar(): void {
     if (!this.puedeConfirmarComputado()) return
+    this.decidiendo.set(true)
+  }
+
+  protected alDecidir(salida: SalidaDecisionCasoLft): void {
     void this.servicioBorrador.borrar(this.claveBorrador())
+    this.borradorRecuperado.set(false)
+    const decisiones = textosLft.decisiones
+    this.recibo.set(textosLft.decision.recibo(decisiones[salida.decision] ?? salida.decision, salida.alertasCerradas, salida.fueraDePlazo))
   }
 }

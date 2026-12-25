@@ -1,0 +1,66 @@
+{
+  "servicio": "publicidad",
+  "operacion": "listarVentasDelSocio",
+  "metodo": "get",
+  "ruta": "/socios/{socioId}/ventas",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "compraId": "12c5a568-0ff4-42ae-8d31-c7c622ba0816",
+            "publicacionId": "5b90bfd1-ad94-4b31-8604-f4e009250b02",
+            "titulo": "titulo",
+            "comprador": "comprador",
+            "monto": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "estado": "RETENIDA",
+            "creadaEn": "2026-01-15T10:30:00Z",
+            "entregadaEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "proximoCursor": "proximoCursor"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "proximoCursor": "proximoCursor"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "compraId": "12c5a568-0ff4-42ae-8d31-c7c622ba0816",
+            "publicacionId": "5b90bfd1-ad94-4b31-8604-f4e009250b02",
+            "titulo": "titulo",
+            "comprador": "comprador",
+            "monto": {
+              "monto": "4.44",
+              "moneda": "BOB"
+            },
+            "estado": "RETENIDA",
+            "creadaEn": "2026-01-15T10:30:00Z",
+            "entregadaEn": "2026-01-15T10:30:00Z"
+          }
+        ],
+        "proximoCursor": "proximoCursor"
+      }
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU150-02",
+        "mensaje": "Rol insuficiente",
+        "detalle": {},
+        "trazaId": "traza-listarVentasDelSocio-rechazo"
+      }
+    }
+  }
+}

@@ -1,0 +1,10 @@
+# H7.S2.M4 · la app contra TEST desplegado, simulador iPhone 17 (iOS 26.5), D38. 2026-12-11 ~02:45Z.
+Comando: apps/movil/scripts/recarga_en_test_vivo.sh <udid> <capturas> (cuenta sintética A; credenciales en memoria, no impresas).
+No ejercita: iPhone físico ni TestFlight (quedan en GUIA-PABLO.md, paso 1).
+
+00:00 +0: loading /private/tmp/claude-501/s/842463245758/scratchpad/wt-t6/apps/movil/integration_test/recarga_en_test_vivo.dart
+00:00 +0: recargar desde la app contra TEST: QR, pago de prueba y saldo
+00:41 +1: (tearDownAll)
+00:43 +1: All tests passed!
+
+Capturas MIRADAS, fuera del repo (pantallas de TEST): 1-inicio, 2-cotizacion, 3-qr, 4-acreditada («Tu recarga se acreditó», Bs 50,00, saldo Bs 75,00), 5-billetera.

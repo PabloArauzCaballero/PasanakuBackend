@@ -1,0 +1,18 @@
+# Base descartable local con el esquema de la rama + semillas como en la CI (job base): sembrar.sql y sembrar_dev.sql (app.entorno=dev)
+sembrar.sql exit=0
+sembrar_dev.sql exit=0
+
+$ consulta de deteccion (solo lectura):
+SELECT count(*) AS reversos_ejecutados_sin_contra_asiento FROM nucleo_financiero.reverso_transaccion r JOIN nucleo_financiero.transaccion_billetera o ON o.id = r.transaccion_original_id WHERE r.estado = 'EJECUTADO' AND o.asiento_contable_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM nucleo_financiero.asiento_contable c WHERE c.asiento_reversa_id = o.asiento_contable_id);
+ reversos_ejecutados_sin_contra_asiento 
+----------------------------------------
+                                      0
+(1 row)
+
+ reversos_total | transacciones_reverso | asientos_total 
+----------------+-----------------------+----------------
+              0 |                     0 |             25
+(1 row)
+
+$ grep de semillas versionadas:
+(ninguna semilla crea reversos; 24-metadata-comentarios.sql solo tiene COMMENT ON)

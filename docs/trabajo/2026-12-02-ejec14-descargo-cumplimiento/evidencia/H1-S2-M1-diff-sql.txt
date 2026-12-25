@@ -1,0 +1,3 @@
+ seeders/minimos/10-roles-y-permisos.json |  8 ++++++--
+ sql/60_semillas/10-roles-y-permisos.sql  | 12 ++++++++++--
+ 2 files changed, 16 insertions(+), 4 deletions(-)

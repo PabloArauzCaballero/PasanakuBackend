@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../atomos/esqueleto.dart';
 import '../organismos/estado_error.dart';
 import '../organismos/estado_vacio.dart';
 import '../organismos/motivo_vacio.dart';
@@ -20,8 +21,13 @@ class EstadoDePantalla<T> extends StatelessWidget {
     required this.reintentar,
     this.vacio,
     this.motivoVacio = MotivoVacio.sinDatos,
+    this.tituloVacio,
+    this.iconoVacio,
+    this.accionVacio,
     this.esqueleto,
     this.etiquetaDeCarga = 'Cargando',
+    this.etiquetaDeTraza = 'Referencia',
+    this.omitirSkeletonAlActualizar = true,
   });
 
   final AsyncValue<T> valor;
@@ -29,23 +35,46 @@ class EstadoDePantalla<T> extends StatelessWidget {
   final bool Function(T dato)? vacio;
   final String mensajeVacio;
   final MotivoVacio motivoVacio;
+
+  /// Lo que el vacío ofrece (ver [EstadoVacio]): nombre de lo que falta, su ícono y la acción
+  /// que lo resuelve.
+  final String? tituloVacio;
+  final IconData? iconoVacio;
+  final Widget? accionVacio;
   final VoidCallback reintentar;
   final Widget? esqueleto;
   final String etiquetaDeCarga;
+  final String etiquetaDeTraza;
+
+  /// Al volver a pedir un dato que ya se ve (deslizar para recargar, una consulta
+  /// periódica), se sigue mostrando el anterior hasta que llega el nuevo. Antes, por
+  /// defecto, cada refresco borraba la pantalla y la volvía a pintar: parpadeaba
+  /// (2026-10-19). `false` solo donde mostrar el esqueleto al refrescar sea a propósito.
+  final bool omitirSkeletonAlActualizar;
 
   @override
   Widget build(BuildContext context) {
     return valor.when(
-      skipLoadingOnRefresh: false,
+      skipLoadingOnRefresh: omitirSkeletonAlActualizar,
       loading: () => Semantics(
         label: etiquetaDeCarga,
         liveRegion: true,
         child: esqueleto ?? const _Esqueleto(),
       ),
-      error: (error, _) => EstadoError(error: error, reintentar: reintentar),
+      error: (error, _) => EstadoError(
+        error: error,
+        reintentar: reintentar,
+        etiquetaDeTraza: etiquetaDeTraza,
+      ),
       data: (dato) {
         if (vacio?.call(dato) ?? false) {
-          return EstadoVacio(mensaje: mensajeVacio, motivo: motivoVacio);
+          return EstadoVacio(
+            mensaje: mensajeVacio,
+            motivo: motivoVacio,
+            titulo: tituloVacio,
+            icono: iconoVacio,
+            accion: accionVacio,
+          );
         }
         return exito(dato);
       },
@@ -58,13 +87,13 @@ class _Esqueleto extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = Tokens.of(context);
+    final color = colorDeEsqueleto(context);
     Widget barra(double ancho) => Container(
       width: ancho,
       height: Espacio.s5,
       margin: const EdgeInsets.only(bottom: Espacio.s3),
       decoration: BoxDecoration(
-        color: t.surface2,
+        color: color,
         borderRadius: BorderRadius.circular(Radios.sm),
       ),
     );

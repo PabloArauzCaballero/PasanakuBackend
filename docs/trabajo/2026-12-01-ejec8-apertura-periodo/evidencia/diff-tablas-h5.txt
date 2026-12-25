@@ -1,0 +1,15 @@
+$ diff paso|veredicto de las corridas h5 1, 2 y 3
+TABLAS IDENTICAS
+ P1 | PASS 
+ P2 | PASS 
+ P3 | PASS 
+ P4a | PASS 
+ P5·apertura | PASS 
+ P5 | PASS 
+ P4b·verificacion publica | FAIL 
+ P4b | PASS 
+ P6·cuenta | PASS 
+ P6 | PASS 
+ P6·acreditacion | BLOCKED 
+ P7 | PASS 
+ Cuadre | PASS 

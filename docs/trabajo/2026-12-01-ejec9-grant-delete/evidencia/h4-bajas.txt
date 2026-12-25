@@ -1,0 +1,35 @@
+# H4 — Bajas de REV-9 (3.ª pasada): R9-10, R9-11, R9-12
+
+## R9-10 — envíos atascados con métrica y log de error
+$ ./gradlew :servicios:notificaciones:integrationTest --rerun --tests '*CU83VenenoRolRealTest' --tests '*CU83DespachoDeLaColaTest'   -> EXIT=0
+suite bo.aportaya.notificaciones.CU83VenenoRolRealTest: tests=6 skipped=0 failures=0 errors=0
+  PASSED  rls: R9-09 · Dado un proveedor lento y una reserva que vence a mitad del lote · Cuando otra réplica toma la cola mientras la primera todavía está enviando · Entonces cada mensaje sale una sola vez
+  PASSED  rls: R9-09 · Dado un proveedor que no contesta dentro del tiempo máximo · Cuando se despacha con el rol real · Entonces el envío no queda colgado: cuenta como no aceptado y vuelve a la cola con un intento gastado
+  PASSED  rls: Dados envíos en la partición obligatoria y en la masiva · Cuando corre el trabajo de despacho con el rol real · Entonces salen los dos, una vez cada uno, y la cola queda vacía
+  PASSED  rls: Dado un lote con un envío bueno y uno veneno (no se puede marcar), con el rol real y sin transacción de afuera · Cuando se despacha hasta vaciar la cola · Entonces el bueno sale UNA vez y queda ENVIADO, y el veneno agota sus intentos y termina en cola muerta
+  PASSED  rls: R9-07 · Dado un envío que ya agotó sus intentos y que cola_muerta no acepta, otro sano detrás en la misma partición y otro en la transaccional · Cuando el trabajo de despacho corre tres vueltas · Entonces el sano y el transaccional salen una vez cada uno, el sano gasta un solo intento, el veneno no corta nada y queda contado en la métrica de envíos atascados (R9-10)
+  PASSED  rls: Cuando sale un envío, la reserva (intentos + 1 y bloqueada_hasta) ya está confirmada y otra conexión la ve: el envío ocurre fuera de la transacción que lo tomó
+suite bo.aportaya.notificaciones.CU83DespachoDeLaColaTest: tests=2 skipped=0 failures=0 errors=0
+  PASSED  concurrencia: el trabajo de despacho es programado, con un solo dueño entre réplicas (ShedLock) y apagado salvo que se encienda
+  PASSED  concurrencia: R9-09 · una configuración en la que la vuelta no cabe en el candado, o el lote no cabe en la reserva, o la reserva no supera el tiempo máximo del proveedor, no arranca
+Antes de H4 no existía la métrica (solo LOG.warn por envío, según REV-9 §R9-10): no hay corrida «antes» posible del gauge.
+CU-83: 1 envio(s) atascados en cola_envio (superaron sus intentos y no entran en cola muerta); revisar la cola
+CU-83: 1 envio(s) atascados en cola_envio (superaron sus intentos y no entran en cola muerta); revisar la cola
+
+## R9-11 — requisito del adaptador real
+$ grep -n "Requisito del adaptador real" servicios/notificaciones/src/main/java/bo/aportaya/notificaciones/aplicacion/CU83DespacharLote.java
+128:     * <p><b>Requisito del adaptador real (R9-11).</b> La entrega es al-menos-una-vez: un envio se vuelve a mandar
+El puerto ya pasa claveIdempotencia desde H2 (AdaptadorMensajeria.enviar, 5.º parámetro); MensajeriaSimulada es el único adaptador. Dependencia registrada en REPORTE (Pendiente).
+
+## R9-12 — ON UPDATE CASCADE
+$ grep -c "ON UPDATE CASCADE" sql/20_claves/*.sql (total)
+729 FK, todas del generador (scripts/generar_ddl.py:660)
+$ búsqueda de UPDATE … SET id = sobre usuario/modelo_scoring/puntaje_reputacion en servicios/ plataforma/ scripts/ sql/ seeders/: sin resultados
+$ ./gradlew :servicios:transparencia:integrationTest --rerun --tests '*CU71RechazosTest'   -> EXIT=0
+suite bo.aportaya.transparencia.CU71RechazosTest: tests=5 skipped=0 failures=0 errors=0
+  PASSED  rechaza por R-REP-02: cambiar el id de un modelo con puntajes calculados no reescribe su historia
+  PASSED  rechaza por R-AUD-01
+  PASSED  rechaza por R-REP-02
+  PASSED  rechaza por R-REP-03
+  PASSED  rechaza por R-REP-07
+Decisión: no se ajusta el disparador (permitir el cascade dejaría reescribir modelo_id de la historia); queda documentado en R-REP-02 y fijado por el test. El disparador ya existía desde H3: el test documenta, no tiene corrida «antes» roja.

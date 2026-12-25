@@ -1,0 +1,95 @@
+# Diagnóstico de los 3 checks rojos de los PR de dependabot a main (#957, #963, #964, #965) — 2026-12-25
+# Fuente: gh api repos/PabloArauzCaballero/PasanakuBackend/{pulls,commits/<sha>/check-runs,actions/jobs/<id>/logs}. Logs recortados, sin datos personales.
+
+$ gh api .../branches/main --jq .commit.sha
+38e5fe977073b8e9ee64c5094db101284e618321
+$ git show origin/main --stat | head -3
+
+    Merge pull request #764 from PabloArauzCaballero/dependabot/gradle/dependencias-gradle-ad7b23fda1
+    
+    chore(deps): bump the dependencias-gradle group with 13 updates
+
+ gradle/libs.versions.toml                |  18 +++++++++---------
+ gradle/wrapper/gradle-wrapper.jar        | Bin 48749 -> 49154 bytes
+
+## main por sí sola (sin ningún PR) ya falla los mismos 3 checks
+$ gh api .../commits/38e5fe97/check-runs --jq conclusion,name (filtrado a failure)
+failure	Dependencias vulnerables (OSV-Scanner) / osv-scan	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/49021225164/job/150783070907
+failure	Dependencias, secretos e imagen	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/49021225164/job/150783070799
+failure	Formato, reglas propias y compilacion	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/49021225164/job/150783070644
+--- job 150783070644
+Complete job name: Formato, reglas propias y compilacion
+e: file:///home/runner/work/PasanakuBackend/PasanakuBackend/buildSrc/src/main/kotlin/aportaya.openapi.gradle.kts:42:15 None of the following candidates is applicable:
+  Argument type mismatch: actual type is 'Provider<uninferred S (of fun <S : Any> map)>', but 'Provider<out Directory>' was expected.
+           Argument type mismatch: actual type is 'Provider<uninferred S (of fun <S : Any> map)>', but 'Provider<out Directory>' was expected.
+BUILD FAILED in 1m 9s
+##[error]Process completed with exit code 1.
+--- job 150783070799
+Complete job name: Dependencias, secretos e imagen
+e: file:///home/runner/work/PasanakuBackend/PasanakuBackend/buildSrc/src/main/kotlin/aportaya.openapi.gradle.kts:42:15 None of the following candidates is applicable:
+  Argument type mismatch: actual type is 'Provider<uninferred S (of fun <S : Any> map)>', but 'Provider<out Directory>' was expected.
+           Argument type mismatch: actual type is 'Provider<uninferred S (of fun <S : Any> map)>', but 'Provider<out Directory>' was expected.
+BUILD FAILED in 21s
+##[error]No files were found with the provided path: servicios/*/build/reports/sbom/*-bom.json
+--- job 150783070907
+Complete job name: Dependencias vulnerables (OSV-Scanner) / osv-scan
+Total 105 packages affected by 356 known vulnerabilities (33 Critical, 163 High, 137 Medium, 23 Low, 0 Unknown) from 2 ecosystems.
+
+## Versión del plugin
+origin/main gradle/libs.versions.toml: openapi-generator  = "7.28.0"
+openapi-generator = { id = "org.openapi.generator", version.ref = "openapi-generator" }
+origin/dev gradle/libs.versions.toml: openapi-generator  = "7.14.0"
+openapi-generator = { id = "org.openapi.generator", version.ref = "openapi-generator" }
+buildSrc/src/main/kotlin/aportaya.openapi.gradle.kts:42 (igual en main y dev):
+    outputDir.set(servidor.map { it.asFile.absolutePath })
+
+## Cada PR: checks no verdes + firma del error
+### #957 head=8077b4177c0d44eb184f332d3788d8e0a59a35c6 archivos: .github/workflows/ci.yml 
+failure	Dependencias vulnerables (OSV-Scanner) / osv-scan	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/49224466394/job/151433434085
+failure	Dependencias, secretos e imagen	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/49224466394/job/151433434061
+failure	Formato, reglas propias y compilacion	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/49224466394/job/151433433638
+### #963 head=3709bf7770635c48495551d99359efb649e1b263 archivos: apps/movil/pubspec.lock apps/movil/pubspec.yaml 
+failure	Dependencias, secretos e imagen	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/50740586757/job/156574606728
+failure	Dependencias vulnerables (OSV-Scanner) / osv-scan	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/50740586757/job/156574606718
+failure	Formato, reglas propias y compilacion	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/50740586757/job/156574606388
+### #964 head=291d4ae405acf962225054297a1bd405296e0d9e archivos: apps/backoffice/package.json apps/web/package.json package.json packages/dominio-cliente/package.json packages/simulado/package.json packages/tokens/package.json packages/tutoriales/package.json packages/ui/package.json yarn.lock 
+failure	Dependencias vulnerables (OSV-Scanner) / osv-scan	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/50741589049/job/156577823192
+failure	Formato, reglas propias y compilacion	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/50741589049/job/156577823110
+failure	Dependencias, secretos e imagen	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/50741589049/job/156577822785
+### #965 head=22a53fee22d899f2507bb139599c1a9525889af2 archivos: buildSrc/build.gradle.kts gradle/libs.versions.toml gradle/wrapper/gradle-wrapper.properties 
+failure	Dependencias vulnerables (OSV-Scanner) / osv-scan	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/50983667242/job/157397484704
+failure	Dependencias, secretos e imagen	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/50983667242/job/157397484670
+failure	Formato, reglas propias y compilacion	https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/50983667242/job/157397484590
+
+--- job 151433433638: Formato, reglas propias y compilacion
+e: file:///home/runner/work/PasanakuBackend/PasanakuBackend/buildSrc/src/main/kotlin/aportaya.openapi.gradle.kts:42:15 None of the following candidates is applicable:
+##[error]Process completed with exit code 1.
+--- job 156574606388: Formato, reglas propias y compilacion
+e: file:///home/runner/work/PasanakuBackend/PasanakuBackend/buildSrc/src/main/kotlin/aportaya.openapi.gradle.kts:42:15 None of the following candidates is applicable:
+##[error]Process completed with exit code 1.
+--- job 156577823110: Formato, reglas propias y compilacion
+e: file:///home/runner/work/PasanakuBackend/PasanakuBackend/buildSrc/src/main/kotlin/aportaya.openapi.gradle.kts:42:15 None of the following candidates is applicable:
+##[error]Process completed with exit code 1.
+--- job 157397484590: Formato, reglas propias y compilacion
+e: file:///home/runner/work/PasanakuBackend/PasanakuBackend/buildSrc/src/main/kotlin/aportaya.openapi.gradle.kts:42:15 None of the following candidates is applicable:
+##[error]Process completed with exit code 1.
+--- job 151433434061: Dependencias, secretos e imagen
+e: file:///home/runner/work/PasanakuBackend/PasanakuBackend/buildSrc/src/main/kotlin/aportaya.openapi.gradle.kts:42:15 None of the following candidates is applicable:
+##[error]No files were found with the provided path: servicios/*/build/reports/sbom/*-bom.json
+--- job 156574606728: Dependencias, secretos e imagen
+e: file:///home/runner/work/PasanakuBackend/PasanakuBackend/buildSrc/src/main/kotlin/aportaya.openapi.gradle.kts:42:15 None of the following candidates is applicable:
+##[error]No files were found with the provided path: servicios/*/build/reports/sbom/*-bom.json
+--- job 156577822785: Dependencias, secretos e imagen
+e: file:///home/runner/work/PasanakuBackend/PasanakuBackend/buildSrc/src/main/kotlin/aportaya.openapi.gradle.kts:42:15 None of the following candidates is applicable:
+##[error]No files were found with the provided path: servicios/*/build/reports/sbom/*-bom.json
+--- job 157397484670: Dependencias, secretos e imagen
+e: file:///home/runner/work/PasanakuBackend/PasanakuBackend/buildSrc/src/main/kotlin/aportaya.openapi.gradle.kts:42:15 None of the following candidates is applicable:
+##[error]No files were found with the provided path: servicios/*/build/reports/sbom/*-bom.json
+--- job 151433434085: Dependencias vulnerables (OSV-Scanner) / osv-scan
+Total 105 packages affected by 356 known vulnerabilities (33 Critical, 163 High, 137 Medium, 23 Low, 0 Unknown) from 2 ecosystems.
+--- job 156574606718: Dependencias vulnerables (OSV-Scanner) / osv-scan
+Total 107 packages affected by 358 known vulnerabilities (34 Critical, 163 High, 138 Medium, 23 Low, 0 Unknown) from 2 ecosystems.
+--- job 156577823192: Dependencias vulnerables (OSV-Scanner) / osv-scan
+Total 104 packages affected by 350 known vulnerabilities (33 Critical, 163 High, 132 Medium, 22 Low, 0 Unknown) from 2 ecosystems.
+--- job 157397484704: Dependencias vulnerables (OSV-Scanner) / osv-scan
+Total 123 packages affected by 376 known vulnerabilities (48 Critical, 165 High, 138 Medium, 25 Low, 0 Unknown) from 2 ecosystems.

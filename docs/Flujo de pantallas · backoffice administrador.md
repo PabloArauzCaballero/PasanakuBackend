@@ -22,7 +22,7 @@ alcance: apps/backoffice (Angular) · el recorrido de [[Flujo funcional · usuar
 > dominio, `httpResource`). Espejo, del lado de operación, de
 > [[Flujo de pantallas · app del participante]]. Cada pantalla dice su ruta, qué organismos de
 > `packages/ui` compone, sus estados, el **permiso** que la habilita, el AF/CU que sirve, el
-> endpoint del gateway y **qué carril** la construye (`planes/16 · Carriles de frontend`).
+> endpoint del gateway y **qué carril** la construye (`docs/planes/16 · Carriles de frontend`).
 >
 > **Stack.** Front = **monorepo yarn workspaces orquestado con Turborepo**. El backoffice es
 > **Angular** (*standalone*, *zoneless*, señales) con **un enchufe de rutas por dominio** (una
@@ -31,7 +31,7 @@ alcance: apps/backoffice (Angular) · el recorrido de [[Flujo funcional · usuar
 > [[ADR-044 Frontend en Angular y Flutter]]. Va **detrás de login y `noindex`**. Habla con
 > los microservicios **Spring Boot** por el gateway, vía el cliente generado
 > `clientes/angular`. **El mapa pantalla por pantalla, con su ruta Angular y el delta de la
-> maqueta que la fija, está en `planes/22 Mapa de la maqueta · pantalla, carril y mundo.md` §3.**
+> maqueta que la fija, está en `docs/planes/22 Mapa de la maqueta · pantalla, carril y mundo.md` §3.**
 
 ## 0 · Reglas que valen para toda pantalla del backoffice
 
@@ -205,7 +205,7 @@ flowchart TD
 - **`proveedores/ProveedorSesion`**: token en almacenamiento seguro del navegador, bearer en
   cada llamada, `401 → refresh → reintento`, y expone los permisos para el guard de rutas.
 - **`organismos/TablaDeDatos`**: lo construye este carril y lo consumen todas las rutas
-  (`planes/16 §4`). Es la pieza más reusada del backoffice.
+  (`docs/planes/16 §4`). Es la pieza más reusada del backoffice.
 - **Tablero** (AF-02 · [[CU-98 Publicar el tablero de indicadores]]): organismo `PanelKPIs`
   (molécula `TarjetaKPI`) filtrado por la familia de indicadores del rol. `GET /indicadores`.
 - **`operacion/estado`** — Estado de la plataforma y sus artefactos (AF-02b): organismo
@@ -401,7 +401,7 @@ una factura lo ejecuta **Tesorería**, no quien la registró.
 ## 7 · Organismos que el backoffice suma al sistema de diseño
 
 Los construye **F1-W** (`packages/ui`, biblioteca Angular) o el shell **B** (F6, `TablaDeDatos`), y los carriles
-B1–B4 solo los componen. Entra al alcance de `planes/11 · Fases F0 y F1`:
+B1–B4 solo los componen. Entra al alcance de `docs/planes/11 · Fases F0 y F1`:
 
 | Organismo | Área | Carril |
 | --- | --- | --- |
@@ -483,7 +483,7 @@ acá para que no queden implícitas:
    la sostiene la aplicación; cerrarla en el motor exige la columna.
 6. **Permisos que los CU exigen y el catálogo no tiene.** 24 códigos
    (`COBRANZA_GESTIONAR`, `ORGANIZADORES_SANCIONAR`, `TESORERIA_OPERAR`…) aparecen en la
-   columna «Exige» de un caso de uso y no existen en `seeders/minimos/`. **No se
+   columna «Exige» de un caso de uso y no existen en `infra/seeders/minimos/`. **No se
    inventan**: cada uno necesita `recurso`, `accion`, `requiere_mfa` y de qué rol cuelga,
    y eso lo decide seguridad de la información ([[Seguridad]] §7 S-8).
    `scripts/verificar_seguridad.py` los lista en cada corrida para que el hueco no se
@@ -499,8 +499,8 @@ usa tablas y CU existentes.
 
 ## Ver también
 
-[[Flujo funcional · usuario administrador]] · `planes/16 · Carriles de frontend` ·
-`planes/11 · Fases F0 y F1` · [[Flujo de pantallas · app del participante]] ·
+[[Flujo funcional · usuario administrador]] · `docs/planes/16 · Carriles de frontend` ·
+`docs/planes/11 · Fases F0 y F1` · [[Flujo de pantallas · app del participante]] ·
 [[ADR-038 Acceso administrativo · segundo factor y recuperación asistida]] · [[Seguridad]] ·
 [[ADR-004 Frontend]] · [[ADR-031 Lecturas, réplica y rol auditor]] · `disenar-frontend` ·
 `web-backoffice` · `roles-y-accesos`

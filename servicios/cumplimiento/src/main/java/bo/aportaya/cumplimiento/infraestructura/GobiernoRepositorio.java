@@ -54,6 +54,25 @@ public class GobiernoRepositorio {
         return roles;
     }
 
+    /** El acta ya levantada con ese numero en ese comite: lo que hace seguro el reintento de una sesion. */
+    public Optional<ActaLevantada> actaPorNumero(DSLContext dsl, UUID comiteId, String numero) {
+        return dsl.select(
+                        DSL.field("id", UUID.class),
+                        DSL.field("hash_documento", String.class),
+                        DSL.field("cumple_quorum", Boolean.class),
+                        DSL.field("decisiones", JSONB.class))
+                .from(DSL.table(DSL.name("cumplimiento", "acta_comite")))
+                .where(DSL.field("comite_gobierno_id", UUID.class).eq(comiteId))
+                .and(DSL.field("numero", String.class).eq(numero))
+                .fetchOptional(f -> new ActaLevantada(
+                        f.get("id", UUID.class),
+                        f.get("hash_documento", String.class),
+                        f.get("cumple_quorum", Boolean.class),
+                        f.get("decisiones", JSONB.class).data()));
+    }
+
+    public record ActaLevantada(UUID id, String hashDocumento, boolean cumpleQuorum, String decisionesJson) {}
+
     public UUID levantarActa(
             DSLContext dsl,
             UUID comiteId,

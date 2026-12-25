@@ -1,0 +1,10 @@
+$ dart analyze --fatal-infos
+No issues found!
+rc=0
+$ dart format --output=none --set-exit-if-changed lib test
+Formatted 711 files (0 changed) in 1.50 seconds.
+rc=0
+$ python3 ../../scripts/verificar_frontend.py movil
+
+TODO OK
+rc=0

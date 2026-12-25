@@ -14,6 +14,7 @@ import bo.aportaya.grupos.aplicacion.CU59CalcularPlazo;
 import bo.aportaya.grupos.aplicacion.CU64TraspasarCupo;
 import bo.aportaya.grupos.aplicacion.CU65Retirarse;
 import bo.aportaya.grupos.aplicacion.CU68Postular;
+import bo.aportaya.grupos.aplicacion.CU69Invitar;
 import bo.aportaya.grupos.aplicacion.Consultas;
 import bo.aportaya.grupos.dominio.puertos.HechosDeOtrosServicios;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
@@ -55,6 +56,22 @@ import org.springframework.test.web.servlet.MockMvc;
             "aportaya.grupo.servicio-de-licencia=http://cumplimiento:8080",
             "aportaya.grupo.tope-de-reenvios-de-invitacion=3",
         })
+@MockitoBean(
+        types = {
+            bo.aportaya.grupos.aplicacion.CU69EnlaceDeGrupo.class,
+            bo.aportaya.grupos.aplicacion.CanjearInvitacion.class,
+            CU64TraspasarCupo.class,
+            CU65Retirarse.class,
+            CU68Postular.class,
+            bo.aportaya.grupos.aplicacion.CU68AceptarIngreso.class,
+            InvitacionesWeb.class,
+            AdmisionDelGrupo.class,
+            CU69Invitar.class,
+            Consultas.class,
+            RespuestasAOtrosServicios.class,
+            IntegrantesDelGrupo.class,
+            GruposDeBackoffice.class,
+        })
 class GruposControllerWebTest {
 
     private static final UUID GRUPO = UUID.fromString("c4000000-0000-4000-8000-000000000001");
@@ -65,8 +82,7 @@ class GruposControllerWebTest {
             """
             {"nombre":"Pasanaku del barrio","montoAporte":{"monto":"500.00","moneda":"BOB"},
              "periodicidad":"MENSUAL","cupos":10,"diaCobro":5,
-             "modalidadTurnos":"SORTEO_ALEATORIO","fechaDeInicio":"2026-05-01",
-             "permitePermutaDeTurnos":true}
+             "fechaDeInicio":"2026-05-01"}
             """;
 
     @Autowired
@@ -79,32 +95,57 @@ class GruposControllerWebTest {
     private CU59CalcularPlazo cu59;
 
     @MockitoBean
-    private CU64TraspasarCupo cu64;
-
-    @MockitoBean
-    private CU65Retirarse cu65;
-
-    @MockitoBean
-    private CU68Postular cu68;
-
-    @MockitoBean
-    private InvitacionesWeb invitaciones;
-
-    @MockitoBean
-    private Consultas consultas;
-
-    @MockitoBean
     private HechosDeOtrosServicios afuera;
-
-    @MockitoBean
-    private RespuestasAOtrosServicios respuestas;
-
-    @MockitoBean
-    private SorteoDelGrupo sorteo;
 
     @Nested
     @DisplayName("CU-20 · crear el grupo")
     class Crear {
+
+        @ParameterizedTest(name = "400 · campo del modelo de sorteo: {0}")
+        @ValueSource(
+                strings = {
+                    "\"modalidadTurnos\":\"SORTEO_ALEATORIO\"",
+                    "\"modalidadTurnos\":\"POR_REPUTACION\"",
+                    "\"permitePermutaDeTurnos\":true"
+                })
+        @DisplayName(
+                "EJEC11 H9 · el orden no se elige: un alta con modalidadTurnos o permuta se rechaza (lista blanca)")
+        void elOrdenNoSeElige(String campo) throws Exception {
+            crear(GRUPO_NUEVO.replaceFirst("\\{", "{" + campo + ",")).andExpect(status().isBadRequest());
+            verifyNoInteractions(cu20);
+        }
+
+        @Test
+        void sinKycDelCreadorNoInvocaElAlta() throws Exception {
+            crear(GRUPO_NUEVO).andExpect(status().isUnprocessableEntity());
+            verifyNoInteractions(cu20);
+        }
+
+        @Test
+        void elContrato3NoAceptaOrganizadorId() throws Exception {
+            when(afuera.nivelDeKyc(any())).thenReturn("BASICO");
+            String pedido = GRUPO_NUEVO.replaceFirst("\\{", "{\"organizadorId\":\"" + UUID.randomUUID() + "\",");
+            crear(pedido).andExpect(status().isBadRequest());
+            verifyNoInteractions(cu20);
+        }
+
+        @ParameterizedTest(name = "422 · KYC del creador: {0}")
+        @ValueSource(strings = {"NINGUNO", "DESCONOCIDO", ""})
+        @DisplayName("CU-20 · un creador sin el KYC minimo (o con un nivel que no se entiende) no abre grupo")
+        void creadorSinKycSuficiente(String nivel) throws Exception {
+            when(afuera.nivelDeKyc(any())).thenReturn(nivel);
+            crear(GRUPO_NUEVO)
+                    .andExpect(status().isUnprocessableEntity())
+                    .andExpect(jsonPath("$.codigo").value("AP-CU20-05"));
+            verifyNoInteractions(cu20);
+        }
+
+        @Test
+        @DisplayName("CU-20 · sin respuesta de identidad el nivel es NINGUNO: no se abre grupo")
+        void creadorSinRespuestaDeIdentidad() throws Exception {
+            crear(GRUPO_NUEVO).andExpect(status().isUnprocessableEntity());
+            verifyNoInteractions(cu20);
+        }
 
         private org.springframework.test.web.servlet.ResultActions crear(String cuerpo) throws Exception {
             return mvc.perform(post("/grupos")
@@ -117,6 +158,9 @@ class GruposControllerWebTest {
         @Test
         @DisplayName("CU-20 · 202: el grupo queda PEDIDO, no armado")
         void crearGrupo() throws Exception {
+            when(afuera.nivelDeKyc(any())).thenReturn("BASICO");
+            // La etapa del organizador (2026-10-30): ALTA solo trae un desbloqueo PROPUESTO, que no limita.
+            when(afuera.etapaDe(any())).thenReturn(EtapasDePrueba.con("800.00"));
             when(cu20.ejecutar(any(), any())).thenReturn(new CU20CrearGrupo.SalidaCreacion(GRUPO, "250.00"));
 
             crear(GRUPO_NUEVO)
@@ -139,17 +183,10 @@ class GruposControllerWebTest {
         }
 
         @Test
-        @DisplayName("CU-20 · 400: una modalidad de turnos que el contrato no enumera")
-        void modalidadFueraDelContrato() throws Exception {
-            crear(GRUPO_NUEVO.replace("SORTEO_ALEATORIO", "EL_QUE_PIDA_PRIMERO"))
-                    .andExpect(status().isBadRequest());
-            verifyNoInteractions(cu20);
-        }
-
-        @Test
         @DisplayName("CU-20 · 400: sin fecha de inicio, que el contrato exige")
         void sinFechaDeInicio() throws Exception {
-            crear(GRUPO_NUEVO.replace("\"fechaDeInicio\":\"2026-05-01\",", "")).andExpect(status().isBadRequest());
+            crear(GRUPO_NUEVO.replaceFirst(",\\s*\"fechaDeInicio\":\"2026-05-01\"", ""))
+                    .andExpect(status().isBadRequest());
             verifyNoInteractions(cu20);
         }
 

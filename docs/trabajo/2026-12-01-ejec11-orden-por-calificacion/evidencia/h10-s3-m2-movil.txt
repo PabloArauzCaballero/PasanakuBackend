@@ -1,0 +1,29 @@
+# H10.S3.M2 — R11H9-01b apps/movil sin los usos de las operaciones/campos quitados
+Flutter 3.44.8 (git clone -b 3.44.8 --depth 1), Dart 3.12.2.
+
+## Clientes como la CI
+$ ./gradlew generateOpenApiClients --no-parallel --no-build-cache  -> rc=0
+$ yarn workspace @aportaya/tokens build && yarn workspace @aportaya/diseno-flutter build  -> rc=0
+$ yarn workspace @aportaya/movil build  -> rc=0
+  Built with build_runner/aot in 35s; wrote 90 outputs.
+  Built with build_runner/aot in 35s; wrote 70 outputs.
+
+## Antes del cambio (cliente regenerado, app sin tocar)
+$ dart analyze --fatal-infos  -> rc=3
+33 errores, p. ej.:
+  error - lib/pantallas/pasanaku/dominio/cu20_crear_grupo.dart:34:14 - Undefined class 'EntradaGrupoModalidadTurnosEnum'. Try changing the name to the name of an existing class, or creating a class wi
+  error - lib/pantallas/pasanaku/dominio/cu60_sortear_turnos.dart:11:47 - The name 'CompromisoDeSorteo' isn't a type, so it can't be used as a type argument. Try correcting the name to an existing typ
+  error - lib/pantallas/pasanaku/dominio/cu62_solicitar_permuta.dart:10:46 - The name 'SalidaPermuta' isn't a type, so it can't be used as a type argument. Try correcting the name to an existing type,
+  error - lib/pantallas/pasanaku/dominio/detalle_del_grupo.dart:38:26 - The getter 'grupoConformado' isn't defined for the type 'SalidaFirmaDeReglamento'. Try importing the library that defines 'grupo
+  error - lib/pantallas/pasanaku/pantalla_crear_grupo.dart:159:28 - Undefined name 'EntradaGrupoModalidadTurnosEnum'. Try correcting the name to one that is defined, or defining the name. - undefined_
+  error - lib/pantallas/pasanaku/pantalla_sorteo_orden.dart:16:9 - 'OrdenDeCobro' isn't a function. Try correcting the name to match an existing function, or define a method or function named 'OrdenDe
+  error - lib/pantallas/pasanaku/pantalla_sorteo_vista.dart:24:11 - The getter 'puedeSortear' isn't defined for the type 'DetalleDelGrupo'. Try importing the library that defines 'puedeSortear', corre
+  error - test/pasanaku/acceso_al_traspaso_test.dart:22:7 - The named parameter 'puedeSortear' isn't defined. Try correcting the name to an existing named parameter's name, or defining a named paramet
+
+## Despues
+$ dart format --output=none --set-exit-if-changed lib test + verificar_frontend.py movil (yarn workspace @aportaya/movil lint) -> rc=0, TODO OK
+$ dart analyze --fatal-infos (yarn workspace @aportaya/movil typecheck) -> No issues found!
+$ flutter test test/unidad test/widget test/contrato test/identidad test/pasanaku test/billetera test/navegacion --timeout 60s (test:front de la app)
+1.a corrida: rc=1, +956 -3: acceso_a_rutas_test (hasLength(42) con una ruta menos), crear_grupo_etapa_test (a 360x760 el selector ya no se desmonta: el formulario es mas corto), detalle_del_grupo_test nuevo (el router del test no tenia la ruta de verificacion). Los 3 TEST_BUG por el cambio; corregidos sin quitar asercion.
+2.a corrida: rc=0 · 02:21 +959: All tests passed!
+$ yarn workspace @aportaya/movil test:a11y -> rc=0 · 00:02 +6: All tests passed!

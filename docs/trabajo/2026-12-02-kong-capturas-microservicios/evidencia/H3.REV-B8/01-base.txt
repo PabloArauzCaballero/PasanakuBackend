@@ -1,0 +1,16 @@
+# REV-B8 §1 base — 2026-12-04T01:28:00Z — HEAD 3d86207d5
+$ python3 scripts/generar_gateway.py ; git status --short despliegue scripts
+gen exit=0
+(status vacio = sin deriva)
+$ python3 scripts/generar_gateway.py --verificar
+verificar exit=0
+$ python3 -I scripts/test_generar_gateway.py   (venv con PyYAML 6.0.x)
+Ran 24 tests in 14.761s
+
+OK
+$ kong config parse kong.yml
+parse successful
+$ kong config parse kong.test.yml
+parse successful
+$ kong config parse kong.desplegado.yml
+parse successful

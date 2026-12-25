@@ -1,0 +1,12 @@
+# H1.S1.M1 — nucleo-financiero: GET /contabilidad/grupos/{grupoId}/hechos (SERVICIO_TRANSPARENCIA)
+$ ./gradlew :servicios:nucleo-financiero:webTest --tests '*HechosDelGrupoPactoWebTest' --tests '*LibroContableWebTest'
+HechosDelGrupoPactoWebTest tests=4 failures=0 errors=0
+LibroContableWebTest       tests=4 failures=0 errors=0
+$ ./gradlew :servicios:nucleo-financiero:integrationTest --tests '*HechosDelGrupoRepositorioTest'   (PostgreSQL 16 real, sql/aplicar.sql)
+HechosDelGrupoRepositorioTest tests=4 failures=0 errors=0
+Hallazgos de la corrida (TEST_BUG de mi fixtura, corregidos sin debilitar aserciones): la base exige FK al grupo, asiento append-only
+(R-AUD-14), REVERSADO enlazado (ck_asiento_reversado_enlazado) y un asiento no mezcla monedas (R-AUD-12): el caso "dos monedas"
+pasó a ser dos asientos, dos hechos.
+Generadores: generar_postman.py, generar_catalogo_operaciones.py, generateOpenApiClients --no-parallel, yarn workspace @aportaya/simulado build
+ -> diffs commiteados (postman, catalogo, operaciones.json, cliente dart barril, ejemplo consultarHechosDelGrupo.json).
+Semillas: generar_semillas.py -> sql/60_semillas/10-roles-y-permisos.sql (+1 rol SERVICIO_TRANSPARENCIA).

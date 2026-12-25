@@ -17,9 +17,9 @@ Modulo 08 de la boveda — Garantía, Incumplimiento, Cobranza y Sanciones.
 
 | CU | Nombre | Estado |
 | --- | --- | --- |
-| CU-23 | Cubrir un incumplimiento con el fondo | Implementado |
+| CU-23 | Cubrir un incumplimiento con el fondo | Pendiente: la cobertura manual (F1.L2.M02) y el respaldo empresarial (F2.L2.M02) se retiraron; la cobertura con el fondo del grupo llega con F3.L2.M05 |
 | CU-25 | Declarar el incumplimiento con descargo y evidencia | Implementado |
-| CU-26 | Ejecutar el aval y subrogar la deuda | Implementado |
+| CU-26 | Ejecutar el aval y subrogar la deuda | Retirado (F2.L2.M04) |
 | CU-27 | Restringir al deudor e incluirlo en la lista interna | Implementado |
 | CU-29 | Devolver los aportes del fondo de garantia | Implementado |
 | CU-66 | Reemplazar a un participante moroso | Implementado |
@@ -48,6 +48,24 @@ por que se cubrio lo que se cubrio.
 **La restriccion no le cierra la puerta a pagar.** Bloquear al deudor de todo, incluido
 el camino para regularizarse, garantiza que no se regularice.
 
+## Respaldo empresarial del pozo: RETIRADO (F2.L2.M02)
+
+La empresa no reserva ni cubre nada (ADR-055 E7, ADR-056): el faltante del pozo lo cubre el fondo del grupo
+(F3.L2.M05). Las seis rutas `/garantia/respaldo/*` quedan `deprecated` en `garantia.yaml` 1.3.0 y responden
+410 `AP-CU23-15` sin efecto (`RespaldoRetiradoWebTest`); se borran del contrato con la contraccion. Los casos de
+uso del respaldo, la contingencia de caja, `AsientoPropuesto` (cuentas `CAJA_EMPRESA` / `FONDO_DE_GARANTIA`) y
+sus repositorios ya no existen, y `garantia` no publica ningun topico `respaldo_*`. Las tablas del respaldo y sus
+restricciones (R-GAR-08 a R-GAR-13) siguen en el esquema hasta F2.L2.M03.
+
+`RecaudoPorHttp` (puerto `RecaudoDelPeriodo`) queda sin uso hasta F3.L2.M05, que vuelve a leer de `aportes`
+la mora y el monto de la cuota impaga.
+
+## Eventos que consume
+
+| Tema | De quien | Efecto |
+| --- | --- | --- |
+| `aportaya.nucleo_financiero.aporte_aplicado` | `nucleo-financiero` | Solo con `destino = FONDO_GARANTIA` (hoy, el recargo por mora cobrado): suma al `saldo_disponible` del fondo del grupo y deja un `movimiento_fondo` `RECARGO_MORA` (`IngresoAlFondo`). Idempotente por `evento_consumido`. No suma a `total_aportado`: el recargo no se devuelve al cerrar el fondo. Grupo sin fondo propio: se rechaza sin marcar y el reproceso lo aplica. Se apaga con `aportaya.garantia.consumo-de-aportes-aplicados.habilitado=false` |
+
 ## Lo que este servicio NO puede hacer
 
 - Leer el esquema de otro servicio. No tiene `GRANT`, y jOOQ no le genero las
@@ -65,3 +83,8 @@ docker compose --profile base up -d --wait
 ```
 
 Skills: `arrancar-carril` primero, despues las diecinueve de todo carril de backend.
+
+## Tercera vuelta (carril B3)
+
+- `RecaudoPorHttp` lleva circuit breaker (`ClienteConCircuito`, parametros sinteticos en `aportaya.resiliencia.circuito.*`); con
+  `aportes` caido o con el circuito abierto el recaudo es vacio y la cobertura se rechaza (`AP-CU23-12`).

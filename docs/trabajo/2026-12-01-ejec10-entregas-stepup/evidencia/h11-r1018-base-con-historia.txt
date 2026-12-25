@@ -1,0 +1,34 @@
+# B) R10-18 sobre una base CON HISTORIA (2026-12-02). Datos SINTETICOS (semillas de demostracion).
+# Guion: esquema VIEJO (a507d7f5) + semillas -> la orden de la demo queda EN VUELO hacia una cuenta que R10-14 ya bajo
+#        a PENDIENTE (la reproduccion de REV-10, 3ec39908) -> aplicar.sql NUEVO x2
+# Nota: las semillas de dev de a507d7f5 ya NO corrian (R10-01 sin la replica turno_del_grupo); se usan las de este arreglo.
+## 1) esquema VIEJO (a507d7f5) aplicado: rc=0
+   semillas base: rc=0
+   semillas de dev: rc=0
+## 2) historia: rc=0
+## ANTES (orden | cuenta):
+ENVIADA_A_PROVEEDOR | cuenta PENDIENTE
+## el esquema VIEJO la acreditaria (prueba dentro de una transaccion que se deshace):
+acreditada con la cuenta en PENDIENTE: 1
+## 3) aplicar.sql NUEVO sobre esa base (expandir + correccion R10-14/R10-18): rc=0
+   NOTICE R10-18: ordenes de desembolso en vuelo retenidas: 1
+## DESPUES (orden | cuenta):
+RETENIDA | cuenta PENDIENTE
+## rastro e incidencia:
+CAMBIO_ESTADO origen=MIGRACION antes={"estado": "ENVIADA_A_PROVEEDOR"} despues={"estado": "RETENIDA"} motivo=R10-18: orden en vuelo hacia una cuenta destino que ya no esta verificada; queda RETENIDA
+incidencia CUENTA_DESTINO_NO_VERIFICADA ALTA origen=SISTEMA ABIERTA reportada_por=NULL sla_h=24
+## esquema evolucionado (expandir sobre la base existente):
+ck_orden_desembolso_estado incluye RETENIDA=true
+ck_incidencia_entrega_tipo incluye CUENTA_DESTINO_NO_VERIFICADA=true
+ck_orden_desembolso_anulada existe=true
+indices de orden viva: uq_orden_desembolso_viva_por_entrega WHERE ((estado)::text <> ALL ((ARRAY['RECHAZADA'::character varying, 'FALLIDA'::character varying, 'REVERSADA'::character varying, 'CANCELADA'::character varying])::text[]))
+tg_orden_desembolso_cuenta_verificada INSERT OR UPDATE OF estado=true
+## ahora la base NO acredita esa orden (trigger R-DES-02 tambien en UPDATE):
+ERROR:  R-DES-02: la cuenta destino df5065fc-c2a6-411f-ab67-b41011214f2c no esta apta para la entrega b74d25f8-1ac3-494d-b0b3-00806886464f (NO_VERIFICADA)
+## 4) SEGUNDA corrida de aplicar.sql: rc=0
+   NOTICE R10-18: ordenes de desembolso en vuelo retenidas: 0
+1 fila(s) de rastro R10-18 · 1 incidencia(s): la segunda corrida no toco nada
+## 5) consultas de verificacion: ordenes vivas hacia cuentas no aptas (debe ser 0) · huerfanas · duplicadas
+vivas hacia cuenta no apta: 0
+ordenes sin entrega: 0
+entregas con mas de una orden viva: 0

@@ -65,8 +65,6 @@ class CU31Test extends BaseDeTarifas {
                                 "ENTREGA_FONDO",
                                 UUID.randomUUID(),
                                 bob(base),
-                                Optional.empty(),
-                                Optional.empty(),
                                 Optional.empty()),
                         c.ctx()))
                 .cotizacionId();
@@ -81,9 +79,7 @@ class CU31Test extends BaseDeTarifas {
                         "ENTREGA_FONDO",
                         UUID.randomUUID(),
                         c.usuario(),
-                        Optional.empty(),
-                        bob("0.00"),
-                        false),
+                        Optional.empty()),
                 c.ctx()));
     }
 
@@ -102,6 +98,38 @@ class CU31Test extends BaseDeTarifas {
                         "SELECT count(*)::int FROM tarifas.devengo_comision WHERE id = ? AND estado IN ('DEVENGADO','COBRADO')",
                         salida.devengoId()))
                 .isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName(
+            "reintento: el devengo emite (H1.S2.M1) el asiento propuesto: D por cobrar = H ingreso + H impuesto, con moneda, y el mismo devengo reintentado no emite otro")
+    void devengoEmiteSuAsiento() {
+        Caso c = caso(true);
+        UUID cotizacion = cotizar(c, "6000.00", "cot-asiento");
+        SalidaDevengo salida = devengar(c, cotizacion, "dev-asiento");
+        SalidaDevengo repetido = devengar(c, cotizacion, "dev-asiento");
+        assertThat(repetido.devengoId()).isEqualTo(salida.devengoId());
+        assertThat(contar(
+                        "SELECT count(*)::int FROM tarifas.evento_dominio WHERE agregado_id = ? AND tipo = 'tarifas.comision_devengada'",
+                        salida.devengoId()))
+                .isEqualTo(1);
+        var f = dsl.fetchOne(
+                """
+                SELECT payload->>'moneda' AS moneda, payload #>> '{asiento,origenTipo}' AS origen,
+                       payload #>> '{asiento,origenId}' AS origen_id,
+                       (SELECT sum((p->>'debe')::numeric) FROM jsonb_array_elements(payload #> '{asiento,partidas}') p) AS debe,
+                       (SELECT sum((p->>'haber')::numeric) FROM jsonb_array_elements(payload #> '{asiento,partidas}') p) AS haber,
+                       jsonb_array_length(payload #> '{asiento,partidas}') AS lineas
+                FROM tarifas.evento_dominio WHERE agregado_id = ? AND tipo = 'tarifas.comision_devengada'
+                """,
+                salida.devengoId());
+        assertThat(f.get("moneda")).isEqualTo("BOB");
+        assertThat(f.get("origen")).isEqualTo("COMISION");
+        assertThat(f.get("origen_id")).isEqualTo(salida.devengoId().toString());
+        assertThat((java.math.BigDecimal) f.get("debe"))
+                .isEqualByComparingTo("18.00")
+                .isEqualByComparingTo((java.math.BigDecimal) f.get("haber"));
+        assertThat(f.get("lineas")).isEqualTo(2);
     }
 
     @Test

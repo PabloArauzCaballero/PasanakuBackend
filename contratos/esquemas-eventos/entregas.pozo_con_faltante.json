@@ -1,0 +1,27 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "entregas.pozo_con_faltante",
+  "description": "Carga de aportaya.entregas.pozo_con_faltante. Extraido de: servicios/entregas/src/main/java/bo/aportaya/entregas/aplicacion/RegistroDelFondeo.java",
+  "type": "object",
+  "properties": {
+    "incidenciaId": {
+      "type": "string"
+    },
+    "moneda": {
+      "type": "string"
+    },
+    "pendiente": {
+      "type": "string"
+    },
+    "turnoId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "incidenciaId",
+    "moneda",
+    "pendiente",
+    "turnoId"
+  ],
+  "additionalProperties": false
+}

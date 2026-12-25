@@ -1,0 +1,14 @@
+# R0 #630 · hallazgo 3 (J22): la clave de la denuncia de otra persona
+## con el código del lote
+$ ./gradlew :servicios:publicidad:spotlessApply :servicios:publicidad:integrationTest --tests *CU141RechazosTest --no-daemon
+EXIT=0
+## mutante J22 (servicios/publicidad/src/main/java/bo/aportaya/publicidad/aplicacion/CU141CalificarCompra.java) — se espera MUERTO (suite en rojo)
+-        if (!d.resenaId().equals(resenaId) || !d.denunciadaPor().equals(ctx.usuarioId())) {
++        if (!d.resenaId().equals(resenaId)) {
+$ ./gradlew :servicios:publicidad:integrationTest --tests *CU141RechazosTest --no-daemon
+16 tests completed, 1 failed
+BUILD FAILED in 27s
+EXIT=1
+  FALLA: CU141RechazosTest > Dada la denuncia de A con su clave · Cuando B reenvía esa clave sobre la misma reseña · Entonces recibe 422 AP-CU141-06, no ve la denuncia de A y sigue habiendo una sola :: java.lang.AssertionError:  Expecting code to raise a throwable.
+## mutante J22 revertido (git diff del archivo vacío)
+VEREDICTO J22: MUERTO (EXIT=1 de la corrida con el mutante; el script auxiliar leía mal el código de salida y se corrigió)

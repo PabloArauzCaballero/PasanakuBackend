@@ -93,8 +93,12 @@ Siete tipos, todos con un caso real detrás:
   comisión por cobro de turno, 0,3 % de la bolsa"* y el usuario puede verificarlo
   contra el tarifario publicado.
 
+  > **Vigencia ([[ADR-051 Garantía del pozo, comisión y autogestión|ADR-051]], D-04).** Por la regla de pozo completo la
+  > comisión es un **cargo separado**: el principal se acredita íntegro y el cargo es una línea propia, no una
+  > deducción de la bolsa. El camino con deducciones queda como legado.
+
   **Sigue sin haber deducción por comisión del organizador**: administrar no se
-  cobra (RN-18). La bolsa se descuenta para pagar el servicio de la plataforma,
+  cobra (RN-18). El cargo es para pagar el servicio de la plataforma,
   nunca para pagarle a quien administra el grupo.
 
 `referenciaOrigenId` apunta al hecho concreto que justifica cada descuento. Eso es
@@ -215,6 +219,21 @@ primera rebotó por datos bancarios, la segunda fue a la cuenta corregida.
 desembolso es plata perdida de verdad**, no un registro duplicado. Es la
 protección más crítica de la tabla.
 
+**Orden en vuelo con la cuenta en duda (EJEC10, R10-18).** La cuenta destino se
+vuelve a mirar en cada paso hacia la plata (enviar, reintentar, acreditar), no solo
+al crear la orden: si dejó de estar apta (no verificada, sin referencia del
+verificador, en enfriamiento o de otro titular), la orden queda **`RETENIDA`**: no se
+acredita, no se reintenta y abre una incidencia `CUENTA_DESTINO_NO_VERIFICADA` del
+sistema. Sigue contando como viva (no deja emitir otra). Un operador distinto de quien
+la emitió, con segundo factor, la **anula** (`CANCELADA`, con `anulada_por`,
+`anulada_en` y `motivo_anulacion`) y la entrega vuelve a admitir una orden; una
+`RETENIDA` con pago informado por el proveedor no se anula (habilitaría un segundo
+pago). Si la orden llegó al proveedor (intento abierto), solo una cancelación que el
+proveedor **confirma** (`cancelacion_proveedor_ref`) la deja `CANCELADA`; mientras tanto
+queda `ANULACION_PENDIENTE`, viva (R10-23). La corrección R10-14 deja `RETENIDA`, con rastro, las órdenes vivas hacia las
+cuentas que degrada. No hay contra-asiento: el asiento de un desembolso solo viaja al
+acreditarse.
+
 ---
 
 ### `IntentoDesembolso` / `intento_desembolso`
@@ -314,8 +333,8 @@ entrega ni responsables identificables.
 confirmaciones vencidas y reintenta desembolsos fallidos.
 
 **Para qué sirve (negocio).** Es lo que hace que las entregas ocurran solas, sin
-que un organizador tenga que acordarse. En un grupo autogestionado (M7), este
-servicio *es* el organizador en lo que respecta a entregas.
+que un organizador tenga que acordarse. Como todo grupo tiene un organizador humano habilitado
+([[ADR-051 Garantía del pozo, comisión y autogestión|ADR-051]]), este servicio automatiza las entregas, no reemplaza a quien administra.
 
 ---
 
@@ -332,3 +351,121 @@ servicio *es* el organizador en lo que respecta a entregas.
 | `IntentoDesembolso` | El beneficiario no sabe qué debe corregir para que le llegue. |
 | `ConfirmacionRecepcion` | "Entregado" significa "lo mandamos", que no es lo mismo. |
 | `IncidenciaEntrega` | La emergencia máxima de la plataforma queda sin dueño y sin plazo. |
+
+
+---
+
+## Tablas incorporadas después de la redacción original
+
+> Fichas escritas para el catálogo de datos (trabajo `docs/trabajo/2026-10-16-tableros-por-rol`, H7). Cada
+> afirmación sale de la fuente que se cita al pie de la ficha: no agregan reglas, las explican.
+
+### `FondeoEntrega` / `fondeo_entrega`
+
+**Qué es.** De dónde sale cada boliviano del pozo de una entrega: cuánto está confirmado, cuánto cubrió el fondo mutual, cuánto faltó, cuánto cubrió la empresa y cuánto queda pendiente.
+
+**Para qué sirve (negocio).** Que la persona que cobra su turno reciba el pozo completo (ADR-051) y que se sepa, al centavo, quién puso la plata que faltó y quién la sigue debiendo.
+
+**Por qué debe existir.** El pozo completo exige separar la entrega (lo que recibe la persona) del fondeo (de dónde salió). Sin esta tabla, una cobertura empresarial se confundiría con un aporte pagado y la deuda que se conserva desaparecería.
+
+**A nivel de sistema.** Una por entrega y por turno. `fondeada_por` es quien pidió el fondeo (NULL si lo hizo el sistema o en filas anteriores a EJEC10). R-DES-03: `monto_pozo = monto_confirmado + monto_cubierto_mutual + monto_faltante`; `monto_pendiente = monto_faltante - monto_cubierto_empresa`; el estado es `FONDEADO` solo con pendiente cero. `cobertura_respaldo_id` apunta a la cobertura empresarial del módulo 8 cuando la hubo.
+
+`verificacion_ref` (EJEC10, R10-14) es la referencia del resultado del VERIFICADOR de titularidad (proveedor, micro-depósito o revisión de soporte): sin ella la base no acepta `VERIFICADA` (`ck_cuenta_benef_verificada_ref`) ni el desembolso (R-DES-02). Las cuentas que el propio titular marcó VERIFICADA antes de la corrección volvieron a `PENDIENTE` por `sql/15_infra/correccion_r1014_cuentas_autodeclaradas.sql`, con su fila en `comun.bitacora_evento`.
+
+*Fuente: CU-22 (R-DES-03, ADR-051); `docs/Restricciones.md`.*
+
+### `EvidenciaStepUpEntrega` / `evidencia_step_up_entrega`
+
+**Qué es.** La marca de que una evidencia de segundo factor (el `jti` del JWT de step-up que emite `identidad`, propósito `ADMIN`) ya se usó para autorizar una entrega o para emitir su orden de desembolso.
+
+**Para qué sirve (negocio).** Que las dos firmas que liberan el pozo de un turno las confirme cada persona con su segundo factor, una vez por acto: quien robe una sesión no puede autorizar ni pagar, y quien robe una evidencia no puede reusarla para otra entrega.
+
+**Por qué debe existir.** La evidencia vale minutos. Sin guardar su consumo en la base, la misma evidencia serviría una vez por réplica o de nuevo tras un reinicio (mismo criterio que `identidad.evidencia_step_up_consumida`, GU-11).
+
+**A nivel de sistema.** `jti` único (`uq_evidencia_step_up_entrega_jti`): el `INSERT ... ON CONFLICT (jti) DO NOTHING` es la barrera. `acto` dice para qué se gastó y `entrega_id` sobre qué entrega. Append-only (`tg_evidencia_step_up_entrega_append_only`); `svc_entregas` solo inserta y lee. El consumo va en la transacción del acto y con el contexto de sesión ya fijado: si el acto revierte, la evidencia no se gastó.
+
+*Fuente: B-20 (EJEC10, 2026-12-02); `servicios/entregas/.../EvidenciaStepUpRepositorio.java`.*
+
+### `PedidoRefondeo` / `pedido_refondeo`
+
+**Qué es.** Cada pedido de refondeo de una entrega (`POST /entregas/{id}/refondeo`) con la `Idempotency-Key` que lo identifica y quién lo pidió.
+
+**Para qué sirve (negocio).** Que un operador pueda reintentar el pedido (la red falló, apretó dos veces) sin que el pozo se vuelva a medir ni se anuncie dos veces: el reintento recibe el fondeo como está.
+
+**Por qué debe existir.** El refondeo reescribe cifras de dinero y emite `entregas.pozo_refondeado`; una operación de dinero sin clave de idempotencia está prohibida (regla 91.1.4). REV-10 (R10-05) reprodujo dos refondeos del mismo pedido con dos eventos.
+
+**A nivel de sistema.** `clave_idempotencia` única (`uq_pedido_refondeo_clave_idempotencia`): el `INSERT ... ON CONFLICT DO NOTHING` en la transacción del refondeo es la barrera, no un `SELECT` previo. La misma clave sobre otra entrega se rechaza (AP-CU22-21). Append-only; `svc_entregas` solo inserta y lee.
+
+*Fuente: R10-05 (EJEC10, 2026-12-02); `servicios/entregas/.../FondeoRepositorio.java`.*
+
+### `VerificacionCuentaDestino` / `verificacion_cuenta_destino`
+
+**Qué es.** La decisión de un operador de backoffice sobre la titularidad de una cuenta destino (VERIFICADA o RECHAZADA), con su motivo, la evidencia step-up que la confirmó y la `Idempotency-Key` del pedido.
+
+**Para qué sirve (negocio).** Que una cuenta destino solo reciba un desembolso después de que una persona responsable, distinta del titular, revisó que la cuenta es de quien dice ser. Es el verificador de titularidad que faltaba desde R10-02 (una autodeclaración nunca verifica).
+
+**Por qué debe existir.** Decisión de Pablo del 2026-12-02 (P-25): la cuenta del beneficiario la verifica un operador de backoffice con segundo factor y bitácora (ni micro-depósito ni proveedor). Sin esta fila, `verificacion_ref` no tendría a qué apuntar y no se podría reconstruir quién habilitó una cuenta para cobrar.
+
+**A nivel de sistema.** Una decisión de primera mano por cuenta (`uq_verificacion_cuenta_destino_inicial`, parcial: `revisa_a_id IS NULL`; reemplaza a `uq_verificacion_cuenta_destino_cuenta_destino_id`); `jti` y `clave_idempotencia` únicos (la evidencia y el pedido, una sola vez). R-DES-08 (`tg_verificacion_cuenta_destino_operador`): el titular no decide sobre su propia cuenta y solo se decide una cuenta PENDIENTE. **P-25b (decisión de Pablo del 2026-12-02, R10-27):** si el titular re-registra la misma cuenta RECHAZADA, la cuenta pasa a `EN_REVISION` y un segundo operador, distinto del que tomó la decisión revisada, decide de nuevo en **otra** fila con `revisa_a_id` = esa decisión RECHAZADA (única: dos revisiones a la vez, una gana). La decisión anterior queda intacta. La cuenta VERIFICADA lleva `verificacion_ref` = el id de esta fila y `bloqueada_hasta` = la decisión + el enfriamiento (regla 91.3.3), copiado aquí. Append-only; `svc_entregas` solo inserta y lee.
+
+*Fuente: P-25 (EJEC10, 2026-12-02); `servicios/entregas/.../CU18VerificarPorOperador.java`.*
+
+### `TurnoDelGrupo` / `turno_del_grupo`
+
+**Qué es.** La copia que guarda `entregas` de los turnos que publica `grupos`: qué turno cobra el pozo de cada periodo, de qué cupo y quién era el titular cuando `grupos` lo publicó.
+
+**Para qué sirve (negocio).** Que la entrega se arme sola cuando `aportes` avisa que el recaudo del periodo está listo, sin que nadie la pida a mano y sin que `entregas` tenga que preguntarle a `grupos` en el camino del dinero.
+
+**Por qué debe existir.** Un servicio no lee la base de otro (regla 98.1.1). Sin esta copia, la entrega automática tendría que llamar a `grupos` en cada fondeo (una cadena de tres saltos, regla 98.2.5) o adivinar el turno del periodo.
+
+**A nivel de sistema.** Dato replicado del evento `grupos.turnos_asignados` (pacto `contratos/pactos/grupos-entregas-turnos-asignados.json`): un periodo tiene un solo turno (`uq_turno_del_grupo_periodo_id`) y una fila solo se reemplaza con una `version` mayor, así que un evento viejo o repetido no pisa nada. No decide importes: el pozo sale del recaudo que afirma `aportes`. Si el titular cambió por una cesión, manda el título (`RegistroDelFondeo`). `titular_usuario_id` (EJEC10, R10-01) es el usuario de ese titular según `grupos` (pacto v2): con él, y con `cesion_derecho.comprador_usuario_id` si hubo cesión, `entregas` sabe a qué usuario le pertenece el cobro y solo ordena el pago a una cuenta de ESE usuario (R-DES-02). NULL mientras `grupos` no lo publique: la emisión se rechaza (falla cerrado).
+
+*Fuente: F3.L2.M01, anexo L2 del plan de correcciones; `docs/trabajo/2026-11-21-tanda2-l2/evidencia/F3.L2.M01-diseno-entrega-automatica.md`.*
+
+### `OfertaTurno` / `oferta_turno`
+
+**Qué es.** La publicación de un participante que ofrece vender su derecho a cobrar un turno.
+
+**Para qué sirve (negocio).** Que quien necesita la plata antes (o después) pueda ceder su turno a otra persona por un precio, dentro de la plataforma y con reglas, en lugar de arreglos de palabra fuera del grupo.
+
+**Por qué debe existir.** El derecho a cobrar un turno vale dinero. Sin una oferta registrada no hay forma de impedir que el mismo turno se venda dos veces ni de saber qué se ofreció, a qué precio y con qué cargos.
+
+**A nivel de sistema.** R-DES-04: una sola oferta viva por turno (PUBLICADA, RESERVADA o LIQUIDANDO; `uq_oferta_turno_activa`). Los cargos no superan el precio. `monto_derecho` es lo que vale el turno y `monto_precio` lo que se pide. Vence en `vigente_hasta`.
+
+*Fuente: CU-22 (R-DES-04); `docs/Restricciones.md`.*
+
+### `CesionDerecho` / `cesion_derecho`
+
+**Qué es.** La compra de un turno ofrecido: el paso del derecho a cobrar de un participante a otro, con sus estados hasta liquidarse.
+
+**Para qué sirve (negocio).** Que el comprador no pierda su plata si la cesión falla, y que el vendedor no pierda su turno sin haber cobrado: primero se retienen los fondos, después se asigna el título y al final se liquida.
+
+**Por qué debe existir.** La cesión mueve dinero y cambia quién cobra. Sin un registro con estados no hay forma de saber en qué paso quedó una cesión interrumpida ni de compensarla.
+
+**A nivel de sistema.** R-DES-05: una cesión viva por turno, entre partes distintas. Sin `retencion_ref` no hay `FONDOS_RETENIDOS`, `TITULO_ASIGNADO` ni `LIQUIDADA`. `LIQUIDADA` exige `liquidacion_ref` y fecha, y `FALLIDA` exige motivo. `clave_idempotencia` única.
+
+*Fuente: CU-22 (R-DES-05); `docs/Restricciones.md`.*
+
+### `SubastaCupo` / `subasta_cupo`
+
+**Qué es.** El cupo que su titular pone en subasta: precio base, plazo de cierre y el estado de la venta, de `ABIERTA` hasta `VENDIDA`, `DESIERTA`, `CANCELADA` o `FALLIDA`.
+
+**Para qué sirve (negocio).** Que quien ya no puede seguir en el pasanaku venda su lugar sin votación del grupo: cualquiera que cumpla lo que pide el grupo ofrece, gana la oferta más alta al cierre y el turno no se mueve.
+
+**Por qué debe existir.** El cierre cruza tres servicios (entregas adjudica, grupos pasa el cupo, la billetera paga) y lo irreversible va al final. Sin un registro con estados no se sabe en qué paso quedó una subasta interrumpida ni a quién se adjudicó.
+
+**A nivel de sistema.** `monto_aporte` y `monto_base` mayores que cero, con `moneda`. `puja_ganadora_id`, `traspaso_ref` y `liquidacion_ref` se llenan a medida que avanza el cierre; `FALLIDA` lleva `motivo_fallo`. `clave_idempotencia` y `version` para que el cierre programado no adjudique dos veces.
+
+*Fuente: CU-64 (traspaso por subasta, PR #346); `sql/10_tablas/04_entregas_fondo/subasta_cupo.sql`.*
+
+### `PujaSubasta` / `puja_subasta`
+
+**Qué es.** Una oferta por un cupo en subasta: quién ofrece, cuánto y en qué estado está (`VIGENTE`, `SUPERADA`, `LIBERADA`, `GANADORA`, `RECHAZADA`).
+
+**Para qué sirve (negocio).** Que ofrecer sea serio y no cueste plata a quien pierde: el monto queda retenido en la billetera del postor y, si alguien lo supera, se le devuelve al instante.
+
+**Por qué debe existir.** Cada puja mueve saldo retenido (`retencion_ref`). Sin su registro no hay forma de liberar la retención correcta cuando la superan, ni de saber cuál ganó al cierre.
+
+**A nivel de sistema.** `monto` mayor que cero, con `moneda`. La retención la crea y la libera `nucleo-financiero` (CU-13, liberación de mercado). `clave_idempotencia` para que reintentar una oferta no retenga dos veces.
+
+*Fuente: CU-64 y CU-13 (PR #346); `sql/10_tablas/04_entregas_fondo/puja_subasta.sql`.*

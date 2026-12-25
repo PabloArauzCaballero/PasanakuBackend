@@ -1,0 +1,10 @@
+H1.S4.M1/M2/M4 + M3 · avisos consultados al dueño (D-16) contra DOBLES de grupos/entregas/nucleo/aportes — PostgreSQL real (Testcontainers), catalogo REAL sembrado (sql/60_semillas/15), rol svc_notificaciones — relevo g, 2026-12-03
+$ ./gradlew :servicios:notificaciones:spotlessApply :servicios:notificaciones:integrationTest --tests "*CU80AvisosConsultadosTest"   (exit 0)
+$ ./gradlew :servicios:notificaciones:integrationTest --tests "*CU81RecordatoriosDeAportesTest"   (exit 0)
+integrationTest CU81RecordatoriosDeAportesTest tests 3 failures 0 errors 0 skipped 0
+  PASS limite: sin escalera no se le pregunta nada a aportes ni sale nada; con 130 obligaciones se pagina de a 60 y todas se revisan
+  PASS Dado una escalera -3/0/+2 y obligaciones que vencen en 3 dias, hoy, hace 2 dias y mañana · Cuando corre el trabajo dos veces el mismo dia · Entonces salen POR_VENCER, POR_VENCER y VENCIDO una sola vez y nada para mañana
+  PASS rechaza dueños que fallan: aportes caido corta la vuelta sin avisar; grupos caido deja sus obligaciones para la proxima; titular que grupos no da no se avisa
+
+Textos renderizados comprobados literalmente (aserciones de las pruebas): GRUPO_COMPLETO «El grupo Pasanaku sintetico llenó sus 2 cupos. El sorteo de turnos es el 10/12/2026.»; SORTEO_REALIZADO «... Te tocó el turno 1 de 2, el 04/12/2026.»; ENTREGA_ACREDITADA «Acreditamos 950.00 BOB del grupo Pasanaku sintetico, turno 1. Saldo disponible: 1200.50 BOB.»; APORTE_POR_VENCER «El aporte de 500.00 BOB al grupo Pasanaku sintetico vence el 13/12/2026. ...»; APORTE_VENCIDO «... venció el 08/12/2026. ...» (datos SINTETICOS).
+NO CUBIERTO: productores reales (endpoints faltantes), Kafka real para los 3 topicos nuevos, escalera real (no hay programacion_recordatorio sembrada).

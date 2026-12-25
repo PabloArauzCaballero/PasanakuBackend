@@ -25,6 +25,7 @@ public class SandboxRepositorio {
                         DSL.field("servicio_en_prueba", String.class),
                         DSL.field("limite_usuarios", Integer.class),
                         DSL.field("limite_monto_operacion", BigDecimal.class),
+                        DSL.field("moneda", String.class),
                         DSL.field("fecha_inicio", LocalDate.class),
                         DSL.field("fecha_fin", LocalDate.class))
                 .from(DSL.table(DSL.name("cumplimiento", "entorno_prueba_regulado")))
@@ -48,6 +49,10 @@ public class SandboxRepositorio {
                 // asi que aca no hay NULL que defender.
                 fila.get("limite_usuarios", Integer.class),
                 fila.get("limite_monto_operacion", BigDecimal.class),
+                // EJEC-7b (B-10, regla 91.1.2): la moneda del tope. Puede ser NULL: es dato del
+                // catalogo regulatorio y ninguna semilla la inventa (regla 97.5.4); la carga
+                // cumplimiento con su procedencia. Aca se lee tal cual, sin suponer BOB.
+                fila.get("moneda", String.class),
                 usuariosRegistrados));
     }
 

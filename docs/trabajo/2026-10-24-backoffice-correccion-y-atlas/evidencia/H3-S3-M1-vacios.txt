@@ -1,0 +1,11 @@
+2026-12-08 · H3.S3.M1 — el vacío nunca queda mudo
+Cambio: ap-estado-de-pantalla ya no suprime el porqué (antes explicacion=""): nuevo input explicacionVacia; sin pasarlo se deduce del motivo,
+y los tres textos deducidos (packages/ui/src/estado-vacio/estado-vacio.ts) ahora dicen por qué Y qué hacer.
+$ yarn ng test --include=src/estado-de-pantalla/*.spec.ts --include=src/estado-vacio/*.spec.ts   (packages/ui)
+ Test Files  4 passed (4) · Tests 30 passed (30)   [incluye: «vacío nunca mudo» por cada motivo; «explicación propia reemplaza la deducida»]
+$ yarn test:front (packages/ui)   -> Test Files 40 passed (40) · Tests 235 passed (235)
+$ yarn lint (packages/ui)         -> ng lint + verificar_frontend: sin hallazgos
+$ yarn test:front (apps/backoffice) -> Test Files 228 passed · Tests 1679 passed
+   (1ª corrida: 10 fallos de entrada-estricta.spec = ENVIRONMENT: faltaba packages/simulado/generado/erp.json; tras `yarn workspace @aportaya/simulado build`, 10/10 PASS)
+No cubierto: capturas por viewport/tema (regla 95.7): cambio de texto en el vacío, sin captura inspeccionada -> VERIFIED_FUNCTIONAL_ONLY.
+Los 52 `vacio:` de rutas/ heredan la explicación deducida; los que quieran un porqué específico pasan `explicacionVacia`.

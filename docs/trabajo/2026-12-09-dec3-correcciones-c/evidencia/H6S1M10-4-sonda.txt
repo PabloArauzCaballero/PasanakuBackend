@@ -1,0 +1,5 @@
+H6.S1.M10 · 4.ª sesión (2026-12-09, dec3-c) — sonda que replica la secuencia del trace de CI (contexto nuevo por iteración; setViewportSize + evaluate(data-theme) + screenshot fullPage SIN frame intermedio; 3 viewports x 2 temas) con 4 bucles de CPU en paralelo, contra el build de SSR de apps/web.
+$ node H6S1M10-sonda.mjs 60
+capturas=360 fallos=0
+
+Resumen de la sesión: e2e invitacion --repeat-each=60 (1 worker): 60 passed; ídem con 4 bucles de CPU: 60 passed; test:e2e completo: 36 passed; sonda 0/360. El fallo NO se reprodujo: la causa sigue sin demostrarse y no se aplicó ningún arreglo.

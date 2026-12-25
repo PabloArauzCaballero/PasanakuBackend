@@ -1,0 +1,15 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "cumplimiento.requerimiento_respondido",
+  "description": "Carga de aportaya.cumplimiento.requerimiento_respondido. Extraido de: servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/aplicacion/CU45AtenderRequerimiento.java",
+  "type": "object",
+  "properties": {
+    "fueraDePlazo": {},
+    "numeroOficio": {}
+  },
+  "required": [
+    "fueraDePlazo",
+    "numeroOficio"
+  ],
+  "additionalProperties": false
+}

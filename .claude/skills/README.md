@@ -32,7 +32,7 @@ La bóveda (`docs/`) dice **qué** hay que construir. Las skills dicen **cómo**
 | `caso-de-uso` | Al escribir o cambiar un caso de uso |
 | `restriccion` | Cuando una regla deba ser imposible de violar |
 | `norma-nueva` | Cuando aparezca una resolución, circular o umbral nuevo |
-| `semillas-catalogos` | Al cambiar un valor de catálogo en `seeders/` |
+| `semillas-catalogos` | Al cambiar un valor de catálogo en `infra/seeders/` |
 
 ## Construcción
 
@@ -64,6 +64,24 @@ La bóveda (`docs/`) dice **qué** hay que construir. Las skills dicen **cómo**
 | `movil-flutter` | Al trabajar en la app (Flutter) o en `packages/diseno_flutter` |
 | `web-angular` | Al trabajar en el backoffice, el sitio público o `packages/ui` (Angular) |
 | `web-backoffice` | El comportamiento del backoffice: tablas, expedientes, plazos, permisos |
+| `animate` | Al implementar una animación o transición nueva |
+| `animation-vocabulary` | Cuando haya que identificar o nombrar un efecto de movimiento |
+| `apple-design` | Al diseñar o revisar interacciones físicas, gestos y movimiento fluido en web |
+| `break-ui` | Al probar una interfaz con datos extremos y buscar fallos de presentación |
+| `emil-design-eng` | Al pulir una interfaz y revisar sus detalles visuales e interacción |
+| `find-animation-opportunities` | Al buscar cambios de interfaz que podrían beneficiarse de movimiento, sin implementarlos |
+| `fixing-accessibility` | Al revisar o corregir accesibilidad web, teclado, foco, contraste y formularios |
+| `fixing-motion-performance` | Al diagnosticar tirones o problemas de rendimiento en animaciones web |
+| `frontend-design` | Al definir una dirección visual distintiva para una interfaz nueva o renovada |
+| `improve-animations` | Al auditar el movimiento de un proyecto y planificar mejoras sin editar el código fuente |
+| `improve-ui` | Al auditar una interfaz existente y preparar planes de mejora sin modificar el producto |
+| `mobile-native` | Al adaptar una web para que se sienta natural en teléfonos y pantallas táctiles |
+| `pasanaku-app-movil-ux` | Antes de diseñar o revisar UX de la app móvil Flutter, navegación, sesión o hardware |
+| `pasanaku-diseno` | Antes de cambiar colores, espaciado, tipografía, componentes o pantallas de la app Flutter |
+| `pasanaku-movimiento` | Al añadir o diagnosticar animaciones y microinteracciones en la app Flutter |
+| `pasanaku-ui-componentes` | Antes de crear o revisar widgets Flutter reutilizables y su ubicación en el proyecto |
+| `review-animations` | Al revisar un cambio concreto de animación y movimiento |
+| `web-design-guidelines` | Al auditar una interfaz web frente a las pautas actuales de diseño y accesibilidad |
 
 ## Dominio
 
@@ -317,3 +335,49 @@ Estas skills vienen del estándar cross-repo de la empresa (`.claude/rules/` + `
 | `web-app-pentest` | Usar al evaluar la seguridad de la web Angular/Astro antes de un release, tras cambios en autenticación o formularios, o como guía de una revisión manual dirigida. |
 | `windows-dev-environment` | Usar al escribir un script o comando que otro correrá en Windows, al configurar la máquina de un dev nuevo, cuando algo "anda en Linux y falla en Windows", o al escribir un hook que debe correr en Windows. |
 | `work-report-md` | Usar al cerrar cualquier trabajo, al terminar una sesión con algo incompleto, o al retomar trabajo ajeno. |
+
+## Diseño mobile y fintech de terceros (rediseño bancario, 2026-10-21)
+
+Instaladas a pedido de la persona usuaria para el rediseño (`docs/trabajo/2026-10-21-rediseno-bancario`),
+también en `.agents/skills/`. Leídas enteras antes de instalarlas; sin red ni escritura en sus scripts.
+Son **oficio**: si chocan con las reglas, el `CLAUDE.md` o los tokens de AportaYa, ganan esos. Sus
+notas de implementación en React/Tailwind se traducen a Flutter y a `diseno_flutter`.
+
+| Skill | Cuándo usarla | Procedencia |
+|---|---|---|
+| `mobile-app-ui-design` | Al componer o rehacer una pantalla móvil: jerarquía, zona del pulgar, estados vacíos que orientan, momento pico y final. | github.com/ceorkm/mobile-app-ui-design @ 4c67a0e · MIT |
+| `fintech-ux` | Todo lo que muestra o mueve plata: confianza, ansiedad financiera, cómo se escribe un importe, flujos de KYC, pagos y errores. | github.com/ravipalwe/design-skills/skills/fintech-ux @ be7b9b3 · MIT |
+| `roast-my-ui` | Crítica priorizada de una captura antes/después, con contraste calculado. | github.com/ravipalwe/design-skills/skills/roast-my-ui @ be7b9b3 · MIT |
+
+Descartadas: `ihlamury/design-skills` (marcas como Monzo o N26, extraídas automáticamente de sus webs
+de marketing; imponen reglas absurdas, como cuerpo de texto rojo en extra negrita) y
+`awesome-skills/mobile-app-design` (React Native; lo cubren `mobile-native` y `flutter-development`).
+
+## Marketing y redacción de terceros (rediseño bancario, 2026-10-21)
+
+Diez skills de `coreyhaines31/marketingskills` (MIT), instaladas para el rediseño
+(más ocho de criterio UX/UI el 2026-12-01, `docs/trabajo/2026-12-01-skills-marketing-ux`)
+(`docs/trabajo/2026-10-21-rediseno-bancario`, commit `579ddeac`), también en `.agents/skills/`.
+Son **oficio**: si chocan con las reglas, el `CLAUDE.md` o los tokens de AportaYa, ganan esos.
+El commit de instalación no registró el SHA de origen; queda declarado acá en vez de inventarlo.
+
+| Skill | Cuándo usarla | Procedencia |
+|---|---|---|
+| `aso` | When the user wants to audit or optimize an App Store or Google Play listing. | github.com/coreyhaines31/marketingskills · MIT · SHA no registrado al instalar |
+| `copy-editing` | When the user wants to edit, review, or improve existing marketing copy, or refresh outdated content. | github.com/coreyhaines31/marketingskills · MIT · SHA no registrado al instalar |
+| `copywriting` | When the user wants to write, rewrite, or improve marketing copy for any page, including homepage, landing pages, pricing pages, feature pages, about pages, or product pages. | github.com/coreyhaines31/marketingskills · MIT · SHA no registrado al instalar |
+| `cro` | When the user wants to optimize, improve, or increase conversions on any marketing page or form — including homepage, landing pages, pricing pages, feature pages, lead capture forms, or contact forms. | github.com/coreyhaines31/marketingskills · MIT · SHA no registrado al instalar |
+| `marketing-ideas` | When the user needs marketing ideas, inspiration, or strategies for their SaaS or software product. | github.com/coreyhaines31/marketingskills · MIT · SHA no registrado al instalar |
+| `marketing-psychology` | When the user wants to apply psychological principles, mental models, or behavioral science to marketing. | github.com/coreyhaines31/marketingskills · MIT · SHA no registrado al instalar |
+| `onboarding` | When the user wants to optimize post-signup onboarding, user activation, first-run experience, or time-to-value. | github.com/coreyhaines31/marketingskills · MIT · SHA no registrado al instalar |
+| `product-marketing` | When the user wants to create or update their product marketing context document. | github.com/coreyhaines31/marketingskills · MIT · SHA no registrado al instalar |
+| `referrals` | When the user wants to create, optimize, or analyze a referral program, affiliate program, or word-of-mouth strategy. | github.com/coreyhaines31/marketingskills · MIT · SHA no registrado al instalar |
+| `signup` | When the user wants to optimize signup, registration, account creation, or trial activation flows. | github.com/coreyhaines31/marketingskills · MIT · SHA no registrado al instalar |
+| `popups` | When the user wants to create or improve popups, modals, slide-ins, sticky bars, and banners, or asks whether one will help or annoy and when to show it: exit intent, email capture, scroll and time triggers, announcements. | github.com/coreyhaines31/marketingskills · MIT · SHA `68882ca5` (2026-12-01) |
+| `paywalls` | When the user wants to create or improve in-app paywalls and upgrade moments, or asks when or how hard to ask free users to pay (after they've seen value): upgrade screens, upsell modals, feature gates, limit-reached and trial-expired screens, mobile subscription paywalls. | github.com/coreyhaines31/marketingskills · MIT · SHA `68882ca5` (2026-12-01) |
+| `pricing` | When the user wants to set pricing and packaging, or asks what to charge, whether to raise prices, or how to move existing customers: tiers, value metrics, per-seat vs usage, freemium and trials, willingness to pay, pricing pages. | github.com/coreyhaines31/marketingskills · MIT · SHA `68882ca5` (2026-12-01) |
+| `site-architecture` | When the user wants to plan or restructure a website, or asks which pages they need or where something belongs: hierarchy, navigation, URL structure, internal linking, website builders and migrations. | github.com/coreyhaines31/marketingskills · MIT · SHA `68882ca5` (2026-12-01) |
+| `ab-testing` | When the user wants to plan, run, or read A/B tests, or asks a judgement call on one: is the result real, can we stop, which version won, is this worth testing at all: sample size, duration, significance, hypotheses, and experiment backlogs. | github.com/coreyhaines31/marketingskills · MIT · SHA `68882ca5` (2026-12-01) |
+| `customer-research` | When the user wants to run or synthesize customer research, or asks what customer quotes, reviews, or feedback really mean, what is safe to conclude, and what to ask next: interviews, surveys, voice of customer, personas, JTBD, mining Reddit and reviews. | github.com/coreyhaines31/marketingskills · MIT · SHA `68882ca5` (2026-12-01) |
+| `churn-prevention` | When the user wants to reduce churn, or asks why customers cancel, whether to offer a discount or pause: cancellation flows, exit surveys, save offers, dunning and failed-payment recovery. | github.com/coreyhaines31/marketingskills · MIT · SHA `68882ca5` (2026-12-01) |
+| `offers` | When the user wants to design or improve the offer itself, or asks why it isn't selling or how to add urgency honestly: value stacking, bonuses, guarantees, scarcity, payment plans, upsells. | github.com/coreyhaines31/marketingskills · MIT · SHA `68882ca5` (2026-12-01) |

@@ -1,0 +1,34 @@
+# Seed 22 sobre Postgres 16 efimero con el esquema real (sql/aplicar.sql EXIT=0), minimos 2x y sembrar_dev OK
+## tras sembrar_dev.sql (1.a):
+usuario=1 rol_anunciante=1 vinculo_admin_activo=1 total_usuarios=20 total_asignaciones=16 total_representantes=4 
+## 22-socio-e2e-sintetico.sql suelto, 1.a pasada (ya sembrado por sembrar_dev):
+psql:sql/61_dev/22-socio-e2e-sintetico.sql:12: ERROR:  relation "usuario" does not exist
+LINE 1: INSERT INTO usuario (id, codigo_publico, nombres, apellidos,...
+                    ^
+QUERY:  INSERT INTO usuario (id, codigo_publico, nombres, apellidos, telefono_e164, correo, fecha_nacimiento, estado, nivel_kyc, idioma, zona_horaria, fecha_registro) VALUES
+      ('e2e00000-0000-4000-8000-0000000000d1', 'SINT-E2E-SOC', 'Socio', 'Sintetico E2E (portal)', '+59170009104', 'sint-e2e-soc@example.invalid', '1990-01-01', 'ACTIVO', 'BASICO', 'es-BO', 'America/La_Paz', now())
+    ON CONFLICT (codigo_publico) DO NOTHING
+CONTEXT:  PL/pgSQL function inline_code_block line 4 at SQL statement
+EXIT=3
+usuario=1 rol_anunciante=1 vinculo_admin_activo=1 total_usuarios=20 total_asignaciones=16 total_representantes=4 
+## 2.a pasada:
+psql:sql/61_dev/22-socio-e2e-sintetico.sql:12: ERROR:  relation "usuario" does not exist
+LINE 1: INSERT INTO usuario (id, codigo_publico, nombres, apellidos,...
+                    ^
+QUERY:  INSERT INTO usuario (id, codigo_publico, nombres, apellidos, telefono_e164, correo, fecha_nacimiento, estado, nivel_kyc, idioma, zona_horaria, fecha_registro) VALUES
+      ('e2e00000-0000-4000-8000-0000000000d1', 'SINT-E2E-SOC', 'Socio', 'Sintetico E2E (portal)', '+59170009104', 'sint-e2e-soc@example.invalid', '1990-01-01', 'ACTIVO', 'BASICO', 'es-BO', 'America/La_Paz', now())
+    ON CONFLICT (codigo_publico) DO NOTHING
+CONTEXT:  PL/pgSQL function inline_code_block line 4 at SQL statement
+EXIT=3
+usuario=1 rol_anunciante=1 vinculo_admin_activo=1 total_usuarios=20 total_asignaciones=16 total_representantes=4 
+## sembrar_dev.sql 2.a vez:
+0
+usuario=1 rol_anunciante=1 vinculo_admin_activo=1 total_usuarios=20 total_asignaciones=16 total_representantes=4 
+## huerfanos (representante sin usuario o socio):
+0
+## (base efimera descartable: se quito la fila de SINT-E2E-SOC para ver la 1.a insercion real del bloque del guion)
+antes:   usuario=0 asignaciones=15 representantes=3 usuarios=19
+1.a pasada EXIT=0
+despues1: usuario=1 asignaciones=16 representantes=4 usuarios=20
+2.a pasada EXIT=0
+despues2: usuario=1 asignaciones=16 representantes=4 usuarios=20

@@ -1,0 +1,30 @@
+{
+  "productor": "kyc",
+  "consumidor": "identidad",
+  "version": 1,
+  "estado": "VIGENTE en la rama del corte (H4.S3.M4, lote F, 2026-12-04): kyc lo emite por su outbox en la misma transaccion que abre la verificacion (AvisoDeVerificacionIniciada + AperturaDelExpediente, desde CU02IniciarVerificacion y desde registrarDocumentoDelAlta; prueba de productor VerificacionIniciadaPactoContratoTest de kyc). identidad lo consume (RevisionPorVerificacionKyc, ConsumidorDeVerificacionesIniciadasKafka; prueba de consumidor VerificacionIniciadaPactoContratoTest de identidad). iniciadaEn viaja pero el consumidor no la exige (como resueltaEn en el pacto hermano).",
+  "descripcion": "Aviso de que una persona abrio su expediente KYC: kyc guardo su documento y abrio la verificacion. Reemplaza el UPDATE de identidad.usuario que CU02IniciarVerificacion hacia en la misma transaccion (RegistroRepositorio.pasarARevisionSiFaltabaDocumento) y que el corte de kyc deja imposible. identidad, duena de la cuenta, al recibirlo pasa la cuenta de INCOMPLETO_KYC a PENDIENTE_VERIFICACION (con la precondicion en el UPDATE). Sin datos de personas: solo identificadores, el nivel pedido y el instante.",
+  "topico": "aportaya.kyc.verificacion_iniciada",
+  "tipo": "kyc.verificacion_iniciada",
+  "agregado": "verificacion_kyc",
+  "cabeceras": ["event_id", "correlation_id"],
+  "campos": {
+    "verificacionId": "uuid de kyc.verificacion_kyc (clave del mensaje)",
+    "usuarioId": "uuid de identidad.usuario (referencia logica, 98.1.1)",
+    "nivelSolicitado": "BASICO (el unico nivel que abre hoy el expediente)",
+    "iniciadaEn": "ISO-8601 con zona, UTC"
+  },
+  "consumidorExige": ["verificacionId", "usuarioId", "nivelSolicitado"],
+  "ejemplo": {
+    "verificacionId": "f2000000-0000-4000-8000-000000000001",
+    "usuarioId": "f2000000-0000-4000-8000-000000000002",
+    "nivelSolicitado": "BASICO",
+    "iniciadaEn": "2026-12-04T12:00:00Z"
+  },
+  "garantias": [
+    "kyc publica el evento en la misma transaccion que abre la verificacion (outbox): si la verificacion no se confirma, el evento no existe",
+    "una persona abre un solo expediente (candado por titular y AP-CU01-12), pero el mismo evento puede llegar mas de una vez: identidad hace la transicion una sola vez (evento_consumido por event_id)",
+    "la transicion solo pasa de INCOMPLETO_KYC a PENDIENTE_VERIFICACION: un evento tardio no mueve una cuenta que ya avanzo, se bloqueo o se dio de baja",
+    "el evento nunca trae datos de personas (regla 90.2.1)"
+  ]
+}

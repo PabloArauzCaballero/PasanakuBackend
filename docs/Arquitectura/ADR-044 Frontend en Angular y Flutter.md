@@ -33,7 +33,7 @@ Los tres productos siguen siendo los mismos y con los mismos requisitos:
 
 Lo que se construyó con el stack anterior es **el piso, no las pantallas**: los tres
 andamiajes de F0, los tokens y el primer corte de átomos de F1
-(`planes/informes/carril-F0-*.md`, `carril-F1.md`). Son unas 5.000 líneas sin contar
+(`docs/planes/informes/carril-F0-*.md`, `carril-F1.md`). Son unas 5.000 líneas sin contar
 lo generado, y ninguna pantalla de negocio. Cambiar de stack hoy cuesta un tramo;
 cambiarlo con treinta pantallas escritas costaría el proyecto entero de frontend.
 
@@ -89,7 +89,7 @@ Todo lo que ADR-004 fijó como **regla de uso** sigue en pie, palabra por palabr
 ningún importe se formatea a mano en la vista; ninguna regla de negocio vive solo en el
 cliente; toda operación de dinero envía clave de idempotencia; la app asume red
 intermitente; los colores salen de los tokens. Y siguen vigentes los diez invariantes de
-`planes/10 Plan maestro del frontend.md`. **Cambia la herramienta; no cambia lo que se
+`docs/planes/10 Plan maestro del frontend.md`. **Cambia la herramienta; no cambia lo que se
 exige.**
 
 ### Lo que se genera y lo que se escribe una sola vez
@@ -167,13 +167,13 @@ conserva como criterio de aceptación del stack nuevo.
 - **El sitio público carga más JavaScript que con Astro.** Angular con *prerender* e
   hidratación incremental deja las páginas de contenido en HTML completo y difiere la
   hidratación de los verificadores, pero el runtime del marco viaja. Se acota con un
-  presupuesto bloqueante en CI (`planes/19` §6) y con `@defer` en todo lo que no sea el
+  presupuesto bloqueante en CI (`docs/planes/19` §6) y con `@defer` en todo lo que no sea el
   primer pintado.
 - **Dos implementaciones del sistema de diseño.** El riesgo de divergencia se mitiga con
   tokens generados, vectores compartidos y revisión visual conjunta; no desaparece.
 - **Un tramo de transición** en el que los tres andamiajes y el sistema de diseño se
-  rehacen. Está planificado como tramo `TF` en `planes/17` y documentado en
-  `planes/16` §12.
+  rehacen. Está planificado como tramo `TF` en `docs/planes/17` y documentado en
+  `docs/planes/16` §12.
 - Shorebird es un servicio externo con contrato; su caída no rompe la app —sigue
   corriendo la versión instalada—, pero sí la capacidad de parchear en horas. Queda
   registrado en `proveedores-externos` con su conmutación: publicar por tienda.
@@ -198,5 +198,5 @@ conserva como criterio de aceptación del stack nuevo.
 [[ADR-004 Frontend]] · [[ADR-036 Android primero]] ·
 [[ADR-041 Sitio público · el tercer producto]] · [[ADR-042 Política de rastreadores de IA]] ·
 [[ADR-020 Contratos OpenAPI primero]] · [[ADR-033 Puertos y adaptadores]] ·
-[[ADR-019 Dinero con BigDecimal]] · `planes/10 Plan maestro del frontend.md` ·
+[[ADR-019 Dinero con BigDecimal]] · `docs/planes/10 Plan maestro del frontend.md` ·
 `movil-flutter` · `web-angular` · `web-backoffice` · `disenar-frontend`

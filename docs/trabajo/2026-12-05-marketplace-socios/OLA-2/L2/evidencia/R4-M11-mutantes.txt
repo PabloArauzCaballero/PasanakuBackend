@@ -1,0 +1,11 @@
+# R4-M11 mutantes M4/M5/M14 (B5) — CU148MutantesDeLaBilleteraTest, PG 16 real
+## Con el codigo real
+63:BUILD SUCCESSFUL in 29s
+## Con los tres mutantes aplicados (quitar filtro moneda, quitar ne CERRADA, quitar desempate id.desc)
+57:CU148MutantesDeLaBilleteraTest > M5: la cuenta CERRADA del socio no es su billetera: sin cuenta viva se ven ceros, no el saldo viejo FAILED
+62:CU148MutantesDeLaBilleteraTest > M4: una retencion del socio en una cuenta de OTRA moneda no suma en el por liberar de BOB FAILED
+68:CU148MutantesDeLaBilleteraTest > M14: con movimientos del mismo instante el desempate por id da paginas sin repetidos ni huecos FAILED
+74:3 tests completed, 3 failed
+76:> Task :servicios:nucleo-financiero:integrationTest FAILED
+87:BUILD FAILED in 30s
+(mutantes revertidos con git checkout; git diff de main vacio)

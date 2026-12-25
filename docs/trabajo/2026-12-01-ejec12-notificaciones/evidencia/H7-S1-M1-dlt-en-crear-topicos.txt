@@ -1,0 +1,12 @@
+# H7.S1.M1 · R12-01: las DLT salen de la misma fuente que crea los topicos
+$ python3 -I scripts/test_listar_topicos.py
+@KafkaListener: 19 · consumidos: 48 · DLT: 48 · total: 327
+OK
+exit=0
+
+$ docker compose -f despliegue/compose/base.yml --profile base up -d --wait kafka   (KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false", base.yml:188)
+$ bash despliegue/host/crear-topicos.sh aportaya-kafka
+crear-topicos: 327 topicos en aportaya-kafka (kafka:9092), 3 a la vez
+crear-topicos: rc=0, topicos aportaya.* existentes: 328 de 328
+exit=0
+$ kafka-topics --list  -> aportaya.*: 328 · DLT: 48 · consumidos sin su DLT: ninguno

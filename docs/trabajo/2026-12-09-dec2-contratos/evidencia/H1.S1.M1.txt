@@ -1,0 +1,5 @@
+$ ./gradlew :plataforma:comun-dominio:test --tests *ServicioNoDisponibleTest -> BUILD SUCCESSFUL
+$ ./gradlew :plataforma:comun-web:webTest --tests *ManejadorGlobalDeErroresWebTest -> BUILD SUCCESSFUL
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="lo que el cliente mando mal es 4xx, y nunca 500" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-09T03:01:24.827Z" hostname="vm" time="0.253">
+testcase name="503: un servicio que no contesta sale con su codigo y Retry-After, no como 422 ni como 500" classname="bo

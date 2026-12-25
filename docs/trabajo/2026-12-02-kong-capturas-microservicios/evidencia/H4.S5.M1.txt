@@ -1,0 +1,46 @@
+# H4.S5.M1 — erp DESPUES: pregunta el libro a nucleo-financiero (I.M1.1)
+# 2026-12-03 · PostgreSQL 16 real (Testcontainers) + servidor HTTP real que se apaga (DependidoDeEnsayo)
+$ ./gradlew :servicios:erp:test :servicios:erp:webTest :servicios:erp:integrationTest --console=plain
+BUILD SUCCESSFUL in 55s
+exit=0
+test clases= 1 tests= 5 failures= 0 errors= 0 skipped= 0
+webTest clases= 7 tests= 52 failures= 0 errors= 0 skipped= 0
+integrationTest clases= 25 tests= 123 failures= 0 errors= 0 skipped= 0
+Antes (H4.S5.M1-antes.txt): integrationTest 23 clases / 117. Despues: 25 / 123 = 117 + LibroContablePorHttpTest 4 + CU100CaidaDelLibroTest 2.
+
+$ git diff --stat 9c512b98d -- CU100Test CU100RechazosTest CU106Test CU106RechazosTest CU106DescargaTest
+(vacio = sin cambios; solo cambio el cableado en BaseDeErp y CU100PeriodosTest)
+
+ name="bo.aportaya.erp.CU100Test"  tests="8"  skipped="0"  failures="0"  errors="0" 
+  PASS "concurrencia: dos transacciones sobre el mismo agregado, una gana y nunca hay doble efecto"
+  PASS "cuadre: la suma de debitos iguala la de creditos, al centavo"
+  PASS "evento duplicado y fuera de orden: un solo efecto"
+  PASS "compensacion: se fuerza el fallo de cada paso y el sistema queda cuadrado"
+  PASS "Dado un período contable abierto con todos sus asientos cuadrados · Cuando Contabilidad solicita el cierre · Entonces se crea cierre_periodo_contable con total_debe = total_haber y el período pasa a CERRADO"
+  PASS "Dado un período contable ya cerrado · Cuando se intenta registrar un asiento_contable nuevo contra ese período · Entonces el sistema lo rechaza"
+  PASS "Dados dos períodos abiertos consecutivos del mismo ejercicio · Cuando se intenta cerrar el segundo antes que el primero · Entonces el sistema devuelve PERIODO_NO_ES_EL_MAS_ANTIGUO"
+  PASS "reintento: la misma clave de idempotencia dos veces devuelve la misma respuesta y un solo efecto"
+ name="bo.aportaya.erp.CU106Test"  tests="8"  skipped="0"  failures="0"  errors="0" 
+  PASS "concurrencia: dos transacciones sobre el mismo agregado, una gana y nunca hay doble efecto"
+  PASS "cuadre: la suma de debitos iguala la de creditos, al centavo"
+  PASS "evento duplicado y fuera de orden: un solo efecto"
+  PASS "compensacion: se fuerza el fallo de cada paso y el sistema queda cuadrado"
+  PASS "Dado un período contable cerrado sin estado financiero previo · Cuando Contabilidad solicita el BALANCE_GENERAL de ese período · Entonces se crea estado_financiero_generado con su hash_contenido"
+  PASS "Dado un estado financiero ya generado para un período y tipo · Cuando se solicita generarlo de nuevo · Entonces el sistema devuelve YA_GENERADO_PARA_ESE_PERIODO"
+  PASS "Dada una asiento_plantilla activa con dos líneas balanceadas · Cuando se aplica antes del cierre del período · Entonces se crea un asiento_contable cuadrado con esas partidas"
+  PASS "reintento: la misma clave de idempotencia dos veces devuelve la misma respuesta y un solo efecto"
+ name="bo.aportaya.erp.infraestructura.LibroContablePorHttpTest"  tests="4"  skipped="0"  failures="0"  errors="0" 
+  PASS "INVALIDO · 404, 403, 500, JSON roto, otro periodo, importe mal formado, debe y haber en monedas distintas → vacio"
+  PASS "CORRECTO · totales y saldos exactos, con moneda y signo; la identidad es la de SERVICIO_ERP"
+  PASS "CAIDA · con el libro apagado (nadie escucha) → vacio; tras la ventana el circuito abre"
+  PASS "LIMITE · periodo sin asientos: listas vacias; dos monedas se informan como dos, nunca sumadas; sin cuentas no se llama"
+ name="bo.aportaya.erp.CU100CaidaDelLibroTest"  tests="2"  skipped="0"  failures="0"  errors="0" 
+  PASS "Dado un periodo con asientos en BOB y en USD · Cuando se cierra · Entonces AP-CU100-07: no se sella una suma de monedas"
+  PASS "Dado el libro apagado · Cuando Contabilidad cierra enero · Entonces AP-CU100-06, sin constancia y el periodo sigue ABIERTO; vivo, cierra"
+
+$ grep -rn 'nucleo_financiero\.\|DSL.name("nucleo_financiero"' servicios/erp/src/main ; echo grep_exit=$?
+grep_exit=1 (1 = cero coincidencias)
+
+Fallos durante el trabajo (regla 80.4): CU101RechazosTest 'El ejercicio 2701 ya esta abierto' → TEST_BUG mio: CU100CaidaDelLibroTest usaba el rango de anios 2700 que ya usa otra prueba en el mismo contenedor; se movio a 3300. Re-corrida en verde.
+
+NO CUBIERTO: el proceso real de nucleo-financiero no se apago (doble del contrato con socket real); la cuenta SERVICIO_ERP no existe en semillas (pedido P-I-2).

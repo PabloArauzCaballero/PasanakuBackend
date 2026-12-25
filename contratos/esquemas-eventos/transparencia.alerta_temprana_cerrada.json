@@ -1,0 +1,13 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "transparencia.alerta_temprana_cerrada",
+  "description": "Carga de aportaya.transparencia.alerta_temprana_cerrada. Extraido de: servicios/transparencia/src/main/java/bo/aportaya/transparencia/aplicacion/CU97EvaluarRiesgo.java",
+  "type": "object",
+  "properties": {
+    "desenlace": {}
+  },
+  "required": [
+    "desenlace"
+  ],
+  "additionalProperties": false
+}

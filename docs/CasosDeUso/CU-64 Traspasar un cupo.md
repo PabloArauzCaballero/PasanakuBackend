@@ -10,6 +10,16 @@ normas: [UIF (alta del entrante), gobernanza del grupo]
 
 # CU-64 — Traspasar un cupo a otra persona
 
+> [!warning] **Subasta quitada** (EJEC11 H9, decisión de Pablo del 2026-12-02; antes retirada por [[ADR-059 Orden de cobro por calificación|ADR-059]])
+> El traspaso **por subasta** ya no existe: sus tres rutas (`subastabilidad`, `elegibilidad-para-subasta`,
+> `traspasos-por-subasta`) se quitaron del contrato y del servicio, y se borró `CU64TraspasoPorSubasta`. Queda el
+> **traspaso ordinario** de esta página.
+>
+> **P-17.2 (Pablo, 2026-12-02, vinculante): quien recibe el cupo HEREDA el turno del cupo**, sin condición de
+> calificación. Si el grupo ya inició, el traspaso republica ese turno en `grupos.turnos_asignados` (outbox, misma
+> transacción) con el titular nuevo y una versión mayor (`1 + traspasos del cupo`), para que `entregas` le pague al
+> entrante. Antes del inicio no hay turno que publicar.
+
 > **Objetivo.** Que alguien pueda salirse **sin romper el grupo**: el cupo conserva
 > su posición económica en el calendario y entra otra persona en su lugar, con las
 > mismas obligaciones y el mismo turno.
@@ -55,6 +65,7 @@ normas: [UIF (alta del entrante), gobernanza del grupo]
 | # | Situación | Resultado |
 | :-: | --- | --- |
 | 2a | El entrante no cumple el KYC mínimo del grupo | Rechazo: se le indica qué le falta y puede elevarlo ([[CU-02 Elevar nivel de debida diligencia]]) |
+| 2b | `identidad` no contesta al verificar el KYC del entrante (red, circuito abierto, 5xx) | **503** reintentable («No pudimos verificar tu identidad ahora, probá en unos minutos.»): el traspaso falla cerrado y no deja efecto. Distinto de 2a, que es un KYC realmente insuficiente (422) |
 | 1a | El turno del cupo ya fue cobrado | Se puede traspasar igual, pero el entrante hereda **solo las obligaciones**, no un cobro futuro; se le muestra explícitamente antes de aceptar |
 | 4a | El saliente tiene deuda y no la salda | El traspaso no procede; o la paga, o se resuelve por [[CU-66 Reemplazar a un participante moroso]] |
 | 3a | El grupo rechaza el traspaso | El cupo sigue con el saliente y su obligación de aportar continúa |
@@ -90,6 +101,8 @@ export const ErroresCU64 = {
   ENTRANTE_SIN_KYC:       'AP-CU64-03',
   ENTRANTE_SIN_REPUTACION:'AP-CU64-04',
   ACUERDO_REQUERIDO:      'AP-CU64-05',
+  NO_ES_TITULAR:          'AP-CU64-06',
+  IDENTIDAD_NO_DISPONIBLE:'AP-CU64-07',
 } as const
 ```
 
@@ -100,6 +113,8 @@ export const ErroresCU64 = {
 | `ENTRANTE_SIN_KYC` | El entrante no alcanza el `requiere_kyc_minimo` del grupo |
 | `ENTRANTE_SIN_REPUTACION` | El entrante no alcanza la `reputacion_minima` fijada en el reglamento |
 | `ACUERDO_REQUERIDO` | El reglamento exige aprobación del grupo y no hay acuerdo aprobado |
+| `NO_ES_TITULAR` | Quien pide el traspaso no tiene el cupo |
+| `IDENTIDAD_NO_DISPONIBLE` | `identidad` no contestó al verificar el KYC del entrante (D26). Es un **503** con `Retry-After`, no un 422: no se creó nada y se puede reintentar |
 
 ## Descomposición atómica
 
@@ -117,6 +132,12 @@ export const ErroresCU64 = {
 | --- | --- | --- |
 | `traspaso.propuesto` | Invitación al entrante + notificación al grupo | `PARTICIPANTE` |
 | `cupo.traspasado` | Recálculo de la bolsa esperada + evento de reputación de ambos | `GRUPO_ADMINISTRAR` |
+
+> **Venta de un turno en el mercado (carril I).** `entregas.derecho_cedido` (trae `grupoId`, `cupoId`, `turnoId` y los participantes
+> de origen y destino) lo CONSUME `grupos` (`AplicarCesionDeDerecho`): el cupo pasa al comprador con un traspaso `VENTA` (deuda
+> transferida 0, derecho de cobro transferido), una sola vez por evento y por hecho. Fuera de orden (la cesión siguiente de la cadena
+> llega antes) se rechaza sin marcar el evento y se aplica al reprocesar. Decisión de negocio pendiente: qué pasa con las
+> obligaciones futuras ya generadas a nombre del vendedor.
 
 ## Interfaz
 
@@ -149,7 +170,45 @@ Entonces se rechaza con SALIENTE_CON_DEUDA
 Dado un entrante con KYC por debajo del mínimo del grupo
 Cuando acepta la invitación
 Entonces se rechaza con ENTRANTE_SIN_KYC y se le ofrece elevar su nivel
+
+# D26 · la caída de identidad no es un KYC no aprobado
+Dado un entrante cuyo KYC no se puede verificar porque identidad no responde
+Cuando su titular pide el traspaso
+Entonces responde 503 IDENTIDAD_NO_DISPONIBLE reintentable y no se crea el traspaso
+
+# Traspaso por el titular, con la votación del grupo
+Dado un cupo con turno futuro y la votación aprobada de ese cupo
+Cuando su titular traspasa al entrante
+Entonces el cupo cambia de participante y el acuerdo queda EJECUTADO
+
+# P-17.2 · el entrante hereda el turno
+Dado un grupo iniciado y un cupo con turno
+Cuando su titular lo traspasa
+Entonces el entrante hereda el turno con el mismo número y periodo
+Y turnos_asignados lo republica con el usuario del entrante y versión 2
+
+Dado un cupo traspasado dos veces
+Cuando se publica cada traspaso
+Entonces las versiones son 2 y 3 y la última lleva al segundo entrante
+
+Dado un grupo todavía sin iniciar
+Cuando se traspasa un cupo
+Entonces cambia el titular y no se publica ningún turno
+
+# R11H9-02 · dos traspasos simultáneos del mismo cupo: el cupo se bloquea y el UPDATE exige al saliente
+Dado un cupo con dos acuerdos aprobados para X y para Y
+Cuando su titular dispara los dos traspasos a la vez
+Entonces gana uno, el otro recibe AP-CU64-06
+Y queda 1 traspaso, 1 republicación y el perdedor sigue sin cupo
+
+# El acuerdo se votó contra el titular de ese momento: no sirve contra quien recibió el cupo después (CU-66)
+Dado un cupo ya traspasado a X con su acuerdo
+Cuando llega el acuerdo de Y votado antes de ese traspaso
+Entonces AP-CU64-01 y X conserva el cupo
 ```
+
+La votación es sobre el cupo **y** la persona que entra (decisión 2026-10-30): una votación
+aprobada para otra persona, o que no dice quién entra, se rechaza con `ACUERDO_REQUERIDO`.
 
 ## Ver también
 

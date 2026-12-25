@@ -112,6 +112,11 @@ public final class EmisorDeEvidenciaDePrueba implements AutoCloseable {
                 clave);
     }
 
+    /** F1.L4.M17: evidencia de RETIRO ligada a un retiro concreto (claim {@code ligadura} = su huella). */
+    public String ligada(UUID usuarioId, UUID jti, String huella) {
+        return firmar(constructorBase(usuarioId, jti).claim("ligadura", huella), clave);
+    }
+
     /** El mismo {@code jti} para dos evidencias: la segunda tiene que rechazarse. */
     public String conJti(UUID usuarioId, UUID jti) {
         return firmar(constructorBase(usuarioId, jti), clave);
@@ -179,6 +184,32 @@ public final class EmisorDeEvidenciaDePrueba implements AutoCloseable {
                         .claim("proposito", "RETIRO")
                         .claim("desafio_id", UUID.randomUUID().toString())
                         .claim("amr", List.of("totp")),
+                clave);
+    }
+
+    /**
+     * Contrato v2 (R10-03): evidencia de OPERADOR ({@code ADMIN}) atada a un acto, una orden y un monto, con la audiencia
+     * y el jti que se pidan.
+     */
+    public String deOperador(
+            UUID usuarioId, UUID jti, String acto, UUID recurso, String monto, String moneda, String aud) {
+        Instant ahora = Instant.now();
+        return firmar(
+                new JWTClaimsSet.Builder()
+                        .issuer(ISS)
+                        .audience(aud)
+                        .subject(usuarioId.toString())
+                        .jwtID(jti.toString())
+                        .issueTime(Date.from(ahora))
+                        .expirationTime(Date.from(ahora.plus(5, ChronoUnit.MINUTES)))
+                        .claim("proposito", "ADMIN")
+                        .claim("desafio_id", UUID.randomUUID().toString())
+                        .claim("acr", "mfa")
+                        .claim("amr", List.of("totp"))
+                        .claim("acto", acto)
+                        .claim("recurso", recurso.toString())
+                        .claim("monto", monto)
+                        .claim("moneda", moneda),
                 clave);
     }
 

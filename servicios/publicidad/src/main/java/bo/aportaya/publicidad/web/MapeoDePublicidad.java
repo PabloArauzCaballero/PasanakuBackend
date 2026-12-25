@@ -10,6 +10,9 @@ import bo.aportaya.publicidad.web.generado.modelo.EntradaLiquidacion;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaPieza;
 import bo.aportaya.publicidad.web.generado.modelo.EntradaSocio;
 import bo.aportaya.publicidad.web.generado.modelo.SalidaCampana;
+import bo.aportaya.publicidad.web.generado.modelo.SalidaConsumo;
+import bo.aportaya.publicidad.web.generado.modelo.SalidaLiquidacion;
+import bo.aportaya.publicidad.web.generado.modelo.SalidaSocio;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.UUID;
@@ -52,8 +55,9 @@ final class MapeoDePublicidad {
     static CU110AltaDeAnunciante.EntradaAnunciante anunciante(EntradaAnunciante cuerpo) {
         return new CU110AltaDeAnunciante.EntradaAnunciante(
                 cuerpo.getTipo().getValue(),
-                cuerpo.getOrganizadorId(),
+                cuerpo.getUsuarioCreadorId(),
                 cuerpo.getSocioComercialId(),
+                cuerpo.getUsuarioId(),
                 cuerpo.getRazonSocialFacturacion(),
                 cuerpo.getLimiteGastoMensual() == null ? null : new BigDecimal(cuerpo.getLimiteGastoMensual()),
                 cuerpo.getMoneda().getValue());
@@ -99,5 +103,50 @@ final class MapeoDePublicidad {
         respuesta.setEstado(SalidaCampana.EstadoEnum.fromValue(salida.estado()));
         respuesta.setPresupuestoTotal(monto(salida.presupuestoTotal()));
         return respuesta;
+    }
+
+    static SalidaSocio socio(UUID id, SalidaSocio.EstadoEnum estado) {
+        var respuesta = new SalidaSocio();
+        respuesta.setSocioComercialId(id);
+        respuesta.setEstado(estado);
+        return respuesta;
+    }
+
+    static SalidaLiquidacion liquidada(CU114LiquidarPublicidad.Salida salida) {
+        var respuesta = new SalidaLiquidacion();
+        respuesta.setFacturaPublicidadId(salida.facturaPublicidadId());
+        respuesta.setMontoTotal(monto(salida.montoTotal()));
+        respuesta.setMoneda(SalidaLiquidacion.MonedaEnum.fromValue(salida.moneda()));
+        respuesta.setEstado(SalidaLiquidacion.EstadoEnum.fromValue(salida.estado()));
+        respuesta.setCuentaPorCobrarId(salida.cuentaPorCobrarId());
+        return respuesta;
+    }
+
+    static SalidaConsumo consumo(UUID cuentaId, String periodo, BigDecimal total) {
+        var respuesta = new SalidaConsumo();
+        respuesta.setCuentaPublicitariaId(cuentaId);
+        respuesta.setPeriodo(periodo);
+        respuesta.setTotal(monto(total));
+        return respuesta;
+    }
+
+    /** La consulta de un socio: 200 con id y estado, o 404 sin más detalle. */
+    static org.springframework.http.ResponseEntity<SalidaSocio> consultaDeSocio(
+            UUID socioId, java.util.Optional<String> estado) {
+        return estado.map(SalidaSocio.EstadoEnum::fromValue)
+                .map(e -> org.springframework.http.ResponseEntity.ok(socio(socioId, e)))
+                .orElseGet(
+                        () -> org.springframework.http.ResponseEntity.notFound().build());
+    }
+
+    /** La clave de idempotencia del encabezado como texto estable para la base (R-PUB-15, R-PUB-16). */
+    static String clave(UUID idempotencyKey) {
+        return idempotencyKey == null ? null : idempotencyKey.toString();
+    }
+
+    static bo.aportaya.publicidad.aplicacion.CU113EntregarAnuncio.Entrada entrada(
+            UUID espacioId, bo.aportaya.publicidad.web.generado.modelo.EntradaEntrega cuerpo, UUID idempotencyKey) {
+        return new bo.aportaya.publicidad.aplicacion.CU113EntregarAnuncio.Entrada(
+                espacioId, cuerpo == null ? null : cuerpo.getUsuarioId(), clave(idempotencyKey));
     }
 }

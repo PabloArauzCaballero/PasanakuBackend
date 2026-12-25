@@ -1,0 +1,23 @@
+# H1.S2.M9 — «Los 1 cupos libres se cierran» (PRODUCT_BUG de texto destapado por el recorrido real, H1.S2.M5b)
+Causa: textos_de_etapa_e_inicio.dart:confirmarDetalle interpolaba el número sin concordancia. Arreglo mínimo: con 1 libre «El cupo libre se cierra»; con 2+ igual que antes.
+
+## Rojo antes del arreglo
+$ flutter test test/pasanaku/inicio_confirmacion_texto_test.dart
+00:00 +2 -1: Some tests failed.  (falla «con 1 cupo libre: singular»)
+
+## Verde después
+$ flutter test test/pasanaku/inicio_confirmacion_texto_test.dart
+00:00 +3: All tests passed!
+EXIT=0
+$ flutter test test/widget/iniciar_grupo_test.dart test/pasanaku
+00:47 +224: All tests passed!
+$ flutter analyze
+No issues found! (ran in 24.6s)
+
+## Prueba visual REAL (web compilada de nuevo, stack real, grupos 3/4 nuevos creados con preparar_estado.py; capturas miradas)
+390 claro (confirmado: POST /inicio 200 CONFORMADO), 360 oscuro, 768 claro, 1280 oscuro (sin confirmar): la hoja dice «…va a tener 3 turnos en vez de 4. El cupo libre se cierra y nadie más va a poder entrar. No se puede deshacer.» Sin recortes ni desbordes.
+POST /api/v1/grupos/032294ef-4356-4a16-99b6-c2df0c2df8d5/inicio -> 200 {"grupoId":"032294ef-4356-4a16-99b6-c2df0c2df8d5","estado":"CONFORMADO","cuposTotales":3,"numPeriodos":3}
+Consola: solo los 2 × 404 ya conocidos (obligaciones-abiertas antes de iniciar, foto de perfil).
+
+## Observación para EJEC-3z2 (no corregida: UX de la app)
+En las 4 capturas hay una segunda «manija» de hoja dibujada FUERA de la hoja, sobre el contenido de atrás (360 oscuro: tapa «Bs 400,00»; 768: sobre «Para iniciar el grupo»).

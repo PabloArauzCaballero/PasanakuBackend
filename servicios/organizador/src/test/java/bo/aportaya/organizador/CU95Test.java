@@ -57,25 +57,25 @@ class CU95Test extends BaseDeOrganizador {
 
     @Test
     @DisplayName(
-            "Dada una regla cuya acción es PROPONER_ENTREGA · Cuando se guarda · Entonces requiere_confirmacion_humana queda en true forzado")
+            "Dada una regla cuya acción es ESCALAR_COBRANZA · Cuando se guarda · Entonces requiere_confirmacion_humana queda en true forzado")
     void criterio2() {
         ContextoSesion ctx = contextoDe(fixtura.usuario());
 
         // HUECO DECLARADO: `ck_regla_automatizacion_accion` no admite PROPONER_ENTREGA.
-        // La accion equivalente en la DDL es EJECUTAR_ENTREGA. Manda la DDL. Ver H-5 en
-        // planes/informes/carril-2E.md.
+        // La accion equivalente en la DDL es ESCALAR_COBRANZA. Manda la DDL. Ver H-5 en
+        // docs/planes/informes/carril-2E.md.
         //
         // El efecto que el criterio pide se cumple igual, y de forma mas fuerte: en vez
         // de forzar la bandera en silencio, la regla se RECHAZA si viene sin
         // confirmacion. Forzarla callado deja a quien la escribio creyendo que definio
         // otra cosa.
         assertThatThrownBy(() ->
-                        transaccion.execute(t -> reglaCU.definir(regla("EJECUTAR_ENTREGA", false, 11, "EVENTO"), ctx)))
+                        transaccion.execute(t -> reglaCU.definir(regla("ESCALAR_COBRANZA", false, 11, "EVENTO"), ctx)))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("exige confirmacion humana");
 
         SalidaRegla conConfirmacion =
-                transaccion.execute(t -> reglaCU.definir(regla("EJECUTAR_ENTREGA", true, 11, "EVENTO"), ctx));
+                transaccion.execute(t -> reglaCU.definir(regla("ESCALAR_COBRANZA", true, 11, "EVENTO"), ctx));
         assertThat(conConfirmacion.requiereConfirmacionHumana()).isTrue();
         assertThat(contar(
                         "SELECT count(*)::int FROM organizador.regla_automatizacion WHERE id = ? AND requiere_confirmacion_humana",
@@ -92,7 +92,7 @@ class CU95Test extends BaseDeOrganizador {
         // HUECO DECLARADO: `regla_automatizacion` **no tiene columna de ambito ni de
         // grupo**. Las reglas son globales y el grupo entra recien al programar la
         // tarea (`tarea_automatizada.grupo_id`). No hay ambito ajeno que rechazar
-        // porque no hay ambito. Ver H-6 en planes/informes/carril-2E.md.
+        // porque no hay ambito. Ver H-6 en docs/planes/informes/carril-2E.md.
         //
         // Lo que si se verifica es que la regla no lleva grupo: si lo llevara sin que
         // la DDL lo soporte, estaria inventado.

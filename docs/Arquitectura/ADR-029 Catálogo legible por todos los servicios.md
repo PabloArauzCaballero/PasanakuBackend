@@ -18,7 +18,7 @@ un esquema `catalogo` con "tarifario vigente y umbrales regulatorios"; la
 implementación (`scripts/modelo.py`) solo puso `tipo_cambio` y `dia_no_habil`. El
 resto quedó en los esquemas de `tarifas` y `cumplimiento` — ilegible para los otros
 roles — y [[ADR-016 Acceso a datos con jOOQ]] ni siquiera permite generar las
-clases de `catalogo`. El resultado (planes/20 §1.3, contradicción C-9): cada
+clases de `catalogo`. El resultado (docs/planes/20 §1.3, contradicción C-9): cada
 operación de dinero necesitaría una llamada HTTP dentro de la transacción, que
 [[ADR-022 Comunicación entre servicios]] prohíbe.
 
@@ -31,7 +31,7 @@ con lectura universal, escritura controlada y vigencia versionada.**
    todos y administrado por un proceso de gobierno*: umbrales UIF, límites por
    nivel de usuario, calendario de días no hábiles, licencia vigente, tarifario
    vigente, políticas e impuestos — la lista exacta es la de los 20 catálogos de
-   `seeders/minimos/`, y la asignación concreta se hace en `scripts/modelo.py`
+   `infra/seeders/minimos/`, y la asignación concreta se hace en `scripts/modelo.py`
    (paso S4 del saneamiento).
 2. **Permisos.** Todo `svc_*` recibe `SELECT` sobre `catalogo`. La **escritura** la
    tiene únicamente el servicio dueño del ciclo administrativo de cada tabla
@@ -91,4 +91,4 @@ responden eso sin reconstrucción forense.
 
 ## Ver también
 
-[[ADR-017 Propiedad de datos por servicio]] · [[ADR-016 Acceso a datos con jOOQ]] · [[ADR-022 Comunicación entre servicios]] · `planes/20 · Saneamiento del plan` · [[_Arquitectura]]
+[[ADR-017 Propiedad de datos por servicio]] · [[ADR-016 Acceso a datos con jOOQ]] · [[ADR-022 Comunicación entre servicios]] · `docs/planes/20 · Saneamiento del plan` · [[_Arquitectura]]

@@ -1,5 +1,6 @@
 package bo.aportaya.nucleofinanciero.aplicacion;
 
+import bo.aportaya.nucleofinanciero.dominio.SelloDelDia;
 import bo.aportaya.nucleofinanciero.infraestructura.CierreDiarioRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.ConciliacionRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
@@ -7,6 +8,7 @@ import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
@@ -15,6 +17,8 @@ import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,7 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * CU-51 · Ejecutar el cierre diario.
  *
- * <p>**Vive en nucleo-financiero y no en aportes**, aunque planes/07 lo asigne al
+ * <p>**Vive en nucleo-financiero y no en aportes**, aunque docs/planes/07 lo asigne al
  * carril 3A: escribe {@code cierre_diario} y lee {@code asiento_contable}, y las dos
  * tablas estan en este esquema. Implementarlo en aportes exigiria escribir un esquema
  * ajeno, que es el invariante 11. Es la misma mudanza que CU-40, por la misma razon, y
@@ -45,6 +49,8 @@ public class CU51EjecutarCierreDiario {
     private final CuentaBilleteraRepositorio cuentas;
     private final Outbox outbox;
     private final Reloj reloj;
+    private final bo.aportaya.nucleofinanciero.infraestructura.TesoreriaRepositorio tesoreria =
+            new bo.aportaya.nucleofinanciero.infraestructura.TesoreriaRepositorio();
 
     public CU51EjecutarCierreDiario(
             Datos datos,
@@ -93,6 +99,7 @@ public class CU51EjecutarCierreDiario {
                     entrada.totalRecaudado(),
                     entrada.totalConciliado(),
                     entrada.totalExcepciones(),
+                    entrada.moneda().map(Moneda::name),
                     entrada.cantidadPagos(),
                     cuadrado,
                     ctx.usuarioId(),
@@ -102,6 +109,10 @@ public class CU51EjecutarCierreDiario {
             // se emite cada extracto y se concilia la custodia.
             for (UUID cuentaId : cierres.cuentasActivas(dsl)) {
                 var cuenta = cuentas.ver(dsl, cuentaId).orElseThrow();
+                // F1.L1.M13: el sello cubre saldos, moneda y el sello del dia anterior (cadena).
+                String anterior = conciliaciones
+                        .selloAnterior(dsl, cuentaId, entrada.fecha())
+                        .orElse(null);
                 conciliaciones.cerrarSaldoDelDia(
                         dsl,
                         cuentaId,
@@ -109,7 +120,14 @@ public class CU51EjecutarCierreDiario {
                         cuenta.disponible(),
                         cuenta.retenido(),
                         0,
-                        selloDe(cuentaId, entrada.fecha()),
+                        SelloDelDia.sellar(
+                                cuentaId,
+                                entrada.fecha(),
+                                cuenta.disponible().moneda().name(),
+                                cuenta.disponible().monto(),
+                                cuenta.retenido().monto(),
+                                anterior),
+                        anterior,
                         ahora);
             }
 
@@ -140,30 +158,69 @@ public class CU51EjecutarCierreDiario {
         });
     }
 
-    /** El sello del saldo del dia: lo que permite detectar despues una alteracion. */
-    private String selloDe(UUID cuentaId, LocalDate fecha) {
-        String material = cuentaId + "|" + fecha;
-        try {
-            byte[] resumen = java.security.MessageDigest.getInstance("SHA-256")
-                    .digest(material.getBytes(java.nio.charset.StandardCharsets.UTF_8));
-            StringBuilder texto = new StringBuilder(resumen.length * 2);
-            for (byte b : resumen) {
-                texto.append(Character.forDigit((b >> 4) & 0xF, 16)).append(Character.forDigit(b & 0xF, 16));
-            }
-            return texto.toString();
-        } catch (java.security.NoSuchAlgorithmException imposible) {
-            throw new IllegalStateException("Toda JVM trae SHA-256", imposible);
-        }
+    /**
+     * El cierre que dispara Contabilidad desde el backoffice (carril A · H8), con el recaudo que ya
+     * contesto {@code aportes} FUERA de esta transaccion (invariante 6). Si la custodia cuadro se decide
+     * aca, en la misma transaccion que escribe el cierre, desde las conciliaciones de este esquema.
+     */
+    @Transactional
+    public SalidaCierre ejecutarConRecaudo(
+            LocalDate fecha,
+            java.math.BigDecimal recaudado,
+            java.math.BigDecimal conciliado,
+            java.math.BigDecimal excepciones,
+            Optional<Moneda> moneda,
+            int cantidadPagos,
+            int excepcionesAbiertas,
+            ContextoSesion ctx) {
+        boolean custodiaCuadrada = datos.conContexto(ctx, dsl -> tesoreria.custodiaCuadradaDelDia(dsl, fecha));
+        return ejecutar(
+                new EntradaCierre(
+                        fecha,
+                        recaudado,
+                        conciliado,
+                        excepciones,
+                        moneda,
+                        cantidadPagos,
+                        excepcionesAbiertas,
+                        custodiaCuadrada),
+                ctx);
     }
 
+    /**
+     * Recalcula la cadena de sellos de una cuenta y devuelve la fecha del primer dia alterado, si hay uno.
+     * Sin ruptura, la foto de cada dia es la que se sello al cerrarlo.
+     */
+    @Transactional(readOnly = true)
+    public Optional<LocalDate> primeraRuptura(UUID cuentaId, ContextoSesion ctx) {
+        return datos.conContexto(ctx, dsl -> SelloDelDia.primeraRuptura(conciliaciones.cadena(dsl, cuentaId))
+                .map(SelloDelDia.Eslabon::fecha));
+    }
+
+    /**
+     * {@code moneda} es la del recaudo del dia (EJEC-7, regla 91.1.2). Vacia solo si no hubo recaudo: un
+     * total distinto de cero sin moneda no se puede firmar, y el constructor lo rechaza.
+     */
     public record EntradaCierre(
             LocalDate fecha,
             BigDecimal totalRecaudado,
             BigDecimal totalConciliado,
             BigDecimal totalExcepciones,
+            Optional<Moneda> moneda,
             int cantidadPagos,
             int excepcionesAbiertas,
-            boolean custodiaCuadrada) {}
+            boolean custodiaCuadrada) {
+
+        public EntradaCierre {
+            Objects.requireNonNull(moneda, "moneda");
+            if (moneda.isEmpty()
+                    && (totalRecaudado.signum() != 0
+                            || totalConciliado.signum() != 0
+                            || totalExcepciones.signum() != 0)) {
+                throw new IllegalArgumentException("Un cierre con importes exige su moneda (regla 91.1.2).");
+            }
+        }
+    }
 
     public record SalidaCierre(
             UUID cierreId,

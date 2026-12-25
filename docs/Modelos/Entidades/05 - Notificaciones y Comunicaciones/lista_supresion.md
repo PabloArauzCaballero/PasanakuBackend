@@ -21,7 +21,7 @@ append_only: false
 | Columna | Tipo | Clave | Nulo | Anotaciones |
 | --- | --- | --- | :-: | --- |
 | `id` | UUID | PK | no | PK |
-| `identificador` | VARCHAR(150) | UQ | no | UQ+canal |
+| `identificador` | VARCHAR(255) | UQ | no | UQ+canal |
 | `canal` | VARCHAR(15) | — | no | CK |
 | `motivo` | VARCHAR(25) | — | no | CK |
 | `categoria` | VARCHAR(20) | IDX | no | CK, IDX |

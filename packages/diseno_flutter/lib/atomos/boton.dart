@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import '../atomos/boton_tamano.dart';
 import '../atomos/hundido_al_tocar.dart';
 import '../atomos/boton_variante.dart';
+import '../atomos/superficie_viva.dart';
+import '../moviles/alcance_haptica.dart';
 import '../tokens/tokens.dart';
 
 /// El botón, con sus siete estados: normal, hover, presionado, foco, deshabilitado,
@@ -20,6 +23,7 @@ class Boton extends StatelessWidget {
     this.icono,
     this.expandido = false,
     this.maxLineas = 2,
+    this.motivoDeBloqueo,
   });
 
   final String texto;
@@ -35,36 +39,47 @@ class Boton extends StatelessWidget {
   /// media pantalla, y cortarla con puntos suspensivos esconde justamente el verbo.
   final int maxLineas;
 
+  /// Instrucción visible cuando la acción todavía no se puede realizar.
+  final String? motivoDeBloqueo;
+
   bool get _habilitado => onPressed != null && !cargando;
 
   @override
   Widget build(BuildContext context) {
     final t = Tokens.of(context);
     final (fondo, frente, borde) = switch (variante) {
-      BotonVariante.primario => (t.accent, t.accentInk, null),
-      BotonVariante.secundario => (t.verdeSolido, t.sobreVerdeSolido, null),
-      BotonVariante.fantasma => (Colors.transparent, t.brandTexto, t.brand),
+      BotonVariante.primario => (t.verdeSolido, t.sobreVerdeSolido, null),
+      // Pagar o aportar algo que vence: el único naranja de la pantalla.
+      BotonVariante.urgencia => (t.accent, t.accentInk, null),
+      BotonVariante.secundario => (t.surface, t.text, t.fieldBorder),
+      BotonVariante.fantasma => (Colors.transparent, t.text2, t.fieldBorder),
+      // Una acción irreversible (dar de baja, rechazar) se pinta en rojo sólido.
       BotonVariante.peligro => (t.rojoSolido, t.sobreRojoSolido, null),
       BotonVariante.enlace => (Colors.transparent, t.brandTexto, null),
-      BotonVariante.sobreVerde => (
-        Colors.transparent,
-        t.sobreVerdeSolido,
-        t.sobreVerdeSolido,
-      ),
     };
     final alto = switch (tamano) {
+      // 52 por omisión (ADR-053): el botón de una app de plata se toca con el pulgar.
       BotonTamano.sm => Tactil.minimo - Espacio.s2,
-      BotonTamano.base => Tactil.minimo,
+      BotonTamano.base => Tactil.minimo + Espacio.s1,
       BotonTamano.lg => Tactil.minimo + Espacio.s2,
     };
     // Deshabilitado no es «el mismo botón, más pálido»: es otro color. Bajarle la
     // opacidad al naranja da un naranja claro que sigue leyéndose como acción y deja a
     // la persona tocando algo que no responde. Apagado se ve apagado.
     final apagado = !_habilitado && !cargando;
+    // Con relleno y vivo: el color lo pinta `SuperficieViva` (relleno plano y
+    // sombra mínima) y el `FilledButton` queda transparente encima, sólo para el toque, el
+    // foco y el teclado.
+    final vivo = !apagado && fondo != Colors.transparent;
     final estilo = ButtonStyle(
       backgroundColor: WidgetStatePropertyAll(
-        apagado ? (fondo == Colors.transparent ? fondo : t.surface2) : fondo,
+        vivo
+            ? Colors.transparent
+            : apagado
+            ? (fondo == Colors.transparent ? fondo : t.surface2)
+            : fondo,
       ),
+      elevation: const WidgetStatePropertyAll(0),
       foregroundColor: WidgetStatePropertyAll(apagado ? t.text3 : frente),
       overlayColor: WidgetStatePropertyAll(frente.withValues(alpha: 0.08)),
       minimumSize: WidgetStatePropertyAll(Size(Tactil.minimo, alto)),
@@ -76,16 +91,16 @@ class Boton extends StatelessWidget {
       padding: WidgetStatePropertyAll(
         EdgeInsets.symmetric(horizontal: expandido ? Espacio.s2 : Espacio.s4),
       ),
-      shape: WidgetStatePropertyAll(
-        RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(Radios.md),
-          side: borde == null
-              ? BorderSide.none
-              : BorderSide(
-                  color: apagado ? t.border : borde,
-                  width: Borde.fino,
-                ),
-        ),
+      // Píldora. El contorno va en `side` y no en la forma: Material le da prioridad al
+      // `side` del tema sobre el de la forma. Apagado conserva el contorno aunque la
+      // variante no lo tenga: sin forma, se lee como texto suelto (hallazgo T3).
+      shape: const WidgetStatePropertyAll(StadiumBorder()),
+      side: WidgetStatePropertyAll(
+        apagado && fondo != Colors.transparent
+            ? BorderSide(color: t.fieldBorder, width: Borde.fino)
+            : borde == null
+            ? BorderSide.none
+            : BorderSide(color: borde, width: Borde.fino),
       ),
       textStyle: const WidgetStatePropertyAll(Tipo.boton),
     );
@@ -112,6 +127,7 @@ class Boton extends StatelessWidget {
         Flexible(
           child: Text(
             texto,
+            semanticsLabel: cargando ? '$texto, enviando' : null,
             textAlign: TextAlign.center,
             overflow: TextOverflow.ellipsis,
             maxLines: maxLineas,
@@ -119,26 +135,50 @@ class Boton extends StatelessWidget {
         ),
       ],
     );
-    return Semantics(
-      button: true,
-      enabled: _habilitado,
-      label: cargando ? '$texto, enviando' : null,
-      child: HundidoAlTocar(
-        activo: _habilitado,
-        child: FilledButton(
-          onPressed: _habilitado
-              ? () {
-                  // El golpecito llega en el momento del toque, no cuando la pantalla
-                  // siguiente terminó de dibujarse: es lo que confirma que el botón
-                  // entendió, sobre todo en un teléfono lento.
-                  HapticFeedback.lightImpact();
-                  onPressed!();
-                }
-              : null,
-          style: estilo,
-          child: hijo,
+    final boton = FilledButton(
+      onPressed: _habilitado
+          ? () {
+              if (variante == BotonVariante.primario ||
+                  variante == BotonVariante.urgencia) {
+                unawaited(AlcanceHaptica.maybeOf(context)?.botonPrimario());
+              }
+              onPressed!();
+            }
+          : null,
+      style: estilo,
+      child: hijo,
+    );
+    // Sin un `Semantics(button: true)` propio: el `FilledButton` ya es el botón,
+    // con su nombre y su estado. Envolverlo en otro creaba un botón sin nombre que
+    // contenía al nombrado («botones anidados», UX-M-06).
+    final Widget contenido = vivo
+        ? SuperficieViva(
+            color: fondo,
+            colorDelTexto: frente,
+            radio: Radios.pill,
+            activo: _habilitado,
+            cargando: cargando,
+            child: boton,
+          )
+        : HundidoAlTocar(activo: _habilitado, child: boton);
+    final motivo = motivoDeBloqueo?.trim();
+    if (motivo == null || motivo.isEmpty || _habilitado || cargando) {
+      return contenido;
+    }
+    return Column(
+      crossAxisAlignment: expandido
+          ? CrossAxisAlignment.stretch
+          : CrossAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        contenido,
+        const SizedBox(height: Espacio.s2),
+        Text(
+          motivo,
+          textAlign: TextAlign.center,
+          style: Tipo.ayuda.copyWith(color: t.text2),
         ),
-      ),
+      ],
     );
   }
 }

@@ -1,0 +1,25 @@
+00:00 +0: /home/user/wt/apps/movil/test/pasanaku/invitacion_sin_secreto_en_la_url_test.dart: Ingresar guarda el código fuera de la URL y la URL no lo contiene
+00:01 +1: /home/user/wt/apps/movil/test/pasanaku/pantalla_unirse_test.dart: con sesión muestra el grupo con importe formateado y exige la casilla
+00:01 +2: /home/user/wt/apps/movil/test/pasanaku/pantalla_unirse_test.dart: con sesión muestra el grupo con importe formateado y exige la casilla
+00:02 +3: /home/user/wt/apps/movil/test/pasanaku/pantalla_unirse_test.dart: con sesión muestra el grupo con importe formateado y exige la casilla
+00:02 +4: /home/user/wt/apps/movil/test/pasanaku/pantalla_unirse_test.dart: con sesión muestra el grupo con importe formateado y exige la casilla
+00:02 +5: /home/user/wt/apps/movil/test/pasanaku/pantalla_unirse_test.dart: con sesión muestra el grupo con importe formateado y exige la casilla
+00:02 +6: /home/user/wt/apps/movil/test/pasanaku/pantalla_unirse_test.dart: rechazo del servidor (invitación revocada): error visible y reintentar
+API rechazo POST /grupos/{ruta} HTTP 422 codigo=AP-CU69-05 traza=t-1
+00:02 +7: /home/user/wt/apps/movil/test/pasanaku/pantalla_unirse_test.dart: rechazo sin código propio (500): conserva el texto general de verificación
+API rechazo POST /grupos/{ruta} HTTP 500 codigo=AP-XXX-00 traza=t-2
+00:02 +8: /home/user/wt/apps/movil/test/pasanaku/pantalla_unirse_test.dart: sin sesión pide ingresar con el teléfono invitado
+00:03 +9: /home/user/wt/apps/movil/test/unidad/retorno_de_invitacion_test.dart: conserva el enlace de invitación después del ingreso
+00:03 +10: /home/user/wt/apps/movil/test/unidad/retorno_de_invitacion_test.dart: rechaza redirecciones externas y destinos ajenos
+00:04 +11: /home/user/wt/apps/movil/test/pasanaku/unirse_segundo_enlace_test.dart: un segundo enlace con la app abierta consulta y muestra el nuevo
+00:05 +12: /home/user/wt/apps/movil/test/pasanaku/unirse_segundo_enlace_test.dart: un segundo enlace con la app abierta consulta y muestra el nuevo
+00:05 +13: /home/user/wt/apps/movil/test/pasanaku/unirse_segundo_enlace_test.dart: un segundo enlace con la app abierta consulta y muestra el nuevo
+00:05 +14: /home/user/wt/apps/movil/test/pasanaku/unirse_segundo_enlace_test.dart: un segundo enlace con la app abierta consulta y muestra el nuevo
+00:05 +15: /home/user/wt/apps/movil/test/pasanaku/unirse_segundo_enlace_test.dart: un segundo enlace con la app abierta consulta y muestra el nuevo
+00:05 +16: /home/user/wt/apps/movil/test/pasanaku/unirse_segundo_enlace_test.dart: un segundo enlace con la app abierta consulta y muestra el nuevo
+00:05 +17: /home/user/wt/apps/movil/test/pasanaku/unirse_segundo_enlace_test.dart: un segundo enlace con la app abierta consulta y muestra el nuevo
+00:05 +18: /home/user/wt/apps/movil/test/pasanaku/unirse_segundo_enlace_test.dart: un segundo enlace con la app abierta consulta y muestra el nuevo
+00:05 +19: /home/user/wt/apps/movil/test/pasanaku/unirse_segundo_enlace_test.dart: un segundo enlace con la app abierta consulta y muestra el nuevo
+00:05 +20: /home/user/wt/apps/movil/test/pasanaku/unirse_segundo_enlace_test.dart: un segundo enlace con la app abierta consulta y muestra el nuevo
+00:05 +21: /home/user/wt/apps/movil/test/pasanaku/unirse_segundo_enlace_test.dart: un segundo enlace con la app abierta consulta y muestra el nuevo
+00:05 +22: All tests passed!

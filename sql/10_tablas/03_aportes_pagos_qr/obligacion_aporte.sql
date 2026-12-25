@@ -28,11 +28,31 @@ CREATE TABLE IF NOT EXISTS aportes.obligacion_aporte (
   CONSTRAINT pk_obligacion_aporte PRIMARY KEY (id),
   CONSTRAINT ck_obligacion_aporte_tipo CHECK (tipo IN ('AJUSTE_MANUAL', 'APORTE_FONDO_GARANTIA', 'APORTE_PERIODICO', 'COMISION_PLATAFORMA', 'RECARGO_MORA', 'REPOSICION_COBERTURA')),
   CONSTRAINT ck_obligacion_aporte_monto_esperado CHECK (monto_esperado > 0),
-  CONSTRAINT ck_obligacion_aporte_estado CHECK (estado IN ('ANULADO', 'CONDONADO', 'CUBIERTO_POR_GARANTIA', 'EN_MORA', 'EN_VERIFICACION', 'EXONERADO', 'PAGADO', 'PAGADO_PARCIAL', 'PENDIENTE', 'PROGRAMADO', 'REPORTADO_POR_USUARIO', 'REPROGRAMADO', 'VENCIDO'))
+  CONSTRAINT ck_obligacion_aporte_monto_pagado CHECK (monto_pagado >= 0),
+  CONSTRAINT ck_obligacion_aporte_monto_recargo CHECK (monto_recargo >= 0),
+  CONSTRAINT ck_obligacion_aporte_monto_condonado CHECK (monto_condonado >= 0),
+  CONSTRAINT ck_obligacion_aporte_monto_cubierto_garantia CHECK (monto_cubierto_garantia >= 0),
+  CONSTRAINT ck_obligacion_aporte_estado CHECK (estado IN ('ANULADO', 'CONDONADO', 'CUBIERTO_POR_GARANTIA', 'EN_MORA', 'EXONERADO', 'PAGADO', 'PAGADO_PARCIAL', 'PENDIENTE', 'PROGRAMADO', 'REPROGRAMADO', 'VENCIDO'))
 );
 
-COMMENT ON TABLE aportes.obligacion_aporte IS 'Módulo 03 — Aportes, Pagos QR y Conciliación. Que "pagué" signifique "el banco lo confirmó"';
-COMMENT ON COLUMN aportes.obligacion_aporte.id IS 'PK';
+-- Evolucion: CHECK ampliado (ver CK_AMPLIADOS en modelo.py).
+ALTER TABLE aportes.obligacion_aporte DROP CONSTRAINT IF EXISTS ck_obligacion_aporte_monto_pagado;
+ALTER TABLE aportes.obligacion_aporte ADD CONSTRAINT ck_obligacion_aporte_monto_pagado CHECK (monto_pagado >= 0);
+
+-- Evolucion: CHECK ampliado (ver CK_AMPLIADOS en modelo.py).
+ALTER TABLE aportes.obligacion_aporte DROP CONSTRAINT IF EXISTS ck_obligacion_aporte_monto_recargo;
+ALTER TABLE aportes.obligacion_aporte ADD CONSTRAINT ck_obligacion_aporte_monto_recargo CHECK (monto_recargo >= 0);
+
+-- Evolucion: CHECK ampliado (ver CK_AMPLIADOS en modelo.py).
+ALTER TABLE aportes.obligacion_aporte DROP CONSTRAINT IF EXISTS ck_obligacion_aporte_monto_condonado;
+ALTER TABLE aportes.obligacion_aporte ADD CONSTRAINT ck_obligacion_aporte_monto_condonado CHECK (monto_condonado >= 0);
+
+-- Evolucion: CHECK ampliado (ver CK_AMPLIADOS en modelo.py).
+ALTER TABLE aportes.obligacion_aporte DROP CONSTRAINT IF EXISTS ck_obligacion_aporte_monto_cubierto_garantia;
+ALTER TABLE aportes.obligacion_aporte ADD CONSTRAINT ck_obligacion_aporte_monto_cubierto_garantia CHECK (monto_cubierto_garantia >= 0);
+
+COMMENT ON TABLE aportes.obligacion_aporte IS 'Módulo 03 — Aportes, Pagos QR y Conciliación. Lo que un cupo debe, en un período, por un concepto. Es la deuda formal que la plataforma le reconoce a un participante.';
+COMMENT ON COLUMN aportes.obligacion_aporte.id IS 'Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.';
 COMMENT ON COLUMN aportes.obligacion_aporte.grupo_id IS 'FK, IDX';
 COMMENT ON COLUMN aportes.obligacion_aporte.periodo_id IS 'FK, IDX';
 COMMENT ON COLUMN aportes.obligacion_aporte.cupo_id IS 'FK, IDX';
@@ -41,7 +61,12 @@ COMMENT ON COLUMN aportes.obligacion_aporte.politica_mora_id IS 'FK, NULL';
 COMMENT ON COLUMN aportes.obligacion_aporte.obligacion_origen_id IS 'FK, NULL';
 COMMENT ON COLUMN aportes.obligacion_aporte.plan_regularizacion_id IS 'FK, NULL';
 COMMENT ON COLUMN aportes.obligacion_aporte.tipo IS 'CK';
-COMMENT ON COLUMN aportes.obligacion_aporte.monto_esperado IS 'CK: > 0';
+COMMENT ON COLUMN aportes.obligacion_aporte.monto_esperado IS 'lo que se pactó. Nunca cambia.';
+COMMENT ON COLUMN aportes.obligacion_aporte.moneda IS 'Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).';
+COMMENT ON COLUMN aportes.obligacion_aporte.monto_pagado IS 'lo que efectivamente entró y se concilió.';
+COMMENT ON COLUMN aportes.obligacion_aporte.monto_recargo IS 'la mora acumulada.';
+COMMENT ON COLUMN aportes.obligacion_aporte.monto_condonado IS 'lo que el grupo decidió perdonar (por acuerdo, M2).';
+COMMENT ON COLUMN aportes.obligacion_aporte.monto_cubierto_garantia IS 'lo que puso el fondo para que el grupo no se detenga (M8). Ojo: cubierto no es pagado. El participante sigue debiendo esa plata, pero ahora se la debe al fondo, no al grupo.';
 COMMENT ON COLUMN aportes.obligacion_aporte.saldo_pendiente IS 'GENERATED';
 COMMENT ON COLUMN aportes.obligacion_aporte.estado IS 'CK, IDX';
 COMMENT ON COLUMN aportes.obligacion_aporte.fecha_vencimiento IS 'IDX';

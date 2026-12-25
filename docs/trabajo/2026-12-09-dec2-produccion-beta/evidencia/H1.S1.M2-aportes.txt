@@ -1,0 +1,4 @@
+PasarelaConfiguracionTest ('6', '0', '0', '0') (tests,skipped,failures,errors)
+ArquitecturaTest ('9', '0', '0', '0') (tests,skipped,failures,errors)
+PasarelaSimuladaPerfilTest ('5', '0', '0', '0') (tests,skipped,failures,errors)
+$ ./gradlew :servicios:aportes:test --tests *PasarelaConfiguracionTest --tests *ArquitecturaTest --tests *PasarelaSimuladaPerfilTest -> BUILD SUCCESSFUL

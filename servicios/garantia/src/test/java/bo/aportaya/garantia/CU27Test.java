@@ -3,7 +3,6 @@ package bo.aportaya.garantia;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import bo.aportaya.garantia.aplicacion.CU23CubrirIncumplimiento.EntradaCobertura;
 import bo.aportaya.garantia.aplicacion.CU25DeclararIncumplimiento.EntradaDeclaracion;
 import bo.aportaya.garantia.aplicacion.CU27RestringirDeudor.EntradaRestriccion;
 import bo.aportaya.garantia.aplicacion.CU27RestringirDeudor.SalidaRestriccion;
@@ -42,8 +41,7 @@ class CU27Test extends BaseDeGarantia {
         var escenario = fixtura.escenario(usuario);
         ContextoSesion gestor = contextoDe(fixtura.usuario());
 
-        UUID politica = fixtura.politica(escenario.grupoId(), "100.00", "50000.00", "50000.00", 3, "100000.00", 15);
-        UUID fondo = fixtura.fondo(escenario.grupoId(), politica, "50000.00");
+        UUID fondo = fixtura.fondo(escenario.grupoId(), "50000.00");
         fixtura.aportarAlFondo(fondo, escenario.participanteId(), "50000.00", "50000.00");
 
         var expediente = transaccion.execute(t -> expedienteCU.declarar(
@@ -67,8 +65,7 @@ class CU27Test extends BaseDeGarantia {
                         null),
                 gestor));
         if (conCobertura) {
-            transaccion.execute(t ->
-                    coberturaCU.cubrir(new EntradaCobertura(expediente.expedienteId(), bob(deuda), 30, null), gestor));
+            fixturaDeDeudor.cubiertoPorElFondo(expediente.expedienteId(), deuda, gestor.usuarioId(), true);
         }
         return new Caso(usuario, expediente.expedienteId(), contextoDe(usuario), gestor);
     }

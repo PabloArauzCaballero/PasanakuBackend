@@ -1,0 +1,40 @@
+$ bash despliegue/ensayos/tipo_cambio_test.sh --estado
+[estado] fila_sintetica=0 bob_usd_total=0 convierte_hoy=no 
+exit=0
+
+$ bash despliegue/ensayos/tipo_cambio_test.sh 
+[tc] antes:   fila_sintetica=0 bob_usd_total=0 convierte_hoy=no 
+[tc] despues: fila_sintetica=1 bob_usd_total=1 convierte_hoy=si 
+[tc] cambios: si (antes != despues)
+[listo] tipo de cambio BOB->USD SINTETICO en TEST (no es del BCB). Retirar: --retirar.
+exit=0
+
+$ bash despliegue/ensayos/tipo_cambio_test.sh 
+[tc] antes:   fila_sintetica=1 bob_usd_total=1 convierte_hoy=si 
+[tc] despues: fila_sintetica=1 bob_usd_total=1 convierte_hoy=si 
+[tc] cambios: 0 (idempotente)
+[listo] tipo de cambio BOB->USD SINTETICO en TEST (no es del BCB). Retirar: --retirar.
+exit=0
+
+$ bash despliegue/ensayos/tipo_cambio_test.sh --estado
+[estado] fila_sintetica=1 bob_usd_total=1 convierte_hoy=si 
+exit=0
+
+$ bash despliegue/ensayos/tipo_cambio_test.sh --retirar
+[retirar] antes:   fila_sintetica=1 bob_usd_total=1 convierte_hoy=si 
+[retirar] despues: fila_sintetica=0 bob_usd_total=0 convierte_hoy=no 
+exit=0
+
+$ bash despliegue/ensayos/tipo_cambio_test.sh 
+[tc] antes:   fila_sintetica=0 bob_usd_total=0 convierte_hoy=no 
+[tc] despues: fila_sintetica=1 bob_usd_total=1 convierte_hoy=si 
+[tc] cambios: si (antes != despues)
+[listo] tipo de cambio BOB->USD SINTETICO en TEST (no es del BCB). Retirar: --retirar.
+exit=0
+
+$ psql -d tc_test -c "SELECT (fn_fx_a_usd(150.00, 'BOB', current_date)).*"
+ERROR:  function fn_fx_a_usd(numeric, unknown, date) does not exist
+LINE 1: SELECT (fn_fx_a_usd(150.00, 'BOB', current_date)).*
+                ^
+HINT:  No function matches the given name and argument types. You might need to add explicit type casts.
+# NOTA: la ultima consulta fallo por el search_path de la conexion (una base creada con TEMPLATE no hereda el ALTER DATABASE ... SET search_path); no es parte del guion. La conversion con la semilla se demuestra en h1-verde-uif.txt.

@@ -1,0 +1,3 @@
+#85 fix(identidad): el código de acceso llega por correo al participante sin factor | state=closed merged=true base=test merged_at=2026-10-16T21:29:52Z
+#91 fix(identidad): código de acceso por correo y correo repetido cortado en el paso del correo (a dev) | state=closed merged=true base=dev merged_at=2026-10-16T21:59:20Z
+#102 fix(identidad): código de acceso por correo vence en 10 min y la app sabe que salió | state=closed merged=true base=test merged_at=2026-10-16T23:09:07Z

@@ -10,6 +10,7 @@ import org.springframework.security.authorization.AuthorizationManager;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.access.intercept.RequestAuthorizationContext;
 import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
@@ -44,7 +45,8 @@ public class ConfiguracionDeSeguridad {
     }
 
     @Bean
-    public SecurityFilterChain cadena(HttpSecurity http, LoQueEstaAbierto abierto) throws Exception {
+    public SecurityFilterChain cadena(HttpSecurity http, LoQueEstaAbierto abierto, JwtDecoder decodificador)
+            throws Exception {
         return http.csrf(csrf -> csrf.disable()) // API sin sesion de navegador: no hay cookie que falsificar
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(rutas -> rutas.requestMatchers("/actuator/health/**", "/actuator/info")
@@ -59,6 +61,16 @@ public class ConfiguracionDeSeguridad {
                         // comprobar la sesion. Solo la publica: la privada no sale de
                         // identidad.
                         .permitAll()
+                        .requestMatchers("/conversaciones/tiempo-real")
+                        // El handshake del WebSocket del chat (ADR-071 §3). No pasa por
+                        // un controlador, asi que @Publico no lo alcanza, y el JWT no
+                        // puede viajar ahi (un navegador no pone cabeceras en un
+                        // WebSocket y la URL esta prohibida para credenciales, 90.2.2).
+                        // La credencial es el boleto de un uso del primer marco: sin
+                        // boleto valido el socket cierra 4401/4408 sin entregar nada.
+                        // Solo existe en conversaciones; en los demas servicios no hay
+                        // nada en esa ruta y da 404.
+                        .permitAll()
                         .anyRequest()
                         // Lo que declara @Publico entra sin sesion; el resto no entra.
                         // Ahi viven las rutas de verificacion publica (CU-61, CU-72,
@@ -72,7 +84,9 @@ public class ConfiguracionDeSeguridad {
                                         && autenticacion.get().isAuthenticated()
                                         && !"anonymousUser"
                                                 .equals(autenticacion.get().getName())))))
-                .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt -> {}))
+                .oauth2ResourceServer(oauth2 -> oauth2.bearerTokenResolver(
+                                new BearerQueNoTumbaLasRutasAbiertas(abierto, decodificador))
+                        .jwt(jwt -> {}))
                 .build();
     }
 }

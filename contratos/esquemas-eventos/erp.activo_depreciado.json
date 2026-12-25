@@ -1,0 +1,19 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "erp.activo_depreciado",
+  "description": "Carga de aportaya.erp.activo_depreciado. Extraido de: servicios/erp/src/main/java/bo/aportaya/erp/aplicacion/CU105DepreciarActivo.java",
+  "type": "object",
+  "properties": {
+    "activoId": {
+      "type": "string"
+    },
+    "monto": {},
+    "valorEnLibros": {}
+  },
+  "required": [
+    "activoId",
+    "monto",
+    "valorEnLibros"
+  ],
+  "additionalProperties": false
+}

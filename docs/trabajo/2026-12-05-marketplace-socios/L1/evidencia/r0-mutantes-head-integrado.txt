@@ -1,0 +1,43 @@
+# R0 #616 · mutantes otra vez sobre el head INTEGRADO (despues del merge de #613 y dev): la evidencia de antes del merge no se hereda (regla 30.4).
+== M2 · MEJOR_CALIFICADOS sin t.cantidad DESC · CatalogoDeAliadosRepositorio.java
+   - t.promedio_orden DESC, t.cantidad DESC, t.id DESC
+   + t.promedio_orden DESC, t.id DESC
+   gradle :servicios:publicidad:integrationTest --tests '*CU140*' -> EXIT=1 -> MUERE
+     rojo: CU140DesempatesTest.cuadre: con el mismo promedio, MEJOR_CALIFICADOS pone primero las de más reseñas y pagina de a 2 sin repetir ni perder aunque el corte caiga entre dos cantidades distintas: org.opentest4j.AssertionFailedError: 
+== M3 · huella sin calificacionMin · CU140ExplorarLaTienda.java
+   - c.entregaMaxDias(), c.calificacionMin());
+   + c.entregaMaxDias(), Optional.empty());
+   gradle :servicios:publicidad:integrationTest --tests '*CU140*' -> EXIT=1 -> MUERE
+     rojo: CU140RechazosTest.rechaza AP-CU140-05: cursor de otro orden, de otros filtros, ilegible o junto con despuesDeFecha: java.lang.AssertionError: [se esperaba un AP-CU140-0x] 
+== M4 · ventas del perfil sin Datos.comoSistema · CU140ExplorarLaTienda.java
+   - Datos.comoSistema(dsl, () -> perfiles.ventas(dsl, socioId))
+   + perfiles.ventas(dsl, socioId)
+   gradle :servicios:publicidad:integrationTest --tests '*CU140*' -> EXIT=1 -> MUERE
+     rojo: CU140PerfilDelSocioTest.rls: con el rol real del servicio (svc_publicidad) y otra persona mirando, el perfil cuenta las ventas de TODOS los compradores, y la consulta solo devuelve números: org.opentest4j.AssertionFailedError: 
+== M5 · publicacionesActivas sin vigencia · PerfilDeSocioRepositorio.java
+   - (p.vigente_hasta IS NULL OR p.vigente_hasta > ?::timestamptz)"""
+   + (TRUE OR ?::timestamptz IS NULL)"""
+   gradle :servicios:publicidad:integrationTest --tests '*CU140*' -> EXIT=1 -> MUERE
+     rojo: CU140PerfilDelSocioTest.cuadre: publicacionesActivas y la categoría principal cuentan solo lo que está a la venta ahora (una vencida, una futura y una con la pieza PENDIENTE no suman): org.opentest4j.AssertionFailedError: 
+== M6 · huella sin categoria · CU140ExplorarLaTienda.java
+   - normalizada, c.categoria(), c.socio()
+   + normalizada, Optional.empty(), c.socio()
+   gradle :servicios:publicidad:integrationTest --tests '*CU140*' -> EXIT=1 -> MUERE
+     rojo: CU140RechazosTest.rechaza AP-CU140-05: cursor de otro orden, de otros filtros, ilegible o junto con despuesDeFecha: java.lang.AssertionError: [se esperaba un AP-CU140-0x] 
+== M8 · categoria principal con desempate invertido · PerfilDeSocioRepositorio.java
+   - ORDER BY count(*) DESC, cat.orden, cat.codigo
+   + ORDER BY count(*) DESC, cat.orden DESC, cat.codigo DESC
+   gradle :servicios:publicidad:integrationTest --tests '*CU140*' -> EXIT=1 -> MUERE
+     rojo: CU140DesempatesTest.cuadre: si dos categorías empatan en publicaciones a la venta, la principal del socio es la de menor orden del carrusel: org.opentest4j.AssertionFailedError: 
+== M9 · plazo con la ULTIMA ENTREGA · PerfilDeSocioRepositorio.java
+   - SELECT min(o.creada_en) AS entregada_en
+   + SELECT max(o.creada_en) AS entregada_en
+   gradle :servicios:publicidad:integrationTest --tests '*CU140*' -> EXIT=1 -> MUERE
+     rojo: CU140PerfilDelSocioTest.cuadre: el plazo de entrega promedio se mide hasta la PRIMERA operación ENTREGA de cada compra (AMB-L1-3), aunque la compra tenga dos: org.opentest4j.AssertionFailedError: 
+== M11 · huellaDe ignora la 7.a posicion · CursorDelCatalogo.java
+   - for (Optional<?> f : filtros) {
+   + for (Optional<?> f : java.util.Arrays.copyOf(filtros, filtros.length - 1)) {
+   gradle :servicios:publicidad:test --tests '*CursorDelCatalogoTest' -> EXIT=1 -> MUERE
+     rojo: CursorDelCatalogoTest.correcto: la huella cambia con cualquier filtro y distingue ausente de vacio: java.lang.AssertionError: 
+     rojo: CursorDelCatalogoTest.correcto: la huella de CU-140 cambia con cada una de sus 7 posiciones, y el mismo valor en otra posicion da otra huella: org.opentest4j.AssertionFailedError: [posicion 6] 
+$ git status --short -- servicios/publicidad/src/main   (vacio: restaurados)

@@ -1,0 +1,24 @@
+H20.S1.M4 — yarn test:front COMPLETO (árbol con el merge 53d7c5f6b + fix uuidDe)
+Entorno: Flutter 3.44.8 (versión del CI) instalado en /opt/sdk; antes: ./gradlew generateOpenApiClients y yarn turbo run build --filter=@aportaya/movil (generar-clientes.sh/build_runner), como hizo la integradora.
+1.ª corrida sin esos pasos: movil +509 -89 por clientes Dart/.g.dart sin generar — ENVIRONMENT, no producto.
+$ yarn test:front --concurrency=1
+@aportaya/ui:test:front:  Test Files  40 passed (40)
+@aportaya/ui:test:front:       Tests  233 passed (233)
+@aportaya/tokens:test:front:  Test Files  4 passed (4)
+@aportaya/tokens:test:front:       Tests  52 passed (52)
+@aportaya/simulado:test:front:  ✓ pruebas/uuid-de.spec.ts (9 tests) 32ms
+@aportaya/simulado:test:front:  ✓ pruebas/ejemplos-contra-esquema.spec.ts (403 tests) 3447ms
+@aportaya/simulado:test:front:  Test Files  6 passed (6)
+@aportaya/simulado:test:front:       Tests  442 passed (442)
+@aportaya/dominio-cliente:test:front:  Test Files  4 passed (4)
+@aportaya/dominio-cliente:test:front:       Tests  44 passed (44)
+@aportaya/diseno-flutter:test:front: 00:32 +152: All tests passed!
+@aportaya/tutoriales:test:front:  Test Files  1 passed (1)
+@aportaya/tutoriales:test:front:       Tests  9 passed (9)
+@aportaya/movil:test:front: 02:55 +959: All tests passed!
+@aportaya/backoffice:test:front:  Test Files  211 passed (211)
+@aportaya/backoffice:test:front:       Tests  1551 passed (1551)
+@aportaya/web:test:front:  Test Files  16 passed (16)
+@aportaya/web:test:front:       Tests  74 passed (74)
+ Tasks:    14 successful, 14 total
+rc=0

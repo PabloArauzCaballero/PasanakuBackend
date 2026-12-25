@@ -6,7 +6,7 @@ tabla: retencion_saldo
 clase: RetencionSaldo
 modulo: "10 — Billetera, Custodia y Dinero Electrónico"
 clave_primaria: [id]
-columnas: 12
+columnas: 13
 fk_salientes: 3
 fk_entrantes: 2
 append_only: false
@@ -30,6 +30,8 @@ append_only: false
 | `monto` | DECIMAL(16,2) | — | no | CK: > 0 |
 | `estado` | VARCHAR(12) | IDX | no | CK, IDX |
 | `expira_en` | TIMESTAMPTZ | IDX | sí | NULL, IDX |
+| `ejecucion_pendiente` | BOOLEAN | — | no | — |
+| `socio_comercial_id` | UUID | IDX | sí | NULL, IDX, polimorfica |
 | `creada_en` | TIMESTAMPTZ | — | no | — |
 | `liberada_en` | TIMESTAMPTZ | — | sí | NULL |
 
@@ -40,6 +42,7 @@ append_only: false
 | Regla | Tipo | Columnas |
 | --- | :-: | --- |
 | `ck_retencion_expira` | CHECK | `expira_en`, `motivo` |
+| `ck_retencion_referencia_motivo` | CHECK | `motivo`, `referencia_id`, `referencia_tipo` |
 
 ## Claves foráneas salientes
 

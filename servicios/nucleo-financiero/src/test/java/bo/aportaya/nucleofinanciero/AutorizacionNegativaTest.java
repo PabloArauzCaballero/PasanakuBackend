@@ -3,9 +3,9 @@ package bo.aportaya.nucleofinanciero;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import bo.aportaya.nucleofinanciero.aplicacion.CU10RecargarSaldo.EntradaSolicitud;
 import bo.aportaya.nucleofinanciero.aplicacion.CU10RecargarSaldo.SalidaSolicitud;
 import bo.aportaya.nucleofinanciero.aplicacion.CU15EmitirExtracto.EntradaExtracto;
+import bo.aportaya.nucleofinanciero.aplicacion.SolicitudDeRecarga;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
@@ -49,12 +49,9 @@ import org.junit.jupiter.api.Test;
  * defensa en profundidad), asi que esa SI se puede probar sin `SET ROLE` — no depende
  * de RLS para funcionar.
  *
- * <p><b>Fuera de este archivo, y a proposito</b>: la aprobacion de retiros (H3.S2,
- * {@code CU11AprobacionTest}) NO es un caso de IDOR — {@code RETIRO_APROBAR} es, por
- * diseño, una autoridad TRANSVERSAL a toda cuenta (un oficial de tesoreria aprueba
- * retiros ajenos, esa es la funcion), asi que no hay "propietario" contra quien
- * comparar. Lo unico que ahi se exige es solicitante ≠ aprobador, y eso ya esta
- * probado.
+ * <p><b>Fuera de este archivo, y a proposito</b>: la aprobacion humana de retiros se retiro (F2.L4.M01): ya no hay
+ * ruta, permiso ni estado de aprobacion, asi que no hay nada que aislar por propietario ahi. Que un retiro grande nace
+ * AUTORIZADA lo prueba {@code CU11Test}; que la ruta no existe, {@code RetiroPorIdWebTest}.
  */
 class AutorizacionNegativaTest extends BaseDeBilletera {
 
@@ -198,7 +195,7 @@ class AutorizacionNegativaTest extends BaseDeBilletera {
         Escenario a = deA();
         Escenario b = deB();
         SalidaSolicitud orden = transaccion.execute(t -> recargaCU.solicitar(
-                new EntradaSolicitud("idor-recarga", a.cuenta(), bob("300.00"), bob("0.00"), "QR", Optional.empty()),
+                new SolicitudDeRecarga("idor-recarga", a.cuenta(), bob("300.00"), bob("0.00"), "QR", Optional.empty()),
                 a.ctx()));
 
         assertThat(contarComo(
@@ -227,5 +224,51 @@ class AutorizacionNegativaTest extends BaseDeBilletera {
                         b.ctx())))
                 .as("B no puede emitir el extracto de A sin BILLETERA_VER_TERCEROS")
                 .isInstanceOf(ErrorDeNegocio.class);
+    }
+
+    /** Copia una linea del libro de la cuenta: la usa tambien {@link LibroComoSistemaTest}. */
+    static final String COPIA_DE_UN_MOVIMIENTO =
+            """
+            INSERT INTO nucleo_financiero.movimiento_billetera
+                (id, transaccion_id, cuenta_billetera_id, orden, sentido, monto,
+                 saldo_disponible_posterior, saldo_retenido_posterior, glosa, registrado_en)
+            SELECT gen_random_uuid(), transaccion_id, cuenta_billetera_id, 9, sentido, monto,
+                   0, 0, 'copia de prueba', now()
+              FROM nucleo_financiero.movimiento_billetera WHERE cuenta_billetera_id = ? LIMIT 1
+            """;
+
+    @Test
+    @DisplayName("RLS: el titular ve los movimientos de SU billetera y no los de otra")
+    void titularLeeSusMovimientos() throws SQLException {
+        Escenario a = deA();
+        Escenario b = deB();
+        fixtura.acreditar(a.cuenta(), new BigDecimal("50.00"));
+
+        assertThat(contarComo(
+                        a.usuario(),
+                        "SELECT count(*)::int FROM nucleo_financiero.movimiento_billetera WHERE cuenta_billetera_id = ?",
+                        a.cuenta()))
+                .isPositive();
+        assertThat(contarComo(
+                        b.usuario(),
+                        "SELECT count(*)::int FROM nucleo_financiero.movimiento_billetera WHERE cuenta_billetera_id = ?",
+                        a.cuenta()))
+                .isZero();
+    }
+
+    @Test
+    @DisplayName("RLS: el titular NO puede escribir un movimiento en su propia billetera (seria fabricarse saldo)")
+    void titularNoEscribeElLibro() throws SQLException {
+        Escenario a = deA();
+        fixtura.acreditar(a.cuenta(), new BigDecimal("50.00"));
+
+        assertThatThrownBy(() -> comoUsuario(a.usuario(), conexion -> {
+                    try (PreparedStatement ps = conexion.prepareStatement(COPIA_DE_UN_MOVIMIENTO)) {
+                        ps.setObject(1, a.cuenta());
+                        ps.executeUpdate();
+                    }
+                }))
+                .isInstanceOf(SQLException.class)
+                .hasMessageContaining("row-level security");
     }
 }

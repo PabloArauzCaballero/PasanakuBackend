@@ -5,6 +5,7 @@ import static bo.aportaya.identidad.generado.Tables.DISPOSITIVO;
 import static bo.aportaya.identidad.generado.Tables.FACTOR_MFA;
 import static bo.aportaya.identidad.generado.Tables.INTENTO_AUTENTICACION;
 import static bo.aportaya.identidad.generado.Tables.SESION;
+import static bo.aportaya.identidad.generado.Tables.SOLICITUD_RECUPERACION_ACCESO;
 
 import java.time.Duration;
 import java.time.OffsetDateTime;
@@ -65,14 +66,40 @@ public class AccesoRepositorio {
                 .execute();
     }
 
+    /**
+     * IDCU-FRAGIL-101 (F1.L4.M14): serializa los ingresos de UN usuario hasta el fin de la
+     * transaccion. El conteo de fallidos lee lo confirmado; sin este candado N peticiones
+     * paralelas ven cada una solo su propio intento y la cuenta nunca llega al tope.
+     * Advisory lock y no {@code FOR UPDATE}: no pide permiso de escritura sobre {@code usuario}
+     * al rol del servicio, y la clave es el id, asi que no frena a los demas usuarios.
+     */
+    public void serializarPorUsuario(DSLContext dsl, UUID usuarioId) {
+        dsl.execute("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))", "ingreso:" + usuarioId);
+    }
+
+    /**
+     * Fallos consecutivos de verdad: los posteriores al ultimo ingreso exitoso (si cae en la
+     * ventana), sin contar {@code FACTOR_REQUERIDO}. Ese no es un fallo: es el primer paso
+     * de todo ingreso con segundo factor. Contarlo —y no cortar en el exito— bloqueaba 30
+     * minutos al operador que entraba varias veces seguidas y despues tipeaba mal una vez.
+     * La contrasena equivocada y el codigo equivocado ({@code TOKEN_VENCIDO}) siguen sumando.
+     */
     public int fallidosConsecutivos(DSLContext dsl, UUID usuarioId, OffsetDateTime desde) {
+        OffsetDateTime ultimoExito = dsl.select(DSL.max(INTENTO_AUTENTICACION.FECHA_HORA))
+                .from(INTENTO_AUTENTICACION)
+                .where(INTENTO_AUTENTICACION.USUARIO_ID.eq(usuarioId).and(INTENTO_AUTENTICACION.EXITOSO.isTrue()))
+                .fetchOne(0, OffsetDateTime.class);
+        var desdeCuando = ultimoExito != null && ultimoExito.isAfter(desde)
+                ? INTENTO_AUTENTICACION.FECHA_HORA.gt(ultimoExito)
+                : INTENTO_AUTENTICACION.FECHA_HORA.ge(desde);
         return dsl.fetchCount(
                 INTENTO_AUTENTICACION,
                 INTENTO_AUTENTICACION
                         .USUARIO_ID
                         .eq(usuarioId)
                         .and(INTENTO_AUTENTICACION.EXITOSO.isFalse())
-                        .and(INTENTO_AUTENTICACION.FECHA_HORA.ge(desde)));
+                        .and(INTENTO_AUTENTICACION.MOTIVO_FALLO.isDistinctFrom("FACTOR_REQUERIDO"))
+                        .and(desdeCuando));
     }
 
     /** El dispositivo nuevo nace con {@code es_confiable = false}. Sin excepciones. */
@@ -115,6 +142,16 @@ public class AccesoRepositorio {
                 .orderBy(FACTOR_MFA.ES_PRINCIPAL.desc())
                 .limit(1)
                 .fetchOptional(FACTOR_MFA.TIPO);
+    }
+
+    /** R-SEG-11 / ADR-038 §5: ¿se reinscribio el factor de esta persona por recuperacion asistida desde {@code desde}? */
+    public boolean factorReinscritoDesde(DSLContext dsl, UUID usuarioId, OffsetDateTime desde) {
+        return dsl.fetchExists(dsl.selectOne()
+                .from(SOLICITUD_RECUPERACION_ACCESO)
+                .where(SOLICITUD_RECUPERACION_ACCESO.USUARIO_ID.eq(usuarioId))
+                .and(SOLICITUD_RECUPERACION_ACCESO.ALCANCE.eq("FACTOR"))
+                .and(SOLICITUD_RECUPERACION_ACCESO.ESTADO.eq("COMPLETADA"))
+                .and(SOLICITUD_RECUPERACION_ACCESO.COMPLETADA_EN.ge(desde)));
     }
 
     public SesionAbierta abrirSesion(

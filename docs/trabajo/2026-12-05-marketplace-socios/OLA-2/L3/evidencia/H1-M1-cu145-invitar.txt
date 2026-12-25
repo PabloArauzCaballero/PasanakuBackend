@@ -1,0 +1,26 @@
+$ export BD_URL_ADMIN=jdbc:postgresql://127.0.0.1:5432/pasanaku TESTCONTAINERS_RYUK_DISABLED=true
+$ ./gradlew :servicios:identidad:spotlessApply :servicios:identidad:integrationTest --tests '*CU145Invitar*' --no-daemon
+> Task :servicios:identidad:integrationTest
+BUILD SUCCESSFUL in 48s
+EXIT=0
+
+$ resumen de build/test-results/integrationTest/TEST-*CU145Invitar*.xml
+<testsuite name="bo.aportaya.identidad.socios.CU145InvitarUsuarioDeSocioTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-05T14:29:24.954Z"
+testcase name="Dado un participante con correo · Cuando publicidad lo invita · Entonces recibe ANUNCIANTE y UN correo con el enlace al portal de socios y el token en el fragmento, guardado solo como hash"
+testcase name="Dado el correo de una persona del equipo interno · Cuando publicidad la invita · Entonces 422 AP-CU145-07, sin rol, sin token y sin correo"
+testcase name="Dados dos pedidos SIMULTANEOS con la misma clave · Entonces hay un solo token, un solo rol y un solo correo (el candado sobre la clave ordena la carrera)"
+testcase name="Dada una clave ya usada para invitar a otra persona · Cuando se reusa con otro correo · Entonces 422 AP-CU145-08 y no se escribe nada para la segunda persona"
+testcase name="Dada la misma Idempotency-Key · Cuando publicidad repite el pedido · Entonces devuelve el mismo usuario, no duplica el rol y NO manda otro correo"
+testcase name="Dada una segunda invitacion (otra clave) a la misma persona · Entonces la anterior queda INVALIDADA: una sola invitacion viva por persona"
+testcase name="Dado un correo sin cuenta · Cuando publicidad lo invita · Entonces no se escribe nada (CuentaNuevaPendiente, DECISION_REQUIRED L3-A7: la base exige telefono y fecha que el contrato no trae)"
+testcase name="Dado un participante que ya tiene TOTP confirmado · Cuando publicidad lo invita · Entonces recibe ANUNCIANTE y no se le manda credencial nueva (invitacionEnviada = false)"
+
+$ ./gradlew :servicios:identidad:spotlessApply :servicios:identidad:test --tests '*UrlDelPortalDeSocios*' :servicios:identidad:integrationTest --tests '*CU145Invitar*' --no-daemon   (re-corrida tras corregir el trim de la URL)
+BUILD SUCCESSFUL in 32s
+EXIT=0
+<testsuite name="bo.aportaya.identidad.socios.infraestructura.UrlDelPortalDeSociosTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-05T14:30:19.285Z"
+<testsuite name="bo.aportaya.identidad.socios.CU145InvitarUsuarioDeSocioTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-05T14:30:26.462Z"
+testcase name="con URL valida devuelve la URL sin espacios"
+testcase name="vacia en local: arranca, pero invitar a un socio falla cerrado en vez de mandar un enlace roto"
+testcase name="una URL que no es http(s) absoluta no arranca"
+testcase name="vacia en un perfil que no es local (test, prod o sin perfil): identidad no arranca"

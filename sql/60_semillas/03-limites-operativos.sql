@@ -1,5 +1,5 @@
 -- Límites operativos por nivel de debida diligencia.
--- GENERADO desde seeders/minimos/03-limites-operativos.json — no editar a mano.
+-- GENERADO desde infra/seeders/minimos/03-limites-operativos.json — no editar a mano.
 
 INSERT INTO limite_operativo_billetera (concepto, nivel_debida_diligencia, ventana, monto_maximo, cantidad_maxima, moneda, base_normativa, vigente_desde, activo) VALUES
   ('SALDO_MAXIMO', 'SIMPLIFICADA', 'OPERACION', 2000, NULL, 'BOB', 'PROVISIONAL — confirmar con legal contra el reglamento vigente del BCB y la RNSF', current_date, TRUE),

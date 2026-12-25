@@ -1,0 +1,27 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "conversaciones.conversacion_iniciada",
+  "description": "Carga de aportaya.conversaciones.conversacion_iniciada. Extraido de: servicios/conversaciones/src/main/java/bo/aportaya/conversaciones/infraestructura/chat/EventosDelChat.java",
+  "type": "object",
+  "properties": {
+    "clienteId": {
+      "type": "string"
+    },
+    "conversacionId": {
+      "type": "string"
+    },
+    "publicacionOrigenId": {
+      "type": "string"
+    },
+    "socioId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "clienteId",
+    "conversacionId",
+    "publicacionOrigenId",
+    "socioId"
+  ],
+  "additionalProperties": false
+}

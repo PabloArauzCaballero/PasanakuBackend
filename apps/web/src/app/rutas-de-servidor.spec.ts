@@ -6,7 +6,7 @@ import { serverRoutes } from './app.routes.server'
  * **Estático por omisión** (ADR-041): SSR se declara ruta por ruta, y esta prueba
  * enumera cuáles. Crece solo si alguien lo cambia a propósito.
  *
- * `planes/14` F9.3 pide seis rutas `Server`. Acá son cinco: `contrato-de-adhesion` y
+ * `docs/planes/14` F9.3 pide seis rutas `Server`. Acá son cinco: `contrato-de-adhesion` y
  * `legal/estado-regulatorio` no tienen hoy un contrato público de lectura en
  * `servicios/cumplimiento` (ver la nota en `app.routes.server.ts` y el informe del
  * carril W), así que se sirven `Prerender` en vez de inventar una respuesta del
@@ -25,6 +25,17 @@ describe('rutas de servidor', () => {
       const r = serverRoutes.find((r) => r.path === ruta)
       expect(r?.headers?.['X-Robots-Tag'], `${ruta} sin X-Robots-Tag`).toBe('noindex, nofollow')
     }
+  })
+
+  it('la invitación por enlace va en cliente, noindex y sin referrer: una ruta con parámetros no se puede prerenderizar (rompía `ng build`)', () => {
+    const r = serverRoutes.find((r) => r.path === 'invitacion/:grupoId/:invitacionId')
+    expect(r?.renderMode).toBe(RenderMode.Client)
+    expect(r?.headers?.['X-Robots-Tag']).toBe('noindex, nofollow')
+    expect(r?.headers?.['Referrer-Policy']).toBe('no-referrer')
+    expect(r?.headers?.['Cache-Control']).toBe('no-store')
+    // Ninguna ruta con parámetros puede quedar en el prerender de `**`: sin `getPrerenderParams` el build falla.
+    const conParametros = (serverRoutes.at(-1)?.path ?? '') === '**' ? serverRoutes.filter((x) => x.path.includes(':') && x.renderMode === RenderMode.Prerender) : []
+    expect(conParametros).toEqual([])
   })
 
   it('ninguna ruta de servidor deja cachear datos vivos sin decirlo', () => {

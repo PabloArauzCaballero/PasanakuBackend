@@ -1,0 +1,327 @@
+# H2.S1.M1 — mapa de carpetas de la raiz: salida literal (2026-12-03, EJEC-E1)
+# Base: origin/dev. Solo lectura: ningun archivo se movio.
+
+$ git log -1 --format="%H %s" origin/dev
+f9d5a597705114aa7c311c1ced5f641ac267295e Merge pull request #592 from PabloArauzCaballero/claude/osv-ghsa-549f
+
+$ git ls-files | cut -d/ -f1 | sed "s/^\"//" | sort | uniq -c   # entradas versionadas de la raiz (el " inicial es de rutas con acentos citadas)
+ 371 .agents
+ 400 .claude
+   1 .dockerignore
+   1 .editorconfig
+   1 .gitattributes
+   9 .github
+   1 .gitignore
+   1 .gitleaks.toml
+   1 .gitleaksignore
+   1 .yarnrc.yml
+   1 AGENTS.md
+   1 CLAUDE.md
+   1 PENDIENTES.md
+   1 PROGRESO.md
+   1 README.md
+1844 apps
+   1 bd
+   1 build.gradle.kts
+  11 buildSrc
+   8 carga
+  26 clientes
+ 248 contratos
+  59 despliegue
+   1 docker-compose.coolify.yml
+5427 docs
+  18 entregables
+  96 evidencia
+   4 gradle
+   1 gradle.properties
+   1 gradlew
+   1 gradlew.bat
+  11 herramientas
+  24 landing
+   1 package.json
+ 894 packages
+  61 planes
+ 239 plataforma
+  36 postman
+  58 scripts
+  60 seeders
+2471 servicios
+   1 settings-gradle.lockfile
+   1 settings.gradle.kts
+ 474 sql
+   1 tools
+   1 tsconfig.base.json
+   1 turbo.json
+   1 yarn.lock
+
+$ git ls-files | cut -d/ -f1 | sed "s/^\"//" | sort -u | wc -l
+      48
+
+$ ls -A   # worktree: .git es un archivo de worktree; .agents/.claude son config de agentes
+.agents
+.claude
+.dockerignore
+.editorconfig
+.git
+.gitattributes
+.github
+.gitignore
+.gitleaks.toml
+.gitleaksignore
+.yarnrc.yml
+AGENTS.md
+CLAUDE.md
+PENDIENTES.md
+PROGRESO.md
+README.md
+apps
+bd
+build.gradle.kts
+buildSrc
+carga
+clientes
+contratos
+despliegue
+docker-compose.coolify.yml
+docs
+entregables
+evidencia
+gradle
+gradle.properties
+gradlew
+gradlew.bat
+herramientas
+landing
+package.json
+packages
+planes
+plataforma
+postman
+scripts
+seeders
+servicios
+settings-gradle.lockfile
+settings.gradle.kts
+sql
+tools
+tsconfig.base.json
+turbo.json
+yarn.lock
+
+$ ls -d infra docs/planes docs/entregables docs/evidencia docs/PROGRESO.md docs/PENDIENTES.md herramientas/extraer_anexos.py   # choques de destino
+ls: docs/PENDIENTES.md: No such file or directory
+ls: docs/PROGRESO.md: No such file or directory
+ls: docs/entregables: No such file or directory
+ls: docs/evidencia: No such file or directory
+ls: docs/planes: No such file or directory
+ls: herramientas/extraer_anexos.py: No such file or directory
+ls: infra: No such file or directory
+exit=1
+
+$ ls docs   # destino del grupo docs
+Arquitectura
+Auditoria-Robustez.md
+CasosDeUso
+Contrato de implementación para IA.md
+Cumplimiento.md
+Flujo de pantallas · app del participante.md
+Flujo de pantallas · backoffice administrador.md
+Flujo funcional · recorrido del usuario.md
+Flujo funcional · usuario administrador.md
+Frontend
+Index.md
+Modelos
+Procedimiento de desarrollo.md
+Pruebas.md
+Restricciones.md
+Seguridad.md
+Stack.md
+Views
+auditoria-produccion
+auditoria-recursos
+catalogo-de-datos.md
+catalogo-de-flujos
+entidades
+implementation
+operacion
+poder-de-compra
+proveedores
+textos
+trabajo
+
+$ ls tools herramientas herramientas/*
+herramientas:
+aliado_simulado
+proveedor_simulado
+
+herramientas/aliado_simulado:
+__init__.py
+modelo.py
+servidor.py
+test_aliado.py
+
+herramientas/proveedor_simulado:
+README.md
+__init__.py
+modelo.py
+servidor.py
+test_escenario_publicado.py
+test_proveedor.py
+test_servidor_adverso.py
+
+tools:
+extraer_anexos.py
+
+$ ls bd despliegue sql seeders carga carga/k6
+bd:
+build.gradle.kts
+
+carga:
+k6
+
+carga/k6:
+README.md
+_comun.js
+login.js
+outbox.js
+replay-idempotente.js
+retiro.js
+saldo.js
+transferencia.js
+
+despliegue:
+Dockerfile
+Dockerfile.esquema
+TEST.md
+alertas
+aplicar-esquema.sh
+compose
+coolify
+diagnosticos
+ensayos
+host
+infra.yml
+nginx
+observabilidad
+
+seeders:
+README.md
+dev
+minimos
+volumen
+
+sql:
+00_base
+10_tablas
+15_infra
+20_claves
+30_indices
+35_append_only
+40_reglas
+50_verificacion
+60_semillas
+61_dev
+62_volumen
+README.md
+aplicar.sql
+
+$ git ls-tree --name-only HEAD evidencia/ entregables/
+entregables/PR13-carril.md
+entregables/PR8-carril.md
+entregables/brecha-auditoria.md
+entregables/brecha-observabilidad.md
+entregables/cableado-app-config.md
+entregables/contrato-dialogo.md
+entregables/contrato-formulario.md
+entregables/contrato-view-state.md
+entregables/decision-doble-clientes-angular.md
+entregables/decision-doble-clientes-dart.md
+entregables/decision-httpbackend.md
+entregables/defines-por-plataforma.md
+entregables/estado-pantalla-caso.md
+entregables/estado-pantalla-piloto.md
+entregables/hallazgo-g100-sin-variante-oscura.md
+entregables/hallazgo-input-caso-router.md
+entregables/hallazgos-sesion.md
+entregables/inventario-estados.md
+evidencia/H-build-completo-exit0.txt
+evidencia/H-e2e-completo-19-pass.txt
+evidencia/H-e2e-real-12-pass.txt
+evidencia/H-lint-final.txt
+evidencia/H-testfront-completo-279-pass.txt
+evidencia/H-testfront-completo-280-pass.txt
+evidencia/H-testfront-completo-305-pass.txt
+evidencia/H1-S1-M1-sha.txt
+evidencia/H1-S1-M2-scripts-raiz.txt
+evidencia/H1-S1-M2-scripts.txt
+evidencia/H1-S1-M3-baseline-caso.txt
+evidencia/H1-S1-M3-ci-real.txt
+evidencia/H1-S1-M3-test-front.txt
+evidencia/H1-S1-M3-typecheck-caso.txt
+evidencia/H2-S1-M2.txt
+evidencia/H2-S2-completo.txt
+evidencia/H2-S3-analyze.txt
+evidencia/H2-S3-movil-55-pass.txt
+evidencia/H2-completo-24-pass.txt
+evidencia/H3-H4-caso-10-pass.txt
+evidencia/H3-S1-S2-nucleo-29-pass.txt
+evidencia/H3-completo-38-pass.txt
+evidencia/H4-S1-M1-humo-real.txt
+evidencia/H4-S1-M2-humo-spec.txt
+evidencia/H4-y-final-43-pass.txt
+evidencia/carril-D3
+evidencia/carril-K
+evidencia/carril-R
+
+$ git ls-tree --name-only HEAD planes/ | wc -l
+      28
+
+$ grep -nE "include|raiz|despliegue/|sql/|seeders/" bd/build.gradle.kts settings.gradle.kts
+bd/build.gradle.kts:5:// El esquema NO se escribe aca: sale de scripts/generar_ddl.py y vive en sql/.
+bd/build.gradle.kts:7:val raiz = rootProject.layout.projectDirectory.asFile
+bd/build.gradle.kts:8:val compose = File(raiz, "despliegue/compose/base.yml").absolutePath
+bd/build.gradle.kts:36:val aplicar = psql("aplicar", "16 esquemas, 14 roles, las tablas, las reglas y los permisos", "sql/aplicar.sql")
+bd/build.gradle.kts:40:    description = "Genera el SQL de semillas desde seeders/ (valida la frontera dev / minimos)"
+bd/build.gradle.kts:41:    workingDir = raiz
+bd/build.gradle.kts:45:val semillas = psql("semillas", "Los 20 catalogos minimos — los mismos que van a produccion", "sql/60_semillas/sembrar.sql")
+bd/build.gradle.kts:46:val dev = psql("dev", "Datos de desarrollo — NUNCA en produccion (seeders/dev)", "sql/61_dev/sembrar_dev.sql")
+bd/build.gradle.kts:47:val verificaciones = psql("verificaciones", "sql/50_verificacion/verificaciones.sql", "sql/50_verificacion/verificaciones.sql")
+bd/build.gradle.kts:54:// esquema, y el esquema sale del mismo sql/ para las dos bases.
+bd/build.gradle.kts:58:    workingDir = raiz
+settings.gradle.kts:34:include(":bd")
+settings.gradle.kts:49:).forEach { include(":plataforma:$it") }
+settings.gradle.kts:55:    ?.forEach { include(":servicios:${it.name}") }
+
+$ grep -nE "^(planes|seeders|docs|scripts|landing|!scripts)" .dockerignore
+7:docs
+8:planes
+9:landing
+10:seeders
+14:scripts
+15:!scripts/generar_errores.py
+16:!scripts/modelo.py
+
+$ grep -nE "COPY (bd|sql|scripts|despliegue)" despliegue/Dockerfile despliegue/Dockerfile.esquema
+despliegue/Dockerfile:35:COPY bd bd
+despliegue/Dockerfile:40:COPY scripts scripts
+despliegue/Dockerfile:41:COPY sql/40_reglas/restricciones.sql sql/40_reglas/restricciones.sql
+despliegue/Dockerfile:42:COPY sql/50_verificacion/prueba_humo.sql sql/50_verificacion/prueba_humo.sql
+despliegue/Dockerfile.esquema:19:COPY sql /sql
+despliegue/Dockerfile.esquema:20:COPY despliegue/aplicar-esquema.sh /aplicar-esquema.sh
+
+$ grep -nE "^/(sql|despliegue|seeders|planes|bd|carga|tools)/" .github/CODEOWNERS
+31:/sql/                         @PabloArauzCaballero
+43:/despliegue/              @PabloArauzCaballero
+
+$ grep -nE "resolve\(\"sql\"\)" plataforma/comun-pruebas/src/main/java/bo/aportaya/plataforma/pruebas/BaseDePrueba.java   # la raiz se detecta por sql/
+87:                .withFileSystemBind(repositorio.resolve("sql").toString(), "/repo/sql", BindMode.READ_ONLY)
+125:        while (actual != null && !Files.isDirectory(actual.resolve("sql"))) {
+
+$ grep -n "despliegue/\|sql/\|bd/\|seeders/" "docs/Arquitectura/Estructura del repositorio.md" docs/Arquitectura/repository-boundaries.md | head
+docs/Arquitectura/Estructura del repositorio.md:59:├── despliegue/
+docs/Arquitectura/Estructura del repositorio.md:64:├── sql/                         esquema generado (no se edita a mano)
+docs/Arquitectura/Estructura del repositorio.md:69:**Un solo repositorio** aunque los servicios sean catorce: la bóveda, `sql/` y los
+docs/Arquitectura/Estructura del repositorio.md:175:| `despliegue/Dockerfile`, `despliegue/compose/` base | Ola 0 y Ola 5 |
+docs/Arquitectura/Estructura del repositorio.md:176:| `sql/**`, `docs/**`, `scripts/**` | Nadie durante los carriles. Cambio de modelo = para todo y se hace en troncal |
+docs/Arquitectura/Estructura del repositorio.md:182:  `Job` de despliegue solo aplica lo que ya está en `sql/`.
+docs/Arquitectura/repository-boundaries.md:7:| `servicios/`, `plataforma/`, `bd/`, `sql/`, `seeders/` y descriptores | `apps/web`, `apps/backoffice`, `apps/movil`, `packages/`, Yarn y Turborepo | OpenAPI fuente pertenece a Backend; clientes Angular/Dart se generan allí y se publican de forma inmutable por SHA de commit |

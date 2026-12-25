@@ -1,0 +1,9 @@
+$ (host TEST) set -uo pipefail; TODO_O corregido (grep -qE ... <<< "$CAMBIOS") sobre ade64a955..69fa42bb1
+archivos: 1735
+kong: SI
+kong: SI
+kong: SI
+backoffice: SI
+control negativo: NO
+troncal: SI
+10

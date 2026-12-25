@@ -1,0 +1,2 @@
+BUILD SUCCESSFUL in 23s
+$ ./gradlew :servicios:transparencia:webTest --tests *ReputacionControllerWebTest* -> BUILD SUCCESSFUL (incluye leerLaBitacoraNoSella y conElPermisoPropioPasaLaGuardia)

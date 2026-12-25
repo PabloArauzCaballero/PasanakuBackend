@@ -1,0 +1,8 @@
+$ ./gradlew :servicios:cumplimiento:integrationTest --tests CUCumplimientoRolRealTest   # ANTES del arreglo (dev da44e755)
+CUCumplimientoRolRealTest > EJEC-6 · con svc_cumplimiento, la persona declara ser PEP nacional (CU-03) y su diligencia sube a REFORZADA FAILED
+        org.postgresql.util.PSQLException: ERROR: new row violates row-level security policy for table "declaracion_pep"
+CUCumplimientoRolRealTest > EJEC-6 · con svc_cumplimiento, la persona declara que no es PEP (CU-03) y queda su calificacion FAILED
+        org.postgresql.util.PSQLException: ERROR: new row violates row-level security policy for table "declaracion_pep"
+3 tests completed, 2 failed
+> Task :servicios:cumplimiento:integrationTest FAILED
+BUILD FAILED in 21s

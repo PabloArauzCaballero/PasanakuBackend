@@ -1,0 +1,302 @@
+# REV-D2 — Revisión ronda 2 del lote D (PR #572) — salidas literales recortadas
+# Revisor independiente (sesión de nube), 2026-12-03. Rama revisada: claude/kong-d-observabilidad @ bc59ca3cf.
+# Valores de entrada sintéticos; la contraseña de Grafana fue aleatoria de la sesión y no se pega.
+
+## (3) Alcance — base del lote = merge-base con origin/pablo/plataforma/kong-capturas-microservicios = f8ed5943f
+$ git diff --name-only f8ed5943...HEAD
+despliegue/observabilidad/compose.yml
+despliegue/observabilidad/grafana/aprovisionamiento/datasources/datasources.yml
+despliegue/observabilidad/loki.yml
+despliegue/observabilidad/otel-collector.yml
+despliegue/observabilidad/tempo.yml
+docs/Arquitectura/ADR-061 Debezium descartado.md
+docs/Arquitectura/ADR-062 Vault descartado por ahora.md
+docs/Arquitectura/ADR-063 mTLS y service mesh descartados por ahora.md
+docs/Arquitectura/_Arquitectura.md
+docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H5.S2.M1.txt
+docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H5.S2.M2.txt
+docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H5.S2.M3.txt
+docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H5.S3.ADR-contador.txt
+docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H5.S3.M1.txt
+docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H5.S3.M2.txt
+docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/H5.S3.M3.txt
+docs/trabajo/2026-12-02-kong-capturas-microservicios/evidencia/REVISOR-D.txt
+docs/trabajo/2026-12-02-kong-capturas-microservicios/sesiones/entregas/D.md
+docs/trabajo/2026-12-02-kong-capturas-microservicios/sesiones/lote-D.md
+docs/trabajo/2026-12-02-kong-capturas-microservicios/sesiones/pedidos/D.md
+docs/trabajo/2026-12-02-kong-capturas-microservicios/sesiones/veredictos/D.md
+planes/00 Plan maestro.md
+$ git diff 5287f2773 HEAD -- sesiones/lote-D.md   (copia de la ampliación del orquestador)
+0
+$ git diff f8ed5943...HEAD -- "planes/00 Plan maestro.md" | grep "^[-+]|"
+-| `docs/` — bóveda | **Completa**: 115 casos de uso, 341 entidades, 665 relaciones, 194 restricciones, 56 ADR |
++| `docs/` — bóveda | **Completa**: 115 casos de uso, 341 entidades, 665 relaciones, 194 restricciones, 59 ADR |
+$ git diff f8ed5943...HEAD -- docs/Arquitectura/_Arquitectura.md | grep -c "^+|"
+3
+$ git diff f8ed5943...HEAD -- "*Test*" "*test*" | wc -l
+0
+$ git diff --name-only --diff-filter=A f8ed5943...HEAD | grep -ciE "\.(png|jpe?g|webp|gif|webm|mp4)$"
+0
+
+## (3b) Contador de ADR — gate en D sola y simulación de merge con origin/claude/kong-b-gateway @ e9eba890f
+$ python3 scripts/verificar_boveda.py (rama D)
+          cifras vigentes: 115 casos de uso · 363 tablas · 341 entidades · 194 restricciones · 59 ADR
+
+TODO OK
+$ git merge origin/claude/kong-b-gateway (worktree desechable) -> CONFLICT en _Arquitectura.md y planes/00 Plan maestro.md (esperado)
+# resuelto: las 4 filas (059, 061, 062, 063) y "60 ADR"
+          cifras vigentes: 115 casos de uso · 363 tablas · 341 entidades · 194 restricciones · 60 ADR
+
+TODO OK
+exit=0
+# contraprueba: mismo merge con "59 ADR"
+  FALLA · ninguna cifra desfasada en los planes ['planes/00 Plan maestro.md: dice 59 ADR, son 60']
+1 FALLAS
+exit=1
+
+## (2) Conteo del ADR-063
+$ git ls-files | grep -iE "AutorizacionNegativa[A-Za-z]*Test\.java$"
+servicios/aportes/src/test/java/bo/aportaya/aportes/AutorizacionNegativaTest.java
+servicios/auditoria/src/test/java/bo/aportaya/auditoria/AutorizacionNegativaTest.java
+servicios/cumplimiento/src/test/java/bo/aportaya/cumplimiento/web/AutorizacionNegativaWebTest.java
+servicios/identidad/src/test/java/bo/aportaya/identidad/web/UsuariosAutorizacionNegativaWebTest.java
+servicios/notificaciones/src/test/java/bo/aportaya/notificaciones/web/AutorizacionNegativaWebTest.java
+servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/AutorizacionNegativaTest.java
+$ for s in servicios/*: git grep -l "isUnauthorized()" -- servicios/$s/src/test/* | wc -l
+aportes=10 auditoria=3 cumplimiento=6 entregas=3 erp=4 garantia=2 grupos=13 identidad=21 inversiones=0 notificaciones=4 nucleo-financiero=11 organizador=3 publicidad=1 tarifas=3 transparencia=3 
+con 401: 14 de 15
+$ grep -n "no tienen\|hoy en aportes" ADR-063
+0
+$ sed -n 86,95p ADR-063
+- El control continuo son las matrices de autorización negativa de cada suite. Contadas el 2026-12-03
+  (`git ls-files | grep -iE "AutorizacionNegativa[A-Za-z]*Test\.java$"`) son **6**:
+  - **3** con el nombre exacto `AutorizacionNegativaTest` — `servicios/aportes/…/AutorizacionNegativaTest.java`,
+    `servicios/auditoria/…/AutorizacionNegativaTest.java` y `servicios/nucleo-financiero/…/AutorizacionNegativaTest.java` —,
+    que prueban la pertenencia del recurso (nivel de objeto: otro usuario u otro grupo → falso);
+  - **3** web — `servicios/cumplimiento/…/web/AutorizacionNegativaWebTest.java`,
+    `servicios/notificaciones/…/web/AutorizacionNegativaWebTest.java` e
+    `servicios/identidad/…/web/UsuariosAutorizacionNegativaWebTest.java` —, que prueban 401 sin token y 403 con otro rol.
+  Además, 14 de los 15 servicios tienen al menos un test con `isUnauthorized()`
+  (`git grep -l "isUnauthorized()" -- 'servicios/*/src/test/*'`); el único sin ninguno es `inversiones`.
+
+## (5) Comentario de datasources.yml
+$ sed -n 4,7p despliegue/observabilidad/grafana/aprovisionamiento/datasources/datasources.yml
+# tracesToLogsV2 → Loki filtra los logs por el trace id de OTel. HOY ESE ENLACE NO DEVUELVE NADA: el
+# log de los servicios lleva `trazaId` (= X-Request-Id), no el trace id de OTel. Queda condicionado a
+# PED-D1 (sesiones/pedidos/D.md): cuando comun-web imprima el trace id en el log, el salto funciona.
+# Mientras tanto, la búsqueda por correlación es en Loki: {service_name="…"} |= "<trazaId>".
+
+## (4a) H5.S2.M1 — script de log de la evidencia (líneas 102-121 de H5.S2.M1.txt, literal), 3 corridas
+# Stack: worktree de origin/claude/kong-b-gateway @ e9eba890f + despliegue/observabilidad/ de la rama D encima;
+$ docker compose -f base.yml -f ../observabilidad/compose.yml --profile base --profile observabilidad up -d --wait --no-build postgres pgbouncer redis kafka otel-collector prometheus tempo loki grafana gateway
+exit=0 (gateway, tempo, loki, grafana, prometheus, kafka, postgres, pgbouncer, redis Healthy/Up). Imágenes de Docker Hub vía mirror.gcr.io (429), mismas etiquetas.
+stream: {'log_iostream': 'stdout', 'service_name': 'prueba-h5s2m1', 'trazaId': 'bc92505b-b50f-410e-8885-eaa1bdf85b4b'}
+resultados: 1 (intento 3)
+exit=0
+stream: {'log_iostream': 'stdout', 'service_name': 'prueba-h5s2m1', 'trazaId': 'fe9865e2-3311-417c-b88e-9deab61f22ad'}
+resultados: 1 (intento 3)
+exit=0
+stream: {'log_iostream': 'stdout', 'service_name': 'prueba-h5s2m1', 'trazaId': 'd2162c40-60ee-401c-bc22-143c7fd10a66'}
+resultados: 1 (intento 3)
+exit=0
+uid/tempo: {"message":"Data source is working","status":"OK"}
+uid/loki: {"message":"Data source successfully connected.","status":"OK"}
+uid/prometheus: {"details":{"application":"Prometheus","features":{"rulerApiEnabled":false}},"message":"Successfully queried the Prometh
+
+## (4b) H5.S3.M1 — OutboxE2ETest sobre el ADR-061 vigente (estado: aceptada)
+$ ./gradlew --no-daemon -q :plataforma:comun-mensajeria:e2eTest --tests 'bo.aportaya.plataforma.mensajeria.OutboxE2ETest'
+exit=0
+<testsuite name="bo.aportaya.plataforma.mensajeria.OutboxE2ETest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-03T06:03:48.668Z" time="18.982">
+
+## (1) H5.S2.M2 — Kong REAL del lote B (origin/claude/kong-b-gateway @ e9eba890f; su despliegue/ es idéntico a 50279262d)
+# Montaje: worktree desechable de B + despliegue/observabilidad/ de D encima (estado post-merge). Kong = imagen del Dockerfile de B
+#   (docker build -f despliegue/kong/Dockerfile --build-arg CONFIG=kong.yml -t aportaya/kong:local despliegue/kong) con el servicio
+#   gateway de SU base.yml. identidad = bootJar del árbol de B (./gradlew :servicios:identidad:bootJar -x test → exit=0, tras
+#   psql -f sql/aplicar.sql → psql_exit=0 y generateJooq), env de servicios.yml generado por scripts/generar_compose.py, en
+#   eclipse-temurin:21-jre con alias de red 'identidad'. DESVÍO declarado: sin --read-only/tmpfs (la tmpfs noexec impide a JNA
+#   cargar Argon2: UnsatisfiedLinkError 'failed to map segment'); no toca la traza. MinIO no levantado (quay.io bloqueado).
+# Sonda propia del revisor (no la del ejecutor): POST /api/v1/sesiones por Kong 127.0.0.1:80 con cuerpo sintético; Tempo por
+#   /api/search (TraceQL) y /api/v2/traces/<id>; espera por condición (tope 60 s). identidad responde 400 a la entrada sintética.
+$ docker exec aportaya-gateway kong version
+3.9.1
+$ docker exec aportaya-gateway sh -c "sed -n 1550,1560p /opt/aportaya/kong.yml"
+- name: opentelemetry
+  config:
+    traces_endpoint: http://otel-collector:4318/v1/traces
+    resource_attributes:
+      service.name: kong
+    propagation:
+      extract:
+      - w3c
+      inject:
+      - preserve
+      default_format: w3c
+$ diff <(docker exec aportaya-gateway cat /opt/aportaya/kong.yml) <(git show origin/claude/kong-b-gateway:despliegue/kong/kong.yml) | wc -l
+0
+$ docker exec aportaya-gateway env | grep TRACING
+KONG_TRACING_INSTRUMENTATIONS=request
+KONG_TRACING_SAMPLING_RATE=1.0
+### niveles correcto, límite (sampled=01 / 00) e inválido 1 (traceparent basura)
+[correcto] POST /api/v1/sesiones traceparent=None -> HTTP 400 t=0.081s
+   TraceQL kong&&identidad con inicio >= pedido -> trazas: 1
+   traza 650aa3a19708e00355831ecdfc3fc233
+   servicios: {'identidad': 5, 'kong': 1}
+   identidad  span=8945fea390fbd0b6 padre=4331fd3c8f6cb437 SPAN_KIND_SERVER 'http post /sesiones'
+   kong       span=4331fd3c8f6cb437 padre=- SPAN_KIND_SERVER 'kong'  [raiz]
+   => kong es raiz y padre del SERVER de identidad: True
+exit=0
+[s01] POST traceparent=00-6e8daf9a3678402f9ef001add664e54c-5b890f0900ad45e1-01 -> HTTP 400 t=0.014s
+   servicios: {'kong': 1}
+   kong       span=acc3202062e202bd padre=5b890f0900ad45e1 SPAN_KIND_SERVER 'kong'  [padre fuera de la traza]
+   => mismo trace id del cliente; padre del span de kong = span del cliente (5b890f0900ad45e1); identidad cuelga de kong: False
+exit=1
+[s00] POST traceparent=00-c8521763f0514638a22ee366154e2a87-0b000f87121349cf-00 -> HTTP 400 t=0.013s
+   Tempo /api/v2/traces/c8521763f0514638a22ee366154e2a87 -> sin spans tras la espera (traza NO registrada)
+exit=0
+[basura] POST /api/v1/sesiones traceparent=basura-no-w3c -> HTTP 400 t=0.012s
+   TraceQL kong&&identidad con inicio >= pedido -> trazas: 1
+   traza 7582bfa32659491baad3a857f72e5c54
+   servicios: {'kong': 1, 'identidad': 5}
+   kong       span=7e849288538594a2 padre=- SPAN_KIND_SERVER 'kong'  [raiz]
+   identidad  span=95ee1876ef37d87e padre=7e849288538594a2 SPAN_KIND_SERVER 'http post /sesiones'
+   => kong es raiz y padre del SERVER de identidad: True
+exit=0
+2026/12/03 06:13:15 [warn] 1418#0: *7650 [kong] w3c.lua:28 [opentelemetry] invalid W3C traceparent header; ignoring., client: 172.18.0.1, server: kong, request: "POST /api/v1/sesiones HTTP/1.1", host:
+# s01 re-corrida con la espera corregida (la sonda cortaba al ver el primer lote de spans)
+[s01] POST traceparent=00-4752dc833b7a4fe488a89133b40c6729-74e7ed18820d4fc4-01 -> HTTP 400 t=0.020s
+   servicios: {'identidad': 5, 'kong': 1}
+   identidad  span=1a1a06c8436b9e96 padre=88d5c61aff696a1a SPAN_KIND_SERVER 'http post /sesiones'
+   kong       span=88d5c61aff696a1a padre=74e7ed18820d4fc4 SPAN_KIND_SERVER 'kong'  [padre fuera de la traza]
+   => mismo trace id del cliente; padre del span de kong = span del cliente (74e7ed18820d4fc4); identidad cuelga de kong: True
+exit=0
+[s01] POST traceparent=00-992852361a2e40b7afbe9c2cba72b33e-e39ffec08a954a2b-01 -> HTTP 400 t=0.011s
+   servicios: {'kong': 1, 'identidad': 5}
+   kong       span=e5c709a7d4d07c8c padre=e39ffec08a954a2b SPAN_KIND_SERVER 'kong'  [padre fuera de la traza]
+   identidad  span=411fce5ddc9f4a2e padre=e5c709a7d4d07c8c SPAN_KIND_SERVER 'http post /sesiones'
+   => mismo trace id del cliente; padre del span de kong = span del cliente (e39ffec08a954a2b); identidad cuelga de kong: True
+exit=0
+# s00 segunda corrida
+[s00] POST traceparent=00-f1970c1577d2441285c4144f2d6e07ab-dd0abfd330e44dd9-00 -> HTTP 400 t=0.013s
+   Tempo /api/v2/traces/f1970c1577d2441285c4144f2d6e07ab -> sin spans tras la espera (traza NO registrada)
+exit=0
+### inválido 2 — Collector apagado de verdad y recuperación
+$ docker stop aportaya-otel-collector
+aportaya-otel-collector
+estado: Exited (0) Less than a second ago
+[caido] POST (Collector apagado) -> HTTP 400 t=0.012s
+[caido] POST (Collector apagado) -> HTTP 400 t=0.006s
+[caido] POST (Collector apagado) -> HTTP 400 t=0.005s
+2026/12/03 06:14:55 [error] 1418#0: *1232 [lua] traces.lua:139: [otel] failed to send request: timeout, context: ngx.timer
+2026/12/03 06:14:55 [warn] 1418#0: *1232 [kong] queue.lua:279 [opentelemetry plugin 9a289925-c208-5c43-bbb1-0a4a5d3af666] queue 9a289925-c208-5c43-bbb1-0a4a5d3af666:traces: handler could not process entries: failed to se
+2026/12/03 06:14:55 [error] 1418#0: *1232 [lua] traces.lua:139: [otel] failed to send request: [cosocket] DNS resolution failed: dns server error: 3 name error. Tried: ["(short)otel-collector:(na) - cache-hit/stale","ote
+$ docker start aportaya-otel-collector
+aportaya-otel-collector
+2026-12-03T06:14:55.855Z	info	service@v0.115.0/service.go:261	Everything is ready. Begin running and processing data.
+[recuperacion] POST /api/v1/sesiones traceparent=None -> HTTP 400 t=0.009s
+exit=1
+[recuperacion] POST /api/v1/sesiones traceparent=None -> HTTP 400 t=0.014s
+   TraceQL kong&&identidad con inicio >= pedido -> trazas: 1
+   traza ec6cc9b280d940f78666de07cf4ca035
+   servicios: {'kong': 1, 'identidad': 5}
+   kong       span=1521c76d351c5ade padre=- SPAN_KIND_SERVER 'kong'  [raiz]
+   identidad  span=b25f8366909470fb padre=1521c76d351c5ade SPAN_KIND_SERVER 'http post /sesiones'
+   => kong es raiz y padre del SERVER de identidad: True
+exit=0
+# (la primera corrida de 'recuperacion' cayó por un HTTP 400 transitorio de la búsqueda de Tempo; la sonda se ajustó para
+#  reintentar la consulta y la segunda corrida es la pegada con exit=0. La traza del primer intento sí llegó: raíz kong.)
+
+## Regresión ronda 1 — H5.S2.M3: grep de PII sobre todo Loki de esta sesión (1 h; incluye logs reales de identidad y Kong)
+# config del Collector sin cambios desde 6c1c2737: git diff --stat 6c1c2737 HEAD -- despliegue/ → solo el comentario de datasources.yml
+lineas en Loki (1 h): 7494 por servicio: {'identidad': 4, 'unknown_service': 7484, 'prueba-h5s2m1': 6}
+  email                        0
+  telefono_bo                  0
+  cuenta_bancaria              0
+  documento_ci                 0
+  payload_qr_emvco             0
+  valores_sinteticos_revisor   0
+# Nota del desvío de identidad: el Dockerfile real (despliegue/Dockerfile:80-95, 144) saca libjnidispatch/libargon2 a /app/nativo y
+# arranca con -Djna.boot.library.path; por eso el read_only + tmpfs noexec funciona en la imagen real. No es un bug: es el montaje del revisor.
+
+## Regresión ronda 1 — H5.S3.M3: suites de 401/403 citadas por la entrega (rama D, postgres con sql/aplicar.sql; sql/ idéntico a B)
+$ ./gradlew --no-daemon -q :servicios:aportes:webTest --tests '*AportesConsultasWebTest' :servicios:cumplimiento:webTest --tests '*ReclamosControllerWebTest' --tests '*AutorizacionNegativaWebTest' :servicios:identidad:webTest --tests '*UsuariosInvitacionesKycWebTest' --tests '*UsuariosAutorizacionNegativaWebTest' :servicios:notificaciones:webTest --tests '*AutorizacionNegativaWebTest' :servicios:aportes:integrationTest --tests '*AutorizacionNegativaTest'
+exit=0
+<testsuite name="bo.aportaya.aportes.AutorizacionNegativaTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-03T06:17:57.910Z" time="11.057">
+<testsuite name="GET — lo que este servicio le contesta a los otros" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-03T06:17:38.157Z" time="13.238">
+<testsuite name="bo.aportaya.cumplimiento.web.AutorizacionNegativaWebTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-03T06:17:46.280Z" time="13.333">
+<testsuite name="bo.aportaya.cumplimiento.web.ReclamosControllerWebTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-03T06:17:59.635Z" time="1.42">
+<testsuite name="bo.aportaya.identidad.web.UsuariosAutorizacionNegativaWebTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-03T06:17:46.214Z" time="13.105">
+<testsuite name="bo.aportaya.identidad.web.UsuariosInvitacionesKycWebTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-03T06:17:59.332Z" time="0.554">
+<testsuite name="bo.aportaya.notificaciones.web.AutorizacionNegativaWebTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-03T06:17:35.774Z" time="14.931">
+total tests: 55 · failures 0 · errors 0 · skipped 0
+
+## Texto literal de la sonda del revisor (para repetir H5.S2.M2; TEMPO_IP = IP de aportaya-tempo en aportaya-interna)
+# uso: python3 -I rev_m2.py {correcto|s01|s00|basura|caido|recuperacion}
+    # Sonda del revisor REV-D2 (H5.S2.M2). POST por Kong (127.0.0.1:80) y consulta a Tempo; espera por condición (tope 60 s).
+    import json, sys, time, uuid, base64, urllib.request, urllib.parse, os
+    TEMPO = "http://%s:3200" % os.environ["TEMPO_IP"]
+    def post(tp):
+        h = {"Content-Type": "application/json", "X-Request-Id": str(uuid.uuid4())}
+        if tp: h["traceparent"] = tp
+        body = json.dumps({"telefono": "+59170000009", "credencial": "sintetica-revisor"}).encode()
+        req = urllib.request.Request("http://127.0.0.1:80/api/v1/sesiones", data=body, headers=h, method="POST")
+        t = time.time()
+        try: r = urllib.request.urlopen(req, timeout=10); code = r.status
+        except urllib.error.HTTPError as e: code = e.code
+        return code, time.time() - t
+    def traza(tid):
+        try: d = json.load(urllib.request.urlopen(f"{TEMPO}/api/v2/traces/{tid}", timeout=5))
+        except urllib.error.HTTPError: return None
+        spans = []
+        for rs in d.get("trace", {}).get("resourceSpans", []):
+            svc = [a["value"].get("stringValue") for a in rs["resource"]["attributes"] if a["key"] == "service.name"][0]
+            for ss in rs["scopeSpans"]:
+                for s in ss["spans"]:
+                    spans.append((svc, base64.b64decode(s["spanId"]).hex(), base64.b64decode(s["parentSpanId"]).hex() if s.get("parentSpanId") else "-", s["kind"], s["name"]))
+        return spans
+    def buscar(t0):
+        q = '{resource.service.name="kong"} && {resource.service.name="identidad"}'
+        u = f"{TEMPO}/api/search?" + urllib.parse.urlencode({"q": q, "start": int(t0) - 1, "end": int(time.time()) + 5, "limit": 50})
+        try: r = json.load(urllib.request.urlopen(u, timeout=5))
+        except urllib.error.HTTPError as e: print("   (búsqueda Tempo HTTP", e.code, e.read()[:120], ")"); return []
+        return [t["traceID"] for t in r.get("traces", []) if int(t["startTimeUnixNano"]) >= (t0 - 0.5) * 1e9]
+    def mostrar(sp):
+        svcs = {}
+        for s in sp: svcs[s[0]] = svcs.get(s[0], 0) + 1
+        print("   servicios:", svcs)
+        ids = {s[1] for s in sp}
+        for s in sp:
+            if s[3] == "SPAN_KIND_SERVER": print(f"   {s[0]:10} span={s[1]} padre={s[2]} {s[3]} '{s[4]}'" + ("  [raiz]" if s[2] == "-" else ("  [padre fuera de la traza]" if s[2] not in ids else "")))
+        k = [s for s in sp if s[0] == "kong" and s[3] == "SPAN_KIND_SERVER"]; i = [s for s in sp if s[0] == "identidad" and s[3] == "SPAN_KIND_SERVER"]
+        return k, i
+    def esperar_id(tid, tope=60):
+        for _ in range(tope // 2):
+            sp = traza(tid)
+            if sp and {s[0] for s in sp} >= {"kong", "identidad"}: return sp
+            time.sleep(2)
+        return None
+    nivel = sys.argv[1]
+    if nivel in ("correcto", "basura", "recuperacion"):
+        tp = "basura-no-w3c" if nivel == "basura" else None
+        t0 = time.time(); code, dt = post(tp); print(f"[{nivel}] POST /api/v1/sesiones traceparent={tp} -> HTTP {code} t={dt:.3f}s")
+        ids = []
+        for _ in range(30):
+            ids = buscar(t0)
+            if ids: break
+            time.sleep(2)
+        print(f"   TraceQL kong&&identidad con inicio >= pedido -> trazas: {len(ids)}")
+        if not ids: sys.exit(1)
+        sp = esperar_id(ids[0]); print("   traza", ids[0]); k, i = mostrar(sp)
+        ok = len(k) == 1 and k[0][2] == "-" and any(x[2] == k[0][1] for x in i)
+        print("   => kong es raiz y padre del SERVER de identidad:", ok); sys.exit(0 if ok else 1)
+    if nivel in ("s01", "s00"):
+        tid = uuid.uuid4().hex; psid = uuid.uuid4().hex[:16]; tp = f"00-{tid}-{psid}-{nivel[1:]}"
+        code, dt = post(tp); print(f"[{nivel}] POST traceparent={tp} -> HTTP {code} t={dt:.3f}s")
+        sp = esperar_id(tid, 60 if nivel == "s01" else 46)
+        if not sp and nivel == "s01": sp = traza(tid)
+        if not sp: print(f"   Tempo /api/v2/traces/{tid} -> sin spans tras la espera (traza NO registrada)"); sys.exit(0 if nivel == "s00" else 1)
+        k, i = mostrar(sp)
+        ok = len(k) == 1 and k[0][2] == psid and any(x[2] == k[0][1] for x in i)
+        print(f"   => mismo trace id del cliente; padre del span de kong = span del cliente ({psid}); identidad cuelga de kong:", ok); sys.exit(0 if ok else 1)
+    if nivel == "caido":
+        for _ in range(3):
+            code, dt = post(None); print(f"[caido] POST (Collector apagado) -> HTTP {code} t={dt:.3f}s")

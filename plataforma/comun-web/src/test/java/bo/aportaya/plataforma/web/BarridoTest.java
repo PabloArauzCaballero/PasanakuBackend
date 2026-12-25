@@ -5,7 +5,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 /**
- * Las reglas propias de planes/00 §6, mas la especifica de este modulo (ADR-046),
+ * Las reglas propias de docs/planes/00 §6, mas la especifica de este modulo (ADR-046),
  * aplicadas a las fuentes de {@code comun-web}.
  *
  * <p>{@code comun-web} no traia su propio {@code BarridoTest} todavia (la plantilla de

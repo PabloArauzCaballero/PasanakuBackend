@@ -1,0 +1,8 @@
+EJECUTOR.md
+ORQUESTADOR.md
+REVISOR.md
+lote-A.md
+lote-B.md
+lote-C.md
+lote-D.md
+tablero_avance.py

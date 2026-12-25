@@ -1,0 +1,10 @@
+# H8.M4 · artefactos regenerados (solo las dos operaciones nuevas, sin diff ajeno)
+$ python3 scripts/generar_postman.py ; python3 scripts/generar_catalogo_operaciones.py ; node packages/simulado/scripts/contratos-a-json.mjs && node packages/simulado/scripts/generar-ejemplos.mjs
+ejemplos: 2 creados · 0 borrados · 0 reescritos · 513 conservados
+ .../sistemas/operaciones/dominio/operaciones.json  | 289 ++++++++++++++
+ postman/coleccion/garantia.postman_collection.json | 153 +++++++-
+ postman/humo/garantia.humo.postman_collection.json | 415 ++++++++++++++++++++-
+ .../resources/catalogo/catalogo-operaciones.json   | 289 ++++++++++++++
+ 4 files changed, 1144 insertions(+), 2 deletions(-)
+Cliente Angular de garantia: lo genera Gradle (generarClienteAngular) y clientes/angular/garantia esta en .gitignore; el backoffice no lo importa (usa HttpClient + tipos propios, como cuentas-destino). Cliente Dart: 2 archivos versionados que no listan operaciones; sin diff.
+Nota: "servicio": "src" en el catalogo es una peculiaridad previa del generador (513 entradas ya la traian), no se toca.

@@ -1,0 +1,17 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "garantia.restriccion_levantada",
+  "description": "Carga de aportaya.garantia.restriccion_levantada. Extraido de: servicios/garantia/src/main/java/bo/aportaya/garantia/aplicacion/CU27RestringirDeudor.java",
+  "type": "object",
+  "properties": {
+    "levantadaPor": {
+      "type": "string"
+    },
+    "motivo": {}
+  },
+  "required": [
+    "levantadaPor",
+    "motivo"
+  ],
+  "additionalProperties": false
+}

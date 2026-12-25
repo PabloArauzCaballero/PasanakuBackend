@@ -89,26 +89,6 @@ ALTER TABLE garantia.apelacion_sancion
   ADD CONSTRAINT fk_apelacion_sancion_sancion_id
   FOREIGN KEY (sancion_id) REFERENCES garantia.sancion (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
-ALTER TABLE garantia.aval_participante DROP CONSTRAINT IF EXISTS fk_aval_participante_avalista_usuario_id;
-ALTER TABLE garantia.aval_participante
-  ADD CONSTRAINT fk_aval_participante_avalista_usuario_id
-  FOREIGN KEY (avalista_usuario_id) REFERENCES identidad.usuario (id) ON DELETE RESTRICT ON UPDATE CASCADE;
-
-ALTER TABLE garantia.aval_participante DROP CONSTRAINT IF EXISTS fk_aval_participante_grupo_id;
-ALTER TABLE garantia.aval_participante
-  ADD CONSTRAINT fk_aval_participante_grupo_id
-  FOREIGN KEY (grupo_id) REFERENCES grupos.grupo (id) ON DELETE RESTRICT ON UPDATE CASCADE;
-
-ALTER TABLE garantia.aval_participante DROP CONSTRAINT IF EXISTS fk_aval_participante_participante_avalado_id;
-ALTER TABLE garantia.aval_participante
-  ADD CONSTRAINT fk_aval_participante_participante_avalado_id
-  FOREIGN KEY (participante_avalado_id) REFERENCES grupos.participante (id) ON DELETE RESTRICT ON UPDATE CASCADE;
-
-ALTER TABLE garantia.aval_participante DROP CONSTRAINT IF EXISTS fk_aval_participante_token_aceptacion_id;
-ALTER TABLE garantia.aval_participante
-  ADD CONSTRAINT fk_aval_participante_token_aceptacion_id
-  FOREIGN KEY (token_aceptacion_id) REFERENCES identidad.token_verificacion (id) ON DELETE SET NULL ON UPDATE CASCADE;
-
 ALTER TABLE garantia.candidato_reemplazo DROP CONSTRAINT IF EXISTS fk_candidato_reemplazo_reemplazo_id;
 ALTER TABLE garantia.candidato_reemplazo
   ADD CONSTRAINT fk_candidato_reemplazo_reemplazo_id
@@ -229,26 +209,6 @@ ALTER TABLE garantia.disolucion_anticipada
   ADD CONSTRAINT fk_disolucion_anticipada_grupo_id
   FOREIGN KEY (grupo_id) REFERENCES grupos.grupo (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
-ALTER TABLE garantia.ejecucion_aval DROP CONSTRAINT IF EXISTS fk_ejecucion_aval_aval_id;
-ALTER TABLE garantia.ejecucion_aval
-  ADD CONSTRAINT fk_ejecucion_aval_aval_id
-  FOREIGN KEY (aval_id) REFERENCES garantia.aval_participante (id) ON DELETE RESTRICT ON UPDATE CASCADE;
-
-ALTER TABLE garantia.ejecucion_aval DROP CONSTRAINT IF EXISTS fk_ejecucion_aval_deuda_id;
-ALTER TABLE garantia.ejecucion_aval
-  ADD CONSTRAINT fk_ejecucion_aval_deuda_id
-  FOREIGN KEY (deuda_id) REFERENCES garantia.deuda_participante (id) ON DELETE RESTRICT ON UPDATE CASCADE;
-
-ALTER TABLE garantia.ejecucion_aval DROP CONSTRAINT IF EXISTS fk_ejecucion_aval_pago_id;
-ALTER TABLE garantia.ejecucion_aval
-  ADD CONSTRAINT fk_ejecucion_aval_pago_id
-  FOREIGN KEY (pago_id) REFERENCES aportes.pago (id) ON DELETE SET NULL ON UPDATE CASCADE;
-
-ALTER TABLE garantia.ejecucion_aval DROP CONSTRAINT IF EXISTS fk_ejecucion_aval_registro_id;
-ALTER TABLE garantia.ejecucion_aval
-  ADD CONSTRAINT fk_ejecucion_aval_registro_id
-  FOREIGN KEY (registro_id) REFERENCES garantia.registro_incumplimiento (id) ON DELETE RESTRICT ON UPDATE CASCADE;
-
 ALTER TABLE garantia.evidencia_incumplimiento DROP CONSTRAINT IF EXISTS fk_evidencia_incumplimiento_aportada_por;
 ALTER TABLE garantia.evidencia_incumplimiento
   ADD CONSTRAINT fk_evidencia_incumplimiento_aportada_por
@@ -268,11 +228,6 @@ ALTER TABLE garantia.fondo_garantia DROP CONSTRAINT IF EXISTS fk_fondo_garantia_
 ALTER TABLE garantia.fondo_garantia
   ADD CONSTRAINT fk_fondo_garantia_grupo_id
   FOREIGN KEY (grupo_id) REFERENCES grupos.grupo (id) ON DELETE SET NULL ON UPDATE CASCADE;
-
-ALTER TABLE garantia.fondo_garantia DROP CONSTRAINT IF EXISTS fk_fondo_garantia_politica_cobertura_id;
-ALTER TABLE garantia.fondo_garantia
-  ADD CONSTRAINT fk_fondo_garantia_politica_cobertura_id
-  FOREIGN KEY (politica_cobertura_id) REFERENCES garantia.politica_cobertura (id) ON DELETE RESTRICT ON UPDATE CASCADE;
 
 ALTER TABLE garantia.gestion_cobranza DROP CONSTRAINT IF EXISTS fk_gestion_cobranza_estrategia_id;
 ALTER TABLE garantia.gestion_cobranza
@@ -348,21 +303,6 @@ ALTER TABLE garantia.movimiento_fondo DROP CONSTRAINT IF EXISTS fk_movimiento_fo
 ALTER TABLE garantia.movimiento_fondo
   ADD CONSTRAINT fk_movimiento_fondo_registrado_por
   FOREIGN KEY (registrado_por) REFERENCES identidad.usuario (id) ON DELETE SET NULL ON UPDATE CASCADE;
-
-ALTER TABLE garantia.plan_contingencia DROP CONSTRAINT IF EXISTS fk_plan_contingencia_acuerdo_grupo_id;
-ALTER TABLE garantia.plan_contingencia
-  ADD CONSTRAINT fk_plan_contingencia_acuerdo_grupo_id
-  FOREIGN KEY (acuerdo_grupo_id) REFERENCES grupos.acuerdo (id) ON DELETE SET NULL ON UPDATE CASCADE;
-
-ALTER TABLE garantia.plan_contingencia DROP CONSTRAINT IF EXISTS fk_plan_contingencia_grupo_id;
-ALTER TABLE garantia.plan_contingencia
-  ADD CONSTRAINT fk_plan_contingencia_grupo_id
-  FOREIGN KEY (grupo_id) REFERENCES grupos.grupo (id) ON DELETE RESTRICT ON UPDATE CASCADE;
-
-ALTER TABLE garantia.politica_cobertura DROP CONSTRAINT IF EXISTS fk_politica_cobertura_grupo_id;
-ALTER TABLE garantia.politica_cobertura
-  ADD CONSTRAINT fk_politica_cobertura_grupo_id
-  FOREIGN KEY (grupo_id) REFERENCES grupos.grupo (id) ON DELETE SET NULL ON UPDATE CASCADE;
 
 ALTER TABLE garantia.politica_sancion DROP CONSTRAINT IF EXISTS fk_politica_sancion_grupo_id;
 ALTER TABLE garantia.politica_sancion

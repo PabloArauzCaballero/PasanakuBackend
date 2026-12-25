@@ -1,0 +1,19 @@
+$ gh api repos/PabloArauzCaballero/PasanakuBackend/commits/a269af3a3/check-runs --jq ".check_runs[] | name | status | conclusion"
+App — navegación en simulador iOS (macOS) | completed | success | https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47485881419/job/145577488066
+Release iOS (macOS) | completed | success | https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47485881419/job/145577488056
+App — goldens (Linux) | completed | success | https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47485881419/job/145577487967
+Punta a punta — solo en main | completed | skipped | https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47485881419/job/145577214321
+Trivy | completed | success | https://github.com/PabloArauzCaballero/PasanakuBackend/runs/145571802098
+Punta a punta financiero — nucleo-financiero y outbox | completed | skipped | https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47485881419/job/145569865889
+Los cinco corredores | completed | success | https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47485881419/job/145569864460
+bootJar y docker build, multietapa y sin root | completed | success | https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47485881419/job/145569864404
+Frontend — Flutter y Angular (ADR-044) | completed | success | https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47485881419/job/145567879556
+Dependencias vulnerables (OSV-Scanner) | completed | skipped | https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47485881419/job/145567379407
+Dependencias, secretos e imagen | completed | success | https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47485881419/job/145567378251
+La boveda y el esquema no divergen | completed | success | https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47485881419/job/145567378230
+Formato, reglas propias y compilacion | completed | success | https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47485881419/job/145567378176
+Base efimera, semillas y permisos | completed | success | https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47485881419/job/145567378175
+Contratos y clientes generados | completed | success | https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47485881419/job/145567378164
+Detectar impacto del cambio | completed | success | https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47485881419/job/145567290513
+Esquema, semillas y prueba de humo sobre PostgreSQL real | completed | success | https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47485881227/job/145567289453
+Bóveda, seguridad, carriles y despliegue coherentes | completed | success | https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47485881227/job/145567289272

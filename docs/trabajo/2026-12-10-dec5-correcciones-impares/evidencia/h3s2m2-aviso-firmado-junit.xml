@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.entregas.CU28AvisoFirmadoDelProveedorTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-10T00:17:14.714Z" hostname="vm" time="11.419">
+  <properties/>
+  <testcase name="Dado un aviso firmado con monto o moneda distintos de los de la orden · Cuando el receptor lo recibe · Entonces no se acredita lo que vino y la orden no queda ACREDITADA" classname="bo.aportaya.entregas.CU28AvisoFirmadoDelProveedorTest" time="1.801"/>
+  <testcase name="Dada una orden ya acreditada por un aviso firmado · Cuando el mismo aviso llega por segunda vez · Entonces la orden sigue ACREDITADA y no se acredita de nuevo" classname="bo.aportaya.entregas.CU28AvisoFirmadoDelProveedorTest" time="0.508"/>
+  <testcase name="Dado un aviso con firma mala, secreto ajeno, cuerpo alterado o timestamp cambiado tras firmar · Cuando el receptor lo recibe · Entonces se rechaza como firma inválida y la orden no cambia" classname="bo.aportaya.entregas.CU28AvisoFirmadoDelProveedorTest" time="0.493"/>
+  <testcase name="Dado un aviso firmado con el timestamp en el borde de la ventana de cinco minutos · Cuando el receptor lo recibe · Entonces se acepta a ±300 segundos y se rechaza a ±301 sin efecto" classname="bo.aportaya.entregas.CU28AvisoFirmadoDelProveedorTest" time="0.71"/>
+  <testcase name="Dada una orden de desembolso emitida y un aviso del proveedor con firma válida y monto igual al de la orden · Cuando el receptor de avisos lo recibe · Entonces la orden queda ACREDITADA y se publica un solo desembolso_acreditado" classname="bo.aportaya.entregas.CU28AvisoFirmadoDelProveedorTest" time="0.461"/>
+  <testcase name="Dado un aviso firmado con cuerpo ilegible o sobre una orden inexistente · Cuando el receptor lo recibe · Entonces se rechaza sin efecto" classname="bo.aportaya.entregas.CU28AvisoFirmadoDelProveedorTest" time="0.203"/>
+  <system-out><![CDATA[00:17:14.796 [Test worker] INFO org.testcontainers.images.PullPolicy -- Image pull policy will be performed by: DefaultPullPolicy()
+00:17:14.799 [Test worker] INFO org.testcontainers.utility.ImageNameSubstitutor -- Image name substitution will be performed by: DefaultImageNameSubstitutor (composite of 'ConfigurationFileImageNameSubstitutor' and 'PrefixingImageNameSubstitutor')
+00:17:14.825 [Test worker] INFO org.testcontainers.DockerClientFactory -- Testcontainers version: 1.21.4
+00:17:15.062 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Loaded org.testcontainers.dockerclient.UnixSocketClientProviderStrategy from ~/.testcontainers.properties, will try it first
+00:17:15.469 [Test worker] INFO org.testcontainers.dockerclient.DockerClientProviderStrategy -- Found Docker environment with local Unix socket (unix:///var/run/docker.sock)
+00:17:15.472 [Test worker] INFO org.testcontainers.DockerClientFactory -- Docker host IP address is localhost
+00:17:15.492 [Test worker] INFO org.testcontainers.DockerClientFactory -- Connected to docker: 
+  Server Version: 29.9.3
+  API Version: 1.56
+  Operating System: Ubuntu 24.04.5 LTS
+  Total Memory: 16087 MB
+00:17:15.496 [Test worker] WARN org.testcontainers.utility.ResourceReaper -- 
+********************************************************************************
+Ryuk has been disabled. This can cause unexpected behavior in your environment.
+********************************************************************************
+00:17:15.502 [Test worker] INFO org.testcontainers.DockerClientFactory -- Checking the system...
+00:17:15.503 [Test worker] INFO org.testcontainers.DockerClientFactory -- ✔︎ Docker server version should be at least 1.6.0
+00:17:15.586 [Test worker] INFO tc.postgres:16 -- Creating container for image: postgres:16
+00:17:15.593 [Test worker] INFO org.testcontainers.utility.RegistryAuthLocator -- Failure when attempting to lookup auth config. Please ignore if you don't have images in an authenticated registry. Details: (dockerImageName: postgres:16, configFile: /root/.docker/config.json, configEnv: DOCKER_AUTH_CONFIG). Falling back to docker-java default behaviour. Exception message: Status 404: No config supplied. Checked in order: /root/.docker/config.json (file not found), DOCKER_AUTH_CONFIG (not set)
+00:17:16.025 [Test worker] INFO tc.postgres:16 -- Container postgres:16 is starting: 7cb65af031f8f758cbead15335c447f785ff59108ac17b6ae7aa3311a156b7dd
+00:17:17.031 [Test worker] INFO tc.postgres:16 -- Container postgres:16 started in PT1.4446015S
+00:17:17.032 [Test worker] INFO tc.postgres:16 -- Container is started (JDBC URL: jdbc:postgresql://localhost:32772/pasanaku?loggerLevel=OFF)
+00:17:21.937 [Test worker] INFO bo.aportaya.entregas.aplicacion.ExigenciaDeStepUp -- Step-up de operadores obligatorio desde 2026-12-15T00:00Z (aportaya.step-up.operadores.exigido-desde)
+00:17:21.986 [Test worker] INFO org.jooq.Constants -- 
+                                      
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@  @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@  @@  @@    @@@@@@@@@@
+@@@@@@@@@@  @@@@  @@  @@    @@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@    @@  @@  @@@@  @@@@@@@@@@
+@@@@@@@@@@    @@  @@  @@@@  @@@@@@@@@@
+@@@@@@@@@@        @@  @  @  @@@@@@@@@@
+@@@@@@@@@@        @@        @@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@  @@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@
+@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@  Thank you for using jOOQ 3.20.5 (Build date: 2025-06-11T08:25:54Z)
+                                      
+00:17:21.987 [Test worker] INFO org.jooq.Constants -- 
+
+jOOQ tip of the day: The jOOQ code generator can generate code from an XML representation of your schema: https://www.jooq.org/doc/latest/manual/code-generation/codegen-xml/
+
+00:17:22.245 [Test worker] WARN org.jooq.impl.DefaultExecuteContext.logVersionSupport -- Version mismatch         : Database version is older than what dialect POSTGRES supports: 16.16 (Debian 16.16-1.pgdg13+1). Consider https://www.jooq.org/download/support-matrix to see what jOOQ version and edition supports which RDBMS versions.
+00:17:22.969 [Test worker] INFO bo.aportaya.entregas.aplicacion.CU22LiquidarEntrega -- CU-22 · Entrega autorizada: entrega=ffb66a1f-cdce-43f4-8011-2d91ca4e70f7, operador=fee280b2-8d26-4052-bd44-3ef878d618b1
+00:17:23.077 [Test worker] INFO bo.aportaya.entregas.aplicacion.CU28EmitirDesembolso -- CU-28 · Orden de desembolso emitida: orden=a26fdc4d-f22b-4aff-b959-ff74e58cce52, entrega=ffb66a1f-cdce-43f4-8011-2d91ca4e70f7
+00:17:23.134 [Test worker] WARN bo.aportaya.entregas.aplicacion.RetencionEnVuelo -- CU-28 · R10-37 pago con monto distinto, retenido: orden=a26fdc4d-f22b-4aff-b959-ff74e58cce52
+00:17:23.134 [Test worker] INFO bo.aportaya.entregas.aplicacion.CU28RecibirAvisoDelProveedor -- aviso de desembolso aplicado: orden=a26fdc4d-f22b-4aff-b959-ff74e58cce52 estado=RETENIDA
+00:17:23.405 [Test worker] INFO bo.aportaya.entregas.aplicacion.CU22LiquidarEntrega -- CU-22 · Entrega autorizada: entrega=de92a89a-2b4a-4d79-80b3-561c5346ee7e, operador=1c7122cc-0767-4c87-8a64-9bcde02656b5
+00:17:23.462 [Test worker] INFO bo.aportaya.entregas.aplicacion.CU28EmitirDesembolso -- CU-28 · Orden de desembolso emitida: orden=1ec06631-abb1-4e12-968f-4070085c46e5, entrega=de92a89a-2b4a-4d79-80b3-561c5346ee7e
+00:17:23.490 [Test worker] WARN bo.aportaya.entregas.aplicacion.RetencionEnVuelo -- CU-28 · R10-37 pago con monto distinto, retenido: orden=1ec06631-abb1-4e12-968f-4070085c46e5
+00:17:23.490 [Test worker] INFO bo.aportaya.entregas.aplicacion.CU28RecibirAvisoDelProveedor -- aviso de desembolso aplicado: orden=1ec06631-abb1-4e12-968f-4070085c46e5 estado=RETENIDA
+00:17:23.926 [Test worker] INFO bo.aportaya.entregas.aplicacion.CU22LiquidarEntrega -- CU-22 · Entrega autorizada: entrega=ab904a7f-c139-46d3-ad5d-2462a5a62900, operador=64490cf8-e9c8-4372-ba0f-1711372b684e
+00:17:23.977 [Test worker] INFO bo.aportaya.entregas.aplicacion.CU28EmitirDesembolso -- CU-28 · Orden de desembolso emitida: orden=e21b9185-b159-4309-a0db-a5dc8a7c5714, entrega=ab904a7f-c139-46d3-ad5d-2462a5a62900
+00:17:24.017 [Test worker] INFO bo.aportaya.entregas.aplicacion.CU28RecibirAvisoDelProveedor -- aviso de desembolso aplicado: orden=e21b9185-b159-4309-a0db-a5dc8a7c5714 estado=ACREDITADA
+00:17:24.034 [Test worker] INFO bo.aportaya.entregas.aplicacion.CU28RecibirAvisoDelProveedor -- aviso de desembolso aplicado: orden=e21b9185-b159-4309-a0db-a5dc8a7c5714 estado=ACREDITADA
+00:17:24.428 [Test worker] INFO bo.aportaya.entregas.aplicacion.CU22LiquidarEntrega -- CU-22 · Entrega autorizada: entrega=ad949428-2bc3-4e4b-bf43-9498df786659, operador=2fc50e2d-e56f-4ca1-b597-1d771ae7108d
+00:17:24.477 [Test worker] INFO bo.aportaya.entregas.aplicacion.CU28EmitirDesembolso -- CU-28 · Orden de desembolso emitida: orden=b86a0042-d407-49d2-b766-5ffc675d77b5, entrega=ad949428-2bc3-4e4b-bf43-9498df786659
+00:17:24.487 [Test worker] WARN bo.aportaya.entregas.aplicacion.CU28RecibirAvisoDelProveedor -- aviso de desembolso rechazado: firma invalida
+00:17:24.494 [Test worker] WARN bo.aportaya.entregas.aplicacion.CU28RecibirAvisoDelProveedor -- aviso de desembolso rechazado: firma invalida
+00:17:24.501 [Test worker] WARN bo.aportaya.entregas.aplicacion.CU28RecibirAvisoDelProveedor -- aviso de desembolso rechazado: firma invalida
+00:17:24.509 [Test worker] WARN bo.aportaya.entregas.aplicacion.CU28RecibirAvisoDelProveedor -- aviso de desembolso rechazado: firma invalida
+00:17:24.516 [Test worker] WARN bo.aportaya.entregas.aplicacion.CU28RecibirAvisoDelProveedor -- aviso de desembolso rechazado: firma invalida
+00:17:24.524 [Test worker] WARN bo.aportaya.entregas.aplicacion.CU28RecibirAvisoDelProveedor -- aviso de desembolso rechazado: firma invalida
+00:17:24.935 [Test worker] INFO bo.aportaya.entregas.aplicacion.CU22LiquidarEntrega -- CU-22 · Entrega autorizada: entrega=5f9fb7cd-42d4-4246-a2e4-626080f2a0de, operador=25ae35d7-b9c9-46d4-95f7-0fa679548c98
+00:17:24.985 [Test worker] INFO bo.aportaya.entregas.aplicacion.CU28EmitirDesembolso -- CU-28 · Orden de desembolso emitida: orden=9483b415-137a-4d3e-b244-0c5a0e5a5197, entrega=5f9fb7cd-42d4-4246-a2e4-626080f2a0de
+00:17:25.018 [Test worker] INFO bo.aportaya.entregas.aplicacion.CU28RecibirAvisoDelProveedor -- aviso de desembolso aplicado: orden=9483b415-137a-4d3e-b244-0c5a0e5a5197 estado=ACREDITADA
+00:17:25.183 [Test worker] INFO bo.aportaya.entregas.aplicacion.CU22LiquidarEntrega -- CU-22 · Entrega autorizada: entrega=bae13c64-e29b-4197-b7c0-50e2c2314661, operador=7fbc6f3a-b430-452a-8553-9b99f0fd1345
+00:17:25.227 [Test worker] INFO bo.aportaya.entregas.aplicacion.CU28EmitirDesembolso -- CU-28 · Orden de desembolso emitida: orden=0882dd0c-5cb4-4451-9a60-61f4fdfcba3f, entrega=bae13c64-e29b-4197-b7c0-50e2c2314661
+00:17:25.235 [Test worker] WARN bo.aportaya.entregas.aplicacion.CU28RecibirAvisoDelProveedor -- aviso de desembolso rechazado: fuera de la ventana de +-5 minutos
+00:17:25.241 [Test worker] WARN bo.aportaya.entregas.aplicacion.CU28RecibirAvisoDelProveedor -- aviso de desembolso rechazado: fuera de la ventana de +-5 minutos
+00:17:25.634 [Test worker] INFO bo.aportaya.entregas.aplicacion.CU22LiquidarEntrega -- CU-22 · Entrega autorizada: entrega=1ef28cb1-e7f9-4c22-892b-7a19cc7ad9a3, operador=8758ece9-402e-4cbd-a37a-a2216490b0d3
+00:17:25.682 [Test worker] INFO bo.aportaya.entregas.aplicacion.CU28EmitirDesembolso -- CU-28 · Orden de desembolso emitida: orden=f5062cb1-8361-4cd8-a35f-92861ebd0fa5, entrega=1ef28cb1-e7f9-4c22-892b-7a19cc7ad9a3
+00:17:25.712 [Test worker] INFO bo.aportaya.entregas.aplicacion.CU28RecibirAvisoDelProveedor -- aviso de desembolso aplicado: orden=f5062cb1-8361-4cd8-a35f-92861ebd0fa5 estado=ACREDITADA
+00:17:25.943 [Test worker] WARN bo.aportaya.entregas.aplicacion.CU28RecibirAvisoDelProveedor -- aviso de desembolso ilegible: el cuerpo no es JSON
+00:17:25.951 [Test worker] WARN bo.aportaya.entregas.aplicacion.CU28RecibirAvisoDelProveedor -- aviso de desembolso ilegible: falta ordenId
+00:17:25.973 [Test worker] WARN bo.aportaya.entregas.aplicacion.CU28RecibirAvisoDelProveedor -- aviso de desembolso sobre una orden inexistente
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

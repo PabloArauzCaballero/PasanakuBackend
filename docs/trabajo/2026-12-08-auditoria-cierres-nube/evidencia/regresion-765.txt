@@ -1,0 +1,36 @@
+success Detectar impacto del cambio
+success Contratos y clientes generados
+success Portal del socio — lint, test, build, E2E y capturas
+success Dependencias, secretos e imagen
+success Base efimera, semillas y permisos
+success Formato, reglas propias y compilacion
+success La boveda y el esquema no divergen
+skipped Dependencias vulnerables (OSV-Scanner)
+success Frontend — Flutter y Angular (ADR-044)
+success bootJar y docker build, multietapa y sin root
+success Los cinco corredores
+skipped Punta a punta financiero — nucleo-financiero y outbox
+skipped Punta a punta — solo en main
+skipped App — navegación en simulador iOS (macOS)
+skipped App — goldens (Linux)
+skipped Release iOS (macOS)
+  success Set up job
+  success Initialize containers
+  success Run actions/checkout@v4
+  success Run actions/setup-java@v4
+  success Run gradle/actions/setup-gradle@v4
+  success 0 · el esquema, que es lo que jOOQ introspecciona
+  success 13 · test
+  success 13b · webTest — contrato HTTP y guardia (ADR-043)
+  success 14 · integrationTest (Testcontainers, PostgreSQL real)
+  success 15 · contractTest
+  success 16 · sagaTest
+  success 16b · cobertura — los pisos de ADR-026 con los cinco corredores
+  skipped 16c · informe de cobertura para diagnosticar un piso rojo
+  skipped 16d · publicar desglose de cobertura si falla
+  success Post Run gradle/actions/setup-gradle@v4
+  success Post Run actions/setup-java@v4
+  success Post Run actions/checkout@v4
+  success Stop containers
+  success Complete job
+Flutter: 1422 tests passed (app) · 246 (test:front) · a11y 16+6 — run 48082739625 sobre origin/dev 9757cb17b

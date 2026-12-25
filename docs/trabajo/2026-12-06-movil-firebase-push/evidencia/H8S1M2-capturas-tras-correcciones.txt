@@ -1,0 +1,9 @@
+# flutter test test/capturas --concurrency=1 (Linux, Flutter 3.44.8) tras las 3 correcciones
+14:08 +72 -2164: Some tests failed.
+fallas unicas [E]: 2164
+non-existent file: 2164
+UnmountedRefException: 0
+painting debug variable: 0
+Expected: empty: 0
+did not complete: 0
+exit: 1

@@ -1,0 +1,11 @@
+$ ls ADR-055* ADR-056*
+ADR-055 Sin aprobaciones en el circuito.md
+ADR-056 Tu garantía vuelve y la puntualidad vale plata.md
+--- ADR-049 Doble aprobación de retiros.md
+12:> [!warning] Reemplazado parcialmente por ADR-055 (2026-11-21).
+--- ADR-051 Garantía del pozo, comisión y autogestión.md
+14:> [!warning] Reemplazado por ADR-056 (2026-11-21).
+17:> QR y como línea aparte). D-12 ya estaba reemplazada por ADR-054 y hoy no existe organizador (ADR-055). D-16
+--- ADR-054 Grupos sin organizador humano.md
+15:> [!warning] Reemplazado parcialmente por ADR-055 (2026-11-21).
+241:- [[ADR-051 Garantía del pozo, comisión y autogestión|ADR-051]] (D-12 reemplazada en su «No»; el resto vigente) ·

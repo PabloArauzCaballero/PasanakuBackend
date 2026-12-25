@@ -1,0 +1,115 @@
+Integración 17 (INTEG-4, 2026-12-02): intento de merge --no-ff de origin/claude/mvp-ejec12-notificaciones (735fa3136, REV-12 4.ª pasada PASS) sobre f398b8eb7
+merge-base: 86e6e903e
+
+$ git merge --no-ff --no-commit origin/claude/mvp-ejec12-notificaciones
+CONFLICT (content) en código de producto/prueba, no en docs/:
+  UU servicios/notificaciones/src/main/java/bo/aportaya/notificaciones/aplicacion/CU80DespacharNotificacion.java (1 bloque/s)
+  UU servicios/notificaciones/src/main/java/bo/aportaya/notificaciones/aplicacion/CU83DespacharLote.java (4 bloque/s)
+  UU servicios/notificaciones/src/main/java/bo/aportaya/notificaciones/infraestructura/EnvioRepositorio.java (1 bloque/s)
+  UU servicios/notificaciones/src/main/java/bo/aportaya/notificaciones/infraestructura/NotificacionRepositorio.java (1 bloque/s)
+  UU servicios/notificaciones/src/main/resources/application.yml (1 bloque/s)
+  UU servicios/notificaciones/src/test/java/bo/aportaya/notificaciones/CU83DespachoDeLaColaTest.java (1 bloque/s)
+
+Commits de la integración que tocan servicios/notificaciones desde el merge-base (lado nice-mayer):
+37dccc6ba merge: EJEC-9 bajas cerradas (aprobada sin observaciones por REV-9)
+c10d8cde4 R9-10/11/12: metrica de envios atascados, requisito de deduplicacion del adaptador real, ON UPDATE CASCADE documentado y fijado por test
+7732e1c10 merge: EJEC-9 GRANT DELETE, puntaje historizado, despacho de notificaciones (aprobada por REV-9)
+91442aadb R9-07/R9-09: CU-83 reclama cada envio con la marca del lote, aisla envios y particiones, tiempo maximo del proveedor y configuracion validada al arrancar
+77e073b9c EJEC2: gates locales, casos invalidos del borde Kafka (piso de ramas) y REPORTE
+fcb7e6168 EJEC2 B-06: notificaciones consume identidad.aviso_de_acceso_solicitado (ACCESO_DE_OPERADOR_CAMBIADO)
+
+Ejemplo literal (application.yml):
+++<<<<<<< HEAD
+ +    # R9-09: lo maximo que se espera al proveedor por envio. Lo que no contesta a tiempo se reprograma con la misma
+ +    # clave. Debe ser menor que la reserva; y 4 particiones × tanda × este valor, menor que el candado (PT5M).
+ +    tiempo-maximo-del-proveedor: PT2S
+ +    despacho:
+ +      habilitado: false             # B-25: el trabajador de CU-83; se enciende en el despliegue
+ +      intervalo: PT5S               # entre una vuelta por las cuatro particiones y la siguiente
+ +      tanda: 30                     # envios por particion y por vuelta: 4 × 30 × 2 s = 240 s < PT5M; 30 × 2 s < PT2M
+++=======
++     # B-42: intentos de CU-83 por envio antes de la cola muerta (envio_notificacion.max_intentos). Politica
++     # operativa, no regulatoria; confirmar con el dueño de CU-83.
++     max-intentos: 5
++     despacho:
++       habilitado: false             # B-25: el trabajador de CU-83; se enciende en el despliegue
++       intervalo: PT5S               # entre una vuelta por las cuatro particiones y la siguiente
++       tanda: 50                     # envios por particion y por vuelta
++   notificaciones:
++     avisos-del-ciclo:
++       # B-58 (2026-12-02): encendido. R12-09 lo habia apagado hasta D-1 («(sin dato)» en el aviso); ahora el aviso se
++       # arma solo con el grupo y el periodo que publica aportes (pacto v2) y, sin ellos, no sale. Encendido a pedido de
++       # la orquestadora (decision D-14 en el REPORTE de EJEC-12, a confirmar con el dueño de CU-80).
++       habilitado: true
+++>>>>>>> origin/claude/mvp-ejec12-notificaciones
+
+Bloques de CU83DespacharLote.java:
+++<<<<<<< HEAD
+ +import java.util.UUID;
+ +import java.util.concurrent.CompletableFuture;
+ +import java.util.concurrent.ExecutionException;
+ +import java.util.concurrent.ExecutorService;
+ +import java.util.concurrent.Executors;
+ +import java.util.concurrent.TimeUnit;
+ +import java.util.concurrent.TimeoutException;
+ +import org.springframework.beans.factory.annotation.Value;
+ +import org.springframework.stereotype.Service;
+++=======
+++>>>>>>> origin/claude/mvp-ejec12-notificaciones
+++<<<<<<< HEAD
+ +            return registrar(item, intento, ahora, ctx,
+ +                    dsl -> aColaMuerta(dsl, item, null, "AGOTADOS_LOS_REINTENTOS", intento, ahora, ctx));
+++=======
++             return enTransaccion(
++                     ctx, dsl -> aColaMuerta(dsl, item, null, "AGOTADOS_LOS_REINTENTOS", item.intentos(), ahora, ctx));
+++>>>>>>> origin/claude/mvp-ejec12-notificaciones
+++<<<<<<< HEAD
+ +                return new Detalle(item.envioId(), null, "COLA_MUERTA", intento);
+++=======
++                 respaldo.fallido(dsl, item, ctx);
++                 return new Detalle(item.envioId(), null, "COLA_MUERTA", item.intentos());
+++>>>>>>> origin/claude/mvp-ejec12-notificaciones
+++<<<<<<< HEAD
+ +            return llamada.get(tiempoMaximoDelProveedor.toMillis(), TimeUnit.MILLISECONDS);
+ +        } catch (TimeoutException sinRespuesta) {
+ +            llamada.cancel(true);
+ +            return new AdaptadorMensajeria.Resultado(false, null, "TIEMPO_AGOTADO");
+ +        } catch (ExecutionException caido) {
+              // El adaptador que revienta es un proveedor que no acepto: mismo camino que un rechazo.
+ -            resultado = new AdaptadorMensajeria.Resultado(false, null, "ERROR_DEL_ADAPTADOR");
+ +            return new AdaptadorMensajeria.Resultado(false, null, "ERROR_DEL_ADAPTADOR");
+ +        } catch (InterruptedException interrumpido) {
+ +            Thread.currentThread().interrupt();
+ +            llamada.cancel(true);
+ +            return new AdaptadorMensajeria.Resultado(false, null, "INTERRUMPIDO");
+          }
+ -        AdaptadorMensajeria.Resultado acuse = resultado;
+ +    }
+  
+ -        // 3) Marcar, en la transaccion de ESTE envio.
+ +    /**
+ +     * Un paso de registro de UN envio, en su transaccion. Si falla —sea marcar, reprogramar o mandar a cola muerta—
+ +     * se deshace solo ese paso y el envio vuelve a la cola sin tocar envio_notificacion (que puede ser justo lo que
+ +     * no se deja escribir). El intento ya esta contado, asi que no vuelve para siempre.
+ +     */
+ +    private Detalle registrar(
+ +            EnCola item, short intento, OffsetDateTime ahora, ContextoSesion ctx, Function<DSLContext, Detalle> paso) {
+          try {
+ +            return enTransaccion(ctx, paso);
+ +        } catch (RuntimeException alRegistrar) {
+ +            LOG.warn("CU-83: no se pudo registrar el envio {} (intento {}); vuelve a la cola",
+ +                    item.envioId(), intento, alRegistrar);
+ +            OffsetDateTime proximo = ahora.plus(EsperaDeReintento.para(item.envioId().toString(), intento, techoDeEspera));
+++=======
++             return enTransaccion(ctx, dsl -> marcar(dsl, item, proveedor, acuse, intento, ahora, ctx));
++         } catch (RuntimeException alMarcar) {
++             // Solo se deshizo este envio. Vuelve a la cola sin tocar envio_notificacion (que puede ser justo lo que
++             // no se deja escribir); el intento ya esta contado, asi que no vuelve para siempre.
++             LOG.warn(
++                     "CU-83: no se pudo registrar el resultado del envio {} (intento {}); vuelve a la cola",
++                     item.envioId(),
++                     intento,
++                     alMarcar);
++             OffsetDateTime proximo =
++                     ahora.plus(EsperaDeReintento.para(item.envioId().toString(), intento, techoDeEspera));
+++>>>>>>> origin/claude/mvp-ejec12-notificaciones

@@ -1,0 +1,81 @@
+# REV-A2 — revisión independiente del lote A (PR #571), 2026-12-03
+# Rama claude/kong-a-capturas @ 22eb9c5c8 · base del lote f8ed5943f · PR base.sha da44e755c · origin/dev 74849bee9
+# Datos de prueba: fixtures sintéticos (bytes '\x89PNG', 'v', 'g'); sin PII ni secretos.
+
+== Goldens Flutter 3.44.8 (local, clientes generados con gradlew generateOpenApiClients + tokens build + diseno_flutter build) ==
+$ (packages/diseno_flutter) flutter test test/goldens --timeout 60s
+00:06 +20: All tests passed!
+$ (apps/movil) flutter test test/goldens --timeout 60s
+01:01 +274: All tests passed!
+Nota: 1.ª corrida falló al cargar (lib/tokens/tokens.dart ausente) = ENVIRONMENT: faltaba el paso 'yarn workspace @aportaya/diseno-flutter build' del job app-goldens; reproducido a mano y en verde.
+Tests de app que referencian alta-atlas-sesion-premium/evidencia (las 284 conservadas): 9 archivos en test/goldens + test/identidad/motivo_de_salida_en_ingreso_test.dart -> todos en verde.
+
+== H1.S1.M1 — universo ==
+$ awk -F'\t' 'NR>1{print $1}' inventario/binarios.tsv | sort | uniq -c
+     49 asset / 5883 captura / 38 captura-conservada / 79 evidencia-texto / 52 golden / 284 golden-en-evidencia / 15 herramienta  -> total 6400, 0 rutas duplicadas
+$ universo propio sobre f8ed5943f = (git diff --numstat <árbol vacío> f8ed5943f con '-') ∪ (ls-tree con ext. imagen/video) -> 6376
+$ comm univ inv -> solo-propio=0, solo-inventario=24 (22 .txt + 2 .log con CR/CRLF/LF mezclados: git --eol los marca -text; clase evidencia-texto, no borrados)
+
+== H1.S1.M2 — git rm ==
+$ git diff --name-only --diff-filter=D f8ed5943f HEAD | sort | cmp - <(clase captura del inventario)  -> 5883, IGUALES
+protegidos (no-captura) borrados = 0 ; protegidos presentes = 517/517
+$ kill-test literal del PLAN (git ls-files | grep img | grep -v goldens|AppIcon|...) -> 284
+    284 docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/   (referencias de matchesGoldenFile; P-A1)
+
+== H1.S1.M3 — .gitignore ==
+docs/trabajo/x/evidencia/a.png      -> .gitignore:92:**/evidencia/**/*.[Pp][Nn][Gg]
+docs/trabajo/x/evidencia/sub/B.JPG  -> .gitignore:93:**/evidencia/**/*.[Jj][Pp][Gg]
+evidencia/v.webm                    -> .gitignore:97:**/evidencia/**/*.[Ww][Ee][Bb][Mm]
+apps/web/capturas/a.png             -> .gitignore:99:apps/web/capturas/
+docs/trabajo/x/evidencia/a.txt      -> no ignorado (exit 1)
+apps/movil/test/goldens/x.png       -> no ignorado (exit 1)
+
+== H1.S1.M4 — guard (clon temporal, base f8ed5943f) ==
+[sin fixture] exit=0 :: sin_capturas: OK — ninguna captura nueva respecto de f8ed5943f.
+[fixture nueva en evidencia/] exit=1 :: ... agrega 1 captura(s) ... evidencia/z.png
+[video con espacio/mayus] exit=1 :: ... x/Mi Carpeta/V.MP4
+[golden nueva (allowlist)] exit=0
+[preexistente modificada] exit=0
+[rename preexistente (git mv)] exit=0     (no es contenido nuevo: coherente con el CA)
+[copia de preexistente] exit=1
+[base inexistente] exit=2
+-- CI REAL, head actual 22eb9c5c8: run 47023527011 conclusion=failure
+   job 'Detectar impacto del cambio', paso 'Sin capturas nuevas en el repo' = failure (el resto del CI quedó skipped)
+   BASE_SHA: da44e755c820b4773456c4eb114ea45db50356ff
+   sin_capturas: el cambio agrega 252 captura(s) o video(s) respecto de da44e755c...
+     docs/trabajo/2026-12-01-ejec4-portal-ciclo/evidencia/capturas-a01/invitacion-cargando.tablet.dark.png ...
+   252/252 están en (git diff --diff-filter=A da44e755c origin/dev) ; el PR agrega 0 capturas.
+-- reproducción local (merge de origin/dev en la rama, como refs/pull/571/merge):
+   bash scripts/ci/sin_capturas.sh da44e755c... -> 252 líneas, exit(base.sha desfasado del evento)=1
+   bash scripts/ci/sin_capturas.sh origin/dev   -> OK, exit(tip actual de dev)=0
+   además: "warning: exhaustive rename detection was skipped due to too many files" (diff.renameLimit)
+CAUSA: el paso usa github.event.pull_request.base.sha, que queda desfasado; actions/checkout hace checkout del
+merge commit contra el tip ACTUAL de dev, así que todo lo que dev agregó después cuenta como "nuevo". PRODUCT_BUG.
+
+== H1.S1.M5 ==
+$ git diff --stat origin/dev...HEAD -- '*goldens*' '*AppIcon*' '*mipmap*' '*LaunchImage*' '*web/icons*' '*favicon*' 'landing/assets'  -> (vacío)
+$ idem contra f8ed5943f -> (vacío)
+
+== H1.S1.M6 ==
+$ grep -rn -i png .claude/rules/40* .claude/rules/95* .claude/skills/visual-proof
+visual-proof/SKILL.md:14 (frase "no es el archivo PNG") · :63 ejemplo Playwright con ${dir} (dir = carpeta ignorada, §4.0 línea 68-70)
+$ grep -rnE 'evidencia/.*\.(png|jpe?g|webm)|traces, capturas|→ ruta del archivo' ... -> exit=1
+95.7.2 "Mirar la captura es parte de la verificación" sigue presente.
+
+== H1.S2.M1 ==
+$ gh api repos/.../actions/runs/47018181669 -> head_sha 424b2b539, event pull_request, success
+$ gh api repos/.../actions/runs/47018181669/artifacts
+backoffice-capturas-769fe69d97197d45617f0304054a75078f30ba2f	76834710	false
+paso 'f6b · capturas del backoffice como artifact (no van al repo)' = success
+(entre 424b2b539 y 22eb9c5c8 solo cambian evidencia/H1.S2.M1.txt y sesiones/entregas/A.md)
+
+== H1.S2.M2 ==
+$ grep -n -i artifact .claude/rules/40-reporte-obligatorio.md
+95:- Artifact de capturas: `<nombre del artifact>` — <URL del run de CI o del adjunto del PR> (o "ninguno: sin cambio visual")
+
+== Alcance ==
+$ git diff --name-status f8ed5943f HEAD (sin binarios): M .claude/rules/40, .claude/rules/95, .claude/skills/visual-proof/SKILL.md,
+  .github/workflows/ci.yml (solo paso guard + paso upload-artifact), .gitignore ; A evidencia/H1.*, inventario/binarios.tsv,
+  sesiones/entregas/A.md, sesiones/pedidos/A.md, scripts/ci/sin_capturas.sh -> todo dentro de lote-A.md / EJECUTOR.md
+$ binarios agregados (--diff-filter=A) vs origin/dev y vs f8ed5943f -> 0 ; tests no-binarios tocados -> ninguno
+$ grep PII/secretos en lo agregado -> solo falsos positivos de nombres '@2x.png'

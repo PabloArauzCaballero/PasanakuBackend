@@ -1,0 +1,23 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "cumplimiento.caso_abierto",
+  "description": "Carga de aportaya.cumplimiento.caso_abierto. Extraido de: servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/aplicacion/CU44InvestigarYReportar.java",
+  "type": "object",
+  "properties": {
+    "alertas": {},
+    "analistaId": {
+      "type": "string"
+    },
+    "plazoLimite": {
+      "type": "string"
+    },
+    "severidad": {}
+  },
+  "required": [
+    "alertas",
+    "analistaId",
+    "plazoLimite",
+    "severidad"
+  ],
+  "additionalProperties": false
+}

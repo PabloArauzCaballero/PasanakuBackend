@@ -23,7 +23,7 @@ servicios, el trabajo de esquema y los tres fronts. El compose es
 `python3 scripts/generar_compose.py --coolify` del mismo barrido de `servicios/` que el
 compose local, para que no diverjan.
 
-**Fuera de Coolify**, en `/opt/aportaya/` del VPS: PostgreSQL, PgBouncer, MinIO y Kafka.
+**Fuera de Coolify**, en `/opt/aportaya/` del VPS: PostgreSQL, PgBouncer, MinIO, Redis y Kafka.
 Coolify recrea la aplicación entera en cada despliegue, y la base, el pool de conexiones,
 el almacén de archivos y el broker no pueden reiniciarse cada vez que alguien empuja.
 
@@ -81,14 +81,280 @@ repositorio — el «gestor de secretos» que el propio esquema describe.
 
 ## Entrar
 
-Hay un operador de plataforma; sus credenciales están en
+Hay un operador de plataforma humano; sus credenciales están en
 `/opt/aportaya/credenciales-admin-test.txt` del VPS, nunca en el repositorio.
 
-TEST corre con el perfil `local`, que trae el segundo factor de desarrollo: **el código es
-`000000` para cualquiera**. Es lo único que hace entrable el backoffice mientras no haya
-SMS ni correo de verdad, y es una decisión consciente para un entorno de pruebas. El día
-que haya un canal real, se cambia la variable `PERFIL_SPRING` en Coolify y este párrafo
-deja de ser cierto.
+**Desde F1.S3.M2 (PR #412) no hay código fijo de segundo factor en ningún perfil** (el del correo del alta, ver abajo, es otra cosa): el `000000` del perfil `local`
+ya no existe. El operador entra con su contraseña y un **TOTP real** de una app autenticadora.
+TEST sigue con `PERFIL_SPRING=local` (lo exige `nucleo-financiero`, ver «Secretos…»), pero ese
+perfil ya no trae segundo factor de desarrollo.
+
+**Primer factor del operador (una vez).** Enrolar el TOTP desde la app exige una sesión, y la
+sesión del operador ya exige TOTP. El ciclo se rompe con `despliegue/ensayos/arrancar_totp_test.sh`,
+que siembra un TOTP confirmado y muestra la semilla UNA vez en tu terminal:
+
+```bash
+ssh root@161.97.85.216 'bash -s -- <CODIGO_PUBLICO_DEL_OPERADOR>' < despliegue/ensayos/arrancar_totp_test.sh
+```
+
+El código público del operador está en el mismo archivo de credenciales del VPS. El guion:
+
+- aborta si identidad no corre con el perfil `local` (solo TEST);
+- lee `MFA_LLAVES` y `MFA_LLAVE_VIGENTE` del contenedor de identidad con `docker exec … printenv`, sin
+  imprimirlas ni guardarlas, y cifra la semilla igual que `CifradorSimetrico` (AES-256-GCM, `enc:v1:`);
+- no reemplaza un TOTP que ya exista: la segunda corrida dice `sembrados: 0`;
+- muestra la semilla y el URI `otpauth://` solo en tu terminal. Cargalos en la app y cerrá la terminal:
+  no van a ningún log ni archivo, y no se pegan en chats ni tickets.
+
+`--estado` solo cuenta quién tiene TOTP. Si el operador pierde su app, el camino de recuperación
+todavía no está decidido (DECISION_REQUIRED D1 del REPORTE de F1).
+
+## Código de correo fijo en TEST (decisión P2 de Pablo, 2026-12-04)
+
+Para probar el alta con **cualquier** correo (sin tener que abrir la casilla), identidad puede usar un
+código de verificación de correo fijo. **Solo en TEST:**
+
+- Lo leen únicamente los perfiles `local` y `test` (`ConfiguracionDeCodigoDeCorreo.java`). TEST corre con
+  `PERFIL_SPRING=local`. Con `production` (o `staging`) la variable **no tiene efecto**: el código sigue
+  saliendo de `SecureRandom` (`CodigoDeCorreoPorPerfilTest`).
+- El valor no está en el repositorio: se carga en Coolify como variable del entorno
+  **`CODIGO_CORREO_FIJO`** (seis dígitos; ya está declarada en `docker-compose.coolify.yml` con
+  `${CODIGO_CORREO_FIJO:-}`). Vacía o ausente = código aleatorio, como siempre.
+- Un valor que no sea de seis dígitos impide arrancar identidad, sin mostrar el valor en el error.
+- El valor no se loguea ni se devuelve en ninguna respuesta. El correo con el código se sigue enviando
+  igual que con el aleatorio (si el proveedor de correo está activo).
+- Las reglas del código no cambian: vence, tiene tope de intentos y de reenvíos por hora/día, y solo
+  confirma el correo para el que se pidió.
+
+Cómo activarlo: en Coolify, recurso del stack de TEST → variables → `CODIGO_CORREO_FIJO=<seis dígitos>`
+→ redesplegar **solo** identidad. Cómo apagarlo: borrar la variable (o dejarla vacía) y redesplegar.
+El valor elegido se comparte por el canal del equipo, nunca en el repositorio ni en un PR.
+
+## Operador de TEST con código por correo (D39, 2026-12-11)
+
+Pablo entra al backoffice de TEST con **correo y clave** y recibe el segundo factor **por correo**, porque en TEST no hay SMS
+(decisión D39, supuesto a confirmar con Pablo). Producción sigue con TOTP (R-SEG-10).
+
+**Antes de promover a TEST (PR «dec11 lote22»):**
+
+1. En Coolify, cargar `IDENTIDAD_FACTOR_CORREO_OPERADOR=true` (variable de identidad; opcional, `:-false` por omisión).
+2. Aplicar el esquema: cambió la función `fn_seg_sesion_operador_exige_mfa` (`docs/Restricciones.md`, `sql/40_reglas/restricciones.sql`;
+   `CREATE OR REPLACE`, reversible volviendo a la versión anterior). Sin ese cambio la base rechaza la sesión del operador sin TOTP.
+3. Crear `/opt/aportaya/operador-pablo.txt` (fuera del repo, `chmod 600`) con `OPERADOR_CORREO`, `OPERADOR_NOMBRES`, `OPERADOR_APELLIDOS`,
+   `OPERADOR_CLAVE` (16+ caracteres) y correr, tras `sembrar_test.sh`:
+   `bash -s < despliegue/ensayos/sembrar_operador_test.sh` (idempotente; `--estado`, `--retirar`).
+
+El interruptor solo se enciende con perfil `local`/`test`: con cualquier perfil productivo se ignora aunque la variable esté en `true`.
+El código llega por el mismo correo de verificación que usa el participante (AP-CU04-10), y el step-up de operador (altas y actos de
+gobierno) también lo admite.
+
+## Cuentas sintéticas de prueba en TEST (2026-10-11)
+
+El alta normal no sirve para probar en TEST: exige el código de seis dígitos que llega por
+correo, y no hay buzón alcanzable (`evidencia/carril-H2`). Para poder recorrer «A organiza e
+invita, B acepta o rechaza» con login real hay **tres cuentas sembradas desde el seeder** (A, B y el operador sintético OP), sin
+correos personales y sin tocar la base a mano:
+
+| Código | Qué es | Teléfono (en la app, 8 dígitos) | Roles |
+| --- | --- | --- | --- |
+| `SINT-E2E-A` | organizador e invitante | `+59170009101` (`70009101`) | `ORGANIZADOR` (trae `GRUPO_CREAR` y `GRUPO_ADMINISTRAR`) y `PARTICIPANTE` |
+| `SINT-E2E-B` | invitado | `+59170009102` (`70009102`) | `PARTICIPANTE` |
+
+| `SINT-E2E-OP` | **operador de plataforma sintético** (pruebas automatizadas, p. ej. Newman autenticado) | `+59170009103` (`70009103`) | `ADMIN_PLATAFORMA` (ámbito GLOBAL), otorgado por `SINT-E2E-0` |
+
+`SINT-E2E-OP` es distinta de la cuenta del operador humano y no la toca. **R-SEG-10 se respeta tal cual:**
+al tener un rol GLOBAL no puede llevar factor SMS (el trigger `tg_factor_operador_valido` lo rechaza) ni abre sesión sin TOTP
+confirmado (`tg_sesion_operador_mfa`), así que el seeder **no le siembra SMS**: le siembra un TOTP **marcador** (`enc:v1:sintetico-…-pendiente`) que no descifra ni autentica
+(lo exige el gate `verificar_seguridad.py`: todo operador de dev lleva TOTP, igual que `USR000091`). OP no puede entrar hasta que
+`arrancar_totp_test.sh` (su lista por omisión ya incluye `SINT-E2E-OP`) desactive el marcador y siembre el TOTP real; `sembrar_test.sh`
+no reactiva el marcador si ya hay un TOTP real. No hay doble aprobación sobre `asignacion_rol` en el esquema:
+solo `ck_asignacion_no_autoasignada` (R-SEG-07), que cumple el otorgante `SINT-E2E-0`. La credencial de OP es **opcional**: solo se
+pone si el guion recibe `CUENTA_OP_CLAVE` (16 caracteres o más, generada fuera del repositorio, junto a las de A y B); sin ella OP
+queda sin credencial y el guion se comporta como antes para A y B.
+
+Más un otorgante `SINT-E2E-0` (suspendido, sin credencial) que solo firma las asignaciones de rol.
+Son **sintéticas y declaradas** (`infra/seeders/dev/17-usuarios-e2e-sinteticos.json`:
+`apto_produccion=false`, procedencia «inventado para este repositorio», correos `@example.invalid`).
+Lo que simulan sin que haya pasado: el nivel de verificación `BASICO` de A y B (no hay documento ni
+decisión de una persona detrás) y la habilitación de A como organizador `APRENDIZ` (no hubo
+postulación ni capacitación) y su **contrato de organizador** (una fila firmada y vigente, apoyada en un token
+de firma sintético ya consumido: sin emisión ni firma reales; emitirlo por la API exige `ADMIN_PLATAFORMA`). `grupos`
+consulta la habilitación antes de crear un grupo y, además, el trigger `R-ORG-02` exige ese contrato: sin él, `POST /grupos`
+responde `500 AP-INT-01` (medido en TEST, `evidencia/carril-L2/12-…` y `13-…`). Re-correr `sembrar_test.sh` lo agrega
+(idempotente) y `--retirar` lo rescinde.
+No se sembró billetera: ni crear, ni invitar, ni aceptar la piden.
+
+**Cómo sembrarlas.** La contraseña de cada cuenta se genera fuera del repositorio, en
+`%TEMP%\aportaya-s\cuentas-test.txt` (asignaciones de shell: teléfono, clave y segundo factor). Se
+antepone al guion, así viaja por la entrada estándar del `ssh` y no queda en el servidor ni en
+`ps`:
+
+```bash
+cat "$TEMP/aportaya-s/cuentas-test.txt" despliegue/ensayos/sembrar_test.sh | ssh root@161.97.85.216 'bash -s'
+```
+
+`sembrar_test.sh` aplica **solo** esa semilla contra la base `pasanaku` de `aportaya-postgres`, calcula el
+Argon2id de `contraseña + pimienta` con la pimienta que lee del contenedor de identidad
+(`docker exec … printenv`, nunca impresa), y termina con una sonda que no abre sesión: sin segundo
+factor debe responder `422 AP-CU04-03` (credencial correcta). Es idempotente (ids estables,
+`ON CONFLICT DO NOTHING`, la credencial solo si falta): la segunda corrida dice `cambios: 0`. Aborta si
+identidad no corre con el perfil `local` (el de TEST). El SQL que
+lleva el guion lo escribe `scripts/generar_semillas.py` entre las marcas `SQL-GENERADO`; no se edita.
+
+**Segundo factor de A, B y OP (desde F1.S3.M2).** El factor SMS que siembra el seeder para A y B es un marcador: antes
+entraba con `000000`, que ya no existe (y OP no lo lleva: R-SEG-10). Después de sembrarlas, se les da un TOTP real (idempotente; muestra
+cada semilla UNA vez en tu terminal, para cargarla en la app autenticadora o en `cuentas-test.txt`, que
+vive fuera del repositorio):
+
+```bash
+ssh root@161.97.85.216 'bash -s' < despliegue/ensayos/arrancar_totp_test.sh
+```
+
+El TOTP queda como factor principal; el SMS marcador sigue activo pero deja de ser principal.
+
+**Cómo comprobarlas y retirarlas.**
+
+```bash
+ssh root@161.97.85.216 'bash -s -- --estado'  < despliegue/ensayos/sembrar_test.sh   # solo cuenta
+ssh root@161.97.85.216 'bash -s -- --retirar' < despliegue/ensayos/sembrar_test.sh   # baja lógica
+```
+
+`--retirar` revoca sesiones y roles, desactiva el factor, quita la credencial, deshabilita al organizador
+y marca a los usuarios eliminados, todo en una transacción. Los grupos e invitaciones que se hayan creado
+durante la prueba quedan como historial (no se borran). Volver a correr el guion las reactiva.
+
+**Ojo con el bloqueo por intentos.** `CU04Autenticar` cuenta como «fallido» todo intento sin éxito de los
+últimos 15 minutos, **incluido el primer paso de un ingreso correcto** (el que termina en `AP-CU04-03`
+porque falta el segundo factor). Con cinco ingresos seguidos, un solo error de contraseña bloquea la
+cuenta 30 minutos (`AP-CU04-05` y después `AP-CU04-02`). El guion deja un intento así por cuenta y por
+corrida (la sonda): si una cuenta queda bloqueada, se espera la media hora; no se destraba tocando la base.
+Medido contra la imagen real de identidad (`evidencia/carril-S/21-login-clave-equivocada.log`). Es
+comportamiento del servicio, no de las cuentas, y queda anotado, no corregido.
+
+**No existen en producción.** Viven en `infra/seeders/dev/` (nunca en `minimos/`): `sembrar_dev.sql` aborta
+sin `app.entorno = 'dev'`, y `sembrar_test.sh` y `arrancar_totp_test.sh` abortan si identidad no corre con
+el perfil `local` (el de TEST). Producción no corre ninguno de ellos.
+
+## E2E del portal del socio contra TEST (2026-12-07)
+
+Para correr `apps/portal-socios` (H2.S4.M5 y H2.S6.M6 de la Ola 2) contra el backend real hace falta una cuenta de socio
+con login real. Es **una sola cuenta sintética**, `SINT-E2E-SOC` (`codigo_publico` es `VARCHAR(12)`: `SINT-E2E-SOCIO` no entra),
+vinculada como `ADMIN` al socio demo «Aliado de demostración 1» (`c47a…a1`, del 21). Seed:
+`infra/seeders/dev/22-socio-e2e-sintetico.json` (sintético, `apto_produccion=false`, correo `@example.invalid`, teléfono
+`+59170009104`, ids estables, idempotente). Lleva un TOTP **marcador** (no autentica; el guion lo desactiva): la base exige TOTP a un rol operativo
+(R-SEG-10, medido) y `verificar_seguridad.py` lo pide en el seed. El real lo pone `arrancar_totp_test.sh`. El portal inicia sesión con **correo + clave + TOTP** (no con teléfono).
+
+```bash
+# 0. prerrequisitos ya aplicados en TEST: sembrar_test.sh (otorgante SINT-E2E-0) y catalogo_aliados_test.sh (el socio demo)
+# 1. la cuenta y su credencial (la clave se genera fuera del repositorio, 16+ caracteres)
+{ echo "CUENTA_SOCIO_CLAVE='<clave>'"; cat despliegue/ensayos/sembrar_socio_test.sh; } | ssh root@161.97.85.216 'bash -s'
+# 2. su TOTP: muestra la semilla UNA vez en tu terminal (no la pegues en un chat)
+ssh root@161.97.85.216 'bash -s -- SINT-E2E-SOC' < despliegue/ensayos/arrancar_totp_test.sh
+# 3. el E2E (desde apps/portal-socios del repositorio, con el API de TEST)
+PORTAL_API_TEST=https://api.aportaya.161.97.85.216.sslip.io PORTAL_TEST_CORREO=sint-e2e-soc@example.invalid \
+PORTAL_TEST_CLAVE='<clave>' PORTAL_TEST_TOTP_SEMILLA='<semilla base32>' \
+  yarn workspace @aportaya/portal-socios test:e2e:test-env
+# estado / baja
+ssh root@161.97.85.216 'bash -s -- --estado'  < despliegue/ensayos/sembrar_socio_test.sh
+ssh root@161.97.85.216 'bash -s -- --retirar' < despliegue/ensayos/sembrar_socio_test.sh
+```
+
+- Un solo `ng serve` (puerto 4401) con `proxy.test-env.js`: el destino sale de `PORTAL_API_TEST` (origen `https` sin ruta; TLS verificado).
+  No hay simulado ni `page.route`. `trace`, `screenshot` y `video` están **apagados** a propósito (mostrarían el código TOTP);
+  la clave y la semilla no se imprimen en ninguna salida.
+- Las pruebas **no cambian datos del socio demo** (provocan rechazos del servidor y descartan) y **no mueven dinero**: el retiro se
+  ejercita con saldo cero e importes que ningún saldo cubre (regla 91). No hay billetera ni asientos sembrados por SQL.
+- Cuidado con el bloqueo por intentos (ver «Cuentas sintéticas de prueba»): cada ingreso con TOTP cuenta un intento fallido (el primer
+  paso, `AP-CU04-03`). El E2E hace dos ingresos (uno por archivo) y la sonda del guion uno: no lo repitas más de cuatro veces en
+  15 minutos y no pongas una clave equivocada. El reloj del runner y el del servidor deben coincidir (±30 s).
+
+## Sandbox de licencia para GRUPO_PASANAKU en TEST (sintético)
+
+**Por qué.** Con las cuentas de arriba A pasa todas las precondiciones de «crear grupo», pero TEST
+responde `422 AP-CU20-04` («El servicio no está habilitado en este momento»): `GET
+/licencia/alcance?servicio=GRUPO_PASANAKU` dice `habilitado:false, via:NINGUNA` porque la licencia se siembra
+`EN_TRAMITE` a propósito (R-LIC-01, CU-46; `infra/seeders/minimos/08-gobierno-y-licencia.json`). No es un defecto:
+es la regla funcionando, y sin licencia el recorrido «A crea grupo e invita, B acepta» no se puede hacer.
+
+**Qué se hace (y qué NO).** Se abre la **segunda puerta** del propio modelo: un `entorno_prueba_regulado`
+(sandbox) `ACTIVO` solo para `GRUPO_PASANAKU`, colgado de la licencia sembrada. `fn_lic_servicio_habilitado()`
+y `cumplimiento` habilitan un servicio si hay licencia OTORGADA que lo cubre **o** un sandbox activo dentro
+de su ventana (CU-46, flujo principal 2). Por eso **no se toca la licencia**: sigue `ASFI /
+CERTIFICADO_ADECUACION / EN_TRAMITE`, sin número de resolución, y no se inventa ningún número ni autoridad.
+La respuesta pasa a `habilitado:true, via:SANDBOX`, con los límites de la fila. BILLETERA, RECARGA, RETIRO y
+TRANSFERENCIA_P2P siguen denegados.
+
+**Es sintético y declarado** (`infra/seeders/dev/18-licencia-sandbox-test.json`: `apto_produccion=false`,
+procedencia «sandbox de TEST: no es una licencia ASFI», el campo `alcance` de la fila lleva la misma
+leyenda). Lo que simula sin que haya pasado: que cumplimiento haya autorizado un entorno de prueba regulado
+(no hay solicitud, resolución, garantía ni informes). Los límites (50 usuarios, 50000.00) están para cumplir
+`ck_sandbox_limites` (R-LIC-02); no son un límite regulatorio. La persona dueña de TEST lo autorizó
+expresamente («sí, sandbox de licencia»). **Nunca en producción.**
+
+**Cómo aplicarlo, comprobarlo y retirarlo** (el SQL del guion lo escribe `scripts/generar_semillas.py` entre
+las marcas `SQL-GENERADO`; no se edita):
+
+```bash
+ssh root@161.97.85.216 'bash -s'              < despliegue/ensayos/sandbox_licencia_test.sh   # aplica (idempotente)
+ssh root@161.97.85.216 'bash -s -- --estado'  < despliegue/ensayos/sandbox_licencia_test.sh   # solo lee
+ssh root@161.97.85.216 'bash -s -- --retirar' < despliegue/ensayos/sandbox_licencia_test.sh   # lo da de baja
+```
+
+Idempotente (id estable, `ON CONFLICT (id) DO NOTHING`): la segunda corrida dice `cambios: 0`. Si el sandbox
+se retiró o su ventana (90 días) venció, correrlo de nuevo lo reactiva. `--retirar` pasa la fila a
+`FINALIZADO`: el alcance vuelve a `habilitado:false, via:NINGUNA` y la licencia no cambió. Se comprueba con
+una sesión real: `GET /licencia/alcance?servicio=GRUPO_PASANAKU`.
+
+**Guardas** (abortan sin escribir): (1) identidad, cumplimiento y grupos deben correr con el perfil `local`
+y ninguno con un perfil de producción; (2) si la base trae `app.entorno`, no puede ser de producción; (3) si
+ya existe una licencia `OTORGADA` no se mezcla un sandbox sintético con una real; (4) debe existir la
+licencia sembrada de la que cuelga. Además vive en `infra/seeders/dev/`: `sembrar_dev.sql` (que lo incluye) aborta
+sin `app.entorno = 'dev'` y `minimos/` no lo contiene, así que producción no lo recibe.
+
+## Invitar por ENLACE y abrir el grupo a inscripciones en TEST (carril P, 2026-10-11)
+
+Cuatro defectos de código impedían que un invitado aceptara una invitación (hallados por el carril L3 contra TEST).
+Los tres de código viajan en el despliegue; falta una acción en el VPS **que no ejecuta ningún agente**:
+
+1. **Política de token versionada.** `canal=ENLACE` (el de la app) daba `500 AP-INT-01` porque la fila de
+   `identidad.politica_token` de TEST no lo permitía y la siembra es `DO NOTHING`. La corrección es una **versión
+   nueva** de la política (`infra/seeders/minimos/13-politicas-de-token.json`, `vigente_desde` 2026-10-11), no un `UPDATE`.
+   Las bases nuevas la reciben solas; **TEST ya poblada la recibe con**
+   `ssh root@161.97.85.216 'bash -s' < despliegue/ensayos/politica_invitacion_test.sh` (idempotente; `--estado` solo lee;
+   falla si la política vigente no permite ENLACE).
+2. **Tópico nuevo en Kafka.** `tarifas` responde en `aportaya.tarifas.tarifa_congelada`; el broker de TEST no crea
+   tópicos solo: correr `despliegue/host/crear-topicos.sh` (la lista sale del código) **antes o junto con** el despliegue.
+3. **Apertura del grupo.** `tarifas` congela el precio al consumir `grupos.grupo_creado` y `grupos` pasa el grupo de
+   `BORRADOR` a `ABIERTO_A_INSCRIPCION` al consumir la respuesta. Los consumidores nacen con `auto-offset-reset: earliest`
+   (grupo de consumidores nuevo): al arrancar leen los `grupo_creado` que ya estaban y abren también los grupos creados
+   antes (los de prueba de L3 incluidos). Interruptores, **encendidos** por omisión: `CONGELAMIENTO_CONSUMO_HABILITADO`
+   (tarifas) y `APERTURA_CONSUMO_HABILITADO` (grupos).
+
+**Decisiones adoptadas por delegación del dueño del proyecto (2026-10-11, «lo más recomendado»):**
+- El grupo se abre **automáticamente** al confirmarse el congelamiento del precio, sin interruptor apagado: es lo que la app
+  ya promete («en un momento se abre para inscripciones»). No espera la cuenta del grupo (`nucleo-financiero` todavía no la abre):
+  **supuesto A1, a confirmar con producto y con el dueño de `nucleo-financiero`**.
+- **Admisión humana:** producción debe fijar `ADMISION_HUMANA_OBLIGATORIA=true` (es además el valor por omisión de la aplicación;
+  el compose de TEST la deja en `false` para conservar «aceptar por enlace»).
+- **Sustitución automática del administrador:** `SUSTITUCION_AUTOMATICA_ADMIN=false` (manual) por omisión.
+
+## Tipo de cambio sintético para que «Simular pago» acredite (CORR-A, 2026-12-04)
+
+**Por qué.** Toda transacción de billetera de una persona (la recarga con «Simular pago», un aporte desde el saldo)
+dispara al confirmar `tg_movimiento_umbrales_uif`, que convierte a dólares con `fn_fx_a_usd` y **rechaza el COMMIT** si
+no hay tipo de cambio BOB→USD (R-UIF-04). La base de TEST no trae ninguno: el único del repo vive en `infra/seeders/dev/01`.
+Reproducido contra PostgreSQL real en `docs/trabajo/2026-12-04-corr-a-recarga-cuenta/evidencia/h1-rojo-uif.txt`.
+
+**Qué se hace.** `despliegue/ensayos/tipo_cambio_test.sh` aplica `infra/seeders/dev/20-tipo-cambio-test.json`: **una** fila
+BOB→USD con fecha 2026-01-01, el mismo valor sintético de las semillas de dev (`MANUAL`, **no es del BCB**). Cubre toda
+operación posterior (`fn_fx_a_usd` toma la última fila con fecha ≤ la de la operación). Guardas: `nucleo-financiero` en
+perfil `local` y la base sin marca de producción. **Nunca en producción**, que necesita la carga real con procedencia.
+
+```bash
+ssh root@161.97.85.216 'bash -s -- --estado'  < despliegue/ensayos/tipo_cambio_test.sh   # solo lee
+ssh root@161.97.85.216 'bash -s'              < despliegue/ensayos/tipo_cambio_test.sh   # aplica (idempotente)
+ssh root@161.97.85.216 'bash -s -- --retirar' < despliegue/ensayos/tipo_cambio_test.sh   # borra solo esa fila
+```
 
 ## El corpus de identidad
 
@@ -179,6 +445,40 @@ docker exec coolify php artisan tinker --execute='$d=\App\Models\ApplicationDepl
 > solo muestra las dos últimas aplicaciones encoladas. Que `aportaya-api` no aparezca
 > en el log **no** significa que no se encoló.
 
+## La limpieza de Coolify borra las imágenes que construye el host (2026-10-29)
+
+El servidor tiene la limpieza forzada de Docker todos los días a las 00:00 UTC (20:00 en
+Bolivia): `server_settings.docker_cleanup_frequency = '0 0 * * *'`,
+`force_docker_cleanup = true`. Según `app/Actions/Server/CleanupDocker.php`
+(`buildImagePruneCommand`), hace `docker rmi` de **toda imagen con tag que no use ningún
+contenedor**, salvo las de aplicaciones que construye Coolify y las que llevan la etiqueta
+`coolify.managed=true`. Las nuestras no son de ninguno de los dos casos: las construye el
+host y el compose las pide con `pull_policy: never`.
+
+Así que una imagen construida antes de las 20:00 y desplegada después **se pierde**. El
+29-10 el temporizador construyó `aportaya/backoffice:test` a las 19:55, se puso a
+construir la app móvil (12 min), la limpieza la borró a las 20:00 y el despliegue de las
+20:18 falló con `No such image: aportaya/backoffice:test`. El backoffice quedó caído.
+`aportaya/web:test` había corrido la misma suerte.
+
+**El arreglo:** los cinco Dockerfile que se construyen en el host llevan
+`LABEL coolify.managed=true` en la etapa final. Las imágenes que se reemplazan quedan
+sin tag, y esas sí se borran (`docker image prune -f`), así que el disco no crece.
+
+Para levantarlo a mano cuando ya pasó:
+
+```bash
+cd /opt/aportaya/repo
+docker build -f apps/backoffice/docker/Dockerfile.backoffice \
+  --build-arg CONF_NGINX=apps/backoffice/docker/nginx.desplegado.conf -t aportaya/backoffice:test .
+docker build -f apps/web/docker/Dockerfile.web -t aportaya/web:test .
+/opt/aportaya/bin/disparar-despliegue.sh
+```
+
+Para ver si pasó: `docker exec coolify-db psql -U coolify -d coolify -Atc "select created_at,
+message from docker_cleanup_executions order by id desc limit 3"` y comparar la hora con la
+del build en `logs/autodespliegue.log`.
+
 ## La API en 504 con todo sano: el enrutado quedó viejo (2026-09-18)
 
 Síntoma engañoso: los quince contenedores `healthy`, el backoffice y el sitio en 200, y
@@ -255,7 +555,278 @@ las columnas volvieron a admitir nulos.
 > reescriben la tabla, son instantáneos— pero mientras dure la transacción nadie más
 > toca esas tablas.
 
+## Secretos que hay que cargar en Coolify antes de subir (2026-10-10)
+
+Solo NOMBRES; los valores no viven en el repositorio. Cada uno se genera una vez, en una
+terminal propia, y se pega en las variables de la aplicacion `aportaya-api`:
+
+```bash
+openssl rand -hex 32     # 64 caracteres hex; el servicio exige al menos 32
+```
+
+| Variable | La lee | Sin ella | Como se ve el fallo |
+| --- | --- | --- | --- |
+| `QR_INTERNO_CLAVE` | `nucleo-financiero` | **no arranca** (`ContenidoDeQr`: «necesita al menos 32 bytes», bean `qrInterno`) | contenedor en `restarting`; la ola 3 del compose no queda sana y **las olas siguientes (publicidad, tarifas, transparencia) nunca arrancan**; las rutas `/api/v1/billetera`, `/contabilidad`, `/custodia` dan 503 |
+| `MFA_LLAVES` (formato `1:<llave>`, la llave de 32+ caracteres) y `MFA_LLAVE_VIGENTE` (`1`) — desde F1.S3.M2 | `identidad` | **no arranca** (`LlavesDeFactor`: «aportaya.mfa.llaves es obligatoria») | contenedor de identidad en `restarting`; como va en la primera ola, **ningún otro servicio valida tokens**. Cifran el secreto TOTP en `factor_mfa`: **rotar la llave exige agregar una versión nueva** (`1:<vieja>,2:<nueva>` y vigente `2`), nunca reemplazarla, o los TOTP enrolados dejan de verificar |
+| `IDENTIDAD_STEP_UP_V1_HASTA` (ISO-8601 con zona, p. ej. `2026-12-15T00:00:00Z`) — desde REV-13 B7 (2026-12-02); la fecha la decide Pablo (P-18), runbook `docs/operacion/step-up-gobierno-identidad.md` | `identidad` | **no arranca** (ausente: «Could not resolve placeholder 'IDENTIDAD_STEP_UP_V1_HASTA'»; vacía o sin zona: «aportaya.step-up.gobierno.v1-hasta es obligatoria» / «no es una fecha ISO-8601 con zona») | contenedor de identidad en `restarting`; como va en la primera ola, **ningún otro servicio valida tokens**. Antes de este cambio el compose no la declaraba y TEST corría con el valor por omisión del repositorio: **cargarla en Coolify antes de promover** |
+| `ENTREGAS_LLAVE_CIFRADO_CUENTAS` — desde F1.L2.M07 (2026-11-21) | `entregas` | **no arranca** (`CU18RegistrarCuentaDestino`: «llave-cifrado-cuentas falta o es igual a la pimienta»; si falta la variable, Spring no resuelve el placeholder) | contenedor de entregas en `restarting`; `/api/v1/entregas`, `/desembolsos` y `/cuentas-bancarias` dan 503. Tiene que ser **distinta** de `SEGURIDAD_PIMIENTA`. Las cuentas registradas antes quedaron cifradas con la pimienta (datos sintéticos, P-14): hoy no las descifra nadie |
+| `INVITACIONES_CLAVE` | `identidad` | arranca (UP) pero **toda invitacion falla en runtime** con 500: `SecretoDeInvitacion.firmar` lanza `IllegalStateException` si la clave tiene menos de 32 caracteres | readiness verde: el problema solo aparece al emitir/validar/consumir una invitacion |
+
+**Cuenta de servicio de `grupos` (F1.L4.M19, dec11 lote8).** Desde M19 `grupos` busca a una persona por teléfono
+preguntándole a `identidad` con su propia cuenta de servicio (rol `SERVICIO_GRUPOS`); sin esa credencial **la búsqueda por
+teléfono falla cerrada** y la invitación a alguien que ya tiene cuenta no sale. Las tres variables se declaran en
+`docker-compose.coolify.yml` (servicio `grupos`) y las genera `scripts/generar_compose.py`, **sin valor por omisión**
+(`${VAR:-}` vacío para que Coolify pueda cargarlas; ninguna vive en el repositorio):
+
+| Variable | Qué es | De dónde sale el valor |
+| --- | --- | --- |
+| `GRUPOS_SERVICIO_TELEFONO` | el teléfono de la cuenta de servicio en `identidad` | se crea con `nuevo_servicio.py` (la cuenta con rol `SERVICIO_GRUPOS`) |
+| `GRUPOS_SERVICIO_CLAVE` | su credencial (mínimo 16 caracteres) | el mismo comando; **no se pega en un chat ni en un ticket** |
+| `GRUPOS_SERVICIO_TOTP_SEMILLA` | la semilla TOTP de esa cuenta | el mismo comando, una sola vez |
+
+Cómo se cargan: en Coolify → aplicación `aportaya-api` → *Environment Variables*, copiando cada valor desde la
+terminal propia (`ssh root@161.97.85.216 'cat /opt/aportaya/secretos/grupos-cuenta-servicio-test.env'`), nunca por el
+chat. Se redespliega y se comprueba que `grupos` está `UP` en `/actuator/health/readiness` y que invitar por teléfono a
+alguien con cuenta responde 201. A medias (teléfono sin clave o sin semilla), `grupos` no arranca; el procedimiento
+paso a paso está en `docs/trabajo/2026-11-21-plan-correcciones/SERVIDOR-TEST.md` (paso 4).
+
+Ninguna de las dos tiene valor por omision a proposito (regla 90.3.4). **`INVITACIONES_CLAVE`
+no puede rotarse a la ligera**: las invitaciones ya emitidas se firman con esa clave y dejarian
+de validar.
+
+**Push real por FCM en `notificaciones` (2026-12-06).** El compose le pasa al contenedor de `notificaciones` cinco
+variables que lee `ConfiguracionDePush` (`servicios/notificaciones/.../infraestructura/push/ConfiguracionDePush.java`).
+Solo NOMBRES; los valores se cargan en las variables de Coolify, nunca en el repositorio:
+
+| Variable | Qué es | Valor si no se carga |
+| --- | --- | --- |
+| `APORTAYA_NOTIFICACIONES_PUSH_HABILITADO` | interruptor del push real | `false`: sale el proveedor simulado y nada va a la red |
+| `APORTAYA_NOTIFICACIONES_PUSH_PROVEEDOR` | `simulado`, `fcm` o `apns` | `simulado` |
+| `APORTAYA_NOTIFICACIONES_PUSH_FCM_PROYECTO` | `project_id` de la cuenta de servicio (proyecto Firebase `pasanaku-4ca43`) | vacío |
+| `APORTAYA_NOTIFICACIONES_PUSH_FCM_CUENTA` | `client_email` de la cuenta de servicio | vacío |
+| `APORTAYA_NOTIFICACIONES_PUSH_FCM_CLAVEPRIVADA` | `private_key` de la cuenta de servicio (secreto) | vacío |
+
+Las tres credenciales no tienen valor por omisión (`${VAR:-}` vacío, para que Coolify no las pida siempre). Solo se
+exigen con `HABILITADO=true` y `PROVEEDOR=fcm`: con el interruptor apagado `ConfiguracionDePush` devuelve el simulado
+sin leerlas y el servicio arranca igual. Para encender: cargar las tres credenciales y luego
+`APORTAYA_NOTIFICACIONES_PUSH_HABILITADO=true` y `APORTAYA_NOTIFICACIONES_PUSH_PROVEEDOR=fcm`; si falta una, el servicio
+no arranca (regla 90.3.4).
+
+La cuenta de servicio está en el VPS de TEST, fuera del repositorio: `/opt/aportaya/firebase-cuenta-servicio.json`
+(modo 600). Para copiar cada campo sin imprimirlo en pantalla, llevarlo al portapapeles o a un archivo temporal de
+modo 600 que se borra al terminar, por ejemplo:
+
+```bash
+sudo jq -r .client_email /opt/aportaya/firebase-cuenta-servicio.json | wl-copy      # o xclip / pbcopy en el equipo
+sudo jq -r .private_key  /opt/aportaya/firebase-cuenta-servicio.json | wl-copy      # PEM completo, con los saltos de línea
+sudo jq -r .project_id   /opt/aportaya/firebase-cuenta-servicio.json | wl-copy
+```
+
+No pegar la `private_key` en un chat, un ticket ni un log. `ClaveFirmante` acepta el PEM con saltos de línea reales o con
+`\n` literales (`ClaveFirmante.java:57`), así que sirve el valor tal como lo entrega `jq -r`.
+
+Con proveedor `fcm`, **iOS también sale por FCM**: Firebase entrega a APNs con la clave APNs (`.p8`) subida en la consola
+de Firebase, así que no hace falta cargar las variables `APORTAYA_NOTIFICACIONES_PUSH_APNS_*` ni usar el proveedor `apns`.
+
+Siguen siendo las de antes y ya deben estar cargadas: `BD_CLAVE`, `BD_USUARIO_ADMIN`,
+`BD_CLAVE_ADMIN`, `ARCHIVOS_USUARIO`, `ARCHIVOS_CLAVE`, `SEGURIDAD_PIMIENTA`,
+`WEBHOOK_SECRETO`, `CERTIFICADOS_CLAVE_FIRMA`, `CUENTA_PUENTE_CUSTODIA`, `BASE_URL_PUBLICA`,
+`SIN_NIT_EMISOR`, `JWT_CLAVE_FIRMA`, `PERFIL_SPRING`, `WEB_HOSTS_PERMITIDOS`, `URL_APP`, y
+las `GMAIL_*` / `NOTIFICATION_EMAIL_PROVIDER`.
+
+`inversiones` no suma ningun secreto: su aliado queda `deshabilitado` (`INVERSIONES_ALIADO_*`
+y `INVERSIONES_LIBRO_CREDENCIAL_SERVICIO` van fijos y vacios en el compose; el servicio los
+declara con valor por omision). El unico modo que acepta un perfil productivo es
+`deshabilitado` (`GuardiaDeProduccion`).
+
+**`APORTAYA_CORS_ORIGENES`** (nueva en el compose, gateway y servicios): solo la leen los perfiles
+`staging`/`production`; con `local` no tiene efecto. Hoy no hay que cargarla. Pero **TEST no puede pasar a
+`production` todavia**: `nucleo-financiero` no arranca (no existe un `ProveedorDeRetiro` fuera de `local`/`test`,
+`ProveedorDeRetiroLocal.java:38`; `docs/evidencia/carril-D3/FASE2.md`). Se queda en `PERFIL_SPRING=local`.
+
+> **Corrección (2026-12-05, H3.S4.M6): desde que el gateway es Kong (ADR-060), en TEST
+> `APORTAYA_CORS_ORIGENES` es OBLIGATORIA y no puede estar vacía.** Lo de arriba sigue valiendo
+> para los servicios Spring, pero Kong la exige **en todo entorno, también con `local`**
+> (`despliegue/kong/inyectar.lua`, bloque CORS): Kong trata una lista vacía como `*`, así que sin
+> orígenes —o con `*`— el contenedor sale con «sin origenes de CORS en el entorno 'local': falta
+> APORTAYA_CORS_ORIGENES» y queda reiniciándose en bucle. Así se cayó la API de TEST el
+> 2026-12-05: la variable existía en Coolify, pero **vacía**.
+>
+> Valor en TEST (no es un secreto; lista separada por comas, orígenes exactos, sin `*`):
+>
+> ```
+> https://backoffice.aportaya.161.97.85.216.sslip.io,https://app.aportaya.161.97.85.216.sslip.io
+> ```
+>
+> Si el sitio público (`https://aportaya.161.97.85.216.sslip.io`) llegara a llamar a la API desde
+> el navegador, su origen se agrega a la lista. `reconstruir-si-cambio.sh` la lee de Coolify
+> antes de construir y **no despliega** si está vacía, ausente o con `*` (deja `SIN DESPLEGAR …
+> APORTAYA_CORS_ORIGENES …` en `logs/autodespliegue.log` y no toca el gateway en marcha); al
+> cargarla, la corrida siguiente del temporizador despliega sola. Chequeo suelto:
+> `reconstruir-si-cambio.sh --verificar-cors '<valor>'` (exit 0 válida, 2 inválida). Un despliegue
+> disparado a mano desde Coolify **no** pasa por este chequeo.
+
+**Credencial de `svc_inversiones`.** El rol nace `NOLOGIN` y el servicio no puede conectarse
+hasta que tenga clave. El compose ahora le pasa al trabajo de esquema `ROLES_CLAVE: ${BD_CLAVE}`
+y `despliegue/aplicar-esquema.sh` da esa clave **solo** a los `svc_*` que no tienen login o no
+tienen clave (no rota los que ya la tienen). No hay variable nueva que cargar.
+
+## El esquema ahora expande antes de aplicar (2026-10-10)
+
+El 503 del intento anterior tuvo una causa mas profunda que las claves: **el trabajo de esquema
+fallaba sobre la base de TEST** y, por `service_completed_successfully`, no arrancaba ningun
+servicio (`docs/evidencia/carril-D3/FASE1.md`):
+
+```
+psql:/sql/10_tablas/02_grupos_turnos/invitacion.sql:34: ERROR:  column "consumidor_id" of relation "grupos.invitacion" does not exist
+esquema exited with code 3
+```
+
+`CREATE TABLE IF NOT EXISTS` no agrega a una tabla existente las columnas que el modelo sumo, y
+el primer `COMMENT ON COLUMN` que las nombra aborta toda la transaccion. Ademas los `CHECK` en
+linea no se refrescan (la semilla de la cuenta `CUSTODIA_INVERSION` violaba el `CHECK` viejo).
+
+`aplicar-esquema.sh` ahora **expande** antes de aplicar: aplica `aplicar.sql` en una base de
+referencia descartable, y por cada columna que le falta a una tabla real emite
+`ADD COLUMN`, y por cada `CHECK` cuya definicion cambio lo reemplaza. Es derivado y aditivo (ver
+el comentario del script); sobre una base vacia no hace nada; sin permiso para `CREATE DATABASE`
+avisa y sigue como antes. Una columna `NOT NULL` sin `DEFAULT` entra opcional.
+
+Medido contra una base con los datos de `59370bbd` (402 tablas, 11 usuarios, 25 movimientos):
+esquema `exit 0`, 436 tablas, **0 tablas pierden filas**, y una segunda corrida no agrega nada.
+
+La causa de fondo esta en el generador (`scripts/generar_ddl.py`, regla 97.1): lo correcto es que
+emita el `ADD COLUMN IF NOT EXISTS` desde el modelo. Mientras no lo haga, esta expansion es la red.
+
+## Procedimiento de subida segura a TEST, por etapas
+
+Orden y verificacion de cada etapa. Si una etapa falla, **no se sigue**.
+
+**Etapa 0 · antes de tocar nada (local).**
+`bash despliegue/ensayos/arranque_completo.sh` con `D3_ESCENARIO=actualizacion` (aplica `sql/`
+de lo que corre hoy en TEST y despues el actual, levanta los servicios y corre el humo). Debe
+terminar con `RESUMEN humo: 0 falla(s)`. Un `COMMIT` anterior distinto del de TEST se fija con
+`D3_COMMIT_ANTERIOR=<sha>`.
+
+**Etapa 1 · secretos.** Cargar `QR_INTERNO_CLAVE` e `INVITACIONES_CLAVE` en Coolify
+(arriba). Verificar que **ambas** existen y tienen 64 caracteres, sin mostrarlas.
+
+**Etapa 2 · respaldo.** `pg_dump -Fc pasanaku > /opt/aportaya/respaldos/pre-<sha>.dump` en el
+VPS y `pg_restore --list` sobre el archivo (un respaldo que no se lee no es respaldo, regla
+97.3.6). Anotar el sha desplegado hoy: es el destino del revert.
+
+**Etapa 3 · imagen del esquema y del gateway.** Construir `aportaya/esquema:test` y
+`aportaya/kong:test` (el timer lo hace; o `docker build -f despliegue/Dockerfile.esquema` y
+`docker build -f despliegue/kong/Dockerfile --build-arg CONFIG=kong.test.yml -t aportaya/kong:test despliegue/kong`).
+Verificar `docker image inspect aportaya/esquema:test`. Correr el trabajo de esquema **solo**, a mano,
+contra la base real y leer su salida: debe terminar `esquema: listo`, con la lista de columnas
+agregadas y `roles svc_* con credencial: 15 de 15`.
+
+```bash
+docker run --rm --network aportaya-interna -e PGHOST=postgres -e PGUSER="$BD_USUARIO_ADMIN"   -e PGPASSWORD="$BD_CLAVE_ADMIN" -e PGDATABASE=pasanaku -e ROLES_CLAVE="$BD_CLAVE" aportaya/esquema:test
+```
+
+Como es aditivo, **las imagenes viejas siguen funcionando contra el esquema nuevo** (columnas nuevas
+opcionales o con default, tablas nuevas ignoradas). Esta es la etapa «expandir» de la regla 97.3.5.
+
+**Etapa 4 · servicios.** Antes de activar los servicios con GU-15, ejecutar
+`bash despliegue/host/crear-topicos.sh` desde el checkout del SHA candidato, con el Kafka de TEST
+levantado. La revisión `f957167b` todavía no incluye el tópico de revocaciones en ese script.
+Desde el host, comprobar `aportaya.identidad.revocacion` en el broker con `kafka-topics --describe`
+y `kafka-configs --describe`. Debe haber una partición con líder y la configuración del candidato
+(`compact,delete`, retención de una hora y segmentos de diez minutos). Confirmar publicación y
+lectura habilitadas. Sin tópico o sin carga inicial, un servicio con el lector habilitado rechaza
+los tokens con `sesion_id` y la sonda `revocacion` queda DOWN.
+
+Reconstruir las quince imagenes (de a una; el timer) y desplegar. Orden que impone el compose:
+`esquema` -> `identidad` -> olas de a cuatro. Verificar:
+
+```bash
+docker ps --format '{{.Names}} {{.Status}}' | grep -v healthy   # nada debe quedar unhealthy/restarting
+for s in identidad nucleo-financiero inversiones; do
+  docker exec "$(docker ps --format '{{.Names}}' | grep "^$s-")"     wget -qO- http://127.0.0.1:8080/actuator/health/readiness; echo; done
+```
+
+**Etapa 5 · humo por el borde.** `GET https://api.aportaya…/api/v1/sesiones` sin token debe dar 401
+(no 503/504); `GET /api/v1/inversiones/productos` sin token, 401; un login con el operador de plataforma.
+Es lo que hace `despliegue/ensayos/arranque/humo.sh` apuntando al gateway local.
+
+Para verificar GU-15, consultar `/actuator/health/revocacion` en cada réplica con el lector
+habilitado. Los checks de estado del proceso y de una solicitud sin token no prueban revocación.
+Abrir dos sesiones sintéticas y comprobar que ambas funcionan. Revocar una y verificar que se
+rechaza dentro de cinco segundos en todos los servicios que validan sesiones, mientras el control
+sigue funcionando. Repetir tras un reinicio controlado mientras el token revocado todavía esté
+dentro de su vigencia original. Registrar SHA desplegado, resultado de `estado`, salud por réplica
+y tiempo de propagación, sin copiar tokens ni datos de usuarios al reporte.
+
+**Marcha atras, sin perdida de datos.** El esquema solo se expandio: no hay nada que deshacer en
+la base. Se revierte el codigo con un **revert-commit** sobre `test` (el mismo mecanismo que ya se
+uso: `git revert <sha-de-la-subida>`, push, y el timer reconstruye y despliega el estado anterior).
+Si ademas fallo el trabajo de esquema, no se tocó la base (la transaccion es una sola). El
+respaldo de la etapa 2 solo se restaura si hubo corrupcion, no para volver atras.
+
+Dos cosas que un revert **no** deshace, a saber: (1) las columnas y tablas agregadas siguen ahi
+—inofensivas para el codigo viejo—, y (2) las restricciones `CHECK` ya ensanchadas.
+
 ## Lo que este entorno NO es
 
 No es producción ni se le parece: una réplica por servicio, sin respaldo
 automático de la base y con el segundo factor de desarrollo encendido.
+
+## Antes de promover a `test`: variables obligatorias
+
+`nucleo-financiero` no arranca sin `SALDO_MAXIMO_BILLETERA_BOB` y `SALDO_MAXIMO_BILLETERA_USD` (falla cerrado, a propósito). El 2026-12-10
+se promovió sin cargarlas y `nucleo-financiero` no arrancó en TEST de 19:16 a 19:32 (hora de Bolivia): sin saldo, recargas ni retiros. Valores cargados en TEST: BOB `50000.00`
+(D33, tope del nivel REFORZADA; los topes por nivel siguen aparte) y USD `0.01`, que en la práctica rechaza toda recarga en dólares (D36: la
+billetera es solo en moneda nacional).
+
+Antes de cada pase, listar las obligatorias (las que no tienen `:-`) que el pase agrega y comprobar en Coolify que tengan valor:
+
+```bash
+diff <(git show origin/test:docker-compose.coolify.yml | grep -oE '\$\{[A-Z_0-9]+\}' | sort -u) \
+     <(git show origin/<rama-del-pase>:docker-compose.coolify.yml | grep -oE '\$\{[A-Z_0-9]+\}' | sort -u)
+```
+
+## Correo real, URL del backoffice y métricas: variables del carril L4 (2026-12-12)
+
+Solo NOMBRES y valores no secretos. Los secretos se cargan en Coolify → aplicación `aportaya-api` →
+*Environment Variables*, nunca en el repositorio ni en un chat. Las genera `scripts/generar_compose.py --coolify`.
+Plan y evidencia: `docs/trabajo/2026-12-12-l4-config-despliegue/`.
+
+| Variable | La lee | ¿Secreta? | Valor en TEST | Sin ella / mal cargada |
+| --- | --- | --- | --- | --- |
+| `URL_BACKOFFICE` | `identidad` (`EmisorDeInvitaciones`) | no | la URL pública del backoffice de TEST, `https://…` (la misma que publica Traefik para el front `backoffice`) | **identidad no arranca** (sin `:-`, Coolify la pide): vacía, que no sea http(s) o en `localhost` → «aportaya.acceso.url-backoffice (URL_BACKOFFICE) …». Como identidad va en la primera ola, ningún otro servicio valida tokens. Antes, el enlace de invitación del operador salía con `http://localhost:4200` |
+| `NOTIFICACIONES_CORREO_PROVEEDOR` | `notificaciones` (`ConfiguracionDeCorreo`) | no | `gmail_api` para que salga correo de verdad; por omisión `simulado` | `simulado`: no sale ningún correo y la fila `CORREO_GMAIL_API` no enruta (los avisos por CORREO no se crean). Un valor distinto de `simulado`/`gmail_api` → **notificaciones no arranca** |
+| `GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN` | `identidad` y, desde L4, también `notificaciones` | **sí** (las tres) | las mismas que ya usa identidad (cliente OAuth de Google con alcance `https://www.googleapis.com/auth/gmail.send`) | con `gmail_api` y alguna vacía → **notificaciones no arranca** y el error nombra la variable (nunca el valor). Refresh token revocado → los envíos quedan con `CREDENCIAL_RECHAZADA` y, tras 5 intentos, en cola muerta |
+| `GMAIL_FROM_EMAIL` | `identidad` y `notificaciones` | no | la cuenta de Gmail dueña del refresh token | con `gmail_api`, vacía o que no sea una dirección → **notificaciones no arranca** |
+| `NOTIFICACIONES_DESPACHO_HABILITADO` | `notificaciones` (`DespachoDeLaCola`, CU-83) | no | `true` (es el valor por omisión del compose) | `false`: nadie despacha `cola_envio` y **no sale ningún mensaje** por ningún canal (era el estado de TEST antes de L4) |
+| `PROMETHEUS_URL` | `auditoria` (`ConsultaPrometheus`) | no | `http://prometheus:9090` (por omisión: el Prometheus de este mismo compose) | vacía: los indicadores de operación salen «fuente no disponible» |
+| `METRICAS_OTLP_HABILITADAS` | los 17 servicios (`DefaultsDeObservabilidad`) | no | `true` (por omisión desde L4) | `false`: Prometheus queda vacío y los indicadores de outbox dan cero/sin fuente |
+
+**Qué agrega el compose (L4).** Dos servicios en la red `aportaya-interna`, sin puertos publicados:
+`otel-collector` (contrib 0.115.1, config `despliegue/observabilidad/otel-collector.coolify.yml`: solo métricas, con
+la misma redacción de atributos que el Collector local) y `prometheus` (v3.1.0, config
+`despliegue/observabilidad/prometheus.yml`, retención 15 días, volumen `aportaya-datos-prometheus`). Las
+configuraciones se montan desde el clon (Coolify usa `--project-directory` en la raíz). Trazas (Tempo) y logs (Loki)
+siguen fuera del stack de Coolify. Nombres verificados el 2026-12-12 con el jar real de notificaciones empujando por
+OTLP: `aportaya_outbox_pendientes`, `aportaya_outbox_fallidos`, `aportaya_outbox_edad_mas_viejo_segundos` y
+`aportaya_outbox_publicaciones_total`, con la etiqueta `service_name`
+(`docs/trabajo/2026-12-12-l4-config-despliegue/evidencia/H3-metricas-outbox.txt`).
+
+**Correo por Gmail: lo que hay que saber.**
+
+1. Encender: `NOTIFICACIONES_CORREO_PROVEEDOR=gmail_api` con las cuatro `GMAIL_*` cargadas, y redesplegar. La fila
+   `CORREO_GMAIL_API` del catálogo `notificaciones.proveedor_mensajeria` nace **inactiva** y no se toca en la base: la
+   habilita solo esta variable.
+2. Comprobar: `notificaciones` `UP` en `/actuator/health/readiness`; un aviso por CORREO (por ejemplo, el de cambio de
+   acceso de operador) termina con `estado = 'ENVIADO'` y `id_mensaje_proveedor` de Gmail en
+   `notificaciones.envio_notificacion`. Si queda en `PENDIENTE` con `codigo_error`, el código dice por qué:
+   `CREDENCIAL_RECHAZADA`, `CUOTA_AGOTADA`, `MENSAJE_RECHAZADO`, `PROVEEDOR_NO_DISPONIBLE`, `DESTINATARIO_INVALIDO`.
+3. Cuota de Gmail: 1 envío por segundo como máximo en el catálogo (60 por minuto por usuario según la cuota oficial).
+   Una cuenta de Gmail también tiene un tope diario de envíos: si se supera, los envíos quedan en `CUOTA_AGOTADA`.
+4. **Riesgo de duplicado (ambigüedad A1):** la API de Gmail no tiene clave de idempotencia. Cada envío lleva un
+   `Message-ID` fijo derivado de su clave, así que un reintento del mismo envío tiene el mismo `Message-ID`. Eso no
+   garantiza que no llegue dos veces: si Gmail aceptó el envío pero no contestó a tiempo (`TIEMPO_AGOTADO`), la
+   persona puede recibir el correo repetido.
+5. Apagar: `NOTIFICACIONES_CORREO_PROVEEDOR=simulado` y redesplegar. Los envíos por CORREO que ya estaban en cola
+   terminan en cola muerta (`SIN_PROVEEDOR_PARA_CANAL`); no salen por el simulador.

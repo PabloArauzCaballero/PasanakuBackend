@@ -1,0 +1,20 @@
+$ python3 -I validar_ejemplos.py listarCatalogoDeAliados listarCatalogoDelSocio listarCategoriasDeLaTienda verPerfilDeSocio   # tras el merge de #613 (1.4.0) y dev
+# el mismo script de l1-s4-m2-simulado-contra-esquema.txt
+contrato 1.4.0
+OK    listarCatalogoDeAliados/ok (200)
+OK    listarCatalogoDeAliados/vacio (200)
+OK    listarCatalogoDeAliados/adverso (200)
+OK    listarCatalogoDeAliados/rechazo (400)
+OK    listarCatalogoDelSocio/ok (200)
+OK    listarCatalogoDelSocio/vacio (200)
+OK    listarCatalogoDelSocio/adverso (404): sin cuerpo en el contrato, ejemplo sin cuerpo
+OK    listarCatalogoDelSocio/rechazo (400)
+OK    listarCategoriasDeLaTienda/ok (200)
+OK    listarCategoriasDeLaTienda/vacio (200)
+OK    listarCategoriasDeLaTienda/adverso (200)
+OK    verPerfilDeSocio/ok (200)
+OK    verPerfilDeSocio/vacio (200)
+OK    verPerfilDeSocio/adverso (200)
+OK    verPerfilDeSocio/rechazo (404): sin cuerpo en el contrato, ejemplo sin cuerpo
+fallas: 0
+EXIT=0

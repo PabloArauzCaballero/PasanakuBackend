@@ -1,0 +1,39 @@
+== packages/diseno_flutter/test/widget/semantica_de_campos_test.dart
+00:01 +12: All tests passed!
+rc=0
+== packages/diseno_flutter/test/widget/campo_de_ejemplo_test.dart
+00:01 +5: All tests passed!
+rc=0
+== packages/diseno_flutter/test/widget/avatar_sin_foto_valida_test.dart
+00:00 +2: All tests passed!
+rc=0
+== packages/diseno_flutter/test/widget/como_en_un_telefono_estado_test.dart
+00:00 +1: All tests passed!
+rc=0
+== packages/diseno_flutter/test/widget/anillo_de_foco_test.dart
+00:00 +2: All tests passed!
+rc=0
+== packages/diseno_flutter/test/widget/selector_segmentado_texto_grande_test.dart
+00:00 +2: All tests passed!
+rc=0
+== apps/movil/test/pasanaku/estados_visibles_test.dart
+00:00 +3: All tests passed!
+rc=0
+== apps/movil/test/identidad/paso_contrasena_test.dart
+00:02 +6: All tests passed!
+rc=0
+== apps/movil/test/billetera/explicacion_del_retenido_test.dart
+00:00 +3: All tests passed!
+rc=0
+== apps/movil/test/unidad/acceso_a_rutas_test.dart
+00:00 +10: All tests passed!
+rc=0
+== apps/movil/test/pasanaku/orden_de_cobro_p19_test.dart
+00:00 +3: All tests passed!
+rc=0
+== apps/movil/test/pasanaku/detalle_del_grupo_test.dart
+00:02 +14: All tests passed!
+rc=0
+== apps/movil/test/pasanaku/cuota_reversada_p22_test.dart
+00:01 +3: All tests passed!
+rc=0

@@ -1,0 +1,3 @@
+-- movimientos de billetera de la transferencia 9291d11e
+a0568470-6e3d-4584-85ac-3da9f9308d81|9291d11e-6ee9-4af1-96c9-880dbd85f5e1|99f29938-1b64-4aac-b199-a6d09ee9cd33|1|DEBITO|50.00|3539.50|0.00|Campania CU-12 sintetica|2026-12-09 11:07:01.600767-04
+6b29a025-3996-4b8f-a9bd-e8e65fd95473|9291d11e-6ee9-4af1-96c9-880dbd85f5e1|6ee3df1e-2efb-4312-9377-a6fab9bd90b4|2|CREDITO|50.00|650.00|0.00|Campania CU-12 sintetica|2026-12-09 11:07:01.600767-04

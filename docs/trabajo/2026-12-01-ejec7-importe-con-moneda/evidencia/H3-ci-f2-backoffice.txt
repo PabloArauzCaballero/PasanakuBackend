@@ -1,0 +1,10 @@
+$ (paso CI f2, parte Angular) yarn workspace @aportaya/backoffice test:front
+ Test Files  200 passed (200)
+      Tests  1434 passed (1434)
+exit=0
+$ specs que leen los ejemplos del simulado tocados:
+$ ng test --include (dirigido) src/app/rutas/operacion/reversos/listado-de-reversos.spec.ts src/app/rutas/operacion/cierres/pantalla-de-cierres.spec.ts
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+ Test Files  1 passed (1)
+      Tests  5 passed (5)

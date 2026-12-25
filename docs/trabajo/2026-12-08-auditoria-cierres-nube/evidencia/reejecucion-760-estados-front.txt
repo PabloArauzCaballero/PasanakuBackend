@@ -1,0 +1,11 @@
+$ python3 -I scripts/test_verificar_estados_frontend.py
+....
+----------------------------------------------------------------------
+Ran 4 tests in 0.003s
+
+OK
+exit=
+
+$ python3 scripts/verificar_estados_frontend.py (sobre origin/dev)
+  OK    · pantallas con datos de red resuelven los cuatro estados 
+exit=

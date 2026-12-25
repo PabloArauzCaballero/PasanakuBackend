@@ -1,0 +1,23 @@
+Got dependencies!
+70 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+  url_launcher_windows 3.1.6 (3.1.7 available)
+  uuid 4.6.0 (4.7.0 available)
+  vector_math 2.2.0 (2.4.4 available)
+  vm_service 15.3.0 (15.4.0 available)
+  web 1.1.1 (1.1.2 available)
+  xml 7.0.1 (7.2.0 available)
+Got dependencies!
+70 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+00:00 +0: loading /home/user/wt-atlas/apps/movil/test/unidad/control_de_bloqueo_test.dart
+00:00 +0: bloquear publica el motivo y notifica a quienes observan el estado
+00:00 +1: bloquear de nuevo no repite notificaciones ni cambia el primer motivo
+00:00 +2: desbloquear limpia el motivo y notifica el cambio
+00:00 +3: al arrancar bloquea con motivo arranque fuera de web
+00:00 +4: al arrancar no bloquea en web
+00:00 +5: olvidar borra el bloqueo al cerrar la sesión
+00:00 +6: olvidar sin bloqueo no notifica un cambio inexistente
+00:00 +7: un regreso al frente señala un nuevo episodio sin retirar el candado
+00:00 +8: el provider publica los cambios del control
+00:00 +9: All tests passed!

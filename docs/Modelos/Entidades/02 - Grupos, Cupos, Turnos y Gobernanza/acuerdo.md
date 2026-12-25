@@ -6,7 +6,7 @@ tabla: acuerdo
 clase: Acuerdo
 modulo: "02 — Grupos, Cupos, Turnos y Gobernanza"
 clave_primaria: [id]
-columnas: 15
+columnas: 16
 fk_salientes: 2
 fk_entrantes: 8
 append_only: false
@@ -31,6 +31,7 @@ append_only: false
 | `abstenciones` | SMALLINT | — | no | — |
 | `estado` | VARCHAR(15) | — | no | CK |
 | `referencia_afectada_id` | UUID | — | sí | NULL, polimorfica |
+| `entrante_participante_id` | UUID | — | sí | NULL |
 | `abierto_en` | TIMESTAMPTZ | — | no | — |
 | `cierra_en` | TIMESTAMPTZ | — | no | — |
 | `resuelto_en` | TIMESTAMPTZ | — | sí | NULL |
@@ -57,7 +58,6 @@ append_only: false
 | --- | --- | :-: | --- |
 | [[acuerdo_quita]] | `acuerdo_grupo_id` | ↗ 08 | [[acuerdo_quita.acuerdo_grupo_id → acuerdo]] |
 | [[disolucion_anticipada]] | `acuerdo_grupo_id` | ↗ 08 | [[disolucion_anticipada.acuerdo_grupo_id → acuerdo]] |
-| [[plan_contingencia]] | `acuerdo_grupo_id` | ↗ 08 | [[plan_contingencia.acuerdo_grupo_id → acuerdo]] |
 | [[reemplazo_participante]] | `acuerdo_grupo_id` | ↗ 08 | [[reemplazo_participante.acuerdo_grupo_id → acuerdo]] |
 | [[sancion]] | `acuerdo_grupo_id` | ↗ 08 | [[sancion.acuerdo_grupo_id → acuerdo]] |
 | [[tarifa_congelada_grupo]] | `acuerdo_id` | ↗ 11 | [[tarifa_congelada_grupo.acuerdo_id → acuerdo]] |
@@ -66,13 +66,16 @@ append_only: false
 
 ## Entidades vecinas
 
-[[acuerdo_quita]] · [[disolucion_anticipada]] · [[grupo]] · [[plan_contingencia]] · [[reemplazo_participante]] · [[sancion]] · [[tarifa_congelada_grupo]] · [[traspaso_cupo]] · [[usuario]] · [[voto_participante]]
+[[acuerdo_quita]] · [[disolucion_anticipada]] · [[grupo]] · [[reemplazo_participante]] · [[sancion]] · [[tarifa_congelada_grupo]] · [[traspaso_cupo]] · [[usuario]] · [[voto_participante]]
 
 ## Notas del modelo
 
 > referencia_afectada_id es polimorfica segun
 > "tipo": participante.id, turno.id o
 > registro_incumplimiento.id (M8).
+> entrante_participante_id: en un traspaso
+> (ADMISION_REEMPLAZO), quien entra al cupo;
+> NULL en los demas tipos.
 
 ## Ver también
 

@@ -9,14 +9,18 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  # Widgets del sistema (incluido DatePicker) deben seguir el idioma configurado
+  # para Material; esta dependencia viene con Flutter y no agrega proveedor externo.
+  flutter_localizations:
+    sdk: flutter
   flutter_riverpod: ^3.0.0
-  go_router: ^18.1.2
+  go_router: ^17.0.0
   dio: ^5.7.0
-  flutter_secure_storage: ^11.2.0
-  connectivity_plus: ^7.3.2
-  mobile_scanner: ^7.4.2
+  flutter_secure_storage: ^10.0.0
+  connectivity_plus: ^7.0.0
+  mobile_scanner: ^7.1.2
   # El sistema de diseño (packages/diseno_flutter) y los clientes GENERADOS desde el OpenAPI
-  # (clientes/dart). No se editan en un carril de pantallas — micro-PR al troncal (planes/16 §6).
+  # (clientes/dart). No se editan en un carril de pantallas — micro-PR al troncal (docs/planes/16 §6).
   # Se declaran los catorce servicios de una vez para no repetir este micro-PR por cada carril
   # de pantallas que llegue a necesitar uno nuevo (M1 pidió identidad, M2 pidió tarifas).
   aportaya_diseno:
@@ -37,28 +41,77 @@ dependencies:
     path: ../../clientes/dart/entregas
   aportaya_cliente_garantia:
     path: ../../clientes/dart/garantia
-  aportaya_cliente_organizador:
-    path: ../../clientes/dart/organizador
   aportaya_cliente_notificaciones:
     path: ../../clientes/dart/notificaciones
   # El alta lo necesita: `aceptaContratos` de CU-01 son UUID, y los ids de los
   # contratos vigentes solo se pueden preguntar (`GET /cumplimiento/contratos/vigentes`).
   aportaya_cliente_cumplimiento:
     path: ../../clientes/dart/cumplimiento
-  image_picker: ^1.2.4
+  # Tienda de aliados (CORR-C H4): catálogo de solo lectura.
+  aportaya_cliente_publicidad:
+    path: ../../clientes/dart/publicidad
+  image_picker: ^1.2.3
   path_provider: ^2.1.6
-  app_settings: ^9.0.1
+  app_settings: ^9.0.0
+  # El visor en vivo del escáner de identidad (CU-02, comportamiento de Atlas):
+  # `image_picker` solo abría la cámara del sistema, sin guía de encuadre ni cámara
+  # frontal controlada. Plugin oficial de flutter.dev, Android minSdk 24.
+  camera: ^0.12.1
+  # Distingue "denegado" de "denegado para siempre" para el escáner — `camera` solo
+  # da el código de excepción, no el estado del permiso. Abrir Ajustes sigue siendo
+  # `AjustesDelSistema` (ya en el repo); esto solo decide CUÁNDO ofrecerlo.
+  permission_handler: ^13.0.2
+  # Ya era dependencia transitiva (pubspec.lock); se declara explícita porque el
+  # carrusel de capturas la importa para el adelanto de hash en cada foto.
+  crypto: ^3.0.6
+  # Escáner de documentos del sistema para el anverso y el reverso (CU-02), el mismo
+  # que usa Atlas (`@dariyd/react-native-document-scanner`): VisionKit en iOS y el
+  # Document Scanner de ML Kit en Android. Encuentra los bordes del carnet y dispara
+  # solo. Android minSdk 24, iOS 13. Licencia MIT.
+  cunning_document_scanner: ^3.0.3
+  # Detección de rostro en el video para la prueba de vida automática (frente,
+  # izquierda, derecha): da el giro de la cabeza (`headEulerAngleY`). Atlas no lo
+  # tiene —sus selfies son manuales—; lo pidió el usuario el 2026-10-03. Corre en el
+  # teléfono, sin mandar la imagen a nadie. Plugin de google_ml_kit_flutter (MIT);
+  # exige iOS 15.5 (el Podfile y el proyecto se subieron de 15.0).
+  google_mlkit_face_detection: ^0.15.1
+  # Chat del cliente (MKT Ola 3 · L3, regla 90.4.2; justificación completa en
+  # docs/trabajo/2026-12-05-marketplace-socios/OLA-3/L3/REPORTE.md):
+  # - web_socket_channel: el canal en vivo `aportaya.chat.v1` con subprotocolo (ADR-071).
+  #   Paquete del equipo de Dart (BSD-3).
+  web_socket_channel: ^3.0.3
+  # - flutter_map + latlong2: mapa con teselas de OpenStreetMap y atribución visible (D10,
+  #   C10), sin clave ni proveedor pago. BSD-3 / Apache-2.0. LatLng solo en la vista: el
+  #   dominio guarda la coordenada como texto de 5 decimales.
+  flutter_map: ^8.4.0
+  latlong2: ^0.10.1
+  # - record: grabar el audio (mantener para grabar, ≤ 5 min) en AAC/m4a. BSD-3.
+  record: ^7.2.0
+  # - just_audio: reproducir el audio recibido desde la URL temporal del adjunto. MIT.
+  just_audio: ^0.10.6
+  # - geolocator: «Mi ubicación» por GPS con el estado del permiso. MIT (Baseflow).
+  geolocator: ^14.0.1
+  # - url_launcher: «Abrir en Google Maps / Apple Maps». Ya era transitiva; del equipo
+  #   de Flutter (BSD-3).
+  url_launcher: ^6.3.3
+  # Push real (regla 90.4.2; justificación en
+  # docs/trabajo/2026-12-06-movil-firebase-push/PLAN.md): el puerto `AvisosPush` (ADR-035)
+  # sobre FCM/APNs. FlutterFire, de Google (BSD-3). La configuración de Firebase NO está en
+  # git: sin ella la app arranca igual, sin push, y la bandeja sigue siendo la verdad.
+  firebase_core: ^5.2.0
+  firebase_messaging: ^17.1.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  fake_async: ^1.3.3
   flutter_lints: ^6.0.0
   http_mock_adapter: ^0.6.1
   # F12: el andamiaje de integration_test/ (7 recorridos) lo necesita. Micro-PR al
-  # troncal (planes/16 §6) — hueco declarado por el carril F12 en su informe.
+  # troncal (docs/planes/16 §6) — hueco declarado por el carril F12 en su informe.
   integration_test:
     sdk: flutter
-  patrol: ^4.10.0
+  patrol: ^3.15.0
 
 patrol:
   app_name: Aportaya Movil
@@ -93,3 +146,13 @@ flutter:
           weight: 500
         - asset: packages/aportaya_diseno/fuentes/Instrument-600.ttf
           weight: 600
+
+# ML Kit solo en Android (2026-10-30, decisión de Pablo): sus pods binarios de iOS no
+# traen slice arm64 de simulador y rompían el build de simulador del CI. En iOS la
+# cara la lee Vision de Apple (`ios/Runner/LectorDeRostroVision.swift`). Las copias
+# en `terceros/` son las versiones publicadas sin la plataforma iOS; ver su README.
+dependency_overrides:
+  google_mlkit_face_detection:
+    path: terceros/google_mlkit_face_detection
+  google_mlkit_commons:
+    path: terceros/google_mlkit_commons

@@ -57,13 +57,20 @@ normas: [ASFI Res. 540/2025, UIF EBR, ASFI Consumidor Financiero]
 9. Se crea [[cuenta_billetera]] con `tipo='USUARIO'`, `estado='ACTIVA'`,
    `nivel_debida_diligencia='SIMPLIFICADA'`, saldos en cero, y su
    [[cuenta_contable]] espejo.
-10. Se escribe `evento_dominio` `USUARIO_REGISTRADO` y `BILLETERA_ABIERTA` en la
-    misma transacción.
+10. Se escribe `evento_dominio` `USUARIO_REGISTRADO` en la misma transacción.
+
+> **Quién abre la billetera ([[ADR-052 Decisiones adoptadas por delegación del dueño|ADR-052]] DD-8; pendiente de
+> ratificación).** Los pasos 4 a 9 cruzan servicios: `identidad` crea al usuario (`PENDIENTE_VERIFICACION`, no opera) y
+> emite `identidad.usuario_registrado`; `cumplimiento` hace la diligencia; y la `cuenta_billetera` (paso 9) y su
+> `cuenta_contable` espejo **las abre `nucleo-financiero` al consumir el evento**, en su propio esquema y transacción.
+> Ningún servicio abre una billetera ajena ni la crea al primer uso. El consumidor está en implementación en otro carril; hasta verificarlo contra Kafka real, no hay billeteras reales.
 
 ## Flujos alternativos
 
 | # | Situación | Resultado |
 | :-: | --- | --- |
+| 4 | El documento está vencido (`documento_identidad.fecha_expiracion` anterior a hoy en La Paz) | No se abre cuenta: `AP-CU01-07`. La persona escribe el vencimiento en el alta; el servidor lo compara con su propio reloj |
+| 4b | Revisión manual del expediente (sin proveedor de KYC contratado) | Una persona del portal de riesgo mira las cinco capturas y decide: `verificacion_kyc.estado` pasa a `APROBADA` o `RECHAZADA` con `revisada_por` y, si rechaza, `motivo_rechazo`. **El servidor** no aprueba un expediente ya resuelto (`AP-CU01-08`), sin las cinco fotos (`AP-CU01-09`), sin vencimiento del documento (`AP-CU01-10`) ni con el documento vencido (`AP-CU01-11`); rechazar sí se puede, con motivo. La fila se bloquea (`FOR UPDATE`) para que dos revisores no decidan el mismo expediente |
 | 4a | El proveedor de KYC rechaza el documento | `verificacion_kyc.estado='RECHAZADA'`; la cuenta no se crea; el usuario puede reintentar con límite de intentos ([[intento_validacion_token]]) |
 | 5a | Coincidencia en lista restrictiva confirmada | No se abre cuenta. Se abre [[caso_investigacion_lft]] con `origen='REVISION_PERIODICA'` y se evalúa reporte |
 | 6a | El usuario declara ser PEP | La apertura exige debida diligencia reforzada y aprobación de nivel superior antes de activar la cuenta |
@@ -85,7 +92,8 @@ export const EntradaCU01 = z.object({
   nombres:           z.string().min(2).max(60),
   apellidos:         z.string().min(2).max(60),
   fechaNacimiento:   z.string().date(),
-  documento:         z.object({ tipo: z.enum(['CI','CEX','PASAPORTE']), numero: z.string() }),
+  documento:         z.object({ tipo: z.enum(['CI','CEX','PASAPORTE']), numero: z.string(),
+                       fechaExpiracion: z.string().date().optional() }),
   aceptaContratos:   z.array(z.string().uuid()).min(1),
 }).strict()
 
@@ -102,6 +110,17 @@ export const ErroresCU01 = {
   CUENTA_YA_EXISTE: 'AP-CU01-03',
   CONTRATO_NO_ACEPTADO: 'AP-CU01-04',
   SERVICIO_NO_AUTORIZADO: 'AP-CU01-05',
+  CLAVE_RECHAZADA: 'AP-CU01-06',
+  DOCUMENTO_VENCIDO: 'AP-CU01-07',
+  // 4b · al decidir el expediente (POST /identidad/verificaciones/{id}/decision)
+  EXPEDIENTE_YA_RESUELTO: 'AP-CU01-08',
+  FOTOS_INCOMPLETAS: 'AP-CU01-09',
+  DOCUMENTO_SIN_VENCIMIENTO: 'AP-CU01-10',
+  DOCUMENTO_VENCIDO_AL_APROBAR: 'AP-CU01-11',
+  // Alta sin documento · al enviar el documento (POST /usuarios/{usuarioId}/verificacion); ya lo usaba el contrato
+  VERIFICACION_YA_INICIADA: 'AP-CU01-12',
+  // H4.S3.M4 · el alta cruza identidad y kyc: si el otro no responde, 422 controlado y no un 500
+  DEPENDIENTE_NO_DISPONIBLE: 'AP-CU01-13',
 } as const
 ```
 
@@ -109,9 +128,27 @@ export const ErroresCU01 = {
 | --- | --- |
 | `KYC_RECHAZADO` | El proveedor no pudo validar el documento |
 | `COINCIDENCIA_EN_LISTA` | Coincidencia confirmada en lista restrictiva: no se abre cuenta |
-| `CUENTA_YA_EXISTE` | Ya hay cuenta activa para ese titular y moneda (R-BIL-04) |
+| `CUENTA_YA_EXISTE` | Ya hay cuenta activa para ese titular y moneda (R-BIL-04). Desde F1.L4.M13 el alta y el código de correo NO lo devuelven: un teléfono, correo o documento ya registrado recibe la misma respuesta que uno libre y a su dueño se le avisa; lo sigue usando `POST /usuarios/{id}/verificacion` |
 | `CONTRATO_NO_ACEPTADO` | Falta aceptar el contrato de adhesión vigente (R-CON-06) |
 | `SERVICIO_NO_AUTORIZADO` | La licencia no habilita billetera (R-LIC-01) |
+| `CLAVE_RECHAZADA` | La contraseña no cumple la política: es corta o contiene el teléfono o el documento |
+| `DOCUMENTO_VENCIDO` | La fecha de vencimiento del documento ya pasó: no se abre cuenta |
+| `EXPEDIENTE_YA_RESUELTO` | Otra persona ya decidió ese expediente: no se decide dos veces |
+| `FOTOS_INCOMPLETAS` | Se intentó aprobar sin las cinco capturas |
+| `DOCUMENTO_SIN_VENCIMIENTO` | Se intentó aprobar sin fecha de vencimiento: no se puede comprobar la vigencia |
+| `DOCUMENTO_VENCIDO_AL_APROBAR` | Se intentó aprobar con el documento vencido a la fecha de la decisión |
+| `VERIFICACION_YA_INICIADA` | La cuenta ya tiene su verificación abierta: no se abre una segunda |
+| `DEPENDIENTE_NO_DISPONIBLE` | kyc o identidad no respondieron a tiempo o su circuito está abierto: el alta no se completa y nada queda a medias; se reintenta |
+
+## Contrato · `openapi/kyc.yaml`
+
+Desde H4.S3.M4 (lote F) el expediente de identidad vive en `kyc`: guardar el documento y abrir la verificación
+(`POST /usuarios/{usuarioId}/verificacion`), subir las fotos (`POST /usuarios/{usuarioId}/documentos`), la fecha de
+vencimiento, el borrador del alta y la decisión del backoffice (`/identidad/verificaciones*`). **Las rutas públicas no
+cambian**: Kong envía esas subrutas a `kyc` y el resto de `/usuarios` sigue en `identidad`. Los códigos de error son los
+mismos de `ErroresCU01` (los que corresponden al expediente se declaran en `kyc.yaml`). El alta con documento sigue
+entrando por `identidad`, que se lo reenvía a `kyc` con una llamada sincrónica idempotente (AMB-F11); `kyc` avisa por
+evento (`kyc.verificacion_iniciada`, `kyc.verificacion_resuelta`) y `identidad`, dueña de la cuenta, cambia su estado.
 
 ## Descomposición atómica
 
@@ -182,6 +219,104 @@ Entonces no se crea el usuario
 Dada una clave que contiene el teléfono
 Cuando se registra
 Entonces se rechaza
+
+Dado un correo al que ya se le emitió un código de verificación
+Cuando se confirma con un código incorrecto y después con el correcto
+Entonces el incorrecto no confirma y suma un intento fallido
+Y el correcto consume la verificación y habilita exactamente un alta con ese correo
+Y pedir otro código para otro correo con la misma clave de idempotencia se rechaza
+Y reutilizar la verificación para dar de alta otro correo se rechaza sin crear usuario
+
+Dado un documento con fecha de vencimiento futura
+Cuando se registra
+Entonces la fecha queda guardada
+
+Dado un documento vencido
+Cuando se registra
+Entonces AP-CU01-07 y no se crea nada
+
+Dado un alta sin documento
+Cuando se crea
+Entonces la cuenta queda INCOMPLETO_KYC, con credencial y sin documento ni verificacion
+
+Dado un alta con documento
+Cuando se registra
+Entonces la cuenta queda PENDIENTE_VERIFICACION y el documento queda registrado en kyc
+
+# H4.S3.M4: el envio del carnet cruza dos servicios. kyc abre la verificacion y avisa
+# (kyc.verificacion_iniciada); identidad, al recibir el aviso, pasa la cuenta. Cada criterio
+# de abajo es la mitad de un servicio; juntos dicen lo mismo que antes del corte: sin aviso,
+# la cuenta no se mueve de INCOMPLETO_KYC.
+Dada una cuenta sin documento
+Cuando envia su carnet vigente
+Entonces abre una verificacion EN_REVISION y avisa a identidad una vez
+
+Dada una cuenta sin documento
+Cuando kyc avisa que abrio su verificacion
+Entonces pasa a PENDIENTE_VERIFICACION
+
+Dada una verificacion ya iniciada
+Cuando se envia otra vez
+Entonces AP-CU01-12 y sigue habiendo una sola
+
+Dado un carnet que ya tiene otra cuenta
+Cuando se envia
+Entonces AP-CU01-03 campo documento y no se abre nada
+
+Dado un carnet vencido o sin fecha
+Cuando se envia
+Entonces se rechaza (AP-CU01-07 / AP-CU01-10) sin escribir nada
+
+Dado un carnet que vence hoy
+Cuando se envia
+Entonces abre la verificacion porque el ultimo dia todavia vale
+
+Dado un telefono que ya tiene cuenta
+Cuando otra persona se registra con ese telefono
+Entonces recibe la respuesta de un alta libre, no se crea nada y el dueño recibe su aviso
+
+Dado un correo que ya tiene cuenta
+Cuando otra persona se registra con ese correo
+Entonces recibe la respuesta de un alta libre y el dueño recibe su aviso
+
+Dado un documento que ya tiene cuenta
+Cuando otra persona se registra con ese documento
+Entonces recibe la respuesta de un alta libre y el dueño del documento recibe su aviso
+
+Dado un dueño al que ya se le avisó el tope del día
+Cuando se insiste con su teléfono
+Entonces no recibe más avisos y la respuesta es la misma
+
+Dado un telefono ya registrado
+Cuando la clave es corta o falta el contrato o la licencia
+Entonces fallan igual que con un dato libre, para que el error no delate la cuenta
+
+Dado que kyc no responde
+Cuando llega un documento libre o ya registrado
+Entonces AP-CU01-13 en los dos casos y no se adivina el dato
+
+Dado un dato ya registrado y uno libre
+Cuando se mide el tiempo de la respuesta del alta
+Entonces tardan lo mismo, dentro de 250 ms
+
+Dado un correo que ya tiene cuenta
+Cuando se pide el código para ese correo
+Entonces la respuesta es la de un correo libre (mismo estado y forma)
+Y no se envía ningún correo a quien escribe
+Y el dueño recibe su aviso
+Y el código que se preparó no se puede confirmar
+
+Dado un dueño al que ya se le avisó el tope del día
+Cuando alguien pide más códigos para su correo
+Entonces no recibe más avisos y la respuesta de quien escribe sigue igual
+
+Dado un documento que ya tiene otra cuenta
+Cuando otra persona se registra con ese documento
+Entonces no se crea nada ni se reenvía nada a kyc
+
+Dado un código de verificación pedido por otra persona para otro correo
+Cuando se intenta confirmar con mi correo y el código que me llegó a mí
+Entonces se rechaza y el código ajeno no se consume
 ```
 
 ## Ver también

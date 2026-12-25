@@ -1,0 +1,18 @@
+$ yarn ng test --include=src/app/rutas/operacion/entregas/dominio/firma-de-mesa.spec.ts --reporters=verbose
+ ✓  backoffice  src/app/rutas/operacion/entregas/dominio/firma-de-mesa.spec.ts > Mesa de entrega · firma atada [contra doble de entregas 2.5 e identidad 1.1.0] > correcto > la atadura es la entrega y su NETO 17ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/dominio/firma-de-mesa.spec.ts > Mesa de entrega · firma atada [contra doble de entregas 2.5 e identidad 1.1.0] > correcto > consulta GET /entregas/{id} y autoriza con { evidenciaMfa } firmado sobre ese neto 10ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/dominio/firma-de-mesa.spec.ts > Mesa de entrega · firma atada [contra doble de entregas 2.5 e identidad 1.1.0] > límite > neto en el borde del contrato (999999999999.99) se firma tal cual 2ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/dominio/firma-de-mesa.spec.ts > Mesa de entrega · firma atada [contra doble de entregas 2.5 e identidad 1.1.0] > límite > respuesta perdida: la evidencia se conserva y el reintento no abre otro desafío 4ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/dominio/firma-de-mesa.spec.ts > Mesa de entrega · firma atada [contra doble de entregas 2.5 e identidad 1.1.0] > límite > desafío vencido (AP-CU04-08) → al campo del código, sin autorizar 4ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/dominio/firma-de-mesa.spec.ts > Mesa de entrega · firma atada [contra doble de entregas 2.5 e identidad 1.1.0] > inválido > consulta con 404 → noEsta y sin entrega no hay firma 2ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/dominio/firma-de-mesa.spec.ts > Mesa de entrega · firma atada [contra doble de entregas 2.5 e identidad 1.1.0] > inválido > consulta con 503 → noDisponible y sin entrega no hay firma 2ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/dominio/firma-de-mesa.spec.ts > Mesa de entrega · firma atada [contra doble de entregas 2.5 e identidad 1.1.0] > inválido > consulta con 500 → error y sin entrega no hay firma 2ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/dominio/firma-de-mesa.spec.ts > Mesa de entrega · firma atada [contra doble de entregas 2.5 e identidad 1.1.0] > inválido > consulta con 403 → error y sin entrega no hay firma 3ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/dominio/firma-de-mesa.spec.ts > Mesa de entrega · firma atada [contra doble de entregas 2.5 e identidad 1.1.0] > inválido > AP-CU22-14 (evidencia ausente o de otro acto/entrega/monto) → al código, código borrado 3ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/dominio/firma-de-mesa.spec.ts > Mesa de entrega · firma atada [contra doble de entregas 2.5 e identidad 1.1.0] > inválido > AP-CU28-11 (evidencia ausente o de otro acto/entrega/monto) → al código, código borrado 3ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/dominio/firma-de-mesa.spec.ts > Mesa de entrega · firma atada [contra doble de entregas 2.5 e identidad 1.1.0] > inválido > AP-CU22-13 (evidencia ausente o de otro acto/entrega/monto) → al código, código borrado 3ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/dominio/firma-de-mesa.spec.ts > Mesa de entrega · firma atada [contra doble de entregas 2.5 e identidad 1.1.0] > inválido > 403 AP-CU22-22 (no es sesión de operador) → aviso accionable, nunca el crudo 3ms
+ ✓  backoffice  src/app/rutas/operacion/entregas/dominio/firma-de-mesa.spec.ts > Mesa de entrega · firma atada [contra doble de entregas 2.5 e identidad 1.1.0] > inválido > neto mal formado del servidor → rechazo local con aviso, sin desafío 2ms
+ Test Files  1 passed (1)
+      Tests  14 passed (14)
+EXIT=0

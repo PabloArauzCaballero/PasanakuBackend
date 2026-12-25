@@ -1,0 +1,128 @@
+$ ./gradlew projects   (HEAD con H2.S2.M1 a M4)
+> Task :buildSrc:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :buildSrc:generateExternalPluginSpecBuilders UP-TO-DATE
+> Task :buildSrc:extractPrecompiledScriptPluginPlugins
+> Task :buildSrc:compilePluginsBlocks UP-TO-DATE
+> Task :buildSrc:generatePrecompiledScriptPluginAccessors
+> Task :buildSrc:generateScriptPluginAdapters
+> Task :buildSrc:pluginDescriptors UP-TO-DATE
+> Task :buildSrc:processResources UP-TO-DATE
+> Task :buildSrc:compileKotlin
+> Task :buildSrc:compileJava NO-SOURCE
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:classes UP-TO-DATE
+> Task :buildSrc:jar UP-TO-DATE
+
+> Task :projects
+
+Projects:
+
+------------------------------------------------------------
+Root project 'aportaya'
+------------------------------------------------------------
+
+Location: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-aab306e108c1b5fc3
+
+Project hierarchy:
+
+Root project 'aportaya'
++--- Project ':bd'
++--- Project ':plataforma'
+|    +--- Project ':plataforma:comun-archivos'
+|    +--- Project ':plataforma:comun-datos'
+|    +--- Project ':plataforma:comun-dominio'
+|    +--- Project ':plataforma:comun-mensajeria'
+|    +--- Project ':plataforma:comun-pruebas'
+|    \--- Project ':plataforma:comun-web'
+\--- Project ':servicios'
+     +--- Project ':servicios:aportes'
+     +--- Project ':servicios:auditoria'
+     +--- Project ':servicios:cumplimiento'
+     +--- Project ':servicios:entregas'
+     +--- Project ':servicios:erp'
+     +--- Project ':servicios:garantia'
+     +--- Project ':servicios:grupos'
+     +--- Project ':servicios:identidad'
+     +--- Project ':servicios:inversiones'
+     +--- Project ':servicios:notificaciones'
+     +--- Project ':servicios:nucleo-financiero'
+     +--- Project ':servicios:organizador'
+     +--- Project ':servicios:publicidad'
+     +--- Project ':servicios:tarifas'
+     \--- Project ':servicios:transparencia'
+
+Project locations:
+
+project ':bd' - /infra/bd
+project ':plataforma' - /plataforma
+project ':plataforma:comun-archivos' - /plataforma/comun-archivos
+project ':plataforma:comun-datos' - /plataforma/comun-datos
+project ':plataforma:comun-dominio' - /plataforma/comun-dominio
+project ':plataforma:comun-mensajeria' - /plataforma/comun-mensajeria
+project ':plataforma:comun-pruebas' - /plataforma/comun-pruebas
+project ':plataforma:comun-web' - /plataforma/comun-web
+project ':servicios' - /servicios
+project ':servicios:aportes' - /servicios/aportes
+project ':servicios:auditoria' - /servicios/auditoria
+project ':servicios:cumplimiento' - /servicios/cumplimiento
+project ':servicios:entregas' - /servicios/entregas
+project ':servicios:erp' - /servicios/erp
+project ':servicios:garantia' - /servicios/garantia
+project ':servicios:grupos' - /servicios/grupos
+project ':servicios:identidad' - /servicios/identidad
+project ':servicios:inversiones' - /servicios/inversiones
+project ':servicios:notificaciones' - /servicios/notificaciones
+project ':servicios:nucleo-financiero' - /servicios/nucleo-financiero
+project ':servicios:organizador' - /servicios/organizador
+project ':servicios:publicidad' - /servicios/publicidad
+project ':servicios:tarifas' - /servicios/tarifas
+project ':servicios:transparencia' - /servicios/transparencia
+
+To see a list of the tasks of a project, run gradlew <project-path>:tasks
+For example, try running gradlew :bd:tasks
+
+BUILD SUCCESSFUL in 3s
+10 actionable tasks: 5 executed, 5 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.1/userguide/configuration_cache_enabling.html
+exit=0
+$ ./gradlew :bd:tasks --group "base de datos"
+> Task :buildSrc:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :buildSrc:generateExternalPluginSpecBuilders UP-TO-DATE
+> Task :buildSrc:extractPrecompiledScriptPluginPlugins UP-TO-DATE
+> Task :buildSrc:compilePluginsBlocks UP-TO-DATE
+> Task :buildSrc:generatePrecompiledScriptPluginAccessors UP-TO-DATE
+> Task :buildSrc:generateScriptPluginAdapters UP-TO-DATE
+> Task :buildSrc:compileKotlin UP-TO-DATE
+> Task :buildSrc:compileJava NO-SOURCE
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:pluginDescriptors UP-TO-DATE
+> Task :buildSrc:processResources UP-TO-DATE
+> Task :buildSrc:classes UP-TO-DATE
+> Task :buildSrc:jar UP-TO-DATE
+
+> Task :bd:tasks
+
+------------------------------------------------------------
+Tasks runnable from project ':bd'
+------------------------------------------------------------
+
+Base de datos tasks
+-------------------
+aplicar - 16 esquemas, 14 roles, las tablas, las reglas y los permisos
+bajar - Apaga la infraestructura y BORRA el volumen
+dev - Datos de desarrollo — NUNCA en produccion (seeders/dev)
+generarSemillas - Genera el SQL de semillas desde seeders/ (valida la frontera dev / minimos)
+humo - prueba_humo.sql sobre una base DESECHABLE — todo OK, cero FALLA
+levantar - docker compose --profile base up -d --wait
+reset - Volumen limpio -> esquemas y roles -> aplicar -> semillas -> prueba de humo
+semillas - Los 20 catalogos minimos — los mismos que van a produccion
+verificaciones - sql/50_verificacion/verificaciones.sql
+
+To see all tasks and more detail, run gradlew tasks --all
+
+To see more detail about a task, run gradlew help --task <task>
+
+BUILD SUCCESSFUL in 418ms
+10 actionable tasks: 1 executed, 9 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.1/userguide/configuration_cache_enabling.html
+exit=0

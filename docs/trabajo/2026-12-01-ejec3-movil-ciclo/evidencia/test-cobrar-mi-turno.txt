@@ -1,0 +1,12 @@
+00:00 +0: loading /home/user/PasanakuBackend/apps/movil/test/pasanaku/cobrar_mi_turno_test.dart
+00:00 +0: pantalla contra el doble correcto: pozo, cada descuento con su línea y el neto
+00:00 +1: pantalla contra el doble límite: sin cuenta muestra el formulario; sin descuentos lo dice
+00:01 +2: pantalla contra el doble límite: neto cero explica por qué y la entrega bloqueada avisa
+00:01 +3: pantalla contra el doble vacío: sin turno orienta y deja registrar la cuenta
+00:01 +4: pantalla contra el doble inválido: el servicio falla y se ofrece reintentar
+00:01 +5: pantalla contra el doble registrar y confirmar: valida campos, guarda y empieza la espera
+00:01 +6: adaptador real (rutas de entregas.yaml) correcto: registrar llama a POST /cuentas-bancarias sin cifrado
+00:01 +7: adaptador real (rutas de entregas.yaml) inválido: 422 AP-CU18-01 llega como ErrorDeApi con su código
+00:01 +8: adaptador real (rutas de entregas.yaml) límite: la lectura propuesta ausente (404) no se presenta como «sin cobro»
+00:01 +9: adaptador real (rutas de entregas.yaml) correcto: la lectura propuesta se interpreta sin pasar por double
+00:01 +10: All tests passed!

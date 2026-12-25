@@ -80,9 +80,9 @@ class AislamientoEsquemaTest {
         return SERVICIOS;
     }
 
-    @ParameterizedTest(name = "svc_{0} no lee el esquema de ningun otro")
+    @ParameterizedTest(name = "svc_{0} no tiene lectura general de las tablas de otro servicio")
     @MethodSource("servicios")
-    void ningunServicioLeeElEsquemaAjeno(String propio) throws SQLException {
+    void ningunServicioTieneLecturaGeneralDelEsquemaAjeno(String propio) throws SQLException {
         try (Connection conexion = BaseDePrueba.conexion();
                 Statement sentencia = conexion.createStatement()) {
             sentencia.execute("SET ROLE svc_" + propio);
@@ -90,12 +90,32 @@ class AislamientoEsquemaTest {
                 if (ajeno.equals(propio)) {
                     continue;
                 }
-                String consulta = "SELECT 1 FROM %s.%s LIMIT 1".formatted(ajeno, tablaDe(ajeno));
+                // L13 permite columnas enumeradas para reportes, nunca SELECT * ni escritura.
+                String consulta = "SELECT * FROM %s.%s LIMIT 1".formatted(ajeno, tablaDe(ajeno));
                 assertThatThrownBy(() -> sentencia.execute(consulta))
                         .as("svc_%s pudo leer %s: la frontera entre servicios dejo de existir", propio, ajeno)
                         .isInstanceOf(SQLException.class)
                         .hasMessageContaining("permission denied");
             }
+        }
+    }
+
+    @Test
+    @DisplayName("Auditoria lee las columnas del reporte de identidad sin acceso al correo ni a escritura")
+    void reportesConPermisosPorColumna() throws SQLException {
+        try (Connection conexion = BaseDePrueba.conexion();
+                Statement sentencia = conexion.createStatement()) {
+            sentencia.execute("SET ROLE svc_auditoria");
+            sentencia.execute("SELECT id, codigo_publico FROM identidad.usuario LIMIT 0");
+            assertThatThrownBy(() -> sentencia.execute("SELECT correo FROM identidad.usuario LIMIT 0"))
+                    .isInstanceOf(SQLException.class)
+                    .extracting(e -> ((SQLException) e).getSQLState())
+                    .isEqualTo("42501");
+            assertThatThrownBy(() -> sentencia.execute(
+                            "UPDATE identidad.usuario SET codigo_publico = codigo_publico WHERE false"))
+                    .isInstanceOf(SQLException.class)
+                    .extracting(e -> ((SQLException) e).getSQLState())
+                    .isEqualTo("42501");
         }
     }
 

@@ -7,7 +7,7 @@ import { expect, test } from '@playwright/test'
  * original) — comprobado también con `resolverGateway`/`provideGateway` en
  * `nucleo/gateway.spec.ts`.
  *
- * ESTADO (ver `entregables/cableado-app-config.md`): `ConfiguracionInvalida`
+ * ESTADO (ver `docs/entregables/cableado-app-config.md`): `ConfiguracionInvalida`
  * (`nucleo/configuracion-invalida.ts`) y el par de providers `provideGateway`/
  * `CONFIGURACION_GATEWAY` están escritos y probados con `TestBed`, pero **no**
  * están cableados en `app.config.ts`/`app.ts` — eso es de Richard, fuera de mi
@@ -35,7 +35,7 @@ test.describe('configuración inválida — build de producción sin la etiqueta
     // `nucleo/configuracion-invalida.a11y.spec.ts` (TestBed + axe, PASS).
     test.info().annotations.push({
       type: 'bloqueado-cableado-app-config',
-      description: 'Ver entregables/cableado-app-config.md: la pantalla de bloqueo no se muestra hasta que app.config.ts/app.ts (Richard) lean CONFIGURACION_GATEWAY.',
+      description: 'Ver docs/entregables/cableado-app-config.md: la pantalla de bloqueo no se muestra hasta que app.config.ts/app.ts (Richard) lean CONFIGURACION_GATEWAY.',
     })
   })
 })

@@ -1,0 +1,43 @@
+# H5.S1.M4 — app (Flutter 3.44.8 instalado en la sesión; tokens generados con node, clientes Dart con build_runner)
+$ flutter analyze lib/pantallas/alianzas lib/dominio/errores.dart test/alianzas
+No issues found! (ran in 1.3s)
+$ flutter test test/alianzas/ test/widget/tienda_en_la_barra_test.dart --reporter expanded
++0: /home/user/PasanakuBackend/apps/movil/test/alianzas/tienda_test.dart: cargando: esqueleto mientras llega el catálogo
++1: /home/user/PasanakuBackend/apps/movil/test/alianzas/compra_test.dart: doble envío bloqueado: dos toques en «Comprar» mandan UNA compra
++2: /home/user/PasanakuBackend/apps/movil/test/alianzas/compra_test.dart: doble envío bloqueado: dos toques en «Comprar» mandan UNA compra
++3: /home/user/PasanakuBackend/apps/movil/test/alianzas/compra_test.dart: doble envío bloqueado: dos toques en «Comprar» mandan UNA compra
++3: /home/user/PasanakuBackend/apps/movil/test/alianzas/tienda_test.dart: error: 500 → error accionable; reintentar vuelve a pedir
++4: /home/user/PasanakuBackend/apps/movil/test/alianzas/tienda_test.dart: error: 500 → error accionable; reintentar vuelve a pedir
++5: /home/user/PasanakuBackend/apps/movil/test/alianzas/compra_test.dart: 422 AP-CU139-04: dice qué pasó y qué hacer, y la hoja sigue abierta
++5: /home/user/PasanakuBackend/apps/movil/test/alianzas/tienda_test.dart: sin permiso: 403 → error accionable, sin ofertas
++6: /home/user/PasanakuBackend/apps/movil/test/alianzas/compra_test.dart: 422 AP-CU139-04: dice qué pasó y qué hacer, y la hoja sigue abierta
++7: /home/user/PasanakuBackend/apps/movil/test/alianzas/tienda_test.dart: inválido: un precio fuera del contrato no se dibuja; se ve el error
++8: /home/user/PasanakuBackend/apps/movil/test/alianzas/compra_test.dart: 503: el reintento reusa la MISMA clave (no se cobra dos veces)
++8: /home/user/PasanakuBackend/apps/movil/test/alianzas/tienda_test.dart: límite: «Ver más» suma la página siguiente; si falla, lo ya cargado queda
++8: /home/user/PasanakuBackend/apps/movil/test/alianzas/compra_test.dart: 503: el reintento reusa la MISMA clave (no se cobra dos veces)
++9: /home/user/PasanakuBackend/apps/movil/test/alianzas/compra_test.dart: 503: el reintento reusa la MISMA clave (no se cobra dos veces)
++10: /home/user/PasanakuBackend/apps/movil/test/alianzas/tienda_test.dart: detalle: precio, aliado, imagen de respaldo y «Comprar» apagado con su motivo
++11: /home/user/PasanakuBackend/apps/movil/test/alianzas/compra_test.dart: sin billetera activa: lo dice y no manda la compra
++11: /home/user/PasanakuBackend/apps/movil/test/alianzas/tienda_test.dart: detalle 404: «ya no está disponible» y vuelve a la tienda
++11: /home/user/PasanakuBackend/apps/movil/test/alianzas/compra_test.dart: sin billetera activa: lo dice y no manda la compra
++12: /home/user/PasanakuBackend/apps/movil/test/alianzas/compra_test.dart: sin billetera activa: lo dice y no manda la compra
++13: /home/user/PasanakuBackend/apps/movil/test/widget/tienda_en_la_barra_test.dart: la barra tiene «Tienda» y abre la tienda de aliados
++14: /home/user/PasanakuBackend/apps/movil/test/widget/tienda_en_la_barra_test.dart: desde la tienda se vuelve a los grupos y a las otras pestañas
++15: /home/user/PasanakuBackend/apps/movil/test/widget/tienda_en_la_barra_test.dart: sin sesión, la tienda lleva al ingreso (ruta privada)
++16: /home/user/PasanakuBackend/apps/movil/test/widget/tienda_en_la_barra_test.dart: a 320 px la barra real (Inicio · Grupos · [QR] · Tienda · Perfil) tiene el QR al centro y pasa el área táctil
++17: /home/user/PasanakuBackend/apps/movil/test/widget/tienda_en_la_barra_test.dart: en oscuro también se dibuja
++18: All tests passed!
+
+$ dart analyze clientes/dart/publicidad
+
+1 issue found.
+NOTA: el warning unused_import es del código generado por openapi-generator (no versionado), igual que en los demás clientes.
+NO CUBIERTO: goldens de Linux (test/capturas/tienda_capturas_test.dart) → los juzga el job de CI «App — goldens (Linux)»; capturas en 3 viewports y 2 temas de la hoja nueva no se tomaron en esta sesión.
+
+# Corrida tras dividir el catálogo de errores (lint de CI: errores.dart > 200 líneas)
+$ python3 scripts/verificar_frontend.py movil
+TODO OK
+$ dart format --output=none --set-exit-if-changed lib test
+Formatted 797 files (0 changed) in 1.34 seconds.
+$ dart analyze --fatal-infos lib test
+No issues found!

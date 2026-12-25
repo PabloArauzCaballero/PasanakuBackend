@@ -1,0 +1,16 @@
+# R0 H2 / H9 / H13 (cumplimiento)
+
+## VERDE: ./gradlew :servicios:cumplimiento:spotlessApply :servicios:cumplimiento:test --tests '*CotejoDeCribados*' :servicios:cumplimiento:webTest --tests '*Cribados*' --no-daemon -q -> EXIT=0
+test    TEST-...CotejoDeCribadosTest.xml      tests=20 failures=0 errors=0 (incluye R0-H2 x2 y R0-H9 x4)
+webTest TEST-...CribadosControllerWebTest.xml tests=18 failures=0 errors=0 (incluye R0-H13 x6 roles internos -> 403 en cribar/consultar/resolver)
+
+## ROJO ANTES H9 (mutante: Cotejo con similitudCon en lugar de similitudParaCotejo)
+25 tests completed, 2 failed
+BUILD FAILED in 19s
+R0-H9 otro orden -> expected: COINCIDENCIA_POTENCIAL but was: SIN_COINCIDENCIA
+R0-H9 sin forma societaria -> expected: COINCIDENCIA_POTENCIAL but was: SIN_COINCIDENCIA
+
+## ROJO ANTES H2: reproduccion de R0 (veredictos/R0-639.md, H2): FuenteDeListasDoble era @Component incondicional con disponible=true por defecto.
+Ahora: ConfiguracionDeFuenteDeListas.elegir(false, ...) -> FuenteDeListasNoConfigurada (ListasNoDisponibles -> 503); el doble solo con cumplimiento.cribado.doble.habilitado=true (perfil local en application.yml).
+
+## H13: las 6 pruebas nuevas pasan sin cambiar el controlador: el hallazgo era de COBERTURA (el control ya existia).

@@ -61,9 +61,9 @@ package "Entrega y Liquidacion" {
 
   enum MetodoDesembolso {
     TRANSFERENCIA_BANCARIA
+    ACH_INTERBANCARIA
     BILLETERA_MOVIL
     QR_ENVIO
-    EFECTIVO_ORGANIZADOR
     COMPENSACION_INTERNA
   }
 
@@ -177,6 +177,8 @@ package "Desembolso" {
     RECHAZADA
     DEVUELTA_POR_BANCO
     CANCELADA
+    RETENIDA
+    ANULACION_PENDIENTE
   }
 
   class CuentaBancariaBeneficiario {
@@ -190,7 +192,7 @@ package "Desembolso" {
     - titularDocumento: String
     - moneda: String
     - esPrincipal: Boolean
-    - estadoVerificacion: String <<PENDIENTE | VERIFICADA | RECHAZADA>>
+    - estadoVerificacion: String <<PENDIENTE | VERIFICADA | RECHAZADA | EN_REVISION>>
     - metodoVerificacion: String <<MICRODEPOSITO | NOMBRE_COINCIDE | MANUAL>>
     - verificadaEn: DateTime
     - bloqueadaHasta: DateTime <<enfriamiento tras cambio>>
@@ -213,6 +215,10 @@ package "Desembolso" {
     - claveIdempotencia: String
     - creadaEn: DateTime
     - acreditadaEn: DateTime
+    - anuladaPor: UUID
+    - anuladaEn: DateTime
+    - motivoAnulacion: String
+    - cancelacionProveedorRef: String
     --
     + enviar(): IntentoDesembolso
     + consultarEstado(): EstadoDesembolso
@@ -255,6 +261,7 @@ package "Confirmacion e Incidencias" {
     ENTREGA_DUPLICADA
     RECLAMO_DE_TERCERO
     SOSPECHA_FRAUDE
+    CUENTA_DESTINO_NO_VERIFICADA
   }
 
   class ConfirmacionRecepcion {
@@ -443,6 +450,7 @@ entity "deduccion_entrega" as deduc {
   es_obligatoria : BOOLEAN
   aplicada_en : TIMESTAMPTZ
   revertida_en : TIMESTAMPTZ <<NULL>>
+  clave_idempotencia : VARCHAR(100) <<NULL>>
 }
 
 entity "regla_entrega" as regla {
@@ -488,6 +496,7 @@ entity "cuenta_bancaria_beneficiario" as ctabco {
   estado_verificacion : VARCHAR(15) <<CK>>
   metodo_verificacion : VARCHAR(20) <<NULL>>
   verificada_en : TIMESTAMPTZ <<NULL>>
+  verificacion_ref : VARCHAR(120) <<NULL>>
   bloqueada_hasta : TIMESTAMPTZ <<NULL>>
 }
 
@@ -505,6 +514,10 @@ entity "orden_desembolso" as ordendes {
   clave_idempotencia : VARCHAR(80)
   creada_en : TIMESTAMPTZ
   acreditada_en : TIMESTAMPTZ <<NULL>>
+  anulada_por : UUID <<NULL>>
+  anulada_en : TIMESTAMPTZ <<NULL>>
+  motivo_anulacion : VARCHAR(300) <<NULL>>
+  cancelacion_proveedor_ref : VARCHAR(80) <<NULL>>
 }
 
 entity "intento_desembolso" as intdes {
@@ -541,7 +554,8 @@ entity "incidencia_entrega" as incid {
   tipo : VARCHAR(35) <<CK>>
   severidad : VARCHAR(10) <<CK>>
   descripcion : TEXT
-  # reportada_por : UUID <<FK>>
+  # reportada_por : UUID <<FK, NULL>>
+  origen : VARCHAR(10) <<CK: PERSONA|SISTEMA, NULL>>
   # asignada_a : UUID <<FK, NULL>>
   estado : VARCHAR(15) <<CK, IDX>>
   sla_horas : SMALLINT
@@ -563,6 +577,94 @@ entity "historial_estado_entrega" as histent {
   fecha_hora : TIMESTAMPTZ
 }
 
+
+' ----------------------------------------------------------------------------
+'  Carril C (H8, H9): fondeo completo del pozo y mercado del derecho de cobro.
+' ----------------------------------------------------------------------------
+entity "fondeo_entrega" as fondeo {
+  * id : UUID <<PK>>
+  --
+  # entrega_id : UUID <<FK, UQ>>
+  # turno_id : UUID <<FK, UQ>>
+  moneda : CHAR(3)
+  monto_pozo : DECIMAL(14,2) <<CK: > 0>>
+  monto_confirmado : DECIMAL(14,2) <<CK: >= 0>>
+  monto_cubierto_mutual : DECIMAL(14,2) <<CK: >= 0>>
+  monto_faltante : DECIMAL(14,2) <<CK: >= 0>>
+  monto_pendiente : DECIMAL(14,2) <<CK: >= 0>>
+  estado : VARCHAR(15) <<CK: FONDEADO|CON_PENDIENTE, IDX>>
+  corte_en : TIMESTAMPTZ
+  fondeada_en : TIMESTAMPTZ <<NULL>>
+  # fondeada_por : UUID <<FK, NULL>>
+  clave_idempotencia : VARCHAR(80) <<UQ>>
+  version : INTEGER
+}
+
+' ----------------------------------------------------------------------------
+'  EJEC10 (B-20): el jti de la evidencia step-up con que un operador autoriza una entrega
+'  o emite su orden de desembolso. Se consume una sola vez, en la transaccion del acto.
+' ----------------------------------------------------------------------------
+entity "evidencia_step_up_entrega" as evidsuent {
+  * id : UUID <<PK>>
+  --
+  jti : UUID <<UQ, la evidencia step-up de un acto de entregas se usa una sola vez>>
+  # usuario_id : UUID <<FK, IDX>>
+  # entrega_id : UUID <<FK, IDX>>
+  acto : VARCHAR(20) <<CK: AUTORIZAR_ENTREGA|EMITIR_DESEMBOLSO|ANULAR_DESEMBOLSO>>
+  consumida_en : TIMESTAMPTZ
+  vence_en : TIMESTAMPTZ
+}
+
+' ----------------------------------------------------------------------------
+'  R10-05 (EJEC10): cada pedido de refondeo con su Idempotency-Key. El reintento con la
+'  misma clave devuelve el fondeo como esta y no escribe ni anuncia otra vez.
+' ----------------------------------------------------------------------------
+entity "pedido_refondeo" as pedrefondeo {
+  * id : UUID <<PK>>
+  --
+  clave_idempotencia : VARCHAR(80) <<UQ, un refondeo por clave>>
+  # entrega_id : UUID <<FK, IDX>>
+  # pedido_por : UUID <<FK>>
+  pedido_en : TIMESTAMPTZ
+}
+
+' ----------------------------------------------------------------------------
+'  F3.L2.M01: copia de lectura de los turnos que publica grupos (grupos.turnos_asignados).
+'  Dato replicado (regla 98.4): sin FK a otro esquema; solo dice que turno cobra en cada
+'  periodo. El dinero se decide con el recaudo de aportes, nunca con esta copia.
+' ----------------------------------------------------------------------------
+entity "turno_del_grupo" as turnogrp {
+  * turno_id : UUID <<PK>>
+  --
+  grupo_id : UUID <<IDX>>
+  periodo_id : UUID <<UQ>>
+  cupo_id : UUID
+  titular_participante_id : UUID
+  titular_usuario_id : UUID <<NULL>>
+  version : INTEGER <<CK: >= 0>>
+  recibido_en : TIMESTAMPTZ
+}
+
+' ----------------------------------------------------------------------------
+'  P-25 (EJEC10, decision de Pablo 2026-12-02): la decision de un OPERADOR de backoffice sobre la
+'  titularidad de una cuenta destino, con su evidencia step-up v2 (acto VERIFICAR_CUENTA_DESTINO,
+'  recurso = la cuenta, sin monto). Una decision por cuenta; el jti y la Idempotency-Key, una vez.
+'  Append-only: la cuenta VERIFICADA lleva verificacion_ref = el id de esta fila.
+' ----------------------------------------------------------------------------
+entity "verificacion_cuenta_destino" as verifcta {
+  * id : UUID <<PK>>
+  --
+  # cuenta_destino_id : UUID <<FK, IDX>>
+  # verificada_por : UUID <<FK, IDX>>
+  # revisa_a_id : UUID <<FK, UQ, NULL, P-25b la decision RECHAZADA que esta revision vuelve a decidir>>
+  decision : VARCHAR(10) <<CK: VERIFICADA|RECHAZADA>>
+  motivo : VARCHAR(300)
+  jti : UUID <<UQ, la evidencia step-up de la verificacion se usa una sola vez>>
+  clave_idempotencia : VARCHAR(80) <<UQ, una decision por clave>>
+  decidida_en : TIMESTAMPTZ
+  bloqueada_hasta : TIMESTAMPTZ <<NULL>>
+}
+
 entrega ||--o{ deduc : "descuenta"
 entrega ||--|{ valid : "valida con"
 entrega ||--o{ ordendes : "desembolsa via"
@@ -573,6 +675,10 @@ entrega }o--o| ctabco : "abona en"
 regla ||--o{ valid : "instancia"
 ordendes ||--|{ intdes : "intenta"
 ctabco ||--o{ ordendes : "recibe"
+ctabco ||--o{ verifcta : "se verifica con"
+verifcta |o--o| verifcta : "revisa (P-25b)"
+
+entrega ||--o| fondeo : "se fondea con"
 
 note top of entrega
   <b>Restricciones clave</b>

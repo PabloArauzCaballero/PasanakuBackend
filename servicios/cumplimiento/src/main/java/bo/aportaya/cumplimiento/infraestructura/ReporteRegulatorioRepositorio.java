@@ -82,6 +82,7 @@ public class ReporteRegulatorioRepositorio {
             LocalDate fechaLimite,
             int cantidad,
             BigDecimal montoTotal,
+            String moneda,
             String url,
             String hash,
             OffsetDateTime ahora) {
@@ -99,6 +100,8 @@ public class ReporteRegulatorioRepositorio {
                 // la bandera. Derivarla evita que alguien las deje contradiciendose.
                 .set(DSL.field("reporte_en_cero", Boolean.class), cantidad == 0)
                 .set(DSL.field("monto_total", BigDecimal.class), montoTotal)
+                // EJEC-7b (B-10): la moneda de lo que se sumo; la decide el caso de uso, no el repositorio.
+                .set(DSL.field("moneda", String.class), moneda)
                 .set(DSL.field("url_archivo", String.class), url)
                 .set(DSL.field("hash_archivo", String.class), hash)
                 .set(DSL.field("fecha_limite", LocalDate.class), fechaLimite)
@@ -145,7 +148,9 @@ public class ReporteRegulatorioRepositorio {
         if ("ACEPTADO".equals(estado)) {
             dsl.update(DSL.table(DSL.name("cumplimiento", "reporte_regulatorio")))
                     .set(DSL.field("estado", String.class), "ENVIADO")
+                    // F1.L4.M24 (R-AUD-16): un reporte ENVIADO esta sellado; otro envio aceptado no lo reescribe.
                     .where(DSL.field("id", UUID.class).eq(reporteId))
+                    .and(DSL.field("estado", String.class).ne("ENVIADO"))
                     .execute();
         }
         return id;

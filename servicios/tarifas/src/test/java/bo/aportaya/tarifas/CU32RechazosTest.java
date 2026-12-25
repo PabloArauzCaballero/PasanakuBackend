@@ -77,7 +77,7 @@ class CU32RechazosTest extends BaseDeTarifas {
         // en un trigger sobre `factura_electronica`. La prueba lo deja escrito en vez
         // de afirmar una proteccion que no existe: una comision cobrada cuya factura
         // se puede borrar es una comision sin respaldo ante el servicio de impuestos.
-        // Ver H-10 en planes/informes/carril-2B.md.
+        // Ver H-10 en docs/planes/informes/carril-2B.md.
         assertThat(rechazaLaBase("DELETE FROM tarifas.factura_electronica WHERE id = '%s'".formatted(facturaId)))
                 .as("hoy el DELETE entra: es el hueco H-10, no una regla que funcione")
                 .isEmpty();

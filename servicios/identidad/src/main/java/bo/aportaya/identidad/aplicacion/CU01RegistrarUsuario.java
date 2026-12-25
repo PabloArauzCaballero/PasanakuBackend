@@ -3,9 +3,10 @@ package bo.aportaya.identidad.aplicacion;
 import bo.aportaya.identidad.dominio.AperturaDeCuenta;
 import bo.aportaya.identidad.dominio.CanalDeVerificacion;
 import bo.aportaya.identidad.dominio.DocumentoDeIdentidad;
-import bo.aportaya.identidad.dominio.PoliticaDeClave;
+import bo.aportaya.identidad.dominio.puertos.ExpedienteEnKyc;
 import bo.aportaya.identidad.dominio.puertos.HasheadorDeCredencial;
 import bo.aportaya.identidad.infraestructura.RegistroRepositorio;
+import bo.aportaya.identidad.infraestructura.VerificacionCorreoRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -13,18 +14,14 @@ import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Ids;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.dominio.Traza;
-import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import java.time.LocalDate;
-import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
-import java.util.Arrays;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
-import org.springframework.beans.factory.annotation.Value;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 /**
  * CU-01 · Registro y apertura de billetera — <b>la parte que es de {@code identidad}</b>.
@@ -54,26 +51,56 @@ import org.springframework.transaction.annotation.Transactional;
  * pide cuando dice que queda habilitado «solo dentro de los limites que le
  * corresponden por ese nivel de conocimiento». Marcarlo activo antes seria prometer
  * una habilitacion que todavia nadie evaluo.
+ *
+ * <h2>H4.S3.M4 · el documento es de kyc (AMB-F11)</h2>
+ *
+ * <p>La app no cambia: el alta sigue llegando aca con el documento en el cuerpo. Pero el documento y su verificacion
+ * viven en {@code kyc}, asi que el alta los reenvia por la API interna de kyc, sincronica e idempotente, y en este
+ * orden (98.3.5: lo irreversible al final, nada a medias):
+ *
+ * <ol>
+ *   <li>Lo que se rechaza primero, como antes: documento vencido y telefono con cuenta.
+ *   <li><b>kyc dice si el documento esta libre</b> (su indice {@code UNIQUE} es el que decide, AMB-F2). Repetido: el
+ *       MISMO {@code AP-CU01-03} con {@code campo = documento} de siempre. kyc no responde: {@code AP-CU01-13}. En los
+ *       dos casos todavia no se escribio nada.
+ *   <li>La cuenta, la credencial, los consentimientos y el evento, en UNA transaccion de identidad
+ *       ({@link AperturaDelAlta}).
+ *   <li>Ya con la cuenta comprometida, <b>kyc registra el documento</b> (clave de idempotencia = la persona). Si
+ *       falla (kyc cayo justo, o otra alta gano el documento en el medio), se reintenta una vez —es idempotente— y si
+ *       sigue fallando se <b>compensa</b>: la cuenta vuelve a {@code INCOMPLETO_KYC}, el estado de la cuenta abierta
+ *       sin documento, y la persona lo envia cuando quiera (CU-02 diferido). No se responde un error: la cuenta ya
+ *       existe, y un error invitaria a repetir un alta que ya no se puede repetir.
+ *   <li>El borrador del alta se borra en kyc; si falla, vence solo.
+ * </ol>
  */
 @Service
 public class CU01RegistrarUsuario {
 
-    /**
-     * Las finalidades se consienten POR SEPARADO: aceptar los terminos no arrastra el
-     * tratamiento de datos, y ninguno de los dos arrastra {@code MARKETING} — que a
-     * proposito no esta en esta lista. Un consentimiento agrupado no es
-     * consentimiento: es una casilla que nadie leyo.
-     */
-    private static final List<String> FINALIDADES = List.of("TERMINOS", "PRIVACIDAD", "TRATAMIENTO_DATOS");
+    private static final Logger BITACORA = LoggerFactory.getLogger(CU01RegistrarUsuario.class);
 
-    private final Datos datos;
-    private final RegistroRepositorio registros;
-    private final Outbox outbox;
+    private final AperturaDelAlta apertura;
+    private final ExpedienteEnKyc kyc;
     private final Reloj reloj;
-    private final Ids ids;
-    private final HasheadorDeCredencial hasheador;
-    private final PoliticaDeClave politica;
+    private final PisoDeRespuesta piso;
 
+    @Autowired
+    public CU01RegistrarUsuario(
+            AperturaDelAlta apertura,
+            ExpedienteEnKyc kyc,
+            Reloj reloj,
+            @org.springframework.beans.factory.annotation.Value("${aportaya.identidad.sin-enumeracion.piso-ms:0}")
+                    long pisoMs) {
+        this(apertura, kyc, reloj, new PisoDeRespuesta(pisoMs));
+    }
+
+    CU01RegistrarUsuario(AperturaDelAlta apertura, ExpedienteEnKyc kyc, Reloj reloj, PisoDeRespuesta piso) {
+        this.apertura = apertura;
+        this.kyc = kyc;
+        this.reloj = reloj;
+        this.piso = piso;
+    }
+
+    /** Armado a mano (pruebas): las mismas piezas de siempre mas el puerto hacia kyc. */
     public CU01RegistrarUsuario(
             Datos datos,
             RegistroRepositorio registros,
@@ -81,113 +108,109 @@ public class CU01RegistrarUsuario {
             Reloj reloj,
             Ids ids,
             HasheadorDeCredencial hasheador,
-            // De configuracion y no de una constante: el largo minimo es politica, y la
-            // politica se cambia sin recompilar (invariante 10). `clavesQueNoSeRepiten`
-            // no tiene efecto en el alta —no hay historial todavia— pero la politica es
-            // una sola para toda la vida de la cuenta y se construye igual.
-            @Value("${identidad.clave.largo-minimo:8}") int largoMinimoDeClave,
-            @Value("${identidad.clave.no-se-repiten:5}") int clavesQueNoSeRepiten) {
-        this.datos = datos;
-        this.registros = registros;
-        this.outbox = outbox;
-        this.reloj = reloj;
-        this.ids = ids;
-        this.hasheador = hasheador;
-        this.politica = new PoliticaDeClave(largoMinimoDeClave, clavesQueNoSeRepiten);
+            VerificacionCorreoRepositorio verificacionesCorreo,
+            int largoMinimoDeClave,
+            int clavesQueNoSeRepiten,
+            int maximoDePersonasDelPiloto,
+            ExpedienteEnKyc kyc) {
+        this(
+                new AperturaDelAlta(
+                        datos,
+                        registros,
+                        outbox,
+                        reloj,
+                        ids,
+                        hasheador,
+                        verificacionesCorreo,
+                        largoMinimoDeClave,
+                        clavesQueNoSeRepiten,
+                        maximoDePersonasDelPiloto,
+                        3),
+                kyc,
+                reloj,
+                PisoDeRespuesta.NINGUNO);
     }
 
-    @Transactional
+    /**
+     * F1.L4.M13 · sin enumeracion de cuentas: un telefono, un correo o un documento que ya tienen cuenta reciben la
+     * MISMA respuesta (estado, cuerpo y margen de tiempo) que uno libre. Al dueno se le avisa por su canal verificado,
+     * con tope; a quien escribe no se le dice nada. El paso siguiente de la app (subir las fotos con el token del alta)
+     * es el que le explica, sin revelar nada, que si la cuenta ya era suya puede ingresar o recuperar su clave.
+     */
     public SalidaRegistro ejecutar(EntradaRegistro entrada, ContextoSesion ctx) {
-        OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
-
-        return datos.conContexto(ctx, dsl -> {
-            if (registros.telefonoYaRegistrado(dsl, entrada.telefonoE164())) {
-                throw new ErrorDeNegocio(
-                        CodigoError.de(1, 3), "Ya hay una cuenta con ese telefono. Podes recuperar el acceso.");
-            }
-            if (registros.documentoYaRegistrado(
-                    dsl, entrada.documento().hashNumero(), entrada.documento().lugarExpedicion())) {
-                throw new ErrorDeNegocio(
-                        CodigoError.de(1, 3), "Ya hay una cuenta con ese documento. Podes recuperar el acceso.");
-            }
-            if (entrada.aceptaContratos().isEmpty()) {
-                throw new ErrorDeNegocio(CodigoError.de(1, 4), "Hace falta aceptar el contrato para abrir la cuenta.");
-            }
-            // La clave se evalua ANTES de crear a la persona: rechazarla despues dejaria
-            // un usuario sin credencial, que es exactamente el estado que este caso de
-            // uso existe para no producir.
-            var rechazo = politica.evaluar(
-                    entrada.contrasena(),
-                    List.of(),
-                    hasheador::coincide,
-                    entrada.telefonoE164(),
-                    entrada.documento().hashNumero());
-            if (rechazo.isPresent()) {
-                throw new ErrorDeNegocio(CodigoError.de(1, 6), mensajeDe(rechazo.get()));
-            }
-            if (!entrada.licenciaHabilitaBilletera()) {
-                // Denegar por omision: sin licencia vigente que habilite el servicio,
-                // no se abre nada. R-LIC-01 lo hace cumplir del otro lado tambien.
-                throw new ErrorDeNegocio(CodigoError.de(1, 5), "El servicio no esta habilitado en este momento.");
-            }
-
-            // Elegir el correo sin dar un correo dejaria a la persona esperando algo
-            // que nunca se envio.
-            entrada.canalVerificacion().exigirDestino(entrada.correo());
-
-            UUID usuario = registros.crearUsuario(
-                    dsl,
-                    codigoPublico(),
-                    entrada.nombres(),
-                    entrada.apellidos(),
-                    entrada.telefonoE164(),
-                    entrada.correo(),
-                    entrada.fechaNacimiento(),
-                    AperturaDeCuenta.PENDIENTE_VERIFICACION.name(),
-                    ahora);
-
-            // En la MISMA transaccion que el usuario. Si quedara afuera habria un
-            // instante —o un fallo— con la persona creada y sin con que entrar, y
-            // recuperarse de eso exige intervencion manual sobre la cuenta de alguien.
-            var kdf = hasheador.parametros();
-            registros.guardarCredencial(
-                    dsl, usuario, hasheador.hashear(entrada.contrasena()), kdf.algoritmo(), kdf.comoJson(), ahora);
-            // La clave en claro no sobrevive a la transaccion: el arreglo se borra en
-            // cuanto dejo de hacer falta. Un `char[]` existe justamente para esto.
-            Arrays.fill(entrada.contrasena(), '\0');
-
-            UUID documento = registros.guardarDocumento(dsl, usuario, entrada.documento(), entrada.numeroCifrado());
-            registros.iniciarVerificacion(dsl, usuario, documento, "BASICO", ahora);
-            registros.registrarConsentimientos(dsl, usuario, FINALIDADES, entrada.ip(), entrada.agente(), ahora);
-
-            // Lo que sigue —diligencia, calificacion, expediente y billetera— lo hacen
-            // `cumplimiento` y `nucleo-financiero` al consumir este evento. Cada uno en
-            // su esquema y con su transaccion.
-            outbox.emitir(
-                    dsl,
-                    new EventoDominio(
-                            "identidad.usuario_registrado",
-                            "usuario",
-                            usuario,
-                            Map.of("usuarioId", usuario.toString(), "nivelSolicitado", "BASICO"),
-                            UUID.fromString(ctx.traza().id())));
-
-            return new SalidaRegistro(usuario, AperturaDeCuenta.PENDIENTE_VERIFICACION);
-        });
+        long inicio = piso.iniciar();
+        try {
+            return abrirOSenuelo(entrada, ctx);
+        } finally {
+            piso.completar(inicio);
+        }
     }
 
-    private String mensajeDe(PoliticaDeClave.MotivoDeRechazo motivo) {
-        return switch (motivo) {
-            case DEMASIADO_CORTA -> "Esa contrasena es demasiado corta.";
-            case DERIVADA_DE_DATOS_PERSONALES -> "No uses tu telefono ni tu documento dentro de la contrasena.";
-            // Inalcanzable en el alta —no hay historial—, pero el switch es exhaustivo
-            // a proposito: si maniana la politica crece, el compilador avisa aca.
-            case REUTILIZADA -> "Elegi una contrasena distinta.";
-        };
+    private SalidaRegistro abrirOSenuelo(EntradaRegistro entrada, ContextoSesion ctx) {
+        // Sin documento la cuenta se abre igual, para conocer la app: la verificacion se
+        // pide cuando la persona quiere operar con dinero (CU02IniciarVerificacion, en kyc).
+        boolean conDocumento = entrada.documento() != null;
+
+        // Un documento vencido no abre cuenta: se valida aca y no solo en la app. El
+        // ultimo dia todavia vale (DocumentoDeIdentidad.vencidoAl).
+        if (conDocumento && entrada.documento().vencidoAl(reloj.hoy())) {
+            throw new ErrorDeNegocio(
+                    CodigoError.de(1, 7), "Tu documento esta vencido. Para abrir la cuenta hace falta uno vigente.");
+        }
+
+        var previo = apertura.antesDelDocumento(entrada, ctx);
+        java.util.Set<UUID> duenios = new java.util.LinkedHashSet<>();
+        previo.duenioDelTelefono().ifPresent(duenios::add);
+        boolean documentoRepetido = false;
+        if (conDocumento) {
+            var documento = kyc.consultarDocumento(
+                    entrada.documento().hashNumero(),
+                    entrada.documento().lugarExpedicion(),
+                    previo.incompletoExistente());
+            if (!documento.libre()) {
+                documentoRepetido = true;
+                documento.titularId().ifPresent(duenios::add);
+            }
+        }
+
+        var abierta = apertura.abrir(entrada, ctx, new AperturaDelAlta.Choques(duenios, documentoRepetido));
+        if (abierta.senuelo()) {
+            // Nada se escribio de esta persona: no hay documento que reenviar ni borrador que cerrar.
+            return abierta.salida();
+        }
+        SalidaRegistro salida = abierta.salida();
+
+        if (conDocumento && !documentoRegistrado(salida.usuarioId(), entrada)) {
+            apertura.volverAIncompleto(salida.usuarioId(), ctx);
+            salida = new SalidaRegistro(salida.usuarioId(), AperturaDeCuenta.INCOMPLETO_KYC);
+        }
+        if (entrada.correo() != null) {
+            try {
+                kyc.eliminarBorrador(entrada.correo());
+            } catch (ErrorDeNegocio noSePudo) {
+                // No es critico: el borrador vence solo a los siete dias. Ni el correo en el log.
+                BITACORA.info("alta completa; el borrador no se pudo borrar en kyc ({})", noSePudo.codigo());
+            }
+        }
+        return salida;
     }
 
-    private String codigoPublico() {
-        return "AY-" + ids.nuevo().toString().substring(0, 8).toUpperCase(java.util.Locale.ROOT);
+    /** El paso 4: reenviar el documento a kyc, con UN reintento (es idempotente por persona). */
+    private boolean documentoRegistrado(UUID usuarioId, EntradaRegistro entrada) {
+        for (int intento = 1; intento <= 2; intento++) {
+            try {
+                kyc.registrarDocumentoDelAlta(usuarioId, entrada.documento(), entrada.numeroCifrado());
+                return true;
+            } catch (ErrorDeNegocio fallo) {
+                BITACORA.warn(
+                        "alta {}: kyc no registro el documento (intento {}, {})", usuarioId, intento, fallo.codigo());
+                if (!"AP-CU01-13".equals(fallo.codigo().valor())) {
+                    // Un rechazo del negocio (el documento lo gano otra alta en el medio) no mejora reintentando.
+                    return false;
+                }
+            }
+        }
+        return false;
     }
 
     public record EntradaRegistro(
@@ -197,6 +220,8 @@ public class CU01RegistrarUsuario {
             LocalDate fechaNacimiento,
             String correo,
             CanalDeVerificacion canalVerificacion,
+            UUID verificacionCorreoId,
+            /** {@code null} cuando la persona abre la cuenta sin documento (INCOMPLETO_KYC). */
             DocumentoDeIdentidad documento,
             String numeroCifrado,
             /** En claro y como {@code char[]}: se borra en cuanto se hashea. */

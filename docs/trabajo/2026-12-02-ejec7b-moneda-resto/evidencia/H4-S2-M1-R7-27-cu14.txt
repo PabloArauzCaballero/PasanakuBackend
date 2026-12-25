@@ -1,0 +1,19 @@
+# H4.S2.M1 (= H3.S7.M1) · R7-27 · CU-14: rechazo de adopcion de un contra-asiento casi inverso · 2026-12-02 · datos sinteticos
+# Solo tests (CU14ContraAsientoTest) + criterios gherkin en CU-14. Codigo de produccion SIN cambios (el control R7-18 ya existia).
+
+## Casos nuevos (todos cuadran; la base los acepta; CU-14 debe rechazarlos con AP-CU14-06 sin escribir):
+- MONEDA_DISTINTA: mismos importes y lados en cuentas USD. Nota: la base NO deja una linea BOB en cuenta USD ni al reves (tg_movimiento_contable_moneda, R-CTB-10), asi que 'otra moneda' siempre implica 'otras cuentas'.
+- CUENTA_DISTINTA: la segunda linea en otra cuenta BOB.
+- LINEA_DE_MAS: inverso exacto + par 5.00 debe / 5.00 haber en la primera cuenta.
+- LINEA DE MENOS: con un original de 2 lineas un contra de 1 linea no puede cuadrar (ck_movimiento_contable_un_lado + R-AUD-05 diferido): la base lo rechaza al confirmar y el reverso autorizado escribe su inverso exacto. El camino 'adoptar uno con una linea de menos' es inalcanzable para un aporte (2 lineas); no se probo con un original de 3+ lineas (ver No cubierto).
+
+$ ./gradlew :servicios:nucleo-financiero:integrationTest --tests '*CU14ContraAsientoTest*' --rerun-tasks --no-parallel
+BUILD SUCCESSFUL in 42s
+CU14ContraAsientoTest tests=16 skipped=0 failures=0 errors=0 (12 previos + 3 parametrizados + 1)
+Verde a la primera: el control de R7-18 ya rechazaba estos casos; R7-27 pedia cubrirlos con pruebas. Para mostrar que las pruebas muerden:
+
+## Mutantes (revertidos con copia; git diff de CU14ReversarTransaccion.java vacio)
+M1 comparar sin la cuenta (debe|haber|moneda): 16 tests completed, 1 failed -> CUENTA_DISTINTA FAILED
+M2 adoptar sin comparar:                       16 tests completed, 4 failed -> R7-18 + MONEDA_DISTINTA + CUENTA_DISTINTA + LINEA_DE_MAS FAILED
+
+verificar_criterios.py: Sin divergencias entre la boveda y el codigo.

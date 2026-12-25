@@ -1,0 +1,16 @@
+# 2026-12-08 · triage H1.S4.M2 y H1.S5.M2 contra origin/dev (PostgreSQL 16 local + sql/aplicar.sql)
+$ ./gradlew :servicios:aportes:integrationTest --tests *CU19Test --tests *CU19RechazosTest ; :servicios:aportes:webTest --tests *PagosControllerWebTest ; :servicios:nucleo-financiero:integrationTest --tests *CU13IdempotenciaTest
+<testsuite name="bo.aportaya.aportes.CU19RechazosTest" tests="12" skipped="0" failures="0" errors="0" timestamp="2026-12-08T14:04:59.411Z" h
+<testsuite name="bo.aportaya.aportes.CU19Test" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-08T14:05:05.551Z" hostname="
+<testsuite name="bo.aportaya.aportes.web.PagosControllerWebTest" tests="1" skipped="0" failures="0" errors="0" timestamp="2026-12-08T14:05:4
+<testsuite name="bo.aportaya.nucleofinanciero.CU13IdempotenciaTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-08T14:0
+
+$ psql: indices UNIQUE de clave_idempotencia en las tablas de dinero
+abono_recuperacion|uq_abono_recuperacion_clave
+deduccion_entrega|uq_deduccion_entrega_clave
+devolucion_comision|uq_devolucion_comision_clave
+movimiento_fondo|uq_movimiento_fondo_clave
+reembolso|uq_reembolso_clave
+
+# CUMPLIDO: ck_reembolso_monto + contrato Importe: reembolso -50.00 -> 400 AP-VAL-01 (PagosControllerWebTest.reembolsoNegativo); 0.00 -> 422 AP-CU19-02 (B-01, CU19RechazosTest). retencion_saldo: clave en respuesta_idempotente (RegistroDeIdempotencia, CU13IdempotenciaTest).
+# NO CORRIDO (ENVIRONMENT, sin Docker): garantia CUIngresoAlFondoTest (levanta su propio Testcontainers) -> falla "Could not find a valid Docker environment".

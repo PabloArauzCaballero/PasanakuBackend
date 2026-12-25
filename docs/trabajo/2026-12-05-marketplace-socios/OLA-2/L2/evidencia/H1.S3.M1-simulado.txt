@@ -1,0 +1,18 @@
+# H1.S3.M1 — ejemplos de packages/simulado de las siete operaciones · 2026-12-05T15:50:58Z
+Entorno: yarn 4.18.0 (cli-dist del registro npm; corepack no alcanza repo.yarnpkg.com por el proxy) · yarn workspaces focus @aportaya/simulado
+$ node scripts/contratos-a-json.mjs && node scripts/generar-ejemplos.mjs   (crea los que faltan; se conservaron SOLO los 7 de L2, el resto se descarto por ser de otros lotes)
+$ yarn vitest run pruebas/ejemplos-contra-esquema.spec.ts pruebas/catalogo-de-errores.spec.ts pruebas/patrones-de-importe.spec.ts --reporter=verbose
+ × pruebas/catalogo-de-errores.spec.ts > el catálogo de errores > cuando el contrato menciona códigos junto a la operación, el rechazo usa uno de ellos 5ms
+ ✓ pruebas/ejemplos-contra-esquema.spec.ts > cada ejemplo valida contra su esquema > nucleo-financiero/consultarBilleteraDeSocio 13ms
+ ✓ pruebas/ejemplos-contra-esquema.spec.ts > cada ejemplo valida contra su esquema > nucleo-financiero/consultarCuentaBancariaDeSocio 6ms
+ ✓ pruebas/ejemplos-contra-esquema.spec.ts > cada ejemplo valida contra su esquema > nucleo-financiero/listarMovimientosDeSocio 10ms
+ ✓ pruebas/ejemplos-contra-esquema.spec.ts > cada ejemplo valida contra su esquema > nucleo-financiero/listarRetirosDeSocio 11ms
+ ✓ pruebas/ejemplos-contra-esquema.spec.ts > cada ejemplo valida contra su esquema > nucleo-financiero/registrarCuentaBancariaDeSocio 8ms
+ ✓ pruebas/ejemplos-contra-esquema.spec.ts > cada ejemplo valida contra su esquema > nucleo-financiero/solicitarRetiroDeSocio 10ms
+ ✓ pruebas/ejemplos-contra-esquema.spec.ts > cada ejemplo valida contra su esquema > nucleo-financiero/verificarCuentaBancariaDeSocio 7ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  pruebas/catalogo-de-errores.spec.ts > el catálogo de errores > cuando el contrato menciona códigos junto a la operación, el rechazo usa uno de ellos
++   "publicidad/listarCatalogoDeAliados → AP-CU110-01",
+ Test Files  1 failed | 2 passed (3)
+      Tests  1 failed | 418 passed (419)
+EXIT=1 por UN rojo PREEXISTENTE y AJENO a L2: publicidad/listarCatalogoDeAliados → AP-CU110-01 (archivo sin cambios en esta rama: git diff vs origin/claude/marketplace-ola2-plan vacio). Los 7 de L2: PASS.

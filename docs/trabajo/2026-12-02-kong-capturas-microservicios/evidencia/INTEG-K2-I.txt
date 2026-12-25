@@ -1,0 +1,45 @@
+INTEG-K2 — segundo merge de nice-mayer (tanda 2 final) en claude/kong-i-fronteras — 2026-12-03
+nice-mayer al momento del merge: bbf59e9fd (contiene 9845599c6, integración 34, + CIERRE-T2)
+Merge: cf7649c99 (padres 58ec23016 bbf59e9fd) — sin conflictos textuales
+
+Generados re-corridos sobre el árbol mezclado, git status --porcelain vacío después (sin deriva):
+  python3 scripts/generar_ddl.py · generar_semillas.py · generar_compose.py --coolify · generar_postman.py · generar_catalogo_operaciones.py · catalogo_de_datos.py --escribir · verificar_boveda.py
+
+$ ./gradlew :plataforma:comun-pruebas:contractTest --rerun-tasks
+BUILD SUCCESSFUL in 2m 22s
+exit=0 · 20 tests, 0 skipped, 0 failures, 0 errors (build/test-results/contractTest/*.xml)
+
+Entorno local: dockerd levantado a mano; postgres:16 desde mirror.gcr.io (Docker Hub 429, quay.io bloqueado por el proxy);
+  docker compose -f despliegue/compose/base.yml --profile base up -d --wait postgres; ./gradlew :bd:semillas -x :bd:levantar (exit 0); TESTCONTAINERS_RYUK_DISABLED=true
+
+$ ./gradlew :servicios:{erp,cumplimiento,publicidad,nucleo-financiero,organizador}:{test,webTest,integrationTest,contractTest,sagaTest} --continue
+BUILD SUCCESSFUL in 7m 19s
+exit=0
+  erp test: tests=5 skipped=0 failures=0 errors=0
+  erp webTest: tests=52 skipped=0 failures=0 errors=0
+  erp integrationTest: tests=123 skipped=0 failures=0 errors=0
+  erp contractTest: NO-SOURCE
+  erp sagaTest: NO-SOURCE
+  cumplimiento test: tests=24 skipped=0 failures=0 errors=0
+  cumplimiento webTest: tests=99 skipped=0 failures=0 errors=0
+  cumplimiento integrationTest: tests=367 skipped=0 failures=0 errors=0
+  cumplimiento contractTest: NO-SOURCE
+  cumplimiento sagaTest: NO-SOURCE
+  publicidad test: tests=9 skipped=0 failures=0 errors=0
+  publicidad webTest: tests=21 skipped=0 failures=0 errors=0
+  publicidad integrationTest: tests=61 skipped=0 failures=0 errors=0
+  publicidad contractTest: NO-SOURCE
+  publicidad sagaTest: NO-SOURCE
+  nucleo-financiero test: tests=112 skipped=0 failures=0 errors=0
+  nucleo-financiero webTest: tests=130 skipped=0 failures=0 errors=0
+  nucleo-financiero integrationTest: tests=559 skipped=0 failures=0 errors=0
+  nucleo-financiero contractTest: tests=12 skipped=0 failures=0 errors=0
+  nucleo-financiero sagaTest: NO-SOURCE
+  organizador test: tests=15 skipped=0 failures=0 errors=0
+  organizador webTest: tests=55 skipped=0 failures=0 errors=0
+  organizador integrationTest: tests=128 skipped=0 failures=0 errors=0
+  organizador contractTest: NO-SOURCE
+  organizador sagaTest: NO-SOURCE
+  total: 1772 tests, 0 fallos
+
+No cubierto: el sagaTest no tiene fuentes en estos 5 servicios; los E2E y los demás servicios quedan para el CI.

@@ -12,11 +12,11 @@ void main() {
   // dependa de `dioProvider` (`dominio/cliente.dart`) llega a leerse, y no se crea
   // ningún cliente HTTP ni sale ninguna petición.
   final child = resultadoGateway.valida
-      ? AppAportaYa()
+      ? const AppAportaYa()
       : const PantallaConfiguracionInvalida();
   runApp(
     ProviderScope(
-      // Nada de reintentos automáticos silenciosos (planes/10b §2): un proveedor que
+      // Nada de reintentos automáticos silenciosos (docs/planes/10b §2): un proveedor que
       // falla queda en error y la persona reintenta a la vista. Riverpod 3 reintentaría
       // solo, con retroceso, y en una pantalla de dinero eso esconde el error.
       retry: (retryCount, error) => null,

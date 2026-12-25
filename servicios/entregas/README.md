@@ -42,6 +42,24 @@ deducciones dejaran de coincidir sin que nada avise.
 que se cierra con la respuesta del proveedor. Agregar otra al contestar convertiria un
 intento en dos, y el conteo que decide si se reintenta dejaria de significar algo.
 
+## Pozo completo (carril C, H8) y cesion de turnos retirada
+
+**Pozo completo** (`CU22EntregarPozoCompleto`, `POST /entregas/pozo-completo`). Recibir mesa es
+recibir el pozo entero: `aportes` afirma lo confirmado, `garantia` cubre el faltante con la
+reserva, y recien ahi se escribe (`RegistroDelFondeo`, una transaccion local). Si el respaldo no
+alcanza, la entrega queda BLOQUEADA con el pozo como principal, el faltante como deuda
+conservada (`fondeo_entrega.monto_pendiente`) y una incidencia critica. `CU22LiquidarEntrega`
+sigue ahi, intacto, pero su `recaudado` lo afirma el cliente: es el camino anterior.
+
+**Cesion de turnos: RETIRADA** (D-L2-1, `DECISIONES.md` tanda 7, 2026-11-21). El mercado del derecho a cobrar
+(`/entregas/mercado/*`, CU-130) y la subasta de cupos (`/entregas/subastas*`, CU-64 por subasta) ya no existen: el
+orden de cobro lo fijan el nivel de puntualidad y el sorteo. Las operaciones siguen en el contrato como `deprecated`
+y responden `410` (`AP-CU130-10`, `AP-CU136-09`) hasta que la app y `nucleo-financiero` las suelten (regla 98.1.3);
+`GET /entregas/mercado/ofertas/{id}` responde el `422 AP-CU130-05` del pacto y nucleo no paga. Las tablas
+`oferta_turno`, `cesion_derecho`, `subasta_cupo` y `puja_subasta` ya no existen (D27): el fondeo crea la entrega
+siempre a nombre del beneficiario del turno, y `sql/15_infra/contract_l2s1m2_subastas.sql` las quita de una base
+existente solo si estan vacias (aborta si tienen una fila).
+
 ## Lo que este servicio NO puede hacer
 
 - Leer el esquema de otro servicio. No tiene `GRANT`, y jOOQ no le genero las
@@ -59,3 +77,13 @@ docker compose --profile base up -d --wait
 ```
 
 Skills: `arrancar-carril` primero, despues las diecinueve de todo carril de backend.
+
+## Carril O2
+
+`entregas.desembolso_acreditado` lleva el `asiento` propuesto (`AsientoDeEntrega`, origen `ENTREGA`); el contrato con nucleo-financiero y
+lo que quedo contra doble esta en `docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-C/contrato-nucleo-partidas-y-pago-vendedor.md`.
+
+## Tercera vuelta (carril B3)
+
+- **Circuit breaker** en `RecaudoPorHttp` y `TitularPorHttp` (`RespaldoPorHttp` se retiro con el respaldo empresarial, H2.S1.M1) (`ClienteConCircuito`, parametros sinteticos en
+  `aportaya.resiliencia.circuito.*`).

@@ -1,0 +1,101 @@
+# 2026-12-08 · H1.S1.M1 contra un DOBLE del build de Android (ver build.gradle.kts de esta carpeta). Contrato: assembleRelease debe abortar con el mensaje si falta firma.
+# El build real (flutter build apk --release) NO se pudo correr: Maven Central responde 429 desde este entorno (ENVIRONMENT).
+### INVALIDO
+
+## sin ninguna variable
+$ env -u APORTAYA_KEYSTORE_FILE -u APORTAYA_KEYSTORE_PASSWORD -u APORTAYA_KEY_ALIAS -u APORTAYA_KEY_PASSWORD gradle --offline --no-daemon -q --project-cache-dir /tmp/gcache_fr assembleRelease
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':verificarFirmaDeRelease'.
+> Build de release SIN firma: faltan APORTAYA_KEYSTORE_FILE, APORTAYA_KEYSTORE_PASSWORD, APORTAYA_KEY_ALIAS, APORTAYA_KEY_PASSWORD. El release no se firma con la clave de depuracion. Defini esas variables de entorno (o -P<NOMBRE>=...) con la keystore de produccion; ver docs/operacion/firma-android-release.md. Para probar localmente use `flutter run` o `--debug`.
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 35s
+exit=1
+
+### LIMITE
+
+## faltan solo 2 de 4 (alias y clave)
+$ env APORTAYA_KEYSTORE_FILE=/tmp/ks_sintetica.jks APORTAYA_KEYSTORE_PASSWORD=x gradle --offline --no-daemon -q --project-cache-dir /tmp/gcache_fr assembleRelease
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':verificarFirmaDeRelease'.
+> Build de release SIN firma: faltan APORTAYA_KEY_ALIAS, APORTAYA_KEY_PASSWORD. El release no se firma con la clave de depuracion. Defini esas variables de entorno (o -P<NOMBRE>=...) con la keystore de produccion; ver docs/operacion/firma-android-release.md. Para probar localmente use `flutter run` o `--debug`.
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 6s
+exit=1
+
+## variable en blanco cuenta como ausente
+$ env APORTAYA_KEYSTORE_FILE=/tmp/ks_sintetica.jks APORTAYA_KEYSTORE_PASSWORD=x APORTAYA_KEY_ALIAS=a APORTAYA_KEY_PASSWORD=  gradle --offline --no-daemon -q --project-cache-dir /tmp/gcache_fr assembleRelease
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':verificarFirmaDeRelease'.
+> Build de release SIN firma: faltan APORTAYA_KEY_PASSWORD. El release no se firma con la clave de depuracion. Defini esas variables de entorno (o -P<NOMBRE>=...) con la keystore de produccion; ver docs/operacion/firma-android-release.md. Para probar localmente use `flutter run` o `--debug`.
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 6s
+exit=1
+
+## las 4 variables pero el archivo no existe
+$ env APORTAYA_KEYSTORE_FILE=/tmp/no-existe.jks APORTAYA_KEYSTORE_PASSWORD=x APORTAYA_KEY_ALIAS=a APORTAYA_KEY_PASSWORD=x gradle --offline --no-daemon -q --project-cache-dir /tmp/gcache_fr assembleRelease
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':verificarFirmaDeRelease'.
+> Build de release: APORTAYA_KEYSTORE_FILE no apunta a un archivo existente.
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 6s
+exit=1
+
+## por -P en vez de entorno (2 de 4)
+$ env -u APORTAYA_KEYSTORE_FILE gradle --offline --no-daemon -q --project-cache-dir /tmp/gcache_fr -PAPORTAYA_KEYSTORE_FILE=/tmp/ks_sintetica.jks assembleRelease
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':verificarFirmaDeRelease'.
+> Build de release SIN firma: faltan APORTAYA_KEYSTORE_PASSWORD, APORTAYA_KEY_ALIAS, APORTAYA_KEY_PASSWORD. El release no se firma con la clave de depuracion. Defini esas variables de entorno (o -P<NOMBRE>=...) con la keystore de produccion; ver docs/operacion/firma-android-release.md. Para probar localmente use `flutter run` o `--debug`.
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 7s
+exit=1
+
+### CORRECTO
+
+## las 4 variables con archivo existente (valores sinteticos)
+$ env APORTAYA_KEYSTORE_FILE=/tmp/ks_sintetica.jks APORTAYA_KEYSTORE_PASSWORD=x APORTAYA_KEY_ALIAS=a APORTAYA_KEY_PASSWORD=x gradle --offline --no-daemon -q --project-cache-dir /tmp/gcache_fr assembleRelease
+exit=0

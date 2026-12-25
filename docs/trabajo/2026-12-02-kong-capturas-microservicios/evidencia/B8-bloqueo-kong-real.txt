@@ -1,0 +1,113 @@
+# B8 — H3.S2.M6 puntos 1 y 2 contra Kong REAL (2026-12-03T16:03:51Z), rama @ 12997c0bf + generador sin cambios
+Banco: banco-b7/banco.sh arriba (kong:3.9.1 x3: :8000 kong.yml, :8001 kong.test.yml, :8002 = aportaya/kong:b7 de construir_produccion.sh, SIN --build-arg). Redis 7 real.
+DOBLES declarados (regla 65): identidad (JWKS de una clave RSA sintetica de la sesion, fuera del repo) y TODOS los upstreams (banco-b7/eco.py). Token sintetico (no se pega).
+
+$ TOKEN=$(banco-b7/token.sh <clave> b7-sintetica 3600) banco-b8/bloqueo-b8.sh
+## §1 500 -> 404: %2F/%2f pegado a /api/v1 (REV-B5 §1). Produccion: 404 de Kong sin y con token; ningun artefacto: 5xx
+### :8000 (kong.yml local)
+POST   /api/v1%2Fqr%2Fsimulador                                           sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues","requ
+POST   /api/v1%2fqr/simulador                                             sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues","requ
+POST   /api/v1%2Fqr%2Fsimulador/pagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues","requ
+POST   /api/v1%2fqr%2fsimulador/pagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues","requ
+POST   /api/v1%2fqr/simulador/pagos/00000000-0000-4000-8000-000000000000  sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues","requ
+POST   /API/V1%2FQR%2FSIMULADOR/pagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues","requ
+POST   /api/v1%2F                                                         sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues","requ
+POST   /api/v1%2fgrupos/00000000-0000-4000-8000-000000000000/detalle      sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues","requ
+### :8001 (kong.test.yml)
+POST   /api/v1%2Fqr%2Fsimulador                                           sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues","requ
+POST   /api/v1%2fqr/simulador                                             sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues","requ
+POST   /api/v1%2Fqr%2Fsimulador/pagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues","requ
+POST   /api/v1%2fqr%2fsimulador/pagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues","requ
+POST   /api/v1%2fqr/simulador/pagos/00000000-0000-4000-8000-000000000000  sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues","requ
+POST   /API/V1%2FQR%2FSIMULADOR/pagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues","requ
+POST   /api/v1%2F                                                         sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues","requ
+POST   /api/v1%2fgrupos/00000000-0000-4000-8000-000000000000/detalle      sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues","requ
+### :8002 (kong.desplegado.yml PRODUCCION)
+POST   /api/v1%2Fqr%2Fsimulador                                           sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues"}
+POST   /api/v1%2fqr/simulador                                             sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues"}
+POST   /api/v1%2Fqr%2Fsimulador/pagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues"}
+POST   /api/v1%2fqr%2fsimulador/pagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues"}
+POST   /api/v1%2fqr/simulador/pagos/00000000-0000-4000-8000-000000000000  sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues"}
+POST   /API/V1%2FQR%2FSIMULADOR/pagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues"}
+POST   /api/v1%2F                                                         sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues"}
+POST   /api/v1%2fgrupos/00000000-0000-4000-8000-000000000000/detalle      sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues"}
+
+## §2 Recorrido de directorios: 6 de REV-B5 §3 + 6 propias (B8). Produccion: 404 de Kong, nada llega a un upstream
+### :8000 (kong.yml local)
+POST   /api/v1/qr/x/..;/simulador/pagos/00000000-0000-4000-8000-000000000000 sin=401 con=200 upstream=aportes path=/qr/x/..;/simulador/pagos/00000000-0000-4000-8000-000000000000
+POST   /api/v1/qr/x/%2e%2e;/simulador/pagos/00000000-0000-4000-8000-000000000000 sin=401 con=200 upstream=aportes-2 path=/qr/x/..;/simulador/pagos/00000000-0000-4000-8000-000000000000
+POST   /api/v1/qr/x/..%3B/simulador/pagos/00000000-0000-4000-8000-000000000000 sin=401 con=200 upstream=aportes path=/qr/x/..%3B/simulador/pagos/00000000-0000-4000-8000-000000000000
+POST   /api/v1/qr/x/..%2Fsimulador/pagos/00000000-0000-4000-8000-000000000000 sin=401 con=200 upstream=aportes path=/qr/x/..%2Fsimulador/pagos/00000000-0000-4000-8000-000000000000
+POST   /api/v1/qr/x%2F..%2Fsimulador/pagos/00000000-0000-4000-8000-000000000000 sin=401 con=200 upstream=aportes-2 path=/qr/x%2F..%2Fsimulador/pagos/00000000-0000-4000-8000-000000000000
+POST   /api/v1/qr/x%5C..%5Csimulador/pagos/00000000-0000-4000-8000-000000000000 sin=401 con=200 upstream=aportes path=/qr/x%5C..%5Csimulador/pagos/00000000-0000-4000-8000-000000000000
+POST   /api/v1/qr/x/..%5Csimulador/pagos/00000000-0000-4000-8000-000000000000 sin=401 con=200 upstream=aportes-2 path=/qr/x/..%5Csimulador/pagos/00000000-0000-4000-8000-000000000000
+POST   /api/v1/qr/x/%2E%2E%2Fsimulador/pagos/00000000-0000-4000-8000-000000000000 sin=401 con=200 upstream=aportes path=/qr/x/..%2Fsimulador/pagos/00000000-0000-4000-8000-000000000000
+POST   /api/v1/qr/x/..;jsessionid=1/simulador/pagos/00000000-0000-4000-8000-000000000000 sin=401 con=200 upstream=aportes-2 path=/qr/x/..;jsessionid=1/simulador/pagos/00000000-0000-4000-8000-000000000000
+POST   /api/v1/grupos/..%2F..%2Fqr/simulador/pagos/00000000-0000-4000-8000-000000000000 sin=401 con=200 upstream=eco path=/grupos/..%2F..%2Fqr/simulador/pagos/00000000-0000-4000-8000-000000000000
+POST   /api/v1/qr/x%5c..%5csimulador/pagos/00000000-0000-4000-8000-000000000000 sin=401 con=200 upstream=aportes path=/qr/x%5C..%5Csimulador/pagos/00000000-0000-4000-8000-000000000000
+POST   /api/v1/qr/x/..%3bsimulador/pagos/00000000-0000-4000-8000-000000000000 sin=401 con=200 upstream=aportes-2 path=/qr/x/..%3Bsimulador/pagos/00000000-0000-4000-8000-000000000000
+POST   /api/v1/qr/x/.%2e/simulador/pagos/00000000-0000-4000-8000-000000000000 sin=401 con=200 upstream=aportes path=/qr/simulador/pagos/00000000-0000-4000-8000-000000000000
+POST   /api/v1/grupos/00000000-0000-4000-8000-000000000000%2F..%2F..%2Fadmin sin=401 con=200 upstream=eco path=/grupos/00000000-0000-4000-8000-000000000000%2F..%2F..%2Fadmin
+### :8001 (kong.test.yml)
+POST   /api/v1/qr/x/..;/simulador/pagos/00000000-0000-4000-8000-000000000000 sin=401 con=200 upstream=aportes path=/qr/x/..;/simulador/pagos/00000000-0000-4000-8000-000000000000
+POST   /api/v1/qr/x/%2e%2e;/simulador/pagos/00000000-0000-4000-8000-000000000000 sin=401 con=200 upstream=aportes path=/qr/x/..;/simulador/pagos/00000000-0000-4000-8000-000000000000
+POST   /api/v1/qr/x/..%3B/simulador/pagos/00000000-0000-4000-8000-000000000000 sin=401 con=200 upstream=aportes path=/qr/x/..%3B/simulador/pagos/00000000-0000-4000-8000-000000000000
+POST   /api/v1/qr/x/..%2Fsimulador/pagos/00000000-0000-4000-8000-000000000000 sin=401 con=200 upstream=aportes path=/qr/x/..%2Fsimulador/pagos/00000000-0000-4000-8000-000000000000
+POST   /api/v1/qr/x%2F..%2Fsimulador/pagos/00000000-0000-4000-8000-000000000000 sin=401 con=200 upstream=aportes path=/qr/x%2F..%2Fsimulador/pagos/00000000-0000-4000-8000-000000000000
+POST   /api/v1/qr/x%5C..%5Csimulador/pagos/00000000-0000-4000-8000-000000000000 sin=401 con=200 upstream=aportes path=/qr/x%5C..%5Csimulador/pagos/00000000-0000-4000-8000-000000000000
+POST   /api/v1/qr/x/..%5Csimulador/pagos/00000000-0000-4000-8000-000000000000 sin=401 con=200 upstream=aportes path=/qr/x/..%5Csimulador/pagos/00000000-0000-4000-8000-000000000000
+POST   /api/v1/qr/x/%2E%2E%2Fsimulador/pagos/00000000-0000-4000-8000-000000000000 sin=401 con=200 upstream=aportes path=/qr/x/..%2Fsimulador/pagos/00000000-0000-4000-8000-000000000000
+POST   /api/v1/qr/x/..;jsessionid=1/simulador/pagos/00000000-0000-4000-8000-000000000000 sin=401 con=200 upstream=aportes path=/qr/x/..;jsessionid=1/simulador/pagos/00000000-0000-4000-8000-000000000000
+POST   /api/v1/grupos/..%2F..%2Fqr/simulador/pagos/00000000-0000-4000-8000-000000000000 sin=401 con=200 upstream=eco path=/grupos/..%2F..%2Fqr/simulador/pagos/00000000-0000-4000-8000-000000000000
+POST   /api/v1/qr/x%5c..%5csimulador/pagos/00000000-0000-4000-8000-000000000000 sin=401 con=200 upstream=aportes path=/qr/x%5C..%5Csimulador/pagos/00000000-0000-4000-8000-000000000000
+POST   /api/v1/qr/x/..%3bsimulador/pagos/00000000-0000-4000-8000-000000000000 sin=401 con=200 upstream=aportes path=/qr/x/..%3Bsimulador/pagos/00000000-0000-4000-8000-000000000000
+POST   /api/v1/qr/x/.%2e/simulador/pagos/00000000-0000-4000-8000-000000000000 sin=401 con=200 upstream=aportes path=/qr/simulador/pagos/00000000-0000-4000-8000-000000000000
+POST   /api/v1/grupos/00000000-0000-4000-8000-000000000000%2F..%2F..%2Fadmin sin=401 con=200 upstream=eco path=/grupos/00000000-0000-4000-8000-000000000000%2F..%2F..%2Fadmin
+### :8002 (kong.desplegado.yml PRODUCCION)
+POST   /api/v1/qr/x/..;/simulador/pagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues"}
+POST   /api/v1/qr/x/%2e%2e;/simulador/pagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues"}
+POST   /api/v1/qr/x/..%3B/simulador/pagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues"}
+POST   /api/v1/qr/x/..%2Fsimulador/pagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues"}
+POST   /api/v1/qr/x%2F..%2Fsimulador/pagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues"}
+POST   /api/v1/qr/x%5C..%5Csimulador/pagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues"}
+POST   /api/v1/qr/x/..%5Csimulador/pagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues"}
+POST   /api/v1/qr/x/%2E%2E%2Fsimulador/pagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues"}
+POST   /api/v1/qr/x/..;jsessionid=1/simulador/pagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues"}
+POST   /api/v1/grupos/..%2F..%2Fqr/simulador/pagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues"}
+POST   /api/v1/qr/x%5c..%5csimulador/pagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues"}
+POST   /api/v1/qr/x/..%3bsimulador/pagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues"}
+POST   /api/v1/qr/x/.%2e/simulador/pagos/00000000-0000-4000-8000-000000000000 sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues"}
+POST   /api/v1/grupos/00000000-0000-4000-8000-000000000000%2F..%2F..%2Fadmin sin=404 con=404 kong: {"message":"noRoutematchedwiththosevalues"}
+
+## §3 Rutas legitimas en produccion (:8002): las 8 altas + 10 del contrato -> 401 sin token, 200 del upstream con token y el path intacto
+POST   /api/v1/cuentas-bancarias/00000000-0000-4000-8000-000000000000/verificacion-operador sin=401 con=200 upstream=eco path=/cuentas-bancarias/00000000-0000-4000-8000-000000000000/verificacion-operador
+GET    /api/v1/entregas/mi-cobro                                          sin=401 con=200 upstream=eco path=/entregas/mi-cobro
+GET    /api/v1/entregas/00000000-0000-4000-8000-000000000000              sin=401 con=200 upstream=eco path=/entregas/00000000-0000-4000-8000-000000000000
+GET    /api/v1/desembolsos/estado-de-las-firmas                           sin=401 con=200 upstream=eco path=/desembolsos/estado-de-las-firmas
+POST   /api/v1/desembolsos/00000000-0000-4000-8000-000000000000/anulacion sin=401 con=200 upstream=eco path=/desembolsos/00000000-0000-4000-8000-000000000000/anulacion
+POST   /api/v1/entregas/00000000-0000-4000-8000-000000000000/refondeo     sin=401 con=200 upstream=eco path=/entregas/00000000-0000-4000-8000-000000000000/refondeo
+GET    /api/v1/billetera/retiros/00000000-0000-4000-8000-000000000000     sin=401 con=200 upstream=eco path=/billetera/retiros/00000000-0000-4000-8000-000000000000
+GET    /api/v1/reputacion/calificaciones/de-personas                      sin=401 con=200 upstream=eco path=/reputacion/calificaciones/de-personas
+POST   /api/v1/pagos/00000000-0000-4000-8000-000000000000/reembolsos      sin=401 con=200 upstream=aportes path=/pagos/00000000-0000-4000-8000-000000000000/reembolsos
+POST   /api/v1/cumplimiento/usuarios/00000000-0000-4000-8000-000000000000/diligencia sin=401 con=200 upstream=eco path=/cumplimiento/usuarios/00000000-0000-4000-8000-000000000000/diligencia
+GET    /api/v1/erp/estados-financieros/00000000-0000-4000-8000-000000000000/documento sin=401 con=200 upstream=eco path=/erp/estados-financieros/00000000-0000-4000-8000-000000000000/documento
+POST   /api/v1/acuerdos/00000000-0000-4000-8000-000000000000/votos        sin=401 con=200 upstream=eco path=/acuerdos/00000000-0000-4000-8000-000000000000/votos
+GET    /api/v1/grupos/00000000-0000-4000-8000-000000000000/solicitudes    sin=401 con=200 upstream=eco path=/grupos/00000000-0000-4000-8000-000000000000/solicitudes
+DELETE /api/v1/sesion                                                     sin=401 con=200 upstream=eco path=/sesion
+POST   /api/v1/inversiones/devengos                                       sin=401 con=200 upstream=eco path=/inversiones/devengos
+POST   /api/v1/billetera/inversiones/debitos                              sin=401 con=200 upstream=eco path=/billetera/inversiones/debitos
+POST   /api/v1/organizadores/postulaciones/00000000-0000-4000-8000-000000000000/revision sin=401 con=200 upstream=eco path=/organizadores/postulaciones/00000000-0000-4000-8000-000000000000/revision
+POST   /api/v1/tarifas/precios/resolver                                   sin=401 con=200 upstream=eco path=/tarifas/precios/resolver
+GET    /api/v1/qr/ordenes                                                 sin=401 con=200 upstream=aportes path=/qr/ordenes
+GET    /api/v1/qr/simuladores                                             sin=401 con=200 upstream=aportes path=/qr/simuladores
+GET    /api/v1/version                                                    sin=200 con=200 kong: {"servicio":"gateway","estado":"enlinea"}
+
+fallas=0
+exit=0
+
+## Logs de Kong tras la corrida
+b7-kong-prod: 0 lineas [error|crit|alert]; 5xx en access log: 0
+b7-kong-test: 0 lineas [error|crit|alert]; 5xx en access log: 0
+b7-kong-local: 0 lineas [error|crit|alert]; 5xx en access log: 0
+
+Nota: en local/test el recorrido llega a aportes A PROPOSITO: esos artefactos tienen el simulador con jwt (401 sin token). El corte de separadores es solo del borde de produccion, como pide REV-B5 §2.

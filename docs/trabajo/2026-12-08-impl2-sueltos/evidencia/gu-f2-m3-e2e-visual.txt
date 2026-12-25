@@ -1,0 +1,30 @@
+  ✓   8 [chromium] › e2e/visual-roles-y-cuentas-de-servicio.e2e.ts:82:11 › cuentas de servicio datos — movil × dark (1.5s)
+  ✓   9 [chromium] › e2e/visual-roles-y-cuentas-de-servicio.e2e.ts:82:11 › cuentas de servicio vacio — movil × dark (1.0s)
+  ✓  10 [chromium] › e2e/visual-roles-y-cuentas-de-servicio.e2e.ts:82:11 › cuentas de servicio error — movil × dark (1.5s)
+  ✓  11 [chromium] › e2e/visual-roles-y-cuentas-de-servicio.e2e.ts:58:9 › roles internos con solicitudes — tablet × light (1.8s)
+  ✓  12 [chromium] › e2e/visual-roles-y-cuentas-de-servicio.e2e.ts:67:9 › roles internos formulario de nuevo rol — tablet × light (1.8s)
+  ✓  13 [chromium] › e2e/visual-roles-y-cuentas-de-servicio.e2e.ts:82:11 › cuentas de servicio datos — tablet × light (1.6s)
+  ✓  14 [chromium] › e2e/visual-roles-y-cuentas-de-servicio.e2e.ts:82:11 › cuentas de servicio vacio — tablet × light (1.1s)
+  ✓  15 [chromium] › e2e/visual-roles-y-cuentas-de-servicio.e2e.ts:82:11 › cuentas de servicio error — tablet × light (1.5s)
+  ✓  16 [chromium] › e2e/visual-roles-y-cuentas-de-servicio.e2e.ts:58:9 › roles internos con solicitudes — tablet × dark (1.2s)
+  ✓  17 [chromium] › e2e/visual-roles-y-cuentas-de-servicio.e2e.ts:67:9 › roles internos formulario de nuevo rol — tablet × dark (1.7s)
+  ✓  18 [chromium] › e2e/visual-roles-y-cuentas-de-servicio.e2e.ts:82:11 › cuentas de servicio datos — tablet × dark (1.6s)
+  ✓  19 [chromium] › e2e/visual-roles-y-cuentas-de-servicio.e2e.ts:82:11 › cuentas de servicio vacio — tablet × dark (1.1s)
+  ✓  20 [chromium] › e2e/visual-roles-y-cuentas-de-servicio.e2e.ts:82:11 › cuentas de servicio error — tablet × dark (1.2s)
+  ✓  21 [chromium] › e2e/visual-roles-y-cuentas-de-servicio.e2e.ts:58:9 › roles internos con solicitudes — escritorio × light (1.7s)
+  ✓  22 [chromium] › e2e/visual-roles-y-cuentas-de-servicio.e2e.ts:67:9 › roles internos formulario de nuevo rol — escritorio × light (1.7s)
+  ✓  23 [chromium] › e2e/visual-roles-y-cuentas-de-servicio.e2e.ts:82:11 › cuentas de servicio datos — escritorio × light (1.5s)
+  ✓  24 [chromium] › e2e/visual-roles-y-cuentas-de-servicio.e2e.ts:82:11 › cuentas de servicio vacio — escritorio × light (1.5s)
+  ✓  25 [chromium] › e2e/visual-roles-y-cuentas-de-servicio.e2e.ts:82:11 › cuentas de servicio error — escritorio × light (1.6s)
+  ✓  26 [chromium] › e2e/visual-roles-y-cuentas-de-servicio.e2e.ts:58:9 › roles internos con solicitudes — escritorio × dark (1.7s)
+  ✓  27 [chromium] › e2e/visual-roles-y-cuentas-de-servicio.e2e.ts:67:9 › roles internos formulario de nuevo rol — escritorio × dark (1.6s)
+  ✓  28 [chromium] › e2e/visual-roles-y-cuentas-de-servicio.e2e.ts:82:11 › cuentas de servicio datos — escritorio × dark (1.6s)
+  ✓  29 [chromium] › e2e/visual-roles-y-cuentas-de-servicio.e2e.ts:82:11 › cuentas de servicio vacio — escritorio × dark (1.6s)
+  ✓  30 [chromium] › e2e/visual-roles-y-cuentas-de-servicio.e2e.ts:82:11 › cuentas de servicio error — escritorio × dark (1.7s)
+
+  30 passed (1.5m)
+
+MIRADAS (6 de 30, muestra que cubre los 3 viewports, los 2 temas y los 4 estados): las capturas son artefactos ignorados por git (.gitignore:97); se regeneran con `npx playwright test e2e/visual-roles-y-cuentas-de-servicio.e2e.ts` en apps/backoffice y quedan en .playwright/backoffice/visual/roles-y-cuentas/.
+- OK: cuentas con datos (móvil oscuro, escritorio oscuro), vacío con orientación (móvil claro), error accionable con «Volver a intentar» y código de seguimiento (tablet claro), formulario de rol con foco visible (escritorio claro).
+- HALLAZGO (no corregido, fuera de alcance de gu-f2): roles-datos-tablet-dark: la columna «Origen» recorta la insignia («Sistema»/«Persona») y el rótulo «PERSONALIZADOS» parte la palabra en dos líneas.
+- Backend simulado con page.route y datos sintéticos (declarado en el spec).

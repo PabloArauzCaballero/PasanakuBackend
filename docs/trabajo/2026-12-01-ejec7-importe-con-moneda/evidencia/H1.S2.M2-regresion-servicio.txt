@@ -1,0 +1,9 @@
+$ ./gradlew :servicios:nucleo-financiero:test :servicios:nucleo-financiero:webTest :servicios:nucleo-financiero:integrationTest --continue   (Testcontainers postgres:16)
+BUILD SUCCESSFUL in 2m 52s
+exit=0
+== test
+TOTAL tests=109 fallidos=0
+== webTest
+TOTAL tests=113 fallidos=0
+== integrationTest
+TOTAL tests=516 fallidos=0

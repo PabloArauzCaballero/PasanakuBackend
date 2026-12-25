@@ -1,0 +1,8 @@
+$ yarn workspace @aportaya/movil test:capturas  (= bash scripts/test_capturas.sh: flutter test test/capturas --update-goldens)
+05:07 +2236: All tests passed!
+EXIT=0
+
+--- corridas previas del generador (antes de corregir):
+capt (1a): +2205 -31, 31 en rediseno/capturas_test.dart "mensajes/conversacion*": MissingPluginException channel com.llfbandit.record/messages (AudioRecorder real) -> TEST_BUG
+capt (2a): +2235 -1, mensajes/conversacion-ubicacion datos 360 claro: MissingPluginException getApplicationCacheDirectory (path_provider, flutter_map) -> TEST_BUG
+capt (3a): +2236 All tests passed, exit 0

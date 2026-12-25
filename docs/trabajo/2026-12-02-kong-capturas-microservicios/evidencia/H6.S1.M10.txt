@@ -1,0 +1,77 @@
+H6.S1.M10 — intermitente e2e apps/web invitacion.e2e.ts:71 (Page.captureScreenshot)
+Fecha: 2026-12-05 · Rama: claude/kong-h6m10-e2e-captura (desde origin/dev 28466e8e)
+
+CLASIFICACION: NO REPRODUCIDO, causa SIN DEMOSTRAR. No se declara ENVIRONMENT ni EXTERNAL:
+no hay reproduccion que lo respalde (regla 80.4.2). No se aplico ningun arreglo especulativo.
+Se corrigio la falta de diagnostico (sin trace en fallo, regla 80.3.8) para que la proxima
+aparicion traiga evidencia.
+
+== 1. La falla original (corrida 47517719090, job 145667851535, intento 1)
+Running 36 tests using 2 workers
+  ✓  22 [chromium] › pruebas/e2e/invitacion.e2e.ts:64:7 › ... código inválido ... (564ms)
+  ✘  23 [chromium] › pruebas/e2e/invitacion.e2e.ts:71:7 › ... sin código: alerta clara con salida al inicio (364ms)
+    Error: page.screenshot: Protocol error (Page.captureScreenshot): Unable to capture screenshot
+    Call log:
+      - taking page screenshot
+      - waiting for fonts to load...
+      - fonts loaded
+    > 19 |   await page.screenshot({ path: ..., fullPage: true })   (capturar(page,'invitacion-sin-codigo','tablet','dark'))
+    Error Context: ../../.playwright/web/.../error-context.md   <- NO se subio como artifact (solo apps/web/capturas/*.png)
+  1 failed / 35 passed (39.2s)
+Navegador del CI: chromium-headless-shell v1243 (153.0.8010.12). En paralelo, el otro worker corria f2-saldos-y-estados "catálogo" (13.8s).
+
+Corrida 47492540837: su job fallido es "Dependencias, secretos e imagen" (145588532114); el job
+Frontend NO fallo ahi. No es una segunda aparicion de este intermitente.
+
+== 2. Tasa base en el historial de CI (300 corridas de ci.yml, todos los intentos)
+Jobs "Frontend — Flutter y Angular" terminados: 80 success, 3 failure.
+  145765168411 (47548975475): backoffice catalogo-gobierno.e2e.ts:143 — "page.evaluate: AbortError" (otra causa)
+  145667851535 (47517719090): ESTE — "Unable to capture screenshot"
+  145456694907 (47451850322): typecheck TS2305 clientes/angular/identidad (otra causa)
+=> 1 aparicion en 83 jobs Frontend (~1,2 % por corrida; ~13 capturas fullPage por corrida en apps/web).
+
+== 3. Intentos de reproduccion local (Chromium headless shell 1243 = el mismo del CI, Playwright 1.63.0, 4 vCPU)
+a) npx playwright test pruebas/e2e/invitacion.e2e.ts:71 --repeat-each=150 --workers=2
+   -> 150 passed (1.1m), 0 ✘
+b) npx playwright test --repeat-each=4 --workers=2   (suite web completa, como el CI)
+   -> 144 passed (1.3m), 0 ✘
+c) Sonda (scratch) que replica capturar(): contexto 1280x900 -> goto /invitacion/g/i -> setViewportSize 768x1024 ->
+   data-theme=dark -> screenshot fullPage, contexto nuevo por iteracion:
+   sin carga:                         {"modo":"directo","n":100,"fallas":0}
+   2 procesos + 8 bucles 'yes':       {"modo":"directo","n":150,"fallas":0} x2
+d) Amplificadores (40 c/u): hilo principal ocupado 300ms + tema, navegacion durante la captura, movil 360x740:
+   {"v":"tablet-ocupado-tema","fallas":0} {"v":"tablet-navega","fallas":0} {"v":"movil-ocupado-tema","fallas":0}
+e) Que entradas dan ese mensaje (CDP directo): clip alto 0 -> "Cannot take screenshot with 0 height." (OTRO mensaje);
+   alto 20000 y 40000 con captureBeyondViewport -> OK; pagina congelada -> OK.
+   Proceso GPU de Chromium matado antes/durante la captura -> OK (se recupera). Hipotesis "caida del proceso GPU" no reproduce el mensaje.
+f) Campana grande: npx playwright test pruebas/e2e/invitacion.e2e.ts --repeat-each=250 --workers=2 con 6 bucles 'yes' saturando CPU
+   -> 1250 passed (9.1m), grep -c 'Unable to capture' = 0   (~2000 capturas fullPage)
+Total: ~3400 capturas con el patron del test, 0 fallas. Con la tasa del CI (~1/1000 capturas) era esperable ver 1-3;
+no aparecio ninguna: la condicion que la dispara en el runner de GitHub no esta presente aca.
+
+Hipotesis refutadas o no sostenidas por los datos: concurrencia de 2 workers, CPU limitada, hilo principal ocupado,
+navegacion en curso, tamano de pagina, caida del proceso GPU.
+Hipotesis abierta (sin evidencia, NO se presenta como hecho): carrera interna de Chromium entre la superficie nueva
+del compositor tras setViewportSize y la copia de la superficie (CopyFromSurface vacio) bajo condiciones propias del runner.
+No se pudo leer el fuente de Chromium: chromium.googlesource.com no resuelve en esta sesion (fuera de los dominios permitidos).
+
+== 4. Cambio aplicado (diagnostico, no arreglo)
+apps/web/playwright.config.ts: use.trace='retain-on-failure', use.screenshot='only-on-failure' (regla 80.3.8).
+.github/workflows/ci.yml (f5): upload-artifact 'web-e2e-reporte' de .playwright/web/** si falla (include-hidden-files).
+No se agrego retries, no se subio timeout, no se quito ni salteo la captura.
+Verificacion de que el trace queda: test descartable que falla a proposito (borrado despues):
+  ✘  1 [chromium] › pruebas/e2e/zz-sonda-trace.e2e.ts:2:5 › sonda: falla a proposito (1.3s)
+    attachment #3: trace (application/zip)
+    ../../.playwright/web/zz-sonda-trace.e2e.ts-sonda-falla-a-proposito-chromium/trace.zip
+    (+ test-failed-1.png, error-context.md)
+
+== 5. DoD posterior al cambio
+npx playwright test pruebas/e2e/invitacion.e2e.ts:71 --repeat-each=50 --workers=2 --reporter=dot
+  50 passed (23.0s)   exit=0
+yarn workspace @aportaya/web test:e2e   (servidores levantados por Playwright)
+  36 passed (29.4s)   exit=0
+
+== No cubierto
+- La causa raiz: sigue sin demostrar. El intermitente puede volver; ahora dejara trace + error-context en el artifact web-e2e-reporte.
+- El paso de ci.yml nuevo no se ejercito en GitHub Actions (solo se verifico la generacion local del trace).
+- Setup local: repo.yarnpkg.com bloqueado (403) -> Yarn 4.18.0 tomado de npm (@yarnpkg/cli-dist); builds Flutter de f0d no corridos (no los necesita apps/web).

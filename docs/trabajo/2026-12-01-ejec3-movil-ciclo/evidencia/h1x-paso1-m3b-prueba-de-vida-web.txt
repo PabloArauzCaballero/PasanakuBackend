@@ -1,0 +1,22 @@
+# H1.S2.M3b — prueba de vida en Flutter web (PRODUCT_BUG)
+Síntoma real: «FOTO 1 DE 3 … Buscando tu cara…», «Tomar ahora» [disabled] 120 s (h1x-paso1).
+Causa: camara_en_vivo_plugin.dart iniciar(conDeteccion: true) evaluaba Platform.isIOS (dart:io) -> Unsupported en web -> la cámara no arrancaba.
+
+## ROJO (formato extraído SIN cambiar la lógica)
+00:00 +1 -1: límite: con detección pedida en la web no lanza y va JPEG [E]
+  Unsupported operation: Platform._operatingSystem
+00:00 +1 -1: Some tests failed.
+EXIT=1
+
+## VERDE
+$ flutter test --platform chrome test/web/
+00:01 +5: All tests passed!
+EXIT=0
+$ flutter test test/identidad test/unidad
+00:49 +534: All tests passed!
+EXIT=0
+$ flutter analyze
+No issues found! (ran in 9.3s)
+
+## Recorrido real tras el arreglo (Chromium, cámara simulada 1920x1080 y4m)
+Tus capturas (5 de 5): Frente, Dorso, De frente, Perfil izq., Perfil der. = lista (captura h1x-paso1-07-cinco-capturas-390-light.png)

@@ -2,7 +2,8 @@
 # SE ESCRIBE PRIMERO, antes que la implementacion (ADR-020). Es lo que permite que
 # otro carril genere el cliente y programe contra vos sin esperar a que termines.
 #
-# Prefijos reservados de este servicio: /auditoria, /reportes, /indicadores
+# Prefijos reservados de este servicio: /auditoria, /reportes, /indicadores, /plataforma
+#   /plataforma (L6, 2026-12-12): despliegues, respaldos e incidentes, con su propio controlador.
 #   Una ruta fuera de ellos es un rechazo automatico, no una discusion de diseno.
 #   Toda ruta exige sesion: 401 sin token, 403 con rol insuficiente.
 openapi: 3.1.0
@@ -67,6 +68,497 @@ paths:
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU07-01 IDENTIDAD_NO_VERIFICADA · AP-CU07-02 RELACION_VIGENTE
           # AP-CU07-03 RETENCION_LEGAL_VIGENTE · AP-CU07-04 REQUERIMIENTO_ABIERTO
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /auditoria/bitacora:
+    get:
+      operationId: consultarBitacora
+      tags: [bitacora]
+      summary: Consulta el registro inmutable del sistema (bitacora de auditoria)
+      description: >-
+        Registro de auditoria inmutable de comun.bitacora_evento paginado por cursor descendente.
+        Permite filtrar por entidad, accion, actorUsuarioId, y rango de fechaHora. Exige AUDITORIA_LEER.
+      parameters:
+        - name: entidad
+          in: query
+          required: false
+          schema: { type: string, maxLength: 50 }
+        - name: accion
+          in: query
+          required: false
+          schema: { type: string, maxLength: 30 }
+        - name: actorUsuarioId
+          in: query
+          required: false
+          schema: { type: string, format: uuid }
+        - name: desde
+          in: query
+          required: false
+          schema: { type: string, format: date-time }
+        - name: hasta
+          in: query
+          required: false
+          schema: { type: string, format: date-time }
+        - name: limite
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 100, default: 25 }
+        - name: antesDe
+          in: query
+          required: false
+          schema: { type: string, format: date-time }
+        - name: antesDeId
+          in: query
+          required: false
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Pagina de eventos de bitacora
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeBitacora' }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          description: Sin permiso AUDITORIA_LEER
+
+  /auditoria/bitacora/{id}:
+    get:
+      operationId: consultarEventoBitacora
+      tags: [bitacora]
+      summary: Obtiene el detalle completo de un evento de bitacora por ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Evento de bitacora
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EventoBitacora' }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          description: Sin permiso AUDITORIA_LEER
+        '404':
+          description: Evento de bitacora no encontrado
+
+  /auditoria/catalogos:
+    get:
+      operationId: listarCatalogosOperativos
+      tags: [catalogosOperativos]
+      summary: Consulta la lista de catálogos operativos del sistema
+      description: >-
+        Catálogos operativos de AportaYa con su versión vigente, dueño, conteo de elementos y estado.
+        Exige AUDITORIA_LEER o CATALOGO_EDITAR.
+      responses:
+        '200':
+          description: Lista de catálogos operativos
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/CatalogoOperativoResumen' }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          description: Sin permiso AUDITORIA_LEER
+
+  /auditoria/catalogos/{codigo}:
+    get:
+      operationId: consultarCatalogoOperativo
+      tags: [catalogosOperativos]
+      summary: Obtiene la cabecera y metadatos de un catálogo operativo por su código
+      parameters:
+        - name: codigo
+          in: path
+          required: true
+          schema: { type: string, maxLength: 50 }
+      responses:
+        '200':
+          description: Detalle del catálogo operativo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CatalogoOperativoDetalle' }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          description: Sin permiso AUDITORIA_LEER
+        '404':
+          description: Catálogo operativo desconocido
+
+  /auditoria/catalogos/{codigo}/elementos:
+    get:
+      operationId: listarElementosCatalogo
+      tags: [catalogosOperativos]
+      summary: Lista los elementos de un catálogo operativo
+      parameters:
+        - name: codigo
+          in: path
+          required: true
+          schema: { type: string, maxLength: 50 }
+        - name: activo
+          in: query
+          required: false
+          schema: { type: boolean }
+        - name: termino
+          in: query
+          required: false
+          schema: { type: string, maxLength: 80 }
+      responses:
+        '200':
+          description: Lista de elementos del catálogo
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/ElementoCatalogoOperativo' }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          description: Sin permiso AUDITORIA_LEER
+        '404':
+          description: Catálogo no encontrado
+
+    post:
+      operationId: crearElementoCatalogo
+      tags: [catalogosOperativos]
+      summary: Agrega un elemento al catálogo operativo (persistido y con registro CREACION en bitácora)
+      description: >-
+        El código es único dentro del catálogo (409 AP-CU130-11 si ya existe, aunque esté dado de baja).
+        Exige CATALOGO_EDITAR.
+      parameters:
+        - name: codigo
+          in: path
+          required: true
+          schema: { type: string, maxLength: 50 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaCrearElementoCatalogo' }
+      responses:
+        '201':
+          description: Elemento creado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ElementoCatalogoOperativo' }
+        '400':
+          description: Cuerpo fuera del esquema (campos en el detalle)
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          description: Sin permiso CATALOGO_EDITAR
+        '404':
+          description: Catálogo no encontrado
+        '409':
+          $ref: '#/components/responses/ReglaDeNegocio'
+
+  /auditoria/catalogos/{codigo}/elementos/{id}:
+    patch:
+      operationId: actualizarEstadoElementoCatalogo
+      tags: [catalogosOperativos]
+      summary: Activa o desactiva un elemento del catálogo operativo con registro inmutable en bitácora
+      parameters:
+        - name: codigo
+          in: path
+          required: true
+          schema: { type: string, maxLength: 50 }
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaActualizarElementoCatalogo' }
+      responses:
+        '200':
+          description: Elemento de catálogo actualizado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ElementoCatalogoOperativo' }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          description: Sin permiso CATALOGO_EDITAR o AUDITORIA_GESTIONAR
+        '404':
+          description: Elemento no encontrado
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+
+    put:
+      operationId: editarElementoCatalogo
+      tags: [catalogosOperativos]
+      summary: Edita nombre, descripción y orden de un elemento (registro ACTUALIZACION en bitácora)
+      description: >-
+        Control optimista por `version`: si otra persona lo cambió antes, 409 AP-CU130-12. El código no se edita.
+        Un elemento dado de baja no se edita (409 AP-CU130-13). Exige CATALOGO_EDITAR.
+      parameters:
+        - name: codigo
+          in: path
+          required: true
+          schema: { type: string, maxLength: 50 }
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, maxLength: 40 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaEditarElementoCatalogo' }
+      responses:
+        '200':
+          description: Elemento editado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ElementoCatalogoOperativo' }
+        '400':
+          description: Cuerpo fuera del esquema (campos en el detalle)
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          description: Sin permiso CATALOGO_EDITAR
+        '404':
+          description: Elemento no encontrado
+        '409':
+          $ref: '#/components/responses/ReglaDeNegocio'
+
+  /auditoria/catalogos/{codigo}/elementos/{id}/baja:
+    post:
+      operationId: darDeBajaElementoCatalogo
+      tags: [catalogosOperativos]
+      summary: Baja lógica de un elemento (deja de listarse; registro ELIMINACION_LOGICA en bitácora)
+      description: >-
+        No borra la fila. Repetir la baja de un elemento ya dado de baja devuelve 409 AP-CU130-13.
+        Exige CATALOGO_EDITAR.
+      parameters:
+        - name: codigo
+          in: path
+          required: true
+          schema: { type: string, maxLength: 50 }
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, maxLength: 40 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaBajaElementoCatalogo' }
+      responses:
+        '200':
+          description: Elemento dado de baja
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ElementoCatalogoOperativo' }
+        '400':
+          description: Cuerpo fuera del esquema
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          description: Sin permiso CATALOGO_EDITAR
+        '404':
+          description: Elemento no encontrado
+        '409':
+          $ref: '#/components/responses/ReglaDeNegocio'
+
+  /plataforma/despliegues/registros:
+    post:
+      operationId: registrarDespliegue          # L6 · receptor firmado (2026-12-12)
+      tags: [operacionDePlataforma]
+      summary: Registra un despliegue terminado, firmado con HMAC-SHA256
+      description: >-
+        Sin sesion: lo llama el autodespliegue del host, que no tiene usuario. Lo protege la firma: HMAC-SHA256 en
+        hexadecimal de los bytes exactos de cargaUtil con el secreto APORTAYA_OPERACION_SECRETO_DE_REGISTRO. Sin
+        secreto configurado se rechaza todo. cargaUtil es un JSON con claveEvento, emitidoEn (ventana de 10 minutos),
+        servicio, sha, entorno, iniciadoEn, terminadoEn, resultado (EXITOSO, FALLIDO, CANCELADO), desplegadoPor y
+        origen (AUTODESPLIEGUE, COOLIFY, MANUAL). Coolify no firma sus webhooks: no puede llamarlo directo.
+        Idempotente por claveEvento: el reintento devuelve 200 con la fila que ya estaba.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaRegistroFirmado' }
+      responses:
+        '201':
+          description: Registrado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaRegistroDeOperacion' }
+        '200':
+          description: Ya estaba registrado con esa claveEvento
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaRegistroDeOperacion' }
+        '400':
+          description: El cuerpo no cumple el esquema (AP-VAL)
+        '422':
+          description: cargaUtil firmada pero fuera de su dominio (AP-DOM-01)
+        '401':
+          description: Firma ausente, invalida o fuera de la ventana de tiempo
+
+  /plataforma/respaldos/registros:
+    post:
+      operationId: registrarRespaldo            # L6 · receptor firmado (2026-12-12)
+      tags: [operacionDePlataforma]
+      summary: Registra un respaldo tomado o una restauracion probada, firmado con HMAC-SHA256
+      description: >-
+        Misma firma que registrarDespliegue. cargaUtil es un JSON con claveEvento, emitidoEn, tipo (RESPALDO o
+        RESTAURACION_PROBADA), origen, archivo, tamanoBytes, sha256, resultado (EXITOSO o FALLIDO), ocurridoEn y
+        registradoPor. Lo escriben el paso de respaldo del autodespliegue y el ensayo de restauracion.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaRegistroFirmado' }
+      responses:
+        '201':
+          description: Registrado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaRegistroDeOperacion' }
+        '200':
+          description: Ya estaba registrado con esa claveEvento
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaRegistroDeOperacion' }
+        '400':
+          description: El cuerpo no cumple el esquema (AP-VAL)
+        '422':
+          description: cargaUtil firmada pero fuera de su dominio (AP-DOM-01)
+        '401':
+          description: Firma ausente, invalida o fuera de la ventana de tiempo
+
+  /plataforma/incidentes:
+    post:
+      operationId: declararIncidente             # CU-159
+      tags: [incidentes]
+      summary: Declara un incidente operativo en DETECTADO
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaDeclararIncidente' }
+      responses:
+        '201':
+          description: Incidente declarado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/IncidenteOperativo' }
+        '400':
+          description: Un campo fuera de su dominio (AP-VAL)
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          description: Sin INCIDENTE_GESTIONAR
+
+  /plataforma/incidentes/{incidenteId}/etapa:
+    post:
+      operationId: avanzarEtapaDeIncidente       # CU-159
+      tags: [incidentes]
+      summary: Mueve un incidente a la etapa siguiente, con la etapa vista como precondicion
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+        - name: incidenteId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaAvanzarEtapaDeIncidente' }
+      responses:
+        '200':
+          description: Incidente en su nueva etapa
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/IncidenteOperativo' }
+        '400':
+          description: Un campo fuera de su dominio (AP-VAL)
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '403':
+          description: Sin INCIDENTE_GESTIONAR
+        '404':
+          description: AP-CU159-04 INCIDENTE_INEXISTENTE
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '409':
+          description: AP-CU159-03 INCIDENTE_CAMBIO_DE_ETAPA (otra persona lo movio)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU159-01 ETAPA_NO_ADMITIDA · AP-CU159-02 CAUSA_RAIZ_REQUERIDA
+
+  /reportes:
+    get:
+      operationId: listarDefinicionesDeReporte   # CU-58 (backoffice carril A · A6)
+      summary: Catalogo de reportes activos, por nombre
+      description: >-
+        Lo que el backoffice ofrece para ejecutar: tipo, nombre, descripcion, el permiso que cada uno exige y si
+        contiene datos sensibles (pide justificacion). Sin la consulta base. El permiso de cada reporte lo
+        verifica la ejecucion, no este listado. Cursor (nombre, id) ascendente. Exige AUDITORIA_LEER.
+      parameters:
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+        - { name: despuesDe, in: query, required: false, schema: { type: string, maxLength: 80 } }
+        - { name: despuesDeId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Pagina (vacia si no hay nada)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeDefinicionesDeReporte' }
+        '422':
+          # AP-CU58-07 FILTRO_DE_LISTADO_INVALIDO
+          $ref: '#/components/responses/ReglaDeNegocio'
+        '403':
+          description: Sin AUDITORIA_LEER
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /reportes/ejecuciones:
+    get:
+      operationId: listarEjecucionesDeReporte    # CU-58 (backoffice carril A · A6)
+      summary: Historial de ejecuciones, de la mas reciente a la mas antigua
+      description: >-
+        Quien pidio que reporte, cuando, en que estado termino, cuantas filas y con que hash. Sin parametros ni
+        mensaje de error (pueden llevar datos de una persona). Cursor (iniciadaEn, id) descendente. Exige
+        AUDITORIA_LEER.
+      parameters:
+        - name: estados
+          in: query
+          required: false
+          style: form
+          explode: true
+          schema:
+            type: array
+            items: { type: string }
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+        - { name: antesDe, in: query, required: false, schema: { type: string, format: date-time } }
+        - { name: antesDeId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Pagina (vacia si no hay nada)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeEjecucionesDeReporte' }
+        '422':
+          # AP-CU58-07 FILTRO_DE_LISTADO_INVALIDO
+          $ref: '#/components/responses/ReglaDeNegocio'
+        '403':
+          description: Sin AUDITORIA_LEER
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -142,6 +634,7 @@ paths:
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU58-05 EXPORTACION_VENCIDA · AP-CU58-06 TOPE_DESCARGAS
+          # AP-CU58-07 FILTRO_DE_LISTADO_INVALIDO (listados del backoffice, carril A · A6)
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -191,6 +684,350 @@ paths:
           # AP-CU98-01 PERIODO_NO_CERRADO   · AP-CU98-02 SIN_DEFINICION
           # AP-CU98-03 SIN_META_DEL_PERIODO · AP-CU98-04 MUESTRA_INSUFICIENTE
           # AP-CU98-05 INDICADOR_DUPLICADO
+        '403':
+          description: >-
+            Sin AUDITORIA_LEER ni ningun permiso de tablero. Con un permiso de tablero solo
+            vuelven sus familias (TABLERO_FINANCIERO_VER: FINANZAS y RIESGO;
+            TABLERO_COMERCIAL_VER: NEGOCIO; TABLERO_SISTEMAS_VER: OPERACION): el filtro es del servidor.
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /indicadores/operacion/endpoints:
+    get:
+      operationId: listarEndpointsDelDia      # tableros por rol · sistemas (D4)
+      summary: Los endpoints tocados hoy, con solicitudes, errores y p95
+      description: >-
+        Vista en VIVO (desde la medianoche de La Paz hasta ahora) del trafico HTTP que el Collector OpenTelemetry
+        entrega a Prometheus. No es un indicador del catalogo de CU-98: es el desglose que acompaña al tablero de
+        sistemas. La ruta es la PLANTILLA (/grupos/{id}), nunca la URL con identificadores. Orden determinista:
+        solicitudes descendente, despues servicio, metodo y ruta. `fuenteDisponible: false` significa que
+        Prometheus no respondio (no se sabe), distinto de una lista vacia (nadie llamo). Exige TABLERO_SISTEMAS_VER
+        o AUDITORIA_LEER.
+      parameters:
+        - name: limite
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 100, default: 25 }
+      responses:
+        '200':
+          description: El desglose del dia
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaEndpointsDelDia' }
+        '403':
+          description: Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /indicadores/operacion/servicios:
+    get:
+      operationId: consultarSaludDeServicios      # operacion/estado: la salud REAL, no una constante
+      summary: La salud de cada servicio, consultada ahora
+      description: >-
+        auditoria pregunta el readiness (/actuator/health/readiness) de cada servicio por la red interna, en paralelo
+        y con timeout de 2 s, y devuelve lo que contesto cada uno: ARRIBA (200), DEGRADADO (respondio con otro estado,
+        tipicamente 503 OUT_OF_SERVICE) o CAIDO (no respondio a tiempo o rechazo la conexion). El resultado se reusa
+        10 s: abrir la pantalla muchas veces no multiplica las consultas. Ademas, auditoria mide el readiness una vez
+        por minuto y devuelve por servicio la disponibilidad de los ultimos 30 dias, el presupuesto de error restante
+        contra objetivoSlo y la ultima interrupcion. Exige TABLERO_SISTEMAS_VER o AUDITORIA_LEER.
+      responses:
+        '200':
+          description: La salud consultada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaSaludDeServicios' }
+        '403':
+          description: Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /indicadores/operacion/servicios/{id}:
+    get:
+      operationId: obtenerFichaDeServicio      # Sistemas › Servicios y SLO · ficha del servicio (L7, 2026-12-12)
+      summary: La ficha de un servicio, con su salud, su SLO y sus incidentes
+      description: >-
+        Lo que el catalogo de servicios (generado por scripts/catalogo_de_servicios.py desde el README, el info del
+        OpenAPI y la ADR-014 de cada servicio) dice del servicio: lenguaje y stack, para que sirve, esquema, rol de
+        base, prefijos de ruta y contrato. Junto va su salud de ahora y en la ventana del SLO (la misma de
+        consultarSaludDeServicios) y sus cinco incidentes operativos mas recientes (sistemaAfectado igual al id).
+        Un campo que ninguna fuente trae viene ausente. Exige TABLERO_SISTEMAS_VER o AUDITORIA_LEER.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, maxLength: 40, pattern: '^[a-z][a-z0-9-]*$' } }
+      responses:
+        '200':
+          description: La ficha del servicio
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FichaDeServicio' }
+        '400':
+          description: Un id fuera de su patron (AP-VAL, lo responde el manejador comun)
+        '404':
+          description: El servicio no esta en el catalogo
+        '403':
+          description: Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /indicadores/operacion/outbox:
+    get:
+      operationId: consultarOutboxPorServicio      # Sistemas › Outbox (2026-10-29)
+      summary: El outbox de cada servicio, ahora
+      description: >-
+        Lo que el relevo de cada servicio publica en Prometheus (comun-mensajeria, Relevo): eventos PENDIENTE y FALLIDO
+        en su outbox ahora, la edad del mas viejo tomado, y cuantas publicaciones salieron bien y mal en las ultimas 24 h
+        (increase, aproximado por la extrapolacion de Prometheus). auditoria no lee el esquema de ningun servicio (regla
+        98.1). fuenteDisponible false significa que Prometheus no respondio: no se sabe, distinto de una lista vacia.
+        Exige TABLERO_SISTEMAS_VER o AUDITORIA_LEER.
+      responses:
+        '200':
+          description: El outbox por servicio
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaOutboxPorServicio' }
+        '403':
+          description: Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /indicadores/operacion/incidentes:
+    get:
+      operationId: listarIncidentesOperativos      # Sistemas › Incidentes (2026-10-29)
+      summary: Los incidentes operativos registrados, del mas reciente al mas viejo
+      description: >-
+        Lee auditoria.incidente_operativo. Orden determinista: detectadoEn descendente y despues id. Paginado por
+        numero de pagina. No devuelve impacto_monetario: la tabla no guarda su moneda (regla 91.1.2) y un importe sin
+        moneda no se publica. Exige TABLERO_SISTEMAS_VER o AUDITORIA_LEER.
+      parameters:
+        - { name: estado, in: query, required: false, schema: { $ref: '#/components/schemas/EstadoDeIncidenteOperativo' } }
+        - { name: severidad, in: query, required: false, schema: { $ref: '#/components/schemas/SeveridadDeIncidenteOperativo' } }
+        - { name: pagina, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 1000, default: 1 } }
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 50 } }
+      responses:
+        '200':
+          description: La pagina pedida (vacia si no hay incidentes o si la pagina pasa del final)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeIncidentesOperativos' }
+        '400':
+          description: Un filtro fuera de su dominio (AP-VAL, lo responde el manejador comun)
+        '403':
+          description: Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /plataforma/despliegues:
+    get:
+      operationId: listarDespliegues             # L6 · Sistemas › Despliegues (2026-12-12)
+      tags: [operacionDePlataforma]
+      summary: Los despliegues registrados de los ultimos dias, del mas reciente al mas viejo
+      description: >-
+        Lee auditoria.despliegue_registrado. Orden determinista: terminadoEn descendente y despues id. La ventana es
+        de dias corridos hacia atras desde ahora. Exige TABLERO_SISTEMAS_VER o AUDITORIA_LEER.
+      parameters:
+        - { name: dias, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 90, default: 30 } }
+        - { name: servicio, in: query, required: false, schema: { type: string, minLength: 1, maxLength: 60 } }
+      responses:
+        '200':
+          description: El historial (vacio si no hubo despliegues en la ventana)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/HistorialDeDespliegues' }
+        '400':
+          description: Un filtro fuera de su dominio (AP-VAL)
+        '403':
+          description: Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /plataforma/respaldos:
+    get:
+      operationId: listarRespaldos               # L6 · Sistemas › Respaldos (2026-12-12)
+      tags: [operacionDePlataforma]
+      summary: Los respaldos registrados, cada uno con su ultima restauracion probada
+      description: >-
+        Lee auditoria.respaldo_registrado (tipo RESPALDO), del mas reciente al mas viejo. La ultima restauracion
+        probada de cada uno es la RESTAURACION_PROBADA exitosa mas reciente con el mismo sha256; ausente si nunca se
+        probo. Exige TABLERO_SISTEMAS_VER o AUDITORIA_LEER.
+      parameters:
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 200, default: 50 } }
+      responses:
+        '200':
+          description: Los respaldos (vacio si no hay)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ListaDeRespaldos' }
+        '400':
+          description: Un filtro fuera de su dominio (AP-VAL)
+        '403':
+          description: Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /indicadores/catalogo-de-datos:
+    get:
+      operationId: obtenerCatalogoDeDatos      # tableros por rol · H7 catalogo de datos (D14)
+      summary: El catalogo de datos de toda la plataforma (deprecado)
+      deprecated: true
+      description: >-
+        DEPRECADO desde 2026-10-21: descarga el catalogo entero (~2 MB) en una sola respuesta. Usar
+        obtenerResumenDelCatalogo, listarTablasDelCatalogo y obtenerTablaDelCatalogo. Se mantiene sin cambios de
+        forma hasta que ningun cliente lo pida (regla 96.4.1). Retiro (regla 98.1.3): el backoffice se despliega
+        aparte de auditoria, asi que se quita recien cuando el backoffice que usa las tres operaciones este en TEST
+        y en PROD; la fecha la confirman Marcelo/Pablo y se escribe aca.
+        Cada esquema, tabla y columna con su explicacion de negocio (las fichas de docs/entidades) y de sistema
+        (derivada del modelo: servicio dueño, append-only, claves, reglas nombradas), las relaciones y la
+        sensibilidad de cada columna. Lo genera scripts/catalogo_de_datos.py; no se calcula en la peticion. Vive bajo /indicadores, junto al
+        desglose de sistemas, porque es parte del tablero de sistemas y el gateway ya enruta ese prefijo a auditoria.
+        Describe el esquema completo de la base, por eso NO es un archivo estatico del backoffice: exige
+        TABLERO_SISTEMAS_VER o AUDITORIA_LEER. No contiene datos de personas, solo la estructura.
+      responses:
+        '200':
+          description: El catalogo vigente
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CatalogoDeDatos' }
+        '403':
+          description: Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /indicadores/catalogo-de-datos/resumen:
+    get:
+      operationId: obtenerResumenDelCatalogo     # catalogo de datos 2026-10-21 · H2
+      summary: Las cifras del catalogo, sus esquemas y lo que se puede filtrar
+      description: >-
+        Lo que la pantalla muestra antes de la primera tabla: cuantas tablas, columnas y relaciones hay, cada
+        esquema con su servicio dueño y sus cifras, cuantas tablas hay por estado y por revision de su ficha
+        (CU-130), los modulos del modelo y las politicas de retencion que se pueden asignar. Sin columnas ni
+        narrativa: pesa unos pocos KB. Exige TABLERO_SISTEMAS_VER o AUDITORIA_LEER.
+      responses:
+        '200':
+          description: El resumen vigente
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ResumenDelCatalogo' }
+        '403':
+          description: Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /indicadores/catalogo-de-datos/tablas:
+    get:
+      operationId: listarTablasDelCatalogo       # catalogo de datos 2026-10-21 · H2
+      summary: Las tablas del catalogo, filtradas y paginadas en el servidor
+      description: >-
+        Una fila por tabla, sin columnas ni narrativa larga: nombre, esquema, servicio, modulo, que es, cifras,
+        clasificacion por sensibilidad y su ficha de gobierno. Orden fijo esquema y tabla. Paginacion por numero
+        de pagina y no por cursor a proposito: el catalogo es un recurso estatico del servicio (cambia con el
+        despliegue, no con los datos), asi que una pagina no se corre entre dos pedidos. `q` busca sin acentos ni
+        mayusculas en el nombre de la tabla, sus columnas, el esquema y lo que la ficha dice que es. Exige
+        TABLERO_SISTEMAS_VER o AUDITORIA_LEER.
+      parameters:
+        - { name: q, in: query, required: false, schema: { type: string, maxLength: 80 } }
+        - { name: esquema, in: query, required: false, schema: { type: string, maxLength: 63, pattern: '^[a-z_][a-z0-9_]*$' } }
+        - { name: modulo, in: query, required: false, schema: { type: string, maxLength: 2, pattern: '^[0-9]{2}$' } }
+        - { name: tipo, in: query, required: false, schema: { $ref: '#/components/schemas/TipoDeTabla' } }
+        - { name: estado, in: query, required: false, schema: { $ref: '#/components/schemas/EstadoDeTabla' } }
+        - { name: revision, in: query, required: false, schema: { $ref: '#/components/schemas/EstadoDeRevision' } }
+        - { name: sensibilidad, in: query, required: false, schema: { $ref: '#/components/schemas/SensibilidadDeTabla' } }
+        - { name: pagina, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 1000, default: 1 } }
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 20 } }
+      responses:
+        '200':
+          description: La pagina pedida (vacia si nada coincide o si la pagina pasa del final)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeTablasDelCatalogo' }
+        '400':
+          description: Un filtro fuera de su dominio (AP-VAL, lo responde el manejador comun)
+        '403':
+          description: Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /indicadores/catalogo-de-datos/tablas/{esquema}/{tabla}:
+    get:
+      operationId: obtenerTablaDelCatalogo       # catalogo de datos 2026-10-21 · H2
+      summary: La ficha completa de una tabla del catalogo
+      description: >-
+        La tabla con sus columnas (y la revision de cada una, CU-131), sus relaciones salientes y entrantes con
+        cardinalidad, restriccion y accion al borrar tal como las aplica la base, su narrativa de negocio y de
+        sistema, y su ficha de gobierno (CU-130). Exige TABLERO_SISTEMAS_VER o AUDITORIA_LEER.
+      parameters:
+        - { name: esquema, in: path, required: true, schema: { type: string, maxLength: 63, pattern: '^[a-z_][a-z0-9_]*$' } }
+        - { name: tabla, in: path, required: true, schema: { type: string, maxLength: 63, pattern: '^[a-z_][a-z0-9_]*$' } }
+      responses:
+        '200':
+          description: La ficha de la tabla
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TablaDelCatalogo' }
+        '404':
+          description: La tabla no esta en el catalogo
+        '403':
+          description: Sin TABLERO_SISTEMAS_VER ni AUDITORIA_LEER
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /indicadores/catalogo-de-datos/{esquema}/{tabla}/gobierno:
+    put:
+      operationId: guardarFichaDeGobierno      # CU-130
+      summary: Guarda la ficha de gobierno de una tabla del catalogo de datos
+      description: >-
+        Estado (en uso o no), revision, responsable, retencion y si es critica para auditoria.
+        Se manda la `version` leida; si otra persona guardo antes, responde 422 AP-CU130-01 y
+        la ficha no cambia. La sensibilidad no se edita: se deriva de las columnas del modelo.
+        Deja un evento CAMBIO_CONFIGURACION en la bitacora.
+      parameters:
+        - { name: esquema, in: path, required: true, schema: { type: string, maxLength: 63, pattern: '^[a-z_][a-z0-9_]*$' } }
+        - { name: tabla, in: path, required: true, schema: { type: string, maxLength: 63, pattern: '^[a-z_][a-z0-9_]*$' } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaFichaDeGobierno' }
+      responses:
+        '200':
+          description: La ficha guardada, con su version nueva
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FichaDeGobierno' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU130-01 VERSION_VIEJA · AP-CU130-02 TABLA_DESCONOCIDA · AP-CU130-03 RETENCION_DESCONOCIDA
+        '403':
+          description: Sin CATALOGO_DATOS_EDITAR
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
+  /indicadores/catalogo-de-datos/{esquema}/{tabla}/columnas/{columna}/revision:
+    put:
+      operationId: revisarColumna                # CU-131
+      summary: Guarda la revision de una columna del catalogo de datos
+      description: >-
+        El veredicto de una persona sobre lo que el catalogo dice de la columna: aprobada,
+        rechazada (con motivo obligatorio) o pendiente, con que confianza. Se manda la `version`
+        leida; si otra persona guardo antes, 422 AP-CU131-03. Deja CAMBIO_CONFIGURACION en la bitacora.
+      parameters:
+        - { name: esquema, in: path, required: true, schema: { type: string, maxLength: 63, pattern: '^[a-z_][a-z0-9_]*$' } }
+        - { name: tabla, in: path, required: true, schema: { type: string, maxLength: 63, pattern: '^[a-z_][a-z0-9_]*$' } }
+        - { name: columna, in: path, required: true, schema: { type: string, maxLength: 63, pattern: '^[a-z_][a-z0-9_]*$' } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaRevisionDeColumna' }
+      responses:
+        '200':
+          description: La revision guardada, con su version nueva
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RevisionDeColumna' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU131-01 COLUMNA_DESCONOCIDA · AP-CU131-02 RECHAZO_SIN_MOTIVO · AP-CU131-03 VERSION_VIEJA
+        '403':
+          description: Sin CATALOGO_DATOS_EDITAR
         '401':
           $ref: '#/components/responses/NoAutenticado'
 
@@ -205,6 +1042,513 @@ components:
         seguro, y la clave se valida ANTES de escribir (invariante 7).
       schema: { type: string, format: uuid }
   schemas:
+    CatalogoDeDatos:
+      type: object
+      additionalProperties: false
+      required: [esquemas, tablas]
+      properties:
+        esquemas: { type: array, items: { type: string } }
+        detalleDeEsquemas: { type: array, items: { $ref: '#/components/schemas/EsquemaDelCatalogo' } }
+        tablas: { type: array, items: { $ref: '#/components/schemas/TablaDelCatalogo' } }
+        politicasDeRetencion:
+          type: array
+          description: CU-130 · las politicas de retencion que se pueden asignar a una tabla
+          items: { $ref: '#/components/schemas/OpcionDeRetencion' }
+    TablaDelCatalogo:
+      type: object
+      additionalProperties: false
+      required: [tabla, esquema, modulo, nombreModulo, appendOnly, negocio, reglas, columnas, relaciones, sistema, operaciones]
+      properties:
+        tabla: { type: string }
+        esquema: { type: string }
+        tipo: { $ref: '#/components/schemas/TipoDeTabla' }
+        modulo: { type: string, description: 'Modulo del modelo (01..15); 00 en la infraestructura de mensajeria' }
+        nombreModulo: { type: string }
+        servicio: { type: string, description: 'Servicio dueño; ausente en los esquemas compartidos catalogo y comun' }
+        appendOnly: { type: boolean }
+        clasificacion: { $ref: '#/components/schemas/ClasificacionDeTabla' }
+        negocio: { $ref: '#/components/schemas/NegocioDeTabla' }
+        notaDeSistema: { type: string, description: 'El parrafo «A nivel de sistema» de la ficha, si lo tiene' }
+        reglas: { type: array, items: { type: string }, description: 'Reglas nombradas de docs/Restricciones.md' }
+        columnas: { type: array, items: { $ref: '#/components/schemas/ColumnaDelCatalogo' } }
+        relaciones: { $ref: '#/components/schemas/RelacionesDeTabla' }
+        sistema: { type: string, description: 'Narrativa de sistema derivada del modelo' }
+        operaciones:
+          type: array
+          description: >-
+            Los casos de uso que nombran esta tabla (el [[tabla]] de docs/CasosDeUso/CU-*.md) y los endpoints que
+            los ejecutan (la columna CU de docs/catalogo-de-flujos/matriz.md). No dice que esos endpoints escriban
+            la tabla: dice que el caso de uso la involucra. Vacio en la infraestructura y en las tablas que ningun
+            caso de uso nombra.
+          items: { $ref: '#/components/schemas/OperacionDeLaTabla' }
+        gobierno: { $ref: '#/components/schemas/FichaDeGobierno' }
+    OperacionDeLaTabla:
+      type: object
+      additionalProperties: false
+      required: [casoDeUso, titulo, endpoints]
+      properties:
+        casoDeUso: { type: string, pattern: '^CU-\d+$', example: CU-21 }
+        titulo: { type: string, example: Cobrar el aporte del periodo }
+        endpoints:
+          type: array
+          description: Vacio si el caso de uso todavia no tiene endpoint propio.
+          items: { $ref: '#/components/schemas/EndpointDeLaOperacion' }
+    EndpointDeLaOperacion:
+      type: object
+      additionalProperties: false
+      required: [servicio, metodo, ruta, operationId]
+      properties:
+        servicio: { type: string }
+        metodo: { type: string, enum: [GET, POST, PUT, PATCH, DELETE] }
+        ruta: { type: string, example: '/aportes/obligaciones/{obligacionId}/pagos' }
+        operationId: { type: string }
+    EstadoDeTabla:
+      type: string
+      enum: [ACTIVA, PLANIFICADA, CANDIDATA_A_RETIRO, RETIRADA, DESHABILITADA]
+    EstadoDeRevision:
+      type: string
+      enum: [DETECTADA, NECESITA_REVISION, APROBADA, RECHAZADA]
+    FichaDeGobierno:
+      type: object
+      additionalProperties: false
+      description: >-
+        CU-130 · la ficha de gobierno de la tabla. Sin ficha guardada vale ACTIVA, DETECTADA,
+        version 0.
+      required: [estado, estadoRevision, criticaParaAuditoria, version]
+      properties:
+        estado: { $ref: '#/components/schemas/EstadoDeTabla' }
+        estadoRevision: { $ref: '#/components/schemas/EstadoDeRevision' }
+        responsable: { type: string, maxLength: 80 }
+        politicaRetencionId: { type: string, format: uuid }
+        criticaParaAuditoria: { type: boolean }
+        notaRevision: { type: string, maxLength: 500 }
+        revisadoPor: { type: string, format: uuid }
+        actualizadoEn: { type: string, format: date-time }
+        version: { type: integer, minimum: 0 }
+    EntradaFichaDeGobierno:
+      type: object
+      additionalProperties: false
+      required: [estado, estadoRevision, criticaParaAuditoria, version]
+      example:
+        estado: CANDIDATA_A_RETIRO
+        estadoRevision: APROBADA
+        responsable: Sistemas
+        criticaParaAuditoria: false
+        version: 0
+      properties:
+        estado: { $ref: '#/components/schemas/EstadoDeTabla' }
+        estadoRevision: { $ref: '#/components/schemas/EstadoDeRevision' }
+        responsable: { type: string, minLength: 1, maxLength: 80 }
+        politicaRetencionId: { type: string, format: uuid }
+        criticaParaAuditoria: { type: boolean }
+        notaRevision: { type: string, minLength: 1, maxLength: 500 }
+        version: { type: integer, minimum: 0, description: 'La version leida; 0 si la tabla no tenia ficha' }
+    OpcionDeRetencion:
+      type: object
+      additionalProperties: false
+      required: [id, entidad, mesesRetencionActiva, accionAlVencer]
+      properties:
+        id: { type: string, format: uuid }
+        entidad: { type: string }
+        mesesRetencionActiva: { type: integer }
+        accionAlVencer: { type: string }
+    NegocioDeTabla:
+      type: object
+      additionalProperties: false
+      properties:
+        queEs: { type: string }
+        negocio: { type: string }
+        porQue: { type: string }
+    ColumnaDelCatalogo:
+      type: object
+      additionalProperties: false
+      required: [nombre, tipo, nulable, pk, sistema, sensibilidad]
+      properties:
+        nombre: { type: string }
+        tipo: { type: string }
+        nulable: { type: boolean }
+        pk: { type: boolean }
+        referencia: { type: string, description: 'Tabla a la que apunta la clave foranea' }
+        esquemaReferencia: { type: string, description: 'Esquema de la tabla referenciada' }
+        unica: { type: boolean, description: 'Tiene un indice UNIQUE propio: la FK que vive aca es 1:1' }
+        negocio: { type: string }
+        origenNegocio: { type: string, enum: [ficha, convencion] }
+        sistema: { type: string }
+        sensibilidad: { type: string, enum: [NINGUNA, PERSONAL, FINANCIERO, SECRETO, DERIVADO] }
+        revision: { $ref: '#/components/schemas/RevisionDeColumna' }
+    DecisionDeRevision:
+      type: string
+      enum: [APROBADA, RECHAZADA, NECESITA_REVISION]
+    ConfianzaDeRevision:
+      type: string
+      enum: [BAJA, MEDIA, ALTA]
+    RevisionDeColumna:
+      type: object
+      additionalProperties: false
+      description: CU-131 · el veredicto guardado sobre una columna. Ausente, la columna no se reviso.
+      required: [decision, version]
+      properties:
+        decision: { $ref: '#/components/schemas/DecisionDeRevision' }
+        confianza: { $ref: '#/components/schemas/ConfianzaDeRevision' }
+        motivo: { type: string, maxLength: 500 }
+        revisadoPor: { type: string, format: uuid }
+        revisadoEn: { type: string, format: date-time }
+        version: { type: integer, minimum: 0 }
+    EntradaRevisionDeColumna:
+      type: object
+      additionalProperties: false
+      required: [decision, version]
+      example:
+        decision: APROBADA
+        confianza: ALTA
+        version: 0
+      properties:
+        decision: { $ref: '#/components/schemas/DecisionDeRevision' }
+        confianza: { $ref: '#/components/schemas/ConfianzaDeRevision' }
+        motivo: { type: string, minLength: 1, maxLength: 500 }
+        version: { type: integer, minimum: 0, description: 'La version leida; 0 si la columna no tenia revision' }
+    RelacionesDeTabla:
+      type: object
+      additionalProperties: false
+      required: [salientes, entrantes]
+      properties:
+        salientes: { type: array, items: { $ref: '#/components/schemas/RelacionDelCatalogo' } }
+        entrantes: { type: array, items: { $ref: '#/components/schemas/RelacionDelCatalogo' } }
+    RelacionDelCatalogo:
+      type: object
+      additionalProperties: false
+      description: >-
+        Una clave foranea vista desde la tabla de la ficha. `tabla`/`esquema` son el otro extremo; `columna` es la
+        columna que lleva la FK (en las salientes es de esta tabla, en las entrantes de la otra). Restriccion y
+        accion al borrar son las del DDL que se aplica (sql/20_claves).
+      required: [columna, tabla, esquema]
+      properties:
+        columna: { type: string }
+        tabla: { type: string }
+        esquema: { type: string }
+        columnaDestino: { type: string, description: 'Columna referenciada (siempre la clave primaria id)' }
+        restriccion: { type: string, description: 'Nombre de la restriccion FOREIGN KEY en la base' }
+        alBorrar: { type: string, enum: [RESTRICT, SET NULL, CASCADE, NO ACTION] }
+        cardinalidad: { type: string, enum: ['N:1', '1:1'], description: '1:1 cuando la columna de la FK es UNIQUE' }
+        obligatoria: { type: boolean, description: 'La columna de la FK es NOT NULL' }
+    TipoDeTabla:
+      type: string
+      description: NEGOCIO sale del modelo; INFRAESTRUCTURA es la mensajeria que el generador agrega a cada esquema
+      enum: [NEGOCIO, INFRAESTRUCTURA]
+    SensibilidadDeTabla:
+      type: string
+      description: Filtro de tablas con al menos una columna de esa sensibilidad
+      enum: [PERSONAL, FINANCIERO, SECRETO]
+    ClasificacionDeTabla:
+      type: object
+      additionalProperties: false
+      description: Cuantas columnas de cada sensibilidad tiene la tabla (derivado de los nombres de columna)
+      required: [personales, financieros, secretos, derivados]
+      properties:
+        personales: { type: integer, minimum: 0 }
+        financieros: { type: integer, minimum: 0 }
+        secretos: { type: integer, minimum: 0 }
+        derivados: { type: integer, minimum: 0 }
+    EsquemaDelCatalogo:
+      type: object
+      additionalProperties: false
+      required: [nombre, descripcion, tablas, tablasDeNegocio, columnas, relaciones, appendOnly, conDatosPersonales]
+      properties:
+        nombre: { type: string }
+        servicio: { type: string, description: 'Ausente en los esquemas compartidos catalogo y comun' }
+        descripcion: { type: string }
+        tablas: { type: integer, minimum: 0 }
+        tablasDeNegocio: { type: integer, minimum: 0 }
+        columnas: { type: integer, minimum: 0 }
+        relaciones: { type: integer, minimum: 0, description: 'Claves foraneas que salen de sus tablas' }
+        appendOnly: { type: integer, minimum: 0 }
+        conDatosPersonales: { type: integer, minimum: 0 }
+    ModuloDelCatalogo:
+      type: object
+      additionalProperties: false
+      required: [codigo, nombre, tablas]
+      properties:
+        codigo: { type: string }
+        nombre: { type: string }
+        tablas: { type: integer, minimum: 0 }
+    ConteoPorEstadoDeTabla:
+      type: object
+      additionalProperties: false
+      required: [ACTIVA, PLANIFICADA, CANDIDATA_A_RETIRO, RETIRADA, DESHABILITADA]
+      properties:
+        ACTIVA: { type: integer, minimum: 0 }
+        PLANIFICADA: { type: integer, minimum: 0 }
+        CANDIDATA_A_RETIRO: { type: integer, minimum: 0 }
+        RETIRADA: { type: integer, minimum: 0 }
+        DESHABILITADA: { type: integer, minimum: 0 }
+    ConteoPorEstadoDeRevision:
+      type: object
+      additionalProperties: false
+      required: [DETECTADA, NECESITA_REVISION, APROBADA, RECHAZADA]
+      properties:
+        DETECTADA: { type: integer, minimum: 0 }
+        NECESITA_REVISION: { type: integer, minimum: 0 }
+        APROBADA: { type: integer, minimum: 0 }
+        RECHAZADA: { type: integer, minimum: 0 }
+    ResumenDelCatalogo:
+      type: object
+      additionalProperties: false
+      required: [tablas, tablasDeNegocio, tablasDeInfraestructura, columnas, columnasRevisadas, relaciones,
+                 conDatosPersonales, conDatosFinancieros, criticasParaAuditoria, sinResponsable,
+                 porEstado, porRevision, esquemas, modulos, politicasDeRetencion]
+      properties:
+        tablas: { type: integer, minimum: 0 }
+        tablasDeNegocio: { type: integer, minimum: 0 }
+        tablasDeInfraestructura: { type: integer, minimum: 0 }
+        columnas: { type: integer, minimum: 0 }
+        columnasRevisadas: { type: integer, minimum: 0, description: 'Columnas con una revision guardada (CU-131)' }
+        relaciones: { type: integer, minimum: 0 }
+        conDatosPersonales: { type: integer, minimum: 0 }
+        conDatosFinancieros: { type: integer, minimum: 0 }
+        criticasParaAuditoria: { type: integer, minimum: 0 }
+        sinResponsable: { type: integer, minimum: 0 }
+        porEstado: { $ref: '#/components/schemas/ConteoPorEstadoDeTabla' }
+        porRevision: { $ref: '#/components/schemas/ConteoPorEstadoDeRevision' }
+        esquemas: { type: array, items: { $ref: '#/components/schemas/EsquemaDelCatalogo' } }
+        modulos: { type: array, items: { $ref: '#/components/schemas/ModuloDelCatalogo' } }
+        politicasDeRetencion: { type: array, items: { $ref: '#/components/schemas/OpcionDeRetencion' } }
+    FilaDelCatalogo:
+      type: object
+      additionalProperties: false
+      description: Una tabla en la lista, sin columnas ni narrativa larga
+      required: [tabla, esquema, tipo, modulo, nombreModulo, appendOnly, columnas, columnasRevisadas,
+                 relacionesSalientes, relacionesEntrantes, clasificacion, gobierno]
+      properties:
+        tabla: { type: string }
+        esquema: { type: string }
+        tipo: { $ref: '#/components/schemas/TipoDeTabla' }
+        modulo: { type: string }
+        nombreModulo: { type: string }
+        servicio: { type: string }
+        queEs: { type: string }
+        appendOnly: { type: boolean }
+        columnas: { type: integer, minimum: 0 }
+        columnasRevisadas: { type: integer, minimum: 0 }
+        relacionesSalientes: { type: integer, minimum: 0 }
+        relacionesEntrantes: { type: integer, minimum: 0 }
+        clasificacion: { $ref: '#/components/schemas/ClasificacionDeTabla' }
+        gobierno: { $ref: '#/components/schemas/FichaDeGobierno' }
+    PaginaDeTablasDelCatalogo:
+      type: object
+      additionalProperties: false
+      required: [items, pagina, limite, total, totalPaginas]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/FilaDelCatalogo' } }
+        pagina: { type: integer, minimum: 1 }
+        limite: { type: integer, minimum: 1 }
+        total: { type: integer, minimum: 0 }
+        totalPaginas: { type: integer, minimum: 0 }
+    SalidaEndpointsDelDia:
+      type: object
+      additionalProperties: false
+      required: [desde, hasta, fuenteDisponible, endpoints]
+      properties:
+        desde: { type: string, format: date-time }
+        hasta: { type: string, format: date-time }
+        fuenteDisponible: { type: boolean }
+        endpoints:
+          type: array
+          maxItems: 100
+          items: { $ref: '#/components/schemas/EndpointDelDia' }
+    SalidaOutboxPorServicio:
+      type: object
+      additionalProperties: false
+      required: [consultadoEn, fuenteDisponible, servicios]
+      properties:
+        consultadoEn: { type: string, format: date-time }
+        fuenteDisponible: { type: boolean }
+        servicios: { type: array, maxItems: 40, items: { $ref: '#/components/schemas/OutboxDeServicio' } }
+    OutboxDeServicio:
+      type: object
+      additionalProperties: false
+      required: [servicio]
+      properties:
+        servicio: { type: string, maxLength: 60 }
+        pendientes: { type: integer, format: int64, minimum: 0, description: 'Ausente si el servicio no lo publico' }
+        fallidos: { type: integer, format: int64, minimum: 0 }
+        edadMasViejoSegundos: { type: integer, format: int64, minimum: 0 }
+        publicados24h: { type: integer, format: int64, minimum: 0 }
+        erroresDePublicacion24h: { type: integer, format: int64, minimum: 0 }
+    EstadoDeIncidenteOperativo:
+      type: string
+      enum: [DETECTADO, MITIGADO, POST_MORTEM, RESUELTO]
+    SeveridadDeIncidenteOperativo:
+      type: string
+      enum: [SEV1, SEV2, SEV3]
+    IncidenteOperativo:
+      type: object
+      additionalProperties: false
+      required: [id, codigo, titulo, severidad, sistemaAfectado, estado, detectadoEn, impactoUsuarios]
+      properties:
+        id: { type: string, format: uuid }
+        codigo: { type: string, maxLength: 20 }
+        titulo: { type: string, maxLength: 160 }
+        severidad: { $ref: '#/components/schemas/SeveridadDeIncidenteOperativo' }
+        sistemaAfectado: { type: string, maxLength: 60 }
+        estado: { $ref: '#/components/schemas/EstadoDeIncidenteOperativo' }
+        detectadoEn: { type: string, format: date-time }
+        resueltoEn: { type: string, format: date-time, description: 'Ausente mientras no se resolvio' }
+        impactoUsuarios: { type: integer, minimum: 0 }
+    PaginaDeIncidentesOperativos:
+      type: object
+      additionalProperties: false
+      required: [items, pagina, limite, total, totalPaginas]
+      properties:
+        items: { type: array, maxItems: 100, items: { $ref: '#/components/schemas/IncidenteOperativo' } }
+        pagina: { type: integer, minimum: 1 }
+        limite: { type: integer, minimum: 1 }
+        total: { type: integer, minimum: 0 }
+        totalPaginas: { type: integer, minimum: 0 }
+    SalidaSaludDeServicios:
+      type: object
+      additionalProperties: false
+      required: [consultadoEn, servicios]
+      properties:
+        consultadoEn: { type: string, format: date-time }
+        servicios:
+          type: array
+          maxItems: 40
+          items: { $ref: '#/components/schemas/SaludDeServicio' }
+        objetivoSlo:
+          type: string
+          description: 'El SLO de disponibilidad en porcentaje, cadena decimal (por ejemplo 99.5); el mismo para todos'
+    SaludDeServicio:
+      type: object
+      additionalProperties: false
+      required: [servicio, estado]
+      properties:
+        servicio: { type: string, maxLength: 60 }
+        estado: { type: string, enum: [ARRIBA, DEGRADADO, CAIDO] }
+        latenciaMs: { type: integer, format: int64, description: 'Cuanto tardo en contestar; ausente si no contesto' }
+        disponibilidad30d:
+          type: string
+          description: >-
+            Porcentaje de minutos que contesto 200 sobre los minutos medidos en los ultimos 30 dias UTC, cadena
+            decimal truncada a dos decimales. Ausente si todavia no hay nada medido.
+        presupuestoErrorRestante:
+          type: string
+          description: >-
+            Cuanto queda del presupuesto de error contra objetivoSlo, en porcentaje con un decimal: 100 sin caidas,
+            0 agotado, negativo si el SLO ya no se cumple. Ausente si todavia no hay nada medido.
+        minutosMedidos30d:
+          type: integer
+          format: int64
+          description: 'Minutos medidos en la ventana; los minutos sin medicion no cuentan ni a favor ni en contra'
+        ultimaInterrupcion:
+          type: string
+          format: date-time
+          description: 'El ultimo minuto medido en que no contesto 200 (DEGRADADO o CAIDO); ausente si nunca'
+    ContratoDeServicio:
+      type: object
+      additionalProperties: false
+      required: [ruta, rutas]
+      properties:
+        ruta: { type: string, maxLength: 200, description: 'Ruta del OpenAPI en el repositorio' }
+        titulo: { type: string, maxLength: 100 }
+        version: { type: string, maxLength: 40 }
+        descripcion: { type: string, maxLength: 2000 }
+        rutas: { type: integer, minimum: 0, description: 'Cuantas rutas declara el contrato' }
+    FichaDeServicio:
+      type: object
+      additionalProperties: false
+      required: [id, lenguaje, stack, prefijos, incidentes]
+      properties:
+        id: { type: string, maxLength: 40 }
+        nombre: { type: string, maxLength: 120 }
+        proposito: { type: string, maxLength: 2000, description: 'Para que sirve: el primer parrafo de su README' }
+        modulo: { type: string, maxLength: 120, description: 'Modulo de la boveda (ADR-014); ausente si ninguna fuente lo dice' }
+        lenguaje: { type: string, maxLength: 40 }
+        stack: { type: array, maxItems: 10, items: { type: string, maxLength: 60 } }
+        esquema: { type: string, maxLength: 63 }
+        rolDeBase: { type: string, maxLength: 63 }
+        prefijos: { type: array, maxItems: 20, items: { type: string, maxLength: 120 } }
+        contrato: { $ref: '#/components/schemas/ContratoDeServicio' }
+        salud: { $ref: '#/components/schemas/SaludDeServicio' }
+        objetivoSlo: { type: string, description: 'El SLO de disponibilidad en porcentaje, cadena decimal' }
+        sloIncumplido:
+          type: boolean
+          description: 'true si el presupuesto de error restante es negativo; ausente si no hay nada medido'
+        incidentes: { type: array, maxItems: 5, items: { $ref: '#/components/schemas/IncidenteOperativo' } }
+        fuentes:
+          type: object
+          description: 'De donde salio cada campo del catalogo (regla 97.4.2): campo -> fuente'
+          additionalProperties: { type: string, maxLength: 80 }
+    EndpointDelDia:
+      type: object
+      additionalProperties: false
+      required: [servicio, metodo, ruta, solicitudes, errores4xx, errores5xx]
+      properties:
+        servicio: { type: string, maxLength: 60 }
+        metodo: { type: string, maxLength: 10 }
+        ruta: { type: string, maxLength: 200, description: 'Plantilla de la ruta, sin identificadores' }
+        solicitudes: { type: integer, format: int64 }
+        errores4xx: { type: integer, format: int64 }
+        errores5xx: { type: integer, format: int64 }
+        p95Ms: { type: string, description: 'Percentil 95 en milisegundos, cadena decimal; ausente si no hay histograma' }
+    PaginaDeDefinicionesDeReporte:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/DefinicionDeReporteEnLista' }
+        proximoDespuesDe: { type: string }
+        proximoDespuesDeId: { type: string, format: uuid }
+    DefinicionDeReporteEnLista:
+      type: object
+      additionalProperties: false
+      required: [definicionId, tipo, nombre, descripcion, permisoRequerido, contieneDatosSensibles]
+      properties:
+        definicionId: { type: string, format: uuid }
+        tipo: { type: string }
+        nombre: { type: string }
+        descripcion: { type: string }
+        permisoRequerido: { type: string }
+        contieneDatosSensibles: { type: boolean }
+        parametrosEsperados:
+          type: array
+          description: >-
+            Los parametros que `ejecutarReporte` acepta para esta definicion (su lista blanca), para que quien lo
+            ejecuta sepa que pedir. `tipo` usa el vocabulario del validador (UUID, FECHA, ENTERO, DECIMAL, BOOLEANO,
+            TEXTO). Opcional: una definicion sin parametros lo trae vacio.
+          items:
+            type: object
+            additionalProperties: false
+            required: [nombre, tipo, obligatorio]
+            properties:
+              nombre: { type: string }
+              tipo: { type: string }
+              obligatorio: { type: boolean }
+    PaginaDeEjecucionesDeReporte:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/EjecucionDeReporteEnLista' }
+        proximoAntesDe: { type: string, format: date-time }
+        proximoAntesDeId: { type: string, format: uuid }
+    EjecucionDeReporteEnLista:
+      type: object
+      additionalProperties: false
+      required: [ejecucionId, definicionId, solicitadoPor, estado, filasGeneradas, duracionMs, iniciadaEn]
+      properties:
+        ejecucionId: { type: string, format: uuid }
+        definicionId: { type: string, format: uuid }
+        solicitadoPor: { type: string, format: uuid }
+        estado: { type: string, enum: [EN_COLA, EJECUTANDO, COMPLETADA, FALLIDA, EXPIRADA] }
+        filasGeneradas: { type: integer }
+        duracionMs: { type: integer }
+        hashResultado: { type: string }
+        iniciadaEn: { type: string, format: date-time }
+        finalizadaEn: { type: string, format: date-time }
     EntradaDerechos:
       type: object
       additionalProperties: false
@@ -400,6 +1744,218 @@ components:
           type: integer
           description: El piso que fija la definicion del indicador.
         calculadoEn: { type: string, format: date-time }
+
+    PaginaDeBitacora:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/EventoBitacora' }
+        proximoAntesDe: { type: string, format: date-time }
+        proximoAntesDeId: { type: string, format: uuid }
+        totalAproximado: { type: integer }
+
+    EventoBitacora:
+      type: object
+      additionalProperties: false
+      required: [id, secuencia, entidad, entidadId, accion, origen, correlationId, hashRegistro, fechaHora]
+      properties:
+        id: { type: string, format: uuid }
+        secuencia: { type: integer, format: int64 }
+        entidad: { type: string }
+        entidadId: { type: string, format: uuid }
+        accion: { type: string }
+        actorUsuarioId: { type: string, format: uuid }
+        actorRol: { type: string }
+        origen: { type: string }
+        ipOrigen: { type: string }
+        agenteUsuario: { type: string }
+        correlationId: { type: string, format: uuid }
+        valorAnterior: { type: object }
+        valorNuevo: { type: object }
+        camposModificados: { type: string }
+        motivo: { type: string }
+        hashRegistro: { type: string }
+        hashAnterior: { type: string }
+        fechaHora: { type: string, format: date-time }
+
+    CatalogoOperativoResumen:
+      type: object
+      additionalProperties: false
+      required: [codigo, nombre, dueno, version, totalElementos, elementosActivos, vigenteDesde, estado, descripcion]
+      properties:
+        codigo: { type: string }
+        nombre: { type: string }
+        dueno: { type: string }
+        version: { type: string }
+        totalElementos: { type: integer }
+        elementosActivos: { type: integer }
+        vigenteDesde: { type: string, format: date-time }
+        estado:
+          type: string
+          enum: [VIGENTE, EN_REVISION, OBSOLETO]
+        descripcion: { type: string }
+
+    CatalogoOperativoDetalle:
+      type: object
+      additionalProperties: false
+      required: [codigo, nombre, dueno, version, totalElementos, elementosActivos, vigenteDesde, estado, descripcion, tablaFisica, baseNormativa]
+      properties:
+        codigo: { type: string }
+        nombre: { type: string }
+        dueno: { type: string }
+        version: { type: string }
+        totalElementos: { type: integer }
+        elementosActivos: { type: integer }
+        vigenteDesde: { type: string, format: date-time }
+        estado:
+          type: string
+          enum: [VIGENTE, EN_REVISION, OBSOLETO]
+        descripcion: { type: string }
+        tablaFisica: { type: string }
+        baseNormativa: { type: string }
+
+    ElementoCatalogoOperativo:
+      type: object
+      additionalProperties: false
+      required: [id, catalogoCodigo, codigo, nombre, descripcion, activo, orden, actualizadoEn]
+      properties:
+        id: { type: string }
+        catalogoCodigo: { type: string }
+        codigo: { type: string }
+        nombre: { type: string }
+        descripcion: { type: string }
+        activo: { type: boolean }
+        atributos:
+          type: object
+          additionalProperties: true
+        orden: { type: integer }
+        vigenteDesde: { type: string, format: date-time }
+        actualizadoEn: { type: string, format: date-time }
+        actualizadoPor: { type: string }
+        version:
+          type: integer
+          description: Versión para control optimista; se envía al editar.
+
+    EntradaActualizarElementoCatalogo:
+      type: object
+      additionalProperties: false
+      required: [activo, motivo]
+      properties:
+        activo: { type: boolean }
+        motivo: { type: string, minLength: 5, maxLength: 500 }
+
+    EntradaRegistroFirmado:
+      type: object
+      additionalProperties: false
+      required: [cargaUtil, firma]
+      properties:
+        cargaUtil: { type: string, minLength: 2, maxLength: 4000, description: 'JSON firmado, tal cual se firmo' }
+        firma: { type: string, pattern: '^[0-9a-f]{64}$', description: 'HMAC-SHA256 en hexadecimal de cargaUtil' }
+    SalidaRegistroDeOperacion:
+      type: object
+      additionalProperties: false
+      required: [id, duplicado]
+      properties:
+        id: { type: string, format: uuid }
+        duplicado: { type: boolean }
+    ResultadoDeDespliegue:
+      type: string
+      enum: [EXITOSO, FALLIDO, CANCELADO]
+    DespliegueRegistrado:
+      type: object
+      additionalProperties: false
+      required: [id, servicio, entorno, terminadoEn, resultado, desplegadoPor, origen]
+      properties:
+        id: { type: string, format: uuid }
+        servicio: { type: string, maxLength: 60 }
+        sha: { type: string, maxLength: 40, description: 'Ausente si quien registro no lo conocia' }
+        entorno: { type: string, maxLength: 20 }
+        iniciadoEn: { type: string, format: date-time, description: 'Ausente si no se informo el inicio' }
+        terminadoEn: { type: string, format: date-time }
+        resultado: { $ref: '#/components/schemas/ResultadoDeDespliegue' }
+        desplegadoPor: { type: string, maxLength: 120 }
+        origen: { type: string, enum: [AUTODESPLIEGUE, COOLIFY, MANUAL] }
+    HistorialDeDespliegues:
+      type: object
+      additionalProperties: false
+      required: [desde, hasta, items]
+      properties:
+        desde: { type: string, format: date-time }
+        hasta: { type: string, format: date-time }
+        items: { type: array, maxItems: 2000, items: { $ref: '#/components/schemas/DespliegueRegistrado' } }
+    RespaldoRegistrado:
+      type: object
+      additionalProperties: false
+      required: [id, origen, archivo, tamanoBytes, sha256, resultado, tomadoEn]
+      properties:
+        id: { type: string, format: uuid }
+        origen: { type: string, maxLength: 60 }
+        archivo: { type: string, maxLength: 200 }
+        tamanoBytes: { type: integer, format: int64, minimum: 0 }
+        sha256: { type: string, pattern: '^[0-9a-f]{64}$' }
+        resultado: { type: string, enum: [EXITOSO, FALLIDO] }
+        tomadoEn: { type: string, format: date-time }
+        ultimaRestauracionProbadaEn: { type: string, format: date-time, description: 'Ausente si nunca se probo' }
+    ListaDeRespaldos:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items: { type: array, maxItems: 200, items: { $ref: '#/components/schemas/RespaldoRegistrado' } }
+    EntradaDeclararIncidente:
+      type: object
+      additionalProperties: false
+      required: [titulo, severidad, sistemaAfectado, descripcion, impactoUsuarios]
+      properties:
+        titulo: { type: string, minLength: 5, maxLength: 160 }
+        severidad: { $ref: '#/components/schemas/SeveridadDeIncidenteOperativo' }
+        sistemaAfectado: { type: string, minLength: 2, maxLength: 60 }
+        descripcion: { type: string, minLength: 10, maxLength: 4000 }
+        impactoUsuarios: { type: integer, minimum: 0, maximum: 10000000 }
+    EntradaAvanzarEtapaDeIncidente:
+      type: object
+      additionalProperties: false
+      required: [desde, hacia, nota]
+      properties:
+        desde: { $ref: '#/components/schemas/EstadoDeIncidenteOperativo' }
+        hacia: { $ref: '#/components/schemas/EstadoDeIncidenteOperativo' }
+        nota: { type: string, minLength: 5, maxLength: 1000 }
+        causaRaiz: { type: string, minLength: 10, maxLength: 4000 }
+        accionesCorrectivas: { type: string, maxLength: 4000 }
+
+    EntradaCrearElementoCatalogo:
+      type: object
+      additionalProperties: false
+      required: [codigo, nombre, descripcion, orden, motivo]
+      properties:
+        codigo: { type: string, minLength: 2, maxLength: 60, pattern: '^[A-Z0-9][A-Z0-9_-]*$' }
+        nombre: { type: string, minLength: 2, maxLength: 120 }
+        descripcion: { type: string, minLength: 1, maxLength: 400 }
+        orden: { type: integer, minimum: 0, maximum: 9999 }
+        activo: { type: boolean, default: true }
+        motivo: { type: string, minLength: 5, maxLength: 500 }
+
+    EntradaEditarElementoCatalogo:
+      type: object
+      additionalProperties: false
+      required: [nombre, descripcion, orden, version, motivo]
+      properties:
+        nombre: { type: string, minLength: 2, maxLength: 120 }
+        descripcion: { type: string, minLength: 1, maxLength: 400 }
+        orden: { type: integer, minimum: 0, maximum: 9999 }
+        version: { type: integer, minimum: 0 }
+        motivo: { type: string, minLength: 5, maxLength: 500 }
+
+    EntradaBajaElementoCatalogo:
+      type: object
+      additionalProperties: false
+      required: [motivo]
+      properties:
+        motivo: { type: string, minLength: 5, maxLength: 500 }
+
   responses:
     ReglaDeNegocio:
       description: Regla de negocio de la aplicacion (422, no 400)

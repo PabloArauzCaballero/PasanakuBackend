@@ -1,0 +1,1 @@
+git diff --stat pubspec.lock tras flutter pub get (vacío = sin cambios), flutter Flutter 3.44.8 • channel [user-branch] • unknown source

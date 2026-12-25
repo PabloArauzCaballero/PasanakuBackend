@@ -1,0 +1,4 @@
+MissingPluginException(No implementation found for method stop on channel dev.steenbakker.mobile_scanner/scanner/method)
+00:10 +63: /home/user/PasanakuBackend/apps/movil/test/widget/escritorio_resto_test.dart: a11y /identidad/verificar a 1280 en dark: contraste AA con el menú
+00:10 +64: All tests passed!
+Goldens regenerados y mirados: docs/trabajo/2026-10-11-alta-atlas-sesion-premium/evidencia/h10-visual/h10-bienvenida-principal-*-{360,412,600}-130.png (claro/oscuro). Verificado en Linux, datos sintéticos.

@@ -162,6 +162,11 @@ public class ReputacionRepositorio {
                         .and(DSL.field("tipo", String.class).eq(tipo)));
     }
 
+    /**
+     * El puntaje VIGENTE del usuario: el de {@code vigente_hasta IS NULL}, que es uno solo
+     * ({@code uq_puntaje_reputacion_vigente}, R-REP-02). Los anteriores siguen en la tabla con su vigencia cerrada:
+     * son la historia del puntaje y no se leen aca. Quien lea «el vigente» desde otra consulta usa el mismo filtro.
+     */
     public Optional<Puntaje> puntajeDe(DSLContext dsl, UUID usuarioId) {
         return dsl.select(
                         DSL.field("id", UUID.class),
@@ -172,6 +177,7 @@ public class ReputacionRepositorio {
                         DSL.field("calculado_en", OffsetDateTime.class))
                 .from(DSL.table(DSL.name("transparencia", "puntaje_reputacion")))
                 .where(DSL.field("usuario_id", UUID.class).eq(usuarioId))
+                .and(DSL.field("vigente_hasta").isNull())
                 .fetchOptional(f -> new Puntaje(
                         f.get("id", UUID.class),
                         f.get("puntaje", BigDecimal.class),
@@ -182,22 +188,36 @@ public class ReputacionRepositorio {
     }
 
     /**
-     * Borra el puntaje vigente y sus componentes. Un solo puntaje por usuario
-     * (R-REP-02, y {@code uq_puntaje_reputacion_usuario_id} no admite ni un historico).
+     * Cierra la vigencia del puntaje vigente (R-REP-02, CU-71), como {@link #cerrarVigenciaParaRecalcular}. No se
+     * borra nada: el anterior y sus componentes quedan como historia, con su {@code modelo_id}, para explicar el orden
+     * de cobro y responder un reclamo; los rangos {@code [desde, hasta)} no se pisan ({@code ex_puntaje_vigente}).
      *
-     * <p>Los componentes van **primero**: {@code fk_componente_score_puntaje_id} es
-     * {@code ON DELETE RESTRICT} y el puntaje no se puede borrar mientras existan.
+     * <p>La condicion {@code vigente_hasta IS NULL} va en la escritura (regla 96.3.2): si otro recalculo ya la cerro,
+     * esta no toca nada y el INSERT siguiente choca con {@code uq_puntaje_reputacion_vigente} en vez de dejar dos
+     * vigentes.
+     *
+     * @return cuantos puntajes cerro (0 la primera vez, 1 despues)
      */
-    public void borrarPuntaje(DSLContext dsl, UUID usuarioId) {
-        dsl.deleteFrom(DSL.table(DSL.name("transparencia", "componente_score")))
-                .where(DSL.field("puntaje_id", UUID.class)
-                        .in(dsl.select(DSL.field("id", UUID.class))
-                                .from(DSL.table(DSL.name("transparencia", "puntaje_reputacion")))
-                                .where(DSL.field("usuario_id", UUID.class).eq(usuarioId))))
-                .execute();
-        dsl.deleteFrom(DSL.table(DSL.name("transparencia", "puntaje_reputacion")))
+    public int cerrarVigencia(DSLContext dsl, UUID usuarioId, OffsetDateTime ahora) {
+        return cerrarVigenciaParaRecalcular(dsl, usuarioId, ahora).isPresent() ? 1 : 0;
+    }
+
+    /**
+     * Cierra el vigente en {@code max(reloj, vigente_desde)} y devuelve ese instante, donde arranca el nuevo (H6.S1.M8,
+     * criterio de R6-12 en cumplimiento). Si otra replica con el reloj adelantado lo escribio, cerrarlo con este reloj
+     * invertia el rango de {@code ex_puntaje_vigente} y el recalculo se perdia. El maximo va en la escritura (96.3.2).
+     *
+     * @return el {@code vigente_hasta} escrito, o vacio si no habia vigente (primera vez, u otro recalculo ya lo cerro)
+     */
+    public Optional<OffsetDateTime> cerrarVigenciaParaRecalcular(DSLContext dsl, UUID usuarioId, OffsetDateTime reloj) {
+        var vigenteDesde = DSL.field("vigente_desde", OffsetDateTime.class);
+        var vigenteHasta = DSL.field("vigente_hasta", OffsetDateTime.class);
+        return dsl.update(DSL.table(DSL.name("transparencia", "puntaje_reputacion")))
+                .set(vigenteHasta, DSL.greatest(DSL.val(reloj, OffsetDateTime.class), vigenteDesde))
                 .where(DSL.field("usuario_id", UUID.class).eq(usuarioId))
-                .execute();
+                .and(vigenteHasta.isNull())
+                .returningResult(vigenteHasta)
+                .fetchOptional(r -> r.get(vigenteHasta));
     }
 
     /**

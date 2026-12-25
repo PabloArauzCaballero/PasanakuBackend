@@ -1,0 +1,17 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "publicidad.clic_registrado",
+  "description": "Carga de aportaya.publicidad.clic_registrado. Extraido de: servicios/publicidad/src/main/java/bo/aportaya/publicidad/aplicacion/CU113EntregarAnuncio.java",
+  "type": "object",
+  "properties": {
+    "costo": {},
+    "impresionId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "costo",
+    "impresionId"
+  ],
+  "additionalProperties": false
+}

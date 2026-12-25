@@ -8,11 +8,38 @@ import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
 import org.jooq.impl.DSL;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
 /** {@code proveedor_mensajeria}: quienes pueden llevar el mensaje, y en que estado estan. */
 @Component
 public class ProveedorRepositorio {
+
+    /**
+     * L4 (2026-12-12): the {@code CORREO_GMAIL_API} row is enabled ONLY by the environment
+     * ({@code NOTIFICACIONES_CORREO_PROVEEDOR=gmail_api}), never by its {@code activo} column. The catalog seeds it
+     * inactive and with {@code ON CONFLICT DO NOTHING}, so a seeded database could not be switched on from the seed;
+     * and routing to it without the adapter connected would leave every e-mail in the dead-letter queue.
+     */
+    static final String CORREO_POR_ENTORNO = "CORREO_GMAIL_API";
+
+    private final boolean correoHabilitado;
+
+    /** Without the environment (tests that build it by hand): the e-mail row stays out of routing. */
+    public ProveedorRepositorio() {
+        this(false);
+    }
+
+    public ProveedorRepositorio(boolean correoHabilitado) {
+        this.correoHabilitado = correoHabilitado;
+    }
+
+    @Autowired
+    public ProveedorRepositorio(
+            @Value("${aportaya.notificaciones.correo.proveedor:simulado}") String proveedorDeCorreo) {
+        this("gmail_api".equals(proveedorDeCorreo == null ? "" : proveedorDeCorreo.trim()));
+    }
 
     public List<Candidato> activos(DSLContext dsl) {
         return dsl.select(
@@ -35,7 +62,9 @@ public class ProveedorRepositorio {
                         fila.get("prioridad", Short.class),
                         fila.get("costo_por_mensaje", BigDecimal.class),
                         fila.get("salud_porcentaje", BigDecimal.class).intValue(),
-                        fila.get("activo", Boolean.class)));
+                        CORREO_POR_ENTORNO.equals(fila.get("codigo", String.class))
+                                ? correoHabilitado
+                                : fila.get("activo", Boolean.class)));
     }
 
     public Optional<UUID> idDe(DSLContext dsl, String codigo) {

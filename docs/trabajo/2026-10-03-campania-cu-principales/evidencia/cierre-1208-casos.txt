@@ -1,0 +1,55 @@
+# Casos ejecutados hoy (2026-12-08) en HEAD de origin/dev — gradle test/webTest, sin Docker
+
+## TEST-bo.aportaya.aportes.infraestructura.clientes.HechosDeGruposPorHttpTest.xml
+tests="11" skipped="0" failures="0" errors="0"
+"LIMITE · B-58: un rotulo a medias (sin numero, numero 0 o nombre vacio) no se completa: sin rotulo"
+"rechaza un cuerpo roto, vacio o incompleto como vacio: no sale como 500 ni se completa con false (REV1-R3-05)"
+"CORRECTO · un 200 del contrato se lee tal cual: es del usuario y el periodo esta abierto"
+"rechaza con grupos apagado: nadie escucha y el resultado es vacio"
+"LIMITE · un 200 que dice que NO es del usuario es una respuesta (404 aguas arriba), no una falla"
+"rechaza un 4xx de grupos como vacio y sin abrir el circuito (es una respuesta del negocio)"
+"rechaza un 5xx de grupos como vacio (→ AP-CU21-07), no como AP-DOM-01: no lanza ErrorDeDominio (REV1-R3-05)"
+"CORRECTO · B-58: con grupos 1.1.0 el 200 trae el rotulo del periodo y se lee tal cual"
+"rechaza seguir llamando tras una ventana de 5xx: el circuito se abre y responde vacio sin llamar"
+"LIMITE · campos que el contrato agregue despues no rompen al consumidor"
+"rechaza esperar a un grupos lento: el tiempo maximo corta y el resultado es vacio"
+
+## TEST-bo.aportaya.aportes.web.AportesControllerWebTest$Cobrar.xml
+tests="12" skipped="0" failures="0" errors="0"
+"422: una obligacion que no existe (o que no es visible para quien paga)"
+"400: falta la referencia del proveedor, que el contrato exige"
+"B5 · el periodo cerrado llega al caso de uso como periodoAbierto=false (ya no es un true fijo)"
+"201 cuando el cobro se acredita ahora"
+"400: un canal de cobro que el contrato no enumera"
+"la clave de idempotencia de la CABECERA es la que llega al caso de uso"
+"F1.L1.M01 · un cobro con monto negativo es 400 y no se acredita nada"
+"400: sin Idempotency-Key no se cobra — y el caso de uso ni se entera"
+"B15 · 422: si grupos no contesta no se asume que si, se rechaza (dinero)"
+"B15 · 422: nadie paga la obligacion de otro, y no se registra nada"
+"422: la regla del caso de uso sale con su codigo y sin filtrar nada"
+"200 cuando el reintento devuelve el pago que ya existia — no 201 ni 409"
+
+## TEST-bo.aportaya.nucleofinanciero.web.BilleteraControllerWebTest$SeparacionDePermisos.xml
+tests="5" skipped="0" failures="0" errors="0"
+"bloquear por autoridad exige BLOQUEO_AUTORIDAD_REGISTRAR, no operar ni reversar"
+"con el rol de tesoreria, acreditar pasa: confirma que la plata llego"
+"reversar exige REVERSO_AUTORIZAR: operar la billetera no alcanza"
+"con REVERSO_AUTORIZAR, solicitar el reverso pasa y responde 201 sin mover saldo"
+"acreditar una recarga NO lo hace quien la pide: el permiso de operar su billetera no alcanza"
+
+## TEST-bo.aportaya.grupos.TipoDeAcuerdoTest.xml
+tests="4" skipped="0" failures="0" errors="0"
+"Un valor que coincide con el modelo pasa tal cual"
+"R11H9-05 · la permuta de turnos se retiró del modelo único: ni el nombre del contrato ni el del modelo se traducen a un tipo"
+"REPETIR_SORTEO no existe en el modelo: no se inventa un tipo para aceptarlo"
+"Los valores del contrato se traducen a los tipos del modelo, y el traspaso se vota como admision/reemplazo"
+
+## TEST-bo.aportaya.grupos.web.AcuerdoDeTraspasoWebTest.xml
+tests="5" skipped="0" failures="0" errors="0"
+"quien no participa del grupo no averigua quien es del grupo (AP-CU63-01, sin mirar al entrante)"
+"quien entra tiene que participar del grupo (AP-CU63-06)"
+"sin quien entra no se abre la votacion del traspaso (AP-CU63-06)"
+"el traspaso se vota sobre el cupo y la persona que entra, que queda en el acuerdo"
+"sin el cupo no se abre la votacion del traspaso (AP-CU63-06)"
+
+## CotizadorPorHttp / ORDEN_RETIRO

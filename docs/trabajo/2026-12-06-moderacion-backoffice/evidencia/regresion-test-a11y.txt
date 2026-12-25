@@ -1,0 +1,15 @@
+$ yarn test:a11y
+Automatically searching for and using Vitest configuration file.
+❯ Building...
+✔ Building...
+Application bundle generation complete. [9.634 seconds] - 2026-12-06T22:28:22.017Z
+▲ [WARNING] NG8113: Campo is not used within the template of AbrirCaso [plugin angular-compiler]
+    /home/user/wt-moderacion/apps/backoffice/src/app/rutas/cumplimiento/alertas/abrir-caso.ts:22:21:
+      22 │   imports: [Dialogo, Campo, AreaDeTexto, ErrorDeEnvio],
+         ╵                      ~~~~~
+ RUN  v4.1.11 /home/user/wt-moderacion/apps/backoffice
+ Test Files  50 passed (50)
+      Tests  109 passed (109)
+   Start at  22:28:22
+   Duration  34.82s (transform 2.45s, setup 324ms, import 3.03s, tests 30.93s, environment 338ms)
+exit=0

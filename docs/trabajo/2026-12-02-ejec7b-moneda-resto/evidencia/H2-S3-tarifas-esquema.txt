@@ -1,0 +1,70 @@
+# H2.S3 · tarifas · esquema: liquidacion_ingresos.moneda CHAR(3) NULL (2026-12-02)
+# Fuente: docs/entidades/11_tarifas_comisiones.puml + scripts/generar_ddl.py (COLUMNAS_AGREGADAS) + docs/Restricciones.md (R-BIL-29, ck_liquidacion_ingresos_moneda)
+
+$ python3 scripts/generar_ddl.py   # corrida 1
+sql/40_reglas/restricciones.sql: 20 bloques SQL, 202 restricciones · sql/50_verificacion/verificaciones.sql: 1 bloque(s) de control
+minimos  → sql/60_semillas: 25 archivos, 1123 filas
+dev      → sql/61_dev: 19 archivos, 635 filas
+volumen  → sql/62_volumen: 12 archivos, 5976 filas
+         → despliegue/ensayos/sembrar_test.sh: bloque SQL-GENERADO al dia (67 lineas)
+         → despliegue/ensayos/sandbox_licencia_test.sh: bloque SQL-GENERADO al dia (12 lineas)
+         → despliegue/ensayos/politica_invitacion_test.sh: bloque SQL-GENERADO al dia (46 lineas)
+         → despliegue/ensayos/proveedor_qr_test.sh: bloque SQL-GENERADO al dia (5 lineas)
+total: 7734 filas de semilla · validadas contra el modelo
+Generado: /home/user/PasanakuBackend/sql/60_semillas/24-metadata-comentarios.sql (4419 líneas, 363 tablas, 3967 columnas)
+Actualizado: sql/60_semillas/sembrar.sql con \ir 24-metadata-comentarios.sql
+Guardado mapa de esquemas: /home/user/PasanakuBackend/scripts/metadata_enriquecida.json
+sql/ generado: 363 tablas · 729 claves foráneas · 832 índices · 579 CHECK
+Sin pendientes a nivel de datos.
+exit=0
+
+ M scripts/generar_ddl.py
+ M scripts/metadata_enriquecida.json
+ M sql/10_tablas/11_tarifas_comisiones/liquidacion_ingresos.sql
+ M sql/15_infra/columnas_agregadas.sql
+ M sql/15_infra/nulabilidad.sql
+ M sql/40_reglas/restricciones.sql
+ M sql/60_semillas/24-metadata-comentarios.sql
+
+$ python3 scripts/generar_ddl.py   # corrida 2
+Actualizado: sql/60_semillas/sembrar.sql con \ir 24-metadata-comentarios.sql
+Guardado mapa de esquemas: /home/user/PasanakuBackend/scripts/metadata_enriquecida.json
+sql/ generado: 363 tablas · 729 claves foráneas · 832 índices · 579 CHECK
+Sin pendientes a nivel de datos.
+exit=0
+
+sha256(git diff sql scripts) tras corrida 1 = bbfe3e0df96492518358f496fe065d190e2bfd118767571485da2df464ee2b86
+sha256(git diff sql scripts) tras corrida 2 = bbfe3e0df96492518358f496fe065d190e2bfd118767571485da2df464ee2b86  -> la segunda corrida no cambio nada
+
+$ git diff --stat sql scripts
+ scripts/generar_ddl.py                                       | 4 ++++
+ scripts/metadata_enriquecida.json                            | 2 +-
+ sql/10_tablas/11_tarifas_comisiones/liquidacion_ingresos.sql | 1 +
+ sql/15_infra/columnas_agregadas.sql                          | 2 ++
+ sql/15_infra/nulabilidad.sql                                 | 1 +
+ sql/40_reglas/restricciones.sql                              | 5 +++++
+ sql/60_semillas/24-metadata-comentarios.sql                  | 1 +
+ 7 files changed, 15 insertions(+), 1 deletion(-)
+
+$ docker exec -w /repo/sql pg-ejec7 psql -U pasanaku -d pasanaku -v ON_ERROR_STOP=1 -q -f /repo/sql/aplicar.sql
+psql:/repo/sql/40_reglas/restricciones.sql:3307: NOTICE:  relation "uq_decision_habilitacion_resolucion" already exists, skipping
+psql:/repo/sql/40_reglas/restricciones.sql:3430: NOTICE:  relation "uq_regla_automatizacion_prioridad" already exists, skipping
+psql:/repo/sql/40_reglas/restricciones.sql:3435: NOTICE:  relation "uq_tarea_automatizada_clave" already exists, skipping
+psql:/repo/sql/40_reglas/restricciones.sql:3728: NOTICE:  relation "uq_pago_a_proveedor_clave" already exists, skipping
+psql:/repo/sql/40_reglas/restricciones.sql:3951: NOTICE:  relation "uq_rescate_inv_dpf_vigente" already exists, skipping
+psql:/repo/sql/40_reglas/restricciones.sql:4152: NOTICE:  relation "ix_reclamo_vencidos" already exists, skipping
+psql:/repo/sql/40_reglas/restricciones.sql:4154: NOTICE:  relation "ix_caso_vencidos" already exists, skipping
+psql:/repo/sql/40_reglas/restricciones.sql:4156: NOTICE:  relation "ix_requerimiento_vencidos" already exists, skipping
+psql:/repo/sql/40_reglas/restricciones.sql:4158: NOTICE:  relation "ix_reporte_vencidos" already exists, skipping
+psql:/repo/sql/40_reglas/restricciones.sql:4160: NOTICE:  relation "ix_revision_kyc_vencidas" already exists, skipping
+psql:/repo/sql/40_reglas/restricciones.sql:4162: NOTICE:  relation "ix_ddd_por_vencer" already exists, skipping
+psql:/repo/sql/40_reglas/restricciones.sql:4166: NOTICE:  relation "ix_movimiento_cuenta_fecha" already exists, skipping
+psql:/repo/sql/40_reglas/restricciones.sql:4167: NOTICE:  relation "ix_transaccion_ocurrida" already exists, skipping
+psql:/repo/sql/40_reglas/restricciones.sql:4171: NOTICE:  relation "ix_operelev_periodo" already exists, skipping
+psql:/repo/sql/40_reglas/restricciones.sql:4173: NOTICE:  relation "ix_operelev_usuario_fecha" already exists, skipping
+exit=0
+
+$ psql: columna y CHECK
+moneda|character|3|YES
+ck_liquidacion_ingresos_moneda|CHECK (((moneda IS NULL) OR (moneda = ANY (ARRAY['BOB'::bpchar, 'USD'::bpchar]))))
+(los NOTICE «already exists, skipping» son de indices preexistentes: aplicar.sql es idempotente sobre la base ya armada)

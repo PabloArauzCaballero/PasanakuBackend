@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../tokens/tokens.dart';
+import 'borde_con_halo.dart';
 
 /// Seis celdas para códigos de verificación y PIN (CU-01, CU-04). Se anuncia como un
 /// solo campo; el foco avanza solo y borrar retrocede.
@@ -9,17 +10,26 @@ class CampoOTP extends StatefulWidget {
   const CampoOTP({
     super.key,
     required this.onCompleto,
+    this.onCambio,
     this.largo = 6,
     this.oculto = false,
     this.error,
     this.etiqueta = 'Código de verificación',
+    this.ejemplo,
+    this.habilitado = true,
   });
 
   final ValueChanged<String> onCompleto;
+
+  /// Cada vez que cambia lo escrito, con lo que hay hasta ese momento (completo o no):
+  /// lo necesita quien muestra un botón «Confirmar» que solo se enciende con el código entero.
+  final ValueChanged<String>? onCambio;
   final int largo;
   final bool oculto;
   final String? error;
   final String etiqueta;
+  final String? ejemplo;
+  final bool habilitado;
 
   @override
   State<CampoOTP> createState() => _CampoOTPState();
@@ -59,6 +69,7 @@ class _CampoOTPState extends State<CampoOTP> {
       _f[i - 1].requestFocus();
     }
     final todo = _c.map((c) => c.text).join();
+    widget.onCambio?.call(todo);
     if (todo.length == widget.largo) {
       widget.onCompleto(todo);
     }
@@ -77,45 +88,68 @@ class _CampoOTPState extends State<CampoOTP> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: List.generate(widget.largo, (i) {
-              return SizedBox(
-                width: Tactil.minimo,
-                height: Tactil.minimo + Espacio.s2,
-                child: TextField(
-                  controller: _c[i],
-                  focusNode: _f[i],
-                  obscureText: widget.oculto,
-                  textAlign: TextAlign.center,
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  style: texto.headlineSmall?.copyWith(
-                    fontFamily: Fuente.display,
-                    color: t.text,
-                  ),
-                  decoration: InputDecoration(
-                    counterText: '',
-                    filled: true,
-                    fillColor: t.field,
-                    contentPadding: EdgeInsets.zero,
-                    enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(Radios.md),
-                      borderSide: BorderSide(
-                        color: widget.error != null ? t.err : t.fieldBorder,
-                        width: Borde.fino,
+              // La celda con dígito se ve distinta de la vacía (H6.S3.M3): fondo y borde de
+              // marca. El dígito es lo que informa; el color solo acompaña.
+              return ListenableBuilder(
+                listenable: _c[i],
+                builder: (context, _) {
+                  final lleno = _c[i].text.isNotEmpty && widget.error == null;
+                  return SizedBox(
+                    width: Tactil.minimo,
+                    height: Tactil.minimo + Espacio.s2,
+                    child: TextField(
+                      enabled: widget.habilitado,
+                      controller: _c[i],
+                      focusNode: _f[i],
+                      obscureText: widget.oculto,
+                      textAlign: TextAlign.center,
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                      style: texto.headlineSmall?.copyWith(
+                        fontFamily: Fuente.display,
+                        color: t.text,
                       ),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(Radios.md),
-                      borderSide: BorderSide(
-                        color: t.brand,
-                        width: Borde.foco - Borde.fino,
+                      decoration: InputDecoration(
+                        counterText: '',
+                        filled: true,
+                        fillColor: lleno ? t.brandBg : t.surface2,
+                        contentPadding: EdgeInsets.zero,
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(Radios.md),
+                          borderSide: BorderSide(
+                            color: widget.error != null
+                                ? t.err
+                                : lleno
+                                ? t.brand
+                                : t.fieldBorder,
+                            width: lleno ? Borde.fino * 2 : Borde.fino,
+                          ),
+                        ),
+                        // El mismo foco que `Campo`: línea de marca y anillo suave.
+                        focusedBorder: BordeConHalo(
+                          borderRadius: BorderRadius.circular(Radios.md),
+                          borderSide: BorderSide(
+                            color: widget.error != null ? t.err : t.brand,
+                            width: Borde.desfase,
+                          ),
+                          halo: widget.error != null ? t.errBg : t.halo,
+                          anchoDeHalo: Borde.foco,
+                        ),
                       ),
+                      onChanged: (v) => _cambio(i, v),
                     ),
-                  ),
-                  onChanged: (v) => _cambio(i, v),
-                ),
+                  );
+                },
               );
             }),
           ),
+          if (widget.ejemplo != null) ...[
+            const SizedBox(height: Espacio.s1),
+            Text(
+              widget.ejemplo!,
+              style: Tipo.cuerpo.copyWith(color: t.textoDeEjemplo),
+            ),
+          ],
           if (widget.error != null) ...[
             const SizedBox(height: Espacio.s2),
             Text(

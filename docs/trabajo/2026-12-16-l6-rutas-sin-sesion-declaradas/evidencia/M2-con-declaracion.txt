@@ -1,0 +1,6 @@
+$ ./gradlew -q :plataforma:comun-pruebas:contractTest --tests '*MatrizDeAutorizacionContratoTest'   (con las dos entradas)
+exit=1
+8 tests completed, 1 failed
+tests="8" skipped="0" failures="1" errors="0"
+FAIL unico: [entradas de PoliticaDeAcceso.AMBITO que ya no corresponden a ninguna operacion]  <- el mismo rojo que dev (job 150798748993), ajeno a L6
+Ningun fallo menciona auditoria.

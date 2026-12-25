@@ -1,0 +1,48 @@
+# H2.S5.M2 · regresion de los 5 servicios tocados, EN SERIE, un Gradle a la vez
+$ for s in aportes tarifas garantia nucleo-financiero entregas; do TESTCONTAINERS_RYUK_DISABLED=true ./gradlew :servicios:$s:test :servicios:$s:webTest :servicios:$s:integrationTest --continue; done
+=== aportes 23:42:17
+aportes exit=0 23:43:45
+=== tarifas 23:43:45
+tarifas exit=0 23:44:48
+=== garantia 23:44:48
+garantia exit=0 23:45:53
+=== nucleo-financiero 23:45:53
+nucleo-financiero exit=0 23:49:09
+=== entregas 23:49:09
+entregas exit=0 23:50:19
+FIN
+
+## aportes
+66:BUILD SUCCESSFUL in 1m 27s
+TOTAL: 363 · PASS 363 · FAIL 0 · SKIP 0
+
+## tarifas
+66:BUILD SUCCESSFUL in 1m 3s
+TOTAL: 196 · PASS 196 · FAIL 0 · SKIP 0
+
+## garantia
+66:BUILD SUCCESSFUL in 1m 4s
+TOTAL: 182 · PASS 182 · FAIL 0 · SKIP 0
+
+## nucleo-financiero
+131:BUILD SUCCESSFUL in 3m 15s
+TOTAL: 733 · PASS 733 · FAIL 0 · SKIP 0
+
+## entregas
+76:BUILD SUCCESSFUL in 1m 10s
+TOTAL: 191 · PASS 191 · FAIL 0 · SKIP 0
+
+## pruebas nuevas de rechazo (H2.S6.M2) y renombradas, dentro de la regresion
+PASS  CU19RechazosTest :: rechaza un reembolso de 0.00 con AP-CU19-02 antes de la base, sin escribir nada (B-01)  (0.214s)
+PASS  CU19RechazosTest :: Dado un pago acreditado de Bs 500 · Cuando se pide un reembolso de Bs 0.01 · Entonces queda SOLICITADO con Bs 499.99 disponibles para reembolsar  (0.215s)
+PASS  CU22PozoYMercadoRechazosTest :: rechaza por R-DES-07: una segunda deduccion con la misma clave sobre la misma entrega  (0.173s)
+PASS  CU29RechazosTest :: rechaza por R-GAR-14: un segundo movimiento del fondo con la misma clave de idempotencia  (0.18s)
+PASS  CU29RechazosTest :: rechaza por R-GAR-15: un segundo abono de recuperacion con la misma clave sobre la misma deuda  (0.08s)
+PASS  CUIngresoAlFondoTest :: B-02 · R-GAR-14 concurrencia: cuatro eventos distintos del mismo recargo a la vez suman UNA vez  (0.136s)
+PASS  CUIngresoAlFondoTest :: B-02 · R-GAR-14: el mismo recargo republicado con OTRO eventoId suma UNA vez y deja un solo movimiento, con la clave del hecho  (0.121s)
+PASS  CUIngresoAlFondoTest :: B-02 · R-GAR-14: el mismo reverso republicado con OTRO eventoId resta UNA vez  (0.119s)
+PASS  CU33IdempotenciaTest :: reintento: la misma clave sobre OTRO devengo no es un reintento, es otra devolucion (R-TAR-18)  (0.389s)
+PASS  CU33IdempotenciaTest :: rechaza la misma clave con otro monto o con otra persona (AP-CU33-01): no es un reintento y no crea nada  (0.275s)
+PASS  CU33IdempotenciaTest :: reintento: la devolucion TOTAL reintentada sigue siendo total y no choca con el tope de lo cobrado  (0.274s)
+PASS  CU33IdempotenciaTest :: concurrencia: ocho envios simultaneos con la misma clave dejan una sola devolucion y un solo id  (0.294s)
+PASS  CU33IdempotenciaTest :: reintento en serie: la misma clave dos veces devuelve el mismo devolucionId, una fila, una nota y un evento  (0.27s)

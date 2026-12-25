@@ -63,7 +63,11 @@ final class EnvelopeDeEvento {
         try {
             JsonNode nodo = JSON.readTree(metadatosJson).get("trace_id");
             if (nodo != null && !nodo.isNull()) {
-                return nodo.asText();
+                // R12-03: una fila vieja del outbox con una traza invalida no se reenvia aguas abajo.
+                var valida = bo.aportaya.plataforma.dominio.Traza.canonico(nodo.asText());
+                if (valida.isPresent()) {
+                    return valida.get();
+                }
             }
         } catch (Exception e) {
             BITACORA.debug("metadatos sin trace_id parseable, se usa correlation_id", e);

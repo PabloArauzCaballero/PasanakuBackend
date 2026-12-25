@@ -1,38 +1,42 @@
 package bo.aportaya.identidad.dominio;
 
-import java.util.Map;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
 /**
  * Nadie autoriza y ejecuta el mismo tipo de operacion ({@code R-SEG-04}).
  *
- * <p>Los pares van escritos y no deducidos de una convencion de nombres: una regla de
- * control interno que depende de como alguien bautizo un permiso se rompe el dia que
- * alguien lo bautiza distinto, y nadie se entera hasta la auditoria.
+ * <p>Los pares NO viven en el codigo (F1.L4.M11): son dato de catalogo, la tabla {@code par_incompatible}, con FK a
+ * {@code permiso}, de modo que un codigo inexistente no entra. Esta clase solo decide, con los pares que recibe; los lee
+ * {@code AccesosRepositorio.paresIncompatibles}. La lista sembrada es la cerrada de P-3 (decision de Pablo, 2026-11-24).
  */
 public final class SegregacionDeFunciones {
 
-    /** Quien AUTORIZA algo no puede EJECUTAR eso mismo. */
-    private static final Map<String, String> PARES_INCOMPATIBLES = Map.of(
-            "ENTREGAS_AUTORIZAR", "ENTREGAS_EJECUTAR",
-            "RETIROS_AUTORIZAR", "RETIROS_EJECUTAR",
-            "PAGOS_AUTORIZAR", "PAGOS_EJECUTAR",
-            "REVERSOS_AUTORIZAR", "REVERSOS_EJECUTAR");
+    /** Dos permisos que una misma persona no puede reunir. */
+    public record Par(String uno, String otro) {
+
+        boolean loReune(Set<String> permisos) {
+            return permisos.contains(uno) && permisos.contains(otro);
+        }
+
+        @Override
+        public String toString() {
+            return uno + " con " + otro;
+        }
+    }
 
     private SegregacionDeFunciones() {}
 
-    /** El par en conflicto, si la combinacion resultante rompe la segregacion. */
-    public static Optional<String> conflicto(Set<String> permisosResultantes) {
-        for (Map.Entry<String, String> par : PARES_INCOMPATIBLES.entrySet()) {
-            if (permisosResultantes.contains(par.getKey()) && permisosResultantes.contains(par.getValue())) {
-                return Optional.of(par.getKey() + " con " + par.getValue());
-            }
-        }
-        return Optional.empty();
+    /** El par en conflicto, si la combinacion resultante rompe la segregacion segun los pares del catalogo. */
+    public static Optional<String> conflicto(Set<String> permisosResultantes, List<Par> pares) {
+        return pares.stream()
+                .filter(par -> par.loReune(permisosResultantes))
+                .findFirst()
+                .map(Par::toString);
     }
 
-    public static boolean viola(Set<String> permisosResultantes) {
-        return conflicto(permisosResultantes).isPresent();
+    public static boolean viola(Set<String> permisosResultantes, List<Par> pares) {
+        return conflicto(permisosResultantes, pares).isPresent();
     }
 }

@@ -1,0 +1,19 @@
+# H4.S5.M1 — CI run 47050239278 paso 3: erp BarridoTest tamano-archivo (CU100AbrirCerrarPeriodo.java = 300 lineas)
+# Clase (regla 80.4): PRODUCT_BUG del lote I (el archivo crecio con I.M1.1). Fix aplicado en 44f1d755 (otra sesion, mismo arreglo:
+# TotalesDelLibro). Esta sesion escribio un fix equivalente y, al rebasear, se quedo con 44f1d755. Re-verificado sobre ese codigo:
+
+$ wc -l .../aplicacion/CU100AbrirCerrarPeriodo.java .../aplicacion/TotalesDelLibro.java
+  282 servicios/erp/src/main/java/bo/aportaya/erp/aplicacion/CU100AbrirCerrarPeriodo.java
+   40 servicios/erp/src/main/java/bo/aportaya/erp/aplicacion/TotalesDelLibro.java
+  322 total
+
+$ ./gradlew -q :servicios:erp:spotlessCheck :servicios:erp:compileJava :servicios:erp:testBarrido
+barrido exit=0
+
+$ ./gradlew :servicios:erp:integrationTest --tests "*CU100*"   (PostgreSQL real, Testcontainers)
+> Task :servicios:erp:integrationTest
+BUILD SUCCESSFUL in 20s
+<testsuite name="bo.aportaya.erp.CU100CaidaDelLibroTest" tests="2" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.erp.CU100PeriodosTest" tests="6" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.erp.CU100RechazosTest" tests="4" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.erp.CU100Test" tests="8" skipped="0" failures="0" errors="0"

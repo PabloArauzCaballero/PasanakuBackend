@@ -1,0 +1,13 @@
+Postgres 16.15 local. Integración 0010d8aa9 (EJEC-1,2,4,5,6,7,9)
+$ psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql   (1.ª)
+ 
+(1 row)
+
+exit=0
+$ psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql   (2.ª)
+ 
+(1 row)
+
+exit=0
+$ tablas
+463

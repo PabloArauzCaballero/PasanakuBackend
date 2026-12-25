@@ -1,0 +1,30 @@
+### yarn lint
+@aportaya/ui:lint: cache miss, executing 76460bc7debffd2f
+@aportaya/diseno-flutter:lint: command not found: dart
+@aportaya/simulado:lint: cache miss, executing cfa8a88db999a340
+@aportaya/movil:lint: command not found: dart
+@aportaya/diseno-flutter#lint:  ERROR  command (/home/user/PasanakuBackend/packages/diseno_flutter) /tmp/xfs-b253d1c1/yarn run lint exited (127)
+
+ Tasks:    0 successful, 11 total
+Cached:    0 cached, 11 total
+  Time:    1.638s 
+Failed:    @aportaya/diseno-flutter#lint
+
+ ERROR  run failed: command  exited (127)
+exit=127
+### yarn lint (sin workspaces Dart: dart no instalado)
+@aportaya/backoffice:lint:   OK    · ningún archivo de más de 200 líneas 
+@aportaya/backoffice:lint: === packages/tutoriales (Angular) ===
+@aportaya/backoffice:lint:   OK    · sin red fuera del puerto 
+@aportaya/backoffice:lint:   OK    · sin literal de diseño 
+@aportaya/backoffice:lint:   OK    · sin console 
+@aportaya/backoffice:lint:   OK    · ningún archivo de más de 200 líneas 
+@aportaya/backoffice:lint:   OK    · sin literal de diseño en @aportaya/ui 
+@aportaya/backoffice:lint: 
+@aportaya/backoffice:lint: TODO OK
+
+ Tasks:    10 successful, 10 total
+Cached:    0 cached, 10 total
+  Time:    14.707s 
+
+exit=0

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.transparencia.dominio.PuntajeDeReputacionDeterminismoTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-10T00:21:26.165Z" hostname="vm" time="0.155">
+  <properties/>
+  <testcase name="correcto: dos personas con los mismos hechos reciben el mismo puntaje, componentes y nivel" classname="bo.aportaya.transparencia.dominio.PuntajeDeReputacionDeterminismoTest" time="0.115"/>
+  <testcase name="limite: el orden de las mediciones no cambia el total; con exactamente el minimo de eventos ya hay historial" classname="bo.aportaya.transparencia.dominio.PuntajeDeReputacionDeterminismoTest" time="0.003"/>
+  <testcase name="invalido: un evento menos que el minimo → SIN_HISTORIAL con el puntaje base, no un castigo" classname="bo.aportaya.transparencia.dominio.PuntajeDeReputacionDeterminismoTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

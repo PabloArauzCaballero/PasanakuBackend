@@ -3,7 +3,7 @@ tags:
   - moc
   - caso-uso
 titulo: "Casos de uso — AportaYa"
-total_casos: 99
+total_casos: 135
 fecha: 2026-08-14
 ---
 
@@ -70,6 +70,10 @@ Norma (docs/Cumplimiento.md)  →  Caso de uso (esta carpeta)  →  Restricción
 | [[CU-07 Ejercer derechos sobre datos personales]] | Acceso, rectificación y supresión | Titular | Protección de datos |
 | [[CU-08 Asignar y revocar roles de operador]] | Permiso mínimo, temporal y auditable; el alta cierra con el enrolamiento del TOTP | Administrador | ASFI Seguridad · segregación |
 | [[CU-09 Cambiar credenciales y solicitar la baja]] | Clave, recuperación y baja sin dejar deudas; la del operador la aprueba otra identidad | Usuario · Soporte · Seguridad | ASFI Seguridad · Consumidor Financiero |
+| [[CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso]] | **Aprobado por Pablo el 2026-11-24 (P-11).** Ver solo lo necesario con rastro de lectura; suspender o bloquear con causal cerrada, descargo y apelación por otra persona | Soporte · Seguridad · Participante | Debido proceso · protección de datos · ASFI Seguridad |
+| [[CU-135 Crear, editar y retirar roles personalizados con step-up y cuatro ojos]] | **GU-16 (P-9).** Crear, editar y retirar roles personalizados desde el backoffice: step-up y motivo, sin pares incompatibles, cuatro ojos para permisos de riesgo alto | Administrador de identidades · Segunda persona aprobadora | Segregación de funciones · ASFI control interno |
+| [[CU-136 Gobernar las cuentas de servicio con credencial de un solo uso]] | **GU-18 (P-10).** Registrar, rotar y revocar cuentas de servicio con step-up; la credencial nueva se entrega una sola vez y solo se guarda su hash | Administrador de identidades · Responsable de seguridad | Control interno · gestión de credenciales |
+| [[CU-137 Asignar el orden de cobro por calificación]] | **ADR-059.** Al iniciar el grupo, el orden de cobro sale de la calificación interna congelada (mejor primero, sin historial al final, empate por ingreso); cada uno ve solo su calificación | Organizador · Sistema | Transparencia · RF-19 · protección de datos |
 
 ### Billetera, custodia y saldo
 
@@ -96,7 +100,7 @@ Norma (docs/Cumplimiento.md)  →  Caso de uso (esta carpeta)  →  Restricción
 | [[CU-23 Cubrir un incumplimiento con el fondo]] | Cobertura y deuda exigible | Sistema | Contabilidad · debido proceso |
 | [[CU-24 Registrar el asiento contable de una operación]] | Doble partida y cierre | Sistema | Ley 393 · plan de cuentas |
 | [[CU-25 Declarar el incumplimiento con descargo y evidencia]] | Debido proceso antes de la sanción | Sistema · Grupo | Debido proceso · ASFI |
-| [[CU-26 Ejecutar el aval y subrogar la deuda]] | El que firmó responde, y pasa a ser acreedor | Sistema · Avalista | Debido proceso · contabilidad |
+| [[CU-26 Ejecutar el aval y subrogar la deuda]] | **RETIRADO** (F2.L2.M04): el aval se eliminó y el fondo del grupo cubre esos casos | Sistema · Avalista | Debido proceso · contabilidad |
 | [[CU-27 Restringir al deudor e incluirlo en la lista interna]] | Restricción proporcional y reversible | Cobranza | Consumidor financiero · datos |
 | [[CU-28 Emitir la orden de desembolso y ejecutar el intento]] | La plata sale una vez y con acuse | Sistema · Tesorería | BCB pagos · conciliación |
 | [[CU-29 Devolver los aportes del fondo de garantía]] | Cada uno recupera lo que puso menos lo que consumió | Sistema · Contabilidad | Contabilidad · transparencia |
@@ -112,6 +116,7 @@ Norma (docs/Cumplimiento.md)  →  Caso de uso (esta carpeta)  →  Restricción
 | [[CU-34 Publicar un tarifario nuevo con preaviso]] | Cambio de precios conforme | Producto · Directorio | ASFI Consumidor Financiero |
 | [[CU-35 Cerrar la liquidación mensual de ingresos]] | Resultado y conciliación | Contabilidad | Contabilidad · tributario |
 | [[CU-36 Segmentar comercialmente y aplicar precio diferenciado]] | Cobrar distinto con criterio explicable | Producto | ASFI transparencia · no discriminación |
+| [[CU-132 Registrar, aprobar y congelar parámetros financieros]] | Parámetros versionados, con cuatro ojos y congelados por grupo | Riesgos · Cumplimiento · Sistema | Regla 91 · ADR-056 §6 |
 
 ### Cumplimiento UIF y ASFI
 
@@ -147,9 +152,9 @@ Norma (docs/Cumplimiento.md)  →  Caso de uso (esta carpeta)  →  Restricción
 
 | Código | Caso de uso | Actor | Normativa que lo obliga |
 | --- | --- | --- | --- |
-| [[CU-60 Sortear los turnos]] | Orden de cobro verificable con commit-reveal | Sistema · Participantes | Transparencia · RF-19 |
-| [[CU-61 Verificar públicamente el sorteo]] | Que cualquiera recompute el orden | Cualquier tercero | Transparencia |
-| [[CU-62 Permutar turnos entre participantes]] | Intercambio con acuerdo de ambas partes | Participantes | Gobernanza del grupo |
+| [[CU-60 Sortear los turnos]] | **Retirado (ADR-059, 410).** Orden de cobro verificable con commit-reveal | Sistema · Participantes | Transparencia · RF-19 |
+| [[CU-61 Verificar públicamente el sorteo]] | **Deprecado (ADR-059):** solo sorteos históricos. Que cualquiera recompute el orden | Cualquier tercero | Transparencia |
+| [[CU-62 Permutar turnos entre participantes]] | **Retirado (ADR-059, 410):** el orden es inamovible. Intercambio con acuerdo de ambas partes | Participantes | Gobernanza del grupo |
 | [[CU-63 Proponer y votar un acuerdo]] | Decisiones colectivas con quórum | Participantes | Gobernanza · debido proceso |
 | [[CU-64 Traspasar un cupo]] | Entra otra persona conservando la posición | Saliente · Entrante | UIF (alta) · gobernanza |
 | [[CU-65 Retirarse de un grupo]] | Salida ordenada con liquidación | Participante | Consumidor financiero |
@@ -183,9 +188,6 @@ Norma (docs/Cumplimiento.md)  →  Caso de uso (esta carpeta)  →  Restricción
 
 | Código | Caso de uso | Actor | Normativa que lo obliga |
 | --- | --- | --- | --- |
-| [[CU-90 Postular a organizador y habilitarse]] | Administrar plata ajena se gana con requisitos | Usuario · Oficial | UIF DDD reforzada · gobernanza |
-| [[CU-91 Firmar y rescindir el contrato de organizador]] | Obligaciones firmadas y transición ordenada | Organizador · Legal | ASFI Consumidor Financiero |
-| [[CU-92 Evaluar el desempeño del organizador]] | Medir con datos propios y desglose discutible | Sistema | Gobernanza · no discriminación |
 | [[CU-93 Sancionar al organizador y resolver su apelación]] | Causal, descargo, decisión y apelación | Operaciones · Comité | Debido proceso |
 | [[CU-94 Elevar una decisión al comité de gobierno]] | Quórum, acta y voto registrado | Comité · Directorio | ASFI gobierno corporativo |
 | [[CU-95 Definir una regla de automatización]] | Delegar lo repetitivo, nunca lo sensible | Organizador · Operaciones | Control interno |
@@ -193,6 +195,8 @@ Norma (docs/Cumplimiento.md)  →  Caso de uso (esta carpeta)  →  Restricción
 | [[CU-97 Anticipar el riesgo con alertas tempranas]] | Ver el problema antes, para ayudar y no castigar | Sistema · Riesgos | ASFI gestión de riesgo |
 | [[CU-98 Publicar el tablero de indicadores]] | Los mismos números para todos, con su meta | Operaciones · Directorio | ASFI gobierno corporativo |
 | [[CU-99 Dar de alta un proveedor de pago y enrutar el cobro]] | No depender de una sola pasarela | Operaciones · Tesorería | ASFI tercerización · BCB |
+| [[CU-130 Gobernar la ficha de cada tabla del catálogo de datos]] | Saber qué tabla está activa, quién la cuida y si alguien la revisó | Sistemas · Auditoría | ISO 27001 inventario · control interno |
+| [[CU-131 Revisar cada columna del catálogo de datos]] | Que lo que el catálogo dice de cada columna lleve el veredicto de una persona | Sistemas · Auditoría | ISO 27001 inventario · control interno |
 
 ### Contabilidad financiera y ERP
 
@@ -215,6 +219,54 @@ Norma (docs/Cumplimiento.md)  →  Caso de uso (esta carpeta)  →  Restricción
 | [[CU-112 Moderar una pieza creativa]] | Moderación previa, no posterior | Anunciante · Moderador | Política comercial |
 | [[CU-113 Entregar un anuncio y medir su desempeño]] | Solo mientras hay presupuesto y cupo | Sistema · Usuario | Política comercial |
 | [[CU-114 Liquidar y facturar el gasto publicitario]] | Se cobra por el mismo camino de siempre | Sistema · Contabilidad | SIN · Ley 393 |
+| [[CU-138 Consultar el catálogo de aliados]] | Ver qué ofrecen los aliados y a cuánto, sin mover saldo | Participante | Política comercial |
+| [[CU-139 Comprar a un aliado con saldo retenido]] | Comprar con saldo que solo sale cuando el aliado entrega | Participante · Socio comercial · Sistema | Política comercial · Regla 91 |
+| [[CU-140 Explorar la tienda por categorías, búsqueda y filtros]] | Recorrer la tienda por categorías, buscar, filtrar y ver la página del socio | Participante | Política comercial · Regla 96.6 |
+| [[CU-141 Calificar y reseñar una compra]] | Estrellas y reseñas solo de quien recibió la compra, una por compra | Participante · Socio comercial · Moderador | Política comercial · Regla 90 |
+| [[CU-142 Sugerir al socio]] | El cliente le sugiere al socio con estrellas, en privado | Participante · Socio comercial | Política comercial |
+| [[CU-143 Dar de alta un socio comercial con su expediente KYB]] | El socio queda activo solo con expediente KYB aprobado por otra persona | Operaciones · Oficial de cumplimiento | UIF debida diligencia · D11 |
+| [[CU-144 Cargar el catálogo de un socio]] | Planilla con vista previa por celda; nada se crea sin confirmar | Operaciones · Socio comercial | Política comercial · D12 |
+| [[CU-145 Invitar y administrar a los usuarios del socio]] | Credenciales por correo de un uso y roles ADMIN, VENTAS, ATENCIÓN | Operaciones · Socio comercial | Regla 90.1.11 · D14 |
+| [[CU-146 Editar el perfil del socio]] | Edita lo público; lo del expediente no | Socio comercial | Regla 90.1.5 |
+| [[CU-147 Gestionar los productos del socio]] | Alta, precio, pausa y baja con moderación previa | Socio comercial · Operaciones | Política comercial |
+| [[CU-148 Consultar las ventas y la billetera del socio]] | Saldo por socio desde el mayor | Socio comercial | Regla 91.1.5 · ADR-065 |
+| [[CU-149 Retirar el saldo del socio]] | Retiro a cuenta verificada con enfriamiento y segundo factor, solo en TEST | Socio comercial · Operaciones | Regla 91.3.3 · D4 · D15 |
+| [[CU-150 Ver la analítica y el sentimiento del socio]] | Calificaciones y sentimiento por reglas, sin IA | Socio comercial | D3 |
+
+### Conversaciones del marketplace
+
+| Código | Caso de uso | Actor | Normativa que lo obliga |
+| --- | --- | --- | --- |
+| [[CU-151 Iniciar una conversación con un socio]] | Escribirle al socio desde su tienda o un producto, siempre al mismo hilo | Participante · Socio comercial | D2 · Regla 98.2 |
+| [[CU-152 Enviar un mensaje al socio o al cliente]] | Texto, fotos, instantáneas, audios y ubicación, en orden y sin duplicar | Participante · Socio comercial | ADR-034 · Regla 90.1.6 |
+| [[CU-153 Recibir mensajes en tiempo real y reanudar tras un corte]] | En vivo y sin perder ni duplicar tras un corte; visto selectivo | Participante · Socio comercial · Sistema | ADR-071 · A3 |
+| [[CU-154 Reaccionar a un mensaje]] | Una reacción de una lista cerrada por persona y mensaje | Participante · Socio comercial | Regla 97.4.7 |
+| [[CU-155 Organizar la bandeja del socio en carpetas]] | Carpetas compartidas del equipo del socio, invisibles para el cliente | Socio comercial | D14 |
+| [[CU-156 Bloquear, silenciar y apagar el visto]] | Cada lado controla su privacidad en la conversación | Participante · Socio comercial | A3 |
+| [[CU-157 Borrar un mensaje]] | Para mí siempre; para todos hasta 1 h; retención 2 años | Participante · Socio comercial · Sistema | D16 |
+| [[CU-158 Denunciar un mensaje y moderarlo]] | Denuncia con decisión de una persona y rastro de lectura | Participante · Moderador | D16 · Regla 90.2.7 |
+| [[CU-159 Declarar un incidente operativo y llevarlo hasta resuelto]] | Incidente con etapa vigente y bitácora de cada paso | Sistemas | Regla 96.3 |
+
+### Inversiones voluntarias
+
+> [!warning] Función acotada
+> Inversión **voluntaria del titular** con un aliado (DPF o cuotas de un fondo abierto).
+> **La inversión de dinero de grupos está desactivada** y todo parámetro comercial o
+> fiscal es **sintético** hasta que exista una decisión de negocio con fuente. Las
+> decisiones abiertas están en el `README` del servicio `inversiones`.
+
+| Código | Caso de uso | Actor | Normativa que lo obliga |
+| --- | --- | --- | --- |
+| [[CU-120 Consultar productos de inversión y sus condiciones]] | Ver qué se ofrece, de quién y de cuándo es el dato, sin promesa | Usuario · Operaciones | Sin norma externa confirmada · consentimiento versionado |
+| [[CU-121 Aceptar las condiciones y ordenar una inversión]] | Aceptar la versión exacta y reservar el saldo antes de enviar | Usuario | Consentimiento versionado · idempotencia de dinero |
+| [[CU-122 Confirmar la posición sin duplicar el saldo]] | Que la posición aparezca una vez y nunca haya posición sin débito | Sistema · Aliado | Trazabilidad del dinero |
+| [[CU-123 Devengar y valorar una posición de inversión]] | Devengado distinto de pagado; cuotas valuadas sin promesa | Usuario · Operaciones | Prohibido inferir parámetros financieros |
+| [[CU-124 Solicitar el rescate de una inversión]] | Informar el corte y no ofrecer dos veces lo mismo | Usuario | Rechazo de doble disponibilidad |
+| [[CU-125 Liquidar el rescate y acreditar al titular]] | Recalcular, conciliar, descomponer sin residuo y acreditar una vez | Sistema · Aliado | Conciliación · protección del inversor |
+| [[CU-126 Distribuir los intereses al titular y conciliarlos]] | Repartir el interés del emisor al titular, por período y con su retención, conciliado contra el devengo | Sistema · Aliado | Conciliación · trazabilidad del dinero |
+| [[CU-127 Estimar y cobrar la comisión por resultado]] | Cobrar solo el beneficio sobre la marca máxima previa, por lote, y estimarlo antes de rescatar | Usuario · Sistema | Protección del inversor |
+| [[CU-128 Informar comprobantes y reporte fiscal separables]] | Principal, interés, impuesto y comisión separados y reconciliados con el libro | Usuario · Sistema | Trazabilidad del dinero · conciliación |
+| [[CU-129 Simular la caja de una inversión sin tocar saldos]] | Comparar billetera, DPF y fondo con un importe hipotético, sin leer ni mover saldos | Usuario | Protección del inversor · separación de patrimonios |
 
 ## Casos de uso todavía no escritos
 
@@ -226,7 +278,10 @@ Los rangos CU-90..99 se abrieron para el organizador, la automatización y los
 proveedores de plataforma, que hasta entonces existían en el modelo (módulo 07) sin
 especificación de flujo. CU-100..109 (contabilidad financiera y ERP, módulo 13) y
 CU-110..119 (publicidad y campañas, módulo 14) se abrieron por la misma razón: dos
-módulos nuevos del modelo sin especificación de flujo todavía. Los códigos de tres
+módulos nuevos del modelo sin especificación de flujo todavía. CU-120..129 es el rango
+del módulo 15 (inversiones voluntarias): CU-120 a CU-129 están escritos. CU-126 reparte y concilia
+el interés, CU-127 estima y cobra la comisión por resultado, CU-128 informa comprobantes y el reporte
+fiscal separables, y CU-129 simula la caja sin tocar saldos. CU-130 y CU-131 abren el rango siguiente: la ficha de gobierno de cada tabla y la revisión de cada columna del catálogo de datos (módulo 09). CU-134 (directorio, ficha y suspensión de la cuenta del participante con debido proceso) fue aprobado por Pablo el 2026-11-24 (quedan abiertos los números de plazo y la entrega durante la medida); se lista con la identidad porque el rango CU-01..09 está lleno, y salta CU-133, que ya se usa como prefijo de pruebas en `servicios/entregas`. Los códigos de tres
 dígitos rompían un supuesto de ancho fijo en `scripts/verificar_boveda.py`
 (`stem[3:5]`); se corrigió para extraer el número con una expresión regular en vez
 de asumir dos dígitos.

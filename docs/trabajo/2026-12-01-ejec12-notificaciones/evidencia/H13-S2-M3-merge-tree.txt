@@ -1,0 +1,5 @@
+H13.S2.M3 · merge-tree — nube 2026-12-03 (relevo h), HEAD ab6a4f40f
+$ git fetch origin claude/nice-mayer-29szbv && git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD
+01921a2e07725465d2669aee0693f7bd841b3474
+exit=0
+nice-mayer = 85c3d8e1f; git merge-base --is-ancestor origin/claude/nice-mayer-29szbv HEAD → exit 0 (ya es ancestro)

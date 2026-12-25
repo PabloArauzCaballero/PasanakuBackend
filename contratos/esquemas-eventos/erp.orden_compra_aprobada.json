@@ -1,0 +1,17 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "erp.orden_compra_aprobada",
+  "description": "Carga de aportaya.erp.orden_compra_aprobada. Extraido de: servicios/erp/src/main/java/bo/aportaya/erp/aplicacion/CU102AltaDeTercero.java",
+  "type": "object",
+  "properties": {
+    "aprobadaPor": {
+      "type": "string"
+    },
+    "monto": {}
+  },
+  "required": [
+    "aprobadaPor",
+    "monto"
+  ],
+  "additionalProperties": false
+}

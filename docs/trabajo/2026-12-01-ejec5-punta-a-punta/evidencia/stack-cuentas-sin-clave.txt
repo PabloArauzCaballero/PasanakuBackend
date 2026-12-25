@@ -1,0 +1,9 @@
+$ mv /tmp/ciclo_central/secretos/*-cuenta-servicio-test.env /tmp/ciclo_central/apartados/   # cuentas en la base, clave perdida
+$ bash despliegue/ensayos/ciclo_central_stack.sh --sin-build
+ERROR: grupos: la cuenta SVCGRUPOS existe pero no hay /tmp/ciclo_central/secretos/grupos-cuenta-servicio-test.env: la clave no se puede recuperar. No se toca; para rehacerla, revocarla a mano y volver a correr.
+ERROR: entregas: la cuenta SVCENTREGAS existe pero no hay /tmp/ciclo_central/secretos/entregas-cuenta-servicio-test.env: la clave no se puede recuperar. No se toca; para rehacerla, revocarla a mano y volver a correr.
+ERROR: inversiones: la cuenta SVCINVERSION existe pero no hay /tmp/ciclo_central/secretos/inversiones-cuenta-servicio-test.env: la clave no se puede recuperar. No se toca; para rehacerla, revocarla a mano y volver a correr.
+ERROR: garantia: la cuenta SVCGARANTIA existe pero no hay /tmp/ciclo_central/secretos/garantia-cuenta-servicio-test.env: la clave no se puede recuperar. No se toca; para rehacerla, revocarla a mano y volver a correr.
+[cuentas] creadas: 0 · completadas: 0
+[ciclo 02:00:14] ERROR: el aprovisionamiento de cuentas de servicio fallo (rc=0)
+RC=9

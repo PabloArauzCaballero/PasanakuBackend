@@ -21,6 +21,7 @@ dependencies {
     api(project(":plataforma:comun-dominio"))
     api(project(":plataforma:comun-datos"))
     api(project(":plataforma:comun-mensajeria"))  // el outbox se cablea aca: es donde vive el cableado
+    api(libs.resilience4j)   // F1.L2.M13: el cliente con circuito es uno solo, aca
     implementation(libs.spring.boot.web)
     implementation(libs.spring.boot.actuator)
     implementation(libs.spring.boot.jdbc)   // DataAccessException: la traduccion de restricciones
@@ -28,6 +29,10 @@ dependencies {
     api(libs.spring.boot.security)
     implementation(libs.spring.boot.oauth2)
     implementation(libs.micrometer.tracing)
+    implementation(libs.otel.exportador)
+    implementation(libs.micrometer.otlp)
+    // GU-15 (ADR-030): cada servicio lee el tema compactado de revocaciones con un consumidor sin grupo.
+    implementation(libs.kafka)
 
     // El arnes de la capa web: se publica para los catorce servicios, asi que sus
     // dependencias son `api` — un servicio no vuelve a declarar como se arma un corte
@@ -43,6 +48,8 @@ dependencies {
     testFixturesApi(libs.assertj)
     testFixturesApi(libs.mockito)
     testFixturesApi(libs.mockito.junit)
+    testFixturesApi(libs.spring.boot.jdbc)
+    testFixturesApi(project(":plataforma:comun-pruebas"))   // la base real de la prueba de idempotencia por servicio
 
     testImplementation(project(":plataforma:comun-pruebas"))
     testImplementation(libs.bundles.pruebas)

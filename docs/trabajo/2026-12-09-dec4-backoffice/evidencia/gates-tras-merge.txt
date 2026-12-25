@@ -1,0 +1,5 @@
+servicios/nucleo-financiero integrationTest (tras merge con origin/dev): tests=18 failures=0 errors=0
+plataforma/comun-web integrationTest (tras merge con origin/dev): tests=11 failures=0 errors=0
+servicios/auditoria integrationTest (tras merge con origin/dev): tests=3 failures=0 errors=0
+verificar_criterios.py: Sin divergencias entre la boveda y el codigo (130 CU verificados)
+spotlessCheck nucleo-financiero, comun-web, auditoria: BUILD SUCCESSFUL; test/webTest/testBarrido nucleo-financiero y test/webTest comun-web: BUILD SUCCESSFUL

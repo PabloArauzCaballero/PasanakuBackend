@@ -1,3 +1,4 @@
+import '../proveedores/pagos_de_prueba.dart';
 import 'dart:math';
 
 import 'package:dio/dio.dart';
@@ -7,6 +8,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../dominio/errores.dart';
 import '../proveedores/sesion.dart';
 import 'configuracion.dart';
+import 'diagnostico_api.dart';
+import 'refrescador.dart';
+
+export 'refrescador.dart';
+
+part 'traduccion_de_errores.dart';
 
 /// **Una sola base URL: el gateway.** El prefijo enruta al servicio; la app no
 /// conoce catorce direcciones.
@@ -23,7 +30,7 @@ import 'configuracion.dart';
 /// El simulado (Prism) sigue disponible para pruebas de contrato en debug/profile:
 /// `--dart-define=API=http://localhost:4010/api/v1`. Desde el emulador de Android la
 /// máquina anfitriona es `10.0.2.2`; desde un teléfono real, la IP de la red local —
-/// ver `entregables/defines-por-plataforma.md`.
+/// ver `docs/entregables/defines-por-plataforma.md`.
 const String _apiCruda = String.fromEnvironment('API');
 
 /// Los hosts propios compilados (D-A6, Q-J4): infra los carga en el despliegue con
@@ -41,6 +48,7 @@ final ResultadoValidacionGateway resultadoGateway = validarGateway(
   _apiCruda.isEmpty ? null : _apiCruda,
   release: kReleaseMode,
   hostsPermitidos: hostsPermitidosGateway,
+  pagosDePrueba: const bool.fromEnvironment('PAGOS_DE_PRUEBA'),
 );
 
 /// `null` cuando la configuración es inválida — nunca un valor por omisión que apunte
@@ -79,44 +87,18 @@ void instalarInterceptores(Dio dio, Sesion sesion) {
   // Mismo transporte (adaptador) que `dio` — así las pruebas que instalan un
   // adaptador simulado en `dio` también cubren el refresco — pero SIN sus
   // interceptores: `_TrazaYSesion` no debe reentrar sobre su propio refresco.
-  final dioDeRefresco = Dio(BaseOptions(baseUrl: dio.options.baseUrl))
-    ..httpClientAdapter = dio.httpClientAdapter;
+  // R-B-01: con los mismos plazos que `dio`; sin plazo, un refresco que se colgaba
+  // al volver de segundo plano dejaba la pantalla esperando para siempre.
+  final dioDeRefresco = Dio(
+    BaseOptions(
+      baseUrl: dio.options.baseUrl,
+      connectTimeout: dio.options.connectTimeout,
+      receiveTimeout: dio.options.receiveTimeout,
+    ),
+  )..httpClientAdapter = dio.httpClientAdapter;
   final refrescador = Refrescador(sesion, dioDeRefresco);
   dio.interceptors.add(_TrazaYSesion(sesion, dio, refrescador));
   dio.interceptors.add(_TraduccionDeErrores());
-}
-
-/// Un solo refresco en vuelo por vez: N peticiones que reciben `401` a la vez
-/// comparten el mismo `Future` en vez de disparar un `POST /sesion/refrescar` cada
-/// una. Sale por un `Dio` propio, sin los interceptores de la app: si pasara por
-/// `_TrazaYSesion`, un `401` del propio refresco reentraría a este mismo mecanismo.
-class Refrescador {
-  Refrescador(this._sesion, this._dioSinInterceptores);
-  final Sesion _sesion;
-  final Dio _dioSinInterceptores;
-  Future<bool>? _enVuelo;
-
-  Future<bool> refrescar() => _enVuelo ??= _hacerRefresco().whenComplete(() {
-    _enVuelo = null;
-  });
-
-  Future<bool> _hacerRefresco() async {
-    final refresco = await _sesion.tokenDeRefresco();
-    if (refresco == null) return false;
-    try {
-      final r = await _dioSinInterceptores.post<Map<String, dynamic>>(
-        '/sesion/refrescar',
-        data: {'refresco': refresco},
-      );
-      final acceso = r.data?['acceso'] as String?;
-      final nuevo = r.data?['refresco'] as String?;
-      if (acceso == null || nuevo == null) return false;
-      await _sesion.guardar(acceso: acceso, refresco: nuevo);
-      return true;
-    } on DioException {
-      return false;
-    }
-  }
 }
 
 /// `x-request-id` en cada petición, bearer desde el almacén seguro, y **un** refresco
@@ -134,8 +116,15 @@ class _TrazaYSesion extends Interceptor {
     RequestInterceptorHandler handler,
   ) async {
     options.headers['x-request-id'] ??= _traza();
-    final token = await _sesion.tokenDeAcceso();
-    if (token != null) options.headers['Authorization'] = 'Bearer $token';
+    // H4 (CORR-B): sin sesión no se habla con el servidor como si hubiera una. Un
+    // token que quedó en el almacén (llavero que no se pudo leer al arrancar, una
+    // instalación anterior) hacía que las rutas públicas del alta respondieran 401
+    // y el alta quedara sin salida. Con la sesión activa, o todavía sin hidratar,
+    // nada cambia.
+    if (_sesion.estado != EstadoDeSesion.anonima) {
+      final token = await _sesion.tokenDeAcceso();
+      if (token != null) options.headers['Authorization'] = 'Bearer $token';
+    }
     handler.next(options);
   }
 
@@ -144,13 +133,30 @@ class _TrazaYSesion extends Interceptor {
     DioException err,
     ErrorInterceptorHandler handler,
   ) async {
+    // Cerrar sesión ya tiene un plazo total propio y nunca debe renovar el token
+    // que precisamente intenta revocar.
+    if (err.requestOptions.path == '/sesion') return handler.next(err);
     final yaReintentada = err.requestOptions.extra['reintentada'] == true;
     if (err.response?.statusCode != 401 || yaReintentada) {
       return handler.next(err);
     }
-    final refrescada = await _refrescador.refrescar();
-    if (!refrescada) {
-      await _sesion.cerrar();
+    // Sin sesión no hay nada que refrescar: refrescar con un token sobrante podría
+    // incluso guardar credenciales nuevas sin que nadie haya ingresado.
+    if (_sesion.estado == EstadoDeSesion.anonima) return handler.next(err);
+    final refresco = await _refrescador.intentar();
+    if (refresco == ResultadoDeRefresco.sinRespuesta) {
+      // R-B-01: sin respuesta del refresco la sesión no se cierra. Era la salida
+      // «Tu sesión se cerró» en medio de la verificación, con la red del celular
+      // cortada: la pantalla recibe un error de red y puede reintentar.
+      return handler.next(
+        DioException(
+          requestOptions: err.requestOptions,
+          type: DioExceptionType.connectionError,
+        ),
+      );
+    }
+    if (refresco == ResultadoDeRefresco.rechazado) {
+      await _sesion.cerrar(motivo: MotivoDeSalida.cerrada);
       return handler.next(err);
     }
     final opciones = err.requestOptions..extra['reintentada'] = true;
@@ -158,47 +164,10 @@ class _TrazaYSesion extends Interceptor {
       handler.resolve(await _dio.fetch(opciones));
     } on DioException catch (e) {
       if (e.response?.statusCode == 401) {
-        await _sesion.cerrar();
+        await _sesion.cerrar(motivo: MotivoDeSalida.cerrada);
       }
       handler.next(e);
     }
-  }
-}
-
-/// Un error de red no llegó al backend: no lleva código de seguimiento. Un error de
-/// API llega con `AP-CU<NN>-<nn>` y se traduce por catálogo, nunca se muestra crudo.
-class _TraduccionDeErrores extends Interceptor {
-  @override
-  void onError(DioException err, ErrorInterceptorHandler handler) {
-    final respuesta = err.response;
-    if (respuesta == null) {
-      return handler.reject(
-        DioException(
-          requestOptions: err.requestOptions,
-          error: ErrorDeRed(),
-          type: err.type,
-        ),
-      );
-    }
-    final cuerpo = respuesta.data;
-    final mapa = cuerpo is Map<String, dynamic>
-        ? cuerpo
-        : const <String, dynamic>{};
-    final traza =
-        (mapa['trazaId'] as String?) ??
-        (err.requestOptions.headers['x-request-id'] as String? ?? '');
-    handler.reject(
-      DioException(
-        requestOptions: err.requestOptions,
-        response: respuesta,
-        type: err.type,
-        error: ErrorDeApi(
-          codigo: (mapa['codigo'] as String?) ?? 'AP-DESCONOCIDO',
-          trazaId: traza,
-          estado: respuesta.statusCode ?? 0,
-        ),
-      ),
-    );
   }
 }
 

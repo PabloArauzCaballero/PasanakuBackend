@@ -1,0 +1,10 @@
+Bóveda, esquema, semillas y despliegue	success	a04f3672
+CI	success	a04f3672
+Bóveda, esquema, semillas y despliegue	success	a04f3672
+CI	success	a04f3672
+CI	cancelled	97c72287
+Bóveda, esquema, semillas y despliegue	success	97c72287
+test	APK de prueba (Android)	success	2efffc20
+test	APK de prueba (Android)	success	ae82ccc5
+test	APK de prueba (Android)	success	3463cfb2
+test	APK de prueba (Android)	success	c7b1c59d

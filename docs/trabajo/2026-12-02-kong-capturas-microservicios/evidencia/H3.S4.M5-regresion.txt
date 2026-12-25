@@ -1,0 +1,70 @@
+# Regresion de la revision 4 (merge de la tanda 2), EJEC-B6, 2026-12-03, sobre d403d3deb + cableado de TEST
+# Banco: Kong 3.9.1 real (imagen aportaya/kong:local construida de despliegue/kong/Dockerfile con CONFIG=kong.yml).
+# DOBLES declarados (regla 65): identidad = servidor Python que sirve un JWKS de clave RSA SINTETICA (kid sintetica-1);
+# aportes y aportes-2 = el mismo eco Python (200 en todo camino). Tokens RS256 firmados con openssl en la sesion.
+
+$ python3 -I scripts/test_generar_gateway.py
+----------------------------------------------------------------------
+Ran 21 tests in 19.960s
+
+OK
+
+$ python3 scripts/generar_gateway.py --verificar; echo exit=$?
+exit=0
+
+## 401 con token invalido (GET /api/v1/pagos/proveedores)
+$ bash auth.sh   (corrida 1 del script, version original)
+... firma alterada -> 200   <- ROJO en una de dos corridas
+Clasificacion (regla 80.4): TEST_BUG, reproducido. El script "alteraba" la firma cambiando su ULTIMO caracter
+base64url por 'A'. Una firma RS256 de 2048 bits son 256 bytes = 342 caracteres; el ultimo lleva solo 2 bits de
+datos (341*6+2 = 2048), asi que si el original era 'A'..'P' el reemplazo produce los MISMOS bytes y la firma sigue
+siendo valida (Kong tiene razon en dar 200). Prueba:
+$ python3 -c "...d(base+c)==d(base+'A') para c in AEKPQw"
+A True · E True · K True · P True · Q False · w False
+Correccion del test (sin debilitar el requisito): se cambia un caracter del MEDIO de la firma. 5 corridas seguidas:
+firma alterada -> 401 {"message":"Invalid signature"} x5
+$ bash auth.sh   (corregido)
+sin token            -> 401 {"message":"Unauthorized"}
+token basura         -> 401 {"message":"Bad token; invalid JSON"}
+vencido              -> 401 {"exp":"token expired"}
+firma de otra clave  -> 401 {"message":"Invalid signature"}
+kid desconocido      -> 401 {"message":"No credentials found for given 'kid'"}
+firma alterada       -> 401 {"message":"Invalid signature"}
+valido en query      -> 401 {"message":"Unauthorized"}
+valido (control)     -> 200 {"arriba": "f2c87e497e30", "x_request_id": "<uuid>", "camino
+
+## Reparto antes del failover: 20 GET con token -> hostname del contenedor que respondio
+10 aportes / 10 aportes-2 (ver salida de la sesion: 10 f2c87e497e30 = aportes-2, 10 fead9e230ac5 = aportes)
+
+## Failover: docker stop REAL de aportes-2, 5 rondas, 4 clientes a ~80 ms (round-robin versionado)
+$ bash failover.sh
+ronda 1: stop aportes-2 a las 13:23:02 -> 200=593 5xx=0 otros=0  distribucion:     593 200 
+  aportes-2 vuelve a recibir trafico a los 4 s
+ronda 2: stop aportes-2 a las 13:23:26 -> 200=599 5xx=0 otros=0  distribucion:     599 200 
+  aportes-2 vuelve a recibir trafico a los 3 s
+ronda 3: stop aportes-2 a las 13:23:50 -> 200=668 5xx=0 otros=0  distribucion:     668 200 
+  aportes-2 vuelve a recibir trafico a los 3 s
+ronda 4: stop aportes-2 a las 13:24:09 -> 200=652 5xx=0 otros=0  distribucion:     652 200 
+  aportes-2 vuelve a recibir trafico a los 3 s
+ronda 5: stop aportes-2 a las 13:24:28 -> 200=656 5xx=0 otros=0  distribucion:     656 200 
+  aportes-2 vuelve a recibir trafico a los 4 s
+TOTAL: 200=3168 5xx=0
+binaryheap en el log de Kong: 0
+
+## Compose
+$ docker compose -f despliegue/compose/base.yml config -q -> 0
+$ docker compose --env-file <entorno sintetico de generar_entorno> -f docker-compose.coolify.yml config -q -> 0
+$ docker compose --env-file <idem> -f docker-compose.coolify.yml -f despliegue/ensayos/arranque/servicios.override.yml config -q -> 0
+$ docker compose --env-file <idem> -f despliegue/ensayos/arranque/infra.yml config -q -> 0
+(los dos ultimos avisan variables de la tanda 2 sin valor en el entorno sintetico del ensayo — NUCLEO/ENTREGAS_STEP_UP_EXIGIDO_DESDE, APORTES_WEBHOOK_SECRETO, ENTREGAS_LLAVE_CIFRADO_CUENTAS —: warning, exit 0; lib.sh es del ensayo D3, no se toco)
+
+$ python3 scripts/generar_compose.py --coolify && git diff --exit-code -- docker-compose.coolify.yml despliegue/coolify/
+exit=0
+
+$ ./gradlew -q projects
+exit=0 · 24 proyectos · 0 'gateway'
+
+$ python3 scripts/verificar_boveda.py | tail -3
+          cifras vigentes: 116 casos de uso · 366 tablas · 341 entidades · 206 restricciones · 58 ADR
+
+TODO OK

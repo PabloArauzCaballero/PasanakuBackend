@@ -176,6 +176,44 @@ evidencia que la ley obliga a tener).
 
 ---
 
+### `FichaGobiernoTabla` / `ficha_gobierno_tabla` — Política configurable
+
+**Qué es.** La ficha de gobierno de cada tabla del modelo: si está en uso
+(estado), si alguien ya revisó su descripción (revisión), quién responde por
+ella y qué política de retención le aplica.
+
+**Para qué sirve (negocio).** El catálogo de datos dice qué es cada tabla, pero
+no si sigue en uso ni quién la cuida. Con esta ficha el equipo de sistemas y
+auditoría ve de un vistazo qué tablas están activas, cuáles se proponen retirar
+y cuáles nadie revisó todavía, igual que en el portal interno de Atlas.
+
+Una tabla sin ficha se muestra **activa y detectada**: está en el modelo y nadie
+la revisó. La sensibilidad no se guarda acá: se deriva de las columnas del
+modelo, para no tener dos fuentes de verdad.
+
+**Por qué debe existir.** Sin ella, retirar una tabla o confirmar que una tabla
+con datos personales tiene dueño y retención depende de la memoria de alguien.
+
+---
+
+### `RevisionColumna` / `revision_columna` — Política configurable
+
+**Qué es.** El veredicto de una persona sobre lo que el modelo dice de una columna:
+aprobada, rechazada o pendiente, con qué confianza y por qué.
+
+**Para qué sirve (negocio).** El catálogo describe cada columna desde el modelo
+(tipo, sensibilidad, nota de negocio). Esa descripción la escribió alguien una vez;
+que otra persona la revise y lo deje dicho es lo que convierte una ficha en un dato
+en el que se puede confiar, igual que en el catálogo del portal interno de Atlas.
+Un rechazo sin motivo no sirve a quien tiene que corregir: por eso el motivo es
+obligatorio al rechazar.
+
+**Por qué debe existir.** Sin ella, «esta columna ya se revisó» vive en la cabeza de
+quien la revisó, y una columna con datos personales mal clasificada pasa años sin
+que nadie lo note.
+
+---
+
 ## Paquete: Reportes y Explotación
 
 ### `DefinicionReporte` / `definicion_reporte`
@@ -541,7 +579,84 @@ aprendizaje en vez de en un susto que se repite.
 reclamo masivo de usuarios con la caída que lo causó, ni decidir con fundamento
 sobre las consecuencias (perdonar mora, reprogramar entregas, compensar).
 
+### `DisponibilidadServicioDia` / `disponibilidad_servicio_dia`
+
+**Qué es.** El resumen de un día UTC de un servicio: cuántos minutos se le preguntó si
+estaba listo (`minutosMedidos`), en cuántos contestó que sí (`minutosArriba`) y la última
+vez que no (`ultimaInterrupcionEn`). `auditoria` lo suma una vez por minuto.
+
+**Para qué sirve (negocio).** Es de donde salen la disponibilidad de 30 días y el
+presupuesto de error contra el SLO (99,5 %) que muestra Sistemas › Servicios. Con eso,
+quien opera decide si se puede desplegar algo riesgoso o si hay que frenar y estabilizar.
+`ultimoMinutoEn` hace que el mismo minuto no se cuente dos veces aunque el trabajo se
+reintente o corran dos instancias.
+
+**Por qué debe existir.** La sonda de salud solo dice cómo está cada servicio *ahora*.
+Sin historia no hay disponibilidad que mostrar, y un incidente operativo no se puede
+contrastar con lo que se midió. Se guarda un renglón por día y no cada medición: alcanza
+para la ventana y no exige borrar filas.
+
 ---
+
+### `DespliegueRegistrado` / `despliegue_registrado`
+
+**Qué es.** Un despliegue terminado de un servicio: qué versión (`sha`), cuándo empezó y
+terminó, cómo salió (`EXITOSO`, `FALLIDO`, `CANCELADO`), quién o qué lo disparó y por qué
+vía (`AUTODESPLIEGUE`, `COOLIFY`, `MANUAL`). Lo escribe el receptor firmado de `auditoria`
+cuando el autodespliegue del host le avisa; `clave_evento` hace que un reintento no duplique.
+
+**Para qué sirve (negocio).** Sistemas › Despliegues lo muestra como historial por
+servicio y día. Ante un incidente, la primera pregunta es «qué se desplegó justo antes»:
+sin esta tabla se responde leyendo logs del host.
+
+**Por qué debe existir.** Hasta ahora el despliegue de TEST no dejaba rastro consultable
+(`docs/entregables/brecha-observabilidad.md`). Es *append-only*: un despliegue que pasó no
+se edita, y si se registró mal se corrige con otra fila.
+
+### `RespaldoRegistrado` / `respaldo_registrado`
+
+**Qué es.** Un hecho de respaldo: un volcado tomado (`RESPALDO`) o una restauración
+probada de un volcado (`RESTAURACION_PROBADA`), con su archivo, tamaño, `sha256`,
+resultado y momento. Lo escriben el paso de respaldo del autodespliegue y el ensayo de
+restauración, a través del receptor firmado.
+
+**Para qué sirve (negocio).** Sistemas › Respaldos muestra cada respaldo con su última
+restauración probada, que se deriva por `sha256` (la restauración del mismo archivo). Un
+respaldo que nunca se probó restaurando no cuenta como respaldo (regla 97.3.6).
+
+**Por qué debe existir.** Los volcados quedaban como archivos sueltos en el servidor sin
+registro. *Append-only*: la restauración no reescribe el respaldo, agrega su propio hecho.
+
+---
+
+### `CatalogoOperativo` / `catalogo_operativo`
+
+**Qué es.** La definición persistida de un catálogo que Sistemas administra: código,
+nombre, responsable, versión, estado y procedencia. Distingue catálogos internos de
+fuentes oficiales mediante `origen`, `procedencia` y `base_normativa`.
+
+**Para qué sirve (negocio).** Permite conocer quién mantiene un conjunto de valores,
+desde cuándo rige y de dónde proviene. La descripción y la referencia normativa son
+metadatos declarados; guardar una referencia no demuestra por sí solo que sea una
+fuente oficial válida.
+
+**Por qué debe existir.** Un catálogo construido en memoria pierde los cambios al
+reiniciar y no permite mantener valores desde el backoffice. Esta definición agrupa
+sus elementos bajo un código estable, sin contener datos de participantes.
+
+### `ElementoCatalogoOperativo` / `elemento_catalogo_operativo`
+
+**Qué es.** Un valor persistido de un catálogo, con código, nombre, descripción,
+orden, atributos y estado activo. Conserva quién lo actualizó, cuándo y su versión.
+
+**Para qué sirve (negocio).** Permite dar de alta y corregir valores mediante
+`CATALOGO_EDITAR`, detectar ediciones concurrentes por `version` y retirar valores
+sin borrar el historial. `dado_de_baja_en` marca la baja lógica: deja de ofrecerse
+en el listado operativo y no se permite editarlo después de la baja.
+
+**Por qué debe existir.** Los cambios requieren trazabilidad y persistencia, no una
+lista estática del frontend. La baja no elimina registros de operaciones anteriores
+ni altera sus referencias; cada mutación deja el evento correspondiente en auditoría.
 
 ## Resumen: qué se cae si se quita cada bloque
 

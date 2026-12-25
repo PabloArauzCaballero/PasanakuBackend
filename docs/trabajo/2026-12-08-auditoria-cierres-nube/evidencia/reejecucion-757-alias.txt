@@ -1,0 +1,7 @@
+$ BD_URL_ADMIN=<pg16 descartable :5433> ./gradlew :servicios:grupos:integrationTest --tests "*AliasDeTransferenciaRepositorioTest"   (Mac, Docker 29.6.2, origin/dev 9757cb17b)
+BUILD SUCCESSFUL in 18s
+tests="4" skipped="0" failures="0" errors="0"
+testcase name="correcto · un alias de una sola persona da su usuario"
+testcase name="invalido · un alias inexistente no resuelve"
+testcase name="invalido · el mismo alias en dos personas distintas no resuelve a ninguna"
+testcase name="limite · la misma persona con el alias en dos grupos sigue siendo una sola persona"

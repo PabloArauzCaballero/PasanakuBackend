@@ -1,0 +1,109 @@
+# H5.S3.M3 — Autenticación de las llamadas entre servicios
+# Fecha: 2026-12-03T02:31:11Z · rama claude/kong-d-observabilidad
+# Servicios REALES (jars de este commit) en la red aportaya-interna: identidad, cumplimiento, garantia, aportes (+ gateway).
+# Las llamadas se hacen DESDE la red interna (contenedor de Grafana), igual que un servicio vecino: sin pasar por el borde.
+
+## Cómo se autentican hoy (descubrimiento, con ruta)
+- Todo servicio valida JWT RS256 contra el JWKS de identidad (JWKS_URI=http://identidad:8080/.well-known/jwks.json en servicios.yml) y la lista de revocaciones (comun-web/seguridad/ValidadorDeRevocacion.java).
+- Dos modos de llamada saliente:
+  a) token del usuario propagado: garantia/infraestructura/EfectoDeReclamosPorHttp.java (→ cumplimiento; su javadoc: 'hoy no hay un token de servicio con alcance acotado (decision abierta de seguridad)'), ClienteDeServicio::propagarElToken.
+  b) cuenta de servicio con rol SERVICIO_*: garantia/infraestructura/RecaudoPorHttp.java + ConfiguracionDeCredencialDeServicio.java (GARANTIA_SERVICIO_CLAVE/TOTP), grupos/infraestructura/clientes/ClienteConCircuito.java:85 consultarComoServicio; @Permiso("SERVICIO_GRUPOS") en aportes/web/AportesController.java.
+- No hay mTLS: la red aportaya-interna es HTTP plano (despliegue/compose/base.yml, servicios.yml).
+
+## Matriz: endpoints internos × credencial (código HTTP)
+- sin_cred: sin Authorization · basura: 'Bearer basura' · forjado: JWT RS256 bien formado, con el kid REAL de identidad y roles SERVICIO_GARANTIA/ADMIN, firmado con una clave RSA ajena (openssl genrsa) · X-User-Id: identidad por cabecera sin firmar (98.6.2)
+servicio      ruta                                                                 sin_cred basura   forjado  X-User-Id
+cumplimiento  /reclamos/usuarios/00000000-0000-0000-0000-0000000000aa/efecto       401      401      401      401      
+aportes       /aportes/periodos/00000000-0000-0000-0000-0000000000bb/recaudo       401      401      401      401      
+aportes       /aportes/grupos/00000000-0000-0000-0000-0000000000bb/primera-cuota   401      401      401      401      
+aportes       /aportes/grupos/00000000-0000-0000-0000-0000000000bb/morosos         401      401      401      401      
+aportes       /aportes/recaudo-diario?fecha=2026-12-02                             401      401      401      401      
+aportes       /aportes/participantes/00000000-0000-0000-0000-0000000000bb/estado   401      401      401      401      
+identidad     /usuarios/00000000-0000-0000-0000-0000000000aa/kyc                   401      401      401      401      
+(quién llama a cada ruta:)
+    cumplimiento /reclamos/usuarios/00000000-0000-0000-0000-0000000000aa/efecto ← garantia -> cumplimiento (token del usuario propagado)
+    aportes /aportes/periodos/00000000-0000-0000-0000-0000000000bb/recaudo ← garantia -> aportes (cuenta de servicio SERVICIO_GARANTIA)
+    aportes /aportes/grupos/00000000-0000-0000-0000-0000000000bb/primera-cuota ← grupos -> aportes (cuenta de servicio)
+    aportes /aportes/grupos/00000000-0000-0000-0000-0000000000bb/morosos ← grupos -> aportes (cuenta de servicio)
+    aportes /aportes/recaudo-diario?fecha=2026-12-02 ← nucleo-financiero -> aportes
+    aportes /aportes/participantes/00000000-0000-0000-0000-0000000000bb/estado ← grupos/nucleo-financiero -> aportes
+    identidad /usuarios/00000000-0000-0000-0000-0000000000aa/kyc ← transparencia -> identidad
+
+## Contrato del 401 (sin cuerpo, sin datos)
+$ curl -s -i http://aportes:8080/aportes/recaudo-diario?fecha=2026-12-02 | grep -E "^HTTP|WWW-Auth"
+HTTP/1.1 401 
+WWW-Authenticate: Bearer
+
+## Nivel límite: token VÁLIDO de una persona (PARTICIPANTE sintético sembrado como en despliegue/ensayos/arranque/sembrar_usuarios.sh; credencial y token fuera del repo, no se pegan)
+Antes hubo que crear los temas de Kafka (despliegue/host/crear-topicos.sh → 'rc=0, topicos aportaya.* existentes: 275 de 275'):
+sin el tema compactado aportaya.identidad.revocacion todo token válido daba 401 'La lista de sesiones cerradas todavia no esta disponible' (falla del lado seguro, ADR-030 §3).
+$ curl -s -o /dev/null -w "%{http_code}" -H "Authorization: Bearer <token participante>" http://identidad:8080/usuarios/yo/perfil
+200
+servicio      ruta                                                                 token de participante (sin rol de servicio)
+cumplimiento  /reclamos/usuarios/00000000-0000-0000-0000-0000000000aa/efecto       403 AP-SEG-01
+aportes       /aportes/periodos/00000000-0000-0000-0000-0000000000bb/recaudo       403 AP-SEG-01
+aportes       /aportes/grupos/00000000-0000-0000-0000-0000000000bb/primera-cuota   403 AP-SEG-01
+aportes       /aportes/grupos/00000000-0000-0000-0000-0000000000bb/morosos         403 AP-SEG-01
+aportes       /aportes/recaudo-diario?fecha=2026-12-02                             403 AP-SEG-01
+aportes       /aportes/participantes/00000000-0000-0000-0000-0000000000bb/estado   200 
+identidad     /usuarios/00000000-0000-0000-0000-0000000000aa/kyc                   403 AP-SEG-01
+  → /aportes/participantes/{id}/estado responde 200 con ceros para un id sin obligaciones: comportamiento DOCUMENTADO
+    (aportes/aplicacion/PertenenciaDelParticipante.java:52 'se responde true y el estado sale en cero, igual para cualquiera'); no revela datos.
+
+## Veredicto: PASS — toda llamada entre servicios SIN credencial (y con basura, firma ajena o cabecera sin firmar) → 401.
+- Por eso NO se pide la microtarea de token de servicio por este CA. Sí queda registrado (ADR-063): garantia → cumplimiento viaja
+  con el token del usuario y no con una cuenta de servicio; es una decisión abierta de seguridad ya declarada en el código.
+- No cubierto: el camino feliz con cuenta de servicio (GARANTIA_SERVICIO_* se lanzó con valores sintéticos que identidad no conoce);
+  servicios no levantados (grupos, entregas, nucleo-financiero, transparencia, organizador, inversiones, notificaciones, tarifas,
+  erp, publicidad, auditoria); tokens vencidos o revocados; confidencialidad en tránsito (no hay TLS en la red interna).
+
+## Ronda 2 (tras REV-D FAIL por la frase del ADR-063) — 2026-12-03T05:41:17Z
+### Conteo de matrices de autorización negativa (lo cuenta el ejecutor; corrige el ADR-063)
+$ git ls-files | grep -iE "AutorizacionNegativa[A-Za-z]*Test\.java$"
+servicios/aportes/src/test/java/bo/aportaya/aportes/AutorizacionNegativaTest.java
+servicios/auditoria/src/test/java/bo/aportaya/auditoria/AutorizacionNegativaTest.java
+servicios/cumplimiento/src/test/java/bo/aportaya/cumplimiento/web/AutorizacionNegativaWebTest.java
+servicios/identidad/src/test/java/bo/aportaya/identidad/web/UsuariosAutorizacionNegativaWebTest.java
+servicios/notificaciones/src/test/java/bo/aportaya/notificaciones/web/AutorizacionNegativaWebTest.java
+servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/AutorizacionNegativaTest.java
+$ git ls-files | grep -E "/AutorizacionNegativaTest\.java$" | wc -l
+3
+$ git ls-files | grep -iE "AutorizacionNegativa[A-Za-z]*Test\.java$" | wc -l
+6
+$ for f in <los 6>; do echo "$f 401:$(grep -c isUnauthorized() $f) 403:$(grep -c isForbidden() $f)"; done
+servicios/aportes/src/test/java/bo/aportaya/aportes/AutorizacionNegativaTest.java  401:0 403:0
+servicios/auditoria/src/test/java/bo/aportaya/auditoria/AutorizacionNegativaTest.java  401:0 403:0
+servicios/cumplimiento/src/test/java/bo/aportaya/cumplimiento/web/AutorizacionNegativaWebTest.java  401:2 403:3
+servicios/identidad/src/test/java/bo/aportaya/identidad/web/UsuariosAutorizacionNegativaWebTest.java  401:4 403:5
+servicios/notificaciones/src/test/java/bo/aportaya/notificaciones/web/AutorizacionNegativaWebTest.java  401:2 403:3
+servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/AutorizacionNegativaTest.java  401:0 403:0
+  (los 3 AutorizacionNegativaTest prueban pertenencia a nivel de objeto con assertThat(...).isFalse(), no códigos HTTP)
+$ git grep -l "isUnauthorized()" -- "servicios/*/src/test/*" | cut -d/ -f2 | sort | uniq -c
+     10 aportes
+      3 auditoria
+      6 cumplimiento
+      3 entregas
+      4 erp
+      2 garantia
+     13 grupos
+     21 identidad
+      4 notificaciones
+     11 nucleo-financiero
+      3 organizador
+      1 publicidad
+      3 tarifas
+      3 transparencia
+$ ls -d servicios/*/ | wc -l
+15
+→ 3 con el nombre exacto, 6 matrices negativas en total, 14 de 15 servicios con algún test de 401 (falta inversiones). ADR-063 corregido con estas cifras y rutas.
+### Tests de 401/403 re-ejecutados (postgres:16 del stack con sql/aplicar.sql → psql_exit=0, para jOOQ)
+$ ./gradlew --no-daemon -q :servicios:aportes:webTest --tests '*AportesConsultasWebTest' :servicios:cumplimiento:webTest --tests '*ReclamosControllerWebTest' --tests '*AutorizacionNegativaWebTest' :servicios:identidad:webTest --tests '*UsuariosInvitacionesKycWebTest' --tests '*UsuariosAutorizacionNegativaWebTest' :servicios:notificaciones:webTest --tests '*AutorizacionNegativaWebTest' :servicios:aportes:integrationTest --tests '*AutorizacionNegativaTest'
+exit=0
+<testsuite name="GET — lo que este servicio le contesta a los otros" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-03T05:40:16.342Z" time="7.693">
+<testsuite name="bo.aportaya.aportes.AutorizacionNegativaTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-03T05:40:54.326Z" time="11.048">
+<testsuite name="bo.aportaya.cumplimiento.web.ReclamosControllerWebTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-03T05:40:27.252Z" time="1.763">
+<testsuite name="bo.aportaya.cumplimiento.web.AutorizacionNegativaWebTest" tests="11" skipped="0" failures="0" errors="0" timestamp="2026-12-03T05:40:18.375Z" time="8.871">
+<testsuite name="bo.aportaya.identidad.web.UsuariosAutorizacionNegativaWebTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-03T05:40:45.351Z" time="11.251">
+<testsuite name="bo.aportaya.identidad.web.UsuariosInvitacionesKycWebTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-03T05:40:56.611Z" time="0.262">
+<testsuite name="bo.aportaya.notificaciones.web.AutorizacionNegativaWebTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-03T05:40:38.398Z" time="10.01">
+→ 55 tests, 0 fallos, 0 skipped. Peldaño de M3: TESTED (los 401 por test) + la matriz en runtime de la ronda 1 (4 de 15 servicios vivos), que no se repitió en esta ronda.

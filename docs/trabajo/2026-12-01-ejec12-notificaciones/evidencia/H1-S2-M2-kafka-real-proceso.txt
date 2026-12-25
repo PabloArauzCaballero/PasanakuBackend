@@ -1,0 +1,13 @@
+$ ./gradlew :servicios:notificaciones:integrationTest --tests "*CU80AvisosDelCicloKafkaTest*"
+# proceso real de notificaciones (@SpringBootTest), Kafka real apache/kafka:3.8.1, Postgres 16, hikari connection-init-sql = SET ROLE svc_notificaciones
+# 1a corrida: ENVIRONMENT -> NoClassDefFoundError: org/apache/commons/codec/Charsets (commons-compress 1.26.0 fijado por buildSrc, TarArchiveOutputStream, KafkaContainer.containerIsStarting)
+# arreglo: testRuntimeOnly("commons-codec:commons-codec") en notificaciones; diff del lockfile:
+> commons-codec:commons-codec:1.18.0=testRuntimeClasspath
+
+exit=0
+tests="1" skipped="0" failures="0" errors="0"
+# lineas del consumidor (identificadores sinteticos de la prueba; sin datos de personas):
+2026-12-02 02:19:17.625 [kafka-1] INFO  b.a.n.c.ConsumidorDeAvisosDelCicloKafka [app=notificaciones traza=4260f4b8-1d5e-446a-9f8e-badce7b5c1dd cu= usr=] - aporte cobrado 14dfee5c-8507-4874-9f8f-c17b37205db1 (pago 8132ef33-3186-46de-a2f1-f08898f10637) -> PREPARADO
+2026-12-02 02:19:17.891 [kafka-3] INFO  b.a.n.c.ConsumidorDeAvisosDelCicloKafka [app=notificaciones traza=4260f4b8-1d5e-446a-9f8e-badce7b5c1dd cu= usr=] - aporte aplicado 230ac4c9-3e3c-417c-9b42-efad3cc48ec1 (pago 8132ef33-3186-46de-a2f1-f08898f10637) -> CONFIRMADO
+2026-12-02 02:19:17.903 [kafka-3] INFO  b.a.n.c.ConsumidorDeAvisosDelCicloKafka [app=notificaciones traza=4260f4b8-1d5e-446a-9f8e-badce7b5c1dd cu= usr=] - aporte aplicado 230ac4c9-3e3c-417c-9b42-efad3cc48ec1 (pago 8132ef33-3186-46de-a2f1-f08898f10637) -> YA_PROCESADO
+2026-12-02 02:19:17.915 [kafka-3] INFO  b.a.n.c.ConsumidorDeAvisosDelCicloKafka [app=notificaciones traza=4260f4b8-1d5e-446a-9f8e-badce7b5c1dd cu= usr=] - aporte aplicado 0498b595-4286-4526-a386-95a95648a811 (pago 8132ef33-3186-46de-a2f1-f08898f10637) -> CONFIRMADO

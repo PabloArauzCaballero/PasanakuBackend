@@ -1,0 +1,96 @@
+# H1.S2.M6 — Paso 5: aporte por la UI web REAL con el código ACTUAL (lee la cuota) + duplicado + mayor (EJEC-3x2, 2026-12-03)
+Grupo del paso 4 (CONFORMADO, 3 cupos, periodo 1 ABIERTO). Arnés: stack/arnes/paso5.js (UI) + paso5.py (pre: saldo; post: duplicado, inválidos, mayor).
+Dobles declarados: SOLO la pasarela de dev del producto (recarga con «QR de PRUEBA» /recargas-de-prueba y aviso QR_INTEROP /qr/simulador), como el guion existente. El aporte, la lectura de la cuota, aportes, núcleo financiero y la base: reales.
+
+## Saldo previo (pre, por API): recarga de Bs 150 por integrante
+Por integrante: POST /billetera/cotizaciones 200 · POST /billetera/recargas 201 · POST /recargas-de-prueba/{orden}/pago 200 (saldoDespues 150.00).
+marca del mayor antes de las recargas = 25; después de las recargas = 25 (ver hallazgo MAYOR).
+Saldos que leyó la app en el paso (GET /billetera/{id}/saldo, conteo · disponible):       6 "disponible":{"monto":"150.00";
+
+## Red de la app por la UI (3 integrantes; cuerpos enmascarados por el arnés)
+GET /api/v1/aportes/participantes/dc1eefcf-1c44-4288-b199-7ebf993d2f28/obligaciones-abiertas?limite=20 -> 200 {"items":[{"obligacionId":"75d712b2-5813-4db8-aa5e-2d6d6a8a7a52","grupoId":"2060f051-5948-467a-9a5b-8d3957db8329","periodoId":"f3df7f8a-d997-40cd-a799-5e20858fd4a0","tipo":"APORTE_PERIODICO","pendiente":{"monto":"100.00"
+GET /api/v1/aportes/obligaciones/75d712b2-5813-4db8-aa5e-2d6d6a8a7a52 -> 200 {"obligacionId":"75d712b2-5813-4db8-aa5e-2d6d6a8a7a52","grupoId":"2060f051-5948-467a-9a5b-8d3957db8329","periodoId":"f3df7f8a-d997-40cd-a799-5e20858fd4a0","tipo":"APORTE_PERIODICO","pendiente":{"monto":"100.00","moneda":"BOB"},"estado":"PENDIENTE","venc
+POST /api/v1/aportes/obligaciones/75d712b2-5813-4db8-aa5e-2d6d6a8a7a52/pago-con-saldo -> 201 {"pagoId":"2ae33544-6885-4871-8346-f62b3a38eded","obligacionId":"75d712b2-5813-4db8-aa5e-2d6d6a8a7a52","estadoObligacion":"PAGADO","pendiente":{"monto":"0.00","moneda":"BOB"},"esNuevo":true}
+GET /api/v1/aportes/obligaciones/75d712b2-5813-4db8-aa5e-2d6d6a8a7a52 -> 200 {"obligacionId":"75d712b2-5813-4db8-aa5e-2d6d6a8a7a52","grupoId":"2060f051-5948-467a-9a5b-8d3957db8329","periodoId":"f3df7f8a-d997-40cd-a799-5e20858fd4a0","tipo":"APORTE_PERIODICO","pendiente":{"monto":"0.00","moneda":"BOB"},"estado":"PAGADO","vence":"2
+GET /api/v1/aportes/participantes/bf2c4d3b-1866-4b96-a8fb-7bb97e942ad5/obligaciones-abiertas?limite=20 -> 200 {"items":[{"obligacionId":"6da57c2c-6a15-457a-b6be-788361f31e91","grupoId":"2060f051-5948-467a-9a5b-8d3957db8329","periodoId":"f3df7f8a-d997-40cd-a799-5e20858fd4a0","tipo":"APORTE_PERIODICO","pendiente":{"monto":"100.00"
+GET /api/v1/aportes/obligaciones/6da57c2c-6a15-457a-b6be-788361f31e91 -> 200 {"obligacionId":"6da57c2c-6a15-457a-b6be-788361f31e91","grupoId":"2060f051-5948-467a-9a5b-8d3957db8329","periodoId":"f3df7f8a-d997-40cd-a799-5e20858fd4a0","tipo":"APORTE_PERIODICO","pendiente":{"monto":"100.00","moneda":"BOB"},"estado":"PENDIENTE","venc
+POST /api/v1/aportes/obligaciones/6da57c2c-6a15-457a-b6be-788361f31e91/pago-con-saldo -> 201 {"pagoId":"3295a10f-8476-4e3d-b8f7-5a4eafe27ad6","obligacionId":"6da57c2c-6a15-457a-b6be-788361f31e91","estadoObligacion":"PAGADO","pendiente":{"monto":"0.00","moneda":"BOB"},"esNuevo":true}
+GET /api/v1/aportes/obligaciones/6da57c2c-6a15-457a-b6be-788361f31e91 -> 200 {"obligacionId":"6da57c2c-6a15-457a-b6be-788361f31e91","grupoId":"2060f051-5948-467a-9a5b-8d3957db8329","periodoId":"f3df7f8a-d997-40cd-a799-5e20858fd4a0","tipo":"APORTE_PERIODICO","pendiente":{"monto":"0.00","moneda":"BOB"},"estado":"PAGADO","vence":"2
+GET /api/v1/aportes/participantes/dcf74151-47bc-4d87-bc83-28657611716b/obligaciones-abiertas?limite=20 -> 200 {"items":[{"obligacionId":"341dda5a-9cf9-445d-85d4-8aa8ab430209","grupoId":"2060f051-5948-467a-9a5b-8d3957db8329","periodoId":"f3df7f8a-d997-40cd-a799-5e20858fd4a0","tipo":"APORTE_PERIODICO","pendiente":{"monto":"100.00"
+GET /api/v1/aportes/obligaciones/341dda5a-9cf9-445d-85d4-8aa8ab430209 -> 200 {"obligacionId":"341dda5a-9cf9-445d-85d4-8aa8ab430209","grupoId":"2060f051-5948-467a-9a5b-8d3957db8329","periodoId":"f3df7f8a-d997-40cd-a799-5e20858fd4a0","tipo":"APORTE_PERIODICO","pendiente":{"monto":"100.00","moneda":"BOB"},"estado":"PENDIENTE","venc
+POST /api/v1/aportes/obligaciones/341dda5a-9cf9-445d-85d4-8aa8ab430209/pago-con-saldo -> 201 {"pagoId":"683739da-06ef-4f56-80fe-8b3fcab4253e","obligacionId":"341dda5a-9cf9-445d-85d4-8aa8ab430209","estadoObligacion":"PAGADO","pendiente":{"monto":"0.00","moneda":"BOB"},"esNuevo":true}
+GET /api/v1/aportes/obligaciones/341dda5a-9cf9-445d-85d4-8aa8ab430209 -> 200 {"obligacionId":"341dda5a-9cf9-445d-85d4-8aa8ab430209","grupoId":"2060f051-5948-467a-9a5b-8d3957db8329","periodoId":"f3df7f8a-d997-40cd-a799-5e20858fd4a0","tipo":"APORTE_PERIODICO","pendiente":{"monto":"0.00","moneda":"BOB"},"estado":"PAGADO","vence":"2
+
+Doble toque a propósito sobre «Aportar Bs 100,00» en las 3 corridas: «segundo toque: botón ya no disponible» y «POST /pagos enviados por la app: 1» (95.3.4).
+segundo toque: botón ya no disponible
+POST /pagos enviados por la app: 1
+segundo toque: botón ya no disponible
+POST /pagos enviados por la app: 1
+
+## Duplicado e inválidos (post, por API, con el pedido EXACTO de la app: misma URL, cuerpo {} y la misma Idempotency-Key)
+aviso de la pasarela (doble) 61: 200 PROCESADO
+aviso de la pasarela (doble) 01: 200 PROCESADO
+DUPLICADO (LIMITE): 200 pagoId igual=True esNuevo=False · filas aportes.pago de esa obligacion=1
+INVALIDO misma clave con otro cuerpo: 400 AP-VAL-02
+INVALIDO pagar la cuota ajena: 422 AP-CU21-06
+INVALIDO sin Idempotency-Key: 400 AP-VAL-02
+filas aportes.pago de esa obligacion tras duplicado e invalidos = 1
+Lectura honesta: «misma clave con otro cuerpo» da 400 AP-VAL-02 porque pago-con-saldo NO acepta campo monto (lista blanca: el importe lo fija el servidor), no por conflicto de idempotencia; el conflicto clave/cuerpo no se puede ejercitar en este endpoint (su cuerpo es vacío).
+
+## base: obligaciones de la cuota 1 (participante, estado, pagado, pendiente)
+   bf2c4d3b | PAGADO | 100.00 | 0.00
+   dc1eefcf | PAGADO | 100.00 | 0.00
+   dcf74151 | PAGADO | 100.00 | 0.00
+
+## mayor desde la marca tras las recargas (solo los asientos del aporte)
+  mayor · asientos del aporte hecho por la UI (numero, origen, glosa, Σdebe, Σhaber):
+    26 | PAGO | Aporte cobrado, pago 2ae33544-6885-4871-8346-f62b3a38eded | 100.00 | 100.00 | CUADRA
+    27 | PAGO | Aporte cobrado, pago 3295a10f-8476-4e3d-b8f7-5a4eafe27ad6 | 100.00 | 100.00 | CUADRA
+    28 | PAGO | Aporte cobrado, pago 683739da-06ef-4f56-80fe-8b3fcab4253e | 100.00 | 100.00 | CUADRA
+      asiento 26: 2.1.01 Dinero electrónico por pagar — usuarios  debe     100.00 haber       0.00 BOB
+      asiento 26: 2.1.02 Dinero electrónico por pagar — grupos    debe       0.00 haber     100.00 BOB
+      asiento 27: 2.1.01 Dinero electrónico por pagar — usuarios  debe     100.00 haber       0.00 BOB
+      asiento 27: 2.1.02 Dinero electrónico por pagar — grupos    debe       0.00 haber     100.00 BOB
+      asiento 28: 2.1.01 Dinero electrónico por pagar — usuarios  debe     100.00 haber       0.00 BOB
+      asiento 28: 2.1.02 Dinero electrónico por pagar — grupos    debe       0.00 haber     100.00 BOB
+    total del tramo: Σdebe=300.00 Σhaber=300.00
+    pedido: {"telefonoE164": "<enmascarado>", "credencial": "<enmascarado>", "huellaDispositivo": "<enmascarado>", "plataforma": "WEB", "factor": {"tipo": "TOTP", "valor": "<enmascarado>"}}
+    -> 200 {"sesionId": "c5fac720-6c39-4fa9-b647-6bf64c34242c", "expiraEn": "2026-12-03T12:57:41.497862Z", "requiereFactorAdicional": false, "dispositivoConfiable": false, "tokenAcceso": "<enmascarado>", "tokenRefresco": null}
+    pedido: {"referenciaProveedor": "SIM-BF8AA3B95B96855D"}
+    -> 200 {"estado": "PROCESADO", "webhookId": "2f92826d-bdb4-4af9-ba31-c0d9502e295d", "pagoId": "3295a10f-8476-4e3d-b8f7-5a4eafe27ad6", "motivo": null}
+    pedido: {"referenciaProveedor": "SIM-8AA9C88317ECB42C"}
+    -> 200 {"estado": "PROCESADO", "webhookId": "ec9fcd78-e555-4a33-b41a-6e7f90df335f", "pagoId": "683739da-06ef-4f56-80fe-8b3fcab4253e", "motivo": null}
+    pedido: {"telefonoE164": "<enmascarado>", "credencial": "<enmascarado>", "huellaDispositivo": "<enmascarado>", "plataforma": "IOS"}
+    -> 200 {"sesionId": "ae5f9ebd-701b-4d1d-a566-ef86757d7fcd", "expiraEn": "2026-12-03T12:57:42.153052Z", "requiereFactorAdicional": false, "dispositivoConfiable": false, "tokenAcceso": "<enmascarado>", "tokenRefresco": "<enmascarado>"}
+    pedido: {}
+    -> 200 {"pagoId": "3295a10f-8476-4e3d-b8f7-5a4eafe27ad6", "obligacionId": "6da57c2c-6a15-457a-b6be-788361f31e91", "estadoObligacion": "PAGADO", "pendiente": {"monto": "0.00", "moneda": "BOB"}, "esNuevo": false}
+    pedido: {"monto": {"monto": "1.00", "moneda": "BOB"}}
+    -> 400 {"codigo": "AP-VAL-02", "mensaje": "Revisa el formato de los datos enviados.", "trazaId": "a8f9802b-8603-45b9-99f1-7abc16eea11e"}
+    -> 200 {"sesionId": "f259e40b-2cf0-44f6-8990-dbb7d5a3c030", "expiraEn": "2026-12-03T12:57:42.514185Z", "requiereFactorAdicional": false, "dispositivoConfiable": false, "tokenAcceso": "<enmascarado>", "tokenRefresco": "<enmascarado>"}
+    -> 422 {"codigo": "AP-CU21-06", "mensaje": "Esa obligacion no es tuya.", "detalle": {}, "trazaId": "79b21aab-e354-44ef-a3ce-4ef1c88ad543"}
+    -> 400 {"codigo": "AP-VAL-02", "mensaje": "Revisa el formato de los datos enviados.", "trazaId": "03cab17a-175a-4ebb-aeed-a95f5bef4a71"}
+
+## Cuadre (consulta usada, solo lectura)
+SELECT a.numero, a.origen_tipo, sum(m.debe), sum(m.haber) FROM nucleo_financiero.asiento_contable a JOIN nucleo_financiero.movimiento_contable m ON m.asiento_id=a.id WHERE a.numero > 25 GROUP BY 1,2 (scripts/ciclo_central_recorrido.py:mayor_desde)
+Esperado: 3 aportes × Bs 100,00 = Bs 300,00. Mayor: Σdebe=300.00 Σhaber=300.00, 3 asientos PAGO que cuadran. Obligaciones: 3/3 PAGADO, pendiente 0.00. Redondeo: no aplica (importes enteros, sin división).
+
+## Lo que se ve (capturas miradas)
+- 01-grupo: «Aportar Bs 100,00 · vence el 16 dic 2026» y «Si no la pagás hasta el 16 dic 2026, la cuota queda vencida».
+- 02-aportar: «Te falta pagar Bs 100,00», «Saldo disponible Bs 150,00 · Después de pagar te queda Bs 50,00», botón naranja «Aportar Bs 100,00».
+- 03-resultado: «Tu aporte quedó registrado · Pagado».
+
+## Consola y red
+En las 3 corridas, el único error de consola es GET /usuarios/yo/foto-de-perfil -> 404 (sin foto, ya registrado). Sin 4xx/5xx en aportes.
+      3 GET /api/v1/usuarios/yo/foto-de-perfil -> 404 
+
+## Hallazgos (registrados para su dueño; fuera del lote apps/movil)
+- MAYOR (regla 91.1.5): las 3 recargas confirmadas por el camino real (orden_recarga ACREDITADA, saldoDespues 150.00) NO dejaron asiento: la marca del mayor fue 25 antes y 25 después; asiento_contable por origen = BILLETERA 12 (las de la semilla), PAGO 14, ENTREGA 1, COBERTURA 1. Los aportes sí asientan (2.1.01 usuarios -> 2.1.02 grupos). Dueño: nucleo-financiero (CU-10/CU-11 vs CU-24).
+- TRAZA (regla 98.5): el consumidor CU-24 registra los asientos del aporte con «traza=sin-traza»: el correlationId no viaja en el evento hasta núcleo financiero.
+2026-12-03 04:55:26.516 [kafka-2] INFO  b.a.n.a.CU24RegistrarAsiento [app=nucleo-financiero traza=sin-traza cu= ] - CU-24 · Asiento contable registrado: id=03887c8c-26e2-4098-a76e-b2ef209dbdb4, numer
+2026-12-03 04:56:41.123 [kafka-2] INFO  b.a.n.a.CU24RegistrarAsiento [app=nucleo-financiero traza=sin-traza cu= ] - CU-24 · Asiento contable registrado: id=2f10b8a7-9651-4673-8622-c90de849de25, numer
+2026-12-03 04:57:18.468 [kafka-2] INFO  b.a.n.a.CU24RegistrarAsiento [app=nucleo-financiero traza=sin-traza cu= ] - CU-24 · Asiento contable registrado: id=d200354c-1f83-4311-85d4-3b32e3fe5da3, numer
+- UX: la pantalla de resultado «Tu aporte quedó registrado» no tiene acción para volver al grupo (solo la flecha). Para EJEC-3z2.
+
+## No cubierto
+- Reversa del aporte (contra-asiento) no se ejercitó en esta vuelta; el guion la tiene (reversa_del_aporte) y la corrió en EJEC-5.
+- Pago por QR (canal de pasarela) desde la app: la app solo paga con saldo (P-06).

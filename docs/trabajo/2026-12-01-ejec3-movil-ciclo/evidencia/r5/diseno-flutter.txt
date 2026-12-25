@@ -1,0 +1,10 @@
+No issues found!
+Changed test/widget/como_en_un_telefono_estado_test.dart
+Formatted 213 files (2 changed) in 0.66 seconds.
+fmt-rc=1
+00:31 +174: All tests passed!
+front-rc=0
+00:02 +16: All tests passed!
+a11y-rc=0
+00:04 +20: All tests passed!
+goldens-rc=0

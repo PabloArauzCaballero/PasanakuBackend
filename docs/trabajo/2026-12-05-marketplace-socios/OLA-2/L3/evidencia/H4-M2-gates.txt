@@ -1,0 +1,37 @@
+$ python3 scripts/verificar_pruebas_web.py → EXIT=0
+operaciones con el estado HTTP fuera de su contrato: 23
+servicios con sabana de seguridad: 15
+La capa web esta cubierta segun ADR-043.
+
+$ python3 scripts/verificar_criterios.py → EXIT=0
+casos de uso implementados y verificados: 111
+pendientes de implementar (18): CU-05 (identidad), CU-140 (publicidad), CU-141 (publicidad), CU-142 (publicidad), CU-143 (publicidad), CU-144 (publicidad), CU-145 (publicidad), CU-146 (publicidad) …
+Sin divergencias entre la boveda y el codigo.
+
+$ python3 -I scripts/verificar_boveda.py → EXIT=0
+
+TODO OK
+
+$ python3 scripts/verificar_seguridad.py
+## corrida 1: EXIT=1 — FALLA patrones prohibidos (codigo de L3): seccion-de-documentos.ts:84 Math.random (id de DOM) y CribadosRepositorio.java:34/40 SQL concatenado (constante de columnas). PRODUCT_BUG de estilo de seguridad: corregidos (contador por instancia; SQL en text block literal).
+## corrida 2: EXIT=0
+TODO OK · 12 aviso(s)
+
+## re-verificacion del area tocada tras el fix
+$ ./gradlew :servicios:cumplimiento:spotlessApply :servicios:cumplimiento:test :servicios:cumplimiento:webTest :servicios:cumplimiento:integrationTest --no-daemon -q → EXIT=0
+cumplimiento test: tests=38 failures=0 errors=0
+cumplimiento webTest: tests=111 failures=0 errors=0
+cumplimiento integrationTest: tests=382 failures=0 errors=0
+$ yarn lint (backoffice) → EXIT=0 · yarn ng test --include socios/** → 39 passed
+
+## regresion del backoffice completo
+$ cd apps/backoffice && yarn test:front --watch=false → EXIT=1
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL   backoffice  src/app/nucleo/matriz-de-roles.spec.ts > matriz de roles · qué secciones abre cada rol del catálogo > el catálogo parseado tiene los treinta y siete roles y la prueba cubre cada uno (si se agrega un rol, hay que decidir qué ve)
+ Test Files  1 failed | 221 passed (222)
+      Tests  1 failed | 1608 passed (1609)
+  AssertionError: expected 38 to be 37 (src/app/nucleo/matriz-de-roles.spec.ts:67)
+  Clasificacion: DATA/ajeno — el rol global ANUNCIANTE lo sembro la orquestadora en dae991d98 (infra/seeders/minimos/10-roles-y-permisos.json); L3 no toca seeders ni nucleo/matriz-de-roles. Falta decidir que ve ANUNCIANTE en el backoffice (nada: es rol del portal) y agregarlo a ESPERADO. Registrado, no tocado.
+$ yarn build → EXIT=0
+Output location: /home/user/PasanakuBackend/apps/backoffice/dist/backoffice
+

@@ -1,0 +1,9 @@
+$ ./gradlew :servicios:nucleo-financiero:test webTest integrationTest --continue --rerun-tasks   (HEAD 5bdac084 = codigo de 8bfcde17; Testcontainers postgres:16)
+BUILD SUCCESSFUL in 4m 24s
+exit=0
+== test
+TOTAL tests=109 fallidos=0
+== webTest
+TOTAL tests=113 fallidos=0
+== integrationTest
+TOTAL tests=522 fallidos=0

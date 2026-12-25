@@ -1,0 +1,20 @@
+00:00 +0: loading /home/user/PasanakuBackend/apps/movil/test/pasanaku/detalle_del_grupo_test.dart
+00:00 +0: el grupo por dentro correcto: una tarjeta por cupo, con el libre a la vista, e invitar para el organizador
+00:00 +1: el grupo por dentro correcto: «Ver quién pidió unirse» va debajo de invitar y abre las solicitudes
+00:01 +2: el grupo por dentro límite: con todos firmados el organizador ve «Iniciar sorteo»
+00:01 +3: el grupo por dentro quien tiene que firmar lo ve primero, y la tarjeta abre su información sin teléfono
+00:01 +4: el grupo por dentro inválido: si el servidor no deja ver el grupo, se ofrece reintentar
+00:01 +5: firmar el reglamento correcto: sin la casilla no firma; con la casilla firma ese texto
+00:01 +6: firmar el reglamento inválido: si el reglamento cambió, se dice y no se cierra
+00:02 +7: sorteo con la ruleta correcto: girar muestra el orden que dio el servidor
+00:02 +8: sorteo con la ruleta correcto (movimiento reducido): girar muestra el orden que dio el servidor
+00:02 +9: sorteo con la ruleta quien sale se va de la ruleta; al final se rearma con todos
+00:03 +10: sorteo con la ruleta límite: con el sorteo ya hecho se ve el orden sin girar
+00:03 +11: sorteo con la ruleta inválido: si el servidor rechaza el sorteo, se dice y se puede reintentar
+00:04 +12: sorteo con la ruleta la ruleta deja el segmento pedido bajo la aguja
+00:04 +13: esperando la primera cuota correcto: AP-CU60-11 dice cuántos faltan y quiénes, y apaga el sorteo con motivo
+00:04 +14: esperando la primera cuota límite: falta un solo cupo y lo dice en singular
+00:04 +15: esperando la primera cuota inválido: AP-CU60-12 (aportes no contestó) se explica sin inventar cupos
+00:04 +16: acceso a cobrar mi turno aparece para el integrante de un grupo conformado
+00:04 +17: acceso a cobrar mi turno no aparece mientras el grupo está en inscripción
+00:04 +18: All tests passed!

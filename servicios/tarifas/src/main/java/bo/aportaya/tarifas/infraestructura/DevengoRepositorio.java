@@ -38,6 +38,10 @@ public class DevengoRepositorio {
                 .fetchOptional(this::aDevengo);
     }
 
+    /**
+     * F1.L5.M14 · D21: la comision es un porcentaje unico, sin descuento. La columna {@code monto_descuento} deja de
+     * escribirse (fase EXPANDIR: queda en su DEFAULT 0); su DROP esta declarado en {@code CONTRAER_L5M14}.
+     */
     public UUID registrar(
             DSLContext dsl,
             UUID conceptoId,
@@ -49,7 +53,6 @@ public class DevengoRepositorio {
             UUID referenciaId,
             Dinero base,
             Dinero comision,
-            Dinero descuento,
             Dinero impuesto,
             Dinero total,
             String estado,
@@ -69,7 +72,6 @@ public class DevengoRepositorio {
                 .set(DSL.field("referencia_id", UUID.class), referenciaId)
                 .set(DSL.field("monto_base", BigDecimal.class), base.monto())
                 .set(DSL.field("monto_comision", BigDecimal.class), comision.monto())
-                .set(DSL.field("monto_descuento", BigDecimal.class), descuento.monto())
                 .set(DSL.field("monto_impuesto", BigDecimal.class), impuesto.monto())
                 .set(DSL.field("monto_total", BigDecimal.class), total.monto())
                 .set(DSL.field("moneda", String.class), total.moneda().name())
@@ -84,16 +86,19 @@ public class DevengoRepositorio {
     /**
      * Toma el devengo con candado de fila.
      *
-     * <p>No hay UPDATE que sirva de barrera —la tabla es append-only—, asi que la
-     * exclusion la da el {@code FOR UPDATE}: dos cobros del mismo devengo se ponen en
-     * fila y el segundo ve el cargo que dejo el primero.
+     * <p>No hay UPDATE que sirva de barrera —la tabla es append-only—: dos cobros del mismo devengo se ponen en fila
+     * con un candado consultivo de transaccion por devengo, y el segundo, al leer despues del candado, ve el cargo que
+     * dejo el primero.
+     *
+     * <p>EJ1-N1: antes era {@code SELECT ... FOR UPDATE}, que PostgreSQL solo concede con privilegio UPDATE; el rol de
+     * produccion ({@code svc_tarifas}) no lo tiene sobre {@code devengo_comision} (append-only, 03_permisos.sql), y el
+     * cobro fallaba con 42501. La suite no lo veia porque conecta como dueno de la base. Respaldo en la base:
+     * {@code uq_cargo_comision_cobrado} (R-TAR-19), un solo cargo COBRADO por devengo.
      */
     public Optional<Devengo> bloquear(DSLContext dsl, UUID id) {
-        return dsl.select(campos())
-                .from(DSL.table(DSL.name("tarifas", "devengo_comision")))
-                .where(DSL.field("id", UUID.class).eq(id))
-                .forUpdate()
-                .fetchOptional(this::aDevengo);
+        dsl.execute(
+                "SELECT pg_advisory_xact_lock(hashtextextended(?, 0::bigint))", "tarifas.devengo_comision|cobro|" + id);
+        return ver(dsl, id);
     }
 
     /** Cuantos cargos fallidos lleva: es lo que decide si pasa a cobranza. */

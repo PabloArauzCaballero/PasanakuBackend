@@ -6,6 +6,11 @@ spring:
   threads:
     virtual:
       enabled: true                 # ADR-015: la carga es de E/S, no reactiva
+  jackson:
+    deserialization:
+      # H13.S1.M2 · el contrato dice `additionalProperties: false`: un campo que no declara se RECHAZA (400), no se
+      # ignora en silencio (96.2.2, mass assignment). El valor por omision de Spring Boot es `false`.
+      fail-on-unknown-properties: true
   datasource:
     url: ${BD_URL}                  # por PgBouncer, modo transaccion
     username: svc_cumplimiento
@@ -19,6 +24,30 @@ spring:
 
 aportaya:
   esquema: cumplimiento
+  servicios:
+    # H4.S5.M2: el consumo de limites y el nivel de la cuenta los da su dueno por contrato (regla 98.1.1).
+    nucleo-financiero: ${URL_NUCLEO_FINANCIERO:http://nucleo-financiero:8080}
+    # Donde cumplimiento entra con su cuenta de servicio (ADR-024, unico emisor).
+    identidad: ${URL_IDENTIDAD:http://identidad:8080}
+  resiliencia:
+    # Circuit breaker de los clientes hacia otros servicios (regla 98.2.3). Valores SINTETICOS del plan de
+    # resiliencia (evidencia/carril-S2/DEUDA-circuit-breaker-clientes-http.md), los mismos de garantia.
+    circuito:
+      ventana: 10                   # llamadas que se miran, y minimo para juzgar
+      umbral-de-fallos: 50          # % de fallos (red, timeout, 5xx, cuerpo ilegible) que lo abre
+      espera-abierto: PT30S         # cuanto se deja de llamar antes de probar
+      llamadas-de-prueba: 3         # llamadas de prueba en semiabierto
+  cumplimiento:
+    nucleo-financiero:
+      timeout: PT3S
+      # Identidad de SERVICIO con que cumplimiento pregunta el consumo de limites (rol SERVICIO_CUMPLIMIENTO, regla
+      # 98.6). Vacia = sin credencial: CU-40 DENIEGA (falla cerrado), no autoriza a ciegas. A medias (telefono sin
+      # clave o sin semilla TOTP) el servicio NO arranca. El vacio no es un secreto por omision: es la ausencia de
+      # credencial, y su efecto es negar (regla 90.3.4). La cuenta la pide sesiones/pedidos/I.md (P-I-2, P-I-3).
+      cuenta-servicio:
+        telefono: ${CUMPLIMIENTO_SERVICIO_TELEFONO:}
+        clave: ${CUMPLIMIENTO_SERVICIO_CLAVE}
+        factor-totp-semilla: ${CUMPLIMIENTO_SERVICIO_TOTP_SEMILLA:}
   outbox:
     intervalo: PT1S                 # relevo: lee el outbox y publica DESPUES del commit
   jwt:
@@ -83,3 +112,32 @@ cumplimiento:
   # Que operaciones cuentan como salida de dinero para el alcance de la lice
   # ncia.
   servicios-de-salida: RETIRO
+  # MKT Ola 2 (CU-143, lote L3): el cribado de contrapartes contra las listas restrictivas.
+  cribado:
+    # Similitud minima (0-1, Levenshtein sobre el nombre normalizado) para una coincidencia DIFUSA. PROPUESTO por el
+    # lote L3, sin fuente regulatoria: lo fija cumplimiento (regla 97.5.4). La coincidencia exacta y el NIT igual
+    # cuentan siempre.
+    umbral-similitud: 0.9
+    # DOBLE DECLARADO de FuenteDeListas (regla 65, ambiguedad A2-11) hasta importar los datasets de las listas desde
+    # su fuente (regla 97.5.3). Lo que coteje contra el doble queda marcado en `versiones_listas` con esta version.
+    doble:
+      version: DOBLE-DECLARADO-A2-11
+      # R0-H2: el doble NO se instala salvo que esto sea true. Apagado (por defecto en todo entorno) el cribado
+      # falla cerrado (503 sin fila). Solo el perfil `local` lo enciende (seccion al final de este archivo).
+      habilitado: false
+      # false = las listas no estan disponibles: el cribado falla cerrado (503) y no se registra.
+      disponible: ${CRIBADO_DOBLE_DISPONIBLE:true}
+      # Registros SINTETICOS (nunca personas ni empresas reales), «nombre|nit» separados por «;». Sirven para
+      # ejercitar la coincidencia en TEST; vacio = ninguna coincidencia posible.
+      registros: ${CRIBADO_DOBLE_REGISTROS:Empresa Sintetica Restringida SRL|9990001;Comercial Ficticia de Prueba SA|}
+
+---
+# R0-H2 · perfil local: el doble declarado de listas (registros SINTETICOS) para desarrollar el alta del socio.
+spring:
+  config:
+    activate:
+      on-profile: local
+cumplimiento:
+  cribado:
+    doble:
+      habilitado: true

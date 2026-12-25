@@ -1,0 +1,56 @@
+{
+  "servicio": "aportes",
+  "operacion": "consultarMiPagoSimulado",
+  "metodo": "get",
+  "ruta": "/qr/simulador/pagos/{pagoId}",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "pagoId": "3e0d56cb-f36c-4c31-8329-eb506317972f",
+        "obligacionId": "e033cd75-8088-4e6f-80bb-731a60bc8be4",
+        "periodoId": "2b590072-c27c-4cfe-816d-a9374edd56d7",
+        "monto": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "estadoAviso": "SIN_AVISO"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "pagoId": "3e0d56cb-f36c-4c31-8329-eb506317972f",
+        "obligacionId": "e033cd75-8088-4e6f-80bb-731a60bc8be4",
+        "periodoId": "2b590072-c27c-4cfe-816d-a9374edd56d7",
+        "monto": {
+          "monto": "0.00",
+          "moneda": "BOB"
+        },
+        "estadoAviso": "SIN_AVISO"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "pagoId": "3e0d56cb-f36c-4c31-8329-eb506317972f",
+        "obligacionId": "e033cd75-8088-4e6f-80bb-731a60bc8be4",
+        "periodoId": "2b590072-c27c-4cfe-816d-a9374edd56d7",
+        "monto": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "estadoAviso": "SIN_AVISO"
+      }
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU21-07",
+        "mensaje": "No verificable",
+        "detalle": {},
+        "trazaId": "traza-consultarMiPagoSimulado-rechazo"
+      }
+    }
+  }
+}

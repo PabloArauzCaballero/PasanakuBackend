@@ -65,6 +65,9 @@ bien) y **sanciones** (qué pasa si no).
 
 ## Paquete: Habilitación del Organizador
 
+> [!warning] RETIRADO (D25, Pablo 2026-12-10)
+> `solicitud_organizador`, `decision_habilitacion`, `diligencia_reforzada_comprobada`, `requisito_habilitacion`, `capacitacion_organizador` y `contrato_organizador` ya no están en el modelo (`CONTRAER_H5S1M3`); CU-90/91/92 están en `docs/CasosDeUso/retirados/`. Las fichas de abajo se conservan como historial; el creador con KYC administra sin habilitación previa.
+
 ### `Organizador` / `organizador` — Raíz de agregado
 
 **Qué es.** Un usuario habilitado para administrar grupos de terceros, con su
@@ -127,6 +130,26 @@ fundamento, y el postulante sabe qué le faltó para volver a intentar.
 **Por qué debe existir.** Sin solicitud formal, ser organizador sería marcar una
 casilla, y la plataforma estaría entregando la administración de dinero ajeno sin
 evaluación ni registro de quién autorizó qué.
+
+---
+
+### `DiligenciaReforzadaComprobada` / `diligencia_reforzada_comprobada`
+
+**Qué es.** La constancia local de que `kyc` confirmó, para una persona, la verificación que presentó como
+diligencia reforzada al postular.
+
+**Para qué sirve (negocio).** R-UIF-09: sin diligencia reforzada no se administra plata ajena. Desde que el
+expediente vive en `kyc` (H4.S3.M3), organizador no puede apuntar una FK a su tabla (regla 98.1.1). Antes de
+aceptar la postulación le pregunta a `kyc` y deja acá lo que le contestaron. `solicitud_organizador.kyc_reforzado_id`
+apunta a esta tabla, así que la base sigue rechazando un identificador que nadie comprobó.
+
+**Por qué debe existir.** Sin ella, cualquier UUID pasaba como diligencia reforzada una vez cortada la FK: el control
+quedaba solo en el código y una escritura directa lo salteaba.
+
+- `id`: el identificador de la verificación en `kyc`, referencia lógica y no FK.
+- `usuarioId`: la persona para la que `kyc` dijo que la verificación es suya.
+- `nivel`: el nivel que informó `kyc`. Queda vacío en las filas heredadas de antes del corte.
+- `comprobadaEn`: cuándo se comprobó, o la fecha de la solicitud en las filas heredadas.
 
 ---
 
@@ -441,3 +464,23 @@ Y lo que sí existe hoy, para que no se confunda con lo anterior:
 | `OrganizadorDigital` + reglas | Todo grupo depende de que una persona esté disponible y sea confiable. |
 | `TareaAutomatizada` (idempotente) | Un cron ejecutado dos veces cobra dos veces. |
 | `EjecucionTarea` | La automatización es una caja negra que mueve plata sin poder explicarse. |
+
+
+---
+
+## Tablas incorporadas después de la redacción original
+
+> Fichas escritas para el catálogo de datos (trabajo `docs/trabajo/2026-10-16-tableros-por-rol`, H7). Cada
+> afirmación sale de la fuente que se cita al pie de la ficha: no agregan reglas, las explican.
+
+### `DecisionHabilitacion` / `decision_habilitacion`
+
+**Qué es.** Cada resolución sobre una postulación a organizador: aprobar, rechazar y, en revisión, confirmar o revocar.
+
+**Para qué sirve (negocio).** Que habilitar a alguien para administrar grupos de plata ajena sea una decisión registrada, con autor y motivo, y que una revocación posterior quede tan documentada como la aprobación.
+
+**Por qué debe existir.** Sin ella, la habilitación sería un estado en la solicitud: se perdería quién aprobó, con qué requisitos cumplidos y por qué se revocó después.
+
+**A nivel de sistema.** Append-only. `fase` ∈ RESOLUCION/REVISION y `decision` ∈ APROBAR/RECHAZAR/CONFIRMAR/REVOCAR. `revision` crece por solicitud. El motivo no puede ser vacío. `evidencia_requisitos` conserva qué se verificó. La escritura pasa por un solo lugar (`BitacoraDeHabilitacion`), así ninguna resolución queda fuera del historial.
+
+*Fuente: CU-90; `docs/Restricciones.md`; `servicios/organizador/.../BitacoraDeHabilitacion.java`.*

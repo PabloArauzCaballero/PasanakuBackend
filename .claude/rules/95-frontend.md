@@ -81,6 +81,8 @@ fácil.
 
 1. Ningún cambio visual se declara terminado sin **prueba visual real**: capturas en los tres
    viewports, en ambos temas si existen, y con los estados relevantes. Ver `visual-proof`.
+   Las capturas **no se versionan en el repo**: se publican como artifact de CI o adjunto del PR y el
+   `REPORTE.md` las enlaza (regla 40). Las goldens de test sí se versionan, bajo `*/goldens/`.
 2. **Mirar la captura es parte de la verificación.** Tomarla y no revisarla no cuenta.
 3. **Consola y red sin errores nuevos** es condición de cierre.
 4. Un E2E funcional en verde sin inspección visual solo alcanza "verificado funcionalmente".
@@ -91,4 +93,8 @@ fácil.
 `frontend-design-system` · `css-architecture` · `frontend-ux-states` · `frontend-forms-ux` ·
 `angular-forms` · `frontend-accessibility` · `frontend-responsive-layout` · `frontend-data-tables` ·
 `frontend-motion` · `frontend-security` · `frontend-error-monitoring` · `ui-quality-review` ·
-`visual-proof` · `angular-development`
+`visual-proof` · `angular-development` · `apple-design` · `emil-design-eng` · `mobile-native` ·
+`animate` · `animation-vocabulary` · `find-animation-opportunities` · `improve-animations` ·
+`review-animations` · `fixing-motion-performance` · `fixing-accessibility` · `break-ui` ·
+`improve-ui` · `frontend-design` · `web-design-guidelines` · `pasanaku-diseno` ·
+`pasanaku-app-movil-ux` · `pasanaku-movimiento` · `pasanaku-ui-componentes`

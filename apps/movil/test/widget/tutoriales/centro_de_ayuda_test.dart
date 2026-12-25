@@ -4,6 +4,7 @@ import 'package:aportaya_movil/dominio/tutoriales/avance.dart';
 import 'package:aportaya_movil/dominio/tutoriales/modelo.dart';
 import 'package:aportaya_movil/infraestructura/almacen_de_progreso_seguro.dart';
 import 'package:aportaya_movil/pantallas/soporte/pantalla_centro_de_ayuda.dart';
+import 'package:aportaya_movil/pantallas/soporte/temas_de_ayuda.dart';
 import 'package:aportaya_movil/dominio/tutoriales/registro.dart';
 import 'package:aportaya_movil/proveedores/tutoriales.dart';
 import 'package:flutter/material.dart';
@@ -130,6 +131,30 @@ void main() {
     await tester.enterText(find.byType(TextField).first, 'zzzzz');
     await tester.pump();
     expect(find.textContaining('Ningún tutorial coincide'), findsOneWidget);
+  });
+
+  testWidgets('el tema elegido recorta la lista con categorías del registro', (
+    tester,
+  ) async {
+    final contenedor = _contenedor({
+      Capacidad.sesion,
+    }, AlmacenDeProgresoSeguro(AlmacenEnMemoria()));
+    await montarCentro(tester, contenedor);
+
+    // Los temas son tarjetas (H6.S4.M5): cada una dice cuántos tutoriales tiene.
+    expect(find.byType(TemasDeAyuda), findsOneWidget);
+    expect(find.text('1 tutorial'), findsNWidgets(2));
+    await tester.tap(find.text('Tu plata'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Entender tu saldo'), findsWidgets);
+    expect(find.text('Qué es AportaYa'), findsNothing);
+    expect(find.text('Tu plata'), findsWidgets);
+
+    // Tocar otra vez el mismo tema lo suelta y vuelve a mostrar todo.
+    await tester.tap(find.text('Tu plata').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Qué es AportaYa'), findsWidgets);
   });
 
   testWidgets('lo completado se ve completado y se puede repetir', (

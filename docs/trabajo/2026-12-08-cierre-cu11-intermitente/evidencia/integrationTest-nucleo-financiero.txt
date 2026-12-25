@@ -1,0 +1,7 @@
+
+* Try:
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+
+BUILD FAILED in 4m 29s
+33 actionable tasks: 1 executed, 32 up-to-date
+rc=1

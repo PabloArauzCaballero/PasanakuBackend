@@ -1,5 +1,5 @@
 -- Gobierno, licencia y atención al consumidor financiero.
--- GENERADO desde seeders/minimos/08-gobierno-y-licencia.json — no editar a mano.
+-- GENERADO desde infra/seeders/minimos/08-gobierno-y-licencia.json — no editar a mano.
 
 DO $$
 BEGIN

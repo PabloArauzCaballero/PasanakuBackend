@@ -1,0 +1,33 @@
+HEAD=d467b12a56fccf6ffc92c0cc1edc446dffc0cf77 · job pruebas
+=== ./gradlew test
+BUILD SUCCESSFUL in 2m 56s
+exit=0 (178s)
+=== ./gradlew webTest
+BUILD SUCCESSFUL in 5s
+exit=0 (5s)
+=== ./gradlew integrationTest
+BUILD SUCCESSFUL in 11m 29s
+exit=0 (689s)
+=== ./gradlew contractTest
+BUILD SUCCESSFUL in 31s
+exit=0 (32s)
+=== ./gradlew sagaTest
+BUILD SUCCESSFUL in 27s
+exit=0 (27s)
+=== ./gradlew jacocoTestCoverageVerification --continue
+BUILD SUCCESSFUL in 8s
+exit=0 (9s)
+
+=== totales por corredor (suma de build/test-results/<corredor>/*.xml)
+test: tests=1064 fallos+errores=0 skipped=0
+webTest: tests=1305 fallos+errores=0 skipped=0
+integrationTest: tests=2961 fallos+errores=0 skipped=0
+contractTest: tests=72 fallos+errores=0 skipped=0
+sagaTest: tests=8 fallos+errores=0 skipped=0
+=== dirigidos
+CU71SnapshotTitularRolRealTest: tests="4" skipped="0" failures="0" errors="0"  [integrationTest]
+MatrizDeAutorizacionContratoTest: tests="8" skipped="0" failures="0" errors="0"  [contractTest]
+CU14ContraAsientoTest: tests="4" skipped="0" failures="0" errors="0"  [integrationTest]
+CU14ContraAsientoBordesTest: tests="3" skipped="0" failures="0" errors="0"  [integrationTest]
+CU14ContraAsientoDuplicadoTest: tests="4" skipped="0" failures="0" errors="0"  [integrationTest]
+CU21ObligacionesAbiertasDelParticipanteTest: tests="6" skipped="0" failures="0" errors="0"  [integrationTest]

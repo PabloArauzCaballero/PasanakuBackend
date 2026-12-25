@@ -1,0 +1,204 @@
+package bo.aportaya.entregas.aplicacion;
+
+import bo.aportaya.entregas.aplicacion.PasosDeEntregaAutomatica.Pendiente;
+import bo.aportaya.entregas.dominio.puertos.MetodoDeDesembolso;
+import bo.aportaya.plataforma.dominio.CodigoError;
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.dominio.Reloj;
+import java.time.Duration;
+import java.time.ZoneOffset;
+import java.util.Set;
+import java.util.UUID;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.stereotype.Service;
+
+/**
+ * F3.L2.M01 · {@code entregas} fondea sola cuando {@code aportes} avisa que el recaudo del periodo esta listo
+ * ({@code aportes.periodo_recaudado}). Nadie tiene que pedir la entrega a mano.
+ *
+ * <p>La saga (regla 98.3, ADR-028) tiene su estado en {@code entregas.estado_saga}, una fila por periodo:
+ *
+ * <ol>
+ *   <li>El aviso se registra con la marca del evento en la MISMA transaccion: un aviso repetido es un no-op.
+ *   <li>Se busca el turno del periodo en la copia de {@code grupos}. Si todavia no llego, la saga espera: la toma el
+ *       barrido cuando llegue (fuera de orden).
+ *   <li>Se fondea con {@link CU22EntregarPozoCompleto}: le pregunta el recaudo a {@code aportes} FUERA de toda
+ *       transaccion. Si {@code aportes} no responde, no se escribe nada y el barrido reintenta.
+ *   <li>La clave {@code fondeo-auto-<periodoId>} sale del hecho, no del mensaje, y el fondeo es unico por turno: dos
+ *       avisos del mismo periodo (gracia vencida y despues completo) completan el MISMO fondeo.
+ * </ol>
+ *
+ * <p>No toca el fondo del grupo (eso espera a L-01): si falta plata, la entrega queda bloqueada con la deuda
+ * conservada, como cuando se pide a mano. <b>El metodo de desembolso es DECISION_REQUIRED</b>: lo da el puerto
+ * {@link MetodoDeDesembolso}; si todavia no hay metodo, la saga espera y no fondea. Todo esto esta apagado por omision.
+ *
+ * <p>H3.S2.M1 (supuesto a confirmar con Pablo): con el pozo FONDEADO la saga sigue SOLA con la autorizacion y la orden
+ * de desembolso ({@link DesembolsoAutomatico}, actor SISTEMA con las barreras de dinero intactas). Si todavia no hay
+ * cuenta apta, la saga espera y el barrido la retoma; si el recaudo dejo de estar completo, no avanza. La acreditacion
+ * es del aviso firmado del proveedor, no de esta saga.
+ */
+@Service
+@ConditionalOnProperty(name = "aportaya.entrega-automatica.habilitada", havingValue = "true")
+public class EntregaAutomatica {
+
+    private static final Logger BITACORA = LoggerFactory.getLogger(EntregaAutomatica.class);
+
+    /** aportes no respondio (22-06) u otro pedido movio el fondeo primero (22-09): se reintenta. */
+    private static final Set<CodigoError> REINTENTABLES = Set.of(CodigoError.de(22, 6), CodigoError.de(22, 9));
+
+    public enum Resultado {
+        /** Fondeada, autorizada y con la orden de desembolso enviada (o ya enviada antes). */
+        ORDENADA,
+        CON_PENDIENTE,
+        /** Fondeada, pero la orden espera: cuenta destino no apta, medida vigente, proveedor o validacion pendiente. */
+        ESPERA_DESTINO,
+        /** Fondeada, pero aportes informa que el recaudo ya no esta completo: no se ordena el pago. */
+        SIN_RECAUDO,
+        ESPERA_TURNO,
+        ESPERA_APORTES,
+        ESPERA_METODO,
+        RECHAZADO,
+        SIN_PENDIENTE,
+        DUPLICADO
+    }
+
+    /** Lo que trae {@code aportes.periodo_recaudado}: identificadores y motivo, sin importes. */
+    public record PeriodoRecaudado(UUID eventoId, UUID correlationId, UUID periodoId, UUID grupoId, String motivo) {}
+
+    private final PasosDeEntregaAutomatica pasos;
+    private final CU22EntregarPozoCompleto pozo;
+    private final Reloj reloj;
+    private final MetodoDeDesembolso metodos;
+    private final DesembolsoAutomatico desembolso;
+
+    public EntregaAutomatica(
+            PasosDeEntregaAutomatica pasos,
+            CU22EntregarPozoCompleto pozo,
+            Reloj reloj,
+            MetodoDeDesembolso metodos,
+            DesembolsoAutomatico desembolso) {
+        this.pasos = pasos;
+        this.pozo = pozo;
+        this.reloj = reloj;
+        this.metodos = metodos;
+        this.desembolso = desembolso;
+    }
+
+    public Resultado recibir(PeriodoRecaudado aviso) {
+        if (!pasos.avisar(
+                aviso.eventoId(), aviso.correlationId(), aviso.periodoId(), aviso.grupoId(), aviso.motivo())) {
+            return Resultado.DUPLICADO;
+        }
+        return avanzar(aviso.periodoId());
+    }
+
+    /** Un paso de la saga del periodo. Lo llaman el consumidor y el barrido; repetirlo no duplica nada. */
+    public Resultado avanzar(UUID periodoId) {
+        Pendiente p = pasos.pendiente(periodoId).orElse(null);
+        if (p == null) {
+            return Resultado.SIN_PENDIENTE;
+        }
+        String correlacion = p.saga().correlationId();
+        if (p.turno().isEmpty()) {
+            pasos.postergar(periodoId, correlacion);
+            BITACORA.info("entrega automatica del periodo {}: todavia no se conoce el turno", periodoId);
+            return Resultado.ESPERA_TURNO;
+        }
+        var turno = p.turno().get();
+        if (!turno.grupoId().equals(p.saga().grupoId())) {
+            return rechazar(periodoId, correlacion, "el turno del periodo es de otro grupo");
+        }
+        var metodo = metodos.para(turno.titularParticipanteId());
+        if (metodo.isEmpty()) {
+            pasos.postergar(periodoId, correlacion);
+            BITACORA.info("entrega automatica del periodo {}: todavia no hay metodo de desembolso", periodoId);
+            return Resultado.ESPERA_METODO;
+        }
+        if (!MetodoDeDesembolso.METODOS.contains(metodo.get())) {
+            return rechazar(periodoId, correlacion, "metodo de desembolso fuera del contrato");
+        }
+        try {
+            // Un aviso nuevo de aportes es un hecho nuevo: crea el fondeo o completa el que tenia faltante (R4-17).
+            var salida = pozo.fondearOCompletar(
+                    new CU22EntregarPozoCompleto.Entrada(
+                            turno.grupoId(),
+                            periodoId,
+                            turno.turnoId(),
+                            turno.cupoId(),
+                            turno.titularParticipanteId(),
+                            metodo.get(),
+                            reloj.hoy(),
+                            "fondeo-auto-" + periodoId),
+                    PasosDeEntregaAutomatica.contexto(correlacion));
+            boolean completo = "FONDEADO".equals(salida.estadoDelFondeo());
+            BITACORA.info(
+                    "entrega automatica del periodo {}: entrega {} {}",
+                    periodoId,
+                    salida.entregaId(),
+                    salida.estadoDelFondeo());
+            if (!completo) {
+                pasos.cerrar(periodoId, "EN_CURSO", 1, correlacion);
+                return Resultado.CON_PENDIENTE;
+            }
+            return desembolsar(salida.entregaId(), periodoId, metodo.get(), correlacion);
+        } catch (ErrorDeNegocio e) {
+            if (REINTENTABLES.contains(e.codigo())) {
+                pasos.postergar(periodoId, correlacion);
+                BITACORA.warn("entrega automatica del periodo {}: se reintenta ({})", periodoId, e.codigo());
+                return Resultado.ESPERA_APORTES;
+            }
+            return rechazar(periodoId, correlacion, e.codigo().toString());
+        }
+    }
+
+    /** Toma las sagas que esperan desde hace mas de {@code espera} y les da un paso a cada una. */
+    public int barrer(Duration espera, int limite) {
+        var antesDe = reloj.ahora().minus(espera).atOffset(ZoneOffset.UTC);
+        int avanzadas = 0;
+        for (UUID periodoId : pasos.iniciadas(antesDe, limite)) {
+            try {
+                var r = avanzar(periodoId);
+                if (r == Resultado.ORDENADA || r == Resultado.CON_PENDIENTE) {
+                    avanzadas++;
+                }
+            } catch (RuntimeException e) {
+                // Una saga rota no frena a las demas; el error queda con su identificador, sin datos de personas.
+                BITACORA.error("entrega automatica del periodo {}: fallo el paso", periodoId, e);
+            }
+        }
+        return avanzadas;
+    }
+
+    /** Lo que sigue al fondeo completo: autorizar y ordenar el pago por sistema (H3.S2.M1). */
+    private Resultado desembolsar(UUID entregaId, UUID periodoId, String metodo, String correlacion) {
+        return switch (desembolso.avanzar(entregaId, periodoId, metodo, correlacion)) {
+            case ORDENADA, YA_ORDENADA -> {
+                pasos.cerrar(periodoId, "COMPLETADA", 4, correlacion);
+                yield Resultado.ORDENADA;
+            }
+            case SIN_RECAUDO -> {
+                // No avanza: un aviso nuevo de aportes (recaudo otra vez completo) reabre la saga.
+                pasos.cerrar(periodoId, "EN_CURSO", 3, correlacion);
+                yield Resultado.SIN_RECAUDO;
+            }
+            case ESPERA_APORTES -> {
+                pasos.postergar(periodoId, correlacion);
+                yield Resultado.ESPERA_APORTES;
+            }
+            case ESPERA_DESTINO, ESPERA_PROVEEDOR, ESPERA_MEDIDA, ESPERA_VALIDACION -> {
+                pasos.postergar(periodoId, correlacion);
+                yield Resultado.ESPERA_DESTINO;
+            }
+            case RECHAZADO -> rechazar(periodoId, correlacion, "el desembolso automatico no cumple las condiciones");
+        };
+    }
+
+    private Resultado rechazar(UUID periodoId, String correlacion, String motivo) {
+        pasos.cerrar(periodoId, "FALLIDA", 9, correlacion);
+        // Pide una persona: el aviso no cierra con lo que afirman aportes o grupos.
+        BITACORA.error("entrega automatica del periodo {}: RECHAZADA ({})", periodoId, motivo);
+        return Resultado.RECHAZADO;
+    }
+}

@@ -1,0 +1,4 @@
+$ TESTCONTAINERS_RYUK_DISABLED=true ./gradlew :servicios:publicidad:integrationTest --no-daemon   # corrida FINAL, PostgreSQL 16 real por Testcontainers (imagen del espejo etiquetada postgres:16)
+BUILD SUCCESSFUL in 50s
+EXIT=0
+integrationTest publicidad: 81 pruebas, 0 fallas, 0 omitidas

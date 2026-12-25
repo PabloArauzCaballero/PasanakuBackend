@@ -1,0 +1,4 @@
+BUILD SUCCESSFUL in 17s
+EXIT=0
+<testsuite name="bo.aportaya.grupos.CU64AcuerdoDelTitularTest" tests="1" skipped="0" failures="0" errors="0"
+<testsuite name="bo.aportaya.grupos.CU64TraspasoConcurrenteTest" tests="9" skipped="0" failures="0" errors="0"

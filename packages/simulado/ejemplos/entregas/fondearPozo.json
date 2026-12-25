@@ -1,0 +1,17 @@
+{
+  "servicio": "entregas",
+  "operacion": "fondearPozo",
+  "metodo": "post",
+  "ruta": "/entregas/pozo-completo",
+  "escenarios": {
+    "rechazo": {
+      "estado": 410,
+      "cuerpo": {
+        "codigo": "AP-CU22-24",
+        "mensaje": "La operación fue rechazada por la regla AP-CU22-24.",
+        "detalle": {},
+        "trazaId": "traza-fondearPozo-retirada"
+      }
+    }
+  }
+}

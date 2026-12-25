@@ -1,0 +1,123 @@
+APORTAYA
+Backoffice
+Operación
+Entregas
+Desembolsos
+Reversos
+Reclamos
+Conciliación de custodia
+Cierres diarios
+Grupos y admisiones
+Grupos
+Cumplimiento
+Verificaciones
+Verificación de identidad
+Cuentas destino
+Alertas de monitoreo
+Casos de investigación
+Bloqueos y descargos
+Bloqueos de autoridad
+Descargos por resolver
+Reportes a la UIF
+Requerimientos de autoridad
+Actas de comité
+Riesgo y seguridad
+Eventos de riesgo operativo
+Pruebas de continuidad
+Incidentes de seguridad
+Participantes
+Plataforma
+Configuración
+Tarifario
+Mensajería
+Reportes
+Salir
+Cumplimiento
+Verificación de identidad
+⌘K
+Cómo funciona esta pantalla
+B
+Backoffice
+Verificación de identidad
+
+Mirar el documento y la cara de quien abre una cuenta, y decidir. La decisión es de una persona y queda con su nombre.
+
+Buscar por nombre, teléfono, correo, documento o estado
+Estado
+Por decidir
+Pendiente
+En revisión
+Aprobada
+Rechazada
+Vigencia
+Todos
+Vigente
+Fotos
+Todos
+Faltan fotos
+Las cinco
+
+3 expedientes
+
+Verificación de identidad
+Persona	Documento	Fotos	Estado	Iniciada
+, orden ascendente
+	Acción
+
+Ciclo Sintetico 9f7a45
++59100152693 · ciclo.9f7a45@ejemplo.invalid
+	
+Cédula de identidad · Santa Cruz
+Vence 8 dic 2029
+Vigente
+	
+0 de 5
+	
+En revisión
+	
+9 dic 2026
+Hace 4 minutos
+	
+Revisar
+
+
+Ciclo Sintetico cd6aef
++59100116509 · ciclo.cd6aef@ejemplo.invalid
+	
+Cédula de identidad · Santa Cruz
+Vence 8 dic 2029
+Vigente
+	
+0 de 5
+	
+En revisión
+	
+9 dic 2026
+Hace 4 minutos
+	
+Revisar
+
+
+Ciclo Sintetico 86306e
++59100169147 · ciclo.86306e@ejemplo.invalid
+	
+Cédula de identidad · Santa Cruz
+Vence 8 dic 2029
+Vigente
+	
+5 de 5
+	
+En revisión
+	
+9 dic 2026
+Hace 2 minutos
+	
+Revisar
+Página 1 de 1 · 3 expedientes
+Filas por página
+5
+10
+20
+50
+Anterior
+Siguiente

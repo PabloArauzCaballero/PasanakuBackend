@@ -1,0 +1,32 @@
+              tipo              | moneda | cuentas | disponible | retenido |   total   
+--------------------------------+--------+---------+------------+----------+-----------
+ CUSTODIA_INVERSION             | BOB    |       1 |       0.00 |     0.00 |      0.00
+ CUSTODIA_INVERSION             | USD    |       1 |       0.00 |     0.00 |      0.00
+ FONDO_GARANTIA                 | BOB    |       2 |     100.00 |     0.00 |    100.00
+ FONDO_GARANTIA                 | USD    |       1 |       0.00 |     0.00 |      0.00
+ GRUPO                          | BOB    |       2 |    3500.00 |     0.00 |   3500.00
+ OBLIGACION_ALIADOS             | BOB    |       1 |       0.00 |     0.00 |      0.00
+ PLATAFORMA_IMPUESTOS_POR_PAGAR | BOB    |       1 |       1.69 |     0.00 |      1.69
+ PLATAFORMA_INGRESOS            | USD    |       1 |       0.00 |     0.00 |      0.00
+ PLATAFORMA_INGRESOS            | BOB    |       1 |       8.81 |     0.00 |      8.81
+ PUENTE_CUSTODIA                | BOB    |       1 |  -10650.00 |     0.00 | -10650.00
+ SUSPENSO_NO_IDENTIFICADO       | BOB    |       1 |       0.00 |     0.00 |      0.00
+ USUARIO                        | BOB    |      13 |    6139.50 |   900.00 |   7039.50
+(12 rows)
+
+ codigo |                   nombre                   | saldo_acreedor 
+--------+--------------------------------------------+----------------
+ 1.1.01 | Cuenta de custodia — dinero electrónico    |      -10650.00
+ 2.1.01 | Dinero electrónico por pagar — usuarios    |        7039.50
+ 2.1.02 | Dinero electrónico por pagar — grupos      |        3500.00
+ 2.1.03 | Fondo de garantía — recursos de los grupos |         100.00
+ 2.2.01 | IVA débito fiscal por pagar                |           1.37
+ 2.2.02 | Impuesto a las transacciones por pagar     |           0.32
+ 4.1.01 | Ingresos por comisión de servicio          |           8.81
+(7 rows)
+
+ asientos | descuadrados 
+----------+--------------
+       38 |            0
+(1 row)
+

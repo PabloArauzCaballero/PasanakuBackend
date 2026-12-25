@@ -1,0 +1,47 @@
+# H4.S6.M1 · gates de boveda, generacion sin diff residual y deriva (esquema final de la ronda REV-1)
+$ python3 scripts/generar_ddl.py && python3 scripts/extraer_sql.py && python3 scripts/generar_semillas.py && python3 -I scripts/catalogo_de_datos.py --escribir
+generar_ddl exit=0
+extraer_sql exit=0
+generar_semillas exit=0
+catalogo exit=0
+$ python3 -I scripts/verificar_boveda.py
+
+TODO OK
+exit=0
+$ python3 -I scripts/verificar_criterios.py
+pendientes de implementar (5): CU-05 (identidad), CU-23 (garantia), CU-26 (garantia), CU-51 (aportes), CU-57 (nucleo-financiero)
+Sin divergencias entre la boveda y el codigo.
+exit=0
+$ python3 -I scripts/verificar_narrativas.py
+
+Sin fallas.
+exit=0
+$ python3 -I scripts/test_catalogo_de_datos.py
+
+OK
+exit=0
+$ python3 -I scripts/verificar_pruebas_web.py
+servicios con sabana de seguridad: 15
+La capa web esta cubierta segun ADR-043.
+exit=0
+$ python3 -I scripts/validar_flujos.py
+
+Sin fallas.
+exit=0
+$ psql -f sql/aplicar.sql (re-aplicado sobre la base de dev ya migrada, 5433/pasanaku)
+exit=0
+$ python3 -I evidencia/verificar_deriva.py
+tablas del modelo en alcance: 134 · esquemas: aportes, garantia, nucleo_financiero, tarifas, entregas
+DERIVA: 0
+exit=0
+$ python3 -I evidencia/verificar_deriva.py --psql "... -d semillas"  (base limpia con semillas dev+volumen)
+tablas del modelo en alcance: 134 · esquemas: aportes, garantia, nucleo_financiero, tarifas, entregas
+DERIVA: 0
+exit=0
+
+## Nota: la 1a pasada de arriba regenero docs/catalogo-de-datos.md y catalogo-datos.json (faltaban los ck_*_clave nuevos de R1-02). Segunda pasada:
+generar_ddl exit=0
+extraer_sql exit=0
+generar_semillas exit=0
+catalogo exit=0
+regenerar no cambia nada (diff identico antes/despues de la 2a pasada)

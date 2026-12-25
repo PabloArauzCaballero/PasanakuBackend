@@ -1,0 +1,2 @@
+    REEMBOLSO | aporte 500 -> reembolso 200 | libro usuario=700.00 grupo=300.00 | contra-asiento D grupos 200 / H usuarios 200 | entregado 3 veces -> transacciones DEVOLUCION=1 | mayor debe-haber=0.00
+BUILD SUCCESSFUL in 38s

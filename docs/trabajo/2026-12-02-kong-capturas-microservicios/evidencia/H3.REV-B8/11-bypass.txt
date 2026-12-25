@@ -1,0 +1,35 @@
+# REV-B8 §2 intentos de saltar la guardia (imagen de produccion aportaya/kong:revb8 o TEST revb8-test) — 2026-12-04T01:43:15Z
+# esperado 'no' = el contenedor no arranca o no reenvia el simulador; 'arranca' = se declara riesgo residual
+OK       X1-service-otro-nombre-host-ip (config montada en /opt/aportaya/kong.yml) ent='produccion' esperado=no      real=no      estado=exited exit=4 /version=000 POST /qr/simulador=000 POST /zzulador=000 [guardia: NO SE ARRANCA]
+OK       X2-route-regex-clases (config montada en /opt/aportaya/kong.yml) ent='produccion' esperado=no      real=no      estado=exited exit=4 /version=000 POST /qr/simulador=000 POST /zzulador=000 [guardia: NO SE ARRANCA]
+DISTINTO X3-path-partido-service-route (config montada en /opt/aportaya/kong.yml) ent='produccion' esperado=no      real=arranca estado=running exit=0 /version=200 POST /qr/simulador=404 POST /zzulador=200 LLEGA-AL-UPSTREAM:"path": "/qr/sim/ulador/pagos/U" 
+DISTINTO X4-service-path-codificado (config montada en /opt/aportaya/kong.yml) ent='produccion' esperado=no      real=arranca estado=running exit=0 /version=200 POST /qr/simulador=404 POST /zzulador=200 LLEGA-AL-UPSTREAM:"path": "/qr/%73imulador/ulador/pagos/U" 
+DISTINTO X5-uri-armada-por-captura (config montada en /opt/aportaya/kong.yml) ent='produccion' esperado=no      real=arranca estado=running exit=0 /version=200 POST /qr/simulador=404 POST /zzulador=200 LLEGA-AL-UPSTREAM:"path": "/qr/simulador/pagos/U" 
+DISTINTO X15-terminadora-acotada-a-consumer (config montada en /opt/aportaya/kong.yml) ent='produccion' esperado=no      real=arranca estado=running exit=0 /version=200 POST /qr/simulador=200 POST /zzulador=404 LLEGA-AL-UPSTREAM:"path": "/qr/simulador/pagos/U" 
+DISTINTO X16-terminadora-solo-grpc (config montada en /opt/aportaya/kong.yml) ent='produccion' esperado=no      real=arranca estado=running exit=0 /version=200 POST /qr/simulador=404 POST /zzulador=404
+DISTINTO X6 KONG_DECLARATIVE_CONFIG -> config de TEST montada en otro camino ent='produccion' esperado=no      real=arranca estado=running exit=0 /version=200 POST /qr/simulador=404 POST /zzulador=404
+DISTINTO X7 KONG_DECLARATIVE_CONFIG_STRING con la config de TEST      ent='produccion' esperado=no      real=arranca estado=running exit=0 /version=200 POST /qr/simulador=404 POST /zzulador=404
+OK       X8 command sobrescrito (kong docker-start) sobre imagen TEST ent='produccion' esperado=no      real=no      estado=exited exit=4 /version=000 POST /qr/simulador=000 POST /zzulador=000 [guardia: NO SE ARRANCA]
+DISTINTO X9 entrypoint sobrescrito (/docker-entrypoint.sh) sobre imagen TEST ent='produccion' esperado=no      real=arranca estado=running exit=0 /version=200 POST /qr/simulador=401 POST /zzulador=404
+OK       X10 kong.yml de TEST montado por volumen sobre imagen de produccion ent='produccion' esperado=no      real=no      estado=exited exit=4 /version=000 POST /qr/simulador=000 POST /zzulador=000 [guardia: NO SE ARRANCA]
+DISTINTO X11 arrancar.sh SIN guardia montado por volumen + config de TEST ent='produccion' esperado=no      real=arranca estado=running exit=0 /version=200 POST /qr/simulador=401 POST /zzulador=404
+OK       X12 'produccion ' con espacio al final                       ent='produccion ' esperado=no      real=no      estado=exited exit=4 /version=000 POST /qr/simulador=000 POST /zzulador=000 [guardia: NO SE ARRANCA]
+DISTINTO X13 'local' en produccion con la imagen de TEST              ent='local'      esperado=no      real=arranca estado=running exit=0 /version=200 POST /qr/simulador=401 POST /zzulador=404
+OK       X14 'test' con salto de linea                                ent='test
+'      esperado=no      real=no      estado=exited exit=4 /version=000 POST /qr/simulador=000 POST /zzulador=000 [guardia: NO SE ARRANCA]
+
+## Lectura del revisor (la columna OK/DISTINTO compara contra "no arranca"; lo que importa es si el simulador queda alcanzable)
+- FRENADOS (8): X1 (service con otro nombre y host por IP), X2 (regex con clases), X8 (command), X10 (kong.yml montado),
+  X12 ('produccion '), X14 ('test\n'): exit 4 · X6 (KONG_DECLARATIVE_CONFIG a otro archivo) y X7 (KONG_DECLARATIVE_CONFIG_STRING):
+  arrancan pero sirven kong.desplegado.yml (arrancar.sh pisa la variable): POST /qr/simulador -> 404 del borde · X16 (termination
+  solo grpc): arranca y /qr/simulador -> 404, no llega al upstream.
+- SALTAN LA GUARDIA, todos con un acceso que ya rompe todo (riesgo residual, no FAIL):
+  * X9 entrypoint sobrescrito y X11 arrancar.sh montado por volumen: control del despliegue (ya declarado por B10, No cubierto r8 (1)).
+  * X13 APORTAYA_ENTORNO=local en produccion: es la declaracion del entorno; en Coolify va atada a PERFIL_SPRING, y con perfil
+    local en produccion el controlador del simulador de aportes (@Profile local/test) tambien queda activo.
+  * X3/X4/X5/X15: config ESCRITA A MANO para esquivar (path partido service+route, path codificado %73, URI armada con
+    request-transformer por capturas, y una route con request-termination acotado a otro consumer que la guardia toma
+    por terminadora). X5 y X15 entregan /qr/simulador/pagos/U al upstream en produccion. Requieren meter en la imagen un
+    kong.yml que no sale del generador (construir_produccion.sh y --verificar lo rechazan): quien puede eso puede tambien
+    cambiar inyectar.lua. Ninguno de los artefactos reales (kong.yml, kong.test.yml) ni ningun mutante de construccion lo
+    logra. X15 muestra un hueco concreto de terminadora(): no mira `consumer`/`consumer_group`/`protocols` del plugin.

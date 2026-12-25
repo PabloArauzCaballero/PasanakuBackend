@@ -1,0 +1,16 @@
+$ python3 scripts/listar_topicos.py | grep -iE "respaldo|cobertura_empresarial"
+0
+(0 = sin coincidencias)
+
+    public ConsumidorDeAsientosKafka(ConsumoDeAsientos consumo) {
+        this.consumo = consumo;
+    }
+
+    @KafkaListener(
+            // F2.L1.M01 (P-04): sin respaldo ni cobertura empresarial. La empresa no pone plata por quien no
+            // pago, asi que los eventos garantia.respaldo_* y garantia.cobertura_empresarial_* ya no tienen
+            // consumidor: aunque alguien los publique, no entra ningun asiento contra la caja de la empresa.
+            topics = {
+                // El desembolso que el proveedor CONFIRMO: entregas propone el asiento, el mayor lo registra una vez.
+                "aportaya.entregas.desembolso_acreditado"
+            },

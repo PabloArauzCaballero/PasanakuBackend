@@ -1,0 +1,25 @@
+# H2.S1.M5 (R0-637 H6) y H2.S1.M6 (R0-637 H7) — Analítica: números honestos
+
+## ANTES (specs nuevos contra el código previo)
+       × H6: sin reseñas con texto, «Opiniones positivas» no dice 0 %: dice «—» y por qué 55ms
+       × H7: una sugerencia en singular 55ms
+       × H7: sin promedio dice «Sin calificaciones», nunca «— de 5» 52ms
+       × H7: ventas confirmadas con separador de miles (es-BO) 61ms
+AssertionError: expected 'Opiniones positivas 0 % 0 reseñas con…' not to contain '0 %'
+AssertionError: expected '1 sugerencias en el período · 1 sin l…' to contain '1 sugerencia en el período'
+AssertionError: expected 'Calificación de productos — de 5 64 r…' to contain 'Sin calificaciones'
+AssertionError: expected 'Ventas confirmadas 123456789 Entregas…' to contain '123.456.789'
+      Tests  4 failed | 12 passed (16)
+
+## INTERMEDIO (solo H6 aplicado)
+      Tests  3 failed | 13 passed (16)   ← los tres de H7
+
+## DESPUÉS
+$ yarn ng test --watch=false   (suite completa)
+ Test Files  16 passed (16)
+      Tests  118 passed (118)
+EXIT=0
+$ yarn lint
+TODO OK
+
+Nota: el primer intento usó Intl.NumberFormat en dominio/ y verificar_frontend lo rechazó (sin formato de dinero). Se movió a nucleo/formatear-conteo.ts, la excepción que el verificador ya prevé; no se tocó la guarda.

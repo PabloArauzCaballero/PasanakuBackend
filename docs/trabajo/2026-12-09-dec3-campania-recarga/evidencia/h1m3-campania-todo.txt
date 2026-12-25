@@ -1,0 +1,206 @@
+
+##############################################################################
+# H2.S1.M6 · sondas de autorización  (h2_s1_m6_sondas.py)
+##############################################################################
+== 1. Tokens: rol y permisos reales
+LOGIN USR90 (+591***90) -> 200 requiereFactor=False token=si
+   USR90: rol=PARTICIPANTE permisos=['BILLETERA_OPERAR', 'BILLETERA_VER', 'INVERSION_OPERAR', 'PARTICIPANTE']
+LOGIN USR1 (+591***01) -> 200 requiereFactor=False token=si
+   USR1: rol=PARTICIPANTE permisos=['BILLETERA_OPERAR', 'BILLETERA_VER', 'GRUPO_ADMINISTRAR', 'GRUPO_CREAR', 'ORGANIZADOR']
+LOGIN USR2 (+591***02) -> 200 requiereFactor=False token=si
+   USR2: rol=PARTICIPANTE permisos=['BILLETERA_OPERAR', 'BILLETERA_VER', 'INVERSION_OPERAR', 'PARTICIPANTE']
+LOGIN USR91 (+591***91) -> 422 requiereFactor=None token=no
+LOGIN USR8 (+591***08) -> 422 requiereFactor=None token=no
+LOGIN USR9 (+591***09) -> 422 requiereFactor=None token=no
+
+== 2. Sondas (cuerpos mínimos: el guardia de permisos responde antes de validar el cuerpo)
+-- CU-20: consulta de licencia que hace el servicio grupos  [actor USR1]
+GET   /licencia/alcance?servicio=GRUPO_PASANAKU                                        -> 200
+-- mismo, con token de participante  [actor USR90]
+GET   /licencia/alcance?servicio=GRUPO_PASANAKU                                        -> 200
+-- mismo, con token de backoffice  [actor USR91]
+   (sin token: no se pudo iniciar sesión)
+-- CU-90 aprobar (ADMIN_PLATAFORMA)  [actor USR91]
+   (sin token: no se pudo iniciar sesión)
+-- CU-90 habilitar (ADMIN_PLATAFORMA)  [actor USR91]
+   (sin token: no se pudo iniciar sesión)
+-- CU-74 evaluar insignias (SOPORTE)  [actor USR91]
+   (sin token: no se pudo iniciar sesión)
+-- CU-90 postular (PARTICIPANTE) — debe pasar el guardia  [actor USR90]
+POST  /organizadores/postulaciones                                                     -> 400 AP-VAL-01
+-- CU-20 crear grupo (GRUPO_CREAR) — debe pasar el guardia  [actor USR1]
+POST  /grupos                                                                          -> 400 AP-VAL-01
+
+##############################################################################
+# H3.S2 · CU-20 crear grupo  (h3_s2_cu20.py)
+##############################################################################
+LOGIN USR1 (+591***01) -> 200 requiereFactor=False token=si
+POST  /grupos                                                                          -> 400 AP-VAL-02
+respuesta: {'codigo': 'AP-VAL-02', 'mensaje': 'Revisa el formato de los datos enviados.', 'trazaId': '22d96f22-0cc6-4a00-af58-fd2038417506'}
+
+##############################################################################
+# H3.S5 · CU-10 recargar y CU-12 transferir (usuario sin grupo)  (h3_dinero.py)
+##############################################################################
+LOGIN USR90 (+591***90) -> 200 requiereFactor=False token=si
+LOGIN USR2 (+591***02) -> 200 requiereFactor=False token=si
+LOGIN USR8 (+591***08) -> 422 requiereFactor=None token=no
+
+== CU-10 · saldo antes: BOB-0000090 disponible=0.00
+POST  /billetera/recargas                                                              -> 422 AP-CU10-05
+orden: {'ordenRecargaId': None, 'estado': None, 'acreditara': None}
+== CU-10 · saldo después: BOB-0000090 disponible=0.00
+
+== CU-12 · saldos antes: BOB-0000090 disponible=0.00 · BOB-0000002 disponible=600.00
+POST  /billetera/transferencias                                                        -> 422 AP-CU12-02
+transferencia: {'codigo': 'AP-CU12-02', 'mensaje': 'Ese destino no existe.', 'detalle': {}, 'trazaId': 'b971c41b-2626-4d58-924b-bc348e8c40c1'}
+-- repetir la misma clave
+POST  /billetera/transferencias                                                        -> 422 AP-CU12-02
+   respuesta 2: {'codigo': 'AP-CU12-02', 'mensaje': 'Ese destino no existe.', 'detalle': {}, 'trazaId': 'df729849-69d9-4dec-81ef-5307a3aa54de'}
+-- negativo: USR2 transfiere desde la cuenta de USR90
+POST  /billetera/transferencias                                                        -> 422 AP-CU12-02
+-- negativo: saldo insuficiente
+POST  /billetera/transferencias                                                        -> 422 AP-CU12-02
+== CU-12 · saldos después: BOB-0000090 disponible=0.00 · BOB-0000002 disponible=600.00
+SQL transacciones TRANSFERENCIA por la clave: 0
+
+##############################################################################
+# H3.S6 · CU-12 transferir por alias (usuario con grupo)  (h3_cu12.py)
+##############################################################################
+LOGIN USR1 (+591***01) -> 200 requiereFactor=False token=si
+LOGIN USR2 (+591***02) -> 200 requiereFactor=False token=si
+saldos antes: BOB-0000001 disponible=3589.50 · BOB-0000002 disponible=600.00
+-- resolver alias «Juan» con el token de USR1
+GET   /grupos/participantes/alias/Juan                                                 -> 200
+POST  /billetera/transferencias                                                        -> 201
+respuesta: {'transaccionId': '4dda83c0-e9f6-4d91-afa8-6a5b256a9ae6', 'saldoDespues': {'monto': '3539.50', 'moneda': 'BOB'}, 'destinatarioId': '65ae908a-21a6-4a19-bd7f-5a844933bf16', 'obligacionSaldada': False}
+saldos después: BOB-0000001 disponible=3539.50 · BOB-0000002 disponible=650.00
+
+##############################################################################
+# H3 · CU-90, CU-69, CU-68, CU-60, CU-21, CU-64, CU-74  (h3_grupos.py)
+##############################################################################
+LOGIN USR90 (+591***90) -> 200 requiereFactor=False token=si
+LOGIN USR1 (+591***01) -> 200 requiereFactor=False token=si
+LOGIN USR2 (+591***02) -> 200 requiereFactor=False token=si
+LOGIN USR3 (+591***03) -> 200 requiereFactor=False token=si
+LOGIN USR91 (+591***91) -> 422 requiereFactor=None token=no
+
+===== CU-90 · USR90 postula a organizador
+POST  /organizadores/postulaciones                                                     -> 400 AP-VAL-02
+respuesta: {'codigo': 'AP-VAL-02', 'mensaje': 'Revisa el formato de los datos enviados.', 'trazaId': 'b9e9816e-d4b5-46ca-9a52-4bb1dbd56794'}
+SQL solicitudes: 0
+
+===== CU-69 · USR1 invita a USR90 a GRP-DEMO-02 (ENLACE)
+POST  /grupos/658f5e7b-ece2-450b-8020-7cddc0e063c0/invitaciones                        -> 201
+respuesta: {'invitacionId': None, 'mensaje': 'Listo, si corresponde le va a llegar la invitacion.', 'enlace': '<enlace oculto>', 'token': None, 'expiraEn': None}
+SQL invitaciones: 0
+(sin token de enlace en la respuesta: no se puede continuar con aceptar)
+SQL cupos GRP-DEMO-02: LIBRE=2 ; OCUPADO=1
+SQL participantes GRP-DEMO-02: 1
+
+===== CU-68 · USR3 postula a GRP-DEMO-02
+POST  /grupos/658f5e7b-ece2-450b-8020-7cddc0e063c0/postulaciones                       -> 422 AP-DOM-01
+SQL solicitudes de ingreso: 
+
+===== CU-60 · USR1 compromete el sorteo de GRP-DEMO-02 (grupo con cupos libres: se espera rechazo)
+POST  /grupos/658f5e7b-ece2-450b-8020-7cddc0e063c0/sorteo                              -> 404 AP-VAL-05
+-- negativo: USR2 (sin GRUPO_ADMINISTRAR) intenta sortear
+POST  /grupos/658f5e7b-ece2-450b-8020-7cddc0e063c0/sorteo                              -> 404 AP-VAL-05
+SQL sorteos GRP-DEMO-02: 0
+
+===== CU-21 · USR2 paga la obligación PENDIENTE
+-- negativo (ANTES de pagar): monto mayor al pendiente
+POST  /aportes/obligaciones/21e894da-971c-42de-ba0b-89cfb003d661/pagos                 -> 410 AP-CU21-11
+-- negativo (ANTES de pagar): USR3 paga la obligación de USR2
+POST  /aportes/obligaciones/21e894da-971c-42de-ba0b-89cfb003d661/pagos                 -> 410 AP-CU21-11
+SQL pagos tras los negativos (debe seguir en 0): 0
+POST  /aportes/obligaciones/21e894da-971c-42de-ba0b-89cfb003d661/pagos                 -> 410 AP-CU21-11
+respuesta: {'codigo': 'AP-CU21-11', 'mensaje': 'Esta version de la app ya no puede pagar cuotas: actualizala para pagar con tu saldo.', 'trazaId': '45d08558-eb1a-4cac-b542-fdbdfe76c1e1'}
+-- repetir la MISMA clave
+POST  /aportes/obligaciones/21e894da-971c-42de-ba0b-89cfb003d661/pagos                 -> 410 AP-CU21-11
+respuesta 2: {'codigo': 'AP-CU21-11', 'mensaje': 'Esta version de la app ya no puede pagar cuotas: actualizala para pagar con tu saldo.', 'trazaId': '435a2531-79b6-4480-a002-0973db875d9d'}
+SQL obligación: PENDIENTE pagado=0.00
+SQL pagos de la obligación: 0
+SQL saldo USR2 (no debe moverse: el servicio no debita): 650.00
+
+===== CU-64 · USR1 traspasa el cupo 6 de GRP-DEMO-01 a USR90
+POST  /grupos/22fe636d-14cd-4408-afaf-011e912993cd/cupos/d42eb988-be55-4f05-a0cc-bf0c8 -> 422 AP-CU64-01
+respuesta: {'codigo': 'AP-CU64-01', 'mensaje': 'Quien entra no participa de ese grupo.', 'detalle': {}, 'trazaId': 'ef7b6458-c57e-4ead-a378-0161d0bf7771'}
+-- negativo: USR2 intenta traspasar
+POST  /grupos/22fe636d-14cd-4408-afaf-011e912993cd/cupos/d42eb988-be55-4f05-a0cc-bf0c8 -> 400 AP-VAL-01
+SQL traspasos: 0
+
+===== CU-74 · evaluar insignias con token de backoffice (se espera 403 por SOPORTE)
+[el script terminó con código 1]
+line 1335, in do_open
+    r = h.getresponse()
+  File "/usr/local/lib/python3.13/http/client.py", line 1478, in getresponse
+    response.begin()
+    ~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/client.py", line 343, in begin
+    version, status, reason = self._read_status()
+                              ~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/client.py", line 312, in _read_status
+    raise RemoteDisconnected("Remote end closed connection without"
+                             " response")
+http.client.RemoteDisconnected: Remote end closed connection without response
+
+
+##############################################################################
+# H3 · CU-90 (cuerpo corregido), CU-61, CU-62, CU-22, CU-11  (h3_resto.py)
+##############################################################################
+LOGIN USR90 (+591***90) -> 200 requiereFactor=False token=si
+LOGIN USR1 (+591***01) -> 200 requiereFactor=False token=si
+LOGIN USR2 (+591***02) -> 200 requiereFactor=False token=si
+LOGIN USR8 (+591***08) -> 422 requiereFactor=None token=no
+LOGIN USR9 (+591***09) -> 422 requiereFactor=None token=no
+
+===== CU-90 · USR90 postula (cuerpo corregido: reputacion con formato decimal)
+POST  /organizadores/postulaciones                                                     -> 400 AP-VAL-02
+respuesta: {'codigo': 'AP-VAL-02', 'mensaje': 'Revisa el formato de los datos enviados.', 'trazaId': '90b87f1f-9885-49a3-aa89-148a22615028'}
+SQL solicitudes de organizador: 
+
+===== CU-61 · verificación pública del sorteo sembrado de GRP-DEMO-01 (sin sesión)
+[el script terminó con código 1]
+line 1335, in do_open
+    r = h.getresponse()
+  File "/usr/local/lib/python3.13/http/client.py", line 1478, in getresponse
+    response.begin()
+    ~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/client.py", line 343, in begin
+    version, status, reason = self._read_status()
+                              ~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/http/client.py", line 312, in _read_status
+    raise RemoteDisconnected("Remote end closed connection without"
+                             " response")
+http.client.RemoteDisconnected: Remote end closed connection without response
+
+
+##############################################################################
+# H3.S10 · CU-62 permuta entre turnos futuros  (h3_permuta.py)
+##############################################################################
+LOGIN USR3 (+591***03) -> 200 requiereFactor=False token=si
+LOGIN USR5 (+591***05) -> 200 requiereFactor=False token=si
+-- negativo: USR5 (dueño del turno 5) intenta permutar los turnos 3 y 4 que no son suyos
+POST  /turnos/permutas                                                                 -> 404
+-- USR3 solicita la permuta de su turno 3 con el turno 4 de USR4
+POST  /turnos/permutas                                                                 -> 404
+respuesta: None
+SQL permutas: ERROR:  relation "grupos.solicitud_permuta" does not exist
+LINE 1: select count(*) from grupos.solicitud_permuta
+                             ^
+
+##############################################################################
+# H3.S9 · CU-64 traspaso de cupo en GRP-DEMO-02  (h3_traspaso_g2.py)
+##############################################################################
+LOGIN USR1 (+591***01) -> 200 requiereFactor=False token=si
+LOGIN USR2 (+591***02) -> 200 requiereFactor=False token=si
+SQL antes: OCUPADO titular=c4d5d75d-ea45-4ec0-8c0e-f3cbaa38c488
+-- negativo: USR2 (sin GRUPO_ADMINISTRAR) intenta traspasar
+POST  /grupos/658f5e7b-ece2-450b-8020-7cddc0e063c0/cupos/3c48a809-72c0-4fb1-bee1-14e83 -> 400 AP-VAL-01
+-- sin acuerdo: el grupo exige votación
+POST  /grupos/658f5e7b-ece2-450b-8020-7cddc0e063c0/cupos/3c48a809-72c0-4fb1-bee1-14e83 -> 422 AP-CU64-01
+-- CU-63: USR1 propone un acuerdo de traspaso
+POST  /acuerdos                                                                        -> 422 AP-CU63-06
+respuesta: {'codigo': 'AP-CU63-06', 'mensaje': 'El traspaso se vota sobre un cupo y una persona del grupo que entra.', 'detalle': {}, 'trazaId': 'b570f4c8-2802-471e-9bb1-48973a4e6391'}
+SQL después: OCUPADO titular=c4d5d75d-ea45-4ec0-8c0e-f3cbaa38c488
+SQL traspasos: 0

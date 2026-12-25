@@ -1,0 +1,26 @@
+=== coleccion NUEVA · --env-var origen_permitido=https://backoffice.ejemplo.test (distinto del default) ===
+↳ CORS preflight del origen permitido -> ACAO
+  ✓  ACAO = origen
+↳ CORS preflight de un origen ajeno -> sin ACAO
+ 14. sin ACAO
+│                requests │              49 │               0 │
+│              assertions │             113 │              69 │
+ 01.  AssertionError  200                                                                                                                                                                                
+ 02.  AssertionError  cuerpo                                                                                                                                                                             
+ 03.  AssertionError  nosniff                                                                                                                                                                            
+ 04.  AssertionError  DENY                                                                                                                                                                               
+ 05.  AssertionError  no-store                                                                                                                                                                           
+ 06.  AssertionError  eco                                                                                                                                                                                
+=== coleccion VIEJA · --env-var origen_permitido=https://backoffice.ejemplo.test (distinto del default) ===
+↳ CORS preflight del origen permitido -> ACAO
+ 14. ACAO = origen
+↳ CORS preflight de un origen ajeno -> sin ACAO
+ 15. sin ACAO
+│                requests │              49 │               0 │
+│              assertions │             113 │              70 │
+ 01.  AssertionError  200                                                                                                                                                                                
+ 02.  AssertionError  cuerpo                                                                                                                                                                             
+ 03.  AssertionError  nosniff                                                                                                                                                                            
+ 04.  AssertionError  DENY                                                                                                                                                                               
+ 05.  AssertionError  no-store                                                                                                                                                                           
+ 06.  AssertionError  eco                                                                                                                                                                                

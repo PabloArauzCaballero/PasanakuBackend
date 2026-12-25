@@ -1,0 +1,3 @@
+CI rojo: verificar_criterios 'prueba sin criterio en la boveda' → criterios Dado/Cuando/Entonces en docs/CasosDeUso (CU-68, CU-134, CU-15) y DisplayName iguales; CU-149/CU-15 negativos con prefijo 'rechaza'
+Sin divergencias entre la boveda y el codigo.
+gradle exit=0

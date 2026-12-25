@@ -1,0 +1,27 @@
+== 1. esquema viejo (origin/dev)
+exit=0
+== 2. deriva simulada como en TEST
+DROP INDEX
+CREATE INDEX
+DROP INDEX
+CREATE INDEX
+uq_pago_intento_pago_id|t
+uq_usuario_correo|t
+== 3. reproducir: dos usuarios sin correo
+INSERT 0 1
+DETAIL:  Key (correo)=(null) already exists.
+== 4. esquema nuevo (con la reparacion)
+exit=0
+uq_pago_intento_pago_id|f
+uq_usuario_correo|f
+   indices con la marca en total: 7
+== 5. ahora el segundo usuario sin correo entra
+INSERT 0 1
+INSERT 0 1
+   usuarios sin correo: 3
+   correo repetido sigue rechazado:
+DETAIL:  Key (correo)=(x@example.invalid) already exists.
+== 6. segunda aplicacion del esquema nuevo (idempotente)
+exit=0
+uq_pago_intento_pago_id|f
+uq_usuario_correo|f

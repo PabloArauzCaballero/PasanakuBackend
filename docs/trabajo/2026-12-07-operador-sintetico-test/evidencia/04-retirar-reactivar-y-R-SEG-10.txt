@@ -1,0 +1,18 @@
+### --retirar
+[retirar] antes:   usuarios=4 activos=4 roles_vigentes=4 factores_activos=2 organizador_habilitado=1 contratos_vigentes=1 admin_plataforma=1 credenciales=3 
+[retirar] despues: usuarios=4 activos=1 roles_vigentes=0 factores_activos=0 organizador_habilitado=0 contratos_vigentes=0 admin_plataforma=0 credenciales=0 
+[retirar] listo. Los grupos e invitaciones que se hayan creado en la prueba quedan como historial (no se borran).
+### re-sembrar (reactiva)
+[sembrar] antes:   usuarios=4 activos=1 roles_vigentes=0 factores_activos=0 organizador_habilitado=0 contratos_vigentes=0 admin_plataforma=0 credenciales=0 
+[sembrar] despues: usuarios=4 activos=4 roles_vigentes=4 factores_activos=2 organizador_habilitado=1 contratos_vigentes=1 admin_plataforma=1 credenciales=3 
+[sembrar] cambios: si (antes != despues)
+### R-SEG-10: SMS para OP debe ser RECHAZADO
+ERROR:  R-SEG-10: SMS no es un segundo factor admisible para un usuario con rol operativo; use TOTP
+CONTEXT:  PL/pgSQL function fn_seg_factor_operador_valido() line 11 at RAISE
+### R-SEG-10: sesion de OP sin TOTP debe ser RECHAZADA
+ERROR:  R-SEG-10: el usuario e2e00000-0000-4000-8000-000000000003 tiene rol operativo y no tiene segundo factor TOTP confirmado; no se abre sesión
+CONTEXT:  PL/pgSQL function fn_seg_sesion_operador_exige_mfa() line 19 at RAISE
+### con TOTP confirmado (lo que pone arrancar_totp_test.sh) el factor es admitido (transaccion revertida)
+   ?column?    
+---------------
+ totp_admitido

@@ -1,0 +1,65 @@
+# H3.S3 · R7-19 organizador — un limite sin moneda no hereda la guardada (2026-12-02)
+# Datos sinteticos (fixtura de prueba). Sin datos personales.
+
+## Opcion elegida
+Rechazo 400 AP-VAL-01 en el campo 'moneda' (MonedaQueNoCoincide -> web.ValidacionDeMoneda) cuando la entrada trae
+limiteDeMontoDelNivel sin moneda y la ficha ya tiene moneda guardada. Antes de escribir, junto al rechazo por moneda
+distinta (mismo lugar, mismo sobre). Precondicion tambien en la escritura: OrganizadorRepositorio.cambiarNivel escribe
+la moneda SIEMPRE con el limite y solo si (moneda IS NULL OR moneda IS NOT DISTINCT FROM :moneda).
+Ficha sin moneda + entrada sin moneda (limite inicial CU-90, DECISION_REQUIRED): se acepta, el limite queda con moneda NULL.
+Contrato organizador 1.1.0 -> 1.2.0: campo sigue opcional en el esquema (convivencia), changelog en info.description.
+
+## ROJO — ./gradlew :servicios:organizador:integrationTest --tests CU92MonedaTest (test reescrito + test de repositorio, sin cambio de produccion)
+CU92MonedaTest > Dado un organizador con su límite en USD · Cuando se escribe un límite de nivel nuevo sin moneda directo en el repositorio · Entonces la escritura no ocurre y límite y moneda guardados no cambian FAILED
+    Expecting value to be false but was true
+CU92MonedaTest > Dado un organizador con su límite en USD · Cuando una evaluación trae el límite del nivel sin indicar moneda · Entonces se rechaza la moneda faltante y no se escribe nada FAILED
+    Expecting code to raise a throwable.
+4 tests completed, 2 failed
+BUILD FAILED in 14s
+
+## VERDE — :servicios:organizador:integrationTest --tests 'CU92*' (exit 0)
+BUILD SUCCESSFUL in 19s
+CU92MonedaTest tests=4 failures=0 errors=0 · CU92RechazosTest tests=5 failures=0 · CU92Test tests=9 failures=0
+
+## REGRESION — ./gradlew :servicios:organizador:test :servicios:organizador:webTest :servicios:organizador:integrationTest --rerun-tasks --no-parallel (exit 0)
+BUILD SUCCESSFUL in 1m 17s
+test            tests 15  skipped 0 failures 0 errors 0
+webTest         tests 51  skipped 0 failures 0 errors 0
+integrationTest tests 125 skipped 0 failures 0 errors 0
+(despues de la regresion solo se reescribio un comentario en web/MapeoDeOrganizador.java por spotless; spotlessCheck + compileJava: BUILD SUCCESSFUL)
+
+## MUTANTE — caso de uso sin el rechazo + moneda heredada (entrada.moneda() != null ? entrada.moneda() : organizador.moneda()) y repositorio sin la precondicion y heredando la columna
+CU92MonedaTest > Dado un organizador con su límite en USD · Cuando se escribe un límite de nivel nuevo sin moneda directo en el repositorio · Entonces la escritura no ocurre y límite y moneda guardados no cambian FAILED
+    Expecting value to be false but was true
+CU92MonedaTest > Dado un organizador con su límite en USD · Cuando una evaluación trae el límite del nivel sin indicar moneda · Entonces se rechaza la moneda faltante y no se escribe nada FAILED
+    Expecting code to raise a throwable.
+4 tests completed, 2 failed
+BUILD FAILED in 16s
+Revertido desde copia; grep 'false &&|trueCondition' = 0; CU92MonedaTest de nuevo:
+BUILD SUCCESSFUL in 15s
+
+## VERIFICADORES (todos exit 0)
+python3 scripts/verificar_criterios.py -> exit 0 · Sin divergencias entre la boveda y el codigo.
+python3 scripts/verificar_boveda.py -> exit 0 · TODO OK
+python3 scripts/verificar_seguridad.py -> exit 0 · TODO OK · 7 aviso(s)
+python3 scripts/verificar_contratos_limites.py -> exit 0 · Los contratos de request en el alcance de este gate declaran limites y additionalProperties: false.
+python3 scripts/verificar_pruebas_web.py -> exit 0 · La capa web esta cubierta segun ADR-043.
+python3 scripts/verificar_narrativas.py -> exit 0 · Sin fallas.
+
+## DERIVADOS
+generar_postman.py: sin cambios en organizador (los cambios que produjo en postman/*/garantia.* son deriva previa de garantia 1.5.0, fuera de alcance: revertidos).
+generar_catalogo_operaciones.py: solo se conserva el hunk de EntradaEvaluacion.moneda (operaciones.json y catalogo-operaciones.json); los hunks de garantia (montoQueLaLevanta) eran deriva previa: revertidos.
+catalogo_de_datos.py --escribir: sin cambios.
+
+== Revision de la sesion principal: deriva de garantia 1.5.0 (de f9637031) ==
+Causa: un comentario `//` entre `@Permiso("PARTICIPANTE")` y `@SuppressWarnings` en CobranzaController hacia que
+generar_postman.py no leyera el permiso (Permiso "_no declarado en el codigo_" y la coleccion de humo perdia el caso
+"sin sesion"). El permiso en runtime NO cambio. Fix: comentario arriba de las anotaciones.
+$ python3 scripts/generar_postman.py && git diff -- postman | grep -c "no declarado"
+0          (postman sin cambios)
+$ ./gradlew :servicios:garantia:webTest --tests '*CobranzaControllerWebTest*' --rerun-tasks --no-parallel
+exit=0 · TOTAL tests=10 fallidos=0
+Catalogos de operaciones: ahora llevan el hunk de montoQueLaLevanta 1.5.0 (tipo [string,null], DEPRECADO). El ejemplo
+pasa a "valor": generar_catalogo_operaciones.generar_ejemplo no trata `type` lista (limitacion del generador, no del contrato).
+spotlessJavaCheck de garantia: FALLA por 5 archivos ajenos y preexistentes (CU29DevolverFondo, FondoRepositorio,
+CU25RolRealTest, CUIngresoAlFondoTest, FondoRepositorioTest); CobranzaController no figura. No se tocaron.

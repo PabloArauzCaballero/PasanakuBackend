@@ -44,6 +44,7 @@ normas: [Integridad de saldo, ASFI Consumidor Financiero]
 | :-: | --- | --- |
 | 1a | Saldo insuficiente | No se crea la retención; el hecho que la requería no puede avanzar |
 | 5a | La retención vence sin resolverse | Un proceso diario la libera por `expira_en` y deja constancia. Ninguna retención queda viva indefinidamente |
+| — | La retención se **ejecuta con destino** (inversión voluntaria → custodia de inversión) | Una operación **de servicio a servicio** (`SERVICIO_INVERSIONES`; un usuario final recibe 403 aunque opere su billetera) cierra la retención `EJECUTADA` y escribe el movimiento en la **misma transacción**. El pago de una compra del mercado de turnos se **retiró** con la cesión (D-L2-1): `pagarAlTercero` responde 410 `AP-CU13-10` sin efecto |
 | — | Retención por orden de autoridad | No expira: solo se levanta con [[CU-17 Bloquear saldo por orden de autoridad]] |
 | — | El titular reclama por saldo retenido | Se responde con la fila: motivo, monto, referencia y vencimiento ([[CU-52 Atender un reclamo en plazo]]) |
 
@@ -58,7 +59,8 @@ normas: [Integridad de saldo, ASFI Consumidor Financiero]
 export const EntradaCU13 = z.object({
   cuentaBilleteraId: z.string().uuid(),
   monto:  MontoSchema,
-  motivo: z.enum(['APORTE_PROGRAMADO','ENTREGA_EN_CURSO','DISPUTA','ORDEN_AUTORIDAD','ANTIFRAUDE','COMISION_PENDIENTE']),
+  motivo: z.enum(['APORTE_PROGRAMADO','ENTREGA_EN_CURSO','DISPUTA','ORDEN_AUTORIDAD','ANTIFRAUDE','COMISION_PENDIENTE',
+                  'INVERSION_VOLUNTARIA','COMPRA_EN_MERCADO']),
   referencia: z.object({ tipo: z.string(), id: z.string().uuid() }).optional(),
   expiraEn: z.string().datetime().optional(),
 }).strict()
@@ -74,6 +76,14 @@ export const ErroresCU13 = {
   SALDO_INSUFICIENTE: 'AP-CU13-01',
   VENCIMIENTO_REQUERIDO: 'AP-CU13-02',
   RETENCION_YA_EJECUTADA: 'AP-CU13-03',
+  CLAVE_DE_OTRA_OPERACION: 'AP-CU13-04',
+  MOTIVO_INCOMPATIBLE: 'AP-CU13-05',
+  MONTO_DISTINTO_DE_LO_RETENIDO: 'AP-CU13-06',
+  CUENTA_DE_SISTEMA_NO_CONFIGURADA: 'AP-CU13-07',
+  DESTINATARIO_INVALIDO: 'AP-CU13-08',
+  SOLO_SERVICIO: 'AP-CU13-09',
+  OPERACION_RETIRADA: 'AP-CU13-10',
+  COMISION_NO_DISPONIBLE: 'AP-CU13-11',
 } as const
 ```
 
@@ -82,6 +92,14 @@ export const ErroresCU13 = {
 | `SALDO_INSUFICIENTE` | No hay disponible para retener |
 | `VENCIMIENTO_REQUERIDO` | Falta expiración y el motivo no es orden de autoridad (R-BIL-08) |
 | `RETENCION_YA_EJECUTADA` | Se intentó operar sobre una retención cerrada |
+| `CLAVE_DE_OTRA_OPERACION` | La misma clave ya identifica otra petición u otra operación |
+| `MOTIVO_INCOMPATIBLE` | La retención no es del motivo que la operación ejecuta (inversión o compra del mercado) |
+| `MONTO_DISTINTO_DE_LO_RETENIDO` | El importe no es exactamente lo retenido, o el precio de la oferta no cabe en ello |
+| `CUENTA_DE_SISTEMA_NO_CONFIGURADA` | No hay custodia de inversión (o ingresos de plataforma) activa en esa moneda |
+| `DESTINATARIO_INVALIDO` | La oferta no se pudo confirmar con `entregas`, no es la de la retención, o el vendedor es el comprador o no tiene billetera |
+| `SOLO_SERVICIO` | Quien llama no es la identidad de servicio que esta operación exige |
+| `OPERACION_RETIRADA` | Se pidió pagar una compra del mercado de turnos, retirado con la cesión (D-L2-1): 410 sin efecto |
+| `COMISION_NO_DISPONIBLE` | `tarifas` no respondió la comisión de una compra a un aliado: no se paga sin saber el reparto (falla cerrado, CORR-C H5) |
 
 ## Descomposición atómica
 
@@ -106,11 +124,14 @@ export const ErroresCU13 = {
 
 ## Restricciones aplicables
 
-`R-BIL-02` · `R-BIL-03` · `R-BIL-07` · `R-BIL-08` · `R-BIL-16` · `R-AUD-04`
+`R-BIL-02` · `R-BIL-03` · `R-BIL-07` · `R-BIL-08` · `R-BIL-16` · `R-BIL-24` · `R-BIL-25` · `R-BIL-26` · `R-BIL-38` · `R-AUD-04`
 
 ## Evidencia que deja
 
 [[retencion_saldo]] · [[cuenta_billetera]] · [[transaccion_billetera]] (si se ejecuta)
+
+> El reparto de la venta de un turno (precio, cargos y vendedor) se retiró junto con la cesión de turnos (D-L2-1,
+> tanda 7): ya no hay compra del mercado que pagar.
 
 ## Criterios de aceptación
 
@@ -127,8 +148,33 @@ Entonces queda LIBERADA y el saldo vuelve a disponible
 Dado un intento de crear una retención sin expira_en y motivo distinto de ORDEN_AUTORIDAD
 Cuando se inserta
 Entonces la base de datos la rechaza (R-BIL-08)
+
+Dada una retención INVERSION_VOLUNTARIA de Bs 300 sobre una cuenta con Bs 1.000
+Cuando el servicio de inversiones la debita
+Entonces el titular queda con Bs 700 disponibles y Bs 0 retenidos
+Y la custodia de inversión recibe Bs 300 en una transacción que cuadra
+
+Dado una persona con una billetera BOB activa
+Cuando pregunta por su billetera propia
+Entonces recibe la suya y no la de otra persona
+
+Dada la puja retenida de Bs 500 de un postor con Bs 1.000
+Cuando entregas la libera con su identidad de servicio
+Entonces la retención queda LIBERADA y el postor vuelve a tener Bs 1.000 disponibles
+
+Dada una retención ya liberada
+Cuando entregas la vuelve a liberar
+Entonces AP-CU13-03 con estado LIBERADA y el saldo no se duplica
+
+Dada una sesión de usuario final
+Cuando intenta liberar la retención de otro por esta vía
+Entonces AP-CU13-09 y la retención sigue RETENIDA
+
+Dada una retención que no es de una compra en el mercado
+Cuando entregas la quiere liberar
+Entonces AP-CU13-08 y no se toca
 ```
 
 ## Ver también
 
-[[CU-11 Retirar saldo]] · [[CU-22 Liquidar y entregar el fondo]] · [[CU-17 Bloquear saldo por orden de autoridad]]
+[[CU-12 Transferir saldo entre billeteras]] (rescate de inversión) · [[CU-14 Reversar una transacción]] (el débito y el pago se compensan con el espejo) · [[CU-11 Retirar saldo]] · [[CU-22 Liquidar y entregar el fondo]] · [[CU-17 Bloquear saldo por orden de autoridad]] · [[CU-139 Comprar a un aliado con saldo retenido]] (motivo `COMPRA_A_ALIADO`)

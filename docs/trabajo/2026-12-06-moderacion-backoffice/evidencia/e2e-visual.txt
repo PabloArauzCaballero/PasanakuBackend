@@ -1,0 +1,24 @@
+$ yarn playwright test e2e/chat/visual-moderacion-del-chat.e2e.ts --trace off --retries=0   (backend SIMULADO)
+
+Running 18 tests using 1 worker
+
+  ✓   1 [chromium] › e2e/chat/visual-moderacion-del-chat.e2e.ts:37:9 › chat visual — movil × light (1.1s)
+  ✓   2 [chromium] › e2e/chat/visual-moderacion-del-chat.e2e.ts:57:9 › chat visual estados — movil × light (636ms)
+  ✓   3 [chromium] › e2e/chat/visual-moderacion-del-chat.e2e.ts:71:9 › chat visual error — movil × light (696ms)
+  ✓   4 [chromium] › e2e/chat/visual-moderacion-del-chat.e2e.ts:37:9 › chat visual — movil × dark (917ms)
+  ✓   5 [chromium] › e2e/chat/visual-moderacion-del-chat.e2e.ts:57:9 › chat visual estados — movil × dark (618ms)
+  ✓   6 [chromium] › e2e/chat/visual-moderacion-del-chat.e2e.ts:71:9 › chat visual error — movil × dark (764ms)
+  ✓   7 [chromium] › e2e/chat/visual-moderacion-del-chat.e2e.ts:37:9 › chat visual — tablet × light (983ms)
+  ✓   8 [chromium] › e2e/chat/visual-moderacion-del-chat.e2e.ts:57:9 › chat visual estados — tablet × light (661ms)
+  ✓   9 [chromium] › e2e/chat/visual-moderacion-del-chat.e2e.ts:71:9 › chat visual error — tablet × light (703ms)
+  ✓  10 [chromium] › e2e/chat/visual-moderacion-del-chat.e2e.ts:37:9 › chat visual — tablet × dark (873ms)
+  ✓  11 [chromium] › e2e/chat/visual-moderacion-del-chat.e2e.ts:57:9 › chat visual estados — tablet × dark (618ms)
+  ✓  12 [chromium] › e2e/chat/visual-moderacion-del-chat.e2e.ts:71:9 › chat visual error — tablet × dark (658ms)
+  ✓  13 [chromium] › e2e/chat/visual-moderacion-del-chat.e2e.ts:37:9 › chat visual — escritorio × light (1.0s)
+  ✓  14 [chromium] › e2e/chat/visual-moderacion-del-chat.e2e.ts:57:9 › chat visual estados — escritorio × light (764ms)
+  ✓  15 [chromium] › e2e/chat/visual-moderacion-del-chat.e2e.ts:71:9 › chat visual error — escritorio × light (981ms)
+  ✓  16 [chromium] › e2e/chat/visual-moderacion-del-chat.e2e.ts:37:9 › chat visual — escritorio × dark (1.1s)
+  ✓  17 [chromium] › e2e/chat/visual-moderacion-del-chat.e2e.ts:57:9 › chat visual estados — escritorio × dark (714ms)
+  ✓  18 [chromium] › e2e/chat/visual-moderacion-del-chat.e2e.ts:71:9 › chat visual error — escritorio × dark (689ms)
+
+  18 passed (59.3s)

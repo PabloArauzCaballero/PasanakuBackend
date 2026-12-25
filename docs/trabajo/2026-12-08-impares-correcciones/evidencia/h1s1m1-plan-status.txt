@@ -1,0 +1,19 @@
+
+docs/trabajo/2026-11-21-plan-correcciones/PLAN.md
+  Avance: 10/70 microtareas HECHO  (14.3%)
+  Estados: TODO=44  HECHO=10  A MEDIAS=9  BLOQUEADO=2  DESCARTADO=5
+  Sin cerrar:
+    - H0.S1.M2: A MEDIAS
+    - H1.S1.M4: A MEDIAS
+    - H1.S2.M1: A MEDIAS
+    - H1.S2.M2: A MEDIAS
+    - H1.S3.M1: A MEDIAS
+    - H1.S3.M2: A MEDIAS
+    - H1.S4.M1: A MEDIAS
+    - H2.S1.M1: A MEDIAS
+    - H3.S3.M5: A MEDIAS
+    - H3.S3.M8: BLOQUEADO
+    - H3.S8.M6: BLOQUEADO
+  REPORTE.md: completo
+
+TOTAL: 10/70 microtareas HECHO (14.3%)

@@ -1,0 +1,15 @@
+$ yarn ng test --include='src/app/rutas/sistemas/**/*.spec.ts' --include='src/app/rutas/cumplimiento/**/*.spec.ts'
+ Test Files  94 passed (94)
+      Tests  471 passed (471)
+(primera corrida tras el cambio: 13 rojos, clasificados TEST_BUG/DATA: 4 esperaban el cuerpo v1 {proposito:'ADMIN'} y 9 usaban ids de fixture no-uuid ('u-1','asignacion-1','e1') que el step-up v2 rechaza localmente; corregidos: el helper verifica la atadura v2 completa y los fixtures pasan a uuid sintético)
+
+$ yarn typecheck
+EXIT=0
+$ yarn lint
+  OK    · sin literal de diseño 
+  OK    · sin console 
+  OK    · ningún archivo de más de 200 líneas 
+  OK    · sin literal de diseño en @aportaya/ui 
+
+TODO OK
+EXIT=0

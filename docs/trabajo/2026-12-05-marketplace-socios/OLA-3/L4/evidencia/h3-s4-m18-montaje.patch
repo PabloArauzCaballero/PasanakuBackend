@@ -1,0 +1,130 @@
+diff --git a/apps/portal-socios/package.json b/apps/portal-socios/package.json
+index bc97e0dcd..9214a53ce 100644
+--- a/apps/portal-socios/package.json
++++ b/apps/portal-socios/package.json
+@@ -21,6 +21,7 @@
+     "@angular/forms": "^22.1.0",
+     "@angular/platform-browser": "^22.1.0",
+     "@angular/router": "^22.1.0",
++    "@aportaya/chat-socios": "workspace:*",
+     "@aportaya/dominio-cliente": "workspace:*",
+     "@aportaya/tokens": "workspace:*",
+     "rxjs": "~7.8.0",
+diff --git a/apps/portal-socios/src/app/app.routes.ts b/apps/portal-socios/src/app/app.routes.ts
+index 2219f33a7..2153db1bf 100644
+--- a/apps/portal-socios/src/app/app.routes.ts
++++ b/apps/portal-socios/src/app/app.routes.ts
+@@ -1,3 +1,6 @@
++import { inject } from '@angular/core'
++import { SOCIO_DEL_PORTAL } from '@aportaya/chat-socios/dominio/puertos'
++import { SocioActivo } from './nucleo/socio-activo'
+ import type { Routes } from '@angular/router'
+ import { conSesion, paraRol, sinSesion } from './nucleo/guardas'
+ 
+@@ -21,6 +24,7 @@ export const routes: Routes = [
+       { path: 'retirar', title: T('Retirar'), canMatch: [paraRol('retirar')], loadComponent: () => import('./rutas/retirar/vista-de-retiro').then((m) => m.VistaDeRetiro) },
+       { path: 'resenas', title: T('Reseñas'), canMatch: [paraRol('resenas')], loadComponent: () => import('./rutas/resenas/vista-de-resenas').then((m) => m.VistaDeResenas) },
+       { path: 'sugerencias', title: T('Sugerencias'), canMatch: [paraRol('sugerencias')], loadComponent: () => import('./rutas/sugerencias/vista-de-sugerencias').then((m) => m.VistaDeSugerencias) },
++      { path: 'chats', title: T('Chats con clientes'), canMatch: [paraRol('chats')], providers: [{ provide: SOCIO_DEL_PORTAL, useFactory: () => inject(SocioActivo).elegidoId() ?? '' }], loadComponent: () => import('@aportaya/chat-socios/bandeja-del-socio/bandeja-del-socio').then((m) => m.BandejaDelSocioComponent) },
+       { path: 'perfil', title: T('Perfil del negocio'), canMatch: [paraRol('perfil')], loadComponent: () => import('./rutas/perfil/vista-de-perfil').then((m) => m.VistaDePerfil) },
+       { path: 'usuarios', title: T('Usuarios'), canMatch: [paraRol('usuarios')], loadComponent: () => import('./rutas/usuarios/vista-de-usuarios').then((m) => m.VistaDeUsuarios) },
+       { path: 'sin-acceso', title: T('Sin acceso'), loadComponent: () => import('./layout/sin-acceso').then((m) => m.SinAcceso) },
+diff --git a/apps/portal-socios/src/app/layout/shell.spec.ts b/apps/portal-socios/src/app/layout/shell.spec.ts
+index 0d4c2e143..cfbfe3903 100644
+--- a/apps/portal-socios/src/app/layout/shell.spec.ts
++++ b/apps/portal-socios/src/app/layout/shell.spec.ts
+@@ -26,7 +26,7 @@ describe('Shell del portal · menú lateral fijo y negocio activo', () => {
+     await estabilizar()
+     pedido(ctrl, 'GET', `/billeteras-de-socio/${SOCIO_A}`).flush(billetera.ok)
+     await estabilizar()
+-    expect(textosDelMenu(el)).toEqual(['Analítica y sentimiento', 'Ventas', 'Productos', 'Importar catálogo', 'Billetera', 'Retirar', 'Reseñas', 'Sugerencias', 'Perfil del negocio', 'Usuarios'])
++    expect(textosDelMenu(el)).toEqual(['Analítica y sentimiento', 'Ventas', 'Productos', 'Importar catálogo', 'Billetera', 'Retirar', 'Reseñas', 'Sugerencias', 'Chats con clientes', 'Perfil del negocio', 'Usuarios'])
+     expect([...el.querySelectorAll('ap-menu-lateral a')].every((a) => a.querySelector('ap-icono'))).toBe(true)
+     expect(el.textContent).not.toContain('Inicio')
+     // Fijo: no hay botones de plegar en el menú.
+@@ -57,7 +57,7 @@ describe('Shell del portal · menú lateral fijo y negocio activo', () => {
+     const { ctrl, el } = await montar()
+     pedido(ctrl, 'GET', '/socios/mios').flush(conRol('ATENCION'))
+     await estabilizar()
+-    expect(textosDelMenu(el)).toEqual(['Analítica y sentimiento', 'Reseñas', 'Sugerencias', 'Perfil del negocio'])
++    expect(textosDelMenu(el)).toEqual(['Analítica y sentimiento', 'Reseñas', 'Sugerencias', 'Chats con clientes', 'Perfil del negocio'])
+   })
+ 
+   it('con dos negocios pide elegir antes de mostrar nada, y el selector tiene etiqueta', async () => {
+@@ -71,7 +71,7 @@ describe('Shell del portal · menú lateral fijo y negocio activo', () => {
+     await estabilizar()
+     expect(el.textContent).not.toContain('¿Con qué negocio vas a trabajar?')
+     expect(select.isConnected).toBe(true)
+-    expect(textosDelMenu(el)).toEqual(['Analítica y sentimiento', 'Reseñas', 'Sugerencias', 'Perfil del negocio'])
++    expect(textosDelMenu(el)).toEqual(['Analítica y sentimiento', 'Reseñas', 'Sugerencias', 'Chats con clientes', 'Perfil del negocio'])
+   })
+ 
+   it('sin negocios, el vacío orienta (qué hacer)', async () => {
+diff --git a/apps/portal-socios/src/app/nucleo/menu.ts b/apps/portal-socios/src/app/nucleo/menu.ts
+index b95b98098..45087d92c 100644
+--- a/apps/portal-socios/src/app/nucleo/menu.ts
++++ b/apps/portal-socios/src/app/nucleo/menu.ts
+@@ -35,6 +35,7 @@ export const MENU: readonly GrupoDeMenu[] = [
+     entradas: [
+       { vista: 'resenas', ruta: '/resenas', texto: 'Reseñas', icono: 'estrella' },
+       { vista: 'sugerencias', ruta: '/sugerencias', texto: 'Sugerencias', icono: 'bombilla' },
++      { vista: 'chats', ruta: '/chats', texto: 'Chats con clientes', icono: 'mensaje' },
+     ],
+   },
+   {
+diff --git a/apps/portal-socios/src/app/nucleo/roles.ts b/apps/portal-socios/src/app/nucleo/roles.ts
+index 128b66b72..f91df8c09 100644
+--- a/apps/portal-socios/src/app/nucleo/roles.ts
++++ b/apps/portal-socios/src/app/nucleo/roles.ts
+@@ -3,7 +3,7 @@ import type { RolDelSocio } from 'clientes/angular/publicidad'
+ 
+ export type Rol = Plano<RolDelSocio>
+ 
+-export type Vista = 'analitica' | 'productos' | 'importar' | 'ventas' | 'billetera' | 'retirar' | 'resenas' | 'sugerencias' | 'perfil' | 'usuarios'
++export type Vista = 'analitica' | 'productos' | 'importar' | 'ventas' | 'billetera' | 'retirar' | 'resenas' | 'sugerencias' | 'perfil' | 'usuarios' | 'chats'
+ 
+ /**
+  * Qué vista ve cada rol del socio (D14, CU-145 a CU-150). **Oculta por comodidad**: el servidor rechaza igual
+@@ -23,6 +23,7 @@ export const MATRIZ: Readonly<Record<Vista, readonly Rol[]>> = {
+   sugerencias: ['ADMIN', 'VENTAS', 'ATENCION'],
+   perfil: ['ADMIN', 'VENTAS', 'ATENCION'],
+   usuarios: ['ADMIN'],
++  chats: ['ADMIN', 'ATENCION'],
+ }
+ 
+ export function permite(vista: Vista, rol: Rol | null | undefined): boolean {
+diff --git a/apps/portal-socios/tsconfig.json b/apps/portal-socios/tsconfig.json
+index 708552954..47758922a 100644
+--- a/apps/portal-socios/tsconfig.json
++++ b/apps/portal-socios/tsconfig.json
+@@ -12,6 +12,9 @@
+     "target": "ES2022",
+     "module": "preserve",
+     "paths": {
++      "@aportaya/chat-socios/*": [
++        "./../../packages/chat-socios/src/*"
++      ],
+       "@aportaya/ui/*": [
+         "./../../packages/ui/src/*"
+       ],
+diff --git a/yarn.lock b/yarn.lock
+index 54112eabb..77074f579 100644
+--- a/yarn.lock
++++ b/yarn.lock
+@@ -509,7 +509,7 @@ __metadata:
+   languageName: unknown
+   linkType: soft
+ 
+-"@aportaya/chat-socios@workspace:packages/chat-socios":
++"@aportaya/chat-socios@workspace:*, @aportaya/chat-socios@workspace:packages/chat-socios":
+   version: 0.0.0-use.local
+   resolution: "@aportaya/chat-socios@workspace:packages/chat-socios"
+   dependencies:
+@@ -584,6 +584,7 @@ __metadata:
+     "@angular/forms": "npm:^22.1.0"
+     "@angular/platform-browser": "npm:^22.1.0"
+     "@angular/router": "npm:^22.1.0"
++    "@aportaya/chat-socios": "workspace:*"
+     "@aportaya/dominio-cliente": "workspace:*"
+     "@aportaya/simulado": "workspace:*"
+     "@aportaya/tokens": "workspace:*"

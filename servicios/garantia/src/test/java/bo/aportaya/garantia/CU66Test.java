@@ -3,7 +3,6 @@ package bo.aportaya.garantia;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import bo.aportaya.garantia.aplicacion.CU23CubrirIncumplimiento.EntradaCobertura;
 import bo.aportaya.garantia.aplicacion.CU25DeclararIncumplimiento.EntradaDeclaracion;
 import bo.aportaya.garantia.aplicacion.CU66ReemplazarParticipante.EntradaReemplazo;
 import bo.aportaya.garantia.aplicacion.CU66ReemplazarParticipante.SalidaReemplazo;
@@ -39,8 +38,7 @@ class CU66Test extends BaseDeGarantia {
         UUID usuario = fixtura.usuario();
         var escenario = fixtura.escenario(usuario);
         ContextoSesion gestor = contextoDe(fixtura.usuario());
-        UUID politica = fixtura.politica(escenario.grupoId(), "100.00", "50000.00", "50000.00", 3, "100000.00", 15);
-        UUID fondo = fixtura.fondo(escenario.grupoId(), politica, "50000.00");
+        UUID fondo = fixtura.fondo(escenario.grupoId(), "50000.00");
         fixtura.aportarAlFondo(fondo, escenario.participanteId(), "50000.00", "50000.00");
 
         var expediente = transaccion.execute(t -> expedienteCU.declarar(
@@ -63,8 +61,7 @@ class CU66Test extends BaseDeGarantia {
                         null,
                         null),
                 gestor));
-        transaccion.execute(
-                t -> coberturaCU.cubrir(new EntradaCobertura(expediente.expedienteId(), bob(deuda), 60, null), gestor));
+        fixturaDeDeudor.cubiertoPorElFondo(expediente.expedienteId(), deuda, gestor.usuarioId(), true);
         return new Caso(usuario, escenario, expediente.expedienteId(), gestor);
     }
 
@@ -129,10 +126,8 @@ class CU66Test extends BaseDeGarantia {
         SalidaReemplazo salida = transaccion.execute(t -> reemplazoCU.proponer(
                 new EntradaReemplazo(c.expedienteId(), c.escenario().cupoId(), null, bob("0.00"), true), c.gestor()));
 
-        // HUECO DECLARADO: `plan_contingencia` existe en el modelo pero ningun caso de
-        // uso de este carril lo escribe, y el trabajo de vencimiento no esta cableado.
-        // Ver H-5 del informe. Lo que si queda es la senal: un reemplazo BUSCANDO sin
-        // candidato es exactamente la condicion que dispara la contingencia.
+        // `plan_contingencia` se retiro del modelo (F2.M3). Lo que queda es la senal: un
+        // reemplazo BUSCANDO sin candidato.
         assertThat(salida.estado()).isEqualTo("BUSCANDO");
         assertThat(contar(
                         """

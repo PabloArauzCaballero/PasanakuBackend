@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.garantia.CURecargoPorMoraTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-10T02:01:39.348Z" hostname="vm" time="0.763">
+  <properties/>
+  <testcase name="correcto · vencida la gracia el recargo (6.25 = 1.25 % de 500.00) se suma a la deuda y sale el asiento D cuenta por cobrar / H pozo, sin tocar fondo ni cuentas de la empresa" classname="bo.aportaya.garantia.CURecargoPorMoraTest" time="0.209"/>
+  <testcase name="invalido · gracia que no vencio, sin deuda todavia, descargo no aceptado o de otro expediente: no se aplica ni se anula" classname="bo.aportaya.garantia.CURecargoPorMoraTest" time="0.326"/>
+  <testcase name="idempotencia y reversa · el recargo dos veces suma una; con descargo ACEPTADO se anula con el contra-asiento al reves y la deuda vuelve a 500.00; anular dos veces no repite" classname="bo.aportaya.garantia.CURecargoPorMoraTest" time="0.227"/>
+  <system-out><![CDATA[2026-12-10 02:01:39.356 [kafka-2] WARN  o.apache.kafka.clients.NetworkClient [app=garantia traza=sin-traza cu= usr=] - [Consumer clientId=consumer-garantia-aportes-aplicados-2, groupId=garantia-aportes-aplicados] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-10 02:01:39.357 [kafka-2] WARN  o.apache.kafka.clients.NetworkClient [app=garantia traza=sin-traza cu= usr=] - [Consumer clientId=consumer-garantia-aportes-aplicados-2, groupId=garantia-aportes-aplicados] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-10 02:01:39.524 [kafka-1] WARN  o.apache.kafka.clients.NetworkClient [app=garantia traza=sin-traza cu= usr=] - [Consumer clientId=consumer-garantia-reversos-1, groupId=garantia-reversos] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-10 02:01:39.524 [kafka-1] WARN  o.apache.kafka.clients.NetworkClient [app=garantia traza=sin-traza cu= usr=] - [Consumer clientId=consumer-garantia-reversos-1, groupId=garantia-reversos] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-10 02:01:39.599 [kafka-admin-client-thread | adminclient-1] WARN  o.apache.kafka.clients.NetworkClient [app=garantia traza=sin-traza cu= usr=] - [AdminClient clientId=adminclient-1] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-10 02:01:40.009 [lector-de-revocaciones] WARN  o.apache.kafka.clients.NetworkClient [app=garantia traza=sin-traza cu= usr=] - [Consumer clientId=garantia-revocaciones-c16639a7-c691-4750-9135-e8a0d263ea2f, groupId=null] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-10 02:01:40.009 [lector-de-revocaciones] WARN  o.apache.kafka.clients.NetworkClient [app=garantia traza=sin-traza cu= usr=] - [Consumer clientId=garantia-revocaciones-c16639a7-c691-4750-9135-e8a0d263ea2f, groupId=null] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

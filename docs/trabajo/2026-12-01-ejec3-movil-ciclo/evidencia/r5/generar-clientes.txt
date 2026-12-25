@@ -1,0 +1,357 @@
+== identidad ==
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+Resolving dependencies...
+Downloading packages...
+  _fe_analyzer_shared 109.0.0 (111.0.0 available)
+  analyzer 14.5.0 (14.7.0 available)
+  build 4.0.11 (5.0.0 available)
+  build_config 1.3.3 (1.4.0 available)
+  build_runner 2.16.2 (2.17.1 available)
+  built_collection 5.1.2 (6.0.0 available)
+  frontend_server_client 4.1.0 (4.2.0 available)
+! json_serializable 6.14.1 (overridden in ./pubspec_overrides.yaml) (6.15.2 available)
+! source_helper 1.3.13 (overridden in ./pubspec_overrides.yaml) (1.4.0 available)
+  web 1.1.1 (1.1.2 available)
+Got dependencies!
+10 packages have newer versions incompatible with dependency constraints.
+Try `dart pub outdated` for more information.
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+W These options have been removed and were ignored: --delete-conflicting-outputs
+  0s json_serializable on 230 inputs; lib/aportaya_cliente_identidad.dart
+W json_serializable on lib/src/model/archivo_del_expediente.dart:
+  The version constraint "^4.9.0" on json_annotation allows versions before 4.12.0 which is not allowed.
+  1s json_serializable on 230 inputs: 96 output, 16 no-op; lib/src/model/solicitud_de_rol.dart
+  1s json_serializable on 230 inputs: 103 output, 127 no-op
+  0s source_gen:combining_builder on 230 inputs; lib/aportaya_cliente_identidad.dart
+  0s source_gen:combining_builder on 230 inputs: 1 skipped, 103 output, 126 no-op
+  Built with build_runner/aot in 1s; wrote 206 outputs.
+== nucleo-financiero ==
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+Resolving dependencies...
+Downloading packages...
+  _fe_analyzer_shared 109.0.0 (111.0.0 available)
+  analyzer 14.5.0 (14.7.0 available)
+  build 4.0.11 (5.0.0 available)
+  build_config 1.3.3 (1.4.0 available)
+  build_runner 2.16.2 (2.17.1 available)
+  built_collection 5.1.2 (6.0.0 available)
+  frontend_server_client 4.1.0 (4.2.0 available)
+! json_serializable 6.14.1 (overridden in ./pubspec_overrides.yaml) (6.15.2 available)
+! source_helper 1.3.13 (overridden in ./pubspec_overrides.yaml) (1.4.0 available)
+  web 1.1.1 (1.1.2 available)
+Got dependencies!
+10 packages have newer versions incompatible with dependency constraints.
+Try `dart pub outdated` for more information.
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+W These options have been removed and were ignored: --delete-conflicting-outputs
+  0s json_serializable on 126 inputs; lib/aportaya_cliente_nucleofinanciero.dart
+W json_serializable on lib/src/model/bloqueo_en_lista.dart:
+  The version constraint "^4.9.0" on json_annotation allows versions before 4.12.0 which is not allowed.
+  1s json_serializable on 126 inputs: 57 output, 11 no-op; test/cierre_diario_en_lista_test.dart
+  1s json_serializable on 126 inputs: 57 output, 69 no-op
+  0s source_gen:combining_builder on 126 inputs; lib/aportaya_cliente_nucleofinanciero.dart
+  0s source_gen:combining_builder on 126 inputs: 1 skipped, 57 output, 68 no-op
+  Built with build_runner/aot in 1s; wrote 114 outputs.
+== tarifas ==
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+Resolving dependencies...
+Downloading packages...
+  _fe_analyzer_shared 109.0.0 (111.0.0 available)
+  analyzer 14.5.0 (14.7.0 available)
+  build 4.0.11 (5.0.0 available)
+  build_config 1.3.3 (1.4.0 available)
+  build_runner 2.16.2 (2.17.1 available)
+  built_collection 5.1.2 (6.0.0 available)
+  frontend_server_client 4.1.0 (4.2.0 available)
+! json_serializable 6.14.1 (overridden in ./pubspec_overrides.yaml) (6.15.2 available)
+! source_helper 1.3.13 (overridden in ./pubspec_overrides.yaml) (1.4.0 available)
+  web 1.1.1 (1.1.2 available)
+Got dependencies!
+10 packages have newer versions incompatible with dependency constraints.
+Try `dart pub outdated` for more information.
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+W These options have been removed and were ignored: --delete-conflicting-outputs
+  0s json_serializable on 76 inputs; lib/aportaya_cliente_tarifas.dart
+W json_serializable on lib/src/model/aceptar_cotizacion200_response.dart:
+  The version constraint "^4.9.0" on json_annotation allows versions before 4.12.0 which is not allowed.
+  1s json_serializable on 76 inputs: 33 output, 43 no-op
+  0s source_gen:combining_builder on 76 inputs; lib/aportaya_cliente_tarifas.dart
+  0s source_gen:combining_builder on 76 inputs: 1 skipped, 33 output, 42 no-op
+  Built with build_runner/aot in 1s; wrote 66 outputs.
+== grupos ==
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+Resolving dependencies...
+Downloading packages...
+  _fe_analyzer_shared 109.0.0 (111.0.0 available)
+  analyzer 14.5.0 (14.7.0 available)
+  build 4.0.11 (5.0.0 available)
+  build_config 1.3.3 (1.4.0 available)
+  build_runner 2.16.2 (2.17.1 available)
+  built_collection 5.1.2 (6.0.0 available)
+  frontend_server_client 4.1.0 (4.2.0 available)
+! json_serializable 6.14.1 (overridden in ./pubspec_overrides.yaml) (6.15.2 available)
+! source_helper 1.3.13 (overridden in ./pubspec_overrides.yaml) (1.4.0 available)
+  web 1.1.1 (1.1.2 available)
+Got dependencies!
+10 packages have newer versions incompatible with dependency constraints.
+Try `dart pub outdated` for more information.
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+W These options have been removed and were ignored: --delete-conflicting-outputs
+  0s json_serializable on 152 inputs; lib/aportaya_cliente_grupos.dart
+W json_serializable on lib/src/model/actividad_en_grupos.dart:
+  The version constraint "^4.9.0" on json_annotation allows versions before 4.12.0 which is not allowed.
+  1s json_serializable on 152 inputs: 71 output, 81 no-op
+  0s source_gen:combining_builder on 152 inputs; lib/aportaya_cliente_grupos.dart
+  0s source_gen:combining_builder on 152 inputs: 1 skipped, 4 no-op; lib/src/auth/basic_auth.dart
+  0s source_gen:combining_builder on 152 inputs: 1 skipped, 71 output, 80 no-op
+  Built with build_runner/aot in 1s; wrote 142 outputs.
+== aportes ==
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+Resolving dependencies...
+Downloading packages...
+  _fe_analyzer_shared 109.0.0 (111.0.0 available)
+  analyzer 14.5.0 (14.7.0 available)
+  build 4.0.11 (5.0.0 available)
+  build_config 1.3.3 (1.4.0 available)
+  build_runner 2.16.2 (2.17.1 available)
+  built_collection 5.1.2 (6.0.0 available)
+  frontend_server_client 4.1.0 (4.2.0 available)
+! json_serializable 6.14.1 (overridden in ./pubspec_overrides.yaml) (6.15.2 available)
+! source_helper 1.3.13 (overridden in ./pubspec_overrides.yaml) (1.4.0 available)
+  web 1.1.1 (1.1.2 available)
+Got dependencies!
+10 packages have newer versions incompatible with dependency constraints.
+Try `dart pub outdated` for more information.
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+W These options have been removed and were ignored: --delete-conflicting-outputs
+  0s json_serializable on 74 inputs; lib/aportaya_cliente_aportes.dart
+W json_serializable on lib/src/model/calendario_de_obligaciones.dart:
+  The version constraint "^4.9.0" on json_annotation allows versions before 4.12.0 which is not allowed.
+  1s json_serializable on 74 inputs: 32 output, 42 no-op
+  0s source_gen:combining_builder on 74 inputs; lib/aportaya_cliente_aportes.dart
+  0s source_gen:combining_builder on 74 inputs: 1 skipped, 32 output, 41 no-op
+  Built with build_runner/aot in 1s; wrote 64 outputs.
+== transparencia ==
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+Resolving dependencies...
+Downloading packages...
+  _fe_analyzer_shared 109.0.0 (111.0.0 available)
+  analyzer 14.5.0 (14.7.0 available)
+  build 4.0.11 (5.0.0 available)
+  build_config 1.3.3 (1.4.0 available)
+  build_runner 2.16.2 (2.17.1 available)
+  built_collection 5.1.2 (6.0.0 available)
+  frontend_server_client 4.1.0 (4.2.0 available)
+! json_serializable 6.14.1 (overridden in ./pubspec_overrides.yaml) (6.15.2 available)
+! source_helper 1.3.13 (overridden in ./pubspec_overrides.yaml) (1.4.0 available)
+  web 1.1.1 (1.1.2 available)
+Got dependencies!
+10 packages have newer versions incompatible with dependency constraints.
+Try `dart pub outdated` for more information.
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+W These options have been removed and were ignored: --delete-conflicting-outputs
+  0s json_serializable on 96 inputs; lib/aportaya_cliente_transparencia.dart
+W json_serializable on lib/src/model/alerta_de_riesgo.dart:
+  The version constraint "^4.9.0" on json_annotation allows versions before 4.12.0 which is not allowed.
+  1s json_serializable on 96 inputs: 43 output, 53 no-op
+  0s source_gen:combining_builder on 96 inputs; lib/aportaya_cliente_transparencia.dart
+  0s source_gen:combining_builder on 96 inputs: 1 skipped, 43 output, 52 no-op
+  Built with build_runner/aot in 1s; wrote 86 outputs.
+== entregas ==
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+Resolving dependencies...
+Downloading packages...
+  _fe_analyzer_shared 109.0.0 (111.0.0 available)
+  analyzer 14.5.0 (14.7.0 available)
+  build 4.0.11 (5.0.0 available)
+  build_config 1.3.3 (1.4.0 available)
+  build_runner 2.16.2 (2.17.1 available)
+  built_collection 5.1.2 (6.0.0 available)
+  frontend_server_client 4.1.0 (4.2.0 available)
+! json_serializable 6.14.1 (overridden in ./pubspec_overrides.yaml) (6.15.2 available)
+! source_helper 1.3.13 (overridden in ./pubspec_overrides.yaml) (1.4.0 available)
+  web 1.1.1 (1.1.2 available)
+Got dependencies!
+10 packages have newer versions incompatible with dependency constraints.
+Try `dart pub outdated` for more information.
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+W These options have been removed and were ignored: --delete-conflicting-outputs
+  0s json_serializable on 102 inputs; lib/aportaya_cliente_entregas.dart
+W json_serializable on lib/src/model/deduccion_entrega.dart:
+  The version constraint "^4.9.0" on json_annotation allows versions before 4.12.0 which is not allowed.
+  1s json_serializable on 102 inputs: 45 output, 57 no-op
+  0s source_gen:combining_builder on 102 inputs; lib/aportaya_cliente_entregas.dart
+  0s source_gen:combining_builder on 102 inputs: 1 skipped, 45 output, 56 no-op
+  Built with build_runner/aot in 1s; wrote 90 outputs.
+== garantia ==
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+Resolving dependencies...
+Downloading packages...
+  _fe_analyzer_shared 109.0.0 (111.0.0 available)
+  analyzer 14.5.0 (14.7.0 available)
+  build 4.0.11 (5.0.0 available)
+  build_config 1.3.3 (1.4.0 available)
+  build_runner 2.16.2 (2.17.1 available)
+  built_collection 5.1.2 (6.0.0 available)
+  frontend_server_client 4.1.0 (4.2.0 available)
+! json_serializable 6.14.1 (overridden in ./pubspec_overrides.yaml) (6.15.2 available)
+! source_helper 1.3.13 (overridden in ./pubspec_overrides.yaml) (1.4.0 available)
+  web 1.1.1 (1.1.2 available)
+Got dependencies!
+10 packages have newer versions incompatible with dependency constraints.
+Try `dart pub outdated` for more information.
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+W These options have been removed and were ignored: --delete-conflicting-outputs
+  0s json_serializable on 90 inputs; lib/aportaya_cliente_garantia.dart
+W json_serializable on lib/src/model/aprobar_reemplazo200_response.dart:
+  The version constraint "^4.9.0" on json_annotation allows versions before 4.12.0 which is not allowed.
+  1s json_serializable on 90 inputs: 39 output, 51 no-op
+  0s source_gen:combining_builder on 90 inputs; lib/aportaya_cliente_garantia.dart
+  0s source_gen:combining_builder on 90 inputs: 1 skipped, 39 output, 50 no-op
+  Built with build_runner/aot in 1s; wrote 78 outputs.
+== organizador ==
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+Resolving dependencies...
+Downloading packages...
+  _fe_analyzer_shared 109.0.0 (111.0.0 available)
+  analyzer 14.5.0 (14.7.0 available)
+  build 4.0.11 (5.0.0 available)
+  build_config 1.3.3 (1.4.0 available)
+  build_runner 2.16.2 (2.17.1 available)
+  built_collection 5.1.2 (6.0.0 available)
+  frontend_server_client 4.1.0 (4.2.0 available)
+! json_serializable 6.14.1 (overridden in ./pubspec_overrides.yaml) (6.15.2 available)
+! source_helper 1.3.13 (overridden in ./pubspec_overrides.yaml) (1.4.0 available)
+  web 1.1.1 (1.1.2 available)
+Got dependencies!
+10 packages have newer versions incompatible with dependency constraints.
+Try `dart pub outdated` for more information.
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+W These options have been removed and were ignored: --delete-conflicting-outputs
+  0s json_serializable on 92 inputs; lib/aportaya_cliente_organizador.dart
+W json_serializable on lib/src/model/decision_de_habilitacion.dart:
+  The version constraint "^4.9.0" on json_annotation allows versions before 4.12.0 which is not allowed.
+  1s json_serializable on 92 inputs: 41 output, 48 no-op; test/salida_rescision_test.dart
+  1s json_serializable on 92 inputs: 41 output, 51 no-op
+  0s source_gen:combining_builder on 92 inputs; lib/aportaya_cliente_organizador.dart
+  0s source_gen:combining_builder on 92 inputs: 1 skipped, 41 output, 50 no-op
+  Built with build_runner/aot in 1s; wrote 82 outputs.
+== notificaciones ==
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+Resolving dependencies...
+Downloading packages...
+  _fe_analyzer_shared 109.0.0 (111.0.0 available)
+  analyzer 14.5.0 (14.7.0 available)
+  build 4.0.11 (5.0.0 available)
+  build_config 1.3.3 (1.4.0 available)
+  build_runner 2.16.2 (2.17.1 available)
+  built_collection 5.1.2 (6.0.0 available)
+  frontend_server_client 4.1.0 (4.2.0 available)
+! json_serializable 6.14.1 (overridden in ./pubspec_overrides.yaml) (6.15.2 available)
+! source_helper 1.3.13 (overridden in ./pubspec_overrides.yaml) (1.4.0 available)
+  web 1.1.1 (1.1.2 available)
+Got dependencies!
+10 packages have newer versions incompatible with dependency constraints.
+Try `dart pub outdated` for more information.
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+W These options have been removed and were ignored: --delete-conflicting-outputs
+  0s json_serializable on 48 inputs; lib/aportaya_cliente_notificaciones.dart
+W json_serializable on lib/src/model/acuse_de_entrega.dart:
+  The version constraint "^4.9.0" on json_annotation allows versions before 4.12.0 which is not allowed.
+  1s json_serializable on 48 inputs: 19 output, 29 no-op
+  0s source_gen:combining_builder on 48 inputs; lib/aportaya_cliente_notificaciones.dart
+  0s source_gen:combining_builder on 48 inputs: 1 skipped, 19 output, 28 no-op
+  Built with build_runner/aot in 1s; wrote 38 outputs.
+== cumplimiento ==
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+Resolving dependencies...
+Downloading packages...
+  _fe_analyzer_shared 109.0.0 (111.0.0 available)
+  analyzer 14.5.0 (14.7.0 available)
+  build 4.0.11 (5.0.0 available)
+  build_config 1.3.3 (1.4.0 available)
+  build_runner 2.16.2 (2.17.1 available)
+  built_collection 5.1.2 (6.0.0 available)
+  frontend_server_client 4.1.0 (4.2.0 available)
+! json_serializable 6.14.1 (overridden in ./pubspec_overrides.yaml) (6.15.2 available)
+! source_helper 1.3.13 (overridden in ./pubspec_overrides.yaml) (1.4.0 available)
+  web 1.1.1 (1.1.2 available)
+Got dependencies!
+10 packages have newer versions incompatible with dependency constraints.
+Try `dart pub outdated` for more information.
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+W These options have been removed and were ignored: --delete-conflicting-outputs
+  0s json_serializable on 120 inputs; lib/aportaya_cliente_cumplimiento.dart
+W json_serializable on lib/src/model/acta_en_lista.dart:
+  The version constraint "^4.9.0" on json_annotation allows versions before 4.12.0 which is not allowed.
+  1s json_serializable on 120 inputs: 55 output, 65 no-op
+  0s source_gen:combining_builder on 120 inputs; lib/aportaya_cliente_cumplimiento.dart
+  0s source_gen:combining_builder on 120 inputs: 1 skipped, 55 output, 64 no-op
+  Built with build_runner/aot in 1s; wrote 110 outputs.
+rc=0

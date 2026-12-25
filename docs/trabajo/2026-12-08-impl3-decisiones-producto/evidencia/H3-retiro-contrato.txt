@@ -1,0 +1,7 @@
+$ grep -c -E "SubastaDeCupo|pujarEnSubasta|publicarOferta|listarOfertas|cancelarOferta|comprarOferta|consultarOfertaParaPago" servicios/entregas/src/main/resources/openapi/entregas.yaml
+0
+(solo operationId; las menciones restantes son la nota de version 3.0.0)
+$ ./gradlew :servicios:entregas:test :servicios:entregas:webTest -> BUILD SUCCESSFUL
+$ generar_postman / generar_catalogo_operaciones / generar_gateway --verificar (exit 0) / generateOpenApiClients / yarn workspace @aportaya/simulado build
+ejemplos: 0 creados · 10 borrados (operacion quitada del contrato)
+ 18 files changed, 44 insertions(+), 6848 deletions(-)

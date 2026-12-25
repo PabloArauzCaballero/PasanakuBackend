@@ -1,0 +1,5 @@
+filas P###: 189 referencias ruta:linea: 189 rotas: 0
+[]
+git hash-object docs/trabajo/2026-11-21-plan-correcciones/evidencia/parametros-provisionales.md -> bc7066e087ada3b997fbcfe226c5d623bf542768
+hash aprobado en parametros-provisionales-APROBACION.md: bc7066e087ada3b997fbcfe226c5d623bf542768 (coincide)
+grep -c '^|' -> 281

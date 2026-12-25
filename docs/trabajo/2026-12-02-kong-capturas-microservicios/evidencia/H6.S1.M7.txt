@@ -1,0 +1,72 @@
+H6.S1.M7 — contractTest de inversiones: el simulador del aliado se lanzaba con "python" fijo
+Fecha: 2026-12-05 · Rama: claude/kong-h6m7-python-inversiones (desde origin/dev 8a2643b8b) · contenedor Linux en la nube, Python 3.13, JDK del toolchain Gradle
+Clasificacion: TEST_BUG (portabilidad del arnes de prueba). Codigo de produccion, simulador y su contrato: sin cambios.
+
+== Patron seguido (regla 00 §1.4)
+servicios/nucleo-financiero/src/test/java/bo/aportaya/nucleofinanciero/ProveedorPythonLocal.java:173 interprete():
+  candidatos PYTHON_EJECUTABLE -> python -> python3, cada uno sondeado con '--version' (exit 0). Se copio el mismo metodo
+  (privado) en ServidorDelAliadoSimulado; no existe helper compartido entre servicios (grep de "python" en *.java: solo esos dos sitios).
+
+== Entornos de PATH (dirs temporales en scratchpad; cada uno = symlinks de TODOS los ejecutables del PATH salvo python/python3)
+  solo3: python ausente, python3 -> /usr/local/bin/python3
+  solo2: python -> /usr/local/bin/python, python3 ausente
+Base local efimera para generateJooq: docker postgres:16 en 127.0.0.1:5433 (contenedor pg-h6m7) + sql/aplicar.sql (exit 0), igual que el job de CI.
+
+== (1) REPRODUCCION antes del arreglo: env PATH=solo3 ./gradlew --no-daemon -q :servicios:inversiones:contractTest --rerun
+BUILD FAILED in 24s
+exit=1
+  AliadoSimuladoContratoTest: tests=6 failures=6 errors=0 skipped=0
+  AliadoSimuladoFlujosContratoTest: tests=3 failures=3 errors=0 skipped=0
+  LibroPorHttpContratoTest: tests=8 failures=0 errors=0 skipped=0
+  LibroPorHttpCredencialContratoTest: tests=3 failures=0 errors=0 skipped=0
+  LibroPorHttpPactoContratoTest: tests=3 failures=0 errors=0 skipped=0
+TOTAL tests=23 failures=9 errors=0 skipped=0 pasan=14
+  FALLA AliadoSimuladoContratoTest.Una respuesta firmada con OTRO secreto no se acepta: «no disponible», nunca una confirmacion
+  FALLA AliadoSimuladoContratoTest.El catalogo llega firmado, con fecha de cotizacion, fuente y marcado SINTETICO
+  FALLA AliadoSimuladoContratoTest.Sin servidor escuchando el adaptador falla rapido con «no disponible» (timeout y conexion rechazada, no un cuelgue)
+  FALLA AliadoSimuladoContratoTest.Rechazos definitivos del aliado: monto bajo el minimo y producto inexistente; consultar lo que no conoce da vacio
+  FALLA AliadoSimuladoContratoTest.Suscribir un DPF: confirma, devuelve posicion externa y vencimiento; repetir la referencia devuelve lo mismo; otro contenido se rechaza
+  FALLA AliadoSimuladoContratoTest.RESPUESTA PERDIDA real: el servidor registra la operacion y corta la conexion; el adaptador ve «no disponible» y la consulta recupera la confirmacion
+  FALLA AliadoSimuladoFlujosContratoTest.Rescate anticipado de un DPF que no lo permite: el aliado lo rechaza (RESCATE_ANTICIPADO_NO_PERMITIDO)
+  FALLA AliadoSimuladoFlujosContratoTest.DPF a vencimiento: el interes del servidor Python, el del servicio y el hecho a mano son el mismo (197,26 / 19,73 / 10177,53)
+  FALLA AliadoSimuladoFlujosContratoTest.Fondo de punta a punta: valor publicado, cuotas truncadas, rescate PENDIENTE, doble disponibilidad rechazada y confirmacion al pasar el tiempo
+  causa en el XML: java.io.IOException: Cannot run program "python" (in directory "/home/user/PasanakuBackend"): Exec failed, error: 2 (No such file or directory)
+
+== (2) DESPUES, mismo PATH solo3
+== solo3 exit=0
+  AliadoSimuladoContratoTest: tests=6 failures=0 errors=0 skipped=0
+  AliadoSimuladoFlujosContratoTest: tests=3 failures=0 errors=0 skipped=0
+  LibroPorHttpContratoTest: tests=8 failures=0 errors=0 skipped=0
+  LibroPorHttpCredencialContratoTest: tests=3 failures=0 errors=0 skipped=0
+  LibroPorHttpPactoContratoTest: tests=3 failures=0 errors=0 skipped=0
+TOTAL tests=23 failures=0 errors=0 skipped=0 pasan=23
+
+== (3) DESPUES, PATH solo2 (solo 'python')
+== solo2 exit=0
+  AliadoSimuladoContratoTest: tests=6 failures=0 errors=0 skipped=0
+  AliadoSimuladoFlujosContratoTest: tests=3 failures=0 errors=0 skipped=0
+  LibroPorHttpContratoTest: tests=8 failures=0 errors=0 skipped=0
+  LibroPorHttpCredencialContratoTest: tests=3 failures=0 errors=0 skipped=0
+  LibroPorHttpPactoContratoTest: tests=3 failures=0 errors=0 skipped=0
+TOTAL tests=23 failures=0 errors=0 skipped=0 pasan=23
+
+== (4) ./gradlew --no-daemon --console=plain :servicios:inversiones:check :servicios:inversiones:contractTest --rerun-tasks  (PATH normal)
+> Task :servicios:inversiones:contractTest
+> Task :servicios:inversiones:test
+> Task :servicios:inversiones:webTest
+> Task :servicios:inversiones:jacocoTestCoverageVerification SKIPPED
+> Task :servicios:inversiones:spotlessCheck
+> Task :servicios:inversiones:testBarrido
+> Task :servicios:inversiones:check
+BUILD SUCCESSFUL in 1m 2s
+exit=0
+Conteo de XML (build/test-results):
+test archivos= 4 tests= 36 failures= 0 errors= 0 skipped= 0
+webTest archivos= 5 tests= 38 failures= 0 errors= 0 skipped= 0
+contractTest archivos= 5 tests= 23 failures= 0 errors= 0 skipped= 0
+
+== No cubierto
+- No se corrio en la Mac del equipo (solo en el contenedor Linux simulando sus PATH); falta confirmar alli.
+- PYTHON_EJECUTABLE no se ejercito explicitamente (rama heredada del patron de ProveedorPythonLocal).
+- jacocoTestCoverageVerification quedo SKIPPED por la configuracion existente del build (no tocada).
+- No se corrio integrationTest/sagaTest de inversiones (fuera del DoD).

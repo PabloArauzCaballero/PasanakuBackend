@@ -180,6 +180,33 @@ levantar un doble HTTP por proveedor, que es lento y frágil.
 - [ ] `grep` del nombre de cada proveedor: cero apariciones fuera de
       `infraestructura/adaptadores/` y de las semillas de catálogo.
 
+## Enmienda 2026-12-08 — puertos de persistencia en la recarga (CU-10)
+
+Pedido explícito del producto (Justin, 2026-10-24), recogido en
+`docs/trabajo/2026-10-24-recarga-simulada-hexagonal/PLAN.md` (H0.M1).
+
+**Qué cambia.** Este ADR limitaba los puertos a lo que está *afuera* (proveedores).
+Para la recarga, y solo para ella, **los repositorios también son puertos**:
+`OrdenesDeRecarga` (con `transicionar` como `UPDATE` condicionado al estado),
+`BilleterasOperables`, `LibroDeBilletera` y `EventosDeRecarga`. Los adaptadores jOOQ
+los envuelven y **fallan con un error explícito si no hay transacción abierta**
+(el contexto de RLS vive en la transacción; un `DSLContext` suelto filtra datos).
+
+**Por qué.** El dominio de la recarga (estados, desenlaces ante la respuesta del banco)
+tiene que poder evaluarse sin Spring ni jOOQ y con una prueba que no toque la base,
+y `aplicacion..CU10*` no puede importar `..infraestructura..`.
+
+**Cuándo aplicarlo (criterio).** Un repositorio pasa a puerto solo si se cumple al
+menos una: (1) el organismo tiene reglas de desenlace que se prueban mejor sin base;
+(2) hay una segunda implementación real (en memoria para prueba, u otro motor);
+(3) el equipo pidió la estructura hexagonal para ese flujo. En cualquier otro caso
+rige la alternativa descartada «Interfaz por si acaso»: no se crea.
+
+**Qué no cambia.** Las cuatro capas, sus nombres y la dirección de dependencia
+(ADR-023). La regla ArchUnit nueva (`aplicacion..CU10*` ↛ `..infraestructura..`) amplía
+las de «Cómo se verifica». Estado de la aplicación: **decisión registrada, código
+pendiente** (H1–H3 del plan citado).
+
 ## Ver también
 
 [[ADR-023 Composición atómica en Java]] · [[ADR-034 Almacenamiento de archivos]] ·

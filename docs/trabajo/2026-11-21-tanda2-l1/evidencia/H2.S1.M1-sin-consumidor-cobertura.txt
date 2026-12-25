@@ -1,0 +1,15 @@
+H2.S1.M1 (F2.L1.M01) · retiro del consumidor de asientos de cobertura/respaldo · 2026-12-08 sobre origin/dev efe586a58
+$ grep -rnE "\"[^\"]*(respaldo|cobertura_empresarial)[^\"]*\"" servicios/nucleo-financiero/src/main/java   # literales de tópico
+GREP=1 (1 = vacío)
+$ grep -n topics -A3 ConsumidorDeAsientosKafka.java
+49:            topics = {
+50-                // El desembolso que el proveedor CONFIRMO: entregas propone el asiento, el mayor lo registra una vez.
+51-                "aportaya.entregas.desembolso_acreditado"
+52-            },
+53-            groupId = "${spring.application.name}-asientos")
+
+$ ./gradlew :servicios:nucleo-financiero:test :servicios:nucleo-financiero:webTest
+BUILD SUCCESSFUL in 36s
+nucleo-financiero test tests 145 fallas 0
+nucleo-financiero webTest tests 154 fallas 0
+No cubierto: integrationTest (sin Docker).

@@ -1,0 +1,11 @@
+# Gates de CI del modulo (corridos en esta rama, 2026-12-09)
+$ ./gradlew spotlessApply testBarrido  -> BUILD SUCCESSFUL (sin diff tras spotlessApply; RegistroDelFondeo 291 lineas)
+$ python3 scripts/verificar_criterios.py -> "casos de uso implementados y verificados: 130 ... Sin divergencias entre la boveda y el codigo."
+$ ./gradlew generateOpenApiClients --no-parallel --no-build-cache -> sin errores, sin diff (no se toco ningun openapi)
+$ python3 scripts/registrar_esquemas.py extraer -> unico diff propio: contratos/esquemas-eventos/garantia.fondo_devuelto.json (+asiento).
+  Otros 4 esquemas (conversaciones.evento_publicado, nucleo_financiero.recarga_expirada/retencion_ejecutada/retencion_liberada) cambiaban por deriva
+  PREVIA a este trabajo: se revirtieron, fuera de alcance.
+$ python3 scripts/generar_ddl.py / catalogo_de_datos.py --escribir / inyectar_metadata.py / generar_compose.py -> sin diff (no hay cambio de esquema)
+Suites (resultados xml de gradle, tests / fallos / errores):
+  entregas test 73/0/0 · tarifas test 38/0/0 · tarifas integrationTest 159/0/0 · garantia test 69/0/0 · garantia integrationTest 18/0/0
+  nucleo-financiero test 145/0/0 (tras corregir ConsumidorDeAsientosKafkaTest, ver REPORTE) · nucleo-financiero integrationTest 13/0/0

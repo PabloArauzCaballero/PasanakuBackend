@@ -1,0 +1,6 @@
+$ ./gradlew :servicios:nucleo-financiero:integrationTest --tests '*CU14ContraAsientoTest'   # ANTES del fix R7-18 (base e950b783 + la prueba nueva)
+BUILD FAILED in 21s
+CU14ContraAsientoTest: tests=12 failures=1 errors=0 skipped=0
+   FAIL · Dado un asiento con un contra-asiento escrito por fuera que no es su inverso · Cuando se autoriza el reverso · Entonces se rechaza con AP-CU14-06 y no se escribe nada
+TOTAL tests=12 fallidos=1
+  causa: java.lang.AssertionError: / Expecting code to raise a throwable.

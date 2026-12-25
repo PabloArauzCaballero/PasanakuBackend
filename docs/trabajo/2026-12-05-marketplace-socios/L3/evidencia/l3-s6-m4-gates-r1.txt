@@ -1,0 +1,21 @@
+# Gates del veredicto R0-618 re-corridos tras H1/H2 · Flutter 3.44.8 · Linux · 2026-12-05T17:03:55Z
+$ dart format --output=none --set-exit-if-changed lib/pantallas/alianzas test/alianzas test/goldens/alianzas   (apps/movil)
+Formatted 44 files (0 changed) in 0.11 seconds.
+EXIT=0
+$ flutter analyze --fatal-infos lib/pantallas/alianzas test/alianzas test/goldens/alianzas   (apps/movil)
+59 packages have newer versions incompatible with dependency constraints.
+Try `flutter pub outdated` for more information.
+Analyzing 3 items...                                            
+No issues found! (ran in 13.5s)
+EXIT=0
+$ flutter test test/alianzas test/goldens/alianzas   (apps/movil)
+00:15 +85: All tests passed!
+EXIT=0
+$ flutter analyze --fatal-infos   (packages/diseno_flutter)
+Try `flutter pub outdated` for more information.
+Analyzing diseno_flutter...                                     
+No issues found! (ran in 10.7s)
+EXIT=0
+$ flutter test test/widget/carrusel_de_categorias_test.dart test/widget/estrellas_test.dart test/goldens/carrusel_de_categorias_golden_test.dart test/goldens/estrellas_golden_test.dart
+00:03 +22: All tests passed!
+EXIT=0

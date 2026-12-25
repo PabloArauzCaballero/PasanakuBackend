@@ -1,0 +1,22 @@
+# H19.S3.M1 · merge de origin/claude/nice-mayer-29szbv (f1c206a5) · 2026-12-03T01:37:26Z
+$ git merge --no-ff --no-commit origin/claude/nice-mayer-29szbv
+CONFLICT (content): scripts/metadata_enriquecida.json  (columnas_explicadas 3995 vs 3968)
+CONFLICT (content): sql/50_verificacion/prueba_humo.sql (61 vs 57 tablas selladas)
+Resolucion: humo = 57 (nice-mayer, corrigio componente_score+snapshot_reputacion) + 4 de entregas = 61; metadata regenerada con inyectar_metadata.py -> 3997
+$ git diff --cached --stat origin/claude/nice-mayer-29szbv -- docs/trabajo/2026-12-01-mvp-ciclo-central  -> (vacio: gana nice-mayer)
+
+## esquema x2 sobre el arbol unido (docker ejec10-pg)
+aplicar.sql base limpia corrida 1: rc=0 ERROR=0
+aplicar.sql base limpia corrida 2: rc=0 ERROR=0
+aplicar.sql base existente (jOOQ): rc=0 ERROR=0
+prueba_humo.sql limpia: OK=165 FALLA=0
+OK    · R-AUD-01 las 61 tablas append-only están selladas
+prueba_humo.sql pasanaku: OK=165 FALLA=0
+OK    · R-AUD-01 las 61 tablas append-only están selladas
+
+## despues del commit 4f952718d
+$ git merge-tree --write-tree origin/claude/nice-mayer-29szbv HEAD
+72146711f94c96c3ef30e6b4cf3bd34d824d8cf1
+rc=0
+$ generar_ddl / inyectar_metadata / generar_postman / generar_catalogo_operaciones / generar_gateway / generar_semillas / catalogo_de_datos --escribir && git status --short
+(todos rc=0; git status vacio: generados = salida del generador)

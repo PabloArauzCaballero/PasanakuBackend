@@ -1,0 +1,129 @@
+{
+  "descripcion": "Cuentas de billetera de sistema que los servicios necesitan para operar: custodia de inversion, ingresos de la plataforma, puente de custodia, fondo de garantia y obligacion con aliados. H4.S1.M1: el arbol 9 SINTETICO de cuentas contables se retiro; las cuentas logicas de garantia y entregas (FONDO_DE_GARANTIA, POZO_GRUPO, DESEMBOLSO_CONFIRMADO) mapean al plan MINIMO real (01-plan-de-cuentas.json) en la configuracion de nucleo-financiero. CAJA_EMPRESA no existe: el organizador y la empresa no son caja (RN-18).",
+  "entorno": "minimo",
+  "apto_produccion": false,
+  "estado": "El mapeo de cuentas logicas a codigos del plan real es SUPUESTO a confirmar con Contabilidad (A5): FONDO_DE_GARANTIA -> 2.1.03, POZO_GRUPO -> 2.1.02, DESEMBOLSO_CONFIRMADO -> 1.1.01. En produccion el arranque se niega mientras CUENTAS_LOGICAS_APTO_PRODUCCION no sea true. Las cuentas de billetera de sistema NO son sinteticas: son las que el libro necesita, sin saldo inicial.",
+  "revisar_con": "contabilidad (confirmar el mapeo logico -> plan real) y tesoreria (cuenta bancaria real detras de la custodia de inversion)",
+  "nota": "No hay datos de personas ni credenciales aqui. Las credenciales de servicio (SERVICIO_INVERSIONES, SERVICIO_ENTREGAS, SERVICIO_GRUPOS, SERVICIO_GARANTIA, SERVICIO_CUMPLIMIENTO, SERVICIO_ERP, SERVICIO_TRANSPARENCIA, SERVICIO_PUBLICIDAD, SERVICIO_KYC, SERVICIO_ORGANIZADOR, SERVICIO_IDENTIDAD) son roles de 10-roles-y-permisos.json; la cuenta de usuario que los porta y su clave se aprovisionan en el entorno (ver servicios/inversiones/README.md), nunca en el repositorio. SERVICIO_IDENTIDAD no tiene cuenta: identidad se emite su propio token a nombre del proceso de sistema.",
+  "bloques": [
+    {
+      "tabla": "cuenta_billetera",
+      "conflicto": [],
+      "comentario": "Cuentas de billetera de sistema, en cero. Una custodia de inversion activa por moneda (R-BIL-25); una de ingresos por moneda, porque con dos nucleo-financiero no elige. Sin cuenta contable espejo donde contabilidad no la definio. Ids estables (…c0 puente, c1/c2 ingresos, c3/c4 custodia de inversion, c5/c6 fondo de garantia, c7 obligacion con aliados BOB): la segunda corrida no inserta nada. c7: la obligacion con aliados (BOB) declara la cuenta 2.3.02 «Cuentas por pagar — socios comerciales» (decision de negocio de Pablo, 2026-12-06): es la cuenta del plan que hereda cada SOCIO_COMERCIAL. Sin objetivo de conflicto a proposito: la segunda corrida, y una base donde ya hay una custodia de inversion con otro numero (R-BIL-25), no rompen el despliegue del esquema. El fondo de garantia es UNA billetera de sistema por moneda (R-BIL-05: sin grupo_id); el desglose por grupo lo lleva garantia en movimiento_fondo. Recibe lo que se cobra para el fondo (hoy, el recargo por mora); no admite saldo negativo.",
+      "filas": [
+        {
+          "id": "00000000-0000-0000-0000-0000000000c0",
+          "numero_cuenta": "SYS-CUSTODIA",
+          "tipo": "PUENTE_CUSTODIA",
+          "moneda": "BOB",
+          "estado": "ACTIVA",
+          "nivel_debida_diligencia": "REFORZADA",
+          "fecha_apertura": {
+            "$sql": "now()"
+          },
+          "cuenta_contable_id": {
+            "$ref": "cuenta_contable",
+            "codigo": "1.1.01"
+          },
+          "permite_saldo_negativo": true
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000c1",
+          "numero_cuenta": "SYS-INGRESOS",
+          "tipo": "PLATAFORMA_INGRESOS",
+          "moneda": "BOB",
+          "estado": "ACTIVA",
+          "nivel_debida_diligencia": "REFORZADA",
+          "fecha_apertura": {
+            "$sql": "now()"
+          },
+          "cuenta_contable_id": {
+            "$ref": "cuenta_contable",
+            "codigo": "4.1.01"
+          },
+          "permite_saldo_negativo": true
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000c2",
+          "numero_cuenta": "SYS-INGRESOS-USD",
+          "tipo": "PLATAFORMA_INGRESOS",
+          "moneda": "USD",
+          "estado": "ACTIVA",
+          "nivel_debida_diligencia": "REFORZADA",
+          "fecha_apertura": {
+            "$sql": "now()"
+          },
+          "permite_saldo_negativo": true
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000c3",
+          "numero_cuenta": "SYS-CUSTINV-BOB",
+          "tipo": "CUSTODIA_INVERSION",
+          "moneda": "BOB",
+          "estado": "ACTIVA",
+          "nivel_debida_diligencia": "REFORZADA",
+          "fecha_apertura": {
+            "$sql": "now()"
+          },
+          "permite_saldo_negativo": false
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000c4",
+          "numero_cuenta": "SYS-CUSTINV-USD",
+          "tipo": "CUSTODIA_INVERSION",
+          "moneda": "USD",
+          "estado": "ACTIVA",
+          "nivel_debida_diligencia": "REFORZADA",
+          "fecha_apertura": {
+            "$sql": "now()"
+          },
+          "permite_saldo_negativo": false
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000c5",
+          "numero_cuenta": "SYS-FONDOGAR-BOB",
+          "tipo": "FONDO_GARANTIA",
+          "moneda": "BOB",
+          "estado": "ACTIVA",
+          "nivel_debida_diligencia": "REFORZADA",
+          "fecha_apertura": {
+            "$sql": "now()"
+          },
+          "cuenta_contable_id": {
+            "$ref": "cuenta_contable",
+            "codigo": "2.1.03"
+          },
+          "permite_saldo_negativo": false
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000c6",
+          "numero_cuenta": "SYS-FONDOGAR-USD",
+          "tipo": "FONDO_GARANTIA",
+          "moneda": "USD",
+          "estado": "ACTIVA",
+          "nivel_debida_diligencia": "REFORZADA",
+          "fecha_apertura": {
+            "$sql": "now()"
+          },
+          "permite_saldo_negativo": false
+        },
+        {
+          "id": "00000000-0000-0000-0000-0000000000c7",
+          "numero_cuenta": "SYS-OBLIGALIADOS-BOB",
+          "tipo": "OBLIGACION_ALIADOS",
+          "moneda": "BOB",
+          "estado": "ACTIVA",
+          "nivel_debida_diligencia": "REFORZADA",
+          "fecha_apertura": {
+            "$sql": "now()"
+          },
+          "cuenta_contable_id": {
+            "$ref": "cuenta_contable",
+            "codigo": "2.3.02"
+          },
+          "permite_saldo_negativo": false
+        }
+      ]
+    }
+  ]
+}

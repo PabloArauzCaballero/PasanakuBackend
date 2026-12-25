@@ -1,67 +1,120 @@
 package bo.aportaya.grupos.infraestructura.clientes;
 
 import bo.aportaya.grupos.dominio.puertos.HechosDeOtrosServicios;
-import bo.aportaya.plataforma.web.clientes.ClienteDeServicio;
+import bo.aportaya.plataforma.web.clientes.ClienteConCircuito;
+import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
+import bo.aportaya.plataforma.web.clientes.CredencialDeServicio;
 import java.math.BigDecimal;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 
 /**
- * Le pregunta a los otros seis servicios, por sus contratos.
+ * Le pregunta a los otros servicios, por sus contratos.
  *
- * <p>Cada respuesta que no llega se traduce a **la que no deja pasar**: el organizador
- * no esta habilitado, no hay tarifario, la licencia no cubre, el participante no esta
- * al dia, hay restriccion vigente, el contacto esta suprimido. Es denegar por omision
- * (invariante 9), y es deliberado: seguir adelante porque el servicio que valida estaba
- * caido es exactamente el hueco por donde entra lo que las reglas existen para frenar.
+ * <p>Cada respuesta que no llega se traduce a **la que no deja pasar**: no hay
+ * tarifario, la licencia no cubre, el participante no esta al dia, hay restriccion vigente, el contacto esta
+ * suprimido. Es denegar por omision (invariante 9), y es deliberado: seguir adelante porque el servicio que valida
+ * estaba caido es exactamente el hueco por donde entra lo que las reglas existen para frenar.
  *
- * <p>La unica excepcion es la reputacion: ahi «no se sabe» se responde como tal
- * —{@code tieneHistorial=false}— y decide quien pregunta. Tratar la falta de historial
- * como puntaje cero le cerraria la puerta a todo el que empieza, que es lo contrario de
- * lo que la regla busca.
+ * <p>Excepcion: la reputacion («no se sabe», {@code tieneHistorial=false}). Cada dependencia lleva tiempo maximo y
+ * circuit breaker propio ({@link ClienteConCircuito}, regla 98.2.3): con el circuito abierto responde como caida,
+ * salvo identidad al EMITIR o CONSUMIR un enlace, que falla con la excepcion de red y no crea invitaciones sin token.
  */
 @Component
 public class HechosPorHttp implements HechosDeOtrosServicios {
 
-    private final ClienteDeServicio organizadores;
-    private final ClienteDeServicio tarifas;
-    private final ClienteDeServicio cumplimiento;
-    private final ClienteDeServicio aportes;
-    private final ClienteDeServicio transparencia;
-    private final ClienteDeServicio garantia;
-    private final ClienteDeServicio notificaciones;
-    private final RestClient identidad;
+    private final ClienteConCircuito tarifas;
+    private final ClienteConCircuito cumplimiento;
+    private final ClienteConCircuito aportes;
+    private final ClienteConCircuito transparencia;
+    private final ClienteConCircuito garantia;
+    private final ClienteConCircuito notificaciones;
+    private final ClienteConCircuito identidad;
+    private final TokensDeInvitacionPorHttp tokens;
+    private final EtapasPorHttp etapas;
+    private final PersonasPorHttp personas;
+    private final CredencialDeServicio servicio;
 
+    @Autowired
+    @SuppressWarnings("checkstyle:ParameterNumber")
     public HechosPorHttp(
             RestClient.Builder constructor,
-            @Value("${aportaya.servicios.organizador}") String urlOrganizador,
             @Value("${aportaya.servicios.tarifas}") String urlTarifas,
             @Value("${aportaya.servicios.cumplimiento}") String urlCumplimiento,
             @Value("${aportaya.servicios.aportes}") String urlAportes,
             @Value("${aportaya.servicios.transparencia}") String urlTransparencia,
             @Value("${aportaya.servicios.garantia}") String urlGarantia,
             @Value("${aportaya.servicios.notificaciones}") String urlNotificaciones,
-            @Value("${aportaya.servicios.identidad}") String urlIdentidad) {
-        this.organizadores = new ClienteDeServicio(constructor, urlOrganizador, "organizador");
-        this.tarifas = new ClienteDeServicio(constructor, urlTarifas, "tarifas");
-        this.cumplimiento = new ClienteDeServicio(constructor, urlCumplimiento, "cumplimiento");
-        this.aportes = new ClienteDeServicio(constructor, urlAportes, "aportes");
-        this.transparencia = new ClienteDeServicio(constructor, urlTransparencia, "transparencia");
-        this.garantia = new ClienteDeServicio(constructor, urlGarantia, "garantia");
-        this.notificaciones = new ClienteDeServicio(constructor, urlNotificaciones, "notificaciones");
-        this.identidad = constructor.baseUrl(urlIdentidad).build();
+            @Value("${aportaya.servicios.identidad}") String urlIdentidad,
+            ConfiguracionDeCircuito circuito,
+            CredencialDeServicio servicio,
+            @Value("${aportaya.grupos.transparencia.maximo-por-consulta:60}") int maximoPorConsulta) {
+        this.tarifas = new ClienteConCircuito(constructor, urlTarifas, "tarifas", circuito);
+        this.cumplimiento = new ClienteConCircuito(constructor, urlCumplimiento, "cumplimiento", circuito);
+        this.aportes = new ClienteConCircuito(constructor, urlAportes, "aportes", circuito);
+        this.transparencia = new ClienteConCircuito(constructor, urlTransparencia, "transparencia", circuito);
+        this.garantia = new ClienteConCircuito(constructor, urlGarantia, "garantia", circuito);
+        this.notificaciones = new ClienteConCircuito(constructor, urlNotificaciones, "notificaciones", circuito);
+        this.identidad = new ClienteConCircuito(constructor, urlIdentidad, "identidad", circuito);
+        this.tokens = new TokensDeInvitacionPorHttp(identidad);
+        this.etapas = new EtapasPorHttp(this.transparencia, servicio, maximoPorConsulta);
+        this.servicio = servicio;
+        this.personas = new PersonasPorHttp(this.identidad, servicio);
     }
 
-    @Override
-    public boolean organizadorHabilitado(UUID organizadorId) {
-        return organizadores
-                .consultar("/organizadores/" + organizadorId + "/habilitacion", Habilitacion.class)
-                .map(Habilitacion::habilitado)
-                .orElse(false);
+    /** Con los parametros del plan de resiliencia: la usan las pruebas del adaptador. */
+    @SuppressWarnings("checkstyle:ParameterNumber")
+    HechosPorHttp(
+            RestClient.Builder constructor,
+            String urlTarifas,
+            String urlCumplimiento,
+            String urlAportes,
+            String urlTransparencia,
+            String urlGarantia,
+            String urlNotificaciones,
+            String urlIdentidad) {
+        this(
+                constructor,
+                urlTarifas,
+                urlCumplimiento,
+                urlAportes,
+                urlTransparencia,
+                urlGarantia,
+                urlNotificaciones,
+                urlIdentidad,
+                CredencialDeServicio.ninguna());
+    }
+
+    /** Con los parametros del plan de resiliencia y una credencial de servicio a medida: pruebas del adaptador. */
+    @SuppressWarnings("checkstyle:ParameterNumber")
+    HechosPorHttp(
+            RestClient.Builder constructor,
+            String urlTarifas,
+            String urlCumplimiento,
+            String urlAportes,
+            String urlTransparencia,
+            String urlGarantia,
+            String urlNotificaciones,
+            String urlIdentidad,
+            CredencialDeServicio servicio) {
+        this(
+                constructor,
+                urlTarifas,
+                urlCumplimiento,
+                urlAportes,
+                urlTransparencia,
+                urlGarantia,
+                urlNotificaciones,
+                urlIdentidad,
+                ConfiguracionDeCircuito.porOmision(),
+                servicio,
+                // El de application.yml (aportaya.grupos.transparencia.maximo-por-consulta), como porOmision().
+                60);
     }
 
     @Override
@@ -82,6 +135,8 @@ public class HechosPorHttp implements HechosDeOtrosServicios {
     @Override
     public EstadoDePagos estadoDePagos(UUID participanteId) {
         return aportes.consultar("/aportes/participantes/" + participanteId + "/estado", Estado.class)
+                // Un cuerpo sin los importes (`{}`) no es una respuesta: es «sin dato» (antes, un NPE 500; carril I).
+                .filter(e -> e.totalAportado() != null && e.deudaVigente() != null && e.porAportar() != null)
                 .map(e -> new EstadoDePagos(
                         e.alDia(),
                         new BigDecimal(e.totalAportado()),
@@ -89,16 +144,18 @@ public class HechosPorHttp implements HechosDeOtrosServicios {
                         new BigDecimal(e.porAportar()),
                         e.obligacionesAbiertas(),
                         e.moneda()))
-                // Sin respuesta no se afirma que esta al dia: es lo unico que no se
-                // puede suponer sin arriesgar el turno de otro.
+                // Sin respuesta no se afirma que esta al dia: es lo unico que no se puede suponer.
                 .orElse(new EstadoDePagos(false, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, 0, "BOB"));
     }
 
     @Override
     public int morososDelGrupo(UUID grupoId) {
-        return aportes.consultar("/aportes/grupos/" + grupoId + "/morosos", Morosos.class)
+        // F1.L1.M07 (98.6): con la identidad de servicio, no la sesion; sin ella, el dato falta y el ingreso no pasa.
+        return servicio.vigente()
+                .flatMap(token ->
+                        aportes.consultarComoServicio("/aportes/grupos/" + grupoId + "/morosos", Morosos.class, token))
                 .map(Morosos::morosos)
-                .orElse(Integer.MAX_VALUE);
+                .orElse(SIN_DATO_DE_MOROSOS);
     }
 
     @Override
@@ -110,81 +167,84 @@ public class HechosPorHttp implements HechosDeOtrosServicios {
     }
 
     @Override
+    public Optional<bo.aportaya.grupos.dominio.Etapas.DeLaPersona> etapaDe(UUID usuarioId) {
+        return etapas.de(usuarioId);
+    }
+
+    @Override
+    public Optional<Map<UUID, bo.aportaya.grupos.dominio.Etapas.Visible>> etapasDe(
+            java.util.Collection<UUID> usuarios) {
+        return etapas.visibles(usuarios);
+    }
+
+    @Override
+    public Optional<java.util.List<bo.aportaya.grupos.dominio.Etapas.Etapa>> catalogoDeEtapas() {
+        return etapas.catalogo();
+    }
+
+    @Override
     public Restriccion restriccion(UUID usuarioId) {
-        return garantia.consultar("/cobranza/restricciones/vigentes/" + usuarioId, Restringido.class)
-                .map(r -> new Restriccion(r.vigente(), new BigDecimal(r.montoQueLaLevanta())))
-                // Sin respuesta se asume restringido: dejar entrar a alguien porque el
-                // servicio que lo verifica no contesto es el error que no se paga solo.
+        return garantia.consultar(
+                        "/cobranza/restricciones/vigentes/" + usuarioId, RestriccionDeGarantia.Restringido.class)
+                .map(RestriccionDeGarantia::aRestriccion)
+                // Sin respuesta se asume restringido: dejar entrar porque el verificador no contesto no se paga solo.
                 .orElse(new Restriccion(true, BigDecimal.ZERO));
     }
 
     @Override
     public boolean contactoSuprimido(String identificador, String categoria) {
+        // El contacto viaja en el CUERPO, no en la URL (90.2.2): una URL queda en historiales y logs.
         return notificaciones
-                .consultar(
-                        "/notificaciones/supresion?identificador=" + identificador + "&categoria=" + categoria,
+                .consultarPorCuerpo(
+                        "/notificaciones/supresion/consultas",
+                        Map.of("identificador", identificador, "categoria", categoria),
                         Suprimido.class)
                 .map(Suprimido::suprimido)
                 .orElse(true);
     }
 
     @Override
-    public TokenDeInvitacion tokenDeInvitacion(String canal, String destinoEnmascarado) {
-        var emitido = identidad
-                .post()
-                .uri("/usuarios/tokens/invitacion")
-                .header("Idempotency-Key", UUID.randomUUID().toString())
-                .headers(ClienteDeServicio::propagarElToken)
-                .body(Map.of("canal", canal, "destinoEnmascarado", destinoEnmascarado))
-                .retrieve()
-                .body(Token.class);
-        if (emitido == null || emitido.tokenId() == null || emitido.token() == null) {
-            // Sin token no hay enlace, y sin enlace no hay invitacion que enviar.
-            throw new IllegalStateException("identidad no emitio el token de invitacion");
-        }
-        return new TokenDeInvitacion(emitido.tokenId(), emitido.token());
+    public TokenInvitacion tokenDeInvitacion(UUID clave, UUID grupoId, String canal, String telefono) {
+        return tokens.emitir(clave, grupoId, canal, telefono);
     }
 
     @Override
     public boolean enlaceDeInvitacionValido(UUID tokenId, String token, String telefonoE164, String kycMinimo) {
-        try {
-            var resultado = identidad
-                    .post()
-                    .uri("/usuarios/tokens/invitacion/validar")
-                    .headers(ClienteDeServicio::propagarElToken)
-                    .body(Map.of(
-                            "tokenId", tokenId, "token", token, "telefonoE164", telefonoE164, "kycMinimo", kycMinimo))
-                    .retrieve()
-                    .body(Validacion.class);
-            return resultado != null && resultado.valido();
-        } catch (RuntimeException noSePudoValidar) {
-            return false;
-        }
+        return tokens.esValido(tokenId, token, telefonoE164, kycMinimo);
     }
 
     @Override
-    public Optional<UUID> usuarioDelTelefono(String telefonoE164) {
-        try {
-            var encontrado = identidad
-                    .get()
-                    .uri("/usuarios/por-telefono?telefono={t}", telefonoE164)
-                    .headers(ClienteDeServicio::propagarElToken)
-                    .retrieve()
-                    .body(Encontrado.class);
-            return encontrado != null && encontrado.existe()
-                    ? Optional.ofNullable(encontrado.usuarioId())
-                    : Optional.empty();
-        } catch (RuntimeException noSePudo) {
-            // Sin respuesta se asume que no tiene cuenta: invitar de mas es ruido;
-            // no invitar por una consulta caida es perder a alguien que si podia entrar.
-            return Optional.empty();
-        }
+    public ConsumoInvitacion consumirInvitacion(UUID tokenId, UUID grupoId, UUID clave, String token) {
+        return tokens.consumir(tokenId, grupoId, clave, token);
     }
 
-    private record Encontrado(boolean existe, UUID usuarioId) {}
+    @Override
+    public boolean revocarTokenDeInvitacion(UUID tokenId) {
+        return tokens.revocar(tokenId);
+    }
 
-    private record Habilitacion(boolean habilitado) {}
+    @Override
+    public String nivelDeKyc(UUID usuarioId) {
+        return personas.nivelDeKyc(usuarioId);
+    }
 
+    @Override
+    public Optional<String> nivelDeKycSiResponde(UUID usuarioId) {
+        return personas.nivelDeKycSiResponde(usuarioId);
+    }
+
+    @Override
+    public Optional<Contacto> contactoDeLaSesion() {
+        return personas.contactoDeLaSesion();
+    }
+
+    /** El telefono viaja en el CUERPO, no en la URL (regla 90.2.2): {@link PersonasPorHttp#usuarioDelTelefono}. */
+    @Override
+    public Optional<UUID> usuarioDelTelefono(String telefonoE164) {
+        return personas.usuarioDelTelefono(telefonoE164);
+    }
+
+    @com.fasterxml.jackson.annotation.JsonIgnoreProperties(ignoreUnknown = true)
     private record Tarifario(boolean vigente, UUID tarifarioId) {}
 
     private record Alcance(boolean habilitado) {}
@@ -201,11 +261,5 @@ public class HechosPorHttp implements HechosDeOtrosServicios {
 
     private record Puntaje(boolean tieneHistorial, String puntaje) {}
 
-    private record Restringido(boolean vigente, String montoQueLaLevanta) {}
-
     private record Suprimido(boolean suprimido) {}
-
-    private record Token(UUID tokenId, String token) {}
-
-    private record Validacion(boolean valido) {}
 }

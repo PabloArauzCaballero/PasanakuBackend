@@ -6,6 +6,7 @@ import bo.aportaya.nucleofinanciero.aplicacion.CU13RetenerSaldo;
 import bo.aportaya.nucleofinanciero.aplicacion.CU14ReversarTransaccion;
 import bo.aportaya.nucleofinanciero.aplicacion.CU15EmitirExtracto;
 import bo.aportaya.nucleofinanciero.aplicacion.CU17BloquearPorAutoridad;
+import bo.aportaya.nucleofinanciero.aplicacion.ConsultarMovimientosBilletera;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsultarSaldo;
 import bo.aportaya.nucleofinanciero.dominio.puertos.CotizadorDeComision;
 import bo.aportaya.nucleofinanciero.dominio.puertos.SegundoFactor;
@@ -25,17 +26,37 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
  * la peticion tiene que morir en el {@code 401} o el {@code 403} <b>antes</b> de
  * llegar a ellos, y un doble que nunca se llama es la prueba de que asi fue.
  */
-@PruebaWeb(
-        properties = {
-            "aportaya.retiro.doble-aprobacion-desde=5000.00",
-        })
+@PruebaWeb
+@org.springframework.test.context.bean.override.mockito.MockitoBean(
+        types = bo.aportaya.nucleofinanciero.aplicacion.CU13LiberarRetencionDelMercado.class)
 class SeguridadWebTest extends SabanaDeSeguridadWeb {
+
+    // EJEC10: la lectura de un retiro por id tiene su propia prueba (RetiroPorIdWebTest).
+
+    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    protected bo.aportaya.nucleofinanciero.aplicacion.ConsultarRetiro consultarRetiroPorId;
+
+    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    protected bo.aportaya.nucleofinanciero.aplicacion.ConsultarRecarga consultarRecargaPorId;
+
+    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    protected bo.aportaya.nucleofinanciero.aplicacion.BandejaDeRecargas bandejaDeRecargasMock;
 
     @MockitoBean
     private CU10RecargarSaldo cu10RecargarSaldo;
 
     @MockitoBean
+    private bo.aportaya.nucleofinanciero.aplicacion.RecargasConProveedor recargasConProveedor;
+
+    @MockitoBean
+    private bo.aportaya.nucleofinanciero.aplicacion.PagoDeRecargaDePrueba pagoDeRecargaDePrueba;
+
+    @MockitoBean
     private CU11RetirarSaldo cu11RetirarSaldo;
+
+    // El controlador tambien lee los movimientos recientes: sin este doble el contexto no carga.
+    @MockitoBean
+    private ConsultarMovimientosBilletera consultasDeMovimientos;
 
     @MockitoBean
     private CU13RetenerSaldo cu13RetenerSaldo;
@@ -60,4 +81,22 @@ class SeguridadWebTest extends SabanaDeSeguridadWeb {
 
     @MockitoBean
     private SegundoFactor segundoFactor;
+
+    @MockitoBean
+    private FondeoDeLaBilletera fondeo;
+
+    @MockitoBean
+    private QrDeLaBilletera qrDeLaBilletera;
+
+    @MockitoBean
+    private bo.aportaya.nucleofinanciero.aplicacion.ConsultarTesoreria consultarTesoreria;
+
+    @MockitoBean
+    private bo.aportaya.nucleofinanciero.aplicacion.CU50ConciliarCustodia cu50ConciliarCustodia;
+
+    @MockitoBean
+    private bo.aportaya.nucleofinanciero.aplicacion.CierreDiarioDesdeContabilidad cierreDiarioDesdeContabilidad;
+
+    @MockitoBean
+    private bo.aportaya.nucleofinanciero.dominio.puertos.RecaudoDelDia recaudoDelDia;
 }

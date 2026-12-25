@@ -1,0 +1,31 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "garantia.usuario_restringido",
+  "description": "Carga de aportaya.garantia.usuario_restringido. Extraido de: servicios/garantia/src/main/java/bo/aportaya/garantia/aplicacion/CU27RestringirDeudor.java",
+  "type": "object",
+  "properties": {
+    "montoAdeudado": {
+      "type": "string"
+    },
+    "motivo": {},
+    "nivel": {},
+    "puedeSeguir": {
+      "type": "string"
+    },
+    "usuarioId": {
+      "type": "string"
+    },
+    "vigenteHasta": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "montoAdeudado",
+    "motivo",
+    "nivel",
+    "puedeSeguir",
+    "usuarioId",
+    "vigenteHasta"
+  ],
+  "additionalProperties": false
+}

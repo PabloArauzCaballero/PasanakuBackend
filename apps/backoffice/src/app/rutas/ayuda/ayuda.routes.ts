@@ -13,4 +13,10 @@ export const rutasAyuda: Routes = [
     loadComponent: () => import('@aportaya/tutoriales/centro/pantalla-centro-de-ayuda').then((m) => m.PantallaCentroDeAyuda),
     title: 'Centro de tutoriales · AportaYa',
   },
+  {
+    // The single procedures guide; every screen links to its section with «Ver procedimiento».
+    path: 'procedimientos',
+    loadComponent: () => import('./procedimientos/pantalla-guia-de-procedimientos').then((m) => m.PantallaGuiaDeProcedimientos),
+    title: 'Guía de procedimientos · AportaYa',
+  },
 ]

@@ -1,0 +1,14 @@
+$ dart format lib test   (aplicar)
+Formatted 747 files (0 changed) in 1.21 seconds.
+$ dart analyze --fatal-infos
+Analyzing movil...
+No issues found!
+exit=0
+$ flutter test <dirigidos H1 + H2>
+00:04 +55: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ac8c2c3e10cbea300/apps/movil/test/widget/pantalla_perfil_cerrar_sesion_test.dart: acciones de perfil son filas accesibles con respuesta al toque
+00:04 +56: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ac8c2c3e10cbea300/apps/movil/test/widget/pantalla_perfil_cerrar_sesion_test.dart: acciones de perfil son filas accesibles con respuesta al toque
+00:04 +57: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ac8c2c3e10cbea300/apps/movil/test/widget/pantalla_perfil_cerrar_sesion_test.dart: acciones de perfil son filas accesibles con respuesta al toque
+00:04 +58: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ac8c2c3e10cbea300/apps/movil/test/widget/pantalla_perfil_cerrar_sesion_test.dart: acciones de perfil son filas accesibles con respuesta al toque
+00:05 +59: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ac8c2c3e10cbea300/apps/movil/test/widget/pantalla_perfil_cerrar_sesion_test.dart: muestra el cierre en curso y no duplica el cierre
+00:05 +60: All tests passed!
+exit=0

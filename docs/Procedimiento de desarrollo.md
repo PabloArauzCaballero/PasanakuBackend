@@ -10,7 +10,7 @@ alcance: cómo se construye un flujo completo (back, front y humo) y qué lo dej
 
 # Procedimiento de desarrollo
 
-> **Qué agrega este documento.** `planes/00c Recetario` dice cómo se construye **un
+> **Qué agrega este documento.** `docs/planes/00c Recetario` dice cómo se construye **un
 > caso de uso dentro de un servicio**. Este dice cómo se construye **un flujo entero**
 > —contrato, backend, app, humo— y en qué orden, con qué evidencia y qué lo bloquea.
 > [[Contrato de implementación para IA]] dice qué **no** se puede inventar mientras
@@ -29,7 +29,7 @@ solo aparece cuando hay pantalla.
 ## 1 · Los diez pasos de un flujo
 
 **No se saltea ninguno y no se cambia el orden.** Los pasos 4 a 7 son el recetario de
-`planes/00c`; los demás son los que lo rodean.
+`docs/planes/00c`; los demás son los que lo rodean.
 
 | # | Paso | Termina cuando | Skill |
 | :-: | --- | --- | --- |
@@ -108,7 +108,7 @@ Tres cosas, todas consecuencia de [[ADR-033 Puertos y adaptadores]]:
 3. **El nombre del proveedor no aparece fuera de su adaptador.** Se verifica con
    `grep`, y está en la lista de rechazo automático de revisión.
 
-Lo demás del backend no cambia: `planes/00c` sigue siendo la receta, y el
+Lo demás del backend no cambia: `docs/planes/00c` sigue siendo la receta, y el
 `@Transactional` sigue viviendo solo en `aplicacion/`.
 
 ## 4 · Qué cambia en el frontend
@@ -161,15 +161,15 @@ deja de ser sincrónica.** Se decide al escribir el contrato, no en producción.
 
 ## 6 · Coordinación entre carriles
 
-Con cinco máquinas (`planes/17 Plan de acción secuencial`)
+Con cinco máquinas (`docs/planes/17 Plan de acción secuencial`)
 lo que evita el conflicto es la propiedad exclusiva. Los archivos que **no** son de un
 solo carril son cuatro, y cada uno tiene su regla:
 
 | Archivo compartido | Regla |
 | --- | --- |
 | `docs/entidades/*.puml` y `sql/` | Solo el carril de modelo, y por regeneración; nunca a mano |
-| `seeders/minimos/*.json` | Un archivo por tema; agregar bloque al final, nunca reordenar |
-| `seeders/dev/*.json` | Un archivo por carril cuando haga falta; el manifiesto se edita al final |
+| `infra/seeders/minimos/*.json` | Un archivo por tema; agregar bloque al final, nunca reordenar |
+| `infra/seeders/dev/*.json` | Un archivo por carril cuando haga falta; el manifiesto se edita al final |
 | `openapi/<servicio>.yaml` | Es del carril dueño del servicio; nadie más lo toca |
 
 Y un flujo que necesita un dato de otro servicio **no lee su esquema**: pide el
@@ -180,4 +180,4 @@ endpoint, o el dato viaja en el evento ([[ADR-017 Propiedad de datos por servici
 [[Contrato de implementación para IA]] · [[ADR-033 Puertos y adaptadores]] ·
 [[ADR-034 Almacenamiento de archivos]] · [[ADR-035 Canales por defecto]] ·
 [[ADR-036 Android primero]] · [[Método de arquitectura]] ·
-`planes/00c Recetario` · `planes/19 Contrato de carril` · `definicion-de-terminado`
+`docs/planes/00c Recetario` · `docs/planes/19 Contrato de carril` · `definicion-de-terminado`

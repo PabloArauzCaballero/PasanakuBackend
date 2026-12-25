@@ -29,7 +29,35 @@ public final class TipoPorContenido {
         if (empiezaCon(inicio, 0x25, 0x50, 0x44, 0x46)) {
             return "application/pdf";
         }
+        // MKT Ola 3 (adjuntos del chat). WebP: «RIFF» + tamano + «WEBP» (los 12 bytes que se miran).
+        if (empiezaCon(inicio, 0x52, 0x49, 0x46, 0x46) && tieneEn(inicio, 8, 0x57, 0x45, 0x42, 0x50)) {
+            return "image/webp";
+        }
+        // M4A: caja «ftyp» en el byte 4 con la marca «M4A ». Un MP4 de video (otra marca) NO es audio.
+        if (tieneEn(inicio, 4, 0x66, 0x74, 0x79, 0x70) && tieneEn(inicio, 8, 0x4D, 0x34, 0x41, 0x20)) {
+            return "audio/mp4";
+        }
+        // Ogg (Opus): «OggS».
+        if (empiezaCon(inicio, 0x4F, 0x67, 0x67, 0x53)) {
+            return "audio/ogg";
+        }
+        // AAC en ADTS: sincronismo de 12 bits en 1, capa 00 (0xFFF1 MPEG-4 o 0xFFF9 MPEG-2, sin CRC o con el).
+        if ((inicio[0] & 0xFF) == 0xFF && ((inicio[1] & 0xF6) == 0xF0)) {
+            return "audio/aac";
+        }
         throw new ErrorDeDominio("No reconocemos ese archivo. Sacá la foto de nuevo.");
+    }
+
+    private static boolean tieneEn(byte[] datos, int desde, int... firma) {
+        if (datos.length < desde + firma.length) {
+            return false;
+        }
+        for (int i = 0; i < firma.length; i++) {
+            if ((datos[desde + i] & 0xFF) != firma[i]) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private static boolean empiezaCon(byte[] datos, int... firma) {

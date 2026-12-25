@@ -10,6 +10,14 @@ normas: [Transparencia con el consumidor, RF-19]
 
 # CU-60 — Sortear los turnos con esquema commit-reveal
 
+> [!warning] **Quitado** (EJEC11 H9, decisión de Pablo del 2026-12-02; antes retirado por [[ADR-059 Orden de cobro por calificación|ADR-059]])
+> El orden de cobro ya no se sortea: se asigna por la calificación al iniciar el grupo
+> ([[CU-137 Asignar el orden de cobro por calificación]]). En DEV no hay grupos viejos que conservar: las rutas
+> `POST /grupos/{grupoId}/sorteo` y `.../sorteo/revelacion` se **quitaron** del contrato y del servicio, y se borró
+> `CU60Sortear`. Lo que sobrevive del mecanismo es el **sorteo verificable de desempate** que el propio inicio deja
+> revelado entre quienes no tienen historial (P-19): `sorteo_turnos`, `snapshot_sorteo` y su verificación pública
+> ([[CU-61 Verificar públicamente el sorteo]]). Lo que sigue describe el comportamiento histórico.
+
 > **Objetivo.** Asignar el orden de cobro de forma que **cualquier participante
 > pueda recomputarlo y comprobar que no fue arreglado**. El orden de cobro es el
 > punto de desconfianza número uno del pasanaku: quien cobra primero recibe un
@@ -19,15 +27,25 @@ normas: [Transparencia con el consumidor, RF-19]
 
 - **Actor principal:** el sistema, cuando el grupo se completa.
 - **Actores secundarios:** organizador (convoca), participantes (aportan entropía).
-- **Disparador:** el grupo alcanza `cupos_ocupados = cupos_totales` y todos
-  firmaron el reglamento.
+- **Disparador:** el grupo queda `CONFORMADO` —porque alcanzó
+  `cupos_ocupados = cupos_totales`, o porque el organizador lo inició con al menos el
+  75 % de los cupos (`ceil(0,75 × cupos_totales)`) y el grupo se achicó a los ocupados—,
+  todos firmaron el reglamento **y cada cupo ocupado tiene su primer aporte acreditado**
+  (`R-GRP-20`, decisión del dueño 2026-10-30).
 
 ## Precondiciones
 
 1. [[grupo]] en estado `CONFORMADO` y `modalidad_turnos = 'SORTEO_ALEATORIO'`.
 2. Todos los [[cupo]] están `OCUPADO` y cada [[participante]] tiene
-   [[aceptacion_reglamento]].
+   [[aceptacion_reglamento]]. Un grupo iniciado al 75 % ya se achicó, así que acá
+   «todos» es el 100 % de su tamaño nuevo.
 3. No existe [[sorteo_turnos]] previo para el grupo (`R-GRP-05`).
+4. Cada [[cupo]] `OCUPADO` tiene la [[obligacion_aporte]] del primer período en
+   `ACREDITADO` ([[CU-21 Cobrar el aporte del período]]). El sorteo se hace con plata
+   cobrada, no prometida (`R-GRP-20`). La primera obligación **nace al iniciar el grupo**: la
+   operación de inicio (`POST /grupos/{grupoId}/inicio`, carril «arenas e inicio 75») abre el
+   cobro del período 1 para cada cupo del grupo ya achicado, y el sorteo se habilita cuando todas
+   están `ACREDITADO` por webhook verificado (decisión del dueño 2026-10-30).
 
 ## Flujo principal
 
@@ -66,6 +84,7 @@ normas: [Transparencia con el consumidor, RF-19]
 | 3a | Un participante no aporta entropía | El sorteo sigue: la entropía de los participantes **suma**, no condiciona |
 | 4a | La verificación del hash falla | **El sorteo se anula**: se registra el incidente ([[incidente_operativo]]), se notifica a todos y se recomienza con semilla nueva. Jamás se publica un resultado cuyo hash no cierra |
 | 4b | Se cae el proceso a mitad | La transacción revierte entera: o hay turnos completos o no hay ninguno |
+| 1b | Un cupo ocupado no pagó la primera cuota | El compromiso se rechaza con `PRIMER_APORTE_PENDIENTE`; el organizador ve qué cupos faltan y el sorteo espera. No se sortea con plata prometida (`R-GRP-20`) |
 | — | Alguien pide repetir el sorteo | Solo por [[acuerdo]] del grupo con quórum ([[CU-63 Proponer y votar un acuerdo]]), y queda el sorteo anterior visible |
 
 ## Postcondiciones
@@ -98,7 +117,14 @@ export const ErroresCU60 = {
   SORTEO_YA_EXISTE:         'AP-CU60-02',
   FECHA_DE_REVELADO_FUTURA: 'AP-CU60-03',
   HASH_NO_VERIFICA:         'AP-CU60-04',   // aborta y notifica
-  REGLAMENTO_SIN_FIRMAR:    'AP-CU60-05',
+  REGLAMENTO_SIN_FIRMAR:    'AP-CU60-05',   // version vigente del reglamento
+  PLANTEL_O_CALENDARIO_CAMBIO: 'AP-CU60-06', // al revelar: no se sortea sobre otra cosa
+  YA_REVELADO:              'AP-CU60-07',   // el reintento HTTP devuelve el original
+  SORTEO_ANULADO:           'AP-CU60-08',
+  CALENDARIO_AUSENTE:       'AP-CU60-09',
+  NO_ADMINISTRA_EL_GRUPO:   'AP-CU60-10',
+  PRIMER_APORTE_PENDIENTE:  'AP-CU60-11',   // R-GRP-20
+  APORTES_SIN_RESPUESTA:    'AP-CU60-12',   // R-GRP-20, fallo cerrado
 } as const
 ```
 
@@ -108,7 +134,14 @@ export const ErroresCU60 = {
 | `SORTEO_YA_EXISTE` | El grupo ya tiene un sorteo comprometido; no se vuelve a comprometer |
 | `FECHA_DE_REVELADO_FUTURA` | Se pidió revelar antes de la fecha comprometida: el compromiso sería inútil |
 | `HASH_NO_VERIFICA` | La semilla revelada no reproduce el hash. **Aborta, no asigna turnos y abre incidente** |
-| `REGLAMENTO_SIN_FIRMAR` | Algún participante no aceptó el reglamento que fija el método de sorteo |
+| `REGLAMENTO_SIN_FIRMAR` | Algún ocupante no aceptó la **versión vigente** del reglamento (al iniciar el grupo se publica una nueva; la firma de la anterior no vale). `detalle.cuposSinFirma` trae los números de cupo |
+| `PLANTEL_O_CALENDARIO_CAMBIO` | `AP-CU60-06` · Al revelar, el plantel ocupado o el calendario ya no son los congelados en el compromiso: se rechaza sin anular y el sorteo sigue `COMPROMETIDO` |
+| `YA_REVELADO` | `AP-CU60-07` · El sorteo ya tiene su resultado vigente; revelar de nuevo no sortea otra vez (el reintento HTTP devuelve el original) |
+| `SORTEO_ANULADO` | `AP-CU60-08` · El sorteo quedó anulado por un hash que no verificó; no se repite sin una decisión de backoffice |
+| `CALENDARIO_AUSENTE` | `AP-CU60-09` · Falta el calendario del grupo: cada cupo necesita su período para crear los turnos |
+| `NO_ADMINISTRA_EL_GRUPO` | `AP-CU60-10` · Quien llama no administra el grupo de la ruta |
+| `PRIMER_APORTE_PENDIENTE` | `AP-CU60-11` · Algún cupo ocupado no tiene la obligación de la cuota 1 en `PAGADO` (`R-GRP-20`). `detalle.cuposPendientes` trae los números de cupo. Lo afirma `aportes` (`GET /aportes/grupos/{grupoId}/primera-cuota`), nunca quien sortea |
+| `APORTES_SIN_RESPUESTA` | `AP-CU60-12` · `aportes` no contestó (caído, circuito abierto o respuesta ilegible). Se deniega: lo único que no se puede suponer es que la plata está (`R-GRP-20`) |
 
 ## Descomposición atómica
 
@@ -136,12 +169,13 @@ export const ErroresCU60 = {
 
 ## Restricciones aplicables
 
-`R-GRP-05` · `R-GRP-06` · `R-AUD-01` · `R-AUD-04`
+`R-GRP-05` · `R-GRP-06` · `R-GRP-18` · `R-AUD-01` · `R-AUD-04`
 
 ## Evidencia que deja
 
 [[sorteo_turnos]] (*append-only*) · [[turno]] · [[bloque_transparencia]] ·
-`evento_dominio` · [[bitacora_evento]]
+`evento_dominio` · [[bitacora_evento]] ·
+[[snapshot_sorteo]]
 
 ## Criterios de aceptación
 
@@ -164,8 +198,62 @@ Dado un intento de revelar con una semilla que no verifica
 Cuando se ejecuta
 Entonces no se crea ningún turno
 Y el sorteo queda ANULADO con su incidente registrado
+
+Dado un grupo conformado con sus cupos ocupados y su calendario cargado
+Cuando se ejecuta la fase de compromiso
+Entonces queda un snapshot con el plantel, el calendario y las reglas congelados, con un hash de 64 caracteres
+Y el hash del snapshot entra en las entropías junto con el aporte recibido
+Y la semilla queda sellada en el servidor y no aparece en el texto del compromiso
+
+Dado un sorteo comprometido y un cupo que deja de estar ocupado antes de la revelación
+Cuando se intenta revelar
+Entonces se rechaza sin crear turnos y el sorteo sigue COMPROMETIDO, sin anularse
+Y al restituir el plantel congelado la revelación procede con el mismo compromiso
+
+Dado un sorteo comprometido y una fecha límite de pago que cambia después del compromiso
+Cuando se intenta revelar
+Entonces se rechaza y no se crea ningún turno
+
+Dado un sorteo que ya fue revelado
+Cuando se intenta revelar de nuevo
+Entonces se rechaza y no se sortea otra vez
+Y el resultado original sigue consultable con el mismo orden y la misma semilla
+Y los turnos son los del primer sorteo
+
+Dado un sorteo comprometido cuya semilla todavía no se reveló
+Cuando se revela y un tercero reconstruye el resultado con el paquete publicado
+Entonces antes de la revelación el paquete no trae semilla ni orden
+Y después la semilla revelada verifica el hash comprometido con las entropías
+Y barajar el orden original con esa semilla da exactamente el orden sorteado
+
+Dado un sorteo comprometido con la semilla sellada en el servidor
+Cuando se intenta revelar con unas entropías que no son las comprometidas
+Entonces se rechaza sin revelar ni anular: el sorteo sigue COMPROMETIDO y no hay turnos
+Y con las entropías comprometidas la revelación sí verifica
+
+Dado un sorteo comprometido en un grupo sin calendario
+Cuando se intenta revelar
+Entonces se rechaza pero el sorteo sigue vivo en COMPROMETIDO
+Y al existir el calendario la revelación procede y se crean los turnos
+
+Dado un grupo conformado con un cupo que no pagó la cuota 1
+Cuando se intenta comprometer el sorteo
+Entonces se rechaza con AP-CU60-11 y el detalle nombra el cupo pendiente
+Y no existe sorteo
+
+Dado que aportes no responde
+Cuando se intenta comprometer el sorteo
+Entonces se rechaza con AP-CU60-12: sin confirmar la plata no se sortea
+
+Dado un grupo cuyos tres participantes firmaron la versión vigente del reglamento
+Cuando se compromete el sorteo
+Entonces procede: la firma vigente alcanza
+
+Dado un grupo cuyo reglamento firmado fue reemplazado por una versión nueva que nadie firmó
+Cuando se intenta comprometer el sorteo
+Entonces se rechaza con AP-CU60-05 y nombra los cupos sin firma: la firma de la versión anterior no vale
 ```
 
 ## Ver también
 
-[[CU-20 Crear grupo y congelar tarifario]] · [[CU-61 Verificar públicamente el sorteo]] · [[CU-62 Permutar turnos entre participantes]] · [[CU-63 Proponer y votar un acuerdo]]
+[[CU-20 Crear grupo y congelar tarifario]] · [[CU-61 Verificar públicamente el sorteo]] · [[CU-62 Permutar turnos entre participantes]] · [[CU-63 Proponer y votar un acuerdo]] · [[CU-137 Asignar el orden de cobro por calificación]]

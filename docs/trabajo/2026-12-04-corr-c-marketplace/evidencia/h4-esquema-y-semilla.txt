@@ -1,0 +1,41 @@
+$ psql -f sql/aplicar.sql   (esquema completo, base desechable)
+exit=0 · 0 lineas ERROR
+$ \d publicidad.publicacion_comercial (restricciones e indices)
+ck_publicacion_comercial_entrega_estimada_dias
+ck_publicacion_comercial_estado
+ck_publicacion_comercial_moneda
+ck_publicacion_comercial_precio
+ck_publicacion_comercial_vigencia
+fk_publicacion_comercial_pieza_creativa_id
+fk_publicacion_comercial_socio_comercial_id
+pk_publicacion_comercial
+ix_publicacion_comercial_catalogo
+ix_publicacion_comercial_estado
+ix_publicacion_comercial_pieza_creativa_id
+ix_publicacion_comercial_socio_comercial_id
+pk_publicacion_comercial
+$ catalogo_aliados_test.sh   (corrida 1)
+[catalogo] antes:   socios_demo=0 publicadas_demo=0 retiradas_demo=0 
+[catalogo] despues: socios_demo=3 publicadas_demo=5 retiradas_demo=0 
+[catalogo] cambios: si (antes != despues)
+[listo] catalogo de aliados de DEMOSTRACION en TEST (sintetico; sin compra). Retirar: --retirar.
+exit=0
+$ catalogo_aliados_test.sh   (corrida 2)
+[catalogo] antes:   socios_demo=3 publicadas_demo=5 retiradas_demo=0 
+[catalogo] despues: socios_demo=3 publicadas_demo=5 retiradas_demo=0 
+[catalogo] cambios: 0 (idempotente)
+[listo] catalogo de aliados de DEMOSTRACION en TEST (sintetico; sin compra). Retirar: --retirar.
+exit=0
+$ verificaciones (conteos, huerfanos, duplicados, nulos, lo que lista el catalogo)
+publicaciones_demo · 5
+huerfanas_sin_socio · 0
+pieza_de_otro_socio · 0
+ids_duplicados · 0
+sin_moneda_o_precio · 0
+a_la_venta_como_la_consulta · 5
+precios · 40.00 BOB, 85.00 BOB, 320.00 BOB, 460.50 BOB, 1250.00 BOB
+$ catalogo_aliados_test.sh --retirar ; --estado
+[retirar] antes:   socios_demo=3 publicadas_demo=5 retiradas_demo=0 
+[retirar] despues: socios_demo=3 publicadas_demo=0 retiradas_demo=5 
+[estado] socios_demo=3 publicadas_demo=0 retiradas_demo=5 
+[contenedor corrc-pg-efimero borrado]

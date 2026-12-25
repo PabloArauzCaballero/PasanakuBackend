@@ -1,0 +1,5 @@
+entregas test: clases=15 tests=69 omitidos=0 fallos=0
+entregas webTest: clases=18 tests=111 omitidos=0 fallos=0
+entregas integrationTest: clases=45 tests=228 omitidos=0 fallos=0
+entregas contractTest: clases=1 tests=4 omitidos=0 fallos=0
+entregas testBarrido: clases=1 tests=2 omitidos=0 fallos=0

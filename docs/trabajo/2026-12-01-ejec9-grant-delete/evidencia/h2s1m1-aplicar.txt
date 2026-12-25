@@ -1,0 +1,40 @@
+# H2.S1.M1 — aplicar ×2: base EXISTENTE (con el GRANT y el único viejo de 711afde2) y base NUEVA
+ANTES (existente, sql de 711afde2): indices puntaje_reputacion: ex_puntaje_vigente, ix_puntaje_reputacion_nivel_confianza, ix_puntaje_reputacion_proximo_recalculo_en, ix_puntaje_reputacion_puntaje, pk_puntaje_reputacion, uq_puntaje_reputacion_usuario_id
+ANTES (existente, sql de 711afde2): svc_transparencia transparencia.puntaje_reputacion DELETE=true UPDATE=true
+ANTES (existente, sql de 711afde2): svc_transparencia transparencia.componente_score DELETE=true UPDATE=true
+ANTES (existente, sql de 711afde2): svc_transparencia transparencia.snapshot_reputacion DELETE=false UPDATE=true
+ANTES (existente, sql de 711afde2): svc_cumplimiento cumplimiento.beneficiario_final DELETE=false UPDATE=true
+ANTES (existente, sql de 711afde2): svc_notificaciones notificaciones.cola_envio DELETE=true UPDATE=true
+ANTES (existente, sql de 711afde2): svc_identidad identidad.rol_permiso DELETE=true UPDATE=true
+ANTES (existente, sql de 711afde2): tg append-only snapshot: 0
+ANTES (existente, sql de 711afde2): total GRANT DELETE svc_*: 5
+$ psql -d pasanaku -v ON_ERROR_STOP=1 -q -f sql/aplicar.sql   # corrida 1
+EXIT=0
+$ psql -d pasanaku -v ON_ERROR_STOP=1 -q -f sql/aplicar.sql   # corrida 2
+EXIT=0
+pasanaku: indices puntaje_reputacion: ex_puntaje_vigente, ix_puntaje_reputacion_nivel_confianza, ix_puntaje_reputacion_proximo_recalculo_en, ix_puntaje_reputacion_puntaje, ix_puntaje_reputacion_usuario_id, pk_puntaje_reputacion, uq_puntaje_reputacion_vigente [WHERE (vigente_hasta IS NULL)]
+pasanaku: svc_transparencia transparencia.puntaje_reputacion DELETE=false UPDATE=true
+pasanaku: svc_transparencia transparencia.componente_score DELETE=false UPDATE=true
+pasanaku: svc_transparencia transparencia.snapshot_reputacion DELETE=false UPDATE=false
+pasanaku: svc_cumplimiento cumplimiento.beneficiario_final DELETE=false UPDATE=true
+pasanaku: svc_notificaciones notificaciones.cola_envio DELETE=true UPDATE=true
+pasanaku: svc_identidad identidad.rol_permiso DELETE=true UPDATE=true
+pasanaku: tg append-only snapshot: 1
+pasanaku: total GRANT DELETE svc_*: 3
+$ psql -d pasanaku_h2 -v ON_ERROR_STOP=1 -q -f sql/aplicar.sql   # corrida 1
+EXIT=0
+$ psql -d pasanaku_h2 -v ON_ERROR_STOP=1 -q -f sql/aplicar.sql   # corrida 2
+EXIT=0
+pasanaku_h2: indices puntaje_reputacion: ex_puntaje_vigente, ix_puntaje_reputacion_nivel_confianza, ix_puntaje_reputacion_proximo_recalculo_en, ix_puntaje_reputacion_puntaje, ix_puntaje_reputacion_usuario_id, pk_puntaje_reputacion, uq_puntaje_reputacion_vigente [WHERE (vigente_hasta IS NULL)]
+pasanaku_h2: svc_transparencia transparencia.puntaje_reputacion DELETE=false UPDATE=true
+pasanaku_h2: svc_transparencia transparencia.componente_score DELETE=false UPDATE=true
+pasanaku_h2: svc_transparencia transparencia.snapshot_reputacion DELETE=false UPDATE=false
+pasanaku_h2: svc_cumplimiento cumplimiento.beneficiario_final DELETE=false UPDATE=true
+pasanaku_h2: svc_notificaciones notificaciones.cola_envio DELETE=true UPDATE=true
+pasanaku_h2: svc_identidad identidad.rol_permiso DELETE=true UPDATE=true
+pasanaku_h2: tg append-only snapshot: 1
+pasanaku_h2: total GRANT DELETE svc_*: 3
+
+# deriva: dos regeneraciones, misma huella
+EXIT=0 huella=80f8021fabfd3335
+EXIT=0 huella=80f8021fabfd3335

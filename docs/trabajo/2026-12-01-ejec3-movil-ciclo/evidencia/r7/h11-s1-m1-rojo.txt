@@ -1,0 +1,28 @@
+$ git rev-parse --short HEAD → a2edfe87b (código de producción sin arreglo)
+$ flutter test test/pasanaku/r3_27_reintento_cuotas_test.dart
+00:00 +0: loading /home/user/ejec3/apps/movil/test/pasanaku/r3_27_reintento_cuotas_test.dart
+00:00 +0: R3-27 · correcto: aportes cae y vuelve «Volver a intentar» de la pantalla vuelve a pedir la cuota
+Expected: <2>
+  Actual: <1>
+00:00 +0 -1: R3-27 · correcto: aportes cae y vuelve «Volver a intentar» de la pantalla vuelve a pedir la cuota [E]
+00:01 +0 -1: R3-27 · correcto: aportes cae y vuelve deslizar para recargar vuelve a pedir la cuota
+Expected: <2>
+  Actual: <1>
+00:01 +0 -2: R3-27 · correcto: aportes cae y vuelve deslizar para recargar vuelve a pedir la cuota [E]
+00:01 +0 -2: R3-27 · límite solo la cuota cae (el estado se leyó): el acceso al aporte ofrece su propio reintento
+Expected: exactly one matching candidate
+  Actual: _KeyWidgetFinder:<Found 0 widgets with key [<'reintentar-cuota'>]: []>
+   Which: means none were found but one was expected
+00:01 +0 -3: R3-27 · límite solo la cuota cae (el estado se leyó): el acceso al aporte ofrece su propio reintento [E]
+00:01 +0 -3: R3-27 · límite mientras se vuelve a pedir, el botón se ve buscando la cuota
+00:01 +0 -4: R3-27 · límite mientras se vuelve a pedir, el botón se ve buscando la cuota [E]
+00:01 +0 -4: R3-27 · límite al abrir, mientras se lee la cuota, el botón se ve buscándola
+Expected: exactly one matching candidate
+  Actual: _TextContainingWidgetFinder:<Found 0 widgets with text containing Buscando tu cuota: []>
+   Which: means none were found but one was expected
+00:01 +0 -5: R3-27 · límite al abrir, mientras se lee la cuota, el botón se ve buscándola [E]
+00:01 +0 -5: R3-27 · inválido una cuota que no existe (404) no ofrece reintento: es regla, no caída
+00:02 +1 -5: R3-27 · inválido si al reintentar aportes sigue caído, el error vuelve con su reintento
+00:02 +1 -6: R3-27 · inválido si al reintentar aportes sigue caído, el error vuelve con su reintento [E]
+00:02 +1 -6: Some tests failed.
+EXIT=1

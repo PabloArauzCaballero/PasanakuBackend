@@ -1,0 +1,11 @@
+   Woah! You appear to be trying to run flutter as root.
+   We strongly recommend running the flutter tool without superuser privileges.
+  /
+📎
+Changed lib/pantallas/billetera/explicacion_del_retenido.dart
+Changed lib/pantallas/pasanaku/aporte/textos_del_aporte.dart
+Changed lib/pantallas/pasanaku/textos_del_orden_de_cobro.dart
+Changed test/pasanaku/orden_de_cobro_p19_test.dart
+Changed test/unidad/acceso_a_rutas_test.dart
+Formatted 710 files (5 changed) in 1.66 seconds.
+rc=1

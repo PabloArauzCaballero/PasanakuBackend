@@ -35,6 +35,8 @@ class ArranqueTest {
         registro.add("spring.datasource.username", contenedor::getUsername);
         registro.add("spring.datasource.password", contenedor::getPassword);
         registro.add("spring.kafka.bootstrap-servers", () -> "localhost:9092");
+        // H4.S5: la clave de la cuenta de servicio no tiene valor por omision (regla 90.3.4); vacia = sin cuenta.
+        registro.add("ERP_SERVICIO_CLAVE", () -> "");
         registro.add("aportaya.jwt.jwks-uri", () -> "http://identidad:8080/.well-known/jwks.json");
         registro.add("SEGURIDAD_PIMIENTA", () -> "pimienta-de-prueba");
     }
@@ -52,6 +54,9 @@ class ArranqueTest {
                         .anyMatch(p -> p.startsWith("/erp")))
                 .count();
 
-        assertThat(delContrato).isEqualTo(15);
+        // 15 operaciones + 4 lecturas del backoffice (carril A · H4/H7): ejercicios, periodo vigente,
+        // periodos de un ejercicio y documento sellado del estado financiero; + 5 listados (carril A · A6):
+        // partidas, ordenes de compra, facturas de proveedor, cuentas por cobrar y activos fijos.
+        assertThat(delContrato).isEqualTo(24);
     }
 }

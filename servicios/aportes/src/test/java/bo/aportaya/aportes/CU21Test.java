@@ -40,14 +40,14 @@ class CU21Test extends BaseDeAportes {
                         "BILLETERA_MOVIL",
                         "ref-" + clave,
                         Optional.empty(),
-                        false,
                         true),
                 ctx));
     }
 
     @Test
     @DisplayName(
-            "Dada una obligación de Bs 500 pendiente · Cuando el participante paga con saldo · Entonces monto_pagado es 500 y estado es PAGADO · Y la cuenta del grupo aumentó Bs 500")
+            "Dada una obligación de Bs 500 pendiente · Cuando el participante paga con saldo · Entonces monto_pagado"
+                    + " es 500 y estado es PAGADO · Y la cuenta del grupo aumentó Bs 500")
     void criterio1() {
         UUID usuario = fixtura.usuario();
         var obligacion = fixtura.obligacion(usuario, "500.00", 10);
@@ -70,7 +70,8 @@ class CU21Test extends BaseDeAportes {
 
     @Test
     @DisplayName(
-            "Dado un pago no conciliado con el extracto · Cuando se intenta cerrar el día · Entonces el cierre_diario no puede marcarse cuadrado")
+            "Dado un pago no conciliado con el extracto · Cuando se intenta cerrar el día · Entonces el cierre_diario"
+                    + " no puede marcarse cuadrado")
     void criterio2() {
         // fn_bil_validar_cierre_diario es la autoridad: con excepciones abiertas el
         // dia no se marca cuadrado. La regla vive en la base, no en la aplicacion.
@@ -89,25 +90,27 @@ class CU21Test extends BaseDeAportes {
     }
 
     @Test
-    @DisplayName(
-            "Dado un aporte vencido con política de mora · Cuando corre el proceso diario · Entonces se crea una obligación de tipo RECARGO_MORA con obligacion_origen_id")
+    @DisplayName("Dado un aporte vencido con política de mora · Cuando corre el proceso diario · Entonces se crea una"
+            + " obligación de tipo RECARGO_MORA con obligacion_origen_id")
     void criterio3() {
         UUID usuario = fixtura.usuario();
         var obligacion = fixtura.obligacion(usuario, "500.00", -10);
-        fixtura.politicaDeMora(obligacion.grupoId(), 0, "PORCENTUAL", "0.05", "100.00");
+        fixtura.politicaDeMora(obligacion.grupoId(), 0, "PORCENTUAL", "3.00", "100.00");
         ContextoSesion ctx = contextoDe(usuario);
 
         var salida = transaccion.execute(t -> cobroCU.generarRecargos(ctx));
 
         assertThat(salida.generados()).isEqualTo(1);
         assertThat(contar(
-                        "SELECT count(*)::int FROM aportes.obligacion_aporte WHERE tipo = 'RECARGO_MORA' AND obligacion_origen_id = ?",
+                        """
+                        SELECT count(*)::int FROM aportes.obligacion_aporte WHERE tipo = 'RECARGO_MORA' AND obligacion_origen_id = ?
+                        """,
                         obligacion.id()))
                 .isEqualTo(1);
         assertThat(contar(
                         "SELECT monto_esperado::int FROM aportes.obligacion_aporte WHERE obligacion_origen_id = ?",
                         obligacion.id()))
-                .isEqualTo(25);
+                .isEqualTo(15);
     }
 
     @Test
@@ -129,7 +132,8 @@ class CU21Test extends BaseDeAportes {
 
     @Test
     @DisplayName(
-            "Dadas dos obligaciones con la misma clave de idempotencia · Cuando se acredita cada pago · Entonces cada obligación recibe un pago distinto")
+            "Dadas dos obligaciones con la misma clave de idempotencia · Cuando se acredita cada pago · Entonces cada"
+                    + " obligación recibe un pago distinto")
     void mismaClaveOtraObligacionEsOtroPago() {
         // uq_pago_idem ampara (obligacion_id, clave_idempotencia): dos obligaciones que
         // por coincidencia comparten clave (una plantilla de la app movil, un mismo
@@ -156,7 +160,6 @@ class CU21Test extends BaseDeAportes {
                         "BILLETERA_MOVIL",
                         "ref-colision-scope-1",
                         Optional.empty(),
-                        false,
                         true),
                 contextoDe(usuario1)));
         SalidaCobro b = transaccion.execute(t -> cobroCU.acreditar(
@@ -168,7 +171,6 @@ class CU21Test extends BaseDeAportes {
                         "BILLETERA_MOVIL",
                         "ref-colision-scope-2",
                         Optional.empty(),
-                        false,
                         true),
                 contextoDe(usuario2)));
 
@@ -264,14 +266,14 @@ class CU21Test extends BaseDeAportes {
     @DisplayName("rechaza un recargo sin tope: una deuda que crece sola no la cobra nadie")
     void rechazaRecargoSinTope() {
         var politica = new RecargoDeMora.Politica(
-                3, RecargoDeMora.Tipo.PORCENTUAL_DIARIO, new BigDecimal("0.01"), bob("50.00"), 15, 30);
+                3, RecargoDeMora.Tipo.PORCENTUAL, new BigDecimal("3.00"), bob("10.00"), 15, 30);
 
         // Dentro de la gracia, cero: castigar a quien paga un dia tarde igual que a
         // quien no paga no distingue nada.
         assertThat(RecargoDeMora.calcular(bob("500.00"), 2, politica).recargo()).isEqualByComparingTo(bob("0.00"));
-        // A los 100 dias el porcentaje daria 500, pero el tope manda.
+        // El 3 % de 500 daria 15, pero el tope de 10 manda.
         assertThat(RecargoDeMora.calcular(bob("500.00"), 103, politica).recargo())
-                .isEqualByComparingTo(bob("50.00"));
+                .isEqualByComparingTo(bob("10.00"));
         assertThat(RecargoDeMora.calcular(bob("500.00"), 103, politica).severidad())
                 .isEqualTo("INCUMPLIMIENTO");
     }

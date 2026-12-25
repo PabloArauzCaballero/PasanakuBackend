@@ -1,0 +1,37 @@
+# Datasources de Grafana, aprovisionados (H5.S2.M1, lote D). Nada se configura a mano en la UI.
+# Forma verificada contra la doc de la version fijada (grafana v13.3.1):
+#   https://raw.githubusercontent.com/grafana/grafana/v13.3.1/docs/sources/datasources/tempo/configure-tempo-data-source/provision.md
+# tracesToLogsV2 → Loki filtra los logs por el trace id de OTel. HOY ESE ENLACE NO DEVUELVE NADA: el
+# log de los servicios lleva `trazaId` (= X-Request-Id), no el trace id de OTel. Queda condicionado a
+# PED-D1 (sesiones/pedidos/D.md): cuando comun-web imprima el trace id en el log, el salto funciona.
+# Mientras tanto, la búsqueda por correlación es en Loki: {service_name="…"} |= "<trazaId>".
+apiVersion: 1
+
+datasources:
+  - name: Tempo
+    type: tempo
+    uid: tempo
+    url: http://tempo:3200
+    access: proxy
+    isDefault: true
+    jsonData:
+      tracesToLogsV2:
+        datasourceUid: loki
+        spanStartTimeShift: '-5m'
+        spanEndTimeShift: '5m'
+        filterByTraceID: true
+        filterBySpanID: false
+      nodeGraph:
+        enabled: true
+
+  - name: Loki
+    type: loki
+    uid: loki
+    url: http://loki:3100
+    access: proxy
+
+  - name: Prometheus
+    type: prometheus
+    uid: prometheus
+    url: http://prometheus:9090
+    access: proxy

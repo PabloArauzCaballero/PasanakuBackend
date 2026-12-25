@@ -72,7 +72,7 @@ export class Producto {
     { icono: 'qr', titulo: 'Aportá con QR', texto: 'Escaneás y aportás en segundos. El pago se concilia contra el extracto del banco, no contra una captura de pantalla en el grupo.', naranja: true },
     { icono: 'mensaje', titulo: 'Te avisamos a tiempo', texto: 'Recordatorio antes del vencimiento y confirmación cuando el aporte entra, por WhatsApp o notificación. Vos elegís qué te llega.' },
     { icono: 'candado', titulo: 'Custodia separada', texto: 'El dinero de los participantes no se mezcla con el de la plataforma. El encaje se verifica todos los días: si no cuadra, salta.', custodia: true },
-    { icono: 'escudoCheck', titulo: 'Fondo de garantía', texto: 'Si alguien no aporta, el fondo cubre la entrega de quien tenía el turno. El grupo no se cae por uno, y la deuda se gestiona aparte.' },
+    { icono: 'escudoCheck', titulo: 'Fondo del grupo', texto: 'Cada integrante aporta un poco extra a un fondo del propio grupo, en una cuenta separada que no es de la empresa. Si alguien no paga, el fondo cubre su cuota y esa persona queda debiéndole al fondo. Al cerrar el ciclo, a cada uno se le devuelve lo que aportó, menos su parte de lo que no se haya podido cobrar.' },
     { icono: 'engranaje', titulo: 'Organizador automático', texto: 'Los cobros, los recordatorios y el cierre de cada período los hace el sistema. Si preferís un organizador de carne y hueso, no cobra comisión.' },
   ]
 }

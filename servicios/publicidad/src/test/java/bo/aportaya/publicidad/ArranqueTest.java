@@ -30,7 +30,7 @@ class ArranqueTest {
 
     /** Los prefijos reservados de este servicio (scripts/modelo.py). */
     private static final java.util.List<String> PREFIJOS =
-            java.util.List.of("/publicidad", "/campanas", "/anunciantes");
+            java.util.List.of("/publicidad", "/campanas", "/anunciantes", "/socios");
 
     @DynamicPropertySource
     static void configuracion(DynamicPropertyRegistry registro) {
@@ -39,8 +39,12 @@ class ArranqueTest {
         registro.add("spring.datasource.username", contenedor::getUsername);
         registro.add("spring.datasource.password", contenedor::getPassword);
         registro.add("spring.kafka.bootstrap-servers", () -> "localhost:9092");
+        // H4.S5: la clave de la cuenta de servicio no tiene valor por omision (regla 90.3.4); vacia = sin cuenta.
+        registro.add("PUBLICIDAD_SERVICIO_CLAVE", () -> "");
         registro.add("aportaya.jwt.jwks-uri", () -> "http://identidad:8080/.well-known/jwks.json");
         registro.add("SEGURIDAD_PIMIENTA", () -> "pimienta-de-prueba");
+        // L1-B2: el almacen del socio no tiene clave por omision (90.3.4); el arranque no lo toca, como en identidad.
+        registro.add("ARCHIVOS_CLAVE", () -> "prueba");
     }
 
     @Autowired

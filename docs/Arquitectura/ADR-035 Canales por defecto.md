@@ -9,6 +9,12 @@ fecha: 2026-08-19
 
 # ADR-035 — Canales por defecto
 
+> [!warning] Enmendada por ADR-058 (2026-11-21).
+> WhatsApp sale del producto (DECISIONES, tanda 8). Los canales son SMS, push y correo: el SMS pasa a ser el
+> canal de los códigos de verificación y de los avisos críticos cuando haya un proveedor contratado. Sin contrato,
+> sigue valiendo lo de este ADR: bandeja, correo y push. Ver
+> [[ADR-058 Integración con proveedores externos|ADR-058]].
+
 > Aplica [[ADR-033 Puertos y adaptadores]] al puerto de mensajería, y fija cuáles
 > de sus adaptadores están encendidos mientras no haya contrato con ningún
 > proveedor.
@@ -90,7 +96,7 @@ siempre: lo obligatorio (`es_obligatorio = true`) no se suprime por preferencia.
 
 `BANDEJA_INTERNA` nace activo porque no depende de ningún tercero, no cuesta nada y
 no puede caerse. Es la única excepción a la regla de sembrar los proveedores
-apagados, y está escrita como excepción en `seeders/README.md`.
+apagados, y está escrita como excepción en `infra/seeders/README.md`.
 
 ## Motivo
 
@@ -136,7 +142,7 @@ todavía no puede usarlo.
 
 - **104 plantillas nuevas se sembraron con texto derivado de un solo texto base por
   evento.** Están marcadas `APROBADA` para que el flujo corra, pero **el texto todavía
-  no lo aprobó nadie**: el catálogo lo dice y `seeders/README.md` lo marca como
+  no lo aprobó nadie**: el catálogo lo dice y `infra/seeders/README.md` lo marca como
   "textos por aprobar". Antes de producción, cada uno pasa por legal.
 - **El correo tiene su propia trampa**: entregabilidad, SPF/DKIM/DMARC y reputación
   del dominio. No se resuelve con el adaptador; se resuelve configurando el dominio, y

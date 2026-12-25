@@ -1,0 +1,15 @@
+$ (rama, tras H10.S2) cd apps/movil && flutter test --reporter json
+"success":false,"type":"done","time":444211
+rc=1
+resultados: success 2715 · error 68 · failure 1 · skip 1 → 69 fallos
+## por archivo
+      4 test/capturas/continuar_alta_captura_test.dart
+      6 test/capturas/h17_billetera_acciones_test.dart
+     24 test/capturas/h17_capturas_test.dart
+      4 test/capturas/movimiento/barra_de_pestanas_test.dart
+     30 test/capturas/rediseno/capturas_test.dart
+      1 test/capturas/rediseno/inventario_test.dart
+## fallos en la rama que NO fallan en la base bde5d0fe7
+(ninguno)
+## fallos de la base que ya no fallan en la rama
+(fin)

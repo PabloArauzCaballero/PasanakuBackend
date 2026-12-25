@@ -47,7 +47,7 @@ fecha_revision: 2026-08-16
 | Lectura y escritura separadas, réplicas, vistas y proyecciones | `lecturas-proyecciones` |
 | NGINX como única entrada, contenedor sin root, redes internas, Kubernetes aparte | `despliegue-contenedores` |
 | Respaldos configurables y **ensayo de restauración obligatorio** | `respaldos-restauracion` |
-| Semillas en JSON, idempotentes, las de prueba bloqueadas en producción | `semillas-catalogos` (ya lo hacía: `seeders/minimos` y `seeders/dev`) |
+| Semillas en JSON, idempotentes, las de prueba bloqueadas en producción | `semillas-catalogos` (ya lo hacía: `infra/seeders/minimos` y `infra/seeders/dev`) |
 | CI con puertas que bloquean el merge, cobertura como piso, cadena de suministro | `ci-calidad` |
 | OpenAPI sin divergencia, documentación de endpoints, README por carpeta con valor real | `documentacion-entregables` |
 | Protocolo por fases con gate de entrada y salida, informe de progreso | `plan-por-fases` |
@@ -82,7 +82,7 @@ fecha_revision: 2026-08-16
 | **Roles `backend_migrator` / `backend_writer` / `backend_reader`** | El repositorio ya define `rol_aplicacion`, `rol_backoffice`, `rol_cumplimiento`, `rol_auditor` y `rol_migracion` en `sql/00_base/01_roles.sql`, y ahora además un `svc_<servicio>` por servicio. Se usan **esos nombres**; la idea de separación de privilegios se conserva íntegra y se refuerza |
 | **Documentación LaTeX del modelo de datos** | La bóveda de Obsidian con una nota por tabla y una por FK **ya es** esa documentación, y está generada. Un `.tex` paralelo sería una tercera copia que envejece |
 | **Cobertura como umbral de calidad principal** | Se conserva como **piso** en `ci-calidad`, pero el criterio sigue siendo el de [[ADR-026 Pruebas de un sistema distribuido]]: qué del dinero **no** está probado, no el porcentaje |
-| **"Nunca SQL puro como semillas"** — *no era conflicto* | Ya se cumple: la fuente son los JSON de `seeders/`; el SQL de `sql/60_semillas/` es un derivado generado. Se adopta tal cual |
+| **"Nunca SQL puro como semillas"** — *no era conflicto* | Ya se cumple: la fuente son los JSON de `infra/seeders/`; el SQL de `sql/60_semillas/` es un derivado generado. Se adopta tal cual |
 
 ## Qué hacer cuando aparezca otro lineamiento externo
 

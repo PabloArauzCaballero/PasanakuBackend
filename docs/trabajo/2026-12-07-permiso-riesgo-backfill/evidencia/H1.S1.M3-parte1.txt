@@ -1,0 +1,29 @@
+## 0. esquema real aplicado (aplicar.sql exit 0) + semilla sobre base vacia (estado pre-TEST)
+sembrar.sql 1a exit 0
+       81 |     0
+
+## 1. simular TEST: columna nullable (como deja expandir_columnas) y 41 filas incompletas
+## 2. estado previo
+    41 |    81
+
+ BILLETERA_VER_TERCEROS |              | f
+ PORTAL_SOCIO           | BAJO         | t
+
+ 2ad3306660af23ea8e5cd33d1dd76857
+
+## 3. semilla NUEVA (1a corrida)
+psql:sql/60_semillas/10-roles-y-permisos.sql:46: ERROR:  relation "rol" does not exist
+LINE 1: INSERT INTO rol (codigo, nombre, ambito, es_sistema, departa...
+                    ^
+sembrar.sql exit 0
+     0 |    81
+
+ ACCESOS_ADMINISTRAR    | ALTO         | t
+ BILLETERA_VER_TERCEROS | ALTO         | t
+ ENTREGA_EJECUTAR       | CRITICO      | t
+ GRUPO_CREAR            | BAJO         | f
+ PORTAL_SOCIO           | BAJO         | t
+ RETIRO_APROBAR         | CRITICO      | t
+
+ 3cb2817c2be818861c0fa3f10aa82fbe
+

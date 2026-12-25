@@ -1,0 +1,30 @@
+-- misma consulta que ConsultasRepositorio.usuarioDelAlias, sobre semillas dev, dentro de una transaccion que se deshace
+BEGIN
+SELECT 3
+ usuarios_distintos_activos 
+----------------------------
+                          3
+(1 row)
+
+UPDATE 1
+-- correcto: alias de una sola persona -> 1 fila
+ filas 
+-------
+     1
+(1 row)
+
+UPDATE 2
+-- invalido: el mismo alias en DOS personas -> 2 filas (el codigo no resuelve: Optional.empty)
+ filas 
+-------
+     2
+(1 row)
+
+-- limite: la misma persona con el alias en dos grupos -> 1 fila (se resuelve)
+-- inexistente -> 0 filas
+ filas 
+-------
+     0
+(1 row)
+
+ROLLBACK

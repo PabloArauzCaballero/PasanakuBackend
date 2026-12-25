@@ -1,0 +1,28 @@
+# Tempo de AportaYa (H5.S2.M1, lote D): almacen de trazas detras del OTel Collector.
+# Monolito (`-target=all`) con almacenamiento local: un solo VPS, sin objeto remoto.
+# Forma tomada del ejemplo oficial de la version fijada (grafana/tempo v3.1.1):
+#   https://raw.githubusercontent.com/grafana/tempo/v3.1.1/example/docker-compose/single-binary/tempo.yaml
+# Solo el Collector le escribe (OTLP gRPC por la red interna); ningun servicio le habla directo.
+stream_over_http_enabled: true
+
+server:
+  http_listen_port: 3200
+  log_level: info
+
+distributor:
+  receivers:
+    otlp:
+      protocols:
+        grpc:
+          endpoint: "0.0.0.0:4317"
+
+storage:
+  trace:
+    backend: local
+    wal:
+      path: /var/tempo/wal
+    local:
+      path: /var/tempo/blocks
+
+usage_report:
+  reporting_enabled: false

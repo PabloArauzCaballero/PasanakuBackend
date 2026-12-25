@@ -1,0 +1,25 @@
+# H11.S1.M4 — clasificacion del rojo de «Release iOS» en #590 (2026-12-07)
+
+$ gh api repos/PabloArauzCaballero/PasanakuBackend/actions/jobs/145098442658/logs | grep -n ... (job del rojo, 2026-12-04)
+	    t =      nans     Launch bo.aportaya.aportayaMovil
+	2026-12-04 14:39:11.754645+0000 RunnerUITests-Runner[43190:124860] PatrolServer: INFO: App reported that it is ready
+	Default issue handler recorded issue: Assertion Failure: Failed to get background assertion for target app with pid 43503: Timed out while acquiring background assertion.
+	Interrupting control flow.
+	2026-12-04 14:39:24.109039+0000 RunnerUITests-Runner[43190:124249] [Default] Error while discovering and preparing to run tests: Error Domain=com.apple.XCTestErrorDomain Code=108 "Exception raised during test suite construction: _XCTestCaseInterruptionExcepti
+✗ Failed to execute tests of app with entrypoint test_bundle.dart for iOS simulator on simulator iPhone 17 Pro (xcodebuild exited with code 65) (188.4s)
+(lineas 2402-2496 del mismo log: la app Runner[43503] arranco y procesaba con normalidad; el fallo es de XCUIAutomation al pedir la «background assertion» del simulador, ANTES de construir la suite: ningun test llego a correr)
+
+Clase (regla 80.4): ENVIRONMENT — timeout del simulador al adquirir la background assertion en XCUIApplication launch; no es del codigo del PR.
+No se reprodujo: 11 corridas posteriores de Release iOS sobre codigo que CONTIENE ce8de62fe (#590) pasan el paso, con deep_link_test 01 y 02 passed:
+  031803d2e job 146297527532 success (evidencia previa)
+  0fa803e50 job 145736638715 success
+  0fa803e50 job 145748901009 success
+  0fa803e50 job 145759758923 success
+  0fa803e50 job 145771916903 success
+  0fa803e50 job 145780673714 success
+  68072af40 job 145800795145 success
+  68072af40 job 146529561226 success
+  68072af40 job 146550091320 success
+  68072af40 job 146576420764 success
+  68072af40 job 146596932280 success
+  (logs: docs/trabajo/2026-12-05-deep-link-intermitente/evidencia/04-… y 05-…)

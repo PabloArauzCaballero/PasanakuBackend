@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.entregas.CU133EntregaAutomaticaHastaLaOrdenTest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-10T02:25:04.901Z" hostname="vm" time="0.939">
+  <properties/>
+  <testcase name="H3.S2.M1 correcto: el aviso de recaudo fondea, autoriza y emite la orden de desembolso, sin persona, y la saga termina COMPLETADA" classname="bo.aportaya.entregas.CU133EntregaAutomaticaHastaLaOrdenTest" time="0.415"/>
+  <testcase name="H3.S2.M1 limite: sin cuenta verificada la entrega queda fondeada y la saga ESPERA (INICIADA); cuando hay cuenta, el barrido emite la orden UNA vez" classname="bo.aportaya.entregas.CU133EntregaAutomaticaHastaLaOrdenTest" time="0.521"/>
+  <system-out><![CDATA[2026-12-10 02:25:04.903 [Test worker] INFO  b.a.e.aplicacion.ExigenciaDeStepUp [app=entregas traza=sin-traza cu= usr=] - Step-up de operadores obligatorio desde 2026-12-15T00:00Z (aportaya.step-up.operadores.exigido-desde)
+2026-12-10 02:25:05.082 [Test worker] INFO  b.a.e.aplicacion.CU22LiquidarEntrega [app=entregas traza=sin-traza cu= usr=] - CU-22 · Entrega autorizada por el proceso automatico: entrega=a4b49eee-f4a8-4447-8a7e-b68c656f18fd
+2026-12-10 02:25:05.120 [Test worker] INFO  b.a.e.a.CU28EmitirDesembolso [app=entregas traza=sin-traza cu= usr=] - CU-28 · Orden de desembolso emitida: orden=0116f7f6-2fb0-4590-8746-58377924d365, entrega=a4b49eee-f4a8-4447-8a7e-b68c656f18fd
+2026-12-10 02:25:05.121 [Test worker] INFO  b.a.e.a.DesembolsoAutomatico [app=entregas traza=sin-traza cu= usr=] - desembolso automatico de la entrega a4b49eee-f4a8-4447-8a7e-b68c656f18fd: orden 0116f7f6-2fb0-4590-8746-58377924d365 ENVIADA_A_PROVEEDOR
+2026-12-10 02:25:05.134 [Test worker] INFO  b.a.e.aplicacion.EntregaAutomatica [app=entregas traza=sin-traza cu= usr=] - entrega automatica del periodo 3be3f131-3ca9-4b81-aa89-b05ce4021194: entrega a4b49eee-f4a8-4447-8a7e-b68c656f18fd FONDEADO
+2026-12-10 02:25:05.342 [lector-de-revocaciones] WARN  o.apache.kafka.clients.NetworkClient [app=entregas traza=sin-traza cu= usr=] - [Consumer clientId=entregas-revocaciones-0bf79d6c-83bc-4027-89dd-bed2074e8e84, groupId=null] Connection to node -1 (localhost/127.0.0.1:9092) could not be established. Node may not be available.
+2026-12-10 02:25:05.343 [lector-de-revocaciones] WARN  o.apache.kafka.clients.NetworkClient [app=entregas traza=sin-traza cu= usr=] - [Consumer clientId=entregas-revocaciones-0bf79d6c-83bc-4027-89dd-bed2074e8e84, groupId=null] Bootstrap broker localhost:9092 (id: -1 rack: null) disconnected
+2026-12-10 02:25:05.432 [Test worker] INFO  b.a.e.a.DesembolsoAutomatico [app=entregas traza=sin-traza cu= usr=] - desembolso automatico de la entrega 53a008af-9ff8-45fa-8883-37440e2745a7: el beneficiario no tiene cuenta verificada
+2026-12-10 02:25:05.561 [Test worker] INFO  b.a.e.aplicacion.CU22LiquidarEntrega [app=entregas traza=sin-traza cu= usr=] - CU-22 · Entrega autorizada por el proceso automatico: entrega=53a008af-9ff8-45fa-8883-37440e2745a7
+2026-12-10 02:25:05.598 [Test worker] INFO  b.a.e.a.CU28EmitirDesembolso [app=entregas traza=sin-traza cu= usr=] - CU-28 · Orden de desembolso emitida: orden=e9a8a38c-f5f4-4cc9-a0e2-a071d1933389, entrega=53a008af-9ff8-45fa-8883-37440e2745a7
+2026-12-10 02:25:05.599 [Test worker] INFO  b.a.e.a.DesembolsoAutomatico [app=entregas traza=sin-traza cu= usr=] - desembolso automatico de la entrega 53a008af-9ff8-45fa-8883-37440e2745a7: orden e9a8a38c-f5f4-4cc9-a0e2-a071d1933389 ENVIADA_A_PROVEEDOR
+2026-12-10 02:25:05.610 [Test worker] INFO  b.a.e.aplicacion.EntregaAutomatica [app=entregas traza=sin-traza cu= usr=] - entrega automatica del periodo efa65c82-819c-4590-b247-72c998aa36ec: entrega 53a008af-9ff8-45fa-8883-37440e2745a7 FONDEADO
+]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

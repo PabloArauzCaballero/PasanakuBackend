@@ -1,0 +1,12 @@
+BACKEND SIMULADO (declarado): apps/backoffice/e2e/socios/doble-del-alta.ts con la forma de publicidad.yaml 1.4.0 y nucleo-financiero.yaml 1.10.0; la sesion y /sesiones contra Prism (@aportaya/simulado) como el resto de la suite.
+
+$ cd apps/backoffice && yarn playwright test e2e/socios/alta-de-socio.e2e.ts --workers=1 --retries=0 --trace off
+## corrida 1: EXIT=1 — 1 rojo: getByText('****4321') no encontrado. Clase TEST_BUG: ap-cuenta-enmascarada vuelve a enmascarar («•••• 4321», aria-hidden) y expone el nombre accesible «<banco> terminada en 4321». Se cambio la asercion al nombre accesible (locator orientado al usuario); el producto no cambio.
+
+## corrida 2: EXIT=0
+  ✓  1 [chromium] › e2e/socios/alta-de-socio.e2e.ts:31:7 › socios — alta completa (backend simulado) › bandeja → ficha → documentos → cribado → cuenta → aprobar → credenciales → importar catálogo (3.3s)
+  ✓  2 [chromium] › e2e/socios/alta-de-socio.e2e.ts:109:7 › socios — alta completa (backend simulado) › inválido: la bandeja con el servidor caído muestra un error accionable, sin el cuerpo crudo (1.7s)
+  ✓  3 [chromium] › e2e/socios/alta-de-socio.e2e.ts:119:7 › socios — alta completa (backend simulado) › sin PUBLICIDAD_ANUNCIANTES el menú no ofrece «Socios» (y el servidor igual lo rechaza) (1.5s)
+  3 passed (1.0m)
+
+Consola: cada prueba falla si hay console.error o pageerror (salvo «Failed to load resource» de los 4xx/5xx que el doble responde a proposito) → arreglo vacio en las 2 que lo vigilan.

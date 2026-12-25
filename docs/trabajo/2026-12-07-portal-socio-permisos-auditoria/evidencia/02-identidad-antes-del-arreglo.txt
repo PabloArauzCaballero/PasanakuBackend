@@ -1,0 +1,9 @@
+PortalSocioPermisoWebTest > Dado ANUNCIANTE con PORTAL_SOCIO · Cuando abre el desafio del retiro · Entonces 201, no 403 FAILED
+        at bo.aportaya.identidad.web.PortalSocioPermisoWebTest.abreElDesafioDelRetiro(PortalSocioPermisoWebTest.java:102)
+PortalSocioPermisoWebTest > Dado ANUNCIANTE con PORTAL_SOCIO · Cuando verifica con su TOTP · Entonces 200 con la evidencia FAILED
+        at bo.aportaya.identidad.web.PortalSocioPermisoWebTest.verificaElDesafio(PortalSocioPermisoWebTest.java:112)
+PortalSocioPermisoWebTest > Dado ANUNCIANTE con PORTAL_SOCIO (sin PARTICIPANTE) · Cuando sale · Entonces 204 y cierra SU sesion FAILED
+        at bo.aportaya.identidad.web.PortalSocioPermisoWebTest.cierraSuSesion(PortalSocioPermisoWebTest.java:92)
+7 tests completed, 3 failed
+> Task :servicios:identidad:webTest FAILED
+BUILD FAILED in 38s

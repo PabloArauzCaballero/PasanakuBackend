@@ -1,0 +1,24 @@
+$ ./gradlew :servicios:nucleo-financiero:integrationTest --tests '*CU14ContraAsientoTest' --tests '*CUPactosDelRecargoTest'   (rol svc_nucleo_financiero, app.rol BACKOFFICE)
+BUILD SUCCESSFUL in 35s
+CU14ContraAsientoTest: tests=6 failures=0 errors=0 skipped=0
+   PASS · Dado un aporte reversado · Cuando se publica el reverso · Entonces billetera y mayor cuadran y el evento lleva a aportes la obligación, el importe y el contra-asiento
+   PASS · Dadas dos personas que autorizan el mismo reverso a la vez · Cuando las dos autorizaciones llegan juntas · Entonces una lo ejecuta, la otra se rechaza y queda un solo contra-asiento
+   PASS · Dada una transferencia entre billeteras sin asiento en el mayor · Cuando se reversa · Entonces el espejo se escribe y no se inventa ningún asiento
+   PASS · rechaza por R-AUD-15: un segundo contra-asiento del mismo asiento lo rechaza la base, aunque no pase por CU-14
+   PASS · Dado un aporte con su asiento en el mayor · Cuando otra persona autoriza su reverso · Entonces el espejo en billetera y el contra-asiento en el mayor se escriben juntos y los dos libros cuadran
+   PASS · Dado un reverso ya ejecutado · Cuando se autoriza otra vez o se pide de nuevo · Entonces se rechaza y el mayor sigue con un solo contra-asiento
+CUPactosDelRecargoTest: tests=2 failures=0 errors=0 skipped=0
+   PASS · pacto con garantia · productor: aplicar un recargo publica aporte_aplicado con TODOS los campos del pacto y destino FONDO_GARANTIA
+   PASS · pacto con garantia · productor: reversar un recargo publica transaccion_reversada con TODOS los campos del pacto, la original y el reverso
+TOTAL tests=8 fallidos=0
+
+$ ./gradlew :servicios:garantia:test --tests '*ConsumidorDeReversosKafkaTest'   (consumidor del pacto)
+BUILD SUCCESSFUL in 20s
+ConsumidorDeReversosKafkaTest: tests=4 failures=0 errors=0 skipped=0
+   PASS · pacto con nucleo-financiero · consumidor: lee el ejemplo de transaccion_reversada con la original y el reverso
+   PASS · inválido: sin la transaccion de reverso no se lee
+   PASS · correcto: lee la transaccion original y la de reverso
+   PASS · límite: campos de más (tipo, motivo) no molestan
+
+--- system-out de tresFuentes (ids sinteticos)
+TRES_FUENTES billetera_movida=800.00 mayor_debe=800.00 mayor_haber=800.00 billeteras_sin_cero=0 mayor_sin_cero=0 | evento={"tipo":"ANULACION","monto":"400.00","moneda":"BOB","origenId":"72ebfafb-9aa3-4e5d-a189-719931870d78","origenTipo":"OBLIGACION_APORTE","asientoContraId":"22b7e380-dcbc-4f10-b530-f1e61f2c7895","transaccionReversoId":"6769d598-c6c7-4b16-a56f-11920cca72fc","transaccionOriginalId":"7367f801-3b98-42a4-92f3-00993e7ff699"} | obligacion(aportes, sin tocar)=PENDIENTE

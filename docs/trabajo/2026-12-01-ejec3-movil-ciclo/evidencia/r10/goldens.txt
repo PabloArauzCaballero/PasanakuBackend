@@ -1,0 +1,5 @@
+$ yarn turbo run test:goldens --concurrency=1 --continue   (Linux, Flutter 3.44.8)
+@aportaya/diseno-flutter:test:goldens: 00:04 +20: All tests passed!
+@aportaya/movil:test:goldens: 00:51 +274: All tests passed!
+ Tasks:    6 successful, 6 total
+rc=0

@@ -3,6 +3,7 @@ package bo.aportaya.erp.infraestructura;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
@@ -146,33 +147,6 @@ public class PeriodoRepositorio {
                         f.get("fecha_fin", LocalDate.class)));
     }
 
-    /** Los totales del periodo, desde los movimientos. No se guarda un total aparte. */
-    public Totales totalesDe(DSLContext dsl, UUID periodoId) {
-        // INVARIANTE-11 DECLARADO · el libro contable vive en `nucleo_financiero`.
-        //
-        // `erp` arma los estados financieros sumando el libro entero de un periodo. Traer
-        // esos movimientos por HTTP serian decenas de miles de filas por la red para
-        // sumarlas del otro lado, y dentro de la transaccion del cierre: invariante 6.
-        //
-        // La lectura es SOLO lectura. El invariante 12 —el libro no se parte, solo
-        // `nucleo-financiero` lo escribe— se mantiene entero: aca no hay ni un INSERT.
-        // Cerrarlo bien pide una vista materializada del lado de erp alimentada por
-        // eventos, y eso es un cambio de modelo.
-        var a = DSL.table(DSL.name("nucleo_financiero", "asiento_contable")).as("a");
-        var m = DSL.table(DSL.name("nucleo_financiero", "movimiento_contable")).as("m");
-        var fila = dsl.select(
-                        DSL.coalesce(DSL.sum(DSL.field("m.debe", BigDecimal.class)), BigDecimal.ZERO)
-                                .as("debe"),
-                        DSL.coalesce(DSL.sum(DSL.field("m.haber", BigDecimal.class)), BigDecimal.ZERO)
-                                .as("haber"))
-                .from(m)
-                .join(a)
-                .on(DSL.field("a.id", UUID.class).eq(DSL.field("m.asiento_id", UUID.class)))
-                .where(DSL.field("a.periodo_contable_id", UUID.class).eq(periodoId))
-                .fetchOne();
-        return new Totales(fila.get("debe", BigDecimal.class), fila.get("haber", BigDecimal.class));
-    }
-
     /**
      * Cierra el periodo y deja constancia del cuadre.
      *
@@ -212,9 +186,71 @@ public class PeriodoRepositorio {
         return id;
     }
 
+    /**
+     * Ejercicios del mas reciente al mas antiguo (backoffice carril A · H4). El anio es unico por
+     * ejercicio, asi que alcanza como cursor: no hay dos ejercicios que empaten.
+     */
+    public List<EjercicioConFechas> ejercicios(DSLContext dsl, Optional<Integer> antesDeAnio, int limite) {
+        var anio = DSL.field("anio", Short.class);
+        var condicion = antesDeAnio.map(a -> anio.lt(a.shortValue())).orElse(DSL.noCondition());
+        return dsl.select(
+                        anio,
+                        DSL.field("id", UUID.class),
+                        DSL.field("estado", String.class),
+                        DSL.field("fecha_inicio", LocalDate.class),
+                        DSL.field("fecha_fin", LocalDate.class))
+                .from(DSL.table(DSL.name("erp", "ejercicio_fiscal")))
+                .where(condicion)
+                .orderBy(anio.desc())
+                .limit(limite)
+                .fetch(f -> new EjercicioConFechas(
+                        f.get("id", UUID.class),
+                        f.get(anio).intValue(),
+                        f.get("estado", String.class),
+                        f.get("fecha_inicio", LocalDate.class),
+                        f.get("fecha_fin", LocalDate.class)));
+    }
+
+    /** Los periodos de varios ejercicios en UNA consulta (sin N+1), por ejercicio y mes. */
+    public List<Periodo> periodosDe(DSLContext dsl, List<UUID> ejercicioIds) {
+        if (ejercicioIds.isEmpty()) {
+            return List.of();
+        }
+        return dsl.select(
+                        DSL.field("id", UUID.class),
+                        DSL.field("ejercicio_fiscal_id", UUID.class),
+                        DSL.field("mes", Short.class),
+                        DSL.field("estado", String.class),
+                        DSL.field("fecha_inicio", LocalDate.class),
+                        DSL.field("fecha_fin", LocalDate.class))
+                .from(DSL.table(DSL.name("erp", "periodo_contable")))
+                .where(DSL.field("ejercicio_fiscal_id", UUID.class).in(ejercicioIds))
+                .orderBy(DSL.field("ejercicio_fiscal_id"), DSL.field("mes"))
+                .fetch(f -> new Periodo(
+                        f.get("id", UUID.class),
+                        f.get("ejercicio_fiscal_id", UUID.class),
+                        f.get("mes", Short.class).intValue(),
+                        f.get("estado", String.class),
+                        f.get("fecha_inicio", LocalDate.class),
+                        f.get("fecha_fin", LocalDate.class)));
+    }
+
+    public Optional<Integer> anioDelEjercicio(DSLContext dsl, UUID ejercicioId) {
+        return dsl.select(DSL.field("anio", Short.class))
+                .from(DSL.table(DSL.name("erp", "ejercicio_fiscal")))
+                .where(DSL.field("id", UUID.class).eq(ejercicioId))
+                .fetchOptional(f -> f.value1().intValue());
+    }
+
+    public record EjercicioConFechas(UUID id, int anio, String estado, LocalDate desde, LocalDate hasta) {}
+
     public record Ejercicio(UUID id, int anio, String estado) {}
 
     public record Periodo(UUID id, UUID ejercicioId, int mes, String estado, LocalDate desde, LocalDate hasta) {}
 
+    /**
+     * Debe y haber del periodo. Salen del libro de {@code nucleo-financiero}, que los entrega por contrato
+     * ({@code LibroContable}, H4.S5.M1): este servicio no suma la base ajena (regla 98.1.1).
+     */
     public record Totales(BigDecimal debe, BigDecimal haber) {}
 }

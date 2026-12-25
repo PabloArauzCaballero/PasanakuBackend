@@ -45,6 +45,15 @@ public final class Sesiones {
         return de(USUARIO, rol, permisos);
     }
 
+    /**
+     * Una identidad de SERVICIO como la emite {@code identidad} de verdad: piso {@code BACKOFFICE} en {@code rol} y el rol
+     * de servicio en {@code permisos}. {@code como("SERVICIO_X")} NO es ese token, y probar solo con el dejo pasar rutas
+     * que en produccion respondian 403 a su unico consumidor (2026-12-10, AP-CU67-21).
+     */
+    public static RequestPostProcessor comoServicio(String servicio) {
+        return de(USUARIO, "BACKOFFICE", servicio);
+    }
+
     /** Sesion de otro usuario: para probar que el dueño del recurso importa (IDOR). */
     public static RequestPostProcessor comoOtro(String rol, String... permisos) {
         return de(OTRO_USUARIO, rol, permisos);
@@ -60,6 +69,18 @@ public final class Sesiones {
     }
 
     /**
+     * Sesion de {@code usuario} con su {@code sesion_id}, como la emite identidad al abrir
+     * una sesion. La necesita quien prueba los cuatro ojos: la segunda firma es otra
+     * persona en otra sesion, y sin el reclamo el actor no puede firmar.
+     */
+    public static RequestPostProcessor enSesion(UUID usuario, UUID sesion, String rol, String... permisos) {
+        return jwt().jwt(token -> {
+            reclamos(token, usuario.toString(), rol, List.of(permisos));
+            token.claim("sesion_id", sesion.toString());
+        });
+    }
+
+    /**
      * Un token verificado al que le falta un reclamo obligatorio.
      *
      * <p>Existe porque la firma valida y el contenido util son dos cosas distintas:
@@ -71,6 +92,14 @@ public final class Sesiones {
     }
 
     /** Un sujeto que no es un identificador de usuario. */
+    /** Sesion de una cuenta bajo medida (CU-134, D-6): el token lleva {@code alcance=RESTRINGIDO}. */
+    public static RequestPostProcessor restringida(String rol, String... permisos) {
+        return jwt().jwt(token -> {
+            reclamos(token, USUARIO.toString(), rol, List.of(permisos));
+            token.claim("alcance", "RESTRINGIDO");
+        });
+    }
+
     public static RequestPostProcessor conSujetoInvalido() {
         return jwt().jwt(token -> reclamos(token, "no-soy-un-uuid", "PARTICIPANTE", List.of()));
     }

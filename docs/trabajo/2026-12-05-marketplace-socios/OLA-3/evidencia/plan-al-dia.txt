@@ -1,0 +1,22 @@
+== ANTES (origin/dev) ==
+
+PLAN.md
+  Avance: 27/55 microtareas HECHO  (49.1%)
+  Estados: TODO=27  HECHO=27  BLOQUEADO=1
+  Sin cerrar:
+    - H3.S5.M1: BLOQUEADO
+  REPORTE.md: completo
+
+TOTAL: 27/55 microtareas HECHO (49.1%)
+
+== DESPUES ==
+
+PLAN.md
+  Avance: 44/55 microtareas HECHO  (80.0%)
+  Estados: TODO=9  HECHO=44  A MEDIAS=1  BLOQUEADO=1
+  Sin cerrar:
+    - H3.S1.M3: A MEDIAS
+    - H3.S5.M1: BLOQUEADO
+  REPORTE.md: completo
+
+TOTAL: 44/55 microtareas HECHO (80.0%)

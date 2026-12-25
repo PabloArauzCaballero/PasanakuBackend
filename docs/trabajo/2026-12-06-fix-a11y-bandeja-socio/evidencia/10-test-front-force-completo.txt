@@ -1,0 +1,29 @@
+# recortado: resumen de turbo por tarea + cola (log crudo ~900k lineas de Flutter omitido)
+@aportaya/dominio-cliente:test:front: [2m Test Files [22m [1m[32m4 passed[39m[22m[90m (4)[39m
+@aportaya/dominio-cliente:test:front: [2m      Tests [22m [1m[32m44 passed[39m[22m[90m (44)[39m
+@aportaya/tokens:test:front: [2m Test Files [22m [1m[32m4 passed[39m[22m[90m (4)[39m
+@aportaya/tokens:test:front: [2m      Tests [22m [1m[32m52 passed[39m[22m[90m (52)[39m
+@aportaya/tutoriales:test:front: [2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+@aportaya/tutoriales:test:front: [2m      Tests [22m [1m[32m9 passed[39m[22m[90m (9)[39m
+@aportaya/simulado:test:front: [2m Test Files [22m [1m[32m6 passed[39m[22m[90m (6)[39m
+@aportaya/simulado:test:front: [2m      Tests [22m [1m[32m554 passed[39m[22m[90m (554)[39m
+@aportaya/chat-socios:test:front: [2m Test Files [22m [1m[32m9 passed[39m[22m[90m (9)[39m
+@aportaya/chat-socios:test:front: [2m      Tests [22m [1m[32m80 passed[39m[22m[90m (80)[39m
+@aportaya/web:test:front: [2m Test Files [22m [1m[32m16 passed[39m[22m[90m (16)[39m
+@aportaya/web:test:front: [2m      Tests [22m [1m[32m74 passed[39m[22m[90m (74)[39m
+@aportaya/ui:test:front: [2m Test Files [22m [1m[32m40 passed[39m[22m[90m (40)[39m
+@aportaya/ui:test:front: [2m      Tests [22m [1m[32m233 passed[39m[22m[90m (233)[39m
+@aportaya/portal-socios:test:front: [2m Test Files [22m [1m[32m16 passed[39m[22m[90m (16)[39m
+@aportaya/portal-socios:test:front: [2m      Tests [22m [1m[32m125 passed[39m[22m[90m (125)[39m
+@aportaya/diseno-flutter:test:front: 01:00 +246: All tests passed!
+@aportaya/backoffice:test:front: [2m Test Files [22m [1m[32m225 passed[39m[22m[90m (225)[39m
+@aportaya/backoffice:test:front: [2m      Tests [22m [1m[32m1642 passed[39m[22m[90m (1642)[39m
+@aportaya/movil:test:front: 03:49 +1422: All tests passed!
+@aportaya/movil:test:front: 03:49 +1422: All tests passed!
+
+ Tasks:    16 successful, 16 total
+Cached:    0 cached, 16 total
+  Time:    4m5.691s 
+
+ WARNING  no output files found for task @aportaya/ui#build. Please check your `outputs` key in `turbo.json`
+exit=0

@@ -1,0 +1,7 @@
+# R10-17 · entregas no lee ni ejecuta nada del esquema de otro servicio (regla 98.1)
+$ grep -rnE "\b(aportes|grupos|identidad|nucleo_financiero|garantia|tarifas|cumplimiento|transparencia|notificaciones|organizador|auditoria|catalogo)\.[a-z_]+\s*\(|FROM\s+(aportes|grupos|identidad|nucleo_financiero|garantia|tarifas)\." servicios/entregas/src/main/java
+servicios/entregas/src/main/java/bo/aportaya/entregas/infraestructura/TitularPorHttp.java:67:            var respuesta = identidad.ejecutar(rest -> rest.post()
+servicios/entregas/src/main/java/bo/aportaya/entregas/infraestructura/MedidaDeCuentaPorHttp.java:53:            var respuesta = identidad.ejecutar(rest -> rest.get()
+coincidencias: 2 — las dos son `identidad.ejecutar(...)`: el CLIENTE HTTP (ClienteConCircuito) que llama a la API de identidad, no una lectura de su base. 0 lecturas o ejecuciones SQL sobre esquemas de otro servicio.
+Lo que entregas ejecuta en la base: entregas.fn_ent_usuario_beneficiario (su esquema) y escribe comun.registro_acceso_datos (el registro COMPARTIDO de accesos, mismo uso que nucleo-financiero e identidad).
+La version en aportes se retira en restricciones.sql (DROP FUNCTION IF EXISTS aportes.fn_ent_usuario_beneficiario) y no queda en la base migrada (h8-r1014-base-con-historia.txt).

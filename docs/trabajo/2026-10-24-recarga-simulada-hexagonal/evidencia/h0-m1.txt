@@ -1,0 +1,15 @@
+$ ls "docs/Arquitectura/ADR-033 Puertos y adaptadores.md"
+docs/Arquitectura/ADR-033 Puertos y adaptadores.md
+$ git diff --stat
+ docs/Arquitectura/ADR-033 Puertos y adaptadores.md | 27 ++++++++++++++++++++++
+ 1 file changed, 27 insertions(+)
+$ grep -n "^## Enmienda" ...
+183:## Enmienda 2026-12-08 — puertos de persistencia en la recarga (CU-10)
+$ python3 scripts/generar_boveda.py
+  "entidades": 365,
+  "relaciones_fk": 744,
+  "sin_resolver": [],
+  "cross_modulo": 371
+}
+exit=0
+(nota: generar_boveda.py regenera archivos ajenos a este cambio; se revirtieron, solo queda la enmienda al ADR)

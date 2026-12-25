@@ -22,8 +22,42 @@ spring:
         prepareThreshold: 0         # PgBouncer en modo transaccion
   kafka:
     bootstrap-servers: ${KAFKA_URL}
+    consumer:
+      # H4.S3.M4: primer consumidor de identidad (kyc.verificacion_resuelta). Un grupo nuevo lee desde el principio:
+      # perderse una aprobacion es dejar a una persona aprobada con la cuenta sin activar (igual que nucleo-financiero).
+      auto-offset-reset: earliest
 
 aportaya:
+  piloto:
+    # D31 (Pablo, 2026-12-09, DECISIONES.md D31): tamaño del piloto. PROVISIONAL del piloto hasta confirmacion de
+    # Cumplimiento. Se controla en el servidor (AP-CU01-14); 0 = pausa de altas sin tocar cuentas existentes.
+    max-personas: ${PILOTO_MAX_PERSONAS:100}
+  identidad:
+    # F1.L4.M13: el alta y el codigo de correo tardan lo mismo exista o no la cuenta (el piso de la respuesta), y quien
+    # ya tiene una cuenta recibe como mucho este numero de avisos por dia («alguien intento abrir una cuenta con tus datos»).
+    sin-enumeracion:
+      piso-ms: ${IDENTIDAD_PISO_RESPUESTA_MS:800}
+    aviso-alta-ajena:
+      tope-por-dia: ${IDENTIDAD_TOPE_AVISOS_ALTA_AJENA:3}
+    operador:
+      # D39 (supuesto a confirmar con Pablo): codigo por correo para operadores, SOLO en TEST (no hay SMS). Apagado
+      # por omision; con perfil productivo se ignora aunque este en true. Produccion sigue con TOTP (R-SEG-10).
+      factor-por-correo: ${IDENTIDAD_FACTOR_CORREO_OPERADOR:false}
+  # H4.S3.M4: el expediente es de kyc. El alta le pregunta y le reenvia el documento (AMB-F11) y la confirmacion de
+  # correo le pide el borrador (AMB-F5), siempre fuera de una transaccion, con tiempo maximo y circuit breaker.
+  servicios:
+    kyc: ${URL_KYC:http://kyc:8080}
+  resiliencia:
+    circuito:                       # SINTETICOS, los mismos de entregas: los fija el dueno con trafico real
+      ventana: 10
+      umbral-de-fallos: 50
+      espera-abierto: PT30S
+      llamadas-de-prueba: 3
+  # Tableros (CU-98): relleno de indicadores al arrancar. 0 = no rellena (produccion); dev y TEST lo piden en el compose.
+  indicadores:
+    relleno:
+      meses: ${INDICADORES_RELLENO_MESES:0}
+      dias: ${INDICADORES_RELLENO_DIAS:0}
   esquema: identidad
   outbox:
     intervalo: PT1S                 # relevo: lee el outbox y publica DESPUES del commit
@@ -34,11 +68,47 @@ aportaya:
     # vale con una sola replica: con dos, cada una firma distinto y los tokens de una
     # los rechaza la otra (ADR-037). El arranque avisa cuando pasa.
     clave-firma: ${JWT_CLAVE_FIRMA:}           # ADR-024: cada servicio valida la firma el mismo
+    # Ventana de rotacion: la clave que firmaba ANTES. Solo se publica en el JWKS (no firma),
+    # para que las sesiones vivas sigan validando hasta que venzan (15 min). Vacia fuera de
+    # una rotacion. Ver docs/operacion/rotacion-de-secretos-ensayada.md.
+    clave-firma-anterior: ${JWT_CLAVE_FIRMA_ANTERIOR:}
+  # F1.L4.M03: `aportaya.entorno.descartable` NO se declara aca y vale false. Solo una
+  # maquina de desarrollo o de pruebas la pone en true (APORTAYA_ENTORNO_DESCARTABLE=true),
+  # y es lo unico que permite arrancar sin JWT_CLAVE_FIRMA (clave en memoria).
   zona-horaria: America/La_Paz      # plazos habiles
+  sesion:
+    # ADR-038 §1 y P-8 (GU-15): la sesion del backoffice se cierra tras este tiempo sin actividad. El cliente refresca
+    # como latido mientras la persona trabaja; un refresco de operador mas viejo que esto se niega y revoca la sesion.
+    inactividad-operador: PT15M
+  revocacion:
+    publicacion:
+      # ADR-030 §1: cada cuanto mira identidad las sesiones recien cerradas para publicarlas directo a Kafka, y cuanto
+      # repasa hacia atras (transacciones que se hacen visibles con una marca ya pasada).
+      intervalo: PT0.25S
+      margen: PT2M
+  invitaciones:
+    clave: ${INVITACIONES_CLAVE:}
   seguridad:
     # Fuera de la base a proposito: filtrar la tabla de credenciales no alcanza si
     # la pimienta no esta ahi. Si falta la variable, el proceso NO levanta.
     pimienta: ${SEGURIDAD_PIMIENTA}
+  mfa:
+    # F1.S3.M2: llaves con que se cifra el secreto TOTP (factor_mfa.secreto_cifrado), por
+    # version ("1:<llave>,2:<llave>"). OBLIGATORIAS y sin valor por omision: si faltan, el
+    # proceso NO levanta (regla 90.3.4). Del almacen de secretos, nunca del repositorio.
+    llaves: ${MFA_LLAVES}
+    version-vigente: ${MFA_LLAVE_VIGENTE}
+  # R10-15 (EJEC-13): los actos de gobierno exigen la evidencia step-up v2 atada a su acto (aud aportaya-identidad).
+  # CONVIVENCIA: hasta esta fecha tambien se acepta la v1 (el portal todavia la manda). La fecha la decide Pablo (P-18):
+  # se mueve con la VARIABLE, no con el codigo (runbook docs/operacion/step-up-gobierno-identidad.md). OBLIGATORIA y
+  # sin valor por omision (REV-13 B7): ausente, vacia o sin zona, el servicio no arranca (regla 90.3.4).
+  step-up:
+    gobierno:
+      v1-hasta: ${IDENTIDAD_STEP_UP_V1_HASTA}
+  titularidad:
+    # CU-18: tope de verificaciones de titularidad (si/no) por actor y por minuto. SINTETICO: lo fija Seguridad con el
+    # trafico real de entregas; con N replicas el tope efectivo es N veces este.
+    consultas-por-minuto: 120
   # El servidor de archivos. En la columna va la clave del objeto, nunca una URL
   # publica: el binario lo entrega este servicio, con sesion y permisos (ADR-034).
   archivos:
@@ -47,14 +117,47 @@ aportaya:
     clave: ${ARCHIVOS_CLAVE}
     bucket: ${ARCHIVOS_BUCKET:aportaya-archivos}
   acceso:
+    # MKT Ola 2 (CU-145): a donde apunta el enlace de la invitacion del socio (proposito INVITACION_SOCIO). No es un
+    # secreto; en TEST lo pone el compose. Lo lee el lote L3 (EmisorDeInvitaciones / InvitacionesDeSocio).
+    # R0-H10: SIN valor por defecto. Vacia fuera del perfil local, identidad no arranca (fail closed); localhost
+    # fuera de local, tampoco. El valor de desarrollo vive en la seccion `local` al final de este archivo.
+    url-portal-socios: ${PORTAL_SOCIOS_URL:}
+    # L4 (2026-12-12): a donde apunta el enlace de la invitacion del OPERADOR (EmisorDeInvitaciones). Igual que el
+    # portal de socios: SIN valor por defecto; vacia, no http(s) o en localhost fuera del perfil local, identidad no
+    # arranca (fail closed, regla 90.3.4). En Coolify la pone el compose desde URL_BACKOFFICE.
+    url-backoffice: ${URL_BACKOFFICE:}
     # Del catalogo cuando exista umbral_operativo; por ahora, configuracion — nunca
     # una constante dentro del codigo (invariante 10).
     intentos-maximos: 5
     duracion-bloqueo: PT30M
-    vigencia-sesion: PT12H
+    vigencia-sesion: PT8H
+  correo:
+    proveedor: ${NOTIFICATION_EMAIL_PROVIDER:local}
+    gmail:
+      client-id: ${GMAIL_CLIENT_ID:}
+      client-secret: ${GMAIL_CLIENT_SECRET:}
+      refresh-token: ${GMAIL_REFRESH_TOKEN:}
+      from-email: ${GMAIL_FROM_EMAIL:}
+  verificacion-correo:
+    # Decision P2 (2026-12-04): codigo de correo FIJO solo en TEST, para probar el alta con cualquier correo.
+    # Solo lo leen los perfiles local/test (ConfiguracionDeCodigoDeCorreo); con production no tiene efecto.
+    # Vacio = codigo aleatorio, como siempre. Uso: despliegue/TEST.md, «Codigo de correo fijo en TEST».
+    codigo-fijo: ${CODIGO_CORREO_FIJO:}
 
 management:
   endpoint:
     health:
       probes:
         enabled: true               # readiness mira base y Kafka; liveness solo el proceso
+
+---
+# R0-H10 · perfil local: el portal de socios y el backoffice de desarrollo (puertos 4300 y 4200).
+spring:
+  config:
+    activate:
+      on-profile: local
+aportaya:
+  acceso:
+    url-portal-socios: ${PORTAL_SOCIOS_URL:http://localhost:4300}
+    # L4: el backoffice de desarrollo (apps/backoffice en el puerto 4200).
+    url-backoffice: ${URL_BACKOFFICE:http://localhost:4200}

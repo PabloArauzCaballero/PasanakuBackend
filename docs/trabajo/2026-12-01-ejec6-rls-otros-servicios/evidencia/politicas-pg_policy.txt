@@ -1,0 +1,31 @@
+cumplimiento | aceptacion_contrato | t | pol_aceptacion_contrato_titular | ((usuario_id = fn_seg_usuario_actual()) OR fn_seg_rol_privilegiado() O | =USING
+cumplimiento | alerta_monitoreo_lft | t | pol_alerta_monitoreo_lft_titular | (fn_seg_rol_privilegiado() OR fn_seg_es_sistema()) | =USING
+cumplimiento | beneficiario_final | t | pol_beneficiario_final_titular | (fn_seg_rol_privilegiado() OR fn_seg_es_sistema()) | =USING
+cumplimiento | calificacion_riesgo_cliente | t | pol_calificacion_riesgo_cliente_titular | (fn_seg_rol_privilegiado() OR fn_seg_es_sistema()) | =USING
+cumplimiento | capacitacion_cumplimiento | t | pol_capacitacion_cumplimiento_titular | (fn_seg_rol_privilegiado() OR fn_seg_es_sistema()) | =USING
+cumplimiento | caso_investigacion_lft | t | pol_caso_investigacion_lft_titular | (fn_seg_rol_privilegiado() OR fn_seg_es_sistema()) | =USING
+cumplimiento | debida_diligencia | t | pol_debida_diligencia_titular | (fn_seg_rol_privilegiado() OR fn_seg_es_sistema()) | =USING
+cumplimiento | declaracion_origen_fondos | t | pol_declaracion_origen_fondos_titular | ((usuario_id = fn_seg_usuario_actual()) OR fn_seg_rol_privilegiado() O | =USING
+cumplimiento | declaracion_pep | t | pol_declaracion_pep_titular | (fn_seg_rol_privilegiado() OR fn_seg_es_sistema()) | =USING
+cumplimiento | designacion_regulatoria | t | pol_designacion_regulatoria_titular | (fn_seg_rol_privilegiado() OR fn_seg_es_sistema()) | =USING
+cumplimiento | desvio_perfil | t | pol_desvio_perfil_titular | (fn_seg_rol_privilegiado() OR fn_seg_es_sistema()) | =USING
+cumplimiento | expediente_cliente | t | pol_expediente_cliente_titular | (fn_seg_rol_privilegiado() OR fn_seg_es_sistema()) | =USING
+cumplimiento | factor_riesgo_evaluado | t | pol_factor_riesgo_evaluado_titular | (fn_seg_rol_privilegiado() OR fn_seg_es_sistema()) | =USING
+cumplimiento | matriz_riesgo_lft | t | pol_matriz_riesgo_lft_reservado | fn_seg_rol_privilegiado() | =USING
+cumplimiento | oficial_cumplimiento | t | pol_oficial_cumplimiento_titular | (fn_seg_rol_privilegiado() OR fn_seg_es_sistema()) | =USING
+cumplimiento | perfil_transaccional | t | pol_perfil_transaccional_titular | (fn_seg_rol_privilegiado() OR fn_seg_es_sistema()) | =USING
+cumplimiento | reclamo_cliente | t | pol_reclamo_cliente_titular | ((usuario_id = fn_seg_usuario_actual()) OR fn_seg_rol_privilegiado() O | =USING
+cumplimiento | registro_operacion_relevante | t | pol_registro_operacion_relevante_titular | (fn_seg_rol_privilegiado() OR fn_seg_es_sistema()) | =USING
+cumplimiento | regla_monitoreo_lft | t | pol_regla_monitoreo_lft_reservado | fn_seg_rol_privilegiado() | =USING
+cumplimiento | requerimiento_autoridad | t | pol_requerimiento_autoridad_reservado | fn_seg_rol_privilegiado() | =USING
+cumplimiento | revision_periodica_kyc | t | pol_revision_periodica_kyc_titular | (fn_seg_rol_privilegiado() OR fn_seg_es_sistema()) | =USING
+grupos | participante | t | pol_participante_titular | ((usuario_id = fn_seg_usuario_actual()) OR fn_seg_rol_privilegiado() O | (fn_seg_rol_privilegiado() OR fn_seg_es_sistema())
+grupos | postulacion_emparejamiento | t | pol_postulacion_emparejamiento_titular | (fn_seg_rol_privilegiado() OR fn_seg_es_sistema()) | =USING
+grupos | solicitud_ingreso | t | pol_solicitud_ingreso_titular | ((usuario_id = fn_seg_usuario_actual()) OR fn_seg_rol_privilegiado() O | (fn_seg_rol_privilegiado() OR fn_seg_es_sistema())
+organizador | organizador | t | pol_organizador_titular | ((usuario_id = fn_seg_usuario_actual()) OR fn_seg_rol_privilegiado() O | (fn_seg_rol_privilegiado() OR fn_seg_es_sistema())
+organizador | solicitud_organizador | t | pol_solicitud_organizador_titular | ((usuario_id = fn_seg_usuario_actual()) OR fn_seg_rol_privilegiado() O | =USING
+transparencia | certificado_reputacion | t | pol_certificado_reputacion_titular | ((usuario_id = fn_seg_usuario_actual()) OR fn_seg_rol_privilegiado() O | =USING
+transparencia | evento_reputacion | t | pol_evento_reputacion_titular | (fn_seg_rol_privilegiado() OR fn_seg_es_sistema()) | =USING
+transparencia | insignia_otorgada | t | pol_insignia_otorgada_titular | ((usuario_id = fn_seg_usuario_actual()) OR fn_seg_rol_privilegiado() O | =USING
+transparencia | puntaje_reputacion | t | pol_puntaje_reputacion_titular | (fn_seg_rol_privilegiado() OR fn_seg_es_sistema()) | =USING
+transparencia | snapshot_reputacion | t | pol_snapshot_reputacion_titular | (fn_seg_rol_privilegiado() OR fn_seg_es_sistema()) | =USING

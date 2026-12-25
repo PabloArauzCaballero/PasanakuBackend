@@ -1,0 +1,75 @@
+# H8.S1.M3 — contrato y docs P-19 (sesion de nube)
+
+$ ./gradlew --no-daemon :servicios:grupos:integrationTest --tests "*CU137Desempate*" --tests "*CU137Asignar*"
+BUILD SUCCESSFUL in 31s
+testsuite name="bo.aportaya.grupos.CU137AsignarOrdenPorCalificacionTest" tests="6" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.grupos.CU137DesempateSorteadoTest" tests="6" skipped="0" failures="0" errors="0"
+
+$ bash ci_pasos.sh (copia de docs/trabajo/2026-12-01-ejec8-apertura-periodo/evidencia/ci_pasos.sh en origin/claude/mvp-ejec8-apertura-periodo), 1.a corrida:
+=== 5 · generar_ddl.py deja diff vacio
+exit=0
+=== 6 · verificar_boveda.py
+exit=0
+=== 6b · verificar_seguridad.py
+exit=0
+=== 6c · verificar_carriles.py
+exit=0
+=== 6g · verificar_maqueta.py
+=== 4 · SIN RESTOS DEL STACK ANTERIOR ===
+exit=0
+=== 6d · verificar_criterios.py
+exit=0
+=== 6i · verificar_narrativas + catalogo de datos al dia
+exit=1
+=== 6f · verificar_pruebas_web.py
+exit=0
+=== 6j · validar_flujos.py
+exit=0
+=== 6e · generar_k8s.py
+exit=0
+=== 6h · limites Compose
+exit=0
+=== contratos · Postman sin divergencia
+exit=0
+=== contratos · Catalogo de operaciones sin divergencia
+exit=0
+=== workflow boveda-y-esquema · inventario_endpoints --check
+exit=0
+=== workflow boveda-y-esquema · verificar_contratos_limites
+exit=0
+FALLOS: [6i · verificar_narrativas + catalogo de datos al dia]
+Causa 6i: catalogo de datos desfasado (CU-137 ahora nombra sorteo_turnos/snapshot_sorteo); regenerado con catalogo_de_datos.py --escribir y commiteado.
+
+$ bash ci_pasos.sh (arbol commiteado 480f45438), 2.a corrida:
+=== 5 · generar_ddl.py deja diff vacio
+exit=0
+=== 6 · verificar_boveda.py
+exit=0
+=== 6b · verificar_seguridad.py
+exit=0
+=== 6c · verificar_carriles.py
+exit=0
+=== 6g · verificar_maqueta.py
+=== 4 · SIN RESTOS DEL STACK ANTERIOR ===
+exit=0
+=== 6d · verificar_criterios.py
+exit=0
+=== 6i · verificar_narrativas + catalogo de datos al dia
+exit=0
+=== 6f · verificar_pruebas_web.py
+exit=0
+=== 6j · validar_flujos.py
+exit=0
+=== 6e · generar_k8s.py
+exit=0
+=== 6h · limites Compose
+exit=0
+=== contratos · Postman sin divergencia
+exit=0
+=== contratos · Catalogo de operaciones sin divergencia
+exit=0
+=== workflow boveda-y-esquema · inventario_endpoints --check
+exit=0
+=== workflow boveda-y-esquema · verificar_contratos_limites
+exit=0
+FALLOS: ninguno

@@ -120,6 +120,14 @@ public class AutomatizacionRepositorio {
         return id;
     }
 
+    /** El grupo de una tarea, sin bloquearla: lo usa el guardia de propiedad (BOLA) antes de escribir. */
+    public java.util.Optional<UUID> grupoDeLaTarea(DSLContext dsl, UUID tareaId) {
+        return dsl.select(DSL.field("grupo_id", UUID.class))
+                .from(DSL.table(DSL.name("organizador", "tarea_automatizada")))
+                .where(DSL.field("id", UUID.class).eq(tareaId))
+                .fetchOptional(DSL.field("grupo_id", UUID.class));
+    }
+
     public boolean cambiarEstadoDeTarea(DSLContext dsl, UUID id, List<String> desde, String hacia, int intentos) {
         return dsl.update(DSL.table(DSL.name("organizador", "tarea_automatizada")))
                         .set(DSL.field("estado", String.class), hacia)

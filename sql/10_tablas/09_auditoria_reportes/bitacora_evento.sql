@@ -41,13 +41,13 @@ BEGIN
     EXECUTE format(
       'CREATE TABLE IF NOT EXISTS comun.bitacora_evento_%s PARTITION OF comun.bitacora_evento FOR VALUES FROM (%L) TO (%L)',
       to_char(d + (i || ' month')::interval, 'YYYYMM'),
-      d + (i || ' month')::interval,
-      d + ((i + 1) || ' month')::interval);
+      (d + (i || ' month')::interval) AT TIME ZONE 'UTC',
+      (d + ((i + 1) || ' month')::interval) AT TIME ZONE 'UTC');
   END LOOP;
 END $$;
 
-COMMENT ON TABLE comun.bitacora_evento IS 'Módulo 09 — Auditoría, Reportes y Cumplimiento. [append-only] Poder demostrar todo lo anterior ante un reclamo o un regulador';
-COMMENT ON COLUMN comun.bitacora_evento.id IS 'PK';
+COMMENT ON TABLE comun.bitacora_evento IS 'Módulo 09 — Auditoría, Reportes y Cumplimiento. [append-only] El registro insert-only de cada cambio sobre cualquier dato del sistema, con valor anterior, valor nuevo y autor.';
+COMMENT ON COLUMN comun.bitacora_evento.id IS 'Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.';
 COMMENT ON COLUMN comun.bitacora_evento.secuencia IS 'UQ';
 COMMENT ON COLUMN comun.bitacora_evento.entidad IS 'IDX';
 COMMENT ON COLUMN comun.bitacora_evento.entidad_id IS 'IDX';

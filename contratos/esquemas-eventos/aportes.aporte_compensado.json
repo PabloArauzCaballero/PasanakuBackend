@@ -1,0 +1,31 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "aportes.aporte_compensado",
+  "description": "Carga de aportaya.aportes.aporte_compensado. Extraido de: servicios/aportes/src/main/java/bo/aportaya/aportes/aplicacion/CU21CompensarAporte.java",
+  "type": "object",
+  "properties": {
+    "estadoDeLaObligacion": {},
+    "moneda": {
+      "type": "string"
+    },
+    "monto": {
+      "type": "string"
+    },
+    "motivo": {},
+    "obligacionId": {
+      "type": "string"
+    },
+    "pagoId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "estadoDeLaObligacion",
+    "moneda",
+    "monto",
+    "motivo",
+    "obligacionId",
+    "pagoId"
+  ],
+  "additionalProperties": false
+}

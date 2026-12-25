@@ -1,0 +1,23 @@
+LOGIN USR90 (+591***90) -> 200 requiereFactor=False token=si
+LOGIN USR2 (+591***02) -> 200 requiereFactor=False token=si
+saldo antes: 0.00
+POST  /billetera/recargas                                                              -> 201
+orden: 1cf21062-af23-4268-826a-8c691ea18988 PENDIENTE {'monto': '200.00', 'moneda': 'BOB'}
+-- negativo: un tercero (USR2) intenta pagar la orden ajena
+POST  /recargas-de-prueba/1cf21062-af23-4268-826a-8c691ea18988/pago                    -> 422 AP-CU10-05
+-- acreditar con la clave K
+POST  /recargas-de-prueba/1cf21062-af23-4268-826a-8c691ea18988/pago                    -> 200
+   respuesta 1: {'ordenRecargaId': '1cf21062-af23-4268-826a-8c691ea18988', 'transaccionId': '8194be28-7fb9-494d-86e3-05035106cc90', 'saldoDespues': {'monto': '200.00', 'moneda': 'BOB'}}
+-- repetir la MISMA clave K
+POST  /recargas-de-prueba/1cf21062-af23-4268-826a-8c691ea18988/pago                    -> 200
+   respuesta 2: {'ordenRecargaId': '1cf21062-af23-4268-826a-8c691ea18988', 'transaccionId': '8194be28-7fb9-494d-86e3-05035106cc90', 'saldoDespues': {'monto': '200.00', 'moneda': 'BOB'}}
+-- repetir con clave NUEVA
+POST  /recargas-de-prueba/1cf21062-af23-4268-826a-8c691ea18988/pago                    -> 200
+   respuesta 3: {'ordenRecargaId': '1cf21062-af23-4268-826a-8c691ea18988', 'transaccionId': '8194be28-7fb9-494d-86e3-05035106cc90', 'saldoDespues': {'monto': '200.00', 'moneda': 'BOB'}}
+saldo despues: 200.00
+SQL orden: ACREDITADA bruto=200.00 acreditado=200.00
+SQL transacciones con esa orden (debe ser 1): 1
+SQL patas del libro de billetera: DEBITO 200.00 ; CREDITO 200.00
+SQL asiento enlazado: 26 BILLETERA debe=200.00 haber=200.00 cuadra=true
+SQL lineas del asiento: 1.1.01 D200.00 H0.00 BOB ; 2.1.01 D0.00 H200.00 BOB
+SQL cuadre global del mayor: 17200.00 = 17200.00 cuadra=true

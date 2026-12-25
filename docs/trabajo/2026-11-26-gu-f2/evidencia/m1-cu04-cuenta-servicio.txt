@@ -1,0 +1,14 @@
+$ ./gradlew :servicios:identidad:integrationTest --tests "*CU04CuentaDeServicioTest"  (PostgreSQL 16 local, esquema de sql/aplicar.sql, 2026-12-08)
+
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+
+BUILD SUCCESSFUL in 52s
+36 actionable tasks: 15 executed, 21 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.1/userguide/configuration_cache_enabling.html
+
+$ resultado XML
+<testsuite name="bo.aportaya.identidad.CU04CuentaDeServicioTest" tests="4" skipped="0" failures="0" errors="0" timestamp="2026-12-08T14:02:12.054Z" hostname="vm" time="3.473"
+<testcase name="[1] situacion=VENCIDA"
+<testcase name="[2] situacion=REVOCADA"
+<testcase name="Rechaza solo lo no vigente: una cuenta de servicio con vencimiento futuro no se rechaza por esto (GU-18)"
+<testcase name="Rechaza nada a una persona sin cuenta de servicio: su ingreso no cambia (GU-18)"

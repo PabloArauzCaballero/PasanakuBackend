@@ -1,0 +1,15 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "identidad.acceso_bloqueado",
+  "description": "Carga de aportaya.identidad.acceso_bloqueado. Extraido de: servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/CU04Autenticar.java",
+  "type": "object",
+  "properties": {
+    "usuarioId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "usuarioId"
+  ],
+  "additionalProperties": false
+}

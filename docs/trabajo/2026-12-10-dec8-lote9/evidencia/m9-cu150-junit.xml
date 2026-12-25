@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.publicidad.socios.CU150AnaliticaDelSocioTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-10T13:17:47.992Z" hostname="vm" time="4.41">
+  <properties/>
+  <testcase name="rechaza una reseña sin compra entregada (R-PUB-10) y responder siendo VENTAS (403 AP-CU150-02) o dos veces (409)" classname="bo.aportaya.publicidad.socios.CU150AnaliticaDelSocioTest" time="1.083"/>
+  <testcase name="Dadas dos reseñas PUBLICADAS del socio con 5 y 3 estrellas y una EN_REVISION con 1 · Cuando el ADMIN ve la analítica · Entonces el promedio es 4.0 con 2 reseñas" classname="bo.aportaya.publicidad.socios.CU150AnaliticaDelSocioTest" time="0.6"/>
+  <testcase name="Dada una reseña con el texto &quot;no me gustó, llegó tarde&quot; · Cuando se calcula el sentimiento · Entonces cuenta como negativa" classname="bo.aportaya.publicidad.socios.CU150AnaliticaDelSocioTest" time="0.471"/>
+  <testcase name="Dado un rango de 400 días · Cuando el ADMIN pide la analítica · Entonces recibe 400 AP-CU150-01" classname="bo.aportaya.publicidad.socios.CU150AnaliticaDelSocioTest" time="0.076"/>
+  <testcase name="rechaza listar las reseñas de un socio ajeno: el administrador de otro socio recibe 404 y ninguna fila" classname="bo.aportaya.publicidad.socios.CU150AnaliticaDelSocioTest" time="0.857"/>
+  <testcase name="rechaza leer una sugerencia de otro socio (404); marcar leída es idempotente y la habilita una compra (R-PUB-11)" classname="bo.aportaya.publicidad.socios.CU150AnaliticaDelSocioTest" time="1.284"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

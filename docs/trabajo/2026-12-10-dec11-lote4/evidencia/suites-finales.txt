@@ -1,0 +1,8 @@
+identidad {'integrationTest': '81 clases, 391 tests, 0 omitidos, 0 fallos', 'test': '31 clases, 225 tests, 0 omitidos, 0 fallos', 'webTest': '31 clases, 211 tests, 0 omitidos, 0 fallos'}
+nucleo-financiero {'integrationTest': '141 clases, 714 tests, 0 omitidos, 0 fallos', 'test': '32 clases, 151 tests, 0 omitidos, 0 fallos', 'webTest': '29 clases, 161 tests, 0 omitidos, 0 fallos'}
+cumplimiento {'integrationTest': '73 clases, 422 tests, 0 omitidos, 0 fallos', 'test': '6 clases, 48 tests, 0 omitidos, 0 fallos', 'webTest': '16 clases, 137 tests, 0 omitidos, 0 fallos'}
+grupos {'integrationTest': '71 clases, 411 tests, 0 omitidos, 0 fallos', 'test': '27 clases, 155 tests, 0 omitidos, 0 fallos', 'webTest': '37 clases, 224 tests, 0 omitidos, 0 fallos'}
+identidad: BUILD SUCCESSFUL in 2m 20s
+nucleo-financiero: BUILD SUCCESSFUL in 5m 1s
+cumplimiento: BUILD SUCCESSFUL in 1m 23s
+grupos: BUILD SUCCESSFUL in 2m 18s

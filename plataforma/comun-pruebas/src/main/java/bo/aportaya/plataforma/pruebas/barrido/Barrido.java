@@ -31,7 +31,7 @@ public final class Barrido {
 
     /**
      * Codigo de produccion solamente. La regla sin-umbral-literal dice, literal,
-     * «fuera de seeders/ y PRUEBAS»: una prueba de dinero necesita escribir importes,
+     * «fuera de infra/seeders/ y PRUEBAS»: una prueba de dinero necesita escribir importes,
      * y prohibirselos la obligaria a construirlos por concatenacion para nada.
      */
     private Path soloProduccion() {
@@ -46,7 +46,7 @@ public final class Barrido {
                 .isEmpty();
     }
 
-    /** sin-umbral-literal: la cifra va a seeders/ y se lee del catalogo. */
+    /** sin-umbral-literal: la cifra va a infra/seeders/ y se lee del catalogo. */
     public void ningunUmbralEnElCodigo() {
         assertThat(describir(SinUmbralLiteral.revisar(soloProduccion())))
                 .as("sin-umbral-literal (invariante 10): umbrales y tarifas son catalogo, no constantes")
@@ -65,6 +65,18 @@ public final class Barrido {
         assertThat(describir(ClaveIdempotenciaSuelta.revisar(soloProduccion())))
                 .as("clave-idempotencia-suelta (ADR-046): la identidad es (usuario_id, operacion,"
                         + " clave_idempotencia), nunca la clave sola")
+                .isEmpty();
+    }
+
+    /**
+     * con-contexto-sin-transaccion: un metodo publico de la capa {@code aplicacion} que llama
+     * a {@code Datos.conContexto} sin {@code @Transactional} falla en ejecucion con 422
+     * {@code AP-DOM-01}. Opt-in: se activa en los servicios cuyos casos de uso ya cumplen,
+     * para no gritar por deuda ajena el mismo dia que se agrega.
+     */
+    public void ningunConContextoSinTransaccion() {
+        assertThat(describir(ConContextoSinTransaccion.revisar(soloProduccion())))
+                .as("con-contexto-sin-transaccion: conContexto exige una transaccion abierta (SET LOCAL)")
                 .isEmpty();
     }
 

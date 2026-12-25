@@ -1,0 +1,10 @@
+$ ./gradlew :servicios:aportes:{test,webTest,integrationTest,contractTest,sagaTest,testBarrido} --rerun-tasks --continue   @ce9b9a805
+BUILD SUCCESSFUL in 2m 32s
+exit=0
+test: tests=95 failures=0 errors=0 skipped=0
+webTest: tests=121 failures=0 errors=0 skipped=0
+integrationTest: tests=237 failures=0 errors=0 skipped=0
+contractTest: tests=3 failures=0 errors=0 skipped=0
+sagaTest: tests=0 failures=0 errors=0 skipped=0
+testBarrido: tests=4 failures=0 errors=0 skipped=0
+(sagaTest: aportes no tiene clases de saga)

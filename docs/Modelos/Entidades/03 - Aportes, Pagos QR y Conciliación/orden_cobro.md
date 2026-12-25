@@ -7,7 +7,7 @@ clase: OrdenCobro
 modulo: "03 — Aportes, Pagos QR y Conciliación"
 estereotipo: Raíz de agregado
 clave_primaria: [id]
-columnas: 11
+columnas: 14
 fk_salientes: 2
 fk_entrantes: 4
 append_only: false
@@ -24,7 +24,7 @@ append_only: false
 | `id` | UUID | PK | no | PK |
 | `obligacion_id` | UUID | FK IDX | no | FK, IDX |
 | `proveedor_id` | UUID | FK | no | FK |
-| `monto_exacto` | DECIMAL(14,2) | — | no | — |
+| `monto_exacto` | DECIMAL(14,2) | — | no | CK: >= 0 |
 | `moneda` | CHAR(3) | — | no | — |
 | `permite_monto_abierto` | BOOLEAN | — | no | — |
 | `referencia_unica` | VARCHAR(60) | UQ | no | UQ |
@@ -32,6 +32,9 @@ append_only: false
 | `emitida_en` | TIMESTAMPTZ | — | no | — |
 | `expira_en` | TIMESTAMPTZ | IDX | no | IDX |
 | `clave_idempotencia` | VARCHAR(80) | — | no | — |
+| `usuario_pagador_id` | UUID | — | sí | NULL |
+| `monto_comision` | DECIMAL(14,2) | — | no | CK: >= 0 |
+| `cotizacion_comision_id` | UUID | — | sí | NULL |
 
 ## Reglas del catálogo
 
@@ -39,6 +42,7 @@ append_only: false
 
 | Regla | Tipo | Columnas |
 | --- | :-: | --- |
+| `ck_orden_cobro_comision_aparte` | CHECK | `cotizacion_comision_id`, `monto_comision`, `monto_exacto` |
 | `uq_orden_cobro_idem` | UNIQUE | `obligacion_id`, `clave_idempotencia` |
 
 ## Claves foráneas salientes

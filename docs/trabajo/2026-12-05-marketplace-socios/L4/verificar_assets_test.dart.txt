@@ -1,0 +1,44 @@
+// L4-fix (H1.S1.M4): el contrato de assets se resuelve desde el bundle de aportaya_diseno.
+// Corre en un paquete temporal que depende de aportaya_diseno por path (test/ del paquete no es de L4).
+import 'dart:ui' as ui;
+
+import 'package:flutter/painting.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+const claves = [
+  'almacen', 'tecnologia', 'hogar', 'salud_farmacia', 'belleza_cuidado', 'moda_calzado',
+  'educacion_libreria', 'bebes_ninos', 'mascotas', 'deportes', 'ferreteria_construccion',
+  'restaurantes_comida', 'movilidad_repuestos', 'servicios',
+];
+final densidades = {1.0: ('', 96), 2.0: ('2.0x/', 192), 3.0: ('3.0x/', 288)};
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  for (final clave in claves) {
+    for (final MapEntry(key: dpr, value: (carpeta, lado)) in densidades.entries) {
+      test('$clave @${dpr}x → $carpeta$clave.webp $lado px', () async {
+        final imagen = AssetImage('assets/categorias/$clave.webp', package: 'aportaya_diseno');
+        final llave = await imagen.obtainKey(ImageConfiguration(devicePixelRatio: dpr));
+        expect(llave.name, 'packages/aportaya_diseno/assets/categorias/$carpeta$clave.webp');
+        expect(llave.scale, dpr);
+        final bytes = await rootBundle.load(llave.name);
+        expect(bytes.lengthInBytes, lessThanOrEqualTo(60 * 1024));
+        final codec = await ui.instantiateImageCodec(bytes.buffer.asUint8List());
+        final cuadro = await codec.getNextFrame();
+        expect((cuadro.image.width, cuadro.image.height), (lado, lado));
+      });
+    }
+  }
+
+  test('el maestro 1080 no entra al bundle', () async {
+    final manifiesto = await AssetManifest.loadFromAssetBundle(rootBundle);
+    final propios = manifiesto.listAssets().where((a) => a.contains('aportaya_diseno/assets/categorias')).toList();
+    expect(propios.length, 14, reason: 'una entrada por clave; las variantes 2x/3x cuelgan de cada una');
+    expect(propios.where((a) => !a.endsWith('.webp')), isEmpty);
+    for (final a in propios) {
+      expect(manifiesto.getAssetVariants(a)!.map((v) => v.targetDevicePixelRatio).toSet(), {null, 2.0, 3.0});
+    }
+  });
+}

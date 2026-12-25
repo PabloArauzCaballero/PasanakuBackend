@@ -1,5 +1,5 @@
 /**
- * Política de descarte única del organismo `Dialogo` (H3.S2, `entregables/contrato-dialogo.md`).
+ * Política de descarte única del organismo `Dialogo` (H3.S2, `docs/entregables/contrato-dialogo.md`).
  * Un solo lugar para que las tres rutas de cierre —botón, `Escape`, fondo— pregunten lo mismo
  * cuando hay un borrador sucio: `[puedeDescartar]` de `ap-dialogo` espera exactamente esta forma,
  * `() => boolean`, evaluada en el momento del intento de cierre (no antes: el borrador puede

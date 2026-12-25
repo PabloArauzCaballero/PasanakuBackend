@@ -1,0 +1,11 @@
+# H3.S4.M8 — rojo de CI en PR #633 (job 'Bóveda, seguridad, carriles y despliegue coherentes', run 47537962758) · 2026-12-05T15:46:57Z
+# Clase: PRODUCT_BUG del lote (Math.random en el jitter del backoff, escrito en M1).
+$ python3 scripts/verificar_seguridad.py   (antes)
+  FALLA · patrones prohibidos: ['packages/chat-socios/src/dominio/puertos.ts:41 — aleatoriedad no criptográfica (prohibición 6)']
+1 FALLAS
+exit=1
+$ python3 scripts/verificar_seguridad.py   (después: crypto.getRandomValues)
+TODO OK · 12 aviso(s)
+exit=0
+$ yarn typecheck && yarn lint && yarn test:front && yarn test:a11y  (packages/chat-socios)
+typecheck exit=0 · lint TODO OK · Tests 64 passed (64) · Tests 18 passed (18)

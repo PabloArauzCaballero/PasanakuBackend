@@ -1,0 +1,42 @@
+$ git log --follow --name-status --oneline -3 -- 'docs/PROGRESO.md'
+e550e4bf7 refactor(raiz): mover planes, entregables, evidencia, PROGRESO y PENDIENTES a docs/ (H2.S2.M1)
+R100	PROGRESO.md	docs/PROGRESO.md
+ed71bc016 chore: conservar trabajo local y plan de backoffice financiero
+M	PROGRESO.md
+452446ac8 Sincronizar dev del espejo con PasanakuBackend test (#24)
+A	PROGRESO.md
+exit=0
+
+$ git log --follow --name-status --oneline -3 -- 'docs/planes/00 Plan maestro.md'
+e550e4bf7 refactor(raiz): mover planes, entregables, evidencia, PROGRESO y PENDIENTES a docs/ (H2.S2.M1)
+R100	planes/00 Plan maestro.md	docs/planes/00 Plan maestro.md
+7f4a04440 fix(kong-G): ADR-064 con las 6 secciones y estado valido, en el indice y cifra del plan maestro (58 ADR) — verificar_boveda.py TODO OK
+M	planes/00 Plan maestro.md
+b3618efdb fix(docs): ADR-059 cumple el formato de la bóveda (estado, secciones, índice, cifra)
+M	planes/00 Plan maestro.md
+exit=0
+
+$ git log --follow --name-status --oneline -3 -- 'docs/entregables/PR13-carril.md'
+e550e4bf7 refactor(raiz): mover planes, entregables, evidencia, PROGRESO y PENDIENTES a docs/ (H2.S2.M1)
+R100	entregables/PR13-carril.md	docs/entregables/PR13-carril.md
+02f903f5e fix(ci): humo honesto sin || true, y el escaneo de secretos deja de morir en cada PR
+A	entregables/PR13-carril.md
+exit=0
+
+$ git log --follow --name-status --oneline -3 -- 'docs/evidencia/H-build-completo-exit0.txt'
+e550e4bf7 refactor(raiz): mover planes, entregables, evidencia, PROGRESO y PENDIENTES a docs/ (H2.S2.M1)
+R100	evidencia/H-build-completo-exit0.txt	docs/evidencia/H-build-completo-exit0.txt
+452446ac8 Sincronizar dev del espejo con PasanakuBackend test (#24)
+A	evidencia/H-build-completo-exit0.txt
+b2d91e70e Richard/frontend/sesion (#18)
+A	evidencia/H-build-completo-exit0.txt
+exit=0
+
+$ ls -d planes entregables evidencia PROGRESO.md PENDIENTES.md
+ls: PENDIENTES.md: No such file or directory
+ls: PROGRESO.md: No such file or directory
+ls: entregables: No such file or directory
+ls: evidencia: No such file or directory
+ls: planes: No such file or directory
+$ git show --stat --format=%h HEAD | tail -1
+ 180 files changed, 699 insertions(+)

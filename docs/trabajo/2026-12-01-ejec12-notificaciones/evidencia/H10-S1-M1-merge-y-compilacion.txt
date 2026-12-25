@@ -1,0 +1,10 @@
+H10.S1.M1 · merge de origin/claude/nice-mayer-29szbv en claude/mvp-ejec12-notificaciones — nube 2026-12-02
+$ git merge --no-ff --no-commit origin/claude/nice-mayer-29szbv   (HEAD 735fa3136, nice-mayer 71701c356)
+CONFLICT (content) en: CU80DespacharNotificacion.java, CU83DespacharLote.java, EnvioRepositorio.java, NotificacionRepositorio.java, application.yml, CU83DespachoDeLaColaTest.java
+
+$ grep -rln '^<<<<<<<\|^>>>>>>>' servicios plataforma   → (vacío)
+$ git diff --check
+exit=0
+$ ./gradlew :servicios:notificaciones:compileJava :servicios:notificaciones:compileTestJava :plataforma:comun-mensajeria:compileTestJava
+BUILD SUCCESSFUL in 16s
+exit=0

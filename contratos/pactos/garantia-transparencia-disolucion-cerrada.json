@@ -1,0 +1,29 @@
+{
+  "productor": "garantia",
+  "consumidor": "transparencia",
+  "version": 1,
+  "estado": "VIGENTE desde dec6 (2026-12-10, tanda2-l3l5 H1.S2.M14), a confirmar con Pablo. Ampliacion ADITIVA del evento garantia.disolucion_cerrada: se agregan `disolucionId` y `grupoId`; `cerradaPor` y `momento` no cambian (convivencia, regla 98.1.3).",
+  "descripcion": "Aviso de que una disolucion anticipada quedo CERRADA (la cuenta del grupo en cero, tg_disolucion_cuadra): transparencia sella sola el bloque del grupo con los hechos del mayor (motivo DISOLUCION), sin que nadie lo pida (F1.L5.M22). Lo emite garantia por el outbox, en la MISMA transaccion que cierra la disolucion (CU-67). El evento NO lleva cifras: transparencia pide los hechos al mayor. Idempotente por disolucionId.",
+  "topico": "aportaya.garantia.disolucion_cerrada",
+  "tipo": "garantia.disolucion_cerrada",
+  "agregado": "disolucion_anticipada",
+  "cabeceras": ["event_id", "correlation_id"],
+  "campos": {
+    "disolucionId": "uuid de la disolucion (tambien la clave del mensaje)",
+    "grupoId": "uuid del grupo disuelto",
+    "momento": "ISO-8601 con zona: el instante del cierre",
+    "cerradaPor": "uuid de quien la cerro (no lo lee transparencia)"
+  },
+  "consumidorExige": ["disolucionId", "grupoId", "momento"],
+  "ejemplo": {
+    "disolucionId": "e3000000-0000-4000-8000-000000000001",
+    "grupoId": "e3000000-0000-4000-8000-000000000002",
+    "momento": "2026-12-10T12:00:00Z",
+    "cerradaPor": "e3000000-0000-4000-8000-000000000003"
+  },
+  "garantias": [
+    "garantia publica el evento en la misma transaccion que cierra la disolucion (outbox)",
+    "puede llegar mas de una vez: transparencia sella una sola vez por disolucion",
+    "un evento anterior a la ampliacion (sin grupoId) se rechaza y no se marca consumido"
+  ]
+}

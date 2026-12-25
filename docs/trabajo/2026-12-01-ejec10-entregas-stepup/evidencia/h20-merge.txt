@@ -1,0 +1,7 @@
+H20.S1.M1 — merge --no-ff origin/claude/nice-mayer-29szbv (53d7c5f6b) → b19d7d8d0
+Conflictos (6): prueba_humo.sql (62 = 58 nice-mayer + 4 entregas); metadata_enriquecida.json (theirs + inyectar_metadata.py: 366 tablas, 3996 columnas); docs/Seguridad.md, planes/00/05/06 (205 restricciones, 366 tablas, 116 CU, 57 ADR).
+$ python3 scripts/verificar_boveda.py | tail -3
+          cifras vigentes: 116 casos de uso · 366 tablas · 341 entidades · 205 restricciones · 57 ADR
+
+TODO OK
+rc=0

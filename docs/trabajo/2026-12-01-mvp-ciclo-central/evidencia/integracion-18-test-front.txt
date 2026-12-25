@@ -1,0 +1,37 @@
+Integración 18 @ 2bad446c6 · yarn test:front. Node 22.23.5; yarn 4.18.0 vía corepack desde registry.npmjs.org (COREPACK_NPM_REGISTRY), NODE_USE_ENV_PROXY=1. Mismo procedimiento que la integración 16 (Paso B: réplica del orden de .github/workflows/ci.yml).
+$ yarn install --immutable
+exit=0
+➤ YN0000: └ Completed in 6s 111ms
+➤ YN0000: · Done with warnings in 15s 364ms
+$ ./gradlew generateOpenApiClients --no-parallel --no-build-cache
+exit=0
+BUILD SUCCESSFUL in 16s
+39 actionable tasks: 30 executed, 9 up-to-date
+test -s clientes/angular/identidad/index.ts → OK
+$ yarn workspace @aportaya/tokens build
+exit=0
+vectores/monto.json · 5006 casos
+$ yarn workspace @aportaya/simulado build
+exit=0
+simulado: 1973 ejemplos inyectados · 365 rutas en generado/prism/todos.yaml
+$ yarn turbo run test:front --continue --filter=!@aportaya/movil --filter=!@aportaya/diseno-flutter   (Flutter/Dart no instalados)
+exit=0
+ Tasks:    11 successful, 11 total
+@aportaya/dominio-cliente:test:front:  Test Files  4 passed (4)
+@aportaya/dominio-cliente:test:front:       Tests  44 passed (44)
+@aportaya/tokens:test:front:  Test Files  4 passed (4)
+@aportaya/tokens:test:front:       Tests  52 passed (52)
+@aportaya/tutoriales:test:front:  Test Files  1 passed (1)
+@aportaya/tutoriales:test:front:       Tests  9 passed (9)
+@aportaya/simulado:test:front:  Test Files  5 passed (5)
+@aportaya/simulado:test:front:       Tests  430 passed (430)
+@aportaya/web:test:front:  Test Files  16 passed (16)
+@aportaya/web:test:front:       Tests  74 passed (74)
+@aportaya/ui:test:front:  Test Files  40 passed (40)
+@aportaya/ui:test:front:       Tests  233 passed (233)
+@aportaya/backoffice:test:front:  Test Files  204 passed (204)
+@aportaya/backoffice:test:front:       Tests  1459 passed (1459)
+
+Resultado vitest: tokens 52 · dominio-cliente 44 · tutoriales 9 · simulado 430 · web 74 · ui 233 · backoffice 1459 → 2301 pruebas, 0 fallidas; turbo 11/11 tareas exitosas (esta vez sin la carrera de simulado#build vista en la integración 16).
+No cubierto: flutter test de packages/diseno_flutter y apps/movil (Flutter/Dart no instalados en el entorno: ENVIRONMENT).
+Limpieza: generateOpenApiClients y simulado#build reescribieron 6 clientes Dart versionados (aportes, cumplimiento, garantia, identidad, notificaciones, tarifas), 1 ejemplo de simulado modificado y crearon 4 ejemplos nuevos. Es la misma deriva PREVIA que registró la integración 16 (el cliente Dart de identidad no exporta accesos/roles/cuentas_de_servicio, que no son de H7); se restauraron con git restore / rm y no se commitean.

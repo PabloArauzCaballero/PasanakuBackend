@@ -1,0 +1,42 @@
+$ ./gradlew -q --continue :servicios:aportes:webTest --tests "*CuotasDelPeriodoWebTest*" --tests "*IdentidadDeServicioWebTest*" --tests "*RecaudoWebTest*" :servicios:aportes:integrationTest --tests "*CU21CuotasDelPeriodoConsultaTest*" :servicios:grupos:test --tests "*CuotasDelPeriodoPorHttp*" :servicios:grupos:integrationTest --tests "*CU21ReconciliacionDeCuotasTest*" --tests "*ReconciliacionDeCuotasDePeriodosTest*"  -> rc=0
+  PASS CuotasDelPeriodoWebTest · correcto · grupos con su identidad recibe 200 con el id y el conteo, y cero cuando el periodo no tiene cuotas
+  PASS CuotasDelPeriodoWebTest · invalido · sin token 401; un id mal formado 400; ninguno llega al caso de uso
+  PASS CuotasDelPeriodoWebTest · invalido · PARTICIPANTE con BILLETERA_VER pide las cuotas del periodo: 403 y no se lee nada
+  PASS CuotasDelPeriodoWebTest · invalido · ORGANIZADOR con BILLETERA_VER pide las cuotas del periodo: 403 y no se lee nada
+  PASS CuotasDelPeriodoWebTest · invalido · PARTICIPANTE con SERVICIO_ENTREGAS pide las cuotas del periodo: 403 y no se lee nada
+  PASS CuotasDelPeriodoWebTest · invalido · PARTICIPANTE con SERVICIO_GARANTIA pide las cuotas del periodo: 403 y no se lee nada
+  PASS CuotasDelPeriodoWebTest · invalido · OPERADOR con ENTREGA_EJECUTAR pide las cuotas del periodo: 403 y no se lee nada
+TOTAL tests=7 fallidos=0
+  PASS IdentidadDeServicioWebTest · invalido · PARTICIPANTE con BILLETERA_VER pide la primera cuota de un grupo: 403 y no se lee nada
+  PASS IdentidadDeServicioWebTest · invalido · ORGANIZADOR con BILLETERA_VER pide la primera cuota de un grupo: 403 y no se lee nada
+  PASS IdentidadDeServicioWebTest · invalido · PARTICIPANTE con SERVICIO_ENTREGAS pide la primera cuota de un grupo: 403 y no se lee nada
+  PASS IdentidadDeServicioWebTest · invalido · PARTICIPANTE con SERVICIO_GARANTIA pide la primera cuota de un grupo: 403 y no se lee nada
+  PASS IdentidadDeServicioWebTest · correcto · SERVICIO_ENTREGAS pasa la guardia del recaudo (no 401 ni 403)
+  PASS IdentidadDeServicioWebTest · correcto · SERVICIO_GARANTIA pasa la guardia del recaudo (no 401 ni 403)
+  PASS IdentidadDeServicioWebTest · correcto · ENTREGA_EJECUTAR pasa la guardia del recaudo (no 401 ni 403)
+  PASS IdentidadDeServicioWebTest · invalido · sin token, morosos y primera cuota responden 401
+  PASS IdentidadDeServicioWebTest · correcto · grupos con SERVICIO_GRUPOS cuenta los morosos: 200
+  PASS IdentidadDeServicioWebTest · invalido · PARTICIPANTE con BILLETERA_VER pide el recaudo del periodo: 403 y no se lee nada
+  PASS IdentidadDeServicioWebTest · invalido · ORGANIZADOR con BILLETERA_VER pide el recaudo del periodo: 403 y no se lee nada
+  PASS IdentidadDeServicioWebTest · invalido · PARTICIPANTE con SERVICIO_GRUPOS pide el recaudo del periodo: 403 y no se lee nada
+  PASS IdentidadDeServicioWebTest · invalido · PARTICIPANTE con BILLETERA_VER pide los morosos de un grupo: 403 y no se lee nada
+  PASS IdentidadDeServicioWebTest · invalido · ORGANIZADOR con BILLETERA_VER pide los morosos de un grupo: 403 y no se lee nada
+  PASS IdentidadDeServicioWebTest · invalido · BACKOFFICE con BILLETERA_VER pide los morosos de un grupo: 403 y no se lee nada
+  PASS IdentidadDeServicioWebTest · invalido · PARTICIPANTE con SERVICIO_ENTREGAS pide los morosos de un grupo: 403 y no se lee nada
+  PASS IdentidadDeServicioWebTest · invalido · PARTICIPANTE con SERVICIO_GARANTIA pide los morosos de un grupo: 403 y no se lee nada
+TOTAL tests=17 fallidos=0
+  PASS CU21CuotasDelPeriodoConsultaTest · Dado un período con tres obligaciones vigentes y otro sin ninguna · Cuando grupos pregunta cuántas cuotas tiene cada período · Entonces recibe tres y 
+TOTAL tests=1 fallidos=0
+  PASS CuotasDelPeriodoPorHttpTest · Correcto: 200 con conteo positivo es «con cuotas», y se pregunta con el token de servicio de grupos
+  PASS CuotasDelPeriodoPorHttpTest · Limite: aportes tarda mas que el tiempo maximo, o grupos no tiene credencial de servicio: vacio
+  PASS CuotasDelPeriodoPorHttpTest · Invalido: un 403, un 500, el conteo de otro periodo o un cuerpo sin conteo no dicen nada: vacio
+  PASS CuotasDelPeriodoPorHttpTest · Correcto: 200 con cero es «sin cuotas»
+TOTAL tests=4 fallidos=0
+  PASS CU21ReconciliacionDeCuotasTest · Dados dos grupos con periodos sin cuotas y lotes de a uno · Cuando corre la reconciliacion · Entonces recorre todos los lotes y re-avisa a los dos; un
+  PASS CU21ReconciliacionDeCuotasTest · Dado que aportes no contesta · Cuando corre la reconciliacion · Entonces cuenta los periodos sin respuesta y no supone nada: no publica ningun aviso
+  PASS CU21ReconciliacionDeCuotasTest · Dado un periodo recien abierto, dentro del margen del listener · Cuando corre la reconciliacion · Entonces no se le pregunta a aportes ni se lo vuelve
+  PASS CU21ReconciliacionDeCuotasTest · Dado un periodo ABIERTO cuyo aviso de apertura nunca genero cuotas en aportes · Cuando corre la reconciliacion · Entonces se lo detecta y se vuelve a 
+  PASS ReconciliacionDeCuotasDePeriodosTest · R8-19: si aportes no contesto por algun periodo la vuelta es ERROR, cuenta los sin respuesta y no mueve el ultimo exito
+  PASS ReconciliacionDeCuotasDePeriodosTest · una vuelta que encontro dos periodos sin cuotas y los re-aviso es OK: expone 2 en el gauge, cuenta los re-avisos, fija el ultimo exito y deja la traza
+  PASS ReconciliacionDeCuotasDePeriodosTest · una falla (base caida, plazo vencido) no se escapa del @Scheduled: vuelta ERROR, sin ultimo exito, MDC limpio
+TOTAL tests=7 fallidos=0

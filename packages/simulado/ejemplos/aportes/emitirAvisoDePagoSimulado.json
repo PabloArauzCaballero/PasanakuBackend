@@ -1,0 +1,62 @@
+{
+  "servicio": "aportes",
+  "operacion": "emitirAvisoDePagoSimulado",
+  "metodo": "post",
+  "ruta": "/qr/simulador/avisos-de-pago",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "estado": "PROCESADO",
+        "webhookId": "78abd467-adb7-40d5-851c-04b22663a53c",
+        "pagoId": "d5a60f39-ad3a-4e8d-889c-f1b482e10dc6",
+        "motivo": "motivo"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "estado": "PROCESADO",
+        "webhookId": "78abd467-adb7-40d5-851c-04b22663a53c",
+        "pagoId": "d5a60f39-ad3a-4e8d-889c-f1b482e10dc6",
+        "motivo": "motivo"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "estado": "PROCESADO",
+        "webhookId": "78abd467-adb7-40d5-851c-04b22663a53c",
+        "pagoId": "d5a60f39-ad3a-4e8d-889c-f1b482e10dc6",
+        "motivo": "motivo"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "estado": "PROCESADO",
+        "webhookId": "78abd467-adb7-40d5-851c-04b22663a53c",
+        "pagoId": "d5a60f39-ad3a-4e8d-889c-f1b482e10dc6",
+        "motivo": "motivo"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 422,
+      "cuerpo": {
+        "codigo": "AP-CU100-11",
+        "mensaje": "La operación fue rechazada por la regla AP-CU100-11.",
+        "detalle": {},
+        "trazaId": "traza-emitirAvisoDePagoSimulado-rechazo"
+      }
+    }
+  }
+}

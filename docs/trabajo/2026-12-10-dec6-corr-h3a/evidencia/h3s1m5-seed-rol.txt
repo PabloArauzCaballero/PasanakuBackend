@@ -1,0 +1,8 @@
+# Seeds: rol SERVICIO_APORTES (infra/seeders/minimos/10-roles-y-permisos.json -> sql/60_semillas/10-roles-y-permisos.sql)
+(sobre PostgreSQL 16 real, esquema aplicado con sql/aplicar.sql)
+corrida 1: salida 0
+roles SERVICIO_APORTES: 1
+roles totales: 51
+corrida 2: salida 0
+roles SERVICIO_APORTES: 1
+roles totales: 51

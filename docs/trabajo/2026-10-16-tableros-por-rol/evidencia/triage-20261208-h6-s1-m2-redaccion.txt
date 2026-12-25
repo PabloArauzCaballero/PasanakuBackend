@@ -1,0 +1,8 @@
+$ docker run otel/opentelemetry-collector-contrib:0.115.1 con despliegue/observabilidad/otel-collector.yml (sin filelog; exportador debug) y se envian por OTLP/HTTP un span y un log
+# span enviado con: http.route=/grupos/{id}, http.url=https://x/grupos/0b2f?doc=1234567, enduser.id=u-123, client.address=10.1.2.3
+# log enviado con body: "pago cuenta <14 digitos> titular <email> tel <8 digitos> ci <7 digitos> traza=5b8efff7-9803" (datos sinteticos)
+# salida del Collector:
+     -> service.name: Str(grupos)
+Body: Str(pago cuenta [cuenta] titular [email] tel [telefono] ci [documento] traza=5b8efff7-9803)
+     -> service.name: Str(grupos)
+     -> http.route: Str(/grupos/{id})

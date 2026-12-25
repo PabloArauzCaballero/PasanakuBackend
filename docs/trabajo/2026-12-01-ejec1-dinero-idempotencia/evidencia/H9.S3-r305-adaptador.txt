@@ -1,0 +1,29 @@
+# H9.S3.M1 · REV1-R3-05 · adaptador REAL HechosDeGruposPorHttp contra servidor HTTP local (DependidoDeEnsayo, doble declarado)
+## ROJO con el adaptador de 2598aa18
+$ ./gradlew :servicios:aportes:test --tests "*HechosDeGruposPorHttpTest*" --rerun
+HechosDeGruposPorHttpTest > rechaza un cuerpo roto, vacio o incompleto como vacio: no sale como 500 ni se completa con false (REV1-R3-05) FAILED
+      "org.springframework.web.client.RestClientException: Error while extracting response for type [bo.aportaya.aportes.infraestructura.clientes.HechosDeGruposPorHttp$Respuesta] and content type [application/json]
+    Caused by: org.springframework.http.converter.HttpMessageNotReadableException: JSON parse error: Unrecognized token 'esto': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')
+    Caused by: com.fasterxml.jackson.core.JsonParseException: Unrecognized token 'esto': was expecting (JSON String, Number, Array, Object or token 'null', 'true' or 'false')
+HechosDeGruposPorHttpTest > rechaza un 5xx de grupos como vacio (→ AP-CU21-07), no como AP-DOM-01: no lanza ErrorDeDominio (REV1-R3-05) FAILED
+      "bo.aportaya.plataforma.dominio.ErrorDeDominio: El servicio grupos-admisibilidad respondio 500 INTERNAL_SERVER_ERROR
+HechosDeGruposPorHttpTest > rechaza seguir llamando tras una ventana de 5xx: el circuito se abre y responde vacio sin llamar FAILED
+    bo.aportaya.plataforma.dominio.ErrorDeDominio: El servicio grupos-admisibilidad respondio 503 SERVICE_UNAVAILABLE
+> Task :servicios:aportes:test FAILED
+BUILD FAILED in 11s
+(resumen: TOTAL 9 · PASS 6 · FAIL 3 — 5xx salía como ErrorDeDominio (AP-DOM-01), cuerpo roto como excepción del cliente)
+
+## VERDE
+BUILD SUCCESSFUL in 11s
+PASS  HechosDeGruposPorHttpTest :: rechaza un cuerpo roto, vacio o incompleto como vacio: no sale como 500 ni se completa con false (REV1-R3-05)  (0.82s)
+PASS  HechosDeGruposPorHttpTest :: CORRECTO · un 200 del contrato se lee tal cual: es del usuario y el periodo esta abierto  (0.017s)
+PASS  HechosDeGruposPorHttpTest :: rechaza con grupos apagado: nadie escucha y el resultado es vacio  (0.004s)
+PASS  HechosDeGruposPorHttpTest :: LIMITE · un 200 que dice que NO es del usuario es una respuesta (404 aguas arriba), no una falla  (0.008s)
+PASS  HechosDeGruposPorHttpTest :: rechaza un 4xx de grupos como vacio y sin abrir el circuito (es una respuesta del negocio)  (0.03s)
+PASS  HechosDeGruposPorHttpTest :: rechaza un 5xx de grupos como vacio (→ AP-CU21-07), no como AP-DOM-01: no lanza ErrorDeDominio (REV1-R3-05)  (0.022s)
+PASS  HechosDeGruposPorHttpTest :: rechaza seguir llamando tras una ventana de 5xx: el circuito se abre y responde vacio sin llamar  (0.407s)
+PASS  HechosDeGruposPorHttpTest :: LIMITE · campos que el contrato agregue despues no rompen al consumidor  (0.016s)
+PASS  HechosDeGruposPorHttpTest :: rechaza esperar a un grupos lento: el tiempo maximo corta y el resultado es vacio  (1.506s)
+TOTAL: 9 · PASS 9 · FAIL 0 · SKIP 0
+
+Vacío → AP-CU21-07: CU21ObligacionesDelParticipanteTest.gruposCaido (PASS en evidencia/H9.S2-r302-listado.txt).

@@ -8,15 +8,318 @@
 openapi: 3.1.0
 info:
   title: grupos
-  version: 1.0.0
+  version: 3.0.0
   description: >-
     Servicio grupos. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+    2.0.0 (2026-12-02, ADR-059) es INCOMPATIBLE (reglas 96.4.1 y 98.1.3): el orden de cobro lo fija la calificacion
+    al iniciar el grupo (CU-137) y es inamovible. Por decision de Pablo (2026-12-02: estamos en DEV y no hay grupos
+    viejos que conservar) se QUITAN del contrato, sin periodo de convivencia, las seis operaciones del modelo de
+    sorteo — comprometerSorteo, revelarSorteo, solicitarPermuta, consultarSubastabilidadDelCupo,
+    consultarElegibilidadParaSubasta y traspasarCupoPorSubasta — y la ultima firma ya no conforma el grupo: solo
+    iniciarGrupo fija el orden y arranca (P-17.3). Lo agregado (ordenDeCobro, AP-CU137-01/02) es compatible. La app y
+    el portal deben dejar de llamar esas rutas antes de desplegar (regla 96.4.3; inventario en el REPORTE de EJEC11).
+
+    3.0.0 (2026-12-09, D25, INCOMPATIBLE: reglas 96.4.1 y 98.1.3): se retira el organizador profesional. Crear un grupo
+    (CU-20) ya NO exige un organizador habilitado: lo crea un participante con KYC aprobado (minimo BASICO) y queda como su
+    administrador, sin custodia (regla 91.5). Se QUITA `organizadorId` de `EntradaGrupo` (la lista blanca lo rechaza con
+    400), y AP-CU20-02 (ORGANIZADOR_NO_HABILITADO) y AP-CU20-06 (LIMITE_DE_GRUPOS_ALCANZADO) dejan de existir; AP-CU20-02
+    sigue solo como `clave de idempotencia de otra creacion`. `limiteDeOrganizar` de consultarMisLimites llega siempre nulo.
+    Sin periodo de convivencia, igual que 2.0.0 (estamos en DEV y no hay clientes en produccion); la app y el backoffice
+    retiran sus pantallas de organizador en el mismo trabajo.
+
+    2.1.0 (2026-12-07, EJEC-19d, compatible): se AGREGA consultarTitularDelParticipante, solo servicio
+    (SERVICIO_GARANTIA): de que usuario es un participante, para que garantia abra el expediente automatico de CU-25.
+
+    2.3.0 (2026-12-09, D26, compatible; previo a 3.0.0): `traspasarCupo` suma `503` AP-CU64-07 IDENTIDAD_NO_DISPONIBLE (con
+    `Retry-After`): si `identidad` no contesta al verificar el KYC del entrante, el traspaso falla cerrado y se puede
+    reintentar; antes salia 422 AP-CU64-03 como si el KYC no estuviera aprobado. El 422 sigue siendo solo para un KYC
+    realmente insuficiente. Alta de grupo y postulacion no cambian.
+
+    Decision P-19 (2026-12-02, compatible): entre quienes no tienen historial el orden sale de un sorteo verificable
+    que el inicio deja REVELADO; `DetalleDelGrupo.sorteo` lo trae en los grupos por calificacion y
+    consultarPaqueteDelSorteo deja de estar deprecada.
 
 servers:
   - url: /api/v1
 
 paths:
+  /grupos/{grupoId}/invitaciones/{invitacionId}/canje:
+    post:
+      operationId: canjearInvitacion
+      summary: Canjear invitación y solicitar ingreso sin activar membresía
+      parameters:
+        - { name: grupoId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: invitacionId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CanjeInvitacion' }
+      responses:
+        '200':
+          description: Solicitud pendiente de resolución humana
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaCanjeInvitacion' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU69-17 GRUPO_YA_INICIADO · AP-CU68-03 REPUTACION_INSUFICIENTE (detalle.etapaMinima)
+          # AP-CU69-18 DESBLOQUEO_DE_ETAPA_EXCEDIDO (detalle.cuposMax, detalle.aporteMax, detalle.moneda)
+  /grupos/{grupoId}/invitaciones/{invitacionId}/revocacion:
+    post:
+      operationId: revocarInvitacionDelGrupo     # CU-69
+      summary: El emisor revoca su invitación; el enlace deja de servir
+      description: >-
+        Revoca primero el enlace en `identidad` y después la invitación local. Es idempotente
+        para el emisor. Una invitación ya aceptada, o de otra persona, responde 422 sin contar
+        más. Después de revocar se puede emitir otra al mismo número: la anterior NO se
+        reemplaza sola (regla explícita de reemisión).
+      parameters:
+        - { name: grupoId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: invitacionId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '204': { description: Invitación revocada }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+  /grupos/solicitudes:
+    get:
+      operationId: listarBandejaDeAdmisiones   # CU-68 · bandeja general del backoffice (H4.B.M1)
+      summary: Solicitudes de ingreso de TODOS los grupos, para el backoffice
+      description: >-
+        La bandeja de «Admisiones»: las solicitudes de cualquier grupo, las mas nuevas primero, con
+        el codigo del grupo y el nombre con que se presento quien pide entrar. Distinta de
+        `/grupos/{grupoId}/solicitudes`, que es la cola PENDIENTE de un solo grupo para su organizador.
+        Sin telefono ni correo de nadie. `estado` usa los nombres de la pantalla: `ACEPTADA` es lo que la
+        base guarda como `APROBADA`. Acotada a `limite` filas (maximo 200); la pantalla filtra y pagina
+        sobre ese arreglo.
+      parameters:
+        - name: estado
+          in: query
+          required: false
+          schema: { type: string, enum: [PENDIENTE, ACEPTADA, RECHAZADA, EXPIRADA] }
+        - name: limite
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 200, default: 200 }
+      responses:
+        '200':
+          description: Solicitudes, la mas nueva primero
+          content:
+            application/json:
+              schema:
+                type: array
+                maxItems: 200
+                items: { $ref: '#/components/schemas/SolicitudDeAdmision' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+  /grupos/solicitudes-escaladas:
+    get:
+      operationId: listarSolicitudesEscaladas   # CU-68 · D7 (decisiones de Pablo 2026-12-08): escalamiento a las 48 h
+      summary: Solicitudes de ingreso que el organizador no respondio en 48 horas, escaladas al backoffice
+      description: >-
+        La bandeja de escaladas: solicitudes que siguen PENDIENTE y llevan 48 horas o mas sin que el organizador del
+        grupo las resuelva. Las que llevan mas tiempo escaladas, primero. Cada una trae `escaladaEn`, el instante en
+        que el sistema la escalo. Una solicitud resuelta deja de aparecer. Se resuelven con la decision de siempre
+        (`decidirSolicitudDeIngreso` / `resolverAdmision`). Sin telefono ni correo de nadie. Acotada a `limite` filas
+        (maximo 200). Mismo permiso de lectura que la bandeja de admisiones.
+      parameters:
+        - name: limite
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 200, default: 200 }
+      responses:
+        '200':
+          description: Solicitudes escaladas, la de mas tiempo escalada primero
+          content:
+            application/json:
+              schema:
+                type: array
+                maxItems: 200
+                items: { $ref: '#/components/schemas/SolicitudDeAdmision' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+  /grupos/backoffice:
+    get:
+      operationId: listarGruposDeBackoffice   # Backoffice · consulta de grupos (2026-10-29)
+      summary: Todos los grupos, para el backoffice
+      description: >-
+        Solo lectura. Para quien opera la plataforma (ADMIN_PLATAFORMA) o la audita (AUDITORIA_LEER). Datos del
+        grupo, nunca de una persona: sin organizador, telefono ni correo. Acotada a `limite` filas (maximo 200).
+        Orden: primero los que aun no tienen fecha de inicio (se estan armando), despues por fecha de inicio de la
+        mas reciente a la mas vieja, y el codigo como desempate estable (la tabla no guarda fecha de creacion).
+      parameters:
+        - name: estado
+          in: query
+          required: false
+          schema: { type: string, maxLength: 30 }
+        - name: limite
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 200, default: 200 }
+      responses:
+        '200':
+          description: Grupos, el mas nuevo primero
+          content:
+            application/json:
+              schema:
+                type: array
+                maxItems: 200
+                items: { $ref: '#/components/schemas/GrupoDeBackoffice' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+
+  /grupos/backoffice/{grupoId}:
+    get:
+      operationId: consultarGrupoDeBackoffice   # Backoffice · consulta de grupos (2026-10-29)
+      summary: Un grupo con sus cupos y quien ocupa cada uno, para el backoffice
+      description: >-
+        Solo lectura, mismos permisos que el listado. Por cupo: numero, estado, el alias con que la persona se
+        presento al grupo y si es quien lo organiza. Sin importes atribuibles a una persona ni datos de contacto.
+        AP-CU64-01 el grupo no existe.
+      parameters:
+        - name: grupoId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: El grupo y sus cupos
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DetalleDeGrupoDeBackoffice' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+
+  /grupos/solicitudes/{solicitudId}/propuestas:
+    post:
+      operationId: proponerAdmision
+      summary: El administrador propone aceptar o rechazar; no activa la membresía
+      parameters:
+        - { name: solicitudId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaDecisionIngreso' }
+      responses:
+        '200':
+          description: Propuesta registrada o respuesta original del reintento
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DecisionIngreso' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # Al proponer ACEPTAR: AP-CU69-17 GRUPO_YA_INICIADO
+          # AP-CU68-03 REPUTACION_INSUFICIENTE (detalle.etapaMinima) · AP-CU69-18 DESBLOQUEO_DE_ETAPA_EXCEDIDO
+  /grupos/solicitudes/{solicitudId}/resoluciones:
+    post:
+      operationId: resolverAdmision
+      summary: Backoffice resuelve la propuesta vigente con motivo y separación de responsables
+      parameters:
+        - { name: solicitudId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaDecisionIngreso' }
+      responses:
+        '200':
+          description: Resolución humana persistida; aprobar reserva cupos y requiere firma
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DecisionIngreso' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # Al aprobar (reserva cupos, es un ingreso): AP-CU69-17 GRUPO_YA_INICIADO
+          # AP-CU68-03 REPUTACION_INSUFICIENTE (detalle.etapaMinima) · AP-CU69-18 DESBLOQUEO_DE_ETAPA_EXCEDIDO
+  /grupos/{grupoId}/administrador/sustitucion:
+    post:
+      operationId: sustituirAdministrador
+      summary: Backoffice cambia al administrador del grupo; el saliente conserva sus cupos y obligaciones
+      description: >-
+        Continuidad tras una revocación o suspensión de la habilitación. El entrante tiene que ser
+        participante activo del grupo y con KYC suficiente (D25). El saliente sigue siendo participante con sus
+        cupos y deudas, identificados en el registro; retirarlo es otro acto. Idempotente por clave.
+        AP-CU68-08 rol · 09 clave de otra sustitución · 10 grupo sin un administrador vigente ·
+        11 entrante no es participante activo · 12 ya es el administrador · 13 conflicto de interés ·
+        14 entrante sin KYC suficiente.
+      parameters:
+        - { name: grupoId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaSustitucionAdministrador' }
+      responses:
+        '200':
+          description: Sustitución registrada o la original si es un reintento
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SustitucionAdministrador' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+  /grupos/creadores/{usuarioId}:
+    get:
+      operationId: consultarSiCreoUnGrupo
+      summary: Si la persona creo algun grupo (S2, dec9 lote5) · SOLO SERVICIO
+      description: >-
+        [CONTRATO · SOLO SERVICIO] La usa `publicidad` para dar de alta un anunciante de tipo ORGANIZADOR: D25 elimino
+        el organizador profesional y quien administra un grupo es su creador, asi que ese anunciante se identifica por el
+        usuario creador de un grupo. Exige la identidad de servicio `SERVICIO_PUBLICIDAD` (regla 98.6). Contesta solo si
+        creo al menos un grupo, sin decir cuantos ni cuales (respuesta minima).
+      parameters:
+        - { name: usuarioId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: La respuesta, verdadera o falsa
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CreadorDeGrupo' }
+        '403':
+          description: Sin la identidad de servicio de publicidad
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /grupos/{grupoId}/administrador/propio:
+    get:
+      operationId: consultarSiAdministroElGrupo
+      summary: Si quien pregunta es hoy el administrador vigente de ese grupo (R-ORG, dec9 lote5)
+      description: >-
+        La pregunta `organizador` antes de programar, aprobar o anotar la ejecucion de una tarea automatizada de ESE
+        grupo: que alguien tenga el permiso de administrar no lo hace administrador de ESTE grupo (BOLA). Contesta
+        solo por quien llama (el token viaja en la llamada): no se puede preguntar por otra persona. `administra` es
+        verdadero si es participante activo con la marca de administrador; el backoffice NO cuenta como administrador.
+        Un grupo que no existe o del que no se es administrador contesta `administra: false`, sin distinguirlos.
+      parameters:
+        - { name: grupoId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: La respuesta, verdadera o falsa
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdministradorDelGrupo' }
+        '403':
+          description: Sin el permiso `GRUPO_ADMINISTRAR`
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /grupos/solicitudes/{solicitudId}/decisiones:
+    get:
+      operationId: historialAdmision
+      summary: Historial inmutable accesible al administrador del grupo y al backoffice
+      parameters:
+        - { name: solicitudId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Decisiones en orden de revisión
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/DecisionIngreso' } }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
   /grupos/calendario/calcular:
     get:
       operationId: calcularPlazoHabil          # CU-59
@@ -57,6 +360,47 @@ paths:
           # AP-CU59-01 FECHA_DUPLICADA    · AP-CU59-02 ALCANCE_INCOMPLETO
           # AP-CU59-03 FECHA_EN_EL_PASADO · AP-CU59-04 SIN_FUENTE
           # AP-CU59-05 CALENDARIO_VACIO
+  /grupos/calendario/vencimiento:
+    get:
+      operationId: calcularVencimientoLocal    # CU-59 · H7.S1.M3
+      summary: Fecha UTC, fecha contractual y fecha de liquidación de un vencimiento, explícitas
+      description: >-
+        Un instante en UTC puede caer en otro día que el que vive la persona (22:00 del 1 de mayo
+        en La Paz son las 02:00 del 2 de mayo en UTC). La fecha CONTRACTUAL es el día calendario
+        en la zona del contrato (por omisión America/La_Paz); la de LIQUIDACIÓN es el primer día
+        hábil desde la contractual, nunca anterior. Se devuelven las dos y la fecha UTC, y los
+        días que se saltearon con su motivo, para que ninguna se confunda con otra.
+
+        Un día no hábil es un feriado del calendario sembrado (`catalogo.dia_no_habil`, con
+        procedencia en su descripción), un sábado o un domingo. Sin calendario cargado para el año
+        no se calcula (AP-CU59-05): no se cuenta corrido por omisión.
+      parameters:
+        - name: instante
+          in: query
+          required: true
+          schema: { type: string, format: date-time }
+        - name: alcance
+          in: query
+          required: true
+          schema: { type: string, enum: [NACIONAL, DEPARTAMENTAL, PLATAFORMA, GRUPO] }
+        - name: referenciaId
+          in: query
+          required: false
+          schema: { type: string, format: uuid }
+        - name: zona
+          in: query
+          required: false
+          description: Identificador IANA de la zona del contrato; sin él, America/La_Paz.
+          schema: { type: string, maxLength: 40 }
+      responses:
+        '200':
+          description: Las tres fechas y los días que no contaron
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaVencimientoLocal' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU59-02 ALCANCE_INCOMPLETO · AP-CU59-05 CALENDARIO_VACIO · AP-CU59-06 ZONA_INVALIDA
   # Una operacion por caso de uso. Plantilla:
   #
   #   /grupos/…:
@@ -71,67 +415,100 @@ paths:
   #         '200': …
   #         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
-  /grupos/{grupoId}/sorteo:
+  /grupos/{grupoId}/inicio:
     post:
-      operationId: comprometerSorteo           # CU-60 fase 1
-      summary: Publicar el compromiso del sorteo
+      operationId: iniciarGrupo                # CU-69 · inicio al 75 % (2026-10-30)
+      summary: El organizador inicia el grupo con al menos el 75 % de los cupos ocupados
       description: >-
-        Publica SOLO el hash de la semilla. Sin esa separacion, quien ejecuta el
-        sorteo podria probar semillas hasta que salga el orden que le conviene: el
-        compromiso es lo que convierte «confia en nosotros» en «verificalo vos».
-      parameters:
-        - name: grupoId
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
-        - $ref: '#/components/parameters/ClaveIdempotencia'
-      requestBody:
-        required: false
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/EntradaCompromiso' }
-      responses:
-        '201':
-          description: Compromiso publicado
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/CompromisoDeSorteo' }
-        '422':
-          $ref: '#/components/responses/ReglaDeNegocio'
-          # AP-CU60-01 GRUPO_NO_CONFORMADO · AP-CU60-02 SORTEO_YA_EXISTE
-          # AP-CU60-05 REGLAMENTO_SIN_FIRMAR
+        Transicion ABIERTO_A_INSCRIPCION → CONFORMADO pedida por quien organiza el grupo, con su
+        renglon en el historial de estados. Se puede iniciar con ceil(0,75 × cuposTotales) cupos
+        OCUPADO (reglamento firmado) o mas; antes responde 422 `AP-CU69-16` con el conteo. La
+        precondicion va en la escritura: el UPDATE exige el estado ABIERTO_A_INSCRIPCION y el
+        conteo, asi dos inicios a la vez no achican dos veces.
 
-  /grupos/{grupoId}/sorteo/revelacion:
-    post:
-      operationId: revelarSorteo               # CU-60 fase 2
-      summary: Revelar la semilla y crear los turnos
-      description: >-
-        Verifica que SHA256(semilla || entropias) sea el hash publicado y recien
-        entonces crea los turnos, todo en una transaccion: o hay turnos completos o
-        no hay ninguno. Si el hash no cierra, el sorteo queda ANULADO — jamas se
-        publica un resultado que no verifica.
+        Al iniciar, el grupo SE ACHICA: los cupos LIBRE dejan de existir para el ciclo y
+        `cuposTotales` y `numPeriodos` pasan a ser los ocupados (nunca menos de 3). Desde ese
+        momento no entra nadie mas por ningun camino (`AP-CU69-17`). Con cupos RESERVADO
+        (alguien aceptado que todavia no firmo) no se inicia (`AP-CU69-19`): achicar le quitaria
+        el lugar a quien ya fue aceptado.
+
+        Reglamento al achicar (decision del dueño 2026-10-30): en la misma transaccion se publica
+        una version NUEVA del reglamento (`version` + 1 en `reglamento_grupo`, con su hash) con los
+        numeros reales del grupo achicado. Nadie la tiene aceptada al nacer: cada integrante la
+        acepta con `POST /grupos/{grupoId}/reglamento/firma`, y el detalle le dice a cada uno si le
+        falta (`reglamentoPendienteDeAceptar`).
+
+        Orden de cobro por la calificacion (CU-137, ADR-059, 2026-12-02): en la MISMA transaccion se
+        crean los turnos ordenados por el puntaje interno de reputacion de cada ocupante (mejor puntaje
+        cobra primero; sin historial al final; empate por fecha de ingreso al grupo y despues por numero
+        de cupo), con `criterio_asignacion = REPUTACION` y una foto inmutable de la calificacion usada.
+        El organizador no tiene posicion especial. El sorteo ya no existe y el orden es inamovible. Las
+        calificaciones se le piden a `transparencia` antes de abrir la transaccion (1 s de conexion, 3 s
+        de lectura, circuit breaker); si no contesta, 422 `AP-CU137-01` y el grupo queda exactamente
+        como estaba, para reintentar con la misma clave. Ninguna respuesta ni evento lleva puntajes.
+
+        Es el UNICO paso a CONFORMADO: la ultima firma con todos los cupos ocupados ya no conforma el
+        grupo; queda ABIERTO_A_INSCRIPCION con `puedoIniciar` y lo inicia quien organiza.
+
+        Idempotente por clave: repetir con la misma `Idempotency-Key` devuelve el resultado
+        original; una clave nueva sobre un grupo ya iniciado responde `AP-CU69-17`.
       parameters:
         - name: grupoId
           in: path
           required: true
           schema: { type: string, format: uuid }
         - $ref: '#/components/parameters/ClaveIdempotencia'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/EntradaRevelacion' }
       responses:
         '200':
-          description: Turnos creados, con el orden y la semilla publicada
+          description: El grupo iniciado, ya achicado a sus cupos ocupados
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/RevelacionDeSorteo' }
+              schema: { $ref: '#/components/schemas/GrupoIniciado' }
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
-          # AP-CU60-03 FECHA_DE_REVELADO_FUTURA · AP-CU60-04 HASH_NO_VERIFICA
+          # AP-CU69-16 UMBRAL_DE_INICIO_NO_ALCANZADO (detalle.ocupados, detalle.minimoRequerido, detalle.cuposTotales)
+          # AP-CU69-17 GRUPO_YA_INICIADO        · AP-CU69-19 FIRMAS_PENDIENTES (detalle.reservados)
+          # AP-CU69-07 EMISOR_NO_HABILITADO (no organiza el grupo) · AP-CU69-12 GRUPO_TODAVIA_NO_ABIERTO
+          # AP-CU20-09 LIMITE_DEL_PILOTO_DE_GRUPOS (detalle.accion=INICIAR, detalle.maximo=0): piloto en pausa (H16.S1.M2); el grupo conserva su lugar
+          # AP-CU137-01 CALIFICACIONES_SIN_RESPUESTA (transparencia no contesto; nada cambio, reintentar)
+          # AP-CU137-02 PLANTEL_CAMBIO_DURANTE_EL_INICIO (entro alguien sin calificacion; reintentar)
 
   /acuerdos:
+    get:
+      operationId: listarAcuerdos              # CU-63
+      summary: Los acuerdos de un grupo, filtrados
+      description: >-
+        Para que quien pidio un traspaso (CU-64) encuentre la votacion de SU cupo y,
+        aprobada, la adjunte. Solo para participantes del grupo. Los mas nuevos
+        primero, hasta 50.
+      parameters:
+        - name: grupoId
+          in: query
+          required: true
+          schema: { type: string, format: uuid }
+        - name: tipo
+          in: query
+          required: false
+          schema: { type: string, enum: [TRASPASO_CUPO, DISOLUCION] }
+        - name: estado
+          in: query
+          required: false
+          schema: { type: string, enum: [ABIERTO, APROBADO, EJECUTADO, EXPIRADO, RECHAZADO] }
+        - name: referenciaAfectadaId
+          in: query
+          required: false
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Acuerdos del grupo
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/AcuerdoDelGrupo' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU63-01 NO_PARTICIPA_DEL_GRUPO
     post:
       operationId: proponerAcuerdo             # CU-63
       summary: Proponer un acuerdo y abrir su votación
@@ -156,6 +533,7 @@ paths:
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU63-01 PROPONENTE_NO_HABILITADO · AP-CU63-02 ACUERDO_DUPLICADO
+          # AP-CU63-06 TRASPASO_SIN_ENTRANTE (TRASPASO_CUPO sin cupo, sin quien entra, o quien entra no participa)
 
   /acuerdos/{acuerdoId}/votos:
     post:
@@ -187,33 +565,6 @@ paths:
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU63-03 VOTO_YA_EMITIDO · AP-CU63-04 VOTACION_CERRADA
           # AP-CU63-05 PARTE_INTERESADA
-
-  /turnos/permutas:
-    post:
-      operationId: solicitarPermuta            # CU-62
-      summary: Solicitar la permuta de dos turnos
-      description: >-
-        Sin aceptacion de la contraparte no hay nada: la solicitud nace PENDIENTE.
-        Si alguna parte tiene deuda no se permuta — adelantar el cobro de un moroso
-        lo paga el grupo entero.
-      parameters:
-        - $ref: '#/components/parameters/ClaveIdempotencia'
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema: { $ref: '#/components/schemas/EntradaPermuta' }
-      responses:
-        '201':
-          description: Solicitud creada, a la espera de la contraparte
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/SalidaPermuta' }
-        '422':
-          $ref: '#/components/responses/ReglaDeNegocio'
-          # AP-CU62-01 TURNO_NO_PERMUTABLE  · AP-CU62-02 SOLICITANTE_EN_MORA
-          # AP-CU62-03 CONTRAPARTE_EN_MORA  · AP-CU62-04 REGLAMENTO_NO_PERMITE
-          # AP-CU62-05 ACUERDO_SIN_QUORUM
 
   /grupos/{grupoId}/retiros:
     post:
@@ -247,15 +598,24 @@ paths:
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU65-01 PARTICIPANTE_NO_ACTIVO · AP-CU65-02 POSICION_DEUDORA_SIN_PLAN
           # AP-CU65-03 RETIRO_RECHAZADO_POR_GRUPO
+        '403':
+          description: Quien llama no es participante activo del grupo, o el `participanteId` deprecado no es el suyo (AP-SEG-01)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
 
   /grupos/{grupoId}/cupos/{cupoId}/traspasos:
     post:
       operationId: traspasarCupo               # CU-64
       summary: Traspasar un cupo a otro participante
       description: >-
+        Lo ejecuta quien tiene el cupo, con la votacion del grupo APROBADA sobre ese
+        cupo (acuerdo TRASPASO_CUPO con referenciaAfectadaId = cupoId; siempre se
+        exige, decision 2026-10-30). El acuerdo se usa una sola vez.
+
         El TURNO no se toca: la posicion en el calendario es del cupo, no de la
         persona. Si se moviera, traspasar seria una forma de adelantar el propio
-        turno y el sorteo dejaria de significar nada.
+        turno y el orden por calificacion dejaria de significar nada.
 
         Y la deuda no viaja con el cupo: las obligaciones vencidas se quedan con
         quien las genero. Sin eso, un cupo seria una forma de venderle a alguien la
@@ -285,7 +645,17 @@ paths:
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU64-01 CUPO_NO_TRASPASABLE     · AP-CU64-02 SALIENTE_CON_DEUDA
           # AP-CU64-03 ENTRANTE_SIN_KYC        · AP-CU64-04 ENTRANTE_SIN_REPUTACION
-          # AP-CU64-05 ACUERDO_REQUERIDO
+          # AP-CU64-05 ACUERDO_REQUERIDO       · AP-CU64-06 NO_ES_TITULAR
+          # Etapa minima (2026-10-30): quien entra por debajo de la etapa minima del grupo es
+          # AP-CU64-04 ENTRANTE_SIN_REPUTACION (detalle.etapaMinima): el codigo de este caso de uso
+          # para ese mismo motivo, no AP-CU68-03. Su desbloqueo excedido: AP-CU69-18.
+          # La etapa del entrante es de OTRA persona: grupos la lee con su identidad de servicio
+          # (`GET /reputacion/etapas/de-personas` de transparencia), nunca con el puntaje exacto.
+          # El traspaso NO es un ingreso nuevo: AP-CU69-17 no aplica (el cupo ya existe y sigue ocupado).
+        '503':
+          $ref: '#/components/responses/ServicioNoDisponible'
+          # AP-CU64-07 IDENTIDAD_NO_DISPONIBLE (D26): identidad no contesto al verificar el KYC del entrante; no se
+          # creo nada y se puede reintentar (cabecera Retry-After, en segundos).
 
   /grupos/{grupoId}/invitaciones:
     post:
@@ -324,6 +694,96 @@ paths:
           # AP-CU69-03 YA_ES_PARTICIPANTE · AP-CU69-04 TOPE_REENVIOS
           # AP-CU69-05 TOKEN_INVALIDO     · AP-CU69-06 REFERENCIA_DUPLICADA
           # AP-CU69-07 EMISOR_NO_HABILITADO
+          # AP-CU69-08 LIMITE_DIARIO_DE_INVITACIONES (emitido por identidad)
+          # AP-CU69-09 INVITACION_VIGENTE_EXISTENTE (revocarla antes de emitir otra)
+          # AP-CU69-17 GRUPO_YA_INICIADO (2026-10-30)
+          # La etapa minima y el desbloqueo (AP-CU68-03 · AP-CU69-18) NO se informan al emitir: decirle a
+          # quien invita que el invitado no llega a la etapa es contarle la reputacion de otra persona
+          # (regla 90.2.8). Se aplican cuando el invitado canjea o acepta, en su propia sesion.
+
+  /grupos/{grupoId}/enlace-del-grupo:
+    post:
+      operationId: generarEnlaceDelGrupo       # CU-69 · enlace del grupo
+      summary: El organizador genera el enlace (y QR) del grupo; anula el anterior
+      description: >-
+        Un enlace para CUALQUIER persona: no da entrada, cada pedido es una solicitud que el
+        organizador aprueba (CU-68). Vence a los 7 dias. Un grupo tiene un solo enlace
+        activo: generar otro anula el anterior. El codigo viaja solo en esta respuesta; la
+        base guarda su hash.
+      parameters:
+        - name: grupoId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '201':
+          description: Enlace generado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaEnlaceDelGrupo' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU69-07 EMISOR_NO_HABILITADO · AP-CU69-01 SIN_CUPOS_LIBRES · AP-CU69-12 GRUPO_TODAVIA_NO_ABIERTO
+
+  /grupos/{grupoId}/enlace-del-grupo/anulacion:
+    post:
+      operationId: anularEnlaceDelGrupo
+      summary: El organizador anula el enlace activo del grupo; deja de servir
+      parameters:
+        - name: grupoId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '204':
+          description: Anulado (o no habia enlace activo)
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU69-07 EMISOR_NO_HABILITADO
+
+  /grupos/enlace-del-grupo/consultar:
+    post:
+      operationId: consultarEnlaceDelGrupo
+      summary: Ver el grupo de un enlace vigente, sin datos de sus integrantes
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaCodigoDeEnlace' }
+      responses:
+        '200':
+          description: Lo necesario para decidir si pedir unirse
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DetalleEnlaceDelGrupo' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU69-11 ENLACE_INVALIDO
+
+  /grupos/enlace-del-grupo/solicitudes:
+    post:
+      operationId: solicitarIngresoPorEnlace
+      summary: Pedir unirse al grupo con su enlace; queda PENDIENTE de que el organizador apruebe
+      description: >-
+        Mismas precondiciones que postular (CU-68): KYC, restricciones, reputacion, cupos.
+        Repetir devuelve la misma solicitud pendiente.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaSolicitudPorEnlace' }
+      responses:
+        '201':
+          description: Solicitud pendiente
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaSolicitudPorEnlace' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU69-11 ENLACE_INVALIDO · AP-CU69-03 YA_ES_PARTICIPANTE
+          # AP-CU68-02 KYC_INSUFICIENTE · AP-CU68-04 SIN_CUPOS_LIBRES · AP-CU68-01 RESTRICCION_VIGENTE
+          # AP-CU69-17 GRUPO_YA_INICIADO · AP-CU68-03 REPUTACION_INSUFICIENTE (detalle.etapaMinima)
+          # AP-CU69-18 DESBLOQUEO_DE_ETAPA_EXCEDIDO (detalle.cuposMax, detalle.aporteMax, detalle.moneda)
 
   /grupos/invitaciones/enlace/consultar:
     post:
@@ -347,6 +807,11 @@ paths:
     post:
       operationId: aceptarInvitacionPorEnlace
       summary: Firmar el reglamento y ocupar un cupo usando el enlace una sola vez
+      description: >-
+        INTERRUPTOR `aportaya.grupos.admision.humana-obligatoria` (decision pendiente de negocio y cumplimiento): encendido
+        (valor de produccion) esta puerta, que crea al participante ACTIVO sin expediente humano, se cierra con 422
+        `AP-CU69-10`; el camino es el canje de la invitacion (`canjearInvitacion`), que deja una solicitud pendiente de
+        backoffice. Apagado conserva el comportamiento de TEST.
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
       requestBody:
@@ -362,6 +827,255 @@ paths:
               schema: { $ref: '#/components/schemas/SalidaAceptacionInvitacion' }
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU69-10 ADMISION_HUMANA_OBLIGATORIA · AP-CU69-17 GRUPO_YA_INICIADO
+          # AP-CU68-03 REPUTACION_INSUFICIENTE (detalle.etapaMinima)
+          # AP-CU69-18 DESBLOQUEO_DE_ETAPA_EXCEDIDO (detalle.cuposMax, detalle.aporteMax, detalle.moneda)
+
+  /grupos/obligaciones/admisibilidad:
+    get:
+      operationId: consultarAdmisibilidadDePago   # CU-21
+      summary: Si quien pregunta puede pagar esa obligacion, y si el periodo sigue abierto
+      description: >-
+        Lo pregunta `aportes` ANTES de registrar un pago (B15/B5). `esDelUsuario` es si el
+        participante es la persona de la sesion: pagar la obligacion de otro no es un favor, es
+        un registro falso. `periodoAbierto` es falso para un periodo CERRADO, LIQUIDADO o
+        CANCELADO; PROGRAMADO y EN_GRACIA siguen admitiendo el pago.
+      parameters:
+        - name: participanteId
+          in: query
+          required: true
+          schema: { type: string, format: uuid }
+        - name: periodoId
+          in: query
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: La admisibilidad, sin datos de nadie mas
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdmisibilidadDePago' }
+
+  /grupos/periodos/{periodoId}/calendario-de-aportes:
+    get:
+      operationId: consultarCalendarioDeAportes   # CU-21 · H8.S1.M1 (el productor del hecho que `aportes` consume)
+      summary: Quien aporta, cuanto y hasta cuando en un periodo (hecho de grupos para generar obligaciones)
+      description: >-
+        [CONTRATO · LO PIDE `aportes`] Para generar las obligaciones de un periodo `aportes` no cree nada que
+        afirme el cliente: pregunta aqui quien es titular de cada cupo OCUPADO, el turno (numero de periodo),
+        cuanto aporta cada cupo y las fechas del reglamento. El importe de un cupo es el aporte del grupo por
+        la fraccion del cupo (redondeo half-even a 2 decimales; las fracciones distintas de 1 son una
+        ambiguedad abierta, ver docs/trabajo/2026-10-08-endurecimiento-integral/evidencia/carril-B3/). Exige
+        `ADMIN_PLATAFORMA`: es el permiso de quien dispara la generacion y su token viaja en la llamada entre
+        servicios; un participante recibe 403 aunque sea titular de un cupo del periodo, porque el calendario
+        enumera a TODOS los titulares. Se lee con rol de sistema (la politica de fila no deja ver cupos ajenos)
+        y la autorizacion ya la hizo el permiso. Un periodo que no existe responde 422 `AP-CU21-08`.
+      parameters:
+        - name: periodoId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: El calendario de aportes del periodo, tal cual lo afirma grupos
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CalendarioDeAportes' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+
+  /grupos/mis-limites:
+    get:
+      operationId: consultarMisLimites          # CU-69
+      summary: Cuantos grupos organizo y en cuantos participo, contra su tope
+      description: >-
+        Para que la app muestre los contadores y no ofrezca lo que el servidor va a rechazar. El tope de participar
+        se aplica al entrar a un grupo (AP-CU69-15); esto solo lo informa. Desde 3.0.0 `limiteDeOrganizar`
+        llega siempre nulo (ya no hay habilitacion que lo fije).
+      responses:
+        '200':
+          description: Mis contadores
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MisLimites' }
+
+  /grupos/participaciones:
+    get:
+      operationId: listarMisParticipaciones      # CU-68
+      summary: Los grupos en los que participo
+      description: >-
+        Lo que la app necesita para abrir sus pantallas (estado de aporte, retiro): el
+        identificador de MI participacion en cada grupo. Solo lo propio, nunca el de otros.
+      responses:
+        '200':
+          description: Mis participaciones vigentes, la mas reciente primero
+          content:
+            application/json:
+              schema:
+                type: array
+                maxItems: 50
+                items: { $ref: '#/components/schemas/Participacion' }
+
+  /grupos/{grupoId}/solicitudes:
+    get:
+      operationId: listarSolicitudesDeIngreso   # CU-68
+      summary: Solicitudes de ingreso PENDIENTES de un grupo
+      description: >-
+        La cola del organizador: quien pidio entrar, con el puntaje y el motivo que
+        escribio. Solo las PENDIENTES; las resueltas quedan en el historial.
+      parameters:
+        - name: grupoId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Solicitudes pendientes, la mas antigua primero
+          content:
+            application/json:
+              schema:
+                type: array
+                maxItems: 200
+                items: { $ref: '#/components/schemas/SolicitudDeIngreso' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+
+  /grupos/{grupoId}/detalle:
+    get:
+      operationId: consultarDetalleDelGrupo     # CU-69
+      summary: El grupo visto por uno de sus integrantes
+      description: >-
+        Resumen del grupo y una fila por cupo: quien lo ocupa (nombre visible), si ya firmo el
+        reglamento y su turno cuando el grupo ya se inicio. Solo para integrantes del grupo. No lleva
+        telefono ni correo de nadie (decision del dueño 2026-10-20). Dice ademas si quien consulta
+        tiene que firmar y si puede iniciar el grupo.
+
+        Etapa de cada ocupante (decision del dueño 2026-10-30): solo la etapa (codigo y nombre),
+        nunca el puntaje, y solo a quien integra el grupo (la misma barrera de `AP-CU69-14`). Grupos
+        la lee de `transparencia` con su identidad de servicio `SERVICIO_GRUPOS`
+        (`GET /reputacion/etapas/de-personas`); ya no usa `GET /reputacion/{usuarioId}/puntaje` para
+        otra persona, que ahora responde 403. Si transparencia no contesta, el detalle sale igual
+        sin `etapa` en cada integrante (la etapa aca es informativa; para decidir un ingreso
+        se falla cerrado).
+      parameters:
+        - name: grupoId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: El grupo y sus cupos
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DetalleDelGrupo' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU69-14 NO_ES_INTEGRANTE
+
+  /grupos/{grupoId}/integrantes/{usuarioId}/comparte:
+    get:
+      operationId: consultarSiCompartenGrupo    # perfil del integrante (2026-10-21)
+      summary: Si quien pregunta y otra persona son integrantes del mismo grupo
+      description: >-
+        Lo preguntan `identidad` (el telefono) y `transparencia` (la reputacion) antes de mostrarle a
+        alguien el perfil de un integrante: el dueño decidio el 2026-10-21 que esos datos los ve solo
+        quien esta en el mismo grupo, y la pertenencia es de este servicio. Quien pregunta sale del
+        token, nunca de la peticion. Integrante es quien esta en el grupo y no se fue (ni RETIRADO,
+        EXPULSADO, REEMPLAZADO, POSTULANTE o INVITADO), igual que en `/detalle`. No dice nada mas:
+        ni el estado ni el cupo del otro.
+      parameters:
+        - name: grupoId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: usuarioId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Si los dos son integrantes del grupo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PertenenciaCompartida' }
+
+  /grupos/{grupoId}/reglamento/firma:
+    post:
+      operationId: firmarReglamentoDelGrupo     # CU-69
+      summary: Firmar el reglamento y ocupar el cupo reservado
+      description: >-
+        Quien fue aceptado (o el organizador) firma el texto EXACTO del reglamento, identificado por
+        su hash: queda ACTIVO y su cupo pasa de RESERVADO a OCUPADO. Firmar otra vez no repite nada.
+
+        Desde 2.0.0 (ADR-059, 2026-12-02) la ultima firma YA NO conforma el grupo: con todos los cupos
+        ocupados queda ABIERTO_A_INSCRIPCION y listo para iniciar (`puedoIniciar`); el unico paso a
+        CONFORMADO es `iniciarGrupo`, que arma el calendario, abre la cuota 1 y fija el orden de cobro
+        por la calificacion (P-17.3).
+
+        Version nueva (2026-10-30): la misma operacion acepta la version vigente cuando quien ya es
+        integrante ACTIVO no la tiene aceptada (la que publica `iniciarGrupo` al achicar). Manda el
+        hash de esa version (`DetalleDelGrupo.reglamento.hash`): se registra su aceptacion para esa
+        version y el cupo no cambia. Un hash que no es el de la version vigente responde
+        `AP-CU69-05`. Con la version vigente ya aceptada es un reintento: devuelve lo mismo, sin
+        otra aceptacion. `AP-CU69-13` queda para quien no integra el grupo, o lo integra y no tiene
+        nada que firmar ni aceptar.
+      parameters:
+        - name: grupoId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaFirmaDeReglamento' }
+      responses:
+        '200':
+          description: La firma y el estado del grupo despues de ella
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaFirmaDeReglamento' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU69-05 REGLAMENTO_CAMBIO · AP-CU69-13 SIN_FIRMA_PENDIENTE · AP-CU69-01 SIN_CUPOS_LIBRES
+
+  /grupos/solicitudes/{solicitudId}/decision:
+    post:
+      operationId: decidirSolicitudDeIngreso    # CU-68
+      summary: Aceptar o rechazar una solicitud de ingreso
+      description: >-
+        Quien decide es el organizador del grupo o backoffice (ADMIN_PLATAFORMA): sin propuesta del organizador
+        no hay expediente que backoffice pueda resolver, y la solicitud quedaba sin nadie que la decidiera.
+        Nadie decide su propia solicitud. Aceptada, EN LA MISMA TRANSACCION:
+        se reserva un cupo libre, nace el participante pendiente de firmar el
+        reglamento y se emite el evento. Rechazada, queda el motivo en el evento.
+
+        INTERRUPTOR `aportaya.grupos.admision.humana-obligatoria` (decision pendiente de negocio y cumplimiento): encendido
+        (valor de produccion) esta puerta se cierra con 422 `AP-CU68-15` y la decision del organizador pasa por
+        `proponerAdmision`, que resuelve backoffice; apagado conserva el comportamiento de TEST.
+      parameters:
+        - name: solicitudId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaDecisionDeIngreso' }
+      responses:
+        '200':
+          description: La solicitud resuelta
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaDecisionDeIngreso' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU68-04 SIN_CUPOS_LIBRES · AP-CU68-08 SOLICITUD_NO_ENCONTRADA
+          # AP-CU68-09 SOLICITUD_YA_RESUELTA · AP-CU68-10 MOTIVO_REQUERIDO
+          # Al ACEPTAR: AP-CU69-17 GRUPO_YA_INICIADO · AP-CU68-03 REPUTACION_INSUFICIENTE (detalle.etapaMinima)
+          # AP-CU69-18 DESBLOQUEO_DE_ETAPA_EXCEDIDO (el puntaje pudo bajar desde que se pidio)
 
   /grupos/{grupoId}/postulaciones:
     post:
@@ -394,10 +1108,13 @@ paths:
               schema: { $ref: '#/components/schemas/SalidaPostulacion' }
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU68-16 INGRESO_SOLO_POR_INVITACION (H3.S4.M1): se entra con el enlace de invitacion de un miembro
           # AP-CU68-01 RESTRICCION_VIGENTE     · AP-CU68-02 KYC_INSUFICIENTE
           # AP-CU68-03 REPUTACION_INSUFICIENTE · AP-CU68-04 SIN_CUPOS_LIBRES
           # AP-CU68-05 CONCENTRACION_DE_RIESGO · AP-CU68-06 SOLICITUD_DUPLICADA
           # AP-CU68-07 PROPUESTA_EXPIRADA
+          # AP-CU69-17 GRUPO_YA_INICIADO · AP-CU68-03 tambien por etapa minima (detalle.etapaMinima)
+          # AP-CU69-18 DESBLOQUEO_DE_ETAPA_EXCEDIDO (detalle.cuposMax, detalle.aporteMax, detalle.moneda)
 
   /grupos:
     post:
@@ -405,17 +1122,22 @@ paths:
       summary: Crear el grupo y disparar el congelamiento del tarifario
       description: >-
         El grupo nace BORRADOR y emite `grupos.grupo_creado`; `tarifas` congela el
-        precio y `nucleo-financiero` abre la cuenta del grupo al consumirlo. Pasa a
-        ABIERTO_A_INSCRIPCION cuando los dos respondieron.
+        precio al consumirlo y responde `tarifas.tarifa_congelada`, y el grupo pasa a
+        ABIERTO_A_INSCRIPCION al consumir esa respuesta. `nucleo-financiero` abre la
+        cuenta del grupo al consumir `grupo_creado`; la apertura de inscripciones no
+        la espera (supuesto A1, a confirmar con producto y con ese servicio).
 
         Que nazca en borrador no es un rodeo: un grupo sin precio congelado no puede
         recibir a nadie, porque el precio es justamente lo que cada participante
         acepta al firmar el reglamento. Dejarlo abierto antes seria pedirle a alguien
         que se comprometa a un costo que todavia no existe.
 
-        La cuenta del grupo tiene por titular al GRUPO y nunca al organizador
-        (R-GRP-04): si fuera del organizador, la plata del grupo estaria a nombre de
+        La cuenta del grupo tiene por titular al GRUPO y nunca a quien lo administra
+        (R-GRP-04): si fuera del administrador, la plata del grupo estaria a nombre de
         una persona.
+
+        Quien llama es un participante con KYC aprobado (minimo BASICO): queda como administrador del grupo, sin
+        custodia (D25, regla 91.5). Sin KYC suficiente, 422 `AP-CU20-05` y no se crea nada.
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
       requestBody:
@@ -431,14 +1153,53 @@ paths:
               schema: { $ref: '#/components/schemas/SalidaGrupo' }
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
-          # AP-CU20-01 SIN_TARIFARIO_VIGENTE     · AP-CU20-02 ORGANIZADOR_NO_HABILITADO
+          # AP-CU20-01 SIN_TARIFARIO_VIGENTE     · AP-CU20-02 CLAVE_DE_OTRA_CREACION
           # AP-CU20-03 TARIFA_YA_CONGELADA       · AP-CU20-04 SERVICIO_NO_AUTORIZADO
+          # AP-CU20-05 KYC_INSUFICIENTE_DEL_CREADOR (AP-CU20-06 retirado en 3.0.0)
+          # AP-CU20-07 DESBLOQUEO_DE_ETAPA_EXCEDIDO (cupos o aporte por encima de lo que desbloquea la etapa del
+          #            organizador; solo cuentan los desbloqueos VIGENTE · detalle.cuposMax, detalle.aporteMax, detalle.moneda)
+          # AP-CU20-08 ETAPA_MINIMA_INVALIDA (no esta en el catalogo, o esta por encima de la etapa del organizador)
+          # AP-CU20-09 LIMITE_DEL_PILOTO_DE_GRUPOS (D31: ya hay `detalle.maximo` grupos vivos en la plataforma; 422; con
+          #            maximo 0 es la pausa de altas. Parametro `aportaya.piloto.max-grupos-vivos`, fuente: Pablo, D31, 2026-12-09)
+
+  /grupos/participantes/resolver-alias:
+    post:
+      operationId: resolverAliasPorCuerpo
+      summary: A que persona apunta un alias (el alias viaja en el cuerpo, no en la URL)
+      description: >-
+        Version 2 de `resolverAlias` (tanda2-l3l5 H1.S1.M5, F1.L3.M03, DINERO-002 y OBSERV-001). Misma pregunta de
+        `nucleo-financiero` para transferir a un alias (CU-12), pero el nombre visible de una persona ya no entra en
+        el path ni en los logs de cada salto.
+
+        Tres respuestas, no dos: una persona (`existe: true` e `usuarioId`), ninguna (`existe: false`) o MAS DE UNA
+        con ese alias entre las que la sesion puede ver (422 `AP-CU12-20`, `ALIAS_AMBIGUO`). Un destino ambiguo no
+        se resuelve por azar: la transferencia se rechaza y la persona usa otro dato del destinatario.
+        Devuelve el identificador y nada mas, como la v1.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaResolverAlias' }
+      responses:
+        '200':
+          description: La persona del alias, o ninguna (existe false)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AliasResuelto' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU12-20 ALIAS_AMBIGUO (dos o mas personas visibles con ese alias)
 
   /grupos/participantes/alias/{alias}:
     get:
       operationId: resolverAlias
-      summary: A que persona apunta un alias
+      deprecated: true
+      summary: A que persona apunta un alias (v1 deprecada, usar resolverAliasPorCuerpo)
       description: >-
+        DEPRECADA el 2026-12-10 (retiro previsto: una vez migrado `nucleo-financiero`, que ya usa la v2; fecha de
+        retiro a confirmar con Pablo). El alias en el path queda en los logs de cada salto. Con un alias de varias
+        personas contesta `existe: false` (compatibilidad); la v2 distingue ese caso con 422.
+
         La pregunta `nucleo-financiero` para transferir a un alias (CU-12). El alias
         vive en `grupos.participante` y ese esquema no se lee desde afuera
         (invariante 11).
@@ -477,12 +1238,46 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ActividadEnGrupos' }
+        '403':
+          description: >-
+            Se pregunto por OTRA persona sin `BILLETERA_VER_TERCEROS`: la actividad de una persona es un dato suyo (H1.S2.M3, BOLA).
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /grupos/participantes/{participanteId}/titular:
+    get:
+      operationId: consultarTitularDelParticipante
+      summary: De que usuario es un participante (CU-25, expediente automatico)
+      description: >-
+        [CONTRATO · SOLO SERVICIO] La usa `garantia` para abrir el expediente automatico de CU-25 contra la PERSONA de
+        una cuota en mora: el hecho que llega de `aportes` solo trae el `participanteId`. Exige la identidad de
+        servicio `SERVICIO_GARANTIA`; una persona recibe 403. Respuesta minima (96.5.3): solo el id del participante y el
+        del usuario, sin nombre, alias ni estado. Un participante inexistente es 404 sin cuerpo. No es un directorio:
+        no se busca por usuario ni se lista.
+      parameters:
+        - name: participanteId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: El usuario titular del participante
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TitularDelParticipante' }
+        '404':
+          description: El participante no existe; sin cuerpo
 
   /grupos/sorteos/{sorteoId}/paquete:
     get:
       operationId: consultarPaqueteDelSorteo
       summary: El paquete publicado de un sorteo, para poder recomputarlo
       description: >-
+        Sirve a los sorteos historicos y, desde la decision P-19 (2026-12-02), al sorteo de desempate
+        que deja cada inicio de un grupo por calificacion. Baraja el plantel completo: el paquete no
+        dice quien tiene historial ni trae puntajes.
+
         La pregunta `transparencia` para CU-61. Trae lo que hace falta para rehacer el
         sorteo desde afuera: el hash comprometido, la semilla revelada, las entropias,
         el metodo y el orden publicado.
@@ -513,28 +1308,71 @@ components:
         seguro, y la clave se valida ANTES de escribir (invariante 7).
       schema: { type: string, format: uuid }
   schemas:
+    EntradaDecisionIngreso:
+      type: object
+      additionalProperties: false
+      required: [decision, motivo, revisionEsperada]
+      properties:
+        decision: { type: string, enum: [ACEPTAR, RECHAZAR] }
+        motivo: { type: string, minLength: 1, maxLength: 1000 }
+        revisionEsperada: { type: integer, minimum: 0 }
+        propuestaId: { type: string, format: uuid, description: Obligatoria para resolver; debe ser la propuesta vigente }
+    EntradaSustitucionAdministrador:
+      type: object
+      additionalProperties: false
+      required: [nuevoAdministradorId, motivo]
+      properties:
+        nuevoAdministradorId: { type: string, format: uuid, description: Usuario que pasa a administrar }
+        motivo: { type: string, minLength: 1, maxLength: 1000 }
+    SustitucionAdministrador:
+      type: object
+      additionalProperties: false
+      required: [id, grupoId, salienteParticipanteId, entranteParticipanteId, motivo, obligacionesConservadas, ocurridaEn]
+      properties:
+        id: { type: string, format: uuid }
+        grupoId: { type: string, format: uuid }
+        salienteParticipanteId: { type: string, format: uuid }
+        entranteParticipanteId: { type: string, format: uuid }
+        motivo: { type: string }
+        obligacionesConservadas: { type: string }
+        ocurridaEn: { type: string, format: date-time }
+    DecisionIngreso:
+      type: object
+      required: [id, solicitudId, fase, decision, actorId, motivo, revision, evidenciaAlgoritmo, ocurridaEn, correlacionId]
+      properties:
+        id: { type: string, format: uuid }
+        solicitudId: { type: string, format: uuid }
+        fase: { type: string }
+        decision: { type: string }
+        actorId: { type: string, format: uuid }
+        motivo: { type: string }
+        propuestaId: { type: string, format: uuid }
+        participanteId: { type: string, format: uuid }
+        revision: { type: integer }
+        evidenciaAlgoritmo: { type: string }
+        versionMotor: { type: string, description: Version (id del criterio) del motor que recomendo }
+        recomendacionAlgoritmo: { type: string, enum: [ACEPTAR, REVISION_HUMANA], description: El motor nunca recomienda rechazar por su cuenta }
+        apartamiento: { type: boolean, description: La persona decidio en contra de la lectura del motor }
+        ocurridaEn: { type: string, format: date-time }
+        correlacionId: { type: string, format: uuid }
     EntradaGrupo:
       type: object
       additionalProperties: false
-      required: [nombre, montoAporte, periodicidad, cupos, diaCobro, modalidadTurnos, fechaDeInicio]
+      required: [nombre, montoAporte, periodicidad, cupos, diaCobro, fechaDeInicio]
       properties:
         nombre:       { type: string, minLength: 3, maxLength: 80 }
         montoAporte:  { $ref: '#/components/schemas/Dinero' }
         periodicidad: { type: string, enum: [SEMANAL, QUINCENAL, MENSUAL, BIMENSUAL] }
         cupos:        { type: integer, minimum: 3, maximum: 40 }
         diaCobro:     { type: integer, minimum: 1, maximum: 28 }
-        modalidadTurnos:
-          type: string
-          enum: [SORTEO_ALEATORIO, ORDEN_DE_INGRESO, ACUERDO_MANUAL]
         fechaDeInicio: { type: string, format: date }
-        organizadorId:
+        etapaMinima:
           type: [string, 'null']
-          format: uuid
+          pattern: '^[A-Z][A-Z_]{1,29}$'
           description: >-
-            Quien lo administra, cuando lo administra alguien. Un grupo sin
-            organizador lo lleva la plataforma, y entonces nadie cobra por administrarlo
-            (RN-18).
-        permitePermutaDeTurnos: { type: boolean, default: false }
+            Codigo de la etapa minima para entrar (catalogo `GET /reputacion/etapas` de
+            `transparencia`). Entra quien tiene un puntaje mayor o igual al `desde` de esa etapa.
+            Omitida o nula: la etapa actual del creador. No puede estar por encima de la etapa del creador (AP-CU20-08).
     SalidaGrupo:
       type: object
       additionalProperties: false
@@ -542,31 +1380,6 @@ components:
       properties:
         grupoId:         { type: string, format: uuid }
         fondoPorPeriodo: { type: string, pattern: '^-?\d+\.\d{2}$' }
-    EntradaCompromiso:
-      type: object
-      additionalProperties: false
-      properties:
-        entropias:
-          type: array
-          items: { type: string, maxLength: 120 }
-          description: >-
-            Lo que aportan los participantes al azar del sorteo. Cuantas mas manos
-            distintas, menos posible es que una sola elija el resultado.
-    EntradaRevelacion:
-      type: object
-      additionalProperties: false
-      required: [sorteoId, semilla]
-      properties:
-        sorteoId: { type: string, format: uuid }
-        semilla:
-          type: string
-          description: >-
-            La que se comprometio. Se devuelve aca porque el compromiso la entrego una
-            sola vez: guardarla del lado del servidor entre las dos fases haria posible
-            cambiarla, que es justo lo que el protocolo evita.
-        entropias:
-          type: array
-          items: { type: string, maxLength: 120 }
     EntradaAcuerdo:
       type: object
       additionalProperties: false
@@ -575,9 +1388,15 @@ components:
         grupoId: { type: string, format: uuid }
         tipo:
           type: string
-          enum: [CONDONACION, EXPULSION, PERMUTA, TRASPASO_CUPO, CAMBIO_REGLAMENTO, DISOLUCION, REPETIR_SORTEO]
+          enum: [TRASPASO_CUPO, DISOLUCION]
         descripcion:          { type: string, minLength: 20, maxLength: 1000 }
         referenciaAfectadaId: { type: [string, 'null'], format: uuid }
+        usuarioEntranteId:
+          type: [string, 'null']
+          format: uuid
+          description: >-
+            Solo en TRASPASO_CUPO, y ahi obligatorio: quien entra al cupo. El grupo vota el traspaso
+            a ESA persona, y CU-64 solo acepta el acuerdo para ella.
         diasVotacion:         { type: integer, minimum: 1, maximum: 15, default: 5 }
     EntradaVoto:
       type: object
@@ -585,6 +1404,18 @@ components:
       required: [voto]
       properties:
         voto: { type: string, enum: [A_FAVOR, EN_CONTRA, ABSTENCION] }
+    AcuerdoDelGrupo:
+      type: object
+      additionalProperties: false
+      required: [acuerdoId, tipo, estado, descripcion, cierraEn]
+      properties:
+        acuerdoId:            { type: string, format: uuid }
+        tipo:                 { type: string, description: Tipo del contrato (TRASPASO_CUPO, PERMUTA, ...) }
+        estado:               { type: string, enum: [ABIERTO, APROBADO, EJECUTADO, EXPIRADO, RECHAZADO] }
+        descripcion:          { type: string }
+        referenciaAfectadaId: { type: [string, 'null'], format: uuid }
+        usuarioEntranteId:    { type: [string, 'null'], format: uuid, description: En un traspaso, quien entra al cupo }
+        cierraEn:             { type: string, format: date-time }
     SalidaAcuerdo:
       type: object
       additionalProperties: false
@@ -592,28 +1423,18 @@ components:
       properties:
         acuerdoId: { type: string, format: uuid }
         estado:    { type: string }
-    EntradaPermuta:
-      type: object
-      additionalProperties: false
-      required: [turnoOrigenId, turnoDestinoId, contraparteId, motivo]
-      properties:
-        turnoOrigenId:  { type: string, format: uuid }
-        turnoDestinoId: { type: string, format: uuid }
-        contraparteId:  { type: string, format: uuid }
-        motivo:         { type: string, minLength: 10, maxLength: 300 }
-    SalidaPermuta:
-      type: object
-      additionalProperties: false
-      required: [solicitudId, estado]
-      properties:
-        solicitudId: { type: string, format: uuid }
-        estado:      { type: string, enum: [PENDIENTE, ACEPTADA, RECHAZADA, EJECUTADA] }
     EntradaRetiro:
       type: object
       additionalProperties: false
-      required: [participanteId, motivo]
+      required: [motivo]
       properties:
-        participanteId:   { type: string, format: uuid }
+        participanteId:
+          type: string
+          format: uuid
+          deprecated: true
+          description: >-
+            DEPRECADO (F1.L3.M04, retiro 2027-02-28). Se retira siempre quien llama, del grupo de la
+            ruta. Si se envía y no es el participante de quien llama, la respuesta es 403.
         motivo:           { type: string, minLength: 10, maxLength: 400 }
         aceptaPlanDePago: { type: boolean, default: false }
     SalidaRetiro:
@@ -653,6 +1474,52 @@ components:
         invitacionId: { type: [string, 'null'], format: uuid }
         mensaje:      { type: string }
         enlace:       { type: [string, 'null'], description: Enlace para compartir por el canal elegido }
+        token: { type: string, description: Secreto para compartir; no registrar ni incluir en URL de consulta }
+        expiraEn: { type: string, format: date-time }
+    SalidaEnlaceDelGrupo:
+      type: object
+      additionalProperties: false
+      required: [enlaceId, codigo, expiraEn]
+      properties:
+        enlaceId: { type: string, format: uuid }
+        codigo:
+          type: string
+          pattern: '^[0-9a-f-]{36}\.[0-9a-f]{64}$'
+          description: Secreto para compartir (en el enlace y el QR); no registrar
+        expiraEn: { type: string, format: date-time }
+    EntradaCodigoDeEnlace:
+      type: object
+      additionalProperties: false
+      required: [codigo]
+      properties:
+        codigo: { type: string, pattern: '^[0-9a-f-]{36}\.[0-9a-f]{64}$' }
+    DetalleEnlaceDelGrupo:
+      type: object
+      additionalProperties: false
+      required: [grupoId, nombre, montoAporte, moneda, periodicidad, cuposLibres, expiraEn]
+      properties:
+        grupoId: { type: string, format: uuid }
+        nombre: { type: string }
+        montoAporte: { type: string }
+        moneda: { type: string }
+        periodicidad: { type: string }
+        cuposLibres: { type: integer, minimum: 0 }
+        expiraEn: { type: string, format: date-time }
+    EntradaSolicitudPorEnlace:
+      type: object
+      additionalProperties: false
+      required: [codigo]
+      properties:
+        codigo: { type: string, pattern: '^[0-9a-f-]{36}\.[0-9a-f]{64}$' }
+        mensaje: { type: [string, 'null'], maxLength: 300 }
+    SalidaSolicitudPorEnlace:
+      type: object
+      additionalProperties: false
+      required: [solicitudId, grupoId, estado]
+      properties:
+        solicitudId: { type: string, format: uuid }
+        grupoId: { type: string, format: uuid }
+        estado: { type: string, enum: [PENDIENTE] }
     EntradaEnlaceInvitacion:
       type: object
       additionalProperties: false
@@ -688,6 +1555,20 @@ components:
       properties:
         grupoId: { type: string, format: uuid }
         participanteId: { type: string, format: uuid }
+    CanjeInvitacion:
+      type: object
+      additionalProperties: false
+      required: [token, cuposSolicitados]
+      properties:
+        token: { type: string, pattern: '^[0-9a-f]{64}$', writeOnly: true }
+        cuposSolicitados: { type: integer, minimum: 1, maximum: 3 }
+        mensaje: { type: string, maxLength: 300 }
+    SalidaCanjeInvitacion:
+      type: object
+      required: [solicitudId, estado]
+      properties:
+        solicitudId: { type: string, format: uuid }
+        estado: { type: string, enum: [PENDIENTE_BACKOFFICE] }
     EntradaPostulacion:
       type: object
       additionalProperties: false
@@ -695,6 +1576,330 @@ components:
       properties:
         cuposSolicitados: { type: integer, minimum: 1, maximum: 3 }
         mensaje:          { type: [string, 'null'], maxLength: 300 }
+    AdmisibilidadDePago:
+      type: object
+      additionalProperties: false
+      required: [esDelUsuario, periodoAbierto]
+      properties:
+        esDelUsuario:  { type: boolean }
+        periodoAbierto: { type: boolean }
+        grupoNombre:
+          type: string
+          maxLength: 120
+          description: >-
+            B-58 (1.1.0, campo sumado y opcional): el nombre del grupo, para el aviso del cobro. Solo viene cuando
+            esDelUsuario es true y el periodo es del grupo de ese participante.
+        periodoNumero:
+          type: integer
+          minimum: 1
+          description: B-58 (1.1.0, campo sumado y opcional). El numero del periodo, con la misma condicion que grupoNombre.
+    CupoDelCalendario:
+      type: object
+      additionalProperties: false
+      required: [cupoId, participanteId, montoEsperado]
+      properties:
+        cupoId:         { type: string, format: uuid }
+        participanteId: { type: string, format: uuid }
+        montoEsperado:  { $ref: '#/components/schemas/Dinero' }
+    CalendarioDeAportes:
+      type: object
+      additionalProperties: false
+      required: [periodoId, grupoId, numero, estado, fechaLimitePago, fechaFinGracia, fechaEntregaPrevista, cupos]
+      properties:
+        periodoId:            { type: string, format: uuid }
+        grupoId:              { type: string, format: uuid }
+        numero:               { type: integer, minimum: 1, description: el turno del ciclo (un turno por periodo) }
+        estado:
+          type: string
+          enum: [PROGRAMADO, ABIERTO, EN_GRACIA, CERRADO, LIQUIDADO, CANCELADO]
+        fechaLimitePago:      { type: string, format: date }
+        fechaFinGracia:       { type: string, format: date }
+        fechaEntregaPrevista: { type: string, format: date }
+        cupos:
+          type: array
+          maxItems: 500
+          items: { $ref: '#/components/schemas/CupoDelCalendario' }
+    Participacion:
+      type: object
+      additionalProperties: false
+      required: [grupoId, participanteId, estado]
+      properties:
+        grupoId:        { type: string, format: uuid }
+        participanteId: { type: string, format: uuid }
+        estado:         { type: string, maxLength: 40 }
+        nombreDelGrupo: { type: [string, 'null'], maxLength: 120, description: Para que la app muestre cada grupo por su nombre }
+        montoAporte:    { type: [string, 'null'], description: Aporte por periodo, cadena decimal }
+        moneda:         { type: [string, 'null'], maxLength: 3 }
+        esOrganizador:  { type: boolean, description: Si quien pregunta administra ese grupo }
+    SolicitudDeIngreso:
+      type: object
+      additionalProperties: false
+      required: [solicitudId, usuarioId, cuposSolicitados, estado, fechaSolicitud]
+      properties:
+        solicitudId:      { type: string, format: uuid }
+        usuarioId:        { type: string, format: uuid }
+        cuposSolicitados: { type: integer, minimum: 1 }
+        mensaje:          { type: [string, 'null'], maxLength: 500 }
+        puntaje:          { type: [string, 'null'] }
+        nombreVisible:    { type: [string, 'null'], maxLength: 60, description: 'Nombre completo de quien pide entrar por el enlace del grupo (sin telefono ni correo)' }
+        porEnlace:        { type: boolean, description: 'La pidio con el enlace del grupo' }
+        estado:           { type: string, enum: [PENDIENTE, APROBADA, RECHAZADA, EXPIRADA] }
+        fechaSolicitud:   { type: string, format: date-time }
+    SolicitudDeAdmision:
+      type: object
+      additionalProperties: false
+      description: Una fila de la bandeja de admisiones del backoffice; no lleva telefono ni correo.
+      required: [solicitudId, usuarioId, postulante, grupoId, grupoCodigo, cuposSolicitados, estado, fechaSolicitud]
+      properties:
+        solicitudId:      { type: string, format: uuid }
+        usuarioId:        { type: string, format: uuid }
+        postulante:       { type: string, maxLength: 80, description: 'Nombre con que se presento por el enlace del grupo; si no hay, "Usuario" y los primeros 8 caracteres del id' }
+        grupoId:          { type: string, format: uuid }
+        grupoCodigo:      { type: string, maxLength: 40, description: 'Codigo publico del grupo' }
+        cuposSolicitados: { type: integer, minimum: 1 }
+        mensaje:          { type: [string, 'null'], maxLength: 500 }
+        puntaje:          { type: [string, 'null'] }
+        porEnlace:        { type: boolean, description: 'La pidio con el enlace del grupo' }
+        estado:           { type: string, enum: [PENDIENTE, ACEPTADA, RECHAZADA, EXPIRADA] }
+        fechaSolicitud:   { type: string, format: date-time }
+        escaladaEn:       { type: [string, 'null'], format: date-time, description: 'Cuando escalo al backoffice por falta de respuesta del organizador (D7); null si no escalo' }
+    MisLimites:
+      type: object
+      additionalProperties: false
+      required: [organizados, participaciones, limiteDeParticipar]
+      properties:
+        organizados:        { type: integer, minimum: 0 }
+        limiteDeOrganizar:  { type: [integer, 'null'], minimum: 0 }
+        participaciones:    { type: integer, minimum: 0 }
+        limiteDeParticipar: { type: integer, minimum: 0 }
+    DetalleDelGrupo:
+      type: object
+      additionalProperties: false
+      required: [grupoId, nombre, estado, montoAporte, moneda, periodicidad, cuposTotales, cuposOcupados,
+                 soyOrganizador, debeFirmar, integrantes]
+      properties:
+        grupoId:        { type: string, format: uuid }
+        nombre:         { type: string, maxLength: 120 }
+        estado:         { type: string }
+        montoAporte:    { type: string, pattern: '^\d+\.\d{2}$' }
+        moneda:         { type: string, minLength: 3, maxLength: 3 }
+        periodicidad:   { type: string }
+        cuposTotales:   { type: integer, minimum: 1 }
+        cuposOcupados:  { type: integer, minimum: 0 }
+        soyOrganizador: { type: boolean }
+        debeFirmar:
+          type: boolean
+          description: Quien consulta fue aceptado y todavia no firmo el reglamento
+        reglamentoPendienteDeAceptar:
+          type: boolean
+          default: false
+          description: >-
+            Quien consulta ya es integrante ACTIVO y no acepto la version vigente del reglamento (la
+            nueva que publica `iniciarGrupo` al achicar). La acepta con `firmarReglamentoDelGrupo`
+            enviando `reglamento.hash`. Distinto de `debeFirmar`, que es la primera firma de quien
+            fue aceptado y todavia tiene el cupo RESERVADO.
+        etapaMinima:
+          type: [string, 'null']
+          pattern: '^[A-Z][A-Z_]{1,29}$'
+          description: Codigo de la etapa minima para entrar; nula si el grupo no la pide
+        minimoParaIniciar:
+          type: integer
+          minimum: 1
+          description: >-
+            Cupos OCUPADO que hacen falta para iniciar: ceil(0,75 × cuposTotales). Solo tiene
+            sentido en ABIERTO_A_INSCRIPCION; «faltan N» es minimoParaIniciar − cuposOcupados.
+        puedoIniciar:
+          type: boolean
+          description: >-
+            Quien consulta organiza el grupo, el grupo esta en ABIERTO_A_INSCRIPCION, alcanza
+            minimoParaIniciar y no hay cupos RESERVADO. Lo que decide es el servidor al iniciar.
+        reglamento:
+          $ref: '#/components/schemas/ReglamentoParaFirmar'
+          description: La version vigente; viene cuando debeFirmar o reglamentoPendienteDeAceptar
+        sorteo:
+          $ref: '#/components/schemas/SorteoDelDetalle'
+          description: >-
+            El sorteo verificable que el inicio deja REVELADO (ADR-059, decision P-19) y que ordena SOLO
+            a quienes no tienen historial; se verifica con el paquete y CU-61. Ausente antes de iniciar.
+        ordenDeCobro:
+          $ref: '#/components/schemas/OrdenDeCobro'
+          description: >-
+            Como se decidio el orden de cobro. Ausente mientras el grupo no tiene turnos (antes de
+            iniciarlo). El turno de cada integrante va en `integrantes[].turno`.
+        integrantes:
+          type: array
+          maxItems: 60
+          items: { $ref: '#/components/schemas/IntegranteDelGrupo' }
+    GrupoIniciado:
+      type: object
+      additionalProperties: false
+      required: [grupoId, estado, cuposTotales, numPeriodos]
+      properties:
+        grupoId:      { type: string, format: uuid }
+        estado:       { type: string, enum: [CONFORMADO] }
+        cuposTotales: { type: integer, minimum: 3, description: Los cupos ocupados al iniciar; los libres dejaron de existir }
+        numPeriodos:  { type: integer, minimum: 3, description: Igual a cuposTotales despues del achique }
+    ReglamentoParaFirmar:
+      type: object
+      additionalProperties: false
+      required: [texto, hash]
+      properties:
+        texto:   { type: string }
+        hash:    { type: string, pattern: '^[0-9a-f]{64}$' }
+        version: { type: integer, minimum: 0, description: La version vigente en `reglamento_grupo` }
+    OrdenDeCobro:
+      type: object
+      additionalProperties: false
+      required: [criterio]
+      description: >-
+        CU-137 · ADR-059. Todos los integrantes ven el orden (`integrantes[].turno`) y que el criterio
+        fue la calificacion; cada uno ve SOLO su propia calificacion (`miCalificacion`). El puntaje de
+        otra persona no viaja en ninguna respuesta (regla 90.2.8).
+      properties:
+        criterio:
+          type: string
+          enum: [CALIFICACION]
+          description: >-
+            CALIFICACION: el puntaje interno congelado al iniciar el grupo (mejor primero; entre quienes no
+            tienen historial, el orden del sorteo verificable del inicio, P-19). Es el unico criterio: no hay
+            grupos con orden por sorteo (decision de Pablo, 2026-12-02).
+        asignadoEn:
+          type: [string, 'null']
+          format: date-time
+          description: Cuando se congelo la calificacion (el inicio del grupo)
+        miCalificacion:
+          $ref: '#/components/schemas/MiCalificacion'
+          description: >-
+            La de quien consulta. Ausente si quien consulta no es el titular con que se inicio el grupo
+            (por ejemplo, recibio el cupo por traspaso despues: hereda el turno, P-17.2, pero la foto de la
+            calificacion es del titular de entonces).
+    MiCalificacion:
+      type: object
+      additionalProperties: false
+      required: [turno, tieneHistorial, factores]
+      properties:
+        turno:          { type: integer, minimum: 1, description: Mi lugar en el orden de cobro }
+        tieneHistorial: { type: boolean }
+        puntaje:
+          type: [string, 'null']
+          pattern: '^\d+\.\d{2}$'
+          description: El puntaje congelado al iniciar; nulo sin historial (no es cero, y por eso fui al final)
+        modeloVersion:  { type: [string, 'null'], maxLength: 20 }
+        calculadoEn:    { type: [string, 'null'], format: date-time }
+        factores:
+          type: array
+          maxItems: 20
+          description: Los factores del modelo que explican mi puntaje, congelados al iniciar
+          items: { $ref: '#/components/schemas/FactorDeMiCalificacion' }
+    FactorDeMiCalificacion:
+      type: object
+      additionalProperties: false
+      required: [codigo, contribucion]
+      properties:
+        codigo:       { type: string, maxLength: 40 }
+        contribucion: { type: string, pattern: '^-?\d+\.\d{2}$' }
+    SorteoDelDetalle:
+      type: object
+      additionalProperties: false
+      required: [sorteoId, estado]
+      properties:
+        sorteoId: { type: string, format: uuid }
+        estado:   { type: string, enum: [REVELADO] }
+    PertenenciaCompartida:
+      type: object
+      additionalProperties: false
+      required: [comparten]
+      properties:
+        comparten: { type: boolean }
+    IntegranteDelGrupo:
+      type: object
+      additionalProperties: false
+      required: [numero, estado, esOrganizador, soyYo]
+      properties:
+        numero:        { type: integer, minimum: 1 }
+        cupoId:        { type: string, format: uuid }
+        usuarioId:     { type: [string, 'null'], format: uuid }
+        nombre:        { type: [string, 'null'], maxLength: 60 }
+        estado:        { type: string, enum: [LIBRE, PENDIENTE_FIRMA, FIRMADO] }
+        esOrganizador: { type: boolean }
+        soyYo:         { type: boolean }
+        turno:         { type: [integer, 'null'], minimum: 1 }
+        etapa:
+          $ref: '#/components/schemas/EtapaDelIntegrante'
+          description: >-
+            La etapa de reputacion de quien ocupa el cupo (codigo y nombre, nunca el puntaje).
+            Ausente en un cupo LIBRE o si transparencia no contesto.
+    EtapaDelIntegrante:
+      type: object
+      additionalProperties: false
+      required: [codigo, nombre]
+      properties:
+        codigo: { type: string, pattern: '^[A-Z][A-Z_]{1,29}$' }
+        nombre: { type: string, maxLength: 40 }
+    EntradaFirmaDeReglamento:
+      type: object
+      additionalProperties: false
+      required: [hashReglamento, aceptaReglamento]
+      properties:
+        hashReglamento:   { type: string, pattern: '^[0-9a-f]{64}$' }
+        aceptaReglamento: { type: boolean }
+    SalidaFirmaDeReglamento:
+      type: object
+      additionalProperties: false
+      required: [participanteId, estadoDelGrupo]
+      properties:
+        participanteId:  { type: string, format: uuid }
+        estadoDelGrupo:  { type: string }
+    EntradaDecisionDeIngreso:
+      type: object
+      additionalProperties: false
+      required: [decision]
+      properties:
+        decision: { type: string, enum: [ACEPTAR, RECHAZAR] }
+        motivo:   { type: [string, 'null'], minLength: 5, maxLength: 300 }
+    GrupoDeBackoffice:
+      type: object
+      additionalProperties: false
+      required: [grupoId, codigo, nombre, estado, montoAporte, moneda, periodicidad, cuposTotales, cuposOcupados]
+      properties:
+        grupoId:       { type: string, format: uuid }
+        codigo:        { type: string }
+        nombre:        { type: string }
+        estado:        { type: string }
+        montoAporte:   { type: string, pattern: '^\d+\.\d{2}$', description: Decimal exacto en texto, nunca float }
+        moneda:        { type: string, minLength: 3, maxLength: 3 }
+        periodicidad:  { type: string }
+        cuposTotales:  { type: integer }
+        cuposOcupados: { type: integer }
+        fechaInicio:   { type: [string, 'null'], format: date }
+    CupoDeBackoffice:
+      type: object
+      additionalProperties: false
+      required: [numero, estado, esOrganizador]
+      properties:
+        numero:        { type: integer }
+        estado:        { type: string }
+        alias:         { type: [string, 'null'], description: El nombre con que la persona se presento al grupo; null si el cupo esta libre }
+        estadoParticipante: { type: [string, 'null'] }
+        esOrganizador: { type: boolean }
+    DetalleDeGrupoDeBackoffice:
+      type: object
+      additionalProperties: false
+      required: [grupo, cupos]
+      properties:
+        grupo: { $ref: '#/components/schemas/GrupoDeBackoffice' }
+        cupos:
+          type: array
+          items: { $ref: '#/components/schemas/CupoDeBackoffice' }
+    SalidaDecisionDeIngreso:
+      type: object
+      additionalProperties: false
+      required: [solicitudId, estado]
+      properties:
+        solicitudId:    { type: string, format: uuid }
+        estado:         { type: string, enum: [APROBADA, RECHAZADA] }
+        participanteId: { type: [string, 'null'], format: uuid }
+        cupoId:         { type: [string, 'null'], format: uuid }
     SalidaPostulacion:
       type: object
       additionalProperties: false
@@ -705,6 +1910,12 @@ components:
         motivos:
           type: array
           items: { type: string }
+    EntradaResolverAlias:
+      type: object
+      additionalProperties: false
+      required: [alias]
+      properties:
+        alias: { type: string, minLength: 1, maxLength: 40 }
     AliasResuelto:
       type: object
       additionalProperties: false
@@ -712,6 +1923,27 @@ components:
       properties:
         existe:      { type: boolean }
         usuarioId:   { type: [string, 'null'], format: uuid }
+    TitularDelParticipante:
+      type: object
+      additionalProperties: false
+      required: [participanteId, usuarioId]
+      properties:
+        participanteId: { type: string, format: uuid }
+        usuarioId:      { type: string, format: uuid }
+    CreadorDeGrupo:
+      type: object
+      additionalProperties: false
+      required: [usuarioId, creoUnGrupo]
+      properties:
+        usuarioId:  { type: string, format: uuid }
+        creoUnGrupo: { type: boolean }
+    AdministradorDelGrupo:
+      type: object
+      additionalProperties: false
+      required: [grupoId, administra]
+      properties:
+        grupoId:   { type: string, format: uuid }
+        administra: { type: boolean }
     ActividadEnGrupos:
       type: object
       additionalProperties: false
@@ -736,25 +1968,6 @@ components:
         ordenPublicado:
           type: array
           items: { type: integer }
-    CompromisoDeSorteo:
-      type: object
-      additionalProperties: false
-      required: [sorteoId, hashSemilla, algoritmo]
-      properties:
-        sorteoId:    { type: string, format: uuid }
-        hashSemilla: { type: string, minLength: 64, maxLength: 64 }
-        algoritmo:   { type: string, enum: [FISHER_YATES_SHA256] }
-    RevelacionDeSorteo:
-      type: object
-      additionalProperties: false
-      required: [sorteoId, verificado, cuposEnOrden]
-      properties:
-        sorteoId:   { type: string, format: uuid }
-        verificado: { type: boolean }
-        semilla:    { type: string }
-        cuposEnOrden:
-          type: array
-          items: { type: string, format: uuid }
     DiaSalteado:
       type: object
       additionalProperties: false
@@ -768,6 +1981,20 @@ components:
       required: [fechaLimite, diasSalteados]
       properties:
         fechaLimite:   { type: string, format: date }
+        diasSalteados:
+          type: array
+          items: { $ref: '#/components/schemas/DiaSalteado' }
+    SalidaVencimientoLocal:
+      type: object
+      additionalProperties: false
+      required: [instanteUtc, zonaHoraria, fechaEnUtc, fechaContractual, fechaDeLiquidacion, corridaPorNoHabil, diasSalteados]
+      properties:
+        instanteUtc:        { type: string, format: date-time }
+        zonaHoraria:        { type: string }
+        fechaEnUtc:         { type: string, format: date }
+        fechaContractual:   { type: string, format: date }
+        fechaDeLiquidacion: { type: string, format: date }
+        corridaPorNoHabil:  { type: boolean }
         diasSalteados:
           type: array
           items: { $ref: '#/components/schemas/DiaSalteado' }
@@ -792,6 +2019,17 @@ components:
         detalle:  { type: object }
         trazaId:  { type: string }
   responses:
+    ServicioNoDisponible:
+      description: >-
+        Un servicio del que depende la decision no contesto (503, no 422: la persona no hizo nada mal). La operacion
+        fallo cerrada y no dejo efecto; reintentar es seguro despues de `Retry-After` segundos.
+      headers:
+        Retry-After:
+          description: Segundos a esperar antes de reintentar
+          schema: { type: integer, minimum: 1 }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
     ReglaDeNegocio:
       description: Regla de negocio de la aplicacion (422, no 400)
       content:

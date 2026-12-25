@@ -1,7 +1,7 @@
 /**
  * Tipos SINTÉTICOS — no son un contrato: son la forma que hoy inventan las nueve
  * pantallas de `apps/backoffice/rutas/sistemas/` mientras no exista un contrato real
- * de "indicadores"/"tablero" (ver `entregables/brecha-observabilidad.md` en el
+ * de "indicadores"/"tablero" (ver `docs/entregables/brecha-observabilidad.md` en el
  * repo raíz). El sufijo `Simulado` marca cada tipo como dato de ejemplo, nunca como
  * dato real — la regla de `seed-data-catalogs`: un dato inventado presentado como
  * real contamina; uno declarado como sintético, no.

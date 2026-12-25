@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.entregas.web.AvisoDelProveedorWebTest" tests="6" skipped="0" failures="0" errors="0" timestamp="2026-12-10T04:52:17.104Z" hostname="vm" time="4.184">
+  <properties/>
+  <testcase name="invalido · cuerpo ilegible u orden inexistente con firma valida: 422" classname="bo.aportaya.entregas.web.AvisoDelProveedorWebTest" time="0.394"/>
+  <testcase name="invalido · sin las cabeceras de firma: 400, el caso de uso ni se consulta" classname="bo.aportaya.entregas.web.AvisoDelProveedorWebTest" time="0.022"/>
+  <testcase name="proveedor deshabilitado (D30) · el controlador sin el caso de uso responde 404" classname="bo.aportaya.entregas.web.AvisoDelProveedorWebTest" time="0.124"/>
+  <testcase name="invalido · firma o ventana invalida: 401 sin cuerpo, sin distinguir el motivo" classname="bo.aportaya.entregas.web.AvisoDelProveedorWebTest" time="0.01"/>
+  <testcase name="limite · el mismo aviso repetido responde igual (el caso de uso lo deja con un solo efecto)" classname="bo.aportaya.entregas.web.AvisoDelProveedorWebTest" time="0.012"/>
+  <testcase name="correcto · sin sesion de usuario y con aviso aplicado: 200 con el estado de la orden; el cuerpo llega crudo" classname="bo.aportaya.entregas.web.AvisoDelProveedorWebTest" time="0.013"/>
+  <system-out><![CDATA[04:52:17.330 [Test worker] INFO org.springframework.test.context.support.AnnotationConfigContextLoaderUtils -- Could not detect default configuration classes for test class [bo.aportaya.entregas.web.AvisoDelProveedorWebTest]: AvisoDelProveedorWebTest does not declare any static, non-private, non-final, nested classes annotated with @Configuration.
+04:52:17.531 [Test worker] INFO org.springframework.boot.test.context.SpringBootTestContextBootstrapper -- Found @SpringBootConfiguration bo.aportaya.entregas.Aplicacion for test class bo.aportaya.entregas.web.AvisoDelProveedorWebTest
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::               (v3.5.16)
+
+2026-12-10 04:52:18.392 [background-preinit] INFO  o.h.validator.internal.util.Version [app=entregas traza=sin-traza cu= usr=] - HV000001: Hibernate Validator 8.0.3.Final
+2026-12-10 04:52:18.515 [Test worker] INFO  b.a.e.web.AvisoDelProveedorWebTest [app=entregas traza=sin-traza cu= usr=] - Starting AvisoDelProveedorWebTest using Java 21.0.13.1 with PID 6234 (started by root in /home/user/PasanakuBackend/servicios/entregas)
+2026-12-10 04:52:18.516 [Test worker] DEBUG b.a.e.web.AvisoDelProveedorWebTest [app=entregas traza=sin-traza cu= usr=] - Running with Spring Boot v3.5.16, Spring v6.2.19
+2026-12-10 04:52:18.517 [Test worker] INFO  b.a.e.web.AvisoDelProveedorWebTest [app=entregas traza=sin-traza cu= usr=] - No active profile set, falling back to 1 default profile: "default"
+2026-12-10 04:52:20.644 [Test worker] DEBUG b.a.p.web.traza.FiltroDeTraza [app=entregas traza=sin-traza cu= usr=] - Filter 'bo.aportaya.plataforma.web.traza.FiltroDeTraza' configured for use
+2026-12-10 04:52:20.651 [Test worker] INFO  o.s.b.t.m.w.SpringBootMockServletContext [app=entregas traza=sin-traza cu= usr=] - Initializing Spring TestDispatcherServlet ''
+2026-12-10 04:52:20.651 [Test worker] INFO  o.s.t.w.s.TestDispatcherServlet [app=entregas traza=sin-traza cu= usr=] - Initializing Servlet ''
+2026-12-10 04:52:20.653 [Test worker] INFO  o.s.t.w.s.TestDispatcherServlet [app=entregas traza=sin-traza cu= usr=] - Completed initialization in 2 ms
+2026-12-10 04:52:20.685 [Test worker] INFO  b.a.e.web.AvisoDelProveedorWebTest [app=entregas traza=sin-traza cu= usr=] - Started AvisoDelProveedorWebTest in 3.054 seconds (process running for 6.195)
+2026-12-10 04:52:20.794 [Test worker] INFO  b.a.p.web.seguridad.LoQueEstaAbierto [app=entregas traza=9b4f3412-443d-4c3a-9d98-b66ecd37044d cu= usr=] - Rutas sin sesion (1): POST /desembolsos/avisos/{proveedor}
+2026-12-10 04:52:21.109 [Test worker] INFO  b.a.p.w.e.ManejadorGlobalDeErrores [app=entregas traza=f5403092-ba95-4258-8140-20c9b64373e7 cu= usr=] - entrada mal formada: MissingRequestHeaderException
+]]></system-out>
+  <system-err><![CDATA[04:52:18,231 |-WARN in ch.qos.logback.core.joran.action.ConversionRuleAction - [converterClass] attribute is deprecated and replaced by [class]. See element [conversionRule] near line 4
+04:52:18,232 |-WARN in ch.qos.logback.core.joran.action.ConversionRuleAction - [converterClass] attribute is deprecated and replaced by [class]. See element [conversionRule] near line 6
+04:52:18,306 |-WARN in ch.qos.logback.classic.model.processor.ConfigurationModelHandlerFull - Missing watchable .xml or .properties files.
+04:52:18,306 |-WARN in ch.qos.logback.classic.model.processor.ConfigurationModelHandlerFull - Watching .xml files requires that the main configuration file is reachable as a URL
+04:52:18,341 |-WARN in ch.qos.logback.core.model.processor.AppenderModelHandler - Appender named [ESTRUCTURADO] not referenced. Skipping further processing.
+]]></system-err>
+</testsuite>

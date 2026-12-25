@@ -45,12 +45,58 @@ public class CU34PublicarTarifario {
 
     @Transactional
     public SalidaPublicacion publicar(EntradaPublicacion entrada, ContextoSesion ctx) {
+        return publicar(entrada, null, ctx);
+    }
+
+    /**
+     * Con {@code clave} (la cabecera {@code Idempotency-Key}, contrato 2.1.0), un reintento devuelve la version ya
+     * publicada: no clona otra ni emite otro evento. Sin clave se comporta como siempre.
+     */
+    @Transactional
+    public SalidaPublicacion publicar(EntradaPublicacion entrada, UUID clave, ContextoSesion ctx) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
 
         return datos.conContexto(ctx, dsl -> {
+            String claveTexto = clave == null ? null : clave.toString();
+            if (claveTexto != null) {
+                // Dos reintentos simultaneos se serializan aca; el indice unico es la red de abajo.
+                dsl.execute("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))", "tarifario-clave:" + claveTexto);
+                var previa = tarifarios.porClave(dsl, claveTexto);
+                if (previa.isPresent()) {
+                    var t = previa.get();
+                    var cambio = tarifarios
+                            .cambioDe(dsl, t.id())
+                            .orElseThrow(() -> new ErrorDeNegocio(
+                                    CodigoError.de(34, 3), "Ese tarifario no tiene expediente de cambio."));
+                    return new SalidaPublicacion(
+                            t.id(), cambio.id(), t.version(), t.estado(), t.vigenteDesde(), cambio.requierePreaviso());
+                }
+            }
             var base = tarifarios
                     .ver(dsl, entrada.tarifarioBaseId())
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(34, 2), "Ese tarifario no existe."));
+
+            // AP-CU34-07 (contract 5.2.0): one successor per base. Without this, a second publish from the same base
+            // hits uq_tarifario_version_codigo as a constraint error instead of a business rule. The lock per code
+            // serializes two publishes with different keys; the unique index stays as the net below.
+            dsl.execute("SELECT pg_advisory_xact_lock(hashtextextended(?, 0))", "tarifario-codigo:" + base.codigo());
+            var posterior = tarifarios.posteriorA(dsl, base.codigo(), base.version());
+            if (posterior.isPresent()) {
+                throw new ErrorDeNegocio(
+                        CodigoError.de(34, 7),
+                        "Ya existe la version " + posterior.get().version() + " ("
+                                + posterior.get().estado() + ") de este tarifario: se publica desde la ultima.");
+            }
+
+            // Regla 91.1.2: el delta estimado esta en la moneda del tarifario base, que es la que hereda la version
+            // nueva. La moneda de la entrada es opcional; si llega y es otra, se rechaza ANTES de escribir: guardar
+            // un delta en USD como si fuera de un tarifario en BOB es un numero que miente.
+            if (entrada.moneda() != null && !entrada.moneda().equals(base.monedaBase())) {
+                throw new MonedaQueNoCoincide(
+                        "moneda",
+                        "La moneda del delta (" + entrada.moneda() + ") no es la del tarifario base ("
+                                + base.monedaBase() + ").");
+            }
 
             // AP-CU34-03 · R-LIC-03: toda politica vigente tiene acta de aprobacion.
             // Un tarifario sin acta es un precio que alguien puso solo.
@@ -66,7 +112,7 @@ public class CU34PublicarTarifario {
             int dias = requierePreaviso ? entrada.diasPreaviso() : 0;
             var vigencia = new EntradaEnVigencia(ahora, dias, requierePreaviso);
 
-            UUID nuevoId = tarifarios.clonar(dsl, base, entrada.nombre(), dias, vigencia.momento());
+            UUID nuevoId = tarifarios.clonar(dsl, base, entrada.nombre(), dias, vigencia.momento(), claveTexto);
             UUID cambioId = tarifarios.registrarCambio(
                     dsl,
                     base.id(),
@@ -193,7 +239,43 @@ public class CU34PublicarTarifario {
             String escenarioJson,
             String resultadoJson,
             BigDecimal deltaIngresoEstimado,
-            int usuariosImpactados) {}
+            int usuariosImpactados,
+            String moneda) {
+
+        /** Sin {@code moneda}: rige la del tarifario base (contrato 1.0.0, la moneda es opcional desde 1.1.0). */
+        public EntradaPublicacion(
+                UUID tarifarioBaseId,
+                String nombre,
+                String tipoCambio,
+                int diasPreaviso,
+                UUID aprobadoPor,
+                String actaComite,
+                String urlPublicacion,
+                String hashDocumento,
+                String canalAviso,
+                boolean permiteRescisionSinCosto,
+                String escenarioJson,
+                String resultadoJson,
+                BigDecimal deltaIngresoEstimado,
+                int usuariosImpactados) {
+            this(
+                    tarifarioBaseId,
+                    nombre,
+                    tipoCambio,
+                    diasPreaviso,
+                    aprobadoPor,
+                    actaComite,
+                    urlPublicacion,
+                    hashDocumento,
+                    canalAviso,
+                    permiteRescisionSinCosto,
+                    escenarioJson,
+                    resultadoJson,
+                    deltaIngresoEstimado,
+                    usuariosImpactados,
+                    null);
+        }
+    }
 
     public record SalidaPublicacion(
             UUID tarifarioNuevoId,

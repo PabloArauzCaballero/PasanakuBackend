@@ -1,0 +1,5 @@
+Clasificacion: ENVIRONMENT (regla 80.4). No relacionado con minimatch.
+@aportaya/web:typecheck: src/app/verificadores/calculadora-de-plazo.ts(3,39): error TS2307: Cannot find module 'clientes/angular/grupos'
+(idem 'clientes/angular/tarifas' y 'clientes/angular/transparencia')
+Causa: clientes/angular/ esta en .gitignore:50 (clientes generados por openapi-generator en CI); en este checkout solo existe clientes/angular/publicidad.
+Generarlos exige descargas bloqueadas por el proxy del entorno. El error es independiente del cambio (solo toca yarn.lock).

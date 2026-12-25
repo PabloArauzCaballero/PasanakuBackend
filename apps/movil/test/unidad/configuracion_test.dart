@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 const _hosts = ['api.aportaya.bo'];
 
 void main() {
+  _pagosDePrueba();
   group('validarGateway · casos válidos', () {
     test('host propio con TLS en release', () {
       final r = validarGateway(
@@ -22,6 +23,26 @@ void main() {
         hostsPermitidos: const ['10.0.2.2'],
       );
       expect(r.valida, isTrue);
+    });
+
+    test(
+      '10.0.2.2 en debug no necesita HOSTS_PERMITIDOS (defines-por-plataforma)',
+      () {
+        final r = validarGateway('http://10.0.2.2:4010/api/v1', release: false);
+        expect(r.valida, isTrue);
+        expect(r.url, 'http://10.0.2.2:4010/api/v1');
+      },
+    );
+
+    test('10.0.2.2 en debug, sin necesidad de lista (emulador de Android)', () {
+      final r = validarGateway('http://10.0.2.2/api/v1', release: false);
+      expect(r.valida, isTrue);
+    });
+
+    test('10.0.2.2 en release se rechaza, igual que localhost', () {
+      final r = validarGateway('http://10.0.2.2/api/v1', release: true);
+      expect(r.valida, isFalse);
+      expect(r.motivo, 'localhost-no-permitido');
     });
 
     test('localhost en debug, sin necesidad de lista', () {
@@ -144,6 +165,16 @@ void main() {
       expect(r.motivo, 'localhost-no-permitido');
     });
 
+    test('10.0.2.2 nunca se acepta en release, ni estando en la lista', () {
+      final r = validarGateway(
+        'https://10.0.2.2/api/v1',
+        release: true,
+        hostsPermitidos: const ['10.0.2.2'],
+      );
+      expect(r.valida, isFalse);
+      expect(r.motivo, 'localhost-no-permitido');
+    });
+
     test('127.0.0.1 nunca se acepta en release', () {
       final r = validarGateway('https://127.0.0.1/api/v1', release: true);
       expect(r.motivo, 'localhost-no-permitido');
@@ -154,6 +185,48 @@ void main() {
         () => validarGateway(':::: no es una url', release: true),
         returnsNormally,
       );
+    });
+  });
+}
+
+/// F1.L6.M05: «simular pago» no existe en un release contra producción. Tres niveles.
+void _pagosDePrueba() {
+  group('validarGateway · PAGOS_DE_PRUEBA (F1.L6.M05)', () {
+    test('correcto: release contra TEST con el define es válido', () {
+      final r = validarGateway(
+        'https://api.test.ejemplo.invalid/api/v1',
+        release: true,
+        hostsPermitidos: const ['api.test.ejemplo.invalid'],
+        pagosDePrueba: true,
+      );
+      expect(r.valida, isTrue);
+    });
+    test('límite: release a producción SIN el define es válido', () {
+      final r = validarGateway(
+        'https://api.aportaya.bo/api/v1',
+        release: true,
+        hostsPermitidos: _hosts,
+      );
+      expect(r.valida, isTrue);
+    });
+    test('límite: debug a producción con el define no se bloquea', () {
+      final r = validarGateway(
+        'https://api.aportaya.bo/api/v1',
+        release: false,
+        hostsPermitidos: _hosts,
+        pagosDePrueba: true,
+      );
+      expect(r.valida, isTrue);
+    });
+    test('inválido: release a producción CON el define queda bloqueado', () {
+      final r = validarGateway(
+        'https://api.aportaya.bo/api/v1',
+        release: true,
+        hostsPermitidos: _hosts,
+        pagosDePrueba: true,
+      );
+      expect(r.valida, isFalse);
+      expect(r.motivo, 'pagos-de-prueba-en-produccion');
     });
   });
 }

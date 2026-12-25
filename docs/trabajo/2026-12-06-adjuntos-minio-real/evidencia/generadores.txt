@@ -1,0 +1,7 @@
+python3 scripts/generar_compose.py --coolify   -> exit=0, sin diff en el arbol
+python3 scripts/generar_postman.py             -> exit=0, sin diff en el arbol
+python3 scripts/generar_boveda.py              -> exit=0, REESCRIBE docs/Modelos/** y docs/Index.md (deriva
+   preexistente de `dev`: la boveda no consume codigo Java ni nada de este cambio). Los efectos se revirtieron
+   (git checkout -- docs/Modelos docs/Index.md; git clean docs/Modelos): este trabajo no los incluye.
+python3 scripts/generar_errores.py             -> exit=2 (exige archivo de salida; no se corrio: no se tocaron errores)
+git status tras revertir: solo la prueba y la evidencia de este trabajo.

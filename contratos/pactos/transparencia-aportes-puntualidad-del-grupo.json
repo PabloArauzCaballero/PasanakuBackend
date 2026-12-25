@@ -1,0 +1,73 @@
+{
+  "consumidor": "transparencia",
+  "productor": "aportes",
+  "version": 1,
+  "estado": "VIGENTE desde dec9-lote1 (2026-12-10, H3.S7.M3), a confirmar con Pablo. Version 1 (aditiva: ruta nueva, no cambia ningun contrato existente). Consumidor: PeriodosDelCicloPorHttp (transparencia). Productor: consultarPuntualidadDelGrupo en aportes.yaml. Pruebas: PeriodosDelCicloPorHttpTest (transparencia), PuntualidadDelGrupoPactoWebTest (aportes); la lectura contra PostgreSQL real esta en CU74PuntualidadDelGrupoTest.",
+  "descripcion": "Para otorgar «Grupo perfecto» (CU-74) al cerrarse un ciclo, transparencia pregunta a aportes la puntualidad de cada cuota periodica de cada participante. `puntual` = PAGADA y con pago efectivo en o antes del vencimiento (hora de Bolivia). `resueltas` = ninguna cuota del grupo sigue pendiente. Solo identificadores y banderas: ningun importe ni dato de personas. Si aportes no responde, transparencia no otorga ni descarta nada (AP-CU74-90, 503, reintentable): un dueno que no contesta nunca se lee como «todos puntuales».",
+  "identidades": {
+    "SERVICIO_TRANSPARENCIA": "Authorization: Bearer <credencial de servicio de transparencia, firmada por identidad>; cualquier otro rol recibe 403"
+  },
+  "interacciones": [
+    {
+      "id": "con-datos",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/aportes/grupos/f7400000-0000-4000-8000-000000000001/puntualidad-por-participante",
+        "identidad": "SERVICIO_TRANSPARENCIA",
+        "cabeceras": ["Authorization", "X-Request-Id"]
+      },
+      "respuesta": {
+        "estado": 200,
+        "ejemplo": {
+          "grupoId": "f7400000-0000-4000-8000-000000000001",
+          "resueltas": true,
+          "participantes": [
+            {
+              "participanteId": "f7400000-0000-4000-8000-0000000000a1",
+              "cuotas": [
+                { "obligacionId": "f7400000-0000-4000-8000-0000000000b1", "vencimiento": "2026-01-31", "puntual": true },
+                { "obligacionId": "f7400000-0000-4000-8000-0000000000b2", "vencimiento": "2026-02-28", "puntual": false }
+              ]
+            },
+            {
+              "participanteId": "f7400000-0000-4000-8000-0000000000a2",
+              "cuotas": [
+                { "obligacionId": "f7400000-0000-4000-8000-0000000000b3", "vencimiento": "2026-01-31", "puntual": true },
+                { "obligacionId": "f7400000-0000-4000-8000-0000000000b4", "vencimiento": "2026-02-28", "puntual": true }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "sin-datos",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/aportes/grupos/f7400000-0000-4000-8000-000000000002/puntualidad-por-participante",
+        "identidad": "SERVICIO_TRANSPARENCIA",
+        "cabeceras": ["Authorization", "X-Request-Id"]
+      },
+      "respuesta": {
+        "estado": 200,
+        "ejemplo": {
+          "grupoId": "f7400000-0000-4000-8000-000000000002",
+          "resueltas": true,
+          "participantes": []
+        }
+      }
+    },
+    {
+      "id": "otra-identidad",
+      "peticion": {
+        "metodo": "GET",
+        "ruta": "/aportes/grupos/f7400000-0000-4000-8000-000000000001/puntualidad-por-participante",
+        "identidad": "SERVICIO_GARANTIA",
+        "cabeceras": ["Authorization", "X-Request-Id"]
+      },
+      "respuesta": {
+        "estado": 403
+      }
+    }
+  ]
+}

@@ -1,0 +1,144 @@
+# H5.S2.M1 — Tempo + Loki + Grafana y exporters del OTel Collector
+# Fecha: 2026-12-03T02:06:18Z · rama claude/kong-d-observabilidad · máquina: sesión de nube (dockerd local)
+
+## Versiones fijadas y fuente oficial verificada (grafana.com no resuelve desde esta sesión: se usó el repo oficial en el tag exacto)
+- grafana/tempo:3.1.1  → https://raw.githubusercontent.com/grafana/tempo/v3.1.1/example/docker-compose/single-binary/tempo.yaml (+ docker-compose.yaml del mismo dir: '-target=all -config.file')
+- grafana/loki:3.7.10  → https://raw.githubusercontent.com/grafana/loki/v3.7.10/cmd/loki/loki-local-config.yaml ; OTLP: https://raw.githubusercontent.com/grafana/loki/v3.7.10/docs/sources/shared/otel.md
+- grafana/grafana:13.3.1 → https://raw.githubusercontent.com/grafana/grafana/v13.3.1/docs/sources/datasources/tempo/configure-tempo-data-source/provision.md
+- otel collector contrib 0.115.1 (ya fijado en base.yml) → componentes en https://raw.githubusercontent.com/open-telemetry/opentelemetry-collector-contrib/v0.115.0/ (filelogreceiver, stanza container/regex_parser/move, ottlfuncs replace_pattern)
+- Fechas de publicación en Docker Hub (tag_last_pushed): grafana 13.3.1=2026-11-10, tempo 3.1.1=2026-10-21, loki 3.7.10=2026-11-13
+
+$ docker run --rm grafana/tempo:3.1.1 -version | head -1 ; docker run --rm grafana/loki:3.7.10 -version | head -1
+tempo, version v3.1.1 (branch: HEAD, revision: 9db7df79d)
+loki, version 3.7.10 (branch: release-3.7.x, revision: c792f585)
+
+$ docker run --rm -v .../otel-collector.yml:/c.yml:ro otel/opentelemetry-collector-contrib:0.115.1 validate --config=/c.yml
+exit=0
+
+## Intento previo (FAIL, corregido): grafana con mem_limit 256m
+docker inspect aportaya-grafana → OOMKilled=true ExitCode=137 → mem_limit 512m
+
+$ docker compose -f despliegue/compose/base.yml -f despliegue/observabilidad/compose.yml --profile observabilidad ps
+NAME                      IMAGE                                          STATUS
+aportaya-grafana          grafana/grafana:13.3.1                         Up 49 seconds (healthy)
+aportaya-loki             grafana/loki:3.7.10                            Up About a minute
+aportaya-otel-collector   otel/opentelemetry-collector-contrib:0.115.1   Up About a minute
+aportaya-prometheus       prom/prometheus:v3.1.0                         Up About a minute (healthy)
+aportaya-tempo            grafana/tempo:3.1.1                            Up About a minute (healthy)
+
+## Ready (desde la red interna, curl del contenedor de Grafana)
+$ curl -s -w ' HTTP %{http_code}' http://tempo:3200/ready
+ready
+ HTTP 200
+$ curl -s -w ' HTTP %{http_code}' http://loki:3100/ready
+ready
+ HTTP 200
+$ curl -s -w ' HTTP %{http_code}' http://127.0.0.1:3000/api/health
+{
+  "database": "ok",
+  "version": "13.3.1",
+  "commit": "da3aa3ff574e7dbbf808c66b6daa744defed0441"
+} HTTP 200
+
+## Datasources aprovisionados y su chequeo (API de Grafana, admin; contraseña por variable, no se pega)
+$ curl -s -u admin:*** http://127.0.0.1:3000/api/datasources/uid/tempo/health
+{"message":"Data source is working","status":"OK"}
+$ curl -s -u admin:*** http://127.0.0.1:3000/api/datasources/uid/loki/health
+{"message":"Data source successfully connected.","status":"OK"}
+$ curl -s -u admin:*** http://127.0.0.1:3000/api/datasources/uid/prometheus/health
+{"details":{"application":"Prometheus","features":{"rulerApiEnabled":false}},"message":"Successfully queried the Prometheus API.","status":"OK"}
+
+## Pipeline de trazas Collector → Tempo (span sintético por OTLP/HTTP al Collector; trace id aleatorio f730d061c8061dc6a3fdce755d30d613)
+$ curl -s -X POST http://otel-collector:4318/v1/traces -H "Content-Type: application/json" -d <span sintético>
+{"partialSuccess":{}} HTTP 200
+$ curl -s http://tempo:3200/api/v2/traces/f730d061c8061dc6a3fdce755d30d613   (resumen: servicios y spans)
+servicios: ['prueba-h5s2m1']
+spans: ['GET /prueba']
+HTTP 200
+
+## Pipeline de logs: json-file de Docker → filelog/contenedores → transform/redaccion_logs → Loki
+# Un contenedor efímero imprime una línea con el patrón CONSOLA de logback (servicio sintético, trazaId abc74951-acc0-4005-95f5-26ec882f1ac2)
+# [RONDA 1 — NO REPRODUCIBLE, ver «Ronda 2» al final: con --rm el json-file se borra antes de que filelog lo lea]
+$ docker run --rm --entrypoint echo grafana/grafana:13.3.1 '2026-12-03 02:10:00.000 [main] INFO  bo.aportaya.Prueba [app=prueba-h5s2m1 traza=abc74951-acc0-4005-95f5-26ec882f1ac2 cu= usr=] - linea de prueba de la canalizacion'
+2026-12-03 02:10:00.000 [main] INFO  bo.aportaya.Prueba [app=prueba-h5s2m1 traza=abc74951-acc0-4005-95f5-26ec882f1ac2 cu= usr=] - linea de prueba de la canalizacion
+$ curl -sG http://loki:3100/loki/api/v1/query_range --data-urlencode 'query={service_name="prueba-h5s2m1"} | trazaId="abc74951-acc0-4005-95f5-26ec882f1ac2"' --data-urlencode since=10m
+stream: {'log_iostream': 'stdout', 'service_name': 'prueba-h5s2m1', 'trazaId': 'abc74951-acc0-4005-95f5-26ec882f1ac2'}
+  linea: 2026-12-03 02:10:00.000 [main] INFO  bo.aportaya.Prueba [app=prueba-h5s2m1 traza=abc74951-acc0-4005-95f5-26ec882f1ac2 cu= usr=] - linea de prueba de la canalizacion
+
+resultados: 1 HTTP 200
+
+$ docker logs aportaya-otel-collector 2>&1 | grep -ciE "error|fail"
+0
+
+## Veredicto: PASS
+- Qué demuestra: Tempo (healthy, /ready 200), Loki (/ready 200; sin healthcheck propio porque la imagen no trae shell ni -health, lo cubre el healthcheck de Grafana), Grafana (healthy, /api/health 200) arriba con datasources Tempo/Loki/Prometheus OK; el Collector exporta trazas a Tempo y logs (json-file de Docker) a Loki, con 0 líneas de error en su log.
+- No cubierto: trazas de servicios reales y span de Kong (H5.S2.M2); PII sobre logs reales (H5.S2.M3); arranque en el VPS TEST (no hay acceso desde esta sesión); el enlace traza→logs en Grafana necesita que el log lleve el trace id de OTel (hoy lleva el trazaId/X-Request-Id): pedido en sesiones/pedidos/D.md.
+
+## Re-verificación tras cambiar otel-collector.yml en H5.S2.M3 (regla 30.4) — 2026-12-03T02:21:33Z
+$ docker run --rm -v .../otel-collector.yml:/c.yml:ro otel/opentelemetry-collector-contrib:0.115.1 validate --config=/c.yml
+exit=0
+$ docker compose ... --profile observabilidad ps
+NAME                      IMAGE                                          STATUS
+aportaya-grafana          grafana/grafana:13.3.1                         Up 16 minutes (healthy)
+aportaya-loki             grafana/loki:3.7.10                            Up 16 minutes
+aportaya-otel-collector   otel/opentelemetry-collector-contrib:0.115.1   Up About a minute
+aportaya-prometheus       prom/prometheus:v3.1.0                         Up 16 minutes (healthy)
+aportaya-tempo            grafana/tempo:3.1.1                            Up 16 minutes (healthy)
+$ curl http://tempo:3200/ready → 200
+$ curl http://loki:3100/ready → 200
+$ docker logs aportaya-otel-collector 2>&1 | grep -ciE "error|fail"
+3
+$ docker logs aportaya-otel-collector 2>&1 | grep -iE "error|fail" | cut -c1-200   (las 3 líneas son UN evento con su stack)
+2026-12-03T02:20:33.241Z  error  helper/transformer.go:100  Failed to process entry {"name": "filelog/contenedores", "operator_id": "container", "error": "expected { character for map value", "action": "send"}
+2026-12-03T02:20:33.241Z  error  reader/reader.go:214  failed to process token {... "path": "/var/lib/docker/containers/45462ec3.../45462ec3...-json.log" ...}
+  → 45462ec3… es el propio aportaya-otel-collector: al reiniciar con start_at=end leyó media línea de SU json-file. Un
+    evento por reinicio, action=send (no se pierde nada más). Riesgo declarado en entregas/D.md.
+Veredicto re-verificación: PASS (con el evento de reinicio explicado)
+
+## Ronda 2 (tras REV-D) — comando de log REPRODUCIBLE — 2026-12-03T05:37:16Z
+# Stack: base.yml del lote B @50279262d + despliegue/observabilidad/ de esta rama (mismo stack que H5.S2.M2 ronda 2).
+# Causa del fallo del revisor: `docker run --rm` borra el json-file antes de que filelog (start_at: end, sondeo) lo descubra.
+# Script (texto literal, /tmp/claude-0/log_m1.sh en la sesión):
+    #!/usr/bin/env bash
+    # H5.S2.M1 — línea de log CONSOLA sintética → json-file → Collector (filelog) → Loki. Reproducible:
+    # el contenedor vive ~5 s (sin --rm inmediato) para que filelog (start_at: end, sondeo) descubra su json-file,
+    # se espera por CONDICIÓN (resultado en Loki, tope 60 s) y recién entonces se borra el contenedor.
+    set -euo pipefail
+    LOKI=$(docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' aportaya-loki)
+    TRAZA=$(cat /proc/sys/kernel/random/uuid); NOMBRE=log-h5s2m1-$RANDOM
+    LINEA="$(date -u '+%Y-%m-%d %H:%M:%S.000') [main] INFO  bo.aportaya.Prueba [app=prueba-h5s2m1 traza=$TRAZA cu= usr=] - linea de prueba de la canalizacion"
+    echo "\$ docker run -d --name $NOMBRE --entrypoint sh grafana/grafana:13.3.1 -c \"sleep 2; echo '<linea CONSOLA, traza=$TRAZA>'; sleep 3\""
+    docker run -d --name "$NOMBRE" --entrypoint sh grafana/grafana:13.3.1 -c "sleep 2; echo '$LINEA'; sleep 3" >/dev/null
+    Q="{service_name=\"prueba-h5s2m1\"} | trazaId=\"$TRAZA\""
+    echo "\$ curl -sG http://loki:3100/loki/api/v1/query_range --data-urlencode 'query=$Q' --data-urlencode since=10m"
+    for i in $(seq 1 30); do
+      N=$(curl -sG "http://$LOKI:3100/loki/api/v1/query_range" --data-urlencode "query=$Q" --data-urlencode since=10m \
+          | python3 -c 'import json,sys; r=json.load(sys.stdin)["data"]["result"]; print(sum(len(s["values"]) for s in r)); [print("stream:",{k:v for k,v in s["stream"].items() if k in ("service_name","trazaId","log_iostream")}, file=sys.stderr) for s in r]')
+      [ "$N" -ge 1 ] && break; sleep 2
+    done
+    echo "resultados: $N (intento $i)"
+    docker rm -f "$NOMBRE" >/dev/null
+    [ "$N" -ge 1 ]
+# Tres corridas seguidas:
+$ docker run -d --name log-h5s2m1-26851 --entrypoint sh grafana/grafana:13.3.1 -c "sleep 2; echo '<linea CONSOLA, traza=be45562e-c985-4afa-ae94-d2183c4f6c5f>'; sleep 3"
+$ curl -sG http://loki:3100/loki/api/v1/query_range --data-urlencode 'query={service_name="prueba-h5s2m1"} | trazaId="be45562e-c985-4afa-ae94-d2183c4f6c5f"' --data-urlencode since=10m
+stream: {'log_iostream': 'stdout', 'service_name': 'prueba-h5s2m1', 'trazaId': 'be45562e-c985-4afa-ae94-d2183c4f6c5f'}
+resultados: 1 (intento 3)
+exit=0
+$ docker run -d --name log-h5s2m1-10860 --entrypoint sh grafana/grafana:13.3.1 -c "sleep 2; echo '<linea CONSOLA, traza=71b99896-7ebc-4921-a4eb-5a04e78e5901>'; sleep 3"
+$ curl -sG http://loki:3100/loki/api/v1/query_range --data-urlencode 'query={service_name="prueba-h5s2m1"} | trazaId="71b99896-7ebc-4921-a4eb-5a04e78e5901"' --data-urlencode since=10m
+stream: {'log_iostream': 'stdout', 'service_name': 'prueba-h5s2m1', 'trazaId': '71b99896-7ebc-4921-a4eb-5a04e78e5901'}
+resultados: 1 (intento 3)
+exit=0
+$ docker run -d --name log-h5s2m1-31165 --entrypoint sh grafana/grafana:13.3.1 -c "sleep 2; echo '<linea CONSOLA, traza=8bdb6bde-bc2e-40f2-a740-28d1c1d2c2d0>'; sleep 3"
+$ curl -sG http://loki:3100/loki/api/v1/query_range --data-urlencode 'query={service_name="prueba-h5s2m1"} | trazaId="8bdb6bde-bc2e-40f2-a740-28d1c1d2c2d0"' --data-urlencode since=10m
+stream: {'log_iostream': 'stdout', 'service_name': 'prueba-h5s2m1', 'trazaId': '8bdb6bde-bc2e-40f2-a740-28d1c1d2c2d0'}
+resultados: 1 (intento 3)
+exit=0
+Veredicto ronda 2: PASS 3/3 — la línea llega a Loki con service_name y trazaId extraídos en cada corrida.
+
+## Ronda 2 — datasources tras corregir el comentario de datasources.yml (punto 5 del veredicto)
+$ GET /api/datasources/uid/tempo/health -> {"message":"Data source is working","status":"OK"}
+$ GET /api/datasources/uid/loki/health -> {"message":"Data source successfully connected.","status":"OK"}
+$ GET /api/datasources/uid/prometheus/health -> {"details":{"application":"Prometheus","features":{"rulerApiEnabled":false}},"message":"Su
+# El enlace traza → logs (tracesToLogsV2, filterByTraceID) sigue provisto pero HOY no devuelve logs: el log lleva trazaId, no el trace id de OTel (PED-D1). El comentario del archivo lo dice.

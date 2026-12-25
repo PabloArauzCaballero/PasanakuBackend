@@ -5,6 +5,7 @@ import bo.aportaya.aportes.aplicacion.CU19ReembolsarPago;
 import bo.aportaya.aportes.aplicacion.CU21CobrarAporte;
 import bo.aportaya.aportes.aplicacion.CU99EnrutarProveedor;
 import bo.aportaya.aportes.aplicacion.ConsultarEstadoDelParticipante;
+import bo.aportaya.aportes.aplicacion.ConsultarRecaudoDelPeriodo;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.SabanaDeSeguridadWeb;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -24,11 +25,21 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 @PruebaWeb
 class SeguridadWebTest extends SabanaDeSeguridadWeb {
 
+    // Sistemas › Proveedores y Webhooks: comparte controlador.
+    @MockitoBean
+    private bo.aportaya.aportes.aplicacion.ConsultarPlataformaDePagos consultarPlataforma;
+
     @MockitoBean
     private CU19ReembolsarPago cu19ReembolsarPago;
 
     @MockitoBean
     private CU21CobrarAporte cu21CobrarAporte;
+
+    @MockitoBean
+    private bo.aportaya.aportes.aplicacion.CU21PagarConSaldo cu21PagarConSaldo;
+
+    @MockitoBean
+    private bo.aportaya.aportes.aplicacion.HechosDeGrupos hechosDeGrupos;
 
     @MockitoBean
     private CU99EnrutarProveedor cu99EnrutarProveedor;
@@ -38,4 +49,18 @@ class SeguridadWebTest extends SabanaDeSeguridadWeb {
 
     @MockitoBean
     private CU100RecibirWebhookPasarela cu100RecibirWebhookPasarela;
+
+    @MockitoBean
+    private bo.aportaya.aportes.aplicacion.GenerarObligacionesDelPeriodo generarObligaciones;
+
+    @MockitoBean
+    private ConsultarRecaudoDelPeriodo consultarRecaudoDelPeriodo;
+
+    // El controlador tambien responde el recaudo diario (CU-51, carril A · H8): sin este doble no carga.
+    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    private bo.aportaya.aportes.aplicacion.ConsultarRecaudoDiario recaudosDiarios;
+
+    // El controlador tambien responde la primera cuota (R-GRP-20): sin este doble no carga.
+    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    private bo.aportaya.aportes.aplicacion.ConsultarPrimeraCuota primeraCuota;
 }

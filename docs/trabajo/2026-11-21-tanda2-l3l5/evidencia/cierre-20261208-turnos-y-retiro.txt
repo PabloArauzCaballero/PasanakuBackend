@@ -1,0 +1,8 @@
+Cierre 2026-12-08 sobre origin/dev efe586a58 · PG16 real por Testcontainers (dockerd local, RYUK desactivado)
+H4.S1.M1 (F3.L2.M01a) $ ./gradlew :servicios:grupos:test --tests '*TurnoAsignadoTest' :servicios:grupos:integrationTest --tests '*TurnosAsignadosRepositorioTest'
+  test: TurnoAsignadoTest 5/0 · integrationTest: TurnosAsignadosRepositorioTest 3/0 (correcto · límite sin turnos · inválido titular sin usuario, falla cerrado)
+H4.S1.M2 (F3.L2.M01b) $ ./gradlew :servicios:grupos:integrationTest --tests '*CU64HeredaElTurnoTest' '*CU64TraspasoConcurrenteTest' '*CUCesionRepublicaElTurnoTest' '*CU137AsignarOrdenPorCalificacionTest'
+  CU64HeredaElTurnoTest 5 · CU64TraspasoConcurrenteTest 9 · CUCesionRepublicaElTurnoTest 4 (versiones 2 y 3 sin hueco, mismo evento no republica) · CU137... 6 → 24 tests, 0 fallas
+H1.S1.M1 (F1.L3.M04) $ ./gradlew :servicios:grupos:webTest --tests '*GruposRetiroWebTest' --tests '*TraspasoKycDelEntranteWebTest'
+  GruposRetiroWebTest 6/0 (el creador pidiendo el retiro de OTRO → 403 sin fila; otro usuario 403; rol insuficiente 403; sin token 401) · TraspasoKycDelEntranteWebTest 5/0
+H3.S1.M3 NO se cierra: servicios/tarifas/src/main no tiene el congelamiento por grupo (ni consumidor de grupo_iniciado ni CongelamientoRepositorio); solo existe la base (parametro_congelado_grupo, R-TAR-17) y CU132Test.congelamientoUnico por SQL directo.

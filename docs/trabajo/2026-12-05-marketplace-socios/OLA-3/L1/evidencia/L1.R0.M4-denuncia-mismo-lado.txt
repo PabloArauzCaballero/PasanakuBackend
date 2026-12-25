@@ -1,0 +1,23 @@
+R0 H-4 · solo denuncia quien recibió el mensaje (+ adaptación R1 N-1: denuncia sobre un mensaje purgado)
+
+# ANTES (pruebas nuevas, sin el arreglo)
+$ TESTCONTAINERS_RYUK_DISABLED=true ./gradlew :servicios:conversaciones:integrationTest --tests '*CU158DenunciasTest' --no-daemon -q
+EXIT=1
+('bo.aportaya.conversaciones.chat.CU158DenunciasTest', tests=6, skipped=0, failures=1, errors=0)
+  FAIL R0 H-4 · un miembro del socio denuncia el mensaje de un colega (mismo lado) → 422 AP-CU158-01, sin denuncia y el mensaje sigue VISIBLE | Expecting code to raise a throwable.
+  (la prueba «denunciar un mensaje ya purgado se rechaza (R-CHT-01)» ya PASA antes del arreglo: la rechaza
+   fn_cht_denuncia_bloquea_purga de la orquestadora, que llegó con el merge. Queda como prueba de regresión de la adaptación.)
+
+# ARREGLO (CU158Denuncias.denunciar)
+- se usa la Participacion de acceso.exigirBloqueando; si m.lado() == p.lado() y el mensaje no es SISTEMA → 422 AP-CU158-01
+  («Solo se denuncia un mensaje que recibiste.»).
+
+# DESPUES
+$ TESTCONTAINERS_RYUK_DISABLED=true ./gradlew :servicios:conversaciones:integrationTest --tests '*CU158*' --no-daemon -q
+EXIT=0
+integrationTest ('bo.aportaya.conversaciones.chat.CU158DenunciasTest', '6', '0', '0', '0')
+integrationTest ('bo.aportaya.conversaciones.chat.CU158PermisoDeModerarWebTest', '1', '0', '0', '0')
+
+# No cubierto
+- Por HTTP, la denuncia sobre un purgado sale por el catálogo de restricciones (409 R-CHT-01), no con un AP-CU158-*:
+  el contrato 0.1.0 no tiene código para ese caso (R1-A1 de la orquestadora, a confirmar con Pablo).

@@ -1,0 +1,204 @@
+# Catálogo de flujos · alta de la persona, verificación de identidad y activación de la cuenta (CU-01, CU-02).
+# Lo valida scripts/validar_flujos.py. Fuentes: identidad.yaml y kyc.yaml (operaciones y códigos de los comentarios
+# de cada respuesta), CU-01 y CU-02 en docs/CasosDeUso/, el consumidor ConsumidorDeVerificacionesResueltasKafka
+# (identidad) con el pacto contratos/pactos/kyc-identidad-verificacion-resuelta.json, y las pruebas citadas en cada caso.
+# Cruza servicios: identidad reenvía el documento del alta a kyc (registrarDocumentoDelAlta, ruta interna) y kyc
+# devuelve la decisión humana por evento (kyc.verificacion_resuelta).
+#
+# Este archivo documenta SOLO caminos que existen hoy en el código. La billetera la abre nucleo-financiero y la
+# debida diligencia la evalúa cumplimiento al consumir identidad.usuario_registrado: quedan fuera de este flujo
+# (son de otros servicios y otro catálogo).
+id: onboarding-kyc-cuenta
+nombre: Alta de la persona, verificación de identidad y activación
+objetivo: >-
+  Que una persona abra su cuenta con un correo confirmado, sin que el alta delate si un correo o un documento ya
+  tienen dueño, y que solo opere con dinero cuando una persona revisora aprobó su expediente completo y vigente.
+dinero: false
+casos_de_uso: [CU-01, CU-02]
+
+hallazgos:
+  - >-
+    El código AP-CU01-07 significa dos cosas en identidad.yaml: «envío fallido» en solicitarVerificacionCorreo y
+    DOCUMENTO_VENCIDO en registrarUsuario. Un cliente que distinga por código no puede saber cuál le tocó sin mirar
+    la operación. Se registra; no se usa AP-CU01-07 en el paso del código de correo.
+  - >-
+    AP-CU01-13 (kyc no responde antes de escribir) lo emite el alta y lo prueba CU01DocumentoEnKycTest, pero no está
+    declarado en identidad.yaml. Por eso aparece abajo como resultado de un caso y no como error del paso.
+
+huecos:
+  - >-
+    confirmarVerificacionCorreo no declara en su contrato ningún código de error (solo `422 ReglaDeNegocio`): el
+    código incorrecto, el vencido y el agotado de intentos se distinguen solo por el mensaje.
+  - >-
+    No hay prueba que recorra el flujo entero (correo → alta → fotos → decisión → activación) contra los dos servicios
+    a la vez: cada salto se prueba de su lado, con un doble del otro (KycEnMemoria en identidad).
+
+pasos:
+  - id: pedir-codigo-de-correo
+    actor: PERSONA_NUEVA
+    servicio: identidad
+    operacion: solicitarVerificacionCorreo
+    precondicion: Ruta pública, sin sesión; la persona escribe su correo.
+    exito: confirmar-correo   # 202 siempre igual, tenga o no cuenta ese correo (F1.L4.M13)
+    errores:
+      - { codigo: AP-CU01-08, http: 422, significa: Se alcanzó el límite de códigos pedidos, siguiente: FIN }
+
+  - id: confirmar-correo
+    actor: PERSONA_NUEVA
+    servicio: identidad
+    operacion: confirmarVerificacionCorreo
+    precondicion: Hay un código ENVIADO, vigente y con intentos para ese correo.
+    exito: registrar-alta   # el código queda CONSUMIDO y habilita exactamente un alta con ese correo
+    condiciones:
+      - si: El código no coincide
+        siguiente: FIN   # suma un intento fallido; el correo no se confirma
+
+  - id: registrar-alta
+    actor: PERSONA_NUEVA
+    servicio: identidad
+    operacion: registrarUsuario
+    precondicion: Correo confirmado, contrato aceptado, servicio habilitado por licencia y plaza libre en el piloto.
+    exito: registrar-documento-en-kyc   # con documento: cuenta PENDIENTE_VERIFICACION y evento usuario_registrado
+    errores:
+      - { codigo: AP-CU01-04, http: 422, significa: No aceptó el contrato; no se escribe nada, siguiente: FIN }
+      - { codigo: AP-CU01-05, http: 422, significa: El servicio no está habilitado por licencia (R-LIC-01), siguiente: FIN }
+      - { codigo: AP-CU01-06, http: 422, significa: La clave es corta o deriva del teléfono o del documento, siguiente: FIN }
+      - { codigo: AP-CU01-14, http: 422, significa: El piloto ya tiene el máximo de personas (D31), siguiente: FIN }
+    condiciones:
+      - si: El alta viene sin documento
+        siguiente: iniciar-verificacion   # cuenta INCOMPLETO_KYC: entra y conoce la app, verifica cuando quiere operar
+
+  - id: registrar-documento-en-kyc
+    actor: SISTEMA   # identidad, con su credencial de servicio, después de crear la cuenta
+    servicio: kyc
+    operacion: registrarDocumentoDelAlta
+    precondicion: La cuenta ya existe; el documento viaja hasheado con pimienta y cifrado.
+    exito: subir-fotos   # verificación BASICO abierta; el reintento devuelve la misma (200)
+    errores:
+      - { codigo: AP-CU01-03, http: 422, significa: Otro titular ya tiene ese documento (índice UNIQUE de kyc), siguiente: FIN }
+
+  - id: iniciar-verificacion
+    actor: PARTICIPANTE   # con su propia sesión; el usuarioId de la ruta es el de la sesión
+    servicio: kyc
+    operacion: iniciarVerificacion
+    precondicion: Cuenta INCOMPLETO_KYC sin verificación abierta ni aprobada.
+    exito: subir-fotos   # verificación EN_REVISION y aviso kyc.verificacion_iniciada a identidad
+    errores:
+      - { codigo: AP-CU01-03, http: 422, significa: El documento ya es de otra cuenta, siguiente: FIN }
+      - { codigo: AP-CU01-07, http: 422, significa: El documento está vencido, siguiente: FIN }
+      - { codigo: AP-CU01-10, http: 422, significa: El documento no trae fecha de vencimiento, siguiente: FIN }
+      - { codigo: AP-CU01-12, http: 422, significa: Ya hay una verificación en curso o aprobada, siguiente: FIN }
+
+  - id: subir-fotos
+    actor: PARTICIPANTE   # con el tokenDeAlta de SU alta o con su propia sesión
+    servicio: kyc
+    operacion: subirDocumento
+    precondicion: Verificación abierta; la foto se tipa por sus primeros bytes y va al servidor de archivos.
+    exito: resolver-verificacion   # una llamada por cara: anverso, reverso, selfie y dos perfiles
+    errores:
+      - { codigo: AP-CU01-08, http: 409, significa: El expediente ya tiene decisión; la evidencia no se reemplaza, siguiente: FIN }
+
+  - id: resolver-verificacion
+    actor: REVISOR_KYC
+    servicio: kyc
+    operacion: resolverVerificacion
+    precondicion: Expediente en revisión; rechazar exige motivo, aprobar exige las cinco fotos y documento vigente.
+    exito: activar-cuenta   # deja revisada_por y publica kyc.verificacion_resuelta
+    errores:
+      - { codigo: AP-CU01-08, http: 422, significa: El expediente ya fue resuelto, siguiente: FIN }
+      - { codigo: AP-CU01-09, http: 422, significa: Faltan fotos para aprobar, siguiente: FIN }
+      - { codigo: AP-CU01-10, http: 422, significa: Sin fecha de vencimiento no se aprueba, siguiente: FIN }
+      - { codigo: AP-CU01-11, http: 422, significa: El documento está vencido, siguiente: FIN }
+    condiciones:
+      - si: La persona revisora rechaza con motivo
+        siguiente: iniciar-verificacion   # recaptura: con la última RECHAZADA y ninguna abierta se abre una NUEVA (F1.L4.M20)
+
+  - id: activar-cuenta
+    actor: SISTEMA
+    servicio: identidad
+    disparador: evento   # kyc.verificacion_resuelta · pacto kyc-identidad-verificacion-resuelta.json
+    componente: ConsumidorDeVerificacionesResueltasKafka
+    precondicion: Llega la decisión; el evento no fue consumido antes; la cuenta está PENDIENTE_VERIFICACION.
+    exito: FIN   # APROBADA activa la cuenta y asigna el rol de participante; RECHAZADA solo deja la marca de consumo
+
+casos:
+  validos:
+    - nombre: Correo confirmado con el código correcto
+      dado: Un código emitido y un primer intento con un código incorrecto
+      entonces: El incorrecto suma un intento y no confirma; el correcto consume la verificación y habilita una sola alta
+      prueba: servicios/identidad/src/test/java/bo/aportaya/identidad/CU01VerificacionCorreoTest.java#recorridoCompleto
+    - nombre: Alta con documento registrada en kyc
+      dado: Un alta válida con documento
+      entonces: La cuenta queda PENDIENTE_VERIFICACION y kyc recibe solo el hash con pimienta del número
+      prueba: servicios/identidad/src/test/java/bo/aportaya/identidad/CU01DocumentoEnKycTest.java#altaConDocumentoRegistraEnKyc
+    - nombre: Documento enviado después del alta
+      dado: Una cuenta sin documento que envía su carnet vigente
+      entonces: Se abre una verificación EN_REVISION y se avisa a identidad una vez
+      prueba: servicios/kyc/src/test/java/bo/aportaya/kyc/CU01IniciarVerificacionTest.java#enviaSuDocumentoDespues
+    - nombre: La aprobación activa la cuenta
+      dado: Una cuenta PENDIENTE_VERIFICACION y el evento de verificación APROBADA
+      entonces: La cuenta queda activa con su rol de participante
+      prueba: servicios/identidad/src/test/java/bo/aportaya/identidad/CUActivacionPorKycTest.java#aprobadaActiva
+  limite:
+    - nombre: El último lugar del piloto
+      dado: El piloto con una plaza libre
+      entonces: Entra la persona que la ocupa y la siguiente recibe el rechazo del tope
+      prueba: servicios/identidad/src/test/java/bo/aportaya/identidad/CU01LimiteDelPilotoTest.java#laCienEntraYLaCientoUnaNo
+    - nombre: Un carnet que vence hoy
+      dado: Un documento cuyo último día de vigencia es hoy
+      entonces: La verificación se abre porque el último día todavía vale
+      prueba: servicios/kyc/src/test/java/bo/aportaya/kyc/CU01IniciarVerificacionTest.java#venceHoyTodaviaVale
+    - nombre: identidad reenvía el mismo documento dos veces
+      dado: Un reintento del registro del documento del alta
+      entonces: Devuelve la misma verificación y no escribe nada nuevo
+      prueba: servicios/kyc/src/test/java/bo/aportaya/kyc/CUDocumentosDelAltaTest.java#reintentoEsIdempotente
+    - nombre: La decisión llega dos veces
+      dado: El mismo evento de verificación resuelta entregado dos veces
+      entonces: La cuenta se activa una sola vez y queda una sola marca de consumo
+      prueba: servicios/identidad/src/test/java/bo/aportaya/identidad/CUActivacionPorKycTest.java#mismoEventoDosVecesActivaUnaVez
+    - nombre: Una verificación rechazada
+      dado: El evento de una verificación RECHAZADA
+      entonces: La cuenta no cambia ni recibe rol, pero el evento queda consumido
+      prueba: servicios/identidad/src/test/java/bo/aportaya/identidad/CUActivacionPorKycTest.java#rechazadaNoCambia
+  invalidos:
+    - nombre: Alta sin aceptar el contrato
+      dado: Un alta sin aceptación del contrato
+      entonces: Se rechaza antes de escribir nada
+      codigo: AP-CU01-04
+      prueba: servicios/identidad/src/test/java/bo/aportaya/identidad/CU01Test.java#rechazaRCON06
+    - nombre: Alta sin licencia que la habilite
+      dado: Un servicio sin licencia de billetera
+      entonces: No se abre nada
+      codigo: AP-CU01-05
+      prueba: servicios/identidad/src/test/java/bo/aportaya/identidad/CU01Test.java#rechazaRLIC01
+    - nombre: kyc caído antes de escribir
+      dado: kyc no responde durante un alta con documento
+      entonces: No queda ni cuenta ni evento
+      resultado: AP-CU01-13 (emitido por el alta, no declarado en identidad.yaml) sin cuenta ni evento
+      prueba: servicios/identidad/src/test/java/bo/aportaya/identidad/CU01DocumentoEnKycTest.java#kycCaidoAntesDeEscribir
+    - nombre: Documento de otra persona
+      dado: Un carnet que ya tiene otra cuenta
+      entonces: No se abre ninguna verificación ni se avisa a identidad
+      codigo: AP-CU01-03
+      prueba: servicios/kyc/src/test/java/bo/aportaya/kyc/CU01IniciarVerificacionTest.java#documentoDeOtraCuenta
+    - nombre: Segunda verificación de la misma persona
+      dado: Una verificación ya iniciada
+      entonces: Sigue habiendo una sola
+      codigo: AP-CU01-12
+      prueba: servicios/kyc/src/test/java/bo/aportaya/kyc/CU01IniciarVerificacionTest.java#noSeAbreDosVeces
+    - nombre: Carnet vencido o sin fecha
+      dado: Un documento con vencimiento pasado o sin fecha
+      entonces: Se rechaza sin escribir nada
+      codigo: AP-CU01-07
+      prueba: servicios/kyc/src/test/java/bo/aportaya/kyc/CU01IniciarVerificacionTest.java#documentoVencidoOSinFecha
+    - nombre: Foto sobre un expediente ya resuelto
+      dado: Un expediente con decisión
+      entonces: La foto anterior queda intacta
+      codigo: AP-CU01-08
+      http: 409
+      prueba: servicios/kyc/src/test/java/bo/aportaya/kyc/web/UsuariosSubirDocumentoWebTest.java#unExpedienteResueltoNoAceptaFotosEs409
+    - nombre: Aprobar sin fotos, sin fecha o con documento vencido
+      dado: Expedientes incompletos o vencidos
+      entonces: La aprobación se rechaza en el servidor, el expediente no cambia y no se avisa a identidad
+      codigo: AP-CU01-09
+      prueba: servicios/kyc/src/test/java/bo/aportaya/kyc/CU02DecisionDelServidorTest.java#aprobarExigeEnElServidorLasCincoFotosYUnDocumentoVigente

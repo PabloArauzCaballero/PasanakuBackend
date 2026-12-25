@@ -1,0 +1,9 @@
+$ ./gradlew :servicios:grupos:integrationTest --tests '*CU20*' :servicios:grupos:webTest --tests '*GruposControllerWebTest*'  -> BUILD SUCCESSFUL
+integrationTest ('bo.aportaya.grupos.CU20AperturaTest', '5', '0', '0', '0')
+integrationTest ('bo.aportaya.grupos.CU20EtapaMinimaTest', '5', '0', '0', '0')
+integrationTest ('bo.aportaya.grupos.CU20LimiteDelPilotoTest', '3', '0', '0', '0')
+integrationTest ('bo.aportaya.grupos.CU20ModalidadTest', '1', '0', '0', '0')
+integrationTest ('bo.aportaya.grupos.CU20Test', '18', '0', '0', '0')
+webTest ('CU-20 · crear el grupo', '15', '0', '0', '0')
+webTest ('CU-59 · contar un plazo hábil', '4', '0', '0', '0')
+total 51

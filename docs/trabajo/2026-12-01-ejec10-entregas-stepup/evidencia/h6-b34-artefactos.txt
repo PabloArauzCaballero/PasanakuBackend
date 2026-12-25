@@ -1,0 +1,26 @@
+$ ./gradlew :servicios:entregas:generarClienteAngular :servicios:entregas:generarClienteDart
+############################################################################################
+# Thanks for using OpenAPI Generator.                                                      #
+# We appreciate your support! Please consider donation to help us maintain this project.   #
+# https://opencollective.com/openapi_generator/donate                                      #
+############################################################################################
+Successfully generated code to /home/user/PasanakuBackend/clientes/angular/entregas
+############################################################################################
+# Thanks for using OpenAPI Generator.                                                      #
+# We appreciate your support! Please consider donation to help us maintain this project.   #
+# https://opencollective.com/openapi_generator/donate                                      #
+############################################################################################
+Successfully generated code to /home/user/PasanakuBackend/clientes/dart/entregas
+EXIT 0
+$ python3 scripts/generar_postman.py && python3 scripts/generar_catalogo_operaciones.py  (x2)
+corrida1 EXIT 0
+segunda corrida: SEGUNDA CORRIDA IDENTICA
+Total operaciones relevadas: 401
+Generado: /home/user/PasanakuBackend/apps/backoffice/src/app/rutas/sistemas/operaciones/dominio/operaciones.json
+Generado: /home/user/PasanakuBackend/apps/backoffice/src/app/rutas/sistemas/flujos/dominio/flujos.json
+Generado: /home/user/PasanakuBackend/servicios/auditoria/src/main/resources/catalogo/catalogo-operaciones.json
+Cached:    1 cached, 4 total
+  Time:    17.862s 
+
+ WARNING  no output files found for task @aportaya/ui#build. Please check your `outputs` key in `turbo.json`
+EXIT 0

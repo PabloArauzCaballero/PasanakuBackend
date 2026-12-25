@@ -1,0 +1,6 @@
+# rama @ 974978efa (nice-mayer 4e00e352a, SIN EJEC-10)
+$ yarn turbo run test:front --concurrency=1 --continue
+@aportaya/simulado:test:front: AssertionError: ok (200): data/fondeo/fondeadaPor must match format "uuid": expected false to be true // Object.is equality
+ Tasks:    13 successful, 14 total
+Failed:    @aportaya/simulado#test:front
+rc=1

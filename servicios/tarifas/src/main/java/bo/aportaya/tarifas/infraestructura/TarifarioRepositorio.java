@@ -36,6 +36,14 @@ public class TarifarioRepositorio {
                 .fetchOptional(f -> f.get("id", UUID.class));
     }
 
+    /** La moneda en que esta expresado el tarifario ({@code catalogo.tarifario.moneda_base}). */
+    public Optional<String> monedaBase(DSLContext dsl, UUID tarifarioId) {
+        return dsl.select(DSL.field("moneda_base", String.class))
+                .from(DSL.table(DSL.name("catalogo", "tarifario")))
+                .where(DSL.field("id", UUID.class).eq(tarifarioId))
+                .fetchOptional(f -> f.get(0, String.class));
+    }
+
     /**
      * El concepto aplicable a un hecho generador dentro de un tarifario.
      *

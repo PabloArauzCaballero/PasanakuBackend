@@ -66,6 +66,7 @@ package "Fondo de Garantia" {
     CASTIGO_INCOBRABLE
     AJUSTE_CONTABLE
     RENDIMIENTO
+    RECARGO_MORA
   }
 
   class FondoGarantia <<AR>> {
@@ -92,24 +93,6 @@ package "Fondo de Garantia" {
     + liquidarYDevolver(): List<DevolucionFondo>
   }
 
-  class PoliticaCobertura <<Pol>> {
-    - id: UUID
-    - grupoId: UUID <<null = politica global>>
-    - porcentajeConstitucion: Decimal <<% de cada aporte que alimenta el fondo>>
-    - diasMoraParaActivar: Integer
-    - porcentajeMaximoCoberturaPorAporte: Decimal
-    - topeCoberturaPorParticipante: Decimal
-    - topeCoberturaPorPeriodo: Decimal
-    - maxCoberturasPorParticipante: Integer
-    - exigeAvalPrevio: Boolean
-    - requiereAprobacionManualDesde: Decimal
-    - plazoRecuperacionDias: Integer
-    - tasaRecargoRecuperacion: Decimal
-    - vigenteDesde: DateTime
-    --
-    + esCubrible(registro): ResultadoEvaluacion
-    + montoCubrible(obligacion): Decimal
-  }
 
   class MovimientoFondo {
     - id: UUID
@@ -470,7 +453,6 @@ package "Gestion de Cobranza" {
 package "Cobertura, Deuda y Recuperacion" {
 
   enum EstadoCobertura {
-    SOLICITADA
     APROBADA
     APLICADA
     RECHAZADA
@@ -593,46 +575,6 @@ package "Cobertura, Deuda y Recuperacion" {
 }
 
 ' ============================================================
-package "Aval Solidario" {
-
-  class AvalParticipante {
-    - id: UUID
-    - grupoId: UUID
-    - participanteAvaladoId: UUID
-    - avalistaUsuarioId: UUID
-    - esParticipanteDelGrupo: Boolean
-    - montoMaximoAvalado: Decimal
-    - alcance: String <<TOTAL | UN_PERIODO | PORCENTAJE>>
-    - porcentajeResponsabilidad: Decimal
-    - aceptadoEn: DateTime
-    - tokenAceptacionId: UUID
-    - estado: String <<PENDIENTE | VIGENTE | EJECUTADO | LIBERADO | RECHAZADO>>
-    - liberadoEn: DateTime
-    --
-    + aceptar(tokenId)
-    + montoDisponible(): Decimal
-    + ejecutar(monto): EjecucionAval
-    + liberar(motivo)
-  }
-
-  class EjecucionAval {
-    - id: UUID
-    - avalId: UUID
-    - registroId: UUID
-    - deudaId: UUID
-    - montoEjecutado: Decimal
-    - estado: String <<NOTIFICADA | ACEPTADA | PAGADA | RECHAZADA | EN_DISPUTA>>
-    - notificadaEn: DateTime
-    - plazoRespuesta: DateTime
-    - pagoId: UUID
-    - generaDeudaDelAvalista: Boolean
-    --
-    + notificar()
-    + registrarPago(pagoId)
-    + escalarPorNoPago()
-  }
-}
-
 ' ============================================================
 package "Sanciones con Debido Proceso" {
 
@@ -756,23 +698,6 @@ package "Continuidad del Grupo" {
     + evaluar(): Decimal
   }
 
-  class PlanContingencia {
-    - id: UUID
-    - grupoId: UUID
-    - disparador: String <<MORA_CRITICA | FONDO_AGOTADO | ABANDONO_MASIVO | ORGANIZADOR_INHABILITADO>>
-    - tipo: String <<PRORRATEO_ENTRE_ACTIVOS | REDUCCION_DE_BOLSA | EXTENSION_DE_PLAZO | REEMPLAZO | DISOLUCION>>
-    - descripcion: String
-    - impactoEstimado: Decimal
-    - requiereAcuerdo: Boolean
-    - acuerdoGrupoId: UUID
-    - estado: String <<PROPUESTO | APROBADO | EJECUTADO | DESCARTADO>>
-    - propuestoEn: DateTime
-    - ejecutadoEn: DateTime
-    --
-    + simularImpacto(): JSON
-    + ejecutar()
-  }
-
   class DisolucionAnticipada {
     - id: UUID
     - grupoId: UUID
@@ -807,7 +732,6 @@ package "Continuidad del Grupo" {
 FondoGarantia "1" *-- "0..*" MovimientoFondo
 FondoGarantia "1" *-- "0..*" CoberturaIncumplimiento
 FondoGarantia "1" *-- "0..*" DevolucionFondo
-FondoGarantia "*" --> "1" PoliticaCobertura : se rige por >
 
 RegistroIncumplimiento "1" *-- "0..*" EvidenciaIncumplimiento
 RegistroIncumplimiento "1" *-- "1..*" HistorialEstadoIncumplimiento
@@ -833,16 +757,12 @@ DeudaParticipante "1" *-- "0..*" AbonoRecuperacion
 DeudaParticipante "1" *-- "0..1" CastigoDeuda
 DeudaParticipante "1" -- "0..1" Subrogacion
 
-AvalParticipante "1" *-- "0..*" EjecucionAval
-EjecucionAval ..> DeudaParticipante : abona / traslada >
 
 PoliticaSancion "1" *-- "1..*" MatrizSancion
 MatrizSancion "1" ..> "0..*" Sancion : instancia >
 Sancion "1" *-- "0..*" ApelacionSancion
 
 ReemplazoParticipante "1" *-- "0..*" CandidatoReemplazo
-PlanContingencia ..> ReemplazoParticipante : puede incluir >
-PlanContingencia ..> DisolucionAnticipada : puede derivar en >
 DisolucionAnticipada "1" *-- "1..*" LiquidacionParticipante
 
 FondoGarantia --> AmbitoFondo
@@ -887,15 +807,6 @@ note bottom of MatrizSancion
   Sin esto, expulsar a alguien es arbitrario.
 end note
 
-note bottom of AvalParticipante
-  Formaliza la practica real del pasanaku: quien
-  te invita responde por ti. avalistaUsuarioId
-  puede ser el invitadoPorId del participante
-  (M2). La ejecucion del aval abona la deuda del
-  avalado y, si el avalista tampoco paga, se le
-  abre su propio RegistroIncumplimiento
-  (tipo = INCUMPLIMIENTO_AVAL).
-end note
 
 note bottom of CastigoDeuda
   Castigar (dar de baja contablemente) NO borra
@@ -938,29 +849,11 @@ legend top right
   e historial_estado_incumplimiento son APPEND-ONLY.
 endlegend
 
-entity "politica_cobertura" as polcob {
-  * id : UUID <<PK>>
-  --
-  # grupo_id : UUID <<FK, NULL>>
-  porcentaje_constitucion : DECIMAL(5,2)
-  dias_mora_para_activar : SMALLINT
-  porcentaje_maximo_cobertura_por_aporte : DECIMAL(5,2)
-  tope_cobertura_por_participante : DECIMAL(14,2)
-  tope_cobertura_por_periodo : DECIMAL(14,2)
-  max_coberturas_por_participante : SMALLINT
-  exige_aval_previo : BOOLEAN
-  requiere_aprobacion_manual_desde : DECIMAL(14,2)
-  plazo_recuperacion_dias : SMALLINT
-  tasa_recargo_recuperacion : DECIMAL(5,2)
-  vigente_desde : TIMESTAMPTZ
-}
-
 entity "fondo_garantia" as fondo {
   * id : UUID <<PK>>
   --
   ambito : VARCHAR(20) <<CK>>
   # grupo_id : UUID <<FK, NULL, UQ parcial>>
-  # politica_cobertura_id : UUID <<FK>>
   # cuenta_contable_id : UUID <<FK, M3>>
   moneda : CHAR(3)
   saldo_disponible : DECIMAL(16,2) <<CK: >= 0>>
@@ -986,6 +879,7 @@ entity "movimiento_fondo" as movfondo {
   descripcion : VARCHAR(200)
   fecha : TIMESTAMPTZ <<IDX>>
   # registrado_por : UUID <<FK, NULL>>
+  clave_idempotencia : VARCHAR(100) <<NULL>>
 }
 
 entity "devolucion_fondo" as devfondo {
@@ -1277,6 +1171,7 @@ entity "abono_recuperacion" as abono {
   fecha : TIMESTAMPTZ <<IDX>>
   # registrado_por : UUID <<FK, NULL>>
   revertido_en : TIMESTAMPTZ <<NULL>>
+  clave_idempotencia : VARCHAR(100) <<NULL>>
 }
 
 entity "castigo_deuda" as castigo {
@@ -1290,36 +1185,6 @@ entity "castigo_deuda" as castigo {
   justificacion : VARCHAR(400)
   mantiene_registro_reputacional : BOOLEAN
   fecha : TIMESTAMPTZ
-}
-
-entity "aval_participante" as aval {
-  * id : UUID <<PK>>
-  --
-  # grupo_id : UUID <<FK, IDX>>
-  # participante_avalado_id : UUID <<FK, IDX>>
-  # avalista_usuario_id : UUID <<FK, IDX>>
-  # token_aceptacion_id : UUID <<FK, NULL, M1>>
-  es_participante_del_grupo : BOOLEAN
-  monto_maximo_avalado : DECIMAL(14,2)
-  alcance : VARCHAR(15) <<CK>>
-  porcentaje_responsabilidad : DECIMAL(5,2)
-  aceptado_en : TIMESTAMPTZ <<NULL>>
-  estado : VARCHAR(15) <<CK, IDX>>
-  liberado_en : TIMESTAMPTZ <<NULL>>
-}
-
-entity "ejecucion_aval" as ejecaval {
-  * id : UUID <<PK>>
-  --
-  # aval_id : UUID <<FK, IDX>>
-  # registro_id : UUID <<FK, IDX>>
-  # deuda_id : UUID <<FK>>
-  # pago_id : UUID <<FK, NULL, M3>>
-  monto_ejecutado : DECIMAL(14,2)
-  estado : VARCHAR(15) <<CK>>
-  notificada_en : TIMESTAMPTZ
-  plazo_respuesta : TIMESTAMPTZ
-  genera_deuda_del_avalista : BOOLEAN
 }
 
 entity "politica_sancion" as polsanc {
@@ -1411,21 +1276,6 @@ entity "candidato_reemplazo" as candid {
   estado : VARCHAR(15) <<CK>>
 }
 
-entity "plan_contingencia" as plancont {
-  * id : UUID <<PK>>
-  --
-  # grupo_id : UUID <<FK, IDX>>
-  # acuerdo_grupo_id : UUID <<FK, NULL, M2>>
-  disparador : VARCHAR(30) <<CK>>
-  tipo : VARCHAR(30) <<CK>>
-  descripcion : TEXT
-  impacto_estimado : DECIMAL(14,2)
-  requiere_acuerdo : BOOLEAN
-  estado : VARCHAR(15) <<CK>>
-  propuesto_en : TIMESTAMPTZ
-  ejecutado_en : TIMESTAMPTZ <<NULL>>
-}
-
 entity "disolucion_anticipada" as disol {
   * id : UUID <<PK>>
   --
@@ -1453,7 +1303,7 @@ entity "liquidacion_participante" as liqpart {
   estado : VARCHAR(15) <<CK>>
 }
 
-polcob ||--o{ fondo : "rige"
+
 fondo ||--o{ movfondo : "registra"
 fondo ||--o{ devfondo : "devuelve"
 fondo ||--o{ cobertura : "cubre con"
@@ -1477,14 +1327,12 @@ cobertura ||--o| deuda : "origina"
 deuda ||--o{ abono : "amortiza con"
 deuda ||--o| castigo : "se castiga"
 deuda ||--o| subrog : "es subrogada en"
-aval ||--o{ ejecaval : "se ejecuta"
-ejecaval }o--|| deuda : "abona"
 polsanc ||--|{ matriz : "tabula"
 matriz ||--o{ sancion : "instancia"
 sancion ||--o{ apel : "se apela"
 reemp ||--o{ candid : "evalua"
-plancont ||--o| disol : "puede derivar"
 disol ||--|{ liqpart : "liquida"
+
 
 note top of reginc
   <b>Expediente unico por hecho</b>
@@ -1524,13 +1372,6 @@ note bottom of sancion
   si se apelo, resolucion. Toda transicion queda
   en la bitacora del modulo 9 y genera
   evento_reputacion en el modulo 6.
-end note
-
-note bottom of aval
-  avalista_usuario_id -> usuario.id (M1) y suele
-  coincidir con participante.invitado_por_id (M2):
-  formaliza el "yo respondo por el" del pasanaku
-  presencial con monto maximo y aceptacion firmada.
 end note
 
 @enduml

@@ -1,0 +1,4 @@
+> Task :plataforma:comun-web:erroresCatalogo
+catalogo de errores: 326 restricciones -> 175 reglas · errores-restricciones.properties
+mensajes de regla: 221 · errores-reglas.properties
+BUILD SUCCESSFUL in 34s

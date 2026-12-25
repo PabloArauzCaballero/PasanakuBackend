@@ -1,0 +1,14 @@
+H7.S2.M2 · tarjeta de invitación del grupo con QR y vista previa del enlace (2026-12-08)
+Entorno: Linux x86_64, Flutter 3.44.8 (declaración de imagen: ver h3-s1-m5-halo-en-raiz.txt).
+Búsqueda previa: el QR y el enlace ya existían (`CodigoQR`, `vista_enlace_del_grupo.dart`, `compartir_invitacion.dart`); no había tarjeta.
+Pieza nueva: `packages/diseno_flutter/lib/organismos/tarjeta_de_invitacion.dart` (nombre opcional, resumen opcional, QR sobre fondo blanco,
+vista previa «dominio/ruta» sin protocolo ni parámetros). No inventa datos: sin nombre ni resumen, no pinta ninguno.
+Montada en `VistaEnlaceDelGrupo` (el QR conserva su clave `qr-enlace-del-grupo`); `PantallaEnlaceDelGrupo` le pasa `widget.nombre`.
+
+$ (diseno) flutter test test/widget/tarjeta_de_invitacion_test.dart -> +9: All tests passed!
+$ (diseno) flutter test --update-goldens test/goldens/tarjeta_de_invitacion_golden_test.dart ; flutter test test/goldens/tarjeta_de_invitacion_golden_test.dart
+   -> +6 (dos corridas): claro/oscuro × 360/412/600. Mirados: claro 412 y oscuro 360 (QR legible sobre blanco, enlace en píldora).
+$ (movil) flutter test test/widget/vista_enlace_con_tarjeta_test.dart -> +3: All tests passed!
+$ (movil) suites completas + goldens -> 04:25 +1824: All tests passed!   $ (diseno) 00:49 +375: All tests passed!   flutter analyze -> No issues found!
+No cubierto: «Compartir» sigue mandando el QR PNG con título (`codigoQrComoPng`), no la tarjeta como imagen; el texto «Te invito a mi pasanaku»
+es copy propio sin confirmar con Pablo; el monto y los cupos del grupo no se pasan todavía (el contrato del enlace no los trae en esta pantalla).

@@ -56,6 +56,12 @@ en el modelo de datos.
 
 ### `CuentaBilletera` / `cuenta_billetera` — Raíz de agregado
 
+> **MKT Ola 2 (CU-148, ADR-065).** Tipo `SOCIO_COMERCIAL`: el saldo **por socio**, que reemplaza a la
+> cuenta común `OBLIGACION_ALIADOS` para las compras nuevas. `socio_comercial_id` (por valor, sin FK
+> entre servicios) dice de qué socio es; una por socio y moneda (R-BIL-34). Su `cuenta_contable_id` es
+> la misma obligación con aliados: el mayor sigue teniendo una sola cuenta de pasivo y el detalle por
+> socio vive en los movimientos de billetera.
+
 **Qué es.** El contenedor de saldo. Una por titular y moneda.
 
 **Para qué sirve (negocio).** Es la pieza que permite que el pasanaku funcione
@@ -243,7 +249,28 @@ inverso, pero no por qué. Y "por qué" es la primera pregunta de toda auditorí
 
 ---
 
+### `SolicitudReverso` / `solicitud_reverso`
+
+**Qué es.** El primer acto de un reverso: quién lo pidió, sobre qué transacción, de qué
+tipo y por qué. No mueve saldo.
+
+**Para qué sirve (negocio).** Que un reverso lo hagan dos personas distintas, cada una
+con su propio token (P-13, `R-BIL-27`). Una persona pide; otra, en otra petición,
+autoriza. Recién entonces se escribe el espejo y nace el [[reverso_transaccion]]. La
+solicitud guarda a las dos, y la base rechaza que sean la misma.
+
+**Por qué debe existir.** Si el autorizador viaja en el cuerpo de una sola petición,
+cualquiera escribe el identificador de otra persona y los cuatro ojos son uno. Separar
+el pedido del hecho deja el reverso (`reverso_transaccion`) como registro de lo
+ejecutado, siempre con su autorizador, como exige `R-SEG-04`.
+
+---
+
 ## Paquete: Entrada y salida de dinero
+
+**Retención de una compra a un aliado (MKT Ola 2).** `socio_comercial_id` guarda, por valor, el socio
+de la compra retenida: con eso «por liberar» del portal del socio sale de las retenciones vigentes y
+no de una suma sobre las compras (regla 91.1.5).
 
 ### `InstrumentoFondeo` / `instrumento_fondeo`
 
@@ -261,6 +288,13 @@ no: se persiste `token_proveedor` y `hash_identificador`, **nunca el número
 completo de tarjeta ni de cuenta en claro**.
 
 **A nivel de sistema.** `UNIQUE (usuario_id, hash_identificador)`.
+
+**Cuenta del negocio de un socio (MKT Ola 2, CU-149).** `socio_comercial_id` (por valor, sin FK
+entre servicios) identifica la cuenta bancaria del negocio de un socio comercial; en esa fila
+`usuario_id` es `NULL` y el titular es la razón social. Exactamente uno de los dos (R-BIL-35). Registrar
+o cambiar la cuenta fija `bloqueado_hasta` con el enfriamiento configurable (72 h, D15). La misma cuenta
+(por su hash) no se registra para dos socios: el `UNIQUE (usuario_id, hash_identificador)` es `NULLS NOT
+DISTINCT` y en la fila del socio `usuario_id` es `NULL` (una cuenta, un negocio; A2-12).
 `bloqueado_hasta` implementa el período de enfriamiento al dar de alta un
 instrumento nuevo: si alguien toma control de la cuenta, no puede sacar el dinero
 inmediatamente hacia una cuenta recién agregada.
@@ -565,3 +599,59 @@ Y el costo, dicho con todas las letras: **desde el momento en que hay saldo, la
 plataforma custodia dinero de terceros.** Eso exige licencia, encaje, límites,
 reportes y supervisión. Este módulo, junto con el 11 y el 12, existe para que ese
 costo sea un requisito cumplido y no una sorpresa.
+
+
+---
+
+## Tablas incorporadas después de la redacción original
+
+> Fichas escritas para el catálogo de datos (trabajo `docs/trabajo/2026-10-16-tableros-por-rol`, H7). Cada
+> afirmación sale de la fuente que se cita al pie de la ficha: no agregan reglas, las explican.
+
+### `DiscrepanciaProveedor` / `discrepancia_proveedor`
+
+**Qué es.** Una respuesta del proveedor de pagos que no se puede creer: firma inválida, estado que contradice al libro, monto o referencia distintos, o una respuesta mal formada.
+
+**Para qué sirve (negocio).** Que una recarga o un retiro dudoso ni se acredite ni se descarte en silencio: queda para que una persona lo revise.
+
+**Por qué debe existir.** No es lo mismo que un proveedor que no contesta. Un timeout deja el resultado desconocido y se vuelve a consultar; una firma que no coincide es evidencia y se conserva.
+
+**A nivel de sistema.** Apunta a una `ORDEN_RECARGA` u `ORDEN_RETIRO`. `huella` es el SHA-256 de lo recibido: identifica la evidencia sin guardarla entera, y con `referencia_id` y `tipo` evita registrar dos veces la misma. Append-only.
+
+*Fuente: CU-10, CU-11; `servicios/nucleo-financiero/.../DiscrepanciaDelProveedor.java`.*
+
+### `EvidenciaMfaConsumida` / `evidencia_mfa_consumida`
+
+**Qué es.** La marca de que una evidencia de segundo factor (el `jti` del JWT de step-up) ya se usó.
+
+**Para qué sirve (negocio).** Que una verificación de segundo factor autorice una sola operación sensible (un retiro, un cambio de cuenta): quien robe esa evidencia no puede reusarla.
+
+**Por qué debe existir.** El JWT de evidencia es válido hasta que vence. Sin registrar su consumo, podría presentarse dos veces dentro de su vigencia.
+
+**A nivel de sistema.** `jti` único: el `INSERT ... ON CONFLICT (jti) DO NOTHING` es la barrera, y de dos verificaciones simultáneas con el mismo `jti` solo una gana. Append-only con `UPDATE` y `DELETE` revocados. `proposito` ∈ RETIRO/CAMBIO_CUENTA/ADMIN.
+
+*Fuente: CU-04; `servicios/nucleo-financiero/.../EvidenciaMfaConsumidaRepositorio.java`.*
+
+### `QrTransferencia` / `qr_transferencia`
+
+**Qué es.** Un QR de cobro que publica una billetera de Pasanaku, para que otra billetera le pague.
+
+**Para qué sirve (negocio).** Cobrar entre personas o a un comercio dentro de la plataforma. El dinámico fija importe y vencimiento y se paga una sola vez; el estático no fija importe, no vence y se puede pagar muchas veces.
+
+**Por qué debe existir.** Sin él, cobrar dentro de la plataforma exigiría pasar el número de billetera a mano. Además no se podría impedir que un QR dinámico se pague dos veces ni por un importe distinto del que se mostró.
+
+**A nivel de sistema.** `modalidad` ∈ ESTATICO/DINAMICO; `estado` ∈ VIGENTE/USADO/ANULADO. El pago es una transferencia común (CU-12) en la misma transacción que marca el QR como usado (`transaccion_id`). No es un QR bancario: ese es el de `orden_cobro`.
+
+*Fuente: CU-12; `servicios/nucleo-financiero/.../QrInterno.java`.*
+
+### `RespuestaIdempotente` / `respuesta_idempotente`
+
+**Qué es.** La respuesta guardada de una operación de dinero, indexada por usuario, operación y clave de idempotencia.
+
+**Para qué sirve (negocio).** Que si la app reintenta una recarga, un retiro o una aprobación porque se cortó la conexión, la persona reciba la misma respuesta y la plata no se mueva dos veces.
+
+**Por qué debe existir.** La regla 91.1.4 exige idempotencia en toda operación de dinero. Sin la respuesta guardada, el reintento solo podría rechazarse, y la app no sabría si la primera vez salió bien.
+
+**A nivel de sistema.** Única por (`usuario_id`, `operacion`, `clave_idempotencia`). `hash_solicitud` detecta la misma clave usada con otro pedido. Guarda `codigo_http` y `cuerpo_respuesta` para devolverlos tal cual. Vence en `expira_en`, con índice para la purga.
+
+*Fuente: CU-10, CU-11; `docs/Restricciones.md`.*

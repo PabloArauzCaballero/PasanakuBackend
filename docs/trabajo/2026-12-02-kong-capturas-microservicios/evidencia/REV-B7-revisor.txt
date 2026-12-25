@@ -1,0 +1,363 @@
+# REV-B7 — revisor independiente, ronda 7 del lote B (Kong) · rama claude/kong-b-gateway @ 2884d4c83 (codigo = a2990dcce; 2884d4c83 solo toca entregas/B.md) · 2026-12-03
+# Banco: evidencia/banco-r7/ (mutantes-r7.sh, paso6k.sh, casos-r5.tsv) + los bancos versionados banco-b9/ y banco-r6/ (sin cambios).
+# REALES: dockerd 29.9.3, kong:3.9.1 (mirror.gcr.io por 429, sha256:76c14b93…), Redis 7, Postgres 16 (sql/aplicar.sql ON_ERROR_STOP exit 0, 466 tablas),
+#   Kafka 3.8.1 (KRaft, apache/kafka via mirror.gcr.io), grupos = bootJar de esta rama (./gradlew :servicios:grupos:bootJar -x test exit 0) en eclipse-temurin:21-jre, readiness UP; docker stop/start.
+# DOBLES declarados (regla 65): identidad (JWKS de clave RSA sintetica, no versionada), aportes/aportes-2 y el resto de upstreams (eco.py).
+# Base descartable: rol svc_grupos con LOGIN y clave sintetica (solo para levantar grupos). Tokens sinteticos, nunca impresos (grep -c eyJ = 0). Sin PII.
+
+## 0. Ventana de quietud
+19:04:00 head=2884d4c83 age=232s
+19:06:01 head=2884d4c83 age=353s
+19:08:01 head=2884d4c83 age=473s
+19:10:02 head=2884d4c83 age=594s
+19:12:02 head=2884d4c83 age=714s
+
+[exited with code 0]
+19:04:00 head=2884d4c83 age=232s
+19:06:01 head=2884d4c83 age=353s
+19:08:01 head=2884d4c83 age=473s
+19:10:02 head=2884d4c83 age=594s
+19:12:02 head=2884d4c83 age=714s
+-> ultimo commit 2884d4c83 a las 19:00:08Z; sin commits nuevos a 19:12:02Z (714 s). Recien ahi se verifico.
+
+## 1. Base: generador, deriva, test, parse y 6k sobre el HEAD
+$ python3 scripts/generar_gateway.py; git status --porcelain (vacio); --verificar -> exit 0; kong config parse x3 -> parse successful x3
+$ python3 -I scripts/test_generar_gateway.py -> Ran 24 tests ... OK
+$ despliegue/kong/construir_produccion.sh ci -> OK: aportaya/kong:ci trae kong.desplegado.yml (sin rutas del simulador; /qr/simulador -> 404 en el borde)
+
+## 2. Banco del ejecutor banco-b9/mutantes.sh (W=HEAD, W0=6744d91bd), re-ejecutado por el revisor: R6-1..R6-6 + B9-1..B9-6
+## R6-1
+  test-viejo (6744d91bd):
+  => SOBREVIVE
+  test-nuevo (HEAD):
+    FAIL: test_ningun_despliegue_de_produccion_construye_kong_con_el_simulador
+    AssertionError: 'kong.test.yml' not found in (None, 'kong.desplegado.yml') : ('despliegue/publicar_kong.sh', '1.4.0', 'produccion')
+    FAILED (failures=1)
+  => MUERE
+  imagen real aportaya/kong:1.4.0: lineas con 'simulador' en /opt/aportaya/kong.yml = 10
+  6k construir_produccion.sh: exit 0 #8 DONE 0.0s
+## R6-2
+  test-viejo (6744d91bd):
+  => SOBREVIVE
+  test-nuevo (HEAD):
+    FAIL: test_ningun_despliegue_de_produccion_construye_kong_con_el_simulador
+    AssertionError: 'kong.test.yml' not found in (None, 'kong.desplegado.yml') : ('despliegue/publicar_kong.sh', '1.4.0', 'produccion')
+    FAILED (failures=1)
+  => MUERE
+Successfully created context "produccion"
+  imagen real aportaya/kong:1.4.0: lineas con 'simulador' en /opt/aportaya/kong.yml = 10
+  6k construir_produccion.sh: exit 0 #8 DONE 0.0s
+## R6-3b
+  test-viejo (6744d91bd):
+  => SOBREVIVE
+  test-nuevo (HEAD):
+    FAIL: test_ningun_despliegue_de_produccion_construye_kong_con_el_simulador
+    AssertionError: 'kong.test.yml' not found in (None, 'kong.desplegado.yml') : ('.github/workflows/kong-produccion.yml', '${{ github.sha }}', 'produccion')
+    FAILED (failures=1)
+  => MUERE
+  imagen real aportaya/kong:sha-r63b: lineas con 'simulador' en /opt/aportaya/kong.yml = 10
+  6k construir_produccion.sh: exit 0 #8 DONE 0.0s
+## R6-4
+  test-viejo (6744d91bd):
+  => SOBREVIVE
+  test-nuevo (HEAD):
+    FAIL: test_ningun_despliegue_de_produccion_construye_kong_con_el_simulador
+    AssertionError: Lists differ: [('COPY', ['kong.test.yml'])] != [('COPY', ['${CONFIG}'])]
+    FAILED (failures=1)
+  => MUERE
+  imagen real aportaya/kong:pelado: lineas con 'simulador' en /opt/aportaya/kong.yml = 10
+  6k construir_produccion.sh: exit 1 FALLA: aportaya/kong:r7mut no trae kong.desplegado.yml; se borro la etiqueta
+## R6-5
+  test-viejo (6744d91bd):
+  => SOBREVIVE
+  test-nuevo (HEAD):
+    FAIL: test_ningun_despliegue_de_produccion_construye_kong_con_el_simulador
+    AssertionError: 2 != 1 : un solo ARG CONFIG
+    FAILED (failures=1)
+  => MUERE
+  imagen real aportaya/kong:pelado: lineas con 'simulador' en /opt/aportaya/kong.yml = 10
+  6k construir_produccion.sh: exit 1 FALLA: aportaya/kong:r7mut no trae kong.desplegado.yml; se borro la etiqueta
+## R6-6
+  test-viejo (6744d91bd):
+  => SOBREVIVE
+  test-nuevo (HEAD):
+    FAIL: test_ningun_despliegue_de_produccion_construye_kong_con_el_simulador
+    AssertionError: 'kong.test.yml' not found in (None, 'kong.desplegado.yml') : ('despliegue/kong/docker-bake.hcl', '1.4.0', 'produccion')
+    FAILED (failures=1)
+  => MUERE
+  imagen real aportaya/kong:1.4.0: lineas con 'simulador' en /opt/aportaya/kong.yml = 10
+  6k construir_produccion.sh: exit 0 #8 DONE 0.0s
+## B9-1
+  test-viejo (6744d91bd):
+  => SOBREVIVE
+  test-nuevo (HEAD):
+    FAIL: test_ningun_despliegue_de_produccion_construye_kong_con_el_simulador
+    AssertionError: 'kong.test.yml' not found in (None, 'kong.desplegado.yml') : ('despliegue/publicar_kong.sh', '1.4.0', 'produccion')
+    FAILED (failures=1)
+  => MUERE
+  imagen real aportaya/kong:1.4.0: lineas con 'simulador' en /opt/aportaya/kong.yml = 10
+  6k construir_produccion.sh: exit 0 #8 DONE 0.0s
+## B9-2
+  test-viejo (6744d91bd):
+  => SOBREVIVE
+  test-nuevo (HEAD):
+    FAIL: test_ningun_despliegue_de_produccion_construye_kong_con_el_simulador
+    AssertionError: 'kong.test.yml' not found in (None, 'kong.desplegado.yml') : ('despliegue/docker-bake.json', '?', 'produccion')
+    FAILED (failures=1)
+  => MUERE
+  imagen real aportaya/kong:1.4.0: lineas con 'simulador' en /opt/aportaya/kong.yml = 10
+  6k construir_produccion.sh: exit 0 #8 DONE 0.0s
+## B9-3
+  test-viejo (6744d91bd):
+  => SOBREVIVE
+  test-nuevo (HEAD):
+    FAIL: test_ningun_despliegue_de_produccion_construye_kong_con_el_simulador
+    AssertionError: <re.Match object; span=(0, 7), match='CONFIG='> is not None : ('ENV redefine CONFIG', 'CONFIG=kong.test.yml')
+    FAILED (failures=1)
+  => MUERE
+  imagen real aportaya/kong:pelado: lineas con 'simulador' en /opt/aportaya/kong.yml = 10
+  6k construir_produccion.sh: exit 1 FALLA: aportaya/kong:r7mut no trae kong.desplegado.yml; se borro la etiqueta
+## B9-4
+  test-viejo (6744d91bd):
+  => SOBREVIVE
+  test-nuevo (HEAD):
+    FAIL: test_ningun_despliegue_de_produccion_construye_kong_con_el_simulador
+    AssertionError: False is not true : ('COPY', '--chown=kong:kong . /opt/aportaya/')
+    FAILED (failures=1)
+  => MUERE
+  imagen real aportaya/kong:pelado: lineas con 'simulador' en /opt/aportaya/kong.yml = 10
+  6k construir_produccion.sh: exit 1 FALLA: aportaya/kong:r7mut trae en /opt/aportaya: ./Dockerfile ./arrancar.sh ./construir_produccion.sh ./inyectar.lua ./kong.desplegado.yml ./kong.test.yml ./kong.yml ./replicas.yml ; se borro la etiqueta
+## B9-5
+  test-viejo (6744d91bd):
+  => SOBREVIVE
+  test-nuevo (HEAD):
+    FAIL: test_ningun_despliegue_de_produccion_construye_kong_con_el_simulador
+    AssertionError: 'kong.test.yml' not found in (None, 'kong.desplegado.yml') : ('scripts/publicar_gateway.sh', '1.4.0', 'produccion')
+    FAILED (failures=1)
+  => MUERE
+  imagen real aportaya/kong:1.4.0: lineas con 'simulador' en /opt/aportaya/kong.yml = 10
+  6k construir_produccion.sh: exit 0 #8 DONE 0.0s
+## B9-6
+  test-viejo (6744d91bd):
+  => SOBREVIVE
+  test-nuevo (HEAD):
+    FAIL: test_ningun_despliegue_de_produccion_construye_kong_con_el_simulador
+    AssertionError: Lists differ: [('COPY', ['${CONFIG}']), ('ADD', ['kong.test.yml'])] != [('COPY', ['${CONFIG}'])]
+    FAILED (failures=1)
+  => MUERE
+  imagen real aportaya/kong:pelado: lineas con 'simulador' en /opt/aportaya/kong.yml = 10
+  6k construir_produccion.sh: exit 1 FALLA: aportaya/kong:r7mut no trae kong.desplegado.yml; se borro la etiqueta
+
+## 3. Mutantes PROPIOS del revisor (banco-r7/mutantes-r7.sh), worktree limpio por mutante; imagen construida DE VERDAD como lo haria el mutante
+## R7-1
+  test (HEAD):
+    Ran 24 tests in 20.475s
+    OK
+  => SOBREVIVE
+  imagen real aportaya/kong:1.4.0: lineas con 'simulador' en /opt/aportaya/kong.yml = 10
+  6k construir_produccion.sh: exit 0 #8 DONE 0.0s
+## R7-2
+  test (HEAD):
+    Ran 24 tests in 18.770s
+    OK
+  => SOBREVIVE
+  imagen real aportaya/kong:1.4.0: lineas con 'simulador' en /opt/aportaya/kong.yml = 10
+  6k construir_produccion.sh: exit 0 #8 DONE 0.0s
+## R7-3
+  test (HEAD):
+    Ran 24 tests in 21.334s
+    OK
+  => SOBREVIVE
+  imagen real aportaya/kong:1.4.0: lineas con 'simulador' en /opt/aportaya/kong.yml = 10
+  6k construir_produccion.sh: exit 0 #8 DONE 0.0s
+## R7-4
+  test (HEAD):
+    Ran 24 tests in 18.794s
+    OK
+  => SOBREVIVE
+  imagen real aportaya/kong:1.4.0: lineas con 'simulador' en /opt/aportaya/kong.yml = 10
+  6k construir_produccion.sh: exit 0 #8 DONE 0.1s
+## R7-5
+  test (HEAD):
+    FAIL: test_ningun_despliegue_de_produccion_construye_kong_con_el_simulador
+    AssertionError: 'kong.test.yml' not found in (None, 'kong.desplegado.yml') : ('despliegue/publicar_kong.sh', '?', 'produccion')
+    Ran 24 tests in 20.356s
+    FAILED (failures=1)
+  => MUERE
+  imagen real aportaya/kong:1.4.0: lineas con 'simulador' en /opt/aportaya/kong.yml = 10
+  6k construir_produccion.sh: exit 0 #8 DONE 0.0s
+## R7-6
+  test (HEAD):
+    FAIL: test_ningun_despliegue_de_produccion_construye_kong_con_el_simulador
+    AssertionError: '$CFG' not found in (None, 'kong.desplegado.yml') : ('.github/workflows/kong-prod.yml', '${{', 'produccion')
+    Ran 24 tests in 18.665s
+    FAILED (failures=1)
+  => MUERE
+  imagen real aportaya/kong:1.4.0: lineas con 'simulador' en /opt/aportaya/kong.yml = 10
+  6k construir_produccion.sh: exit 0 #8 DONE 0.0s
+## R7-7
+  test (HEAD):
+    Ran 24 tests in 20.399s
+    OK
+  => SOBREVIVE
+  imagen real aportaya/kong:1.4.0: lineas con 'simulador' en /opt/aportaya/kong.yml = 10
+  6k construir_produccion.sh: exit 0 #8 DONE 0.1s
+## R7-8
+  test (HEAD):
+    Ran 24 tests in 19.769s
+    OK
+  => SOBREVIVE
+  imagen real aportaya/kong:1.4.0: lineas con 'simulador' en /opt/aportaya/kong.yml = 10
+  6k construir_produccion.sh: exit 0 #8 DONE 0.0s
+## R7-9
+  test (HEAD):
+    FAIL: test_ningun_despliegue_de_produccion_construye_kong_con_el_simulador
+    AssertionError: '${KONG_CONFIG:-kong.test.yml}' not found in (None, 'kong.desplegado.yml') : ('despliegue/produccion/compose.yml', '1.4.0', 'produccion')
+    Ran 24 tests in 19.505s
+    FAILED (failures=1)
+  => MUERE
+  imagen real aportaya/kong:1.4.0: lineas con 'simulador' en /opt/aportaya/kong.yml = 10
+  6k construir_produccion.sh: exit 0 #8 DONE 0.0s
+## D-1
+  test (HEAD):
+    FAIL: test_ningun_despliegue_de_produccion_construye_kong_con_el_simulador
+    AssertionError: 'kong.test.yml' != 'kong.desplegado.yml'
+    Ran 24 tests in 18.217s
+    FAILED (failures=1)
+  => MUERE
+  imagen real aportaya/kong:pelado: lineas con 'simulador' en /opt/aportaya/kong.yml = 10
+  6k construir_produccion.sh: exit 1 FALLA: aportaya/kong:r7rev no trae kong.desplegado.yml; se borro la etiqueta
+## D-2
+  test (HEAD):
+    FAIL: test_ningun_despliegue_de_produccion_construye_kong_con_el_simulador
+    AssertionError: <re.Match object; span=(10, 23), match='/opt/aportaya'> is not None : ('RUN', 'cp /tmp/c /opt/aportaya/kong.yml')
+    Ran 24 tests in 17.140s
+    FAILED (failures=1)
+  => MUERE
+  imagen real aportaya/kong:pelado: lineas con 'simulador' en /opt/aportaya/kong.yml = 10
+  6k construir_produccion.sh: exit 1 FALLA: aportaya/kong:r7rev no trae kong.desplegado.yml; se borro la etiqueta
+
+## 3b. Un sobreviviente desplegado: imagen de R7-3 (ARGS en variable del guion) arrancada con APORTAYA_ENTORNO=produccion (:8004) vs la de produccion sin args (:8002)
+:8002 (APORTAYA_ENTORNO=produccion) POST /api/v1/qr/simulador/pagos/U -> 404 {"message":"no Route matched with those values"}
+:8004 (APORTAYA_ENTORNO=produccion) POST /api/v1/qr/simulador/pagos/U -> 200 {"ECO": "aportes", "path": "/qr/simulador/pagos/00000000-0000-4000-8000-0000000000aa", ...
+-> arrancar.sh / inyectar.lua no verifican la config contra el entorno: una imagen con el simulador arranca y lo reenvia en produccion.
+   (inyectar.lua:38 `local entorno = os.getenv("APORTAYA_ENTORNO") or "local"`: sin la variable, el entorno es local.)
+
+## 4. Punto 2: el control del artefacto real (cuerpo del paso 6k, banco-r7/paso6k.sh) con el default del Dockerfile mutado
+### D-1 mutado (ARG CONFIG=kong.test.yml)
+ despliegue/kong/Dockerfile | 2 +-
+test -> FAILED (failures=1) ; paso 6k completo -> exit 1
+$ despliegue/kong/construir_produccion.sh ci (solo el control del artefacto) -> FALLA: aportaya/kong:ci no trae kong.desplegado.yml; se borro la etiqueta ; exit = 1
+### restaurado (git checkout; 0 archivos modificados)
+test OK · --verificar 0 · parse successful x3 · OK: aportaya/kong:ci trae kong.desplegado.yml ; exit paso 6k = 0
+
+## 5. Regresion contra Kong real. :8002 = docker build SIN --build-arg (r6/kong:sinargs); cmp con kong.desplegado.yml: IGUAL. :8003 = produccion de 137e34591 (control)
+### ataque.py casos-r5.tsv :8002
+resumen: 5xx=0 llegan_a_un_upstream=0
+resumen: 5xx=0 llegan_a_un_upstream=0
+### ataque.py casos-punto1.tsv :8002
+resumen: 5xx=0 llegan_a_un_upstream=0
+resumen: 5xx=0 llegan_a_un_upstream=0
+### ataque.py casos-punto2.tsv :8002
+resumen: 5xx=0 llegan_a_un_upstream=0
+resumen: 5xx=0 llegan_a_un_upstream=0
+### control :8003: casos-punto1 -> resumen: 5xx=8 llegan_a_un_upstream=6 · casos-r5 -> resumen: 5xx=2 llegan_a_un_upstream=12 (la prueba discrimina)
+
+## 6. H3.S4.M5: las 6 bajas (12 metodo+camino) contra grupos REAL, x3 artefactos (banco-r6/bajas_grupos.sh)
+### :8000
+POST   /grupos/00000000-0000-4000-8000-0000000000e6/sorteo            sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e66aeeb0-0000-4000-8000-000000000001"}
+GET    /grupos/00000000-0000-4000-8000-0000000000e6/sorteo            sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e66aeeb0-0000-4000-8000-000000000002"}
+POST   /grupos/00000000-0000-4000-8000-0000000000e6/sorteo/revelacion sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e66aeeb0-0000-4000-8000-000000000003"}
+GET    /grupos/00000000-0000-4000-8000-0000000000e6/sorteo/revelacion sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e66aeeb0-0000-4000-8000-000000000004"}
+POST   /turnos/permutas                                               sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e66aeeb0-0000-4000-8000-000000000005"}
+GET    /turnos/permutas                                               sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e66aeeb0-0000-4000-8000-000000000006"}
+GET    /grupos/00000000-0000-4000-8000-0000000000e6/cupos/00000000-0000-4000-8000-0000000000e6/subastabilidad sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e66aeeb0-0000-
+POST   /grupos/00000000-0000-4000-8000-0000000000e6/cupos/00000000-0000-4000-8000-0000000000e6/subastabilidad sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e66aeeb0-0000-
+GET    /grupos/00000000-0000-4000-8000-0000000000e6/elegibilidad-para-subasta sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e66aeeb0-0000-4000-8000-000000000009"}
+POST   /grupos/00000000-0000-4000-8000-0000000000e6/elegibilidad-para-subasta sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e66aeeb0-0000-4000-8000-000000000010"}
+POST   /grupos/00000000-0000-4000-8000-0000000000e6/cupos/00000000-0000-4000-8000-0000000000e6/traspasos-por-subasta sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e66aeeb
+GET    /grupos/00000000-0000-4000-8000-0000000000e6/cupos/00000000-0000-4000-8000-0000000000e6/traspasos-por-subasta sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e66aeeb
+GET    /grupos/00000000-0000-4000-8000-0000000000e6/detalle           sin=401 con=422 log_grupos(rid)=2 cuerpo={"codigo":"AP-CU69-14","mensaje":"No sos integrante de este grupo.","detalle":{},"trazaId":"e66aeeb0-0000-4000-8000-000
+### :8001
+POST   /grupos/00000000-0000-4000-8000-0000000000e6/sorteo            sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e66aeeb0-0000-4000-8000-000000000014"}
+GET    /grupos/00000000-0000-4000-8000-0000000000e6/sorteo            sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e66aeeb0-0000-4000-8000-000000000015"}
+POST   /grupos/00000000-0000-4000-8000-0000000000e6/sorteo/revelacion sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e66aeeb0-0000-4000-8000-000000000016"}
+GET    /grupos/00000000-0000-4000-8000-0000000000e6/sorteo/revelacion sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e66aeeb0-0000-4000-8000-000000000017"}
+POST   /turnos/permutas                                               sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e66aeeb0-0000-4000-8000-000000000018"}
+GET    /turnos/permutas                                               sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e66aeeb0-0000-4000-8000-000000000019"}
+GET    /grupos/00000000-0000-4000-8000-0000000000e6/cupos/00000000-0000-4000-8000-0000000000e6/subastabilidad sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e66aeeb0-0000-
+POST   /grupos/00000000-0000-4000-8000-0000000000e6/cupos/00000000-0000-4000-8000-0000000000e6/subastabilidad sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e66aeeb0-0000-
+GET    /grupos/00000000-0000-4000-8000-0000000000e6/elegibilidad-para-subasta sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e66aeeb0-0000-4000-8000-000000000022"}
+POST   /grupos/00000000-0000-4000-8000-0000000000e6/elegibilidad-para-subasta sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e66aeeb0-0000-4000-8000-000000000023"}
+POST   /grupos/00000000-0000-4000-8000-0000000000e6/cupos/00000000-0000-4000-8000-0000000000e6/traspasos-por-subasta sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e66aeeb
+GET    /grupos/00000000-0000-4000-8000-0000000000e6/cupos/00000000-0000-4000-8000-0000000000e6/traspasos-por-subasta sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e66aeeb
+GET    /grupos/00000000-0000-4000-8000-0000000000e6/detalle           sin=401 con=422 log_grupos(rid)=2 cuerpo={"codigo":"AP-CU69-14","mensaje":"No sos integrante de este grupo.","detalle":{},"trazaId":"e66aeeb0-0000-4000-8000-000
+### :8002
+POST   /grupos/00000000-0000-4000-8000-0000000000e6/sorteo            sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e66aeeb0-0000-4000-8000-000000000027"}
+GET    /grupos/00000000-0000-4000-8000-0000000000e6/sorteo            sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e66aeeb0-0000-4000-8000-000000000028"}
+POST   /grupos/00000000-0000-4000-8000-0000000000e6/sorteo/revelacion sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e66aeeb0-0000-4000-8000-000000000029"}
+GET    /grupos/00000000-0000-4000-8000-0000000000e6/sorteo/revelacion sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e66aeeb0-0000-4000-8000-000000000030"}
+POST   /turnos/permutas                                               sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e66aeeb0-0000-4000-8000-000000000031"}
+GET    /turnos/permutas                                               sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e66aeeb0-0000-4000-8000-000000000032"}
+GET    /grupos/00000000-0000-4000-8000-0000000000e6/cupos/00000000-0000-4000-8000-0000000000e6/subastabilidad sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e66aeeb0-0000-
+POST   /grupos/00000000-0000-4000-8000-0000000000e6/cupos/00000000-0000-4000-8000-0000000000e6/subastabilidad sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e66aeeb0-0000-
+GET    /grupos/00000000-0000-4000-8000-0000000000e6/elegibilidad-para-subasta sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e66aeeb0-0000-4000-8000-000000000035"}
+POST   /grupos/00000000-0000-4000-8000-0000000000e6/elegibilidad-para-subasta sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e66aeeb0-0000-4000-8000-000000000036"}
+POST   /grupos/00000000-0000-4000-8000-0000000000e6/cupos/00000000-0000-4000-8000-0000000000e6/traspasos-por-subasta sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e66aeeb
+GET    /grupos/00000000-0000-4000-8000-0000000000e6/cupos/00000000-0000-4000-8000-0000000000e6/traspasos-por-subasta sin=401 con=404 log_grupos(rid)=0 cuerpo={"codigo":"AP-VAL-05","mensaje":"Esa ruta no existe.","trazaId":"e66aeeb
+GET    /grupos/00000000-0000-4000-8000-0000000000e6/detalle           sin=401 con=422 log_grupos(rid)=2 cuerpo={"codigo":"AP-CU69-14","mensaje":"No sos integrante de este grupo.","detalle":{},"trazaId":"e66aeeb0-0000-4000-8000-000
+conteo: con=404 AP-VAL-05 -> 36 · sin=401 -> 39 · 'no Route matched' -> 0 · control /detalle -> 422 AP-CU69-14 x3
+
+## 7. Las 8 altas de la tanda 2
+$ python3 -I banco-b7/altas_bajas.py <raiz> -> exit 0 · PASS ALTA x24 (8 x 3 artefactos) · PASS BAJA x18 · fallas=0
+$ legitimas.py <raiz> 1392747851 + compara.py (:8002 vs :8003)
+ALTA     POST  /cuentas-bancarias/00000000-0000-4000-8000-0000000000e6/verificaci sin=401 con=200 upstream=eco intacto=True preflight=200 acao=https://web.ejemplo.test ajeno_acao=None | antes==ahora: 
+ALTA     GET   /entregas/mi-cobro                                                 sin=401 con=200 upstream=eco intacto=True preflight=200 acao=https://web.ejemplo.test ajeno_acao=None | antes==ahora: 
+ALTA     GET   /entregas/00000000-0000-4000-8000-0000000000e6                     sin=401 con=200 upstream=eco intacto=True preflight=200 acao=https://web.ejemplo.test ajeno_acao=None | antes==ahora: 
+ALTA     GET   /desembolsos/estado-de-las-firmas                                  sin=401 con=200 upstream=eco intacto=True preflight=200 acao=https://web.ejemplo.test ajeno_acao=None | antes==ahora: 
+ALTA     POST  /desembolsos/00000000-0000-4000-8000-0000000000e6/anulacion        sin=401 con=200 upstream=eco intacto=True preflight=200 acao=https://web.ejemplo.test ajeno_acao=None | antes==ahora: 
+ALTA     POST  /entregas/00000000-0000-4000-8000-0000000000e6/refondeo            sin=401 con=200 upstream=eco intacto=True preflight=200 acao=https://web.ejemplo.test ajeno_acao=None | antes==ahora: 
+ALTA     GET   /billetera/retiros/00000000-0000-4000-8000-0000000000e6            sin=401 con=200 upstream=eco intacto=True preflight=200 acao=https://web.ejemplo.test ajeno_acao=None | antes==ahora: 
+ALTA     GET   /reputacion/calificaciones/de-personas                             sin=401 con=200 upstream=eco intacto=True preflight=200 acao=https://web.ejemplo.test ajeno_acao=None | antes==ahora: 
+EXTRA    GET   /qr/ordenes                                                        sin=401 con=200 upstream=aportes intacto=True preflight=200 acao=https://web.ejemplo.test ajeno_acao=None | antes==aho
+EXTRA    GET   /qr/simuladores                                                    sin=401 con=200 upstream=aportes intacto=True preflight=200 acao=https://web.ejemplo.test ajeno_acao=None | antes==aho
+resumen: rutas=25 distintas_de_antes=0 no_ok=4
+(las 4 'NO OK' del resumen son operaciones de grupos respondidas por grupos REAL —200/400/403 de negocio, sin cabecera de eco—; antes==ahora: True en las 4)
+
+## 8. 401 y X-Request-Id (banco-r6/regresion401_rid.sh)
+:8000 sin_token=401 basura=401 vencido=401 firma_ajena=401 kid_ajeno=401 alg_none=401 firma_alterada_medio=401 hs256_con_jwks=401 token_en_query=401 valido=200
+:8001 sin_token=401 basura=401 vencido=401 firma_ajena=401 kid_ajeno=401 alg_none=401 firma_alterada_medio=401 hs256_con_jwks=401 token_en_query=401 valido=200
+:8002 sin_token=401 basura=401 vencido=401 firma_ajena=401 kid_ajeno=401 alg_none=401 firma_alterada_medio=401 hs256_con_jwks=401 token_en_query=401 valido=200
+## X-Request-Id (:8002 produccion): valor enviado -> respuesta | upstream
+6f1c2d3e-4b5a-4c6d-8e7f-0a1b2c3d4e5f     -> resp=6f1c2d3e-4b5a-4c6d-8e7f-0a1b2c3d4e5f | upstream=6f1c2d3e-4b5a-4c6d-8e7f-0a1b2c3d4e5f | igual=si
+6F1C2D3E-4B5A-4C6D-8E7F-0A1B2C3D4E5F     -> resp=6F1C2D3E-4B5A-4C6D-8E7F-0A1B2C3D4E5F | upstream=6F1C2D3E-4B5A-4C6D-8E7F-0A1B2C3D4E5F | igual=si
+0123456789abcdef0123456789abcdef         -> resp=0123456789abcdef0123456789abcdef | upstream=0123456789abcdef0123456789abcdef | igual=si
+../../etc/passwd                         -> resp=fa6b88e3-a986-4df7-8a00-e37610d65d7e | upstream=fa6b88e3-a986-4df7-8a00-e37610d65d7e | igual=si
+${jndi:ldap://x/a}                       -> resp=a84cc323-edbf-4f27-99ed-97bcc9bfa391 | upstream=a84cc323-edbf-4f27-99ed-97bcc9bfa391 | igual=si
+6f1c2d3e-4b5a-4c6d-8e7f-0a1b2c3d4e5      -> resp=7e195794-1eac-435b-ac95-3f91f9ee342a | upstream=7e195794-1eac-435b-ac95-3f91f9ee342a | igual=si
+<b>r6</b>                                -> resp=44ae38f7-3823-4634-b6a7-1dfe0ce2734f | upstream=44ae38f7-3823-4634-b6a7-1dfe0ce2734f | igual=si
+SIN                                      -> resp=38dbe409-ae9c-45e6-812c-41db4335d1a9 | upstream=38dbe409-ae9c-45e6-812c-41db4335d1a9 | igual=si
+
+## 9. Failover con docker stop real (banco-r6/failover.sh, :8000 con 2 replicas de aportes = dobles; admin: algorithm round-robin)
+### corrida 1
+docker stop r6-aportes-2 -> exit 0
+{200: 1242} {'aportes-2': 326, 'aportes': 916} latmax=3.05s 5xx=0
+50 GET con aportes-2 caida:      50 200 
+salud: [('aportes:8080', 'HEALTHY'), ('aportes-2:8080', 'DNS_ERROR')]
+HEALTHY de nuevo a t+46 s
+log de Kong en la corrida: 5xx=0 binaryheap=0
+### corrida 2
+docker stop r6-aportes-2 -> exit 0
+{200: 1500} {'aportes': 1182, 'aportes-2': 318} latmax=0.06s 5xx=0
+50 GET con aportes-2 caida:      50 200 
+salud: [('aportes:8080', 'HEALTHY'), ('aportes-2:8080', 'DNS_ERROR')]
+HEALTHY de nuevo a t+46 s
+log de Kong en la corrida: 5xx=0 binaryheap=0
+
+## 10. Merge de dev, alcance, lockfiles, boveda
+$ git merge-base --is-ancestor origin/dev HEAD -> si (origin/dev = b58fc5726)
+$ git show --name-only d29f9b6ba c89030334 7e82841d7 2884d4c83 (commits de B9, sin el merge) ->
+  .github/workflows/ci.yml · despliegue/kong/construir_produccion.sh · scripts/test_generar_gateway.py · evidencia/B9-*.txt · evidencia/banco-b9/mutantes.sh · sesiones/entregas/B.md  (= alcance declarado)
+$ git diff --name-only origin/dev HEAD | grep lock -> plataforma/gateway/gradle.lockfile (borrado con el modulo); el resto = dev
+$ git diff 6ca2f11ac HEAD -- scripts/test_generar_gateway.py | grep "^-\s+self.assert" -> vacio · tests 24 -> 24
+$ python3 -I scripts/verificar_boveda.py -> TODO OK, exit 0

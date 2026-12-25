@@ -1,0 +1,7 @@
+H1.S2.M1 — EntradaPublicacion.aprobadoPor retirado (tarifas 2.0.0, 2026-12-09)
+Prueba: TarifarioAprobadorWebTest (correcto sin aprobador -> aprobador = sesión; límite mismo actor -> 400 AP-VAL-02; inválido otro aprobador -> 400 AP-VAL-02, cu34 sin interacciones; sin permiso 403 / sin token 401)
+./gradlew :servicios:tarifas:test :servicios:tarifas:webTest -> BUILD SUCCESSFUL; tarifas test 77 / webTest 66, 0 fallos
+Contrato: tarifas.yaml 2.0.0 (changelog con fecha de retiro = esta versión; ningún cliente del monorepo lo enviaba: grep apps/, packages/, clientes/)
+CuatroOjos (comun-web) 6 pruebas: evidencia/h1s2m1-cuatro-ojos.txt (H1.S2.M1 previa)
+Búsqueda de los demás campos de aprobador en DTO de entrada: ver tarifas arriba; los demás aprobadoPor/revisadoPor son de respuesta o salen del token (2026-12-08).
+Nota: la fila pedía 422; el patrón del repo para campo no declarado es 400 AP-VAL-02 (PagoConSaldoWebTest, aportes), y se siguió.

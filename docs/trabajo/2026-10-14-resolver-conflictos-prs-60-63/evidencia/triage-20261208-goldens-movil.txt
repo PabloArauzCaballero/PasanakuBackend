@@ -1,0 +1,12 @@
+00:55 +312: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_datos_visual_test.dart: alta datos inicial · claro · 600 dp · texto 130 %
+00:55 +313: /home/user/PasanakuBackend/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart: en espera · oscuro · 1280 dp
+00:55 +314: /home/user/PasanakuBackend/apps/movil/test/goldens/h10_alta_datos_visual_test.dart: alta datos inicial · oscuro · 600 dp · texto 130 %
+00:55 +315: /home/user/PasanakuBackend/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart: sin cuenta · oscuro · 412 dp
+00:55 +316: /home/user/PasanakuBackend/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart: accesibilidad · oscuro vacío (sin cuenta): contraste, área táctil y etiquetas
+00:56 +317: /home/user/PasanakuBackend/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart: accesibilidad · oscuro pendiente: contraste, área táctil y etiquetas
+00:56 +318: /home/user/PasanakuBackend/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart: accesibilidad · oscuro en espera: contraste, área táctil y etiquetas
+00:56 +319: /home/user/PasanakuBackend/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart: accesibilidad · oscuro lista: contraste, área táctil y etiquetas
+00:56 +320: /home/user/PasanakuBackend/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart: accesibilidad · oscuro error: contraste, área táctil y etiquetas
+00:56 +321: /home/user/PasanakuBackend/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart: accesibilidad · oscuro carga: contraste y etiquetas
+00:56 +322: /home/user/PasanakuBackend/apps/movil/test/goldens/corr_a_mi_cuenta_de_cobro_visual_test.dart: (tearDownAll)
+00:56 +322: All tests passed!

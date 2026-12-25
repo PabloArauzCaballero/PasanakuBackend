@@ -1,0 +1,22 @@
+$ gh api "repos/pabloarauzcaballero/pasanakubackend/commits/c6250e1ed/check-runs?per_page=100" --jq ".check_runs[] | \"\(.conclusion) \(.name)\""
+skipped App — goldens (Linux)
+skipped App — navegación en simulador iOS (macOS)
+skipped Dependencias vulnerables (OSV-Scanner)
+skipped Punta a punta financiero — nucleo-financiero y outbox
+skipped Punta a punta — solo en main
+skipped Release iOS (macOS)
+success Base efimera, semillas y permisos
+success Bóveda, seguridad, carriles y despliegue coherentes
+success Contratos y clientes generados
+success Dependencias, secretos e imagen
+success Detectar impacto del cambio
+success Esquema, semillas y prueba de humo sobre PostgreSQL real
+success Formato, reglas propias y compilacion
+success Frontend — Flutter y Angular (ADR-044)
+success La boveda y el esquema no divergen
+success Los cinco corredores
+success Trivy
+success bootJar y docker build, multietapa y sin root
+
+# Total 18: 12 success, 6 skipped (condicionales: macOS/iOS, goldens Linux sin cambios de app, punta a punta solo en main, OSV), 0 failure.
+# Historia: 8e197df80 rojo (verificar_seguridad prohibicion 2; SalidasSensiblesBarridoTest) -> df3cff26a -> c6250e1ed verde.

@@ -26,7 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
 /**
  * CU-40 · Evaluar limites antes de una operacion.
  *
- * <p>**Vive en este carril y no en cumplimiento**, aunque planes/07 lo asigne al 1C.
+ * <p>**Vive en este carril y no en cumplimiento**, aunque docs/planes/07 lo asigne al 1C.
  * Su tabla central —{@code consumo_limite}— esta en el esquema de la billetera, y
  * cumplimiento no lee esquemas ajenos (invariante 11). Su propia descomposicion lo
  * dice: «se ejecuta dentro de la transaccion de la operacion», y esa transaccion es

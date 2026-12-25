@@ -1,0 +1,5 @@
+grupos: 377 tests, 0 skipped, 0 fallos, 0 errores
+entregas: 228 tests, 0 skipped, 0 fallos, 0 errores
+garantia: 135 tests, 0 skipped, 0 fallos, 0 errores
+cumplimiento: 394 tests, 0 skipped, 0 fallos, 0 errores
+notificaciones: 175 tests, 0 skipped, 0 fallos, 0 errores

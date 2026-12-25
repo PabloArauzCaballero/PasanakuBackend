@@ -1,0 +1,2 @@
+verificaciones.sql exit=0
+prueba_humo exit=0; FALLA: 0

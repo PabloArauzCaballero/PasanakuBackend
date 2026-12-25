@@ -1,0 +1,40 @@
+# H4 — B-06 aviso de acceso de operador en notificaciones
+
+## H4.M3 ANTES: CU-80 con idioma 'es' (cambio temporal, restaurado) y la semilla REAL (todas sus versiones son es-BO)
+$ ./gradlew :servicios:notificaciones:integrationTest --tests "*CU80AvisoDeAccesoTest"
+EXIT=1
+clases=1 tests=4 failures=2 errors=0 skipped=0
+  2 x ErrorDeNegocio: No hay plantilla aprobada y vigente para ACCESO_DE_OPERADOR_CAMBIADO_CORREO por CORREO.   (AP-CU80-01)
+
+## DESPUÉS: regresión completa de notificaciones (incluye CU80AvisoDeAccesoTest con svc_notificaciones y ConsumidorDeAvisosDeAccesoTest)
+$ ./gradlew :servicios:notificaciones:test :servicios:notificaciones:webTest :servicios:notificaciones:integrationTest --continue
+EXIT=0
+[integrationTest]
+clases=13 tests=80 failures=0 errors=0 skipped=0
+[test]
+clases=4 tests=30 failures=0 errors=0 skipped=0
+[webTest]
+clases=9 tests=47 failures=0 errors=0 skipped=0
+
+Casos de CU80AvisoDeAccesoTest:
+  PASS "Dado un aviso de acceso de operador pedido por identidad para un destinatario con correo verificado · Cuando notificaciones lo consume · Entonces el destinatario tiene en su bandeja una notificación ACCESO_DE_OPERADOR_CAMBIADO con la acción legible"
+  PASS "Dado un aviso de acceso para un destinatario sin correo verificado · Cuando notificaciones lo consume · Entonces no se crea la notificación y queda el rastro de que no salió"
+  PASS "Dado el mismo aviso de acceso entregado dos veces · Cuando notificaciones lo consume otra vez · Entonces no se crea una segunda notificación"
+  PASS "rechaza un aviso de acceso de otra versión, de otro canal o sin destinatarios, sin darlo por consumido"
+Casos de ConsumidorDeAvisosDeAccesoTest:
+  PASS "rechaza un mensaje sin event_id, de otro tipo o sin correlacion"
+  PASS "lee el sobre y la carga v1: accion, afectado, destinatarios sin repetir y correlacion"
+  PASS "rechaza una carga que no es la v1: otra version, otro canal, sin destinatarios o que no es JSON"
+
+## Fallos intermedios y su clase (antes del verde)
+- DATA: el primer texto de la plantilla pasaba de 300 caracteres; CU-80 guarda el cuerpo en bandeja_entrada.resumen VARCHAR(300) -> 'value too long'. Texto acortado a 234.
+- TEST_BUG: columna id_evento (no evento_id) en evento_consumido.
+- TEST_BUG: la semilla comprometida en @BeforeAll rompía CU80PlantillasTest (recorre todas las versiones del contenedor compartido). Ahora cada escenario siembra dentro de una transacción que se deshace.
+
+## H4.M6 trazabilidad
+$ python3 scripts/verificar_criterios.py
+EXIT=0
+Sin divergencias entre la boveda y el codigo.
+$ python3 scripts/verificar_boveda.py
+EXIT=0
+TODO OK

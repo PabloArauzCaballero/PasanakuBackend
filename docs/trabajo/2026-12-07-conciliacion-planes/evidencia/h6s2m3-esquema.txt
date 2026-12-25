@@ -1,0 +1,3 @@
+aplicar.sql EXIT=0 ERROR=0
+1
+pol_snapshot_reputacion_titular|((usuario_id = fn_seg_usuario_actual()) OR fn_seg_rol_privilegiado() OR fn_seg_es_sistema())

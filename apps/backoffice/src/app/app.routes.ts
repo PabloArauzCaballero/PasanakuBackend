@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router'
 import { ShellFinanciero } from './layout/shell-financiero'
 import { requierePermiso, requiereSesion } from './nucleo/permisos'
+import { requiereAutenticador } from './rutas/ingreso/autenticador/requiere-autenticador'
 
 /**
  * **El enchufe por dominio.** Lo escribe el shell (F6) UNA vez y se congela: cada
@@ -12,11 +13,28 @@ import { requierePermiso, requiereSesion } from './nucleo/permisos'
  * vacío, y cambiarlo no toca este archivo.
  */
 export const routes: Routes = [
+  // L2 · With a session but without a confirmed TOTP: outside the shell, nothing else is reachable until it is confirmed.
+  {
+    path: 'ingreso/autenticador',
+    loadComponent: () => import('./rutas/ingreso/autenticador/pantalla-de-autenticador-obligatorio').then((m) => m.PantallaDeAutenticadorObligatorio),
+    title: 'Activá tu autenticador · AportaYa',
+  },
   // CU-04 · Fuera del shell: sin sesión no hay menú que mostrar.
   {
     path: 'ingreso',
     loadComponent: () => import('./rutas/ingreso/pantalla-de-ingreso').then((m) => m.PantallaDeIngreso),
     title: 'Ingresar · AportaYa',
+  },
+  // GU-C · Acceso sin sesión: la invitación del operador (el token va en el fragmento) y «No puedo entrar». Las de con sesión: `acceso.routes.ts`.
+  {
+    path: 'acceso/invitacion',
+    loadComponent: () => import('./rutas/acceso/invitacion/pantalla-de-invitacion').then((m) => m.PantallaDeInvitacion),
+    title: 'Tu invitación · AportaYa',
+  },
+  {
+    path: 'acceso/recuperar',
+    loadComponent: () => import('./rutas/acceso/recuperar/pantalla-de-recuperar').then((m) => m.PantallaDeRecuperar),
+    title: 'No puedo entrar · AportaYa',
   },
   // H3 (PR11-Sesion) · Restauración de sesión al arrancar o al reintentar tras un ERROR.
   {
@@ -27,10 +45,60 @@ export const routes: Routes = [
   {
     path: '',
     component: ShellFinanciero,
-    canMatch: [requiereSesion()],
+    canMatch: [requiereSesion(), requiereAutenticador()],
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'tablero' },
       { path: 'tablero', loadComponent: () => import('./rutas/tablero/tablero').then((m) => m.Tablero), title: 'Tablero · AportaYa' },
+      {
+        // Tableros por rol (CU-98): la guardia oculta, el servidor filtra las familias por el mismo permiso.
+        path: 'tablero/financiero',
+        canMatch: [requierePermiso('TABLERO_FINANCIERO_VER')],
+        loadComponent: () => import('./rutas/tablero/tablero-por-rol').then((m) => m.TableroPorRol),
+        data: { tipo: 'financiero' },
+        title: 'Tablero financiero · AportaYa',
+      },
+      {
+        // Tablero de sistemas: NO bajo /sistemas, cuya guardia exige roles PLATAFORMA/SEGURIDAD que no existen en el
+        // catálogo (hallazgo H0-05 del trabajo tableros-por-rol); se protege por su permiso, como los otros dos.
+        path: 'tablero/sistemas',
+        canMatch: [requierePermiso('TABLERO_SISTEMAS_VER')],
+        loadComponent: () => import('./rutas/tablero/tablero-por-rol').then((m) => m.TableroPorRol),
+        data: { tipo: 'sistemas' },
+        title: 'Tablero de sistemas · AportaYa',
+      },
+      {
+        // Catálogo de datos (H7): estructura y narrativa de cada tabla; el servidor lo sirve con el mismo permiso (D14).
+        path: 'tablero/catalogo-de-datos',
+        canMatch: [requierePermiso('TABLERO_SISTEMAS_VER')],
+        loadComponent: () => import('./rutas/tablero/catalogo/pantalla-catalogo').then((m) => m.PantallaCatalogo),
+        title: 'Catálogo de datos · AportaYa',
+      },
+      {
+        // CU-130: la edición de la ficha de gobierno en su propia página; el permiso de edición lo exige el servidor también.
+        path: 'tablero/catalogo-de-datos/:esquema/:tabla/ficha',
+        canMatch: [requierePermiso('CATALOGO_DATOS_EDITAR')],
+        loadComponent: () => import('./rutas/tablero/catalogo/pantalla-de-ficha-de-gobierno').then((m) => m.PantallaDeFichaDeGobierno),
+        title: 'Configurar tabla · AportaYa',
+      },
+      {
+        // La ficha va por esquema y tabla: la infraestructura de mensajería repite nombres en cada esquema.
+        path: 'tablero/catalogo-de-datos/:esquema/:tabla',
+        canMatch: [requierePermiso('TABLERO_SISTEMAS_VER')],
+        loadComponent: () => import('./rutas/tablero/catalogo/ficha-de-tabla').then((m) => m.FichaDeTabla),
+        title: 'Ficha de tabla · AportaYa',
+      },
+      {
+        // Un enlace viejo (`/catalogo-de-datos/pago`) no sabe el esquema: lleva a la lista buscando ese nombre.
+        path: 'tablero/catalogo-de-datos/:tabla',
+        redirectTo: ({ params }) => `/tablero/catalogo-de-datos?q=${encodeURIComponent(params['tabla'] ?? '')}`,
+      },
+      {
+        path: 'tablero/comercial',
+        canMatch: [requierePermiso('TABLERO_COMERCIAL_VER')],
+        loadComponent: () => import('./rutas/tablero/tablero-por-rol').then((m) => m.TableroPorRol),
+        data: { tipo: 'comercial' },
+        title: 'Tablero comercial · AportaYa',
+      },
       {
         path: 'operacion',
         canMatch: [requierePermiso('ver:operacion')],
@@ -40,6 +108,16 @@ export const routes: Routes = [
         path: 'cumplimiento',
         canMatch: [requierePermiso('ver:cumplimiento')],
         loadChildren: () => import('./rutas/cumplimiento/cumplimiento.routes').then((m) => m.rutasCumplimiento),
+      },
+      {
+        path: 'admisiones',
+        canMatch: [requierePermiso('ver:admisiones')],
+        loadChildren: () => import('./rutas/admisiones/admisiones.routes').then((m) => m.rutasAdmisiones),
+      },
+      {
+        path: 'grupos',
+        canMatch: [requierePermiso('ver:grupos')],
+        loadChildren: () => import('./rutas/grupos/grupos.routes').then((m) => m.rutasGrupos),
       },
       {
         path: 'sistemas',
@@ -61,6 +139,14 @@ export const routes: Routes = [
         path: 'publicidad',
         canMatch: [requierePermiso('ver:publicidad')],
         loadChildren: () => import('./rutas/publicidad/publicidad.routes').then((m) => m.rutasPublicidad),
+      },
+      { path: 'acceso', loadChildren: () => import('./rutas/acceso/acceso.routes').then((m) => m.rutasAcceso) },
+      { path: 'perfil', loadChildren: () => import('./rutas/perfil/perfil.routes').then((m) => m.rutasPerfil) },
+      {
+        // Carril B · L4: tarifario (CU-34), mensajería (CU-80/83) y reportes (CU-58), de solo lectura.
+        path: 'configuracion',
+        canMatch: [requierePermiso('ver:configuracion')],
+        loadChildren: () => import('./rutas/configuracion/configuracion.routes').then((m) => m.rutasConfiguracion),
       },
     ],
   },

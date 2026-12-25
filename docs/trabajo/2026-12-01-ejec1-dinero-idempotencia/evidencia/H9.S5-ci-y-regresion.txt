@@ -1,0 +1,53 @@
+# H9.S5.M1 · réplica de la CI (ci_pasos.sh desde el scratchpad, árbol commiteado @ 266fd42e)
+=== 5 · generar_ddl.py deja diff vacio
+exit=0
+=== 6 · verificar_boveda.py
+exit=0
+=== 6b · verificar_seguridad.py
+exit=0
+=== 6c · verificar_carriles.py
+exit=0
+=== 6g · verificar_maqueta.py
+=== 4 · SIN RESTOS DEL STACK ANTERIOR ===
+exit=0
+=== 6d · verificar_criterios.py
+exit=0
+=== 6i · verificar_narrativas + catalogo de datos al dia
+exit=0
+=== 6f · verificar_pruebas_web.py
+exit=0
+=== 6j · validar_flujos.py
+exit=0
+=== 6e · generar_k8s.py
+exit=0
+=== 6h · limites Compose
+exit=0
+=== contratos · Postman sin divergencia
+exit=0
+=== contratos · Catalogo de operaciones sin divergencia
+exit=0
+=== workflow boveda-y-esquema · inventario_endpoints --check
+exit=0
+=== workflow boveda-y-esquema · verificar_contratos_limites
+exit=0
+FALLOS: ninguno
+
+## Regresión de los 5 servicios con --rerun-tasks (serie; test + webTest + integrationTest; PostgreSQL 16 real), código @ 266fd42e
+$ ./gradlew :servicios:<s>:test :servicios:<s>:webTest :servicios:<s>:integrationTest --rerun-tasks --continue
+(1er intento: aportes generateJooq FAILED "Connection to 127.0.0.1:5433 refused" — ENVIRONMENT: la base de generación no volvió tras reiniciar Docker; se levantó postgres:16 en 5433 con sql/aplicar.sql de la rama (exit=0) y se repitió)
+=== aportes 02:11:37
+aportes exit=0 02:13:19
+=== tarifas 02:13:19
+tarifas exit=0 02:14:32
+=== garantia 02:14:32
+garantia exit=0 02:15:49
+=== nucleo-financiero 02:15:49
+nucleo-financiero exit=0 02:19:25
+=== entregas 02:19:25
+entregas exit=0 02:20:38
+FIN
+aportes: BUILD SUCCESSFUL in 1m 41s · TOTAL: 390 · PASS 390 · FAIL 0 · SKIP 0
+tarifas: BUILD SUCCESSFUL in 1m 13s · TOTAL: 206 · PASS 206 · FAIL 0 · SKIP 0
+garantia: BUILD SUCCESSFUL in 1m 16s · TOTAL: 194 · PASS 194 · FAIL 0 · SKIP 0
+nucleo-financiero: BUILD SUCCESSFUL in 3m 35s · TOTAL: 733 · PASS 733 · FAIL 0 · SKIP 0
+entregas: BUILD SUCCESSFUL in 1m 13s · TOTAL: 191 · PASS 191 · FAIL 0 · SKIP 0

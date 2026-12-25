@@ -82,6 +82,16 @@ final class FixturaDeCumplimiento {
         return id;
     }
 
+    /**
+     * Un entorno de prueba activo con la moneda de su tope (EJEC-7b, B-10). Dato SINTETICO de prueba: la moneda real
+     * del sandbox la carga cumplimiento con su procedencia regulatoria; ninguna semilla la inventa.
+     */
+    UUID sandbox(String servicio, int limiteUsuarios, BigDecimal limiteMonto, String moneda) {
+        UUID id = sandbox(servicio, limiteUsuarios, limiteMonto);
+        dsl.execute("UPDATE cumplimiento.entorno_prueba_regulado SET moneda = ? WHERE id = ?", moneda, id);
+        return id;
+    }
+
     /** Un contrato de adhesion en la version y estado pedidos. */
     UUID contrato(String tipo, int version, String estado) {
         UUID id = UUID.randomUUID();

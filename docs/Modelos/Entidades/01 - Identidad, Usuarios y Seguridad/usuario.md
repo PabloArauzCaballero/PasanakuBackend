@@ -9,7 +9,7 @@ estereotipo: Raíz de agregado
 clave_primaria: [id]
 columnas: 18
 fk_salientes: 0
-fk_entrantes: 209
+fk_entrantes: 221
 append_only: false
 ---
 
@@ -52,8 +52,8 @@ append_only: false
 | [[activo_informacion]] | `propietario_id` | ↗ 12 | [[activo_informacion.propietario_id → usuario]] |
 | [[acuerdo]] | `propuesto_por` | ↗ 02 | [[acuerdo.propuesto_por → usuario]] |
 | [[acuerdo_quita]] | `aprobado_por` | ↗ 08 | [[acuerdo_quita.aprobado_por → usuario]] |
-| [[alerta_cumplimiento]] | `analista_id` | ↗ 09 | [[alerta_cumplimiento.analista_id → usuario]] |
-| [[alerta_cumplimiento]] | `usuario_id` | ↗ 09 | [[alerta_cumplimiento.usuario_id → usuario]] |
+| [[alerta_cumplimiento]] | `analista_id` | ↗ 12 | [[alerta_cumplimiento.analista_id → usuario]] |
+| [[alerta_cumplimiento]] | `usuario_id` | ↗ 12 | [[alerta_cumplimiento.usuario_id → usuario]] |
 | [[alerta_monitoreo_lft]] | `asignada_a` | ↗ 12 | [[alerta_monitoreo_lft.asignada_a → usuario]] |
 | [[alerta_monitoreo_lft]] | `usuario_id` | ↗ 12 | [[alerta_monitoreo_lft.usuario_id → usuario]] |
 | [[alerta_temprana]] | `usuario_id` | ↗ 08 | [[alerta_temprana.usuario_id → usuario]] |
@@ -66,7 +66,7 @@ append_only: false
 | [[asignacion_rol]] | `usuario_id` | 01 | [[asignacion_rol.usuario_id → usuario]] |
 | [[asignacion_tarifario]] | `autorizado_por` | ↗ 11 | [[asignacion_tarifario.autorizado_por → usuario]] |
 | [[asignacion_tarifario]] | `usuario_id` | ↗ 11 | [[asignacion_tarifario.usuario_id → usuario]] |
-| [[aval_participante]] | `avalista_usuario_id` | ↗ 08 | [[aval_participante.avalista_usuario_id → usuario]] |
+| [[aviso_interno]] | `usuario_id` | ↗ 05 | [[aviso_interno.usuario_id → usuario]] |
 | [[bandeja_entrada]] | `usuario_id` | ↗ 05 | [[bandeja_entrada.usuario_id → usuario]] |
 | [[beneficiario_final]] | `usuario_id` | ↗ 12 | [[beneficiario_final.usuario_id → usuario]] |
 | [[bitacora_evento]] | `actor_usuario_id` | ↗ 09 | [[bitacora_evento.actor_usuario_id → usuario]] |
@@ -92,8 +92,8 @@ append_only: false
 | [[cierre_periodo_contable]] | `cerrado_por` | ↗ 13 | [[cierre_periodo_contable.cerrado_por → usuario]] |
 | [[clic_anuncio]] | `usuario_id` | ↗ 14 | [[clic_anuncio.usuario_id → usuario]] |
 | [[cobertura_incumplimiento]] | `aprobada_por` | ↗ 08 | [[cobertura_incumplimiento.aprobada_por → usuario]] |
-| [[coincidencia_lista]] | `revisada_por` | ↗ 09 | [[coincidencia_lista.revisada_por → usuario]] |
-| [[coincidencia_lista]] | `usuario_id` | ↗ 09 | [[coincidencia_lista.usuario_id → usuario]] |
+| [[coincidencia_lista]] | `revisada_por` | ↗ 12 | [[coincidencia_lista.revisada_por → usuario]] |
+| [[coincidencia_lista]] | `usuario_id` | ↗ 12 | [[coincidencia_lista.usuario_id → usuario]] |
 | [[comprobante_manual]] | `revisado_por` | ↗ 03 | [[comprobante_manual.revisado_por → usuario]] |
 | [[comprobante_manual]] | `segunda_revision_por` | ↗ 03 | [[comprobante_manual.segunda_revision_por → usuario]] |
 | [[conciliacion]] | `conciliado_por` | ↗ 03 | [[conciliacion.conciliado_por → usuario]] |
@@ -107,6 +107,8 @@ append_only: false
 | [[cuenta_billetera]] | `usuario_id` | ↗ 10 | [[cuenta_billetera.usuario_id → usuario]] |
 | [[cuenta_por_cobrar_comision]] | `usuario_id` | ↗ 11 | [[cuenta_por_cobrar_comision.usuario_id → usuario]] |
 | [[datos_facturacion]] | `usuario_id` | ↗ 11 | [[datos_facturacion.usuario_id → usuario]] |
+| [[cribado_contraparte]] | `resuelto_por` | ↗ 12 | [[cribado_contraparte.resuelto_por → usuario]] |
+| [[cribado_contraparte]] | `usuario_id` | ↗ 12 | [[cribado_contraparte.usuario_id → usuario]] |
 | [[debida_diligencia]] | `aprobada_por` | ↗ 12 | [[debida_diligencia.aprobada_por → usuario]] |
 | [[debida_diligencia]] | `segunda_revision_por` | ↗ 12 | [[debida_diligencia.segunda_revision_por → usuario]] |
 | [[debida_diligencia]] | `usuario_id` | ↗ 12 | [[debida_diligencia.usuario_id → usuario]] |
@@ -127,20 +129,21 @@ append_only: false
 | [[documento_publicado]] | `publicado_por` | ↗ 12 | [[documento_publicado.publicado_por → usuario]] |
 | [[ejecucion_reporte]] | `solicitado_por` | ↗ 09 | [[ejecucion_reporte.solicitado_por → usuario]] |
 | [[ejercicio_fiscal]] | `cerrado_por` | ↗ 13 | [[ejercicio_fiscal.cerrado_por → usuario]] |
+| [[enlace_grupo]] | `emisor_id` | ↗ 02 | [[enlace_grupo.emisor_id → usuario]] |
 | [[entrega_fondo]] | `autorizada_por` | ↗ 04 | [[entrega_fondo.autorizada_por → usuario]] |
 | [[entrega_fondo]] | `ejecutada_por` | ↗ 04 | [[entrega_fondo.ejecutada_por → usuario]] |
 | [[envio_regulatorio]] | `enviado_por` | ↗ 12 | [[envio_regulatorio.enviado_por → usuario]] |
 | [[estado_financiero_generado]] | `generado_por` | ↗ 13 | [[estado_financiero_generado.generado_por → usuario]] |
 | [[evaluacion_antifraude]] | `revisada_por` | ↗ 10 | [[evaluacion_antifraude.revisada_por → usuario]] |
+| [[documento_socio_comercial]] | `subido_por` | ↗ 14 | [[documento_socio_comercial.subido_por → usuario]] |
 | [[evaluacion_riesgo_producto]] | `aprobada_por` | ↗ 12 | [[evaluacion_riesgo_producto.aprobada_por → usuario]] |
 | [[evaluacion_tercero]] | `evaluado_por` | ↗ 12 | [[evaluacion_tercero.evaluado_por → usuario]] |
 | [[evento_reputacion]] | `usuario_id` | ↗ 06 | [[evento_reputacion.usuario_id → usuario]] |
 | [[evento_riesgo_operativo]] | `registrado_por` | ↗ 12 | [[evento_riesgo_operativo.registrado_por → usuario]] |
 | [[evento_significativo_sin]] | `registrado_por` | ↗ 11 | [[evento_significativo_sin.registrado_por → usuario]] |
 | [[evidencia_incumplimiento]] | `aportada_por` | ↗ 08 | [[evidencia_incumplimiento.aportada_por → usuario]] |
+| [[evidencia_mfa_consumida]] | `usuario_id` | ↗ 10 | [[evidencia_mfa_consumida.usuario_id → usuario]] |
 | [[excepcion_conciliacion]] | `asignada_a` | ↗ 03 | [[excepcion_conciliacion.asignada_a → usuario]] |
-| [[exencion_comision]] | `autorizada_por` | ↗ 11 | [[exencion_comision.autorizada_por → usuario]] |
-| [[exencion_comision]] | `usuario_id` | ↗ 11 | [[exencion_comision.usuario_id → usuario]] |
 | [[expediente_cliente]] | `responsable_id` | ↗ 12 | [[expediente_cliente.responsable_id → usuario]] |
 | [[expediente_cliente]] | `usuario_id` | ↗ 12 | [[expediente_cliente.usuario_id → usuario]] |
 | [[extracto_bancario]] | `importado_por` | ↗ 03 | [[extracto_bancario.importado_por → usuario]] |
@@ -154,6 +157,8 @@ append_only: false
 | [[historial_estado_entrega]] | `ejecutado_por` | ↗ 04 | [[historial_estado_entrega.ejecutado_por → usuario]] |
 | [[historial_estado_grupo]] | `ejecutado_por` | ↗ 02 | [[historial_estado_grupo.ejecutado_por → usuario]] |
 | [[historial_estado_incumplimiento]] | `ejecutado_por` | ↗ 08 | [[historial_estado_incumplimiento.ejecutado_por → usuario]] |
+| [[expediente_kyb_socio]] | `abierto_por` | ↗ 14 | [[expediente_kyb_socio.abierto_por → usuario]] |
+| [[expediente_kyb_socio]] | `resuelto_por` | ↗ 14 | [[expediente_kyb_socio.resuelto_por → usuario]] |
 | [[historial_incumplimiento_usuario]] | `usuario_id` | ↗ 08 | [[historial_incumplimiento_usuario.usuario_id → usuario]] |
 | [[impresion_anuncio]] | `usuario_id` | ↗ 14 | [[impresion_anuncio.usuario_id → usuario]] |
 | [[incidencia_entrega]] | `asignada_a` | ↗ 04 | [[incidencia_entrega.asignada_a → usuario]] |
@@ -169,6 +174,8 @@ append_only: false
 | [[lista_restriccion_interna]] | `usuario_id` | ↗ 08 | [[lista_restriccion_interna.usuario_id → usuario]] |
 | [[matriz_riesgo_lft]] | `aprobada_por` | ↗ 12 | [[matriz_riesgo_lft.aprobada_por → usuario]] |
 | [[movimiento_fondo]] | `registrado_por` | ↗ 08 | [[movimiento_fondo.registrado_por → usuario]] |
+| [[importacion_catalogo]] | `cargada_por` | ↗ 14 | [[importacion_catalogo.cargada_por → usuario]] |
+| [[importacion_catalogo]] | `confirmada_por` | ↗ 14 | [[importacion_catalogo.confirmada_por → usuario]] |
 | [[notificacion]] | `usuario_id` | ↗ 05 | [[notificacion.usuario_id → usuario]] |
 | [[observacion_regulatoria]] | `responsable_id` | ↗ 12 | [[observacion_regulatoria.responsable_id → usuario]] |
 | [[oficial_cumplimiento]] | `usuario_id` | ↗ 12 | [[oficial_cumplimiento.usuario_id → usuario]] |
@@ -209,8 +216,8 @@ append_only: false
 | [[regla_antifraude]] | `aprobada_por` | ↗ 10 | [[regla_antifraude.aprobada_por → usuario]] |
 | [[regla_monitoreo_lft]] | `aprobada_por` | ↗ 12 | [[regla_monitoreo_lft.aprobada_por → usuario]] |
 | [[reglamento_grupo]] | `redactado_por` | ↗ 02 | [[reglamento_grupo.redactado_por → usuario]] |
-| [[reporte_operacion_sospechosa]] | `aprobado_por` | ↗ 09 | [[reporte_operacion_sospechosa.aprobado_por → usuario]] |
-| [[reporte_operacion_sospechosa]] | `usuario_id` | ↗ 09 | [[reporte_operacion_sospechosa.usuario_id → usuario]] |
+| [[reporte_operacion_sospechosa]] | `aprobado_por` | ↗ 12 | [[reporte_operacion_sospechosa.aprobado_por → usuario]] |
+| [[reporte_operacion_sospechosa]] | `usuario_id` | ↗ 12 | [[reporte_operacion_sospechosa.usuario_id → usuario]] |
 | [[reporte_regulatorio]] | `aprobado_por` | ↗ 12 | [[reporte_regulatorio.aprobado_por → usuario]] |
 | [[reporte_regulatorio]] | `generado_por` | ↗ 12 | [[reporte_regulatorio.generado_por → usuario]] |
 | [[reporte_regulatorio]] | `revisado_por` | ↗ 12 | [[reporte_regulatorio.revisado_por → usuario]] |
@@ -242,21 +249,23 @@ append_only: false
 | [[solicitud_datos_personales]] | `usuario_id` | ↗ 09 | [[solicitud_datos_personales.usuario_id → usuario]] |
 | [[solicitud_ingreso]] | `revisada_por` | ↗ 02 | [[solicitud_ingreso.revisada_por → usuario]] |
 | [[solicitud_ingreso]] | `usuario_id` | ↗ 02 | [[solicitud_ingreso.usuario_id → usuario]] |
-| [[solicitud_organizador]] | `revisada_por` | ↗ 07 | [[solicitud_organizador.revisada_por → usuario]] |
-| [[solicitud_organizador]] | `usuario_id` | ↗ 07 | [[solicitud_organizador.usuario_id → usuario]] |
+| [[solicitud_reverso]] | `autorizada_por` | ↗ 10 | [[solicitud_reverso.autorizada_por → usuario]] |
+| [[solicitud_reverso]] | `solicitada_por` | ↗ 10 | [[solicitud_reverso.solicitada_por → usuario]] |
 | [[sorteo_turnos]] | `ejecutado_por` | ↗ 02 | [[sorteo_turnos.ejecutado_por → usuario]] |
 | [[tarifario]] | `aprobado_por` | ↗ 11 | [[tarifario.aprobado_por → usuario]] |
 | [[ticket_soporte]] | `asignado_a` | ↗ 09 | [[ticket_soporte.asignado_a → usuario]] |
 | [[ticket_soporte]] | `usuario_id` | ↗ 09 | [[ticket_soporte.usuario_id → usuario]] |
 | [[token_verificacion]] | `usuario_id` | 01 | [[token_verificacion.usuario_id → usuario]] |
 | [[transaccion_billetera]] | `iniciada_por` | ↗ 10 | [[transaccion_billetera.iniciada_por → usuario]] |
+| [[usuario_interno]] | `usuario_id` | 01 | [[usuario_interno.usuario_id → usuario]] |
 | [[validacion_pre_entrega]] | `omitida_por` | ↗ 04 | [[validacion_pre_entrega.omitida_por → usuario]] |
 | [[verificacion_kyc]] | `revisada_por` | 01 | [[verificacion_kyc.revisada_por → usuario]] |
 | [[verificacion_kyc]] | `usuario_id` | 01 | [[verificacion_kyc.usuario_id → usuario]] |
+| [[socio_comercial]] | `representante_legal_id` | ↗ 14 | [[socio_comercial.representante_legal_id → usuario]] |
 
 ## Entidades vecinas
 
-[[abono_recuperacion]] · [[accion_cobranza]] · [[aceptacion_contrato]] · [[acta_comite]] · [[activo_informacion]] · [[acuerdo]] · [[acuerdo_quita]] · [[alerta_cumplimiento]] · [[alerta_monitoreo_lft]] · [[alerta_temprana]] · [[apelacion_sancion]] · [[apelacion_sancion_org]] · [[asiento_contable]] · [[asiento_plantilla]] · [[asignacion_rol]] · [[asignacion_tarifario]] · [[aval_participante]] · [[bandeja_entrada]] · [[beneficiario_final]] · [[bitacora_evento]] · [[bloqueo_cuenta]] · [[bloqueo_saldo]] · [[calificacion_riesgo_cliente]] · [[cambio_tarifario]] · [[campana_promocional]] · [[campana_publicitaria]] · [[canal_vinculado]] · [[candidato_reemplazo]] · [[capacitacion_cumplimiento]] · [[caso_investigacion_lft]] · [[castigo_deuda]] · [[certificado_reputacion]] · [[certificado_saldo]] · [[cierre_diario]] · [[cierre_periodo_contable]] · [[clic_anuncio]] · [[cobertura_incumplimiento]] · [[coincidencia_lista]] · [[comprobante_manual]] · [[conciliacion]] · [[conciliacion_custodia]] · [[consentimiento]] · [[contrato_adhesion]] · [[contrato_tercero]] · [[control_interno]] · [[credencial_acceso]] · [[cuenta_bancaria_beneficiario]] · [[cuenta_billetera]] · [[cuenta_por_cobrar_comision]] · [[datos_facturacion]] · [[debida_diligencia]] · [[declaracion_origen_fondos]] · [[declaracion_pep]] · [[descargo_participante]] · [[descuadre_custodia]] · [[designacion_regulatoria]] · [[desvio_perfil]] · [[deuda_participante]] · [[devengo_comision]] · [[devolucion_comision]] · [[direccion_usuario]] · [[dispositivo]] · [[documento_identidad]] · [[documento_publicado]] · [[ejecucion_reporte]] · [[ejercicio_fiscal]] · [[entrega_fondo]] · [[envio_regulatorio]] · [[estado_financiero_generado]] · [[evaluacion_antifraude]] · [[evaluacion_riesgo_producto]] · [[evaluacion_tercero]] · [[evento_reputacion]] · [[evento_riesgo_operativo]] · [[evento_significativo_sin]] · [[evidencia_incumplimiento]] · [[excepcion_conciliacion]] · [[exencion_comision]] · [[expediente_cliente]] · [[extracto_bancario]] · [[factor_mfa]] · [[factor_riesgo_evaluado]] · [[factura_electronica]] · [[factura_proveedor]] · [[gestion_cobranza]] · [[hallazgo_auditoria]] · [[historial_credencial]] · [[historial_estado_entrega]] · [[historial_estado_grupo]] · [[historial_estado_incumplimiento]] · [[historial_incumplimiento_usuario]] · [[impresion_anuncio]] · [[incidencia_entrega]] · [[incidente_seguridad]] · [[insignia_otorgada]] · [[instrumento_fondeo]] · [[intento_autenticacion]] · [[invitacion]] · [[licencia_regulatoria]] · [[liquidacion_ingresos]] · [[lista_restriccion_interna]] · [[matriz_riesgo_lft]] · [[movimiento_fondo]] · [[notificacion]] · [[observacion_regulatoria]] · [[oficial_cumplimiento]] · [[orden_compra]] · [[orden_retiro]] · [[organizador]] · [[pago]] · [[pago_a_proveedor]] · [[participante]] · [[perfil_financiero]] · [[perfil_transaccional]] · [[plan_accion_riesgo]] · [[plan_continuidad]] · [[plan_regularizacion]] · [[politica_billetera]] · [[politica_interna]] · [[postulacion_emparejamiento]] · [[preferencia_notificacion]] · [[presupuesto]] · [[proceso_anonimizacion]] · [[promesa_pago]] · [[prueba_continuidad]] · [[prueba_control]] · [[puntaje_reputacion]] · [[punto_reclamo]] · [[reclamo_cliente]] · [[reembolso]] · [[referencia_personal]] · [[registro_acceso_datos]] · [[registro_incumplimiento]] · [[registro_operacion_relevante]] · [[regla_antifraude]] · [[regla_monitoreo_lft]] · [[reglamento_grupo]] · [[reporte_operacion_sospechosa]] · [[reporte_regulatorio]] · [[reputacion_usuario]] · [[requerimiento_autoridad]] · [[resena_participante]] · [[respuesta_idempotente]] · [[restriccion_usuario]] · [[retencion_saldo]] · [[reverso_transaccion]] · [[revision_creativa]] · [[revision_periodica_kyc]] · [[sancion]] · [[sancion_organizador]] · [[score_riesgo_incumplimiento]] · [[segmento_audiencia]] · [[sesion]] · [[simulacion_tarifa]] · [[snapshot_reputacion]] · [[socio_comercial]] · [[solicitud_baja]] · [[solicitud_cierre_billetera]] · [[solicitud_datos_personales]] · [[solicitud_ingreso]] · [[solicitud_organizador]] · [[sorteo_turnos]] · [[tarifario]] · [[ticket_soporte]] · [[token_verificacion]] · [[transaccion_billetera]] · [[validacion_pre_entrega]] · [[verificacion_kyc]]
+[[abono_recuperacion]] · [[accion_cobranza]] · [[aceptacion_contrato]] · [[acta_comite]] · [[activo_informacion]] · [[acuerdo]] · [[acuerdo_quita]] · [[alerta_cumplimiento]] · [[alerta_monitoreo_lft]] · [[alerta_temprana]] · [[apelacion_sancion]] · [[apelacion_sancion_org]] · [[asiento_contable]] · [[asiento_plantilla]] · [[asignacion_rol]] · [[asignacion_tarifario]] · [[aviso_interno]] · [[bandeja_entrada]] · [[beneficiario_final]] · [[bitacora_evento]] · [[bloqueo_cuenta]] · [[bloqueo_saldo]] · [[calificacion_riesgo_cliente]] · [[cambio_tarifario]] · [[campana_promocional]] · [[campana_publicitaria]] · [[canal_vinculado]] · [[candidato_reemplazo]] · [[capacitacion_cumplimiento]] · [[caso_investigacion_lft]] · [[castigo_deuda]] · [[certificado_reputacion]] · [[certificado_saldo]] · [[cierre_diario]] · [[cierre_periodo_contable]] · [[clic_anuncio]] · [[cobertura_incumplimiento]] · [[coincidencia_lista]] · [[comprobante_manual]] · [[conciliacion]] · [[conciliacion_custodia]] · [[consentimiento]] · [[contrato_adhesion]] · [[contrato_tercero]] · [[control_interno]] · [[credencial_acceso]] · [[cribado_contraparte]] · [[cuenta_bancaria_beneficiario]] · [[cuenta_billetera]] · [[cuenta_por_cobrar_comision]] · [[datos_facturacion]] · [[debida_diligencia]] · [[declaracion_origen_fondos]] · [[declaracion_pep]] · [[descargo_participante]] · [[descuadre_custodia]] · [[designacion_regulatoria]] · [[desvio_perfil]] · [[deuda_participante]] · [[devengo_comision]] · [[devolucion_comision]] · [[direccion_usuario]] · [[dispositivo]] · [[documento_identidad]] · [[documento_publicado]] · [[documento_socio_comercial]] · [[ejecucion_reporte]] · [[ejercicio_fiscal]] · [[enlace_grupo]] · [[entrega_fondo]] · [[envio_regulatorio]] · [[estado_financiero_generado]] · [[evaluacion_antifraude]] · [[evaluacion_riesgo_producto]] · [[evaluacion_tercero]] · [[evento_reputacion]] · [[evento_riesgo_operativo]] · [[evento_significativo_sin]] · [[evidencia_incumplimiento]] · [[evidencia_mfa_consumida]] · [[excepcion_conciliacion]] · [[expediente_cliente]] · [[expediente_kyb_socio]] · [[extracto_bancario]] · [[factor_mfa]] · [[factor_riesgo_evaluado]] · [[factura_electronica]] · [[factura_proveedor]] · [[gestion_cobranza]] · [[hallazgo_auditoria]] · [[historial_credencial]] · [[historial_estado_entrega]] · [[historial_estado_grupo]] · [[historial_estado_incumplimiento]] · [[historial_incumplimiento_usuario]] · [[importacion_catalogo]] · [[impresion_anuncio]] · [[incidencia_entrega]] · [[incidente_seguridad]] · [[insignia_otorgada]] · [[instrumento_fondeo]] · [[intento_autenticacion]] · [[invitacion]] · [[licencia_regulatoria]] · [[liquidacion_ingresos]] · [[lista_restriccion_interna]] · [[matriz_riesgo_lft]] · [[movimiento_fondo]] · [[notificacion]] · [[observacion_regulatoria]] · [[oficial_cumplimiento]] · [[orden_compra]] · [[orden_retiro]] · [[organizador]] · [[pago]] · [[pago_a_proveedor]] · [[participante]] · [[perfil_financiero]] · [[perfil_transaccional]] · [[plan_accion_riesgo]] · [[plan_continuidad]] · [[plan_regularizacion]] · [[politica_billetera]] · [[politica_interna]] · [[postulacion_emparejamiento]] · [[preferencia_notificacion]] · [[presupuesto]] · [[proceso_anonimizacion]] · [[promesa_pago]] · [[prueba_continuidad]] · [[prueba_control]] · [[puntaje_reputacion]] · [[punto_reclamo]] · [[reclamo_cliente]] · [[reembolso]] · [[referencia_personal]] · [[registro_acceso_datos]] · [[registro_incumplimiento]] · [[registro_operacion_relevante]] · [[regla_antifraude]] · [[regla_monitoreo_lft]] · [[reglamento_grupo]] · [[reporte_operacion_sospechosa]] · [[reporte_regulatorio]] · [[reputacion_usuario]] · [[requerimiento_autoridad]] · [[resena_participante]] · [[respuesta_idempotente]] · [[restriccion_usuario]] · [[retencion_saldo]] · [[reverso_transaccion]] · [[revision_creativa]] · [[revision_periodica_kyc]] · [[sancion]] · [[sancion_organizador]] · [[score_riesgo_incumplimiento]] · [[segmento_audiencia]] · [[sesion]] · [[simulacion_tarifa]] · [[snapshot_reputacion]] · [[socio_comercial]] · [[solicitud_baja]] · [[solicitud_cierre_billetera]] · [[solicitud_datos_personales]] · [[solicitud_ingreso]] · [[solicitud_reverso]] · [[sorteo_turnos]] · [[tarifario]] · [[ticket_soporte]] · [[token_verificacion]] · [[transaccion_billetera]] · [[usuario_interno]] · [[validacion_pre_entrega]] · [[verificacion_kyc]]
 
 ## Ver también
 

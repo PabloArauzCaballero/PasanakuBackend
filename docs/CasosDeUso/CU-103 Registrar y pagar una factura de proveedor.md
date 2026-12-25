@@ -31,13 +31,20 @@ normas: [Ley 393 (libros y conservación), Código de Comercio, SIN]
 
 1. Se registra la [[factura_proveedor]] con `numero_factura`, `monto`, `moneda`,
    `fecha_vencimiento` y estado `REGISTRADA`.
-2. Contabilidad aprueba: `estado = 'APROBADA'`, con `aprobada_por`.
+2. Contabilidad aprueba: `estado = 'APROBADA'`, con `aprobada_por`. La tabla es
+   append-only, así que la aprobación es un dato del alta (`aprobar: true`) y el
+   aprobador es el sujeto autenticado (el token), nunca un dato del cuerpo: el
+   contrato no declara `aprobadaPor` y, si llega, se rechaza con 400.
 3. **En la misma transacción** que la aprobación se crea el [[asiento_contable]]
    (`DEBE` gasto/activo, `HABER` cuentas por pagar) enlazado por
    `factura_proveedor.asiento_contable_id` (ver
    [[CU-24 Registrar el asiento contable de una operación]]).
 4. Tesorería registra el [[pago_a_proveedor]], con `autorizado_por` **distinto**
-   de quien aprobó la factura (`R-SEG-04`).
+   de quien aprobó la factura (`R-SEG-04`). `autorizado_por` es el sujeto autenticado
+   (el token), nunca un dato del cuerpo de la petición. La forma de pago es una de
+   `TRANSFERENCIA`, `CHEQUE` o `EFECTIVO` (`ck_pago_a_proveedor_forma_pago`); `QR` no es
+   una forma de pago a proveedor.
+   El pago lleva su `Idempotency-Key` (obligatoria): `R-CTB-11`.
 5. **En la misma transacción**: se actualiza `monto_pagado`/`saldo_pendiente` de
    la factura, se genera el asiento del pago (`DEBE` cuentas por pagar, `HABER`
    banco/caja), y si `saldo_pendiente = 0`, `estado = 'PAGADA'`.
@@ -49,6 +56,8 @@ normas: [Ley 393 (libros y conservación), Código de Comercio, SIN]
 | 4a | `autorizado_por` del pago es la misma persona que `aprobada_por` de la factura | El sistema rechaza el pago (`R-SEG-04`) |
 | 1a | El período contable de la fecha de emisión está `CERRADO` | Se rechaza el registro; la factura se asienta en el período abierto vigente con nota |
 | — | Pago parcial de una factura | La factura queda `PAGADA_PARCIAL`; admite más de un `pago_a_proveedor` |
+| 4b | El mismo pago se repite con la misma `Idempotency-Key` (red, cliente o cola reintentan) | Responde lo mismo que el original, sin registrar otro pago ni otro evento (`R-CTB-11`) |
+| 4c | La misma `Idempotency-Key` llega con otro monto, otra forma de pago u otro autorizante | Se rechaza (`CLAVE_DE_IDEMPOTENCIA_REUTILIZADA`): responder con el pago viejo haría creer que el nuevo se hizo |
 | — | Se necesita anular una factura ya aprobada sin pagos | `estado = 'ANULADA'` con motivo; **no se borra** (`R-AUD-01`) |
 
 ## Postcondiciones
@@ -67,7 +76,14 @@ export const EntradaCU103 = z.object({
   fechaEmision: z.string().date(),
   fechaVencimiento: z.string().date(),
   monto: MontoSchema,
+  aprobar: z.boolean().optional(), // el aprobador es el token; `aprobadaPor` no existe
 }).strict()
+
+export const EntradaPagoCU103 = z.object({
+  monto: MontoSchema,
+  moneda: z.enum(['BOB', 'USD']),
+  formaPago: z.enum(['TRANSFERENCIA', 'CHEQUE', 'EFECTIVO']), // sin QR
+}).strict() // + cabecera Idempotency-Key (UUID) obligatoria; `autorizadoPor` es el token
 
 export const SalidaCU103 = z.object({
   facturaProveedorId: z.string().uuid(),
@@ -80,6 +96,8 @@ export const ErroresCU103 = {
   MISMO_APROBADOR_Y_PAGADOR: 'AP-CU103-02',
   FACTURA_DUPLICADA: 'AP-CU103-03',
   MONTO_PAGO_MAYOR_AL_SALDO: 'AP-CU103-04',
+  CLAVE_DE_IDEMPOTENCIA_REUTILIZADA: 'AP-CU103-05',
+  FILTRO_DE_LISTADO_INVALIDO: 'AP-CU103-06',
 } as const
 ```
 
@@ -89,6 +107,10 @@ export const ErroresCU103 = {
 | `MISMO_APROBADOR_Y_PAGADOR` | `pago_a_proveedor.autorizado_por` = `factura_proveedor.aprobada_por` |
 | `FACTURA_DUPLICADA` | Ya existe una factura con el mismo `numero_factura` para ese tercero (`UQ`) |
 | `MONTO_PAGO_MAYOR_AL_SALDO` | El pago excede `saldo_pendiente` |
+| `CLAVE_DE_IDEMPOTENCIA_REUTILIZADA` | La `Idempotency-Key` ya registró otro pago de esa factura (otro monto, forma o autorizante) |
+| `FILTRO_DE_LISTADO_INVALIDO` | En el listado del backoffice: cursor a medias (`antesDe` sin `antesDeId` o al revés) o un estado fuera del catálogo |
+
+**Listado del backoffice (carril A).** `GET /erp/facturas-de-proveedor` (`listarFacturasDeProveedor`) es la cola de cuentas por pagar, de la emisión más reciente a la más antigua (cursor `(fechaEmision, id)`). Lo pagado, el saldo y el estado se **derivan de `pago_a_proveedor`**, igual que al pagar: la factura es append-only y sus columnas `monto_pagado` y `estado` se quedan como nacieron. `aprobadaPorLaSesion` la resuelve el servidor contra el sujeto del token (R-CTB-05): el cliente no compara identidades. Tesorería la lee con `CONTABILIDAD_ERP_PAGAR` porque paga desde ella. Exige `CONTABILIDAD_ERP_CUENTAS_POR_PAGAR`, `CONTABILIDAD_ERP_PAGAR` o `CONTABILIDAD_ERP_REPORTES`. Pagina por cursor keyset con desempate por id (`limite` 1..100, 25 por omisión); un filtro inválido es `AP-CU103-06` y no una lista vacía.
 
 ## Descomposición atómica
 
@@ -106,6 +128,7 @@ export const ErroresCU103 = {
 | --- | --- | --- |
 | `factura_proveedor.aprobada` | Genera el asiento de la obligación | `CONTABILIDAD_ERP_CUENTAS_POR_PAGAR` |
 | `pago_a_proveedor.registrado` | Genera el asiento del egreso y actualiza saldo | `CONTABILIDAD_ERP_PAGAR` |
+| — (listado `listarFacturasDeProveedor`) | — | `CONTABILIDAD_ERP_CUENTAS_POR_PAGAR`, `CONTABILIDAD_ERP_PAGAR` o `CONTABILIDAD_ERP_REPORTES` |
 
 ## Interfaz
 
@@ -115,7 +138,7 @@ export const ErroresCU103 = {
 
 ## Restricciones aplicables
 
-`R-AUD-01` · `R-AUD-05` · `R-AUD-06` · `R-CTB-01` · `R-CTB-04` · `R-CTB-05`
+`R-AUD-01` · `R-AUD-05` · `R-AUD-06` · `R-CTB-01` · `R-CTB-04` · `R-CTB-05` · `R-CTB-11`
 
 ## Evidencia que deja
 
@@ -136,6 +159,23 @@ Entonces el sistema devuelve MISMO_APROBADOR_Y_PAGADOR
 Dado un período contable cerrado
 Cuando se intenta registrar una factura con fecha de emisión dentro de ese período
 Entonces el sistema devuelve PERIODO_CERRADO
+
+Dado un pago parcial ya registrado con una clave de idempotencia
+Cuando se repite el mismo pago con la misma clave
+Entonces el sistema responde lo mismo que la primera vez y no registra otro pago
+
+# Listado del backoffice (backoffice carril A)
+Dada una factura aprobada y pagada en parte
+Cuando Tesoreria lista las cuentas por pagar
+Entonces la ve PAGADA_PARCIAL con lo pagado y el saldo derivados de sus pagos, y no aprobada por ella
+
+Dada una factura aprobada por quien consulta
+Cuando lista las cuentas por pagar
+Entonces la fila dice que la aprobo la sesion, para que no se le ofrezca pagarla
+
+Dadas dos facturas del mismo dia y una de ellas pagada entera
+Cuando Tesoreria las recorre de a una o filtra por PAGADA
+Entonces no se repiten y la pagada figura PAGADA con saldo cero
 ```
 
 ## Ver también

@@ -1,0 +1,30 @@
+H20.S1.M2 — ROJO con el código viejo (uuidDe solo extraído a uuidDePalabras, mismo comportamiento: hex(h1 ^ h2) con signo)
+$ yarn vitest run pruebas/uuid-de.spec.ts
+       × h1 = 2^32-1 y h2 = 0: el XOR toca 2^32-1 sin signo 5ms
+       × XOR negativo corto («semilla-74»: -0xc0b46) no mete un guion dentro del UUID 1ms
+       × XOR negativo largo («c»: -0x1ead…) usa los 32 bits sin signo, no corre los tramos 1ms
+       × las palabras que dan XOR = 0x80000000 (mínimo int32) dan un UUID válido 1ms
+       × barrido: 2000 semillas sintéticas (≈1 de cada 2 con XOR negativo) dan UUID v4 válidos 2ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  pruebas/uuid-de.spec.ts > uuidDe > límite: el hash en sus bordes de 32 bits > h1 = 2^32-1 y h2 = 0: el XOR toca 2^32-1 sin signo
+AssertionError: expected 'ffffffff-0000-4000-8000-00-1ffffffff' to be 'ffffffff-0000-4000-8fff-ffffffffffff' // Object.is equality
+Expected: "ffffffff-0000-4000-8fff-ffffffffffff"
+Received: "ffffffff-0000-4000-8000-00-1ffffffff"
+ FAIL  pruebas/uuid-de.spec.ts > uuidDe > inválido para el código viejo: XOR negativo > XOR negativo corto («semilla-74»: -0xc0b46) no mete un guion dentro del UUID
+AssertionError: expected '7c9b9f12-8368-4ba8-80-c-0b4600040aba' to match /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}…/
+- Expected:
++ Received:
+ FAIL  pruebas/uuid-de.spec.ts > uuidDe > inválido para el código viejo: XOR negativo > XOR negativo largo («c»: -0x1ead…) usa los 32 bits sin signo, no corre los tramos
+AssertionError: expected '81ea' to be '8152' // Object.is equality
+Expected: "8152"
+Received: "81ea"
+ FAIL  pruebas/uuid-de.spec.ts > uuidDe > inválido para el código viejo: XOR negativo > las palabras que dan XOR = 0x80000000 (mínimo int32) dan un UUID válido
+AssertionError: expected '8800' to be '8000' // Object.is equality
+Expected: "8000"
+Received: "8800"
+ FAIL  pruebas/uuid-de.spec.ts > uuidDe > inválido para el código viejo: XOR negativo > barrido: 2000 semillas sintéticas (≈1 de cada 2 con XOR negativo) dan UUID v4 válidos
+AssertionError: expected '7c9b9f12-8368-4ba8-80-c-0b4600040aba' to match /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}…/
+- Expected:
++ Received:
+      Tests  5 failed | 4 passed (9)
+rc=1

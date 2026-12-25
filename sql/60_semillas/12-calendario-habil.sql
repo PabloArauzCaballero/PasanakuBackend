@@ -1,5 +1,5 @@
 -- Calendario de días no hábiles. Sin esta tabla, todo plazo legal expresado en días hábiles se calcula mal: el vencimiento de un reclamo, el plazo de descargo y la remisión de un reporte dependen de acá.
--- GENERADO desde seeders/minimos/12-calendario-habil.json — no editar a mano.
+-- GENERADO desde infra/seeders/minimos/12-calendario-habil.json — no editar a mano.
 
 -- Feriados nacionales 2026. Carnaval, Viernes Santo y Corpus Christi son móviles: derivan de la Pascua (2026-04-05).
 INSERT INTO dia_no_habil (fecha, descripcion, alcance, grupo_id) VALUES

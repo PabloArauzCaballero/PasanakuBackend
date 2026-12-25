@@ -1,0 +1,5 @@
+$ TESTCONTAINERS_HUB_IMAGE_NAME_PREFIX=mirror.gcr.io/ ./gradlew :servicios:notificaciones:test webTest integrationTest jacocoTestCoverageVerification spotlessCheck   (dockerd local)
+antes del test nuevo: Rule violated for bundle notificaciones: branches covered ratio is 0.81 (690/842 = 0.8195), but expected minimum is 0.82
+despues: exit=0
+BRANCH covered 697 / 842 = 0.8278
+tests="4" skipped="0" failures="0" errors="0"

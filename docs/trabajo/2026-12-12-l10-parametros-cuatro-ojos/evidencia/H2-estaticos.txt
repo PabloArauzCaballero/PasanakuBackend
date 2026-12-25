@@ -1,0 +1,11 @@
+$ yarn typecheck
+EXIT=0
+$ npx ng lint
+
+$ npx ng build --configuration development
+BUILD_EXIT=0
+
+$ python3 scripts/verificar_frontend.py backoffice
+  OK    · sin literal de diseño en @aportaya/ui 
+
+TODO OK

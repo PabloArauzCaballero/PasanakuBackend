@@ -1,0 +1,5 @@
+    ASIENTO | tarifas.comision_devengada | debe=11.30 haber=11.30 lineas=3 | consumido 2 veces -> asientos=1
+    ASIENTO | entrega con deduccion | debe=1000.00 haber=1000.00 lineas=3 | consumido 2 veces -> asientos=1 | deduccion sin mapeo -> AP-CU24-02, asientos=0
+    ASIENTO | evento desembolso_acreditado | debe=6000.00 haber=6000.00 | consumido 2 veces -> asientos=1
+    ASIENTO PROPUESTO | entregas.desembolso_acreditado con 2 deducciones | D pozo=6000.00 = H desembolso 5874.50 + H deducciones 125.50 | suma de saldos=0.00 | reentrega -> asientos=1
+BUILD SUCCESSFUL in 49s

@@ -1,0 +1,4 @@
+$ dart format lib test
+Formatted lib/pantallas/identidad/dominio/fotos_de_identidad.dart
+Formatted 754 files (1 changed) in 1.14 seconds.
+EXIT 0

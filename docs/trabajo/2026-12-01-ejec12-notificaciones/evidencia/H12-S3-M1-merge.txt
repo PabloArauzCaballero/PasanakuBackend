@@ -1,0 +1,9 @@
+H12.S3.M1 · git merge --no-ff origin/claude/nice-mayer-29szbv (punta 85c3d8e1f) — relevo g, 2026-12-03
+Merge made by the 'ort' strategy. Sin conflictos. 4 archivos, todos en docs/trabajo/2026-12-01-mvp-ciclo-central/
+$ git diff --stat origin/claude/nice-mayer-29szbv HEAD -- docs/trabajo/2026-12-01-mvp-ciclo-central  → (vacio: gana nice-mayer)
+$ grep marcadores de conflicto → 0
+$ ./gradlew :servicios:notificaciones:spotlessCheck compileJava compileTestJava -q → EXIT=0
+
+Decisiones de Pablo que trae nice-mayer (REPORTE del ciclo central, 2026-12-03):
+- **D-15 (Pablo, 2026-12-03):** todo aviso deja fila en la bandeja de la app, salga por correo, push o ambos (la bandeja es el historial completo). Se implementa en EJEC-12 (tanda 2).
+- **Destinatarios de avisos (Pablo, 2026-12-03):** notificaciones consulta por API al servicio dueño (grupos, aportes, entregas); no se cambian eventos ajenos (EJEC-12g).

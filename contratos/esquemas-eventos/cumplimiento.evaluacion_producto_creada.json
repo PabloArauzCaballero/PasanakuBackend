@@ -1,0 +1,21 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "cumplimiento.evaluacion_producto_creada",
+  "description": "Carga de aportaya.cumplimiento.evaluacion_producto_creada. Extraido de: servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/aplicacion/CU47EvaluarRiesgoDeProducto.java",
+  "type": "object",
+  "properties": {
+    "nivelRiesgoLft": {},
+    "producto": {},
+    "reglasSugeridas": {},
+    "requiereNoObjecion": {},
+    "version": {}
+  },
+  "required": [
+    "nivelRiesgoLft",
+    "producto",
+    "reglasSugeridas",
+    "requiereNoObjecion",
+    "version"
+  ],
+  "additionalProperties": false
+}

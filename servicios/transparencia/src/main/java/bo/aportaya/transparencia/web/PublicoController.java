@@ -70,8 +70,12 @@ public class PublicoController implements PublicoApi {
      * <p>Si no se pudo obtener, se responde que no verifica, con los dos hashes vacios.
      * Decir que un sorteo es limpio sin haberlo recomputado seria exactamente la
      * afirmacion que este caso de uso existe para reemplazar.
+     *
+     * <p>Deprecada (ADR-059): el orden ya no se sortea. Sigue respondiendo solo para los sorteos historicos, que
+     * conservan su orden; no hay sorteos nuevos.
      */
     @Override
+    @Deprecated(since = "2026-12-02")
     @Publico("CU-61: verificar el sorteo desde afuera es el sentido de esta ruta")
     public ResponseEntity<SalidaVerificacionSorteo> verificarSorteo(UUID sorteoId) {
         bo.aportaya.plataforma.web.traza.Traza.marcarCasoDeUso("CU-61", sorteoId.toString());

@@ -52,6 +52,7 @@ package "Nucleo de Identidad" {
     SUSPENDIDO
     BLOQUEADO_SEGURIDAD
     BAJA_VOLUNTARIA
+    BAJA_LABORAL
     ELIMINADO
   }
 
@@ -164,6 +165,9 @@ package "Tokens de Verificacion y Credenciales" {
     AUTORIZACION_DISPOSITIVO
     FIRMA_REGLAMENTO
     EXPORTACION_DATOS
+    INVITACION_OPERADOR
+    RECUPERACION_OPERADOR_CLAVE
+    REINSCRIPCION_FACTOR
   }
 
   enum EstadoToken {
@@ -193,6 +197,19 @@ package "Tokens de Verificacion y Credenciales" {
     BLOQUEADO_POR_INTENTOS
     CANAL_NO_COINCIDE
     DISPOSITIVO_NO_COINCIDE
+  }
+
+  enum PropositoDeStepUpDeGobierno {
+    ADMIN
+  }
+
+  class EvidenciaStepUpConsumida {
+    - id: UUID
+    - jti: UUID <<UQ, la evidencia step-up de un acto de gobierno se usa una sola vez (GU-11)>>
+    - usuarioId: UUID
+    - proposito: PropositoDeStepUpDeGobierno
+    - consumidaEn: DateTime
+    - venceEn: DateTime <<exp de la evidencia>>
   }
 
   abstract class TokenVerificacion <<AR>> {
@@ -329,7 +346,7 @@ package "Tokens de Verificacion y Credenciales" {
   class FactorMFA {
     - id: UUID
     - usuarioId: UUID
-    - tipo: String <<TOTP | SMS | WHATSAPP | RESPALDO>>
+    - tipo: String <<TOTP | SMS | WHATSAPP | RESPALDO | CORREO>>
     - secretoCifrado: String
     - activo: Boolean
     - esPrincipal: Boolean
@@ -397,7 +414,7 @@ package "Sesiones, Dispositivos y Defensa" {
   class BloqueoCuenta {
     - id: UUID
     - usuarioId: UUID
-    - motivo: String <<INTENTOS_FALLIDOS | FRAUDE | SOLICITUD_USUARIO | ORDEN_ADMIN>>
+    - motivo: String <<INTENTOS_FALLIDOS | FRAUDE | SOLICITUD_USUARIO | ORDEN_ADMIN | CUENTA_COMPROMETIDA>>
     - bloqueadaEn: DateTime
     - desbloqueaEn: DateTime
     - liberadaEn: DateTime
@@ -471,6 +488,8 @@ package "Verificacion de Identidad (KYC)" {
     - referenciaProveedor: String
     - puntajeBiometrico: Decimal
     - urlSelfie: String
+    - urlPerfilIzquierdo: String
+    - urlPerfilDerecho: String
     - motivoRechazo: String
     - revisadaPor: UUID <<revision manual>>
     - iniciadaEn: DateTime
@@ -491,7 +510,6 @@ package "Verificacion de Identidad (KYC)" {
     - relacion: String <<FAMILIAR | LABORAL | VECINAL>>
     - verificada: Boolean
     - verificadaEn: DateTime
-    - aceptaSerAvalista: Boolean
     --
     + solicitarVerificacion(): TokenVerificacion
   }
@@ -506,11 +524,20 @@ package "Autorizacion (RBAC) y Cumplimiento" {
     ORGANIZACION
   }
 
+  enum NivelRiesgoPermiso {
+    BAJO
+    MEDIO
+    ALTO
+    CRITICO
+  }
+
   class Rol {
     - id: UUID
     - codigo: String <<ADMIN | SOPORTE | AUDITOR | ORGANIZADOR | PARTICIPANTE | INVITADO>>
     - nombre: String
     - ambito: AmbitoRol
+    - departamento: String
+    - descripcion: String
     - esSistema: Boolean
     --
     + permisos(): List<Permiso>
@@ -522,7 +549,19 @@ package "Autorizacion (RBAC) y Cumplimiento" {
     - descripcion: String
     - recurso: String
     - accion: String
+    - nivelRiesgo: NivelRiesgoPermiso
+    - exigeMotivo: Boolean
     - requiereMFA: Boolean
+  }
+
+  class UsuarioInterno {
+    - id: UUID
+    - usuarioId: UUID
+    - departamento: String
+    - cargo: String
+    - debeCambiarContrasena: Boolean
+    - bloqueadoHasta: DateTime
+    - motivoBloqueo: String
   }
 
   class AsignacionRol {
@@ -577,6 +616,82 @@ package "Autorizacion (RBAC) y Cumplimiento" {
 }
 
 ' ============================================================
+package "Gobierno del participante (CU-134)" {
+  class PoliticaMedidaCuenta <<Pol>> {
+    - id: UUID
+    - version: String
+    - plazoDescargoDiasHabiles: Integer
+    - plazoApelacionDiasHabiles: Integer
+    - plazoResolucionApelacionDiasHabiles: Integer
+    - prescribeEnMeses: Integer
+    - duracionMaximaSuspensionDias: Integer
+    - fuente: String
+    - aprobadaPor: UUID
+    - vigenteDesde: DateTime
+  }
+
+  class ExpedienteMedidaCuenta <<AR>> {
+    - id: UUID
+    - usuarioId: UUID
+    - politicaMedidaCuentaId: UUID
+    - causal: String <<CUENTA_COMPROMETIDA | FRAUDE_CON_EVIDENCIA | ABUSO_CONTRA_PARTICIPANTES | CUENTA_DUPLICADA_O_DE_TERCERO>>
+    - medida: String <<BLOQUEO_CAUTELAR | SUSPENSION_TEMPORAL>>
+    - cautelar: Boolean
+    - motivo: String
+    - estado: String <<PROPUESTA | CAUTELAR | NOTIFICACION_PENDIENTE | EN_DESCARGO | DECIDIDA | EN_APELACION | FIRME | DESESTIMADA | REVOCADA | CUMPLIDA | PRESCRITO>>
+    - estadoCuentaPrevio: String <<ACTIVO | INCOMPLETO_KYC | PENDIENTE_VERIFICACION | PRE_REGISTRO>>
+    - resultadoDecision: String <<CONFIRMADA | DESESTIMADA>>
+    - claveIdempotencia: String
+    --
+    + puedeDecidirse(ahora): Boolean
+    + quedaFirme(ahora): Boolean
+  }
+
+  class EvidenciaMedidaCuenta {
+    - id: UUID
+    - expedienteMedidaCuentaId: UUID
+    - tipo: String <<EVIDENCIA_SISTEMA | EVIDENCIA_OPERADOR | EVIDENCIA_AFECTADO | DESCARGO>>
+    - contenido: String
+    - referenciaId: UUID
+    - aportadaPor: UUID
+  }
+
+  class HistorialEstadoMedidaCuenta {
+    - id: UUID
+    - expedienteMedidaCuentaId: UUID
+    - estadoAnterior: String <<PROPUESTA | CAUTELAR | NOTIFICACION_PENDIENTE | EN_DESCARGO | DECIDIDA | EN_APELACION | FIRME | DESESTIMADA | REVOCADA | CUMPLIDA | PRESCRITO>>
+    - estadoNuevo: String <<PROPUESTA | CAUTELAR | NOTIFICACION_PENDIENTE | EN_DESCARGO | DECIDIDA | EN_APELACION | FIRME | DESESTIMADA | REVOCADA | CUMPLIDA | PRESCRITO>>
+    - ejecutadoPor: UUID
+  }
+
+  class ApelacionMedidaCuenta {
+    - id: UUID
+    - expedienteMedidaCuentaId: UUID
+    - apelanteId: UUID
+    - argumento: String
+    - estado: String <<PRESENTADA | ACEPTADA | RECHAZADA | ACEPTADA_POR_VENCIMIENTO>>
+    - resueltaPor: UUID
+  }
+}
+
+package "Ayuda de la interfaz (ADR-045)" {
+  class ProgresoTutorial {
+    - id: UUID
+    - usuarioId: UUID
+    - tutorialId: String
+    - version: String
+    - estado: String <<pendiente | en-progreso | completado | omitido>>
+    - pasoId: String
+    - indice: Integer
+    - iniciadoEn: DateTime
+    - terminadoEn: DateTime
+    - ultimaInteraccion: DateTime
+    - repeticiones: Integer
+    --
+    + reiniciar()
+  }
+}
+
 package "Reputacion (enlace al Modulo 6)" {
 
   class ReputacionUsuario {
@@ -620,6 +735,7 @@ Usuario "1" *-- "0..*" AsignacionRol
 Usuario "1" *-- "0..*" Consentimiento
 Usuario "1" *-- "1" PreferenciaNotificacion
 Usuario "1" *-- "1" ReputacionUsuario
+Usuario "1" *-- "0..1" UsuarioInterno
 
 TokenVerificacion "1" *-- "0..*" IntentoValidacionToken
 TokenVerificacion "*" --> "1" PoliticaToken : se rige por >
@@ -721,7 +837,7 @@ entity "usuario" as usuario {
   apellidos : VARCHAR(80)
   telefono_e164 : VARCHAR(20) <<UQ, IDX>>
   correo : VARCHAR(150) <<UQ, NULL>>
-  fecha_nacimiento : DATE
+  fecha_nacimiento : DATE <<NULL>>
   estado : VARCHAR(25) <<CK>>
   nivel_kyc : VARCHAR(15) <<CK>>
   idioma : VARCHAR(10)
@@ -880,7 +996,7 @@ entity "sesion" as sesion {
   expira_en : TIMESTAMPTZ <<IDX>>
   ip_origen : INET
   geolocalizacion_aprox : VARCHAR(80) <<NULL>>
-  revocada_en : TIMESTAMPTZ <<NULL>>
+  revocada_en : TIMESTAMPTZ <<NULL, IDX>>
   motivo_revocacion : VARCHAR(80) <<NULL>>
 }
 
@@ -923,41 +1039,18 @@ entity "restriccion_usuario" as restr {
   motivo_levantamiento : VARCHAR(160) <<NULL>>
 }
 
-entity "documento_identidad" as docid {
+entity "alcance_invitacion" as alcanceinv {
   * id : UUID <<PK>>
   --
-  # usuario_id : UUID <<FK, IDX>>
-  tipo : VARCHAR(25) <<CK>>
-  numero_cifrado : VARCHAR(255)
-  version_llave : SMALLINT
-  hash_numero : VARCHAR(64) <<UQ+lugar_expedicion, busqueda sin descifrar>>
-  lugar_expedicion : VARCHAR(2) <<NULL, CK>>
-  complemento : VARCHAR(10) <<NULL>>
-  pais_emision : CHAR(2)
-  fecha_emision : DATE <<NULL>>
-  fecha_expiracion : DATE <<NULL>>
-  url_anverso : VARCHAR(255) <<NULL, llega con la foto, no con el alta>>
-  url_reverso : VARCHAR(255) <<NULL>>
-  hash_archivo : VARCHAR(64) <<NULL, es el hash del anverso>>
-  estado : VARCHAR(20) <<CK>>
-}
-
-entity "verificacion_kyc" as kyc {
-  * id : UUID <<PK>>
-  --
-  # usuario_id : UUID <<FK, IDX>>
-  # documento_id : UUID <<FK, NULL>>
-  nivel_solicitado : VARCHAR(15) <<CK>>
-  estado : VARCHAR(20) <<CK>>
-  proveedor : VARCHAR(40) <<NULL>>
-  referencia_proveedor : VARCHAR(80) <<NULL>>
-  puntaje_biometrico : DECIMAL(5,2) <<NULL>>
-  url_selfie : VARCHAR(255) <<NULL>>
-  motivo_rechazo : VARCHAR(160) <<NULL>>
-  # revisada_por : UUID <<FK, NULL>>
-  iniciada_en : TIMESTAMPTZ
-  resuelta_en : TIMESTAMPTZ <<NULL>>
-  vigente_hasta : DATE <<NULL>>
+  # token_id : UUID <<FK, UQ>>
+  grupo_destino_id : UUID
+  emisor_id : UUID
+  telefono_destino : VARCHAR(20)
+  nonce : VARCHAR(64)
+  clave_emision : UUID <<UQ>>
+  huella_solicitud : VARCHAR(64)
+  clave_consumo : UUID <<NULL>>
+  consumidor_id : UUID <<NULL>>
 }
 
 entity "referencia_personal" as refper {
@@ -969,7 +1062,6 @@ entity "referencia_personal" as refper {
   relacion : VARCHAR(20) <<CK>>
   verificada : BOOLEAN
   verificada_en : TIMESTAMPTZ <<NULL>>
-  acepta_ser_avalista : BOOLEAN
 }
 
 entity "rol" as rol {
@@ -978,8 +1070,49 @@ entity "rol" as rol {
   codigo : VARCHAR(30) <<UQ>>
   nombre : VARCHAR(60)
   ambito : VARCHAR(15) <<CK>>
+  departamento : VARCHAR(60) <<NULL>>
+  descripcion : VARCHAR(255) <<NULL>>
   es_sistema : BOOLEAN
+  # creado_por : UUID <<NULL, FK, rol personalizado: quien lo creo (GU-16)>>
+  creado_en : TIMESTAMPTZ <<NULL>>
+  retirado_en : TIMESTAMPTZ <<NULL, un rol retirado no se asigna mas; no se borra (GU-16)>>
 }
+
+entity "solicitud_cambio_rol" as solcamrol {
+  * id : UUID <<PK>>
+  --
+  tipo : VARCHAR(10) <<CK: CREAR|EDITAR|RETIRAR>>
+  # rol_id : UUID <<NULL, FK, IDX>>
+  propuesta : JSONB
+  motivo : VARCHAR(160)
+  estado : VARCHAR(10) <<CK: PENDIENTE|APROBADA|RECHAZADA>>
+  # propuesta_por : UUID <<FK, IDX>>
+  propuesta_en : TIMESTAMPTZ
+  # resuelta_por : UUID <<NULL, FK>>
+  resuelta_en : TIMESTAMPTZ <<NULL>>
+  motivo_resolucion : VARCHAR(160) <<NULL>>
+}
+
+entity "cuenta_servicio" as ctasvc {
+  * id : UUID <<PK>>
+  --
+  # usuario_id : UUID <<FK, UQ>>
+  # rol_id : UUID <<FK, IDX>>
+  nombre : VARCHAR(80)
+  estado : VARCHAR(10) <<CK: ACTIVA|REVOCADA>>
+  vence_en : TIMESTAMPTZ <<IDX>>
+  # creada_por : UUID <<FK>>
+  creada_en : TIMESTAMPTZ
+  credencial_rotada_en : TIMESTAMPTZ
+  # revocada_por : UUID <<NULL, FK>>
+  revocada_en : TIMESTAMPTZ <<NULL>>
+  motivo_revocacion : VARCHAR(160) <<NULL>>
+}
+
+usuario ||--o{ solcamrol : "propone"
+rol ||--o{ solcamrol : "es objeto de"
+usuario ||--o| ctasvc : "es la cuenta"
+rol ||--o{ ctasvc : "acota"
 
 entity "permiso" as perm {
   * id : UUID <<PK>>
@@ -988,12 +1121,35 @@ entity "permiso" as perm {
   descripcion : VARCHAR(160)
   recurso : VARCHAR(40)
   accion : VARCHAR(30)
+  nivel_riesgo : VARCHAR(10) <<CK: BAJO|MEDIO|ALTO|CRITICO>>
+  exige_motivo : BOOLEAN
   requiere_mfa : BOOLEAN
+}
+
+entity "par_incompatible" as parinc {
+  * id : UUID <<PK>>
+  --
+  # permiso_a_id : UUID <<FK>>
+  # permiso_b_id : UUID <<FK, UQ+permiso_a_id>>
+  motivo : VARCHAR(160)
+}
+
+entity "usuario_interno" as usuint {
+  * id : UUID <<PK>>
+  --
+  # usuario_id : UUID <<FK, UQ>>
+  departamento : VARCHAR(60)
+  cargo : VARCHAR(80)
+  debe_cambiar_contrasena : BOOLEAN
+  bloqueado_hasta : TIMESTAMPTZ <<NULL>>
+  motivo_bloqueo : VARCHAR(160) <<NULL>>
 }
 
 entity "rol_permiso" as rolperm {
   * # rol_id : UUID <<PK, FK>>
   * # permiso_id : UUID <<PK, FK>>
+  --
+  vigente_hasta : TIMESTAMPTZ <<NULL>>
 }
 
 entity "asignacion_rol" as asigrol {
@@ -1065,33 +1221,203 @@ entity "solicitud_baja" as baja {
   bloqueada_por_obligaciones : BOOLEAN
 }
 
+' ----------------------------------------------------------------------------
+'  ADR-045 (dec6, D-tutoriales): el avance de cada persona en los tutoriales guiados.
+'  Una fila por (usuario, tutorial). Reiniciar NO borra: deja la fila en `pendiente`
+'  (el rol del servicio no tiene DELETE) y el listado solo devuelve lo que no es pendiente.
+' ----------------------------------------------------------------------------
+entity "progreso_tutorial" as progtut {
+  * id : UUID <<PK>>
+  --
+  # usuario_id : UUID <<FK, IDX>>
+  tutorial_id : VARCHAR(64) <<UQ+usuario_id>>
+  version : VARCHAR(16)
+  estado : VARCHAR(15) <<CK: pendiente|en-progreso|completado|omitido>>
+  paso_id : VARCHAR(64) <<NULL>>
+  indice : INTEGER <<CK: >= 0>>
+  iniciado_en : TIMESTAMPTZ
+  terminado_en : TIMESTAMPTZ <<NULL>>
+  ultima_interaccion : TIMESTAMPTZ
+  repeticiones : INTEGER <<CK: >= 0>>
+}
+
+' ----------------------------------------------------------------------------
+'  CU-134: gobierno del participante con debido proceso (regla 91.4).
+'  La politica guarda los plazos de plataforma aprobados por Pablo (2026-11-24);
+'  evidencia e historial son append-only: el expediente se corrige con filas nuevas.
+' ----------------------------------------------------------------------------
+entity "politica_medida_cuenta" as polmed {
+  * id : UUID <<PK>>
+  --
+  version : VARCHAR(20) <<UQ>>
+  plazo_descargo_dias_habiles : SMALLINT <<CK: > 0>>
+  plazo_apelacion_dias_habiles : SMALLINT <<CK: > 0>>
+  plazo_resolucion_apelacion_dias_habiles : SMALLINT <<NULL>>
+  prescribe_en_meses : SMALLINT <<CK: > 0>>
+  duracion_maxima_suspension_dias : SMALLINT <<CK: > 0>>
+  fuente : VARCHAR(200)
+  # aprobada_por : UUID <<FK, NULL>>
+  vigente_desde : TIMESTAMPTZ
+}
+
+entity "expediente_medida_cuenta" as expmed {
+  * id : UUID <<PK>>
+  --
+  # usuario_id : UUID <<FK, IDX>>
+  # politica_medida_cuenta_id : UUID <<FK>>
+  causal : VARCHAR(40) <<CK>>
+  medida : VARCHAR(25) <<CK>>
+  cautelar : BOOLEAN
+  motivo : VARCHAR(500)
+  estado : VARCHAR(25) <<CK, IDX>>
+  estado_cuenta_previo : VARCHAR(25) <<CK>>
+  # propuesta_por : UUID <<FK>>
+  propuesta_en : TIMESTAMPTZ
+  notificada_en : TIMESTAMPTZ <<NULL>>
+  fecha_limite_descargo : TIMESTAMPTZ <<NULL>>
+  # decidida_por : UUID <<FK, NULL>>
+  decidida_en : TIMESTAMPTZ <<NULL>>
+  resultado_decision : VARCHAR(15) <<CK, NULL>>
+  fundamento_decision : TEXT <<NULL>>
+  fecha_limite_apelacion : TIMESTAMPTZ <<NULL>>
+  vigente_hasta : TIMESTAMPTZ <<NULL>>
+  prescribe_en : TIMESTAMPTZ
+  firme_en : TIMESTAMPTZ <<NULL>>
+  cerrada_en : TIMESTAMPTZ <<NULL>>
+  # entrega_liberada_por : UUID <<FK, NULL>>
+  entrega_liberada_en : TIMESTAMPTZ <<NULL>>
+  fundamento_liberacion_entrega : TEXT <<NULL>>
+  clave_idempotencia : VARCHAR(80) <<UQ>>
+  version : INTEGER
+}
+
+entity "evidencia_medida_cuenta" as evimed {
+  * id : UUID <<PK>>
+  --
+  # expediente_medida_cuenta_id : UUID <<FK, IDX>>
+  tipo : VARCHAR(25) <<CK>>
+  contenido : TEXT
+  referencia_id : UUID <<NULL>>
+  # aportada_por : UUID <<FK>>
+  registrada_en : TIMESTAMPTZ
+}
+
+entity "historial_estado_medida_cuenta" as histmed {
+  * id : UUID <<PK>>
+  --
+  # expediente_medida_cuenta_id : UUID <<FK, IDX>>
+  estado_anterior : VARCHAR(25) <<CK, NULL>>
+  estado_nuevo : VARCHAR(25) <<CK>>
+  # ejecutado_por : UUID <<FK, NULL>>
+  motivo : VARCHAR(500) <<NULL>>
+  ocurrido_en : TIMESTAMPTZ
+}
+
+entity "apelacion_medida_cuenta" as apemed {
+  * id : UUID <<PK>>
+  --
+  # expediente_medida_cuenta_id : UUID <<FK, UQ>>
+  # apelante_id : UUID <<FK>>
+  argumento : TEXT
+  estado : VARCHAR(25) <<CK>>
+  presentada_en : TIMESTAMPTZ
+  fecha_limite_resolucion : TIMESTAMPTZ <<NULL>>
+  # resuelta_por : UUID <<FK, NULL>>
+  resuelta_en : TIMESTAMPTZ <<NULL>>
+  resolucion : TEXT <<NULL>>
+}
+
+entity "evidencia_step_up_consumida" as evidsu {
+  * id : UUID <<PK>>
+  --
+  jti : UUID <<UQ, consumo de un solo uso>>
+  # usuario_id : UUID <<FK, IDX>>
+  proposito : VARCHAR(20) <<CK>>
+  consumida_en : TIMESTAMPTZ
+  vence_en : TIMESTAMPTZ <<IDX>>
+}
+
+entity "desafio_step_up" as desstep {
+  * id : UUID <<PK>>
+  --
+  # usuario_id : UUID <<FK, IDX>>
+  proposito : VARCHAR(20) <<CK: RETIRO|CAMBIO_CUENTA|ADMIN>>
+  tipo_factor : VARCHAR(20)
+  emitido_en : TIMESTAMPTZ
+  expira_en : TIMESTAMPTZ <<IDX>>
+  consumido_en : TIMESTAMPTZ <<NULL>>
+  audiencia : VARCHAR(40) <<NULL>>
+  acto : VARCHAR(40) <<NULL>>
+  recurso_id : UUID <<NULL>>
+  monto : NUMERIC(14,2) <<NULL, CK: >= 0>>
+  moneda : CHAR(3) <<NULL>>
+  ligadura : VARCHAR(64) <<NULL>>
+}
+
+entity "tope_de_consulta" as topecons {
+  * id : UUID <<PK>>
+  --
+  # usuario_id : UUID <<FK, UQ+operacion+ventana_desde>>
+  operacion : VARCHAR(30)
+  ventana_desde : TIMESTAMPTZ
+  cantidad : INTEGER <<CK: >= 0>>
+}
+
+entity "solicitud_recuperacion_acceso" as solrec {
+  * id : UUID <<PK>>
+  --
+  # usuario_id : UUID <<FK, IDX>>
+  alcance : VARCHAR(10) <<CK: CLAVE|FACTOR>>
+  estado : VARCHAR(12) <<CK: PENDIENTE|APROBADA|RECHAZADA|EMITIDA|COMPLETADA|VENCIDA>>
+  solicitada_por : UUID <<FK, NULL>>
+  solicitada_en : TIMESTAMPTZ
+  motivo : VARCHAR(200)
+  decidida_por : UUID <<FK, NULL>>
+  decidida_en : TIMESTAMPTZ <<NULL>>
+  motivo_decision : VARCHAR(200) <<NULL>>
+  enfriamiento_hasta : TIMESTAMPTZ <<NULL>>
+  # token_id : UUID <<FK, NULL, UQ>>
+  emitida_en : TIMESTAMPTZ <<NULL>>
+  completada_en : TIMESTAMPTZ <<NULL>>
+  clave_idempotencia : VARCHAR(80) <<UQ>>
+}
+
 usuario ||--o| dir : "reside en"
 usuario ||--o| perfin : "declara"
 usuario ||--|| cred : "autentica con"
 usuario ||--o{ histcred : "historico de"
 usuario ||--o{ token : "recibe"
+usuario ||--o{ evidsu : "consume step-up"
+usuario ||--o{ solrec : "pide recuperar su acceso"
+solrec }o--o| token : "emite"
 usuario ||--o{ mfa : "protege con"
 usuario ||--o{ disp : "usa"
 usuario ||--o{ sesion : "abre"
 usuario ||--o{ intaut : "intenta"
 usuario ||--o{ bloq : "sufre"
 usuario ||--o{ restr : "limitado por"
-usuario ||--o{ docid : "acredita"
-usuario ||--o{ kyc : "verifica"
 usuario ||--o{ refper : "declara"
 usuario ||--o{ asigrol : "asume"
 usuario ||--o{ cons : "consiente"
 usuario ||--|| pref : "configura"
 usuario ||--|| reput : "acumula"
 usuario ||--o| baja : "solicita"
+usuario ||--o{ progtut : "avanza en"
+usuario ||--o| usuint : "perfil interno"
+
+usuario ||--o{ expmed : "es objeto de"
+polmed ||--o{ expmed : "fija los plazos de"
+expmed ||--o{ evimed : "se sustenta en"
+expmed ||--o{ histmed : "registra"
+expmed ||--o| apemed : "se apela en"
 
 poltok ||--o{ token : "parametriza"
 token ||--o{ intok : "registra"
 token }o--o| disp : "atado a"
 disp ||--o{ sesion : "soporta"
-docid ||--o{ kyc : "sustenta"
 rol ||--o{ rolperm : ""
 perm ||--o{ rolperm : ""
+perm ||--o{ parinc : "es incompatible con"
 rol ||--o{ asigrol : "se asigna en"
 
 note top of token
@@ -1116,13 +1442,6 @@ note bottom of restr
   referencia_origen_id apunta a
   registro_incumplimiento.id (modulo 8)
   cuando origen = 'INCUMPLIMIENTO'.
-end note
-
-note bottom of docid
-  numero_cifrado usa cifrado a nivel de columna
-  (pgcrypto / KMS). hash_numero permite buscar
-  duplicados sin descifrar: evita que la misma
-  cedula abra dos cuentas.
 end note
 
 @enduml

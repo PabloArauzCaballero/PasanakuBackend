@@ -1,0 +1,6 @@
+[2m Test Files [22m [1m[32m16 passed[39m[22m[90m (16)[39m
+[2m      Tests [22m [1m[32m127 passed[39m[22m[90m (127)[39m
+[2m   Duration [22m 5.63s[2m (transform 560ms, setup 270ms, import 703ms, tests 4.19s, environment 324ms)[22m
+[2m Test Files [22m [1m[32m227 passed[39m[22m[90m (227)[39m
+[2m      Tests [22m [1m[32m1687 passed[39m[22m[90m (1687)[39m
+[2m   Duration [22m 45.32s[2m (transform 4.39s, setup 786ms, import 4.80s, tests 38.89s, environment 315ms)[22m

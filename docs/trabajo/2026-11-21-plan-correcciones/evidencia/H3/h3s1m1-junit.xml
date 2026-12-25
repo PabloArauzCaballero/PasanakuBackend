@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="bo.aportaya.aportes.OrdenCobroRepositorioTest" tests="5" skipped="0" failures="0" errors="0" timestamp="2026-12-09T14:52:55.933Z" hostname="vm" time="1.16">
+  <properties/>
+  <testcase name="inválido: una orden pagada no se paga dos veces; clave con otro monto, sin vigencia o sin clave fallan" classname="bo.aportaya.aportes.OrdenCobroRepositorioTest" time="0.254"/>
+  <testcase name="límite: un instante antes del vencimiento se paga; en el instante exacto ya no" classname="bo.aportaya.aportes.OrdenCobroRepositorioTest" time="0.276"/>
+  <testcase name="inválido: orden vencida no acepta pagos, se marca EXPIRADA y tampoco se paga después" classname="bo.aportaya.aportes.OrdenCobroRepositorioTest" time="0.234"/>
+  <testcase name="límite: repetir la misma clave devuelve la misma orden y no duplica la fila" classname="bo.aportaya.aportes.OrdenCobroRepositorioTest" time="0.213"/>
+  <testcase name="correcto: emite la orden GENERADA con vencimiento = emisión + vigencia" classname="bo.aportaya.aportes.OrdenCobroRepositorioTest" time="0.178"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

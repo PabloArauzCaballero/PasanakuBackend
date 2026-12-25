@@ -1,0 +1,17 @@
+H14.S3.M1 · Regresión de notificaciones tras R12-22 — nube 2026-12-03 (relevo i), árbol = bc02ee45b. UNA sola corrida de gradle.
+$ ./gradlew :servicios:notificaciones:{spotlessCheck,test,webTest,integrationTest,contractTest,sagaTest,testBarrido} --rerun-tasks --continue
+> Task :servicios:notificaciones:spotlessCheck
+> Task :servicios:notificaciones:testClasses
+> Task :servicios:notificaciones:test
+> Task :servicios:notificaciones:webTest
+> Task :servicios:notificaciones:integrationTest
+> Task :servicios:notificaciones:contractTest NO-SOURCE
+> Task :servicios:notificaciones:sagaTest NO-SOURCE
+> Task :servicios:notificaciones:testBarrido
+BUILD SUCCESSFUL in 1m 23s
+exit=0
+test: tests=89 failures=0 errors=0 skipped=0
+webTest: tests=47 failures=0 errors=0 skipped=0
+integrationTest: tests=140 failures=0 errors=0 skipped=0   (135 previas + 5 de CU80CadenaDeRespaldoD16Test)
+testBarrido: tests=2 failures=0 errors=0 skipped=0
+Total 278/0. contractTest y sagaTest NO-SOURCE (sin fuentes en el módulo, igual que en H13).

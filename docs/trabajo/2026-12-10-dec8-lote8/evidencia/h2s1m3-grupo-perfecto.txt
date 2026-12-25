@@ -1,0 +1,4 @@
+testsuite name="bo.aportaya.transparencia.GrupoPerfectoResilienciaTest" tests="3" skipped="0" failures="0" errors="0"
+testcase name="limite: ciclo abierto, menos del minimo, atraso en proceso o atraso firme no otorgan; el que espera expedientes lo dice"
+testcase name="correcto: un ciclo cerrado sin atrasos otorga el logro UNA vez y emite un solo evento aunque llegue dos veces"
+testcase name="invalido: si el dueño de los periodos no responde (o no hay adaptador) no se otorga nada y se reintenta"

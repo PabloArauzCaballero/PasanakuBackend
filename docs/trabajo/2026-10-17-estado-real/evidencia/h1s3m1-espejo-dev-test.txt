@@ -1,0 +1,9 @@
+$ git grep -c recursoSaludDeServicios origin/dev|origin/test -- apps/backoffice/src/app/rutas/operacion/estado
+origin/dev: origin/dev:apps/backoffice/src/app/rutas/operacion/estado/dominio/estado-del-sistema.ts:2 origin/dev:apps/backoffice/src/app/rutas/operacion/estado/pantalla-de-estado.ts:2 
+origin/test: origin/test:apps/backoffice/src/app/rutas/operacion/estado/dominio/estado-del-sistema.ts:2 origin/test:apps/backoffice/src/app/rutas/operacion/estado/pantalla-de-estado.ts:2 
+$ git log origin/dev --follow -S recursoSaludDeServicios --format="%h %ad %s" --date=short -- apps/backoffice/src/app/rutas/operacion/estado/dominio/estado-del-sistema.ts
+ce15338e6 2026-10-17 fix(estado): la salud de cada servicio se consulta de verdad, no es la constante «arriba»
+$ gh api actions/runs/47980728761 (CI push en dev, efe586a58)
+https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/47980728761	push	success
+#199 closed merged=true base=dev Backoffice: Sistemas › Servicios lee la salud real de auditoria
+#200 closed merged=true base=test

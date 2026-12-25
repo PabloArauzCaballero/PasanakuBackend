@@ -1,5 +1,11 @@
 package bo.aportaya.grupos.infraestructura;
 
+import static bo.aportaya.grupos.generado.Tables.GRUPO;
+import static bo.aportaya.grupos.generado.Tables.PARTICIPANTE;
+
+import bo.aportaya.grupos.aplicacion.Consultas;
+import bo.aportaya.grupos.dominio.EstadoDeGrupo;
+import bo.aportaya.grupos.dominio.EstadoDeParticipante;
 import bo.aportaya.grupos.dominio.PaqueteDeSorteo;
 import bo.aportaya.grupos.dominio.PoliticaDelGrupo;
 import java.util.List;
@@ -27,29 +33,72 @@ public class ConsultasRepositorio {
      * transfiere ya sabe a quien le manda; esta consulta no es un directorio.
      */
     public Optional<UUID> usuarioDelAlias(DSLContext dsl, String alias) {
-        var fila = dsl.fetchOne(
-                """
-                SELECT p.usuario_id AS usuario
-                  FROM grupos.participante p
-                 WHERE p.alias = ? AND p.estado = 'ACTIVO'
-                 LIMIT 1
-                """,
-                alias);
-        return fila == null ? Optional.empty() : Optional.ofNullable(fila.get("usuario", UUID.class));
+        var usuarios = usuariosDelAlias(dsl, alias);
+        return usuarios.size() == 1 ? Optional.of(usuarios.get(0)) : Optional.empty();
     }
 
-    /** En cuantos grupos vivos participa hoy. Cero significa que se puede ir. */
-    public int gruposActivosDe(DSLContext dsl, UUID usuarioId) {
-        var fila = dsl.fetchOne(
-                """
-                SELECT COUNT(*)::int AS activos
+    /**
+     * Hasta DOS usuarios distintos que la sesion ve con ese alias (0, 1 o "mas de uno").
+     *
+     * <p>D1 (Pablo, 2026-12-08): ya NO se lee con rol de sistema. La politica de fila `pol_participante_companero`
+     * deja ver el participante ACTIVO de un grupo al que la sesion tambien pertenece (ACTIVA), y a nadie mas.
+     * La consulta devuelve unicamente ids de usuario, no la fila. El alias es visible y no es unico: con mas de
+     * uno no hay destino y quien llama debe distinguirlo de "no existe" (tanda2-l3l5 H1.S1.M5, DINERO-002).
+     */
+    public java.util.List<UUID> usuariosDelAlias(DSLContext dsl, String alias) {
+        return dsl.fetch(
+                        """
+                SELECT DISTINCT p.usuario_id AS usuario
                   FROM grupos.participante p
-                  JOIN grupos.grupo g ON g.id = p.grupo_id
-                 WHERE p.usuario_id = ? AND p.estado = 'ACTIVO'
-                   AND g.estado NOT IN ('CERRADO', 'CANCELADO', 'DISUELTO')
+                 WHERE p.alias = ? AND p.estado = 'ACTIVO'
+                 ORDER BY p.usuario_id
+                 LIMIT 2
                 """,
-                usuarioId);
-        return fila == null ? 0 : fila.get("activos", Integer.class);
+                        alias)
+                .map(fila -> fila.get("usuario", UUID.class));
+    }
+
+    /**
+     * En cuantos grupos vivos participa hoy. Cero significa que se puede ir.
+     *
+     * <p>Los estados salen del dominio ({@link EstadoDeGrupo#TERMINALES}, {@link EstadoDeParticipante#VINCULADOS}),
+     * no de una lista escrita en el SQL: esa lista divergio del {@code CHECK} de la base (F1.L3.M06).
+     */
+    public int gruposActivosDe(DSLContext dsl, UUID usuarioId) {
+        return dsl.fetchCount(dsl.select(PARTICIPANTE.GRUPO_ID)
+                .from(PARTICIPANTE)
+                .join(GRUPO)
+                .on(GRUPO.ID.eq(PARTICIPANTE.GRUPO_ID))
+                .where(PARTICIPANTE.USUARIO_ID.eq(usuarioId))
+                .and(PARTICIPANTE.ESTADO.in(nombres(EstadoDeParticipante.VINCULADOS)))
+                .and(GRUPO.ESTADO.notIn(nombres(EstadoDeGrupo.TERMINALES))));
+    }
+
+    /** El usuario de un participante, sea cual sea su estado: la pertenencia no cambia con el estado. Solo el id. */
+    public Optional<UUID> usuarioDelParticipante(DSLContext dsl, UUID participanteId) {
+        return dsl.select(PARTICIPANTE.USUARIO_ID)
+                .from(PARTICIPANTE)
+                .where(PARTICIPANTE.ID.eq(participanteId))
+                .fetchOptional(PARTICIPANTE.USUARIO_ID);
+    }
+
+    private static List<String> nombres(java.util.Set<? extends Enum<?>> estados) {
+        return estados.stream().map(Enum::name).sorted().toList();
+    }
+
+    /** Si la persona creo algun grupo (queda en `alta_grupo`, que es append-only). */
+    public boolean creoUnGrupo(DSLContext dsl, UUID usuarioId) {
+        return dsl.fetchExists(dsl.selectOne().from("grupos.alta_grupo").where("creador_id = ?", usuarioId));
+    }
+
+    /** Administrador activo del grupo (el que tiene {@code es_organizador}). */
+    public boolean esAdministradorDelGrupo(DSLContext dsl, UUID grupoId, UUID usuarioId) {
+        return dsl.fetchExists(dsl.selectOne()
+                .from("grupos.participante")
+                .where(
+                        "grupo_id = ? AND usuario_id = ? AND es_organizador AND estado IN ('ACTIVO','ACEPTADO_PENDIENTE_FIRMA')",
+                        grupoId,
+                        usuarioId));
     }
 
     /**
@@ -71,12 +120,28 @@ public class ConsultasRepositorio {
         if (fila == null) {
             return Optional.empty();
         }
+        List<String> resultado = ListasDeSorteo.leerLista(fila.get("resultado", JSONB.class));
+        var numeros = new java.util.HashMap<String, Integer>();
+        if (!resultado.isEmpty()) {
+            dsl.fetch("SELECT id, numero FROM grupos.cupo WHERE id = ANY(?::uuid[])", (Object)
+                            resultado.stream().map(UUID::fromString).toArray(UUID[]::new))
+                    .forEach(f -> numeros.put(f.get("id", UUID.class).toString(), f.get("numero", Integer.class)));
+        }
+        List<String> publicado =
+                resultado.stream().map(c -> String.valueOf(numeros.get(c))).toList();
+        List<String> original = publicado.stream()
+                .map(Integer::valueOf)
+                .sorted()
+                .map(String::valueOf)
+                .toList();
+        String semilla = fila.get("semilla_publica", String.class);
         return Optional.of(new PaqueteDeSorteo(
                 fila.get("hash_semilla_previo", String.class),
-                fila.get("semilla_publica", String.class),
+                semilla == null || semilla.isBlank() ? null : semilla,
                 fila.get("algoritmo", String.class),
-                comoLista(fila.get("aportes_entropia", JSONB.class)),
-                comoLista(fila.get("resultado", JSONB.class))));
+                ListasDeSorteo.leerLista(fila.get("aportes_entropia", JSONB.class)),
+                original,
+                publicado));
     }
 
     /** Los periodos del grupo, en orden. El sorteo reparte turnos contra ellos. */
@@ -105,17 +170,10 @@ public class ConsultasRepositorio {
         return fila == null ? java.math.BigDecimal.ZERO : fila.get("estimado", java.math.BigDecimal.class);
     }
 
-    /** Si el reglamento del grupo de ese turno admite permutas. Sin dato, no admite. */
-    public boolean permitePermuta(DSLContext dsl, UUID turnoId) {
-        var fila = dsl.fetchOne(
-                """
-                SELECT COALESCE(c.permite_permuta_turnos, false) AS permite
-                  FROM grupos.turno t
-                  LEFT JOIN grupos.configuracion_grupo c ON c.grupo_id = t.grupo_id
-                 WHERE t.id = ?
-                """,
-                turnoId);
-        return fila != null && Boolean.TRUE.equals(fila.get("permite", Boolean.class));
+    /** El grupo de un acuerdo. */
+    public Optional<UUID> grupoDelAcuerdo(DSLContext dsl, UUID acuerdoId) {
+        var fila = dsl.fetchOne("SELECT grupo_id FROM grupos.acuerdo WHERE id = ?", acuerdoId);
+        return fila == null ? Optional.empty() : Optional.ofNullable(fila.get("grupo_id", UUID.class));
     }
 
     /** Lo que el grupo le exige a quien quiere entrar, y el quorum de sus decisiones. */
@@ -174,17 +232,64 @@ public class ConsultasRepositorio {
         return fila == null ? Optional.empty() : Optional.ofNullable(fila.get("id", UUID.class));
     }
 
-    public record Politica(String kycMinimo, int reputacionMinima, java.math.BigDecimal quorum, int cuposLibres) {}
-
-    /** Un jsonb de una sola dimension, como lista de textos. Vacio si no hay nada. */
-    private static List<String> comoLista(JSONB json) {
-        if (json == null) {
-            return List.of();
-        }
-        String crudo = json.data().trim();
-        if (crudo.length() <= 2) {
-            return List.of();
-        }
-        return List.of(crudo.substring(1, crudo.length() - 1).replace("\"", "").split(","));
+    public List<Consultas.Participacion> participacionesDe(DSLContext dsl, UUID usuarioId) {
+        return dsl.fetch(
+                        """
+                        SELECT p.grupo_id, p.id, p.estado, p.es_organizador,
+                               g.nombre, g.monto_aporte::text AS monto_aporte, g.moneda
+                          FROM grupos.participante p
+                          LEFT JOIN grupos.grupo g ON g.id = p.grupo_id
+                         WHERE p.usuario_id = ?
+                           AND p.estado NOT IN ('RETIRADO','EXPULSADO','REEMPLAZADO')
+                         ORDER BY p.fecha_ingreso DESC, p.id
+                         LIMIT 50
+                        """,
+                        usuarioId)
+                .map(r -> new Consultas.Participacion(
+                        r.get("grupo_id", UUID.class),
+                        r.get("id", UUID.class),
+                        r.get("estado", String.class),
+                        r.get("nombre", String.class),
+                        r.get("monto_aporte", String.class),
+                        r.get("moneda", String.class),
+                        Boolean.TRUE.equals(r.get("es_organizador", Boolean.class))));
     }
+
+    /** Si ese participante es la persona de la sesion. */
+    public boolean esElParticipanteDe(DSLContext dsl, UUID participanteId, UUID usuarioId) {
+        return Boolean.TRUE.equals(dsl.fetchOne(
+                        "SELECT EXISTS (SELECT 1 FROM grupos.participante WHERE id = ? AND usuario_id = ?) AS si",
+                        participanteId,
+                        usuarioId)
+                .get("si", Boolean.class));
+    }
+
+    /** Un periodo admite pago salvo que este CERRADO, LIQUIDADO o CANCELADO (o no exista). */
+    public boolean periodoAdmitePago(DSLContext dsl, UUID periodoId) {
+        return Boolean.TRUE.equals(dsl.fetchOne(
+                        "SELECT EXISTS (SELECT 1 FROM grupos.periodo WHERE id = ? AND estado IN ('PROGRAMADO','ABIERTO','EN_GRACIA')) AS si",
+                        periodoId)
+                .get("si", Boolean.class));
+    }
+
+    /**
+     * B-58 · el nombre del grupo y el numero del periodo, SOLO si el periodo es del grupo de ese participante: quien pregunta
+     * con su propio participante no se entera del nombre de un grupo ajeno cambiando el periodo.
+     */
+    public Optional<RotuloDelPeriodo> rotuloDelPeriodo(DSLContext dsl, UUID periodoId, UUID participanteId) {
+        return dsl.fetchOptional(
+                        """
+                        SELECT g.nombre, p.numero FROM grupos.periodo p
+                          JOIN grupos.grupo g ON g.id = p.grupo_id
+                          JOIN grupos.participante pa ON pa.grupo_id = p.grupo_id
+                         WHERE p.id = ? AND pa.id = ?
+                        """,
+                        periodoId,
+                        participanteId)
+                .map(f -> new RotuloDelPeriodo(f.get(0, String.class), f.get(1, Integer.class)));
+    }
+
+    public record RotuloDelPeriodo(String grupoNombre, int periodoNumero) {}
+
+    public record Politica(String kycMinimo, int reputacionMinima, java.math.BigDecimal quorum, int cuposLibres) {}
 }

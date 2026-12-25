@@ -48,7 +48,7 @@ class CU69Test extends BaseDeCU69 {
         String hash = transaccion.execute(
                 e -> enlace.datosDe(token, contexto(invitado)).hashReglamento());
         transaccion.execute(e -> {
-            enlace.aceptar(token, hash, "127.0.0.1", java.math.BigDecimal.ZERO, contexto(invitado));
+            enlace.aceptar(token, UUID.randomUUID(), hash, "127.0.0.1", java.math.BigDecimal.ZERO, contexto(invitado));
             return null;
         });
 
@@ -72,7 +72,8 @@ class CU69Test extends BaseDeCU69 {
                 .isEqualTo(1);
 
         assertThatThrownBy(() -> transaccion.execute(e -> {
-                    enlace.aceptar(token, hash, "127.0.0.1", java.math.BigDecimal.ZERO, contexto(invitado));
+                    enlace.aceptar(
+                            token, UUID.randomUUID(), hash, "127.0.0.1", java.math.BigDecimal.ZERO, contexto(invitado));
                     return null;
                 }))
                 .isInstanceOf(ErrorDeNegocio.class)
@@ -89,7 +90,12 @@ class CU69Test extends BaseDeCU69 {
         UUID invitado = fixtura.usuario();
 
         assertThatThrownBy(() -> transaccion.execute(e -> enlace.aceptar(
-                        token, "f".repeat(64), "127.0.0.1", java.math.BigDecimal.ZERO, contexto(invitado))))
+                        token,
+                        UUID.randomUUID(),
+                        "f".repeat(64),
+                        "127.0.0.1",
+                        java.math.BigDecimal.ZERO,
+                        contexto(invitado))))
                 .isInstanceOf(ErrorDeNegocio.class)
                 .hasMessageContaining("reglamento cambió");
         assertThat(estadoDe(invitacion)).isEqualTo("ENVIADA");
@@ -115,17 +121,9 @@ class CU69Test extends BaseDeCU69 {
     @DisplayName(
             "Dada una referencia personal registrada · Cuando la referencia no responde la verificación · Entonces queda con verificada en false y no puede constituirse en aval")
     void criterio4() {
-        // Una referencia que no responde no cuenta como respaldo: nadie queda de
-        // avalista por figurar en la agenda de otro.
-        assertThat(
-                        rechazaLaBase(
-                                """
-                        INSERT INTO garantia.aval_participante
-                            (id, participante_id, avalista_usuario_id, monto_avalado, moneda, estado, firmado_en)
-                        VALUES (gen_random_uuid(), gen_random_uuid(), gen_random_uuid(), 100.00, 'BOB',
-                                'VIGENTE', now())
-                        """))
-                .isNotEmpty();
+        // El aval entre participantes se retiro (F2.M5): ninguna referencia, verificada o no, puede
+        // constituirse en avalista, porque la tabla ya no existe.
+        assertThat(rechazaLaBase("SELECT 1 FROM garantia.aval_participante")).containsIgnoringCase("aval_participante");
     }
 
     @Test
@@ -243,7 +241,7 @@ class CU69Test extends BaseDeCU69 {
                 e -> enlace.datosDe(token, contexto(invitado)).hashReglamento());
 
         transaccion.execute(e -> {
-            enlace.aceptar(token, hash, "127.0.0.1", java.math.BigDecimal.ZERO, contexto(invitado));
+            enlace.aceptar(token, UUID.randomUUID(), hash, "127.0.0.1", java.math.BigDecimal.ZERO, contexto(invitado));
             return null;
         });
 

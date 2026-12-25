@@ -1,0 +1,18 @@
+## L3.S9.M5 — eventos durante la carga por REST (R0 #5, reproducción R0-B)
+ANTES
+$ flutter test test/conversaciones/unidad/hilo_r0_test.dart
+00:00 +2 -1: R0-B: ... correcto: la versión 4 durante la primera carga aparece [E]
+  Expected: [1, 2, 3]
+    Actual: [1, 2]
+00:00 +3 -2: R0-B: ... correcto: la versión 4 durante recargar() tampoco se pierde [E]
+  Expected: [1, 2, 3]
+    Actual: [1, 2]
+00:00 +4 -2: Some tests failed.
+
+DESPUÉS (dominio/bufer_de_carga.dart: guarda durante _cargar y re-entrega por el ordenador lo posterior a ultimaVersion; se descarta si la carga falla)
+$ flutter test test/conversaciones/unidad/hilo_r0_test.dart
+00:00 +6: All tests passed!
+EXIT=0
+$ flutter test test/conversaciones
+00:15 +142: All tests passed!
+EXIT=0

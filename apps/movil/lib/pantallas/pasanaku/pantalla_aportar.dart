@@ -1,122 +1,169 @@
+import '../../proveedores/pagos_de_prueba.dart';
+import 'dart:async';
+
 import 'package:aportaya_diseno/atomos/boton.dart';
 import 'package:aportaya_diseno/atomos/boton_variante.dart';
-import 'package:aportaya_diseno/atomos/campo.dart';
-import 'package:aportaya_diseno/atomos/campo_monto.dart';
-import 'package:aportaya_diseno/atomos/selector_segmentado.dart';
+import 'package:aportaya_diseno/atomos/tono.dart';
+import 'package:aportaya_diseno/errores.dart';
+import 'package:aportaya_diseno/dinero/formatear.dart';
+import 'package:aportaya_diseno/moleculas/alerta.dart';
+import 'package:aportaya_diseno/moleculas/cabecera.dart';
 import 'package:aportaya_diseno/organismos/estado_error.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import 'dominio/cu21_cobrar_aporte.dart';
+import '../../navegacion/escritorio/corte.dart';
+import '../../proveedores/haptica.dart';
+import '../../dominio/cu13_consultar_saldo.dart';
+import '../../dominio/errores.dart';
+import 'aporte/cuota_a_pagar.dart';
+import 'aporte/dominio/motivos_del_aporte.dart';
+import 'aporte/dominio/proveedores_de_obligaciones.dart';
+import 'aporte/dominio/saldo_para_la_cuota.dart';
+import 'aporte/seccion_de_desglose.dart';
+import 'aporte/textos_del_aporte.dart';
+import 'aporte_registrado.dart';
+import 'dominio/cu21_pagar_cuota_con_saldo.dart';
+import 'panel_de_pago_simulado.dart';
 import 'textos.dart';
+import 'textos_de_conversion.dart';
 
-const _canales = {
-  'BILLETERA_MOVIL': 'Billetera',
-  'QR_INTEROPERABLE': 'QR',
-  'TRANSFERENCIA_BANCARIA': 'Transferencia',
-  'TARJETA': 'Tarjeta',
-};
-
-/// CU-21 · aportar. El monto lo fija el reglamento del grupo (no se inventa acá);
-/// esta pantalla lo confirma y elige el canal, con la MISMA disciplina de doble
-/// toque que billetera (F4): botón bloqueado con la clave de idempotencia.
+/// CU-21 · aportar con el saldo de la billetera (F1.L1.M11, P-06). La app no elige canal,
+/// no escribe referencia y no dicta el monto: lee la cuota del servidor POR ID (UX-M-02,
+/// regla 91.1.5; nada de importes en la URL, 90.2.2) y el servidor cobra su pendiente.
+/// Sin cuota válida, sin saldo suficiente o tras un rechazo de regla (R3-12) el botón queda
+/// apagado con su motivo; los rechazos de regla no ofrecen «Volver a intentar».
 class PantallaAportar extends ConsumerStatefulWidget {
-  const PantallaAportar({
-    super.key,
-    required this.obligacionId,
-    required this.montoDelPeriodo,
-  });
+  const PantallaAportar({super.key, required this.obligacionId});
   final String obligacionId;
-  final String montoDelPeriodo;
 
   @override
   ConsumerState<PantallaAportar> createState() => _PantallaAportarState();
 }
 
 class _PantallaAportarState extends ConsumerState<PantallaAportar> {
-  String _canal = 'BILLETERA_MOVIL';
-  final _referencia = TextEditingController();
-
-  @override
-  void dispose() {
-    _referencia.dispose();
-    super.dispose();
-  }
-
   @override
   Widget build(BuildContext context) {
-    final estado = ref.watch(cobrarAporteProvider(widget.obligacionId));
+    final id = widget.obligacionId;
+    final cobrar = pagarCuotaConSaldoProvider(id);
+    ref.listen(cobrar, (anterior, siguiente) {
+      if (anterior?.value == null && siguiente.value != null) {
+        unawaited(ref.read(hapticaProvider).exito().catchError((Object _) {}));
+      }
+      final e = siguiente.error;
+      if (anterior?.error == e) return;
+      // R3-12: tras AP-CU21-01/02/04 lo que la app sabía de la cuota ya no vale.
+      if (invalidaLaCuota(e)) ref.invalidate(obligacionProvider(id));
+      if (e is ErrorDeApi && e.codigo == 'AP-CU21-03') {
+        ref.invalidate(saldoProvider);
+      }
+    });
+    final estado = ref.watch(cobrar);
     final resultado = estado.value;
+    final cuota = ref.watch(obligacionProvider(id));
+    final c = cuota.value;
+    final saldo = c == null
+        ? null
+        : saldoParaLaCuota(ref.watch(billeteraParaPagarProvider), c.pendiente);
+    final motivo = motivoParaNoPagar(
+      cuota: cuota,
+      errorDelPago: estado.error,
+      saldo: saldo,
+    );
+    final importe = c == null
+        ? null
+        : formatearMonto(monto: c.pendiente.monto, moneda: c.pendiente.moneda);
+    final errorDelPago = estado.error;
     return Scaffold(
-      appBar: AppBar(title: const Text(TextosPasanaku.tituloAportar)),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(Espacio.s4),
-          child: resultado != null
-              ? Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Text(TextosPasanaku.aporteConfirmado),
-                    Text(
-                      'Estado de la obligación: ${resultado.estadoObligacion.name}',
-                    ),
-                    Text(
-                      resultado.esNuevo
-                          ? 'Pago nuevo.'
-                          : 'Mismo pago de un intento anterior (misma clave).',
-                    ),
-                  ],
-                )
-              : Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    CampoMonto(
-                      etiqueta: TextosPasanaku.tituloAportar,
-                      valorInicial: widget.montoDelPeriodo,
-                      onChanged: (_) {},
-                    ),
-                    const SizedBox(height: Espacio.s4),
-                    SelectorSegmentado<String>(
-                      opciones: _canales,
-                      valor: _canal,
-                      onChanged: (v) => setState(() => _canal = v),
-                    ),
-                    const SizedBox(height: Espacio.s4),
-                    Campo(
-                      etiqueta: 'Referencia del pago',
-                      controlador: _referencia,
-                      onChanged: (_) => setState(() {}),
-                    ),
-                    const SizedBox(height: Espacio.s4),
-                    if (estado.hasError)
-                      EstadoError(
-                        error: estado.error!,
-                        reintentar: () => ref.invalidate(
-                          cobrarAporteProvider(widget.obligacionId),
+          padding: const EdgeInsets.symmetric(horizontal: Espacio.s4),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const CabeceraDeSeccion(titulo: TextosPasanaku.tituloAportar),
+              // H7 (R-D-07): en escritorio el botón va debajo del contenido, no al pie
+              // de la ventana; en el celular sigue al pie (tight = `Expanded`).
+              Flexible(
+                fit: esEscritorio(context) ? FlexFit.loose : FlexFit.tight,
+                child: resultado != null
+                    ? Center(
+                        child: SingleChildScrollView(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              AporteRegistrado(resultado: resultado),
+                              const SizedBox(height: Espacio.s4),
+                              // EJEC-18: solo existe si el servidor tiene pasarela simulada.
+                              if (pagosDePruebaCompilados)
+                                PanelDePagoSimulado(pagoId: resultado.pagoId),
+                            ],
+                          ),
+                        ),
+                      )
+                    : SingleChildScrollView(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            const SizedBox(height: Espacio.s4),
+                            LecturaDeLaCuota(
+                              cuota: cuota,
+                              saldo: saldo ?? const SaldoLeyendo(),
+                              reintentar: () =>
+                                  ref.invalidate(obligacionProvider(id)),
+                            ),
+                            SeccionDeDesglose(obligacionId: id),
+                            const SizedBox(height: Espacio.s3),
+                            Text(
+                              TextosPasanaku.seCobraDelSaldo,
+                              style: Tipo.cuerpoChico.copyWith(
+                                color: Tokens.of(context).text2,
+                              ),
+                            ),
+                            const SizedBox(height: Espacio.s4),
+                            if (estado.hasError &&
+                                esRechazoDeRegla(errorDelPago))
+                              Alerta(
+                                titulo:
+                                    (errorDelPago as ErrorPresentable).mensaje,
+                                tono: Tono.aviso,
+                              )
+                            else if (estado.hasError)
+                              EstadoError(
+                                error: errorDelPago!,
+                                reintentar: () => ref.invalidate(cobrar),
+                              ),
+                          ],
                         ),
                       ),
-                    Boton(
-                      texto: TextosPasanaku.aportarBoton,
-                      variante: BotonVariante.primario,
-                      cargando: estado.isLoading,
-                      onPressed: _referencia.text.trim().isEmpty
-                          ? null
-                          : () => ref
-                                .read(
-                                  cobrarAporteProvider(
-                                    widget.obligacionId,
-                                  ).notifier,
-                                )
-                                .enviar(
-                                  monto: widget.montoDelPeriodo,
-                                  canal: _canal,
-                                  referenciaProveedor: _referencia.text.trim(),
-                                ),
-                    ),
-                  ],
+              ),
+              if (resultado == null)
+                Padding(
+                  padding: const EdgeInsets.only(
+                    top: Espacio.s3,
+                    bottom: Espacio.s4,
+                  ),
+                  // «Aportar» es pagar algo que vence: la única acción en naranja (A2).
+                  // El verbo con la cifra del SERVIDOR; sin cuota válida, apagado con motivo.
+                  child: Boton(
+                    texto: c != null && c.pagada
+                        ? TextosDelAporte.yaPagaste
+                        : (importe == null
+                              ? TextosDelAporte.aportarCuota
+                              : TextosDeConversion.aportarCon(importe)),
+                    variante: BotonVariante.urgencia,
+                    expandido: true,
+                    cargando: estado.isLoading,
+                    motivoDeBloqueo: motivo,
+                    onPressed: motivo != null
+                        ? null
+                        : () => ref.read(cobrar.notifier).pagar(),
+                  ),
                 ),
+            ],
+          ),
         ),
       ),
     );

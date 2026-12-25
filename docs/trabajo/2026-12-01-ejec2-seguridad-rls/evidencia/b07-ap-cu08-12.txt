@@ -1,0 +1,26 @@
+# B-07 — AP-CU08-12 en CU-08
+
+$ grep -n "AP-CU08-12" "docs/CasosDeUso/CU-08 Asignar y revocar roles de operador.md"
+90:| — | El listado del personal interno (`GET /usuarios-internos`, GU-17) llega con el cursor a medias: `antesDe` sin `antesDeId`, o `ant
+153:  FILTRO_DE_LISTADO_INVALIDO:   'AP-CU08-12',
+173:| `FILTRO_DE_LISTADO_INVALIDO` | `AP-CU08-12` · cursor a medias en `GET /usuarios-internos` (GU-17): llega `antesDe` sin `antesDeId` o 
+386:Entonces se rechaza con AP-CU08-12 FILTRO_DE_LISTADO_INVALIDO
+
+## Primer intento: escenarios escritos sin prueba con su nombre -> el gate de CI los marca
+$ python3 scripts/verificar_criterios.py
+2 FALLAS:
+  - CU-08 · identidad: criterio sin prueba — «Dado un administrador de accesos que pide el listado del personal interno · …»
+  - CU-08 · identidad: criterio sin prueba — «Dado un administrador de accesos que pide la segunda página del personal interno · …»
+
+## Con CU08ListadoDelPersonalTest
+$ ./gradlew :servicios:identidad:integrationTest --tests "*CU08ListadoDelPersonalTest"
+EXIT=0
+clases=1 tests=2 failures=0 errors=0 skipped=0
+$ python3 scripts/verificar_criterios.py
+EXIT=0
+casos de uso implementados y verificados: 110
+pendientes de implementar (5): CU-05 (identidad), CU-23 (garantia), CU-26 (garantia), CU-51 (aportes), CU-57 (nucleo-financiero)
+Sin divergencias entre la boveda y el codigo.
+$ python3 scripts/verificar_boveda.py
+EXIT=0
+TODO OK

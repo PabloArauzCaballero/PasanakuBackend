@@ -1,0 +1,40 @@
+# H5.S3.M2 — ADR Vault descartado por ahora (con disparador de revisión)
+# Fecha: 2026-12-03T02:25:15Z · rama claude/kong-d-observabilidad
+
+$ ls -la "docs/Arquitectura/ADR-062 Vault descartado por ahora.md" && head -10 "docs/Arquitectura/ADR-062 Vault descartado por ahora.md"
+-rw-r--r-- 1 root root 5746 Dec  3 02:25 docs/Arquitectura/ADR-062 Vault descartado por ahora.md
+---
+tags:
+  - arquitectura
+  - adr
+  - seguridad
+  - secretos
+titulo: "ADR-062 — Vault / OpenBao descartado por ahora: secretos en el gestor de Coolify hasta el paso a producción"
+estado: propuesta
+fecha: 2026-12-03
+---
+
+$ grep -n -A2 "^## Disparadores de revisión" "docs/Arquitectura/ADR-062 Vault descartado por ahora.md"
+70:## Disparadores de revisión (este ADR vence)
+71-
+72-Se reabre y se decide de nuevo, con propuesta escrita, ante **cualquiera** de estos:
+$ grep -c "^[0-9]\. " (disparadores numerados en esa sección)
+1. **Antes de operar con dinero real** (paso a producción, P-14). Revisión obligatoria aunque no haya otro d
+2. **Más de un host** o el paso a Kubernetes (ADR-037): los secretos dejan de poder vivir en el entorno de un
+3. Un requisito regulatorio o de auditoría que exija **registro de acceso de lectura** a secretos o separaci�
+4. Un **incidente** de exposición de un secreto, o una rotación ensayada que no se pueda completar sin corte
+5. La necesidad de **credenciales de base dinámicas** por servicio (por ejemplo, para reducir el impacto de u
+
+## Las fuentes que cita existen
+$ ls docs/operacion/rotacion-de-secretos-ensayada.md plataforma/comun-pruebas/src/test/java/bo/aportaya/plataforma/pruebas/seguridad/RotacionDeSecretosContratoTest.java "docs/Arquitectura/ADR-037 Alta disponibilidad y balanceo.md" despliegue/TEST.md
+despliegue/TEST.md
+docs/Arquitectura/ADR-037 Alta disponibilidad y balanceo.md
+docs/operacion/rotacion-de-secretos-ensayada.md
+plataforma/comun-pruebas/src/test/java/bo/aportaya/plataforma/pruebas/seguridad/RotacionDeSecretosContratoTest.java
+$ grep -oE "\$\{[A-Z_]*(CLAVE|SECRET|PIMIENTA|TOKEN|LLAVE|FIRMA)[A-Z_]*" docker-compose.coolify.yml | sort -u | wc -l   (secretos inyectados por entorno; solo nombres)
+21
+
+## Veredicto: PASS — el ADR existe con 5 disparadores de revisión (el 1, obligatorio antes de dinero real).
+- No cubierto: la confirmación de Pablo (estado 'propuesta'). El ensayo despliegue/ensayos/rotacion/ensayo_rotacion.py NO se
+  pudo correr en esta sesión (ENVIRONMENT: 'pyo3_runtime.PanicException: Python API call failed' al importar
+  cryptography del sistema); el ADR no se apoya en una corrida nueva, cita el runbook y el test de contrato existentes.

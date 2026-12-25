@@ -1,0 +1,23 @@
+$ ./gradlew :servicios:identidad:webTest --tests "*CuentasServicioWebTest" :servicios:identidad:integrationTest --tests "*CU136*" --no-parallel
+BUILD SUCCESSFUL in 23s
+exit=0
+<testsuite name="bo.aportaya.identidad.CU136CandidatasTest" tests="4" skipped="0" failures="0" errors="0"
+   <testcase name="Dado un usuario con dos roles SERVICIO_* · Cuando se piden las candidatas · Entonces aparece una sola vez, con el primero en orden alfabetico (el que tomaria el registro)"
+   <testcase name="Dada una cuenta ya registrada por CU-136 · Cuando se piden las candidatas · Entonces ya no aparece"
+   <testcase name="Dado un usuario ACTIVO con un rol SERVICIO_* vigente y sin cuenta · Cuando se piden las candidatas · Entonces aparece con su codigo publico y ese rol"
+   <testcase name="Dados usuarios sin rol de servicio, suspendidos, con la asignacion revocada o vencida, y quien consulta · Cuando se piden las candidatas · Entonces ninguno aparece"
+<testsuite name="bo.aportaya.identidad.CU136GobernarCuentasDeServicioTest" tests="7" skipped="0" failures="0" errors="0"
+   <testcase name="Rechaza un vencimiento pasado o mas alla del tope, y la falta de step-up, sin escribir nada"
+   <testcase name="Rechaza que alguien gobierne su propia cuenta (R-SEG-07)"
+   <testcase name="Dada una cuenta de servicio registrada · Cuando un operador la revoca con step-up · Entonces queda REVOCADA, sin asignaciones vivas, con la credencial vencida y el usuario suspendido"
+   <testcase name="Dada una cuenta aprovisionada con un rol SERVICIO_* vigente · Cuando un operador con step-up la registra con nombre y vencimiento dentro del tope · Entonces la cuenta queda ACTIVA con quien la registro y deja identidad.cuenta_servicio_alta"
+   <testcase name="Dada una cuenta de servicio registrada con una sesion abierta · Cuando un operador rota su credencial con step-up · Entonces recibe la credencial una sola vez, en la base queda solo su hash y la sesion se cierra"
+   <testcase name="Dada una cuenta de servicio revocada · Cuando un operador intenta rotar su credencial · Entonces se rechaza con CUENTA_REVOCADA"
+   <testcase name="Dado un usuario que no porta un rol SERVICIO_* · Cuando un operador intenta registrarlo como cuenta de servicio · Entonces se rechaza con SIN_ROL_DE_SERVICIO"
+<testsuite name="bo.aportaya.identidad.web.CuentasServicioWebTest" tests="6" skipped="0" failures="0" errors="0"
+   <testcase name="candidatas: 200 con lectura, solo usuarioId, codigoPublico y rolCodigo (respuesta minima)"
+   <testcase name="revocar una cuenta ya revocada llega como 422 AP-CU136-08"
+   <testcase name="rotar: 200 con la credencial en la respuesta, sin cache, y sin que el log del caso de uso la muestre"
+   <testcase name="entrada invalida: un campo no declarado es 400, nunca 500"
+   <testcase name="listar: 200 con lectura; la lista no trae el campo credencial ni hash"
+   <testcase name="autorizacion negativa: sin token 401; sin permiso, solo lectura o de otro dominio 403, sin tocar el caso de uso"

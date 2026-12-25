@@ -1,5 +1,5 @@
 -- Calendario de reportes obligatorios. De acá salen los vencimientos: un reporte no enviado es visible antes de vencer.
--- GENERADO desde seeders/minimos/07-reportes-regulatorios.json — no editar a mano.
+-- GENERADO desde infra/seeders/minimos/07-reportes-regulatorios.json — no editar a mano.
 
 INSERT INTO catalogo_reporte_regulatorio (codigo, organismo, nombre, periodicidad, formato, plazo_dias, base_normativa, obligatorio, activo) VALUES
   ('PCC-01', 'UIF', 'Formularios PCC-01 del mes anterior', 'MENSUAL', 'CSV', 15, 'Instructivo EIF art. 52 par. VIII — remisión hasta el 15 de cada mes', TRUE, TRUE),

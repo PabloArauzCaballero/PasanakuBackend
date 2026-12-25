@@ -3,6 +3,7 @@ tags:
   - caso-uso
   - modulo/08-garantia-incumplimiento-cobranza-y-sanciones
 codigo: CU-26
+estado: retirado
 criticidad: alta
 actores: [Sistema, Avalista, Organizador, Cobranza]
 normas: [Debido proceso, ASFI Consumidor Financiero, contabilidad]
@@ -14,15 +15,26 @@ normas: [Debido proceso, ASFI Consumidor Financiero, contabilidad]
 > desde el primer día a qué se comprometió, y que su pago genere una deuda del
 > incumplido hacia él, no un regalo.
 
+> [!warning] **RETIRADO** (F2.L2.M04, decisión P-03; [[ADR-055 Sin aprobaciones en el circuito|ADR-055]] y ADR-056, modelo A)
+> El aval entre participantes se eliminó: el **fondo del grupo** cubre esos casos y nadie
+> responde con su patrimonio por la cuota de otro. No hay código detrás: `CU26EjecutarAval`,
+> `TopeDelAval` y la subrogación al avalista se retiraron, y `POST /incumplimientos/{expedienteId}/aval/ejecucion`
+> está `deprecated` y responde **410 `AP-CU26-08`** sin efecto. Las tablas `aval_participante` y
+> `ejecucion_aval` siguen en el esquema hasta su contracción; nada las escribe.
+>
+> Lo que sigue es **el diseño histórico**, conservado como registro de lo que se retiró. No es
+> especificación vigente ni debe implementarse. Por eso `verificar_criterios.py` lo lista entre
+> los «pendientes de implementar»: no tiene clase ni pruebas, y no las va a tener.
+
 ## Actores y disparador
 
 - **Actor principal:** el sistema, al confirmarse un incumplimiento.
 - **Disparadores:** [[registro_incumplimiento]] en estado `CONFIRMADO` con
-  [[aval_participante]] vigente; agotada la gestión directa con el deudor.
+  `aval_participante` vigente; agotada la gestión directa con el deudor.
 
 ## Precondiciones
 
-1. Existe [[aval_participante]] aceptado por el avalista, con su alcance y tope
+1. Existe `aval_participante` aceptado por el avalista, con su alcance y tope
    explícitos, firmado **antes** del hecho que se ejecuta.
 2. El incumplimiento está `CONFIRMADO` tras el descargo
    ([[CU-25 Declarar el incumplimiento con descargo y evidencia]]): **no se ejecuta
@@ -31,7 +43,7 @@ normas: [Debido proceso, ASFI Consumidor Financiero, contabilidad]
 
 ## Flujo principal
 
-1. Se crea [[ejecucion_aval]] con `aval_id`, `registro_id`, `deuda_id`,
+1. Se crea `ejecucion_aval` con `aval_id`, `registro_id`, `deuda_id`,
    `monto_ejecutado` —acotado al tope del aval— y estado `NOTIFICADA`. El
    `plazo_respuesta` se calcula y se guarda.
 2. Se notifica al avalista con el detalle completo: quién incumplió, cuánto, por qué
@@ -106,6 +118,7 @@ export const ErroresCU26 = {
   EJECUCION_DUPLICADA:   'AP-CU26-04',
   FUERA_DE_ALCANCE:      'AP-CU26-05',
   DEUDA_YA_SALDADA:      'AP-CU26-06',
+  RECLAMO_EN_CURSO:      'AP-CU26-07',
 } as const
 ```
 
@@ -117,6 +130,7 @@ export const ErroresCU26 = {
 | `EJECUCION_DUPLICADA` | Ya hay ejecución abierta para ese aval y registro |
 | `FUERA_DE_ALCANCE` | El hecho no está entre los que el aval cubre |
 | `DEUDA_YA_SALDADA` | El incumplido pagó: la ejecución se cierra como innecesaria |
+| `RECLAMO_EN_CURSO` | La persona tiene un reclamo que frena la deuda ejecutable, o [[CU-52 Atender un reclamo en plazo|cumplimiento]] no contestó algo entendible: un reclamo en revisión no es una deuda ejecutable (H13.S1.M6, regla 91.4) |
 
 ## Descomposición atómica
 
@@ -146,11 +160,11 @@ export const ErroresCU26 = {
 
 ## Restricciones aplicables
 
-`R-BIL-01` · `R-BIL-06` · `R-AUD-01` · `R-AUD-05` · `R-GAR-03` · `R-GAR-04`
+`R-BIL-01` · `R-BIL-06` · `R-AUD-01` · `R-AUD-05`
 
 ## Evidencia que deja
 
-[[ejecucion_aval]] · [[aval_participante]] · [[subrogacion]] ·
+`ejecucion_aval` · `aval_participante` · [[subrogacion]] ·
 [[deuda_participante]] · [[transaccion_billetera]] · [[asiento_contable]] ·
 [[evento_reputacion]] · `evento_dominio`
 

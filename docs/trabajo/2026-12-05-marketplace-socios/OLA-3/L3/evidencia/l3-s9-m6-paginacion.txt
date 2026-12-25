@@ -1,0 +1,19 @@
+## L3.S9.M6 — paginación por cursor (R0 #6)
+ANTES: hayAnteriores/antesDeSecuencia sin uso; la lista no pasaba cursor.
+$ flutter test test/conversaciones/unidad/paginacion_test.dart   # antes del arreglo
+test/conversaciones/unidad/paginacion_test.dart:56:39: Error: The method 'cargarAnteriores' isn't defined for the type 'Hilo'.
+
+PRIMERA CORRIDA DE LA SUITE tras el cambio: 00:24 +146 -8 (pumpAndSettle timed out: el ejemplo del simulado trae hayAnteriores=true, el doble repite la página y el indicador giraba para siempre). Causa: sin guarda ante una página que no avanza. Arreglo: si la página no trae nada más viejo (o el cursor se repite) se deja de pedir; test límite agregado.
+
+DESPUÉS: Hilo.cargarAnteriores (antesDeSecuencia), ListaDeChats.cargarMas (cursor), PaginaSiguiente en el tope del hilo y el pie de la lista (pide al aparecer, motivo + Reintentar si falla).
+$ flutter test test/conversaciones/unidad/paginacion_test.dart
+00:00 +6: All tests passed!
+EXIT=0
+$ flutter test test/conversaciones/widget/paginacion_test.dart
+00:01 +3: All tests passed!
+EXIT=0
+$ flutter analyze
+No issues found! (ran in 1.8s)
+$ flutter test test/conversaciones test/goldens/conversaciones
+00:16 +155: All tests passed!
+EXIT=0

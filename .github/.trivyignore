@@ -6,9 +6,53 @@
 # Verificado el 2026-09-21 contra aportaya/identidad:ci: hay CRITICAL/HIGH
 # reales SIN PARCHE en netty-handler, bcprov-jdk18on y spring-security-web
 # (evidencia: docs/auditoria-produccion/evidencia/H2-S4-M1-trivy-gateway.json,
-# corrida contra aportaya/gateway:local, mismo BOM que identidad:ci). No se
+# corrida contra la imagen del gateway Spring, mismo BOM que identidad:ci; ese
+# gateway se retiro con ADR-060 y el parrafo queda como registro historico). No se
 # exceptuan aca: exceptuar una CRITICAL sin parche disponible es taparla, no
 # gestionarla. Quedan registradas como hallazgo abierto en
 # docs/auditoria-produccion/carriles/PR5-ci-operacion.md — requieren decision
 # de version (Spring Boot/Spring Cloud/Netty), fuera del alcance de este
 # turno (regla 00 S3: ningun upgrade no solicitado).
+
+# 2026-10-16 · Espejo de la decision H17 (.github/osv-scanner.toml, b13eb18c) para el segundo escaner.
+# spring-webmvc 6.2.19: el unico arreglo publicado es 7.0.9 (Spring Boot 4); verificado en Maven Central
+# el 2026-10-16 que no existe 6.2.20 ni Spring Boot 3.5.17. Cada advisory exige un mecanismo que el
+# codigo NO usa, y SpringSinSuperficieVulnerableBarridoTest (plataforma/comun-pruebas) falla si empieza
+# a usarlo. Misma fecha de revision que OSV. Se quitan junto con las de OSV al migrar a Spring 7.
+# 2026-11-21 · Renovado por decision de Pablo (DECISIONES.md, tanda 10) tras re-verificar al vencer: Maven
+# Central sigue sin 6.2.20 (ultima 6.2.19) ni Spring Boot 3.5.17 (ultima 3.5.16); el unico arreglo es 7.0.x.
+# SpringSinSuperficieVulnerableBarridoTest en verde (3/3). La migracion a Spring Boot 4 queda en el plan con
+# fecha anterior a este vencimiento.
+# 2026-12-25 · Renovado por decision del usuario de la sesion orquestadora («Renovar excepciones»,
+# docs/trabajo/2026-12-25-merge-y-relanzamiento/) tras vencer el 2026-12-21 y frenar todo PR Java en Trivy.
+# Re-verificado en Maven Central el 2026-12-25: sigue sin Spring Boot 3.5.17 (ultima 3.5.16), sin
+# kafka-clients 3.9.3 (ultima 3.9.2); los arreglos estan solo en Spring Framework 7.0.9+ y kafka 4.2.2+.
+# Barrido SpringSinSuperficieVulnerableBarridoTest 2/2 en verde, y falla 1/2 con @ModelAttribute (kill-test).
+# CVE-2026-47884: path traversal en XsltView con mapeo /** (el backend no usa XsltView ni ViewResolver).
+CVE-2026-47884 exp:2027-01-24
+# CVE-2026-47890: corrupcion de streams SSE al renderizar fragmentos de vistas (el backend no usa SSE ni vistas).
+CVE-2026-47890 exp:2027-01-24
+# 2026-12-25 · Nuevas, misma decision y vencimiento. Evidencia: docs/trabajo/2026-12-25-merge-y-relanzamiento/evidencia/aplicabilidad-cves.txt
+# CVE-2026-59282 (spring-beans 6.2.19, arreglo solo en 7.0.9): DoS al aplicar rutas de propiedad del usuario con
+# data binding. El backend recibe JSON (@RequestBody) y parametros simples o enums generados por openapi-generator;
+# ninguna operacion de los 548 contratos liga un objeto desde query/form. El barrido falla si aparece
+# @ModelAttribute, @InitBinder, DataBinder o BeanWrapper.
+CVE-2026-59282 exp:2027-01-24
+# CVE-2026-47889 (spring-web 6.2.19): cookies sin SameSite en WebFlux sobre Jetty 12. El backend es servlet
+# sobre Tomcat; ningun gradle.lockfile trae spring-webflux ni jetty.
+CVE-2026-47889 exp:2027-01-24
+# CVE-2026-59313 (spring-webmvc 6.2.19): corrupcion SSE en el framework funcional. Sin RouterFunction ni SSE
+# (dos barridos de SpringSinSuperficieVulnerableBarridoTest).
+CVE-2026-59313 exp:2027-01-24
+# CVE-2026-111108 y CVE-2026-111115 (kafka-clients 3.9.2, CRITICAL, arreglo solo en 4.2.2+): asignacion de memoria
+# desmedida al leer mensajes del protocolo Kafka con conteos declarados por quien envia. Los servicios son clientes:
+# el unico par que les envia bytes de protocolo Kafka es el broker propio en la red interna (KAFKA_URL kafka:9092,
+# fuera de Coolify y sin puerto publico). Riesgo residual: un broker comprometido podria tumbar clientes; el broker
+# mismo debe estar en una version corregida (revisar aparte, no es parte de esta imagen).
+CVE-2026-111108 exp:2027-01-24
+CVE-2026-111115 exp:2027-01-24
+# CVE-2026-150246 (login/passwd de la base noble): no se exceptua, se corrige instalando 4ubuntu3.4 en el
+# Dockerfile (noble-security), igual que libc6 y apt.
+# CVE-2026-59414 (CRITICAL, spring-boot-autoconfigure y actuator-autoconfigure 3.5.16, arreglo solo en Boot 4):
+# EndpointRequest/PathRequest con barra final. No se usan (barrido). Misma decision y vencimiento.
+CVE-2026-59414 exp:2027-01-24

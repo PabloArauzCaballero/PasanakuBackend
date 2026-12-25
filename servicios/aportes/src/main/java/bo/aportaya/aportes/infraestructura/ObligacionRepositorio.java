@@ -1,5 +1,6 @@
 package bo.aportaya.aportes.infraestructura;
 
+import bo.aportaya.aportes.dominio.ObligacionAPagar;
 import bo.aportaya.aportes.dominio.SaldoDeLaObligacion.Estado;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
@@ -90,7 +91,7 @@ public class ObligacionRepositorio {
                                 DSL.field("monto_pagado", BigDecimal.class),
                                 DSL.field("monto_pagado", BigDecimal.class).plus(monto.monto()))
                         .set(DSL.field("estado", String.class), nuevoEstado)
-                        .set(DSL.field("fecha_pago_efectivo", LocalDate.class), ahora.toLocalDate())
+                        .set(DSL.field("fecha_pago_efectivo", OffsetDateTime.class), ahora)
                         .set(DSL.field("version", Integer.class), versionEsperada + 1)
                         .where(DSL.field("id", UUID.class).eq(obligacionId))
                         .and(DSL.field("version", Integer.class).eq(versionEsperada))
@@ -138,6 +139,19 @@ public class ObligacionRepositorio {
         return id;
     }
 
+    /** D34 · ¿el fondo NO cubrio entera la cuota que origino este recargo? Vacio si no es un recargo. */
+    public Optional<Boolean> fondoNoAlcanzo(DSLContext dsl, UUID recargoId) {
+        return Optional.ofNullable(dsl.fetchOne(
+                        """
+                        SELECT (o.monto_cubierto_garantia < o.monto_esperado) AS no_alcanzo
+                          FROM aportes.obligacion_aporte r
+                          JOIN aportes.obligacion_aporte o ON o.id = r.obligacion_origen_id
+                         WHERE r.id = ? AND r.tipo = 'RECARGO_MORA'
+                        """,
+                        recargoId))
+                .map(f -> f.get(0, Boolean.class));
+    }
+
     /** ¿Ya se le genero recargo a esa obligacion? Uno por origen, no uno por corrida. */
     public boolean yaTieneRecargo(DSLContext dsl, UUID origenId) {
         return dsl.fetchCount(
@@ -183,13 +197,79 @@ public class ObligacionRepositorio {
                         """
                         SELECT o.id FROM aportes.obligacion_aporte o
                          WHERE o.tipo = 'APORTE_PERIODICO'
-                           AND o.estado IN ('PENDIENTE', 'PARCIAL', 'EN_MORA')
+                           AND o.estado IN ('PENDIENTE', 'PAGADO_PARCIAL', 'EN_MORA')
                            AND o.fecha_fin_gracia < ?
                            AND NOT EXISTS (SELECT 1 FROM aportes.obligacion_aporte r
                                             WHERE r.obligacion_origen_id = o.id AND r.tipo = 'RECARGO_MORA')
                         """,
                         hoy)
                 .map(f -> f.get(0, UUID.class));
+    }
+
+    /**
+     * B-39 · los estados en los que una obligacion todavia se debe pagar. La misma definicion que cuenta
+     * {@code obligacionesAbiertas} en {@link EstadoDelParticipanteRepositorio}: si cambia alla, cambia aca.
+     */
+    public static final List<String> ESTADOS_ABIERTOS =
+            List.of("PENDIENTE", "PROGRAMADO", "PAGADO_PARCIAL", "VENCIDO", "EN_MORA");
+
+    /**
+     * B-39 · la vista de quien paga: el saldo pendiente sale de la columna generada {@code saldo_pendiente}
+     * (esperado + recargo - pagado - condonado - cubierto), con su moneda. No se recalcula aca.
+     */
+    public Optional<ObligacionAPagar> vista(DSLContext dsl, UUID obligacionId) {
+        return dsl.select(camposDeLaVista())
+                .from(DSL.table(DSL.name("aportes", "obligacion_aporte")))
+                .where(DSL.field("id", UUID.class).eq(obligacionId))
+                .fetchOptional(ObligacionRepositorio::aVista);
+    }
+
+    /** B-39 · las abiertas de un participante, (vencimiento, id) ascendente, despues del cursor si viene. */
+    public List<ObligacionAPagar> abiertasDe(
+            DSLContext dsl,
+            UUID participanteId,
+            int limite,
+            Optional<LocalDate> despuesDe,
+            Optional<UUID> despuesDeId) {
+        var vence = DSL.field("fecha_vencimiento", LocalDate.class);
+        var id = DSL.field("id", UUID.class);
+        var condicion = DSL.field("participante_id", UUID.class)
+                .eq(participanteId)
+                .and(DSL.field("estado", String.class).in(ESTADOS_ABIERTOS));
+        if (despuesDe.isPresent() && despuesDeId.isPresent()) {
+            condicion = condicion.and(DSL.row(vence, id).gt(despuesDe.get(), despuesDeId.get()));
+        }
+        return dsl.select(camposDeLaVista())
+                .from(DSL.table(DSL.name("aportes", "obligacion_aporte")))
+                .where(condicion)
+                .orderBy(vence.asc(), id.asc())
+                .limit(limite)
+                .fetch(ObligacionRepositorio::aVista);
+    }
+
+    private static List<org.jooq.Field<?>> camposDeLaVista() {
+        return List.of(
+                DSL.field("id", UUID.class),
+                DSL.field("grupo_id", UUID.class),
+                DSL.field("periodo_id", UUID.class),
+                DSL.field("participante_id", UUID.class),
+                DSL.field("tipo", String.class),
+                DSL.field("saldo_pendiente", BigDecimal.class),
+                DSL.field("moneda", String.class),
+                DSL.field("estado", String.class),
+                DSL.field("fecha_vencimiento", LocalDate.class));
+    }
+
+    private static ObligacionAPagar aVista(Record f) {
+        return new ObligacionAPagar(
+                f.get("id", UUID.class),
+                f.get("grupo_id", UUID.class),
+                f.get("periodo_id", UUID.class),
+                f.get("participante_id", UUID.class),
+                f.get("tipo", String.class),
+                Dinero.de(f.get("saldo_pendiente", BigDecimal.class), Moneda.valueOf(f.get("moneda", String.class))),
+                f.get("estado", String.class),
+                f.get("fecha_vencimiento", LocalDate.class));
     }
 
     public record Obligacion(

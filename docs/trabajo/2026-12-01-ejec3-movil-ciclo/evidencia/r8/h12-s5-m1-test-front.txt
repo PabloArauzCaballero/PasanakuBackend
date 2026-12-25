@@ -1,0 +1,15 @@
+$ yarn turbo run test:front --concurrency=1 --continue
+@aportaya/tokens:test:front:  Test Files  4 passed (4)
+@aportaya/dominio-cliente:test:front:  Test Files  4 passed (4)
+@aportaya/ui:test:front:  Test Files  40 passed (40)
+@aportaya/diseno-flutter:test:front: 00:22 +177: All tests passed!
+@aportaya/simulado:test:front:  FAIL  pruebas/ejemplos-contra-esquema.spec.ts > cada ejemplo valida contra su esquema > entregas/consultarEntrega
+@aportaya/simulado:test:front: AssertionError: ok (200): data/fondeo/fondeadaPor must match format "uuid": expected false to be true // Object.is equality
+@aportaya/simulado:test:front:  Test Files  1 failed | 4 passed (5)
+@aportaya/movil:test:front: 02:15 +1099: All tests passed!
+@aportaya/tutoriales:test:front:  Test Files  1 passed (1)
+@aportaya/web:test:front:  Test Files  16 passed (16)
+@aportaya/backoffice:test:front:  Test Files  204 passed (204)
+ Tasks:    13 successful, 14 total
+Failed:    @aportaya/simulado#test:front
+rc=1

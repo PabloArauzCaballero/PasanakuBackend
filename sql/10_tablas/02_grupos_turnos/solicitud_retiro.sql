@@ -12,13 +12,14 @@ CREATE TABLE IF NOT EXISTS grupos.solicitud_retiro (
   plan_regularizacion_id             UUID,
   requiere_reemplazo                 BOOLEAN DEFAULT FALSE NOT NULL,
   liquidacion_calculada              NUMERIC(14,2) NOT NULL,
+  moneda                             CHAR(3),
   CONSTRAINT pk_solicitud_retiro PRIMARY KEY (id),
   CONSTRAINT ck_solicitud_retiro_estado CHECK (estado IN ('APROBADA', 'PENDIENTE', 'RECHAZADA')),
   CONSTRAINT ck_solicitud_retiro_posicion CHECK (posicion IN ('ACREEDORA', 'DEUDORA', 'NEUTRA'))
 );
 
-COMMENT ON TABLE grupos.solicitud_retiro IS 'Módulo 02 — Grupos, Cupos, Turnos y Gobernanza. Reglas del juego, orden de cobro y decisiones colectivas';
-COMMENT ON COLUMN grupos.solicitud_retiro.id IS 'PK';
+COMMENT ON TABLE grupos.solicitud_retiro IS 'Módulo 02 — Grupos, Cupos, Turnos y Gobernanza. El pedido de un participante de salir del grupo antes de que termine.';
+COMMENT ON COLUMN grupos.solicitud_retiro.id IS 'Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.';
 COMMENT ON COLUMN grupos.solicitud_retiro.participante_id IS 'FK, UQ parcial';
 COMMENT ON COLUMN grupos.solicitud_retiro.estado IS 'CK';
 COMMENT ON COLUMN grupos.solicitud_retiro.posicion IS 'CK, NULL';

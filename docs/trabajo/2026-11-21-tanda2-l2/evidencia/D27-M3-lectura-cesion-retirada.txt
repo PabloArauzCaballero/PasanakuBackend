@@ -1,0 +1,6 @@
+$ ./gradlew :servicios:entregas:test :servicios:entregas:integrationTest --tests CU133* CU22* CU28*   (Postgres 16 por Testcontainers)
+BUILD SUCCESSFUL in 1m 34s
+EXIT=0
+test: tests=69 skipped=0 failures=0 errors=0 · integrationTest (CU133*, CU22*, CU28*): tests=175 skipped=0 failures=0 errors=0
+grep -rn CesionRepositorio servicios/entregas/src -> (vacio)
+Se retira el test CU28TitularDelDestinoTest.cesionDelDerecho: probaba que el comprador del titulo cobraba, comportamiento retirado (D27).

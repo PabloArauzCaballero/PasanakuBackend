@@ -1,0 +1,29 @@
+$ export BD_URL_ADMIN=jdbc:postgresql://127.0.0.1:55432/aportaya ...   # jOOQ codegen contra el Postgres 16 local
+$ ./gradlew :servicios:auditoria:test :servicios:auditoria:webTest --no-parallel -q
+exit=0
+tests=161 skipped=0 failures=0 errors=0   (suma de build/test-results/*/TEST-*.xml)
+  EjecutorDeConsultaTest            tests=7 failures=0 errors=0
+  FalloDeLaConsultaDelReporteTest   tests=2 failures=0 errors=0
+  (incluye ReportesControllerWebTest y ReportesHistorialWebTest en webTest)
+Nota: en la primera corrida FalloDeLaConsultaDelReporteTest fallo 2/2 con NullPointerException: agregadoId
+(TEST_BUG: el doble de registrarIntentoFallido devolvia null; el repositorio real devuelve el id). Corregido el doble.
+
+$ ./gradlew :servicios:auditoria:integrationTest   -> NO EJECUTADO: sin Docker en el contenedor
+$ docker info  -> falla (NO_DOCKER). Testcontainers no puede arrancar. Sustituto: Postgres 16 real local (02-verificar-reportes-sql.txt).
+
+$ yarn ng test --include='src/app/rutas/configuracion/reportes/**/*.spec.ts' --watch=false
+ Test Files  2 passed (2)
+      Tests  10 passed (10)
+$ yarn test:front --watch=false   (regresion backoffice)
+ Test Files  224 passed (224)
+      Tests  1633 passed (1633)
+$ yarn typecheck -> exit 0
+$ python3 scripts/verificar_frontend.py backoffice
+  OK    · ningún archivo de más de 200 líneas
+TODO OK
+
+$ yarn playwright test e2e/visual-reportes.e2e.ts --trace off --retries=0   (backend simulado con page.route, declarado)
+  12 passed (59.6s)   -> 12 capturas en .playwright/backoffice/visual/l13/ (gitignored): catalogo y ejecucion-fallida
+                         × movil 390 / tablet 834 / escritorio 1440 × light / dark. Revisadas: movil-light,
+                         tablet-light, escritorio-dark.
+  Antes: 6 fallas por TEST_BUG (el clic iba al «Ejecutar» de la tabla, no al envio del formulario). Corregido el locator.

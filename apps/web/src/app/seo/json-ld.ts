@@ -1,7 +1,7 @@
 /**
  * Constructores de JSON-LD (schema.org) para el sitio público.
  *
- * Regla que no se negocia (ficha F10, planes/18): **nunca** `Review`, `AggregateRating`
+ * Regla que no se negocia (ficha F10, docs/planes/18): **nunca** `Review`, `AggregateRating`
  * ni `FinancialService`. AportaYa no es una entidad financiera regulada a ojos de un
  * buscador y no se le atribuyen reseñas que no existen. `pruebas-cu`/`glosario-dominio`
  * comparten el mismo espíritu: no se declara lo que no se puede sostener.

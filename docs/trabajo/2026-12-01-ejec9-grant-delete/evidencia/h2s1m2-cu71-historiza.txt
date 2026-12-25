@@ -1,0 +1,21 @@
+# H2.S1.M2 — CU71RecalcularRolRealTest (reescrito, R9-05) con el sql/ nuevo (sin DELETE sobre puntaje/componentes)
+## ANTES — código de CU-71 de 7d240746 (borrarPuntaje con DELETE)
+$ ./gradlew :servicios:transparencia:integrationTest --rerun --tests '*CU71RecalcularRolRealTest'   -> EXIT=1
+suite bo.aportaya.transparencia.CU71RecalcularRolRealTest: tests=3 skipped=0 failures=2 errors=0
+  FAILED  La política de fila sigue mandando: una sesión de participante con el rol real no cierra la vigencia de ningún puntaje
+          ERROR: permission denied for table componente_score
+  PASSED  El rol real no puede borrar puntajes ni componentes: la historia del puntaje no se destruye
+  FAILED  Dado un usuario con puntaje vigente · Cuando soporte lo recalcula con el rol real del servicio · Entonces queda un solo puntaje vigente, y el anterior se conserva con su vigencia cerrada, su modelo y sus componentes, sin borrar nada
+          ERROR: permission denied for table componente_score
+
+## DESPUÉS (1.ª corrida) — 1 rojo por una aserción MÍA: esperaba 2 componentes y el modelo emite base + uno por factor (3). TEST_BUG, corregido comparando con el desglose del puntaje nuevo (no se debilitó: sigue exigiendo el desglose entero del anterior).
+
+## DESPUÉS (final) — CU-71 cierra la vigencia con UPDATE · suite completa de transparencia
+$ ./gradlew --continue :servicios:transparencia:test :servicios:transparencia:integrationTest --rerun   -> EXIT=0
+suite bo.aportaya.transparencia.CU71RecalcularRolRealTest: tests=3 skipped=0 failures=0 errors=0
+  PASSED  La política de fila sigue mandando: una sesión de participante con el rol real no cierra la vigencia de ningún puntaje
+  PASSED  El rol real no puede borrar puntajes ni componentes: la historia del puntaje no se destruye
+  PASSED  Dado un usuario con puntaje vigente · Cuando soporte lo recalcula con el rol real del servicio · Entonces queda un solo puntaje vigente, y el anterior se conserva con su vigencia cerrada, su modelo y sus componentes, sin borrar nada
+transparencia   test             tests=27 skipped=0 failures=0 errors=0
+transparencia   integrationTest  tests=153 skipped=0 failures=0 errors=0
+Tests existentes ajustados (H2.S1.M3): CU71Test cuenta el VIGENTE (4 conteos + 2 sumas de componentes), criterio3 ahora afirma que el anterior conserva modelo v1 en la tabla (antes «HUECO H-2», solo por la foto), reintento exige 1 vigente + 2 filas; CU71RechazosTest R-REP-02 espera uq_puntaje_reputacion_vigente.

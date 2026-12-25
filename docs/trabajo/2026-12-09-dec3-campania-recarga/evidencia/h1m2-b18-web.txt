@@ -1,0 +1,3 @@
+BUILD SUCCESSFUL in 13s
+bo.aportaya.grupos.web.GruposDeBackofficeWebTest 9 0 0 0
+bo.aportaya.grupos.web.GruposBandejaWebTest 10 0 0 0

@@ -1,0 +1,11 @@
+## ROJO · cu10_recargar_saldo.dart sin la correccion de R-A-03
+00:00 +0 -1: salir con la orden en vuelo cierra la clave igual: volver con el mismo importe es otra operación [E]
+  Expected: null
+    Actual: UnmountedRefException:<Cannot use the Ref of AsyncNotifierProvider<RecargarSaldo, SalidaRecarga?>#70e4a after it has been disposed. This typically happens if:
+00:00 +0 -1: Some tests failed.
+
+## VERDE · con la correccion
+00:02 +16: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ac8c2c3e10cbea300/apps/movil/test/widget/pantalla_recargar_test.dart: volver a entrar a Recargar empieza una recarga nueva, no muestra la orden anterior
+00:02 +17: /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-ac8c2c3e10cbea300/apps/movil/test/widget/cobro_de_recarga_test.dart: con movimiento reducido, el saldo nuevo aparece entero de una
+00:02 +18: All tests passed!
+exit=0

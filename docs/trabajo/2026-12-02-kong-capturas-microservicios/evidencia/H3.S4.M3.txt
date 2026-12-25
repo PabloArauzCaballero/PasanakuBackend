@@ -1,0 +1,113 @@
+# H3.S4.M3 — Retiro de plataforma/gateway: NO ejecutado en la rama (2026-12-03T02:45:27Z)
+# Precondición del lote: H3.S4.M1 y H3.S4.M2 en HECHO. H3.S4.M1 está A MEDIAS: docker-compose.coolify.yml (TEST)
+# sigue arrancando aportaya/gateway:test (Spring) hasta que se aplique P-B1. Borrar el módulo ahora rompería el
+# despliegue de TEST (construir-todo.sh / reconstruir-si-cambio.sh construyen 'gateway plataforma').
+
+## Simulación en un worktree descartable (git worktree add <scratch>/wt-m3 HEAD), regla 65
+$ git rm -r plataforma/gateway ; quitar "gateway" de settings.gradle.kts ; build.gradle.kts: desplegables = servicios
+$ ./gradlew --no-daemon -q projects ; echo exit=$?
+|    +--- Project ':plataforma:comun-archivos'
+|    +--- Project ':plataforma:comun-datos'
+|    +--- Project ':plataforma:comun-dominio'
+|    +--- Project ':plataforma:comun-mensajeria'
+|    +--- Project ':plataforma:comun-pruebas'
+|    \--- Project ':plataforma:comun-web'
+project ':plataforma:comun-archivos' - /plataforma/comun-archivos
+project ':plataforma:comun-datos' - /plataforma/comun-datos
+project ':plataforma:comun-dominio' - /plataforma/comun-dominio
+project ':plataforma:comun-mensajeria' - /plataforma/comun-mensajeria
+project ':plataforma:comun-pruebas' - /plataforma/comun-pruebas
+project ':plataforma:comun-web' - /plataforma/comun-web
+$ grep -c plataforma:gateway <salida>
+0
+
+## Lo que el retiro toca y NO es de este lote (pedido P-B7, parche de los dos .kts en sesiones/pedidos/P-B7-retiro-gateway.patch)
+.github/workflows/ci.yml:1061:            plataforma/gateway/build/reports/sbom/*-bom.json
+README.md:80:levantar — ver `plataforma/gateway/src/main/java/bo/aportaya/gateway/ConfiguracionCors.java`
+build.gradle.kts:17:val desplegables = servicios + listOf(project(":plataforma:gateway"))
+despliegue/ensayos/arranque/humo.sh:19:       /Path=/{ p=$0; sub(/.*Path=/,"",p); n=split(p,a,","); for(i=1;i<=n;i++){ sub(/\/\*\*$/,"",a[i]); print h" "a[i] } 
+despliegue/host/reconstruir-si-cambio.sh:131:# `plataforma/gateway/` es SOLO el gateway; el resto de plataforma/ lo comparten los
+despliegue/host/reconstruir-si-cambio.sh:139:  echo "$CAMBIOS" | grep -q '^plataforma/gateway/' && construir /opt/aportaya/bin/construir.sh gateway plataforma
+plataforma/comun-pruebas/src/test/java/bo/aportaya/plataforma/pruebas/seguridad/SpringSinSuperficieVulnerableBarridoTest.java:57:        Path gateway = raiz().r
+plataforma/comun-pruebas/src/test/java/bo/aportaya/plataforma/pruebas/seguridad/SpringSinSuperficieVulnerableBarridoTest.java:67:            usos.add("plataform
+
+## EJECUTADO EN LA RAMA — 2026-12-03T04:51:43Z (ampliación de alcance del orquestador, P-B7; H3.S4.M1 ya en HECHO)
+# Cambios: git rm -r plataforma/gateway · settings.gradle.kts sin 'gateway' · build.gradle.kts desplegables = servicios (parche P-B7)
+#   · ci.yml: fuera la línea del SBOM del gateway · reconstruir-si-cambio.sh construye aportaya/kong:test · humo.sh lee kong.desplegado.yml
+#   · SpringSinSuperficieVulnerableBarridoTest: retirado gatewaySinServlet (ver justificación al final).
+$ ls plataforma/gateway
+ls: cannot access 'plataforma/gateway': No such file or directory
+$ ./gradlew projects
+exit=0
++--- Project ':plataforma'
+|    +--- Project ':plataforma:comun-archivos'
+|    +--- Project ':plataforma:comun-datos'
+|    +--- Project ':plataforma:comun-dominio'
+|    +--- Project ':plataforma:comun-mensajeria'
+|    +--- Project ':plataforma:comun-pruebas'
+|    \--- Project ':plataforma:comun-web'
+\--- Project ':servicios'
+$ (Postgres 16 efímero en 127.0.0.1:5433 con sql/aplicar.sql, como el paso 0 del CI: 463 tablas) ./gradlew compileJava
+exit=0
+BUILD SUCCESSFUL in 1m 14s
+60 actionable tasks: 51 executed, 9 up-to-date
+$ ./gradlew :plataforma:comun-pruebas:spotlessCheck   (en la primera corrida, antes del test)
+> Task :plataforma:comun-pruebas:spotlessCheck  (sin FAILED)
+$ ./gradlew testBarrido
+exit=0
+BUILD SUCCESSFUL in 41s
+144 actionable tasks: 79 executed, 65 up-to-date
+testBarrido (suma de build/test-results/testBarrido/*.xml): tests=47 skipped=0 failures=0 errors=0
+SpringSinSuperficieVulnerableBarridoTest: tests=2 failures=0 errors=0 (los dos barridos que quedan)
+$ ./gradlew :cyclonedxBom
+exit=0
+BUILD SUCCESSFUL in 33s
+39 actionable tasks: 30 executed, 9 up-to-date
+servicios/*/build/reports/sbom/*-bom.json: 15 (if-no-files-found: error del CI se cumple sin el gateway)
+
+## humo.sh (despliegue/ensayos/arranque) contra el Kong del compose de TEST publicado en 127.0.0.1:18080
+# override de la sesión SOLO con el puerto (como servicios.override.yml del ensayo D3); identidad = doble declarado; ningún otro servicio arriba.
+$ D3_SERVICIOS_ARRIBA=ninguno D3_DIR=<scratch> D3_EVIDENCIA=<scratch> bash despliegue/ensayos/arranque/humo.sh
+--- 1. readiness de cada servicio (por dentro) y gateway
+--- 1b. /actuator/health completo (la sonda de base pega a PostgreSQL por PgBouncer con el rol svc_<servicio>)
+PASS  gateway en linea (/api/v1/version) -> 200
+PASS  gateway sin /actuator expuesto -> 404
+--- 3. ruta protegida por cada prefijo del gateway: sin token -> 401 (o 200 si es publica por contrato)
+--- 5. ruta inexistente
+PASS  GET /api/v1/no-existe -> 404
+RESUMEN humo: 0 falla(s)
+exit=0
+--- (sesión) sección 3 sin el filtro de servicios arriba: cada prefijo de prefijos() contra Kong, sin token
+prefijos: 48
+     47 401
+      1 503
+503 transparencia /api/v1/verificar
+# 503 en /api/v1/verificar: es la route @Publico de transparencia, sin upstream (servicio no levantado). Con el servicio arriba el humo espera 200.
+# prefijos() devuelve 48 pares, idénticos a sum(len(PREFIJOS[s])) de scripts/modelo.py = 48.
+
+## reconstruir-si-cambio.sh — bloque del gateway con construir()/falta() sustituidos por stubs (correcto, límite, no-op, inválido)
+## bloque del gateway de reconstruir-si-cambio.sh con construir()/falta() sustituidos (stub de la sesión)
+--- correcto: el commit toca despliegue/kong/kong.desplegado.yml, imagen presente
+CONSTRUYE: docker build -f despliegue/kong/Dockerfile --build-arg CONFIG=kong.desplegado.yml -t aportaya/kong:test despliegue/kong
+servicios: 0
+--- límite: el commit no toca kong, la imagen FALTA en el host
+CONSTRUYE: docker build -f despliegue/kong/Dockerfile --build-arg CONFIG=kong.desplegado.yml -t aportaya/kong:test despliegue/kong
+servicios: 1
+--- límite: CAMBIOS=TODO
+CONSTRUYE: docker build -f despliegue/kong/Dockerfile --build-arg CONFIG=kong.desplegado.yml -t aportaya/kong:test despliegue/kong
+servicios: 15
+--- no-op: el commit toca solo un servicio, imagen presente (no se reconstruye Kong)
+servicios: 1
+--- inválido: el commit toca plataforma/gateway/ (ya no existe como módulo): no dispara nada del gateway
+servicios: 0
+# El comando real que dispara se corrió en la sesión: docker build -f despliegue/kong/Dockerfile --build-arg CONFIG=kong.desplegado.yml -t aportaya/kong:test despliegue/kong -> sha256:438f2d7a… (H3.S4.M1 §C)
+
+## Justificación escrita del retiro de gatewaySinServlet (regla 80.5.5)
+# El test leía plataforma/gateway/build.gradle.kts y sus fuentes para sostener la excepción de OSV de CVE-2026-47892
+# ('el gateway corre sobre Netty, sin servlet'). Con ADR-059 el módulo no existe: Kong no es Spring. El test quedaría
+# fallando por NoSuchFileException sin proteger nada. El barrido que sí sigue vigente (servicios sin RouterFunction) queda.
+# Pendiente ajeno: la razón de la excepción en .github/osv-scanner.toml menciona al gateway (pedido P-B8).
+
+## No cubierto
+# - ./gradlew check completo y la suite de tests de los servicios (solo compileJava + testBarrido + SBOM).
+# - despliegue/ensayos/arranque/construir_imagenes.sh y arranque_completo.sh siguen construyendo 'gateway' con MODULO=plataforma: fuera del alcance autorizado (pedido P-B8).

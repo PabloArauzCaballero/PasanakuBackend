@@ -1,0 +1,33 @@
+## EJ1-N1 · corrida ROJA con el codigo de ea2be2aa (CU-31 con SET LOCAL ROLE svc_tarifas)
+$ TESTCONTAINERS_RYUK_DISABLED=true ./gradlew :servicios:tarifas:integrationTest --tests "*CU31RolRealTest*"
+111:BUILD FAILED in 14s
+113:exit=1
+FAIL  CU31RolRealTest :: concurrencia: ocho cobros exitosos simultaneos del mismo devengo con el rol real dejan un solo cargo COBRADO (EJ1-N1, R-TAR-19)  (1.409s)
+FAIL  CU31RolRealTest :: rls: con el rol real svc_tarifas el cobro de la comision se anota, sin 42501 por un candado de fila sobre una tabla append-only (EJ1-N1)  (0.297s)
+TOTAL: 2 · PASS 0 · FAIL 2 · SKIP 0
+EJ1-N1 cobros simultaneos: exitos=0 cobrados=0 rechazos=[ERROR: permission denied for table devengo_comision]
+62:    org.jooq.exception.DataAccessException: SQL [select id, concepto_tarifa_id, usuario_obligado_id, monto_comision, monto_total, moneda, estado, periodo_contable from "tarifas"."devengo_comision" where id = cast(? as uuid) for update]; ERROR: permission denied for table devengo_comision
+84:        org.postgresql.util.PSQLException: ERROR: permission denied for table devengo_comision
+
+## EJ1-N1 · corrida VERDE: DevengoRepositorio.bloquear con candado consultivo + R-TAR-19 (uq_cargo_comision_cobrado)
+$ TESTCONTAINERS_RYUK_DISABLED=true ./gradlew :servicios:tarifas:integrationTest --tests "*CU31*" :servicios:garantia:integrationTest --tests "*CU25*" --continue
+(en esa misma corrida CU25RolRealTest fallo por RLS -contexto PARTICIPANTE del test, ver H5.S3-; la parte de tarifas:)
+PASS  CU31RechazosTest :: rechaza por R-AUD-01  (1.654s)
+PASS  CU31RechazosTest :: rechaza por R-AUD-05  (0.372s)
+PASS  CU31RechazosTest :: rechaza por R-TAR-04  (0.351s)
+PASS  CU31RechazosTest :: rechaza por R-TAR-05  (0.367s)
+PASS  CU31RechazosTest :: rechaza por R-TAR-06  (0.742s)
+PASS  CU31RechazosTest :: rechaza por R-TAR-11  (0.398s)
+PASS  CU31RechazosTest :: rechaza por R-TAR-19: un segundo cargo COBRADO del mismo devengo, aunque se saltee el caso de uso  (0.308s)
+PASS  CU31RolRealTest :: concurrencia: ocho cobros exitosos simultaneos del mismo devengo con el rol real dejan un solo cargo COBRADO (EJ1-N1, R-TAR-19)  (0.432s)
+PASS  CU31RolRealTest :: rls: con el rol real svc_tarifas el cobro de la comision se anota, sin 42501 por un candado de fila sobre una tabla append-only (EJ1-N1)  (0.31s)
+PASS  CU31Test :: concurrencia: dos transacciones sobre el mismo agregado, una gana y nunca hay doble efecto  (0.299s)
+PASS  CU31Test :: cuadre: la suma de debitos iguala la de creditos, al centavo  (0.305s)
+PASS  CU31Test :: compensacion: se fuerza el fallo de cada paso y el sistema queda cuadrado  (0.274s)
+PASS  CU31Test :: Dada una entrega de fondo acreditada · Cuando se procesa el evento · Entonces existe un devengo_comision con estado DEVENGADO o COBRADO  (0.238s)
+PASS  CU31Test :: Dado el mismo evento reprocesado · Cuando se intenta devengar otra vez · Entonces la base de datos lo rechaza por unicidad (R-TAR-04)  (0.25s)
+PASS  CU31Test :: Dado un cobro fallido tres veces · Cuando se agota el reintento · Entonces existe una cuenta_por_cobrar_comision para ese devengo  (0.323s)
+PASS  CU31Test :: evento duplicado y fuera de orden: un solo efecto  (0.148s)
+PASS  CU31Test :: reintento: la misma clave de idempotencia dos veces devuelve la misma respuesta y un solo efecto  (0.242s)
+TOTAL: 17 · PASS 17 · FAIL 0 · SKIP 0
+EJ1-N1 cobros simultaneos: exitos=1 cobrados=1 rechazos=[Ese devengo ya tiene un cobro registrado por 18.00.]

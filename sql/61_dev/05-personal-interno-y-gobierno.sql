@@ -1,5 +1,5 @@
 -- El backoffice: tres personas internas con rol asignado, el oficial de cumplimiento designado por acta y las políticas internas puestas en vigencia por el directorio. Sin esto no hay quién autorice una entrega ni quién trate una alerta.
--- GENERADO desde seeders/dev/05-personal-interno-y-gobierno.json — no editar a mano.
+-- GENERADO desde infra/seeders/dev/05-personal-interno-y-gobierno.json — no editar a mano.
 
 DO $siembra$
 BEGIN

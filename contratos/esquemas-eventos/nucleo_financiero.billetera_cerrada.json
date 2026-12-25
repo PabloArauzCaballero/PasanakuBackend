@@ -1,0 +1,15 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "nucleo_financiero.billetera_cerrada",
+  "description": "Carga de aportaya.nucleo_financiero.billetera_cerrada. Extraido de: servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/aplicacion/CU16CerrarBilletera.java",
+  "type": "object",
+  "properties": {
+    "solicitudId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "solicitudId"
+  ],
+  "additionalProperties": false
+}

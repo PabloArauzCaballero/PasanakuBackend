@@ -1,123 +1,197 @@
+import 'package:aportaya_diseno/moviles/fondo_de_marca.dart';
+import 'package:aportaya_diseno/moviles/lista_con_refresco_de_marca.dart';
 import 'package:aportaya_cliente_aportes/aportaya_cliente_aportes.dart';
-import 'package:aportaya_diseno/atomos/chip_estado.dart';
-import 'package:aportaya_diseno/atomos/monto.dart';
-import 'package:aportaya_diseno/atomos/tono.dart';
+import 'package:aportaya_diseno/dinero/formatear.dart';
 import 'package:aportaya_diseno/organismos/estado_de_pantalla.dart';
 import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:aportaya_diseno/atomos/boton.dart';
+import 'package:aportaya_diseno/atomos/boton_variante.dart';
+import 'package:go_router/go_router.dart';
+import 'acciones_de_grupo.dart';
+import 'aporte/dominio/obligacion_abierta.dart';
+import 'aporte/acceso_al_aporte.dart';
+import 'aporte/dominio/proveedores_de_obligaciones.dart';
+import 'tarjeta_de_aporte.dart';
 import 'dominio/estado_de_mora.dart';
 import 'textos.dart';
 import 'package:aportaya_diseno/moviles/anclas_de_tutorial.dart';
+import 'package:aportaya_diseno/organismos/pantalla_con_cabecera.dart';
 
 /// Estado del aporte y restricción vigente, **solo con hechos guardados**. Ni
 /// `EstadoDelParticipante` ni `RestriccionVigente` traen días de mora ni fecha
-/// límite por persona (huecos declarados: `planes/informes/carril-M3.md`); esta
+/// límite por persona (huecos declarados: `docs/planes/informes/carril-M3.md`); esta
 /// pantalla nunca inventa un número de días — muestra `alDia`, `deudaVigente` y
-/// `montoQueLaLevanta` tal como el backend los guarda. Cumple el gate propio de F5:
+/// lo que la levanta (`porMoneda`) tal como el backend los guarda. Cumple el gate propio de F5:
 /// la mora se comunica en hechos, nunca en probabilidad.
+/// El importe con espacio sin corte entre la moneda y la cifra: en una frase, «Bs» no puede
+/// quedar solo al final de una línea y «4,44» en la siguiente.
+String _importe(String monto, String moneda) =>
+    formatearMonto(monto: monto, moneda: moneda).replaceAll(' ', '\u00A0');
+
 class PantallaMiEstado extends ConsumerWidget {
   const PantallaMiEstado({
     super.key,
     required this.participanteId,
     required this.usuarioId,
+    this.grupoId,
+    this.nombreDelGrupo,
   });
   final String participanteId;
   final String usuarioId;
+  final String? grupoId;
+
+  /// El nombre del grupo, para que el título diga de qué grupo es este estado.
+  final String? nombreDelGrupo;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final estado = ref.watch(estadoDelParticipanteProvider(participanteId));
     final restriccion = ref.watch(restriccionVigenteProvider(usuarioId));
+    final nombre = nombreDelGrupo;
+    // H6.S2.M1: la cuota que vence primero, para ofrecerla en la alerta de restricción.
+    final cuotaAbierta = participanteId.isEmpty
+        ? null
+        : ref
+              .watch(obligacionesAbiertasProvider(participanteId))
+              .value
+              ?.firstOrNull;
+    // R3-14: mientras «Aportar» puede ser la acción principal (cargando, con cuota o apagado
+    // con motivo), «Invitar» va como secundario; solo sin cuotas vuelve a ser el primario.
+    final sinCuotas =
+        participanteId.isEmpty ||
+        switch (ref.watch(obligacionesAbiertasProvider(participanteId))) {
+          AsyncData(value: final l) => l.isEmpty,
+          _ => false,
+        };
     return Scaffold(
-      appBar: AppBar(title: const Text(TextosPasanaku.tituloMora)),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(Espacio.s4),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              MarcaDeTutorial(
-                id: 'pasanaku.mi-estado',
-                hijo: EstadoDePantalla<EstadoDelParticipante>(
-                  valor: estado,
-                  etiquetaDeCarga: TextosPasanaku.cargando,
-                  mensajeVacio: TextosPasanaku.alDia,
-                  reintentar: () => ref.invalidate(
-                    estadoDelParticipanteProvider(participanteId),
-                  ),
-                  exito: (e) => _Aportes(e: e),
+      // Cabecera grande que se compacta al desplazar (ADR-053, H4.S2.M6).
+      body: FondoDeMarca.raiz(
+        hijo: PantallaConCabecera(
+          titulo: nombre == null || nombre.isEmpty
+              ? TextosPasanaku.tituloMora
+              : nombre,
+          cuerpo: SafeArea(
+            top: false,
+            // Deslizar hacia abajo vuelve a pedir el estado del aporte, la restricción y la
+            // cuota (R3-27: sin la cuota, «Pagar mi cuota» seguía apagado tras recargar).
+            child: ListaConRefrescoDeMarca(
+              alRefrescar: () async {
+                ref.invalidate(estadoDelParticipanteProvider(participanteId));
+                ref.invalidate(restriccionVigenteProvider(usuarioId));
+                _volverAPedirLaCuota(ref);
+                await Future.wait<void>([
+                  ref
+                      .read(
+                        estadoDelParticipanteProvider(participanteId).future,
+                      )
+                      .then((_) {}, onError: (Object _) {}),
+                  if (participanteId.isNotEmpty)
+                    ref
+                        .read(
+                          obligacionesAbiertasProvider(participanteId).future,
+                        )
+                        .then((_) {}, onError: (Object _) {}),
+                ]);
+              },
+              padding: const EdgeInsets.all(Espacio.s4),
+              // Un solo hijo: la pantalla es corta y el contenido se construye entero, como
+              // cuando era un `SingleChildScrollView` (la lectura del lector de pantalla y las
+              // pruebas ven todo sin tener que desplazarse).
+              children: [
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    MarcaDeTutorial(
+                      id: 'pasanaku.mi-estado',
+                      hijo: EstadoDePantalla<EstadoDelParticipante>(
+                        valor: estado,
+                        etiquetaDeCarga: TextosPasanaku.cargando,
+                        mensajeVacio: TextosPasanaku.alDia,
+                        // R3-27: el estado y la cuota caen juntos cuando cae `aportes`;
+                        // reintentar uno solo dejaba «Pagar mi cuota» apagado.
+                        reintentar: () {
+                          ref.invalidate(
+                            estadoDelParticipanteProvider(participanteId),
+                          );
+                          // Con los dos caídos, este es el único aviso (abajo): reintenta todo.
+                          if (restriccion.hasError) {
+                            ref.invalidate(
+                              restriccionVigenteProvider(usuarioId),
+                            );
+                          }
+                          _volverAPedirLaCuota(ref);
+                        },
+                        exito: (e) => TarjetaDeAporte(e: e),
+                      ),
+                    ),
+                    const SizedBox(height: Espacio.s4),
+                    // UX-M-01/M-10: pagar es la acción principal cuando hay cuota.
+                    AccesoAlAporte(
+                      participanteId: participanteId,
+                      // Con el estado caído, su «Volver a intentar» ya vuelve a pedir la
+                      // cuota (R3-27): no se repite el botón.
+                      conReintentoPropio: !estado.hasError,
+                    ),
+                    const SizedBox(height: Espacio.s2),
+                    // Servicio caído: el estado y la restricción fallan juntos y dos avisos
+                    // idénticos con dos «Volver a intentar» son ruido (H8.S2.M3). Queda el de
+                    // arriba, que reintenta las dos lecturas.
+                    if (!(estado.hasError && restriccion.hasError))
+                      EstadoDePantalla(
+                        valor: restriccion,
+                        etiquetaDeCarga: TextosPasanaku.cargando,
+                        mensajeVacio: TextosPasanaku.sinRestriccion,
+                        reintentar: () => ref.invalidate(
+                          restriccionVigenteProvider(usuarioId),
+                        ),
+                        exito: (r) => AvisoDeRestriccion(
+                          vigente: r.vigente,
+                          accion: _pagarParaLevantar(context, cuotaAbierta),
+                          // Garantía 1.5.0: lo que la levanta viene por moneda, cada suma con la
+                          // suya; nunca se suman monedas distintas (regla 91.1.2). Vacío: no hay
+                          // deudas vivas, y la pantalla no inventa un monto ni una moneda.
+                          montoQueLaLevanta: r.porMoneda.isEmpty
+                              ? null
+                              : r.porMoneda
+                                    .map(
+                                      (d) => _importe(d.monto, d.moneda.value),
+                                    )
+                                    .join(' y '),
+                        ),
+                      ),
+                    const SizedBox(height: Espacio.s5),
+                    AccionesDeGrupo(
+                      grupoId: grupoId,
+                      hayAccionPrincipal: !sinCuotas,
+                    ),
+                  ],
                 ),
-              ),
-              const SizedBox(height: Espacio.s5),
-              EstadoDePantalla(
-                valor: restriccion,
-                etiquetaDeCarga: TextosPasanaku.cargando,
-                mensajeVacio: TextosPasanaku.sinRestriccion,
-                reintentar: () =>
-                    ref.invalidate(restriccionVigenteProvider(usuarioId)),
-                exito: (r) => _Restriccion(r: r),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
     );
   }
-}
 
-class _Aportes extends StatelessWidget {
-  const _Aportes({required this.e});
-  final EstadoDelParticipante e;
-
-  @override
-  Widget build(BuildContext context) {
-    final texto = Theme.of(context).textTheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        ChipEstado(
-          texto: e.alDia ? 'Al día' : 'Con deuda vigente',
-          tono: e.alDia ? Tono.ok : Tono.aviso,
-        ),
-        const SizedBox(height: Espacio.s3),
-        if (!e.alDia) ...[
-          Text(
-            TextosPasanaku.deudaVigente(e.deudaVigente),
-            style: texto.bodyMedium,
+  Widget? _pagarParaLevantar(BuildContext context, ObligacionAbierta? cuota) =>
+      cuota == null
+      ? null
+      : Boton(
+          key: const ValueKey('restriccion-pagar'),
+          texto: TextosPasanaku.pagarParaLevantar,
+          // Secundario: «Aportar» de arriba ya es el único naranja de la pantalla (A2).
+          variante: BotonVariante.secundario,
+          onPressed: () => context.push(
+            '/pasanaku/obligaciones/${cuota.obligacionId}/aportar',
           ),
-          const SizedBox(height: Espacio.s2),
-        ],
-        Monto(
-          monto: e.porAportar,
-          moneda: e.moneda.value,
-          etiqueta: TextosPasanaku.porAportarAviso(e.porAportar),
-        ),
-        const SizedBox(height: Espacio.s2),
-        Text(
-          'Obligaciones abiertas: ${e.obligacionesAbiertas}',
-          style: texto.bodySmall,
-        ),
-      ],
-    );
-  }
-}
+        );
 
-class _Restriccion extends StatelessWidget {
-  const _Restriccion({required this.r});
-  final dynamic r;
-
-  @override
-  Widget build(BuildContext context) {
-    final texto = Theme.of(context).textTheme;
-    if (!(r.vigente as bool)) {
-      return Text(TextosPasanaku.sinRestriccion, style: texto.bodyMedium);
-    }
-    return Text(
-      TextosPasanaku.restriccionVigente(r.montoQueLaLevanta as String),
-      style: texto.bodyMedium,
-    );
+  void _volverAPedirLaCuota(WidgetRef ref) {
+    if (participanteId.isEmpty) return;
+    ref.invalidate(obligacionesAbiertasProvider(participanteId));
   }
 }

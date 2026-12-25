@@ -1,3 +1,5 @@
+import 'package:aportaya_diseno/tema.dart';
+import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:aportaya_movil/infraestructura/capacidades.dart';
 import 'package:aportaya_movil/pantallas/soporte/arranque_segun_capacidades.dart';
 import 'package:aportaya_movil/pantallas/soporte/pantalla_bloqueo_plataforma.dart';
@@ -97,6 +99,34 @@ void main() {
     },
   );
 
+  // Regresión del 2026-09-28: todo iPhone con un build de TestFlight mostraba
+  // «AportaYa no puede abrir en este dispositivo» porque el mapa real de iOS tenía
+  // la protección de pantalla en `noSoportado`.
+  testWidgets(
+    'release + capacidades REALES de iOS: se construye la app real, sin pantalla de bloqueo',
+    (tester) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            capacidadesProvider.overrideWithValue(
+              capacidadesDeLaPlataforma(forzarIOSParaPruebas: true),
+            ),
+          ],
+          child: MaterialApp(
+            home: ArranqueSegunCapacidades(
+              esRelease: true,
+              builder: (context) => const Scaffold(body: Text('app real')),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(PantallaBloqueoPlataforma), findsNothing);
+      expect(find.text('app real'), findsOneWidget);
+    },
+  );
+
   testWidgets(
     'fuera de release (debug/perfil), no bloquea aunque falte protección -- solo protege el build de tienda',
     (tester) async {
@@ -119,4 +149,46 @@ void main() {
       expect(find.text('app real'), findsOneWidget);
     },
   );
+
+  // H6.S4.M6: el error de sistema lleva una referencia que se puede citar a soporte.
+  testWidgets('correcto: la pantalla de bloqueo muestra su referencia', (
+    t,
+  ) async {
+    await t.pumpWidget(
+      MaterialApp(
+        theme: temaDesde(Tokens.claro, Brightness.light),
+        home: const PantallaBloqueoPlataforma(),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(find.text(PantallaBloqueoPlataforma.referencia), findsOneWidget);
+  });
+
+  testWidgets(
+    'límite: con texto al 200 % en un teléfono chico se desplaza, no desborda',
+    (t) async {
+      t.platformDispatcher.textScaleFactorTestValue = 2.0;
+      t.view.physicalSize = const Size(320, 480);
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      addTearDown(t.platformDispatcher.clearAllTestValues);
+      await t.pumpWidget(
+        MaterialApp(
+          theme: temaDesde(Tokens.claro, Brightness.light),
+          home: const PantallaBloqueoPlataforma(),
+        ),
+      );
+      await t.pumpAndSettle();
+      expect(t.takeException(), isNull);
+    },
+  );
+
+  testWidgets('inválido: la referencia no lleva datos del dispositivo', (
+    t,
+  ) async {
+    expect(
+      PantallaBloqueoPlataforma.referencia,
+      matches(RegExp(r'^Referencia: [A-Z_]+$')),
+    );
+  });
 }

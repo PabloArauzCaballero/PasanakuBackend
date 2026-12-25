@@ -56,10 +56,10 @@ normas: [Debido proceso, gobernanza del grupo]
 
 | # | Situación | Resultado |
 | :-: | --- | --- |
-| 2a | No aparece candidato en el plazo | Se activa el [[plan_contingencia]]: el fondo cubre los aportes faltantes hasta el cierre, o el grupo vota reducir cupos, o se evalúa [[CU-67 Disolver el grupo anticipadamente]] |
+| 2a | No aparece candidato en el plazo | Se activa el `plan_contingencia`: el fondo cubre los aportes faltantes hasta el cierre, o el grupo vota reducir cupos, o se evalúa [[CU-67 Disolver el grupo anticipadamente]] |
 | 3a | Ningún candidato cumple los mínimos | El organizador puede pedir al grupo bajar el requisito por acuerdo, dejando constancia |
 | 1a | El moroso se pone al día antes del reemplazo | El proceso se detiene: se cierra el incumplimiento como `REGULARIZADO` y conserva su cupo |
-| — | El moroso ya había cobrado su turno | El reemplazo es más urgente: el grupo ya le entregó la bolsa. La deuda pasa a cobranza intensiva y se ejecuta el [[aval_participante]] si existe |
+| — | El moroso ya había cobrado su turno | El reemplazo es más urgente: el grupo ya le entregó la bolsa. La deuda pasa a cobranza intensiva y se ejecuta el `aval_participante` si existe |
 | 4a | El saliente apela la sanción | La [[apelacion_sancion]] no frena el reemplazo, pero si prospera se revierte la reputación y puede haber resarcimiento |
 
 ## Postcondiciones
@@ -90,6 +90,8 @@ export const ErroresCU66 = {
   SIN_ACUERDO_DE_EXPULSION:'AP-CU66-02',
   CANDIDATO_NO_ELEGIBLE:   'AP-CU66-03',
   MOROSO_REGULARIZADO:     'AP-CU66-04',
+  GRUPO_NO_ADMINISTRADO:   'AP-CU66-05',  // 404: el grupo del reemplazo no es de quien llama, o no existe
+  GRUPOS_NO_RESPONDE:      'AP-CU66-06',  // 503: no se pudo confirmar quien administra el grupo
 } as const
 ```
 
@@ -99,6 +101,8 @@ export const ErroresCU66 = {
 | `SIN_ACUERDO_DE_EXPULSION` | El reglamento exige acuerdo del grupo y no lo hay |
 | `CANDIDATO_NO_ELEGIBLE` | No alcanza el KYC mínimo, la reputación mínima, o ya ocupa un cupo del grupo |
 | `MOROSO_REGULARIZADO` | Se puso al día durante el proceso: conserva su cupo y el reemplazo se cierra |
+| `GRUPO_NO_ADMINISTRADO` | 404. Quien llama no administra el grupo del reemplazo, o el reemplazo no existe: misma respuesta (BOLA) |
+| `GRUPOS_NO_RESPONDE` | 503 reintentable. `grupos` no respondió y no se pudo confirmar quién administra el grupo; no se hizo nada |
 
 ## Descomposición atómica
 

@@ -1,0 +1,54 @@
+# R1 N-1 · carrera purga ↔ denuncia — PostgreSQL 16 real (docker postgres:16, --network host), datos sintéticos borrados al final
+$ (cd sql && psql -v ON_ERROR_STOP=1 -q -f aplicar.sql) ×2 → corrida 1 EXIT=0 · corrida 2 EXIT=0
+
+$ bash r1-n1-carrera-purga-denuncia.sh
+  B (denuncia): ERROR:  R-CHT-01: el mensaje 00000000-0000-4000-8000-0000000c0d01 ya fue purgado y no admite denuncia CONTEXT:  PL/pgSQL function conversaciones.fn_cht_denuncia_bloquea_purga() line 8 at RAISE 
+  A (purga):     
+PASS orden 1 (purga primero, denuncia en paralelo) → purgado=true denuncias_abiertas=0
+  A (purga):    ERROR:  R-CHT-01: el mensaje 00000000-0000-4000-8000-0000000c0d01 tiene una denuncia abierta y no se purga CONTEXT:  PL/pgSQL function conversaciones.fn_cht_mensaje_inmutable() line 27 at RAISE 
+  B (denuncia):  
+PASS orden 2 (denuncia primero, purga en paralelo) → purgado=false denuncias_abiertas=1
+restos sintéticos: 0
+EXIT=0
+
+$ MUTANTE=1 bash r1-n1-carrera-purga-denuncia.sh
+MUTANTE: tg_denuncia_mensaje_bloquea_purga deshabilitado
+  B (denuncia): 
+  A (purga):     
+FAIL orden 1 (purga primero, denuncia en paralelo) → purgado=true denuncias_abiertas=1 (evidencia de una disputa abierta purgada)
+  A (purga):    
+  B (denuncia):  
+FAIL orden 2 (denuncia primero, purga en paralelo) → purgado=true denuncias_abiertas=1 (evidencia de una disputa abierta purgada)
+restos sintéticos: 0
+EXIT=1
+
+$ bash r1-n1-carrera-purga-denuncia.sh   # de nuevo, tras el mutante
+  B (denuncia): ERROR:  R-CHT-01: el mensaje 00000000-0000-4000-8000-0000000c0d01 ya fue purgado y no admite denuncia CONTEXT:  PL/pgSQL function conversaciones.fn_cht_denuncia_bloquea_purga() line 8 at RAISE 
+  A (purga):     
+PASS orden 1 (purga primero, denuncia en paralelo) → purgado=true denuncias_abiertas=0
+  A (purga):    ERROR:  R-CHT-01: el mensaje 00000000-0000-4000-8000-0000000c0d01 tiene una denuncia abierta y no se purga CONTEXT:  PL/pgSQL function conversaciones.fn_cht_mensaje_inmutable() line 27 at RAISE 
+  B (denuncia):  
+PASS orden 2 (denuncia primero, purga en paralelo) → purgado=false denuncias_abiertas=1
+restos sintéticos: 0
+EXIT=0
+
+$ psql -v ON_ERROR_STOP=1 -f sql/50_verificacion/verificaciones.sql
+EXIT=0
+$ psql -v ON_ERROR_STOP=1 -f sql/50_verificacion/prueba_humo.sql
+EXIT=0 · líneas FALLA: 0
+$ psql -q -f OLA-3/evidencia/h3-invariantes.sql
+EXIT=0
+ inválido | R-CHT-01 (R1 N-1) denuncia sobre un mensaje ya purgado         | PASS rechazo: R-CHT-01: el mensaje b40039d8-64fe-4d0f-a611-b13638e3ee46 ya fue purgado y no ad
+ correcto | R-CHT-01 (R1 N-1) denuncia sobre un mensaje todavía sin purgar | PASS (aceptó)
+------+------
+   74 |    0
+
+
+$ python3 scripts/generar_ddl.py
+sql/ generado: 387 tablas · 772 claves foráneas · 910 índices · 616 CHECK
+Sin pendientes a nivel de datos.
+EXIT=0
+$ python3 -I scripts/verificar_boveda.py
+EXIT=0
+TODO OK
+$ git status --short (generados)

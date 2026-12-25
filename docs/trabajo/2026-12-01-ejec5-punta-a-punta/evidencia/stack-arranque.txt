@@ -1,0 +1,56 @@
+$ rm -f despliegue/compose/servicios.yml; bash despliegue/ensayos/ciclo_central_stack.sh --bajar
+ Network aportaya-interna Removed 
+ Volume aportaya-datos-pg Removed 
+RC_BAJAR=0
+contenedores tras bajar: 0
+$ time bash despliegue/ensayos/ciclo_central_stack.sh
+compose perfil `todo`: 15 servicios -> despliegue/compose/servicios.yml
+[ciclo 02:00:32] infra: postgres pgbouncer redis kafka
+ Container aportaya-postgres Healthy 
+ Container aportaya-redis Healthy 
+ Container aportaya-kafka Healthy 
+ Container aportaya-pgbouncer Healthy 
+[ciclo 02:00:43] kafka: faltan 274 topicos
+crear-topicos: rc=0, topicos aportaya.* existentes: 275 de 275
+[ciclo 02:02:52] doble S3 (adobe/s3mock) arriba como 'minio:9000' con el bucket aportaya-archivos
+[ciclo 02:02:55] sql vuelta 1: aplicar.sql rc=0
+[ciclo 02:02:56] sql vuelta 1: 60_semillas/sembrar.sql rc=0
+[ciclo 02:02:56] sql vuelta 1: 61_dev/sembrar_dev.sql rc=0
+[ciclo 02:02:58] sql vuelta 2: aplicar.sql rc=0
+[ciclo 02:02:59] sql vuelta 2: 60_semillas/sembrar.sql rc=0
+[ciclo 02:02:59] sql vuelta 2: 61_dev/sembrar_dev.sql rc=0
+[ciclo 02:02:59] semillas: filas antes de la vuelta 2 = 1846 · despues = 1846
+[ciclo 02:02:59] tablas: 463
+[ciclo 02:02:59] gradle bootJar (15 servicios + gateway)
+[ciclo 02:03:28] imagenes: 16
+[cuentas] creadas: 4 · completadas: 0
+[ciclo 02:03:48] arrancando 15 servicios + gateway + nginx
+[ciclo 02:04:39] servicios healthy: 16/16
+aportaya-aportes	Up 49 seconds (healthy)
+aportaya-auditoria	Up 49 seconds (healthy)
+aportaya-cumplimiento	Up 48 seconds (healthy)
+aportaya-entregas	Up 46 seconds (healthy)
+aportaya-erp	Up 46 seconds (healthy)
+aportaya-garantia	Up 49 seconds (healthy)
+aportaya-gateway	Up 44 seconds (healthy)
+aportaya-grupos	Up 43 seconds (healthy)
+aportaya-identidad	Up About a minute (healthy)
+aportaya-inversiones	Up 48 seconds (healthy)
+aportaya-kafka	Up 4 minutes (healthy)
+aportaya-nginx	Up 47 seconds (healthy)
+aportaya-notificaciones	Up 45 seconds (healthy)
+aportaya-nucleo-financiero	Up 49 seconds (healthy)
+aportaya-organizador	Up 44 seconds (healthy)
+aportaya-pgbouncer	Up 4 minutes (healthy)
+aportaya-postgres	Up 4 minutes (healthy)
+aportaya-publicidad	Up 43 seconds (healthy)
+aportaya-redis	Up 4 minutes (healthy)
+aportaya-s3-doble	Up About a minute
+aportaya-tarifas	Up 43 seconds (healthy)
+aportaya-transparencia	Up 50 seconds (healthy)
+[ciclo 02:04:39] nginx /nginx-vivo -> 200
+
+real	4m7.540s
+user	0m56.496s
+sys	0m7.884s
+RC=0

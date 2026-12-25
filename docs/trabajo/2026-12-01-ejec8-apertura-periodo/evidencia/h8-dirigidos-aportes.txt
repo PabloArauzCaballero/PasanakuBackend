@@ -1,0 +1,26 @@
+
+35 tests completed, 1 failed
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':servicios:aportes:webTest'.
+> There were failing tests. See the report at: file:///home/user/PasanakuBackend/servicios/aportes/build/reports/tests/webTest/index.html
+
+* Try:
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+
+BUILD FAILED in 38s
+aportes.CU100AvisoSimuladoTest" tests="5" skipped="0" failures="0" errors="0"
+aportes.CU21EventoDeAporteTest" tests="6" skipped="0" failures="0" errors="0"
+aportes.ArquitecturaTest" tests="8" skipped="0" failures="0" errors="0"
+aportes.infraestructura.clientes.HechosDeGruposPorHttpTest" tests="11" skipped="0" failures="0" errors="0"
+testsuite name="POST /aportes/obligaciones/{id}/pagos — cobrar" tests="12" skipped="0" failures="0" errors="0"
+testsuite name="POST /aportes/obligaciones/{id}/pagos (se retira): solo lo que fijaria el servidor" tests="7" skipped="0" failures="1" errors="0"
+testsuite name="POST /aportes/obligaciones/{id}/pago-con-saldo" tests="16" skipped="0" failures="0" errors="0"
+nucleofinanciero.ArquitecturaTest" tests="5" skipped="0" failures="0" errors="0"
+nucleofinanciero.consumo.ConsumidorDeAportesKafkaTest" tests="4" skipped="0" failures="0" errors="0"
+--- 1.ª corrida: webTest 1 FAIL (verify de la firma vieja de 5 argumentos en PagoConSaldoWebTest#conSaldo: TEST_BUG, la ruta ahora pasa el rotulo; se ajusta la firma esperando Optional.empty()) ---
+testsuite name="POST /aportes/obligaciones/{id}/pagos — cobrar" tests="12" skipped="0" failures="0" errors="0"
+testsuite name="POST /aportes/obligaciones/{id}/pagos (se retira): solo lo que fijaria el servidor" tests="7" skipped="0" failures="0" errors="0"
+testsuite name="POST /aportes/obligaciones/{id}/pago-con-saldo" tests="16" skipped="0" failures="0" errors="0"

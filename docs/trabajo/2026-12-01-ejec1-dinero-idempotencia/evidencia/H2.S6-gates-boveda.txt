@@ -1,0 +1,45 @@
+$ python3 -I scripts/verificar_boveda.py
+          cifras vigentes: 115 casos de uso · 363 tablas · 341 entidades · 198 restricciones · 56 ADR
+
+TODO OK
+exit=0
+$ python3 -I scripts/verificar_criterios.py
+casos de uso implementados y verificados: 110
+pendientes de implementar (5): CU-05 (identidad), CU-23 (garantia), CU-26 (garantia), CU-51 (aportes), CU-57 (nucleo-financiero)
+Sin divergencias entre la boveda y el codigo.
+exit=0
+$ python3 -I scripts/verificar_narrativas.py
+  OK    · columnas con explicación de negocio: 4000/4373 (piso 3734)
+
+Sin fallas.
+exit=0
+$ python3 -I scripts/test_catalogo_de_datos.py
+Ran 13 tests in 0.172s
+
+OK
+exit=0
+$ python3 -I scripts/verificar_pruebas_web.py
+operaciones con el estado HTTP fuera de su contrato: 25
+servicios con sabana de seguridad: 15
+La capa web esta cubierta segun ADR-043.
+exit=0
+$ python3 -I scripts/validar_flujos.py
+  AVISO · recarga-y-retiro.yaml: paso `instruir-pago` SIN CABLEAR — H8-01 · Ningún trabajo, endpoint ni consumidor llama a RetirosConProveedor.despachar ni a CU11RetirarSaldo.instruirPago en producción; el evento nucleo_financiero.retiro_autorizado se publica y nadie lo consume. Una orden AUTORIZADA queda retenida sin instruirse. Decisión tomada (P-09, ADR-055 E9): instrucción automática con controles; falta el código (F3.S5.M2).
+
+Sin fallas.
+exit=0
+$ python3 -I scripts/catalogo_de_datos.py --escribir && git diff --exit-code (segunda corrida)
+ docs/catalogo-de-datos.md                          | 12 ++--
+ .../main/resources/catalogo/catalogo-datos.json    | 70 ++++++++++++++++++----
+ 2 files changed, 67 insertions(+), 15 deletions(-)
+$ python3 scripts/generar_ddl.py && python3 scripts/extraer_sql.py && git status --short sql/ (no deben aparecer cambios nuevos fuera de los ya listados)
+generar_ddl exit=0
+extraer_sql exit=0
+ M sql/10_tablas/04_entregas_fondo/deduccion_entrega.sql
+ M sql/10_tablas/08_garantia_incumplimiento/abono_recuperacion.sql
+ M sql/10_tablas/08_garantia_incumplimiento/movimiento_fondo.sql
+ M sql/10_tablas/11_tarifas_comisiones/devolucion_comision.sql
+ M sql/15_infra/columnas_agregadas.sql
+ M sql/15_infra/nulabilidad.sql
+ M sql/40_reglas/restricciones.sql
+ M sql/60_semillas/24-metadata-comentarios.sql

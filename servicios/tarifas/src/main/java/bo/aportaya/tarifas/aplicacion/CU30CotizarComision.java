@@ -5,16 +5,17 @@ import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.EventoDominio;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import bo.aportaya.tarifas.dominio.CalculoDeComision;
 import bo.aportaya.tarifas.dominio.MetodoDeCalculo;
 import bo.aportaya.tarifas.dominio.PoliticaDeRedondeo;
-import bo.aportaya.tarifas.dominio.SegmentoAplicable;
 import bo.aportaya.tarifas.dominio.VigenciaDeCotizacion;
 import bo.aportaya.tarifas.infraestructura.CotizacionRepositorio;
 import bo.aportaya.tarifas.infraestructura.TarifarioRepositorio;
+import bo.aportaya.tarifas.infraestructura.TipoDeCambioRepositorio;
 import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
@@ -49,6 +50,9 @@ public class CU30CotizarComision {
     private final Outbox outbox;
     private final Reloj reloj;
     private final Duration vigenciaDeLaCotizacion;
+    private final ConversionConTipoDeCambioOficial conversion;
+    private final TipoDeCambioRepositorio tiposDeCambio;
+    private final String fuenteDelTipoDeCambio;
 
     public CU30CotizarComision(
             Datos datos,
@@ -56,13 +60,19 @@ public class CU30CotizarComision {
             CotizacionRepositorio cotizaciones,
             Outbox outbox,
             Reloj reloj,
-            @Value("${aportaya.comisiones.vigencia-de-cotizacion}") Duration vigenciaDeLaCotizacion) {
+            @Value("${aportaya.comisiones.vigencia-de-cotizacion}") Duration vigenciaDeLaCotizacion,
+            ConversionConTipoDeCambioOficial conversion,
+            TipoDeCambioRepositorio tiposDeCambio,
+            @Value("${aportaya.tarifas.tipo-cambio.fuente}") String fuenteDelTipoDeCambio) {
         this.datos = datos;
         this.tarifarios = tarifarios;
         this.cotizaciones = cotizaciones;
         this.outbox = outbox;
         this.reloj = reloj;
         this.vigenciaDeLaCotizacion = vigenciaDeLaCotizacion;
+        this.conversion = conversion;
+        this.tiposDeCambio = tiposDeCambio;
+        this.fuenteDelTipoDeCambio = fuenteDelTipoDeCambio;
     }
 
     @Transactional
@@ -98,7 +108,7 @@ public class CU30CotizarComision {
             // AP-CU30-01. El CU pide registrar una cotizacion en cero «y no omitirla»,
             // pero `cotizacion_comision.concepto_tarifa_id` es NOT NULL: sin concepto
             // la fila no se puede guardar. Manda la DDL; el hueco esta declarado en
-            // planes/informes/carril-2B.md. Se responde que es gratuita, sin inventar
+            // docs/planes/informes/carril-2B.md. Se responde que es gratuita, sin inventar
             // un concepto para poder escribir la fila.
             var elegido = tarifarios
                     .concepto(dsl, tarifarioId, entrada.hechoGenerador())
@@ -109,30 +119,44 @@ public class CU30CotizarComision {
                             Map.of("tarifarioId", tarifarioId.toString(), "gratuita", "true")));
             MetodoDeCalculo.exigirCoherencia(elegido.metodoCalculo(), elegido.valorFijo(), elegido.valorPorcentual());
 
+            // D14 (Pablo, 2026-12-08): si el importe viene en otra moneda que la del tarifario, se convierte con el
+            // tipo de
+            // cambio OFICIAL (BCB) y la fecha y la fuente usadas quedan en el desglose. Sin cotizacion valida no se
+            // cobra
+            // (AP-CU30-05): antes el numero se leia como si ya estuviera en la moneda del tarifario. Misma moneda: el
+            // camino de siempre, sin linea de conversion.
+            Dinero montoBase = entrada.montoBase();
+            Optional<CalculoDeComision.LineaDesglose> lineaDeConversion = Optional.empty();
+            Moneda monedaDelTarifario =
+                    tarifarios.monedaBase(dsl, tarifarioId).map(Moneda::valueOf).orElse(montoBase.moneda());
+            if (monedaDelTarifario != montoBase.moneda()) {
+                var convertido = conversion.convertir(
+                        montoBase,
+                        monedaDelTarifario,
+                        // La fecha de la cotizacion oficial es la de Bolivia (D29): con la fecha UTC, de 20:00 a 24:00
+                        // en
+                        // La Paz «hoy» ya seria manana y una cotizacion vigente envejeceria un dia antes de tiempo.
+                        reloj.hoy(),
+                        tiposDeCambio.fuente(dsl, fuenteDelTipoDeCambio));
+                montoBase = convertido.convertido();
+                lineaDeConversion = Optional.of(new CalculoDeComision.LineaDesglose(
+                        "TIPO_DE_CAMBIO", convertido.tipoDeCambio().detalle(), convertido.convertido()));
+            }
+
             var regla = tarifarios
-                    .regla(dsl, elegido.id(), entrada.montoBase().monto(), ahora)
+                    .regla(dsl, elegido.id(), montoBase.monto(), ahora)
                     .orElse(null);
             PoliticaDeRedondeo redondeo =
                     tarifarios.redondeo(dsl, elegido.politicaRedondeoId()).orElseGet(PoliticaDeRedondeo::alCentavo);
 
             var calculo = CalculoDeComision.calcular(
-                    entrada.montoBase(),
+                    montoBase,
                     elegido.paraCalculo(regla),
                     tarifarios.impuestosVigentes(dsl, ahora.toLocalDate()),
-                    entrada.descuento().orElse(Dinero.cero(entrada.montoBase().moneda())),
                     redondeo);
 
-            // El segmento aplicado se guarda en el DESGLOSE, no en una columna:
-            // `cotizacion_comision` no tiene `segmento_id` y no se inventa una.
-            // Seis meses despues hay que poder decir por que pago eso, y la respuesta
-            // vive en la fila, no en que los criterios no hayan cambiado desde entonces.
             var desglose = new java.util.ArrayList<>(calculo.desglose());
-            entrada.segmentoAplicado()
-                    .ifPresent(segmento -> desglose.add(new CalculoDeComision.LineaDesglose(
-                            "SEGMENTO",
-                            segmento.motivo(),
-                            entrada.descuento()
-                                    .orElse(Dinero.cero(entrada.montoBase().moneda())))));
+            lineaDeConversion.ifPresent(desglose::add);
 
             var vigencia = VigenciaDeCotizacion.desde(ahora, vigenciaDeLaCotizacion);
             UUID cotizacionId = cotizaciones.guardar(
@@ -217,10 +241,7 @@ public class CU30CotizarComision {
             String referenciaTipo,
             UUID referenciaId,
             Dinero montoBase,
-            Optional<UUID> grupoId,
-            Optional<Dinero> descuento,
-            /** El segmento que rige para este usuario, ya resuelto por CU-36. */
-            Optional<SegmentoAplicable.Eleccion> segmentoAplicado) {}
+            Optional<UUID> grupoId) {}
 
     public record SalidaCotizacion(
             UUID cotizacionId,

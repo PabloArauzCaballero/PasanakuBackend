@@ -1,0 +1,80 @@
+$ identify -format "%f %wx%h %[channels] %b" + file, por archivo
+packages/diseno_flutter/assets/categorias/almacen/2.0x/icono.webp	240x240 srgba	12454 B	RIFF (little-endian) data, Web/P image
+packages/diseno_flutter/assets/categorias/almacen/3.0x/icono.webp	360x360 srgba	20662 B	RIFF (little-endian) data, Web/P image
+packages/diseno_flutter/assets/categorias/almacen/fuente/icono_1080.png	1080x1080 srgba	986542 B	PNG image data, 1080 x 1080, 8-bit/color RGBA, non-interlace
+packages/diseno_flutter/assets/categorias/almacen/icono.webp	120x120 srgba	5394 B	RIFF (little-endian) data, Web/P image
+packages/diseno_flutter/assets/categorias/bebes/2.0x/icono.webp	240x240 srgba	7294 B	RIFF (little-endian) data, Web/P image
+packages/diseno_flutter/assets/categorias/bebes/3.0x/icono.webp	360x360 srgba	11912 B	RIFF (little-endian) data, Web/P image
+packages/diseno_flutter/assets/categorias/bebes/fuente/icono_1080.png	1080x1080 srgba	358260 B	PNG image data, 1080 x 1080, 8-bit/color RGBA, non-interlace
+packages/diseno_flutter/assets/categorias/bebes/icono.webp	120x120 srgba	3462 B	RIFF (little-endian) data, Web/P image
+packages/diseno_flutter/assets/categorias/belleza/2.0x/icono.webp	240x240 srgba	11530 B	RIFF (little-endian) data, Web/P image
+packages/diseno_flutter/assets/categorias/belleza/3.0x/icono.webp	360x360 srgba	19160 B	RIFF (little-endian) data, Web/P image
+packages/diseno_flutter/assets/categorias/belleza/fuente/icono_1080.png	1080x1080 srgba	859785 B	PNG image data, 1080 x 1080, 8-bit/color RGBA, non-interlace
+packages/diseno_flutter/assets/categorias/belleza/icono.webp	120x120 srgba	5306 B	RIFF (little-endian) data, Web/P image
+packages/diseno_flutter/assets/categorias/deportes/2.0x/icono.webp	240x240 srgba	11798 B	RIFF (little-endian) data, Web/P image
+packages/diseno_flutter/assets/categorias/deportes/3.0x/icono.webp	360x360 srgba	19772 B	RIFF (little-endian) data, Web/P image
+packages/diseno_flutter/assets/categorias/deportes/fuente/icono_1080.png	1080x1080 srgba	760398 B	PNG image data, 1080 x 1080, 8-bit/color RGBA, non-interlace
+packages/diseno_flutter/assets/categorias/deportes/icono.webp	120x120 srgba	5200 B	RIFF (little-endian) data, Web/P image
+packages/diseno_flutter/assets/categorias/educacion/2.0x/icono.webp	240x240 srgba	10222 B	RIFF (little-endian) data, Web/P image
+packages/diseno_flutter/assets/categorias/educacion/3.0x/icono.webp	360x360 srgba	17062 B	RIFF (little-endian) data, Web/P image
+packages/diseno_flutter/assets/categorias/educacion/fuente/icono_1080.png	1080x1080 srgba	816362 B	PNG image data, 1080 x 1080, 8-bit/color RGBA, non-interlace
+packages/diseno_flutter/assets/categorias/educacion/icono.webp	120x120 srgba	4648 B	RIFF (little-endian) data, Web/P image
+packages/diseno_flutter/assets/categorias/ferreteria/2.0x/icono.webp	240x240 srgba	11722 B	RIFF (little-endian) data, Web/P image
+packages/diseno_flutter/assets/categorias/ferreteria/3.0x/icono.webp	360x360 srgba	19904 B	RIFF (little-endian) data, Web/P image
+packages/diseno_flutter/assets/categorias/ferreteria/fuente/icono_1080.png	1080x1080 srgba	709352 B	PNG image data, 1080 x 1080, 8-bit/color RGBA, non-interlace
+packages/diseno_flutter/assets/categorias/ferreteria/icono.webp	120x120 srgba	5298 B	RIFF (little-endian) data, Web/P image
+packages/diseno_flutter/assets/categorias/hogar/2.0x/icono.webp	240x240 srgba	9952 B	RIFF (little-endian) data, Web/P image
+packages/diseno_flutter/assets/categorias/hogar/3.0x/icono.webp	360x360 srgba	16660 B	RIFF (little-endian) data, Web/P image
+packages/diseno_flutter/assets/categorias/hogar/fuente/icono_1080.png	1080x1080 srgba	726788 B	PNG image data, 1080 x 1080, 8-bit/color RGBA, non-interlace
+packages/diseno_flutter/assets/categorias/hogar/icono.webp	120x120 srgba	4520 B	RIFF (little-endian) data, Web/P image
+packages/diseno_flutter/assets/categorias/mascotas/2.0x/icono.webp	240x240 srgba	11100 B	RIFF (little-endian) data, Web/P image
+packages/diseno_flutter/assets/categorias/mascotas/3.0x/icono.webp	360x360 srgba	18158 B	RIFF (little-endian) data, Web/P image
+packages/diseno_flutter/assets/categorias/mascotas/fuente/icono_1080.png	1080x1080 srgba	738921 B	PNG image data, 1080 x 1080, 8-bit/color RGBA, non-interlace
+packages/diseno_flutter/assets/categorias/mascotas/icono.webp	120x120 srgba	4930 B	RIFF (little-endian) data, Web/P image
+packages/diseno_flutter/assets/categorias/moda/2.0x/icono.webp	240x240 srgba	9138 B	RIFF (little-endian) data, Web/P image
+packages/diseno_flutter/assets/categorias/moda/3.0x/icono.webp	360x360 srgba	15202 B	RIFF (little-endian) data, Web/P image
+packages/diseno_flutter/assets/categorias/moda/fuente/icono_1080.png	1080x1080 srgba	817968 B	PNG image data, 1080 x 1080, 8-bit/color RGBA, non-interlace
+packages/diseno_flutter/assets/categorias/moda/icono.webp	120x120 srgba	4210 B	RIFF (little-endian) data, Web/P image
+packages/diseno_flutter/assets/categorias/movilidad/2.0x/icono.webp	240x240 srgba	10662 B	RIFF (little-endian) data, Web/P image
+packages/diseno_flutter/assets/categorias/movilidad/3.0x/icono.webp	360x360 srgba	18094 B	RIFF (little-endian) data, Web/P image
+packages/diseno_flutter/assets/categorias/movilidad/fuente/icono_1080.png	1080x1080 srgba	705594 B	PNG image data, 1080 x 1080, 8-bit/color RGBA, non-interlace
+packages/diseno_flutter/assets/categorias/movilidad/icono.webp	120x120 srgba	4782 B	RIFF (little-endian) data, Web/P image
+packages/diseno_flutter/assets/categorias/restaurantes/2.0x/icono.webp	240x240 srgba	11286 B	RIFF (little-endian) data, Web/P image
+packages/diseno_flutter/assets/categorias/restaurantes/3.0x/icono.webp	360x360 srgba	19218 B	RIFF (little-endian) data, Web/P image
+packages/diseno_flutter/assets/categorias/restaurantes/fuente/icono_1080.png	1080x1080 srgba	537063 B	PNG image data, 1080 x 1080, 8-bit/color RGBA, non-interlace
+packages/diseno_flutter/assets/categorias/restaurantes/icono.webp	120x120 srgba	5196 B	RIFF (little-endian) data, Web/P image
+packages/diseno_flutter/assets/categorias/salud/2.0x/icono.webp	240x240 srgba	8974 B	RIFF (little-endian) data, Web/P image
+packages/diseno_flutter/assets/categorias/salud/3.0x/icono.webp	360x360 srgba	14606 B	RIFF (little-endian) data, Web/P image
+packages/diseno_flutter/assets/categorias/salud/fuente/icono_1080.png	1080x1080 srgba	839648 B	PNG image data, 1080 x 1080, 8-bit/color RGBA, non-interlace
+packages/diseno_flutter/assets/categorias/salud/icono.webp	120x120 srgba	4132 B	RIFF (little-endian) data, Web/P image
+packages/diseno_flutter/assets/categorias/servicios/2.0x/icono.webp	240x240 srgba	11336 B	RIFF (little-endian) data, Web/P image
+packages/diseno_flutter/assets/categorias/servicios/3.0x/icono.webp	360x360 srgba	18716 B	RIFF (little-endian) data, Web/P image
+packages/diseno_flutter/assets/categorias/servicios/fuente/icono_1080.png	1080x1080 srgba	825928 B	PNG image data, 1080 x 1080, 8-bit/color RGBA, non-interlace
+packages/diseno_flutter/assets/categorias/servicios/icono.webp	120x120 srgba	5136 B	RIFF (little-endian) data, Web/P image
+packages/diseno_flutter/assets/categorias/tecnologia/2.0x/icono.webp	240x240 srgba	7486 B	RIFF (little-endian) data, Web/P image
+packages/diseno_flutter/assets/categorias/tecnologia/3.0x/icono.webp	360x360 srgba	12038 B	RIFF (little-endian) data, Web/P image
+packages/diseno_flutter/assets/categorias/tecnologia/fuente/icono_1080.png	1080x1080 srgba	544339 B	PNG image data, 1080 x 1080, 8-bit/color RGBA, non-interlace
+packages/diseno_flutter/assets/categorias/tecnologia/icono.webp	120x120 srgba	3504 B	RIFF (little-endian) data, Web/P image
+
+$ chequeo @3x <= 61440 B
+PASS 20662 packages/diseno_flutter/assets/categorias/almacen/3.0x/icono.webp
+PASS 11912 packages/diseno_flutter/assets/categorias/bebes/3.0x/icono.webp
+PASS 19160 packages/diseno_flutter/assets/categorias/belleza/3.0x/icono.webp
+PASS 19772 packages/diseno_flutter/assets/categorias/deportes/3.0x/icono.webp
+PASS 17062 packages/diseno_flutter/assets/categorias/educacion/3.0x/icono.webp
+PASS 19904 packages/diseno_flutter/assets/categorias/ferreteria/3.0x/icono.webp
+PASS 16660 packages/diseno_flutter/assets/categorias/hogar/3.0x/icono.webp
+PASS 18158 packages/diseno_flutter/assets/categorias/mascotas/3.0x/icono.webp
+PASS 15202 packages/diseno_flutter/assets/categorias/moda/3.0x/icono.webp
+PASS 18094 packages/diseno_flutter/assets/categorias/movilidad/3.0x/icono.webp
+PASS 19218 packages/diseno_flutter/assets/categorias/restaurantes/3.0x/icono.webp
+PASS 14606 packages/diseno_flutter/assets/categorias/salud/3.0x/icono.webp
+PASS 18716 packages/diseno_flutter/assets/categorias/servicios/3.0x/icono.webp
+PASS 12038 packages/diseno_flutter/assets/categorias/tecnologia/3.0x/icono.webp
+
+$ conteos
+webp: 42 (esperado 42)
+masters: 14 (esperado 14)
+pubspec entradas: 14 (esperado 14; cuenta líneas '- assets/categorias/')
+docs/trabajo/2026-12-05-marketplace-socios/evidencia/l4-hoja-claro.png PNG 1480x728 1480x728+0+0 8-bit sRGB 378281B 0.000u 0:00.000
+docs/trabajo/2026-12-05-marketplace-socios/evidencia/l4-hoja-oscuro.png PNG 1480x728 1480x728+0+0 8-bit sRGB 365118B 0.000u 0:00.000

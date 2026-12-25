@@ -1,0 +1,7 @@
+ .../garantia/aplicacion/CU29DevolverFondo.java     |   3 +-
+ .../garantia/infraestructura/FondoRepositorio.java |   1 -
+ .../aportaya/garantia/CU25DescargoRolRealTest.java | 245 +++++++++++++++++++++
+ .../java/bo/aportaya/garantia/CU25RolRealTest.java | 213 +++---------------
+ .../bo/aportaya/garantia/CUIngresoAlFondoTest.java |   3 +-
+ .../bo/aportaya/garantia/FondoRepositorioTest.java |  12 +-
+ 6 files changed, 282 insertions(+), 195 deletions(-)

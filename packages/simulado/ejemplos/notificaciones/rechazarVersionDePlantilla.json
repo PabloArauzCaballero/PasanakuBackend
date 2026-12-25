@@ -1,0 +1,113 @@
+{
+  "servicio": "notificaciones",
+  "operacion": "rechazarVersionDePlantilla",
+  "metodo": "post",
+  "ruta": "/notificaciones/plantillas/versiones/{versionId}/rechazo",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "plantillaId": "386614a5-077f-4b73-8f19-3fd63fe54018",
+        "codigo": "codigo",
+        "canal": "CORREO",
+        "versionId": "ba015a42-a6d3-49ca-8cd2-638860d4940c",
+        "version": 1,
+        "idioma": "idioma",
+        "asunto": "asunto",
+        "cuerpo": "cuerpo",
+        "variables": [
+          {
+            "nombre": "FFFFFFFFFFFFFFFFFFFF",
+            "tipo": "string"
+          }
+        ],
+        "estadoRevision": "PENDIENTE",
+        "propuestaPorMi": true,
+        "revisadaEn": "2026-01-15T10:30:00Z",
+        "motivoRechazo": "motivoRechazo"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "plantillaId": "386614a5-077f-4b73-8f19-3fd63fe54018",
+        "codigo": "codigo",
+        "canal": "CORREO",
+        "versionId": "ba015a42-a6d3-49ca-8cd2-638860d4940c",
+        "version": 0,
+        "idioma": "idioma",
+        "asunto": "asunto",
+        "cuerpo": "cuerpo",
+        "variables": [],
+        "estadoRevision": "PENDIENTE",
+        "propuestaPorMi": false,
+        "revisadaEn": "2026-01-15T10:30:00Z",
+        "motivoRechazo": "motivoRechazo"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "plantillaId": "386614a5-077f-4b73-8f19-3fd63fe54018",
+        "codigo": "codigo",
+        "canal": "CORREO",
+        "versionId": "ba015a42-a6d3-49ca-8cd2-638860d4940c",
+        "version": 1,
+        "idioma": "idioma",
+        "asunto": "asunto",
+        "cuerpo": "cuerpo",
+        "variables": [
+          {
+            "nombre": "FFFFFFFFFFFFFFFFFFFF",
+            "tipo": "string"
+          }
+        ],
+        "estadoRevision": "PENDIENTE",
+        "propuestaPorMi": true,
+        "revisadaEn": "2026-01-15T10:30:00Z",
+        "motivoRechazo": "motivoRechazo"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "plantillaId": "386614a5-077f-4b73-8f19-3fd63fe54018",
+        "codigo": "codigo",
+        "canal": "CORREO",
+        "versionId": "ba015a42-a6d3-49ca-8cd2-638860d4940c",
+        "version": 1,
+        "idioma": "idioma",
+        "asunto": "asunto",
+        "cuerpo": "cuerpo",
+        "variables": [
+          {
+            "nombre": "FFFFFFFFFFFFFFFFFFFF",
+            "tipo": "string"
+          }
+        ],
+        "estadoRevision": "PENDIENTE",
+        "propuestaPorMi": true,
+        "revisadaEn": "2026-01-15T10:30:00Z",
+        "motivoRechazo": "motivoRechazo"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU80-10",
+        "mensaje": "Mismo proponente",
+        "detalle": {},
+        "trazaId": "traza-rechazarVersionDePlantilla-rechazo"
+      }
+    }
+  }
+}

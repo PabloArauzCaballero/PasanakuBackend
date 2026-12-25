@@ -39,6 +39,8 @@ class ArranqueTest {
         registro.add("spring.datasource.password", contenedor::getPassword);
         registro.add("spring.kafka.bootstrap-servers", () -> "localhost:9092");
         registro.add("aportaya.jwt.jwks-uri", () -> "http://identidad:8080/.well-known/jwks.json");
+        // F4.L5.M52: la clave de la cuenta de servicio no tiene valor por omision (regla 90.3.4); vacia = sin cuenta.
+        registro.add("TRANSPARENCIA_SERVICIO_CLAVE", () -> "");
         registro.add("SEGURIDAD_PIMIENTA", () -> "pimienta-de-prueba");
         // Del almacen de secretos en produccion. Aca, un valor de prueba: lo que se
         // comprueba es que el proceso EXIGE la clave, no cual es.

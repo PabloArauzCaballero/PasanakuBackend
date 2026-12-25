@@ -1,0 +1,42 @@
+## A) base EXISTENTE (la de dev da44e755 ya aplicada): aplicar ×2
+$ psql -d pasanaku -v ON_ERROR_STOP=1 -q -f sql/aplicar.sql   # corrida 1
+EXIT=0
+$ psql -d pasanaku -v ON_ERROR_STOP=1 -q -f sql/aplicar.sql   # corrida 2
+EXIT=0
+svc_notificaciones notificaciones.cola_envio DELETE=true
+svc_identidad identidad.rol_permiso DELETE=true
+svc_transparencia transparencia.puntaje_reputacion DELETE=true
+svc_transparencia transparencia.componente_score DELETE=true
+svc_cumplimiento cumplimiento.beneficiario_final DELETE=false
+svc_identidad identidad.factor_mfa DELETE=false
+svc_identidad identidad.borrador_onboarding DELETE=true
+svc_notificaciones notificaciones.envio_notificacion DELETE=false
+total svc_* con DELETE sobre tablas append-only: 0
+total GRANT DELETE de svc_* en la base: 5
+
+## B) base NUEVA desde cero: aplicar ×2
+NOTICE:  database "pasanaku_nueva" does not exist, skipping
+$ psql -d pasanaku_nueva -v ON_ERROR_STOP=1 -q -f sql/aplicar.sql   # corrida 1
+EXIT=0
+$ psql -d pasanaku_nueva -v ON_ERROR_STOP=1 -q -f sql/aplicar.sql   # corrida 2
+EXIT=0
+svc_notificaciones notificaciones.cola_envio DELETE=true
+svc_identidad identidad.rol_permiso DELETE=true
+svc_transparencia transparencia.puntaje_reputacion DELETE=true
+svc_transparencia transparencia.componente_score DELETE=true
+svc_cumplimiento cumplimiento.beneficiario_final DELETE=false
+svc_identidad identidad.factor_mfa DELETE=false
+svc_identidad identidad.borrador_onboarding DELETE=true
+svc_notificaciones notificaciones.envio_notificacion DELETE=false
+total svc_* con DELETE sobre tablas append-only: 0
+total GRANT DELETE de svc_* en la base: 5
+## C) deriva fuente -> sql/: dos regeneraciones seguidas producen el mismo árbol
+$ python3 scripts/generar_ddl.py && (find sql -type f | sort | xargs sha256sum | sha256sum)   # ×2
+EXIT=0 huella=a008a1ee62e7765e
+EXIT=0 huella=a008a1ee62e7765e
+$ git status --porcelain -- sql scripts
+ M scripts/generar_ddl.py
+ M sql/00_base/03_permisos.sql
+(solo los dos archivos de esta rama; metadata_enriquecida.json y sembrar.sql se reescriben idénticos)
+
+## D) deriva base <-> entidades jOOQ: el cambio es solo de privilegios (GRANT), no altera columnas ni nulabilidad; el gate EsquemaAlDiaRepositorioTest corre en la regresión de cada servicio (H1.S5.M2).

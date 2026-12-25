@@ -29,8 +29,17 @@ import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandl
 class ArranqueTest {
 
     /** Los prefijos reservados de este servicio (scripts/modelo.py). */
-    private static final java.util.List<String> PREFIJOS =
-            java.util.List.of("/identidad", "/usuarios", "/sesion", "/sesiones", "/roles");
+    private static final java.util.List<String> PREFIJOS = java.util.List.of(
+            "/identidad",
+            "/usuarios",
+            "/usuarios-internos",
+            "/sesion",
+            "/sesiones",
+            "/roles",
+            "/permisos",
+            "/cuentas-servicio",
+            "/cuenta",
+            "/usuarios-de-socio");
 
     @DynamicPropertySource
     static void configuracion(DynamicPropertyRegistry registro) {
@@ -41,6 +50,15 @@ class ArranqueTest {
         registro.add("spring.kafka.bootstrap-servers", () -> "localhost:9092");
         registro.add("aportaya.jwt.jwks-uri", () -> "http://identidad:8080/.well-known/jwks.json");
         registro.add("SEGURIDAD_PIMIENTA", () -> "pimienta-de-prueba");
+        // F1.L4.M03: la prueba es un entorno descartable (clave de firma en memoria) y la
+        // clave de invitaciones se valida al arrancar.
+        registro.add("aportaya.entorno.descartable", () -> "true");
+        registro.add("INVITACIONES_CLAVE", () -> "invitaciones-sinteticas-de-prueba-0000000000");
+        // Llave SINTETICA de prueba para el secreto TOTP (F1.S3.M2): sin ella el contexto no arranca.
+        registro.add("MFA_LLAVES", () -> "1:llave-sintetica-de-prueba-de-32-caracteres-o-mas");
+        registro.add("MFA_LLAVE_VIGENTE", () -> "1");
+        // REV-13 B7: obligatoria y sin valor por omision. Fecha SINTETICA de prueba (la real la decide Pablo, P-18).
+        registro.add("IDENTIDAD_STEP_UP_V1_HASTA", () -> "2026-12-15T00:00:00Z");
         // El servidor de archivos: desde que el alta sube la foto del carnet, el contexto
         // no levanta sin estas tres. Apuntan a un MinIO que no existe a proposito — esta
         // prueba comprueba que el contexto ARRANCA, no que se pueda guardar un archivo.

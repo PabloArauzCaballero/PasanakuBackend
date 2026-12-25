@@ -1,0 +1,17 @@
+# R2-1 · DoD gradle de publicidad sobre el merge con dev — 2026-12-06T14:53:30Z
+Postgres desechable pg630 (postgres:16, 127.0.0.1:5433) con sql/aplicar.sql -> EXIT=0; contenedor borrado al terminar; lock /private/tmp/pasanaku-gradle.lock tomado y liberado
+$ ./gradlew :servicios:publicidad:spotlessApply :servicios:publicidad:check :servicios:publicidad:integrationTest
+> Task :servicios:publicidad:integrationTest
+> Task :servicios:publicidad:test
+> Task :servicios:publicidad:webTest
+> Task :servicios:publicidad:testBarrido
+> Task :servicios:publicidad:cobertura
+> Task :servicios:publicidad:check
+BUILD SUCCESSFUL in 1m 34s
+EXIT=0
+
+Conteos (build/test-results/*/TEST-*.xml):
+test: tests=38 failures=0 errors=0 skipped=0
+webTest: tests=67 failures=0 errors=0 skipped=0 (incluye SugerenciasLeidasWebTest 6/6 y MisComprasWebTest 8/8)
+integrationTest: tests=123 failures=0 errors=0 skipped=0
+testBarrido: tests=2 failures=0 errors=0 skipped=0

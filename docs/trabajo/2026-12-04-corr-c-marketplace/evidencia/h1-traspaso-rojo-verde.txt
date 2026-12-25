@@ -1,0 +1,13 @@
+### ROJO: seccion_del_grupo.dart de origin/dev
+00:00 +0: loading /Users/pablo/Documents/GitHub/Pasanaku/.claude/worktrees/agent-a76ed6b68b45cbf19/apps/movil/test/pasanaku/traspaso_desde_el_grupo_test.dart
+00:00 +0: titular de un cupo: ve «Traspasar mi cupo» y abre el de SU cupo
+Expected: exactly one matching candidate
+  Actual: _KeyWidgetFinder:<Found 0 widgets with key [<'traspasar-mi-cupo'>]: []>
+   Which: means none were found but one was expected
+00:01 +0 -1: titular de un cupo: ve «Traspasar mi cupo» y abre el de SU cupo [E]
+00:01 +0 -1: sin cupo propio en el grupo: la puerta no aparece
+00:01 +1 -1: el detalle falla: hay error accionable y no hay puerta
+00:01 +2 -1: Some tests failed.
+### VERDE: con AccesoAlTraspaso en VistaDelGrupo
+00:05 +34: All tests passed!
+exit_verde=0

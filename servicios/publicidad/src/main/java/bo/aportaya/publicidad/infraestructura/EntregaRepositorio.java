@@ -142,34 +142,82 @@ public class EntregaRepositorio {
                 .execute();
     }
 
-    public UUID registrarImpresion(
-            DSLContext dsl, UUID anuncioId, UUID usuarioId, BigDecimal costo, String moneda, OffsetDateTime ahora) {
-
-        UUID id = UUID.randomUUID();
-        dsl.insertInto(DSL.table(DSL.name(ESQUEMA, "impresion_anuncio")))
-                .set(DSL.field("id", UUID.class), id)
-                .set(DSL.field("anuncio_id", UUID.class), anuncioId)
-                .set(DSL.field("usuario_id", UUID.class), usuarioId)
-                .set(DSL.field("mostrada_en", OffsetDateTime.class), ahora)
-                .set(DSL.field("costo", BigDecimal.class), costo)
-                .set(DSL.field("moneda", String.class), moneda)
-                .execute();
-        return id;
+    /** La impresion que ya cobro esa clave, si la hay: el reintento no vuelve a cobrar (regla 91.1.4). */
+    public Optional<ImpresionCobrada> impresionDeLaClave(DSLContext dsl, String clave) {
+        return dsl.resultQuery(
+                        "SELECT id, anuncio_id, costo FROM publicidad.impresion_anuncio WHERE clave_idempotencia = ?",
+                        clave)
+                .fetchOptional(r -> new ImpresionCobrada(
+                        r.get("id", UUID.class), r.get("anuncio_id", UUID.class), r.get("costo", BigDecimal.class)));
     }
 
-    public UUID registrarClic(
-            DSLContext dsl, UUID impresionId, UUID usuarioId, BigDecimal costo, String moneda, OffsetDateTime ahora) {
+    /**
+     * Inserta la impresion; vacio si la clave ya la habia cobrado otra transaccion (indice UNIQUE parcial,
+     * R-PUB-15): entre el SELECT y el INSERT entra el duplicado.
+     */
+    public Optional<UUID> registrarImpresion(
+            DSLContext dsl,
+            UUID anuncioId,
+            UUID usuarioId,
+            BigDecimal costo,
+            String moneda,
+            String clave,
+            OffsetDateTime ahora) {
 
         UUID id = UUID.randomUUID();
-        dsl.insertInto(DSL.table(DSL.name(ESQUEMA, "clic_anuncio")))
-                .set(DSL.field("id", UUID.class), id)
-                .set(DSL.field("impresion_id", UUID.class), impresionId)
-                .set(DSL.field("usuario_id", UUID.class), usuarioId)
-                .set(DSL.field("clic_en", OffsetDateTime.class), ahora)
-                .set(DSL.field("costo", BigDecimal.class), costo)
-                .set(DSL.field("moneda", String.class), moneda)
-                .execute();
-        return id;
+        int filas = dsl.execute(
+                """
+                INSERT INTO publicidad.impresion_anuncio
+                    (id, anuncio_id, usuario_id, mostrada_en, costo, moneda, clave_idempotencia)
+                VALUES (?::uuid, ?::uuid, ?::uuid, ?::timestamptz, ?::numeric, ?, ?)
+                ON CONFLICT (clave_idempotencia) WHERE clave_idempotencia IS NOT NULL DO NOTHING
+                """,
+                id.toString(),
+                anuncioId.toString(),
+                usuarioId == null ? null : usuarioId.toString(),
+                ahora.toString(),
+                costo.toPlainString(),
+                moneda,
+                clave);
+        return filas == 1 ? Optional.of(id) : Optional.empty();
+    }
+
+    public record ImpresionCobrada(UUID id, UUID anuncioId, BigDecimal costo) {}
+
+    public record ClicCobrado(UUID id, BigDecimal costo) {}
+
+    /** El clic que ya cobro esa clave, si lo hay. */
+    public Optional<ClicCobrado> clicDeLaClave(DSLContext dsl, String clave) {
+        return dsl.resultQuery("SELECT id, costo FROM publicidad.clic_anuncio WHERE clave_idempotencia = ?", clave)
+                .fetchOptional(r -> new ClicCobrado(r.get("id", UUID.class), r.get("costo", BigDecimal.class)));
+    }
+
+    /** Vacio si la clave ya habia cobrado un clic (R-PUB-16). */
+    public Optional<UUID> registrarClic(
+            DSLContext dsl,
+            UUID impresionId,
+            UUID usuarioId,
+            BigDecimal costo,
+            String moneda,
+            String clave,
+            OffsetDateTime ahora) {
+
+        UUID id = UUID.randomUUID();
+        int filas = dsl.execute(
+                """
+                INSERT INTO publicidad.clic_anuncio
+                    (id, impresion_id, usuario_id, clic_en, costo, moneda, clave_idempotencia)
+                VALUES (?::uuid, ?::uuid, ?::uuid, ?::timestamptz, ?::numeric, ?, ?)
+                ON CONFLICT (clave_idempotencia) WHERE clave_idempotencia IS NOT NULL DO NOTHING
+                """,
+                id.toString(),
+                impresionId.toString(),
+                usuarioId == null ? null : usuarioId.toString(),
+                ahora.toString(),
+                costo.toPlainString(),
+                moneda,
+                clave);
+        return filas == 1 ? Optional.of(id) : Optional.empty();
     }
 
     public UUID registrarConversion(

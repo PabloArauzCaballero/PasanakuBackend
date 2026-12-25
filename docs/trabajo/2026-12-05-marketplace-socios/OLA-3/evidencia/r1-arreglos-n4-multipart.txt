@@ -1,0 +1,8 @@
+# R1 N-4 · multipart trasladado al lote L1 (application.yml es del lote L1, fuera de la lista de la orquestadora)
+$ grep -n "multipart\|max-file-size" OLA-3/LOTES-OLA-3.md OLA-3/PLAN.md
+LOTES-OLA-3.md:252:     spring.servlet.multipart.max-file-size: 10MB y max-request-size: 11MB (el default de Spring es 1 MB y
+PLAN.md:117:| H3.S7.M4 | N-4: multipart 10 MB / 11 MB en el lote L1 y en el DoD de H3.S1.M3 | `grep multipart` en LOTES y PLAN ≥ 1 | `grep -n "max-file-size" LOTES-OLA-3.md PLAN.md` | HECHO — `evi
+PLAN.md:128:| H3.S1.M3 | Adjuntos en MinIO: tipo real, tamaño, SHA-256, URL temporal (CU-152); `spring.servlet.multipart.max-file-size: 10MB` y `max-request-size: 11MB` (R1 N-4) | `.exe` renombrado a
+$ grep -n "servicios/conversaciones/src/main/resources/application.yml" OLA-3/LOTES-OLA-3.md   # dueño del archivo
+83:servicios/conversaciones/src/main/resources/application.yml
+251:     Multipart (R1 N-4): en servicios/conversaciones/src/main/resources/application.yml poné

@@ -2,8 +2,8 @@ package bo.aportaya.nucleofinanciero;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import bo.aportaya.nucleofinanciero.aplicacion.CU10RecargarSaldo.EntradaSolicitud;
 import bo.aportaya.nucleofinanciero.aplicacion.CU10RecargarSaldo.SalidaSolicitud;
+import bo.aportaya.nucleofinanciero.aplicacion.SolicitudDeRecarga;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
@@ -45,7 +45,7 @@ class CU10ConcurrenciaTest extends BaseDeBilletera {
 
     private SalidaSolicitud solicitar(UUID cuenta, String monto, String clave, ContextoSesion ctx) {
         return transaccion.execute(e -> recargaCU.solicitar(
-                new EntradaSolicitud(clave, cuenta, bob(monto), bob("0.00"), "QR", Optional.empty()), ctx));
+                new SolicitudDeRecarga(clave, cuenta, bob(monto), bob("0.00"), "QR", Optional.empty()), ctx));
     }
 
     @Test
@@ -64,16 +64,16 @@ class CU10ConcurrenciaTest extends BaseDeBilletera {
         // de bloqueo de `fn_bil_recalcular_saldos` se corrigio igual, por ser el correcto
         // para lo que esa funcion escribe, no porque esta prueba lo exija.
         UUID cuenta = billeteraConLimite();
-        ContextoSesion ctx = contextoDe(fixtura.usuario());
+        ContextoSesion ctx = contextoDe(fixtura.titular(cuenta));
         SalidaSolicitud una = solicitar(cuenta, "300.00", "rec-par-1", ctx);
         SalidaSolicitud otra = solicitar(cuenta, "450.00", "rec-par-2", ctx);
 
         ExecutorService pool = Executors.newFixedThreadPool(2);
         try {
-            Future<?> primera =
-                    pool.submit(() -> transaccion.execute(e -> recargaCU.acreditar(una.ordenRecargaId(), ctx)));
-            Future<?> segunda =
-                    pool.submit(() -> transaccion.execute(e -> recargaCU.acreditar(otra.ordenRecargaId(), ctx)));
+            Future<?> primera = pool.submit(() -> transaccion.execute(e -> recargaCU.acreditar(
+                    una.ordenRecargaId(), ConfirmacionesDePrueba.para(dsl, una.ordenRecargaId()), ctx)));
+            Future<?> segunda = pool.submit(() -> transaccion.execute(e -> recargaCU.acreditar(
+                    otra.ordenRecargaId(), ConfirmacionesDePrueba.para(dsl, otra.ordenRecargaId()), ctx)));
             primera.get();
             segunda.get();
         } finally {

@@ -1,0 +1,4 @@
+$ ./gradlew --rerun-tasks :servicios:aportes:testBarrido :servicios:aportes:integrationTest --tests '*CU21R19*' --tests '*P16*' --tests '*CU14*' --tests '*CU19*' --tests '*CU21Compensa*' --tests '*CU21ZonaHoraria*'
+BUILD SUCCESSFUL in 58s
+aportes testBarrido tests=4 fallos=0
+aportes integrationTest tests=100 fallos=0

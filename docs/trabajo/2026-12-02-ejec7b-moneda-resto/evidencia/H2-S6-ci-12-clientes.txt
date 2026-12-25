@@ -1,0 +1,5 @@
+$ (12) ./gradlew generateOpenApiClients --no-parallel --no-build-cache
+exit=0
+BUILD SUCCESSFUL in 6s
+angular identidad OK
+dart 3.8 OK

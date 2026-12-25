@@ -1,0 +1,49 @@
+## Causa raiz B-15 — consultas contra el stack real tras el recorrido (grupo b2de3a0a-14b2-4b5a-97d3-c31fea630ff8)
+### 1. Periodos del grupo (el 1 fue movido a ABIERTO por el DOBLE del guion; el 2 y 3 quedan como los deja el codigo)
+ numero |   estado   | fecha_inicio 
+--------+------------+--------------
+      1 | ABIERTO    | 2026-12-09
+      2 | PROGRAMADO | 2026-12-16
+      3 | PROGRAMADO | 2026-12-23
+(3 rows)
+
+### 2. Historial del grupo
+    estado_anterior    |     estado_nuevo      |          fecha_hora           
+-----------------------+-----------------------+-------------------------------
+ BORRADOR              | ABIERTO_A_INSCRIPCION | 2026-12-01 20:42:22.738226-04
+ ABIERTO_A_INSCRIPCION | CONFORMADO            | 2026-12-01 20:42:26.404741-04
+(2 rows)
+
+### 3. (ver 3bis al final)
+### 4. Consumo en aportes
+       consumidor       | count 
+------------------------+-------
+ aportes.grupo-iniciado |     1
+(1 row)
+
+### 5. Obligaciones por periodo del grupo (aportes)
+ numero | estado | count 
+--------+--------+-------
+      1 | PAGADO |     3
+(1 row)
+
+### 3bis. El evento grupos.grupo_iniciado en el outbox de grupos
+          tipo           |  estado   | intentos | publicado 
+-------------------------+-----------+----------+-----------
+ grupos.grupo_creado     | PUBLICADO |        1 | t
+ grupos.grupo_iniciado   | PUBLICADO |        1 | t
+ grupos.turnos_asignados | PUBLICADO |        1 | t
+(3 rows)
+
+### 6. La primera generacion de obligaciones DESPUES del doble devuelve creadas=0: la cuota 1 ya la habia abierto el consumidor
+CU-21 generar obligaciones POST /aportes/periodos/d1f1db2e-1254-4d77-bec9-de34e961dc9a/obligaciones
+"creadas": 0
+### 7. Escritores de grupos.periodo.estado en todo servicios/** (main): solo el INSERT 'PROGRAMADO'
+servicios/grupos/src/main/java/bo/aportaya/grupos/infraestructura/CalendarioDelGrupoRepositorio.java:45:                    INSERT INTO grupos.periodo
+servicios/grupos/src/main/java/bo/aportaya/grupos/infraestructura/CalendarioDelGrupoRepositorio.java:73:                        UPDATE grupos.periodo SET estado = 'ABIERTO'
+servicios/grupos/src/main/java/bo/aportaya/grupos/infraestructura/CalendarioDelGrupoRepositorio.java:92:                        UPDATE grupos.periodo p SET estado = 'ABIERTO'
+dev:servicios/grupos/src/test/java/bo/aportaya/grupos/CU60SnapshotTest.java:118:                "UPDATE grupos.periodo SET fecha_limite_pago = fecha_limite_pago + 3 WHERE grupo_id=? AND numero=1",
+dev:servicios/grupos/src/test/java/bo/aportaya/grupos/CUIndicadoresDeTurnosTest.java:39:                    "UPDATE grupos.periodo SET fecha_entrega_prevista = ? WHERE id = ?",
+### 8. Quien exige ABIERTO
+81:        if (!"ABIERTO".equals(p.estado())) {
+Nota: las lineas :73 y :92 del primer grep son el cambio de EJEC8 en el arbol de trabajo; el git grep sobre dev (segundo bloque) muestra que en dev solo hay UPDATE de fechas en tests, ninguno de estado.

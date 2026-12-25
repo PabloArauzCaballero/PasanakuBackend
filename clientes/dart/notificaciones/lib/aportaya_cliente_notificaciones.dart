@@ -1,3 +1,44 @@
-/// DOBLE TEMPORAL (regla 65): ver pubspec.yaml de este paquete. Sin símbolos reales
-/// todavía — el cliente generado real lo publica el carril de contratos.
-library;
+//
+// AUTO-GENERATED FILE, DO NOT MODIFY!
+//
+
+export 'package:aportaya_cliente_notificaciones/src/api.dart';
+export 'package:aportaya_cliente_notificaciones/src/auth/api_key_auth.dart';
+export 'package:aportaya_cliente_notificaciones/src/auth/basic_auth.dart';
+export 'package:aportaya_cliente_notificaciones/src/auth/bearer_auth.dart';
+export 'package:aportaya_cliente_notificaciones/src/auth/oauth.dart';
+
+
+export 'package:aportaya_cliente_notificaciones/src/api/default_api.dart';
+
+export 'package:aportaya_cliente_notificaciones/src/model/acuse_de_entrega.dart';
+export 'package:aportaya_cliente_notificaciones/src/model/aviso_interno.dart';
+export 'package:aportaya_cliente_notificaciones/src/model/dinero.dart';
+export 'package:aportaya_cliente_notificaciones/src/model/entrada_aviso_interno.dart';
+export 'package:aportaya_cliente_notificaciones/src/model/entrada_canal_push.dart';
+export 'package:aportaya_cliente_notificaciones/src/model/entrada_consulta_supresion.dart';
+export 'package:aportaya_cliente_notificaciones/src/model/entrada_notificacion.dart';
+export 'package:aportaya_cliente_notificaciones/src/model/entrada_plantilla_nueva.dart';
+export 'package:aportaya_cliente_notificaciones/src/model/entrada_proveedor_de_mensajeria.dart';
+export 'package:aportaya_cliente_notificaciones/src/model/entrada_rechazo_de_version.dart';
+export 'package:aportaya_cliente_notificaciones/src/model/entrada_respuesta.dart';
+export 'package:aportaya_cliente_notificaciones/src/model/entrada_version_de_plantilla.dart';
+export 'package:aportaya_cliente_notificaciones/src/model/envio_en_lista.dart';
+export 'package:aportaya_cliente_notificaciones/src/model/error.dart';
+export 'package:aportaya_cliente_notificaciones/src/model/estado_de_canal.dart';
+export 'package:aportaya_cliente_notificaciones/src/model/estado_de_la_mensajeria.dart';
+export 'package:aportaya_cliente_notificaciones/src/model/evento_de_entrega_recibido.dart';
+export 'package:aportaya_cliente_notificaciones/src/model/pagina_de_avisos_internos.dart';
+export 'package:aportaya_cliente_notificaciones/src/model/pagina_de_envios.dart';
+export 'package:aportaya_cliente_notificaciones/src/model/pagina_de_plantillas.dart';
+export 'package:aportaya_cliente_notificaciones/src/model/plantilla_en_lista.dart';
+export 'package:aportaya_cliente_notificaciones/src/model/proveedor_de_mensajeria_resumen.dart';
+export 'package:aportaya_cliente_notificaciones/src/model/salida_canal_push.dart';
+export 'package:aportaya_cliente_notificaciones/src/model/salida_marcar_todos_leidos.dart';
+export 'package:aportaya_cliente_notificaciones/src/model/salida_notificacion.dart';
+export 'package:aportaya_cliente_notificaciones/src/model/salida_respuesta.dart';
+export 'package:aportaya_cliente_notificaciones/src/model/supresion.dart';
+export 'package:aportaya_cliente_notificaciones/src/model/variable_de_plantilla.dart';
+export 'package:aportaya_cliente_notificaciones/src/model/version_de_plantilla_detalle.dart';
+export 'package:aportaya_cliente_notificaciones/src/model/version_propuesta.dart';
+

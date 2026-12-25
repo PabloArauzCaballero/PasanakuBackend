@@ -43,3 +43,14 @@ dependencies {
 // JPA esta PROHIBIDO (ADR-016): compite con sql/ por la propiedad del esquema y
 // su dirty checking es incompatible con append-only. La convencion falla el build
 // si alguien lo agrega, pero dejarlo escrito acá ahorra la discusion.
+
+// EJEC-19d (regla 98.8.4): CU25TitularContraGruposRealTest levanta el jar REAL de `grupos` (proceso aparte, sobre la misma
+// PostgreSQL de la prueba) y le pregunta el titular con el adaptador real. El jar se construye antes y su carpeta viaja
+// como propiedad: `garantia` no depende del codigo de `grupos`, solo de su artefacto desplegable.
+tasks.named<Test>("integrationTest") {
+    dependsOn(":servicios:grupos:bootJar")
+    systemProperty(
+        "aportaya.pruebas.grupos-jar-dir",
+        rootProject.layout.projectDirectory.dir("servicios/grupos/build/libs").asFile.absolutePath,
+    )
+}

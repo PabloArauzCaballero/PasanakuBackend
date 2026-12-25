@@ -1,0 +1,21 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "grupos.admision_propuesta",
+  "description": "Carga de aportaya.grupos.admision_propuesta. Extraido de: servicios/grupos/src/main/java/bo/aportaya/grupos/aplicacion/CU68AceptarIngreso.java",
+  "type": "object",
+  "properties": {
+    "decisionId": {
+      "type": "string"
+    },
+    "grupoId": {
+      "type": "string"
+    },
+    "resultado": {}
+  },
+  "required": [
+    "decisionId",
+    "grupoId",
+    "resultado"
+  ],
+  "additionalProperties": false
+}

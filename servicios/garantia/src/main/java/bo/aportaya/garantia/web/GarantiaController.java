@@ -1,9 +1,9 @@
 package bo.aportaya.garantia.web;
 
-import bo.aportaya.garantia.aplicacion.CU29DevolverFondo;
+import bo.aportaya.garantia.aplicacion.AdministradorDelGrupo;
 import bo.aportaya.garantia.aplicacion.CU66ReemplazarParticipante;
+import bo.aportaya.garantia.aplicacion.CU67DisolverConCifrasDeSusDuenos;
 import bo.aportaya.garantia.aplicacion.CU67DisolverGrupo;
-import bo.aportaya.garantia.dominio.CuadreDeDisolucion;
 import bo.aportaya.garantia.web.generado.GarantiaApi;
 import bo.aportaya.garantia.web.generado.modelo.AprobarReemplazo200Response;
 import bo.aportaya.garantia.web.generado.modelo.EntradaDevolucionFondo;
@@ -12,6 +12,8 @@ import bo.aportaya.garantia.web.generado.modelo.SalidaCierreDisolucion;
 import bo.aportaya.garantia.web.generado.modelo.SalidaDevolucionFondo;
 import bo.aportaya.garantia.web.generado.modelo.SalidaDisolucion;
 import bo.aportaya.garantia.web.generado.modelo.SalidaReemplazo;
+import bo.aportaya.plataforma.dominio.CodigoError;
+import bo.aportaya.plataforma.dominio.OperacionRetirada;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
@@ -21,7 +23,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Las paginas de {@code /garantia}: el fondo, el reemplazo y la disolucion.
+ * Las paginas de {@code /garantia}: el fondo, el reemplazo y la disolucion. El respaldo empresarial se retiro
+ * (F2.L2.M02): sus rutas responden 410.
  *
  * <p>La disolucion se inicia y se cierra en dos actos: entre uno y otro hay que
  * devolverle a cada quien lo suyo, y **ni un centavo se pierde ni se inventa** — el
@@ -30,46 +33,44 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 public class GarantiaController implements GarantiaApi {
 
-    private final CU29DevolverFondo cu29;
     private final CU66ReemplazarParticipante cu66;
     private final CU67DisolverGrupo cu67;
+    private final CU67DisolverConCifrasDeSusDuenos cu67ConCifras;
     private final SesionDeLaPeticion sesion;
+    private final AdministradorDelGrupo administrador;
 
     public GarantiaController(
-            CU29DevolverFondo cu29,
             CU66ReemplazarParticipante cu66,
             CU67DisolverGrupo cu67,
-            SesionDeLaPeticion sesion) {
-        this.cu29 = cu29;
+            CU67DisolverConCifrasDeSusDuenos cu67ConCifras,
+            SesionDeLaPeticion sesion,
+            AdministradorDelGrupo administrador) {
         this.cu66 = cu66;
         this.cu67 = cu67;
+        this.cu67ConCifras = cu67ConCifras;
         this.sesion = sesion;
+        this.administrador = administrador;
     }
 
+    /**
+     * F1.L2.M03 (SEG-004): la devolucion decidia con {@code grupoCerrado} y {@code deudasVivas} del cuerpo. Se retira
+     * de la API: la dispara el sistema al cerrarse el ciclo, con las precondiciones leidas de sus duenos (F3.L2.M06).
+     * 410 sin efecto: el fondo no cambia.
+     */
+    @Deprecated
     @Override
     @Permiso("GRUPO_ADMINISTRAR")
     public ResponseEntity<SalidaDevolucionFondo> devolverFondo(UUID grupoId, EntradaDevolucionFondo cuerpo) {
-        Traza.marcarCasoDeUso("CU-29", grupoId.toString());
-
-        var salida = cu29.devolver(
-                new CU29DevolverFondo.EntradaDevolucion(
-                        grupoId, Boolean.TRUE.equals(cuerpo.getGrupoCerrado()), cuerpo.getDeudasVivas()),
-                sesion.actual());
-
-        var respuesta = new SalidaDevolucionFondo();
-        respuesta.setFondoId(salida.fondoId());
-        respuesta.setTotalAportado(MapeoDeGarantia.dinero(salida.totalAportado()));
-        respuesta.setTotalDevuelto(MapeoDeGarantia.dinero(salida.totalDevuelto()));
-        respuesta.setConsumidoPorCoberturas(MapeoDeGarantia.dinero(salida.consumidoPorCoberturas()));
-        respuesta.setDevoluciones(
-                salida.devoluciones().stream().map(MapeoDeGarantia::devolucion).toList());
-        return ResponseEntity.status(HttpStatus.CREATED).body(respuesta);
+        throw new OperacionRetirada(
+                CodigoError.de(29, 6),
+                "El fondo ya no se devuelve a pedido: lo devuelve el sistema al cerrar el ciclo.");
     }
 
     @Override
     @Permiso("GRUPO_ADMINISTRAR")
     public ResponseEntity<AprobarReemplazo200Response> aprobarReemplazo(UUID reemplazoId) {
         Traza.marcarCasoDeUso("CU-66", reemplazoId.toString());
+        administrador.exigirDelReemplazo(reemplazoId, sesion.actual());
 
         var respuesta = new AprobarReemplazo200Response();
         respuesta.setAprobado(cu66.aprobar(reemplazoId, sesion.actual()));
@@ -80,6 +81,7 @@ public class GarantiaController implements GarantiaApi {
     @Permiso("GRUPO_ADMINISTRAR")
     public ResponseEntity<SalidaReemplazo> ejecutarReemplazo(UUID reemplazoId) {
         Traza.marcarCasoDeUso("CU-66", reemplazoId.toString());
+        administrador.exigirDelReemplazo(reemplazoId, sesion.actual());
         return ResponseEntity.ok(MapeoDeReemplazo.salida(cu66.ejecutar(reemplazoId, sesion.actual())));
     }
 
@@ -87,22 +89,11 @@ public class GarantiaController implements GarantiaApi {
     @Permiso("GRUPO_ADMINISTRAR")
     public ResponseEntity<SalidaDisolucion> iniciarDisolucion(UUID grupoId, EntradaDisolucion cuerpo) {
         Traza.marcarCasoDeUso("CU-67", grupoId.toString());
+        administrador.exigirDelGrupo(grupoId, 67, sesion.actual());
 
-        var salida = cu67.iniciar(
-                new CU67DisolverGrupo.EntradaDisolucion(
-                        grupoId,
-                        cuerpo.getCausal().getValue(),
-                        cuerpo.getMotivo(),
-                        MapeoDeGarantia.dinero(cuerpo.getTotalAportado()),
-                        MapeoDeGarantia.dinero(cuerpo.getTotalEntregado()),
-                        MapeoDeGarantia.dinero(cuerpo.getMasaDisponible()),
-                        cuerpo.getPosiciones().stream()
-                                .map(p -> new CuadreDeDisolucion.Posicion(
-                                        p.getParticipanteId(),
-                                        MapeoDeGarantia.dinero(p.getAportado()),
-                                        MapeoDeGarantia.dinero(p.getRecibido())))
-                                .toList()),
-                sesion.actual());
+        // dec9 lote5 (H1.S1.M3, garantia 4.0.0): las cifras (aportado, recibido, masa, posiciones) las leen sus duenos
+        // —aportes, entregas y el mayor—, no las manda el cliente. Si alguno no contesta: 503 sin calcular nada.
+        var salida = cu67ConCifras.iniciar(grupoId, cuerpo.getCausal().getValue(), cuerpo.getMotivo(), sesion.actual());
 
         var respuesta = new SalidaDisolucion();
         respuesta.setDisolucionId(salida.disolucionId());
@@ -123,6 +114,7 @@ public class GarantiaController implements GarantiaApi {
     @Permiso("GRUPO_ADMINISTRAR")
     public ResponseEntity<SalidaCierreDisolucion> cerrarDisolucion(UUID disolucionId) {
         Traza.marcarCasoDeUso("CU-67", disolucionId.toString());
+        administrador.exigirDeLaDisolucion(disolucionId, sesion.actual());
 
         var salida = cu67.cerrar(disolucionId, sesion.actual());
 

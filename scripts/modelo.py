@@ -29,6 +29,10 @@ MODULOS = {
     "12": ("Cumplimiento Regulatorio y Consumidor Financiero", "12_cumplimiento_asfi"),
     "13": ("Contabilidad Financiera y ERP", "13_contabilidad_erp"),
     "14": ("Publicidad y Campañas", "14_publicidad_campanas"),
+    "15": ("Inversiones voluntarias", "15_inversiones"),
+    "16": ("KYC y expediente de identidad", "16_kyc"),
+    # MKT Ola 3 (ADR-070): el 16 lo reserva `kyc` (PR #596); conversaciones es el 17.
+    "17": ("Conversaciones del marketplace", "17_conversaciones"),
 }
 
 FOCO = {
@@ -46,6 +50,9 @@ FOCO = {
     "12": "Que una inspección se responda con consultas, no armando carpetas",
     "13": "Que cerrar un mes no dependa de un Excel armado a mano",
     "14": "Que un partner se anuncie dentro de la app sin inventar un segundo cobro",
+    "15": "Que una inversion voluntaria nunca prometa rentabilidad ni duplique el saldo",
+    "16": "Que el expediente de identidad lo revise una persona y que el login no dependa de el",
+    "17": "Que cliente y socio conversen en tiempo real sin perder ni duplicar un mensaje",
 }
 
 # --- esquema de base por servicio (ADR-017) --------------------------------
@@ -66,6 +73,12 @@ ESQUEMA = {
     "12": "cumplimiento",
     "13": "erp",
     "14": "publicidad",
+    "15": "inversiones",
+    # H4.S3 (docs/trabajo/2026-12-02-kong-capturas-microservicios): `kyc` sale de identidad. Desde H4.S3.M3
+    # tiene el expediente (documento_identidad, verificacion_kyc y borrador_onboarding; MUDANZA_H4S3M3).
+    "16": "kyc",
+    # MKT Ola 3 (ADR-070): chat cliente <-> socio. Servicio `conversaciones`, esquema propio.
+    "17": "conversaciones",
 }
 
 # La UNICA excepcion, y esta enumerada a proposito (ADR-014, ADR-017): el libro
@@ -94,13 +107,15 @@ CATALOGO = {
 
 # Tabla de catalogo -> esquema del servicio que la ESCRIBE en caliente (ADR-029).
 # El resto de svc solo lee. Lo no listado lo escribe unicamente rol_migracion al
-# sembrar (tipo_cambio y dia_no_habil se cargan asi).
+# sembrar (dia_no_habil se carga asi; tipo_cambio, ademas, lo escribe tarifas: D29).
 CATALOGO_ESCRITOR = {
     "umbral_reporte_uif":         "cumplimiento",
     "umbral_operativo":           "cumplimiento",
     "limite_operativo_billetera": "cumplimiento",
     "licencia_regulatoria":       "cumplimiento",
     "tarifario":                  "tarifas",
+    # D29 (Pablo, 2026-12-09): `tarifas` descarga cada dia la cotizacion oficial del BCB (con URL, fecha y hora).
+    "tipo_cambio":                "tarifas",
     "impuesto":                   "tarifas",
 }
 
@@ -113,7 +128,8 @@ ESQUEMA_CATALOGO = "catalogo"
 #
 # Es una excepcion al invariante 11 y esta enumerada a proposito. Se sostiene
 # porque ambas son APPEND-ONLY: un servicio puede agregar su rastro, y NO
-# puede leer ni modificar el de otro (el SELECT se otorga solo a rol_auditor).
+# puede leer ni modificar el de otro (el SELECT se otorga a rol_auditor y, por
+# COMPARTIDAS_LECTURA, al unico servicio que consulta la bitacora).
 # Sin esto, cada servicio escribiria en el esquema de "auditoria" —que es el
 # acceso cruzado que el invariante prohibe.
 #
@@ -125,7 +141,178 @@ COMPARTIDAS_ESCRITURA = {
     "registro_acceso_datos",   # quien leyo que dato personal
 }
 
+# Lectura de esas bitacoras: el SELECT es de `rol_auditor` y, ademas, del UNICO servicio
+# que existe para consultarlas. `auditoria` sirve GET /auditoria/bitacora (CU-130 y la
+# pantalla Bitacora del backoffice) con su propio `svc_auditoria`: sin este SELECT la base
+# responde 42501 y la ruta devuelve 500 en todo entorno. Es una segunda excepcion al
+# invariante 11, enumerada a proposito y de UNA tabla; cualquier otro svc_* sigue sin leer
+# el rastro ajeno. Pendiente de confirmacion de Seguridad (regla 90.5).
+COMPARTIDAS_LECTURA = {
+    "bitacora_evento": "auditoria",
+}
+
+# L13 (2026-12-12) · Lectura para los reportes de CU-58. `auditoria` corre las
+# `consulta_base` sembradas (infra/seeders/minimos/19-reportes-y-retencion.json) con
+# su propio `svc_auditoria` y la sesion del solicitante; sin estos GRANT la base
+# respondia 42P01/42501 y 9 de 10 reportes no corrian. Tercera excepcion al
+# invariante 11, autorizada por el dueño para L13 («permisos minimos de solo
+# lectura por migracion») y acotada a proposito:
+#   * SOLO SELECT, y POR COLUMNA: exactamente las columnas que leen las consultas
+#     y las politicas de fila que se evaluan sobre ellas. Un reporte nuevo que
+#     necesite otra columna la agrega aca, con su motivo.
+#   * El RLS sigue rigiendo: svc_auditoria hereda rol_aplicacion y las politicas
+#     son de rol_aplicacion. Un reporte no es una puerta trasera al RLS.
+#   * Deuda declarada: lo correcto a futuro es que cada servicio dueño exponga su
+#     lectura (endpoint o evento) y este mapa desaparezca (regla 98.1.1).
+# Clave: "esquema.tabla" -> columnas legibles.
+LECTURA_DE_REPORTES = {
+    "aportes.conciliacion": ("pago_id", "estado", "diferencia_monto"),
+    "aportes.obligacion_aporte": ("id", "grupo_id", "periodo_id", "participante_id", "estado", "monto_esperado",
+                                  "saldo_pendiente", "moneda", "fecha_vencimiento", "dias_mora"),
+    "aportes.pago": ("id", "obligacion_id", "fecha_hora_pago", "monto", "moneda", "canal", "estado",
+                     "referencia_proveedor"),
+    "cumplimiento.registro_operacion_relevante": ("registrada_en", "formulario", "concepto_operacion",
+                                                  "monto_equivalente_usd", "usuario_id", "reporte_regulatorio_id"),
+    "garantia.fondo_garantia": ("id", "grupo_id", "moneda"),
+    "garantia.movimiento_fondo": ("fondo_id", "fecha", "tipo", "monto", "saldo_resultante", "descripcion"),
+    "garantia.registro_incumplimiento": ("id", "grupo_id", "codigo_expediente", "tipo", "severidad", "estado",
+                                         "monto_involucrado", "monto_recuperado", "detectado_en", "notificado_en",
+                                         "cerrado_en"),
+    # Only for the row policy of grupos.participante (pol_participante_titular_sel), which
+    # PostgreSQL checks at plan time even when an earlier OR branch already allows the row.
+    "grupos.alta_grupo": ("grupo_id", "creador_id"),
+    "grupos.cupo": ("id", "participante_id"),
+    "grupos.grupo": ("id", "organizador_id", "estado"),
+    "grupos.participante": ("id", "grupo_id", "usuario_id"),
+    "grupos.turno": ("cupo_id", "orden_asignado"),
+    "identidad.usuario": ("id", "codigo_publico"),
+    "nucleo_financiero.cuenta_billetera": ("id", "usuario_id", "moneda"),
+    "nucleo_financiero.cuenta_custodia": ("id", "estado", "moneda", "saldo_segun_libro", "saldo_segun_banco",
+                                          "fecha_saldo"),
+    "nucleo_financiero.movimiento_billetera": ("transaccion_id", "cuenta_billetera_id", "orden", "sentido", "monto",
+                                               "glosa", "saldo_disponible_posterior", "registrado_en"),
+    "nucleo_financiero.transaccion_billetera": ("id", "tipo"),
+    "organizador.organizador": ("id", "usuario_id", "estado"),
+}
+LECTOR_DE_REPORTES = "auditoria"
+
 ESQUEMA_COMUN = "comun"
+
+# --- H4.S5.M6 · mudanza auditoria -> cumplimiento (expand -> migrate -> contract) ---
+# Las tablas AML, de listas y el ROS nacieron en el modulo 09 (esquema `auditoria`), pero su unico
+# dueno de negocio es cumplimiento (la FK de caso_investigacion_lft al ROS cruzaba esquemas). Desde
+# H4.S5.M6 el modelo las declara en el 12 y el generador las crea en `cumplimiento`. Sobre una base
+# que ya tenia las de `auditoria`, `15_infra/migracion_h4s5m6_aml_a_cumplimiento.sql` copia sus filas
+# (idempotente, por `id`). El orden es el de las claves foraneas: padres antes que hijas.
+# El CONTRACT (DROP de las de `auditoria`) NO lo emite el generador: se corre una vez, a mano del
+# orquestador, despues del conteo en TEST. Al contraer, esta constante y la migracion se retiran.
+MUDANZA_H4S5M6_ORIGEN = "auditoria"
+MUDANZA_H4S5M6 = (
+    "regla_cumplimiento",
+    "lista_restrictiva_externa",
+    "reporte_operacion_sospechosa",
+    "alerta_cumplimiento",        # -> regla_cumplimiento, reporte_operacion_sospechosa
+    "coincidencia_lista",         # -> lista_restrictiva_externa
+)
+# CONTRACT de la mudanza. Apagado a proposito: solo se enciende DESPUES del conteo en TEST
+# (origen = destino y 0 faltantes en las cinco tablas; consulta en la entrega I6 de H4.S5.M6).
+# Encendido, generar_ddl.py emite 15_infra/contract_h4s5m6_aml_auditoria.sql: por cada tabla,
+# en orden inverso de FK, vuelve a contar faltantes y aborta aplicar.sql si hay uno; si no,
+# DROP TABLE auditoria.<tabla> SIN CASCADE (si algo todavia depende de ella, falla).
+CONTRAER_H4S5M6 = True
+
+# --- H4.S3.M3 · mudanza identidad -> kyc (expand -> migrate -> contract, regla 97.3.5) ---
+# El expediente sale de identidad (docs/trabajo/2026-12-02-kong-capturas-microservicios, AMB-F6: solo estas
+# tres tablas). documento_identidad y verificacion_kyc se declaran en el modulo 16 (docs/entidades/16_kyc.puml);
+# borrador_onboarding no es entidad del modelo y la emite generar_ddl.py (BORRADOR_ESQUEMA). Sobre una base que
+# ya las tenia en `identidad`, `15_infra/migracion_h4s3m3_expediente_a_kyc.sql` copia sus filas (idempotente por
+# clave primaria) y quita las dos FK que entraban desde otros esquemas (98.1.1: pasan a referencia logica).
+# Orden de copia: padres antes que hijas. Cada entrada: (tabla, columnas de la clave primaria).
+MUDANZA_H4S3M3_ORIGEN = "identidad"
+MUDANZA_H4S3M3 = (
+    ("documento_identidad", ("id",)),
+    ("verificacion_kyc", ("id",)),             # -> documento_identidad
+    ("borrador_onboarding", ("correo",)),
+)
+# FK que entraban a las tablas mudadas desde otro esquema. En una base nueva el generador ya no las emite; en una
+# base existente siguen apuntando a la copia de `identidad` y rechazarian toda verificacion nueva de kyc: la
+# migracion las quita por nombre. (esquema.tabla, nombre de la restriccion).
+FK_CORTADAS_H4S3M3 = (
+    ("organizador.solicitud_organizador", "fk_solicitud_organizador_kyc_reforzado_id"),
+    ("cumplimiento.debida_diligencia", "fk_debida_diligencia_verificacion_kyc_id"),
+)
+# CONTRACT de la mudanza. Apagado a proposito, como CONTRAER_H4S5M6: se enciende recien con el conteo en TEST
+# (origen = destino, 0 faltantes en las tres) y con el codigo de identidad ya sin lecturas de estas tablas.
+CONTRAER_H4S3M3 = False
+
+# --- tanda2-l2 H1.S1.M2 · retiro de las tablas de subastas y cesion de turno (D12, D27; expand -> contract) ---
+# La subasta de cupos y el mercado de turnos se retiraron (D-L2-1): el contrato de entregas ya no tiene las
+# operaciones y el codigo ya no lee ni escribe estas cuatro tablas (la ultima lectura, CesionRepositorio, salio en
+# H1.S1.M3). Pablo autorizo el DROP (D27) con respaldo restaurado y conteo previo. El .puml ya no las declara, asi que
+# una base nueva no las crea; sobre una base que las tiene, el CONTRACT las quita SOLO si estan vacias.
+# Orden de borrado: hijas antes que padres (puja -> subasta; cesion -> oferta). Esquema: `entregas`.
+RETIRO_L2S1M2_ESQUEMA = "entregas"
+RETIRO_L2S1M2 = ("puja_subasta", "subasta_cupo", "cesion_derecho", "oferta_turno")
+# Encendido: generar_ddl.py emite 15_infra/contract_l2s1m2_subastas.sql, que toma LOCK EXCLUSIVE, cuenta las filas de
+# las cuatro, ABORTA todo aplicar.sql si hay una sola y, si no, hace DROP TABLE sin CASCADE. REVERSA: restaurar desde
+# el pg_dump previo (docs/trabajo/2026-11-21-tanda2-l2/REPORTE.md, procedimiento para TEST) y apagar la bandera.
+CONTRAER_L2S1M2 = True
+
+# --- F1.L1.M16 · `webhook_pasarela` pasa a particionada (expand -> migrate -> contract, regla 97.3.5) ---
+# EXPAND+MIGRATE: sql/10_tablas/03_aportes_pagos_qr/webhook_pasarela.sql renombra la tabla vieja a
+# `webhook_pasarela_previa` (en la transaccion unica de aplicar.sql, con lock_timeout), crea la particionada, copia y
+# verifica conteos. La vieja NO se borra: queda sellada (su trigger append-only y sus permisos viajan con ella).
+# CONTRACT: el DROP de `webhook_pasarela_previa` lo enciende esta bandera, SOLO tras el conteo y un respaldo restaurado
+# en TEST. REVERSA: apagar la bandera; mientras exista la previa, renombrar de vuelta (ver el REPORTE de dec11-lote7).
+CONTRAER_WEBHOOK_M16 = False
+
+# --- F2.L4.M01 · retiro de la doble aprobacion humana de retiros (ADR-055/P-09, D5; expand -> contract, regla 97.3.5) ---
+# El codigo ya no lee ni escribe `orden_retiro.requiere_doble_aprobacion` y el .puml ya no la declara: una base nueva
+# no la crea. Sobre una base que la tiene, el CONTRACT quita el CHECK y la columna SOLO si no queda ninguna orden
+# EN_REVISION (esperaria una segunda firma que ya no existe). Tupla: (esquema, tabla, columna, restriccion).
+RETIRO_F2L4M01 = ("nucleo_financiero", "orden_retiro", "requiere_doble_aprobacion", "ck_retiro_doble_aprobacion")
+CONTRAER_F2L4M01 = True
+
+# --- H5.S1.M3 · retiro de las tablas del organizador profesional (D25, ADR-072; expand -> contract, regla 97.3.5) ---
+# D25 (Pablo, 2026-12-09) retiro la postulacion, la habilitacion, el contrato y la capacitacion del organizador; el
+# codigo y el contrato `organizador` ya no las usan (2.0.0/2.1.0) y el .puml ya no las declara: una base nueva no las
+# crea. Pablo autorizo la contraccion el 2026-12-10; el respaldo restaurado, el conteo y la aplicacion en TEST los hace
+# el orquestador (regla 97.3.6), NO este cambio. Sobre una base que las tiene, el CONTRACT hace DROP TABLE sin CASCADE.
+# Orden de borrado: hijas antes que padres (decision_habilitacion -> solicitud_organizador -> diligencia_reforzada_comprobada).
+#
+# Quedan A PROPOSITO (todavia las usa algo que Pablo no retiro): `organizador` (la referencian CU-93 sancion_organizador,
+# `consultarEstadoDeOrganizador` y grupos.grupo.organizador_id), `evaluacion_desempeno` y `metrica_organizador`
+# (sancion_organizador.evaluacion_id), `sancion_organizador` y `apelacion_sancion_org` (CU-93, regla 91.4.3),
+# `regla_automatizacion`, `tarea_automatizada` y `ejecucion_tarea` (CU-95/96).
+RETIRO_H5S1M3_ESQUEMA = "organizador"
+RETIRO_H5S1M3 = (
+    "decision_habilitacion",
+    "solicitud_organizador",
+    "diligencia_reforzada_comprobada",
+    "requisito_habilitacion",
+    "capacitacion_organizador",
+    "contrato_organizador",
+)
+# R-ORG-02 vivia en un trigger de `grupos.grupo` que consultaba contrato_organizador: se quita antes que la tabla.
+# (esquema, tabla, trigger, funcion calificada)
+RETIRO_H5S1M3_TRIGGER = ("grupos", "grupo", "tg_grupo_contrato_organizador", "grupos.fn_org_validar_contrato_grupo()")
+# Funciones sueltas (sin esquema propio) que solo servian a esas tablas: R-ORG-03 (contrato firmado inmutable).
+RETIRO_H5S1M3_FUNCIONES = ("fn_org_contrato_inmutable",)
+# Encendida: generar_ddl.py emite 15_infra/contract_h5s1m3_organizador_profesional.sql. REVERSA: restaurar las seis tablas
+# desde el pg_dump previo (docs/trabajo/2026-12-10-dec8-decB/REPORTE.md) y apagar la bandera.
+CONTRAER_H5S1M3 = True
+
+# --- H3.S8.M3 · retiro de la exencion de comision (D21, Pablo: «sin descuentos ni exenciones»; expand -> contract, 97.3.5) ---
+# La comision de Pasanaku es un porcentaje unico sobre la cuota (RN-18, D21): CU-30 y CU-31 ya rechazan descuento y
+# exencion total antes de escribir, el codigo ya no lee ni escribe `tarifas.exencion_comision` y el .puml ya no la declara,
+# asi que una base nueva no la crea. El estado de devengo EXONERADO sale del CHECK (CK_ESTRECHADOS, `devengo_comision`).
+# Sobre una base que la tiene, el CONTRACT toma LOCK EXCLUSIVE, cuenta sus filas y ABORTA todo aplicar.sql si hay UNA
+# sola; si no, DROP TABLE sin CASCADE. Con filas (una exencion que alguien cargo a mano) la decision de borrarlas es de
+# Pablo, con respaldo restaurado (97.3.6): este cambio nunca las borra. REVERSA: restaurar desde el pg_dump previo y
+# apagar la bandera.
+RETIRO_H3S8M3_ESQUEMA = "tarifas"
+RETIRO_H3S8M3 = ("exencion_comision",)
+CONTRAER_H3S8M3 = True
 
 # --- ADR-027 · infraestructura de mensajeria POR ESQUEMA -------------------
 # Cuatro tablas de infraestructura que el generador inyecta en cada esquema de
@@ -160,11 +347,25 @@ def esquemas_de_servicio():
     return sorted(set(ESQUEMA.values()))
 
 
+# F1.L5.M09 · `Idempotency-Key` persistida en los servicios de apoyo. Misma tabla que `nucleo_financiero.respuesta_idempotente`
+# (esa es una entidad del modelo y por eso NO se repite alli), inyectada como plantilla en cada esquema cuyo servicio
+# reserva la clave, guarda la respuesta y la repite (`bo.aportaya.plataforma.web.idempotencia`). El svc_* propio la
+# lee, inserta y actualiza: guardar la respuesta es un UPDATE de la fila reservada. RLS: la aplica `fn_seg_aplicar_rls`
+# por tener `usuario_id` (esta en la lista de visibles por titular).
+ESQUEMAS_CON_IDEMPOTENCIA = {
+    "transparencia", "notificaciones", "auditoria", "tarifas", "erp", "publicidad", "garantia", "entregas",
+}
+INFRA_IDEMPOTENCIA = {"respuesta_idempotente": ["codigo_http", "cuerpo_respuesta", "hash_solicitud",
+                                                 "registrada_en", "expira_en"]}
+
+
 def tablas_infra_de(esquema):
     """Tablas de infraestructura de mensajeria que recibe un esquema de servicio."""
     infra = dict(INFRA_MENSAJERIA)
     if esquema in ESQUEMAS_ORQUESTADORES:
         infra.update(INFRA_ORQUESTADOR)
+    if esquema in ESQUEMAS_CON_IDEMPOTENCIA:
+        infra.update(INFRA_IDEMPOTENCIA)
     return infra
 
 
@@ -188,26 +389,45 @@ PREFIJOS = {
     # validez; CU-04 y el flujo del backoffice usan `POST /sesiones` para abrirla.
     # La reserva listaba solo el primero, y por eso el contrato de identidad no
     # pasaba su propia prueba de prefijos.
-    "identidad":         ["/identidad", "/usuarios", "/sesion", "/sesiones", "/roles"],
+    # MKT Ola 2 (ADR-065): un prefijo propio por servicio para lo de los socios, asi el generador de OpenAPI
+    # arma una interfaz aparte (UsuariosDeSocioApi, BilleterasDeSocioApi, CribadosApi, SociosApi) y los lotes de
+    # la Ola 2 no comparten controladores con los de la Ola 1.
+    "identidad":         ["/identidad", "/usuarios", "/usuarios-internos", "/sesion", "/sesiones", "/roles", "/permisos", "/cuentas-servicio", "/cuenta", "/usuarios-de-socio"],
     "grupos":            ["/grupos", "/turnos", "/acuerdos"],
-    "nucleo_financiero": ["/billetera", "/custodia", "/puntos-atencion", "/contabilidad"],
+    "nucleo_financiero": ["/billetera", "/custodia", "/puntos-atencion", "/contabilidad", "/recargas-de-prueba", "/billeteras-de-socio"],
     "aportes":           ["/aportes", "/pagos", "/qr", "/conciliacion"],
     "entregas":          ["/entregas", "/desembolsos", "/cuentas-bancarias"],
     "notificaciones":    ["/notificaciones"],
     "transparencia":     ["/reputacion", "/publico", "/verificar"],
     "organizador":       ["/organizadores", "/automatizacion"],
     "garantia":          ["/garantia", "/incumplimientos", "/cobranza"],
-    "auditoria":         ["/auditoria", "/reportes", "/indicadores"],
+    # L6 (2026-12-12): /plataforma agrupa despliegues, respaldos e incidentes en su propia interfaz generada.
+    "auditoria":         ["/auditoria", "/reportes", "/indicadores", "/plataforma"],
     "tarifas":           ["/tarifas", "/comisiones", "/facturas"],
-    "cumplimiento":      ["/cumplimiento", "/uif", "/reclamos", "/licencia"],
+    "cumplimiento":      ["/cumplimiento", "/uif", "/reclamos", "/licencia", "/cribados"],
     "erp":               ["/erp"],
-    "publicidad":        ["/publicidad", "/campanas", "/anunciantes"],
+    "publicidad":        ["/publicidad", "/campanas", "/anunciantes", "/socios"],
+    "inversiones":       ["/inversiones"],
+    # H4.S3.M4: el expediente y su revision del backoffice salen de identidad con las MISMAS rutas publicas
+    # (98.1.3: ningun cliente cambia). Por eso kyc es dueno de sub-rutas que viven debajo de `/identidad` y de
+    # `/usuarios`; los nombres de parametro son los de kyc.yaml. En Kong gana la mas especifica
+    # (generar_gateway.py, PRIORIDAD_ANIDADA). `/kyc` son sus rutas internas (identidad -> kyc durante el alta).
+    "kyc":               ["/kyc", "/identidad/verificaciones", "/usuarios/{usuarioId}/documentos",
+                          "/usuarios/{usuarioId}/documento/fecha-expiracion", "/usuarios/{usuarioId}/verificacion",
+                          "/usuarios/{usuarioId}/titularidad/verificacion",
+                          "/usuarios/verificaciones/correo/{verificacionId}/borrador"],
+    # MKT Ola 3 (ADR-070/071): REST y el WebSocket /conversaciones/tiempo-real.
+    "conversaciones":    ["/conversaciones"],
 }
 
 # Las UNICAS rutas sin sesion de todo el sistema. Que tengan un solo dueno es lo
 # que permite que el barrido 1 tenga exactamente una excepcion declarada en vez
 # de una lista que crece sola.
-RUTAS_PUBLICAS = ["/publico", "/verificar"]
+#
+# `/conversaciones/tiempo-real` (ADR-071 §3, R0 de #642 hallazgo 1): el handshake del WebSocket. No es un
+# controlador, asi que `@Publico` no lo alcanza; se abre en la guardia central y la credencial es el boleto de un uso
+# del primer marco (sin boleto valido el socket cierra 4401/4408 sin entregar nada).
+RUTAS_PUBLICAS = ["/publico", "/verificar", "/conversaciones/tiempo-real"]
 
 # H3.S1 (AMB-6): las rutas de dinero e identidad que se cortan por tasa en el
 # gateway (RequestRateLimiter + Redis), ademas de lo que ya autoriza cada
@@ -223,8 +443,25 @@ RUTAS_PUBLICAS = ["/publico", "/verificar"]
 # misma noche. Agregar las cuatro que faltan a esta lista cuando existan es
 # una linea; inventarles una ruta ahora violaria la regla 00 (anti-invencion).
 RUTAS_SENSIBLES = {
-    "identidad":         ["/sesiones", "/usuarios"],          # login, registro
-    "nucleo_financiero": ["/billetera/retiros", "/billetera/transferencias"],
+    "identidad":         ["/sesiones", "/sesion", "/usuarios", "/cuenta"],  # login, MFA, refresh, registro, invitacion y recuperacion de acceso (GU-C)
+    # MKT Ola 2 (CU-149): el retiro del socio corta por tasa igual que el de la persona.
+    "nucleo_financiero": ["/billetera/retiros", "/billetera/transferencias", "/billeteras-de-socio"],
+    # H4.S3.M4: las rutas de kyc que estaban bajo `/usuarios` de identidad (sensible) conservan el mismo corte
+    # por tasa; las de `/identidad/verificaciones` (backoffice) y `/kyc` (internas) no lo tenian y no lo ganan.
+    "kyc":               ["/usuarios/{usuarioId}/documentos", "/usuarios/{usuarioId}/documento/fecha-expiracion",
+                          "/usuarios/{usuarioId}/verificacion", "/usuarios/{usuarioId}/titularidad/verificacion",
+                          "/usuarios/verificaciones/correo/{verificacionId}/borrador"],
+    # L6 (2026-12-12): los dos receptores firmados de /plataforma no tienen sesion; los corta la tasa ademas de la firma.
+    "auditoria":         ["/plataforma/despliegues/registros", "/plataforma/respaldos/registros"],
+}
+
+# H3.S3 (ADR-060): cuantas replicas de cada servicio ve Kong como `targets` de su
+# `upstream` en la maquina de desarrollo. El que no esta, tiene una. La replica 1 es el
+# contenedor del servicio (`aportes:8080`); la N es `aportes-N:8080`, que declara
+# despliegue/kong/replicas.yml. En el stack desplegado cada servicio tiene una sola
+# replica hasta que generar_compose.py declare mas (pedido en sesiones/pedidos/B.md).
+REPLICAS_GATEWAY = {
+    "aportes": 2,
 }
 
 
@@ -277,19 +514,55 @@ def rol_de(esquema):
 # svc_* dueño para que el relevo del outbox pueda marcar publicado. El payload
 # es inmutable de facto (solo se otorga UPDATE sobre publicado_en/estado/intentos).
 APPEND_ONLY = {
+    # F1.L4.M20 · la evidencia de un expediente (cada foto) se agrega, nunca se reemplaza: una recaptura es una fila nueva
+    # de una verificacion nueva, y la decision anterior conserva la foto sobre la que se tomo.
+    "foto_expediente",
+    # H3.S7.M3 · el logro «Grupo perfecto» se otorga una vez por ciclo y no se reescribe; se corrige con otro hecho.
+    "logro_de_grupo",
+    # CU-134 · el expediente de una medida sobre la cuenta se prueba con filas que no se tocan.
+    "evidencia_medida_cuenta",
+    "historial_estado_medida_cuenta",
+    # F3.S8.M6 · el congelamiento de parámetros de un grupo no se corrige: rige el ciclo entero.
+    "parametro_congelado_grupo",
+    "decision_ingreso",
+    "alta_grupo",
+    "snapshot_sorteo",
+    # ADR-059 · la calificación con la que se asignó el orden de cobro no se reescribe (R-GRP-21).
+    "calificacion_turno",
+    "sustitucion_administrador",
     # Un indicador corregido entra como fila nueva, con la version de definicion
     # con que se recalculo: pisarlo con UPDATE borraria la serie que CU-98 promete
     # mantener disponible.
     "indicador_kpi",
+    # L6 (2026-12-12) · un despliegue o un respaldo registrado es un hecho de plataforma: se corrige con otra fila.
+    "despliegue_registrado", "respaldo_registrado",
     "evento_reputacion", "registro_sellado", "bitacora_evento",
     "registro_acceso_datos", "movimiento_fondo", "abono_recuperacion",
     "historial_estado_incumplimiento", "registro_incumplimiento",
     "asiento_contable", "movimiento_contable",
     "transaccion_billetera", "movimiento_billetera", "movimiento_custodia",
-    "saldo_diario_billetera", "devengo_comision",
+    "saldo_diario_billetera", "devengo_comision", "discrepancia_proveedor",
     # H2.S2.M2 (carril PR2): el jti de la evidencia step-up se consume una sola vez
     # (INSERT ... ON CONFLICT DO NOTHING); un UPDATE la convertiria en reusable.
     "evidencia_mfa_consumida",
+    # R9-04 (B-08): la foto congelada del puntaje respalda un certificado (hash_contenido). El codigo solo la
+    # INSERTA (SnapshotRepositorio.tomarSnapshot); retocarla con UPDATE la volveria una foto que miente.
+    "snapshot_reputacion",
+    # R9-08: el desglose de cada puntaje es la unica copia de las mediciones con que se calculo (vienen del cuerpo
+    # HTTP de CU-71). El codigo solo lo INSERTA (ReputacionRepositorio.guardarPuntaje); retocarlo reescribe la
+    # explicacion del orden de cobro de su momento.
+    "componente_score",
+    # GU-11 (lote B): el jti de la evidencia step-up de los actos de gobierno de accesos, una sola vez
+    # entre replicas y reinicios (decision de Pablo 2026-11-24); un UPDATE o DELETE lo volveria reusable.
+    "evidencia_step_up_consumida",
+    # EJEC10 (B-20): el jti de la evidencia step-up de autorizar una entrega o emitir su orden de desembolso.
+    "evidencia_step_up_entrega",
+    # EJEC10 (R10-05): cada pedido de refondeo con su Idempotency-Key; un reintento no vuelve a escribir.
+    "pedido_refondeo",
+    # EJEC10 (P-25): la decision del operador sobre la titularidad de una cuenta destino; se corrige con otra cuenta.
+    "verificacion_cuenta_destino",
+    # EJEC10 (B-12, B3): cada transicion de una entrega es un hecho; se corrige con otra fila, nunca con UPDATE.
+    "historial_estado_entrega",
     "registro_operacion_relevante", "evento_riesgo_operativo",
     "acta_comite",
     # --- M13: contabilidad financiera y ERP ---
@@ -298,6 +571,27 @@ APPEND_ONLY = {
     "cierre_periodo_contable",
     # --- M14: publicidad y campañas ---
     "impresion_anuncio", "clic_anuncio", "conversion_anuncio", "factura_publicidad",
+    # --- M17: conversaciones (ADR-071) ---
+    # El feed de cambios de una conversacion es lo que se reanuda tras un corte: reescribirlo
+    # haria que dos clientes reanuden historias distintas (R-CON-03).
+    "evento_conversacion",
+    # --- M15: inversiones voluntarias ---
+    # Lo que la persona acepto, lo que se devengo, lo que se publico y lo que se
+    # documento no se corrige: se agrega una fila nueva (contra-movimiento).
+    "version_condiciones", "consentimiento_inversion", "devengo_dpf", "valor_cuota",
+    "comprobante_inversion", "comision_exito", "conciliacion_interes",
+    "distribucion_interes",
+    # F1.L1.M08 (R-BIL-30): el pago y el reembolso son hechos de dinero; su estado
+    # cambia agregando una fila a su historial, nunca con UPDATE sobre el hecho.
+    "pago", "reembolso", "historial_estado_pago", "historial_estado_reembolso",
+    # F1.L1.M08 (parte webhook): el aviso de la pasarela es el respaldo de una conciliacion; su resultado se agrega al
+    # historial, nunca con UPDATE sobre el aviso.
+    "webhook_pasarela", "historial_estado_webhook",
+    # F1.L4.M24 (IDCU-DATOS-047): el codigo solo INSERTA estas tres (TextoDeVerificacion/ConsumirInvitacion,
+    # AceptacionRepositorio, ReporteRegulatorioRepositorio.registrarEnvio): un intento de validacion, la aceptacion de un
+    # contrato y un envio al organismo son hechos; se corrigen con otra fila. Las que cambian de estado por diseno
+    # (consentimiento, reporte_regulatorio, caso_investigacion_lft) se sellan en su estado terminal: R-AUD-16.
+    "intento_validacion_token", "aceptacion_contrato", "envio_regulatorio",
 }
 
 # --- tablas particionadas por rango de fecha -----------------------------
@@ -319,22 +613,117 @@ APPEND_ONLY = {
 PARTICIONADAS = {
     "bitacora_evento": "fecha_hora",
     "registro_acceso_datos": "fecha_hora",
+    # 2026-12-10: F1.L1.M16 (Opcion A de M08-propuesta-particion-webhook.md). Retencion de 24 meses (P-15) sin DELETE.
+    # La idempotencia GLOBAL del aviso (proveedor + clave) ya no la ampara un UNIQUE de la tabla (tendria que incluir
+    # recibido_en y el mismo aviso reenviado en otro mes entraria) sino `webhook_clave`, sin particionar. La unica FK
+    # que apuntaba a `webhook_pasarela(id)` (historial_estado_webhook.webhook_id) pasa a referencia logica con trigger
+    # (supuesto a confirmar con Pablo, D-M16).
+    "webhook_pasarela": "recibido_en",
+}
+
+# CHECK de enumerado que se AMPLIO despues de que existieran bases. El CREATE TABLE
+# IF NOT EXISTS saltea una tabla que ya esta, asi que su CHECK viejo quedaria vivo
+# en TEST para siempre. Para estas columnas el generador emite ademas el DROP/ADD
+# idempotente, igual que la evolucion del outbox (ADR-027). Solo se AMPLIA: ninguna
+# fila existente queda invalida.
+CK_AMPLIADOS = {
+    # 2026-12-10: dec6 L4 H1.S3.M2 — la diligencia de un PEP espera su segunda revision (cuatro ojos reales,
+    # R-UIF-10): estado PENDIENTE_2DA. Sin esta entrada la base ya aplicada no lo acepta.
+    "debida_diligencia": ["estado"],
+    # 2026-11-24: GU-14 (lote B, decision de Pablo) — BAJA_LABORAL, la baja del personal interno,
+    # distinta de la baja voluntaria del participante. Sin esta entrada la base ya aplicada no la acepta.
+    "usuario": ["estado"],
+    # 2026-10-16: segundo factor por correo para participantes.
+    "factor_mfa": ["tipo"],
+    # 2026-10-16: el recargo por mora cobrado va al fondo de garantia (tableros-por-rol, H1.S2.M0d).
+    # 2026-12-04: CORR-C H5 — compra a un aliado (tipo y origen del pago), su retencion y la
+    # obligacion con aliados. Sin estas entradas la base ya aplicada no acepta los valores nuevos.
+    "transaccion_billetera": ["tipo", "origen_tipo"],
+    "retencion_saldo": ["motivo"],
+    "cuenta_billetera": ["tipo"],
+    "movimiento_fondo": ["tipo"],
+    # 2026-11-21: F1.S1.M3 (ANF-DINERO-001). CHECK de importe no negativo agregado a
+    # tablas que ya existen: sin esta entrada, CREATE TABLE IF NOT EXISTS no lo lleva a
+    # una base ya aplicada (TEST) y la invariante 91.2.2 quedaria solo en las bases nuevas.
+    "obligacion_aporte": ["monto_pagado", "monto_recargo", "monto_condonado",
+                          "monto_cubierto_garantia"],
+    "orden_cobro": ["monto_exacto"],
+    "pago": ["monto_comision_proveedor", "monto_neto_acreditado"],
+    "reembolso": ["monto"],
+    "disputa_pago": ["monto_disputado"],
+    # 2026-12-08: F1.S1.M6 (ANF-DINERO-001, regla 91.2.2) — CHECK de importe no negativo en los importes de grupos
+    # (rehecho desde el modelo tras el PR #770 rechazado). Sin esta entrada una base ya aplicada (TEST) no los recibe.
+    "traspaso_cupo": ["deuda_transferida"],
+    "periodo": ["monto_objetivo"],
+    "turno": ["monto_estimado_cobro"],
+    "postulacion_emparejamiento": ["monto_deseado", "rango_monto_min", "rango_monto_max"],
+    "propuesta_grupo": ["monto_aporte"],
+    # 2026-11-24: CU-134 (D-14, D-15) — cuenta comprometida como motivo de bloqueo, y la
+    # ficha del participante y el correo como datos cuya lectura deja rastro.
+    "bloqueo_cuenta": ["motivo"],
+    "registro_acceso_datos": ["tipo_dato"],
+    # 2026-12-02: EJEC10 (R10-18) — RETENIDA, la orden en vuelo cuya cuenta destino dejo de estar apta, y la
+    # incidencia que la acompana. Sin estas entradas la base ya aplicada no acepta los valores nuevos.
+    "orden_desembolso": ["estado"],
+    "incidencia_entrega": ["tipo"],
+    # 2026-12-02: EJEC10 (R10-21) — el acto ANULAR_DESEMBOLSO tambien consume su evidencia step-up; sin esta entrada la
+    # base ya aplicada rechazaba el jti con un 500.
+    "evidencia_step_up_entrega": ["acto"],
+    # 2026-12-02: EJEC10 (R10-27, P-25b) — EN_REVISION, la cuenta RECHAZADA cuyo titular pidio revision. Sin esta entrada
+    # la base ya aplicada no acepta el estado nuevo.
+    "cuenta_bancaria_beneficiario": ["estado_verificacion"],
+}
+
+# CHECK de enumerado que se ESTRECHO despues de que existieran bases: un valor sale del
+# modelo por decision de negocio. Mismo DROP/ADD idempotente que CK_AMPLIADOS, con una
+# diferencia que no se puede esconder: el ADD revalida las filas que ya estan, asi que
+# aplicar el DDL FALLA si queda alguna con el valor retirado. Eso es lo buscado (la base no
+# acepta en silencio lo que el modelo prohibe), y por eso cada entrada lleva su consulta
+# previa: se corre en TEST antes de promover y tiene que dar 0.
+CK_ESTRECHADOS = {
+    # 2026-11-21: F1.L2.M09 — el organizador no es caja (RN-18, regla 91.5): sale
+    # EFECTIVO_ORGANIZADOR. Consulta previa:
+    #   SELECT count(*) FROM entregas.entrega_fondo WHERE metodo_desembolso = 'EFECTIVO_ORGANIZADOR';
+    "entrega_fondo": ["metodo_desembolso"],
+    # 2026-11-21: F1.L2.M02 — la cobertura no se pide a mano ni espera a un aprobador:
+    # sale SOLICITADA. Consulta previa:
+    #   SELECT count(*) FROM garantia.cobertura_incumplimiento WHERE estado = 'SOLICITADA';
+    "cobertura_incumplimiento": ["estado"],
+    # 2026-12-10: H3.S4.M5/M6 — el grupo solo vota el reemplazo por invitacion y la disolucion: salen
+    # CAMBIO_FECHA_COBRO, CAMBIO_MONTO, CAMBIO_REGLAMENTO, CONDONACION_MORA y EXPULSION_PARTICIPANTE.
+    # Consulta previa (en TEST antes de promover; tiene que dar 0):
+    #   SELECT count(*) FROM grupos.acuerdo WHERE tipo NOT IN ('ADMISION_REEMPLAZO','DISOLUCION_ANTICIPADA');
+    "acuerdo": ["tipo"],
+    # 2026-12-10: F2.L4.M01 — el retiro no tiene doble aprobacion humana: sale EN_REVISION. Consulta previa:
+    #   SELECT count(*) FROM nucleo_financiero.orden_retiro WHERE estado = 'EN_REVISION';
+    "orden_retiro": ["estado"],
+    # 2026-12-10: H3.S8.M3 (D21) — la comision no admite exenciones: sale el estado EXONERADO del devengo. Consulta previa:
+    #   SELECT count(*) FROM tarifas.devengo_comision WHERE estado = 'EXONERADO';
+    "devengo_comision": ["estado"],
+    # 2026-12-10: D34 (arts. 409, 410, 412 y 413 del Codigo Civil) — el recargo no se capitaliza: sale DIARIO_COMPUESTO de
+    # la politica de mora. Consulta previa (en TEST antes de promover; tiene que dar 0):
+    #   SELECT count(*) FROM aportes.politica_mora WHERE tipo_recargo = 'DIARIO_COMPUESTO';
+    "politica_mora": ["tipo_recargo"],
 }
 
 # --- FK -> tabla destino: overrides donde el nombre de columna no coincide ---
 OVERRIDES = {
+    "verificacion_id": "verificacion_kyc",
+    "permiso_a_id": "permiso", "permiso_b_id": "permiso",
+    "webhook_id": "webhook_pasarela",
     "obligacion_id": "obligacion_aporte", "obligacion_origen_id": "obligacion_aporte",
     "registro_id": "registro_incumplimiento", "registro_origen_id": "registro_incumplimiento",
     "fondo_id": "fondo_garantia", "deuda_id": "deuda_participante",
-    "cobertura_id": "cobertura_incumplimiento", "aval_id": "aval_participante",
+    "cobertura_id": "cobertura_incumplimiento",
     "gestion_id": "gestion_cobranza", "estrategia_id": "estrategia_cobranza",
-    "matriz_id": "matriz_sancion", "politica_cobertura_id": "politica_cobertura",
+    "matriz_id": "matriz_sancion",
     "politica_mora_id": "politica_mora", "politica_sancion_id": "politica_sancion",
     "acuerdo_grupo_id": "acuerdo", "entrega_id": "entrega_fondo",
     "entrega_afectada_id": "entrega_fondo", "asiento_id": "asiento_contable",
     "asiento_contable_id": "asiento_contable", "asiento_reversa_id": "asiento_contable",
     "cuenta_id": "cuenta_contable", "cuenta_contable_id": "cuenta_contable",
     "cuenta_destino_id": "cuenta_bancaria_beneficiario",
+    "revisa_a_id": "verificacion_cuenta_destino",
     "extracto_id": "extracto_bancario", "documento_id": "documento_identidad",
     "kyc_reforzado_id": "verificacion_kyc", "rotado_de_id": "token_verificacion",
     "token_id": "token_verificacion", "token_firma_id": "token_verificacion",
@@ -411,11 +800,17 @@ OVERRIDES = {
 
 # FK por modulo cuando el nombre es ambiguo
 POR_MODULO = {
+    # MKT Ola 3 (ADR-070): el cliente y el autor de un mensaje son usuarios de identidad.
+    ("17", "cliente_id"): "usuario", ("17", "autor_id"): "usuario",
     ("03", "proveedor_id"): "proveedor_pago", ("04", "proveedor_id"): "proveedor_pago",
     ("05", "proveedor_id"): "proveedor_mensajeria",
     ("10", "proveedor_id"): "proveedor_pago", ("11", "proveedor_id"): "proveedor_pago",
+    # F3.S8.M2 · el registro de parámetros financieros vive en tarifas (módulo 11).
+    ("11", "parametro_id"): "parametro_financiero",
     ("04", "regla_id"): "regla_entrega", ("07", "regla_id"): "regla_automatizacion",
-    ("09", "regla_id"): "regla_cumplimiento",
+    # (H5.S1.M3: el override de `kyc_reforzado_id` -> diligencia_reforzada_comprobada se fue con la tabla.)
+    # H4.S5.M6: alerta_cumplimiento se mudo del modulo 09 al 12 (esquema `cumplimiento`).
+    ("12", "regla_id"): "regla_cumplimiento",
     ("05", "evento_id"): "evento_notificable",
     ("08", "politica_id"): "politica_sancion",
     # token_verificacion.politica_id apunta a la política de tokens del propio
@@ -425,6 +820,11 @@ POR_MODULO = {
     # a plantilla_mensaje (M05): el override global de "plantilla_id" es para
     # notificaciones.
     ("13", "plantilla_id"): "asiento_plantilla",
+    # MKT Ola 1 (H1.S1.M2): publicacion_comercial.categoria_id apunta al catalogo de
+    # categorias de la tienda (M14), no a una categoria de activo fijo (M13).
+    ("14", "categoria_id"): "categoria_comercial",
+    # MKT Ola 2 (CU-143): el representante legal del socio es un usuario con KYC (M1).
+    ("14", "representante_legal_id"): "usuario",
 }
 
 ACTOR_A_USUARIO = re.compile(
@@ -561,3 +961,55 @@ def clase_de(tabla, mods, modulo=None):
 def a_camel(snake):
     partes = snake.split("_")
     return partes[0] + "".join(p.capitalize() for p in partes[1:])
+
+# --- F2.M3 / F2.M5 / F2.M9 · retiro del respaldo empresarial, del aval y de la politica de cobertura vieja (D5/F2, D13; Pablo, 2026-12-08) ---
+# Las diez tablas y las seis columnas ya no estan en el modelo ni en el DDL base (docs/trabajo/2026-11-21-plan-correcciones,
+# H2.S1.M3 y H2.S1.M5): una base nueva no las crea. Sobre una base que las TIENE (TEST/produccion) el CONTRACT hace
+# DROP COLUMN y DROP TABLE sin CASCADE, hijas antes que padres, en UNA transaccion: si algo todavia depende de una tabla,
+# falla y no se borra nada. DESTRUCTIVO: antes deja en el log cuantas filas tenia cada tabla (RAISE NOTICE). NO se aplica
+# sin el respaldo restaurado y el conteo previo (regla 97.3.6): lo hace el orquestador, no este cambio. Los asientos
+# contables que esas operaciones generaron NO se tocan (el mayor es append-only, regla 91.1.3). REVERSA: restaurar las
+# tablas y columnas desde el pg_dump previo y apagar la bandera.
+RETIRO_F2M3_TABLAS = (
+    ("garantia", "recuperacion_respaldo"),
+    ("garantia", "movimiento_reserva"),
+    ("garantia", "cobertura_respaldo_linea"),
+    ("garantia", "cobertura_respaldo"),
+    ("garantia", "reserva_respaldo"),
+    ("garantia", "capacidad_respaldo"),
+    ("garantia", "plan_contingencia"),
+    ("garantia", "ejecucion_aval"),
+    ("garantia", "aval_participante"),
+    ("garantia", "politica_cobertura"),
+)
+RETIRO_F2M3_COLUMNAS = (
+    ("entregas", "fondeo_entrega", "monto_cubierto_empresa"),
+    ("entregas", "fondeo_entrega", "cobertura_respaldo_id"),
+    ("grupos", "configuracion_grupo", "requiere_avalista"),
+    ("garantia", "politica_cobertura", "exige_aval_previo"),
+    ("identidad", "referencia_personal", "acepta_ser_avalista"),
+    ("garantia", "fondo_garantia", "politica_cobertura_id"),
+)
+CONTRAER_F2M3 = True
+
+# --- tanda2-l3l5 H1.S1.M17 / cierre-tanda2 H1.S1.M4 · baja de `grupos.periodo.monto_recaudado` (F1.L3.M08; contraer, 97.3.5) ---
+# Era una segunda fuente del recaudado (regla 91.1.5): nadie la lee ni la expone (el recaudado sale del mayor) y solo un
+# INSERT de 0 y fixtures la escribian. El .puml ya no la declara: una base nueva no la tiene. Sobre una base que la tiene
+# (TEST/produccion) el CONTRACT cuenta y deja en el log cuantas filas tenian un valor distinto de cero, y despues quita el
+# CHECK y la columna (sin CASCADE). Pablo delego «lo mas recomendado» el 2026-12-10 (supuesto a confirmar con Pablo); el
+# respaldo restaurado previo (97.3.6) lo hace el orquestador. REVERSA: restaurar la columna desde el pg_dump previo y apagar la bandera.
+# Tupla: (esquema, tabla, columna, restriccion).
+RETIRO_L3M08 = ("grupos", "periodo", "monto_recaudado", "ck_periodo_monto_recaudado")
+CONTRAER_L3M08 = True
+
+# --- F1.L5.M14 · D21: la comision es un porcentaje unico, sin descuentos (Pablo, 2026-12-10; supuesto a confirmar) ---
+# EXPANDIR (hecho): `devengo_comision.monto_descuento` ya no se escribe (queda en su DEFAULT 0; el codigo de `tarifas` 5.0.0 no la
+# nombra). CONTRAER (declarado, NO aplicado): `devengo_comision` es append-only, asi que la columna se quita recreando el rastro
+# con respaldo (97.3.6), no con UPDATE. La bandera queda apagada: encenderla exige quitar la columna del modelo
+# (docs/Modelos/Entidades/11 - Tarifas y Comisiones/devengo_comision.md) y escribir el contract en generar_ddl.py.
+# TEST: psql -h <TEST> -c "SELECT count(*) FROM tarifas.devengo_comision WHERE monto_descuento <> 0"   -- debe dar 0 antes de contraer
+# REVERSA: restaurar la columna desde el pg_dump previo (valor siempre 0 desde tarifas 5.0.0).
+RETIRO_L5M14_COLUMNAS = (
+    ("tarifas", "devengo_comision", "monto_descuento"),
+)
+CONTRAER_L5M14 = False

@@ -1,0 +1,24 @@
+$ psql: indices NULLS NOT DISTINCT en TEST (tras despliegue db33488)
+aportes.uq_pago_proveedor_id_referencia_proveedor
+auditoria.uq_indicador_kpi_dimension_dimension_id_periodo_defini_d9c645
+catalogo.uq_dia_no_habil_alcance_grupo_id_fecha
+identidad.uq_documento_identidad_lugar_expedicion_hash_numero
+kyc.uq_documento_identidad_lugar_expedicion_hash_numero
+nucleo_financiero.uq_instrumento_fondeo_usuario_id_hash_identificador
+tarifas.uq_liquidacion_ingresos_moneda_periodo
+transparencia.uq_metrica_grupo_grupo_id_periodo_id_codigo
+$ uq_usuario_correo con NND?
+f
+$ grep autodespliegue
+[2026-12-08T01:02:57] listo en 94e79ce
+[2026-12-08T01:02:57] test avanzo: 94e79ce -> db33488
+[2026-12-08T01:04:52] listo en db33488
+$ git grep NULLS NOT DISTINCT -- sql (índices declarados, todos multi-columna):
+ON catalogo.dia_no_habil (alcance, grupo_id, fecha)
+ON aportes.pago (proveedor_id, referencia_proveedor)
+ON transparencia.metrica_grupo (grupo_id, periodo_id, codigo)
+ON auditoria.indicador_kpi (dimension, dimension_id, periodo, definicion_indicador_id, codigo)
+ON nucleo_financiero.instrumento_fondeo (usuario_id, hash_identificador)
+ON tarifas.liquidacion_ingresos (moneda, periodo)
+ON kyc.documento_identidad (lugar_expedicion, hash_numero)
+Veredicto: los 8 de TEST son únicos de varias columnas declarados en el repo; ningún único de UNA columna opcional quedó con la marca (uq_usuario_correo = f).

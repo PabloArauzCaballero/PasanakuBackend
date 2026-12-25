@@ -1,0 +1,16 @@
+# H7.S1.M5 · H7.S2.M2-M4 · R12-04/06, R12-05, R12-08, R12-09 (notificaciones, Postgres real; rol svc_notificaciones donde dice rls)
+$ ./gradlew :servicios:notificaciones:test :servicios:notificaciones:integrationTest --tests "*CU80*" --tests "*Consumidor*" --tests "*Particion*"
+exit=0
+consumo.ConsumidorDeAvisosDelCicloKafkaTest tests="15" skipped="0" failures="0" errors="0"
+dominio.ParticionYVariablesTest tests="7" skipped="0" failures="0" errors="0"
+CU80AvisosDelCicloKafkaTest tests="1" skipped="0" failures="0" errors="0"
+CU80AvisosDelCicloTest tests="6" skipped="0" failures="0" errors="0"
+CU80CanalesTest tests="2" skipped="0" failures="0" errors="0"
+CU80ColaMuertaKafkaTest tests="1" skipped="0" failures="0" errors="0"
+CU80PlantillasTest tests="3" skipped="0" failures="0" errors="0"
+CU80PuertasTest tests="6" skipped="0" failures="0" errors="0"
+CU80RechazosTest tests="4" skipped="0" failures="0" errors="0"
+CU80Test tests="10" skipped="0" failures="0" errors="0"
+# nuevas: CU80AvisosDelCicloTest#unRecargoDeMoraNoSeAvisaComoAporte (RECARGO_MORA -> SIN_AVISO_POR_TIPO, aplicado CONFIRMADO sin reintento, 0 avisos) y #sinTipoEsAporteAlGrupo;
+#        CU80CanalesTest#unCanalSinPlantillaNoTumbaALosDemas (IN_APP ENCOLADA, CORREO SUPRIMIDA «No hay plantilla aprobada») y #respetaLaCadenaDeRespaldo (PUSH>CORREO: sale IN_APP + PUSH, CORREO «Respaldo no necesario»);
+#        ConsumidorDeAvisosDelCicloKafkaTest#apagadoPorOmision (sin propiedad no hay listener) y #leeElTipo.

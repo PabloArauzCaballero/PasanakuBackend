@@ -1,0 +1,1 @@
+CU-18 verificar cuenta del beneficiario (titular USR000002): 200 {'estadoVerificacion': None, 'bloqueadaHasta': None, 'codigo': None}

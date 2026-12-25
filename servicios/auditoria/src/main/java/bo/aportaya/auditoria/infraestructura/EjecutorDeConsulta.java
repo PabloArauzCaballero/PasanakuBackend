@@ -1,5 +1,6 @@
 package bo.aportaya.auditoria.infraestructura;
 
+import bo.aportaya.auditoria.dominio.ParametrosDeReporte;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -30,8 +31,12 @@ import org.springframework.stereotype.Component;
 @Component
 public class EjecutorDeConsulta {
 
-    /** {@code :nombre} — el marcador que usan las definiciones sembradas. */
-    private static final Pattern MARCADOR = Pattern.compile(":([a-zA-Z_][a-zA-Z0-9_]*)");
+    /**
+     * {@code :nombre} — the placeholder used by the seeded definitions. The lookbehind skips a
+     * PostgreSQL cast ({@code fecha_saldo::date}): without it {@code ::date} read as a parameter
+     * named {@code date} and the report failed with {@link ParametroSinValor}.
+     */
+    private static final Pattern MARCADOR = Pattern.compile("(?<!:):([a-zA-Z_][a-zA-Z0-9_]*)");
 
     /**
      * Solo lectura, y verificado antes de correr. La definicion vive en una tabla que
@@ -52,16 +57,19 @@ public class EjecutorDeConsulta {
     /**
      * @throws ConsultaNoEsDeLectura si la definicion trae algo que no es una lectura
      */
-    public Resultado correr(DSLContext dsl, String consultaBase, Map<String, String> parametros) {
+    public Resultado correr(
+            DSLContext dsl,
+            String consultaBase,
+            List<ParametrosDeReporte.Esperado> esperados,
+            Map<String, String> parametros) {
         if (!SOLO_LECTURA.matcher(consultaBase).find()) {
             throw new ConsultaNoEsDeLectura();
         }
 
-        List<Object> ligaduras = new ArrayList<>();
-        String sql = ligar(consultaBase, parametros, ligaduras);
+        Ligada ligada = ligar(consultaBase, esperados, parametros);
 
         long comienzo = System.nanoTime();
-        Result<Record> filas = dsl.resultQuery(sql, ligaduras.toArray())
+        Result<Record> filas = dsl.resultQuery(ligada.sql(), ligada.valores().toArray())
                 // El tope no es una cortesia: sin el, un reporte mal acotado deja una
                 // consulta corriendo y la base de produccion se cuelga por un pedido
                 // que a nadie le urgia (AP-CU58-04).
@@ -72,28 +80,57 @@ public class EjecutorDeConsulta {
         return new Resultado(comoCadenas(filas), duracionMs);
     }
 
+    /** The SQL with {@code ?} placeholders and the values to bind, in JDBC order. */
+    public record Ligada(String sql, List<String> valores) {}
+
     /**
-     * Reemplaza cada {@code :nombre} por {@code ?} y apila su valor.
+     * Reemplaza cada {@code :nombre} por {@code CAST(? AS tipo)} y apila su valor.
+     *
+     * <p>The value still travels as a bind value, never concatenated; the cast only names the
+     * type the definition declares. Without it pgjdbc sends {@code varchar} and PostgreSQL
+     * rejects {@code uuid = character varying} (42883): every report with a UUID parameter failed.
      *
      * <p>El mismo parametro puede aparecer varias veces —un rango que se compara dos
      * veces— y cada aparicion apila su propia ligadura: JDBC posiciona por orden, no
-     * por nombre.
+     * por nombre. An optional parameter that did not arrive binds a typed NULL, so
+     * {@code :grupo_id IS NULL OR ...} works; a placeholder the definition does not declare
+     * still fails.
      */
-    private static String ligar(String consulta, Map<String, String> parametros, List<Object> ligaduras) {
+    public static Ligada ligar(
+            String consulta, List<ParametrosDeReporte.Esperado> esperados, Map<String, String> parametros) {
         Matcher marcador = MARCADOR.matcher(consulta);
         StringBuilder sql = new StringBuilder();
+        List<String> valores = new ArrayList<>();
         while (marcador.find()) {
             String nombre = marcador.group(1);
-            if (!parametros.containsKey(nombre)) {
+            ParametrosDeReporte.Esperado esperado = esperados.stream()
+                    .filter(e -> e.nombre().equals(nombre))
+                    .findFirst()
+                    .orElse(null);
+            String valor = parametros.get(nombre);
+            boolean vacio = valor == null || valor.isBlank();
+            if (esperado == null || (vacio && esperado.obligatorio())) {
                 // No se completa con nulo: una consulta a la que le falta un parametro
                 // devuelve un resultado que parece valido y no lo es. Que falle.
                 throw new ParametroSinValor(nombre);
             }
-            ligaduras.add(parametros.get(nombre));
-            marcador.appendReplacement(sql, "?");
+            valores.add(vacio ? null : valor.trim());
+            marcador.appendReplacement(sql, "CAST(? AS " + tipoSql(esperado.tipo()) + ")");
         }
         marcador.appendTail(sql);
-        return sql.toString();
+        return new Ligada(sql.toString(), java.util.Collections.unmodifiableList(valores));
+    }
+
+    /** Closed list: the SQL type comes from this switch, never from the definition's text. */
+    private static String tipoSql(String tipo) {
+        return switch (tipo == null ? "" : tipo.toUpperCase(Locale.ROOT)) {
+            case "UUID" -> "uuid";
+            case "FECHA" -> "date";
+            case "ENTERO" -> "bigint";
+            case "DECIMAL" -> "numeric";
+            case "BOOLEANO" -> "boolean";
+            default -> "text";
+        };
     }
 
     /**

@@ -68,7 +68,7 @@ const MAPA_DE_ROLES: Record<string, string> = {
   accentInk: '--accent-ink', accentTexto: '--accent-texto', field: '--field', fieldBorder: '--field-border',
   verdeSolido: '--verde-solido', sobreVerdeSolido: '--sobre-verde-solido', okBg: '--okbg', okTexto: '--ok-texto',
   warnBg: '--warnbg', avisoTexto: '--aviso-texto', errBg: '--errbg', errTexto: '--err-texto', infoBg: '--infobg',
-  infoTexto: '--info-texto', sombra1: '--sh-1', sombra2: '--sh-2', sombra3: '--sh-3',
+  infoTexto: '--info-texto', piiBg: '--piibg', piiTexto: '--pii-texto', sombra1: '--sh-1', sombra2: '--sh-2', sombra3: '--sh-3',
 }
 
 describe('los tokens salen de la bóveda, no de la memoria de nadie', () => {
@@ -101,7 +101,7 @@ describe('los tokens salen de la bóveda, no de la memoria de nadie', () => {
 
   it('ninguna pantalla necesita un tamaño que la escala no tenga', () => {
     const tipos = Object.keys(tokens.primitivas.tipo).filter((k) => !k.startsWith('//'))
-    for (const imprescindible of ['cifraGrande', 'titulo1', 'boton', 'cuerpo', 'campoEtiqueta', 'ayuda']) {
+    for (const imprescindible of ['cuentaAtras', 'cifraGrande', 'titulo1', 'boton', 'cuerpo', 'campoEtiqueta', 'ayuda']) {
       expect(tipos, `falta el rol ${imprescindible}`).toContain(imprescindible)
     }
   })

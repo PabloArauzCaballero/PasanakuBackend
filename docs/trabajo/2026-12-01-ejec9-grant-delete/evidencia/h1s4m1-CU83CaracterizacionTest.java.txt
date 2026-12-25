@@ -1,0 +1,148 @@
+package bo.aportaya.notificaciones;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import bo.aportaya.notificaciones.aplicacion.CU83DespacharLote.EntradaLote;
+import bo.aportaya.notificaciones.aplicacion.CU83DespacharLote.SalidaLote;
+import bo.aportaya.plataforma.dominio.ContextoSesion;
+import bo.aportaya.plataforma.dominio.Traza;
+import java.math.BigDecimal;
+import java.util.Set;
+import java.util.UUID;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+/**
+ * B-08 · CU-83 con el rol y los privilegios de produccion ({@code svc_notificaciones}).
+ *
+ * <p>Las demas pruebas de CU-83 corren como el dueño de la base, que puede borrar cualquier cosa. Con el rol
+ * real, sacar el envio de {@code cola_envio} exige {@code DELETE}: sin el permiso la transaccion se deshace
+ * DESPUES de que el proveedor ya recibio el mensaje, la fila sigue en la cola y el siguiente lote lo vuelve a
+ * mandar, sin fin (R2-02).
+ */
+class CU83CaracterizacionTest extends BaseDeNotificaciones {
+
+    private static final BigDecimal GRATIS = new BigDecimal("0.00");
+
+    @BeforeEach
+    void reiniciarAdaptador() {
+        adaptador.reiniciar();
+    }
+
+    @AfterEach
+    void limpiar() {
+        fixtura.limpiar();
+    }
+
+    /** El trabajador que despacha la cola no es una persona: corre con el contexto de sistema. */
+    private static ContextoSesion sistema() {
+        return ContextoSesion.deSistema(UUID.randomUUID(), new Traza(UUID.randomUUID().toString()));
+    }
+
+    /** Un lote, en una transaccion propia, con el rol del servicio. */
+    private SalidaLote despacharComoServicio() {
+        return transaccion.execute(e -> {
+            dsl.execute("SET LOCAL ROLE svc_notificaciones");
+            return loteCU.ejecutar(new EntradaLote("OBLIGATORIO", 10), sistema());
+        });
+    }
+
+    private UUID envioEnCola(UUID proveedorId, String canal, int maxIntentos) {
+        UUID evento = fixtura.evento(
+                "aporte.recordatorio." + UUID.randomUUID().toString().substring(0, 8), "COBRANZA", true, "ALTA");
+        UUID version = fixtura.plantilla("PL-" + UUID.randomUUID().toString().substring(0, 6), evento, canal, "hola");
+        UUID notificacion = UUID.randomUUID();
+        dslFixtura.execute(
+                """
+                INSERT INTO notificaciones.notificacion
+                    (id, usuario_id, evento_id, prioridad, contexto, clave_deduplicacion, estado,
+                     programada_para, creada_en, correlation_id)
+                VALUES (?, ?, ?, 'ALTA', '{}'::jsonb, ?, 'EN_COLA', now(), now(), gen_random_uuid())
+                """,
+                notificacion,
+                fixtura.usuario(),
+                evento,
+                "dedupe-" + notificacion);
+        UUID envio = UUID.randomUUID();
+        dslFixtura.execute(
+                """
+                INSERT INTO notificaciones.envio_notificacion
+                    (id, notificacion_id, proveedor_id, version_plantilla_id, canal, destinatario,
+                     clave_idempotencia, encolado_en, contenido_enviado, estado, orden, intentos,
+                     max_intentos, costo, moneda)
+                VALUES (?, ?, ?, ?, ?, 'app:destino', ?, now(), 'hola', 'PENDIENTE', 1, 0, ?, 0.00, 'BOB')
+                """,
+                envio,
+                notificacion,
+                proveedorId,
+                version,
+                canal,
+                "idem-" + envio,
+                (short) maxIntentos);
+        dslFixtura.execute(
+                """
+                INSERT INTO notificaciones.cola_envio (id, envio_id, particion, disponible_en, intentos)
+                VALUES (gen_random_uuid(), ?, 'OBLIGATORIO', now() - interval '1 minute', 0)
+                """,
+                envio);
+        return envio;
+    }
+
+    private int enCola(UUID envio) {
+        return contar("SELECT count(*)::int FROM notificaciones.cola_envio WHERE envio_id = ?", envio);
+    }
+
+    /** ANTES del GRANT: el mismo envio, tres lotes con el rol real. Imprime cuantas veces salio al proveedor. */
+    @Test
+    void reenvioSinFinSinDelete() {
+        UUID proveedor = fixtura.proveedor("SANO", "IN_APP", 1, GRATIS, 99, true);
+        UUID envio = envioEnCola(proveedor, "IN_APP", 3);
+        for (int i = 1; i <= 3; i++) {
+            try {
+                despacharComoServicio();
+                System.out.println("CARACTERIZACION lote " + i + ": confirmo");
+            } catch (RuntimeException e) {
+                System.out.println("CARACTERIZACION lote " + i + ": se deshizo -> " + raiz(e));
+            }
+        }
+        System.out.println("CARACTERIZACION envios al proveedor=" + adaptador.enviados.size()
+                + " filas en cola_envio=" + enCola(envio)
+                + " estado=" + dsl.fetchValue("SELECT estado FROM notificaciones.envio_notificacion WHERE id = ?", envio));
+    }
+
+    /** DESPUES del GRANT: si el COMMIT falla despues de que el proveedor acepto, el mensaje vuelve a salir. */
+    @Test
+    void elEnvioOcurreAntesDelCommit() {
+        UUID proveedor = fixtura.proveedor("SANO", "IN_APP", 1, GRATIS, 99, true);
+        UUID envio = envioEnCola(proveedor, "IN_APP", 3);
+        // Falla diferida: corre al confirmar, despues de que el adaptador ya mando el mensaje.
+        dslFixtura.execute("CREATE OR REPLACE FUNCTION public.fn_falla_al_confirmar() RETURNS trigger LANGUAGE plpgsql AS "
+                + "$$ BEGIN RAISE EXCEPTION 'commit simulado fallido'; END $$");
+        dslFixtura.execute("CREATE CONSTRAINT TRIGGER tg_falla_al_confirmar AFTER UPDATE ON notificaciones.envio_notificacion "
+                + "DEFERRABLE INITIALLY DEFERRED FOR EACH ROW WHEN (NEW.estado = 'ENVIADO') "
+                + "EXECUTE FUNCTION public.fn_falla_al_confirmar()");
+        try {
+            despacharComoServicio();
+            System.out.println("CARACTERIZACION lote 1: confirmo");
+        } catch (RuntimeException e) {
+            System.out.println("CARACTERIZACION lote 1: COMMIT fallo -> " + raiz(e));
+        } finally {
+            dslFixtura.execute("DROP TRIGGER tg_falla_al_confirmar ON notificaciones.envio_notificacion");
+            dslFixtura.execute("DROP FUNCTION public.fn_falla_al_confirmar()");
+        }
+        System.out.println("CARACTERIZACION tras lote 1: envios al proveedor=" + adaptador.enviados.size()
+                + " filas en cola_envio=" + enCola(envio));
+        despacharComoServicio();
+        System.out.println("CARACTERIZACION tras lote 2: envios al proveedor=" + adaptador.enviados.size()
+                + " " + adaptador.enviados + " filas en cola_envio=" + enCola(envio));
+    }
+
+    private static String raiz(Throwable e) {
+        while (e.getCause() != null && e.getCause() != e) {
+            e = e.getCause();
+        }
+        return String.valueOf(e.getMessage()).lines().findFirst().orElse("");
+    }
+}

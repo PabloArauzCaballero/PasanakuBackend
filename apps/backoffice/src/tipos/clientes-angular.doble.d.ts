@@ -20,7 +20,7 @@
  * de bloquear la compilación de TODO el workspace de tests.
  *
  * Se borra cuando el carril de contratos de Pablo publique `clientes/angular` real. Ver
- * `entregables/decision-doble-clientes-angular.md`.
+ * `docs/entregables/decision-doble-clientes-angular.md`.
  *
  * Los módulos que el código real importa como VALOR en runtime (enums usados con
  * `.Miembro`, no solo `import type`) NO están acá: un `.d.ts` ambiental solo satisface al

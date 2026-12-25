@@ -1,0 +1,85 @@
+> Task :buildSrc:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :buildSrc:generateExternalPluginSpecBuilders UP-TO-DATE
+> Task :buildSrc:extractPrecompiledScriptPluginPlugins UP-TO-DATE
+> Task :buildSrc:compilePluginsBlocks UP-TO-DATE
+> Task :buildSrc:generatePrecompiledScriptPluginAccessors UP-TO-DATE
+> Task :buildSrc:generateScriptPluginAdapters UP-TO-DATE
+> Task :buildSrc:compileKotlin UP-TO-DATE
+> Task :buildSrc:compileJava NO-SOURCE
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:pluginDescriptors UP-TO-DATE
+> Task :buildSrc:processResources UP-TO-DATE
+> Task :buildSrc:classes UP-TO-DATE
+> Task :buildSrc:jar UP-TO-DATE
+> Task :plataforma:comun-datos:processResources UP-TO-DATE
+> Task :plataforma:comun-web:erroresCatalogo UP-TO-DATE
+> Task :plataforma:comun-mensajeria:processResources UP-TO-DATE
+> Task :plataforma:comun-web:processResources UP-TO-DATE
+> Task :plataforma:comun-web:processTestFixturesResources NO-SOURCE
+> Task :plataforma:comun-pruebas:processResources UP-TO-DATE
+> Task :plataforma:comun-dominio:compileJava UP-TO-DATE
+> Task :plataforma:comun-dominio:processResources NO-SOURCE
+> Task :plataforma:comun-dominio:classes UP-TO-DATE
+> Task :plataforma:comun-dominio:jar UP-TO-DATE
+> Task :plataforma:comun-datos:compileJava UP-TO-DATE
+> Task :plataforma:comun-datos:classes UP-TO-DATE
+> Task :plataforma:comun-datos:jar UP-TO-DATE
+> Task :plataforma:comun-mensajeria:compileJava UP-TO-DATE
+> Task :plataforma:comun-mensajeria:classes UP-TO-DATE
+> Task :plataforma:comun-mensajeria:jar UP-TO-DATE
+> Task :plataforma:comun-pruebas:compileJava UP-TO-DATE
+> Task :plataforma:comun-pruebas:classes UP-TO-DATE
+> Task :plataforma:comun-pruebas:jar UP-TO-DATE
+> Task :plataforma:comun-web:compileJava UP-TO-DATE
+> Task :plataforma:comun-web:classes UP-TO-DATE
+> Task :plataforma:comun-web:jar UP-TO-DATE
+> Task :plataforma:comun-web:compileTestFixturesJava UP-TO-DATE
+> Task :plataforma:comun-web:testFixturesClasses UP-TO-DATE
+> Task :plataforma:comun-web:testFixturesJar UP-TO-DATE
+
+> Task :servicios:aportes:generarServidorOpenApi
+OpenAPI 3.1 support is still in beta. To report an issue related to 3.1 spec, please kindly open an issue in the Github repo: https://github.com/openAPITools/openapi-generator.
+OpenAPI 3.1 support is still in beta. To report an issue related to 3.1 spec, please kindly open an issue in the Github repo: https://github.com/openAPITools/openapi-generator.
+############################################################################################
+# Thanks for using OpenAPI Generator.                                                      #
+# We appreciate your support! Please consider donation to help us maintain this project.   #
+# https://opencollective.com/openapi_generator/donate                                      #
+############################################################################################
+Successfully generated code to /home/user/PasanakuBackend/servicios/aportes/build/generated/openapi
+
+> Task :servicios:aportes:generateJooq UP-TO-DATE
+> Task :servicios:aportes:compileJava
+> Task :servicios:aportes:processResources
+> Task :servicios:aportes:classes
+> Task :servicios:aportes:compileTestJava
+> Task :servicios:aportes:processTestResources UP-TO-DATE
+> Task :servicios:aportes:testClasses
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+
+> Task :servicios:aportes:webTest
+
+BUILD SUCCESSFUL in 11s
+33 actionable tasks: 5 executed, 28 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.1/userguide/configuration_cache_enabling.html
+import glob,xml.etree.ElementTree as ET
+print("=== resumen junit (build/test-results/webTest)")
+for f in sorted(glob.glob('servicios/aportes/build/test-results/webTest/*.xml')):
+    r=ET.parse(f).getroot()
+    print(r.get('name').split('.')[-1], 'tests',r.get('tests'),'fail',r.get('failures'),'err',r.get('errors'),'skip',r.get('skipped'))
+    for c in r.findall('testcase'): print('  -', c.get('name'))
+=== resumen junit servicios/aportes/build/test-results/webTest
+AvisoSimuladoWebTest tests 5 fail 0 err 0 skip 0
+  - correcto · ADMIN_PLATAFORMA: PROCESADO con webhookId y pagoId
+  - limite · repetir devuelve DUPLICADO sin pagoId nuevo; DESCARTADO lleva su motivo
+  - invalido · cuerpo sin referencia, con campo no declarado, con caracteres fuera de lista o demasiado largo: 400 sin tocar el caso de uso
+  - invalido · sin sesion 401; roles que no son ADMIN_PLATAFORMA 403 (tambien los que operan dinero); sin tocar el caso de uso
+  - invalido · orden desconocida o verificacion fallida: 422 con el codigo de la regla, no un 500
+PagosSimuladosWebTest tests 8 fail 0 err 0 skip 0
+  - correcto · SELECCION con un id pasa ese id (y solo ese) al caso de uso
+  - correcto · el dueno lee su pago (monto como cadena con moneda) y lo avisa: PROCESADO
+  - invalido · sin sesion 401; sin BILLETERA_VER / BILLETERA_OPERAR 403, sin tocar el caso de uso
+  - invalido · alcance que no concuerda: SELECCION sin ids o vacia, TODOS con ids -> 422 AP-CU100-13
+  - correcto + limite · ADMIN_PLATAFORMA: lista del grupo y lote; repetir el lote devuelve DUPLICADO
+  - invalido · lote sin periodo o alcance, con campo no declarado, id que no es uuid o alcance raro: 400
+  - invalido · otra persona: 404 sin cuerpo al leer y al avisar (no confirma que el pago existe)
+  - invalido · lote y listado: sin sesion 401; roles que no son ADMIN_PLATAFORMA 403 (participante incluido)

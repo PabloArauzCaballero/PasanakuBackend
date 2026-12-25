@@ -1,0 +1,14 @@
+sql/40_reglas/restricciones.sql: 20 bloques SQL, 194 restricciones · sql/50_verificacion/verificaciones.sql: 1 bloque(s) de control
+minimos  → sql/60_semillas: 25 archivos, 1120 filas
+dev      → sql/61_dev: 19 archivos, 635 filas
+volumen  → sql/62_volumen: 12 archivos, 5964 filas
+         → despliegue/ensayos/sembrar_test.sh: bloque SQL-GENERADO al dia (67 lineas)
+         → despliegue/ensayos/sandbox_licencia_test.sh: bloque SQL-GENERADO al dia (12 lineas)
+         → despliegue/ensayos/politica_invitacion_test.sh: bloque SQL-GENERADO al dia (46 lineas)
+         → despliegue/ensayos/proveedor_qr_test.sh: bloque SQL-GENERADO al dia (5 lineas)
+total: 7719 filas de semilla · validadas contra el modelo
+Generado: /home/user/PasanakuBackend/sql/60_semillas/24-metadata-comentarios.sql (4413 líneas, 363 tablas, 3961 columnas)
+Actualizado: sql/60_semillas/sembrar.sql con \ir 24-metadata-comentarios.sql
+Guardado mapa de esquemas: /home/user/PasanakuBackend/scripts/metadata_enriquecida.json
+sql/ generado: 363 tablas · 729 claves foráneas · 832 índices · 579 CHECK
+Sin pendientes a nivel de datos.

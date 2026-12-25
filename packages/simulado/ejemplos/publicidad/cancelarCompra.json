@@ -1,0 +1,78 @@
+{
+  "servicio": "publicidad",
+  "operacion": "cancelarCompra",
+  "metodo": "post",
+  "ruta": "/publicidad/compras/{compraId}/cancelacion",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "compraId": "f3b4d3bf-5d76-4e5b-8ec2-ede4512b121a",
+        "publicacionId": "9b82ce34-ee95-4fd0-8517-91e48a182e04",
+        "estado": "PENDIENTE_RETENCION",
+        "monto": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "venceEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "compraId": "f3b4d3bf-5d76-4e5b-8ec2-ede4512b121a",
+        "publicacionId": "9b82ce34-ee95-4fd0-8517-91e48a182e04",
+        "estado": "PENDIENTE_RETENCION",
+        "monto": {
+          "monto": "0.00",
+          "moneda": "BOB"
+        },
+        "venceEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "compraId": "f3b4d3bf-5d76-4e5b-8ec2-ede4512b121a",
+        "publicacionId": "9b82ce34-ee95-4fd0-8517-91e48a182e04",
+        "estado": "PENDIENTE_RETENCION",
+        "monto": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "venceEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "compraId": "f3b4d3bf-5d76-4e5b-8ec2-ede4512b121a",
+        "publicacionId": "9b82ce34-ee95-4fd0-8517-91e48a182e04",
+        "estado": "PENDIENTE_RETENCION",
+        "monto": {
+          "monto": "4.44",
+          "moneda": "BOB"
+        },
+        "venceEn": "2026-01-15T10:30:00Z"
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU139-06",
+        "mensaje": "Compra ya cerrada",
+        "detalle": {},
+        "trazaId": "traza-cancelarCompra-rechazo"
+      }
+    }
+  }
+}

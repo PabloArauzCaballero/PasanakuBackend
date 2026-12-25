@@ -1,0 +1,21 @@
+# Rama claude/mkt-semilla-categorias · PG16 real con el esquema de claude/marketplace-ola1-plan (R0) ya aplicado
+$ psql -f sql/60_semillas/27-categorias-comerciales.sql   (1.ª)
+INSERT 0 14
+$ (2.ª)
+INSERT 0 0
+$ psql -c "UPDATE publicidad.categoria_comercial SET activa=false WHERE codigo='MASCOTAS'"   # el operador la apaga desde el backoffice
+UPDATE 1
+$ psql -f sql/60_semillas/sembrar.sql   (resiembra completa)
+    127 INSERT 0 0
+EXIT=0
+$ psql -c "SELECT codigo, activa FROM publicidad.categoria_comercial WHERE codigo='MASCOTAS'"
+  codigo  | activa 
+----------+--------
+ MASCOTAS | f
+(1 row)
+
+ categorias | codigos | activas 
+------------+---------+---------
+         14 |      14 |      13
+(1 row)
+

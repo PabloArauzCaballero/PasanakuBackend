@@ -1,0 +1,4 @@
+$ dart format lib test ../../packages/diseno_flutter/lib/atomos/campo_contrasena.dart
+Formatted test/identidad/refresco_sin_respuesta_test.dart
+Formatted 750 files (1 changed) in 2.48 seconds.
+EXIT 0

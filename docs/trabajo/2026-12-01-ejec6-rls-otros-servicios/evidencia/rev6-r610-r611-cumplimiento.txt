@@ -1,0 +1,26 @@
+# REV-6 tercera pasada: R6-10 (carrera) y R6-11 (CU-02 elevarTipo) — cumplimiento con svc_cumplimiento
+
+## Privilegio verificado con la base real (sql/aplicar.sql de dev):
+$ psql -c "select t, has_table_privilege('svc_cumplimiento','cumplimiento.'||t,'UPDATE') ..."
+calificacion_riesgo_cliente|t
+debida_diligencia|t
+=> FOR UPDATE es posible; ademas candado consultivo por persona (cubre el caso sin vigente).
+
+$ ./gradlew :servicios:cumplimiento:integrationTest --tests CU03ConcurrenciaRolRealTest   # CU03, CU02, CalificacionRiesgoRepositorio, DiligenciaRepositorio de 81660253
+CU03ConcurrenciaRolRealTest > REV-6 R6-11 · con svc_cumplimiento, el analista eleva a REFORZADA a un PEP con una diligencia vieja COMPLETA de un revisor: sin 500, la vieja queda intacta FAILED
+    org.jooq.exception.DataAccessException: SQL [update "cumplimiento"."debida_diligencia" set tipo = ? where usuario_id = cast(? as uuid)]; ERROR: R-UIF-10: falta segunda revisión independiente
+CU03ConcurrenciaRolRealTest > REV-6 R6-10 · con svc_cumplimiento, dos declaraciones PEP simultaneas de la misma persona (x10): ninguna falla y queda una sola vigente FAILED
+    Expecting empty but was: [org.jooq.exception.IntegrityConstraintViolationException: SQL [insert into "cumplimiento"."calificacion_riesgo_cliente" (id, usuario_id, nivel, puntaje_total, nivel_dd_requerido, periodicidad_revision_meses, vigente_desde, proxima
+3 tests completed, 2 failed
+> Task :servicios:cumplimiento:integrationTest FAILED
+BUILD FAILED in 14s
+  (la carrera CU-02 x CU-03 PASO tambien sin el arreglo: es guarda de regresion, no demuestra el defecto)
+
+$ ./gradlew :servicios:cumplimiento:integrationTest --tests CU03ConcurrenciaRolRealTest --tests CUCumplimientoRolRealTest --tests CU02Test --tests CU03Test   # con la correccion
+BUILD SUCCESSFUL in 13s
+CU03ConcurrenciaRolRealTest 3/0 · CUCumplimientoRolRealTest 8/0 · CU02Test 8/0 · CU03Test 13/0
+
+$ ./gradlew --rerun-tasks --continue :servicios:cumplimiento:{spotlessCheck,test,integrationTest}
+BUILD SUCCESSFUL in 1m 3s
+cumplimiento:test: tests=16 failures=0 errors=0
+cumplimiento:integrationTest: tests=345 failures=0 errors=0

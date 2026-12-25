@@ -59,7 +59,7 @@ normas: [BCB RD 079/2022, UIF art. 52 inc. i, encaje 100%]
 | 3c | La orden expiró | `estado='EXPIRADA'`; si el dinero igual llegó, va a `SUSPENSO_NO_IDENTIFICADO` y se investiga |
 | 4a | Falla a mitad de la escritura | La transacción entera revierte: no existe saldo sin contrapartida |
 | 5a | Supera el umbral de la UIF | La acreditación **no se bloquea**, pero se exige el formulario y queda registrado |
-| — | El pago excede `SALDO_MAXIMO` del nivel | Se acredita hasta el tope o se rechaza según política, y se ofrece [[CU-02 Elevar nivel de debida diligencia]] |
+| — | La recarga dejaría el saldo por encima del máximo de la billetera | **Decisión C de Pablo (2026-12-10): se RECHAZA antes de cobrar** (`SALDO_MAXIMO_ALCANZADO`, `AP-CU10-02`, 422), sin acreditación parcial ni orden ni cobro; cuentan el disponible, lo retenido y lo que ya prometen otras órdenes pendientes y vigentes. El máximo es el parámetro `SALDO_MAXIMO_BILLETERA_<MONEDA>`: **el VALOR lo da Pablo y todavía no lo dio** (sin valor por defecto: sin él el servicio no arranca, regla 97.5.4). Se ofrece [[CU-02 Elevar nivel de debida diligencia]] |
 
 ## Postcondiciones
 
@@ -97,7 +97,7 @@ export const ErroresCU10 = {
 | Error | Cuándo se devuelve |
 | --- | --- |
 | `LIMITE_EXCEDIDO` | Supera el techo del nivel de diligencia (R-LIM-01) |
-| `SALDO_MAXIMO_ALCANZADO` | El saldo resultante excede el máximo del nivel |
+| `SALDO_MAXIMO_ALCANZADO` | `AP-CU10-02` · el saldo resultante (con lo ya prometido por órdenes pendientes) excede el máximo de la billetera: se rechaza al solicitar, antes de cobrar |
 | `INSTRUMENTO_NO_VERIFICADO` | El medio de fondeo no está verificado |
 | `CUENTA_NO_OPERATIVA` | La cuenta está congelada o cerrada |
 | `ORDEN_EXPIRADA` | Se intentó acreditar sobre una orden vencida |
@@ -139,7 +139,7 @@ export const ErroresCU10 = {
 
 ## Restricciones aplicables
 
-`R-BIL-01` · `R-BIL-02` · `R-BIL-06` · `R-BIL-10` · `R-BIL-19` · `R-BIL-20` ·
+`R-BIL-01` · `R-BIL-02` · `R-BIL-06` · `R-BIL-10` · `R-BIL-19` · `R-BIL-20` · `R-BIL-22` ·
 `R-LIM-01` · `R-LIM-02` · `R-AUD-01` · `R-AUD-03` · `R-AUD-05` · `R-AUD-10` ·
 `R-UIF-02`
 
@@ -147,7 +147,8 @@ export const ErroresCU10 = {
 
 [[orden_recarga]] · [[pago]] · [[webhook_pasarela]] · [[transaccion_billetera]] ·
 [[movimiento_billetera]] · [[asiento_contable]] · [[movimiento_custodia]] ·
-[[respuesta_idempotente]] · [[registro_operacion_relevante]] (si aplica)
+[[respuesta_idempotente]] · [[registro_operacion_relevante]] (si aplica) ·
+[[discrepancia_proveedor]]
 
 ## Criterios de aceptación
 
@@ -169,6 +170,253 @@ Entonces cada una recibe una orden distinta
 Dado que el usuario acumula USD 1.000 en cargas en 3 días calendario
 Cuando se acredita la última
 Entonces existe un registro_operacion_relevante con formulario PCC-01
+
+# Cotización: el precio se ve antes de confirmar
+Dada una recarga de Bs 500 con un costo de Bs 5
+Cuando se cotiza y luego se confirma citando esa cotización
+Entonces la vista muestra base, comisión, impuesto, total, neto y vigencia
+Y la orden cobra exactamente lo cotizado y tarifas registra la aceptación
+
+Dada una operación gravada sin cotización citada
+Cuando se solicita la recarga
+Entonces se rechaza
+Y no se crea la orden ni se envía nada al proveedor
+
+Dada una cotización vencida
+Cuando se solicita la recarga citándola
+Entonces se rechaza porque venció
+Y no se crea la orden, no se envía nada al proveedor y tarifas no registra ninguna aceptación
+
+Dada una cotización emitida para Bs 500
+Cuando se solicita otro importe con la misma clave citando esa cotización
+Entonces se rechaza porque la cotización no corresponde al importe
+Y el nuevo importe obtiene su propia cotización en vez de reutilizar la anterior
+
+Dada una cotización que nunca se emitió para esta solicitud
+Cuando se solicita la recarga citándola
+Entonces se rechaza
+Y no se crea la orden
+
+Dada una cotización vigente que tarifas no acepta registrar
+Cuando se solicita la recarga citándola
+Entonces se rechaza
+Y no se crea la orden ni se envía nada al proveedor
+
+Dado tarifas caído
+Cuando se cotiza o se solicita una recarga
+Entonces ambas se rechazan: no se cobra cero por no saber
+Y no se crea ninguna orden
+
+Dada una operación gratuita de Bs 500
+Cuando se cotiza y se solicita sin citar cotización
+Entonces la vista es gratuita, no hay cotización que citar y se acredita el importe completo
+Y citar una cotización se rechaza
+
+Dado un costo que iguala o supera el importe de la recarga
+Cuando se cotiza
+Entonces se rechaza porque no hay recarga que acreditar
+
+Dado un retiro gravado con cotización vigente
+Cuando se cotiza, se confirma y se solicita citándola
+Entonces la orden de retiro guarda la cotización y su neto descuenta el costo
+Y un retiro gravado sin cotización se rechaza
+
+# Discrepancias con el proveedor
+Dada una confirmación del proveedor con firma inválida
+Cuando se intenta confirmar la recarga
+Entonces el saldo y los movimientos no cambian y la orden sigue PENDIENTE
+Y se abre una discrepancia FIRMA_INVALIDA con una alerta correlacionada
+
+Dada la misma evidencia hostil del proveedor repetida tres veces
+Cuando se intenta confirmar cada vez
+Entonces la discrepancia se registra una sola vez y la alerta no se repite
+Y el saldo no cambia
+
+Dado un proveedor que informa un importe distinto del de la orden
+Cuando se intenta confirmar la recarga
+Entonces no acredita ni crea movimientos
+Y la discrepancia MONTO_DISTINTO deja el importe esperado y el informado
+
+Dado un proveedor que responde por otra referencia
+Cuando se intenta confirmar la recarga
+Entonces no acredita
+Y queda registrada una discrepancia REFERENCIA_DISTINTA
+
+Dada una recarga ya acreditada en el libro
+Cuando el proveedor ahora dice rechazado o confirma con otra transacción
+Entonces se registra un estado contradictorio por cada respuesta
+Y el saldo y los movimientos quedan intactos
+
+Dada una orden de recarga ya cerrada en el libro
+Cuando el proveedor la confirma
+Entonces se registra una discrepancia de estado contradictorio
+Y no se acredita
+
+Dado un proveedor que rechaza legítimamente la recarga
+Cuando se intenta confirmar, también al repetir
+Entonces la orden queda RECHAZADA con un solo evento
+Y no se abre ninguna discrepancia ni se toca el libro
+
+# Idempotencia: la clave es de cada billetera
+Dados dos titulares que usan la misma clave de idempotencia
+Cuando cada uno solicita su recarga
+Entonces cada uno tiene su propia orden: la clave se ampara en la billetera
+Y repetir la clave de uno devuelve su orden, no la del otro
+
+# Mayor, vencimiento y lectura de la orden
+Dada una recarga pendiente que el banco confirmó
+Cuando se acredita
+Entonces existe un asiento con debe igual a haber, enlazado a su transacción de billetera
+
+Dada una orden de recarga vencida sin pago
+Cuando corre el vencimiento
+Entonces pasa a EXPIRADA, publica recarga_expirada con su moneda y no mueve saldo
+
+Dada una orden de recarga vencida sin pago
+Cuando corre el trabajo programado de expiración
+Entonces la orden queda EXPIRADA y se publica un único aviso
+
+Dado el titular de una orden de recarga pendiente
+Cuando consulta su orden
+Entonces ve su estado, su vencimiento y el QR guardado
+
+Dada una orden de recarga que ya no está pendiente
+Cuando su titular la consulta
+Entonces la ve sin QR
+
+Dadas varias recargas pedidas
+Cuando operación recorre la bandeja por cursor
+Entonces ve cada orden una sola vez, sin saltear ninguna
+
+Dadas recargas en distintos estados
+Cuando operación filtra por un estado
+Entonces ve solo ese estado y cada fila trae su moneda
+
+Dada una recarga acreditada con una discrepancia
+Cuando operación abre su ficha
+Entonces ve el asiento y la discrepancia, y la lectura queda registrada
+
+# Consulta automática, Sistema y escenarios del banco
+Dado el actor Sistema y el banco que confirma el pago
+Cuando acredita
+Entonces la orden queda ACREDITADA, el saldo sube una vez y el asiento cuadra
+
+Dada una orden que el Sistema ya acreditó
+Cuando la confirmación llega otra vez
+Entonces AP-CU10-05 y el saldo no sube dos veces
+
+Dada una persona que no es la titular
+Cuando intenta acreditar
+Entonces se rechaza y el saldo no cambia (el Sistema es la excepción, no cualquiera)
+
+Dado el Sistema y una confirmación por otro importe
+Cuando acredita
+Entonces no mueve saldo ni deja asiento
+
+Dadas dos recargas que el banco ya cobró
+Cuando corre la consulta automática
+Entonces el Sistema acredita las dos, una vez cada una
+
+Dado un banco que no responde
+Cuando corre la consulta
+Entonces la orden sigue PENDIENTE, se espera antes de volver a preguntar y al responder se acredita una vez
+
+Dado un banco que informa otro importe
+Cuando corre la consulta
+Entonces se registra la discrepancia, no se acredita y la orden no queda colgada del trabajo
+
+Dado un banco que falla con un error inesperado en una orden
+Cuando corre la consulta
+Entonces las demás órdenes se acreditan igual
+
+Dada una orden vencida
+Cuando corre la consulta
+Entonces no se le pregunta al banco (la expiración la cierra)
+
+Dado el banco que confirmó el pago
+Cuando tesorería (que no es la titular) fuerza la consulta
+Entonces la orden se acredita una vez
+
+Dada una orden ya acreditada
+Cuando tesorería fuerza otra vez la consulta
+Entonces responde lo mismo y el saldo no sube dos veces
+
+Dado un banco que todavía no confirma
+Cuando tesorería fuerza la consulta
+Entonces la orden sigue PENDIENTE y no se acredita nada
+
+Dado un banco que informa otro importe
+Cuando tesorería fuerza la consulta
+Entonces se registra la discrepancia y no se acredita
+
+Dada una recarga pendiente que el banco ya cobró
+Cuando corre la consulta automática
+Entonces el Sistema acredita una vez, con asiento espejo, y avisa recarga_acreditada
+
+Dada una recarga que el banco informa pagada dos veces
+Cuando la consulta corre en paralelo (dos réplicas y tesorería) y otra vez después
+Entonces hay un solo movimiento, un solo asiento y un solo aviso
+
+Dado un cobro del banco un segundo antes del vencimiento
+Cuando corre la consulta
+Entonces se acredita
+
+Dado un banco que no responde a la consulta automática
+Cuando se reintenta
+Entonces la orden sigue PENDIENTE, se espera entre intentos y al responder se acredita una vez
+
+Dado un cobro del banco por otro importe
+Cuando corre la consulta automática
+Entonces hay una discrepancia con alerta y no se acredita
+
+Dado un cobro del banco posterior al vencimiento de la orden
+Cuando corre la consulta
+Entonces hay una discrepancia y no se acredita
+
+Dada una orden ya expirada que el banco cobró
+Cuando tesorería fuerza la consulta
+Entonces hay una discrepancia y no se acredita
+
+Dado un cobro que pasa el límite de recarga del periodo
+Cuando corre la consulta
+Entonces no se acredita, el saldo queda y la corrida sigue
+
+Dada una recarga que dejaría el saldo por encima del máximo
+Cuando se solicita
+Entonces se rechaza AP-CU10-02 ANTES de cobrar: sin orden, sin pedirle nada al banco y sin acreditación parcial
+
+Dado un banco que rechaza la recarga
+Cuando corre la consulta
+Entonces la orden pasa a RECHAZADA, sin saldo, y no se vuelve a consultar
+
+Dado un banco que responde con error 5xx
+Cuando corre la consulta
+Entonces no se acredita, la orden sigue PENDIENTE y se reintenta con espera
+
+# Contra el proveedor real
+Dada una recarga pendiente en el proveedor real
+Cuando se intenta confirmar antes de que el proveedor resuelva
+Entonces no acredita
+Y cuando el proveedor confirma se acredita una sola vez y repetir devuelve lo mismo
+
+Dado un proveedor real que se cae con una recarga pendiente
+Cuando se intenta confirmar y luego vuelve con su archivo
+Entonces con el proveedor caído no se acredita porque el resultado es desconocido
+Y al volver conserva la operación y la confirmación se acredita una sola vez
+
+Dado un proveedor real que rechaza la recarga
+Cuando se intenta confirmar
+Entonces la orden queda RECHAZADA
+Y no se acredita nada
+
+Dada una confirmación firmada con otro secreto contra el servidor real
+Cuando se intenta confirmar la recarga
+Entonces no acredita y deja una discrepancia FIRMA_INVALIDA
+Y con el secreto correcto la misma confirmación sí acredita
+
+Dada una recarga confirmada contra el proveedor real
+Cuando se revisa el log del proveedor
+Entonces no contiene la clave de acceso, la clave de control ni la firma de la corrida
 ```
 
 ## Ver también

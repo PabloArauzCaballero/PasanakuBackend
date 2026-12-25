@@ -1,0 +1,6 @@
+$ ./gradlew --no-daemon -q :servicios:nucleo-financiero:test --tests '*CuadrarPartidas*'
+Execution failed for task ':servicios:nucleo-financiero:generateJooq' (registered by plugin 'aportaya.jooq').
+> org.postgresql.util.PSQLException: Connection to 127.0.0.1:5433 refused.
+BUILD FAILED in 1m 53s
+$ docker ps -> failed to connect to the docker API at unix:///var/run/docker.sock
+$ which flutter dart -> (vacío)

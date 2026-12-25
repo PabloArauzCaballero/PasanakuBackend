@@ -1,0 +1,4 @@
+$ flutter test test/widget test/unidad test/a11y   (sin goldens: 16 goldens + 4 capturas fallan por fuentes de este contenedor, también los que no toqué; ENVIRONMENT)
+00:40 +292: All tests passed!
+$ dart analyze --fatal-infos lib test
+No issues found!

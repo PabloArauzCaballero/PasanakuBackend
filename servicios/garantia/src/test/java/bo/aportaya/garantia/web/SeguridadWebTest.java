@@ -1,13 +1,14 @@
 package bo.aportaya.garantia.web;
 
-import bo.aportaya.garantia.aplicacion.CU23CubrirIncumplimiento;
+import bo.aportaya.garantia.aplicacion.AdministradorDelGrupo;
+import bo.aportaya.garantia.aplicacion.ApelacionDelDescargo;
 import bo.aportaya.garantia.aplicacion.CU25DeclararIncumplimiento;
-import bo.aportaya.garantia.aplicacion.CU26EjecutarAval;
 import bo.aportaya.garantia.aplicacion.CU27RestringirDeudor;
-import bo.aportaya.garantia.aplicacion.CU29DevolverFondo;
 import bo.aportaya.garantia.aplicacion.CU66ReemplazarParticipante;
 import bo.aportaya.garantia.aplicacion.CU67DisolverGrupo;
+import bo.aportaya.garantia.aplicacion.ConsultarExpediente;
 import bo.aportaya.garantia.aplicacion.ConsultarRestriccion;
+import bo.aportaya.garantia.aplicacion.ReclamosEnCurso;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.SabanaDeSeguridadWeb;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
@@ -28,25 +29,34 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 class SeguridadWebTest extends SabanaDeSeguridadWeb {
 
     @MockitoBean
-    private CU23CubrirIncumplimiento cu23CubrirIncumplimiento;
-
-    @MockitoBean
     private CU25DeclararIncumplimiento cu25DeclararIncumplimiento;
 
     @MockitoBean
-    private CU26EjecutarAval cu26EjecutarAval;
+    private bo.aportaya.garantia.aplicacion.DeclararConLaObligacionDeSuDueno declarador;
+
+    @MockitoBean
+    private ConsultarExpediente consultarExpediente;
 
     @MockitoBean
     private CU27RestringirDeudor cu27RestringirDeudor;
 
     @MockitoBean
-    private CU29DevolverFondo cu29DevolverFondo;
+    private ApelacionDelDescargo apelacionDelDescargo;
+
+    @MockitoBean
+    private AdministradorDelGrupo administradorDelGrupo;
 
     @MockitoBean
     private CU66ReemplazarParticipante cu66ReemplazarParticipante;
 
     @MockitoBean
+    private ReclamosEnCurso reclamosEnCurso;
+
+    @MockitoBean
     private CU67DisolverGrupo cu67DisolverGrupo;
+
+    @MockitoBean
+    private bo.aportaya.garantia.aplicacion.CU67DisolverConCifrasDeSusDuenos cu67ConCifras;
 
     @MockitoBean
     private ConsultarRestriccion consultarRestriccion;

@@ -1,0 +1,12 @@
+$ ./gradlew :servicios:aportes:integrationTest --tests '*CU21R19*' --tests '*P16*' --tests '*ArranqueTest*' --tests '*CU21RecargosDiarios*'
+BUILD SUCCESSFUL in 30s
+testsuite name="bo.aportaya.aportes.ArranqueTest" tests="3" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.aportes.CU21P16AperturaRepetidaTest" tests="6" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.aportes.CU21P16PeriodoConImpagasTest" tests="5" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.aportes.CU21R19RevisionP16Test" tests="5" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.aportes.CU21RecargosDiariosTest" tests="3" skipped="0" failures="0" errors="0"
+
+$ python3 -I scripts/verificar_criterios.py --servicio aportes
+casos de uso implementados y verificados: 3
+pendientes de implementar (1): CU-51 (aportes)
+Sin divergencias entre la boveda y el codigo.

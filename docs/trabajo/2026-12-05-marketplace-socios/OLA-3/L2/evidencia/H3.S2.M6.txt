@@ -1,0 +1,50 @@
+H3.S2.M6 — Kong: route exacta del canal en vivo (relevo 2, 2026-12-05)
+
+$ python3 scripts/generar_gateway.py && python3 scripts/generar_gateway.py --verificar && python3 scripts/test_generar_gateway.py
+despliegue/kong/kong.yml — 17 servicios, 86 routes, 18 targets
+despliegue/kong/kong.test.yml — 17 servicios, 86 routes, 17 targets
+despliegue/kong/kong.desplegado.yml — 17 servicios, 84 routes, 17 targets
+postman/kong/humo-kong.postman_collection.json — humo de Kong
+verificar: EXIT=0
+test_el_canal_en_vivo_es_una_route_exacta_get_sin_jwt_con_limite_por_ip (__main__.GenerarGatewayTest.test_el_canal_en_vivo_es_una_route_exacta_get_sin_jwt_con_limite_por_ip) ... ok
+test_el_canal_en_vivo_gana_al_prefijo_y_el_boleto_sigue_con_jwt (__main__.GenerarGatewayTest.test_el_canal_en_vivo_gana_al_prefijo_y_el_boleto_sigue_con_jwt) ... ok
+test_el_servicio_del_canal_en_vivo_tolera_dos_latidos (__main__.GenerarGatewayTest.test_el_servicio_del_canal_en_vivo_tolera_dos_latidos) ... ok
+Ran 38 tests in 30.202s
+OK
+
+=== Humo contra Kong 3.9.1 REAL (docker kong:3.9.1, DB-less) con la config generada despliegue/kong/kong.yml
+    (copia en scratch con el target de conversaciones -> 127.0.0.1:18080, redis -> 127.0.0.1 y sin opentelemetry; el
+    resto identico) y el jar real de conversaciones (bootJar) contra PostgreSQL local. Sin L1 en el contexto.
+
+Primera corrida (ANTES del fix): HANDSHAKE: HTTP/1.1 401 — la route de Kong matcheaba (X-RateLimit-Limit-Minute: 60),
+pero el servicio respondia {"codigo":"AP-SES-01",...}: PRODUCT_BUG propio. GET /conversaciones/{conversacionId} (REST)
+tambien matchea /conversaciones/tiempo-real y el RequestMappingHandlerMapping (orden 0) le ganaba al del WebSocket
+(orden 1). Fix: ConfiguracionDelSocket pone el registro del socket en HIGHEST_PRECEDENCE + prueba nueva con el contexto
+completo (CU153ArranqueDelSocketTest). Re-test:
+
+$ ./gradlew :servicios:conversaciones:integrationTest --tests '*CU153ArranqueDelSocket*' --tests '*Arranque*'
+BUILD SUCCESSFUL in 49s
+ArranqueTest tests="2" failures="0" errors="0" · CU153ArranqueDelSocketTest tests="1" failures="0" errors="0"
+
+$ python3 humo_ws.py 8000   # por Kong 3.9.1 (config generada: despliegue/kong/kong.yml)
+HANDSHAKE: HTTP/1.1 101 
+   X-RateLimit-Limit-Minute: 60
+   RateLimit-Limit: 60
+   X-Request-Id: 27a96aaf-2081-43d6-af81-122afbb0bc6c
+   Upgrade: websocket
+   Sec-WebSocket-Protocol: aportaya.chat.v1
+CIERRE: 4401 AP-CU153-01
+EXIT=0
+
+$ curl sin token a rutas REST de conversaciones por Kong
+GET /api/v1/conversaciones -> 401
+{"message":"Unauthorized"} <- POST /api/v1/conversaciones/tiempo-real/boletos 401
+{"message":"Unauthorized"} <- POST /api/v1/conversaciones/tiempo-real 401
+
+$ 61 upgrades seguidos desde la misma IP (limite 60/min)
+     61 101
+
+$ 70 upgrades EN PARALELO desde la misma IP (limite 60/min, ventana fija: la corrida secuencial anterior tardo ~2 min por el --max-time 2 de cada socket y cruzo ventanas)
+     39 101
+     31 429
+Script del humo: evidencia/humo_ws.py (cliente WebSocket minimo, sin dependencias).

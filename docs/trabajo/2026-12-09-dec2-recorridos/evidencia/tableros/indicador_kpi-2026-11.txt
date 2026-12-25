@@ -1,0 +1,13 @@
+         codigo          | periodo | valor  | casos 
+-------------------------+---------+--------+-------
+ COMISIONES_COBRADAS     | 2026-11 | 8.8100 |     1
+ EMBUDO_PRIMER_APORTE    | 2026-11 | 6.0000 |     6
+ ENTREGAS_PENDIENTES     | 2026-11 | 0.0000 |     0
+ TASA_MORA               | 2026-11 | 0.0000 |     6
+ TIEMPO_TURNO_DESEMBOLSO | 2026-11 | 0.0000 |     1
+ TURNOS_CIERRE_CICLO     | 2026-11 | 0.0000 |     1
+ TURNOS_NORMALES         | 2026-11 | 1.0000 |     1
+ USUARIOS_ACTIVOS_HOY    | 2026-11 | 2.0000 |     2
+ USUARIOS_NUEVOS         | 2026-11 | 2.0000 |     2
+(9 rows)
+

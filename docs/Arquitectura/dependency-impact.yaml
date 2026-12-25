@@ -1,0 +1,63 @@
+# Patrones versionados para scripts/auditoria/detectar_cambios.py.
+# El mapa es intencionalmente conservador: un cambio compartido activa más gates.
+categories:
+  backend-core:
+    - build.gradle.kts
+    - settings.gradle.kts
+    - gradle.properties
+    - settings-gradle.lockfile
+    - gradlew*
+    - buildSrc/**
+    - gradle/**
+    - infra/bd/**
+    - plataforma/**
+    - scripts/**
+    - docs/CasosDeUso/**
+    - docs/Seguridad.md
+  backend-service:
+    - servicios/**
+  database:
+    - sql/**
+    - infra/seeders/**
+    - docs/entidades/**
+  contracts:
+    - servicios/*/src/main/resources/openapi/**
+    - clientes/**
+    - postman/**
+    # El catalogo de operaciones se genera de los OpenAPI (paso de CI «Catálogo de operaciones…»): si cambia el generador o
+    # un archivo generado, el job de contratos tiene que correr.
+    - scripts/generar_catalogo_operaciones.py
+    - servicios/auditoria/src/main/resources/catalogo/catalogo-operaciones.json
+    - apps/backoffice/src/app/rutas/sistemas/operaciones/dominio/operaciones.json
+    - apps/backoffice/src/app/rutas/sistemas/flujos/dominio/flujos.json
+  frontend-web:
+    - apps/web/**
+    - landing/**
+  frontend-backoffice:
+    - apps/backoffice/**
+  frontend-mobile:
+    - apps/movil/**
+  shared-packages:
+    - packages/**
+  infra:
+    - despliegue/**
+    - docker-compose*
+    - .github/**
+    - .dockerignore
+    - .gitleaksignore
+    - .gitignore
+  docs:
+    - docs/**
+    - docs/planes/**
+    - docs/entregables/**
+    - docs/evidencia/**
+    - README.md
+    - README.*.md
+  dependencies:
+    - gradle/libs.versions.toml
+    - '**/gradle.lockfile'
+    - package.json
+    - '**/package.json'
+    - yarn.lock
+    - '**/pubspec.yaml'
+    - '**/pubspec.lock'

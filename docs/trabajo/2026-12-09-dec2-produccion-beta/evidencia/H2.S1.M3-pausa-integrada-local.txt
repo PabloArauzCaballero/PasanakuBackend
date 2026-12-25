@@ -1,0 +1,18 @@
+H2.S1.M3 · pausa del piloto con el stack local integrado (2026-12-09, dec3). Sintético, base local descartable.
+--- ANTES (conteos)
+grupos|3
+cupos|12
+obligaciones|19
+asientos|25
+usuarios|25
+--- grupos y identidad reiniciados con PILOTO_MAX_GRUPOS=0 y PILOTO_MAX_PERSONAS=0
+readiness 8086: {"status":"UP"}
+readiness 8081: {"status":"UP"}
+--- DESPUES (conteos)
+grupos|3
+cupos|12
+obligaciones|19
+asientos|25
+usuarios|25
+Lectura: con ambos topes en 0 los servicios arrancan (readiness UP) y NINGÚN dato existente cambia (grupos, cupos, obligaciones, asientos, usuarios idénticos antes y después).
+No cubierto: (1) el rechazo de un alta nueva contra el servicio vivo (el alta de usuario exige un correo verificado por el flujo de notificaciones; el rechazo AP-CU01-14 / AP-CU20-07 ya está probado contra Postgres real en H2.S1.M1 y H2.S1.M2); (2) pagos en marcha durante la pausa y su efecto en el mayor; (3) la pausa de ACTIVACIÓN de un grupo ya conformado (CU-69): el tope solo mira el alta y decidir si debe frenar CU-69 es una DECISION_REQUIRED de Pablo.

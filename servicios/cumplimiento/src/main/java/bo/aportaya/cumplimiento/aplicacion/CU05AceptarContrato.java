@@ -61,7 +61,13 @@ public class CU05AceptarContrato {
     public SalidaAceptacion ejecutar(EntradaAceptacion entrada, ContextoSesion ctx) {
         OffsetDateTime ahora = reloj.ahora().atOffset(ZoneOffset.UTC);
 
-        return datos.conContexto(ctx, dsl -> {
+        // F1.L4.M08: `aceptacion_contrato` es de LECTURA para el titular; la escritura la hace el servicio como
+        // sistema.
+        // Lo que antes frenaba la politica de fila (aceptar por otra persona) se exige aca, en el caso de uso.
+        if (!ctx.esSistema() && !entrada.usuarioId().equals(ctx.usuarioId())) {
+            throw new bo.aportaya.plataforma.dominio.SinContextoDeSesion("la aceptacion es de quien la firma");
+        }
+        return datos.conContexto(ctx.comoSistema(), dsl -> {
             var contrato = contratos.porId(dsl, entrada.contratoId());
 
             // AP-CU05-01 / AP-CU05-02. Se evalua con el atomo puro para que la regla

@@ -1,0 +1,6 @@
+H2.S1.M5 (F2.L1.M04) · cuotas nacen al abrirse el periodo · 2026-12-08 sobre origin/dev efe586a58
+$ TESTCONTAINERS_RYUK_DISABLED=true ./gradlew :servicios:aportes:integrationTest --tests '*CU21P16AperturaRepetidaTest' --tests '*CU21CuotaDelPeriodoTest'
+BUILD SUCCESSFUL · CU21P16AperturaRepetidaTest 6 · CU21CuotaDelPeriodoTest 5 · 11 tests, 0 fallas (Postgres 16 real)
+Cubre: periodo con tres cupos → una obligación por cupo · el aviso de apertura dos veces → no se crea otra · obligaciones ya existentes por otro camino ·
+periodo no abierto → se rechaza · sin cupos → se rechaza. Consumidor: aportes/consumo/ConsumidorDePeriodoAbiertoKafka (pacto grupos-aportes-periodo-abierto).
+No cubierto: el retiro del endpoint ADMIN_PLATAFORMA POST /aportes/periodos/{id}/obligaciones (sigue en aportes.yaml:577; no es parte del CA binario de esta fila).

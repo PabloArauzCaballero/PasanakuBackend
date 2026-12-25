@@ -1,0 +1,9 @@
+$ yarn test:front = flutter test test/unidad test/widget test/contrato test/identidad test/pasanaku test/billetera test/navegacion --timeout 60s
+02:50 +1068: All tests passed!
+rc=0
+$ yarn test:a11y = flutter test test/a11y --timeout 60s
+00:02 +6: All tests passed!
+rc=0
+$ yarn test:goldens = flutter test test/goldens --timeout 60s
+00:53 +274: All tests passed!
+rc=0

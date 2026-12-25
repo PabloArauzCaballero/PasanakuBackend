@@ -1,0 +1,134 @@
+{
+  "servicio": "publicidad",
+  "operacion": "listarMisCompras",
+  "metodo": "get",
+  "ruta": "/publicidad/compras/mias",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "compraId": "5e7a0000-0000-4000-8000-000000000501",
+            "publicacionId": "5e7a0000-0000-4000-8000-000000000001",
+            "socio": {
+              "socioId": "5e7a0000-0000-4000-8000-000000000002",
+              "nombre": "Café de Caranavi S.R.L.",
+              "logoUrl": null
+            },
+            "titulo": "Café de altura en grano 500 g",
+            "imagenUrl": "https://cdn.ejemplo.bo/demo/cafe-500g.webp",
+            "monto": {
+              "monto": "120.00",
+              "moneda": "BOB"
+            },
+            "estado": "PAGADA",
+            "creadaEn": "2026-12-03T14:20:00Z",
+            "puedeCalificar": true,
+            "resenaId": null
+          },
+          {
+            "compraId": "5e7a0000-0000-4000-8000-000000000502",
+            "publicacionId": "5e7a0000-0000-4000-8000-000000000001",
+            "socio": {
+              "socioId": "5e7a0000-0000-4000-8000-000000000002",
+              "nombre": "Café de Caranavi S.R.L.",
+              "logoUrl": null
+            },
+            "titulo": "Café de altura en grano 500 g",
+            "imagenUrl": "https://cdn.ejemplo.bo/demo/cafe-500g.webp",
+            "monto": {
+              "monto": "120.00",
+              "moneda": "BOB"
+            },
+            "estado": "ENTREGA_CONFIRMADA",
+            "creadaEn": "2026-12-03T14:20:00Z",
+            "puedeCalificar": false,
+            "resenaId": "5e7a0000-0000-4000-8000-000000000101"
+          },
+          {
+            "compraId": "5e7a0000-0000-4000-8000-000000000503",
+            "publicacionId": "5e7a0000-0000-4000-8000-000000000001",
+            "socio": {
+              "socioId": "5e7a0000-0000-4000-8000-000000000002",
+              "nombre": "Café de Caranavi S.R.L.",
+              "logoUrl": null
+            },
+            "titulo": "Café de altura en grano 500 g",
+            "imagenUrl": "https://cdn.ejemplo.bo/demo/cafe-500g.webp",
+            "monto": {
+              "monto": "120.00",
+              "moneda": "BOB"
+            },
+            "estado": "RETENIDA",
+            "creadaEn": "2026-12-03T14:20:00Z",
+            "puedeCalificar": false,
+            "resenaId": null
+          }
+        ],
+        "proximoCursor": "bWlzLWNvbXByYXN8MjAyNi0xMi0wM1QxNDoyMFp8NWU3YQ"
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [],
+        "proximoCursor": null
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "items": [
+          {
+            "compraId": "5e7a0000-0000-4000-8000-000000000504",
+            "publicacionId": "5e7a0000-0000-4000-8000-000000000001",
+            "socio": {
+              "socioId": "5e7a0000-0000-4000-8000-000000000002",
+              "nombre": "Café de Caranavi S.R.L.",
+              "logoUrl": null
+            },
+            "titulo": "Café de altura en grano 500 g",
+            "imagenUrl": "https://cdn.ejemplo.bo/demo/cafe-500g.webp",
+            "monto": {
+              "monto": "120.00",
+              "moneda": "BOB"
+            },
+            "estado": "LIBERADA",
+            "creadaEn": "2026-12-03T14:20:00Z",
+            "puedeCalificar": false,
+            "resenaId": null
+          },
+          {
+            "compraId": "5e7a0000-0000-4000-8000-000000000505",
+            "publicacionId": "5e7a0000-0000-4000-8000-000000000001",
+            "socio": {
+              "socioId": "5e7a0000-0000-4000-8000-000000000002",
+              "nombre": "Café de Caranavi S.R.L.",
+              "logoUrl": null
+            },
+            "titulo": "Canasta de abarrotes",
+            "imagenUrl": "https://cdn.ejemplo.bo/demo/cafe-500g.webp",
+            "monto": {
+              "monto": "95.50",
+              "moneda": "BOB"
+            },
+            "estado": "PAGO_FALLIDO",
+            "creadaEn": "2026-12-03T14:20:00Z",
+            "puedeCalificar": false,
+            "resenaId": null
+          }
+        ],
+        "proximoCursor": null
+      }
+    },
+    "rechazo": {
+      "estado": 400,
+      "cuerpo": {
+        "codigo": "AP-CU140-05",
+        "mensaje": "Ese cursor no corresponde a esta lista.",
+        "trazaId": "traza-listarMisCompras-rechazo"
+      }
+    }
+  }
+}

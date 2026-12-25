@@ -1,0 +1,5 @@
+# base: postgres:16 (mirror.gcr.io) en 5433, ya con una aplicacion previa; sin cambios en sql/ en EJEC19c: 
+$ psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql   (corrida 1)
+exit=0
+$ psql -v ON_ERROR_STOP=1 -f sql/aplicar.sql   (corrida 2)
+exit=0

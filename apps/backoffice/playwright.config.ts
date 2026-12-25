@@ -3,7 +3,7 @@ import { defineConfig } from '@playwright/test'
 /**
  * E2E del backoffice contra el servidor de desarrollo (`ng serve`) y el mock de
  * Prism (`@aportaya/simulado`, puerto 4010) — no hay backend real desplegado en este
- * sandbox (carril F12, informe `planes/informes/carril-F12.md`).
+ * sandbox (carril F12, informe `docs/planes/informes/carril-F12.md`).
  *
  * H5.S1.M1 (PR13-Ci.Frontend, kill-test #2 del carril): esto ANTES decía "se levanta
  * a mano" y no traía `webServer` — el CI, que no tiene manos, no podía correr esto
@@ -19,6 +19,11 @@ import { defineConfig } from '@playwright/test'
 export default defineConfig({
   testDir: 'e2e',
   testMatch: /.*\.e2e\.ts/,
+  // `produccion.e2e.ts` necesita el build de producción servido aparte: tiene su propia configuración.
+  // `aceptacion/` también: corre con `e2e/aceptacion/playwright.aceptacion.config.ts`, que necesita el doble
+  // con estado (puerto 5446) y los servidores que levanta `scripts/aceptacion.sh`. Bajo esta configuración
+  // no tiene a quién hablarle y falla con ECONNREFUSED: no es una falla del producto.
+  testIgnore: [/produccion\.e2e\.ts/, /aceptacion\//],
   outputDir: '../../.playwright/backoffice',
   reporter: [['list']],
   workers: 1,
@@ -38,5 +43,7 @@ export default defineConfig({
       timeout: 180_000,
     },
   ],
-  projects: [{ name: 'chromium', use: { browserName: 'chromium', viewport: { width: 1280, height: 900 } } }],
+  // `LocalNetworkAccessChecks` fuera: Chromium reciente bloquea el WebSocket de HMR de Vite entre 127.0.0.1 y 127.0.0.1 y llena la consola de
+  // errores que no son del producto (se vio en la corrida del carril F2). Es del entorno de prueba, no del código.
+  projects: [{ name: 'chromium', use: { browserName: 'chromium', viewport: { width: 1280, height: 900 }, launchOptions: { args: ['--disable-features=LocalNetworkAccessChecks'] } } }],
 })

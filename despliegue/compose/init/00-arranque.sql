@@ -14,7 +14,7 @@ ALTER DATABASE pasanaku SET search_path TO
     notificaciones, nucleo_financiero, organizador, publicidad, tarifas,
     transparencia, catalogo, comun, public;
 
--- 2) La marca de entorno que habilita seeders/dev.
+-- 2) La marca de entorno que habilita infra/seeders/dev.
 --    La pone el ARRANQUE DE DESARROLLO y nunca un despliegue: en produccion esta
 --    linea no existe, y por eso sembrar_dev.sql se niega a entrar.
 ALTER DATABASE pasanaku SET app.entorno = 'dev';

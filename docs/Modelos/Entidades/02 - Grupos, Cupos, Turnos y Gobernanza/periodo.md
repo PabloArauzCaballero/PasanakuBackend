@@ -8,7 +8,7 @@ modulo: "02 — Grupos, Cupos, Turnos y Gobernanza"
 clave_primaria: [id]
 columnas: 11
 fk_salientes: 1
-fk_entrantes: 6
+fk_entrantes: 7
 append_only: false
 ---
 
@@ -29,7 +29,6 @@ append_only: false
 | `fecha_entrega_prevista` | DATE | — | no | — |
 | `estado` | VARCHAR(15) | IDX | no | CK, IDX |
 | `monto_objetivo` | DECIMAL(14,2) | — | no | — |
-| `monto_recaudado` | DECIMAL(14,2) | — | no | — |
 | `cupos_morosos` | SMALLINT | — | no | — |
 
 ## Claves foráneas salientes

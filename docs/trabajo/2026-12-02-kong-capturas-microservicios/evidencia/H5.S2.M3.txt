@@ -1,0 +1,65 @@
+# H5.S2.M3 — Logs sin PII en Loki
+# Fecha: 2026-12-03T02:21:26Z · rama claude/kong-d-observabilidad · stack: base.yml + observabilidad/compose.yml + jars reales (ver H5.S2.M2)
+# Todos los valores de PII de esta evidencia son SINTÉTICOS (teléfonos 7000000x/7123456x, dominio ejemplo.invalid, CI/cuentas inventados).
+
+## Patrones de PII definidos (regla 90.2.1; los mismos en otel-collector.yml → transform/redaccion_logs y en el grep)
+- email (incluye el parcial a***@dominio que deja EnmascaradorPii) · teléfono móvil BO (+591 opcional, 8 dígitos 6/7)
+- cuenta bancaria (10–20 dígitos) · documento CI (5–9 dígitos, complemento -1A opcional) · payload QR EMVCo (0002010102…)
+- Bordes: no hexadecimal ni guion a cada lado, para no romper UUID/trace id (el trazaId es la llave de búsqueda).
+- Validación de la config: otelcol-contrib 0.115.1 validate → exit 0 (después de cada cambio).
+
+## Logs de servicios REALES en Loki (etiqueta service_name extraída del patrón CONSOLA)
+$ curl -sG http://loki:3100/loki/api/v1/label/service_name/values --data-urlencode since=1h
+{"status":"success","data":["cumplimiento","garantia","identidad","prueba-h5s2m1","prueba-h5s2m3","unknown_service"]}
+
+
+## Hallazgo (PED-D2, producto, dueño comun-web): los logs POR PEDIDO de los servicios no llegan a Docker
+El patrón CONSOLA emite '%n' literal sin salto de línea; Docker solo vuelca al llegar un \n o 16 KB. Medido:
+$ a=$(docker logs prueba-identidad | wc -c); 30 × POST http://identidad:8080/sesiones; b=$(docker logs prueba-identidad | wc -c)
+5792 -> 5792   (0 bytes nuevos tras 30 pedidos; último volcado: arranque 02:11:58)
+$ docker logs prueba-identidad 2>&1 | grep -c "%n"   → 3 líneas con %n literal
+Por eso la consulta por correlationId de un pedido real devuelve 0 líneas de servicio. Regla 65: se simuló el
+contrato (línea con el patrón CONSOLA de logback-spring.xml, emitida por un contenedor efímero a json-file).
+
+## Doble del contrato de log — tres niveles
+### Correcto + límite (línea con servicio y trazaId 40ebbae7-9df4-4545-9e81-2a888d01d0ce; números contiguos separados por un espacio, UUID y trace id hex que NO deben taparse)
+Entrada (sintética):
+2026-12-03 02:40:00.000 [main] INFO  bo.aportaya.Prueba [app=prueba-h5s2m3 traza=40ebbae7-9df4-4545-9e81-2a888d01d0ce cu= usr=] - correo=persona.sintetica@ejemplo.invalid parcial=p***@ejemplo.invalid tel=+591 70000001 tel2=71234567 72345678 cuentas={1234567890123 9876543210987 1111111111111} ci=1234567-1A ci2=4567890 qr=000201010212263300BO.COM.SINTETICO6304ABCD traceId=7a1b2c3d4e5f60718293a4b5c6d7e8f9 uuid=40ebbae7-9df4-4545-9e81-2a888d01d0ce monto=150.00 anio=2026
+### Inválido (línea sin patrón app/traza: no se etiqueta, pero igual se redacta)
+Entrada (sintética):
+linea sin servicio (invalido) 40ebbae7-9df4-4545-9e81-2a888d01d0ce: qr=00020101021226330014 tel=79999999 sin patron app/traza
+
+## Consulta por correlationId (trazaId, metadato estructurado) — CA
+$ curl -sG http://loki:3100/loki/api/v1/query_range --data-urlencode 'query={service_name="prueba-h5s2m3"} | trazaId="40ebbae7-9df4-4545-9e81-2a888d01d0ce"' --data-urlencode since=10m
+  prueba-h5s2m3 | trazaId= 40ebbae7-9df4-4545-9e81-2a888d01d0ce | 2026-12-03 02:40:00.000 [main] INFO  bo.aportaya.Prueba [app=prueba-h5s2m3 traza=40ebbae7-9df4-4545-9e81-2a888d01d0ce cu= usr=] - correo=[email] parcial=[email] tel=[telefono] tel2=[telefono] [telefono] cuentas={[cuenta] [cuenta] [cuenta]} ci=[documento] ci2=[documento] qr=[qr] traceId=7a1b2c3d4e5f60718293a4b5c6d7e8f9 uuid=40ebbae7-9df4-4545-9e81-2a888d01d0ce monto=150.00 anio=2026
+  resultados: 1 HTTP 200
+$ ... 'query={service_name="unknown_service"} |= "linea sin servicio"'
+  unknown_service | linea sin servicio (invalido) 40ebbae7-9df4-4545-9e81-2a888d01d0ce: qr=[qr] tel=[telefono] sin patron app/traza
+
+## Grep de PII sobre TODO lo que hay en Loki (script: patrones de arriba sobre query_range {service_name=~".+"}, limit 5000)
+### Ventana posterior a la configuración final del Collector (3 min)
+lineas en Loki en la ventana: 250
+  email                                0
+  telefono_bo (+591 opc, 8 dig 6/7)    0
+  cuenta_bancaria (10-20 dig)          0
+  documento_ci (5-9 dig + compl)       0
+  payload_qr_emvco                     0
+  valores_sinteticos_enviados          0
+### Ventana completa (2 h), honesto: incluye lo ingerido con la configuración anterior
+lineas en Loki en la ventana: 4399
+  email                                0
+  telefono_bo (+591 opc, 8 dig 6/7)    0
+  cuenta_bancaria (10-20 dig)          3
+  documento_ci (5-9 dig + compl)       0
+  payload_qr_emvco                     0
+  valores_sinteticos_enviados          0
+  → los 3 'cuenta_bancaria' son configHash numéricos del log de Grafana (no PII) ingeridos a las 02:05, ANTES de
+    correr la regla de cuenta dos veces: con una sola pasada se filtraba uno de cada dos números contiguos. Corregido
+    (nivel límite) y re-medido: 0 en la ventana posterior.
+
+## Veredicto: PASS contra el doble del formato de log (regla 65)
+- Qué demuestra: la consulta por correlationId devuelve la línea; los 5 patrones de PII y los valores enviados dan 0 en
+  la ventana posterior a la config final; UUID, trace id hex, monto y año quedan intactos; las líneas sin servicio también se redactan.
+- No cubierto: logs por pedido de servicios reales (bloqueados por PED-D2, producto en comun-web); el perfil
+  ESTRUCTURADO (staging/production) no se ejercitó; el Collector tapa también fracciones de segundo largas en el cuerpo
+  (efecto aceptado); la redacción por regex no es exhaustiva (nombres propios, direcciones no se detectan).

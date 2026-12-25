@@ -1,0 +1,12 @@
+* What went wrong:
+Execution failed for task ':servicios:cumplimiento:generateJooq' (registered by plugin 'aportaya.jooq').
+> org.postgresql.util.PSQLException: Connection to 127.0.0.1:5433 refused. Check that the hostname and port are correct and that the postmaster is accepting TCP/IP connections.
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 2m 5s
+20 actionable tasks: 20 executed

@@ -1,0 +1,7 @@
+
+Running 1 test using 1 worker
+
+  ✓  1 [chromium] › e2e-real/tableros.real.ts:45:5 › tablero financiero · pantalla = API = tabla = consulta al origen (11.9s)
+
+  1 passed (12.6s)
+exit=0

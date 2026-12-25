@@ -1,0 +1,23 @@
+$ cd apps/movil/android && echo "SIN google-services.json:"; ./gradlew :app:tasks --all 2>&1 | grep -E -i "google-services.json ausente|GoogleServices|BUILD (SUCCESSFUL|FAILED)|No space"
+SIN google-services.json:
+google-services.json ausente: build SIN push (la bandeja sigue funcionando).
+FAILURE: Build failed with an exception.
+BUILD FAILED in 19s
+[exit=0]
+
+$ cd apps/movil/android && echo "SIN google-services.json (reintento):"; ./gradlew :app:tasks --all > /tmp/claude-501/tasks-sin.txt 2>&1; echo "gradle exit=$?"; grep -E -i "google-services.json ausente|GoogleServices|BUILD (SUCCESSFUL|FAILED)|No space|went wrong" /tmp/claude-501/tasks-sin.txt; grep -A3 "went wrong" /tmp/claude-501/tasks-sin.txt
+SIN google-services.json (reintento):
+gradle exit=0
+google-services.json ausente: build SIN push (la bandeja sigue funcionando).
+BUILD SUCCESSFUL in 958ms
+[exit=1]
+
+$ cd apps/movil/android && echo "CON google-services.json:"; ./gradlew :app:tasks --all > /tmp/claude-501/tasks-con.txt 2>&1; echo "gradle exit=$?"; grep -E -i "google-services.json ausente|GoogleServices|BUILD (SUCCESSFUL|FAILED)" /tmp/claude-501/tasks-con.txt | sort -u | head
+CON google-services.json:
+gradle exit=0
+BUILD SUCCESSFUL in 1s
+processDebugGoogleServices
+processProfileGoogleServices
+processReleaseGoogleServices
+[exit=0]
+

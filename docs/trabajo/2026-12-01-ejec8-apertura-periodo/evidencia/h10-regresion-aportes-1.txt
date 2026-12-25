@@ -1,0 +1,199 @@
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=38057 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=
+Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock
+> Task :buildSrc:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :buildSrc:generateExternalPluginSpecBuilders
+> Task :buildSrc:extractPrecompiledScriptPluginPlugins
+> Task :buildSrc:generateScriptPluginAdapters
+> Task :buildSrc:pluginDescriptors
+> Task :buildSrc:processResources
+> Task :buildSrc:compilePluginsBlocks
+> Task :buildSrc:generatePrecompiledScriptPluginAccessors
+> Task :buildSrc:compileKotlin
+> Task :buildSrc:compileJava NO-SOURCE
+> Task :buildSrc:compileGroovy NO-SOURCE
+> Task :buildSrc:classes
+> Task :buildSrc:jar
+> Task :plataforma:comun-mensajeria:processResources
+> Task :plataforma:comun-pruebas:processResources
+> Task :plataforma:comun-datos:processResources
+> Task :spotlessInternalRegisterDependencies
+
+> Task :plataforma:comun-web:erroresCatalogo
+catalogo de errores: 311 restricciones -> 166 reglas · errores-restricciones.properties
+mensajes de regla: 198 · errores-reglas.properties
+  AVISO: 4 reglas con restriccion y sin fila en la boveda: R-BIL-21, R-BIL-22, R-SEG-17, R-UIF-13
+
+> Task :plataforma:comun-web:processResources
+> Task :plataforma:comun-web:processTestFixturesResources NO-SOURCE
+> Task :plataforma:comun-dominio:compileJava
+> Task :plataforma:comun-dominio:processResources NO-SOURCE
+> Task :plataforma:comun-dominio:classes
+> Task :plataforma:comun-dominio:jar
+> Task :plataforma:comun-datos:compileJava
+> Task :plataforma:comun-datos:classes
+> Task :plataforma:comun-datos:jar
+> Task :plataforma:comun-pruebas:compileJava
+> Task :plataforma:comun-pruebas:classes
+> Task :plataforma:comun-pruebas:jar
+> Task :plataforma:comun-mensajeria:compileJava
+> Task :plataforma:comun-mensajeria:classes
+> Task :plataforma:comun-mensajeria:jar
+> Task :plataforma:comun-web:compileJava
+> Task :plataforma:comun-web:classes
+> Task :plataforma:comun-web:jar
+> Task :plataforma:comun-web:compileTestFixturesJava
+> Task :plataforma:comun-web:testFixturesClasses
+> Task :plataforma:comun-web:testFixturesJar
+
+> Task :servicios:aportes:generarServidorOpenApi
+OpenAPI 3.1 support is still in beta. To report an issue related to 3.1 spec, please kindly open an issue in the Github repo: https://github.com/openAPITools/openapi-generator.
+OpenAPI 3.1 support is still in beta. To report an issue related to 3.1 spec, please kindly open an issue in the Github repo: https://github.com/openAPITools/openapi-generator.
+############################################################################################
+# Thanks for using OpenAPI Generator.                                                      #
+# We appreciate your support! Please consider donation to help us maintain this project.   #
+# https://opencollective.com/openapi_generator/donate                                      #
+############################################################################################
+Successfully generated code to /home/user/PasanakuBackend/servicios/aportes/build/generated/openapi
+
+> Task :servicios:aportes:generateJooq
+Ambiguous key name       : The one-to-many key aportes.fk_obligacion_aporte_obligacion_origen_id generates an inbound key method name obligacionAporte on table aportes.obligacion_aporte which conflicts with the previously generated key method name for key aportes.fk_obligacion_aporte_obligacion_origen_id. Use a custom generator strategy to disambiguate the method names for ForeignKeyDefinition, InverseForeignKeyDefinition, and/or ManyToManyKeyDefinition, or simply turn off the feature. More information here:
+ - https://www.jooq.org/doc/latest/manual/code-generation/codegen-generatorstrategy/
+ - https://www.jooq.org/doc/latest/manual/code-generation/codegen-matcherstrategy/
+ - https://www.jooq.org/doc/latest/manual/code-generation/codegen-advanced/codegen-config-generate/codegen-implicit-join-paths/
+
+> Task :servicios:aportes:compileJava
+> Task :servicios:aportes:processResources
+> Task :servicios:aportes:classes
+> Task :servicios:aportes:compileTestJava
+> Task :servicios:aportes:processTestResources
+> Task :servicios:aportes:testClasses
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+
+> Task :servicios:aportes:test
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=38057 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=
+Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+
+> Task :servicios:aportes:integrationTest
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=38057 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=
+Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock
+
+2026-12-02 21:37:47.121 [kafka-2] INFO  o.s.k.l.KafkaMessageListenerContainer [app=aportes traza=sin-traza cu= usr=] - aportes-reversas: Consumer stopped%n2026-12-02 21:37:47.123 [kafka-1] INFO  o.s.k.l.KafkaMessageListenerContainer [app=aportes traza=sin-traza cu= usr=] - aportes-periodo-abierto: Consumer stopped%n2026-12-02 21:37:47.125 [kafka-4] INFO  o.s.k.l.KafkaMessageListenerContainer [app=aportes traza=sin-traza cu= usr=] - aportes-grupo-iniciado: Consumer stopped%n2026-12-02 21:37:47.126 [kafka-3] INFO  o.s.k.l.KafkaMessageListenerContainer [app=aportes traza=sin-traza cu= usr=] - aportes-compensacion: Consumer stopped%n2026-12-02 21:37:47.129 [SpringApplicationShutdownHook] INFO  o.s.b.w.e.tomcat.GracefulShutdown [app=aportes traza=sin-traza cu= usr=] - Commencing graceful shutdown. Waiting for active requests to complete%n2026-12-02 21:37:47.133 [tomcat-shutdown] INFO  o.s.b.w.e.tomcat.GracefulShutdown [app=aportes traza=sin-traza cu= usr=] - Graceful shutdown complete%n2026-12-02 21:37:47.142 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource [app=aportes traza=sin-traza cu= usr=] - HikariPool-1 - Shutdown initiated...%n2026-12-02 21:37:47.144 [SpringApplicationShutdownHook] INFO  com.zaxxer.hikari.HikariDataSource [app=aportes traza=sin-traza cu= usr=] - HikariPool-1 - Shutdown completed.%nOpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+
+> Task :servicios:aportes:webTest
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=38057 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=
+Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock
+OpenJDK 64-Bit Server VM warning: Sharing is only supported for boot loader classes because bootstrap classpath has been appended
+
+> Task :servicios:aportes:testBarrido
+Picked up JAVA_TOOL_OPTIONS: -Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts -Djavax.net.ssl.trustStoreType=JKS -Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=38057 -Dhttp.nonProxyHosts=localhost|127.0.0.1|::1|127.*|0.*|::|169.254.*|api.anthropic.com|api-staging.anthropic.com|api-pr-preview.anthropic.com|mcp-proxy.anthropic.com|mcp-proxy-staging.anthropic.com|registry.npmjs.org|jsr.io|npm.jsr.io|pypi.org|files.pythonhosted.org|index.crates.io|proxy.golang.org|host.docker.internal|10.*|172.16.*|172.17.*|172.18.*|172.19.*|172.20.*|172.21.*|172.22.*|172.23.*|172.24.*|172.25.*|172.26.*|172.27.*|172.28.*|172.29.*|172.30.*|172.31.*|192.168.*|100.64.0.0/10|*.svc.cluster.local|*.svc.cluster.local -Djdk.http.auth.tunneling.disabledSchemes= -Djdk.http.auth.proxying.disabledSchemes=
+Picked up _JAVA_OPTIONS: -XX:+UnlockDiagnosticVMOptions -XX:DisableIntrinsic=_base64_encodeBlock,_base64_decodeBlock
+
+BarridoTest > tamano-archivo: ningun archivo llega a 300 lineas FAILED
+    java.lang.AssertionError: [tamano-archivo: 300 lineas o mas bloquean — son varias piezas que nadie separo] 
+    Expecting empty but was: ["main/java/bo/aportaya/aportes/aplicacion/CU19ReembolsarPago.java  314 lineas (limite 300)",
+        "main/java/bo/aportaya/aportes/infraestructura/PagoRepositorio.java  301 lineas (limite 300)"]
+        at bo.aportaya.plataforma.pruebas.barrido.Barrido.ningunArchivoBloquea(Barrido.java:46)
+        at bo.aportaya.aportes.BarridoTest.ningunArchivoBloquea(BarridoTest.java:20)
+
+4 tests completed, 1 failed
+
+> Task :servicios:aportes:testBarrido FAILED
+> Task :servicios:aportes:sinJpa
+> Task :servicios:aportes:jacocoTestCoverageVerification
+> Task :servicios:aportes:spotlessJava
+> Task :servicios:aportes:cobertura
+> Task :servicios:aportes:spotlessJavaCheck FAILED
+> Task :servicios:aportes:spotlessKotlinGradle
+> Task :servicios:aportes:spotlessKotlinGradleCheck
+
+FAILURE: Build completed with 2 failures.
+
+1: Task failed with an exception.
+-----------
+* What went wrong:
+Execution failed for task ':servicios:aportes:testBarrido'.
+> There were failing tests. See the report at: file:///home/user/PasanakuBackend/servicios/aportes/build/reports/tests/testBarrido/index.html
+
+* Try:
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+==============================================================================
+
+2: Task failed with an exception.
+-----------
+* What went wrong:
+Execution failed for task ':servicios:aportes:spotlessJavaCheck' (registered by plugin 'aportaya.base').
+> The following files had format violations:
+      src/main/java/bo/aportaya/aportes/aplicacion/CU14RevertirAporte.java
+          @@ -185,7 +185,8 @@
+           ····························.formatted(o.id(),·e.transaccionOriginalId()),
+           ····················"Reversa·CU-14·de·la·billetera·(P-22)",
+           ····················ahora);
+          -············//·R8-25···el·hecho·sale·por·outbox·en·la·MISMA·transaccion·(como·aporte_compensado):·la·cuota·volvio·a·deberse.
+          +············//·R8-25···el·hecho·sale·por·outbox·en·la·MISMA·transaccion·(como·aporte_compensado):·la·cuota·volvio·a
+          +············//·deberse.
+           ············//·Que·alguien·avise·a·la·persona·o·que·el·recargo·espere·ese·aviso·es·DECISION_REQUIRED·(Pablo);·hoy·no·hay
+           ············//·consumidor.
+           ············outbox.emitir(
+          @@ -197,7 +198,8 @@
+           ····························Map.of(
+           ····································"pagoId",·pagoId.get().toString(),
+           ····································"obligacionId",·o.id().toString(),
+          -····································"transaccionOriginalId",·e.transaccionOriginalId().toString(),
+          +····································"transaccionOriginalId",
+          +············································e.transaccionOriginalId().toString(),
+           ····································"monto",·e.monto().toString(),
+           ····································"moneda",·e.monto().moneda().name(),
+           ····································"estadoDeLaObligacion",·estadoNuevo),
+      src/main/java/bo/aportaya/aportes/aplicacion/CU19ReembolsarPago.java
+          @@ -140,7 +140,13 @@
+           
+           ············//·R8-23···la·precondicion·tambien·va·en·la·escritura:·si·el·pago·dejo·de·estar·vigente,·no·se·inserta.
+           ············UUID·reembolsoId·=·pagos.solicitarReembolso(
+          -····························dsl,·pago.id(),·entrada.monto(),·motivo,·ctx.usuarioId(),·entrada.claveIdempotencia(),·ahora)
+          +····························dsl,
+          +····························pago.id(),
+          +····························entrada.monto(),
+          +····························motivo,
+          +····························ctx.usuarioId(),
+          +····························entrada.claveIdempotencia(),
+          +····························ahora)
+           ····················.orElseThrow(()·->·new·ErrorDeNegocio(
+           ····························CodigoError.de(19,·1),·"Ese·pago·fue·REVERSADO:·ya·no·se·puede·reembolsar."));
+           
+          @@ -199,7 +205,8 @@
+           ················if·(ctx.usuarioId().equals(pagos.ejecutadoPor(dsl,·reembolsoId).orElse(null)))·{
+           ····················return·new·SalidaEjecucion(reembolsoId,·"EJECUTADO",·obligacion.id(),·obligacion.estado());
+           ················}
+          -················exigirPagoVigente(pagos.ver(dsl,·reembolso.pagoId()).orElseThrow().estado());
+          +················exigirPagoVigente(
+          +························pagos.ver(dsl,·reembolso.pagoId()).orElseThrow().estado());
+           ················throw·new·ErrorDeNegocio(CodigoError.de(19,·3),·"Ese·reembolso·ya·no·esta·solicitado.");
+           ············}
+           
+      src/test/java/bo/aportaya/aportes/CU14ReversaNoAplicadaTest.java
+          @@ -47,7 +47,8 @@
+           
+           ········assertThat(filasNoAplicadas(r.transaccionOriginalId())).isEqualTo(1);
+      ... (79 more lines that didn't fit)
+  Violations also present in:
+      src/test/java/bo/aportaya/aportes/CU19CarreraConReversaTest.java
+      src/test/java/bo/aportaya/aportes/CU21EventoDeAporteTest.java
+  Run './gradlew :servicios:aportes:spotlessApply' to fix these violations.
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights from a Build Scan (powered by Develocity).
+> Get more help at https://help.gradle.org.
+==============================================================================
+
+BUILD FAILED in 2m 9s
+43 actionable tasks: 43 executed
+exit=1
+
+=== totales por tarea (build/test-results)
+test tests=95 failures=0 errors=0 skipped=0
+integrationTest tests=223 failures=0 errors=0 skipped=0
+webTest tests=121 failures=0 errors=0 skipped=0
+testBarrido tests=4 failures=1 errors=0 skipped=0

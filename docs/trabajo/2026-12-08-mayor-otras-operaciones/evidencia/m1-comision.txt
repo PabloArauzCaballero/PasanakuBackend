@@ -1,0 +1,5 @@
+    ASIENTO | tarifas.comision_devengada | debe=11.30 haber=11.30 lineas=3 | consumido 2 veces -> asientos=1
+    ASIENTO | evento desembolso_acreditado | debe=6000.00 haber=6000.00 | consumido 2 veces -> asientos=1
+    ASIENTO | evento cobertura_empresarial_aplicada | debe=1500.75 haber=1500.75 moneda=USD lineas=2 | consumido 2 veces -> asientos=1
+    ASIENTO PROPUESTO | tarifas.comision_devengada | debe=18.00 haber=18.00 lineas=2 | reintento -> eventos=1
+BUILD SUCCESSFUL in 41s

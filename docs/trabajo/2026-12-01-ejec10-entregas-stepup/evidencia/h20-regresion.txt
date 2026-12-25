@@ -1,0 +1,21 @@
+H20.S1.M4 — regresión sobre a5e23388a (dockerd local; Postgres 16 en 127.0.0.1:5433 para generateJooq; Testcontainers postgres:16)
+1.ª corrida: generateJooq FAILED en los 3 módulos por no haber base en 5433 — ENVIRONMENT; se levantó la base y se aplicó aplicar.sql (evidencia/h20-esquema.txt).
+$ ./gradlew --continue :servicios:entregas:check :servicios:entregas:webTest :servicios:entregas:integrationTest :servicios:entregas:contractTest :servicios:entregas:testBarrido :servicios:nucleo-financiero:check :servicios:nucleo-financiero:webTest :servicios:nucleo-financiero:integrationTest :servicios:nucleo-financiero:contractTest :servicios:nucleo-financiero:testBarrido :servicios:auditoria:check :servicios:auditoria:webTest :servicios:auditoria:integrationTest :servicios:auditoria:contractTest :servicios:auditoria:testBarrido --rerun-tasks
+BUILD SUCCESSFUL in 6m 11s
+77 actionable tasks: 77 executed
+rc=0
+entregas:test: tests=62 fallas=0 errores=0 omitidos=0
+entregas:webTest: tests=102 fallas=0 errores=0 omitidos=0
+entregas:integrationTest: tests=212 fallas=0 errores=0 omitidos=0
+entregas:contractTest: tests=4 fallas=0 errores=0 omitidos=0
+entregas:testBarrido: tests=2 fallas=0 errores=0 omitidos=0
+nucleo-financiero:test: tests=112 fallas=0 errores=0 omitidos=0
+nucleo-financiero:webTest: tests=120 fallas=0 errores=0 omitidos=0
+nucleo-financiero:integrationTest: tests=544 fallas=0 errores=0 omitidos=0
+nucleo-financiero:contractTest: tests=12 fallas=0 errores=0 omitidos=0
+nucleo-financiero:testBarrido: tests=4 fallas=0 errores=0 omitidos=0
+auditoria:test: tests=66 fallas=0 errores=0 omitidos=0
+auditoria:webTest: tests=82 fallas=0 errores=0 omitidos=0
+auditoria:integrationTest: tests=81 fallas=0 errores=0 omitidos=0
+auditoria:testBarrido: tests=2 fallas=0 errores=0 omitidos=0
+TOTAL: 1405 tests, 0 fallas, 0 errores, 0 omitidos (auditoria no tiene contractTest con resultados)

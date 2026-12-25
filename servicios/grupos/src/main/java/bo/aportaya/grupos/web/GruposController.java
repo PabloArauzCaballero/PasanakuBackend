@@ -5,42 +5,34 @@ import bo.aportaya.grupos.aplicacion.CU59CalcularPlazo;
 import bo.aportaya.grupos.aplicacion.CU64TraspasarCupo;
 import bo.aportaya.grupos.aplicacion.CU65Retirarse;
 import bo.aportaya.grupos.aplicacion.CU68Postular;
+import bo.aportaya.grupos.aplicacion.CU69Invitar;
 import bo.aportaya.grupos.aplicacion.Consultas;
 import bo.aportaya.grupos.dominio.puertos.HechosDeOtrosServicios;
-import bo.aportaya.grupos.web.generado.GruposApi;
-import bo.aportaya.grupos.web.generado.modelo.ActividadEnGrupos;
-import bo.aportaya.grupos.web.generado.modelo.AliasResuelto;
-import bo.aportaya.grupos.web.generado.modelo.CompromisoDeSorteo;
-import bo.aportaya.grupos.web.generado.modelo.DetalleEnlaceInvitacion;
-import bo.aportaya.grupos.web.generado.modelo.EntradaAceptacionInvitacion;
-import bo.aportaya.grupos.web.generado.modelo.EntradaCompromiso;
-import bo.aportaya.grupos.web.generado.modelo.EntradaEnlaceInvitacion;
+import bo.aportaya.grupos.web.generado.modelo.AdmisibilidadDePago;
 import bo.aportaya.grupos.web.generado.modelo.EntradaGrupo;
-import bo.aportaya.grupos.web.generado.modelo.EntradaInvitacion;
 import bo.aportaya.grupos.web.generado.modelo.EntradaPostulacion;
 import bo.aportaya.grupos.web.generado.modelo.EntradaRetiro;
-import bo.aportaya.grupos.web.generado.modelo.EntradaRevelacion;
 import bo.aportaya.grupos.web.generado.modelo.EntradaTraspaso;
-import bo.aportaya.grupos.web.generado.modelo.PaqueteDelSorteo;
-import bo.aportaya.grupos.web.generado.modelo.RevelacionDeSorteo;
-import bo.aportaya.grupos.web.generado.modelo.SalidaAceptacionInvitacion;
 import bo.aportaya.grupos.web.generado.modelo.SalidaGrupo;
-import bo.aportaya.grupos.web.generado.modelo.SalidaInvitacion;
 import bo.aportaya.grupos.web.generado.modelo.SalidaPlazoHabil;
 import bo.aportaya.grupos.web.generado.modelo.SalidaPostulacion;
 import bo.aportaya.grupos.web.generado.modelo.SalidaRetiro;
 import bo.aportaya.grupos.web.generado.modelo.SalidaTraspaso;
+import bo.aportaya.grupos.web.generado.modelo.SalidaVencimientoLocal;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.dominio.ServicioNoDisponible;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import java.time.LocalDate;
+import java.time.OffsetDateTime;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -52,26 +44,23 @@ import org.springframework.web.bind.annotation.RestController;
  * ninguno vive en este esquema. Todos se preguntan por contrato (invariante 11) y
  * **antes** de abrir la transaccion (invariante 6).
  *
- * <p>Las tres ultimas operaciones no son casos de uso: son lo que este servicio le
- * contesta a los demas para que ellos tampoco tengan que leer su esquema.
+ * <p>Lo que este servicio le contesta a los demas vive en {@link RutasAOtrosServicios}.
  */
 @RestController
-public class GruposController implements GruposApi {
+public class GruposController extends RutasAOtrosServicios {
 
     private final CU20CrearGrupo cu20;
     private final CU59CalcularPlazo cu59;
     private final CU64TraspasarCupo cu64;
     private final CU65Retirarse cu65;
     private final CU68Postular cu68;
-    private final InvitacionesWeb invitaciones;
     private final Consultas consultas;
     private final HechosDeOtrosServicios afuera;
     private final SesionDeLaPeticion sesion;
     private final String codigoTarifario;
     private final String servicioDeLicencia;
     private final java.math.BigDecimal afinidadNeutra;
-    private final RespuestasAOtrosServicios respuestas;
-    private final SorteoDelGrupo sorteo;
+    private final boolean soloPorInvitacion;
 
     @SuppressWarnings("checkstyle:ParameterNumber")
     public GruposController(
@@ -80,6 +69,8 @@ public class GruposController implements GruposApi {
             CU64TraspasarCupo cu64,
             CU65Retirarse cu65,
             CU68Postular cu68,
+            bo.aportaya.grupos.aplicacion.CU68AceptarIngreso cu68Decision,
+            CU69Invitar cu69,
             InvitacionesWeb invitaciones,
             Consultas consultas,
             HechosDeOtrosServicios afuera,
@@ -88,21 +79,34 @@ public class GruposController implements GruposApi {
             @Value("${aportaya.grupo.servicio-de-licencia}") String servicioDeLicencia,
             @Value("${aportaya.grupo.afinidad-neutra}") java.math.BigDecimal afinidadNeutra,
             RespuestasAOtrosServicios respuestas,
-            SorteoDelGrupo sorteo) {
+            AdmisionDelGrupo admision,
+            bo.aportaya.grupos.aplicacion.CanjearInvitacion canjes,
+            bo.aportaya.grupos.aplicacion.CU69EnlaceDeGrupo enlace,
+            @Value("${aportaya.grupos.ingreso.solo-por-invitacion:true}") boolean soloPorInvitacion) {
+        super(
+                admision,
+                sesion,
+                cu68Decision,
+                invitaciones,
+                cu69,
+                canjes,
+                consultas,
+                afuera,
+                afinidadNeutra,
+                enlace,
+                respuestas);
         this.cu20 = cu20;
         this.cu59 = cu59;
         this.cu64 = cu64;
         this.cu65 = cu65;
         this.cu68 = cu68;
-        this.invitaciones = invitaciones;
+        this.soloPorInvitacion = soloPorInvitacion;
         this.consultas = consultas;
         this.afuera = afuera;
         this.sesion = sesion;
         this.codigoTarifario = codigoTarifario;
         this.servicioDeLicencia = servicioDeLicencia;
         this.afinidadNeutra = afinidadNeutra;
-        this.respuestas = respuestas;
-        this.sorteo = sorteo;
     }
 
     @Override
@@ -111,7 +115,15 @@ public class GruposController implements GruposApi {
         Traza.marcarCasoDeUso("CU-20", cuerpo.getNombre());
 
         var salida = cu20.ejecutar(
-                MapeoDeAltaDeGrupo.entrada(cuerpo, afuera, codigoTarifario, servicioDeLicencia), sesion.actual());
+                MapeoDeAltaDeGrupo.entrada(
+                        cuerpo,
+                        afuera,
+                        codigoTarifario,
+                        servicioDeLicencia,
+                        sesion.actual().usuarioId(),
+                        idempotencyKey,
+                        () -> cu20.yaCreado(idempotencyKey, sesion.actual())),
+                sesion.actual());
 
         var respuesta = new SalidaGrupo();
         respuesta.setGrupoId(salida.grupoId());
@@ -133,32 +145,40 @@ public class GruposController implements GruposApi {
     }
 
     @Override
-    @Permiso("GRUPO_ADMINISTRAR")
-    public ResponseEntity<CompromisoDeSorteo> comprometerSorteo(
-            UUID grupoId, UUID idempotencyKey, EntradaCompromiso cuerpo) {
-        Traza.marcarCasoDeUso("CU-60", grupoId.toString());
-        return sorteo.comprometer(grupoId, cuerpo, sesion.actual());
-    }
+    @Permiso("PARTICIPANTE")
+    public ResponseEntity<SalidaVencimientoLocal> calcularVencimientoLocal(
+            OffsetDateTime instante, String alcance, UUID referenciaId, String zona) {
+        Traza.marcarCasoDeUso("CU-59", alcance);
 
-    @Override
-    @Permiso("GRUPO_ADMINISTRAR")
-    public ResponseEntity<RevelacionDeSorteo> revelarSorteo(
-            UUID grupoId, UUID idempotencyKey, EntradaRevelacion cuerpo) {
-        Traza.marcarCasoDeUso("CU-60", grupoId.toString());
-        return sorteo.revelar(grupoId, cuerpo, sesion.actual());
+        var salida = cu59.vencimientoLocal(
+                new CU59CalcularPlazo.EntradaVencimiento(
+                        instante.toInstant(), alcance, Optional.ofNullable(referenciaId), Optional.ofNullable(zona)),
+                sesion.actual());
+
+        return ResponseEntity.ok(MapeoDeGrupos.vencimiento(salida));
     }
 
     @Override
     @Permiso("PARTICIPANTE")
     public ResponseEntity<SalidaRetiro> solicitarRetiro(UUID grupoId, UUID idempotencyKey, EntradaRetiro cuerpo) {
         var ctx = sesion.actual();
-        Traza.marcarCasoDeUso("CU-65", cuerpo.getParticipanteId().toString());
+        Traza.marcarCasoDeUso("CU-65", grupoId.toString());
+
+        // Se retira quien llama, del grupo de la ruta (F1.L3.M04). El cuerpo no aporta identidad: el
+        // `participanteId` deprecado solo se acepta si es el mismo, para no romper a los clientes viejos.
+        UUID participanteId = consultas
+                .participanteDe(grupoId, ctx.usuarioId(), ctx)
+                .orElseThrow(() -> new AccessDeniedException("No participa del grupo"));
+        if (MapeoDeGrupos.otroTitularEnElCuerpo(cuerpo, participanteId)) {
+            throw new AccessDeniedException("El retiro solo lo pide su titular");
+        }
 
         var salida = cu65.solicitar(
                 MapeoDeGrupos.entradaDeRetiro(
+                        participanteId,
                         cuerpo,
-                        afuera.estadoDePagos(cuerpo.getParticipanteId()),
-                        consultas.yaCobroSuTurno(cuerpo.getParticipanteId(), ctx)),
+                        afuera.estadoDePagos(participanteId),
+                        consultas.yaCobroSuTurno(participanteId, ctx)),
                 ctx);
 
         var respuesta = new SalidaRetiro();
@@ -169,7 +189,7 @@ public class GruposController implements GruposApi {
     }
 
     @Override
-    @Permiso("GRUPO_ADMINISTRAR")
+    @Permiso("PARTICIPANTE")
     public ResponseEntity<SalidaTraspaso> traspasarCupo(
             UUID grupoId, UUID cupoId, UUID idempotencyKey, EntradaTraspaso cuerpo) {
         var ctx = sesion.actual();
@@ -178,27 +198,53 @@ public class GruposController implements GruposApi {
         var politica = consultas
                 .politicaDelGrupo(grupoId, ctx)
                 .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(64, 1), "Ese grupo no existe."));
-        var entrante = afuera.reputacion(cuerpo.getUsuarioEntranteId());
-        var saliente = consultas
-                .participanteDe(grupoId, ctx.usuarioId(), ctx)
-                .map(afuera::estadoDePagos)
-                .orElseGet(() -> afuera.estadoDePagos(ctx.usuarioId()));
+        // Traspasa el titular del cupo (lo comprueba CU-64) y la deuda que se mira es la suya.
+        UUID titular =
+                consultas.participanteDe(grupoId, ctx.usuarioId(), ctx).orElseThrow(CU64TraspasarCupo::noEsTitular);
+
+        // La clave foranea del traspaso apunta a `participante`, no a `usuario` (B21): el entrante tiene
+        // que ser participante del grupo. Si no lo es, se dice, en vez de responder 500.
+        UUID entranteParticipante = consultas
+                .participanteDeOtro(grupoId, cuerpo.getUsuarioEntranteId(), ctx)
+                .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(64, 1), "Quien entra no participa de ese grupo."));
+        // La etapa del entrante se mira DESPUES de saber que quien llama integra el grupo y que el entrante tambien:
+        // antes, cualquiera la usaba como oraculo de la reputacion de cualquier persona (regla 90.2.8). Y no en el
+        // reintento del mismo traspaso, que devuelve el original (regla 96.3.3).
+        // La etapa del entrante es de OTRA persona: se lee con la identidad de servicio de grupos, nunca su puntaje
+        // exacto (regla 90.2.8). El reintento no pregunta nada: CU-64 devuelve el traspaso original antes de mirarla.
+        boolean reintento =
+                cu64.yaTraspasado(cupoId, Optional.ofNullable(cuerpo.getAcuerdoId()), entranteParticipante, ctx);
+        var entrante = reintento
+                ? EtapaDelIngreso.SIN_CONSULTAR
+                : EtapaDelIngreso.alTraspasar(
+                        afuera, consultas.condicionesDeIngreso(grupoId, ctx), cuerpo.getUsuarioEntranteId());
+        // F1.L3.M05: el KYC del entrante lo dice `identidad`, no el minimo del grupo. D26: si identidad no contesta, el
+        // traspaso falla cerrado con 503 reintentable (no se confunde con un KYC no aprobado, que es 422). El reintento
+        // devuelve el original antes de mirarlo.
+        String kycDelEntrante = reintento
+                ? "NINGUNO"
+                : afuera.nivelDeKycSiResponde(cuerpo.getUsuarioEntranteId())
+                        .orElseThrow(() -> new ServicioNoDisponible(
+                                CodigoError.de(64, 7),
+                                "No pudimos verificar tu identidad ahora, probá en unos minutos.",
+                                60));
+        var saliente = afuera.estadoDePagos(titular);
 
         UUID traspasoId = cu64.ejecutar(
                 new CU64TraspasarCupo.EntradaTraspaso(
                         cupoId,
-                        cuerpo.getUsuarioEntranteId(),
+                        entranteParticipante,
                         cuerpo.getMotivo(),
                         saliente.alDia(),
-                        // El nivel de diligencia del entrante lo decide cumplimiento al
-                        // aceptar la postulacion; aca alcanza con el minimo del grupo.
-                        politica.kycMinimo(),
+                        kycDelEntrante,
                         politica.kycMinimo(),
                         entrante.puntaje().intValue(),
                         politica.reputacionMinima(),
-                        cuerpo.getAcuerdoId() != null,
+                        false, // R-GRP-10: el traspaso SIEMPRE se vota (decision 2026-10-30).
                         true,
-                        Optional.ofNullable(cuerpo.getAcuerdoId())),
+                        Optional.ofNullable(cuerpo.getAcuerdoId()),
+                        Optional.of(grupoId),
+                        Optional.of(titular)),
                 ctx);
 
         var respuesta = new SalidaTraspaso();
@@ -208,69 +254,39 @@ public class GruposController implements GruposApi {
 
     @Override
     @Permiso("PARTICIPANTE")
+    public ResponseEntity<AdmisibilidadDePago> consultarAdmisibilidadDePago(UUID participanteId, UUID periodoId) {
+        Traza.marcarCasoDeUso("CU-21", participanteId.toString());
+        var a = consultas.admisibilidadDePago(participanteId, periodoId, sesion.actual());
+        var salida = new AdmisibilidadDePago();
+        salida.setEsDelUsuario(a.esDelUsuario());
+        salida.setPeriodoAbierto(a.periodoAbierto());
+        a.rotulo().ifPresent(r -> salida.grupoNombre(r.grupoNombre()).periodoNumero(r.periodoNumero()));
+        return ResponseEntity.ok(salida);
+    }
+
+    @Override
+    @Permiso("PARTICIPANTE")
     public ResponseEntity<SalidaPostulacion> postularAlGrupo(
             UUID grupoId, UUID idempotencyKey, EntradaPostulacion cuerpo) {
         var ctx = sesion.actual();
         Traza.marcarCasoDeUso("CU-68", grupoId.toString());
+        if (soloPorInvitacion) {
+            // H3.S4.M1: sin invitacion valida no se entra. El motivo dice como entrar, no solo que no se puede.
+            throw new ErrorDeNegocio(
+                    CodigoError.de(68, 16),
+                    "Al grupo se entra con el enlace de invitacion de un miembro. Pedile uno a alguien del grupo.");
+        }
 
-        var salida =
-                cu68.postular(MapeoDePostulacion.entrada(grupoId, cuerpo, consultas, afuera, afinidadNeutra, ctx), ctx);
+        var entrada = MapeoDePostulacion.entrada(grupoId, cuerpo, consultas, afuera, afinidadNeutra, ctx);
+        // Postular no tiene reintento que devuelva lo anterior (una segunda postulacion es AP-CU68-06): la etapa se
+        // exige siempre.
+        MapeoDePostulacion.exigirEtapa(grupoId, consultas, afuera, ctx);
+        var salida = cu68.postular(entrada, ctx);
 
         var respuesta = new SalidaPostulacion();
         respuesta.setSolicitudId(salida.solicitudId());
         respuesta.setPuntaje(salida.puntaje().toPlainString());
         respuesta.setMotivos(salida.motivos());
         return ResponseEntity.status(HttpStatus.CREATED).body(respuesta);
-    }
-
-    /**
-     * La invitacion.
-     *
-     * <p>Si el destinatario esta suprimido no se envia nada **y se responde como si
-     * hubiera salido bien**: decir «esa persona pidio no recibir mensajes» ya cuenta
-     * algo de ella a quien no tiene por que saberlo.
-     */
-    @Override
-    @Permiso("GRUPO_ADMINISTRAR")
-    public ResponseEntity<SalidaInvitacion> invitarAlGrupo(
-            UUID grupoId, UUID idempotencyKey, EntradaInvitacion cuerpo) {
-        Traza.marcarCasoDeUso("CU-69", grupoId.toString());
-        return ResponseEntity.status(HttpStatus.CREATED).body(invitaciones.invitar(grupoId, cuerpo));
-    }
-
-    @Override
-    @Permiso("PARTICIPANTE")
-    public ResponseEntity<DetalleEnlaceInvitacion> consultarInvitacionPorEnlace(EntradaEnlaceInvitacion cuerpo) {
-        return ResponseEntity.ok(invitaciones.consultar(cuerpo));
-    }
-
-    @Override
-    @Permiso("PARTICIPANTE")
-    public ResponseEntity<SalidaAceptacionInvitacion> aceptarInvitacionPorEnlace(
-            UUID idempotencyKey, EntradaAceptacionInvitacion cuerpo) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(invitaciones.aceptar(cuerpo));
-    }
-
-    // ------------------------------------- lo que este servicio le contesta a otros --
-
-    @Override
-    @Permiso("BILLETERA_OPERAR")
-    public ResponseEntity<AliasResuelto> resolverAlias(String alias) {
-        Traza.marcarCasoDeUso("CU-12", alias);
-        return respuestas.resolverAlias(alias, sesion.actual());
-    }
-
-    @Override
-    @Permiso("BILLETERA_VER")
-    public ResponseEntity<ActividadEnGrupos> consultarActividad(UUID usuarioId) {
-        Traza.marcarCasoDeUso("CU-16", usuarioId.toString());
-        return respuestas.consultarActividad(usuarioId, sesion.actual());
-    }
-
-    @Override
-    @Permiso("PARTICIPANTE")
-    public ResponseEntity<PaqueteDelSorteo> consultarPaqueteDelSorteo(UUID sorteoId) {
-        Traza.marcarCasoDeUso("CU-61", sorteoId.toString());
-        return respuestas.consultarPaqueteDelSorteo(sorteoId, sesion.actual());
     }
 }

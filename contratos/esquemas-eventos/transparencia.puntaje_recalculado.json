@@ -1,0 +1,25 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "transparencia.puntaje_recalculado",
+  "description": "Carga de aportaya.transparencia.puntaje_recalculado. Extraido de: servicios/transparencia/src/main/java/bo/aportaya/transparencia/aplicacion/CU71RecalcularPuntaje.java",
+  "type": "object",
+  "properties": {
+    "anterior": {},
+    "eventosConsiderados": {},
+    "modeloVersion": {},
+    "nivelConfianza": {},
+    "puntaje": {},
+    "usuarioId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "anterior",
+    "eventosConsiderados",
+    "modeloVersion",
+    "nivelConfianza",
+    "puntaje",
+    "usuarioId"
+  ],
+  "additionalProperties": false
+}

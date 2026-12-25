@@ -1,0 +1,68 @@
+# Run 47530948793 · job 145716116052 · head bc42c82 · Release iOS FAILURE (03 diag: iteraciones 0 y 1 FALLA)
+$ gh api repos/PabloArauzCaballero/PasanakuBackend/actions/jobs/145716116052/logs | grep -E "enlace-diag|Enlace recibido|UIOpenURLAction|runDartTest\(.*called" (proceso 49297, test 03; deduplicado)
+15:25:49.669 Df Runner[49297:22e79] (Flutter) flutter: [enlace-diag] dart observer de alta · ciclo de vida inicial: null
+15:25:52.081 Df Runner[49297:22e79] (Flutter) flutter: [enlace-diag] test iteracion 0 openUrl
+15:25:52.213 Df Runner[49297:22e79] [com.apple.FrontBoard:SceneClient] [(FBSceneManager):sceneID:bo.aportaya.aportayaMovil-default] Received action(s) in scene-update: UIOpenURLAction
+15:25:52.216 Df Runner[49297:22e79] (Foundation) [enlace-diag] nativo escena openURLContexts aportaya://unirse
+15:25:52.217 Df Runner[49297:22e79] (Foundation) [enlace-diag] nativo raiz=flutter engine=ok mismaEscena=si estadoEscena=0
+15:25:52.217 Df Runner[49297:22e79] (Foundation) [enlace-diag] nativo super.scene(openURLContexts:) devolvio
+15:25:52.218 Df Runner[49297:22ea9] (Foundation) [enlace-diag] nativo cola USER_INITIATED corrio a +1 ms
+15:25:52.219 Df Runner[49297:22e79] (Flutter) flutter: [enlace-diag] dart ping nativo recibido: ping
+15:25:52.219 Df Runner[49297:22e79] (Foundation) [enlace-diag] nativo ping enviado a Dart
+15:26:02.287 Df Runner[49297:22e79] (Flutter) flutter: [enlace-diag] test iteracion 0:FALLA
+15:26:02.304 Df Runner[49297:22e79] (Flutter) flutter: [enlace-diag] test iteracion 1 openUrl
+15:26:02.385 Df Runner[49297:22e79] [com.apple.FrontBoard:SceneClient] [(FBSceneManager):sceneID:bo.aportaya.aportayaMovil-default] Received action(s) in scene-update: UIOpenURLAction
+15:26:02.386 Df Runner[49297:22e79] (Foundation) [enlace-diag] nativo escena openURLContexts aportaya://unirse
+15:26:02.386 Df Runner[49297:22e79] (Foundation) [enlace-diag] nativo raiz=flutter engine=ok mismaEscena=si estadoEscena=0
+15:26:02.387 Df Runner[49297:22e79] (Foundation) [enlace-diag] nativo super.scene(openURLContexts:) devolvio
+15:26:02.387 Df Runner[49297:22eaa] (Foundation) [enlace-diag] nativo cola USER_INITIATED corrio a +0 ms
+15:26:02.387 Df Runner[49297:22e79] (Flutter) flutter: [enlace-diag] dart ping nativo recibido: ping
+15:26:02.387 Df Runner[49297:22e79] (Foundation) [enlace-diag] nativo ping enviado a Dart
+15:26:12.483 Df Runner[49297:22e79] (Flutter) flutter: [enlace-diag] test iteracion 1:FALLA
+15:26:12.493 Df Runner[49297:22e79] (Flutter) flutter: [enlace-diag] test iteracion 2 openUrl
+15:26:12.625 Df Runner[49297:22e79] [com.apple.FrontBoard:SceneClient] [(FBSceneManager):sceneID:bo.aportaya.aportayaMovil-default] Received action(s) in scene-update: UIOpenURLAction
+15:26:12.626 Df Runner[49297:22e79] (Foundation) [enlace-diag] nativo escena openURLContexts aportaya://unirse
+15:26:12.626 Df Runner[49297:22e79] (Foundation) [enlace-diag] nativo raiz=flutter engine=ok mismaEscena=si estadoEscena=0
+15:26:12.627 Df Runner[49297:22e79] (Foundation) [enlace-diag] nativo super.scene(openURLContexts:) devolvio
+15:26:12.627 Df Runner[49297:22ea6] (Foundation) [enlace-diag] nativo cola USER_INITIATED corrio a +0 ms
+15:26:12.627 Df Runner[49297:22e79] (Flutter) flutter: [enlace-diag] dart ping nativo recibido: ping
+15:26:12.627 Df Runner[49297:22e79] (Foundation) [enlace-diag] nativo ping enviado a Dart
+15:26:14.547 Df Runner[49297:22e79] (Flutter) flutter: [enlace-diag] dart didPushRouteInformation aportaya://unirse · ciclo de vida: null
+15:26:14.555 Df Runner[49297:22e79] (Flutter) flutter: Enlace recibido por el enrutador: aportaya://unirse
+15:26:14.819 Df Runner[49297:22e79] (Flutter) flutter: [enlace-diag] test iteracion 2:ok:2326ms
+15:26:14.891 Df Runner[49297:22eaa] (Foundation) [enlace-diag] nativo cola BACKGROUND corrio a +22674 ms
+15:26:15.101 Df Runner[49297:22e79] (Flutter) flutter: [enlace-diag] test iteracion 3 openUrl
+15:26:15.281 Df Runner[49297:22e79] [com.apple.FrontBoard:SceneClient] [(FBSceneManager):sceneID:bo.aportaya.aportayaMovil-default] Received action(s) in scene-update: UIOpenURLAction
+15:26:15.281 Df Runner[49297:22e79] (Foundation) [enlace-diag] nativo escena openURLContexts aportaya://unirse
+15:26:15.283 Df Runner[49297:22e79] (Foundation) [enlace-diag] nativo raiz=flutter engine=ok mismaEscena=si estadoEscena=0
+15:26:15.283 Df Runner[49297:22e79] (Foundation) [enlace-diag] nativo super.scene(openURLContexts:) devolvio
+15:26:15.284 Df Runner[49297:22e79] (Flutter) flutter: [enlace-diag] dart ping nativo recibido: ping
+15:26:15.284 Df Runner[49297:22e79] (Foundation) [enlace-diag] nativo ping enviado a Dart
+15:26:15.291 Df Runner[49297:22ea6] (Foundation) [enlace-diag] nativo cola USER_INITIATED corrio a +7 ms
+15:26:15.587 Df Runner[49297:22e79] (Foundation) [enlace-diag] nativo main tras BACKGROUND a +23370 ms
+15:26:15.588 Df Runner[49297:22eaa] (Foundation) [enlace-diag] nativo cola BACKGROUND corrio a +13201 ms
+15:26:15.589 Df Runner[49297:22e79] (Flutter) flutter: [enlace-diag] dart didPushRouteInformation aportaya://unirse · ciclo de vida: null
+15:26:15.590 Df Runner[49297:22e79] (Flutter) flutter: Enlace recibido por el enrutador: aportaya://unirse
+15:26:15.718 Df Runner[49297:22e79] (Flutter) flutter: [enlace-diag] dart didPushRouteInformation aportaya://unirse · ciclo de vida: null
+15:26:15.719 Df Runner[49297:22e79] (Flutter) flutter: Enlace recibido por el enrutador: aportaya://unirse
+15:26:15.811 Df Runner[49297:22e79] (Flutter) flutter: [enlace-diag] test iteracion 3:ok:709ms
+15:26:16.110 Df Runner[49297:22e79] (Flutter) flutter: [enlace-diag] test iteracion 4 openUrl
+15:26:16.299 Df Runner[49297:22e79] [com.apple.FrontBoard:SceneClient] [(FBSceneManager):sceneID:bo.aportaya.aportayaMovil-default] Received action(s) in scene-update: UIOpenURLAction
+15:26:16.299 Df Runner[49297:22e79] (Foundation) [enlace-diag] nativo escena openURLContexts aportaya://unirse
+15:26:16.300 Df Runner[49297:22e79] (Foundation) [enlace-diag] nativo raiz=flutter engine=ok mismaEscena=si estadoEscena=0
+15:26:16.300 Df Runner[49297:22e79] (Foundation) [enlace-diag] nativo super.scene(openURLContexts:) devolvio
+15:26:16.300 Df Runner[49297:22eab] (Foundation) [enlace-diag] nativo cola USER_INITIATED corrio a +0 ms
+15:26:16.300 Df Runner[49297:22e79] (Flutter) flutter: [enlace-diag] dart ping nativo recibido: ping
+15:26:16.300 Df Runner[49297:22e79] (Foundation) [enlace-diag] nativo ping enviado a Dart
+15:26:16.389 Df Runner[49297:22e79] (Foundation) [enlace-diag] nativo main tras BACKGROUND a +14002 ms
+15:26:16.389 Df Runner[49297:22eaa] (Foundation) [enlace-diag] nativo cola BACKGROUND corrio a +3762 ms
+15:26:16.629 Df Runner[49297:22e79] (Flutter) flutter: [enlace-diag] dart didPushRouteInformation aportaya://unirse · ciclo de vida: null
+15:26:16.629 Df Runner[49297:22ea7] (Foundation) [enlace-diag] nativo cola BACKGROUND corrio a +1345 ms
+15:26:16.630 Df Runner[49297:22e79] (Flutter) flutter: Enlace recibido por el enrutador: aportaya://unirse
+15:26:16.632 Df Runner[49297:22ea4] (Foundation) [enlace-diag] nativo cola BACKGROUND corrio a +332 ms
+15:26:16.633 Df Runner[49297:22e79] (Flutter) flutter: [enlace-diag] dart didPushRouteInformation aportaya://unirse · ciclo de vida: null
+15:26:16.634 Df Runner[49297:22e79] (Flutter) flutter: Enlace recibido por el enrutador: aportaya://unirse
+15:26:16.718 Df Runner[49297:22e79] (Foundation) [enlace-diag] nativo main tras BACKGROUND a +4091 ms
+15:26:16.913 Df Runner[49297:22e79] (Flutter) flutter: [enlace-diag] test iteracion 4:ok:802ms
+15:26:17.110 Df Runner[49297:22e79] (Foundation) [enlace-diag] nativo main tras BACKGROUND a +1826 ms
+15:26:18.046 Df Runner[49297:22e79] (Foundation) [enlace-diag] nativo main tras BACKGROUND a +1746 ms

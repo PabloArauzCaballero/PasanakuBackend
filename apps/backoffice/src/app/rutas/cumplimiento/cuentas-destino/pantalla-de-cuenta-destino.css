@@ -1,0 +1,9 @@
+/* P-25 · verificación de cuenta destino por operador: solo tokens del sistema. */
+.pantalla { display: flex; flex-direction: column; gap: var(--s5); min-width: 0; }
+.pantalla > * { margin: 0; }
+.tarjeta { display: flex; flex-direction: column; gap: var(--s4); min-width: 0; max-width: 48rem; padding: var(--s5); border: var(--borde-fino) solid var(--border); border-radius: var(--r-lg); background: var(--surface); box-shadow: var(--sombra-1); }
+.aviso, .advertencia { margin: 0; color: var(--text-2); }
+form { display: flex; flex-direction: column; gap: var(--s4); }
+.bloque { border: 0; margin: 0; padding: 0; min-width: 0; }
+.error-campo { margin: 0; color: var(--err-texto); font: var(--t-cuerpo-chico); }
+.acciones { display: flex; gap: var(--s2); flex-wrap: wrap; }

@@ -31,9 +31,10 @@ campos que más importan y por qué:
   números que definen el negocio completo: cuánto pongo, cada cuánto, por cuánto
   tiempo, y cuánto me llevo cuando me toque. `montoBolsaPorPeriodo()` deriva de
   ellos y es la cifra que la gente realmente quiere saber.
-- `esAutogestionado` + `organizadorId` distinguen los dos modelos de negocio de la
-  plataforma: el grupo que administra una persona habilitada (M7) y el que
-  administra el sistema solo (organizador digital). En ninguno de los dos casos
+- `esAutogestionado` + `organizadorId` distinguían dos modelos de negocio: el grupo que
+  administra una persona habilitada (M7) y el que administra el sistema solo. Por
+  [[ADR-051 Garantía del pozo, comisión y autogestión|ADR-051]] (D-12) **solo existe el primero**: todo grupo tiene un
+  organizador humano habilitado y el organizador digital únicamente automatiza tareas. En ningún caso
   el organizador cobra comisión: administrar no se cobra (RN-18). La comisión que
   sí existe es la de la plataforma por el servicio (M11), que se congela por grupo
   al constituirlo (`tarifa_congelada_grupo`) para que el precio no cambie a mitad
@@ -77,8 +78,6 @@ y afecta el comportamiento diario:
 - `permitePermutaTurnos`: ¿pueden dos participantes intercambiar posiciones?
   Permitirlo da flexibilidad real (a alguien se le enfermó un familiar y necesita
   cobrar antes); prohibirlo evita el mercado gris de compra-venta de turnos.
-- `requiereAvalista`: exige que cada participante tenga quién responda por él
-  (M8). Sube la fricción de entrada y baja drásticamente la morosidad.
 - `permiteIngresoTardio`: ¿puede entrar alguien con el grupo ya empezado? Tiene
   implicaciones económicas serias (debe ponerse al día con los períodos ya
   transcurridos).
@@ -323,6 +322,28 @@ en la URL para colarse a otro grupo.
 
 ---
 
+### `EnlaceGrupo` / `enlace_grupo`
+
+**Qué es.** El enlace —y su QR— que el organizador comparte para que **cualquier
+persona** pida unirse al grupo, sin tener que invitar teléfono por teléfono.
+
+**Para qué sirve (negocio).** Es como se arma un pasanaku en la práctica: el
+organizador pega un enlace en el grupo de WhatsApp de la familia o muestra el QR en
+persona. Como el enlace se puede reenviar a desconocidos, **no da entrada**: cada
+pedido es una `solicitud_ingreso` que el organizador aprueba (decisión del dueño,
+2026-10-19). Vence a los 7 días o al llenarse el grupo, y el organizador lo puede
+anular cuando quiera.
+
+**Por qué debe existir.** Sin entidad propia no se podría anular un enlace que se
+filtró, ni saber por qué enlace llegó cada solicitud (`solicitud_ingreso.enlace_grupo_id`),
+ni garantizar que el grupo tenga un solo enlace vivo.
+
+**A nivel de sistema.** Se guarda **solo el hash** del código (`token_hash`, único):
+con la base en la mano no se reconstruyen enlaces vivos. `estado` es `ACTIVO` o
+`ANULADO`; generar uno nuevo anula el anterior en la misma transacción.
+
+---
+
 ## Paquete: Calendario y Turnos
 
 ### `Periodo` / `periodo`
@@ -331,7 +352,7 @@ en la URL para colarse a otro grupo.
 vencimiento y gracia, y cuánto se recaudó.
 
 **Para qué sirve (negocio).** Es la unidad de tiempo del pasanaku y el punto de
-control financiero. `montoObjetivo` vs `montoRecaudado` responde la pregunta que
+control financiero. `montoObjetivo` frente a lo recaudado (que sale del mayor) responde la pregunta que
 más importa cada mes: **¿está completa la bolsa para poder entregarla?**
 `brechaFinanciamiento()` es la cifra que dispara todo el módulo 8 — si faltan
 Bs 500, o alguien los pone, o el fondo de garantía los cubre, o el beneficiario
@@ -365,7 +386,10 @@ es la razón de que existan la subasta (`descuentoSubasta`), las permutas y las
 peleas por el orden.
 
 `criterioAsignacion` guarda **cómo** se asignó ese turno (sorteo, orden de
-ingreso, reputación, subasta, acuerdo). Es información que el participante tiene
+ingreso, reputación, subasta, acuerdo). Desde el 2026-12-02 todo grupo nuevo usa
+`REPUTACION` ([[ADR-059 Orden de cobro por calificación|ADR-059]]): la calificación
+congelada al iniciar, con su foto en `calificacion_turno`; los grupos sorteados antes
+conservan `SORTEO`. Es información que el participante tiene
 derecho a ver: no es lo mismo "me tocó el último por sorteo" que "me pusieron
 último".
 
@@ -411,32 +435,6 @@ lujo criptográfico: es el argumento comercial.
 **A nivel de sistema.** `resultado` en JSONB con el mapeo cupo→posición.
 `semilla_servidor` es `NULL` hasta el momento de revelar — el orden temporal está
 codificado en el esquema.
-
----
-
-### `SolicitudPermuta` / `solicitud_permuta`
-
-**Qué es.** El pedido de intercambiar turnos entre dos cupos, con la compensación
-que se ofrece.
-
-**Para qué sirve (negocio).** Cubre una necesidad real y frecuente: a alguien se
-le presentó un gasto urgente (una operación, una matrícula) y necesita cobrar
-antes; a otro no le urge y acepta cambiar, a veces a cambio de una compensación.
-En el pasanaku presencial esto se arregla hablando; el problema es que después
-nadie se acuerda de lo acordado.
-
-El flujo de tres aprobaciones (`solicitante → contraparte → organizador`) es
-deliberado: **la permuta no es un asunto privado entre dos**. Cambiar el orden
-altera el riesgo del grupo entero (si el que ahora cobra primero es el más
-riesgoso, todos quedan más expuestos). Por eso el organizador —o el grupo por
-acuerdo— tiene que validarla.
-
-`compensacionOfrecida` reconoce que estos intercambios tienen precio, y lo
-registra en vez de dejarlo en un acuerdo verbal.
-
-**Por qué debe existir.** Sin ella, o se prohíben las permutas (y el producto es
-rígido frente a una necesidad real) o se permiten sin registro (y aparecen
-disputas sin prueba).
 
 ---
 
@@ -548,30 +546,33 @@ hace.
 
 ### `Acuerdo` / `acuerdo`
 
-**Qué es.** Una decisión colectiva sometida a votación: expulsar a alguien,
-cambiar la fecha de cobro, condonar una mora, disolver el grupo.
+**Qué es.** Una decisión colectiva sometida a votación. El grupo vota solo dos
+cosas: el reemplazo de un participante por una persona invitada (el entrante toma
+el cupo con su turno y sus obligaciones) y la disolución anticipada del grupo.
 
 **Para qué sirve (negocio).** **Esta es la entidad que define quién manda en un
 pasanaku digital, y la respuesta es: el grupo, no el organizador.**
 
-Las ocho decisiones tipificadas en `TipoAcuerdo` tienen algo en común: todas
-afectan el dinero o los derechos de terceros. Expulsar a un moroso libera su cupo
-pero deja un hueco en la bolsa. Condonar una mora significa que los demás
-absorben esa pérdida. Cambiar el monto altera el compromiso que cada uno asumió.
-Ninguna de esas puede ser decisión unilateral de una persona, por más organizadora
-que sea.
+Las dos decisiones tipificadas en `TipoAcuerdo` tienen algo en común: afectan el
+dinero o los derechos de terceros. Reemplazar a un participante cambia quién
+debe las cuotas que faltan; disolver el grupo obliga a liquidar desde el mayor.
+Ninguna puede ser decisión unilateral de una persona, por más organizadora que
+sea. La condonación de una mora por voto, la expulsión y los cambios de fecha,
+monto o reglamento se retiraron (2026-12-10): la mora se resuelve por expediente
+con descargo y apelación, y las reglas aceptadas no cambian a mitad del ciclo.
 
 En el pasanaku presencial esto se resuelve en reunión. Digitalmente, `Acuerdo` es
 la reunión: se propone, se abre la votación, se cuenta con quórum, y **queda
-registrado como prueba ante disputas**. Cuando el expulsado reclame, la respuesta
-es: se votó, hubo quórum de 8 sobre 12, y estos son los votos.
+registrado como prueba ante disputas**. Cuando alguien reclame, la respuesta
+es: se votó, hubo quórum de 8 sobre 12, y estos son los votos. Nunca se aprueba
+por silencio: sin quórum alcanzado al vencer el plazo, el acuerdo expira.
 
 **Por qué debe existir.** Sin acuerdos, la plataforma le entrega al organizador un
 poder que en el pasanaku real nunca tuvo, y reproduce digitalmente el abuso que
 promete evitar.
 
 **A nivel de sistema.** `referencia_afectada_id` es polimórfica según `tipo`:
-`participante.id`, `turno.id` o `registro_incumplimiento.id` (M8). Muchas
+`participante.id` (el que sale en un reemplazo) o `grupo.id` (disolución). Muchas
 entidades de otros módulos exigen un
 `acuerdo_id` para poder ejecutarse.
 
@@ -594,7 +595,7 @@ no se puede verificar el resultado ni detectar votos inválidos (de participante
 suspendidos, por ejemplo).
 
 **A nivel de sistema.** `esValido()` chequea que el participante estuviera activo
-al momento de votar: un expulsado no vota su propia expulsión.
+al momento de votar.
 
 ---
 
@@ -611,3 +612,71 @@ al momento de votar: un expulsado no vota su propia expulsión.
 | `SorteoTurnos` | El orden de cobro vuelve a ser "confiá en el organizador". |
 | Emparejamiento (RF-19) | El crecimiento tiene techo en las redes sociales ya existentes. |
 | `Acuerdo` + `Voto` | El organizador concentra un poder que en el pasanaku real nunca tuvo. |
+
+
+---
+
+## Tablas incorporadas después de la redacción original
+
+> Fichas escritas para el catálogo de datos (trabajo `docs/trabajo/2026-10-16-tableros-por-rol`, H7). Cada
+> afirmación sale de la fuente que se cita al pie de la ficha: no agregan reglas, las explican.
+
+### `AltaGrupo` / `alta_grupo`
+
+**Qué es.** El registro de que una persona creó un grupo con una clave de idempotencia dada.
+
+**Para qué sirve (negocio).** Que tocar dos veces «Crear grupo» (o que la app reintente por mala señal) deje un solo grupo, y que la segunda vez la persona vea el mismo grupo creado en lugar de un error.
+
+**Por qué debe existir.** Sin ella, un reintento duplicaría el grupo con sus cupos y su reglamento. Tampoco se podría distinguir un reintento legítimo de un pedido distinto mandado con la misma clave.
+
+**A nivel de sistema.** Append-only. `clave_idempotencia` única; `huella_solicitud` es el hash del pedido original y una clave repetida con otra huella se rechaza. El alta se serializa por creador con un `pg_advisory_xact_lock`. `fondo_por_periodo` guarda el importe pactado con que se creó. La política RLS de `participante` la consulta para que el creador vea a los participantes de su grupo (`Restricciones.md`, bloque de políticas por `usuario_id`).
+
+*Fuente: `servicios/grupos/.../CreacionRepositorio.java`; CU-68.*
+
+### `DecisionIngreso` / `decision_ingreso`
+
+**Qué es.** Cada decisión humana sobre una solicitud de ingreso a un grupo, en dos fases: la propuesta y la resolución.
+
+**Para qué sirve (negocio).** Que quién entra a un grupo de plata sea una decisión de una persona con nombre y motivo, no del algoritmo. Si la persona se aparta de lo que recomendó el motor, queda dicho.
+
+**Por qué debe existir.** Con la admisión humana obligatoria (ADR-052 DD-2), el organizador propone y backoffice resuelve. Sin esta tabla, la propuesta, la resolución y el motivo se pisarían en la solicitud y no habría forma de reconstruir por qué alguien quedó dentro o fuera.
+
+**A nivel de sistema.** Append-only (R-GRP-17). `fase` ∈ PROPUESTA/RESOLUCION y `decision` ∈ ACEPTAR/RECHAZAR. `revision` crece por solicitud y hay una sola RESOLUCION por solicitud (`uq_decision_ingreso_resolucion`). `recomendacion_algoritmo`, `evidencia_algoritmo`, `version_motor` y `apartamiento` conservan qué dijo el motor y si la persona se apartó. El motivo no puede ser vacío.
+
+*Fuente: CU-68; `docs/Restricciones.md` R-GRP-17; `AdmisionRepositorio.java`.*
+
+### `SnapshotSorteo` / `snapshot_sorteo`
+
+**Qué es.** La foto congelada del plantel, el calendario y las reglas de un grupo en el momento en que se compromete el sorteo de turnos.
+
+**Para qué sirve (negocio).** Que nadie pueda decir que el sorteo se hizo sobre otra lista de participantes o con otras reglas. Cualquiera puede reproducir el orden con la semilla revelada y esta foto.
+
+**Por qué debe existir.** El sorteo publica primero el hash de la semilla y después la revela (CU-60). Si el plantel o las reglas cambiaran entre esos dos momentos, el resultado dejaría de ser verificable. La foto es lo que hace que el sorteo sea reproducible.
+
+**A nivel de sistema.** Append-only (R-GRP-18). Una por sorteo (`sorteo_id` único). `roster`, `periodos` y `reglas` en texto; `hash_snapshot` es SHA-256 (64 caracteres) y `semilla_sellada` acompaña a la foto. Se escribe una sola vez (`SorteoRepositorio.guardarSnapshot`).
+
+*Fuente: CU-60; `docs/Restricciones.md` R-GRP-18.*
+
+### `CalificacionTurno` / `calificacion_turno`
+
+**Qué es.** La foto de la calificación (puntaje interno de reputación) con la que se decidió el turno de cobro de cada cupo, congelada al iniciar el grupo.
+
+**Para qué sirve (negocio).** Desde el 2026-12-02 el orden de cobro ya no se sortea: cobra primero quien tiene mejor calificación, y quien no tiene historial va al final ([[ADR-059 Orden de cobro por calificación|ADR-059]]). Cada integrante tiene derecho a saber por qué le tocó su turno: esta foto le muestra **su** puntaje y los factores que lo explican, tal como estaban el día del inicio, aunque su puntaje cambie después. A nadie se le muestra la foto de otro.
+
+**Por qué debe existir.** El puntaje vive en `transparencia` y se reescribe en cada recálculo: sin una copia congelada, el número que decidió el orden se perdería y el orden dejaría de poder explicarse o defenderse en una disputa.
+
+**A nivel de sistema.** Append-only y con política de fila (R-GRP-21): la leen su titular y la auditoría. Una fila por cupo (`uq_calificacion_turno_grupo_cupo`) y un orden único por grupo (`uq_calificacion_turno_grupo_orden`). Sin historial ⇒ `puntaje` nulo (no cero); con historial ⇒ `puntaje`, `modelo_version` y `calculado_en` obligatorios. `factores` es un arreglo JSON de `{codigo, contribucion}` con la contribución como cadena de dos decimales. `fecha_ingreso` es la que desempató. Se escribe una sola vez (`CU137AsignarOrdenPorCalificacion`).
+
+*Fuente: CU-137; ADR-059; `docs/Restricciones.md` R-GRP-21.*
+
+### `SustitucionAdministrador` / `sustitucion_administrador`
+
+**Qué es.** El cambio de quién administra un grupo: quién sale, quién entra, por qué y qué obligaciones conserva el que sale.
+
+**Para qué sirve (negocio).** Que un grupo no quede sin administrador cuando el organizador se va o es inhabilitado, y que quien sale siga debiendo lo que debía: cambiar de rol no borra la deuda con el grupo.
+
+**Por qué debe existir.** Sin ella, el cambio de administrador sería un `UPDATE` sobre el participante y se perdería quién lo decidió, por qué y qué conservó el saliente.
+
+**A nivel de sistema.** Append-only (R-GRP-19). El saliente y el entrante son participantes distintos del mismo grupo. El motivo no puede ser vacío. `obligaciones_conservadas` guarda en texto la participación y los cupos que conserva el saliente. `clave_idempotencia` única.
+
+*Fuente: CU-68; `docs/Restricciones.md` R-GRP-19; `SustitucionRepositorio.java`.*

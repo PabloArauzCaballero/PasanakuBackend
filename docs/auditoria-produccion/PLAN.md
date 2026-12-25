@@ -1,6 +1,6 @@
 # Plan — PasanakuBackend (AportaYa): `dev` → production ready, técnicamente demostrable
 
-- Fecha: 2026-09-21 · Repos afectados: `PabloArauzCaballero/PasanakuBackend` (rama `dev`), este repo (solo `docs/trabajo/`) · Predecesor: `planes/informes/auditoria-backend.md` y `docs/Auditoria-Robustez.md` del backend (auditorías previas, no verificadas contra el SHA actual hasta H0)
+- Fecha: 2026-09-21 · Repos afectados: `PabloArauzCaballero/PasanakuBackend` (rama `dev`), este repo (solo `docs/trabajo/`) · Predecesor: `docs/planes/informes/auditoria-backend.md` y `docs/Auditoria-Robustez.md` del backend (auditorías previas, no verificadas contra el SHA actual hasta H0)
 - **SHA inicial de `origin/dev`: `19a621e666afdea5bdc40aced326d3f212a116f4`** (commit del 2026-09-21 15:22 -0400, "fix: los fronts no construian — el paquete de tutoriales no entraba en la imagen"). `main` = `519747a5…`, `test` = mismo SHA que `dev`.
 - Resultado observable: quien despliega `dev` en un entorno con perfil `production` obtiene catorce servicios que **no arrancan sin clave de firma JWT ni con el bypass de MFA**, que publican de verdad al broker cada evento del outbox, que rechazan un retiro sin step-up MFA, que exigen un segundo aprobador distinto del solicitante por encima del umbral, que devuelven la misma respuesta ante un reintento con la misma clave y `409` ante la misma clave con otro cuerpo, y un CI en verde en el SHA final con escaneo real de dependencias, SBOM e imagen. Todo eso con salida literal pegada en `docs/auditoria-produccion/`.
 - Kill-test: levantar `base.yml --profile base` + `nucleo-financiero`, ejecutar una transferencia (CU-12) y consultar `SELECT estado FROM nucleo_financiero.evento_dominio` 10 s después. Hoy queda `PENDIENTE` para siempre (no existe bean de `Relevo`, ver H2). Si al cerrar sigue `PENDIENTE`, esto NO está hecho.
@@ -817,7 +817,7 @@ Convención de las tablas: **DoD** = comando literal → salida esperada; la evi
 ### H10.S3 — Carga reproducible (`perf: k6 scenarios and baseline`)
 | ID | Microtarea | CA (binario) | DoD | Estado |
 |---|---|---|---|---|
-| H10.S3.M1 | `carga/k6/` con escenarios: login, consulta de saldo, transferencia, replay idempotente, retiro (proveedor doble), y lectura de `outbox_pending`; datos sintéticos deterministas (`scripts/clave_dev.py` para cuentas de prueba) | scripts ejecutan contra compose | `k6 run carga/k6/transferencia.js` exit 0 | TODO |
+| H10.S3.M1 | `infra/carga/k6/` con escenarios: login, consulta de saldo, transferencia, replay idempotente, retiro (proveedor doble), y lectura de `outbox_pending`; datos sintéticos deterministas (`scripts/clave_dev.py` para cuentas de prueba) | scripts ejecutan contra compose | `k6 run infra/carga/k6/transferencia.js` exit 0 | TODO |
 | H10.S3.M2 | Corrida baseline (3 repeticiones) registrando throughput, p50/p95/p99, errores, `pg_locks`, CPU, heap, lag de Kafka; **sin objetivos inventados** (§58): se reporta baseline | evidencia con tabla | `evidencia/H10-carga-baseline.txt` | TODO |
 | H10.S3.M3 | Límites de recursos (§73): `hikari.maximum-pool-size` × 14 ≤ `max_connections` (verificar en compose/PgBouncer), `server.max-http-request-header-size`, `spring.servlet.multipart.max-*`, Kafka `buffer.memory`, pool del `RestClient`; tabla en `proveedores.md`/`financial-invariants.md` | tabla con valores y fuente | revisión | TODO |
 

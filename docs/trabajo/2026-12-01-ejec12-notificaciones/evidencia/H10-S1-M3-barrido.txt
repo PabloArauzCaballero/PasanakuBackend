@@ -1,0 +1,14 @@
+H10.S1.M3 · barrido de tamaño tras partir CU83DespacharLote y CU83VenenoRolRealTest
+$ wc -l
+  280 servicios/notificaciones/src/main/java/bo/aportaya/notificaciones/aplicacion/CU83DespacharLote.java
+   50 servicios/notificaciones/src/main/java/bo/aportaya/notificaciones/aplicacion/LlamadaAlProveedor.java
+  101 servicios/notificaciones/src/main/java/bo/aportaya/notificaciones/aplicacion/ResultadoDelEnvio.java
+  191 servicios/notificaciones/src/test/java/bo/aportaya/notificaciones/BaseDeVenenoRolReal.java
+  134 servicios/notificaciones/src/test/java/bo/aportaya/notificaciones/CU83VenenoRolRealTest.java
+  106 servicios/notificaciones/src/test/java/bo/aportaya/notificaciones/CU83ReplicasRolRealTest.java
+  862 total
+$ ./gradlew :servicios:notificaciones:testBarrido --rerun-tasks
+BUILD SUCCESSFUL in 12s
+Pruebas: 6 @Test antes (CU83VenenoRolRealTest) = 4 + 2 después (CU83VenenoRolRealTest + CU83ReplicasRolRealTest); en la 3.ª regresión las 6 verdes:
+testsuite name="bo.aportaya.notificaciones.CU83VenenoRolRealTest" tests="4" skipped="0" failures="0" errors="0"
+testsuite name="bo.aportaya.notificaciones.CU83ReplicasRolRealTest" tests="2" skipped="0" failures="0" errors="0"

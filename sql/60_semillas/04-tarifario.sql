@@ -1,5 +1,5 @@
 -- Política de cobro — tarifario v1: 0,3 % de la bolsa con piso Bs 10 y techo Bs 50, a cargo del beneficiario del turno, deducido de la entrega.
--- GENERADO desde seeders/minimos/04-tarifario.json — no editar a mano.
+-- GENERADO desde infra/seeders/minimos/04-tarifario.json — no editar a mano.
 
 -- Hechos del sistema sobre los que se puede cobrar
 INSERT INTO catalogo_hecho_generador (codigo, descripcion, entidad_evento, campo_monto_base, unidad_conteo, modulo_origen, activo) VALUES

@@ -1,0 +1,22 @@
+$ yarn lint
+To eliminate this warning, add "type": "module" to /home/user/wt-portal/apps/portal-socios/package.json.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+All files pass linting.
+
+=== apps/portal-socios (Angular) ===
+  OK    · sin red en vista 
+  OK    · sin literal de diseño 
+  OK    · sin formato de dinero 
+  OK    · sin console 
+  OK    · sin medida suelta en minmax/trazo/radio 
+  OK    · ningún archivo de más de 200 líneas 
+=== packages/tutoriales (Angular) ===
+  OK    · sin red fuera del puerto 
+  OK    · sin literal de diseño 
+  OK    · sin console 
+  OK    · ningún archivo de más de 200 líneas 
+  OK    · sin literal de diseño en @aportaya/ui 
+
+TODO OK
+EXIT=0

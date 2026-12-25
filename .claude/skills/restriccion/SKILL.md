@@ -100,7 +100,7 @@ python3 scripts/extraer_sql.py     # → scripts/sql/restricciones.sql
    doble rompe inserciones legítimas: usar `DEFERRABLE INITIALLY DEFERRED`.
 4. **El rol de aplicación no edita catálogos regulatorios.** Umbrales, límites,
    tarifarios, licencias y políticas se cargan por seeder versionado
-   (`seeders/minimos/`, skill `semillas-catalogos`).
+   (`infra/seeders/minimos/`, skill `semillas-catalogos`).
 5. **La restricción se prueba por su rechazo.** Toda `R-XXX-nn` nueva necesita una
    prueba que provoque la violación **saltándose la capa de aplicación** y espere el
    error de la base (skill `pruebas-cu`). Una restricción que solo se probó por el

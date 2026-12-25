@@ -81,6 +81,20 @@ export function validarConfiguracion(url: string | null | undefined, opciones: O
   // cual sea el origen — es la forma que un atacante usa para camuflar un host ajeno.
   if (cruda.startsWith('//')) return { valida: false, motivo: 'esquema-relativo-a-protocolo' }
 
+  // El navegador trata `\` como `/` en esquemas especiales: `/\host`, `\\host` y `/\x`
+  // se resuelven a OTRO host (junto con el `Bearer`). `%5C` se rechaza igual: nunca es una
+  // ruta legítima del gateway. Una relativa se acepta solo si, resuelta contra el origen
+  // propio, sigue en ese origen (SEG-001, F1.L6.M07).
+  if (cruda.startsWith('/') || cruda.startsWith('\\')) {
+    if (/\\|%5c/i.test(cruda)) return { valida: false, motivo: 'esquema-relativo-a-protocolo' }
+    try {
+      const base = new URL(opciones.origenPropio || 'https://origen-propio.invalido')
+      if (new URL(cruda, base).origin !== base.origin) return { valida: false, motivo: 'esquema-relativo-a-protocolo' }
+    } catch {
+      return { valida: false, motivo: 'formato-invalido' }
+    }
+  }
+
   // Ruta relativa: mismo origen implícito. Solo se exige la versión al final.
   if (cruda.startsWith('/')) {
     const ruta = sinBarraFinal(cruda)

@@ -1,0 +1,13 @@
+# Corridas locales (2026-12-12), Postgres 16 local + Testcontainers (dockerd local)
+python3 scripts/{generar_ddl,verificar_boveda,verificar_seguridad,verificar_matriz_negativa,verificar_carriles,verificar_maqueta,verificar_criterios}.py -> 0
+python3 -I scripts/{verificar_narrativas,test_generar_gateway,test_generar_compose}.py, verificar_pruebas_web, validar_flujos, verificar_limites_compose -> 0
+bash scripts/ci/sin_capturas.sh origin/dev -> 0
+./gradlew spotlessCheck testBarrido compileJava erroresCatalogo -> BUILD SUCCESSFUL (251 tareas)
+./gradlew :servicios:aportes:check :servicios:nucleo-financiero:check -x test ... -> BUILD SUCCESSFUL
+nucleo-financiero webTest: 166 tests, 0 fallas (incluye SaldoDelPozoPactoWebTest)
+nucleo-financiero integrationTest: 736 tests, 0 fallas (incluye CU132SaldoDelPozoTest: 3)
+aportes test: 123, 0 fallas (SaldoDelPozoPorHttpTest: 5 casos CORRECTO/LIMITE/INVALIDO x2/CAIDA)
+aportes integrationTest: 346, 0 fallas (CU132RecaudoTest: 9) · aportes webTest: 153, 0 fallas
+backoffice ng test matriz-de-roles.spec.ts: 62 passed
+base: aplicar.sql=0, verificaciones=0, prueba_humo FALLA=0, sembrar.sql x2 = 0/0, identidad.rol 52 -> 52, SERVICIO_APORTES = 1
+generateOpenApiClients + simulado build: diff contra dev solo aportaya_cliente_nucleofinanciero.dart (+1 export) y consultarSaldoDelPozo.json

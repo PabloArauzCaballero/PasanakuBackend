@@ -31,7 +31,24 @@ class ResultadoValidacionGateway {
 }
 
 final RegExp _rutaVersionada = RegExp(r'/v\d+/?$');
-const Set<String> _loopback = {'localhost', '127.0.0.1', '::1', '0.0.0.0'};
+
+/// Hosts que significan «la máquina de desarrollo»: el loopback y `10.0.2.2`, el alias
+/// fijo con que el emulador de Android llega a la máquina anfitriona. `release` los
+/// rechaza a todos (hallazgo del carril H: el emulador no pasaba sin `HOSTS_PERMITIDOS`,
+/// contra lo que dice `docs/entregables/defines-por-plataforma.md`).
+const Set<String> _loopback = {
+  'localhost',
+  '127.0.0.1',
+  '::1',
+  '0.0.0.0',
+  '10.0.2.2',
+};
+
+/// Hosts de PRODUCCIÓN: ahí «simular pago» no puede existir (F1.L6.M05, FLUJO-QR-001).
+/// Un build de release que traiga `--dart-define=PAGOS_DE_PRUEBA=true` contra uno de
+/// estos hosts queda con la configuración inválida: la pantalla de bloqueo en vez de
+/// la app. El APK de prueba apunta a TEST (`.github/workflows/apk-de-prueba.yml`).
+const Set<String> hostsDeProduccion = {'api.aportaya.bo'};
 
 /// Valida la URL del gateway para el build de la app.
 ///
@@ -45,6 +62,7 @@ ResultadoValidacionGateway validarGateway(
   String? url, {
   required bool release,
   List<String> hostsPermitidos = const [],
+  bool pagosDePrueba = false,
 }) {
   final cruda = (url ?? '').trim();
   if (cruda.isEmpty) {
@@ -73,6 +91,12 @@ ResultadoValidacionGateway validarGateway(
   final esLoopback = _loopback.contains(host) || host.startsWith('127.');
   if (esLoopback && release) {
     return const ResultadoValidacionGateway.invalida('localhost-no-permitido');
+  }
+
+  if (release && pagosDePrueba && hostsDeProduccion.contains(host)) {
+    return const ResultadoValidacionGateway.invalida(
+      'pagos-de-prueba-en-produccion',
+    );
   }
 
   final permitidos = hostsPermitidos

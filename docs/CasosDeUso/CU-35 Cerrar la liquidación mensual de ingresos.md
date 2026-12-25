@@ -46,6 +46,28 @@ normas: [Contabilidad, tributario]
 | 1a | Devengos de meses anteriores que se cobran ahora | Se imputan al período de devengo, no al de cobro (criterio devengado) |
 | — | Un devengo se declara incobrable después del cierre | Se registra en el período corriente como pérdida, con su asiento; el mes cerrado no se toca |
 | 2a | Faltan cierres diarios dentro del mes | El mes no cierra: la liquidación mensual se apoya en días cuadrados, no los reemplaza |
+| 1b | El mes trae importes en más de una moneda | Se liquida **por separado, una liquidación por moneda, sin tipo de cambio** (P-27, ver abajo); con una sola, [[liquidacion_ingresos]] guarda su `moneda` |
+
+### 1b · Un mes con dos monedas: una liquidación por moneda (P-27, decisión de Pablo del 2026-12-02)
+
+Reemplaza el «falla cerrado» de R7-22 (AP-CU35-06 como `DECISION_REQUIRED`). Sin tipo de cambio y sin sumar monedas
+en ningún total (regla 91.1.2):
+
+- Cada liquidación es de **una** moneda: el pedido de cierre lleva `moneda` (la del saldo del mayor) y el consolidado
+  suma solo los devengos, cobros y costos de proveedor **de esa moneda** (las devoluciones siguen a su devengo).
+- Cada liquidación **cuadra contra el saldo de la cuenta de ingresos en su moneda** (AP-CU35-03 si no) y deja su
+  evento `tarifas.liquidacion_cerrada` con su `moneda`. Este servicio no escribe asientos: el mayor es de
+  nucleo-financiero (invariante 11).
+- Idempotencia por **(período, moneda)**: el reintento devuelve la misma liquidación de esa moneda (AP-CU35-04). La
+  base lo garantiza con `uq_liquidacion_ingresos_moneda_periodo` (`NULLS NOT DISTINCT`), y la exclusión
+  `ex_liquidacion_ingresos_mes_vacio` impide que un mes cerrado vacío (moneda NULL) conviva con liquidaciones por
+  moneda del mismo período.
+- **AP-CU35-06** queda solo para el pedido **sin `moneda`** en un mes con varias: no hay un saldo único contra el cual
+  cuadrar. No se escribe nada; el `422` trae `detalle.periodo` y `detalle.monedas`, y el mismo pedido con cada
+  `moneda` cierra cada liquidación. Queda en la bitácora estructurada por el manejador global (`trazaId`, `cu=CU-35`).
+- Una `moneda` que no es ISO-4217 del catálogo, o que no está entre las del mes con movimientos: `400 AP-VAL-01` en el
+  campo `moneda`, sin escribir.
+- Las monedas y las sumas salen de **una sola lectura** de la base (R7-25).
 
 ## Postcondiciones
 
@@ -75,6 +97,8 @@ export const ErroresCU35 = {
   EXCEPCIONES_ABIERTAS: 'AP-CU35-02',
   NO_CUADRA_CONTRA_MAYOR: 'AP-CU35-03',
   PERIODO_YA_CERRADO: 'AP-CU35-04',
+  PERIODO_MAL_FORMADO: 'AP-CU35-05',
+  MONEDAS_MEZCLADAS: 'AP-CU35-06',
 } as const
 ```
 
@@ -84,6 +108,8 @@ export const ErroresCU35 = {
 | `EXCEPCIONES_ABIERTAS` | Quedan excepciones de conciliación sin resolver |
 | `NO_CUADRA_CONTRA_MAYOR` | La liquidación difiere del saldo de la cuenta de ingresos |
 | `PERIODO_YA_CERRADO` | Requiere reapertura autorizada |
+| `PERIODO_MAL_FORMADO` | El período no tiene la forma `AAAA-MM` (ya estaba en el contrato y en `PeriodoContable`; se asienta acá para que los códigos sean correlativos) |
+| `MONEDAS_MEZCLADAS` | El pedido llega **sin `moneda`** y el mes trae devengos, cobros o costos en más de una: se cierra una liquidación por moneda (P-27), indicando cada una. No se escribe nada (EJEC-7b, B-10; P-27 desde EJEC-7c) |
 
 ## Descomposición atómica
 
@@ -134,6 +160,61 @@ Entonces el cierre se rechaza y el mes queda abierto
 Dada una liquidación mensual ya cerrada
 Cuando se reintenta el cierre con la misma clave de idempotencia
 Entonces se devuelve la liquidación existente y no se duplican asientos
+
+# Moneda del cierre (EJEC-7b, B-10, regla 91.1.2; contrato 1.1.0)
+Dado un mes con devengos cobrados en una sola moneda
+Cuando se cierra la liquidación
+Entonces la liquidación guarda y devuelve esa moneda
+
+# P-27 (Pablo, 2026-12-02): un mes con dos monedas se liquida por separado, una liquidación por moneda
+Dado un mes con devengos, cobros y costos en BOB y en USD
+Cuando contabilidad cierra el mes en cada moneda
+Entonces quedan dos liquidaciones, cada una con los importes solo de su moneda y cuadrada contra el saldo del mayor en esa moneda
+
+Dado un mes con BOB y USD
+Cuando se cierra la liquidación en BOB con un saldo del mayor que suma las dos monedas
+Entonces el cierre se rechaza con AP-CU35-03 porque cada moneda cuadra contra su propio saldo
+
+Dado un mes con dos monedas
+Cuando se pide el cierre sin decir la moneda
+Entonces se rechaza con AP-CU35-06 informando el periodo y las monedas, sin escribir nada, y el mismo pedido con la moneda lo cierra
+
+Dado un mes con devengos en BOB y un costo de proveedor en USD de cero
+Cuando se cierra cada moneda
+Entonces la liquidación en USD queda en cero y la de BOB no se ve afectada
+
+Dado un mes con dos monedas ya liquidado por moneda
+Cuando se reintenta el cierre de cada moneda
+Entonces se devuelve la misma liquidación de esa moneda, sin escribir otra fila ni otro evento
+
+Dado un mes con devengos en BOB
+Cuando se pide el cierre con una moneda que no es ISO-4217 del catálogo
+Entonces se rechaza la moneda y no se escribe nada
+
+Dado un costo de proveedor sin moneda
+Cuando se intenta guardar
+Entonces la base lo rechaza y no entra a ninguna liquidación
+
+# Una sola foto del mes (R7-25, 2026-12-02)
+Dado un mes en BOB que se está cerrando
+Cuando otra transacción confirma un costo de proveedor en USD entre las lecturas del cierre
+Entonces la liquidación no suma el costo en USD a los importes en BOB
+
+Dado un mes sin movimientos
+Cuando se cierra la liquidación
+Entonces se cierra en cero y sin moneda
+
+Dado un mes con devengos cobrados en USD
+Cuando se cierra con el saldo del mayor en BOB
+Entonces se rechaza la moneda del saldo y el mes queda abierto
+
+Dada una liquidación ya cerrada en USD
+Cuando se reintenta el cierre
+Entonces se devuelve la existente con su moneda USD
+
+Dada una liquidación cerrada antes de que existiera la moneda
+Cuando se reintenta el cierre
+Entonces se devuelve la existente sin moneda, sin inventarla
 ```
 
 ## Ver también

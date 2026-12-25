@@ -1,0 +1,18 @@
+# R2 H-1 · denuncia no se reabre ni se mueve por UPDATE (datos sintéticos, PostgreSQL 16 real)
+$ psql -f sql/aplicar.sql (x2) → EXIT=0 / EXIT=0
+$ psql -f sql/50_verificacion/{verificaciones,prueba_humo,prueba_concurrencia}.sql → EXIT=0, 0 FALLA
+$ psql -f h3-invariantes.sql
+ límite   | R-CHT-01 (R2 H-1) editar el detalle de una denuncia ABIERTA                  | PASS (aceptó)
+ inválido | R-CHT-01 (R2 H-1) reabrir una denuncia PROCEDENTE                            | PASS rechazo: R-CHT-01: la denuncia a400fd44-c536-4aaa-a0aa-f0eb3b48df64 ya esta resuelta (PRO
+ inválido | R-CHT-01 (R2 H-1) cambiar una denuncia resuelta de PROCEDENTE a IMPROCEDENTE | PASS rechazo: R-CHT-01: la denuncia a400fd44-c536-4aaa-a0aa-f0eb3b48df64 ya esta resuelta (PRO
+ inválido | R-CHT-01 (R2 H-1) mover una denuncia ABIERTA a un mensaje purgado            | PASS rechazo: R-CHT-01: la denuncia aa4ecb73-c886-45e9-846e-43208e0845e6 no cambia de mensaje,
+ inválido | R-CHT-01 (R2 H-1) cambiar el denunciante                                     | PASS rechazo: R-CHT-01: la denuncia aa4ecb73-c886-45e9-846e-43208e0845e6 no cambia de mensaje,
+ inválido | R-CHT-01 (R2 H-1) cambiar el motivo                                          | PASS rechazo: R-CHT-01: la denuncia aa4ecb73-c886-45e9-846e-43208e0845e6 no cambia de mensaje,
+ correcto | R-CHT-01 (R2 H-1) resolver una denuncia ABIERTA (IMPROCEDENTE)               | PASS (aceptó)
+   88 |    0
+$ python3 -I r1-mutantes.py h3-invariantes.sql docs/Restricciones.md
+M21 denuncia: sin tg_denuncia_mensaje_bloquea_purga: pass|fail = 82|6 → MUERTO
+M22 denuncia: trigger solo BEFORE INSERT (como en R1): pass|fail = 83|5 → MUERTO
+M23 denuncia: se puede reabrir: pass|fail = 86|2 → MUERTO
+M24 denuncia: se puede mover de mensaje: pass|fail = 85|3 → MUERTO
+$ bash r1-n1-carrera-purga-denuncia.sh → EXIT=0 (los dos órdenes PASS); MUTANTE=1 → FAIL en ambos

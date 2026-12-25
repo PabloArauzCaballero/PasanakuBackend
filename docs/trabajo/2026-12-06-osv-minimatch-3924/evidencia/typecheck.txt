@@ -1,0 +1,9 @@
+
+ Tasks:    9 successful, 11 total
+Cached:    1 cached, 11 total
+  Time:    13.641s 
+Failed:    @aportaya/backoffice#typecheck, @aportaya/web#typecheck
+
+ WARNING  no output files found for task @aportaya/ui#build. Please check your `outputs` key in `turbo.json`
+ ERROR  run failed: command  exited (2)
+exit=2

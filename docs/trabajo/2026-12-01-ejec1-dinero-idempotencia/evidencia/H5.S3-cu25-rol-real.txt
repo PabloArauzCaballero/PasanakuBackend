@@ -1,0 +1,35 @@
+# H5.S3 · CU-25 resolverDescargo con el ROL REAL svc_garantia
+## ROJO: ExpedienteRepositorio de ea2be2aa (git stash de ese archivo), contexto BACKOFFICE
+$ TESTCONTAINERS_RYUK_DISABLED=true ./gradlew :servicios:garantia:integrationTest --tests "*CU25RolRealTest*"
+111:BUILD FAILED in 13s
+113:exit=1
+FAIL  CU25RolRealTest :: rls: con el rol real svc_garantia el descargo se resuelve, sin 42501 por un candado de fila sobre una tabla append-only (EJ1-N1)  (1.099s)
+FAIL  CU25RolRealTest :: concurrencia: cuatro resoluciones simultaneas del mismo descargo con el rol real dejan una sola transicion (EJ1-N1)  (0.335s)
+TOTAL: 2 · PASS 0 · FAIL 2 · SKIP 0
+EJ1-N1 CU-25 resoluciones simultaneas: exitos=0 subsanados=0 rechazos=[ERROR: permission denied for table registro_incumplimiento]
+    org.jooq.exception.DataAccessException: SQL [select id, codigo_expediente, usuario_id, participante_id, grupo_id, periodo_id, obligacion_id, tipo, severidad, estado, monto_involucrado, dias_mora_al_detectar, numero_reincidencia, notificado_en, fecha_limite
+
+## Nota: con el arreglo y el contexto PARTICIPANTE del resto de la suite, el error pasa a ser "Ese expediente no existe": RLS (pol_registro_incumplimiento_titular = fn_seg_rol_privilegiado() OR fn_seg_es_sistema(); privilegiados BACKOFFICE, CUMPLIMIENTO, AUDITOR). El endpoint pide GRUPO_ADMINISTRAR -> EJ1-N2 (preexistente, decision de quien resuelve). El test resuelve como BACKOFFICE.
+
+## VERDE con el arreglo
+$ TESTCONTAINERS_RYUK_DISABLED=true ./gradlew :servicios:garantia:integrationTest --tests "*CU25*"
+55:BUILD SUCCESSFUL in 17s
+58:exit=0
+PASS  CU25RechazosTest :: rechaza por R-AUD-01  (1.195s)
+PASS  CU25RechazosTest :: rechaza por R-AUD-04  (0.243s)
+PASS  CU25RechazosTest :: rechaza por R-CON-01  (0.222s)
+PASS  CU25RechazosTest :: rechaza por R-GAR-01  (0.203s)
+PASS  CU25RechazosTest :: rechaza por R-GAR-02  (0.281s)
+PASS  CU25RolRealTest :: rls: con el rol real svc_garantia el descargo se resuelve, sin 42501 por un candado de fila sobre una tabla append-only (EJ1-N1)  (0.282s)
+PASS  CU25RolRealTest :: concurrencia: cuatro resoluciones simultaneas del mismo descargo con el rol real dejan una sola transicion (EJ1-N1)  (0.312s)
+PASS  CU25Test :: concurrencia: dos transacciones sobre el mismo agregado, una gana y nunca hay doble efecto  (0.199s)
+PASS  CU25Test :: cuadre: la suma de debitos iguala la de creditos, al centavo  (0.182s)
+PASS  CU25Test :: compensacion: se fuerza el fallo de cada paso y el sistema queda cuadrado  (0.193s)
+PASS  CU25Test :: Dada una obligación vencida con recordatorios acusados · Cuando se declara el incumplimiento · Entonces el registro queda PRESUNTO con fecha_limite_descargo guardada · Y existen evidencias automáticas con es_inmutable en true  (0.173s)
+PASS  CU25Test :: Dado un registro presunto sin ningún recordatorio acusado · Cuando se intenta declararlo · Entonces se rechaza con SIN_AVISO_PROBADO  (0.162s)
+PASS  CU25Test :: Dado un participante que paga dentro del plazo de descargo · Cuando corre el cierre del plazo · Entonces el registro queda REGULARIZADO · Y no se habilita la cobertura del fondo  (0.203s)
+PASS  CU25Test :: Dado un registro confirmado · Cuando se intenta modificar una evidencia ya cargada · Entonces la base lo rechaza por append-only  (0.187s)
+PASS  CU25Test :: evento duplicado y fuera de orden: un solo efecto  (0.114s)
+PASS  CU25Test :: reintento: la misma clave de idempotencia dos veces devuelve la misma respuesta y un solo efecto  (0.207s)
+TOTAL: 16 · PASS 16 · FAIL 0 · SKIP 0
+EJ1-N1 CU-25 resoluciones simultaneas: exitos=1 subsanados=1 rechazos=[Ese descargo ya fue resuelto.]

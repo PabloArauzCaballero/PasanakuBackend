@@ -1,0 +1,16 @@
+# Regla 91.6 · R10-18 (orden en vuelo hacia una cuenta no apta, anulacion) · 2026-12-02
+## 1) Asientos generados por la operacion: NINGUNO, y es lo correcto.
+El unico asiento de un desembolso viaja en entregas.desembolso_acreditado (propuesta AsientoDeEntrega) y lo escribe nucleo:
+$ grep -n "desembolso_" servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/consumo/ConsumidorDeAsientosKafka.java
+51:                "aportaya.entregas.desembolso_acreditado"
+RETENIDA y CANCELADA nunca emiten ese evento: CU28OrdenEnVueloTest.sinAcreditar y CU28AnulacionTest.pagoTardioSobreCancelada
+cuentan 0 filas 'entregas.desembolso_acreditado' en entregas.evento_dominio para la entrega (PASS, h11-orden-en-vuelo.txt).
+## 2) Idempotencia ejecutada
+- misma respuesta de pago del proveedor dos veces sobre una RETENIDA: 2.a esNuevo=false, 1 sola incidencia (CU28OrdenEnVueloTest, PASS)
+- misma anulacion dos veces por la misma persona: 2.a esNueva=false, estado CANCELADA sin cambios (CU28AnulacionTest, PASS)
+- correccion R10-14/R10-18 dos veces sobre base con historia: NOTICE retenidas 1 -> 0; rastro 1 -> 1 (h11-r1018-base-con-historia.txt)
+## 3) Cuadre: la operacion no mueve el mayor (0 asientos), asi que el saldo por pagar de la entrega no cambia;
+   la entrega sigue AUTORIZADA (no ENTREGADA) y queda con 0 ordenes vivas duplicadas (consulta en h11-r1018-base-con-historia.txt §5).
+## 4) Reversa: anular una RETENIDA -> CANCELADA + incidencia RESUELTA + la entrega admite una orden nueva (CU28AnulacionTest.anulaYLibera).
+   No hay contra-asiento porque no hubo asiento. Una RETENIDA con pago informado NO se anula (AP-CU28-16): se recupera por la incidencia.
+## 5) Redondeo: no aplica (no se calcula ningun importe; el monto atado al step-up es el de la orden, sin division).

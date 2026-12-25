@@ -1,0 +1,29 @@
+{
+  "servicio": "aportes",
+  "operacion": "consultarCuotasDelPeriodo",
+  "metodo": "get",
+  "ruta": "/aportes/periodos/{periodoId}/cuotas",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "periodoId": "bc219c07-c004-40fd-8c25-dcfa7c25dd04",
+        "generadas": 0
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "periodoId": "bc219c07-c004-40fd-8c25-dcfa7c25dd04",
+        "generadas": 0
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "periodoId": "bc219c07-c004-40fd-8c25-dcfa7c25dd04",
+        "generadas": 0
+      }
+    }
+  }
+}

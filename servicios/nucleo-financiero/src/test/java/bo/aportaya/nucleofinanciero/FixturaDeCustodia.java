@@ -81,6 +81,11 @@ final class FixturaDeCustodia {
 
     /** Una custodia que NO cumple encaje: con eso R-BIL-11b frena los retiros. */
     void noCumpleEncaje() {
+        noCumpleEncaje("BOB");
+    }
+
+    /** F1.L4.M22: lo mismo, en la moneda que se pida (el encaje se mira por moneda de la orden). */
+    void noCumpleEncaje(String moneda) {
         UUID cuenta = UUID.randomUUID();
         dsl.execute(
                 """
@@ -88,10 +93,11 @@ final class FixturaDeCustodia {
                     (id, tipo, entidad_financiera, numero_cuenta_cifrado, version_llave,
                      numero_enmascarado, moneda, saldo_segun_banco, saldo_segun_libro, fecha_saldo,
                      contrato_referencia, es_principal, estado, abierta_en)
-                VALUES (?, 'CUENTA_ENCAJE', 'BNB', 'cifrado', 1, '****0000', 'BOB',
+                VALUES (?, 'CUENTA_ENCAJE', 'BNB', 'cifrado', 1, '****0000', ?,
                         1.00, 1000000.00, current_date, 'CTR-2', false, 'ACTIVA', now())
                 """,
-                cuenta);
+                cuenta,
+                moneda);
         dsl.execute(
                 """
                 INSERT INTO nucleo_financiero.conciliacion_custodia

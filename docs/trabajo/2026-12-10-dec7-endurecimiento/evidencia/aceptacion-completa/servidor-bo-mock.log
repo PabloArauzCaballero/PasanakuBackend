@@ -1,0 +1,59 @@
+❯ Building...
+✔ Building...
+Initial chunk files | Names                              |  Raw size
+main.js             | main                               | 209.38 kB | 
+chunk-XHCXCF3T.js   | -                                  |  63.34 kB | 
+chunk-ZQUEKVYM.js   | -                                  |  52.80 kB | 
+chunk-2XRWH2NT.js   | -                                  |  28.23 kB | 
+chunk-VH36YIV5.js   | -                                  |  21.28 kB | 
+chunk-5UPGSNI3.js   | -                                  |  19.11 kB | 
+styles.css          | styles                             |  15.65 kB | 
+chunk-UOTQV7SH.js   | -                                  |  13.23 kB | 
+chunk-24N2BICK.js   | -                                  |  12.18 kB | 
+chunk-YHRO54E3.js   | -                                  |  11.36 kB | 
+chunk-H2CEUEQI.js   | -                                  |  10.76 kB | 
+chunk-QMP5RFO6.js   | -                                  |  10.16 kB | 
+chunk-DUPVOS35.js   | -                                  |   7.96 kB | 
+chunk-GV2OV5SF.js   | -                                  |   5.10 kB | 
+chunk-W53MTXJR.js   | -                                  |   4.88 kB | 
+chunk-X3GRDEXY.js   | -                                  |   2.40 kB | 
+chunk-Y6QQNXPH.js   | -                                  |   1.81 kB | 
+chunk-4FXAJRLJ.js   | -                                  |   1.63 kB | 
+chunk-GOMI4DH3.js   | -                                  |   1.42 kB | 
+chunk-5T2G76UG.js   | -                                  |   1.29 kB | 
+chunk-YXVMPQIZ.js   | -                                  |   1.16 kB | 
+chunk-625BM3KT.js   | -                                  | 614 bytes | 
+chunk-EGRHWZRV.js   | -                                  |  92 bytes | 
+
+                    | Initial total                      | 495.83 kB
+
+Lazy chunk files    | Names                              |  Raw size
+chunk-CVUALZFD.js   | -                                  |   2.43 MB | 
+chunk-3LECUE53.js   | -                                  | 171.40 kB | 
+chunk-3ALAJLLT.js   | mesa-de-entrega                    | 121.73 kB | 
+chunk-3WCZCT6Y.js   | pantalla-de-denuncias-del-chat     | 114.27 kB | 
+chunk-CVYL4OPQ.js   | ficha-de-tabla                     | 114.22 kB | 
+chunk-DOKZM5PK.js   | ficha-de-socio                     | 104.31 kB | 
+chunk-7IGNWP5D.js   | pantalla-de-parametros-financieros |  90.88 kB | 
+chunk-2XFBQOX2.js   | -                                  |  89.08 kB | 
+chunk-V73JPYBJ.js   | ficha-de-expediente                |  88.41 kB | 
+chunk-3YT3LKJ7.js   | pantalla-de-admision               |  71.50 kB | 
+chunk-XMHQ24SN.js   | pantalla-de-caso                   |  69.45 kB | 
+chunk-ZYHQCYOP.js   | pantalla-operacion-detalle         |  68.70 kB | 
+chunk-B3U6TKGZ.js   | pantalla-de-conciliaciones         |  66.08 kB | 
+chunk-SSWWJMNK.js   | ficha-de-participante              |  63.28 kB | 
+chunk-SLDDVQ2U.js   | pantalla-roles-internos            |  63.23 kB | 
+...and 195 more lazy chunks files. Use "--verbose" to show all the files.
+
+Application bundle generation complete. [31.633 seconds] - 2026-12-10T15:20:59.869Z
+
+[33m▲ [43;33m[[43;30mWARNING[43;33m][0m [1mNG8113: Campo is not used within the template of AbrirCaso[0m [1m[35m[plugin angular-compiler][0m
+
+    /home/user/wt/apps/backoffice/src/app/rutas/cumplimiento/alertas/abrir-caso.ts:22:21:
+[37m      22 │   imports: [Dialogo, [32mCampo[37m, AreaDeTexto, ErrorDeEnvio],
+         ╵                      [32m~~~~~[0m
+
+
+Watch mode enabled. Watching for file changes...
+NOTE: Raw file sizes do not reflect development server per-request transformations.
+  ➜  Local:   http://127.0.0.1:5447/

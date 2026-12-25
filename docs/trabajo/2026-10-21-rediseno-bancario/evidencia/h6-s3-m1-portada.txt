@@ -1,0 +1,2 @@
+00:12 +85: All tests passed!
+Capturas mirada: apps/movil/test/goldens/goldens/h6-s3-m1-portada-{claro,oscuro}-412.png (tarjeta heroe «Así se ve tu billetera» con saldo en cero, sin ojo, sin toque). Golden h10 portada 600 dp regenerado y mirado. En 360×740 con texto 130 % la vista previa no entra (la regla existente exige garantías sobre los botones) y se omite.

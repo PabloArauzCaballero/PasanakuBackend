@@ -1,0 +1,29 @@
+$ python3 scripts/verificar_pruebas_web.py
+controladores: 44 · con matriz propia: 44 · en deuda: 0
+operaciones con el estado HTTP fuera de su contrato: 23
+servicios con sabana de seguridad: 15
+La capa web esta cubierta segun ADR-043.
+EXIT=0
+
+$ python3 scripts/verificar_criterios.py --servicio publicidad
+casos de uso implementados y verificados: 8
+pendientes de implementar (2): CU-141 (publicidad), CU-142 (publicidad)
+Sin divergencias entre la boveda y el codigo.
+EXIT=0
+
+$ python3 -I scripts/verificar_boveda.py
+=== CIFRAS CITADAS ===
+  OK    · ninguna cifra desfasada en los planes 
+          cifras vigentes: 121 casos de uso · 374 tablas · 349 entidades · 211 restricciones · 62 ADR
+
+TODO OK
+EXIT=0
+
+$ python3 scripts/generar_semillas.py && git status --short -- sql/ despliegue/
+EXIT=0
+ M despliegue/ensayos/catalogo_aliados_test.sh
+ M sql/61_dev/21-catalogo-aliados-demo.sql
+
+# Linea base de verificar_pruebas_web («operaciones con el estado HTTP fuera de su contrato») en la rama base, sin L1:
+operaciones con el estado HTTP fuera de su contrato: 23
+archivos de L1 en servicios/publicidad/src despues de restaurar: 17

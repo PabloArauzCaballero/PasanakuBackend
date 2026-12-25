@@ -1,0 +1,5 @@
+## R10-02 VERDE (CU18VerificacionDeclaradaTest, rol real) + suites de entregas
+name="bo.aportaya.entregas.CU18VerificacionDeclaradaTest" tests="3" skipped="0" failures="0" errors="0"
+name="POST /cuentas-bancarias — registrar" tests="8" skipped="0" failures="0" errors="0"
+name="El enfriamiento y la cuenta principal" tests="5" skipped="0" failures="0" errors="0"
+entregas: test 59 · webTest 86 · integrationTest 121 · failures 0 · errors 0

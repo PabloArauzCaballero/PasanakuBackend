@@ -6,10 +6,12 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import bo.aportaya.nucleofinanciero.aplicacion.CU51EjecutarCierreDiario.EntradaCierre;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
+import bo.aportaya.plataforma.dominio.Moneda;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.DisplayName;
@@ -37,9 +39,46 @@ class CU51RechazosTest extends BaseDeBilletera {
                 new BigDecimal("100.00"),
                 new BigDecimal("100.00"),
                 BigDecimal.ZERO,
+                Optional.of(Moneda.BOB),
                 1,
                 excepciones,
                 custodiaCuadrada);
+    }
+
+    @Test
+    @DisplayName("invalido EJEC-7: un cierre con importes y sin moneda no se puede ni construir (regla 91.1.2)")
+    void rechazaImporteSinMoneda() {
+        assertThatThrownBy(() -> new EntradaCierre(
+                        diaDe(1),
+                        new BigDecimal("4.44"),
+                        new BigDecimal("4.44"),
+                        BigDecimal.ZERO,
+                        Optional.empty(),
+                        1,
+                        0,
+                        true))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("91.1.2");
+    }
+
+    @Test
+    @DisplayName(
+            "invalido EJEC-7: la base rechaza una moneda fuera de dominio en cierre_diario (ck_cierre_diario_moneda, R-BIL-29)")
+    void rechazaMonedaFueraDeDominio() {
+        // La invariante vive en la base (regla 91.2): un INSERT directo, sin pasar por CU-51, tampoco puede dejar
+        // un cierre con una moneda que el listado no sabria publicar.
+        UUID usuario = fixtura.usuario();
+        for (String invalida : new String[] {"XYZ", "bob"}) {
+            assertThat(rechazaLaBase(
+                            """
+                            INSERT INTO nucleo_financiero.cierre_diario
+                                (id, fecha, total_recaudado, total_conciliado, total_excepciones, moneda,
+                                 cantidad_pagos, cuadrado, cerrado_por, cerrado_en)
+                            VALUES (gen_random_uuid(), DATE '%s', 9.00, 9.00, 0.00, '%s', 1, false, '%s', now())
+                            """
+                                    .formatted(diaDe(125), invalida, usuario)))
+                    .contains("ck_cierre_diario_moneda");
+        }
     }
 
     @Test

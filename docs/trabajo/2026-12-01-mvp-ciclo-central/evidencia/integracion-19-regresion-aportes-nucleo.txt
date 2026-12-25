@@ -1,0 +1,31 @@
+Integración 19 @ 907c6614b (merge local, NO empujado a nice-mayer) · regresión de aportes y núcleo. PostgreSQL 16 en 127.0.0.1:5433 con sql/aplicar.sql exit=0 (base pasanaku, para generateJooq); dockerd 29.9.3 para Testcontainers, postgres:16 desde Docker Hub (sin 429), TESTCONTAINERS_RYUK_DISABLED=true. Datos sintéticos.
+$ ./gradlew --no-daemon --continue --rerun-tasks :servicios:aportes:check :servicios:aportes:integrationTest :servicios:nucleo-financiero:check :servicios:nucleo-financiero:integrationTest
+BUILD FAILED in 6m 56s
+59 actionable tasks: 59 executed
+rc=1
+
+
+BarridoTest > tamano-archivo: ningun archivo llega a 300 lineas FAILED
+    java.lang.AssertionError: [tamano-archivo: 300 lineas o mas bloquean — son varias piezas que nadie separo] 
+    Expecting empty but was: ["main/java/bo/aportaya/nucleofinanciero/aplicacion/CU14ReversarTransaccion.java  313 lineas (limite 300)",
+        "test/java/bo/aportaya/nucleofinanciero/CU14ContraAsientoTest.java  595 lineas (limite 300)"]
+        at bo.aportaya.plataforma.pruebas.barrido.Barrido.ningunArchivoBloquea(Barrido.java:46)
+        at bo.aportaya.nucleofinanciero.BarridoTest.ningunArchivoBloquea(BarridoTest.java:20)
+
+4 tests completed, 1 failed
+
+Resultados JUnit (build/test-results):
+aportes test: clases=19 tests=95 skipped=0 failures=0 errors=0
+aportes webTest: clases=18 tests=121 skipped=0 failures=0 errors=0
+aportes integrationTest: clases=44 tests=229 skipped=0 failures=0 errors=0
+aportes testBarrido: clases=2 tests=4 skipped=0 failures=0 errors=0
+nucleo-financiero test: clases=24 tests=109 skipped=0 failures=0 errors=0
+nucleo-financiero webTest: clases=19 tests=113 skipped=0 failures=0 errors=0
+nucleo-financiero integrationTest: clases=96 tests=528 skipped=0 failures=0 errors=0
+nucleo-financiero testBarrido: clases=2 tests=4 skipped=0 failures=1 errors=0
+
+--- Clasificación (regla 80.4): baseline de nice-mayer, no introducido por la integración
+$ git diff --quiet 907c6614b^1 907c6614b -- servicios/nucleo-financiero && echo "merge no toca nucleo-financiero"
+merge no toca nucleo-financiero
+main/java/bo/aportaya/nucleofinanciero/aplicacion/CU14ReversarTransaccion.java: nice-mayer d89dcaed1=313 · ejec8 e3b1d1e68=313 · merge=313 líneas; último commit: 068f2338c REV-7 R7-14..R7-17: 1:1 transaccion-asiento, adopcion del contra-asiento previo,
+test/java/bo/aportaya/nucleofinanciero/CU14ContraAsientoTest.java: nice-mayer d89dcaed1=595 · ejec8 e3b1d1e68=595 · merge=595 líneas; último commit: 068f2338c REV-7 R7-14..R7-17: 1:1 transaccion-asiento, adopcion del contra-asiento previo,

@@ -1,0 +1,47 @@
+# H6.S1.M2 — regresion FINAL backend, grupo B (REG-H6d-B) · 2026-12-06
+VEREDICTO: PASS. exit=0, BUILD SUCCESSFUL, 0 fallos, 0 errores, 0 salteados.
+SHA: 73928c4f8dd3007b4c887759d034e7ab5bdf7712 (origin/dev) · rama claude/kong-reg-h6d-b
+Modulos: nucleo-financiero aportes entregas garantia grupos (Linux, Postgres 16 propio en 127.0.0.1:55476, Docker local para Testcontainers)
+Setup BD: sql/aplicar.sql exit 0; app.entorno='dev'; sembrar.sql exit 0; sembrar_dev.sql exit 0.
+Comando: ./gradlew  :servicios:nucleo-financiero:build :servicios:nucleo-financiero:webTest :servicios:nucleo-financiero:integrationTest :servicios:nucleo-financiero:contractTest :servicios:nucleo-financiero:sagaTest :servicios:nucleo-financiero:testBarrido :servicios:aportes:build :servicios:aportes:webTest :servicios:aportes:integrationTest :servicios:aportes:contractTest :servicios:aportes:sagaTest :servicios:aportes:testBarrido :servicios:entregas:build :servicios:entregas:webTest :servicios:entregas:integrationTest :servicios:entregas:contractTest :servicios:entregas:sagaTest :servicios:entregas:testBarrido :servicios:garantia:build :servicios:garantia:webTest :servicios:garantia:integrationTest :servicios:garantia:contractTest :servicios:garantia:sagaTest :servicios:garantia:testBarrido :servicios:grupos:build :servicios:grupos:webTest :servicios:grupos:integrationTest :servicios:grupos:contractTest :servicios:grupos:sagaTest :servicios:grupos:testBarrido --continue
+Inicio 2026-12-06T02:23:58Z · Fin 2026-12-06T02:33:53Z · BUILD SUCCESSFUL in 9m 54s · 127 actionable tasks: 118 executed, 9 up-to-date · exit=0
+Primera corrida: no hubo rojo de clases OpenAPI faltantes; no se repitio nada.
+Todas las tareas (build webTest integrationTest contractTest sagaTest testBarrido) existen en los 5 modulos. sagaTest no genera XML en estos modulos (0 tests; sin fallos en el log).
+
+## Conteo desde build/test-results/<tarea>/TEST-*.xml
+modulo                                        tarea               tests fail err skip
+servicios/nucleo-financiero            contractTest          12    0   0    0
+servicios/nucleo-financiero            integrationTest      577    0   0    0
+servicios/nucleo-financiero            test                 112    0   0    0
+servicios/nucleo-financiero            testBarrido            4    0   0    0
+servicios/nucleo-financiero            webTest              135    0   0    0
+servicios/aportes                      contractTest           3    0   0    0
+servicios/aportes                      integrationTest      272    0   0    0
+servicios/aportes                      test                  97    0   0    0
+servicios/aportes                      testBarrido            4    0   0    0
+servicios/aportes                      webTest              130    0   0    0
+servicios/entregas                     contractTest           4    0   0    0
+servicios/entregas                     integrationTest      228    0   0    0
+servicios/entregas                     test                  69    0   0    0
+servicios/entregas                     testBarrido            2    0   0    0
+servicios/entregas                     webTest              111    0   0    0
+servicios/garantia                     contractTest           6    0   0    0
+servicios/garantia                     integrationTest      122    0   0    0
+servicios/garantia                     test                  54    0   0    0
+servicios/garantia                     testBarrido            2    0   0    0
+servicios/garantia                     webTest               58    0   0    0
+servicios/grupos                       contractTest          10    0   0    0
+servicios/grupos                       integrationTest      368    0   0    0
+servicios/grupos                       test                 145    0   0    0
+servicios/grupos                       testBarrido            2    0   0    0
+servicios/grupos                       webTest              180    0   0    0
+TOTAL [2707, 0, 0, 0]
+
+## Comparacion con REG-H6c (8a2643b8b, H6.S1.M2-c.txt)
+Los 25 pares modulo/tarea coinciden con REG-H6c, incluidos entregas test 69 (+1 vs la corrida previa a H6c) y grupos integrationTest 368. Diferencias: ninguna. Total 2707 = 2707.
+
+## Rojos
+Ninguno; nada que clasificar (regla 80.4).
+
+## No cubierto
+Solo el grupo B; los demas modulos los cubren otras sesiones. Peldaño: TESTED (regresion de modulo, backend).

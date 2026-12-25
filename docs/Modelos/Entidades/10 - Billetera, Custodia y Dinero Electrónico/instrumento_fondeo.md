@@ -21,7 +21,8 @@ append_only: false
 | Columna | Tipo | Clave | Nulo | Anotaciones |
 | --- | --- | --- | :-: | --- |
 | `id` | UUID | PK | no | PK |
-| `usuario_id` | UUID | FK IDX | no | FK, IDX |
+| `usuario_id` | UUID | FK IDX | sí | FK, NULL, IDX |
+| `socio_comercial_id` | UUID | IDX | sí | NULL, IDX, polimorfica |
 | `tipo` | VARCHAR(20) | — | no | CK |
 | `entidad_financiera` | VARCHAR(60) | — | no | — |
 | `token_proveedor` | VARCHAR(255) | — | sí | NULL |
@@ -43,6 +44,7 @@ append_only: false
 
 | Regla | Tipo | Columnas |
 | --- | :-: | --- |
+| `ck_instrumento_fondeo_un_titular` | CHECK | `socio_comercial_id`, `usuario_id` |
 | `ck_instrumento_sin_pan` | CHECK | `enmascarado`, `hash_identificador` |
 
 ## Claves foráneas salientes

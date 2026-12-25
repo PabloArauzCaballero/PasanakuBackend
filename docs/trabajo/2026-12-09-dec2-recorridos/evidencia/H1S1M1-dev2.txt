@@ -1,0 +1,16 @@
+psql:sembrar_dev.sql:37: NOTICE:  Semillas de desarrollo ya presentes: no se inserta nada. Para rehacerlas, ./gradlew bd:reset
+ ?column? 
+----------
+        1
+(1 row)
+
+ ?column? 
+----------
+        1
+(1 row)
+
+ ?column? 
+----------
+        1
+(1 row)
+

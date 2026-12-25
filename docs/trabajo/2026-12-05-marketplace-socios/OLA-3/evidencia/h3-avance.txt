@@ -1,0 +1,6 @@
+  Estados: TODO=28  HECHO=8  BLOQUEADO=1
+  Sin cerrar:
+    - H3.S5.M1: BLOQUEADO
+  REPORTE.md: FALTA
+
+TOTAL: 8/37 microtareas HECHO (21.6%)

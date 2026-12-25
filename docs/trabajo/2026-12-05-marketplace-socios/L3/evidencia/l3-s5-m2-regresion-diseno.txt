@@ -1,0 +1,13 @@
+$ cd packages/diseno_flutter && flutter test test/unidad test/widget --timeout 60s
+00:25 +213: All tests passed!
+EXIT=0
+$ cd packages/diseno_flutter && flutter test test/a11y --timeout 60s
+00:01 +16: All tests passed!
+EXIT=0
+$ cd packages/diseno_flutter && flutter test test/goldens --timeout 60s
+00:03 +24: All tests passed!
+EXIT=0
+$ dart analyze --fatal-infos
+No issues found!
+$ python3 ../../scripts/verificar_frontend.py diseno
+TODO OK

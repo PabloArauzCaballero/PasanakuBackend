@@ -55,6 +55,7 @@ public class CierreDiarioRepositorio {
             BigDecimal totalRecaudado,
             BigDecimal totalConciliado,
             BigDecimal totalExcepciones,
+            Optional<String> moneda,
             int cantidadPagos,
             boolean cuadrado,
             UUID cerradoPor,
@@ -67,6 +68,8 @@ public class CierreDiarioRepositorio {
                 .set(DSL.field("total_recaudado", BigDecimal.class), totalRecaudado)
                 .set(DSL.field("total_conciliado", BigDecimal.class), totalConciliado)
                 .set(DSL.field("total_excepciones", BigDecimal.class), totalExcepciones)
+                // EJEC-7: la moneda del recaudo del dia (91.1.2). NULL solo si el dia no tuvo recaudo.
+                .set(DSL.field("moneda", String.class), moneda.orElse(null))
                 .set(DSL.field("cantidad_pagos", Integer.class), cantidadPagos)
                 .set(DSL.field("cuadrado", Boolean.class), cuadrado)
                 .set(DSL.field("cerrado_por", UUID.class), cerradoPor)

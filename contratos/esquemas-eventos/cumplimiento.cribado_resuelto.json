@@ -1,0 +1,21 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "cumplimiento.cribado_resuelto",
+  "description": "Carga de aportaya.cumplimiento.cribado_resuelto. Extraido de: servicios/cumplimiento/src/main/java/bo/aportaya/cumplimiento/cribados/aplicacion/CU143ResolverCribado.java",
+  "type": "object",
+  "properties": {
+    "cribadoId": {
+      "type": "string"
+    },
+    "referenciaId": {
+      "type": "string"
+    },
+    "resultado": {}
+  },
+  "required": [
+    "cribadoId",
+    "referenciaId",
+    "resultado"
+  ],
+  "additionalProperties": false
+}

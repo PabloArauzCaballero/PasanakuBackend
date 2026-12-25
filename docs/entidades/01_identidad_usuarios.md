@@ -174,6 +174,24 @@ pierde la razón, la fecha de solicitud y el motivo del bloqueo. Ante un reclamo
 
 ---
 
+### `ProgresoDeTutorial` / `progreso_tutorial`
+
+**Qué es.** El avance de una persona en cada tutorial guiado: estado, paso actual, repeticiones y
+última interacción. Una fila por (usuario, tutorial).
+
+**Para qué sirve (negocio).** Que quien empieza un tutorial en un navegador lo retome desde otro sin
+repetirlo, y que reiniciarlo lo deje como si nunca se hubiera empezado. Es estado de ayuda, no
+evidencia de nada regulatorio: no mueve dinero ni cambia permisos.
+
+**Por qué debe existir.** Sin esta entidad el avance vive solo en el navegador y se pierde al cambiar
+de equipo (ADR-045; supuesto a confirmar con Pablo). Reiniciar deja la fila en `pendiente` y no la
+borra porque el rol del servicio no tiene `DELETE`.
+
+**A nivel de sistema.** Solo el titular lee y escribe su fila (RLS por titular); `identidad` expone
+tres operaciones: listar, guardar y reiniciar.
+
+---
+
 ## Paquete: Tokens de Verificación y Credenciales
 
 > **Por qué los tokens son un agregado propio y no tres campos en `usuario`.**
@@ -276,6 +294,65 @@ que dejar entrar a un intruso a una cuenta con plata.
 vale para siempre.
 
 ---
+
+### `SolicitudCambioRol` / `solicitud_cambio_rol`
+
+**Qué es.** La propuesta de crear, editar o retirar un rol personalizado cuando el rol toca permisos de riesgo `ALTO` o `CRITICO` del catálogo: queda pendiente hasta que **otra persona** la aprueba o la rechaza (cuatro ojos).
+
+**Para qué sirve (negocio).** Que un solo operador no pueda darse ni darle a otro un rol que mueve plata o decide sobre la identidad de terceros. Lo propone uno, lo confirma otro, y los dos quedan escritos con su motivo.
+
+**Por qué debe existir.** Un rol personalizado con `ENTREGA_AUTORIZAR` aprobado por quien lo escribió es el mismo riesgo que autoasignarse el permiso. Sin la solicitud, el cuatro ojos viviría en la memoria del proceso y se perdería con un reinicio.
+
+**A nivel de sistema.** `propuesta` guarda el código, nombre, descripción y permisos propuestos; `propuesta_por` y `resuelta_por` son personas distintas (lo exige la base, `ck_solicitud_cambio_rol_cuatro_ojos`). El permiso de riesgo se evalúa contra `permiso.nivel_riesgo` en el momento de proponer. Un rol `es_sistema` nunca es objeto de una solicitud.
+
+*Fuente: GU-16 (decisión de Pablo, P-9), CU-135.*
+
+### `CuentaServicio` / `cuenta_servicio`
+
+**Qué es.** El gobierno de una identidad de servicio: la cuenta de usuario que porta un rol `SERVICIO_*`, con su vencimiento, el momento en que se rotó su credencial por última vez y, si se revocó, quién y por qué.
+
+**Para qué sirve (negocio).** Que las credenciales con las que un servicio le habla a otro dejen de ser un secreto aprovisionado a mano y sin dueño: se dan de alta, se rotan y se revocan desde el backoffice, con su rastro.
+
+**Por qué debe existir.** Hasta ahora la cuenta de servicio solo existía como un usuario más y un rol de catálogo; nadie podía decir quién la creó, cuándo vence ni cuándo cambió su clave (GU-18).
+
+**A nivel de sistema.** Nunca guarda la credencial: la clave vive solo como hash en `credencial_acceso` y se entrega una vez al crearla o rotarla. `vence_en` es obligatorio. Una cuenta `REVOCADA` no vuelve a `ACTIVA`: se crea otra. Un usuario es a lo sumo una cuenta de servicio (`uq_cuenta_servicio_usuario_id`).
+
+*Fuente: GU-18 (decisión de Pablo, P-10), CU-136.*
+### `EvidenciaStepUpConsumida` / `evidencia_step_up_consumida`
+
+**Qué es.** La marca de que una evidencia de segundo factor (el `jti` del JWT de step-up con propósito `ADMIN`) ya se usó para un acto de gobierno de accesos: asignar o revocar un rol, dar de alta, suspender, reactivar, dar de baja o desbloquear a un operador.
+
+**Para qué sirve (negocio).** Que cada cambio de quién puede tocar la plata y los datos de terceros lo confirme quien lo hace con su segundo factor, una vez por acto: quien robe esa evidencia no puede reusarla para otro cambio de acceso.
+
+**Por qué debe existir.** El JWT de evidencia vale hasta que vence (minutos). Guardar su consumo en memoria dejaba usarlo una vez por réplica o de nuevo tras un reinicio; Pablo decidió (2026-11-24, GU-11) que el consumo viva en la base, compartido por todas las instancias.
+
+**A nivel de sistema.** `jti` único: el `INSERT ... ON CONFLICT (jti) DO NOTHING` es la barrera, y de dos actos simultáneos con el mismo `jti` solo uno gana. `vence_en` es el `exp` de la evidencia. Append-only (`tg_evidencia_step_up_consumida_append_only`); `svc_identidad` solo inserta y lee. El consumo va en la transacción del acto: si el acto revierte, la evidencia no se gastó.
+
+*Fuente: CU-08, GU-11; `servicios/identidad/.../EvidenciaStepUpConsumidaRepositorio.java`.*
+
+### `DesafioStepUp` / `desafio_step_up`
+
+**Qué es.** El desafío de segundo factor abierto para UNA operación sensible (retiro, cambio de cuenta o acto de operador), con lo que la evidencia que salga de él va a confirmar: el acto, el recurso y el monto atados (step-up v2) y, en un retiro, la huella de la cuenta, el destino, el monto, la moneda y la clave de idempotencia (la ligadura).
+
+**Para qué sirve (negocio).** Que el titular pueda abrir el desafío en una réplica de identidad y presentar el código en otra, y que la evidencia confirme exactamente el retiro que se le mostró: ni otro monto, ni otro destino.
+
+**Por qué debe existir.** El estado vivía en un mapa en memoria: con varias réplicas, un desafío abierto en una no existía en la otra y el step-up fallaba al azar (F1.L4.M16). Ahora vive en la base, compartido por todas las instancias.
+
+**A nivel de sistema.** `id` es el `desafioId` que recibe el cliente. Un solo uso, acierte o no: `consumido_en` se escribe con `UPDATE ... WHERE consumido_en IS NULL AND expira_en > ahora`, así que de dos presentaciones simultáneas solo una gana. El código que viaja por correo no se guarda acá sino como hash con pepper en `token_verificacion` (propósito `SEGUNDO_FACTOR`); esta fila nunca contiene un código ni una evidencia. Sin `UPDATE` más que `consumido_en`; `svc_identidad` no lo borra (no tiene `DELETE`): vence y se depura por mantenimiento con el resto del estado transitorio.
+
+*Fuente: F1.L4.M16/M17, CU-04; `servicios/identidad/.../DesafiosDeStepUpRepositorio.java`.*
+
+### `TopeDeConsulta` / `tope_de_consulta`
+
+**Qué es.** El contador de cuántas veces un actor hizo una consulta sensible dentro de una ventana de una hora: hoy, la búsqueda de una persona por su teléfono.
+
+**Para qué sirve (negocio).** Que nadie pueda recorrer números de teléfono para averiguar quién tiene cuenta: pasado el tope por hora, la búsqueda se rechaza sin consultar nada.
+
+**Por qué debe existir.** Un tope en memoria vale por réplica y se reinicia con cada despliegue: con varias réplicas el tope real es el tope por el número de réplicas. En la base lo comparten todas y sobrevive al reinicio (F1.L4.M16, F1.L4.M19).
+
+**A nivel de sistema.** Una fila por `(usuario_id, operacion, ventana_desde)`; `cantidad` sube con un `INSERT ... ON CONFLICT DO UPDATE ... WHERE cantidad < tope` atómico, así que dos búsquedas simultáneas nunca superan el tope. `usuario_id` es el actor (la cuenta de servicio que llama). No guarda el teléfono buscado ni a quién se encontró: eso lo deja el rastro de acceso. Las filas de ventanas vencidas se depuran por mantenimiento.
+
+*Fuente: F1.L4.M19; `servicios/identidad/.../BuscarPorTelefono.java`.*
 
 ### `PoliticaToken` / `politica_token` — Política configurable
 
@@ -533,6 +610,21 @@ proveedor, ni detectar a un revisor que aprueba todo sin mirar.
 
 ---
 
+### `FotoExpediente` / `foto_expediente`
+
+**Qué es.** Una foto entregada para una verificación: qué cara del documento o del
+rostro es, dónde quedó guardada, su hash y cuándo se tomó. Es append-only.
+
+**Para qué sirve (negocio).** Es la evidencia sobre la que una persona decide. Si
+hace falta repetir una foto no se pisa la anterior: se abre una verificación nueva
+con sus propias fotos, y la decisión vieja conserva exactamente lo que se miró.
+
+**Por qué debe existir.** Con las fotos como columnas editables del expediente, una
+imagen podía cambiar después de resuelta la verificación y nadie podía probar qué
+vio el revisor. Guarda la clave del objeto y el hash, nunca la imagen ni una URL.
+
+---
+
 ### `ReferenciaPersonal` / `referencia_personal`
 
 **Qué es.** Un contacto de confianza declarado por el usuario, con la relación y
@@ -625,6 +717,20 @@ aplica a todos los organizadores del sistema.
 
 ---
 
+### `par_incompatible` (catálogo)
+
+**Qué es.** El catálogo de pares de permisos que una misma persona no puede reunir:
+quien autoriza una entrega no la ejecuta, quien registra un bloqueo por autoridad no lo
+levanta, quien da de alta anunciantes no aprueba campañas.
+
+**Para qué sirve (negocio).** La segregación de funciones (R-SEG-04) deja de estar
+escrita en el código y pasa a ser un dato que Cumplimiento puede auditar: cada fila apunta
+a dos permisos reales (clave foránea a `permiso`), así que un código mal escrito no entra.
+Cada par se guarda una sola vez, en orden canónico (R-SEG-19). Al asignar un rol o editar
+los permisos de uno, el sistema lee esta tabla y rechaza la combinación que reúna un par.
+
+---
+
 ### `Consentimiento` / `consentimiento`
 
 **Qué es.** El registro de que el usuario aceptó un documento: términos,
@@ -699,3 +805,143 @@ puede explicar un score calculado con una versión anterior del modelo de scorin
 | RBAC | Todo se opera con cuentas de administrador. |
 | Consentimiento | No hay defensa ante un reclamo sobre las condiciones pactadas. |
 | RestricciónUsuario | El incumplimiento del módulo 8 no tiene consecuencia práctica. |
+
+
+---
+
+## Tablas incorporadas después de la redacción original
+
+> Fichas escritas para el catálogo de datos (trabajo `docs/trabajo/2026-10-16-tableros-por-rol`, H7). Cada
+> afirmación sale de la fuente que se cita al pie de la ficha: no agregan reglas, las explican.
+
+### `AlcanceInvitacion` / `alcance_invitacion`
+
+**Qué es.** El alcance de un token de invitación: quién lo emitió, a qué grupo invita y a qué teléfono va dirigido.
+
+**Para qué sirve (negocio).** Que una invitación sirva solo para lo que se emitió. Quien recibe el enlace entra al grupo que lo invitó, y nadie más puede usar ese enlace para entrar a otro grupo ni con otro número.
+
+**Por qué debe existir.** El token (`token_verificacion`) solo prueba que el secreto es válido; no dice para qué. Sin el alcance, un enlace reenviado o filtrado abriría la puerta de cualquier grupo, y una segunda emisión no podría revocar la anterior de forma explícita.
+
+**A nivel de sistema.** Una fila por token (`token_id` único). `clave_emision` hace idempotente la emisión y `huella_solicitud` detecta la misma clave reutilizada con otro pedido. `clave_consumo` y `consumidor_id` registran quién la usó. El límite diario de emisiones y la reemisión (`invalida_anteriores`) los decide la política vigente (`EmitirTokenDeInvitacion`). El secreto nunca se guarda (regla 90.2.9).
+
+*Fuente: CU-69; `servicios/identidad/.../EmitirTokenDeInvitacion.java`.*
+
+---
+
+### `SolicitudRecuperacionAcceso` / `solicitud_recuperacion_acceso`
+
+**Qué es.** El expediente con el que un operador del backoffice recupera su clave o reinscribe su segundo factor: quién lo pidió, quién lo decidió, cuándo termina el enfriamiento y qué invitación se emitió.
+
+**Para qué sirve (negocio).** Que perder la clave o el teléfono no sea una forma de tomar la cuenta de otra persona. Nadie recupera su propio acceso: otra persona con permiso de seguridad lo aprueba, pasa un plazo de enfriamiento y solo entonces llega una invitación de un solo uso al correo institucional.
+
+**Por qué debe existir.** ADR-038 §4 dejaba al aprobador solo en la bitácora, sin ninguna tabla que lo guardara, y por eso la base no podía rechazar una autoaprobación. Con esta tabla la restricción `R-SEG-16` la rechaza en el motor, aunque la aplicación se saltee la validación.
+
+**A nivel de sistema.** Una fila por pedido; una sola viva por operador y alcance (`uq_recuperacion_viva`). `estado` recorre PENDIENTE → APROBADA → EMITIDA → COMPLETADA (o RECHAZADA / VENCIDA). `decidida_por` es siempre distinta de `usuario_id`; `enfriamiento_hasta` se guarda al aprobar y no se recalcula. `token_id` apunta al token de invitación; del token solo existe su hash con pepper (regla 90.2.9). `clave_idempotencia` evita duplicar un pedido reintentado.
+
+*Fuente: CU-09 §10-§11; ADR-038 §4-§5; `docs/Restricciones.md` R-SEG-16.*
+
+---
+
+### `UsuarioInterno` / `usuario_interno`
+
+**Qué es.** El perfil laboral y operativo del usuario que desempeña funciones internas en la plataforma.
+
+**Para qué sirve (negocio).** Separa al cliente o participante final del personal operativo de AportaYa. Asocia al empleado con su departamento corporativo (Sistemas, Operaciones, Riesgos, Cumplimiento, Finanzas, Comercial, Soporte, Auditoría), su cargo formal, si debe cambiar la contraseña provisional enviada por correo al ingresar por primera vez, y el bloqueo temporal administrativo con su motivo justificado.
+
+**Por qué debe existir.** La segregación de responsabilidades y las directrices de control interno de ASFI e ISO/IEC 27001 exigen que los atributos laborales y las restricciones administrativas de los operadores no contaminen la entidad general de usuario ni se gestionen de manera informal.
+
+**A nivel de sistema.** `usuario_id` es clave foránea única hacia `usuario(id)`, garantizando una relación 1 a 0..1. Lleva `bloqueado_hasta` y `motivo_bloqueo` auditables, y `debe_cambiar_contrasena` para exigir la rotación de credenciales temporales.
+
+*Fuente: CU-08; `docs/trabajo/2026-10-18-backoffice-como-atlas/PLAN.md` (H6).*
+
+
+---
+
+## Gobierno del participante con debido proceso (CU-134)
+
+### `PoliticaMedidaCuenta` / `politica_medida_cuenta`
+
+**Qué es.** La política versionada que fija los plazos de una medida sobre la cuenta de un
+participante: descargo, apelación, resolución de la apelación, prescripción y duración máxima
+de la suspensión.
+
+**Para qué sirve (negocio).** Que los plazos del debido proceso sean un dato con vigencia y
+no un número escondido en el código: se cambian publicando una versión nueva, y cada expediente
+sabe con qué versión se abrió. Los valores iniciales los aprobó Pablo el 2026-11-24 sin fuente
+normativa (CU-134, D-3).
+
+**Por qué debe existir.** Sancionar con una regla publicada después del hecho es retroactivo.
+El expediente apunta a la versión vigente al abrirse, así que cambiar la política no mueve los
+plazos de los expedientes en curso.
+
+- `plazo_descargo_dias_habiles`: días hábiles que tiene la persona para presentar su descargo, contados desde la notificación entregada.
+- `plazo_apelacion_dias_habiles`: días hábiles para apelar desde que se le comunica la decisión.
+- `plazo_resolucion_apelacion_dias_habiles`: días hábiles que tiene la segunda instancia para resolver; vacío mientras no se decida, y entonces no hay resolución automática por vencimiento.
+- `prescribe_en_meses`: meses desde la apertura tras los cuales un expediente sin decisión prescribe y no se reabre por el mismo hecho.
+- `duracion_maxima_suspension_dias`: tope en días corridos de una suspensión temporal.
+- `fuente`: de dónde salen los valores (decisión de negocio, norma o contrato), para que nadie los confunda con una cifra regulatoria.
+- `aprobada_por`: quién aprobó la versión.
+
+### `ExpedienteMedidaCuenta` / `expediente_medida_cuenta`
+
+**Qué es.** El expediente de una medida de seguridad sobre la cuenta de un participante
+(bloqueo cautelar o suspensión temporal), con su causal cerrada, sus plazos guardados y su
+decisión motivada.
+
+**Para qué sirve (negocio).** Que ninguna cuenta quede suspendida o bloqueada sin causal,
+evidencia, notificación, descargo y decisión de otra persona, y que siempre se pueda mostrar
+por qué y hasta cuándo.
+
+**Por qué debe existir.** `usuario.estado` dice *que* la cuenta está suspendida; el expediente
+dice *por qué*, *quién* lo propuso, *quién* lo decidió y *con qué plazos*. Sin él no hay debido
+proceso que demostrar (regla 91.4).
+
+- `causal`: motivo del catálogo cerrado; mora, orden de autoridad y sospecha de lavado van por otros casos de uso.
+- `medida`: bloqueo cautelar inmediato o suspensión temporal.
+- `cautelar`: si la medida se aplicó antes del descargo, cosa que solo admiten la cuenta comprometida y el fraude con evidencia.
+- `estado_cuenta_previo`: estado de la cuenta antes de la medida, al que vuelve cuando la medida termina.
+- `fecha_limite_descargo`: plazo de descargo calculado en días hábiles al notificar y guardado; no se recalcula.
+- `fecha_limite_apelacion`: plazo de apelación calculado al decidir.
+- `prescribe_en`: fecha en la que el expediente prescribe si nadie decidió.
+- `vigente_hasta`: fin de la suspensión temporal.
+- `entrega_liberada_por`: operador que liberó la entrega retenida por una medida firme, con su segundo factor (A-1, Pablo 2026-11-26); hasta entonces la entrega sigue retenida aunque la medida venza o se cierre.
+- `entrega_liberada_en`: cuándo se liberó la entrega retenida.
+- `fundamento_liberacion_entrega`: por qué se liberó la entrega retenida; al menos 20 caracteres.
+- `clave_idempotencia`: el mismo pedido reenviado devuelve el mismo expediente.
+
+### `EvidenciaMedidaCuenta` / `evidencia_medida_cuenta`
+
+**Qué es.** Cada evidencia del expediente y cada descargo del afectado, una fila por aporte.
+
+**Para qué sirve (negocio).** Que lo que aporta el sistema, el operador y el propio afectado
+quede en el mismo lugar y distinguido por quién lo aportó.
+
+**Por qué debe existir.** La evidencia de un expediente no se edita ni se borra: es
+append-only, así nadie puede cambiar después lo que sustentó una decisión.
+
+- `tipo`: evidencia del sistema, del operador, del afectado, o el descargo.
+- `aportada_por`: quién la incorporó.
+
+### `HistorialEstadoMedidaCuenta` / `historial_estado_medida_cuenta`
+
+**Qué es.** Cada cambio de estado del expediente, con quién lo hizo y por qué.
+
+**Para qué sirve (negocio).** Es la línea de tiempo que ve el operador y la que se muestra en
+una auditoría o un reclamo.
+
+**Por qué debe existir.** El estado vigente se puede pisar; el historial no: es append-only y
+es la prueba de que cada paso del debido proceso ocurrió en orden.
+
+### `ApelacionMedidaCuenta` / `apelacion_medida_cuenta`
+
+**Qué es.** La apelación única de un expediente, presentada por el afectado y resuelta por una
+persona que no propuso ni decidió la medida.
+
+**Para qué sirve (negocio).** Que toda medida tenga segunda instancia y que, si la instancia no
+resuelve a tiempo, la demora no la pague la persona.
+
+**Por qué debe existir.** La unicidad sobre `expediente_medida_cuenta_id` garantiza en la base
+una sola apelación por expediente.
+
+- `estado`: presentada, aceptada, rechazada, o aceptada por vencimiento del plazo de la instancia.
+- `resuelta_por`: tercera persona; la base impide que sea quien propuso o decidió.

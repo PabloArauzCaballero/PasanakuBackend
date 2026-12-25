@@ -99,6 +99,8 @@ export const ErroresCU67 = {
   ENTREGA_EN_CURSO:        'AP-CU67-02',
   LIQUIDACION_NO_CUADRA:   'AP-CU67-03',
   GRUPO_YA_DISUELTO:       'AP-CU67-04',
+  GRUPO_NO_ADMINISTRADO:   'AP-CU67-05',  // 404: el grupo no es de quien llama, o la disolucion no existe
+  GRUPOS_NO_RESPONDE:      'AP-CU67-06',  // 503: no se pudo confirmar quien administra el grupo
 } as const
 ```
 
@@ -108,6 +110,8 @@ export const ErroresCU67 = {
 | `ENTREGA_EN_CURSO` | Hay una entrega autorizada sin ejecutar: no se liquida con dinero en tránsito |
 | `LIQUIDACION_NO_CUADRA` | La suma de liquidaciones no coincide con la bolsa. **La transacción no confirma** (`R-GRP-13`) |
 | `GRUPO_YA_DISUELTO` | Reintento sobre un grupo cerrado; se devuelve la liquidación existente |
+| `GRUPO_NO_ADMINISTRADO` | 404. Quien llama no administra el grupo, o la disolución no existe: misma respuesta (BOLA) |
+| `GRUPOS_NO_RESPONDE` | 503 reintentable. `grupos` no respondió y no se pudo confirmar quién administra el grupo; no se hizo nada |
 
 ## Descomposición atómica
 
@@ -164,6 +168,12 @@ Y la suma repartida es exactamente lo disponible, sin centavos sobrantes
 Dada una liquidación que no cuadra contra el mayor
 Cuando se intenta confirmar
 Entonces la transacción no confirma y se abre un incidente
+
+Dado un acuerdo de disolución APROBADO por el grupo y los dueños de las cifras respondiendo · Cuando garantia recibe el acuerdo resuelto · Entonces nace la disolución con causal ACUERDO y la masa que dicen los dueños
+
+Dado un acuerdo de disolución ya ejecutado, o uno EXPIRADO, RECHAZADO o de otro tipo · Cuando garantia recibe el acuerdo resuelto · Entonces no se ejecuta nada nuevo: sin quórum nunca se disuelve
+
+Dado un acuerdo de disolución APROBADO y los dueños de las cifras sin responder · Cuando garantia recibe el acuerdo resuelto · Entonces responde 503 reintentable y no se guarda nada
 ```
 
 ## Ver también

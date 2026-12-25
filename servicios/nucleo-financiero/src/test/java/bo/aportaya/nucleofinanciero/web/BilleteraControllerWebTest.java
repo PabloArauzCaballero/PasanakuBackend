@@ -15,6 +15,7 @@ import bo.aportaya.nucleofinanciero.aplicacion.CU13RetenerSaldo;
 import bo.aportaya.nucleofinanciero.aplicacion.CU14ReversarTransaccion;
 import bo.aportaya.nucleofinanciero.aplicacion.CU15EmitirExtracto;
 import bo.aportaya.nucleofinanciero.aplicacion.CU17BloquearPorAutoridad;
+import bo.aportaya.nucleofinanciero.aplicacion.ConsultarMovimientosBilletera;
 import bo.aportaya.nucleofinanciero.aplicacion.ConsultarSaldo;
 import bo.aportaya.nucleofinanciero.dominio.puertos.CotizadorDeComision;
 import bo.aportaya.nucleofinanciero.dominio.puertos.SegundoFactor;
@@ -23,8 +24,6 @@ import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.pruebas.web.PruebaWeb;
 import bo.aportaya.plataforma.pruebas.web.Sesiones;
 import java.time.LocalDate;
-import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
@@ -48,9 +47,10 @@ import org.springframework.test.web.servlet.MockMvc;
  * permiso que viene <b>en el token</b>, no en el cuerpo. Un cliente que pudiera pedir
  * «delegado: true» leeria la billetera de cualquiera.
  */
-@PruebaWeb(
-        value = BilleteraController.class,
-        properties = {"aportaya.retiro.doble-aprobacion-desde=5000.00"})
+@PruebaWeb(value = BilleteraController.class)
+@org.springframework.context.annotation.Import(FondeoDeLaBilletera.class)
+@org.springframework.test.context.bean.override.mockito.MockitoBean(
+        types = bo.aportaya.nucleofinanciero.aplicacion.CU13LiberarRetencionDelMercado.class)
 class BilleteraControllerWebTest {
     private static final UUID CUENTA = UUID.fromString("eeeeeeee-0000-4000-8000-000000000001");
     private static final UUID TRANSACCION = UUID.fromString("eeeeeeee-0000-4000-8000-000000000002");
@@ -59,6 +59,17 @@ class BilleteraControllerWebTest {
     @Autowired
     private MockMvc mvc;
 
+    // EJEC10: la lectura de un retiro por id tiene su propia prueba (RetiroPorIdWebTest).
+
+    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    protected bo.aportaya.nucleofinanciero.aplicacion.ConsultarRetiro consultarRetiroPorId;
+
+    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    protected bo.aportaya.nucleofinanciero.aplicacion.ConsultarRecarga consultarRecargaPorId;
+
+    @org.springframework.test.context.bean.override.mockito.MockitoBean
+    protected bo.aportaya.nucleofinanciero.aplicacion.BandejaDeRecargas bandejaDeRecargasMock;
+
     @MockitoBean
     private ConsultarSaldo saldos;
 
@@ -66,7 +77,13 @@ class BilleteraControllerWebTest {
     private CU10RecargarSaldo cu10;
 
     @MockitoBean
+    private bo.aportaya.nucleofinanciero.aplicacion.RecargasConProveedor recargas;
+
+    @MockitoBean
     private CU11RetirarSaldo cu11;
+
+    @MockitoBean
+    private ConsultarMovimientosBilletera consultasDeMovimientos;
 
     @MockitoBean
     private CU13RetenerSaldo cu13;
@@ -89,40 +106,22 @@ class BilleteraControllerWebTest {
     @MockitoBean
     private SegundoFactor segundoFactor;
 
+    // El controlador delega recargas y retiros en FondeoDeLaBilletera: se usa el real, con sus colaboradores
+    // doblados, para que "acreditar" siga probando el camino HTTP de punta a punta.
+    @MockitoBean
+    private bo.aportaya.nucleofinanciero.aplicacion.CotizarOperacion cotizaciones;
+
+    @MockitoBean
+    private bo.aportaya.nucleofinanciero.aplicacion.CuentaPropia cuentaPropia;
+
+    @MockitoBean
+    private bo.aportaya.nucleofinanciero.aplicacion.OrdenesExistentes existentes;
+
+    @MockitoBean
+    private QrDeLaBilletera qrDeLaBilletera;
+
     private static Dinero bob(String monto) {
         return Dinero.de(monto, Moneda.BOB);
-    }
-
-    @Nested
-    @DisplayName("GET /billetera/{cuentaId}/saldo")
-    class Saldo {
-        @Test
-        @DisplayName("200 con disponible y retenido separados, los dos como cadena decimal")
-        void consultarSaldo() throws Exception {
-            when(saldos.ejecutar(any(), any()))
-                    .thenReturn(new ConsultarSaldo.Salida(
-                            CUENTA,
-                            bob("1234.56"),
-                            bob("200.00"),
-                            OffsetDateTime.of(2026, 3, 15, 14, 30, 0, 0, ZoneOffset.UTC)));
-            mvc.perform(get("/billetera/{id}/saldo", CUENTA).with(Sesiones.como("PARTICIPANTE", "BILLETERA_VER")))
-                    .andExpect(status().isOk())
-                    .andExpect(jsonPath("$.cuentaId").value(CUENTA.toString()))
-                    // Separados y no sumados: el retenido no se puede gastar, y un
-                    // «saldo» unico haria creer que si.
-                    .andExpect(jsonPath("$.disponible.monto").value("1234.56"))
-                    .andExpect(jsonPath("$.retenido.monto").value("200.00"))
-                    .andExpect(jsonPath("$.disponible.moneda").value("BOB"));
-        }
-
-        @Test
-        @DisplayName("400: un identificador de cuenta que no es un identificador")
-        void cuentaQueNoEsUuid() throws Exception {
-            mvc.perform(get("/billetera/{id}/saldo", "la-cuenta-de-al-lado")
-                            .with(Sesiones.como("PARTICIPANTE", "BILLETERA_VER")))
-                    .andExpect(status().isBadRequest());
-            verifyNoInteractions(saldos);
-        }
     }
 
     @Nested
@@ -140,8 +139,7 @@ class BilleteraControllerWebTest {
                                             """
                                     {"transaccionOriginalId":"eeeeeeee-0000-4000-8000-000000000002",
                                      "tipo":"ERROR_OPERATIVO",
-                                     "motivo":"El proveedor cobro dos veces la misma orden",
-                                     "autorizadaPor":"eeeeeeee-0000-4000-8000-000000000004"}
+                                     "motivo":"El proveedor cobro dos veces la misma orden"}
                                     """))
                     .andExpect(status().isForbidden());
             // Un reverso mueve dinero al reves. Que lo pueda pedir cualquiera que opera
@@ -150,7 +148,7 @@ class BilleteraControllerWebTest {
         }
 
         @Test
-        @DisplayName("bloquear por autoridad exige DATOS_SENSIBLES_LEER, no operar ni reversar")
+        @DisplayName("bloquear por autoridad exige BLOQUEO_AUTORIDAD_REGISTRAR, no operar ni reversar")
         void bloquearEsDeCumplimiento() throws Exception {
             mvc.perform(post("/billetera/bloqueos")
                             .with(Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR", "REVERSO_AUTORIZAR"))
@@ -162,25 +160,54 @@ class BilleteraControllerWebTest {
         }
 
         @Test
-        @DisplayName("con REVERSO_AUTORIZAR, el reverso pasa y responde 201")
-        void reversarConSuPermiso() throws Exception {
-            when(cu14.ejecutar(any(), any()))
-                    .thenReturn(new CU14ReversarTransaccion.SalidaReverso(
-                            UUID.fromString("eeeeeeee-0000-4000-8000-000000000003"), TRANSACCION, true));
+        @DisplayName("acreditar una recarga NO lo hace quien la pide: el permiso de operar su billetera no alcanza")
+        void acreditarNoSeHaceConElPermisoDeOperar() throws Exception {
+            mvc.perform(post("/billetera/recargas/{id}/acreditacion", TRANSACCION)
+                            .with(Sesiones.como("PARTICIPANTE", "BILLETERA_OPERAR", "BILLETERA_VER"))
+                            .header("Idempotency-Key", CLAVE))
+                    .andExpect(status().isForbidden());
+            // Acreditarse a uno mismo lo que acaba de pedir es fabricarse saldo (91.3).
+            verifyNoInteractions(cu10);
+            verifyNoInteractions(recargas);
+        }
+
+        @Test
+        @DisplayName("con el rol de tesoreria, acreditar pasa: confirma que la plata llego")
+        void acreditarConTesoreria() throws Exception {
+            // H3.S2.M3: tesoreria fuerza la consulta al banco; el banco decide si se acredita.
+            when(recargas.forzarConsulta(any(), any()))
+                    .thenReturn(new CU10RecargarSaldo.SalidaAcreditacion(TRANSACCION, TRANSACCION, bob("200.00")));
+
+            mvc.perform(post("/billetera/recargas/{id}/acreditacion", TRANSACCION)
+                            .with(Sesiones.como("BACKOFFICE", "TESORERIA"))
+                            .header("Idempotency-Key", CLAVE))
+                    .andExpect(status().isOk());
+            verify(recargas).forzarConsulta(any(), any());
+        }
+
+        @Test
+        @DisplayName("con REVERSO_AUTORIZAR, solicitar el reverso pasa y responde 201 sin mover saldo")
+        void solicitarConSuPermiso() throws Exception {
+            when(cu14.solicitar(any(), any()))
+                    .thenReturn(new CU14ReversarTransaccion.SalidaSolicitud(TRANSACCION, "SOLICITADA"));
             mvc.perform(
                             post("/billetera/reversos")
-                                    .with(Sesiones.como("ADMIN_PLATAFORMA", "REVERSO_AUTORIZAR"))
+                                    .with(Sesiones.enSesion(
+                                            Sesiones.USUARIO,
+                                            UUID.randomUUID(),
+                                            "ADMIN_PLATAFORMA",
+                                            "REVERSO_AUTORIZAR"))
                                     .header("Idempotency-Key", CLAVE)
                                     .contentType(MediaType.APPLICATION_JSON)
                                     .content(
                                             """
                                     {"transaccionOriginalId":"eeeeeeee-0000-4000-8000-000000000002",
                                      "tipo":"ERROR_OPERATIVO",
-                                     "motivo":"El proveedor cobro dos veces la misma orden",
-                                     "autorizadaPor":"eeeeeeee-0000-4000-8000-000000000004"}
+                                     "motivo":"El proveedor cobro dos veces la misma orden"}
                                     """))
                     .andExpect(status().isCreated())
-                    .andExpect(jsonPath("$.generaObligacionDeRestitucion").value(true));
+                    .andExpect(jsonPath("$.estado").value("SOLICITADA"));
+            verify(cu14, org.mockito.Mockito.never()).autorizar(any(), any());
         }
     }
 

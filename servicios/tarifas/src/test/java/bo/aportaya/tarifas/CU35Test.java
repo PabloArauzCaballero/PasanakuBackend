@@ -162,17 +162,20 @@ class CU35Test extends BaseDeTarifas {
         ContextoSesion ctx = contextoDe(fixtura.usuario());
         transaccion.execute(t -> liquidacionCU.cerrar(new EntradaLiquidacion(periodo, 0, 0, cobrado), ctx));
 
-        assertThat(rechazaLaBase(
-                        """
-                        INSERT INTO tarifas.liquidacion_ingresos
-                            (id, periodo, fecha_inicio, fecha_fin, total_devengado, total_cobrado,
-                             total_exonerado, total_devuelto, total_incobrable, total_impuestos,
-                             total_costo_proveedores, cantidad_operaciones, estado)
-                        VALUES (gen_random_uuid(), '%s', current_date, current_date, 0, 0, 0, 0, 0, 0, 0, 0,
-                                'CERRADA')
-                        """
-                                .formatted(periodo)))
-                .contains("uq_liquidacion_ingresos_periodo");
+        // P-27: la clave es (periodo, moneda). La misma moneda dos veces la rechaza el unico; una fila «mes
+        // vacio» (moneda NULL) junto a la liquidacion en BOB la rechaza la exclusion: tampoco son dos resultados.
+        String duplicado =
+                """
+                INSERT INTO tarifas.liquidacion_ingresos
+                    (id, periodo, fecha_inicio, fecha_fin, total_devengado, total_cobrado,
+                     total_exonerado, total_devuelto, total_incobrable, total_impuestos,
+                     total_costo_proveedores, cantidad_operaciones, moneda, estado)
+                VALUES (gen_random_uuid(), '%s', current_date, current_date, 0, 0, 0, 0, 0, 0, 0, 0,
+                        %s, 'CERRADA')
+                """;
+        assertThat(rechazaLaBase(duplicado.formatted(periodo, "'BOB'")))
+                .contains("uq_liquidacion_ingresos_moneda_periodo");
+        assertThat(rechazaLaBase(duplicado.formatted(periodo, "NULL"))).contains("ex_liquidacion_ingresos_mes_vacio");
     }
 
     @Test

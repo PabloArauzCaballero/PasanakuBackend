@@ -1,0 +1,19 @@
+$ PGPASSWORD=*** python3 -I docs/trabajo/2026-12-01-ejec1-dinero-idempotencia/evidencia/verificar_deriva.py   # base 5433: dev + migracion de esta rama
+tablas del modelo en alcance: 134 · esquemas: aportes, garantia, nucleo_financiero, tarifas, entregas
+OMITIDA (GENERATED)  aportes.obligacion_aporte.saldo_pendiente
+OMITIDA (GENERATED)  nucleo_financiero.conciliacion_custodia.diferencia
+OMITIDA (GENERATED)  nucleo_financiero.conciliacion_custodia.ratio_cobertura
+OMITIDA (GENERATED)  nucleo_financiero.cuenta_billetera.saldo_total
+OMITIDA (GENERATED)  tarifas.liquidacion_ingresos.ingreso_neto
+DERIVA: 0
+exit=0
+
+## Control negativo del verificador: base con el esquema de dev SOLAMENTE (debe detectar las 4 columnas nuevas como ausentes)
+$ python3 -I verificar_deriva.py --psql "psql ... -d solo_dev"
+tablas del modelo en alcance: 134 · esquemas: aportes, garantia, nucleo_financiero, tarifas, entregas
+COLUMNA AUSENTE      entregas.deduccion_entrega.clave_idempotencia
+COLUMNA AUSENTE      garantia.abono_recuperacion.clave_idempotencia
+COLUMNA AUSENTE      garantia.movimiento_fondo.clave_idempotencia
+COLUMNA AUSENTE      tarifas.devolucion_comision.clave_idempotencia
+DERIVA: 4
+exit=1

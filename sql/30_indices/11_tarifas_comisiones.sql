@@ -40,6 +40,21 @@ CREATE INDEX IF NOT EXISTS ix_asignacion_tarifario_tarifario_id
 CREATE INDEX IF NOT EXISTS ix_asignacion_tarifario_ambito
   ON tarifas.asignacion_tarifario (ambito);
 
+CREATE UNIQUE INDEX IF NOT EXISTS uq_parametro_financiero_codigo
+  ON tarifas.parametro_financiero (codigo);
+
+CREATE INDEX IF NOT EXISTS ix_version_parametro_parametro_id
+  ON tarifas.version_parametro (parametro_id);
+
+CREATE INDEX IF NOT EXISTS ix_version_parametro_estado
+  ON tarifas.version_parametro (estado);
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_version_parametro_clave_idempotencia
+  ON tarifas.version_parametro (clave_idempotencia);
+
+CREATE INDEX IF NOT EXISTS ix_parametro_congelado_grupo_grupo_id
+  ON tarifas.parametro_congelado_grupo (grupo_id);
+
 CREATE INDEX IF NOT EXISTS ix_simulacion_tarifa_tarifario_id
   ON tarifas.simulacion_tarifa (tarifario_id);
 
@@ -58,6 +73,14 @@ CREATE INDEX IF NOT EXISTS ix_devengo_comision_concepto_tarifa_id
 CREATE INDEX IF NOT EXISTS ix_devengo_comision_tarifario_id
   ON tarifas.devengo_comision (tarifario_id);
 
+DO $nnd$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
+              JOIN pg_namespace n ON n.oid = c.relnamespace
+             WHERE n.nspname = 'tarifas' AND c.relname = 'uq_devengo_comision_cotizacion_id'
+               AND i.indnullsnotdistinct) THEN
+    DROP INDEX tarifas.uq_devengo_comision_cotizacion_id;
+  END IF;
+END $nnd$;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_devengo_comision_cotizacion_id
   ON tarifas.devengo_comision (cotizacion_id);
 
@@ -84,12 +107,6 @@ CREATE INDEX IF NOT EXISTS ix_cargo_comision_devengo_id
 
 CREATE INDEX IF NOT EXISTS ix_cargo_comision_estado
   ON tarifas.cargo_comision (estado);
-
-CREATE INDEX IF NOT EXISTS ix_exencion_comision_alcance
-  ON tarifas.exencion_comision (alcance);
-
-CREATE INDEX IF NOT EXISTS ix_exencion_comision_activa
-  ON tarifas.exencion_comision (activa);
 
 CREATE UNIQUE INDEX IF NOT EXISTS uq_campana_promocional_codigo
   ON tarifas.campana_promocional (codigo);
@@ -139,6 +156,14 @@ CREATE UNIQUE INDEX IF NOT EXISTS uq_datos_facturacion_usuario_id_numero_documen
 CREATE INDEX IF NOT EXISTS ix_lote_envio_sin_fecha_envio
   ON tarifas.lote_envio_sin (fecha_envio);
 
+DO $nnd$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
+              JOIN pg_namespace n ON n.oid = c.relnamespace
+             WHERE n.nspname = 'tarifas' AND c.relname = 'uq_lote_envio_sin_codigo_recepcion'
+               AND i.indnullsnotdistinct) THEN
+    DROP INDEX tarifas.uq_lote_envio_sin_codigo_recepcion;
+  END IF;
+END $nnd$;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_lote_envio_sin_codigo_recepcion
   ON tarifas.lote_envio_sin (codigo_recepcion);
 
@@ -154,6 +179,14 @@ CREATE INDEX IF NOT EXISTS ix_evento_significativo_sin_fecha_inicio
 CREATE INDEX IF NOT EXISTS ix_evento_significativo_sin_plazo_registro
   ON tarifas.evento_significativo_sin (plazo_registro);
 
+DO $nnd$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
+              JOIN pg_namespace n ON n.oid = c.relnamespace
+             WHERE n.nspname = 'tarifas' AND c.relname = 'uq_evento_significativo_sin_codigo_recepcion_evento'
+               AND i.indnullsnotdistinct) THEN
+    DROP INDEX tarifas.uq_evento_significativo_sin_codigo_recepcion_evento;
+  END IF;
+END $nnd$;
 CREATE UNIQUE INDEX IF NOT EXISTS uq_evento_significativo_sin_codigo_recepcion_evento
   ON tarifas.evento_significativo_sin (codigo_recepcion_evento);
 
@@ -178,8 +211,16 @@ CREATE INDEX IF NOT EXISTS ix_factura_electronica_estado_fiscal
 CREATE INDEX IF NOT EXISTS ix_nota_credito_debito_factura_id
   ON tarifas.nota_credito_debito (factura_id);
 
-CREATE UNIQUE INDEX IF NOT EXISTS uq_liquidacion_ingresos_periodo
-  ON tarifas.liquidacion_ingresos (periodo);
+DO $nnd$ BEGIN
+  IF EXISTS (SELECT 1 FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
+              JOIN pg_namespace n ON n.oid = c.relnamespace
+             WHERE n.nspname = 'tarifas' AND c.relname = 'uq_liquidacion_ingresos_moneda_periodo'
+               AND NOT i.indnullsnotdistinct) THEN
+    DROP INDEX tarifas.uq_liquidacion_ingresos_moneda_periodo;
+  END IF;
+END $nnd$;
+CREATE UNIQUE INDEX IF NOT EXISTS uq_liquidacion_ingresos_moneda_periodo
+  ON tarifas.liquidacion_ingresos (moneda, periodo) NULLS NOT DISTINCT;
 
 CREATE INDEX IF NOT EXISTS ix_liquidacion_ingresos_estado
   ON tarifas.liquidacion_ingresos (estado);

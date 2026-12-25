@@ -1,0 +1,8 @@
+# H8.M1-M3 · lectura del expediente en garantia 1.6.0 (peldaño TESTED, Postgres 16 real en Docker)
+CORRECCION: los *WebTest estan excluidos de `test`; el corredor es `webTest`. Una primera corrida con `test --tests *Web*` no ejercito nada y no cuenta como evidencia.
+$ ./gradlew :servicios:garantia:webTest  -> BUILD SUCCESSFUL, 66 tests, 0 failures (LecturaDeExpedienteWebTest 8/8: 200 detalle y lista, descargo null, 404 AP-CU25-02, 400 limite/pagina/uuid, 403 x4 roles, 401)
+$ ./gradlew :servicios:garantia:integrationTest --tests *CU25LecturaDeExpedienteTest --tests *CU25ResolucionPorCumplimientoTest
+  CU25LecturaDeExpedienteTest 7/7, CU25ResolucionPorCumplimientoTest 4/4, ArquitecturaTest 5/5, 0 failures (rol real svc_garantia + RLS)
+Defecto propio hallado por el test con base real (alias jOOQ sin campos, NPE) y corregido.
+SeguridadWebTest (sabana de 401/403 de todas las rutas) fallaba por el bean nuevo; se le agrego el MockitoBean y vuelve a verde (6/6).
+No cubierto: servicio arrancado y llamado por HTTP/gateway; auditoria de lectura (garantia no tiene bitacora de lectura).

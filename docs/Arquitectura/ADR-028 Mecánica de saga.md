@@ -14,12 +14,12 @@ fecha: 2026-08-18
 [[ADR-022 Comunicación entre servicios]] eligió saga **orquestada** para toda
 operación que cruza servicios y mueve dinero, y prometió que "el estado se persiste
 antes de cada paso" y que "si el proceso muere, otro la retoma". El saneamiento
-(`planes/20` §1.2)
+(`docs/planes/20` §1.2)
 encontró que nada de eso tenía mecanismo: sin tabla de estado, sin proceso que
 barra sagas atascadas, sin timeout de paso, sin credencial para los pasos que no
 tienen usuario, y sin un solo inventario de qué operaciones son sagas — mientras
 las fases seguían describiendo esas operaciones como transacciones ACID locales.
-El inventario ahora existe (planes/20 §2, S1–S9); este ADR fija cómo se ejecutan.
+El inventario ahora existe (docs/planes/20 §2, S1–S9); este ADR fija cómo se ejecutan.
 
 ## Decisión
 
@@ -95,7 +95,7 @@ estado sobrescrito.
   `tarifas`) la usan; los demás no la conocen.
 - `identidad` suma la emisión de tokens de cliente al contrato de la fase 3.
 - El recetario `00c` incorpora la receta de saga; las fronteras transaccionales de
-  los CU afectados quedan reescritas (planes/20 §2).
+  los CU afectados quedan reescritas (docs/planes/20 §2).
 
 ## Cómo se verifica
 
@@ -112,4 +112,4 @@ estado sobrescrito.
 
 ## Ver también
 
-[[ADR-022 Comunicación entre servicios]] · [[ADR-027 Infraestructura de mensajería en el modelo]] · [[ADR-021 Sesión, RLS y pooling]] · [[ADR-024 Autenticación y sesión distribuida]] · `planes/20 · Saneamiento del plan` · [[_Arquitectura]]
+[[ADR-022 Comunicación entre servicios]] · [[ADR-027 Infraestructura de mensajería en el modelo]] · [[ADR-021 Sesión, RLS y pooling]] · [[ADR-024 Autenticación y sesión distribuida]] · `docs/planes/20 · Saneamiento del plan` · [[_Arquitectura]]

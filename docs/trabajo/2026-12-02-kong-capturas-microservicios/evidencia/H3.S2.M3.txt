@@ -1,0 +1,50 @@
+# H3.S2.M3 — plugin jwt (RS256) con la clave pública de identidad (2026-12-03T02:25:29Z)
+# Stack: Kong (aportaya/kong:local) -> identidad REAL. Kong tomó la clave del JWKS REAL de identidad (kid publicado):
+   ['sintetica-26daf57c']
+# DOBLE DECLARADO (regla 65): solo el paso de EMISIÓN. Los códigos de verificación del alta no salen del servicio en
+# local, así que identidad corre con JWT_CLAVE_FIRMA = una clave RSA SINTÉTICA de esta sesión (no versionada) y los
+# tokens se firman con esa clave y los reclamos de EmisorDeAcceso. La VALIDACIÓN es real, en Kong y en identidad.
+
+### 1. Sin token -> 401 de Kong
+$ curl -s -i -H 'Authorization: Bearer <sin token enmascarado>' http://localhost/api/v1/permisos
+HTTP/1.1 401 Unauthorized
+WWW-Authenticate: Bearer
+X-Request-Id: 0f6c538b-919c-4456-802d-c2f59c392f12
+{"message":"Unauthorized"}
+
+### 2. Token VENCIDO (exp = ahora-120 s, firma válida) -> 401 de Kong
+$ curl -s -i -H 'Authorization: Bearer <vencido enmascarado>' http://localhost/api/v1/permisos
+HTTP/1.1 401 Unauthorized
+WWW-Authenticate: Bearer error="invalid_token"
+X-Request-Id: c0e6542e-8267-4b89-92cc-d92bd2437128
+{"exp":"token expired"}
+
+### 3. Token VÁLIDO (exp = ahora+600 s) -> 200: Kong lo deja pasar e identidad lo re-valida (98.6.1)
+$ curl -s -i -H 'Authorization: Bearer <válido enmascarado>' http://localhost/api/v1/permisos
+HTTP/1.1 200 
+X-Request-Id: 19572250-8d91-403b-8ee8-9222ffcf7269
+[{"id":"1362bbec-c299-42d0-82ad-11974022eb4b","codigo":"SEGURIDAD_ACCESO_RESTABLECER","descripcion":"Aprobar el restablecimiento de la credencial de un operador
+
+### 4. Límite: kid que identidad NO publica -> 401
+$ curl -s -i -H 'Authorization: Bearer <kid desconocido enmascarado>' http://localhost/api/v1/permisos
+HTTP/1.1 401 Unauthorized
+WWW-Authenticate: Bearer error="invalid_token"
+X-Request-Id: dedb814b-e0aa-4e65-9a49-9d44dd18f7c0
+{"message":"No credentials found for given 'kid'"}
+
+### 5. Inválido: kid correcto, firmado con OTRA clave -> 401
+$ curl -s -i -H 'Authorization: Bearer <firma ajena enmascarado>' http://localhost/api/v1/permisos
+HTTP/1.1 401 Unauthorized
+WWW-Authenticate: Bearer error="invalid_token"
+X-Request-Id: f5aa1155-1289-4862-8155-33ea295082d2
+{"message":"Invalid signature"}
+
+### 6. Token en la query (?jwt=<válido>) NO se acepta (uri_param_names: [], regla 90.2.2)
+{"message":"Unauthorized"} -> 401
+### 7. Ruta pública (@Publico) sin token: POST /api/v1/sesiones no la corta Kong (responde identidad, 400 por cuerpo vacío)
+400
+### 8. Ruta protegida del MISMO prefijo sin token: POST /api/v1/sesiones/desafios -> 401 de Kong
+{"message":"Unauthorized"} -> 401
+
+Fuentes: jwt/schema.lua y jwt/daos.lua (key_claim_name, claims_to_verify, uri_param_names, jwt_secrets.rsa_public_key/algorithm) del tag 3.9.1.
+Doc (no alcanzable desde la sesión): https://docs.konghq.com/hub/kong-inc/jwt/configuration/

@@ -1,0 +1,32 @@
+$ gh api repos/PabloArauzCaballero/PasanakuBackend/commits/ce8de62fe/check-runs (head del PR #590, mergeado 2026-12-04T14:16:41Z)
+App — goldens (Linux) · success
+App — navegación en simulador iOS (macOS) · success
+Base efimera, semillas y permisos · success
+Bóveda, seguridad, carriles y despliegue coherentes · success
+Contratos y clientes generados · success
+Dependencias vulnerables (OSV-Scanner) / osv-scan · success
+Dependencias, secretos e imagen · success
+Detectar impacto del cambio · success
+Esquema, semillas y prueba de humo sobre PostgreSQL real · success
+Formato, reglas propias y compilacion · success
+Frontend — Flutter y Angular (ADR-044) · success
+La boveda y el esquema no divergen · success
+Los cinco corredores · success
+Punta a punta financiero — nucleo-financiero y outbox · skipped
+Punta a punta — solo en main · skipped
+Release iOS (macOS) · failure
+Trivy · success
+bootJar y docker build, multietapa y sin root · success
+osv-scanner · success
+
+Único rojo: Release iOS (macOS), job 145098442658, paso «release-ios · deep link (simulador)». Firma (log del job):
+2026-12-04T14:39:24.1399060Z 	2026-12-04 14:39:24.109039+0000 RunnerUITests-Runner[43190:124249] [Default] Error while discovering and preparing to run tests: Error Domai
+2026-12-04T14:39:24.9991560Z 	)" UserInfo={NSLocalizedDescription=Exception raised during test suite construction: _XCTestCaseInterruptionException: Interrupting test
+2026-12-04T14:40:34.7525530Z 		RunnerUITests-Runner (43190) encountered an error (Exception raised during test suite construction: _XCTestCaseInterruptionException: Inter
+2026-12-04T14:40:35.5178880Z 	** TEST EXECUTE FAILED **
+
+La firma NO es la del intermitente de deep_link_test 02 (#465): ahí 02 corre y vence esperando «Invitación al grupo» (docs/trabajo/2026-12-05-deep-link-intermitente/evidencia/00-fallas-previas.txt). Acá 02 no llega a correr: XCTest se interrumpe al construir la suite tras 01.
+
+$ gh api repos/PabloArauzCaballero/PasanakuBackend/compare/ce8de62fe...031803d2e → ahead behind_by=0
+$ gh api repos/PabloArauzCaballero/PasanakuBackend/actions/jobs/146297527532 → Release iOS (macOS) · success · release-ios · deep link (simulador) success
+El mismo código (031803d2e contiene a #590) pasa ese paso: el rojo no es determinista, pero queda SIN clasificar (no se reprodujo).

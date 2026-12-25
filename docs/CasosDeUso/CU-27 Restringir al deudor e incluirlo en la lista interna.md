@@ -76,6 +76,8 @@ normas: [ASFI Consumidor Financiero, protección de datos, debido proceso]
 - Ningún usuario queda restringido después de pagar, sin que nadie tenga que
   acordarse de sacarlo.
 
+> **H3.S6.M1 · solo se restringe un incumplimiento FIRME** (regla 91.4, supuesto A1 *a confirmar con Pablo*): el plazo de descargo venció sin descargo, o el descargo fue rechazado y venció el plazo de apelación, o la apelación fue rechazada. Con un descargo sin resolver, una apelación abierta o el expediente cerrado a favor de la persona, el caso de uso rechaza con `AP-CU27-08 INCUMPLIMIENTO_NO_FIRME`. La deducción vive en `Firmeza` (función pura con el reloj por argumento).
+
 ## Contrato · `openapi/garantia.yaml`
 
 ```ts
@@ -110,6 +112,8 @@ export const ErroresCU27 = {
   DEUDA_NO_SALDADA:      'AP-CU27-03',
   MISMO_OPERADOR:        'AP-CU27-04',
   NIVEL_DESPROPORCIONADO:'AP-CU27-05',
+  APLICA_EL_RESTRINGIDO: 'AP-CU27-06',
+  RECLAMO_EN_CURSO:       'AP-CU27-07',
 } as const
 ```
 
@@ -120,6 +124,8 @@ export const ErroresCU27 = {
 | `DEUDA_NO_SALDADA` | Se intenta levantar con saldo pendiente |
 | `MISMO_OPERADOR` | Quien levanta es quien aplicó (`R-SEG-04`) |
 | `NIVEL_DESPROPORCIONADO` | El nivel pedido excede el que la política asigna a esa causa |
+| `APLICA_EL_RESTRINGIDO` | Quien aplica la restriccion es el propio restringido (`R-SEG-04`) |
+| `RECLAMO_EN_CURSO` | La persona tiene un reclamo que frena la deuda ejecutable, o cumplimiento no contesto algo entendible: una restriccion no queda firme sobre una deuda en reclamo (H13.S1.M6, regla 91.4) |
 
 ## Descomposición atómica
 
@@ -178,8 +184,48 @@ Y sus restricciones dejan de estar vigentes
 Dada una deuda castigada por incobrable
 Cuando corre el proceso de castigo
 Entonces la restricción sigue vigente
+
+# Lo que levanta la restriccion, por moneda (B-10, reglas 91.1.2 y 91.1.5)
+Dado un restringido con dos deudas vivas en BOB
+Entonces moneda BOB y porMoneda con la suma
+
+Dado un restringido con deuda viva solo en USD
+Entonces moneda USD: la moneda sale de la fila
+
+Dado un restringido con deudas vivas en BOB y en USD
+Entonces moneda vacia, montoQueLaLevanta null y una suma correcta por moneda; la deuda PAGADA no cuenta
+
+Dado un restringido sin deudas vivas
+Entonces moneda vacia, porMoneda vacio y monto cero
+
+Dado un usuario con deuda viva pero sin restriccion vigente
+Entonces no vigente y porMoneda vacio
+
+Dado un incumplimiento sin descargo
+Cuando el reloj pasa del plazo de descargo vigente al plazo vencido
+Entonces no se restringe antes de vencer y sí después
+
+Dado un descargo presentado y sin resolver
+Cuando pasa el plazo de descargo
+Entonces no se restringe a nadie
+
+Dado un descargo rechazado
+Cuando el reloj pasa del plazo de apelación vigente al plazo vencido
+Entonces no se restringe antes de vencer y sí después
+
+Dado un descargo rechazado y apelado
+Cuando pasan todos los plazos con la apelación abierta
+Entonces no se restringe a nadie
+
+Dada una apelación aceptada por otra persona
+Cuando se intenta restringir
+Entonces el expediente queda subsanado y no se restringe nunca
+
+Dada una apelación rechazada por otra persona
+Cuando se restringe al deudor
+Entonces la restricción se crea y la sanción queda firme con su fecha
 ```
 
 ## Ver también
 
-[[CU-17 Bloquear saldo por orden de autoridad]] · [[CU-25 Declarar el incumplimiento con descargo y evidencia]] · [[CU-26 Ejecutar el aval y subrogar la deuda]] · [[CU-52 Atender un reclamo en plazo]] · [[CU-68 Postular a un grupo y ser emparejado]] · [[CU-97 Anticipar el riesgo con alertas tempranas]]
+[[CU-17 Bloquear saldo por orden de autoridad]] · [[CU-25 Declarar el incumplimiento con descargo y evidencia]] · [[CU-26 Ejecutar el aval y subrogar la deuda]] · [[CU-52 Atender un reclamo en plazo]] · [[CU-68 Postular a un grupo y ser emparejado]] · [[CU-97 Anticipar el riesgo con alertas tempranas]] · [[CU-134 Directorio y ficha del participante, y suspensión o bloqueo de su cuenta por seguridad con debido proceso]]

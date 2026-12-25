@@ -36,7 +36,7 @@ const List<Lamina> laminasDelTour = [
   ),
   (
     arte: ArteSorteoALaVista.new,
-    etiqueta: 'La rueda del sorteo y su marca de inicio',
+    etiqueta: 'Un orden de turnos marcado desde el inicio',
     titulo: TextosIdentidad.tour3Titulo,
     destacado: TextosIdentidad.tour3Destacado,
     texto: TextosIdentidad.tour3Texto,

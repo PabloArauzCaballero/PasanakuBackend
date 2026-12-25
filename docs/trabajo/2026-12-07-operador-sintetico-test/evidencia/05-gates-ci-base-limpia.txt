@@ -1,0 +1,10 @@
+aplicar rc=0
+verificaciones rc=0
+humo rc=0 FALLA=0
+semillas1 rc=0
+semillas2 rc=0
+dev1 rc=0 factores_op=1
+dev2 rc=0 factores_op=1
+  OK    · los 5 operadores de dev tienen TOTP y pueden entrar
+TODO OK · 16 aviso(s)
+TODO OK

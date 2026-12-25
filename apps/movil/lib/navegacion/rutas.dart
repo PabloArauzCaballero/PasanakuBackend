@@ -3,13 +3,21 @@ import 'package:aportaya_diseno/tokens/tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import '../dominio/diagnostico_api.dart';
 import '../pantallas/alianzas/rutas.dart';
 import '../pantallas/billetera/rutas.dart';
+import '../pantallas/conversaciones/rutas.dart';
 import '../pantallas/identidad/rutas.dart';
+import '../pantallas/identidad/pantalla_estado_de_verificacion.dart';
+import '../pantallas/identidad/pantalla_identidad_requerida.dart';
+import '../pantallas/identidad/pantalla_verificar_identidad.dart';
 import '../pantallas/notificaciones/rutas.dart';
 import '../pantallas/pasanaku/rutas.dart';
 import '../pantallas/soporte/rutas.dart';
 import 'enlaces_profundos.dart';
+import 'acceso_a_rutas.dart';
+import 'escritorio/emergentes.dart';
+import '../proveedores/sesion.dart';
 import 'shell.dart';
 
 /// **El enchufe por dominio.** Lo escribe el shell (F2) UNA vez y se congela: cada
@@ -24,71 +32,119 @@ import 'shell.dart';
 /// que encontrarse con qué es AportaYa y cómo entrar, no con el tablero de una cuenta
 /// que todavía no es suya. Las pruebas que van directo a una pantalla de adentro pasan
 /// su ruta explícitamente.
-GoRouter crearEnrutador({String inicial = '/portada'}) => GoRouter(
-  initialLocation: inicial,
-  redirect: (context, state) {
-    final interna = rutaInternaDesde(state.uri);
-    return interna;
-  },
-  routes: [
-    StatefulShellRoute.indexedStack(
-      builder: (context, state, navigationShell) =>
-          ShellPrincipal(navigationShell: navigationShell),
-      branches: [
-        StatefulShellBranch(routes: rutasBilletera),
-        StatefulShellBranch(
-          // Sin esto, la rama arranca en su primera ruta declarada. Para `identidad`
-          // esa primera ruta es `/identidad`, que es **iniciar sesión**: tocar
-          // «Perfil» dejaba a alguien ya identificado frente a un formulario de login.
-          // Cada rama dice explícitamente cuál es su casa.
-          initialLocation: '/pasanaku/mi-estado',
-          routes: [
-            ...rutasPasanaku,
-            // Marcador del shell hasta que el carril M3 llene `pasanaku/rutas.dart`
-            // (ficha `F5`): la ruta es `/pasanaku`, distinta de cualquier subruta
-            // que M3 vaya a declarar (`/pasanaku/...`), así que no hay colisión el
-            // día que ese archivo deje de estar vacío.
-            GoRoute(
-              path: '/pasanaku',
-              builder: (context, state) =>
-                  const _AunNoDisponible(dominio: 'Grupos'),
-            ),
-          ],
+GoRouter crearEnrutador({
+  String inicial = '/portada',
+  required Sesion sesion,
+}) => conEmergentes(
+  // R-D-15: cada navegador avisa sus diálogos y hojas, para apagar el menú de escritorio.
+  (emergentes) => GoRouter(
+    observers: [emergentes.observador()],
+    initialLocation: inicial,
+    refreshListenable: sesion,
+    redirect: (context, state) {
+      final interna = rutaInternaDesde(state.uri);
+      if (interna != null) registrarEnlaceRecibido(state.uri);
+      final destino = interna == null ? state.uri : Uri.parse(interna);
+      return decidirRuta(
+            estado: sesion.estado,
+            destino: destino,
+            requiereVerificacion: sesion.requiereVerificacion,
+          ) ??
+          interna;
+    },
+    routes: [
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) =>
+            ShellPrincipal(navigationShell: navigationShell),
+        branches: [
+          StatefulShellBranch(
+            observers: [emergentes.observador()],
+            routes: rutasBilletera,
+          ),
+          StatefulShellBranch(
+            observers: [emergentes.observador()],
+            // Sin esto, la rama arranca en su primera ruta declarada. Para `identidad`
+            // esa primera ruta es `/identidad`, que es **iniciar sesión**: tocar
+            // «Perfil» dejaba a alguien ya identificado frente a un formulario de login.
+            // Cada rama dice explícitamente cuál es su casa.
+            initialLocation: '/pasanaku/mi-estado',
+            routes: [
+              ...rutasPasanaku,
+              // Marcador del shell hasta que el carril M3 llene `pasanaku/rutas.dart`
+              // (ficha `F5`): la ruta es `/pasanaku`, distinta de cualquier subruta
+              // que M3 vaya a declarar (`/pasanaku/...`), así que no hay colisión el
+              // día que ese archivo deje de estar vacío.
+              GoRoute(
+                path: '/pasanaku',
+                builder: (context, state) =>
+                    const _AunNoDisponible(dominio: 'Grupos'),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            observers: [emergentes.observador()],
+            initialLocation: '/identidad/perfil',
+            routes: [
+              ...rutasIdentidad,
+              // idem, para `identidad/rutas.dart` (carril M1, ficha `F3`).
+              GoRoute(
+                path: '/identidad',
+                builder: (context, state) =>
+                    const _AunNoDisponible(dominio: 'Perfil'),
+              ),
+            ],
+          ),
+          // La quinta rama: el centro de ayuda. Tiene pila propia a propósito — se entra
+          // a buscar cómo se hace algo y se vuelve a lo que uno estaba haciendo, sin
+          // perder el lugar.
+          StatefulShellBranch(
+            observers: [emergentes.observador()],
+            initialLocation: '/soporte/ayuda',
+            routes: rutasSoporte,
+          ),
+          // CORR-C: la tienda de aliados (rama 4).
+          StatefulShellBranch(
+            observers: [emergentes.observador()],
+            initialLocation: rutaDeLaTienda,
+            routes: rutasAlianzas,
+          ),
+        ],
+      ),
+      // Portada e ingreso van acá arriba, fuera del shell: son lo que se ve **antes**
+      // de tener sesión, y una barra de pestañas debajo de un formulario de acceso
+      // ofrece destinos a los que todavía no se puede ir.
+      ...rutasDeEntrada,
+      GoRoute(
+        path: rutaDeVerificacionDeSesion,
+        name: 'sesion.verificacion',
+        builder: (context, state) => PantallaDeEstadoDeVerificacion(
+          usuarioId: sesion.usuarioIdActual!,
+          sesionActiva: true,
         ),
-        StatefulShellBranch(
-          initialLocation: '/identidad/perfil',
-          routes: [
-            ...rutasIdentidad,
-            // idem, para `identidad/rutas.dart` (carril M1, ficha `F3`).
-            GoRoute(
-              path: '/identidad',
-              builder: (context, state) =>
-                  const _AunNoDisponible(dominio: 'Perfil'),
-            ),
-          ],
+      ),
+      // Verificación diferida (2026-10-17): fuera del shell, a pantalla completa.
+      GoRoute(
+        path: rutaDeIdentidadRequerida,
+        name: 'identidad.requerida',
+        builder: (context, state) => PantallaIdentidadRequerida(
+          volver: state.uri.queryParameters['volver'],
         ),
-        // La quinta rama: el centro de ayuda. Tiene pila propia a propósito — se entra
-        // a buscar cómo se hace algo y se vuelve a lo que uno estaba haciendo, sin
-        // perder el lugar.
-        StatefulShellBranch(
-          initialLocation: '/soporte/ayuda',
-          routes: rutasSoporte,
+      ),
+      GoRoute(
+        path: rutaDeVerificarIdentidad,
+        name: 'identidad.verificar',
+        builder: (context, state) => const PantallaVerificarIdentidad(),
+      ),
+      ...rutasDeInvitacion,
+      ...rutasNotificaciones,
+      ...rutasConversaciones,
+    ],
+    errorBuilder: (context, state) => Scaffold(
+      body: SafeArea(
+        child: EstadoError(
+          error: StateError('Ruta no encontrada: ${state.uri}'),
+          reintentar: () => context.go(inicial),
         ),
-      ],
-    ),
-    // Portada e ingreso van acá arriba, fuera del shell: son lo que se ve **antes**
-    // de tener sesión, y una barra de pestañas debajo de un formulario de acceso
-    // ofrece destinos a los que todavía no se puede ir.
-    ...rutasDeEntrada,
-    ...rutasDeInvitacion,
-    ...rutasAlianzas,
-    ...rutasNotificaciones,
-  ],
-  errorBuilder: (context, state) => Scaffold(
-    body: SafeArea(
-      child: EstadoError(
-        error: StateError('Ruta no encontrada: ${state.uri}'),
-        reintentar: () => context.go(inicial),
       ),
     ),
   ),

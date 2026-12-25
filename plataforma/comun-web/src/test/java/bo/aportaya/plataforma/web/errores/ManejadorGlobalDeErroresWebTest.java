@@ -3,6 +3,7 @@ package bo.aportaya.plataforma.web.errores;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -185,6 +186,26 @@ class ManejadorGlobalDeErroresWebTest {
                     .andExpect(jsonPath("$.codigo").value("AP-CU21-03"))
                     .andExpect(jsonPath("$.mensaje").value("El aporte no cubre la obligacion."))
                     .andExpect(jsonPath("$.detalle.faltan").value("35.00"))
+                    .andExpect(jsonPath("$.trazaId").exists());
+        }
+
+        @Test
+        @DisplayName("410: una operacion retirada sale con su codigo, no como regla de negocio ni como 500")
+        void operacionRetirada() throws Exception {
+            mvc.perform(get("/ensayo/retirada").with(Sesiones.como("PARTICIPANTE", CON_PERMISO_DE_LECTURA)))
+                    .andExpect(status().isGone())
+                    .andExpect(jsonPath("$.codigo").value("AP-CU21-09"))
+                    .andExpect(jsonPath("$.trazaId").exists());
+        }
+
+        @Test
+        @DisplayName("503: un servicio que no contesta sale con su codigo y Retry-After, no como 422 ni como 500")
+        void servicioNoDisponible() throws Exception {
+            mvc.perform(get("/ensayo/servicio-no-disponible")
+                            .with(Sesiones.como("PARTICIPANTE", CON_PERMISO_DE_LECTURA)))
+                    .andExpect(status().isServiceUnavailable())
+                    .andExpect(header().string("Retry-After", "60"))
+                    .andExpect(jsonPath("$.codigo").value("AP-CU64-09"))
                     .andExpect(jsonPath("$.trazaId").exists());
         }
 

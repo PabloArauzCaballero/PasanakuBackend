@@ -1,0 +1,8 @@
+entregas:test tests=69 skipped=0 failures=0 errors=0
+entregas:webTest tests=110 skipped=0 failures=0 errors=0
+transparencia:test tests=27 skipped=0 failures=0 errors=0
+transparencia:webTest tests=64 skipped=0 failures=0 errors=0
+tarifas:test tests=34 skipped=0 failures=0 errors=0
+tarifas:webTest tests=66 skipped=0 failures=0 errors=0
+garantia:test tests=69 skipped=0 failures=0 errors=0
+garantia:webTest tests=66 skipped=0 failures=0 errors=0

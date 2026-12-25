@@ -6,20 +6,96 @@
 #   Una ruta fuera de ellos es un rechazo automatico, no una discusion de diseno.
 #   Toda ruta exige sesion: 401 sin token, 403 con rol insuficiente.
 #
-# BORRADOR DE LA FASE 0 (planes/01 §0.8). El carril dueno lo amplia; NO puede
+# BORRADOR DE LA FASE 0 (docs/planes/01 §0.8). El carril dueno lo amplia; NO puede
 # romperlo sin avisar, y la prueba de contrato falla en el CI del que rompe.
 openapi: 3.1.0
 info:
   title: identidad
-  version: 1.0.0
+  version: 2.6.0   # 2.6.0 = SUPER_ADMIN: clave, codigoCorreo y TOTP confirmado obligatorios antes de emitir sesion. 2.5.0 = L3 2026-12-12 (aditivo): GET /cuentas-servicio/candidatas (listarCandidatasACuentaDeServicio). 2.4.0 = L2 (aditivo): `consultarFactorTotp` (GET /sesion/factores/totp) y `iniciarRotacionTotp` (POST /sesion/factores/totp/rotacion, step-up con el codigo del TOTP actual); confirmar un enrolamiento de rotacion desactiva el TOTP anterior. 2.3.0 = F1.L4.M13 + F1.L4.M10 (semantica, sin cambio de forma): el alta (`registrarUsuario`) y el codigo de correo (`solicitarVerificacionCorreo`) ya NO responden 422 AP-CU01-03; un dato registrado recibe la misma respuesta que uno libre y se avisa al dueno. 2.2.0 = dec11 lote8 (aditivo): `tipoDeFactor` opcional en la salida de abrirDesafioDeStepUp. 2.1.0 = F1.L4.M17 (aditivo): `ligadura` opcional en abrirDesafioDeStepUp para ligar la evidencia de un retiro a ese retiro. 1.3.0 = H4.S3.M4: las 10 operaciones del expediente se mudaron a kyc.yaml con la MISMA ruta publica (Kong); + 2 internas para kyc
   description: >-
     Servicio identidad. Un caso de uso = una operacion, con el codigo CU en el
     operationId. Los importes viajan como CADENA decimal, nunca como number.
+
+
+    2.2.0 (2026-12-10) · dec11 lote8, ADITIVO: `SalidaDesafioDeStepUp` suma `tipoDeFactor` opcional (TOTP, CORREO, SMS,
+    WHATSAPP, RESPALDO): el factor con que se va a verificar el desafio. La app lo usa para decir de donde sale el codigo
+    (la app de autenticacion o el mensaje que se envio) y para ofrecer el reenvio solo cuando hay un mensaje que reenviar.
+    Ninguna operacion existente cambia; un cliente que lo ignora sigue funcionando.
+
+
+    2.0.0 (2026-12-10) · D25 (Pablo, 2026-12-09), INCOMPATIBLE: se retira `activarRolOrganizador`
+    (`POST /usuarios/{usuarioId}/roles/organizador`, CU-90 via basica) y sus esquemas `EntradaRolOrganizador` y
+    `RolOrganizadorActivado`. Firmaba el contrato de organizador en `organizador`, que ya no lo ofrece (organizador
+    2.0.0), y concedia el rol ORGANIZADOR. La ruta responde 404; nadie la llamaba (la pantalla de la app ya se habia
+    retirado). Quien crea un grupo con KYC aprobado lo administra sin ese rol (grupos 3.0.0, ADR-072).
+
+
+    1.4.0 (2026-12-05) · MARKETPLACE OLA 2 (CU-145; ADR-065), aditivo: prefijo propio `/usuarios-de-socio` con
+    `invitarUsuarioDeSocio` y `revocarAccesoDeSocio`, solo `SERVICIO_PUBLICIDAD`. La aceptacion reusa la de la invitacion
+    de operador con el proposito nuevo INVITACION_SOCIO. Ninguna operacion existente cambia.
 
 servers:
   - url: /api/v1
 
 paths:
+  /usuarios/verificaciones/correo:
+    post:
+      operationId: solicitarVerificacionCorreo
+      summary: Enviar el codigo que confirma el correo del alta
+      description: >-
+        Genera un OTP de seis digitos, guarda solamente su hash y lo envia al correo.
+        La respuesta nunca incluye el codigo. Ruta publica porque ocurre antes de que
+        exista la cuenta.
+
+        **Sin enumeracion de cuentas (F1.L4.M13, 2.3.0).** Un correo que ya tiene cuenta recibe EXACTAMENTE la
+        misma respuesta que uno libre: el mismo `202`, el mismo cuerpo y el mismo margen de tiempo (la respuesta
+        espera un piso configurable). La diferencia es que el codigo NO se envia a quien escribe: a la persona
+        duena del correo se le avisa por ese canal («alguien intento abrir una cuenta con tus datos; si fuiste vos,
+        ingresa o recupera tu clave»), con un tope de avisos por persona y por dia. El codigo preparado en ese caso
+        no lo conoce nadie, asi que no se puede confirmar. Ya no existe el `422 AP-CU01-03` con `detalle.campo = correo`
+        en esta ruta (2.1.0 lo devolvia; el cliente no debe depender de el).
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SolicitudVerificacionCorreo' }
+      responses:
+        '202':
+          description: Codigo aceptado para envio
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VerificacionCorreoSolicitada' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU01-07 envio fallido · AP-CU01-08 limite de codigos. (AP-CU01-03 ya no se devuelve aca: F1.L4.M13)
+
+  /usuarios/verificaciones/correo/{verificacionId}/confirmacion:
+    post:
+      operationId: confirmarVerificacionCorreo
+      summary: Confirmar el codigo recibido por correo
+      description: >-
+        Consume el codigo si coincide, sigue vigente y conserva intentos. Un codigo
+        incorrecto nunca confirma el correo y suma un intento fallido.
+      parameters:
+        - name: verificacionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ConfirmacionVerificacionCorreo' }
+      responses:
+        '200':
+          description: Correo confirmado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VerificacionCorreoConfirmada' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
   /usuarios:
     post:
       operationId: registrarUsuario          # CU-01
@@ -28,6 +104,16 @@ paths:
         Una transaccion: usuario, KYC, debida diligencia, calificacion de riesgo,
         expediente y cuenta de billetera. Ruta publica: es el unico momento en que
         todavia no hay sesion.
+
+        **Sin enumeracion de cuentas (F1.L4.M13, 2.3.0).** Un telefono, un correo o un documento que ya tienen
+        cuenta reciben EXACTAMENTE la misma respuesta que uno libre: el mismo `202`, la misma forma de cuerpo
+        (un `usuarioId`, el `estado` que habria tenido y un `tokenDeAlta`) y el mismo margen de tiempo. No se crea ni se
+        escribe nada de quien escribe; el `usuarioId` devuelto en ese caso no corresponde a ninguna cuenta. Al DUENO del
+        dato se le avisa por su canal verificado («alguien intento abrir una cuenta con tus datos; si fuiste vos,
+        ingresa o recupera tu clave»), con un tope de avisos por persona y por dia. Las validaciones (clave, contrato,
+        licencia, tope del piloto, correo confirmado) corren igual, para que un error no delate la cuenta. El cliente NO
+        debe esperar `AP-CU01-03` de esta ruta: el paso siguiente del alta (subir las fotos con el `tokenDeAlta`) es el
+        que le dice, sin revelar nada, que si la cuenta ya era suya puede ingresar o recuperar su clave.
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
       requestBody:
@@ -38,7 +124,11 @@ paths:
       responses:
         '202':
           description: >-
-            Alta aceptada. El usuario queda PENDIENTE_VERIFICACION y NO opera
+            Alta aceptada. Sin `documento`, la cuenta queda INCOMPLETO_KYC: puede
+            ingresar y conocer la app, y envia su documento despues con
+            `POST /usuarios/{usuarioId}/verificacion`, cuando quiere operar (2026-10-17).
+
+            Con `documento`, el usuario queda PENDIENTE_VERIFICACION y NO opera
             todavia: la debida diligencia la hace `cumplimiento` y la billetera la
             abre `nucleo-financiero` al consumir `identidad.usuario_registrado`.
 
@@ -53,8 +143,17 @@ paths:
         '422':
           $ref: '#/components/responses/ReglaDeNegocio'
           # AP-CU01-01 KYC_RECHAZADO · AP-CU01-02 COINCIDENCIA_EN_LISTA
-          # AP-CU01-03 CUENTA_YA_EXISTE (R-BIL-04) · AP-CU01-04 CONTRATO_NO_ACEPTADO
+          # AP-CU01-03 CUENTA_YA_EXISTE: ya NO lo devuelve esta operacion (F1.L4.M13, 2.3.0); queda en el catalogo
+          # solo para las demas rutas que lo usaban. · AP-CU01-04 CONTRATO_NO_ACEPTADO
           # AP-CU01-05 SERVICIO_NO_AUTORIZADO (R-LIC-01)
+          # AP-CU01-14 LIMITE_DEL_PILOTO_DE_PERSONAS (D31: ya hay `detalle.maximo` personas con plaza; 422; con maximo 0 es
+          #            la pausa de altas. Parametro `aportaya.piloto.max-personas`, fuente: Pablo, D31, 2026-12-09)
+          # AP-CU01-06 CLAVE_RECHAZADA: corta, o derivada del telefono o del documento
+          # AP-CU01-07 DOCUMENTO_VENCIDO: la fecha de vencimiento ya paso
+          # AP-CU01-12 VERIFICACION_YA_INICIADA (solo en POST /usuarios/{id}/verificacion)
+          # (F1.L4.M13: el detalle.campo de AP-CU01-03 ya no se emite en el alta; era el oraculo de enumeracion.)
+          # Si dos altas con el mismo dato se cruzan, la segunda rebota en el indice
+          # unico y sale 409 AP-BD-01 (ver skill errores-api), nunca 500.
 
   /sesiones:
     post:
@@ -81,167 +180,427 @@ paths:
           # AP-CU04-03 FACTOR_REQUERIDO   · AP-CU04-04 TOKEN_VENCIDO
           # AP-CU04-05 DEMASIADOS_INTENTOS · AP-CU04-06 FACTOR_NO_ENROLADO
           # AP-CU04-07 FACTOR_NO_ADMISIBLE (R-SEG-10)
+          # AP-CU04-02 tambien para cuenta no habilitada (SUSPENDIDO, BLOQUEADO_SEGURIDAD, BAJA_VOLUNTARIA, BAJA_LABORAL, ELIMINADO)
+          # AP-CU04-13 TRIPLE_FACTOR_REQUERIDO: SUPER_ADMIN necesita codigoCorreo y TOTP, ademas de su credencial.
+          # AP-CU04-10 FACTOR_ENVIADO_POR_CORREO: el codigo ya salio al correo verificado (vence en 10 minutos)
+      # Con `plataforma: WEB` la respuesta 200 trae ademas `Set-Cookie: aportaya_refresco`
+      # (HttpOnly; Secure; SameSite=Strict; Path=/api/v1/sesion), el refresh de ADR-010.
+      # Android/iOS reciben el refresh rotatorio en tokenRefresco (cuerpo); WEB lo recibe
+      # solo en cookie. El valor en claro no se registra y en la base se guarda su SHA-256.
 
-  /identidad/verificaciones:
-    get:
-      operationId: listarVerificaciones
-      summary: La cola de expedientes esperando una decision humana
-      description: >-
-        El portal de riesgo. Devuelve quien espera, desde cuando y que fotos tiene
-        cargadas — nunca las fotos en si, que se piden una por una y quedan en la
-        bitacora como cualquier lectura de dato personal.
-      parameters:
-        - name: estado
-          in: query
-          required: false
-          schema: { type: string, enum: [PENDIENTE, EN_REVISION, APROBADA, RECHAZADA] }
-      responses:
-        '200':
-          description: Los expedientes
-          content:
-            application/json:
-              schema:
-                type: array
-                items: { $ref: '#/components/schemas/ExpedienteEnRevision' }
-
-  /identidad/verificaciones/{verificacionId}/fotos/{cara}:
-    get:
-      operationId: verFotoDelExpediente
-      summary: Un enlace de vigencia corta para mirar una foto del expediente
-      description: >-
-        Devuelve una URL temporal, no el binario: asi el servidor no proxea megabytes
-        y el enlace muere solo. Cada llamada es una lectura de dato personal y queda
-        registrada.
-      parameters:
-        - name: verificacionId
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
-        - name: cara
-          in: path
-          required: true
-          schema: { type: string, enum: [ANVERSO, REVERSO, SELFIE] }
-      responses:
-        '200':
-          description: El enlace
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/EnlaceDeFoto' }
-        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
-
-  /identidad/verificaciones/{verificacionId}/fotos/{cara}/contenido:
-    get:
-      operationId: verContenidoDeFoto
-      summary: Los bytes de una foto del expediente, servidos por el servicio dueno
-      description: >-
-        El binario, no un enlace. `verFotoDelExpediente` devuelve una URL prefirmada
-        contra el almacen, y el almacen NO es publico: vive en la red interna, sin
-        puerto publicado ni dominio, que es como lo quiere el ADR-034 —«el binario no
-        se sirve nunca directo»—. Esa URL sirve entre servicios y es inservible en un
-        navegador, que no resuelve `minio:9000`.
-
-        Aca lo entrega el servicio dueno de la tabla, que valida sesion y permiso
-        antes de leer un solo byte, y la lectura queda en la bitacora como cualquier
-        otra lectura de dato personal. Son fotos de cedula de a una, no megabytes de
-        video: proxearlas cuesta menos que abrir el almacen al mundo.
-      parameters:
-        - name: verificacionId
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
-        - name: cara
-          in: path
-          required: true
-          schema: { type: string, enum: [ANVERSO, REVERSO, SELFIE] }
-      responses:
-        '200':
-          description: La foto
-          content:
-            application/octet-stream:
-              schema: { type: string, format: binary }
-        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
-
-  /identidad/verificaciones/{verificacionId}/decision:
+  /sesion/refrescar:
     post:
-      operationId: resolverVerificacion
-      summary: Aprobar o rechazar la verificacion, a mano
+      operationId: renovarSesion              # CU-04 · ADR-010
+      summary: Renovar el acceso con cookie web o refresh del cuerpo móvil
       description: >-
-        La decision es de una persona y queda con su nombre: `revisada_por` guarda
-        quien decidio y `motivo_rechazo` por que. Rechazar sin motivo no se admite —
-        a quien le rechazan la cuenta tiene derecho a saber por que.
+        Pública por token de acceso. WEB usa la cookie `aportaya_refresco`
+        (HttpOnly, Secure, SameSite=Strict); Android/iOS envían `refresco` en el cuerpo
+        JSON y reciben el siguiente token en el cuerpo. Si llegan ambas credenciales,
+        se prefiere la cookie. Cada uso rota el refresh. Reusar uno ya rotado
+        revoca la familia y la sesion (R-SEG-09); dos usos casi simultaneos del mismo
+        refresh (ventana de gracia corta) responden 401 sin revocar. Sin credencial,
+        vencida, revocada o reusada -> 401.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaRenovacion' }
+      responses:
+        '200':
+          description: Acceso renovado; el refresh rotado vuelve por el mismo canal de entrada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaRenovacion' }
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+          # AP-SES-01 sin refresh valido (ausente, vencido, revocado o reusado)
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU04-08 POLITICA_FALTANTE: no hay fila REFRESCO_SESION en politica_token
+
+  /sesion:
+    delete:
+      operationId: cerrarSesion
+      summary: Cerrar la sesión autenticada actual
+      description: >-
+        Revoca de forma idempotente la sesión identificada por el reclamo `sesion_id`
+        del JWT bearer y todos sus refresh de la familia. No acepta un identificador
+        de sesión del cliente, por lo que no puede cerrar una sesión ajena. Lo llama el
+        participante, el operador y el usuario de un socio (PORTAL_SOCIO).
+      security:
+        - bearerAuth: []
+      responses:
+        '204': { description: Sesión revocada o ya revocada }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+
+  /sesion/factores/totp:
+    post:
+      operationId: iniciarEnrolamientoTotp     # CU-04 (F1.S3.M2)
+      summary: Iniciar el enrolamiento del segundo factor TOTP del titular de la sesion
+      description: >-
+        El titular sale del token (`sub`), nunca del cuerpo: no hay cuerpo. Genera una
+        semilla, la guarda cifrada (AES-256-GCM, con version de llave) y la devuelve UNA
+        sola vez para que la app de autenticacion la lea. El factor queda inactivo hasta
+        confirmarlo con un codigo. Repetir antes de confirmar reemplaza el pendiente. Si el
+        titular ya tiene un TOTP confirmado, se rechaza: cambiarlo no se hace por aca.
+      security:
+        - bearerAuth: []
+      responses:
+        '201':
+          description: Enrolamiento pendiente de confirmacion
+          headers:
+            Cache-Control:
+              description: La respuesta lleva la semilla; no se guarda en ningun cache.
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaInicioEnrolamientoTotp' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+          # AP-CU04-09 FACTOR_YA_ENROLADO
+
+    get:
+      operationId: consultarFactorTotp          # CU-04 (L2)
+      summary: Saber si el titular de la sesion tiene un TOTP confirmado
+      description: >-
+        El titular sale del token. Lo usa el backoffice para exigir el enrolamiento en el
+        primer ingreso (decision del dueno, L2). No devuelve la semilla ni el factor.
+      responses:
+        '200':
+          description: Estado del TOTP del titular
+          headers:
+            Cache-Control:
+              description: El estado cambia con la confirmacion; no se guarda en cache.
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaEstadoFactorTotp' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+
+  /sesion/factores/totp/rotacion:
+    post:
+      operationId: iniciarRotacionTotp          # CU-04 (L2)
+      summary: Rotar el TOTP confirmado probando el codigo del autenticador actual
+      description: >-
+        Step-up en linea: el titular presenta un codigo vigente de su TOTP actual (un paso
+        de 30 s, sin reuso). Si alcanza, se genera una semilla nueva, cifrada, que se
+        devuelve UNA sola vez como en `iniciarEnrolamientoTotp`. El TOTP actual sigue
+        valiendo hasta que el nuevo se confirma en `confirmarEnrolamientoTotp`; ahi el
+        anterior se desactiva en la misma transaccion. Mientras corre el enfriamiento de
+        una reinscripcion asistida (ADR-038 §5) se rechaza con AP-CU04-11.
+        Cada codigo incorrecto se conserva aunque la rotacion revierta y aplica la
+        politica de intentos y bloqueo del ingreso. Una cuenta bloqueada no rota su factor.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaRotacionTotp' }
+      responses:
+        '201':
+          description: Rotacion pendiente de confirmacion
+          headers:
+            Cache-Control:
+              description: La respuesta lleva la semilla; no se guarda en ningun cache.
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaInicioEnrolamientoTotp' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+          # AP-CU04-04 CODIGO_INVALIDO · AP-CU04-06 FACTOR_NO_ENROLADO
+          # AP-CU04-11 FACTOR_EN_ENFRIAMIENTO · AP-CU04-02 CUENTA_BLOQUEADA · AP-CU04-05 DEMASIADOS_INTENTOS
+
+  /sesion/factores/totp/{factorId}/confirmacion:
+    post:
+      operationId: confirmarEnrolamientoTotp   # CU-04 (F1.S3.M2)
+      summary: Confirmar el TOTP con un codigo calculado por la app
+      description: >-
+        Activa el factor solo si el codigo de seis digitos corresponde a la semilla, en una
+        ventana de un paso de 30 s. El factor tiene que ser del titular del token.
+      security:
+        - bearerAuth: []
       parameters:
-        - name: verificacionId
+        - name: factorId
           in: path
           required: true
           schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaConfirmacionTotp' }
+      responses:
+        '200':
+          description: Factor confirmado y activo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaConfirmacionTotp' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+          # AP-CU04-04 CODIGO_INVALIDO · AP-CU04-08 ENROLAMIENTO_INEXISTENTE_AJENO_O_CONFIRMADO
+
+  # ---- Cuenta del operador: invitacion, clave y recuperacion asistida (GU-C · P-1, P-4, ADR-038) ----
+  /cuenta/invitacion/consultar:
+    post:
+      operationId: consultarInvitacion        # CU-09 §10
+      summary: Consultar una invitacion de operador sin consumirla
+      description: >-
+        Publica: la credencial es el token de un solo uso que llego al correo institucional
+        (va en el cuerpo, nunca en la URL). No lo consume. Devuelve el alcance (`ALTA`,
+        `CLAVE` o `FACTOR`) para que la pantalla sepa que pedir. Vencido, usado, falso o de
+        otro proposito responden lo mismo (`AP-CU09-04`): no se distingue.
+      security: []
+      tags: [Cuenta]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaConsultaInvitacion' }
+      responses:
+        '200':
+          description: Invitacion vigente
+          headers:
+            Cache-Control: { description: Sin cache., schema: { type: string } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaConsultaInvitacion' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+          # AP-CU09-04 TOKEN_INVALIDO
+
+  /cuenta/invitacion/factor:
+    post:
+      operationId: iniciarFactorDeInvitacion  # CU-04 · CU-09 §10
+      summary: Generar el TOTP de la invitacion (alcance ALTA o FACTOR)
+      description: >-
+        Publica por token de invitacion. Genera la semilla, la guarda cifrada e inactiva y la
+        devuelve UNA sola vez. Repetir antes de completar reemplaza el pendiente. No consume
+        el token. Para el alcance `CLAVE` no aplica (`AP-CU09-04`).
+      security: []
+      tags: [Cuenta]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaConsultaInvitacion' }
+      responses:
+        '201':
+          description: Enrolamiento pendiente de confirmacion
+          headers:
+            Cache-Control: { description: La respuesta lleva la semilla; sin cache., schema: { type: string } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaInicioEnrolamientoTotp' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+          # AP-CU09-04 TOKEN_INVALIDO
+
+  /cuenta/invitacion/completar:
+    post:
+      operationId: completarInvitacion        # CU-09 §10-§11
+      summary: Completar la invitacion (clave y/o factor) y consumir el token
+      description: >-
+        Publica por token. En una sola transaccion: valida la clave contra la politica,
+        confirma el TOTP con un codigo real, cierra todas las sesiones y la confianza de los
+        dispositivos (R-SEG-11) y consume el token. Si algo falla, el token NO se consume.
+        `ALTA` pide `claveNueva`, `factorId` y `codigo`; `CLAVE` pide `claveNueva`; `FACTOR`
+        pide `claveActual`, `factorId` y `codigo`.
+      security: []
+      tags: [Cuenta]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaCompletarInvitacion' }
+      responses:
+        '200':
+          description: Cuenta lista; la persona vuelve a entrar con clave y TOTP
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaCompletarInvitacion' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+          # AP-CU09-01 CREDENCIAL_INVALIDA (alcance FACTOR: la clave actual no coincide)
+          # AP-CU09-02 CLAVE_DEBIL · AP-CU09-03 CLAVE_REUTILIZADA · AP-CU09-04 TOKEN_INVALIDO
+          # AP-CU04-04 codigo TOTP que no coincide (el token no se consume)
+
+  /cuenta/clave:
+    post:
+      operationId: cambiarClave               # CU-09 · GU-03
+      summary: Cambiar la clave propia
+      description: >-
+        El titular sale del token. Pide la clave actual y la nueva; valida la politica y el
+        historial. Para un operador cierra TODAS las sesiones (R-SEG-11), tambien la actual:
+        vuelve a entrar con la nueva y su TOTP. Para un participante conserva la actual.
+      security:
+        - bearerAuth: []
+      tags: [Cuenta]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaCambioDeClave' }
+      responses:
+        '200':
+          description: Clave cambiada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaCambioDeClave' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+          # AP-CU09-01 CREDENCIAL_INVALIDA · AP-CU09-02 CLAVE_DEBIL · AP-CU09-03 CLAVE_REUTILIZADA
+
+  /cuenta/recuperaciones:
+    post:
+      operationId: pedirRecuperacion          # CU-09 §11
+      summary: Pedir la recuperacion de la clave o del factor de un operador
+      description: >-
+        Publica. Responde 202 con el mismo cuerpo exista o no el correo, este o no activo el
+        operador o haya ya un pedido vivo: no revela cuentas. Solo abre un expediente; no
+        entrega nada. Otra persona con `SEGURIDAD_ACCESO_RESTABLECER` debe aprobarlo.
+      security: []
+      tags: [Cuenta]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaPedirRecuperacion' }
+      responses:
+        '202':
+          description: Pedido recibido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaPedidoDeRecuperacion' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+    get:
+      operationId: listarRecuperaciones       # CU-09 §11
+      summary: Bandeja de recuperaciones asistidas
+      description: >-
+        Exige `SEGURIDAD_ACCESO_RESTABLECER`. Paginada por cursor (`antesDe`), de la mas
+        nueva a la mas vieja, con desempate por id. No devuelve correo ni telefono.
+      security:
+        - bearerAuth: []
+      tags: [Cuenta]
+      parameters:
+        - { name: estado, in: query, required: false, schema: { type: string, maxLength: 12 } }
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 25 } }
+        - { name: antesDe, in: query, required: false, schema: { type: string, format: date-time } }
+        - { name: antesDeId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Pagina de solicitudes
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaRecuperaciones' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403':
+          description: Sin el permiso SEGURIDAD_ACCESO_RESTABLECER
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /cuenta/recuperaciones/{id}/aprobacion:
+    post:
+      operationId: aprobarRecuperacion        # CU-09 §11 · ADR-038 §4
+      summary: Aprobar una recuperacion (a cuatro ojos)
+      description: >-
+        Exige `SEGURIDAD_ACCESO_RESTABLECER`. El aprobador no puede ser el titular
+        (`AP-CU09-09`; ademas lo rechaza la base, R-SEG-13). Fija `enfriamiento_hasta`; la
+        invitacion se emite recien al cumplirse. Idempotente por contenido: aprobar de nuevo
+        una ya aprobada por la misma persona devuelve la misma solicitud.
+      security:
+        - bearerAuth: []
+      tags: [Cuenta]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaDecisionDeRecuperacion' }
+      responses:
+        '200':
+          description: Solicitud aprobada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SolicitudDeRecuperacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403':
+          description: Sin el permiso SEGURIDAD_ACCESO_RESTABLECER
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+          # AP-CU09-09 APROBACION_REQUERIDA · AP-CU09-11 SOLICITUD_NO_ENCONTRADA · AP-CU09-12 SOLICITUD_NO_DECIDIBLE
+
+  /cuenta/recuperaciones/{id}/rechazo:
+    post:
+      operationId: rechazarRecuperacion       # CU-09 §11
+      summary: Rechazar una recuperacion
+      description: >-
+        Exige `SEGURIDAD_ACCESO_RESTABLECER` y motivo. El titular no puede decidir la suya.
+      security:
+        - bearerAuth: []
+      tags: [Cuenta]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaDecisionDeRecuperacion' }
+      responses:
+        '200':
+          description: Solicitud rechazada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SolicitudDeRecuperacion' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403':
+          description: Sin el permiso SEGURIDAD_ACCESO_RESTABLECER
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+          # AP-CU09-09 APROBACION_REQUERIDA · AP-CU09-11 SOLICITUD_NO_ENCONTRADA · AP-CU09-12 SOLICITUD_NO_DECIDIBLE
+
+  /sesiones/desafios:
+    post:
+      operationId: abrirDesafioDeStepUp       # CU-04 (step-up)
+      summary: Abrir un desafio de segundo factor para una operacion sensible
+      description: >-
+        Paso 1 del step-up (docs/auditoria-produccion/contratos/step-up-jwt.md). Lleva
+        sesion: el desafio es de quien lo abre y de nadie mas. Lo abre el participante, el
+        operador o el usuario de un socio (PORTAL_SOCIO, retiro de la billetera del socio).
+      parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
       requestBody:
         required: true
         content:
           application/json:
-            schema: { $ref: '#/components/schemas/DecisionDeVerificacion' }
-      responses:
-        '200':
-          description: Resuelta
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/ExpedienteEnRevision' }
-        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
-
-  /usuarios/{usuarioId}/documentos:
-    post:
-      operationId: subirDocumento
-      summary: Sube una foto del documento o la prueba de vida
-      description: >-
-        La foto NO se guarda en el disco del servicio: va al servidor de archivos y en
-        la fila queda una clave de objeto (ADR-034). El tipo se decide leyendo los
-        primeros bytes, no por la extension ni por el Content-Type que manda el
-        cliente. Devuelve la clave y el SHA-256 para que el expediente quede trazable.
-      parameters:
-        - name: usuarioId
-          in: path
-          required: true
-          schema: { type: string, format: uuid }
-        - name: Idempotency-Key
-          in: header
-          required: true
-          schema: { type: string, format: uuid }
-      requestBody:
-        required: true
-        content:
-          multipart/form-data:
-            schema:
-              type: object
-              required: [cara, archivo]
-              properties:
-                cara:
-                  type: string
-                  enum: [ANVERSO, REVERSO, SELFIE]
-                  description: Que parte del expediente es esta foto.
-                archivo:
-                  type: string
-                  format: binary
+            schema: { $ref: '#/components/schemas/EntradaDesafioDeStepUp' }
       responses:
         '201':
-          description: Guardada
+          description: Desafio abierto
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/ArchivoDelExpediente' }
+              schema: { $ref: '#/components/schemas/SalidaDesafioDeStepUp' }
+        '403':
+          description: proposito ADMIN sin sesion de operador
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
         '422': { $ref: '#/components/responses/ReglaDeNegocio' }
-  /usuarios/{usuarioId}/titularidad/verificacion:
-    post:
-      operationId: verificarTitularidad
-      summary: Si el nombre y el documento declarados son los del titular
-      description: >-
-        Contesta si coinciden; NO dice cuales son. Devolver el nombre y el documento
-        guardados convertiria esta ruta en un directorio de clientes para cualquier
-        servicio comprometido. El documento ademas se guarda como hash con pimienta:
-        lo que se comparan son dos hashes, nunca dos numeros.
+          # AP-CU04-06 FACTOR_NO_ENROLADO · AP-CU04-12 ATADURA_INVALIDA (step-up v2)
 
-        La usa `entregas` antes de registrar una cuenta bancaria — R-SEG-02 exige que
-        la cuenta sea de quien la registra, y ese dato vive aca.
+  /sesiones/desafios/{desafioId}/verificacion:
+    post:
+      operationId: verificarDesafioDeStepUp   # CU-04 (step-up)
+      summary: Presentar el factor y recibir la evidencia firmada
+      description: >-
+        Paso 2. El desafio queda consumido, acierte o no el codigo: reintentar sobre el
+        mismo es lo que la fuerza bruta necesita. La evidencia dura minutos y sirve para
+        UNA operacion del proposito pedido. Solo lo consume su dueno; lo verifica el
+        participante, el operador o el usuario de un socio (PORTAL_SOCIO).
       parameters:
-        - name: usuarioId
+        - name: desafioId
           in: path
           required: true
           schema: { type: string, format: uuid }
@@ -249,15 +608,94 @@ paths:
         required: true
         content:
           application/json:
-            schema: { $ref: '#/components/schemas/EntradaTitularidad' }
+            schema: { $ref: '#/components/schemas/EntradaVerificacionDeStepUp' }
       responses:
         '200':
-          description: Si coincide o no
+          description: Evidencia step-up (JWT)
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/SalidaTitularidad' }
-        '422':
-          $ref: '#/components/responses/ReglaDeNegocio'
+              schema: { $ref: '#/components/schemas/SalidaEvidenciaDeStepUp' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+          # AP-CU04-04 CODIGO_INVALIDO · AP-CU04-08 DESAFIO_CONSUMIDO_O_INEXISTENTE
+
+  /usuarios/titulares/consulta:
+    post:
+      operationId: consultarTitulares
+      summary: "[INTERNA · SOLO kyc] Nombre y contacto de los titulares de unos expedientes"
+      description: >-
+        AMB-F10: kyc no copia datos personales a su base; cuando los necesita (la cola del backoffice y el cotejo
+        de titularidad) se los pide a identidad, el dueno. Exige la identidad de servicio SERVICIO_KYC; cualquier
+        otra sesion recibe 403. Cada lectura queda en comun.registro_acceso_datos (90.2.7) A NOMBRE DEL OPERADOR que
+        la origino en kyc (P-F6-2): su token de acceso, firmado por identidad, viaja en Token-Del-Operador y se
+        verifica con el mismo JWKS y la misma lista de revocacion que el Authorization. Sin esa cabecera, 400
+        AP-VAL-02; con un token invalido, vencido, revocado o que no es de acceso, 403 AP-SEG-01. BACKOFFICE,
+        CUMPLIMIENTO y AUDITOR leen a cualquier titular; cualquier otro rol (la persona que registra su cuenta de
+        cobro, cuyo token reenvian entregas y kyc) solo a si mismo, como lectura propia: si pregunta por otra persona,
+        403 AP-SEG-01. En ningun caso de rechazo se lee ni se escribe nada. Los
+        identificadores viajan en el cuerpo, nunca en la URL; a lo sumo 200 por pedido. Un id sin cuenta no aparece.
+      parameters:
+        - name: Token-Del-Operador
+          in: header
+          required: true
+          description: >-
+            El token de acceso (JWT RS256 de identidad) de quien origino la lectura en kyc: el operador del backoffice,
+            o la persona que registra su cuenta de cobro en el cotejo de titularidad. No reemplaza al Authorization (que sigue siendo SERVICIO_KYC):
+            dice A NOMBRE DE QUIEN queda el rastro. Nunca va al log.
+          schema: { type: string, maxLength: 4096 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ConsultaDeTitulares' }
+      responses:
+        '200':
+          description: Los titulares que existen, en cualquier orden
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/TitularDeExpediente' }
+        '400':
+          description: Falta Token-Del-Operador o el cuerpo no cumple el esquema (AP-VAL-02)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403':
+          description: >-
+            No es la identidad de servicio de kyc, el Token-Del-Operador no acredita a nadie, o una persona sin rol
+            privilegiado pregunta por otra (AP-SEG-01)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /usuarios/verificaciones/correo/{verificacionId}/comprobacion:
+    post:
+      operationId: comprobarVerificacionDeCorreo
+      summary: "[INTERNA · SOLO kyc] Si una verificacion de correo ya confirmada corresponde a ese correo"
+      description: >-
+        Antes de guardar el borrador del alta (que ahora es de kyc) hay que probar que quien escribe ya confirmo
+        su correo con el codigo. El token de verificacion es de identidad: kyc pregunta y no lee la base ajena
+        (98.1.1). 204 si esta confirmada y es de ese correo; 422 AP-CU01-09 en cualquier otro caso, el mismo
+        para un id que no existe. Exige SERVICIO_KYC.
+      parameters:
+        - name: verificacionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CorreoAComprobar' }
+      responses:
+        '204':
+          description: Confirmada y del mismo correo
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403':
+          description: No es la identidad de servicio de kyc
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
 
   /usuarios/tokens/invitacion:
     post:
@@ -269,8 +707,7 @@ paths:
         escribir esa tabla (invariante 11): pide el token y guarda su identificador.
 
         Se guarda el hash, nunca el token: quien tenga la base no puede reconstruir los
-        enlaces vivos. El valor en claro se devuelve una sola vez, a quien lo va a
-        enviar.
+        enlaces vivos sin la clave secreta. Reintentos id?nticos del emisor recuperan el mismo enlace.
       parameters:
         - $ref: '#/components/parameters/ClaveIdempotencia'
       requestBody:
@@ -293,8 +730,8 @@ paths:
       summary: Verificar un enlace para el titular de la sesión
       description: >-
         Responde solo si el token emitido sigue vigente y el teléfono indicado
-        pertenece al usuario autenticado. No consume el token: grupos hace la
-        aceptación de un solo uso en su propia transacción.
+        pertenece al usuario autenticado. No consume el token: el canje de un solo
+        uso es `consumirInvitacion`, que decide identidad en su propia transacción.
       requestBody:
         required: true
         content:
@@ -306,18 +743,80 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SalidaValidacionInvitacion' }
+  /usuarios/tokens/invitacion/{tokenId}/consumos:
+    post:
+      operationId: consumirInvitacion
+      tags: [Invitaciones]
+      parameters:
+        - { name: tokenId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CanjeInvitacion' }
+      responses:
+        '200':
+          description: Recibo recuperable solo con el mismo usuario, secreto y clave
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ConsumoInvitacion' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+  /usuarios/tokens/invitacion/{tokenId}/revocacion:
+    post:
+      operationId: revocarInvitacion
+      tags: [Invitaciones]
+      parameters:
+        - { name: tokenId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '204': { description: Invitación revocada por su emisor }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+
+  /usuarios/busquedas/por-telefono:
+    post:
+      operationId: buscarUsuarioPorTelefono
+      summary: Si ese telefono ya tiene cuenta (el telefono viaja en el cuerpo)
+      description: >-
+        Lo mismo que `GET /usuarios/por-telefono`, sin el telefono en la URL: una URL queda en
+        historiales, proxies y logs de acceso del gateway y de cada salto (regla 90.2.2).
+        Es el que tienen que usar los consumidores; el GET queda deprecado hasta que `grupos`
+        migre (`HechosPorHttp`) y se retira despues.
+
+        Mismo permiso y misma respuesta: el identificador y nada mas. Lee, no escribe: por eso
+        no lleva `Idempotency-Key`.
+
+        F1.L4.M19 (2.1.0): es de SERVICIO A SERVICIO (rol `SERVICIO_GRUPOS`, la cuenta de servicio de `grupos`); un
+        organizador ya no la llama con su sesion. Tiene un tope persistente por actor y por hora
+        (`aportaya.identidad.busqueda-por-telefono.tope-por-hora`, 600 por omision): cada busqueda deja una fila de rastro
+        y quien llega al tope recibe 422 AP-CU69-08 sin que se consulte el telefono.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaBusquedaPorTelefono' }
+      responses:
+        '200':
+          description: Si existe, con su identificador
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UsuarioEncontrado' }
 
   /usuarios/por-telefono:
     get:
       operationId: buscarPorTelefono
-      summary: Si ese telefono ya tiene cuenta
+      deprecated: true
+      summary: Si ese telefono ya tiene cuenta (DEPRECADO - usar la busqueda por cuerpo)
       description: >-
+        DEPRECADO: el telefono viaja en la query. Reemplazo: `POST /usuarios/busquedas/por-telefono`.
+
         La pregunta `grupos` antes de invitar (CU-69): invitar a quien ya es
         participante es ruido, y para saberlo hay que poder ir del telefono al usuario.
 
         Devuelve el identificador y nada mas —ni nombre, ni estado, ni cuando entro—.
         Exige permiso: una ruta que dice si un telefono tiene cuenta es, sin permiso,
-        una forma de enumerar clientes.
+        una forma de enumerar clientes. Desde 2.1.0 solo `SERVICIO_GRUPOS` y con el mismo tope por actor.
       parameters:
         - name: telefono
           in: query
@@ -330,6 +829,1368 @@ paths:
             application/json:
               schema: { $ref: '#/components/schemas/UsuarioEncontrado' }
 
+  /usuarios/yo/perfil:
+    get:
+      operationId: consultarMiPerfil          # CU-07
+      summary: Los datos de contacto de la cuenta de la sesion
+      description: >-
+        Lo que la pantalla de perfil muestra: el correo de la propia cuenta. Se resuelve con
+        la sesion, nunca con un id del cliente, asi que nadie lee el de otra persona.
+      responses:
+        '200':
+          description: El perfil de quien pregunta
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MiPerfil' }
+  /usuarios/yo/foto-de-perfil:
+    put:
+      operationId: cambiarMiFotoDePerfil      # CU-07 (2026-10-28)
+      summary: Sube la foto de perfil de la cuenta de la sesion y la deja vigente
+      description: >-
+        La foto va al servidor de archivos y en `usuario.url_avatar` queda la clave del
+        objeto, nunca una URL publica (ADR-034). El tipo se decide por los primeros bytes:
+        JPEG o PNG, hasta 5 MB. Es un reemplazo: repetir la subida deja vigente la ultima
+        foto, por eso no pide `Idempotency-Key`. Sin id en la ruta: sale de la sesion.
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [archivo]
+              properties:
+                archivo:
+                  type: string
+                  format: binary
+      responses:
+        '204':
+          description: Guardada; la foto vigente es la recien subida
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+    get:
+      operationId: verMiFotoDePerfil          # CU-07 (2026-10-28)
+      summary: Los bytes de la foto de perfil de la cuenta de la sesion
+      description: >-
+        El binario y no un enlace: el almacen vive en la red interna (ADR-034), igual que
+        `verContenidoDeFoto`. 404 si la cuenta todavia no tiene foto; la app muestra las
+        iniciales. `Cache-Control: private, no-store`.
+      responses:
+        '200':
+          description: La foto
+          content:
+            image/jpeg:
+              schema: { type: string, format: binary }
+            image/png:
+              schema: { type: string, format: binary }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '404':
+          description: La cuenta todavia no tiene foto de perfil (sin cuerpo)
+  /identidad/contactos/grupos/{grupoId}/integrantes/{usuarioId}:
+    get:
+      operationId: consultarContactoEnGrupo     # perfil del integrante (2026-10-21)
+      summary: El telefono de un integrante, para otro integrante del mismo grupo
+      description: >-
+        El dueño decidio el 2026-10-21 que el telefono de un integrante lo ve solo quien esta en
+        el mismo grupo. La pertenencia es de `grupos`: se le pregunta con el token de quien llama
+        (`GET /grupos/{grupoId}/integrantes/{usuarioId}/comparte`) y, si no responde o responde
+        que no, es el mismo 403 que para quien no comparte el grupo. Quien pregunta sale del token.
+        Devuelve el telefono y nada mas: ni correo, ni documento, ni estado de la cuenta.
+      parameters:
+        - { name: grupoId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { name: usuarioId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: El telefono del integrante
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ContactoEnGrupo' }
+        '403':
+          description: Quien pregunta no comparte el grupo con esa persona, o no se pudo comprobar
+  /usuarios/{usuarioId}/kyc:
+    get:
+      operationId: consultarNivelKyc
+      summary: El nivel de verificacion (KYC) vigente de una persona
+      description: >-
+        Lo pregunta `grupos` (CU-20, CU-68) para exigir el nivel minimo del grupo sin leer
+        este esquema (invariante 11). Cada quien lee el suyo; solo backoffice o un proceso
+        del sistema leen el de otra persona. Devuelve el nivel y nada mas.
+      parameters:
+        - { name: usuarioId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: El nivel vigente
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/NivelKyc' }
+        '403':
+          description: Quien pregunta no es la persona ni un rol que pueda leer el de otra
+
+  /usuarios-internos/exportacion:
+    get:
+      operationId: exportarUsuariosInternos
+      summary: Exportacion CSV del personal interno, armada por el servidor (F1.L6.M09)
+      description: >-
+        Las exportaciones de datos de personas las arma el servicio dueno del dato y no el navegador: exige el
+        permiso `USUARIOS_INTERNOS_EXPORTAR` (distinto de leer) y deja UNA fila por persona exportada en
+        `comun.registro_acceso_datos` (quien exporto, a quien, desde que origen), en la misma transaccion. Mismos
+        filtros que el listado. Columnas: codigoPublico, nombres, apellidos, departamento, cargo, estado y roles;
+        NO lleva correo ni telefono (respuesta minima, regla 90.1.8). Como mucho 5000 filas.
+      parameters:
+        - name: estado
+          in: query
+          required: false
+          schema: { type: string }
+        - name: rol
+          in: query
+          required: false
+          schema: { type: string }
+        - name: busqueda
+          in: query
+          required: false
+          schema: { type: string }
+      responses:
+        '200':
+          description: El archivo CSV (UTF-8, encabezado incluido)
+          content:
+            text/csv:
+              schema: { type: string }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /usuarios-internos:
+    get:
+      operationId: listarUsuariosInternos
+      summary: Lista de usuarios internos con sus roles y estado
+      description: >-
+        Permite filtrar por estado, codigo de rol vigente y busqueda libre. Paginada por cursor (GU-17):
+        orden creadoEn descendente y, a igual fecha, id descendente; como mucho `limite` filas (50 si no
+        se pide). La pagina siguiente se pide con `antesDe` = creadoEn y `antesDeId` = id de la ultima fila
+        recibida; una pagina con menos filas que `limite` es la ultima. El cursor va en los dos parametros
+        o en ninguno: a medias, 422 AP-CU08-12. El cursor no lleva datos de la persona (fecha e id).
+      parameters:
+        - name: estado
+          in: query
+          required: false
+          schema: { type: string }
+        - name: rol
+          in: query
+          required: false
+          schema: { type: string }
+        - name: busqueda
+          in: query
+          required: false
+          schema: { type: string }
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 50 } }
+        - { name: antesDe, in: query, required: false, schema: { type: string, format: date-time } }
+        - { name: antesDeId, in: query, required: false, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Pagina de usuarios internos (vacia si no hay mas)
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/UsuarioInternoResumen' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU08-12 FILTRO_DE_LISTADO_INVALIDO
+    post:
+      operationId: crearUsuarioInterno
+      summary: Alta de usuario interno con invitacion de un solo uso (sin clave provisional)
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaAltaUsuarioInterno' }
+      responses:
+        '201':
+          description: Usuario interno creado exitosamente
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UsuarioInternoDetalle' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /usuarios-internos/{id}:
+    get:
+      operationId: consultarUsuarioInterno
+      summary: Ficha completa de un usuario interno
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Detalle del usuario interno
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UsuarioInternoDetalle' }
+        '404': { $ref: '#/components/responses/ReglaDeNegocio' }
+    patch:
+      operationId: actualizarUsuarioInterno
+      summary: Actualizar departamento, cargo o suspender con motivo
+      description: >-
+        F1.L4.M10 (2.3.0): solo personal interno. El id de cualquier otra persona (un participante) responde 404 sin tocar
+        nada: la activacion de participantes es del KYC y no pasa por aca. `estado` solo alterna ACTIVO y SUSPENDIDO de
+        quien ya es personal interno; una baja no se reactiva con este PATCH (422 AP-CU08-10).
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaActualizarUsuarioInterno' }
+      responses:
+        '200':
+          description: Usuario interno actualizado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UsuarioInternoDetalle' }
+        '404': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /usuarios-internos/{id}/roles:
+    put:
+      operationId: asignarRolesUsuarioInterno
+      summary: Actualizar roles de un usuario interno con motivo (CU-08) — DEPRECADO
+      deprecated: true
+      description: >-
+        DEPRECADO desde 2026-11-24 (GU-05): reemplazado por asignarRolDeOperador y revocarAsignacionDeRol,
+        que llevan ambito, vigencia, justificacion y step-up. Se mantiene compatible mientras el backoffice
+        migra (lote D); se retira cuando ningun cliente lo llame. Desde GU-06 aplica la DIFERENCIA: los roles
+        que siguen conservan quien y cuando los otorgo, solo se revocan los que salen (con el motivo) y solo
+        se asignan como GLOBAL los que entran; las sesiones se cierran solo si se quito algun rol. Nadie
+        cambia sus propios roles y nunca deja la plataforma sin administrador de accesos.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaAsignarRolesUsuarioInterno' }
+      # EJEC2 R2-01 (2026-12-02): RETIRADA. Cambiaba roles sin step-up; responde 410 AP-CU08-16 sin efecto. El 200 queda
+      # declarado solo por compatibilidad del contrato y de los catalogos generados hasta el retiro completo (B-05).
+      responses:
+        '410':
+          $ref: '#/components/responses/Retirada'
+          # AP-CU08-16 OPERACION_RETIRADA: usar asignarRolDeOperador / revocarAsignacionDeRol (con step-up)
+        '200':
+          description: Roles actualizados
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UsuarioInternoDetalle' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU08-08 ROL_NO_ASIGNABLE: rol de participante, de grupo, de anunciante o de servicio (GU-13)
+
+  /usuarios-internos/{id}/desbloquear:
+    post:
+      operationId: desbloquearUsuarioInterno
+      summary: Desbloquear usuario interno con motivo
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaDesbloqueoUsuarioInterno' }
+      responses:
+        '200':
+          description: Usuario desbloqueado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UsuarioInternoDetalle' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /usuarios-internos/{id}/asignaciones:
+    post:
+      operationId: asignarRolDeOperador          # CU-08 por asignacion (GU-05, 2026-11-24)
+      tags: [Accesos]
+      summary: Asignar UN rol a un operador, con ambito, vigencia opcional y justificacion
+      description: >-
+        CU-08 por asignacion (decision P-2a). Agrega una asignacion sin tocar las demas: quien y cuando
+        otorgo los roles que no cambian se conservan (GU-06) y agregar un rol NO cierra sesiones. Exige
+        step-up (evidenciaMfa con proposito ADMIN de quien actua, un solo uso) y nadie se asigna nada a si
+        mismo. Idempotente por contenido: si ya hay una asignacion viva igual (usuario, rol, ambito,
+        ambitoId) responde 200 con la misma asignacionId y yaExistia=true, sin escribir ni emitir nada.
+        requiereMfa=true avisa que el destinatario no tiene TOTP confirmado y no podra entrar (R-SEG-10).
+        Cada asignacion deja un evento de bitacora y un pedido de aviso (CU-08 § Eventos).
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+        - name: id
+          in: path
+          required: true
+          description: usuarioId del destinatario (o el id de su perfil interno)
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaAsignacionDeRol' }
+      responses:
+        '201':
+          description: Asignacion creada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaAsignacionDeRol' }
+        '200':
+          description: Ya existia una asignacion viva igual; se devuelve sin cambios
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaAsignacionDeRol' }
+        '400':
+          description: El cuerpo no cumple el contrato (campo no declarado, justificacion corta)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403':
+          description: >-
+            Sin ACCESOS_ADMINISTRAR ni USUARIOS_INTERNOS_GESTIONAR, o el rol esta fuera de la lista blanca de los que se
+            otorgan a personal interno (PARTICIPANTE, ORGANIZADOR, ANUNCIANTE, SERVICIO_* o de ambito GRUPO): F1.L4.M10
+            (2.3.0), antes 422 AP-CU08-08.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+          # AP-CU08-01 ROL_INEXISTENTE · AP-CU08-02 AMBITO_INCOMPLETO · AP-CU08-03 INCOMPATIBILIDAD_DE_FUNCIONES
+          # AP-CU08-04 AUTOASIGNACION · AP-CU08-09 STEP_UP_REQUERIDO · AP-CU08-10 DESTINATARIO_NO_HABILITADO
+
+  /usuarios-internos/asignaciones/{asignacionId}/revocacion:
+    post:
+      operationId: revocarAsignacionDeRol         # CU-08 por asignacion (GU-05, 2026-11-24)
+      tags: [Accesos]
+      summary: Revocar UNA asignacion con motivo, cerrando o no las sesiones del titular
+      description: >-
+        Escribe revocada_en y motivo_revocacion; la fila no se borra (R-AUD-01). cerrarSesiones (true por
+        omision) invalida las sesiones del titular en la misma transaccion. Exige step-up; nadie revoca
+        sus propias asignaciones; nunca deja la plataforma sin un titular vigente y ACTIVO de
+        ACCESOS_ADMINISTRAR (AP-CU08-06). Idempotente: revocar una asignacion ya revocada responde 200 con
+        yaEstabaRevocada=true y no escribe ni emite nada. Es POST y no DELETE porque lleva cuerpo (motivo).
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+        - name: asignacionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaRevocacionDeRol' }
+      responses:
+        '200':
+          description: Asignacion revocada (o ya lo estaba)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaRevocacionDeRol' }
+        '400':
+          description: El cuerpo no cumple el contrato
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403':
+          description: Sin ACCESOS_ADMINISTRAR ni USUARIOS_INTERNOS_GESTIONAR
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+          # AP-CU08-01 (asignacion inexistente) · AP-CU08-04 · AP-CU08-06 ULTIMO_ADMINISTRADOR · AP-CU08-09
+
+  /usuarios-internos/{id}/baja:
+    post:
+      operationId: darDeBajaUsuarioInterno       # CU-08 flujo alternativo «Baja del empleado» (GU-14)
+      tags: [Accesos]
+      summary: Baja del empleado — revoca todas sus asignaciones, cierra sus sesiones y conserva el historico
+      description: >-
+        En un acto: revoca todas las asignaciones vivas con el motivo, cierra todas las sesiones y deja la
+        cuenta en BAJA_LABORAL (estado propio de la baja del personal interno; no se borra ni se anonimiza: el historico de quien otorgo que queda).
+        Exige step-up, nadie se da de baja a si mismo por aca y nunca deja la plataforma sin
+        administrador de accesos. Idempotente: una cuenta ya dada de baja responde 200 con
+        yaEstabaDeBaja=true.
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaBajaUsuarioInterno' }
+      responses:
+        '200':
+          description: Baja registrada (o ya lo estaba)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaBajaUsuarioInterno' }
+        '400':
+          description: El cuerpo no cumple el contrato
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403':
+          description: Sin ACCESOS_ADMINISTRAR ni USUARIOS_INTERNOS_GESTIONAR
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+          # AP-CU08-04 · AP-CU08-06 · AP-CU08-09 · AP-CU08-10
+
+  /usuarios-internos/accesos/informe:
+    get:
+      operationId: informeDeAccesos               # CU-08 informe de accesos (GU-08, decision P-6)
+      tags: [Accesos]
+      summary: Informe de accesos — vivos, por vencer en 7 dias y operadores sin TOTP confirmado
+      description: >-
+        Una fila por asignacion viva (ni revocada ni vencida). seccion=VIVOS las lista todas,
+        POR_VENCER solo las que vencen dentro del horizonte (7 dias por omision) y SIN_TOTP las de rol
+        GLOBAL cuyo titular no tiene un TOTP activo y confirmado. Orden determinista: VIVOS y SIN_TOTP por
+        apellidos, nombres, rol y asignacionId; POR_VENCER por vigenteHasta y asignacionId. Paginado por
+        numero de pagina. Devuelve el nombre del operador, nunca su correo ni su telefono.
+      parameters:
+        - name: seccion
+          in: query
+          required: true
+          schema: { type: string, enum: [VIVOS, POR_VENCER, SIN_TOTP] }
+        - { name: pagina, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 1000, default: 1 } }
+        - { name: limite, in: query, required: false, schema: { type: integer, minimum: 1, maximum: 100, default: 50 } }
+      responses:
+        '200':
+          description: La pagina pedida (vacia si no hay nada o si la pagina pasa del final)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeAccesos' }
+        '400':
+          description: seccion ausente o fuera de su dominio, pagina o limite fuera de rango
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403':
+          description: Sin ACCESOS_ADMINISTRAR ni USUARIOS_INTERNOS_LEER
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /usuarios-internos/nombres:
+    post:
+      operationId: resolverNombresDeUsuariosInternos   # CU-132 (pantalla de parametros, 2026-11-24)
+      summary: Nombre de cada operador interno de un lote, para mostrar quien firmo
+      description: >-
+        El backoffice guarda quien propuso y quien aprobo como identificador (CU-132, CU-08) y necesita
+        mostrar un nombre. Devuelve SOLO usuarioId y nombre (nombres y apellidos) de usuarios internos
+        ACTIVOS: nada de correo, telefono, documento ni roles. Un id que no es un usuario interno activo
+        —un cliente, uno suspendido o uno inexistente— se omite sin decir por que, para no revelar si
+        existe. Es una lectura: no lleva Idempotency-Key. Va por POST para que los identificadores no
+        viajen en la URL (regla 90.2.2). Mas de 50 ids es 400 por contrato; ids repetidos, 422.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaNombresDeUsuariosInternos' }
+      responses:
+        '200':
+          description: Los nombres de los ids que son usuarios internos activos, en el orden pedido
+          content:
+            application/json:
+              schema:
+                type: array
+                maxItems: 50
+                items: { $ref: '#/components/schemas/NombreDeUsuarioInterno' }
+        '400':
+          description: El cuerpo no cumple el contrato (campo no declarado, mas de 50 ids, id no UUID)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403':
+          description: Quien pregunta no tiene un permiso de backoffice que lo habilite
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422':
+          description: AP-CU08-07 — la lista repite un identificador
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /roles:
+    get:
+      operationId: listarRoles
+      summary: Catalogo de roles con departamento, descripcion y permisos
+      description: >-
+        Sin parametros devuelve el catalogo completo. Con `asignablesAPersonalInterno=true` (GU-13) deja
+        afuera los roles que no se otorgan a un humano interno: los de participante (`PARTICIPANTE`,
+        `ORGANIZADOR` y todo rol de ambito GRUPO), `ANUNCIANTE` y las identidades de servicio (`SERVICIO_*`).
+      parameters:
+        - { name: asignablesAPersonalInterno, in: query, required: false, schema: { type: boolean, default: false } }
+      responses:
+        '200':
+          description: Catalogo de roles
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/RolCatalogo' }
+
+    post:
+      operationId: crearRol
+      tags: [Roles]
+      summary: Crear un rol personalizado
+      description: >-
+        GU-16 (decision P-9). El rol nace GLOBAL, nunca `es_sistema`, con al menos un permiso del catalogo y sin
+        un par incompatible (R-SEG-04, AP-CU135-05). El codigo no puede ser SERVICIO_* ni de participante
+        (AP-CU135-01). Exige step-up y motivo. Si incluye algun permiso de riesgo ALTO o CRITICO no se crea:
+        responde 202 con la solicitud que otra persona debe aprobar. Deja `identidad.rol_creado` o
+        `identidad.rol_solicitado` en la bitacora.
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaDeCreacionDeRol' }
+      responses:
+        '201':
+          description: Rol creado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaDeRol' }
+        '202':
+          description: Pendiente de aprobacion de otra persona
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaDeRol' }
+        '400':
+          description: El cuerpo no cumple el contrato
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403':
+          description: Sin ROLES_INTERNOS_GESTIONAR
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  # CU-135 (GU-16): AP-CU135-01 CODIGO_INVALIDO · AP-CU135-02 CODIGO_EN_USO · AP-CU135-03 SIN_PERMISOS
+  # AP-CU135-04 PERMISO_INEXISTENTE · AP-CU135-05 PAR_INCOMPATIBLE · AP-CU135-06 ROL_DE_SISTEMA
+  # AP-CU135-07 ROL_INEXISTENTE · AP-CU135-08 MOTIVO_REQUERIDO · AP-CU135-09 STEP_UP_REQUERIDO
+  # AP-CU135-10 CON_ASIGNACIONES_VIGENTES · AP-CU135-11 SOLICITUD_INEXISTENTE · AP-CU135-12 APROBADOR_ES_EL_PROPONENTE
+  # AP-CU135-13 ASIGNADO_QUEDARIA_EN_CONFLICTO · AP-CU135-14 SOLICITUD_YA_RESUELTA
+
+  /roles/solicitudes:
+    get:
+      operationId: listarSolicitudesDeRol
+      tags: [Roles]
+      summary: Solicitudes de cambio de rol pendientes de la segunda persona (cuatro ojos)
+      description: >-
+        GU-16. Las propuestas de crear o editar un rol que agrega permisos de riesgo ALTO o CRITICO esperan aca
+        a que otra persona las apruebe o las rechace. Lectura: alcanza ROLES_INTERNOS_LEER.
+      responses:
+        '200':
+          description: Solicitudes pendientes, la mas antigua primero (hasta 100)
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/SolicitudDeRol' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403':
+          description: Sin ROLES_INTERNOS_LEER ni ROLES_INTERNOS_GESTIONAR
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /roles/solicitudes/{solicitudId}/aprobacion:
+    post:
+      operationId: aprobarSolicitudDeRol
+      tags: [Roles]
+      summary: Aprobar la solicitud de otra persona y aplicar el cambio
+      description: >-
+        Exige step-up y motivo. La persona que propuso no puede resolver su propia solicitud (AP-CU135-12, y la
+        base lo impide). Al aprobar se vuelven a comprobar todas las reglas del rol.
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+        - name: solicitudId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaDeResolucionDeRol' }
+      responses:
+        '200':
+          description: Cambio aplicado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaDeRol' }
+        '400':
+          description: El cuerpo no cumple el contrato
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403':
+          description: Sin ROLES_INTERNOS_GESTIONAR
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /roles/solicitudes/{solicitudId}/rechazo:
+    post:
+      operationId: rechazarSolicitudDeRol
+      tags: [Roles]
+      summary: Rechazar la solicitud de otra persona, con motivo
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+        - name: solicitudId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaDeResolucionDeRol' }
+      responses:
+        '200':
+          description: Solicitud rechazada; no se cambio ningun rol
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaDeRol' }
+        '400':
+          description: El cuerpo no cumple el contrato
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403':
+          description: Sin ROLES_INTERNOS_GESTIONAR
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /roles/{rolId}:
+    patch:
+      operationId: editarRol
+      tags: [Roles]
+      summary: Editar un rol personalizado (nombre, descripcion y permisos)
+      description: >-
+        GU-16. Solo roles personalizados: uno `es_sistema` responde AP-CU135-06. Exige step-up y motivo; el
+        conjunto de permisos no puede reunir un par incompatible (AP-CU135-05) ni dejar a un titular vigente en
+        conflicto (AP-CU135-13). Si agrega permisos de riesgo ALTO o CRITICO no se aplica: responde 202 con la
+        solicitud a cuatro ojos. El codigo no se cambia.
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+        - name: rolId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaDeEdicionDeRol' }
+      responses:
+        '200':
+          description: Cambio aplicado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaDeRol' }
+        '202':
+          description: Pendiente de aprobacion de otra persona
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaDeRol' }
+        '400':
+          description: El cuerpo no cumple el contrato
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403':
+          description: Sin ROLES_INTERNOS_GESTIONAR
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /roles/{rolId}/retiro:
+    post:
+      operationId: retirarRol
+      tags: [Roles]
+      summary: Retirar un rol personalizado sin asignaciones vigentes
+      description: >-
+        El rol queda con retirado_en y no se asigna mas; la fila no se borra. Exige step-up y motivo. Un rol
+        con titulares vigentes responde AP-CU135-10. Es POST y no DELETE porque lleva cuerpo (motivo).
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+        - name: rolId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaDeRetiroDeRol' }
+      responses:
+        '200':
+          description: Rol retirado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaDeRol' }
+        '400':
+          description: El cuerpo no cumple el contrato
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403':
+          description: Sin ROLES_INTERNOS_GESTIONAR
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  # CU-136 (GU-18): AP-CU136-01 NOMBRE_INVALIDO · AP-CU136-02 MOTIVO_REQUERIDO · AP-CU136-03 VENCIMIENTO_INVALIDO
+  # AP-CU136-04 STEP_UP_REQUERIDO · AP-CU136-05 SIN_ROL_DE_SERVICIO · AP-CU136-06 YA_REGISTRADA
+  # AP-CU136-07 CUENTA_INEXISTENTE · AP-CU136-08 CUENTA_REVOCADA · AP-CU136-09 NADIE_SE_GOBIERNA_A_SI_MISMO
+  # AP-CU136-10 SIN_CREDENCIAL
+  /cuentas-servicio:
+    get:
+      operationId: listarCuentasDeServicio
+      tags: [CuentasDeServicio]
+      summary: Cuentas de servicio registradas, con su vencimiento y la ultima rotacion de su clave
+      description: >-
+        GU-18. Nunca devuelve una credencial ni su hash: solo cuando vence y cuando se roto por ultima vez.
+      responses:
+        '200':
+          description: Cuentas registradas, la mas reciente primero (hasta 200)
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/CuentaDeServicio' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403':
+          description: Sin ACCESOS_ADMINISTRAR ni USUARIOS_INTERNOS_LEER
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+    post:
+      operationId: registrarCuentaDeServicio
+      tags: [CuentasDeServicio]
+      summary: Registrar una cuenta de servicio ya aprovisionada, con nombre y vencimiento
+      description: >-
+        GU-18 (decision P-10). El usuario ya existe y porta un rol SERVICIO_* vigente (se aprovisiona fuera del
+        repositorio); registrarla le pone nombre, vencimiento y dueño, y la deja bajo gobierno. Los permisos son los del
+        rol SERVICIO_*: no se agregan permisos sueltos. Exige step-up y motivo; nadie gobierna su propia cuenta.
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaDeAltaDeCuentaDeServicio' }
+      responses:
+        '201':
+          description: Cuenta registrada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaDeAltaDeCuentaDeServicio' }
+        '400':
+          description: El cuerpo no cumple el contrato
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403':
+          description: Sin ACCESOS_ADMINISTRAR ni USUARIOS_INTERNOS_GESTIONAR
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /cuentas-servicio/candidatas:
+    get:
+      operationId: listarCandidatasACuentaDeServicio
+      tags: [CuentasDeServicio]
+      summary: Usuarios que portan un rol SERVICIO_* vigente y todavia no tienen cuenta de servicio registrada
+      description: >-
+        GU-18 (L3, 2026-12-12). Alimenta el selector del registro para no pegar un UUID a mano. Solo usuarios ACTIVOS y
+        sin baja, con al menos una asignacion vigente de un rol SERVICIO_* no retirado, sin fila en cuenta_servicio y
+        distintos de quien consulta (nadie gobierna su propia cuenta). rolCodigo es el que tomaria el registro (el primero
+        en orden alfabetico). No devuelve datos de personas: el codigo publico de una cuenta de servicio es sintetico.
+      responses:
+        '200':
+          description: Candidatas ordenadas por rolCodigo y usuarioId (hasta 200)
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/CandidataACuentaDeServicio' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403':
+          description: Sin ACCESOS_ADMINISTRAR ni USUARIOS_INTERNOS_LEER
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /cuentas-servicio/{cuentaId}/rotacion:
+    post:
+      operationId: rotarCredencialDeCuentaDeServicio
+      tags: [CuentasDeServicio]
+      summary: Rotar la clave de la cuenta; la credencial nueva se entrega UNA sola vez
+      description: >-
+        Genera una credencial aleatoria, guarda solo su hash (la anterior pasa al historial), cierra las sesiones vigentes
+        de la cuenta y devuelve el valor en esta respuesta, que no se vuelve a poder pedir ni aparece en logs, eventos ni
+        lecturas. La respuesta lleva Cache-Control no-store. El servicio que la usa tiene que recibir la nueva clave antes
+        de su proxima autenticacion. Exige step-up y motivo.
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+        - name: cuentaId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaDeRotacionDeCuentaDeServicio' }
+      responses:
+        '200':
+          description: Credencial rotada; el valor viene solo en esta respuesta
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaDeRotacionDeCuentaDeServicio' }
+        '400':
+          description: El cuerpo no cumple el contrato
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403':
+          description: Sin ACCESOS_ADMINISTRAR ni USUARIOS_INTERNOS_GESTIONAR
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /cuentas-servicio/{cuentaId}/revocacion:
+    post:
+      operationId: revocarCuentaDeServicio
+      tags: [CuentasDeServicio]
+      summary: Revocar la cuenta — pierde su rol, su clave vence y sus sesiones se cierran
+      description: >-
+        Deja la cuenta REVOCADA (no vuelve a ACTIVA: se registra otra), revoca sus asignaciones de rol, vence la
+        credencial, suspende al usuario y cierra sus sesiones, todo en una transaccion. Exige step-up y motivo.
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+        - name: cuentaId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaDeRevocacionDeCuentaDeServicio' }
+      responses:
+        '200':
+          description: Cuenta revocada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaDeRevocacionDeCuentaDeServicio' }
+        '400':
+          description: El cuerpo no cumple el contrato
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403':
+          description: Sin ACCESOS_ADMINISTRAR ni USUARIOS_INTERNOS_GESTIONAR
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '422': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  # ---------------------------------------------------------------------------------
+  # ADR-045 · progreso de los tutoriales guiados (docs/Frontend/Motor de tutoriales.md §11).
+  # El dueño sale de la sesion, nunca del cuerpo: nadie escribe el avance de otra persona.
+  # `PUT` es un upsert por (usuario, tutorial) y `DELETE` deja la fila en `pendiente` (el
+  # rol del servicio no tiene DELETE): las dos son idempotentes por construccion.
+  # ---------------------------------------------------------------------------------
+  /identidad/tutoriales/progreso:
+    get:
+      operationId: listarProgresoDeTutoriales
+      tags: [Tutoriales]
+      summary: El avance de quien tiene la sesion en sus tutoriales
+      description: >-
+        Solo las filas propias y solo las que tienen avance: un tutorial reiniciado (`pendiente`) no aparece, igual que
+        uno que nunca se empezo. Es una lectura de datos propios: no pide `Idempotency-Key`.
+      responses:
+        '200':
+          description: El progreso propio, por tutorial
+          content:
+            application/json:
+              schema:
+                type: array
+                maxItems: 200
+                items: { $ref: '#/components/schemas/ProgresoDeTutorial' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+  /identidad/tutoriales/progreso/{tutorialId}:
+    put:
+      operationId: guardarProgresoDeTutorial
+      tags: [Tutoriales]
+      summary: Guarda el avance propio en un tutorial (upsert; la misma fila dos veces deja lo mismo)
+      description: >-
+        El tutorial lo fija la ruta; si el cuerpo trae otro `tutorialId` es 400. El dueño es el de la sesion.
+        Un avance no retrocede el contador `repeticiones` ni cambia `iniciadoEn` de una fila ya existente.
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+        - { name: tutorialId, in: path, required: true, schema: { type: string, maxLength: 64, pattern: '^[a-z0-9-]+$' } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProgresoDeTutorial' }
+      responses:
+        '200':
+          description: La fila como quedo guardada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProgresoDeTutorial' }
+        '400':
+          description: El cuerpo no coincide con la ruta o un campo no cumple su formato
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+    delete:
+      operationId: reiniciarProgresoDeTutorial
+      tags: [Tutoriales]
+      summary: Reinicia el avance propio en un tutorial (empezar de cero; reiniciar lo que no esta es 204)
+      parameters:
+        - { name: tutorialId, in: path, required: true, schema: { type: string, maxLength: 64, pattern: '^[a-z0-9-]+$' } }
+      responses:
+        '204': { description: "Sin avance en ese tutorial, haya habido o no" }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+
+  /permisos:
+    get:
+      operationId: listarPermisos
+      summary: Catalogo de permisos
+      responses:
+        '200':
+          description: Catalogo de permisos
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/PermisoCatalogo' }
+
+  # ---------------------------------------------------------------------------------
+  # CU-134 · Directorio y ficha del participante, y suspension o bloqueo de su cuenta
+  # por seguridad con debido proceso. Errores AP-CU134-01..12:
+  #   AP-CU134-01 JUSTIFICACION_INSUFICIENTE · AP-CU134-02 ACTUA_SOBRE_SI_MISMO
+  #   AP-CU134-03 SEGUNDO_FACTOR_REQUERIDO   · AP-CU134-04 CAUSAL_FUERA_DE_CATALOGO
+  #   AP-CU134-05 CAUTELAR_NO_ADMITIDA       · AP-CU134-06 EXPEDIENTE_ABIERTO
+  #   AP-CU134-07 PLAZO_DESCARGO_ABIERTO     · AP-CU134-08 MISMA_PERSONA
+  #   AP-CU134-09 APELACION_DUPLICADA        · AP-CU134-10 EXPEDIENTE_PRESCRITO
+  #   AP-CU134-11 RECLAMO_EN_CURSO        · AP-CU134-12 ENTREGA_NO_RETENIDA
+  # El termino buscado y la justificacion viajan en el cuerpo, nunca en la URL (regla 90.2.2).
+  # ---------------------------------------------------------------------------------
+  /identidad/participantes/busquedas:
+    post:
+      tags: [Participantes]
+      operationId: buscarParticipantes
+      summary: Directorio de participantes, paginado, con rastro de la busqueda (CU-134)
+      description: >-
+        Devuelve por fila solo codigo publico, nombre abreviado, estado, nivel KYC, fecha de
+        registro y marcas. Cada busqueda escribe registro_acceso_datos (BUSQUEDA) con la
+        justificacion. Orden fechaRegistro descendente y, a igual fecha, id descendente; la pagina
+        siguiente se pide con el cursor de la ultima fila.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaBusquedaParticipantes' }
+      responses:
+        '200':
+          description: Pagina de participantes (vacia si no hay coincidencias)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PaginaDeParticipantes' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU134-01 JUSTIFICACION_INSUFICIENTE
+
+  /identidad/participantes/{usuarioId}/ficha:
+    post:
+      tags: [Participantes]
+      operationId: abrirFichaDeParticipante
+      summary: Ficha enmascarada del participante, con registro de la lectura (CU-134)
+      description: >-
+        Contacto enmascarado, participacion sin importes y medidas vigentes. No devuelve saldo,
+        movimientos, cuentas ni casos de cumplimiento. Si no se puede registrar la lectura, no
+        se muestra.
+      parameters:
+        - { name: usuarioId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaJustificacionDeLectura' }
+      responses:
+        '200':
+          description: Ficha enmascarada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FichaDeParticipante' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '404': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU134-01 JUSTIFICACION_INSUFICIENTE · AP-CU134-02 ACTUA_SOBRE_SI_MISMO
+
+  /identidad/participantes/{usuarioId}/revelaciones:
+    post:
+      tags: [Participantes]
+      operationId: revelarDatoDeParticipante
+      summary: Revela un campo de contacto, con segundo factor y rastro (CU-134)
+      parameters:
+        - { name: usuarioId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaRevelacion' }
+      responses:
+        '200':
+          description: El valor del campo pedido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DatoRevelado' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '404': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU134-01 · AP-CU134-02 · AP-CU134-03 SEGUNDO_FACTOR_REQUERIDO
+
+  /identidad/participantes/{usuarioId}/medidas:
+    post:
+      tags: [Participantes]
+      operationId: proponerMedidaDeCuenta
+      summary: Abre el expediente de una suspension o un bloqueo cautelar (CU-134)
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+        - { name: usuarioId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaMedidaDeCuenta' }
+      responses:
+        '201':
+          description: Expediente abierto (o el mismo, si se reintenta con la misma clave)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExpedienteDeMedida' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU134-02 · AP-CU134-04 CAUSAL_FUERA_DE_CATALOGO · AP-CU134-05 CAUTELAR_NO_ADMITIDA · AP-CU134-06 EXPEDIENTE_ABIERTO
+
+  /identidad/medidas-cuenta/{expedienteId}:
+    get:
+      tags: [Participantes]
+      operationId: consultarExpedienteDeMedida
+      summary: Expediente con su linea de tiempo y sus plazos (operador o titular) (CU-134)
+      parameters:
+        - { name: expedienteId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: El expediente
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExpedienteDeMedida' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '404': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  /identidad/medidas-cuenta/{expedienteId}/notificacion:
+    post:
+      tags: [Participantes]
+      operationId: registrarNotificacionDeMedida
+      summary: Acredita la entrega del aviso y hace correr el plazo de descargo (CU-134)
+      description: >-
+        La invoca el servicio de notificaciones con el acuse de entrega. El plazo de descargo se
+        calcula aca, en dias habiles, y se guarda; un segundo acuse no lo mueve.
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+        - { name: expedienteId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaNotificacionDeMedida' }
+      responses:
+        '200':
+          description: Expediente con el plazo guardado
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExpedienteDeMedida' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU134-10 EXPEDIENTE_PRESCRITO
+
+  /identidad/medidas-cuenta/{expedienteId}/descargo:
+    post:
+      tags: [Participantes]
+      operationId: presentarDescargoDeMedida
+      summary: El titular presenta su descargo con evidencias (CU-134)
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+        - { name: expedienteId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaDescargoDeMedida' }
+      responses:
+        '200':
+          description: Descargo agregado al expediente
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExpedienteDeMedida' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU134-10 EXPEDIENTE_PRESCRITO
+
+  /identidad/medidas-cuenta/{expedienteId}/decision:
+    post:
+      tags: [Participantes]
+      operationId: decidirMedidaDeCuenta
+      summary: Decision motivada por una persona distinta de quien propuso (CU-134)
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+        - { name: expedienteId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaDecisionDeMedida' }
+      responses:
+        '200':
+          description: Expediente decidido
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExpedienteDeMedida' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU134-03 · AP-CU134-07 PLAZO_DESCARGO_ABIERTO · AP-CU134-08 MISMA_PERSONA · AP-CU134-10 · AP-CU134-11 RECLAMO_EN_CURSO
+
+  /identidad/medidas-cuenta/{expedienteId}/apelacion:
+    post:
+      tags: [Participantes]
+      operationId: apelarMedidaDeCuenta
+      summary: Una sola apelacion por expediente (CU-134)
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+        - { name: expedienteId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaDescargoDeMedida' }
+      responses:
+        '201':
+          description: Apelacion presentada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExpedienteDeMedida' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU134-09 APELACION_DUPLICADA
+
+  /identidad/medidas-cuenta/{expedienteId}/apelacion/resolucion:
+    post:
+      tags: [Participantes]
+      operationId: resolverApelacionDeMedida
+      summary: Resuelve la apelacion una tercera persona (CU-134)
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+        - { name: expedienteId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaResolucionDeApelacion' }
+      responses:
+        '200':
+          description: Apelacion resuelta
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExpedienteDeMedida' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU134-03 · AP-CU134-08 MISMA_PERSONA
+
+  /identidad/medidas-cuenta/{expedienteId}/liberacion-de-entrega:
+    post:
+      tags: [Participantes]
+      operationId: liberarEntregaRetenidaPorMedida
+      summary: Libera la entrega que una medida firme dejo retenida, con segundo factor y fundamento (CU-134, A-1)
+      description: >-
+        Una medida que llego a firme retiene la entrega del participante aunque venza o se cierre: nada se libera
+        solo (A-1, Pablo 2026-11-26). Esta operacion registra quien, cuando y por que se libera (R-SEG-17).
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+        - { name: expedienteId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaLiberacionDeEntrega' }
+      responses:
+        '200':
+          description: Entrega liberada; si ya estaba liberada devuelve el expediente sin otro evento (idempotente)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ExpedienteDeMedida' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/ReglaDeNegocio' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU134-02 ACTUA_SOBRE_SI_MISMO · AP-CU134-03 · AP-CU134-10 · AP-CU134-12 ENTREGA_NO_RETENIDA
+
+  /identidad/participantes/{usuarioId}/medida-vigente:
+    get:
+      tags: [Participantes]
+      operationId: consultarMedidaVigente
+      summary: Si el participante tiene una medida vigente que retiene su entrega (servicio a servicio) (CU-134)
+      description: >-
+        La consulta `entregas` antes de acreditar una entrega (D-11). Devuelve identificadores y
+        un booleano, nunca la causal ni la evidencia. Permiso propio `PARTICIPANTES_MEDIDA_VIGENTE_LEER`, que solo
+        tiene la credencial de `entregas`: no abre el directorio ni la ficha.
+      parameters:
+        - { name: usuarioId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200':
+          description: Estado de la medida
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MedidaVigente' }
+        '401': { $ref: '#/components/responses/NoAutenticado' }
+        '403': { $ref: '#/components/responses/ReglaDeNegocio' }
+
+  # =====================================================================================================
+  # MKT OLA 2 · USUARIOS DEL SOCIO (1.3.0, aditivo). Prefijo propio `/usuarios-de-socio` (modelo.PREFIJOS):
+  # genera `UsuariosDeSocioApi`, aparte de los controladores existentes. SOLO `SERVICIO_PUBLICIDAD` (el vinculo
+  # socio-usuario y su rol son de publicidad; identidad pone la cuenta, el rol global ANUNCIANTE y el correo).
+  # La aceptacion reusa `consultarInvitacion` / `iniciarFactorDeInvitacion` / `completarInvitacion` con el
+  # proposito INVITACION_SOCIO (politica sembrada: 72 h, un uso, solo CORREO). El enlace apunta al portal:
+  # `${aportaya.portal-socios.url}/acceso/invitacion#token=...` (el token en el fragmento, nunca en la query).
+  #
+  # CU-145 · Invitar y administrar a los usuarios del socio (lado identidad)
+  #   AP-CU145-06  SOLO_SERVICIO              · una sesion de persona no invita ni revoca por esta via (403)
+  #   AP-CU145-07  CORREO_DE_PERSONAL_INTERNO · el correo es de un operador interno: no recibe el rol ANUNCIANTE
+  #   AP-CU145-08  CLAVE_DE_OTRA_OPERACION    · la Idempotency-Key ya identifica otra invitacion
+  # =====================================================================================================
+
+  /usuarios-de-socio/invitaciones:
+    post:
+      operationId: invitarUsuarioDeSocio          # CU-145 (1.3.0)
+      summary: "[CONTRATO · SOLO SERVICIO] Crea (o reusa) la cuenta del usuario del socio y le manda la invitacion"
+      description: >-
+        Idempotente por `Idempotency-Key`: la misma clave devuelve el mismo usuario y NO manda otro correo. Si el correo
+        ya es de un participante, se reusa su cuenta y se le agrega ANUNCIANTE (`yaExistia = true`); si es de personal
+        interno → 422 AP-CU145-07 (RolesParaPersonalInterno). El token se emite con `EmisorDeInvitaciones` (hash con
+        pepper, invalida los anteriores del mismo proposito) y el correo sale DESPUES del commit. Respuesta minima: ni
+        el token ni el correo vuelven. Un correo SIN cuenta responde 501 sin escribir nada (brecha L3-A7: el contrato
+        no transporta telefono ni fecha de nacimiento, que `identidad.usuario` exige): el llamador lo trata como
+        dependencia no disponible.
+      parameters:
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EntradaInvitacionDeSocio' }
+      responses:
+        '201':
+          description: Invitado (o el mismo si se repite la clave)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SalidaInvitacionDeSocio' }
+        '422':
+          $ref: '#/components/responses/ReglaDeNegocio'
+          # AP-CU145-07 CORREO_DE_PERSONAL_INTERNO · AP-CU145-08 CLAVE_DE_OTRA_OPERACION
+        '403':
+          description: AP-CU145-06 SOLO_SERVICIO
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+        '501':
+          description: El correo no tiene cuenta y el contrato no transporta los datos para crearla (L3-A7). No se escribio nada
+
+  /usuarios-de-socio/{usuarioId}/revocacion:
+    post:
+      operationId: revocarAccesoDeSocio           # CU-145 (1.3.0)
+      summary: "[CONTRATO · SOLO SERVICIO] Quita el acceso al portal cuando el usuario ya no representa a ningun socio"
+      description: >-
+        publicidad la pide al revocar el ultimo vinculo ACTIVO del usuario: se revoca la asignacion ANUNCIANTE y se
+        cierran sus sesiones del portal. Idempotente (revocar dos veces no falla). Un participante conserva su cuenta
+        y sus otros roles.
+      parameters:
+        - { name: usuarioId, in: path, required: true, schema: { type: string, format: uuid } }
+        - $ref: '#/components/parameters/ClaveIdempotencia'
+      responses:
+        '204': { description: Revocado (o ya lo estaba) }
+        '404': { description: El usuario no existe }
+        '403':
+          description: AP-CU145-06 SOLO_SERVICIO
+        '401':
+          $ref: '#/components/responses/NoAutenticado'
+
 components:
   parameters:
     ClaveIdempotencia:
@@ -341,6 +2202,253 @@ components:
         seguro, y la clave se valida ANTES de escribir (invariante 7).
       schema: { type: string, format: uuid }
   schemas:
+    ProgresoDeTutorial:
+      type: object
+      required: [tutorialId, version, estado, indice, iniciadoEn, ultimaInteraccion]
+      properties:
+        tutorialId: { type: string, maxLength: 64, pattern: '^[a-z0-9-]+$' }
+        version: { type: string, maxLength: 16 }
+        estado: { type: string, enum: [pendiente, en-progreso, completado, omitido] }
+        pasoId: { type: string, maxLength: 64, nullable: true }
+        indice: { type: integer, minimum: 0 }
+        iniciadoEn: { type: string, format: date-time }
+        terminadoEn: { type: string, format: date-time, nullable: true }
+        ultimaInteraccion: { type: string, format: date-time }
+        repeticiones: { type: integer, minimum: 0 }
+      additionalProperties: false
+    ConsultaDeTitulares:
+      type: object
+      additionalProperties: false
+      required: [usuarioIds]
+      properties:
+        usuarioIds:
+          type: array
+          minItems: 1
+          maxItems: 200
+          items: { type: string, format: uuid }
+    TitularDeExpediente:
+      type: object
+      additionalProperties: false
+      required: [usuarioId, nombres, apellidos]
+      description: Lo minimo que la cola de verificacion y el cotejo de titularidad necesitan; nada mas.
+      properties:
+        usuarioId: { type: string, format: uuid }
+        nombres:   { type: string }
+        apellidos: { type: string }
+        telefono:  { type: string }
+        correo:    { type: string }
+    CorreoAComprobar:
+      type: object
+      additionalProperties: false
+      required: [correo]
+      properties:
+        correo: { type: string, format: email, maxLength: 150 }
+    EntradaConsultaInvitacion:
+      type: object
+      additionalProperties: false
+      required: [token]
+      properties:
+        token: { type: string, minLength: 20, maxLength: 200, writeOnly: true }
+    SalidaConsultaInvitacion:
+      type: object
+      additionalProperties: false
+      required: [alcance, venceEn, requiereClaveActual, requiereFactor]
+      properties:
+        alcance: { type: string, maxLength: 10, description: 'ALTA, CLAVE o FACTOR' }
+        nombres: { type: string, maxLength: 80 }
+        venceEn: { type: string, format: date-time }
+        requiereClaveActual: { type: boolean }
+        requiereFactor: { type: boolean }
+    EntradaCompletarInvitacion:
+      type: object
+      additionalProperties: false
+      required: [token]
+      properties:
+        token: { type: string, minLength: 20, maxLength: 200, writeOnly: true }
+        claveNueva: { type: string, minLength: 10, maxLength: 128, writeOnly: true }
+        claveActual: { type: string, minLength: 1, maxLength: 128, writeOnly: true }
+        factorId: { type: string, format: uuid }
+        codigo: { type: string, pattern: '^[0-9]{6}$', writeOnly: true }
+    SalidaCompletarInvitacion:
+      type: object
+      additionalProperties: false
+      required: [alcance, sesionesCerradas]
+      properties:
+        alcance: { type: string, maxLength: 10, description: 'ALTA, CLAVE o FACTOR' }
+        sesionesCerradas: { type: integer, minimum: 0 }
+    EntradaCambioDeClave:
+      type: object
+      additionalProperties: false
+      required: [claveActual, claveNueva]
+      properties:
+        claveActual: { type: string, minLength: 1, maxLength: 128, writeOnly: true }
+        claveNueva: { type: string, minLength: 10, maxLength: 128, writeOnly: true }
+    SalidaCambioDeClave:
+      type: object
+      additionalProperties: false
+      required: [sesionesCerradas, cierraLaSesionActual]
+      properties:
+        sesionesCerradas: { type: integer, minimum: 0 }
+        cierraLaSesionActual: { type: boolean }
+    EntradaPedirRecuperacion:
+      type: object
+      additionalProperties: false
+      required: [correo, alcance]
+      properties:
+        correo: { type: string, format: email, maxLength: 150 }
+        alcance: { type: string, pattern: '^(CLAVE|FACTOR)$', description: 'CLAVE o FACTOR' }
+        motivo: { type: string, minLength: 5, maxLength: 200 }
+    SalidaPedidoDeRecuperacion:
+      type: object
+      additionalProperties: false
+      required: [mensaje]
+      properties:
+        mensaje: { type: string, maxLength: 200 }
+    SolicitudDeRecuperacion:
+      type: object
+      additionalProperties: false
+      required: [id, usuarioId, nombres, apellidos, alcance, estado, solicitadaEn, motivo]
+      properties:
+        id: { type: string, format: uuid }
+        usuarioId: { type: string, format: uuid }
+        nombres: { type: string, maxLength: 80 }
+        apellidos: { type: string, maxLength: 80 }
+        alcance: { type: string, pattern: '^(CLAVE|FACTOR)$', description: 'CLAVE o FACTOR' }
+        estado: { type: string, maxLength: 12, description: 'PENDIENTE, APROBADA, RECHAZADA, EMITIDA, COMPLETADA o VENCIDA' }
+        solicitadaEn: { type: string, format: date-time }
+        motivo: { type: string, maxLength: 200 }
+        decididaPor: { type: string, format: uuid, nullable: true }
+        decididaEn: { type: string, format: date-time, nullable: true }
+        motivoDecision: { type: string, maxLength: 200, nullable: true }
+        enfriamientoHasta: { type: string, format: date-time, nullable: true }
+        emitidaEn: { type: string, format: date-time, nullable: true }
+    SalidaRecuperaciones:
+      type: object
+      additionalProperties: false
+      required: [items]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/SolicitudDeRecuperacion' }
+        siguienteAntesDe: { type: string, format: date-time, nullable: true }
+        siguienteAntesDeId: { type: string, format: uuid, nullable: true }
+    EntradaDecisionDeRecuperacion:
+      type: object
+      additionalProperties: false
+      required: [motivo]
+      properties:
+        motivo: { type: string, minLength: 10, maxLength: 200 }
+        evidenciaMfa:
+          type: string
+          minLength: 20
+          maxLength: 2000
+          writeOnly: true
+          description: >-
+            Evidencia step-up (propósito ADMIN, un solo uso) de quien decide. Obligatoria al aprobar
+            (AP-CU08-09); opcional al rechazar.
+    SolicitudVerificacionCorreo:
+      type: object
+      additionalProperties: false
+      required: [correo]
+      properties:
+        correo: { type: string, format: email, maxLength: 150 }
+    VerificacionCorreoSolicitada:
+      type: object
+      additionalProperties: false
+      required: [verificacionId, destinoEnmascarado, expiraEn]
+      properties:
+        verificacionId: { type: string, format: uuid }
+        destinoEnmascarado: { type: string }
+        expiraEn: { type: string, format: date-time }
+    ConfirmacionVerificacionCorreo:
+      type: object
+      additionalProperties: false
+      required: [correo, codigo]
+      properties:
+        correo: { type: string, format: email, maxLength: 150 }
+        codigo: { type: string, pattern: '^\d{6}$' }
+    VerificacionCorreoConfirmada:
+      type: object
+      additionalProperties: false
+      required: [verificada]
+      properties:
+        verificada: { type: boolean }
+        onboardingIncompleto: { type: boolean }
+        borrador: { $ref: '#/components/schemas/BorradorOnboarding' }
+    BorradorOnboarding:
+      type: object
+      additionalProperties: false
+      properties:
+        correo: { type: string, format: email, maxLength: 150 }
+        telefonoE164: { type: string, pattern: '^\+591[67]\d{7}$' }
+        nombres: { type: string, maxLength: 80 }
+        apellidos: { type: string, maxLength: 80 }
+        fechaNacimiento: { type: string, format: date }
+        tipoDocumento: { type: string, enum: [CI, PASAPORTE, CARNET_EXTRANJERO] }
+        numeroDocumento: { type: string, maxLength: 30 }
+        lugarExpedicion: { type: string, maxLength: 5 }
+        fechaExpiracion: { type: string, format: date }
+        actividadEconomica: { type: string, maxLength: 10 }
+        detalleActividad: { type: string, maxLength: 100 }
+        origenDeFondos: { type: string, maxLength: 20 }
+        detalleOrigen: { type: string, maxLength: 100 }
+        montoMensualEstimado: { type: string }
+        pasoPendiente: { type: string, enum: [cuenta, correo, documento, datos, actividad, contrato] }
+    ContactoEnGrupo:
+      type: object
+      additionalProperties: false
+      required: [telefonoE164]
+      properties:
+        telefonoE164: { type: string, pattern: '^\+[1-9][0-9]{7,14}$' }
+    MiPerfil:
+      type: object
+      additionalProperties: false
+      required: [usuarioId, correoVerificado, estadoDeCuenta]
+      properties:
+        usuarioId:        { type: string, format: uuid }
+        correo:           { type: [string, 'null'], maxLength: 150 }
+        correoVerificado: { type: boolean }
+        nombreVisible:
+          type: [string, 'null']
+          maxLength: 60
+          description: >-
+            Primer nombre e inicial del apellido («Rosa Q.»): lo que ve el organizador de
+            un grupo cuando la persona pide unirse. Null si la cuenta todavia no tiene nombre.
+        nombreCompleto:
+          type: [string, 'null']
+          maxLength: 120
+          description: >-
+            Nombres y apellidos de la propia cuenta. Lo ve el organizador de un grupo en la
+            solicitud de quien pide unirse por el enlace. Null si la cuenta no tiene nombre.
+        telefono:
+          type: [string, 'null']
+          maxLength: 20
+          description: Telefono E.164 de la propia cuenta. Null si todavia no lo cargo.
+        tieneFotoDePerfil:
+          type: boolean
+          description: >-
+            Si la cuenta tiene foto de perfil. Los bytes se piden aparte con
+            `verMiFotoDePerfil`. Opcional para no romper a quien ya consume `MiPerfil`.
+        estadoDeCuenta:
+          type: string
+          description: >-
+            INCOMPLETO_KYC: todavia no envio su documento. PENDIENTE_VERIFICACION: lo
+            envio y esta en revision. ACTIVO: verificada. La app decide con esto que le
+            ofrece a la persona antes de una operacion con dinero.
+          enum: [ACTIVO, BAJA_LABORAL, BAJA_VOLUNTARIA, BLOQUEADO_SEGURIDAD, ELIMINADO, INCOMPLETO_KYC, PENDIENTE_VERIFICACION, PRE_REGISTRO, SUSPENDIDO]
+    NivelKyc:
+      type: object
+      additionalProperties: false
+      required: [usuarioId, nivel]
+      properties:
+        usuarioId: { type: string, format: uuid }
+        nivel:     { type: string, enum: [NINGUNO, BASICO, INTERMEDIO, COMPLETO] }
+    EntradaBusquedaPorTelefono:
+      type: object
+      additionalProperties: false
+      required: [telefono]
+      properties:
+        telefono: { type: string, pattern: '^\+591\d{8}$' }
     UsuarioEncontrado:
       type: object
       additionalProperties: false
@@ -351,15 +2459,27 @@ components:
     EntradaTokenDeInvitacion:
       type: object
       additionalProperties: false
-      required: [canal, destinoEnmascarado]
+      required: [canal, grupoId, telefonoDestino]
       properties:
         canal: { type: string, enum: [ENLACE, SMS, WHATSAPP, CORREO] }
-        destinoEnmascarado:
-          type: string
-          maxLength: 60
-          description: >-
-            El destino YA enmascarado. Sin enmascarar seria un telefono en claro
-            viajando entre servicios y quedando en cada log del camino.
+        grupoId: { type: string, format: uuid }
+        telefonoDestino: { type: string, pattern: '^\+591\d{8}$', writeOnly: true }
+    CanjeInvitacion:
+      type: object
+      additionalProperties: false
+      required: [grupoId, token]
+      properties:
+        grupoId: { type: string, format: uuid }
+        token: { type: string, pattern: '^[0-9a-f]{64}$', writeOnly: true }
+    ConsumoInvitacion:
+      type: object
+      required: [tokenId, grupoId, usuarioId, clave, consumidoEn]
+      properties:
+        tokenId: { type: string, format: uuid }
+        grupoId: { type: string, format: uuid }
+        usuarioId: { type: string, format: uuid }
+        clave: { type: string, format: uuid }
+        consumidoEn: { type: string, format: date-time }
     SalidaTokenDeInvitacion:
       type: object
       additionalProperties: false
@@ -383,19 +2503,6 @@ components:
       required: [valido]
       properties:
         valido: { type: boolean }
-    EntradaTitularidad:
-      type: object
-      additionalProperties: false
-      required: [nombreCompleto, documento]
-      properties:
-        nombreCompleto: { type: string, minLength: 3, maxLength: 120 }
-        documento:      { type: string, minLength: 5, maxLength: 30 }
-    SalidaTitularidad:
-      type: object
-      additionalProperties: false
-      required: [coincide]
-      properties:
-        coincide: { type: boolean }
     Dinero:
       type: object
       additionalProperties: false
@@ -416,6 +2523,161 @@ components:
         mensaje:  { type: string }
         detalle:  { type: object }
         trazaId:  { type: string }
+    EntradaDesafioDeStepUp:
+      type: object
+      additionalProperties: false
+      description: >-
+        Step-up v1: solo `proposito`. Step-up v2 (contrato step-up-jwt.md §v2, desde 1.1.0): una firma de
+        operador (`proposito: ADMIN`) se ata a un acto con `audiencia`, `acto`, `recurso`, `monto` y `moneda`,
+        los cinco juntos (en un acto de gobierno de identidad, `audiencia: aportaya-identidad`, sin monto ni
+        moneda y con recurso salvo en las altas; desde 1.2.0 (R10-26, P-25) la unica excepcion cerrada de un
+        servicio de dinero es `VERIFICAR_CUENTA_DESTINO` con `aportaya-entregas`: audiencia, acto y recurso, SIN
+        monto ni moneda, y con monto responde 422); identidad los firma tal cual en la evidencia y el consumidor los compara contra su
+        pedido real. Un conjunto a medias, un acto de otra audiencia o un monto mal formado responde 422
+        AP-CU04-12. `proposito: ADMIN` exige sesion de operador (403 AP-SEG-01 en otro caso).
+      required: [proposito]
+      example:
+        proposito: RETIRO
+      properties:
+        proposito: { type: string, enum: [RETIRO, CAMBIO_CUENTA, ADMIN] }
+        audiencia:
+          type: string
+          enum: [aportaya-entregas, aportaya-nucleo-financiero, aportaya-identidad]
+          description: El servicio que ejecuta el acto (aud de la evidencia). aportaya-identidad para los actos de gobierno de identidad (R10-15).
+        acto:
+          type: string
+          enum:
+            - AUTORIZAR_ENTREGA
+            - EMITIR_DESEMBOLSO
+            - ANULAR_DESEMBOLSO
+            - VERIFICAR_CUENTA_DESTINO
+            - APROBAR_RETIRO
+            - RECHAZAR_RETIRO
+            - CREAR_ROL
+            - EDITAR_ROL
+            - RETIRAR_ROL
+            - APROBAR_SOLICITUD_DE_ROL
+            - RECHAZAR_SOLICITUD_DE_ROL
+            - ASIGNAR_ROL
+            - REVOCAR_ASIGNACION
+            - DAR_DE_BAJA_OPERADOR
+            - CREAR_USUARIO_INTERNO
+            - ACTUALIZAR_USUARIO_INTERNO
+            - DESBLOQUEAR_USUARIO_INTERNO
+            - REGISTRAR_CUENTA_DE_SERVICIO
+            - ROTAR_CUENTA_DE_SERVICIO
+            - REVOCAR_CUENTA_DE_SERVICIO
+            - APROBAR_RECUPERACION
+            - REVELAR_DATO_DE_PARTICIPANTE
+            - DECIDIR_MEDIDA
+            - RESOLVER_MEDIDA
+            - LIBERAR_ENTREGA_DE_MEDIDA
+          description: >-
+            AUTORIZAR_ENTREGA y EMITIR_DESEMBOLSO (recurso = la entrega, monto = su neto) y ANULAR_DESEMBOLSO
+            (recurso = la orden, monto = el de la orden; R10-31) van con aportaya-entregas, con monto y moneda;
+            VERIFICAR_CUENTA_DESTINO (P-25, recurso = la cuenta destino) va con aportaya-entregas SIN monto ni
+            moneda (excepcion cerrada, R10-26); APROBAR_RETIRO y RECHAZAR_RETIRO con
+            aportaya-nucleo-financiero; el resto son actos de gobierno con aportaya-identidad (R10-15), sin monto ni
+            moneda, y con recurso salvo las altas (CREAR_ROL, CREAR_USUARIO_INTERNO, REGISTRAR_CUENTA_DE_SERVICIO).
+        recurso:
+          type: string
+          format: uuid
+          description: >-
+            Lo que el acto toca: la entrega (AUTORIZAR_ENTREGA, EMITIR_DESEMBOLSO), la orden de desembolso
+            (ANULAR_DESEMBOLSO), la cuenta destino (VERIFICAR_CUENTA_DESTINO), la orden de retiro (APROBAR_RETIRO,
+            RECHAZAR_RETIRO) o el recurso del acto de gobierno.
+        monto:
+          type: string
+          pattern: '^\d{1,12}\.\d{2}$'
+          maxLength: 15
+          description: >-
+            Cadena decimal exacta, sin signo, en la moneda de `moneda` (neto de la entrega, monto de la orden o del
+            retiro). Ausente en los actos de gobierno y en VERIFICAR_CUENTA_DESTINO.
+        moneda: { type: string, enum: [BOB, USD], description: ISO-4217. }
+        ligadura:
+          $ref: '#/components/schemas/LigaduraDeRetiro'
+    LigaduraDeRetiro:
+      type: object
+      additionalProperties: false
+      description: >-
+        F1.L4.M17 (desde 2.1.0, aditivo): solo con `proposito: RETIRO`. Liga la evidencia a UN retiro: la cuenta de la
+        billetera, el instrumento de destino, el monto exacto con su moneda y la clave de idempotencia con que se va a
+        enviar. Identidad firma la huella SHA-256 de esos cinco valores en el claim `ligadura` y `nucleo-financiero` la
+        recalcula con el retiro que ejecuta (contratos/pactos/nucleo-financiero-identidad-step-up-ligado-al-retiro.json): la evidencia obtenida para un
+        retiro de 10 BOB no sirve para uno de 1000 BOB ni para otro destino. Sin `ligadura`, la evidencia v1 de siempre.
+        Los cinco campos juntos o ninguno; con `proposito` distinto de RETIRO responde 422 AP-CU04-12.
+      required: [cuentaBilleteraId, instrumentoDestinoId, monto, moneda, claveIdempotencia]
+      properties:
+        cuentaBilleteraId: { type: string, format: uuid }
+        instrumentoDestinoId: { type: string, format: uuid }
+        monto:
+          type: string
+          pattern: '^\d{1,12}\.\d{2}$'
+          description: Cadena decimal exacta con dos decimales, sin signo (regla 91.1.1).
+        moneda: { type: string, enum: [BOB, USD], description: ISO-4217. }
+        claveIdempotencia:
+          type: string
+          maxLength: 80
+          description: La misma `Idempotency-Key` con que se enviara el retiro.
+    SalidaInicioEnrolamientoTotp:
+      type: object
+      additionalProperties: false
+      required: [factorId, semilla, uriOtpauth]
+      properties:
+        factorId:   { type: string, format: uuid }
+        semilla:    { type: string, description: 'Base32 sin relleno. Se muestra una sola vez.', maxLength: 64 }
+        uriOtpauth: { type: string, description: 'otpauth://totp/... para el codigo QR de la app.', maxLength: 512 }
+    SalidaEstadoFactorTotp:
+      type: object
+      additionalProperties: false
+      required: [confirmado]
+      properties:
+        confirmado: { type: boolean, description: 'true si el titular tiene un TOTP activo y confirmado.' }
+    EntradaRotacionTotp:
+      type: object
+      additionalProperties: false
+      required: [codigoActual]
+      properties:
+        codigoActual: { type: string, pattern: '^[0-9]{6}$', description: 'Codigo vigente del TOTP que se va a reemplazar.' }
+    EntradaConfirmacionTotp:
+      type: object
+      additionalProperties: false
+      required: [codigo]
+      properties:
+        codigo: { type: string, pattern: '^[0-9]{6}$' }
+    SalidaConfirmacionTotp:
+      type: object
+      additionalProperties: false
+      required: [factorId, confirmadoEn]
+      properties:
+        factorId:     { type: string, format: uuid }
+        confirmadoEn: { type: string, format: date-time }
+    SalidaDesafioDeStepUp:
+      type: object
+      additionalProperties: false
+      required: [desafioId, expiraEn]
+      properties:
+        desafioId: { type: string, format: uuid }
+        expiraEn:  { type: string, format: date-time }
+        tipoDeFactor:
+          type: string
+          enum: [TOTP, CORREO, SMS, WHATSAPP, RESPALDO]
+          description: >-
+            El factor con que se verifica este desafio (2.2.0, aditivo). TOTP se calcula en la app de autenticacion; el resto llega como mensaje.
+    EntradaVerificacionDeStepUp:
+      type: object
+      additionalProperties: false
+      required: [factor]
+      properties:
+        factor: { $ref: '#/components/schemas/FactorPresentado' }
+    SalidaEvidenciaDeStepUp:
+      type: object
+      additionalProperties: false
+      required: [evidencia, expiraEn, jti]
+      properties:
+        evidencia: { type: string, maxLength: 4096 }
+        expiraEn:  { type: string, format: date-time }
+        jti:       { type: string, format: uuid }
     FactorPresentado:
       type: object
       additionalProperties: false
@@ -426,13 +2688,29 @@ components:
     EntradaAutenticacion:
       type: object
       additionalProperties: false
-      required: [telefonoE164, huellaDispositivo]
+      description: >-
+        Exactamente uno de `telefonoE164` o `correo` identifica la cuenta. Ninguno o los dos
+        responde 400 AP-VAL-02. Un correo que no existe responde igual que una credencial
+        mala (AP-CU04-01): el ingreso no dice qué cuentas existen.
+      required: [huellaDispositivo]
+      example:
+        telefonoE164: '+59178123456'
+        credencial: credencial-de-prueba
+        huellaDispositivo: huellaDispositivo-de-prueba
+        plataforma: ANDROID
       properties:
         telefonoE164:      { type: string, pattern: '^\+591\d{8}$' }
+        correo:            { type: string, format: email, maxLength: 150 }
         credencial:        { type: string, minLength: 8, maxLength: 128 }
         huellaDispositivo: { type: string, maxLength: 128 }
         plataforma:        { type: string, enum: [ANDROID, IOS, WEB] }
         factor:            { $ref: '#/components/schemas/FactorPresentado' }
+        codigoCorreo:
+          type: string
+          pattern: '^\d{6}$'
+          description: >-
+            SUPER_ADMIN must provide this emailed one-time code together with factor.valor from a confirmed TOTP.
+            Without both verified factors no session or refresh cookie is issued. Other roles do not require this field.
     SalidaAutenticacion:
       type: object
       additionalProperties: false
@@ -448,50 +2726,33 @@ components:
             El JWT firmado con RS256 que los otros trece servicios validan contra el
             JWKS de identidad (ADR-024). Ausente cuando la respuesta pide un segundo
             factor: recien se emite con la sesion abierta.
-    ExpedienteEnRevision:
+        tokenRefresco:
+          type: string
+          description: >-
+            Solo para ANDROID/IOS: token rotatorio que el teléfono guarda en almacenamiento
+            seguro y manda en el cuerpo a /sesion/refrescar. WEB recibe el valor solo en
+            la cookie HttpOnly.
+    EntradaRenovacion:
       type: object
       additionalProperties: false
-      required: [verificacionId, usuarioId, nombreCompleto, estado, iniciadaEn, fotos]
+      required: [refresco]
       properties:
-        verificacionId: { type: string, format: uuid }
-        usuarioId:      { type: string, format: uuid }
-        nombreCompleto: { type: string }
-        documento:      { type: string, description: 'Tipo y lugar de expedicion; el numero NUNCA viaja.' }
-        estado:         { type: string, enum: [PENDIENTE, EN_REVISION, APROBADA, RECHAZADA] }
-        iniciadaEn:     { type: string, format: date-time }
-        resueltaEn:     { type: string, format: date-time }
-        motivoRechazo:  { type: string }
-        fotos:
+        refresco: { type: string, minLength: 32, maxLength: 256 }
+    SalidaRenovacion:
+      type: object
+      additionalProperties: false
+      required: [acceso, rol, permisos]
+      properties:
+        acceso:
+          type: string
+          description: El JWT de acceso nuevo, igual al que emite `autenticar`.
+        rol:      { type: string }
+        permisos:
           type: array
-          description: Que caras tiene cargadas. Un expediente sin las tres no se puede aprobar.
-          items: { type: string, enum: [ANVERSO, REVERSO, SELFIE] }
-    EnlaceDeFoto:
-      type: object
-      additionalProperties: false
-      required: [url, vigenteHasta]
-      properties:
-        url:          { type: string }
-        vigenteHasta: { type: string, format: date-time }
-    DecisionDeVerificacion:
-      type: object
-      additionalProperties: false
-      required: [decision]
-      properties:
-        decision: { type: string, enum: [APROBAR, RECHAZAR] }
-        motivo:   { type: string, maxLength: 160, description: 'Obligatorio al rechazar.' }
-    ArchivoDelExpediente:
-      type: object
-      additionalProperties: false
-      required: [cara, claveObjeto, hashArchivo]
-      description: >-
-        Lo que queda del archivo: donde esta y como comprobar que es el mismo. Nunca
-        una URL publica — el binario lo entrega el servicio, con sesion y permisos.
-      properties:
-        cara:        { type: string, enum: [ANVERSO, REVERSO, SELFIE] }
-        claveObjeto: { type: string, example: 's3://identidad/2026/09/9f2c1e4a.jpg' }
-        hashArchivo: { type: string, minLength: 64, maxLength: 64 }
-        tipoMime:    { type: string }
-        bytes:       { type: integer, format: int64 }
+          items: { type: string }
+        refresco:
+          type: string
+          description: Solo si la solicitud envió el refresh en el cuerpo (Android/iOS).
     Documento:
       type: object
       additionalProperties: false
@@ -511,10 +2772,21 @@ components:
             La extension del carnet: el departamento que lo emitio. Obligatoria para
             `CI` —el servicio la exige— y sin sentido para un pasaporte, que ya es
             unico por numero. No se declara `required` aca porque depende del tipo.
+        fechaExpiracion:
+          type: string
+          format: date
+          description: >-
+            Hasta cuando vale el documento, tal como figura en el carnet (la escribe la
+            persona en el alta). Un documento ya vencido no abre cuenta (AP-CU01-07), y
+            sin esta fecha el expediente no se puede aprobar (AP-CU01-10): no hay forma de
+            comprobar que el documento este vigente. Opcional en el contrato solo por
+            compatibilidad con clientes anteriores; la app la exige.
     EntradaRegistro:
       type: object
       additionalProperties: false      # strict(): lista blanca, no lista negra
-      required: [telefonoE164, nombres, apellidos, fechaNacimiento, documento, aceptaContratos, contrasena]
+      # `documento` es opcional desde 2026-10-17: sin el, la cuenta se abre para conocer la
+      # app y la verificacion se pide cuando la persona quiere operar con dinero.
+      required: [telefonoE164, nombres, apellidos, fechaNacimiento, correo, aceptaContratos, contrasena, verificacionCorreoId]
       properties:
         telefonoE164:    { type: string, pattern: '^\+591\d{8}$' }
         nombres:         { type: string, minLength: 2, maxLength: 60 }
@@ -538,20 +2810,22 @@ components:
           format: email
           maxLength: 150
           description: >-
-            Opcional en el contrato y pedido por la app. Una billetera manda extractos
-            y comprobantes, y ese es su destino; ademas es lo que permite elegir el
-            correo como canal de verificacion en vez del SMS.
+            Correo que se confirma antes del alta y que luego recibe extractos y
+            comprobantes de la billetera.
+        verificacionCorreoId:
+          type: string
+          format: uuid
+          description: >-
+            Verificacion de correo ya confirmada. Debe corresponder al mismo correo y
+            se vincula al usuario dentro de la transaccion del alta.
         canalVerificacion:
           type: string
-          enum: [SMS, CORREO]
+          enum: [CORREO]
           # Sin `default`: el generador de Dart lo traduce a instanciar un enum, que
           # no es Dart valido y rompe el cliente. La ausencia la resuelve el servicio,
-          # que trata `null` como SMS — y asi hay un solo lugar que decide.
+          # que trata `null` como CORREO — y asi hay un solo lugar que decide.
           description: >-
-            Por donde quiere recibir la verificacion quien se registra. No son dos
-            formas de lo mismo: `SMS` verifica el TELEFONO y `CORREO` verifica el
-            CORREO —dos propositos distintos del catalogo de tokens, con su propia
-            vigencia y sus propios canales permitidos—. Elegir `CORREO` exige `correo`.
+            El alta confirma el correo mediante un codigo de uso unico.
         documento:       { $ref: '#/components/schemas/Documento' }
         aceptaContratos:
           type: array
@@ -575,7 +2849,7 @@ components:
         usuarioId: { type: string, format: uuid }
         estado:
           type: string
-          enum: [PENDIENTE_VERIFICACION, ACTIVO]
+          enum: [INCOMPLETO_KYC, PENDIENTE_VERIFICACION, ACTIVO]
         cuentaBilleteraId: { type: string, format: uuid }
         nivelDiligencia:
           type: string
@@ -583,7 +2857,688 @@ components:
         limites:
           type: array
           items: { $ref: '#/components/schemas/LimiteAplicable' }
+        tokenDeAlta:
+          type: string
+          description: >-
+            Permiso de UN solo proposito —subir las fotos del expediente de ESTE usuario— y vencimiento
+            corto. Se manda en la cabecera `Token-De-Alta` de `POST /usuarios/{usuarioId}/documentos`.
+            No es una sesion: no sirve para nada mas.
+        tokenDeAltaVenceEn: { type: string, format: date-time }
+
+    EntradaNombresDeUsuariosInternos:
+      type: object
+      additionalProperties: false
+      required: [usuarioIds]
+      properties:
+        usuarioIds:
+          type: array
+          minItems: 1
+          maxItems: 50
+          items: { type: string, format: uuid }
+    NombreDeUsuarioInterno:
+      type: object
+      additionalProperties: false
+      required: [usuarioId, nombre]
+      properties:
+        usuarioId: { type: string, format: uuid }
+        nombre:
+          type: string
+          maxLength: 161
+          description: Nombres y apellidos del operador, con los espacios normalizados.
+    UsuarioInternoResumen:
+      type: object
+      additionalProperties: false
+      required: [id, usuarioId, nombres, apellidos, correo, departamento, cargo, estado, debeCambiarContrasena, tieneSegundoFactor, roles]
+      properties:
+        id: { type: string, format: uuid }
+        usuarioId: { type: string, format: uuid }
+        codigoPublico: { type: string }
+        nombres: { type: string }
+        apellidos: { type: string }
+        correo: { type: string, format: email }
+        telefono: { type: string }
+        departamento: { type: string }
+        cargo: { type: string }
+        estado: { type: string }
+        debeCambiarContrasena: { type: boolean }
+        tieneSegundoFactor:
+          type: boolean
+          description: Tiene un factor activo y confirmado. Uno a medio enrolar no cuenta (GU-17).
+        bloqueadoHasta:
+          type: string
+          format: date-time
+          nullable: true
+          description: >-
+            Fin del bloqueo de acceso vigente (`bloqueo_cuenta`, el que lee el ingreso). Nulo sin bloqueo o
+            con un bloqueo indefinido: en ese caso `motivoBloqueo` viene informado (GU-10).
+        motivoBloqueo:
+          type: string
+          nullable: true
+          description: Motivo del bloqueo vigente (INTENTOS_FALLIDOS, FRAUDE, ORDEN_ADMIN, SOLICITUD_USUARIO); nulo si no hay.
+        roles:
+          type: array
+          items: { type: string }
+        creadoEn:
+          type: string
+          format: date-time
+          description: Alta del usuario; primera mitad del cursor del listado.
+
+    UsuarioInternoDetalle:
+      type: object
+      additionalProperties: false
+      required: [id, usuarioId, nombres, apellidos, correo, departamento, cargo, estado, debeCambiarContrasena, tieneSegundoFactor, roles, permisosEfectivos]
+      properties:
+        id: { type: string, format: uuid }
+        usuarioId: { type: string, format: uuid }
+        codigoPublico: { type: string }
+        nombres: { type: string }
+        apellidos: { type: string }
+        correo: { type: string, format: email }
+        telefono: { type: string }
+        departamento: { type: string }
+        cargo: { type: string }
+        estado: { type: string }
+        fechaNacimientoPendiente:
+          type: boolean
+          description: >-
+            true cuando la persona esta «sin dato» de fecha de nacimiento (GU-17, A8): se dio de alta antes de que el alta la
+            pidiera. El backoffice pide completarla con `PATCH /usuarios-internos/{id}`.
+        debeCambiarContrasena: { type: boolean }
+        tieneSegundoFactor:
+          type: boolean
+          description: Tiene un factor activo y confirmado. Uno a medio enrolar no cuenta (GU-17).
+        bloqueadoHasta:
+          type: string
+          format: date-time
+          nullable: true
+          description: >-
+            Fin del bloqueo de acceso vigente (`bloqueo_cuenta`, el que lee el ingreso). Nulo sin bloqueo o
+            con un bloqueo indefinido: en ese caso `motivoBloqueo` viene informado (GU-10).
+        motivoBloqueo:
+          type: string
+          nullable: true
+          description: Motivo del bloqueo vigente (INTENTOS_FALLIDOS, FRAUDE, ORDEN_ADMIN, SOLICITUD_USUARIO); nulo si no hay.
+        roles:
+          type: array
+          items: { type: string }
+        permisosEfectivos:
+          type: array
+          items: { type: string }
+        creadoEn: { type: string, format: date-time }
+        actualizadoEn: { type: string, format: date-time }
+
+    EntradaAltaUsuarioInterno:
+      type: object
+      additionalProperties: false
+      required: [nombres, apellidos, correo, telefono, fechaNacimiento, departamento, cargo, rolCodigo]
+      properties:
+        nombres: { type: string, minLength: 2, maxLength: 80 }
+        apellidos: { type: string, minLength: 2, maxLength: 80 }
+        correo: { type: string, format: email, maxLength: 150 }
+        telefono: { type: string, minLength: 8, maxLength: 20 }
+        fechaNacimiento:
+          type: string
+          format: date
+          description: >-
+            Fecha de nacimiento real de la persona (GU-17, decision de Pablo 2026-11-26). La declara quien da el alta;
+            no se inventa ni tiene valor por omision. Una fecha futura se rechaza (AP-CU08-13).
+        departamento: { type: string, minLength: 2, maxLength: 60 }
+        cargo: { type: string, minLength: 2, maxLength: 80 }
+        rolCodigo: { type: string, minLength: 2, maxLength: 30 }
+        motivo:
+          type: string
+          minLength: 10
+          maxLength: 200
+          description: >-
+            Por que se da de alta (GU-11, decision P-7). Opcional en el contrato por compatibilidad; el
+            servidor lo exige (AP-CU08-11) junto con evidenciaMfa.
+        evidenciaMfa:
+          type: string
+          minLength: 20
+          maxLength: 4096
+          description: >-
+            JWT de evidencia step-up (proposito ADMIN) de quien actua. Obligatoria cuando el acto es de
+            gobierno (GU-11): alta, cambio de estado (suspender/reactivar) y desbloqueo. Opcional en el
+            contrato para no romper a los clientes que solo editan departamento o cargo.
+
+    EntradaActualizarUsuarioInterno:
+      type: object
+      additionalProperties: false
+      required: [motivo]
+      properties:
+        departamento: { type: string, maxLength: 60, nullable: true }
+        cargo: { type: string, maxLength: 80, nullable: true }
+        estado: { type: string, enum: [ACTIVO, SUSPENDIDO], nullable: true }
+        fechaNacimiento:
+          type: string
+          format: date
+          nullable: true
+          description: >-
+            Completa la fecha de nacimiento de quien esta «sin dato» (GU-17, A8). Se rechaza si ya tiene una (AP-CU08-15), si es
+            futura (AP-CU08-13) o si la persona no cumplio 18 anos (AP-CU08-14). Exige evidenciaMfa.
+        motivo: { type: string, minLength: 5, maxLength: 200 }
+        evidenciaMfa:
+          type: string
+          minLength: 20
+          maxLength: 4096
+          description: >-
+            JWT de evidencia step-up (proposito ADMIN) de quien actua. Obligatoria cuando el acto es de
+            gobierno (GU-11): alta, cambio de estado (suspender/reactivar) y desbloqueo. Opcional en el
+            contrato para no romper a los clientes que solo editan departamento o cargo.
+
+    EntradaAsignarRolesUsuarioInterno:
+      type: object
+      additionalProperties: false
+      required: [roles, motivo]
+      properties:
+        roles:
+          type: array
+          minItems: 1
+          items: { type: string }
+        motivo: { type: string, minLength: 5, maxLength: 200 }
+
+    EntradaDesbloqueoUsuarioInterno:
+      type: object
+      additionalProperties: false
+      required: [motivo]
+      properties:
+        motivo: { type: string, minLength: 5, maxLength: 200 }
+        evidenciaMfa:
+          type: string
+          minLength: 20
+          maxLength: 4096
+          description: >-
+            JWT de evidencia step-up (proposito ADMIN) de quien actua. Obligatoria cuando el acto es de
+            gobierno (GU-11): alta, cambio de estado (suspender/reactivar) y desbloqueo. Opcional en el
+            contrato para no romper a los clientes que solo editan departamento o cargo.
+
+    EntradaAsignacionDeRol:
+      type: object
+      additionalProperties: false
+      required: [rolId, ambito, justificacion, evidenciaMfa]
+      properties:
+        rolId: { type: string, format: uuid }
+        ambito: { type: string, enum: [GLOBAL, GRUPO, ORGANIZACION] }
+        ambitoId:
+          type: string
+          format: uuid
+          nullable: true
+          description: Obligatorio si ambito=GRUPO (el grupoId); prohibido en los demas (AP-CU08-02)
+        vigenteHasta:
+          type: string
+          format: date-time
+          nullable: true
+          description: Fin del acceso temporal; sin valor el acceso no vence (es una decision, no un descuido)
+        justificacion: { type: string, minLength: 10, maxLength: 200 }
+        evidenciaMfa:
+          type: string
+          minLength: 20
+          maxLength: 4096
+          description: JWT de evidencia step-up (proposito ADMIN) de quien actua; se consume una sola vez
+
+    SalidaAsignacionDeRol:
+      type: object
+      additionalProperties: false
+      required: [asignacionId, usuarioId, rolCodigo, ambito, permisosEfectivos, requiereMfa, yaExistia]
+      properties:
+        asignacionId: { type: string, format: uuid }
+        usuarioId: { type: string, format: uuid }
+        rolCodigo: { type: string }
+        ambito: { type: string, enum: [GLOBAL, GRUPO, ORGANIZACION] }
+        ambitoId: { type: string, format: uuid, nullable: true }
+        vigenteHasta: { type: string, format: date-time, nullable: true }
+        permisosEfectivos:
+          type: array
+          items: { type: string }
+        requiereMfa:
+          type: boolean
+          description: true = rol GLOBAL y el destinatario sin TOTP confirmado (SIN_MFA_CONFIGURADO, AP-CU08-05)
+        yaExistia: { type: boolean }
+
+    EntradaRevocacionDeRol:
+      type: object
+      additionalProperties: false
+      required: [motivoRevocacion, evidenciaMfa]
+      properties:
+        motivoRevocacion: { type: string, minLength: 10, maxLength: 120 }
+        cerrarSesiones: { type: boolean, default: true }
+        evidenciaMfa: { type: string, minLength: 20, maxLength: 4096 }
+
+    SalidaRevocacionDeRol:
+      type: object
+      additionalProperties: false
+      required: [asignacionId, usuarioId, revocadaEn, sesionesCerradas, yaEstabaRevocada]
+      properties:
+        asignacionId: { type: string, format: uuid }
+        usuarioId: { type: string, format: uuid }
+        revocadaEn: { type: string, format: date-time }
+        sesionesCerradas: { type: integer, minimum: 0 }
+        yaEstabaRevocada: { type: boolean }
+
+    EntradaBajaUsuarioInterno:
+      type: object
+      additionalProperties: false
+      required: [motivo, evidenciaMfa]
+      properties:
+        motivo: { type: string, minLength: 10, maxLength: 120 }
+        evidenciaMfa: { type: string, minLength: 20, maxLength: 4096 }
+
+    SalidaBajaUsuarioInterno:
+      type: object
+      additionalProperties: false
+      required: [usuarioId, estado, asignacionesRevocadas, sesionesCerradas, yaEstabaDeBaja]
+      properties:
+        usuarioId: { type: string, format: uuid }
+        estado: { type: string }
+        asignacionesRevocadas: { type: integer, minimum: 0 }
+        sesionesCerradas: { type: integer, minimum: 0 }
+        yaEstabaDeBaja: { type: boolean }
+
+    PaginaDeAccesos:
+      type: object
+      additionalProperties: false
+      required: [seccion, generadoEn, items, pagina, limite, total, totalPaginas]
+      properties:
+        seccion: { type: string, enum: [VIVOS, POR_VENCER, SIN_TOTP] }
+        generadoEn: { type: string, format: date-time }
+        items: { type: array, maxItems: 100, items: { $ref: '#/components/schemas/FilaDeAcceso' } }
+        pagina: { type: integer, minimum: 1 }
+        limite: { type: integer, minimum: 1 }
+        total: { type: integer, minimum: 0 }
+        totalPaginas: { type: integer, minimum: 0 }
+
+    FilaDeAcceso:
+      type: object
+      additionalProperties: false
+      required: [asignacionId, usuarioId, nombre, estadoCuenta, rolCodigo, ambito, otorgadaPor, otorgadaEn, totpConfirmado]
+      properties:
+        asignacionId: { type: string, format: uuid }
+        usuarioId: { type: string, format: uuid }
+        nombre: { type: string, description: Nombres y apellidos del operador; nunca correo ni telefono }
+        estadoCuenta: { type: string }
+        rolCodigo: { type: string }
+        ambito: { type: string, enum: [GLOBAL, GRUPO, ORGANIZACION] }
+        ambitoId: { type: string, format: uuid, nullable: true }
+        otorgadaPor: { type: string, format: uuid }
+        otorgadaEn: { type: string, format: date-time }
+        vigenteHasta: { type: string, format: date-time, nullable: true }
+        totpConfirmado: { type: boolean }
+
+    RolCatalogo:
+      type: object
+      additionalProperties: false
+      required: [id, codigo, nombre, ambito, departamento, descripcion, esSistema, permisos]
+      properties:
+        id: { type: string, format: uuid }
+        codigo: { type: string }
+        nombre: { type: string }
+        ambito: { type: string }
+        departamento: { type: string, nullable: true }
+        descripcion: { type: string, nullable: true }
+        esSistema: { type: boolean }
+        permisos:
+          type: array
+          items: { type: string }
+
+    EntradaDeCreacionDeRol:
+      type: object
+      additionalProperties: false
+      required: [codigo, nombre, permisos, motivo, evidenciaMfa]
+      properties:
+        codigo: { type: string, minLength: 3, maxLength: 30, pattern: '^[A-Z][A-Z0-9_]{2,29}$' }
+        nombre: { type: string, minLength: 1, maxLength: 60 }
+        descripcion: { type: string, maxLength: 255, nullable: true }
+        permisos: { type: array, minItems: 1, maxItems: 100, uniqueItems: true, items: { type: string, maxLength: 60 } }
+        motivo: { type: string, minLength: 1, maxLength: 160 }
+        evidenciaMfa: { type: string, minLength: 20, maxLength: 4096 }
+
+    EntradaDeEdicionDeRol:
+      type: object
+      additionalProperties: false
+      required: [nombre, permisos, motivo, evidenciaMfa]
+      properties:
+        nombre: { type: string, minLength: 1, maxLength: 60 }
+        descripcion: { type: string, maxLength: 255, nullable: true }
+        permisos: { type: array, minItems: 1, maxItems: 100, uniqueItems: true, items: { type: string, maxLength: 60 } }
+        motivo: { type: string, minLength: 1, maxLength: 160 }
+        evidenciaMfa: { type: string, minLength: 20, maxLength: 4096 }
+
+    EntradaDeRetiroDeRol:
+      type: object
+      additionalProperties: false
+      required: [motivo, evidenciaMfa]
+      properties:
+        motivo: { type: string, minLength: 1, maxLength: 160 }
+        evidenciaMfa: { type: string, minLength: 20, maxLength: 4096 }
+
+    EntradaDeResolucionDeRol:
+      type: object
+      additionalProperties: false
+      required: [motivo, evidenciaMfa]
+      properties:
+        motivo: { type: string, minLength: 1, maxLength: 160 }
+        evidenciaMfa: { type: string, minLength: 20, maxLength: 4096 }
+
+    SalidaDeRol:
+      type: object
+      additionalProperties: false
+      required: [estado]
+      properties:
+        estado: { type: string, enum: [APLICADO, PENDIENTE_DE_APROBACION, RECHAZADA] }
+        rolId: { type: string, format: uuid, nullable: true }
+        solicitudId: { type: string, format: uuid, nullable: true }
+
+    SolicitudDeRol:
+      type: object
+      additionalProperties: false
+      required: [id, tipo, codigo, nombre, permisos, motivo, propuestaPor, propuestaEn]
+      properties:
+        id: { type: string, format: uuid }
+        tipo: { type: string, enum: [CREAR, EDITAR, RETIRAR] }
+        rolId: { type: string, format: uuid, nullable: true }
+        codigo: { type: string }
+        nombre: { type: string }
+        descripcion: { type: string, nullable: true }
+        permisos: { type: array, items: { type: string } }
+        motivo: { type: string }
+        propuestaPor: { type: string, format: uuid }
+        propuestaEn: { type: string, format: date-time }
+
+    CuentaDeServicio:
+      type: object
+      additionalProperties: false
+      required: [id, usuarioId, rolCodigo, nombre, estado, venceEn, creadaEn, credencialRotadaEn]
+      properties:
+        id: { type: string, format: uuid }
+        usuarioId: { type: string, format: uuid }
+        rolCodigo: { type: string }
+        nombre: { type: string }
+        estado: { type: string, enum: [ACTIVA, REVOCADA] }
+        venceEn: { type: string, format: date-time }
+        creadaEn: { type: string, format: date-time }
+        credencialRotadaEn: { type: string, format: date-time }
+        revocadaEn: { type: string, format: date-time, nullable: true }
+
+    CandidataACuentaDeServicio:
+      type: object
+      additionalProperties: false
+      required: [usuarioId, codigoPublico, rolCodigo]
+      properties:
+        usuarioId: { type: string, format: uuid }
+        codigoPublico: { type: string, maxLength: 12 }
+        rolCodigo: { type: string }
+
+    EntradaDeAltaDeCuentaDeServicio:
+      type: object
+      additionalProperties: false
+      required: [usuarioId, nombre, venceEn, motivo, evidenciaMfa]
+      properties:
+        usuarioId: { type: string, format: uuid }
+        nombre: { type: string, minLength: 1, maxLength: 80 }
+        venceEn: { type: string, format: date-time }
+        motivo: { type: string, minLength: 1, maxLength: 160 }
+        evidenciaMfa: { type: string, minLength: 20, maxLength: 4096 }
+
+    SalidaDeAltaDeCuentaDeServicio:
+      type: object
+      additionalProperties: false
+      required: [cuentaId, usuarioId, rolCodigo, venceEn]
+      properties:
+        cuentaId: { type: string, format: uuid }
+        usuarioId: { type: string, format: uuid }
+        rolCodigo: { type: string }
+        venceEn: { type: string, format: date-time }
+
+    EntradaDeRotacionDeCuentaDeServicio:
+      type: object
+      additionalProperties: false
+      required: [motivo, evidenciaMfa]
+      properties:
+        venceEn: { type: string, format: date-time, nullable: true }
+        motivo: { type: string, minLength: 1, maxLength: 160 }
+        evidenciaMfa: { type: string, minLength: 20, maxLength: 4096 }
+
+    SalidaDeRotacionDeCuentaDeServicio:
+      type: object
+      additionalProperties: false
+      required: [cuentaId, credencial, venceEn, sesionesCerradas]
+      properties:
+        cuentaId: { type: string, format: uuid }
+        credencial:
+          type: string
+          description: El valor de la credencial. Existe SOLO en esta respuesta y no se vuelve a poder pedir.
+        venceEn: { type: string, format: date-time }
+        sesionesCerradas: { type: integer, minimum: 0 }
+
+    EntradaDeRevocacionDeCuentaDeServicio:
+      type: object
+      additionalProperties: false
+      required: [motivo, evidenciaMfa]
+      properties:
+        motivo: { type: string, minLength: 1, maxLength: 160 }
+        evidenciaMfa: { type: string, minLength: 20, maxLength: 4096 }
+
+    SalidaDeRevocacionDeCuentaDeServicio:
+      type: object
+      additionalProperties: false
+      required: [cuentaId, asignacionesRevocadas, sesionesCerradas]
+      properties:
+        cuentaId: { type: string, format: uuid }
+        asignacionesRevocadas: { type: integer, minimum: 0 }
+        sesionesCerradas: { type: integer, minimum: 0 }
+
+    PermisoCatalogo:
+      type: object
+      additionalProperties: false
+      required: [id, codigo, descripcion, recurso, accion, nivelRiesgo, exigeMotivo, requiereMfa]
+      properties:
+        id: { type: string, format: uuid }
+        codigo: { type: string }
+        descripcion: { type: string }
+        recurso: { type: string }
+        accion: { type: string }
+        nivelRiesgo: { type: string, enum: [BAJO, MEDIO, ALTO, CRITICO] }
+        exigeMotivo: { type: boolean }
+        requiereMfa: { type: boolean }
+
+    # --- CU-134 ---------------------------------------------------------------------
+    EntradaBusquedaParticipantes:
+      type: object
+      additionalProperties: false
+      required: [justificacion]
+      properties:
+        codigoPublico:   { type: string, maxLength: 12 }
+        telefonoE164:    { type: string, maxLength: 20, pattern: '^\+\d{8,15}$' }
+        estado:          { type: string, enum: [ACTIVO, BAJA_VOLUNTARIA, BLOQUEADO_SEGURIDAD, ELIMINADO, INCOMPLETO_KYC, PENDIENTE_VERIFICACION, PRE_REGISTRO, SUSPENDIDO] }
+        justificacion:   { type: string, minLength: 10, maxLength: 300 }
+        ticketSoporteId: { type: string, maxLength: 30 }
+        antesDe:         { type: string, format: date-time }
+        antesDeId:       { type: string, format: uuid }
+        limite:          { type: integer, minimum: 1, maximum: 50, default: 20 }
+    ParticipanteResumen:
+      type: object
+      additionalProperties: false
+      required: [usuarioId, codigoPublico, nombreAbreviado, estado, nivelKyc, fechaRegistro, tieneRestriccion, tieneBloqueo, tieneMedidaEnCurso]
+      properties:
+        usuarioId:          { type: string, format: uuid }
+        codigoPublico:      { type: string, maxLength: 12 }
+        nombreAbreviado:    { type: string, maxLength: 90 }
+        estado:             { type: string, maxLength: 25 }
+        nivelKyc:           { type: string, maxLength: 15 }
+        fechaRegistro:      { type: string, format: date-time }
+        tieneRestriccion:   { type: boolean }
+        tieneBloqueo:       { type: boolean }
+        tieneMedidaEnCurso: { type: boolean }
+    PaginaDeParticipantes:
+      type: object
+      additionalProperties: false
+      required: [filas]
+      properties:
+        filas: { type: array, maxItems: 50, items: { $ref: '#/components/schemas/ParticipanteResumen' } }
+    EntradaJustificacionDeLectura:
+      type: object
+      additionalProperties: false
+      required: [justificacion]
+      properties:
+        justificacion:   { type: string, minLength: 10, maxLength: 300 }
+        ticketSoporteId: { type: string, maxLength: 30 }
+    FichaDeParticipante:
+      type: object
+      additionalProperties: false
+      description: >-
+        gruposActivos y bloqueoDeAutoridadVigente viven en grupos y nucleo-financiero; identidad no lee esas bases
+        (regla 98.1). Quedan vacios hasta que se lean por la API de su dueno.
+      required: [usuarioId, codigoPublico, nombreCompleto, estado, nivelKyc, fechaRegistro, telefonoEnmascarado, medidas]
+      properties:
+        usuarioId:           { type: string, format: uuid }
+        codigoPublico:       { type: string, maxLength: 12 }
+        nombreCompleto:      { type: string, maxLength: 161 }
+        estado:              { type: string, maxLength: 25 }
+        nivelKyc:            { type: string, maxLength: 15 }
+        fechaRegistro:       { type: string, format: date-time }
+        ultimoAcceso:        { type: string, format: date-time }
+        telefonoEnmascarado: { type: string, maxLength: 20 }
+        correoEnmascarado:   { type: string, maxLength: 150 }
+        gruposActivos:       { type: integer, minimum: 0 }
+        medidas:             { type: array, maxItems: 100, items: { $ref: '#/components/schemas/ExpedienteDeMedida' } }
+        bloqueoDeAutoridadVigente: { type: boolean }
+    EntradaRevelacion:
+      type: object
+      additionalProperties: false
+      required: [campo, justificacion, evidenciaMfa]
+      properties:
+        campo:         { type: string, enum: [TELEFONO, CORREO] }
+        justificacion: { type: string, minLength: 10, maxLength: 300 }
+        evidenciaMfa: { type: string, minLength: 20, maxLength: 4096, description: 'Evidencia de step-up de quien actua, un solo uso (R-SEG-12)' }
+    DatoRevelado:
+      type: object
+      additionalProperties: false
+      required: [campo, valor]
+      properties:
+        campo: { type: string, enum: [TELEFONO, CORREO] }
+        valor: { type: string, maxLength: 150 }
+    EvidenciaDeMedida:
+      type: object
+      additionalProperties: false
+      required: [descripcion]
+      properties:
+        descripcion:  { type: string, minLength: 1, maxLength: 300 }
+        referenciaId: { type: string, format: uuid }
+    EntradaMedidaDeCuenta:
+      type: object
+      additionalProperties: false
+      required: [causal, medida, cautelar, motivo, evidencias]
+      properties:
+        causal:       { type: string, enum: [CUENTA_COMPROMETIDA, FRAUDE_CON_EVIDENCIA, ABUSO_CONTRA_PARTICIPANTES, CUENTA_DUPLICADA_O_DE_TERCERO] }
+        medida:       { type: string, enum: [BLOQUEO_CAUTELAR, SUSPENSION_TEMPORAL] }
+        cautelar:     { type: boolean }
+        motivo:       { type: string, minLength: 30, maxLength: 500 }
+        evidencias:   { type: array, minItems: 1, maxItems: 20, items: { $ref: '#/components/schemas/EvidenciaDeMedida' } }
+        vigenteHasta: { type: string, format: date-time }
+    EntradaNotificacionDeMedida:
+      type: object
+      additionalProperties: false
+      required: [entregadaEn]
+      properties:
+        entregadaEn: { type: string, format: date-time }
+        mensajeId:   { type: string, format: uuid }
+    EntradaDescargoDeMedida:
+      type: object
+      additionalProperties: false
+      required: [argumento]
+      properties:
+        argumento:  { type: string, minLength: 20, maxLength: 4000 }
+        evidencias: { type: array, maxItems: 10, items: { $ref: '#/components/schemas/EvidenciaDeMedida' } }
+    EntradaDecisionDeMedida:
+      type: object
+      additionalProperties: false
+      required: [resultado, fundamento, evidenciaMfa]
+      properties:
+        resultado:  { type: string, enum: [CONFIRMADA, DESESTIMADA] }
+        fundamento: { type: string, minLength: 50, maxLength: 4000 }
+        evidenciaMfa: { type: string, minLength: 20, maxLength: 4096, description: 'Evidencia de step-up de quien actua, un solo uso (R-SEG-12)' }
+    EntradaResolucionDeApelacion:
+      type: object
+      additionalProperties: false
+      required: [resultado, resolucion, evidenciaMfa]
+      properties:
+        resultado:  { type: string, enum: [ACEPTADA, RECHAZADA] }
+        resolucion: { type: string, minLength: 50, maxLength: 4000 }
+        evidenciaMfa: { type: string, minLength: 20, maxLength: 4096, description: 'Evidencia de step-up de quien actua, un solo uso (R-SEG-12)' }
+    EntradaLiberacionDeEntrega:
+      type: object
+      additionalProperties: false
+      required: [fundamento, evidenciaMfa]
+      properties:
+        fundamento: { type: string, minLength: 20, maxLength: 2000 }
+        evidenciaMfa: { type: string, minLength: 20, maxLength: 4096, description: 'Evidencia de step-up de quien actua, un solo uso (R-SEG-12)' }
+    HitoDeMedida:
+      type: object
+      additionalProperties: false
+      required: [estado, ocurridoEn]
+      properties:
+        estadoAnterior: { type: string, maxLength: 25 }
+        estado:         { type: string, maxLength: 25 }
+        motivo:         { type: string, maxLength: 500 }
+        ocurridoEn:     { type: string, format: date-time }
+    ExpedienteDeMedida:
+      type: object
+      additionalProperties: false
+      required: [expedienteId, usuarioId, causal, medida, cautelar, estado, estadoCuenta, propuestaEn, prescribeEn, lineaDeTiempo]
+      properties:
+        expedienteId:         { type: string, format: uuid }
+        usuarioId:            { type: string, format: uuid }
+        causal:               { type: string, maxLength: 40 }
+        medida:               { type: string, maxLength: 25 }
+        cautelar:             { type: boolean }
+        motivo:               { type: string, maxLength: 500 }
+        estado:               { type: string, enum: [PROPUESTA, CAUTELAR, NOTIFICACION_PENDIENTE, EN_DESCARGO, DECIDIDA, EN_APELACION, FIRME, DESESTIMADA, REVOCADA, CUMPLIDA, PRESCRITO] }
+        estadoCuenta:         { type: string, maxLength: 25 }
+        propuestaEn:          { type: string, format: date-time }
+        notificadaEn:         { type: string, format: date-time }
+        fechaLimiteDescargo:  { type: string, format: date-time }
+        resultadoDecision:    { type: string, enum: [CONFIRMADA, DESESTIMADA] }
+        fundamentoDecision:   { type: string, maxLength: 4000 }
+        fechaLimiteApelacion: { type: string, format: date-time }
+        vigenteHasta:         { type: string, format: date-time }
+        prescribeEn:          { type: string, format: date-time }
+        apelacionEstado:      { type: string, enum: [PRESENTADA, ACEPTADA, RECHAZADA, ACEPTADA_POR_VENCIMIENTO] }
+        fechaLimiteResolucionApelacion: { type: string, format: date-time, description: 'Plazo de la segunda instancia, fijado cuando se recibe la apelación (CU-134)' }
+        lineaDeTiempo:        { type: array, maxItems: 100, items: { $ref: '#/components/schemas/HitoDeMedida' } }
+    MedidaVigente:
+      type: object
+      additionalProperties: false
+      required: [usuarioId, retenerEntrega]
+      properties:
+        usuarioId:      { type: string, format: uuid }
+        retenerEntrega: { type: boolean }
+        expedienteId:   { type: string, format: uuid }
+
+    # ---- MKT Ola 2 · usuarios del socio (1.3.0) --------------------------------------------------------
+    EntradaInvitacionDeSocio:
+      type: object
+      additionalProperties: false
+      required: [correo, nombre, socioComercialId]
+      properties:
+        correo: { type: string, format: email, maxLength: 120 }
+        nombre: { type: string, minLength: 2, maxLength: 120 }
+        socioComercialId: { type: string, format: uuid, description: Solo para el texto del correo y la auditoria; el vinculo vive en publicidad }
+    SalidaInvitacionDeSocio:
+      type: object
+      additionalProperties: false
+      required: [usuarioId, yaExistia, invitacionEnviada]
+      properties:
+        usuarioId: { type: string, format: uuid }
+        yaExistia: { type: boolean, description: El correo ya tenia cuenta (se le agrego ANUNCIANTE) }
+        invitacionEnviada: { type: boolean, description: false si la cuenta ya estaba activa y no hace falta credencial nueva }
   responses:
+    Retirada:
+      description: >-
+        La operacion fue retirada del producto y ya no tiene efecto (410, no 404: existio y no hay que
+        reintentar). El codigo dice cual.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
     ReglaDeNegocio:
       description: Regla de negocio de la aplicacion (422, no 400)
       content:

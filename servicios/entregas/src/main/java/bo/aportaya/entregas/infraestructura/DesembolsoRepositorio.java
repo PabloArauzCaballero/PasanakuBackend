@@ -31,6 +31,61 @@ public class DesembolsoRepositorio {
                 .fetchOptional(this::aOrden);
     }
 
+    /**
+     * La orden VIVA de una entrega, si la hay: la que {@code uq_orden_desembolso_viva_por_entrega} cuenta (todo estado que
+     * no sea RECHAZADA, FALLIDA, REVERSADA ni CANCELADA; R10-18). El indice es la barrera; esto solo da el mensaje del
+     * contrato antes.
+     */
+    public Optional<Orden> vivaDe(DSLContext dsl, UUID entregaId) {
+        return dsl.select(campos())
+                .from(DSL.table(DSL.name("entregas", "orden_desembolso")))
+                .where(DSL.field("entrega_id", UUID.class)
+                        .eq(entregaId)
+                        .and(DSL.field("estado", String.class).notIn("RECHAZADA", "FALLIDA", "REVERSADA", "CANCELADA")))
+                .fetchOptional(this::aOrden);
+    }
+
+    /**
+     * R10-43 · ¿hay en la entrega una orden ya liberada (CANCELADA o RECHAZADA) cuyo pago informo el proveedor y cuya
+     * incidencia sigue abierta? Mientras una persona no lo concilie, emitir otra orden puede ser pagar dos veces.
+     */
+    public boolean pagoSinConciliar(DSLContext dsl, UUID entregaId) {
+        return dsl.fetchExists(DSL.selectOne()
+                .from(DSL.table(DSL.name("entregas", "orden_desembolso")).as("o"))
+                .where(DSL.field(DSL.name("o", "entrega_id"), UUID.class).eq(entregaId))
+                .and(DSL.field(DSL.name("o", "estado"), String.class).in("CANCELADA", "RECHAZADA"))
+                .and(DSL.field(DSL.name("o", "referencia_proveedor"), String.class)
+                        .isNotNull())
+                .and(DSL.exists(DSL.selectOne()
+                        .from(DSL.table(DSL.name("entregas", "incidencia_entrega"))
+                                .as("i"))
+                        .where(DSL.field(DSL.name("i", "entrega_id"), UUID.class)
+                                .eq(entregaId))
+                        .and(DSL.field(DSL.name("i", "estado"), String.class).in("ABIERTA", "EN_GESTION", "ESCALADA"))
+                        .and(DSL.condition(
+                                "i.evidencias @> jsonb_build_array(jsonb_build_object('ordenId', o.id::text))")))));
+    }
+
+    /**
+     * D35 · las ordenes de ese proveedor que todavia esperan su desenlace y llevan al menos {@code demora} creadas. Solo
+     * lo lee el simulador de ACH (local/test); la orden se resuelve por el aviso firmado, nunca por un UPDATE.
+     */
+    public List<OrdenEsperando> esperandoAviso(
+            DSLContext dsl, UUID proveedorId, OffsetDateTime creadasAntesDe, int limite) {
+        var campos = new java.util.ArrayList<org.jooq.Field<?>>(campos());
+        campos.add(DSL.field("creada_en", OffsetDateTime.class));
+        return dsl.select(campos)
+                .from(DSL.table(DSL.name("entregas", "orden_desembolso")))
+                .where(DSL.field("proveedor_id", UUID.class).eq(proveedorId))
+                .and(DSL.field("estado", String.class).in("CREADA", "ENVIADA_A_PROVEEDOR", "EN_PROCESO"))
+                .and(DSL.field("creada_en", OffsetDateTime.class).le(creadasAntesDe))
+                .orderBy(DSL.field("creada_en"), DSL.field("id"))
+                .limit(limite)
+                .fetch(f -> new OrdenEsperando(aOrden(f), f.get("creada_en", OffsetDateTime.class)));
+    }
+
+    public record OrdenEsperando(Orden orden, OffsetDateTime creadaEn) {}
+
     public Optional<Orden> ver(DSLContext dsl, UUID id) {
         return dsl.select(campos())
                 .from(DSL.table(DSL.name("entregas", "orden_desembolso")))
@@ -81,15 +136,21 @@ public class DesembolsoRepositorio {
                 == 1;
     }
 
-    public boolean acreditar(DSLContext dsl, UUID id, String referenciaProveedor, OffsetDateTime ahora) {
+    /** Desde una orden viva; R10-37 la usa tambien desde RETENIDA (el trigger vuelve a mirar la cuenta). */
+    public boolean acreditar(
+            DSLContext dsl, UUID id, String referenciaProveedor, OffsetDateTime ahora, List<String> desde) {
         return dsl.update(DSL.table(DSL.name("entregas", "orden_desembolso")))
                         .set(DSL.field("estado", String.class), "ACREDITADA")
                         .set(DSL.field("referencia_proveedor", String.class), referenciaProveedor)
                         .set(DSL.field("acreditada_en", OffsetDateTime.class), ahora)
+                        // R10-40: desde ANULACION_PENDIENTE la anulacion queda sin efecto
+                        // (ck_orden_desembolso_anulada).
+                        .setNull(DSL.field("anulada_por", UUID.class))
+                        .setNull(DSL.field("anulada_en", OffsetDateTime.class))
+                        .setNull(DSL.field("motivo_anulacion", String.class))
                         .where(DSL.field("id", UUID.class)
                                 .eq(id)
-                                .and(DSL.field("estado", String.class)
-                                        .in("CREADA", "ENVIADA_A_PROVEEDOR", "EN_PROCESO")))
+                                .and(DSL.field("estado", String.class).in(desde)))
                         .execute()
                 == 1;
     }

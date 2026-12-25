@@ -1,10 +1,10 @@
 package bo.aportaya.garantia.infraestructura;
 
-import bo.aportaya.garantia.dominio.TopeDelAval;
 import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.jooq.DSLContext;
@@ -12,145 +12,43 @@ import org.jooq.impl.DSL;
 import org.springframework.stereotype.Component;
 
 /**
- * El aval, la subrogacion, la lista de restriccion y el reemplazo.
+ * La lista de restriccion y el reemplazo.
  *
- * <p>Todo lo que pasa **despues** de que el fondo cubrio: quien responde, a quien se le
- * cobra, a quien se restringe y quien ocupa el lugar que quedo vacio. Como termina un
+ * <p>Lo que pasa **despues** de que el fondo cubrio: a quien se restringe y quien ocupa el lugar que quedo vacio.
+ * El aval entre participantes y su subrogacion al avalista se retiraron (P-03, F2.L2.M04): el fondo del grupo cubre
+ * esos casos (modelo A, F3.L2.M05). Como termina un
  * grupo que ya no puede seguir esta en {@link DisolucionRepositorio}, porque disolver
  * no es gestionar un incumplimiento: es cerrar el grupo entero.
  */
 @Component
 public class GestionRepositorio {
 
-    // ---------------------------------------------------------------- aval
-
-    public Optional<Aval> avalVigente(DSLContext dsl, UUID grupoId, UUID participanteAvaladoId) {
-        return dsl.select(
-                        DSL.field("id", UUID.class),
-                        DSL.field("avalista_usuario_id", UUID.class),
-                        DSL.field("monto_maximo_avalado", BigDecimal.class),
-                        DSL.field("porcentaje_responsabilidad", BigDecimal.class),
-                        DSL.field("estado", String.class))
-                .from(DSL.table(DSL.name("garantia", "aval_participante")))
-                .where(DSL.field("grupo_id", UUID.class)
-                        .eq(grupoId)
-                        .and(DSL.field("participante_avalado_id", UUID.class).eq(participanteAvaladoId))
-                        .and(DSL.field("estado", String.class).eq("VIGENTE")))
-                .fetchOptional(f -> new Aval(
-                        f.get("id", UUID.class),
-                        f.get("avalista_usuario_id", UUID.class),
-                        Dinero.de(f.get("monto_maximo_avalado", BigDecimal.class), Moneda.BOB),
-                        f.get("porcentaje_responsabilidad", BigDecimal.class),
-                        f.get("estado", String.class)));
-    }
-
-    /** Lo ya ejecutado de un aval: el tope se mide contra esto, no contra cero. */
-    public Dinero ejecutadoDe(DSLContext dsl, UUID avalId, Moneda moneda) {
-        BigDecimal suma = dsl.select(
-                        DSL.coalesce(DSL.sum(DSL.field("monto_ejecutado", BigDecimal.class)), BigDecimal.ZERO))
-                .from(DSL.table(DSL.name("garantia", "ejecucion_aval")))
-                .where(DSL.field("aval_id", UUID.class).eq(avalId))
-                .fetchOne(0, BigDecimal.class);
-        return Dinero.de(suma, moneda);
-    }
-
-    public TopeDelAval topeDe(DSLContext dsl, Aval aval, Moneda moneda) {
-        return new TopeDelAval(
-                aval.montoMaximoAvalado(), aval.porcentajeResponsabilidad(), ejecutadoDe(dsl, aval.id(), moneda));
-    }
-
-    public Optional<UUID> ejecucionDe(DSLContext dsl, UUID avalId, UUID registroId) {
-        return dsl.select(DSL.field("id", UUID.class))
-                .from(DSL.table(DSL.name("garantia", "ejecucion_aval")))
-                .where(DSL.field("aval_id", UUID.class)
-                        .eq(avalId)
-                        .and(DSL.field("registro_id", UUID.class).eq(registroId)))
-                .fetchOptional(f -> f.get("id", UUID.class));
-    }
-
-    public UUID ejecutarAval(
-            DSLContext dsl,
-            UUID avalId,
-            UUID registroId,
-            UUID deudaId,
-            Dinero monto,
-            OffsetDateTime notificada,
-            OffsetDateTime plazoRespuesta,
-            boolean generaDeudaDelAvalista) {
-
-        UUID id = UUID.randomUUID();
-        dsl.insertInto(DSL.table(DSL.name("garantia", "ejecucion_aval")))
-                .set(DSL.field("id", UUID.class), id)
-                .set(DSL.field("aval_id", UUID.class), avalId)
-                .set(DSL.field("registro_id", UUID.class), registroId)
-                .set(DSL.field("deuda_id", UUID.class), deudaId)
-                .set(DSL.field("monto_ejecutado", BigDecimal.class), monto.monto())
-                .set(DSL.field("estado", String.class), "NOTIFICADA")
-                .set(DSL.field("notificada_en", OffsetDateTime.class), notificada)
-                .set(DSL.field("plazo_respuesta", OffsetDateTime.class), plazoRespuesta)
-                .set(DSL.field("genera_deuda_del_avalista", Boolean.class), generaDeudaDelAvalista)
-                .execute();
-        return id;
-    }
-
-    /**
-     * La subrogacion: quien pago pasa a ser el acreedor.
-     *
-     * <p>Es lo que impide que el deudor se quede sin deber nada porque otro pago por
-     * el. La deuda no desaparece: cambia de acreedor.
-     */
-    public UUID subrogar(
-            DSLContext dsl,
-            UUID coberturaId,
-            UUID deudaId,
-            String acreedorOriginal,
-            String acreedorSubrogado,
-            Dinero monto,
-            OffsetDateTime ahora) {
-
-        UUID id = UUID.randomUUID();
-        dsl.insertInto(DSL.table(DSL.name("garantia", "subrogacion")))
-                .set(DSL.field("id", UUID.class), id)
-                .set(DSL.field("cobertura_id", UUID.class), coberturaId)
-                .set(DSL.field("deuda_id", UUID.class), deudaId)
-                .set(DSL.field("acreedor_original", String.class), acreedorOriginal)
-                .set(DSL.field("acreedor_subrogado", String.class), acreedorSubrogado)
-                .set(DSL.field("monto_subrogado", BigDecimal.class), monto.monto())
-                .set(DSL.field("fecha", OffsetDateTime.class), ahora)
-                .execute();
-        return id;
-    }
-
-    public boolean marcarDeudaSubrogada(DSLContext dsl, UUID deudaId, int versionLeida) {
-        return dsl.update(DSL.table(DSL.name("garantia", "deuda_participante")))
-                        .set(DSL.field("es_subrogada", Boolean.class), true)
-                        .set(DSL.field("version", Integer.class), versionLeida + 1)
-                        .where(DSL.field("id", UUID.class)
-                                .eq(deudaId)
-                                .and(DSL.field("version", Integer.class).eq(versionLeida))
-                                .and(DSL.field("es_subrogada", Boolean.class).isFalse()))
-                        .execute()
-                == 1;
-    }
-
     // --------------------------------------------------------- restriccion
 
     /** La restriccion vigente de un usuario, si tiene (R-GAR-05). */
     /**
-     * Lo que el deudor tendria que pagar para salir de la lista.
+     * Lo que el deudor tendria que pagar para salir de la lista, una suma por moneda.
      *
      * <p>Una restriccion sin salida es una condena. Quien consulta necesita poder
      * decirle a la persona cuanto es, no solo que no puede entrar a un grupo.
+     *
+     * <p>Se agrupa por {@code moneda} (B-10): sumar el saldo de una deuda en BOB con el de
+     * una en USD da un numero que no es ninguna de las dos deudas (regla 91.1.2). Sin
+     * deudas vivas, la lista viene vacia. El orden por moneda hace la respuesta estable.
      */
-    public java.math.BigDecimal deudaViva(DSLContext dsl, UUID usuarioId) {
-        var fila = dsl.fetchOne(
-                """
-                SELECT COALESCE(SUM(d.saldo_actual), 0) AS viva
-                  FROM garantia.deuda_participante d
-                 WHERE d.usuario_id = ? AND d.estado = 'VIGENTE'
-                """,
-                usuarioId);
-        return fila == null ? java.math.BigDecimal.ZERO : fila.get("viva", java.math.BigDecimal.class);
+    public List<Dinero> deudaViva(DSLContext dsl, UUID usuarioId) {
+        return dsl.fetch(
+                        """
+                        SELECT d.moneda, SUM(d.saldo_actual) AS viva
+                          FROM garantia.deuda_participante d
+                         WHERE d.usuario_id = ? AND d.estado = 'VIGENTE'
+                         GROUP BY d.moneda
+                         ORDER BY d.moneda
+                        """,
+                        usuarioId)
+                .map(f -> Dinero.de(
+                        f.get("viva", BigDecimal.class),
+                        Moneda.valueOf(f.get("moneda", String.class).trim())));
     }
 
     public Optional<Restriccion> restriccionVigente(DSLContext dsl, UUID usuarioId, OffsetDateTime momento) {
@@ -242,6 +140,23 @@ public class GestionRepositorio {
                 .set(DSL.field("fecha", OffsetDateTime.class), ahora)
                 .execute();
         return id;
+    }
+
+    /** El grupo al que pertenece un reemplazo; vacio si no existe (quien pregunta responde igual que con uno ajeno). */
+    public java.util.Optional<UUID> grupoDelReemplazo(DSLContext dsl, UUID reemplazoId) {
+        return dsl.select(DSL.field("grupo_id", UUID.class))
+                .from(DSL.table(DSL.name("garantia", "reemplazo_participante")))
+                .where(DSL.field("id", UUID.class).eq(reemplazoId))
+                .fetchOptional(0, UUID.class);
+    }
+
+    /** El grupo de un expediente (la primera fila basta: el grupo no cambia entre sus versiones); vacio si no existe. */
+    public java.util.Optional<UUID> grupoDelExpediente(DSLContext dsl, UUID expedienteId) {
+        return dsl.select(DSL.field("grupo_id", UUID.class))
+                .from(DSL.table(DSL.name("garantia", "registro_incumplimiento")))
+                .where(DSL.field("id", UUID.class).eq(expedienteId))
+                .limit(1)
+                .fetchOptional(0, UUID.class);
     }
 
     public boolean cambiarEstadoDeReemplazo(DSLContext dsl, UUID id, String desde, String hacia) {

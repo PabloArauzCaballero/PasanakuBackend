@@ -1,0 +1,4 @@
+$ python3 scripts/generar_ddl.py && git diff --exit-code -- sql/ scripts/ despliegue/   # 2.a corrida sobre el arbol ya generado
+sql/ generado: 386 tablas · 776 claves foráneas · 908 índices · 616 CHECK
+Sin pendientes a nivel de datos.
+EXIT=0

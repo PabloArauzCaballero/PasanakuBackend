@@ -1,0 +1,10 @@
+./gradlew --continue :servicios:{tarifas,cumplimiento,garantia,grupos,transparencia,nucleo-financiero}:integrationTest
+(JUnit de cada modulo, suma de los TEST-*.xml de build/test-results/integrationTest; transparencia se repitio tras corregir el adaptador opcional)
+tarifas            tests 173  skipped 0  failures 0  errors 0
+cumplimiento       tests 409  skipped 0  failures 0  errors 0
+garantia           tests 183  skipped 0  failures 0  errors 0
+grupos             tests 397  skipped 0  failures 0  errors 0
+nucleo-financiero  tests 728  skipped 0  failures 0  errors 0
+transparencia      tests 198  skipped 0  failures 1 (ArranqueTest: faltaba el bean PuntualidadDelCiclo) -> corregido; GrupoPerfectoResilienciaTest + ArranqueTest en verde despues
+webTest nucleo-financiero: 177 tests, 0 fallos (antes de agregar RetiroConMonitoreoWebTest 3/3 y de quitar el import de infraestructura de BilleteraFondeoWebTest); test+webTest posteriores exit=0
+testBarrido cumplimiento y nucleo-financiero: exit=0 tras partir los archivos de mas de 300 lineas

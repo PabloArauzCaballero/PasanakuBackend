@@ -7,7 +7,7 @@
 -- su esquema, y corren en su propia sesion de psql. Sin esta linea fallan con
 -- «relation "transaccion_billetera" does not exist» en cualquier base que no
 -- traiga el search_path puesto por ALTER DATABASE — el CI, por ejemplo.
-SET search_path TO aportes, auditoria, cumplimiento, entregas, erp, garantia, grupos, identidad, notificaciones, nucleo_financiero, organizador, publicidad, tarifas, transparencia, catalogo, comun, public;
+SET search_path TO aportes, auditoria, conversaciones, cumplimiento, entregas, erp, garantia, grupos, identidad, inversiones, kyc, notificaciones, nucleo_financiero, organizador, publicidad, tarifas, transparencia, catalogo, comun, public;
 
 -- 1) Transacciones descuadradas
 SELECT t.id FROM transaccion_billetera t
@@ -114,3 +114,28 @@ SELECT c.id, c.codigo, c.saldo AS cacheado, COALESCE(l.derivado, 0) AS derivado
 SELECT id, numero, estado, asiento_reversa_id
   FROM asiento_contable
  WHERE (estado = 'REVERSADO') <> (asiento_reversa_id IS NOT NULL);
+
+-- R-REP-07 · huecos entre etapas consecutivas de un mismo modelo
+--     La restriccion impide el solape; el hueco solo se ve mirando la vecina. Un
+--     puntaje que cae en un hueco se queda sin etapa.
+SELECT a.modelo_id, a.codigo, a.hasta, s.codigo AS siguiente, s.desde
+  FROM etapa a
+  JOIN LATERAL (
+        SELECT b.codigo, b.desde FROM etapa b
+         WHERE b.modelo_id = a.modelo_id AND b.orden > a.orden
+         ORDER BY b.orden LIMIT 1) s ON TRUE
+ WHERE s.desde <> a.hasta;
+
+-- R-AUD-05 / R-AUD-13 · asientos en firme que no cuadran, con menos de dos líneas
+--     o con alguna línea negativa o de dos lados (TYA-DINERO-001). Las reglas lo
+--     impiden desde ahora; esta consulta encuentra lo que haya entrado antes. Lo que
+--     aparezca se corrige con contra-asiento, nunca con UPDATE (regla 91.1.3).
+SELECT a.id, a.estado, count(m.id) AS lineas,
+       COALESCE(SUM(m.debe),0) AS debe, COALESCE(SUM(m.haber),0) AS haber
+  FROM asiento_contable a
+  LEFT JOIN movimiento_contable m ON m.asiento_id = a.id
+ WHERE a.estado IN ('CONFIRMADO', 'REVERSADO')
+ GROUP BY a.id, a.estado
+HAVING count(m.id) < 2
+    OR COALESCE(SUM(m.debe),0) <> COALESCE(SUM(m.haber),0)
+    OR bool_or(m.debe < 0 OR m.haber < 0 OR (m.debe = 0) = (m.haber = 0));

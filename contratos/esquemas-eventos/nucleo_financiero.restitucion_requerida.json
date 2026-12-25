@@ -1,0 +1,21 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "nucleo_financiero.restitucion_requerida",
+  "description": "Carga de aportaya.nucleo_financiero.restitucion_requerida. Extraido de: servicios/nucleo-financiero/src/main/java/bo/aportaya/nucleofinanciero/aplicacion/EventosDelReverso.java",
+  "type": "object",
+  "properties": {
+    "monto": {
+      "type": "string"
+    },
+    "motivo": {},
+    "transaccionOriginalId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "monto",
+    "motivo",
+    "transaccionOriginalId"
+  ],
+  "additionalProperties": false
+}

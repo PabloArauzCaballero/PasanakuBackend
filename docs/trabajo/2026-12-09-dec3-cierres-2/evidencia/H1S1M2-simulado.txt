@@ -1,0 +1,10 @@
+
+ RUN  v4.1.11 /home/user/PasanakuBackend/packages/simulado
+
+
+ Test Files  6 passed (6)
+      Tests  554 passed (554)
+   Start at  16:53:17
+   Duration  3.85s (transform 142ms, setup 0ms, import 422ms, tests 4.11s, environment 1ms)
+
+exit 0

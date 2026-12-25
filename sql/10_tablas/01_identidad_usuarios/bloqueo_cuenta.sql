@@ -11,11 +11,15 @@ CREATE TABLE IF NOT EXISTS identidad.bloqueo_cuenta (
   liberada_en                        TIMESTAMPTZ,
   liberada_por                       UUID,
   CONSTRAINT pk_bloqueo_cuenta PRIMARY KEY (id),
-  CONSTRAINT ck_bloqueo_cuenta_motivo CHECK (motivo IN ('FRAUDE', 'INTENTOS_FALLIDOS', 'ORDEN_ADMIN', 'SOLICITUD_USUARIO'))
+  CONSTRAINT ck_bloqueo_cuenta_motivo CHECK (motivo IN ('CUENTA_COMPROMETIDA', 'FRAUDE', 'INTENTOS_FALLIDOS', 'ORDEN_ADMIN', 'SOLICITUD_USUARIO'))
 );
 
-COMMENT ON TABLE identidad.bloqueo_cuenta IS 'Módulo 01 — Identidad, Usuarios y Seguridad. Saber con certeza a quién le estás confiando plata ajena';
-COMMENT ON COLUMN identidad.bloqueo_cuenta.id IS 'PK';
+-- Evolucion: CHECK ampliado (ver CK_AMPLIADOS en modelo.py).
+ALTER TABLE identidad.bloqueo_cuenta DROP CONSTRAINT IF EXISTS ck_bloqueo_cuenta_motivo;
+ALTER TABLE identidad.bloqueo_cuenta ADD CONSTRAINT ck_bloqueo_cuenta_motivo CHECK (motivo IN ('CUENTA_COMPROMETIDA', 'FRAUDE', 'INTENTOS_FALLIDOS', 'ORDEN_ADMIN', 'SOLICITUD_USUARIO'));
+
+COMMENT ON TABLE identidad.bloqueo_cuenta IS 'Módulo 01 — Identidad, Usuarios y Seguridad. El bloqueo de acceso, temporal o indefinido, con su motivo.';
+COMMENT ON COLUMN identidad.bloqueo_cuenta.id IS 'Identificador estable de la fila (UUID). Es lo único que se loguea o viaja entre servicios.';
 COMMENT ON COLUMN identidad.bloqueo_cuenta.usuario_id IS 'FK, IDX';
 COMMENT ON COLUMN identidad.bloqueo_cuenta.motivo IS 'CK';
 COMMENT ON COLUMN identidad.bloqueo_cuenta.desbloquea_en IS 'NULL';

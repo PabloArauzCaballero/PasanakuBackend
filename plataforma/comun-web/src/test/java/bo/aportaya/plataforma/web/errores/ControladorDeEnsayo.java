@@ -5,9 +5,13 @@ import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.ErrorDeDominio;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.dominio.Moneda;
+import bo.aportaya.plataforma.dominio.OperacionRetirada;
+import bo.aportaya.plataforma.dominio.ServicioNoDisponible;
 import bo.aportaya.plataforma.web.idempotencia.IdempotenciaConflicto;
 import bo.aportaya.plataforma.web.idempotencia.IdempotenciaEnProceso;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
+import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
+import bo.aportaya.plataforma.web.seguridad.PermitidoEnRestriccion;
 import bo.aportaya.plataforma.web.seguridad.Publico;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Email;
@@ -70,9 +74,37 @@ public class ControladorDeEnsayo {
         return Map.of("estado", "abierto");
     }
 
+    /**
+     * R5-12 · lo que hace media docena de casos de uso: guardar la traza como UUID ({@code UUID.fromString}). Con un
+     * {@code X-Request-Id} de cliente que no era UUID, esto era un 500 AP-INT-01.
+     */
+    @GetMapping("/ensayo/traza-como-uuid")
+    @Publico("prueba del filtro de traza: no lee ni escribe nada")
+    public Map<String, String> trazaComoUuid() {
+        return Map.of(
+                "traza",
+                UUID.fromString(bo.aportaya.plataforma.web.traza.Traza.actual()).toString());
+    }
+
     @GetMapping("/ensayo/solo-rol")
     @Permiso("ORGANIZADOR")
     public Map<String, String> soloRol() {
+        return Map.of("estado", "ok");
+    }
+
+    /** Dos poblaciones, dos codigos: el rol de grupo PARTICIPANTE y el permiso de operacion de backoffice. */
+    @GetMapping("/ensayo/dos-puertas")
+    @Permiso("PARTICIPANTE")
+    @PermisoAlternativo("SOLICITUD_INGRESO_VER")
+    public Map<String, String> dosPuertas() {
+        return Map.of("estado", "ok");
+    }
+
+    /** Una ruta de la lista cerrada de CU-134: la puede usar una sesion con alcance restringido. */
+    @GetMapping("/ensayo/en-restriccion")
+    @Permiso("PARTICIPANTE")
+    @PermitidoEnRestriccion
+    public Map<String, String> enRestriccion() {
         return Map.of("estado", "ok");
     }
 
@@ -103,6 +135,25 @@ public class ControladorDeEnsayo {
         throw new ErrorDeNegocio(CodigoError.de(21, 3), "El aporte no cubre la obligacion.", Map.of("faltan", "35.00"));
     }
 
+    @GetMapping("/ensayo/conflicto-de-estado")
+    @Permiso("BILLETERA_VER")
+    public Salida conflictoDeEstado() {
+        throw new bo.aportaya.plataforma.dominio.ConflictoDeEstado(
+                CodigoError.de(21, 8), "El recurso ya esta resuelto.", Map.of("estado", "APROBADA"));
+    }
+
+    @GetMapping("/ensayo/retirada")
+    @Permiso("BILLETERA_VER")
+    public Salida retirada() {
+        throw new OperacionRetirada(CodigoError.de(21, 9), "Esa operacion ya no existe.");
+    }
+
+    @GetMapping("/ensayo/servicio-no-disponible")
+    @Permiso("BILLETERA_VER")
+    public Salida servicioNoDisponible() {
+        throw new ServicioNoDisponible(CodigoError.de(64, 9), "No pudimos verificar tu identidad ahora.", 60);
+    }
+
     @GetMapping("/ensayo/regla-del-dominio")
     @Permiso("BILLETERA_VER")
     public Salida reglaDelDominio() {
@@ -121,6 +172,37 @@ public class ControladorDeEnsayo {
     public Salida restriccionDesconocida() {
         throw new DataIntegrityViolationException(
                 "ERROR: null value in column \"columna_que_el_catalogo_no_conoce\" of relation \"tabla_secreta\"");
+    }
+
+    /** Una unicidad que el catalogo no conoce y cuyo mensaje trae el VALOR repetido (sintetico). */
+    @GetMapping("/ensayo/restriccion-con-valor")
+    @Permiso("BILLETERA_VER")
+    public Salida restriccionConValor() {
+        throw new DataIntegrityViolationException(
+                "ERROR: duplicate key value violates unique constraint \"uq_sin_catalogo\"\n"
+                        + "  Detail: Key (telefono)=(+59170000000) already exists.");
+    }
+
+    /**
+     * Lo que lanzan de verdad los servicios: la excepcion de jOOQ, con la de JDBC
+     * adentro y su SQLSTATE. El {@code DSLContext} del proyecto no traduce a la de
+     * Spring, asi que esta es la forma en que llega un rechazo real de la base.
+     */
+    @GetMapping("/ensayo/jooq/{sqlState}")
+    @Permiso("BILLETERA_VER")
+    public Salida rechazoDeJooq(@PathVariable String sqlState, @RequestParam(defaultValue = "") String restriccion) {
+        String mensaje = restriccion.isEmpty()
+                ? "ERROR: algo fallo"
+                : "ERROR: duplicate key value violates unique constraint \"" + restriccion + "\"\n"
+                        + "  Detail: Key (correo)=(persona@ejemplo.test) already exists.";
+        throw new org.jooq.exception.IntegrityConstraintViolationException(
+                "SQL [insert into tabla_secreta ...]; " + mensaje, new java.sql.SQLException(mensaje, sqlState));
+    }
+
+    @GetMapping("/ensayo/jooq-sin-sqlstate")
+    @Permiso("BILLETERA_VER")
+    public Salida rechazoDeJooqSinSqlState() {
+        throw new org.jooq.exception.DataAccessException("SQL [select 1]; conexion cerrada");
     }
 
     @GetMapping("/ensayo/idempotencia-conflicto")

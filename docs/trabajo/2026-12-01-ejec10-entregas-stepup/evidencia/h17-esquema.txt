@@ -1,0 +1,60 @@
+$ psql -f aplicar.sql (esquema de fcdf80a84, base existente)
+psql:15_infra/mensajeria.sql:46: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+psql:15_infra/mensajeria.sql:135: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+psql:15_infra/mensajeria.sql:205: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+rc=0
+$ psql -f aplicar.sql (MERGE b9548c46 sobre base con esquema fcdf80a84) #1
+psql:15_infra/mensajeria.sql:46: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+psql:15_infra/mensajeria.sql:135: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+psql:15_infra/mensajeria.sql:205: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+rc=0
+$ psql -f aplicar.sql (MERGE) #2
+psql:15_infra/mensajeria.sql:46: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+psql:15_infra/mensajeria.sql:135: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+psql:15_infra/mensajeria.sql:205: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+rc=0
+$ psql -f aplicar.sql (MERGE, base NUEVA) #1
+psql:15_infra/mensajeria.sql:46: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+psql:15_infra/mensajeria.sql:135: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+psql:15_infra/mensajeria.sql:205: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+rc=0
+$ psql -f aplicar.sql (MERGE, base NUEVA) #2
+psql:15_infra/mensajeria.sql:46: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+psql:15_infra/mensajeria.sql:135: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+psql:15_infra/mensajeria.sql:205: NOTICE:  column "ultimo_error" of relation "evento_dominio" already exists, skipping
+rc=0
+$ pg_dump --schema-only pasanaku (fcdf80a84 -> merge) vs limpia (merge desde cero) | diff
+2c2
+< \restrict axUaC5EN95DxbzbcP2DaNiJK2W3mHuhQDbo9gvHtt24rhCbElwkwK4F9RJlBxDg
+---
+> \restrict SQLckcZgzdYKZ8qjJ5b5SVyhbjqCLR6QOdUn0aGQpSnOdGPulLYf49qZDGYcGAG
+18110a18111
+>     moneda character(3),
+18116d18116
+<     moneda character(3),
+18134c18134
+< COMMENT ON COLUMN nucleo_financiero.cierre_diario.cerrado_por IS 'FK';
+---
+> COMMENT ON COLUMN nucleo_financiero.cierre_diario.moneda IS 'Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).';
+18138c18138
+< COMMENT ON COLUMN nucleo_financiero.cierre_diario.reabierto_en IS 'NULL';
+---
+> COMMENT ON COLUMN nucleo_financiero.cierre_diario.cerrado_por IS 'FK';
+18142c18142
+< COMMENT ON COLUMN nucleo_financiero.cierre_diario.moneda IS 'Moneda ISO-4217 del importe de la fila: ningún importe existe sin su moneda (regla 91.1.2).';
+---
+> COMMENT ON COLUMN nucleo_financiero.cierre_diario.reabierto_en IS 'NULL';
+41647c41647
+< \unrestrict axUaC5EN95DxbzbcP2DaNiJK2W3mHuhQDbo9gvHtt24rhCbElwkwK4F9RJlBxDg
+---
+> \unrestrict SQLckcZgzdYKZ8qjJ5b5SVyhbjqCLR6QOdUn0aGQpSnOdGPulLYf49qZDGYcGAG
+lineas de diff: 24
+$ psql -f 50_verificacion/prueba_humo.sql (limpia) rc=0
+OK    · R-UIF-12 uq_oficial_titular_activo presente
+OK    · R-UIF-13 uq_operelev_tx_umbral presente
+
+Prueba de humo terminada: toda línea debe empezar con OK.
+$ (H17.S2.M2 corregido) psql -f aplicar.sql (base NUEVA limpia2) + prueba_humo.sql
+OK=165 FALLA=0
+OK    · R-AUD-01 las 61 tablas append-only están selladas
+$ mismo humo con sql/ de origin/claude/nice-mayer-29szbv sola: FALLA · R-AUD-01 57 de 55 tablas selladas (preexistente)
