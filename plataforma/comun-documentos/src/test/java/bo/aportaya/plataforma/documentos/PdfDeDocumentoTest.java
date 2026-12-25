@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 import javax.imageio.ImageIO;
 import org.apache.pdfbox.Loader;
@@ -35,9 +36,13 @@ class PdfDeDocumentoTest {
     private static final List<Columna> COLUMNAS =
             List.of(new Columna("Descripción", Tipo.TEXTO), new Columna("Importe", Tipo.NUMERO));
 
+    private static PdfDeDocumento nuevo(int paginas) {
+        return new PdfDeDocumento(new TurnosDePdf(), UUID.randomUUID(), paginas, System::nanoTime);
+    }
+
     private static byte[] escribir(Documento d, Filas filas) {
         var salida = new ByteArrayOutputStream();
-        new PdfDeDocumento(20).escribir(d, filas, salida);
+        nuevo(20).escribir(d, filas, salida);
         return salida.toByteArray();
     }
 
@@ -216,8 +221,7 @@ class PdfDeDocumentoTest {
         var salida = new ByteArrayOutputStream();
         var pedidas = new AtomicInteger();
 
-        assertThatThrownBy(() -> new PdfDeDocumento(2)
-                        .escribir(
+        assertThatThrownBy(() -> nuevo(2).escribir(
                                 extracto(),
                                 f -> {
                                     for (int i = 0; i < 1_000_000; i++) {
@@ -240,26 +244,6 @@ class PdfDeDocumentoTest {
                 .hasMessage("La celda 2 de la fila 1 no es un numero.");
         assertThatThrownBy(() -> escribir(extracto(), f -> f.accept(List.of("x"))))
                 .hasMessageContaining("1 celdas y hay 2 columnas");
-    }
-
-    @Test
-    @DisplayName(
-            "inválido: con dos en marcha, el tercero se rechaza sin escribir; al terminar o fallar se libera el turno")
-    void aLaVez() {
-        var tercero = new ByteArrayOutputStream();
-
-        escribir(
-                extracto(),
-                uno -> escribir(extracto(), dos -> assertThatThrownBy(
-                                () -> new PdfDeDocumento().escribir(extracto(), filas(1), tercero))
-                        .isInstanceOf(DemasiadosDocumentosALaVez.class)));
-
-        assertThat(tercero.size()).isZero();
-        for (int i = 0; i <= PdfDeDocumento.MAXIMO_A_LA_VEZ; i++) {
-            assertThatThrownBy(() -> escribir(extracto(), f -> f.accept(List.of("x", "mal"))))
-                    .hasMessageContaining("no es un numero");
-        }
-        assertThat(escribir(extracto(), filas(1))).isNotEmpty();
     }
 
     @Test
