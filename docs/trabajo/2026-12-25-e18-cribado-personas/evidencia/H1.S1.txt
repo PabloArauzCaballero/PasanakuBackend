@@ -1,0 +1,5 @@
+./gradlew :servicios:cumplimiento:test :servicios:cumplimiento:integrationTest --tests '*CU143*' :servicios:cumplimiento:testBarrido
+-> BUILD SUCCESSFUL
+DocumentoNormalizadoTest: 15 pares comparados en los dos sentidos, extension y complemento aparte, vacios, sin filtrar el numero.
+CotejoDeCribadosTest: 9 casos de fuerza, la mas fuerte manda, NIT con signos, y los casos previos de CU-143 sin cambios.
+Todos los nombres y numeros son sinteticos.

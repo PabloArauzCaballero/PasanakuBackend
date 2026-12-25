@@ -1,0 +1,101 @@
+# Plan — Cribado de personas contra listas (condición 125, E18)
+
+- Fecha: 2026-12-25 · Repo: PasanakuBackend · Rama: `claude/e18-cribado-personas-20261225` · Predecesor: `2026-12-25-e18-uif-eventos`
+- Resultado observable: Cumplimiento ve y resuelve las coincidencias de una persona, en el alta y al cambiar una lista. Mientras
+  corresponde, la persona no puede sacar dinero y no se le dice el motivo.
+- Kill-test: `CribadoDePuntaAPunta` (H3.S1.M6) en rojo.
+
+## Alcance
+- IN: normalización única del documento para personas, negocios y beneficiario final; fuerza de la coincidencia; cribado en el alta
+  y ante una versión nueva de lista; freno de salidas; resolución por dos personas; alarma; marca de mes ya remitido.
+- OUT: el contenido real de las listas y su fuente; la condición 92; la 102.
+
+## Hechos
+- `cribado_contraparte` ya admite `PERSONA_NATURAL` y `usuario_id`. Se reutiliza.
+- `NombreNormalizado` y `Cotejo` comparan nombres y NIT en memoria, sin guardarlos.
+- `FuenteDeListas` es un doble declarado; sin configurar falla cerrado.
+- `CU03DeclararPep.alConfirmarseCoincidencia` abre el caso de investigación. Se reutiliza.
+- El nombre y la fecha de nacimiento viven en `identidad`; el documento, cifrado, en `kyc`. Cumplimiento no los guarda.
+- `entregas` ya sabe retener un desembolso y preguntar antes de pagar (`MedidaDeCuenta`): se sigue ese patrón.
+
+## Decisiones
+| # | Decisión | Quién |
+|---|---|---|
+| D1 | En el alta, una coincidencia pendiente no habilita la cuenta | Orquestadora, provisoria |
+| D2 | Con la cuenta abierta, el efecto y la urgencia dependen de la fuerza de la coincidencia | Orquestadora, provisoria |
+| D3 | Los turnos que le toquen quedan retenidos y visibles para la operación | Orquestadora, provisoria |
+| D4 | Confirma o descarta una persona de Cumplimiento; libera otra distinta | Orquestadora |
+| D5 | Mismo número con otra extensión o complemento: a revisar, nunca se descarta sola | Orquestadora |
+| D6 | Los datos se piden a su dueño al cribar, con identidad de servicio, y no se guardan | E18, patrón de CU-143 y regla 98.1 |
+
+## Ambigüedades
+| # | Pregunta | Supuesto | A quién |
+|---|---|---|---|
+| A1 | Qué listas y de qué fuente | Listas simuladas en TEST; producción falla cerrado | Cumplimiento, por la orquestadora |
+| A2 | Umbral de parecido de nombres | El configurado, 0,9, propuesto | Cumplimiento |
+| A3 | Si falta un dato para comparar (sin extensión) | Cuenta como «a revisar» | Cumplimiento |
+
+## H1 — La misma comparación para personas, negocios y beneficiario final
+**CA:** dado el mismo documento escrito de formas distintas, cuando se compara, entonces coincide; y con otra extensión o complemento queda a revisar.
+**DoD:** `./gradlew :servicios:cumplimiento:test --tests '*cribados*'` → verde
+**Estado:** TODO
+
+### H1.S1 — Dominio
+**CA:** una sola función normaliza; la fuerza sale de documento, nombre y fecha. **DoD:** pruebas unitarias. **Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H1.S1.M1 | Documento normalizado | Espacios, signos, extensión y complemento no cambian el número | `:servicios:cumplimiento:test --tests '*DocumentoNormalizado*'` → verde | HECHO |
+| H1.S1.M2 | Fuerza de la coincidencia | Tabla de casos fuerte, a revisar y ninguna | `:servicios:cumplimiento:test --tests '*CotejoDeCribados*'` → verde | HECHO |
+| H1.S1.M3 | Negocios y beneficiario final usan la misma función | CU-143 compara el NIT normalizado; el beneficiario final se criba al declararse | `:servicios:cumplimiento:integrationTest --tests '*CU143*' --tests '*CU03*'` → verde | TODO |
+
+## H2 — Cribar en el alta y al cambiar una lista
+**CA:** dada un alta limpia, cuando se publica una lista con esa persona, entonces Cumplimiento la ve pendiente sin que nadie lo pida.
+**DoD:** integración de `cumplimiento`, `kyc` e `identidad` y Kafka real → verde
+**Estado:** TODO
+
+### H2.S1 — Datos y disparo
+**CA:** cada persona tiene su cribado por versión de lista, una sola vez. **DoD:** pruebas de integración. **Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H2.S1.M1 | Lectura de servicio en `identidad` y `kyc` | Solo cumplimiento la usa, con rastro; otros roles 403 | `webTest` de los dos servicios → verde | TODO |
+| H2.S1.M2 | Cribado al verificarse la identidad | Oyente idempotente; listas caídas: no se habilita y se reintenta | `integrationTest --tests '*CribadoEnElAlta*'` → verde | TODO |
+| H2.S1.M3 | Recorrido por versión nueva | En lotes, retoma donde quedó, no repite | `integrationTest --tests '*RecorridoDeLista*'` → verde | TODO |
+| H2.S1.M4 | Alarma si queda a medias | Suena, no se repite, se resuelve; solo cuenta | `ensayo_alarmas.sh` → PASS | TODO |
+
+## H3 — Frenar las salidas sin decir el motivo
+**CA:** dada una coincidencia fuerte, cuando la persona retira, transfiere o cobra un turno, entonces el dinero no sale y la respuesta no lo delata.
+**DoD:** integración de `nucleo-financiero` y `entregas` → verde, con dinero (regla 91.6)
+**Estado:** TODO
+
+### H3.S1 — Freno, resolución y liberación
+**CA:** el freno y su liberación llegan una vez, aunque se repitan o se crucen. **DoD:** pruebas de integración. **Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H3.S1.M1 | Evento del freno | Solo identificador y si frena o libera; nada del motivo | `contractTest` de los dos lados → verde | TODO |
+| H3.S1.M2 | Salidas frenadas en `nucleo-financiero` | Retiro, transferencia, pago y aporte rechazados con el mensaje común; lo que entra, entra | `integrationTest --tests '*SalidasFrenadas*'` → verde | TODO |
+| H3.S1.M3 | Turno retenido en `entregas` | Queda retenido y visible; al liberar, sale una vez | `integrationTest --tests '*TurnoRetenido*'` → verde | TODO |
+| H3.S1.M4 | Dos personas | Quien confirmó no puede liberar | `integrationTest --tests '*CU143ResolverCribado*'` → verde | TODO |
+| H3.S1.M5 | Reserva | Ninguna respuesta, aviso ni pantalla de la persona lo dice | `integrationTest --tests '*ReservaDelCribado*'` → verde | TODO |
+| H3.S1.M6 | De punta a punta | El kill-test, con Kafka real | `integrationTest --tests '*CribadoDePuntaAPunta*'` → verde | TODO |
+
+## H4 — Lo que ve Cumplimiento
+**CA:** una persona de Cumplimiento resuelve una coincidencia desde el backoffice. **DoD:** pruebas de `apps/backoffice` y visual → verde
+**Estado:** TODO
+
+### H4.S1 — Pantallas
+**CA:** estados completos y rastro de lectura. **DoD:** pruebas y capturas miradas. **Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H4.S1.M1 | Resolver un cribado | Lista, detalle y decisión con fundamento | pruebas del módulo y visual → verde | TODO |
+| H4.S1.M2 | Marca de mes ya remitido | Un registro que entra tarde en un mes remitido se ve marcado y no reabre nada | `integrationTest --tests '*FormulariosDeOperaciones*'` → verde | TODO |
+
+## Riesgos
+| Riesgo | Impacto | Mitigación |
+|---|---|---|
+| Fuente de las listas por definir | Dato externo | Sin fuente configurada, falla cerrado |
+| Muchas coincidencias para revisar | Bandeja larga | Ordenada por fuerza; el umbral lo fija Cumplimiento |
+| Demora de la mensajería | Freno tardío | Confirmación antes de pagar y alarma por demora |

@@ -145,7 +145,7 @@ cumplimiento:
       habilitado: false
       # false = las listas no estan disponibles: el cribado falla cerrado (503) y no se registra.
       disponible: ${CRIBADO_DOBLE_DISPONIBLE:true}
-      # Registros SINTETICOS (nunca personas ni empresas reales), «nombre|nit» separados por «;». Sirven para
+      # Registros SINTETICOS (nunca personas ni empresas reales), «nombre|documento|nacimiento» (los dos últimos opcionales) separados por «;». Sirven para
       # ejercitar la coincidencia en TEST; vacio = ninguna coincidencia posible.
       registros: ${CRIBADO_DOBLE_REGISTROS:Empresa Sintetica Restringida SRL|9990001;Comercial Ficticia de Prueba SA|}
 

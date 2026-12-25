@@ -1,8 +1,10 @@
 package bo.aportaya.cumplimiento.cribados.infraestructura;
 
 import bo.aportaya.cumplimiento.cribados.dominio.Cotejo;
+import bo.aportaya.cumplimiento.cribados.dominio.DocumentoNormalizado;
 import bo.aportaya.cumplimiento.cribados.dominio.FuenteDeListas;
 import bo.aportaya.cumplimiento.cribados.dominio.NombreNormalizado;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -56,8 +58,12 @@ public class FuenteDeListasDoble implements FuenteDeListas {
                 continue;
             }
             String[] partes = entrada.split("\\|", -1);
-            String nit = partes.length > 1 ? partes[1].trim() : "";
-            lista.add(new Cotejo.Registro(NombreNormalizado.de(partes[0]), nit.isEmpty() ? null : nit));
+            String documento = partes.length > 1 ? partes[1].trim() : "";
+            String nacimiento = partes.length > 2 ? partes[2].trim() : "";
+            lista.add(new Cotejo.Registro(
+                    NombreNormalizado.de(partes[0]),
+                    DocumentoNormalizado.de(documento),
+                    nacimiento.isEmpty() ? null : LocalDate.parse(nacimiento)));
         }
         return lista;
     }
