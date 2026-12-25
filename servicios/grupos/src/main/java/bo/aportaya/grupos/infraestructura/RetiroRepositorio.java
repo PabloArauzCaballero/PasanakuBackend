@@ -125,14 +125,40 @@ public class RetiroRepositorio {
         return true;
     }
 
-    public String estadoDelGrupoDe(DSLContext dsl, UUID participanteId) {
-        return String.valueOf(dsl.fetchOne(
-                        """
-                        SELECT g.estado FROM grupos.grupo g
-                          JOIN grupos.participante p ON p.grupo_id = g.id
-                         WHERE p.id = ?
-                        """,
-                        participanteId)
-                .get(0));
+    /**
+     * Lo que {@code grupos} sabe del ciclo y nadie mas: si ya arranco, si el turno de esta persona se esta entregando ahora, y
+     * las cuotas de los periodos que todavia no abrieron ({@code aportes} solo conoce las de los que abrieron).
+     */
+    public record Ciclo(boolean arranco, boolean suTurnoEstaEnCurso, java.math.BigDecimal porAbrir, String moneda) {}
+
+    /**
+     * «Arranco» sale de los periodos y no solo del estado: iniciar deja al grupo {@code CONFORMADO} con el periodo 1 abierto, y
+     * leer solo {@code EN_CURSO} hacia pasar por no arrancado a un grupo a mitad de ciclo.
+     */
+    public Ciclo cicloDe(DSLContext dsl, UUID participanteId) {
+        var f = dsl.fetchOne(
+                """
+                SELECT g.moneda,
+                       g.estado IN ('ACTIVO', 'EN_CURSO')
+                         OR EXISTS (SELECT 1 FROM grupos.periodo pe WHERE pe.grupo_id = g.id
+                                       AND pe.estado NOT IN ('PROGRAMADO', 'CANCELADO')) AS arranco,
+                       EXISTS (SELECT 1 FROM grupos.turno t
+                                 JOIN grupos.cupo c ON c.id = t.cupo_id
+                                 JOIN grupos.periodo pe ON pe.id = t.periodo_id
+                                WHERE c.participante_id = p.id AND t.estado <> 'COBRADO'
+                                  AND pe.estado IN ('ABIERTO', 'EN_GRACIA')) AS su_turno,
+                       g.monto_aporte
+                         * (SELECT count(*) FROM grupos.periodo pe WHERE pe.grupo_id = g.id AND pe.estado = 'PROGRAMADO')
+                         * (SELECT count(*) FROM grupos.cupo c WHERE c.participante_id = p.id) AS por_abrir
+                  FROM grupos.grupo g
+                  JOIN grupos.participante p ON p.grupo_id = g.id
+                 WHERE p.id = ?
+                """,
+                participanteId);
+        return new Ciclo(
+                f.get("arranco", Boolean.class),
+                f.get("su_turno", Boolean.class),
+                f.get("por_abrir", java.math.BigDecimal.class),
+                f.get("moneda", String.class));
     }
 }

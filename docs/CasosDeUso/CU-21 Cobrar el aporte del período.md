@@ -471,6 +471,22 @@ Dada una cuota vencida
 Cuando un pago parcial la deja EN_MORA y el aviso no se puede publicar
 Entonces no queda ni el pago, ni la mora, ni la marca, ni el aviso
 
+
+Dado quien se retira con una cuota vencida y otra por vencer
+Cuando aportes recibe su retiro
+Entonces la vencida se sigue debiendo y la otra se anula sin caer en mora
+
+Dado un período al que solo le falta la cuota de quien se retira
+Cuando aportes recibe su retiro
+Entonces el período queda recaudado y avisa una sola vez
+
+Dado quien pagó una parte de la cuota y se retira
+Cuando aportes recibe su retiro
+Entonces la cuota queda en lo que pagó, y esa plata sigue contando en el recaudo
+
+Dado un retiro que se procesa antes que la apertura del período
+Cuando llega la apertura con esa persona adentro
+Entonces su cuota nace anulada y las demás no
 ```
 
 ## Ver también

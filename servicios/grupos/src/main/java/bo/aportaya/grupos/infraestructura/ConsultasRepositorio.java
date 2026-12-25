@@ -264,10 +264,13 @@ public class ConsultasRepositorio {
                 .get("si", Boolean.class));
     }
 
-    /** Un periodo admite pago salvo que este CERRADO, LIQUIDADO o CANCELADO (o no exista). */
+    /**
+     * Un periodo admite pago salvo que se haya CANCELADO (o no exista). Uno ya LIQUIDADO o CERRADO lo admite: el turno se
+     * entrego sin la cuota de quien se atraso, y esa cuota se sigue debiendo. Que la cuota este viva lo dice {@code aportes}.
+     */
     public boolean periodoAdmitePago(DSLContext dsl, UUID periodoId) {
         return Boolean.TRUE.equals(dsl.fetchOne(
-                        "SELECT EXISTS (SELECT 1 FROM grupos.periodo WHERE id = ? AND estado IN ('PROGRAMADO','ABIERTO','EN_GRACIA')) AS si",
+                        "SELECT EXISTS (SELECT 1 FROM grupos.periodo WHERE id = ? AND estado <> 'CANCELADO') AS si",
                         periodoId)
                 .get("si", Boolean.class));
     }

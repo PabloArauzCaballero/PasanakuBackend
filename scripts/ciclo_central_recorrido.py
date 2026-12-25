@@ -1071,6 +1071,94 @@ def paso7_periodo2(prep: dict) -> None:
                 f"[CONTRA DOBLE solo del reloj: calendario corrido entero]")
 
 
+def renovar_sesiones(prep: dict) -> None:
+    """El token dura 15 minutos y una entrega puede tardar mas: cada persona vuelve a ingresar, como lo haria la app."""
+    CTX["miembros"] = [(nombre, ingresar(CTX["personas"][uid]["tel"], prep["clave"], prep["huella"], etiqueta=f"vuelve a ingresar {nombre}")[0], uid)
+                       for nombre, _, uid in CTX["miembros"]]
+
+
+def cuenta_de_destino(uid: str, tk: str) -> bool:
+    """CU-18: la cuenta de la persona, registrada y validada (validacion SIMULADA, solo de prueba)."""
+    persona = CTX["personas"][uid]
+    if uno(f"SELECT count(*) FROM entregas.cuenta_bancaria_beneficiario WHERE usuario_id = '{uid}'") != "0":
+        return True
+    reg = http("POST", "/cuentas-bancarias", token=tk, etiqueta="CU-18 registrar cuenta de destino",
+               cuerpo={"tipoCuenta": "AHORRO", "entidadFinanciera": "BANCO SINTETICO", "numeroCuenta": "10" + persona["doc"] + "99",
+                       "titularNombre": persona["nombre"], "titularDocumento": persona["doc"], "moneda": "BOB"})
+    cid = reg.get("cuentaId")
+    if not cid:
+        return False
+    http("POST", f"/cuentas-bancarias/{cid}/principal", token=tk, etiqueta="cuenta principal")
+    vp = http("POST", f"/cuentas-bancarias/{cid}/verificacion-de-prueba", token=tk, idem=True, etiqueta="CU-18 validacion SIMULADA de la cuenta")
+    return vp.estado in (200, 201)
+
+
+def pagar_cuota(nombre: str, tk: str, oid: str) -> bool:
+    cid = http("GET", "/billetera/cuentas/propia?moneda=BOB", token=tk, etiqueta=f"billetera de {nombre}").get("cuentaId")
+    k, monto = str(uuid.uuid4()), {"monto": "100.00", "moneda": "BOB"}
+    cot = http("POST", "/billetera/cotizaciones", token=tk, idem=k, cuerpo={"operacion": "RECARGA", "cuentaBilleteraId": cid, "monto": monto},
+               etiqueta="cotizar recarga")
+    rec = http("POST", "/billetera/recargas", token=tk, idem=k, cuerpo={"cuentaBilleteraId": cid, "monto": monto, "medio": "QR",
+               **({"cotizacionId": cot.get("cotizacionId")} if cot.get("cotizacionId") else {})}, etiqueta="recarga")
+    http("POST", f"/recargas-de-prueba/{rec.get('ordenRecargaId')}/pago", token=tk, idem=True, etiqueta="pagar QR de prueba (doble)")
+    pg = http("POST", f"/aportes/obligaciones/{oid}/pago-con-saldo", token=tk, idem=True, cuerpo={}, etiqueta=f"CU-21 cuota de {nombre}")
+    return pg.estado in (200, 201)
+
+
+def paso8_ciclo_completo(prep: dict) -> None:
+    """P8 · E11: los turnos 2 y 3 se entregan y el grupo TERMINA. Lo que se comprueba es de `grupos`: cada turno COBRADO, cada
+    periodo LIQUIDADO, el grupo FINALIZADO y UN solo `grupos.ciclo_cerrado`; y que quien ya cobro no se retira como acreedor.
+
+    DOBLE DECLARADO (regla 65), solo del reloj, como en P7. El trabajo del cierre corre con el cron que fija el stack."""
+    B.linea("\n## P8 · los turnos 2 y 3, y el cierre del ciclo")
+    gid = CTX["grupo"]
+    renovar_sesiones(prep)
+    for nombre, tk, uid in CTX["miembros"]:
+        if not cuenta_de_destino(uid, tk):
+            B.veredicto("P8·cuentas", "FAIL", f"{nombre} no tiene cuenta de destino")
+            raise Detener()
+    part_por_usuario = dict(sql(f"SELECT usuario_id, id FROM grupos.participante WHERE grupo_id = '{gid}'"))
+    # Quien ya cobro el turno 1 pide irse: debe las cuotas que faltan, tambien las de los periodos sin abrir.
+    t1 = CTX["turnos"][0][0]
+    cobrado = esperar(f"SELECT estado FROM grupos.turno WHERE id = '{t1}'", lambda v: v == "COBRADO", 60, 3)
+    uid1 = uno(f"SELECT p.usuario_id FROM grupos.turno t JOIN grupos.cupo c ON c.id = t.cupo_id JOIN grupos.participante p "
+               f"ON p.id = c.participante_id WHERE t.id = '{t1}'")
+    tk1 = next(tk for _, tk, u in CTX["miembros"] if u == uid1)
+    ret = http("POST", f"/grupos/{gid}/retiros", token=tk1, idem=True, cuerpo={"motivo": "me mudo de ciudad"}, etiqueta="CU-65 quien ya cobro pide irse")
+    sigue = uno(f"SELECT estado FROM grupos.participante WHERE id = '{part_por_usuario[uid1]}'")
+    B.veredicto("P8·ya cobro", "PASS" if cobrado == "COBRADO" and ret.estado == 422 and ret.get("codigo") == "AP-CU65-02" and sigue == "ACTIVO" else "FAIL",
+                f"turno 1 {cobrado}; retiro -> {ret.estado} {ret.get('codigo')} {ret.get('detalle')}; participante {sigue}")
+    entregas = []
+    for turno_id, _, _, periodo_id in CTX["turnos"][1:]:
+        if uno(f"SELECT estado FROM grupos.periodo WHERE id = '{periodo_id}'") == "PROGRAMADO":
+            sql(f"""UPDATE grupos.periodo p SET fecha_inicio = p.fecha_inicio - d.dias, fecha_limite_pago = p.fecha_limite_pago - d.dias,
+                           fecha_fin_gracia = p.fecha_fin_gracia - d.dias, fecha_entrega_prevista = p.fecha_entrega_prevista - d.dias
+                      FROM (SELECT fecha_inicio - (now() AT TIME ZONE 'America/La_Paz')::date AS dias
+                              FROM grupos.periodo WHERE id = '{periodo_id}') d
+                     WHERE p.grupo_id = '{gid}'""")
+            esperar(f"SELECT estado FROM grupos.periodo WHERE id = '{periodo_id}'", lambda v: v == "ABIERTO", 150)
+        esperar(f"SELECT count(*) FROM aportes.obligacion_aporte WHERE periodo_id = '{periodo_id}'",
+                lambda v: v is not None and int(v) >= len(CTX["miembros"]), 90)
+        renovar_sesiones(prep)
+        obls = dict(sql(f"SELECT participante_id, id FROM aportes.obligacion_aporte WHERE periodo_id = '{periodo_id}' "
+                        "AND tipo = 'APORTE_PERIODICO' AND estado <> 'PAGADO'"))
+        for nombre, tk, uid in CTX["miembros"]:
+            oid = obls.get(part_por_usuario.get(uid))
+            if oid and not pagar_cuota(nombre, tk, oid):
+                B.veredicto("P8·cuotas", "FAIL", f"{nombre} no pudo pagar la cuota del periodo {periodo_id}")
+                raise Detener()
+        entregas.append(esperar(f"SELECT estado FROM entregas.entrega_fondo WHERE turno_id = '{turno_id}'", lambda v: v == "ENTREGADA", 600, 5))
+    final = esperar(f"SELECT estado FROM grupos.grupo WHERE id = '{gid}'", lambda v: v == "FINALIZADO", 180, 5)
+    turnos = sql(f"SELECT orden_asignado, estado FROM grupos.turno WHERE grupo_id = '{gid}' ORDER BY orden_asignado")
+    periodos = sql(f"SELECT numero, estado FROM grupos.periodo WHERE grupo_id = '{gid}' ORDER BY numero")
+    cierres = uno(f"SELECT count(*) FROM grupos.evento_dominio WHERE agregado_id = '{gid}' AND tipo = 'grupos.ciclo_cerrado'")
+    B.linea(f"  entregas de los turnos 2 y 3: {entregas}; turnos={turnos}; periodos={periodos}; grupo={final}; ciclo_cerrado={cierres}")
+    ok = (entregas == ["ENTREGADA"] * len(entregas) and all(t[1] == "COBRADO" for t in turnos)
+          and all(p[1] == "LIQUIDADO" for p in periodos) and final == "FINALIZADO" and cierres == "1")
+    B.veredicto("P8·ciclo", "PASS" if ok else "FAIL",
+                f"entregas {entregas}; turnos {[t[1] for t in turnos]}; periodos {[p[1] for p in periodos]}; grupo {final}; ciclo_cerrado={cierres}")
+
+
 def rotulo_del_cobro(prep: dict) -> None:
     """B-58: cada aportes.aporte_cobrado del grupo lleva grupoNombre y periodoNumero, y son los de grupos (nombre del grupo
     y numero del periodo de la obligacion cobrada). Se lee el evento real del outbox de aportes; el cruce con grupos es del
@@ -1102,6 +1190,59 @@ PASOS = [("P1", paso1_alta_y_kyc), ("P2", paso2_organizador_y_grupo), ("P3", pas
          ("Cuadre", cuadre_final), ("P7", paso7_periodo2), ("Traza", traza_de_punta_a_punta),
          ("Traza·id invalido", traza_invalida), ("Reversa", reversa_del_aporte), ("B-58", rotulo_del_cobro)]
 
+def paso8_alguien_se_va(prep: dict) -> None:
+    """P8 · E11: quien tiene el turno 3 se va sin haber cobrado, con el periodo 2 abierto y SU CUOTA SIN PAGAR. Deja de deberla y no
+    pasa a mora; con la de los demas el periodo se completa y el turno 2 se entrega. No se le promete nada al instante: su turno
+    cierra sin entrega al pasar su fecha, el grupo termina y RECIEN AHI se anuncia su devolucion."""
+    B.linea("\n## P8 · alguien se va a mitad de ciclo")
+    gid = CTX["grupo"]
+    renovar_sesiones(prep)
+    t3, _, cupo3, per3 = CTX["turnos"][2]
+    part3, uid3 = sql(f"SELECT p.id, p.usuario_id FROM grupos.cupo c JOIN grupos.participante p ON p.id = c.participante_id WHERE c.id = '{cupo3}'")[0]
+    tk3 = next(tk for _, tk, u in CTX["miembros"] if u == uid3)
+    # DOBLE del reloj, como en P7: el periodo 2 abre hoy y nacen las tres cuotas.
+    per2 = CTX["turnos"][1][3]
+    sql(f"""UPDATE grupos.periodo p SET fecha_inicio = p.fecha_inicio - d.dias, fecha_limite_pago = p.fecha_limite_pago - d.dias,
+                   fecha_fin_gracia = p.fecha_fin_gracia - d.dias, fecha_entrega_prevista = p.fecha_entrega_prevista - d.dias
+              FROM (SELECT fecha_inicio - (now() AT TIME ZONE 'America/La_Paz')::date AS dias
+                      FROM grupos.periodo WHERE id = '{per2}') d WHERE p.grupo_id = '{gid}'""")
+    esperar(f"SELECT count(*) FROM aportes.obligacion_aporte WHERE periodo_id = '{per2}'", lambda v: v is not None and int(v) >= 3, 150)
+    ret = http("POST", f"/grupos/{gid}/retiros", token=tk3, idem=True, cuerpo={"motivo": "me mudo de ciudad"}, etiqueta="CU-65 se va sin haber cobrado")
+    suya = esperar(f"SELECT estado FROM aportes.obligacion_aporte WHERE periodo_id = '{per2}' AND participante_id = '{part3}'", lambda v: v == "ANULADO", 60, 2)
+    sol = ret.get("solicitudId")
+    al_irse = uno(f"SELECT count(*) FROM grupos.evento_dominio WHERE agregado_id = '{sol}' AND tipo = 'grupos.retiro_liquidado'") if sol else "-"
+    CTX["miembros"] = [m for m in CTX["miembros"] if m[2] != uid3]
+    # Pagan los otros dos: con eso el periodo 2 esta completo, y su duena cobra.
+    part_por_usuario = dict(sql(f"SELECT usuario_id, id FROM grupos.participante WHERE grupo_id = '{gid}'"))
+    for nombre, tk, uid in CTX["miembros"]:
+        oid = uno(f"SELECT id FROM aportes.obligacion_aporte WHERE periodo_id = '{per2}' AND participante_id = '{part_por_usuario[uid]}'")
+        pagar_cuota(nombre, tk, oid)
+    t2, _, cupo2, _ = CTX["turnos"][1]
+    uid2 = uno(f"SELECT p.usuario_id FROM grupos.cupo c JOIN grupos.participante p ON p.id = c.participante_id WHERE c.id = '{cupo2}'")
+    cuenta_de_destino(uid2, next(tk for _, tk, u in CTX["miembros"] if u == uid2))
+    ent2 = esperar(f"SELECT estado FROM entregas.entrega_fondo WHERE turno_id = '{t2}'", lambda v: v == "ENTREGADA", 600, 5)
+    # DOBLE del reloj: el periodo 3 abre y pasa su fecha de entrega.
+    sql(f"""UPDATE grupos.periodo p SET fecha_inicio = p.fecha_inicio - d.dias, fecha_limite_pago = p.fecha_limite_pago - d.dias,
+                   fecha_fin_gracia = p.fecha_fin_gracia - d.dias, fecha_entrega_prevista = p.fecha_entrega_prevista - d.dias
+              FROM (SELECT fecha_entrega_prevista - (now() AT TIME ZONE 'America/La_Paz')::date + 1 AS dias
+                      FROM grupos.periodo WHERE id = '{per3}') d WHERE p.grupo_id = '{gid}'""")
+    final = esperar(f"SELECT estado FROM grupos.grupo WHERE id = '{gid}'", lambda v: v == "FINALIZADO", 240, 5)
+    est3 = sql(f"SELECT p.estado, t.estado FROM grupos.turno t JOIN grupos.periodo p ON p.id = t.periodo_id WHERE t.id = '{t3}'")
+    entrega3 = uno(f"SELECT count(*) FROM entregas.entrega_fondo WHERE turno_id = '{t3}'")
+    mora = uno(f"SELECT count(*) FROM aportes.evento_dominio e JOIN aportes.obligacion_aporte o ON o.id = e.agregado_id "
+               f"WHERE e.tipo = 'aportes.cuota_en_mora' AND o.participante_id = '{part3}'")
+    bolsa = uno(f"SELECT monto_bolsa_bruto FROM entregas.entrega_fondo WHERE turno_id = '{t2}'")
+    B.linea(f"  cuota de quien se fue: {suya}, avisos de mora={mora}; bolsa del turno 2={bolsa}")
+    B.linea(f"  retiro {ret.estado} {ret.get('posicion')}; anunciado al irse={al_irse}; turno 2 {ent2}; periodo y turno 3 {est3}; entregas del 3={entrega3}; grupo {final}")
+    ok = ret.estado == 201 and ret.get("posicion") == "ACREEDORA" and al_irse == "0" and suya == "ANULADO" and mora == "0" and ent2 == "ENTREGADA" and bolsa == "200.00" and final == "FINALIZADO" and est3 == [["CERRADO", "ANULADO"]] and entrega3 == "0"
+    B.veredicto("P8·alguien se va", "PASS" if ok else "FAIL",
+                f"retiro {ret.estado} {ret.get('posicion')}, su cuota {suya} sin mora ({mora}), sin devolucion anunciada al irse ({al_irse}); turno 2 {ent2} con bolsa {bolsa}; periodo y turno {est3}; entregas del turno {entrega3}; grupo {final}")
+
+
+# E11 · con --ciclo-completo: hasta P7 y despues los turnos que faltan. Sin la reversa: devolver una cuota ya entregada es otro caso.
+PASOS_DEL_CICLO = PASOS[:9] + [("P8", paso8_ciclo_completo)]
+PASOS_CON_RETIRO = PASOS[:8] + [("P8", paso8_alguien_se_va)]
+
 # Los veredictos que HOY no son PASS, con el defecto que los explica. El guion sale 0 si todo coincide con esto y != 0 si algo
 # cambia (una regresion, o un defecto corregido: en ese caso se actualiza esta lista y el REPORTE).
 ESPERADOS = {}  # sin fallos conocidos: B2 (paquete del sorteo sin transaccion) y B5 (traza en nucleo-financiero) ya estan corregidos
@@ -1113,7 +1254,10 @@ def main() -> int:
     ap.add_argument("--hasta", type=int, default=len(PASOS))
     ap.add_argument("--mutar", choices=["transparencia"], help="prueba del guion: apaga ese dependido en el paso que lo usa; debe dar RC != 0")
     ap.add_argument("--evidencia", type=pathlib.Path, default=EVID, help="carpeta donde se escribe recorrido-<marca>.txt")
+    ap.add_argument("--ciclo-completo", action="store_true", help="en vez de traza, reversa y rotulo, entrega los turnos 2 y 3 hasta cerrar el grupo")
+    ap.add_argument("--con-retiro", action="store_true", help="como --ciclo-completo, pero quien tiene el turno 3 se va a mitad de ciclo")
     a = ap.parse_args()
+    pasos = PASOS_CON_RETIRO if a.con_retiro else PASOS_DEL_CICLO if a.ciclo_completo else PASOS
     global MUTAR
     MUTAR = a.mutar
     a.evidencia.mkdir(parents=True, exist_ok=True)
@@ -1123,7 +1267,7 @@ def main() -> int:
     B.linea("## preparacion")
     prep = preparar()
     bloqueado = None
-    for i, (nombre, fn) in enumerate(PASOS[: a.hasta], 1):
+    for i, (nombre, fn) in enumerate(pasos[: a.hasta], 1):
         if bloqueado:
             B.veredicto(nombre, "BLOCKED", f"depende de {bloqueado}")
             continue

@@ -71,13 +71,21 @@ public class CU65Retirarse {
                 throw new ErrorDeNegocio(CodigoError.de(65, 1), "Ese participante ya no esta activo en el grupo.");
             }
 
-            boolean arranco = "EN_CURSO".equals(retiros.estadoDelGrupoDe(dsl, entrada.participanteId()));
+            var ciclo = retiros.cicloDe(dsl, entrada.participanteId());
+            boolean arranco = ciclo.arranco();
+            // Mientras su turno se esta entregando no se sabe si es acreedor o deudor: la plata puede estar saliendo
+            // ahora.
+            if (ciclo.suTurnoEstaEnCurso()) {
+                throw new ErrorDeNegocio(
+                        CodigoError.de(65, 4),
+                        "Tu turno esta en curso: espera a que se entregue para pedir tu retiro.");
+            }
             PosicionAlRetirarse posicion = PosicionAlRetirarse.calcular(
                     entrada.yaCobroSuTurno(),
                     arranco,
                     entrada.totalAportado(),
                     entrada.deudaVigente(),
-                    entrada.aportesRestantesDelCiclo());
+                    entrada.aportesRestantesDelCiclo().mas(porAbrir(ciclo, entrada)));
 
             if (posicion.exigePlanDePago()) {
                 throw new ErrorDeNegocio(
@@ -162,6 +170,23 @@ public class CU65Retirarse {
             }
             return saldados;
         });
+    }
+
+    /** Las cuotas de los periodos que no abrieron: quien ya cobro las debe igual. En otra moneda no se suman (91.1.2). */
+    private static Dinero porAbrir(RetiroRepositorio.Ciclo ciclo, EntradaRetiro entrada) {
+        var moneda =
+                bo.aportaya.plataforma.dominio.Moneda.valueOf(ciclo.moneda().trim());
+        if (ciclo.porAbrir().signum() > 0
+                && moneda != entrada.aportesRestantesDelCiclo().moneda()) {
+            throw new IllegalStateException("Los aportes y el grupo tienen monedas distintas: no se calcula el retiro");
+        }
+        return ciclo.porAbrir().signum() == 0
+                ? Dinero.cero(entrada.aportesRestantesDelCiclo().moneda())
+                : Dinero.de(
+                        ciclo.porAbrir()
+                                .setScale(2, java.math.RoundingMode.UNNECESSARY)
+                                .toPlainString(),
+                        moneda);
     }
 
     private void emitirLiquidacion(
