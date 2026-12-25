@@ -8,7 +8,6 @@ FILAS = '''
 208 | E2, con E4 | R1 | 9 | Subir la app (`-h7`); los textos de E4, aprobados. E8 la repite con servicios reales
 181 | E1, E6, E2 | R1 y R4 | 5 en `dev`, 6 y 9 | La app `-h4` de E2, y el visto escrito de #1151
 176 | E16 | R6 | 6, adentro | Veredicto escrito de R6 sobre #1145
-64-A | E7 | R4 | última | Partir la rama grande en PR; puede pasar a después si entra la 185
 120 | E7 | R4 | última | Escrita en dc28cc37d, sin subir: espera el permiso del usuario
 216 | E7 | R4 y R2 | última | Escrita en ff485599b, sin subir: espera el permiso del usuario
 218 | E7 | R4 | última | Escrita en 873594312, sin subir: espera el permiso del usuario

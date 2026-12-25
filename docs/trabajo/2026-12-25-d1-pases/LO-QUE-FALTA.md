@@ -1,4 +1,4 @@
-# Lo que falta aprobar para TEST: 27
+# Lo que falta aprobar para TEST: 26
 
 Generado el 25/12, 22:24 UTC, mirado contra GitHub ese día, con las correcciones de F1. «Unión» es donde comprobé que está el commit, o donde F1 la espera. Sale de `ensayo/lo-que-falta.py`. Cuenta la aprobación sobre el commit exacto, escrita en el PR o confirmada por F1, que la cita al fusionar.
 
@@ -10,7 +10,6 @@ Generado el 25/12, 22:24 UTC, mirado contra GitHub ese día, con las correccione
 | 208 | La persona registra su cuenta bancaria desde la app con la segunda confirmación que pide el servidor, y cada rechazo de cargar, registrar y  | E2, con E4 | R1 | 9 | Subir la app (`-h7`); los textos de E4, aprobados. E8 la repite con servicios reales |
 | 181 | Un reintento de una salida de dinero devuelve el resultado de la primera, aunque otro servicio no responda o se haya cerrado la app | E1, E6, E2 | R1 y R4 | 5 en `dev`, 6 y 9 | La app `-h4` de E2, y el visto escrito de #1151 |
 | 176 | En las listas del backoffice, abrir una ficha justo después de buscar siempre funciona | E16 | R6 | 6, adentro | Veredicto escrito de R6 sobre #1145 |
-| 64-A | Reemplazar a un integrante y disolver un grupo quedan apagados hasta estar completos | E7 | R4 | última | Partir la rama grande en PR; puede pasar a después si entra la 185 |
 | 120 | Solo quien atiende hoy un negocio lee sus chats | E7 | R4 | última | Escrita en dc28cc37d, sin subir: espera el permiso del usuario |
 | 216 | Un control contra listas simuladas se muestra como simulado en el alta y en Cumplimiento, y producción no arranca con ellas | E7 | R4 y R2 | última | Escrita en ff485599b, sin subir: espera el permiso del usuario |
 | 218 | Lo que ve un usuario del negocio en la analítica respeta las sucursales que tiene asignadas | E7 | R4 | última | Escrita en 873594312, sin subir: espera el permiso del usuario |
