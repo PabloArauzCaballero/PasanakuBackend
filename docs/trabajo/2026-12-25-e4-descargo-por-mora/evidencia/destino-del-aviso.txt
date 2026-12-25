@@ -1,0 +1,8 @@
+Copia descartable de claude/e12-autenticador-20261225-h9 (7ad34ecff), que ya contiene #978 y -h4 (4bc84f55b), con destino-del-aviso.patch.
+DOBLE: el push es la ruta que manda el servidor, leída de su archivo real; no se envió ninguno a un teléfono.
+
+flutter test test/unidad/ruta_del_aviso_test.dart        +43: All tests passed!
+  correcto  las 11 rutas que el servidor puede mandar se abren, /pasanaku/expedientes incluida
+  límite    espacios alrededor, tope de 300 caracteres, un tramo debajo de una ruta permitida
+  inválido  el caso de alguien (/pasanaku/expedientes/{id}), responder sin mirar, otro host, «..», consulta -> no abren nada
+./gradlew :servicios:notificaciones:test                 BUILD SUCCESSFUL

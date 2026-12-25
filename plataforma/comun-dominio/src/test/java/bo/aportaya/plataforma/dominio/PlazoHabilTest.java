@@ -4,7 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.time.DayOfWeek;
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.OffsetDateTime;
 import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -27,6 +29,16 @@ class PlazoHabilTest {
     @DisplayName("Cero dias habiles es el mismo dia")
     void ceroDiasEsElMismoDia() {
         assertThat(PlazoHabil.sumar(VIERNES, 0, finDeSemana)).isEqualTo(VIERNES);
+    }
+
+    @Test
+    @DisplayName("El plazo termina al final del ultimo dia habil de La Paz, sin contar el dia en que empezo")
+    void limiteEnHoraDeLaPaz() {
+        // Viernes 21:00 en La Paz, que en UTC ya es sabado: cuenta el dia de La Paz.
+        Instant viernesDeNoche = Instant.parse("2026-03-07T01:00:00Z");
+
+        assertThat(PlazoHabil.limite(viernesDeNoche, 5, finDeSemana))
+                .isEqualTo(OffsetDateTime.parse("2026-03-14T03:59:59Z"));
     }
 
     @Test

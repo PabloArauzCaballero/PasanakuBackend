@@ -3,10 +3,16 @@ package bo.aportaya.garantia.infraestructura;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import bo.aportaya.garantia.dominio.puertos.EfectoDeReclamos.Decision;
-import bo.aportaya.garantia.dominio.puertos.EfectoDeReclamos.Que;
-import bo.aportaya.plataforma.pruebas.EfectoDeReclamosDeEnsayo;
-import bo.aportaya.plataforma.pruebas.EfectoDeReclamosDeEnsayo.Caso;
+import bo.aportaya.plataforma.pruebas.DependidoDeEnsayo;
+import bo.aportaya.plataforma.web.clientes.ConfiguracionDeCircuito;
+import bo.aportaya.plataforma.web.clientes.CredencialDeServicio;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
@@ -15,172 +21,146 @@ import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
 
 /**
- * H13.S1.M6 · el adaptador REAL {@link EfectoDeReclamosPorHttp} contra el doble del contrato de cumplimiento
- * ({@code EfectoDeReclamosDeEnsayo}), en los tres niveles de siempre: correcto, limite e invalido. Lo que se afirma
- * es que el adaptador lee la respuesta como la lectura de referencia del contrato
- * ({@code evidencia/carril-A3/contrato-efecto-reclamo.md}): lo que no es un 200 entendible FRENA.
- *
- * <p>Es el lado CONSUMIDOR contra un doble declarado. El servicio real de cumplimiento respondiendole a este mismo
- * adaptador (token real, base real) lo ejerce {@code despliegue/ensayos/integracion}.
+ * El adaptador REAL {@link EfectoDeReclamosPorHttp} contra el ejemplo del pacto
+ * {@code contratos/pactos/garantia-cumplimiento-reclamo-que-frena.json}, en los tres niveles: correcto, limite e invalido.
+ * Lado CONSUMIDOR; el productor lo cubre {@code FrenoDeReclamoPactoWebTest} de cumplimiento.
  */
 class EfectoDeReclamosPorHttpTest {
 
-    private static final UUID PERSONA = UUID.fromString("f7000000-0000-4000-8000-000000000001");
+    private static final String PACTO = "contratos/pactos/garantia-cumplimiento-reclamo-que-frena.json";
+    private static final CredencialDeServicio CUENTA = CredencialDeServicio.fija("cuenta-de-garantia");
 
-    private static EfectoDeReclamosPorHttp contra(EfectoDeReclamosDeEnsayo cumplimiento, Duration espera) {
+    private static JsonNode ejemplo(String id) throws IOException {
+        Path p = Path.of("").toAbsolutePath();
+        while (p != null && !Files.isRegularFile(p.resolve(PACTO))) {
+            p = p.getParent();
+        }
+        assertThat(p).as("existe el pacto").isNotNull();
+        for (JsonNode i : new ObjectMapper().readTree(p.resolve(PACTO).toFile()).path("interacciones")) {
+            if (id.equals(i.path("id").asText())) {
+                return i.at("/respuesta/ejemplo");
+            }
+        }
+        throw new IllegalStateException("el pacto no tiene " + id);
+    }
+
+    private static UUID persona(JsonNode ejemplo) {
+        return UUID.fromString(ejemplo.path("usuarioId").asText());
+    }
+
+    private static EfectoDeReclamosPorHttp contra(
+            DependidoDeEnsayo cumplimiento, Duration espera, CredencialDeServicio cuenta) {
         var fabrica = new SimpleClientHttpRequestFactory();
         fabrica.setConnectTimeout(300);
         fabrica.setReadTimeout((int) espera.toMillis());
-        return new EfectoDeReclamosPorHttp(RestClient.builder().requestFactory(fabrica), cumplimiento.urlBase());
+        return new EfectoDeReclamosPorHttp(
+                RestClient.builder().requestFactory(fabrica),
+                cumplimiento.urlBase(),
+                ConfiguracionDeCircuito.porOmision(),
+                cuenta);
     }
 
-    private static EfectoDeReclamosPorHttp contra(EfectoDeReclamosDeEnsayo cumplimiento) {
-        return contra(cumplimiento, Duration.ofMillis(400));
-    }
-
-    // ------------------------------------------------------------------ correcto
-
-    @Test
-    @DisplayName("CORRECTO · sin reclamos la deuda procede y la sancion tambien")
-    void sinReclamos() {
-        try (var cumplimiento = new EfectoDeReclamosDeEnsayo().sinReclamos(PERSONA)) {
-            var efecto = contra(cumplimiento);
-
-            assertThat(efecto.consultar(PERSONA, Que.DEUDA_EJECUTABLE)).isEqualTo(Decision.PROCEDE);
-            assertThat(efecto.consultar(PERSONA, Que.SANCION_FIRME)).isEqualTo(Decision.PROCEDE);
-        }
+    private static EfectoDeReclamosPorHttp contra(DependidoDeEnsayo cumplimiento) {
+        return contra(cumplimiento, Duration.ofSeconds(1), CUENTA);
     }
 
     @Test
-    @DisplayName("CORRECTO · un reclamo en revision frena la deuda y la sancion: no es una deuda ejecutable")
-    void reclamoEnRevision() {
-        try (var cumplimiento = new EfectoDeReclamosDeEnsayo().conCasos(PERSONA, Caso.queFrenaTodo("EN_REVISION"))) {
-            var efecto = contra(cumplimiento);
-
-            assertThat(efecto.consultar(PERSONA, Que.DEUDA_EJECUTABLE)).isEqualTo(Decision.FRENA);
-            assertThat(efecto.consultar(PERSONA, Que.SANCION_FIRME)).isEqualTo(Decision.FRENA);
-        }
-    }
-
-    // -------------------------------------------------------------------- limite
-
-    @Test
-    @DisplayName("LIMITE · un solo caso que frena entre diez libres frena; diez libres proceden")
-    void unoEntreDiez() {
-        Caso[] libres = new Caso[10];
-        java.util.Arrays.fill(libres, Caso.libre());
-        try (var cumplimiento = new EfectoDeReclamosDeEnsayo().conCasos(PERSONA, libres)) {
-            assertThat(contra(cumplimiento).consultar(PERSONA, Que.DEUDA_EJECUTABLE))
+    @DisplayName("CORRECTO · «no frena» procede y «frena» frena, preguntando con la cuenta de garantia")
+    void elPacto() throws IOException {
+        JsonNode libre = ejemplo("sin-reclamo-que-frene");
+        JsonNode frena = ejemplo("con-reclamo-que-frena");
+        List<String> credenciales = new ArrayList<>();
+        CredencialDeServicio cuenta = () -> {
+            credenciales.add("pedida");
+            return CUENTA.vigente();
+        };
+        try (var cumplimiento = new DependidoDeEnsayo().responder(200, libre.toString())) {
+            assertThat(contra(cumplimiento, Duration.ofSeconds(1), cuenta).sobreLaDeudaDe(persona(libre)))
                     .isEqualTo(Decision.PROCEDE);
+            cumplimiento.responder(200, frena.toString());
+            assertThat(contra(cumplimiento).sobreLaDeudaDe(persona(frena))).isEqualTo(Decision.FRENA);
         }
-        Caso[] unoQueFrena = new Caso[10];
-        java.util.Arrays.fill(unoQueFrena, Caso.libre());
-        unoQueFrena[7] = Caso.queFrenaTodo("INSTANCIA_SIN_RESOLVER");
-        try (var cumplimiento = new EfectoDeReclamosDeEnsayo().conCasos(PERSONA, unoQueFrena)) {
-            assertThat(contra(cumplimiento).consultar(PERSONA, Que.DEUDA_EJECUTABLE))
-                    .isEqualTo(Decision.FRENA);
+        assertThat(credenciales).hasSize(1);
+    }
+
+    @Test
+    @DisplayName("LIMITE · un «no frena» que es de OTRA persona, o que no dice de quien es, FRENA")
+    void deOtraPersona() throws IOException {
+        JsonNode libre = ejemplo("sin-reclamo-que-frene");
+        try (var cumplimiento = new DependidoDeEnsayo().responder(200, libre.toString())) {
+            assertThat(contra(cumplimiento).sobreLaDeudaDe(UUID.randomUUID())).isEqualTo(Decision.FRENA);
+            cumplimiento.responder(200, "{\"frena\":false}");
+            assertThat(contra(cumplimiento).sobreLaDeudaDe(persona(libre))).isEqualTo(Decision.FRENA);
         }
     }
 
     @Test
-    @DisplayName("LIMITE · cada indicador es suyo: un caso que solo frena la sancion NO frena la deuda")
-    void cadaIndicadorEsSuyo() {
-        try (var cumplimiento = new EfectoDeReclamosDeEnsayo()
-                .conCasos(PERSONA, Caso.soloFrenaLaSancion("PLAZO_DE_ELEVACION_ABIERTO"))) {
-            var efecto = contra(cumplimiento);
-
-            assertThat(efecto.consultar(PERSONA, Que.SANCION_FIRME)).isEqualTo(Decision.FRENA);
-            assertThat(efecto.consultar(PERSONA, Que.DEUDA_EJECUTABLE)).isEqualTo(Decision.PROCEDE);
+    @DisplayName("INVALIDO · sin credencial FRENA y no se llama a nadie")
+    void sinCredencial() throws IOException {
+        JsonNode libre = ejemplo("sin-reclamo-que-frene");
+        try (var cumplimiento = new DependidoDeEnsayo().responder(200, libre.toString())) {
+            var efecto = contra(cumplimiento, Duration.ofSeconds(1), java.util.Optional::empty);
+            assertThat(efecto.sobreLaDeudaDe(persona(libre))).isEqualTo(Decision.FRENA);
+            assertThat(cumplimiento.peticionesRecibidas()).isZero();
         }
     }
 
     @Test
-    @DisplayName("LIMITE · un agregado en false con un caso que frena FRENA: manda el caso")
-    void elCasoMandaSobreElAgregado() {
-        try (var cumplimiento = new EfectoDeReclamosDeEnsayo()
-                .respondeCuerpo("{\"usuarioId\":\"" + PERSONA + "\",\"bloqueaSancionFirme\":false,"
-                        + "\"bloqueaDeudaEjecutable\":false,\"casos\":[{\"bloqueaSancionFirme\":false,"
-                        + "\"bloqueaDeudaEjecutable\":true,\"motivo\":\"EN_REVISION\"}]}")) {
-            assertThat(contra(cumplimiento).consultar(PERSONA, Que.DEUDA_EJECUTABLE))
-                    .isEqualTo(Decision.FRENA);
-        }
-    }
-
-    // ------------------------------------------------------------------ invalido
-
-    @Test
-    @DisplayName("INVALIDO · 401, 403, 404, 500, 502 y 503 FRENAN: no saber nunca es no haber reclamo")
-    void respuestasDeError() {
-        for (int estado : List.of(401, 403, 404, 500, 502, 503)) {
-            try (var cumplimiento = new EfectoDeReclamosDeEnsayo().respondeEstado(estado)) {
-                assertThat(contra(cumplimiento).consultar(PERSONA, Que.DEUDA_EJECUTABLE))
-                        .as("HTTP %d", estado)
+    @DisplayName("INVALIDO · 401, 403, 404, 500 y 503 FRENAN, y tambien un cuerpo que no es el del pacto")
+    void loQueNoSeEntiende() throws IOException {
+        UUID persona = persona(ejemplo("sin-reclamo-que-frene"));
+        for (int estado : new int[] {401, 403, 404, 500, 503}) {
+            try (var cumplimiento = new DependidoDeEnsayo().responder(estado, "{}")) {
+                assertThat(contra(cumplimiento).sobreLaDeudaDe(persona))
+                        .as("%s", estado)
                         .isEqualTo(Decision.FRENA);
             }
         }
-    }
-
-    @Test
-    @DisplayName("INVALIDO · vacio, no-JSON, {}, [], sin casos, tipos equivocados y null FRENAN")
-    void cuerposQueNoSonElContrato() {
+        String mio = "{\"usuarioId\":\"" + persona + "\"";
         for (String cuerpo : List.of(
                 "",
-                "esto no es json",
+                "no es json",
+                "null",
                 "{}",
                 "[]",
-                "{\"bloqueaDeudaEjecutable\":false}",
-                "{\"bloqueaDeudaEjecutable\":\"false\",\"casos\":[]}",
-                "{\"bloqueaDeudaEjecutable\":null,\"casos\":[]}",
-                "{\"bloqueaDeudaEjecutable\":false,\"casos\":{}}",
-                "{\"bloqueaDeudaEjecutable\":false,\"casos\":[{\"motivo\":\"EN_REVISION\"}]}")) {
-            try (var cumplimiento = new EfectoDeReclamosDeEnsayo().respondeCuerpo(cuerpo)) {
-                assertThat(contra(cumplimiento).consultar(PERSONA, Que.DEUDA_EJECUTABLE))
-                        .as("cuerpo [%s]", cuerpo)
+                mio + "}",
+                mio + ",\"frena\":null}",
+                mio + ",\"frena\":\"false\"}")) {
+            try (var cumplimiento = new DependidoDeEnsayo().responder(200, cuerpo)) {
+                assertThat(contra(cumplimiento).sobreLaDeudaDe(persona))
+                        .as("«%s»", cuerpo)
                         .isEqualTo(Decision.FRENA);
             }
-        }
-    }
-
-    @Test
-    @DisplayName("INVALIDO · la respuesta de OTRA persona FRENA aunque diga que no hay reclamos")
-    void respuestaDeOtraPersona() {
-        try (var cumplimiento = new EfectoDeReclamosDeEnsayo().sinReclamos(UUID.randomUUID())) {
-            assertThat(contra(cumplimiento).consultar(PERSONA, Que.DEUDA_EJECUTABLE))
-                    .isEqualTo(Decision.FRENA);
         }
     }
 
     @Test
     @DisplayName("INVALIDO · cumplimiento mas lento que el tiempo maximo y cumplimiento caido FRENAN")
-    void lentoOCaido() {
+    void lentoOCaido() throws IOException {
+        JsonNode libre = ejemplo("sin-reclamo-que-frene");
         try (var cumplimiento =
-                new EfectoDeReclamosDeEnsayo().sinReclamos(PERSONA).tardar(1500)) {
-            assertThat(contra(cumplimiento, Duration.ofMillis(300)).consultar(PERSONA, Que.DEUDA_EJECUTABLE))
+                new DependidoDeEnsayo().responder(200, libre.toString()).tardar(1500)) {
+            assertThat(contra(cumplimiento, Duration.ofMillis(300), CUENTA).sobreLaDeudaDe(persona(libre)))
                     .isEqualTo(Decision.FRENA);
-        }
-        try (var cumplimiento = new EfectoDeReclamosDeEnsayo().sinReclamos(PERSONA)) {
-            var efecto = contra(cumplimiento);
             cumplimiento.caer();
-            assertThat(efecto.consultar(PERSONA, Que.DEUDA_EJECUTABLE)).isEqualTo(Decision.FRENA);
+            assertThat(contra(cumplimiento).sobreLaDeudaDe(persona(libre))).isEqualTo(Decision.FRENA);
         }
     }
 
     @Test
     @DisplayName("INVALIDO · con la ventana llena de caidas el circuito se abre y deja de llamar, y FRENA igual")
-    void circuitoAbiertoNoLlama() {
-        try (var cumplimiento = new EfectoDeReclamosDeEnsayo().respondeEstado(503)) {
+    void circuitoAbiertoNoLlama() throws IOException {
+        UUID persona = persona(ejemplo("sin-reclamo-que-frene"));
+        try (var cumplimiento = new DependidoDeEnsayo().responder(503, "{}")) {
             var efecto = contra(cumplimiento);
             for (int i = 0; i < 10; i++) {
-                assertThat(efecto.consultar(PERSONA, Que.DEUDA_EJECUTABLE)).isEqualTo(Decision.FRENA);
+                assertThat(efecto.sobreLaDeudaDe(persona)).isEqualTo(Decision.FRENA);
             }
             int llamadas = cumplimiento.peticionesRecibidas();
-            assertThat(efecto.consultar(PERSONA, Que.DEUDA_EJECUTABLE)).isEqualTo(Decision.FRENA);
-
+            assertThat(efecto.sobreLaDeudaDe(persona)).isEqualTo(Decision.FRENA);
             assertThat(efecto.estadoDelCircuito())
                     .isEqualTo(io.github.resilience4j.circuitbreaker.CircuitBreaker.State.OPEN);
-            assertThat(cumplimiento.peticionesRecibidas())
-                    .as("con el circuito abierto no sale ninguna peticion")
-                    .isEqualTo(llamadas);
+            assertThat(cumplimiento.peticionesRecibidas()).isEqualTo(llamadas);
         }
     }
 }

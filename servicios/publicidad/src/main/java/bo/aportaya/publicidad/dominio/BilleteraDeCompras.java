@@ -16,13 +16,7 @@ import java.util.UUID;
 public interface BilleteraDeCompras {
 
     /** Con el token de la persona: nucleo verifica que la billetera sea suya y personal. */
-    Respuesta retener(
-            UUID cuentaBilleteraId,
-            BigDecimal monto,
-            String moneda,
-            UUID compraId,
-            OffsetDateTime expiraEn,
-            String clave);
+    Respuesta retener(Apartado apartado, String clave);
 
     /** Con la identidad de servicio: desde aca el vencimiento ya no libera la retencion. */
     Respuesta marcarEjecucionPendiente(UUID retencionId, String clave);
@@ -33,12 +27,40 @@ public interface BilleteraDeCompras {
     /** Con el token de la persona (titular de la retencion): la devuelve a su disponible. */
     Respuesta liberar(UUID retencionId, String clave);
 
+    /**
+     * Lo que se aparta y la prueba de que la persona lo confirmo. El negocio lo agrega el adaptador desde la compra.
+     *
+     * @param claveDeCompra la {@code Idempotency-Key} de la persona: a esa clave quedo ligada la confirmacion
+     * @param evidenciaMfa la confirmacion con segundo factor, si la mando. Nucleo la verifica y la consume; publicidad
+     *     solo la pasa: no la guarda, no la registra y no decide con ella
+     */
+    record Apartado(
+            UUID compraId,
+            UUID cuentaBilleteraId,
+            BigDecimal monto,
+            String moneda,
+            OffsetDateTime expiraEn,
+            UUID publicacionId,
+            String claveDeCompra,
+            Optional<String> evidenciaMfa) {
+
+        /** Sin la evidencia ni la billetera: un log de este record no puede entregarlas (regla 90.2.1). */
+        @Override
+        public String toString() {
+            return "Apartado[compraId=" + compraId + "]";
+        }
+    }
+
     enum Resultado {
         HECHO,
         /** Nucleo dijo que no hay disponible (AP-CU13-01). */
         SALDO_INSUFICIENTE,
         /** La retencion ya esta cerrada (AP-CU13-03): otra operacion (o el vencimiento) gano. */
         YA_CERRADA,
+        /** Falta confirmar la compra con el segundo factor (AP-CU13-12): no se aparto nada. */
+        SIN_CONFIRMACION,
+        /** La confirmacion vencio, ya se uso o es de otra compra (AP-CU13-13): no se aparto nada. */
+        CONFIRMACION_INVALIDA,
         /** Otra regla de nucleo lo rechazo; no se reintenta. */
         RECHAZADA,
         NO_DISPONIBLE

@@ -95,3 +95,9 @@ Se sumó el commit que esperaba a #1069, con los controles que `antes_de_subir.s
 ## Decisiones y ambigüedades
 - La lista de 88 pendientes de límites no se corrigió: es de cada servicio. Sólo se impidió que crezca.
 - Los números de alarma se comparan por nombre: una constante `PRUEBA = "ALR-43"` exige que la alarma se llame «prueba…».
+
+## Unión con el tramo 2B (`7f2521afc`)
+- Con los tramos 1 y 2B entraron nueve campos sin máximo, que el control ahora ve: seis `version` de `publicidad` y tres `edicion` de `notificaciones`. Llevan el mismo máximo que los demás campos de versión (2147483647). El tope de pendientes no subió, y el de `garantia` baja de 5 a 3.
+- El comparador también mira las extensiones y la identidad de réplica (P3 de R4): 35 casos.
+- El paso de CI pasó a `6b9`, porque `6b7` ya lo usa `verificar_porcentajes.py`, que además se suma a `antes_de_subir.sh`.
+- Repetido sobre la unión: 39 fallas puestas, 0 sin ver; `antes_de_subir.sh` en verde; dev `09133123a` se actualiza igual que una base nueva.

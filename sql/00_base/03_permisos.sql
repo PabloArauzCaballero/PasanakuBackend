@@ -145,8 +145,10 @@ GRANT SELECT ON ALL TABLES IN SCHEMA comun TO rol_auditor;
 -- Append-only: ni el rol dueño puede editar. La base rechaza; el
 -- analisis estatico solo adelanta el fallo (invariante 5).
 REVOKE UPDATE, DELETE ON garantia.abono_recuperacion FROM svc_garantia;
+REVOKE UPDATE, DELETE ON garantia.acceso_de_persona FROM svc_garantia;
 REVOKE UPDATE, DELETE ON cumplimiento.aceptacion_contrato FROM svc_cumplimiento;
 REVOKE UPDATE, DELETE ON cumplimiento.acta_comite FROM svc_cumplimiento;
+REVOKE UPDATE, DELETE ON publicidad.actuacion_expediente_kyb FROM svc_publicidad;
 REVOKE UPDATE, DELETE ON grupos.alta_grupo FROM svc_grupos;
 REVOKE UPDATE, DELETE ON nucleo_financiero.asiento_contable FROM svc_nucleo_financiero;
 REVOKE UPDATE, DELETE ON comun.bitacora_evento FROM svc_aportes;
@@ -175,6 +177,7 @@ REVOKE UPDATE, DELETE ON transparencia.componente_score FROM svc_transparencia;
 REVOKE UPDATE, DELETE ON inversiones.comprobante_inversion FROM svc_inversiones;
 REVOKE UPDATE, DELETE ON inversiones.conciliacion_interes FROM svc_inversiones;
 REVOKE UPDATE, DELETE ON inversiones.consentimiento_inversion FROM svc_inversiones;
+REVOKE UPDATE, DELETE ON garantia.constancia_aviso_expediente FROM svc_garantia;
 REVOKE UPDATE, DELETE ON publicidad.conversion_anuncio FROM svc_publicidad;
 REVOKE UPDATE, DELETE ON erp.cuenta_por_cobrar FROM svc_erp;
 REVOKE UPDATE, DELETE ON grupos.decision_ingreso FROM svc_grupos;
@@ -205,6 +208,7 @@ REVOKE UPDATE, DELETE ON aportes.historial_estado_webhook FROM svc_aportes;
 REVOKE UPDATE, DELETE ON publicidad.impresion_anuncio FROM svc_publicidad;
 REVOKE UPDATE, DELETE ON auditoria.indicador_kpi FROM svc_auditoria;
 REVOKE UPDATE, DELETE ON identidad.intento_validacion_token FROM svc_identidad;
+REVOKE UPDATE, DELETE ON publicidad.linea_factura_publicidad FROM svc_publicidad;
 REVOKE UPDATE, DELETE ON transparencia.logro_de_grupo FROM svc_transparencia;
 REVOKE UPDATE, DELETE ON nucleo_financiero.movimiento_billetera FROM svc_nucleo_financiero;
 REVOKE UPDATE, DELETE ON nucleo_financiero.movimiento_contable FROM svc_nucleo_financiero;
@@ -214,6 +218,7 @@ REVOKE UPDATE, DELETE ON aportes.pago FROM svc_aportes;
 REVOKE UPDATE, DELETE ON erp.pago_a_proveedor FROM svc_erp;
 REVOKE UPDATE, DELETE ON tarifas.parametro_congelado_grupo FROM svc_tarifas;
 REVOKE UPDATE, DELETE ON entregas.pedido_refondeo FROM svc_entregas;
+REVOKE UPDATE, DELETE ON notificaciones.politica_marketing FROM svc_notificaciones;
 REVOKE UPDATE, DELETE ON aportes.reembolso FROM svc_aportes;
 REVOKE UPDATE, DELETE ON comun.registro_acceso_datos FROM svc_aportes;
 REVOKE UPDATE, DELETE ON comun.registro_acceso_datos FROM svc_auditoria;
@@ -368,7 +373,8 @@ REVOKE INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA comun FROM rol_auditor;
 DO $busqueda$
 DECLARE f RECORD; v_ruta TEXT;
 BEGIN
-  SELECT string_agg(quote_ident(nspname), ', ' ORDER BY nspname) INTO v_ruta
+  -- pg_temp va escrito y al final: el orden de busqueda queda completo y a la vista.
+  SELECT string_agg(quote_ident(nspname), ', ' ORDER BY nspname) || ', pg_temp' INTO v_ruta
     FROM pg_namespace WHERE nspname !~ '^pg_' AND nspname <> 'information_schema';
   FOR f IN SELECT p.oid::regprocedure AS fn, p.proname AS nombre FROM pg_proc p
              JOIN pg_namespace n ON n.oid = p.pronamespace
@@ -383,4 +389,22 @@ BEGIN
       EXECUTE format('ALTER FUNCTION %s SECURITY DEFINER', f.fn);
     END IF;
   END LOOP;
+  -- Lo mismo para toda otra funcion que sea SECURITY DEFINER o traiga su propio orden. Las de una extension no se tocan.
+  FOR f IN SELECT p.oid::regprocedure AS fn, (SELECT substr(c, 13) FROM unnest(p.proconfig) c WHERE c LIKE 'search_path=%') AS propia
+             FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+            WHERE (p.prosecdef OR EXISTS (SELECT 1 FROM unnest(p.proconfig) c WHERE c LIKE 'search_path=%')) AND n.nspname !~ '^pg_' AND n.nspname NOT IN ('aportes', 'information_schema')
+              AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.objid = p.oid AND d.deptype = 'e') LOOP
+    CONTINUE WHEN f.propia ~ '(^|, )pg_temp$';
+    EXECUTE format('ALTER FUNCTION %s SET search_path = %s', f.fn,
+                   coalesce((SELECT string_agg(parte, ', ' ORDER BY n) FROM unnest(string_to_array(f.propia, ', ')) WITH ORDINALITY u(parte, n)
+                              WHERE parte <> 'pg_temp') || ', pg_temp', v_ruta));
+  END LOOP;
 END $busqueda$;
+
+-- Los roles de servicio no crean objetos propios en la base, tampoco temporales. Quien aplica el esquema si.
+DO $crear$
+BEGIN
+  EXECUTE format('GRANT TEMPORARY ON DATABASE %I TO %I', current_database(), current_user);
+  EXECUTE format('REVOKE TEMPORARY ON DATABASE %I FROM PUBLIC', current_database());
+  REVOKE CREATE ON SCHEMA public FROM PUBLIC;
+END $crear$;

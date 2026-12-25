@@ -121,7 +121,7 @@ public class PasarelaSimulada implements PasarelaDePagos, SimuladorDePagoDePasar
         Objects.requireNonNull(idEvento, "idEvento");
         Objects.requireNonNull(montoInformado, "montoInformado");
         Map<String, String> cuerpo = new LinkedHashMap<>();
-        cuerpo.put("evento", "pago.acreditado");
+        cuerpo.put("evento", InterpreteDeWebhookJson.PAGO_ACREDITADO);
         cuerpo.put("idEvento", idEvento);
         cuerpo.put("referenciaProveedor", referenciaProveedor);
         cuerpo.put("monto", montoInformado.monto().toPlainString());

@@ -1,0 +1,15 @@
+Nucleo de E1 (39b6c06ed), en proceso, con svc_nucleo_financiero y su validador de evidencia real.
+Se le mandan los bytes que arma publicidad (CuerpoDeLaRetencionTest). Saldo inicial 1000.00; compra de 60.00.
+Salida: estado HTTP, codigo y disponible/retenido.
+
+convivencia evidencia mala -> 422 AP-CU13-13 1000.00/0.00
+convivencia con evidencia -> 201 940.00/60.00
+reintento sin evidencia -> 201 misma=true 940.00/60.00
+convivencia sin evidencia -> 201 940.00/60.00
+exigido evidencia mala -> 422 AP-CU13-13 1000.00/0.00
+exigido con evidencia -> 201 940.00/60.00
+reintento sin evidencia -> 201 misma=true 940.00/60.00
+exigido sin evidencia -> 422 AP-CU13-12 1000.00/0.00
+exigido, misma clave ya confirmada -> 201 940.00/60.00
+
+tests 6 fallos 0

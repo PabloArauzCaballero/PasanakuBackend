@@ -15,6 +15,7 @@ borrar
 psql -v ON_ERROR_STOP=1 -qc "CREATE DATABASE $a"
 psql -d $a -v ON_ERROR_STOP=1 -q << 'SQL'
 CREATE SCHEMA s;
+CREATE EXTENSION pgcrypto SCHEMA s;
 CREATE TABLE s.t (id int PRIMARY KEY, estado text NOT NULL DEFAULT 'A', monto numeric(14,2), nota varchar(5),
   CONSTRAINT ck_t_dos CHECK ((id > 0 OR monto > 0) AND estado = 'A'), CONSTRAINT ck_t_nota CHECK (nota IN ('A', 'B')),
   CONSTRAINT ck_t_estado CHECK (estado IN ('A', 'B')));
@@ -71,6 +72,10 @@ caso rojo "dominio nuevo" "CREATE DOMAIN s.d AS int CHECK (VALUE > 0)"
 caso rojo "vista que corre como quien la llama" "ALTER VIEW s.v SET (security_invoker = true)"
 caso rojo "esquema vacio de mas" "CREATE SCHEMA s2"
 caso rojo "otro dueño" "ALTER TABLE s.t OWNER TO pg_monitor"
+caso rojo "extension de mas" "CREATE EXTENSION pg_trgm SCHEMA s"
+caso rojo "extension en otro esquema" "ALTER EXTENSION pgcrypto SET SCHEMA public"
+caso rojo "identidad de replica" "ALTER TABLE s.t REPLICA IDENTITY FULL"
+caso rojo "identidad de replica por otro indice" "ALTER TABLE s.t REPLICA IDENTITY USING INDEX t_pkey"
 caso rojo "base vacia" "DROP SCHEMA s CASCADE"
 # La misma lista escrita de otra forma es la misma restriccion: PostgreSQL la guarda con otros casts y parentesis.
 caso verde "la misma lista, creada de otra manera" "ALTER TABLE s.t DROP CONSTRAINT ck_t_nota, ADD CONSTRAINT ck_t_nota CHECK (nota::text = ANY (ARRAY['A', 'B']))"

@@ -51,7 +51,7 @@ TOPE_PENDIENTES = {
     "cumplimiento": 11,
     "entregas": 2,
     "erp": 3,
-    "garantia": 5,
+    "garantia": 3,
     "grupos": 1,
     "identidad": 4,
     "kyc": 1,

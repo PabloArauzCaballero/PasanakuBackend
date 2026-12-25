@@ -1,0 +1,112 @@
+{
+  "servicio": "publicidad",
+  "operacion": "editarPaqueteDeSocio",
+  "metodo": "patch",
+  "ruta": "/socios/paquetes/{paqueteId}",
+  "escenarios": {
+    "ok": {
+      "estado": 200,
+      "cuerpo": {
+        "paqueteId": "a3559dc5-3e74-46db-8d21-4b1ee1ca74a0",
+        "codigo": "codigo",
+        "nombre": "nombre",
+        "descripcion": "descripcion",
+        "maxProductos": 1,
+        "maxSucursales": 1,
+        "maxUsuarios": 1,
+        "incluyeChat": true,
+        "incluyePublicidad": true,
+        "incluyeImportacion": true,
+        "todasLasCategorias": true,
+        "categorias": [
+          "categorias[0]"
+        ],
+        "estado": "ACTIVO",
+        "version": 1,
+        "negocios": 0
+      }
+    },
+    "vacio": {
+      "estado": 200,
+      "cuerpo": {
+        "paqueteId": "a3559dc5-3e74-46db-8d21-4b1ee1ca74a0",
+        "codigo": "codigo",
+        "nombre": "nombre",
+        "descripcion": "descripcion",
+        "maxProductos": 0,
+        "maxSucursales": 0,
+        "maxUsuarios": 0,
+        "incluyeChat": false,
+        "incluyePublicidad": false,
+        "incluyeImportacion": false,
+        "todasLasCategorias": false,
+        "categorias": [],
+        "estado": "ACTIVO",
+        "version": 0,
+        "negocios": 0
+      }
+    },
+    "adverso": {
+      "estado": 200,
+      "cuerpo": {
+        "paqueteId": "a3559dc5-3e74-46db-8d21-4b1ee1ca74a0",
+        "codigo": "codigo",
+        "nombre": "nombre",
+        "descripcion": "descripcion",
+        "maxProductos": 1,
+        "maxSucursales": 1,
+        "maxUsuarios": 1,
+        "incluyeChat": true,
+        "incluyePublicidad": true,
+        "incluyeImportacion": true,
+        "todasLasCategorias": true,
+        "categorias": [
+          "categorias[0]"
+        ],
+        "estado": "ACTIVO",
+        "version": 1,
+        "negocios": 0
+      }
+    },
+    "aceptado": {
+      "estado": 202,
+      "cuerpo": {
+        "paqueteId": "a3559dc5-3e74-46db-8d21-4b1ee1ca74a0",
+        "codigo": "codigo",
+        "nombre": "nombre",
+        "descripcion": "descripcion",
+        "maxProductos": 1,
+        "maxSucursales": 1,
+        "maxUsuarios": 1,
+        "incluyeChat": true,
+        "incluyePublicidad": true,
+        "incluyeImportacion": true,
+        "todasLasCategorias": true,
+        "categorias": [
+          "categorias[0]"
+        ],
+        "estado": "ACTIVO",
+        "version": 1,
+        "negocios": 0
+      }
+    },
+    "intermitente": {
+      "estado": 503,
+      "cuerpo": {
+        "codigo": "AP-GW-503",
+        "mensaje": "El servicio no respondió",
+        "trazaId": "traza-intermitente"
+      },
+      "luego": "ok"
+    },
+    "rechazo": {
+      "estado": 404,
+      "cuerpo": {
+        "codigo": "AP-CU175-02",
+        "mensaje": "Version desactualizada",
+        "detalle": {},
+        "trazaId": "traza-editarPaqueteDeSocio-rechazo"
+      }
+    }
+  }
+}

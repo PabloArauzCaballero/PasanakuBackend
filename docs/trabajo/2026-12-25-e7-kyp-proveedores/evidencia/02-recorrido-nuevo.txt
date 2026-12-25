@@ -1,0 +1,133 @@
+$ python3 recorrido/recorrido_nuevo.py <TMP del stack>   # servicios reales; datos sinteticos
+
+### Alta completa de un negocio
+PASS  1 abrir el expediente -> 201 
+PASS  1 NIT repetido -> 409 AP-CU143-01
+PASS  1 corregir los datos con la version leida -> 200 
+PASS  1 guardar sobre la version vieja no pisa -> 409 AP-CU143-13
+PASS  2 subir NIT -> 201 
+PASS  2 subir MATRICULA_SEPREC -> 201 
+PASS  2 subir PODER_REPRESENTANTE -> 201 
+PASS  2 repetir la subida con la misma clave no guarda otro 
+PASS  2 un ejecutable con nombre de PDF -> 422 AP-CU143-03
+PASS  3 representante: nadie con ese correo -> 404 AP-VAL-05
+PASS  3 representante por su correo -> 200 
+PASS  3 beneficiarios que suman mas de 100 -> 422 AP-CU143-14
+PASS  3 beneficiarios finales -> 200 
+PASS  4 enviar a revision -> 200 
+PASS  4 aprobar incompleto -> 409 AP-CU143-05
+PASS  5 cuenta del negocio -> 200 
+PASS  5 la verifica otra persona -> 200 
+PASS  5 control en listas (empresa, representante y beneficiarios) -> 200 
+PASS  5 no falta nada []
+PASS  6 quien cargo no aprueba -> 403 AP-CU143-06
+PASS  6 paquete antes de aprobar -> 409 AP-CU175-04
+PASS  6 acceso antes de aprobar -> 409 AP-CU145-02
+PASS  6 aprueba otra persona -> 200 
+PASS  6 el paso siguiente es el paquete 
+
+### Paquete con topes
+PASS  7 crear un paquete -> 201 E7_9914673
+PASS  7 habilitarlo -> 200 
+
+### Accesos
+PASS  8 correo sin cuenta pide telefono y nacimiento -> 422 AP-CU145-09
+PASS  8 invitar a la administradora -> 201 
+PASS  8 repetir la invitacion con la misma clave -> 201 
+PASS  8 una sola invitacion emitida 
+PASS  8 reenviar -> 200 
+PASS  8 el enlace anterior quedo invalidado 
+PASS    consultar la invitacion -> 200 
+PASS    pide segundo factor 
+PASS    iniciar el TOTP -> 201 
+PASS    definir clave y TOTP -> 200 
+PASS    el enlace no sirve dos veces -> 422 AP-CU09-04
+PASS    ingreso al portal con clave y TOTP -> 200 
+PASS  8 la administradora ve su negocio -> 200 
+PASS  8 con todos los permisos 
+PASS  8 el alta quedo completa 
+
+### Subusuarios y matriz negativa
+PASS  9 la administradora crea a quien administra usuarios y productos -> 201 
+PASS  9 editar trae ver 
+PASS    consultar la invitacion -> 200 
+PASS    pide segundo factor 
+PASS    iniciar el TOTP -> 201 
+PASS    definir clave y TOTP -> 200 
+PASS    el enlace no sirve dos veces -> 422 AP-CU09-04
+PASS    ingreso al portal con clave y TOTP -> 200 
+PASS  10 escalar: darse todo -> 403 AP-CU145-11
+PASS  10 escalar: darse un permiso que no tiene -> 403 AP-CU145-11
+PASS  10 escalar: invitar a alguien con mas permisos -> 403 AP-CU145-11
+PASS  10 tocar a quien puede mas -> 403 AP-CU145-11
+PASS  10 sin permiso: ventas -> 403 AP-CU150-02
+PASS  10 sin permiso: billetera -> 403 AP-CU148-01
+PASS  10 sin permiso: sugerencias -> 403 AP-CU150-02
+PASS  10 con permiso: productos -> 200 
+PASS  10 el portal no aprueba ni define paquetes -> 403 AP-SEG-01
+PASS  10 sucursal que no es del negocio -> 422 AP-CU145-14
+PASS  10 sin sesion -> 401 
+PASS  10 otro negocio: usuarios -> 404 AP-VAL-05
+PASS  10 otro negocio: productos -> 404 AP-VAL-05
+PASS  10 otro negocio: paquete -> 404 AP-VAL-05
+PASS  10 otro negocio: perfil -> 404 AP-VAL-05
+PASS  10 otro negocio: billetera -> 404 AP-CU148-03
+PASS  10 usuario ajeno por la ruta propia -> 404 AP-VAL-05
+
+### Que no se choquen
+PASS  11 tercer usuario -> 201 
+PASS  11 el cuarto supera el paquete -> 409 AP-CU145-13
+PASS  11 dos ediciones a la vez: una entra y la otra se entera ['409 AP-CU145-12', '200 ']
+PASS  11 cada cambio a nombre de quien lo hizo 
+PASS  12 sucursal Centro -> 201 
+PASS  12 sucursal Norte -> 201 
+PASS  12 limitar a una sucursal real -> 200 
+PASS    consultar la invitacion -> 200 
+PASS    pide segundo factor 
+PASS    iniciar el TOTP -> 201 
+PASS    definir clave y TOTP -> 200 
+PASS    el enlace no sirve dos veces -> 422 AP-CU09-04
+PASS    ingreso al portal con clave y TOTP -> 200 
+PASS  12 mira las sucursales -> 200 
+PASS  12 ve solo la suya 
+PASS  12 no toca la ajena -> 403 AP-CU168-01
+PASS  12 ventas de su sucursal -> 200 
+PASS  12 no ve los numeros de todo el negocio -> 403 AP-CU150-02
+PASS  11 la unica administradora no se puede quitar -> 409 AP-CU145-04
+PASS  12 revocar con la sesion abierta -> 200 
+PASS  12 el mismo token ya no entra -> 404 AP-VAL-05
+
+### Una persona en dos negocios
+PASS  1 abrir el expediente -> 201 
+PASS  1 NIT repetido -> 409 AP-CU143-01
+PASS  1 corregir los datos con la version leida -> 200 
+PASS  1 guardar sobre la version vieja no pisa -> 409 AP-CU143-13
+PASS  2 subir NIT -> 201 
+PASS  2 subir MATRICULA_SEPREC -> 201 
+PASS  2 subir PODER_REPRESENTANTE -> 201 
+PASS  2 repetir la subida con la misma clave no guarda otro 
+PASS  2 un ejecutable con nombre de PDF -> 422 AP-CU143-03
+PASS  3 representante: nadie con ese correo -> 404 AP-VAL-05
+PASS  3 representante por su correo -> 200 
+PASS  3 beneficiarios que suman mas de 100 -> 422 AP-CU143-14
+PASS  3 beneficiarios finales -> 200 
+PASS  4 enviar a revision -> 200 
+PASS  4 aprobar incompleto -> 409 AP-CU143-05
+PASS  5 cuenta del negocio -> 200 
+PASS  5 la verifica otra persona -> 200 
+PASS  5 control en listas (empresa, representante y beneficiarios) -> 200 
+PASS  5 no falta nada []
+PASS  6 quien cargo no aprueba -> 403 AP-CU143-06
+PASS  6 paquete antes de aprobar -> 409 AP-CU175-04
+PASS  6 acceso antes de aprobar -> 409 AP-CU145-02
+PASS  6 aprueba otra persona -> 200 
+PASS  6 el paso siguiente es el paquete 
+PASS  13 paquete general -> 200 
+PASS  13 la misma persona administra el segundo: sin cuenta nueva ni otra credencial -> 201 
+PASS  13 es la misma cuenta y no se le manda otro enlace 
+PASS  13 ve los dos con permisos distintos 
+PASS  13 administradora en A, no en B -> 403 AP-CU145-03
+PASS  13 revocarla de B -> 200 
+PASS  13 sigue en A con la misma sesion -> 200 
+
+118 de 118 PASS · fallas: ninguna

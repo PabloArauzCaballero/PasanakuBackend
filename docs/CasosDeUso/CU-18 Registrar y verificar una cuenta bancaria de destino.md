@@ -60,6 +60,19 @@ normas: [ASFI Seguridad de la Información, UIF titularidad, PCI-DSS por analog�
 > servicio y por usuario consultado, cada consulta deja rastro y ante cualquier fallo la respuesta es «no». El límite
 > todavía no está implementado y sus cifras las fija Seguridad.
 
+## Confirmación con segundo factor (6.0.0)
+
+Registrar la cuenta donde se cobra, o elegir la principal, se confirma **siempre** con el segundo factor de la persona: quien solo
+tiene su sesión no puede desviar el cobro.
+
+1. La app pide qué se confirma (`POST /cuentas-bancarias/confirmacion` o `POST /cuentas-bancarias/{cuentaId}/principal/confirmacion`)
+   y lo muestra, con la cuenta enmascarada.
+2. Copia esos datos en el desafío de [[CU-04 Autenticar con MFA y registrar dispositivo]], con el propósito `CUENTA_DESTINO`.
+3. La evidencia sirve para esa cuenta y ese acto, una vez: vencida, ajena o de otra cuenta se rechaza (`AP-CU18-18`).
+
+Repetir una cuenta que ya está, o elegir la que ya es principal, no cambia nada y no la pide. Una app anterior recibe `AP-CU18-17`
+con un mensaje que le pide actualizarse.
+
 ## Flujos alternativos
 
 | # | Situación | Resultado |
@@ -113,6 +126,18 @@ export const ErroresCU18 = {
   VERIFICACION_FALLIDA:  'AP-CU18-04',
   MONEDA_INCOMPATIBLE:   'AP-CU18-05',
   LIMITE_DE_CUENTAS:     'AP-CU18-06',
+  METODO_NO_DEFINIDO:    'AP-CU18-07',
+  STEP_UP_REQUERIDO:     'AP-CU18-08',
+  STEP_UP_INVALIDO:      'AP-CU18-09',
+  TITULAR_NO_DECIDE:     'AP-CU18-10',
+  SOLO_OPERADOR:         'AP-CU18-11',
+  CUENTA_YA_DECIDIDA:    'AP-CU18-12',
+  DECISION_INVALIDA:     'AP-CU18-13',
+  CLAVE_DE_OTRA_CUENTA:  'AP-CU18-14',
+  MISMO_OPERADOR_REVISA: 'AP-CU18-15',
+  CLAVE_DE_OTRO_PEDIDO:  'AP-CU18-16',
+  SEGUNDO_FACTOR_REQUERIDO: 'AP-CU18-17',
+  SEGUNDO_FACTOR_INVALIDO:  'AP-CU18-18',
 } as const
 ```
 
@@ -124,6 +149,18 @@ export const ErroresCU18 = {
 | `VERIFICACION_FALLIDA` | Se agotaron los intentos del método elegido |
 | `MONEDA_INCOMPATIBLE` | La moneda de la cuenta no corresponde a la de la billetera de origen |
 | `LIMITE_DE_CUENTAS` | Supera el máximo de cuentas activas que fija la política |
+| `METODO_NO_DEFINIDO` | El método de verificación no es uno de los tres |
+| `STEP_UP_REQUERIDO` | El operador decide sin segundo factor |
+| `STEP_UP_INVALIDO` | La evidencia del operador no vale para esta cuenta o ya se usó |
+| `TITULAR_NO_DECIDE` | El titular no decide la verificación de su propia cuenta |
+| `SOLO_OPERADOR` | Decide un operador, nunca una sesión de participante |
+| `CUENTA_YA_DECIDIDA` | La cuenta ya fue verificada o rechazada |
+| `DECISION_INVALIDA` | Decisión, motivo o clave fuera del contrato |
+| `CLAVE_DE_OTRA_CUENTA` | La clave ya se usó para decidir otra cuenta |
+| `MISMO_OPERADOR_REVISA` | Quien rechazó no revisa |
+| `CLAVE_DE_OTRO_PEDIDO` | La clave ya se usó con otro operador u otra decisión |
+| `SEGUNDO_FACTOR_REQUERIDO` | Registrar la cuenta donde se cobra, o elegir la principal, sin confirmarlo |
+| `SEGUNDO_FACTOR_INVALIDO` | La confirmación venció, es de otra persona, de otra cuenta o de otro acto. No se cambia nada |
 
 ## Descomposición atómica
 
@@ -191,6 +228,11 @@ Y no existe el número en claro en ninguna columna ni en la bitácora
 Dado un usuario que registra una cuenta a nombre de otra persona
 Cuando envía el formulario
 Entonces se rechaza con TITULAR_NO_COINCIDE
+
+Dada una persona con sesión que dice dónde cobra
+Cuando registra una cuenta sin confirmarla con su segundo factor
+Entonces se rechaza con AP-CU18-17 y no queda ninguna cuenta
+Y confirmada, viendo cuál es, se registra
 
 Dada una cuenta recién verificada
 Cuando el usuario intenta retirar dentro de la ventana de enfriamiento

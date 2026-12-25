@@ -6,7 +6,7 @@
 #
 # Es el UNICO comparador de esquemas del repositorio: no hagas una copia. Con --comparar no escribe nada; muestra lo que
 # difiere entre dos bases que ya existen y sale 1 si hay algo. Lo que ve, con un caso de cada cosa: test_esquema_comparar.sh.
-# No mira datos, comentarios, parametros de la base (ALTER DATABASE ... SET) ni los roles.
+# No mira datos, comentarios, parametros de la base (ALTER DATABASE ... SET), la version de las extensiones ni los roles.
 #
 # El resto de CI arma siempre una base nueva, y ahi un CREATE TABLE IF NOT EXISTS nunca tropieza con la tabla vieja.
 #   1. arma una base con el SQL de <commit>, sus semillas y sus datos de desarrollo;
@@ -83,6 +83,11 @@ piezas(pieza, definicion) AS (
     FROM t JOIN pg_policy ON polrelid = t.oid
   UNION ALL SELECT 'seguridad por fila ' || tabla, relrowsecurity || ' ' || relforcerowsecurity FROM t
   UNION ALL SELECT 'dueno ' || tabla, relowner::regrole::text FROM t
+  UNION ALL SELECT 'identidad de replica ' || c.oid::regclass, c.relreplident::text || ' '
+         || coalesce((SELECT string_agg(x.indexrelid::regclass::text, ',') FROM pg_index x WHERE x.indrelid = c.oid AND x.indisreplident), '')
+    FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+   WHERE c.relkind IN ('r', 'p') AND n.nspname !~ '^pg_' AND n.nspname <> 'information_schema'
+  UNION ALL SELECT 'extension ' || extname, extnamespace::regnamespace::text FROM pg_extension
   UNION ALL SELECT 'particion ' || h.oid::regclass, 'de ' || i.inhparent::regclass || ' ' || pg_get_expr(h.relpartbound, h.oid)
          || ' ' || h.relrowsecurity || ' ' || h.relforcerowsecurity || ' ' || coalesce(h.relacl::text, 'sin permisos propios')
     FROM pg_class h JOIN pg_namespace n ON n.oid = h.relnamespace JOIN pg_inherits i ON i.inhrelid = h.oid

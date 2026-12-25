@@ -9,6 +9,7 @@ import bo.aportaya.cumplimiento.web.generado.modelo.EfectoDeReclamos;
 import bo.aportaya.cumplimiento.web.generado.modelo.EntradaReclamoPropio;
 import bo.aportaya.cumplimiento.web.generado.modelo.EntradaRespuestaReclamo;
 import bo.aportaya.cumplimiento.web.generado.modelo.FichaDeReclamo;
+import bo.aportaya.cumplimiento.web.generado.modelo.FrenoDeReclamo;
 import bo.aportaya.cumplimiento.web.generado.modelo.PaginaDeReclamos;
 import bo.aportaya.cumplimiento.web.generado.modelo.SalidaReclamoPropio;
 import bo.aportaya.cumplimiento.web.generado.modelo.SalidaRespuestaReclamo;
@@ -128,6 +129,16 @@ public class ReclamosController implements ReclamosApi {
         respuesta.setResultado(SalidaRespuestaReclamo.ResultadoEnum.fromValue(resultado));
         respuesta.setLimiteVigente(salida.plazoRespuesta());
         return ResponseEntity.ok(respuesta);
+    }
+
+    /** Solo si o no, para la cuenta de servicio de garantia (CU-27): el rastro de los casos sigue detras de RECLAMO_VER. */
+    @Override
+    @Permiso("RECLAMO_FRENO_LEER")
+    public ResponseEntity<FrenoDeReclamo> consultarSiUnReclamoFrenaLaDeuda(UUID usuarioId) {
+        Traza.marcarCasoDeUso("CU-52", "freno");
+        return ResponseEntity.ok(new FrenoDeReclamo()
+                .usuarioId(usuarioId)
+                .frena(efecto.frenaLaDeuda(usuarioId, sesion.actual(), OrigenDeLaPeticion.ip())));
     }
 
     @Override
