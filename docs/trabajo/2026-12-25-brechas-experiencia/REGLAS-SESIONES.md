@@ -391,6 +391,7 @@ Decisiones de la orquestadora: el rol del representante de un negocio se exige s
 | 243 | TEST | La declaración de cargo público se envía y la pantalla dice cómo quedó | E4, R2, R4 |
 | 244 | TEST | «Tus dispositivos» no ofrece lo que no hace y lleva a cambiar la contraseña | E4, R2 |
 | 245 | TEST | La pantalla de una recarga sin QR muestra cómo terminó | E2, R1 |
+| 246 | PRODUCCIÓN | Un día se puede cerrar cuadrado: la custodia se concilia contra el saldo de ese día | E15, R7, Contabilidad |
 
 La condición 40 incluye dos cuotas pagadas seguidas con saldo para una.
 
