@@ -176,6 +176,23 @@ public class AccesoRepositorio {
                 .map(fila -> fila.get("cuando", OffsetDateTime.class));
     }
 
+    /**
+     * La PRIMERA de la ventana, para decidir en que grupos la persona ya estaba (CU-09 §5): con la ultima, volver a recuperar
+     * haria pasar por anterior a un grupo al que se entro entre las dos.
+     */
+    public Optional<OffsetDateTime> primeraRecuperacionDeClaveDesde(
+            DSLContext dsl, UUID usuarioId, OffsetDateTime desde) {
+        return dsl.fetchOptional(
+                        """
+                        SELECT min(consumido_en) AS cuando FROM identidad.token_verificacion
+                        WHERE usuario_id = ? AND proposito = ? AND estado = 'CONSUMIDO' AND consumido_en > ?::timestamptz
+                        """,
+                        usuarioId,
+                        ClaveOlvidadaRepositorio.PROPOSITO,
+                        desde)
+                .map(fila -> fila.get("cuando", OffsetDateTime.class));
+    }
+
     /** Cuando se completo la ultima: desde ahi corre el plazo que se le informa a la persona. */
     public Optional<OffsetDateTime> ultimaReinscripcionDelFactor(DSLContext dsl, UUID usuarioId) {
         return dsl.select(SOLICITUD_RECUPERACION_ACCESO.COMPLETADA_EN)
@@ -209,6 +226,12 @@ public class AccesoRepositorio {
                 .returning(SESION.ID)
                 .fetchOne(SESION.ID);
         return new SesionAbierta(id, expira);
+    }
+
+    /** Una medida de seguridad (CU-134) frena la cuenta. Se mira en la base: un acceso emitido antes no lo sabe. */
+    public boolean cuentaSuspendida(DSLContext dsl, UUID usuarioId) {
+        return dsl.fetchExists(
+                dsl.selectOne().from("identidad.usuario").where("id = ? AND estado = 'SUSPENDIDO'", usuarioId));
     }
 
     public void bloquear(DSLContext dsl, UUID usuarioId, Duration duracion, OffsetDateTime ahora) {

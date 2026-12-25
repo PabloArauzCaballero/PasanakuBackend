@@ -62,7 +62,7 @@ public class AportesController extends RutasDelPagoAutomatico {
             bo.aportaya.aportes.aplicacion.HechosDeGrupos grupos,
             ConsultarRecaudoDiario recaudosDiarios,
             ConsultarPrimeraCuota primeraCuota,
-            bo.aportaya.aportes.aplicacion.CU21PagarConSaldo conSaldo,
+            bo.aportaya.aportes.aplicacion.PagarCuotaConfirmada conSaldo,
             // B-39: por proveedor, para que las pruebas web que no tocan estas rutas no tengan que mockearlo.
             org.springframework.beans.factory.ObjectProvider<
                             bo.aportaya.aportes.aplicacion.ConsultarObligacionesDelParticipante>

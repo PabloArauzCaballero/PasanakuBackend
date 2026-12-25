@@ -13,6 +13,7 @@ import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import bo.aportaya.plataforma.web.seguridad.Permiso;
 import bo.aportaya.plataforma.web.seguridad.PermisoAlternativo;
+import bo.aportaya.plataforma.web.seguridad.PermitidoEnRestriccion;
 import bo.aportaya.plataforma.web.seguridad.SesionDeLaPeticion;
 import bo.aportaya.plataforma.web.traza.Traza;
 import java.util.UUID;
@@ -60,6 +61,7 @@ abstract class RutasDeSolicitudes extends RutasDeAdmision {
 
     @Override
     @Permiso("PARTICIPANTE")
+    @PermitidoEnRestriccion
     public ResponseEntity<java.util.List<Participacion>> listarMisParticipaciones() {
         Traza.marcarCasoDeUso("CU-68", sesion.actual().usuarioId().toString());
         var lista = consultas.participacionesDe(sesion.actual()).stream()

@@ -83,6 +83,10 @@ aportaya:
     # H3.S8.M3: el tarifario con el que `tarifas` cotiza la comision de Pasanaku sobre la cuota. Es un identificador del
     # catalogo de `tarifas` (GENERAL, sembrado), NO el porcentaje: ese lo publica `tarifas` y es decision de negocio (97.5.4).
     codigo-tarifario: ${COMISION_CODIGO_TARIFARIO:GENERAL}
+  pago-con-saldo:
+    # Pagar la cuota con saldo pide siempre el segundo factor. En false solo se admite que FALTE, y solo en un perfil de prueba:
+    # fuera de ahi el servicio no arranca (GuardiaDeConfirmacionDePago). Transitorio.
+    exigir-segundo-factor: ${CUOTA_EXIGIR_SEGUNDO_FACTOR:true}
   esquema: aportes
   outbox:
     intervalo: PT1S                 # relevo: lee el outbox y publica DESPUES del commit

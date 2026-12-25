@@ -13,11 +13,11 @@ import org.junit.jupiter.api.Test;
 /** CU-09 §5 · tras recuperar la clave no se firma el segundo factor de lo que saca plata, hasta cumplir el plazo. */
 class CU09EsperaTrasRecuperarClaveTest extends BaseDeClaveOlvidada {
 
-    /** Todos los del contrato menos el del personal: uno nuevo entra solo en la prueba. */
+    /** Todos los del contrato menos el del personal y la cuota (que sale marcada): uno nuevo entra solo en la prueba. */
     private static final java.util.List<String> LOS_QUE_SACAN_PLATA = java.util.Arrays.stream(
                     bo.aportaya.identidad.web.generado.modelo.EntradaDesafioDeStepUp.PropositoEnum.values())
             .map(Object::toString)
-            .filter(p -> !"ADMIN".equals(p))
+            .filter(p -> !p.matches("ADMIN|PAGO_CUOTA"))
             .toList();
 
     @Test
