@@ -1,6 +1,6 @@
 package bo.aportaya.plataforma.web.clientes;
 
-import bo.aportaya.plataforma.dominio.ErrorDeDominio;
+import bo.aportaya.plataforma.dominio.ServicioNoDisponible;
 import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 import io.github.resilience4j.circuitbreaker.CircuitBreaker;
 import io.github.resilience4j.circuitbreaker.CircuitBreakerConfig;
@@ -27,7 +27,7 @@ import org.springframework.web.client.RestClientResponseException;
  *
  * <p>FALLBACK declarado (falla cerrado): con el circuito abierto, la red caida o un 4xx la respuesta es
  * {@link Optional#empty()}, y quien pregunta deniega o no avanza; un 5xx se propaga como
- * {@link ErrorDeDominio} (misma conducta que {@link ClienteDeServicio}) y un cuerpo ilegible como la excepcion
+ * {@link ServicioNoDisponible} (misma conducta que {@link ClienteDeServicio}) y un cuerpo ilegible como la excepcion
  * del cliente. Nunca se supone una respuesta buena. Los parametros salen de la configuracion
  * ({@link ConfiguracionDeCircuito}) y son SINTETICOS: los fija el dueno de cada servicio con su trafico real.
  *
@@ -177,22 +177,26 @@ public final class ClienteConCircuito {
         } catch (ResourceAccessException seCayo) {
             return Optional.empty();
         } catch (RestClientResponseException respondio) {
-            if (respondio.getStatusCode().is4xxClientError()) {
+            if (respondio.getStatusCode().value() == 404) {
                 return Optional.empty();
             }
-            throw new ErrorDeDominio("El servicio %s respondio %s".formatted(destino, respondio.getStatusCode()));
+            if (respondio.getStatusCode().is4xxClientError()) {
+                RespuestaAjena.registrar(destino, respondio);
+                return Optional.empty();
+            }
+            throw RespuestaAjena.fallo(destino, respondio);
         } catch (RestClientException falla) {
             if (esDeRed(falla)) {
                 return Optional.empty();
             }
-            throw falla;
+            throw RespuestaAjena.ilegible(destino);
         }
     }
 
     /**
      * Spring solo usa {@link ResourceAccessException} si la red se cae ANTES de leer la respuesta. Si las cabeceras
      * llegaron y el cuerpo no (timeout o corte a mitad), sale un {@link RestClientException} a secas con la causa
-     * adentro: es la misma caida y se trata igual. Un cuerpo ilegible no trae causa de red y se sigue propagando.
+     * adentro: es la misma caida y se trata igual. Un cuerpo ilegible no trae causa de red.
      */
     static boolean esDeRed(Throwable falla) {
         for (Throwable causa = falla; causa != null; causa = causa.getCause()) {

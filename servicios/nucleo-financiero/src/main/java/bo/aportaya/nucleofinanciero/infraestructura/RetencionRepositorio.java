@@ -158,13 +158,14 @@ public class RetencionRepositorio {
                                         ? DSL.field("motivo", String.class).ne(MOTIVO_DE_FLUJO_DUENO)
                                         : DSL.noCondition())
                         // F1.L4.M21 (IDCU-DINERO-037): la retencion de un retiro la cierra SOLO su orden, nunca el
-                        // titular por /cierre: la precondicion va en la escritura, igual que las dos de arriba. Lo
-                        // mismo
-                        // la de una inversion (R-BIL-54): el aliado pudo recibir la orden, y la suelta `inversiones`.
+                        // titular por /cierre: la precondicion va en la escritura, igual que las dos de arriba. Se
+                        // limita a ORDEN_RETIRO y no a toda referencia porque `inversiones` cierra las suyas por este
+                        // mismo endpoint (pacto CU13PactoInversionesTest): romperlo seria un cambio incompatible
+                        // (98.1.3).
                         .and(
                                 porElTitular
-                                        ? DSL.coalesce(DSL.field("referencia_tipo", String.class), DSL.inline(""))
-                                                .notIn(REFERENCIA_DE_RETIRO, REFERENCIA_DE_INVERSION)
+                                        ? DSL.field("referencia_tipo", String.class)
+                                                .isDistinctFrom(REFERENCIA_DE_RETIRO)
                                         : DSL.noCondition())
                         .execute())
                 > 0;
@@ -172,9 +173,6 @@ public class RetencionRepositorio {
 
     /** F1.L4.M21: la referencia de la retencion de un retiro. Esta no vence: la cierra su orden (R-BIL-38). */
     public static final String REFERENCIA_DE_RETIRO = "ORDEN_RETIRO";
-
-    /** La de una orden de inversion. Tampoco vence: la cierra {@code inversiones} cuando sabe que paso (R-BIL-54). */
-    public static final String REFERENCIA_DE_INVERSION = "ORDEN_INVERSION";
 
     /** El motivo cuyas retenciones no cierra el titular (revision F1-bis). */
     public static final String MOTIVO_DE_FLUJO_DUENO = "COMPRA_A_ALIADO";
@@ -212,10 +210,8 @@ public class RetencionRepositorio {
                 .and(DSL.field("expira_en").isNotNull())
                 .and(DSL.field("expira_en", OffsetDateTime.class).lt(ahora))
                 .and(DSL.field("ejecucion_pendiente", Boolean.class).isFalse())
-                // La de un retiro (R-BIL-38) y la de una inversion (R-BIL-54) no vencen por politica: las cierra su
-                // orden.
-                .and(DSL.coalesce(DSL.field("referencia_tipo", String.class), DSL.inline(""))
-                        .notIn(REFERENCIA_DE_RETIRO, REFERENCIA_DE_INVERSION))
+                // F1.L4.M21: la retencion de un retiro no vence por politica; la cierra su orden (R-BIL-38).
+                .and(DSL.field("referencia_tipo", String.class).isDistinctFrom(REFERENCIA_DE_RETIRO))
                 .returning(
                         DSL.field("id", UUID.class),
                         DSL.field("cuenta_billetera_id", UUID.class),

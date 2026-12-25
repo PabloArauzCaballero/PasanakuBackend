@@ -134,6 +134,14 @@ public class HechosPorHttp implements HechosDeOtrosServicios {
 
     @Override
     public EstadoDePagos estadoDePagos(UUID participanteId) {
+        // Sin respuesta no se afirma que esta al dia: es lo unico que no se puede suponer.
+        return estadoDePagosSiResponde(participanteId)
+                .orElse(new EstadoDePagos(
+                        false, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, 0, false, "BOB"));
+    }
+
+    @Override
+    public Optional<EstadoDePagos> estadoDePagosSiResponde(UUID participanteId) {
         return aportes.consultar("/aportes/participantes/" + participanteId + "/estado", Estado.class)
                 // Un cuerpo sin los importes (`{}`) no es una respuesta: es «sin dato» (antes, un NPE 500; carril I).
                 .filter(e -> e.totalAportado() != null && e.deudaVigente() != null && e.porAportar() != null)
@@ -141,11 +149,12 @@ public class HechosPorHttp implements HechosDeOtrosServicios {
                         e.alDia(),
                         new BigDecimal(e.totalAportado()),
                         new BigDecimal(e.deudaVigente()),
+                        // Un aportes anterior a 3.1.0 no lo manda: vale al menos la mora.
+                        new BigDecimal(e.vencido() == null ? e.deudaVigente() : e.vencido()),
                         new BigDecimal(e.porAportar()),
                         e.obligacionesAbiertas(),
-                        e.moneda()))
-                // Sin respuesta no se afirma que esta al dia: es lo unico que no se puede suponer.
-                .orElse(new EstadoDePagos(false, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, 0, "BOB"));
+                        Boolean.TRUE.equals(e.pagoEnProceso()),
+                        e.moneda()));
     }
 
     @Override
@@ -253,8 +262,10 @@ public class HechosPorHttp implements HechosDeOtrosServicios {
             boolean alDia,
             String totalAportado,
             String deudaVigente,
+            String vencido,
             String porAportar,
             int obligacionesAbiertas,
+            Boolean pagoEnProceso,
             String moneda) {}
 
     private record Morosos(int morosos) {}

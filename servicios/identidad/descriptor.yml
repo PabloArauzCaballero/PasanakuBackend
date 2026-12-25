@@ -16,8 +16,10 @@ pool:
   hikari_por_replica: 10     # replicas_max x esto tiene que caber en pgbouncer
 
 recursos:
-  memoria: 512Mi                 # presupuesto de ADR-025
-  cpu: 500m
+  # Mas que el resto: el calculo de las claves usa memoria nativa, fuera de Java. Por eso Java toma menos que el 65 % comun.
+  memoria: 1024Mi
+  java_porcentaje: 45            # tope de Java sobre esa memoria; sin esta linea rige el de la imagen
+  cpu: 2000m
 sondas:
   readiness: /actuator/health/readiness   # mira base y Kafka
   liveness:  /actuator/health/liveness    # solo el proceso

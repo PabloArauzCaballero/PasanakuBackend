@@ -12,11 +12,9 @@ import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaAcreditacionResca
 import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaCierre;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaDebitoInversion;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaDestinoDeTransferencia;
-import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaLiberacionInversion;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaTransferencia;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaAcreditacionRescate;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaCierreBilletera;
-import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaCierreRetencion;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaEjecucionDeRetencion;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaTransferencia;
 import bo.aportaya.plataforma.dominio.CodigoError;
@@ -78,11 +76,6 @@ class MovimientosDeLaBilletera {
         return ResponseEntity.ok(MapeoDeBilletera.ejecucion(salida));
     }
 
-    /** La orden no se concreto: lo apartado vuelve a su dueño. */
-    ResponseEntity<SalidaCierreRetencion> liberarInversion(EntradaLiberacionInversion cuerpo, ContextoSesion ctx) {
-        return ResponseEntity.ok(MapeoDeBilletera.cierre(ejecuciones.liberarInversion(cuerpo.getRetencionId(), ctx)));
-    }
-
     /** El rescate vuelve de la custodia a la billetera del titular. */
     ResponseEntity<SalidaAcreditacionRescate> acreditarRescate(
             UUID claveIdempotencia, EntradaAcreditacionRescate cuerpo, ContextoSesion ctx) {
@@ -113,11 +106,17 @@ class MovimientosDeLaBilletera {
     ResponseEntity<SalidaTransferencia> transferir(
             UUID claveIdempotencia, EntradaTransferencia cuerpo, ContextoSesion ctx) {
         var destino = cuerpo.getDestino();
-        UUID cuentaDestino = resolver(destino.getTipo().getValue(), destino.getValor(), ctx);
+        String clave = claveIdempotencia.toString();
+        // Con la clave ya usada la plata ya salio: se devuelve su comprobante sin volver a resolver el nombre, que hoy
+        // puede ser
+        // de otra persona, de dos, o no saberse.
+        UUID cuentaDestino = transferencias
+                .destinoDeLaHecha(clave, ctx)
+                .orElseGet(() -> elDeUnaNueva(clave, destino.getTipo().getValue(), destino.getValor(), ctx));
 
         var salida = transferencias.ejecutar(
                 new CU12TransferirSaldo.EntradaTransferencia(
-                        claveIdempotencia.toString(),
+                        clave,
                         cuerpo.getCuentaOrigenId(),
                         cuentaDestino,
                         MapeoDeBilletera.dinero(cuerpo.getMonto()),
@@ -145,9 +144,23 @@ class MovimientosDeLaBilletera {
         return ResponseEntity.ok(respuesta);
     }
 
+    /** Un «no hay destino» es final para la app: antes se espera a la que se este haciendo ahora con la misma clave. */
+    private UUID elDeUnaNueva(String clave, String tipo, String valor, ContextoSesion ctx) {
+        try {
+            return resolver(tipo, valor, ctx);
+        } catch (ErrorDeNegocio sinDestino) {
+            return transferencias.destinoDeLaQueTermina(clave, ctx).orElseThrow(() -> sinDestino);
+        }
+    }
+
     private UUID resolver(String tipo, String valor, ContextoSesion ctx) {
         return destinos.cuenta(tipo, valor, ctx)
-                .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(12, 2), "Ese destino no existe."));
+                .orElseThrow(() -> new ErrorDeNegocio(
+                        CodigoError.de(12, 2),
+                        "ALIAS".equals(tipo)
+                                ? "No encontramos a una sola persona con ese nombre en tus grupos. No se mando nada: revisalo o"
+                                        + " pedile su QR."
+                                : "Ese destino no existe."));
     }
 
     /**

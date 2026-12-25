@@ -69,6 +69,19 @@ export const rutasPublicidad: Routes = [
     loadComponent: () => import('./socios/bandeja-de-socios').then((m) => m.BandejaDeSocios),
     title: 'Socios comerciales · AportaYa',
   },
+  // E7 (CU-143, CU-175): van ANTES de `:socioId`, que si no se las lleva.
+  {
+    path: 'socios/nuevo',
+    canMatch: [requierePermiso('PUBLICIDAD_ANUNCIANTES')],
+    loadComponent: () => import('./socios/alta-de-socio').then((m) => m.AltaDeSocio),
+    title: 'Nuevo socio comercial · AportaYa',
+  },
+  {
+    path: 'socios/paquetes',
+    canMatch: [requierePermiso('PUBLICIDAD_ANUNCIANTES')],
+    loadComponent: () => import('./socios/pantalla-de-paquetes').then((m) => m.PantallaDePaquetes),
+    title: 'Paquetes de socios · AportaYa',
+  },
   {
     path: 'socios/:socioId',
     canMatch: [requierePermiso('PUBLICIDAD_ANUNCIANTES')],
@@ -80,6 +93,31 @@ export const rutasPublicidad: Routes = [
     canMatch: [requierePermiso('PUBLICIDAD_ANUNCIANTES')],
     loadComponent: () => import('./socios/pantalla-de-importacion').then((m) => m.PantallaDeImportacion),
     title: 'Importar catálogo · AportaYa',
+  },
+  // E8 (CU-180 a CU-182): los avisos comerciales al teléfono. Escribe quien gestiona; aprueba otra persona, desde la ficha.
+  {
+    path: 'avisos',
+    canMatch: [requiereAlguno('PUSH_CAMPANA_GESTIONAR', 'PUSH_CAMPANA_APROBAR')],
+    loadComponent: () => import('./avisos/pantalla-de-avisos').then((m) => m.PantallaDeAvisos),
+    title: 'Avisos al teléfono · AportaYa',
+  },
+  {
+    path: 'avisos/nuevo',
+    canMatch: [requierePermiso('PUSH_CAMPANA_GESTIONAR')],
+    loadComponent: () => import('./avisos/editor-de-aviso').then((m) => m.EditorDeAviso),
+    title: 'Escribir un aviso · AportaYa',
+  },
+  {
+    path: 'avisos/:avisoId/corregir',
+    canMatch: [requierePermiso('PUSH_CAMPANA_GESTIONAR')],
+    loadComponent: () => import('./avisos/editor-de-aviso').then((m) => m.EditorDeAviso),
+    title: 'Corregir un aviso · AportaYa',
+  },
+  {
+    path: 'avisos/:avisoId',
+    canMatch: [requiereAlguno('PUSH_CAMPANA_GESTIONAR', 'PUSH_CAMPANA_APROBAR')],
+    loadComponent: () => import('./avisos/ficha-de-aviso').then((m) => m.FichaDeAviso),
+    title: 'Aviso al teléfono · AportaYa',
   },
   {
     path: 'liquidacion',

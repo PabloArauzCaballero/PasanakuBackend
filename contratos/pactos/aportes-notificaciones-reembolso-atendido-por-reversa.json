@@ -1,0 +1,46 @@
+{
+  "productor": "aportes",
+  "consumidor": "notificaciones",
+  "version": 1,
+  "estado": "PROPUESTO 2026-12-25 (E11, condicion 172): aportes ya lo publica; falta quien lo consuma en notificaciones",
+  "descripcion": "Un operador reverso un pago que tenia un reembolso pedido o aprobado. La plata volvio entera a la billetera por la reversa, asi que el reembolso se cerro solo y ya no se puede aprobar. Uno por reembolso. Sin importes: el movimiento ya esta en la billetera.",
+  "topico": "aportaya.aportes.reembolso_atendido_por_reversa",
+  "tipo": "aportes.reembolso_atendido_por_reversa",
+  "agregado": "reembolso",
+  "cabeceras": [
+    "event_id",
+    "correlation_id"
+  ],
+  "campos": {
+    "reembolsoId": "uuid del reembolso que se cerro",
+    "pagoId": "uuid del pago devuelto",
+    "obligacionId": "uuid de la cuota, que vuelve a estar pendiente",
+    "grupoId": "uuid del grupo",
+    "participanteId": "uuid de la participacion de quien pago: a esa persona se le avisa",
+    "solicitadoPor": "uuid de quien pidio el reembolso; puede ser la misma persona o alguien de soporte",
+    "motivo": "ATENDIDO_POR_LA_REVERSA"
+  },
+  "consumidorExige": [
+    "reembolsoId",
+    "pagoId",
+    "participanteId",
+    "grupoId"
+  ],
+  "ejemplo": {
+    "reembolsoId": "e1000000-0000-4000-8000-000000000001",
+    "pagoId": "e1000000-0000-4000-8000-000000000002",
+    "obligacionId": "e1000000-0000-4000-8000-000000000003",
+    "grupoId": "e1000000-0000-4000-8000-000000000004",
+    "participanteId": "e1000000-0000-4000-8000-000000000005",
+    "solicitadoPor": "e1000000-0000-4000-8000-000000000006",
+    "motivo": "ATENDIDO_POR_LA_REVERSA",
+    "usuarioId": "e1000000-0000-4000-8000-000000000007"
+  },
+  "garantias": [
+    "sale en la misma transaccion que cierra el reembolso y devuelve la cuota",
+    "un reembolso cerrado no se vuelve a abrir"
+  ],
+  "camposOpcionales": {
+    "usuarioId": "uuid de quien pago: a esa persona se le avisa. Ausente en el pago automatico de antes o si no se sabe: no se adivina"
+  }
+}

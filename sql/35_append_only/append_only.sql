@@ -13,6 +13,11 @@ CREATE TRIGGER tg_abono_recuperacion_append_only
   BEFORE UPDATE OR DELETE ON garantia.abono_recuperacion
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_acceso_de_persona_append_only ON garantia.acceso_de_persona;
+CREATE TRIGGER tg_acceso_de_persona_append_only
+  BEFORE UPDATE OR DELETE ON garantia.acceso_de_persona
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_aceptacion_contrato_append_only ON cumplimiento.aceptacion_contrato;
 CREATE TRIGGER tg_aceptacion_contrato_append_only
   BEFORE UPDATE OR DELETE ON cumplimiento.aceptacion_contrato
@@ -21,6 +26,11 @@ CREATE TRIGGER tg_aceptacion_contrato_append_only
 DROP TRIGGER IF EXISTS tg_acta_comite_append_only ON cumplimiento.acta_comite;
 CREATE TRIGGER tg_acta_comite_append_only
   BEFORE UPDATE OR DELETE ON cumplimiento.acta_comite
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
+DROP TRIGGER IF EXISTS tg_actuacion_expediente_kyb_append_only ON publicidad.actuacion_expediente_kyb;
+CREATE TRIGGER tg_actuacion_expediente_kyb_append_only
+  BEFORE UPDATE OR DELETE ON publicidad.actuacion_expediente_kyb
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
 DROP TRIGGER IF EXISTS tg_alta_grupo_append_only ON grupos.alta_grupo;
@@ -83,6 +93,11 @@ CREATE TRIGGER tg_consentimiento_inversion_append_only
   BEFORE UPDATE OR DELETE ON inversiones.consentimiento_inversion
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_constancia_aviso_expediente_append_only ON garantia.constancia_aviso_expediente;
+CREATE TRIGGER tg_constancia_aviso_expediente_append_only
+  BEFORE UPDATE OR DELETE ON garantia.constancia_aviso_expediente
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_conversion_anuncio_append_only ON publicidad.conversion_anuncio;
 CREATE TRIGGER tg_conversion_anuncio_append_only
   BEFORE UPDATE OR DELETE ON publicidad.conversion_anuncio
@@ -116,6 +131,11 @@ CREATE TRIGGER tg_devengo_comision_append_only
 DROP TRIGGER IF EXISTS tg_devengo_dpf_append_only ON inversiones.devengo_dpf;
 CREATE TRIGGER tg_devengo_dpf_append_only
   BEFORE UPDATE OR DELETE ON inversiones.devengo_dpf
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
+DROP TRIGGER IF EXISTS tg_devolucion_de_movimiento_append_only ON nucleo_financiero.devolucion_de_movimiento;
+CREATE TRIGGER tg_devolucion_de_movimiento_append_only
+  BEFORE UPDATE OR DELETE ON nucleo_financiero.devolucion_de_movimiento
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
 DROP TRIGGER IF EXISTS tg_discrepancia_proveedor_append_only ON nucleo_financiero.discrepancia_proveedor;
@@ -233,6 +253,11 @@ CREATE TRIGGER tg_intento_validacion_token_append_only
   BEFORE UPDATE OR DELETE ON identidad.intento_validacion_token
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
+DROP TRIGGER IF EXISTS tg_linea_factura_publicidad_append_only ON publicidad.linea_factura_publicidad;
+CREATE TRIGGER tg_linea_factura_publicidad_append_only
+  BEFORE UPDATE OR DELETE ON publicidad.linea_factura_publicidad
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
 DROP TRIGGER IF EXISTS tg_logro_de_grupo_append_only ON transparencia.logro_de_grupo;
 CREATE TRIGGER tg_logro_de_grupo_append_only
   BEFORE UPDATE OR DELETE ON transparencia.logro_de_grupo
@@ -276,6 +301,11 @@ CREATE TRIGGER tg_parametro_congelado_grupo_append_only
 DROP TRIGGER IF EXISTS tg_pedido_refondeo_append_only ON entregas.pedido_refondeo;
 CREATE TRIGGER tg_pedido_refondeo_append_only
   BEFORE UPDATE OR DELETE ON entregas.pedido_refondeo
+  FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
+
+DROP TRIGGER IF EXISTS tg_politica_marketing_append_only ON notificaciones.politica_marketing;
+CREATE TRIGGER tg_politica_marketing_append_only
+  BEFORE UPDATE OR DELETE ON notificaciones.politica_marketing
   FOR EACH ROW EXECUTE FUNCTION fn_aud_bloquear_mutacion();
 
 DROP TRIGGER IF EXISTS tg_reembolso_append_only ON aportes.reembolso;

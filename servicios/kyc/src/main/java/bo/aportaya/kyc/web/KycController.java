@@ -4,7 +4,10 @@ import bo.aportaya.kyc.aplicacion.BorradoresDelAlta;
 import bo.aportaya.kyc.aplicacion.DocumentosDelAlta;
 import bo.aportaya.kyc.aplicacion.LecturasDelExpediente;
 import bo.aportaya.kyc.web.generado.KycApi;
+import bo.aportaya.kyc.web.generado.modelo.AprobadaVigente;
+import bo.aportaya.kyc.web.generado.modelo.AprobadasVigentes;
 import bo.aportaya.kyc.web.generado.modelo.BorradorDelAlta;
+import bo.aportaya.kyc.web.generado.modelo.ConsultaDeAprobadasVigentes;
 import bo.aportaya.kyc.web.generado.modelo.ConsultaDeBorrador;
 import bo.aportaya.kyc.web.generado.modelo.ConsultaDeDiligenciaReforzada;
 import bo.aportaya.kyc.web.generado.modelo.ConsultaDeDocumento;
@@ -120,5 +123,20 @@ public class KycController implements KycApi {
             salida.setNivel(h.nivel() == null ? null : DiligenciaReforzada.NivelEnum.fromValue(h.nivel()));
         });
         return ResponseEntity.ok(salida);
+    }
+
+    /** Identidad pregunta quien esta aprobado HOY antes de activar una cuenta que quedo en revision. */
+    @Override
+    @Permiso("SERVICIO_IDENTIDAD")
+    public ResponseEntity<AprobadasVigentes> consultarAprobadasVigentes(ConsultaDeAprobadasVigentes cuerpo) {
+        Traza.marcarCasoDeUso("CU-02", "aprobadas-vigentes");
+        var salida = lecturas.aprobadasVigentes(cuerpo.getUsuarioIds(), sesion.actual()).stream()
+                .map(a -> new AprobadaVigente(
+                        a.usuarioId(),
+                        a.verificacionId(),
+                        AprobadaVigente.NivelKycEnum.fromValue(a.nivelOtorgado()),
+                        a.revisadaPor()))
+                .toList();
+        return ResponseEntity.ok(new AprobadasVigentes(salida));
     }
 }

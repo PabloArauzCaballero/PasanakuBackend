@@ -17,7 +17,7 @@ normas: [ASFI conciliación y contabilidad, UIF]
 ## Actores y disparador
 
 - **Actor principal:** participante.
-- **Disparadores:** apertura del período; recordatorio; débito programado
+- **Disparadores:** apertura del período; recordatorio; débito programado (todavía no disponible)
   autorizado.
 
 ## Precondiciones
@@ -56,7 +56,7 @@ normas: [ASFI conciliación y contabilidad, UIF]
    - se actualiza `obligacion_aporte.monto_pagado` y su `estado`;
    - se crea la [[transaccion_billetera]] con crédito a la cuenta del grupo;
    - se registra el [[asiento_contable]].
-4. Si hay débito programado, la [[retencion_saldo]] creada el día de la
+4. Si hay débito programado (todavía no disponible: ninguna cuota se cobra sola), la [[retencion_saldo]] creada el día de la
    autorización se ejecuta en la fecha ([[CU-13 Retener y liberar saldo]]).
 5. Se evalúan umbrales UIF sobre la operación.
 6. Si vence sin pagar, se aplica recargo como **obligación nueva** que apunta a la
@@ -472,9 +472,37 @@ Cuando un pago parcial la deja EN_MORA y el aviso no se puede publicar
 Entonces no queda ni el pago, ni la mora, ni la marca, ni el aviso
 
 
+Dado quien tiene una cuota que venció ayer y otra que vence hoy
+Cuando se pregunta qué tiene vencido
+Entonces figura la de ayer, aunque esté en gracia, y no la de hoy
+
+Dado quien se retira con una cuota vencida y otra por vencer
+Cuando aportes recibe su retiro
+Entonces la vencida se sigue debiendo y la otra se anula sin caer en mora
+
+Dado un período al que solo le falta la cuota de quien se retira
+Cuando aportes recibe su retiro
+Entonces el período queda recaudado y avisa una sola vez
+
+Dado quien pagó una parte de la cuota y se retira
+Cuando aportes recibe su retiro
+Entonces la cuota queda en lo que pagó, y esa plata sigue contando en el recaudo
+
+Dado un retiro que se procesa antes que la apertura del período
+Cuando llega la apertura con esa persona adentro
+Entonces su cuota nace anulada y las demás no
+
 Dada una cuota de Bs 500 con Bs 200 pagados
 Cuando otro servicio pregunta cuánto le falta aportar a esa persona
 Entonces la respuesta es Bs 300, y no figura como deuda vencida
+
+Dado quien se retira con una cuota cuyo pago espera el débito
+Cuando aportes recibe su retiro
+Entonces la cuota no se toca, y se anula sola si el pago se rechaza o queda pagada si se confirma
+
+Dado un pago mandado que todavía no se debitó
+Cuando otro servicio pregunta cómo viene esa persona
+Entonces dice que hay uno en proceso, y resuelto deja de decirlo
 ```
 
 ## Ver también

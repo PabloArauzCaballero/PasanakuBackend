@@ -9,7 +9,7 @@ estereotipo: Raíz de agregado
 clave_primaria: [id]
 columnas: 11
 fk_salientes: 2
-fk_entrantes: 1
+fk_entrantes: 2
 append_only: false
 ---
 
@@ -55,10 +55,11 @@ append_only: false
 | Entidad | Columna | Módulo | Relación |
 | --- | --- | :-: | --- |
 | [[conjunto_anuncios]] | `campana_publicitaria_id` | 14 | [[conjunto_anuncios.campana_publicitaria_id → campana_publicitaria]] |
+| [[linea_factura_publicidad]] | `campana_publicitaria_id` | 14 | [[linea_factura_publicidad.campana_publicitaria_id → campana_publicitaria]] |
 
 ## Entidades vecinas
 
-[[conjunto_anuncios]] · [[cuenta_publicitaria]] · [[usuario]]
+[[conjunto_anuncios]] · [[cuenta_publicitaria]] · [[linea_factura_publicidad]] · [[usuario]]
 
 ## Ver también
 

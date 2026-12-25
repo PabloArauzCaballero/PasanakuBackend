@@ -8,11 +8,9 @@ import bo.aportaya.nucleofinanciero.web.generado.modelo.CuentaDeLaSesion;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaAcreditacionRescate;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaBloqueo;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaCierre;
-import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaCierreRetencion;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaCotizacionOperacion;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaDebitoInversion;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaLecturaQr;
-import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaLiberacionInversion;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaPagoQr;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaQr;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.EntradaRecarga;
@@ -24,7 +22,6 @@ import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaAcreditacion;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaAcreditacionRescate;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaBloqueo;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaCierreBilletera;
-import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaCierreRetencion;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaCotizacionOperacion;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaEjecucionDeRetencion;
 import bo.aportaya.nucleofinanciero.web.generado.modelo.SalidaExtracto;
@@ -166,21 +163,6 @@ public class BilleteraController extends RutasDeRetirosPropios {
         return fondeo.consultarRetiro(ordenId, sesion.actual());
     }
 
-    @Override
-    @Permiso("BILLETERA_OPERAR")
-    public ResponseEntity<SalidaCierreRetencion> cerrarRetencion(
-            UUID retencionId, UUID idempotencyKey, EntradaCierreRetencion cuerpo) {
-        Traza.marcarCasoDeUso("CU-13", retencionId.toString());
-
-        // Liberar devuelve el saldo al titular; ejecutar lo entrega. Son dos actos
-        // distintos y el desenlace es lo unico que los distingue.
-        var salida = cuerpo.getDesenlace() == EntradaCierreRetencion.DesenlaceEnum.LIBERADA
-                ? cu13.liberar(retencionId, sesion.actual())
-                : cu13.ejecutar(retencionId, sesion.actual());
-
-        return ResponseEntity.ok(MapeoDeBilletera.cierre(salida));
-    }
-
     /**
      * Retirada (D-L2-1: la cesion y la subasta de turnos se eliminan): ya no hay compra del mercado que pagar. Sigue
      * publicada hasta la contraccion del contrato (regla 98.1.3) y responde 410 sin efecto.
@@ -200,15 +182,6 @@ public class BilleteraController extends RutasDeRetirosPropios {
         Traza.marcarCasoDeUso("CU-13", cuerpo.getRetencionId().toString());
         return movimientos.debitarInversion(
                 idempotencyKey, cuerpo, IdentidadDeServicio.como(sesion, "SERVICIO_INVERSIONES"));
-    }
-
-    // La orden no se concreto: quien lo sabe es el servicio, no el titular (R-BIL-54).
-    @Override
-    @Permiso("SERVICIO_INVERSIONES")
-    public ResponseEntity<SalidaCierreRetencion> liberarInversion(
-            UUID idempotencyKey, EntradaLiberacionInversion cuerpo) {
-        Traza.marcarCasoDeUso("CU-13", cuerpo.getRetencionId().toString());
-        return movimientos.liberarInversion(cuerpo, IdentidadDeServicio.como(sesion, "SERVICIO_INVERSIONES"));
     }
 
     // Acreditar es confirmar que la plata volvio: no lo hace quien la espera (91.3). Lo confirma el servicio.

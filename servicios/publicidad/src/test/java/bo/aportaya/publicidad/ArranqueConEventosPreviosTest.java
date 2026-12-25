@@ -41,6 +41,7 @@ class ArranqueConEventosPreviosTest {
         registro.add("SEGURIDAD_PIMIENTA", () -> "pimienta-de-prueba");
         registro.add("PUBLICIDAD_SERVICIO_CLAVE", () -> "");
         registro.add("ARCHIVOS_CLAVE", () -> "prueba");
+        registro.add("PUBLICIDAD_ENTREGA_PEPPER", () -> "sintetico-de-prueba-0123456789abcdef");
     }
 
     @BeforeAll

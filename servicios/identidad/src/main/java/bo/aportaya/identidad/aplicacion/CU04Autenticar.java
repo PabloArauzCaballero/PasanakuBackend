@@ -1,5 +1,6 @@
 package bo.aportaya.identidad.aplicacion;
 
+import bo.aportaya.identidad.dominio.ConTurno;
 import bo.aportaya.identidad.dominio.ExigeSegundoFactor;
 import bo.aportaya.identidad.dominio.FactorAdmisible;
 import bo.aportaya.identidad.dominio.FactorPorCorreoDeOperador;
@@ -80,6 +81,7 @@ public class CU04Autenticar {
         this.cierre = new CierreDeIntento(accesos, outbox);
     }
 
+    @ConTurno
     @Transactional
     public ResultadoDeAutenticacion ejecutar(EntradaAutenticacion entrada, PoliticaDeIntentos politica) {
         OffsetDateTime ahora = reloj.ahora().atOffset(java.time.ZoneOffset.UTC);

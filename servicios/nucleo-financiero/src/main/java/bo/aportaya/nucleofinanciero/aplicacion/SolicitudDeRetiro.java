@@ -9,6 +9,7 @@ import bo.aportaya.nucleofinanciero.dominio.EstadoDeRetiro;
 import bo.aportaya.nucleofinanciero.dominio.puertos.MonitoreoDeRetiros;
 import bo.aportaya.nucleofinanciero.infraestructura.CuentaBilleteraRepositorio;
 import bo.aportaya.nucleofinanciero.infraestructura.OrdenRetiroRepositorio;
+import bo.aportaya.nucleofinanciero.infraestructura.RetiroIgualRepositorio;
 import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.CodigoError;
 import bo.aportaya.plataforma.dominio.ContextoSesion;
@@ -35,6 +36,10 @@ public final class SolicitudDeRetiro {
     private static final String CONCEPTO = "RETIRO";
     private static final String MOTIVO_RETENCION = "COMISION_PENDIENTE";
 
+    /** La misma ventana con que la app avisa de un pago igual. */
+    private static final java.time.Duration VENTANA_DEL_IGUAL = java.time.Duration.ofMinutes(10);
+
+    private final RetiroIgualRepositorio iguales = new RetiroIgualRepositorio();
     private final Datos datos;
     private final CuentaBilleteraRepositorio cuentas;
     private final OrdenRetiroRepositorio ordenes;
@@ -43,6 +48,7 @@ public final class SolicitudDeRetiro {
     private final MonitoreoDeRetiros monitoreo;
     private final Outbox outbox;
     private final Reloj reloj;
+    private final CupoDeRetiro cupo = new CupoDeRetiro();
     private final Counter retirosSolicitados;
     private final Counter retirosAutorizados;
     private final Counter retirosRechazados;
@@ -124,7 +130,7 @@ public final class SolicitudDeRetiro {
                         retirosRechazados.increment();
                         throw new ErrorDeNegocio(CodigosDeRetiro.de(veredicto.codigo()), veredicto.motivo());
                     }
-                    return retenerYOrdenar(dsl, cuenta, entrada, destino.bloqueadoHasta(), ctx, ahora);
+                    return retenerYOrdenar(dsl, cuenta, entrada, destino.bloqueadoHasta(), ctx);
                 }));
     }
 
@@ -159,6 +165,9 @@ public final class SolicitudDeRetiro {
                         orden.neto(),
                         orden.retencionId().orElse(null));
             }
+            if (!entrada.esOtro()) {
+                exigirQueNoHayaUnoIgual(dsl, cuenta.id(), entrada, ahora);
+            }
             var instrumento = ordenes.instrumento(dsl, entrada.instrumentoDestinoId())
                     .orElseThrow(() -> new ErrorDeNegocio(CodigoError.de(11, 4), "Esa cuenta de destino no existe."));
 
@@ -178,8 +187,26 @@ public final class SolicitudDeRetiro {
 
             resolucion.exigirAsentable(dsl, cuenta.id(), entrada.costo());
 
-            return retenerYOrdenar(dsl, cuenta, entrada, instrumento.bloqueadoHasta(), ctx, ahora);
+            return retenerYOrdenar(dsl, cuenta, entrada, instrumento.bloqueadoHasta(), ctx);
         });
+    }
+
+    /**
+     * Condicion 181 · una app que perdio la respuesta y su clave vuelve a pedir lo mismo con otra. No se prohibe: se avisa, y si es
+     * otro la persona lo dice. Con la billetera ya bloqueada, dos pedidos a la vez tambien se ven.
+     */
+    private void exigirQueNoHayaUnoIgual(
+            org.jooq.DSLContext dsl, UUID cuenta, CU11RetirarSaldo.EntradaRetiro entrada, OffsetDateTime ahora) {
+        iguales.buscar(dsl, cuenta, entrada.instrumentoDestinoId(), entrada.monto(), ahora.minus(VENTANA_DEL_IGUAL))
+                .ifPresent(igual -> {
+                    throw new ErrorDeNegocio(
+                            CodigoError.de(11, 25),
+                            "Ya pediste un retiro igual hace poco. No se pidio otro: si este es distinto, confirmalo.",
+                            Map.of(
+                                    "ordenRetiroId", igual.ordenId().toString(),
+                                    "estado", igual.estado(),
+                                    "pedidoEn", igual.pedidoEn().toInstant().toString()));
+                });
     }
 
     /** Limites, retencion primero, orden despues, evento y metricas: igual para la persona y para el socio. */
@@ -188,9 +215,14 @@ public final class SolicitudDeRetiro {
             CuentaBilleteraRepositorio.Cuenta cuenta,
             CU11RetirarSaldo.EntradaRetiro entrada,
             Optional<OffsetDateTime> enfriamientoHasta,
-            ContextoSesion ctx,
-            OffsetDateTime ahora) {
-        limites.exigirDentroDe(dsl, new EntradaLimites(cuenta.id(), CONCEPTO, entrada.monto()), ctx);
+            ContextoSesion ctx) {
+        // Con la cuenta ya bloqueada, y el mismo instante para comparar y para anotar: quien espero el bloqueo no se
+        // compara
+        // contra el dia en que empezo a esperar.
+        OffsetDateTime momento = reloj.ahora().atOffset(ZoneOffset.UTC);
+        cupo.anotar(dsl, cuenta, momento, momento);
+        limites.exigirDentroDe(
+                dsl, new EntradaLimites(cuenta.id(), CONCEPTO, entrada.monto()), ctx, momento.toInstant());
 
         Dinero neto = CostoDeOperacion.netoDeRetiro(entrada.monto(), entrada.costo());
 
@@ -232,7 +264,8 @@ public final class SolicitudDeRetiro {
                 entrada.claveIdempotencia(),
                 estadoInicial.name(),
                 entrada.cotizacionId(),
-                ahora);
+                momento);
+        cupo.anotar(dsl, cuenta, momento, momento);
 
         outbox.emitir(
                 dsl,

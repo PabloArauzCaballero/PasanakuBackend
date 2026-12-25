@@ -36,7 +36,13 @@ public class MarcarTurnoCobrado {
     }
 
     public record TurnoEntregado(
-            UUID eventoId, UUID correlationId, UUID grupoId, UUID periodoId, UUID turnoId, UUID participanteId) {}
+            UUID eventoId,
+            UUID correlationId,
+            UUID grupoId,
+            UUID periodoId,
+            UUID turnoId,
+            UUID participanteId,
+            UUID entregaId) {}
 
     private final Datos datos;
     private final TurnoRepositorio turnos;
@@ -62,7 +68,7 @@ public class MarcarTurnoCobrado {
             consumidos.registrar(dsl, aviso.participanteId(), TurnoRepositorio.MARCA_DE_COBRO);
             boolean nuevo = !"COBRADO".equals(estado);
             if (nuevo) {
-                turnos.cobrar(dsl, aviso.turnoId());
+                turnos.cobrar(dsl, aviso.turnoId(), aviso.entregaId(), aviso.participanteId());
             }
             if (!turnos.liquidarPeriodo(dsl, aviso.periodoId())) {
                 throw new IllegalStateException(

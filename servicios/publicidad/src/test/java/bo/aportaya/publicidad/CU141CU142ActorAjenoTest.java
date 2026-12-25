@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import bo.aportaya.publicidad.aplicacion.CU141CalificarCompra.EntradaResena;
 import bo.aportaya.publicidad.aplicacion.CU141CalificarCompra.ResenaVista;
 import bo.aportaya.publicidad.aplicacion.ConsultarMisCompras.NoEncontrado;
+import bo.aportaya.publicidad.socios.dominio.ErrorDeSocio;
 import java.util.UUID;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -34,7 +35,8 @@ class CU141CU142ActorAjenoTest extends FixturaDeResenas {
         ResenaVista r = calificar(compra(comprador, "PAGADA"), comprador, 4, 4, null);
         UUID ajeno = fixtura.usuario();
         assertThatThrownBy(() -> cu141.responder(r.resenaId(), clave(), "Gracias", contextoDe(ajeno)))
-                .isInstanceOf(NoEncontrado.class);
+                .isInstanceOfSatisfying(
+                        ErrorDeSocio.class, e -> assertThat(e.estado()).isEqualTo(404));
         assertThat(dslFixtura
                         .fetchOne("SELECT respuesta_socio FROM publicidad.resena_compra WHERE id = ?", r.resenaId())
                         .get(0))
@@ -74,5 +76,35 @@ class CU141CU142ActorAjenoTest extends FixturaDeResenas {
         assertThatThrownBy(() -> cu142.sugerir(suspendido, clave(), sugerencia("Hola"), contextoDe(ajeno)))
                 .isInstanceOf(NoEncontrado.class);
         assertThat(sugerenciasDe(ajeno)).isZero();
+    }
+
+    @Test
+    @DisplayName(
+            "rechaza responder reseñas y tocar sugerencias a quien representa al negocio sin ese permiso (403 AP-CU150-02), por la ruta vieja también")
+    void sinElPermiso() {
+        ResenaVista r = calificar(compra(comprador, "PAGADA"), comprador, 4, 4, null);
+        UUID soloProductos = fixtura.usuario();
+        UUID vinculo = dslFixtura
+                .fetchOne(
+                        "INSERT INTO publicidad.representante_socio_comercial (socio_comercial_id, usuario_id, estado, rol, registrado_por) VALUES (?, ?, 'ACTIVO', 'A_MEDIDA', ?) RETURNING id",
+                        socio,
+                        soloProductos,
+                        soloProductos)
+                .get(0, UUID.class);
+        dslFixtura.execute(
+                "INSERT INTO publicidad.permiso_usuario_socio (representante_socio_comercial_id, permiso, otorgado_por, otorgado_en) VALUES (?, 'PRODUCTOS_VER', ?, now())",
+                vinculo,
+                soloProductos);
+        for (org.assertj.core.api.ThrowableAssert.ThrowingCallable accion :
+                java.util.List.<org.assertj.core.api.ThrowableAssert.ThrowingCallable>of(
+                        () -> cu141.responder(r.resenaId(), clave(), "Gracias", contextoDe(soloProductos)),
+                        () -> cu142.delSocio(socio, null, null, contextoDe(soloProductos)),
+                        () -> cu142.marcarLeidas(
+                                socio, java.util.List.of(UUID.randomUUID()), contextoDe(soloProductos)))) {
+            assertThatThrownBy(accion).isInstanceOfSatisfying(ErrorDeSocio.class, e -> {
+                assertThat(e.estado()).isEqualTo(403);
+                assertThat(e.codigo()).isEqualTo("AP-CU150-02");
+            });
+        }
     }
 }
