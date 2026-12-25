@@ -50,6 +50,8 @@ con `dev` (`01a4a6094`): diferencia 0. Contra el `dev` de hoy da 2 líneas, por 
 - Se sumó la frase del sitio, pedida por F1.
 
 ## Riesgos residuales
+- **Despliegue (R3):** tiene que llegar a cada base junto con #1114. La semilla no pisa filas que ya existen: si #1114 sembrara
+  antes, el aviso quedaría desactivable y con el texto viejo. Por eso va dentro de #1114 y no en un PR aparte.
 - «No se puede apagar y espera a las 8:00» se logra con prioridad `BAJA` en el catálogo: hasta hoy ningún obligatorio la
   tenía, así que ningún otro aviso cambia. Quien ponga `BAJA` a un obligatorio urgente lo va a demorar de noche.
 - Si alguien pudiera volver a encenderlo, otra corrida lo volvería a avisar: es un hecho nuevo.
