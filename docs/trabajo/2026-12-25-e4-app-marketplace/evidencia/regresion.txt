@@ -28,3 +28,11 @@ Después de esa corrida cambió solo el filtro de ubicación (detecta un servido
 == flutter test test/alianzas test/conversaciones test/widget/tienda_en_la_barra_test.dart test/unidad/textos_en_espanol_test.dart
 00:49 +421: All tests passed!
 == verificar_frontend.py movil: TODO OK · dart analyze lib test: No issues found!
+
+Suite completa del móvil repetida sobre la punta del PR #975 (d34ab24de):
+movil lint exit=0 
+movil typecheck exit=0 
+movil test:front exit=0 04:54 +1697: All tests passed!
+movil test:a11y exit=0 00:08 +32: All tests passed!
+movil test:goldens exit=0 01:28 +492: All tests passed!
+inventario+conversaciones exit=0 00:24 +281: All tests passed!

@@ -1,8 +1,8 @@
-> **AVANCE: 24 / 24 — 100 %.**
+> **AVANCE: 24 / 27 — 88,9 %.**
 
 # Reporte — La tienda de la app como un marketplace (E4)
 
-- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e4-app-marketplace-20261225`
+- Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/e4-app-marketplace-20261225` · PR #975
 - Peldaño de evidencia: **TESTED**, contra un **doble declarado** de publicidad 3.0.0 (E3). Nada se probó contra un servidor
   real, un teléfono ni TEST. El diseño está mirado en capturas de prueba, no en un dispositivo.
 
@@ -21,7 +21,14 @@
 Ninguna.
 
 ## Pendiente
-Ninguna microtarea. Lo que falta verificar está en «No cubierto».
+Aparecieron después de abrir el PR #975 y van en un PR aparte. **Hasta que esté H6.S1.M1, la app compra sin la segunda
+confirmación que decidió el usuario** (igual que hoy en `dev`).
+
+| ID | Estado | Qué lo destraba |
+|---|---|---|
+| H6.S1.M1 Segunda confirmación al comprar | TODO | Componente común de E2 y contrato de E1 para la compra |
+| H6.S1.M2 Adaptar a publicidad 4.0.0 | TODO | E3 sube el contrato renumerado |
+| H6.S1.M3 Recorrido contra el servidor real | TODO | Lo anterior, y levantar el stack local |
 
 ## Hallazgo confirmado
 `BotonEscribirAlSocio` no se usaba en ninguna pantalla y nada llevaba a la bandeja, aunque las rutas del chat ya estaban

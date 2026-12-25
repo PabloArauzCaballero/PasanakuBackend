@@ -130,6 +130,25 @@ primero, y buscador, categorías y filtros sin tener que desplazar.
 | H5.S1.M3 | Formato, análisis, reglas propias, a11y, regresión y goldens | Todo en 0 | `yarn workspace @aportaya/movil lint typecheck test:front test:a11y test:goldens` | HECHO |
 | H5.S1.M4 | REPORTE y PR a `dev` sin fusionar | PR abierto con capturas enlazadas | URL del PR | HECHO |
 
+## H6 — Compra confirmada y servidor real (agregado el 2026-12-25, después de abrir el PR #975)
+**CA:** Dada una compra, cuando toco «Comprar», entonces la app pide siempre una segunda confirmación; y el recorrido completo
+anda contra el servidor de E3.
+**DoD:** pruebas dirigidas y el recorrido con su salida en `evidencia/`. **Estado:** TODO
+
+Origen: decisión del usuario del 2026-12-25 (toda compra pide segunda confirmación, sin importar el monto), transmitida por la
+orquestadora, y la renumeración del contrato de E3. Va en un PR aparte.
+
+### H6.S1 — Cierre
+**CA:** ídem hito. **DoD:** ídem. **Estado:** TODO
+
+| ID | Microtarea | CA (binario) | DoD | Estado |
+|---|---|---|---|---|
+| H6.S1.M1 | Segunda confirmación al comprar, con el componente común de E2 | Cancelar, equivocarse o que venza no compra ni pierde lo elegido | `flutter test test/alianzas/compra_test.dart` | TODO |
+| H6.S1.M2 | Adaptar a publicidad 4.0.0 (CU-167/168/169 y sus errores) | Ningún `AP-CU160/161/162` en la app; campos comparados con el YAML | `git grep AP-CU16` + `evidencia/contrato-e3.txt` | TODO |
+| H6.S1.M3 | Recorrido de compra, chat y entrega contra el servidor real | La compra llega a PAGADA con el código | recorrido con su salida en `evidencia/` | TODO |
+
+Dependen de: E2 (componente), E1 (contrato de la confirmación para la compra) y E3 (4.0.0 con la numeración nueva).
+
 ## Ambigüedades registradas
 | # | Pregunta | Supuesto | A quién |
 |---|---|---|---|
