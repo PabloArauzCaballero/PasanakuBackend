@@ -2,7 +2,13 @@ package bo.aportaya.identidad;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
+import bo.aportaya.identidad.aplicacion.AvisoDeAcceso;
 import bo.aportaya.identidad.aplicacion.CU134ConsultarParticipante;
 import bo.aportaya.identidad.aplicacion.CU134ConsultarParticipante.Busqueda;
 import bo.aportaya.identidad.aplicacion.ListarUsuariosInternos;
@@ -16,6 +22,8 @@ import bo.aportaya.plataforma.datos.Datos;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.Outbox;
 import bo.aportaya.plataforma.web.errores.LimiteDeUsoExcedido;
+import io.micrometer.core.instrument.MeterRegistry;
+import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -95,26 +103,24 @@ class CU134ControlesDeLecturaTest extends EscenarioDeCU134 {
     @DisplayName(
             "Dado que no hay ningun superusuario activo · Cuando se revela un dato · Entonces el hecho ocurre y la alarma lo cuenta")
     void sinSuperusuarioHayAlarma() {
-        var registro = new io.micrometer.core.instrument.simple.SimpleMeterRegistry();
-        io.micrometer.core.instrument.Metrics.addRegistry(registro);
-        try {
-            UUID operador = persona();
-            UUID participante = persona();
-            transaccion.executeWithoutResult(estado -> {
-                estado.setRollbackOnly();
-                dsl.execute(
-                        "UPDATE identidad.asignacion_rol SET revocada_en = now(), motivo_revocacion = 'aislamiento de la prueba' WHERE revocada_en IS NULL");
-                dsl.execute("SET LOCAL ROLE svc_identidad");
-                assertThat(consultaCon(120, 30)
-                                .revelar(participante, "TELEFONO", MOTIVO, EVIDENCIA, "10.0.0.1", como(operador)))
-                        .isPresent();
-            });
+        var metricas = new SimpleMeterRegistry();
 
-            assertThat(registro.counter("identidad.avisos.sin_superusuario").count())
-                    .isEqualTo(1);
-        } finally {
-            io.micrometer.core.instrument.Metrics.removeRegistry(registro);
-        }
+        assertThat(revelarSinSuperusuarios(metricas)).isPresent();
+
+        assertThat(metricas.counter("identidad.avisos.sin_superusuario").count())
+                .isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName(
+            "Dado que no hay ningun superusuario activo y la metrica falla · Cuando se revela un dato · Entonces el hecho ocurre igual")
+    void laMetricaRotaNoFrenaElHecho() {
+        MeterRegistry rota = mock(MeterRegistry.class);
+        when(rota.counter(anyString(), any(String[].class))).thenThrow(new IllegalStateException("registro cerrado"));
+
+        assertThat(revelarSinSuperusuarios(rota)).isPresent();
+
+        verify(rota).counter("identidad.avisos.sin_superusuario");
     }
 
     @Test
@@ -188,14 +194,32 @@ class CU134ControlesDeLecturaTest extends EscenarioDeCU134 {
         assertThat(ficha.orElseThrow().getTelefono()).contains("•");
     }
 
+    /** Sin nadie a quien avisar, dentro de una transaccion que se deshace: la base la comparten las demas pruebas. */
+    private Optional<?> revelarSinSuperusuarios(MeterRegistry metricas) {
+        UUID operador = persona();
+        UUID participante = persona();
+        return transaccion.execute(estado -> {
+            estado.setRollbackOnly();
+            dsl.execute(
+                    "UPDATE identidad.asignacion_rol SET revocada_en = now(), motivo_revocacion = 'aislamiento de la prueba' WHERE revocada_en IS NULL");
+            dsl.execute("SET LOCAL ROLE svc_identidad");
+            return consultaCon(120, 30, metricas)
+                    .revelar(participante, "TELEFONO", MOTIVO, EVIDENCIA, "10.0.0.1", como(operador));
+        });
+    }
+
     private static CU134ConsultarParticipante consultaCon(int porHora, int porTelefono) {
+        return consultaCon(porHora, porTelefono, new SimpleMeterRegistry());
+    }
+
+    private static CU134ConsultarParticipante consultaCon(int porHora, int porTelefono, MeterRegistry metricas) {
         return new CU134ConsultarParticipante(
                 new Datos(dsl),
                 new ParticipantesRepositorio(),
                 new MedidasDeCuentaRepositorio(),
                 (actor, evidencia, acto, recurso) -> EVIDENCIA.equals(evidencia),
                 Reloj.delSistema(),
-                new Outbox("identidad"),
+                new AvisoDeAcceso(new Outbox("identidad"), metricas),
                 porHora,
                 porTelefono);
     }
