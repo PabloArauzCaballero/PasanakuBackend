@@ -106,6 +106,19 @@
 | H4.S2.M2 | Pagar a negocio — feliz / peor / límite | 3 celdas con veredicto | `evidencia/p1-dinero/resumen.md` | A MEDIAS (no ejecutado: 0 publicaciones de tienda sembradas; requiere armar el aliado. Contrato nombrado; coordinado con T2/CU139. Pendiente por presupuesto de la vuelta adelantada) |
 | H4.S2.M3 | Pagar cuota — feliz / peor / límite | 3 celdas con veredicto | `evidencia/p1-dinero/cuota.log` | HECHO (comportamiento correcto: idempotencia 1 cobro, centavo→422 AP-CU21-03, inválidos 400/410/422, cuadre 0; confirmado por SQL. Hallazgo previo del centavo RETRACTADO) |
 
+### H4.S4 — D11 Contabilidad / mayor (asignación de la orquestadora)
+**CA:** toda operación de dinero deja su asiento cuadrado en el mayor, una sola vez; el mayor es inmutable; y una operación cuyo asiento llega por evento se asienta exactamente una vez cuando el consumidor existe, aun si el evento se entrega dos veces.
+**DoD:** salida literal (HTTP + SQL del mayor) por microtarea; cuadre descuadrados=0/negativos=0.
+**Estado:** EN CURSO
+
+| ID | Microtarea | CA (binario) | DoD (comando de verificación) | Estado |
+|---|---|---|---|---|
+| H4.S4.M1 | Operación → asiento → vuelta (recarga) | asiento con origen_id, debe=haber | `GET /contabilidad/asientos?origenId` + SQL | HECHO (recarga→asiento, debe=haber; rechazo de API sin cargo 403/200 por rol) |
+| H4.S4.M2 | **Operación-sin-asiento (consumidor apagado→prendido, evento repetido no duplica)** | con el consumidor apagado la operación NO tiene asiento; prendido, se asienta 1 vez por evento; re-entregado el mismo evento, sigue 1 | SQL de `asiento_contable`(origen ENTREGA) y `evento_consumido` antes/después + reset de offset | HECHO — **VERIFIED por HTTP+SQL+Kafka sobre banco-p1, cuadre 0/0.** `ConsumidorDeAsientosKafka` apagado por omisión (`consumo-de-asientos.habilitado`, dedup `consumidos.registrar` en la MISMA tx del asiento). **Baseline (flag=false):** 4 eventos reales `entregas.desembolso_acreditado` PUBLICADOS en Kafka (origenIds 8d9e1a77/7d0881b5/af4803bb/7f3e4b4a), **0 asientos**, `evento_consumido`=0. **Prendido** (compose up `CONSUMO_DE_ASIENTOS_HABILITADO=true`, subscribe desde earliest): 4 eventos→APLICADA, **0→4 asientos** (nº 101-104, debe=haber=12528,00 c/u; POZO_GRUPO=2.1.02 debe / DESEMBOLSO_CONFIRMADO=1.1.01 haber), `evento_consumido`=4, cuadre global descuadrados=0/negativos=0; blast radius = exactamente esos 4 (sin eventos pendientes de garantía/tarifas). **Re-entrega real (regla 98.8.3):** `kafka-consumer-groups --reset-offsets --to-earliest` (offset 4→0, LAG 4) + restart → los MISMOS 4 → **YA_APLICADA (dedup)**, asientos **siguen 4 (no 8)**, `evento_consumido`=4, cuadre 0/0. **Restaurado** flag=false. Los 4 asientos quedan (append-only, correcto: eventos realmente pendientes asentados = comportamiento eventual correcto). Evidencia `scratchpad/ciclo_central/d11m2-{baseline,evidencia}.txt` (fuera del repo, por método). |
+| H4.S4.M3 | Inmutabilidad del mayor | UPDATE/DELETE al mayor rechazados aun al owner | permiso-denegado + trigger R-AUD-01 | HECHO |
+| H4.S4.M4 | Ampliar M1 a cuota/transferencia/retiro/compra/entrega/reverso | cada tipo con su asiento cuadrado | SQL por tipo | TODO |
+| H4.S4.M5 | Export/CSV del mayor (CU-193) | export observado | HTTP cuando entre el PR | BLOQUEADO (CU-193 no está en dev; espera PR) |
+
 ## Riesgos y bloqueos previstos
 | Riesgo | Impacto | Mitigación |
 |---|---|---|
