@@ -105,9 +105,15 @@ class GruposRetiroWebTest {
         when(consultas.participanteDe(eq(GRUPO), eq(Sesiones.USUARIO), any())).thenReturn(Optional.of(PROPIO));
         when(consultas.participanteDe(eq(GRUPO), eq(Sesiones.OTRO_USUARIO), any()))
                 .thenReturn(Optional.empty());
-        when(afuera.estadoDePagos(PROPIO))
-                .thenReturn(new HechosDeOtrosServicios.EstadoDePagos(
-                        true, new BigDecimal("500.00"), BigDecimal.ZERO, new BigDecimal("1000.00"), 0, "BOB"));
+        when(afuera.estadoDePagosSiResponde(PROPIO))
+                .thenReturn(Optional.of(new HechosDeOtrosServicios.EstadoDePagos(
+                        true,
+                        new BigDecimal("500.00"),
+                        BigDecimal.ZERO,
+                        BigDecimal.ZERO,
+                        new BigDecimal("1000.00"),
+                        0,
+                        "BOB")));
         when(cu65.solicitar(any(), any()))
                 .thenReturn(new CU65Retirarse.SalidaRetiro(
                         UUID.randomUUID(),
@@ -129,7 +135,7 @@ class GruposRetiroWebTest {
         var entrada = ArgumentCaptor.forClass(CU65Retirarse.EntradaRetiro.class);
         verify(cu65).solicitar(entrada.capture(), any());
         assertThat(entrada.getValue().participanteId()).isEqualTo(PROPIO);
-        verify(afuera).estadoDePagos(PROPIO);
+        verify(afuera).estadoDePagosSiResponde(PROPIO);
     }
 
     @Test
@@ -204,5 +210,16 @@ class GruposRetiroWebTest {
                 .andExpect(jsonPath("$.items[0].estimado.moneda").value("BOB"))
                 .andExpect(jsonPath("$.items[0].desde").value("2027-02-28"))
                 .andExpect(jsonPath("$.proximo").doesNotExist());
+    }
+
+    @Test
+    @DisplayName("Inválido · si aportes no contesta, 503 AP-CU65-07 y no se retira a nadie")
+    void sinSaberQueDebe() throws Exception {
+        titularEnElGrupo();
+        when(afuera.estadoDePagosSiResponde(PROPIO)).thenReturn(Optional.empty());
+        retirar(Sesiones.como("PARTICIPANTE"), "{" + MOTIVO + "}")
+                .andExpect(status().isServiceUnavailable())
+                .andExpect(jsonPath("$.codigo").value("AP-CU65-07"));
+        org.mockito.Mockito.verifyNoInteractions(cu65);
     }
 }

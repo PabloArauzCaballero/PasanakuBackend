@@ -84,6 +84,7 @@ abstract class BaseDeCU65 {
                         OffsetDateTime.now(),
                         Dinero.de(aportado, BOB),
                         Dinero.de(deuda, BOB),
+                        Dinero.de(deuda, BOB),
                         Dinero.de(restantes, BOB)),
                 sesionDe(participante)));
     }

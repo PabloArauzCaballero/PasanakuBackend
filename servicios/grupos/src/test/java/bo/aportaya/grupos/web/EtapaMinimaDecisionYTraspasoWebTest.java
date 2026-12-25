@@ -153,7 +153,7 @@ class EtapaMinimaDecisionYTraspasoWebTest extends BaseDeEtapaMinimaWeb {
         when(afuera.etapaDe(any())).thenReturn(Optional.empty());
         when(afuera.estadoDePagos(any()))
                 .thenReturn(new HechosDeOtrosServicios.EstadoDePagos(
-                        true, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, 0, "BOB"));
+                        true, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, 0, "BOB"));
         UUID traspaso = UUID.randomUUID();
         when(cu64.ejecutar(any(), any())).thenReturn(traspaso);
 
@@ -171,7 +171,7 @@ class EtapaMinimaDecisionYTraspasoWebTest extends BaseDeEtapaMinimaWeb {
         when(consultas.participanteDeOtro(eq(GRUPO), eq(ENTRANTE), any())).thenReturn(Optional.of(UUID.randomUUID()));
         when(afuera.estadoDePagos(any()))
                 .thenReturn(new HechosDeOtrosServicios.EstadoDePagos(
-                        true, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, 0, "BOB"));
+                        true, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, BigDecimal.ZERO, 0, "BOB"));
         when(cu64.ejecutar(any(), any())).thenReturn(UUID.randomUUID());
 
         traspasar().andExpect(status().isCreated());

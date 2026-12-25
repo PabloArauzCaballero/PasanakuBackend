@@ -86,6 +86,7 @@ class AportesConsultasWebTest {
                             false,
                             new BigDecimal("1050.00"),
                             new BigDecimal("350.00"),
+                            new BigDecimal("450.00"),
                             new BigDecimal("700.00"),
                             2,
                             "BOB")));
@@ -96,6 +97,7 @@ class AportesConsultasWebTest {
                     .andExpect(jsonPath("$.alDia").value(false))
                     .andExpect(jsonPath("$.totalAportado").value("1050.00"))
                     .andExpect(jsonPath("$.deudaVigente").value("350.00"))
+                    .andExpect(jsonPath("$.vencido").value("450.00"))
                     .andExpect(jsonPath("$.obligacionesAbiertas").value(2))
                     .andExpect(jsonPath("$.moneda").value("BOB"));
         }

@@ -101,6 +101,7 @@ public class AportesController extends RutasDelPagoAutomatico {
         respuesta.setAlDia(estado.alDia());
         respuesta.setTotalAportado(MapeoDeAportes.importe(estado.totalAportado()));
         respuesta.setDeudaVigente(MapeoDeAportes.importe(estado.deudaVigente()));
+        respuesta.setVencido(MapeoDeAportes.importe(estado.vencido()));
         respuesta.setPorAportar(MapeoDeAportes.importe(estado.porAportar()));
         respuesta.setObligacionesAbiertas(estado.obligacionesAbiertas());
         respuesta.setMoneda(EstadoDelParticipante.MonedaEnum.fromValue(estado.moneda()));

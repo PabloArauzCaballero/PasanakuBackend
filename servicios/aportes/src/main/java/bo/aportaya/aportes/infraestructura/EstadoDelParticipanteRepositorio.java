@@ -17,6 +17,9 @@ import org.springframework.stereotype.Component;
  * <p>Los estados que cuentan como deuda salen del CHECK de la tabla, no de una lista
  * paralela: EN_MORA y VENCIDO son deuda; PENDIENTE y PROGRAMADO son futuro, no atraso. De una
  * PAGADO_PARCIAL falta su saldo: tambien es futuro (vencida ya figura EN_MORA).
+ *
+ * <p>{@code vencido} mira la fecha y no el estado: incluye la cuota que ya vencio y esta en su plazo de gracia, que todavia no es
+ * mora pero no se anula si su titular se va.
  */
 @Component
 public class EstadoDelParticipanteRepositorio {
@@ -27,6 +30,10 @@ public class EstadoDelParticipanteRepositorio {
               COALESCE(SUM(o.monto_pagado), 0)                                        AS total_aportado,
               COALESCE(SUM(o.saldo_pendiente) FILTER (
                         WHERE o.estado IN ('EN_MORA', 'VENCIDO')), 0)                 AS deuda_vigente,
+              COALESCE(SUM(o.saldo_pendiente) FILTER (
+                        WHERE o.estado IN ('EN_MORA', 'VENCIDO')
+                           OR (o.estado IN ('PENDIENTE', 'PROGRAMADO', 'PAGADO_PARCIAL', 'REPROGRAMADO')
+                               AND o.fecha_vencimiento < (now() AT TIME ZONE 'America/La_Paz')::date)), 0) AS vencido,
               COALESCE(SUM(o.saldo_pendiente) FILTER (
                         WHERE o.estado IN ('PENDIENTE', 'PROGRAMADO',
                                             'PAGADO_PARCIAL')), 0)                    AS por_aportar,
@@ -49,6 +56,7 @@ public class EstadoDelParticipanteRepositorio {
                 fila.get("obligaciones_en_mora", Integer.class) == 0,
                 fila.get("total_aportado", BigDecimal.class),
                 fila.get("deuda_vigente", BigDecimal.class),
+                fila.get("vencido", BigDecimal.class),
                 fila.get("por_aportar", BigDecimal.class),
                 fila.get("obligaciones_abiertas", Integer.class),
                 moneda == null ? "BOB" : moneda);

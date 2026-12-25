@@ -122,7 +122,46 @@ class CU21CuotasDelRetiradoTest extends BaseDeMoraAlAbrir {
         assertThat(estado(seConfirma)).isEqualTo("PAGADO");
     }
 
+    @Test
+    @DisplayName(
+            "Dado quien tiene una cuota que venció ayer y otra que vence hoy · Cuando se pregunta qué tiene vencido · Entonces figura la de ayer, aunque esté en gracia, y no la de hoy")
+    void loVencidoMiraLaFecha() {
+        Grupo g = conDosPeriodos();
+        UUID quien = g.p().cupos().get(0).participanteId();
+        dslFixtura.execute(
+                "UPDATE aportes.obligacion_aporte SET estado = 'PAGADO', monto_pagado = monto_esperado WHERE participante_id = ? AND periodo_id <> ?",
+                quien,
+                g.periodo2());
+        UUID cuota = cuotasDelDos(g).get(0);
+
+        venceHace(cuota, 0);
+        assertThat(vencido(quien)).isEqualByComparingTo("0.00");
+        venceHace(cuota, 1);
+        assertThat(estado(cuota)).isEqualTo("PENDIENTE");
+        assertThat(vencido(quien)).isPositive();
+        pagada(cuota);
+        assertThat(vencido(quien)).isEqualByComparingTo("0.00");
+    }
+
     // --- armado -------------------------------------------------------------------------------------------------
+
+    private static void venceHace(UUID cuota, int dias) {
+        dslFixtura.execute(
+                """
+                UPDATE aportes.obligacion_aporte
+                   SET fecha_vencimiento = (now() AT TIME ZONE 'America/La_Paz')::date - ?::int,
+                       fecha_fin_gracia = (now() AT TIME ZONE 'America/La_Paz')::date + 5
+                 WHERE id = ?
+                """,
+                dias,
+                cuota);
+    }
+
+    private static BigDecimal vencido(UUID participante) {
+        return new bo.aportaya.aportes.infraestructura.EstadoDelParticipanteRepositorio()
+                .de(dslFixtura, participante)
+                .vencido();
+    }
 
     private Grupo conDosPeriodos() {
         Grupo g = grupoConPeriodoUnoGenerado(3);

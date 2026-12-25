@@ -97,6 +97,24 @@ public class CU65Retirarse {
                         CodigoError.de(65, 5),
                         "Acaba de abrir un periodo y todavia se estan registrando las cuotas: proba de nuevo mas tarde.");
             }
+            // Cambio el dia entre que aportes contesto y ahora: puede haber vencido una cuota que no figura.
+            if (!entrada.aportesLeidosEn()
+                    .atZoneSameInstant(Reloj.ZONA)
+                    .toLocalDate()
+                    .equals(ahora.atZoneSameInstant(Reloj.ZONA).toLocalDate())) {
+                throw new ErrorDeNegocio(CodigoError.de(65, 5), "Tus cuotas se estan actualizando: proba de nuevo.");
+            }
+            // Quien ya cobro tiene su propia respuesta mas abajo, con todo lo que le falta aportar.
+            if (!ciclo.yaCobro()
+                    && entrada.vencido()
+                            .esMayorQue(Dinero.cero(entrada.vencido().moneda()))) {
+                throw new ErrorDeNegocio(
+                        CodigoError.de(65, 6),
+                        "Tenes una cuota vencida en este grupo: pagala para poder salir.",
+                        Map.of(
+                                "monto", entrada.vencido().monto().toPlainString(),
+                                "moneda", entrada.vencido().moneda().name()));
+            }
             PosicionAlRetirarse posicion = PosicionAlRetirarse.calcular(
                     ciclo.yaCobro(),
                     arranco,
@@ -231,6 +249,7 @@ public class CU65Retirarse {
             OffsetDateTime aportesLeidosEn,
             Dinero totalAportado,
             Dinero deudaVigente,
+            Dinero vencido,
             Dinero aportesRestantesDelCiclo) {}
 
     public record SalidaRetiro(UUID solicitudId, PosicionAlRetirarse posicion) {}

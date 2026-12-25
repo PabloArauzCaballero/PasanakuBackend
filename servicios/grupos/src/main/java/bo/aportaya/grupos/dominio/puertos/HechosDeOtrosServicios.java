@@ -1,6 +1,7 @@
 package bo.aportaya.grupos.dominio.puertos;
 
 import java.math.BigDecimal;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -42,6 +43,9 @@ public interface HechosDeOtrosServicios {
 
     /** Como viene de pagos un participante. Lo dice {@code aportes}. */
     EstadoDePagos estadoDePagos(UUID participanteId);
+
+    /** Lo mismo, pero vacio si {@code aportes} no contesto: para decidir una salida, «no se sabe» no es «no debe nada». */
+    Optional<EstadoDePagos> estadoDePagosSiResponde(UUID participanteId);
 
     /** Lo que devuelve {@link #morososDelGrupo} cuando {@code aportes} no contesta: no es un conteo, es "sin dato". */
     int SIN_DATO_DE_MOROSOS = Integer.MAX_VALUE;
@@ -148,6 +152,7 @@ public interface HechosDeOtrosServicios {
             boolean alDia,
             BigDecimal totalAportado,
             BigDecimal deudaVigente,
+            BigDecimal vencido,
             BigDecimal porAportar,
             int obligacionesAbiertas,
             String moneda) {}

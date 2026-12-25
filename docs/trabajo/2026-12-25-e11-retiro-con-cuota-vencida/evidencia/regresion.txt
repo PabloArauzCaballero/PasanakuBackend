@@ -1,0 +1,20 @@
+$ ./gradlew :servicios:{grupos,aportes}:{check,webTest,testBarrido,integrationTest,contractTest}
+grupos contractTest 10 fallos 0 salteadas 0 2026-12-25T10:50:04.857Z
+grupos integrationTest 439 fallos 0 salteadas 0 2026-12-25T10:51:27Z
+grupos test 154 fallos 0 salteadas 0 2026-12-25T10:48:12.457Z
+grupos testBarrido 2 fallos 0 salteadas 0 2026-12-25T10:48:31.884Z
+grupos webTest 237 fallos 0 salteadas 0 2026-12-25T10:48:30.005Z
+aportes contractTest 6 fallos 0 salteadas 0 2026-12-25T10:51:40.886Z
+aportes integrationTest 380 fallos 0 salteadas 0 2026-12-25T10:53:19Z
+aportes test 130 fallos 0 salteadas 0 2026-12-25T10:53:38.334Z
+aportes testBarrido 4 fallos 0 salteadas 0 2026-12-25T10:53:45.527Z
+aportes webTest 154 fallos 0 salteadas 0 2026-12-25T10:47:29.138Z
+BUILD SUCCESSFUL (los dos). La regresión completa corrió antes de cambiar solo el título de una prueba; después se repitieron las dirigidas.
+
+Mutaciones, una por control, y qué prueba la detecta:
+CU21CuotasDelRetiradoTest > Dado quien tiene una cuota que venció ayer y otra que vence hoy · Cuando se pregunta qué tiene vencido · Entonces figura la de ayer, aunque esté en gracia, y no la de hoy FAILED
+CU65RetiroConCuotaVencidaTest > Dado quien tiene una cuota vencida, aunque esté en su plazo de gracia · Cuando pide retirarse · Entonces se rechaza con el importe que debe, sigue en el grupo con su cupo y, al pagarla, puede irse FAILED
+TraspasoKycDelEntranteWebTest > CU-64 · una cuota vencida que esta en gracia cuenta: el saliente no llega al dia al caso de uso FAILED
+
+Con el código repuesto: BUILD SUCCESSFUL
+verificar_{criterios,boveda,narrativas,matriz_negativa,seguridad,carriles,rol_real}: OK

@@ -115,6 +115,11 @@ abstract class BaseDeCicloCompleto extends BaseDeInicio {
     }
 
     protected SalidaRetiro pedirRetiroSinConfirmar(Turno t, String aportado) {
+        return pedirRetiroDebiendo(t, aportado, "0.00");
+    }
+
+    /** {@code vencido}: lo que aportes dice que ya paso su fecha. */
+    protected SalidaRetiro pedirRetiroDebiendo(Turno t, String aportado, String vencido) {
         UUID titular = (UUID)
                 dslFixtura.fetchValue("SELECT usuario_id FROM grupos.participante WHERE id = ?", t.participanteId());
         return comoServicio(() -> retirarse.solicitar(
@@ -124,6 +129,7 @@ abstract class BaseDeCicloCompleto extends BaseDeInicio {
                         OffsetDateTime.now(),
                         Dinero.de(aportado, BOB),
                         Dinero.cero(BOB),
+                        Dinero.de(vencido, BOB),
                         Dinero.cero(BOB)),
                 ContextoSesion.de(
                         titular, "PARTICIPANTE", new Traza(UUID.randomUUID().toString()))));

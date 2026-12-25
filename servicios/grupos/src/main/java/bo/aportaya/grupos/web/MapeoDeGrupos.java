@@ -61,6 +61,7 @@ final class MapeoDeGrupos {
                 aportesLeidosEn,
                 bo.aportaya.plataforma.dominio.Dinero.de(pagos.totalAportado(), moneda),
                 bo.aportaya.plataforma.dominio.Dinero.de(pagos.deudaVigente(), moneda),
+                bo.aportaya.plataforma.dominio.Dinero.de(pagos.vencido(), moneda),
                 bo.aportaya.plataforma.dominio.Dinero.de(pagos.porAportar(), moneda));
     }
 

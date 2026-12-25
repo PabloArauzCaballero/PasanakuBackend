@@ -472,6 +472,10 @@ Cuando un pago parcial la deja EN_MORA y el aviso no se puede publicar
 Entonces no queda ni el pago, ni la mora, ni la marca, ni el aviso
 
 
+Dado quien tiene una cuota que venció ayer y otra que vence hoy
+Cuando se pregunta qué tiene vencido
+Entonces figura la de ayer, aunque esté en gracia, y no la de hoy
+
 Dado quien se retira con una cuota vencida y otra por vencer
 Cuando aportes recibe su retiro
 Entonces la vencida se sigue debiendo y la otra se anula sin caer en mora

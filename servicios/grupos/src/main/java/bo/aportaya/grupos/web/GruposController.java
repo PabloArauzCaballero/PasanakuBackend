@@ -174,10 +174,12 @@ public class GruposController extends RutasAOtrosServicios {
         }
 
         var aportesLeidosEn = java.time.OffsetDateTime.now(java.time.ZoneOffset.UTC);
-        var salida = cu65.solicitar(
-                MapeoDeGrupos.entradaDeRetiro(
-                        participanteId, cuerpo, afuera.estadoDePagos(participanteId), aportesLeidosEn),
-                ctx);
+        // Si aportes no contesta no se sabe que debe: dejarlo salir como si no debiera nada perderia su cuota y su
+        // plata.
+        var pagos = afuera.estadoDePagosSiResponde(participanteId)
+                .orElseThrow(() -> new ServicioNoDisponible(
+                        CodigoError.de(65, 7), "No pudimos revisar tus cuotas ahora, probá en unos minutos.", 60));
+        var salida = cu65.solicitar(MapeoDeGrupos.entradaDeRetiro(participanteId, cuerpo, pagos, aportesLeidosEn), ctx);
 
         var respuesta = new SalidaRetiro();
         respuesta.setSolicitudId(salida.solicitudId());
@@ -233,7 +235,7 @@ public class GruposController extends RutasAOtrosServicios {
                         cupoId,
                         entranteParticipante,
                         cuerpo.getMotivo(),
-                        saliente.alDia(),
+                        saliente.alDia() && saliente.vencido().signum() == 0,
                         kycDelEntrante,
                         politica.kycMinimo(),
                         entrante.puntaje().intValue(),
