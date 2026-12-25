@@ -1,4 +1,4 @@
-> **AVANCE: 17 / 20 — 85,0 %.**
+> **AVANCE: 18 / 20 — 90,0 %.**
 
 # Reporte — Defenderse de un expediente por mora, desde la app (E4, condición 66)
 
@@ -15,6 +15,7 @@
 | H1.S3.M3 | Recorrido con un expediente real | manual | PASS, §1 y §2 |
 | H2.S1.M1 a M5 | Sin constancia del aviso no hay plazo, firmeza ni restricción | `check integrationTest contractTest` | PASS, `evidencia/suites.txt` |
 | H2.S2.M1 y M2 | Los abiertos sin aviso se avisan otra vez; los vencidos se listan y una persona puede pedirlo | ídem | PASS, §4 |
+| H2.S2.M3 | «Expedientes sin aviso» en el backoffice, con «Avisar de nuevo» y confirmación | `yarn workspace @aportaya/backoffice test:front`, `test:a11y`, E2E contra doble | PASS, 1828 y 107; E2E 1. Mirada en 390, 768 y 1440 px, en los dos temas |
 
 ## A medias
 Ninguna.
@@ -22,7 +23,6 @@ Ninguna.
 ## Pendiente
 | ID | Estado | Qué lo destraba |
 |---|---|---|
-| H2.S2.M3 | TODO | El botón «Avisar de nuevo» en el backoffice; el servidor ya lo ofrece |
 | H2.S2.M4 | TODO | «Anular», con motivo y segunda persona; la orquestadora dijo que puede ir después |
 | H2.S3.M1 | BLOQUEADO | #978 (E8) en `dev`: trae las dos listas donde va el destino |
 
@@ -45,6 +45,7 @@ Saltos: aportes → garantia → notificaciones → garantia, todos por outbox y
 No se genera ningún asiento ni cambia ningún importe: el monto del expediente se lee y se muestra.
 
 ## No cubierto
+- La pantalla del backoffice contra el servidor real: su E2E usa un doble del contrato.
 - `aportes` real: su mensaje se publicó a mano, con la forma del pacto.
 - El aviso en la bandeja de la app: hoy no se lee del servidor. Lo hizo E8 y todavía no está en ninguna rama.
 - Lector de pantalla y teléfono real; solo Chromium y pruebas automáticas.
