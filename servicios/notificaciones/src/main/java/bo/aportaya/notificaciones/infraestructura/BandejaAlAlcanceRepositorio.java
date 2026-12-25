@@ -27,6 +27,14 @@ public class BandejaAlAlcanceRepositorio {
                 .orElse(AccesoDeLaCuenta.COMPLETO);
     }
 
+    /** Desde cuando vale lo que se sabe del acceso de esa persona; vacio si nunca se supo de una medida. */
+    public Optional<OffsetDateTime> accesoDesde(DSLContext dsl, UUID usuarioId) {
+        return dsl.fetchOptional(
+                        "SELECT verificado_en FROM notificaciones.canal_vinculado WHERE usuario_id = ? AND tipo = 'IN_APP'",
+                        usuarioId)
+                .map(f -> f.get(0, OffsetDateTime.class));
+    }
+
     /** Gana lo mas nuevo: un evento que llega tarde no pisa a uno posterior. */
     public boolean anotar(DSLContext dsl, UUID usuarioId, AccesoDeLaCuenta acceso, OffsetDateTime desde) {
         boolean completo = acceso == AccesoDeLaCuenta.COMPLETO;

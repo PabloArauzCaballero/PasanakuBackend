@@ -85,7 +85,7 @@ final class LecturaDeExpedientes {
                 variables,
                 diasHabiles,
                 limite,
-                "ACCESO_RECUPERADO".equals(c.path("motivoDelAviso").asText()));
+                "ACCESO_RECUPERADO".equals(c.path("motivoDelAviso").asText()) ? instante(c, "accesoDesde") : null);
     }
 
     /** El motivo dicho sin culpar y con su monto. Lo que no se conoce se dice en general: nunca el codigo interno. */
@@ -115,10 +115,14 @@ final class LecturaDeExpedientes {
     }
 
     private static Instant limite(JsonNode c) {
+        return instante(c, "fechaLimite");
+    }
+
+    static Instant instante(JsonNode c, String campo) {
         try {
-            return Instant.parse(LecturaDeMovimientos.texto(c, "fechaLimite"));
+            return Instant.parse(LecturaDeMovimientos.texto(c, campo));
         } catch (DateTimeParseException ilegible) {
-            throw new IllegalArgumentException("fechaLimite no se puede leer", ilegible);
+            throw new IllegalArgumentException(campo + " no se puede leer", ilegible);
         }
     }
 

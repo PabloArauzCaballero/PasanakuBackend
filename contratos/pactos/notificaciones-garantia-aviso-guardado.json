@@ -34,7 +34,7 @@
  "garantias": [
   "notificaciones publica el evento en la misma transaccion que guarda el aviso (outbox)",
   "con la cuenta bloqueada por seguridad no sale constancia de ningun aviso con plazo, por ningun canal",
-  "si garantia publica con motivoDelAviso ACCESO_RECUPERADO, sale siempre un aviso nuevo con su fecha y su constancia",
+  "si garantia publica con motivoDelAviso ACCESO_RECUPERADO y accesoDesde (el desde de identidad.cuenta_restringida que lo origino), sale siempre un aviso nuevo con su fecha y su constancia",
   "con la cuenta suspendida la persona no puede abrir su bandeja: la constancia sale recien cuando el correo o el push fue aceptado, con esa hora en guardadoEn; si nada sale, no hay constancia",
   "si garantia vuelve a publicar el hecho: con la fecha que leyo la persona todavia vigente se repite la constancia de ese aviso; ya vencida, la persona recibe un aviso nuevo y esta es su constancia",
   "puede llegar mas de una vez: la primera constancia de cada tipo fija la fecha y las demas no la mueven",

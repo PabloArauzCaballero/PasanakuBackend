@@ -35,7 +35,7 @@ ninguna
 ## Evidencia
 ```text
 servicio pruebas fallos errores salteadas
-notificaciones 489 0 0 0
+notificaciones 490 0 0 0
 garantia 517 0 0 0   (con la rama de E4)
 identidad 984 0 0 0
 comun-dominio:test BUILD SUCCESSFUL

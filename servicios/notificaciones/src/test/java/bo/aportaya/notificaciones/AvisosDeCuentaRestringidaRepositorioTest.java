@@ -4,6 +4,7 @@ import static bo.aportaya.notificaciones.dominio.AccesoDeLaCuenta.COMPLETO;
 import static bo.aportaya.notificaciones.dominio.AccesoDeLaCuenta.NINGUNO;
 import static bo.aportaya.notificaciones.dominio.AccesoDeLaCuenta.RESTRINGIDO;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import bo.aportaya.notificaciones.aplicacion.AnotarCuentaRestringida;
 import bo.aportaya.notificaciones.aplicacion.AvisosDelExpediente;
@@ -73,8 +74,9 @@ class AvisosDeCuentaRestringidaRepositorioTest extends BaseDeMovimientos {
         return declarado(expediente, persona, "");
     }
 
-    private Resultado recuperado(UUID expediente, UUID persona) {
-        return declarado(expediente, persona, ",\"motivoDelAviso\":\"ACCESO_RECUPERADO\"");
+    private Resultado recuperado(UUID expediente, UUID persona, Instant desde) {
+        return declarado(
+                expediente, persona, ",\"motivoDelAviso\":\"ACCESO_RECUPERADO\",\"accesoDesde\":\"" + desde + "\"");
     }
 
     private Resultado declarado(UUID expediente, UUID persona, String ademas) {
@@ -182,11 +184,27 @@ class AvisosDeCuentaRestringidaRepositorioTest extends BaseDeMovimientos {
         assertThat(bandeja(persona)).isEmpty();
         assertThat(enviosPorPush(persona)).isZero();
 
+        // El pedido de garantia llega antes que el cambio de identidad: falla para que Kafka lo repita, y despues sale.
         hora = MIERCOLES.plus(Duration.ofDays(1));
+        assertThatThrownBy(() -> recuperado(expediente, persona, hora)).isInstanceOf(IllegalStateException.class);
+        assertThat(bandeja(persona)).isEmpty();
         restringir(persona, COMPLETO, hora);
-        assertThat(recuperado(expediente, persona)).isEqualTo(Resultado.AVISADO);
+        assertThat(recuperado(expediente, persona, hora)).isEqualTo(Resultado.AVISADO);
+        assertThat(bandeja(persona)).hasSize(1);
         assertThat(constancias(expediente))
                 .containsExactly("DESCARGO_HABILITADO 2026-11-12T19:00:00Z 2026-11-20T03:59:59Z");
+    }
+
+    @Test
+    @DisplayName("la vuelven a bloquear antes de que llegue el pedido de avisarle: no se le avisa ningun plazo")
+    void bloqueadaOtraVez() {
+        UUID persona = fixtura.usuario();
+        UUID expediente = UUID.randomUUID();
+        restringir(persona, COMPLETO, MIERCOLES);
+        restringir(persona, NINGUNO, MIERCOLES.plusSeconds(60));
+
+        assertThat(recuperado(expediente, persona, MIERCOLES)).isEqualTo(Resultado.SIN_ACCESO);
+        assertThat(constancias(expediente)).isEmpty();
     }
 
     @Test
@@ -210,8 +228,10 @@ class AvisosDeCuentaRestringidaRepositorioTest extends BaseDeMovimientos {
         UUID expediente = UUID.randomUUID();
         assertThat(declarado(expediente, persona)).isEqualTo(Resultado.AVISADO);
 
+        restringir(persona, NINGUNO, MIERCOLES.plusSeconds(60));
         hora = MIERCOLES.plus(Duration.ofDays(1));
-        assertThat(recuperado(expediente, persona)).isEqualTo(Resultado.AVISADO);
+        restringir(persona, COMPLETO, hora);
+        assertThat(recuperado(expediente, persona, hora)).isEqualTo(Resultado.AVISADO);
 
         assertThat(bandeja(persona)).hasSize(2);
         assertThat(constancias(expediente)).hasSize(2).last().asString().endsWith("2026-11-20T03:59:59Z");

@@ -19,6 +19,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.OptionalInt;
 import java.util.UUID;
+import org.jooq.DSLContext;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -82,6 +83,7 @@ public class AvisosDelExpediente {
             if (n.limiteConocido() != null && n.limiteConocido().isBefore(guardadoEn)) {
                 return Resultado.PLAZO_VENCIDO; // recordarle hoy un plazo que ya termino seria falso
             }
+            esperarElAcceso(dsl, n);
             AccesoDeLaCuenta acceso = bandeja.accesoDe(dsl, n.usuarioId());
             if (acceso == AccesoDeLaCuenta.NINGUNO && n.traePlazo()) {
                 // No puede entrar a responder: no le corre ningun plazo y decirle una fecha seria falso. garantia lo
@@ -98,7 +100,9 @@ public class AvisosDelExpediente {
                 var leLlego =
                         acceso.puedeAbrirSuBandeja() ? yaGuardado : bandeja.recibidoPorFuera(dsl, n.usuarioId(), hecho);
                 Instant leida = limite(n, yaGuardado.get().toInstant());
-                if (!n.accesoRecuperado() && leLlego.isPresent() && (leida == null || !leida.isBefore(guardadoEn))) {
+                if (n.accesoRecuperadoEn() == null
+                        && leLlego.isPresent()
+                        && (leida == null || !leida.isBefore(guardadoEn))) {
                     Instant original = leLlego.get().toInstant();
                     outbox.emitir(dsl, constancia(n, original, limite(n, original), ctx));
                     return Resultado.YA_AVISADO;
@@ -123,6 +127,26 @@ public class AvisosDelExpediente {
             outbox.emitir(dsl, constancia(n, guardadoEn, limite, ctx));
             return Resultado.AVISADO;
         });
+    }
+
+    /**
+     * {@code garantia} publica de nuevo cuando la persona recupera el acceso, y ese cambio llega aca por otro tema: puede venir
+     * despues. Fallar deshace todo y Kafka lo vuelve a entregar; darlo por hecho dejaria a la persona sin aviso.
+     */
+    private void esperarElAcceso(DSLContext dsl, Novedad n) {
+        if (n.accesoRecuperadoEn() == null) {
+            return;
+        }
+        // La base guarda microsegundos.
+        Instant recuperado = n.accesoRecuperadoEn().truncatedTo(ChronoUnit.MICROS);
+        boolean alDia = bandeja.accesoDesde(dsl, n.usuarioId())
+                .filter(desde -> !desde.toInstant().isBefore(recuperado))
+                .isPresent();
+        if (!alDia) {
+            throw new IllegalStateException(
+                    "Todavia no llego de identidad el acceso que recupero la persona del expediente "
+                            + n.expedienteId());
+        }
     }
 
     private Instant limite(Novedad n, Instant guardadoEn) {
@@ -156,7 +180,7 @@ public class AvisosDelExpediente {
     /**
      * Una novedad del expediente, ya con tipos. {@code aviso} es el tipo del catalogo y {@code constancia} el nombre que
      * espera {@code garantia}. El plazo llega en dias habiles si empieza a correr con este aviso, o como fecha si ya corria.
-     * {@code accesoRecuperado}: la cuenta estuvo bloqueada y el plazo empieza entero, con un aviso nuevo si o si.
+     * {@code accesoRecuperadoEn}: la cuenta estuvo bloqueada hasta entonces y el plazo empieza entero, con un aviso nuevo si o si.
      */
     public record Novedad(
             UUID eventoId,
@@ -167,7 +191,7 @@ public class AvisosDelExpediente {
             Map<String, String> variables,
             OptionalInt diasHabiles,
             Instant limiteConocido,
-            boolean accesoRecuperado) {
+            Instant accesoRecuperadoEn) {
         public Novedad {
             variables = Map.copyOf(variables);
         }

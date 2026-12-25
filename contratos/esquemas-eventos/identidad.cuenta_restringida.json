@@ -4,17 +4,19 @@
   "description": "Carga de aportaya.identidad.cuenta_restringida. Extraido de: servicios/identidad/src/main/java/bo/aportaya/identidad/aplicacion/CuentasRestringidas.java",
   "type": "object",
   "properties": {
+    "acceso": {
+      "type": "string"
+    },
     "desde": {
       "type": "string"
     },
-    "restringida": {},
     "usuarioId": {
       "type": "string"
     }
   },
   "required": [
+    "acceso",
     "desde",
-    "restringida",
     "usuarioId"
   ],
   "additionalProperties": false
