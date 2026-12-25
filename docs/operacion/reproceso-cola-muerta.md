@@ -45,19 +45,16 @@ La partición se destraba sola al existir la DLT: el mensaje fallido entra en el
      --topic aportaya.<esquema>.<hecho>.DLT --from-beginning --timeout-ms 10000 \
      --property print.headers=true --property print.value=false
    ```
-3. Correr el reproceso como proceso de una vez, con la imagen y la configuración del servicio que consume ese tópico
-   (sin abrir ningún puerto, sin listeners, sin relevo del outbox). Va `SERVER_PORT=-1` y no
-   `SPRING_MAIN_WEB_APPLICATION_TYPE=none`: sin web el servicio no arranca, porque el control de permisos necesita las rutas:
+3. Correr el reproceso en el host, con el nombre de **un servicio que consume ese tópico** y que esté corriendo:
    ```bash
-   docker compose -f despliegue/compose/base.yml -f despliegue/compose/servicios.yml run --rm --no-deps \
-     -e APORTAYA_KAFKA_REPROCESO_TOPICO=aportaya.<esquema>.<hecho> \
-     -e SERVER_PORT=-1 \
-     -e SPRING_KAFKA_LISTENER_AUTO_STARTUP=false \
-     -e APORTAYA_OUTBOX_HABILITADO=false \
-     <servicio>
+   bash despliegue/host/reprocesar-cola-muerta.sh <servicio> aportaya.<esquema>.<hecho>
    ```
-   Termina solo. Código de salida `0`: todo republicado; `3`: hubo mensajes estacionados por el tope. El log dice
-   `reproceso de cola muerta terminado: N republicado(s), M estacionado(s)`.
+   Levanta aparte la misma imagen con la misma configuración, sin abrir puertos y sin consumir ni publicar nada más, y termina
+   solo. Sirve igual en TEST y en local. Salida `0`: todo republicado; `3`: hubo mensajes estacionados por el tope; otra: no se
+   reprocesó, y dice por qué. Usa hasta 512 MB mientras corre (menos de medio minuto).
+   Si dice `0 republicado(s)` y la cola tenía mensajes, ya se habían reprocesado antes: mirar si volvieron a caer (paso 2).
+   Si dos servicios siguen rechazando el mismo mensaje, cada uno deja su copia y la cola crece en cada vuelta: por eso primero se
+   corrige la causa.
 4. Verificar que el efecto ocurrió (la consulta de negocio que corresponda al tópico) y que la métrica `cola_muerta` no
    volvió a subir para ese tópico.
 5. Registrar en el ticket del incidente: tópico, cantidad republicada/estacionada, causa corregida y quién lo corrió.

@@ -53,3 +53,4 @@
 | H2.S1.M3 | Recorrido nuevo sin ninguna caída, también con la configuración de TEST | Cero avisos nuevos en la cola | `ciclo_central_recorrido.py` | HECHO |
 | H2.S1.M4 | El comando del procedimiento arranca | Sale 0 y no abre puertos | `docker compose run` | HECHO |
 | H2.S1.M5 | El primer aviso de un grupo que sale antes que su primer asiento también sella | No va a la cola; sin ningún asiento, sí | `SelloTardioResilienciaTest` | HECHO |
+| H2.S1.M6 | El procedimiento, literal, en cada servicio que tiene cola muerta (condición de TEST) | Los doce terminan solos y republican | `reprocesar-cola-muerta.sh` | HECHO |

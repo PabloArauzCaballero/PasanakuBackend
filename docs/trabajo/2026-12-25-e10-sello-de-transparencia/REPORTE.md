@@ -1,4 +1,4 @@
-> **AVANCE: 16 / 16 — 100 %.**
+> **AVANCE: 17 / 17 — 100 %.**
 
 # Reporte — Los grupos nuevos vuelven a sellar su historia (E10)
 
@@ -24,6 +24,7 @@
 | H2.S1.M3 | Dos recorridos completos con este cambio: 11 de 11 avisos sellados, ninguno en la cola. En otra corrida cayó uno: ver H2.S1.M5 | `ciclo_central_recorrido.py` | PASS |
 | H2.S1.M4 | El comando del procedimiento no arrancaba para ningún servicio; corregido | `docker compose run` | PASS |
 | H2.S1.M5 | Corregido un defecto de este mismo cambio: si el primer aviso de un grupo salía antes que su primer asiento (86 ms en la cadena real), terminaba en la cola. No se perdía nada: lo recogía el aviso siguiente | rojo y verde con el núcleo real, `SelloTardioResilienciaTest` | PASS |
+| H2.S1.M6 | El procedimiento corre en los doce servicios que consumen avisos. Con el comando anterior, aun corregido, `garantia`, `publicidad` y `transparencia` no arrancaban: sus claves no están en el compose. Ahora es un guion que toma imagen y configuración del contenedor que está corriendo | `despliegue/host/reprocesar-cola-muerta.sh` | PASS · [salida](./evidencia/reproceso-doce-servicios.txt) |
 
 ## A medias
 ninguna
@@ -42,6 +43,7 @@ ninguna
 - Dueño apagado: 503, sin bloque; al volver, el mismo aviso sella (`SelloAlRecaudarseElPeriodoResilienciaTest`).
 
 ## No cubierto
+- El guion de reproceso en el host de TEST, con los contenedores de Coolify. En local se probó con el contenedor renombrado.
 - **Un bloque sellado antes de este cambio con asientos del mismo instante sigue figurando roto.** Ya pasaba y no se
   puede corregir sin reescribir la cadena. No se buscó si hay alguno en TEST.
 - TEST: no se tocó. El reproceso se probó con avisos de la cadena real en local, no con los siete que encontró T2.
