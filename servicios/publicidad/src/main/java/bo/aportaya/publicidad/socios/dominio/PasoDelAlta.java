@@ -23,6 +23,6 @@ public final class PasoDelAlta {
                 || faltantes.contains("BENEFICIARIOS_FINALES")) {
             return "PERSONAS";
         }
-        return faltantes.contains("CUENTA_BANCARIA_VERIFICADA") ? "CUENTA" : "DECISION";
+        return faltantes.isEmpty() ? "DECISION" : "CUENTA"; // lo que queda es la cuenta o algun cribado
     }
 }

@@ -103,8 +103,8 @@ export const perfil = {
 
 export const usuarios = {
   ok: { items: [
-    { representanteId: 'e0e00000-0000-4000-8000-000000000001', usuarioId: 'f0f00000-0000-4000-8000-000000000001', nombre: 'Persona Sintética A', correoEnmascarado: 'a***@ejemplo.test', rol: 'ADMIN', estado: 'ACTIVO', creadoEn: '2026-11-01T10:00:00Z' },
-    { representanteId: 'e0e00000-0000-4000-8000-000000000002', usuarioId: 'f0f00000-0000-4000-8000-000000000002', nombre: 'Persona Sintética B', correoEnmascarado: 'b***@ejemplo.test', rol: 'VENTAS', estado: 'ACTIVO', creadoEn: '2026-11-10T10:00:00Z' },
+    { representanteId: 'e0e00000-0000-4000-8000-000000000001', usuarioId: 'f0f00000-0000-4000-8000-000000000001', nombre: 'Persona Sintética A', correoEnmascarado: 'a***@ejemplo.test', rol: 'ADMIN', estado: 'ACTIVO', creadoEn: '2026-11-01T10:00:00Z', acceso: { estado: 'ACTIVO' }, version: 0 },
+    { representanteId: 'e0e00000-0000-4000-8000-000000000002', usuarioId: 'f0f00000-0000-4000-8000-000000000002', nombre: 'Persona Sintética B', correoEnmascarado: 'b***@ejemplo.test', rol: 'VENTAS', estado: 'ACTIVO', creadoEn: '2026-11-10T10:00:00Z', acceso: { estado: 'ACTIVO' }, version: 0 },
   ] } satisfies P<ListaDeUsuariosDelSocio>,
   vacio: { items: [] } satisfies P<ListaDeUsuariosDelSocio>,
 }

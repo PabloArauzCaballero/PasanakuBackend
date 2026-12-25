@@ -79286,6 +79286,13 @@
           "requerido": true,
           "validacion": "@NotNull / Requerido",
           "descripcion": "Campo items de la operación"
+        },
+        {
+          "nombre": "categoriasDisponibles",
+          "tipo": "array",
+          "requerido": true,
+          "validacion": "@NotNull / Requerido",
+          "descripcion": "Las categorias activas de la tienda, para armar un paquete"
         }
       ]
     },
@@ -79293,6 +79300,12 @@
     "payloadRespuesta": {
       "items": [
         {}
+      ],
+      "categoriasDisponibles": [
+        {
+          "codigo": {},
+          "nombre": {}
+        }
       ]
     },
     "decisiones": [

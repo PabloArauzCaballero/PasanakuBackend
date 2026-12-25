@@ -48,6 +48,10 @@ public class CU165PaquetesDeSocio {
         return tx.en(ctx, paquetes::todos);
     }
 
+    public List<PaqueteDeSocio.Categoria> categorias(ContextoSesion ctx) {
+        return tx.en(ctx, paquetes::categorias);
+    }
+
     /** {@code pedido.id} se ignora: el id sale de la clave, asi que repetir el pedido devuelve el mismo paquete. */
     public PaqueteDeSocio crear(PaqueteDeSocio pedido, String clave, ContextoSesion ctx) {
         UUID id = UUID.nameUUIDFromBytes(("paquete-socio:" + clave).getBytes(StandardCharsets.UTF_8));
