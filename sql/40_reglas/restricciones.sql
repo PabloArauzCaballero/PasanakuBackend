@@ -5457,6 +5457,11 @@ RETURNS TABLE (tipo TEXT, consumidor TEXT, cuantos BIGINT, desde TIMESTAMPTZ) AS
     SELECT e.id, e.tipo, e.ocurrido_en, e.estado, 'nucleo-financiero.aportes-cobrados'
       FROM aportes.evento_dominio e WHERE e.tipo = 'aportes.aporte_cobrado'
     UNION ALL
+    -- CU-173: el asiento de lo que entro y no se pudo aplicar a una cuota, y el que lo deshace.
+    SELECT e.id, e.tipo, e.ocurrido_en, e.estado, 'nucleo-financiero.asientos-de-eventos'
+      FROM aportes.evento_dominio e WHERE e.tipo IN ('aportes.pago_por_aplicar_registrado', 'aportes.pago_por_aplicar_reversada')
+       AND jsonb_array_length(COALESCE(e.payload #> '{asiento,partidas}', '[]'::jsonb)) > 0
+    UNION ALL
     SELECT e.id, e.tipo, e.ocurrido_en, e.estado, 'nucleo-financiero.reembolsos-ejecutados'
       FROM aportes.evento_dominio e WHERE e.tipo = 'aportes.reembolso_ejecutado'
     UNION ALL
