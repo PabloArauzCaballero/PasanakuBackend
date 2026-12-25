@@ -3,7 +3,7 @@
 # Reporte — Contabilidad automática completa y extracto bancario (E15)
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Matriz: [MATRIZ.md](./MATRIZ.md)
-- Ramas: `claude/e15-contabilidad-extracto-20261225` (documentos) y `-h2` a `-h15` (un arreglo cada una). En dev: #1043 (`-h4`) y #1053 (`-h9`). Con PR: #1075 (`-h3`, con #1029).
+- Ramas: `claude/e15-contabilidad-extracto-20261225` (documentos) y `-h2` a `-h16` (un arreglo cada una). En dev: #1043 (`-h4`) y #1053 (`-h9`). Con PR: #1075 (`-h3`, con #1029).
 - Peldaño del trabajo completo: `DISCOVERED`; el motor de reglas, el control diario y los reportes no empezaron. El de cada arreglo, en la tabla.
 
 ## Completado
@@ -58,10 +58,16 @@ Todas están subidas, con pruebas dirigidas en verde. Ninguna está en dev.
 - Dónde quedó: subida; peldaño `TESTED`.
 
 ### H4.S2.M1 — Descargar desde la app (`-h11`, b597a1046)
-- Qué anda: elegir mes o fechas y descargar, con cada rechazo explicado; 1776 pruebas de la app y la compilación web en verde.
+- Qué anda: elegir mes o fechas y descargar, con cada rechazo explicado; unida a dev, 2.217 pruebas de la app (`evidencia/union-dev-extracto.txt`) y la compilación web en verde.
 - Qué no anda: nada conocido.
 - Qué falta exactamente: compilar Android e iOS (el código nativo no se compiló acá) y probar en un teléfono.
 - Dónde quedó: subida, apilada sobre `-h8` y `-h10`.
+
+### H3.S1.M6 — El aviso de precio nuevo (`-h16`, 31273f079)
+- Qué anda: el preaviso corre desde que consta el aviso; sin él, el precio no rige. 437 pruebas.
+- Qué no anda: nadie manda todavía ese aviso; con `tarifas` sola, ningún aumento entra en vigencia.
+- Qué falta exactamente: la mitad de E12, correr los dos servicios juntos, y la suite de R1.
+- Dónde quedó: subida; peldaño `TESTED`. Salida en `evidencia/preaviso-de-precios.txt`.
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |
@@ -71,7 +77,6 @@ Todas están subidas, con pruebas dirigidas en verde. Ninguna está en dev.
 | H3.S1 | TODO | El PR del libro de E11 |
 | H4.S1.M10 | BLOQUEADO | La respuesta del usuario (decisión de negocio). El cambio está escrito y probado en `-h12`, 22c36cbff |
 | H4.S1.M9 | TODO | Nada: los P3 de R1 y R2 van después del pase |
-| H3.S1.M6 | TODO | Nada |
 | H5.S1 | TODO | El PR del libro de E11 |
 | H6.S1 | TODO | Lo anterior |
 

@@ -79,7 +79,7 @@
 | H3.S1.M3 | Caso para Contabilidad | Un caso por hallazgo, sin duplicar | `integrationTest --tests '*CasoContable*'` | TODO |
 | H3.S1.M4 | Condición 68: el saldo contable avanza por línea y un control lo compara con el mayor | Asientos cruzados sin traba; una diferencia frena el cierre; el rol del servicio no escribe el saldo | `integrationTest --tests '*ControlDeSaldos*' --tests '*CarreraDeCuentas*'` | HECHO |
 | H3.S1.M5 | Cobertura y desembolso en oyentes separados, si se reproduce la espera que vio E6 | Una entrega adelantada no impide leer su cobertura | prueba con Kafka real | HECHO |
-| H3.S1.M6 | `tarifas`: el aviso de precio nuevo no consta como hecho hasta que el envío conste (con E12) | Sin envío, el aviso figura pendiente | `:servicios:tarifas:integrationTest` | TODO |
+| H3.S1.M6 | `tarifas`: el aviso de precio nuevo no consta como hecho hasta que el envío conste (con E12) | Sin envío, el aviso figura pendiente | `:servicios:tarifas:integrationTest` | A MEDIAS |
 
 ## H4 — Extracto como el de un banco
 **CA:** Dada una persona con movimientos, cuando descarga su extracto, entonces ve saldo inicial, cada movimiento con saldo corrido, totales y saldo final, que cierra al centavo con su saldo.

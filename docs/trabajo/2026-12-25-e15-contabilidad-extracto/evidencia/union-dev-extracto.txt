@@ -1,0 +1,8 @@
+Extracto unido a dev 664cf6a3c (con #1096: el tope de paginas sale de la configuracion) · 2026-12-25
+-h8-union  f9e92aa88  identidad 272 · 238 · 503 · 22 y nucleo 186 · 194 · 943 · 21: 2.379, 0 fallas (despues, solo formato)
+-h10-union 2edcbef86  backoffice 1.849 + 108 de accesibilidad · web 98 · tipos y reglas del backoffice
+-h11-union bf4c2da7c  app 2.217 · contrato 11 · accesibilidad 32 · analyze sin problemas
+testClasses de todo el repositorio: verde
+#1075 en f010979ba (sobre #977 9f85a84bc): erp 7 · 52 · 138, nucleo 172 · 189 · 933 · 16: 1.507, 0 fallas.
+Esquema desde test y desde dev, dos veces: contra una base nueva solo cambia el orden de columnas (0 diferencias ordenando lineas)
+NO probado: compilar Android e iOS; Excel; un telefono real.
