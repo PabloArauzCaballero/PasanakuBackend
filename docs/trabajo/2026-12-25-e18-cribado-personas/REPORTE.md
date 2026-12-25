@@ -1,4 +1,4 @@
-> **AVANCE: 8 / 19 — 42,1 %.**
+> **AVANCE: 8 / 21 — 38,1 %.**
 
 # Reporte — Cribado de personas contra listas (condición 125, E18)
 
