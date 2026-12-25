@@ -1,0 +1,47 @@
+# base nueva: esquema y semillas, dos veces
+NOTICE:  database "fraccion" does not exist, skipping
+aplicar 1 rc=0
+aplicar 2 rc=0
+psql:40_reglas/restricciones.sql:5542: NOTICE:  relation "ix_operelev_periodo" already exists, skipping
+psql:40_reglas/restricciones.sql:5544: NOTICE:  relation "ix_operelev_usuario_fecha" already exists, skipping
+# base que ya venia de dev (con datos sembrados): se aplica encima
+aplicar 1 rc=0
+aplicar 2 rc=0
+psql:40_reglas/restricciones.sql:5542: NOTICE:  relation "ix_operelev_periodo" already exists, skipping
+psql:40_reglas/restricciones.sql:5544: NOTICE:  relation "ix_operelev_usuario_fecha" already exists, skipping
+             conname             | convalidated 
+---------------------------------+--------------
+ ck_concepto_porcentual_fraccion | t
+ ck_cupo_fraccion                | t
+ ck_impuesto_alicuota_fraccion   | t
+ ck_regla_porcentual_fraccion    | t
+(4 rows)
+
+ valor_porcentual | count 
+------------------+-------
+(0 rows)
+
+ codigo | alicuota 
+--------+----------
+(0 rows)
+
+# semillas reales sobre la base nueva, dos veces
+sembrar 1 rc=0
+sembrar 2 rc=0
+# y las restricciones encima de la base YA sembrada
+aplicar rc=0
+ valor_porcentual | count 
+------------------+-------
+           0.2500 |     1
+           0.3000 |     1
+           0.3500 |     1
+(3 rows)
+
+ codigo | alicuota 
+--------+----------
+ IVA    |   0.1300
+ IT     |   0.0300
+(2 rows)
+
+ERROR:  new row for relation "impuesto" violates check constraint "ck_impuesto_alicuota_fraccion"
+DETAIL:  Failing row contains (67c79f72-015d-4e14-8cdc-25ae1ef856d2, null, X, x, 13.0000, SOBRE_PRECIO, x, 2026-12-25, null).

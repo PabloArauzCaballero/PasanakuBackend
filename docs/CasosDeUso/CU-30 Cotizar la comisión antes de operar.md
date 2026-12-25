@@ -113,7 +113,7 @@ export const ErroresCU30 = {
 
 ## Restricciones aplicables
 
-`R-TAR-01` · `R-TAR-03` · `R-TAR-07` · `R-TAR-12` · `R-TAR-21` · `R-TAR-23` · `R-CON-07`
+`R-TAR-01` · `R-TAR-03` · `R-TAR-07` · `R-TAR-12` · `R-TAR-21` · `R-TAR-23` · `R-TAR-25` · `R-CON-07`
 
 ## Evidencia que deja
 

@@ -509,7 +509,7 @@ Los cinco campos de monto no son redundancia, son la historia económica complet
 | `grupo_id` | UUID | Referencia al grupo de pasanaku en el que se enmarca esta operación. | UUID, opcional, referencia a `grupo`. | NINGUNA |
 | `dias_gracia` | SMALLINT | Atributo que representa dias gracia en el modelo de `politica_mora`. | SMALLINT, obligatoria. | NINGUNA |
 | `tipo_recargo` | VARCHAR(20) | Atributo que representa tipo recargo en el modelo de `politica_mora`. | VARCHAR(20), obligatoria. | NINGUNA |
-| `valor_recargo` | DECIMAL(10,2) | Atributo que representa valor recargo en el modelo de `politica_mora`. | DECIMAL(10,2), obligatoria. | NINGUNA |
+| `valor_recargo` | DECIMAL(10,2) | Recargo por mora: en PORCENTAJE si el tipo es PORCENTUAL (2.00 es 2 %), o un importe si es FIJO. | DECIMAL(10,2), obligatoria. | NINGUNA |
 | `tope_recargo` | DECIMAL(14,2) | Atributo que representa tope recargo en el modelo de `politica_mora`. | DECIMAL(14,2), obligatoria. | NINGUNA |
 | `dias_para_mora_grave` | SMALLINT | Atributo que representa dias para mora grave en el modelo de `politica_mora`. | SMALLINT, obligatoria. | NINGUNA |
 | `dias_para_incumplimiento` | SMALLINT | Atributo que representa dias para incumplimiento en el modelo de `politica_mora`. | SMALLINT, obligatoria. | NINGUNA |
@@ -560,7 +560,7 @@ Los cinco campos de monto no son redundancia, son la historia económica complet
 | `url_base` | VARCHAR(200) | Localizador uniforme de recursos (URL/URI) correspondiente a base. | VARCHAR(200), obligatoria. | NINGUNA |
 | `referencia_credenciales` | VARCHAR(120) | Atributo que representa referencia credenciales en el modelo de `proveedor_pago`. | VARCHAR(120), obligatoria. | NINGUNA |
 | `comision_fija` | DECIMAL(10,2) | Atributo que representa comision fija en el modelo de `proveedor_pago`. | DECIMAL(10,2), obligatoria. | NINGUNA |
-| `comision_porcentual` | DECIMAL(5,3) | Atributo que representa comision porcentual en el modelo de `proveedor_pago`. | DECIMAL(5,3), obligatoria. | NINGUNA |
+| `comision_porcentual` | DECIMAL(5,3) | Comisión del proveedor en PORCENTAJE, no en fracción: 0.350 es 0,35 %. | DECIMAL(5,3), obligatoria. | NINGUNA |
 | `soporta_webhook` | BOOLEAN | Atributo que representa soporta webhook en el modelo de `proveedor_pago`. | BOOLEAN, obligatoria. | NINGUNA |
 | `soporta_consulta_estado` | BOOLEAN | Atributo que representa soporta consulta estado en el modelo de `proveedor_pago`. | BOOLEAN, obligatoria. | NINGUNA |
 | `activo` | BOOLEAN | Indicador booleano que determina si el registro se encuentra actualmente operativo. | BOOLEAN, obligatoria. | NINGUNA |
@@ -1309,7 +1309,7 @@ El alcance departamental importa en Bolivia: cada departamento tiene su efeméri
 
 **Casos de uso que la nombran.** CU-30 Cotizar la comisión antes de operar (`cotizarOperacion`, `cotizarComision`, `aceptarCotizacion`)
 
-**Sistema.** Vive en el esquema `catalogo`: todos los servicios la consultan; solo `tarifas` la escribe. Depende de `nucleo_financiero.cuenta_contable`. La referencian `tarifas.calculo_impuesto`.
+**Sistema.** Vive en el esquema `catalogo`: todos los servicios la consultan; solo `tarifas` la escribe. Depende de `nucleo_financiero.cuenta_contable`. La referencian `tarifas.calculo_impuesto`. Reglas nombradas: `ck_impuesto_alicuota_fraccion`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -1317,7 +1317,7 @@ El alcance departamental importa en Bolivia: cada departamento tiene su efeméri
 | `cuenta_contable_id` | UUID | Referencia por clave foránea a la entidad `cuenta_contable`. | UUID, opcional, referencia a `cuenta_contable`. | NINGUNA |
 | `codigo` | VARCHAR(15) | Código mnemotécnico o identificador legible para operadores y personas usuarias. | VARCHAR(15), obligatoria, restricción única. | NINGUNA |
 | `nombre` | VARCHAR(80) | Nombre descriptivo de la entidad para visualización y referencia en el sistema. | VARCHAR(80), obligatoria. | NINGUNA |
-| `alicuota` | DECIMAL(6,4) | Atributo que representa alicuota en el modelo de `impuesto`. | DECIMAL(6,4), obligatoria. | NINGUNA |
+| `alicuota` | DECIMAL(6,4) | Alícuota del impuesto, como FRACCIÓN: 0.1300 es 13 %. | DECIMAL(6,4), obligatoria. | NINGUNA |
 | `tipo_calculo` | VARCHAR(20) | Atributo que representa tipo calculo en el modelo de `impuesto`. | VARCHAR(20), obligatoria. | NINGUNA |
 | `base_legal` | VARCHAR(120) | Atributo que representa base legal en el modelo de `impuesto`. | VARCHAR(120), obligatoria. | NINGUNA |
 | `vigente_desde` | DATE | Desde cuándo rige esta versión de la fila: las condiciones se versionan, no se pisan. | DATE, obligatoria. | NINGUNA |
@@ -4814,7 +4814,7 @@ Unos ya cobraron su turno y todavía deben aportes; otros aportaron siete veces 
 | `plantilla_notificacion_codigo` | VARCHAR(50) | Código normalizado o mnemotécnico de plantilla notificacion. | VARCHAR(50), opcional. | NINGUNA |
 | `requiere_gestor_humano` | BOOLEAN | Atributo que representa requiere gestor humano en el modelo de `estrategia_cobranza`. | BOOLEAN, obligatoria. | NINGUNA |
 | `permite_quita` | BOOLEAN | Atributo que representa permite quita en el modelo de `estrategia_cobranza`. | BOOLEAN, obligatoria. | NINGUNA |
-| `quita_maxima_porcentaje` | DECIMAL(5,2) | Tasa porcentual o alícuota aplicable a quita maxima. | DECIMAL(5,2), obligatoria. | NINGUNA |
+| `quita_maxima_porcentaje` | DECIMAL(5,2) | Quita máxima que se puede ofrecer, en PORCENTAJE: 20.00 es 20 %. | DECIMAL(5,2), obligatoria. | NINGUNA |
 | `siguiente_etapa` | VARCHAR(20) | Atributo que representa siguiente etapa en el modelo de `estrategia_cobranza`. | VARCHAR(20), opcional. | NINGUNA |
 
 ### `evento_consumido`
@@ -10514,7 +10514,7 @@ Esta entidad gana importancia con la comisión eliminada. En un modelo con comis
 | `devengo_id` | UUID | Referencia por clave foránea a la entidad `devengo_comision`. | UUID, obligatoria, referencia a `devengo_comision`, índice b-tree. | NINGUNA |
 | `impuesto_id` | UUID | Referencia por clave foránea a la entidad `impuesto`. | UUID, obligatoria, referencia a `impuesto`. | NINGUNA |
 | `base_imponible` | DECIMAL(14,2) | Atributo que representa base imponible en el modelo de `calculo_impuesto`. | DECIMAL(14,2), obligatoria. | NINGUNA |
-| `alicuota_aplicada` | DECIMAL(6,4) | Atributo que representa alicuota aplicada en el modelo de `calculo_impuesto`. | DECIMAL(6,4), obligatoria. | NINGUNA |
+| `alicuota_aplicada` | DECIMAL(6,4) | Alícuota que se usó en ese cálculo, como FRACCIÓN: 0.1300 es 13 %. | DECIMAL(6,4), obligatoria. | NINGUNA |
 | `monto_impuesto` | DECIMAL(12,2) | Importe monetario correspondiente a impuesto en `calculo_impuesto`. | DECIMAL(12,2), obligatoria, sensibilidad financiero. | FINANCIERO |
 | `incluido_en_precio` | BOOLEAN | Atributo que representa incluido en precio en el modelo de `calculo_impuesto`. | BOOLEAN, obligatoria. | NINGUNA |
 | `periodo_fiscal` | CHAR(7) | Atributo que representa periodo fiscal en el modelo de `calculo_impuesto`. | CHAR(7), obligatoria, índice b-tree. | NINGUNA |
@@ -10646,7 +10646,7 @@ Que las tres vías cuelguen del mismo devengo es lo que permite cambiar la forma
 
 **Casos de uso que la nombran.** CU-30 Cotizar la comisión antes de operar (`cotizarOperacion`, `cotizarComision`, `aceptarCotizacion`) · CU-34 Publicar un tarifario nuevo con preaviso (`listarTarifarios`, `publicarTarifario`, `ponerTarifarioVigente`)
 
-**Sistema.** Vive en el esquema `tarifas`; la escribe y la lee solo el servicio `tarifas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `catalogo.tarifario`, `catalogo_hecho_generador`, `nucleo_financiero.cuenta_contable`, `politica_redondeo`. La referencian `cotizacion_comision`, `devengo_comision`, `regla_tarifa`. Reglas nombradas: `ck_concepto_metodo`, `ck_concepto_piso_techo`, `ck_concepto_precio_final`.
+**Sistema.** Vive en el esquema `tarifas`; la escribe y la lee solo el servicio `tarifas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `catalogo.tarifario`, `catalogo_hecho_generador`, `nucleo_financiero.cuenta_contable`, `politica_redondeo`. La referencian `cotizacion_comision`, `devengo_comision`, `regla_tarifa`. Reglas nombradas: `ck_concepto_metodo`, `ck_concepto_piso_techo`, `ck_concepto_porcentual_fraccion`, `ck_concepto_precio_final`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -10660,7 +10660,7 @@ Que las tres vías cuelguen del mismo devengo es lo que permite cambiar la forma
 | `descripcion_usuario` | VARCHAR(300) | Atributo que representa descripcion usuario en el modelo de `concepto_tarifa`. | VARCHAR(300), obligatoria. | NINGUNA |
 | `metodo_calculo` | VARCHAR(25) | Atributo que representa metodo calculo en el modelo de `concepto_tarifa`. | VARCHAR(25), obligatoria. | NINGUNA |
 | `base_calculo` | VARCHAR(35) | Atributo que representa base calculo en el modelo de `concepto_tarifa`. | VARCHAR(35), obligatoria. | NINGUNA |
-| `valor_porcentual` | DECIMAL(7,4) | Atributo que representa valor porcentual en el modelo de `concepto_tarifa`. | DECIMAL(7,4), opcional. | NINGUNA |
+| `valor_porcentual` | DECIMAL(7,4) | Porcentaje que se cobra, como FRACCIÓN: 0.0030 es 0,30 % y 0.3000 es 30 %. | DECIMAL(7,4), opcional. | NINGUNA |
 | `valor_fijo` | DECIMAL(12,2) | Atributo que representa valor fijo en el modelo de `concepto_tarifa`. | DECIMAL(12,2), opcional. | NINGUNA |
 | `monto_minimo` | DECIMAL(12,2) | Importe monetario correspondiente a minimo en `concepto_tarifa`. | DECIMAL(12,2), opcional, sensibilidad financiero. | FINANCIERO |
 | `monto_maximo` | DECIMAL(12,2) | Importe monetario correspondiente a maximo en `concepto_tarifa`. | DECIMAL(12,2), opcional, sensibilidad financiero. | FINANCIERO |
@@ -11132,7 +11132,7 @@ Una factura **no se edita ni se borra**: se anula y se emite nota de crédito. L
 
 **Casos de uso que la nombran.** CU-30 Cotizar la comisión antes de operar (`cotizarOperacion`, `cotizarComision`, `aceptarCotizacion`) · CU-34 Publicar un tarifario nuevo con preaviso (`listarTarifarios`, `publicarTarifario`, `ponerTarifarioVigente`) · CU-36 Segmentar comercialmente y aplicar precio diferenciado (`resolverPrecio`, `crearSegmento`)
 
-**Sistema.** Vive en el esquema `tarifas`; la escribe y la lee solo el servicio `tarifas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `concepto_tarifa`.
+**Sistema.** Vive en el esquema `tarifas`; la escribe y la lee solo el servicio `tarifas` (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de `concepto_tarifa`. Reglas nombradas: `ck_regla_porcentual_fraccion`.
 
 | Columna | Tipo | Negocio | Sistema | Sensibilidad |
 |---|---|---|---|---|
@@ -11142,7 +11142,7 @@ Una factura **no se edita ni se borra**: se anula y se emite nota de crédito. L
 | `condicion` | JSONB | Atributo que representa condicion en el modelo de `regla_tarifa`. | JSONB, obligatoria. | NINGUNA |
 | `monto_base_desde` | DECIMAL(14,2) | Importe monetario correspondiente a base desde en `regla_tarifa`. | DECIMAL(14,2), opcional, sensibilidad financiero. | FINANCIERO |
 | `monto_base_hasta` | DECIMAL(14,2) | Importe monetario correspondiente a base hasta en `regla_tarifa`. | DECIMAL(14,2), opcional, sensibilidad financiero. | FINANCIERO |
-| `valor_porcentual` | DECIMAL(7,4) | Atributo que representa valor porcentual en el modelo de `regla_tarifa`. | DECIMAL(7,4), opcional. | NINGUNA |
+| `valor_porcentual` | DECIMAL(7,4) | Porcentaje que se cobra, como FRACCIÓN: 0.0030 es 0,30 % y 0.3000 es 30 %. | DECIMAL(7,4), opcional. | NINGUNA |
 | `valor_fijo` | DECIMAL(12,2) | Atributo que representa valor fijo en el modelo de `regla_tarifa`. | DECIMAL(12,2), opcional. | NINGUNA |
 | `monto_minimo` | DECIMAL(12,2) | Importe monetario correspondiente a minimo en `regla_tarifa`. | DECIMAL(12,2), opcional, sensibilidad financiero. | FINANCIERO |
 | `monto_maximo` | DECIMAL(12,2) | Importe monetario correspondiente a maximo en `regla_tarifa`. | DECIMAL(12,2), opcional, sensibilidad financiero. | FINANCIERO |

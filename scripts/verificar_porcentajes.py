@@ -105,6 +105,10 @@ def revisar(
                 try:
                     n = Decimal(str(valor))
                 except ArithmeticError:
+                    if (tabla, columna) in DECLARADOS:
+                        fallas.append(
+                            f"{donde} = «{valor}» no es un numero: con punto y sin %"
+                        )
                     continue
                 if (tabla, columna) not in DECLARADOS:
                     fallas.append(
@@ -214,6 +218,18 @@ def autoprueba() -> int:
             con("tarifario", "estado", "REEMPLAZADO"),
             ["entregas"],
             False,
+        ),
+        (
+            "con coma falla",
+            con("politica_mora", "valor_recargo", "2,0"),
+            [],
+            True,
+        ),
+        (
+            "con el signo falla",
+            con("impuesto", "alicuota", "13%", es("IVA")),
+            [],
+            True,
         ),
         (
             "columna sin unidad falla",

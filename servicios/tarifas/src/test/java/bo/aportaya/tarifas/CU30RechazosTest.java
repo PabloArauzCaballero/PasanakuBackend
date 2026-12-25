@@ -188,4 +188,51 @@ class CU30RechazosTest extends BaseDeTarifas {
                                 .formatted(tarifario, hecho)))
                 .contains("ck_concepto_precio_final");
     }
+
+    @Test
+    @DisplayName("rechaza por R-TAR-25")
+    void rechazaRTAR25() {
+        // Un porcentaje se guarda como fraccion: 30 seria 3.000 % y un negativo le pagaria a quien se le cobra.
+        UUID tarifario = fixtura.tarifarioVigente("FRAC-" + codigoCorto());
+        UUID hecho = fixtura.hechoGenerador("FRAC-" + codigoCorto());
+        UUID redondeo = fixtura.politicaDeRedondeo("CENT-" + codigoCorto(), "0.01", "BANCARIO");
+        UUID concepto = fixtura.conceptoPorcentual(
+                tarifario,
+                hecho,
+                redondeo,
+                facturacion.cuentaDeIngreso(),
+                "COM-FRAC",
+                "0.0030",
+                null,
+                null,
+                false,
+                true);
+
+        for (String imposible : new String[] {"30", "1.0001", "-0.0001"}) {
+            assertThat(rechazaLaBase("UPDATE tarifas.concepto_tarifa SET valor_porcentual = %s WHERE id = '%s'"
+                            .formatted(imposible, concepto)))
+                    .as(imposible)
+                    .contains("ck_concepto_porcentual_fraccion");
+            assertThat(rechazaLaBase(
+                            """
+                            INSERT INTO tarifas.regla_tarifa
+                                (id, concepto_tarifa_id, orden, condicion, monto_base_desde, valor_porcentual, vigente_desde)
+                            VALUES (gen_random_uuid(), '%s', 1, '{}'::jsonb, 0, %s, now())
+                            """
+                                    .formatted(concepto, imposible)))
+                    .as(imposible)
+                    .contains("ck_regla_porcentual_fraccion");
+        }
+        assertThat(
+                        rechazaLaBase(
+                                """
+                        INSERT INTO catalogo.impuesto (id, codigo, nombre, alicuota, tipo_calculo, base_legal, vigente_desde)
+                        VALUES (gen_random_uuid(), 'IVA-13', 'mal cargado', 13, 'SOBRE_PRECIO', 'sintetica', current_date)
+                        """))
+                .contains("ck_impuesto_alicuota_fraccion");
+        assertThat(rechazaLaBase("UPDATE tarifas.concepto_tarifa SET valor_porcentual = 0.0035 WHERE id = '%s'"
+                        .formatted(concepto)))
+                .as("un porcentaje posible entra")
+                .isEmpty();
+    }
 }

@@ -4246,7 +4246,7 @@
      "tipo": "DECIMAL(10,2)",
      "nulable": false,
      "pk": false,
-     "negocio": "Atributo que representa valor recargo en el modelo de politica_mora.",
+     "negocio": "Recargo por mora: en PORCENTAJE si el tipo es PORCENTUAL (2.00 es 2 %), o un importe si es FIJO.",
      "origenNegocio": "convencion",
      "sistema": "DECIMAL(10,2), obligatoria.",
      "sensibilidad": "NINGUNA"
@@ -4608,7 +4608,7 @@
      "tipo": "DECIMAL(5,3)",
      "nulable": false,
      "pk": false,
-     "negocio": "Atributo que representa comision porcentual en el modelo de proveedor_pago.",
+     "negocio": "Comisión del proveedor en PORCENTAJE, no en fracción: 0.350 es 0,35 %.",
      "origenNegocio": "convencion",
      "sistema": "DECIMAL(5,3), obligatoria.",
      "sensibilidad": "NINGUNA"
@@ -9515,7 +9515,9 @@
     "queEs": "Las alícuotas vigentes y su aplicación a cada devengo.",
     "negocio": "Que el impuesto sea una fila con vigente_desde y base_legal, y que su cálculo quede guardado por devengo. Cuando cambia una alícuota, el histórico conserva la que se aplicó, que es lo que exige cualquier revisión tributaria. precio_incluye_impuesto en el concepto decide si el precio publicado es final o si el impuesto se suma encima. Para el consumidor final, el precio publicado tiene que ser el final: la comisión de Bs 18 es Bs 18, impuestos incluidos."
    },
-   "reglas": [],
+   "reglas": [
+    "ck_impuesto_alicuota_fraccion"
+   ],
    "columnas": [
     {
      "nombre": "id",
@@ -9564,7 +9566,7 @@
      "tipo": "DECIMAL(6,4)",
      "nulable": false,
      "pk": false,
-     "negocio": "Atributo que representa alicuota en el modelo de impuesto.",
+     "negocio": "Alícuota del impuesto, como FRACCIÓN: 0.1300 es 13 %.",
      "origenNegocio": "convencion",
      "sistema": "DECIMAL(6,4), obligatoria.",
      "sensibilidad": "NINGUNA"
@@ -9636,7 +9638,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema catalogo: todos los servicios la consultan; solo tarifas la escribe. Depende de nucleo_financiero.cuenta_contable. La referencian tarifas.calculo_impuesto.",
+   "sistema": "Vive en el esquema catalogo: todos los servicios la consultan; solo tarifas la escribe. Depende de nucleo_financiero.cuenta_contable. La referencian tarifas.calculo_impuesto. Reglas nombradas: ck_impuesto_alicuota_fraccion.",
    "clasificacion": {
     "personales": 0,
     "financieros": 0,
@@ -38118,7 +38120,7 @@
      "tipo": "DECIMAL(5,2)",
      "nulable": false,
      "pk": false,
-     "negocio": "Tasa porcentual o alícuota aplicable a quita maxima.",
+     "negocio": "Quita máxima que se puede ofrecer, en PORCENTAJE: 20.00 es 20 %.",
      "origenNegocio": "convencion",
      "sistema": "DECIMAL(5,2), obligatoria.",
      "sensibilidad": "NINGUNA"
@@ -88042,7 +88044,7 @@
      "tipo": "DECIMAL(6,4)",
      "nulable": false,
      "pk": false,
-     "negocio": "Atributo que representa alicuota aplicada en el modelo de calculo_impuesto.",
+     "negocio": "Alícuota que se usó en ese cálculo, como FRACCIÓN: 0.1300 es 13 %.",
      "origenNegocio": "convencion",
      "sistema": "DECIMAL(6,4), obligatoria.",
      "sensibilidad": "NINGUNA"
@@ -88917,6 +88919,7 @@
    "reglas": [
     "ck_concepto_metodo",
     "ck_concepto_piso_techo",
+    "ck_concepto_porcentual_fraccion",
     "ck_concepto_precio_final"
    ],
    "columnas": [
@@ -89033,7 +89036,7 @@
      "tipo": "DECIMAL(7,4)",
      "nulable": true,
      "pk": false,
-     "negocio": "Atributo que representa valor porcentual en el modelo de concepto_tarifa.",
+     "negocio": "Porcentaje que se cobra, como FRACCIÓN: 0.0030 es 0,30 % y 0.3000 es 30 %.",
      "origenNegocio": "convencion",
      "sistema": "DECIMAL(7,4), opcional.",
      "sensibilidad": "NINGUNA"
@@ -89225,7 +89228,7 @@
      }
     ]
    },
-   "sistema": "Vive en el esquema tarifas; la escribe y la lee solo el servicio tarifas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de catalogo.tarifario, catalogo_hecho_generador, nucleo_financiero.cuenta_contable, politica_redondeo. La referencian cotizacion_comision, devengo_comision, regla_tarifa. Reglas nombradas: ck_concepto_metodo, ck_concepto_piso_techo, ck_concepto_precio_final.",
+   "sistema": "Vive en el esquema tarifas; la escribe y la lee solo el servicio tarifas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de catalogo.tarifario, catalogo_hecho_generador, nucleo_financiero.cuenta_contable, politica_redondeo. La referencian cotizacion_comision, devengo_comision, regla_tarifa. Reglas nombradas: ck_concepto_metodo, ck_concepto_piso_techo, ck_concepto_porcentual_fraccion, ck_concepto_precio_final.",
    "clasificacion": {
     "personales": 0,
     "financieros": 2,
@@ -92811,7 +92814,9 @@
     "porQue": "Porque la primera negociación comercial seria (un convenio con una cooperativa, una campaña regional) pide precio diferenciado, y sin reglas eso se resuelve con código especial que nadie vuelve a tocar."
    },
    "notaDeSistema": "Se evalúan por orden; gana la primera que coincide. Las vigencias permiten programar un cambio de escalón a futuro.",
-   "reglas": [],
+   "reglas": [
+    "ck_regla_porcentual_fraccion"
+   ],
    "columnas": [
     {
      "nombre": "id",
@@ -92880,7 +92885,7 @@
      "tipo": "DECIMAL(7,4)",
      "nulable": true,
      "pk": false,
-     "negocio": "Atributo que representa valor porcentual en el modelo de regla_tarifa.",
+     "negocio": "Porcentaje que se cobra, como FRACCIÓN: 0.0030 es 0,30 % y 0.3000 es 30 %.",
      "origenNegocio": "convencion",
      "sistema": "DECIMAL(7,4), opcional.",
      "sensibilidad": "NINGUNA"
@@ -92951,7 +92956,7 @@
     ],
     "entrantes": []
    },
-   "sistema": "Vive en el esquema tarifas; la escribe y la lee solo el servicio tarifas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de concepto_tarifa.",
+   "sistema": "Vive en el esquema tarifas; la escribe y la lee solo el servicio tarifas (regla 98.1.1): otro servicio la conoce por su API o por sus eventos. Depende de concepto_tarifa. Reglas nombradas: ck_regla_porcentual_fraccion.",
    "clasificacion": {
     "personales": 0,
     "financieros": 4,

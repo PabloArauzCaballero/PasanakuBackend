@@ -1498,6 +1498,18 @@ ALTER TABLE concepto_tarifa
       monto_minimo IS NULL OR monto_maximo IS NULL OR monto_minimo <= monto_maximo
   );
 
+-- R-TAR-25 · un porcentaje se guarda como fraccion (0.0030 es 0,30 %): un 30 o un negativo no entran. El tope de cada
+-- concepto lo cuida scripts/verificar_porcentajes.py sobre lo sembrado
+ALTER TABLE concepto_tarifa DROP CONSTRAINT IF EXISTS ck_concepto_porcentual_fraccion;
+ALTER TABLE concepto_tarifa
+  ADD CONSTRAINT ck_concepto_porcentual_fraccion CHECK (valor_porcentual BETWEEN 0 AND 1);
+ALTER TABLE regla_tarifa DROP CONSTRAINT IF EXISTS ck_regla_porcentual_fraccion;
+ALTER TABLE regla_tarifa
+  ADD CONSTRAINT ck_regla_porcentual_fraccion CHECK (valor_porcentual BETWEEN 0 AND 1);
+ALTER TABLE impuesto DROP CONSTRAINT IF EXISTS ck_impuesto_alicuota_fraccion;
+ALTER TABLE impuesto
+  ADD CONSTRAINT ck_impuesto_alicuota_fraccion CHECK (alicuota BETWEEN 0 AND 1);
+
 -- R-TAR-04 y R-TAR-05 · un devengo por hecho
 ALTER TABLE devengo_comision DROP CONSTRAINT IF EXISTS uq_devengo_hecho;
 ALTER TABLE devengo_comision
