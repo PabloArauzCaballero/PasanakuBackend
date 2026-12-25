@@ -113,6 +113,7 @@ final class ResolucionDeRetiro {
                     ahora);
             // orden_retiro.transaccion_id dice que asiento pago la orden: repetir el despacho devuelve ese id.
             ordenes.vincularTransaccion(dsl, orden.id(), transaccionId);
+            var despues = cuentas.ver(dsl, orden.cuentaId()).orElseThrow();
             outbox.emitir(
                     dsl,
                     new EventoDominio(
@@ -124,10 +125,15 @@ final class ResolucionDeRetiro {
                                     transaccionId.toString(),
                                     "cuentaBilleteraId",
                                     orden.cuentaId().toString(),
+                                    "usuarioId",
+                                    orden.solicitadaPor().toString(),
+                                    "titularTipo",
+                                    despues.titularTipo(),
                                     "monto",
-                                    orden.solicitado().toString()),
+                                    orden.solicitado().toString(),
+                                    "moneda",
+                                    orden.solicitado().moneda().name()),
                             UUID.fromString(ctx.traza().id())));
-            var despues = cuentas.ver(dsl, orden.cuentaId()).orElseThrow();
             return new CU11RetirarSaldo.SalidaPago(orden.id(), transaccionId, despues.disponible());
         });
     }
@@ -189,18 +195,24 @@ final class ResolucionDeRetiro {
             }
             orden.retencionId().ifPresent(id -> retenciones.liberarDentroDe(dsl, id, ctx));
 
+            var despues = cuentas.ver(dsl, orden.cuentaId()).orElseThrow();
             outbox.emitir(
                     dsl,
                     new EventoDominio(
                             "nucleo_financiero.retiro_rechazado",
                             "orden_retiro",
                             orden.id(),
-                            Map.of("cuentaBilleteraId", orden.cuentaId().toString(), "motivo", motivo),
+                            Map.of(
+                                    "cuentaBilleteraId", orden.cuentaId().toString(),
+                                    "usuarioId", orden.solicitadaPor().toString(),
+                                    "titularTipo", despues.titularTipo(),
+                                    "monto", orden.solicitado().toString(),
+                                    "moneda", orden.solicitado().moneda().name(),
+                                    "motivo", motivo),
                             UUID.fromString(ctx.traza().id())));
 
             retirosRechazados.increment();
 
-            var despues = cuentas.ver(dsl, orden.cuentaId()).orElseThrow();
             return new CU11RetirarSaldo.SalidaRechazo(orden.id(), motivo, despues.disponible());
         });
     }

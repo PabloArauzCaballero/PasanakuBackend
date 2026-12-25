@@ -170,9 +170,9 @@ services:
       replicas: 1
       resources:
         limits:
-          cpus: "0.5"
+          cpus: "1"
           memory: 512m
-    cpus: "0.5"
+    cpus: "1"
     mem_limit: 512m
     read_only: true
     tmpfs:
@@ -223,9 +223,9 @@ services:
       replicas: 1
       resources:
         limits:
-          cpus: "0.5"
+          cpus: "1"
           memory: 512m
-    cpus: "0.5"
+    cpus: "1"
     mem_limit: 512m
     read_only: true
     tmpfs:
@@ -263,9 +263,9 @@ services:
       replicas: 1
       resources:
         limits:
-          cpus: "0.5"
+          cpus: "1"
           memory: 512m
-    cpus: "0.5"
+    cpus: "1"
     mem_limit: 512m
     read_only: true
     tmpfs:
@@ -305,9 +305,9 @@ services:
       replicas: 1
       resources:
         limits:
-          cpus: "0.5"
+          cpus: "1"
           memory: 512m
-    cpus: "0.5"
+    cpus: "1"
     mem_limit: 512m
     read_only: true
     tmpfs:
@@ -358,9 +358,9 @@ services:
       replicas: 1
       resources:
         limits:
-          cpus: "0.5"
+          cpus: "1"
           memory: 512m
-    cpus: "0.5"
+    cpus: "1"
     mem_limit: 512m
     read_only: true
     tmpfs:
@@ -425,9 +425,9 @@ services:
       replicas: 1
       resources:
         limits:
-          cpus: "0.5"
+          cpus: "1"
           memory: 512m
-    cpus: "0.5"
+    cpus: "1"
     mem_limit: 512m
     read_only: true
     tmpfs:
@@ -475,9 +475,9 @@ services:
       replicas: 1
       resources:
         limits:
-          cpus: "0.5"
+          cpus: "1"
           memory: 512m
-    cpus: "0.5"
+    cpus: "1"
     mem_limit: 512m
     read_only: true
     tmpfs:
@@ -534,9 +534,9 @@ services:
       replicas: 1
       resources:
         limits:
-          cpus: "0.5"
+          cpus: "1"
           memory: 512m
-    cpus: "0.5"
+    cpus: "1"
     mem_limit: 512m
     read_only: true
     tmpfs:
@@ -600,9 +600,9 @@ services:
       replicas: 1
       resources:
         limits:
-          cpus: "0.5"
+          cpus: "2"
           memory: 512m
-    cpus: "0.5"
+    cpus: "2"
     mem_limit: 512m
     read_only: true
     tmpfs:
@@ -618,6 +618,8 @@ services:
       BD_CLAVE: "${BD_CLAVE}"
       BD_URL: "jdbc:postgresql://pgbouncer:6432/pasanaku"
       CODIGO_CORREO_FIJO: "${CODIGO_CORREO_FIJO:-}"
+      CONTACTO_LLAVES: "${CONTACTO_LLAVES:-}"
+      CONTACTO_LLAVE_VIGENTE: "${CONTACTO_LLAVE_VIGENTE:-}"
       GMAIL_CLIENT_ID: "${GMAIL_CLIENT_ID}"
       GMAIL_CLIENT_SECRET: "${GMAIL_CLIENT_SECRET}"
       GMAIL_FROM_EMAIL: "${GMAIL_FROM_EMAIL}"
@@ -664,9 +666,9 @@ services:
       replicas: 1
       resources:
         limits:
-          cpus: "0.5"
+          cpus: "1"
           memory: 512m
-    cpus: "0.5"
+    cpus: "1"
     mem_limit: 512m
     read_only: true
     tmpfs:
@@ -723,9 +725,9 @@ services:
       replicas: 1
       resources:
         limits:
-          cpus: "0.5"
+          cpus: "1"
           memory: 512m
-    cpus: "0.5"
+    cpus: "1"
     mem_limit: 512m
     read_only: true
     tmpfs:
@@ -780,9 +782,9 @@ services:
       replicas: 1
       resources:
         limits:
-          cpus: "0.5"
+          cpus: "1"
           memory: 512m
-    cpus: "0.5"
+    cpus: "1"
     mem_limit: 512m
     read_only: true
     tmpfs:
@@ -806,6 +808,8 @@ services:
       APORTAYA_NOTIFICACIONES_PUSH_PROVEEDOR: "${APORTAYA_NOTIFICACIONES_PUSH_PROVEEDOR:-simulado}"
       BD_CLAVE: "${BD_CLAVE}"
       BD_URL: "jdbc:postgresql://pgbouncer:6432/pasanaku"
+      CONTACTO_LLAVES: "${CONTACTO_LLAVES:-}"
+      CONTACTO_LLAVE_VIGENTE: "${CONTACTO_LLAVE_VIGENTE:-}"
       GMAIL_CLIENT_ID: "${GMAIL_CLIENT_ID}"
       GMAIL_CLIENT_SECRET: "${GMAIL_CLIENT_SECRET}"
       GMAIL_FROM_EMAIL: "${GMAIL_FROM_EMAIL}"
@@ -813,6 +817,8 @@ services:
       JWKS_URI: "http://identidad:8080/.well-known/jwks.json"
       KAFKA_URL: "kafka:9092"
       NOTIFICACIONES_CORREO_PROVEEDOR: "${NOTIFICACIONES_CORREO_PROVEEDOR:-simulado}"
+      NOTIFICACIONES_CORREO_RESERVADO: "${NOTIFICACIONES_CORREO_RESERVADO:-200}"
+      NOTIFICACIONES_CORREO_TOPE_DIARIO: "${NOTIFICACIONES_CORREO_TOPE_DIARIO:-500}"
       NOTIFICACIONES_DESPACHO_HABILITADO: "${NOTIFICACIONES_DESPACHO_HABILITADO:-true}"
       URL_APORTES: "http://aportes:8080"
       URL_ENTREGAS: "http://entregas:8080"
@@ -841,10 +847,10 @@ services:
       replicas: 1
       resources:
         limits:
-          cpus: "0.5"
-          memory: 512m
-    cpus: "0.5"
-    mem_limit: 512m
+          cpus: "1"
+          memory: 768m
+    cpus: "1"
+    mem_limit: 768m
     read_only: true
     tmpfs:
       - /tmp
@@ -957,9 +963,9 @@ services:
       replicas: 1
       resources:
         limits:
-          cpus: "0.5"
+          cpus: "1"
           memory: 512m
-    cpus: "0.5"
+    cpus: "1"
     mem_limit: 512m
     read_only: true
     tmpfs:
@@ -1003,9 +1009,9 @@ services:
       replicas: 1
       resources:
         limits:
-          cpus: "0.5"
+          cpus: "1"
           memory: 512m
-    cpus: "0.5"
+    cpus: "1"
     mem_limit: 512m
     read_only: true
     tmpfs:
@@ -1062,9 +1068,9 @@ services:
       replicas: 1
       resources:
         limits:
-          cpus: "0.5"
+          cpus: "1"
           memory: 512m
-    cpus: "0.5"
+    cpus: "1"
     mem_limit: 512m
     read_only: true
     tmpfs:
@@ -1113,9 +1119,9 @@ services:
       replicas: 1
       resources:
         limits:
-          cpus: "0.5"
+          cpus: "1"
           memory: 512m
-    cpus: "0.5"
+    cpus: "1"
     mem_limit: 512m
     read_only: true
     tmpfs:

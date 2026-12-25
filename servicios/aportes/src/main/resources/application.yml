@@ -31,6 +31,11 @@ aportaya:
   dinero-real:
     habilitado: ${DINERO_REAL_HABILITADO:}
   aportes:
+    trabajos:
+      # Condicion 62: paso el dia de pago y al grupo le falta completar; quien espera su entrega se entera.
+      periodos-sin-completar:
+        cron: "0 20 9-19 * * *"    # cada hora, de dia (America/La_Paz)
+        tanda: 200                  # SINTETICO: periodos por corrida; el resto va en la siguiente
     webhook:
       secreto: ${APORTES_WEBHOOK_SECRETO}
     # H3.S1.M5: identidad de SERVICIO con que aportes lee el saldo del pozo del mayor (rol SERVICIO_APORTES, regla 98.6). Vacia =

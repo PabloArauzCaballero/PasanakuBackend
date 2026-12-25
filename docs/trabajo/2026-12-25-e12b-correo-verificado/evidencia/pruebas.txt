@@ -1,0 +1,14 @@
+Con la version de llave y el dato asociado ya sumados.
+unitarias, web, contrato y barrido → BUILD SUCCESSFUL in 1m 35s
+integracion de identidad y notificaciones → BUILD SUCCESSFUL in 3m 1s
+
+servicios/identidad test: 267 pruebas, 0 fallos
+servicios/identidad webTest: 234 pruebas, 0 fallos
+servicios/identidad contractTest: 22 pruebas, 0 fallos
+servicios/identidad testBarrido: 3 pruebas, 0 fallos
+servicios/identidad integrationTest: 487 pruebas, 0 fallos
+servicios/notificaciones test: 118 pruebas, 0 fallos
+servicios/notificaciones webTest: 63 pruebas, 0 fallos
+servicios/notificaciones testBarrido: 2 pruebas, 0 fallos
+servicios/notificaciones integrationTest: 213 pruebas, 0 fallos
+plataforma/comun-dominio test: 114 pruebas, 0 fallos
