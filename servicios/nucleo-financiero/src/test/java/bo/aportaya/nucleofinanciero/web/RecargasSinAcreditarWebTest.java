@@ -49,6 +49,7 @@ import org.springframework.test.web.servlet.MockMvc;
 @PruebaWeb(BilleteraController.class)
 @MockitoBean(
         types = {
+            bo.aportaya.nucleofinanciero.aplicacion.InteresEnLaBilletera.class,
             FondeoDeLaBilletera.class,
             MovimientosDeLaBilletera.class,
             QrDeLaBilletera.class,
