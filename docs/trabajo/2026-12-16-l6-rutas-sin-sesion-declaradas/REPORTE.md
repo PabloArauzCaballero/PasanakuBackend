@@ -1,6 +1,8 @@
 # Reporte — Rutas sin sesión de L6 declaradas en la matriz de autorización
 
-> **AVANCE: 3 / 4 — 75,0 %.** El CI de #960 no pudo verificar el cambio: el runner no logra bajar `postgres:16` de Docker Hub (3 intentos). En local la matriz pasa de 3 fallos a 1 (el previo de `AMBITO`).
+> **AVANCE: 4 / 4 — 100,0 %.** Actualizado por S1 el 2026-12-25: H1.S1.M4 cerrada con el CI verde del HEAD de #960 (contractTest en «Los cinco corredores», run 49915618003); ver [../2026-12-25-s1-ci-filas/REPORTE.md](../2026-12-25-s1-ci-filas/REPORTE.md).
+>
+> (antes) **AVANCE: 3 / 4 — 75,0 %.** El CI de #960 no pudo verificar el cambio: el runner no logra bajar `postgres:16` de Docker Hub (3 intentos). En local la matriz pasa de 3 fallos a 1 (el previo de `AMBITO`).
 
 - Fecha: 2026-12-16 · Plan: [PLAN.md](./PLAN.md) · Rama: `codex/backoffice-seguridad-rotacion-20261215` (PR #960) · Commit: `865f3f569`
 - Peldaño de evidencia alcanzado: `TESTED` (matriz de autorización en local, con kill-test). El cambio es una declaración en una prueba: no cambia comportamiento de runtime.
