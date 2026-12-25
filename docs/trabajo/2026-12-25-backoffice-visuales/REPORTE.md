@@ -1,6 +1,6 @@
 # Reporte — Backoffice: visuales por módulo, pendientes chicos y prueba visual de Mensajería
 
-> **AVANCE: 10 / 11 — 90,9 %.** Falta H2.S1.M3: comprobar que el run de CI del PR #969 publicó el artifact con las capturas.
+> **AVANCE: 11 / 11 — 100 %.** Prueba visual contra dobles declarados de la API; falta verificar contra servicios reales en TEST (ver No cubierto).
 
 - Fecha: 2026-12-25 · Plan: [PLAN.md](./PLAN.md) · Rama: `claude/s3-backoffice-visuales-20261225` · PR #969 hacia `dev`
 - Peldaño de evidencia: frontend **TESTED** (unitarios, a11y y lint en verde) y
@@ -21,17 +21,11 @@
 | H1.S3.M1 | /sistemas/flujos a 390 px: identificadores largos (`UsuariosInternosControllerWebTest`) parten línea dentro del recuadro de huecos (`overflow-wrap: anywhere`) | E2E `visual-l5-visuales-rotos` «módulos integrados» | FAIL sin el arreglo, PASS 6/6 con él · `evidencia/H1.S3.M1-huecos-flujos.txt` |
 | H2.S1.M1 | A 1280 px, «Activa» entera antes de «Acciones» sin desplazar | E2E `columnaActivaEntera` | PASS · `evidencia/H2-visual-l11.txt` |
 | H2.S1.M2 | 30 capturas de L11 (5 vistas × 3 viewports × 2 temas) miradas; desborde 0, contraste axe y consola limpios | `npx playwright test e2e/visual-mensajeria-l11.e2e.ts --retries=0` | PASS 4/4 · ídem |
+| H2.S1.M3 | Las capturas publicadas como artifact de CI, sin versionar | `gh api .../actions/runs/51695431023/artifacts` + `unzip -l` | PASS: 30 `l11-*` y 6 `cierre-flujos-*` · https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/51695431023/artifacts/17815198617 |
 | H2.S1.M4 | Fila H3.S4.M1 cerrada en el PLAN y el REPORTE de L11 | lectura de `docs/trabajo/2026-12-12-l11-mensajeria/` | HECHO |
 
 ## A medias
-### H2.S1.M3 — Artifact de CI con las capturas
-- **Qué anda:** el paso `f6b` de `.github/workflows/ci.yml` sube `docs/trabajo/**/evidencia/**/*.png`. Ahí escribe
-  `capturar` (`e2e/apoyo/capturas-f2.ts`) cuando no hay `CAPTURAS_DIR`, así que el E2E nuevo queda incluido sin tocar
-  el workflow.
-- **Qué no anda:** todavía no se observó el artifact del PR. El run 51694547016 seguía en curso al escribir esto.
-- **Qué falta exactamente:** cuando el run termine, abrir el artifact `backoffice-capturas-<sha>`, comprobar que trae
-  `l11-*.png` y anotar su URL acá y en el REPORTE de L11.
-- **Dónde quedó:** rama `claude/s3-backoffice-visuales-20261225`, compila, PR #969.
+Ninguna.
 
 ## Pendiente
 | ID | Estado | Qué lo destraba |
@@ -52,7 +46,7 @@ $ npx playwright test e2e/visual-mensajeria-l11.e2e.ts --retries=0  →  4 passe
 - Pantallas de H1 vistas en capturas de sus specs visuales existentes: `sistemas-l6-plataforma` (despliegues),
   `visual-roles-y-cuentas-de-servicio` (solicitudes) y `visual-fecha-operador` (detalle de usuario). Se miraron
   escritorio oscuro, móvil claro y tablet oscuro: la cabecera lleva el ícono de acento y no hay desborde.
-- Artifact de capturas: `backoffice-capturas-<sha>` del run CI del PR #969 (pendiente de confirmar, ver A medias).
+- Artifact de capturas: `backoffice-capturas-5865b5d1993b4d7312ff8c03377a9f000c34918e`, run 51695431023 del PR #969 (CI en verde): https://github.com/PabloArauzCaballero/PasanakuBackend/actions/runs/51695431023/artifacts/17815198617
 
 ## No cubierto
 - Todo contra servicios reales: las respuestas de notificaciones, aportes, tarifas y plataforma fueron dobles

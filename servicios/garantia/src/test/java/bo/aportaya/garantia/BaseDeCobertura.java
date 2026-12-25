@@ -13,6 +13,7 @@ import bo.aportaya.plataforma.dominio.Dinero;
 import bo.aportaya.plataforma.dominio.Moneda;
 import bo.aportaya.plataforma.dominio.Reloj;
 import bo.aportaya.plataforma.mensajeria.Outbox;
+import bo.aportaya.plataforma.pruebas.ComoElServicio;
 import java.math.BigDecimal;
 import java.util.UUID;
 
@@ -69,7 +70,7 @@ abstract class BaseDeCobertura extends BaseDeGarantia {
                         "Vencido y sin pago",
                         null,
                         null),
-                contextoDe(fixtura.usuario())));
+                ComoElServicio.operador(contextoDe(fixtura.usuario()))));
         return new Caso(
                 usuario,
                 e.participanteId(),
@@ -105,7 +106,7 @@ abstract class BaseDeCobertura extends BaseDeGarantia {
     /** Un pago real de la obligacion del caso: el abono lo referencia por clave foranea. */
     protected UUID pago(Caso c, String monto) {
         UUID id = UUID.randomUUID();
-        dsl.execute(
+        dslFixtura.execute(
                 """
                 INSERT INTO aportes.pago (id, obligacion_id, clave_idempotencia, monto, moneda, canal, estado,
                                           fecha_hora_pago, referencia_proveedor)
@@ -120,7 +121,8 @@ abstract class BaseDeCobertura extends BaseDeGarantia {
     }
 
     protected BigDecimal saldo(Caso c) {
-        return (BigDecimal) dsl.fetchOne("SELECT saldo_disponible FROM garantia.fondo_garantia WHERE id = ?", c.fondo())
+        return (BigDecimal) dslFixtura
+                .fetchOne("SELECT saldo_disponible FROM garantia.fondo_garantia WHERE id = ?", c.fondo())
                 .get(0);
     }
 

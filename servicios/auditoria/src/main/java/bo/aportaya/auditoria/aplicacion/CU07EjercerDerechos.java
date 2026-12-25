@@ -22,6 +22,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import org.jooq.DSLContext;
+import org.jooq.exception.DataAccessException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -110,13 +112,7 @@ public class CU07EjercerDerechos {
             RetencionLegal.Desenlace desenlace =
                     RetencionLegal.resolver(politicas.vigentes(dsl, hoy), entrada.ultimaActividad(), hoy);
 
-            UUID procesoId = anonimizaciones.planificar(
-                    dsl,
-                    entrada.usuarioId(),
-                    solicitudId,
-                    desenlace.estrategia().name(),
-                    desenlace.borrables(),
-                    desenlace.retenidasPorLey());
+            UUID procesoId = planificar(dsl, entrada.usuarioId(), solicitudId, desenlace);
 
             // PARCIAL y no ATENDIDA cuando queda algo bajo retencion: decirle al titular
             // que se atendio entera una solicitud que no se pudo cumplir entera es la
@@ -136,6 +132,28 @@ public class CU07EjercerDerechos {
                     Optional.of(procesoId),
                     desenlace.estrategia().name());
         });
+    }
+
+    /**
+     * El catalogo decide la estrategia, y la base tiene la ultima palabra: si el expediente de cumplimiento sigue bajo
+     * retencion (R-SEG-06), un borrado total no entra. La transaccion entera se deshace.
+     */
+    private UUID planificar(DSLContext dsl, UUID usuarioId, UUID solicitudId, RetencionLegal.Desenlace desenlace) {
+        try {
+            return anonimizaciones.planificar(
+                    dsl,
+                    usuarioId,
+                    solicitudId,
+                    desenlace.estrategia().name(),
+                    desenlace.borrables(),
+                    desenlace.retenidasPorLey());
+        } catch (DataAccessException e) {
+            if (String.valueOf(e.getMessage()).contains("R-SEG-06")) {
+                throw new ErrorDeNegocio(
+                        CodigoError.de(7, 3), "La ley nos obliga a conservar tus datos: todavia no se pueden borrar.");
+            }
+            throw e;
+        }
     }
 
     /** La respuesta al titular: qué se borró, qué quedó y con qué base legal. */
