@@ -23,11 +23,11 @@ llega por otro camino.
    dinámica, elegir un rol por sesión, porque deja a una misma persona con las dos funciones en días distintos.
 3. **Candados siempre en el mismo orden:** primero el del catálogo, después el de la persona. Asignar toma el del catálogo compartido;
    editar los permisos de un rol lo toma exclusivo. Así una asignación y una edición del mismo rol no se cruzan.
-4. **El control ve todas las filas.** Corre con `SECURITY DEFINER` y contexto propio. Con las reglas de fila de quien escribe podría
-   calcular una unión incompleta y aprobar.
+4. **El control ve todas las filas o no decide.** Corre con `SECURITY DEFINER`. Si a su dueño lo alcanza la RLS, o la transacción no es
+   `READ COMMITTED`, rechaza la escritura en vez de aprobar sobre datos incompletos.
 5. **`AFTER`, no `BEFORE`.** La siembra se repite en cada despliegue con `ON CONFLICT DO NOTHING`; un `BEFORE` corre aunque no escriba.
 6. **Quitar acceso nunca se rechaza,** aunque la persona ya esté en conflicto.
-7. **Un par nuevo no revoca a nadie.** Antes de aplicar el esquema se corre `personas_con_permisos_incompatibles.sql`, que solo lee. Los
+7. **Un par nuevo no revoca a nadie.** Es paso obligatorio del pase: antes de aplicar el esquema se corre `personas_con_permisos_incompatibles.sql`, que solo lee. Los
    casos se corrigen a mano, cuidando que siempre quede quien administre accesos.
 8. **Dar un rol con un permiso `ALTO` o `CRITICO` pide dos personas,** el mismo umbral que ya usa CU-135. Quien aprueba no pidió ni recibe.
 9. **La excepción es la asignación del segundo rol, con vencimiento.** Al vencer cae ese rol. Los pares sin excepción posible los rechaza
@@ -46,8 +46,9 @@ todos los caminos, los de hoy y los que vengan.
 ## Consecuencias
 
 - Cada asignación espera a que termine una edición de permisos de rol en curso. Son actos raros y cortos.
-- El control lee lo confirmado, y para eso necesita `READ COMMITTED`, el nivel que usa la plataforma. Con `REPEATABLE READ` vería datos
-  viejos.
+- **El dueño del esquema necesita `BYPASSRLS`** (o ser superusuario). Sin eso no se puede asignar ningún rol: se ve en el acto y no
+  abre un hueco.
+- El servicio pierde la escritura sobre `par_incompatible`: solo lo cambia la siembra.
 - Un conflicto anterior a esta regla sigue vigente hasta que alguien lo corrige.
 
 ## Alternativas descartadas
@@ -58,8 +59,8 @@ todos los caminos, los de hoy y los que vengan.
 
 ## Cómo se verifica
 
-`CU08SegregacionEnLaBaseTest` escribe directo en la base con `svc_identidad`: segundo rol incompatible, permiso contrario sumado a un rol,
-vigencia alargada, dos cambios simultáneos y revocación con un conflicto previo.
+`CU08SegregacionEnLaBaseTest` y `CU08SegregacionSimultaneaTest` escriben directo en la base con `svc_identidad`: segundo rol incompatible, permiso contrario sumado a un rol,
+vigencia alargada, cambios simultáneos, revocación con un conflicto previo y un dueño que no ve todas las filas.
 
 ## Fuentes
 

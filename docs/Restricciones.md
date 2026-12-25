@@ -2920,8 +2920,21 @@ ALTER TABLE par_incompatible
 --
 -- Revocar, vencer o acortar nunca se rechaza: a quien ya está en conflicto siempre se le puede quitar el acceso.
 --
--- SECURITY DEFINER y `app.rol` fijo dentro de la función: `asignacion_rol` tiene RLS forzada, y un control que no ve las
--- filas aprueba. El ajuste dura lo que dura la función.
+-- El control tiene que ver TODAS las asignaciones, y `asignacion_rol` tiene RLS forzada. Por eso corre con SECURITY DEFINER,
+-- y si a su dueño también lo alcanza la RLS se niega a decidir: un control que no ve las filas aprobaría. El dueño del
+-- esquema necesita entonces BYPASSRLS. Tampoco decide fuera de READ COMMITTED: leería lo anterior al candado.
+CREATE OR REPLACE FUNCTION identidad.fn_seg_puede_ver_los_accesos() RETURNS void AS $$
+BEGIN
+  IF row_security_active('identidad.asignacion_rol') THEN
+    RAISE EXCEPTION 'R-SEG-21: % no ve todas las asignaciones; el dueño del control necesita BYPASSRLS', current_user
+      USING ERRCODE = 'insufficient_privilege';
+  END IF;
+  IF current_setting('transaction_isolation') <> 'read committed' THEN
+    RAISE EXCEPTION 'R-SEG-21: los accesos se cambian en READ COMMITTED, no en %', current_setting('transaction_isolation')
+      USING ERRCODE = 'invalid_transaction_state';
+  END IF;
+END $$ LANGUAGE plpgsql SET search_path = pg_catalog, pg_temp;
+
 CREATE OR REPLACE FUNCTION identidad.fn_seg_asignacion_sin_conflicto() RETURNS trigger AS $$
 DECLARE
   v_uno TEXT;
@@ -2939,6 +2952,7 @@ BEGIN
     RETURN NEW;
   END IF;
 
+  PERFORM identidad.fn_seg_puede_ver_los_accesos();
   PERFORM pg_advisory_xact_lock_shared(hashtextextended('identidad:segregacion:catalogo', 0));
   PERFORM pg_advisory_xact_lock(hashtextextended('identidad:segregacion:' || NEW.usuario_id::text, 0));
 
@@ -2970,12 +2984,12 @@ BEGIN
    ORDER BY pa.codigo, pb.codigo
    LIMIT 1;
   IF FOUND THEN
-    RAISE EXCEPTION 'R-SEG-21: el usuario % reuniría % con %; son funciones de personas distintas',
+    RAISE EXCEPTION 'R-SEG-21: conflicto; el usuario % reuniría % con %, funciones de personas distintas',
       NEW.usuario_id, v_uno, v_otro
       USING ERRCODE = 'check_violation', CONSTRAINT = 'tg_asignacion_rol_sin_conflicto';
   END IF;
   RETURN NEW;
-END $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET app.rol = 'sistema';
+END $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
 
 REVOKE ALL ON FUNCTION identidad.fn_seg_asignacion_sin_conflicto() FROM PUBLIC;
 DROP TRIGGER IF EXISTS tg_asignacion_rol_sin_conflicto ON asignacion_rol;
@@ -2999,6 +3013,7 @@ BEGIN
     RETURN NEW;
   END IF;
 
+  PERFORM identidad.fn_seg_puede_ver_los_accesos();
   PERFORM pg_advisory_xact_lock(hashtextextended('identidad:segregacion:catalogo', 0));
 
   WITH contrarios AS (
@@ -3027,11 +3042,11 @@ BEGIN
    ORDER BY p.codigo, r.codigo
    LIMIT 1;
   IF FOUND THEN
-    RAISE EXCEPTION 'R-SEG-21: ese permiso es incompatible con %, que llega por el rol %', v_uno, v_otro
+    RAISE EXCEPTION 'R-SEG-21: conflicto; ese permiso es incompatible con %, que llega por el rol %', v_uno, v_otro
       USING ERRCODE = 'check_violation', CONSTRAINT = 'tg_rol_permiso_sin_conflicto';
   END IF;
   RETURN NEW;
-END $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp SET app.rol = 'sistema';
+END $$ LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
 
 REVOKE ALL ON FUNCTION identidad.fn_seg_permiso_de_rol_sin_conflicto() FROM PUBLIC;
 DROP TRIGGER IF EXISTS tg_rol_permiso_sin_conflicto ON rol_permiso;

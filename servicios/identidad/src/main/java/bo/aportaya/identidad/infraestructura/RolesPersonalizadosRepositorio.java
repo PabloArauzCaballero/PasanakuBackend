@@ -5,6 +5,9 @@ import static bo.aportaya.identidad.generado.Tables.PERMISO;
 import static bo.aportaya.identidad.generado.Tables.ROL;
 import static bo.aportaya.identidad.generado.Tables.ROL_PERMISO;
 
+import bo.aportaya.identidad.dominio.ReglasDeRolPersonalizado;
+import bo.aportaya.identidad.dominio.SegregacionDeFunciones;
+import bo.aportaya.plataforma.dominio.ErrorDeNegocio;
 import java.time.OffsetDateTime;
 import java.util.Collection;
 import java.util.HashMap;
@@ -126,10 +129,24 @@ public class RolesPersonalizadosRepositorio {
                 == 1;
     }
 
+    /** El conflicto que solo ve la base (a alguien le acaban de dar el rol) sale como el que ve el servicio. */
     public void agregarPermisos(DSLContext dsl, UUID rolId, Collection<String> codigos) {
         if (codigos.isEmpty()) {
             return;
         }
+        try {
+            escribirPermisos(dsl, rolId, codigos);
+        } catch (RuntimeException rechazo) {
+            if (SegregacionDeFunciones.laFrenoLaBase(rechazo)) {
+                throw new ErrorDeNegocio(
+                        ReglasDeRolPersonalizado.ASIGNADO_QUEDARIA_EN_CONFLICTO,
+                        "Alguien que ya tiene este rol reuniria funciones incompatibles.");
+            }
+            throw rechazo;
+        }
+    }
+
+    private static void escribirPermisos(DSLContext dsl, UUID rolId, Collection<String> codigos) {
         dsl.insertInto(ROL_PERMISO, ROL_PERMISO.ROL_ID, ROL_PERMISO.PERMISO_ID)
                 .select(dsl.select(DSL.val(rolId), PERMISO.ID).from(PERMISO).where(PERMISO.CODIGO.in(codigos)))
                 // D3: volver a dar un permiso que se habia quitado REABRE su vigencia (la fila nunca se borro).

@@ -112,7 +112,7 @@ public class CU08AsignarRol {
                     entrada.vigenteHasta(),
                     ahora);
         } catch (RuntimeException rechazo) {
-            if (String.valueOf(rechazo.getMessage()).contains("R-SEG-21")) {
+            if (SegregacionDeFunciones.laFrenoLaBase(rechazo)) {
                 throw new ErrorDeNegocio(CodigoError.de(8, 3), "Nadie autoriza y ejecuta la misma operacion.");
             }
             throw rechazo;

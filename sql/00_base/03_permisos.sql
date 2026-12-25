@@ -257,6 +257,8 @@ REVOKE DELETE ON identidad.rol_permiso FROM svc_identidad;  -- D3 (Pablo, 2026-1
 -- EnvioRepositorio.sacarDeLaCola/aColaMuerta (CU-83): cola técnica: el envío queda en envio_notificacion y el agotado en cola_muerta.
 GRANT DELETE ON notificaciones.cola_envio TO svc_notificaciones;
 
+-- ADR-095 · SOLO_LECTURA: el servicio los lee; los cambia la siembra.
+REVOKE INSERT, UPDATE ON identidad.par_incompatible FROM svc_identidad;  -- ADR-095: el servicio no puede apagar la segregación de funciones que lo controla (R-SEG-21)
 -- ADR-029 · catalogo: lo lee todo el mundo (SELECT ya otorgado), pero
 --   la escritura en caliente la tiene solo el servicio dueño del ciclo
 --   administrativo. El resto de svc_* no puede cambiar un parametro.
