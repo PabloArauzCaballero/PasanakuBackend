@@ -8641,7 +8641,7 @@
           "nombre": "nombre",
           "tipo": "string",
           "requerido": true,
-          "validacion": "@NotNull / Requerido; Patrón: .*\\S.*; Máx: 60",
+          "validacion": "@NotNull / Requerido; Patrón: ^[^\\x00-\\x1F\\x7F]*[^\\s\\x00-\\x1F\\x7F][^\\x00-\\x1F\\x7F]*$; Máx: 60",
           "descripcion": "Campo nombre de la operación"
         },
         {
@@ -8932,7 +8932,7 @@
           "nombre": "nombre",
           "tipo": "string",
           "requerido": true,
-          "validacion": "@NotNull / Requerido; Patrón: .*\\S.*; Máx: 60",
+          "validacion": "@NotNull / Requerido; Patrón: ^[^\\x00-\\x1F\\x7F]*[^\\s\\x00-\\x1F\\x7F][^\\x00-\\x1F\\x7F]*$; Máx: 60",
           "descripcion": "Campo nombre de la operación"
         },
         {

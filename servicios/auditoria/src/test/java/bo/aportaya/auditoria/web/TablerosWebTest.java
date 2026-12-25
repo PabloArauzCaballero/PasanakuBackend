@@ -205,6 +205,7 @@ class TablerosWebTest {
     @ParameterizedTest
     @ValueSource(
             strings = {
+                "{\"nombre\":\"a\\u0000b\",\"granularidad\":\"MES\",\"tarjetas\":[{\"codigo\":\"A\",\"forma\":\"LINEA\"}]}",
                 "{\"nombre\":\"  \",\"granularidad\":\"MES\",\"tarjetas\":[{\"codigo\":\"A\",\"forma\":\"LINEA\"}]}",
                 "{\"nombre\":\"x\",\"granularidad\":\"SIGLO\",\"tarjetas\":[{\"codigo\":\"A\",\"forma\":\"LINEA\"}]}",
                 "{\"nombre\":\"x\",\"granularidad\":\"MES\",\"tarjetas\":[]}",

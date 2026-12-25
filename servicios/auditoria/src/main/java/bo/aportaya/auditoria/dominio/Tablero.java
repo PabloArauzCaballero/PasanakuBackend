@@ -20,13 +20,19 @@ public record Tablero(
 
         /** El mismo, sin las tarjetas de otras areas, con un nombre que entra en la columna. */
         public Armado copia(Set<String> puedeVer) {
-            String copia = "Copia de " + nombre;
             return new Armado(
-                    copia.length() > LARGO_DEL_NOMBRE
-                            ? copia.substring(0, LARGO_DEL_NOMBRE).strip()
-                            : copia,
+                    queEntra("Copia de " + nombre),
                     granularidad,
                     tarjetas.stream().filter(t -> puedeVer.contains(t.codigo())).toList());
+        }
+
+        /** Un emoji ocupa dos lugares: si el corte cae en el medio, queda afuera entero. */
+        private static String queEntra(String nombre) {
+            if (nombre.length() <= LARGO_DEL_NOMBRE) {
+                return nombre;
+            }
+            int hasta = LARGO_DEL_NOMBRE - (Character.isHighSurrogate(nombre.charAt(LARGO_DEL_NOMBRE - 1)) ? 1 : 0);
+            return nombre.substring(0, hasta).strip();
         }
     }
 

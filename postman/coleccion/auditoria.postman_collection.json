@@ -2876,7 +2876,7 @@
         "description": "## Guarda un tablero nuevo\n\nGuarda el armado. Los valores salen siempre de `GET /indicadores`. Repetir la clave devuelve el mismo tablero.\n\n| | |\n| --- | --- |\n| **Servicio** | `auditoria` |\n| **Operacion** | `crearTablero` |\n| **Ruta** | `POST /api/v1/indicadores/tableros` |\n| **Permiso** | `AUDITORIA_LEER` |\n| **Idempotencia** | exige `Idempotency-Key`; se manda un `{{$guid}}` nuevo por intento |\n| **Respuestas** | `201`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU240-02` | Indicador no disponible |\n| `AP-CU240-04` | Demasiados tableros |\n| `AP-CU241-01` | El area no lo ve |\n| `AP-CU240-05` | Ajeno |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"nombre\": \"a\",\n  \"granularidad\": \"DIA\",\n  \"tarjetas\": [\n    {\n      \"codigo\": \"A1\",\n      \"forma\": \"CIFRA\"\n    }\n  ]\n}",
+          "raw": "{\n  \"nombre\": \"aaa\",\n  \"granularidad\": \"DIA\",\n  \"tarjetas\": [\n    {\n      \"codigo\": \"A1\",\n      \"forma\": \"CIFRA\"\n    }\n  ]\n}",
           "options": {
             "raw": {
               "language": "json"
@@ -3035,7 +3035,7 @@
         "description": "## Cambia un tablero propio\n\nReemplaza nombre, periodo y tarjetas. 409 AP-CU240-03 si alguien lo cambio despues de leerlo.\n\n| | |\n| --- | --- |\n| **Servicio** | `auditoria` |\n| **Operacion** | `cambiarTablero` |\n| **Ruta** | `PUT /api/v1/indicadores/tableros/{tableroId}` |\n| **Permiso** | `AUDITORIA_LEER` |\n| **Respuestas** | `200`, `422`, `403`, `401` |\n\n### Rechazos que declara el contrato\n\n| Codigo | Motivo |\n| --- | --- |\n| `AP-CU240-02` | Indicador no disponible |\n| `AP-CU240-04` | Demasiados tableros |\n| `AP-CU241-01` | El area no lo ve |\n| `AP-CU240-05` | Ajeno |\n\n> Los importes viajan como **cadena decimal** (`\"100.00\"`), nunca como numero:\n> un `number` de JSON es un doble, y un doble pierde centavos.",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"nombre\": \"a\",\n  \"granularidad\": \"DIA\",\n  \"tarjetas\": [\n    {\n      \"codigo\": \"A1\",\n      \"forma\": \"CIFRA\"\n    }\n  ],\n  \"version\": 1\n}",
+          "raw": "{\n  \"nombre\": \"aaa\",\n  \"granularidad\": \"DIA\",\n  \"tarjetas\": [\n    {\n      \"codigo\": \"A1\",\n      \"forma\": \"CIFRA\"\n    }\n  ],\n  \"version\": 1\n}",
           "options": {
             "raw": {
               "language": "json"
