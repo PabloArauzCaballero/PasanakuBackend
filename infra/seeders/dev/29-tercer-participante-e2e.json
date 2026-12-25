@@ -1,0 +1,128 @@
+{
+  "descripcion": "Una tercera cuenta SINTETICA de participante (C). Un grupo exige al menos 3 integrantes: con A y B (17) no se puede iniciar ninguno, y el flujo principal (crear, unirse, iniciar, aportar) no se podia probar por la API en TEST.",
+  "entorno": "dev",
+  "sintetico": true,
+  "apto_produccion": false,
+  "procedencia": {
+    "fuente": "Inventado para este repositorio. Ninguna fila corresponde a una persona, a un documento ni a un registro oficial.",
+    "obtenido": "2026-12-25",
+    "licencia": "No aplica: contenido propio del proyecto, sin datos de terceros.",
+    "autor": "prueba del flujo principal en TEST"
+  },
+  "nota": "Identificadores estables (e2e00000-0000-4000-8000-0000000000e…) y ON CONFLICT DO NOTHING: aplicarlo dos veces no cambia nada. Telefono +59170009107 y correo @example.invalid (dominio reservado: nadie lo lee). Depende de 17: el otorgante SINT-E2E-0 firma el rol. La billetera nace en cero, como las de A y B; el saldo solo entra por la API de recarga (regla 91). La CREDENCIAL la pone despliegue/ensayos/sembrar_tercero_test.sh con la pimienta del contenedor de identidad y el TOTP lo pone arrancar_totp_test.sh con SINT-E2E-C.",
+  "advertencia": "SOLO DEV Y TEST. sembrar_tercero_test.sh aborta si identidad no corre con el perfil `local`. El nivel de verificacion BASICO es SIMULADO: no hay documento, ni selfie, ni decision de una persona detras. No existe en produccion.",
+  "reglas_que_permite_probar": [
+    "CU-68/CU-69 — un grupo llega a 3 cupos ocupados y se puede iniciar",
+    "CU-21 — tres integrantes pagan la primera cuota"
+  ],
+  "bloques": [
+    {
+      "tabla": "usuario",
+      "conflicto": [
+        "codigo_publico"
+      ],
+      "comentario": "SINTETICO · apto_produccion=false. Una persona inventada, tercer integrante de los grupos de prueba.",
+      "filas": [
+        {
+          "id": "e2e00000-0000-4000-8000-0000000000e1",
+          "codigo_publico": "SINT-E2E-C",
+          "nombres": "Cuenta C",
+          "apellidos": "Sintetica E2E (tercer integrante)",
+          "telefono_e164": "+59170009107",
+          "correo": "sint-e2e-c@example.invalid",
+          "fecha_nacimiento": "1990-01-01",
+          "estado": "ACTIVO",
+          "nivel_kyc": "BASICO",
+          "idioma": "es-BO",
+          "zona_horaria": "America/La_Paz",
+          "fecha_registro": {
+            "$sql": "now()"
+          }
+        }
+      ]
+    },
+    {
+      "tabla": "asignacion_rol",
+      "conflicto": [
+        "id"
+      ],
+      "comentario": "PARTICIPANTE, igual que B (17). Lo firma el otorgante sintetico SINT-E2E-0.",
+      "filas": [
+        {
+          "id": "e2e00000-0000-4000-8000-0000000000e2",
+          "usuario_id": {
+            "$ref": "usuario",
+            "codigo_publico": "SINT-E2E-C"
+          },
+          "rol_id": {
+            "$ref": "rol",
+            "codigo": "PARTICIPANTE"
+          },
+          "ambito": "GLOBAL",
+          "ambito_id": null,
+          "otorgada_por": {
+            "$ref": "usuario",
+            "codigo_publico": "SINT-E2E-0"
+          },
+          "otorgada_en": {
+            "$sql": "now() - interval '1 hour'"
+          },
+          "vigente_hasta": null
+        }
+      ]
+    },
+    {
+      "tabla": "factor_mfa",
+      "conflicto": [
+        "id"
+      ],
+      "comentario": "SMS MARCADOR, igual que B (17): no autentica nada. El TOTP real lo siembra arrancar_totp_test.sh.",
+      "filas": [
+        {
+          "id": "e2e00000-0000-4000-8000-0000000000e3",
+          "usuario_id": {
+            "$ref": "usuario",
+            "codigo_publico": "SINT-E2E-C"
+          },
+          "tipo": "SMS",
+          "secreto_cifrado": "enc:v1:sintetico-e2e-sms-c",
+          "activo": true,
+          "es_principal": true,
+          "confirmado_en": {
+            "$sql": "now() - interval '1 hour'"
+          },
+          "version_llave": 1
+        }
+      ]
+    },
+    {
+      "tabla": "cuenta_billetera",
+      "conflicto": [
+        "numero_cuenta"
+      ],
+      "comentario": "Billetera BOB en cero, con los valores de AperturaDeBilleteras: a una cuenta sembrada nadie le emite identidad.usuario_registrado.",
+      "filas": [
+        {
+          "id": "e2e00000-0000-4000-8000-0000000b0003",
+          "numero_cuenta": "BOB-8000000000000003",
+          "tipo": "USUARIO",
+          "usuario_id": {
+            "$ref": "usuario",
+            "codigo_publico": "SINT-E2E-C"
+          },
+          "moneda": "BOB",
+          "estado": "ACTIVA",
+          "nivel_debida_diligencia": "SIMPLIFICADA",
+          "permite_saldo_negativo": false,
+          "fecha_apertura": {
+            "$sql": "now()"
+          },
+          "politica_billetera_id": {
+            "$ref": "politica_billetera",
+            "codigo": "GENERAL_BOB"
+          }
+        }
+      ]
+    }
+  ]
+}

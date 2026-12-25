@@ -503,7 +503,7 @@ def procesar(entorno):
 # no se escribe a mano —seria una segunda fuente de verdad—: este generador lo reescribe entre
 # dos marcas cada vez que corre, y un diff despues de generar delata que quedo viejo.
 #
-# Hoy son seis: las cuentas sinteticas (dev/17), el sandbox de GRUPO_PASANAKU (dev/18), QR_INTEROP activo en TEST (dev/19), el tipo de cambio sintetico de TEST (dev/20), el catalogo de aliados de demostracion (dev/21) y las politicas de token
+# Hoy son ocho, entre ellas: las cuentas sinteticas (dev/17), el sandbox de GRUPO_PASANAKU (dev/18), QR_INTEROP activo en TEST (dev/19), el tipo de cambio sintetico de TEST (dev/20), el catalogo de aliados de demostracion (dev/21) y las politicas de token
 # (minimos/13: una base poblada conserva la fila vieja porque la siembra es DO NOTHING; la version nueva entra por aca).
 MARCA_INICIO = "# >>> SQL-GENERADO"
 MARCA_FIN = "# <<< SQL-GENERADO"
@@ -516,6 +516,7 @@ SIEMBRAS_DE_TEST = [
     ("20-tipo-cambio-test", pathlib.Path("despliegue/ensayos/tipo_cambio_test.sh"), "SQL_SEMILLA_TIPO_CAMBIO", "dev"),
     ("21-catalogo-aliados-demo", pathlib.Path("despliegue/ensayos/catalogo_aliados_test.sh"), "SQL_SEMILLA_CATALOGO", "dev"),
     ("22-socio-e2e-sintetico", pathlib.Path("despliegue/ensayos/sembrar_socio_test.sh"), "SQL_SEMILLA_SOCIO_E2E", "dev"),
+    ("29-tercer-participante-e2e", pathlib.Path("despliegue/ensayos/sembrar_tercero_test.sh"), "SQL_SEMILLA_TERCERO_E2E", "dev"),
 ]
 
 
