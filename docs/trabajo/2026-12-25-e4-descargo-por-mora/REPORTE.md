@@ -67,6 +67,12 @@ Las tres ramas juntas, en `evidencia/union.txt`: chocaron solo cifras y las suit
 - El acceso solo estaba en «mi estado», que no es a donde lleva tocar un grupo. Se vio en el recorrido y se agregó en «Tus grupos».
 
 ## Riesgos residuales
+- Recorrido real de los tres casos que faltaban (`evidencia/freno-recorrido-real.txt`): menos días al volver, apelación rechazada durante el freno y demora mayor a seis reintentos.
+- Si el aviso de que una cuenta **volvió** cae en la cola muerta, el caso sigue frenado y la persona sin avisar hasta que operaciones lo reprocese: `identidad` repite cada día las cuentas restringidas, no las que volvieron.
+- Si el que se pierde es el de la **suspensión**, el plazo corre hasta la repetición diaria (hasta 24 horas).
+- El procedimiento de reproceso no arranca tal como está escrito (sobra `SPRING_MAIN_WEB_APPLICATION_TYPE=none`). No es de esta rama.
+- `garantia` no puede restringir a nadie con los permisos de hoy: su cuenta de servicio no tiene `RECLAMO_VER` y `cumplimiento` la rechaza. Se niega, no deja pasar de más. Decisión de seguridad abierta.
+- Quien está suspendido recibe «Quedó firme» al rechazarse su apelación, aunque la decisión rige recién cuando vuelve y se le avisa otra vez. El texto es de E12.
 - «Por vencer» y «quedó firme» se avisan una vez por cada plazo (E12, `faae39415`): si el plazo se reabre, vuelven a salir. Probado con pruebas de garantia (553) y notificaciones (535), no con los servicios levantados.
 - Quien estaba restringido desde antes de R-GAR-21, sin aviso, deja de estarlo cuando se le avisa o abre su caso: empieza su plazo. Conviene avisarlo a Cobranzas.
 - «Expedientes sin aviso» no pone primero a las cuentas suspendidas: ese dato es de identidad y garantia no lo tiene. Muestra la antigüedad y la restricción propia.
