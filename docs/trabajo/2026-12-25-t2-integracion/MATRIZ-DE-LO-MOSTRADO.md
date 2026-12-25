@@ -36,9 +36,9 @@ Commits: **U** = unión local de `e49283b03` (#1162) con #1161 y #1155, 17 servi
 | Pantalla | Ideal | Límite | Errores |
 |---|---|---|---|
 | Ventas y entrega con código | REAL U `e` | Parcial REAL U: cajero de otra sucursal, código equivocado | Parcial REAL U: `r1`, `r8`; mismo NO PASA de `tarifas` |
-| Billetera y retiro del negocio | REAL (anterior) U6 `rn` | REAL (anterior) U6 `rn2`: seis a la vez, código de otro monto | REAL (anterior) U6 `rn`: núcleo muerto a mitad |
-| Productos | REAL (anterior) U6 `corr`: alta, moderación, corrección | SIN PROBAR: textos largos, planilla con errores | Parcial: subusuario sin permiso 403 y negocio ajeno (K `otro`) |
-| Sucursales | REAL (anterior) K `d` | REAL (anterior) K `d`: tope de sucursales del plan | Parcial: 403 al subusuario |
+| Billetera y retiro del negocio | REAL U `rn` | REAL U `rn2`: seis a la vez, código de otro monto | REAL U `rn`: núcleo muerto a mitad, código inventado, cuenta recién agregada |
+| Productos | REAL U `corr`: alta, moderación, corrección | SIN PROBAR: textos largos, planilla con errores | Parcial: REAL U subusuario sin permiso 403; negocio ajeno (K `otro`) |
+| Sucursales | REAL U `d` | REAL U `d`: tope de sucursales del plan | Parcial REAL U: 403 al subusuario |
 
 ## Backoffice y resto
 | Pantalla | Ideal | Límite | Errores |
@@ -46,7 +46,7 @@ Commits: **U** = unión local de `e49283b03` (#1162) con #1161 y #1155, 17 servi
 | Alta de negocio | REAL (anterior) K `d`, `kyb`, por HTTP. Pantalla por pasos: SIMULADO | REAL (anterior) K `kyb`: beneficiario en lista por documento o nombre, pasaporte | Parcial: quien cargó no aprueba. SIN PROBAR listas no disponibles |
 | Autenticador | REAL (anterior), **en la pantalla**: QR, activar, entrar | REAL (anterior): código de respaldo usado dos veces | Parcial: código equivocado. SIN PROBAR sesión vencida en la pantalla |
 | Roles | Parcial: REAL (anterior), se recorrió el menú con cada rol en la pantalla; asignar y quitar: SIMULADO | SIN PROBAR: quitarse el propio rol, último administrador | SIN PROBAR |
-| Operación | Parcial: REAL (anterior) soporte `f` y reverso con dos personas `r10`. Recargas, retiros y custodia: solo se abrieron | SIN PROBAR | Parcial: núcleo muerto al autorizar un reverso (`m2`) |
+| Operación | Parcial: REAL (anterior) reverso con dos personas `r10`. **Los tickets de soporte no están en `dev` ni en la unión** (rama de E5): solo se probaron en U6. Recargas, retiros y custodia: solo se abrieron | SIN PROBAR | Parcial: núcleo muerto al autorizar un reverso (`m2`) |
 | Proveedores | SIMULADO. La factura solo se probó hasta el rechazo de quien la cargó | SIN PROBAR | SIN PROBAR |
 | Grafana | SIN PROBAR: los tableros nunca se abrieron con datos de los servicios. Solo la alarma de compras trabadas disparó y se resolvió | SIN PROBAR | SIN PROBAR |
 
