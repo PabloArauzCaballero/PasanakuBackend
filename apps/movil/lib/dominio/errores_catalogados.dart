@@ -3,6 +3,7 @@
 /// `errores.dart` para que cada archivo siga legible de un vistazo.
 library;
 
+import 'errores_de_grupos.dart';
 import 'errores_de_la_tienda.dart';
 import 'errores_del_dinero.dart';
 
@@ -118,6 +119,7 @@ const Map<String, String> catalogadosPorCaso = {
   ...pagoDeCuotaConSaldo,
   ...cuentaDestino,
   ...ordenDeCobroAlIniciar,
+  ...erroresDeGrupos,
 };
 
 /// Rechazos de negocio que dicen qué pasó **y qué puede hacer la persona** (H7.S1.M1). La
