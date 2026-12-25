@@ -1,5 +1,5 @@
-import 'package:aportaya_diseno/atomos/esqueleto.dart';
 import 'package:aportaya_diseno/organismos/estado_error.dart';
+import 'package:aportaya_movil/pantallas/alianzas/esqueleto_de_mis_compras.dart';
 import 'package:aportaya_movil/pantallas/alianzas/pie_del_catalogo.dart';
 import 'package:aportaya_movil/pantallas/alianzas/tarjeta_de_mi_compra.dart';
 import 'package:flutter/material.dart';
@@ -24,7 +24,7 @@ void main() {
     );
     await montarTienda(t, dio, inicial: _ruta);
     await t.pump(const Duration(milliseconds: 100));
-    expect(find.byType(Esqueleto), findsOneWidget);
+    expect(find.byType(EsqueletoDeMisCompras), findsOneWidget);
     await t.pump(const Duration(seconds: 2));
     await asentar(t);
   });

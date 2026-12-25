@@ -70,7 +70,10 @@ class TarjetaDePublicacion extends StatelessWidget {
                       monto: o.precio,
                       moneda: o.moneda,
                       etiqueta: TextosDeLaTienda.precio,
-                      estilo: Tipo.titulo3.copyWith(color: t.text),
+                      estilo: Tipo.titulo2.copyWith(
+                        color: t.text,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                     Text(
                       o.titulo,
