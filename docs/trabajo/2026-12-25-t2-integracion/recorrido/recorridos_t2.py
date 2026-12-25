@@ -26,6 +26,10 @@ class Bit:
 c.B = Bit()
 _http = c.http
 def http(m, ruta, *a, **k):
+    if m == "POST" and ruta.startswith("/publicidad/piezas-creativas/") and ruta.endswith("/revision") and "versionLeida" not in a[1]:   # #1109: se modera la version que se tuvo en pantalla
+        z = _http("GET", "/publicidad/piezas-creativas?estadoModeracion=PENDIENTE&limite=100", a[0]); pz = ruta.split("/")[3]
+        ver_ = next((x.get("version") for x in (z.get("items") or []) if pz in (x.get("id"), x.get("piezaId"), x.get("piezaCreativaId"))), None)
+        if ver_: a = (a[0], {**a[1], "versionLeida": ver_}, *a[2:])
     t = time.time(); r = _http(m, ruta, *a, **k)
     import re
     LAT.setdefault(m + " " + re.sub(r"[0-9a-f]{8}-[0-9a-f-]{27}", "{id}", ruta).split("?")[0], []).append((time.time() - t) * 1000)
